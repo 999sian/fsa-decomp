@@ -1,0 +1,2 @@
+// Navi Trackers (framework.dol) code that had no source file yet.
+// .text 0x8014dcb0-0x8014def0 (4 functions). split_file divides it into the game's real files.
