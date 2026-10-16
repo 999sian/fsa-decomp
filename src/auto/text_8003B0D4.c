@@ -17,3 +17,4 @@ JASMemPool<JAISe> JASPoolAllocObject<JAISe>::memPool_;
 
 // Code of main that had no source file yet.
 // split_file divides it into the game's real files (file_status shows its range).
+
