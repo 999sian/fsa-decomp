@@ -1420,9 +1420,17 @@ struct Tu8025Data {
 
 
 
-static inline u8 fireAnimationFrame(const u8 (&frames)[4][8], const s32 direction, const s32 frame) {
-    return frames[direction][frame];
-}
+#pragma pool_data on
+static const u8 fireTablePrefix[0x250] = {
+#include "Game/fireTablePrefix.inc"
+};
+static const u8 fireAnimationFrames[4][8] = {
+    {0,1,2,3,0,1,2,3}, {0,1,2,3,0,1,2,3},
+    {0,1,2,3,0,4,5,6}, {0,1,2,3,0,4,5,6}
+};
+static const s32 fireRotationA[4] = {0xc000, 0x4000, 0x8000, 0};
+static const s32 fireRotationB[4] = {0xc000, 0x4000, 0, 0x8000};
+#pragma pool_data reset
 #pragma pool_data on
 extern "C" void fn_8025A15C(u8* p) {
     s32 actorID;
