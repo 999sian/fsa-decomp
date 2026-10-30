@@ -57,7 +57,9 @@ struct WaveSoundInfo {
 };
 static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, const f32 half, f32 width, const f32 one = 1.0f) {
     f32 epsilon = one - ((f32*)&__float_epsilon)[0];
-    return one + (width * random->get_ufloat_1() - half * epsilon);
+    f32 value = width * random->get_ufloat_1();
+    value -= half * epsilon;
+    return one + value;
 }
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
 #pragma exceptions off
