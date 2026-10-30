@@ -1466,7 +1466,6 @@ static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 h
 
 extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
-#pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
 MsgEntry_80301CD0* entries;
