@@ -721,7 +721,6 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     }
     return h;
 }
-#pragma dont_inline reset
 extern "C" void fn_80457840(u8* p, f32* src) {
     *(f32**)(p + 0x34) = src;
     if (src != NULL) {
