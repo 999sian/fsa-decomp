@@ -56,7 +56,7 @@ struct WaveSoundInfo {
     virtual bool v19(JAISoundID);
 };
 static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, const f32 half, f32 width, const f32 one = 1.0f) {
-    f32 epsilon = one - ((f32*)&__float_epsilon)[0];
+    const f32 epsilon = one - ((f32*)&__float_epsilon)[0];
     f32 value = width * random->get_ufloat_1();
     value -= half * epsilon;
     return one + value;
