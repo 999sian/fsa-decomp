@@ -20,6 +20,29 @@ extern "C" char* fn_802D6A9C();
 extern "C" void fn_80458FF0(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" u8 fn_8030C2A8(void*, void*);
+
+struct Slr3RoomFlags {
+    u8 pad[0x131df];
+    u8 flag[16];
+};
+
+static inline u8 Slr3_RoomFlag(s32 room) {
+    return ((Slr3RoomFlags*)fn_802D6A9C())->flag[room];
+}
+
+static inline u8 Slr3_BothOnMap(void* map, JGeometry::TVec3<f32>& a, JGeometry::TVec3<f32>& b,
+                                f32 x0, f32 y0, f32 x1, f32 y1) {
+    u8 ok = 0;
+    a.set(x0, y0, 0.0f);
+    if (fn_8030C2A8(map, &a)) {
+        b.set(x1, y1, 0.0f);
+        if (fn_8030C2A8(map, &b)) {
+            ok = 1;
+        }
+    }
+    return ok;
+}
 
 struct Slr3VT {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
@@ -150,10 +173,6 @@ extern "C" void fn_80170450(char* self)
     struct RoomFlags {
         u8 pad[0x131df];
         u8 flag[16];
-    };
-    struct Timers {
-        u8 pad[0x234];
-        s32 timer[5];
     };
     void* map;
     u16 ang = 0;
@@ -492,13 +511,17 @@ extern "C" void fn_80170450(char* self)
             }
             break;
         case 1: {
-            f32 sx = 0.1f * std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
-            f32 sy = 0.1f * std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
-            fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, sx);
-            fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, sy);
-            fn_802A1688(lbl_8053AC98, self + 0x314, *(s32*)(self + 0x4), 0x4e554c4c);
             f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
             f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+            dx = std::fabsf(dx);
+            dy = std::fabsf(dy);
+            dx = 0.1f * dx;
+            dy = 0.1f * dy;
+            fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
+            fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+            fn_802A1688(lbl_8053AC98, self + 0x314, *(s32*)(self + 0x4), 0x4e554c4c);
+            dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+            dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
             fn_801F71A4((f32*)(self + 0x27c), 2.0f, 0.1f, 0.1f);
             if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                 *(f32*)(self + 0x27c) = 2.0f;
@@ -512,13 +535,17 @@ extern "C" void fn_80170450(char* self)
         }
         case 2:
             if (*(s32*)(self + 0x23c) == 0) {
-                f32 sx = 0.1f * std::fabsf(*(f32*)(self + 0x314) - *(f32*)(self + 0x320));
-                f32 sy = 0.1f * std::fabsf(*(f32*)(self + 0x318) - *(f32*)(self + 0x324));
-                fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, sx);
-                fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, sy);
-                fn_801F71A4((f32*)(self + 0x27c), 1.0f, 0.1f, 0.1f);
                 f32 dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
                 f32 dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
+                dx = std::fabsf(dx);
+                dy = std::fabsf(dy);
+                dx = 0.1f * dx;
+                dy = 0.1f * dy;
+                fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, dx);
+                fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, dy);
+                fn_801F71A4((f32*)(self + 0x27c), 1.0f, 0.1f, 0.1f);
+                dx = *(f32*)(self + 0x314) - *(f32*)(self + 0x320);
+                dy = *(f32*)(self + 0x318) - *(f32*)(self + 0x324);
                 if (std::sqrtf(dx * dx + dy * dy) < 2.0f) {
                     *(f32*)(self + 0x27c) = 1.0f;
                     char* random = lbl_8053AAF8;
@@ -609,9 +636,13 @@ extern "C" void fn_80170450(char* self)
             }
         }
     }
-    for (s32 i = 0; i < 5; i++) {
-        if (((Timers*)self)->timer[i] > 0) {
-            ((Timers*)self)->timer[i]--;
+    {
+        s32* t = (s32*)(self + 0x234);
+        for (s32 i = 0; i < 5; i++) {
+            if (*t > 0) {
+                *t = *t - 1;
+            }
+            t++;
         }
     }
 }
