@@ -55,8 +55,8 @@ struct WaveSoundInfo {
     virtual void v18();
     virtual bool v19(JAISoundID);
 };
-static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, const f32 half, f32 width, const f32 one = 1.0f) {
-    const f32 epsilon = one - ((f32*)&__float_epsilon)[0];
+static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, f32 half, f32 width, f32 one = 1.0f) {
+    f32 epsilon = one - ((f32*)&__float_epsilon)[0];
     f32 value = width * random->get_ufloat_1();
     value -= half * epsilon;
     return one + value;
@@ -359,7 +359,8 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     case 0x50039:
     case 0x5004f: {
         JAISeCategoryMgr* catMgr = seMgr->getCategory(cat);
-        for (JSULink<JAISe>* link = catMgr->getSeList()->getFirst(); link != NULL; link = link->getNext()) {
+        JSULink<JAISe>* link = catMgr->getSeList()->getFirst();
+        while (link != NULL) {
             JAISe* se = link->getObject();
             if (se->getID() == id && (u32)se->getCount() == 0) {
                 count += 1.0f;
@@ -367,14 +368,17 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
                     return NULL;
                 }
             }
+            link = link->getNext();
         }
         if (0.0f != count) {
             f32 scale = count / (1.0f + count);
-            for (JSULink<JAISe>* link = catMgr->getSeList()->getFirst(); link != NULL; link = link->getNext()) {
+            link = catMgr->getSeList()->getFirst();
+            while (link != NULL) {
                 JAISe* se = link->getObject();
                 if (se->getID() == id && (u32)se->getCount() == 0) {
                     se->params_.mProperty._0 *= scale;
                 }
+                link = link->getNext();
             }
         }
         break;
