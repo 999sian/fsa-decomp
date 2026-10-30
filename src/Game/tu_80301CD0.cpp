@@ -1605,7 +1605,6 @@ if(lbl_8053AD20[i]==0)lbl_8053AD04[i]=fn_80309A38(lbl_8053AD30,fn_8030AAF4(i));
 fn_80304D64(param_1);
 }
 #pragma opt_common_subs reset
-#pragma opt_propagation reset
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
