@@ -1466,6 +1466,7 @@ static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 h
 
 extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
+#pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
 MsgEntry_80301CD0* entries;
@@ -1474,12 +1475,12 @@ u16* data;
 u8* p;
 u8* received;
 s32 owner;
+received=lbl_804DB798[0];
 lbl_8053AD08=0;
-for(s32 k=0;k<4;k++)if(lbl_804DB798[k][0xd8]||lbl_804DB798[k][0xd9])lbl_8053AD08++;
+for(s32 k=0;k<4;k++)if(received[k*0xe0+0xd8]||received[k*0xe0+0xd9])lbl_8053AD08++;
 if(lbl_8053AD08)lbl_8053AD08=(lbl_8053AD08-1)&3;
-for(s32 i=0;i<4;i++){
+for(s32 i=0;i<4;i++,received+=0xe0){
 owner=fn_8022EA0C(i);
-received=lbl_804DB798[i];
 p=lbl_80506DE8+i*0x68;
 buffer=(u32*)(lbl_804DBC18+i*0x8000);
 data=(u16*)(lbl_805071E8+i*0x100);
@@ -1489,11 +1490,11 @@ if((u8)AnimTable_IsField0xe0LessThan3(lbl_8053AD30,fn_8030AAF4(i))){
 if(lbl_8053ACD0&&tu80301_isPlayerOn(i)){
 fn_80306A94((void*)param_1,i);
 fn_802F53F4(*(u8**)(lbl_8053AB10+0x20),i,p);
-lbl_80506D78[i]=(f32)(lbl_80506D78[i]+lbl_80541668);
+lbl_80506D78[i]+=lbl_80541668;
 tu80301_fadeStep(i,owner,false);tu80301_fadeCounter(owner);
 }else fn_8030801C(param_1,i);
 ((u32*)lbl_80506D48)[i]=(((u32*)lbl_80506D48)[i]+1)&3;
-goto next;
+continue;
 }
 if(!fn_8030A308(lbl_8053AD30,fn_8030AAF4(i))){
 entry=&entries[lbl_80504A18[i]];
@@ -1504,21 +1505,21 @@ else{
 do{data[lbl_8053AD0C[i]++]=fn_8037F0CC(i);}while(fn_8037F1E4(i)==3);
 lbl_8053AD24[i]=1;lbl_8053AD1C[i]=60;
 }}
-((s32*)lbl_80506D58)[i]=5;goto next;
+((s32*)lbl_80506D58)[i]=5;continue;
 }
 if(!lbl_8053AD34[i]){
 if(fn_8030A308(lbl_8053AD30,fn_8030AAF4(i))==1&&lbl_8053ACD0&&tu80301_isPlayerOn(i)&&fn_8023DE58(owner)>=8)
 (*(u8**)(lbl_8053AB10+0x20))[i+0x12c]=1;
-goto next;
+continue;
 }
-if(((u8*)lbl_8053AAF0)[0x60]){fn_8030801C(param_1,i);goto next;}
+if(((u8*)lbl_8053AAF0)[0x60]){fn_8030801C(param_1,i);continue;}
 if(received[0xdc]){fn_80303CE4(i);received[0xdc]=0;}
-lbl_80506D78[i]=(f32)(lbl_80506D78[i]+lbl_80541668);
+lbl_80506D78[i]+=lbl_80541668;
 tu80301_fadeStep(i,owner,true);tu80301_fadeCounter(owner);
 if(((s32*)lbl_80506D58)[i]>0){
 fn_8030801C(param_1,i);
 ((u32*)lbl_80506D48)[i]=(((u32*)lbl_80506D48)[i]+1)&3;
-((s32*)lbl_80506D58)[i]--;goto next;
+((s32*)lbl_80506D58)[i]--;continue;
 }
 entry=&entries[lbl_80504A18[i]];
 {
@@ -1536,8 +1537,8 @@ fn_803085A4(param_1,i);s32 n=0;u8* dst=p;
 s32 limit=lbl_80541618[lbl_8053AD08]-2;
 for(;n<limit;n++,dst+=4){
 u32 word=(u32)data[lbl_8053AD0C[i]]|((u32)data[lbl_8053AD0C[i]+1]<<16);
-lbl_8053AD0C[i]+=2;
 *(u32*)(dst+8)=tu80301_swapWord(word);
+lbl_8053AD0C[i]+=2;
 if(lbl_8053AD0C[i]>=lbl_8053AD14[i]){
 lbl_8053AD24[i]=1;lbl_8053AD1C[i]=0;((Packet_80301CD0*)p)->code=12;n++;break;
 }}
@@ -1550,8 +1551,8 @@ tu80301_packetChecksum(p,entries,lbl_80504A18[i]);
 s32 limit=lbl_80541618[lbl_8053AD08]-2;
 for(;n<limit;n++,dst+=4){
 u32 word=(u32)data[lbl_8053AD0C[i]]|((u32)data[lbl_8053AD0C[i]+1]<<16);
-lbl_8053AD0C[i]+=2;
 *(u32*)(dst+8)=tu80301_swapWord(word);
+lbl_8053AD0C[i]+=2;
 if(lbl_8053AD0C[i]>=lbl_8053AD14[i]){
 lbl_8053AD24[i]=1;lbl_8053AD1C[i]=0;((Packet_80301CD0*)p)->code=12;n++;break;
 }}
@@ -1601,7 +1602,6 @@ entry->f104=0;entry->f119=1;
 }
 ((u32*)lbl_80506D48)[i]=(((u32*)lbl_80506D48)[i]+1)&3;
 if(lbl_8053AD20[i]==0)lbl_8053AD04[i]=fn_80309A38(lbl_8053AD30,fn_8030AAF4(i));
-next:;
 }
 fn_80304D64(param_1);
 }
