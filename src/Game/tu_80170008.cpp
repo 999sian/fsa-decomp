@@ -21,11 +21,6 @@ extern "C" void fn_80458FF0(void*, u32, s32, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 
-static inline void Slr3_ChaseXY(char* self, f32 stepX, f32 stepY) {
-    fn_801F71A4((f32*)(self + 0x314), *(f32*)(self + 0x320), 0.1f, stepX);
-    fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, stepY);
-}
-
 struct Slr3VT {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
@@ -155,6 +150,10 @@ extern "C" void fn_80170450(char* self)
     struct RoomFlags {
         u8 pad[0x131df];
         u8 flag[16];
+    };
+    struct Timers {
+        u8 pad[0x234];
+        s32 timer[5];
     };
     void* map;
     u16 ang = 0;
@@ -610,13 +609,9 @@ extern "C" void fn_80170450(char* self)
             }
         }
     }
-    {
-        s32* t = (s32*)(self + 0x234);
-        for (s32 i = 0; i < 5; i++) {
-            if (*t > 0) {
-                *t = *t - 1;
-            }
-            t++;
+    for (s32 i = 0; i < 5; i++) {
+        if (((Timers*)self)->timer[i] > 0) {
+            ((Timers*)self)->timer[i]--;
         }
     }
 }
