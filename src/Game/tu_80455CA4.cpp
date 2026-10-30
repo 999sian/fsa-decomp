@@ -28,6 +28,40 @@ public:
 extern u8* lbl_8053AF80;
 typedef void (*VFn)(void*);
 typedef u32 (*VFnArg)(void*, void*);
+#include "JSystem/JAudio/Interface/JAISeMgr.h"
+#include "JSystem/JAudio/Interface/JAIAudible.h"
+#include "JSystem/JMath/JMath.h"
+extern "C" int __float_epsilon[];
+extern "C" void fn_8045BA84(JGeometry::TVec3f v, JGeometry::TVec3f* out);
+struct WaveSoundInfo {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual bool v19(JAISoundID);
+};
+static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, const f32 half, f32 width, const f32 one = 1.0f) {
+    f32 epsilon = one - ((f32*)&__float_epsilon)[0];
+    f32 value = random->get_ufloat_1();
+    value *= width;
+    value -= half * epsilon;
+    return one + value;
+}
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
 #pragma exceptions off
 extern "C" void fn_80455CA4(u8* p, void** snd, const f32* __restrict src, u32* id) {
