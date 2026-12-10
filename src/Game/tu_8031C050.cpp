@@ -326,6 +326,31 @@ inline void actorBob5(Actor* p) {
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
+inline ActorRect actorRoomRectValue(s32 room) {
+    ActorRoomRects* g = (ActorRoomRects*)fn_802D6A9C();
+    return room < 8 ? g->rectTV : g->rectGBA;
+}
+
+inline void actorSetAngle(u8* self, s32 angle) {
+    *(s32*)(self + 0x26c) = angle;
+}
+
+inline void actorBob6(Actor* p) {
+    u8* self = (u8*)p;
+    f32 amp;
+    f32 step;
+    if (*(s32*)(self + 0x230) == 4) {
+        amp = lbl_805419E0;
+        step = lbl_805419EC;
+        actorSetAngle(self, actorRandomInt(lbl_805419E8) + *(s32*)(self + 0x26c) + 0x500);
+    } else {
+        amp = lbl_805419F4;
+        step = lbl_805419C0;
+        actorSetAngle(self, actorRandomInt(lbl_805419F0) + *(s32*)(self + 0x26c) + 0x200);
+    }
+    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+}
+
 inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
     bool equal = false;
     f32 d = a - b;
