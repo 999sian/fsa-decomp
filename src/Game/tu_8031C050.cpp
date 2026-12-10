@@ -123,6 +123,72 @@ extern "C" void fn_8031C0B0(Actor* p) {
     }
 }
 
+#include "JSystem/JGeometry/Box.h"
+extern const f32 lbl_805419C0, lbl_805419C4, lbl_805419C8, lbl_805419CC, lbl_805419D0, lbl_805419D4, lbl_805419D8,
+    lbl_805419DC, lbl_805419E0, lbl_805419E4, lbl_805419E8, lbl_805419EC, lbl_805419F0, lbl_805419F4, lbl_805419F8,
+    lbl_805419FC, lbl_80541A00, lbl_80541A04, lbl_80541A08, lbl_80541A0C;
+extern "C" const s32 lbl_804716E0[];
+extern "C" s32 lbl_804AB160[];
+extern "C" void* lbl_8053AED0;
+extern "C" u8* fn_802D6A9C(void);
+extern "C" void* fn_801F856C();
+extern "C" void detach__5ActorFv(Actor* p);
+extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
+extern "C" void fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
+extern "C" void fn_801F0D20(Actor*, s32);
+extern "C" void fn_801F0E34(Actor*, s32, s32);
+extern "C" void fn_801F71A4(void*, f32, f32, f32);
+extern "C" u8 fn_801F2618(Actor*, s32, s32);
+extern "C" void fn_801F3604(Actor*);
+extern "C" s32 fn_8023AF14(void*, s32, s32, f32);
+extern "C" u8 fn_8023A51C(s32);
+extern "C" f32* fn_8023A478(s32);
+extern "C" s32 fn_8023A240(void);
+extern "C" s32 fn_8023DE58(s32);
+extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" u8 fn_80230188(s32);
+extern "C" u8 fn_8023EA28(s32);
+extern "C" u8 fn_8023B9CC(s32, void*, s32, void*, s32);
+extern "C" u8 fn_8023B848(s32, void*, s32, void*);
+extern "C" u8 fn_80234C5C(s32);
+extern "C" u8 fn_8022B7C4(s32);
+extern "C" u8 fn_80234ECC(s32);
+extern "C" u8 fn_8023ED8C(s32);
+extern "C" u8 fn_8023EBB8(s32);
+extern "C" u8 fn_80233DA4(s32);
+extern "C" u8 fn_802308E0(s32);
+extern "C" u8 fn_80233E40(s32);
+extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+extern "C" u8 fn_8022F514(s32);
+extern "C" s32 fn_8022F3DC(s32);
+extern "C" u8 fn_8023F264(s32);
+extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" void fn_8043D874(void*, s32, s32, s32);
+extern "C" void fn_8030C210(void*, void*);
+extern "C" u8 fn_802DEB58(void);
+extern "C" u8 fn_802DE9A0(void);
+
+inline f32 actorRandomUnit() {
+    union { u32 bits; f32 value; } out;
+    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
+    *seed = *seed * 0x19660d + 0x3c6ef35f;
+    out.bits = (*seed >> 9) | 0x3f800000;
+    return out.value - lbl_805419BC;
+}
+
+inline bool actorVecEpsilonEquals(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b, f32 eps) {
+    bool equal = false;
+    bool equalXY = false;
+    if (JGeometry::TUtil<f32>::epsilonEquals(a.x, b.x, eps) && JGeometry::TUtil<f32>::epsilonEquals(a.y, b.y, eps)) {
+        equalXY = true;
+    }
+    if (equalXY && JGeometry::TUtil<f32>::epsilonEquals(a.z, b.z, eps)) {
+        equal = true;
+    }
+    return equal;
+}
+
 extern "C" void fn_8031C598(Actor* p) {
     u8* self = (u8*)p;
     JGeometry::TVec3<f32> old;
