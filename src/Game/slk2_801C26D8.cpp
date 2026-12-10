@@ -894,15 +894,16 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             *(JGeometry::TVec3f*)(p + 0x18) = *(JGeometry::TVec3f*)(rec + 0x54);
             *(f32*)(p + 0x3c) = (lbl_8053EE28 / (f32)*(s32*)(p + 0x250)) * (*(f32*)(p + 0x24) - *(f32*)(p + 0xc));
             *(f32*)(p + 0x40) = (lbl_8053EE28 / (f32)*(s32*)(p + 0x250)) * (*(f32*)(p + 0x28) - *(f32*)(p + 0x10));
-        }
-        if (*(u16*)fn_801C0D70() & 2) {
-            *(f32*)(p + 0x44) = lbl_8053EE08;
-            *(s16*)(p + 0x33c) = 0;
-            fn_800FEB78(p + 0x340, 0);
-        } else if (*(u16*)fn_801C0D70() & 4) {
-            *(f32*)(p + 0x44) = lbl_8053EE38 * (-lbl_8053EFB8 * (f32)*(s32*)(p + 0x250));
-            *(s16*)(p + 0x33c) = (s16)(lbl_8053EE4C * JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40)));
-            fn_800FEB78(p + 0x340, 4);
+            if (*(u16*)fn_801C0D70() & 2) {
+                *(f32*)(p + 0x44) = lbl_8053EE08;
+                *(s16*)(p + 0x33c) = 0;
+                fn_800FEB78(p + 0x340, 0);
+            } else if (*(u16*)fn_801C0D70() & 4) {
+                *(f32*)(p + 0x44) = lbl_8053EE38 * (-lbl_8053EFB8 * (f32)*(s32*)(p + 0x250));
+                f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
+                *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
+                fn_800FEB78(p + 0x340, 4);
+            }
         }
         break;
     case 7:
@@ -972,8 +973,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             *(s32*)(p + 0x250) = fn_801CD664(0x1a) + 5;
             fn_80217484(p + 0x550);
         } else if (state == 0x10) {
-            Slk2Param* t = &lbl_8046A748[*(s32*)(p + 0x564)];
-            *(s32*)(p + 0x250) = slk2RandRange(t->unk6, t->unk8);
+            *(s32*)(p + 0x250) = slk2RandRange(lbl_8046A748[*(s32*)(p + 0x564)].unk6, lbl_8046A748[*(s32*)(p + 0x564)].unk8);
             *(u32*)(p + 0x230) &= ~0x800000;
         } else if (state == 0xf) {
             *(s32*)(p + 0x250) = fn_801CD664(0x10) + 0xf;
@@ -1006,7 +1006,10 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         *(f32*)(p + 0x254) = lbl_8053EE08;
         *(f32*)(p + 0x258) = lbl_8053EE08;
         slk2SetAnim(p, 0);
-        *(s16*)(p + 0x33c) = (s16)(lbl_8053EE4C * JMath::atanTable_.atan2_(*(f32*)(p + 0x32c) - *(f32*)(p + 0xc), *(f32*)(p + 0x330) - *(f32*)(p + 0x10)));
+        {
+            f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x32c) - *(f32*)(p + 0xc), *(f32*)(p + 0x330) - *(f32*)(p + 0x10));
+            *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
+        }
         *(u32*)(p + 0x230) &= ~0x20000;
         break;
     case 0x13:
@@ -1022,10 +1025,11 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         *(f32*)(p + 0x258) = lbl_8053EE08;
         *(u32*)(p + 0x230) |= 0x100;
         slk2SetBoxes(p, lbl_8053EE28, lbl_8053EE50);
-        *(f32*)(p + 0x3c) = lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc));
-        *(f32*)(p + 0x40) = lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10));
-        *(f32*)(p + 0x44) = lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8);
-        *(s16*)(p + 0x33c) = (s16)(lbl_8053EE4C * JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40)));
+        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8));
+        {
+            f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
+            *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
+        }
         fn_801F0E34(this_, 0x40036, 0);
         break;
     case 0x17:
@@ -1101,13 +1105,16 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         fn_800FEB78(p + 0x340, 4);
         if (*(s32*)(p + 0x248) == 0xd) {
             s16 ang = *(u16*)(p + 0x94) * 0x10000 / 4 + 0x2000;
-            f32 sin = sincosTable___5JMath[(u16)-ang >> 5].sin;
-            f32 cos = sincosTable___5JMath[(u16)-ang >> 5].cos;
+            f32 vx = lbl_8053EE08;
+            f32 cos = JMACosShort(-ang);
+            f32 sin = JMASinShort(-ang);
+            f32 x = vx * cos - lbl_8053EE58 * sin;
+            f32 y = vx * sin + lbl_8053EE58 * cos;
             *(f32*)(p + 0x32c) = *(f32*)(p + 0x24);
             *(f32*)(p + 0x330) = *(f32*)(p + 0x28);
             *(f32*)(p + 0x334) = *(f32*)(p + 0x2c);
-            *(f32*)(p + 0x32c) += lbl_8053EE08 * cos - lbl_8053EE58 * sin;
-            *(f32*)(p + 0x330) += lbl_8053EE08 * sin + lbl_8053EE58 * cos;
+            *(f32*)(p + 0x32c) += x;
+            *(f32*)(p + 0x330) += y;
             fn_801F0E34(this_, 0x40035, 0);
         } else if (*(u16*)fn_801C0D70() & 0x400) {
             fn_801F0E34(this_, 0x40036, 0);
@@ -1115,10 +1122,11 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
             fn_801D3320(this_);
             fn_801F0E34(this_, 0x40036, 0);
         }
-        *(f32*)(p + 0x3c) = lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc));
-        *(f32*)(p + 0x40) = lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10));
-        *(f32*)(p + 0x44) = lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8);
-        *(s16*)(p + 0x33c) = (s16)(lbl_8053EE4C * JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40)));
+        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_8053EE54 * (*(f32*)(p + 0x32c) - *(f32*)(p + 0xc)), lbl_8053EE54 * (*(f32*)(p + 0x330) - *(f32*)(p + 0x10)), lbl_8053EE38 * (lbl_8053EE24 * -lbl_8053EFB8));
+        {
+            f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
+            *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C);
+        }
         break;
     case 0x15:
     case 0x1f:
@@ -1129,8 +1137,8 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
                 *(s32*)(p + 0x250) = 0x1e;
             }
         } else {
-            Slk2Param* t = &lbl_8046A748[*(s32*)(p + 0x564)];
-            *(s32*)(p + 0x250) = slk2RandRange(t->unk2, t->unk4);
+            s32 idx = *(s32*)(p + 0x564);
+            *(s32*)(p + 0x250) = slk2RandRange(lbl_8046A748[idx].unk2, lbl_8046A748[idx].unk4);
         }
         *(f32*)(p + 0x254) = lbl_8053EE08;
         *(f32*)(p + 0x258) = lbl_8053EE08;
@@ -1158,7 +1166,8 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         if (*(u32*)(p + 0x230) & 0x4000000) {
             slk2SetAnim(p, 0);
         } else {
-            *(s16*)(p + 0x33c) = (s16)(lbl_8053EE4C * JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40))) - 0x8000;
+            f32 ang = JMath::atanTable_.atan2_(*(f32*)(p + 0x3c), *(f32*)(p + 0x40));
+            *(s16*)(p + 0x33c) = (s16)(ang * lbl_8053EE4C) - 0x8000;
             fn_800FEB78(p + 0x340, 5);
         }
         fn_801F0E34(this_, 0x400c2, 0);
