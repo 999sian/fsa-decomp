@@ -756,6 +756,48 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
 }
 
 extern "C" void fn_801C50A8(void* this_, s32 state);
+extern "C" void fn_800FEB78(void* this_, s32 opcode);
+
+static inline u8 slk2CheckReach(void* this_, f32 r) {
+    u8 result = 0;
+    char* p = (char*)this_;
+    s32 idx = fn_801D05F8(this_, lbl_8053EE08, p + 0xc);
+    if (idx >= 0) {
+        if (fn_801D0D50(this_, idx, p + 0xc, r)) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+static inline void slk2SetAnim(u8* p, s32 anim) {
+    if (*(s32*)(p + 0x340) != anim) {
+        fn_800FEB78(p + 0x340, anim);
+    }
+}
+
+static inline void slk2SetHitBox(u8* p, f32 a, f32 b) {
+    *(f32*)(p + 0x60) = a;
+    *(f32*)(p + 0x64) = a;
+    *(f32*)(p + 0x68) = b;
+    *(f32*)(p + 0x6c) = b;
+    *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
+    *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
+    *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
+    *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
+}
+
+static inline void slk2SetHurtBox(u8* p, f32 a, f32 b) {
+    *(f32*)(p + 0x80) = a;
+    *(f32*)(p + 0x84) = a;
+    *(f32*)(p + 0x88) = b;
+    *(f32*)(p + 0x8c) = b;
+}
+
+static inline s32 slk2RandRange(s32 lo, s32 hi) {
+    return lo + fn_801CD664(hi - lo + 1);
+}
+
 #pragma auto_inline off
 extern "C" void fn_801C3B7C(void* this_, s32 state) {
     u8* p = (u8*)this_;
