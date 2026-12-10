@@ -801,6 +801,11 @@ static inline void slk2SetHurtBox(u8* p, f32 a, f32 b) {
     *(f32*)(p + 0x8c) = b;
 }
 
+static inline void slk2SetBoxes(u8* p, f32 a, f32 b) {
+    slk2SetHitBox(p, a, b);
+    slk2SetHurtBox(p, a, b);
+}
+
 static inline s32 slk2RandRange(s32 lo, s32 hi) {
     return lo + fn_801CD664(hi - lo + 1);
 }
