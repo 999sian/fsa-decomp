@@ -215,6 +215,64 @@ inline void actorBob(Actor* p) {
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
+struct ActorRect {
+    f32 x0, y0, x1, y1;
+};
+
+struct ActorRoomRects {
+    u8 pad_0x0[0xcc];
+    ActorRect rectTV;
+    ActorRect rectGBA;
+};
+
+inline const ActorRect& actorRoomRect(s32 room) {
+    ActorRoomRects* g = (ActorRoomRects*)fn_802D6A9C();
+    return room < 8 ? g->rectTV : g->rectGBA;
+}
+
+inline void actorBob2(Actor* p) {
+    u8* self = (u8*)p;
+    f32 amp;
+    f32 step;
+    if (*(s32*)(self + 0x230) == 4) {
+        amp = lbl_805419E0;
+        step = lbl_805419EC;
+        *(s32*)(self + 0x26c) += (s32)(lbl_805419E8 * actorRandomUnit());
+        *(s32*)(self + 0x26c) += 0x500;
+    } else {
+        amp = lbl_805419F4;
+        step = lbl_805419C0;
+        *(s32*)(self + 0x26c) += (s32)(lbl_805419F0 * actorRandomUnit());
+        *(s32*)(self + 0x26c) += 0x200;
+    }
+    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+}
+
+inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
+    bool equal = false;
+    f32 d = a - b;
+    if (-eps <= d && d <= eps) {
+        equal = true;
+    }
+    return equal;
+}
+
+inline bool actorVecEpsilonEqualsXY(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b, f32 eps) {
+    bool equal = false;
+    if (actorEpsilonEquals(a.x, b.x, eps) && actorEpsilonEquals(a.y, b.y, eps)) {
+        equal = true;
+    }
+    return equal;
+}
+
+inline bool actorVecEpsilonEquals2(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b, f32 eps) {
+    bool equal = false;
+    if (actorVecEpsilonEqualsXY(a, b, eps) && actorEpsilonEquals(a.z, b.z, eps)) {
+        equal = true;
+    }
+    return equal;
+}
+
 inline bool actorVecEpsilonEquals(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b, f32 eps) {
     bool equal = false;
     bool equalXY = false;
@@ -233,9 +291,9 @@ extern "C" void fn_8031C598(Actor* p) {
     s32 hit;
     bool found;
     u16 ang;
-    f32 dist;
-    s32 a28;
     s32 a2c;
+    s32 a28;
+    f32 dist;
 
     found = false;
     a2c = 0;
@@ -272,7 +330,7 @@ extern "C" void fn_8031C598(Actor* p) {
                     f32 dy = q[1] - *(f32*)(self + 0x10);
                     f32 xx = dx * dx;
                     f32 yy = dy * dy;
-                    if (xx + yy <= lbl_805419C4) {
+                    if (!(xx + yy > lbl_805419C4)) {
                         found = true;
                         break;
                     }
@@ -306,7 +364,9 @@ extern "C" void fn_8031C598(Actor* p) {
             *(f32*)(self + 0x44) -= lbl_805419D4;
         } else if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) < lbl_805419B8) {
             *(f32*)(self + 0x14) = lbl_805419B8;
-            *(f32*)(self + 0x44) = *(f32*)(self + 0x40) = *(f32*)(self + 0x3c) = lbl_805419B8;
+            *(f32*)(self + 0x44) = lbl_805419B8;
+            *(f32*)(self + 0x40) = lbl_805419B8;
+            *(f32*)(self + 0x3c) = lbl_805419B8;
             *(u16*)(self + 0x94) = 0;
             if (*(u8*)(self + 0x278) == 1) {
                 fn_801F0D20(p, 0x42);
@@ -371,14 +431,16 @@ extern "C" void fn_8031C598(Actor* p) {
             }
             break;
         case 1:
-            *(f32*)(self + 0x44) = *(f32*)(self + 0x40) = *(f32*)(self + 0x3c) = lbl_805419B8;
+            *(f32*)(self + 0x44) = lbl_805419B8;
+            *(f32*)(self + 0x40) = lbl_805419B8;
+            *(f32*)(self + 0x3c) = lbl_805419B8;
             *(f32*)(self + 0x14) = lbl_805419B8;
             *(s32*)(self + 0x244) = 30;
             *(f32*)(self + 0x44) = lbl_805419E0;
             *(s32*)(self + 0x230) = 2;
         case 2: {
             s32 player = *(s32*)(self + 0x264);
-            if (fn_8022F514(player) == 1) {
+            if (fn_8022F514(*(s32*)(self + 0x264)) == 1) {
                 player = fn_8022F3DC(*(s32*)(self + 0x264));
             }
             fn_8043D874(lbl_8053AED0, player, lbl_804AB160[*(s32*)(self + 0x268)], 0);
@@ -388,7 +450,9 @@ extern "C" void fn_8031C598(Actor* p) {
             fn_801F3604(p);
             *(f32*)(self + 0x44) -= lbl_805419D4;
             if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) < lbl_805419B8) {
-                *(f32*)(self + 0x44) = *(f32*)(self + 0x40) = *(f32*)(self + 0x3c) = lbl_805419B8;
+                *(f32*)(self + 0x44) = lbl_805419B8;
+                *(f32*)(self + 0x40) = lbl_805419B8;
+                *(f32*)(self + 0x3c) = lbl_805419B8;
                 *(f32*)(self + 0x14) = lbl_805419B8;
             }
             if (fn_8023F264(*(s32*)(self + 0x264))) {
@@ -401,21 +465,8 @@ extern "C" void fn_8031C598(Actor* p) {
             }
             break;
         }
-        case 3: {
-            f32 amp;
-            f32 step;
-            if (*(s32*)(self + 0x230) == 4) {
-                amp = lbl_805419E0;
-                step = lbl_805419EC;
-                *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + (s32)(lbl_805419E8 * actorRandomUnit()) + 0x500;
-            } else {
-                amp = lbl_805419F4;
-                step = lbl_805419C0;
-                *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + (s32)(lbl_805419F0 * actorRandomUnit()) + 0x200;
-            }
-            fn_801F71A4(self + 0x29c,
-                amp * JMath::sincosTable_.mTable[(u16)*(s32*)(self + 0x26c) >> 5].first + lbl_805419E0,
-                lbl_805419C0, step);
+        case 3:
+            actorBob(p);
             if (dist < lbl_805419DC) {
                 *(s32*)(self + 0x244) = 0;
                 *(s32*)(self + 0x230) = 4;
@@ -423,29 +474,16 @@ extern "C" void fn_8031C598(Actor* p) {
             if ((*(JGeometry::TVec3<f32>*)(self + 0x3c)).squared() > lbl_805419C0) {
                 (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x3c));
             } else {
-                *(f32*)(self + 0x44) = *(f32*)(self + 0x40) = *(f32*)(self + 0x3c) = lbl_805419B8;
+                *(f32*)(self + 0x44) = lbl_805419B8;
+                *(f32*)(self + 0x40) = lbl_805419B8;
+                *(f32*)(self + 0x3c) = lbl_805419B8;
             }
             fn_801F2618(p, 0, 0);
             break;
-        }
-        case 4: {
-            f32 amp;
-            f32 step;
-            if (*(s32*)(self + 0x230) == 4) {
-                amp = lbl_805419E0;
-                step = lbl_805419EC;
-                *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + (s32)(lbl_805419E8 * actorRandomUnit()) + 0x500;
-            } else {
-                amp = lbl_805419F4;
-                step = lbl_805419C0;
-                *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + (s32)(lbl_805419F0 * actorRandomUnit()) + 0x200;
-            }
-            fn_801F71A4(self + 0x29c,
-                amp * JMath::sincosTable_.mTable[(u16)*(s32*)(self + 0x26c) >> 5].first + lbl_805419E0,
-                lbl_805419C0, step);
+        case 4:
+            actorBob(p);
             if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) <= lbl_805419B8) {
-                s32 room = *(s32*)(self + 4);
-                if (*(fn_802D6A9C() + 0x131df + room) == 0) {
+                if (actorRoomMode(*(s32*)(self + 4)) == 0) {
                     if (*(u16*)(self + 0x94) == 1) {
                         *(u16*)(self + 0x94) = 0;
                     }
@@ -453,9 +491,7 @@ extern "C" void fn_8031C598(Actor* p) {
                     *(f32*)(self + 0x44) = lbl_805419B8;
                     if (dist < lbl_805419F8 || *(s32*)(self + 0x250) != 0) {
                         *(u16*)(self + 0x274) = *(u16*)(self + 0x276);
-                        s32 room2 = *(s32*)(self + 4);
-                        u8* mgr = fn_802D6A9C();
-                        JGeometry::TBox2f lim = *(JGeometry::TBox2f*)(room2 < 8 ? mgr + 0xcc : mgr + 0xdc);
+                        JGeometry::TBox2f lim = actorRoomBox(*(s32*)(self + 4));
                         if (*(f32*)(self + 0xc) < lbl_805419FC + lim.i.x ||
                             *(f32*)(self + 0xc) > lim.f.x - lbl_805419FC) {
                             (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(
@@ -487,10 +523,8 @@ extern "C" void fn_8031C598(Actor* p) {
                                 }
                             }
                             *(u16*)(self + 0x276) = *(u16*)(self + 0x274);
-                            *(f32*)(self + 0x27c) =
-                                lbl_805419D0 * JMath::sincosTable_.mTable[*(u16*)(self + 0x274) >> 5].first;
-                            *(f32*)(self + 0x280) =
-                                lbl_805419D0 * JMath::sincosTable_.mTable[*(u16*)(self + 0x274) >> 5].second;
+                            *(f32*)(self + 0x27c) = lbl_805419D0 * JMASSin(*(u16*)(self + 0x274));
+                            *(f32*)(self + 0x280) = lbl_805419D0 * JMASCos(*(u16*)(self + 0x274));
                         }
                     } else {
                         *(f32*)(self + 0x27c) = lbl_805419B8;
@@ -503,8 +537,7 @@ extern "C" void fn_8031C598(Actor* p) {
                     if (*(s32*)(self + 0x270) != *(s32*)(self + 4)) {
                         *(s32*)(self + 0x270) = *(s32*)(self + 4);
                         *(f32*)(self + 0x27c) = lbl_805419B8;
-                        *(f32*)(self + 0x280) =
-                            lbl_805419D0 * JMath::sincosTable_.mTable[*(u16*)(self + 0x276) >> 5].second;
+                        *(f32*)(self + 0x280) = lbl_805419D0 * JMASCos(*(u16*)(self + 0x276));
                     }
                     if (*(u16*)(self + 0x94) == 1) {
                         *(u16*)(self + 0x94) = 0;
@@ -527,8 +560,7 @@ extern "C" void fn_8031C598(Actor* p) {
                                 }
                             }
                             *(u16*)(self + 0x276) = *(u16*)(self + 0x274);
-                            *(f32*)(self + 0x27c) =
-                                lbl_805419D0 * JMath::sincosTable_.mTable[*(u16*)(self + 0x274) >> 5].first;
+                            *(f32*)(self + 0x27c) = lbl_805419D0 * JMASSin(*(u16*)(self + 0x274));
                             *(f32*)(self + 0x280) = lbl_805419D0;
                         }
                     } else {
@@ -541,15 +573,18 @@ extern "C" void fn_8031C598(Actor* p) {
                 }
             }
             break;
-        }
         case 5:
         case 6:
         case 7:
             (*(JGeometry::TVec3<f32>*)(self + 0xc)).add(*(JGeometry::TVec3<f32>*)(self + 0x27c));
             fn_801F2618(p, 0, 0);
             if (*(s32*)(self + 0x248) <= 0) {
-                *(f32*)(self + 0x44) = *(f32*)(self + 0x40) = *(f32*)(self + 0x3c) = lbl_805419B8;
-                *(f32*)(self + 0x284) = *(f32*)(self + 0x280) = *(f32*)(self + 0x27c) = lbl_805419B8;
+                *(f32*)(self + 0x44) = lbl_805419B8;
+                *(f32*)(self + 0x40) = lbl_805419B8;
+                *(f32*)(self + 0x3c) = lbl_805419B8;
+                *(f32*)(self + 0x284) = lbl_805419B8;
+                *(f32*)(self + 0x280) = lbl_805419B8;
+                *(f32*)(self + 0x27c) = lbl_805419B8;
                 if (*(s32*)(self + 0x230) == 7) {
                     bool done = false;
                     s32 effect1;
@@ -621,8 +656,8 @@ extern "C" void fn_8031C598(Actor* p) {
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_80541A0C, 0x345, 0, 0, 0, 0, 1);
     }
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 9 && *(s32*)(self + 4) < 8) {
-        JGeometry::TVec3<f32> pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - *(f32*)(self + 0x14), lbl_805419B8);
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &pos);
+        actorSetLightPos(*(void**)(lbl_8053AB10 + 0x24),
+            JGeometry::TVec3<f32>(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - *(f32*)(self + 0x14), lbl_805419B8));
     }
     ++*(s32*)(self + 0x240);
     if (*(s32*)(self + 0x230) == 4 || *(s32*)(self + 0x230) == 7 || *(s32*)(self + 0x230) == 6) {
