@@ -24,7 +24,14 @@ extern "C" void fn_801C1440(void* rec, u32 v);
 extern "C" void dtor_80214F9C(void* p, s32 flag);
 extern void* lbl_804A43E8[];
 extern const f32 lbl_8053EE08;
-extern u16 lbl_8046A748;
+struct Slk2Param {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+};
+extern Slk2Param lbl_8046A748[];
 extern const f32 lbl_8053EE14;
 extern const f32 lbl_8053EE20;
 extern const f32 lbl_8053EE28;
