@@ -267,6 +267,40 @@ inline void actorBob3(Actor* p) {
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
+inline s32 actorRandomInt(f32 range) {
+    return (s32)(range * actorRandomUnit());
+}
+
+inline void actorBob4(Actor* p) {
+    u8* self = (u8*)p;
+    f32 amp;
+    f32 step;
+    if (*(s32*)(self + 0x230) == 4) {
+        amp = lbl_805419E0;
+        step = lbl_805419EC;
+        *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + actorRandomInt(lbl_805419E8) + 0x500;
+    } else {
+        amp = lbl_805419F4;
+        step = lbl_805419C0;
+        *(s32*)(self + 0x26c) = *(s32*)(self + 0x26c) + actorRandomInt(lbl_805419F0) + 0x200;
+    }
+    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+}
+
+inline void actorSpawnPickup(Actor* p, s32 player) {
+    u8* self = (u8*)p;
+    JGeometry::TVec3<f32> playerPos(*fn_8023E724(player));
+    JGeometry::TVec3<f32> spawn(playerPos.x, playerPos.y - lbl_805419D8, playerPos.z);
+    if (fn_80233E40(player)) {
+        fn_80230498(player, &playerPos, 0x336, 255, -128, -128, 1);
+    } else {
+        fn_80230498(player, &playerPos, 0xed, 255, -128, -128, 1);
+    }
+    Actor_CreateByID(fn_801F856C(), 0x494d5550, *(s32*)(self + 4), &spawn,
+        (*(u32*)(self + 0x90) & 3) + 0xa00000 + (player << 24) + (player << 26) + 4, -1, -1);
+    detach__5ActorFv(p);
+}
+
 inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
     bool equal = false;
     f32 d = a - b;
