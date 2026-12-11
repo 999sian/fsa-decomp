@@ -502,49 +502,55 @@ extern "C" void fn_80439AB0(u8* p)
     *(u8*)(p + 0x5f) = 0;
 }
 
+static inline void deleteEmitterSlot(void** slot) {
+    if (*slot != 0) {
+        void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *slot);
+        *slot = 0;
+    }
+}
+
 extern "C" void** fn_80439B28(void** this_, s16 flag) {
+    u8* p = (u8*)this_;
     int i;
-    if (this_ != 0) {
-        *this_ = lbl_804B17A0;
-        void* p1 = this_[1];
+    u8* q;
+    if (p != 0) {
+        *(void**)p = lbl_804B17A0;
+        void* p1 = *(void**)(p + 4);
         if (p1 != 0) {
             ((Slot0*)p1)->slot0(1);
         }
-        this_[1] = 0;
-        void* p2 = this_[2];
+        *(void**)(p + 4) = 0;
+        void* p2 = *(void**)(p + 8);
         if (p2 != 0) {
             ((Slot0*)p2)->slot0(1);
         }
-        this_[2] = 0;
-        void* p3 = this_[13];
+        *(void**)(p + 8) = 0;
+        void* p3 = *(void**)(p + 0x34);
         if (p3 != 0) {
             ((Slot0*)p3)->slot0(1);
         }
-        this_[13] = 0;
-        void** pp = this_;
-        i = 0;
-        do {
-            if (pp[3] != 0) {
-                JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)fn_8013C824() + 0xc);
-                mgr->forceDeleteEmitter((JPABaseEmitter*)pp[3]);
-                pp[3] = 0;
+        *(void**)(p + 0x34) = 0;
+        for (i = 0, q = p; i < 8; i++, q += 4) {
+            if (*(void**)(q + 0xc) != 0) {
+                void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
+                *(void**)(q + 0xc) = 0;
             }
-            pp++;
-            i++;
-        } while (i < 8);
-        if (this_[11] != 0) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter((JPABaseEmitter*)this_[11]);
-            this_[11] = 0;
         }
-        if (this_[12] != 0) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter((JPABaseEmitter*)this_[12]);
-            this_[12] = 0;
+        if (*(void**)(p + 0x2c) != 0) {
+            void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
+            *(void**)(p + 0x2c) = 0;
+        }
+        if (*(void**)(p + 0x30) != 0) {
+            void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x30));
+            *(void**)(p + 0x30) = 0;
         }
         lbl_8053AEC8 = 0;
         if (flag > 0) {
-            __dl__FPv(this_);
+            __dl__FPv(p);
         }
     }
     return this_;
