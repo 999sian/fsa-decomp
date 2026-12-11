@@ -591,17 +591,6 @@ extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
-// Scratch vector for passing a copy of a position to fn_8038AD24.
-#pragma push
-#pragma always_inline on
-struct TmpVec_8019 {
-    f32 x, y, z;
-    TmpVec_8019() {}
-};
-inline void* copyVec_8019(const TmpVec_8019& tmp, const void* src) {
-    return fn_801546D0(&tmp, src);
-}
-#pragma pop
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
 extern "C" void* fn_8023E724(s32 i);
 extern "C" u8 fn_8023F264(s32 i);
