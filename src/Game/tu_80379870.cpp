@@ -21,68 +21,70 @@ extern "C" void* fn_80379870(void* this_, s16 freeFlag) {
 }
 
 extern "C" u8 fn_803798D0(void* this_) {
+    struct L {
+        static inline bool overlap(u8* o, f32 x0, f32 y0, f32 x1, f32 y1) {
+            f32 ox1;
+            f32 oy0;
+            f32 ox0;
+            f32 oy1;
+            f32 opy;
+            f32 opx;
+            ox0 = *(f32*)(o + 0x60);
+            oy0 = *(f32*)(o + 0x64);
+            ox1 = *(f32*)(o + 0x68);
+            oy1 = *(f32*)(o + 0x6c);
+            opx = *(f32*)(o + 0xc);
+            opy = *(f32*)(o + 0x10);
+            ox0 += opx;
+            oy0 += opy;
+            ox1 += opx;
+            oy1 += opy;
+            if (ox0 <= x0) ox0 = x0;
+            if (oy0 <= y0) oy0 = y0;
+            if (ox1 >= x1) ox1 = x1;
+            if (oy1 >= y1) oy1 = y1;
+            bool hit = false;
+            if (ox1 >= ox0 && oy1 >= oy0) {
+                hit = true;
+            }
+            return hit;
+        }
+    };
     u8* self = (u8*)this_;
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
-    s32 count;
-    s32 off;
+    f32 x0 = *(f32*)(self + 0x60);
+    f32 y0 = *(f32*)(self + 0x64);
+    f32 x1 = *(f32*)(self + 0x68);
+    f32 y1 = *(f32*)(self + 0x6c);
+    f32 px = *(f32*)(self + 0xc);
+    f32 py = *(f32*)(self + 0x10);
+    x0 += px;
+    y0 += py;
+    x1 += px;
+    y1 += py;
+    long count = *(s32*)((u8*)fn_801F856C() + 0x1008);
+    unsigned off;
     s32 i;
-    x0 = *(f32*)(self + 0x60);
-    y0 = *(f32*)(self + 0x64);
-    x1 = *(f32*)(self + 0x68);
-    y1 = *(f32*)(self + 0x6c);
-    x0 += *(f32*)(self + 0xc);
-    y0 += *(f32*)(self + 0x10);
-    x1 += *(f32*)(self + 0xc);
-    y1 += *(f32*)(self + 0x10);
-    count = *(s32*)((u8*)fn_801F856C() + 0x1008);
     i = 0;
     off = 0;
-    for (; i < count; i++) {
-        u8* other;
-        u32 id;
-        u8 ok;
-        f32 ox0, oy0, ox1, oy1;
+    for (; i < count; off += 4, i++) {
         if (i == *(s32*)(self + 0x198)) {
             continue;
         }
-        other = *(u8**)((u8*)fn_801F856C() + off + 8);
-        if (other != NULL) {
-            id = *(u32*)(other + 0x1a0);
-            if (id == 0x484F5553 || id == 0x4D525441) {
-                ox0 = *(f32*)(other + 0x60) + *(f32*)(other + 0xc);
-                oy0 = *(f32*)(other + 0x64) + *(f32*)(other + 0x10);
-                ox1 = *(f32*)(other + 0x68) + *(f32*)(other + 0xc);
-                oy1 = *(f32*)(other + 0x6c) + *(f32*)(other + 0x10);
-                if (ox0 <= x0) {
-                } else {
-                    ox0 = x0;
-                }
-                if (oy0 <= y0) {
-                } else {
-                    oy0 = y0;
-                }
-                if (x1 <= ox1) {
-                } else {
-                    ox1 = x1;
-                }
-                if (y1 <= oy1) {
-                } else {
-                    oy1 = y1;
-                }
-                ok = ox1 < ox0 && oy1 < oy0;
-            } else {
-                ok = 0;
-            }
+        u8* other = *(u8**)((u8*)fn_801F856C() + off + 8);
+        bool ok;
+        if (other == NULL) {
+            ok = false;
         } else {
-            ok = 0;
+            u32 id = *(u32*)(other + 0x1a0);
+            if ((id == 0x484F5553 || id == 0x4D525441) && L::overlap(other, x0, y0, x1, y1)) {
+                ok = true;
+            } else {
+                ok = false;
+            }
         }
         if (ok) {
             return 1;
         }
-        off += 4;
     }
     return 0;
 }
