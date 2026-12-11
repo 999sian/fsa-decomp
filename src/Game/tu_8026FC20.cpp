@@ -558,53 +558,50 @@ extern "C" s32 fn_80270A8C(void* playerObj) {
 }
 
 extern "C" {
-#pragma opt_lifetimes off
 BOOL fn_80270ABC(char* p) {
-    u8 busy = U8(p, 0xce8);
-    char* q = p;
-    if (busy == 1) {
+    if (U8(p, 0xce8) == 1) {
         return 1;
     }
-    if (U8(q, 0xcee) == 1) {
+    if (U8(p, 0xcee) == 1) {
         return 1;
     }
-    if (U8(q, 0x1216) != 0) {
+    if (U8(p, 0x1216) != 0) {
         return 1;
     }
-    if (U8(q, 0x1215) != 0) {
+    if (U8(p, 0x1215) != 0) {
         return 1;
     }
-    if (U8(q, 0xcf0) == 1) {
+    if (U8(p, 0xcf0) == 1) {
         return 1;
     }
-    if (fn_802412CC(q) == 1) {
+    if (fn_802412CC(p) == 1) {
         return 1;
     }
-    if (fn_802411D8(q) == 1) {
+    if (fn_802411D8(p) == 1) {
         return 1;
     }
-    if (isDying(q)) {
+    if (isDying(p)) {
         return 1;
     }
-    if (isDead(q)) {
+    if (isDead(p)) {
         return 1;
     }
-    if (Player_IsLinked(q) && fn_802486A0(q) == 5) {
+    if (Player_IsLinked(p) && fn_802486A0(p) == 5) {
         return 1;
     }
-    if (S32(q, 0x1240) == 1) {
+    if (S32(p, 0x1240) == 1) {
         return 1;
     }
-    if (S32(q, 0x1240) == 0x19 || S32(q, 0x1244) == 0x19) {
+    if (S32(p, 0x1240) == 0x19 || S32(p, 0x1244) == 0x19) {
         return 1;
     }
-    if (fn_80247BD4(q) > 0) {
+    if (fn_80247BD4(p) > 0) {
         return 1;
     }
-    if (S32(q, 0x468) > 0) {
+    if (S32(p, 0x468) > 0) {
         return 1;
     }
-    return S32(q, 0x464) > 0;
+    return S32(p, 0x464) > 0;
 }
 #pragma opt_lifetimes reset
 inline BOOL isBusy(char* p) {
