@@ -2743,6 +2743,52 @@ extern "C" u8* fn_80411C48(u8* self, s16 del) {
 #pragma opt_propagation reset
 extern "C" void* __nw__FUl(u32);
 extern "C" void* fn_804122F4_stub_unused;
+#include "JSystem/JKernel/JKRHeap.h"
+#include "JSystem/JKernel/JKRFileLoader.h"
+#include "JSystem/J2D/J2DAnmLoader.h"
+#include "dolphin/os/OSFastCast.h"
+extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
+extern "C" void __ct__Q28JUtility6TColorFv(void*);
+extern "C" void OSReport(const char*, ...);
+extern "C" char lbl_804AF86C[];
+extern "C" void fn_80402F04(void*, void*);
+extern "C" void fn_80444B68(void*);
+extern "C" void fn_803D58E0(void*, void*, s32);
+extern "C" void fn_8045B46C(void*, s8, void*, s32, s32);
+extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
+extern "C" void* fn_804030C4(u32, const char*);
+extern "C" void fn_80440D78(void*, void*);
+extern "C" void fn_80440CE4(void*, void*);
+extern "C" BOOL fn_8019CE40(s32, s32);
+extern "C" u8 fn_803B8C90(void);
+extern "C" const char* lbl_804B1260[];
+extern "C" char lbl_805439A0[8];
+extern "C" char lbl_805439A8[8];
+extern "C" char lbl_805439B0[8];
+extern "C" f32 lbl_805438B8;
+
+// One pane handle of the menu (0x2c bytes, vtable only).
+static inline PaneRef* menuNewRef() {
+	u8* n = (u8*)__nw__FUl(0x2c);
+	if (n != 0) {
+		*(void**)n = lbl_804AF86C;
+	}
+	return (PaneRef*)n;
+}
+static inline void menuResetRef(PaneRef*& ref) {
+	fn_80402E08(ref, 0.0f, 0.0f);
+	fn_80402CE0(ref, 1.0f, 1.0f);
+	ref->pane->setAlpha(ref->alpha);
+	ref->frame20 = 0;
+	ref->frame22 = 0;
+	ref->frame24 = 0;
+	ref->frame26 = 0;
+}
+static inline void menuCopyColor(u8* dst, const JUtility::TColor& color) {
+	fn_8041499C(dst, (const u8*)&color);
+}
+static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
+static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
 void fn_804122F4(u8* self) {
 	self[0] = 0;
 }
