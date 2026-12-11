@@ -2,10 +2,11 @@
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
 #include "Game/ItemBase.h"
+#define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "JSystem/JGeometry/Vec.h"
 
 extern "C" void detach__5ActorFv(void* this_);
-extern int __float_epsilon[];
 
 class ActorV19 : public Actor {
 public:
@@ -193,37 +194,39 @@ struct Layout_80207548 {
 };
 
 extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
-    Layout_80207548* lo = (Layout_80207548*)(p + idx * 0x24);
-    if (lo->entries[0].m04 != 0) {
+    Layout_80207548* lo = (Layout_80207548*)p;
+    if (lo->entries[idx].m04 != 0) {
         return;
     }
-    lo->entries[0].m04 = 1;
-    lo->entries[0].m08 = a;
+    lo->entries[idx].m04 = 1;
+    lo->entries[idx].m08 = a;
     f32 x = pos[0];
     f32 y = pos[1];
-    lo->entries[0].m0C = b;
+    lo->entries[idx].m0C = b;
     f32 z = pos[2];
-    lo->entries[0].m10[0] = x;
-    lo->entries[0].m10[1] = y;
-    lo->entries[0].m10[2] = z;
-    lo->entries[0].m1C = c;
-    Layout_80207548* o = (Layout_80207548*)p;
-    bool noneSet = true;
-    bool allSet = true;
-    for (int i = 0; i < 4; i++) {
+    lo->entries[idx].m10[0] = x;
+    lo->entries[idx].m10[1] = y;
+    lo->entries[idx].m10[2] = z;
+    lo->entries[idx].m1C = c;
+    bool noneSet;
+    bool flag;
+    s32 i, remaining, n;
+    s32 pool[4];
+    flag = true;
+    noneSet = true;
+    for (i = 0; i < 4; i++) {
         if (i != idx) {
-            if (o->entries[i].m04 != 0) {
+            if (lo->entries[i].m04 != 0) {
                 noneSet = false;
             } else {
-                allSet = false;
+                flag = false;
             }
         }
     }
     if (noneSet) {
         *(u8*)(p + 0x2aa) = lbl_8053F8C8[fn_80138A30(lbl_8053AAF8) - 1];
-    } else if (allSet && *(u8*)(p + 0x2aa) != 0) {
-        s32 n = 1;
-        *(u8*)(p + 0x2a8) = 1;
+    } else if (flag && *(u8*)(p + 0x2aa) != 0) {
+        *(u8*)(p + 0x2a8) = n = 1;
         switch (fn_80138A30(lbl_8053AAF8)) {
         case 3:
             n = 2;
@@ -232,26 +235,25 @@ extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
             n = 3;
             break;
         }
-        s32 pool[4];
         pool[0] = 0;
         pool[1] = 1;
         pool[2] = 2;
         pool[3] = 3;
-        s32 remaining = 4;
-        for (int i = 0; i < n; i++) {
+        remaining = 4;
+        for (i = 0; i < n; i++) {
             s32 v = pool[fn_801CD664(remaining)];
             *(u8*)(p + 0x2a9) |= 1 << v;
-            bool found = false;
+            flag = false;
             for (int j = 0; j < remaining; j++) {
-                if (!found) {
+                if (!flag) {
                     if (v == pool[j]) {
-                        found = true;
+                        flag = true;
                     }
                 } else {
                     pool[j - 1] = pool[j];
                 }
             }
-            if (found) {
+            if (flag) {
                 remaining--;
             }
         }
