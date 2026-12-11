@@ -1196,6 +1196,11 @@ static inline u8 tu80134IsMenuModeB(Tu80134Mode m) {
     return r;
 }
 
+static inline bool tuTest4(s32 m) { return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 0xb; }
+static inline bool tuTest5(s32 m) {
+    u8 r = tuTest4(m);
+    return r != 0;
+}
 static inline bool tuTestEq(s32 m, s32 v) { return m == v; }
 static inline bool tuTest1(s32 m) {
     return tuTestEq(m, 7) || tuTestEq(m, 8) || tuTestEq(m, 9) || tuTestEq(m, 0x16) || tuTestEq(m, 10) ||
