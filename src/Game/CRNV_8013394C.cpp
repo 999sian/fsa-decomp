@@ -95,9 +95,8 @@ static inline bool changeState(u8* self, s32 state) {
         *(f32*)(self + 0x23c) = lbl_8053CD34;
         break;
     case 3: {
-        s32 i;
         u8* p = self;
-        for (i = 0; i < 2; ++i, p += 4) {
+        for (s32 i = 0; i < 2; ++i, p += 4) {
             fn_801EE434(*(void**)(p + 0x278));
             *(void**)(p + 0x278) = 0;
         }
