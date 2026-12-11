@@ -584,20 +584,19 @@ static inline bool boxContainsXY(JGeometry::TBox2f box, const JGeometry::TVec3<f
     }
     return inside;
 }
+static inline bool boxContainsPos(JGeometry::TBox2f box, const JGeometry::TVec3<f32>& pos) {
+    bool inside = false;
+    if (pos.x >= box.i.x && pos.y >= box.i.y && pos.x < box.f.x && pos.y < box.f.y) {
+        inside = true;
+    }
+    return inside;
+}
 extern "C" void fn_8037100C(char* self)
 {
 	fn_803703C8(self);
 	((void (*)(void*))fn_803721F4)(self);
 	fn_80370020(self);
-	JGeometry::TBox2f copy;
-	JGeometry::TBox2f box(lbl_80542E18, lbl_80542DEC, lbl_80542E1C, lbl_80542E20);
-	copy = box;
-	bool bVar3 = false;
-	JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264);
-	if (pos->x >= copy.i.x && pos->y >= copy.i.y && pos->x < copy.f.x && pos->y < copy.f.y) {
-		bVar3 = true;
-	}
-	if (bVar3) {
+	if (boxContainsXY(JGeometry::TBox2f(lbl_80542E18, lbl_80542DEC, lbl_80542E1C, lbl_80542E20), (JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264))) {
 		for (s32 i = 0; i < 4; i++) {
 			if (((u8 (*)(int))fn_802300EC)(i) == 0) {
 				return;
