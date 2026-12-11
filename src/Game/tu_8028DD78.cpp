@@ -845,6 +845,62 @@ inline s32 rasnS8(u8* self) {
     return (RASN_PW(self) >> 8) & 0x7f;
 }
 
+inline s32 rasnSM8(u8 raw) {
+    if (raw & 0x80) {
+        return -(raw & 0x7f);
+    }
+    return raw & 0x7f;
+}
+
+inline s32 rasnSM32(u32 raw) {
+    if (raw & 0x80) {
+        return -(s32)(raw & 0x7f);
+    }
+    return raw & 0x7f;
+}
+
+inline s32 rasnSM8T(u8 raw) {
+    return (raw & 0x80) ? -(raw & 0x7f) : (raw & 0x7f);
+}
+
+inline s32 rasnSMS(s32 raw) {
+    s32 v = raw & 0x7f;
+    if (raw & 0x80) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnSM8I(u8 raw) {
+    s32 v = raw & 0x7f;
+    if (raw & 0x80) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnSMSel(u8* self) {
+    if ((RASN_PW(self) & 0x8000) ? 0x8000 : 0) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
+inline s32 rasnSMLocal(u8* self) {
+    u8 raw = RASN_PW(self) >> 16;
+    if (raw & 0x80) {
+        return -(raw & 0x7f);
+    }
+    return raw & 0x7f;
+}
+
+inline s32 rasnSM16(u16 raw) {
+    if (raw & 0x80) {
+        return -(raw & 0x7f);
+    }
+    return raw & 0x7f;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
