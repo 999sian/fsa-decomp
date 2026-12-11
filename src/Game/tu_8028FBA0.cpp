@@ -812,37 +812,37 @@ void fn_80291910(char* p) {
             position.x = F32(p, 0x8);
             position.y = F32(p, 0xc);
             position.z = F32(p, 0x10);
-            position.y += lbl_80540614;
-            position.z += lbl_805405A8;
-            fn_8013CC50(S32(p, 0x3b4), &position, 0x17d, 1, 0, 0, NULL, 1, lbl_80540600);
+            position.y += 32.0f;
+            position.z += 16.0f;
+            fn_8013CC50(S32(p, 0x3b4), &position, 0x17d, 1, 0, 0, NULL, 1, 1.0f);
             fn_8024F0E8(p, 0x20020);
         }
         fn_8024F0E8(p, 0x2002f);
         fn_8024F0E8(p, 0x20021);
         fn_80241454(p, 1);
     }
-    VEC(p, 0x8).add(VEC(p, 0x344));
-        F32(p, 0x34c) -= lbl_8054060C;
-        if (F32(p, 0x34c) < lbl_80540618) {
-            F32(p, 0x34c) = lbl_80540618;
+    VEC(p, 0x8) += VEC(p, 0x344);
+    F32(p, 0x34c) -= 0.25f;
+    if (F32(p, 0x34c) < -4.0f) {
+        F32(p, 0x34c) = -4.0f;
+    }
+    if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
+        F32(p, 0x10) = 0.0f;
+        U8(p, 0x124d) = 0;
+        bool result;
+        if (fn_8024189C(p) <= 0) {
+            result = fn_80251AEC(p, 0x33);
+        } else if (U8(p, 0xcf0) == 1) {
+            result = fn_80251AEC(p, 0x3e);
+        } else {
+            result = fn_80251AEC(p, 0);
         }
-        if (F32(p, 0x34c) < lbl_805405B4 && F32(p, 0x10) <= lbl_805405B4) {
-            F32(p, 0x10) = lbl_805405B4;
-            U8(p, 0x124d) = 0;
-            bool result;
-            if (fn_8024189C(p) <= 0) {
-                result = fn_80251AEC(p, 0x33);
-            } else if (U8(p, 0xcf0) == 1) {
-                result = fn_80251AEC(p, 0x3e);
-            } else {
-                result = fn_80251AEC(p, 0);
-            }
-            if ((u8)result == 1) {
-                S32(p, 0x3dc) = 2;
-                S32(p, 0x3e8) = 2;
-            }
-            return;
+        if ((u8)result == 1) {
+            S32(p, 0x3dc) = 2;
+            S32(p, 0x3e8) = 2;
         }
+        return;
+    }
     U8(p, 0x3fc)++;
     s32 state = (U8(p, 0x3fc) >> 2) & 3;
     if (state == 0) {
