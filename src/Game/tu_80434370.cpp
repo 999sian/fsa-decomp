@@ -86,6 +86,10 @@ struct MenuOptionRecord {
     u8 flag_88, flag_89;
     u8 field_8A[0x3e];
 };
+static inline JUtility::TColor menuColor(u8 r, u8 g, u8 b, u8 a) {
+    GXColor color = { r, g, b, a };
+    return color;
+}
 extern "C" void fn_80458880(void* mgr, u32 p, int v);
 extern "C" void fn_80434370(char* this_);
 extern "C" void fn_80434724(char* this_);
@@ -140,10 +144,49 @@ extern "C" void fn_80434370(char* this_) {
 
 #pragma dont_inline on
 extern "C" void fn_80434724(char* this_) {
-    f32 f31;
-    f31 = *(f32*)((char*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031) + 0x11c);
-    f31 = f31 / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
-    *(f32*)(this_ + 0x40) = f31;
+    f32 scale;
+    scale = *(f32*)((char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031) + 0x11c);
+    scale = scale / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
+    switch (*(s16*)(this_ + 0x5a)) {
+    case 0: {
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031))->setBlackWhite(JUtility::TColor(100, 20, 0, 0), JUtility::TColor(100, 20, 0, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613032))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713031))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713032))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL)->setAlpha(120);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL)->setAlpha(120);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL)->setAlpha(70);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(70);
+        char* p = (char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031);
+        *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x48) * scale) * lbl_80543BC8;
+        *(f32*)(this_ + 0x3c) = (*(J2DScreen**)(this_ + 0x4))->search(0x54713031)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54713032)->getBounds()->i.y;
+        *(f32*)(this_ + 0x44) = (*(J2DScreen**)(this_ + 0x4))->search(0x54613031)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getBounds()->i.y;
+        if (*(u8*)(this_ + 0x6c) == 1) {
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613033))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713033))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL)->setAlpha(70);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL)->setAlpha(70);
+        }
+        break;
+    }
+    case 1: {
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613032))->setBlackWhite(JUtility::TColor(100, 20, 0, 0), JUtility::TColor(100, 20, 0, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713032))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713031))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        break;
+    }
+    default:
+        *(s16*)(this_ + 0x60) = 0;
+        break;
+    }
 }
 #pragma dont_inline reset
 
