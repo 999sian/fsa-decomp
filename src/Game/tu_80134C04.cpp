@@ -1487,7 +1487,9 @@ extern "C" void fn_80137300(char* this_) {
             if (fn_8037A120() == 7) {
                 if (lbl_80529DEC[0x24d] != 0) {
                     lbl_80529DEC[0x24d] = 0;
-                    tu80134SetNext(this_, 7);
+                    *(s32*)(this_ + 0x50) = 7;
+                    *(s32*)(this_ + 0x58) = 1;
+                    fn_802AC8AC(lbl_8053ACA0, 0);
                     *(s32*)(lbl_80529DEC + 0x118) = 9;
                     *(s32*)(lbl_80529DEC + 0x11c) = 3;
                     *(u8*)(this_ + 0x84) = 1;
