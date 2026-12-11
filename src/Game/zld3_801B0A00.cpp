@@ -430,7 +430,8 @@ extern "C" void fn_801B0A68(u8* this_) {
         mPos->set(*(JGeometry::TVec3f*)(this_ + 0x27C));
         fn_801F0E34(this_, 0x30058, 0);
         mPos->set(pos);
-        for (i = 0, q = this_; i < 2; i++, q += 4) {
+        s32 j;
+        for (j = 0, q = this_; j < 2; j++, q += 4) {
             if (*(u8**)(q + 0x2B8) != 0) {
                 fn_8013CB44(*(u8**)(q + 0x2B8), this_ + 0x27C, 0, 0, 1);
                 f32 scale = *(f32*)(this_ + 0x25C);
