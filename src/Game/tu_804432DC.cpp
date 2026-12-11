@@ -138,7 +138,7 @@ extern "C" void fn_804434B8__9T80443638Fv(void* this_) {
     if (p->timer >= 30) p->state = 2;
 }
 #pragma opt_propagation reset
-extern "C" void fn_804435B8(void* this_) {
+extern "C" void fn_804435B8__9T80443638Fv(void* this_) {
     char* p = (char*)this_;
     s32 v = *(s16*)(p + 0x10);
     if (v > 0) {
