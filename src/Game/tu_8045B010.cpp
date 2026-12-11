@@ -30,10 +30,12 @@ extern "C" void* fn_8045B020(void* p) {
 }
 #pragma optimization_level reset
 extern "C" s32 fn_8045A6F4(void* p);
+#pragma exceptions off
 extern "C" s32 fn_8045B028(void* p) {
-    return fn_8045A6F4((char*)p - 8);
+    s32 (*call)(void*) = fn_8045A6F4;
+    return call((char*)p - 8);
 }
-
+#pragma exceptions reset
 extern "C" void fn_80458880(void* a, u32 b, s32 c);
 extern "C" void fn_80458F04(void* a, u32 b);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
@@ -44,6 +46,15 @@ extern u32 lbl_8052DEE0[];
 struct Holder8045 {
     u32 pad[2];
     void** vt;
+};
+struct HolderBase8045 {
+    u32 pad[2];
+};
+struct VHolder8045 : HolderBase8045 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void** v3(u32* key);
 };
 struct VObj8045 {
     virtual void v0(void);
