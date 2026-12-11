@@ -262,8 +262,30 @@ static inline void syncPlayerHandles() {
     }
 }
 
+static inline void deactivateRoomActors(ActorPool* pool) {
+    s32 count = pool->mCount;
+    for (s32 i = 0; i < count; i++) {
+        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType != 0x545a4f4b) {
+            s32 id = pool->mActors[i]->mId;
+            if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
+                id != *(s32*)(fn_802D6A9C() + 0x131b0) && id != *(s32*)(fn_802D6A9C() + 0x131b4))
+            {
+                u32 type = pool->mActors[i]->mType;
+                if (type != 0x52414e4b && type != 0x4742414f && type != 0x454e444d && type != 0x444d4741) {
+                    if (type == 0x5241534e) {
+                        if (*(s32*)((u8*)pool->mActors[i] + 0x230) == 0) {
+                            pool->mActors[i]->mActive = 0;
+                        }
+                    } else {
+                        pool->mActors[i]->mActive = 0;
+                    }
+                }
+            }
+        }
+    }
+}
+
 extern "C" void fn_801F7B18(ActorPool* pool) {
-    fn_802D6A9C();
     syncPlayerHandles();
 
     s32 count = pool->mCount;
