@@ -341,11 +341,13 @@ static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags, int ch) 
     *(f32*)(p + 0x4) = pos[0];
     *(f32*)(p + 0x8) = pos[1];
     *(f32*)(p + 0xc) = pos[2];
-    if ((flags & (1 << ch)) == 0) {
-        JAIAudibleChannel_init(p + 0x1c);
-        *(void**)(p + 0x18) = p + 0x1c;
-    } else {
-        *(void**)(p + 0x18) = 0;
+    for (ch = 0; ch < 1; ch++) {
+        if ((flags & (1 << ch)) == 0) {
+            JAIAudibleChannel_init(p + 0x1c);
+            *(void**)(p + 0x18) = p + 0x1c;
+        } else {
+            *(void**)(p + 0x18) = 0;
+        }
     }
 }
 
