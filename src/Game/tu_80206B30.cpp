@@ -31,10 +31,10 @@ extern "C" void fn_80238548(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
 extern "C" void* fn_8023E724(s32 i);
 static inline void xformPos2(f32* src, f32* dst) {
-    f32 out[3];
-    fn_801CD0D0(src, out);
-    dst[0] = out[0];
-    dst[1] = out[1];
+    JGeometry::TVec3f out;
+    fn_801CD0D0(src, &out.x);
+    dst[0] = out.x;
+    dst[1] = out.y;
 }
 extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
     if (p1[0xc4] != 0 || *(s32*)(p1 + 0x248) == 3) {
@@ -69,7 +69,6 @@ extern "C" u8 fn_80206CA8(u8* p) {
     s32 i;
     f32 rect[4];
     f32 v3[3];
-    f32 out2[2];
     f32 pos[2];
     f32 v8[2];
     f32 s60, s64, s68, s6c;
@@ -99,9 +98,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
                             v3[0] = pos[0];
                             v3[1] = pos[1];
                             v3[2] = lbl_8053F8AC;
-                            fn_801CD0D0(v3, out2);
-                            v8[0] = out2[0];
-                            v8[1] = out2[1];
+                            xformPos2(v3, v8);
                         } else {
                             v8[0] = pos[0];
                             v8[1] = pos[1];
