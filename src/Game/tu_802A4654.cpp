@@ -194,9 +194,13 @@ struct Goal {
     s32 mRoom;                       // 0x04
     u8 pad08[4];
     JGeometry::TVec3f mPos;          // 0x0c
-    u8 pad18[0x60 - 0x18];
+    u8 pad18[0x3c - 0x18];
+    JGeometry::TVec3f mVel;          // 0x3c
+    u8 pad48[0x60 - 0x48];
     GoalBox mBox;                    // 0x60
-    u8 pad70[0x230 - 0x70];
+    u8 pad70[0x90 - 0x70];
+    u32 mSpawnParam;                 // 0x90
+    u8 pad94[0x230 - 0x94];
     s32 mState;                      // 0x230
     s32 mType;                       // 0x234
     s32 mMode;                       // 0x238
