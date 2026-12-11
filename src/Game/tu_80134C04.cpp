@@ -1096,7 +1096,7 @@ u8 fn_802DA630(void*);
 void fn_802DA010(void*);
 u8 fn_802DA000(void*);
 s32 fn_80441A1C(void*);
-s32 fn_802AC8B4(void*);
+u8 fn_802AC8B4(void*);
 u8 fn_802B1DB0(void*);
 void fn_804595E4(void*, s32);
 s32 fn_8045959C(void*);
