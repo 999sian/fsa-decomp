@@ -499,7 +499,7 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
     drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), doInvertU ? 0 : 0x8000,
-                     doInvertV ? 0 : 0x8000, doInvertU ? 0x8000 : 0, doInvertV ? 0x8000 : 0, doLoad);
+                     (int)doInvertV ? 0 : 0x8000, doInvertU ? 0x8000 : 0, (int)doInvertV ? 0x8000 : 0, doLoad);
 }
 
 void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 xOffset, f32 yOffset)
