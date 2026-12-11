@@ -3195,6 +3195,9 @@ extern "C" void* fn_803EDF94(u8* param_1, s16 param_2) {
     return param_1;
 }
 
+#define MENU_PANE_803EE(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
+#define MENU_BOUNDS_803EE(off, tag) getBounds__7J2DPaneFv(MENU_PANE_803EE(off, tag))
+#define MENU_FONT_803EE (*(JUTFont**)(lbl_8053AD78 + 0x154))
 extern "C" void fn_803EE254(u8* self) {
     s32 i;
     u8* base = lbl_80529DEC;
