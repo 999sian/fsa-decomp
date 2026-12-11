@@ -35,14 +35,18 @@ extern "C" void fn_80349914(u8* param_1, f32* param_2) {
 		break;
 	case 2:
 		switch (iVar3) {
+		case 1:
+			break;
 		case 2:
 			param_2[0] = param_2[0] + lbl_805424D0;
 			break;
 		case 3:
-		case 4:
-			param_2[0] = param_2[0] + lbl_805424D0;
-			param_2[1] = param_2[1] + lbl_805424D0;
+		case 4: {
+			f32 c;
+			param_2[0] = param_2[0] + (c = lbl_805424D0);
+			param_2[1] = param_2[1] + c;
 			break;
+		}
 		}
 		break;
 	case 3:
