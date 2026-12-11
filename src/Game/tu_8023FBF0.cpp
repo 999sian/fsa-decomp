@@ -1921,9 +1921,9 @@ inline bool padActive(char* p) {
 }
 
 
-inline bool roomEnabled(char* p) {
+inline u8 roomEnabled(char* p) {
     int room = S32(p, 0x3b4);
-    return U8(fn_802D6A9C() + 0x131df, room) != 0;
+    return U8(fn_802D6A9C() + 0x131df, room);
 }
 
 s32 fn_80243234(char* p) {
@@ -4610,18 +4610,16 @@ inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
     return S32(p,0x120c);
 }
 
-#pragma opt_lifetimes on
+#pragma opt_strength_reduction off
 u8 fn_80250090(char* p) {
-    s32 i;
-    f32 f;
-    s32 me;
     s32 linked;
+    s32 me;
     if (F32(p, 0x10) > 0.0f) {
         S32(p, 0xd9c) = -1;
         S32(p, 0xd98) = 0;
         return 0;
     }
-    if (sharingMode50090R(p,linked,me) == 5 && S32(p, 0xd60) >= 0) {
+    if (sharingMode50090R(p,linked,me) == 5 && (me = S32(p, 0xd60)) >= 0) {
         S32(p, 0xd9c) = -1;
         S32(p, 0xd98) = 0;
         return 0;
@@ -4635,9 +4633,10 @@ u8 fn_80250090(char* p) {
     f32 xoff = F32(lbl_8046AE08, S32(p,0x3dc)*8);
     f32 yoff = ((f32*)(lbl_8046AE08 + S32(p,0x3dc)*8))[1];
     box.i.x += xoff; box.i.y += yoff; box.f.x += xoff; box.f.y += yoff;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (i == S32(p, 4) || !fn_8022DA68(i)) continue;
         if (!fn_8023B0F4(i, &box, S32(p, 0x3b4), 0, 0.0f)) continue;
+        f32 f;
         if (S32(p, 0x3dc) == 0) {
             f = !padActive(p) ? 0.0f : fn_80309FCC(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)));
             if (f <= 0.0f) continue;
@@ -4658,7 +4657,7 @@ u8 fn_80250090(char* p) {
     }
     return S32(p, 0xd98) > 0;
 }
-#pragma opt_lifetimes reset
+#pragma opt_strength_reduction reset
 int fn_80250ACC(char* p) {
     s32 me;
     if (getModeLO(p, me) == 4) {
