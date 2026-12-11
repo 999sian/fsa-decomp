@@ -1,6 +1,7 @@
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
 extern "C" const f32 lbl_8053FCFC;
