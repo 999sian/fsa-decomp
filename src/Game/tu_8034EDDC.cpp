@@ -1060,15 +1060,10 @@ static inline f32 tu8034_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt
     y = lbl_80542600 * y * (lbl_80542604 - (x * (y * y)));
     return x * y;
 }
-static inline f32 tu8034_length2(f32 x, f32 y) {
+static inline f32 tu8034_length2(const f32 x, const f32 y) {
     f32 xx = x * x;
     f32 yy = y * y;
-    f32 d = xx + yy;
-    if (!(d <= lbl_805425D8)) {
-        f32 r = __frsqrte(d);
-        d *= lbl_80542600 * r * (lbl_80542604 - (d * (r * r)));
-    }
-    return d;
+    return tu8034_sqrtf(xx + yy);
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
