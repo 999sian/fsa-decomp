@@ -1600,7 +1600,7 @@ extern "C" void fn_8026EE60(u8* p) {
         off.z = o->z;
         v.add(off);
         u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-        if (t != 0 && t != 2 && t == 0x50) {
+        if (t == 0 || t == 2 || t == 0x50) {
             ok = true;
         } else {
             ok = false;
