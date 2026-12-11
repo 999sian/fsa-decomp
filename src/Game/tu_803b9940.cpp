@@ -545,6 +545,7 @@ extern "C" void* fn_803BAA1C(void* this_, s16 freeFlag) {
 
 // ---- from src/Game/fn_803BAA64.cpp ----
 extern char lbl_8051C1A0[];
+extern u8 lbl_80510E60[0x1000];
 
 extern "C" void* OSGetCurrentThread(void);
 extern "C" void fn_800855CC(void* buf, void* thread, s32 flags);
