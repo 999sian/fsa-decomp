@@ -296,7 +296,7 @@ extern "C" void fn_80158B5C(char* p, s32 kind, f32 size, f32* pos, u8* col) {
     *fifo = s0;
 }
 #pragma opt_propagation reset
-extern "C" char lbl_804BFB60[];
+static char lbl_804BFB60[0x40]; // GXLightObj
 extern "C" const f32 lbl_8053D440;
 extern "C" const f32 lbl_8053D43C;
 extern "C" const f32 lbl_8053D454;
