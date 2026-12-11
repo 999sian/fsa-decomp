@@ -1246,11 +1246,13 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
     }
 }
 
-static inline void drawTexQuad(s32 x0, s32 y0, s32 x1, s32 y1) {
+static inline void drawTexQuad(s32 x0, s32 y0, s16 w, s16 h) {
     fn_80429DF4(x0, y0, 0);
     fn_80429DE4(0, 0);
+    s32 x1 = x0 + w;
     fn_80429DF4(x1, y0, 0);
     fn_80429DE4(1, 0);
+    s32 y1 = y0 + h;
     fn_80429DF4(x1, y1, 0);
     fn_80429DE4(1, 1);
     fn_80429DF4(x0, y1, 0);
@@ -1995,9 +1997,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         u32 code;
         cnt = *(s32*)(info + 0x6a4);
         tmp = 33 - cnt;
-        v = t - tmp;
         sh = cnt - 1;
         cw = *(u32*)(info + 0x6a0);
+        v = t - tmp;
         if (v <= 0) {
             code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
@@ -2043,9 +2045,9 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
                 k += run;
                 cnt = *(s32*)(info + 0x6a4);
                 tmp = 33 - cnt;
-                v = size - tmp;
                 sh = cnt - 1;
                 cw = *(u32*)(info + 0x6a0);
+                v = size - tmp;
                 if (v <= 0) {
                     code = cw << sh;
                     *(s32*)(info + 0x6a4) = cnt + size;
