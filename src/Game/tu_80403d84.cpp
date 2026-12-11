@@ -3755,6 +3755,12 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
 #pragma opt_strength_reduction on
+static inline BOOL checkRowBit(u32 idx, int p, int j) {
+	if (p < 0 || p > 7) return FALSE;
+	if (j < 0 || j > 3) return FALSE;
+	return (*(u32*)((u8*)&lbl_8050EC80[idx] + 0x28) & (1 << (p * 4 + j))) != 0;
+}
+
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	int n = 0;
 	int lim;
