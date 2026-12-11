@@ -187,7 +187,6 @@ extern "C" void fn_80434724(char* this_) {
         break;
     }
 }
-#pragma dont_inline reset
 
 extern "C" void fn_80435E20(char* this_) {
     s16 state = *(s16*)(this_ + 0x60);
