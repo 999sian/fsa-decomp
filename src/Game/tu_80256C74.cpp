@@ -406,7 +406,7 @@ extern "C" bool fn_802575B8(u8* p, const JGeometry::TBox2<f32>* bounds,
         if (S32(ids, 0xb0c) >= 0 && S32(ids, 0xb4c) == id) {
             JGeometry::TBox2<f32> overlap = BOX(boxes, 0x510);
             if (overlap.intersect(*bounds)) {
-                JGeometry::TBox2<f32>& box = BOX(p, 0x510 + i * 0x10);
+                JGeometry::TBox2<f32>& box = ((JGeometry::TBox2<f32>*)(p + 0x510))[i];
                 center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
                 center->y = lbl_805400C0 * (box.i.y - box.f.y) + box.f.y;
                 S32(p, 0xb80) = i;
