@@ -41,7 +41,7 @@ extern "C" void fn_8019E7A4(u8* p);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const f32 lbl_8053E464;
 extern const char lbl_80468494[];
-s32 lbl_804C6330[4] = {0};
+s32 sShotCounts__4Syky[4] = {0};
 extern u8 lbl_8053ABB8[4];
 struct SykyVT { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual u8 v11(); virtual u8 v12(); };
 extern void* lbl_8053AF10;
@@ -127,7 +127,7 @@ extern "C" void fn_8019E37C(u8* p) {
                     s32 idx = fn_8022F340(i);
                     ((SykyAfState*)lbl_8053AF10)->flags |= (u8)(1 << idx);
                     s32 off = idx + 0x28;
-                    s32 n = lbl_804C6330[idx];
+                    s32 n = sShotCounts__4Syky[idx];
                     ((u8*)lbl_8053AF10)[off] = (u8)(10 - n);
                 }
             }
@@ -543,7 +543,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }
    count=0;
    for(int i=0;i<4;i++){
-     if(lbl_804C6330[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
+     if(sShotCounts__4Syky[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
      if(lbl_8053ABB8[i]==1 || fn_8022F514(i))count++;
    }
    if(count>=4){
@@ -558,7 +558,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }
    if((*(s32*)(p+0x258))==0){
-     count=0;for(int i=0;i<4;i++)if(lbl_804C6330[i]>=5||fn_8022F514(i))count++;
+     count=0;for(int i=0;i<4;i++)if(sShotCounts__4Syky[i]>=5||fn_8022F514(i))count++;
      if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(lbl_8053AF80,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){
@@ -714,13 +714,13 @@ extern "C" void fn_801A033C(u8* p) {
     switch (*(s32*)(p + 0x268)) {
     case 0:
         lbl_8053ABB8[0] = 0;
-        lbl_804C6330[0] = 0;
+        sShotCounts__4Syky[0] = 0;
         lbl_8053ABB8[1] = 0;
-        lbl_804C6330[1] = 0;
+        sShotCounts__4Syky[1] = 0;
         lbl_8053ABB8[2] = 0;
-        lbl_804C6330[2] = 0;
+        sShotCounts__4Syky[2] = 0;
         lbl_8053ABB8[3] = 0;
-        lbl_804C6330[3] = 0;
+        sShotCounts__4Syky[3] = 0;
         *(s32*)(p + 0xb0) = 0xa040004;
         if (((SykyVT*)p)->v11()) {
             *(s32*)(p + 0x230) = 6;
