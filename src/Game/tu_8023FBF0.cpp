@@ -2934,10 +2934,43 @@ s32 fn_80248778(const char* p) {
     return c + 1;
 }
 s32 fn_802487FC(const char* p) {
-    if (getModeH(p) == 4) {
+    s32 mode;
+    if (countSharing(p) <= 1) {
+        mode = 5;
+    } else {
+        s32 linked = S32(p, 0xd60);
+        if (linked >= 0) {
+            mode = fn_8022CAF8(linked);
+        } else {
+            mode = S32(p, 0x120c);
+        }
+    }
+    if (mode == 4) {
         return 1;
     }
-    return countSharingH(p);
+    s32 linked;
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (fn_8022F514(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == fn_8022F3DC(i)) {
+                    c++;
+                }
+            } else {
+                linked = S32(p, 0x4);
+                if (linked == fn_8022F3DC(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
 }
 s32 fn_80248970(const char* p) {
     s32 c;
