@@ -61,9 +61,7 @@ extern void* lbl_8053AD30;
 extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
     u8* file = (u8*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa8))->getResource(0x3f3f3f3f, lbl_8048FBD0);
     MsgInfoBlock_80443B0C* info = (MsgInfoBlock_80443B0C*)(file + 0x20);
-    s32 top = num / 10000;
-    s32 offset = (s32)(info->size + info->entries[idx].offset) + 8;
-    s8* text = &((s8*)info)[offset];
+    s8* text = (s8*)info + info->size + info->entries[idx].offset + 8;
     s32 in = 0;
     s32 out = 0;
     s8 c;
@@ -72,29 +70,28 @@ extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
         if (c == 0x1a) {
             if (p[2] == 3 && ((p[3] == 0 && p[4] == 3) || (p[3] == 0 && p[4] == 4))) {
                 s32 rest = num;
-                s8 digit;
+                s32 digit;
                 if (num >= 10000) {
-                    digit = top + '0';
-                    dst[out++] = digit;
+                    digit = rest / 10000;
                     rest %= 10000;
+                    dst[out++] = digit + '0';
                 }
                 if (num >= 1000) {
-                    digit = rest / 1000 + '0';
-                    dst[out++] = digit;
+                    digit = rest / 1000;
                     rest %= 1000;
+                    dst[out++] = digit + '0';
                 }
                 if (num >= 100) {
-                    digit = rest / 100 + '0';
-                    dst[out++] = digit;
+                    digit = rest / 100;
                     rest %= 100;
+                    dst[out++] = digit + '0';
                 }
                 if (num >= 10) {
-                    digit = rest / 10 + '0';
-                    dst[out++] = digit;
+                    digit = rest / 10;
                     rest %= 10;
+                    dst[out++] = digit + '0';
                 }
-                digit = rest + '0';
-                dst[out++] = digit;
+                dst[out++] = rest + '0';
             }
             in += p[1];
         } else {
