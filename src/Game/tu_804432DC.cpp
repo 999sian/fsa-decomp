@@ -34,6 +34,23 @@ struct J2DScreenVt {
     virtual void* m15(u32, u32, u32);
 };
 
+struct J2DScreenSearchVt {
+    virtual void m0(void);
+    virtual void m1(void);
+    virtual void m2(void);
+    virtual void m3(void);
+    virtual void m4(void);
+    virtual void m5(void);
+    virtual void m6(void);
+    virtual void m7(void);
+    virtual void m8(void);
+    virtual void m9(void);
+    virtual void m10(void);
+    virtual void m11(void);
+    virtual void m12(void);
+    virtual void* search(u64);
+};
+
 struct Slot0 {
     virtual void slot0(int);
 };
