@@ -22,13 +22,6 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
-struct BgblMotion {
-    u8 pad00[0xc];
-    Vec mPos;
-    u8 pad18[0x3c - 0x18];
-    Vec mVel;
-};
-
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
