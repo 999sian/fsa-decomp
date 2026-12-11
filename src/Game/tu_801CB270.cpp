@@ -939,6 +939,9 @@ extern "C" s32 fn_801CC730(s32 player, s32* outId, f32* outPos) {
 
 extern "C" s32 fn_8023B22C(s32 player);
 extern const f32 lbl_8053EF90;
+static inline JGeometry::TVec3<f32> posXY(const f32* in) {
+    return JGeometry::TVec3<f32>(in[0], in[1], 0.0f);
+}
 static inline void subScaledVel(JGeometry::TVec3<f32>* out, const f32* in, JGeometry::TVec3<f32> vel) {
     vel.scale(3.0f);
     out->sub(JGeometry::TVec3<f32>(in[0], in[1], 0.0f), vel);
@@ -959,10 +962,7 @@ extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out
             }
             *(s32*)(a + 0x254) = 1;
             if (out != 0) {
-                JGeometry::TVec3<f32> scaled;
-                scaled = *(JGeometry::TVec3<f32>*)(a + 0x3c);
-                scaled.scale(3.0f);
-                out->sub(JGeometry::TVec3<f32>(in[0], in[1], 0.0f), scaled);
+                subScaledVel(out, in, *(JGeometry::TVec3<f32>*)(a + 0x3c));
             }
         }
     }
