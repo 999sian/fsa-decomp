@@ -121,6 +121,7 @@ extern "C" void fn_8032DF94(Actor* p) {
 extern "C" f32 lbl_80541E54;
 static inline f32 bobHeight(f32 s) { return 4.0f * s + 24.0f; }
 static inline f32 bobSin(s32 a) { return sincosTable___5JMath[(u16)a >> 5].sin; }
+static inline f32 scaledSin(f32 amp, s32 a) { return amp * sincosTable___5JMath[(u16)a >> 5].sin; }
 extern "C" f32 lbl_80541E50;
 extern "C" f32 lbl_80541E48;
 extern "C" void fn_8032E3BC(Actor* p) {
