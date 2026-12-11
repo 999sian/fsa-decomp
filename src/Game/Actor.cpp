@@ -1938,6 +1938,13 @@ inline f32* warpRect(s32 idx) {
  * this actor, then offsets field_0C by that entry's side table.  Returns 0
  * when the list holds no such entry. */
 extern "C" u32 fn_801EE24C(Actor* a) {
+    struct Rect { f32 x, y, w, h; };
+    struct Mgr {
+        u8 pad[0xcc];
+        Rect tv;
+        Rect gba;
+        Rect& rect(s32 room) { return room < 8 ? tv : gba; }
+    };
     u32 code = 0x57415250; /* 'WARP' */
     s32 i = -1;
     u32 st;
@@ -1964,15 +1971,10 @@ extern "C" u32 fn_801EE24C(Actor* a) {
     if (slot != 0) {
         slot += 7;
     }
-    f32 d;
-    d = warpRect((s32)a->field_04)[0];
-    pos.x -= d;
-    d = warpRect((s32)a->field_04)[1];
-    pos.y -= d;
-    d = warpRect(slot)[0];
-    pos.x += d;
-    f32* w = warpRect(slot);
-    pos.y += w[1];
+    pos.x -= ((Mgr*)fn_802D6A9C())->rect(a->field_04).x;
+    pos.y -= ((Mgr*)fn_802D6A9C())->rect(a->field_04).y;
+    pos.x += ((Mgr*)fn_802D6A9C())->rect(slot).x;
+    pos.y += ((Mgr*)fn_802D6A9C())->rect(slot).y;
     pos.z = 200.0f;
     *(JGeometry::TVec3<f32>*)&a->field_0C = pos;
     a->field_04 = slot;
@@ -1993,18 +1995,22 @@ f32 lbl_8053F740;
  * field_98's entry in the manager's trig table and - if that spot is outside
  * the manager's rect - resets the actor onto field_24. */
 extern "C" int fn_801F11B4(Actor* a) {
+    struct Local {
+        static inline void move(f32* p, s16 angle, f32 k) {
+            u32 idx = (u16)(angle - 0x8000) >> 5;
+            f32 dx = k * sincosTable___5JMath[idx].sin;
+            f32 dy = k * sincosTable___5JMath[idx].cos;
+            p[0] = p[0] + dx;
+            p[1] = p[1] + dy;
+        }
+    };
     int result = 0;
     if (a->field_88 - a->field_7C.y > 0.0f) {
         if (a->field_8C - a->field_7C.z > 0.0f) {
             if ((u8)a->v17((int)a->field_04, (f32*)&a->field_0C) != 0) {
                 a->field_0C.x = a->field_18.x;
                 a->field_0C.y = a->field_18.y;
-                s16 angle = fn_801F6874(a->field_98);
-                u32 idx = (u16)(angle - 0x8000) >> 5;
-                f32 dy = lbl_8053F7A4 * sincosTable___5JMath[idx].cos;
-                f32 dx = lbl_8053F7A4 * sincosTable___5JMath[idx].sin;
-                a->field_0C.x = a->field_0C.x + dx;
-                a->field_0C.y = a->field_0C.y + dy;
+                Local::move(&a->field_0C.x, fn_801F6874(a->field_98), lbl_8053F7A4);
                 f32* rect = warpRect((s32)a->field_04);
                 bool inside = a->field_0C.x >= rect[0] && a->field_0C.y >= rect[1] &&
                                 a->field_0C.x < rect[2] && a->field_0C.y < rect[3];
