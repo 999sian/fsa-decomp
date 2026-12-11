@@ -53,32 +53,26 @@ static inline bool fn_8030C058_add(u8* p, f32 x, f32 y) {
     return ret;
 }
 
-extern "C" u8 fn_8030C058(u8* p, f32* v) {
-    f32 x;
-    f32 y;
-    s32 n = *(s32*)(p + 0x7f0);
+static inline bool fn_8030C058_addv(u8* p, f32* v) {
     bool ret = false;
-    if (n + 1 < 0x80) {
-        if (fn_8030C058_in(p, v) && fn_8030C058_in(p, v + 2)) {
-            y = v[1];
-            x = v[0];
-            if (n < 0x80 && fn_8030C058_in(p, v)) {
-                f32* d = (f32*)(p + n * 0xc + 0x1f0);
-                d[0] = x;
-                d[1] = y;
-                d[2] = lbl_805416C8;
-                (*(s32*)(p + 0x7f0))++;
-            }
-            n = *(s32*)(p + 0x7f0);
-            if (n < 0x80 && fn_8030C058_in(p, v + 2)) {
-                f32* d = (f32*)(p + n * 0xc + 0x1f0);
-                d[0] = v[2];
-                d[1] = v[3];
-                d[2] = lbl_805416C8;
-                (*(s32*)(p + 0x7f0))++;
-            }
-            ret = true;
-        }
+    s32 n = *(s32*)(p + 0x7f0);
+    if (n < 0x80 && fn_8030C058_in(p, v)) {
+        f32* d = (f32*)(p + n * 0xc + 0x1f0);
+        d[0] = v[0];
+        d[1] = v[1];
+        d[2] = lbl_805416C8;
+        (*(s32*)(p + 0x7f0))++;
+        ret = true;
+    }
+    return ret;
+}
+
+extern "C" u8 fn_8030C058(u8* p, f32* v) {
+    bool ret = false;
+    if (*(s32*)(p + 0x7f0) + 1 < 0x80 && fn_8030C058_in(p, &v[0]) && fn_8030C058_in(p, &v[2])) {
+        fn_8030C058_add(p, v[0], v[1]);
+        fn_8030C058_add(p, v[2], v[3]);
+        ret = true;
     }
     return ret;
 }
