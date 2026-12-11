@@ -553,10 +553,6 @@ extern "C" void fn_8020A384(u8* this_) {
 
 #pragma opt_propagation on
 extern "C" void fn_8020AA78(u8* this_, s32 state) {
-    s16 ang;
-    u32 idx;
-    f32 horizontal, vertical, gravity;
-
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         switch (state) {
         case 8: case 11: case 12: break;
@@ -568,14 +564,10 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     case 3:
     case 12:
         break;
-    case 1: {
+    case 1:
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        f32 zero = lbl_8053F964;
-        *(f32*)(this_ + 0x2b4) = zero;
-        *(f32*)(this_ + 0x2b8) = zero;
-        *(f32*)(this_ + 0x2bc) = zero;
+        setFobrVelocity(this_, 0.0f, 0.0f, 0.0f);
         break;
-    }
     case 2:
         fn_801D22DC(this_ + 0x270, 4, 0, 0);
         break;
@@ -584,104 +576,91 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         break;
     case 5: {
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        {
-        f32 x = lbl_8053F988 * *(f32*)(this_ + 0x2c0);
-        f32 y = lbl_8053F988 * *(f32*)(this_ + 0x2c4);
-        f32 z = lbl_8053F98C * (lbl_8053F990 * -lbl_8053EFB8);
+        f32 y = *(f32*)(this_ + 0x2c4);
+        f32 x = *(f32*)(this_ + 0x2c0) * (1.0f / 12.0f);
+        f32 z = 0.5f * (12.0f * -lbl_8053EFB8);
         *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y;
+        *(f32*)(this_ + 0x2b8) = y * (1.0f / 12.0f);
         *(f32*)(this_ + 0x2bc) = z;
-        }
         break;
     }
     case 6:
         fn_801D22A0(this_ + 0x270, 5, 2);
         break;
-    case 7: {
+    case 7:
         *(u32*)(this_ + 0x230) &= ~0x4000;
         *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x2ac);
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        f32 zero = lbl_8053F964;
-        *(f32*)(this_ + 0x2b4) = zero;
-        *(f32*)(this_ + 0x2b8) = zero;
+        *(f32*)(this_ + 0x2b4) = 0.0f;
+        *(f32*)(this_ + 0x2b8) = 0.0f;
         switch (*(s32*)(this_ + 0x98)) {
         case 0:
-            *(f32*)(this_ + 0x2b4) = lbl_8053F994;
-            *(f32*)(this_ + 0x2b8) = zero;
+            *(f32*)(this_ + 0x2b4) = 1.4f;
+            *(f32*)(this_ + 0x2b8) = 0.0f;
             break;
         case 1:
-            *(f32*)(this_ + 0x2b4) = lbl_8053F998;
-            *(f32*)(this_ + 0x2b8) = zero;
+            *(f32*)(this_ + 0x2b4) = -1.4f;
+            *(f32*)(this_ + 0x2b8) = 0.0f;
             break;
         case 2:
-            *(f32*)(this_ + 0x2b4) = zero;
-            *(f32*)(this_ + 0x2b8) = lbl_8053F994;
+            *(f32*)(this_ + 0x2b4) = 0.0f;
+            *(f32*)(this_ + 0x2b8) = 1.4f;
             break;
         case 3:
-            *(f32*)(this_ + 0x2b4) = zero;
-            *(f32*)(this_ + 0x2b8) = lbl_8053F998;
+            *(f32*)(this_ + 0x2b4) = 0.0f;
+            *(f32*)(this_ + 0x2b8) = -1.4f;
             break;
         }
-        *(f32*)(this_ + 0x2bc) = lbl_8053F98C * (lbl_8053F990 * -lbl_8053EFB8);
+        *(f32*)(this_ + 0x2bc) = 0.5f * (12.0f * -lbl_8053EFB8);
         *(u8*)(this_ + 0x2b1) = *(u8*)(this_ + 0x2b0);
         if (*(u8*)(this_ + 0x2b1) < 1) {
             *(u8*)(this_ + 0x2b1) = 1;
         }
         break;
-    }
-    case 8:
+    case 8: {
+        s16 ang;
         *(u32*)(this_ + 0x230) &= ~0x2000;
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        {
-        s32 target = fn_801D05F8(this_, this_ + 0xC, lbl_8053F964);
+        s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
         if (target >= 0) {
             ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
         } else {
             ang = fn_801CD664(0x10000);
         }
-        }
-        idx = (u16)ang >> 5;
-        {
-        f32 x = lbl_8053F99C * JMath::sincosTable_.sinShort(ang);
-        f32 y = lbl_8053F99C * JMath::sincosTable_.cosShort(ang);
-        f32 z = lbl_8053F98C * (lbl_8053F990 * -lbl_8053EFB8);
+        f32 y = JMath::sincosTable_.cosShort(ang);
+        f32 x = JMath::sincosTable_.sinShort(ang);
+        x *= 4.0f;
+        f32 z = 0.5f * (12.0f * -lbl_8053EFB8);
         *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y;
+        *(f32*)(this_ + 0x2b8) = fobrScale(y, 4.0f);
         *(f32*)(this_ + 0x2bc) = z;
-        }
         *(u8*)(this_ + 0x2b1) = 3;
         break;
+    }
     case 9: {
         *(u32*)(this_ + 0x230) &= ~0x8000;
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
-        {
-        f32 x = lbl_8053F9A0 * (*(f32*)(this_ + 0x2c8) - *(f32*)(this_ + 0xC));
-        f32 y = lbl_8053F9A0 * (*(f32*)(this_ + 0x2cc) - *(f32*)(this_ + 0x10));
-        f32 z = lbl_8053F98C * (lbl_8053F9A4 * -lbl_8053EFB8);
-        *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y;
+        f32 y = *(f32*)(this_ + 0x2cc) - *(f32*)(this_ + 0x10);
+        f32 x = *(f32*)(this_ + 0x2c8) - *(f32*)(this_ + 0xC);
+        f32 z = 0.5f * (22.0f * -lbl_8053EFB8);
+        *(f32*)(this_ + 0x2b4) = x * (1.0f / 22.0f);
+        *(f32*)(this_ + 0x2b8) = y * (1.0f / 22.0f);
         *(f32*)(this_ + 0x2bc) = z;
-        }
         break;
     }
     case 10:
         fn_801D22DC(this_ + 0x270, 4, 0, 0);
         break;
-    case 11: {
+    case 11:
         fn_801D22DC(this_ + 0x270, 9, 0, 0);
         fn_801F0E34(this_, 0x50038, 0);
-        f32 low = lbl_8053F968;
-        f32 high = lbl_8053F9A8;
-        *(f32*)(this_ + 0x60) = low;
-        *(f32*)(this_ + 0x64) = low;
-        *(f32*)(this_ + 0x68) = high;
-        *(f32*)(this_ + 0x6C) = high;
+        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(1.0f, 1.0f);
+        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(-1.0f, -1.0f);
         *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
         *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
         *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
         *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
         break;
-    }
     }
     *(s32*)(this_ + 0x24C) = 0;
     *(s32*)(this_ + 0x248) = state;
