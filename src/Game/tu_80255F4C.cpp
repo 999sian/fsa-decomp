@@ -100,9 +100,9 @@ extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
 extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
-static inline void movePlayers(u8* p) {
-    Actor* a = (Actor*)p;
-    for (int i = 0; i < 4; i++) {
+static inline void movePlayers(Actor* a, int count) {
+    u8* p = (u8*)a;
+    for (int i = 0; i < count; i++) {
         if ((u8)fn_802565BC(a, i) != 0) {
             if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
                 fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
