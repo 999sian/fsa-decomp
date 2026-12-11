@@ -17,6 +17,34 @@ extern const float lbl_8053F698;
 extern "C" char sincosTable___5JMath[];
 extern "C" void* fn_8013CC50(void* mgr, f32* pos, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
+
+static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
+    out->set(0.0f, 0.0f, 0.0f);
+    if (v->z <= *(f32*)(p + 0x14)) {
+        f32 dx = v->x - *(f32*)(p + 0x0);
+        f32 dy = v->y - *(f32*)(p + 0x4);
+        f32 dx2 = dx * dx;
+        f32 dy2 = dy * dy;
+        f32 d = JMAFastSqrt(dx2 + dy2);
+        if (d <= *(f32*)(p + 0x18)) {
+            f32 t = 0.0f;
+            if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
+                t = (d - *(f32*)(p + 0x18)) * (1.0f / (*(f32*)(p + 0x1c) - *(f32*)(p + 0x18)));
+            }
+            if (t > 1.0f) {
+                t = 1.0f;
+            } else if (t < 0.0f) {
+                t = 0.0f;
+            }
+            f32 m = t * (*(f32*)(p + 0x24) - *(f32*)(p + 0x20)) + *(f32*)(p + 0x20);
+            out->sub(*(JGeometry::TVec3<f32>*)p, *v);
+            out->z = 0.0f;
+            out->normalize();
+            out->scale((f32)__fsel(d - m, m, d));
+        }
+    }
+}
+
 extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     extern int __float_epsilon[];
     extern const float lbl_8053F680;
@@ -251,10 +279,7 @@ extern "C" int fn_801EB648(void* param_1) {
 }
 
 extern "C" void fn_801EB710(char* this_, void* mgr, f32* src) {
-    s32 i;
-    f32* base;
-    s32 off;
-    void** slot;
+    int i;
     f32 v[3];
     f32 scale;
     f32 z;
@@ -271,18 +296,16 @@ extern "C" void fn_801EB710(char* this_, void* mgr, f32* src) {
     u8 flag = (u8)(s32)*(f32*)(this_ + 0x54);
     rot = lbl_8053F678;
     scale = lbl_8053F698;
-    base = (f32*)sincosTable___5JMath;
-    slot = (void**)this_;
-    off = 0;
     for (i = 0; i < 7; i++) {
-        s16 t = (s16)(*(s16*)(this_ + 0x5e) + off);
+        s16 t = (s16)(*(s16*)(this_ + 0x5e) + i * 0x1f70);
         u32 idx = (u32)(-(s32)t) >> 2 & 0x3ff8;
-        f32* tbl = (f32*)((char*)base + idx);
+        f32* tbl = (f32*)(sincosTable___5JMath + idx);
         f32 sn = tbl[0];
         f32 cs = tbl[1];
         v[0] = x + (rot * cs - scale * sn);
         v[1] = y + (rot * sn + scale * cs);
         v[2] = z;
+        void** slot = (void**)this_ + i;
         if (slot[13] == 0) {
             slot[13] = fn_8013CC50(mgr, v, (u16)(i + 0x233), *(s32*)(this_ + 0xc), *(s32*)(this_ + 0x10), 0, 0, 1, lbl_8053F67C);
             if (slot[13] != 0) {
@@ -295,8 +318,6 @@ extern "C" void fn_801EB710(char* this_, void* mgr, f32* src) {
                 *(u8*)(*(char**)(this_ + 0x50) + 0xbb) = flag;
             }
         }
-        slot++;
-        off += 0x1f70;
     }
 }
 
