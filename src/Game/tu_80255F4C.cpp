@@ -99,6 +99,31 @@ extern "C" void fn_8023DF68(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
 extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
+// Carries along the players standing on the object: its movement, and its turn for the round kinds.
+static inline void movePlayers(Actor* a) {
+    u8* p = (u8*)a;
+    for (s32 i = 0; i < 4; i++) {
+        if ((u8)fn_802565BC(a, i) != 0) {
+            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
+                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
+                    JGeometry::TVec3<f32> v;
+                    JGeometry::TVec3<f32> v2;
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *fn_8023E724(i);
+                    v.z = 0.0f;
+                    s32 ang = JMath::atanTable_.atan2_(v.y, v.x) * 10430.378f;
+                    f32 len = JGeometry::TUtilf::sqrt(v.x * v.x + v.y * v.y);
+                    ang -= 0x40;
+                    v2.x = len * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
+                    v2.y = len * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
+                    v2.z = 0.0f;
+                    fn_8023DFF4(i, v2 - v);
+                }
+            }
+        }
+    }
+}
+
 extern "C" void fn_802561D0(Actor* a) {
     s32 i;
     u8* p = (u8*)a;
