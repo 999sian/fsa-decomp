@@ -163,24 +163,28 @@ extern "C" s32 fn_8013D5B0(void* this_) {
 }
 
 extern "C" void fn_8013D5D4(u8* this_) {
-    f32 b[3][4];
-    f32 a[3][4];
-    f32 d[3][4];
-    f32 c[3][4];
-    u8* self = this_;
-    PSMTXIdentity(a);
-    PSMTXIdentity(b);
+    struct Info {
+        Info() {
+            PSMTXIdentity(mCamMtx);
+            PSMTXIdentity(mPrjMtx);
+        }
+        void setOrtho(f32 t, f32 b, f32 l, f32 r) { C_MTXLightOrtho(mPrjMtx, t, b, l, r, 0.5f, 0.5f, 0.5f, 0.5f); }
+        f32 mCamMtx[3][4];
+        f32 mPrjMtx[3][4];
+    };
+    struct Video {
+        static s32 fbWidth() { return *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4); }
+        static s32 efbHeight() { return *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6); }
+    };
+    Info info;
     fn_8013B490(lbl_8053AB10);
-    PSMTXIdentity(c);
-    PSMTXIdentity(d);
-    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, a);
-    s32 w = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-    s32 h = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-    C_MTXLightOrtho(b, 0.0f, (f32)w, 0.0f, (f32)h, 0.5f, 0.5f, 0.5f, 0.5f);
+    Info info2;
+    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    info.setOrtho(0.0f, Video::fbWidth(), 0.0f, Video::efbHeight());
     if (!fn_80134CC8(lbl_8053AAF8)) {
-        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(self + 0xc), a, 2);
-        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(self + 0xc), a, 8);
-        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(self + 0xc), a, 10);
+        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 2);
+        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 8);
+        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 10);
     }
 }
 
@@ -478,6 +482,10 @@ extern "C" void fn_8013F588(void) {
 extern "C" void PSMTXScale(f32 (*m)[4], f32 x, f32 y, f32 z);
 extern "C" void PSMTXTrans(f32 (*m)[4], f32 x, f32 y, f32 z);
 extern "C" void PSMTXConcat(const f32 (*a)[4], const f32 (*b)[4], f32 (*ab)[4]);
+extern f32 lbl_8053CE00;
+extern f32 lbl_8053CE04;
+extern f32 lbl_8053CE20;
+extern f32 lbl_8053CE24;
 extern "C" void fn_8013F5B0(void* this_, u8* p) {
     f32 a[3][4];
     f32 s[3][4];
@@ -712,10 +720,7 @@ extern "C" u8 fn_8013CB44(u8* this_, f32* pos, s32 a, s32 b, u8 flag) {
         f32 g = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), pos);
         f32 d = g - pos[2];
         z += d;
-        f32* v = (f32*)(this_ + 0xa4);
-        v[0] = x;
-        v[1] = y;
-        v[2] = z;
+        ((EffVec3*)(this_ + 0xa4))->set(x, y, z);
         ret = 1;
     }
     return ret;
