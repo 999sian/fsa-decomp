@@ -77,12 +77,10 @@ extern "C" void fn_80391D44(void* this_) {
         pos.y = *(f32*)(p + 0x10);
         pos.z = *(f32*)(p + 0x14);
         if (*(s32*)(p + 4) < 8) {
-            s32 type = *(s32*)(p + 0x238);
-            u8 b = lbl_80543184[type];
-            u8 r = lbl_8054317C[type];
-            u8 g = lbl_80543180[type];
-            JUtility::TColor color(r, g, b, 0xff);
-            screRupy(n, pos, color);
+            u8 b = lbl_80543184[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543180[*(s32*)(p + 0x238)];
+            u8 r = lbl_8054317C[*(s32*)(p + 0x238)];
+            screRupy(n, pos, JUtility::TColor(r, g, b, 0xff));
         }
     } else {
         pos.x = *(f32*)(p + 0xc);
@@ -90,24 +88,20 @@ extern "C" void fn_80391D44(void* this_) {
         pos.z = *(f32*)(p + 0x14);
         pos.x -= lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
-            s32 type = *(s32*)(p + 0x238);
-            u8 b = lbl_80543184[type];
-            u8 r = lbl_8054317C[type];
-            u8 g = lbl_80543180[type];
-            JUtility::TColor color(r, g, b, 0xff);
-            screRupy(1, pos, color);
+            u8 b = lbl_80543184[*(s32*)(p + 0x238)];
+            u8 r = lbl_8054317C[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543180[*(s32*)(p + 0x238)];
+            screRupy(1, pos, JUtility::TColor(r, g, b, 0xff));
         }
         pos.x = *(f32*)(p + 0xc);
         pos.y = *(f32*)(p + 0x10);
         pos.z = *(f32*)(p + 0x14);
         pos.x += lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
-            s32 type = *(s32*)(p + 0x238);
-            u8 b = lbl_80543184[type];
-            u8 r = lbl_8054317C[type];
-            u8 g = lbl_80543180[type];
-            JUtility::TColor color(r, g, b, 0xff);
-            screRupy(0, pos, color);
+            u8 b = lbl_80543184[*(s32*)(p + 0x238)];
+            u8 r = lbl_8054317C[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543180[*(s32*)(p + 0x238)];
+            screRupy(0, pos, JUtility::TColor(r, g, b, 0xff));
         }
     }
 }
