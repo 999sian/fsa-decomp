@@ -142,11 +142,13 @@ extern "C" void fn_801008FC(MGYA* this_) {
         } else if (this_->m244 != 0) {
             b = 1;
         }
-        MGYA* m = this_->m290;
-        u16* p260 = m->m260;
-        u16* p268 = m->m268;
-        p260[pl] += a;
-        p268[pl] += b;
+        struct L {
+            static inline void add(MGYA* m, s32 i, s32 a, s32 b) {
+                m->m260[i] += a;
+                m->m268[i] += b;
+            }
+        };
+        L::add(this_->m290, pl, a, b);
     }
 }
 
