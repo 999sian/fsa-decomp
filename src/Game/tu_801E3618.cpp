@@ -41,6 +41,16 @@ extern "C" f32 lbl_8053F550;
 extern "C" f32 lbl_8053F534;
 extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
+
+static inline f32 tu801E3618_invSqrt(f32 x) {
+    if (x <= lbl_8053F530) {
+        return x;
+    }
+    f32 y = __frsqrte(x);
+    y = lbl_8053F538 * y * (lbl_8053F53C - x * (y * y));
+    return y;
+}
+
 extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     u8 flag;
     s32 idx;
