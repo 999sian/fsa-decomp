@@ -1009,7 +1009,7 @@ extern "C" s32 fn_801F8108(Actor* self, u32 type, s32 handle, f32 radius) {
     u32 types[2];
     types[0] = type;
     types[1] = 'NULL';
-    return findOverlapInPool2((PoolActor*)self, types, handle, radius, (ActorPool*)fn_801F856C());
+    return findOverlapInPool3((PoolActor*)self, types, handle, radius);
 }
 
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
