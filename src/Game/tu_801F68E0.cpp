@@ -251,13 +251,23 @@ extern "C" s32 fn_801F7AB8(const ActorPool* pool, u32 type, s32 exceptId) {
     return n;
 }
 #pragma opt_common_subs reset
-extern "C" void fn_801F7B18(ActorPool* pool) {
-    fn_802D6A9C();
+static inline void syncPlayerHandles() {
     for (s32 i = 0; i < 4; i++) {
         fn_802D39B8(fn_802D6A9C(), i, -1);
         if (fn_8023EBB8(i)) {
             s32 v = fn_8023EF50(i);
             fn_802D39B8(fn_802D6A9C(), i, v);
+        }
+    }
+}
+
+extern "C" void fn_801F7B18(ActorPool* pool) {
+    fn_802D6A9C();
+    for (int c = 0; c < 4; c++) {
+        fn_802D39B8(fn_802D6A9C(), c, -1);
+        if (fn_8023EBB8(c)) {
+            s32 v = fn_8023EF50(c);
+            fn_802D39B8(fn_802D6A9C(), c, v);
         }
     }
 
