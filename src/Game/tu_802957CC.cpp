@@ -911,35 +911,21 @@ static inline void houseStopEmitter(char* slot) {
 
 // Pushes the players away from the incoming actors while the block is being moved.
 static inline void housePushIncoming(char* self) {
-    char* ids = self;
-    char* p = self;
     s32 i;
-    for (i = 0; i < *(s32*)(p + 0x2a0); ids += 4, i++) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(ids + 0x26c));
+    char* q;
+    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
+        char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x26c));
         if (a) {
-            u8 zero = ((JGeometry::TVec3f*)(p + 0x250))->isZero();
+            u8 zero = ((JGeometry::TVec3f*)(self + 0x250))->isZero();
             if (zero != 0) {
                 continue;
             }
             JGeometry::TBox2f bx;
             bx.set(-10.0f, -10.0f, 10.0f, 10.0f);
             bx.addPos(*(JGeometry::TVec2f*)(a + 0xc));
-            fn_80239914(&bx, 0, *(void**)(p + 0x198));
+            fn_80239914(&bx, 0, *(void**)(self + 0x198));
         }
     }
-}
-
-// Tag of the actor standing next to the block ('NULL' when there is none).
-static inline u32 houseNearbyTag(char* self) {
-    u32 tag = 'NULL';
-    s32 id = fn_801F82CC(fn_801F856C(), self, 0, 32.0f);
-    if (id >= 0) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), id);
-        if (a) {
-            tag = *(u32*)(a + 0x1a0);
-        }
-    }
-    return tag;
 }
 
 static inline void houseAddVec(JGeometry::TVec3f* dst, JGeometry::TVec3f d) {
