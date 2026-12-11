@@ -72,6 +72,17 @@ static inline s32 pickSel(u8* this_) {
     }
     return sel;
 }
+static inline BOOL roomHasPlayer(u8* this_) {
+    if (S32(4) == 0) {
+        return TRUE;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (S32(4) == fn_8023DE58(i)) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 static inline void clearOthers(u8* this_, s32 sel) {
     for (int i = 0; i < 4; i++) {
         if (i != sel && FLAGS[i] != FLAGS[sel]) {
