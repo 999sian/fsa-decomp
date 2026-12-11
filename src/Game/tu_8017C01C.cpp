@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
+#include "std/math.h"
 
 struct PendingPositionRequest {
     u8 pad[0x7f4];
