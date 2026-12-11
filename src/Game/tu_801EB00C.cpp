@@ -19,9 +19,8 @@ extern "C" void* fn_8013CC50(void* mgr, f32* pos, u16 id, s32 a, s32 b, s32 c, s
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
 
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
-    BOOL near = v->z <= *(f32*)(p + 0x14);
     out->set(0.0f, 0.0f, 0.0f);
-    if (near) {
+    if (v->z <= *(f32*)(p + 0x14)) {
         f32 dx = v->x - *(f32*)(p + 0x0);
         f32 dy = v->y - *(f32*)(p + 0x4);
         f32 dx2 = dx * dx;
