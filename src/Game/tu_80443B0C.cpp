@@ -18,6 +18,16 @@ struct MsgInfoBlock_80443B0C {
     MsgInfoEntry_80443B0C entries[1];
 };
 
+struct MsgTextBlock_80443B0C {
+    u32 magic;
+    s32 size;
+    s8 text[1];
+};
+
+static inline s8 digitToChar_80443B0C(s32 digit) {
+    return digit + '0';
+}
+
 struct FsaBlock48 {
     u32 w[12];
 };
