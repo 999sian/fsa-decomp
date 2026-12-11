@@ -1508,9 +1508,9 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-static inline void swapNibbles(u8* dst, u8* src, u32 len) {
+static inline void swapNibbles(u8* __restrict dst, u8* __restrict src, u32 len) {
     for (u32 i = 0; i < len; i++) {
-        dst[i] = (src[i] << 4) | (src[i] >> 4);
+        dst[i] = ((u32)src[i] >> 4) | ((src[i] & 0xf) << 4);
     }
 }
 
@@ -1518,6 +1518,8 @@ extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 siz
     u32 len;
     u8* base;
     u32 i;
+    u8* __restrict d;
+    u8* __restrict s;
     if (size == 0) {
         s32 r;
         if (JKRDecomp::checkCompressed(src)) {
@@ -1540,9 +1542,10 @@ extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 siz
     } else {
         base = src;
     }
-    base += a;
+    s = base + a;
+    d = dst;
     for (i = 0; i < len; i++) {
-        dst[i] = ((base[i] & 0xf) << 4) | (base[i] >> 4);
+        d[i] = ((u32)s[i] >> 4) | ((s[i] & 0xf) << 4);
     }
     DCFlushRange(dst, len);
 }
