@@ -1103,7 +1103,8 @@ extern "C" void fn_80425234(u8* this_, s32 i, s32 val, u8 flag) {
         }
     }
     if (val >= 1000 || val <= -1000) {
-        ((s16*)(this_ + 0x1f8))[i] = __abs(val) / 100;
+        s32 a = __abs(val);
+        ((s16*)(this_ + 0x1f8))[i] = a / 100;
         ((s16*)(this_ + 0x200))[i] = 0;
     } else {
         fn_80230FD0(i, 0x20034);
