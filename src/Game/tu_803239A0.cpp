@@ -539,5 +539,5 @@ extern "C" void fn_80324AC4(char* this_) {
     *(u8*)(this_ + 0x26a) = 0;
 }
 
-void fn_80324DE8(void) {}
+
 
