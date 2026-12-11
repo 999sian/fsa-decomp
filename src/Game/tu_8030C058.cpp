@@ -103,24 +103,10 @@ extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
-static inline void fn_8030C380_toView(u8* p, f32 sx, f32 sy, f32 z, f32* out) {
-    const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
-    f32 y1 = *(f32*)(p + 0x168);
-    f32 x1 = *(f32*)(p + 0x164);
-    f32 x2 = *(f32*)(p + 0x16c);
-    f32 y2 = *(f32*)(p + 0x170);
-    f32 w = (f32)(s32)rm->fbWidth;
-    f32 h = (f32)(s32)rm->efbHeight;
-    f32 dy = y2 - y1;
-    f32 tx = sx * (x2 - x1) / w;
-    f32 ty = sy * dy / h;
-    out[0] = x1 + tx;
-    out[1] = y1 + ty;
-    out[2] = z;
-}
-
+#pragma opt_common_subs off
 extern "C" void fn_8030C380(u8* p, f32* out) {
-    f32 zero = lbl_805416C8;
+    f32 sx = lbl_805416C8;
+    f32 sy = lbl_805416C8;
     {
         const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
         f32 y1 = *(f32*)(p + 0x168);
@@ -130,16 +116,14 @@ extern "C" void fn_8030C380(u8* p, f32* out) {
         f32 w = (f32)(s32)rm->fbWidth;
         f32 h = (f32)(s32)rm->efbHeight;
         f32 dy = y2 - y1;
-        f32 tx = zero * (x2 - x1) / w;
-        f32 ty = zero * dy / h;
-        out[0] = x1 + tx;
-        out[1] = y1 + ty;
-        out[2] = zero;
+        f32 ox = x1 + sx * (x2 - x1) / w;
+        f32 oy = y1 + sy * dy / h;
+        out[0] = ox;
+        out[1] = oy;
+        out[2] = sx;
     }
     {
         const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
-        f32 in0 = (f32)(s32)rm->fbWidth;
-        f32 in1 = (f32)(s32)rm->efbHeight;
         f32 y1 = *(f32*)(p + 0x168);
         f32 x1 = *(f32*)(p + 0x164);
         f32 x2 = *(f32*)(p + 0x16c);
@@ -147,14 +131,14 @@ extern "C" void fn_8030C380(u8* p, f32* out) {
         f32 w = (f32)(s32)rm->fbWidth;
         f32 h = (f32)(s32)rm->efbHeight;
         f32 dy = y2 - y1;
-        f32 tx = in0 * (x2 - x1) / w;
-        f32 ty = in1 * dy / h;
-        out[3] = x1 + tx;
-        out[4] = y1 + ty;
-        out[5] = zero;
+        f32 ox = x1 + (f32)(s32)rm->fbWidth * (x2 - x1) / w;
+        f32 oy = y1 + (f32)(s32)rm->efbHeight * dy / h;
+        out[3] = ox;
+        out[4] = oy;
+        out[5] = sx;
     }
 }
-
+#pragma opt_common_subs reset
 extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out) {
     if (flag != 0) {
         u32 a = *(u32*)(p + 0x144);
@@ -285,28 +269,12 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_8030C9E4(u8* self, f32* rect) {
-    u8* g;
-    JGeometry::TVec3<f32> v;
     self[0x1e8] = 1;
     *(s32*)(self + 0x1ec) = 0x1e;
     self[0x7f5] = 0;
     *(f32*)(self + 0x1d8) = *(f32*)(self + 0x1d4) = lbl_805416EC;
     fn_8030CD18(self, rect, lbl_804AA8E8 + *(s32*)(self + 0x174) * 0x24, 0, self + 0x1a0, self + 0x1b0);
-    *(f32*)(self + 0x190) = rect[0];
-    *(f32*)(self + 0x194) = rect[1];
-    *(f32*)(self + 0x198) = rect[2];
-    *(f32*)(self + 0x19c) = rect[3];
-    v.x = rect[0];
-    v.y = rect[1];
-    v.z = lbl_805416C8;
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2360] = g[0x235c];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2361] = g[0x235d];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2362] = g[0x235e];
-    g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2363] = g[0x235f];
-    g = *(u8**)(lbl_8053AB10 + 0x20);
-    *(JGeometry::TVec3<f32>*)(g + 0x2374) = *(JGeometry::TVec3<f32>*)(g + 0x2368);
-    g = *(u8**)(lbl_8053AB10 + 0x20);
-    *(JGeometry::TVec3<f32>*)(g + 0x2368) = v;
+    fn_8030C928(self, rect);
 }
 
 extern "C" void fn_8030CB10(u8* p, f32* v, f32 s) {
