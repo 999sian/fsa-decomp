@@ -106,7 +106,7 @@ extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
 extern "C" u8 fn_80388CAC(s32 a, s32 handle);
 
-static inline u8 ZLD3_startMessage(s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos) {
+static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry::TVec3f& pos) {
     return fn_8038AD24(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
 }
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
