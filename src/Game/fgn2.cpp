@@ -223,46 +223,6 @@ extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" u32 fn_801544C8(char*);
-// Another FGN2 bumped into this one: bounce it back or knock it out.
-static inline void fgn2_HitOther(char* this_, char* o) {
-    if (fn_801544C8(o) != 10) return;
-    if (*(s32*)(this_ + 0x230) == 0x12) return;
-    if (*(s32*)(this_ + 0x230) == 0x13) return;
-    if (*(u8*)(o + 0x2ef) == 1) {
-        f32 lim = lbl_8053E018;
-        if (lbl_8053AB78 > 1) lim = lbl_8053E0A4;
-        *(s32*)(o + 0x238) = 0;
-        *(s32*)(o + 0x23c) = 0;
-        if (*(f32*)(this_ + 0x28c) >= lim) {
-            fn_8018A598(o, 0);
-            if (*(s32*)(this_ + 0x268) >= 0) ((s32*)lbl_804C17A8)[*(s32*)(this_ + 0x268)] = 0;
-            *(s32*)(this_ + 0x268) = -1;
-            lbl_8053AB7C--;
-            if (--lbl_8053AB78 <= 0) {
-                fn_8018A588(o, 0);
-                lbl_8053AB78 = 0;
-                lbl_8053AB7C = 0;
-                lbl_8053AB84 = 1;
-                *(u32*)(this_ + 0x90) = 0;
-                *(u16*)(this_ + 0x94) = 0;
-                *(s32*)(this_ + 0x27c) = *(u16*)(this_ + 0x94);
-                *(s32*)(this_ + 0x270) = lbl_80539FB8;
-                fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
-                fn_801F0E34(this_, 0x40044, 0);
-                *(s32*)(this_ + 0x230) = 0x14;
-            } else {
-                fn_8013CC50(*(void**)(this_ + 4), fn_801544DC(o), 0x556, lbl_8053E028, 0, 1, 0, 0, 1);
-                fn_801F0E34(this_, 0x40047, 0);
-                *(s32*)(this_ + 0x230) = 0x1c;
-            }
-        } else {
-            *(u8*)(o + 0x2ef) = 0;
-            *(s32*)(o + 0x254) = 1;
-            fn_801F0E34(this_, 0x3002b, 0);
-            *(s32*)(this_ + 0x230) = 13;
-        }
-    }
-}
 extern "C" void fn_80187530(char* this_) {
     const Fgn2Tbl* tbl = (const Fgn2Tbl*)lbl_804A1960;
     Vec pos;
