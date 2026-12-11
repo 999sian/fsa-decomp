@@ -1141,14 +1141,14 @@ extern "C" void fn_803513C0(u8* self) {
             *(f32*)(self + 0x28c) = 1.0f;
         } else {
             fn_8013CC50(kind, self + 0xc, 0x503, 1, 2.0f, 0, 0, 0, 1);
-            fn_801F0E34(self, 0x30003, 0);
         }
+        fn_801F0E34(self, 0x30003, 0);
     } else {
         fn_8013CC50(kind, self + 0xc, 0x459, 0, 1.0f, -3, 0, 0, 1);
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x45a, 0, 1.0f, -3, 0, 0, 1);
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x45b, 0, 1.0f, -3, 0, 0, 1);
-        fn_801F0E34(self, 0x30065, 0);
     }
+    fn_801F0E34(self, 0x30065, 0);
     *(s32*)(self + 0x254) = 0x1e;
     *(s32*)(self + 0x258) = 0xc;
     *(s32*)(self + 0x230) = 0;
