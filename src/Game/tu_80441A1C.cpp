@@ -149,7 +149,7 @@ struct Unk80442254Vt {
     virtual void m10() = 0;
     virtual void m11() = 0;
     virtual void m12() = 0;
-    virtual void* m13(s32, s32, u32, s32) = 0;
+    virtual void* m13(s32, s32, u32, u16) = 0;
 };
 
 extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
@@ -353,20 +353,21 @@ extern "C" void fn_803832BC(const char*, u32, u32, u32, u32);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
 extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
-    u16 z = 0;
-    Unk80442254Vt* obj = *(Unk80442254Vt**)(*(char**)(this_ + 0x8) + 0x4);
-    obj->m7(0);
+    ((Unk80442254Vt*)*(void**)(*(char**)(this_ + 8) + 4))->m7(0);
+    u16* p = (u16*)(*(char**)(this_ + 8) + 0x26);
     f32 a = lbl_80543D40;
-    *(u16*)(*(char**)(this_ + 0x8) + 0x26) = z;
+    *p = 0;
     f32 b = lbl_80543D44;
     fn_80402E08(*(void**)(this_ + 0xc), a, b);
+    s32 z = 0;
     *(u16*)(*(char**)(this_ + 0xc) + 0x22) = z;
+    s32 n = param_3 - 1;
     *(s32*)(this_ + 0x10) = param_2;
-    *(s32*)(this_ + 0x14) = param_3 - 1;
+    *(s32*)(this_ + 0x14) = n;
     *(s32*)(this_ + 0x18) = 1;
-    *(s32*)(this_ + 0x1c) = 0;
+    *(s32*)(this_ + 0x1c) = z;
     Unk80442254Vt* tb = *(Unk80442254Vt**)(this_ + 0x4);
-    char* str = (char*)tb->m13(param_3 - 1, 0x54, 0x77743031, 0);
+    char* str = (char*)tb->m13(n, 0x54, 0x77743031, z);
     const char* text = ((J2DTextBox*)str)->getStringPtr();
     s32 idx = *(s32*)(this_ + 0x14);
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
