@@ -113,7 +113,7 @@ int J3DModel::createMatPacket(J3DModelData* pModelData, u32 mdlFlags)
 
 	u32 num = pModelData->getMaterialNum();
 	if (num != 0) {
-		mMatPackets = new J3DMatPacket[num];
+		mMatPackets = new J3DMatPacket[pModelData->mMaterialTable.mMaterialNum];
 	}
 
 	matNum = pModelData->getMaterialNum();
