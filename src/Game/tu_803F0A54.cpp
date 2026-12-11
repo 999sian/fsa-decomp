@@ -2864,6 +2864,8 @@ extern "C" void* fn_803FCBC4(u8* self) {
         MenuWindow803FC(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
     };
     u8* base = (u8*)lbl_80478A60;
+    void* resource;
+    void* dataAnm;
     *(void**)self = lbl_804B0F10;
     *(s32*)(self + 0x1a4) = 0;
     *(s32*)(self + 0x1a8) = 0;
@@ -2903,7 +2905,7 @@ extern "C" void* fn_803FCBC4(u8* self) {
     (*(J2DScreen**)(self + 0x14))->setPriority((char*)base + 0xfb4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     for (int i = 0; i < 4; i++) {
         *(J2DScreen**)(self + 0x18 + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((char*)base + 0xfc4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((const char*)&lbl_80478A60[0xfc4], 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
         *(J2DScreen**)(self + 0x28 + i * 4) = new J2DScreen;
         (*(J2DScreen**)(self + 0x28 + i * 4))->setPriority((char*)base + 0xfdc, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
         ((J2DPicture*)(*(J2DPane**)(self + 0x28 + i * 4))->search(0x0050636361613030ULL))->setBlackWhite(JUtility::TColor(0x82, 0x82, 0xa0, 0xff), JUtility::TColor(0x82, 0x82, 0xa0, 0x00));
@@ -2911,8 +2913,8 @@ extern "C" void* fn_803FCBC4(u8* self) {
 
     OSInitFastCast();
 
-    void* resource = fn_804031C4('SCRN', base + 0xff4);
-    void* dataAnm = fn_804031C4('SCRN', base + 0x100c);
+    resource = fn_804031C4('SCRN', base + 0xff4);
+    dataAnm = fn_804031C4('SCRN', base + 0x100c);
     const u64* playerNames = (u64*)(base + 0x918);
     for (int i = 0; i < 4; i++, playerNames++) {
         *(void**)(self + 0x38 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(resource);
@@ -2949,9 +2951,11 @@ extern "C" void* fn_803FCBC4(u8* self) {
         ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x25f + i], lbl_8054372C));
     }
     for (int i = 0; i < 4; i++, rowNames++) {
-        for (int j = 0; j < 6; j++) {
-            J2DPane* pane = MENU_PANE_803FC(4, (*rowNames)[j]);
-            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x273 + i * 6 + j], lbl_8054372C));
+        u8* alpha = self + i * 6;
+        const u64* names = *rowNames;
+        for (int j = 0; j < 6; j++, alpha++, names++) {
+            J2DPane* pane = MENU_PANE_803FC(4, *names);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(alpha[0x273], lbl_8054372C));
         }
     }
     for (int i = 0; i < 24; i++, itemNames++) {
@@ -3030,9 +3034,11 @@ extern "C" void* fn_803FCBC4(u8* self) {
         ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2c4 + i], lbl_8054372C));
     }
     for (int i = 0; i < 4; i++, playerRows++) {
-        for (int j = 0; j < 9; j++) {
-            J2DPane* pane = MENU_PANE_803FC(8, (*playerRows)[j]);
-            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2ee + i * 9 + j], lbl_8054372C));
+        u8* alpha = self + i * 9;
+        const u64* names = *playerRows;
+        for (int j = 0; j < 9; j++, alpha++, names++) {
+            J2DPane* pane = MENU_PANE_803FC(8, *names);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(alpha[0x2ee], lbl_8054372C));
         }
     }
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3032ULL))->setFont(MenuFont803F());
@@ -3083,9 +3089,11 @@ extern "C" void* fn_803FCBC4(u8* self) {
         ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x312 + i], lbl_8054372C));
     }
     for (int i = 0; i < 3; i++, ruleRows++) {
-        for (int j = 0; j < 5; j++) {
-            J2DPane* pane = MENU_PANE_803FC(0xc, (*ruleRows)[j]);
-            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x326 + i * 5 + j], lbl_8054372C));
+        u8* alpha = self + i * 5;
+        const u64* names = *ruleRows;
+        for (int j = 0; j < 5; j++, alpha++, names++) {
+            J2DPane* pane = MENU_PANE_803FC(0xc, *names);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(alpha[0x326], lbl_8054372C));
         }
     }
     for (int i = 0; i < 26; i++, ruleParts++) {
