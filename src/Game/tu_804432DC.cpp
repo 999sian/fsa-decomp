@@ -235,14 +235,14 @@ extern "C" void* fn_80443760(void* this_) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 8) = obj;
-    fn_80402F04(*(void**)(self + 8), ((J2DScreenVt*)*(void**)(self + 4))->m15(0x50740000, 0x50746573, 0x746d6170));
+    fn_80402F04(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x50746573746d6170LL));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 12) = obj;
-    fn_80402F04(*(void**)(self + 12), ((J2DScreenVt*)*(void**)(self + 4))->m15(0x500000, 0x506d61, 0x7074656e));
+    fn_80402F04(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x506d617074656eLL));
 
     self[0x14] = 0;
     *(s16*)(self + 0x10) = 0;
