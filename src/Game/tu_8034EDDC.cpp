@@ -1060,26 +1060,30 @@ static inline f32 tu8034_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt
     y = lbl_80542600 * y * (lbl_80542604 - (x * (y * y)));
     return x * y;
 }
+static inline f32 tu8034_length2(f32 x, f32 y) {
+    f32 sq = x * x;
+    sq += y * y;
+    return tu8034_sqrtf(sq);
+}
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
-    if (room != fn_8023DE58(player)) {
+    s32 r = fn_8023DE58(player);
+    if (r != room) {
         return 0;
     }
-    f32 scale = lbl_80542628;
     f32 margin = lbl_8054262C;
-    f32 zero = 0.0f;
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec3f pt;
         fn_8022E088(player, i, &pt);
         pt -= *(JGeometry::TVec3f*)(this_ + 0xc);
-        pt.z = zero;
+        pt.z = lbl_805425D8;
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
-        s32 idx = (s32)(ang * scale);
-        f32 len = JGeometry::TUtilf::sqrt(pt.x * pt.x + pt.y * pt.y);
+        s32 idx = (s32)(ang * lbl_80542628);
+        f32 len = tu8034_sqrtf(pt.x * pt.x + pt.y * pt.y);
         u8* sc = (u8*)&JMath::sincosTable_ + ((idx >> 2) & 0x3ff8);
-        pt.x = *(f32*)(sc + 4) * len;
-        pt.y = *(f32*)sc * len;
-        pt.z = zero;
+        pt.x = len * *(f32*)(sc + 4);
+        pt.y = len * *(f32*)sc;
+        pt.z = lbl_805425D8;
         f32 x0 = *(f32*)(this_ + 0x80) - margin;
         f32 y0 = *(f32*)(this_ + 0x84) - margin;
         f32 x1 = *(f32*)(this_ + 0x88) + margin;
