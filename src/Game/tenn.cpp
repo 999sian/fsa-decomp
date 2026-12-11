@@ -552,32 +552,6 @@ struct TennBox {
     f32 y1;
 };
 
-#define TENN_AT(o) ((char*)p + (o))
-#define TENN_S32(o) (*(s32*)TENN_AT(o))
-#define TENN_F32(o) (*(f32*)TENN_AT(o))
-struct TennWork {
-    u8 pad0[0x238];
-    s32 timers[4];     // 0x238
-    u8 pad248[0x34];
-    s32 ids[4];        // 0x27c
-    s32 wins[4];       // 0x28c
-    s32 flags[4];      // 0x29c
-    s32 counts[4];     // 0x2ac
-    u8 steps[4];       // 0x2bc
-    s32 unk2C0;
-    s32 unk2C4;
-    s32 scores[20];    // 0x2c8
-    u8 pad318[0x2c];
-    void* emitters[4]; // 0x344
-};
-
-#define TENN_IDS (((TennWork*)p)->ids)
-#define TENN_WINS (((TennWork*)p)->wins)
-#define TENN_FLAGS (((TennWork*)p)->flags)
-#define TENN_COUNTS (((TennWork*)p)->counts)
-#define TENN_SCORES (((TennWork*)p)->scores)
-#define TENN_EMITTERS (((TennWork*)p)->emitters)
-
 struct Tenn {
     void* vtable;
     s32 field_0x4;
