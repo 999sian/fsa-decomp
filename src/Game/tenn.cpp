@@ -759,18 +759,31 @@ static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
     }
 }
 
-static inline void tennDeleteEmitter(void* emitter) {
-    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), emitter);
-}
-
-static inline void tennStartBounce(char* p) {
-    TENN_S32(0x24c) = 1;
-    TENN_S32(0x248) = 0;
-    TENN_S32(0x238) = 0;
-    TENN_F32(0x33c) = lbl_8053E578;
-    TENN_F32(0x324) = lbl_8053E57C;
-    TENN_F32(0x328) = lbl_8053E580;
-    TENN_F32(0x32c) = lbl_8053E584;
+static inline s32 tennPickWinners(Tenn* p) {
+    s32 best = -1;
+    s32 bestIdx = -1;
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        s32 wins = p->wins[k];
+        if (wins > 0) {
+            if (best < 0 && wins != 0) {
+                p->ids[k] = k;
+                best = wins;
+                bestIdx = k;
+            } else if (best < wins) {
+                p->ids[k] = k;
+                p->ids[bestIdx] = -1;
+                best = wins;
+                bestIdx = k;
+            }
+        }
+    }
+    for (k = 0; k < 4; k++) {
+        if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
+            p->ids[k] = k;
+        }
+    }
+    return bestIdx;
 }
 extern "C" void fn_801A17B8(void* this_) {
     Tenn* p = (Tenn*)this_;
@@ -1047,13 +1060,7 @@ extern "C" void fn_801A17B8(void* this_) {
             } else {
                 u8* rec;
                 fn_8038938C(0, TENN(0x26c));
-                rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
-                if (*(u16*)(rec + 0x34) < (u16)TENN(0x26c)) {
-                    *(u16*)(rec + 0x34) = TENN(0x26c);
-                    fn_8038470C(0, 0x357);
-                } else {
-                    fn_8038470C(0, 0x358);
-                }
+                tennSaveCount(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8, TENN(0x26c));
                 rec = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
                 if (*(u16*)(rec + 0x36) < (u16)TENN(0x31c)) {
                     *(u16*)(rec + 0x36) = TENN(0x31c);
@@ -1068,9 +1075,10 @@ extern "C" void fn_801A17B8(void* this_) {
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
         if (fn_803865B8(0) && fn_80384C58(0, TENN(0x198))) {
-            s32 best;
+            s32 wins;
             s32 bestIdx;
             s32 k;
+            s32 best;
             if (TENN(0x26c) == 0) {
                 fn_801F6884(fn_801F856C());
                 TENN(0x270) = 1;
@@ -1084,7 +1092,7 @@ extern "C" void fn_801A17B8(void* this_) {
             best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
-                s32 wins = p->wins[k];
+                wins = p->wins[k];
                 if (wins > 0) {
                     if (best < 0 && wins != 0) {
                         p->ids[k] = k;
