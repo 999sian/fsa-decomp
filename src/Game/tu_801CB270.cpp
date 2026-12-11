@@ -379,11 +379,11 @@ static inline f32 safeSqrt(f32 x) {
     return x * y;
 }
 
-static inline f32 lerpTo(f32 from, f32 to, f32 t) {
+static inline void lerpTo(f32* from, f32 to, f32 t) {
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
     }
-    return from + t * (to - from);
+    *from = *from + t * (to - *from);
 }
 
 extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
