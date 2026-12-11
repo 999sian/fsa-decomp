@@ -59,8 +59,6 @@ struct ZaslVObj {
     virtual void v14();
     virtual void v15();
     virtual void v16();
-    virtual void v17();
-    virtual void v18();
     virtual u8 v19(s32 room, void* pos);
 };
 
@@ -327,7 +325,7 @@ extern "C" void fn_8020C878(void* this_) {
     fn_801D22DC(p + 0x270, 0, 2, 0);
     fn_801D1D60(p + 0x270);
     if (*(u32*)(p + 0x230) & 0x2000) {
-        if (((u8 (*)(void*, s32, void*))(*(void***)this_)[19])(this_, *(s32*)(p + 4), p + 0xc)) {
+        if (((ZaslVObj*)this_)->v19(*(s32*)(p + 4), p + 0xc)) {
             detach__5ActorFv(this_);
         } else {
             s32 n = *(s32*)(p + 4);
@@ -345,7 +343,7 @@ extern "C" void fn_8020C878(void* this_) {
             f32 y1 = *(f32*)(p + 0x8c) + y;
             f32 y0 = *(f32*)(p + 0x84) + y;
             bool bVar1 = false;
-            if (!(x0 >= pf[0]) && !(y0 >= pf[1]) && x1 < pf[2] && y1 < pf[3]) {
+            if (x0 >= pf[0] && y0 >= pf[1] && x1 < pf[2] && y1 < pf[3]) {
                 bVar1 = true;
             }
             if (!bVar1) {
