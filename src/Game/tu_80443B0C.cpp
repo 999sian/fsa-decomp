@@ -13,7 +13,7 @@ struct MsgInfoEntry_80443B0C {
 // INF1 block of a message file; the text block follows it.
 struct MsgInfoBlock_80443B0C {
     u32 magic;
-    u32 size;
+    s32 size;
     u32 pad[2];
     MsgInfoEntry_80443B0C entries[1];
 };
@@ -49,47 +49,52 @@ extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
 extern void* lbl_8053AF80;
 extern void* lbl_8053AD30;
 extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
-    void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa8);
-    u8* data = (u8*)((void* (*)(void*, u32, void*))(*(void***)obj)[6])(obj, 0x3f3f3f3f, lbl_8048FBD0) + 0x20;
-    s32 out = 0;
-    s32 in = 0;
-    s8* text = (s8*)(data + *(u32*)(data + 4) + *(u32*)(data + idx * 8 + 0x10) + 8);
+    u8* file = (u8*)(*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa8))->getResource(0x3f3f3f3f, lbl_8048FBD0);
+    MsgInfoBlock_80443B0C* info = (MsgInfoBlock_80443B0C*)(file + 0x20);
     s32 top = num / 10000;
-    s8 c = text[in];
-    while (c != 0) {
-        s8* p = text + in;
+    s32 offset = (s32)(info->size + info->entries[idx].offset) + 8;
+    s8* text = &((s8*)info)[offset];
+    s32 in = 0;
+    s32 out = 0;
+    s8 c;
+    while ((c = text[in]) != 0) {
+        s8* p = &text[in];
         if (c == 0x1a) {
             if (p[2] == 3 && ((p[3] == 0 && p[4] == 3) || (p[3] == 0 && p[4] == 4))) {
                 s32 rest = num;
+                s8 digit;
                 if (num >= 10000) {
-                    dst[out++] = top + '0';
-                    rest = num % 10000;
+                    digit = top + '0';
+                    dst[out++] = digit;
+                    rest %= 10000;
                 }
                 if (num >= 1000) {
-                    dst[out++] = rest / 1000 + '0';
+                    digit = rest / 1000 + '0';
+                    dst[out++] = digit;
                     rest %= 1000;
                 }
                 if (num >= 100) {
-                    dst[out++] = rest / 100 + '0';
+                    digit = rest / 100 + '0';
+                    dst[out++] = digit;
                     rest %= 100;
                 }
                 if (num >= 10) {
-                    dst[out++] = rest / 10 + '0';
+                    digit = rest / 10 + '0';
+                    dst[out++] = digit;
                     rest %= 10;
                 }
-                dst[out++] = rest + '0';
+                digit = rest + '0';
+                dst[out++] = digit;
             }
             in += p[1];
         } else {
-            dst[out++] = c;
+            dst[out] = c;
             in++;
-            void* font = *(void**)((u8*)lbl_8053AD78 + 0x154);
-            u8 lead = ((u8 (*)(void*, u8))(*(void***)font)[16])(font, (u8)c);
-            if (lead) {
+            out++;
+            if ((*(JUTFont**)((u8*)lbl_8053AD78 + 0x154))->isLeadByte(*p & 0xff)) {
                 dst[out++] = text[in++];
             }
         }
-        c = text[in];
     }
     dst[out] = c;
 }
