@@ -78,10 +78,9 @@ extern "C" void fn_800F6328(char* this_) {
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x240) = 0;
     *(s8*)(this_ + 0x232) = -1;
-    JGeometry::TVec3<f32>* v = (JGeometry::TVec3<f32>*)(this_ + 0x254);
-    v->x = 0.0f;
-    v->y = 0.0f;
-    v->z = 0.0f;
+    *(f32*)(this_ + 0x254) = 0.0f;
+    *(f32*)(this_ + 0x258) = 0.0f;
+    *(f32*)(this_ + 0x25c) = 0.0f;
     *(u8*)(this_ + 0x230) = *(u32*)(this_ + 0x90);
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x24c) = 0;
@@ -92,7 +91,7 @@ extern "C" void fn_800F6328(char* this_) {
     case 4:
         oiwaSetBox(this_, -16.0f, 16.0f);
         *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.5f + ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1();
+        *(f32*)(this_ + 0x40) = 0.5f + oiwaRand();
         *(f32*)(this_ + 0x44) = 1.0f;
         break;
     case 1:
@@ -110,9 +109,9 @@ extern "C" void fn_800F6328(char* this_) {
         break;
     case 5:
         oiwaSetBox(this_, -16.0f, 16.0f);
-        *(s32*)(this_ + 0x240) = (s32)(5.0f * ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1());
+        *(s32*)(this_ + 0x240) = (s32)(5.0f * oiwaRand());
         *(s32*)(this_ + 0x244) = 0;
-        *(s32*)(this_ + 0x248) = 0x300 - (s32)(1536.0f * ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1());
+        *(s32*)(this_ + 0x248) = 0x300 - (s32)(1536.0f * oiwaRand());
         *(f32*)(this_ + 0x3c) = 0.0f;
         *(f32*)(this_ + 0x40) = 0.0f;
         *(f32*)(this_ + 0x44) = 0.0f;
