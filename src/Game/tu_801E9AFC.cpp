@@ -19,7 +19,7 @@ static inline f32 fsaRotYs(f32 x, f32 y, s16 a) {
     u32 idx = ((u16)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
-static inline f32 fsaRotY(f32 x, f32 y, s32 a) {
+static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
