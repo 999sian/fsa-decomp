@@ -487,13 +487,17 @@ extern f32 lbl_8053CE04;
 extern f32 lbl_8053CE20;
 extern f32 lbl_8053CE24;
 extern "C" void fn_8013F5B0(void* this_, u8* p) {
+    Vec v;
     f32 a[3][4];
     f32 s[3][4];
     u8* obj = (u8*)*(void**)((u8*)*(void**)((u8*)*(void**)(lbl_8053AB10 + 0x28) + 0xc) + 0x20);
-    PSMTXCopy(obj + 0x184, a);
-    PSMTXScale(s, 1.0f, 1.0f, 1.0f);
+    JMath::gekko_ps_copy12(a, obj + 0x184);
+    PSMTXScale(s, lbl_8053CE04, lbl_8053CE20, lbl_8053CE20);
     PSMTXConcat(a, s, a);
-    PSMTXTrans(s, 0.0f, *(f32*)(p + 0xa8), *(f32*)(p + 0xac));
+    v = *(Vec*)(p + 0xa4);
+    JMathInlineVEC::PSVECScale(&v, &v, lbl_8053CE24);
+    v.x = lbl_8053CE00;
+    PSMTXTrans(s, v.x, v.y, v.z);
     PSMTXConcat(a, s, a);
     PSMTXCopy(a, obj + 0x184);
 }
