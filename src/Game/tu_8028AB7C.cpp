@@ -7,7 +7,7 @@ extern "C" void __dt__5ActorFv(void* this_, int how);
 extern void* lbl_804A7960[];
 extern "C" void fn_801EE434(void* handle);
 extern "C" u8 fn_80303750(s32 i);
-typedef u8 B850Result;
+typedef bool B850Result;
 extern "C" B850Result fn_8028B850(u8* this_);
 
 // Actor with its slot 11 (room clear check) typed
