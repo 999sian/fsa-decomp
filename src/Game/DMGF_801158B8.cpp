@@ -171,7 +171,7 @@ static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeome
             } else if (t < 0.0f) {
                 t = 0.0f;
             }
-            f32 m = t * 0.5f + lbl_8053C6EC;
+            f32 m = 0.5f * t + lbl_8053C6EC;
             out->sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *v);
             out->z = 0.0f;
             out->normalize();
