@@ -209,25 +209,6 @@ static inline void doorTiles6(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, 
 // Spawns effect `id` at (x, y) in the door's room.
 #define DOOR_EFFECT(id, x, y, b) fn_8013CC50(d->room, DOOR_POS(x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08)
 
-// Spawns a KMRI actor at (x, y) in the door's room.
-static inline void doorSmoke(Door* d, f32 x, f32 y) {
-    DoorVec3 v;
-    Actor_SetVec3_0x0(&v, x, y, lbl_80540D04);
-    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, &v, 0, -1, -1);
-}
-
-// Plays map effect `id` at (x, y, z) in `room`.
-static inline void doorMapEffect(s32 room, f32 x, f32 y, f32 z, s32 id) {
-    DoorVec3 v;
-    Actor_SetVec3_0x0(&v, x, y, z);
-    fn_802A3948(lbl_8053AC98, &v, 0, room, id);
-}
-
-// Spawns effect `id` at (x, y) in the door's room.
-static inline void doorEffect(char* p, s32 id, f32 x, f32 y, s32 b = 0) {
-    DoorVec3 v;
-    fn_8013CC50(*(s32*)(p + 0x4), Actor_SetVec3_0x0(&v, x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08);
-}
 
 extern "C" void fn_802C59D8(char* p) {
     Door* d = (Door*)p;
