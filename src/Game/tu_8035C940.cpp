@@ -110,7 +110,6 @@ extern const f32 lbl_80542934;
 extern const u32 lbl_804727A4[];
 f32 JMAFastVECMag(const Vec* v);
 
-#define MOVE_TOWARD
 static inline void moveToward(char* p, JGeometry::TVec3<f32> target) {
     Vec d;
     d.x = target.x - *(f32*)(p + 0xc);
