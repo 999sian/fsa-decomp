@@ -705,6 +705,8 @@ static inline f32 bogfRandFrom(BogfGame* game, int multiplier) {
     random.bits = (game->rnd.seed >> 9) | 0x3f800000;
     return random.f-lbl_8053F0D8;
 }
+static inline f32 bogfRandFromPM(BogfGame* game, f32 s) { return s * (lbl_8053F138 * bogfRandFrom(game, 0x19660d) - lbl_8053F0D8); }
+static inline f32 bogfRandFromF(BogfGame* game, f32 s) { return s * bogfRandFrom(game, 0x19660d); }
 static inline f32 bogfRandF(f32 s) { return s * lbl_8053AAF8->rnd.get_ufloat_1(); }
 static inline f32 bogfRandPM(f32 s) { return s * (lbl_8053F138 * lbl_8053AAF8->rnd.get_ufloat_1() - lbl_8053F0D8); }
 
@@ -723,12 +725,10 @@ extern "C" void fn_801D63D0(u8* this_) {
         if (id >= 0) {
             BogfRupy* rupy = (BogfRupy*)fn_801F666C(fn_801F856C(), id);
             if (rupy != NULL) {
-                JGeometry::TVec3<f32> v;
-                f32 z = lbl_8053F0FC * lbl_8053AAF8->rnd.get_ufloat_1() + lbl_8053F0FC;
-                f32 y = (lbl_8053F138 * lbl_8053AAF8->rnd.get_ufloat_1() - lbl_8053F0D8) * lbl_8053F134;
-                f32 x = (lbl_8053F138 * lbl_8053AAF8->rnd.get_ufloat_1() - lbl_8053F0D8) * lbl_8053F134;
-                v.set(x, y, z);
-                rupy->mVel = v;
+                f32 z = lbl_8053F0FC * bogfRandFrom(lbl_8053AAF8, 0x19660d) + lbl_8053F0FC;
+                f32 y = (lbl_8053F138 * bogfRandFrom(lbl_8053AAF8, 0x19660d) - lbl_8053F0D8) * lbl_8053F134;
+                f32 x = (lbl_8053F138 * bogfRandFrom(lbl_8053AAF8, 0x19660d) - lbl_8053F0D8) * lbl_8053F134;
+                rupy->mVel = JGeometry::TVec3<f32>(x, y, z);
             }
         }
     }
