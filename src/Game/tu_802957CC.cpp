@@ -858,7 +858,7 @@ static inline u8 houseIsClear(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
             if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)fn_8023E724(i), x0, y0, x1, y1) == true) ||
-                houseLeadsTo(self, i)) {
+                fn_8023DE58(i) == HouseRoom(self)) {
                 return 0;
             }
         }
