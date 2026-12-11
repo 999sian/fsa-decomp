@@ -164,17 +164,11 @@ extern "C" u8 fn_800FE090(RailRing* ring, RailVec* pos, RailVec* out) {
     RailNode* node = ring->mNodes[ring->mCur];
     f32 dx = node->mPos.x - pos->x;
     f32 dy = node->mPos.y - pos->y;
-    f32 d2 = dx * dx + dy * dy;
-    if (d2 <= lbl_8053C0B8) {
-        d2 = d2;
-    } else {
-        f32 guess = (f32)__frsqrte(d2);
-        guess = lbl_8053C0B4 * guess * (lbl_8053C0C0 - guess * guess * d2);
-        d2 = d2 * guess;
-    }
-    if (d2 < lbl_8053C0D4) {
-        u8 cur = ring->mCur;
-        u32 mode = ring->mNodes[cur]->mFlags & 3;
+    if (JGeometry::TUtil<f32>::sqrt(dx * dx + dy * dy) < lbl_8053C0D4) {
+        u32 mode;
+        u8 cur;
+        cur = ring->mCur;
+        mode = ring->mNodes[cur]->mFlags & 3;
         ret = 2;
         if (cur == 0) {
             ret = 1;
@@ -515,3 +509,4 @@ extern "C" RailVec fn_800FDC70(RailRing* ring, RailVec* pos, s32 n, u8 i) {
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JGeometry/Util.h"
