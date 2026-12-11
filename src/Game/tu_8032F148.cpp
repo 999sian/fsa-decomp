@@ -1365,7 +1365,6 @@ extern "C" void fn_803324A8(char* this_) {
     extern float lbl_80541ED8;
     extern float lbl_80541EE0;
     extern float lbl_80541EE8;
-    extern float lbl_80541EFC;
     extern const float lbl_80541F14;
     extern const float lbl_80541F18;
     extern float lbl_80541F1C;
