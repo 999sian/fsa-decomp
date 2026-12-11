@@ -41,9 +41,10 @@ extern "C" void fn_8019E7A4(u8* p);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern const f32 lbl_8053E464;
 extern const char lbl_80468494[];
-#include "Game/actors/SYKY.h"
-s32 Syky::sShotCounts[4];
-extern s32 sShotCounts__4Syky[];
+// Arrows fired by each player. Retail keeps this at the start of the TU's .bss (before the
+// __sinit chain records), as a static would; arrw.cpp references it cross-TU, so the unit
+// can't link while static (a plain global is a common symbol under -common on).
+static s32 sShotCounts__4Syky[4];
 extern u8 lbl_8053ABB8[4];
 struct SykyVT { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual u8 v11(); virtual u8 v12(); };
 extern void* lbl_8053AF10;
