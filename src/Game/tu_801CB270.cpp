@@ -1029,17 +1029,7 @@ extern "C" f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut) {
 
 extern "C" s32 fn_801CD398(s32 a, s32 b) {
     if (a == b) {
-        s32 list[3];
-        s32* p = list;
-        s32 n = 0;
-        s32 i = 0;
-        for (; i < 4; i++) {
-            if (i != a) {
-                *p++ = i;
-                n++;
-            }
-        }
-        return list[fn_801CD664(n)];
+        return fn_801CD580(a);
     } else {
         s32 list[2];
         s32* p = list;
