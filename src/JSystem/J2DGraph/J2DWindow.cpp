@@ -498,11 +498,8 @@ void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, f32 width,
 // Incorrect Scheduling
 void J2DWindow::drawFrameTexture(JUTTexture* texture, f32 x0, f32 y0, bool doInvertU, bool doInvertV, bool doLoad)
 {
-    u16 maxU = (int)doInvertU ? 0 : 0x8000;
-    u16 maxV = (int)doInvertV ? 0 : 0x8000;
-    u16 minU = (int)doInvertU ? 0x8000 : 0;
-    u16 minV = (int)doInvertV ? 0x8000 : 0;
-    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), maxU, maxV, minU, minV, doLoad);
+    drawFrameTexture(texture, x0, y0, texture->getWidth(), texture->getHeight(), (int)doInvertU ? (u16)0 : (u16)0x8000,
+                     (int)doInvertV ? (u16)0 : (u16)0x8000, (int)doInvertU ? (u16)0x8000 : (u16)0, (int)doInvertV ? (u16)0x8000 : (u16)0, doLoad);
 }
 
 void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 xOffset, f32 yOffset)
