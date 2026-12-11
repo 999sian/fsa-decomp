@@ -282,7 +282,7 @@ extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
 extern "C" char* fn_801F666C(void* list, s32 id);
 extern "C" s32 fn_802265FC(void* pos, s32 room);
-extern "C" u8 fn_801F6758(void* pos, s32 room, f32 range);
+extern "C" u8 fn_801F6758(void* pos, f32 range, s32 room);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void fn_80184FC0(char* this_) {
     Wnwn* w = (Wnwn*)this_;
