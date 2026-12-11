@@ -787,13 +787,12 @@ extern "C" void fn_8020AE50(u8* this_) {
         } else {
             ang = fn_801CD664(0x10000);
         }
+        f32 y = JMath::sincosTable_.cosShort(ang);
         f32 x = JMath::sincosTable_.sinShort(ang);
         x *= 1.5f;
-        f32 cs = JMath::sincosTable_.cosShort(ang);
-        f32 y = cs * 1.5f;
         f32 z = 0.5f * (50.0f * (0.3f * -lbl_8053EFB8));
         *(f32*)(this_ + 0x2B4) = x;
-        *(f32*)(this_ + 0x2B8) = y;
+        *(f32*)(this_ + 0x2B8) = fobrScale(y, 1.5f);
         *(f32*)(this_ + 0x2BC) = z;
         *(f32*)(this_ + 0x3C) = *(f32*)(this_ + 0x2B4);
         *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x2B8);
