@@ -309,17 +309,17 @@ extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
     u32* base;
     s32 best;
     s32 result;
-    s32 runStart;
     u8 inRun;
+    s32 runStart;
     u32 word;
     s32 bit;
 
     inRun = 0;
     runStart = -1;
-    result = -1;
     best = 0xffff;
     base = *(u32**)(param_1 + 0x78);
     end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
+    result = -1;
 
     for (p = end - 1; p >= base - 1; p--) {
         word = (p != base - 1) ? *p : 0xffffffff;
@@ -366,6 +366,7 @@ extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
 }
 #pragma opt_strength_reduction reset
 #pragma opt_loop_invariants reset
+#pragma optimize_for_size reset
 extern "C" void fn_800863C0(void* param_1) {
     extern u8 lbl_8053B770[8];
     s32 idx = fn_8008668C();
