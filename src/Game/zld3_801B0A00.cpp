@@ -271,7 +271,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (fn_8038AD24(0, 0x2D7, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), JGeometry::TVec3f(pos), 0x4102)) {
+        if (ZLD3_startMessage(0x2D7, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos)) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x230) = 9;
         }
