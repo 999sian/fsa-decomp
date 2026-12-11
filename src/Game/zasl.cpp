@@ -4,6 +4,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 
@@ -336,14 +337,13 @@ extern "C" void fn_8020C878(void* this_) {
             } else {
                 pf = (f32*)(base + 0xdc);
             }
-            f32 x = *(f32*)(p + 0xc);
-            f32 y = *(f32*)(p + 0x10);
-            f32 x0 = *(f32*)(p + 0x80) + x;
-            f32 x1 = *(f32*)(p + 0x88) + x;
-            f32 y1 = *(f32*)(p + 0x8c) + y;
-            f32 y0 = *(f32*)(p + 0x84) + y;
+            f32 box[4];
+            box[0] = *(f32*)(p + 0x80) + *(f32*)(p + 0xc);
+            box[2] = *(f32*)(p + 0x88) + *(f32*)(p + 0xc);
+            box[1] = *(f32*)(p + 0x84) + *(f32*)(p + 0x10);
+            box[3] = *(f32*)(p + 0x8c) + *(f32*)(p + 0x10);
             bool bVar1 = false;
-            if (x0 >= pf[0] && y0 >= pf[1] && x1 < pf[2] && y1 < pf[3]) {
+            if (box[0] >= pf[0] && box[1] >= pf[1] && box[2] < pf[2] && box[3] < pf[3]) {
                 bVar1 = true;
             }
             if (!bVar1) {
