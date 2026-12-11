@@ -120,7 +120,5 @@ extern "C" void fn_802B0A4C(char* p) {
     *(f32*)(p + 0x258) = lbl_80540990;
 }
 
-extern "C" void fn_802B0AB4(void) {
-}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
