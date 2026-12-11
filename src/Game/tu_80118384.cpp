@@ -94,6 +94,22 @@ public:
 
     static ScreenFade* getInstance();
 
+    void reset() {
+        m_00 = 0;
+        m_01 = 0;
+        m_02 = 0;
+        m_04 = 0;
+        m_08 = 0;
+        m_0c = 0;
+        mAlpha = 0.0f;
+        mAlphaStep = 0.0f;
+        m_1c = 0;
+        m_20 = 0;
+        m_24 = 0;
+        m_28 = 0;
+        m_10 = 0;
+    }
+
     /* 0x00 */ u8 m_00;
     /* 0x01 */ u8 m_01;
     /* 0x02 */ u8 m_02;
