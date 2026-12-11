@@ -877,10 +877,9 @@ static inline void houseStopEmitter(char* slot) {
 
 // Pushes the players away from the incoming actors while the block is being moved.
 static inline void housePushIncoming(char* self) {
-    s32 i;
-    char* q;
-    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x26c));
+    HOUSLinks* links = (HOUSLinks*)self;
+    for (s32 i = 0; i < links->incomingCount; i++) {
+        char* a = (char*)fn_801F666C(fn_801F856C(), links->incoming[i]);
         if (a) {
             u8 zero = ((JGeometry::TVec3f*)(self + 0x250))->isZero();
             if (zero != 0) {
