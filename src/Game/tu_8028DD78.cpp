@@ -265,6 +265,18 @@ inline s32 rasnOffsetY(u8* self) {
     return v;
 }
 
+#define RASN_OFFSET_X(self) \
+    ((*(u32*)((self) + 0x90) & 0x800000) ? -(s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f) \
+                                         : (s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f))
+
+inline s32 rasnDecodeY(u32 param) {
+    s32 v = (param >> 8) & 0x7f;
+    if (param & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
 inline s32 rasnSound(u8* self) {
     if (*(u32*)(self + 0x90) & 0x80) {
         return ((*(u32*)(self + 0x90) >> 4) & 7) - 8;
@@ -464,7 +476,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             }
             rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, rasnTarget(this_, 0).y - 384.0f));
             break;
-        case 1: {
+        case 1:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
@@ -473,11 +485,8 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            f32 x = rasnTarget(this_, 0).x;
-            f32 y = 384.0f + rasnTarget(this_, 0).y;
-            rasnScroll(JGeometry::TVec2<f32>(x, y));
+            rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, 384.0f + rasnTarget(this_, 0).y));
             break;
-        }
         case 4:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
