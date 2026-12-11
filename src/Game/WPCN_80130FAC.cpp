@@ -274,7 +274,7 @@ extern "C" u8 fn_8023B0F4(s32 i, WpcnBox* box, s32 room, s32 a, f32 r);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_802308E0(s32 i);
 extern "C" s32 fn_801CD950(f32* v, f32 target, f32 step);
-extern "C" char* fn_80119DD0(void);
+extern "C" char* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_801D1C18(void* p);
 
 extern "C" {
@@ -433,7 +433,7 @@ extern "C" void fn_801313BC(char* p) {
             fn_801CD950(height, lbl_8053CCD4, *(f32*)(p + 0x27c));
             fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
-        if (*(f32*)(fn_80119DD0() + 0x14) >= lbl_8053CCE4) {
+        if (*(f32*)(getInstance__10ScreenFadeFv() + 0x14) >= lbl_8053CCE4) {
             fn_80130FAC(p, 6);
         }
         break;

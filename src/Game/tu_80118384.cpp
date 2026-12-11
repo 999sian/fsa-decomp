@@ -810,7 +810,7 @@ extern "C" void fn_80119D48(u8* self) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void* fn_80119DD0(void)
+extern "C" void* getInstance__10ScreenFadeFv(void)
 {
     extern s8 lbl_8053AA91;
     extern u8 lbl_804BC504[];

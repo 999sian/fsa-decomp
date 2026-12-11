@@ -570,7 +570,7 @@ extern "C" void fn_80230C6C(int);
 extern "C" u8 fn_80230188(int);
 extern "C" u8 fn_80230AD4(int);
 extern "C" void fn_8037AE00(void*);
-extern "C" u32 fn_80119DD0(void);
+extern "C" u32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(u32, int, int, int, int, int, int, int);
 extern float lbl_80542DEC;
 extern float lbl_80542E18;
@@ -607,7 +607,7 @@ extern "C" void fn_8037100C(char* self)
 				}
 				*(s32*)(self + 0x230) = 4;
 				fn_8037AE00(lbl_8053AD70);
-				u32 uVar4 = fn_80119DD0();
+				u32 uVar4 = getInstance__10ScreenFadeFv();
 				fn_80119998(uVar4, 0x3c, 0, 2, 0, 0, 10, 0);
 				*(s32*)(self + 0x240) = 0x46;
 				fn_80458FF0(lbl_8053AF80, 0x1000007, 0, 0);

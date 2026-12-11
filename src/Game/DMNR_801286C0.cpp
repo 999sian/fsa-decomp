@@ -3,7 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
 
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80118454(void*);
 extern "C" void fn_801184F0(void*, s32);
@@ -53,7 +53,7 @@ static inline void spawnCase4Inner(void* p) {
 }
 static inline void spawnCase4(void* p) {
     fn_80458F9C(lbl_8053AF80, 0x3c);
-    u8* obj = (u8*)fn_80119DD0();
+    u8* obj = (u8*)getInstance__10ScreenFadeFv();
     obj[1] = 0;
     spawnCase4Inner(p);
 }
@@ -84,23 +84,23 @@ extern "C" void* fn_801286C0(void* p, s16 n) {
 extern "C" void fn_80128728(void* p, s32 x) {
     switch (x) {
     case 0: {
-        u8* obj = (u8*)fn_80119DD0();
+        u8* obj = (u8*)getInstance__10ScreenFadeFv();
         fn_80119998(obj, 0xb4, 0, 0, 0, 0, 0, 0);
-        obj = (u8*)fn_80119DD0();
+        obj = (u8*)getInstance__10ScreenFadeFv();
         obj[1] = 1;
         break;
     }
     case 1: {
         fn_80458FF0(lbl_8053AF80, 0x100002c, 0, 0);
         fn_80118454(fn_8011921C());
-        u8* obj = (u8*)fn_80119DD0();
+        u8* obj = (u8*)getInstance__10ScreenFadeFv();
         obj[1] = 0;
         break;
     }
     case 3: {
-        u8* obj = (u8*)fn_80119DD0();
+        u8* obj = (u8*)getInstance__10ScreenFadeFv();
         fn_80119998(obj, 0xb4, 0, 1, 0, 0, 0, 0);
-        obj = (u8*)fn_80119DD0();
+        obj = (u8*)getInstance__10ScreenFadeFv();
         obj[1] = 0;
         break;
     }
@@ -128,7 +128,7 @@ extern "C" void fn_80128728(void* p, s32 x) {
         break;
     }
     case 8:
-        fn_80119998(fn_80119DD0(), 0x10e, 0, 2, 0, 0, 0x3c, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x10e, 0, 2, 0, 0, 0x3c, 0);
         fn_80458F9C(lbl_8053AF80, 0x96);
         break;
     case 9: {
@@ -208,7 +208,7 @@ extern "C" void fn_80128C68(char* p) {
 
 extern "C" void fn_8010DF78(void* p);
 extern "C" s32 fn_801CD950(void* p, f32 a, f32 b);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_801183BC(void* p);
 extern "C" void fn_8022FE80(s32 a, void* b, void* c, s32 d, s32 e);
 extern "C" s32 fn_803865B8(s32 a);
@@ -266,7 +266,7 @@ extern "C" void fn_80128CCC(char* p) {
         break;
     case 1:
         fn_801CD950(p + 0x238, lbl_8053CB04, lbl_8053CB08);
-        if (*(u8*)fn_80119DD0() == 0) {
+        if (*(u8*)getInstance__10ScreenFadeFv() == 0) {
             fn_80128728(p, 2);
         }
         break;
@@ -277,9 +277,9 @@ extern "C" void fn_80128CCC(char* p) {
         break;
     case 3:
         fn_801CD950(p + 0x238, lbl_8053CB10, lbl_8053CB08);
-        if (*(s32*)((u8*)fn_80119DD0() + 4) >= 0xb3) {
+        if (*(s32*)((u8*)getInstance__10ScreenFadeFv() + 4) >= 0xb3) {
             fn_801183BC(fn_8011921C());
-            u8* p2 = (u8*)fn_80119DD0();
+            u8* p2 = (u8*)getInstance__10ScreenFadeFv();
             p2[1] = 1;
         }
         break;

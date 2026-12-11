@@ -89,7 +89,7 @@ extern "C" void fn_801F6884(void*);
 extern "C" void fn_80230C6C(s32);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
-extern "C" void* fn_80119DD0();
+extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_80236554(s32, s32, s32);
@@ -300,7 +300,7 @@ activate:
             fn_801F6884(fn_801F856C());
             n = *(s32*)(p + 0x254);
             if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
-            fn_80119998(fn_80119DD0(), 0xc8, 0, 2, 0, 0, 0x64, 0);
+            fn_80119998(getInstance__10ScreenFadeFv(), 0xc8, 0, 2, 0, 0, 0x64, 0);
             fn_801F0E34(p, 0x400b7, 0);
             for (i = 0; i < 4; i++) fn_80230FD0(i, 0x10003);
             *(s32*)(p + 0x234) = 0xc8;

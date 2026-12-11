@@ -230,7 +230,7 @@ extern const f32 lbl_80541328;
 extern const f32 lbl_8054132C;
 extern const f32 lbl_80541330;
 extern const f32 lbl_80541334;
-extern "C" void* fn_80119DD0();
+extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119958(void*);
 extern "C" void fn_80119998(void*, int, int, int, int, int, int, int);
 extern "C" char* fn_8016A3AC();
@@ -316,8 +316,8 @@ extern "C" void fn_802E9B6C(char* p) {
         if (*(u8*)(p + 0x294) > 7) *(u8*)(p + 0x294) = 7;
         *(s32*)(p + 0x23c) = 1;
         if (*(u8*)(p + 0x299) == 1) {
-            fn_80119958(fn_80119DD0());
-            fn_80119998(fn_80119DD0(), 50, 0, 0, 0, 0, 0, 0);
+            fn_80119958(getInstance__10ScreenFadeFv());
+            fn_80119998(getInstance__10ScreenFadeFv(), 50, 0, 0, 0, 0, 0, 0);
             *(u8*)(p + 0x299) = 0;
         }
         char* mgr = fn_8016A3AC();
@@ -331,7 +331,7 @@ extern "C" void fn_802E9B6C(char* p) {
     case 1:
         *((u8*)lbl_8053AF30 + 0x14) = 1;
         if (Endm_tick((s32*)(p + 0x27c))) {
-            fn_80119998(fn_80119DD0(), 100, 0, 2, 0, 0, 20, 0);
+            fn_80119998(getInstance__10ScreenFadeFv(), 100, 0, 2, 0, 0, 20, 0);
             *(s32*)(p + 0x27c) = 60;
             *(s32*)(p + 0x23c) = 2;
         }
@@ -411,7 +411,7 @@ extern "C" void fn_802E9B6C(char* p) {
                 return;
             }
             *(u8*)(p+0x11c)=0;
-        } else if (*(s32*)(p+0x27c)==60) fn_80119998(fn_80119DD0(),100,0,2,0,0,20,0);
+        } else if (*(s32*)(p+0x27c)==60) fn_80119998(getInstance__10ScreenFadeFv(),100,0,2,0,0,20,0);
         break;
     case 5: {
         *(JGeometry::TVec3<f32>*)(p+0x244)=*(JGeometry::TVec3<f32>*)(*(char**)(p+0x240)+0xc);
@@ -483,7 +483,7 @@ extern "C" void fn_802E9B6C(char* p) {
             if(!*(s32*)(p+0x27c)) {
             finish:
                 *(s32*)(p+0x27c)=60;
-                fn_80119998(fn_80119DD0(),100,0,2,0,0,20,0);
+                fn_80119998(getInstance__10ScreenFadeFv(),100,0,2,0,0,20,0);
                 *(s32*)(p+0x23c)=8;
                 break;
             }

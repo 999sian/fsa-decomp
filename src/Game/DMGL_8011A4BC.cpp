@@ -170,7 +170,7 @@ extern "C" void fn_8010DF78();
 extern "C" void* fn_801902C0();
 extern "C" void fn_8011888C(void* a, void* b);
 extern "C" void fn_801186B0(void* a, s32 b);
-extern "C" void* fn_80119DD0();
+extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8011A4BC(void* p);
@@ -225,7 +225,7 @@ extern "C" void fn_8011AD50(void* param_1) {
             if (isPlayerOn(fn_8023AF14((f32*)&box, *(void**)(p + 4), lbl_8053C7D0, 0))) {
                 fn_8011888C(fn_8011921C(), param_1);
                 fn_801186B0(fn_8011921C(), 0xe);
-                fn_80119998(fn_80119DD0(), 0xb4, 0, 2, 0, 1, 0x3c, 0);
+                fn_80119998(getInstance__10ScreenFadeFv(), 0xb4, 0, 2, 0, 1, 0x3c, 0);
                 *(s32*)(p + 0x234) = 3;
             }
         }

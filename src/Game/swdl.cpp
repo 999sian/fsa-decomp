@@ -51,7 +51,7 @@ extern "C" void fn_801EE434(void*);
 extern "C" void fn_80230FD0(s32,s32);
 extern "C" s32 fn_80237810(s32);
 extern "C" void fn_80236554(s32,s32,s32);
-extern "C" void* fn_80119DD0();
+extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119468(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
 struct SwdlControlBase { u32 _0, _4; };
@@ -294,7 +294,7 @@ extern "C" void fn_802F0330(u8* p) {
     case 12:
         *(u8*)(*(char**)(lbl_8053AB10+0x20)+0x216)=1;
         if(*(u8*)(*(char**)(lbl_8053AB10+0x20)+0x214)!=1) {
-            fn_80119468(fn_80119DD0(),0,1);
+            fn_80119468(getInstance__10ScreenFadeFv(),0,1);
             *(s32*)(p+0x250)=5; *(s32*)(p+0x244)=13;
         }
         break;

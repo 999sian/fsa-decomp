@@ -297,7 +297,7 @@ extern "C" void fn_801321E4(char* p) {
 }
 
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_801D22DC(void* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* anim, f32 scale);
 extern "C" void fn_80138B7C(void* mgr);
@@ -405,7 +405,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
     case 13:
         fn_801D22DC(p + 0x250, 0, 2, 0);
         fn_801D1F14(p + 0x250, lbl_8053CCF0);
-        fn_80119998(fn_80119DD0(), 0x3c, 0, 2, 0, 0, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x3c, 0, 2, 0, 0, 0, 0);
         fn_80138B7C(lbl_8053AAF8);
         fn_8037AE00(lbl_8053AD70);
         break;

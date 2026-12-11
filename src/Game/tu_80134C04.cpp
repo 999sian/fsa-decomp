@@ -738,7 +738,7 @@ extern "C" void fn_8037A664(void*);
 extern "C" void fn_8013BAF4(void*);
 extern "C" void fn_8037A580(void*);
 extern "C" void fn_8013B490(void*);
-extern "C" void fn_80119DD0(void);
+extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119628(void);
 extern "C" void fn_801194C4(void);
 extern "C" void fn_80442200(void*);
@@ -1010,9 +1010,9 @@ extern "C" void fn_80136828(void* this_) {
                     }
                 }
             }
-            fn_80119DD0();
+            getInstance__10ScreenFadeFv();
             fn_80119628();
-            fn_80119DD0();
+            getInstance__10ScreenFadeFv();
             fn_801194C4();
             fn_803DA6B4(lbl_8053ADC8);
             fn_80442200(lbl_8053AEE0);
@@ -1023,9 +1023,9 @@ extern "C" void fn_80136828(void* this_) {
         fn_802ACA64(lbl_8053ACA0);
     }
     if (*(s32*)(t + 0x4c) != 0x16) {
-        fn_80119DD0();
+        getInstance__10ScreenFadeFv();
         fn_80119628();
-        fn_80119DD0();
+        getInstance__10ScreenFadeFv();
         fn_801194C4();
     }
 }
@@ -1836,7 +1836,7 @@ extern char lbl_8053CDB0[8];
 extern "C" char* strcpy(char*, const char*);
 extern "C" void fn_8013BE04(void*);
 extern "C" void fn_802ACB58(void*);
-extern "C" void fn_80119DD0(void);
+extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119D48(void);
 extern "C" void fn_8011921C(void);
 extern "C" void fn_801190E4(void);
@@ -1855,7 +1855,7 @@ extern "C" void fn_80138C9C(char* this_) {
     *(u8*)(*(char**)(this_ + 0xa0) + 5) = 4;
     fn_8013BE04(lbl_8053AB10);
     fn_802ACB58(*(void**)(this_ + 0x10));
-    fn_80119DD0();
+    getInstance__10ScreenFadeFv();
     fn_80119D48();
     fn_8011921C();
     fn_801190E4();
@@ -1878,12 +1878,11 @@ extern "C" void fn_80138C9C(char* this_) {
         }
         cfg->m21B = 0;
     }
-    s32* p = (s32*)this_;
-    p[0x60 / 4] = 0;
-    p[0x64 / 4] = 0;
-    p[0x68 / 4] = 0;
-    p[0xb4 / 4] = 19750304;
-    p[0x70 / 4] = 0;
+    *(s32*)(this_ + 0x60) = 0;
+    *(s32*)(this_ + 0x64) = 0;
+    *(s32*)(this_ + 0x68) = 0;
+    *(s32*)(this_ + 0xb4) = 19750304;
+    *(s32*)(this_ + 0x70) = 0;
     this_[0x80] = 0;
     this_[0x81] = 0;
     this_[0x7e] = 1;
@@ -1892,7 +1891,7 @@ extern "C" void fn_80138C9C(char* this_) {
     this_[0x83] = 0;
     this_[0xff] = 0;
     *(f32*)(this_ + 0xf0) = 0.0f;
-    this_[0x86] = (s32)(2.0f * randF_80138C9C()) & 1;
+    this_[0x86] = (s32)(randF_80138C9C() * 2.0f) & 1;
     *(f32*)(this_ + 0xf4) = fn_803832BC(this_ + 0xc8, 0x42, 0, 0, 0);
     strcpy((*(J2DTextBox**)(this_ + 0xc4))->getStringPtr(), this_ + 0xc8);
     strcpy((*(J2DTextBox**)(this_ + 0xc0))->getStringPtr(), this_ + 0xc8);

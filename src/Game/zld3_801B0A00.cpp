@@ -36,7 +36,7 @@ extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth);
 extern "C" void fn_801B2138(void* thisObj, s32 param);
 extern char* lbl_8053AF80;
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern u8* lbl_8053AB10;
 
@@ -324,7 +324,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x244) < 0x78) {
             break;
         }
-        fn_80119998(fn_80119DD0(), 0x64, 0, 1, 0, 0, 0x65, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 1, 0, 0, 0x65, 0);
         fn_802D8050(fn_802D6A9C(), 0x10, 1, 0xFF);
         *(s32*)(this_ + 0x244) = 0x64;
         *(s32*)(this_ + 0x230) = 14;
@@ -376,7 +376,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
             break;
         }
-        fn_80119998(fn_80119DD0(), 0x32, 0, 1, 0, 0, 0x33, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x32, 0, 1, 0, 0, 0x33, 0);
         *(s32*)(this_ + 0x234) = 100;
         *(s32*)(this_ + 0x230) = 19;
     case 19:
@@ -448,7 +448,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x244) < 0x2BC) {
             break;
         }
-        fn_80119998(fn_80119DD0(), 0x64, 0, 1, 0, 0, 0x65, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 1, 0, 0, 0x65, 0);
         *(s32*)(this_ + 0x238) = 200;
         *(s32*)(this_ + 0x244) = 0;
         *(s32*)(this_ + 0x230) = 23;
@@ -593,7 +593,7 @@ extern char* lbl_8053AF80;
 extern "C" s32 fn_80458F9C(void* mgr, s32 id);
 extern "C" u8 fn_802D800C(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 
 static inline void ZLD3_copyPos(u8* this_, u32 off) {
@@ -654,7 +654,7 @@ extern "C" void fn_801B2394(u8* this_) {
         break;
     }
     if (*(u8*)(this_ + 0x11C) == 1 && *(u32*)(this_ + 0x90) != 2) {
-        fn_80119998(fn_80119DD0(), bgm, 0, 0, 0, 0, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), bgm, 0, 0, 0, 0, 0, 0);
     }
 }
 

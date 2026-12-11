@@ -544,7 +544,7 @@ extern "C" void fn_801EC7B8(char* p) {
 }
 #pragma opt_lifetimes reset
 extern "C" void* fn_801D0020(void* p, void* pos, s32 a, s32 b);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80458F9C(void* a, s32 b);
 extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
@@ -590,7 +590,7 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
         *(void**)(p + 0x98) = fn_801D0020(p, p + 0xc, *(s32*)(p + 0x2b0), 0);
         break;
     case 6:
-        fn_80119998(fn_80119DD0(), 0x78, 0, 2, 0, 0, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
         fn_80458F9C(lbl_8053AF80, 0x3c);
         break;
     case 7: {
@@ -668,7 +668,7 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
         break;
     }
     case 12:
-        fn_80119998(fn_80119DD0(), 0x78, 0, 2, 0, 0, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
         fn_80458F9C(lbl_8053AF80, 0x3c);
         break;
     case 13: {

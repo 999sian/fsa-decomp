@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 extern "C" u8 fn_801B7550(void);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 idx);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(void* p, u32 a, u32 b);
 extern "C" void fn_8023EE28(s32 idx);
 extern u8 lbl_8053AC00;
@@ -228,7 +228,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
         fn_801F0E34(p, 0x3008e, 0);
         if (p->timers[1] == 0) {
             fn_802D9FF4(fn_802D6A9C(), p->x250, p->x254);
-            fn_80119468(fn_80119DD0(), 0, 1);
+            fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
             fn_802D6AAC(fn_802D6A9C(), 2);
             for (index = 0; index < 4; index++) {
                 fn_802372F8(index, lbl_804A39A0[p->x258], 1);
@@ -329,7 +329,7 @@ extern "C" void fn_801B73B8(u8* this_) {
     if (*(s32*)(this_ + 0x24c) == 0) {
         *(s32*)(this_ + 0x230) = 0;
     } else {
-        fn_80119468(fn_80119DD0(), 0, 0);
+        fn_80119468(getInstance__10ScreenFadeFv(), 0, 0);
         for (i = 0; i < 4; i++) {
             fn_8023EE28(i);
         }
