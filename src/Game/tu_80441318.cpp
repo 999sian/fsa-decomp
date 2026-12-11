@@ -9,7 +9,15 @@ extern "C" int fn_80231A50(void);
 extern "C" s32 fn_8022F340(s32 p);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u8* lbl_8053AB10;
-extern "C" void fn_80441318__14State_80441490Fv(u8* param_1) {
+struct State_80441490 {
+    void fn_80441318();
+    void fn_804413F0();
+    void fn_80441444();
+};
+typedef void (State_80441490::*PMF80441490)();
+
+void State_80441490::fn_80441318() {
+    u8* param_1 = (u8*)this;
     u8* obj;
     int v;
     s32 r = fn_80231A50();
@@ -41,7 +49,8 @@ extern "C" void fn_80441318__14State_80441490Fv(u8* param_1) {
     }
 }
 
-extern "C" void fn_804413F0__14State_80441490Fv(u8* param_1) {
+void State_80441490::fn_804413F0() {
+    u8* param_1 = (u8*)this;
     u16 n = *(u16*)(param_1 + 0xc);
     if (n < 300) {
         *(u16*)(param_1 + 0xc) = n + 1;
@@ -50,7 +59,8 @@ extern "C" void fn_804413F0__14State_80441490Fv(u8* param_1) {
     }
 }
 
-extern "C" void fn_80441444__14State_80441490Fv(u8* param_1) {
+void State_80441490::fn_80441444() {
+    u8* param_1 = (u8*)this;
     fn_802D6A9C();
     if (fn_802D39CC() == 0) {
         param_1[0xe] = 1;
@@ -69,9 +79,11 @@ extern "C" u8 fn_802DCD0C(void);
 extern "C" s32 fn_8023DE58(s32 n);
 extern "C" s32 fn_80138A30(u8* p);
 extern "C" void __ptmf_scall(void* obj, s32 off);
-struct State_80441490 {};
-typedef void (State_80441490::*PMF80441490)();
-extern "C" PMF80441490 lbl_804B19BC[];
+extern "C" PMF80441490 lbl_804B19BC[3] = {
+    &State_80441490::fn_80441444,
+    &State_80441490::fn_804413F0,
+    &State_80441490::fn_80441318,
+};
 #pragma opt_propagation off
 extern "C" void fn_80441490(u8* param_1) {
     u16 uVar2;
