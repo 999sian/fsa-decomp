@@ -400,39 +400,42 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
     if (fn_801CD2F8(g->m40)) {
         g->pos[1] = lbl_8053F170 + p.y;
     }
-    long id = g->ids[0];
-    if (id < 0) {
-        return;
-    }
-    char* a = (char*)fn_801F666C(fn_801F856C(), id);
-    if (a == 0) {
-        return;
-    }
-    f32 vx, vy;
-    if (player >= 0 && player < 4) {
-        f32 dx, dy;
-        dy = fn_8023E724(player)[1] - *(f32*)(a + 0x10);
-        dx = fn_8023E724(player)[0] - *(f32*)(a + 0xc);
-        f32 sq = dx * dx + dy * dy;
-        if (sq <= lbl_8053F158 * *(f32*)__float_epsilon) {
-            dx = lbl_8053F174;
-            dy = lbl_8053F150;
-        } else if (!(sq <= lbl_8053F158 * *(f32*)__float_epsilon)) {
-            f32 inv = tu6cec_invSqrt(sq);
-            dx *= inv;
-            dy *= inv;
+    s32 id = g->ids[0];
+    if (id >= 0) {
+        char* a = (char*)fn_801F666C(fn_801F856C(), id);
+        if (a != 0) {
+            f32 vx, vy;
+            if (player >= 0 && player < 4) {
+                f32 dx, dy;
+                dy = fn_8023E724(player)[1] - *(f32*)(a + 0x10);
+                dx = fn_8023E724(player)[0] - *(f32*)(a + 0xc);
+                f32 sq = dx * dx + dy * dy;
+                if (sq <= lbl_8053F158 * *(f32*)__float_epsilon) {
+                    dx = lbl_8053F174;
+                    dy = lbl_8053F150;
+                } else {
+                    f32 sq2 = dx * dx + dy * dy;
+                    if (!(sq2 <= lbl_8053F158 * *(f32*)__float_epsilon)) {
+                        f32 inv = tu6cec_invSqrt(sq2);
+                        dx *= inv;
+                        dy *= inv;
+                    }
+                }
+                s16 ang = -(s16)(fn_801CD664(0xe39) - 0x71c);
+                f32 cs = JMASCos(ang);
+                f32 sn = JMASSin(ang);
+                vx = dx * cs - dy * sn;
+                vy = dx * sn + dy * cs;
+            } else {
+                s16 ang = fn_801CD664(0x10000);
+                vy = JMASCos(ang);
+                vx = JMASSin(ang);
+            }
+            vx *= lbl_8053F188;
+            vy *= lbl_8053F188;
+            *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(vx, vy, lbl_8053F150);
         }
-        s16 ang = -(s16)(fn_801CD664(0xe39) - 0x71c);
-        register f32 cs = JMASCos(ang);
-        f32 sn = JMASSin(ang);
-        vx = dx * cs - dy * sn;
-        vy = dx * sn + dy * cs;
-    } else {
-        s16 ang = fn_801CD664(0x10000);
-        register vx = JMASSin(ang);
-        vy = JMASCos(ang);
     }
-    *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(vx * lbl_8053F188, vy * lbl_8053F188, lbl_8053F150);
     g->m44 = 4;
 }
 
