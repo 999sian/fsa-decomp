@@ -677,7 +677,7 @@ extern "C" void fn_8031C598(Actor* p) {
             break;
         }
         case 3:
-            actorBob10(p);
+            actorBob9(p);
             if (dist < lbl_805419DC) {
                 *(s32*)(self + 0x244) = 0;
                 *(s32*)(self + 0x230) = 4;
@@ -692,7 +692,7 @@ extern "C" void fn_8031C598(Actor* p) {
             fn_801F2618(p, 0, 0);
             break;
         case 4:
-            actorBob10(p);
+            actorBob9(p);
             if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) <= lbl_805419B8) {
                 if (actorRoomMode(*(s32*)(self + 4)) == 0) {
                     if (*(u16*)(self + 0x94) == 1) {
