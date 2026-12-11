@@ -865,7 +865,7 @@ extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size)
     }
     return self;
 }
-#else
+#elif !defined(SCREENFADE_EARLY)
 ScreenFade* ScreenFade::getInstance() {
     return instance();
 }
