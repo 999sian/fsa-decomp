@@ -388,8 +388,8 @@ static inline f32 clampf(f32 v, f32 lo, f32 hi) {
     return v;
 }
 
-static inline bool equals2(const f32* a, const f32* b) {
-    bool eq = false;
+static inline u8 equals2(const f32* a, const f32* b) {
+    u8 eq = false;
     if (a[0] == b[0] && a[1] == b[1]) {
         eq = true;
     }
