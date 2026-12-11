@@ -183,49 +183,39 @@ extern "C" void fn_8036FDAC(void* self_)
 	}
 }
 
-extern "C" void fn_80370020(char* p) {
-    f32 box[4];
+extern "C" void fn_80370020(char* self) {
+    JGeometry::TBox2<f32> box;
+    JGeometry::TVec3<f32> pos;
     s32 idx;
-    if (*(u8*)(p + 0x3a8) == 0) {
-        if (*(s32*)(p + 0x3ac) == 0) {
-            box[0] = *(f32*)(p + 0x60);
-            box[1] = *(f32*)(p + 0x64);
-            box[2] = *(f32*)(p + 0x68);
-            box[3] = *(f32*)(p + 0x6c);
-            box[0] += *(f32*)(p + 0x324);
-            box[2] += *(f32*)(p + 0x324);
-            box[1] += *(f32*)(p + 0x328);
-            box[3] += *(f32*)(p + 0x328);
-            fn_8022FEB8(box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-            idx = fn_8022FD8C(*(s32*)(p + 0x198));
+    if (*(u8*)(self + 0x3a8) == 0) {
+        if (*(s32*)(self + 0x3ac) == 0) {
+            box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
+            box.i.x += *(f32*)(self + 0x324); box.i.y += *(f32*)(self + 0x328); box.f.x += *(f32*)(self + 0x324); box.f.y += *(f32*)(self + 0x328);
+            fn_8022FEB8((f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+            idx = fn_8022FD8C(*(s32*)(self + 0x198));
             if (idx >= 0 && fn_802300EC()) {
-                if (PSVECDistance((Vec*)(p + idx * 0xc + 0x264), (Vec*)(p + 0x324)) <= lbl_80542DDC) {
-                    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0x324));
-                    if (fn_8038BD08(idx, 0x510, *(u32*)(p + 4), &pos, 0x22)) {
-                        *(s32*)(p + 0x3a4) = idx;
-                        *(u8*)(p + 0x3a8) = 1;
-                        *(s32*)(p + 0x3a0) = 4;
+                if (PSVECDistance((Vec*)(self + idx * 0xc + 0x264), (Vec*)(self + 0x324)) <= lbl_80542DDC) {
+                    s32 room = *(s32*)(self + 4);
+                    pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
+                    if (fn_8038BD08(idx, 0x510, room, &pos, 0x22)) {
+                        *(s32*)(self + 0x3a4) = idx;
+                        *(u8*)(self + 0x3a8) = 1;
+                        *(s32*)(self + 0x3a0) = 4;
                         fn_8023077C();
                     }
                 }
             }
         }
-    } else if (*(s32*)(p + 0x3a0) == 4) {
-        box[0] = *(f32*)(p + 0x60);
-        box[1] = *(f32*)(p + 0x64);
-        box[2] = *(f32*)(p + 0x68);
-        box[3] = *(f32*)(p + 0x6c);
-        box[0] += *(f32*)(p + 0x324);
-        box[2] += *(f32*)(p + 0x324);
-        box[1] += *(f32*)(p + 0x328);
-        box[3] += *(f32*)(p + 0x328);
-        fn_8022FF8C(*(s32*)(p + 0x3a4), box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x3a4), *(s32*)(p + 0x198))) {
-            *(s32*)(p + 0x3a4) = -1;
-            *(u8*)(p + 0x3a8) = 0;
+    } else if (*(s32*)(self + 0x3a0) == 4) {
+        box.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
+        box.i.x += *(f32*)(self + 0x324); box.i.y += *(f32*)(self + 0x328); box.f.x += *(f32*)(self + 0x324); box.f.y += *(f32*)(self + 0x328);
+        fn_8022FF8C(*(s32*)(self + 0x3a4), (f32*)&box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
+        if (fn_80388CAC(*(s32*)(self + 0x3a4), *(s32*)(self + 0x198))) {
+            *(s32*)(self + 0x3a4) = -1;
+            *(u8*)(self + 0x3a8) = 0;
             fn_80230534(0);
-            *(s32*)(p + 0x3ac) = 3;
-            *(s32*)(p + 0x3a0) = -1;
+            *(s32*)(self + 0x3ac) = 3;
+            *(s32*)(self + 0x3a0) = -1;
         }
     }
 }
