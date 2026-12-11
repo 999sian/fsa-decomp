@@ -2004,12 +2004,13 @@ extern "C" void fn_801E2080(void* this_) {
     fn_801D22DC(p + 0x270, 0, 2, 0);
 }
 
-static inline void thnkAddCount(s32 n) {
+static inline char* thnkCurRec() {
     extern u8 lbl_8050EC80[];
-    char* base = (char*)lbl_8050EC80;
-    char* e = base + *(s32*)(base + 0x10) * 200;
-    *(s32*)(e + 0x2c) += n;
-    e = base + *(s32*)(base + 0x10) * 200;
+    return (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+}
+static inline void thnkAddCount(s32 n) {
+    *(s32*)(thnkCurRec() + 0x2c) += n;
+    char* e = thnkCurRec();
     if (*(s32*)(e + 0x2c) < 0) {
         *(s32*)(e + 0x2c) = 0;
     }
