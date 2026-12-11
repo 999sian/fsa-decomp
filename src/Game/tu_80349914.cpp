@@ -91,7 +91,7 @@ extern "C" const f32 lbl_805424EC;
 static inline u8* fobeChild(u8* p, s32 i) {
 	return (u8*)fn_801F666C(fn_801F856C(), *(u32*)(p + i * 4 + 0x240));
 }
-static inline u32 fobeSpawnRupee(u8* p, f32* pos, int type) {
+static inline u32 fobeSpawnRupee(u8* p, f32* pos, u8 type) {
 	return Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 4), pos, type | 0x1000000, -1, -1);
 }
 static inline f32 fobeRandom(u8* game, u32 multiplier) {
