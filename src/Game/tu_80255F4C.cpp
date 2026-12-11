@@ -44,6 +44,14 @@ struct ShapeArg {
     s32 unk38;
 };
 
+struct ResMgrView {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void* getRes(u32 type, u32 name);
+};
+
 extern "C" u8 sincosTable___5JMath[];
 extern "C" f32 lbl_805400A0;
 extern "C" f32 lbl_805400A4;
@@ -328,10 +336,14 @@ extern "C" void fn_80256888(Actor* param_1) {
     *(void**)(p + 0x23c) = (*(void* (**)(void*, u32, u32))(*(u32*)mgr + 0x18))(mgr, 0x3f3f3f3f, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
     u16 a = *(u16*)(*(char**)(p + 0x23c) + 0x2);
     u16 b = *(u16*)(*(char**)(p + 0x23c) + 0x4);
-    *(f32*)(p + 0x60) = (f32)(-(s32)a / 2);
-    *(f32*)(p + 0x64) = (f32)(-(s32)b / 2);
-    *(f32*)(p + 0x68) = (f32)((u32)a >> 1);
-    *(f32*)(p + 0x6c) = (f32)((u32)b >> 1);
+    f32 y1 = b / 2;
+    f32 x1 = a / 2;
+    f32 x0 = -a / 2;
+    f32 y0 = -b / 2;
+    *(f32*)(p + 0x60) = x0;
+    *(f32*)(p + 0x64) = y0;
+    *(f32*)(p + 0x68) = x1;
+    *(f32*)(p + 0x6c) = y1;
     *(u32*)(p + 0x108) = 0;
     *(u32*)(p + 0x230) = 0;
     *(u16*)(p + 0x238) = 0;
