@@ -752,18 +752,19 @@ extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 
 extern "C" void fn_8012C334(char* this_) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if ((u8)fn_80230188(i) != 0 || fn_802300EC(i) == 0) {
-            goto end;
+        if ((u8)fn_80230188(i) != 0) {
+            return;
+        }
+        if (fn_802300EC(i) == 0) {
+            return;
         }
     }
     if (lbl_8053AAB0 == 0) {
-        f32 y = lbl_8053CB68 + *(f32*)(this_ + 0x3f4);
-        f32 x = *(f32*)(this_ + 0x3f8);
-        y = lbl_8053CBF0 + y;
-        lbl_804BD790[0] = JGeometry::TVec3<f32>(x - lbl_8053CBF0, y, lbl_8053CB8C);
-        lbl_804BD790[1] = JGeometry::TVec3<f32>(x - lbl_8053CBF4, y, lbl_8053CB8C);
-        lbl_804BD790[2] = JGeometry::TVec3<f32>(x + lbl_8053CBF4, y, lbl_8053CB8C);
-        lbl_804BD790[3] = JGeometry::TVec3<f32>(x + lbl_8053CBF0, y, lbl_8053CB8C);
+        f32 y = lbl_8053CBF0 + (lbl_8053CB68 + *(f32*)(this_ + 0x3f4));
+        lbl_804BD790[0] = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - lbl_8053CBF0, y, lbl_8053CB8C);
+        lbl_804BD790[1] = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - lbl_8053CBF4, y, lbl_8053CB8C);
+        lbl_804BD790[2] = JGeometry::TVec3<f32>(lbl_8053CBF4 + *(f32*)(this_ + 0x3f8), y, lbl_8053CB8C);
+        lbl_804BD790[3] = JGeometry::TVec3<f32>(lbl_8053CBF0 + *(f32*)(this_ + 0x3f8), y, lbl_8053CB8C);
         lbl_8053AAB0 = 1;
     }
     for (i = 0; i < 4; i++) {
@@ -777,7 +778,6 @@ extern "C" void fn_8012C334(char* this_) {
     for (i = 0; i < 4; i++) {
         fn_80230498(i, this_ + 0x3b8 + i * 0xc, *(s32*)(this_ + 0x3e8) + *(s32*)(this_ + 0x3ec), 0xff, -0x80, -0x80, 1);
     }
-end:
     *(s32*)(this_ + 0x230) += 1;
     fn_8012A5EC(this_);
 }
