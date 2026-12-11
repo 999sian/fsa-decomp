@@ -2425,6 +2425,21 @@ extern "C" void fn_8023F1D4(int idx, void* pos, int a, int b, u8 c);
 extern void* lbl_8053AD70;
 extern const f32 lbl_8046E148[];
 extern "C" void fn_802DA788(char* p) {
+    struct L {
+        static inline void place(char* p) {
+            s32 j;
+            *(u8*)(p + 0xC9) = j = 0;
+            for (; j < 4; j++) {
+                f32 v[3];
+                v[0] = lbl_8046E148[j * 3 + 0];
+                v[1] = lbl_8046E148[j * 3 + 1];
+                v[2] = lbl_8046E148[j * 3 + 2];
+                v[0] = v[0] + *(f32*)(p + 0xCC);
+                v[1] = v[1] + *(f32*)(p + 0xD0);
+                fn_8023F1D4(j, v, 2, 0, 0);
+            }
+        }
+    };
     if (*(s32*)(p + 0x14) < *(s32*)(p + 0x1c)) {
         *(s32*)(p + 0x2c) = 1;
         *(s32*)(p + 0x30) = 0;
@@ -2439,16 +2454,7 @@ extern "C" void fn_802DA788(char* p) {
         fn_80308D0C();
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
         fn_8013C8CC(fn_8013C824());
-        s32 j;
-        for (*(u8*)(p + 0xC9) = j = 0; j < 4; j++) {
-            f32 v[3];
-            v[0] = lbl_8046E148[j * 3 + 0];
-            v[1] = lbl_8046E148[j * 3 + 1];
-            v[2] = lbl_8046E148[j * 3 + 2];
-            v[0] = v[0] + *(f32*)(p + 0xCC);
-            v[1] = v[1] + *(f32*)(p + 0xD0);
-            fn_8023F1D4(j, v, 2, 0, 0);
-        }
+        L::place(p);
         fn_8022BD70();
         fn_8037AE30(lbl_8053AD70);
         if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
