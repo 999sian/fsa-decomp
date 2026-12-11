@@ -301,6 +301,7 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
 #pragma opt_loop_invariants reset
 #pragma optimize_for_size reset
 #pragma opt_strength_reduction off
+#pragma opt_loop_invariants off
 extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
     s32 count;
     u32* p;
