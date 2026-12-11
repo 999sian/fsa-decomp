@@ -155,6 +155,112 @@ extern "C" int fn_803DAC3C(void)
     return 2;
 }
 
+extern "C" const f32 lbl_805435D8;
+extern "C" void fn_803DAC58(void* self_, s32 mode, f32 scale)
+{
+    u8* self = (u8*)self_;
+    switch (mode) {
+    case 0:
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh01'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh02'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh03'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh04'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh05'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh05')->setAlpha((u8)(scale = lbl_805435D8 * scale));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh04')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh03')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh02')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh01')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs01')->setAlpha(100);
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmad01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 210, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmba01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        break;
+    case 1:
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs01'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs02'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs03'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs04'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs05'))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh01')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs05')->setAlpha((u8)(scale = lbl_805435D8 * scale));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs04')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs03')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs02')->setAlpha((u8)scale);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs01')->setAlpha((u8)scale);
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmad01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmba01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 210, 0, 255));
+        break;
+    case 2:
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh01')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs01')->setAlpha(100);
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmad01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmba01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        break;
+    default:
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurh05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs02'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs03'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs04'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pscurs05'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurh01')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs05')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs04')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs03')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs02')->setAlpha(100);
+        (*(J2DScreen**)(self + 0x4))->search('Pscurs01')->setAlpha(100);
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmad01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(self + 0x4))->search('Pmba01'))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(130, 170, 0, 255));
+        (*(J2DScreen**)(self + 0x4))->search('Pscuro02')->setAlpha((u8)((f32)self[0xa2] * scale));
+        (*(J2DScreen**)(self + 0x4))->search('Pscuro01')->setAlpha((u8)((f32)self[0xa2] * scale));
+        break;
+    }
+}
+
 extern "C" void fn_803DCCA4(u8* self)
 {
     f32 f31;
