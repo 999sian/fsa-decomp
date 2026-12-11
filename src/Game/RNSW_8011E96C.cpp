@@ -72,6 +72,16 @@ static inline s32 pickSel(u8* this_) {
     }
     return sel;
 }
+static inline void switchTo2(u8* this_, s32 sel) {
+    if (FLAGS[sel] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
+        setFlag(FLAGS[sel], 1);
+    }
+}
 
 extern "C" void fn_8011E9CC(u8* this_) {
     switch (S32(0x230)) {
