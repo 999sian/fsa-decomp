@@ -693,16 +693,14 @@ extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out) {
 
 extern "C" void fn_801CC350(const JGeometry::TVec3f* normal, JGeometry::TVec3f* v) {
     f32 z = v->z;
-    f32 y = v->y;
-    f32 x = v->x;
-    JGeometry::TVec3f a(x, y, 0.0f);
+    JGeometry::TVec3f a(v->x, v->y, 0.0f);
     if (a.isZero()) {
-        v->set(-x, -y, z);
+        v->set(-a.x, -a.y, z);
         return;
     }
     JGeometry::TVec3f n(normal->x, normal->y, 0.0f);
     if (n.isZero()) {
-        v->set(-x, -y, z);
+        v->set(-a.x, -a.y, z);
         return;
     }
     n.normalize();
