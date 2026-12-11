@@ -1385,7 +1385,6 @@ extern "C" void fn_80403454(s32, s32);
     } \
     }
 
-#pragma opt_propagation off
 extern "C" void fn_803E6AB0(u8* p) {
     s32 max, j, k;
     const u64 *aa,*bb,*cc,*dd;
