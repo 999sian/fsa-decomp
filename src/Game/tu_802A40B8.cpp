@@ -18,7 +18,7 @@ extern const f32 lbl_805407B0;
 extern "C" s32 fn_8023AF14(f32* pos, s32 a, s32 b, f32 z = 0.0f);
 extern "C" u8 fn_80388EEC(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
-extern "C" u8 fn_8023ED8C(void);
+extern "C" u8 fn_8023ED8C(s32 idx = 0);
 extern "C" u8 fn_8023EBB8(s32 a);
 extern "C" void* fn_8023E724(s32 a);
 extern "C" u8 fn_802308E0(s32 a);
@@ -47,19 +47,19 @@ extern "C" void fn_802A4118(u8* this_) {
 }
 
 extern "C" void fn_802A4190(u8* this_) {
-    f32 pos[3];
-    TBoxCopy vec;
     JGeometry::TVec3f tmp;
+    TBoxCopy vec;
+    f32 pos[3];
     s32 state = *(s32*)(this_ + 0x230);
-    f32 px = *(f32*)(this_ + 0xc);
     f32 py = *(f32*)(this_ + 0x10);
+    f32 px = *(f32*)(this_ + 0xc);
 
     switch (state) {
     case 0:
         if (lbl_805407A4 != *(f32*)(this_ + 0x14) || lbl_805407A4 != *(f32*)(this_ + 0x44)) {
             *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
             *(f32*)(this_ + 0x44) -= lbl_805407A8;
-            if (!(*(f32*)(this_ + 0x14) <= lbl_805407A4)) {
+            if (*(f32*)(this_ + 0x14) <= lbl_805407A4) {
                 *(f32*)(this_ + 0x14) = lbl_805407A4;
                 *(f32*)(this_ + 0x44) = lbl_805407A4;
                 *(f32*)(this_ + 0x40) = lbl_805407A4;
@@ -72,9 +72,10 @@ extern "C" void fn_802A4190(u8* this_) {
         vec.iy = vec.iy + py;
         vec.fx = vec.fx + px;
         vec.fy = vec.fy + py;
-        *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1);
+        *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1, lbl_805407A4);
 
-        if (*(s32*)(this_ + 0x238) >= 0 && !fn_8023ED8C() && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
+        if (*(s32*)(this_ + 0x238) < 0) break;
+        if (!fn_8023ED8C() && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
             tmp = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x238));
             *(f32*)(this_ + 0xc) = lbl_805407AC + tmp.x;
             *(f32*)(this_ + 0x10) = tmp.y - lbl_805407B0;
