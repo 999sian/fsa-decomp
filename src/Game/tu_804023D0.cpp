@@ -85,39 +85,42 @@ extern "C" s32 fn_80402628(PaneState* state, s16 duration, u8 startAlpha, u8 end
     return 0;
 }
 
-extern "C" s32 fn_8040271C(PaneState* state, s16 index, f32 a, f32 b) {
-    f32 y;
-    f32 h;
-    f32 x;
-    f32 w;
-    f32 t;
-    f32 s = b;
+static inline void resizeCentered(PaneState* state, f32 sx, f32 sy) {
+    f32 width = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+    f32 x = state->pane->getBounds()->i.x;
+    f32 height = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+    f32 y = state->pane->getBounds()->i.y;
+    state->pane->resize(state->width * sx, state->height * sy);
+    f32 newWidth = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+    f32 newHeight = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+    state->pane->move(lbl_80543868 * width + x - lbl_80543868 * newWidth, lbl_80543868 * height + y - lbl_80543868 * newHeight);
+}
 
+extern "C" s32 fn_8040271C(PaneState* state, s16 index, f32 a, f32 b) {
     if (state->field24 < index - 1) {
         state->field24++;
-        t = (f32)(state->field24 * state->field24) / (f32)(index * index);
-        s = a + t * (b - a);
-        w = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
-        x = state->pane->getBounds()->i.x;
-        h = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
-        y = state->pane->getBounds()->i.y;
-        state->pane->resize(state->width * s, state->height * s);
-        x = x + lbl_80543868 * w - lbl_80543868 * (state->pane->mBounds.f.x - state->pane->mBounds.i.x);
-        y = y + lbl_80543868 * h - lbl_80543868 * (state->pane->mBounds.f.y - state->pane->mBounds.i.y);
-        state->pane->move(x, y);
-    } else {
-        state->field24 = index;
-        w = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
-        x = state->pane->getBounds()->i.x;
-        h = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
-        y = state->pane->getBounds()->i.y;
-        state->pane->resize(state->width * s, state->height * s);
-        x = x + lbl_80543868 * w - lbl_80543868 * (state->pane->mBounds.f.x - state->pane->mBounds.i.x);
-        y = y + lbl_80543868 * h - lbl_80543868 * (state->pane->mBounds.f.y - state->pane->mBounds.i.y);
-        state->pane->move(x, y);
-        return 1;
+        f32 t = (f32)(state->field24 * state->field24) / (f32)(index * index);
+        b = a + t * (b - a);
+        f32 width = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+        f32 x = state->pane->getBounds()->i.x;
+        f32 height = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+        f32 y = state->pane->getBounds()->i.y;
+        state->pane->resize(state->width * b, state->height * b);
+        f32 newWidth = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+        f32 newHeight = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+        state->pane->move(lbl_80543868 * width + x - lbl_80543868 * newWidth, lbl_80543868 * height + y - lbl_80543868 * newHeight);
+        return 0;
     }
-    return 0;
+    state->field24 = index;
+    f32 width = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+    f32 x = state->pane->getBounds()->i.x;
+    f32 height = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+    f32 y = state->pane->getBounds()->i.y;
+    state->pane->resize(state->width * b, state->height * b);
+    f32 newWidth = state->pane->mBounds.f.x - state->pane->mBounds.i.x;
+    f32 newHeight = state->pane->mBounds.f.y - state->pane->mBounds.i.y;
+    state->pane->move(lbl_80543868 * width + x - lbl_80543868 * newWidth, lbl_80543868 * height + y - lbl_80543868 * newHeight);
+    return 1;
 }
 
 extern "C" s32 fn_80402940(PaneState* state, s16 index, u8 mode, f32 a, f32 b) {
