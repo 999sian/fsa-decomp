@@ -2848,27 +2848,348 @@ static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154
 static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
-extern "C" void fn_803FCBC4(u8* p) {
-    u8* base = (u8*)lbl_80478A60;
-    *(s32*)(p + 0x1a4) = 0;
-    *(s32*)(p + 0x1a8) = 0;
-    *(s32*)(p + 0x1ac) = lbl_80529DEC[0x23d];
-    *(s32*)(p + 0x1c0) = 0;
-    p[0x252] = 0;
-    p[0x25b] = 0;
-    p[0x25c] = 0;
-    *(s32*)(p + 0x1c8) = 0;
-    *(s32*)(p + 0x1c4) = 0;
-    *(s32*)(p + 0x1cc) = 0;
-    for (s32 i = 0; i < 4; i++) {
-        *(s32*)(p + i * 4 + 0x1d0) = 0;
-        *(s32*)(p + i * 4 + 0x1e0) = fn_80403414(i);
-        *(s32*)(p + i * 4 + 0x1f0) = fn_804033D4(i);
-        *(s32*)(p + i * 4 + 0x200) = fn_8040336C(i);
-        *(s32*)(p + i * 4 + 0x210) = 0;
-        *(s32*)(p + i * 4 + 0x1b0) = 1;
-        *(s16*)(p + i * 2 + 0x240) = 0;
+static inline void MenuFadeList803F(u8* self, s32 off, const u64* names, s32 alphaOff, s32 n, const f32 factor) {
+    for (int i = 0; i < n; i++, names++) {
+        J2DPane* pane = MENU_PANE_803FC(off, *names);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[alphaOff + i], factor));
     }
+}
+extern "C" void* fn_803FCBC4(u8* self) {
+    struct MenuAction803FC {
+        u8 data[0x70];
+        MenuAction803FC() { fn_804372C4(this); }
+    };
+    struct MenuWindow803FC {
+        u8 data[0x60];
+        MenuWindow803FC(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
+    };
+    u8* base = (u8*)lbl_80478A60;
+    *(void**)self = lbl_804B0F10;
+    *(s32*)(self + 0x1a4) = 0;
+    *(s32*)(self + 0x1a8) = 0;
+    *(s32*)(self + 0x1ac) = *(u8*)(lbl_80529DEC + 0x23d);
+    *(s32*)(self + 0x1c0) = 0;
+    *(u8*)(self + 0x252) = 0;
+    *(u8*)(self + 0x25b) = 0;
+    *(u8*)(self + 0x25c) = 0;
+    *(s32*)(self + 0x1c8) = 0;
+    *(s32*)(self + 0x1c4) = 0;
+    *(s32*)(self + 0x1cc) = 0;
+    for (int i = 0; i < 4; i++) {
+        *(s32*)(self + 0x1d0 + i * 4) = 0;
+        *(s32*)(self + 0x1e0 + i * 4) = fn_80403414(i);
+        *(s32*)(self + 0x1f0 + i * 4) = fn_804033D4(i);
+        *(s32*)(self + 0x200 + i * 4) = fn_8040336C(i);
+        *(s32*)(self + 0x210 + i * 4) = 0;
+        *(s32*)(self + 0x1b0 + i * 4) = 1;
+        *(s16*)(self + 0x240 + i * 2) = 0;
+    }
+    *(s16*)(self + 0x248) = 0;
+    *(s16*)(self + 0x24a) = 0;
+    *(u8*)(self + 0x25e) = 0;
+    *(u8*)(self + 0x25d) = 0;
+    *(s16*)(self + 0x24c) = 0;
+    *(s32*)(self + 0x350) = 4;
+
+    *(J2DScreen**)(self + 4) = new J2DScreen;
+    (*(J2DScreen**)(self + 4))->setPriority((char*)base + 0xf6c, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+    *(J2DScreen**)(self + 8) = new J2DScreen;
+    (*(J2DScreen**)(self + 8))->setPriority((char*)base + 0xf80, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+    *(J2DScreen**)(self + 0xc) = new J2DScreen;
+    (*(J2DScreen**)(self + 0xc))->setPriority((char*)base + 0xf90, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+    *(J2DScreen**)(self + 0x10) = new J2DScreen;
+    (*(J2DScreen**)(self + 0x10))->setPriority((char*)base + 0xfa4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+    *(J2DScreen**)(self + 0x14) = new J2DScreen;
+    (*(J2DScreen**)(self + 0x14))->setPriority((char*)base + 0xfb4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+    for (int i = 0; i < 4; i++) {
+        *(J2DScreen**)(self + 0x18 + i * 4) = new J2DScreen;
+        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((char*)base + 0xfc4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        *(J2DScreen**)(self + 0x28 + i * 4) = new J2DScreen;
+        (*(J2DScreen**)(self + 0x28 + i * 4))->setPriority((char*)base + 0xfdc, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        ((J2DPicture*)(*(J2DPane**)(self + 0x28 + i * 4))->search(0x0050636361613030ULL))->setBlackWhite(JUtility::TColor(0x82, 0x82, 0xa0, 0xff), JUtility::TColor(0x82, 0x82, 0xa0, 0x00));
+    }
+
+    OSInitFastCast();
+
+    void* resource = fn_804031C4('SCRN', base + 0xff4);
+    void* dataAnm = fn_804031C4('SCRN', base + 0x100c);
+    const u64* playerNames = (u64*)(base + 0x918);
+    for (int i = 0; i < 4; i++, playerNames++) {
+        *(void**)(self + 0x38 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(resource);
+        *(void**)(self + 0x48 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(dataAnm);
+        (*(J2DPane**)(self + 0x18 + i * 4))->search(0x4e554c4c5f303031ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x38 + i * 4));
+        (*(J2DPane**)(self + 0x28 + i * 4))->search(0x4e64617461793030ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x48 + i * 4));
+        *(s32*)(self + 0x220 + i * 4) = 0;
+        *(s32*)(self + 0x230 + i * 4) = 0;
+        MENU_PANE_803FC(8, *playerNames)->hide();
+    }
+    *(s16*)(self + 0x24e) = -1;
+    *(s16*)(self + 0x250) = -1;
+
+    const u64* panelNames = (u64*)(base + 0xb8);
+    for (int i = 0; i < 20; i++) {
+        self[0x25f + i] = *((u8*)MENU_PANE_803FC(4, panelNames[i]) + 0xb2);
+    }
+    const u64 (*rowNames)[6] = (const u64 (*)[6])(base + 0x158);
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 6; j++) {
+            self[0x273 + i * 6 + j] = *((u8*)MENU_PANE_803FC(4, rowNames[i][j]) + 0xb2);
+        }
+    }
+    const u64* itemNames = (u64*)(base + 0x1e8);
+    for (int i = 0; i < 24; i++) {
+        self[0x285 + i] = *((u8*)MENU_PANE_803FC(4, itemNames[i]) + 0xb2);
+    }
+    const u64* miscNames = (u64*)(base + 0x2a8);
+    for (int i = 0; i < 18; i++) {
+        self[0x29d + i] = *((u8*)MENU_PANE_803FC(4, miscNames[i]) + 0xb2);
+    }
+    for (int i = 0; i < 20; i++, panelNames++) {
+        J2DPane* pane = MENU_PANE_803FC(4, *panelNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x25f + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 4; i++, rowNames++) {
+        for (int j = 0; j < 6; j++) {
+            J2DPane* pane = MENU_PANE_803FC(4, (*rowNames)[j]);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x273 + i * 6 + j], lbl_8054372C));
+        }
+    }
+    for (int i = 0; i < 24; i++, itemNames++) {
+        J2DPane* pane = MENU_PANE_803FC(4, *itemNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x285 + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 18; i++, miscNames++) {
+        J2DPane* pane = MENU_PANE_803FC(4, *miscNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x29d + i], lbl_8054372C));
+    }
+
+    *(u8*)(self + 0x258) = 0x9c;
+    *(f32*)(self + 0xec) = MENU_BOUNDS_803FC(4, 0x50736375726f3032ULL)[0];
+    *(f32*)(self + 0xf0) = MENU_BOUNDS_803FC(4, 0x50736375726f3032ULL)[1];
+    *(f32*)(self + 0x108) = MENU_BOUNDS_803FC(4, 0x506d626162623037ULL)[0];
+    *(f32*)(self + 0x10c) = MENU_BOUNDS_803FC(4, 0x506d626162623037ULL)[1];
+    *(f32*)(self + 0x110) = lbl_8054372C;
+    *(f32*)(self + 0x114) = lbl_8054372C;
+    *(f32*)(self + 0x118) = MENU_BOUNDS_803FC(4, 0x00506e6f70623038ULL)[0];
+    *(f32*)(self + 0x124) = MENU_BOUNDS_803FC(4, 0x00506e6f70623038ULL)[1];
+    *(f32*)(self + 0x130) = lbl_8054372C;
+    *(f32*)(self + 0x11c) = MENU_BOUNDS_803FC(4, 0x00506e6f70623132ULL)[0];
+    *(f32*)(self + 0x128) = MENU_BOUNDS_803FC(4, 0x00506e6f70623132ULL)[1];
+    *(f32*)(self + 0x134) = lbl_8054372C;
+    *(f32*)(self + 0x120) = MENU_BOUNDS_803FC(4, 0x00506e6f70623136ULL)[0];
+    *(f32*)(self + 0x12c) = MENU_BOUNDS_803FC(4, 0x00506e6f70623136ULL)[1];
+    *(f32*)(self + 0x138) = lbl_8054372C;
+    *(f32*)(self + 0x13c) = MENU_BOUNDS_803FC(4, 0x004e646174613032ULL)[0];
+    *(f32*)(self + 0x140) = MENU_BOUNDS_803FC(4, 0x004e646174613032ULL)[1];
+    *(f32*)(self + 0x144) = lbl_8054372C;
+    *(f32*)(self + 0x148) = MENU_BOUNDS_803FC(4, 0x004e646174613035ULL)[0];
+    *(f32*)(self + 0x14c) = MENU_BOUNDS_803FC(4, 0x004e646174613035ULL)[1];
+    *(f32*)(self + 0x150) = MENU_BOUNDS_803FC(4, 0x004e646174613037ULL)[0];
+    *(f32*)(self + 0x154) = MENU_BOUNDS_803FC(4, 0x004e646174613037ULL)[1];
+    *(f32*)(self + 0x158) = lbl_8054372C;
+
+    const u64* slotNames = (u64*)(base + 0x7d8);
+    const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x898);
+    for (int i = 0; i < 4; i++, slotNames++, slotParts++) {
+        MENU_PANE_803FC(8, *slotNames)->hide();
+        for (int j = 0; j < 2; j++) {
+            MENU_PANE_803FC(8, (*slotParts)[j])->hide();
+        }
+    }
+    const u64* frameNames = (u64*)(base + 0x338);
+    for (int i = 0; i < 11; i++) {
+        self[0x2af + i] = *((u8*)MENU_PANE_803FC(8, frameNames[i]) + 0xb2);
+    }
+    const u64* headNames = (u64*)(base + 0x390);
+    for (int i = 0; i < 6; i++) {
+        self[0x2ba + i] = *((u8*)MENU_PANE_803FC(8, headNames[i]) + 0xb2);
+    }
+    const u64* bodyNames = (u64*)(base + 0x3c0);
+    for (int i = 0; i < 34; i++) {
+        self[0x2c4 + i] = *((u8*)MENU_PANE_803FC(8, bodyNames[i]) + 0xb2);
+    }
+    const u64 (*playerRows)[9] = (const u64 (*)[9])(base + 0x4d0);
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 9; j++) {
+            self[0x2ee + i * 9 + j] = *((u8*)MENU_PANE_803FC(8, playerRows[i][j]) + 0xb2);
+        }
+    }
+    self[0x253] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[0][0]) + 0xb2);
+    self[0x254] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[1][0]) + 0xb2);
+    self[0x255] = *((u8*)MENU_PANE_803FC(8, ((const u64 (*)[4])(base + 0x7f8))[2][0]) + 0xb2);
+    for (int i = 0; i < 11; i++, frameNames++) {
+        J2DPane* pane = MENU_PANE_803FC(8, *frameNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2af + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 6; i++, headNames++) {
+        J2DPane* pane = MENU_PANE_803FC(8, *headNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2ba + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 34; i++, bodyNames++) {
+        J2DPane* pane = MENU_PANE_803FC(8, *bodyNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2c4 + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 4; i++, playerRows++) {
+        for (int j = 0; j < 9; j++) {
+            J2DPane* pane = MENU_PANE_803FC(8, (*playerRows)[j]);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x2ee + i * 9 + j], lbl_8054372C));
+        }
+    }
+    ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3032ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3031ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(8, 0x54746b673032ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(8, 0x54746b673031ULL))->setFont(MenuFont803F());
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3032ULL)), 0xa6, 0, 0, 0);
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3031ULL)), 0xa6, 0, 0, 0);
+    *(f32*)(self + 0x94) = MENU_BOUNDS_803FC(8, 0x004e646174613033ULL)[0];
+    *(f32*)(self + 0x98) = MENU_BOUNDS_803FC(8, 0x004e646174613033ULL)[1];
+    *(f32*)(self + 0x9c) = lbl_8054372C;
+    *(f32*)(self + 0xa0) = MENU_BOUNDS_803FC(8, 0x004e646174613035ULL)[0];
+    *(f32*)(self + 0xa4) = MENU_BOUNDS_803FC(8, 0x004e646174613035ULL)[1];
+    *(f32*)(self + 0xa8) = lbl_8054372C;
+    *(f32*)(self + 0xac) = MENU_BOUNDS_803FC(8, 0x004e646174613036ULL)[0];
+    *(f32*)(self + 0xb0) = MENU_BOUNDS_803FC(8, 0x004e646174613036ULL)[1];
+    *(f32*)(self + 0xb4) = lbl_8054372C;
+    *(f32*)(self + 0xb8) = lbl_8054372C;
+    *(f32*)(self + 0xbc) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3032ULL)[0];
+    *(f32*)(self + 0xcc) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3032ULL)[1];
+    *(f32*)(self + 0xdc) = lbl_8054372C;
+    *(f32*)(self + 0xc0) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3132ULL)[0];
+    *(f32*)(self + 0xd0) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3132ULL)[1];
+    *(f32*)(self + 0xe0) = lbl_8054372C;
+    *(f32*)(self + 0xc4) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3232ULL)[0];
+    *(f32*)(self + 0xd4) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3232ULL)[1];
+    *(f32*)(self + 0xe4) = lbl_8054372C;
+    *(f32*)(self + 0xc8) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3332ULL)[0];
+    *(f32*)(self + 0xd8) = MENU_BOUNDS_803FC(8, 0x50706c6c626b3332ULL)[1];
+    *(f32*)(self + 0xe8) = lbl_8054372C;
+
+    const u64* ruleNames = (u64*)(base + 0x5f0);
+    for (int i = 0; i < 20; i++) {
+        self[0x312 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleNames[i]) + 0xb2);
+    }
+    const u64 (*ruleRows)[5] = (const u64 (*)[5])(base + 0x690);
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 5; j++) {
+            self[0x326 + i * 5 + j] = *((u8*)MENU_PANE_803FC(0xc, ruleRows[i][j]) + 0xb2);
+        }
+    }
+    const u64* ruleParts = (u64*)(base + 0x708);
+    for (int i = 0; i < 26; i++) {
+        self[0x335 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleParts[i]) + 0xb2);
+    }
+    for (int i = 0; i < 20; i++, ruleNames++) {
+        J2DPane* pane = MENU_PANE_803FC(0xc, *ruleNames);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x312 + i], lbl_8054372C));
+    }
+    for (int i = 0; i < 3; i++, ruleRows++) {
+        for (int j = 0; j < 5; j++) {
+            J2DPane* pane = MENU_PANE_803FC(0xc, (*ruleRows)[j]);
+            ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x326 + i * 5 + j], lbl_8054372C));
+        }
+    }
+    for (int i = 0; i < 26; i++, ruleParts++) {
+        J2DPane* pane = MENU_PANE_803FC(0xc, *ruleParts);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x335 + i], lbl_8054372C));
+    }
+    *(f32*)(self + 0x15c) = MENU_BOUNDS_803FC(0xc, 0x506d626162623037ULL)[0];
+    *(f32*)(self + 0x160) = MENU_BOUNDS_803FC(0xc, 0x506d626162623037ULL)[1];
+    *(f32*)(self + 0x164) = lbl_8054372C;
+    *(f32*)(self + 0x168) = lbl_8054372C;
+    *(f32*)(self + 0x16c) = MENU_BOUNDS_803FC(0xc, 0x0050737461623034ULL)[0];
+    *(f32*)(self + 0x178) = MENU_BOUNDS_803FC(0xc, 0x0050737461623034ULL)[1];
+    *(f32*)(self + 0x184) = lbl_8054372C;
+    *(f32*)(self + 0x170) = MENU_BOUNDS_803FC(0xc, 0x005068616e623034ULL)[0];
+    *(f32*)(self + 0x17c) = MENU_BOUNDS_803FC(0xc, 0x005068616e623034ULL)[1];
+    *(f32*)(self + 0x188) = lbl_8054372C;
+    *(f32*)(self + 0x174) = MENU_BOUNDS_803FC(0xc, 0x507275623034ULL)[0];
+    *(f32*)(self + 0x180) = MENU_BOUNDS_803FC(0xc, 0x507275623034ULL)[1];
+    *(f32*)(self + 0x18c) = lbl_8054372C;
+    *(f32*)(self + 0x190) = MENU_BOUNDS_803FC(0xc, 0x506c69626b6b3033ULL)[0];
+    *(f32*)(self + 0x194) = MENU_BOUNDS_803FC(0xc, 0x506c69626b6b3033ULL)[1];
+    *(f32*)(self + 0x198) = lbl_8054372C;
+    *(u8*)(self + 0x259) = 0x9c;
+    *(f32*)(self + 0xf4) = MENU_BOUNDS_803FC(0xc, 0x50736375726f3032ULL)[0];
+    *(f32*)(self + 0xf8) = MENU_BOUNDS_803FC(0xc, 0x50736375726f3032ULL)[1];
+    *(f32*)(self + 0xfc) = MENU_BOUNDS_803FC(0xc, 0x0050737461623034ULL)[1];
+    *(f32*)(self + 0x100) = MENU_BOUNDS_803FC(0xc, 0x005068616e623034ULL)[1];
+    *(f32*)(self + 0x104) = MENU_BOUNDS_803FC(0xc, 0x507275623034ULL)[1];
+    ((J2DTextBox*)MENU_PANE_803FC(0xc, 0x005472756c653031ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(0xc, 0x5468616e3031ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(0xc, 0x547374613031ULL))->setFont(MenuFont803F());
+    MENU_PANE_803FC(0xc, 0x005031706c693031ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005032706c693031ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005032706c693032ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005033706c693031ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005033706c693032ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005033706c693033ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005034706c693031ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005034706c693032ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005034706c693033ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x005034706c693034ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x506762613032ULL)->hide();
+    MENU_PANE_803FC(0xc, 0x50636f6e3032ULL)->show();
+
+    ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723031ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723032ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723033ULL))->setFont(MenuFont803F());
+    ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723034ULL))->setFont(MenuFont803F());
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723031ULL)), 0xf5, 0, 0, 0);
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723032ULL)), 0xf5, 0, 0, 0);
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723033ULL)), 0xf5, 0, 0, 0);
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723034ULL)), 0xf5, 0, 0, 0);
+    *(u8*)(self + 0x25a) = 0x9c;
+    *(f32*)(self + 0x19c) = MENU_BOUNDS_803FC(0x10, 0x5061636375723032ULL)[0];
+    *(f32*)(self + 0x1a0) = MENU_BOUNDS_803FC(0x10, 0x5061636375723032ULL)[1];
+
+    void* mover;
+    mover = operator new(0x2c);
+    if (mover != 0) {
+        *(void**)mover = lbl_804AF86C;
+    }
+    *(void**)(self + 0x60) = mover;
+    fn_80402F04(*(void**)(self + 0x60), MENU_PANE_803FC(0x10, 0x5074686162623037ULL));
+    mover = operator new(0x2c);
+    if (mover != 0) {
+        *(void**)mover = lbl_804AF86C;
+    }
+    *(void**)(self + 0x64) = mover;
+    fn_80402F04(*(void**)(self + 0x64), MENU_PANE_803FC(0x10, 0x0050737472623134ULL));
+    mover = operator new(0x2c);
+    if (mover != 0) {
+        *(void**)mover = lbl_804AF86C;
+    }
+    *(void**)(self + 0x68) = mover;
+    fn_80402F04(*(void**)(self + 0x68), MENU_PANE_803FC(0x10, 0x0050737472623234ULL));
+    mover = operator new(0x2c);
+    if (mover != 0) {
+        *(void**)mover = lbl_804AF86C;
+    }
+    *(void**)(self + 0x6c) = mover;
+    fn_80402F04(*(void**)(self + 0x6c), MENU_PANE_803FC(0x10, 0x0050737472623334ULL));
+    mover = operator new(0x2c);
+    if (mover != 0) {
+        *(void**)mover = lbl_804AF86C;
+    }
+    *(void**)(self + 0x70) = mover;
+    fn_80402F04(*(void**)(self + 0x70), MENU_PANE_803FC(0x10, 0x0050737472623434ULL));
+
+    *(void**)(self + 0x74) = *(void**)((u8*)lbl_8053AED8 + 8);
+    void* image = fn_804030C4('TIMG', (char*)base + 0x1024);
+    fn_80440D78(lbl_8053AED8, image);
+    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', (char*)base + 0x1038));
+
+    *(MenuAction803FC**)(self + 0x58) = new MenuAction803FC;
+    resource = fn_804030C4('TIMG', (char*)base + 0x104c);
+    *(J2DPicture**)(self + 0x5c) = new J2DPicture((ResTIMG*)resource);
+    (*(J2DPicture**)(self + 0x5c))->setBlackWhite(JUtility::TColor(0x000000ff), JUtility::TColor(0x00000000));
+    *(f32*)(self + 0x88) = lbl_8054372C;
+    *(f32*)(self + 0x8c) = lbl_8054372C;
+    *(f32*)(self + 0x90) = lbl_8054372C;
+    for (int i = 0; i < 4; i++) {
+        *(MenuWindow803FC**)(self + 0x78 + i * 4) = new MenuWindow803FC((s8)i, 0, 0, 8);
+    }
+    return self;
 }
 
 extern "C" char lbl_80528668[];
