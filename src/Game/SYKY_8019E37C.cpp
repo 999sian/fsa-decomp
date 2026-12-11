@@ -94,14 +94,6 @@ static inline f32 sykyRandFrom(void* __restrict game, int multiplier = 0x19660d)
     u32 bits = (base[45] >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053E460;
 }
-static inline void sykyTickTimers(u8* t) {
-    if (*(s32*)(t + 0x238) > 0) {
-        *(s32*)(t + 0x238) -= 1;
-    }
-    if (*(s32*)(t + 0x23c) > 0) {
-        *(s32*)(t + 0x23c) -= 1;
-    }
-}
 extern const char lbl_80468480[];
 static inline void sykyRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
     f32 sz, sy, sx, cz, cy, cx;
