@@ -585,7 +585,6 @@ extern "C" void fn_800CFEF0(void* param_1, void* param_2, void* param_3) {
         break;
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_800D00C8(void** self, void* data)
 {
     fn_800D00F0(self, (J3DAnmColorKey*)self[1], (const J3DAnmColorKeyData*)data);
