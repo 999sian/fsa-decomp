@@ -91,7 +91,7 @@ extern "C" const f32 lbl_805424EC;
 static inline u8* fobeChild(u8* p, s32 i) {
 	return (u8*)fn_801F666C(fn_801F856C(), *(u32*)(p + i * 4 + 0x240));
 }
-static inline u32 fobeSpawnRupee(u8* p, f32* pos, u8 type) {
+static inline u32 fobeSpawnRupee(u8* p, f32* pos, s32 type) {
 	return Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 4), pos, type | 0x1000000, -1, -1);
 }
 static inline f32 fobeRandom(u8* game, u32 multiplier) {
@@ -297,8 +297,7 @@ extern "C" void fn_80349B18(u8* this_) {
 			fn_80349914(this_, pos);
 			s16 ang = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
 			for (s32 k = 0; k < 14; k++) {
-				u8 type = (k & 1) + 1;
-				u32 id = Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(this_ + 4), pos, type | 0x1000000, -1, -1);
+				u32 id = fobeSpawnRupee(this_, pos, (k & 1) + 1);
 				h = (u8*)fn_801F666C(fn_801F856C(), id);
 				if (h != 0) {
 					JGeometry::TVec3f vel;
