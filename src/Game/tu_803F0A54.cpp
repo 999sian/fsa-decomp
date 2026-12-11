@@ -1292,61 +1292,6 @@ extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
 extern "C" void fn_80403454(s32, s32);
 
-static inline void MenuCursor803F(u8* p, s32 i) {
-    u8* base = (u8*)lbl_80478A60;
-    if (i <= *(s32*)(p + 0x1ac) + 1) {
-        if (*(s32*)(p + 0x1b0 + i * 4) < 3) {
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->show();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
-        } else if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->show();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->show();
-        } else {
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->show();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->hide();
-            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
-        }
-    } else {
-        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
-        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->hide();
-        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
-    }
-    s32 state = *(s32*)(p + 0x1b0 + i * 4);
-    if (state <= 3) {
-        f32 x = (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->getBounds()->i.x;
-        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->move(x, lbl_80543710[state]);
-    }
-}
-
-static inline void MenuCursorTags803F(u8* p, s32 i, const u64* a, const u64* b, const u64* c) {
-    if (i <= *(s32*)(p + 0x1ac) + 1) {
-        if (*(s32*)(p + 0x1b0 + i * 4) < 3) {
-            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
-            (*(J2DPane**)(p + 0x10))->search(*b)->show();
-            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
-        } else if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
-            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
-            (*(J2DPane**)(p + 0x10))->search(*b)->show();
-            (*(J2DPane**)(p + 0x10))->search(*c)->show();
-        } else {
-            (*(J2DPane**)(p + 0x10))->search(*a)->show();
-            (*(J2DPane**)(p + 0x10))->search(*b)->hide();
-            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
-        }
-    } else {
-        (*(J2DPane**)(p + 0x10))->search(*a)->hide();
-        (*(J2DPane**)(p + 0x10))->search(*b)->hide();
-        (*(J2DPane**)(p + 0x10))->search(*c)->hide();
-    }
-    s32 state = *(s32*)(p + 0x1b0 + i * 4);
-    if (state <= 3) {
-        f32 x = (*(J2DPane**)(p + 0x10))->search(*b)->getBounds()->i.x;
-        (*(J2DPane**)(p + 0x10))->search(*b)->move(x, lbl_80543710[state]);
-    }
-}
-
 static inline void MenuCursorAt803F(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
     if (i <= *(s32*)(p + 0x1ac) + 1) {
         if (*(s32*)(q + 0x1b0) < 3) {
