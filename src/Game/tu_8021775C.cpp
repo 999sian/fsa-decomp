@@ -54,8 +54,7 @@ extern "C" void fn_80217874(char* this_, f32 t) {
     if (t < *(f32*)__float_epsilon) {
         a.y = by;
     } else {
-        f32 inv = 1.0f / t;
-        a.y = inv * (by - a.y) + a.y;
+        a.y += (by - a.y) * (1.0f / t);
     }
     f32 bz = b.z;
     if (t < *(f32*)__float_epsilon) {
@@ -157,7 +156,9 @@ extern "C" void fn_80217BC8(u8* p) {
 
     if (*(void**)(p + 0x8) == NULL) {
         sub = *(Actor**)(p + 0x18);
-        *(void**)(p + 0x8) = fn_8013CC50(sub->field_04, &sub->field_0C, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
+        void* pos = &sub->field_0C;
+        u32 id = sub->field_04;
+        *(void**)(p + 0x8) = fn_8013CC50(id, pos, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0x8);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -171,7 +172,9 @@ extern "C" void fn_80217BC8(u8* p) {
     }
     if (*(void**)(p + 0xc) == NULL) {
         sub = *(Actor**)(p + 0x18);
-        *(void**)(p + 0xc) = fn_8013CC50(sub->field_04, &sub->field_0C, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
+        void* pos = &sub->field_0C;
+        u32 id = sub->field_04;
+        *(void**)(p + 0xc) = fn_8013CC50(id, pos, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0xc);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -186,14 +189,12 @@ extern "C" void fn_80217BC8(u8* p) {
 }
 
 extern "C" void fn_80217CD8(u8* p) {
-    u8* sub;
     void* obj;
     f32 y;
     f32 x;
 
     if (*(void**)(p + 0x0) == NULL) {
-        sub = *(u8**)(p + 0x18);
-        *(void**)(p + 0x0) = fn_8013CC50(*(u32*)(sub + 0x4), sub + 0xc, 0x228, 1, 1.0f, 1, 0, 0, 1);
+        *(void**)(p + 0x0) = fn_8013CC50((*(Actor**)(p + 0x18))->field_04, &(*(Actor**)(p + 0x18))->field_0C, 0x228, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x0);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -206,8 +207,7 @@ extern "C" void fn_80217CD8(u8* p) {
         }
     }
     if (*(void**)(p + 0x4) == NULL) {
-        sub = *(u8**)(p + 0x18);
-        *(void**)(p + 0x4) = fn_8013CC50(*(u32*)(sub + 0x4), sub + 0xc, 0x229, 1, 1.0f, 1, 0, 0, 1);
+        *(void**)(p + 0x4) = fn_8013CC50((*(Actor**)(p + 0x18))->field_04, &(*(Actor**)(p + 0x18))->field_0C, 0x229, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x4);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
