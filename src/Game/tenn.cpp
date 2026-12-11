@@ -637,6 +637,10 @@ struct Tenn {
     void* emitters[4]; // 0x344
 };
 
+struct TennBoxWords {
+    u32 w[4];
+};
+
 #define TENN(o) (p->field_##o)
 
 static inline void tennBounce(Tenn* p) {
