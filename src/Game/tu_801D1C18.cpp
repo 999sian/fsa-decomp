@@ -81,6 +81,43 @@ static inline void calcSeq2(AnmSeqCtrl* __restrict this_) {
     this_->_1C = 0;
 }
 
+static inline void calcSeqN(AnmSeqCtrl* __restrict this_) {
+    f32 frame = this_->mCtrl.mFrame;
+    SeqEntry* __restrict e = this_->mSeqs[this_->mCurSeq];
+    int start = 0;
+    s32 idx = start;
+    for (; e->mFrame >= 0; e++, idx++) {
+        f32 prev = start;
+        start = start + e->_2;
+        if (prev <= frame && frame < (f32)start) {
+            this_->_10 = clampSeq(this_, e->mFrame);
+            this_->_1C = idx;
+            return;
+        }
+    }
+    this_->_10 = clampS32(this_->mSeqs[this_->mCurSeq]->mFrame, this_->mMin, this_->mMax);
+    this_->_1C = 0;
+}
+
+static inline void setSeqFrameN(AnmSeqCtrl* this_, f32 frame) {
+    f32 end = (f32)this_->mCurFrame;
+    f32 f = frame;
+    if (f > end) {
+        f = end;
+    } else if (f < 0.0f) {
+        f = 0.0f;
+    }
+    if (f == (f32)this_->mCurFrame) {
+        if (this_->mCtrl.mAttr == 2) {
+            f = 0.0f;
+        } else {
+            f -= 0.001f;
+        }
+    }
+    this_->mCtrl.mFrame = f;
+    calcSeqN(this_);
+}
+
 static inline void setSeqFrame(AnmSeqCtrl* this_, f32 frame) {
     f32 end = (f32)this_->mCurFrame;
     f32 f = frame;
