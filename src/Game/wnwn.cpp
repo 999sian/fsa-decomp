@@ -108,7 +108,7 @@ struct WnwnActorList {
 };
 
 static inline f64 wnwnSqrtStep(f64 tmpd, f32 mag) {
-    return tmpd * lbl_8053DF68 * (lbl_8053DF70 - mag * (tmpd * tmpd));
+    return lbl_8053DF68 * tmpd * (lbl_8053DF70 - mag * (tmpd * tmpd));
 }
 static inline f32 wnwnSqrt(f32 mag) {
     if (mag > lbl_8053DF44) {
