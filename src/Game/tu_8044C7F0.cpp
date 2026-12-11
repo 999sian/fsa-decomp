@@ -310,6 +310,7 @@ extern "C" char lbl_80529DEC[];
 static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::TContentsColor& color) {
     window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
 }
+#pragma opt_strength_reduction off
 #pragma dont_inline on
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 lbl_8050EC80[];
@@ -324,40 +325,32 @@ extern "C" s32 fn_80237060(s32);
 extern "C" u8 fn_802DE814(void);
 extern f32 lbl_80543E08;
 extern "C" void fn_8044D894(u8* self) {
-    MenuTables8044* data = &lbl_80490FC8;
-    u64* a;
-    u64* b;
-    s32 i;
     s32 count;
+    MenuTables8044* data = &lbl_80490FC8;
+    u64* b;
+    u64* a;
     s32 sel;
-    f32 origin;
-    f32 height;
-    f32 width;
 
     a = data->picture;
     b = data->window;
-    for (i = 0; i < 3; i++, a++, b++) {
+    for (int i = 0; i < 3; i++, a++, b++) {
         if (i == *(s16*)(self + 0xf8)) {
-            J2DWindow* window;
             ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
             ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
             J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-            window = (J2DWindow*)(*(J2DPane**)(self + 4))->search(*b);
-            window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
+            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), color);
             (*(J2DPane**)(self + 4))->search(*b)->setAlpha(255);
         } else {
-            J2DWindow* window;
             ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
             ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
             J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-            window = (J2DWindow*)(*(J2DPane**)(self + 4))->search(*b);
-            window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
+            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), color);
             (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
         }
     }
 
     count = 0;
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
         if (set) {
             count++;
@@ -383,7 +376,7 @@ extern "C" void fn_8044D894(u8* self) {
         (*(J2DPane**)(*(u8**)(self + 0x30) + 4))->hide();
     }
 
-    for (i = 0; i < 7; i++) {
+    for (int i = 0; i < 7; i++) {
         if (((MenuEmitters8044*)self)->a[i] != NULL) {
             ((MenuEmitters8044*)self)->a[i]->becomeInvalidEmitter();
             ((MenuEmitters8044*)self)->a[i] = NULL;
@@ -393,8 +386,8 @@ extern "C" void fn_8044D894(u8* self) {
             ((MenuEmitters8044*)self)->b[i] = NULL;
         }
     }
-    for (i = 0; i < 2; i++) {
-        JPABaseEmitter** d = ((MenuEmitters8044*)self)->d[i];
+    for (int j = 0; j < 2; j++) {
+        JPABaseEmitter** d = ((MenuEmitters8044*)self)->d[j];
         if (d[0] != NULL) {
             d[0]->becomeInvalidEmitter();
             d[0] = NULL;
@@ -404,16 +397,16 @@ extern "C" void fn_8044D894(u8* self) {
             d[1] = NULL;
         }
     }
-    for (i = 0; i < 3; i++) {
-        if (((MenuEmitters8044*)self)->c[i] != NULL) {
+    for (int k = 0; k < 3; k++) {
+        if (((MenuEmitters8044*)self)->c[k] != NULL) {
             JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->c[i]);
-            ((MenuEmitters8044*)self)->c[i] = NULL;
+            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->c[k]);
+            ((MenuEmitters8044*)self)->c[k] = NULL;
         }
-        if (((MenuEmitters8044*)self)->e[i] != NULL) {
+        if (((MenuEmitters8044*)self)->e[k] != NULL) {
             JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->e[i]);
-            ((MenuEmitters8044*)self)->e[i] = NULL;
+            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->e[k]);
+            ((MenuEmitters8044*)self)->e[k] = NULL;
         }
     }
 
@@ -428,54 +421,81 @@ extern "C" void fn_8044D894(u8* self) {
     }
     if (sel >= 0) {
         if (((MenuEmitters8044*)self)->c[0] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tag = &data->hide210[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[0] = (JPABaseEmitter*)fn_8013CC50(0, pos, *(u16*)((u32)((u8*)data + 0x408) + (u32)sel * 2), 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[0] = (JPABaseEmitter*)fn_8013CC50(0, pos, ((u16*)((u8*)data + 0x408))[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 2;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 4;
         }
         if (((MenuEmitters8044*)self)->c[1] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tag = &data->hide210[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[1] = (JPABaseEmitter*)fn_8013CC50(0, pos, *(u16*)((u32)((u8*)data + 0x418) + (u32)sel * 2), 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[1] = (JPABaseEmitter*)fn_8013CC50(0, pos, ((u16*)((u8*)data + 0x418))[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 2;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 4;
         }
         if (((MenuEmitters8044*)self)->c[2] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tag = &data->hide210[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)sel * 8))->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tag);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[2] = (JPABaseEmitter*)fn_8013CC50(0, pos, *(u16*)((u32)((u8*)data + 0x428) + (u32)sel * 2), 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[2] = (JPABaseEmitter*)fn_8013CC50(0, pos, ((u16*)((u8*)data + 0x428))[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 2;
@@ -500,17 +520,29 @@ extern "C" void fn_8044D894(u8* self) {
     }
     if (sel >= 0) {
         if (((MenuEmitters8044*)self)->e[0] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tagA = &data->alpha268[sel];
+            u64* tagB = &data->show248[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.y;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.x;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
             ((MenuEmitters8044*)self)->e[0] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DE0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
@@ -520,17 +552,29 @@ extern "C" void fn_8044D894(u8* self) {
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[0] + 0xf4) |= 4;
         }
         if (((MenuEmitters8044*)self)->e[1] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tagA = &data->alpha268[sel];
+            u64* tagB = &data->show248[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.y;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.x;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
             ((MenuEmitters8044*)self)->e[1] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DE8[sel], 0, 0, 0, 0, 1, lbl_80543E04);
@@ -540,17 +584,29 @@ extern "C" void fn_8044D894(u8* self) {
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[1] + 0xf4) |= 4;
         }
         if (((MenuEmitters8044*)self)->e[2] == NULL) {
+            f32 height;
+            f32 origin;
+            f32 width;
             f32 pos[3];
-            J2DPane* pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            J2DPane* pane;
+            u64* tagA = &data->alpha268[sel];
+            u64* tagB = &data->show248[sel];
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             height = pane->mBounds.f.y - pane->mBounds.i.y;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.y;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-            height = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.y + origin + height * lbl_80543E00;
-            pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8));
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.y;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
             width = pane->mBounds.f.x - pane->mBounds.i.x;
-            origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)sel * 8))->getBounds()->i.x;
-            origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-            pos[0] = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)sel * 8))->getBounds()->i.x + origin + width * lbl_80543E00;
+            pane = (*(J2DPane**)(self + 4))->search(*tagB);
+            origin = pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+            origin += pane->getBounds()->i.x;
+            pane = (*(J2DPane**)(self + 4))->search(*tagA);
+            pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
             pos[1] = height;
             pos[2] = lbl_80543DFC;
             ((MenuEmitters8044*)self)->e[2] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DF0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
@@ -566,34 +622,50 @@ extern "C" void fn_8044D894(u8* self) {
         u64* tag = data->hide210;
         u16* idA = data->particle3e8;
         u16* idB = data->particle3f8;
-        for (i = 0; i < 7; i++, hide++, tag++, idA++, idB++) {
+        for (int i = 0; i < 7; i++, hide++, tag++, idA++, idB++) {
             if (i < count) {
                 (*(J2DPane**)(self + 4))->search(*hide)->hide();
                 (*(J2DPane**)(self + 4))->search(*tag)->hide();
                 if (((MenuEmitters8044*)self)->a[i] == NULL) {
+                    f32 height;
+                    f32 origin;
+                    f32 width;
                     f32 pos[3];
-                    J2DPane* pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    J2DPane* pane;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
                     height = pane->mBounds.f.y - pane->mBounds.i.y;
-                    origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.y;
-                    height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    origin = pane->getBounds()->i.y;
+                    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+                    height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
                     pane = (*(J2DPane**)(self + 4))->search(*tag);
                     width = pane->mBounds.f.x - pane->mBounds.i.x;
-                    origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.x;
-                    pos[0] = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    origin = pane->getBounds()->i.x;
+                    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+                    pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
                     pos[1] = height;
                     pos[2] = lbl_80543DFC;
                     ((MenuEmitters8044*)self)->a[i] = (JPABaseEmitter*)fn_8013CC50(0, pos, *idA, 0, 0, 0, 0, 1, lbl_80543E04);
                 }
                 if (((MenuEmitters8044*)self)->b[i] == NULL) {
+                    f32 height;
+                    f32 origin;
+                    f32 width;
                     f32 pos[3];
-                    J2DPane* pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    J2DPane* pane;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
                     height = pane->mBounds.f.y - pane->mBounds.i.y;
-                    origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.y;
-                    height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    origin = pane->getBounds()->i.y;
+                    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+                    height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
                     pane = (*(J2DPane**)(self + 4))->search(*tag);
                     width = pane->mBounds.f.x - pane->mBounds.i.x;
-                    origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.x;
-                    pos[0] = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    origin = pane->getBounds()->i.x;
+                    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL);
+                    pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
                     pos[1] = height;
                     pos[2] = lbl_80543DFC;
                     ((MenuEmitters8044*)self)->b[i] = (JPABaseEmitter*)fn_8013CC50(0, pos, *idB, 0, 0, 0, 0, 1, lbl_80543E04);
@@ -609,25 +681,35 @@ extern "C" void fn_8044D894(u8* self) {
         u64* show = data->show248;
         u64* tag = data->alpha268;
         u16* id = lbl_80543DD8;
-        for (i = 0; i < 4; i++, show++, tag++, id++) {
+        for (int i = 0; i < 4; i++, show++, tag++, id++) {
             bool set = (fn_802D6A9C()[0x131f7] & (u8)(1 << i)) != 0;
             if (set) {
                 (*(J2DPane**)(self + 4))->search(*show)->show();
-                if (((MenuEmitters8044*)self)->d[0][i] == NULL) {
+                if (*(JPABaseEmitter**)(self + 0xb0 + i * 4) == NULL) {
+                    f32 height;
+                    f32 origin;
+                    f32 width;
                     f32 pos[3];
-                    J2DPane* pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    J2DPane* pane;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
                     height = pane->mBounds.f.y - pane->mBounds.i.y;
-                    origin = (*(J2DPane**)(self + 4))->search(*show)->getBounds()->i.y;
-                    origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-                    height = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.y + origin + height * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*show);
+                    origin = pane->getBounds()->i.y;
+                    pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+                    origin += pane->getBounds()->i.y;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    height = pane->getBounds()->i.y + origin + height * lbl_80543E00;
                     pane = (*(J2DPane**)(self + 4))->search(*tag);
                     width = pane->mBounds.f.x - pane->mBounds.i.x;
-                    origin = (*(J2DPane**)(self + 4))->search(*show)->getBounds()->i.x;
-                    origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-                    pos[0] = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.x + origin + width * lbl_80543E00;
+                    pane = (*(J2DPane**)(self + 4))->search(*show);
+                    origin = pane->getBounds()->i.x;
+                    pane = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL);
+                    origin += pane->getBounds()->i.x;
+                    pane = (*(J2DPane**)(self + 4))->search(*tag);
+                    pos[0] = pane->getBounds()->i.x + origin + width * lbl_80543E00;
                     pos[1] = height;
                     pos[2] = lbl_80543DFC;
-                    ((MenuEmitters8044*)self)->d[0][i] = (JPABaseEmitter*)fn_8013CC50(0, pos, *id, 0, 0, 0, 0, 1, lbl_80543E04);
+                    *(JPABaseEmitter**)(self + 0xb0 + i * 4) = (JPABaseEmitter*)fn_8013CC50(0, pos, *id, 0, 0, 0, 0, 1, lbl_80543E04);
                 }
             } else {
                 (*(J2DPane**)(self + 4))->search(*show)->hide();
@@ -636,7 +718,7 @@ extern "C" void fn_8044D894(u8* self) {
     }
 
     *(s32*)(self + 0x11c) = 0;
-    for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
+    for (int i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
         *(s32*)(self + 0x11c) += fn_80236100(i);
     }
 
@@ -646,12 +728,11 @@ extern "C" void fn_8044D894(u8* self) {
         s32 value = 0;
         s32 div = 10000;
         bool first = true;
-        s32 j;
-        for (i = 0; i < 6; i++) {
+        for (int i = 0; i < 6; i++) {
             (*(J2DPane**)(self + 4))->search(tagA[i])->hide();
             (*(J2DPane**)(self + 4))->search(tagB[i])->hide();
         }
-        for (j = 0; j < 5; j++, tagA++, tagB++) {
+        for (int j = 0; j < 5; j++, tagA++, tagB++) {
             s32 digit = value / div;
             const ResTIMG* img;
             value %= div;
@@ -681,7 +762,6 @@ extern "C" void fn_8044D894(u8* self) {
         s32 value = 2000 - *(s32*)(self + 0x11c);
         s32 div;
         bool first;
-        s32 j;
         if (value < 0) {
             value = 0;
         }
@@ -689,11 +769,11 @@ extern "C" void fn_8044D894(u8* self) {
         tagB = (u64*)((u8*)data + 0xd8);
         div = 10000;
         first = true;
-        for (i = 0; i < 6; i++) {
+        for (int i = 0; i < 6; i++) {
             (*(J2DPane**)(self + 4))->search(tagA[i])->hide();
             (*(J2DPane**)(self + 4))->search(tagB[i])->hide();
         }
-        for (j = 0; j < 5; j++, tagA++, tagB++) {
+        for (int j = 0; j < 5; j++, tagA++, tagB++) {
             s32 digit = value / div;
             const ResTIMG* img;
             value %= div;
