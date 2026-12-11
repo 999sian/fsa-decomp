@@ -201,6 +201,7 @@ extern "C" void fn_8017C40C(char* this_) {
     fn_8017ECE8(this_ + 0x60, *(f32*)(this_ + 0x2a0), *(f32*)(this_ + 0x2a4));
     fn_801546BC(this_ + 0x50);
 }
+#pragma opt_propagation reset
 
 extern "C" void fn_801EE434(void* handle);
 extern "C" void fn_8022ADCC(void);
