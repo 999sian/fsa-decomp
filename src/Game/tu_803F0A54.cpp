@@ -2822,20 +2822,6 @@ extern "C" void* fn_803FC904(u8* param_1, s16 param_2) {
 }
 
 #include "dolphin/os/OSFastCast.h"
-struct Tu803FCBC4Obj {
-    u8 _00[0x25f];
-    u8 panelAlpha[20];
-    u8 rowAlpha[3][6];
-    u8 itemAlpha[24];
-    u8 miscAlpha[18];
-    u8 frameAlpha[11];
-    u8 headAlpha[10];
-    u8 bodyAlpha[42];
-    u8 playerAlpha[4][9];
-    u8 ruleAlpha[20];
-    u8 ruleRowAlpha[3][5];
-    u8 rulePartAlpha[26];
-};
 extern "C" u8* lbl_8053AD78;
 extern "C" u8 lbl_804AF86C[];
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
