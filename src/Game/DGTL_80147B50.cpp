@@ -253,13 +253,6 @@ extern "C" const f32 lbl_8053D0FC;
 extern "C" const f32 lbl_8053D100;
 extern "C" const f32 lbl_8053D104;
 
-struct DgtlRect {
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
-};
-
 struct DgtlBox {
     JGeometry::TVec2f i;
     JGeometry::TVec2f f;
