@@ -242,6 +242,80 @@ extern "C" void fn_8014AFB4(u8* this_) {
     fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 0x4), this_ + 0xc, idx, n != 0, 2, -1, flag, 0, 0);
 }
 
+extern "C" f32* fn_8023E7B0(s32 player);
+extern "C" s32 fn_8023DE58(s32 player);
+extern "C" u8 fn_801F2618(void* this_, void* out, s32 a);
+extern "C" void fn_801F71A4(f32* p, f32 target, f32 rate, f32 max);
+extern "C" void fn_80230FD0(s32 player, s32 code);
+extern "C" u8 fn_8023F264(s32 player);
+extern "C" u8 fn_80239C00(s32 player, void* box, s32 room);
+extern "C" u8 fn_8022F9E4(s32 player, void* draw, s32 a, s32 b);
+extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
+extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" u8 fn_801F2B20(void* this_, s32 a);
+extern "C" s32 fn_8023AF14(void* box, s32 room, f32 range, s32 a);
+extern "C" u8 fn_801F2740(void* this_, s32 a);
+extern "C" u8 fn_8022F514(s32 player);
+extern "C" s32 fn_8022F3DC(s32 player);
+extern "C" void fn_801F3128(void* this_, void* pos);
+extern "C" void fn_80238548(s32 player, s32 type, void* pos, s32 a);
+extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
+extern "C" s32 fn_801F2718(void* this_, u32 name);
+extern "C" s32 fn_801A4F5C(void* draw, void* box, void* pos);
+extern "C" s32 fn_801A4D1C(void* draw, void* box, void* pos);
+extern "C" s32 fn_801A6108(void* draw, void* box, void* pos);
+extern "C" s32 fn_801A46FC(void* draw, void* box, void* pos);
+extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
+extern "C" u16 fn_802265FC(f32* pos, s32 room);
+extern "C" u8 fn_802DEB58(void);
+extern "C" BOOL fn_8014D6DC(u8* this_);
+
+struct HBMBSinCos {
+    f32 sin;
+    f32 cos;
+};
+extern "C" HBMBSinCos sincosTable___5JMath[];
+
+struct HBMBEmitter {
+    u8 pad00[0x24];
+    s32 mMaxFrame;
+    u8 pad28[0xcc];
+    u32 mFlags;
+
+    void becomeInvalidEmitter() {
+        mFlags |= 1;
+        mMaxFrame = 1;
+    }
+};
+
+struct HBMBRandom {
+    u32 seed;
+
+    f32 get_ufloat_1() {
+        union {
+            f32 f;
+            u32 s;
+        } out;
+        seed = seed * 0x19660d + 0x3c6ef35f;
+        out.s = (seed >> 9) | 0x3f800000;
+        return out.f - 1.0f;
+    }
+};
+
+static inline u8 HBMB_IsSideView(s32 room) {
+    u8* mgr = (u8*)fn_802D6A9C();
+    mgr += 0x10000;
+    return mgr[room + 0x31df];
+}
+
+static inline f32 HBMB_Sin(s16 angle) {
+    return sincosTable___5JMath[(u16)angle >> 5].sin;
+}
+
+static inline f32 HBMB_Cos(s16 angle) {
+    return sincosTable___5JMath[(u16)angle >> 5].cos;
+}
+
 extern "C" void fn_8014B49C(u8* this_) {
     if (*(s32*)(this_ + 0x230) == 9) {
         return;
