@@ -306,6 +306,16 @@ struct HBMBRandom {
 struct HBMBGame {
     u8 pad00[0xb4];
     HBMBRandom mRandom;
+
+    f32 getRandom() {
+        union {
+            f32 f;
+            u32 s;
+        } out;
+        mRandom.seed = mRandom.seed * 0x19660d + 0x3c6ef35f;
+        out.s = (mRandom.seed >> 9) | 0x3f800000;
+        return out.f - 1.0f;
+    }
 };
 
 static inline HBMBGame* HBMB_GetGame() {
