@@ -502,10 +502,6 @@ extern "C" void fn_80162628(BpohActor* this_) {
     BpohActor* list[0x400];
     f32 px;
     f32 py;
-    BpohActor* other;
-    s32 n;
-    u32 ang;
-    s32 i;
 
     ay = ax = lbl_8053D6E8;
     py = this_->mPos.y;
@@ -527,7 +523,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     bx += px;
     by += py;
 
-    if (this_->v9(lbl_8053D6C0, lbl_8053D6C0, lbl_8053D6F0)) {
+    if (this_->v9(0.0f, 0.0f, 50.0f)) {
         char* cam = *(char**)(lbl_8053AB10 + 0x24);
         if (*(u8*)(cam + 0x840) == 0) {
             *(u8*)(cam + 0x840) = 1;
@@ -557,7 +553,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         return;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (this_->mTimers[i] > 0) {
             this_->mTimers[i]--;
         }
@@ -624,7 +620,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     switch (this_->mState) {
     case 0:
         if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
-            if (bpohInView(*(void**)(lbl_8053AB10 + 0x24), ax, ay, bx, by)) {
+            if (bpohInView(ax, ay, bx, by)) {
                 fn_8022ADE4();
                 this_->mState = 1;
             }
@@ -714,10 +710,10 @@ extern "C" void fn_80162628(BpohActor* this_) {
         }
         break;
     }
-    case 3:
-        n = this_->mChildId;
-        if (n >= 0) {
-            other = (BpohActor*)fn_801F666C(fn_801F856C(), n);
+    case 3: {
+        s32 id = this_->mChildId;
+        if (id >= 0) {
+            BpohActor* other = (BpohActor*)fn_801F666C(fn_801F856C(), id);
             if (other != 0) {
                 other->mHome = this_->mPos;
                 other->mAngle = this_->mAngle + 0x8000;
@@ -743,6 +739,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             }
         }
         break;
+    }
     case 4:
         if (this_->mColorIdx == 3) {
             fn_801F0E34(this_, 0x40020, 0);
@@ -801,12 +798,12 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
             }
             fn_801F0E34(this_, 0x40021, 0);
-            ang = 0;
-            for (i = 0; i < 6; i++, ang += 0x10000 / 6) {
+            u32 param = 0;
+            for (int i = 0; i < 6; i++, param += (0x10000 / 6) << 8) {
                 v.x = this_->mPos.x;
                 v.y = this_->mPos.y;
                 v.z = this_->mPos.z;
-                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, (ang << 8) | 10, -1, -1);
+                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, param | 10, -1, -1);
             }
             this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
             this_->mTimers[2] = 20;
@@ -845,7 +842,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
             s32 count = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
-            for (i = 0; i < count; i++) {
+            for (int i = 0; i < count; i++) {
                 BpohActor* o = list[i];
                 if (o != 0 && o != 0) {
                     o->mTimers[0] = 1;
@@ -890,15 +887,15 @@ extern "C" void fn_80162628(BpohActor* this_) {
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
         if (this_->mTimers[1] == 0) {
             this_->mVelTargetY = lbl_8053D75C;
-            if (this_->mPos.z > lbl_8053D6C0) {
+            if (this_->mPos.z > 0.0f) {
                 this_->mVel.z -= lbl_8053D6C4;
             }
-            if (this_->mPos.z <= lbl_8053D6C0) {
-                this_->mPos.z = lbl_8053D6C0;
+            if (this_->mPos.z <= 0.0f) {
+                this_->mPos.z = 0.0f;
                 this_->mVel.z = lbl_8053D760;
                 fn_801F0E34(this_, 0x50086, 0);
-                if (bpohRand() < lbl_8053D6BC) {
-                    this_->mVelTargetX = lbl_8053D6BC;
+                if (bpohRand() < 0.5f) {
+                    this_->mVelTargetX = 0.5f;
                 } else {
                     this_->mVelTargetX = lbl_8053D75C;
                 }
