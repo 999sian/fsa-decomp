@@ -271,12 +271,6 @@ extern "C" u16 fn_802265FC(f32* pos, s32 room);
 extern "C" u8 fn_802DEB58(void);
 extern "C" BOOL fn_8014D6DC(u8* this_);
 
-struct HBMBSinCos {
-    f32 sin;
-    f32 cos;
-};
-extern "C" HBMBSinCos sincosTable___5JMath[];
-
 struct HBMBEmitter {
     u8 pad00[0x24];
     s32 mMaxFrame;
