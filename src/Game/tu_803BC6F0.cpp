@@ -4817,8 +4817,6 @@ extern "C" void fn_803B950C(void* a, void* b);
 extern "C" void fn_80403680(void* p);
 extern "C" void fn_803CDEE8(u8* p) {
     u32 r;
-    u8* a;
-    u8* b;
     int i;
     r = fn_80309C4C(lbl_8053AD30, 1, 1);
     if (r != 0) {
@@ -4837,14 +4835,10 @@ extern "C" void fn_803CDEE8(u8* p) {
             r = fn_80309C4C(lbl_8053AD30, 0x100, 1);
             if (r != 0) {
                 if (p[0x114] == 0) {
-                    b = (u8*)lbl_8050EC80;
                     *(s32*)(p + 0x80) = 0;
-                    a = b;
                     lbl_8053AAF8[0xff] = 0;
                     for (i = 0; i < 3; i++) {
-                        fn_803B950C(a + 0x20, b + 0x280);
-                        a = a + 0xc8;
-                        b = b + 0x9c4;
+                        fn_803B950C((u8*)lbl_8050EC80 + i * 0xc8 + 0x20, (u8*)lbl_8050EC80 + i * 0x9c4 + 0x280);
                     }
                     fn_80403680(&lbl_80529DEC);
                     fn_803C24BC((char*)p);
