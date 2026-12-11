@@ -283,14 +283,13 @@ extern "C" void fn_8014821C(char* this_) {
     char* list1[1024];
     JGeometry::TVec3f pos;
     JGeometry::TVec3f vel = *(JGeometry::TVec3f*)(this_ + 0x3c);
-    DgtlBox rect;
+    DgtlBox rect = *(DgtlBox*)(this_ + 0x60);
     DgtlBox box;
     JGeometry::TVec2f ofs;
     JGeometry::TVec2f center;
     s32 who;
     u16 ang;
     DgtlObj* obj = (DgtlObj*)this_;
-    Vec* joint;
     char* q;
     char* a;
     s32 i;
@@ -299,10 +298,6 @@ extern "C" void fn_8014821C(char* this_) {
     s32 type;
     s32 idx;
 
-    rect.i.x = *(f32*)(this_ + 0x60);
-    rect.i.y = *(f32*)(this_ + 0x64);
-    rect.f.x = *(f32*)(this_ + 0x68);
-    rect.f.y = *(f32*)(this_ + 0x6c);
     ofs.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
     *(s32*)(this_ + 0x108) = 0x2710;
 
@@ -624,10 +619,7 @@ extern "C" void fn_8014821C(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        joint = &obj->joints[*(s32*)(this_ + 0x264)];
-        pos.x = joint->x;
-        pos.y = joint->y;
-        pos.z = joint->z;
+        (Vec&)pos = obj->joints[*(s32*)(this_ + 0x264)];
         {
             f32 t = 16.0f * dgtlRandom();
             pos.x += 8.0f - t;
@@ -654,10 +646,7 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         *(s32*)(this_ + 0x238) = 0x14;
         *(s32*)(this_ + 0x260) -= 1;
-        joint = &obj->joints[*(s32*)(this_ + 0x260)];
-        pos.x = joint->x;
-        pos.y = joint->y;
-        pos.z = joint->z;
+        (Vec&)pos = obj->joints[*(s32*)(this_ + 0x260)];
         switch (*(s32*)(this_ + 0x260)) {
         case 7:
             fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x119, 0, 1, 0, 0, 1, lbl_8053D100);
@@ -706,10 +695,7 @@ extern "C" void fn_8014821C(char* this_) {
             }
             fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), &obj->joints[idx].x, kind);
         }
-        joint = &obj->joints[*(s32*)(this_ + 0x260)];
-        joint->x = *(f32*)(this_ + 0xc);
-        joint->y = *(f32*)(this_ + 0x10);
-        joint->z = *(f32*)(this_ + 0x14);
+        obj->joints[*(s32*)(this_ + 0x260)] = *(Vec*)(this_ + 0xc);
         break;
     case 8:
         if (*(s32*)(this_ + 0x248) != 0) break;
