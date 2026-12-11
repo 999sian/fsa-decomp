@@ -1068,8 +1068,7 @@ static inline f32 tu8034_length2(f32 x, f32 y) {
         return d;
     }
     f32 r = __frsqrte(d);
-    r = lbl_80542600 * r * (lbl_80542604 - (d * (r * r)));
-    return d * r;
+    return d * (lbl_80542600 * r * (lbl_80542604 - (d * (r * r))));
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
@@ -1088,13 +1087,11 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
         fn_8022E088(player, i, &pt);
         pt -= *(JGeometry::TVec3f*)(this_ + 0xc);
         pt.z = zero;
-        f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
-        s32 idx = (s32)(ang * scale);
+        s16 ang = scale * JMath::atanTable_.atan2_(pt.y, pt.x);
         f32 len = tu8034_sqrtf(pt.x * pt.x + pt.y * pt.y);
-        u8* sc = (u8*)&JMath::sincosTable_ + ((idx >> 2) & 0x3ff8);
-        pt.x = len * *(f32*)(sc + 4);
-        pt.y = len * *(f32*)sc;
         pt.z = zero;
+        pt.x = len * JMath::sincosTable_.cosShort(ang);
+        pt.y = len * JMath::sincosTable_.sinShort(ang);
         f32 x0, y0, x1, y1;
         x0 = *(f32*)(this_ + 0x80);
         y0 = *(f32*)(this_ + 0x84);
@@ -1117,6 +1114,10 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
 }
 
 extern "C" void fn_803511F0(u8* self) {
+    f32 dy2;
+    f32 dx2;
+    f32 dy;
+    f32 dx;
     fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x97, 0, lbl_805425F0, -3, 0, 0, 1);
     fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x98, 0, lbl_805425F0, -3, 0, 0, 1);
     *(s32*)(self + 0x258) = 0xb;
@@ -1127,9 +1128,11 @@ extern "C" void fn_803511F0(u8* self) {
     *(s32*)(self + 0x248) = 0xa;
     *(s32*)(self + 0x274) = -1;
     *(s32*)(self + 0x268) = *(s32*)(self + 0x264);
-    f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
-    f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
-    if (tu8034_length2(dx, dy) > lbl_80542608) {
+    dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
+    dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
+    dx2 = dx * dx;
+    dy2 = dy * dy;
+    if (tu8034_sqrtf(dx2 + dy2) > lbl_80542608) {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
         s32 kind = *(s32*)(self + 4);
         if (kind >= 8) {
@@ -1137,8 +1140,8 @@ extern "C" void fn_803511F0(u8* self) {
             *(f32*)(self + 0x28c) = lbl_805425F0;
         } else {
             fn_8013CC50(kind, self + 0xc, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
-            fn_801F0E34(self, 0x30003, 0);
         }
+        fn_801F0E34(self, 0x30003, 0);
     } else {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
     }
