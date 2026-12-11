@@ -124,24 +124,23 @@ extern "C" u8 fn_80224B88(void* p, u32 b);
 extern "C" u8 fn_8022517C(void* p, u32 b);
 extern "C" u8 fn_80224E88(void* p, u32 b);
 extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
+#pragma optimization_level 4
 extern "C" void fn_8020D16C(u8* a) {
-    u32* w = (u32*)a;
-    if (fn_8022461C(a + 0xc, w[1]) == 0x39) {
-        fn_8013CC50(w[1], a + 0xc, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
-        fn_8013CC50(w[1], a + 0xc, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
+    if (getGroundType((u32)*(void**)(a + 4), a + 0xc) == 0x39) {
+        fn_8013CC50(*(u32*)(a + 4), a + 0xc, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
+        fn_8013CC50(*(u32*)(a + 4), a + 0xc, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
         fn_801F0E34(a, 0x400e0, 0);
-    } else if (fn_80224B88(a + 0xc, w[1]) & 0xff) {
+    } else if (fn_80224B88(a + 0xc, *(u32*)(a + 4))) {
         fn_801F0E34(a, 0x400e1, 0);
-    } else if (fn_8022517C(a + 0xc, w[1]) & 0xff) {
+    } else if (fn_8022517C(a + 0xc, *(u32*)(a + 4))) {
         fn_801F0E34(a, 0x400df, 0);
-    } else if (fn_80224E88(a + 0xc, w[1]) & 0xff) {
+    } else if (fn_80224E88(a + 0xc, *(u32*)(a + 4))) {
         fn_801F0E34(a, 0x50071, 0);
     } else {
         fn_801F0E34(a, 0x4004f, 0);
     }
 }
-
-#pragma opt_propagation off
+#pragma optimization_level reset
 extern "C" void fn_8020D2AC(const u8* o) {
     Vec pos;
     JGeometry::setTVec3f((const f32*)(o + 0xc), &pos.x);
@@ -155,7 +154,6 @@ extern "C" void fn_8020D2AC(const u8* o) {
     fn_8013CC50(*(const u32*)(o + 4), &pos, 1.0f, 0x33a, 0, 1, 0, 0, 1);
 }
 
-void fn_8020D368(void) {}
 
 #pragma opt_propagation reset
 
