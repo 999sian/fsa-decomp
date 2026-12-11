@@ -54,12 +54,13 @@ extern "C" void fn_80335ADC(void* this_) {
     }
     if (*(s32*)(p + 0x240) == 0) {
         if (p[0x247] != 0) {
-            if (p[0x246] == 0) {
+            u8 cnt = p[0x246];
+            if (cnt == 0) {
                 p[0x246] = 5;
                 *(u32*)(p + 0x90) |= 1;
             } else {
-                p[0x246]--;
-                *(u32*)(p + 0x90) &= ~1;
+                p[0x246] = cnt - 1;
+                *(u32*)(p + 0x90) &= ~1ULL;
                 if (p[0x248] < 2) {
                     f32 rnd = rand01();
                     if (rnd <= *(f32*)(p + 0x23c)) {
