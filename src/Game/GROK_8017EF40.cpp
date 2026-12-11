@@ -192,6 +192,11 @@ extern "C" void fn_801546F4(void* a, void* b);
 extern "C" void fn_801826E4(f32* dst, f32 a, f32 b);
 extern "C" u8* fn_801826A4(s32 idx);
 extern "C" void fn_8017ECC0(void);
+extern "C" void* fn_801F856C(void);
+extern "C" u8* fn_801F666C(void*, s32);
+static inline u8* GrokGetActor(s32 id) {
+    return fn_801F666C(fn_801F856C(), id);
+}
 extern "C" void fn_80181BC8(void* this_, u32 param_2, s32 param_3);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
@@ -394,9 +399,9 @@ extern "C" void fn_8017FB10(u8* self) {
         if (id >= 0) {
             u8* a = fn_801F666C(fn_801F856C(), id);
             if (a != 0) {
+                f32 reach = 34.0f;
                 fn_80182674(v50, (f32*)(self + 0xc));
                 v50[1] -= 8.0f;
-                f32 reach = 34.0f;
                 v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] - reach : v50[0] + reach;
                 fn_80182660(a, v50);
                 if ((*(s32*)(self + 0x260) == 2 && *(s32*)(self + 0x230) == 5) || *(s32*)(self + 0x230) == 7) {
@@ -780,6 +785,7 @@ extern "C" void fn_8017FB10(u8* self) {
         u8* a;
         s32 dir;
         s32 i;
+        f32 reach;
         s32 id = *(s32*)(self + 0x274);
         if (id < 0) {
             *(s32*)(self + 0x230) = 13;
@@ -792,7 +798,8 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         dir = *(s32*)(self + 0x98) ^ 1;
         fn_80182674(v50, (f32*)(a + 0xc));
-        v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] + 20.0f : v50[0] - 20.0f;
+        reach = 20.0f;
+        v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] + reach : v50[0] - reach;
         v50[1] += 16.0f;
         v50[2] += 10.0f;
         fn_801F71A4(self + 0xc, v50[0], 1.0f, 5.0f);
@@ -975,8 +982,8 @@ extern "C" void fn_8017FB10(u8* self) {
         count = 2;
         *(s32*)(self + 0x254) += 1;
         if (lbl_80539F98 <= 0) {
-            count = 4;
             lbl_80539F98 = 0;
+            count = 4;
             fn_801F0E34(self, 0x40038, 0);
         } else {
             fn_801F0E34(self, 0x40033, 0);
