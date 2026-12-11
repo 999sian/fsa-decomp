@@ -27,6 +27,14 @@ namespace JGeometry {
 template <typename T> struct TVec3;
 }
 struct JPABaseEmitter;
+struct EffVec3 {
+    f32 x, y, z;
+    void set(f32 x_, f32 y_, f32 z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+};
 struct JPAEmitterCallBack;
 struct JPAParticleCallBack;
 class JPAEmitterManager {
