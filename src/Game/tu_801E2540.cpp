@@ -143,6 +143,7 @@ extern "C" const f32 lbl_8053F4E8;
 extern "C" s32 fn_801E284C(u8* this_) {
     s32 ret = 0;
     s32 id;
+    s32 room;
     u8* p;
     s32 ok;
 
@@ -150,8 +151,8 @@ extern "C" s32 fn_801E284C(u8* this_) {
     if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
         p = (u8*)fn_801F666C(fn_801F856C(), id);
         if (p != 0) {
-            id = *(s32*)(this_ + 4);
-            if (fn_802D6A9C()[id + 0x131df] == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
+            room = *(s32*)(this_ + 4);
+            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room) == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
                 ok = 0;
             } else if (!fn_801E1CF8(this_)) {
                 ok = 1;
@@ -167,10 +168,9 @@ extern "C" s32 fn_801E284C(u8* this_) {
                 p[0x164] = 1;
                 if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
                     fn_801E1594(this_, 0xd);
-                } else if (fn_801E1CF8(this_) && (*(u32*)(this_ + 0x230) & 0x10000) == 0) {
-                    u32 flags = *(u32*)(this_ + 0x230);
+                } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
+                    *(u32*)(this_ + 0x230) |= 0x10000;
                     fn_801F0E34(this_, 0x4003d, 0);
-                    *(u32*)(this_ + 0x230) = flags | 0x10000;
                     lbl_8053AC30++;
                     if (lbl_8053AC30 >= 5) {
                         lbl_8053AC30 = 0;
