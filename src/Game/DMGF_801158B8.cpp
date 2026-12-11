@@ -165,7 +165,7 @@ static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeome
         f32 dy2 = dy * dy;
         f32 d = JMAFastSqrt(dx2 + dy2);
         if (d <= lbl_8053C6DC) {
-            f32 t = (d - lbl_8053C6DC) * lbl_8053C6E8;
+            f32 t = lbl_8053C6E8 * (d - lbl_8053C6DC);
             if (t > lbl_8053C6D8) {
                 t = lbl_8053C6D8;
             } else if (t < 0.0f) {
