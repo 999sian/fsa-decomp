@@ -397,12 +397,20 @@ extern "C" void fn_8030FEB8(u8* self) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_80310904(char* p) {
+    struct R {
+        static inline f32 randFrom(void* game, int multiplier) {
+            unsigned int* base = (unsigned int*)game;
+            base[45] = base[45] * multiplier + 0x3c6ef35f;
+            u32 bits = (base[45] >> 9) | 0x3f800000;
+            return *(f32*)&bits - 1.0f;
+        }
+    };
     s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    s32 off = 0;
+    s32 off;
     char* q = p;
     s32 cnt = 0;
     s32 i = 0;
-    for (; i < n; off += 4, i++) {
+    for (off = 0; i < n; off += 4, i++) {
         char* a = *(char**)((char*)fn_801F856C() + off + 8);
         if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
             cnt++;
@@ -418,48 +426,37 @@ extern "C" void fn_80310904(char* p) {
         return;
     }
     *(s32*)(p + 0x24c) = cnt;
-    {
-        f32 one = lbl_8054177C;
-        char* g = lbl_8053AAF8;
-        f32 scale = lbl_8054178C;
-        u32 bits;
-        f32 x;
-        s32 sel;
-        *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660du + 0x3c6ef35fu;
-        bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000u;
-        x = *(f32*)&bits;
-        sel = (s32)(scale * (x - one));
-        switch (sel) {
-        case 0: {
-            s32 t = *(s32*)(p + 0x250);
-            *(s32*)(p + 0x250) = *(s32*)(p + 0x254);
-            *(s32*)(p + 0x254) = t;
-        } break;
-        case 1: {
-            s32 t = *(s32*)(p + 0x254);
-            *(s32*)(p + 0x254) = *(s32*)(p + 0x258);
-            *(s32*)(p + 0x258) = t;
-        } break;
-        case 2: {
-            s32 t = *(s32*)(p + 0x250);
-            *(s32*)(p + 0x250) = *(s32*)(p + 0x258);
-            *(s32*)(p + 0x258) = t;
-        } break;
-        case 3: {
-            s32 t = *(s32*)(p + 0x250);
-            *(s32*)(p + 0x250) = *(s32*)(p + 0x254);
-            *(s32*)(p + 0x254) = *(s32*)(p + 0x258);
-            *(s32*)(p + 0x258) = t;
-        } break;
-        case 4: {
-            s32 t = *(s32*)(p + 0x250);
-            *(s32*)(p + 0x250) = *(s32*)(p + 0x258);
-            *(s32*)(p + 0x258) = *(s32*)(p + 0x254);
-            *(s32*)(p + 0x254) = t;
-        } break;
-        case 5:
-            break;
-        }
+    f32 scale = lbl_8054178C;
+    switch ((s32)(scale * R::randFrom(lbl_8053AAF8, 0x19660d))) {
+    case 0: {
+        s32 t = *(s32*)(p + 0x250);
+        *(s32*)(p + 0x250) = *(s32*)(p + 0x254);
+        *(s32*)(p + 0x254) = t;
+    } break;
+    case 1: {
+        s32 t = *(s32*)(p + 0x254);
+        *(s32*)(p + 0x254) = *(s32*)(p + 0x258);
+        *(s32*)(p + 0x258) = t;
+    } break;
+    case 2: {
+        s32 t = *(s32*)(p + 0x250);
+        *(s32*)(p + 0x250) = *(s32*)(p + 0x258);
+        *(s32*)(p + 0x258) = t;
+    } break;
+    case 3: {
+        s32 t = *(s32*)(p + 0x250);
+        *(s32*)(p + 0x250) = *(s32*)(p + 0x254);
+        *(s32*)(p + 0x254) = *(s32*)(p + 0x258);
+        *(s32*)(p + 0x258) = t;
+    } break;
+    case 4: {
+        s32 t = *(s32*)(p + 0x250);
+        *(s32*)(p + 0x250) = *(s32*)(p + 0x258);
+        *(s32*)(p + 0x258) = *(s32*)(p + 0x254);
+        *(s32*)(p + 0x254) = t;
+    } break;
+    case 5:
+        break;
     }
 }
 
