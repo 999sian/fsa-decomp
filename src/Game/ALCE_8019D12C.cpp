@@ -516,21 +516,23 @@ extern "C" void fn_8019DF7C(char* this_) {
     if (lbl_8053ABB0 == 1) {
         *(u8*)(this_ + 0x11c) = 0;
     } else {
-        s32 st = *(s32*)(this_ + 0x238);
-        if (st == 1) {
+        switch (*(s32*)(this_ + 0x238)) {
+        case 0:
+            *(s32*)(this_ + 0x230) = 0;
+            break;
+        case 1:
             fn_8037AE00(lbl_8053AD70);
             lbl_8053ABB0 = 1;
             *(s32*)(this_ + 0x248) = 1;
             *(s32*)(this_ + 0x230) = 1;
-        } else if (st < 1) {
-            if (st >= 0) {
-                *(s32*)(this_ + 0x230) = 0;
-            }
-        } else if (st < 4) {
+            break;
+        case 2:
+        case 3:
             fn_8037AE00(lbl_8053AD70);
             lbl_8053ABB0 = 1;
             *(s32*)(this_ + 0x248) = 1;
             *(s32*)(this_ + 0x230) = 3;
+            break;
         }
     }
 }
@@ -566,7 +568,7 @@ extern char __init__memPool___26JASPoolAllocObject_5JAISe;
 extern char memPool___26JASPoolAllocObject_5JAISe[];
 extern void __dt__18JASMemPool_5JAISeFv(void*);
 extern void __ct__Q29JGeometry8TVec3_f_Fv(void);
-extern "C" void fn_8019E13C(void) {
+extern "C" void __sinit_ALCE_8019D12C_cpp(void) {
     u8* base = lbl_804C1E30;
     __construct_array(base, (void*)__ct__Q29JGeometry8TVec3_f_Fv, NULL, 0xc, 0x400);
     if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
