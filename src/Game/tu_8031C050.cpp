@@ -190,11 +190,6 @@ inline u8 actorRoomMode(u32 room) {
     return g->mode[room];
 }
 
-inline const JGeometry::TBox2f& actorRoomBox(s32 room) {
-    ActorRoomModes* g = (ActorRoomModes*)fn_802D6A9C();
-    return room < 8 ? g->boxTV : g->boxGBA;
-}
-
 inline void actorSetLightPos(void* mgr, const JGeometry::TVec3<f32>& pos) {
     fn_8030C210(mgr, (void*)&pos);
 }
