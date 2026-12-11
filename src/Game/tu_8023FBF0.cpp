@@ -4576,10 +4576,10 @@ extern "C" u8 fn_8022DA68(s32);
 extern "C" s32 fn_80238CB4(s32);
 extern "C" char lbl_8046AE08[];
 
-inline s32 countSharing50090Q(const char* p, s32& linked) {
+inline s32 countSharing50090Q(const char* p, s32& me) {
     s32 c;
     s32 i;
-    s32 me;
+    s32 linked;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
