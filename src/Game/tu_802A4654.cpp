@@ -252,6 +252,7 @@ extern "C" void* lbl_8053AF80;
 extern "C" u8 lbl_80529DEC[];
 extern "C" void fn_802A4A4C(Goal* this_) {
     JGeometry::TVec3f pos;
+    GoalBox box;
     s32 i;
     s32 j;
 
@@ -330,7 +331,8 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 if (tag == 'HBMB') {
                     u8* bomb = fn_801F666C(fn_801F856C(), id);
                     if (bomb != NULL) {
-                        *(JGeometry::TVec3f*)(bomb + 0x3c) = JGeometry::TVec3f(0.0f, 0.0f, -0.1f);
+                        JGeometry::TVec3f vel(0.0f, 0.0f, -0.1f);
+                        *(JGeometry::TVec3f*)(bomb + 0x3c) = vel;
                     }
                 }
             }
@@ -359,9 +361,13 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 found[i] = 0;
             }
             for (i = 0; i < 4; i++) {
-                GoalBox box(this_->mBox);
-                box.add(this_->mPos.x + (f32)sGoalOffsX[this_->mType][i],
-                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][i]);
+                f32 px = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                f32 py = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                box = this_->mBox;
+                box.x0 += px;
+                box.x1 += px;
+                box.y0 += py;
+                box.y1 += py;
                 this_->mPlayer[i] = -1;
                 for (j = 0; j < num; j++) {
                     if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
@@ -376,8 +382,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 }
             }
             if (num == count && fn_8023077C()) {
-                k = 0;
-                for (i = 0; i < 4; i++) {
+                for (k = i = 0; i < 4; i++) {
                     if (found[i] == 0) {
                         for (; k < 4; k++) {
                             if (this_->mPlayer[k] < 0) {
@@ -423,9 +428,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
                     fn_8023EE28(i);
                 }
-                s32 n = *(s32*)(fn_801F856C() + 0x1008);
+                s32 n = ((GoalActorMgr*)fn_801F856C())->mCount;
                 for (i = 0; i < n; i++) {
-                    u8* actor = ((u8**)(fn_801F856C() + 8))[i];
+                    u8* actor = ((GoalActorMgr*)fn_801F856C())->mActors[i];
                     if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                         actor[0x11c] = 0;
                     }
@@ -435,9 +440,13 @@ extern "C" void fn_802A4A4C(Goal* this_) {
             }
         } else {
             for (i = 0; i < 4; i++) {
-                GoalBox box(this_->mBox);
-                box.add(this_->mPos.x + (f32)sGoalOffsX[this_->mType][i],
-                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][i]);
+                f32 px = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                f32 py = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                box = this_->mBox;
+                box.x0 += px;
+                box.x1 += px;
+                box.y0 += py;
+                box.y1 += py;
                 this_->mPlayer[i] = fn_8023AF14(&box, this_->mRoom, 0.0f, 0);
                 if (this_->mPlayer[i] == fn_8022EA0C(0)) {
                     this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
@@ -452,8 +461,8 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         }
                     }
                     if (ready == 4) {
-                        s32 next = 0;
-                        for (j = 0; j < 4; j++) {
+                        s32 next;
+                        for (next = j = 0; j < 4; j++) {
                             if (next == this_->mPlayer[slot]) {
                                 next++;
                             }
@@ -491,9 +500,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                             this_->mRingEmitC[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
                             fn_8023EE28(j);
                         }
-                        s32 n = *(s32*)(fn_801F856C() + 0x1008);
+                        s32 n = ((GoalActorMgr*)fn_801F856C())->mCount;
                         for (i = 0; i < n; i++) {
-                            u8* actor = ((u8**)(fn_801F856C() + 8))[i];
+                            u8* actor = ((GoalActorMgr*)fn_801F856C())->mActors[i];
                             if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                                 actor[0x11c] = 0;
                             }
@@ -558,14 +567,12 @@ extern "C" void fn_802A4A4C(Goal* this_) {
             if (this_->mStep == 13) {
                 for (i = 0; i < 4; i++) {
                     if (this_->mPlayer[i] >= 0) {
-                        fn_8013CC50(this_->mRoom,
-                                    &JGeometry::TVec3f(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
-                                                       this_->mPlayerPos[i].z),
-                                    1.0f, 0xcb, 1, 0, 0, 0, 1);
-                        fn_8013CC50(this_->mRoom,
-                                    &JGeometry::TVec3f(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
-                                                       this_->mPlayerPos[i].z),
-                                    1.0f, 0xcc, 1, 0, 0, 0, 1);
+                        JGeometry::TVec3f effPosA(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
+                                                  this_->mPlayerPos[i].z);
+                        fn_8013CC50(this_->mRoom, &effPosA, 1.0f, 0xcb, 1, 0, 0, 0, 1);
+                        JGeometry::TVec3f effPosB(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
+                                                  this_->mPlayerPos[i].z);
+                        fn_8013CC50(this_->mRoom, &effPosB, 1.0f, 0xcc, 1, 0, 0, 0, 1);
                         fn_80230FD0(this_->mPlayer[i], 0x2000e);
                     }
                 }
@@ -659,9 +666,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
     }
 
     if (this_->mState >= 4) {
-        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
         f32 x = this_->mPos.x + (f32)sGoalCamOffs[this_->mType][0];
         f32 y = this_->mPos.y + (f32)sGoalCamOffs[this_->mType][1];
+        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
         if (cam[0x7f5] == 0) {
             cam[0x7f4] = 1;
             *(s32*)(cam + 0x7f8) = 4;
@@ -818,7 +825,4 @@ extern "C" void fn_802A6600(void* this_) {
     }
 }
 
-extern "C" void fn_802A6828(void) {
-    JASPoolAllocObject_MultiThreaded<JASTrack::TChannelMgr>::memPool_.__ct();
-}
 
