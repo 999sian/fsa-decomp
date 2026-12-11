@@ -278,6 +278,5 @@ extern "C" void* fn_8044B4B8(VObj** param_1) {
     return param_1;
 }
 
-extern "C" void fn_8044B5E8(void) {
-}
+
 
