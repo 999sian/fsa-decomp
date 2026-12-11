@@ -864,6 +864,10 @@ extern "C" void fn_801F7E88(ActorPool* pool) {
     }
 }
 
+static inline s32 getPoolCount(const ActorPool* pool) {
+    return pool->mCount;
+}
+
 static inline u8 getAreaKind(s32 param) {
     u8* base = (u8*)fn_802D6A9C();
     return base[param + 0x131df];
@@ -873,10 +877,8 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
     s32 result = -1;
     s32 i;
     PoolActor* p;
-    s32 param = a->mParam;
-    u8* base = (u8*)fn_802D6A9C();
+    u8 kind = getAreaKind(a->mParam);
     s32 count = pool->mCount;
-    u8 kind = base[param + 0x131df];
     for (i = 0; i < count; i++) {
         p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
