@@ -231,5 +231,5 @@ extern "C" void fn_802D1270(char* p) {
     *(u8*)(p + 0x235) = 0;
 }
 
-void fn_802D12B8(void) {}
+
 
