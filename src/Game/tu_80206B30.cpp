@@ -79,7 +79,6 @@ extern "C" u8 fn_80206C18(u8* p) {
 extern "C" u8 fn_80206CA8(u8* p) {
     u8 ret = 0;
     s32 i;
-    f32 rect[4];
     f32 pos[2];
     f32 v8[2];
     f32 s60, s64, s68, s6c;
@@ -125,8 +124,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
         case 9:
             break;
         default:
-            fn_801F31C4(p, rect);
-            fn_802397B4(rect, *(void**)(p + 4), *(s32*)(p + 0x198));
+            drawRect2(p);
             break;
         }
     }
