@@ -699,12 +699,43 @@ static inline void tennLaunchBall(Tenn* p, Tenn* o) {
     *(JGeometry::TVec3<f32>*)((char*)o + 0x3c) = vel;
 }
 
-static inline f32 tennRandom(void) {
-    char* game = lbl_8053AAF8;
+static inline u8 tennShowMessage(s32 player, s32 msg, JGeometry::TVec3<f32> pos, s32 room, s32 handle, s32 flags) {
+    return fn_8038AD24(player, msg, handle, room, pos, flags);
+}
+
+static inline void tennServeBall(Tenn* p) {
+    s32 id = TENN(0x320);
+    if (id >= 0) {
+        Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+        if (o != 0) {
+            tennLaunchBall(p, o);
+        }
+    }
+    TENN(0x33c) = lbl_8053E578;
+    TENN(0x24c) = 1;
+    TENN(0x248) = 0;
+    TENN(0x238) = 0;
+    TENN(0x324) = lbl_8053E57C;
+    TENN(0x328) = lbl_8053E580;
+    TENN(0x32c) = lbl_8053E584;
+    if (TENN(0x254) != 0) {
+        fn_8013CC50(TENN(0x4), &TENN(0xc), 300, 0, 1, 0, 0, 1, TENN(0x324));
+    }
+}
+
+static inline f32 gameRandomUnit(char* game) {
     u32 bits;
     *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_8053E4FC;
+}
+
+static inline f32 gameRandom(char* game) {
+    return gameRandomUnit(game);
+}
+
+static inline f32 tennRandom(void) {
+    return gameRandom(lbl_8053AAF8);
 }
 
 static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
@@ -827,7 +858,7 @@ extern "C" void fn_801A17B8(void* this_) {
         if (!fn_802300EC(TENN(0x278))) break;
         msg = 0x352;
         if (TENN(0x270) == 1) msg = 0x371;
-        if (tennStartMessage(TENN(0x278), msg, TENN(0x198), TENN(0x4), pos, 0x100)) {
+        if (tennStartMessage(TENN(0x278), msg, TENN(0x4), TENN(0x198), pos, 0x100)) {
             TENN(0x230) = 2;
         }
         break;
@@ -928,21 +959,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 if (id >= 0) {
                     Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
                     if (o != 0) {
-                        JGeometry::TVec3<f32> vel;
-                        u16 ang;
-                        vel.zero();
-                        if (o->field_0x264 >= 4) {
-                            o->field_0x264 = TENN(0x268);
-                        }
-                        lbl_8053A0F8 = lbl_8053E570 * (f32)TENN(0x254) + lbl_8053E4F8;
-                        if (lbl_8053A0F8 > lbl_8053E574) {
-                            lbl_8053A0F8 = lbl_8053E574;
-                        }
-                        fn_801F0E34(p, 0x40091, 0);
-                        fn_801EEC98(p, TENN(0x198), (s16*)&ang, 0, 0, 0, o->field_0x264, 2);
-                        vel.x = lbl_8053A0F8 * JMath::sincosTable_.sinShort(ang);
-                        vel.y = lbl_8053A0F8 * JMath::sincosTable_.cosShort(ang);
-                        *(JGeometry::TVec3<f32>*)((char*)o + 0x3c) = vel;
+                        tennLaunchBall(p, o);
                     }
                 }
                 TENN(0x33c) = lbl_8053E578;
@@ -959,13 +976,15 @@ extern "C" void fn_801A17B8(void* this_) {
         } else if (TENN(0x258) == 0) {
             f32 dx;
             f32 dy;
+            f32 len;
             s32 id = TENN(0x320);
             if (id < 0) break;
             Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
             if (o == 0) break;
             dx = o->field_0xc - o->field_0xc;
             dy = o->field_0xc - o->field_0x10;
-            if (std::sqrtf(dx * dx + dy * dy) > lbl_8053E588) {
+            len = std::sqrtf(dx * dx + dy * dy);
+            if (len > lbl_8053E588) {
                 lbl_8053ABC4 = 1;
             }
         } else {
@@ -1018,7 +1037,7 @@ extern "C" void fn_801A17B8(void* this_) {
     case 7:
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
         if (fn_8022FD8C(TENN(0x198)) == 0) {
-            tennStartMessage(0, 0x356, TENN(0x198), TENN(0x4), pos, 0x102);
+            tennStartMessage(0, 0x356, TENN(0x4), TENN(0x198), pos, 0x102);
             TENN(0x23c) = 0;
             TENN(0x230) = 8;
         }
@@ -1123,8 +1142,7 @@ extern "C" void fn_801A17B8(void* this_) {
             TENN(0x230) = 10;
         }
         break;
-    case 10: {
-        s32 rupees;
+    case 10:
         fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), at);
         if (TENN(0x258) == 0) {
             j = 0;
@@ -1148,14 +1166,14 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         fn_801F6884(fn_801F856C());
         j = 0;
-        rupees = TENN(0x26c) * 40;
-        if (rupees > 9999) {
-            rupees = 9999;
+        i = TENN(0x26c) * 40;
+        if (i > 9999) {
+            i = 9999;
         }
-        while (rupees > 0 && j < 200) {
+        while (i > 0 && j < 200) {
             s32 kind = (s32)(lbl_8053E590 * tennRandom());
-            if (rupees >= lbl_804A2BD0[kind]) {
-                rupees -= lbl_804A2BD0[kind];
+            if (i >= lbl_804A2BD0[kind]) {
+                i -= lbl_804A2BD0[kind];
                 s32 rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
                 if (rupy >= 0) {
                     char* o = (char*)fn_801F666C(fn_801F856C(), rupy);
@@ -1173,7 +1191,6 @@ extern "C" void fn_801A17B8(void* this_) {
         ((Actor*)p)->v10(0xff, 1);
         TENN(0x230) = 0xb;
         break;
-    }
     case 0xb:
         if (TENN(0x258) != 0 && TENN(0x23c) == 0 && p->emitters[0] != 0) {
             void* manager = *(void**)(fn_8013C824() + 0xc);
@@ -1185,7 +1202,7 @@ extern "C" void fn_801A17B8(void* this_) {
         TENN(0x278) = fn_8022FD8C(TENN(0x198));
         if (TENN(0x278) < 0) break;
         if (!fn_802300EC(TENN(0x278))) break;
-        if (tennStartMessage(TENN(0x278), 0x35c, TENN(0x198), TENN(0x4), pos, 0x100)) {
+        if (tennStartMessage(TENN(0x278), 0x35c, TENN(0x4), TENN(0x198), pos, 0x100)) {
             TENN(0x230) = 0xc;
         }
         break;
