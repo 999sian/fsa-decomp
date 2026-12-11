@@ -68,8 +68,9 @@ static inline void calcSeq2(AnmSeqCtrl* __restrict this_) {
     int start = 0;
     s32 idx = start;
     for (; e->mFrame >= 0; e++, idx++) {
+        s32 duration = e->_2;
         const f32 prev = static_cast<f32>(start);
-        start += e->_2;
+        start += duration;
         if (prev <= frame && frame < (f32)start) {
             this_->_10 = clampSeq(this_, e->mFrame);
             this_->_1C = idx;
@@ -105,7 +106,7 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
             this_->_20 = 0;
         } else {
             this_->mCtrl.update();
-            calcSeq(this_);
+            calcSeq2(this_);
         }
     }
 }
