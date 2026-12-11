@@ -284,9 +284,6 @@ extern "C" char* fn_801F666C(void* list, s32 id);
 extern "C" s32 fn_802265FC(void* pos, s32 room);
 extern "C" u8 fn_801F6758(void* pos, f32 range, s32 room);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
-static inline char* wnwnGetActor(s32 id) {
-    return fn_801F666C(fn_801F856C(), id);
-}
 static inline bool wnwnActorInSameRoom(char* this_, s32 id) {
     if (id >= 0) {
         char* a = fn_801F666C(fn_801F856C(), id);
