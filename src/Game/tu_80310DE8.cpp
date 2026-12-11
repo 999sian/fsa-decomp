@@ -77,7 +77,6 @@ extern "C" void fn_80310F50(void* this_, s32 p2, s32 p3, s32 p4) {
 }
 
 extern "C" void fn_80310FC8(u8* this_) {
-    u8* base = (u8*)lbl_80471438;
     if (*(s32*)(this_ + 0x230) >= 2) {
         Vec saved;
         JGeometry::setTVec3f((f32*)(this_ + 0xc), (f32*)&saved);
@@ -90,11 +89,11 @@ extern "C" void fn_80310FC8(u8* this_) {
         if (*(s32*)(this_ + 0x238) == 4) {
             PSMTXScale(mtx, lbl_80541798, lbl_80541798, lbl_80541798);
             rec.w18 = mtx;
-            fn_801F06F0(this_, base + 0x28, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            fn_801F06F0(this_, (void*)lbl_80471460, 0x45a, rec.ids, -1, lbl_8054179C, lbl_8054179C);
             fn_803075AC(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, 0x11, 1, 2, -1, 1, 0, 0);
         } else {
-            fn_801F06F0(this_, base + 0x3c, ((s32*)(base + 0x14))[*(s32*)(this_ + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
-            fn_803075AC(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, ((s32*)(base + 0x14))[*(s32*)(this_ + 0x238)], 0, 2, -1, 1, 0, 0);
+            fn_801F06F0(this_, (void*)lbl_80471474, lbl_8047144C[*(s32*)(this_ + 0x238)], rec.ids, -1, lbl_8054179C, lbl_8054179C);
+            fn_803075AC(*(void**)(this_ + 0x198), *(void**)(this_ + 4), this_ + 0xc, lbl_8047144C[*(s32*)(this_ + 0x238)], 0, 2, -1, 1, 0, 0);
         }
         JGeometry::setTVec3f((f32*)&saved, (f32*)(this_ + 0xc));
     }
