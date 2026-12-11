@@ -76,30 +76,38 @@ extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802303FC(s32 idx, Vec* v, s32 a);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern "C" s32 fn_80130370(u8* p) {
+    s32 ret;
+    bool a;
+    bool b;
+    s32 i;
+    s32 quad;
     u8* actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x238));
     if (actor == NULL) {
         return 0;
     }
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(actor + 0xc);
-    s32 ret = 1;
-    s32 i = 0;
-    pos.y = pos.y + lbl_8053CC7C;
+    ret = 1;
     pos.x = pos.x + lbl_8053CC78;
-    pos.x = pos.x + lbl_8053CC80;
-    for (; i < 4; i++) {
+    pos.y = pos.y + lbl_8053CC7C;
+    for (i = 0; i < 4; i++) {
+        pos.x = pos.x + lbl_8053CC80;
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
-        s32 raw = (s32)(JMath::atanTable_.atan2_(pos.x - v.x, pos.y - v.y) * lbl_8053CC84);
-        u16 angle = (u16)raw;
-        s32 quad = ClassifyBamAngleToQuadrant(angle);
-        bool a = true;
-        bool b = true;
-        if (fn_801CD950(&v.x, pos.x, JMath::sincosTable_.mTable[angle >> 5].first)) {
+        f32 rad = JMath::atanTable_.atan2_(pos.x - v.x, pos.y - v.y);
+        u16 angle = (s32)(rad * lbl_8053CC84);
+        quad = ClassifyBamAngleToQuadrant(angle);
+        f32 s = JMath::sincosTable_.sinShort(angle);
+        f32 c = JMath::sincosTable_.cosShort(angle);
+        if (fn_801CD950(&v.x, pos.x, s)) {
             ret = 0;
             a = false;
+        } else {
+            a = true;
         }
-        if (fn_801CD950(&v.y, pos.y, JMath::sincosTable_.mTable[angle >> 5].second)) {
+        if (fn_801CD950(&v.y, pos.y, c)) {
             ret = 0;
             b = false;
+        } else {
+            b = true;
         }
         fn_80230BF4(i, quad);
         if (a && b) {
