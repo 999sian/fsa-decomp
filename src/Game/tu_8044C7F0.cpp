@@ -795,13 +795,15 @@ extern "C" void* fn_8044F664(void) {
     return (void*)9;
 }
 
+inline u64 getTag(u64* table, int index) { return table[index]; }
+
 extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
     u8 done;
-    s16 delay;
-    s16 speed;
-    s16 step;
+    int delay;
+    int speed;
+    int step;
     f32 f;
     *(s32*)(self + 0x184) = 9;
     data = &lbl_80490FC8;
