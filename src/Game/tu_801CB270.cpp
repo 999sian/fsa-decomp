@@ -397,7 +397,10 @@ static inline bool equals2(const f32* a, const f32* b) {
 }
 
 static inline void lerpTo(f32* from, f32 to, f32 t) {
-    *from = *from + (t > lbl_8053EF60 ? lbl_8053EF60 : t) * (to - *from);
+    if (t > lbl_8053EF60) {
+        t = lbl_8053EF60;
+    }
+    *from = *from + t * (to - *from);
 }
 
 extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
