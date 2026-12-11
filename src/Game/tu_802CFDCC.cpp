@@ -352,85 +352,45 @@ extern "C" const f32 lbl_80540E9C;
 extern "C" const f32 lbl_80540EA0;
 extern "C" const f32 lbl_80540EA4;
 extern "C" void fn_802D06BC(Actor* p) {
-    s32 neg = -1;
-    u8* b = (u8*)p;
-    s32 i;
+    CFActor* self = (CFActor*)p;
 
-    for (i = 8; i > 0; i--) {
-        *(s32*)(b + 0x274) = neg;
-        *(s32*)(b + 0x278) = neg;
-        *(s32*)(b + 0x27c) = neg;
-        *(s32*)(b + 0x280) = neg;
-        *(s32*)(b + 0x284) = neg;
-        *(s32*)(b + 0x288) = neg;
-        *(s32*)(b + 0x28c) = neg;
-        *(s32*)(b + 0x290) = neg;
-        *(s32*)(b + 0x294) = neg;
-        *(s32*)(b + 0x298) = neg;
-        *(s32*)(b + 0x29c) = neg;
-        *(s32*)(b + 0x2a0) = neg;
-        *(s32*)(b + 0x2a4) = neg;
-        *(s32*)(b + 0x2a8) = neg;
-        *(s32*)(b + 0x2ac) = neg;
-        *(s32*)(b + 0x2b0) = neg;
-        *(s32*)(b + 0x2b4) = neg;
-        *(s32*)(b + 0x2b8) = neg;
-        *(s32*)(b + 0x2bc) = neg;
-        *(s32*)(b + 0x2c0) = neg;
-        *(s32*)(b + 0x2c4) = neg;
-        *(s32*)(b + 0x2c8) = neg;
-        *(s32*)(b + 0x2cc) = neg;
-        *(s32*)(b + 0x2d0) = neg;
-        *(s32*)(b + 0x2d4) = neg;
-        *(s32*)(b + 0x2d8) = neg;
-        *(s32*)(b + 0x2dc) = neg;
-        *(s32*)(b + 0x2e0) = neg;
-        *(s32*)(b + 0x2e4) = neg;
-        *(s32*)(b + 0x2e8) = neg;
-        *(s32*)(b + 0x2ec) = neg;
-        *(s32*)(b + 0x2f0) = neg;
-        b += 0x80;
+    for (int i = 0; i < 256; i++) {
+        self->field_274[i] = -1;
     }
     p->field_60 = lbl_80540E9C;
     p->field_64 = lbl_80540E9C;
     p->field_68 = lbl_80540EA0;
     p->field_6C = lbl_80540EA0;
-    *(s32*)((u8*)p + 0x234) = (p->field_90 >> 22) & 0x1f;
-    *(s32*)((u8*)p + 0x238) = (p->field_90 >> 17) & 0x1f;
-    *(s32*)((u8*)p + 0x23c) = (p->field_90 >> 12) & 0x1f;
-    *(s32*)((u8*)p + 0x24c) = ((p->field_90 >> 7) & 0x1f) * 30;
-    if (*(s32*)((u8*)p + 0x24c) == 0) {
-        *(s32*)((u8*)p + 0x24c) = 10;
+    self->field_234[0] = (p->field_90 >> 22) & 0x1f;
+    self->field_234[1] = (p->field_90 >> 17) & 0x1f;
+    self->field_234[2] = (p->field_90 >> 12) & 0x1f;
+    self->field_24c = ((p->field_90 >> 7) & 0x1f) * 30;
+    if (self->field_24c == 0) {
+        self->field_24c = 10;
     }
-    *(s32*)((u8*)p + 0x248) = 1;
-    *(s32*)((u8*)p + 0x244) = p->field_90 & 0x7f;
-    if (*(s32*)((u8*)p + 0x244) == 0) {
-        *(s32*)((u8*)p + 0x244) = 0x100;
+    self->field_248 = 1;
+    self->field_244 = p->field_90 & 0x7f;
+    if (self->field_244 == 0) {
+        self->field_244 = 0x100;
     }
-    *(s32*)((u8*)p + 0x240) = 0;
-    *(s32*)((u8*)p + 0x250) = p->field_90 >> 27;
-    *(s32*)((u8*)p + 0x230) = 0;
-    *(s32*)((u8*)p + 0x264) = 3;
-    *(s32*)((u8*)p + 0x268) = 0;
-    *(s32*)((u8*)p + 0x674) = 0;
-    *(u8*)((u8*)p + 0x26c) = 1;
-    if (*(s32*)((u8*)p + 0x234) == 10 || *(s32*)((u8*)p + 0x234) == 0x11 || *(s32*)((u8*)p + 0x234) == 0x13 ||
-        (u32)(*(s32*)((u8*)p + 0x234) - 0xb) <= 2 || *(s32*)((u8*)p + 0x234) == 0xf || *(s32*)((u8*)p + 0x234) == 0xe) {
-        *(u8*)((u8*)p + 0x26c) = 0;
+    self->field_240 = 0;
+    self->field_250 = p->field_90 >> 27;
+    self->field_230 = 0;
+    self->field_264 = 3;
+    self->field_268 = 0;
+    self->field_674 = 0;
+    *(u8*)&self->field_26c = 1;
+    for (int j = 0; j < 3; j++) {
+        s32 kind = self->field_234[j];
+        if (kind == 10 || kind == 0x11 || kind == 0x13 || (u32)(kind - 0xb) <= 2 || kind == 0xf || kind == 0xe) {
+            *(u8*)&self->field_26c = 0;
+        }
     }
-    if (*(s32*)((u8*)p + 0x238) == 10 || *(s32*)((u8*)p + 0x238) == 0x11 || *(s32*)((u8*)p + 0x238) == 0x13 ||
-        (u32)(*(s32*)((u8*)p + 0x238) - 0xb) <= 2 || *(s32*)((u8*)p + 0x238) == 0xf || *(s32*)((u8*)p + 0x238) == 0xe) {
-        *(u8*)((u8*)p + 0x26c) = 0;
-    }
-    if (*(s32*)((u8*)p + 0x23c) == 10 || *(s32*)((u8*)p + 0x23c) == 0x11 || *(s32*)((u8*)p + 0x23c) == 0x13 ||
-        (u32)(*(s32*)((u8*)p + 0x23c) - 0xb) <= 2 || *(s32*)((u8*)p + 0x23c) == 0xf || *(s32*)((u8*)p + 0x23c) == 0xe) {
-        *(u8*)((u8*)p + 0x26c) = 0;
-    }
-    *(f32*)((u8*)p + 0x270) = lbl_80540E8C;
-    *(s32*)((u8*)p + 0x254) = 0;
-    *(f32*)((u8*)p + 0x258) = lbl_80540E7C + p->field_0C.x;
-    *(f32*)((u8*)p + 0x25c) = lbl_80540EA4 + p->field_0C.y;
-    *(f32*)((u8*)p + 0x260) = p->field_0C.z;
+    self->field_270 = lbl_80540E8C;
+    self->field_254 = 0;
+    self->field_258.x = lbl_80540E7C + p->field_0C.x;
+    self->field_258.y = lbl_80540EA4 + p->field_0C.y;
+    self->field_258.z = p->field_0C.z;
 }
 
 
