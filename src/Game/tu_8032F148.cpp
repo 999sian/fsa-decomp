@@ -31,8 +31,8 @@ struct RoomMgr131DF { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 m
 extern float lbl_80541E98;
 extern const float lbl_80541E9C;
 extern const float lbl_80541EBC;
-extern float lbl_80541ECC;
-extern float lbl_80541EE4;
+extern const float lbl_80541ECC;
+extern const float lbl_80541EE4;
 extern float lbl_80541EFC;
 extern float lbl_80541F10;
 extern "C" u8 fn_8023F264(s32);
