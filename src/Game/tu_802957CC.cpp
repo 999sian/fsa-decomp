@@ -819,17 +819,8 @@ static inline u8 houseIsClear(char* self) {
     f32 y1 = *(f32*)(self + 0x6c) + *(f32*)(self + 0x10);
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if (*(s32*)(self + 4) == fn_8023DE58(i)) {
-                f32* p = (f32*)fn_8023E724(i);
-                bool in = false;
-                if (p[0] >= x0 && p[1] >= y0 && p[0] < x1 && p[1] < y1) {
-                    in = true;
-                }
-                if (in == true) {
-                    return 0;
-                }
-            }
-            if (fn_8023DE58(i) == HouseDestination(self)) {
+            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)fn_8023E724(i), x0, y0, x1, y1) == true) ||
+                houseLeadsTo(self, i)) {
                 return 0;
             }
         }
