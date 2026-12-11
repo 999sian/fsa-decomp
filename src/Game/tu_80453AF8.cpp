@@ -355,7 +355,7 @@ extern "C" void fn_80454A6C(void* this_) {
     self->selected = 0;
     self->state = 2;
     self->field20 = 0;
-    (*(FsaVt80454A6C**)((u8*)self->backdrop + 0x4))->v7(0);
+    (*(J2DPane**)((u8*)self->backdrop + 0x4))->setAlpha(0);
     *(s16*)((u8*)self->backdrop + 0x26) = 0;
     fn_80402E08(self->panel, lbl_80543E44, lbl_80543E40);
     *(s16*)((u8*)self->panel + 0x22) = 0;
