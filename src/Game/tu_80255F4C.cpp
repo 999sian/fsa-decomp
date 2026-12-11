@@ -112,10 +112,9 @@ static inline void movePlayers(Actor* a, int count) {
                     v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *fn_8023E724(i);
                     v.z = 0.0f;
                     f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
-                    s32 ang = (s32)(angle * 10430.378f);
-                    const f32 squareX = v.x * v.x;
-                    const f32 squareY = v.y * v.y;
-                    f32 len = JGeometry::TUtilf::sqrt(squareX + squareY);
+                    angle *= 10430.378f;
+                    s32 ang = (s32)angle;
+                    f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
                     ang -= 0x40;
                     const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
                     const f32 cosine = trig[1];
