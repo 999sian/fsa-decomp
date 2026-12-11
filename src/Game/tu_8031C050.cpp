@@ -441,18 +441,6 @@ inline bool actorVecEpsilonEquals2(const JGeometry::TVec3<f32>& a, const JGeomet
     return equal;
 }
 
-inline bool actorVecEpsilonEquals(const JGeometry::TVec3<f32>& a, const JGeometry::TVec3<f32>& b, f32 eps) {
-    bool equal = false;
-    bool equalXY = false;
-    if (JGeometry::TUtil<f32>::epsilonEquals(a.x, b.x, eps) && JGeometry::TUtil<f32>::epsilonEquals(a.y, b.y, eps)) {
-        equalXY = true;
-    }
-    if (equalXY && JGeometry::TUtil<f32>::epsilonEquals(a.z, b.z, eps)) {
-        equal = true;
-    }
-    return equal;
-}
-
 extern "C" void fn_8031C598(Actor* p) {
     u8* self = (u8*)p;
     bool found;
