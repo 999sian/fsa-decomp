@@ -150,7 +150,7 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
 }
 
 extern "C" void fn_801D1D60(AnmSeqCtrl* this_) {
-    setSeqFrameN(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
+    setSeqFrame(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
 }
 
 static inline void calcSeq3(AnmSeqCtrl* __restrict this_) {
