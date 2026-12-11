@@ -186,8 +186,7 @@ extern "C" void fn_80434724(char* this_) {
         (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(120);
         (*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL)->setAlpha(70);
         (*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL)->setAlpha(70);
-        char* p = (char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613032);
-        *(f32*)(this_ + 0x40) = lbl_80543BC8 * ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x4c) * scale);
+        *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getWidth() - *(f32*)(this_ + 0x4c) * scale) * lbl_80543BC8;
         *(f32*)(this_ + 0x3c) = lbl_80543BD8;
         *(f32*)(this_ + 0x44) = lbl_80543BD8;
         if (*(u8*)(this_ + 0x6c) == 1) {
