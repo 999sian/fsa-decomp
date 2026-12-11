@@ -774,4 +774,4 @@ extern "C" void fn_8031DD28(Actor* p) {
         *(u8*)(self + 0x194) = 1;
     }
 }
-
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
