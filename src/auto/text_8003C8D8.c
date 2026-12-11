@@ -328,6 +328,14 @@ extern "C" void* sInstance__33JASGlobalInstance__12JAUSoundInfo;
 extern "C" void* __vt__10JAIAudible[];
 extern "C" void fn_8003B0B0(float* v);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, unsigned long size, unsigned long n);
+static inline void JAIAudibleChannel_init(char* c) {
+    *(f32*)(c + 0x0) = lbl_8053B2CC;
+    *(f32*)(c + 0x8) = lbl_8053B2CC;
+    *(f32*)(c + 0x4) = lbl_8053B2C8;
+    *(f32*)(c + 0xc) = lbl_8053B2D4;
+    *(f32*)(c + 0x10) = lbl_8053B2C8;
+}
+
 static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
     int i;
     *(s32*)(p + 0x10) = -1;
