@@ -287,10 +287,6 @@ inline void rasnScroll(JGeometry::TVec2<f32> pt) {
     fn_802D9FF4(fn_802D6A9C(), x, y);
 }
 
-inline void rasnScrollTo(f32 x, f32 y) {
-    rasnScroll(JGeometry::TVec2<f32>(x, y));
-}
-
 extern "C" void fn_8028E1EC(u8* this_) {
     s32 i;
     s32 count;
