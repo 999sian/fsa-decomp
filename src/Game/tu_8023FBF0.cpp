@@ -735,8 +735,8 @@ inline s32 linkRank(char* p) {
 inline s32 linkRankOwner(char* p) {
     s32 c;
     s32 i;
-    s32 linked;
     s32 n;
+    s32 linked;
     linked = S32(p, 0xd60);
     if (linked < 0) {
         return 0;
@@ -1091,7 +1091,8 @@ BOOL fn_80240670(char* p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        return linkIdx(p) != linkRank(p);
+        s32 v = linkIdx(p);
+        return v != linkRankOwner(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
@@ -2902,22 +2903,21 @@ inline s32 getMode2R(char* p, s32& me) {
     }
     return S32(p, 0x120c);
 }
+#pragma opt_lifetimes off
 BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
+    s32 v;
     if (S32(p, 0x1240) != 0) {
         return 0;
     }
-    if (anim == 0xe8) {
-        s32 v;
-        if (getMode2(p) == 4) {
-            v = linkIdx(p);
-            if (v != linkRank2(p)) {
-                S16(p, 0x450) = 0x1c5;
-                goto done;
-            }
+    if (anim == 0xe8 && getMode2R(p, v) == 4) {
+        v = linkIdx(p);
+        if (v != linkRank2(p)) {
+            S16(p, 0x450) = 0x1c5;
+            goto done;
         }
     }
     if (anim >= 0) {
-        S16(p, 0x450) = (s16)anim;
+        S16(p, 0x450) = anim;
     }
 done:
     U8(p, 0xca2) = flag;
