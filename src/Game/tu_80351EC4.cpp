@@ -32,6 +32,15 @@ extern "C" bool fn_802D800C(char* p, s32 bit);
 extern "C" void fn_8030C058(void* a, void* b);
 extern "C" void* fn_80204638(void);
 extern f32 lbl_80542680;
+
+static inline bool inArea(char* a, char* p) {
+    bool in = false;
+    if (*(f32*)(a + 0xc) >= *(f32*)(p + 0x240) && *(f32*)(a + 0x10) >= *(f32*)(p + 0x244) &&
+        *(f32*)(a + 0xc) < *(f32*)(p + 0x248) && *(f32*)(a + 0x10) < *(f32*)(p + 0x24c)) {
+        in = true;
+    }
+    return in;
+}
 extern "C" void fn_80351F28(char* p) {
     s32 id;
     char* actor;
