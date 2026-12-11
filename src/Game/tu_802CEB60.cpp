@@ -397,5 +397,5 @@ extern "C" void fn_802CFABC(char* p) {
     }
 }
 
-void fn_802CFBA8(void) {}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
