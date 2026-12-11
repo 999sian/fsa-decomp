@@ -272,26 +272,6 @@ static inline f32 dgtlRandom() {
     return *(f32*)&bits - lbl_8053D0B4;
 }
 
-static inline f32 dgtlRandomRange(f32 range) {
-    return range * dgtlRandom();
-}
-
-static inline s32 dgtlRandomInt(s32 n) {
-    f32 r = dgtlRandom();
-    return (s32)(r * (f32)n);
-}
-
-static inline f32 dgtlRandomBits() {
-    u8* g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    return *(f32*)&bits;
-}
-
-static inline s32 dgtlFindActors(s32 room, char** out) {
-    return fn_801F7818(fn_801F856C(), 0x4447544c, room, out, -1);
-}
-
 static inline s32 dgtlIndexFromAngle(u16 angle) {
     s32 index = 0;
     if (angle > 0xf000 || angle <= 0x1000) index = 0;
