@@ -141,11 +141,19 @@ struct GoalBox {
     f32 x1;
     f32 y1;
 
+    GoalBox() {}
     GoalBox(const GoalBox& o) {
         x0 = o.x0;
         y0 = o.y0;
         x1 = o.x1;
         y1 = o.y1;
+    }
+    GoalBox& operator=(const GoalBox& o) {
+        x0 = o.x0;
+        y0 = o.y0;
+        x1 = o.x1;
+        y1 = o.y1;
+        return *this;
     }
     void add(f32 x, f32 y) {
         x0 += x;
@@ -209,8 +217,465 @@ struct Goal {
     s32 mFairyTimer;                 // 0x31c
 };
 
-void fn_802A4A4C(void)
-{
+extern "C" u8* fn_801F856C(void);
+extern "C" JPABaseEmitter* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 fn_801CD664(s32);
+extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
+extern "C" u8* fn_801F666C(void* mgr, s32 id);
+extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void fn_802D7970(void* mgr, s32 a);
+extern "C" u8 fn_80138A30(void* game);
+extern "C" s32 fn_8022EA0C(s32 i);
+extern "C" u8 fn_8023B0F4(s32 player, GoalBox* box, s32 room, s32 a, f32 f);
+extern "C" s32 fn_8023AF14(GoalBox* box, s32 room, f32 f, s32 a);
+extern "C" u8 fn_8023077C(void);
+extern "C" void fn_802382D0(s32, s32);
+extern "C" void fn_80230498(s32 i, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void fn_801365C8(void* game, s32 a);
+extern "C" void fn_801367E0(void* game, s32 a);
+extern "C" void fn_8023EE28(s32 i);
+extern "C" u8 fn_802300EC(s32 i);
+extern "C" void fn_80230AD4(s32 i);
+extern "C" void fn_80230FD0(s32 player, s32 id);
+extern "C" s32 fn_80133B58(void);
+extern "C" u8 fn_80230188(s32 i);
+extern "C" void fn_8043D67C(void*, s32, s32, s32);
+extern "C" u8* lbl_8053AED0;
+extern "C" void* lbl_8053AF80;
+extern "C" u8 lbl_80529DEC[];
+extern "C" void fn_802A4A4C(Goal* this_) {
+    JGeometry::TVec3f pos;
+    s32 i;
+    s32 j;
+
+    switch (this_->mState) {
+    case 0:
+        switch (this_->mMode) {
+        case 0:
+            if (fn_801F856C()[0x305c] == 1) {
+                pos.z = this_->mPos.z;
+                for (i = 0; i < 4; i++) {
+                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                    this_->mIdleDelay = 60;
+                    this_->mIdleOn = 0;
+                }
+                this_->mTimer = 10;
+                this_->mState = 1;
+            }
+            break;
+        case 1:
+            if (this_->v34()) {
+                pos.z = this_->mPos.z;
+                for (i = 0; i < 4; i++) {
+                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                    this_->mIdleDelay = 60;
+                    this_->mIdleOn = 0;
+                }
+                this_->mTimer = 10;
+                this_->mState = 1;
+            }
+            break;
+        case 2:
+            pos.z = this_->mPos.z;
+            for (i = 0; i < 4; i++) {
+                pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                this_->mIdleDelay = 60;
+                this_->mIdleOn = 0;
+            }
+            this_->mTimer = 10;
+            this_->mState = 1;
+            break;
+        }
+        break;
+    case 1:
+        this_->v54();
+        this_->mTimer--;
+        if (this_->mTimer == 0) {
+            if (this_->mDrop != 0 && lbl_8053AAF8[0x7e] == 1) {
+                s32 r = fn_801CD664(100);
+                u32 tag = 'CRTL';
+                s32 param = 0;
+                if (r < 33) {
+                    tag = 'RUPY';
+                    param = 0x1c0007;
+                } else if (r < 66) {
+                    tag = 'HBMB';
+                    param = 9;
+                }
+                JGeometry::TVec3f dropPos(this_->mPos.x + sGoalDropX[this_->mType],
+                                          this_->mPos.y + sGoalDropY[this_->mType], 300.0f + this_->mPos.z);
+                s32 id = fn_801F8544(fn_801F856C(), tag, this_->mRoom, &dropPos, param);
+                if (tag == 'HBMB') {
+                    u8* bomb = fn_801F666C(fn_801F856C(), id);
+                    if (bomb != NULL) {
+                        *(JGeometry::TVec3f*)(bomb + 0x3c) = JGeometry::TVec3f(0.0f, 0.0f, -0.1f);
+                    }
+                }
+            }
+            fn_802D8050(fn_802D6A9C(), this_->mSwitch, 1, 0xff);
+            this_->mState = 2;
+            this_->mFairyTimer = 230;
+            this_->mTimer = 300;
+        }
+        break;
+    case 2:
+        this_->v54();
+        this_->mTimer--;
+        if (this_->mTimer == 0) {
+            this_->mState = 3;
+        }
+        break;
+    case 3: {
+        this_->v54();
+        u8 count = 0;
+        pos.z = this_->mPos.z;
+        if (lbl_8053AAF8[0x7e] == 1) {
+            u8 num = fn_80138A30(lbl_8053AAF8);
+            u8 found[4];
+            s32 k;
+            for (i = 0; i < 4; i++) {
+                found[i] = 0;
+            }
+            for (i = 0; i < 4; i++) {
+                GoalBox box(this_->mBox);
+                box.add(this_->mPos.x + (f32)sGoalOffsX[this_->mType][i],
+                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][i]);
+                this_->mPlayer[i] = -1;
+                for (j = 0; j < num; j++) {
+                    if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
+                        this_->mPlayer[i] = fn_8022EA0C(j);
+                        found[fn_8022EA0C(j)] = 1;
+                        this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                        this_->mPlayerPos[i].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                        this_->mPlayerPos[i].z = 0.0f;
+                        count++;
+                        break;
+                    }
+                }
+            }
+            if (num == count && fn_8023077C()) {
+                k = 0;
+                for (i = 0; i < 4; i++) {
+                    if (found[i] == 0) {
+                        for (; k < 4; k++) {
+                            if (this_->mPlayer[k] < 0) {
+                                break;
+                            }
+                        }
+                        this_->mPlayer[k] = i;
+                        this_->mPlayerPos[k].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][k];
+                        this_->mPlayerPos[k].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][k];
+                        this_->mPlayerPos[k].z = this_->mPos.z;
+                        k++;
+                    }
+                }
+                for (i = 0; i < 4; i++) {
+                    s32 player = this_->mPlayer[i];
+                    u32 bit = lbl_8053AAF8[0x82] & (u8)(1 << player);
+                    if (((-bit | bit) >> 31) == 1) {
+                        fn_802382D0(player, 0);
+                    }
+                    fn_80230498(this_->mPlayer[i], &this_->mPlayerPos[i], 0x3e, 0xff, -0x80, -0x80, 1);
+                }
+                this_->mStep = 0;
+                this_->mTimer = 400;
+                this_->mState = 4;
+                lbl_8053AED0[0xdc] |= 0x10;
+                fn_802D7970(fn_802D6A9C(), 30);
+                fn_80458FF0(lbl_8053AF80, 0x1000001, 1, 0);
+                fn_801365C8(lbl_8053AAF8, 0);
+                pos.z = this_->mPos.z;
+                for (i = 0; i < 4; i++) {
+                    if (this_->mIdleEmitA[i] != NULL) {
+                        this_->mIdleEmitA[i]->becomeInvalidEmitter();
+                        this_->mIdleEmitA[i] = NULL;
+                    }
+                    if (this_->mIdleEmitB[i] != NULL) {
+                        this_->mIdleEmitB[i]->becomeInvalidEmitter();
+                        this_->mIdleEmitB[i] = NULL;
+                    }
+                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    this_->mRingEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
+                    this_->mRingEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
+                    this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
+                    fn_8023EE28(i);
+                }
+                s32 n = *(s32*)(fn_801F856C() + 0x1008);
+                for (i = 0; i < n; i++) {
+                    u8* actor = ((u8**)(fn_801F856C() + 8))[i];
+                    if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
+                        actor[0x11c] = 0;
+                    }
+                }
+                this_->mFadeDelay = 10;
+                this_->mFadeAlpha = 0xff;
+            }
+        } else {
+            for (i = 0; i < 4; i++) {
+                GoalBox box(this_->mBox);
+                box.add(this_->mPos.x + (f32)sGoalOffsX[this_->mType][i],
+                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][i]);
+                this_->mPlayer[i] = fn_8023AF14(&box, this_->mRoom, 0.0f, 0);
+                if (this_->mPlayer[i] == fn_8022EA0C(0)) {
+                    this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+                    this_->mPlayerPos[i].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    this_->mPlayerPos[i].z = 0.0f;
+                    u8 slot = i;
+                    fn_802382D0(this_->mPlayer[i], 0);
+                    u8 ready = 0;
+                    for (i = 0; i < 4; i++) {
+                        if (fn_802300EC(i) == 1) {
+                            ready++;
+                        }
+                    }
+                    if (ready == 4) {
+                        s32 next = 0;
+                        for (j = 0; j < 4; j++) {
+                            if (next == this_->mPlayer[slot]) {
+                                next++;
+                            }
+                            if (j != slot) {
+                                this_->mPlayer[j] = next;
+                                this_->mPlayerPos[j].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][j];
+                                this_->mPlayerPos[j].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][j];
+                                this_->mPlayerPos[j].z = this_->mPos.z;
+                                next++;
+                            }
+                            fn_80230AD4(this_->mPlayer[j]);
+                            fn_80230498(this_->mPlayer[j], &this_->mPlayerPos[j], 0x3e, 0xff, -0x80, -0x80, 1);
+                        }
+                        this_->mStep = 0;
+                        this_->mTimer = 400;
+                        this_->mState = 4;
+                        lbl_8053AED0[0xdc] |= 0x10;
+                        fn_802D7970(fn_802D6A9C(), 30);
+                        fn_80458FF0(lbl_8053AF80, 0x1000001, 1, 0);
+                        fn_801365C8(lbl_8053AAF8, 0);
+                        pos.z = this_->mPos.z;
+                        for (j = 0; j < 4; j++) {
+                            if (this_->mIdleEmitA[j] != NULL) {
+                                this_->mIdleEmitA[j]->becomeInvalidEmitter();
+                                this_->mIdleEmitA[j] = NULL;
+                            }
+                            if (this_->mIdleEmitB[j] != NULL) {
+                                this_->mIdleEmitB[j]->becomeInvalidEmitter();
+                                this_->mIdleEmitB[j] = NULL;
+                            }
+                            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][j];
+                            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][j];
+                            this_->mRingEmitA[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][0], 1, -1, 0, 0, 1);
+                            this_->mRingEmitB[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][1], 1, -1, 0, 0, 1);
+                            this_->mRingEmitC[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
+                            fn_8023EE28(j);
+                        }
+                        s32 n = *(s32*)(fn_801F856C() + 0x1008);
+                        for (i = 0; i < n; i++) {
+                            u8* actor = ((u8**)(fn_801F856C() + 8))[i];
+                            if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
+                                actor[0x11c] = 0;
+                            }
+                        }
+                        this_->mFadeDelay = 10;
+                        this_->mFadeAlpha = 0xff;
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case 4:
+    case 5:
+        if (this_->mFadeDelay == 0) {
+            this_->mFadeAlpha--;
+            if (this_->mFadeAlpha != 0) {
+                for (i = 0; i < 4; i++) {
+                    if (this_->mRingEmitA[i] != NULL) {
+                        this_->mRingEmitA[i]->setGlobalAlpha(this_->mFadeAlpha);
+                    }
+                    if (this_->mRingEmitB[i] != NULL) {
+                        this_->mRingEmitB[i]->setGlobalAlpha(this_->mFadeAlpha);
+                    }
+                    if (this_->mRingEmitC[i] != NULL) {
+                        this_->mRingEmitC[i]->setGlobalAlpha(this_->mFadeAlpha);
+                    }
+                }
+            } else {
+                for (i = 0; i < 4; i++) {
+                    if (this_->mRingEmitA[i] != NULL) {
+                        this_->mRingEmitA[i]->becomeInvalidEmitter();
+                        this_->mRingEmitA[i] = NULL;
+                    }
+                    if (this_->mRingEmitB[i] != NULL) {
+                        this_->mRingEmitB[i]->becomeInvalidEmitter();
+                        this_->mRingEmitB[i] = NULL;
+                    }
+                    if (this_->mRingEmitC[i] != NULL) {
+                        this_->mRingEmitC[i]->becomeInvalidEmitter();
+                        this_->mRingEmitC[i] = NULL;
+                    }
+                }
+                this_->mState = 5;
+            }
+        } else {
+            this_->mFadeDelay--;
+        }
+        this_->mTimer--;
+        if (this_->mTimer == 0) {
+            this_->mStep++;
+            this_->mTimer = sGoalStepTimes[this_->mStep];
+            for (i = 0; i < 4; i++) {
+                if (this_->mPlayer[i] >= 0) {
+                    fn_80230498(this_->mPlayer[i], &this_->mPlayerPos[i], this_->mStep + 0xdb, 0xff, -0x80, -0x80, 1);
+                    if (this_->mStep == 1) {
+                        fn_80230FD0(this_->mPlayer[i], 0x10001);
+                    }
+                }
+            }
+            this_->mTimer = 2;
+            if (this_->mStep == 13) {
+                for (i = 0; i < 4; i++) {
+                    if (this_->mPlayer[i] >= 0) {
+                        fn_8013CC50(this_->mRoom,
+                                    &JGeometry::TVec3f(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
+                                                       this_->mPlayerPos[i].z),
+                                    1.0f, 0xcb, 1, 0, 0, 0, 1);
+                        fn_8013CC50(this_->mRoom,
+                                    &JGeometry::TVec3f(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
+                                                       this_->mPlayerPos[i].z),
+                                    1.0f, 0xcc, 1, 0, 0, 0, 1);
+                        fn_80230FD0(this_->mPlayer[i], 0x2000e);
+                    }
+                }
+                this_->mTimer = 130;
+                this_->mState = 6;
+                fn_80133B58();
+            }
+        } else if (this_->mTimer < 380 && this_->mStep == 0) {
+            for (i = 0; i < 4; i++) {
+                if (!fn_80230188(i)) {
+                    fn_80230AD4(i);
+                }
+            }
+        }
+        break;
+    case 6:
+        this_->mTimer--;
+        if (this_->mTimer == 70) {
+            for (i = 0; i < 4; i++) {
+                if (this_->mIdleEmitA[i] != NULL) {
+                    this_->mIdleEmitA[i]->becomeInvalidEmitter();
+                    this_->mIdleEmitA[i] = NULL;
+                }
+            }
+            this_->mState = 7;
+        }
+        break;
+    case 7:
+        this_->mTimer--;
+        pos.z = this_->mPos.z;
+        for (i = 0; i < 4; i++) {
+            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
+            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
+            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
+            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][3], 1, 0, 0, 0, 1);
+        }
+        this_->mFadeDelay = 30;
+        fn_80230FD0(0, 0x20023);
+        this_->mState = 8;
+        break;
+    case 8:
+    case 9:
+        this_->mFadeDelay--;
+        if (this_->mFadeDelay == 0) {
+            for (i = 0; i < 4; i++) {
+                fn_80230498(this_->mPlayer[i], &this_->mPlayerPos[i], 0x121, 0xff, -0x80, -0x80, 1);
+            }
+            this_->mState = 9;
+        }
+        this_->mTimer--;
+        if (this_->mTimer == 0) {
+            this_->mState = 10;
+            this_->mTimer = 120;
+        }
+        break;
+    case 10:
+        this_->mTimer--;
+        if (this_->mTimer == 0) {
+            fn_801367E0(lbl_8053AAF8, 10);
+        }
+        break;
+    }
+
+    if (this_->mState >= 2 && this_->mFairyCount != 0) {
+        this_->mFairyTimer--;
+        if (this_->mFairyTimer == 0) {
+            JGeometry::TVec3f fairyPos(this_->mPos.x + (f32)sGoalOffsX[this_->mType][this_->mFairySlot],
+                                       this_->mPos.y + (f32)sGoalOffsY[this_->mType][this_->mFairySlot], 0.0f);
+            fn_801F8544(fn_801F856C(), 'FARY', this_->mRoom, &fairyPos, 0x30);
+            this_->mFairyCount--;
+            if (this_->mFairyCount == 0) {
+                fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);
+            }
+            this_->mFairySlot++;
+            if (this_->mFairySlot >= 4) {
+                this_->mFairySlot = 0;
+            }
+            this_->mFairyTimer = 20;
+        }
+    }
+
+    this_->mAnimTimer--;
+    if (this_->mAnimTimer == 0) {
+        this_->mAnimTimer = 9;
+        this_->mAnimFrame++;
+        if (this_->mAnimFrame > 2) {
+            this_->mAnimFrame = 0;
+        }
+    }
+
+    if (this_->mState >= 4) {
+        u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+        f32 x = this_->mPos.x + (f32)sGoalCamOffs[this_->mType][0];
+        f32 y = this_->mPos.y + (f32)sGoalCamOffs[this_->mType][1];
+        if (cam[0x7f5] == 0) {
+            cam[0x7f4] = 1;
+            *(s32*)(cam + 0x7f8) = 4;
+            ((JGeometry::TVec3f*)(cam + 0x7fc))->set(x, y, 0.0f);
+            cam[0x7f6] = 0;
+        }
+    }
+
+    if (this_->mIdleDelay == 0 && this_->mIdleOn == 0) {
+        pos.z = this_->mPos.z;
+        for (i = 0; i < 4; i++) {
+            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
+            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+            this_->mIdleEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
+            this_->mIdleEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
+        }
+        this_->mIdleOn = 1;
+    } else {
+        this_->mIdleDelay--;
+    }
 }
 
 extern "C" void* fn_802A64E8(void* this_, short how) {
