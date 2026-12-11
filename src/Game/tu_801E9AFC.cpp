@@ -11,6 +11,14 @@ static inline f32 fsaRotX(f32 x, f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
 }
+static inline f32 fsaRotXs(f32 x, f32 y, s16 a) {
+    u32 idx = ((u16)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
+}
+static inline f32 fsaRotYs(f32 x, f32 y, s16 a) {
+    u32 idx = ((u16)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
+}
 static inline f32 fsaRotY(f32 x, f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
@@ -270,8 +278,11 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
         oy = -oy;
     }
     a = -angle;
-    cx = pos[0] + fsaRotX(oy, ox, a);
-    cy = pos[1] + fsaRotY(oy, ox, a);
+    u32 i0 = (u32)((u16)a >> 4) & 0xffe;
+    f32 rx = oy * sincosTable___5JMath[i0 + 1] - ox * sincosTable___5JMath[i0];
+    f32 ry = oy * sincosTable___5JMath[i0] + ox * sincosTable___5JMath[i0 + 1];
+    cx = pos[0] + rx;
+    cy = pos[1] + ry;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F670, a)), z);
     GXTexCoord2f32(u0, lbl_8053F660);
