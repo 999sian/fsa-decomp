@@ -161,7 +161,7 @@ extern "C" void fn_80434724(char* this_) {
         (*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL)->setAlpha(70);
         (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(70);
         char* p = (char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031);
-        *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x48) * scale) * lbl_80543BC8;
+        *(f32*)(this_ + 0x40) = lbl_80543BC8 * ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x48) * scale);
         *(f32*)(this_ + 0x3c) = (*(J2DScreen**)(this_ + 0x4))->search(0x54713031)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54713032)->getBounds()->i.y;
         *(f32*)(this_ + 0x44) = (*(J2DScreen**)(this_ + 0x4))->search(0x54613031)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getBounds()->i.y;
         if (*(u8*)(this_ + 0x6c) == 1) {
@@ -180,12 +180,55 @@ extern "C" void fn_80434724(char* this_) {
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713032))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713031))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
         ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL)->setAlpha(120);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(120);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL)->setAlpha(70);
+        (*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL)->setAlpha(70);
+        char* p = (char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613032);
+        *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x4c) * scale) * lbl_80543BC8;
+        if (*(u8*)(this_ + 0x6c) == 1) {
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613033))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713033))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL)->setAlpha(70);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL)->setAlpha(70);
+        }
         break;
     }
     default:
-        *(s16*)(this_ + 0x60) = 0;
+        if (*(u8*)(this_ + 0x6c) == 1) {
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613033))->setBlackWhite(JUtility::TColor(100, 20, 0, 0), JUtility::TColor(100, 20, 0, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613032))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713033))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713032))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DTextBox*)(*(J2DScreen**)(this_ + 0x4))->search(0x54713031))->setBlackWhite(JUtility::TColor(60, 60, 60, 0), JUtility::TColor(60, 60, 60, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            ((J2DPicture*)(*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0, 0, 0, 255));
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613035ULL)->setAlpha(120);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613036ULL)->setAlpha(120);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613033ULL)->setAlpha(70);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(70);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL)->setAlpha(70);
+            (*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL)->setAlpha(70);
+            char* p = (char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613033);
+            *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x50) * scale) * lbl_80543BC8;
+            *(f32*)(this_ + 0x3c) = (*(J2DScreen**)(this_ + 0x4))->search(0x54713033)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54713032)->getBounds()->i.y;
+            *(f32*)(this_ + 0x44) = (*(J2DScreen**)(this_ + 0x4))->search(0x54613033)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getBounds()->i.y;
+        }
         break;
     }
+    fn_80402E08(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+    fn_80402E08(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+    *(s16*)(this_ + 0x60) = 0;
 }
 
 extern "C" void fn_80435E20(char* this_) {
