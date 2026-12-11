@@ -73,7 +73,7 @@ struct ArcHolder {
     JKRArchive* arc;
 };
 extern "C" {
-extern const TagEntry lbl_80490410[4];
+extern const TagEntry lbl_80490410[];
 extern ArcHolder lbl_80529DEC_;
 }
 struct PaneCtrl {
@@ -116,10 +116,10 @@ struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 #pragma opt_propagation off
 extern "C" void fn_80447618(Obj80447C30* self) {
-    Obj80447C30* p = self;
-    const TagEntry* params = lbl_80490410;
+    Obj80447C30* p;
+    const TagEntry* params;
     s32 i;
-    for (i = 0; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
+    for (i = 0, params = &lbl_80490410[0], p = self; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
         if (i < 2) {
             fn_80402E08(p->a[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
             fn_80402E08(p->b[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
