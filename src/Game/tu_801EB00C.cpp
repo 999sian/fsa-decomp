@@ -31,7 +31,8 @@ static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::
         f32 dy2 = dy * dy;
         f32 d = JMAFastSqrt(dx2 + dy2);
         if (d <= *(f32*)(p + 0x18)) {
-            f32 t = 0.0f;
+            f32 t;
+            t = 0.0f;
             if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
                 t = (d - *(f32*)(p + 0x18)) * (1.0f / (*(f32*)(p + 0x1c) - *(f32*)(p + 0x18)));
             }
