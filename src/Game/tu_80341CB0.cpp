@@ -602,6 +602,4 @@ extern "C" Actor* fn_803437B0(Actor* p, s16 n) {
     return p;
 }
 
-void fn_8034384C(void) {
-}
 
