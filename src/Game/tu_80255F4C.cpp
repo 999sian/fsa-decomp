@@ -86,88 +86,35 @@ static inline void shapeRotMtx(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 sc
     cx = JMACosShort(rx);
     cy = JMACosShort(ry);
     cz = JMACosShort(rz);
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxcz = cx * cz;
     m[0][0] = scale * (cy * cz);
     m[1][0] = scale * (cy * sz);
     m[2][0] = scale * -sy;
-    f32 cxsz = cx * sz;
-    f32 sxcz = sx * cz;
-    m[0][1] = scale * ((sx * sy) * cz - cxsz);
-    m[1][1] = scale * ((sx * sy) * sz + cx * cz);
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
     m[2][1] = scale * (sx * cy);
-    m[0][2] = scale * ((cx * cz) * sy + sx * sz);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
     m[1][2] = scale * (cxsz * sy - sxcz);
     m[2][2] = scale * (cx * cy);
 }
 extern "C" void fn_80255FAC(Actor* param_1) {
-    char* p = (char*)param_1;
-    ShapeArg arg;
+    u8* p = (u8*)param_1;
+    DrawRec rec;
     f32 mtx[3][4];
-    s32 i;
-    u32 off;
-    f32 s0, c0, sa, ca, k;
-
-    arg.unk10 = -1;
-    arg.unk14 = -1;
-    for (i = 0; (u8)i < 16; i += 8) {
-        arg.idx[(u8)i] = i;
-        arg.idx[(u8)(i + 1)] = i + 1;
-        arg.idx[(u8)(i + 2)] = i + 2;
-        arg.idx[(u8)(i + 3)] = i + 3;
-        arg.idx[(u8)(i + 4)] = i + 4;
-        arg.idx[(u8)(i + 5)] = i + 5;
-        arg.idx[(u8)(i + 6)] = i + 6;
-        arg.idx[(u8)(i + 7)] = i + 7;
-    }
-    arg.unk10 = -1;
-    arg.unk14 = 0;
-    arg.mtx = 0;
-    arg.unk1c = 0;
-    arg.unk1d = 0;
-    arg.unk1e = 0;
-    arg.unk1f = 1;
-    arg.unk20 = 1;
-    arg.unk21 = 0;
-    arg.unk22 = 0;
-    arg.unk23 = 0;
-    arg.unk24 = 0;
-    arg.unk25 = 0;
-    arg.unk26 = 1;
-    arg.unk28 = 3;
-    arg.unk2c = 1;
-    arg.unk2d = 0;
-    arg.unk2e = 0;
-    arg.unk30 = -1;
-    arg.unk34 = 0;
-    arg.unk38 = 2;
-
-    s0 = *(f32*)(sincosTable___5JMath + 0);
-    c0 = *(f32*)(sincosTable___5JMath + 4);
-    k = lbl_805400A4;
-    mtx[0][3] = lbl_805400A0;
-    mtx[1][3] = lbl_805400A0;
-    mtx[2][3] = lbl_805400A0;
-    off = ((u32)*(s16*)(p + 0x238) >> 2) & 0x3ff8;
-    sa = *(f32*)(sincosTable___5JMath + off);
-    ca = *(f32*)(sincosTable___5JMath + off + 4);
-    arg.mtx = &mtx[0][0];
-
-    mtx[0][0] = k * (ca * c0);
-    mtx[0][1] = k * ((s0 * sa) * c0 - c0 * s0);
-    mtx[0][2] = k * ((c0 * c0) * sa + s0 * s0);
-    mtx[1][0] = k * (ca * s0);
-    mtx[1][1] = k * ((s0 * sa) * s0 + c0 * c0);
-    mtx[1][2] = k * ((c0 * s0) * sa - c0 * s0);
-    mtx[2][0] = k * -sa;
-    mtx[2][1] = k * (ca * s0);
-    mtx[2][2] = k * (ca * c0);
-
-    arg.unk1d = -2;
-    arg.unk21 = 1;
-
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
+    shapeRotMtx(mtx, 0, *(s16*)(p + 0x238), 0, 1.0f);
+    rec.w18 = mtx;
+    rec.b21 = 1;
+    rec.b1d = -2;
+    u32 name = lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f];
     if (*(s32*)(p + 0x4) < 8) {
-        char* mgr = *(char**)(lbl_8053AAF8 + 0xa4);
-        void* tex = (*(void* (**)(void*, u32, u32))(*(u32*)mgr + 0x18))(mgr, 0x54494d47, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, tex, &arg);
+        void* tex = (*(ResMgrView**)(lbl_8053AAF8 + 0xa4))->getRes('TIMG', name);
+        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, tex, &rec);
     }
 }
 
