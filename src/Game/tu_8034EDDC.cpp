@@ -1064,11 +1064,11 @@ static inline f32 tu8034_length2(f32 x, f32 y) {
     f32 xx = x * x;
     f32 yy = y * y;
     f32 d = xx + yy;
-    if (d <= lbl_805425D8) {
-        return d;
+    if (!(d <= lbl_805425D8)) {
+        f32 r = __frsqrte(d);
+        d *= lbl_80542600 * r * (lbl_80542604 - (d * (r * r)));
     }
-    f32 r = __frsqrte(d);
-    return d * (lbl_80542600 * r * (lbl_80542604 - (d * (r * r))));
+    return d;
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
@@ -1115,10 +1115,6 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
 }
 
 extern "C" void fn_803511F0(u8* self) {
-    f32 dy2;
-    f32 dx2;
-    f32 dy;
-    f32 dx;
     fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x97, 0, lbl_805425F0, -3, 0, 0, 1);
     fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x98, 0, lbl_805425F0, -3, 0, 0, 1);
     *(s32*)(self + 0x258) = 0xb;
@@ -1129,11 +1125,9 @@ extern "C" void fn_803511F0(u8* self) {
     *(s32*)(self + 0x248) = 0xa;
     *(s32*)(self + 0x274) = -1;
     *(s32*)(self + 0x268) = *(s32*)(self + 0x264);
-    dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
-    dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
-    dx2 = dx * dx;
-    dy2 = dy * dy;
-    if (tu8034_sqrtf(dx2 + dy2) > lbl_80542608) {
+    f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
+    f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
+    if (tu8034_length2(dx, dy) > lbl_80542608) {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
         s32 kind = *(s32*)(self + 4);
         if (kind >= 8) {
