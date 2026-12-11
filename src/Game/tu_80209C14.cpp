@@ -16,6 +16,12 @@ static inline void setFobrVelocity(u8* p, const f32 x, const f32 y, const f32 z)
     *(f32*)(p + 0x2bc) = z;
 }
 
+static inline void setFobrPolarVelocity(u8* p, s16 ang, f32 speed, f32 z) {
+    f32 x = JMath::sincosTable_.sinShort(ang);
+    f32 y = JMath::sincosTable_.cosShort(ang);
+    setFobrVelocity(p, x * speed, y * speed, z);
+}
+
 struct ItemResMgr {
     virtual void v0();
     virtual void v1();
@@ -737,24 +743,16 @@ extern "C" s32 fn_801CD664(s32 a);
 extern "C" u8 lbl_804A5D38[];
 extern "C" u8 sincosTable___5JMath[];
 extern "C" void fn_8020AE50(u8* this_) {
-    s16 ang;
-    s32 idx;
     void* actor;
-    f32 k;
-    u8* tbl;
     fn_801D0ED0(this_);
-    *(f32*)(this_ + 0x60) = 1.0f;
-    *(f32*)(this_ + 0x64) = 1.0f;
-    *(f32*)(this_ + 0x68) = -1.0f;
-    *(f32*)(this_ + 0x6C) = -1.0f;
+    ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(1.0f, 1.0f);
+    ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(-1.0f, -1.0f);
     *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
     *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
     *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
     *(f32*)(this_ + 0x7C) = *(f32*)(this_ + 0x6C);
-    *(f32*)(this_ + 0x80) = 1.0f;
-    *(f32*)(this_ + 0x84) = 1.0f;
-    *(f32*)(this_ + 0x88) = -1.0f;
-    *(f32*)(this_ + 0x8C) = -1.0f;
+    ((JGeometry::TBox2<f32>*)(this_ + 0x80))->i.set(1.0f, 1.0f);
+    ((JGeometry::TBox2<f32>*)(this_ + 0x80))->f.set(-1.0f, -1.0f);
     *(s32*)(this_ + 0xB0) = 0x50303;
     *(s32*)(this_ + 0x98) = 2;
     *(u32*)(this_ + 0x230) |= 0x80;
@@ -766,10 +764,8 @@ extern "C" void fn_8020AE50(u8* this_) {
     case 0:
         *(s32*)(this_ + 0x248) = 6;
         fn_801D22DC(this_ + 0x270, 5, 2, 0);
-        *(f32*)(this_ + 0x60) = -8.0f;
-        *(f32*)(this_ + 0x64) = -8.0f;
-        *(f32*)(this_ + 0x68) = 8.0f;
-        *(f32*)(this_ + 0x6C) = 8.0f;
+        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->i.set(-8.0f, -8.0f);
+        ((JGeometry::TBox2<f32>*)(this_ + 0x60))->f.set(8.0f, 8.0f);
         *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
         *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
         *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
@@ -781,25 +777,30 @@ extern "C" void fn_8020AE50(u8* this_) {
         fn_801D22DC(this_ + 0x270, 0, 0, 0);
         fn_801F0E34(this_, 0x50037, 0);
         break;
-    case 3:
+    case 3: {
+        s16 ang;
         *(s32*)(this_ + 0x248) = 3;
         fn_801D22DC(this_ + 0x270, 7, 0, 0);
         fn_801F0E34(this_, 0x50037, 0);
-        if (fn_801D05F8(this_, this_ + 0xC, 0.0f) >= 0) {
-            ang = fn_801D0280(this_) - 0x8000;
+        s32 target = fn_801D05F8(this_, this_ + 0xC, 0.0f);
+        if (target >= 0) {
+            ang = ((s16 (*)(u8*, s32))fn_801D0280)(this_, target) - 0x8000;
         } else {
             ang = fn_801CD664(0x10000);
         }
-        k = -0.2f;
-        idx = ((s32)ang >> 2) & 0x3FF8;
-        tbl = (u8*)sincosTable___5JMath;
-        *(f32*)(this_ + 0x2BC) = 0.5f * (50.0f * (0.3f * -k));
-        *(f32*)(this_ + 0x2B4) = *(f32*)(tbl + idx) * 1.5f;
-        *(f32*)(this_ + 0x2B8) = *(f32*)(tbl + idx + 4) * 1.5f;
+        f32 x = JMath::sincosTable_.sinShort(ang);
+        x *= 1.5f;
+        f32 cs = JMath::sincosTable_.cosShort(ang);
+        f32 y = cs * 1.5f;
+        f32 z = 0.5f * (50.0f * (0.3f * -lbl_8053EFB8));
+        *(f32*)(this_ + 0x2B4) = x;
+        *(f32*)(this_ + 0x2B8) = y;
+        *(f32*)(this_ + 0x2BC) = z;
         *(f32*)(this_ + 0x3C) = *(f32*)(this_ + 0x2B4);
         *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x2B8);
         *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x2BC);
         break;
+    }
     }
     *(s32*)(this_ + 0x24C) = 0;
     *(s32*)(this_ + 0x250) = -1;
