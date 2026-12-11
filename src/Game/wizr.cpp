@@ -192,18 +192,25 @@ extern const f32 lbl_8053DC00;
 extern const f32 lbl_8053DC04;
 extern const f32 lbl_8053DC08;
 extern const f32 lbl_8053DC0C;
+static inline void wizrSetBox(char* this_, f32 x, f32 y) { fn_80154590(this_ + 0x80, x, x, y, y); }
+
+static inline u8 wizrOutside(s32 room, void* pos, f32 margin) { return fn_801F6758(pos, room, margin); }
+
+static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_8023DE58(player); }
+
+static inline void wizrSetEmitterRotation(char* emitter, s16* rot) {
+    JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(emitter + 0x68));
+}
+
 extern "C" void fn_80176B88(char* this_) {
     s32 quad = 0;
     s32 who = 0;
     u16 ang = 0;
     f32 dist = lbl_8053DBB4;
     Vec pos;
-    u16 kind;
-    s32 id;
-    char* other;
-    s32 i;
 
     if (*(u8*)(this_ + 0x2e5) == 1 && (*(u32*)(this_ + 0x90) >> 27) != 0) {
+        u16 kind;
         if ((u8)((Actor*)this_)->v11() == 0) {
             return;
         }
@@ -232,14 +239,16 @@ extern "C" void fn_80176B88(char* this_) {
             }
         }
         if (hit == 1 || fn_801F2FAC(this_)) {
+            s32 partner;
+            s32 area;
             *(s32*)(this_ + 0x238) = 0;
             *(u8*)(this_ + 0x2e4) = 0;
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x230) = 8;
             fn_801F2618(this_, 0, 0);
-            id = *(s32*)(this_ + 0x268);
-            if (id >= 0) {
-                other = (char*)fn_801F666C(fn_801F856C(), id);
+            partner = *(s32*)(this_ + 0x268);
+            if (partner >= 0) {
+                char* other = (char*)fn_801F666C(fn_801F856C(), partner);
                 if (other != 0) {
                     *(s32*)(other + 0x108) = 0;
                 }
@@ -249,10 +258,11 @@ extern "C" void fn_80176B88(char* this_) {
                 return;
             }
             if (*(u16*)(this_ + 0x94) == 1) {
+                s32 i;
                 for (i = 0; i < 0x14; i++) {
-                    id = *(s32*)(this_ + 0x270 + i * 4);
+                    s32 id = *(s32*)(this_ + 0x270 + i * 4);
                     if (id >= 0) {
-                        other = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* other = (char*)fn_801F666C(fn_801F856C(), id);
                         if (other != 0) {
                             *(s32*)(this_ + 0x270 + i * 4) = -1;
                             *(u16*)(other + 0x94) = 1;
@@ -260,19 +270,20 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                 }
             }
-            id = *(s32*)(this_ + 0x2c8);
-            if (id != 0) {
-                fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+            area = *(s32*)(this_ + 0x2c8);
+            if (area != 0) {
+                fn_802D8050(fn_802D6A9C(), area, 1, 0xff);
             }
             if (*(u16*)(this_ + 0x94) == 3) {
                 s32 n = 0;
                 s32 type = 7;
                 while (*(s32*)(this_ + 0x2c4) > 0 && n < 100 && type >= 0) {
                     if (*(s32*)(this_ + 0x2c4) >= wizrRupeeValues[type]) {
+                        s32 id;
                         *(s32*)(this_ + 0x2c4) -= wizrRupeeValues[type];
                         id = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
                         if (id >= 0) {
-                            other = (char*)fn_801F666C(fn_801F856C(), id);
+                            char* other = (char*)fn_801F666C(fn_801F856C(), id);
                             if (other != 0) {
                                 JGeometry::TVec3<f32> v;
                                 v.x = lbl_8053DBB8 - fn_80154744() * lbl_8053DBBC;
@@ -290,11 +301,13 @@ extern "C" void fn_80176B88(char* this_) {
             return;
         }
     }
-    kind = *(u16*)(this_ + 0x94);
-    if (kind != 10 && kind != 11 && kind != 0x16 && kind != 0x17 && kind != 0x1f) {
-        fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x2e8), lbl_8053DBC8, lbl_8053DBB0);
-        fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x2ec), lbl_8053DBC8, lbl_8053DBB0);
-        fn_801F71A4(this_ + 0x2d0, *(f32*)(this_ + 0x2d4), lbl_8053DBCC, *(f32*)(this_ + 0x2d8));
+    {
+        u16 kind = *(u16*)(this_ + 0x94);
+        if (kind != 10 && kind != 11 && kind != 0x16 && kind != 0x17 && kind != 0x1f) {
+            fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x2e8), lbl_8053DBC8, lbl_8053DBB0);
+            fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x2ec), lbl_8053DBC8, lbl_8053DBB0);
+            fn_801F71A4(this_ + 0x2d0, *(f32*)(this_ + 0x2d4), lbl_8053DBCC, *(f32*)(this_ + 0x2d8));
+        }
     }
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
     if (*(u8*)(this_ + 0x2e4) == 1 || *(u16*)(this_ + 0x94) == 10 || *(u16*)(this_ + 0x94) == 11) {
@@ -335,6 +348,7 @@ extern "C" void fn_80176B88(char* this_) {
             fn_80154590(this_ + 0x80, lbl_8053DBDC, lbl_8053DBDC, lbl_8053DBB8, lbl_8053DBB8);
             fn_80178F10(&pos.x, (f32*)(this_ + 0xc));
             if (who >= 0) {
+                s32 i;
                 for (i = 0; i < 4; i++) {
                     fn_80178F10((f32*)(this_ + 0xc), (f32*)fn_8023E724(who));
                     *(f32*)(this_ + 0xc) += JMASSin(*(s32*)(this_ + 0x250) << 14) * (fn_80154744() * lbl_8053DBE0 + lbl_8053DBE0);
@@ -376,7 +390,8 @@ extern "C" void fn_80176B88(char* this_) {
         *(s32*)(this_ + 0x254) = 0;
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x230) = 7;
-    case 7:
+    case 7: {
+        u16 kind;
         fn_801F2618(this_, 0, 0);
         kind = *(u16*)(this_ + 0x94);
         if (kind == 1 || kind == 2 || kind == 3) {
@@ -387,8 +402,9 @@ extern "C" void fn_80176B88(char* this_) {
                 }
                 fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, &dist, &who, 0, mode);
                 if (*(u16*)(this_ + 0x94) != 3) {
+                    s32 i;
                     for (i = 0; i < 0x14; i++) {
-                        id = *(s32*)(this_ + 0x270 + i * 4);
+                        s32 id = *(s32*)(this_ + 0x270 + i * 4);
                         if (id >= 0) {
                             if (fn_801F666C(fn_801F856C(), id) == 0) {
                                 *(s32*)(this_ + 0x270 + i * 4) = -1;
@@ -438,9 +454,9 @@ extern "C" void fn_80176B88(char* this_) {
                     if (dist < lbl_8053DBF8) {
                         (*(s32*)(this_ + 0x254))++;
                         if (*(s32*)(this_ + 0x254) > 0x1e) {
-                            id = *(s32*)(this_ + 0x268);
+                            s32 id = *(s32*)(this_ + 0x268);
                             if (id >= 0) {
-                                other = (char*)fn_801F666C(fn_801F856C(), id);
+                                char* other = (char*)fn_801F666C(fn_801F856C(), id);
                                 if (other != 0) {
                                     *(s32*)(this_ + 0x268) = -1;
                                     *(s32*)(other + 0x108) = 0;
@@ -454,7 +470,7 @@ extern "C" void fn_80176B88(char* this_) {
                 } else {
                     (*(s32*)(this_ + 0x258))++;
                     if (*(s32*)(this_ + 0x258) > 0x78) {
-                        other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
+                        char* other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
                         if (other != 0) {
                             *(s32*)(this_ + 0x268) = -1;
                             *(s32*)(other + 0x108) = 0;
@@ -474,8 +490,9 @@ extern "C" void fn_80176B88(char* this_) {
                 s32 param = 10;
                 s32 param2 = 0x15;
                 if (k == 1 || k == 2) {
+                    s32 i;
                     for (i = 0; i < 0x14; i++) {
-                        id = *(s32*)(this_ + 0x270 + i * 4);
+                        s32 id = *(s32*)(this_ + 0x270 + i * 4);
                         if (id >= 0) {
                             if (fn_801F666C(fn_801F856C(), id) == 0) {
                                 *(s32*)(this_ + 0x270 + i * 4) = -1;
@@ -490,10 +507,10 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                 }
                 switch (k) {
-                case 5:
-                    id = Actor_CreateByID(fn_801F856C(), 'BOIB', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
+                case 5: {
+                    s32 id = Actor_CreateByID(fn_801F856C(), 'BOIB', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
                     if (id >= 0) {
-                        other = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* other = (char*)fn_801F666C(fn_801F856C(), id);
                         fn_801F0E34(this_, 0x30035, 0);
                         if (other != 0) {
                             JGeometry::TVec3<f32> v;
@@ -507,12 +524,13 @@ extern "C" void fn_80176B88(char* this_) {
                         *(s32*)(this_ + 0x230) = 8;
                     }
                     break;
+                }
                 case 4:
                     param = 0xb;
-                case 0:
-                    id = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, param, -1, -1);
+                case 0: {
+                    s32 id = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, param, -1, -1);
                     if (id >= 0) {
-                        other = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* other = (char*)fn_801F666C(fn_801F856C(), id);
                         if (other != 0) {
                             JGeometry::TVec3<f32> v;
                             v.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
@@ -526,6 +544,7 @@ extern "C" void fn_80176B88(char* this_) {
                         *(s32*)(this_ + 0x230) = 8;
                     }
                     break;
+                }
                 case 1:
                 case 2:
                     fn_801F0E34(this_, 0x40078, 0);
@@ -543,6 +562,7 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                     *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), &pos, param2, -1, -1);
                     if (*(s32*)(this_ + 0x268) >= 0) {
+                        char* other;
                         if (*(s32*)(this_ + 0x270) < 0) {
                             *(s32*)(this_ + 0x270) = *(s32*)(this_ + 0x268);
                         }
@@ -560,7 +580,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             if (*(s32*)(this_ + 0x24c) > 4) {
                 if (*(u16*)(this_ + 0x94) == 3) {
-                    other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
+                    char* other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
                     if (other != 0) {
                         *(s32*)(this_ + 0x268) = -1;
                         *(s32*)(other + 0x108) = 0;
@@ -575,6 +595,7 @@ extern "C" void fn_80176B88(char* this_) {
             *(s32*)(this_ + 0x260) = wizrCastAnims[*(s32*)(this_ + 0x24c) + *(s32*)(this_ + 0x98) * 5];
         }
         break;
+    }
     case 8:
         *(f32*)(this_ + 0x2f0) = lbl_8053DBB4;
         *(f32*)(this_ + 0x2ec) = lbl_8053DBB4;
@@ -729,6 +750,7 @@ extern "C" void fn_80176B88(char* this_) {
         if (dist < lbl_8053DBBC) {
             s32 count;
             u32 type;
+            s32 i;
             *(f32*)(this_ + 0x2f0) = lbl_8053DBB4;
             *(f32*)(this_ + 0x2ec) = lbl_8053DBB4;
             *(f32*)(this_ + 0x2e8) = lbl_8053DBB4;
@@ -744,10 +766,11 @@ extern "C" void fn_80176B88(char* this_) {
                 count = 0x14;
             }
             for (i = 0; i < count; i++) {
+                s32 id;
                 *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, type, -1, -1);
                 id = *(s32*)(this_ + 0x268);
                 if (id >= 0) {
-                    other = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* other = (char*)fn_801F666C(fn_801F856C(), id);
                     if (other != 0) {
                         *(u16*)(other + 0x2cc) = i * (u16)(0x10000 / count);
                         *(s32*)(other + 0x26c) = *(s32*)(this_ + 0x26c);
@@ -757,9 +780,9 @@ extern "C" void fn_80176B88(char* this_) {
             wizrKillEmitters(this_);
             fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x2dc), 0x509, 0, 1, 0, 0, 1);
             if (type == 0x16) {
-                id = *(s32*)(this_ + 0x26c);
+                s32 id = *(s32*)(this_ + 0x26c);
                 if (id >= 0) {
-                    other = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* other = (char*)fn_801F666C(fn_801F856C(), id);
                     if (other != 0) {
                         (*(s32*)(other + 0x25c))++;
                     }
@@ -768,7 +791,8 @@ extern "C" void fn_80176B88(char* this_) {
             *(u8*)(this_ + 0x11c) = 0;
         }
         break;
-    case 15:
+    case 15: {
+        s32 i;
         fn_80178F10((f32*)(this_ + 0xc), (f32*)(this_ + 0x2f4));
         *(f32*)(this_ + 0xc) += *(f32*)(this_ + 0x2e0) * JMASSin(*(u16*)(this_ + 0x2cc));
         *(f32*)(this_ + 0x10) += *(f32*)(this_ + 0x2e0) * JMASCos(*(u16*)(this_ + 0x2cc));
@@ -797,10 +821,11 @@ extern "C" void fn_80176B88(char* this_) {
                 }
                 *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), tag, *(s32*)(this_ + 4), &pos, param, -1, -1);
                 if (*(s32*)(this_ + 0x268) >= 0) {
+                    s32 id;
                     wizrKillEmitters(this_);
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x2dc), 0x509, 0, 1, 0, 0, 1);
                     if (*(u16*)(this_ + 0x94) == 0x16) {
-                        other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
+                        char* other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x268));
                         if (other != 0) {
                             JGeometry::TVec3<f32> v;
                             v.x = v.y = v.z = lbl_8053DBB4;
@@ -810,7 +835,7 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                     id = *(s32*)(this_ + 0x26c);
                     if (id >= 0) {
-                        other = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* other = (char*)fn_801F666C(fn_801F856C(), id);
                         if (other != 0) {
                             *(s32*)(other + 0x270 + *(s32*)(other + 0x264) * 4) = *(s32*)(this_ + 0x268);
                             (*(s32*)(other + 0x264))++;
@@ -825,9 +850,11 @@ extern "C" void fn_80176B88(char* this_) {
         }
         *(u8*)(this_ + 0x11c) = 0;
         break;
+    }
     case 16: {
         s32 nearest;
         s32 p;
+        s32 id;
         if (*(s32*)(this_ + 0x108) == 0) {
             wizrKillEmitters(this_);
             *(u8*)(this_ + 0x11c) = 0;
@@ -836,7 +863,7 @@ extern "C" void fn_80176B88(char* this_) {
         fn_801F0E34(this_, 0x4007c, 0);
         id = *(s32*)(this_ + 0x26c);
         if (id >= 0) {
-            other = (char*)fn_801F666C(fn_801F856C(), id);
+            char* other = (char*)fn_801F666C(fn_801F856C(), id);
             if (other != 0) {
                 fn_80178F10((f32*)(this_ + 0xc), (f32*)(other + 0xc));
                 *(f32*)(this_ + 0x10) -= lbl_8053DC00;
@@ -877,11 +904,12 @@ extern "C" void fn_80176B88(char* this_) {
         }
         if (who >= 0 && fn_80236228(who) > 0) {
             void* target;
+            s32 rupee;
             fn_802362C4(who, -1);
             target = fn_8023E724(nearest);
-            id = Actor_CreateByID(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), target, 0x1b0000, -1, -1);
-            if (id >= 0) {
-                other = (char*)fn_801F666C(fn_801F856C(), id);
+            rupee = Actor_CreateByID(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), target, 0x1b0000, -1, -1);
+            if (rupee >= 0) {
+                char* other = (char*)fn_801F666C(fn_801F856C(), rupee);
                 if (other != 0) {
                     *(s32*)(other + 0x26c) = *(s32*)(this_ + 0x198);
                 }
