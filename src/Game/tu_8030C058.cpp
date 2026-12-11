@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern u8* lbl_8053AB10;
-extern f32 lbl_805416C8;
+extern const f32 lbl_805416C8;
 extern f32 lbl_805416D8;
 extern f32 lbl_805416E8;
 extern const f32 lbl_805416EC;
@@ -268,11 +268,10 @@ extern "C" void fn_8030CD18(u8* p, f32* rect, u8* entry, s32 zero, u8* a, u8* b)
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_8030C9E4(u8* self, f32* rect) {
-    f32 zero = lbl_805416EC;
     self[0x1e8] = 1;
     *(s32*)(self + 0x1ec) = 0x1e;
     self[0x7f5] = 0;
-    *(f32*)(self + 0x1d8) = *(f32*)(self + 0x1d4) = zero;
+    *(f32*)(self + 0x1d8) = *(f32*)(self + 0x1d4) = lbl_805416EC;
     fn_8030CD18(self, rect, lbl_804AA8E8 + *(s32*)(self + 0x174) * 0x24, 0, self + 0x1a0, self + 0x1b0);
     fn_8030C928(self, rect);
 }
