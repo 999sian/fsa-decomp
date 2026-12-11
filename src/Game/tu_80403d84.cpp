@@ -3758,14 +3758,16 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
 static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (p < 0 || p > 7) return FALSE;
 	if (j < 0 || j > 3) return FALSE;
-	return ((1 << (p * 4 + j)) & *(u32*)((u8*)&lbl_8050EC80[idx] + 0x28)) != 0;
+	return ((1 << (j + p * 4)) & *(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28)) != 0;
 }
 
+#pragma opt_loop_invariants off
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	int n = 0;
 	int lim;
+	u32 idx = lbl_8050EC80[0].selfIndex;
 	for (int j = 0; j < 4; j++) {
-		if (menuBootSelectionDone(lbl_8050EC80, p, j)) n++;
+		if (checkRowBit(idx, p, j)) n++;
 	}
 	if (p == 7) {
 		if (n <= 1) n--;
@@ -3782,10 +3784,10 @@ extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 			else if (*(s32*)(self + 0x388) == 1) *out = 3;
 		}
 	}
-	if (a == lim) return FALSE;
-	if (a > n || a == *out) return TRUE;
+	if (a != lim && (a > n || a == *out)) return TRUE;
 	return FALSE;
 }
+#pragma opt_loop_invariants reset
 extern "C" void* fn_8013CC50(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 lbl_8048CC40[];
 static inline void menuMarkerEulerMtx(f32 m[3][4], const f32 s, const f32 ax, const f32 ay, const f32 az) {
