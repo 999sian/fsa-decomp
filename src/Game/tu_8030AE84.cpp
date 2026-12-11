@@ -412,5 +412,4 @@ extern "C" void fn_8030BDF8(u8* p)
     *(u8*)(p + 0x284) = 0;
 }
 
-void fn_8030BE34(void) {}
 
