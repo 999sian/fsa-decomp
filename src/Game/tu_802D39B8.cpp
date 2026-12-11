@@ -97,24 +97,20 @@ static inline void clearRoomFlag12F68(const unsigned int i) {
 inline u16* roomValueColumn(int i) {
     return &roomArrays()->values2948[0][i];
 }
-static inline s32 roomTileUp(s32 i) {
-    s32 n = i - 0x10;
-    if ((i & 0x100) != (n & 0x100)) n = i - 0x110;
-    return n;
+static inline int roomTileUp(int i) {
+    int n = i - 0x10;
+    return (i & 0x100) != (n & 0x100) ? i - 0x110 : n;
 }
-static inline s32 roomTileDown(s32 i) {
-    s32 n = i + 0x10;
-    if ((i & 0x100) != (n & 0x100)) n = i + 0x110;
-    return n;
+static inline int roomTileDown(int i) {
+    int n = i + 0x10;
+    return (i & 0x100) != (n & 0x100) ? i + 0x110 : n;
 }
-static inline s32 roomTileLeft(s32 i) {
-    if ((i & 0xf) == 0) return i - 0xf1;
-    return i - 1;
+static inline int roomTileLeft(int i) {
+    return (i & 0xf) != 0 ? i - 1 : i - 0xf1;
 }
-static inline s32 roomTileRight(s32 i) {
-    s32 n = i + 1;
-    if ((n & 0xf) == 0) return i + 0xf1;
-    return n;
+static inline int roomTileRight(int i) {
+    int n = i + 1;
+    return (n & 0xf) != 0 ? n : i + 0xf1;
 }
 extern char* lbl_8053AB10;
 extern u8 lbl_8050EC80[];
@@ -617,25 +613,534 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
     return -1;
 }
 
+extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
+extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
+extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
+extern "C" void fn_8029DEBC(void* p, s32 a, s32 room, s32 flag, s32 c, s32 value);
+extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d);
+extern "C" void fn_8029DD50(void* p, s32 a, s32 room, s32 flag, s32 c, s32 v1, s32 v2, s32 v3);
+extern "C" void fn_8029DB2C(void* p, u32 a, u32 room, s32 flag, u32 v1, u32 v2, u32 v3, u32 v4, u16 v5, u16 v6);
 extern "C" void fn_802D4CCC(char* p, s32 room) {
-    char* arr = (char*)roomArrays();
-    s32 n = 0, idx = 0, k;
-    u32 lo, hi;
+    extern void* lbl_8053AC98;
+    extern const u16 lbl_8046CB88[];
+    extern const u16 lbl_8046E190[][2];
+    extern const char lbl_8046E7D4[];
+    s32 i;
+    u64 bit;
+    s32 m;
+    s32 n;
+    u64 flags;
+    RoomArrays* ra = roomArrays();
     if (room < 8) {
-        lo = *(u32*)(arr + room * 0x280 + *(s32*)(arr + 0x14) * 0x40 + 0x1048);
-        hi = *(u32*)(arr + room * 0x280 + *(s32*)(arr + 0x14) * 0x40 + 0x104C);
+        flags = ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][0];
     } else {
-        lo = *(u32*)(arr + room * 0x280 + *(s32*)(arr + 0x14) * 0x40 + (room - 7) * 8 + 0x1010);
-        hi = *(u32*)(arr + room * 0x280 + *(s32*)(arr + 0x14) * 0x40 + (room - 7) * 8 + 0x1014);
+        flags = ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][room - 7];
     }
-    *(u16*)(p + 0x131B8 + room * 2) = 0;
-    *(u8*)(p + 0x131DF + room) = 0;
-    for (k = 0; k < 0x800; k++) {
-        u32 v = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, k) & 0xffff;
-        if (v == 0x17 || v == 0x16) {
-            u32 r = fn_802DED40(room + 1, n);
-            *(u16*)(arr + (0x3C - idx) * 2 + 0x2948) = (u16)k;
-            n++; idx += 4;
+    i = 0;
+    bit = 1;
+    ((RoomArrays*)p)->flags131B8[room] = 0;
+    m = 0;
+    n = 0;
+    ((RoomArrays*)p)->pad131DC[room + 3] = 0;
+    if (room < 8) {
+        s32 k;
+        for (k = 0; k < 0x800; k++) {
+            u16 t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, k);
+            if (t == 0x17 || t == 0x16) {
+                u32 d = fn_802DED40(room + 1, n);
+                roomArrays()->values2948[0][0x3c - n * 4] = k;
+                if ((u16)d == 0) {
+                    s32 v = (u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room + 1, k);
+                    switch (v) {
+                    case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
+                        fn_802DEC40(room, n, v - 0x26);
+                        n++;
+                        break;
+                    case 0xb0: case 0xb1: case 0xb2: case 0xb3: case 0x100f:
+                        fn_802DEC40(room, n, v - 0xa6);
+                        n++;
+                        break;
+                    case 0:
+                        fn_802DEC40(room, n, 1);
+                        n++;
+                        break;
+                    }
+                } else {
+                    fn_8029EC84(lbl_8053AC98, k, room, 1, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
+                    n++;
+                }
+            } else if (t == 0x30 || t == 0x10 || t == 0xaa || t == 0x68 || t == 0x19c || t == 0x19d
+                       || (t >= 0x22 && t <= 0x25) || t == 0x80 || t == 0x81 || t == 0xe5 || t == 0x9b
+                       || t == 0xfa || t == 0x3eb || t == 0xdc || t == 0xdd) {
+                roomArrays()->values2948[0][m] = k;
+                if (t == 0xfa) {
+                    roomArrays()->values2948[0][m] = k;
+                }
+                if ((flags & bit) != 0) {
+                    switch (t) {
+                    case 0x30:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x10);
+                        break;
+                    case 0xaa:
+                        fn_8029DEBC(lbl_8053AC98, room, k, 0, 0xbc, 0xbd);
+                        break;
+                    case 0x68:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x12);
+                        break;
+                    case 0x19c:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x19e);
+                        break;
+                    case 0x19d:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x19f);
+                        break;
+                    case 0x80:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x9e);
+                        break;
+                    case 0x81:
+                    case 0xe5:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x9d);
+                        break;
+                    case 0x9b:
+                        fn_8029DF80(lbl_8053AC98, (k & 0x100) != ((k - 0x10) & 0x100) ? k - 0x110 : k - 0x10, room, 0x6e, 0x6f, 0x7e, 0x7f);
+                        break;
+                    case 0xfa:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x5a);
+                        break;
+                    case 0xdc:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x9e);
+                        break;
+                    case 0xdd:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x20);
+                        break;
+                    case 0x3eb:
+                        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, k, 0x3e0);
+                        break;
+                    }
+                }
+                bit <<= 1;
+                m++;
+            } else {
+                if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
+                    p[room + 0x131DF] = 1;
+                }
+            }
+        }
+        {
+            void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
+            fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
+        }
+        if (*(u8*)((char*)roomArrays() + 0x171) == 0) {
+            {
+                void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x2c0, 0, 0x5c0, 0x40);
+            }
+            {
+                void* res = (*(JKRArchive**)(lbl_8053AAF8 + 0xA4))->getResource(0x53434820, lbl_8046E7D4);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), res, 0x300, 0, 0x7c0, 0x40);
+            }
+        }
+    } else {
+        for (; i < 0x800; i++) {
+            u16 t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            if (t == 0x17 || t == 0x16) {
+                u32 d = fn_802DED40(room, n);
+                roomValueColumn(0x3c - n * 4)[(room - 7) * 64] = i;
+                if ((u16)d == 0) {
+                    s32 v = (u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room + 8, i);
+                    switch (v) {
+                    case 0x28: case 0x29: case 0x2a: case 0x2b: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
+                        fn_802DEC40(room, n, v - 0x26);
+                        n++;
+                        break;
+                    case 0xb0: case 0xb1: case 0xb2: case 0xb3: case 0x100f:
+                        fn_802DEC40(room, n, v - 0xa6);
+                        n++;
+                        break;
+                    case 0:
+                        fn_802DEC40(room, n, 1);
+                        n++;
+                        break;
+                    }
+                } else {
+                    fn_8029EC84(lbl_8053AC98, i, room, 8, lbl_8046E190[(u16)d][0], lbl_8046E190[(u16)d][1]);
+                    n++;
+                }
+            } else if (t == 0x26 || t == 0x27 || t == 0x36 || t == 0x37) {
+                s32 other;
+                roomValueColumn(m)[(room - 7) * 64] = i;
+                if (t == 0x26) {
+                    s32 nb = i - 0x10;
+                    if ((i & 0x100) != (nb & 0x100)) {
+                        other = i - 0x110;
+                    } else {
+                        other = nb;
+                    }
+                } else if (t == 0x27) {
+                    s32 nb = i + 0x10;
+                    if ((i & 0x100) != (nb & 0x100)) {
+                        other = i + 0x110;
+                    } else {
+                        other = nb;
+                    }
+                } else if (t == 0x36) {
+                    if ((i & 0xf) == 0) {
+                        other = i - 0xf1;
+                    } else {
+                        other = i - 1;
+                    }
+                } else {
+                    s32 nb = i + 1;
+                    if ((nb & 0xf) == 0) {
+                        other = i + 0xf1;
+                    } else {
+                        other = nb;
+                    }
+                }
+                (roomValueColumn(m) + 1)[(room - 7) * 64] = other;
+                if ((flags & bit) != 0) {
+                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, other));
+                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, other, 0x20);
+                }
+                bit <<= 2;
+                m += 2;
+            } else if ((t >= 0x12 && t <= 0x15) || (t >= 0x50 && t <= 0x52) || (t >= 0x21 && t <= 0x25)
+                       || t == 0x30 || t == 0x10 || t == 0xaa || (t >= 0x40 && t <= 0x44) || (t >= 0x45 && t <= 0x49)
+                       || t == 0x4e || t == 0x4f || t == 0x99 || t == 0x9a || t == 0x76 || t == 0x3a || t == 0xbf
+                       || t == 0xac || t == 0x3ec || t == 0xb8 || t == 0x80 || t == 0x81 || t == 0xdc || t == 0xdd
+                       || t == 1 || t == 2 || (t >= 0xea && t <= 0xec) || t == 0x2e0 || t == 0x2f0
+                       || t == 0x2e2 || t == 0x2e3 || t == 0x300 || t == 0x348 || t == 0x358
+                       || t == 0x34a || t == 0x34b || t == 0x302 || t == 0x303 || t == 0x304 || t == 0x314
+                       || t == 0x306 || t == 0x307 || t == 0x308 || t == 0x309 || t == 0x30a
+                       || t == 0x318 || t == 0x319 || t == 0x31a || t == 0x330 || t == 0x322
+                       || t == 0x325 || t == 0x326 || t == 0x30c || t == 0x30d || t == 0x30e || t == 0x30f || t == 0x310
+                       || t == 0x31e || t == 0x31f || t == 0x3a8 || t == 0x3b8 || t == 0x3aa || t == 0x3ab
+                       || t == 0x390 || t == 0x382 || t == 0x385 || t == 0x386 || t == 0x68
+                       || t == 0x6a || t == 0x6b || t == 0xae || t == 0xf9 || t == 0xfa || t == 0x74 || t == 0x75
+                       || t == 0x146 || t == 0x19c || t == 0x19d || t == 0x5f || t == 0x38
+                       || (t >= 0x70 && t <= 0x72)) {
+                s32 skip = 0;
+                int up = (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
+                int left = (i & 0xf) != 0 ? i - 1 : i - 0xf1;
+                int down = (i & 0x100) != ((i + 0x10) & 0x100) ? i + 0x110 : i + 0x10;
+                int down2 = (down & 0x100) != ((down + 0x10) & 0x100) ? down + 0x110 : down + 0x10;
+                int right = ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
+                int right2 = ((right + 1) & 0xf) != 0 ? right + 1 : right + 0xf1;
+                u16 tu = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, up);
+                u16 td = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down);
+                u16 tl = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, left);
+                u16 tr = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right);
+                u16 td2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down2);
+                u16 tr2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right2);
+                if (t == 0x300) {
+                    if (tl != 0x30a) skip = 1;
+                } else if (t == 0x310) {
+                    if (tl != 0x31a) skip = 1;
+                } else if (t == 0x302) {
+                    if (tu != 0x30c) skip = 1;
+                } else if (t == 0x303) {
+                    if (tu != 0x30d) skip = 1;
+                } else if (t == 0x30a) {
+                    if (tr2 != 0x300) skip = 1;
+                } else if (t == 0x31a) {
+                    if (tr2 != 0x310) skip = 1;
+                } else if (t == 0x30c) {
+                    if (td2 != 0x302) skip = 1;
+                } else if (t == 0x30d) {
+                    if (td2 != 0x303) skip = 1;
+                } else if (t == 0x304) {
+                    if (tl != 0x30a) skip = 1;
+                } else if (t == 0x314) {
+                    if (tl != 0x31a) skip = 1;
+                } else if (t == 0x306) {
+                    if (tu != 0x30c) skip = 1;
+                } else if (t == 0x307) {
+                    if (tu != 0x30d) skip = 1;
+                } else if (t == 0x308) {
+                    if (tl != 0x30a) skip = 1;
+                } else if (t == 0x318) {
+                    if (tl != 0x31a) skip = 1;
+                } else if (t == 0x309) {
+                    if (tu != 0x30c) skip = 1;
+                } else if (t == 0x319) {
+                    if (tu != 0x30d) skip = 1;
+                } else if (t == 0x330) {
+                    if (tr != 0x331) skip = 1;
+                } else if (t == 0x322) {
+                    if (tr != 0x323) skip = 1;
+                } else if (t == 0x325) {
+                    if (td != 0x335) skip = 1;
+                } else if (t == 0x326) {
+                    if (td != 0x336) skip = 1;
+                } else if (t == 0x30e) {
+                    if (tl != 0x330) skip = 1;
+                } else if (t == 0x31e) {
+                    if (tl != 0x322) skip = 1;
+                } else if (t == 0x30f) {
+                    if (tu != 0x325) skip = 1;
+                } else if (t == 0x31f) {
+                    if (tu != 0x326) skip = 1;
+                }
+                if (skip == 0) {
+                    s32 add = 8;
+                    if (room < 8) {
+                        add = 1;
+                    }
+                    roomValueColumn(m)[(room - 7) * 64] = i;
+                    if ((flags & bit) != 0) {
+                        switch (t) {
+                        case 0x6b:
+                        case 0x70:
+                        case 0x75:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x79);
+                            break;
+                        case 0x68:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x12);
+                            break;
+                        case 0x6a:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            break;
+                        case 0x71:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7b);
+                            break;
+                        case 0x72:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7c);
+                            break;
+                        case 0x5f:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x83);
+                            break;
+                        case 0xfa:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x5a);
+                            break;
+                        case 0x74:
+                        case 0x146:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x7d);
+                            break;
+                        case 0xae:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xaf);
+                            break;
+                        case 0x19c:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19e);
+                            break;
+                        case 0x19d:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x19f);
+                            break;
+                        case 0x30:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            break;
+                        case 0x10:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x10);
+                            break;
+                        case 0xaa:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0xbc, 0xbd);
+                            break;
+                        case 0x40:
+                        case 0x42:
+                        case 0x44:
+                        case 0x4e:
+                        case 0x4f:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x11);
+                            break;
+                        case 0x43:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x50);
+                            break;
+                        case 0x45:
+                        case 0x47:
+                        case 0x49:
+                        case 0x99:
+                        case 0x9a:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            break;
+                        case 0x46:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x14);
+                            break;
+                        case 0x48:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x52);
+                            break;
+                        case 1:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e0);
+                            break;
+                        case 0x20:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            break;
+                        case 0x12:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x13);
+                            break;
+                        case 0x14:
+                        case 0x52:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x15);
+                            break;
+                        case 0x50:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x51);
+                            break;
+                        case 0x76:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x77);
+                            break;
+                        case 0x3a:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3b);
+                            break;
+                        case 0x3f:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x3e);
+                            break;
+                        case 0xbf:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xbe);
+                            break;
+                        case 0xac:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x35);
+                            break;
+                        case 2:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0xb8);
+                            break;
+                        case 0x81:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9d);
+                            break;
+                        case 0x80:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            break;
+                        case 0xdc:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x9e);
+                            break;
+                        case 0xdd:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x20);
+                            break;
+                        case 0xea:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x252);
+                            break;
+                        case 0xeb:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x253);
+                            break;
+                        case 0xec:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x254);
+                            break;
+                        case 0xf9:
+                            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, 0x25b);
+                            break;
+                        case 0x2e0:
+                        case 0x348:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x350, 0x351);
+                            break;
+                        case 0x2f0:
+                        case 0x358:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x342, 0x343);
+                            break;
+                        case 0x2e2:
+                        case 0x34a:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x345, 0x355);
+                            break;
+                        case 0x2e3:
+                        case 0x34b:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x346, 0x356);
+                            break;
+                        case 0x300:
+                        case 0x304:
+                            fn_8029DD50(lbl_8053AC98, room, i, 0, 0x2ea, 0x2ee, 0x2ee, 0x2eb);
+                            break;
+                        case 0x310:
+                        case 0x314:
+                            fn_8029DD50(lbl_8053AC98, room, i, 0, 0x2fa, 0x2fe, 0x2fe, 0x2fb);
+                            break;
+                        case 0x302:
+                        case 0x306:
+                            fn_8029DD50(lbl_8053AC98, room, i, 2, 0x2ec, 0x2ef, 0x2ef, 0x2fc);
+                            break;
+                        case 0x303:
+                        case 0x307:
+                            fn_8029DD50(lbl_8053AC98, room, i, 2, 0x2ed, 0x2ff, 0x2ff, 0x2fd);
+                            break;
+                        case 0x308:
+                        case 0x30a:
+                            fn_8029DB2C(lbl_8053AC98, room, i, 0, 0x2ea, 0x2ee, 0x2ee, 0x2ee, 0x2ee, 0x2eb);
+                            break;
+                        case 0x318:
+                        case 0x31a:
+                            fn_8029DB2C(lbl_8053AC98, room, i, 0, 0x2fa, 0x2fe, 0x2fe, 0x2fe, 0x2fe, 0x2fb);
+                            break;
+                        case 0x309:
+                        case 0x30c:
+                            fn_8029DB2C(lbl_8053AC98, room, i, 2, 0x2ec, 0x2ef, 0x2ef, 0x2ef, 0x2ef, 0x2fc);
+                            break;
+                        case 0x319:
+                        case 0x30d:
+                            fn_8029DB2C(lbl_8053AC98, room, i, 2, 0x2ed, 0x2ff, 0x2ff, 0x2ff, 0x2ff, 0x2fd);
+                            break;
+                        case 0x330:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x338, 0x339);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, up, 0, 0x328, 0x329);
+                            break;
+                        case 0x322:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x32a, 0x32b);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, down, 0, 0x33a, 0x33b);
+                            break;
+                        case 0x325:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x32d, 0x33d);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, left, 1, 0x32c, 0x33c);
+                            break;
+                        case 0x326:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x32e, 0x33e);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, right, 1, 0x32f, 0x33f);
+                            break;
+                        case 0x30e:
+                            fn_8029DD50(lbl_8053AC98, room, i, 0, 0x2ca, 0x2ce, 0x2ce, 0x2cb);
+                            fn_8029DD50(lbl_8053AC98, room + (u8)add, up, 0, 0x2c4, 0x2c5, 0x2c5, 0x2c6);
+                            break;
+                        case 0x31e:
+                            fn_8029DD50(lbl_8053AC98, room, i, 0, 0x2da, 0x2de, 0x2de, 0x2db);
+                            fn_8029DD50(lbl_8053AC98, room + (u8)add, down, 0, 0x2d4, 0x2d5, 0x2d5, 0x2d6);
+                            break;
+                        case 0x30f:
+                            fn_8029DD50(lbl_8053AC98, room, i, 1, 0x2cc, 0x2cf, 0x2cf, 0x2dc);
+                            fn_8029DD50(lbl_8053AC98, room + (u8)add, left, 1, 0x2c7, 0x2c8, 0x2c8, 0x2c9);
+                            break;
+                        case 0x31f:
+                            fn_8029DD50(lbl_8053AC98, room, i, 1, 0x2cd, 0x2df, 0x2df, 0x2dd);
+                            fn_8029DD50(lbl_8053AC98, room + (u8)add, right, 1, 0x2d7, 0x2d8, 0x2d8, 0x2d9);
+                            break;
+                        case 0x3a8:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x3b0, 0x3b1);
+                            break;
+                        case 0x3b8:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x3a2, 0x3a3);
+                            break;
+                        case 0x3aa:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x3a5, 0x3b5);
+                            break;
+                        case 0x3ab:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x3a6, 0x3b6);
+                            break;
+                        case 0x390:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x398, 0x399);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, up, 0, 0x388, 0x389);
+                            break;
+                        case 0x382:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 0, 0x38a, 0x38b);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, down, 0, 0x39a, 0x39b);
+                            break;
+                        case 0x385:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x38d, 0x39d);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, left, 1, 0x38c, 0x39c);
+                            break;
+                        case 0x386:
+                            fn_8029DEBC(lbl_8053AC98, room, i, 1, 0x38e, 0x39e);
+                            fn_8029DEBC(lbl_8053AC98, room + (u8)add, right, 1, 0x38f, 0x39f);
+                            break;
+                        default: {
+                            char* root = *(char**)(lbl_8053AAF8 + 4);
+                            char* q = *(char**)(root + 0x0C);
+                            s32 index = room < 8 ? 0 : room - 7;
+                            u64 mask = (u64)1 << m;
+                            RoomArrays* rooms = (RoomArrays*)*(u32*)(root + 0x0C);
+                            rooms->flags1048[*(s32*)(q + 0x18)][*(s32*)(q + 0x14)][index] &= mask ^ (u64)-1;
+                            break;
+                        }
+                        }
+                    }
+                    bit <<= 1;
+                    m++;
+                }
+            } else {
+                if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
+                    p[room + 0x131DF] = 1;
+                }
+            }
         }
     }
 }
