@@ -405,15 +405,19 @@ search:
 }
 #pragma opt_propagation reset
 extern "C" bool fn_8025F2CC(char* p) {
+    struct Local {
+        static inline bool isD64(char* p) { return U8(p, 0xd64) == 1; }
+        static inline u8 isCarry(char* p) { u8 r = isD64(p); return r; }
+    };
     bool bVar1;
     if ((u8)fn_80270A8C(p) != 0) {
         return false;
     }
-    u8 d64 = U8(p, 0xd64);
-    if (d64 == 1) {
+    u8 e = Local::isCarry(p);
+    if (e) {
         return false;
     }
-    if (!(((S32(p, 0xd70) < 0 || S32(p, 0xd70) >= 4) && S32(p, 0xd68) < 0) || d64 != 0)) {
+    if (!(((S32(p, 0xd70) < 0 || S32(p, 0xd70) >= 4) && S32(p, 0xd68) < 0) || U8(p, 0xd64) != 0)) {
         bVar1 = true;
     } else {
         bVar1 = false;
