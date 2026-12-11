@@ -521,11 +521,9 @@ extern "C" void fn_801190E4(u8* self)
     u8** begin;
     u8** end;
     u8** src;
+    u8** buf;
     u8** dst;
     u8** it;
-    u8** buf;
-    u32 count;
-    u32 n;
 
     if (*(u32*)(self + 0x18) >= 0x14) {
         return;
@@ -538,34 +536,15 @@ extern "C" void fn_801190E4(u8* self)
     a = self + 0xc;
     src = *(u8***)(self + 0x10);
     dst = buf;
-    count = ((u32)end + 3 - (u32)src) >> 2;
     b = buf;
-    if (src < end) {
-        if ((n = count >> 3) != 0) {
-            do {
-                dst[0] = src[0];
-                dst[1] = src[1];
-                dst[2] = src[2];
-                dst[3] = src[3];
-                dst[4] = src[4];
-                dst[5] = src[5];
-                dst[6] = src[6];
-                dst[7] = src[7];
-                src += 8;
-                dst += 8;
-            } while (--n != 0);
-        }
-        n = count & 7;
-        while (n != 0) {
-            *dst++ = *src++;
-            n--;
-        }
+    for (; src < end; src++) {
+        *dst++ = *src;
     }
     begin = *(u8***)(self + 0x10);
-    b = begin;
     for (it = begin; it != *(u8***)(self + 0x14); it++) {
     }
-    *(u8***)(self + 0x14) = buf + (((int)*(u8***)(self + 0x14) - (int)*(u8***)(self + 0x10)) / 4);
+    *(u8***)&b = begin;
+    *(u8***)(self + 0x14) = buf + (*(u8***)(self + 0x14) - *(u8***)(self + 0x10));
     *(u8***)(self + 0x10) = buf;
     *(u32*)(self + 0x18) = 0x14;
     __dl__FPv(begin);
