@@ -429,6 +429,71 @@ inline s32 rasnV4X(const u32* p) {
     return (*p & 0x800000) ? -v : v;
 }
 
+inline s32 rasnWA(u8* self) {
+    s32 p = *(s32*)(self + 0x90);
+    s32 v = (p >> 16) & 0x7f;
+    if (p & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnWB(u8* self) {
+    bool neg = (*(u32*)(self + 0x90) & 0x8000) != 0;
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if (neg) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnWP(u8* self) {
+    if (!(*(u32*)(self + 0x90) & 0x800000)) {
+        return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    }
+    return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+}
+
+inline s32 rasnWC(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = ~v + 1;
+    }
+    return v;
+}
+
+inline s32 rasnWD(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        v = 0 - v;
+    }
+    return v;
+}
+
+inline s32 rasnWT(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if ((*(u32*)(self + 0x90) >> 15) & 1) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnWQ(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (!(*(u32*)(self + 0x90) & 0x800000)) {
+    } else {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnWA2(u8* self) {
+    if (*(s32*)(self + 0x90) & 0x8000) {
+        return -((*(s32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(s32*)(self + 0x90) >> 8) & 0x7f;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
@@ -654,7 +719,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            rasnScrollPoint(RasnPoint(rasnTarget(this_, 0).x, rasnTarget(this_, 0).y - 384.0f));
+            rasnScroll(rasnAbove(rasnTarget(this_, 0)));
             break;
         case 1:
             for (i = 0; i < 4; i++) {
@@ -665,7 +730,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, 384.0f + rasnTarget(this_, 0).y));
+            rasnScroll(rasnBelow(rasnTarget(this_, 0)));
             break;
         case 4:
             for (i = 0; i < 4; i++) {
