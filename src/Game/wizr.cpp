@@ -195,7 +195,7 @@ extern const f32 lbl_8053DC0C;
 static inline void wizrSetBox(char* this_, f32 x, f32 y) { fn_80154590(this_ + 0x80, x, x, y, y); }
 
 static inline u8 wizrIsOutside(char* this_, void* pos, f32 margin) {
-    return ((u8 (*)(void*, f32, s32))fn_801F6758)(pos, margin, *(s32*)(this_ + 4));
+    return fn_801F6758(pos, margin, *(s32*)(this_ + 4));
 }
 
 static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_8023DE58(player); }
