@@ -262,10 +262,8 @@ extern "C" void fn_801BB618(char* this_) {
         alpha = 0xff;
         break;
     default: {
-        f32 t;
-        f32 k = lbl_8053EC04;
-        t = *(f32*)(this_ + 0x14);
-        t = (t - lbl_8053EC00) * k;
+        f32 d = *(f32*)(this_ + 0x14) - lbl_8053EC00;
+        f32 t = d * lbl_8053EC04;
         if (t > lbl_8053EC08) {
             t = *(f32*)&lbl_8053EC08;
         } else if (t < lbl_8053EC0C) {
