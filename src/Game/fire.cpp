@@ -449,10 +449,10 @@ extern "C" u8 fn_80230188(void* p);
 extern "C" void fn_803075AC(void* a, s32 b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 #include "JSystem/JUtility/TColor.h"
 extern "C" void fn_80158B5C(void* mgr, s32 room, JGeometry::TVec3<f32>* pos, GXColor color, f32 size);
+static inline void drawShadow(s32 room, JGeometry::TVec3<f32>* pos, f32 size, u8 alpha = 0x80) {
+    fn_80158B5C(*(void**)((char*)lbl_8053AB10 + 0x2c), room, pos, JUtility::TColor(0, 0, 0, alpha), size);
+}
 extern "C" void fn_802BB1F8(char* p) {
-    JGeometry::TVec3<f32> v;
-    u8 buf[4];
-    u32 flags;
     s32 type;
     s32 a;
     s32 n;
@@ -465,12 +465,12 @@ extern "C" void fn_802BB1F8(char* p) {
     if (type == 6) {
         return;
     }
-    *(JGeometry::TVec3<f32>*)&v = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    a = *(s32*)(p + 0x268) == 2;
+    JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)(p + 0xc));
+    a = *(s32*)(p + 0x268) == 2 ? 1 : 0;
     n = *(s32*)(p + 4);
     if (n >= 8) {
         if (type == 0 || type == 3 || type == 4 || type == 5) {
-            fn_803075AC(*(void**)(p + 0x198), n, p + 0xc, *(s32*)(p + 0x26c) + *(s32*)(p + 0x270) + 0x109, a != 0, 2, -1, 1, 0, 0);
+            fn_803075AC(*(void**)(p + 0x198), n, p + 0xc, 0x109 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
             return;
         }
         if (type == 1) {
@@ -496,7 +496,7 @@ extern "C" void fn_802BB1F8(char* p) {
             v.y += lbl_80540B64;
             break;
         }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), &v, *(s32*)(p + 0x26c) + *(s32*)(p + 0x270) + 0xf1, a != 0, 2, -1, 1, 0, 0);
+        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), &v, *(s32*)(p + 0x26c) + 0xf1 + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
         return;
     } else {
         k = *(s32*)(p + 0x98);
@@ -517,11 +517,7 @@ extern "C" void fn_802BB1F8(char* p) {
             break;
         }
     }
-    buf[0] = 0;
-    buf[1] = 0;
-    buf[2] = 0;
-    buf[3] = 0x80;
-    flags = *(u32*)buf;
+    fn_80158B5C(*(void**)((char*)lbl_8053AB10 + 0x2c), *(s32*)(p + 4), &v, JUtility::TColor(0, 0, 0, 0x80), lbl_80540B7C);
 }
 
 extern f32 lbl_80540B58;
