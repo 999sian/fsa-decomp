@@ -137,6 +137,104 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
 extern "C" void fn_8028E1E8(void) {
 }
 
+extern "C" u8* fn_802D6A9C(void);
+extern "C" void fn_802D9FF4(u8*, s32, s32);
+extern "C" u8 fn_8023EA28(s32);
+extern "C" s32 fn_8023DE58(s32);
+extern "C" void fn_802381B8(s32);
+extern "C" u8 fn_8023F264(s32);
+extern "C" u8 fn_802300EC(s32);
+extern "C" u8 fn_80230188(s32);
+extern "C" u8 fn_80236B50(s32);
+extern "C" u8 fn_8022F478(s32);
+extern "C" u8 fn_8023ED8C(s32);
+extern "C" void fn_80230C6C(s32);
+extern "C" void fn_8037AE00(void*);
+extern "C" void fn_8037AE30(void*);
+extern "C" void fn_80230AD4(s32);
+extern "C" void fn_80230BF4(s32, s32);
+extern "C" void fn_80230FD0(s32, s32);
+extern "C" void fn_802303FC(s32, JGeometry::TVec3<f32>*, u8);
+extern "C" void fn_8022E088(s32, s32, JGeometry::TVec3<f32>*);
+extern "C" u8 fn_802265DC(JGeometry::TVec3<f32>*, s32, s32);
+extern "C" u16 fn_8023CBC0(s32);
+extern "C" void fn_80230498(s32, JGeometry::TVec3<f32>*, s32, s32, s32, s32, s32);
+extern "C" void fn_8043A608(void*);
+extern "C" void fn_8043ABCC(void*, s32, s32);
+extern "C" void fn_80136798(s32, s32, s32);
+extern "C" void fn_80231368(void);
+extern "C" void fn_8022CA6C(s32, s32, s32);
+extern "C" void fn_80230224(s32, s32);
+extern "C" void* lbl_8053AD70;
+extern "C" void* lbl_8053AED0;
+
+struct RasnRoomModes {
+    u8 pad_0x0[0x131df];
+    u8 mode[16];
+};
+
+inline u8 rasnRoomMode(u32 room) {
+    RasnRoomModes* g = (RasnRoomModes*)fn_802D6A9C();
+    return g->mode[room];
+}
+
+inline bool rasnPlayerInRoom(s32 room, s32 player) {
+    return fn_8023DE58(player) == room;
+}
+
+inline bool rasnBoxContains(const JGeometry::TBox2f& box, const JGeometry::TVec3<f32>& pos) {
+    bool inside = false;
+    if (pos.x >= box.i.x && pos.y >= box.i.y && pos.x < box.f.x && pos.y < box.f.y) {
+        inside = true;
+    }
+    return inside;
+}
+
+inline s32 rasnKind(u8* self) {
+    return *(s32*)(self + 0x90) & 0xf;
+}
+
+inline s32 rasnOffsetX(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnOffsetY(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnSound(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 4) & 7;
+    if (*(u32*)(self + 0x90) & 0x80) {
+        v -= 8;
+    }
+    return v;
+}
+
+inline void rasnScroll(JGeometry::TVec2<f32> pt) {
+    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
+    s32 y = *(s32*)(fn_802D6A9C() + 0x18);
+    JGeometry::TBox2f box = *(JGeometry::TBox2f*)(fn_802D6A9C() + 0xcc);
+    if (pt.x < box.i.x) {
+        x--;
+    } else if (pt.x >= box.f.x) {
+        x++;
+    }
+    if (pt.y < box.i.y) {
+        y--;
+    } else if (pt.y >= box.f.y) {
+        y++;
+    }
+    fn_802D9FF4(fn_802D6A9C(), x, y);
+}
+
 extern "C" void fn_8028E1EC(u8* this_) {
     s32 state = *(s32*)(this_ + 0x230);
     switch (state) {
