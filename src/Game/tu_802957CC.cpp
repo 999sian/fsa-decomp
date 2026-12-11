@@ -918,8 +918,8 @@ static inline void houseMoveLinked(s32 handle, s32 offset, JGeometry::TVec3f d) 
 }
 
 static inline void houseMoveLinks(char* self, JGeometry::TVec3f d) {
-    char* q;
     s32 i;
+    char* q;
     for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 4, i++) {
         houseMoveLinked(*(s32*)(q + 0x25c), 0x238, d);
     }
