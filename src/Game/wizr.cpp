@@ -72,7 +72,7 @@ extern "C" void fn_80178EB8(char* this_, const f32* src) {
     f32* dst = (f32*)(this_ + 0xa4);
     dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
 }
-extern "C" void fn_80178ED4(s16* v, s16 x, s16 y, s16 z) { v[0] = x; v[1] = y; v[2] = z; }
+extern "C" void fn_80178ED4(s16* v, s32 x, s32 y, s32 z) { v[0] = x; v[1] = y; v[2] = z; }
 extern "C" void fn_80178EE4(char* this_, const f32* src) {
     f32* dst = (f32*)(this_ + 0x18);
     dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
