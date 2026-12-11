@@ -61,17 +61,6 @@ static inline void switchTo(u8* this_, s32 sel) {
         setFlag(sp->mFlags[0], 1);
     }
 }
-static inline s32 pickSel(u8* this_) {
-    s32 sel = fn_801CD664(4);
-    if (S32(0x234) == 1) {
-        sel = S32(0x240);
-        S32(0x240) = sel + 1;
-        if (S32(0x240) >= 4) {
-            S32(0x240) = 0;
-        }
-    }
-    return sel;
-}
 static inline BOOL roomHasPlayer(u8* this_) {
     if (S32(4) == 0) {
         return TRUE;
@@ -130,6 +119,7 @@ static inline void switchTo2(u8* this_) {
 }
 
 extern "C" void fn_8011E9CC(u8* this_) {
+    s32 sel;
     switch (S32(0x230)) {
     case 0:
         if (((RNSW_Actor*)this_)->vf3C() != 0 && !((RNSW_Actor*)this_)->vf34()) {
@@ -138,7 +128,7 @@ extern "C" void fn_8011E9CC(u8* this_) {
         }
         S32(0x238)++;
         if (S32(0x238) >= S32(0x23C)) {
-            s32 sel = fn_801CD664(4);
+            sel = fn_801CD664(4);
             if (S32(0x234) == 1) {
                 sel = S32(0x240);
                 S32(0x240) = sel + 1;
