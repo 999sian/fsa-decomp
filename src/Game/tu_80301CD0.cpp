@@ -1704,16 +1704,9 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
             if (e->f24 != 1 || e->prio != prio) {
                 continue;
             }
-            if (e->f8 != fn_8023DE58(pl)) {
+            if (e->f8 != fn_8023DE58(pl) || ((isMode11_803066F0((u8*)lbl_8053AAF8) || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
                 e->f25 = 1;
                 continue;
-            }
-            u8* g = (u8*)lbl_8053AAF8;
-            if (!(11 - *(s32*)(g + 0x4c)) || g[0x88] != 0) {
-                if (e->f23 == 0) {
-                    e->f25 = 1;
-                    continue;
-                }
             }
             s32 v = fn_8023D9B0(e->f10, pl) & 0x1ff;
             u8 w = fn_8023D4F8(e->f10, pl);
@@ -1728,16 +1721,20 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                 }
                 big++;
             }
-            out->hi = (u8)(v >> 8);
             count++;
+            out->hi = (u8)(v >> 8);
+            u32 c = e->f1c;
+            u8 a = e->f20;
+            u8 b = e->f21;
+            u8 d = e->f22;
             out->b2 = v;
             out->b1 = w;
-            out->f1c = e->f1c >> 8;
+            out->f1c = c >> 8;
             e->f25 = 1;
-            out->b0 = e->f1c;
-            out->f20 = e->f20;
-            out->f21 = e->f21;
-            out->f22 = e->f22;
+            out->b0 = c;
+            out->f20 = a;
+            out->f21 = b;
+            out->f22 = d;
             if (count >= max) {
                 return count;
             }
@@ -1747,33 +1744,25 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     return count;
 }
 
-static inline s32 tu80301_copySlots(u32* out, u32* src, s32 kind) {
-    s32 i;
-    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
-        *out++ = *src++;
-    }
-    return i;
-}
-
 extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     if (hdr->count == 0) {
         return;
     }
     s32 side = hdr->side;
-    Slot_80301CD0 (*base)[19] = (Slot_80301CD0 (*)[19])(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
-    Slot_80301CD0* dst = base[side];
-    int kind = hdr->kind;
+    Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
+    Slot_80301CD0* dst = base + side * 19;
+    s32 kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
     s32 i;
-    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
+    for (i = 0; lbl_80541618[kind] - 7 > i; i++) {
         *out++ = *src++;
     }
     for (; i < 19; i++) {
         dst[i].flag = 1;
         dst[i].f2 = 0x80;
     }
-    Slot_80301CD0* other = base[side ^ 1];
+    Slot_80301CD0* other = base + (side ^ 1) * 19;
     for (i = 0; i < 19; i++) {
         if (other[i].type == 2 && ((other[i].idHi << 8) | other[i].id) < 0x45) {
             other[i].flag = 1;
