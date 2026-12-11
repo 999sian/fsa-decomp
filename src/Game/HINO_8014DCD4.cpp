@@ -154,6 +154,62 @@ static inline HinoRect* hinoRoomRect(s32 room) {
     return (HinoRect*)(mgr + 0xdc);
 }
 
+static inline HinoRect hinoGetRoomRect(s32 room) {
+    u8* mgr = (u8*)fn_802D6A9C();
+    HinoRect* rect;
+    if (room < 8) {
+        rect = (HinoRect*)(mgr + 0xcc);
+    } else {
+        rect = (HinoRect*)(mgr + 0xdc);
+    }
+    return *rect;
+}
+
+static inline int hinoReleaseGrabbed(HinoActor* self) {
+    JGeometry::TVec3f v;
+    f32 oz;
+    f32 oy;
+    f32 ox;
+    v.z = lbl_8053D1D4;
+    v.y = lbl_8053D1D4;
+    v.x = lbl_8053D1D4;
+    if (self->mDir == 2) {
+        v.x = lbl_8053D1D4;
+        v.y = lbl_8053D1E0;
+        v.z = lbl_8053D1D4;
+    } else {
+        v.x = lbl_8053D1D4;
+        v.y = lbl_8053D1E4;
+        v.z = lbl_8053D1D4;
+    }
+    if (self->mGrabId >= 0) {
+        ox = self->mPos.x;
+        oy = self->mPos.y;
+        oz = self->mPos.z;
+        f32* t = (f32*)fn_8023E724(self->mGrabId);
+        self->mPos.x = t[0];
+        self->mPos.y = t[1];
+        self->mPos.z = t[2];
+        if (fn_801F2618(self, 0, 0)) {
+            f32 ang = JMath::atanTable_.atan2_(ox - self->mPos.x, oy - self->mPos.y);
+            s32 idx = (s32)(ang * lbl_8053D1E8);
+            v.x = lbl_8053D1EC * JMath::sincosTable_.sinShort(idx);
+            v.y = lbl_8053D1EC * JMath::sincosTable_.cosShort(idx);
+        }
+        self->mPos.x = ox;
+        self->mPos.y = oy;
+        self->mPos.z = oz;
+        if ((u8)fn_8022F784(self->mGrabId, self->mField198, v)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline s16 hinoDirAngle(s32 dir) {
+    return (u16)(dir << 15);
+}
+
 static inline bool hinoThrowGrabbed(HinoActor* self) {
     JGeometry::TVec3f v;
     v.z = lbl_8053D1D4;
