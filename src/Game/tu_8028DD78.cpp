@@ -956,6 +956,41 @@ inline s32 rasnD16I(u16 raw) {
     return v;
 }
 
+inline s32 rasnXA(u8* self) {
+    u32 raw = RASN_PW(self) & 0xffffff;
+    if (raw & 0x800000) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline u32 rasnLow24(u8* self) {
+    return RASN_PW(self) & 0xffffff;
+}
+
+inline s32 rasnXB(u8* self) {
+    if (rasnLow24(self) & 0x800000) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnXC(u8* self) {
+    if (((RASN_PW(self) << 8) >> 8) & 0x800000) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnXD(u8* self) {
+    s32 v = (RASN_PW(self) >> 16) & 0x7f;
+    u32 raw = RASN_PW(self) & 0xffffff;
+    if (raw & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
