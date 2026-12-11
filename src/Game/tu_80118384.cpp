@@ -851,7 +851,4 @@ extern "C" void* fn_80119E5C(u8* self, s16 size)
     return self;
 }
 
-extern "C" void fn_80119ED4(void)
-{
-}
 
