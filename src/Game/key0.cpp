@@ -137,6 +137,14 @@ static inline void key0RecordDropPoints(char* p, u16 tile, const Key0Pt& pos, co
                  (*(u32*)(p + 4) & 0xff);
     fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
 }
+static inline void key0RecordDropRl(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
+    u32 packed = player | ((u32)*(u8*)(p + 0x2b5) << 29);
+    packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
+    packed = __rlwimi(packed, tile, 8, 8, 23);
+    packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+    u32 id = *(u32*)(p + 0x238);
+    fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
+}
 static inline void key0RecordDrop(char* p) {
     u32 id = *(u32*)(p + 0x238);
     Key0Pt key(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
@@ -184,10 +192,14 @@ extern "C" void fn_802C1778(char* p) {
         return;
     }
     {
-        Key0Pt pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        Key0Pt key(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
         u32 player = *(u32*)(p + 0x23c) << 30;
-        key0RecordDropPoints(p, *(u16*)(p + 0x2a8), pos, key, player);
+        const Key0Pt& key = Key0Pt(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
+        const Key0Pt& pos = Key0Pt(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+        u32 packed = player | ((u32)*(u8*)(p + 0x2b5) << 29);
+        packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
+        packed = __rlwimi(packed, *(u16*)(p + 0x2a8), 8, 8, 23);
+        packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
+        key0LinkPoints(key, pos, packed, *(u32*)(p + 0x238));
     }
     *(u16*)(p + 0x2a8) = 0xffff;
 }
