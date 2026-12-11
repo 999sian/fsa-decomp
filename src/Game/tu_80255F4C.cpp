@@ -122,7 +122,7 @@ static inline void movePlayers(Actor* a, int count) {
                     JGeometry::TVec3<f32> v2;
                     v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *fn_8023E724(i);
                     v.z = 0.0f;
-                    s32 ang = 10430.378f * JMath::atanTable_.atan2_(v.y, v.x);
+                    s32 ang = radToAngle(JMath::atanTable_.atan2_(v.y, v.x));
                     f32 len = ((JGeometry::TVec2<f32>*)&v)->length();
                     setPolar(v2, len, ang - 0x40);
                     fn_8023DFF4(i, v2 - v);
