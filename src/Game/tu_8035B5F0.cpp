@@ -446,6 +446,9 @@ extern const f32 lbl_8054290C;
 extern "C" void fn_8035C4BC(u8* p) {
     *(f32*)(p + 0xc) = lbl_80542904;
     *(f32*)(p + 0x10) = lbl_80542908;
+    *(JGeometry::TVec3<f32>*)(p + 0x23c) = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
+    *(f32*)(p + 0x254) = lbl_805428E8;
+    *(JGeometry::TVec3<f32>*)(p + 0x248) = *(JGeometry::TVec3<f32>*)(p + 0xc) + JGeometry::TVec3<f32>(0.0f, lbl_8054290C, 0.0f);
     *(s32*)(p + 0x230) = 0;
     *(s32*)(p + 0x234) = 0;
     *(s32*)(p + 0x260) = 0;
@@ -453,12 +456,12 @@ extern "C" void fn_8035C4BC(u8* p) {
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26c) = 0;
     *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x278) = -1;
+    for (int i = 0; i < 20; i++) {
+        *(s32*)(p + 0x278 + i * 4) = -1;
+    }
     *(s32*)(p + 0x298) = 0;
     *(s32*)(p + 0x29c) = 0;
     *(s32*)(p + 0x2a0) = 0;
-    *(f32*)(p + 0x250) = lbl_8054290C;
-    *(f32*)(p + 0x254) = lbl_805428E8;
     fn_80119998(fn_80119DD0(), 0x96, 0, 0, 0, 0, 0x14, 0);
     *(s32*)(p + 0x270) = -1;
     *(s32*)(p + 0x274) = 0;
