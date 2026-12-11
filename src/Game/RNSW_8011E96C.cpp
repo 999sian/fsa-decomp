@@ -81,7 +81,7 @@ static inline void switchTo2(u8* this_, s32 sel) {
                 setFlag(FLAGS[i], 0);
             }
         }
-        setFlag(FLAGS[sel], 1);
+        setFlag(sp->mFlags[0], 1);
     }
 }
 
