@@ -1879,30 +1879,27 @@ extern "C" void fn_8041EDB0(u8* self) {
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 extern "C" void fn_8013B490(void*);
-extern "C" void fn_8044148C(void);
+extern "C" void fn_8044148C(void*);
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
 extern u8* lbl_8053AB10;
 extern f32 lbl_80543A00;
 extern "C" void fn_8041F5FC(void* this_) {
     u8* p = (u8*)this_;
     s32 mode = *(s32*)(lbl_80529DEC + 0x118);
-    if (mode == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) return;
-    if (mode == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) return;
-    if (mode == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) return;
-    if (mode == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2) return;
-    if (mode == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2) return;
-    if (mode == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) return;
-    if (mode == 10) {
-        if (*(s32*)(lbl_80529DEC + 0x11c) == 2) {
-            fn_8044148C();
-            return;
-        }
+    if ((mode == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3)
+        || (mode == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
+        || (mode == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
+        || (mode == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
+        || (mode == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
+        || (mode == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
+        || (mode == 10 && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
+        return;
     }
     fn_8013B490(lbl_8053AB10);
     f32 f = lbl_80543A00;
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(p + 0x18), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
     if (*(void**)(p + 0x50) != 0) {
-        fn_8044148C();
+        fn_8044148C(*(void**)(p + 0x50));
     }
 }
 
