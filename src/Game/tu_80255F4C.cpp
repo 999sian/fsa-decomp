@@ -19,31 +19,6 @@ struct Actor {
     virtual u8 v11();
 };
 
-struct ShapeArg {
-    u8 idx[16];
-    s32 unk10;
-    s32 unk14;
-    f32* mtx;
-    u8 unk1c;
-    u8 unk1d;
-    u8 unk1e;
-    u8 unk1f;
-    u8 unk20;
-    u8 unk21;
-    u8 unk22;
-    u8 unk23;
-    u8 unk24;
-    u8 unk25;
-    u8 unk26;
-    s32 unk28;
-    u8 unk2c;
-    u8 unk2d;
-    u8 unk2e;
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-};
-
 struct ResMgrView {
     virtual void v0();
     virtual void v1();
