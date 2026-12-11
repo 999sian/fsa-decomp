@@ -193,8 +193,8 @@ extern "C" void fn_8019D2AC(char* this_) {
         if (*(s32*)(p + 0x24c) > 2) {
             *(s32*)(p + 0x24c) = off = 0;
             if (*(s32*)(p + 0x258) < *(s32*)(p + 0x250)) {
-                flags = base->flags;
-                words = (s32*)base->words;
+                flags = sFlags;
+                words = (s32*)sWords;
                 for (; i < *(s32*)(p + 0x254); i++) {
                     if (*flags == 1) {
                         actor = *(char**)((char*)fn_801F856C() + off + 8);
