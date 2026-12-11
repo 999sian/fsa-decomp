@@ -175,9 +175,9 @@ static inline void SetTile0(JGeometry::TVec2<f32>* pos, u16 value) {
 static inline void SetTileAt(u32 room, s32 idx, u16 value) {
     fn_802D782C(fn_802D6A9C(), 1);
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, value);
-    s32 n = fn_802D4C10(fn_802D6A9C(), room, idx);
-    if (n != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, n, 1);
+    idx = fn_802D4C10(fn_802D6A9C(), room, idx);
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
     }
 }
 
@@ -435,38 +435,25 @@ extern "C" void fn_8029DF80(void* p, s32 x, u32 y, s32 a, s32 b, s32 c, s32 d) {
 #pragma opt_propagation reset
 extern "C" void fn_8029E050(void* self, JGeometry::TVec2<f32>* pos, u32 room, s32 a, s32 b, s32 c, s32 d)
 {
-    fn_8029E9EC_sub(pos, room, a);
-    s32 i = *(s32*)((char*)self + 0x20) + 1;
-    if ((i & 0xf) == 0) {
-        i += 0xf0;
+    u32 rm = room;
+    fn_8029E9EC_sub(pos, rm, a);
+    s32 v = *(s32*)((char*)self + 0x20);
+    v += 1;
+    if ((v & 0xf) == 0) {
+        v += 0xf0;
     }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, b);
-    s32 n = fn_802D4C10(fn_802D6A9C(), room, i);
-    if (n != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, n, 1);
+    SetTileAt(rm, v, b);
+    v = *(s32*)((char*)self + 0x20);
+    s32 j = v + 0x10;
+    if ((v & 0x100) != (j & 0x100)) {
+        j = v + 0x110;
     }
-    s32 base = *(s32*)((char*)self + 0x20);
-    s32 j = base + 0x10;
-    if ((base & 0x100) != (j & 0x100)) {
-        j = base + 0x110;
+    SetTileAt(rm, j, c);
+    v = j + 1;
+    if ((v & 0xf) == 0) {
+        v += 0xf0;
     }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, j, c);
-    n = fn_802D4C10(fn_802D6A9C(), room, j);
-    if (n != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, n, 1);
-    }
-    i = j + 1;
-    if ((i & 0xf) == 0) {
-        i += 0xf0;
-    }
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, d);
-    n = fn_802D4C10(fn_802D6A9C(), room, i);
-    if (n != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, n, 1);
-    }
+    SetTileAt(rm, v, d);
 }
 
 extern f32 lbl_80540780;
@@ -1321,29 +1308,31 @@ extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<
 extern "C" u8 fn_802A3164(char* self, JGeometry::TVec2<f32>* pos, s32 a, u32 room);
 extern f32 lbl_80540790;
 extern f32 lbl_8054079C;
-#pragma opt_lifetimes off
-extern "C" void fn_802A1688(char* self, JGeometry::TVec2<f32>* pos, s32 room, u32 kind) {
+#pragma opt_propagation off
+extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 room, u32 kind) {
+    JGeometry::TVec2<f32>* at = (JGeometry::TVec2<f32>*)pos;
+    char* obj = self;
+    s32 r = room;
     JGeometry::TVec2<f32> p;
     WaveCopyPos(p, pos->x, pos->y);
-    *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    if (*(u16*)(self + 0x24) == 0x81) {
+    *(s32*)(obj + 0x20) = fn_80226BC4(&p, r);
+    *(u16*)(obj + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), r, *(s32*)(obj + 0x20));
+    if (*(u16*)(obj + 0x24) == 0x81) {
         if (kind != 0x5342414c) {
-            fn_8029E928(self, pos, room, 0x9d);
-            if (room >= 8) {
-                Actor_CreateByID(fn_801F856C(), 0x4b4d5249, room, pos, 0, -1, -1);
+            fn_8029E928(obj, at, r, 0x9d);
+            if (r >= 8) {
+                Actor_CreateByID(fn_801F856C(), 0x4b4d5249, r, at, 0, -1, -1);
             } else {
-                fn_8013CC50(room, pos, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
-                fn_8013CC50(room, pos, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
+                fn_8013CC50(r, at, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
+                fn_8013CC50(r, at, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
             }
         }
         u32 msg = 0x50045;
-        WaveSub* sub = (WaveSub*)((WaveOwner*)self)->mpSub;
-        ((void (*)(void*, u32*))(*(void***)((char*)sub + 8))[5])(sub, &msg);
+        ((WaveMsgSink*)((WaveOwner*)obj)->mpSub)->post(&msg);
     }
-    fn_802A3164(self, pos, -1, room);
+    fn_802A3164(obj, at, -1, r);
 }
-#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" s32 fn_802A1844(char* self, const JGeometry::TVec2<f32>* pos, s32 param_3, s32 room) {
     s32 idx;
     void* mgr;
