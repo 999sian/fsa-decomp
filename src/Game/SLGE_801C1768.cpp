@@ -50,6 +50,10 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* 
 extern "C" f32 lbl_8053EDC0;
 extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
+inline void* spawnEffect(u8* actor, u16 kind) {
+    return fn_8013CC50(*(u32*)(actor + 4), actor + 0xc, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
+}
+
 extern "C" void fn_801C1768(u8* this_) {
     s32 i;
     for (i = 0; i < 5; i++) {
