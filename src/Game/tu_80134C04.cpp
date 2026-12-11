@@ -1166,43 +1166,42 @@ static inline s32 tu80134FindPlayer() {
     return 0;
 }
 
-static inline u8 tu80134IsMenuModeA(char* const g) {
+static inline u8 tu80134IsMenuModeA(s32 m) {
     u8 r = 0;
-    if (*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 ||
-        *(s32*)(g + 0x4c) == 10 || *(s32*)(g + 0x4c) == 0xb) {
+    switch (m) {
+    case 7:
+    case 8:
+    case 9:
+    case 0x16:
+    case 10:
+    case 0xb:
         r = 1;
+        break;
     }
     return r;
 }
 
-static inline u8 tu80134IsMenuModeB(char* const g) {
+static inline u8 tu80134IsMenuModeB(s32 m) {
     u8 r = 0;
-    if (*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 ||
-        *(s32*)(g + 0x4c) == 10 || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) {
+    switch (m) {
+    case 7:
+    case 8:
+    case 9:
+    case 0x16:
+    case 10:
+    case 0xb:
+    case 0xc:
         r = 1;
+        break;
     }
     return r;
 }
 
 static inline bool tu80134IsMenuMode() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-        return tu80134IsMenuModeA(lbl_8053AAF8) != 0;
+        return tu80134IsMenuModeA(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
     }
-    return tu80134IsMenuModeB(lbl_8053AAF8) != 0;
-}
-
-static inline bool tu80134IsBossBgm() {
-    u32 id = *(u32*)((char*)lbl_8053AF80 + 0x58);
-    return id == 0x100002c || id == 0x100001d || id - 0x100001f <= 1 || id == 0x100002b;
-}
-
-static inline bool tu80134IsEventBgm() {
-    u32 id = *(u32*)((char*)lbl_8053AF80 + 0x58);
-    return id == 0x1000026 || id == 0x1000028;
-}
-
-static inline bool tu80134IsPlayMode(s32 mode) {
-    return mode == 7 || (mode >= 8 && mode <= 15) || (mode >= 0x11 && mode <= 0x12) || mode == 6;
+    return tu80134IsMenuModeB(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
 }
 
 extern "C" void fn_80137300(char* this_) {
