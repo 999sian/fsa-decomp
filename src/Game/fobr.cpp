@@ -260,12 +260,9 @@ extern "C" s32 fn_8020B918(u8* this_) {
         if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
             void* actor = fn_801F666C(fn_801F856C(), id);
             if (actor != 0) {
-                u8* base;
                 room = *(s32*)(this_ + 0x4);
-                base = (u8*)fn_802D6A9C();
-                base = base + 0x10000;
-                base = base + room;
-                if (base[0x31df] == 0 && *(f32*)(this_ + 0x14) > lbl_8053F9D8 &&
+                u8* base = (u8*)fn_802D6A9C() + 0x10000;
+                if ((base + room)[0x31df] == 0 && *(f32*)(this_ + 0x14) > lbl_8053F9D8 &&
                     fn_801CC8E4(actor)) {
                 } else {
                     void* target = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x2A8));
