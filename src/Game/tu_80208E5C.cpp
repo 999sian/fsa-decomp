@@ -110,13 +110,14 @@ extern "C" void fn_8020B500(void* p);
 extern "C" void* fn_801F856C();
 extern "C" void* fn_801F666C(void*, s32);
 extern "C" void fn_80209014(char* this_) {
+    s32 i;
+    char* p;
     fn_80207A60(this_);
     switch (*(s32*)(this_ + 0x248)) {
-    case 0: {
+    case 0:
         if ((*(s32*)(this_ + 0x348) == 0 && *(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) ||
             ((FsaVObjX*)this_)->v11()) {
-            char* p;
-            s32 i = 0;
+            i = 0;
             p = this_;
             while (i < 4) {
                 void* a = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2b0));
@@ -128,13 +129,11 @@ extern "C" void fn_80209014(char* this_) {
             }
             *(s32*)(this_ + 0x24c) = 0;
             *(s32*)(this_ + 0x248) = 1;
-        } else {
-            break;
         }
-    } break;
+        break;
     case 1: {
-        s32 i = *(s32*)(this_ + 0x4);
-        char* p = (char*)fn_802D6A9C();
+        i = *(s32*)(this_ + 0x4);
+        p = (char*)fn_802D6A9C();
         f32* pf;
         if (i < 8) {
             pf = (f32*)(p + 0xcc);
@@ -144,7 +143,7 @@ extern "C" void fn_80209014(char* this_) {
         if (*(f32*)(this_ + 0xc) < *pf - lbl_8053F924 || *(f32*)(this_ + 0xc) > lbl_8053F924 + pf[2]) {
             s32 zero = 0;
             *(u8*)(this_ + 0x11c) = zero;
-            for (s32 j = zero; j < 4; j++) {
+            for (i = zero; i < 4; i++) {
                 void* a = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x2b0));
                 if (a != 0) {
                     *(u8*)((char*)a + 0x11c) = zero;
@@ -152,8 +151,9 @@ extern "C" void fn_80209014(char* this_) {
                 this_ += 0x24;
             }
         }
-    } break;
-    default:
+        break;
+    }
+    case 2:
         break;
     }
 }
