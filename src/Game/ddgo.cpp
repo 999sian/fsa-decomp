@@ -222,84 +222,28 @@ static inline void DdgoSetScale(f32 (*mtx)[4], f32 sx, f32 sy) {
 }
 
 extern "C" void fn_801AC930(void* this_) {
-    struct {
-        u8 idx[16];
-        s32 a;
-        s32 b;
-        f32* p;
-        u8 c[11];
-        s32 d;
-        u8 e[3];
-        s32 f;
-        s32 g;
-        s32 h;
-    } blk;
-    f32 local_78[12];
-    s32 r5;
-    void* uVar1;
-    s32 i;
-    s32 k;
+    char* t = (char*)this_;
+    DrawRec rec;
+    f32 mtx[3][4];
+    f32 flip = 1.0f;
+    s32 frame = *(s32*)(t + 0x258);
+    void* res;
 
-    blk.a = -1;
-    blk.b = -1;
-    for (i = 0; (u8)i < 16; i += 8) {
-        blk.idx[(u8)i] = i;
-        blk.idx[(u8)(i + 1)] = i + 1;
-        blk.idx[(u8)(i + 2)] = i + 2;
-        blk.idx[(u8)(i + 3)] = i + 3;
-        blk.idx[(u8)(i + 4)] = i + 4;
-        blk.idx[(u8)(i + 5)] = i + 5;
-        blk.idx[(u8)(i + 6)] = i + 6;
-        blk.idx[(u8)(i + 7)] = i + 7;
+    if (*(u32*)(t + 0x244) & 2) {
+        return;
     }
-    blk.a = -1;
-    blk.b = 0;
-    blk.p = 0;
-    blk.c[0] = 0;
-    blk.c[1] = 0;
-    blk.c[2] = 0;
-    blk.c[3] = 1;
-    blk.c[4] = 1;
-    blk.c[5] = 0;
-    blk.c[6] = 0;
-    blk.c[7] = 0;
-    blk.c[8] = 0;
-    blk.c[9] = 0;
-    blk.c[10] = 1;
-    blk.d = 3;
-    blk.e[0] = 1;
-    blk.e[1] = 0;
-    blk.e[2] = 0;
-    blk.f = -1;
-    blk.g = 0;
-    blk.h = 2;
-
-    r5 = *(s32*)((char*)this_ + 0x258);
-    if ((*(u32*)((char*)this_ + 0x244) & 2) == 0) {
-        if ((u32)r5 > 2 && (u32)r5 - 12 > 2 && (u32)r5 - 24 > 1 && r5 == 0x20) {
-            local_78[0] = *(f32*)((char*)this_ + 0x274) * -1.0f;
-            local_78[1] = 0.0f;
-            local_78[2] = 0.0f;
-            local_78[3] = 0.0f;
-            local_78[4] = 0.0f;
-            local_78[5] = *(f32*)((char*)this_ + 0x278);
-            local_78[6] = 0.0f;
-            local_78[7] = 0.0f;
-            local_78[8] = 0.0f;
-            local_78[9] = 0.0f;
-            local_78[10] = *(f32*)((char*)this_ + 0x278);
-            local_78[11] = 0.0f;
-            blk.p = local_78;
-        }
-        if (*(s32*)((char*)this_ + 0x294) == 1) {
-            k = r5 + 0x24;
-            uVar1 = fn_804032E8(0x54494D47, lbl_804A3208[k]);
-        } else {
-            void* obj = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-            uVar1 = ((void* (*)(void*, u32, const char*))((void**)*(void**)obj)[6])(obj, 0x54494D47, lbl_804A3208[r5]);
-        }
-        fn_801EFD34(this_, uVar1, &blk, 7, 0.0f, -2.0f, 0.0f);
+    if ((u32)frame <= 2 || (u32)(frame - 12) <= 2 || (u32)(frame - 24) <= 1 || frame == 32) {
+        flip = -1.0f;
     }
+    DdgoSetScale(mtx, *(f32*)(t + 0x274) * flip, *(f32*)(t + 0x278));
+    rec.w18 = mtx;
+    if (*(s32*)(t + 0x294) == 1) {
+        frame += 0x24;
+        res = fn_804032E8('TIMG', lbl_804A3208[frame]);
+    } else {
+        res = (*(DdgoResMgr**)((char*)lbl_8053AAF8 + 0xa4))->getRes('TIMG', lbl_804A3208[frame]);
+    }
+    fn_801EFD34(this_, res, &rec, 7, 0.0f, -2.0f, 0.0f);
 }
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
