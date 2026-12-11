@@ -8,11 +8,6 @@
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_804ABA38[];
-struct SpawnFlags {
-    u32 rest : 31;
-    u32 visible : 1;
-};
-
 struct Vec2_FSA {
     f32 x;
     f32 y;
