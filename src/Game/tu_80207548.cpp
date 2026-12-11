@@ -71,6 +71,11 @@ static inline bool isPlayerInArea(s32 area, s32 player) {
     return area == fn_8023DE58(player);
 }
 
+static inline bool isPlayerInActorArea(const Actor* actor, s32 player) {
+    s32 area = actor->field_04;
+    return area == fn_8023DE58(player);
+}
+
 static inline Actor* getActor(s32 id) {
     return (Actor*)fn_801F666C(fn_801F856C(), id);
 }
@@ -92,8 +97,6 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
         JGeometry::TVec3f vel;
         JGeometry::TVec3f v(this_->field_0C);
         s32 id;
-        s32 area;
-        s32 kind;
         Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), this_->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
@@ -101,18 +104,16 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
             v.z = obj->field_0C.z;
         }
         id = findActorAt(this_->field_04, &v);
-        kind = this_->entries[idx].m08;
-        if (kind >= 0 && kind < 4) {
-            area = this_->field_04;
-            if (area == fn_8023DE58(kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
-                Actor* a = (Actor*)fn_801F666C(fn_801F856C(), id);
-                if (a != 0) {
-                    JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
-                    dir.normalize();
-                    dir.scale(2.0f);
-                    vel.set(dir.x, dir.y, a->field_3C.z);
-                    *(JGeometry::TVec3f*)&a->field_3C = vel;
-                }
+        s32 kind = this_->entries[idx].m08;
+        if (kind >= 0 && kind < 4 && isPlayerInArea(this_->field_04, kind)
+            && (u8)this_->v17(this_->field_04, (f32*)&v)) {
+            Actor* a = getActor(id);
+            if (a != 0) {
+                JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
+                dir.normalize();
+                dir.scale(2.0f);
+                vel.set(dir.x, dir.y, a->field_3C.z);
+                *(JGeometry::TVec3f*)&a->field_3C = vel;
             }
         }
     }
