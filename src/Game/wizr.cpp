@@ -100,6 +100,8 @@ extern "C" void fn_801769D8(char* p) {
     }
 }
 
+struct WizrHitDesc { s32 w[7]; };
+
 extern "C" void fn_80176B88(char* this_) {
     char* p = this_;
     if (p[0x2e5] == 1 && (*(u32*)(p + 0x90) >> 27) != 0) {
