@@ -919,13 +919,6 @@ extern "C" void fn_8035A210(u8* self) {
 extern "C" Vec8035A860* fn_8023E724(void*);
 extern "C" void fn_8022BE24(void*, Vec8035A860*);
 extern "C" unsigned char sincosTable___5JMath[];
-static inline bool inRect8035A860(const JGeometry::TVec3f& p, f32 x0, f32 y0, f32 x1, f32 y1) {
-    u8 inside = 0;
-    if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
-        inside = 1;
-    }
-    return inside != 0;
-}
 static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
     bool inside = false;
     if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
@@ -944,7 +937,6 @@ static inline bool inArea8035A860(const u8* self, const JGeometry::TVec3f& p) {
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
-    f32 s;
     d = *(JGeometry::TVec3f*)fn_8023E724(obj);
     JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
     box.i.x += 10.0f;
@@ -955,9 +947,9 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
         s16 ang = *(s16*)(self + 0x230);
         f32 sp = __fabsf(speed);
         f32 h = *(f32*)(self + 0x6c);
-        f32 sn = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].first);
-        f32 cs = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].second);
-        s = 0.5f * sn * (sp / (h * cs));
+        f32 cs = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
+        f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
+        f32 s = 0.5f * __fabsf(sn) * (sp / (h * __fabsf(cs)));
         if (s > 0.5f) s = 0.5f;
         f32 r;
         if (*(u8*)(self + 0x244) == 0) {
