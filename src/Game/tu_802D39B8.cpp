@@ -97,6 +97,25 @@ static inline void clearRoomFlag12F68(const unsigned int i) {
 inline u16* roomValueColumn(int i) {
     return &roomArrays()->values2948[0][i];
 }
+static inline s32 roomTileUp(s32 i) {
+    s32 n = i - 0x10;
+    if ((i & 0x100) != (n & 0x100)) n = i - 0x110;
+    return n;
+}
+static inline s32 roomTileDown(s32 i) {
+    s32 n = i + 0x10;
+    if ((i & 0x100) != (n & 0x100)) n = i + 0x110;
+    return n;
+}
+static inline s32 roomTileLeft(s32 i) {
+    if ((i & 0xf) == 0) return i - 0xf1;
+    return i - 1;
+}
+static inline s32 roomTileRight(s32 i) {
+    s32 n = i + 1;
+    if ((n & 0xf) == 0) return i + 0xf1;
+    return n;
+}
 extern char* lbl_8053AB10;
 extern u8 lbl_8050EC80[];
 extern u8 lbl_80529DEC[];
