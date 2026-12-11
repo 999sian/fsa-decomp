@@ -230,7 +230,7 @@ extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* fn_801F666C(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
-extern "C" u8 fn_80138A30(void* game);
+extern "C" s32 fn_80138A30(void* game);
 extern "C" s32 fn_8022EA0C(s32 i);
 extern "C" u8 fn_8023B0F4(s32 player, GoalBox* box, s32 room, s32 a, f32 f);
 extern "C" s32 fn_8023AF14(GoalBox* box, s32 room, f32 f, s32 a);
