@@ -201,17 +201,13 @@ extern "C" int fn_8030B570(u8* p, int* outX, int* outY) {
         u8* a = fn_802D6A9C();
         u8* b = fn_802D6A9C();
         f32* pos = fn_8023E724(id);
-        f32 px = pos[0];
-        f32 ax = *(f32*)(a + 0xcc);
-        f32 bx = *(f32*)(b + 0xdc);
-        x = (int)((px - ax) + bx);
+        f32 d = pos[0] - *(f32*)(a + 0xcc);
+        x = (int)(*(f32*)(b + 0xdc) + d);
         a = fn_802D6A9C();
         b = fn_802D6A9C();
         pos = fn_8023E724(id);
-        f32 py = pos[1];
-        f32 ay = *(f32*)(a + 0xd0);
-        f32 by = *(f32*)(b + 0xe0);
-        y = (int)((py - ay) + by);
+        d = pos[1] - *(f32*)(a + 0xd0);
+        y = (int)(*(f32*)(b + 0xe0) + d);
     }
 
     y -= 0x50;
