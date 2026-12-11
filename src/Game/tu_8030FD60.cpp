@@ -463,8 +463,8 @@ extern "C" void fn_80310904(char* p) {
     }
 }
 
-extern f32 lbl_80541790;
-extern f32 lbl_80541794;
+extern const f32 lbl_80541790;
+extern const f32 lbl_80541794;
 extern char* lbl_8053AAF8;
 extern u8 lbl_80529DEC[];
 extern "C" void fn_80310A9C(char* p)
