@@ -178,6 +178,12 @@ extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 extern const f32 lbl_8053C7D4;
+inline bool isPlayerOn(s32 idx) {
+    if (idx < 0) {
+        return false;
+    }
+    return (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << idx)) != 0;
+}
 extern "C" void fn_8011AD50(void* param_1) {
     u8* p = (u8*)param_1;
     void* obj;
@@ -189,7 +195,7 @@ extern "C" void fn_8011AD50(void* param_1) {
     mgr[0x7a8] = 1;
     switch (*(s32*)(p + 0x234)) {
     case 1:
-        break;
+        goto end;
     case 2:
         if (((DMGLActor*)param_1)->v11() != 0) {
             if (*(void**)(p + 0x254) == 0) {
@@ -233,6 +239,7 @@ extern "C" void fn_8011AD50(void* param_1) {
         }
         break;
     }
+end:
     obj = *(void**)((u8*)lbl_8053AB10 + 0x30);
     if (*(u8*)((u8*)obj + 0x284) == 0) {
         *(u8*)((u8*)obj + 0x284) = 1;
