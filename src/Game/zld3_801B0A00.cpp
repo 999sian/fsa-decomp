@@ -25,6 +25,55 @@ extern "C" void fn_801B0A00(u8* this_) {
     }
 }
 
+extern u8* lbl_8053AB10;
+
+struct ZLD3_Rect {
+    f32 x0, y0, x1, y1;
+};
+
+static inline void ZLD3_setCamZoom() {
+    u8* p = *(u8**)(lbl_8053AB10 + 0x30);
+    if (p[0x284] == 0) {
+        p[0x284] = 1;
+        *(f32*)(p + 0x28C) = 0.05f;
+    }
+}
+
+static inline void ZLD3_setCamTarget(const JGeometry::TVec3f& pos) {
+    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    if (cam[0x7F5] == 0) {
+        cam[0x7F4] = 1;
+        *(s32*)(cam + 0x7F8) = 4;
+        ((JGeometry::TVec3f*)(cam + 0x7FC))->set(pos);
+        cam[0x7F6] = 0;
+    }
+}
+
+static inline void ZLD3_setCamRect(const ZLD3_Rect& rect) {
+    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    if (cam[0x7F5] == 0) {
+        cam[0x7F4] = 1;
+        *(s32*)(cam + 0x7F8) = 5;
+        *(f32*)(cam + 0x808) = rect.x0;
+        *(f32*)(cam + 0x80C) = rect.y0;
+        *(f32*)(cam + 0x810) = rect.x1;
+        *(f32*)(cam + 0x814) = rect.y1;
+        cam[0x7F6] = 0;
+    }
+}
+
+static inline void ZLD3_setCamLock(const JGeometry::TVec3f& pos) {
+    u8* cam = *(u8**)(lbl_8053AB10 + 0x24);
+    if (cam[0x840] == 0) {
+        cam[0x840] = 1;
+        *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84C) = pos.x;
+        *(f32*)(cam + 0x848) = *(f32*)(cam + 0x850) = pos.y;
+        *(f32*)(cam + 0x854) = 1.0f;
+        *(f32*)(cam + 0x1D4) = -1.0f;
+        *(f32*)(cam + 0x1D8) = -1.0f;
+    }
+}
+
 extern "C" void fn_801B0A68(u8* this_) {
 }
 
