@@ -864,6 +864,11 @@ extern "C" void fn_801F7E88(ActorPool* pool) {
     }
 }
 
+static inline u8 getAreaKind(s32 param) {
+    u8* base = (u8*)fn_802D6A9C();
+    return base[param + 0x131df];
+}
+
 extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
     s32 result = -1;
     s32 i;
