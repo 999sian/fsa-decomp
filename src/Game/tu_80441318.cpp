@@ -9,7 +9,7 @@ extern "C" int fn_80231A50(void);
 extern "C" s32 fn_8022F340(s32 p);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u8* lbl_8053AB10;
-extern "C" void fn_80441318(u8* param_1) {
+extern "C" void fn_80441318__14State_80441490Fv(u8* param_1) {
     u8* obj;
     int v;
     s32 r = fn_80231A50();
