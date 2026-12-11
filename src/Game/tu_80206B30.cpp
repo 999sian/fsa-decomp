@@ -231,3 +231,4 @@ extern "C" void fn_802072E4(u8* p) {
     *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
 }
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
