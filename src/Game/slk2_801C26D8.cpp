@@ -92,7 +92,7 @@ extern "C" void fn_801C27F0(void* this_) {
     ((Actor*)this_)->Actor::v07();
 }
 
-extern f32 lbl_8053EE04;
+extern const f32 lbl_8053EE04;
 extern char* lbl_8053AB10;
 extern void* lbl_8053AED0;
 extern "C" void fn_8030C210(void* cam, void* pos);
@@ -118,8 +118,9 @@ extern "C" void fn_801C283C(u8* this_) {
         if (*(u32*)(this_ + 0x230) & 0x2000) {
             char* a = *(char**)(lbl_8053AB10 + 0x30);
             if (*(u8*)(a + 0x284) == 0) {
+                f32 v = lbl_8053EE04;
                 *(u8*)(a + 0x284) = 1;
-                *(f32*)(a + 0x28c) = lbl_8053EE04;
+                *(f32*)(a + 0x28c) = v;
             }
             f32 x = *(f32*)(this_ + 0xc);
             f32 y = *(f32*)(this_ + 0x10);
