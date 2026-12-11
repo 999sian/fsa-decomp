@@ -441,8 +441,7 @@ extern "C" void fn_802B8C44(u8* this_) {
     *(f32*)(this_ + 0x268) = f2;
     *(f32*)(this_ + 0x264) = f1;
     *(f32*)(this_ + 0x26c) = f0;
-    *(f64*)(this_ + 0x234) = *(f64*)(this_ + 0xc);
-    *(f32*)(this_ + 0x23c) = *(f32*)(this_ + 0x14);
+    *(JGeometry::TVec3<f32>*)(this_ + 0x234) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
     *(s32*)(this_ + 0x270) = 0;
     *(s32*)(this_ + 0x274) = 0;
     *(s32*)(this_ + 0x298) = 4;
