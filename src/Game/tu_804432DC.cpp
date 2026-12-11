@@ -69,44 +69,45 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y
 class J2DScreen;
 class JKRArchive;
 struct J2DGrafContext;
+#pragma opt_propagation off
 extern "C" s32 fn_804432DC(void* this_, u8 cmd, s16 a, s16 b) {
-    u8* p = (u8*)this_;
-    char* tbl = (char*)lbl_8048FB88;
-    if (cmd < 8 && p[0x15] == 3) {
-        p[0x14] = cmd;
-        *(s16*)(p + 0x10) = a;
-        *(s16*)(p + 0x12) = b;
+    static const f32 sScale[7] = {1034.0f, 1277.0f, 1277.0f, 1034.0f, 1216.0f, 1277.0f, 1034.0f};
+    static const s16 sX[8] = {-138, -346, 22, -103, 303, 365, 56, 0};
+    static const s16 sY[8] = {29, -266, 235, -137, 10, -268, -130, 0};
+    ScreenTransitionState* p = (ScreenTransitionState*)this_;
+    if (cmd < 8 && p->state == 3) {
+        p->index = cmd;
+        p->timer = a;
+        p->delay = b;
         if (cmd == 0) {
-            *(s16*)(*(char**)(p + 0x8) + 0x20) = 0;
-            *(s16*)(*(char**)(p + 0x8) + 0x22) = 0;
-            *(s16*)(*(char**)(p + 0x8) + 0x24) = 0;
-            fn_80402E08(*(void**)(p + 0x8), lbl_80543D60, lbl_80543D60);
-            fn_80402CE0(*(void**)(p + 0x8), lbl_80543D64, lbl_80543D64);
-            *(u8*)(*(char**)(*(char**)(p + 0x8) + 0x4) + 0xb0) = 1;
-            *(u8*)(*(char**)(*(char**)(p + 0xc) + 0x4) + 0xb0) = 0;
-            p[0x15] = 0;
+            *(s16*)((char*)p->pane + 0x20) = 0;
+            *(s16*)((char*)p->pane + 0x22) = 0;
+            *(s16*)((char*)p->pane + 0x24) = 0;
+            fn_80402E08(p->pane, 0.0f, 0.0f);
+            fn_80402CE0(p->pane, 1.0f, 1.0f);
+            *(u8*)(*(char**)((char*)p->pane + 0x4) + 0xb0) = 1;
+            *(u8*)(*(char**)((char*)p->other + 0x4) + 0xb0) = 0;
+            p->state = 0;
         } else if (cmd == 7) {
-            *(u8*)(*(char**)(*(char**)(p + 0x8) + 0x4) + 0xb0) = 0;
-            *(u8*)(*(char**)(*(char**)(p + 0xc) + 0x4) + 0xb0) = 1;
-            p[0x15] = 2;
+            *(u8*)(*(char**)((char*)p->pane + 0x4) + 0xb0) = 0;
+            *(u8*)(*(char**)((char*)p->other + 0x4) + 0xb0) = 1;
+            p->state = 2;
         } else {
-            *(s16*)(*(char**)(p + 0x8) + 0x20) = 0;
-            *(s16*)(*(char**)(p + 0x8) + 0x22) = 0;
-            *(s16*)(*(char**)(p + 0x8) + 0x24) = 0;
-            u8 idx = p[0x14];
-            f32 x = (f32)((s16*)(tbl + 0x1c))[idx];
-            f32 y = (f32)((s16*)(tbl + 0x2c))[idx];
-            fn_80402E08(*(void**)(p + 0x8), x, y);
-            f32 z = ((f32*)tbl)[idx] / ((f32*)*(void**)(p + 0x8))[6];
-            fn_80402CE0(*(void**)(p + 0x8), z, z);
-            *(u8*)(*(char**)(*(char**)(p + 0x8) + 0x4) + 0xb0) = 1;
-            *(u8*)(*(char**)(*(char**)(p + 0xc) + 0x4) + 0xb0) = 0;
-            p[0x15] = 2;
+            *(s16*)((char*)p->pane + 0x20) = 0;
+            *(s16*)((char*)p->pane + 0x22) = 0;
+            *(s16*)((char*)p->pane + 0x24) = 0;
+            fn_80402E08(p->pane, sX[p->index], sY[p->index]);
+            f32 height = p->pane[6];
+            f32 scale = sScale[p->index];
+            fn_80402CE0(p->pane, scale / height, scale / height);
+            *(u8*)(*(char**)((char*)p->pane + 0x4) + 0xb0) = 1;
+            *(u8*)(*(char**)((char*)p->other + 0x4) + 0xb0) = 0;
+            p->state = 2;
         }
     }
     return 0;
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_80443494(void* this_) {
     char* p = (char*)this_;
     s32 v = *(s16*)(p + 0x12);
