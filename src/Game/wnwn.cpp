@@ -280,6 +280,9 @@ extern "C" s32 fn_8023AA18(void* box, s32 room, void* pos);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
+static inline bool wnwnPlayerInRoom(int i, s32 room) {
+    return room == fn_8023DE58(i);
+}
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
 extern "C" void fn_801EEC98(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" s32 fn_80138A30(void* game);
