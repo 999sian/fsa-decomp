@@ -1665,12 +1665,130 @@ extern "C" f32 fn_8037F580(u8 type, s32 num, char* out, s32* len, f32 scale) {
 #pragma opt_lifetimes reset
 extern "C" f32 fn_80381560(u8 type, s32 num, f32 scale)
 {
+    f32 acc = lbl_805430C8;
     switch (type) {
-    case 0:
-        return scale;
+    case 1:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('F') + acc;
+        acc = scale * (f32)fn_80381560_getw('o') + acc;
+        acc = scale * (f32)fn_80381560_getw('r') + acc;
+        acc = scale * (f32)fn_80381560_getw('c') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('G') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        acc = scale * (f32)fn_80381560_getw('m') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 2:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('C') + acc;
+        acc = scale * (f32)fn_80381560_getw('u') + acc;
+        acc = scale * (f32)fn_80381560_getw('c') + acc;
+        acc = scale * (f32)fn_80381560_getw('c') + acc;
+        acc = scale * (f32)fn_80381560_getw('o') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 3:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('b') + acc;
+        acc = scale * (f32)fn_80381560_getw('a') + acc;
+        acc = scale * (f32)fn_80381560_getw('d') + acc;
+        acc = scale * (f32)fn_80381560_getw('d') + acc;
+        if (num == 1) {
+            acc = scale * (f32)fn_80381560_getw('y') + acc;
+        } else {
+            acc = scale * (f32)fn_80381560_getw('i') + acc;
+            acc = scale * (f32)fn_80381560_getw('e') + acc;
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 4:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('t') + acc;
+        acc = scale * (f32)fn_80381560_getw('i') + acc;
+        acc = scale * (f32)fn_80381560_getw('m') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 5:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('s') + acc;
+        acc = scale * (f32)fn_80381560_getw('y') + acc;
+        acc = scale * (f32)fn_80381560_getw('s') + acc;
+        acc = scale * (f32)fn_80381560_getw('t') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        acc = scale * (f32)fn_80381560_getw('m') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 6:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('t') + acc;
+        acc = scale * (f32)fn_80381560_getw('h') + acc;
+        acc = scale * (f32)fn_80381560_getw('i') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        if (num == 1) {
+            acc = scale * (f32)fn_80381560_getw('f') + acc;
+        } else {
+            acc = scale * (f32)fn_80381560_getw('v') + acc;
+            acc = scale * (f32)fn_80381560_getw('e') + acc;
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 7:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('m') + acc;
+        acc = scale * (f32)fn_80381560_getw('o') + acc;
+        acc = scale * (f32)fn_80381560_getw('l') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 8:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('r') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        acc = scale * (f32)fn_80381560_getw('t') + acc;
+        acc = scale * (f32)fn_80381560_getw('u') + acc;
+        acc = scale * (f32)fn_80381560_getw('r') + acc;
+        acc = scale * (f32)fn_80381560_getw('n') + acc;
+        if (num != 1) {
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
+    case 9:
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('F') + acc;
+        acc = scale * (f32)fn_80381560_getw('o') + acc;
+        acc = scale * (f32)fn_80381560_getw('r') + acc;
+        acc = scale * (f32)fn_80381560_getw('c') + acc;
+        acc = scale * (f32)fn_80381560_getw('e') + acc;
+        acc = scale * (f32)fn_80381560_getw(0xa0) + acc;
+        acc = scale * (f32)fn_80381560_getw('F') + acc;
+        acc = scale * (f32)fn_80381560_getw('a') + acc;
+        acc = scale * (f32)fn_80381560_getw('i') + acc;
+        acc = scale * (f32)fn_80381560_getw('r') + acc;
+        if (num == 1) {
+            acc = scale * (f32)fn_80381560_getw('y') + acc;
+        } else {
+            acc = scale * (f32)fn_80381560_getw('i') + acc;
+            acc = scale * (f32)fn_80381560_getw('e') + acc;
+            acc = scale * (f32)fn_80381560_getw('s') + acc;
+        }
+        break;
     default:
-        return scale;
+        break;
     }
+    return acc;
 }
 
 #pragma dont_inline on
