@@ -22,6 +22,9 @@ struct ALCEWork {
     u8 flags[1024];
 };
 static ALCEWork sWork;
+#define sPositions sWork.positions
+#define sWords sWork.words
+#define sFlags sWork.flags
 extern u8 lbl_804C1E30[];
 extern "C" void* fn_801F856C(void);
 extern "C" f32 fn_801EE4F0(void*);
