@@ -670,18 +670,18 @@ extern "C" s32 fn_8031DAB0(Actor* p, s32 unused, void* pos) {
         }
         return 0;
     }
-    if (kind == 0 || kind == 0x27 || kind == 2 ||
-        (kind == 0x28 && (s32)*(f32*)(self + 0x10) % 16 > 8) ||
-        (kind == 0x29 && (s32)*(f32*)(self + 0x10) % 16 < 8) ||
-        (kind == 0x2c && (s32)*(f32*)(self + 0x10) % 16 > 8) ||
-        (kind == 0x2d && (s32)*(f32*)(self + 0x10) % 16 < 8) ||
-        (kind == 0x2a && (s32)*(f32*)(self + 0xc) % 16 > 8) ||
-        (kind == 0x2b && (s32)*(f32*)(self + 0xc) % 16 < 8) ||
-        (kind == 0x2e && (s32)*(f32*)(self + 0xc) % 16 > 8) ||
-        (kind == 0x2f && (s32)*(f32*)(self + 0xc) % 16 < 8)) {
-        return 0;
+    if (kind != 0 && kind != 0x27 && kind != 2 &&
+        (kind != 0x28 || (s32)*(f32*)(self + 0x10) % 16 <= 8) &&
+        (kind != 0x29 || (s32)*(f32*)(self + 0x10) % 16 >= 8) &&
+        (kind != 0x2c || (s32)*(f32*)(self + 0x10) % 16 <= 8) &&
+        (kind != 0x2d || (s32)*(f32*)(self + 0x10) % 16 >= 8) &&
+        (kind != 0x2a || (s32)*(f32*)(self + 0xc) % 16 <= 8) &&
+        (kind != 0x2b || (s32)*(f32*)(self + 0xc) % 16 >= 8) &&
+        (kind != 0x2e || (s32)*(f32*)(self + 0xc) % 16 <= 8) &&
+        (kind != 0x2f || (s32)*(f32*)(self + 0xc) % 16 >= 8)) {
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 extern "C" u8* lbl_8053AAF8;
