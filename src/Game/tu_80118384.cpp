@@ -125,7 +125,6 @@ public:
     /* 0x2c */ J2DPicture* mPicture;
 };
 
-#define SCREENFADE_EARLY
 ScreenFade* ScreenFade::getInstance() {
     static ScreenFade sInstance;
     return &sInstance;
