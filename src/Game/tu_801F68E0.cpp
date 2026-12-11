@@ -870,8 +870,8 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
     PoolActor* p;
     s32 param = a->mParam;
     u8* base = (u8*)fn_802D6A9C();
-    u8 kind = base[param + 0x131df];
     s32 count = pool->mCount;
+    u8 kind = base[param + 0x131df];
     for (i = 0; i < count; i++) {
         p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
@@ -900,14 +900,10 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
 }
 
 static inline s32 findOverlapInPool(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
-    s32 i;
-    s32 result;
-    u8 kind;
-    s32 param;
-    result = -1;
-    param = a->mParam;
-    kind = fn_802D6A9C()[param + 0x131df];
-    for (i = 0; i < pool->mCount; i++) {
+    s32 param = a->mParam;
+    s32 result = -1;
+    u8 kind = fn_802D6A9C()[param + 0x131df];
+    for (s32 i = 0; i < pool->mCount; i++) {
         PoolActor* p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
             if (kind == 0 && __fabs(a->mZ - p->mZ) > f) {
@@ -915,8 +911,8 @@ static inline s32 findOverlapInPool(ActorPool* pool, PoolActor* a, u32* types, s
             }
             for (u32* t = types; *t != 'NULL'; t++) {
                 if (*t == p->mType) {
-                    JGeometry::TBox2<f32> other;
                     JGeometry::TBox2<f32> pos;
+                    JGeometry::TBox2<f32> other;
                     fn_801F31C4((Actor*)a, (f32*)&pos);
                     fn_801F31C4((Actor*)p, (f32*)&other);
                     JGeometry::TBox2<f32> box(pos);
@@ -935,43 +931,10 @@ static inline s32 findOverlapInPool(ActorPool* pool, PoolActor* a, u32* types, s
 }
 
 extern "C" s32 fn_801F8108(Actor* self, u32 type, s32 handle, f32 radius) {
-    s32 i;
-    s32 result;
-    ActorPool* pool;
-    u8 kind;
-    s32 param;
     u32 types[2];
     types[0] = type;
     types[1] = 'NULL';
-    pool = (ActorPool*)lbl_8053AAF8->m4->m8;
-    result = -1;
-    param = self->field_04;
-    kind = fn_802D6A9C()[param + 0x131df];
-    for (i = 0; i < pool->mCount; i++) {
-        PoolActor* p = pool->mActors[i];
-        if (p != NULL && p->mActive && p->mParam == (s32)self->field_04 && handle != p->mId) {
-            if (kind == 0 && __fabs(self->field_0C.z - p->mZ) > radius) {
-                continue;
-            }
-            for (u32* t = types; *t != 'NULL'; t++) {
-                if (*t == p->mType) {
-                    JGeometry::TBox2<f32> other;
-                    JGeometry::TBox2<f32> pos;
-                    fn_801F31C4(self, (f32*)&pos);
-                    fn_801F31C4((Actor*)p, (f32*)&other);
-                    JGeometry::TBox2<f32> box(pos);
-                    if (box.intersect(other)) {
-                        result = p->mId;
-                        break;
-                    }
-                }
-            }
-            if (result >= 0) {
-                break;
-            }
-        }
-    }
-    return result;
+    return findOverlapInPool((ActorPool*)lbl_8053AAF8->m4->m8, (PoolActor*)self, types, handle, radius);
 }
 
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
