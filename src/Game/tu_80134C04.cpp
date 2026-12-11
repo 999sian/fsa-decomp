@@ -1099,7 +1099,7 @@ s32 fn_80441A1C(void*);
 u8 fn_802AC8B4(void*);
 u8 fn_802B1DB0(void*);
 void fn_804595E4(void*, s32);
-s32 fn_8045959C(void*);
+u8 fn_8045959C(void*);
 void fn_80459508(void*);
 void fn_802B1DE8(void*);
 void fn_802B1BE0(void*, s32, s32, s32);
