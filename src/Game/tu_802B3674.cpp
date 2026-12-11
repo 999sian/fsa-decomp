@@ -238,7 +238,8 @@ static inline void TU2B3_setColor(char* p) {
 
 static inline void TU2B3_setFade(char* p) {
     fn_80128C58((u8)*(s32*)(p + 0x310));
-    TU2B3_setColor(p);
+    u32 val = *(u32*)(p + 0x2ec) | (*(u32*)(p + 0x2e8) << 8 | (*(u32*)(p + 0x2e0) << 24 | *(u32*)(p + 0x2e4) << 16));
+    fn_8013A884(&val);
 }
 
 static inline void TU2B3_setByte(s32 offs, u8 v) {
@@ -289,20 +290,21 @@ extern "C" void fn_802B3AB8(char* this_) {
     TU2B3_setByte(0x1ed, *(u8*)(this_ + 0x2d2));
 
     if (*(s32*)(this_ + 0x270) != 0) {
-        fn_8016A3AC()[0x1c7] = 1;
+        TU2B3_setFlag(0x1c7);
     }
     if (*(s32*)(this_ + 0x274) != 0) {
-        fn_8016A3AC()[0x1ee] = 0xff;
+        u8* m = (u8*)fn_8016A3AC();
+        m[0x1ee] = 0xff;
         if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
             TU2B3_startSound(this_, 0x3001f);
         }
-        fn_8016A3AC()[0x1c4] = 1;
+        TU2B3_setFlag(0x1c4);
     }
     if (*(s32*)(this_ + 0x278) != 0) {
-        fn_8016A3AC()[0x1c8] = 1;
+        TU2B3_setFlag(0x1c8);
     }
     if (*(s32*)(this_ + 0x27c) != 0) {
-        fn_8016A3AC()[0x1c9] = 1;
+        TU2B3_setFlag(0x1c9);
     }
 
     if (*(s32*)(this_ + 0x280) == 0) {
@@ -318,21 +320,21 @@ extern "C" void fn_802B3AB8(char* this_) {
         TU2B3_setPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - 16.0f, *(f32*)(this_ + 0x14));
     }
     if (*(s32*)(this_ + 0x298) != 0) {
-        fn_8016A3AC()[0x1cc] = 1;
+        TU2B3_setFlag(0x1cc);
     }
     if (*(s32*)(this_ + 0x29c) != 0) {
-        fn_8016A3AC()[0x1ce] = 1;
+        TU2B3_setFlag(0x1ce);
     }
     if (*(s32*)(this_ + 0x2a0) != 0) {
-        char* m = fn_8016A3AC();
+        u8* m = (u8*)fn_8016A3AC();
         m[0x1cf] = 1;
         m[0x1d0] = 1;
     }
     if (*(s32*)(this_ + 0x2a4) != 0) {
-        fn_8016A3AC()[0x1cd] = 1;
+        TU2B3_setFlag(0x1cd);
     }
     if (*(s32*)(this_ + 0x2a8) != 0) {
-        fn_8016A3AC()[0x1c5] = 1;
+        TU2B3_setFlag(0x1c5);
     }
 
     if (*(s32*)(this_ + 0x2ac) == 0) {
@@ -345,7 +347,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     TU2B3_setByte(0x1f0, *(u8*)(this_ + 0x2d4));
 
     if (*(s32*)(this_ + 0x2b4) != 0) {
-        fn_8016A3AC()[0x1c6] = 1;
+        TU2B3_setFlag(0x1c6);
     }
 
     if (*(s32*)(this_ + 0x2b8) == 0) {
