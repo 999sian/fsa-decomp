@@ -521,11 +521,17 @@ static inline f32 lengthXY_69574(const JGeometry::TVec2<f32>& v) {
     f32 yy = v.y * v.y;
     return sqrt_69574(xx + yy);
 }
+typedef u8 (*CanLinkFn_69574)(s32, s32, const JGeometry::TVec3<f32>&);
+typedef void (*LinkFn_69574)(s32, s32, const JGeometry::TVec3<f32>&);
 static inline u8 canLinkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
-    return fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), (void*)&pos);
+    return ((CanLinkFn_69574)fn_8022BC38)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pos);
 }
 static inline void linkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
-    fn_802348C4(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), (void*)&pos);
+    ((LinkFn_69574)fn_802348C4)(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pos);
+}
+static inline void copyXY_69574(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& in) {
+    out.x = in.x;
+    out.y = in.y;
 }
 
 extern "C" void fn_80269574(u8* self)
@@ -554,11 +560,9 @@ probesDone:
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto linkDone;
         }
-        u8* pl = owner_69574(self);
-        if (fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), posOf_69574(pl))) {
+        if (canLinkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8))) {
             fn_802381B8((void*)Player_GetLinkTargetIndex(owner_69574(self)));
-            pl = owner_69574(self);
-            fn_802348C4(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), posOf_69574(pl));
+            linkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         }
     }
 linkDone:
@@ -630,10 +634,8 @@ warpScan:
                     s32 m = fn_80234004(t);
                     if (m != n) continue;
                 }
-                JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(owner_69574(self) + 8), *(f32*)(owner_69574(self) + 0xc), *(JGeometry::TVec2<f32>*)(e + 0xc));
-                f32 xx = d.x * d.x;
-                f32 yy = d.y * d.y;
-                if (sqrt_69574(xx + yy) < lbl_80540258) {
+                JGeometry::TVec2<f32> d(*(f32*)(owner_69574(self) + 8) - *(f32*)(e + 0xc), *(f32*)(owner_69574(self) + 0xc) - *(f32*)(e + 0x10));
+                if (lengthXY_69574(d) < lbl_80540258) {
                     *(s32*)(self + 0xbc) = 0;
                     goto afterRelink;
                 }
@@ -709,8 +711,7 @@ relink:
         for (i = 0; i < 8; i++) {
             if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto afterRelink;
         }
-        u8* pl = owner_69574(self);
-        fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), posOf_69574(pl));
+        canLinkAt_69574(owner_69574(self), *(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
     } else if (*(s32*)(self + 0xb0) <= 1) {
         if ((self[0x88] == 1 || self[0x68] == 1) && self[0x89] == 0 && self[0x69] == 0) {
             s32 x = (s32)*(f32*)(owner_69574(self) + 8);
