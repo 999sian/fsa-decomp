@@ -47,6 +47,22 @@ static inline s16 enemyAngle(f32 y, f32 x) {
     f32 angle = JMath::atanTable_.atan2_(y, x);
     return angle * lbl_80541EB8;
 }
+// Virtual interface of the actor, up to the slot this file calls.
+struct EnemyVirt {
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual void v10();
+    virtual u8 v11();
+};
+
 // True when the given player stands in `room`.
 static inline bool enemyPlayerInRoom(s32 room, s32 player) {
     return room == fn_8023DE58(player);
