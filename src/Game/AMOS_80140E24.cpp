@@ -397,24 +397,18 @@ extern f32 lbl_8053CF18;
 extern f32 lbl_8053CF1C;
 extern f32 lbl_8053CF20;
 extern "C" void fn_80142224(u8* this_) {
-    const f32 e = lbl_8053CF08;
-    const f32 d = lbl_8053CF04;
-    const f32 c = lbl_8053CF00;
-    const f32 b = lbl_8053CEFC;
-    const f32 a = lbl_8053CEF8;
-
-    *(f32*)(this_ + 0x60) = a;
-    *(f32*)(this_ + 0x64) = a;
-    *(f32*)(this_ + 0x68) = b;
-    *(f32*)(this_ + 0x6c) = b;
-    *(f32*)(this_ + 0x70) = c;
-    *(f32*)(this_ + 0x74) = d;
-    *(f32*)(this_ + 0x78) = e;
-    *(f32*)(this_ + 0x7c) = e;
-    *(f32*)(this_ + 0x80) = a;
-    *(f32*)(this_ + 0x84) = a;
-    *(f32*)(this_ + 0x88) = b;
-    *(f32*)(this_ + 0x8c) = b;
+    *(f32*)(this_ + 0x60) = -7.0f;
+    *(f32*)(this_ + 0x64) = -7.0f;
+    *(f32*)(this_ + 0x68) = 7.0f;
+    *(f32*)(this_ + 0x6c) = 7.0f;
+    *(f32*)(this_ + 0x70) = -12.0f;
+    *(f32*)(this_ + 0x74) = -16.0f;
+    *(f32*)(this_ + 0x78) = 12.0f;
+    *(f32*)(this_ + 0x7c) = 12.0f;
+    *(f32*)(this_ + 0x80) = -7.0f;
+    *(f32*)(this_ + 0x84) = -7.0f;
+    *(f32*)(this_ + 0x88) = 7.0f;
+    *(f32*)(this_ + 0x8c) = 7.0f;
     *(u32*)(this_ + 0x300) = 0;
     *(u32*)(this_ + 0x30c) = 0;
     *(u32*)(this_ + 0xb0) = 0xa040004;
@@ -422,10 +416,10 @@ extern "C" void fn_80142224(u8* this_) {
     *(s32*)(this_ + 0x314) = -1;
     *(s32*)(this_ + 0x31c) = (*(u32*)(this_ + 0x90) >> 4) & 1;
     if (*(s32*)(this_ + 0x31c) != 0) {
-        *(f32*)(this_ + 0x60) = c;
-        *(f32*)(this_ + 0x64) = c;
-        *(f32*)(this_ + 0x68) = e;
-        *(f32*)(this_ + 0x6c) = e;
+        *(f32*)(this_ + 0x60) = -12.0f;
+        *(f32*)(this_ + 0x64) = -12.0f;
+        *(f32*)(this_ + 0x68) = 12.0f;
+        *(f32*)(this_ + 0x6c) = 12.0f;
         *(s32*)(this_ + 0xc0) = 3;
     }
     *(u16*)(this_ + 0x94) = *(u32*)(this_ + 0x90) & 0xf;
@@ -436,18 +430,18 @@ extern "C" void fn_80142224(u8* this_) {
 
     if (*(u16*)(this_ + 0x94) == 3 || (u16)(*(u16*)(this_ + 0x94) - 4) <= 1 || *(u16*)(this_ + 0x94) == 7) {
         *(s32*)(this_ + 0xc0) = 3;
-        *(f32*)(this_ + 0x60) = lbl_8053CF0C;
-        *(f32*)(this_ + 0x64) = lbl_8053CF10;
-        *(f32*)(this_ + 0x68) = lbl_8053CF14;
-        *(f32*)(this_ + 0x6c) = lbl_8053CF18;
-        *(f32*)(this_ + 0x70) = d;
-        *(f32*)(this_ + 0x74) = lbl_8053CF1C;
-        *(f32*)(this_ + 0x78) = lbl_8053CF20;
-        *(f32*)(this_ + 0x7c) = lbl_8053CEB8;
-        *(f32*)(this_ + 0x80) = lbl_8053CF0C;
-        *(f32*)(this_ + 0x84) = lbl_8053CF10;
-        *(f32*)(this_ + 0x88) = lbl_8053CF14;
-        *(f32*)(this_ + 0x8c) = lbl_8053CF18;
+        *(f32*)(this_ + 0x60) = -14.0f;
+        *(f32*)(this_ + 0x64) = -20.0f;
+        *(f32*)(this_ + 0x68) = 14.0f;
+        *(f32*)(this_ + 0x6c) = 6.0f;
+        *(f32*)(this_ + 0x80) = -14.0f;
+        *(f32*)(this_ + 0x84) = -20.0f;
+        *(f32*)(this_ + 0x88) = 14.0f;
+        *(f32*)(this_ + 0x8c) = 6.0f;
+        *(f32*)(this_ + 0x70) = -16.0f;
+        *(f32*)(this_ + 0x74) = -22.0f;
+        *(f32*)(this_ + 0x78) = 16.0f;
+        *(f32*)(this_ + 0x7c) = 8.0f;
     }
     *(s32*)(this_ + 0x2f8) = 3;
 
