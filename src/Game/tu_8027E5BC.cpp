@@ -2157,12 +2157,11 @@ void fn_80283D2C(char* p) {
         U8(p, 0xce8) = 0;
         if (U8(p, 0x43f) == 0) {
             if (fn_802486A0(p) != 4 && !Player_IsLinked(p)) {
-                s32 found;
                 s32 id;
                 s32 i = 0;
-                id = S32(p, 0x4);
                 do {
-                    found = fn_8022F3DC(i);
+                    id = S32(p, 0x4);
+                    s32 found = fn_8022F3DC(i);
                     if (found == id) {
                         fn_802384BC(i);
                     }
