@@ -51,6 +51,7 @@ inline void selectPositionOffsets(f32 z, s32& hi, s32& lo) {
 }
 
 extern const f64 lbl_8053FBC8;
+#pragma opt_lifetimes off
 extern "C" void fn_80214994(void* this_)
 {
 	char* p = (char*)this_;
@@ -69,26 +70,26 @@ extern "C" void fn_80214994(void* this_)
 		}
 	} else {
 		if (*(void**)(p + 0x18) != 0) {
-			s32 b = 1;
 			s32 a = 0;
+			s32 b = 1;
 			if (v.z > lbl_8053FBC0) {
 				a = b;
 				b = 0;
 			}
-			s32 lim = (a << 10) + (b << 7);
-			f32 limf = lim;
+			f32 limf = (a << 10) + (b << 7);
 			f32 x = v.x;
 			f32 y = v.y + limf;
 			f32 z = v.z + limf;
 			f32 w = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), &v.x);
+			z += w - v.z;
 			*(f32*)(p + 0x20) = x;
 			*(f32*)(p + 0x24) = y;
-			*(f32*)(p + 0x28) = z + (w - v.z);
+			*(f32*)(p + 0x28) = z;
 			fn_8013CB44(*(void**)(p + 0x18), &v, 0, 1, 1);
 		}
 	}
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_80214AF8(void* this_)
 {
 	char* p = (char*)this_;
@@ -140,13 +141,11 @@ extern "C" void fn_80214CE4(u8* this_) {
     if (*(u8**)(this_ + 0) != 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
         pos.y += -24.0f;
-        s32 lo = 1;
+        s32 lo;
         s32 hi = 0;
-        s32 t;
+        lo = 1;
         if (pos.z > 0.0f) {
-            t = lo;
-            lo = hi;
-            hi = t;
+            hi = lo--;
         }
         f32 off = (hi << 10) + (lo << 7);
         f32 x = pos.x;
@@ -167,6 +166,7 @@ extern "C" void fn_80214CE4(u8* this_) {
         }
     }
 }
+#pragma opt_propagation reset
 
 // ---- Slk2_InitVtablePairRecord.cpp ----
 // Slk2_InitVtablePairRecord(this) - initializes a small record with TWO pointer-typed
@@ -385,27 +385,11 @@ extern "C" void fn_80214E50(u8* this_) {
 }
 #pragma opt_propagation reset
 void* dtor_80214F9C(void* this_, s16 flag) {
-    s32 id;
     u8* p;
     if ((p = (u8*)this_) != 0) {
-        killEmitter((JPABaseEmitter**)(p + 0));
-        if ((id = *(s32*)(p + 0x30)) >= 0) {
-            u8* a = (u8*)fn_801F666C(fn_801F856C(), id);
-            if (a != 0) {
-                a[0x11c] = 0;
-            }
-            *(s32*)(p + 0x30) = -1;
-        }
-        killEmitter((JPABaseEmitter**)(p + 0x18));
-        fn_801CDC8C(*(void**)(p + 0x34), 0x4000e);
-        if (p + 0x1c != 0) {
-            *(void**)(p + 0x1c) = (void*)lbl_804A64A8;
-            __dt__19JPAParticleCallBackFv(p + 0x1c, 0);
-        }
-        if (p + 0x4 != 0) {
-            *(void**)(p + 0x4) = (void*)lbl_804A64A8;
-            __dt__19JPAParticleCallBackFv(p + 0x4, 0);
-        }
+        cleanup(p);
+        cbDtor(p + 0x1c);
+        cbDtor(p + 0x4);
         if (flag > 0) {
             __dl__FPv(p);
         }
