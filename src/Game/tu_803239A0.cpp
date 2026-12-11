@@ -61,13 +61,12 @@ extern "C" const f32 lbl_80541B80;
 extern "C" const f32 lbl_80541B84;
 extern "C" void fn_803239A0(char* this_) {
     DrawRec rec;
+    ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x234);
     rec.b1d = 0;
     rec.b1c = 0;
     rec.b20 = 0;
-    ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x234);
     if (*(u16*)(this_ + 0x94) == 1 && *(s32*)(this_ + 4) < 8) {
-        void* obj = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-        void* res = (void*)(*(void*(**)(void*, u32, char*))(*(void***)obj)[6])(obj, 0x534F4220, lbl_8047184C);
+        void* res = (*(ResMgr803239A0**)((char*)lbl_8053AAF8 + 0xa4))->getRes(0x534F4220, lbl_8047184C);
         fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
     }
     fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
