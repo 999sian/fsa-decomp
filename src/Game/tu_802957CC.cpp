@@ -684,6 +684,150 @@ extern "C" void fn_802965BC(void* this_)
     }
 }
 
+extern "C" u8 fn_8022D75C(s32 i);
+extern "C" u8 fn_80236E3C(s32 i);
+extern "C" u8 fn_80239C00(s32 i, void* box, s32 room);
+extern "C" u8 fn_8022F9E4(s32 i, void* handle, s32 a, s32 b);
+extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 kind, f32 radius);
+extern "C" u8 fn_8023A30C();
+extern "C" void fn_8023B484(s32 i);
+extern "C" void fn_802D79A4(void* mgr, s32 i, f32 a, f32 b, f32 c);
+extern "C" void fn_8030C058(void* p, void* box);
+extern "C" void* fn_8023E7B0(s32 i);
+extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
+extern "C" u8 fn_801F2B20(void* p, s32 a);
+extern "C" void fn_802984B0(void* p);
+extern "C" void fn_80298978(void* p);
+extern "C" void fn_80298C18(void* p);
+extern "C" void fn_80298FC4(char* self);
+extern "C" void fn_80299374(char* self);
+extern "C" void fn_80299720(char* self);
+extern "C" void fn_80299AD0(char* self);
+extern "C" void fn_80299FB0(char* self);
+extern "C" void fn_8029A494(char* self);
+extern "C" void fn_8029A974(char* self);
+
+// Puts the block's own tiles into the room map (once).
+static inline void stampHouseGrid(char* self) {
+    char* row;
+    s32 i, j;
+    char* col;
+    JGeometry::TVec3f gridBase;
+    if (*(u8*)(self + 0x24c) == 0) {
+        *(u8*)(self + 0x24c) = 1;
+        gridBase = *(JGeometry::TVec3f*)(self + 0xc);
+        gridBase.x += *(f32*)(self + 0x60);
+        gridBase.x += 8.0f;
+        gridBase.y += *(f32*)(self + 0x64);
+        gridBase.y += 8.0f;
+        gridBase.z = 0.0f;
+        JGeometry::TVec3f grid(gridBase);
+        for (i = 0, row = self; i < 6; i++, row += 0xc) {
+            grid.y = gridBase.y;
+            for (j = 0, col = row; j < 6; j++, col += 2) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x3b0));
+                fn_802A381C(lbl_8053AC98, &grid, 1, 0);
+                grid.y += 16.0f;
+            }
+            grid.x += 16.0f;
+        }
+    }
+}
+
+// Takes the block's tiles back out of the room map, restoring what was saved.
+static inline void unstampHouseGrid(char* self) {
+    char* row;
+    s32 i, j;
+    char* col;
+    JGeometry::TVec3f gridBase;
+    if (*(u8*)(self + 0x24c) != 0 && *(s32*)(self + 0x2ac) <= 0) {
+        gridBase = *(JGeometry::TVec3f*)(self + 0xc);
+        gridBase.x += *(f32*)(self + 0x60);
+        gridBase.x += 8.0f;
+        gridBase.y += *(f32*)(self + 0x64);
+        gridBase.y += 8.0f;
+        gridBase.z = 0.0f;
+        JGeometry::TVec3f grid(gridBase);
+        for (i = 0, row = self; i < 6; i++, row += 0xc) {
+            grid.y = gridBase.y;
+            for (j = 0, col = row; j < 6; j++, col += 2) {
+                *(u16*)(col + 0x3b0) = fn_80226850(&grid, 0);
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x368));
+                fn_802A381C(lbl_8053AC98, &grid, 1, *(u16*)(col + 0x320));
+                grid.y += 16.0f;
+            }
+            grid.x += 16.0f;
+        }
+        *(u8*)(self + 0x24c) = 0;
+    }
+}
+
+// Remembers the room map tiles under the block.
+static inline void saveHouseGrid(char* self) {
+    char* row;
+    s32 i, j;
+    char* col;
+    JGeometry::TVec3f gridBase;
+    gridBase = *(JGeometry::TVec3f*)(self + 0xc);
+    gridBase.x += *(f32*)(self + 0x60);
+    gridBase.x += 8.0f;
+    gridBase.y += *(f32*)(self + 0x64);
+    gridBase.y += 8.0f;
+    gridBase.z = 0.0f;
+    JGeometry::TVec3f grid(gridBase);
+    for (i = 0, row = self; i < 6; i++, row += 0xc) {
+        grid.y = gridBase.y;
+        for (j = 0, col = row; j < 6; j++, col += 2) {
+            *(u16*)(col + 0x320) = fn_80226850(&grid, 1);
+            *(u16*)(col + 0x368) = fn_80226850(&grid, 0);
+            if (*(u8*)(self + 0x2b5) == 0) {
+                if (*(s32*)(self + 0x244) == 0 || *(s32*)(self + 0x244) == 2)
+                    *(u16*)(col + 0x3b0) = 0x78;
+                else
+                    *(u16*)(col + 0x3b0) = 0x360;
+            }
+            grid.y += 16.0f;
+        }
+        grid.x += 16.0f;
+    }
+    *(u8*)(self + 0x2b5) = 1;
+}
+
+// No player stands on the block or is inside the house it leads to.
+static inline u8 houseIsClear(char* self) {
+    f32 x0 = *(f32*)(self + 0x60) + *(f32*)(self + 0xc);
+    f32 x1 = *(f32*)(self + 0x68) + *(f32*)(self + 0xc);
+    f32 y0 = *(f32*)(self + 0x64) + *(f32*)(self + 0x10);
+    f32 y1 = *(f32*)(self + 0x6c) + *(f32*)(self + 0x10);
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8022D75C(i) == 1) {
+            if (*(s32*)(self + 4) == fn_8023DE58(i)) {
+                f32* p = (f32*)fn_8023E724(i);
+                bool in = false;
+                if (p[0] >= x0 && p[1] >= y0 && p[0] < x1 && p[1] < y1) {
+                    in = true;
+                }
+                if (in == true) {
+                    return 0;
+                }
+            }
+            if (fn_8023DE58(i) == HouseDestination(self)) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static inline void houseStopEmitter(char* slot) {
+    char* e = *(char**)slot;
+    if (e) {
+        *(u32*)(e + 0xf4) |= 1;
+        *(s32*)(e + 0x24) = 1;
+        *(char**)slot = 0;
+    }
+}
+
 extern "C" void fn_80296A84(u8* this_) {
 }
 
