@@ -1384,38 +1384,14 @@ extern "C" void fn_80403454(s32, s32);
 #define MenuCursor803E(P, I, ROW, NORMAL, SELECTED, STATUS) \
     if(I<=*(s32*)(P+0x1bc)){ \
         if(*(s32*)(ROW+0x1c0)<3){ \
-            { \
-            J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*NORMAL); \
-            u64 tag=*SELECTED; \
-            pane->hide(); \
-            (*(J2DPane**)(P+0x10))->search(tag)->show(); \
-            } \
-            (*(J2DPane**)(P+0x10))->search(*STATUS)->hide(); \
+            MenuShow3_803E(P, NORMAL, hide, SELECTED, show, STATUS, hide) \
         }else if(*(s32*)(ROW+0x1c0)==3){ \
-            { \
-            J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*NORMAL); \
-            u64 tag=*SELECTED; \
-            pane->hide(); \
-            (*(J2DPane**)(P+0x10))->search(tag)->show(); \
-            } \
-            (*(J2DPane**)(P+0x10))->search(*STATUS)->show(); \
+            MenuShow3_803E(P, NORMAL, hide, SELECTED, show, STATUS, show) \
         }else{ \
-            { \
-            J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*NORMAL); \
-            u64 tag=*SELECTED; \
-            pane->show(); \
-            (*(J2DPane**)(P+0x10))->search(tag)->hide(); \
-            } \
-            (*(J2DPane**)(P+0x10))->search(*STATUS)->hide(); \
+            MenuShow3_803E(P, NORMAL, show, SELECTED, hide, STATUS, hide) \
         } \
     }else{ \
-        { \
-        J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*NORMAL); \
-        u64 tag=*SELECTED; \
-        pane->hide(); \
-        (*(J2DPane**)(P+0x10))->search(tag)->hide(); \
-        } \
-        (*(J2DPane**)(P+0x10))->search(*STATUS)->hide(); \
+        MenuShow3_803E(P, NORMAL, hide, SELECTED, hide, STATUS, hide) \
     } \
     { \
     s32 state=*(s32*)(ROW+0x1c0); \
