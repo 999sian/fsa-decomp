@@ -32,6 +32,13 @@ struct CRGNState {
 
 extern s32 lbl_80465000[];
 
+struct CRGNTable {
+    s32 bit[11];
+    s32 flag[11];
+    s32 value[11];
+    s32 bit2[4];
+};
+
 extern "C" Actor* fn_801291A0(Actor* p, s16 n) {
     if (p) {
         *(void**)p = lbl_8049E5B8;
@@ -163,40 +170,32 @@ extern "C" void fn_80129598(Actor* p) {
 }
 
 extern "C" void fn_801296FC(CRGNState* p) {
-    s32 i;
     s32* a;
     s32* b;
     s32* c;
-    s32 v;
 
     p->field234 = p->flags90 & 0xf;
     p->flags280 |= 2;
-    for (i = 0; i < 10; i++) {
-        p->list248[i] = 10;
+    for (int j = 0; j < 11; j++) {
+        p->list248[j] = 10;
     }
-    i = 10;
-    do {
-        p->list248[i] = 10;
-        i++;
-    } while (i < 11);
     a = lbl_80465000;
     b = lbl_80465000 + 11;
     c = lbl_80465000 + 22;
-    for (i = 0; i < 11; i++) {
+    for (int i = 0; i < 11; i++) {
         if (((p->flags90 >> a[i]) & 1) == 1) {
-            v = c[i];
+            s32 v = c[i];
             p->flags280 |= 1 << b[i];
             p->list248[p->count240] = v;
             p->count240++;
         }
     }
-    p->list270[0] = 1;
-    p->list270[1] = 1;
-    p->list270[2] = 1;
-    p->list270[3] = 1;
-    for (i = 0; i < 4; i++) {
-        if (((p->flags90 >> lbl_80465000[33 + i]) & 1) == 1) {
-            p->list270[p->count244] = i;
+    for (int k = 0; k < 4; k++) {
+        p->list270[k] = 1;
+    }
+    for (int m = 0; m < 4; m++) {
+        if (((p->flags90 >> lbl_80465000[33 + m]) & 1) == 1) {
+            p->list270[p->count244] = m;
             p->count244++;
         }
     }
