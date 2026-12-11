@@ -278,6 +278,16 @@ extern "C" void fn_8022DF48(s32 arg);
 extern "C" void fn_8022E088(s32 arg, s32 idx, JGeometry::TVec3f* out);
 extern const f32 lbl_8053C22C;
 extern const f32 lbl_8053C230;
+extern const f32 lbl_8053C234;
+extern const f32 lbl_8053C238;
+static inline f32 clod_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt, on this file's literals
+    if (x <= lbl_8053C228) {
+        return x;
+    }
+    f32 y = __frsqrte(x);
+    y = lbl_8053C234 * y * (lbl_8053C238 - (x * (y * y)));
+    return x * y;
+}
 extern "C" s32 fn_801053E8(char* p, s32 arg) {
     if (arg < 0) {
         return 0;
