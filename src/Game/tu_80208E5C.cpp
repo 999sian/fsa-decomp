@@ -475,5 +475,5 @@ extern "C" void fn_80209640(void* this_, f32* out) {
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
-void fn_802099F0(void) {}
+
 
