@@ -1028,7 +1028,7 @@ s32 fn_8023FFC4(char* p) {
     return 0;
 }
 s32 fn_8024018C(char* p) {
-    if ((u8)isLinkOwner(p)) {
+    if ((u8)isLinkOwner3(p)) {
         return fn_802366CC(fn_8022EA0C(S32(p, 0x4)));
     }
     if (U8(p, 0x42c)) {
