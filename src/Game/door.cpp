@@ -191,7 +191,6 @@ static const s32 sBackY[4] = { 16, -16, 0, 0 };
 // A position built in place by Actor_SetVec3_0x0.
 struct DoorPos : DoorVec3 {
     DoorPos() {}
-    DoorPos(f32 x, f32 y, f32 z) { Actor_SetVec3_0x0(this, x, y, z); }
     void* ptr() { return this; }
 };
 
@@ -332,8 +331,9 @@ extern "C" void fn_802C59D8(char* p) {
             if ((d->state == 3 && d->type == 2) || d->type == 4) {
                 if (d->room >= 8) {
                     JGeometry::TVec3<f32> from = d->base;
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room,
-                                     DoorPos(lbl_80540D14 + from.x, lbl_80540D18 + from.y, lbl_80540D04).ptr(), 0, -1, -1);
+                    const DoorPos& at = DoorPos();
+                    Actor_SetVec3_0x0((void*)&at, lbl_80540D14 + from.x, lbl_80540D18 + from.y, lbl_80540D04);
+                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, (void*)&at, 0, -1, -1);
                 }
             } else if (d->type == 8) {
                 fn_801F0D20(p, 3);
@@ -462,9 +462,9 @@ extern "C" void fn_802C59D8(char* p) {
                             s32 warpHandle = fn_801F2718(p, 'WARP');
                             if (warpHandle >= 0) {
                                 char* warp = fn_801F666C(fn_801F856C(), warpHandle);
-                                char* warpPos = warp + 0x238;
                                 if (warp != 0) {
                                     s32 n = (*(u32*)(warp + 0x90) >> 24) & 7;
+                                    char* warpPos = warp + 0x238;
                                     s32 room = n + 7;
                                     if (n == 0) {
                                         room = n;
@@ -580,8 +580,6 @@ extern "C" void fn_802C59D8(char* p) {
             if (!((DoorStateVT*)p)->isTriggered()) {
                 d->state = 4;
             }
-            break;
-        case 1:
             break;
         }
         break;
@@ -709,7 +707,9 @@ extern "C" void fn_802C59D8(char* p) {
             fn_802A3948(lbl_8053AC98, &d->base, 0, d->room, 0xbc);
             {
                 s32 room = d->room;
-                fn_802A3948(lbl_8053AC98, DoorPos(lbl_80540D00 + d->base.x, d->base.y, d->base.z).ptr(), 0, room, 0xbd);
+                const DoorPos& at = DoorPos();
+                Actor_SetVec3_0x0((void*)&at, lbl_80540D00 + d->base.x, d->base.y, d->base.z);
+                fn_802A3948(lbl_8053AC98, (void*)&at, 0, room, 0xbd);
             }
             DOOR_EFFECT(0xcd, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 0);
             DOOR_EFFECT(0xce, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
