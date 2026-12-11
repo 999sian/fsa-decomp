@@ -1087,7 +1087,8 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
         fn_8022E088(player, i, &pt);
         pt -= *(JGeometry::TVec3f*)(this_ + 0xc);
         pt.z = zero;
-        s16 ang = scale * JMath::atanTable_.atan2_(pt.y, pt.x);
+        f32 a = JMath::atanTable_.atan2_(pt.y, pt.x);
+        s16 ang = a * scale;
         f32 len = tu8034_sqrtf(pt.x * pt.x + pt.y * pt.y);
         pt.z = zero;
         pt.x = len * JMath::sincosTable_.cosShort(ang);
