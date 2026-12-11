@@ -12,6 +12,13 @@ extern "C" void* fn_8023DE58(u32 id);
 extern "C" void* fn_801F856C(void);
 extern "C" void Actor_CreateByID(void*, u32, void*, void*, u32, s32, s32);
 extern "C" u8 fn_80134CC8(void*);
+static inline void spawnPeff_8013C628(u8* self, u32 kind) {
+    u32 id = *(u32*)(self + 0x4);
+    void* a = fn_8023E724(id);
+    void* b = fn_8023DE58(*(u32*)(self + 0x4));
+    void* m = fn_801F856C();
+    Actor_CreateByID(m, 0x50454646, b, a, (id & 3) | kind, -1, id);
+}
 extern "C" void fn_8013B438(void*);
 extern "C" void fn_8013B490(void*);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
@@ -106,24 +113,20 @@ extern "C" void fn_8013C628(u8* this_, u8* actor) {
             *(s32*)(this_ + 0xc) += 1;
             s32 state = *(s32*)(this_ + 0x8);
             switch (state) {
-            case 1:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    u32 id = *(u32*)(this_ + 0x4);
-                    void* a = fn_8023E724(id);
-                    void* b = fn_8023DE58(*(u32*)(this_ + 0x4));
-                    void* m = fn_801F856C();
-                    Actor_CreateByID(m, 0x50454646, b, a, id & 3, -1, id);
-                }
-                break;
             case 0:
                 if (*(s32*)(this_ + 0xc) >= 8) {
                     *(s32*)(this_ + 0xc) = 0;
                     u32 id = *(u32*)(this_ + 0x4);
                     void* a = fn_8023E724(id);
-                    void* b = fn_8023DE58(*(u32*)(this_ + 0x4));
-                    void* m = fn_801F856C();
-                    Actor_CreateByID(m, 0x50454646, b, a, (id & 3) | 0x30, -1, id);
+                    Actor_CreateByID(fn_801F856C(), 0x50454646, fn_8023DE58(*(u32*)(this_ + 0x4)), a, id & 3, -1, id);
+                }
+                break;
+            case 1:
+                if (*(s32*)(this_ + 0xc) >= 8) {
+                    *(s32*)(this_ + 0xc) = 0;
+                    u32 id = *(u32*)(this_ + 0x4);
+                    void* a = fn_8023E724(id);
+                    Actor_CreateByID(fn_801F856C(), 0x50454646, fn_8023DE58(*(u32*)(this_ + 0x4)), a, (id & 3) | 0x30, -1, id);
                 }
                 break;
             }
