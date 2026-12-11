@@ -4576,15 +4576,15 @@ extern "C" u8 fn_8022DA68(s32);
 extern "C" s32 fn_80238CB4(s32);
 extern "C" char lbl_8046AE08[];
 
-inline s32 countSharing50090Q(const char* p, s32& me) {
+#pragma opt_lifetimes on
+inline s32 countSharing50090Q(const char* p, s32& linked, s32& me) {
     s32 c;
     s32 i;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
         else if (fn_8022F514(i)) {
-            s32 linked = S32(p, 0xd60);
-            if (linked >= 0) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {
                 me = S32(p, 4);
@@ -4594,9 +4594,10 @@ inline s32 countSharing50090Q(const char* p, s32& me) {
     }
     return c;
 }
+#pragma opt_lifetimes reset
 
-inline s32 sharingMode50090Q(const char* p, s32& linked) {
-    if (countSharing50090Q(p,linked) <= 1) return 5;
+inline s32 sharingMode50090Q(const char* p, s32& linked, s32& me) {
+    if (countSharing50090Q(p,linked,me) <= 1) return 5;
     s32 index = S32(p,0xd60);
     if (index >= 0) return fn_8022CAF8(index);
     return S32(p,0x120c);
@@ -4611,8 +4612,10 @@ inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
 
 #pragma opt_lifetimes on
 u8 fn_80250090(char* p) {
-    s32 linked;
+    s32 i;
+    f32 f;
     s32 me;
+    s32 linked;
     if (F32(p, 0x10) > 0.0f) {
         S32(p, 0xd9c) = -1;
         S32(p, 0xd98) = 0;
@@ -4632,10 +4635,9 @@ u8 fn_80250090(char* p) {
     f32 xoff = F32(lbl_8046AE08, S32(p,0x3dc)*8);
     f32 yoff = ((f32*)(lbl_8046AE08 + S32(p,0x3dc)*8))[1];
     box.i.x += xoff; box.i.y += yoff; box.f.x += xoff; box.f.y += yoff;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (i == S32(p, 4) || !fn_8022DA68(i)) continue;
         if (!fn_8023B0F4(i, &box, S32(p, 0x3b4), 0, 0.0f)) continue;
-        f32 f;
         if (S32(p, 0x3dc) == 0) {
             f = !padActive(p) ? 0.0f : fn_80309FCC(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)));
             if (f <= 0.0f) continue;
