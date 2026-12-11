@@ -598,17 +598,16 @@ extern "C" void fn_801169E8(char* p) {
     for (s32 i = 0; i < 4; i++) {
         *(s32*)(p + 0x31c + i * 4) = fn_804032E8(0x54494D47, ids[i]);
     }
-    void* obj = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-    *(s32*)(p + 0x32c) = ((s32 (**)(void*, u32, void*))(*(void**)obj))[6](obj, 0x3f3f3f3f, lbl_80464A14);
-    *(f32*)(p + 0x14) = lbl_8053C704;
-    *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = lbl_8053C6D0;
+    *(s32*)(p + 0x32c) = (*(DMGF_ResMgr**)((char*)lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_80464A14);
+    *(f32*)(p + 0x14) = 20.0f;
+    *(f32*)(p + 0x3c) = *(f32*)(p + 0x40) = *(f32*)(p + 0x44) = 0.0f;
     *(u8*)(p + 0x11d) = 0;
     fn_801D2608(p + 0x238, &lbl_80539F08, 1);
     fn_801D22DC(p + 0x238, 0, 2, 0);
-    fn_801D1F14(p + 0x238, lbl_8053C6D0);
+    fn_801D1F14(p + 0x238, 0.0f);
     fn_801D2608(p + 0x270, &lbl_80539F08, 1);
     fn_801D22DC(p + 0x270, 0, 2, 0);
-    fn_801D1F14(p + 0x270, lbl_8053C6D0);
+    fn_801D1F14(p + 0x270, 0.0f);
     *(JGeometry::TVec3<f32>*)(p + 0x308) = *(JGeometry::TVec3<f32>*)(p + 0xc);
 }
 
