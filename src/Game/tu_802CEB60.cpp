@@ -242,21 +242,14 @@ extern "C" BOOL fn_802CF598(char* p) {
     y1 += *(f32*)(p + 0x10);
     s32 id;
     s32 prev = -1;
-    char* base;
     f32* o;
     char* obj;
     f32 ox0;
     f32 oy0;
     f32 ox1;
     f32 oy1;
-    s32 room = *(s32*)(p + 0x4);
 
-    base = (char*)fn_802D6A9C();
-    if (room < 8) {
-        o = (f32*)(base + 0xcc);
-    } else {
-        o = (f32*)(base + 0xdc);
-    }
+    o = roomOffset(*(s32*)(p + 0x4));
     f32 dx = -o[0];
     f32 dy = -o[1];
     x0 += dx;
@@ -284,13 +277,7 @@ extern "C" BOOL fn_802CF598(char* p) {
         ox1 += *(f32*)(obj + 0xc);
         oy1 = *(f32*)(obj + 0x6c);
         oy1 += *(f32*)(obj + 0x10);
-        id = *(s32*)(obj + 0x4);
-        base = (char*)fn_802D6A9C();
-        if (id < 8) {
-            o = (f32*)(base + 0xcc);
-        } else {
-            o = (f32*)(base + 0xdc);
-        }
+        o = roomOffset(*(s32*)(obj + 0x4));
         dx = -o[0];
         dy = -o[1];
         ox0 += dx;
