@@ -388,12 +388,8 @@ static inline f32 clampf(f32 v, f32 lo, f32 hi) {
     return v;
 }
 
-static inline u8 equals2(const f32* a, const f32* b) {
-    u8 eq = false;
-    if (a[0] == b[0] && a[1] == b[1]) {
-        eq = true;
-    }
-    return eq;
+static inline bool equals2(const f32* a, const f32* b) {
+    return a[0] == b[0] && a[1] == b[1];
 }
 
 static inline void lerpTo(f32* from, f32 to, f32 t) {
@@ -421,7 +417,8 @@ extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) 
     }
     lerpTo(&a[0], b[0], t);
     lerpTo(&a[1], b[1], t);
-    return !equals2(a, b);
+    u8 eq = equals2(a, b);
+    return eq == 0;
 }
 
 extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
