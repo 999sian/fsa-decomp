@@ -44,6 +44,12 @@ struct ShapeArg {
     s32 unk38;
 };
 
+struct ActorParamBits {
+    u32 unk0 : 10;
+    u32 cnt : 5;
+    u32 unk15 : 17;
+};
+
 struct ResMgrView {
     virtual void v0();
     virtual void v1();
@@ -329,17 +335,18 @@ extern f32 lbl_805400B4;
 #pragma opt_propagation off
 extern "C" void fn_80256888(Actor* param_1) {
     char* p = (char*)param_1;
-    if (((*(u32*)(p + 0x90) >> 17) & 0x1f) == 0) {
-        *(u32*)(p + 0x90) = *(u32*)(p + 0x90) | 0x20000;
+    if (((*(s32*)(p + 0x90) >> 17) & 0x1f) == 0) {
+        *(u32*)(p + 0x90) |= 0x20000;
     }
-    char* mgr = *(char**)(lbl_8053AAF8 + 0xa4);
-    *(void**)(p + 0x23c) = (*(void* (**)(void*, u32, u32))(*(u32*)mgr + 0x18))(mgr, 0x3f3f3f3f, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
+    ResMgrView* mgr = *(ResMgrView**)(lbl_8053AAF8 + 0xa4);
+    *(void**)(p + 0x23c) = mgr->getRes(0x3f3f3f3f, lbl_804A6F48[*(u32*)(p + 0x90) & 0x7f]);
     u16 a = *(u16*)(*(char**)(p + 0x23c) + 0x2);
     u16 b = *(u16*)(*(char**)(p + 0x23c) + 0x4);
-    f32 y1 = b / 2;
-    f32 x1 = a / 2;
-    f32 x0 = -a / 2;
-    f32 y0 = -b / 2;
+    f32 x0, y0, x1, y1;
+    y1 = b / 2;
+    x1 = a / 2;
+    x0 = -a / 2;
+    y0 = -b / 2;
     *(f32*)(p + 0x60) = x0;
     *(f32*)(p + 0x64) = y0;
     *(f32*)(p + 0x68) = x1;
@@ -348,17 +355,16 @@ extern "C" void fn_80256888(Actor* param_1) {
     *(u32*)(p + 0x230) = 0;
     *(u16*)(p + 0x238) = 0;
     *(u16*)(p + 0x23a) = 0;
-    if ((*(u32*)(p + 0x90) & 0x7f) == 8) {
-        s32 off = ((u32)*(s16*)(p + 0x23a) >> 2) & 0x3ff8;
-        *(f32*)(p + 0xc) = lbl_805400B4 * *(f32*)((char*)sincosTable___5JMath + off + 4) + *(f32*)(p + 0x24);
-        *(f32*)(p + 0x10) = lbl_805400B4 * *(f32*)((char*)sincosTable___5JMath + off) + *(f32*)(p + 0x28);
+    if ((*(s32*)(p + 0x90) & 0x7f) == 8) {
+        *(f32*)(p + 0xc) = 64.0f * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8) + 4) + *(f32*)(p + 0x24);
+        *(f32*)(p + 0x10) = 64.0f * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8)) + *(f32*)(p + 0x28);
     }
-    if ((*(u32*)(p + 0x90) & 0x7f) == 6 || (*(u32*)(p + 0x90) & 0x7f) == 7) {
+    if ((*(s32*)(p + 0x90) & 0x7f) == 6 || (*(s32*)(p + 0x90) & 0x7f) == 7) {
         *(s32*)(p + 0x234) = 0x3c;
     } else {
         *(s32*)(p + 0x234) = 0;
     }
-    if ((*(u32*)(p + 0x90) & 0x7f) == 7) {
+    if ((*(s32*)(p + 0x90) & 0x7f) == 7) {
         *(s32*)(p + 0x98) = 3;
     } else {
         *(s32*)(p + 0x98) = 0;
