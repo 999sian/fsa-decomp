@@ -83,6 +83,16 @@ static inline BOOL roomHasPlayer(u8* this_) {
     }
     return FALSE;
 }
+static inline void switchTo3(u8* this_, s32 sel) {
+    if (((RNSW_Data*)(this_ + sel * 4))->mFlags[0] != 0) {
+        for (int i = 0; i < 4; i++) {
+            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+                setFlag(FLAGS[i], 0);
+            }
+        }
+        setFlag(((RNSW_Data*)(this_ + sel * 4))->mFlags[0], 1);
+    }
+}
 static inline void clearOthers(u8* this_, s32 sel) {
     for (int i = 0; i < 4; i++) {
         if (i != sel && FLAGS[i] != FLAGS[sel]) {
@@ -117,7 +127,7 @@ extern "C" void fn_8011E9CC(u8* this_) {
         }
         S32(0x238)++;
         if (S32(0x238) >= S32(0x23C)) {
-            u32 sel = fn_801CD664(4);
+            s32 sel = fn_801CD664(4);
             if (S32(0x234) == 1) {
                 sel = S32(0x240);
                 S32(0x240) = sel + 1;
@@ -133,25 +143,10 @@ extern "C" void fn_8011E9CC(u8* this_) {
             detach__5ActorFv(this_);
         }
         break;
-    case 1: {
-        if (S32(0x23C) == 0) {
-            BOOL found;
-            if (S32(4) == 0) {
-                found = TRUE;
-            } else {
-                for (int i = 0; i < 4; i++) {
-                    if (S32(4) == fn_8023DE58(i)) {
-                        found = TRUE;
-                        goto done;
-                    }
-                }
-                found = FALSE;
-            }
-        done:
-            if ((u8)found) {
-                S32(0x230) = 0;
-                break;
-            }
+    case 1:
+        if (S32(0x23C) == 0 && (u8)roomHasPlayer(this_)) {
+            S32(0x230) = 0;
+            break;
         }
         if (((RNSW_Actor*)this_)->vf3C() == 0) {
             S32(0x230) = 0;
@@ -159,7 +154,6 @@ extern "C" void fn_8011E9CC(u8* this_) {
             S32(0x230) = 0;
         }
         break;
-    }
     case 2:
     default:
         break;
