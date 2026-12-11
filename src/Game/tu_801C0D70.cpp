@@ -48,6 +48,14 @@ extern "C" void fn_801C186C(void* p);
 extern "C" void fn_801C26FC(void* this_);
 extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
+struct HBMBGroup {
+	u16 flags;
+	u16 limit;
+	u8 pad4[8];
+	s32 count;
+	s32 ids[16];
+	s32 idx;
+};
 #pragma opt_propagation off
 extern "C" void fn_801C0DCC(u16* this_) {
 	s32 i;
