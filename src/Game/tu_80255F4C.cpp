@@ -178,7 +178,6 @@ extern "C" void fn_80256410(Actor* param_1)
 {
     u8* p = (u8*)param_1;
     s32 w;
-    f32 k;
 
     if (*(u32*)(p + 0x234) != 0) {
         *(u32*)(p + 0x234) = *(u32*)(p + 0x234) - 1;
@@ -225,10 +224,9 @@ extern "C" void fn_80256410(Actor* param_1)
         }
     }
     if ((*(s32*)(p + 0x90) & 0x7f) == 8) {
-        k = lbl_805400B4;
         *(s16*)(p + 0x23a) = *(s16*)(p + 0x23a) + 0x40;
-        *(f32*)(p + 0xc) = k * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8) + 4) + *(f32*)(p + 0x24);
-        *(f32*)(p + 0x10) = k * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8)) + *(f32*)(p + 0x28);
+        *(f32*)(p + 0xc) = 64.0f * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8) + 4) + *(f32*)(p + 0x24);
+        *(f32*)(p + 0x10) = 64.0f * *(f32*)(sincosTable___5JMath + ((u32)*(s16*)(p + 0x23a) >> 2 & 0x3ff8)) + *(f32*)(p + 0x28);
     }
 }
 
