@@ -738,95 +738,60 @@ extern "C" f32 lbl_805407D0;
 extern "C" f32 lbl_805407E0;
 extern "C" f32 lbl_805407E4;
 extern "C" f32 lbl_805407E8;
-extern "C" void fn_802A6600(void* this_) {
-    u8* self = (u8*)this_;
-    s32 total = 0;
-    s32 i;
-    u32 flags;
-    u32 field;
-
-    *(f32*)(self + 0x60) = -3.0f;
-    *(f32*)(self + 0x64) = -3.0f;
-    *(f32*)(self + 0x68) = 3.0f;
-    *(f32*)(self + 0x6c) = 3.0f;
-    *(s32*)(self + 0x230) = 0;
-    *(f32*)(self + 0x44) = 0.0f;
-    *(s32*)(self + 0x24c) = 9;
-    *(s32*)(self + 0x250) = 0;
-    *(s32*)(self + 0x2a4) = -1;
-    *(s32*)(self + 0x254) = -1;
-    *(s32*)(self + 0x2b4) = 0;
-    *(s32*)(self + 0x2c4) = 0;
-    *(s32*)(self + 0x2d4) = 0;
-    *(s32*)(self + 0x2e4) = 0;
-    *(s32*)(self + 0x2f4) = 0;
-    *(f32*)(self + 0x264) = 0.0f;
-    *(f32*)(self + 0x268) = 0.0f;
-    *(f32*)(self + 0x26c) = 0.0f;
-    *(s32*)(self + 0x2a8) = -1;
-    *(s32*)(self + 0x258) = -1;
-    *(s32*)(self + 0x2b8) = 0;
-    *(s32*)(self + 0x2c8) = 0;
-    *(s32*)(self + 0x2d8) = 0;
-    *(s32*)(self + 0x2e8) = 0;
-    *(s32*)(self + 0x2f8) = 0;
-    *(f32*)(self + 0x270) = 0.0f;
-    *(f32*)(self + 0x274) = 0.0f;
-    *(f32*)(self + 0x278) = 0.0f;
-    *(s32*)(self + 0x2ac) = -1;
-    *(s32*)(self + 0x25c) = -1;
-    *(s32*)(self + 0x2bc) = 0;
-    *(s32*)(self + 0x2cc) = 0;
-    *(s32*)(self + 0x2dc) = 0;
-    *(s32*)(self + 0x2ec) = 0;
-    *(s32*)(self + 0x2fc) = 0;
-    *(f32*)(self + 0x27c) = 0.0f;
-    *(f32*)(self + 0x280) = 0.0f;
-    *(f32*)(self + 0x284) = 0.0f;
-    *(s32*)(self + 0x2b0) = -1;
-    *(s32*)(self + 0x260) = -1;
-    *(s32*)(self + 0x2c0) = 0;
-    *(s32*)(self + 0x2d0) = 0;
-    *(s32*)(self + 0x2e0) = 0;
-    *(s32*)(self + 0x2f0) = 0;
-    *(s32*)(self + 0x300) = 0;
-    *(f32*)(self + 0x288) = 0.0f;
-    *(f32*)(self + 0x28c) = 0.0f;
-    *(f32*)(self + 0x290) = 0.0f;
-    *(s32*)(self + 0x304) = 0;
-    *(s32*)(self + 0x30c) = 0;
-    *(u8*)(self + 0x310) = 1;
-    *(u32*)(self + 0x238) = *(u32*)(self + 0x90) & 0x1f;
-    *(u32*)(self + 0x23c) = (*(u32*)(self + 0x90) >> 17) & 0x1f;
-    *(u32*)(self + 0x240) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
-    *(u32*)(self + 0x234) = (*(u32*)(self + 0x90) >> 12) & 0x1f;
-    flags = *(u32*)(self + 0x90);
-    if ((flags >> 7) & 1) {
-        *(f32*)(self + 0xc) = *(f32*)(self + 0xc) + lbl_805407E8;
+extern "C" void fn_802A6600(Goal* this_) {
+    this_->mBox.x0 = -3.0f;
+    this_->mBox.y0 = -3.0f;
+    this_->mBox.x1 = 3.0f;
+    this_->mBox.y1 = 3.0f;
+    this_->mState = 0;
+    this_->mVel.z = 0.0f;
+    this_->mAnimTimer = 9;
+    this_->mAnimFrame = 0;
+    for (s32 i = 0; i < 4; i++) {
+        this_->unk2A4[i] = -1;
+        this_->mPlayer[i] = -1;
+        this_->mIdleEmitA[i] = NULL;
+        this_->mIdleEmitB[i] = NULL;
+        this_->mRingEmitA[i] = NULL;
+        this_->mRingEmitB[i] = NULL;
+        this_->mRingEmitC[i] = NULL;
+        this_->mPlayerPos[i].x = 0.0f;
+        this_->mPlayerPos[i].y = 0.0f;
+        this_->mPlayerPos[i].z = 0.0f;
     }
-    field = (flags >> 7) & 0x1f;
-    if (field & 2) {
-        *(f32*)(self + 0x10) = *(f32*)(self + 0x10) + lbl_805407E8;
+    this_->mFadeDelay = 0;
+    this_->mIdleDelay = 0;
+    this_->mIdleOn = 1;
+    this_->mMode = this_->mSpawnParam & 0x1f;
+    this_->mDrop = (this_->mSpawnParam >> 17) & 0x1f;
+    this_->mSwitch = (this_->mSpawnParam >> 22) & 0x1f;
+    this_->mType = (this_->mSpawnParam >> 12) & 0x1f;
+    u8 offset = (this_->mSpawnParam >> 7) & 0x1f;
+    if (offset & 1) {
+        this_->mPos.x += 8.0f;
+    }
+    if (offset & 2) {
+        this_->mPos.y += 8.0f;
     }
     fn_802D752C(fn_802D6A9C(), 1);
     fn_802D7440(fn_802D6A9C(), 0);
     fn_8022ADE4();
-    total = 0;
-    for (i = 0; i < 4; i++) {
-        u32 r = lbl_8053AAF8[0x82] & (u8)(1 << i);
-        if (((-r | r) >> 31) == 1) {
-            total += fn_80236228(i);
+    s32 total = 0;
+    for (s32 j = 0; j < 4; j++) {
+        u32 bit = lbl_8053AAF8[0x82] & (u8)(1 << j);
+        if (((-bit | bit) >> 31) == 1) {
+            total += fn_80236228(j);
         }
     }
-    *(s32*)(self + 0x314) = 0;
-    *(s32*)(self + 0x318) = 0;
-    *(s32*)(self + 0x31c) = 1;
+    this_->mFairyCount = 0;
+    this_->mFairySlot = 0;
+    this_->mFairyTimer = 1;
     for (;;) {
         if (total < 1000) {
             break;
         }
         total -= 1000;
-        *(s32*)(self + 0x314) += 1;
+        this_->mFairyCount++;
     }
 }
 
