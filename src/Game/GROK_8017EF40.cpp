@@ -297,6 +297,7 @@ extern const f32 lbl_8053DE84;
 extern const f32 lbl_8053DE88;
 extern const f32 lbl_8053DE8C;
 extern "C" void fn_8017FB10(u8* self) {
+    struct Pair { f32 x; f32 y; };
     GrokDrawTable* t = &lbl_804A13E0;
     f32 v5c[3];
     f32 v50[3];
@@ -395,7 +396,8 @@ extern "C" void fn_8017FB10(u8* self) {
             if (a != 0) {
                 fn_80182674(v50, (f32*)(self + 0xc));
                 v50[1] -= 8.0f;
-                v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] - 34.0f : 34.0f + v50[0];
+                f32 reach = 34.0f;
+                v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] - reach : v50[0] + reach;
                 fn_80182660(a, v50);
                 if ((*(s32*)(self + 0x260) == 2 && *(s32*)(self + 0x230) == 5) || *(s32*)(self + 0x230) == 7) {
                     *(s32*)(a + 0x254) = 0;
@@ -790,7 +792,7 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         dir = *(s32*)(self + 0x98) ^ 1;
         fn_80182674(v50, (f32*)(a + 0xc));
-        v50[0] = (*(s32*)(self + 0x98) != 0) ? 20.0f + v50[0] : v50[0] - 20.0f;
+        v50[0] = (*(s32*)(self + 0x98) != 0) ? v50[0] - -20.0f : v50[0] - 20.0f;
         v50[1] += 16.0f;
         v50[2] += 10.0f;
         fn_801F71A4(self + 0xc, v50[0], 1.0f, 5.0f);
@@ -912,14 +914,14 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         break;
     case 17: {
-        const f32 (*offs)[2];
+        const Pair* offs;
         if (lbl_80539F98 <= 0) {
             self[0x11c] = 0;
             break;
         }
-        offs = (const f32 (*)[2])(u32)t->bodyOffs;
-        *(f32*)(self + 0xc) = *(f32*)(self + 0x288) + offs[*(s32*)(self + 0x98)][0];
-        *(f32*)(self + 0x10) = *(f32*)(self + 0x28c) + offs[*(s32*)(self + 0x98)][1];
+        offs = (const Pair*)t->bodyOffs;
+        *(f32*)(self + 0xc) = *(f32*)(self + 0x288) + offs[*(s32*)(self + 0x98)].x;
+        *(f32*)(self + 0x10) = *(f32*)(self + 0x28c) + offs[*(s32*)(self + 0x98)].y;
         if ((s32)lbl_8053AB70 == *(s32*)(self + 0x90)) {
             *(s32*)(self + 0x238) = 1000;
             if (fn_80138A30(lbl_8053AAF8) > 1) {
@@ -947,10 +949,10 @@ extern "C" void fn_8017FB10(u8* self) {
             break;
         }
         if (*(s32*)(self + 0x234) == 0) {
-            const s32 (*frames)[4];
+            const s32* frames;
             *(s32*)(self + 0x234) = t->delayA;
-            frames = (const s32 (*)[4])(u32)t->framesA;
-            *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98)][*(s32*)(self + 0x24c)];
+            frames = (const s32*)t->framesA;
+            *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x24c)];
             *(s32*)(self + 0x24c) += 1;
             *(s32*)(self + 0x24c) &= 3;
         }
@@ -973,8 +975,8 @@ extern "C" void fn_8017FB10(u8* self) {
         count = 2;
         *(s32*)(self + 0x254) += 1;
         if (lbl_80539F98 <= 0) {
-            lbl_80539F98 = 0;
             count = 4;
+            lbl_80539F98 = 0;
             fn_801F0E34(self, 0x40038, 0);
         } else {
             fn_801F0E34(self, 0x40033, 0);
@@ -1010,13 +1012,13 @@ extern "C" void fn_8017FB10(u8* self) {
         *(s32*)(self + 0x230) = 19;
     }
     case 19: {
-        const s32 (*frames)[2];
+        const s32* frames;
         if (*(s32*)(self + 0x234) != 0) {
             break;
         }
         *(s32*)(self + 0x234) = lbl_80539FB0;
-        frames = (const s32 (*)[2])(u32)t->framesB;
-        *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98)][*(s32*)(self + 0x24c)];
+        frames = (const s32*)t->framesB;
+        *(s32*)(self + 0x26c) = frames[*(s32*)(self + 0x98) * 2 + *(s32*)(self + 0x24c)];
         *(s32*)(self + 0x24c) += 1;
         *(s32*)(self + 0x24c) &= 1;
         if (*(s32*)(self + 0x24c) != 0) {
