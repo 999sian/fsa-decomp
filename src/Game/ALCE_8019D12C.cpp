@@ -133,7 +133,6 @@ extern "C" void fn_8019D12C(char* this_) {
 }
 
 extern "C" void fn_8019D2AC(char* this_) {
-    ALCEWork* base = &sWork;
     s32 i = 0;
     char* p;
     char* actor;
