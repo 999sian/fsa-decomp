@@ -109,8 +109,15 @@ extern "C" s32 fn_804432DC(void* this_, u8 cmd, s16 a, s16 b) {
     return 0;
 }
 #pragma opt_propagation reset
-extern "C" void fn_80443494__9T80443638Fv(void* this_) {
-    char* p = (char*)this_;
+struct T80443638 {
+    void fn_80443494();
+    void fn_804434B8();
+    void fn_804435B8();
+};
+typedef void (T80443638::*PMF80443638)();
+
+void T80443638::fn_80443494() {
+    char* p = (char*)this;
     s32 v = *(s16*)(p + 0x12);
     if (v > 0) {
         *(s16*)(p + 0x12) = v - 1;
