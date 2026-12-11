@@ -759,6 +759,35 @@ extern "C" void fn_8044D894(u8* self) {
 }
 
 #pragma dont_inline reset
+extern "C" u8 fn_80402940(void*, s32, s32, f32, f32);
+extern "C" u8 fn_80402B10(void*, s32, s32, f32, f32);
+extern "C" void fn_80402628(void*, s32, s32, s32);
+extern "C" u32 fn_80309A9C(void*, s32, s32);
+extern "C" u32 fn_80309C4C(void*, s32, s32);
+extern "C" void fn_80458880(void*, s32, s32);
+extern "C" void fn_80458F9C(void*, s32);
+extern "C" s32 fn_8019CE40(s32, s32);
+extern "C" void fn_80431900(void*, s32, s32, u8*);
+extern "C" s32 fn_804317AC(void*);
+extern "C" s32 fn_80431740(void*);
+extern "C" void fn_80431174(void*, u8);
+extern "C" void fn_804310BC(void*);
+extern "C" void fn_8013665C(u8*, s32, s32);
+extern "C" void fn_80178EB8(void*, void*);
+extern "C" void* fn_80453874(void*, f32, f32, f32);
+extern "C" void fn_80453884(J2DWindow* window, const JUtility::TColor* colors);
+extern "C" u8 fn_80453848(u8* p);
+extern void* lbl_8053AD30;
+extern f32 lbl_80543E18;
+extern f32 lbl_80543E1C;
+extern f32 lbl_80543E20;
+extern f32 lbl_80543E24;
+extern f32 lbl_80543E28;
+extern f32 lbl_80543E2C;
+extern f32 lbl_80543E30;
+extern f32 lbl_80543E34;
+extern f32 lbl_80543E38;
+extern f32 lbl_80543E3C;
 extern "C" void* fn_8044F664(void) {
     if (lbl_8053AF40 != 0) {
         return *(void**)((char*)lbl_8053AF40 + 0x184);
