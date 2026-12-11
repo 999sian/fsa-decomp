@@ -633,7 +633,7 @@ void J3DTevBlock2::initialize()
 
 void J3DTevBlock4::initialize()
 {
-	u32* src = (u32*)&j3dDefaultTevColor;
+	GXColor kc;
 	mTexIndices[0] = 0xffff;
 	mTexIndices[1] = 0xffff;
 	mTexIndices[2] = 0xffff;
@@ -655,13 +655,20 @@ void J3DTevBlock4::initialize()
 	mKAlphaSels[1] = 0x1c;
 	mKAlphaSels[2] = 0x1c;
 	mKAlphaSels[3] = 0x1c;
-	*(u64*)&mColors[0] = *(u64*)src;
-	*(u64*)&mColors[1] = *(u64*)src;
-	*(u64*)&mColors[2] = *(u64*)src;
-	mKColors[0] = (u32)*(u32*)&j3dDefaultTevKColor;
-	mKColors[1] = (u32)*(u32*)&j3dDefaultTevKColor;
-	mKColors[2] = (u32)*(u32*)&j3dDefaultTevKColor;
-	mKColors[3] = (u32)*(u32*)&j3dDefaultTevKColor;
+	*(u32*)&mColors[0] = *(u32*)&j3dDefaultTevColor;
+	*((u32*)&mColors[0] + 1) = *((u32*)&j3dDefaultTevColor + 1);
+	*(u32*)&mColors[1] = *(u32*)&j3dDefaultTevColor;
+	*((u32*)&mColors[1] + 1) = *((u32*)&j3dDefaultTevColor + 1);
+	*(u32*)&mColors[2] = *(u32*)&j3dDefaultTevColor;
+	*((u32*)&mColors[2] + 1) = *((u32*)&j3dDefaultTevColor + 1);
+	*(u32*)&kc = *(u32*)&j3dDefaultTevKColor;
+	mKColors[0] = kc;
+	*(u32*)&kc = *(u32*)&j3dDefaultTevKColor;
+	mKColors[1] = kc;
+	*(u32*)&kc = *(u32*)&j3dDefaultTevKColor;
+	mKColors[2] = kc;
+	*(u32*)&kc = *(u32*)&j3dDefaultTevKColor;
+	mKColors[3] = kc;
 	mTexNoOffset = 0;
 	mRegOffset = 0;
 }
