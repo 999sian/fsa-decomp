@@ -389,8 +389,8 @@ extern "C" void fn_801BC9DC(char* this_) {
         }
     }
     if (!(*(u32*)(this_ + 0x230) & 0x4000)) {
-        f32 oy = lbl_8053EC0C;
-        f32 ox = oy;
+        f32 k, ox, oy;
+        oy = ox = lbl_8053EC0C;
         s32 room = *(s32*)(this_ + 0x2ac);
         if (room == 0) {
             char* base = fn_802D6A9C();
@@ -403,7 +403,7 @@ extern "C" void fn_801BC9DC(char* this_) {
             ox = r[0];
             oy = r[1];
         }
-        f32 k = lbl_8053EC3C;
+        k = lbl_8053EC3C;
         u32 px = (*(u32*)(this_ + 0x90) >> 13) & 0x1f8;
         u32 py = (*(u32*)(this_ + 0x90) >> 5) & 0x1f8;
         f32 fx = (f32)px + ox;
