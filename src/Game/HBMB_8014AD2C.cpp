@@ -1228,24 +1228,14 @@ extern "C" f32 lbl_8053D178;
 extern "C" f32 lbl_8053D198;
 extern "C" BOOL fn_8014D6DC(u8* this_) {
     f32 pos[2];
-    f32 x;
-    f32 y;
-    f32 minX;
-    f32 maxX;
-    f32 minY;
-    f32 maxY;
 
     if (*(f32*)(this_ + 0x14) > 0.1f) {
         return 0;
     }
-    y = *(f32*)(this_ + 0x10);
-    x = *(f32*)(this_ + 0xc);
-    minX = x + -3.0f;
-    maxX = x + 3.0f;
-    minY = y + -3.0f;
-    maxY = y + 3.0f;
-    pos[0] = maxX + 0.5f * (minX - maxX);
-    pos[1] = maxY + 0.5f * (minY - maxY);
+    JGeometry::TBox2<f32> box(-3.0f, -3.0f, 3.0f, 3.0f);
+    box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
+    pos[0] = box.f.x + 0.5f * (box.i.x - box.f.x);
+    pos[1] = box.f.y + 0.5f * (box.i.y - box.f.y);
     u16 kind = fn_802265FC(pos, *(s32*)(this_ + 4));
     if (kind == 3) {
         *(f32*)(this_ + 0x284) = *(f32*)(this_ + 0xc);
