@@ -262,60 +262,60 @@ extern "C" BOOL fn_800FD594(RailRing* ring, u8 i) {
     return TRUE;
 }
 
+#pragma opt_propagation off
 extern "C" BOOL fn_800FD5E8(RailRing* ring, u8 i) {
-    u8 size = ring->mSize;
-    u32 mode = ((RailNode**)ring)[size]->mFlags & 3;
+    s32 size = ring->mSize;
+    u32 mode = ring->mNodes[size - 1]->mFlags & 3;
     if (i == 0xff) {
         u8 cur = ring->mCur;
-        s32 n;
-        if (ring->mDir == 0) {
-            n = cur + 1;
+        s16 n = cur;
+        if (ring->mDir != 0) {
+            n--;
         } else {
-            n = cur - 1;
+            n++;
         }
-        if ((s16)n < 0) {
+        if (n < 0) {
             if (mode == 1) {
                 n = size - 1;
             } else {
                 return FALSE;
             }
-        } else if ((s16)n == size) {
+        } else if (n == size) {
             if (mode == 1) {
                 n = 0;
             } else {
                 return FALSE;
             }
         }
-        if (((u8)n == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[(u8)n])->mId != (cur == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[cur])->mId) {
+        if (railNodeId(ring, cur) != railNodeId(ring, n)) {
             return TRUE;
         }
-        return FALSE;
-    }
-    s32 next = i + 1;
-    s32 prev = i - 1;
-    if (next == size) {
-        if (mode == 1) {
-            next = 0;
-        } else {
-            next = size - 1;
+    } else {
+        s32 next = i + 1;
+        s32 prev = i - 1;
+        if (next == size) {
+            if (mode == 1) {
+                next = 0;
+            } else {
+                next--;
+            }
+        } else if (prev < 0) {
+            if (mode == 1) {
+                prev = (s16)(size - 1);
+            } else {
+                prev = 0;
+            }
         }
-    }
-    if (prev < 0) {
-        if (mode == 1) {
-            prev = size - 1;
-        } else {
-            prev = 0;
+        if (railNodeId(ring, i) != railNodeId(ring, next)) {
+            return TRUE;
         }
-    }
-    if ((i == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[i])->mId != ((u8)next == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[(u8)next])->mId) {
-        return TRUE;
-    }
-    if ((i == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[i])->mId != ((u8)prev == 0xff ? ring->mNodes[ring->mCur] : ring->mNodes[(u8)prev])->mId) {
-        return TRUE;
+        if (railNodeId(ring, i) != railNodeId(ring, prev)) {
+            return TRUE;
+        }
     }
     return FALSE;
 }
-
+#pragma opt_propagation reset
 extern "C" u8 fn_800FE21C(RailRing* ring, u8 i) {
     if (i == 0xff) {
         return ring->mNodes[ring->mCur]->mFlags >> 24;
