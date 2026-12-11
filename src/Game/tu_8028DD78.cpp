@@ -307,6 +307,67 @@ inline s32 rasnApplySign(s32 v, u32 negative) {
     ((*(u32*)((self) + 0x90) & 0x8000) ? -(s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f) \
                                        : (s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f))
 
+inline int rasnT1(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return -(int)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnT2(u8* self) {
+    u32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnT3(u8* self) {
+    u8 mag = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    s32 v = mag;
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnT4(u8* self) {
+    u8 mag = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    return (*(u32*)(self + 0x90) & 0x8000) ? -mag : mag;
+}
+
+inline s32 rasnT5(u8* self) {
+    u32 sign = *(u32*)(self + 0x90) & 0x800000;
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (sign) {
+        v = -v;
+    }
+    return v;
+}
+
+inline f32 rasnT6(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnT7(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        v *= -1;
+    }
+    return v;
+}
+
+inline f32 rasnT8(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
