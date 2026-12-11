@@ -162,89 +162,61 @@ extern "C" void fn_8003CBC8(char* p, JASSoundParams* out, char* obj, int index) 
         virtual void v00();
         virtual JASSoundParams* v01(int);
     };
-    struct Params {
-        f32 mVolume;
-        f32 mFxMix;
-        f32 mPitch;
-        f32 mPan;
-        f32 mDolby;
-    };
     char* item = ((char**)(obj + 0x18))[index];
-    if (item != 0) {
-        Params params;
-        params.mFxMix = lbl_8053B2C8;
-        params.mVolume = lbl_8053B2CC;
-        params.mPitch = lbl_8053B2CC;
-        params.mPan = lbl_8053B2D4;
-        params.mDolby = lbl_8053B2C8;
-        if (((obj[0x10] >> 2) & 1) != 0) {
-            f32 d = *(f32*)(item + 0x20);
-            f32 vol;
-            if (d > *(f32*)(p + 0x4)) {
-                vol = *(f32*)(p + 0xc);
-            } else if (!(d < *(f32*)(p + 0x8))) {
-                vol = *(f32*)(p + 0x44) * (d - *(f32*)(p + 0x8)) + lbl_8053B2CC;
-                if (vol < lbl_8053B2C8) {
-                    vol = lbl_8053B2C8;
-                } else if (vol > lbl_8053B2CC) {
-                    vol = lbl_8053B2CC;
-                }
-            } else {
-                vol = lbl_8053B2CC;
-            }
-            params.mVolume = vol;
-        } else {
-            params.mVolume = lbl_8053B2CC;
-        }
-        if (((obj[0x11] >> 6) & 1) != 0) {
-            f32 v = *(f32*)(item + 0x1c);
-            f32 dolby;
-            if (v > *(f32*)(p + 0x14)) {
-                dolby = *(f32*)(p + 0x18);
-            } else if (v < *(f32*)(p + 0x10)) {
-                dolby = *(f32*)(p + 0x20);
-            } else if (v < lbl_8053B2C8) {
-                dolby = *(f32*)(p + 0x3c) * v + *(f32*)(p + 0x1c);
-            } else {
-                dolby = *(f32*)(p + 0x40) * v + *(f32*)(p + 0x1c);
-            }
-            params.mDolby = dolby;
-        } else {
-            params.mDolby = *(f32*)(p + 0x1c);
-        }
-        if (((obj[0x11] >> 7) & 1) != 0) {
-            if (*(int*)(p + 0x50) > 2) {
-                params.mPan = (index & 1) ? lbl_8053B2CC : lbl_8053B2C8;
-            } else {
-                f32 d = *(f32*)(item + 0x20);
-                f32 r;
-                if (d <= lbl_8053B2E8 * *(f32*)__float_epsilon) {
-                    r = lbl_8053B2C8;
-                } else {
-                    r = *(f32*)(item + 0x14) / d;
-                }
-                params.mPan = r * *(f32*)(p + 0x2c) + lbl_8053B2D4;
-            }
-        } else {
-            params.mPan = lbl_8053B2D4;
-        }
-        params.mPitch = lbl_8053B2CC;
-        if (((obj[0x10] >> 1) & 1) != 0) {
-            f32 d = *(f32*)(item + 0x20);
-            f32 fx;
-            if (d > *(f32*)(p + 0x4)) {
-                fx = *(f32*)(p + 0x28);
-            } else if (d < *(f32*)(p + 0x8)) {
-                fx = *(f32*)(p + 0x24);
-            } else {
-                fx = *(f32*)(p + 0x4c) * (d - *(f32*)(p + 0x8)) + *(f32*)(p + 0x24);
-            }
-            params.mFxMix = fx;
-        } else {
-            params.mFxMix = lbl_8053B2C8;
-        }
-        ((VObj*)obj)->v01(index)->combine(*out, *(JASSoundParams*)&params);
+    if (item == 0) {
+        return;
     }
+
+    JASSoundParams params;
+    if ((obj[0x10] >> 2) & 1) {
+        params.mVolume = calcVolume(p, *(f32*)(item + 0x20));
+    } else {
+        params.mVolume = 1.0f;
+    }
+
+    if ((obj[0x11] >> 6) & 1) {
+        f32 dolby;
+        if (*(f32*)(item + 0x1c) > *(f32*)(p + 0x14)) {
+            dolby = *(f32*)(p + 0x18);
+        } else if (*(f32*)(item + 0x1c) < *(f32*)(p + 0x10)) {
+            dolby = *(f32*)(p + 0x20);
+        } else if (*(f32*)(item + 0x1c) < 0.0f) {
+            dolby = *(f32*)(p + 0x3c) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+        } else {
+            dolby = *(f32*)(p + 0x40) * *(f32*)(item + 0x1c) + *(f32*)(p + 0x1c);
+        }
+        params.mDolby = dolby;
+    } else {
+        params.mDolby = *(f32*)(p + 0x1c);
+    }
+
+    if ((obj[0x11] >> 7) & 1) {
+        if (*(int*)(p + 0x50) > 2) {
+            params.mPan = (index & 1) ? 1.0f : 0.0f;
+        } else {
+            f32 pan = *(f32*)(item + 0x20) <= 32.0f * *(f32*)__float_epsilon ? 0.0f : *(f32*)(item + 0x14) / *(f32*)(item + 0x20);
+            params.mPan = pan * *(f32*)(p + 0x2c) + 0.5f;
+        }
+    } else {
+        params.mPan = 0.5f;
+    }
+
+    params.mPitch = 1.0f;
+
+    f32 fxMix;
+    if ((obj[0x10] >> 1) & 1) {
+        if (*(f32*)(item + 0x20) > *(f32*)(p + 0x4)) {
+            fxMix = *(f32*)(p + 0x28);
+        } else if (*(f32*)(item + 0x20) < *(f32*)(p + 0x8)) {
+            fxMix = *(f32*)(p + 0x24);
+        } else {
+            fxMix = *(f32*)(p + 0x4c) * (*(f32*)(item + 0x20) - *(f32*)(p + 0x8)) + *(f32*)(p + 0x24);
+        }
+    } else {
+        fxMix = 0.0f;
+    }
+    params.mFxMix = fxMix;
+    ((VObj*)obj)->v01(index)->combine(*out, params);
 }
 #pragma opt_common_subs reset
 extern "C" void* fn_8003CE04(char* p, int i) {
