@@ -305,8 +305,8 @@ extern "C" s32 fn_801053E8(char* p, s32 arg) {
     u8* flags = (u8*)fn_802D6A9C() + 0x10000;
     if (flags[id + 0x31df] != 0) {
         box[0] += *(f32*)(p + 0xc);
-        box[2] += *(f32*)(p + 0xc);
         box[1] += *(f32*)(p + 0x10);
+        box[2] += *(f32*)(p + 0xc);
         box[3] += *(f32*)(p + 0x10);
         box[1] -= lbl_8053C22C;
         if (fn_8023B0F4(arg, box, lbl_8053C228, *(s32*)(p + 4), 0)) {
@@ -315,26 +315,24 @@ extern "C" s32 fn_801053E8(char* p, s32 arg) {
         }
         return 0;
     }
+    f32 scale;
+    f32 zero;
+    zero = lbl_8053C228;
+    scale = lbl_8053C230;
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec3f tmp;
         fn_8022E088(arg, i, &tmp);
         tmp -= *(JGeometry::TVec3f*)(p + 0xc);
-        tmp.z = 0.0f;
-        s32 ang = lbl_8053C230 * JMath::atanTable_.atan2_(tmp.y, tmp.x);
-        f32 r = JGeometry::TUtilf::sqrt(tmp.x * tmp.x + tmp.y * tmp.y);
+        tmp.z = zero;
+        f32 a = JMath::atanTable_.atan2_(tmp.y, tmp.x);
+        s32 ang = a * scale;
+        f32 r = clod_sqrtf(tmp.x * tmp.x + tmp.y * tmp.y);
+        tmp.z = zero;
         tmp.x = r * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
         tmp.y = r * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        bool hit = false;
-        if (tmp.x >= box[0]) {
-            continue;
-        }
-        if (tmp.y >= box[1]) {
-            continue;
-        }
-        if (tmp.x < box[2]) {
-            if (tmp.y < box[3]) {
-                hit = true;
-            }
+        u8 hit = 0;
+        if (tmp.x >= box[0] && tmp.y >= box[1] && tmp.x < box[2] && tmp.y < box[3]) {
+            hit = 1;
         }
         if (hit) {
             fn_8022DF48(arg);
