@@ -1535,10 +1535,11 @@ lbl_8053AD14[i]=lbl_8053AD0C[i];lbl_8053AD0C[i]=0;lbl_8053AD24[i]=0;((Packet_803
 fn_803085A4(param_1,i);s32 n=0;u8* dst=p;
 s32 limit=lbl_80541618[lbl_8053AD08]-2;
 for(;n<limit;n++,dst+=4){
-u32 word=(u32)data[lbl_8053AD0C[i]]|((u32)data[lbl_8053AD0C[i]+1]<<16);
+u16* pos=&lbl_8053AD0C[i];
+u32 word=(u32)data[*pos]|((u32)data[*pos+1]<<16);
 *(u32*)(dst+8)=tu80301_swapWord(word);
-lbl_8053AD0C[i]+=2;
-if(lbl_8053AD0C[i]>=lbl_8053AD14[i]){
+*pos+=2;
+if(*pos>=lbl_8053AD14[i]){
 lbl_8053AD24[i]=1;lbl_8053AD1C[i]=0;((Packet_80301CD0*)p)->code=12;n++;break;
 }}
 for(;n<limit;n++)((u32*)p)[n+2]=0;
@@ -1549,10 +1550,11 @@ tu80301_packetChecksum(p,entries,lbl_80504A18[i]);
 ((Packet_80301CD0*)p)->code=11;fn_803085A4(param_1,i);s32 n=0;u8* dst=p;
 s32 limit=lbl_80541618[lbl_8053AD08]-2;
 for(;n<limit;n++,dst+=4){
-u32 word=(u32)data[lbl_8053AD0C[i]]|((u32)data[lbl_8053AD0C[i]+1]<<16);
+u16* pos=&lbl_8053AD0C[i];
+u32 word=(u32)data[*pos]|((u32)data[*pos+1]<<16);
 *(u32*)(dst+8)=tu80301_swapWord(word);
-lbl_8053AD0C[i]+=2;
-if(lbl_8053AD0C[i]>=lbl_8053AD14[i]){
+*pos+=2;
+if(*pos>=lbl_8053AD14[i]){
 lbl_8053AD24[i]=1;lbl_8053AD1C[i]=0;((Packet_80301CD0*)p)->code=12;n++;break;
 }}
 for(;n<limit;n++)((u32*)p)[n+2]=0;
@@ -2481,6 +2483,25 @@ extern "C" void fn_80308D0C() {
             lbl_80505438[i][j].f4 = -1;
             lbl_80505438[i][j].fc = -1;
         }
+    }
+}
+
+static inline void clearRowA(Elem28_80301CD0* a) {
+    for (int j = 0; j < 16; j++) {
+        a[j].f24 = 0;
+        a[j].f25 = 0;
+        a[j].f0 = 0;
+        a[j].f4 = -1;
+    }
+}
+
+static inline void clearRowB(Elem28_80301CD0* b) {
+    for (int j = 0; j < 40; j++) {
+        b[j].f24 = 0;
+        b[j].f25 = 0;
+        b[j].f0 = 0;
+        b[j].f4 = -1;
+        b[j].fc = -1;
     }
 }
 
