@@ -17,7 +17,7 @@ static inline void spawnPeff_8013C628(u8* self, u32 kind) {
     void* a = fn_8023E724(id);
     void* b = fn_8023DE58(*(u32*)(self + 0x4));
     void* m = fn_801F856C();
-    Actor_CreateByID(m, 0x50454646, b, a, (id & 3) | kind, -1, id);
+    Actor_CreateByID(m, 0x50454646, b, a, kind | (id & 3), -1, id);
 }
 extern "C" void fn_8013B438(void*);
 extern "C" void fn_8013B490(void*);
@@ -109,26 +109,26 @@ extern "C" void fn_8013C628(u8* this_, u8* actor) {
         } else {
             hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) != 0);
         }
-        if (hit && *(s32*)(g + 0x4c) != 0xc && g[0x94] == 0) {
-            *(s32*)(this_ + 0xc) += 1;
-            s32 state = *(s32*)(this_ + 0x8);
-            switch (state) {
-            case 0:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    u32 id = *(u32*)(this_ + 0x4);
-                    void* a = fn_8023E724(id);
-                    Actor_CreateByID(fn_801F856C(), 0x50454646, fn_8023DE58(*(u32*)(this_ + 0x4)), a, id & 3, -1, id);
+        if (hit) {
+            if (*(s32*)(g + 0x4c) == 0xc) {
+                return;
+            }
+            if (g[0x94] == 0) {
+                *(s32*)(this_ + 0xc) += 1;
+                switch (*(s32*)(this_ + 0x8)) {
+                case 0:
+                    if (*(s32*)(this_ + 0xc) >= 8) {
+                        *(s32*)(this_ + 0xc) = 0;
+                        spawnPeff_8013C628(this_, 0);
+                    }
+                    break;
+                case 1:
+                    if (*(s32*)(this_ + 0xc) >= 8) {
+                        *(s32*)(this_ + 0xc) = 0;
+                        spawnPeff_8013C628(this_, 0x30);
+                    }
+                    break;
                 }
-                break;
-            case 1:
-                if (*(s32*)(this_ + 0xc) >= 8) {
-                    *(s32*)(this_ + 0xc) = 0;
-                    u32 id = *(u32*)(this_ + 0x4);
-                    void* a = fn_8023E724(id);
-                    Actor_CreateByID(fn_801F856C(), 0x50454646, fn_8023DE58(*(u32*)(this_ + 0x4)), a, (id & 3) | 0x30, -1, id);
-                }
-                break;
             }
         }
     }
