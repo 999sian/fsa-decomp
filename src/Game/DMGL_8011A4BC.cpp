@@ -190,15 +190,13 @@ inline bool isPlayerOn(s32 idx) {
 extern "C" void fn_8011AD50(void* param_1) {
     u8* p = (u8*)param_1;
     void* obj;
-    u8 ok;
-    s32 idx;
 
     fn_8010DF78();
     u8* mgr = (u8*)fn_801902C0();
     mgr[0x7a8] = 1;
     switch (*(s32*)(p + 0x234)) {
     case 1:
-        goto end;
+        break;
     case 2:
         if (((DMGLActor*)param_1)->v11() != 0) {
             if (*(void**)(p + 0x254) == 0) {
@@ -224,16 +222,7 @@ extern "C" void fn_8011AD50(void* param_1) {
         if (*(u8*)fn_8011921C() == 0) {
             JGeometry::TBox2<f32> box(*(JGeometry::TVec2<f32>*)(p + 0x60), *(JGeometry::TVec2<f32>*)(p + 0x68));
             box.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-            idx = fn_8023AF14((f32*)&box, *(void**)(p + 4), lbl_8053C7D0, 0);
-            if (idx < 0) {
-                ok = 0;
-            } else {
-                ok = 1;
-                if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << idx)) == 0) {
-                    ok = 0;
-                }
-            }
-            if (ok) {
+            if (isPlayerOn(fn_8023AF14((f32*)&box, *(void**)(p + 4), lbl_8053C7D0, 0))) {
                 fn_8011888C(fn_8011921C(), param_1);
                 fn_801186B0(fn_8011921C(), 0xe);
                 fn_80119998(fn_80119DD0(), 0xb4, 0, 2, 0, 1, 0x3c, 0);
@@ -241,8 +230,9 @@ extern "C" void fn_8011AD50(void* param_1) {
             }
         }
         break;
+    case 3:
+        break;
     }
-end:
     obj = *(void**)((u8*)lbl_8053AB10 + 0x30);
     if (*(u8*)((u8*)obj + 0x284) == 0) {
         *(u8*)((u8*)obj + 0x284) = 1;
