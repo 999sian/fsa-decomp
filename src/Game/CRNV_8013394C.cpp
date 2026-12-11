@@ -94,9 +94,15 @@ static inline bool changeState(u8* self, s32 state) {
     case 2:
         *(f32*)(self + 0x23c) = lbl_8053CD34;
         break;
-    case 3:
-        releaseHandles(self);
+    case 3: {
+        s32 i;
+        u8* p = self;
+        for (i = 0; i < 2; ++i, p += 4) {
+            fn_801EE434(*(void**)(p + 0x278));
+            *(void**)(p + 0x278) = 0;
+        }
         detach__5ActorFv(self);
+    }
         break;
     }
     return true;
@@ -104,42 +110,13 @@ static inline bool changeState(u8* self, s32 state) {
 
 extern "C" s32 fn_80133B58(void) {
     s32 ret = 1;
-    s32 i;
-    void** slot;
-    bool ok;
-    s32 id;
-    char* actor;
-
-    id = fn_801F7A08(fn_801F856C(), 0x43524e56);
+    s32 id = fn_801F7A08(fn_801F856C(), 0x43524e56);
     while (id != -1) {
-        actor = (char*)fn_801F666C(fn_801F856C(), id);
+        u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
         if (actor == NULL) {
             break;
         }
-        if (*(s32*)(actor + 0x230) == 1) {
-            ok = false;
-        } else {
-            *(s32*)(actor + 0x230) = 2;
-            switch (*(s32*)(actor + 0x230)) {
-            case 0:
-                *(s32*)(actor + 0x238) = -1;
-                break;
-            case 2:
-                *(f32*)(actor + 0x23c) = lbl_8053CD34;
-                break;
-            case 3:
-                slot = (void**)(actor + 0x278);
-                for (i = 0; i < 2; i++) {
-                    fn_801EE434(*slot);
-                    *slot = NULL;
-                    slot++;
-                }
-                detach__5ActorFv(actor);
-                break;
-            }
-            ok = true;
-        }
-        if (!ok) {
+        if (!changeState(actor, 2)) {
             ret = 0;
         }
         id = fn_801F78F4(fn_801F856C(), 0x43524e56, id);
