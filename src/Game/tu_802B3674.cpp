@@ -359,7 +359,10 @@ extern "C" void fn_802B3AB8(char* this_) {
     }
     TU2B3_setByte(0x1ef, *(u8*)(this_ + 0x2d5));
 
-    ((JGeometry::TVec3f*)(this_ + 0x254))->set(-*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10), -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20), 0.0f);
+    char* cam = *(char**)(lbl_8053AB10 + 0x24);
+    *(f32*)(this_ + 0x254) = -*(f32*)(cam + 0x10);
+    *(f32*)(this_ + 0x258) = -*(f32*)(cam + 0x20);
+    *(f32*)(this_ + 0x25c) = lbl_80540A1C;
 
     switch (*(u32*)(this_ + 0x2d8)) {
     case 0:
