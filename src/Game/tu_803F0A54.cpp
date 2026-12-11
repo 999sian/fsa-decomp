@@ -1396,7 +1396,6 @@ extern "C" void fn_803F5A0C(u8* this_) {
     const u64* rb;
     const u64* rc;
     const u64* rd;
-    ResTIMG* img = NULL;
     s32 n;
     u8* r;
     u8* q;
@@ -1506,15 +1505,9 @@ extern "C" void fn_803F5A0C(u8* this_) {
                             *(s32*)(q + 0x1e0) = 0;
                         }
                         n = fn_80403070(*(s32*)(q + 0x1e0));
-                        img = fn_804030C4(0x54494d47, lbl_804B0EE8[n / 100]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x58))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x78))->changeTexture(img, 0);
-                        img = fn_804030C4(0x54494d47, lbl_804B0EE8[(n % 100) / 10]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x18))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x38))->changeTexture(img, 0);
-                        img = fn_804030C4(0x54494d47, lbl_804B0EE8[n % 10]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*d8))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*f8))->changeTexture(img, 0);
+                        MenuDigit803F(p, x58, x78, fn_804030C4(0x54494d47, lbl_804B0EE8[n / 100]));
+                        MenuDigit803F(p, x18, x38, fn_804030C4(0x54494d47, lbl_804B0EE8[(n % 100) / 10]));
+                        MenuDigit803F(p, d8, f8, fn_804030C4(0x54494d47, lbl_804B0EE8[n % 10]));
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                         break;
                     case 1:
