@@ -896,6 +896,7 @@ extern "C" s32 fn_80235ACC(s32 i);
 extern "C" void fn_8038938C(s32 slot, s32 v);
 extern "C" void fn_80389254(s32 slot, s32 v);
 
+
 extern "C" void fn_803146DC(char* p) {
     TwtgBox b;
     JGeometry::TVec3f v;
