@@ -407,7 +407,7 @@ inline void actorBob9(Actor* p) {
     if (*(s32*)(self + 0x230) == 4) {
         amp = lbl_805419E0;
         step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = actorRandomInt(lbl_805419E8) + (*(s32*)(self + 0x26c) + 0x500);
+        *(s32*)(self + 0x26c) = (actorRandomInt(lbl_805419E8) + 0x500) + *(s32*)(self + 0x26c);
     } else {
         amp = lbl_805419F4;
         step = lbl_805419C0;
