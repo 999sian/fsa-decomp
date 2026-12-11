@@ -876,6 +876,43 @@ static inline void houseMoveActors(char* self, s32 countOffset, s32 handleOffset
     }
 }
 
+static inline void houseMoveLinked(s32 handle, s32 offset, JGeometry::TVec3f d) {
+    char* a = (char*)fn_801F666C(fn_801F856C(), handle);
+    if (a) {
+        houseAddVec((JGeometry::TVec3f*)(a + offset), d);
+    }
+}
+
+static inline void houseMoveLinks(char* self, JGeometry::TVec3f d) {
+    char* q;
+    s32 i;
+    for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 4, i++) {
+        houseMoveLinked(*(s32*)(q + 0x25c), 0x238, d);
+    }
+    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
+        houseMoveLinked(*(s32*)(q + 0x26c), 0xc, d);
+    }
+}
+
+static inline void houseMoveFlames(char* self, JGeometry::TVec3f d) {
+    char* q;
+    s32 i;
+    for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
+        char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
+        if (a) {
+            *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d;
+        }
+    }
+}
+
+// Carries the linked actors along by the block's movement of this frame.
+static inline void houseCarry(char* self, JGeometry::TVec3f d) {
+    if (!d.isZero()) {
+        houseMoveLinks(self, d);
+        houseMoveFlames(self, d);
+    }
+}
+
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
     s32 i;
