@@ -33,6 +33,7 @@ struct ActorVt_tu8017C01C {
     virtual void v6();
     virtual void v7();
     virtual void setShadow(s32 type, f32 x, f32 y);
+    virtual u8 v9(f32 a, f32 b, f32 c);
 };
 
 extern "C" void fn_8017C01C(ActorVt_tu8017C01C* this_) {
