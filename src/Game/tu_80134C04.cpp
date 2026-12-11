@@ -1038,6 +1038,148 @@ extern void* lbl_8053ACA8;
 extern "C" void fn_8037A708(void*);
 extern "C" void fn_802B1610(void*, s32, s32);
 
+extern "C" {
+void fn_8030A43C(void*);
+void fn_8008DED8(s16);
+u8 fn_802B1DCC(void*);
+u8 AnimTable_IsField0xdcLessThan3(void*, void*);
+u8 AnimTable_IsField0xe0LessThan3(void*, void*);
+s32 fn_8037A120(void);
+u8 fn_802DEBA0(void);
+void fn_80442254(void*, s32, s32);
+void fn_803A5380(void*);
+void fn_8013BBE0(void*);
+void fn_803A34A0(void*);
+s32 fn_803A3484(void);
+void fn_803DF9E8(void*);
+void fn_803DF810(void*);
+s32 fn_803DAC3C(void);
+void fn_803CF504(void*);
+void fn_803CE9EC(void*);
+s32 fn_803CE4B0(void);
+void fn_803A86A4(void*);
+void fn_803A8600(void*);
+s32 fn_803A85E4(void);
+void fn_803A7280(void*);
+void fn_803A6608(void*);
+s32 fn_803A65EC(void);
+void fn_803900C8(void*);
+s32 fn_8039003C(void);
+void fn_8043A0E8(s32);
+void fn_80139D9C(void*);
+void fn_80139D70(void*);
+void fn_8037AEAC(void*);
+s32 fn_8037AE60(void);
+void fn_803037D4(s32, s32);
+void fn_803B8C74(u8);
+void fn_8043D644(void*);
+s32 fn_80438E94(void*);
+void fn_8013B4C0(void*);
+void fn_80438E10(void*, s32);
+void fn_8038D570(void);
+void fn_8037A174(void*);
+void fn_80458F9C(void*, s32);
+void fn_802DBD60(void*);
+void fn_802DB6F0(void*);
+void fn_802DA8DC(void*);
+void fn_802DA788(void*);
+u8 fn_802DA630(void*);
+void fn_802DA010(void*);
+u8 fn_802DA000(void*);
+s32 fn_80441A1C(void*);
+s32 fn_802AC8B4(void*);
+u8 fn_802B1DB0(void*);
+void fn_804595E4(void*, s32);
+s32 fn_8045959C(void*);
+void fn_80459508(void*);
+void fn_802B1DE8(void*);
+void fn_802B1BE0(void*, s32, s32, s32);
+void fn_80459674(void*);
+void fn_8013BBBC(void*);
+void fn_80304FB0(void*);
+s32 fn_8013997C(s32);
+void fn_80139994(s32, s32);
+void fn_80139BE8(void*);
+void* fn_803A59E0(void*);
+void* fn_8013C824(void);
+void fn_80458658(void*, s32);
+void fn_802AC8AC(void*, s32);
+void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
+}
+extern char* lbl_8053AAF0;
+extern char lbl_8050DB0C[];
+extern const f32 lbl_8053CD74;
+extern const f32 lbl_8053CDA4;
+extern const f32 lbl_8053CDA8;
+extern const f32 lbl_8053CDAC;
+extern u8 lbl_8053A951;
+extern void (*lbl_8053A93C)(s32, s32);
+extern s32 lbl_8053A940;
+extern void* lbl_8053AD30;
+extern void* lbl_8053AF80;
+extern void* lbl_8053ACA0;
+extern void* lbl_8053AD80;
+extern void* lbl_8053AD88;
+extern void* lbl_8053ADD0;
+extern void* lbl_8053ADB0;
+extern void* lbl_8053AD98;
+extern void* lbl_8053AD90;
+extern void* lbl_8053AD70;
+extern void* lbl_8053AED0;
+extern void* lbl_8053AEC8;
+extern void* lbl_8053AEE0;
+
+static inline void tu80134SetNext(char* const this_, s32 next) {
+    *(s32*)(this_ + 0x50) = next;
+    *(s32*)(this_ + 0x58) = 1;
+    fn_802AC8AC(lbl_8053ACA0, 0);
+    *(u8*)(this_ + 0x84) = 0;
+}
+
+static inline s32 tu80134FindPlayer() {
+    for (s32 i = 0; i < 4; i++) {
+        if ((u8)fn_8013997C(i) != 0) {
+            if (!AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(i)) &&
+                !AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+                return i + 1;
+            }
+            if ((u8)fn_8013997C(i) == 1 && !AnimTable_IsField0xdcLessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+                return i + 1;
+            }
+            if ((u8)fn_8013997C(i) == 2 && !AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+                return i + 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static inline u8 tu80134IsMenuModeA(s32 m) {
+    u8 r = 0;
+    if (m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 0xb) {
+        r = 1;
+    }
+    return r;
+}
+
+static inline u8 tu80134IsMenuModeB(s32 m) {
+    u8 r = 0;
+    if (m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 0xb || m == 0xc) {
+        r = 1;
+    }
+    return r;
+}
+
+static inline bool tu80134IsMenuMode() {
+    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
+        return tu80134IsMenuModeA(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
+    }
+    return tu80134IsMenuModeB(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
+}
+
+extern "C" void fn_80137300(char* this_) {
+}
+
 extern "C" s32 fn_80138A30(void) {
     s32 n = 0;
     for (int i = 0; i < 4; i++) {
