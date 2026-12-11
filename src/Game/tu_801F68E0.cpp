@@ -907,10 +907,12 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
 }
 
 static inline s32 findOverlapInPool(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
+    u8 kind;
+    s32 result;
     s32 param = a->mParam;
-    s32 result = -1;
+    result = -1;
     u8* base = (u8*)fn_802D6A9C();
-    u8 kind = base[param + 0x131df];
+    kind = base[param + 0x131df];
     for (s32 i = 0; i < pool->mCount; i++) {
         PoolActor* p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
