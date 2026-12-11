@@ -5,6 +5,7 @@
 #undef Vec
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/ItemBase.h"
 
 extern "C" void fn_8011B878(u8* this_, s32 id);
 extern "C" void* fn_8011921C(void);
@@ -220,55 +221,25 @@ static inline bool dmlkSink(u8* p, int t, f32 vz, f32 vy, f32 vx) {
     return false;
 }
 extern "C" void fn_8011C118(u8* this_) {
-    u8 buf[0x3c];
-    s32 i;
-
+    struct ResMgr {
+        virtual void v0();
+        virtual void v1();
+        virtual void v2();
+        virtual void v3();
+        virtual void* getRes(s32 type, char* name);
+    };
     fn_8010DF58(this_);
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x14) = -1;
-    for (i = 0; (u8)i < 0x10; i += 8) {
-        u8* b = buf;
-        b[(u8)(i + 0)] = i + 0;
-        b[(u8)(i + 1)] = i + 1;
-        b[(u8)(i + 2)] = i + 2;
-        b[(u8)(i + 3)] = i + 3;
-        b[(u8)(i + 4)] = i + 4;
-        b[(u8)(i + 5)] = i + 5;
-        b[(u8)(i + 6)] = i + 6;
-        b[(u8)(i + 7)] = i + 7;
-    }
-    buf[0x2e] = 0;
-    *(s32*)(buf + 0x14) = 0;
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x18) = 0;
-    buf[0x1c] = 0;
-    buf[0x1d] = 0;
-    buf[0x1e] = 0;
-    buf[0x1f] = 1;
-    buf[0x20] = 1;
-    buf[0x21] = 0;
-    buf[0x22] = 0;
-    buf[0x23] = 0;
-    buf[0x24] = 0;
-    buf[0x25] = 0;
-    buf[0x26] = 1;
-    *(s32*)(buf + 0x28) = 3;
-    buf[0x2c] = 1;
-    buf[0x2d] = 0;
-    *(s32*)(buf + 0x34) = 0;
-    *(s32*)(buf + 0x30) = -1;
-    *(s32*)(buf + 0x38) = 2;
-    buf[0x2e] = 0x40;
-
+    DrawRec rec;
+    rec.b2e = 0x40;
     u8* p280 = *(u8**)(this_ + 0x280);
-    if (*(s32*)((unsigned)this_ + 0x138) == 0) {
-        fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, buf, 7, lbl_80464B84, p280, 0);
+    if (*(u32*)(this_ + 0x138) == 0) {
+        fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, (u8*)&rec, 7, lbl_80464B84, p280, 0);
     }
+    s32 id = *(s32*)(this_ + 0x280);
     u8* pos = this_ + 0xc;
-    s32 p280b = *(s32*)(this_ + 0x280);
     if (*(s32*)(this_ + 4) < 8) {
-        void* res = (*(DMLKResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80464B84);
-        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, p280b, lbl_8053C7F8, lbl_8053C7F8, 0);
+        void* res = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_80464B84);
+        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053C7F8, lbl_8053C7F8, 0);
     }
     fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x280), 0, 1, -1, 0, 0, 0);
 }
