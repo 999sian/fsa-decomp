@@ -82,7 +82,6 @@ bool fn_80241200(char*);
 s32 fn_802486A0(char*);
 s32 fn_80248778(char*);
 s32 fn_80240888(char*);
-BOOL fn_80270ABC(char*);
 u8 fn_80251AEC(char*, s32);
 void fn_8024F0E8(char*, s32);
 void fn_80268B3C(char*);
