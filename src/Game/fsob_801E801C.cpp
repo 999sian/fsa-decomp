@@ -159,6 +159,12 @@ fn_801E8B1C(p,&pos.x,a,b,length,tilt); }
  }
 }
 #pragma opt_propagation reset
+extern f32 lbl_8053F5F8;
+extern f32 lbl_8053F600;
+extern f32 lbl_8053F60C;
+extern f32 lbl_8053F620;
+extern f32 lbl_8053F624;
+extern f32 lbl_8053F628;
 static inline void fsobPosition3f32(const f32 x, const f32 y, const f32 z) {
     volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
     fifo->f32 = x;
@@ -195,19 +201,12 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     f32 f = 2.0f * ic;
     f32 X = (sA * sq + cA * cq) * f;
     f32 Y = (sA * cq - cA * sq) * f;
-    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
-    fifo->f32 = px + Y;
-    fifo->f32 = base + (py + X);
-    fifo->f32 = base;
-    fifo->f32 = 1.0f;
-    fifo->f32 = sk;
+    fsobPosition3f32(px + Y, base + (py + X), base);
+    fsobTexCoord2f32(1.0f, sk);
     Y = -Y;
     X = -X;
-    fifo->f32 = px + Y;
-    fifo->f32 = base + (py + X);
-    fifo->f32 = base;
-    fifo->f32 = 0.0f;
-    fifo->f32 = sk;
+    fsobPosition3f32(px + Y, base + (py + X), base);
+    fsobTexCoord2f32(0.0f, sk);
 }
 
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
