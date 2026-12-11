@@ -665,7 +665,6 @@ extern "C" int fn_8008E328(int param_1)
 
 extern "C" void fn_8008E364(u32 param_1)
 {
-    u8* obj;
     s32 i;
     for (i = 0; i < 4; i++) {
         if ((lbl_8053A938 & lbl_80499480[i]) == 0) {
@@ -673,22 +672,9 @@ extern "C" void fn_8008E364(u32 param_1)
                 PADControlMotor(i, 0);
                 lbl_8053A934[i] = 0;
             }
-            u8* link = *(u8**)lbl_8052E8A0;
-            for (; link != 0; link = *(u8**)(link + 0xc)) {
-                obj = *(u8**)link;
-                if (i == *(s16*)(obj + 0x7c)) {
-                    goto found;
-                }
-            }
-            obj = 0;
-        found:
+            u8* obj = (u8*)fn_8008E328(i);
             if (obj != 0) {
-                s16 idx = *(s16*)(obj + 0x7c);
-                *(u32*)(obj + 0x6c) = 0;
-                if (lbl_8053A938 & lbl_80499470[idx]) {
-                    PADControlMotor(idx, 2);
-                    lbl_8053A934[idx] = 0;
-                }
+                fn_8008E2B8((u32)(obj + 0x68), *(s16*)(obj + 0x7c));
             }
         }
     }
