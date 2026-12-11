@@ -1,8 +1,22 @@
 #include "types.h"
 #include <JSystem/J2D/J2DScreen.h>
-
+#include <JSystem/JKernel/JKRArchive.h>
+#include <JSystem/JUtility/JUTFont.h>
 
 extern "C" void* lbl_804B1B60[];
+
+struct MsgInfoEntry_80443B0C {
+    u32 offset;
+    u32 attr;
+};
+
+// INF1 block of a message file; the text block follows it.
+struct MsgInfoBlock_80443B0C {
+    u32 magic;
+    u32 size;
+    u32 pad[2];
+    MsgInfoEntry_80443B0C entries[1];
+};
 
 struct FsaBlock48 {
     u32 w[12];
