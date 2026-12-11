@@ -177,8 +177,7 @@ extern "C" void fn_8011A4BC(void* p);
 extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
-extern f32 lbl_8053C7D4;
-#pragma opt_common_subs off
+extern const f32 lbl_8053C7D4;
 extern "C" void fn_8011AD50(void* param_1) {
     u8* p = (u8*)param_1;
     void* obj;
@@ -192,7 +191,7 @@ extern "C" void fn_8011AD50(void* param_1) {
     case 1:
         break;
     case 2:
-        if ((*(u8 (**)(void*))(*(u8**)param_1 + 0x34))(param_1) != 0) {
+        if (((DMGLActor*)param_1)->v11() != 0) {
             if (*(void**)(p + 0x254) == 0) {
                 *(void**)(p + 0x254) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
             }
