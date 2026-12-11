@@ -23,7 +23,7 @@ static inline f32 pushMin(f32 a, f32 b) {
 }
 
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
-    out->set(0.0f, 0.0f, 0.0f);
+    out->zero();
     if (v->z <= *(f32*)(p + 0x14)) {
         f32 dx = v->x - *(f32*)(p + 0x0);
         f32 dy = v->y - *(f32*)(p + 0x4);
