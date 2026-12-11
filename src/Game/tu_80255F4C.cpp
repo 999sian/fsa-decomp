@@ -99,19 +99,6 @@ extern "C" void fn_8023DF68(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
 extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
-static inline void setPolar(JGeometry::TVec3<f32>& v, f32 len, s32 ang) {
-    const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
-    const f32 cosine = trig[1];
-    const f32 sine = trig[0];
-    v.z = 0.0f;
-    v.x = len * cosine;
-    v.y = len * sine;
-}
-
-static inline s32 radToAngle(f32 rad) {
-    return rad * 10430.378f;
-}
-
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
 static inline void movePlayers(Actor* a, int count) {
     u8* p = (u8*)a;
