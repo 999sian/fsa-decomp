@@ -1086,6 +1086,42 @@ inline s32 rasnXQ(u8* self) {
     return (rasnWordLo(self) >> 16) & 0x7f;
 }
 
+union RasnWordU {
+    u32 word;
+    RasnWord bits;
+};
+
+inline s32 rasnF1(u8* self) {
+    s32 m = (((RasnWord*)(self + 0x90))->lo >> 16) & 0x7f;
+    if (((RasnWord*)(self + 0x90))->lo & 0x800000) {
+        return -m;
+    }
+    return m;
+}
+
+inline s32 rasnF3(u8* self) {
+    if (((RasnWordU*)(self + 0x90))->bits.lo & 0x800000) {
+        return -(s32)((((RasnWordU*)(self + 0x90))->word >> 16) & 0x7f);
+    }
+    return (((RasnWordU*)(self + 0x90))->word >> 16) & 0x7f;
+}
+
+inline s32 rasnF4(u8* self) {
+    if (((RasnWord*)(self + 0x90))->lo & 0x800000) {
+        return -(s32)((((RasnWord*)(self + 0x90))->lo >> 16) & 0x7f);
+    }
+    return (s32)((((RasnWord*)(self + 0x90))->lo >> 16) & 0x7f);
+}
+
+inline s32 rasnF7(u8* self) {
+    RasnWord* w = (RasnWord*)(self + 0x90);
+    s32 v = (w->lo >> 16) & 0x7f;
+    if (w->lo & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
