@@ -799,8 +799,14 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 
 extern const f32 lbl_8053EFF4;
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
+static inline f32 Vec2Squared(const JGeometry::TVec2f& v) {
+    return v.x * v.x + v.y * v.y;
+}
+static inline f32 Vec2Epsilon() {
+    return lbl_8053EFE0 * *(f32*)__float_epsilon;
+}
 static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
-    return v.x * v.x + v.y * v.y <= lbl_8053EFE0 * *(f32*)__float_epsilon;
+    return Vec2Squared(v) <= Vec2Epsilon();
 }
 static inline void Vec2Normalize(JGeometry::TVec2f& v) {
     f32 sq = v.x * v.x + v.y * v.y;
@@ -811,46 +817,39 @@ static inline void Vec2Normalize(JGeometry::TVec2f& v) {
     v.x *= inv;
     v.y *= inv;
 }
-extern "C" void fn_801CF888(ItemBase* this_, f32* a, f32* b, s32 idx) {
-    f32 pa[2];
-    f32 pb[2];
-    if (fn_801CFA70(this_, a, b, idx)) {
-        return;
-    }
-    f32 dy = b[1] - a[1];
-    f32 dx = b[0] - a[0];
-    f32 len2 = dy * dy;
-    len2 += dx * dx;
-    if (len2 <= lbl_8053EFE0 * *(f32*)__float_epsilon) {
-        return;
-    }
-    if (len2 > lbl_8053EFC4) {
-        f32 r = (f32)__frsqrte(len2);
-        f32 rr = r * r;
-        f32 inv = (lbl_8053EFE4 * r) * (lbl_8053EFE8 - len2 * rr);
-        dx *= inv;
-        dy *= inv;
-    }
-    f32 sn = JMath::sincosTable_.mTable[1536].first;
-    f32 cs = JMath::sincosTable_.mTable[1536].second;
-    f32 vx = (dx * cs - dy * sn) * lbl_8053EFF4;
-    f32 vy = (dx * sn + dy * cs) * lbl_8053EFF4;
-    pa[0] = a[0] + vx;
-    pa[1] = a[1] + vy;
-    pb[0] = b[0] + vx;
-    pb[1] = b[1] + vy;
-    if (fn_801CFA70(this_, pa, pb, idx)) {
-        return;
-    }
-    pa[0] = a[0] - vx;
-    pa[1] = a[1] - vy;
-    pb[0] = b[0] - vx;
-    pb[1] = b[1] - vy;
-    fn_801CFA70(this_, pa, pb, idx);
-}
-
 #pragma fp_contract on
-#pragma opt_propagation off
+extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
+    if (fn_801CFA70(this_, (f32*)a, (f32*)b, idx)) {
+        return;
+    }
+    JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
+    bool zero = Vec2IsZero(d);
+    if (!zero) {
+        Vec2Normalize(d);
+        f32 cs = JMath::sincosTable_.mTable[1536].second;
+        f32 sn = JMath::sincosTable_.mTable[1536].first;
+        JGeometry::TVec2f v(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+        v.scale(lbl_8053EFF4);
+        JGeometry::TVec2f pa;
+        JGeometry::TVec2f pb;
+        pa.set(*(const JGeometry::TVec2f*)a);
+        pb.set(*(const JGeometry::TVec2f*)b);
+        pa.add(v);
+        pb.add(v);
+        if (fn_801CFA70(this_, &pa.x, &pb.x, idx)) {
+            return;
+        }
+        JGeometry::TVec2f n;
+        n.x = -v.x;
+        n.y = -v.y;
+        pa.set(*(const JGeometry::TVec2f*)a);
+        pb.set(*(const JGeometry::TVec2f*)b);
+        pa.add(n);
+        pb.add(n);
+        fn_801CFA70(this_, &pa.x, &pb.x, idx);
+    }
+}
+#pragma fp_contract reset
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     
     JGeometry::TVec3<f32> pos;
