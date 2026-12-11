@@ -405,6 +405,6 @@ extern "C" void fn_802B2F44(Actor* param_1)
     *(s32*)(p + 0x230) = 0;
 }
 
-extern "C" void fn_802B3128(void) {
+extern "C" void __sinit_tu_802B214C_cpp(void) {
 }
 
