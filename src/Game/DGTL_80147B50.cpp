@@ -204,6 +204,55 @@ extern "C" void fn_80147B50(void* this_) {
     }
 }
 
+extern "C" s32 fn_80149AEC(char* p);
+extern "C" s32 fn_80149FDC(char* this_);
+extern "C" void fn_8014A2CC(char* p, s32 mode);
+extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void fn_802D7440(void* p, s32 x);
+extern "C" void* fn_802D6A9C(void);
+extern "C" u8 fn_80237948(s32 a, void* b);
+extern "C" void fn_801EF510(void* this_);
+extern "C" void fn_801F2B7C(void* a, s32 b, s32 c, s32 d);
+extern "C" s32 fn_801F3D94(void* a, s32 b);
+extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
+extern "C" s32 fn_80138A30(void*);
+extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void fn_801F714C(void* p, s32 a, s32 b, s32 c);
+extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
+extern "C" s32 fn_801F68E0(void*);
+extern "C" void fn_801F6884(void*);
+extern "C" void fn_8022ADE4(void);
+extern "C" void fn_8022ADCC(void);
+extern "C" void fn_80458FF0(void*, s32, s32, s32);
+extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
+extern "C" void* fn_8023E724(s32 i);
+extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+extern "C" u8 fn_8023F264(s32);
+extern "C" u8 fn_8022F514(s32);
+extern "C" s32 fn_8023DE58(s32);
+extern "C" u8 fn_80230188(s32);
+extern "C" u8 fn_8022DCD8(s32);
+extern "C" s32 fn_801A4F5C(s32, f32*, f32*);
+extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
+extern "C" u8* lbl_8053AB10;
+extern "C" void* lbl_8053AF80;
+extern "C" s32 lbl_8049F678[];
+extern s32 lbl_8053AB30;
+extern s32 lbl_8053AB38;
+extern "C" const f32 lbl_8053D0D0;
+extern "C" const f32 lbl_8053D0D4;
+extern "C" const f32 lbl_8053D0D8;
+extern "C" const f32 lbl_8053D0DC;
+extern "C" const f32 lbl_8053D0E0;
+extern "C" const f32 lbl_8053D0E4;
+extern "C" const f32 lbl_8053D0E8;
+extern "C" const f32 lbl_8053D0EC;
+extern "C" const f32 lbl_8053D0F0;
+extern "C" const f32 lbl_8053D0F4;
+extern "C" const f32 lbl_8053D0FC;
+extern "C" const f32 lbl_8053D100;
+extern "C" const f32 lbl_8053D104;
+
 struct DgtlRect {
     f32 x0;
     f32 y0;
