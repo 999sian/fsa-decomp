@@ -337,13 +337,10 @@ extern "C" void fn_8020C878(void* this_) {
             } else {
                 pf = (f32*)(base + 0xdc);
             }
-            f32 box[4];
-            box[0] = *(f32*)(p + 0x80) + *(f32*)(p + 0xc);
-            box[2] = *(f32*)(p + 0x88) + *(f32*)(p + 0xc);
-            box[1] = *(f32*)(p + 0x84) + *(f32*)(p + 0x10);
-            box[3] = *(f32*)(p + 0x8c) + *(f32*)(p + 0x10);
+            JGeometry::TBox2<f32> box(*(f32*)(p + 0x80) + *(f32*)(p + 0xc), *(f32*)(p + 0x84) + *(f32*)(p + 0x10),
+                                      *(f32*)(p + 0x88) + *(f32*)(p + 0xc), *(f32*)(p + 0x8c) + *(f32*)(p + 0x10));
             bool bVar1 = false;
-            if (box[0] >= pf[0] && box[1] >= pf[1] && box[2] < pf[2] && box[3] < pf[3]) {
+            if (box.i.x >= pf[0] && box.i.y >= pf[1] && box.f.x < pf[2] && box.f.y < pf[3]) {
                 bVar1 = true;
             }
             if (!bVar1) {
