@@ -54,6 +54,15 @@ extern const f64 lbl_8053FBC8;
 #pragma opt_propagation off
 extern "C" void fn_80214994(void* this_)
 {
+	struct Local {
+		static inline s32 ofs(f32 z, s32 a, s32 b) {
+			if (z > lbl_8053FBC0) {
+				a = b;
+				b = 0;
+			}
+			return (a << 10) + (b << 7);
+		}
+	};
 	char* p = (char*)this_;
 	JGeometry::TVec3f v;
 	char* q = *(char**)(p + 0x34);
@@ -70,12 +79,7 @@ extern "C" void fn_80214994(void* this_)
 		}
 	} else {
 		if (*(void**)(p + 0x18) != 0) {
-			s32 b = 1;
-			s32 a = 0;
-			if (v.z > lbl_8053FBC0) {
-				a = b--;
-			}
-			f32 limf = (a << 10) + (b << 7);
+			f32 limf = Local::ofs(v.z, 0, 1);
 			f32 x = v.x;
 			f32 y = v.y + limf;
 			f32 z = v.z + limf;
@@ -136,8 +140,6 @@ extern "C" void fn_80214AF8(void* this_)
 }
 
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
-#pragma opt_propagation off
-#pragma opt_lifetimes off
 extern "C" void fn_80214CE4(u8* this_) {
     if (*(u8**)(this_ + 0) != 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
