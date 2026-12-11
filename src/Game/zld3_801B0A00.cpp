@@ -25,6 +25,19 @@ extern "C" void fn_801B0A00(u8* this_) {
     }
 }
 
+struct ZLD3_Vec;
+extern "C" u8 fn_8023F264(s32 player);
+extern "C" s32 fn_8023DE58(s32 player);
+extern "C" ZLD3_Vec* fn_8023E724(s32 player);
+extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" void fn_80230BF4(s32 player, s32 a);
+extern "C" void fn_801B2000(u8* this_, s32 mode, f32 depth);
+extern "C" void fn_801B2138(void* thisObj, s32 param);
+extern char* lbl_8053AF80;
+extern "C" void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
+extern "C" void* fn_80119DD0(void);
+extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern u8* lbl_8053AB10;
 
 struct ZLD3_Rect {
