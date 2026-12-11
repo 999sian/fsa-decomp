@@ -474,7 +474,7 @@ static inline s32 cutsceneFlag(s32 idx,s32 bit) {
     return (mask & *(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*200+0x28))!=0;
 }
 
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119958(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void Gol2_SetField_0x2f4(void*,s32);
@@ -552,7 +552,7 @@ void Unk8036C300::state1() {
                     *(u8*)(self + 0x270) = 1;
                     *(f32*)(self + 0x290) = lbl_80542C6C;
                     fn_80387494(0);
-                    fn_80119DD0();
+                    getInstance__10ScreenFadeFv();
                     fn_80119958();
                     *(s32*)(self + 0x274) = 0x100;
                 }
@@ -749,7 +749,7 @@ void Unk8036C300::state1() {
             if (*(s32*)(self + 0x258) == 0) ((Sub8036C0EC*)this)->v24(0x21);
             break;
         case 0x21:
-            if (*(u8*)fn_80119DD0() == 0) ((Sub8036C0EC*)this)->v24(0x22);
+            if (*(u8*)getInstance__10ScreenFadeFv() == 0) ((Sub8036C0EC*)this)->v24(0x22);
             break;
         case 0x22:
             fn_8022FE80(0, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
@@ -837,7 +837,7 @@ void Unk8036C300::state1() {
             break;
         }
         case 0x26:
-            fn_80119998(fn_80119DD0(), 0x78, 0, 0, 0, 1, 0, 0);
+            fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 0, 0, 1, 0, 0);
             break;
         }
     }
@@ -1207,9 +1207,10 @@ extern "C" void fn_8036AA60(char* self) {
     Vec3f v1;
     Vec3f v2;
     char* entry;
+    s32 idx;
     s32 cnt;
     s32 st;
-    s32 idx;
+    s32* wordTable;
 
     PSMTXTrans(m1, *(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
     v1.x = 1.0f;
@@ -1230,19 +1231,19 @@ extern "C" void fn_8036AA60(char* self) {
     switch (st) {
     case 0:
     case 2:
-        if (*(s32*)(self + 0x254) >= ((s32*)(tbl + 0x60))[st]) {
-            *(s32*)(self + 0x254) = ((s32*)(tbl + 0x54))[st];
+        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), wordTable[st])) {
+            *(s32*)(self + 0x254) = (wordTable = (s32*)(tbl + 0x54), wordTable[st]);
         }
         break;
     case 1:
-        if (*(s32*)(self + 0x254) >= ((s32*)(tbl + 0x60))[st]) {
+        if (*(s32*)(self + 0x254) >= (wordTable = (s32*)(tbl + 0x60), wordTable[st])) {
             *(s32*)(self + 0x244) = 2;
         }
         break;
     }
 
     cnt = *(s32*)(self + 0x254);
-    idx = ((s32*)(tbl + 0x8c))[*(s32*)(self + 0x23c)];
+    idx = (wordTable = (s32*)(tbl + 0x8c), wordTable[*(s32*)(self + 0x23c)]);
     entry = (char*)fn_801902C0() + idx * 0x60 + 8;
     if (*(u32*)(entry + 0x3c) != 0 && *(u8*)(entry + 0x5c) == 0) {
         *(u8*)(entry + 0x5c) = 1;
@@ -1326,7 +1327,7 @@ extern "C" void* fn_801F856C(void);
 extern "C" void fn_802B3A3C(void*);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void* fn_801F666C(void*,s32);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*,s32,s32,s32);
@@ -1414,7 +1415,7 @@ case 14: { self[0x237]=0;
 *(u8**)(self + 0x354) = (u8*)fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_80542C58, (idTable=(u16*)(tbl+0xe8),idTable[*(s32*)(self+0x23c)]), 0, 1, 0, 0, 1);
 *(s32*)(self + 0x26c)=400; break; }
 case 15: { self[0x234]=0;self[0x236]=1; break; }
-case 16: { self[0x236]=0;fn_80119998(fn_80119DD0(),180,0,0,0,1,0,0);*(s32*)(self + 0x24c)=1;
+case 16: { self[0x236]=0;fn_80119998(getInstance__10ScreenFadeFv(),180,0,0,0,1,0,0);*(s32*)(self + 0x24c)=1;
 for(i=0;i<4;i++){v=*fn_8023E724(i);fn_80230498(i,&v,(u16)fn_8023CBC0(i),255,-128,-128,1);}
 fn_8036A65C(self);v.set(*(f32*)(self + 0x24),*(f32*)(self + 0x28),*(f32*)(self + 0x2c));v.z+=lbl_80542C78;
 Actor_CreateByID(fn_801F856C(),0x43524e56,*(s32*)(self + 4),&v,*(s32*)(self + 0x23c),-1,-1); break; }
@@ -1459,7 +1460,7 @@ case 26: { self[0x237]=0;
 *(u8**)(self + 0x354) = (u8*)fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_80542C58, (idTable=(u16*)(tbl+0xe8),idTable[*(s32*)(self+0x23c)]), 0, 1, 0, 0, 1);
 *(s32*)(self + 0x26c)=400; break; }
 case 27: { self[0x234]=0;self[0x236]=1; break; }
-case 28: { *(s32*)(self + 0x24c)=1; fn_80119998(fn_80119DD0(),180,0,0,0,1,0,0);fn_8036A65C(self);
+case 28: { *(s32*)(self + 0x24c)=1; fn_80119998(getInstance__10ScreenFadeFv(),180,0,0,0,1,0,0);fn_8036A65C(self);
 *(JGeometry::TVec3<f32>*)(self+0xc)+=JGeometry::TVec3<f32>(lbl_80542C6C,lbl_80542C80,lbl_80542C6C);
 *(s32*)(self + 0x258)=180;{dst=self;for(i=0;i<5;i++,dst+=4){
 if(*(void**)(dst+0x3bc)){forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824()+0xc),*(void**)(dst+0x3bc));*(void**)(dst+0x3bc)=0;}
@@ -1473,8 +1474,8 @@ case 31: { *(s32*)(self + 0x264)=0;v=*(JGeometry::TVec3<f32>*)(self+0xc);v.y+=lb
 *(u8**)(self + 0x3b8) = (u8*)fn_8013CC50(*(s32*)(self + 4), &v, lbl_80542C58, 0x541, 0, 1, 0, 0, 1);
 
 *(s32*)(self + 0x258)=150;fn_8045873C(lbl_8053AF80,1); break; }
-case 32: { fn_80119998(fn_80119DD0(),150,0,1,0,0,50,0);*(s32*)(self + 0x258)=185;fn_801F0E34(self,0x40041,0); break; }
-case 33: { fn_80119998(fn_80119DD0(),150,0,0,0,0,25,0);*(s32*)(self + 0x24c)=1;Gol2_SetField_0x2f4(*(u8**)(self + 0x2f4),255);
+case 32: { fn_80119998(getInstance__10ScreenFadeFv(),150,0,1,0,0,50,0);*(s32*)(self + 0x258)=185;fn_801F0E34(self,0x40041,0); break; }
+case 33: { fn_80119998(getInstance__10ScreenFadeFv(),150,0,0,0,0,25,0);*(s32*)(self + 0x24c)=1;Gol2_SetField_0x2f4(*(u8**)(self + 0x2f4),255);
 {dst=self;for(i=0;i<6;i++,dst+=4){if(*(void**)(dst+0x39c)){forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824()+0xc),*(void**)(dst+0x39c));}*(void**)(dst+0x39c)=0;}}*(s32*)(self + 0x264)=10;fn_8045873C(lbl_8053AF80,0); break; }
 case 34: { { u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
 const s32 height=*(u16*)(mode+6);

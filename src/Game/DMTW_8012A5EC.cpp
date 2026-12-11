@@ -7,7 +7,7 @@ extern "C" void fn_80136798(s32, s32, s32);
 extern "C" void fn_8011921C(void);
 extern "C" void fn_801183BC(void);
 extern "C" s32 fn_802D6A9C(void);
-extern "C" s32 fn_80119DD0(void);
+extern "C" s32 getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(s32, s32, s32);
 extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
@@ -264,7 +264,7 @@ extern "C" void fn_8012A9A0(char* this_) {
         mgr[0x179] = 0;
         fn_802D9FF4(fn_802D6A9C(), 0, 0);
         fn_80136798(lbl_8053AAF8, 0xd, 0);
-        fn_80119468(fn_80119DD0(), 0, 1);
+        fn_80119468(getInstance__10ScreenFadeFv(), 0, 1);
         *(s32*)(this_ + 0x230) += 1;
     }
 }
@@ -557,7 +557,7 @@ extern "C" void fn_8012B218(char* p) {
         break;
     case 4:
         if (*(s32*)(p+0x250)==360) {
-            fn_80119998(fn_80119DD0(),150,0,2,0,1,150,0);
+            fn_80119998(getInstance__10ScreenFadeFv(),150,0,2,0,1,150,0);
         } else if (*(s32*)(p+0x250)==210) {
             i=0;
                 char* q=p;
@@ -699,7 +699,7 @@ extern "C" void fn_8012C170(char* this_) {
     f32 pos;
     f32 step;
     if (*(s32*)(this_ + 0x250) == 1) {
-        fn_80119468(fn_80119DD0(), 0, 0);
+        fn_80119468(getInstance__10ScreenFadeFv(), 0, 0);
     }
     pos = *(f32*)(this_ + 0x3bc);
     f32 threshold = lbl_8053CBEC + *(f32*)(this_ + 0x3f4);
@@ -876,7 +876,7 @@ extern "C" void fn_8012C73C(char* this_) {
         if ((u32)fn_80309C4C(lbl_8053AD30, 0x1000, -1) != 0) {
             this_[0x404] = 1;
             fn_80387494(0);
-            fn_80119DD0();
+            getInstance__10ScreenFadeFv();
             fn_80119958();
             *(s32*)(this_ + 0x230) = 9;
             *(s32*)(this_ + 0x250) = 0;
@@ -977,7 +977,7 @@ extern "C" void fn_8012C914(char* this_) {
     *(s32*)(this_ + 0x394) = 0;
     *(s32*)(this_ + 0x3a4) = 0;
     *(s32*)(this_ + 0x3b4) = 0;
-    fn_80119998(fn_80119DD0(), 0x96, 0, 0, 0, 0, 0x6e, 0);
+    fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
         f32 a = *(f32*)(this_ + 0x238);
     f32 b = *(f32*)(this_ + 0x23c);

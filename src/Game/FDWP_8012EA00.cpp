@@ -19,7 +19,7 @@ extern "C" u8 fn_8023561C(s32 player);
 extern "C" u8 fn_80230188(s32 player);
 extern "C" FdwpVec* fn_8023E724(s32 player);
 extern "C" void fn_8023077C(void);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* mgr, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
@@ -120,7 +120,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
             switch (this_->mState) {
             case 1:
                 fn_8023077C();
-                fn_80119998(fn_80119DD0(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
+                fn_80119998(getInstance__10ScreenFadeFv(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
                 break;
             case 0:
                 break;
@@ -139,7 +139,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
             switch (this_->mState) {
             case 1:
                 fn_8023077C();
-                fn_80119998(fn_80119DD0(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
+                fn_80119998(getInstance__10ScreenFadeFv(), 0x3C, 0, 1, 0, 1, 0x5A, 0);
                 break;
             case 0:
                 break;

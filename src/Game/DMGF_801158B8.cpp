@@ -190,62 +190,34 @@ extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
     *out += b;
 }
 
-extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
-    extern int __float_epsilon[];
-    extern f32 lbl_8053C6F4;
-    extern f32 lbl_8053C6FC;
-    extern f32 lbl_8053C700;
-    extern f32 lbl_8053C704;
-    extern f32 lbl_8053C708;
-    extern f32 lbl_8053C70C;
-    extern f32 sincosTable___5JMath[];
-    extern void fn_801CD950(f32* value, f32 target, f32 step);
-
-    f32 az = a->z;
-    out->zero();
-    if (az <= lbl_8053C6E4) {
-        f32 dx = a->x - *(f32*)(p + 0xc);
-        f32 dy = a->y - *(f32*)(p + 0x10);
-        f32 dxx = dx * dx;
-        f32 dyy = dy * dy;
-        f32 d2 = dxx + dyy;
-        if (d2 <= lbl_8053C6FC) {
-            f32 c = sincosTable___5JMath[4001];
-            f32 s = sincosTable___5JMath[4000];
-            f32 x = dx * c - dy * s;
-            f32 y = dx * s + dy * c;
-            f32 r2 = x * x + y * y;
-            f32 len;
-            if (r2 <= lbl_8053C6F4 * *(f32*)__float_epsilon) {
-                x = 0.0f;
-                y = lbl_8053C700;
+extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
+    out->set(0.0f, 0.0f, 0.0f);
+    if (a->z <= 100.0f) {
+        f32 distX = a->x - *(f32*)(p + 0xc);
+        f32 distY = a->y - *(f32*)(p + 0x10);
+        f32 dxx = distX * distX;
+        f32 dyy = distY * distY;
+        if (dxx + dyy <= 400.0f) {
+            f32 dx = a->x - *(f32*)(p + 0xc);
+            f32 dy = a->y - *(f32*)(p + 0x10);
+            f32 c = JMath::sincosTable_.mTable[2000].second;
+            f32 s = JMath::sincosTable_.mTable[2000].first;
+            JGeometry::TVec2<f32> dir(dx * c - dy * s, dx * s + dy * c);
+            if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
+                dir.set(0.0f, 0.1f);
             } else {
-                if (r2 <= 0.0f) {
-                    len = r2;
-                } else {
-                    f32 y2 = (f32)__frsqrte(r2);
-                    len = r2 * ((0.5f * y2) * (3.0f - r2 * (y2 * y2)));
-                }
-                fn_801CD950(&len, lbl_8053C704, lbl_8053C708);
-                if (!(r2 <= lbl_8053C6F4 * *(f32*)__float_epsilon)) {
-                    if (!(r2 <= 0.0f)) {
-                        f32 y2 = (f32)__frsqrte(r2);
-                        r2 = (0.5f * y2) * (3.0f - r2 * (y2 * y2));
-                    }
-                    x *= r2;
-                    y *= r2;
-                }
-                x *= len;
-                y *= len;
+                f32 len = dir.length();
+                fn_801CD950(&len, 20.0f, 0.9f);
+                dir.normalize();
+                dir.scale(len);
             }
+            f32 x = dir.x;
+            f32 y = dir.y;
             x += *(f32*)(p + 0xc);
             y += *(f32*)(p + 0x10);
-            JGeometry::TVec3<f32> pos;
-            pos.x = x;
-            pos.y = y;
-            pos.z = a->z;
+            JGeometry::TVec3<f32> pos(x, y, a->z);
             out->sub(pos, *a);
-            out->z = lbl_8053C70C;
+            out->z = 0.7f;
         }
     }
 }
@@ -261,7 +233,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern s32 fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
     extern void fn_801F0E34(void*, s32, s32);
     extern void fn_801EE434(void*);
-    extern s32 fn_80119DD0(void);
+    extern s32 getInstance__10ScreenFadeFv(void);
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
     extern void* fn_801F856C(void);
     extern u32 fn_801F7A08(void*, u32);
@@ -312,7 +284,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         fn_801F0E34(this_, 0x400ba, 0);
         break;
     case 7:
-        fn_80119998(fn_80119DD0(), 0x78, 0, 1, 0, 0, 0x46, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
         t = fn_801F7A08(fn_801F856C(), 0x53574556);
         if (fn_801F666C(fn_801F856C(), t)) {
             fn_802B3A3C();

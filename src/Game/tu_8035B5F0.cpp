@@ -46,7 +46,7 @@ extern "C" void* fn_8035B5F0(void* this_, s16 flag) {
     return this_;
 }
 
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -54,7 +54,7 @@ extern const f32 lbl_805428D0;
 extern const f32 lbl_805428D4;
 extern "C" void fn_8035B650(u8* p) {
     if (*(s32*)(p + 0x234) == 0) {
-        fn_80119998(fn_80119DD0(), 0x96, 0, 1, 0, 0, 0xfa, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 1, 0, 0, 0xfa, 0);
         *(s32*)(p + 0x234) += 1;
         *(s32*)(p + 0x260) = 0x11c;
     } else if (*(s32*)(p + 0x260) == 0) {
@@ -462,7 +462,7 @@ extern "C" void fn_8035C4BC(u8* p) {
     *(s32*)(p + 0x298) = 0;
     *(s32*)(p + 0x29c) = 0;
     *(s32*)(p + 0x2a0) = 0;
-    fn_80119998(fn_80119DD0(), 0x96, 0, 0, 0, 0, 0x14, 0);
+    fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x14, 0);
     *(s32*)(p + 0x270) = -1;
     *(s32*)(p + 0x274) = 0;
 }

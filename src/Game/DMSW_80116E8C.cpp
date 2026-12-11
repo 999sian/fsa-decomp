@@ -78,7 +78,7 @@ extern "C" const f32 lbl_8053C758;
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" void fn_8030C210(void* p, void* q);
 extern "C" void* fn_8011921C(void);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
 extern "C" void fn_80234810(void);
 extern "C" void fn_802382D0(s32, s32);
@@ -188,7 +188,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
     JGeometry::TVec3<f32> pos11;
     switch (n) {
     case 2: {
-        fn_80119998(fn_80119DD0(), 0x78, 0, 2, 0, 1, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 1, 0, 0);
         fn_80234810();
         fn_802382D0(0, 0);
         fn_80458FF0(lbl_8053AF80, 0x1000020, 1, 0);

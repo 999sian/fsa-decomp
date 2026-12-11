@@ -586,7 +586,7 @@ extern "C" void* fn_8018A5F0(void);
 extern "C" void fn_8018A5C8(void* e, u8 alpha);
 extern "C" void fn_8018E8DC(s32 a, s32 b, s32 c);
 extern "C" void fn_80196D30(s32 a, s32 b);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
 extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -1036,7 +1036,7 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x24c) >= 0) break;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x24c) = 0;
-        fn_80119998(fn_80119DD0(), 0x64, 0, 0, 0, 0, 0, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 0, 0, 0, 0, 0);
         {
             void* e = *(void**)(this_ + 0x330);
             if (e) {
@@ -1855,7 +1855,7 @@ extern "C" void fn_80198828(u8* this_) {
             fn_8019CECC((f32*)(this_ + 0xc), &v.x);
         }
         if (*(s32*)(this_ + 0x248) < 0x5a0) break;
-        fn_80119998(fn_80119DD0(), 0x64, 0, 2, 0, 0, 0x64, 0);
+        fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 2, 0, 0, 0x64, 0);
         fn_80230498(0, (Vec_8019*)fn_8023E724(0), 0x3f, 0xff, -0x80, -0x80, 1);
         *(s32*)(this_ + 0x238) = 200;
         *(s32*)(this_ + 0x248) = 0;

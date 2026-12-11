@@ -260,17 +260,17 @@ extern "C" void fn_8011395C(char* self) {
     switch (*(int*)(self + 0x240)) {
     case 0:
     case 2:
-        if (*(int*)(self + 0x24c) >= *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xf8))) {
-            *(int*)(self + 0x24c) = *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xec));
+        if (*(int*)(self + 0x24c) >= *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xf8))) {
+            *(int*)(self + 0x24c) = *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xec));
         }
         break;
     case 1:
-        if (*(int*)(self + 0x24c) >= *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xf8))) {
+        if (*(int*)(self + 0x24c) >= *(int*)(*(int*)(self + 0x240) * 4 + (tbl + 0xf8))) {
             *(int*)(self + 0x240) = 2;
         }
         break;
     }
-    int idx = *(int*)((u32)(*(int*)(self + 0x238) * 4) + (tbl + 0x104));
+    int idx = *(int*)(*(int*)(self + 0x238) * 4 + (tbl + 0x104));
     int cnt = *(int*)(self + 0x24c);
     char* e = fn_801902C0() + idx * 0x60 + 8;
     if (*(void**)(e + 0x3c) != 0 && *(u8*)(e + 0x5c) == 0) {
@@ -399,7 +399,7 @@ extern "C" void Sev2_ClearField_0x280(void*);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u8 fn_8038BD08(s32,s32,s32,const JGeometry::TVec3f&,s32);
 extern "C" void fn_80118454(void*);
-extern "C" void* fn_80119DD0();
+extern "C" void* getInstance__10ScreenFadeFv();
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230BF4(s32,s32);
 extern "C" void fn_801EE434(void*);
@@ -500,7 +500,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     case 7: self[0x230]=0;self[0x232]=1;break;
     case 8: {u8* emitter=*(u8**)(self+0x2e4);if(emitter) { *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2e4)=0; }}break;
     case 9: {
-        fn_80119998(fn_80119DD0(),180,0,0,0,1,0,0);
+        fn_80119998(getInstance__10ScreenFadeFv(),180,0,0,0,1,0,0);
         *(s32*)(self+0x248)=1;
         dropPos=*(JGeometry::TVec3f*)(self+0x24);
         dropPos.y+=48.0f;

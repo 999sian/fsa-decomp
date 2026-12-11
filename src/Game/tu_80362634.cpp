@@ -93,7 +93,7 @@ extern "C" f32 lbl_80542B68;
 extern "C" f32 lbl_80542B6C;
 extern "C" f32 lbl_80542B70;
 extern "C" void* fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-extern "C" void* fn_80119DD0(void);
+extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119958(void);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u32 fn_80309D6C(void*, s32, u32);
@@ -511,7 +511,7 @@ extern "C" void fn_80362C44(char* self) {
         }
         *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = (s32)*(f32*)(self + 0x250);
         if (*(s32*)(self + 0x248) == 0) {
-            fn_80119DD0();
+            getInstance__10ScreenFadeFv();
             fn_80119958();
             *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc) = 0;
             (*(s32*)(self + 0x238))++;
