@@ -4576,6 +4576,31 @@ extern "C" u8 fn_8022DA68(s32);
 extern "C" s32 fn_80238CB4(s32);
 extern "C" char lbl_8046AE08[];
 
+inline s32 countSharing50090Q(const char* p, s32& linked) {
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 4)) c++;
+        else if (fn_8022F514(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == fn_8022F3DC(i)) c++;
+            } else {
+                s32 me = S32(p, 4);
+                if (me == fn_8022F3DC(i)) c++;
+            }
+        } else if (i == S32(p,0xd60)) c++;
+    }
+    return c;
+}
+
+inline s32 sharingMode50090Q(const char* p, s32& linked) {
+    if (countSharing50090Q(p,linked) <= 1) return 5;
+    s32 index = S32(p,0xd60);
+    if (index >= 0) return fn_8022CAF8(index);
+    return S32(p,0x120c);
+}
+
 inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
     if (countSharing50090R(p,linked,me) <= 1) return 5;
     s32 index = S32(p,0xd60);
