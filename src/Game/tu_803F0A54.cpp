@@ -1328,11 +1328,6 @@ static inline void MenuDigit803F(u8* p, const u64* a, const u64* b, ResTIMG* img
     (*(s32*)((p) + 0x1b0) == 4 && *(s32*)((p) + 0x1b4) == 4 && *(s32*)((p) + 0x1b8) == 4 && \
      *(s32*)((p) + 0x1bc) == 4)
 
-static inline bool MenuAllReady803F(u8* p) {
-    return *(s32*)(p + 0x1b0) == 4 && *(s32*)(p + 0x1b4) == 4 && *(s32*)(p + 0x1b8) == 4 &&
-           *(s32*)(p + 0x1bc) == 4;
-}
-
 extern "C" void fn_803F5A0C(u8* this_) {
     s32 rank;
     s32 m;
