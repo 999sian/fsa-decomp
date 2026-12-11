@@ -163,6 +163,12 @@ struct GoalBox {
     }
 };
 
+struct GoalActorMgr {
+    u8 pad00[8];
+    u8* mActors[0x400]; // 0x08
+    s32 mCount;         // 0x1008
+};
+
 struct Goal {
     virtual void v08();
     virtual void v0C();
