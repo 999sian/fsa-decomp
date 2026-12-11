@@ -3,8 +3,6 @@
 
 #include "types.h"
 
-struct Syky {
-    static s32 sShotCounts[4]; // arrows fired by each player (ARRW counts them up)
-};
+extern s32 gShotCounts[4]; // arrows fired by each player (ARRW counts them up)
 
 #endif
