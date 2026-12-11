@@ -43,11 +43,8 @@ extern "C" void fn_8030AE84(u8* p, f32* rect)
 }
 
 extern "C" s32 fn_8030AF10(u8* p, s32 id, f32* rect, u8 flag) {
-    if (id >= 8) {
-        s32 sel = *(s32*)(p + 0x28c);
-        if (id != sel) {
-            return 0;
-        }
+    if (id < 8 || id != *(s32*)(p + 0x28c)) {
+        return 0;
     }
     if (flag) {
         if ((s32)rect[2] < *(s32*)(p + 0x290)) {
