@@ -105,19 +105,20 @@ extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
 extern "C" u8 fn_80388CAC(s32 a, s32 handle);
+
+static inline u8 ZLD3_startMessage(s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos) {
+    return fn_8038AD24(0, id, handle, room, JGeometry::TVec3f(pos), 0x4102);
+}
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
+    s32 room = *(s32*)(this_ + 4);
+    ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)fn_802D6A9C(), room);
     JGeometry::TVec3f pos;
-    s32 room;
     s32 i;
     u8* q;
     JGeometry::TVec3f* mPos = (JGeometry::TVec3f*)(this_ + 0xC);
     JGeometry::TVec3f* home = (JGeometry::TVec3f*)(this_ + 0x264);
-    JGeometry::TVec3f* fxPos = (JGeometry::TVec3f*)(this_ + 0x27C);
-
-    room = *(s32*)(this_ + 4);
-    ZLD3_Rect rect = *(ZLD3_Rect*)((u8*)fn_802D6A9C() + (room < 8 ? 0xCC : 0xDC));
     s32 state = *(s32*)(this_ + 0x230);
 
     if (state != 0 && state != 1 && state != 2 && state != 3 && state != 4 && state != 5) {
@@ -210,7 +211,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (fn_8038AD24(0, 0x2D6, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+        if (fn_8038AD24(0, 0x2D6, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), JGeometry::TVec3f(pos), 0x4102)) {
             *(s32*)(this_ + 0x230) = 4;
         }
         break;
@@ -270,7 +271,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (fn_8038AD24(0, 0x2D7, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+        if (fn_8038AD24(0, 0x2D7, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), JGeometry::TVec3f(pos), 0x4102)) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x230) = 9;
         }
@@ -363,7 +364,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         pos.x = pos.z = pos.y = 0.0f;
         pos.y = -10.0f;
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
-        if (fn_8038AD24(0, 0x2E1, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+        if (fn_8038AD24(0, 0x2E1, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), JGeometry::TVec3f(pos), 0x4102)) {
             *(s32*)(this_ + 0x230) = 18;
         }
         break;
@@ -404,20 +405,20 @@ extern "C" void fn_801B0A68(u8* this_) {
         if (*(s32*)(this_ + 0x234) != 0) {
             break;
         }
-        fxPos->set(*home);
-        fxPos->y += 24.0f;
+        ((JGeometry::TVec3f*)(this_ + 0x27C))->set(*home);
+        *(f32*)(this_ + 0x280) += 24.0f;
         *(f32*)(this_ + 0x25C) = 1.0f;
         if (*(void**)(this_ + 0x2B8) == 0) {
-            *(void**)(this_ + 0x2B8) = fn_8013CC50(*(s32*)(this_ + 4), fxPos, 0x224, 0, 0, 0, 0, 1, 0.1f);
+            *(void**)(this_ + 0x2B8) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0x27C, 0x224, 0, 0, 0, 0, 1, 0.1f);
         }
         if (*(void**)(this_ + 0x2BC) == 0) {
-            *(void**)(this_ + 0x2BC) = fn_8013CC50(*(s32*)(this_ + 4), fxPos, 0x225, 0, 0, 0, 0, 1, 0.1f);
+            *(void**)(this_ + 0x2BC) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0x27C, 0x225, 0, 0, 0, 0, 1, 0.1f);
         }
         if (*(void**)(this_ + 0x2B8) == 0 || *(void**)(this_ + 0x2BC) == 0) {
             break;
         }
         pos.set(*mPos);
-        mPos->set(*fxPos);
+        mPos->set(*(JGeometry::TVec3f*)(this_ + 0x27C));
         fn_801F0E34(this_, 0x400BA, 0);
         mPos->set(pos);
         *(s32*)(this_ + 0x230) = 22;
@@ -426,12 +427,12 @@ extern "C" void fn_801B0A68(u8* this_) {
         ZLD3_setCamZoom();
         *(s32*)(this_ + 0x244) += 1;
         pos.set(*mPos);
-        mPos->set(*fxPos);
+        mPos->set(*(JGeometry::TVec3f*)(this_ + 0x27C));
         fn_801F0E34(this_, 0x30058, 0);
         mPos->set(pos);
         for (i = 0, q = this_; i < 2; i++, q += 4) {
             if (*(u8**)(q + 0x2B8) != 0) {
-                fn_8013CB44(*(u8**)(q + 0x2B8), fxPos, 0, 0, 1);
+                fn_8013CB44(*(u8**)(q + 0x2B8), this_ + 0x27C, 0, 0, 1);
                 f32 scale = *(f32*)(this_ + 0x25C);
                 u8* h = *(u8**)(q + 0x2B8);
                 *(f32*)(h + 0x98) = scale;
