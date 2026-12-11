@@ -57,54 +57,33 @@ extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* fn_8023E724(s32 i);
 extern "C" void fn_802075D8(void* this_, u16 idx) {
-    struct V3c { f32 x, y, z; };
     char* p = (char*)this_;
-    s32 i = idx;
-    s32 off = i * 0x24;
     u8 ok = 1;
 
-    *(u8*)(p + off + 0x2d0) = 1;
-    if (0 != i && *(u8*)(p + 0x2d0) == 0) {
-        ok = 0;
+    *(u8*)(p + idx * 0x24 + 0x2d0) = 1;
+    for (int i = 0; i < 4; i++) {
+        if (i != idx && *(u8*)(p + i * 0x24 + 0x2d0) == 0) {
+            ok = 0;
+        }
     }
-    if (1 != i && *(u8*)(p + 0x2f4) == 0) {
-        ok = 0;
-    }
-    if (2 != i && *(u8*)(p + 0x318) == 0) {
-        ok = 0;
-    }
-    if (3 != i && *(u8*)(p + 0x33c) == 0) {
-        ok = 0;
-    }
-    if (*(u8*)(p + 0x2a8) != 0 && (*(u8*)(p + 0x2a9) & (1 << i))) {
-        V3c v = *(V3c*)(p + 0xc);
-        Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), *(s32*)(p + off + 0x2b0));
+    if (*(u8*)(p + 0x2a8) != 0 && (*(u8*)(p + 0x2a9) & (1 << idx))) {
+        JGeometry::TVec3f v(((Actor*)this_)->field_0C);
+        Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), *(s32*)(p + idx * 0x24 + 0x2b0));
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
         s32 id = fn_801CB434(*(s32*)(p + 4), (f32*)&v, 1);
-        s32 kind = *(s32*)(p + off + 0x2b8);
+        s32 kind = *(s32*)(p + idx * 0x24 + 0x2b8);
         if (kind >= 0 && kind < 4 && *(s32*)(p + 4) == fn_8023DE58(kind)) {
             if (((ActorV19*)this_)->v19(*(s32*)(p + 4), (f32*)&v)) {
                 Actor* a = (Actor*)fn_801F666C(fn_801F856C(), id);
                 if (a != 0) {
-                    f32 dy = fn_8023E724(kind)[1] - v.y;
-                    f32 dx = fn_8023E724(kind)[0] - v.x;
-                    f32 len2 = dx * dx + dy * dy;
-                    if (len2 > 32.0f * *(f32*)__float_epsilon) {
-                        f32 inv = blkInvSqrt(len2);
-                        dx = dx * inv;
-                        dy = dy * inv;
-                    }
-                    dx = dx * 2.0f;
-                    dy = dy * 2.0f;
-                    Vec n;
-                    n.x = dx;
-                    n.y = dy;
-                    n.z = a->field_3C.z;
-                    a->field_3C = n;
+                    JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
+                    dir.normalize();
+                    dir.scale(2.0f);
+                    *(JGeometry::TVec3f*)&a->field_3C = JGeometry::TVec3f(dir.x, dir.y, a->field_3C.z);
                 }
             }
         }
@@ -136,8 +115,7 @@ void fn_80207AB8(void) {}
 
 void fn_80207ABC(void) {}
 
-struct V3_80207548 { f32 x, y, z; };
-
+#ifndef ENTRY_80207548
 struct Entry_80207548 {
     s32 m00;
     u8 m04;
@@ -146,14 +124,8 @@ struct Entry_80207548 {
     f32 m10[3];
     s32 m1C;
     u8 m20;
-    void set(s32 a, s32 b, const f32* pos, s32 c) {
-        m04 = 1;
-        m08 = a;
-        m0C = b;
-                  *(V3_80207548*)m10 = *(const V3_80207548*)pos;
-        m1C = c;
-    }
 };
+#endif
 
 Entry_80207548* fn_80207B2C(Entry_80207548* e) {
     e->m00 = -1;
