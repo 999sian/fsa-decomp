@@ -178,14 +178,6 @@ inline u8 rasnRoomMode(u32 room) {
     return g->mode[room];
 }
 
-inline bool rasnPlayerInRoom(s32 room, s32 player) {
-    return room == fn_8023DE58(player);
-}
-
-inline bool rasnPlayerOutOfRoom(s32 room, s32 player) {
-    return fn_8023DE58(player) != room;
-}
-
 struct Rasn {
     u8 pad_0x0[0x238];
     JGeometry::TVec3<f32> target[4]; // 0x238
