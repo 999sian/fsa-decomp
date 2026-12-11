@@ -358,7 +358,7 @@ extern "C" void fn_8019DC5C(char* this_) {
     base = (ALCEWork*)lbl_804C1E30;
     words = base->words;
     flags = base->flags;
-    pos = base->positions[0];
+    pos = (f32*)base->positions;
     n = *(s32*)((char*)fn_801F856C() + 0x1008);
     pw = words;
     pf = flags;
