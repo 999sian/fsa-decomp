@@ -154,6 +154,7 @@ extern f32 lbl_8053C6E8;
 extern f32 lbl_8053C6D8;
 extern f32 lbl_8053C6EC;
 extern f32 lbl_8053C6F0;
+extern "C" f32 __fsels(f32, f32, f32);
 
 static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
@@ -183,27 +184,7 @@ extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
 
-    dir.set(0.0f, 0.0f, 0.0f);
-    if (a->z <= lbl_8053C6E4) {
-        f32 dx = a->x - *(f32*)(p + 0xc);
-        f32 dy = a->y - *(f32*)(p + 0x10);
-        f32 dx2 = dx * dx;
-        f32 dy2 = dy * dy;
-        f32 dist = JMAFastSqrt(dx2 + dy2);
-        if (dist <= lbl_8053C6DC) {
-            f32 t = lbl_8053C6E8 * (dist - lbl_8053C6DC);
-            if (t > lbl_8053C6D8) {
-                t = lbl_8053C6D8;
-            } else if (t < 0.0f) {
-                t = 0.0f;
-            }
-            f32 w = t * lbl_8053C6F0 + lbl_8053C6EC;
-            dir.sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *a);
-            dir.z = 0.0f;
-            dir.normalize();
-            dir.scale((f32)__fsel(dist - w, w, dist));
-        }
-    }
+    DMGF_CalcPush(p, a, &dir);
     fn_80115D8C(p, a, &b);
     out->set(dir);
     *out += b;
