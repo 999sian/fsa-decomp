@@ -103,7 +103,7 @@ extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s
 extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
-extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, JGeometry::TVec3f pos, s32 flags);
+extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
 extern "C" u8 fn_80388CAC(s32 a, s32 handle);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
