@@ -272,12 +272,12 @@ extern "C" u8 fn_8020A11C(char* this_) {
         } else if (hit || (n >= 0 && fn_801EAC54(this_ + 0x1dc, n))) {
             r = 1;
         }
-    }
-    if (r) {
-        p3[0] = pos[0];
-        p3[1] = pos[1];
-        p3[2] = lbl_8053F96C;
-        fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
+        if (r) {
+            p3[0] = pos[0];
+            p3[1] = pos[1];
+            p3[2] = lbl_8053F96C;
+            fn_801CB538(*(u32*)(this_ + 0x4), p3, 0, 0);
+        }
     }
     return r;
 }
