@@ -103,6 +103,10 @@ static inline void clearRoomFlag12F68(const unsigned int i) {
 inline u16* roomValueColumn(int i) {
     return &roomArrays()->values2948[0][i];
 }
+static inline void clearRoomTileState(RoomArrays* rooms, s32 room) {
+    rooms->flags131B8[room] = 0;
+    rooms->bytes131DC.values[room] = 0;
+}
 static inline int roomTileUp(int i) {
     int n = i - 0x10;
     return (i & 0x100) != (n & 0x100) ? i - 0x110 : n;
@@ -632,9 +636,18 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     extern const u16 lbl_8046E190[][2];
     extern const char lbl_8046E7D4[];
     s32 i;
+    u16 t;
+    int up;
+    int down;
+    int left;
+    int right;
+    u16 tu;
+    u16 tl;
+    s32 k;
     u64 bit;
     s32 m;
     s32 n;
+    s32 skip;
     u64 flags;
     RoomArrays* ra = roomArrays();
     if (room < 8) {
@@ -648,9 +661,8 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     n = 0;
     ((RoomArrays*)p)->bytes131DC.values[room] = 0;
     if (room < 8) {
-        s32 k;
         for (k = 0; k < 0x800; k++) {
-            u16 t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, k);
+            t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, k);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room + 1, n);
                 roomArrays()->values2948[0][0x3c - n * 4] = k;
@@ -726,7 +738,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 m++;
             } else {
                 if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
-                    ((RoomArrays*)p)->bytes131DC.values[room] = 1;
+                    p[room + 0x131DF] = 1;
                 }
             }
         }
@@ -746,7 +758,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
         }
     } else {
         for (i = 0; i < 0x800; i++) {
-            u16 t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+            t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room, n);
                 roomValueColumn(0x3c - n * 4)[(room - 7) * 64] = i;
@@ -823,19 +835,25 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                        || t == 0x6a || t == 0x6b || t == 0xae || t == 0xf9 || t == 0xfa || t == 0x74 || t == 0x75
                        || t == 0x146 || t == 0x19c || t == 0x19d || t == 0x5f || t == 0x38
                        || (t >= 0x70 && t <= 0x72)) {
-                s32 skip = 0;
-                int up = (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
-                int left = (i & 0xf) != 0 ? i - 1 : i - 0xf1;
-                int down = (i & 0x100) != ((i + 0x10) & 0x100) ? i + 0x110 : i + 0x10;
-                int down2 = (down & 0x100) != ((down + 0x10) & 0x100) ? down + 0x110 : down + 0x10;
-                int right = ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
-                int right2 = ((right + 1) & 0xf) != 0 ? right + 1 : right + 0xf1;
-                u16 tu = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, up);
-                u16 td = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down);
-                u16 tl = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, left);
-                u16 tr = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right);
-                u16 td2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down2);
-                u16 tr2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right2);
+                int down2;
+                int right2;
+                u16 td;
+                u16 tr;
+                u16 td2;
+                u16 tr2;
+                skip = 0;
+                up = (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
+                left = (i & 0xf) != 0 ? i - 1 : i - 0xf1;
+                down = (i & 0x100) != ((i + 0x10) & 0x100) ? i + 0x110 : i + 0x10;
+                down2 = (down & 0x100) != ((down + 0x10) & 0x100) ? down + 0x110 : down + 0x10;
+                right = ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
+                right2 = ((right + 1) & 0xf) != 0 ? right + 1 : right + 0xf1;
+                tu = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, up);
+                td = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down);
+                tl = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, left);
+                tr = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right);
+                td2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, down2);
+                tr2 = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, right2);
                 if (t == 0x300) {
                     if (tl != 0x30a) skip = 1;
                 } else if (t == 0x310) {
