@@ -246,6 +246,8 @@ extern "C" void fn_801C2A84(u8* this_) {
 
 extern "C" void fn_801C2BF4(void* this_) {
     char* p = (char*)this_;
+    f32 c;
+    f32 s;
     s32 state = *(s32*)(p + 0x248);
 
     switch (state) {
@@ -255,10 +257,8 @@ extern "C" void fn_801C2BF4(void* this_) {
         *(f32*)(p + 0x44) += lbl_8053EFB8;
         return;
     }
-    f32 mul;
-    f32 scale;
-    scale = *(f32*)(p + 0x254);
-    mul = scale;
+    f32 scale = *(f32*)(p + 0x254);
+    f32 mul = scale;
     switch (state) {
     case 0x20:
         if (*(f32*)(p + 0x14) <= lbl_8053EE08) {
@@ -268,8 +268,8 @@ extern "C" void fn_801C2BF4(void* this_) {
         break;
     case 0x11: {
         s16 angle = *(s16*)(p + 0x33c);
-        f32 s = sincosTable___5JMath[(u16)angle >> 5].sin;
-        f32 c = sincosTable___5JMath[(u16)angle >> 5].cos;
+        s = sincosTable___5JMath[(u16)angle >> 5].sin;
+        c = sincosTable___5JMath[(u16)angle >> 5].cos;
         *(f32*)(p + 0x3c) = s * scale;
         *(f32*)(p + 0x40) = c * *(f32*)(p + 0x254);
         break;
@@ -288,8 +288,8 @@ extern "C" void fn_801C2BF4(void* this_) {
         }
         {
             s16 angle = *(s16*)(p + 0x33c);
-            f32 s = sincosTable___5JMath[(u16)angle >> 5].sin;
-            f32 c = sincosTable___5JMath[(u16)angle >> 5].cos;
+            s = sincosTable___5JMath[(u16)angle >> 5].sin;
+            c = sincosTable___5JMath[(u16)angle >> 5].cos;
             *(f32*)(p + 0x3c) = s * mul;
             *(f32*)(p + 0x40) = c * mul;
         }
