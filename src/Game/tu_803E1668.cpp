@@ -1403,6 +1403,7 @@ static inline J2DPane* MenuFind803E(u8* p, u64 tag) { return (*(J2DPane**)(p+0x1
     } \
     }
 
+#pragma opt_propagation off
 extern "C" void fn_803E6AB0(u8* p) {
     s32 max, j, k;
     const u64 *aa,*bb,*cc,*dd;
