@@ -199,6 +199,21 @@ calculateAngle:
     fn_8013A884(&color);
 }
 
+static inline void tugfSetupColor(char* this_) {
+    s32 tmp;
+    fn_8018330C(&tmp);
+    *(s32*)(this_ + 0x2d4) = tmp;
+    *(f32*)(this_ + 0x2d8) = (f32)(*(u32*)(this_ + 0x2d4) >> 24);
+    *(f32*)(this_ + 0x2dc) = (f32)((*(u32*)(this_ + 0x2d4) >> 16) & 0xff);
+    *(f32*)(this_ + 0x2e0) = (f32)((*(u32*)(this_ + 0x2d4) >> 8) & 0xff);
+    *(f32*)(this_ + 0x2e4) = (f32)((*(u32*)(this_ + 0x2d4)) & 0xff);
+    *(f32*)(this_ + 0x2e8) = -(lbl_80542778 * *(f32*)(this_ + 0x2d8)) / lbl_8054277C;
+    *(f32*)(this_ + 0x2ec) = -(lbl_80542778 * *(f32*)(this_ + 0x2dc)) / lbl_8054277C;
+    *(f32*)(this_ + 0x2f0) = -(lbl_80542778 * *(f32*)(this_ + 0x2e0)) / lbl_8054277C;
+    *(f32*)(this_ + 0x3c) = lbl_80542780;
+    *(s32*)(this_ + 0x2b8) = 0;
+}
+
 extern "C" void fn_803545A4(char* this_) {
     struct {
         s32 a;
@@ -208,20 +223,19 @@ extern "C" void fn_803545A4(char* this_) {
     } rec;
     s32 tmp;
     char* p;
+    s32 v1;
+    s32 v0;
 
     fn_801EBA14(&rec);
     p = (char*)fn_802D6A9C();
-    {
-        s32* src = (s32*)(p + 0xcc);
-        s32* dst = (s32*)(this_ + 0x2a8);
-        s32 x = src[0], y = src[1];
-        dst[0] = x;
-        dst[1] = y;
-        x = src[2];
-        y = src[3];
-        dst[2] = x;
-        dst[3] = y;
-    }
+    v0 = *(s32*)(p + 0xcc);
+    v1 = *(s32*)(p + 0xd0);
+    *(s32*)(this_ + 0x2a8) = v0;
+    *(s32*)(this_ + 0x2ac) = v1;
+    v0 = *(s32*)(p + 0xd4);
+    v1 = *(s32*)(p + 0xd8);
+    *(s32*)(this_ + 0x2b4) = v1;
+    *(s32*)(this_ + 0x2b0) = v0;
     *(f32*)(this_ + 0xc) = lbl_80542768 + *(f32*)(this_ + 0x2b0);
     *(f32*)(this_ + 0x10) = (*(f32*)(this_ + 0x2ac) + *(f32*)(this_ + 0x2b4)) * lbl_80542738 + lbl_80542734;
     *(f32*)(this_ + 0x14) = lbl_8054276C;
@@ -230,7 +244,7 @@ extern "C" void fn_803545A4(char* this_) {
     rec.c[0] = lbl_8054276C;
     rec.c[1] = lbl_80542770;
     rec.c[2] = lbl_80542774;
-    *(s32*)(this_ + 0x23c) = 1;
+    *(s32*)(this_ + 0x23c) = rec.a;
     *(s32*)(this_ + 0x240) = rec.b;
     *(f32*)(this_ + 0x244) = rec.c[0];
     *(f32*)(this_ + 0x248) = rec.c[1];
