@@ -50,14 +50,17 @@ extern "C" void* fn_8011E96C(void* this_, s16 freeFlag) {
 static inline void setFlag(s32 flag, s32 on) {
     fn_802D8050(fn_802D6A9C(), flag, on, 0xFF);
 }
+static inline void clearOthers(u8* this_, s32 sel) {
+    for (int i = 0; i < 4; i++) {
+        if (i != sel && FLAGS[i] != FLAGS[sel]) {
+            setFlag(FLAGS[i], 0);
+        }
+    }
+}
 static inline void switchTo(u8* this_, s32 sel) {
     RNSW_Data* sp = (RNSW_Data*)(this_ + sel * 4);
     if (sp->mFlags[0] != 0) {
-        for (int i = 0; i < 4; i++) {
-            if (i != sel && FLAGS[i] != FLAGS[sel]) {
-                setFlag(FLAGS[i], 0);
-            }
-        }
+        clearOthers(this_, sel);
         setFlag(sp->mFlags[0], 1);
     }
 }
