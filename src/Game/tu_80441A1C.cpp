@@ -420,42 +420,39 @@ extern "C" void* fn_80442368(void* this_, s16 flag) {
 }
 
 extern "C" void* fn_8044243C(void* this_) {
+    void* screen;
+    void* obj;
     u8* self = (u8*)this_;
     *(void**)self = (void*)lbl_804B19F0;
     lbl_8053AEE0 = (u32)self;
 
-    void* screen = __nw__FUl(0x118);
+    screen = __nw__FUl(0x118);
     if (screen != 0) {
         __ct__9J2DScreenFv(screen);
     }
     *(void**)(self + 4) = screen;
     setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), (const char*)lbl_8048FAF0, 0x1100000, *(void**)(lbl_80529DEC + 0x20));
 
-    void* r30 = *(void**)((char*)lbl_8053AD78 + 0x154);
-    ((J2DScreenObjVt*)((J2DScreenVt*)*(void**)(self + 4))->m13(0x77740000, 0x54, 0x77743031))->m37(r30);
+    void* res = *(void**)((char*)lbl_8053AD78 + 0x154);
+    ((J2DScreenObjVt*)((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5477743031LL))->m37(res);
 
-    void* obj = __nw__FUl(0x2c);
+    obj = __nw__FUl(0x2c);
     if (obj != 0) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 8) = obj;
-    u32 k = 0x6c6b3031;
-    fn_80402F04(*(void**)(self + 8), ((J2DScreenVt*)*(void**)(self + 4))->m13(0x500000, 0x507762, k));
+    fn_80402F04(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5077626c6b3031LL));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 12) = obj;
-    u32 k2 = 0x61673031;
-    fn_80402F04(*(void**)(self + 12), ((J2DScreenVt*)*(void**)(self + 4))->m13(0x4e640000, 0x4e646174, k2));
+    fn_80402F04(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x4e64617461673031LL));
 
     ((Unk80442254Vt*)*(void**)(*(char**)(self + 8) + 4))->m7(0);
-    u16* p = (u16*)(*(char**)(self + 8) + 0x26);
-    f32 a = lbl_80543D40;
-    *p = 0;
-    f32 b = lbl_80543D44;
-    fn_80402E08(*(void**)(self + 12), a, b);
+    *(u16*)(*(char**)(self + 8) + 0x26) = 0;
+    fn_80402E08(*(void**)(self + 12), 0.0f, -480.0f);
     *(u16*)(*(char**)(self + 12) + 0x22) = 0;
     *(s32*)(self + 0x10) = 0x16;
     *(s32*)(self + 0x14) = 0;
