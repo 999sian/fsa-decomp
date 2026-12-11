@@ -36,9 +36,11 @@ extern "C" void* fn_80204638(void);
 extern f32 lbl_80542680;
 
 static inline bool inArea(char* a, char* p) {
+    f32 x = *(f32*)(a + 0xc);
+    f32 y = *(f32*)(a + 0x10);
     bool in = false;
-    if (*(f32*)(a + 0xc) >= *(f32*)(p + 0x240) && *(f32*)(a + 0x10) >= *(f32*)(p + 0x244) &&
-        *(f32*)(a + 0xc) < *(f32*)(p + 0x248) && *(f32*)(a + 0x10) < *(f32*)(p + 0x24c)) {
+    if (x >= *(f32*)(p + 0x240) && y >= *(f32*)(p + 0x244) &&
+        x < *(f32*)(p + 0x248) && y < *(f32*)(p + 0x24c)) {
         in = true;
     }
     return in;
@@ -46,7 +48,6 @@ static inline bool inArea(char* a, char* p) {
 extern "C" void fn_80351F28(char* p) {
     s32 id;
     char* actor;
-    u8 bVar1;
 
     *(s32*)(p + 0x238) = 0;
     id = -1;
@@ -58,18 +59,10 @@ extern "C" void fn_80351F28(char* p) {
             }
             actor = (char*)fn_801F666C(fn_801F856C(), id);
         } while (actor == NULL);
-        bVar1 = 0;
         if (*(s32*)(p + 4) == *(s32*)(actor + 4) &&
-            (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0)
+            (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0 &&
+            inArea(actor, p) == true && !fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c)))
         {
-            bVar1 = 0;
-            if (*(f32*)(actor + 0xc) >= *(f32*)(p + 0x240) && *(f32*)(actor + 0x10) >= *(f32*)(p + 0x244)) {
-                if (*(f32*)(actor + 0xc) < *(f32*)(p + 0x248) && *(f32*)(actor + 0x10) < *(f32*)(p + 0x24c)) {
-                    bVar1 = 1;
-                }
-            }
-        }
-        if (bVar1 == 1 && !fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c))) {
             *(s16*)(actor + 0x94) = 1;
             *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
             continue;
@@ -82,17 +75,16 @@ done:
     if (*(s32*)(p + 0x238) > 0) {
         fn_8030C058(*(void**)(lbl_8053AB10 + 0x24), p + 0x240);
     }
-    bVar1 = *(s32*)(p + 0x238) >= *(s32*)(p + 0x234);
-    if (bVar1 == 1 && !((u8 (*)(char*))(*(void***)p)[13])(p)) {
-        ((void (*)(char*, s32, s32))(*(void***)p)[12])(p, 0xff, 1);
+    if ((bool)(*(s32*)(p + 0x238) >= *(s32*)(p + 0x234)) == true && !(u8)((Actor*)p)->v11()) {
+        ((Actor*)p)->v10(0xff, 1);
     }
     {
         u8* flag = (u8*)fn_80204638();
         *flag = 1;
     }
-    if (*(s32*)(p + 0x23c) > 0 && fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c))) {
-        if (((u8 (*)(char*))(*(void***)p)[13])(p) == 1) {
-            ((void (*)(char*, s32, s32))(*(void***)p)[12])(p, 0xff, 0);
+    if (*(s32*)(p + 0x23c) > 0 && fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c)) == true) {
+        if ((u8)((Actor*)p)->v11() == 1) {
+            ((Actor*)p)->v10(0xff, 0);
         }
     }
 }
