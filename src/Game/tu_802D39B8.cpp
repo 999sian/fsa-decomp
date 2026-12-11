@@ -178,6 +178,7 @@ s32 fn_80230498(s32, const void*, s32, s32, s32, s32, s32);
       void fn_8043D834(void*);
     u32 fn_802F9908(void*, s32, s32);
     u32 fn_802DED40(s32, s32);
+    void fn_802FA160(void*, void*, int, int, int, int);
   }
 
 struct FsaActorList {
