@@ -296,25 +296,8 @@ extern "C" f32 lbl_80542A08;
 extern "C" f32 lbl_80542A0C;
 extern "C" f32 lbl_80542A10;
 extern "C" void fn_8035FD6C(u8* param_1) {
-  u8 done;
-  struct Entry {
-    s32 m_0;
-    u32 m_4;
-  };
   s32 tbl = *(s32*)(param_1 + 0x244);
-  if (*(s32*)(param_1 + 0x234) == 0) {
-    s32 idx = *(s32*)(param_1 + 0x240);
-    Entry* base = (Entry*)lbl_804ADA98[tbl];
-    if (base[idx].m_0 < 0) {
-      done = 1;
-      goto end;
-    }
-    *(u32*)(param_1 + 0x234) = base[idx].m_4;
-    *(u32*)(param_1 + 0x23c) = base[*(s32*)(param_1 + 0x240)].m_0;
-    *(s32*)(param_1 + 0x240) = *(s32*)(param_1 + 0x240) + 1;
-  }
-  done = 0;
-end:
+  u8 done = advanceMovingAnim(param_1, tbl);
   if (done == 1) {
     *(s32*)(param_1 + 0x278) = 0;
     *(s32*)(param_1 + 0x27c) = 0;
@@ -336,15 +319,7 @@ end:
     tbl = *(s32*)(param_1 + 0x244);
     *(s32*)(param_1 + 0x234) = 0;
     *(s32*)(param_1 + 0x240) = 0;
-  }
-  if (*(s32*)(param_1 + 0x234) == 0) {
-    s32 idx = *(s32*)(param_1 + 0x240);
-    Entry* base = (Entry*)lbl_804ADA98[tbl];
-    if (base[idx].m_0 >= 0) {
-      *(u32*)(param_1 + 0x234) = base[idx].m_4;
-      *(u32*)(param_1 + 0x23c) = base[*(s32*)(param_1 + 0x240)].m_0;
-      *(s32*)(param_1 + 0x240) = *(s32*)(param_1 + 0x240) + 1;
-    }
+    advanceMovingAnim(param_1, tbl);
   }
 }
 
