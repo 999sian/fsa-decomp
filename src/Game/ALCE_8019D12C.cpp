@@ -213,7 +213,7 @@ extern "C" void fn_8019D2AC(char* this_) {
                             }
                             scale = fn_801EE4F0(actor);
                             fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x1a, 1, 7, 0, 0, 1);
-                            ((s32*)base->words)[i]--;
+                            ((s32*)sWords)[i]--;
                             break;
                         }
                         words[0] = words[0] - 1;
