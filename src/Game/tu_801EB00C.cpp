@@ -44,7 +44,7 @@ static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::
             out->sub(*(JGeometry::TVec3<f32>*)p, *v);
             out->z = 0.0f;
             out->normalize();
-            out->scale(pushMin(d, m));
+            JMathInlineVEC::PSVECScale(out, out, __fsel(d - m, m, d));
         }
     }
 }
