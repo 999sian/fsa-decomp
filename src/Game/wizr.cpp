@@ -100,6 +100,14 @@ extern "C" void fn_801769D8(char* p) {
     }
 }
 
+extern const f32 lbl_8053DBB4;
+extern const f32 lbl_8053DBB8;
+extern const f32 lbl_8053DBC4;
+extern const f32 lbl_8053DBDC;
+extern const f32 lbl_8053DBE8;
+extern const f32 lbl_8053DBEC;
+extern "C" s32 fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+
 struct WizrHitDesc { s32 w[7]; };
 
 extern "C" void fn_80176B88(char* this_) {
