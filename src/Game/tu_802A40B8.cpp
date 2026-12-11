@@ -15,7 +15,7 @@ extern const f32 lbl_805407B8;
 extern const f32 lbl_805407A8;
 extern const f32 lbl_805407AC;
 extern const f32 lbl_805407B0;
-extern "C" s32 fn_8023AF14(f32* pos, s32 a, s32 b);
+extern "C" s32 fn_8023AF14(f32* pos, s32 a, s32 b, f32 z = 0.0f);
 extern "C" u8 fn_80388EEC(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
 extern "C" u8 fn_8023ED8C(void);
