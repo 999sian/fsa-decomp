@@ -88,7 +88,8 @@ static inline void calcSeqN(AnmSeqCtrl* __restrict this_) {
     s32 idx = start;
     for (; e->mFrame >= 0; e++, idx++) {
         f32 prev = start;
-        start = start + e->_2;
+        s16 duration = e->_2;
+        start += duration;
         if (prev <= frame && frame < (f32)start) {
             this_->_10 = clampSeq(this_, e->mFrame);
             this_->_1C = idx;
@@ -149,7 +150,7 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
 }
 
 extern "C" void fn_801D1D60(AnmSeqCtrl* this_) {
-    setSeqFrame(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
+    setSeqFrameN(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
 }
 
 static inline void calcSeq3(AnmSeqCtrl* __restrict this_) {
