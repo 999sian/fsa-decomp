@@ -810,6 +810,7 @@ extern "C" void fn_80119D48(u8* self) {
     }
 }
 #pragma opt_propagation reset
+#ifndef SCREENFADE_CLASS
 extern "C" void* getInstance__10ScreenFadeFv(void)
 {
     extern s8 lbl_8053AA91;
@@ -850,5 +851,8 @@ extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size)
     }
     return self;
 }
+#endif
+
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
