@@ -93,6 +93,17 @@ static inline void switchTo3(u8* this_, s32 sel) {
         setFlag(((RNSW_Data*)(this_ + sel * 4))->mFlags[0], 1);
     }
 }
+static inline void doSelect(u8* this_) {
+    s32 sel = fn_801CD664(4);
+    if (S32(0x234) == 1) {
+        sel = S32(0x240);
+        S32(0x240) = sel + 1;
+        if (S32(0x240) >= 4) {
+            S32(0x240) = 0;
+        }
+    }
+    switchTo(this_, sel);
+}
 static inline void clearOthers(u8* this_, s32 sel) {
     for (int i = 0; i < 4; i++) {
         if (i != sel && FLAGS[i] != FLAGS[sel]) {
