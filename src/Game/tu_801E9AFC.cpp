@@ -8,10 +8,12 @@ struct JMathSinCosTable {
 };
 extern "C" f32 sincosTable___5JMath[];
 static inline f32 fsaRotX(f32 x, f32 y, s32 a) {
-    return x * (sincosTable___5JMath + 1)[((u32)a >> 4) & 0xffe] - y * sincosTable___5JMath[((u32)a >> 4) & 0xffe];
+    u32 idx = ((u32)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
 }
 static inline f32 fsaRotY(f32 x, f32 y, s32 a) {
-    return x * sincosTable___5JMath[((u32)a >> 4) & 0xffe] + y * (sincosTable___5JMath + 1)[((u32)a >> 4) & 0xffe];
+    u32 idx = ((u32)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
