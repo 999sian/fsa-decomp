@@ -37,9 +37,9 @@ extern f32 lbl_80542680;
 
 static inline bool inArea(char* a, char* p) {
     f32 x = *(f32*)(a + 0xc);
-    f32 y = *(f32*)(a + 0x10);
+    f32 y;
     bool in = false;
-    if (x >= *(f32*)(p + 0x240) && y >= *(f32*)(p + 0x244) &&
+    if (x >= *(f32*)(p + 0x240) && (y = *(f32*)(a + 0x10)) >= *(f32*)(p + 0x244) &&
         x < *(f32*)(p + 0x248) && y < *(f32*)(p + 0x24c)) {
         in = true;
     }
@@ -48,6 +48,8 @@ static inline bool inArea(char* a, char* p) {
 extern "C" void fn_80351F28(char* p) {
     s32 id;
     char* actor;
+    u8 done_;
+    s32 bit;
 
     *(s32*)(p + 0x238) = 0;
     id = -1;
@@ -75,14 +77,16 @@ done:
     if (*(s32*)(p + 0x238) > 0) {
         fn_8030C058(*(void**)(lbl_8053AB10 + 0x24), p + 0x240);
     }
-    if ((bool)(*(s32*)(p + 0x238) >= *(s32*)(p + 0x234)) == true && !(u8)((Actor*)p)->v11()) {
+    done_ = *(s32*)(p + 0x238) >= *(s32*)(p + 0x234);
+    if (done_ == 1 && !(u8)((Actor*)p)->v11()) {
         ((Actor*)p)->v10(0xff, 1);
     }
     {
         u8* flag = (u8*)fn_80204638();
         *flag = 1;
     }
-    if (*(s32*)(p + 0x23c) > 0 && fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c)) == true) {
+    bit = *(s32*)(p + 0x23c);
+    if (bit > 0 && fn_802D800C(fn_802D6A9C(), bit) == true) {
         if ((u8)((Actor*)p)->v11() == 1) {
             ((Actor*)p)->v10(0xff, 0);
         }
