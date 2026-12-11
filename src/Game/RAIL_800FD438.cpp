@@ -131,12 +131,10 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
         if (diff >= 0) {
             if (diff > (s16)maxTurn) {
                 ang = cur + maxTurn;
-            }
-        } else {
-            if (diff < -(s16)maxTurn) {
-                ang = cur - maxTurn;
             } else {
             }
+        } else if (diff < -(s16)maxTurn) {
+            ang = cur - maxTurn;
         }
         out = ang;
     }
@@ -155,7 +153,13 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
 
 extern f32 lbl_8053C0B0;
 extern f32 lbl_8053C0D8;
-static inline s32 railGetId(RailRing* ring, u8 i);
+// Id of node i; 0xff means the current node.
+static inline s32 railNodeId(RailRing* ring, u8 i) {
+    if (i == 0xff) {
+        return ring->mNodes[ring->mCur]->mId;
+    }
+    return ring->mNodes[i]->mId;
+}
 static inline u32 railLoopMode(RailRing* ring, u8 n);
 
 extern f32 lbl_8053C0B4;
