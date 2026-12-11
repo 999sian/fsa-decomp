@@ -169,77 +169,35 @@ void fn_802E20D8(u8* this_)
 #pragma peephole reset
 extern "C" void fn_802E2548(u8* param_1)
 {
-  u8* base = param_1;
-  u8* p = lbl_804D4768;
-  s32 i;
-  for (i = 0; i < 2; i++) {
-    *(u32*)(p + 0x00) = 0xffffffff;
-    *(u32*)(p + 0x04) = 0xffffffff;
-    *(u32*)(p + 0x08) = 0xffffffff;
-    *(u32*)(p + 0x0c) = 0xffffffff;
-    *(u32*)(p + 0x10) = 0xffffffff;
-    *(u32*)(p + 0x14) = 0xffffffff;
-    *(u32*)(p + 0x18) = 0xffffffff;
-    *(u32*)(p + 0x1c) = 0xffffffff;
-    *(u32*)(p + 0x20) = 0xffffffff;
-    *(u32*)(p + 0x24) = 0xffffffff;
-    *(u32*)(p + 0x28) = 0xffffffff;
-    *(u32*)(p + 0x2c) = 0xffffffff;
-    *(u32*)(p + 0x30) = 0xffffffff;
-    *(u32*)(p + 0x34) = 0xffffffff;
-    *(u32*)(p + 0x38) = 0xffffffff;
-    *(u32*)(p + 0x3c) = 0xffffffff;
-    *(u32*)(p + 0x40) = 0xffffffff;
-    *(u32*)(p + 0x44) = 0xffffffff;
-    *(u32*)(p + 0x48) = 0xffffffff;
-    *(u32*)(p + 0x4c) = 0xffffffff;
-    *(u32*)(p + 0x50) = 0xffffffff;
-    *(u32*)(p + 0x54) = 0xffffffff;
-    *(u32*)(p + 0x58) = 0xffffffff;
-    *(u32*)(p + 0x5c) = 0xffffffff;
-    *(u32*)(p + 0x60) = 0xffffffff;
-    *(u32*)(p + 0x64) = 0xffffffff;
-    *(u32*)(p + 0x68) = 0xffffffff;
-    *(u32*)(p + 0x6c) = 0xffffffff;
-    *(u32*)(p + 0x70) = 0xffffffff;
-    *(u32*)(p + 0x74) = 0xffffffff;
-    *(u32*)(p + 0x78) = 0xffffffff;
-    *(u32*)(p + 0x7c) = 0xffffffff;
-    *(u32*)(p + 0x80) = 0xffffffff;
-    *(u32*)(p + 0x84) = 0xffffffff;
-    *(u32*)(p + 0x88) = 0xffffffff;
-    *(u32*)(p + 0x8c) = 0xffffffff;
-    *(u32*)(p + 0x90) = 0xffffffff;
-    *(u32*)(p + 0x94) = 0xffffffff;
-    *(u32*)(p + 0x98) = 0xffffffff;
-    *(u32*)(p + 0x9c) = 0xffffffff;
-    p += 0xa0;
+  char buf[28];
+  int i;
+  s32* tbl = (s32*)lbl_804D4768;
+  for (i = 0; i < 0x50; i++) {
+    tbl[i] = -1;
   }
   lbl_8053ACB0 = 0;
-  *(u32*)(base + 0x234) = (*(u32*)(base + 0x90) >> 23) & 0xf;
-  *(u32*)(base + 0x238) = (*(u32*)(base + 0x90) >> 19) & 0xf;
-  u8* a = (u8*)fn_802D6A9C();
-  u32 uVar7 = *(u32*)(a + 4);
+  *(u32*)(param_1 + 0x234) = (*(u32*)(param_1 + 0x90) >> 23) & 0xf;
+  *(u32*)(param_1 + 0x238) = (*(u32*)(param_1 + 0x90) >> 19) & 0xf;
+  u32 uVar7 = *(u32*)((u8*)fn_802D6A9C() + 4);
   u8* b = (u8*)fn_802D6A9C();
-  void* c = fn_802D6A9C();
-  char* pcVar5 = fn_802D9C7C(c, uVar7, *(u32*)(b + 8));
-  s32 iVar3 = *(s32*)(base + 0x234);
-  s32 iVar6 = (s32)fn_802D6A9C();
-  u8 bVar1 = *(u8*)(iVar3 + iVar6 + *(s32*)(base + 0x238) * 10 + 0x60);
-  u32 uVar2 = bVar1;
-  if (bVar1 == 0xff) {
-    uVar2 = 0;
+  char* name = fn_802D9C7C(fn_802D6A9C(), uVar7, *(u32*)(b + 8));
+  s32 base = *(s32*)(param_1 + 0x234);
+  u8* t = (u8*)(base + (s32)fn_802D6A9C());
+  s32 raw = t[*(s32*)(param_1 + 0x238) * 10 + 0x60];
+  s32 v = raw;
+  if (raw == 0xff) {
+    v = 0;
   }
-  char buf[44];
-  sprintf(buf, lbl_8046E9F8, pcVar5, uVar2 / 10, uVar2 % 10);
-  u32 uVar7b = fn_804032E8((pcVar5[0] - 0x20) * 0x10000 + (pcVar5[1] - 0x20) * 0x100 + pcVar5[2] + 0x42202000, buf);
-  *(u32*)(base + 0x244) = uVar7b;
-  *(u32*)(base + 0x248) = 0;
-  *(u32*)(base + 0x23c) = (*(u32*)(base + 0x90) >> 16) & 7;
-  *(u16*)(base + 0x24c) = 0;
-  *(u16*)(base + 0x24e) = 8;
-  *(u32*)(base + 0x240) = 0;
-  *(u32*)(base + 0x230) = 2;
+  u32 key = 0x42202020;
+  sprintf(buf, lbl_8046E9F8, name, v / 10, v % 10);
+  key += ((name[0] - 0x20) << 16) + ((name[1] - 0x20) << 8) + (name[2] - 0x20);
+  *(u32*)(param_1 + 0x244) = fn_804032E8(key, buf);
+  *(u32*)(param_1 + 0x248) = 0;
+  *(u32*)(param_1 + 0x23c) = (*(u32*)(param_1 + 0x90) >> 16) & 7;
+  *(u16*)(param_1 + 0x24c) = 0;
+  *(u16*)(param_1 + 0x24e) = 8;
+  *(u32*)(param_1 + 0x240) = 0;
+  *(u32*)(param_1 + 0x230) = 2;
 }
 
 }
