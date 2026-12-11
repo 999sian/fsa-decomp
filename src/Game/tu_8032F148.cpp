@@ -64,7 +64,7 @@ struct EnemyVirt {
 };
 
 // True when the position is outside the room by more than `margin`.
-static inline u8 enemyOutside(f32 margin, void* pos, s32 room) {
+static inline u8 enemyOutside(s32 room, void* pos, f32 margin) {
     return fn_801F6758(pos, room, margin);
 }
 
