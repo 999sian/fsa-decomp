@@ -264,8 +264,7 @@ static inline void syncPlayerHandles() {
 
 static inline void deactivateRoomActors(ActorPool* pool) {
     s32 i;
-    s32 count = pool->mCount;
-    ActorPool* p = pool;
+    int count = pool->mCount;
     for (i = 0; i < count; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType != 0x545a4f4b) {
             s32 id = pool->mActors[i]->mId;
