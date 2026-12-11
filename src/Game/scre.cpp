@@ -33,9 +33,15 @@ extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5,
 extern "C" JGeometry::TVec3f* fn_8023E724(s32);
 extern "C" void* lbl_8053AF80;
 extern "C" s32 fn_8023BC38(s32);
-extern const u8 lbl_8054317C[];
-extern const u8 lbl_80543180[];
-extern const u8 lbl_80543184[];
+extern const u8 lbl_8054317C[4];
+extern const u8 lbl_80543180[4];
+extern const u8 lbl_80543184[4];
+static inline void screRupyInner(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
+    add__7RupyNumFUcifQ28JUtility6TColor(lbl_8053AF50, n, (int)&pos, lbl_8054318C, color);
+}
+static inline void screRupy(int n, const JGeometry::TVec3f pos, const JUtility::TColor color) {
+    screRupyInner(n, pos, color);
+}
 extern const s32 lbl_80475710[10];
 extern const f32 lbl_805431A8;
 extern const f32 lbl_805431B8;
@@ -58,57 +64,41 @@ extern "C" void* fn_80391CE4(void* this_, s16 freeFlag) {
     return this_;
 }
 
-#pragma dont_inline on
+#pragma dont_inline reset
 extern "C" void fn_80391D44(void* this_) {
     u8* p = (u8*)this_;
     s32 n = fn_8023BC38(*(s32*)(p + 0x238)) / 60 + 1;
     if (n < 10) {
-        f32 x = *(f32*)(p + 0xc);
-        f32 y = *(f32*)(p + 0x10);
-        f32 z = *(f32*)(p + 0x14);
-        Vec pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
+        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
-            GXColor c;
-            c.r = lbl_8054317C[type];
-            c.g = lbl_80543180[type];
-            c.b = lbl_80543184[type];
-            c.a = 0xff;
-            lbl_8053AF50->add(n, (int)&pos, lbl_8054318C, *(JUtility::TColor*)&c);
+            u8 b = lbl_80543184[type];
+            u8 r = lbl_8054317C[type];
+            u8 g = lbl_80543180[type];
+            screAdd(n, pos, JUtility::TColor(r, g, b, 0xff));
         }
     } else {
-        Vec pos;
-        pos.x = *(f32*)(p + 0xc) - 8.333f;
-        pos.y = *(f32*)(p + 0x10);
-        pos.z = *(f32*)(p + 0x14);
+        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
+        pos.x -= lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
-            GXColor c;
-            c.r = lbl_8054317C[type];
-            c.g = lbl_80543180[type];
-            c.b = lbl_80543184[type];
-            c.a = 0xff;
-            lbl_8053AF50->add(1, (int)&pos, lbl_8054318C, *(JUtility::TColor*)&c);
+            u8 b = lbl_80543184[type];
+            u8 r = lbl_8054317C[type];
+            u8 g = lbl_80543180[type];
+            screAdd(1, pos, JUtility::TColor(r, g, b, 0xff));
         }
-        Vec pos2;
-        pos2.x = *(f32*)(p + 0xc) + 8.333f;
-        pos2.y = *(f32*)(p + 0x10);
-        pos2.z = *(f32*)(p + 0x14);
+        pos = *(JGeometry::TVec3f*)(p + 0xc);
+        pos.x += lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
-            GXColor c;
-            c.r = lbl_8054317C[type];
-            c.g = lbl_80543180[type];
-            c.b = lbl_80543184[type];
-            c.a = 0xff;
-            lbl_8053AF50->add(0, (int)&pos2, lbl_8054318C, *(JUtility::TColor*)&c);
+            u8 b = lbl_80543184[type];
+            u8 r = lbl_8054317C[type];
+            u8 g = lbl_80543180[type];
+            screAdd(0, pos, JUtility::TColor(r, g, b, 0xff));
         }
     }
 }
-
+#pragma dont_inline on
 extern const f32 lbl_80543188;
 extern const f32 lbl_8054319C;
 extern const f32 lbl_80543190;
