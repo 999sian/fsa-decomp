@@ -13,6 +13,8 @@ extern "C" void fn_802397B4(void* rect, u32 id, s32 v);
 extern "C" u16 fn_8022461C(void* pos, s32 room);
 extern "C" const f32 lbl_8053F4D0;
 extern "C" u8* fn_802D6A9C(void);
+
+inline u16 getGroundKind(u8* actor) { return fn_8022461C(actor + 0xc, *(s32*)(actor + 4)); }
 extern "C" const f32 lbl_8053F4D4;
 extern "C" void fn_801F317C(u8* this_, void* buf);
 extern "C" s32 fn_8023AE34(void* buf, s32 room, void* out);
