@@ -370,52 +370,29 @@ extern "C" void fn_802E4D60(Blz2Obj* self) {
 
 
 extern "C" void fn_802E57E0(u8* self) {
-    Blz2Obj* obj = (Blz2Obj*)self;
-    register s32 zero = 0;
+    u32 i;
+    s32 j;
+    s32 n;
     *(s32*)(self + 0x2f4) = ((*(u32*)(self + 0x90) >> 22) & 0x1f) + 1;
     *(s32*)(self + 0x2f8) = ((*(u32*)(self + 0x90) >> 17) & 0x1f) + 1;
     *(s32*)(self + 0x2fc) = *(u32*)(self + 0x90) & 0xf;
     *(s32*)(self + 0x300) = (*(u32*)(self + 0x90) >> 4) & 1;
     *(s32*)(self + 0x308) = (*(u32*)(self + 0x90) >> 12) & 0x1f;
-    for (s32 i = 0; i < 16; i += 8) {
-        obj->mA[i + 0] = (Blz2Child*)zero;
-        obj->mB[i + 0] = (Blz2Child*)zero;
-        obj->mC[i + 0] = (Blz2Child*)zero;
-        obj->mA[i + 1] = (Blz2Child*)zero;
-        obj->mB[i + 1] = (Blz2Child*)zero;
-        obj->mC[i + 1] = (Blz2Child*)zero;
-        obj->mA[i + 2] = (Blz2Child*)zero;
-        obj->mB[i + 2] = (Blz2Child*)zero;
-        obj->mC[i + 2] = (Blz2Child*)zero;
-        obj->mA[i + 3] = (Blz2Child*)zero;
-        obj->mB[i + 3] = (Blz2Child*)zero;
-        obj->mC[i + 3] = (Blz2Child*)zero;
-        obj->mA[i + 4] = (Blz2Child*)zero;
-        obj->mB[i + 4] = (Blz2Child*)zero;
-        obj->mC[i + 4] = (Blz2Child*)zero;
-        obj->mA[i + 5] = (Blz2Child*)zero;
-        obj->mB[i + 5] = (Blz2Child*)zero;
-        obj->mC[i + 5] = (Blz2Child*)zero;
-        obj->mA[i + 6] = (Blz2Child*)zero;
-        obj->mB[i + 6] = (Blz2Child*)zero;
-        obj->mC[i + 6] = (Blz2Child*)zero;
-        obj->mA[i + 7] = (Blz2Child*)zero;
-        obj->mB[i + 7] = (Blz2Child*)zero;
-        obj->mC[i + 7] = (Blz2Child*)zero;
+    for (i = 0; i < 16; i++) {
+        ((Blz2Obj*)self)->mA[i] = NULL;
+        ((Blz2Obj*)self)->mB[i] = NULL;
+        ((Blz2Obj*)self)->mC[i] = NULL;
     }
     if (*(s32*)(self + 0x300) == 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0xc));
-        u8* q;
-        register u8* p = self;
-        for (s32 i = 0; i < *(s32*)(self + 0x2f4); i++) {
-            q = p;
-            for (s32 j = 0; j < *(s32*)(self + 0x2f8); j++) {
+        n = 0;
+        for (i = 0; (s32)i < *(s32*)(self + 0x2f4); i++) {
+            for (j = 0; j < *(s32*)(self + 0x2f8); j++) {
                 fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
                 fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
-                *(void**)(q + 0x2b0) = fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
-                q += 4;
+                ((Blz2Obj*)self)->mC[n] = (Blz2Child*)fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                 pos.y += 16.0f;
-                p += 4;
+                n++;
             }
             pos.y = *(f32*)(self + 0x10);
             pos.x += 16.0f;
@@ -423,8 +400,8 @@ extern "C" void fn_802E57E0(u8* self) {
         *(s32*)(self + 0x2f0) = 2;
         *(u16*)(self + 0x94) = 1;
     } else {
-        *(s32*)(self + 0x2f0) = zero;
-        *(u16*)(self + 0x94) = zero;
+        *(s32*)(self + 0x2f0) = 0;
+        *(u16*)(self + 0x94) = 0;
     }
     *(f32*)(self + 0x60) = -8.0f;
     *(f32*)(self + 0x64) = -8.0f;
