@@ -257,7 +257,7 @@ struct FsobVec2 {
 
 
 
-extern "C" void fn_801E8EB4(FsobPath* p, u8 idx, s32 unused, FsobVec2* v) {
+extern "C" void fn_801E8EB4(FsobPath* p, u8 idx, s32 unused, const FsobVec2* v) {
     f32 y = v->y;
     f32 x = v->x;
     p->flags |= 1 << idx;
