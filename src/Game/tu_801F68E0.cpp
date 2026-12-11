@@ -262,6 +262,16 @@ static inline void syncPlayerHandles() {
     }
 }
 
+static inline void resetPlayerHandles() {
+    for (s32 i = 0; i < 4; i++) {
+        fn_802D39B8(fn_802D6A9C(), i, -1);
+        if (fn_8023EBB8(i)) {
+            s32 v = fn_8023EF50(i);
+            fn_802D39B8(fn_802D6A9C(), i, v);
+        }
+    }
+}
+
 static inline void deactivateRoomActors(ActorPool* pool) {
     s32 i;
     s32 count;
@@ -309,50 +319,53 @@ extern "C" u8 fn_8023EBB8(s32);
 extern "C" s32 fn_8023EF50(s32);
 extern "C" void fn_801F7CAC(u8* mgr) {
     u8* cfg = fn_802D6A9C();
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
-        if (fn_8023EBB8(i)) {
-            s32 v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+    for (s32 c = 0; c < 4; c++) {
+        fn_802D39B8(fn_802D6A9C(), c, -1);
+        if (fn_8023EBB8(c)) {
+            s32 v = fn_8023EF50(c);
+            fn_802D39B8(fn_802D6A9C(), c, v);
         }
     }
-    s32 n = *(s32*)(mgr + 0x1008);
-    for (i = 0; i < n; i++) {
-        u8* a = *(u8**)(mgr + i * 4 + 8);
-        if (a == NULL || a[0x11c] == 0 || *(s32*)(a + 4) != 0) {
-            continue;
-        }
-        u32 id = *(u32*)(a + 0x1a0);
-        if (id == 'TZOK' || id == 'FAZR' || id == 'DMGA') {
-            continue;
-        }
-        bool in = false;
-        f32 y;
-        f32 x = *(f32*)(a + 0xc);
-        if (x >= *(f32*)(cfg + 0xcc) && (y = *(f32*)(a + 0x10)) >= *(f32*)(cfg + 0xd0) &&
-            x < *(f32*)(cfg + 0xd4) && y < *(f32*)(cfg + 0xd8)) {
-            in = true;
-        }
-        if (in) {
-            continue;
-        }
-        s32 room = *(s32*)(a + 0x198);
-        if (room == *(s32*)(fn_802D6A9C() + 0x131a8) || room == *(s32*)(fn_802D6A9C() + 0x131ac) ||
-            room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
-            continue;
-        }
-        u8* b = *(u8**)(mgr + i * 4 + 8);
-        id = *(u32*)(b + 0x1a0);
-        if (id == 'RANK' || id == 'GBAO') {
-            continue;
-        }
-        if (id == 'RASN') {
-            if (*(s32*)(b + 0x230) == 0) {
+    {
+        u8* p = mgr;
+        s32 i;
+        s32 n = *(s32*)(p + 0x1008);
+        for (i = 0; i < n; i++) {
+            u8* a = *(u8**)(p + i * 4 + 8);
+            if (a == NULL || a[0x11c] == 0 || *(s32*)(a + 4) != 0) {
+                continue;
+            }
+            u32 id = *(u32*)(a + 0x1a0);
+            if (id == 'TZOK' || id == 'FAZR' || id == 'DMGA') {
+                continue;
+            }
+            bool in = false;
+            f32 y;
+            f32 x = *(f32*)(a + 0xc);
+            if (x >= *(f32*)(cfg + 0xcc) && (y = *(f32*)(a + 0x10)) >= *(f32*)(cfg + 0xd0) &&
+                x < *(f32*)(cfg + 0xd4) && y < *(f32*)(cfg + 0xd8)) {
+                in = true;
+            }
+            if (in) {
+                continue;
+            }
+            s32 room = *(s32*)(a + 0x198);
+            if (room == *(s32*)(fn_802D6A9C() + 0x131a8) || room == *(s32*)(fn_802D6A9C() + 0x131ac) ||
+                room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
+                continue;
+            }
+            u8* b = *(u8**)(p + i * 4 + 8);
+            id = *(u32*)(b + 0x1a0);
+            if (id == 'RANK' || id == 'GBAO') {
+                continue;
+            }
+            if (id == 'RASN') {
+                if (*(s32*)(b + 0x230) == 0) {
+                    b[0x11c] = 0;
+                }
+            } else {
                 b[0x11c] = 0;
             }
-        } else {
-            b[0x11c] = 0;
         }
     }
     fn_80204638();
