@@ -316,10 +316,15 @@ extern f32 lbl_80540808;
 extern f32 lbl_8054080C;
 extern f32 lbl_80540810;
 extern "C" void fn_802A7978(Actor* p) {
-    register u8* base = (u8*)p;
-    register f32 c;
-    f32 d;
-    f32 k;
+    struct B {
+        static inline void set(u8* b, f32 x1, f32 y1, f32 x0, f32 y0) {
+            *(f32*)(b + 0x60) = x0;
+            *(f32*)(b + 0x64) = y0;
+            *(f32*)(b + 0x68) = x1;
+            *(f32*)(b + 0x6c) = y1;
+        }
+    };
+    u8* base = (u8*)p;
 
     *(u32*)(base + 0x238) = ((*(u32*)(base + 0x90) >> 0x16) & 0x1f) + 1;
     *(u32*)(base + 0x23c) = ((*(u32*)(base + 0x90) >> 0x11) & 0x1f) + 1;
@@ -334,30 +339,15 @@ extern "C" void fn_802A7978(Actor* p) {
         *(s32*)(base + 0x240) = 0x3c;
     }
     *(s32*)(base + 0x24c) = *(s32*)(base + 0x240);
-    k = lbl_80540804;
-    *(f32*)(base + 0xc) = *(f32*)(base + 0xc) + k;
-    *(f32*)(base + 0x10) = *(f32*)(base + 0x10) + k;
+    *(f32*)(base + 0xc) += 8.0f;
+    *(f32*)(base + 0x10) += 8.0f;
     if (*(s32*)(base + 0x234) == 2 || *(s32*)(base + 0x234) == 3) {
-        d = lbl_8054080C;
-        c = lbl_80540808;
-        *(f32*)(base + 0x60) = c;
-        *(f32*)(base + 0x68) = d;
-        *(f32*)(base + 0x64) = c;
-        *(f32*)(base + 0x6c) = d;
+        B::set(base, lbl_8054080C, lbl_8054080C, lbl_80540808, lbl_80540808);
     } else if (*(s32*)(base + 0x234) == 7) {
-        register f32 a = lbl_80540810 * (f32)*(s32*)(base + 0x238);
-        f32 b = lbl_80540810 * (f32)*(s32*)(base + 0x23c);
-        *(f32*)(base + 0x64) = -b;
-        *(f32*)(base + 0x60) = -a;
-        *(f32*)(base + 0x6c) = b;
-        *(f32*)(base + 0x68) = a;
+        B::set(base, lbl_80540810 * (f32)*(s32*)(base + 0x238), lbl_80540810 * (f32)*(s32*)(base + 0x23c),
+               -(lbl_80540810 * (f32)*(s32*)(base + 0x238)), -(lbl_80540810 * (f32)*(s32*)(base + 0x23c)));
     } else {
-        d = lbl_8054080C;
-        c = lbl_80540808;
-        *(f32*)(base + 0x60) = c;
-        *(f32*)(base + 0x68) = d;
-        *(f32*)(base + 0x64) = c;
-        *(f32*)(base + 0x6c) = d;
+        B::set(base, lbl_8054080C, lbl_8054080C, lbl_80540808, lbl_80540808);
     }
     *(s32*)(base + 0x248) = 0;
     if (*(s32*)(base + 0x234) == 4 || *(s32*)(base + 0x234) == 7) {
