@@ -43,7 +43,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
     s32 mode;
     if (((JGeometry::TVec3<f32>*)(this_ + 0x3C))->isZero()) {
         fn_801F2B7C(this_, *(u32*)(this_ + 0x114), -1, 1);
-        return;
+        goto end;
     }
     s32 idx = *(s32*)(this_ + 0x4);
     u8* mgr = fn_802D6A9C();
@@ -56,7 +56,7 @@ extern "C" void fn_801D7BA0(u8* this_) {
     bool inside = ItemBase_inArea(r, (f32*)(this_ + 0xc));
     if (!inside) {
         this_[0x11c] = 0;
-        return;
+        goto end;
     }
     mode = 1;
     if (!fn_801CD2F8(*(s32*)(this_ + 4))) {
@@ -77,12 +77,13 @@ extern "C" void fn_801D7BA0(u8* this_) {
     }
     if (mask) {
         this_[0x11c] = 0;
-        return;
+        goto end;
     }
     if (fn_801CD2F8(*(s32*)(this_ + 4))) {
         fn_801D1C18(this_ + 0x270);
     }
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
+end:
     fn_8013CB44(*(void**)(this_ + 0x2a8), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
     fn_8013CB44(*(void**)(this_ + 0x2ac), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
 }
