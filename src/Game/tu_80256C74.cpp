@@ -273,7 +273,7 @@ extern "C" bool fn_80256DCC(u8* p, const JGeometry::TBox2<f32>* bounds, s32 id, 
     return false;
 }
 
-extern "C" bool fn_80256F44(u8* p, const f32* bounds, s32 id, JGeometry::TVec2<f32>* center) {
+extern "C" bool fn_80256F44(u8* p, const JGeometry::TBox2<f32>* bounds, s32 id, JGeometry::TVec2<f32>* center) {
     if (GetBusyLocked(p)) {
         return false;
     }
@@ -289,29 +289,13 @@ extern "C" bool fn_80256F44(u8* p, const f32* bounds, s32 id, JGeometry::TVec2<f
     if (U8(p, 0xb99) == 0) {
         return false;
     }
-    f32 y1 = F32(p, 0x5bc);
-    f32 y0 = F32(p, 0x5b4);
-    f32 x1 = F32(p, 0x5b8);
-    f32 x0 = F32(p, 0x5b0);
-    if (x0 <= bounds[0]) {
-        x0 = bounds[0];
-    }
-    if (y0 <= bounds[1]) {
-        y0 = bounds[1];
-    }
-    if (x1 >= bounds[2]) {
-        x1 = bounds[2];
-    }
-    if (y1 >= bounds[3]) {
-        y1 = bounds[3];
-    }
-    bool ok = false;
-    if (x1 >= x0 && y1 >= y0) {
-        ok = true;
-    }
-    if (ok) {
-        center->x = lbl_805400C0 * (F32(p, 0x5b0) - F32(p, 0x5b8)) + F32(p, 0x5b8);
-        center->y = lbl_805400C0 * (F32(p, 0x5b4) - F32(p, 0x5bc)) + F32(p, 0x5bc);
+    JGeometry::TBox2<f32>& box = BOX(p, 0x5b0);
+    JGeometry::TBox2<f32> overlap = box;
+    overlap.i.setMax(bounds->i);
+    overlap.f.setMin(bounds->f);
+    if (overlap.isValid()) {
+        center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
+        center->y = lbl_805400C0 * (box.i.y - box.f.y) + box.f.y;
         return true;
     }
     return false;
@@ -2929,6 +2913,7 @@ extern "C" s32 fn_80230CFC(s32);
 extern "C" s32 Player_GetLinkTargetIndex(void*);
 extern "C" const JGeometry::TVec3<f32> lbl_8046AF00[];
 extern "C" void fn_8025E79C(u8* p) {
+    JGeometry::TVec3<f32> d;
     fn_8027221C(p, 6);
     U8(p, 0x458) = 1;
     if (Player_IsLinked(p) && fn_802486A0(p) != 4) {
@@ -2951,9 +2936,8 @@ extern "C" void fn_8025E79C(u8* p) {
         }
     }
     S32(p, 0xba8) = 0;
-    JGeometry::TVec3<f32> d;
     d.set(lbl_8046AF00[S32(p, 0x3dc)]);
-    d += V3(p, 8);
+    d.add(V3(p, 8));
     U8(p, 0x3fa) = 0;
     S32(p, 0xbac) = 0;
 }
