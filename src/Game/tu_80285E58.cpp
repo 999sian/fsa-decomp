@@ -391,6 +391,148 @@ extern "C" void fn_80286E10(u8* p) {
     }
 }
 
+extern "C" {
+// state leave handlers
+void fn_80285388(char*); void fn_8027D4F4(char*); void fn_8027CBB0(char*); void fn_8027CB24(char*);
+void fn_8027C6B8(char*); void fn_8027BC90(char*); void fn_8027B5F0(char*); void fn_8027AA10(char*);
+void fn_8027A178(char*); void fn_80285074(char*); void fn_80284DE4(char*); void fn_8028496C(char*);
+void fn_80277EBC(char*); void fn_8027774C(char*); void fn_802775C8(char*); void fn_80279F94(char*);
+void fn_802796B8(char*); void fn_802791AC(char*); void fn_8028447C(char*); void fn_80283D2C(char*);
+void fn_80263854(char*); void fn_802636D0(char*); void fn_802635D4(char*); void fn_802632A4(char*);
+void fn_80262B8C(char*); void fn_80262234(char*); void fn_8026173C(char*); void fn_80290E90(char*);
+void fn_80290D58(char*); void fn_80290F20(char*); void fn_802771C8(char*); void fn_80277100(char*);
+void fn_8025B368(char*); void fn_8025C7BC(char*); void fn_8025BDD8(char*); void fn_8025D9FC(char*);
+void fn_80284290(char*); void fn_8025D6A0(char*); void fn_8025AEC4(char*); void fn_8025AAF4(char*);
+void fn_8025A0B0(char*); void fn_80259784(char*); void fn_80258BBC(char*); void fn_8025888C(char*);
+void fn_802586CC(char*); void fn_80283944(char*); void fn_80282FC8(char*); void fn_80282AA8(char*);
+void fn_802828A8(char*); void fn_8028211C(char*); void fn_80281E84(char*); void fn_80281A18(char*);
+void fn_802811C0(char*); void fn_80280DD8(char*);
+// state enter handlers
+void fn_80285C28(char*); void fn_802859B8(char*); void fn_802857C8(char*); void fn_80285668(char*);
+void fn_8027DEA0(char*); void fn_8027D320(char*); void fn_8027CB9C(char*); void fn_8027CAA8(char*);
+void fn_8027C4FC(char*); void fn_8027BA2C(char*); void fn_8027B304(char*); void fn_8027A908(char*);
+void fn_8027A0D4(char*); void fn_80264768(char*); void fn_80264410(char*); void fn_80263BA0(char*);
+void fn_80263848(char*); void fn_802636C4(char*); void fn_802635C8(char*); void fn_80263078(char*);
+void fn_80262B6C(char*); void fn_80262188(char*); void fn_8028537C(char*); void fn_80285068(char*);
+void fn_80279CFC(char*); void fn_8027966C(char*); void fn_80284DD0(char*); void fn_802848F0(char*);
+void fn_80294ADC(char*); void fn_80294374(char*); void fn_80293E8C(char*); void fn_80293B1C(char*);
+void fn_802938B8(char*); void fn_80293760(char*); void fn_80293534(char*); void fn_802932BC(char*);
+void fn_80292E90(char*); void fn_80292944(char*); void fn_802927B0(char*); void fn_802925C4(char*);
+void fn_80292454(char*); void fn_802922D0(char*); void fn_80291CB8(char*); void fn_80291B64(char*);
+void fn_80295584(char*); void fn_802954B8(char*); void fn_80295334(char*); void fn_80295240(char*);
+void fn_80292124(char*); void fn_80291E44(char*); void fn_8029185C(char*); void fn_802790C0(char*);
+void fn_80277E18(char*); void fn_8027769C(char*); void fn_80277580(char*); void fn_802771BC(char*);
+void fn_8028414C(char*); void fn_8025E79C(char*); void fn_8025D090(char*); void fn_8025C79C(char*);
+void fn_8025BDC8(char*); void fn_8025B35C(char*); void fn_80283D20(char*); void fn_80284430(char*);
+void fn_80284328(char*); void fn_8025D7E4(char*); void fn_8025B218(char*); void fn_8025AEB0(char*);
+void fn_8025A9C0(char*); void fn_8025A04C(char*); void fn_80259660(char*); void fn_80258BA8(char*);
+void fn_80258880(char*); void fn_80283CEC(char*); void fn_80283848(char*); void fn_80282E6C(char*);
+void fn_80282A24(char*); void fn_8028286C(char*); void fn_80282094(char*); void fn_80281D50(char*);
+void fn_80281760(char*); void fn_802810E4(char*);
+// state update handlers
+void fn_802859C4(char*); void fn_802857F0(char*); void fn_80285690(char*); void fn_8028538C(char*);
+void fn_8027D5F0(char*); void fn_8027CC90(char*); void fn_8027CB44(char*); void fn_8027C6C4(char*);
+void fn_8027BE74(char*); void fn_8027B648(char*); void fn_8027AAD0(char*); void fn_8027A1E0(char*);
+void fn_80279FE8(char*); void fn_8026441C(char*); void fn_80263C64(char*); void fn_80263860(char*);
+void fn_802636D4(char*); void fn_802635D8(char*); void fn_802632A8(char*); void fn_80262BAC(char*);
+void fn_80262254(char*); void fn_80261750(char*); void fn_80285098(char*); void fn_80284E04(char*);
+void fn_80279824(char*); void fn_802791B0(char*); void fn_80284978(char*); void fn_802844F8(char*);
+void fn_802948C0(char*); void fn_80293FE4(char*); void fn_80293B30(char*); void fn_80293900(char*);
+void fn_80293774(char*); void fn_802935A4(char*); void fn_80293398(char*); void fn_80292ECC(char*);
+void fn_802929FC(char*); void fn_80292820(char*); void fn_802925E4(char*); void fn_802924AC(char*);
+void fn_802922EC(char*); void fn_80292198(char*); void fn_80291B8C(char*); void fn_80291910(char*);
+void fn_802954DC(char*); void fn_802953A0(char*); void fn_80295268(char*); void fn_8029513C(char*);
+void fn_80291F10(char*); void fn_80291D28(char*); void fn_80290FC0(char*); void fn_80277F98(char*);
+void fn_8027776C(char*); void fn_8027761C(char*); void fn_80277220(char*); void fn_80277104(char*);
+void fn_80283E70(char*); void fn_8025DACC(char*); void fn_8025C894(char*); void fn_8025BEB0(char*);
+void fn_8025B3F0(char*); void fn_8025B22C(char*); void fn_80283D00(char*); void fn_8028434C(char*);
+void fn_80284294(char*); void fn_8025D6AC(char*); void fn_8025AED0(char*); void fn_8025AB00(char*);
+void fn_8025A15C(char*); void fn_80259830(char*); void fn_80258BE8(char*); void fn_80258890(char*);
+void fn_802586D0(char*); void fn_80283948(char*); void fn_80282FE0(char*); void fn_80282ACC(char*);
+void fn_80282958(char*); void fn_80282178(char*); void fn_80281E98(char*); void fn_80281A90(char*);
+void fn_8028126C(char*); void fn_80280E44(char*);
+// per-frame player parts
+void fn_80242BC0(char*); void fn_80242940(char*); void fn_80242CB0(char*); void fn_80280B30(char*);
+void fn_8025250C(char*); void fn_80270D08(char*); void fn_80261468(char*); void fn_80265DB0(char*);
+void fn_8024EE24(char*); void fn_802585F4(char*); void fn_8025851C(char*); void fn_80258470(char*);
+void fn_80258384(char*); void fn_8025825C(char*); void fn_8025819C(char*); void fn_802580E0(char*);
+void fn_80258070(char*); void fn_80257FF4(char*); void fn_8025785C(char*); void fn_8024BBB8(char*);
+void fn_80247F58(char*); void fn_80247F0C(char*); void fn_8024762C(char*); void fn_80265AE4(char*);
+void fn_8027F1C8(char*); void fn_80250090(char*); void fn_8024F63C(char*); void fn_80265D8C(char*);
+void fn_80265D68(char*); void fn_80241E64(char*);
+u8 fn_8025F418(char* p);
+u8 fn_8022F478(s32 h);
+s32 fn_8022D498(s32 h);
+u8 Player_GetField_0xce8(char* p);
+void* fn_8023E214(s32 h);
+s32 fn_8023E10C(s32 h);
+void fn_80251AEC(char* p, s32 state);
+void* fn_8023E32C(s32 h);
+void fn_8030BD3C(void* a, s32 h);
+s32 fn_80230CFC(s32 h);
+void* fn_801F666C(void* mgr, s32 handle);
+u8 fn_8025EFFC(char* p, s32 handle, s32 a, s32 b);
+void fn_8025F698(char* p, s32 a);
+void* fn_80131F0C(void);
+u8 fn_80131D98(void* a);
+void fn_80238548(s32 h, s32 a, void* pos, s32 b);
+s32 fn_8024189C(char* p);
+u8 fn_80241380(char* p);
+u8 fn_802431B8(char* p);
+u8 fn_802265DC(char* pos, s32 room, s32 a);
+void fn_8029E508(void* map, void* pos, s32 h, s32 room);
+u8 fn_80246464(char* p);
+u8 fn_8025F590(char* p);
+s32 fn_80239040(s32 a);
+s32 fn_80238F78(s32 a);
+u8 fn_802DEBF8(void);
+u8 fn_802DEBA0(void);
+void* fn_80246B10(char* p, s32 mask);
+u8 fn_8023BCD4(s32 h);
+u8 fn_802DEA34(void);
+u8 fn_802DEABC(void);
+s8 fn_8024EE0C(char* p);
+s8 fn_8024EE14(char* p);
+void fn_8013CB44(void* effect, void* pos, s32 a, s32 b, s32 c);
+u8 fn_802518AC(char* p, s32 a);
+u8 fn_802255F4(const JGeometry::TVec3f& pos, s32 room);
+void fn_80226850(char* pos, s32 room);
+s32 fn_8026FC20(char* p);
+}
+extern bool lbl_8053ABA8;
+extern bool lbl_8053ABF0;
+extern void* lbl_8053AC98;
+extern char* lbl_8053AB10;
+extern const f32 lbl_8054043C;
+extern const f32 lbl_80540440;
+extern const f32 lbl_80540444;
+extern const f32 lbl_80540448;
+extern const f32 lbl_8054044C;
+extern const f32 lbl_80540450;
+extern const f32 lbl_80540454;
+
+// fn_802413F0 takes the player, though the older callers here pass nothing.
+static inline u8 playerCanAct(char* p) {
+    return ((u8 (*)(char*))fn_802413F0)(p);
+}
+
+// Stops the looping effect held in `slot`.
+static inline void playerStopEffect(char** slot) {
+    char* effect = *slot;
+    if (effect != 0) {
+        *(u32*)(effect + 0xf4) |= 1;
+        *(s32*)(effect + 0x24) = 1;
+        *slot = 0;
+    }
+}
+
+// Starts looping effect `id` at the player, facing the way the player faces.
+static inline void* playerStartEffect(char* p, s32 id) {
+    s32 room = *(s32*)(p + 0x3b4);
+    return ((void* (*)(s32, void*, f32, s32, s32, s32, s32, s32, s32))fn_8013CC50)(
+        room, p + 8, lbl_80540418, id, fn_8024EE14(p), fn_8024EE0C(p), 0, 0, 1);
+}
+
 extern "C" void fn_8027F16C(char* p);
 extern "C" s32 fn_80240888(char* p);
 extern "C" s32 fn_80248778(char* p);
