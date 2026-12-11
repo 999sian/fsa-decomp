@@ -603,7 +603,6 @@ BOOL fn_80270ABC(char* p) {
     }
     return S32(p, 0x464) > 0;
 }
-#pragma opt_lifetimes reset
 inline BOOL isBusy(char* p) {
     if (fn_80241200(p)) {
         return 1;
