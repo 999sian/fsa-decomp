@@ -62,6 +62,24 @@ static inline void calcSeq(AnmSeqCtrl* __restrict this_) {
     this_->_1C = 0;
 }
 
+static inline void calcSeq2(AnmSeqCtrl* __restrict this_) {
+    f32 frame = this_->mCtrl.mFrame;
+    SeqEntry* __restrict e = this_->mSeqs[this_->mCurSeq];
+    int start = 0;
+    s32 idx = start;
+    for (; e->mFrame >= 0; e++, idx++) {
+        const f32 prev = static_cast<f32>(start);
+        start += e->_2;
+        if (prev <= frame && frame < (f32)start) {
+            this_->_10 = clampSeq(this_, e->mFrame);
+            this_->_1C = idx;
+            return;
+        }
+    }
+    this_->_10 = clampS32(this_->mSeqs[this_->mCurSeq]->mFrame, this_->mMin, this_->mMax);
+    this_->_1C = 0;
+}
+
 static inline void setSeqFrame(AnmSeqCtrl* this_, f32 frame) {
     f32 end = (f32)this_->mCurFrame;
     f32 f = frame;
@@ -87,21 +105,7 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
             this_->_20 = 0;
         } else {
             this_->mCtrl.update();
-            const f32 frame = this_->mCtrl.mFrame;
-            s32 start = 0;
-            SeqEntry* seq = this_->mSeqs[this_->mCurSeq];
-            s32 idx = start;
-            for (SeqEntry* e = seq; e->mFrame >= 0; e++, idx++) {
-                f32 lo = start;
-                start += e->_2;
-                if (lo <= frame && frame < (f32)start) {
-                    this_->_10 = clampSeq(this_, e->mFrame);
-                    this_->_1C = idx;
-                    return;
-                }
-            }
-            this_->_10 = clampSeq(this_, seq->mFrame);
-            this_->_1C = 0;
+            calcSeq(this_);
         }
     }
 }
