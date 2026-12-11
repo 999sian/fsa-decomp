@@ -686,3 +686,4 @@ extern "C" void fn_802AEE10(Actor* a) {
     *(s32*)(p + 0x230) = 0;
 }
 #pragma opt_propagation reset
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
