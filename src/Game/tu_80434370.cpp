@@ -103,8 +103,7 @@ extern "C" void fn_80434370(char* this_) {
             *(u8*)(this_ + 0x68) = 1;
             *(f32*)(this_ + 0x48) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfc, 0, 0, 0);
         }
-        char* p = (char*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031);
-        *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x48) * f31) * lbl_80543BC8;
+        *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613031)->getWidth() - *(f32*)(this_ + 0x48) * f31) / 2.0f;
     } else if (idx == 1) {
         if (*(u8*)(this_ + 0x6c) == 0) {
             if (*(u8*)(this_ + 0x69) == 1) {
@@ -123,8 +122,7 @@ extern "C" void fn_80434370(char* this_) {
                 *(f32*)(this_ + 0x4c) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfe, 0, 0, 0);
             }
         }
-        char* p = (char*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032);
-        *(f32*)(this_ + 0x40) = ((*(f32*)(p + 0x28) - *(f32*)(p + 0x20)) - *(f32*)(this_ + 0x4c) * f31) * lbl_80543BC8;
+        *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getWidth() - *(f32*)(this_ + 0x4c) * f31) / 2.0f;
     } else if (idx == 2) {
         if (*(u8*)(this_ + 0x6c) == 1) {
             if (*(u8*)(this_ + 0x6a) == 1) {
