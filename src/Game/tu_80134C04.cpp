@@ -1193,7 +1193,7 @@ static inline bool tu80134IsMenuMode() {
     return tu80134IsMenuModeB() != 0;
 }
 
-static inline void tu80134Update(char* this_) {
+extern "C" void fn_80137300(char* this_) {
     (*(s32*)(this_ + 0x5c))++;
     fn_8030A43C(*(void**)(this_ + 8));
     *(u8*)(lbl_8053AAF8 + 0x85) = 0;
