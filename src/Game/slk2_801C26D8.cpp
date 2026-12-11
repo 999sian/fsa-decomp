@@ -1105,8 +1105,10 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
         fn_800FEB78(p + 0x340, 4);
         if (*(s32*)(p + 0x248) == 0xd) {
             s16 ang = *(u16*)(p + 0x94) * 0x10000 / 4 + 0x2000;
-            f32 x = lbl_8053EE08 * JMACosShort(-ang) - lbl_8053EE58 * JMASinShort(-ang);
-            f32 y = lbl_8053EE08 * JMASinShort(-ang) + lbl_8053EE58 * JMACosShort(-ang);
+            f32 cos = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
+            f32 sin = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
+            f32 x = lbl_8053EE08 * cos - lbl_8053EE58 * sin;
+            f32 y = lbl_8053EE08 * sin + lbl_8053EE58 * cos;
             *(f32*)(p + 0x32c) = *(f32*)(p + 0x24);
             *(f32*)(p + 0x330) = *(f32*)(p + 0x28);
             *(f32*)(p + 0x334) = *(f32*)(p + 0x2c);
