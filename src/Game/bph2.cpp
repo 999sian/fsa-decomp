@@ -379,7 +379,16 @@ struct Bph2Actor {
 };
 static inline bool bph2IsGba(const char* p) { return *(s32*)(p + 0x26c) != 0; }
 extern "C" void fn_8018AFFC(char* this_) {
-    s32* tbl = lbl_804A1B70;
+    struct AnimTbl {
+        u8 pad[0x12c];
+        s32 walk[4];
+        s32 shakeFrames[10];
+        s32 shakeTimes[10];
+        s32 hurtFrames[5];
+        s32 hurtTimes[8];
+    };
+    s32 i;
+    AnimTbl* tbl = (AnimTbl*)lbl_804A1B70;
     f32 sp50[4];
     fn_8017EC5C(sp50, lbl_8053E108, lbl_8053E108, lbl_8053E10C, lbl_8053E10C);
     f32 sp14[2];
@@ -396,9 +405,10 @@ extern "C" void fn_8018AFFC(char* this_) {
     void* sp60[0x400];
     u8 flag;
     u8 hit;
-    s32 i;
-    f32 dy;
+    u8 gba;
+    char* obj;
     f32 dx;
+    f32 dy;
 
     spC = -1;
     flag = 0;
@@ -407,7 +417,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     if (*(s32*)(this_ + 0x26c) == 0) {
         fn_8017ECC0();
     }
-    if (((u8 (*)(char*, f32, f32, f32))(*(void***)this_)[0xb])(this_, lbl_8053E0C8, lbl_8053E0CC, lbl_8053E118)) {
+    if (((Bph2Actor*)this_)->v09(lbl_8053E0C8, lbl_8053E0CC, lbl_8053E118)) {
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) + 1;
         *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) & 0xf;
         if (*(s32*)(this_ + 0x24c) == 0) {
@@ -420,7 +430,11 @@ extern "C" void fn_8018AFFC(char* this_) {
         sp44.y -= lbl_8053E124;
         fn_8017EC70(&sp44, lbl_8053E0D0);
     }
-    if (fn_801F3D94(this_, *(s32*)(this_ + 0x26c) == 0 ? 0 : 1) != 0) {
+    gba = 1;
+    if (*(s32*)(this_ + 0x26c) == 0) {
+        gba = 0;
+    }
+    if (fn_801F3D94(this_, gba) != 0) {
         if (*(s32*)(this_ + 0x26c) == 0) {
             *(f32*)(this_ + 0x2b4) = lbl_8053E128;
             *(f32*)(this_ + 0x14) = lbl_8053E128;
@@ -599,10 +613,10 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (*(f32*)(this_ + 0x280) >= lbl_8053E150) break;
         fn_801542AC(0x4C575357, fn_8015461C(this_), sp3060, -1);
         for (i = 0; i < 4; i++) {
-            char* obj = (char*)sp3060[i];
+            obj = (char*)sp3060[i];
             if (obj != 0) {
                 if (fn_8018A5B0(obj)) {
-                    *(s32*)(this_ + 0x2e8 + i * 4) = ((s32 (*)(char*))(*(void***)obj)[0xf])(obj);
+                    *(s32*)(this_ + 0x2e8 + i * 4) = ((Bph2Actor*)obj)->v13();
                     fn_8018E8C0((f32*)(this_ + 0x2f8 + i * 0xc), fn_801544DC(obj));
                 }
             }
@@ -613,7 +627,8 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x244) = 0x12c;
         *(s32*)(this_ + 0x230) = 4;
         break;
-    case 4:
+    case 4: {
+        s32 cnt;
         *(u8*)(this_ + 0x27b) = 0;
         *(s32*)(this_ + 0x27c) = -1;
         if (*(void**)(this_ + 0x328) != 0) {
@@ -627,12 +642,14 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(f32*)(this_ + 0x284) = lbl_8053E140;
         *(s32*)(this_ + 0x274) = 0x300;
         fn_8018E30C(this_, 0);
-        dx = lbl_8053E154 * (f32)((s32 (*)(void))fn_8018E89C)() + lbl_8053E154;
+        cnt = ((s32 (*)(void))fn_8018E89C)();
+        dx = lbl_8053E154 * (f32)cnt + lbl_8053E154;
         *(s32*)(this_ + 0x23c) = (s32)(dx * fn_80154744() + dx);
         *(s32*)(this_ + 0x258) = 0;
         *(s32*)(this_ + 0x25c) = 0;
         *(s32*)(this_ + 0x230) = 5;
         break;
+    }
     case 5:
         if (*(void**)(this_ + 0x330) == 0) {
             fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
@@ -677,13 +694,15 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (fn_80154744() < lbl_8053E15C ||
             (*(f32*)(this_ + 0x2ac) == lbl_8053E0C8 && *(f32*)(this_ + 0x2b0) == lbl_8053E0C8)) {
             s32 ang = (s32)(lbl_8053E160 * fn_80154744());
-            *(s32*)(this_ + 0x238) = (s32)(lbl_8053E164 * fn_80154744() + lbl_8053E164);
+            f32 rnd = fn_80154744();
+            *(s32*)(this_ + 0x238) = (s32)(lbl_8053E164 * rnd + lbl_8053E164);
             *(f32*)(this_ + 0x2ac) = lbl_8053E158 * fn_801544FC(ang);
             *(f32*)(this_ + 0x2b0) = lbl_8053E158 * fn_801544E4(ang);
             *(f32*)(this_ + 0x2b8) = lbl_8053E0C8;
             *(f32*)(this_ + 0x2bc) = lbl_8053E0C8;
         } else {
-            *(s32*)(this_ + 0x238) = (s32)(lbl_8053E118 * fn_80154744() + lbl_8053E118);
+            f32 rnd = fn_80154744();
+            *(s32*)(this_ + 0x238) = (s32)(lbl_8053E118 * rnd + lbl_8053E118);
             *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
             *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
             *(f32*)(this_ + 0x2b8) = lbl_8053E0C8;
@@ -1102,7 +1121,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x230) = 0xf;
             break;
         }
-        ((void (*)(char*))(*(void***)this_)[9])(this_);
+        ((Bph2Actor*)this_)->v07();
         *(s32*)(this_ + 0x230) = 0x19;
         break;
     case 0x1a:
@@ -1120,7 +1139,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x254) = 0;
         *(s32*)(this_ + 0x23c) = 0;
         *(s32*)(this_ + 0x240) = 0;
-        *(s32*)(this_ + 0x264) = (&tbl[0x4b])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = tbl->walk[*(s32*)(this_ + 0x24c)];
         if (*(s32*)(this_ + 0x238) == 0) {
             *(s32*)(this_ + 0x238) = (s32)(lbl_8053E118 * fn_80154744()) + 0x32;
         }
@@ -1167,7 +1186,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) + 1;
             *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) & 3;
             *(s32*)(this_ + 0x234) = 8;
-            *(s32*)(this_ + 0x264) = (&tbl[0x4b])[*(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x264) = tbl->walk[*(s32*)(this_ + 0x24c)];
         }
         if (*(s32*)(this_ + 0x244) != 0) break;
         *(s32*)(this_ + 0x254) = lbl_80539FCC;
@@ -1177,8 +1196,8 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x1d:
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x250) = 0;
-        *(s32*)(this_ + 0x234) = (&tbl[0x59])[*(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = (&tbl[0x4f])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = tbl->shakeTimes[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = tbl->shakeFrames[*(s32*)(this_ + 0x24c)];
         *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
         *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
         *(s32*)(this_ + 0x230) = 0x1e;
@@ -1197,17 +1216,17 @@ extern "C" void fn_8018AFFC(char* this_) {
             sp44.z = lbl_8053E0C8;
             id = fn_80154310(0x4F4B544D, fn_8015461C(this_), &sp44, 3, -1, -1);
             if (id >= 0) {
-                void* obj;
+                void* obj2;
                 fn_801F0E34(this_, 0x40013, 0);
-                obj = fn_8015445C(id);
-                if (obj != 0) {
+                obj2 = fn_8015445C(id);
+                if (obj2 != 0) {
                     JGeometry::TVec3<f32> sp1C;
                     fn_801546BC(&sp1C);
                     sp8 = 0;
                     fn_801EEC98(this_, fn_801545E8(this_), &sp8, 0, 0, 0, 0, 0);
                     sp1C.x = lbl_8053E1A0 * fn_801544FC((s16)sp8);
                     sp1C.y = lbl_8053E1A0 * fn_801544E4((s16)sp8);
-                    fn_8017EAF8(obj, &sp1C);
+                    fn_8017EAF8(obj2, &sp1C);
                 }
             }
         }
@@ -1215,14 +1234,14 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x230) = 0x1b;
             break;
         }
-        *(s32*)(this_ + 0x234) = (&tbl[0x59])[*(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = (&tbl[0x4f])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = tbl->shakeTimes[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = tbl->shakeFrames[*(s32*)(this_ + 0x24c)];
         break;
     case 0x1f:
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x250) = 0;
-        *(s32*)(this_ + 0x234) = (&tbl[0x68])[*(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = (&tbl[0x63])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = tbl->hurtTimes[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = tbl->hurtFrames[*(s32*)(this_ + 0x24c)];
         fn_801546BC(this_ + 0x3c);
         *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
         *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
@@ -1260,8 +1279,8 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x230) = 0x21;
             break;
         }
-        *(s32*)(this_ + 0x234) = (&tbl[0x68])[*(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = (&tbl[0x63])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = tbl->hurtTimes[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = tbl->hurtFrames[*(s32*)(this_ + 0x24c)];
         break;
     case 0x22:
         if (*(f32*)(this_ + 0x14) > lbl_8053E0C8) {
@@ -1336,8 +1355,6 @@ extern const f32 lbl_8053E1B8;
 extern const f32 lbl_8053E1BC;
 extern const f32 lbl_8053E1C0;
 extern f32 lbl_8053E0F8;
-extern f32 lbl_8053E130;
-extern f32 lbl_8053E140;
 extern f32 lbl_8053E1B4;
 extern const f32 lbl_8053E104;
 extern const f32 lbl_8053E0E4;
