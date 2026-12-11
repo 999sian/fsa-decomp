@@ -311,8 +311,8 @@ extern "C" void fn_80337C88(char* this_) {
     AnimData* d = (AnimData*)lbl_80471BB8;
     s32 state = *(s32*)(this_ + 0x230);
     if (state != 2) {
-        AnimSub* __restrict subs = d->subs;
-        AnimKindTbl* __restrict kinds = d->kinds;
+        AnimKindTbl* kinds = d->kinds;
+        AnimSub* subs = d->subs;
         s32 idx = *(s32*)(this_ + 0x250);
         char* p = d->name194;
         s32 mode = 0;
@@ -321,11 +321,9 @@ extern "C" void fn_80337C88(char* this_) {
             p = d->name180;
         }
         if (state == 0 || state == 3 || state == 4 || state == 1) {
-            val = subs[idx].ofs +
-                  ((s32(*)[4])kinds[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = subs[idx].ofs + ((s32(*)[4])kinds[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         } else {
-            val = subs[idx].ofs +
-                  ((s32(*)[4])kinds[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = subs[idx].ofs + ((s32(*)[4])kinds[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         }
         if (idx == 2) {
             mode = 3;
@@ -566,6 +564,5 @@ extern "C" void fn_80338570(u8* this_) {
     *(u8*)(this_ + 0x194) = 1;
 }
 
-extern "C" void fn_803388BC(void) {
-}
+#include "Game/SinitPoolChain.h"
 
