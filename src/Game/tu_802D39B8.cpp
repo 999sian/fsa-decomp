@@ -498,38 +498,32 @@ extern "C" bool fn_802D46D8(char*, int index, unsigned int bit, u8 set) {
 
 extern "C" void fn_802D4768(u8* p, s32 x, u16 v, s32* out, u32* out2) {
     s32 base = (x < 8) ? 0 : x - 7;
-    s32 idx = 0x3c;
+    s32 idx;
     s32 i;
-    for (i = 0; i < 15; i++) {
-        if (roomArrays()->values2948[base][idx] == 0) {
+    s32 off = base * 0x80;
+    for (i = 0, idx = 0x3c; i < 15; i++, idx -= 4) {
+        char* row = (char*)(roomArrays()->values2948) + idx * 2;
+        if (*(u16*)(row + off) == 0) {
             roomArrays()->values2948[base][idx] = v;
             break;
         }
-        idx -= 4;
     }
-    s32 n = 0xf - (idx >> 2);
-    out[1] = n;
-    out[0] = n >> 31;
-    u32 a, b;
+    *(s64*)out = 0xf - (idx >> 2);
+    u64 r;
     if (x < 8) {
-        u8* e = (u8*)roomArrays() + *(s32*)(p + 0x18) * 0x280 + *(s32*)(p + 0x14) * 0x40;
-        a = *(u32*)(e + 0x1048);
-        b = *(u32*)(e + 0x104c);
+        r = roomArrays()->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][0];
     } else {
-        u8* e = (u8*)roomArrays() + *(s32*)(p + 0x18) * 0x280 + *(s32*)(p + 0x14) * 0x40 + (x << 3);
-        a = *(u32*)(e + 0x1010);
-        b = *(u32*)(e + 0x1014);
+        r = roomArrays()->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][x - 7];
     }
-    out2[1] = b;
-    out2[0] = a;
+    *(u64*)out2 = r;
 }
 
 extern "C" void fn_802D4874(u8* p, s32 x, u16 v, u32* out, u32* out2) {
     s32 base = (x < 8) ? 0 : x - 7;
     s32 idx;
     for (idx = 0; idx < 0x40; idx++) {
-        u16* col = &roomArrays()->values2948[0][idx];
-        if (col[base * 64] == 0) {
+        char* row = (char*)(roomArrays()->values2948) + idx * 2;
+        if (((u16*)row)[base * 64] == 0) {
             roomArrays()->values2948[base][idx] = v;
             break;
         }
@@ -554,9 +548,9 @@ extern "C" bool fn_802D49A8(char* p, s32 x, u16 value) {
     s32 base = (x < 8) ? 0 : x - 7;
     s32 i;
     for (i = 0; i < 64; i++) {
-        RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+        RoomArrays* rooms = roomArrays();
         if (rooms->values2948[base][i] == 0) {
-            rooms->values2948[base][i] = value;
+            roomArrays()->values2948[base][i] = value;
             break;
         }
     }
@@ -1428,9 +1422,8 @@ extern "C" u8 fn_802D7544(char* p, s32 index) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
         char* colp = base + *(s32*)(p + 0x18) * 0xa00;
-        colp = *(s32*)(p + 0x14) * 0x100 + colp;
-        colp += index;
-        return *(u8*)(colp - 0x6698);
+        colp = &colp[*(s32*)(p + 0x14) * 0x100];
+        return (&colp[index])[-0x6698];
     }
     return 0;
 }
@@ -1438,9 +1431,9 @@ extern "C" u8 fn_802D7544(char* p, s32 index) {
 extern "C" void fn_802D7584(char* p, s32 index, u8 value) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
-        char* rowp = base + *(const u32*)(p + 0x18) * 0xa00;
+        char* rowp = base + *(s32*)(p + 0x18) * 0xa00;
         u8* cell = (u8*)rowp;
-        cell = cell + *(const u32*)(p + 0x14) * 0x100;
+        cell = cell + *(s32*)(p + 0x14) * 0x100;
         cell = cell + (u32)index;
         cell[-0x6698] = value;
     }
@@ -1623,12 +1616,19 @@ extern "C" u32 fn_802D7B34(char* p, s32 index, s32 digit) {
     return (mask & value) >> shift;
 }
 #pragma opt_propagation reset
-extern "C" void fn_802D7BE8(char* p, s32 index, s32 bit, u32 value) {
-    index = index < 8 ? 0 : index - 7;
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][index] &= ~((u64)0xf << (0x3c - bit * 4));
-    RoomArrays* rooms2 = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    rooms2->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][index] |= (u64)value << (0x3c - bit * 4);
+extern "C" void fn_802D7BE8(char* p, s32 index, s32 digit, u32 value) {
+    s32 shift;
+    s32 idx;
+    RoomArrays* rooms;
+    u64 mask;
+    idx = index < 8 ? 0 : index - 7;
+    shift = 60 - digit * 4;
+    mask = (u64)15 << shift;
+    rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] &= mask ^ (u64)-1;
+    mask = (u64)value << shift;
+    rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] |= mask;
 }
 
 extern "C" void fn_802D7D00(char* p, s32 index, s32 bit, u8 set) {
@@ -1678,7 +1678,7 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
 
 extern "C" bool fn_802D7F40(char* p, s32 bit) {
     RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(s32*)(p + 8)]) != 0;
+    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
