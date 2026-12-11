@@ -182,7 +182,7 @@ extern "C" u8 fn_80236B50(s32 player);
 extern "C" u8 fn_8022D534(s32 player);
 extern "C" s32 fn_8022F3DC(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
-extern "C" u8 fn_801F6758(void* pos, s32 room, f32 margin);
+extern "C" u8 fn_801F6758(void* pos, f32 margin, s32 room);
 extern const f32 lbl_8053DBE0;
 extern const f32 lbl_8053DBE4;
 extern const f32 lbl_8053DBF0;
