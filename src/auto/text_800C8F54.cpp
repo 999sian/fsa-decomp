@@ -1020,30 +1020,42 @@ extern "C" void** __dt__11J3DMaterialFv(void** param_1, short param_2)
 }
 
 void J3DMaterialFactory::modifyPatchedCurrentMtx(J3DMaterial* material, int idx) const {
-    u8 buf[8][6];
+    struct TexCoord {
+        u8 mTexGenType;
+        u8 mTexGenSrc;
+        u8 mTexGenMtx;
+        u8 pad;
+        u16 mTexMtxReg;
+        TexCoord() {
+            *(u32*)this = j3dDefaultTexCoordInfo[0];
+            mTexMtxReg = mTexGenMtx;
+        }
+        u8 getTexGenMtx() { return mTexGenMtx; }
+    };
+    struct CurrentMtx {
+        u32 mA;
+        u32 mB;
+        void setCurrentTexMtx(u8 p1, u8 p2, u8 p3, u8 p4, u8 p5, u8 p6, u8 p7, u8 p8) {
+            mA = (p1 << 6) | (p2 << 12) | (p3 << 18) | (p4 << 24);
+            mB = p5 | (p6 << 6) | (p7 << 12) | (p8 << 18);
+        }
+    };
+    TexCoord coord[8];
     u32 tmp[2];
     u32 count;
-    u8 gen;
-    u32 def = j3dDefaultTexCoordInfo[0];
-
-    for (int k = 0; k < 8; k++) {
-        *(u32*)buf[k] = def;
-        ((u16*)buf[k])[2] = buf[k][2];
-    }
-
-    gen = ((u8*)mInitData)[mMatRemapTable[idx] * 0x14c + 3];
+    u8 gen = ((u8*)mInitData)[mMatRemapTable[idx] * 0x14c + 3];
     if (gen != 0xff) {
         count = (*(u8**)((u8*)this + 0x24))[gen];
     } else {
         count = 0;
     }
     for (u8 i = 0; i < count; i++) {
-        fn_800CB194(tmp, (u8*)this, idx, i);
-        *(u32*)buf[i] = tmp[0];
+        ((void (*)(u32*, const J3DMaterialFactory*, int, int))fn_800CB194)(tmp, this, idx, i);
+        *(u32*)&coord[i] = tmp[0];
     }
-
-    *(u32*)((u8*)material + 0x40) = (buf[0][2] << 6) | (buf[1][2] << 12) | (buf[2][2] << 18) | (buf[3][2] << 24);
-    *(u32*)((u8*)material + 0x44) = buf[4][2] | (buf[5][2] << 6) | (buf[6][2] << 12) | (buf[7][2] << 18);
+    ((CurrentMtx*)((u8*)material + 0x40))->setCurrentTexMtx(
+        coord[0].getTexGenMtx(), coord[1].getTexGenMtx(), coord[2].getTexGenMtx(), coord[3].getTexGenMtx(),
+        coord[4].getTexGenMtx(), coord[5].getTexGenMtx(), coord[6].getTexGenMtx(), coord[7].getTexGenMtx());
 }
 
 #pragma opt_propagation off
