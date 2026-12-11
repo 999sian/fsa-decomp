@@ -100,11 +100,25 @@ static inline f32 dolsqrtfull(f32 mag) {
 }
 
 extern char* lbl_8053AB10;
-extern u8* lbl_8053AAF8;
+extern const float lbl_8053D6C4;
+struct BpohRandom {
+    u32 seed;
+    f32 get_ufloat_1() {
+        union { f32 f; u32 s; } out;
+        seed = seed * 0x19660d + 0x3c6ef35f;
+        out.s = (seed >> 9) | 0x3f800000;
+        return out.f - lbl_8053D6C4;
+    }
+};
+struct BpohGame {
+    u8 pad[0xb4];
+    BpohRandom rnd;
+};
+extern BpohGame* lbl_8053AAF8;
 extern "C" s32 lbl_8053AB58;
 extern s32 lbl_804A0430[];
 static inline f32 bpohRand() {
-    return ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
+    return lbl_8053AAF8->rnd.get_ufloat_1();
 }
 
 extern "C" void fn_8030C210(void*, void*);
