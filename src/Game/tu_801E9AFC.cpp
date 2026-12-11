@@ -386,38 +386,46 @@ extern "C" s32 fn_801EA6D8(u8* param_1, u8 param_2, s32 param_3) {
 
 extern "C" void fn_801E8EB4(void* p, s32 a, s32 b, void* c);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
+struct FSOBEntry {
+    u8* actor;
+    u8 idx;
+    u8 pad[7];
+};
+
 extern "C" void fn_801EA75C(u8* self, u8 idx, u16 flag, s32 p4, s32 p5, f32* p6) {
+    struct Entry { u8* actor; u8 idx; u8 pad[7]; };
     s32 i;
     s32 count;
     s32 id;
     f32 pos[3];
+    Entry* entries = (Entry*)self;
 
     count = *(s32*)(self + 0x60);
     for (i = 0; i < count; i++) {
-        if (idx == *(u8*)(self + i * 12 + 4)) {
+        if (idx == entries[i].idx) {
             break;
         }
     }
     if (i < count) {
-        if (*(void**)(self + i * 12) != NULL) {
+        if (entries[i].actor != NULL) {
             if (flag & 0xff) {
-                *(u16*)(*(u8**)(self + i * 12) + 0x94) = flag & 0xff;
+                *(u16*)(entries[i].actor + 0x94) = flag & 0xff;
             }
-            fn_801E8EB4(*(void**)(self + i * 12), p4, p5, p6);
+            fn_801E8EB4(entries[i].actor, p4, p5, p6);
         }
     } else {
-        *(u8*)(self + count * 12 + 4) = idx;
+        entries[count].idx = idx;
         pos[0] = p6[0];
         pos[1] = p6[1];
         pos[2] = lbl_8053F660;
         id = Actor_CreateByID(fn_801F856C(), 0x46534f42, p5, pos, idx, -1, -1);
         if (id >= 0) {
-            *(void**)(self + *(s32*)(self + 0x60) * 12) = fn_801F666C(fn_801F856C(), id);
-            if (*(void**)(self + *(s32*)(self + 0x60) * 12) != NULL) {
+            entries[*(s32*)(self + 0x60)].actor = (u8*)fn_801F666C(fn_801F856C(), id);
+            if (entries[*(s32*)(self + 0x60)].actor != NULL) {
                 if (flag & 0xff) {
-                    *(u16*)(*(u8**)(self + i * 12) + 0x94) = flag & 0xff;
+                    *(u16*)(entries[i].actor + 0x94) = flag & 0xff;
                 }
-                fn_801E8EB4(*(void**)(self + *(s32*)(self + 0x60) * 12), p4, p5, p6);
+                fn_801E8EB4(entries[*(s32*)(self + 0x60)].actor, p4, p5, p6);
                 *(s32*)(self + 0x60) = *(s32*)(self + 0x60) + 1;
             }
         }
