@@ -1196,6 +1196,38 @@ static inline u8 tu80134IsMenuModeB(Tu80134Mode m) {
     return r;
 }
 
+static inline bool tuTestEq(s32 m, s32 v) { return m == v; }
+static inline bool tuTest1(s32 m) {
+    return tuTestEq(m, 7) || tuTestEq(m, 8) || tuTestEq(m, 9) || tuTestEq(m, 0x16) || tuTestEq(m, 10) ||
+           tuTestEq(m, 0xb);
+}
+static inline u8 tuTest2(s32 m) {
+    u8 r = 0;
+    if (m == 7) {
+        r = 1;
+    } else if (m == 8) {
+        r = 1;
+    } else if (m == 9) {
+        r = 1;
+    } else if (m == 0x16) {
+        r = 1;
+    } else if (m == 10) {
+        r = 1;
+    } else if (m == 0xb) {
+        r = 1;
+    }
+    return r;
+}
+static inline u8 tuTest3(s32 m) {
+    if (m == 7) return 1;
+    if (m == 8) return 1;
+    if (m == 9) return 1;
+    if (m == 0x16) return 1;
+    if (m == 10) return 1;
+    if (m == 0xb) return 1;
+    return 0;
+}
+
 static inline bool tu80134IsMenuMode() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
         return tu80134IsMenuModeA(*(Tu80134Mode*)(lbl_8053AAF8 + 0x4c)) != 0;
