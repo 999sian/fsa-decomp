@@ -194,6 +194,10 @@ struct DoorPos : DoorVec3 {
     void* ptr() { return this; }
 };
 
+#define DOOR_POS(x, y, z) Actor_SetVec3_0x0(DoorPos().ptr(), x, y, z)
+// Spawns effect `id` at (x, y) in the door's room.
+#define DOOR_EFFECT(id, x, y, b) fn_8013CC50(d->room, DOOR_POS(x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08)
+
 // Spawns a KMRI actor at (x, y) in the door's room.
 static inline void doorSmoke(char* p, f32 x, f32 y) {
     Actor_CreateByID(fn_801F856C(), 'KMRI', *(s32*)(p + 0x4), Actor_SetVec3_0x0(DoorPos().ptr(), x, y, lbl_80540D04), 0, -1, -1);
