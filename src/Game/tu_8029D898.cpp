@@ -1291,10 +1291,14 @@ extern "C" BOOL fn_802A1490(void* this_, const volatile JGeometry::TVec2<f32>* p
     return FALSE;
 }
 
-extern "C" u32 fn_802A1554(char* self, JGeometry::TVec2<f32>* pos) {
+extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos) {
+    f32 x;
+    f32 y;
+    y = pos->y;
+    x = pos->x;
     JGeometry::TVec2<f32> p;
-    p.y = pos->y;
-    p.x = pos->x;
+    p.y = y;
+    p.x = x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, 0);
     *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, *(s32*)(self + 0x20));
     u16 kind = *(u16*)(self + 0x24);
@@ -1304,7 +1308,7 @@ extern "C" u32 fn_802A1554(char* self, JGeometry::TVec2<f32>* pos) {
     if (kind == 0x75 || (u16)(kind - 0x68) <= 3 || kind == 0x82 || kind == 0x5f || (u16)(kind - 0x70) <= 2 || (u16)(kind - 0x40) <= 4 || kind == 0xe5 || kind == 0x58) {
         return 1;
     }
-    int t = (u16)fn_8022461C(pos, 0);
+    int t = (u16)fn_8022461C((JGeometry::TVec2<f32>*)pos, 0);
     if (t == 0xe || t == 3 || (t == 0x22 && ((u8*)fn_802D6A9C())[0x170] == 0)) {
         return 1;
     }
