@@ -3,6 +3,7 @@
 #include "Game/ItemBase.h"
 #include "dolphin/mtx.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JMath/JMath.h"
 
 extern "C" void fn_801EE434(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
@@ -204,8 +205,6 @@ extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_80112AE8(u8* this_) {
     Mtx m1;
     Mtx m2;
-    Vec v1;
-    Vec v2;
     u8* e;
     s32 idx;
     s32 n;
@@ -213,9 +212,10 @@ extern "C" void fn_80112AE8(u8* this_) {
 
     *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x248) + lbl_8053C64C;
     PSMTXTrans(m1, *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
-    v1.y = lbl_8053C628;
-    v1.x = lbl_8053C644;
-    v1.z = lbl_8053C628;
+    Vec v1;
+    v1.x = 1.0f;
+    v1.y = 0.0f;
+    v1.z = 0.0f;
     fn_8010F668(m1, (f32*)&v1, lbl_8053C650);
     m2[2][3] = lbl_8053C628;
     m2[1][3] = lbl_8053C628;
@@ -229,6 +229,7 @@ extern "C" void fn_80112AE8(u8* this_) {
     m2[2][0] = lbl_8053C628;
     m2[1][0] = lbl_8053C628;
     m2[0][0] = lbl_8053C628;
+    Vec v2;
     v2.x = lbl_8053C628;
     v2.y = lbl_8053C628;
     v2.z = lbl_8053C644;
@@ -249,7 +250,7 @@ extern "C" void fn_80112AE8(u8* this_) {
         *(f32*)(e + 0x0) = z;
         *(f32*)(e + 0x4) = z;
         *(f32*)(e + 0x8) = z;
-        *(MtxD*)(e + 0xc) = *(MtxD*)m1;
+        JMath::gekko_ps_copy12(e + 0xc, m1);
         *(f32*)(e + 0x48) = lbl_8053C654;
         *(s32*)(e + 0x4c) = n;
         *(s32*)(e + 0x54) = 0;
