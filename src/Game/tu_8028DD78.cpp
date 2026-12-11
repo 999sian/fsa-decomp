@@ -1,5 +1,8 @@
+#define GAME_ACTOR_USE_SDK_VEC
 #include "types.h"
 #include "Game/Actor.h"
+#include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 
 
 extern "C" char __vt__4RASN[];
