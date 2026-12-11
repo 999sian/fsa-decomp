@@ -736,8 +736,8 @@ static inline void stampHouseGrid(char* self) {
 
 // Takes the block's tiles back out of the room map, restoring what was saved.
 static inline void unstampHouseGrid(char* self) {
-    s32 i, j;
     char* row;
+    s32 i, j;
     char* col;
     JGeometry::TVec3f gridBase;
     if (*(u8*)(self + 0x24c) != 0 && *(s32*)(self + 0x2ac) <= 0) {
