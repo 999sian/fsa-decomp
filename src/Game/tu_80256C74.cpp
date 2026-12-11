@@ -837,10 +837,6 @@ extern "C" void fn_802586CC(void) {
 }
 
 extern "C" u8 fn_80247594(void*, s32);
-static inline void setStateAndNotify(u8* p, u8 s) {
-    U8(p, 0x3fa) = s;
-    fn_80268B3C(p);
-}
 #pragma opt_propagation off
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
@@ -876,7 +872,8 @@ extern "C" void fn_802586D0(u8* p) {
         flags = Actor_CreateByID(fn_801F856C(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
         if (fn_801F666C(fn_801F856C(), flags) != 0) {
             S32(p, 0xb3c) = flags;
-            p[0x3fa]++;
+            state = U8(p, 0x3fa);
+            U8(p, 0x3fa) = state + 1;
             fn_80268B3C(p);
         }
     }
