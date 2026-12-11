@@ -8,12 +8,10 @@ struct JMathSinCosTable {
 };
 extern "C" f32 sincosTable___5JMath[];
 static inline f32 fsaRotX(f32 x, f32 y, s32 a) {
-    u32 idx = ((u32)a >> 4) & 0xffe;
-    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
+    return x * sincosTable___5JMath[(((u32)a >> 4) & 0xffe) + 1] - y * sincosTable___5JMath[((u32)a >> 4) & 0xffe];
 }
 static inline f32 fsaRotY(f32 x, f32 y, s32 a) {
-    u32 idx = ((u32)a >> 4) & 0xffe;
-    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
+    return x * sincosTable___5JMath[((u32)a >> 4) & 0xffe] + y * sincosTable___5JMath[(((u32)a >> 4) & 0xffe) + 1];
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
@@ -259,8 +257,6 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     f32 u0 = lbl_8053F660;
     f32 u1 = lbl_8053F668;
     s32 a;
-    u8* sinBase;
-    u8* cosBase;
 
     ox = u0;
     oy = lbl_8053F66C;
@@ -272,18 +268,16 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
         oy = -oy;
     }
     a = -angle;
-    sinBase = (u8*)sincosTable___5JMath;
-    cosBase = sinBase + 4;
-    cx = pos[0] + (oy * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)) - ox * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)));
-    cy = pos[1] + (oy * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)) + ox * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)));
+    cx = pos[0] + fsaRotX(oy, ox, a);
+    cy = pos[1] + fsaRotY(oy, ox, a);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(cx + (lbl_8053F670 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)) - lbl_8053F670 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8))), z + (cy + (lbl_8053F670 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)) + lbl_8053F670 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)))), z);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F670, a)), z);
     GXTexCoord2f32(u0, lbl_8053F660);
-    GXPosition3f32(cx + (lbl_8053F664 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)) - lbl_8053F670 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8))), z + (cy + (lbl_8053F664 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)) + lbl_8053F670 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)))), z);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F670, a)), z);
     GXTexCoord2f32(u1, lbl_8053F660);
-    GXPosition3f32(cx + (lbl_8053F664 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)) - lbl_8053F664 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8))), z + (cy + (lbl_8053F664 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)) + lbl_8053F664 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)))), z);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F664, a)), z);
     GXTexCoord2f32(u1, lbl_8053F668);
-    GXPosition3f32(cx + (lbl_8053F670 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)) - lbl_8053F664 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8))), z + (cy + (lbl_8053F670 * *(f32*)(sinBase + ((u32)a >> 2 & 0x3ff8)) + lbl_8053F664 * *(f32*)(cosBase + ((u32)a >> 2 & 0x3ff8)))), z);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F664, a)), z);
     GXTexCoord2f32(u0, lbl_8053F668);
 }
 #pragma opt_strength_reduction reset
