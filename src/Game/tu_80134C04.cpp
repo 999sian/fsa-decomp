@@ -1231,11 +1231,9 @@ extern "C" void fn_80137300(char* this_) {
                     ok = 0;
                 }
             } else if (tu80134IsMenuMode()) {
-                u32 id = *(u32*)((char*)lbl_8053AF80 + 0x58);
                 if ((fn_802DCD0C(fn_802D6A9C()) == 1 && *(u8*)(this_ + 0xfc) != 0) ||
-                    (((u8 (*)(void))fn_802DEBF8)() &&
-                     (id == 0x100002c || id == 0x100001d || id - 0x100001f <= 1 || id == 0x100002b)) ||
-                    (fn_802DEBA0() && (id == 0x1000026 || id == 0x1000028))) {
+                    (((u8 (*)(void))fn_802DEBF8)() && tu80134IsBossBgm()) ||
+                    (fn_802DEBA0() && tu80134IsEventBgm())) {
                     ok = 0;
                 }
             }
