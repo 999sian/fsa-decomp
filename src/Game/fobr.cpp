@@ -286,59 +286,47 @@ extern "C" s32 fn_8023AD54(void*, s32, void*);
 extern "C" u8 fn_801CC820(s32, FobrVec*);
 extern "C" u8 fn_801CC538(s32, void*, FobrVec*, s32);
 extern "C" void fn_801CC640(s32, s32, FobrVec*);
-extern "C" s32 fn_8020BA58(u8* this_) {
-    u8* self = this_;
-    if (*(f32*)(self + 0x78) - *(f32*)(self + 0x70) <= lbl_8053F9C4 ||
-        *(f32*)(self + 0x7C) - *(f32*)(self + 0x74) <= lbl_8053F9C4) {
+extern "C" s32 fn_8020BA58(u8* p) {
+    if (*(f32*)(p + 0x78) - *(f32*)(p + 0x70) <= lbl_8053F9C4 ||
+        *(f32*)(p + 0x7C) - *(f32*)(p + 0x74) <= lbl_8053F9C4) {
         return 0;
     }
-    u8 buf8[0x2c];
-    u8 buf34[0x10];
-    FobrVec ofs;
-    FobrVec tgt;
-    ofs.x = lbl_8053F9C4;
-    ofs.y = lbl_8053F9C4;
-    ofs.z = lbl_8053F9C4;
-    u8 hasOfs = 0;
-    u8 hasTgt = 0;
-    fn_801F317C(self, buf34);
-    s32 player = fn_8023AE34(buf34, *(s32*)(self + 0x4), buf8);
-    if (player >= 0) {
-        hasOfs = fn_801CC820(player, &ofs);
-    } else {
-        player = fn_8023AC74(buf34, *(s32*)(self + 0x4), buf8);
-        if (player >= 0) {
-            hasTgt = fn_801CC538(player, buf8, &tgt, 0);
-        } else {
-            player = fn_8023AD54(buf34, *(s32*)(self + 0x4), buf8);
-            if (player >= 0) {
-                fn_801CC640(player, 0, &ofs);
-            }
-        }
+    s32 idx;
+    u32 info[2];
+    JGeometry::TVec3f alt;
+    JGeometry::TVec3f off;
+    u32 box[4];
+    off.set(lbl_8053F9C4, lbl_8053F9C4, lbl_8053F9C4);
+    u8 useOff = 0;
+    u8 isC = 0;
+    fn_801F317C(p, box);
+    idx = fn_8023AE34(box, *(s32*)(p + 0x4), info);
+    if (idx >= 0) {
+        useOff = fn_801CC820(idx, (FobrVec*)&off);
+    } else if ((idx = fn_8023AC74(box, *(s32*)(p + 0x4), info)) >= 0) {
+        isC = fn_801CC538(idx, info, (FobrVec*)&alt, 0);
+    } else if ((idx = fn_8023AD54(box, *(s32*)(p + 0x4), info)) >= 0) {
+        fn_801CC640(idx, 0, (FobrVec*)&off);
     }
-    s32 ret = 0;
-    if (player >= 0) {
-        ret = 1;
-        void* actor = fn_801F666C(fn_801F856C(), *(s32*)(self + 0x2A8));
+    s32 r = 0;
+    if (idx >= 0) {
+        r = 1;
+        void* actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2A8));
         if (actor != 0) {
-            FobrVec pos = *(FobrVec*)fn_8023E724(player);
-            u32 flag = 0;
-            if (hasTgt) {
-                pos = tgt;
+            JGeometry::TVec3f d(*(JGeometry::TVec3f*)fn_8023E724(idx));
+            u32 mode = 0;
+            if (isC) {
+                d.set(alt);
             } else {
-                FobrVec d;
-                d.x = *(f32*)(self + 0xc) - ofs.x;
-                d.y = *(f32*)(self + 0x10) - ofs.y;
-                d.z = *(f32*)(self + 0x14) - ofs.z;
-                pos = d;
-                if (hasOfs) {
-                    flag = 3;
+                d.set(*(JGeometry::TVec3f*)(p + 0xc) - off);
+                if (useOff) {
+                    mode = 3;
                 }
             }
-            fn_80207830(actor, *(u16*)(self + 0x94), player, 4, &pos, flag);
+            fn_80207830(actor, *(u16*)(p + 0x94), idx, 4, &d, mode);
         }
     }
-    return ret;
+    return r;
 }
 
 extern "C" void fn_8020BC2C() {
