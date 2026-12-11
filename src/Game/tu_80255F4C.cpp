@@ -103,9 +103,11 @@ static inline void setPolar(JGeometry::TVec3<f32>& v, f32 len, s32 ang) {
     const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
     const f32 cosine = trig[1];
     const f32 sine = trig[0];
-    v.x = len * cosine;
-    v.y = len * sine;
-    v.z = 0.0f;
+    v.set(len * cosine, len * sine, 0.0f);
+}
+
+static inline s32 radToAngle(f32 rad) {
+    return rad * 10430.378f;
 }
 
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
