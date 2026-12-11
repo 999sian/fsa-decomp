@@ -2,6 +2,8 @@
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "JSystem/JMath/JMath.h"
+#include "JSystem/JKernel/JKRArchive.h"
 
 extern "C" f32 lbl_8053C67C;
 extern "C" const f32 lbl_8053C684;
@@ -227,6 +229,7 @@ extern "C" void fn_80113790(char* self) {
 extern "C" void fn_8010F668(float m[3][4], float* v, float s);
 extern "C" char* fn_801902C0(void);
 extern int lbl_804647C8[];
+static inline int* tblArr_8011395C(int off) { return (int*)((char*)lbl_804647C8 + off); }
 extern float lbl_8053C690;
 extern float lbl_8053C694;
 extern float lbl_8053C69C;
@@ -239,9 +242,9 @@ extern "C" void fn_8011395C(char* self) {
     float v0[3];
     float v1[3];
     PSMTXTrans(mtx.m, *(float*)(self + 0xc), *(float*)(self + 0x10), *(float*)(self + 0x14));
-    v0[0] = lbl_8053C690;
-    v0[1] = lbl_8053C69C;
-    v0[2] = lbl_8053C69C;
+    v0[0] = 1.0f;
+    v0[1] = 0.0f;
+    v0[2] = 0.0f;
     fn_8010F668(mtx.m, v0, lbl_8053C6A4);
     rot.m[2][3] = lbl_8053C69C; rot.m[1][3] = lbl_8053C69C; rot.m[0][3] = lbl_8053C69C;
     rot.m[2][2] = lbl_8053C69C; rot.m[1][2] = lbl_8053C69C; rot.m[0][2] = lbl_8053C69C;
@@ -255,32 +258,29 @@ extern "C" void fn_8011395C(char* self) {
     if (*(u8*)(self + 0x234) != 0) {
         (*(int*)(self + 0x24c))++;
     }
-    int* lim = (int*)(tbl + 0xf8);
     switch (*(int*)(self + 0x240)) {
     case 0:
     case 2:
-        if (*(int*)(self + 0x24c) >= lim[*(int*)(self + 0x240)]) {
-            int* rst = (int*)(tbl + 0xec);
-            *(int*)(self + 0x24c) = rst[*(int*)(self + 0x240)];
+        if (*(int*)(self + 0x24c) >= *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xf8))) {
+            *(int*)(self + 0x24c) = *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xec));
         }
         break;
     case 1:
-        if (*(int*)(self + 0x24c) >= lim[*(int*)(self + 0x240)]) {
+        if (*(int*)(self + 0x24c) >= *(int*)((u32)(*(int*)(self + 0x240) * 4) + (tbl + 0xf8))) {
             *(int*)(self + 0x240) = 2;
         }
         break;
     }
-    int* ids = (int*)(tbl + 0x104);
-    int idx = ids[*(int*)(self + 0x238)];
+    int idx = *(int*)((u32)(*(int*)(self + 0x238) * 4) + (tbl + 0x104));
     int cnt = *(int*)(self + 0x24c);
     char* e = fn_801902C0() + idx * 0x60 + 8;
     if (*(void**)(e + 0x3c) != 0 && *(u8*)(e + 0x5c) == 0) {
         *(u8*)(e + 0x5c) = 1;
-        *(float*)(e + 0) = lbl_8053C694;
-        *(float*)(e + 4) = lbl_8053C694;
-        *(float*)(e + 8) = lbl_8053C694;
-        PSMTXCopy(mtx.m, (float(*)[4])(e + 0xc));
-        *(float*)(e + 0x48) = lbl_8053C6A8;
+        *(float*)(e + 0) = 0.5f;
+        *(float*)(e + 4) = 0.5f;
+        *(float*)(e + 8) = 0.5f;
+        JMath::gekko_ps_copy12(e + 0xc, &mtx);
+        *(float*)(e + 0x48) = -1.0f;
         *(int*)(e + 0x4c) = cnt;
         *(int*)(e + 0x54) = 0;
         *(int*)(e + 0x58) = 2;
@@ -890,42 +890,35 @@ extern "C" void fn_801183BC(void);
 extern "C" void* fn_80309C4C(void* a, u32 b, s32 c);
 extern "C" void fn_801F0E34(void* a, u32 b, u32 c);
 extern "C" void fn_80115248(char* self) {
-    Vec3_80113B54 vec[5];
-    Vec3_80113B54 tmp[4];
+    JGeometry::TVec3<f32> vec[5];
     fn_8010DF98(self);
     *(u32*)(self + 0x238) = *(u32*)(self + 0x90) & 0xff;
     *(u32*)(self + 0x244) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
-    char* obj = *(char**)((char*)lbl_8053AAF8 + 0xa4);
-    s32 (*vfn)(char*, s32, void*) = (s32(*)(char*, s32, void*))(*(void***)obj)[6];
-    *(s32*)(self + 0x260) = vfn(obj, 0x3f3f3f3f, lbl_80539F00);
+    *(s32*)(self + 0x260) = (s32)((JKRArchive*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)lbl_80539F00);
     fn_801D2608(self + 0x264, lbl_8049D820, 7);
-    s32 st = *(s32*)(self + 0x238);
-    if (st == 6 || st >= 6 || st < 0) {
-        fn_801D22DC(self + 0x264, 6, 2, 0);
-    } else {
+    switch (*(s32*)(self + 0x238)) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
         fn_801D22DC(self + 0x264, 4, 2, 0);
+        break;
+    case 6:
+    default:
+        fn_801D22DC(self + 0x264, 6, 2, 0);
+        break;
     }
-    fn_801D1F14(self + 0x264);
-    tmp[0].z = lbl_8053C69C;
-    *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - lbl_8053C67C;
-    vec[0] = *(Vec3_80113B54*)(self + 0xc);
-    tmp[1].z = lbl_8053C69C;
-    tmp[2].z = lbl_8053C69C;
-    tmp[3].z = lbl_8053C69C;
-    tmp[0].x = *(f32*)(self + 0x24) - lbl_8053C698;
-    tmp[0].y = *(f32*)(self + 0x28) - lbl_8053C684;
-    tmp[1].x = *(f32*)(self + 0x24) + lbl_8053C698;
-    tmp[1].y = *(f32*)(self + 0x28) - lbl_8053C684;
-    tmp[2].x = *(f32*)(self + 0x24) - lbl_8053C698;
-    tmp[2].y = *(f32*)(self + 0x28) + lbl_8053C684;
-    tmp[3].x = *(f32*)(self + 0x24) + lbl_8053C698;
-    tmp[3].y = *(f32*)(self + 0x28) + lbl_8053C684;
-    vec[1] = tmp[0];
-    vec[2] = tmp[1];
-    vec[3] = tmp[2];
-    vec[4] = tmp[3];
+    ((void(*)(char*,f32))fn_801D1F14)(self + 0x264, 0.0f);
+    *(f32*)(self + 0x10) -= 32.0f;
+    vec[0] = *(JGeometry::TVec3<f32>*)(self + 0xc);
+    vec[1] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+    vec[2] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) - 48.0f, 0.0f);
+    vec[3] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) - 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
+    vec[4] = JGeometry::TVec3<f32>(*(f32*)(self + 0x24) + 80.0f, *(f32*)(self + 0x28) + 48.0f, 0.0f);
     for (s32 i = 0; i < 5; i++) {
-        *(s32*)(self + 0x2d0 + i * 4) = fn_8013CC50(*(void**)(self + 0x4), &vec[i], lbl_804648E8[i], 0, lbl_8053C690, lbl_804648F4[i], 0, 0, 1);
+        *(s32*)(self + 0x2d0 + i * 4) = fn_8013CC50(*(void**)(self + 0x4), vec + i, lbl_804648E8[i], 0, 1.0f, lbl_804648F4[i], 0, 0, 1);
     }
     fn_802D6A9C();
     fn_802D7440(0);
