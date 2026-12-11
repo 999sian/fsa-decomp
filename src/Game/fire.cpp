@@ -496,7 +496,7 @@ extern "C" void fn_802BB1F8(char* p) {
             v.y += lbl_80540B64;
             break;
         }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), &v, *(s32*)(p + 0x26c) + 0xf1 + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
+        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), &v, 0xf1 + *(s32*)(p + 0x26c) + *(s32*)(p + 0x270), a != 0, 2, -1, 1, 0, 0);
         return;
     } else {
         k = *(s32*)(p + 0x98);
@@ -517,7 +517,7 @@ extern "C" void fn_802BB1F8(char* p) {
             break;
         }
     }
-    fn_80158B5C(*(void**)((char*)lbl_8053AB10 + 0x2c), *(s32*)(p + 4), &v, JUtility::TColor(0, 0, 0, 0x80), lbl_80540B7C);
+    drawShadow(*(s32*)(p + 4), &v, lbl_80540B7C);
 }
 
 extern f32 lbl_80540B58;
