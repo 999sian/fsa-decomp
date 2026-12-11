@@ -185,7 +185,7 @@ extern "C" void fn_801555D8(char* self) {
 
 class OctorokActor : public Actor {
 public:
-    virtual u8 v19();
+    virtual s32 v19();
 };
 
 extern "C" void fn_802D6A9C(void);
