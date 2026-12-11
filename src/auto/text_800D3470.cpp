@@ -713,52 +713,26 @@ extern "C" void fn_800D36E0(u32* param_1) {
 }
 
 extern "C" void fn_800D36EC(J3DTevBlockPatched* this_) {
-	J3DGXColor kcol = *(J3DGXColor*)&j3dDefaultTevKColor;
 	u32* src = (u32*)&j3dDefaultTevColor;
-	this_->mTexIndices[0] = 0xffff;
-	this_->mTexIndices[1] = 0xffff;
-	this_->mTexIndices[2] = 0xffff;
-	this_->mTexIndices[3] = 0xffff;
-	this_->mTexIndices[4] = 0xffff;
-	this_->mTexIndices[5] = 0xffff;
-	this_->mTexIndices[6] = 0xffff;
-	this_->mTexIndices[7] = 0xffff;
-	this_->mStages[0].mBPCommand1 = 0xc0;
-	this_->mStages[0].mBPCommand2 = 0xc1;
-	this_->mStages[1].mBPCommand1 = 0xc2;
-	this_->mStages[1].mBPCommand2 = 0xc3;
-	this_->mStages[2].mBPCommand1 = 0xc4;
-	this_->mStages[2].mBPCommand2 = 0xc5;
-	this_->mStages[3].mBPCommand1 = 0xc6;
-	this_->mStages[3].mBPCommand2 = 0xc7;
-	this_->mStages[4].mBPCommand1 = 0xc8;
-	this_->mStages[4].mBPCommand2 = 0xc9;
-	this_->mStages[5].mBPCommand1 = 0xca;
-	this_->mStages[5].mBPCommand2 = 0xcb;
-	this_->mStages[6].mBPCommand1 = 0xcc;
-	this_->mStages[6].mBPCommand2 = 0xcd;
-	this_->mStages[7].mBPCommand1 = 0xce;
-	this_->mStages[7].mBPCommand2 = 0xcf;
-	u32 c0 = src[0];
-	u32 c1 = src[1];
-	*(u32*)&this_->mColors[0] = c0;
-	*(u32*)((u8*)&this_->mColors[0] + 4) = c1;
-	*(u32*)&this_->mColors[1] = c0;
-	*(u32*)((u8*)&this_->mColors[1] + 4) = c1;
-	*(u32*)&this_->mColors[2] = c0;
-	*(u32*)((u8*)&this_->mColors[2] + 4) = c1;
-	this_->J3DTevBlockPatched::setTevKColor(0, kcol);
-	this_->J3DTevBlockPatched::setTevKColor(1, kcol);
-	this_->J3DTevBlockPatched::setTevKColor(2, kcol);
-	this_->J3DTevBlockPatched::setTevKColor(3, kcol);
-	this_->mKColorSels[0] = 0xc;
-	this_->mKColorSels[1] = 0xc;
-	this_->mKColorSels[2] = 0xc;
-	this_->mKColorSels[3] = 0xc;
-	this_->mKColorSels[4] = 0xc;
-	this_->mKColorSels[5] = 0xc;
-	this_->mKColorSels[6] = 0xc;
-	this_->mKColorSels[7] = 0xc;
+	for (int i = 0; i < 8; i++) {
+		this_->mTexIndices[i] = 0xffff;
+	}
+	for (int i = 0; i < 8; i++) {
+		this_->mStages[i].mBPCommand1 = 0xc0 + i * 2;
+		this_->mStages[i].mBPCommand2 = 0xc1 + i * 2;
+	}
+	for (int i = 0; i < 3; i++) {
+		u32* dst = (u32*)&this_->mColors[i];
+		dst[0] = src[0];
+		dst[1] = src[1];
+	}
+	for (int i = 0; i < 4; i++) {
+		GXColor c = j3dDefaultTevKColor;
+		this_->mKColors[i] = c;
+	}
+	for (int i = 0; i < 8; i++) {
+		this_->mKColorSels[i] = 0xc;
+	}
 	this_->mStageNum = 1;
 	this_->mTexNoOffset = 0;
 	this_->mRegOffset = 0;
