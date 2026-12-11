@@ -1747,26 +1747,33 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     return count;
 }
 
+static inline s32 tu80301_copySlots(u32* out, u32* src, s32 kind) {
+    s32 i;
+    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
+        *out++ = *src++;
+    }
+    return i;
+}
+
 extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
     if (hdr->count == 0) {
         return;
     }
     s32 side = hdr->side;
-    Slot_80301CD0* base = (Slot_80301CD0*)(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
-    Slot_80301CD0* dst = base + side * 19;
-    u8 kind = hdr->kind;
+    Slot_80301CD0 (*base)[19] = (Slot_80301CD0 (*)[19])(lbl_80506F88 + ((s32(*)(s32))fn_8022F340)(hdr->player) * 0x98);
+    Slot_80301CD0* dst = base[side];
+    int kind = hdr->kind;
     u32* src = (u32*)hdr->slots;
     u32* out = (u32*)dst;
-    s32 i = 0;
-    while (i < lbl_80541618[kind] - 7) {
+    s32 i;
+    for (i = 0; i < lbl_80541618[kind] - 7; i++) {
         *out++ = *src++;
-        i++;
     }
     for (; i < 19; i++) {
         dst[i].flag = 1;
         dst[i].f2 = 0x80;
     }
-    Slot_80301CD0* other = base + (side ^ 1) * 19;
+    Slot_80301CD0* other = base[side ^ 1];
     for (i = 0; i < 19; i++) {
         if (other[i].type == 2 && ((other[i].idHi << 8) | other[i].id) < 0x45) {
             other[i].flag = 1;
