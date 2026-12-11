@@ -46,9 +46,9 @@ extern "C" void fn_80432638(char* this_) {
         fn_8013B490(lbl_8053AB10);
         f32 x = x0 - x1;
         f32 y = y0 - y1;
-        x += (f32) * (s16*)(lbl_8050DB0C + 0x23e);
-        y += (f32) * (s16*)(lbl_8050DB0C + 0x240);
-        fn_80402E08(*(void**)(this_ + 0x3c), x, y);
+        fn_80402E08(*(void**)(this_ + 0x3c),
+                    x + (f32)*(s16*)(lbl_8050DB0C + 0x23e),
+                    y + (f32)*(s16*)(lbl_8050DB0C + 0x240));
         ((J2DScreen*)*(void**)(this_ + 0xc))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
     }
 }
