@@ -1236,11 +1236,21 @@ static inline u8 tuTest3(s32 m) {
     return 0;
 }
 
+static inline u8 tu80134IsStoryMenuMode() {
+    return tu80134GetMode() == 7 || tu80134GetMode() == 8 || tu80134GetMode() == 9 || tu80134GetMode() == 0x16 ||
+           tu80134GetMode() == 10 || tu80134GetMode() == 0xb;
+}
+
+static inline u8 tu80134IsBattleMenuMode() {
+    return tu80134GetMode() == 7 || tu80134GetMode() == 8 || tu80134GetMode() == 9 || tu80134GetMode() == 0x16 ||
+           tu80134GetMode() == 10 || tu80134GetMode() == 0xb || tu80134GetMode() == 0xc;
+}
+
 static inline bool tu80134IsMenuMode() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-        return tu80134IsMenuModeA(*(Tu80134Mode*)(lbl_8053AAF8 + 0x4c)) != 0;
+        return tu80134IsStoryMenuMode() != 0;
     }
-    return tu80134IsMenuModeB(*(Tu80134Mode*)(lbl_8053AAF8 + 0x4c)) != 0;
+    return tu80134IsBattleMenuMode() != 0;
 }
 
 extern "C" void fn_80137300(char* this_) {
