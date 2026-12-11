@@ -272,6 +272,15 @@ static inline f32 dgtlRandom() {
     return *(f32*)&bits - lbl_8053D0B4;
 }
 
+static inline f32 dgtlRandomRange(f32 range) {
+    return range * dgtlRandom();
+}
+
+static inline s32 dgtlRandomInt(s32 n) {
+    f32 r = dgtlRandom();
+    return (s32)(r * (f32)n);
+}
+
 static inline f32 dgtlRandomBits() {
     u8* g = lbl_8053AAF8;
     *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -308,6 +317,7 @@ extern "C" void fn_8014821C(char* this_) {
     s32 who;
     u16 ang;
     DgtlObj* obj = (DgtlObj*)this_;
+    Vec* joint;
     char* q;
     char* a;
     s32 i;
@@ -315,7 +325,6 @@ extern "C" void fn_8014821C(char* this_) {
     s32 id;
     s32 type;
     s32 idx;
-    f32 t;
 
     rect.i.x = *(f32*)(this_ + 0x60);
     rect.i.y = *(f32*)(this_ + 0x64);
@@ -349,8 +358,8 @@ extern "C" void fn_8014821C(char* this_) {
                 i++;
                 q += 4;
             } while (i < 2);
-            fn_80149FDC(this_);
         }
+        fn_80149FDC(this_);
         *(f32*)(this_ + 0x60) = lbl_8053D0D0;
         *(f32*)(this_ + 0x64) = lbl_8053D0D0;
         *(f32*)(this_ + 0x68) = lbl_8053D0D4;
@@ -360,8 +369,8 @@ extern "C" void fn_8014821C(char* this_) {
             if (player >= 0) {
                 rect.i.add(ofs);
                 rect.f.add(ofs);
-                center.x = lbl_8053D0D8 * (rect.i.x - rect.f.x) + rect.f.x;
-                center.y = lbl_8053D0D8 * (rect.i.y - rect.f.y) + rect.f.y;
+                center.x = 0.5f * (rect.i.x - rect.f.x) + rect.f.x;
+                center.y = 0.5f * (rect.i.y - rect.f.y) + rect.f.y;
                 if (fn_80237948(player, &center)) {
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, lbl_8053D0B4);
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, lbl_8053D0B4);
@@ -380,9 +389,11 @@ extern "C" void fn_8014821C(char* this_) {
                 if (*(s32*)(this_ + 0x270) == 0x14) {
                     i = 0;
                     while (*(s32*)(this_ + 0x280) == *(s32*)(this_ + 0x278) && i < 100) {
+                        f32 r;
                         n = fn_80138A30(lbl_8053AAF8);
                         i++;
-                        *(s32*)(this_ + 0x280) = (s32)((f32)n * dgtlRandom());
+                        r = dgtlRandom();
+                        *(s32*)(this_ + 0x280) = (s32)(r * (f32)n);
                         *(s32*)(this_ + 0x280) &= 3;
                     }
                     *(s32*)(this_ + 0x270) = 0x15;
@@ -409,7 +420,8 @@ extern "C" void fn_8014821C(char* this_) {
 
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        n = dgtlFindActors(lbl_8053AB38, list0);
+        id = lbl_8053AB38;
+        n = fn_801F7818(fn_801F856C(), 0x4447544c, id, list0, -1);
         for (i = 0; i < n; i++) {
             char* e = list0[i];
             if (e != 0) {
@@ -429,7 +441,8 @@ extern "C" void fn_8014821C(char* this_) {
         fn_8022ADE4();
         lbl_8053AB34 = 1;
         *(s32*)(this_ + 0x26c) = 0;
-        n = dgtlFindActors(lbl_8053AB38, list1);
+        id = lbl_8053AB38;
+        n = fn_801F7818(fn_801F856C(), 0x4447544c, id, list1, -1);
         for (i = 0; i < n; i++) {
             char* e = list1[i];
             if (e != 0) {
@@ -523,9 +536,9 @@ extern "C" void fn_8014821C(char* this_) {
                 *(u16*)(this_ + 0x286) = ang;
             } else if (*(s32*)(this_ + 0x23c) == 0) {
                 if (fn_80138A30(lbl_8053AAF8) > 1) {
+                    s32 rm;
                     s32 k;
                     for (k = 0; k < 4; k++) {
-                        s32 rm;
                         if (k == *(s32*)(this_ + 0x280)) continue;
                         if (!fn_8023F264(k)) continue;
                         if (fn_8022F514(k)) continue;
@@ -597,10 +610,9 @@ extern "C" void fn_8014821C(char* this_) {
         *(s32*)(this_ + 0x230) = 5;
         break;
     case 5:
-        t = *(f32*)(this_ + 0x14);
-        if (t <= lbl_8053D0B0) {
-            *(f32*)(this_ + 0x14) = lbl_8053D0B0;
-            *(f32*)(this_ + 0x44) = lbl_8053D0B0;
+        if (*(f32*)(this_ + 0x14) <= 0.0f) {
+            *(f32*)(this_ + 0x14) = 0.0f;
+            *(f32*)(this_ + 0x44) = 0.0f;
             if (fn_80149AEC(this_) == 1) return;
         } else {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053D0B4;
@@ -639,11 +651,16 @@ extern "C" void fn_8014821C(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        pos.set(*(JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x264)]);
-        t = lbl_8053D0FC * dgtlRandom();
-        pos.x += lbl_8053D0F8 - t;
-        t = lbl_8053D0FC * dgtlRandom();
-        pos.y += lbl_8053D0F8 - t;
+        joint = &obj->joints[*(s32*)(this_ + 0x264)];
+        pos.x = joint->x;
+        pos.y = joint->y;
+        pos.z = joint->z;
+        {
+            f32 t = 16.0f * dgtlRandom();
+            pos.x += 8.0f - t;
+            t = 16.0f * dgtlRandom();
+            pos.y += 8.0f - t;
+        }
         fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x68, 2, 0, 0, 0, 1, lbl_8053D0B4);
         fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x69, 2, 0, 0, 0, 1, lbl_8053D0B4);
         fn_801F0E34(this_, 0x30001, 0);
@@ -664,7 +681,10 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         *(s32*)(this_ + 0x238) = 0x14;
         *(s32*)(this_ + 0x260) -= 1;
-        pos.set(*(JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x260)]);
+        joint = &obj->joints[*(s32*)(this_ + 0x260)];
+        pos.x = joint->x;
+        pos.y = joint->y;
+        pos.z = joint->z;
         switch (*(s32*)(this_ + 0x260)) {
         case 7:
             fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x119, 0, 1, 0, 0, 1, lbl_8053D100);
@@ -713,7 +733,10 @@ extern "C" void fn_8014821C(char* this_) {
             }
             fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), &obj->joints[idx].x, kind);
         }
-        ((JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x260)])->set(*(JGeometry::TVec3f*)(this_ + 0xc));
+        joint = &obj->joints[*(s32*)(this_ + 0x260)];
+        joint->x = *(f32*)(this_ + 0xc);
+        joint->y = *(f32*)(this_ + 0x10);
+        joint->z = *(f32*)(this_ + 0x14);
         break;
     case 8:
         if (*(s32*)(this_ + 0x248) != 0) break;
