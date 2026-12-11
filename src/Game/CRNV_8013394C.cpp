@@ -1,5 +1,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/ItemBase.h"
+#include "JSystem/JUtility/TColor.h"
 
 extern "C" void fn_801EE434(void* obj);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
@@ -32,33 +34,20 @@ extern "C" void* fn_8013394C(u8* this_, s16 freeFlag) {
 #pragma opt_strength_reduction on
 extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801339EC(u8* this_) {
-    struct Col {
-        u8 r, g, b, a;
-        Col(u8 r_, u8 g_, u8 b_, u8 a_) {
-            r = r_;
-            g = g_;
-            b = b_;
-            a = a_;
-        }
+    static GXColor tbl[6] = {
+        JUtility::TColor(0x2d, 0x78, 0xff, 0xff),
+        JUtility::TColor(0xc8, 0xa0, 0x28, 0xff),
+        JUtility::TColor(0x4b, 0xff, 0x2d, 0xff),
+        JUtility::TColor(0x1e, 0xa0, 0xbe, 0xff),
+        JUtility::TColor(0xff, 0x41, 0x37, 0xff),
+        JUtility::TColor(0xdc, 0x1e, 0xdc, 0xff),
     };
-    static Col tbl[6] = {
-        Col(0x2d, 0x78, 0xff, 0xff),
-        Col(0xc8, 0xa0, 0x28, 0xff),
-        Col(0x4b, 0xff, 0x2d, 0xff),
-        Col(0x1e, 0xa0, 0xbe, 0xff),
-        Col(0xff, 0x41, 0x37, 0xff),
-        Col(0xdc, 0x1e, 0xdc, 0xff),
-    };
-    s32 i = 0;
     u8* p = this_;
+    s32 i = 0;
     do {
         if (*(void**)(p + 0x278) != NULL) {
             fn_8013CB44(*(void**)(p + 0x278), this_ + 0xc, 0, 0, 1);
-            u8* obj = *(u8**)(p + 0x278);
-            Col e = tbl[*(s32*)(this_ + 0x234)];
-            obj[0xbc] = e.r;
-            obj[0xbd] = e.g;
-            obj[0xbe] = e.b;
+            ((JUtility::TColor*)(*(u8**)(p + 0x278) + 0xbc))->setRGB(*(JUtility::TColor*)&tbl[*(s32*)(this_ + 0x234)]);
         }
         i++;
         p += 4;
@@ -116,7 +105,8 @@ extern "C" s32 fn_80133B58(void) {
         if (actor == NULL) {
             break;
         }
-        if (!changeState(actor, 2)) {
+        bool ok = changeState(actor, 2);
+        if (!ok) {
             ret = 0;
         }
         id = fn_801F78F4(fn_801F856C(), 0x43524e56, id);
@@ -129,42 +119,9 @@ extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, void* rec, s3
 extern const char lbl_804652D8[];
 extern s32 lbl_804652C0[];
 extern "C" void fn_80133C6C(u8* this_) {
-    u8 buf[0x3c];
     v06__5ActorFv(this_);
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x14) = -1;
-    for (u8 i = 0; i < 0x10; i += 8) {
-        buf[i] = i;
-        buf[(u8)(i + 1)] = i + 1;
-        buf[(u8)(i + 2)] = i + 2;
-        buf[(u8)(i + 3)] = i + 3;
-        buf[(u8)(i + 4)] = i + 4;
-        buf[(u8)(i + 5)] = i + 5;
-        buf[(u8)(i + 6)] = i + 6;
-        buf[(u8)(i + 7)] = i + 7;
-    }
-    *(s32*)(buf + 0x10) = -1;
-    *(s32*)(buf + 0x14) = 0;
-    *(s32*)(buf + 0x18) = 0;
-    buf[0x1c] = 0;
-    buf[0x1d] = 0;
-    buf[0x1e] = 0;
-    buf[0x1f] = 1;
-    buf[0x20] = 1;
-    buf[0x21] = 0;
-    buf[0x22] = 0;
-    buf[0x23] = 0;
-    buf[0x24] = 0;
-    buf[0x25] = 0;
-    buf[0x26] = 1;
-    *(s32*)(buf + 0x28) = 3;
-    buf[0x2c] = 1;
-    buf[0x2d] = 0;
-    buf[0x2e] = 0;
-    *(s32*)(buf + 0x30) = -1;
-    *(s32*)(buf + 0x34) = 0;
-    *(s32*)(buf + 0x38) = 2;
-    fn_801F02BC(this_, lbl_804652D8, lbl_804652C0[*(s32*)(this_ + 0x234)] + *(s32*)(this_ + 0x250), buf, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
+    DrawRec rec;
+    fn_801F02BC(this_, lbl_804652D8, lbl_804652C0[*(s32*)(this_ + 0x234)] + *(s32*)(this_ + 0x250), &rec, 7, 0, 0, lbl_8053CD30, lbl_8053CD30);
 }
 
 extern "C" void v03__5ActorFv(void*);
