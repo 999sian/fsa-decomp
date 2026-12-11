@@ -28,7 +28,7 @@ extern "C" void fn_8021775C(void** p, f32 t) {
     if (t < *(f32*)__float_epsilon) {
         cur.y = ty;
     } else {
-        cur.y = cur.y + (ty - cur.y) * (1.0f / t);
+        cur.y += (ty - cur.y) * (1.0f / t);
     }
     f32 tz = target.z;
     if (t < *(f32*)__float_epsilon) {
@@ -149,64 +149,74 @@ extern "C" void fn_80217AB8(u8* p) {
     }
 }
 
-extern "C" void fn_80217BC8(void** p) {
-    if (p[2] == 0) {
-        u8* obj = (u8*)p[6];
-        p[2] = fn_8013CC50(*(u32*)(obj + 4), obj + 0xc, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[2];
-        if (r != 0) {
-            f32* tbl = lbl_804CD838;
-            *(f32*)(r + 0x98) = tbl[0];
-            *(f32*)(r + 0x9c) = tbl[1];
-            *(f32*)(r + 0xa0) = tbl[2];
-            f32 y = tbl[1];
-            *(f32*)(r + 0xb0) = tbl[0];
-            *(f32*)(r + 0xb4) = y;
+extern "C" void fn_80217BC8(u8* p) {
+    Actor* sub;
+    void* obj;
+    f32 y;
+    f32 x;
+
+    if (*(void**)(p + 0x8) == NULL) {
+        sub = *(Actor**)(p + 0x18);
+        *(void**)(p + 0x8) = fn_8013CC50(sub->field_04, &sub->field_0C, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
+        obj = *(void**)(p + 0x8);
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
-    if (p[3] == 0) {
-        u8* obj = (u8*)p[6];
-        p[3] = fn_8013CC50(*(u32*)(obj + 4), obj + 0xc, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[3];
-        if (r != 0) {
-            f32* tbl = lbl_804CD838;
-            *(f32*)(r + 0x98) = tbl[0];
-            *(f32*)(r + 0x9c) = tbl[1];
-            *(f32*)(r + 0xa0) = tbl[2];
-            f32 y = tbl[1];
-            *(f32*)(r + 0xb0) = tbl[0];
-            *(f32*)(r + 0xb4) = y;
+    if (*(void**)(p + 0xc) == NULL) {
+        sub = *(Actor**)(p + 0x18);
+        *(void**)(p + 0xc) = fn_8013CC50(sub->field_04, &sub->field_0C, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
+        obj = *(void**)(p + 0xc);
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
 }
 
-extern "C" void fn_80217CD8(void** p) {
-    if (p[0] == 0) {
-        u32 base = (u32)p[6];
-        p[0] = fn_8013CC50(*(u32*)(base + 4), (u8*)(base + 0xc), 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[0];
-        if (r != 0) {
-            f32* tbl = lbl_804CD838;
-            *(f32*)(r + 0x98) = tbl[0];
-            *(f32*)(r + 0x9c) = tbl[1];
-            *(f32*)(r + 0xa0) = tbl[2];
-            f32 y = tbl[1];
-            *(f32*)(r + 0xb0) = tbl[0];
-            *(f32*)(r + 0xb4) = y;
+extern "C" void fn_80217CD8(u8* p) {
+    u8* sub;
+    void* obj;
+    f32 y;
+    f32 x;
+
+    if (*(void**)(p + 0x0) == NULL) {
+        sub = *(u8**)(p + 0x18);
+        *(void**)(p + 0x0) = fn_8013CC50(*(u32*)(sub + 0x4), sub + 0xc, 0x228, 1, 1.0f, 1, 0, 0, 1);
+        obj = *(void**)(p + 0x0);
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
-    if (p[1] == 0) {
-        u32 base = (u32)p[6];
-        p[1] = fn_8013CC50(*(u32*)(base + 4), (u8*)(base + 0xc), 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
-        u8* r = (u8*)p[1];
-        if (r != 0) {
-            f32* tbl = lbl_804CD838;
-            *(f32*)(r + 0x98) = tbl[0];
-            *(f32*)(r + 0x9c) = tbl[1];
-            *(f32*)(r + 0xa0) = tbl[2];
-            f32 y = tbl[1];
-            *(f32*)(r + 0xb0) = tbl[0];
-            *(f32*)(r + 0xb4) = y;
+    if (*(void**)(p + 0x4) == NULL) {
+        sub = *(u8**)(p + 0x18);
+        *(void**)(p + 0x4) = fn_8013CC50(*(u32*)(sub + 0x4), sub + 0xc, 0x229, 1, 1.0f, 1, 0, 0, 1);
+        obj = *(void**)(p + 0x4);
+        if (obj != NULL) {
+            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
+            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
+            y = lbl_804CD838[1];
+            x = lbl_804CD838[0];
+            *(f32*)((u8*)obj + 0xb0) = x;
+            *(f32*)((u8*)obj + 0xb4) = y;
         }
     }
 }
