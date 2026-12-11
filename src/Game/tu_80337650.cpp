@@ -299,25 +299,33 @@ struct AnimData {
     char name180[0x14];
     char name194[0x14];
 };
+static inline s32 AnimFrame08(const AnimKindTbl* k, const AnimSub* s, s32 idx, s32 row, s32 col) {
+    return s[idx].ofs + ((s32(*)[4])k[idx].a08)[row][col];
+}
+static inline s32 AnimFrame0C(const AnimKindTbl* k, const AnimSub* s, s32 idx, s32 row, s32 col) {
+    return s[idx].ofs + ((s32(*)[4])k[idx].a0c)[row][col];
+}
 extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
-    char* base = lbl_80471BB8;
+    AnimData* d = (AnimData*)lbl_80471BB8;
     s32 state = *(s32*)(this_ + 0x230);
     if (state != 2) {
+        AnimSub* __restrict subs = d->subs;
+        AnimKindTbl* __restrict kinds = d->kinds;
         s32 idx = *(s32*)(this_ + 0x250);
-        char* p = base + 0x194;
+        char* p = d->name194;
         s32 mode = 0;
         s32 val;
-        if (((s32*)(base + 0x100))[idx * 2] == 2) {
-            p = base + 0x180;
+        if (subs[idx].kind == 2) {
+            p = d->name180;
         }
         if (state == 0 || state == 3 || state == 4 || state == 1) {
-            val = ((s32*)(base + 0x100))[idx * 2 + 1] +
-                  ((s32(*)[4])((AnimKindTbl*)base)[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = subs[idx].ofs +
+                  ((s32(*)[4])kinds[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         } else {
-            val = ((s32*)(base + 0x100))[idx * 2 + 1] +
-                  ((s32(*)[4])((AnimKindTbl*)base)[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+            val = subs[idx].ofs +
+                  ((s32(*)[4])kinds[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         }
         if (idx == 2) {
             mode = 3;
