@@ -451,9 +451,9 @@ extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8019DF7C(char* this_) {
     s32 i;
     f32 z = lbl_8053E440;
-    u8* pb = lbl_804C1E30 + 0x4000;
-    s32* pw = (s32*)(lbl_804C1E30 + 0x3000);
-    f32* pf = (f32*)lbl_804C1E30;
+    u8* pb = sWork.flags;
+    s32* pw = (s32*)sWork.words;
+    f32* pf = (f32*)sWork.positions;
 
     for (i = 0; i < 0x80; i++) {
         pf[2] = z;
