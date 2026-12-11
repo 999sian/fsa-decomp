@@ -490,20 +490,395 @@ static inline f32* roomOrigin_69574(s32 room) {
 static inline u8 respawn_69574(u8* pl, s32 kind) {
     return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
 }
-static inline bool isCarried_69574(u8* p) {
-    return fn_802486A0(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&
-           fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4)));
-}
-static inline bool isRiding_69574(u8* p) {
-    return fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2;
+#define isCarried_69574(p)                                                                                             \
+    (fn_802486A0(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&                                                \
+     fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4))))
+#define isRiding_69574(p) (fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2)
+static inline u8 roomFlagAt_69574(s32 idx) { return fn_802D6A9C()[idx]; }
+static inline f32 sqrt_69574(f32 x) {
+    if (x <= lbl_80540228) return x;
+    f32 y = __frsqrte(x);
+    y = lbl_8054022C * y * (lbl_80540230 - x * (y * y));
+    return x * y;
 }
 
 extern "C" void fn_80269574(u8* self)
 {
-    if (self[0x38] == 1) {
-        return;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (self[0x38 + i] == 1) goto probesDone;
     }
-    self[0x38] = 1;
+    for (i = 0; i < 8; i++) {
+        if (self[0x50 + i] == 0) goto copyProbes;
+    }
+    goto probesDone;
+copyProbes:
+    for (i = 0; i < 8; i++) {
+        if (self[0x50 + i] == 1) self[0x38 + i] = 1;
+    }
+probesDone:
+    if (!isRiding_69574(self) && !roomFlag_69574(owner_69574(self)) && isBusy_69574(self) != 1 &&
+        owner_69574(self)[0x1216] != 1 && *(s32*)(owner_69574(self) + 0x1228) <= 0 && !isCarried_69574(self) &&
+        Player_IsLinked(owner_69574(self)) && fn_802486A0(owner_69574(self)) != 4) {
+        for (i = 0; i < 8; i++) {
+            if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto linkDone;
+        }
+        u8* pl = owner_69574(self);
+        if (fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pl + 8)) {
+            fn_802381B8((void*)Player_GetLinkTargetIndex(owner_69574(self)));
+            pl = owner_69574(self);
+            fn_802348C4(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pl + 8);
+        }
+    }
+linkDone:
+    if (isBusy_69574(self) == 1) {
+        *(s32*)(self + 0xbc) = 0;
+        goto relink;
+    }
+    if (countHits_69574(self) >= 6) goto relink;
+    if (*(s32*)(self + 0xbc) > 0) {
+        *(s32*)(self + 0xbc) += 1;
+    } else {
+        if (isRiding_69574(self)) {
+            *(s32*)(self + 0xbc) = 0;
+            goto relink;
+        }
+        if (owner_69574(self)[0x1216] == 1 || *(s32*)(owner_69574(self) + 0x1228) > 0) {
+            *(s32*)(self + 0xbc) = 0;
+            goto relink;
+        }
+        if (isCarried_69574(self)) {
+            *(s32*)(self + 0xbc) = 0;
+            goto relink;
+        }
+        if (roomFlag_69574(owner_69574(self))) {
+            for (i = 0; i < 8; i++) {
+                if (self[0x68 + i] == 1 && self[0x38 + i] == 0) {
+                    *(s32*)(self + 0xbc) = 3;
+                    goto warpScan;
+                }
+            }
+            *(s32*)(self + 0xbc) = 0;
+            goto relink;
+        }
+        for (i = 0; i < 8; i++) {
+            if (self[0x68 + i] == 0 && self[0x38 + i] == 0) {
+                *(s32*)(self + 0xbc) = 0;
+                goto relink;
+            }
+        }
+        *(s32*)(self + 0xbc) += 1;
+    }
+warpScan:
+    if (fn_802486A0(owner_69574(self)) == 4) {
+        s32 n = fn_80248778(owner_69574(self));
+        if (fn_80240888(owner_69574(self)) != n) {
+            respawn_69574(owner_69574(self), 9);
+            *(s32*)(self + 0xbc) = 0;
+            goto end;
+        }
+    }
+    {
+        s32 idx = -1;
+        for (;;) {
+            s32 r = fn_801F78F4(fn_801F856C(), 0x57415250, idx);
+            idx = r;
+            if (r < 0) break;
+            u8* e = (u8*)fn_801F666C(fn_801F856C(), (void*)r);
+            if (e == NULL) continue;
+            u8* pl = owner_69574(self);
+            if (*(s32*)(pl + 0x3b4) != *(s32*)(e + 4)) continue;
+            u32 w = *(u32*)(e + 0x90);
+            u8 type = w;
+            if (type == 4) {
+                if (fn_8022F514(*(void**)(pl + 4))) continue;
+                if (!fn_8022F514(*(void**)(owner_69574(self) + 4)) && fn_8022CAF8(*(void**)(owner_69574(self) + 4)) == 4) {
+                    void* t = *(void**)(owner_69574(self) + 4);
+                    s32 n = fn_80248778(owner_69574(self));
+                    if (fn_80234004(t) != n) continue;
+                }
+                JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(owner_69574(self) + 8), *(f32*)(owner_69574(self) + 0xc), *(JGeometry::TVec2<f32>*)(e + 0xc));
+                f32 sq = d.squared();
+                if (!(sq <= lbl_80540228)) {
+                    f32 y = __frsqrte(sq);
+                    sq = sq * (lbl_8054022C * y * (lbl_80540230 - sq * (y * y)));
+                }
+                if (sq < lbl_80540258) {
+                    *(s32*)(self + 0xbc) = 0;
+                    goto afterRelink;
+                }
+            } else if (type == 7) {
+                s32 k = (w >> 24) & 7;
+                f32 ox;
+                f32 oy;
+                if (k == 0) {
+                    u8* g = fn_802D6A9C();
+                    ox = *(f32*)(g + 0xcc);
+                    oy = *(f32*)(g + 0xd0);
+                } else {
+                    ox = oy = lbl_80540228;
+                    k += 7;
+                }
+                if (k >= 8 && lbl_8053AAF8[0x7e] && !fn_80247534(owner_69574(self))) {
+                    u8* o = owner_69574(self);
+                    if (fn_80290070(o, 0, o + 8, o + 0xd1c, 9)) {
+                        *(s32*)(self + 0xbc) = 0;
+                        goto end;
+                    }
+                    continue;
+                }
+                JGeometry::TVec3<f32> v;
+                v.set(lbl_8054025C + ((f32)(((w >> 16) & 0x3f) << 3) + ox), lbl_8054025C + ((f32)(((w >> 8) & 0x3f) << 3) + oy), lbl_80540228);
+                if (fn_80290070(owner_69574(self), k, owner_69574(self) + 8, &v, 7)) {
+                    *(s32*)(self + 0xbc) = 0;
+                    goto end;
+                }
+            } else if (type == 8) {
+                JGeometry::TVec3<f32> v;
+                v.set(*(JGeometry::TVec3<f32>*)(pl + 8));
+                s32 k = (w >> 24) & 7;
+                if (k != 0) k += 7;
+                v.x -= roomOrigin_69574(*(s32*)(owner_69574(self) + 0x3b4))[0];
+                v.y -= roomOrigin_69574(*(s32*)(owner_69574(self) + 0x3b4))[1];
+                v.x += roomOrigin_69574(k)[0];
+                v.y += roomOrigin_69574(k)[1];
+                if (k >= 8 && lbl_8053AAF8[0x7e] && !fn_80247534(owner_69574(self))) {
+                    u8* o = owner_69574(self);
+                    if (fn_80290070(o, 0, o + 8, o + 0xd1c, 9)) {
+                        *(s32*)(self + 0xbc) = 0;
+                        goto end;
+                    }
+                    continue;
+                }
+                if (fn_80290070(owner_69574(self), k, owner_69574(self) + 8, &v, 8)) {
+                    *(s32*)(self + 0xbc) = 0;
+                    goto end;
+                }
+            }
+        }
+    }
+    if (*(s32*)(self + 0xbc) >= 2) {
+        owner_69574(self)[0x457] = 1;
+    }
+    if (*(s32*)(self + 0xbc) >= 3) {
+        respawn_69574(owner_69574(self), 9);
+        *(s32*)(self + 0xbc) = 0;
+        goto end;
+    }
+relink:
+    if (fn_80240F28(owner_69574(self))) goto afterRelink;
+    if (roomFlag_69574(owner_69574(self))) goto afterRelink;
+    if (isBusy_69574(self) == 1) goto afterRelink;
+    if (owner_69574(self)[0x1216] == 1) goto afterRelink;
+    if (*(s32*)(owner_69574(self) + 0x1228) > 0) goto afterRelink;
+    if (isCarried_69574(self)) goto afterRelink;
+    if (Player_IsLinked(owner_69574(self)) && fn_802486A0(owner_69574(self)) != 4) {
+        for (i = 0; i < 8; i++) {
+            if (!self[0x68 + i] && !self[0x88 + i] && !self[0x38 + i]) goto afterRelink;
+        }
+        u8* pl = owner_69574(self);
+        fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), pl + 8);
+    } else if (*(s32*)(self + 0xb0) <= 1) {
+        if ((self[0x88] == 1 || self[0x68] == 1) && self[0x89] == 0 && self[0x69] == 0) {
+            s32 x = (s32)*(f32*)(owner_69574(self) + 8);
+            if (!(x & 8)) {
+                *(f32*)(owner_69574(self) + 8) = (f32)(x / 16 * 16 + 8);
+                owner_69574(self)[0x3c1] = 1;
+            }
+        }
+        if ((self[0x89] == 1 || self[0x69] == 1) && self[0x88] == 0 && self[0x68] == 0) {
+            s32 x = (s32)*(f32*)(owner_69574(self) + 8);
+            if (x & 8) {
+                *(f32*)(owner_69574(self) + 8) = (f32)(x / 16 * 16 + 8);
+                owner_69574(self)[0x3c1] = 1;
+            }
+        }
+        if ((self[0x8a] == 1 || self[0x6a] == 1) && self[0x8b] == 0 && self[0x6b] == 0) {
+            s32 y = (s32)*(f32*)(owner_69574(self) + 0xc);
+            if (!(y & 8)) {
+                *(f32*)(owner_69574(self) + 0xc) = (f32)(y / 16 * 16 + 8);
+                owner_69574(self)[0x3c2] = 1;
+            }
+        }
+        if ((self[0x8b] == 1 || self[0x6b] == 1) && self[0x8a] == 0 && self[0x6a] == 0) {
+            s32 y = (s32)*(f32*)(owner_69574(self) + 0xc);
+            if (y & 8) {
+                *(f32*)(owner_69574(self) + 0xc) = (f32)(y / 16 * 16 + 8);
+                owner_69574(self)[0x3c2] = 1;
+            }
+        }
+    }
+afterRelink:
+    if (roomFlag_69574(owner_69574(self))) {
+        JGeometry::TVec3<f32> v;
+        v.set(lbl_8046BA88[2].x, lbl_8046BA88[2].y, lbl_8046BA88[2].z);
+        v.add(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
+        v.z += lbl_80540260;
+        u16 t = fn_80226850((Vec2f*)&v, *(s32*)(owner_69574(self) + 0x3b4));
+        if (t == 0x3eb || t == 0x34) goto setB7;
+    } else {
+        if (fn_8022461C((JGeometry::TVec3<f32>*)(owner_69574(self) + 8), *(s32*)(owner_69574(self) + 0x3b4)) == 0x50) {
+setB7:
+            self[0xb7] = 1;
+        }
+    }
+    if (!isRiding_69574(self) && !isCarried_69574(self) && countHits_69574(self) < 6 && !fn_80240B00(owner_69574(self))) {
+        for (i = 0; i < 8; i++) {
+            if ((!self[0x78 + i] && !self[0x38 + i]) || isBusy_69574(self) == 1) goto climbDone;
+        }
+        u8* pl = owner_69574(self);
+        if (roomFlag_69574(pl)) {
+            fn_80251AEC(pl, 0x4b);
+        } else {
+            fn_80251AEC(pl, 0x4a);
+        }
+    }
+climbDone:
+    if (!isRiding_69574(self) && !isCarried_69574(self) && countHits_69574(self) < 6) {
+        for (i = 0; i < 8; i++) {
+            if ((!self[0x88 + i] && !self[0x38 + i]) || isBusy_69574(self) == 1) goto dropDone;
+        }
+        if (((u8 (*)())fn_802DEB58)()) {
+            respawn_69574(owner_69574(self), 0xd);
+        } else {
+            respawn_69574(owner_69574(self), 0xc);
+        }
+    }
+dropDone:
+    if (roomFlag_69574(owner_69574(self)) && !checkLedge_69574(self)) {
+        if (Player_IsLinked(owner_69574(self)) || fn_80240D50(owner_69574(self))) {
+            if (self[0x3a] == 1 || self[0x2a] == 1) {
+                self[0xb4] = 0;
+                self[0xb6] = 0;
+                goto ledgeDone;
+            }
+        } else if (self[0x3a] == 1 || self[0x2a] == 1 ||
+                   ((self[0x3c] == 1 || self[0x2c] == 1) && self[0x38] != 1 && self[0x28] != 1) ||
+                   ((self[0x3d] == 1 || self[0x2d] == 1) && self[0x39] != 1 && self[0x29] != 1)) {
+            self[0xb4] = 0;
+            self[0xb6] = 0;
+            goto ledgeDone;
+        }
+        for (i = 0; i < 8; i++) {
+            if (!self[0x38 + i] && !self[0x58 + i] && !self[0x78 + i]) goto ledgeDone;
+        }
+        if (fn_802486A0(owner_69574(self)) == 4 || !Player_IsLinked(owner_69574(self)) || fn_80270A8C(owner_69574(self))) {
+            self[0xb4] = 1;
+            self[0xb6] = 1;
+            if (!(isRiding_69574(self) && (*(s32*)(owner_69574(self) + 0x3dc) == 0 || *(s32*)(owner_69574(self) + 0x3dc) == 1))) {
+                if (!fn_80240B34(owner_69574(self)) && !fn_80240D64(owner_69574(self)) && !GetField_0x436(owner_69574(self)) &&
+                    !(fn_80270A8C(owner_69574(self)) && *(s32*)(owner_69574(self) + 0xd08) >= 0) &&
+                    !Player_GetField_0xce8(owner_69574(self))) {
+                    *(f32*)(owner_69574(self) + 0xc) += lbl_80540264;
+                }
+            }
+            self[0x9a] = 1;
+        }
+    }
+ledgeDone:
+    if (self[0xba] == 1) {
+        u8* pl = owner_69574(self);
+        fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xcbc, 0xd);
+    }
+    for (i = 0; i < 8; i++) {
+        if (self[0x60 + i] == 1) goto pushed;
+    }
+    goto pushDone;
+pushed:
+    if (!isRiding_69574(self) && !fn_80240B34(owner_69574(self)) && !fn_80240D64(owner_69574(self)) &&
+        !GetField_0x436(owner_69574(self))) {
+        *(f32*)(owner_69574(self) + 0xc) += lbl_80540268;
+        fn_8024F0E8(owner_69574(self), 0x20045);
+    }
+    self[0xb9] = 1;
+    self[0x9a] = 1;
+pushDone:
+    if (fn_8026FC20(owner_69574(self)) <= 0) {
+        for (i = 0; i < 4; i++) {
+            if (!self[0x28 + i] && !self[0x38 + i]) goto latch;
+        }
+        goto latchDone;
+latch:
+        for (i = 0; i < 8; i++) {
+            if (self[0x28 + i] == 1) {
+                self[0x30 + i] = 1;
+                self[0x38 + i] = 1;
+            }
+        }
+latchDone:
+        if (*(s32*)(self + 0xb0) <= 1 && countHits_69574(self) >= 6) {
+            if (*(s32*)(self + 0xa8) < 0x3c) {
+                *(s32*)(self + 0xa8) += 1;
+            }
+        } else {
+            *(s32*)(self + 0xa8) = 0;
+        }
+        if ((fn_80241230(owner_69574(self)) && countHits_69574(self) >= 7) ||
+            (!fn_80241230(owner_69574(self)) && allHits_69574(self)) || *(s32*)(self + 0xa8) >= 0x3c) {
+            respawn_69574(owner_69574(self), 0x22);
+        } else {
+            for (i = 0; i < 8; i++) {
+                if (self[0x38 + i]) {
+                    self[0x48 + i] = 1;
+                    self[0x9a] = 1;
+                    JGeometry::TVec3<f32> v;
+                    v.set(lbl_8046BA08[i].x, lbl_8046BA08[i].y, lbl_8046BA08[i].z);
+                    if (self[0xb7]) {
+                        v.scale(lbl_8054026C);
+                    }
+                    if (i >= 4) {
+                        if (i == 4) {
+                            s32 room = *(s32*)(owner_69574(self) + 0x3b4);
+                            if (fn_802D6A9C()[room + 0x131df] && self[0x3a] == 1) {
+                                v.x = lbl_80540228;
+                            } else if (self[0x38] == 1 || self[0x3a] == 1) {
+                                v.scale(lbl_8054026C);
+                            }
+                        } else if (i == 5) {
+                            s32 room = *(s32*)(owner_69574(self) + 0x3b4);
+                            if (fn_802D6A9C()[room + 0x131df] && self[0x3a] == 1) {
+                                v.x = lbl_80540228;
+                            } else if (self[0x39] == 1 || self[0x3a] == 1) {
+                                v.scale(lbl_8054026C);
+                            }
+                        } else if (i == 6) {
+                            if (self[0x38] == 1 || self[0x3b] == 1) {
+                                v.scale(lbl_8054026C);
+                            }
+                        } else if (i == 7) {
+                            if (self[0x39] == 1 || self[0x3b] == 1) {
+                                v.scale(lbl_8054026C);
+                            }
+                        }
+                    }
+                    ((JGeometry::TVec3<f32>*)(owner_69574(self) + 8))->add(v);
+                }
+            }
+        }
+    }
+    if (fn_80241230(owner_69574(self)) && !(*(f32*)(owner_69574(self) + 0x10) <= lbl_80540228)) goto end;
+    if (allGround_69574(self) && !fn_802265DC(owner_69574(self) + 8, *(s32*)(owner_69574(self) + 0x3b4), 1)) {
+        ((JGeometry::TVec3<f32>*)(owner_69574(self) + 0xd1c))->set(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
+        *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
+        goto end;
+    }
+    if (roomFlag_69574(owner_69574(self))) goto end;
+    if (self[0x4a] != 1) goto end;
+    if (self[0x4b] == 1) goto end;
+    if (sidePushed_69574(self)) goto end;
+    if (anyLatched_69574(self)) goto end;
+    {
+        JGeometry::TVec2<f32> a(*(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
+        if (fn_802265FC((Vec2f*)&a, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+        JGeometry::TVec2<f32> b(*(f32*)(owner_69574(self) + 8) - lbl_80540258, lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
+        if (fn_802265FC((Vec2f*)&b, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+        JGeometry::TVec2<f32> c(lbl_80540258 + *(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
+        if (fn_802265FC((Vec2f*)&c, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+        ((JGeometry::TVec3<f32>*)(owner_69574(self) + 0xd1c))->set(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
+        *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
+    }
+end:;
 }
 
 static inline s32 tileX_8026B81C(u8* p) { return (s32)*(f32*)(p + 0xc) % 16; }
