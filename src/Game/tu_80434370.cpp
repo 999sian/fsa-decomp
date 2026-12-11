@@ -42,6 +42,7 @@ public:
     virtual void* s13(u64 tag);
 };
 #include "JSystem/J2D/J2DScreen.h"
+#include "JSystem/J2D/J2DPicture.h"
 
 class Unk80434370 {
 public:
@@ -136,6 +137,15 @@ extern "C" void fn_80434370(char* this_) {
         }
     }
 }
+
+#pragma dont_inline on
+extern "C" void fn_80434724(char* this_) {
+    f32 f31;
+    f31 = *(f32*)((char*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031) + 0x11c);
+    f31 = f31 / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
+    *(f32*)(this_ + 0x40) = f31;
+}
+#pragma dont_inline reset
 
 extern "C" void fn_80435E20(char* this_) {
     s16 state = *(s16*)(this_ + 0x60);
