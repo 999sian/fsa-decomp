@@ -994,11 +994,19 @@ extern "C" char lbl_8049D83C[];
 extern "C" s32 lbl_8053AF80;
 extern "C" f32 lbl_8053C69C;
 extern "C" void fn_8010E074(void*);
+struct fn_80115590_Arrays {
+    u8 pad[0x2a8];
+    s32 a2a8[7];
+    s32 a2c4[3];
+    s32 a2d0[5];
+    s32 m2e4;
+    s32 a2e8[2];
+};
 extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
+#pragma opt_strength_reduction off
 extern "C" void* fn_80115590(char* self) {
     s32 i;
-    s32 off;
     f32 zero;
 
     fn_8010E074(self);
@@ -1025,22 +1033,22 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x2a0) = 0;
     *(s32*)(self + 0x2a4) = 0;
     *(s32*)(self + 0x2e4) = 0;
-    for (i = 0, off = 0; i < 7; off += 4, i++) {
-        *(s32*)((u8*)self + off + 0x2a8) = 0;
+    for (i = 0; i < 7; i++) {
+        ((s32*)self)[i + 0xaa] = 0;
         if (i < 2) {
-            *(s32*)((u8*)self + off + 0x2e8) = 0;
+            ((s32*)self)[i + 0xba] = 0;
         }
         if (i < 3) {
-            *(s32*)((u8*)self + off + 0x2c4) = 0;
+            ((s32*)self)[i + 0xb1] = 0;
         }
         if (i < 5) {
-            *(s32*)((u8*)self + off + 0x2d0) = 0;
+            ((s32*)self)[i + 0xb4] = 0;
         }
     }
     fn_80458F9C(lbl_8053AF80, 0x3c);
     return self;
 }
-
+#pragma opt_strength_reduction reset
 void __sinit_tu_80113788_cpp(void) {}
 
 #endif
