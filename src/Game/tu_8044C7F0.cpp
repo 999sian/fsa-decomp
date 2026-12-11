@@ -305,6 +305,8 @@ extern "C" void fn_8044D298(u8* self, int index) {
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 #pragma peephole reset
+extern "C" u32 fn_804030C4(u32, void*);
+extern "C" char lbl_80529DEC[];
 #pragma dont_inline on
 extern "C" void fn_8044D894(u8* self) {
     u8* p;
