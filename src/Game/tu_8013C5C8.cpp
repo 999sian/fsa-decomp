@@ -479,7 +479,7 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
 extern "C" void fn_8013F584(void) {}
 
 extern "C" void fn_8013F588(void* this_, void* emitter) {
-    ((void (*)(void*, void*))fn_8013C958)(*(void**)(lbl_8053AB10 + 0x28), emitter);
+    fn_8013C958(*(void**)(lbl_8053AB10 + 0x28), emitter);
 }
 
 extern "C" void PSMTXScale(f32 (*m)[4], f32 x, f32 y, f32 z);
