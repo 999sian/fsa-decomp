@@ -1,4 +1,5 @@
 #include "types.h"
+#include "JSystem/JGeometry/Vec.h"
 
 extern const f32 lbl_8053E440;
 extern const f32 lbl_8053E444;
