@@ -3758,8 +3758,7 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
 static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (p < 0 || p > 7) return FALSE;
 	if (j < 0 || j > 3) return FALSE;
-	u32* bits = (u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28);
-	return ((1 << (j + p * 4)) & *bits) != 0;
+	return ((1 << (j + p * 4)) & *(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28)) != 0;
 }
 
 #pragma opt_loop_invariants off
