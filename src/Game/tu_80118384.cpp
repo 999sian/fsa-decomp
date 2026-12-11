@@ -575,12 +575,13 @@ extern "C" void* fn_801192AC(u8* self, s16 param_2)
             for (it = dst; it != *(u8***)(self + 0x14); it++) {
             }
             *(u8***)(self + 0x14) = dst;
+            __dl__FPv(*(void**)(self + 0x10));
         }
-        __dl__FPv(*(void**)(self + 0x10));
         if (param_2 > 0) {
             __dl__FPv(self);
         }
     }
+    return self;
 }
 
 struct VObj {
