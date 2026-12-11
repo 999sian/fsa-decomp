@@ -145,8 +145,8 @@ void T80443638::fn_804434B8() {
     if (p->timer >= 30) p->state = 2;
 }
 #pragma opt_propagation reset
-extern "C" void fn_804435B8__9T80443638Fv(void* this_) {
-    char* p = (char*)this_;
+void T80443638::fn_804435B8() {
+    char* p = (char*)this;
     s32 v = *(s16*)(p + 0x10);
     if (v > 0) {
         *(s16*)(p + 0x10) = v - 1;
