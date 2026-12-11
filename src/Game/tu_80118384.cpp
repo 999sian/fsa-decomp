@@ -550,6 +550,7 @@ extern "C" void fn_801190E4(u8* self)
     __dl__FPv(begin);
 }
 
+extern "C" void fn_801192AC(u8* self, s16 param_2);
 extern "C" void* fn_8011921C(void)
 {
     if (lbl_8053AA92 == 0) {
@@ -562,66 +563,16 @@ extern "C" void* fn_8011921C(void)
 
 extern "C" void fn_801192AC(u8* self, s16 param_2)
 {
-    u8** end;
-    u8** src;
-    u8** dst;
     u8** it;
-    s32 count;
-    s32 n;
+    u8** dst;
 
     if (self != 0) {
-        dst = *(u8***)(self + 0x10);
-        src = end = *(u8***)(self + 0x14);
-        count = ((u32)end + 3 - (u32)src) >> 2;
-        if (src < end) {
-            if ((n = count >> 3) != 0) {
-                do {
-                    dst[0] = src[0];
-                    dst[1] = src[1];
-                    dst[2] = src[2];
-                    dst[3] = src[3];
-                    dst[4] = src[4];
-                    dst[5] = src[5];
-                    dst[6] = src[6];
-                    dst[7] = src[7];
-                    src += 8;
-                    dst += 8;
-                } while (--n != 0);
-            }
-            n = count & 7;
-            while (n != 0) {
-                *dst++ = *src++;
-                n--;
-            }
-        }
+        dst = copyActorPointers(*(u8***)(self + 0x14), *(u8***)(self + 0x14), *(u8***)(self + 0x10));
         for (it = dst; it != *(u8***)(self + 0x14); it++) {
         }
         *(u8***)(self + 0x14) = dst;
         if (self + 0xc != 0) {
-            dst = *(u8***)(self + 0x10);
-            src = end = *(u8***)(self + 0x14);
-            count = ((u32)end + 3 - (u32)src) >> 2;
-            if (src < end) {
-                if ((n = count >> 3) != 0) {
-                    do {
-                        dst[0] = src[0];
-                        dst[1] = src[1];
-                        dst[2] = src[2];
-                        dst[3] = src[3];
-                        dst[4] = src[4];
-                        dst[5] = src[5];
-                        dst[6] = src[6];
-                        dst[7] = src[7];
-                        src += 8;
-                        dst += 8;
-                    } while (--n != 0);
-                }
-                n = count & 7;
-                while (n != 0) {
-                    *dst++ = *src++;
-                    n--;
-                }
-            }
+            dst = copyActorPointers(*(u8***)(self + 0x14), *(u8***)(self + 0x14), *(u8***)(self + 0x10));
             for (it = dst; it != *(u8***)(self + 0x14); it++) {
             }
             *(u8***)(self + 0x14) = dst;
