@@ -303,26 +303,28 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
 #pragma opt_strength_reduction off
 #pragma opt_loop_invariants off
 extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
-    s32 count;
-    u32* p;
     u32* end;
+    u32* stop;
     u32* base;
-    s32 best;
-    s32 result;
     u8 inRun;
     s32 runStart;
     u32 word;
     s32 bit;
+    s32 result;
+    s32 count;
+    s32 best;
+    u32* p;
 
     inRun = 0;
     runStart = -1;
-    best = 0xffff;
+    result = -1;
+    best = count = 0xffff;
     base = *(u32**)(param_1 + 0x78);
     end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
-    result = -1;
+    stop = base - 1;
 
-    for (p = end - 1; p >= base - 1; p--) {
-        word = (p != base - 1) ? *p : 0xffffffff;
+    for (p = end - 1; p >= stop; p--) {
+        word = (p != stop) ? *p : 0xffffffff;
         if (word == 0) {
             if (!inRun) {
                 runStart = (p - base) * 32 + 31;
