@@ -34,9 +34,12 @@ extern "C" char* fn_80085BBC(char* p, u32 a2, void* a3, u32 a4, u32 a5, u32 a6, 
 extern "C" char* alloc__7JKRHeapFUliP7JKRHeap(u32 size, int align, void* heap);
 extern "C" u32 getMaxAllocatableSize__7JKRHeapFi(void* heap, int align);
 extern "C" void* sRootHeap__7JKRHeap;
-static inline u32 alignUpU32(u32 v, u32 a) { return (v + a - 1) & ~(a - 1); }
-static inline char* allocFromHeap(u32 size, int align, void* heap) {
-    return alloc__7JKRHeapFUliP7JKRHeap(size, align, heap);
+static inline char* constructUnitHeap(void* mem, u32 base, void* aligned, u32 unit, u32 count, u32 remain, u32 align, void* heap, u8 a5) {
+    char* r = (char*)mem;
+    if (r) {
+        r = fn_80085BBC((char*)mem, base, aligned, unit, count, remain, align, heap, a5);
+    }
+    return r;
 }
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5) {
     u32 mask;
@@ -49,7 +52,6 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     void* mem;
     char* base;
     char* end;
-    char* result;
 
     if (align == 0) {
         align = 4;
@@ -85,14 +87,16 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     aligned = (align + (u32)(base + pad) - 1) & mask;
     remain = (u32)end - aligned;
     count = remain / unit;
-    result = (char*)mem;
-    if (result) {
-        result = fn_80085BBC((char*)mem, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
+    {
+        char* result = (char*)mem;
+        if (result) {
+            result = fn_80085BBC((char*)mem, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
+        }
+        if (!result) {
+            free__7JKRHeapFPvP7JKRHeap(mem, 0);
+        }
+        return result;
     }
-    if (!result) {
-        free__7JKRHeapFPvP7JKRHeap(mem, 0);
-    }
-    return result;
 }
 
 extern "C" void fn_80085B5C(char* p) {
