@@ -1223,9 +1223,7 @@ extern "C" void fn_80137300(char* this_) {
     }
     u8 fd = *(u8*)(this_ + 0xfd);
     if (fd == 0 && (*(s32*)(this_ + 0x58) == 0 || *(s32*)(this_ + 0x58) == 2 || *(s32*)(this_ + 0x58) == 3)) {
-        if (lbl_80529DEC[0x24c] == 0 &&
-            (*(s32*)(this_ + 0x4c) == 7 || (*(s32*)(this_ + 0x4c) >= 8 && *(s32*)(this_ + 0x4c) <= 15) ||
-             (*(s32*)(this_ + 0x4c) >= 0x11 && *(s32*)(this_ + 0x4c) <= 0x12) || *(s32*)(this_ + 0x4c) == 6)) {
+        if (lbl_80529DEC[0x24c] == 0 && tu80134IsPlayMode(*(s32*)(this_ + 0x4c))) {
             s32 player = tu80134FindPlayer();
             u8 ok = 1;
             if (*(s32*)(this_ + 0x4c) == 0xc) {
