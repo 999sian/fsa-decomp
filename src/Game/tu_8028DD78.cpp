@@ -214,8 +214,12 @@ inline bool rasnSameRoom(s32 a, s32 b) {
 
 inline bool rasnPosInBox(const JGeometry::TVec3<f32>& pos, const JGeometry::TBox2f& box) {
     bool inside = false;
-    if (pos.x >= box.i.x && pos.y >= box.i.y && pos.x < box.f.x && pos.y < box.f.y) {
-        inside = true;
+    f32 x = pos.x;
+    if (x >= box.i.x) {
+        f32 y = pos.y;
+        if (y >= box.i.y && x < box.f.x && y < box.f.y) {
+            inside = true;
+        }
     }
     return inside;
 }
@@ -287,12 +291,10 @@ extern "C" void fn_8028E1EC(u8* this_) {
             if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
                 return;
             }
-            s32 room = *(s32*)(this_ + 4);
-            if (fn_8023DE58(i) != room) {
+            if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
                 return;
             }
-            f32* p = fn_8023E724(i);
-            if (rasnBoxContains(box, p[0], p[1])) {
+            if (rasnPosInBox(*(JGeometry::TVec3<f32>*)fn_8023E724(i), box)) {
                 fn_802381B8(i);
             }
         }
@@ -314,7 +316,12 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (rasnPlayerOutOfRoom(*(s32*)(this_ + 4), i)) {
                     return;
                 }
-                if (rasnBoxContains(box, *(JGeometry::TVec3<f32>*)fn_8023E724(i)) && !fn_8022F478(i)) {
+                f32* p = fn_8023E724(i);
+                bool inside = false;
+                if (p[0] >= box.i.x && p[1] >= box.i.y && p[0] < box.f.x && p[1] < box.f.y) {
+                    inside = true;
+                }
+                if (inside && !fn_8022F478(i)) {
                     count++;
                 }
             }
