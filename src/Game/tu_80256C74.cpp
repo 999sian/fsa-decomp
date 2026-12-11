@@ -421,21 +421,21 @@ extern "C" bool fn_802575B8(u8* p, const JGeometry::TBox2<f32>* bounds,
 #pragma opt_propagation off
 extern "C" bool fn_802576CC(u8* p, const JGeometry::TBox2<f32>* bounds,
                              s32 id, JGeometry::TVec2<f32>* center) {
-    u8* base = p;
-    u8* boxes = base;
-    if (S32(p, 0xb00) >= 0 && S32(p, 0xb40) == id) {
-        for (s32 i = 0; i < 3; i++, boxes += 0x10) {
+    u8* ids = p;
+    u8* boxes = p;
+    for (s32 i = 0; i < 3; ids += 4, boxes += 0x10, i++) {
+        if (S32(ids, 0xb00) >= 0 && S32(ids, 0xb40) == id) {
             JGeometry::TBox2<f32> overlap = BOX(boxes, 0x4e0);
             if (overlap.intersect(*bounds)) {
-                JGeometry::TBox2<f32>& box = BOX(base, 0x4e0 + i * 0x10);
+                JGeometry::TBox2<f32>& box = ((JGeometry::TBox2<f32>*)(p + 0x4e0))[i];
                 center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
                 center->y = lbl_805400C0 * (box.i.y - box.f.y) + box.f.y;
-                S32(base, 0xb7c) = i;
+                S32(p, 0xb7c) = i;
                 return true;
             }
         }
     }
-    S32(base, 0xb7c) = -1;
+    S32(p, 0xb7c) = -1;
     return false;
 }
 #pragma opt_propagation reset
