@@ -182,7 +182,10 @@ inline bool isPlayerOn(s32 idx) {
     if (idx < 0) {
         return false;
     }
-    return (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << idx)) != 0;
+    if ((((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << idx)) == 0) {
+        return false;
+    }
+    return true;
 }
 extern "C" void fn_8011AD50(void* param_1) {
     u8* p = (u8*)param_1;
