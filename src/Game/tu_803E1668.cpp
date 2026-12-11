@@ -1356,6 +1356,31 @@ extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
 extern "C" void fn_80403454(s32, s32);
 
+#define MenuShow3_803E(P, A, VA, B, VB, C, VC) \
+    { \
+    J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
+    pane->VA(); \
+    u64 tag=*B; \
+    pane=(*(J2DPane**)(P+0x10))->search(tag); \
+    pane->VB(); \
+    tag=*C; \
+    (*(J2DPane**)(P+0x10))->search(tag)->VC(); \
+    }
+
+#define MenuShow4_803E(P, A, VA, B, VB, C, VC, D, VD) \
+    { \
+    J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
+    pane->VA(); \
+    u64 tag=*B; \
+    pane=(*(J2DPane**)(P+0x10))->search(tag); \
+    pane->VB(); \
+    tag=*C; \
+    pane=(*(J2DPane**)(P+0x10))->search(tag); \
+    pane->VC(); \
+    tag=*D; \
+    (*(J2DPane**)(P+0x10))->search(tag)->VD(); \
+    }
+
 #define MenuCursor803E(P, I, ROW, NORMAL, SELECTED, STATUS) \
     if(I<=*(s32*)(P+0x1bc)){ \
         if(*(s32*)(ROW+0x1c0)<3){ \
@@ -1456,15 +1481,16 @@ extern "C" void fn_803E6AB0(u8* p) {
                 } else {
                     u8* row2 = p;
                     u8* counter2 = p;
-                    for (k=0; k<4; k++, counter2+=2, normalBase++, selectedBase++, statusBase++, row2+=4) {
+                    s32 n;
+                    for (n=0; n<4; n++, counter2+=2, normalBase++, selectedBase++, statusBase++, row2+=4) {
                         if (*(s32*)(row2+0x1c0) != 4) {
-                            fn_804034D4(k, *(s32*)(row2+0x1f0));
-                            fn_80403494(k, *(s32*)(row2+0x200));
-                            fn_80403454(k, *(s32*)(row2+0x210));
+                            fn_804034D4(n, *(s32*)(row2+0x1f0));
+                            fn_80403494(n, *(s32*)(row2+0x200));
+                            fn_80403454(n, *(s32*)(row2+0x210));
                             *(s32*)(row2+0x1c0) = 4;
                             *(s16*)(counter2+0x254) = 1;
                             *(s32*)(row2+0x1e0) = 30;
-                            MenuCursor803E(p, k, row2, normalBase, selectedBase, statusBase);
+                            MenuCursor803E(p, n, row2, normalBase, selectedBase, statusBase);
                         }
                     }
                 }
