@@ -226,6 +226,11 @@ static inline bool TU2B3_isDemo(char* game) {
     return *(u8*)(game + 0x88) == 2;
 }
 
+static inline s32 TU2B3_getActorNum() {
+    char* mgr = fn_801F856C();
+    return *(s32*)(mgr + 0x1008);
+}
+
 static inline void TU2B3_startSound(char* this_, u32 id) {
     u32 soundId = id;
     (*(TU2B3_Sound**)(this_ + 0x230))->start(&soundId);
@@ -267,6 +272,7 @@ static inline void TU2B3_updateEmitters(char* p) {
 }
 extern "C" void fn_802B3AB8(char* this_) {
     u8 flag = 0;
+    s32 n;
     if ((*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(lbl_8053AAF8))) || *(u8*)(lbl_80529DEC + 0x240) != 0) {
         flag = 1;
     }
@@ -278,7 +284,8 @@ extern "C" void fn_802B3AB8(char* this_) {
     } else if (*(u8*)(this_ + 0x2d0) < *(u8*)(this_ + 0x2d1)) {
         (*(u8*)(this_ + 0x2d0))++;
     }
-    TU2B3_setByte(0x1ec, *(u8*)(this_ + 0x2d0));
+    n = *(u8*)(this_ + 0x2d0);
+    *(u8*)(fn_8016A3AC() + 0x1ec) = n;
 
     if (*(s32*)(this_ + 0x268) == 0) {
         if (*(u8*)(this_ + 0x2d2) != 0) {
@@ -287,7 +294,8 @@ extern "C" void fn_802B3AB8(char* this_) {
     } else if (*(u8*)(this_ + 0x2d2) < *(s32*)(this_ + 0x26c)) {
         (*(u8*)(this_ + 0x2d2))++;
     }
-    TU2B3_setByte(0x1ed, *(u8*)(this_ + 0x2d2));
+    n = *(u8*)(this_ + 0x2d2);
+    *(u8*)(fn_8016A3AC() + 0x1ed) = n;
 
     if (*(s32*)(this_ + 0x270) != 0) {
         TU2B3_setFlag(0x1c7);
@@ -314,7 +322,8 @@ extern "C" void fn_802B3AB8(char* this_) {
     } else if (*(u8*)(this_ + 0x2d3) < *(s32*)(this_ + 0x284)) {
         (*(u8*)(this_ + 0x2d3))++;
     }
-    TU2B3_setByte(0x1f1, *(u8*)(this_ + 0x2d3));
+    n = *(u8*)(this_ + 0x2d3);
+    *(u8*)(fn_8016A3AC() + 0x1f1) = n;
 
     if (*(s32*)(this_ + 0x28c) != 0) {
         f32 x = *(f32*)(this_ + 0xc);
@@ -347,7 +356,8 @@ extern "C" void fn_802B3AB8(char* this_) {
     } else if (*(u8*)(this_ + 0x2d4) < *(s32*)(this_ + 0x2b0)) {
         (*(u8*)(this_ + 0x2d4))++;
     }
-    TU2B3_setByte(0x1f0, *(u8*)(this_ + 0x2d4));
+    n = *(u8*)(this_ + 0x2d4);
+    *(u8*)(fn_8016A3AC() + 0x1f0) = n;
 
     if (*(s32*)(this_ + 0x2b4) != 0) {
         TU2B3_setFlag(0x1c6);
@@ -360,7 +370,8 @@ extern "C" void fn_802B3AB8(char* this_) {
     } else if (*(u8*)(this_ + 0x2d5) < *(s32*)(this_ + 0x2bc)) {
         (*(u8*)(this_ + 0x2d5))++;
     }
-    TU2B3_setByte(0x1ef, *(u8*)(this_ + 0x2d5));
+    n = *(u8*)(this_ + 0x2d5);
+    *(u8*)(fn_8016A3AC() + 0x1ef) = n;
 
     char* cam = *(char**)(lbl_8053AB10 + 0x24);
     *(f32*)(this_ + 0x254) = -*(f32*)(cam + 0x10);
@@ -514,7 +525,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         switch (*(s32*)(this_ + 0x240)) {
         case 11: {
             s32 found = 0;
-            s32 n = *(s32*)(fn_801F856C() + 0x1008);
+            n = *(s32*)(fn_801F856C() + 0x1008);
             for (s32 i = 0; i < n; i++) {
                 char* obj = *(char**)(fn_801F856C() + 8 + i * 4);
                 if (obj != NULL && *(u32*)(obj + 0x1a0) == 0x42504832) {
@@ -615,7 +626,10 @@ extern "C" void fn_802B3AB8(char* this_) {
     }
 
     if (*(s32*)(this_ + 0x288) != 0) {
-        *(JGeometry::TVec3f*)(this_ + 0xc) = *fn_8023E724(0);
+        JGeometry::TVec3f* pos = fn_8023E724(0);
+        *(f32*)(this_ + 0xc) = pos->x;
+        *(f32*)(this_ + 0x10) = pos->y;
+        *(f32*)(this_ + 0x14) = pos->z;
         if (*(s32*)(this_ + 0x288) != 1 || (*(s32*)(this_ + 0x288) == 1 && ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11() == 1))) {
             if (!flag) {
                 (*(s32*)(this_ + 0x24c))--;
@@ -626,7 +640,8 @@ extern "C" void fn_802B3AB8(char* this_) {
                     fn_8013CC50(*(u32*)(this_ + 4), this_ + 0x254, 0x488, 1, 0, 0, 0, 1, 1.0f);
                     *(s32*)(this_ + 0x24c) = fn_801CD664(0x97) + 50;
                     if (fn_802DEBF8()) {
-                        *(s32*)(this_ + 0x24c) += fn_801CD664(0xdd) + 80;
+                        s32 extra = fn_801CD664(0xdd) + 80;
+                        *(s32*)(this_ + 0x24c) += extra;
                     }
                 }
             }
@@ -634,7 +649,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     }
 
     switch (*(s32*)(this_ + 0x288)) {
-    case 0:
+    case 4:
         break;
     case 1:
         if ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11() == 1) {
