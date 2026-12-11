@@ -899,7 +899,6 @@ extern "C" void fn_80459674(u8* p) {
     JAISoundID message;
     JAISoundID copy;
     JAUSoundMgr* mgr;
-    s32 i;
     Unk80458408Obj* bank;
     if (p[0x6b]) --p[0x6b];
     if (p[0x7c]) {
@@ -931,24 +930,15 @@ extern "C" void fn_80459674(u8* p) {
     if (p[0x68] && *(s32*)(p+0x64)>=0) {
         if ((u32)*(s32*)(p+0x64)>=lbl_8053A25C) {
             if (p[4]==0) {
-                ((JAUSoundMgr*)*(void**)(p+0x30))->startSound(JAISoundID(*(u32*)(p+0x5c)),(JAISoundHandle*)(p+0x80),0);
+                JAISoundID id=*(u32*)(p+0x5c);
+                ((JAUSoundMgr*)*(void**)(p+0x30))->startSound(id,(JAISoundHandle*)(p+0x80),0);
                 fn_8045815C(p,p[0x8b]);
                 switch (*(s32*)(p+0x5c)) {
                 case 0x100001a:
                     if (*(Unk80458408Obj**)(p+0x80)) {
                         switch (*(s32*)(p+0x5c)) { case 0x100001a: break; default: goto soundStarted; }
                         bank=(*(Unk80458408Obj**)(p+0x80))->v4();
-                        if (bank) {
-                            volatile BOOL irq=OSDisableInterrupts();
-                            for (i=0;i<16;i++) {
-                                JASTrack* track=bank->v7(i);
-                                if (track) {
-                                    if (i==2 || i==7) track->mute(false);
-                                    else track->mute(true);
-                                }
-                            }
-                            OSRestoreInterrupts(irq);
-                        }
+                        if (bank) muteTracksForStart(bank);
                     }
                     break;
                 case 0x100000d: case 0x1000021: case 0x1000024:
