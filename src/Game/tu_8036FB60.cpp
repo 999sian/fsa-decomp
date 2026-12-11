@@ -275,6 +275,15 @@ extern "C" s32 fn_80370200(u8* self) {
     return result;
 }
 
+static inline void approachAxis(f32 cur, f32 target, f32* pos, f32* vel) {
+    if (fabs(cur - target) < fabs(*vel)) {
+        *vel = lbl_80542DC4;
+        *pos = target;
+    } else {
+        *pos += *vel;
+    }
+}
+
 extern "C" void fn_803703C8(void* self) {
     char* s = (char*)self;
     char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
@@ -349,20 +358,18 @@ extern "C" void fn_80370508(char* self)
 
 extern "C" void fn_803705A0(char* self)
 {
-    JGeometry::TVec3<f32> v;
-    JGeometry::TVec3<f32> off;
-    JGeometry::TVec3<f32> pos;
     fn_803703C8(self);
     if (*(float*)(self + 0x328) > lbl_80542E08) {
         *(float*)(self + 0x328) -= lbl_80542E04;
         if (*(float*)(self + 0x328) <= lbl_80542E08) {
             *(float*)(self + 0x328) = lbl_80542E08;
             int n = *(int*)(self + 0x23c) <= 0xb4 ? 3 : 2;
-            f32 zero = lbl_80542DC4;
-            pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
-            off.x = zero;
+            JGeometry::TVec3<f32> v;
+            JGeometry::TVec3<f32> off;
+            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0x324));
+            off.z = lbl_80542DC4;
+            off.x = lbl_80542DC4;
             off.y = lbl_80542DCC;
-            off.z = zero;
             pos -= off;
             v = pos;
             Actor_CreateByID(fn_801F856C(), 0x52555059, *(unsigned int*)(self + 4), &v, 0x30000 | (unsigned char)n, -1, -1);
@@ -1013,7 +1020,8 @@ extern "C" const f32 lbl_80542E38;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_80372400(char* self) {
     struct Tbl {
-        s32 ids[0x27];
+        s32 ids[1][4];
+        u8 pad[0x8c];
         char name0[0x14];
         char name1[1];
     };
@@ -1025,7 +1033,7 @@ extern "C" void fn_80372400(char* self) {
         JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
         for (i = 0; i < 4; i++) {
             JGeometry::setTVec3f((f32*)(self + 0x294 + i * 0xc), (f32*)(self + 0xc));
-            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
+            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[0][*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
         }
         if (*(u8*)(self + 0x399) == 0) {
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
