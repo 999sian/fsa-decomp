@@ -45,6 +45,7 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     void* mem;
     char* base;
     char* end;
+    char* result;
 
     if (align == 0) {
         align = 4;
@@ -80,16 +81,14 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     aligned = (align + (u32)(base + pad) - 1) & mask;
     remain = (u32)end - aligned;
     count = remain / unit;
-    {
-        char* result = (char*)mem;
-        if (result) {
-            result = fn_80085BBC((char*)mem, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
-        }
-        if (!result) {
-            free__7JKRHeapFPvP7JKRHeap(mem, 0);
-        }
-        return result;
+    result = (char*)mem;
+    if (result) {
+        result = fn_80085BBC((char*)mem, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
     }
+    if (!result) {
+        free__7JKRHeapFPvP7JKRHeap(mem, 0);
+    }
+    return result;
 }
 
 extern "C" void fn_80085B5C(char* p) {
@@ -228,8 +227,8 @@ extern "C" void fn_80085FF4(int param_1, s32 param_2, u32 param_3) {
     }
 }
 
-#pragma opt_propagation off
-#pragma opt_unroll_loops off
+#pragma optimize_for_size on
+#pragma opt_loop_invariants off
 extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
     s32 count;
     u32* p;
@@ -245,7 +244,7 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
     inRun = 0;
     runStart = -1;
     result = -1;
-    best = ~-(u32)(param_2 == 0) & 0xffff;
+    best = 0xffff & ~(-(s32)(param_2 == 0));
     base = *(u32**)(param_1 + 0x78);
     end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
 
@@ -253,7 +252,7 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
         word = (p != end) ? *p : 0xffffffff;
         if (word == 0) {
             if (!inRun) {
-                runStart = ((s32)p - (s32)base) / 4 * 32;
+                runStart = (p - base) * 32;
                 count = 0;
                 inRun = 1;
             }
@@ -262,7 +261,7 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
             for (bit = 0; bit < 32; bit++) {
                 if (!(word & (0x80000000U >> bit))) {
                     if (!inRun) {
-                        runStart = bit + ((s32)p - (s32)base) / 4 * 32;
+                        runStart = bit + (p - base) * 32;
                         count = 0;
                         inRun = 1;
                     }
@@ -270,21 +269,21 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
                 } else {
                     if (inRun) {
                         if (param_2 == 0) {
-                            if (best < count) {
-                                best = count;
+                            if (count > best) {
                                 result = runStart;
+                                best = count;
                             }
                         } else {
                             if (count == param_2) {
                                 return runStart;
                             }
-                            if (param_2 < count) {
+                            if (count > param_2) {
                                 if (*(u8*)(param_1 + 0x84) == 1) {
                                     return runStart;
                                 }
                                 if (count < best) {
-                                    best = count;
                                     result = runStart;
+                                    best = count;
                                 }
                             }
                         }
@@ -299,53 +298,61 @@ extern "C" s32 fn_8008603C(int param_1, u32 param_2) {
     }
     return result;
 }
-#pragma opt_propagation reset
+#pragma opt_loop_invariants reset
+#pragma optimize_for_size reset
 extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
-    u8 inRun = 0;
-    s32 runStart = -1;
-    s32 result = -1;
-    s32 best = 0xffff;
-    u32* base = *(u32**)(param_1 + 0x78);
-    u32* end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
+    s32 count;
     u32* p;
-    s32 count = 0;
+    u32* end;
+    u32* base;
+    s32 best;
+    s32 result;
+    s32 runStart;
+    u8 inRun;
+    u32 word;
     s32 bit;
 
+    inRun = 0;
+    runStart = -1;
+    result = -1;
+    best = 0xffff;
+    base = *(u32**)(param_1 + 0x78);
+    end = (u32*)((u8*)base + ((*(u32*)(param_1 + 0x70) + 0x1f) >> 3 & ~3));
+
     for (p = end - 1; p >= base - 1; p--) {
-        u32 word = (p != base - 1) ? *p : 0xffffffff;
+        word = (p != base - 1) ? *p : 0xffffffff;
         if (word == 0) {
             if (!inRun) {
-                runStart = ((s32)p - (s32)base) / 4 * 32 + 31;
+                runStart = (p - base) * 32 + 31;
                 count = 0;
                 inRun = 1;
             }
             count += 0x20;
         } else if (word != 0xffffffff || inRun) {
             for (bit = 31; bit >= 0; bit--) {
-                if (word & (0x80000000U >> bit)) {
-                    if (inRun) {
-                        if (count == param_2) {
-                            return runStart - count + 1;
-                        }
-                        if (param_2 < count) {
-                            if (*(u8*)(param_1 + 0x84) == 1) {
-                                return runStart - param_2 + 1;
-                            }
-                            if (count < best) {
-                                best = count;
-                                result = runStart;
-                            }
-                        }
-                        inRun = 0;
-                    }
-                } else {
+                if (!(word & (0x80000000U >> bit))) {
                     if (!inRun) {
-                        s32 wordOff = ((s32)p - (s32)base) / 4;
-                        runStart = bit + wordOff * 32;
+                        runStart = bit + (p - base) * 32;
                         count = 0;
                         inRun = 1;
                     }
                     count++;
+                } else {
+                    if (inRun) {
+                        if (count == param_2) {
+                            return runStart - count + 1;
+                        }
+                        if (count > param_2) {
+                            if (*(u8*)(param_1 + 0x84) == 1) {
+                                return runStart - param_2 + 1;
+                            }
+                            if (count < best) {
+                                result = runStart;
+                                best = count;
+                            }
+                        }
+                        inRun = 0;
+                    }
                 }
             }
         }
@@ -355,6 +362,7 @@ extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
     }
     return result - param_2 + 1;
 }
+#pragma opt_loop_invariants reset
 extern "C" void fn_800863C0(void* param_1) {
     extern u8 lbl_8053B770[8];
     s32 idx = fn_8008668C();
