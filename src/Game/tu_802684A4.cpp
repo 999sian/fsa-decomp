@@ -484,8 +484,7 @@ static inline bool sidePushed_69574(u8* p) {
 }
 static inline f32* roomOrigin_69574(s32 room) {
     u8* g = fn_802D6A9C();
-    if (room < 8) return (f32*)(g + 0xcc);
-    return (f32*)(g + 0xdc);
+    return room < 8 ? (f32*)(g + 0xcc) : (f32*)(g + 0xdc);
 }
 static inline u8 respawn_69574(u8* pl, s32 kind) {
     return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
