@@ -212,7 +212,8 @@ struct Goal {
     s32 mAnimFrame;                  // 0x250
     s32 mPlayer[4];                  // 0x254
     JGeometry::TVec3f mPlayerPos[4]; // 0x264
-    u8 pad294[0x2b4 - 0x294];
+    u8 pad294[0x2a4 - 0x294];
+    s32 unk2A4[4];                   // 0x2a4
     JPABaseEmitter* mIdleEmitA[4];   // 0x2b4
     JPABaseEmitter* mIdleEmitB[4];   // 0x2c4
     JPABaseEmitter* mRingEmitA[4];   // 0x2d4
