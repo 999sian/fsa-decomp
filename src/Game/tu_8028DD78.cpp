@@ -368,6 +368,31 @@ inline f32 rasnT8(u8* self) {
     return (*(u32*)(self + 0x90) >> 8) & 0x7f;
 }
 
+inline s32 rasnU1(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return -(s32)((*(u32*)(self + 0x90) & 0x7f0000) >> 16);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+#define RASN_U2(self) \
+    ((*(u32*)((self) + 0x90) & 0x8000) ? -(s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f) \
+                                       : (s32)((*(u32*)((self) + 0x90) & 0x7f00) >> 8))
+
+#define RASN_U3(p) (((p) & 0x800000) ? -(s32)(((p) >> 16) & 0x7f) : (s32)(((p) >> 16) & 0x7f))
+#define RASN_U4(p) (((p) & 0x8000) ? -(s32)(((p) >> 8) & 0x7f) : (s32)(((p) >> 8) & 0x7f))
+
+inline JGeometry::TVec2<f32> rasnAbove(const JGeometry::TVec3<f32>& pos) {
+    return JGeometry::TVec2<f32>(pos.x, pos.y - 384.0f);
+}
+
+inline JGeometry::TVec2<f32> rasnBelow(const JGeometry::TVec3<f32>& pos) {
+    JGeometry::TVec2<f32> pt;
+    pt.x = pos.x;
+    pt.y = 384.0f + pos.y;
+    return pt;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
