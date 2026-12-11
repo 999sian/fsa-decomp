@@ -1353,6 +1353,9 @@ static inline u8 isMode11_803066F0(u8* g) {
     u8 r = *(s32*)(g + 0x4c) == 11;
     return r;
 }
+static inline bool isMode11b_803066F0(u8* g) {
+    return *(s32*)(g + 0x4c) == 11;
+}
 
 extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
     if (str == NULL) {
@@ -1701,6 +1704,10 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
     for (s32 prio = 5; prio >= 0; prio--) {
         Ent_803066F0* e = (Ent_803066F0*)((u8*)lbl_80504A38 + idx * 0x280);
         for (s32 i = 0; i < 16; i++, e++) {
+            u8 d;
+            u8 b;
+            u8 a;
+            u32 c;
             if (e->f24 != 1 || e->prio != prio) {
                 continue;
             }
@@ -1708,8 +1715,8 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                 e->f25 = 1;
                 continue;
             }
-            s32 v = fn_8023D9B0(e->f10, pl) & 0x1ff;
-            u8 w = fn_8023D4F8(e->f10, pl);
+            u32 v = fn_8023D9B0(e->f10, pl) & 0x1ff;
+            u32 w = (u8)fn_8023D4F8(e->f10, pl);
             if (v == 0x180 || w == 0xe0) {
                 e->f25 = 1;
                 continue;
@@ -1722,11 +1729,11 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
                 big++;
             }
             count++;
-            out->hi = (u8)(v >> 8);
-            u32 c = e->f1c;
-            u8 a = e->f20;
-            u8 b = e->f21;
-            u8 d = e->f22;
+            out->hi = (u8)((s32)v >> 8);
+            d = e->f22;
+            b = e->f21;
+            a = e->f20;
+            c = e->f1c;
             out->b2 = v;
             out->b1 = w;
             out->f1c = c >> 8;
