@@ -503,6 +503,3 @@ extern "C" void fn_8033571C(char* p) {
     *(s32*)(p + 0xb8) = 1;
 }
 
-extern "C" void fn_80335858(void) {
-}
-
