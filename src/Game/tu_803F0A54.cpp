@@ -1286,6 +1286,45 @@ extern "C" void fn_803F59A0(u8* p) {
     }
 }
 
+extern "C" u32 fn_80309D6C(void*, s32, s32);
+extern "C" u32 fn_80309D48(void*, s32, s32);
+extern "C" void fn_804034D4(s32, s32);
+extern "C" void fn_80403494(s32, s32);
+extern "C" void fn_80403454(s32, s32);
+
+static inline void MenuCursor803F(u8* p, s32 i) {
+    u8* base = (u8*)lbl_80478A60;
+    if (i <= *(s32*)(p + 0x1ac) + 1) {
+        if (*(s32*)(p + 0x1b0 + i * 4) < 3) {
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->show();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
+        } else if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->show();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->show();
+        } else {
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->show();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->hide();
+            (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
+        }
+    } else {
+        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x958))[i])->hide();
+        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->hide();
+        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x998))[i])->hide();
+    }
+    s32 state = *(s32*)(p + 0x1b0 + i * 4);
+    if (state <= 3) {
+        f32 x = (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->getBounds()->i.x;
+        (*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x978))[i])->move(x, lbl_80543710[state]);
+    }
+}
+
+static inline bool MenuAllReady803F(u8* p) {
+    return *(s32*)(p + 0x1b0) == 4 && *(s32*)(p + 0x1b4) == 4 && *(s32*)(p + 0x1b8) == 4 &&
+           *(s32*)(p + 0x1bc) == 4;
+}
+
 extern "C" void fn_803F5A0C(u8* this_) {
 }
 
