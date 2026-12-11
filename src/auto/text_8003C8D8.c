@@ -344,15 +344,10 @@ static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
     *(f32*)(p + 0xc) = pos[2];
     for (i = 0; i < 1; i++) {
         if ((flags & (1 << i)) == 0) {
-            char* c = p + 0x1c + i * 0x24;
-            *(f32*)(c + 0x0) = *(f32*)&lbl_8053B2CC;
-            *(f32*)(c + 0x8) = *(f32*)&lbl_8053B2CC;
-            *(f32*)(c + 0x4) = *(f32*)&lbl_8053B2C8;
-            *(f32*)(c + 0xc) = *(f32*)&lbl_8053B2D4;
-            *(f32*)(c + 0x10) = *(f32*)&lbl_8053B2C8;
-            *(void**)(p + 0x18 + i * 4) = c;
+            JAIAudibleChannel_init(p + 0x1c);
+            *(void**)(p + 0x18) = p + 0x1c;
         } else {
-            *(void**)(p + 0x18 + i * 4) = 0;
+            *(void**)(p + 0x18) = 0;
         }
     }
 }
