@@ -580,6 +580,14 @@ extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 extern "C" s32 lbl_80539F08;
+class DMGF_ResMgr {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual s32 vf18(u32 type, const char* name);
+};
 extern "C" char lbl_80464A14[];
 extern void* lbl_8053AAF8;
 extern f32 lbl_8053C704;
