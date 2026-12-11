@@ -196,10 +196,13 @@ extern "C" u16 fn_8022461C(void* p, void* a);
 extern "C" u16 fn_80226850(void* p, void* a);
 extern "C" void fn_802A381C(void* a, void* b, void* c, s32 d);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
-struct Slk2MoveBits {
-    u32 pad : 29;
-    u32 move : 3;
-};
+static inline void slk2UpdateMove(u8* p, BOOL moving, u32 flags) {
+    if (!moving) {
+        fn_801CE32C(p);
+    } else if (!(flags & 2)) {
+        fn_801CE5D4(p);
+    }
+}
 static inline bool slk2IsMoving(u8* p) {
     return (*(u32*)(p + 0x230) & 7) != 0;
 }
@@ -216,9 +219,11 @@ extern "C" void fn_801C2A84(u8* this_) {
         *(f32*)(this_ + 0x44) = lbl_8053EE08;
         return;
     }
-    if (!slk2IsMoving(this_)) {
+    u32 flags = *(u32*)(this_ + 0x230);
+    BOOL moving = (flags & 7) != 0;
+    if (!moving) {
         fn_801CE32C(this_);
-    } else if (!(*(u32*)(this_ + 0x230) & 2)) {
+    } else if (moving && !(flags & 2)) {
         fn_801CE5D4(this_);
     }
     fn_80214CE4(this_ + 0x4ec);
@@ -250,7 +255,10 @@ extern "C" void fn_801C2BF4(void* this_) {
         *(f32*)(p + 0x44) += lbl_8053EFB8;
         return;
     }
-    f32 mul = *(f32*)(p + 0x254);
+    f32 mul;
+    f32 scale;
+    scale = *(f32*)(p + 0x254);
+    mul = scale;
     switch (state) {
     case 0x20:
         if (*(f32*)(p + 0x14) <= lbl_8053EE08) {
@@ -260,8 +268,10 @@ extern "C" void fn_801C2BF4(void* this_) {
         break;
     case 0x11: {
         s16 angle = *(s16*)(p + 0x33c);
-        *(f32*)(p + 0x3c) = sincosTable___5JMath[(u16)angle >> 5].sin * *(f32*)(p + 0x254);
-        *(f32*)(p + 0x40) = sincosTable___5JMath[(u16)angle >> 5].cos * *(f32*)(p + 0x254);
+        f32 s = sincosTable___5JMath[(u16)angle >> 5].sin;
+        f32 c = sincosTable___5JMath[(u16)angle >> 5].cos;
+        *(f32*)(p + 0x3c) = s * scale;
+        *(f32*)(p + 0x40) = c * *(f32*)(p + 0x254);
         break;
     }
     default:
@@ -278,8 +288,10 @@ extern "C" void fn_801C2BF4(void* this_) {
         }
         {
             s16 angle = *(s16*)(p + 0x33c);
-            *(f32*)(p + 0x3c) = sincosTable___5JMath[(u16)angle >> 5].sin * mul;
-            *(f32*)(p + 0x40) = sincosTable___5JMath[(u16)angle >> 5].cos * mul;
+            f32 s = sincosTable___5JMath[(u16)angle >> 5].sin;
+            f32 c = sincosTable___5JMath[(u16)angle >> 5].cos;
+            *(f32*)(p + 0x3c) = s * mul;
+            *(f32*)(p + 0x40) = c * mul;
         }
         break;
     }
