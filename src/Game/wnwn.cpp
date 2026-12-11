@@ -296,6 +296,9 @@ extern "C" u8 fn_801F2B20(void* this_, s32 a);
 static inline char* wnwnGetActor(s32 id) {
     return fn_801F666C(fn_801F856C(), id);
 }
+static inline s32 wnwnTargetId(char* this_) {
+    return WN_S32(0x254);
+}
 static inline s32 wnwnActorCount() {
     return ((WnwnActorList*)fn_801F856C())->count;
 }
@@ -565,11 +568,9 @@ extern "C" void fn_80184FC0(char* this_) {
             }
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x25c) == 0) {
-            s32 id;
             WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
-            id = WN_S32(0x254);
-            if (id >= 0) {
-                char* a = fn_801F666C(fn_801F856C(), id);
+            if (WN_S32(0x254) >= 0) {
+                char* a = wnwnGetActor(WN_S32(0x254));
                 if (WN_S32(4) == *(s32*)(a + 4)) {
                     WN_S32(0x258) = 1;
                     WN_S32(0x25c) = 0;
@@ -580,7 +581,7 @@ extern "C" void fn_80184FC0(char* this_) {
                     return;
                 }
             }
-            s32 count = ((WnwnActorList*)fn_801F856C())->count;
+            s32 count = wnwnActorCount();
             int i = 0;
             s32 found = 0;
             for (; i < count; i++) {
@@ -786,18 +787,15 @@ extern "C" void fn_80184FC0(char* this_) {
             f32 dy = w->trail[j - 1].y - w->trail2[j + 1].y;
             f32 rad = JMAAtan2Radian(-dx, -dy);
             s16 ang;
-            f32 cur;
             f32 target;
             rad *= 10430.378f;
             ang = (s16)rad;
-            cur = w->trail[j].x;
             target = WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x;
-            if ((f32)__fabs(cur - target) >= lbl_8053DF94) {
+            if (wnwnAbsDiff(w->trail[j].x, target) >= lbl_8053DF94) {
                 fn_801F71A4(&w->trail[j].x, target, lbl_8053DF4C, lbl_8053DF54);
             }
-            cur = w->trail[j].y;
             target = WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[j - 1].y;
-            if ((f32)__fabs(cur - target) >= lbl_8053DF94) {
+            if (wnwnAbsDiff(w->trail[j].y, target) >= lbl_8053DF94) {
                 fn_801F71A4(&w->trail[j].y, target, lbl_8053DF4C, lbl_8053DF54);
             }
             w->trail[j].z = w->trail2[j + 1].z * (lbl_8053DFC4 * (f32)j);
