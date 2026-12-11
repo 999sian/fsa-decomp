@@ -252,8 +252,11 @@ extern "C" void fn_8021DB24(char* p) {
     s32 flag;
     fn_801CE0A4(p);
     if (*(s32*)(p + 0x248) == 9) {
-        f32 t = *(f32*)(p + 0x14) - lbl_8053FD80;
-        f = t * lbl_8053FD84;
+        f32 x = *(f32*)(p + 0x14);
+        f32 base = lbl_8053FD80;
+        x -= base;
+        f = lbl_8053FD84;
+        f = x * f;
         if (f > lbl_8053FD5C) {
             f = lbl_8053FD5C;
         } else if (f < lbl_8053FD58) {
