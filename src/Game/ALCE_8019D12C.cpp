@@ -218,7 +218,7 @@ extern "C" void fn_8019D2AC(char* this_) {
                         }
                         words[0] = words[0] - 1;
                         if (words[0] <= 0) {
-                            base->flags[i] = 0;
+                            sFlags[i] = 0;
                             *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
                             fn_801F4694(actor);
                             detach__5ActorFv(actor);
