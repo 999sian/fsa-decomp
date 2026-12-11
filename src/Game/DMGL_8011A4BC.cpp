@@ -241,7 +241,6 @@ extern "C" void fn_8011AD50(void* param_1) {
     fn_801D1C18(p + 0x25c);
     fn_8011A4BC(param_1);
 }
-#pragma opt_common_subs reset
 extern "C" u32 lbl_80539F18;
 extern "C" void fn_8011AF9C(u8* param_1) {
     fn_8010DF98();
