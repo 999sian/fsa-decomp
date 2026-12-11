@@ -219,7 +219,7 @@ extern "C" void fn_80434724(char* this_) {
             (*(J2DScreen**)(this_ + 0x4))->search(0x507262613034ULL)->setAlpha(70);
             (*(J2DScreen**)(this_ + 0x4))->search(0x507262613031ULL)->setAlpha(70);
             (*(J2DScreen**)(this_ + 0x4))->search(0x507262613032ULL)->setAlpha(70);
-            *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613033)->getWidth() - *(f32*)(this_ + 0x50) * scale) * lbl_80543BC8;
+            *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613033)->getWidth() - *(f32*)(this_ + 0x50) * scale) * 0.5f;
             *(f32*)(this_ + 0x3c) = (*(J2DScreen**)(this_ + 0x4))->search(0x54713033)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54713032)->getBounds()->i.y;
             *(f32*)(this_ + 0x44) = (*(J2DScreen**)(this_ + 0x4))->search(0x54613033)->getBounds()->i.y - (*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getBounds()->i.y;
         }
