@@ -103,5 +103,3 @@ extern "C" void fn_80335D4C(void* this_) {
     p[0x248] = (*(u32*)(p + 0x90) >> 4) & 0xf;
 }
 
-void fn_80335E1C(void) {}
-
