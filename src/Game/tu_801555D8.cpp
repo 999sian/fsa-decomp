@@ -164,8 +164,41 @@ extern "C" void fn_801555D8(char* self) {
     }
 }
 
+class OctorokActor : public Actor {
+public:
+    virtual u8 v19();
+};
+
 extern "C" void fn_802D6A9C(void);
-extern "C" void fn_802DCD0C(void);
+extern "C" u8 fn_802DCD0C(void);
+extern "C" void fn_801583D4(void* thisObj, f32 x, f32 y, f32 z);
+extern "C" void fn_801583E4(f32* dst, const f32* src);
+extern "C" f32 fn_80154744(void);
+extern "C" f32 fn_80154378(f32);
+extern "C" void fn_80154590(void*, f32, f32, f32, f32);
+extern "C" s32 fn_801F2718(void*, u32);
+extern "C" u32 fn_80226998(void* p, s32 layer);
+extern "C" u8 fn_8022517C(void* p, s32 layer);
+extern "C" u8 fn_802DEB58(void);
+extern "C" s32 fn_801F7818(void* pool, u32 type, s32 room, char** out, s32 exceptId);
+extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
+extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
+extern "C" void fn_801F71A4(f32*, f32, f32, f32);
+extern "C" void fn_801F2B7C(void*, s32, s32, s32);
+extern "C" void fn_801F0E34(void*, s32, s32);
+extern "C" void* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" s32 fn_801F3D94(void*, s32);
+extern "C" u8 fn_801F2618(void*, s32, s32);
+extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
+extern "C" u8 fn_801F2FAC(void*);
+extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
+extern "C" u8 fn_8023F264(s32);
+extern "C" f32* fn_8023E724(s32);
+extern f32 lbl_8049FDA8[];
+extern f32 lbl_8053D398, lbl_8053D3A0, lbl_8053D3A8, lbl_8053D3AC, lbl_8053D3B0, lbl_8053D3B4;
+extern f32 lbl_8053D3B8, lbl_8053D3BC, lbl_8053D3C8, lbl_8053D3CC, lbl_8053D3D0, lbl_8053D3D4;
+extern f32 lbl_8053D3DC, lbl_8053D3E0, lbl_8053D3E4, lbl_8053D3E8, lbl_8053D3EC, lbl_8053D3F0;
+extern f32 lbl_8053D3F8, lbl_8053D400, lbl_8053D404;
 extern "C" void fn_80155B44(char* self) {
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {
