@@ -4,6 +4,7 @@
 #include "Game/ItemBase.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "JSystem/JGeometry/Vec.h"
 
 // from src/Game/fn_80178D24.cpp
 extern "C" void* fn_801F856C();
