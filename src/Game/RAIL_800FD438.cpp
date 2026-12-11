@@ -458,7 +458,7 @@ extern "C" u8 fn_800FD894(RailRing* ring, s32 id, u8* out, s32 max) {
     }
     u8 n = 0;
     for (u8 i = 0; i < ring->mSize; i++) {
-        if (id == railGetId(ring, i)) {
+        if (id == railNodeId(ring, i)) {
             if (max == n) {
                 OSPanic(lbl_80463A70, 0x1a3, lbl_80463A80);
             }
