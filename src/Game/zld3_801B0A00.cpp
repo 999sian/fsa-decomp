@@ -1,6 +1,7 @@
 // Game TU 801B0A00-801B27DC (ZLD3). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
+#include "JSystem/JGeometry/Vec.h"
 
 extern "C" s32 lbl_804A35A0[3];
 extern "C" void fn_801EE434(void* handle);
