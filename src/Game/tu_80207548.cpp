@@ -171,13 +171,6 @@ extern "C" s32 fn_801CD664(s32 n);
 extern char* lbl_8053AAF8;
 extern const u8 lbl_8053F8C8[4];
 
-#ifndef ENTRY_80207548
-struct Layout_80207548 {
-    u8 pad[0x2b0];
-    Entry_80207548 entries[4];
-};
-#endif
-
 extern "C" void fn_80207830(char* p, u16 idx, s32 a, s32 b, f32* pos, s32 c) {
     Layout_80207548* lo = (Layout_80207548*)p;
     if (lo->entries[idx].m04 != 0) {
