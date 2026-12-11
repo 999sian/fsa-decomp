@@ -310,7 +310,6 @@ extern "C" char lbl_80529DEC[];
 static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::TContentsColor& color) {
     window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
 }
-#pragma opt_strength_reduction off
 #pragma dont_inline on
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 lbl_8050EC80[];
