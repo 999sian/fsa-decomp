@@ -1083,48 +1083,22 @@ extern "C" void* lbl_8053AAF8;
 extern "C" void fn_800FD818(void* p, s32 n);
 extern "C" s32 fn_800FE25C(void* p, u8 n);
 extern "C" u8 fn_801C976C(char* this_) {
-    u8 pair[2];
-    u8 a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-    u8 b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    if (a < s[2]) {
-        s[3] = a;
-    }
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-    u8 c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    s32 a2 = a;
-    if ((u8)a2 < s[2]) {
-        s[3] = a;
-    }
-    u8* pc = &pair[1];
-    if (pc != 0) {
-        *pc = c;
-    }
-    u8* pb = &pair[0];
-    if (pb != 0) {
-        *pb = b;
-    }
-    f32 one = lbl_8053EEC8;
-    f32 thr = lbl_8053EED8;
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-    *seed = *seed * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*seed >> 9) | 0x3f800000;
-    f32 r = *(f32*)&bits - one;
-    s32 cur;
+    u8 prev;
+    u8 next;
+    getSlotNeighbours(this_, &prev, &next);
     u8 x;
-    if (r < thr) {
-        x = pair[0];
+    s32 cur;
+    if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_8053EED8) {
+        x = next;
         cur = *(s32*)(this_ + 4);
         if (cur != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), x)) {
-            x = pair[1];
+            x = prev;
         }
     } else {
-        x = pair[1];
+        x = prev;
         cur = *(s32*)(this_ + 4);
         if (cur != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), x)) {
-            x = pair[0];
+            x = next;
         }
     }
     return x;
