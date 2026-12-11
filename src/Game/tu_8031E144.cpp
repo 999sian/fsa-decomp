@@ -341,22 +341,20 @@ extern "C" void fn_8031EB28(Actor* p) {
     if ((u8)p->v11()) {
         p->detach();
     } else {
-        f32 v = lbl_80541A44;
+        f32 x;
+        f32 b;
+        f32 a;
+        f32 y;
         *(f32*)(c + 0x234) = lbl_80541A40;
+        a = lbl_80541A44;
         p->field_3C.x = lbl_80541A20;
+        b = lbl_80541A48;
         p->field_3C.y = lbl_80541A20;
+        x = lbl_80541A4C;
         p->field_3C.z = lbl_80541A20;
-        *(f32*)(c + 0x80) = v;
-        *(f32*)(c + 0x84) = v;
-        f32 w = lbl_80541A48;
-        *(f32*)(c + 0x88) = w;
-        *(f32*)(c + 0x8c) = w;
-        f32 x = lbl_80541A4C;
-        *(f32*)(c + 0x60) = x;
-        *(f32*)(c + 0x64) = x;
-        f32 y = lbl_80541A50;
-        *(f32*)(c + 0x68) = y;
-        *(f32*)(c + 0x6c) = y;
+        y = lbl_80541A50;
+        ((JGeometry::TBox2<f32>*)(c + 0x80))->set(a, a, b, b);
+        ((JGeometry::TBox2<f32>*)(c + 0x60))->set(x, x, y, y);
         if (((u8*)lbl_8053AAF8)[0x7f] == 0) {
             p->detach();
         }
