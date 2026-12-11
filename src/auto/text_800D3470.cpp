@@ -2801,23 +2801,29 @@ extern "C" void fn_800DD504(u8* this_, const Mtx mtx) {
     int i;
     for (i = 0; i < 8; i++) {
         if (*(void**)(tex + 0x38) != NULL) {
-            u8 type = *((u8*)*(void**)(tex + 0x38) + 1) & 0x3f;
+            u32 type = *((u8*)*(void**)(tex + 0x38) + 1) & 0x3f;
             *(u16*)(stage + 0xc) = stage[0xa];
             switch (type) {
-            case 0:
+            case 1:
+            case 6:
+            case 7:
                 (*(J3DTexMtx**)(tex + 0x38))->calc(j3dDefaultMtx);
                 break;
-            case 1:
+            case 2:
+            case 8:
                 if ((j3dSys.mFlags & 4) == 0) {
                     (*(J3DTexMtx**)(tex + 0x38))->calc(mtx);
                 } else {
                     (*(J3DTexMtx**)(tex + 0x38))->calc(j3dDefaultMtx);
                 }
                 break;
-            case 2:
+            case 3:
+            case 9:
                 (*(J3DTexMtx**)(tex + 0x38))->calc(j3dDefaultMtx);
                 break;
-            case 3:
+            case 5:
+            case 10:
+            case 11:
                 if ((j3dSys.mFlags & 8) == 0) {
                     Mtx m;
                     PSMTXCopy(mtx, m);
