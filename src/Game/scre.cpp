@@ -39,6 +39,9 @@ extern const u8 lbl_80543184[4];
 static inline void screRupyInner(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
     add__7RupyNumFUcifQ28JUtility6TColor(lbl_8053AF50, n, (int)&pos, lbl_8054318C, color);
 }
+static inline JUtility::TColor screColor(s32 type) {
+    return JUtility::TColor(lbl_8054317C[type], lbl_80543180[type], lbl_80543184[type], 0xff);
+}
 static inline void screRupy(int n, const JGeometry::TVec3f pos, const JUtility::TColor color) {
     screRupyInner(n, pos, color);
 }
@@ -68,33 +71,43 @@ extern "C" void* fn_80391CE4(void* this_, s16 freeFlag) {
 extern "C" void fn_80391D44(void* this_) {
     u8* p = (u8*)this_;
     s32 n = fn_8023BC38(*(s32*)(p + 0x238)) / 60 + 1;
+    JGeometry::TVec3f pos;
     if (n < 10) {
-        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
+        pos.x = *(f32*)(p + 0xc);
+        pos.y = *(f32*)(p + 0x10);
+        pos.z = *(f32*)(p + 0x14);
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
             u8 b = lbl_80543184[type];
             u8 r = lbl_8054317C[type];
             u8 g = lbl_80543180[type];
-            screAdd(n, pos, JUtility::TColor(r, g, b, 0xff));
+            JUtility::TColor color(r, g, b, 0xff);
+            screRupy(n, pos, color);
         }
     } else {
-        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
+        pos.x = *(f32*)(p + 0xc);
+        pos.y = *(f32*)(p + 0x10);
+        pos.z = *(f32*)(p + 0x14);
         pos.x -= lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
             u8 b = lbl_80543184[type];
             u8 r = lbl_8054317C[type];
             u8 g = lbl_80543180[type];
-            screAdd(1, pos, JUtility::TColor(r, g, b, 0xff));
+            JUtility::TColor color(r, g, b, 0xff);
+            screRupy(1, pos, color);
         }
-        pos = *(JGeometry::TVec3f*)(p + 0xc);
+        pos.x = *(f32*)(p + 0xc);
+        pos.y = *(f32*)(p + 0x10);
+        pos.z = *(f32*)(p + 0x14);
         pos.x += lbl_80543190;
         if (*(s32*)(p + 4) < 8) {
             s32 type = *(s32*)(p + 0x238);
             u8 b = lbl_80543184[type];
             u8 r = lbl_8054317C[type];
             u8 g = lbl_80543180[type];
-            screAdd(0, pos, JUtility::TColor(r, g, b, 0xff));
+            JUtility::TColor color(r, g, b, 0xff);
+            screRupy(0, pos, color);
         }
     }
 }
