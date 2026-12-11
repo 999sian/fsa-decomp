@@ -385,28 +385,29 @@ extern "C" void fn_80161F20(char* this_) {
 }
 
 extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
-    if (*(s32*)(this_ + 0x2ec) != arg) {
-        if (*(s32*)(this_ + 0x2ec) < 0) {
-            ((JUtility::TColor*)(this_ + 0x2f4))[0].set(((GXColor(*)[3])lbl_804661E0)[arg][0]);
-            ((JUtility::TColor*)(this_ + 0x2f4))[1].set(((GXColor(*)[3])lbl_804661E0)[arg][1]);
-            ((JUtility::TColor*)(this_ + 0x2f4))[2].set(((GXColor(*)[3])lbl_804661E0)[arg][2]);
+    BpohActor* self = (BpohActor*)this_;
+    if (self->mCurColor != arg) {
+        if (self->mCurColor < 0) {
+            self->mColors[0].set(*(const GXColor*)(lbl_804661E0 + arg * 12));
+            self->mColors[1].set(((const BpohColorSet*)lbl_804661E0)[arg].c[1]);
+            self->mColors[2].set(((const BpohColorSet*)lbl_804661E0)[arg].c[2]);
         }
-        *(s32*)(this_ + 0x2ec) = arg;
-        if (*(s32*)(this_ + 0x2f0) < 0) {
-            *(s32*)(this_ + 0x2f0) = 0;
+        self->mCurColor = arg;
+        if (self->mFadeTimer < 0) {
+            self->mFadeTimer = 0;
         } else {
-            *(s32*)(this_ + 0x2f0) = param3;
+            self->mFadeTimer = param3;
         }
-    } else if (*(s32*)(this_ + 0x2f0) > 0) {
-        f32 a = 1.0f / *(s32*)(this_ + 0x2f0);
+    } else if (self->mFadeTimer > 0) {
+        f32 a = 1.0f / self->mFadeTimer;
         f32 b = 1.0f - a;
         for (s32 i = 0; i < 3; i++) {
-            ((JUtility::TColor*)(this_ + 0x2f4))[i].r = ((JUtility::TColor*)(this_ + 0x2f4))[i].r * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].r;
-            ((JUtility::TColor*)(this_ + 0x2f4))[i].g = ((JUtility::TColor*)(this_ + 0x2f4))[i].g * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].g;
-            ((JUtility::TColor*)(this_ + 0x2f4))[i].b = ((JUtility::TColor*)(this_ + 0x2f4))[i].b * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].b;
-            ((JUtility::TColor*)(this_ + 0x2f4))[i].a = ((JUtility::TColor*)(this_ + 0x2f4))[i].a * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].a;
+            self->mColors[i].r = (f32)self->mColors[i].r * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].r;
+            self->mColors[i].g = (f32)self->mColors[i].g * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].g;
+            self->mColors[i].b = (f32)self->mColors[i].b * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].b;
+            self->mColors[i].a = (f32)self->mColors[i].a * b + a * (f32)((const BpohColorSet*)lbl_804661E0)[self->mCurColor].c[i].a;
         }
-        *(s32*)(this_ + 0x2f0) -= 1;
+        self->mFadeTimer--;
     }
 }
 
