@@ -1688,6 +1688,10 @@ static inline void tu80134Update(char* this_) {
     *(s32*)(lbl_8053AAF8 + 0xb4) = *(s32*)(lbl_8053AAF8 + 0xb4) * 0x19660d + 0x3c6ef35f;
 }
 
+extern "C" void fn_80137300(char* this_) {
+    tu80134Update(this_);
+}
+
 extern "C" s32 fn_80138A30(void) {
     s32 n = 0;
     for (int i = 0; i < 4; i++) {
