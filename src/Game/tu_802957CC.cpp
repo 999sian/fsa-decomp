@@ -772,14 +772,12 @@ static inline void saveHouseGrid(char* self) {
     gridBase.y += 8.0f;
     gridBase.z = 0.0f;
     JGeometry::TVec3f grid(gridBase);
-    s32 i;
-    s32 j;
+    char* row;
+    s32 i, j;
     char* col;
-    char* row = self;
-    for (i = 0; i < 6; i++, row += 0xc) {
+    for (i = 0, row = self; i < 6; i++, row += 0xc) {
         grid.y = gridBase.y;
-        col = row;
-        for (j = 0; j < 6; j++, col += 2) {
+        for (j = 0, col = row; j < 6; j++, col += 2) {
             *(u16*)(col + 0x320) = fn_80226850(&grid, 1);
             *(u16*)(col + 0x368) = fn_80226850(&grid, 0);
             if (*(u8*)(self + 0x2b5) == 0) {
