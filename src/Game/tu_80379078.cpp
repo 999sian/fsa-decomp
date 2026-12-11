@@ -214,7 +214,5 @@ extern "C" void fn_80379584(Actor* param_1) {
     }
 }
 
-extern "C" void fn_8037964C(void) {
-    // the per-TU __sinit chain: the pool constructors and __register_global_object calls
-}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
