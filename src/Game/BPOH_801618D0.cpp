@@ -384,8 +384,6 @@ extern "C" void fn_80161F20(char* this_) {
     }
 }
 
-extern u8 lbl_804661E0[];
-extern const float lbl_8053D6C4;
 extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
     if (*(s32*)(this_ + 0x2ec) != arg) {
         if (*(s32*)(this_ + 0x2ec) < 0) {
