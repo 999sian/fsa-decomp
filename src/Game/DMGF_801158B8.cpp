@@ -175,8 +175,7 @@ static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeome
             out->sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *v);
             out->z = 0.0f;
             out->normalize();
-            f32 s = __fsel(d - m, m, d);
-            out->scale(s);
+            out->scale(__fsels(d - m, m, d));
         }
     }
 }
