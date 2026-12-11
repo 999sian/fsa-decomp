@@ -210,6 +210,12 @@ static inline f32 hinoRandom() {
     return lbl_8053AAF8->rnd.get_ufloat_1();
 }
 
+struct HinoGameRandom {
+    u8 pad[0xb4];
+    JMath::TRandom_fast_ rnd;
+};
+#define HINO_RANDOM() (((HinoGameRandom*)lbl_8053AAF8)->rnd.get_ufloat_1())
+
 static inline s16 hinoDirAngle(s32 dir) {
     return (u16)(dir << 15);
 }
@@ -253,10 +259,10 @@ static inline bool hinoThrowGrabbed(HinoActor* self) {
 }
 
 extern "C" void fn_8014DD14(HinoActor* self) {
-    JGeometry::TVec3f pos = self->mPos;
+    JGeometry::TVec3f pos;
     JGeometry::TVec3f vel;
-    s32 dir = 0;
-    f32 dist = 0.0f;
+    s32 dir;
+    f32 dist;
     s32 id;
     u8 touched;
     u8 hit;
@@ -264,9 +270,12 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     s32 dead;
     s32 base;
 
+    pos = self->mPos;
+    dir = 0;
+    dist = 0.0f;
     if (self->mSpawnParam == 1) {
-        if (self->mPos.z > dist) {
-            if (dist != self->mVel.z) {
+        if (self->mPos.z > 0.0f) {
+            if (0.0f != self->mVel.z) {
                 self->mVel.z -= lbl_8053D1D0;
                 if (self->mVel.z < lbl_8053D1D8) {
                     self->mVel.z = lbl_8053D1D8;
@@ -275,10 +284,10 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             }
             return;
         }
-        self->mPos.z = dist;
-        self->mVel.z = dist;
-        self->mVel.y = dist;
-        self->mVel.x = dist;
+        self->mPos.z = 0.0f;
+        self->mVel.z = 0.0f;
+        self->mVel.y = 0.0f;
+        self->mVel.x = 0.0f;
         self->mFieldB0 = 0x9042012;
         self->mSpawnParam = 0;
     }
@@ -435,7 +444,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mAnim != 0x1c && self->mAnim != 0x1d) {
             if ((self->mTimer3 == 0 && dir == self->mDir && dist < lbl_8053D204) || self->mField258 != 0) {
                 self->mField258 = 0;
-                if (dist > lbl_8053D208 && lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D1DC) {
+                if (dist > lbl_8053D208 && hinoRandom() < lbl_8053D1DC) {
                     self->mCount = 0;
                     self->mState = 6;
                 } else {
@@ -556,8 +565,8 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                 if (rock != 0) {
                     s32 ang = fn_801F6874(self->mDir);
                     f32 speed;
-                    speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
-                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
+                    speed = lbl_8053D20C + lbl_8053D20C * hinoRandom();
+                    ang += (s32)(lbl_8053D224 - lbl_8053D228 * hinoRandom());
                     vel.x = speed * JMath::sincosTable_.sinShort(ang);
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
                     vel.z = 3.0f;
