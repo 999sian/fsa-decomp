@@ -113,6 +113,29 @@ struct DoorVec3 {
     f32 x, y, z;
 };
 
+struct Door {
+    void* vtable;                  // 0x000
+    s32 room;                      // 0x004
+    u8 pad008[0x4];
+    JGeometry::TVec3<f32> pos;     // 0x00c
+    u8 pad018[0x11c - 0x18];
+    u8 unk11c;                     // 0x11c
+    u8 pad11d[0x230 - 0x11d];
+    s32 state;                     // 0x230
+    s32 type;                      // 0x234
+    s32 dir;                       // 0x238
+    s32 size;                      // 0x23c
+    s32 locked;                    // 0x240
+    s32 tile;                      // 0x244
+    s32 player;                    // 0x248
+    s32 unk24c;                    // 0x24c
+    s32 wait;                      // 0x250
+    s32 timer;                     // 0x254
+    JGeometry::TVec3<f32> base;    // 0x258
+    JGeometry::TVec2<f32> org;     // 0x264
+    JGeometry::TBox2<f32> box;     // 0x26c
+};
+
 typedef u16 DoorTiles2[4][2];
 typedef u16 DoorTiles4[4][4];
 typedef u16 DoorTiles6[4][6];
