@@ -432,6 +432,38 @@ inline void actorBob10(Actor* p) {
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
+inline void actorBob11(Actor* p) {
+    u8* self = (u8*)p;
+    f32 amp;
+    f32 step;
+    if (*(s32*)(self + 0x230) == 4) {
+        amp = lbl_805419E0;
+        step = lbl_805419EC;
+        *(s32*)(self + 0x26c) = (actorRandomInt(lbl_805419E8) + 0x500) + *(s32*)(self + 0x26c);
+    } else {
+        amp = lbl_805419F4;
+        step = lbl_805419C0;
+        *(s32*)(self + 0x26c) = (actorRandomInt(lbl_805419F0) + 0x200) + *(s32*)(self + 0x26c);
+    }
+    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+}
+
+inline void actorBob12(Actor* p) {
+    u8* self = (u8*)p;
+    f32 amp;
+    f32 step;
+    if (*(s32*)(self + 0x230) == 4) {
+        amp = lbl_805419E0;
+        step = lbl_805419EC;
+        *(s32*)(self + 0x26c) = (0x500 + actorRandomInt(lbl_805419E8)) + *(s32*)(self + 0x26c);
+    } else {
+        amp = lbl_805419F4;
+        step = lbl_805419C0;
+        *(s32*)(self + 0x26c) = (0x200 + actorRandomInt(lbl_805419F0)) + *(s32*)(self + 0x26c);
+    }
+    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
+}
+
 inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
     bool equal = false;
     f32 d = a - b;
@@ -474,6 +506,7 @@ extern "C" void fn_8031C598(Actor* p) {
     bool found;
     s32 i;
     s32 hit;
+    s32 j;
     u16 ang;
     s32 a2c;
     s32 a28;
@@ -556,11 +589,11 @@ extern "C" void fn_8031C598(Actor* p) {
         hit = fn_8023AF14(&box, *(s32*)(self + 4), 0, *(f32*)(self + 0x14));
         fn_801EEC98(p, *(void**)(self + 0x198), &ang, &a28, &dist, &a2c, 0, 0);
         if (hit < 0) {
-            for (i = 0; i < 4; i++) {
-                if (fn_80230188(i) || fn_8023EA28(i)) continue;
-                if (fn_8023B9CC(i, &box, *(s32*)(self + 4), &old2, 1) == 1 ||
-                    fn_8023B848(i, &box, *(s32*)(self + 4), &old2) == 1) {
-                    hit = i;
+            for (j = 0; j < 4; j++) {
+                if (fn_80230188(j) || fn_8023EA28(j)) continue;
+                if (fn_8023B9CC(j, &box, *(s32*)(self + 4), &old2, 1) == 1 ||
+                    fn_8023B848(j, &box, *(s32*)(self + 4), &old2) == 1) {
+                    hit = j;
                     break;
                 }
             }
@@ -644,7 +677,7 @@ extern "C" void fn_8031C598(Actor* p) {
             break;
         }
         case 3:
-            actorBob7(p);
+            actorBob10(p);
             if (dist < lbl_805419DC) {
                 *(s32*)(self + 0x244) = 0;
                 *(s32*)(self + 0x230) = 4;
@@ -659,7 +692,7 @@ extern "C" void fn_8031C598(Actor* p) {
             fn_801F2618(p, 0, 0);
             break;
         case 4:
-            actorBob8(p);
+            actorBob10(p);
             if (*(f32*)(self + 0x14) <= lbl_805419B8 && *(f32*)(self + 0x44) <= lbl_805419B8) {
                 if (actorRoomMode(*(s32*)(self + 4)) == 0) {
                     if (*(u16*)(self + 0x94) == 1) {
