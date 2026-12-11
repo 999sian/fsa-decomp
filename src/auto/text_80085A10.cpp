@@ -35,7 +35,6 @@ extern "C" char* alloc__7JKRHeapFUliP7JKRHeap(u32 size, int align, void* heap);
 extern "C" u32 getMaxAllocatableSize__7JKRHeapFi(void* heap, int align);
 extern "C" void* sRootHeap__7JKRHeap;
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5) {
-    char* result;
     u32 mask;
     u32 unit;
     u32 n;
@@ -46,6 +45,7 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     char* p;
     char* base;
     char* end;
+    char* result;
 
     if (align == 0) {
         align = 4;
@@ -65,7 +65,7 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     if (size < 0x88) {
         return 0;
     }
-    p = alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
+    p = (char*)(void*)alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
     if (p == 0) {
         return 0;
     }
@@ -380,6 +380,7 @@ extern u8 lbl_8053B770[8];
 #pragma push
 #pragma opt_unroll_loops on
 extern "C" void fn_80086438(u8* param_1) {
+    extern u8 lbl_8053B770[8];
     u8* data = *(u8**)(param_1 + 0x78);
     s32 i;
     for (i = 0; i < *(s32*)(param_1 + 0x70) / 8; i++) {
@@ -388,7 +389,7 @@ extern "C" void fn_80086438(u8* param_1) {
     if (*(s32*)(param_1 + 0x70) & 7) {
         *data = 0;
         for (i = *(s32*)(param_1 + 0x70) & 7; i < 8; i++) {
-            *data |= ((const u8*)lbl_8053B770)[i];
+            *data |= lbl_8053B770[i];
         }
         data++;
     }
@@ -398,6 +399,7 @@ extern "C" void fn_80086438(u8* param_1) {
     *(s32*)(param_1 + 0x80) = *(s32*)(param_1 + 0x6c) * *(s32*)(param_1 + 0x70);
 }
 #pragma pop
+extern u8 lbl_8053B770[8];
 extern "C" void fn_8008657C() {
 }
 
