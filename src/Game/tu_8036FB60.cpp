@@ -64,7 +64,7 @@ extern "C" unsigned char __vt__4FGAL[];
 extern void* lbl_8053AF80;
 extern const float lbl_80542E00;
 extern const float lbl_80542E04;
-extern float lbl_80542E08;
+extern const float lbl_80542E08;
 extern const float lbl_80542DC4;
 extern float lbl_80542DCC;
 extern "C" void* fn_801F856C(void);
@@ -349,20 +349,21 @@ extern "C" void fn_80370508(char* self)
 
 extern "C" void fn_803705A0(char* self)
 {
+    JGeometry::TVec3<f32> v;
+    JGeometry::TVec3<f32> off;
+    JGeometry::TVec3<f32> pos;
     fn_803703C8(self);
     if (*(float*)(self + 0x328) > lbl_80542E08) {
         *(float*)(self + 0x328) -= lbl_80542E04;
         if (*(float*)(self + 0x328) <= lbl_80542E08) {
             *(float*)(self + 0x328) = lbl_80542E08;
-            int k = *(int*)(self + 0x23c);
-            int n = (k < 0) + ((unsigned)k <= 0xb4) + 2;
-            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
-            JGeometry::TVec3<f32> off;
+            int n = (*(int*)(self + 0x23c) <= 0xb4) + 2;
+            pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
             off.x = lbl_80542DC4;
             off.y = lbl_80542DCC;
             off.z = lbl_80542DC4;
             pos.sub(off);
-            JGeometry::TVec3<f32> v = pos;
+            v = pos;
             Actor_CreateByID(fn_801F856C(), 0x52555059, *(unsigned int*)(self + 4), &v, 0x30000 | (unsigned char)n, -1, -1);
             *(int*)(self + 0x240) = 30;
             *(int*)(self + 0x230) = 10;
