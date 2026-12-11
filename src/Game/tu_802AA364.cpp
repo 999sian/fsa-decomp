@@ -206,6 +206,5 @@ extern "C" void fn_802AA868(void* self) {
     }
 }
 
-extern "C" void fn_802AA9D8(void) {
-}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
