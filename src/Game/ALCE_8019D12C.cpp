@@ -102,10 +102,14 @@ extern "C" void fn_8019D12C(char* this_) {
     }
     switch (*(s32*)(this_ + 0x238)) {
     case 0:
-        if (*(s32*)(this_ + 0x230) == 0 && ((VActor*)this_)->v11()) {
-            fn_801F0D20(this_, 0x42);
-            fn_8019DC5C(this_);
-            *(u8*)(this_ + 0x11c) = 0;
+        switch (*(s32*)(this_ + 0x230)) {
+        case 0:
+            if (((VActor*)this_)->v11()) {
+                fn_801F0D20(this_, 0x42);
+                fn_8019DC5C(this_);
+                *(u8*)(this_ + 0x11c) = 0;
+            }
+            break;
         }
         break;
     case 1:
@@ -116,16 +120,10 @@ extern "C" void fn_8019D12C(char* this_) {
         fn_8019D2AC(this_);
         break;
     }
-    if (*(s32*)(this_ + 0x23c) > 0) {
-        *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x23c) - 1;
-    }
-    if (*(s32*)(this_ + 0x240) > 0) {
-        *(s32*)(this_ + 0x240) = *(s32*)(this_ + 0x240) - 1;
-    }
-    s32* sub = (s32*)(this_ + 8);
-    s32* w = (s32*)this_;
-    if (w[0x244 / 4] > 0) {
-        sub[0x23c / 4] = w[0x244 / 4] - 1;
+    for (s32 i = 0; i < 3; i++) {
+        if (*(s32*)(this_ + 0x23c + i * 4) > 0) {
+            *(s32*)(this_ + 0x23c + i * 4) -= 1;
+        }
     }
 }
 
