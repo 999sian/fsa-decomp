@@ -3,6 +3,7 @@
 #include "types.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JUtility/TColor.h"
+#include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
 #include "Game/TlwpDrawParam.h"
 
