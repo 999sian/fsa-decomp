@@ -375,13 +375,9 @@ extern "C" void fn_8014821C(char* this_) {
             *(s32*)(this_ + 0x238) = 0;
             *(s32*)(this_ + 0x240) = 300;
             *(s32*)(this_ + 0x250) = 300;
-            i = 0;
-            a = this_;
-            do {
-                fn_8013CB44(*(JPABaseEmitter**)(a + 0x7c0), this_ + 0x314, 0, 0, 1);
-                i++;
-                a += 4;
-            } while (i < 2);
+            for (i = 0; i < 2; i++) {
+                fn_8013CB44(((DgtlObj*)this_)->eff[i], this_ + 0x314, 0, 0, 1);
+            }
             *(u16*)(this_ + 0x284) += 0x1000;
             *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
             *(u16*)(this_ + 0x286) = *(u16*)(this_ + 0x284);
