@@ -1168,11 +1168,11 @@ static inline s32 tu80134FindPlayer() {
 
 static inline s32 tu80134GetMode() { return *(s32*)(lbl_8053AAF8 + 0x4c); }
 
-static inline u8 tu80134IsMenuModeA(s32 m) {
+static inline bool tu80134IsMenuModeA(s32 m) {
     return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 0xb;
 }
 
-static inline u8 tu80134IsMenuModeB(s32 m) {
+static inline bool tu80134IsMenuModeB(s32 m) {
     return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 0xb || m == 0xc;
 }
 
