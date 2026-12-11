@@ -806,9 +806,18 @@ static inline bool houseLeadsTo(char* self, s32 i) {
     return dest == fn_8023DE58(i);
 }
 
+static inline bool houseNear(f32 a, f32 b, f32 eps) {
+    bool near = false;
+    f32 d = a - b;
+    if (-eps <= d && d <= eps) {
+        near = true;
+    }
+    return near;
+}
+
 static inline bool houseSameXY(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b, f32 eps) {
     bool same = false;
-    if (JGeometry::TUtil<f32>::epsilonEquals(a.x, b.x, eps) && JGeometry::TUtil<f32>::epsilonEquals(a.y, b.y, eps)) {
+    if (houseNear(a.x, b.x, eps) && houseNear(a.y, b.y, eps)) {
         same = true;
     }
     return same;
