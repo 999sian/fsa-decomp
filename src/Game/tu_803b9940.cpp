@@ -570,7 +570,6 @@ extern "C" void OSInitCond(void* cond);
 extern "C" s32 OSGetThreadPriority(void* thread);
 extern "C" int OSCreateThread(void* thread, s32 (*func)(void), void* param, void* stack, u32 stackSize, s32 prio, u16 attr);
 extern "C" s32 OSResumeThread(void* thread);
-extern u8 lbl_80510E60[0x1000];
 extern u8 lbl_80511E60[0x320];
 
 extern "C" void fn_803BA980(char* this_) {
