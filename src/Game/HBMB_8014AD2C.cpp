@@ -2,6 +2,7 @@
 #include <math.h>
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
+#include "JSystem/JMath/JMath.h"
 
 extern "C" f32 lbl_8053D128;
 extern "C" f32 lbl_8053D12C;
