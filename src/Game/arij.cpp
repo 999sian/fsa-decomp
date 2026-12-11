@@ -293,6 +293,17 @@ struct ArijDrawParam {
     s32 m64;
     s32 m68;
 };
+static inline void arijSetScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z, f32 zero) {
+    m[0][0] = x;
+    m[0][1] = zero;
+    m[0][2] = zero;
+    m[1][0] = zero;
+    m[1][1] = y;
+    m[1][2] = zero;
+    m[2][0] = zero;
+    m[2][1] = zero;
+    m[2][2] = z;
+}
 struct ArijResMgr {
     virtual void v0();
     virtual void v1();
