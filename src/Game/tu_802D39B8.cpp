@@ -89,6 +89,21 @@ static inline bool roomPositionEquals(JGeometry::TVec2<f32>& a, JGeometry::TVec2
     return same;
 }
 
+static inline bool roomPositionNear(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
+    bool same = false;
+    bool equal = false;
+    f32 eps = 32.0f * FLT_EPSILON;
+    f32 dx = a.x - b.x;
+    if (-eps <= dx && dx <= eps) equal = true;
+    if (equal) {
+        equal = false;
+        f32 dy = a.y - b.y;
+        if (-eps <= dy && dy <= eps) equal = true;
+        if (equal) same = true;
+    }
+    return same;
+}
+
 extern char* lbl_8053AAF8;
 inline RoomArrays* roomArrays() {
     return *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
@@ -1209,66 +1224,34 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 extern f32 lbl_80541120;
 extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
-        if (roomArrays()->owners13188[i] == id) {
-            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
-                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13128[i] = -1;
-                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
-                roomArrays()->owners13188[i] = -1;
-                return;
-            }
+        if (id == roomArrays()->owners13188[i] && roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
+            roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+            roomArrays()->owners13128[i] = -1;
+            roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+            roomArrays()->owners13188[i] = -1;
+            return;
         }
     }
 }
 
-extern "C" bool fn_802D6D70(void* unused, f32* a, f32* b, s32 owner, u32 key) {
+extern "C" bool fn_802D6D70(void* unused, JGeometry::TVec2<f32>* a, JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
     bool found = false;
-    f32 eps = lbl_80541120 * FLT_EPSILON;
-    s32 off4 = 0;
-    s32 off8 = 0;
     s32 i;
-
     for (i = 0; i < 8; i++) {
-        bool bVar4 = false;
-        bool bVar5 = false;
-        f32* pair = (f32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + off8 + 0x13148);
-        f32 dx = pair[0] - b[0];
-        if (-eps <= dx && dx <= eps) {
-            bVar4 = true;
-        }
-        if (bVar4) {
-            bVar4 = false;
-            f32 dy = pair[1] - b[1];
-            if (-eps <= dy && dy <= eps) {
-                bVar4 = true;
-            }
-            if (bVar4) {
-                bVar5 = true;
-            }
-        }
-        if (bVar5 && key == *(u32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + off4 + 0x13188)) {
+        if (roomPositionEquals(roomArrays()->positions13148[i], *b) && key == roomArrays()->owners13188[i]) {
             found = true;
             break;
         }
-        off4 += 4;
-        off8 += 8;
     }
     if (!found) {
-        off4 = 0;
         for (i = 0; i < 8; i++) {
-            char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-            if (*(s32*)(base + off4 + 0x13128) == -1) {
-                f32* dst = (f32*)(base + i * 8 + 0x130E8);
-                dst[0] = a[0];
-                dst[1] = a[1];
-                f32* pb = (f32*)(base + i * 8 + 0x13148);
-                pb[0] = b[0];
-                pb[1] = b[1];
-                *(s32*)(base + off4 + 0x13128) = owner;
-                *(s32*)(base + off4 + 0x13188) = key;
+            if (roomArrays()->owners13128[i] == -1) {
+                roomArrays()->positions130E8[i].set(a->x, a->y);
+                roomArrays()->positions13148[i].set(b->x, b->y);
+                roomArrays()->owners13128[i] = owner;
+                roomArrays()->owners13188[i] = key;
                 break;
             }
-            off4 += 4;
         }
     }
     return found;
