@@ -564,6 +564,61 @@ inline s32 rasnXk(u8* self) {
     return v;
 }
 
+#define RASN_Y1(self) \
+    ((*(s32*)((self) + 0x90) & 0x800000) ? -(s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f) \
+                                         : (s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f))
+
+inline s32 rasnY2(u8* self) {
+    return (*(s32*)(self + 0x90) & 0x8000) ? -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f)
+                                           : (s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+}
+
+inline s32 rasnY3(u8* self) {
+    s32 v;
+    if (*(s32*)(self + 0x90) & 0x800000) {
+        v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+        v = -v;
+    } else {
+        v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    }
+    return v;
+}
+
+inline s32 rasnY4(u8* self) {
+    s32 v;
+    if (*(s32*)(self + 0x90) & 0x8000) {
+        v = -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    } else {
+        v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    }
+    return v;
+}
+
+inline s32 rasnY5(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return -((*(s32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(s32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+#define RASN_Y6(self) \
+    ((*(u32*)((self) + 0x90) & 0x8000) ? -((*(s32*)((self) + 0x90) >> 8) & 0x7f) \
+                                       : ((*(s32*)((self) + 0x90) >> 8) & 0x7f))
+
+inline s32 rasnY7(u8* self) {
+    return (*(s32*)(self + 0x90) & 0x800000) ? -rasnMagX(self) : rasnMagX(self);
+}
+
+inline s32 rasnY8(u8* self) {
+    s32 v;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = -((*(s32*)(self + 0x90) >> 8) & 0x7f);
+    } else {
+        v = (*(s32*)(self + 0x90) >> 8) & 0x7f;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
