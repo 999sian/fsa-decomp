@@ -440,53 +440,52 @@ states:
 }
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset
+extern "C" const f32 lbl_8054238C;
+extern "C" const f32 lbl_80542390;
+extern "C" const f32 lbl_80542394;
+extern "C" const f32 lbl_80542398;
 extern "C" void fn_803450AC(char* this_) {
     s32 n;
-    char* p;
-    char* q;
-    Tu80343Game* g;
+    s32 zero;
+    char* a;
+    char* b;
+    char* c;
 
-    *(s32*)(this_ + 0x270) = *(s32*)(this_ + 0x90) & 1;
-    *(s32*)(this_ + 0x108) = 1;
-    *(f32*)(this_ + 0x2ac) = 0.0f;
-    *(f32*)(this_ + 0x2a8) = 0.0f;
-    *(f32*)(this_ + 0x2a4) = 0.0f;
-    *(f32*)(this_ + 0x300) = 0.0f;
-    *(f32*)(this_ + 0x2fc) = 0.0f;
-    *(f32*)(this_ + 0x2f8) = 0.0f;
-    *(f32*)(this_ + 0x354) = 0.0f;
-    *(f32*)(this_ + 0x350) = 0.0f;
-    *(f32*)(this_ + 0x34c) = 0.0f;
-    p = this_;
-    q = this_;
-    n = 7;
-    do {
-        *(f32*)(p + 0x278) = 2.0f + lbl_8053AAF8->rnd.get_ufloat_1();
-        *(s32*)(p + 0x254) = 0;
-        *(s16*)(q + 0x294) = 0;
-        p += 4;
-        q += 2;
-    } while (--n != 0);
-    *(f32*)(this_ + 0x278) = 1.5f + 0.5f * lbl_8053AAF8->rnd.get_ufloat_1();
-    *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2a8) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2ac) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = -1;
-    *(s32*)(this_ + 0x24c) = -1;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s16*)(this_ + 0x2a2) = 0;
-    *(s32*)(this_ + 0x248) = -1;
-    *(s32*)(this_ + 0x274) = 0;
-    *(u8*)(this_ + 0x234) = 0;
-    *(f32*)(this_ + 0x60) = -4.0f;
-    *(f32*)(this_ + 0x64) = -4.0f;
-    *(f32*)(this_ + 0x68) = 4.0f;
-    *(f32*)(this_ + 0x6c) = 4.0f;
-    *(s32*)(this_ + 0x230) = 0;
-    *(u8*)(this_ + 0x194) = 1;
+    I7(this_, 0x270) = I7(this_, 0x90) & 1;
+    I7(this_, 0x108) = 1;
+    a = this_;
+    b = this_;
+    c = this_;
+    zero = 0;
+    for (n = 7; n != 0; n--) {
+        F7(a, 0x2a4) = F7(a, 0x2a8) = F7(a, 0x2ac) = lbl_80542350;
+        F7(a, 0x2f8) = F7(a, 0x2fc) = F7(a, 0x300) = lbl_80542350;
+        F7(a, 0x34c) = F7(a, 0x350) = F7(a, 0x354) = lbl_80542350;
+        a += 0xc;
+        F7(b, 0x278) = lbl_80542364 + lbl_8053AAF8->rnd.get_ufloat_1();
+        I7(b, 0x254) = zero;
+        b += 4;
+        H7(c, 0x294) = zero;
+        c += 2;
+    }
+    F7(this_, 0x278) = lbl_8054238C + lbl_80542390 * lbl_8053AAF8->rnd.get_ufloat_1();
+    V7(this_, 0x2a4) = V7(this_, 0xc);
+    I7(this_, 0x238) = 0;
+    I7(this_, 0x23c) = 0;
+    I7(this_, 0x240) = 0;
+    I7(this_, 0x244) = -1;
+    I7(this_, 0x24c) = -1;
+    I7(this_, 0x250) = 0;
+    H7(this_, 0x2a2) = 0;
+    I7(this_, 0x248) = -1;
+    I7(this_, 0x274) = 0;
+    B7(this_, 0x234) = 0;
+    F7(this_, 0x60) = lbl_80542394;
+    F7(this_, 0x64) = lbl_80542394;
+    F7(this_, 0x68) = lbl_80542398;
+    F7(this_, 0x6c) = lbl_80542398;
+    I7(this_, 0x230) = 0;
+    B7(this_, 0x194) = 1;
 }
 
 extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
@@ -519,7 +518,7 @@ extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
 extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
 extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
-extern "C" void fn_80345218(void) {
+extern "C" void __sinit_tu_80343A70_cpp(void) {
     char* base = lbl_8050A2F8;
     if (!__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr) {
         __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
