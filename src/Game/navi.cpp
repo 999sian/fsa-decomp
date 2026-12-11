@@ -124,6 +124,47 @@ extern "C" bool fn_8021D794(char* p) {
 extern "C" void fn_801F02BC(char* this_, char* name, s32 id, u8* buf, s32 flags, s32 a6, s32 a7, f32 a8, f32 a9);
 extern s32 lbl_8046A7C0[];
 extern char lbl_8046A7D8[];
+
+struct LimtDrawParam {
+    LimtDrawParam() : m40(-1), m44(-1) {
+        for (u8 i = 0; i < 16; i++) {
+            mIdx[i] = i;
+        }
+    }
+    void reset() {
+        m40 = -1;
+        m44 = 0;
+        mMtx = 0;
+        m4C = 0;
+        m4D = 0;
+        m4E = 0;
+        m4F = 1;
+        m50 = 1;
+        m51 = 0;
+        m52 = 0;
+        m53 = 0;
+        m54 = 0;
+        m55 = 0;
+        m56 = 1;
+        m58 = 3;
+        m5C = 1;
+        m5D = 0;
+        m5E = 0;
+        m60 = -1;
+        m64 = 0;
+        m68 = 2;
+    }
+    u8 mIdx[16];
+    s32 m40;
+    s32 m44;
+    f32 (*mMtx)[4];
+    u8 m4C, m4D, m4E, m4F, m50, m51, m52, m53, m54, m55, m56;
+    s32 m58;
+    u8 m5C, m5D, m5E;
+    s32 m60;
+    s32 m64;
+    s32 m68;
+};
 extern "C" void fn_8021D7A8(char* p) {
     u8 buf[0x40];
 
