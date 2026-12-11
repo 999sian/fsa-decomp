@@ -38,7 +38,7 @@ extern const f32 lbl_8053D310;
 extern const f32 lbl_8053D288;
 extern u8 sincosTable___5JMath[];
 extern const f32 lbl_8053D314;
-extern s32 lbl_804BF850[];
+static s32 lbl_804BF850[4];
 extern s32 lbl_8053AB44;
 extern s32 lbl_8053AB48;
 extern s32 lbl_80539F68;
