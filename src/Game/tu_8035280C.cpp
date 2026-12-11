@@ -264,6 +264,4 @@ extern "C" void fn_8035335C(void* this_) {
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x260) = 0.0f;
 }
-extern "C" void fn_803534A0(void) {
-}
 
