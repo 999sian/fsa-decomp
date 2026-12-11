@@ -397,21 +397,13 @@ static inline bool equals2(const f32* a, const f32* b) {
 }
 
 static inline void lerpTo(f32* from, f32 to, f32 t) {
-    if (t > lbl_8053EF60) {
-        t = lbl_8053EF60;
-    }
-    *from = *from + t * (to - *from);
+    *from = *from + (t > lbl_8053EF60 ? lbl_8053EF60 : t) * (to - *from);
 }
 
 extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
-    f32 f;
     f32 len;
 
-    if (t > lbl_8053EF60) {
-        t = lbl_8053EF60;
-    } else if (t < lbl_8053EF7C) {
-        t = lbl_8053EF7C;
-    }
+    t = clampf(t, lbl_8053EF7C, lbl_8053EF60);
     f32 d[2];
     d[0] = b[0] - a[0];
     d[1] = b[1] - a[1];
@@ -419,34 +411,14 @@ extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) 
     len = safeSqrt(p[0] * p[0] + p[1] * p[1]);
     if (len > lbl_8053EF7C) {
         if (len * t < maxStep) {
-            f = lbl_8053EF60 / len;
-            f = maxStep * f;
-            if (f > lbl_8053EF60) {
-                f = lbl_8053EF60;
-            } else if (f < t) {
-                f = t;
-            }
-            t = f;
+            t = clampf(maxStep * (lbl_8053EF60 / len), t, lbl_8053EF60);
         } else if (len * t > limit) {
-            f = lbl_8053EF60 / len;
-            f = limit * f;
-            if (f > t) {
-                f = t;
-            } else if (f < lbl_8053EF7C) {
-                f = lbl_8053EF7C;
-            }
-            t = f;
+            t = clampf(limit * (lbl_8053EF60 / len), lbl_8053EF7C, t);
         }
     }
     lerpTo(&a[0], b[0], t);
     lerpTo(&a[1], b[1], t);
-    {
-        bool eq = false;
-        if (a[0] == b[0] && a[1] == b[1]) {
-            eq = true;
-        }
-        return !eq;
-    }
+    return !equals2(a, b);
 }
 
 extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
