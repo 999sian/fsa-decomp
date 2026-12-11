@@ -3758,16 +3758,15 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
 static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (p < 0 || p > 7) return FALSE;
 	if (j < 0 || j > 3) return FALSE;
-	u32 mask = 1 << (j + p * 4);
-	return (mask & *(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28)) != 0;
+	u32* bits = (u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28);
+	return ((1 << (j + p * 4)) & *bits) != 0;
 }
 
 #pragma opt_loop_invariants off
-#pragma opt_propagation off
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
+	u32 idx = lbl_8050EC80[0].selfIndex;
 	int n = 0;
 	int lim;
-	u32 idx = lbl_8050EC80[0].selfIndex;
 	for (int j = 0; j < 4; j++) {
 		if (checkRowBit(idx, p, j)) n++;
 	}
@@ -3789,7 +3788,6 @@ extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	if (a != lim && (a > n || a == *out)) return TRUE;
 	return FALSE;
 }
-#pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 extern "C" void* fn_8013CC50(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 lbl_8048CC40[];
