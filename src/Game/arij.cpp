@@ -340,10 +340,10 @@ extern "C" void fn_80213098(char* p) {
             mtx[0][3] = lbl_8053FB54;
             mtx[1][3] = lbl_8053FB54;
             mtx[2][3] = lbl_8053FB54;
-            f32 sx = AF32(0x54);
-            f32 sy = AF32(0x58);
-            f32 sz = AF32(0x5c);
-            mtx[0][0] = sx;
+            f32 sy, sz;
+            sz = AF32(0x5c);
+            sy = AF32(0x58);
+            mtx[0][0] = AF32(0x54);
             mtx[0][1] = lbl_8053FB54;
             mtx[0][2] = lbl_8053FB54;
             mtx[1][0] = lbl_8053FB54;
