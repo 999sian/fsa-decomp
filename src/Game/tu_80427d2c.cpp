@@ -1246,18 +1246,6 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
     }
 }
 
-static inline void drawTexQuad(s32 x0, s32 y0, s16 w, s16 h) {
-    fn_80429DF4(x0, y0, 0);
-    fn_80429DE4(0, 0);
-    s32 x1 = x0 + w;
-    fn_80429DF4(x1, y0, 0);
-    fn_80429DE4(1, 0);
-    s32 y1 = y0 + h;
-    fn_80429DF4(x1, y1, 0);
-    fn_80429DE4(1, 1);
-    fn_80429DF4(x0, y1, 0);
-    fn_80429DE4(0, 1);
-}
 
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
     s32 y1;
