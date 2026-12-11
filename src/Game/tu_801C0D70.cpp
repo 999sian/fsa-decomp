@@ -48,21 +48,10 @@ extern "C" void fn_801C186C(void* p);
 extern "C" void fn_801C26FC(void* this_);
 extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
-static inline void fn_801C0DCC_markAll(u16* this_) {
-	char* p = (char*)this_;
-	for (s32 i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
-		void* obj = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x10));
-		if (obj != 0) {
-			*(s32*)((char*)obj + 0x568) = 1;
-		}
-		p += 4;
-	}
-}
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_801C0DCC(u16* this_) {
 	s32 i;
 	char* p;
-	s32 j;
 	if (this_[0] & 0x100) {
 		if (fn_801186B0(fn_8011921C(), 0xf)) {
 			s32 idx = *(s32*)((char*)this_ + 0x50);
@@ -95,7 +84,7 @@ extern "C" void fn_801C0DCC(u16* this_) {
 	if (this_[0] & 0x38) {
 		i = 0;
 		p = (char*)this_;
-		for (j = i; j < *(s32*)((char*)this_ + 0xc); j++) {
+		for (s32 j = i; j < *(s32*)((char*)this_ + 0xc); j++) {
 			void* obj = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x10));
 			if (obj != 0 && (*(u32*)((char*)obj + 0x230) & 0x8000)) {
 				i++;
@@ -127,7 +116,6 @@ extern "C" void fn_801C0DCC(u16* this_) {
 		}
 	}
 }
-#pragma opt_propagation reset
 extern int __float_epsilon[];
 extern f32 lbl_8053ED94;
 extern const f32 lbl_8053ED98;
