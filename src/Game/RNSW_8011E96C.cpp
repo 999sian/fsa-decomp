@@ -72,14 +72,14 @@ static inline s32 pickSel(u8* this_) {
     }
     return sel;
 }
-static inline void switchTo2(u8* this_, s32 sel) {
-    if (*(s32*)(this_ + sel * 4 + 0x244) != 0) {
+static inline void switchTo2(RNSW_Data* sp, u8* this_, s32 sel) {
+    if (sp->mFlags[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (i != sel && FLAGS[i] != FLAGS[sel]) {
                 setFlag(FLAGS[i], 0);
             }
         }
-        setFlag(*(s32*)(this_ + sel * 4 + 0x244), 1);
+        setFlag(sp->mFlags[0], 1);
     }
 }
 
