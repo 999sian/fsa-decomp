@@ -116,6 +116,13 @@ extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern "C" void fn_802F745C(void* mgr, f32* pos, void* tgt, EffArgs* args);
 
 extern char lbl_80474C38[];
+struct Tbl80474C38 {
+    u8 pad0[0x54];
+    s32 resetCount[3];
+    s32 limit[3];
+    u8 pad6c[0x20];
+    s32 ids[4];
+};
 struct CutsceneTable8036 {
 u8 pad00[0x30]; s32 messages[9]; s32 animStart[3]; u8 pad60[0x18];
 s32 offsets[5]; u8 pad8c[0x3c]; u16 emitters[8];
