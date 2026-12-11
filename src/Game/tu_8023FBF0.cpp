@@ -733,10 +733,10 @@ inline s32 linkRank(char* p) {
     return c + 1;
 }
 inline s32 linkRankOwner(char* p) {
+    s32 linked;
     s32 c;
     s32 i;
     s32 n;
-    s32 linked;
     linked = S32(p, 0xd60);
     if (linked < 0) {
         return 0;
@@ -1091,7 +1091,12 @@ BOOL fn_80240670(char* p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        s32 v = linkIdx(p);
+        s32 v;
+        if (S32(p, 0xd60) >= 0) {
+            v = fn_80234004(S32(p, 0xd60));
+        } else {
+            v = S32(p, 0x1224);
+        }
         return v != linkRankOwner(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
