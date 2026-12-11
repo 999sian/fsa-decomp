@@ -148,10 +148,10 @@ extern "C" void fn_8020F318(char* this_) {
     if (*(u32*)(this_ + 0x90) & 1) {
         *(u32*)(this_ + 0x230) |= 0x2000;
         f32 k = lbl_8053FA40;
-        f32 b = (f32)((*(u32*)(this_ + 0x90) >> 5) & 0x1f8);
-        f32 a = (f32)((*(u32*)(this_ + 0x90) >> 13) & 0x1f8);
-        *(f32*)(this_ + 0x2a8) = k + a;
-        *(f32*)(this_ + 0x2ac) = k + b;
+        f32 y = k + (f32)((*(u32*)(this_ + 0x90) >> 5) & 0x1f8);
+        f32 x = k + (f32)((*(u32*)(this_ + 0x90) >> 13) & 0x1f8);
+        *(f32*)(this_ + 0x2a8) = x;
+        *(f32*)(this_ + 0x2ac) = y;
     }
     *(f32*)(this_ + 0x60) = lbl_8053FA28;
     *(f32*)(this_ + 0x64) = lbl_8053FA28;
