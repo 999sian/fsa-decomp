@@ -1,6 +1,8 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Actor.h"
 
 
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
@@ -40,9 +42,7 @@ extern "C" void* fn_80335A7C(void* this_, s16 freeFlag) {
 
 extern "C" void fn_80335ADC(void* this_) {
     u8* p = (u8*)this_;
-    Vec3_FSA pos;
-    *(f64*)&pos = *(f64*)(p + 0x230);
-    pos.z = *(f32*)(p + 0x238);
+    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0x230));
 
     if (((u8 (**)(void*))(*(void**)this_))[13](this_)) {
         return;
@@ -55,23 +55,23 @@ extern "C" void fn_80335ADC(void* this_) {
                 *(u32*)(p + 0x90) |= 1;
             } else {
                 p[0x246] = cnt - 1;
-                *(u32*)(p + 0x90) &= ~1u;
+                *(u32*)(p + 0x90) &= 0xfffffffe;
                 if (p[0x248] < 2) {
                     f32 rnd = rand01();
                     if (rnd <= *(f32*)(p + 0x23c)) {
-                        pos.xy.x = pos.xy.x + 2.5;
+                        pos.x = pos.x + 2.5;
                         *(f32*)(p + 0x23c) = 0.2f;
                     } else {
-                        pos.xy.x = pos.xy.x - 2.5;
+                        pos.x = pos.x - 2.5;
                         *(f32*)(p + 0x23c) = 0.8f;
                     }
                 } else {
                     f32 rnd = rand01();
                     if (rnd <= *(f32*)(p + 0x23c)) {
-                        pos.xy.y += 8.0f;
+                        pos.y += 8.0f;
                         *(f32*)(p + 0x23c) = 0.2f;
                     } else {
-                        pos.xy.y -= 8.0f;
+                        pos.y -= 8.0f;
                         *(f32*)(p + 0x23c) = 0.8f;
                     }
                 }
