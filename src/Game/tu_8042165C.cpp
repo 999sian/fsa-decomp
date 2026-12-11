@@ -1045,28 +1045,24 @@ k0++;
 #pragma pop
 
 extern "C" void fn_80425128(u8* this_) {
-    u32* walk;
-    u32* table;
     s32 j;
     s32 bit;
     s32 flag;
     s32 i;
 
-    table = (u32*)lbl_80529DEC;
-    walk = table;
     for (i = 0; i < 4; i++) {
         bit = 1 << i;
         flag = (lbl_8053AAF8[0x82] & (u8)bit) != 0;
         if (flag != 0) {
-            table[0x36 + i] = fn_80237774(i);
+            ((u32*)lbl_80529DEC)[0x36 + i] = fn_80237774(i);
             for (j = 0; j < 4; j++) {
                 if (j != i && fn_8022F514(j) && fn_8022F3DC(j) == i) {
-                    table[0x36 + j] = table[0x36 + i];
+                    ((u32*)lbl_80529DEC)[0x36 + j] = ((u32*)lbl_80529DEC)[0x36 + i];
                 }
             }
             this_[0x256] |= (u8)bit;
             *(u32*)(this_ + 0x168 + i * 4) = 0;
-            table[0x3a + i] = fn_80236100(i);
+            ((u32*)lbl_80529DEC)[0x3a + i] = fn_80236100(i);
             this_[0x257] |= (u8)bit;
             *(u32*)(this_ + 0x178 + i * 4) = 0;
         }
