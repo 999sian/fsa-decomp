@@ -1921,7 +1921,7 @@ inline bool padActive(char* p) {
 }
 
 
-inline bool roomFlag(int room) {
+inline bool roomFlag(const int& room) {
     return U8(fn_802D6A9C() + 0x131df, room) != 0;
 }
 inline bool roomEnabled(char* p) {
