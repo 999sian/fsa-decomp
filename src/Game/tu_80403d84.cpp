@@ -2787,10 +2787,505 @@ static inline void menuResetRef(PaneRef*& ref) {
 static inline void menuCopyColor(u8* dst, const JUtility::TColor& color) {
 	fn_8041499C(dst, (const u8*)&color);
 }
+static inline J2DPane* menuSearch(J2DPane* screen, u64 tag) { return screen->search(tag); }
 static inline f32 menuBoundsX(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 0); }
 static inline f32 menuBoundsY(J2DPane* pane) { return *(f32*)(getBounds__7J2DPaneFv(pane) + 4); }
-void fn_804122F4(u8* self) {
-	self[0] = 0;
+extern "C" u8* fn_804122F4(u8* self) {
+	const char* base = (const char*)&lbl_8048C1F8;
+	u8* g;
+	u8* arc;
+	u8* g2;
+	JKRHeap* heap;
+	void* m;
+	JUTFont* font;
+	const ResTIMG* img;
+	const u64* rows;
+	const u64* row;
+	const u64* tags;
+	const u64* pairs;
+	const s32* ids;
+	u8* p;
+	u8* q;
+	s32 i;
+	s32 j;
+	s32 k;
+	s32 bit;
+	s32 prev;
+	f32 y;
+	u8 found;
+	u8 done;
+
+	*(u8**)self = lbl_804B1288;
+	__construct_array(self + 0x310, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
+	__construct_array(self + 0x328, (void*)__ct__Q28JUtility6TColorFv, 0, 4, 6);
+	g = (u8*)lbl_80529DEC;
+	lbl_8053ADF8 = self;
+	g[0x23f] = 0;
+	self[0x40c] = 0;
+	heap = *(JKRHeap**)(g + 8);
+	OSReport(base + 0xa6c, (f32)(s32)heap->getFreeSize() / 1024.0f, (f32)(s32)heap->getTotalFreeSize() / 1024.0f);
+
+	m = __nw__FUl(0x50);
+	if (m != 0) {
+		fn_80444B68(m);
+	}
+	*(void**)(self + 4) = m;
+	m = __nw__FUl(0x2180);
+	if (m != 0) {
+		fn_803D58E0(m, *(void**)((u8*)lbl_80529DEC + 0x34), 0);
+	}
+	*(void**)(self + 8) = m;
+
+	*(J2DScreen**)(self + 0xc) = new J2DScreen();
+	arc = (u8*)lbl_80529DEC;
+	(*(J2DScreen**)(self + 0xc))->setPriority(lbl_805439A0, 0x1100000, *(JKRArchive**)(arc + 0x34));
+	OSInitFastCast();
+	*(void**)(self + 0x1c) = J2DAnmLoaderDataBase::load(JKRFileLoader::getGlbResource(lbl_805439A8, *(JKRFileLoader**)(arc + 0x34)));
+	(*(J2DPane**)(self + 0xc))->search(0x004e646174613038ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x1c));
+	*(void**)(self + 0x20) = J2DAnmLoaderDataBase::load(JKRFileLoader::getGlbResource(lbl_805439B0, *(JKRFileLoader**)(arc + 0x34)));
+	(*(J2DScreen**)(self + 0xc))->setAnimation(*(J2DAnmColor**)(self + 0x20));
+
+	*(J2DScreen**)(self + 0x10) = new J2DScreen();
+	(*(J2DScreen**)(self + 0x10))->setPriority(base + 0xaac, 0x1100000, *(JKRArchive**)(arc + 0x34));
+	*(J2DScreen**)(self + 0x14) = new J2DScreen();
+	(*(J2DScreen**)(self + 0x14))->setPriority(base + 0xabc, 0x1100000, *(JKRArchive**)(arc + 0x34));
+	*(J2DScreen**)(self + 0x18) = new J2DScreen();
+	(*(J2DScreen**)(self + 0x18))->setPriority(base + 0xac8, 0x1100000, *(JKRArchive**)((u8*)lbl_80529DEC + 0x20));
+
+	(*(J2DPane**)(self + 0x10))->search(0x004e646174613130ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506c693031ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506c693032ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506c693033ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506c693034ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506d733032ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x506d733033ULL)->hide();
+	if (lbl_8053AAF8[0x7e] == 1) {
+		(*(J2DPane**)(self + 0x10))->search(0x004e646174613038ULL)->show();
+	} else {
+		(*(J2DPane**)(self + 0x10))->search(0x004e646174613038ULL)->hide();
+	}
+	if (((BOOL (*)(void))fn_804149C0)()) {
+		s32 tens;
+		s32 ones;
+		(*(J2DPane**)(self + 0x10))->search(0x004e646174613033ULL)->show();
+		tens = fn_803B8C90() / 10;
+		ones = fn_803B8C90() % 10;
+		img = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1260[tens]);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3031ULL))->changeTexture(img, 0);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733031ULL))->changeTexture(img, 0);
+		img = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1260[ones]);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3032ULL))->changeTexture(img, 0);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733032ULL))->changeTexture(img, 0);
+	} else {
+		(*(J2DPane**)(self + 0x10))->search(0x004e646174613033ULL)->hide();
+	}
+	(*(J2DPane**)(self + 0x10))->search(0x507068753031ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x50703031ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x50703032ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x50703033ULL)->hide();
+	(*(J2DPane**)(self + 0x10))->search(0x50703034ULL)->hide();
+
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763131ULL))->setFont(font);
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763132ULL))->setFont(font);
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763133ULL))->setFont(font);
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(0x54746c763134ULL))->setFont(font);
+
+	rows = (const u64*)(base + 0x460);
+	ids = (const s32*)(base + 0x20);
+	for (i = 0, row = rows; i < 8; i++, row += 3, ids++) {
+		font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+		((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->setFont(font);
+		fn_803832BC((u8*)((J2DTextBox*)(*(J2DPane**)(self + 0x10))->search(row[2]))->getStringPtr(), *ids, 0, 0, 0);
+	}
+	for (i = 0, p = self, ids = (const s32*)base; i < 8; i++, ids++, p += 0x1e) {
+		fn_803832BC(p + 0x474, *ids, 0, 0, 0);
+	}
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x18))->search(0x546d6d743032ULL))->setFont(font);
+	font = *(JUTFont**)(lbl_8053AD78 + 0x154);
+	((J2DTextBox*)(*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL))->setFont(font);
+
+	tags = rows;
+	*(f32*)(self + 0x404) = menuBoundsX((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) - menuBoundsX((*(J2DPane**)(self + 0x10))->search(tags[3]));
+	*(f32*)(self + 0x408) = menuBoundsY((*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)) - menuBoundsY((*(J2DPane**)(self + 0x10))->search(tags[3]));
+	(*(J2DPane**)(self + 0x10))->search(0x506c766375ULL)->setAlpha(0);
+
+	y = (menuBoundsY((*(J2DPane**)(self + 0x10))->search(*(const u64*)(base + 0x460))) + menuBoundsY((*(J2DPane**)(self + 0x10))->search(tags[6]))) * 0.5f;
+	(*(J2DPane**)(self + 0x10))->search(tags[3])->move(menuBoundsX((*(J2DPane**)(self + 0x10))->search(*(const u64*)(base + 0x460))), y);
+	(*(J2DPane**)(self + 0x10))->search(tags[4])->move(
+		menuBoundsX((*(J2DPane**)(self + 0x10))->search(tags[1])),
+		menuBoundsY((*(J2DPane**)(self + 0x10))->search(tags[1])));
+	(*(J2DPane**)(self + 0x10))->search(tags[5])->move(
+		menuBoundsX((*(J2DPane**)(self + 0x10))->search(tags[2])),
+		menuBoundsY((*(J2DPane**)(self + 0x10))->search(tags[2])));
+
+	for (i = 0, row = rows; i < 3; i++, row++) {
+		(*(J2DPane**)(self + 0x10))->search(row[3])->resize(
+			(*(J2DPane**)(self + 0x10))->search(row[0])->getWidth(),
+			(*(J2DPane**)(self + 0x10))->search(row[0])->getHeight());
+	}
+
+	for (i = 0, p = self; i < 8; i++, p += 0x14, rows += 3) {
+		for (j = 0, q = p, row = rows; j < 3; j++, q += 4, row++) {
+			*(PaneRef**)(q + 0x28) = menuNewRef();
+			fn_80402F04(*(void**)(q + 0x28), (*(J2DPane**)(self + 0x10))->search(*row));
+		}
+	}
+	for (i = 0; i < 0xf; i++) {
+		*(PaneRef**)(self + 0x278 + i * 4) = menuNewRef();
+		fn_80402F04(*(void**)(self + 0x278 + i * 4), (*(J2DPane**)(self + 0x10))->search(((const u64*)(base + 0x520))[i]));
+		for (j = 0; j < 0x14; j++) {
+			fn_80402628(*(PaneRef**)(self + 0x278 + i * 4), 0x14, (*(PaneRef**)(self + 0x278 + i * 4))->alpha, 0);
+		}
+	}
+
+	*(PaneRef**)(self + 0xc8) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0xc8), (*(J2DPane**)(self + 0xc))->search(0x50746573746d6170ULL));
+	*(PaneRef**)(self + 0xcc) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0xcc), (*(J2DPane**)(self + 0xc))->search(0x50746f776572ULL));
+	(*(PaneRef**)(self + 0xcc))->pane->hide();
+	*(PaneRef**)(self + 0xd0) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0xd0), (*(J2DPane**)(self + 0xc))->search(0x004e646174613038ULL));
+	for (i = 0, p = self, row = (const u64*)(base + 0x8d0); i < 0x12; i++, p += 4, row++) {
+		u64 tag = *row;
+		*(PaneRef**)(p + 0xd4) = menuNewRef();
+		fn_80402F04(*(void**)(p + 0xd4), (*(J2DPane**)(self + 0xc))->search(tag));
+	}
+	*(PaneRef**)(self + 0x11c) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x11c), (*(J2DPane**)(self + 0x10))->search(0x004e646174613037ULL));
+	*(PaneRef**)(self + 0x120) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x120), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL));
+	*(PaneRef**)(self + 0x124) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x124), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL));
+
+	pairs = (const u64*)(base + 0x100);
+	for (i = 0, p = self, row = pairs; i < 0x20; i++, p += 4, row += 2) {
+		*(PaneRef**)(p + 0x128) = menuNewRef();
+		fn_80402F04(*(void**)(p + 0x128), (*(J2DPane**)(self + 0x10))->search(row[0]));
+		if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[0]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[1]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
+		}
+	}
+	for (i = 0, p = self; i < 0x18; i++, p += 4) {
+		*(PaneRef**)(p + 0x1a8) = menuNewRef();
+		fn_80402F04(*(void**)(p + 0x1a8), (*(J2DPane**)(self + 0x10))->search(((const u64(*)[3])(base + 0x598))[i / 3][i % 3]));
+	}
+	for (i = 0, p = self, row = (const u64*)(base + 0x340); i < 8; i++, p += 4, row++) {
+		*(PaneRef**)(p + 0x208) = menuNewRef();
+		fn_80402F04(*(void**)(p + 0x208), (*(J2DPane**)(self + 0x10))->search(*row));
+	}
+
+	*(PaneRef**)(self + 0x228) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x228), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753031ULL));
+	*(PaneRef**)(self + 0x22c) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x22c), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753032ULL));
+	*(PaneRef**)(self + 0x230) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x230), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753033ULL));
+	*(PaneRef**)(self + 0x234) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x234), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753034ULL));
+	*(PaneRef**)(self + 0x238) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x238), (*(J2DPane**)(self + 0x10))->search(0x506c767365ULL));
+	*(PaneRef**)(self + 0x23c) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x23c), (*(J2DPane**)(self + 0x10))->search(0x506d733031ULL));
+
+	for (i = 0, p = self; i < 0xc; i++, p += 4) {
+		*(PaneRef**)(p + 0x240) = menuNewRef();
+	}
+	fn_80402F04(*(void**)(self + 0x240), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3032ULL));
+	fn_80402F04(*(void**)(self + 0x244), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3031ULL));
+	fn_80402F04(*(void**)(self + 0x248), (*(J2DPane**)(self + 0x18))->search(0x506d6d773039ULL));
+	fn_80402F04(*(void**)(self + 0x24c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773038ULL));
+	fn_80402F04(*(void**)(self + 0x250), (*(J2DPane**)(self + 0x18))->search(0x506d6d773037ULL));
+	fn_80402F04(*(void**)(self + 0x254), (*(J2DPane**)(self + 0x18))->search(0x506d6d773036ULL));
+	fn_80402F04(*(void**)(self + 0x258), (*(J2DPane**)(self + 0x18))->search(0x506d6d773035ULL));
+	fn_80402F04(*(void**)(self + 0x25c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773034ULL));
+	fn_80402F04(*(void**)(self + 0x260), (*(J2DPane**)(self + 0x18))->search(0x506d6d773033ULL));
+	fn_80402F04(*(void**)(self + 0x264), (*(J2DPane**)(self + 0x18))->search(0x506d6d773032ULL));
+	fn_80402F04(*(void**)(self + 0x268), (*(J2DPane**)(self + 0x18))->search(0x506d6d773031ULL));
+	fn_80402F04(*(void**)(self + 0x26c), (*(J2DPane**)(self + 0x18))->search(0x506d6d7470ULL));
+	((J2DPicture*)(*(PaneRef**)(self + 0x26c))->pane)->setBlackWhite(JUtility::TColor(0), JUtility::TColor(0));
+	*(PaneRef**)(self + 0x270) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x270), (*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL));
+	*(PaneRef**)(self + 0x274) = menuNewRef();
+	fn_80402F04(*(void**)(self + 0x274), (*(J2DPane**)(self + 0x18))->search(0x546d6d743032ULL));
+
+	*(s16*)(self + 0x42a) = 0;
+	*(s16*)(self + 0x42c) = 0;
+	self[0x659] = 0;
+	self[0x65a] = 0;
+	self[0x5dc] = 0;
+	*(s32*)(self + 0x390) = 0;
+	for (i = 0, p = self; i < 0xc; i++, p += 4) {
+		fn_80402E08(*(void**)(p + 0x240), 0.0f, 100.0f);
+	}
+	for (i = 0, p = self; i < 4; i++, p += 4) {
+		m = __nw__FUl(0x60);
+		if (m != 0) {
+			fn_8045B46C(m, (s8)i, 0, 0, 8);
+		}
+		*(void**)(p + 0x2b8) = m;
+	}
+	m = __nw__FUl(0x5c);
+	if (m != 0) {
+		__ct__14WaveControllerFlll(m, 0, 0, 8);
+	}
+	*(void**)(self + 0x2c8) = m;
+
+	img = (const ResTIMG*)fn_80403184('TIMG', base + 0xae0);
+	((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(img, 1.0f);
+	img = (const ResTIMG*)fn_80403184('TIMG', base + 0xae0);
+	((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(img, 1.0f);
+	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->append((const ResTIMG*)fn_80403184('TIMG', base + 0xaec), 1.0f);
+	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->setBlendRatio(1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+	*(void**)(self + 0x2b4) = *(void**)((u8*)lbl_8053AED8 + 8);
+	fn_80440D78(lbl_8053AED8, fn_804030C4('TIMG', base + 0xb00));
+	fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', base + 0xb14));
+
+	for (i = 0, p = self, q = self; i < 2; i++, p += 0x14, q += 0xc) {
+		u8* e;
+		u8* c;
+		for (j = 0, e = p, c = q; j < 2; j++, e += 4, c += 4) {
+			menuCopyColor(c + 0x310, ((J2DPicture*)(*(PaneRef**)(e + 0x28))->pane)->getWhite());
+			menuCopyColor(c + 0x328, ((J2DPicture*)(*(PaneRef**)(e + 0x28))->pane)->getBlack());
+			c[0x32b] = 0xff;
+		}
+	}
+	for (i = 0, p = self, q = self; i < 2; i++, p += 0x14, q += 0xc) {
+		menuCopyColor(q + 0x318, ((J2DTextBox*)(*(PaneRef**)(p + 0x30))->pane)->getWhite());
+		menuCopyColor(q + 0x330, ((J2DTextBox*)(*(PaneRef**)(p + 0x30))->pane)->getBlack());
+	}
+
+	self[0x641] = ((u8*)(*(J2DPane**)(self + 0x10))->search(0x50706f696e743032ULL))[0xb2];
+	for (i = 0, q = self, rows = (const u64*)(base + 0x420); i < 4; i++, rows += 2, q += 8) {
+		for (j = 0, row = rows, p = q; j < 2; j++, row++, p += 4) {
+			*(f32*)(p + 0x3bc) = menuBoundsX((*(J2DPane**)(self + 0x10))->search(*row));
+			*(f32*)(p + 0x3dc) = menuBoundsY((*(J2DPane**)(self + 0x10))->search(*row));
+		}
+	}
+	for (i = 0, row = (const u64*)(base + 0x380); i < 0xb; i++, row++) {
+		self[0x64b + i] = ((u8*)(*(J2DPane**)(self + 0x10))->search(*row))[0xb2];
+	}
+	for (i = 0, row = (const u64*)(base + 0x3d8); i < 9; i++, row++) {
+		self[0x642 + i] = ((u8*)(*(J2DPane**)(self + 0x14))->search(*row))[0xb2];
+	}
+
+	self[0x65b] = 0xff;
+	for (i = 0; i < 4; i++) {
+		*(s32*)(self + 0x2cc + i * 4) = 0;
+		*(s32*)(self + 0x2dc + i * 4) = 0;
+		*(s32*)(self + 0x2f8 + i * 4) = 0;
+	}
+	for (i = 0; i < 3; i++) {
+		*(s32*)(self + 0x2ec + i * 4) = 0;
+	}
+	*(s32*)(self + 0x30c) = 0;
+	*(s32*)(self + 0x308) = 0;
+	*(s32*)(self + 0x348) = *(s32*)((u8*)lbl_80529DEC + 0x11c);
+	*(s32*)(self + 0x340) = *(s32*)((u8*)lbl_80529DEC + 0x118);
+	self[0x438] = 0;
+	self[0x456] = 0;
+	*(f32*)(self + 0x3a8) = 1.0f;
+	*(f32*)(self + 0x3b0) = 0.0f;
+	*(f32*)(self + 0x3ac) = 0.0f;
+	*(f32*)(self + 0x3b8) = 0.0f;
+	*(f32*)(self + 0x3b4) = 0.0f;
+	*(f32*)(self + 0x400) = 0.0f;
+	*(f32*)(self + 0x3fc) = 0.0f;
+	self[0x65c] = 0;
+	*(s16*)(self + 0x420) = 0;
+	*(s16*)(self + 0x422) = 0;
+	*(s16*)(self + 0x424) = 0;
+	*(s16*)(self + 0x426) = 0;
+	*(s16*)(self + 0x428) = 0;
+	*(s32*)(self + 0x378) = 0;
+	*(s32*)(self + 0x37c) = 0;
+	*(s32*)(self + 0x364) = 0;
+	*(s32*)(self + 0x368) = -1;
+	*(s32*)(self + 0x36c) = -1;
+	*(s32*)(self + 0x370) = 0;
+	*(s32*)(self + 0x374) = 0;
+	*(f32*)(self + 0x3a8) = 1.0f;
+	self[0x640] = 0;
+	*(s16*)(self + 0x41e) = 0;
+	*(s32*)(self + 0x358) = 0;
+	*(s32*)(self + 0x35c) = 0;
+	*(s32*)(self + 0x380) = 0;
+	*(s32*)(self + 0x38c) = 0;
+	*(s32*)(self + 0x384) = 0;
+	*(s32*)(self + 0x388) = -1;
+	*(s16*)(self + 0x41e) = 0;
+	*(s32*)(self + 0x360) = 0x10;
+	*(s16*)(self + 0x42e) = 0;
+	*(f32*)(self + 0x394) = 0.0f;
+	*(f32*)(self + 0x398) = 0.0f;
+	*(f32*)(self + 0x39c) = 0.0f;
+	*(f32*)(self + 0x3a0) = 0.0f;
+	*(f32*)(self + 0x3a4) = 0.0f;
+	*(s32*)(self + 0x350) = 0;
+	*(s32*)(self + 0x354) = *(s32*)(self + 0x350);
+	*(s16*)(self + 0x40e) = 0;
+	*(s16*)(self + 0x410) = 0;
+	*(s16*)(self + 0x412) = 0;
+	*(s16*)(self + 0x414) = 0;
+	*(s16*)(self + 0x416) = 0;
+	*(s16*)(self + 0x418) = 0;
+	*(s16*)(self + 0x41a) = 0;
+	*(s16*)(self + 0x41c) = 0;
+	self[0x640] = 0;
+	self[0x661] = 0;
+	self[0x65f] = 0;
+	self[0x660] = 0;
+	*(s16*)(self + 0x430) = 0;
+	self[0x662] = 0;
+	self[0x663] = 0;
+	self[0x664] = 0;
+	*(s16*)(self + 0x432) = 0;
+	*(s16*)(self + 0x436) = 0;
+	*(s16*)(self + 0x434) = 0;
+	self[0x665] = 0;
+	self[0x65d] = 0;
+	self[0x65e] = 0;
+	if (lbl_8053AAF8[0x7e]) {
+		self[0x656] = 0;
+	} else {
+		self[0x656] = 1;
+	}
+	k = 0;
+	self[0x657] = 0;
+	self[0x658] = 0;
+
+	if (g[0x23f] == 0) {
+		found = 0;
+		for (i = 0; i < 8; i++, k += 4) {
+			for (j = 0, bit = k; j < 4; j++, bit++) {
+				if ((i == 0 && j == 2) || (i == 1 && j == 2) || (i == 2 && j == 2) || (i == 3 && j == 2) || (i == 4 && j == 2) || (i == 5 && j == 2) || (i == 6 && j == 2) || (i == 7 && j == 1)) {
+					if (((BOOL (*)(u8*, s32))fn_804045F8)(self, i)) {
+						*(u32*)(self + 0x38c) |= 1 << bit;
+					}
+				} else if (fn_8019CE40(i, j)) {
+					*(u32*)(self + 0x38c) |= 1 << bit;
+				} else if (!found) {
+					found = 1;
+					*(u32*)(self + 0x38c) |= 1 << bit;
+				}
+			}
+		}
+	} else {
+		*(u32*)(self + 0x38c) = 0xffffffff;
+	}
+
+	fn_80402E08(*(PaneRef**)(self + 0xc8), 0.0f, 0.0f);
+	fn_80402CE0(*(PaneRef**)(self + 0xc8), 1.0f, 1.0f);
+	(*(PaneRef**)(self + 0xc8))->pane->setAlpha((*(PaneRef**)(self + 0xc8))->alpha);
+	(*(PaneRef**)(self + 0xc8))->frame20 = 0;
+	(*(PaneRef**)(self + 0xc8))->frame22 = 0;
+	(*(PaneRef**)(self + 0xc8))->frame24 = 0;
+	(*(PaneRef**)(self + 0xc8))->frame26 = 0;
+	fn_80402E08(*(PaneRef**)(self + 0xcc), 0.0f, 0.0f);
+	fn_80402CE0(*(PaneRef**)(self + 0xcc), 1.0f, 1.0f);
+	(*(PaneRef**)(self + 0xcc))->pane->setAlpha((*(PaneRef**)(self + 0xcc))->alpha);
+	(*(PaneRef**)(self + 0xcc))->frame20 = 0;
+	(*(PaneRef**)(self + 0xcc))->frame22 = 0;
+	(*(PaneRef**)(self + 0xcc))->frame24 = 0;
+	(*(PaneRef**)(self + 0xcc))->frame26 = 0;
+	fn_80402E08(*(PaneRef**)(self + 0xd0), 0.0f, 0.0f);
+	fn_80402CE0(*(PaneRef**)(self + 0xd0), 1.0f, 1.0f);
+	(*(PaneRef**)(self + 0xd0))->pane->setAlpha((*(PaneRef**)(self + 0xd0))->alpha);
+	(*(PaneRef**)(self + 0xd0))->frame20 = 0;
+	(*(PaneRef**)(self + 0xd0))->frame22 = 0;
+	(*(PaneRef**)(self + 0xd0))->frame24 = 0;
+	(*(PaneRef**)(self + 0xd0))->frame26 = 0;
+	for (i = 0, p = self; i < 0x12; i++, p += 4) {
+		fn_80402E08(*(PaneRef**)(p + 0xd4), 0.0f, 0.0f);
+		fn_80402CE0(*(PaneRef**)(p + 0xd4), 1.0f, 1.0f);
+		(*(PaneRef**)(p + 0xd4))->pane->setAlpha((*(PaneRef**)(p + 0xd4))->alpha);
+		(*(PaneRef**)(p + 0xd4))->frame20 = 0;
+		(*(PaneRef**)(p + 0xd4))->frame22 = 0;
+		(*(PaneRef**)(p + 0xd4))->frame24 = 0;
+		(*(PaneRef**)(p + 0xd4))->frame26 = 0;
+	}
+	fn_80402E08(*(void**)(self + 0x11c), 0.0f, 200.0f);
+	(*(PaneRef**)(self + 0x11c))->frame22 = 0;
+	fn_80411A94(self, 1.0f);
+
+	if (g[0x23f] == 0 && !(*(u32*)(self + 0x38c) & 0x10)) {
+		for (i = 0, p = self; i < 2; i++, p += 8) {
+			(*(PaneRef**)(p + 0x228))->pane->hide();
+			(*(PaneRef**)(p + 0x22c))->pane->hide();
+			for (j = 0, q = p; j < 2; j++, q += 4) {
+				(*(PaneRef**)(q + 0x228))->frame22 = 0;
+				fn_80402E08(*(void**)(q + 0x228), 0.0f, -150.0f);
+			}
+		}
+		(*(PaneRef**)(self + 0x238))->pane->hide();
+		(*(PaneRef**)(self + 0x23c))->pane->hide();
+	} else {
+		for (i = 0, p = self; i < 2; i++, p += 8) {
+			(*(PaneRef**)(p + 0x228))->pane->show();
+			(*(PaneRef**)(p + 0x22c))->pane->hide();
+			for (j = 0, q = p; j < 2; j++, q += 4) {
+				(*(PaneRef**)(q + 0x228))->frame22 = 0;
+				fn_80402E08(*(void**)(q + 0x228), 0.0f, -150.0f);
+			}
+		}
+		(*(PaneRef**)(self + 0x238))->pane->show();
+		(*(PaneRef**)(self + 0x23c))->pane->show();
+	}
+	(*(PaneRef**)(self + 0x238))->frame22 = 0;
+	fn_80402E08(*(void**)(self + 0x238), 0.0f, -150.0f);
+	(*(PaneRef**)(self + 0x23c))->frame22 = 0;
+	fn_80402E08(*(void**)(self + 0x23c), 0.0f, -150.0f);
+
+	do {
+		done = fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
+		for (i = 0, p = self; i < 2; i++, p += 4) {
+			fn_80402628(*(PaneRef**)(p + 0x120), 0xf, (*(PaneRef**)(p + 0x120))->alpha, 0);
+		}
+	} while (!done);
+
+	for (i = 0, row = (const u64*)(base + 0xc0); i < 8; i++, row++) {
+		(*(J2DPane**)(self + 0xc))->search(*row)->setAlpha(0);
+	}
+	fn_80402E08(*(void**)(self + 0x2b4), 0.0f, -200.0f);
+	(*(PaneRef**)(self + 0x2b4))->frame22 = 0;
+	for (i = 0, p = self; i < 0x20; i++, p += 4, pairs += 2) {
+		(*(PaneRef**)(p + 0x128))->frame26 = 0;
+		(*(PaneRef**)(p + 0x128))->pane->setAlpha(0);
+		fn_804023D0(*(void**)(p + 0x128), (*(J2DPane**)(self + 0x10))->search(pairs[1]), self[0x641]);
+	}
+	for (i = 0, p = self; i < 0x18; i++, p += 4) {
+		(*(PaneRef**)(p + 0x1a8))->frame26 = 0;
+		(*(PaneRef**)(p + 0x1a8))->pane->setAlpha(0);
+	}
+	for (i = 0, p = self; i < 8; i++, p += 4) {
+		(*(PaneRef**)(p + 0x208))->frame26 = 0;
+		(*(PaneRef**)(p + 0x208))->pane->setAlpha(0);
+	}
+
+	if (!fn_803B8EBC(7)) {
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50736b79ULL))->setBlackWhite(JUtility::TColor(20, 50, 100, 255), JUtility::TColor(20, 50, 100, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3031ULL))->setBlackWhite(JUtility::TColor(0, 30, 90, 0), JUtility::TColor(0, 30, 90, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3032ULL))->setBlackWhite(JUtility::TColor(40, 90, 170, 0), JUtility::TColor(40, 90, 170, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3033ULL))->setBlackWhite(JUtility::TColor(40, 100, 190, 0), JUtility::TColor(40, 100, 190, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x50636c6f3034ULL))->setBlackWhite(JUtility::TColor(40, 96, 200, 0), JUtility::TColor(40, 96, 200, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x00506d6170746f75ULL))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(30, 72, 139, 255));
+		((J2DPicture*)(*(J2DPane**)(self + 0x14))->search(0x506d61706361ULL))->setBlackWhite(JUtility::TColor(0, 0, 30, 0), JUtility::TColor(100, 200, 255, 255));
+	}
+	fn_80408F38(self, 0.0f);
+
+	g2 = (u8*)lbl_80529DEC;
+	prev = *(s32*)(g2 + 0x1c0);
+	if (prev != 0 && prev != (s32)(*(JKRHeap**)(g + 8))->getTotalFreeSize()) {
+		prev = *(s32*)(g2 + 0x1c0);
+		OSReport(base + 0xb28, prev - (*(JKRHeap**)(g + 8))->getTotalFreeSize());
+	}
+	*(s32*)(g2 + 0x1c0) = (*(JKRHeap**)(g + 8))->getTotalFreeSize();
+	return self;
 }
 
 
