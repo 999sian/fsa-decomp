@@ -723,6 +723,15 @@ static inline void tennServeBall(Tenn* p) {
     }
 }
 
+static inline void tennSaveCount(u8* rec, s32 count) {
+    if (*(u16*)(rec + 0x34) < (u16)count) {
+        *(u16*)(rec + 0x34) = count;
+        fn_8038470C(0, 0x357);
+    } else {
+        fn_8038470C(0, 0x358);
+    }
+}
+
 static inline f32 gameRandomUnit(char* game) {
     u32 bits;
     *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -858,7 +867,7 @@ extern "C" void fn_801A17B8(void* this_) {
         if (!fn_802300EC(TENN(0x278))) break;
         msg = 0x352;
         if (TENN(0x270) == 1) msg = 0x371;
-        if (tennStartMessage(TENN(0x278), msg, TENN(0x4), TENN(0x198), pos, 0x100)) {
+        if (tennShowMessage(TENN(0x278), msg, pos, TENN(0x4), TENN(0x198), 0x100)) {
             TENN(0x230) = 2;
         }
         break;
@@ -955,23 +964,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         if (TENN(0x23c) != 0) {
             if (TENN(0x23c) == 1) {
-                s32 id = TENN(0x320);
-                if (id >= 0) {
-                    Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
-                    if (o != 0) {
-                        tennLaunchBall(p, o);
-                    }
-                }
-                TENN(0x33c) = lbl_8053E578;
-                TENN(0x24c) = 1;
-                TENN(0x248) = 0;
-                TENN(0x238) = 0;
-                TENN(0x324) = lbl_8053E57C;
-                TENN(0x328) = lbl_8053E580;
-                TENN(0x32c) = lbl_8053E584;
-                if (TENN(0x254) != 0) {
-                    fn_8013CC50(TENN(0x4), &TENN(0xc), 300, 0, 1, 0, 0, 1, TENN(0x324));
-                }
+                tennServeBall(p);
             }
         } else if (TENN(0x258) == 0) {
             f32 dx;
@@ -1037,7 +1030,7 @@ extern "C" void fn_801A17B8(void* this_) {
     case 7:
         fn_8022FE80(0, fn_8023DE58(0), TENN(0x198), 0, 0);
         if (fn_8022FD8C(TENN(0x198)) == 0) {
-            tennStartMessage(0, 0x356, TENN(0x4), TENN(0x198), pos, 0x102);
+            tennShowMessage(0, 0x356, pos, TENN(0x4), TENN(0x198), 0x102);
             TENN(0x23c) = 0;
             TENN(0x230) = 8;
         }
@@ -1202,7 +1195,7 @@ extern "C" void fn_801A17B8(void* this_) {
         TENN(0x278) = fn_8022FD8C(TENN(0x198));
         if (TENN(0x278) < 0) break;
         if (!fn_802300EC(TENN(0x278))) break;
-        if (tennStartMessage(TENN(0x278), 0x35c, TENN(0x4), TENN(0x198), pos, 0x100)) {
+        if (tennShowMessage(TENN(0x278), 0x35c, pos, TENN(0x4), TENN(0x198), 0x100)) {
             TENN(0x230) = 0xc;
         }
         break;
