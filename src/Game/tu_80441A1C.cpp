@@ -461,6 +461,4 @@ extern "C" void* fn_8044243C(void* this_) {
     return this_;
 }
 
-void fn_804425EC(void) {
-}
 
