@@ -159,6 +159,17 @@ fn_801E8B1C(p,&pos.x,a,b,length,tilt); }
  }
 }
 #pragma opt_propagation reset
+static inline void fsobPosition3f32(const f32 x, const f32 y, const f32 z) {
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = x;
+    fifo->f32 = y;
+    fifo->f32 = z;
+}
+static inline void fsobTexCoord2f32(const f32 u, const f32 v) {
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)GXFIFO_ADDR;
+    fifo->f32 = u;
+    fifo->f32 = v;
+}
 static s8 lbl_8053AC44;
 static f32 lbl_8053AC40;
 extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 tilt) {
@@ -169,8 +180,8 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     u16 ua = (u16)a;
     f32 t = 0.5f * (f32)(ua + (u16)b);
     s32 idx = (s32)(t + (t > 0.0f ? 0.5f : -0.5f));
-    f32 px = pos[0];
     f32 py = pos[1];
+    f32 px = pos[0];
     s16 d = (s16)((s16)idx - a);
     f32 base = lbl_8053AC40;
     f32 k = 1.0f / (4.0f * tilt);
@@ -179,21 +190,24 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     f32 sA = JMath::sincosTable_.mTable[ua >> 5].first;
     f32 cA = JMath::sincosTable_.mTable[ua >> 5].second;
     s16 q = (s16)(d - 0x4000);
-    f32 sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
     f32 cq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].second;
+    f32 sq = JMath::sincosTable_.mTable[(u16)(-q) >> 5].first;
     f32 f = 2.0f * ic;
     f32 X = (sA * sq + cA * cq) * f;
     f32 Y = (sA * cq - cA * sq) * f;
-    *(volatile f32*)0xCC008000 = px + Y;
-    *(volatile f32*)0xCC008000 = base + (py + X);
-    *(volatile f32*)0xCC008000 = base;
-    *(volatile f32*)0xCC008000 = 1.0f;
-    *(volatile f32*)0xCC008000 = sk;
-    *(volatile f32*)0xCC008000 = px - Y;
-    *(volatile f32*)0xCC008000 = base + (py - X);
-    *(volatile f32*)0xCC008000 = base;
-    *(volatile f32*)0xCC008000 = 0.0f;
-    *(volatile f32*)0xCC008000 = sk;
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
+    fifo->f32 = px + Y;
+    fifo->f32 = base + (py + X);
+    fifo->f32 = base;
+    fifo->f32 = 1.0f;
+    fifo->f32 = sk;
+    Y = -Y;
+    X = -X;
+    fifo->f32 = px + Y;
+    fifo->f32 = base + (py + X);
+    fifo->f32 = base;
+    fifo->f32 = 0.0f;
+    fifo->f32 = sk;
 }
 
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
