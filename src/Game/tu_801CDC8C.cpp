@@ -799,6 +799,18 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 
 extern const f32 lbl_8053EFF4;
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
+static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
+    return v.x * v.x + v.y * v.y <= lbl_8053EFE0 * *(f32*)__float_epsilon;
+}
+static inline void Vec2Normalize(JGeometry::TVec2f& v) {
+    f32 sq = v.x * v.x + v.y * v.y;
+    if (sq <= lbl_8053EFE0 * *(f32*)__float_epsilon) {
+        return;
+    }
+    f32 inv = DirectionInvSqrt(sq);
+    v.x *= inv;
+    v.y *= inv;
+}
 extern "C" void fn_801CF888(ItemBase* this_, f32* a, f32* b, s32 idx) {
     f32 pa[2];
     f32 pb[2];
