@@ -97,7 +97,7 @@ extern "C" void fn_801183BC();
 extern "C" u8 fn_803865B8(s32);
 extern "C" void fn_80388EEC(s32);
 extern s32 lbl_804650C8[];
-extern u8 lbl_8053CB60[4];
+extern const u8 lbl_8053CB60[4];
 extern "C" void fn_801F0E34(void* self, u32 id, s32 flag);
 extern "C" f32 lbl_8053CB90;
 extern "C" void fn_80239914(void*, u32, u32);
@@ -638,38 +638,25 @@ extern "C" void fn_8012BE2C(char* this_) {
         fn_80388EEC(0);
         fn_8011921C();
         fn_801183BC();
-    }
-    u8* idx = lbl_8053CB60;
-    f32 zero = lbl_8053CB8C;
-    f32 half = lbl_8053CBB0;
-    *(JGeometry::TVec3<f32>*)(this_ + 0x2c8) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + idx[0] * 12);
-    *(s32*)(this_ + 0x230) += 2;
-    *(f32*)(this_ + 0x2f8) = zero;
-    *(f32*)(this_ + 0x2fc) = zero;
-    *(f32*)(this_ + 0x300) = half;
-    *(JGeometry::TVec3<f32>*)(this_ + 0x2d4) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + idx[1] * 12);
-    *(f32*)(this_ + 0x304) = zero;
-    *(f32*)(this_ + 0x308) = zero;
-    *(f32*)(this_ + 0x30c) = half;
-    *(JGeometry::TVec3<f32>*)(this_ + 0x2e0) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + idx[2] * 12);
-    *(f32*)(this_ + 0x310) = zero;
-    *(f32*)(this_ + 0x314) = zero;
-    *(f32*)(this_ + 0x318) = half;
-    *(JGeometry::TVec3<f32>*)(this_ + 0x2ec) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + idx[3] * 12);
-    *(f32*)(this_ + 0x31c) = zero;
-    *(f32*)(this_ + 0x320) = zero;
-    *(f32*)(this_ + 0x324) = half;
-    {
-        s32 player; u16 id0; char* positions; char* records; u16 id1; u16 id2;
-        positions = this_; records = this_; player = 0; id0 = 0x3c0; id1 = 0x3c1; id2 = 0x3c2;
-        for (; player < 4; player++, id0 += 3, positions += 12, records += 4, id1 += 3, id2 += 3) {
-            *(void**)(records + 0x328) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, lbl_8053CB90, id0, 0, 0, 0, 0, 1);
-            *(void**)(records + 0x338) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, lbl_8053CB90, id1, 0, 0, 0, 0, 1);
-            *(void**)(records + 0x348) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, lbl_8053CB90, id2, 0, 0, 0, 0, 1);
+        *(s32*)(this_ + 0x230) += 2;
+        for (s32 i = 0; i < 4; i++) {
+            *(JGeometry::TVec3<f32>*)(this_ + 0x2c8 + i * 12) = *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + lbl_8053CB60[i] * 12);
+            *(f32*)(this_ + 0x2f8 + i * 12) = 0.0f;
+            *(f32*)(this_ + 0x2fc + i * 12) = 0.0f;
+            *(f32*)(this_ + 0x300 + i * 12) = 0.5f;
         }
+        {
+            s32 player; u16 id0; char* positions; char* records; u16 id1; u16 id2;
+            positions = this_; records = this_; player = 0; id0 = 0x3c0; id1 = 0x3c1; id2 = 0x3c2;
+            for (; player < 4; player++, id0 += 3, positions += 12, records += 4, id1 += 3, id2 += 3) {
+                *(void**)(records + 0x328) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, 1.0f, id0, 0, 0, 0, 0, 1);
+                *(void**)(records + 0x338) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, 1.0f, id1, 0, 0, 0, 0, 1);
+                *(void**)(records + 0x348) = fn_8013CC50(*(u32*)(this_ + 4), positions + 0x2c8, 1.0f, id2, 0, 0, 0, 0, 1);
+            }
+        }
+        *(s32*)(this_ + 0x234) = 0;
+        fn_801F0E34(this_, 0x50062, 0);
     }
-    *(s32*)(this_ + 0x234) = 0;
-    fn_801F0E34(this_, 0x50062, 0);
 }
 
 extern "C" void fn_8012C030(char* this_) {
