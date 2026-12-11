@@ -86,10 +86,6 @@ struct MenuOptionRecord {
     u8 flag_88, flag_89;
     u8 field_8A[0x3e];
 };
-static inline JUtility::TColor menuColor(u8 r, u8 g, u8 b, u8 a) {
-    GXColor color = { r, g, b, a };
-    return color;
-}
 extern "C" void fn_80458880(void* mgr, u32 p, int v);
 extern "C" void fn_80434370(char* this_);
 extern "C" void fn_80434724(char* this_);
