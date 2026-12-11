@@ -216,14 +216,6 @@ inline bool rasnPosInBox(const JGeometry::TVec3<f32>& pos, const JGeometry::TBox
     return inside;
 }
 
-inline bool rasnBoxContains(const JGeometry::TBox2f& box, const JGeometry::TVec3<f32>& pos) {
-    bool inside = false;
-    if (pos.x >= box.i.x && pos.y >= box.i.y && pos.x < box.f.x && pos.y < box.f.y) {
-        inside = true;
-    }
-    return inside;
-}
-
 inline s32 rasnKind(u8* self) {
     return *(s32*)(self + 0x90) & 0xf;
 }
