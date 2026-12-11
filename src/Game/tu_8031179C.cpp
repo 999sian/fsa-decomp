@@ -300,7 +300,5 @@ extern "C" void fn_80312358(Actor* p) {
     }
 }
 
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-void fn_80312444(void) {
-}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
