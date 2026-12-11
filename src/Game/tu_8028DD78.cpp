@@ -387,10 +387,46 @@ inline JGeometry::TVec2<f32> rasnAbove(const JGeometry::TVec3<f32>& pos) {
 }
 
 inline JGeometry::TVec2<f32> rasnBelow(const JGeometry::TVec3<f32>& pos) {
-    JGeometry::TVec2<f32> pt;
-    pt.x = pos.x;
-    pt.y = 384.0f + pos.y;
-    return pt;
+    return JGeometry::TVec2<f32>(pos.x, 384.0f + pos.y);
+}
+
+inline s32 rasnV1X(const u32& p) {
+    if (p & 0x800000) {
+        return -(s32)((p >> 16) & 0x7f);
+    }
+    return (p >> 16) & 0x7f;
+}
+
+inline s32 rasnV1Y(const u32& p) {
+    if (p & 0x8000) {
+        return -(s32)((p >> 8) & 0x7f);
+    }
+    return (p >> 8) & 0x7f;
+}
+
+inline s32 rasnV2X(const u32& p) {
+    s32 v = (p >> 16) & 0x7f;
+    if (p & 0x800000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnV2Y(const u32& p) {
+    s32 v = (p >> 8) & 0x7f;
+    if (p & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnV3X(const u32& p) {
+    return (p & 0x800000) ? -(s32)((p >> 16) & 0x7f) : (s32)((p >> 16) & 0x7f);
+}
+
+inline s32 rasnV4X(const u32* p) {
+    s32 v = (*p >> 16) & 0x7f;
+    return (*p & 0x800000) ? -v : v;
 }
 
 struct RasnPoint {
