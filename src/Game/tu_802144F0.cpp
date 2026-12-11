@@ -137,6 +137,7 @@ extern "C" void fn_80214AF8(void* this_)
 }
 
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
+#pragma opt_propagation off
 extern "C" void fn_80214CE4(u8* this_) {
     if (*(u8**)(this_ + 0) != 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
