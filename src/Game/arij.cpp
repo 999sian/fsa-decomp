@@ -294,15 +294,15 @@ struct ArijDrawParam {
     s32 m68;
 };
 extern const f32 lbl_8053FB54;
-static inline void arijSetScaleMtx(f32 (*m)[4], f32 zero, f32 x, f32 y, f32 z) {
+static inline void arijSetScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
-    m[0][1] = zero;
-    m[0][2] = zero;
-    m[1][0] = zero;
+    m[0][1] = lbl_8053FB54;
+    m[0][2] = lbl_8053FB54;
+    m[1][0] = lbl_8053FB54;
     m[1][1] = y;
-    m[1][2] = zero;
-    m[2][0] = zero;
-    m[2][1] = zero;
+    m[1][2] = lbl_8053FB54;
+    m[2][0] = lbl_8053FB54;
+    m[2][1] = lbl_8053FB54;
     m[2][2] = z;
 }
 struct ArijResMgr {
