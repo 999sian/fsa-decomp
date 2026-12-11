@@ -324,14 +324,6 @@ static inline u8 HBMB_IsSideView(s32 room) {
     return mgr[room + 0x31df];
 }
 
-static inline f32 HBMB_Sin(s16 angle) {
-    return sincosTable___5JMath[(u16)angle >> 5].sin;
-}
-
-static inline f32 HBMB_Cos(s16 angle) {
-    return sincosTable___5JMath[(u16)angle >> 5].cos;
-}
-
 extern "C" void fn_8014B49C(u8* this_) {
     struct VObj {
         virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
