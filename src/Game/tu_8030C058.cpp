@@ -103,26 +103,56 @@ extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
+static inline void fn_8030C380_toView(u8* p, f32 sx, f32 sy, f32 z, f32* out) {
+    const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
+    f32 y1 = *(f32*)(p + 0x168);
+    f32 x1 = *(f32*)(p + 0x164);
+    f32 x2 = *(f32*)(p + 0x16c);
+    f32 y2 = *(f32*)(p + 0x170);
+    f32 w = (f32)(s32)rm->fbWidth;
+    f32 h = (f32)(s32)rm->efbHeight;
+    f32 dy = y2 - y1;
+    f32 tx = sx * (x2 - x1) / w;
+    f32 ty = sy * dy / h;
+    out[0] = x1 + tx;
+    out[1] = y1 + ty;
+    out[2] = z;
+}
+
 extern "C" void fn_8030C380(u8* p, f32* out) {
-    f32 scale = lbl_805416C8;
-    f32 x0 = *(f32*)(p + 0x164);
-    f32 y0 = *(f32*)(p + 0x168);
-    f32 x1 = *(f32*)(p + 0x16c);
-    f32 y1 = *(f32*)(p + 0x170);
-    u16 w;
-    u16 h;
-    JUTVideo::sManager->getBounds(w, h);
-    out[0] = x0 + (scale * (x1 - x0)) / (f32)w;
-    out[1] = y0 + (scale * (y1 - y0)) / (f32)h;
-    out[2] = scale;
-    JUTVideo::sManager->getBounds(w, h);
-    x0 = *(f32*)(p + 0x164);
-    y0 = *(f32*)(p + 0x168);
-    x1 = *(f32*)(p + 0x16c);
-    y1 = *(f32*)(p + 0x170);
-    out[3] = x0 + ((f32)w * (x1 - x0)) / (f32)w;
-    out[4] = y0 + ((f32)h * (y1 - y0)) / (f32)h;
-    out[5] = scale;
+    f32 zero = lbl_805416C8;
+    {
+        const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
+        f32 y1 = *(f32*)(p + 0x168);
+        f32 x1 = *(f32*)(p + 0x164);
+        f32 x2 = *(f32*)(p + 0x16c);
+        f32 y2 = *(f32*)(p + 0x170);
+        f32 w = (f32)(s32)rm->fbWidth;
+        f32 h = (f32)(s32)rm->efbHeight;
+        f32 dy = y2 - y1;
+        f32 tx = zero * (x2 - x1) / w;
+        f32 ty = zero * dy / h;
+        out[0] = x1 + tx;
+        out[1] = y1 + ty;
+        out[2] = zero;
+    }
+    {
+        const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
+        f32 in0 = (f32)(s32)rm->fbWidth;
+        f32 in1 = (f32)(s32)rm->efbHeight;
+        f32 y1 = *(f32*)(p + 0x168);
+        f32 x1 = *(f32*)(p + 0x164);
+        f32 x2 = *(f32*)(p + 0x16c);
+        f32 y2 = *(f32*)(p + 0x170);
+        f32 w = (f32)(s32)rm->fbWidth;
+        f32 h = (f32)(s32)rm->efbHeight;
+        f32 dy = y2 - y1;
+        f32 tx = in0 * (x2 - x1) / w;
+        f32 ty = in1 * dy / h;
+        out[3] = x1 + tx;
+        out[4] = y1 + ty;
+        out[5] = zero;
+    }
 }
 
 extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out) {
