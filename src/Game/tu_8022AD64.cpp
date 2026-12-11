@@ -1487,19 +1487,9 @@ int fn_8023162C(int index, int a0)
 
 extern JGeometry::TVec3<f32> lbl_804CF460;
 int fn_802316C8(int idx, int p2, const JGeometry::TVec3<f32>& p3) {
-    const JGeometry::TVec3<f32>* pos;
     if (lbl_8053AC90 == NULL) return 0;
     if (!isPlayerEnabled(idx)) return 0;
-    if (lbl_8053AC90 == NULL) {
-        pos = (const JGeometry::TVec3<f32>*)(u32)&lbl_804CF460;
-    } else {
-        if (!isPlayerEnabled(idx)) {
-            pos = (const JGeometry::TVec3<f32>*)(u32)&lbl_804CF460;
-        } else {
-            pos = (const JGeometry::TVec3<f32>*)((u8*)lbl_8053AC90->players[idx] + 8);
-        }
-    }
-    return fn_80290070(lbl_8053AC90->players[idx], p2, *pos, p3, 0x11);
+    return fn_80290070(lbl_8053AC90->players[idx], p2, playerPosition(idx), p3, 0x11);
 }
 
 int fn_802317F0(int index, int a0, const JGeometry::TVec3<f32>& a1, const JGeometry::TVec3<f32>& a2, int a3)
@@ -2034,14 +2024,12 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 }
 
 #pragma peephole off
-#pragma opt_propagation off
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    difference.sub(difference, right);
+    difference.sub(right);
     return difference;
 }
-#pragma opt_propagation reset
 #pragma peephole reset
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)
 {
