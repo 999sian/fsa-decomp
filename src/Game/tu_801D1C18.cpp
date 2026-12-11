@@ -106,13 +106,31 @@ extern "C" void fn_801D1C18(AnmSeqCtrl* this_) {
             this_->_20 = 0;
         } else {
             this_->mCtrl.update();
-            calcSeq2(this_);
+            calcSeq(this_);
         }
     }
 }
 
 extern "C" void fn_801D1D60(AnmSeqCtrl* this_) {
     setSeqFrame(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
+}
+
+static inline void calcSeq3(AnmSeqCtrl* __restrict this_) {
+    f32 frame = this_->mCtrl.mFrame;
+    SeqEntry* e = this_->mSeqs[this_->mCurSeq];
+    s32 start = 0;
+    s32 idx = start;
+    for (; e->mFrame >= 0; e++, idx++) {
+        s32 end = start + e->_2;
+        if ((f32)start <= frame && frame < (f32)end) {
+            this_->_10 = clampSeq(this_, e->mFrame);
+            this_->_1C = idx;
+            return;
+        }
+        start = end;
+    }
+    this_->_10 = clampS32(this_->mSeqs[this_->mCurSeq]->mFrame, this_->mMin, this_->mMax);
+    this_->_1C = 0;
 }
 
 static inline void setSeqFrame2(AnmSeqCtrl* this_, f32 frame) {
