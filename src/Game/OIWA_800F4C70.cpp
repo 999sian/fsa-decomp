@@ -52,6 +52,13 @@ struct OiwaRandom {
 };
 struct OiwaGame { u8 pad[0xb4]; OiwaRandom rnd; };
 extern OiwaGame* lbl_8053AAF8;
+static inline f32 oiwaRand() {
+    OiwaGame* game = lbl_8053AAF8;
+    union { f32 f; u32 s; } out;
+    game->rnd.seed = game->rnd.seed * 0x19660d + 0x3c6ef35f;
+    out.s = (game->rnd.seed >> 9) | 0x3f800000;
+    return out.f - 1.0f;
+}
 
 static inline void oiwaSetBox(char* this_, f32 lo, f32 hi) {
     *(f32*)(this_ + 0x60) = lo;
@@ -64,28 +71,28 @@ static inline void oiwaSetBox(char* this_, f32 lo, f32 hi) {
     *(f32*)(this_ + 0x8c) = hi;
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_800F6328(char* this_) {
-    s32 zero = 0;
-    *(s32*)(this_ + 0x23c) = zero;
-    *(u8*)(this_ + 0x231) = zero;
-    *(s32*)(this_ + 0x238) = zero;
-    *(s32*)(this_ + 0x240) = zero;
+    *(s32*)(this_ + 0x23c) = 0;
+    *(u8*)(this_ + 0x231) = 0;
+    *(s32*)(this_ + 0x238) = 0;
+    *(s32*)(this_ + 0x240) = 0;
     *(s8*)(this_ + 0x232) = -1;
-    *(f32*)(this_ + 0x254) = 0.0f;
-    *(f32*)(this_ + 0x258) = 0.0f;
-    *(f32*)(this_ + 0x25c) = 0.0f;
+    JGeometry::TVec3<f32>* v = (JGeometry::TVec3<f32>*)(this_ + 0x254);
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
     *(u8*)(this_ + 0x230) = *(u32*)(this_ + 0x90);
-    *(s32*)(this_ + 0x250) = zero;
-    *(s32*)(this_ + 0x24c) = zero;
-    *(s32*)(this_ + 0x248) = zero;
-    *(s32*)(this_ + 0x244) = zero;
+    *(s32*)(this_ + 0x250) = 0;
+    *(s32*)(this_ + 0x24c) = 0;
+    *(s32*)(this_ + 0x248) = 0;
+    *(s32*)(this_ + 0x244) = 0;
     switch (*(u8*)(this_ + 0x230)) {
     case 0:
     case 4:
         oiwaSetBox(this_, -16.0f, 16.0f);
         *(f32*)(this_ + 0x3c) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.5f + lbl_8053AAF8->rnd.get_ufloat_1();
+        *(f32*)(this_ + 0x40) = 0.5f + ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1();
         *(f32*)(this_ + 0x44) = 1.0f;
         break;
     case 1:
@@ -103,16 +110,15 @@ extern "C" void fn_800F6328(char* this_) {
         break;
     case 5:
         oiwaSetBox(this_, -16.0f, 16.0f);
-        *(s32*)(this_ + 0x240) = (s32)(5.0f * lbl_8053AAF8->rnd.get_ufloat_1());
-        *(s32*)(this_ + 0x244) = zero;
-        *(s32*)(this_ + 0x248) = 0x300 - (s32)(1536.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+        *(s32*)(this_ + 0x240) = (s32)(5.0f * ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1());
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x248) = 0x300 - (s32)(1536.0f * ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1());
         *(f32*)(this_ + 0x3c) = 0.0f;
         *(f32*)(this_ + 0x40) = 0.0f;
         *(f32*)(this_ + 0x44) = 0.0f;
         break;
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_800F5E08(char* this_);
 extern "C" void fn_800F555C(char* this_);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
