@@ -22,6 +22,13 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
+struct BgblMotion {
+    u8 pad00[0xc];
+    Vec mPos;
+    u8 pad18[0x3c - 0x18];
+    Vec mVel;
+};
+
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
@@ -30,7 +37,7 @@ extern "C" void fn_80238548(s32 player, u32 a, f32* vec, s32 mode);
 extern "C" void fn_801D1C18(void*);
 extern "C" void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_801D7BA0(u8* this_) {
     s32 i;
     s32 mode;
@@ -79,7 +86,6 @@ extern "C" void fn_801D7BA0(u8* this_) {
     fn_8013CB44(*(void**)(this_ + 0x2a8), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
     fn_8013CB44(*(void**)(this_ + 0x2ac), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
 }
-#pragma opt_propagation reset
 struct BGBL_Part {
     u8 pad0[0x98];
     f32 m98, m9C, mA0;
