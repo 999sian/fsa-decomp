@@ -2252,8 +2252,5 @@ void fn_80295584(char* p) {
     S32(p, 0x3e8) = 2;
 }
 
-void fn_802955A8(void)
-{
-}
 
 }
