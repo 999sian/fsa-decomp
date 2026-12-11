@@ -84,6 +84,16 @@ struct HinoActor {
 };
 
 extern "C" s32 lbl_8049F840[];
+static s32 sRupeeValues[8] = { 1, 5, 20, 50, 100, 150, 200, 300 };
+static s32 sWalkAnims[10] = { 0, 1, 2, 3, 28, 4, 5, 6, 7, 29 };
+static s32 sWalkTimes[5] = { 8, 15, 8, 15, 8 };
+static s32 sNoticeAnims[4] = { 20, 21, 22, 23 };
+static s32 sThrowAnims[22] = { 16, 17, 16, 17, 16, 17, 16, 17, 9, 2, 25, 18, 19, 18, 19, 18, 19, 18, 19, 13, 6, 27 };
+static s32 sThrowTimes[11] = { 7, 7, 7, 7, 7, 7, 7, 7, 2, 2, 10 };
+static s32 sChaseAnims[12] = { 8, 9, 10, 11, 10, 9, 12, 13, 14, 15, 14, 13 };
+static s32 sChaseTimes[6] = { 5, 2, 2, 5, 2, 2 };
+static s32 sGrabAnims[10] = { 16, 17, 9, 2, 25, 18, 19, 13, 6, 27 };
+static s32 sGrabTimes[5] = { 14, 14, 2, 2, 10 };
 extern "C" f32 lbl_8053D1E0;
 extern "C" f32 lbl_8053D1E4;
 extern "C" f32 lbl_8053D1E8;
