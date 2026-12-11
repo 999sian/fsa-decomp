@@ -577,17 +577,6 @@ extern float lbl_80542E18;
 extern float lbl_80542E1C;
 extern float lbl_80542E20;
 extern void* lbl_8053AD70;
-static inline bool boxContainsXY(JGeometry::TBox2f box, const JGeometry::TVec3<f32>* pos) {
-    bool inside = false;
-    if (pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y) {
-        inside = true;
-    }
-    return inside;
-}
-static inline bool boxContainsXY2(JGeometry::TBox2f box, const JGeometry::TVec3<f32>* pos) {
-	return pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y;
-}
-
 static inline bool posInBox(const JGeometry::TVec3<f32>* pos, JGeometry::TBox2f box) {
 	return pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y;
 }
