@@ -376,6 +376,5 @@ extern "C" Actor* fn_8034A3E8(Actor* param_1, s16 param_2)
     return param_1;
 }
 
-extern "C" void fn_8034A48C(void) {
-}
+
 
