@@ -206,6 +206,10 @@ static inline int hinoReleaseGrabbed(HinoActor* self) {
     return 0;
 }
 
+static inline f32 hinoRandom() {
+    return lbl_8053AAF8->rnd.get_ufloat_1();
+}
+
 static inline s16 hinoDirAngle(s32 dir) {
     return (u16)(dir << 15);
 }
@@ -248,17 +252,21 @@ static inline bool hinoThrowGrabbed(HinoActor* self) {
     return false;
 }
 
-extern "C" void fn_8014DD14(u8* this_) {
-    HinoActor* self = (HinoActor*)this_;
+extern "C" void fn_8014DD14(HinoActor* self) {
     JGeometry::TVec3f pos = self->mPos;
     JGeometry::TVec3f vel;
-    HinoRect rect;
     s32 dir = 0;
-    f32 dist = lbl_8053D1D4;
+    f32 dist = 0.0f;
+    s32 id;
+    u8 touched;
+    u8 hit;
+    u8 blocked;
+    s32 dead;
+    s32 base;
 
     if (self->mSpawnParam == 1) {
-        if (self->mPos.z > lbl_8053D1D4) {
-            if (lbl_8053D1D4 != self->mVel.z) {
+        if (self->mPos.z > dist) {
+            if (dist != self->mVel.z) {
                 self->mVel.z -= lbl_8053D1D0;
                 if (self->mVel.z < lbl_8053D1D8) {
                     self->mVel.z = lbl_8053D1D8;
@@ -267,10 +275,10 @@ extern "C" void fn_8014DD14(u8* this_) {
             }
             return;
         }
-        self->mPos.z = lbl_8053D1D4;
-        self->mVel.z = lbl_8053D1D4;
-        self->mVel.y = lbl_8053D1D4;
-        self->mVel.x = lbl_8053D1D4;
+        self->mPos.z = dist;
+        self->mVel.z = dist;
+        self->mVel.y = dist;
+        self->mVel.x = dist;
         self->mFieldB0 = 0x9042012;
         self->mSpawnParam = 0;
     }
@@ -278,86 +286,88 @@ extern "C" void fn_8014DD14(u8* this_) {
     vel.x = self->mVel.x;
     vel.y = self->mVel.y;
     vel.z = self->mVel.z;
-    if (fn_801F3D94(self, self->mPriority <= 0) != 0 && self->mPriority <= 0) {
+    dead = 1;
+    if (self->mPriority > 0) {
+        dead = 0;
+    }
+    if (fn_801F3D94(self, dead) != 0 && self->mPriority <= 0) {
         fn_801F2618(self, 0, 0);
         return;
     }
 
     fn_801EEC98(self, self->mField198, 0, &dir, &dist, &self->mTargetId, 0, 0);
-    {
-        s32 id = self->mHitActorId;
-        u8 touched = 0;
-        vel.x = self->mVel.x;
-        vel.y = self->mVel.y;
-        vel.z = self->mVel.z;
-        if (id >= 0) {
-            u8* other = (u8*)fn_801F666C(fn_801F856C(), id);
-            if (other != 0) {
-                touched = 1;
-                if (*(u32*)(other + 0x1a0) == 'BOYO') {
-                    self->mVel.x *= lbl_8053D1DC;
-                    self->mVel.y *= lbl_8053D1DC;
-                }
+    id = self->mHitActorId;
+    touched = 0;
+    vel.x = self->mVel.x;
+    vel.y = self->mVel.y;
+    vel.z = self->mVel.z;
+    if (id >= 0) {
+        u8* other = (u8*)fn_801F666C(fn_801F856C(), id);
+        if (other != 0) {
+            touched = 1;
+            if (*(u32*)(other + 0x1a0) == 'BOYO') {
+                self->mVel.x *= lbl_8053D1DC;
+                self->mVel.y *= lbl_8053D1DC;
             }
         }
+    }
 
-        if (fn_801F2DB4(self, 'HBMB', 'NULL', 0) || fn_801F2FAC(self) || touched == 1) {
-            self->mFieldBC = 3;
-            if (self->mPriority > 0) {
-                self->mVel.x = vel.x;
-                self->mVel.y = vel.y;
-                self->mVel.z = vel.z;
+    if (fn_801F2DB4(self, 'HBMB', 'NULL', 0) || fn_801F2FAC(self) || touched == 1) {
+        self->mFieldBC = 3;
+        if (self->mPriority > 0) {
+            self->mVel.x = vel.x;
+            self->mVel.y = vel.y;
+            self->mVel.z = vel.z;
+        }
+        if (self->mState == 9) {
+            if (hinoReleaseGrabbed(self)) {
+                self->mGrabId = -1;
+                self->mCount = 0;
+                self->mDir ^= 1;
+                self->mStep = 4;
+                self->mTimer0 = 8;
+                self->mState = 1;
             }
-            if (self->mState == 9) {
-                if (hinoThrowGrabbed(self)) {
-                    self->mGrabId = -1;
-                    self->mCount = 0;
+        }
+        fn_801F285C(self, 0, 0, 1, -1);
+        if (self->mState == 7) {
+            id = self->mChildId;
+            if (id >= 0) {
+                u8* p = (u8*)fn_801F666C(fn_801F856C(), id);
+                if (p != 0) {
+                    vel.y = 0.0f;
+                    vel.x = 0.0f;
+                    vel.z = 0.0f;
+                    vel.z = lbl_8053D1EC;
+                    *(JGeometry::TVec3f*)(p + 0x3c) = vel;
+                    fn_801F0E34(self, 0x40008, 0);
+                }
+            }
+            if (self->mField258 == 0) {
+                self->mField258 = 1;
+                if (dir != self->mDir) {
                     self->mDir ^= 1;
+                    dir = self->mDir;
                     self->mStep = 4;
                     self->mTimer0 = 8;
-                    self->mState = 1;
+                }
+                self->mCount = 0;
+                self->mState = 1;
+            }
+        } else if (self->mState == 1) {
+            if (self->mField258 == 0) {
+                self->mField258 = 1;
+                if (dir != self->mDir) {
+                    self->mDir ^= 1;
+                    dir = self->mDir;
+                    self->mStep = 4;
+                    self->mTimer0 = 8;
                 }
             }
-            fn_801F285C(self, 0, 0, 1, -1);
-            if (self->mState == 7) {
-                s32 child = self->mChildId;
-                if (child >= 0) {
-                    u8* p = (u8*)fn_801F666C(fn_801F856C(), child);
-                    if (p != 0) {
-                        vel.y = lbl_8053D1D4;
-                        vel.x = lbl_8053D1D4;
-                        vel.z = lbl_8053D1D4;
-                        vel.z = lbl_8053D1EC;
-                        *(JGeometry::TVec3f*)(p + 0x3c) = vel;
-                        fn_801F0E34(self, 0x40008, 0);
-                    }
-                }
-                if (self->mField258 == 0) {
-                    self->mField258 = 1;
-                    if (dir != self->mDir) {
-                        self->mDir ^= 1;
-                        dir = self->mDir;
-                        self->mStep = 4;
-                        self->mTimer0 = 8;
-                    }
-                    self->mCount = 0;
-                    self->mState = 1;
-                }
-            } else if (self->mState == 1) {
-                if (self->mField258 == 0) {
-                    self->mField258 = 1;
-                    if (dir != self->mDir) {
-                        self->mDir ^= 1;
-                        dir = self->mDir;
-                        self->mStep = 4;
-                        self->mTimer0 = 8;
-                    }
-                }
-            }
-            self->mMove.z = lbl_8053D1D4;
-            self->mMove.y = lbl_8053D1D4;
-            self->mMove.x = lbl_8053D1D4;
         }
+        self->mMove.z = lbl_8053D1D4;
+        self->mMove.y = lbl_8053D1D4;
+        self->mMove.x = lbl_8053D1D4;
     }
 
     fn_801F71A4(&self->mVel.x, self->mMove.x, lbl_8053D1F0, lbl_8053D1D0);
@@ -380,7 +390,8 @@ extern "C" void fn_8014DD14(u8* this_) {
         }
     }
 
-    u8 hit = fn_801F2618(self, 0, 0);
+    hit = fn_801F2618(self, 0, 0);
+    blocked = hit;
     switch (self->mState) {
     case 0:
         self->mStep = 0;
@@ -406,20 +417,21 @@ extern "C" void fn_8014DD14(u8* this_) {
             self->mMove.y = lbl_8053D1D4;
             self->mMove.x = lbl_8053D1D4;
             if ((self->mStep & 1) == 0) {
-                s32 ang = (s16)(u16)(self->mDir << 15);
+                s32 ang = (s16)((self->mDir & 1) << 15);
                 self->mMove.x = lbl_8053D1F8 * JMath::sincosTable_.sinShort(ang);
                 if (self->mStep == 0) {
                     self->mCount++;
                     if (self->mCount > 2) {
-                        self->mCount = 0;
                         ang += (s32)(lbl_8053D1FC - lbl_8053D200 * lbl_8053AAF8->rnd.get_ufloat_1());
+                        self->mCount = 0;
                     }
                 }
                 self->mMove.y = lbl_8053D1F8 * JMath::sincosTable_.cosShort(ang);
             }
-            self->mTimer0 = lbl_8049F840[18 + self->mStep];
+            self->mTimer0 = sWalkTimes[self->mStep];
         }
-        self->mAnim = lbl_8049F840[8 + (self->mDir == 2 ? 0 : 5) + self->mStep];
+        base = (self->mDir == 2) ? 0 : 5;
+        self->mAnim = sWalkAnims[base + self->mStep];
         if (self->mAnim != 0x1c && self->mAnim != 0x1d) {
             if ((self->mTimer3 == 0 && dir == self->mDir && dist < lbl_8053D204) || self->mField258 != 0) {
                 self->mField258 = 0;
@@ -455,7 +467,8 @@ extern "C" void fn_8014DD14(u8* this_) {
                 }
             }
         }
-        self->mAnim = lbl_8049F840[23 + (self->mDir == 2 ? 0 : 2) + self->mStep];
+        base = (self->mDir == 2) ? 0 : 2;
+        self->mAnim = sNoticeAnims[base + self->mStep];
         break;
     case 4:
         self->mTimer0 = 0;
@@ -468,7 +481,7 @@ extern "C" void fn_8014DD14(u8* this_) {
         self->mVel.y = lbl_8053D1D4;
         fn_801EEC98(self, self->mField198, &self->mAngle, &dir, &dist, 0, self->mTargetId, 2);
         if (dir == -1) {
-            hit = 1;
+            blocked = 1;
         } else {
             if (self->mAngle > 0x4000 && self->mAngle < 0xc000) {
                 self->mDir = 3;
@@ -479,7 +492,7 @@ extern "C" void fn_8014DD14(u8* this_) {
             self->mState = 5;
         }
     case 5:
-        if (self->mTimer2 == 0 || hit) {
+        if (self->mTimer2 == 0 || blocked) {
             self->mTimer0 = 0;
             if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D1DC) {
                 self->mDir ^= 1;
@@ -504,14 +517,15 @@ extern "C" void fn_8014DD14(u8* this_) {
                 fn_801F0E34(self, 0x40093, 0);
                 self->mStep = 0;
             }
-            self->mTimer0 = lbl_8049F840[72 + self->mStep];
+            self->mTimer0 = sChaseTimes[self->mStep];
         }
-        self->mAnim = lbl_8049F840[60 + (self->mDir == 2 ? 0 : 6) + self->mStep];
+        base = (self->mDir == 2) ? 0 : 6;
+        self->mAnim = sChaseAnims[base + self->mStep];
         break;
     case 6:
         self->mStep = 0;
         self->mChildId = -1;
-        self->mTimer0 = lbl_8049F840[49 + self->mStep];
+        self->mTimer0 = sThrowTimes[self->mStep];
         self->mMove.z = lbl_8053D1D4;
         self->mMove.y = lbl_8053D1D4;
         self->mMove.x = lbl_8053D1D4;
@@ -540,13 +554,13 @@ extern "C" void fn_8014DD14(u8* this_) {
             if (self->mStep == 8) {
                 u8* rock = (u8*)fn_801F666C(fn_801F856C(), self->mChildId);
                 if (rock != 0) {
-                    s32 ang = (s16)fn_801F6874(self->mDir);
+                    s32 ang = fn_801F6874(self->mDir);
                     f32 speed;
-                    vel.z = lbl_8053D1EC;
                     speed = lbl_8053D20C + lbl_8053D20C * lbl_8053AAF8->rnd.get_ufloat_1();
                     ang += (s32)(lbl_8053D224 - lbl_8053D228 * lbl_8053AAF8->rnd.get_ufloat_1());
                     vel.x = speed * JMath::sincosTable_.sinShort(ang);
                     vel.y = speed * JMath::sincosTable_.cosShort(ang);
+                    vel.z = 3.0f;
                     *(JGeometry::TVec3f*)(rock + 0x3c) = vel;
                     fn_801F0E34(self, 0x40093, 0);
                     fn_801F0E34(self, 0x40008, 0);
@@ -566,9 +580,10 @@ extern "C" void fn_8014DD14(u8* this_) {
                 self->mState = 1;
                 return;
             }
-            self->mTimer0 = lbl_8049F840[49 + self->mStep];
+            self->mTimer0 = sThrowTimes[self->mStep];
         }
-        self->mAnim = lbl_8049F840[27 + (self->mDir == 2 ? 0 : 11) + self->mStep];
+        base = (self->mDir == 2) ? 0 : 11;
+        self->mAnim = sThrowAnims[base + self->mStep];
         break;
     case 8:
         if (self->mGrabId >= 0 && !fn_8022F948(self->mGrabId, self->mField198)) {
@@ -582,18 +597,19 @@ extern "C" void fn_8014DD14(u8* this_) {
         self->mCount = 0;
         self->mField25C = 0;
         self->mField260 = 0;
-        self->mTimer0 = lbl_8049F840[88 + self->mStep];
+        self->mTimer0 = sGrabTimes[self->mStep];
         self->mTimer1 = 0;
         self->mThrow.z = lbl_8053D1D4;
         self->mThrow.y = lbl_8053D1D4;
         self->mThrow.x = lbl_8053D1D4;
         if (fn_801F6758(&self->mPos, lbl_8053D22C, self->mRoom)) {
-            rect = *hinoRoomRect(self->mRoom);
-            pos.x = (rect.x0 + rect.x1) * lbl_8053D1DC;
-            pos.y = (rect.y0 + rect.y1) * lbl_8053D1DC;
-            self->mThrowAngle = (s32)(JMath::atanTable_.atan2_(pos.x - self->mPos.x, pos.y - self->mPos.y) * lbl_8053D1E8);
-            self->mThrow.x = lbl_8053D1E0 * JMath::sincosTable_.sinShort(self->mThrowAngle);
-            self->mThrow.y = lbl_8053D1E0 * JMath::sincosTable_.cosShort(self->mThrowAngle);
+            HinoRect rect = hinoGetRoomRect(self->mRoom);
+            pos.x = (rect.x0 + rect.x1) / 2.0f;
+            pos.y = (rect.y0 + rect.y1) / 2.0f;
+            f32 ang = JMath::atanTable_.atan2_(pos.x - self->mPos.x, pos.y - self->mPos.y);
+            self->mThrowAngle = (s32)(ang * lbl_8053D1E8);
+            self->mThrow.x = 15.0f * JMath::sincosTable_.sinShort(self->mThrowAngle);
+            self->mThrow.y = 15.0f * JMath::sincosTable_.cosShort(self->mThrowAngle);
             if (self->mPos.y < pos.y) {
                 self->mDir = 2;
             } else {
@@ -629,18 +645,18 @@ extern "C" void fn_8014DD14(u8* this_) {
             self->mCount++;
             self->mCount &= 1;
             if (self->mField25C < 10 && self->mGrabId >= 0 && fn_80236228(self->mGrabId) > 0) {
-                s32 ang = (s16)fn_801F6874(self->mDir);
-                s32 i = 0;
+                s32 ang = fn_801F6874(self->mDir);
                 s32 n;
-                vel.z = lbl_8053D20C;
+                s32 i = 0;
                 n = (s32)(lbl_8053D234 * lbl_8053AAF8->rnd.get_ufloat_1());
                 ang -= (s16)(0x1000 - (self->mCount << 13));
                 ang -= (s32)(lbl_8053D238 - lbl_8053D23C * lbl_8053AAF8->rnd.get_ufloat_1());
                 vel.x = lbl_8053D1D0 + lbl_8053D240 * lbl_8053AAF8->rnd.get_ufloat_1();
                 vel.y = lbl_8053D1D0 + lbl_8053D240 * lbl_8053AAF8->rnd.get_ufloat_1();
-                for (; i < 8; i++, n = (n + 1) & 7) {
-                    if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= lbl_8049F840[n]) {
-                        s32 id = fn_801F8544(fn_801F856C(), 'RUPY', self->mRoom, &pos, n);
+                vel.z = lbl_8053D20C;
+                for (; i < 8; i++) {
+                    if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= sRupeeValues[n]) {
+                        id = fn_801F8544(fn_801F856C(), 'RUPY', self->mRoom, &pos, n);
                         if (id >= 0) {
                             u8* rupee = (u8*)fn_801F666C(fn_801F856C(), id);
                             if (rupee != 0) {
@@ -653,17 +669,19 @@ extern "C" void fn_8014DD14(u8* this_) {
                                 }
                                 *(JGeometry::TVec3f*)(rupee + 0x3c) = vel;
                             }
-                            fn_802362C4(self->mGrabId, -lbl_8049F840[n]);
+                            fn_802362C4(self->mGrabId, -sRupeeValues[n]);
                             break;
                         }
                     }
+                    n++;
+                    n &= 7;
                 }
             }
         }
         if (self->mGrabId >= 0) {
             if (fn_80236B50(self->mGrabId) || fn_80230188(self->mGrabId) || fn_8022DCD8(self->mGrabId) ||
                 fn_8022F478(self->mGrabId) || fn_80237774(self->mGrabId) <= 0 || fn_8022D534(self->mGrabId)) {
-                if (hinoThrowGrabbed(self)) {
+                if (hinoReleaseGrabbed(self)) {
                     self->mGrabId = -1;
                     self->mTimer0 = 0;
                     self->mStep = 5;
@@ -710,14 +728,14 @@ extern "C" void fn_8014DD14(u8* this_) {
                     self->mPos.y = pos.y;
                     self->mPos.z = pos.z;
                 }
-                if (hinoThrowGrabbed(self)) {
+                if (hinoReleaseGrabbed(self)) {
                     self->mGrabId = -1;
                 }
             }
             if (self->mStep > 4) {
                 self->mStep = 4;
                 if (self->mGrabId >= 0) {
-                    if (hinoThrowGrabbed(self)) {
+                    if (hinoReleaseGrabbed(self)) {
                         self->mGrabId = -1;
                     }
                 }
@@ -732,12 +750,13 @@ extern "C" void fn_8014DD14(u8* this_) {
                     break;
                 }
             }
-            self->mTimer0 = lbl_8049F840[88 + self->mStep];
+            self->mTimer0 = sGrabTimes[self->mStep];
         }
         if (self->mStep <= 2 && self->mGrabId >= 0) {
             fn_8022F820(self->mGrabId, self->mField198, &pos);
         }
-        self->mAnim = lbl_8049F840[78 + (self->mDir == 2 ? 0 : 5) + self->mStep];
+        base = (self->mDir == 2) ? 0 : 5;
+        self->mAnim = sGrabAnims[base + self->mStep];
         break;
     }
 
