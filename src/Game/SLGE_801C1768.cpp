@@ -51,7 +51,8 @@ extern "C" f32 lbl_8053EDC0;
 extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
 inline void* spawnEffect(u8* actor, s32 kind) {
-    return fn_8013CC50(*(u32*)(actor + 4), actor + 0xc, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
+    Actor* a = (Actor*)actor;
+    return fn_8013CC50(a->field_04, &a->field_0C, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
 }
 
 extern "C" void fn_801C1768(u8* this_) {
