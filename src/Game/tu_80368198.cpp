@@ -1191,8 +1191,10 @@ extern "C" void fn_8036A894(void* this_) {
     }
 }
 
+#pragma opt_propagation off
 extern "C" void fn_8036AA60(char* self) {
     extern void* fn_801902C0(void);
+    char* tbl = lbl_80474C38;
     Mtx m1;
     Mtx m2;
     Vec3f v1;
@@ -1203,25 +1205,14 @@ extern "C" void fn_8036AA60(char* self) {
     s32 idx;
 
     PSMTXTrans(m1, *(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-    v1.x = lbl_80542C58;
-    v1.y = lbl_80542C6C;
-    v1.z = lbl_80542C6C;
+    v1.x = 1.0f;
+    v1.y = 0.0f;
+    v1.z = 0.0f;
     fn_8010F668(m1, &v1, lbl_80542CC4);
-    m2[0][0] = lbl_80542C6C;
-    m2[0][1] = lbl_80542C6C;
-    m2[0][2] = lbl_80542C6C;
-    m2[0][3] = lbl_80542C6C;
-    m2[1][0] = lbl_80542C6C;
-    m2[1][1] = lbl_80542C6C;
-    m2[1][2] = lbl_80542C6C;
-    m2[1][3] = lbl_80542C6C;
-    m2[2][0] = lbl_80542C6C;
-    m2[2][1] = lbl_80542C6C;
-    m2[2][2] = lbl_80542C6C;
-    m2[2][3] = lbl_80542C6C;
-    v2.x = lbl_80542C6C;
-    v2.y = lbl_80542C6C;
-    v2.z = lbl_80542C58;
+    m2[0][0] = m2[1][0] = m2[2][0] = m2[0][1] = m2[1][1] = m2[2][1] = m2[0][2] = m2[1][2] = m2[2][2] = m2[0][3] = m2[1][3] = m2[2][3] = 0.0f;
+    v2.x = 0.0f;
+    v2.y = 0.0f;
+    v2.z = 1.0f;
     fn_8010F668(m2, &v2, *(f32*)(self + 0x280));
     PSMTXConcat(m1, m2, m1);
 
@@ -1232,33 +1223,33 @@ extern "C" void fn_8036AA60(char* self) {
     switch (st) {
     case 0:
     case 2:
-        if (*(s32*)(self + 0x254) >= ((s32*)(lbl_80474C38 + 0x60))[st]) {
-            *(s32*)(self + 0x254) = ((s32*)(lbl_80474C38 + 0x54))[st];
+        if (*(s32*)(self + 0x254) >= ((s32*)(tbl + 0x60))[st]) {
+            *(s32*)(self + 0x254) = ((s32*)(tbl + 0x54))[st];
         }
         break;
     case 1:
-        if (*(s32*)(self + 0x254) >= ((s32*)(lbl_80474C38 + 0x60))[1]) {
+        if (*(s32*)(self + 0x254) >= ((s32*)(tbl + 0x60))[st]) {
             *(s32*)(self + 0x244) = 2;
         }
         break;
     }
 
     cnt = *(s32*)(self + 0x254);
-    idx = ((s32*)(lbl_80474C38 + 0x8c))[*(s32*)(self + 0x23c)];
+    idx = ((s32*)(tbl + 0x8c))[*(s32*)(self + 0x23c)];
     entry = (char*)fn_801902C0() + idx * 0x60 + 8;
-    if (*(s32*)(entry + 0x3c) != 0 && *(u8*)(entry + 0x5c) == 0) {
+    if (*(u32*)(entry + 0x3c) != 0 && *(u8*)(entry + 0x5c) == 0) {
         *(u8*)(entry + 0x5c) = 1;
-        *(f32*)(entry + 0x0) = lbl_80542CA4;
-        *(f32*)(entry + 0x4) = lbl_80542CA4;
-        *(f32*)(entry + 0x8) = lbl_80542CA4;
-        PSMTXCopy(m1, (f32(*)[4])(entry + 0xc));
-        *(f32*)(entry + 0x48) = lbl_80542CC8;
+        *(f32*)(entry + 0x0) = 0.5f;
+        *(f32*)(entry + 0x4) = 0.5f;
+        *(f32*)(entry + 0x8) = 0.5f;
+        JMath::gekko_ps_copy12(entry + 0xc, m1);
+        *(f32*)(entry + 0x48) = -1.0f;
         *(s32*)(entry + 0x4c) = cnt;
         *(s32*)(entry + 0x54) = 0;
         *(s32*)(entry + 0x58) = 2;
     }
 }
-
+#pragma opt_propagation reset
 static inline void drawShadow8036(char* self, DrawRec& args, u32 index)
 {
     if (*(u32*)(self + 0x138) == 0) {
@@ -1701,6 +1692,7 @@ extern "C" void fn_80458F9C(void* p, int n);
 extern void* lbl_8053AF80;
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 #include "PowerPC_EABI_Support/Runtime/MWCPlusPlusLib.h"
+#pragma opt_propagation off
 extern "C" u8* fn_8036C750(u8* this_)
 {
     fn_8010E074(this_);
@@ -1736,50 +1728,56 @@ extern "C" u8* fn_8036C750(u8* this_)
     *(s32*)(this_ + 0x314) = 0;
     fn_801D267C(this_ + 0x318);
     s32 j = 0;
-    *(s32*)(this_ + 0x350) = 0;
-    *(s32*)(this_ + 0x354) = 0;
-    *(s32*)(this_ + 0x358) = 0;
-    *(s32*)(this_ + 0x398) = 0;
-    for (s32 i = 0; i < 7; i++, j += 4) {
-        s32 zero = 0;
-        s32 k = j + 0x35c;
-        *(s32*)(this_ + k) = zero;
+    s32 k;
+    *(s32*)(this_ + 0x350) = j;
+    *(s32*)(this_ + 0x354) = j;
+    *(s32*)(this_ + 0x358) = j;
+    *(s32*)(this_ + 0x398) = j;
+    for (s32 i = 0; i < 7; j += 4, i++) {
+        void* z = NULL;
+        void* z2;
+        k = j + 0x35c;
+        *(void**)(this_ + k) = z;
         if (i < 2) {
             k = j + 0x3b4;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z;
         }
         if (i < 3) {
+            z2 = NULL;
             k = j + 0x378;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
         }
         if (i < 5) {
+            z2 = NULL;
             k = j + 0x384;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x3ec;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x400;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x294;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
         }
         if (i < 6) {
+            z2 = NULL;
             k = j + 0x3bc;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x3d4;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x39c;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
             k = j + 0x2f8;
-            *(s32*)(this_ + k) = zero;
+            *(void**)(this_ + k) = z2;
         }
     }
     fn_80458F9C(lbl_8053AF80, 0x3c);
     return this_;
 }
-
+#pragma opt_propagation reset
 extern "C" s32 fn_8036C8F4(void* this_) {
     return *(s32*)((char*)this_ + 0x240);
 }
 
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JMath/JMath.h"
