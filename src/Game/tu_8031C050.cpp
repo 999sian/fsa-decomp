@@ -416,54 +416,6 @@ inline void actorBob9(Actor* p) {
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
 
-inline void actorBob10(Actor* p) {
-    u8* self = (u8*)p;
-    f32 amp;
-    f32 step;
-    if (*(s32*)(self + 0x230) == 4) {
-        amp = lbl_805419E0;
-        step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = (*(s32*)(self + 0x26c) + 0x500) + actorRandomInt(lbl_805419E8);
-    } else {
-        amp = lbl_805419F4;
-        step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = (*(s32*)(self + 0x26c) + 0x200) + actorRandomInt(lbl_805419F0);
-    }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
-}
-
-inline void actorBob11(Actor* p) {
-    u8* self = (u8*)p;
-    f32 amp;
-    f32 step;
-    if (*(s32*)(self + 0x230) == 4) {
-        amp = lbl_805419E0;
-        step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = (actorRandomInt(lbl_805419E8) + 0x500) + *(s32*)(self + 0x26c);
-    } else {
-        amp = lbl_805419F4;
-        step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = (actorRandomInt(lbl_805419F0) + 0x200) + *(s32*)(self + 0x26c);
-    }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
-}
-
-inline void actorBob12(Actor* p) {
-    u8* self = (u8*)p;
-    f32 amp;
-    f32 step;
-    if (*(s32*)(self + 0x230) == 4) {
-        amp = lbl_805419E0;
-        step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = (0x500 + actorRandomInt(lbl_805419E8)) + *(s32*)(self + 0x26c);
-    } else {
-        amp = lbl_805419F4;
-        step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = (0x200 + actorRandomInt(lbl_805419F0)) + *(s32*)(self + 0x26c);
-    }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
-}
-
 inline bool actorEpsilonEquals(f32 a, f32 b, f32 eps) {
     bool equal = false;
     f32 d = a - b;
