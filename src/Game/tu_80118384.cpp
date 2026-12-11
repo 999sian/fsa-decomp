@@ -850,6 +850,10 @@ extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size)
     }
     return self;
 }
+#else
+ScreenFade* ScreenFade::getInstance() {
+    return instance();
+}
 #endif
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
