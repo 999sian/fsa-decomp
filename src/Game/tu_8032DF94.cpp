@@ -120,6 +120,7 @@ extern "C" void fn_8032DF94(Actor* p) {
 
 extern "C" f32 lbl_80541E54;
 static inline f32 bobHeight(f32 s) { return 4.0f * s + 24.0f; }
+static inline f32 bobSin(s32 a) { return sincosTable___5JMath[(u16)a >> 5].sin; }
 extern "C" f32 lbl_80541E50;
 extern "C" f32 lbl_80541E48;
 extern "C" void fn_8032E3BC(Actor* p) {
@@ -173,7 +174,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
     }
     switch (*(s32*)((char*)p + 0x230)) {
     case 0: {
-        fn_801F71A4((char*)p + 0x14, lbl_80541E54 * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + lbl_80541E50, lbl_80541E48, lbl_80541E44);
+        fn_801F71A4((char*)p + 0x14, bobHeight(sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin), 0.3f, 1.0f);
         {
             char* g = (char*)lbl_8053AAF8;
             u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
