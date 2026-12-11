@@ -114,14 +114,16 @@ static inline void movePlayers(Actor* a, int count) {
                     f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
                     angle *= 10430.378f;
                     s32 ang = (s32)angle;
-                    f32 len = JGeometry::TUtilf::sqrt(v.x * v.x + v.y * v.y);
+                    const f32 squareX = v.x * v.x;
+                    const f32 squareY = v.y * v.y;
+                    f32 len = JGeometry::TUtilf::sqrt(squareX + squareY);
                     ang -= 0x40;
+                    v2.z = 0.0f;
                     const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
                     const f32 cosine = trig[1];
                     const f32 sine = trig[0];
                     v2.x = len * cosine;
                     v2.y = len * sine;
-                    v2.z = 0.0f;
                     fn_8023DFF4(i, v2 - v);
                 }
             }
@@ -130,31 +132,10 @@ static inline void movePlayers(Actor* a, int count) {
 }
 
 extern "C" void fn_802561D0(Actor* a) {
-    s32 i;
-    u8* p = (u8*)a;
-    if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
+    if ((*(u32*)((u8*)a + 0x90) >> 27) == 0 || a->v11() == 1) {
         fn_80256410(a);
     }
-    for (i = 0; (unsigned short)i < 4; i++) {
-        if ((u8)fn_802565BC(a, i) != 0) {
-            if ((*(u32*)(p + 0x90) >> 27) == 0 || a->v11() == 1) {
-                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
-                if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
-                    JGeometry::TVec3<f32> v;
-                    JGeometry::TVec3<f32> v2;
-                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *fn_8023E724(i);
-                    v.z = 0.0f;
-                    register unsigned ang = (s32)(10430.378f * JMath::atanTable_.atan2_(v.y, v.x));
-                    f32 len = JGeometry::TUtilf::sqrt(v.x * v.x + v.y * v.y);
-                    ang = ang - 0x40;
-                    v2.y = len * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-                    v2.x = len * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-                    v2.z = 0.0f;
-                    fn_8023DFF4(i, v2 - v);
-                }
-            }
-        }
-    }
+    movePlayers(a, 4);
 }
 
 extern "C" u8 sincosTable___5JMath[];
