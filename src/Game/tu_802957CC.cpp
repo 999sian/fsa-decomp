@@ -932,10 +932,9 @@ static inline void houseMoveLinks(char* self, JGeometry::TVec3f d) {
 }
 
 static inline void houseMoveFlames(char* self, JGeometry::TVec3f d) {
-    s32 i;
-    char* q;
-    for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
+    HOUSLinks* links = (HOUSLinks*)self;
+    for (s32 i = 0; i < links->flameCount; i++) {
+        char* a = (char*)fn_801F666C(fn_801F856C(), links->flames[i]);
         if (a) {
             *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d;
         }
