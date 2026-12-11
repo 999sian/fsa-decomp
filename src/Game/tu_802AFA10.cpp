@@ -1,7 +1,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/SinitPoolDecls.h"
 
 
 extern "C" char lbl_804A8470[];
