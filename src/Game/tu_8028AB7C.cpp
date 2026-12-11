@@ -409,10 +409,6 @@ extern "C" void fn_8028AE2C(u8* this_) {
 
 extern "C" B850Result fn_8028B850(u8* this_) {
     s32 i;
-    s32 idx;
-    s32 x;
-    s32 h;
-    s32 m;
 
     if (this_[0x250] == 0) {
         for (i = 0; i < 4; i++) {
@@ -422,7 +418,7 @@ extern "C" B850Result fn_8028B850(u8* this_) {
                     *(s32*)(this_ + 0x230) = 0x258;
                 }
                 *(s32*)(this_ + 0x258) = 0;
-                return 0;
+                return false;
             }
         }
     }
@@ -430,50 +426,45 @@ extern "C" B850Result fn_8028B850(u8* this_) {
         this_[0x250] = 1;
     } else {
         *(s32*)(this_ + 0x258) = *(s32*)(this_ + 0x258) + 1;
-        return 0;
+        return false;
     }
-    if ((*(u32*)(this_ + 0x90) >> 27) != 0 && !(*(u8 (**)(u8*))(*(u8**)this_ + 0x34))(this_) &&
+    if ((*(u32*)(this_ + 0x90) >> 27) != 0 && !((PlatformActor*)this_)->v11() &&
         *(s32*)(this_ + 0x24c) != 0 && *(s32*)(this_ + 0x24c) != 2 && *(s32*)(this_ + 0x24c) != 3) {
-        return 0;
+        return false;
     }
-    idx = *(s32*)(this_ + 0x24c);
-    switch (idx) {
+    switch (*(s32*)(this_ + 0x24c)) {
     case 0:
-        return 1;
+        return true;
     case 1:
         *(s32*)(this_ + 0x230) = *(s32*)(this_ + 0x230) + 1;
         if (*(s32*)(this_ + 0x230) >= 0x258) {
             *(s32*)(this_ + 0x230) = 0;
-            return this_[0x234] == 0;
+            return !*(bool*)(this_ + 0x234);
         }
-        return this_[0x234];
+        return *(bool*)(this_ + 0x234);
     case 2:
-        return (*(u8 (**)(u8*))(*(u8**)this_ + 0x34))(this_);
+        return ((PlatformActor*)this_)->v11();
     case 3:
-        return (*(u8 (**)(u8*))(*(u8**)this_ + 0x34))(this_) == 0;
+        return !((PlatformActor*)this_)->v11();
     case 4:
         if (*(s32*)(this_ + 0x230) >= 0x258) {
-            return 1;
+            return true;
         }
         *(s32*)(this_ + 0x230) = *(s32*)(this_ + 0x230) + 1;
-        return 0;
+        return false;
     case 5:
         if (*(s32*)(this_ + 0x230) >= 0x258) {
-            return 0;
+            return false;
         }
         *(s32*)(this_ + 0x230) = *(s32*)(this_ + 0x230) + 1;
-        return 1;
+        return true;
     case 6:
     case 7:
     case 8:
     case 9:
-        idx = idx - 5;
-        x = *(s32*)(this_ + 0x23c);
-        h = (idx ^ x) >> 1;
-        m = (idx ^ x) & idx;
-        return (u32)(h - m) >> 31;
+        return *(s32*)(this_ + 0x23c) < *(s32*)(this_ + 0x24c) - 5;
     }
-    return 1;
+    return true;
 }
 
 #pragma opt_propagation reset
