@@ -33,7 +33,7 @@ extern const float lbl_80541E9C;
 extern const float lbl_80541EBC;
 extern const float lbl_80541ECC;
 extern const float lbl_80541EE4;
-extern float lbl_80541EFC;
+extern const float lbl_80541EFC;
 extern float lbl_80541F10;
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_8022DCD8(s32);
