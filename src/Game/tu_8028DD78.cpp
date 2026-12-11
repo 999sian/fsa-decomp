@@ -188,14 +188,6 @@ inline JGeometry::TVec3<f32>& rasnTarget(u8* self, s32 index) {
     return ((Rasn*)self)->target[index];
 }
 
-inline bool rasnBoxContains(const JGeometry::TBox2f& box, f32 x, f32 y) {
-    bool inside = false;
-    if (x >= box.i.x && y >= box.i.y && x < box.f.x && y < box.f.y) {
-        inside = true;
-    }
-    return inside;
-}
-
 struct RasnRect {
     f32 v[4];
 };
