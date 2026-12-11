@@ -1707,6 +1707,9 @@ tail:
 }
 
 void fn_80293E8C(char* p) {
+    struct Local {
+        static inline u8 flag(s32 i) { u8* base = (u8*)fn_802D6A9C() + 0x10000; return base[i + 0x31df]; }
+    };
     U8(p, 0x124d) = 1;
     F32(p, 0x10) = lbl_805405B4;
     U8(p, 0x458) = 0;
@@ -1714,9 +1717,8 @@ void fn_80293E8C(char* p) {
     fn_8024F0E8(p, 0x2002d);
     s32 cur = S32(p, 0x3b4);
     if (cur > 8 && S32(p, 0xce4) > 8) {
-        if (U8((char*)fn_802D6A9C() + 0x10000, cur + 0x31df) != 0) {
-            s32 other = S32(p, 0xce4);
-            if (U8((char*)fn_802D6A9C() + 0x10000, other + 0x31df) != 0 && S32(p, 0xce4) != S32(p, 0x3b4)) {
+        if (Local::flag(cur) != 0) {
+            if (Local::flag(S32(p, 0xce4)) != 0 && S32(p, 0xce4) != S32(p, 0x3b4)) {
                 U8(p, 0x3fc) = 0x3a;
             }
         }
