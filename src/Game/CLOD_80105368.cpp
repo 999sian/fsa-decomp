@@ -152,13 +152,8 @@ extern "C" void fn_80105A34(char* p) {
     *(s32*)(p + 0x364) = (*(s32*)(p + 0x90) >> 22) & 0x1F;
     *(s32*)(p + 0x368) = (*(s32*)(p + 0x90) >> 22) & 0x1F;
     *(u32*)(p + 0x35c) = (u32)*(s32*)(p + 0x90) >> 27;
-    s32 off = 0;
-    char* q = p;
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        *(void**)(q + 0x2f8) = (*(CLOD_ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, *(const char**)((char*)lbl_8049CBB0 + *(s32*)(p + 0x36c) * 16 + off));
-        off += 4;
-        q += 4;
+    for (s32 i = 0; i < 4; i++) {
+        *(void**)(p + i * 4 + 0x2f8) = (*(CLOD_ResMgr**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8049CBB0[*(s32*)(p + 0x36c)][i]);
     }
     switch (*(s32*)(p + 0x36c)) {
     case 1:
