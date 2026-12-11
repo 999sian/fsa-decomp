@@ -31,7 +31,7 @@ struct Slk2Param {
     u16 unk6;
     u16 unk8;
 };
-extern Slk2Param lbl_8046A748[];
+extern const Slk2Param lbl_8046A748[];
 extern const f32 lbl_8053EE14;
 extern const f32 lbl_8053EE20;
 extern const f32 lbl_8053EE28;
