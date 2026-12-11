@@ -83,7 +83,7 @@ extern "C" void fn_8045B030(void* param_1, u8 param_2, s8 param_3) {
     }
     if (sec == 2 || sec == 1) {
         local = w;
-        piVar2 = ((void** (*)(void*, u32*))((Holder8045*)param_1)->vt[5])(param_1, &local);
+        piVar2 = ((VHolder8045*)param_1)->v3(&local);
     } else if (sec == 0) {
         fn_80458880(lbl_8053AF80, w, -1);
     } else {
