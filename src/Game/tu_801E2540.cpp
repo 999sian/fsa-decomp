@@ -98,9 +98,8 @@ extern "C" s32 fn_801E2610(u8* this_) {
             fn_801CB688(*(s32*)(this_ + 4), this_ + 0xc, 0, 0);
             if (*(s32*)(this_ + 0x248) == 0xc && *(s32*)(this_ + 0x24c) >= 6 && !fn_801E1DE8(this_)) {
                 fn_801E1594(this_, 0xd);
-            } else if (fn_801E1CF8(this_) && (*(u32*)(this_ + 0x230) & 0x10000) == 0) {
-                u32* flags = (u32*)(this_ + 0x230);
-                *flags |= 0x10000;
+            } else if (fn_801E1CF8(this_) && (*(volatile u32*)(this_ + 0x230) & 0x10000) == 0) {
+                *(u32*)(this_ + 0x230) |= 0x10000;
                 fn_801F0E34(this_, 0x4003d, 0);
                 lbl_8053AC30++;
                 if (lbl_8053AC30 >= 5) {
@@ -337,14 +336,15 @@ extern "C" void fn_801E2EE4(const Actor* this_) {
 }
 
 extern "C" s32 fn_801E2F40(u8* this_) {
-    s32 result = 0;
-    u16 kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
+    s32 result;
+    u16 kind;
+    result = 0;
+    kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
     switch (kind) {
     case 3:
     case 13:
     case 14:
         result = 1;
-        break;
     }
     return result;
 }
