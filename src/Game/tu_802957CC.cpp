@@ -803,7 +803,7 @@ static inline s32 HouseRoom(const char* actor) {
 
 static inline bool houseLeadsTo(char* self, s32 i) {
     s32 dest = HouseRoom(self);
-    return fn_8023DE58(i) == dest;
+    return dest == fn_8023DE58(i);
 }
 
 static inline bool houseSamePos(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b, f32 eps) {
@@ -1094,11 +1094,11 @@ extern "C" void fn_80296A84(u8* this_) {
                 } else {
                     u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
                     u16 idsB[4] = { 0x31d, 0x31e, 0x31f, 0x320 };
-                    u8 flag = houseAltSounds();
+                    u32 flag = houseAltSounds();
                     for (i = 0, q = self; i < 4; i++, q += 4) {
                         if (*(void**)(q + 0x310) == 0) {
                             s32 snd = idsA[i];
-                            if (flag == 1) {
+                            if ((u8)flag == 1) {
                                 snd = idsB[i];
                             }
                             *(s32*)(q + 0x310) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
@@ -1149,7 +1149,7 @@ extern "C" void fn_80296A84(u8* this_) {
         } else if (pos->z <= 0.0f) {
             pos->z = 0.0f;
             unstampHouseGrid(self);
-            s32 dest = HouseDestination(self);
+            s32 dest = HouseRoom(self);
             fn_802D79E8(fn_802D6A9C(), dest, 8.0f, 0.0f, 1);
             fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
             *(s32*)(self + 0x230) = 0;
@@ -1174,22 +1174,10 @@ extern "C" void fn_80296A84(u8* this_) {
                 JGeometry::TBox2f bx;
                 bx.set(-4.0f, -4.0f, 4.0f, 4.0f);
                 bx.addPos(*(JGeometry::TVec2f*)(q + 0x2dc));
-                s32 dest = HouseDestination(self);
-                fn_80239914(&bx, dest, *(void**)(self + 0x198));
+                fn_80239914(&bx, HouseRoom(self), *(void**)(self + 0x198));
             }
             pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
-            JGeometry::TVec3f* old = (JGeometry::TVec3f*)(self + 0x238);
-            bool same = false;
-            f32 eps = JGeometry::TUtil<f32>::epsilon();
-            bool sameXY = false;
-            if (JGeometry::TUtil<f32>::epsilonEquals(pos->x, old->x, eps) &&
-                JGeometry::TUtil<f32>::epsilonEquals(pos->y, old->y, eps)) {
-                sameXY = true;
-            }
-            if (sameXY && JGeometry::TUtil<f32>::epsilonEquals(pos->z, old->z, eps)) {
-                same = true;
-            }
-            if (!same) {
+            if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
                 for (i = 0; i < 4; i++) {
                     if (!fn_8022F514(i) && houseLeadsTo(self, i)) {
                         fn_802D79A4(fn_802D6A9C(), i, 0.8f, 0.08f, 1.0f);
@@ -1237,8 +1225,25 @@ extern "C" void fn_80296A84(u8* this_) {
         break;
     }
 
+    JGeometry::TVec3f moved;
     JGeometry::TVec3f delta = *pos - *(JGeometry::TVec3f*)(self + 0x18);
-    houseCarry(self, delta);
+    moved = delta;
+    if (!delta.isZero()) {
+        JGeometry::TVec3f d = delta;
+        for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 4, i++) {
+            houseMoveLinked(*(s32*)(q + 0x25c), 0x238, d);
+        }
+        for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
+            houseMoveLinked(*(s32*)(q + 0x26c), 0xc, d);
+        }
+        JGeometry::TVec3f d2 = moved;
+        for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
+            a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
+            if (a) {
+                *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d2;
+            }
+        }
+    }
     ((JGeometry::TVec3f*)(self + 0x238))->set(*pos);
 }
 
