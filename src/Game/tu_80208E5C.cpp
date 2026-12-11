@@ -101,8 +101,6 @@ extern "C" void fn_80208EFC(char* this_) {
     }
 }
 
-extern void fn_80207A60(void* this_);
-extern void fn_8020B500(void* p);
 extern f32 lbl_8053F924;
 extern "C" void fn_80207A60(void* this_);
 extern "C" void* fn_802D6A9C();
