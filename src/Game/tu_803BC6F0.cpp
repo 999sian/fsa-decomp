@@ -5519,6 +5519,21 @@ extern "C" void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32
 extern "C" void __ct__Q28JUtility6TColorFv(void* p);
 extern "C" void fn_80403680(void* a);
 extern "C" void fn_802FF798(void* a);
+extern "C" u8 lbl_804AF86C[];
+struct TextFontVt {
+    void* v[39];
+    void (*setFont)(void* self, void* font);
+};
+static inline void setPaneFont(J2DPane* pane, void* font) {
+    (*(TextFontVt**)pane)->setFont(pane, font);
+}
+static inline void* newMenuCell() {
+    void** cell = (void**)operator new(0x2c);
+    if (cell != 0) {
+        *cell = lbl_804AF86C;
+    }
+    return cell;
+}
 extern "C" u8* fn_803D0264(u8* p) {
     s32 i;
     *(void**)p = lbl_804AFF60;
