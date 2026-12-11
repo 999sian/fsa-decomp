@@ -1246,11 +1246,22 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
     }
 }
 
+static inline void drawTexQuad(s32 x0, s32 y0, s32 x1, s32 y1) {
+    fn_80429DF4(x0, y0, 0);
+    fn_80429DE4(0, 0);
+    fn_80429DF4(x1, y0, 0);
+    fn_80429DE4(1, 0);
+    fn_80429DF4(x1, y1, 0);
+    fn_80429DE4(1, 1);
+    fn_80429DF4(x0, y1, 0);
+    fn_80429DE4(0, 1);
+}
+
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
     s32 y1;
     s32 x1;
-    s32 y0;
-    s32 x0;
+    int y0;
+    int x0;
     GXTexObj tobj0;
     GXTexObj tobj1;
     GXTexObj tobj2;
@@ -1963,7 +1974,7 @@ static inline u32 THPGetBits(u8* info, s32 n) {
     return code;
 }
 
-#pragma scheduling off
+#pragma opt_propagation off
 extern "C" void fn_8042BD84(u8* info, s16* block) {
     s32 t;
     s16 dc;
@@ -1976,15 +1987,20 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
     __dcbz(block, 64);
 
     if (t) {
-        s32 cnt = *(s32*)(info + 0x6a4);
-        s32 tmp = 33 - cnt;
-        u32 cw = *(u32*)(info + 0x6a0);
-        s32 v = t - tmp;
-        s32 sh = cnt - 1;
+        u32 tmp;
+        u32 cw;
+        s32 cnt;
+        s32 sh;
+        s32 v;
         u32 code;
+        cnt = *(s32*)(info + 0x6a4);
+        tmp = 33 - cnt;
+        v = t - tmp;
+        sh = cnt - 1;
+        cw = *(u32*)(info + 0x6a0);
         if (v <= 0) {
-            *(s32*)(info + 0x6a4) = cnt + t;
             code = cw << sh;
+            *(s32*)(info + 0x6a4) = cnt + t;
             code >>= 32 - t;
         } else {
             u32* p;
@@ -1999,7 +2015,8 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         }
         diff = code;
         if (__cntlzw(diff) > 32 - t) {
-            diff = (-1 << t) + code + 1;
+            code = (-1 << t) + code;
+            diff = code + 1;
         }
     }
 
@@ -2017,22 +2034,21 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
             size = t & 15;
             run = t >> 4;
             if (size) {
-                s32 cnt;
-                s32 tmp;
+                u32 tmp;
                 u32 cw;
-                s32 v;
+                s32 cnt;
                 s32 sh;
+                s32 v;
                 u32 code;
-                s32 value;
                 k += run;
                 cnt = *(s32*)(info + 0x6a4);
                 tmp = 33 - cnt;
-                cw = *(u32*)(info + 0x6a0);
                 v = size - tmp;
                 sh = cnt - 1;
+                cw = *(u32*)(info + 0x6a0);
                 if (v <= 0) {
-                    *(s32*)(info + 0x6a4) = cnt + size;
                     code = cw << sh;
+                    *(s32*)(info + 0x6a4) = cnt + size;
                     code >>= 32 - size;
                 } else {
                     u32* p;
@@ -2045,11 +2061,11 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
                     *(s32*)(info + 0x6a4) = v + 1;
                     code >>= 32 - size;
                 }
-                value = code;
-                if (__cntlzw(value) > 32 - size) {
-                    value = (-1 << size) + code + 1;
+                if (__cntlzw(code) > 32 - size) {
+                    code = (-1 << size) + code;
+                    code += 1;
                 }
-                block[lbl_8048F270[k]] = value;
+                block[lbl_8048F270[k]] = code;
             } else {
                 if (run != 15) {
                     break;
@@ -2059,7 +2075,7 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         }
     }
 }
-#pragma scheduling reset
+#pragma opt_propagation reset
 struct THPHuffmanTab {
     u8 quick[32];
     u8 increment[32];
@@ -2221,7 +2237,8 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         tmp = 33-cnt;
         sh = cnt-1;
         cw = *(u32*)(info + 0x6a0);
-        if ((v = t-tmp) <= 0) {
+        v = t-tmp;
+        if (v <= 0) {
             code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
             code >>= 32 - t;
@@ -2265,7 +2282,8 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
             tmp = 33-cnt;
             sh = cnt-1;
             cw = *(u32*)(info + 0x6a0);
-            if ((v = size-tmp) <= 0) {
+            v = size-tmp;
+            if (v <= 0) {
                 code = cw << sh;
                 *(s32*)(info + 0x6a4) = cnt + size;
                 code >>= 32 - size;
