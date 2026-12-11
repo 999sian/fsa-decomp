@@ -336,19 +336,16 @@ static inline void JAIAudibleChannel_init(char* c) {
     *(f32*)(c + 0x10) = lbl_8053B2C8;
 }
 
-static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
-    int i;
+static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags, int ch) {
     *(s32*)(p + 0x10) = -1;
     *(f32*)(p + 0x4) = pos[0];
     *(f32*)(p + 0x8) = pos[1];
     *(f32*)(p + 0xc) = pos[2];
-    for (i = 0; i < 1; i++) {
-        if ((flags & (1 << i)) == 0) {
-            JAIAudibleChannel_init(p + 0x1c);
-            *(void**)(p + 0x18) = p + 0x1c;
-        } else {
-            *(void**)(p + 0x18) = 0;
-        }
+    if ((flags & (1 << ch)) == 0) {
+        JAIAudibleChannel_init(p + 0x1c);
+        *(void**)(p + 0x18) = p + 0x1c;
+    } else {
+        *(void**)(p + 0x18) = 0;
     }
 }
 
