@@ -61,7 +61,13 @@ struct RoomArrays {
     s32 owners131A8[4];
     u16 flags131B8[16];
     u8 values131D8[4];
-    u8 pad131DC[0x70];
+    union {
+        u8 pad131DC[0x70];
+        struct {
+            u8 pad131DC_[3];
+            u8 values131DF[16];
+        };
+    };
     f32 values1324C[4];
     f32 values1325C[4];
     f32 values1326C[4];
