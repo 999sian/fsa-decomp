@@ -183,7 +183,5 @@ extern "C" void fn_802D3758(char* p) {
     *(s32*)(p + 0x230) = 0;
 }
 
-void fn_802D3794(void) {
-}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
