@@ -10,7 +10,7 @@ extern u8* lbl_8053AB10;
 extern f32 lbl_805416C8;
 extern f32 lbl_805416D8;
 extern f32 lbl_805416E8;
-extern f32 lbl_805416EC;
+extern const f32 lbl_805416EC;
 extern f32 lbl_8054171C;
 extern f32 lbl_80541718;
 
