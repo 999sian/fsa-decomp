@@ -30,15 +30,23 @@ extern "C" void fn_802397B4(f32* a, void* b, s32 c);
 extern "C" void fn_80238548(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
 extern "C" void* fn_8023E724(s32 i);
-static inline void xformPos2(f32* pos, f32* dst) {
-    f32 src[3];
+static inline void xformVec(f32* src, f32* dst) {
     JGeometry::TVec3f out;
-    src[0] = pos[0];
-    src[1] = pos[1];
-    src[2] = lbl_8053F8AC;
     fn_801CD0D0(src, &out.x);
     dst[0] = out.x;
     dst[1] = out.y;
+}
+static inline void xformPos2(f32* pos, f32* dst) {
+    f32 src[3];
+    src[0] = pos[0];
+    src[1] = pos[1];
+    src[2] = lbl_8053F8AC;
+    xformVec(src, dst);
+}
+static inline void drawRect2(u8* p) {
+    f32 rect[4];
+    fn_801F31C4(p, rect);
+    fn_802397B4(rect, *(void**)(p + 4), *(s32*)(p + 0x198));
 }
 extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
     if (p1[0xc4] != 0 || *(s32*)(p1 + 0x248) == 3) {
@@ -72,7 +80,6 @@ extern "C" u8 fn_80206CA8(u8* p) {
     u8 ret = 0;
     s32 i;
     f32 rect[4];
-    f32 v3[3];
     f32 pos[2];
     f32 v8[2];
     f32 s60, s64, s68, s6c;
@@ -99,10 +106,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
                 for (i = 0; i < 4; i++) {
                     if ((u8)ret & (1 << i)) {
                         if (fn_801F329C(p, i)) {
-                            v3[0] = pos[0];
-                            v3[1] = pos[1];
-                            v3[2] = lbl_8053F8AC;
-                            xformPos2(v3, v8);
+                            xformPos2(pos, v8);
                         } else {
                             v8[0] = pos[0];
                             v8[1] = pos[1];
