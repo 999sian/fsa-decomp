@@ -235,29 +235,23 @@ extern "C" void* fn_804495B8(void* param_1) {
     result[2] = obj;
     fn_80402F04(result[2], ((J2DScreen*)result[1])->search(0x004E646174613030ULL));
 
-    void** ptr = result;
-    int i = 0;
-    do {
-        u8* entry = (u8*)lbl_80490940 + i * 0x70;
+    for (int i = 0; i < 4; i++) {
         void* p3 = __nw__FUl(0x2c);
         if (p3 != 0) {
             *(void**)p3 = lbl_804AF86C;
         }
-        ptr[3] = p3;
-        u64 name1 = *(u64*)(entry + 0x30);
-        fn_80402F04(ptr[3], ((J2DScreen*)result[1])->search(name1));
+        result[3 + i] = p3;
+        u64 name1 = *(u64*)((u8*)lbl_80490940 + i * 0x70 + 0x30);
+        fn_80402F04(result[3 + i], ((J2DScreen*)result[1])->search(name1));
 
         void* p7 = __nw__FUl(0x2c);
         if (p7 != 0) {
             *(void**)p7 = lbl_804AF86C;
         }
-        ptr[7] = p7;
-        u64 name2 = *(u64*)(entry + 0x68);
-        fn_80402F04(ptr[7], ((J2DScreen*)result[1])->search(name2));
-
-        i++;
-        ptr++;
-    } while (i < 4);
+        result[7 + i] = p7;
+        u64 name2 = *(u64*)((u8*)lbl_80490940 + i * 0x70 + 0x68);
+        fn_80402F04(result[7 + i], ((J2DScreen*)result[1])->search(name2));
+    }
 
     ((u8*)result)[0x2c] = 0;
     ((u8*)result)[0x2d] = 0;
