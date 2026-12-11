@@ -354,8 +354,8 @@ extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
     }
     return result - param_2 + 1;
 }
-extern u8 lbl_8053B770[8];
 extern "C" void fn_800863C0(void* param_1) {
+    extern u8 lbl_8053B770[8];
     s32 idx = fn_8008668C();
     
     if (idx < 0) {
@@ -377,48 +377,27 @@ extern "C" void fn_800863C0(void* param_1) {
 }
 
 extern u8 lbl_8053B770[8];
-#pragma opt_unroll_loops off
+#pragma push
+#pragma opt_unroll_loops on
 extern "C" void fn_80086438(u8* param_1) {
-    extern u8 lbl_8053B770[8];
-    u8* src;
-    u32 n;
-    u8* p;
+    u8* data = *(u8**)(param_1 + 0x78);
     s32 i;
-    u8 zero;
-
-    i = 0;
-    p = *(u8**)(param_1 + 0x78);
-    zero = i;
-    for (; i < *(s32*)(param_1 + 0x70) / 8; i++) {
-        *p++ = zero;
+    for (i = 0; i < *(s32*)(param_1 + 0x70) / 8; i++) {
+        *data++ = 0;
     }
     if (*(s32*)(param_1 + 0x70) & 7) {
-        *p = 0;
-        src = lbl_8053B770 + (*(s32*)(param_1 + 0x70) & 7);
-        n = 8 - (*(s32*)(param_1 + 0x70) & 7);
-        if ((*(s32*)(param_1 + 0x70) & 7) < 8) {
-            for (i = n >> 3; i != 0; i--) {
-                *p |= src[0];
-                *p |= src[1];
-                *p |= src[2];
-                *p |= src[3];
-                *p |= src[4];
-                *p |= src[5];
-                *p |= src[6];
-                *p |= src[7];
-                src += 8;
-            }
-            for (n &= 7; n != 0; n--) {
-                *p |= *src++;
-            }
+        *data = 0;
+        for (i = *(s32*)(param_1 + 0x70) & 7; i < 8; i++) {
+            *data |= ((const u8*)lbl_8053B770)[i];
         }
-        p++;
+        data++;
     }
-    for (; ((u32)p & 3) != 0; p++) {
-        *p = 0xff;
+    for (; ((u32)data & 3) != 0; data++) {
+        *data = 0xff;
     }
     *(s32*)(param_1 + 0x80) = *(s32*)(param_1 + 0x6c) * *(s32*)(param_1 + 0x70);
 }
+#pragma pop
 extern "C" void fn_8008657C() {
 }
 
