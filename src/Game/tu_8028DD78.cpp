@@ -179,7 +179,11 @@ inline u8 rasnRoomMode(u32 room) {
 }
 
 inline bool rasnPlayerInRoom(s32 room, s32 player) {
-    return fn_8023DE58(player) == room;
+    return room == fn_8023DE58(player);
+}
+
+inline JGeometry::TVec3<f32>& rasnTarget(u8* self, s32 index) {
+    return ((JGeometry::TVec3<f32>*)(self + 0x238))[index];
 }
 
 inline bool rasnBoxContains(const JGeometry::TBox2f& box, const JGeometry::TVec3<f32>& pos) {
@@ -236,20 +240,334 @@ inline void rasnScroll(JGeometry::TVec2<f32> pt) {
 }
 
 extern "C" void fn_8028E1EC(u8* this_) {
-    s32 state = *(s32*)(this_ + 0x230);
-    switch (state) {
-    case 0:
-        if (((Actor*)this_)->v13() == 0) {
+    s32 i;
+    s32 count;
+    s32 order[4];
+    JGeometry::TVec3<f32> pos;
+    JGeometry::TVec3<f32>* target = (JGeometry::TVec3<f32>*)(this_ + 0x238);
+
+    switch (*(s32*)(this_ + 0x230)) {
+    case 0: {
+        if (((Actor*)this_)->v13() != 0 && !(u8)((Actor*)this_)->v11()) {
             break;
         }
-        *(s32*)(this_ + 0x230) = 2;
+        JGeometry::TBox2f box;
+        box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
+        box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
+        for (i = 0; i < 4; i++) {
+            if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
+                return;
+            }
+            if (!rasnPlayerInRoom(*(s32*)(this_ + 4), i)) {
+                return;
+            }
+            if (rasnBoxContains(box, *(JGeometry::TVec3<f32>*)fn_8023E724(i))) {
+                fn_802381B8(i);
+            }
+        }
+        count = 0;
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                if (!fn_802300EC(i)) {
+                    return;
+                }
+                if (fn_80230188(i)) {
+                    return;
+                }
+                if (fn_80236B50(i)) {
+                    return;
+                }
+                if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
+                    return;
+                }
+                if (!rasnPlayerInRoom(*(s32*)(this_ + 4), i)) {
+                    return;
+                }
+                if (rasnBoxContains(box, *(JGeometry::TVec3<f32>*)fn_8023E724(i)) && !fn_8022F478(i)) {
+                    count++;
+                }
+            }
+        }
+        if (fn_80138A30(lbl_8053AAF8) > count) {
+            return;
+        }
+        for (i = 0; i < 4; i++) {
+            if (fn_8023ED8C(i)) {
+                fn_80230C6C(i);
+            }
+        }
+        fn_8028DDD8(this_, order);
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(order[i])) {
+                fn_8037AE00(lbl_8053AD70);
+                fn_80230AD4(order[i]);
+                switch (rasnKind(this_)) {
+                case 0:
+                case 1:
+                case 4:
+                    fn_80230BF4(order[i], 3);
+                    fn_80230FD0(i, 0x20018);
+                    pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
+                    pos.x += 16.0f * (f32)i - 24.0f;
+                    fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
+                    target[order[i]].set(pos);
+                    break;
+                case 5:
+                    fn_80230BF4(order[i], 2);
+                    fn_80230FD0(i, 0x2001a);
+                    pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
+                    pos.x += 16.0f * (f32)i - 24.0f;
+                    fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
+                    target[order[i]].set(pos);
+                    break;
+                case 6:
+                    fn_80230BF4(order[i], 0);
+                    fn_80230FD0(i, 0x2001a);
+                    pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
+                    pos.y += 16.0f * (f32)i - 24.0f;
+                    fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
+                    target[order[i]].set(pos);
+                    break;
+                case 7:
+                    fn_80230BF4(order[i], 1);
+                    fn_80230FD0(i, 0x2001a);
+                    pos.set(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
+                    pos.y += 16.0f * (f32)i - 24.0f;
+                    fn_802303FC(order[i], &pos, *(s32*)(this_ + 0x268));
+                    target[order[i]].set(pos);
+                    break;
+                }
+            }
+        }
+        *(s32*)(this_ + 0x230) = 1;
+        break;
+    }
+    case 1:
+        if (!(*(u32*)(this_ + 0x90) & 0x1000000)) {
+            *(s32*)(this_ + 0x268) -= 7;
+            if (*(s32*)(this_ + 0x268) < 0) {
+                *(s32*)(this_ + 0x268) = 0;
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(i);
+                JGeometry::TVec3<f32> cur(*src);
+                JGeometry::TVec3<f32> old(*src);
+                JGeometry::TVec3<f32> dir;
+                switch (rasnKind(this_)) {
+                case 0:
+                case 1:
+                    cur.y -= 0.5f;
+                    break;
+                case 4:
+                    if (rasnRoomMode(*(s32*)(this_ + 4)) == 0) {
+                        cur.y -= 0.5f;
+                    }
+                    fn_8022E088(i, 3, &dir);
+                    break;
+                case 5:
+                    if (rasnRoomMode(*(s32*)(this_ + 4)) == 0) {
+                        cur.y += 0.5f;
+                    }
+                    fn_8022E088(i, 2, &dir);
+                    break;
+                case 6:
+                    cur.x += 0.5f;
+                    fn_8022E088(i, 0, &dir);
+                    break;
+                case 7:
+                    cur.x -= 0.5f;
+                    fn_8022E088(i, 1, &dir);
+                    break;
+                }
+                if (rasnKind(this_) >= 4 && fn_802265DC(&dir, fn_8023DE58(i), 1)) {
+                    cur.set(old.x, old.y, old.z);
+                }
+                fn_802303FC(i, &cur, *(s32*)(this_ + 0x268));
+            }
+        }
+        ++*(s32*)(this_ + 0x234);
+        if (rasnKind(this_) >= 4) {
+            if (*(s32*)(this_ + 0x234) >= 40) {
+                *(s32*)(this_ + 0x234) = 0;
+                *(s32*)(this_ + 0x230) = 2;
+            }
+        } else {
+            if (*(s32*)(this_ + 0x234) >= 64) {
+                *(s32*)(this_ + 0x234) = 0;
+                *(s32*)(this_ + 0x230) = 2;
+            }
+        }
         break;
     case 2:
-        *(s32*)(this_ + 0x230) = 0;
+        switch (rasnKind(this_)) {
+        case 0:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.y -= 384.0f;
+                    fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
+                    fn_80230BF4(i, 2);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(target[0].x, target[0].y - 384.0f));
+            break;
+        case 1:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.y += 384.0f;
+                    fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
+                    fn_80230BF4(i, 2);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(target[0].x, 384.0f + target[0].y));
+            break;
+        case 4:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.x = 16.0f * (f32)rasnOffsetX(this_) + target[i].x;
+                    p.y = 16.0f + (16.0f * (f32)rasnOffsetY(this_) + target[i].y);
+                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    fn_80230BF4(i, 3);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + target[0].x,
+                16.0f * (f32)rasnOffsetY(this_) + target[0].y));
+            break;
+        case 5:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.x = 16.0f * (f32)rasnOffsetX(this_) + target[i].x;
+                    p.y = (16.0f * (f32)rasnOffsetY(this_) + target[i].y) - 16.0f;
+                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    fn_80230BF4(i, 2);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + target[0].x,
+                16.0f * (f32)rasnOffsetY(this_) + target[0].y));
+            break;
+        case 6:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.x = (16.0f * (f32)rasnOffsetX(this_) + target[i].x) - 16.0f;
+                    p.y = 16.0f * (f32)rasnOffsetY(this_) + target[i].y;
+                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    fn_80230BF4(i, 0);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + target[0].x,
+                16.0f * (f32)rasnOffsetY(this_) + target[0].y));
+            break;
+        case 7:
+            for (i = 0; i < 4; i++) {
+                if (fn_80230188(i)) {
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    p.x = 16.0f + (16.0f * (f32)rasnOffsetX(this_) + target[i].x);
+                    p.y = 16.0f * (f32)rasnOffsetY(this_) + target[i].y;
+                    fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
+                    fn_80230BF4(i, 1);
+                }
+            }
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + target[0].x,
+                16.0f * (f32)rasnOffsetY(this_) + target[0].y));
+            break;
+        }
+        if (rasnSound(this_) == -8) {
+            fn_8043A608(lbl_8053AED0);
+        } else if (rasnSound(this_) != 0) {
+            fn_8043ABCC(lbl_8053AED0, rasnSound(this_), 0);
+        }
+        fn_80136798(lbl_8053AAF8, 0x13, 0);
+        *(s32*)(this_ + 0x230) = 3;
+        break;
+    case 3:
+        if (!(*(u32*)(this_ + 0x90) & 0x1000000)) {
+            *(s32*)(this_ + 0x268) += 7;
+            if (*(s32*)(this_ + 0x268) > 255) {
+                *(s32*)(this_ + 0x268) = 255;
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                switch (rasnKind(this_)) {
+                case 0:
+                case 1:
+                    if (rasnRoomMode(*(s32*)(this_ + 4)) != 0) {
+                        if (*(s32*)(this_ + 0x234) == 0) {
+                            p.y += 8.0f;
+                        }
+                    } else {
+                        p.y += 0.5f;
+                    }
+                    break;
+                case 4:
+                    if (rasnRoomMode(*(s32*)(this_ + 4)) != 0) {
+                        if (*(s32*)(this_ + 0x234) == 0) {
+                            p.y -= 8.0f;
+                        }
+                    } else {
+                        p.y -= 0.5f;
+                    }
+                    break;
+                case 5:
+                    if (rasnRoomMode(*(s32*)(this_ + 4)) != 0) {
+                        if (*(s32*)(this_ + 0x234) == 0) {
+                            p.y += 8.0f;
+                        }
+                    } else {
+                        p.y += 0.5f;
+                    }
+                    break;
+                case 6:
+                    p.x += 0.5f;
+                    break;
+                case 7:
+                    p.x -= 0.5f;
+                    break;
+                }
+                fn_802303FC(i, &p, *(s32*)(this_ + 0x268));
+            }
+        }
+        ++*(s32*)(this_ + 0x234);
+        if (rasnKind(this_) >= 4) {
+            if (*(s32*)(this_ + 0x234) >= 40) {
+                *(s32*)(this_ + 0x234) = 0;
+                *(s32*)(this_ + 0x230) = 4;
+            }
+        } else {
+            if (*(s32*)(this_ + 0x234) >= 98) {
+                *(s32*)(this_ + 0x234) = 0;
+                *(s32*)(this_ + 0x230) = 4;
+            }
+        }
         break;
     case 4:
-        break;
-    default:
+        fn_80231368();
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                switch (rasnKind(this_)) {
+                case 0:
+                case 1:
+                case 4:
+                case 5:
+                    fn_8022CA6C(i, 5, 0);
+                    break;
+                case 6:
+                case 7:
+                    fn_8022CA6C(i, 5, 0);
+                    break;
+                }
+                fn_80230224(i, 0);
+            }
+        }
+        *(u8*)(this_ + 0x11c) = 0;
+        fn_8037AE30(lbl_8053AD70);
         break;
     }
 }
