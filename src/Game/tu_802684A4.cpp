@@ -1667,11 +1667,11 @@ extern "C" void fn_8026F000(u8* p) {
     }
 }
 static inline bool isLandingHit(u16 t) {
-    if (t != 0 && t != 2) {
-        if (t == 0x50) {
-            return true;
-        }
+    if (t == 0 || t == 2) {
         return false;
+    }
+    if (t == 0x50) {
+        return true;
     }
     return false;
 }
