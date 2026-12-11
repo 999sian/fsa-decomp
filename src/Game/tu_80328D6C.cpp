@@ -161,4 +161,4 @@ extern "C" void fn_803291D4(u8* p) {
     *(f32*)(p + 0x68) = lbl_80541CE4;
     *(f32*)(p + 0x6C) = lbl_80541CE4;
 }
-
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
