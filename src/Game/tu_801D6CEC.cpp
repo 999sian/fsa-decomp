@@ -395,16 +395,6 @@ extern const f32 lbl_8053F188;
 
 struct Tu6CECVel { f32 x, y, z; };
 
-static inline void tu6cec_aim(JGeometry::TVec3<f32>& dir, const JGeometry::TVec3<f32>& origin, f32 speed) {
-    dir.sub(origin);
-    f32 sq = dir.squared();
-    if (!(sq <= JGeometry::TUtilf::epsilon())) {
-        f32 inv = JGeometry::TUtilf::inv_sqrt(sq);
-        dir.scale(inv);
-    }
-    dir.scale(speed);
-}
-
 static inline void tu6cec_orbit(JGeometry::TVec3<f32>& out, const f32* center, f32 ox, f32 oy, s16 ang) {
     out.z = center[2];
     f32 cy = center[1];
