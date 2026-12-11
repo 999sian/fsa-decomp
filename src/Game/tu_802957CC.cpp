@@ -872,19 +872,7 @@ static inline u8 houseIsClearBox(char* self) {
     f32 x1 = *(f32*)(self + 0x68);
     f32 y0 = *(f32*)(self + 0x64);
     f32 y1 = *(f32*)(self + 0x6c);
-    x0 += *(f32*)(self + 0xc);
-    x1 += *(f32*)(self + 0xc);
-    y0 += *(f32*)(self + 0x10);
-    y1 += *(f32*)(self + 0x10);
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)fn_8023E724(i), x0, y0, x1, y1) == true) ||
-                fn_8023DE58(i) == HouseRoom(self)) {
-                return 0;
-            }
-        }
-    }
-    return 1;
+    return houseIsClear(self, x0, y0, x1, y1);
 }
 
 static inline void houseStopEmitter(char* slot) {
@@ -1096,8 +1084,7 @@ extern "C" void fn_80296A84(u8* this_) {
 
             fn_80298978(self);
             housePushIncoming(self);
-            *(u8*)(self + 0x2b4) = houseIsClear(self, *(f32*)(self + 0x60), *(f32*)(self + 0x64), *(f32*)(self + 0x68),
-                                                *(f32*)(self + 0x6c));
+            *(u8*)(self + 0x2b4) = houseIsClearBox(self);
 
             if (*(s32*)(self + 0x244) != 1 || (*(u8*)(self + 0x2b6) == 1 && *(u8*)(self + 0x2b7) == 1)) {
                 fn_8029A974(self);
@@ -1212,12 +1199,10 @@ extern "C" void fn_80296A84(u8* this_) {
         break;
     case 2:
         if (*(u8*)(self + 0xc4) != 0) {
-            s32 i;
-            char* q;
-            for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 8, i++) {
+            for (s32 i = 0; i < *(s32*)(self + 0x29c); i++) {
                 JGeometry::TBox2f bx;
                 bx.set(-4.0f, -4.0f, 4.0f, 4.0f);
-                bx.addPos(*(JGeometry::TVec2f*)(q + 0x2dc));
+                bx.addPos(*(JGeometry::TVec2f*)(self + i * 8 + 0x2dc));
                 fn_80239914(&bx, HouseRoom(self), *(void**)(self + 0x198));
             }
             pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
