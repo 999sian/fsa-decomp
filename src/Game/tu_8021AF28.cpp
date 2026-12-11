@@ -59,34 +59,36 @@ extern "C" f32 lbl_8053FCD0;
 extern "C" void fn_8021AFB8(void* this_) {
     char* p = (char*)this_;
     DrawRec rec;
-    rec.b1f = 0;
-    char cVar = 0;
+    f32 m[3][4];
+    s8 v = 0;
+    rec.b1f = v;
     if (fn_80219E04(this_)) {
-        cVar = -6;
+        v = -6;
     }
     u32 flags = *(u32*)(p + 0x230);
-    rec.b1d = cVar;
+    rec.b1d = v;
     if (flags & 0x2000) {
-        f32 m[3][4];
-        m[0][0] = lbl_8053FCD0;
-        m[1][1] = lbl_8053FCD4;
-        m[2][2] = lbl_8053FCD4;
-        m[0][1] = lbl_8053FCCC;
-        m[0][2] = lbl_8053FCCC;
-        m[0][3] = lbl_8053FCCC;
-        m[1][0] = lbl_8053FCCC;
-        m[1][2] = lbl_8053FCCC;
-        m[1][3] = lbl_8053FCCC;
-        m[2][0] = lbl_8053FCCC;
-        m[2][1] = lbl_8053FCCC;
-        m[2][3] = lbl_8053FCCC;
+        m[0][3] = 0.0f;
+        m[1][3] = 0.0f;
+        m[2][3] = 0.0f;
+        m[0][0] = -1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 1.0f;
+        m[1][2] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 0.0f;
+        m[2][2] = 1.0f;
         rec.w18 = m;
     }
-    fn_801F06F0(this_, lbl_8046A660, *(u32*)(p + 0x280) + 0x25c, &rec, lbl_8053FCD4, lbl_8053FCD4, -1);
-    rec.w10 = 200;
+    fn_801F06F0(this_, lbl_8046A660, *(u32*)(p + 0x280) + 0x25c, &rec, 1.0f, 1.0f, -1);
+    u32 skip = *(u32*)(p + 0x138);
+    u32 id = *(u32*)(p + 0x280) + 0x25c;
+    ((u8*)&rec.w10)[3] = 200;
     rec.b1d = 0;
-    if (*(s32*)(p + 0x138) == 0) {
-        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, *(u32*)(p + 0x280) + 0x25c, 0);
+    if (skip == 0) {
+        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, id, 0);
     }
 }
 
@@ -164,7 +166,5 @@ extern "C" void fn_8021B668(const Actor* this_) {
     fn_8013CC50((void*)room, (void*)&actor->field_0C, 0x343, 0, layer, 0, 0, 1, lbl_8053FCD4);
 }
 
-extern "C" void fn_8021B6E0(void) {
-    static_cast<void>(0);
-}
+
 
