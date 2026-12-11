@@ -273,6 +273,49 @@ static inline void resetPlayerHandles() {
     }
 }
 
+static inline void hideOffscreenActors(u8* mgr, u8* cfg) {
+    s32 i;
+    s32 n;
+    n = *(s32*)(mgr + 0x1008);
+    for (i = 0; i < n; i++) {
+        u8* a = *(u8**)(mgr + i * 4 + 8);
+        if (a == NULL || a[0x11c] == 0 || *(s32*)(a + 4) != 0) {
+            continue;
+        }
+        u32 id = *(u32*)(a + 0x1a0);
+        if (id == 'TZOK' || id == 'FAZR' || id == 'DMGA') {
+            continue;
+        }
+        bool in = false;
+        f32 y;
+        f32 x = *(f32*)(a + 0xc);
+        if (x >= *(f32*)(cfg + 0xcc) && (y = *(f32*)(a + 0x10)) >= *(f32*)(cfg + 0xd0) &&
+            x < *(f32*)(cfg + 0xd4) && y < *(f32*)(cfg + 0xd8)) {
+            in = true;
+        }
+        if (in) {
+            continue;
+        }
+        s32 room = *(s32*)(a + 0x198);
+        if (room == *(s32*)(fn_802D6A9C() + 0x131a8) || room == *(s32*)(fn_802D6A9C() + 0x131ac) ||
+            room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
+            continue;
+        }
+        u8* b = *(u8**)(mgr + i * 4 + 8);
+        id = *(u32*)(b + 0x1a0);
+        if (id == 'RANK' || id == 'GBAO') {
+            continue;
+        }
+        if (id == 'RASN') {
+            if (*(s32*)(b + 0x230) == 0) {
+                b[0x11c] = 0;
+            }
+        } else {
+            b[0x11c] = 0;
+        }
+    }
+}
+
 static inline void deactivateRoomActors(ActorPool* pool) {
     s32 i;
     s32 count;
@@ -323,10 +366,9 @@ extern "C" void fn_801F7CAC(u8* mgr) {
     s32 i;
     s32 n;
     resetPlayerHandles();
-    u8* p = mgr;
-    n = *(s32*)(p + 0x1008);
+    n = *(s32*)(mgr + 0x1008);
     for (i = 0; i < n; i++) {
-        u8* a = *(u8**)(p + i * 4 + 8);
+        u8* a = *(u8**)(mgr + i * 4 + 8);
         if (a == NULL || a[0x11c] == 0 || *(s32*)(a + 4) != 0) {
             continue;
         }
@@ -349,7 +391,7 @@ extern "C" void fn_801F7CAC(u8* mgr) {
             room == *(s32*)(fn_802D6A9C() + 0x131b0) || room == *(s32*)(fn_802D6A9C() + 0x131b4)) {
             continue;
         }
-        u8* b = *(u8**)(p + i * 4 + 8);
+        u8* b = *(u8**)(mgr + i * 4 + 8);
         id = *(u32*)(b + 0x1a0);
         if (id == 'RANK' || id == 'GBAO') {
             continue;
