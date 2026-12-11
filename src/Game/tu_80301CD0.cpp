@@ -2486,41 +2486,6 @@ extern "C" void fn_80308D0C() {
     }
 }
 
-static inline void clearRowA(Elem28_80301CD0* a) {
-    for (int j = 0; j < 16; j++) {
-        a[j].f24 = 0;
-        a[j].f25 = 0;
-        a[j].f0 = 0;
-        a[j].f4 = -1;
-    }
-}
-
-static inline void clearRows(int i) {
-    for (int j = 0; j < 16; j++) {
-        lbl_80504A38[i][j].f24 = 0;
-        lbl_80504A38[i][j].f25 = 0;
-        lbl_80504A38[i][j].f0 = 0;
-        lbl_80504A38[i][j].f4 = -1;
-    }
-    for (int j = 0; j < 40; j++) {
-        lbl_80505438[i][j].f24 = 0;
-        lbl_80505438[i][j].f25 = 0;
-        lbl_80505438[i][j].f0 = 0;
-        lbl_80505438[i][j].f4 = -1;
-        lbl_80505438[i][j].fc = -1;
-    }
-}
-
-static inline void clearRowB(Elem28_80301CD0* b) {
-    for (int j = 0; j < 40; j++) {
-        b[j].f24 = 0;
-        b[j].f25 = 0;
-        b[j].f0 = 0;
-        b[j].f4 = -1;
-        b[j].fc = -1;
-    }
-}
-
 extern "C" void fn_80308E90() {
     s32 i;
     for (i = 0; i < 4; i++) {
