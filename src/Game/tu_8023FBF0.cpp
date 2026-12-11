@@ -735,8 +735,8 @@ inline s32 linkRank(char* p) {
 inline BOOL linkRankOwner(char* p) {
     s32 c;
     s32 i;
-    s32 v;
     s32 linked;
+    s32 v;
     s32 n;
     s32 r;
     v = linkIdx(p);
