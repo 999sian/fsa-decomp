@@ -1039,6 +1039,15 @@ extern "C" void fn_8037A708(void*);
 extern "C" void fn_802B1610(void*, s32, s32);
 
 extern "C" {
+void* fn_8008E328(s32);
+void fn_8008DF30(s16, s32);
+void fn_80458880(void*, s32, s32);
+void* fn_8030AAF4(s32);
+u8 fn_802DCD0C(void*);
+u8 fn_802DEBF8(void*);
+void fn_80458F04(void*, u32);
+void fn_80458FF0(void*, u32, s32, u8);
+void* fn_802D6A9C(void);
 void fn_8030A43C(void*);
 void fn_8008DED8(s16);
 u8 fn_802B1DCC(void*);
