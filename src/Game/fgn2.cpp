@@ -147,7 +147,6 @@ extern "C" void fn_801871A0(char* this_) {
     fn_801EFD34(this_, tex, &rec, -1, sx, sy, lbl_8053DFE8);
 }
 #pragma opt_propagation reset
-#define FGN2_BSS_EARLY
 static u8 lbl_804C17A8[0x10];
 extern "C" void fn_80187530(char* this_) {
 }
