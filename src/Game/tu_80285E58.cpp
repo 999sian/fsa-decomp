@@ -541,6 +541,10 @@ static inline u8 gameModeIs(s32 mode) {
     return result;
 }
 
+static inline u8 playerGroundAt(char* p, f32 y) {
+    return fn_802255F4(JGeometry::TVec3f(*(f32*)(p + 8), y, *(f32*)(p + 0x10)), *(s32*)(p + 0x3b4));
+}
+
 #define pos (*(JGeometry::TVec3f*)(p + 8))
 #define prev (*(JGeometry::TVec3f*)(p + 0x14))
 #define vel (*(JGeometry::TVec3f*)(p + 0x35c))
@@ -588,7 +592,7 @@ extern "C" void fn_802870C8(char* p) {
                     !fn_8022BC38(Player_GetLinkTargetIndex(p), fn_8023E10C(Player_GetLinkTargetIndex(p)),
                                  fn_8023E214(Player_GetLinkTargetIndex(p)))) {
                     s32 state = *(s32*)(p + 0x1240);
-                    if ((state == 8 || state == 9 || state == 10 || state == 0x39) &&
+                    if ((state == 8 || (u32)(state - 9) <= 1 || state == 0x39) &&
                         fn_8022D75C(fn_8022EA0C(*(s32*)(p + 4)))) {
                         fn_80251AEC(p, 0);
                     }
@@ -820,7 +824,7 @@ extern "C" void fn_802870C8(char* p) {
                 }
             }
 
-            if (fn_80131D98(fn_80131F0C()) || lbl_8053ABA8 || lbl_8053ABF0) {
+            if (fn_80131D98(fn_80131F0C()) || (s32)lbl_8053ABA8 != 0 || (s32)lbl_8053ABF0 != 0) {
                 fn_80238548(*(s32*)(p + 4), 0x20, p + 8, 0x12);
             } else if (fn_8024189C(p) <= 0 && !fn_80270A8C(p)) {
                 fn_80251AEC(p, 0x33);
@@ -982,8 +986,8 @@ extern "C" void fn_802870C8(char* p) {
     }
     if (*(s32*)(p + 0x3dc) == 3) {
         JGeometry::TVec3f at = pos;
-        at.z = 0.0f;
         at.y -= 10.0f;
+        at.z = 0.0f;
         fn_8029E508(lbl_8053AC98, &at, *(s32*)(p + 4), *(s32*)(p + 0x3b4));
     }
     {
@@ -1072,9 +1076,12 @@ extern "C" void fn_802870C8(char* p) {
         if (*(s32*)(p + 0xd98) == 0) {
             *(s32*)(p + 0xd9c) = -1;
         }
-        if (*(s32*)(p + 0xd9c) >= 0 && *(s32*)(p + 4) == fn_80239040(*(s32*)(p + 0xd9c))) {
-            *(s32*)(p + 0xd9c) = -1;
-            *(s32*)(p + 0xd98) = 0;
+        if (*(s32*)(p + 0xd9c) >= 0) {
+            s32 self = *(s32*)(p + 4);
+            if (self == fn_80239040(*(s32*)(p + 0xd9c))) {
+                *(s32*)(p + 0xd9c) = -1;
+                *(s32*)(p + 0xd98) = 0;
+            }
         }
     }
     fn_8024F63C(p);
@@ -1083,13 +1090,16 @@ extern "C" void fn_802870C8(char* p) {
         if (*(s32*)(p + 0xda8) == 0) {
             *(s32*)(p + 0xdac) = -1;
         }
-        if (*(s32*)(p + 0xdac) >= 0 && *(s32*)(p + 4) == fn_80238F78(*(s32*)(p + 0xdac))) {
-            *(s32*)(p + 0xdac) = -1;
-            *(s32*)(p + 0xda8) = 0;
+        if (*(s32*)(p + 0xdac) >= 0) {
+            s32 self = *(s32*)(p + 4);
+            if (self == fn_80238F78(*(s32*)(p + 0xdac))) {
+                *(s32*)(p + 0xdac) = -1;
+                *(s32*)(p + 0xda8) = 0;
+            }
         }
     }
     fn_80285F44(p);
-    if (!gameModeIs(0xb) && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
+    if (gameModeIs(0xb) == 0 && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
         (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(p + 4)))) {
         if (fn_8023DE58((void*)fn_8024064C(p)) < 8) {
             *(u8*)(p + 0x13b8) = 0;
