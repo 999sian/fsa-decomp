@@ -69,7 +69,8 @@ static inline void calcSeq2(AnmSeqCtrl* __restrict this_) {
     s32 idx = start;
     for (; e->mFrame >= 0; e++, idx++) {
         f32 prev = start;
-        start += e->_2;
+        s16 duration = e->_2;
+        start = start + duration;
         if (prev <= frame && frame < (f32)start) {
             this_->_10 = clampSeq(this_, e->mFrame);
             this_->_1C = idx;
