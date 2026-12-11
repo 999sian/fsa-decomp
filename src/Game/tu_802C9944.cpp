@@ -1,5 +1,6 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
@@ -213,9 +214,6 @@ extern "C" void fn_802C9BCC(u8* this_) {
 extern const f32 lbl_80540D84;
 extern const f64 lbl_80540D78;
 extern "C" void fn_802C9F48(u8* this_) {
-    f32 fVar1;
-    f32 fVar2;
-
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0xff;
     *(u32*)(this_ + 0x238) = ((*(u32*)(this_ + 0x90) >> 8) & 0xff) + 1;
     *(u32*)(this_ + 0x23c) = ((*(u32*)(this_ + 0x90) >> 16) & 0xff) + 1;
@@ -229,9 +227,9 @@ extern "C" void fn_802C9F48(u8* this_) {
     } else {
         this_[0x241] = 0;
     }
-    fVar2 = (f32)(s32)((*(s32*)(this_ + 0x23c) << 3) >> 1);
+    f32 fVar2 = (f32)(s32)((*(s32*)(this_ + 0x23c) << 3) >> 1);
     fVar2 -= lbl_80540D84;
-    fVar1 = (f32)(s32)((*(s32*)(this_ + 0x238) << 3) >> 1);
+    f32 fVar1 = (f32)(s32)((*(s32*)(this_ + 0x238) << 3) >> 1);
     fVar1 -= lbl_80540D84;
     *(f32*)(this_ + 0x60) = -fVar1;
     *(f32*)(this_ + 0x64) = -fVar2;
