@@ -114,8 +114,27 @@ extern "C" void fn_801D1D60(AnmSeqCtrl* this_) {
     setSeqFrame(this_, (f32)fn_801CD664(this_->mCurFrame + 1));
 }
 
+static inline void setSeqFrame2(AnmSeqCtrl* this_, f32 frame) {
+    f32 end = (f32)this_->mCurFrame;
+    f32 f = frame;
+    if (f > end) {
+        f = end;
+    } else if (f < 0.0f) {
+        f = 0.0f;
+    }
+    if (f == (f32)this_->mCurFrame) {
+        if (this_->mCtrl.mAttr == 2) {
+            f = 0.0f;
+        } else {
+            f -= 0.001f;
+        }
+    }
+    this_->mCtrl.mFrame = f;
+    calcSeq2(this_);
+}
+
 extern "C" void fn_801D1F14(AnmSeqCtrl* this_, f32 frame) {
-    setSeqFrame(this_, frame);
+    setSeqFrame2(this_, frame);
 }
 
 static inline BOOL isEndPass(AnmSeqCtrl* this_) {
