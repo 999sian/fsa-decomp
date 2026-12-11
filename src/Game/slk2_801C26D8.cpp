@@ -4,6 +4,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "JSystem/JGeometry.h"
+#include "Game/ItemBase.h"
 extern void* lbl_804A46F4[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
