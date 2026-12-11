@@ -312,8 +312,14 @@ extern "C" void* fn_801F666C(void* mgr, s32 idx);
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
 extern "C" u8 fn_801F6758(f32* pos, s32 room, f32 r);
 extern "C" void fn_803283FC(u8* this_) {
+    struct L {
+        static inline void set(u8* a, u8 active, s32 prio) {
+            *(u8*)(a + 0x11c) = active;
+            *(s32*)(a + 0x108) = prio;
+        }
+    };
     s32 idx = -1;
-    u8* p = 0;
+    u8* p;
     *(u16*)(this_ + 0x94) = *(u32*)(this_ + 0x90) & 0xf;
     *(s32*)(this_ + 0x240) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(s32*)(this_ + 0x248) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
@@ -333,13 +339,12 @@ extern "C" void fn_803283FC(u8* this_) {
         if (*(s32*)(p + 0x248) != *(s32*)(this_ + 0x248)) {
             continue;
         }
-        if (fn_801F6758((f32*)(p + 0xc), *(s32*)(p + 0x4), 0.0f) != 0) {
+        if (((u8(*)(void*, f32, s32))fn_801F6758)(p + 0xc, 0.0f, *(s32*)(p + 0x4)) != 0) {
             continue;
         }
         break;
     }
-    *(u8*)(this_ + 0x11c) = 0;
-    *(s32*)(this_ + 0x108) = 10000;
+    L::set(this_, 0, 10000);
     *(f32*)(this_ + 0x10) -= 8.0f;
     *(JGeometry::TVec3<f32>*)(this_ + 0x260) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
     *(s32*)(this_ + 0x230) = 0;
@@ -378,8 +383,5 @@ extern "C" void fn_803283FC(u8* this_) {
             *(f32*)(this_ + 0x6c) = 15.0f;
         }
     }
-}
-
-extern "C" void fn_803285CC(void) {
 }
 
