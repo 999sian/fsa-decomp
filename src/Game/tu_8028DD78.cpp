@@ -646,6 +646,55 @@ inline s32 rasnZ10(u8* self) {
     return (*(u32*)(self + 0x90) & 0x7f00) >> 8;
 }
 
+inline bool rasnQNegX(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return true;
+    }
+    return false;
+}
+
+inline s32 rasnQ2(u8* self) {
+    if (rasnQNegX(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnQ3(u8* self) {
+    if (((RasnP*)self)->param & 0x800000) {
+        return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnQ4(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        return -(s32)((((RasnP*)self)->param >> 8) & 0x7f);
+    }
+    return (((RasnP*)self)->param >> 8) & 0x7f;
+}
+
+inline s32 rasnQ9(u8* self) {
+    s32 v;
+    do {
+        v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+        if (!(*(u32*)(self + 0x90) & 0x800000)) {
+            break;
+        }
+        v = -v;
+    } while (0);
+    return v;
+}
+
+inline s32 rasnQ10(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    for (; *(u32*)(self + 0x90) & 0x8000;) {
+        v = -v;
+        break;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
