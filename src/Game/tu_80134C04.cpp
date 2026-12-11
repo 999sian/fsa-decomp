@@ -1846,7 +1846,7 @@ struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249;
 
 inline f32 randF_80138C9C() {
     u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
-    *seed = 0x19660d * *seed + 0x3c6ef35f;
+    *seed = *seed * 1664525 + 1013904223;
     u32 bits = (*seed >> 9) | 0x3f800000;
     return *(f32*)&bits - 1.0f;
 }
@@ -1878,12 +1878,12 @@ extern "C" void fn_80138C9C(char* this_) {
         }
         cfg->m21B = 0;
     }
-    struct S { static inline void setSeed(char* p, u32 s) { *(u32*)(p + 0xb4) = s; } };
-    *(s32*)(this_ + 0x60) = 0;
-    *(s32*)(this_ + 0x64) = 0;
-    *(s32*)(this_ + 0x68) = 0;
-    S::setSeed(this_, 19750304);
-    *(s32*)(this_ + 0x70) = 0;
+    s32* p = (s32*)this_;
+    p[0x60 / 4] = 0;
+    p[0x64 / 4] = 0;
+    p[0x68 / 4] = 0;
+    p[0xb4 / 4] = 19750304;
+    p[0x70 / 4] = 0;
     this_[0x80] = 0;
     this_[0x81] = 0;
     this_[0x7e] = 1;
