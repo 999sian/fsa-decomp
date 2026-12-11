@@ -1293,7 +1293,6 @@ extern "C" void fn_8016DB60(u8* self) {
 #pragma optimization_level 3
 extern "C" void fn_8016DCEC(u8* self) {
     extern u8* lbl_8053AB10;
-    extern f32 lbl_8053D968;
     extern void fn_8016D398(void*, void*, s32, s32, void*, void*, void*, void*, void*, void*, f32);
     bool enabled;
     u8* mgr;
@@ -1329,8 +1328,7 @@ extern "C" void fn_8016DCEC(u8* self) {
     }
     if (enabled && self[0x1CF] != 0 && *(s32*)(lbl_8053AAF8 + 0x4C) != 11) {
         mgr = *(u8**)(lbl_8053AB10 + 0x24);
-        f32 one = lbl_8053D968;
-        fn_8016D398(mgr + 4, *(void**)(self + 0x1C0), 0, self[0x1D0] ? 0 : 1, self + 0x140, self + 0x1B0, self + 0x1B8, self + 0x1B4, self + 0x54, self + 0x6C, one / *(f32*)(mgr + 0x858));
+        fn_8016D398(mgr + 4, *(void**)(self + 0x1C0), 0, self[0x1D0] ? 0 : 1, self + 0x140, self + 0x1B0, self + 0x1B8, self + 0x1B4, self + 0x54, self + 0x6C, 1.0f / *(f32*)(mgr + 0x858));
     }
 }
 
