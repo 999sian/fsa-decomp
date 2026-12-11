@@ -423,13 +423,19 @@ extern "C" void fn_8024F0E8(void*, s32);
 extern "C" u8 fn_802265DC(void*, s32, s32);
 extern "C" u8 fn_802DEB58(void*);
 extern "C" u8 fn_80241230(void*);
-extern f32 lbl_80540230;
-extern f32 lbl_80540258;
-extern f32 lbl_8054025C;
-extern f32 lbl_80540260;
-extern f32 lbl_80540264;
-extern f32 lbl_80540268;
-extern f32 lbl_8054026C;
+extern const f32 lbl_80540230;
+extern const f32 lbl_80540258;
+extern const f32 lbl_8054025C;
+extern const f32 lbl_80540260;
+extern const f32 lbl_80540264;
+extern const f32 lbl_80540268;
+extern const f32 lbl_8054026C;
+static inline void* posOf_69574(u8* pl) { return pl + 8; }
+static inline u8 roomFlagB_69574(u8* pl) {
+    s32 room = *(s32*)(pl + 0x3b4);
+    u8* g = fn_802D6A9C();
+    return g[room + 0x131df];
+}
 extern const JGeometry::TVec3<f32> lbl_8046BA08[];
 
 static inline u8* owner_69574(u8* p) { return *(u8**)(p + 4); }
