@@ -1567,46 +1567,50 @@ extern "C" s32 fn_80236228(s32 i);
 extern "C" void fn_802362C4(s32 i, s32 val);
 extern "C" void fn_8023619C(s32 i, s32 val);
 extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
-    s32 idx;
+    s32 k;
+    s32 sum;
+    u32* table;
+
     if (fn_8022F514(i)) {
-        idx = fn_8022F3DC(i);
+        k = fn_8022F3DC(i);
     } else {
-        idx = i;
+        k = i;
     }
     if (flag) {
-        s32 sum = val + (s32)fn_80236100(idx);
+        sum = val + (s32)fn_80236100(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(idx);
+            val = 9999 - fn_80236228(k);
         } else if (sum < -5000) {
-            val = -5000 - fn_80236228(idx);
+            val = -5000 - fn_80236228(k);
         }
     } else {
-        s32 sum = val + fn_80236228(idx);
+        sum = val + fn_80236228(k);
         if (sum > 9999) {
-            val = 9999 - fn_80236228(idx);
+            val = 9999 - fn_80236228(k);
         } else if (sum < 0) {
-            if (fn_80236228(idx) <= 0) {
+            if (fn_80236228(k) <= 0) {
                 val = 0;
             } else {
-                val = -fn_80236228(idx);
+                val = -fn_80236228(k);
             }
         }
     }
     if (val >= 1000 || val <= -1000) {
-        *(s16*)(this_ + i * 2 + 0x224) = (s16)((val < 0 ? -val : val) / 100);
-        *(s16*)(this_ + i * 2 + 0x22C) = 0;
+        s32 a = __abs(val);
+        ((s16*)(this_ + 0x224))[i] = a / 100;
+        ((s16*)(this_ + 0x22c))[i] = 0;
     } else {
         fn_80230FD0(i, 0x20034);
     }
     if (flag) {
-        fn_8023619C(idx, val);
+        fn_8023619C(k, val);
     } else {
-        fn_802362C4(idx, val);
+        fn_802362C4(k, val);
     }
-    u32* table = (u32*)lbl_80529DEC;
-    table[0x3A + idx] = fn_80236100(idx);
-    *(u32*)(this_ + idx * 4 + 0x1A8) = 0;
-    this_[0x28B] |= (u8)(1 << idx);
+    table = (u32*)lbl_80529DEC;
+    table[0x3a + k] = fn_80236100(k);
+    ((u32*)(this_ + 0x1a8))[k] = 0;
+    this_[0x28b] |= (u8)(1 << k);
 }
 
 
