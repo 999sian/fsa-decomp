@@ -32,28 +32,6 @@ extern "C" void PSMTXIdentity(f32 (*)[4]);
 extern "C" const f32 lbl_80542214, lbl_80542218, lbl_80542220;
 extern "C" const char lbl_80471E98[];
 extern "C" void fn_801F06F0(Actor*,const char*,s32,DrawRec*,s32,f32,f32);
-
-static inline void tu8033RotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
-    f32 cx;
-    f32 sx = sin(ax);
-    f32 sy = sin(ay);
-    f32 sz = sin(az);
-    cx = cos(ax);
-    f32 cy = cos(ay);
-    f32 cz = cos(az);
-    f32 cc = cx * cz;
-    f32 ss = sx * sy;
-    f32 cs = cx * sz;
-    m[0][0] = s * (cy * cz);
-    m[1][0] = s * (cy * sz);
-    m[2][0] = s * -sy;
-    m[0][1] = s * (ss * cz - cs);
-    m[1][1] = s * (ss * sz + cc);
-    m[2][1] = s * (sx * cy);
-    m[0][2] = s * (cc * sy + sx * sz);
-    m[1][2] = s * (cs * sy - sx * cz);
-    m[2][2] = s * (cx * cy);
-}
 extern "C" void fn_8033E698(Actor* self) {
  u8* p=(u8*)self;
  if (*(f32*)(p+0x240) <= lbl_80542210) return;
@@ -77,10 +55,9 @@ extern "C" void fn_8033E698(Actor* self) {
  else {
  f32 sasb; f32 cc; f32 casc,a0,a1,a2,a3,a4,a5,a6,a7,a8; f32 cacc;
  f32 sa,sb,sc,scale,ca,cb;
- cb = lbl_80542214 * (lbl_80542218 * (lbl_8054221C - *(f32*)(p+0x240)));
- scale = *(f32*)(p+0x240);
- sa=sin(lbl_80542210); sb=sin(cb); sc=sin(lbl_80542210);
- ca=cos(lbl_80542210); cb=cos(cb); cc=cos(lbl_80542210);
+ f32 angle = lbl_80542214 * (lbl_80542218 * (lbl_8054221C - (scale = *(f32*)(p+0x240))));
+ sa=sin(lbl_80542210); sb=sin(angle); sc=sin(lbl_80542210);
+ ca=cos(lbl_80542210); cb=cos(angle); cc=cos(lbl_80542210);
  cacc=ca*cc; sasb=sa*sb; casc=ca*sc;
  a0=cb*cc; a1=cb*sc; a2=-sb; a3=sasb*cc-casc; a4=sasb*sc+cacc;
  a5=sa*cb; a6=cacc*sb+sa*sc; a7=casc*sb-sa*cc; a8=ca*cb;
@@ -88,9 +65,8 @@ extern "C" void fn_8033E698(Actor* self) {
  m[0][1]=scale*a3; m[1][1]=scale*a4; m[2][1]=scale*a5;
  m[0][2]=scale*a6; m[1][2]=scale*a7; m[2][2]=scale*a8;
 }
- rec.w18=m; rec.b20=0; rec.b21=1;
- ((volatile DrawRec*)&rec)->b1c=0; rec.b1d=-3;
- fn_801F06F0(self,lbl_80471E98,*(s32*)(p+0x244)+0x172,&rec,-1,lbl_8054221C,lbl_8054221C);
+ rec.b20=0; rec.w18=m; rec.b21=1; rec.b1d=-3; rec.b1c=0;
+ fn_801F06F0(self,lbl_80471E98,*(s32*)(p+0x244)+0x172,&rec,(s8)-1,lbl_8054221C,lbl_8054221C);
 }
 
 extern "C" void fn_8023DEDC(int, const JGeometry::TVec3<f32>*);
