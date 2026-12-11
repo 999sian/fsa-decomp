@@ -215,6 +215,13 @@ static inline f32 fn_8037F580_skip(f32 acc, f32 scale, s32 w, s32* idx) {
     return scale * (f32)(s32)w + acc;
 }
 
+static inline s32 fn_80381560_getw(int ch) {
+    s32 info;
+    CharFontVt* font = *(CharFontVt**)((u8*)lbl_8053AD78 + 0x154);
+    font->v09(ch, &info);
+    return ((u8*)&info)[1];
+}
+
 struct GameState {
     u8 pad0[0x4c];
     s32 mode;       // 0x4c
