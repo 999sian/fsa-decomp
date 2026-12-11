@@ -391,25 +391,23 @@ extern "C" void fn_8035C1C4(u8 *param_1, s32 param_2, u32 param_3) {
   *(s32 *)(param_1 + 0x24c) = *(s32 *)(param_1 + 0x24c) + 1;
 }
 
-extern "C" void fn_801F06F0(void* mgr, u32* tbl, s32 id, void* buf, s32 a, s32 b, s32 c, f32 x, f32 y);
+extern "C" void fn_801F06F0(void* mgr, u32* tbl, s32 id, void* buf, s32 n, f32 x, f32 y);
 extern u32 lbl_80472700[];
 extern "C" void fn_8035C230(u8* p) {
     if (*(s32*)(p + 0x238) != 0) {
         JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(p + 0xc));
         *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + lbl_805428EC;
         DrawRec rec;
-        s8 neg = -1;
-        rec.b1d = neg;
-        fn_801F06F0(p, lbl_80472700, 0x179, &rec, -1, 3, 1, lbl_805428EC, lbl_805428EC);
+        rec.b1d = -1;
+        fn_801F06F0(p, lbl_80472700, 0x179, &rec, -1, lbl_805428EC, lbl_805428EC);
         *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
     }
 }
 
 extern "C" void fn_8035C3A8(u8* p) {
-    f32 b = *(f32*)(p + 0x254);
     f32 a = *(f32*)(p + 0x240);
-    f32 sum = a + b;
-    f32 diff = a - b;
+    f32 sum = a + *(f32*)(p + 0x254);
+    f32 diff = a - *(f32*)(p + 0x254);
     f32 c = *(f32*)(p + 0x23c);
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
     u8* s = *(u8**)((u8*)lbl_8053AB10 + 0x24);
