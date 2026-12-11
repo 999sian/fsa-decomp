@@ -431,6 +431,15 @@ extern const f32 lbl_80540264;
 extern const f32 lbl_80540268;
 extern const f32 lbl_8054026C;
 static inline void* posOf_69574(u8* pl) { return pl + 8; }
+static inline JGeometry::TVec2<f32>& subXY_69574(JGeometry::TVec2<f32>& v, const JGeometry::TVec2<f32>& o) {
+    v.x -= o.x;
+    v.y -= o.y;
+    return v;
+}
+static inline JGeometry::TVec2<f32> diffXY_69574(f32 x, f32 y, const JGeometry::TVec2<f32>& o) {
+    JGeometry::TVec2<f32> v(x, y);
+    return subXY_69574(v, o);
+}
 static inline u16 tileAt_69574(const JGeometry::TVec2<f32>& p, s32 room) { return fn_802265FC((Vec2f*)&p, room); }
 static inline u8 roomFlagB_69574(u8* pl) {
     s32 room = *(s32*)(pl + 0x3b4);
@@ -514,7 +523,6 @@ extern "C" void fn_80269574(u8* self)
     JGeometry::TVec3<f32> probe;
     JGeometry::TVec3<f32> push;
     JGeometry::TVec3<f32> tilePos;
-    JGeometry::TVec2<f32> d;
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -584,7 +592,8 @@ linkDone:
 warpScan:
     if (fn_802486A0(owner_69574(self)) == 4) {
         s32 n = fn_80248778(owner_69574(self));
-        if (n != fn_80240888(owner_69574(self))) {
+        s32 m = fn_80240888(owner_69574(self));
+        if (m != n) {
             respawn_69574(owner_69574(self), 9);
             *(s32*)(self + 0xbc) = 0;
             goto end;
@@ -607,9 +616,10 @@ warpScan:
                 if (!fn_8022F514(*(void**)(owner_69574(self) + 4)) && fn_8022CAF8(*(void**)(owner_69574(self) + 4)) == 4) {
                     void* t = *(void**)(owner_69574(self) + 4);
                     s32 n = fn_80248778(owner_69574(self));
-                    if (n != fn_80234004(t)) continue;
+                    s32 m = fn_80234004(t);
+                    if (m != n) continue;
                 }
-                d = playerDifferenceXY(*(f32*)(owner_69574(self) + 8), *(f32*)(owner_69574(self) + 0xc), *(JGeometry::TVec2<f32>*)(e + 0xc));
+                JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(owner_69574(self) + 8), *(f32*)(owner_69574(self) + 0xc), *(JGeometry::TVec2<f32>*)(e + 0xc));
                 f32 xx = d.x * d.x;
                 f32 yy = d.y * d.y;
                 if (sqrt_69574(xx + yy) < lbl_80540258) {
@@ -844,9 +854,7 @@ latchDone:
                                 push.scale(lbl_8054026C);
                             }
                         } else if (i == 5) {
-                            s32 room = *(s32*)(owner_69574(self) + 0x3b4);
-                            u8* g = fn_802D6A9C();
-                            if (*(u8*)((u32)g + (u32)(room + 0x131df)) && self[0x3a] == 1) {
+                            if (roomFlagB_69574(owner_69574(self)) && self[0x3a] == 1) {
                                 push.x = lbl_80540228;
                             } else if (self[0x39] == 1 || self[0x3a] == 1) {
                                 push.scale(lbl_8054026C);
@@ -877,16 +885,11 @@ latchDone:
     if (self[0x4b] == 1) goto end;
     if (sidePushed_69574(self)) goto end;
     if (anyLatched_69574(self)) goto end;
-    {
-        JGeometry::TVec2<f32> a(*(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
-        if (fn_802265FC((Vec2f*)&a, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
-        JGeometry::TVec2<f32> b(*(f32*)(owner_69574(self) + 8) - lbl_80540258, lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
-        if (fn_802265FC((Vec2f*)&b, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
-        JGeometry::TVec2<f32> c(lbl_80540258 + *(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc));
-        if (fn_802265FC((Vec2f*)&c, *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
-        ((JGeometry::TVec3<f32>*)(owner_69574(self) + 0xd1c))->set(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
-        *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
-    }
+    if (tileAt_69574(JGeometry::TVec2<f32>(*(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc)), *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+    if (tileAt_69574(JGeometry::TVec2<f32>(*(f32*)(owner_69574(self) + 8) - lbl_80540258, lbl_8054025C + *(f32*)(owner_69574(self) + 0xc)), *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+    if (tileAt_69574(JGeometry::TVec2<f32>(lbl_80540258 + *(f32*)(owner_69574(self) + 8), lbl_8054025C + *(f32*)(owner_69574(self) + 0xc)), *(s32*)(owner_69574(self) + 0x3b4)) != 1) goto end;
+    ((JGeometry::TVec3<f32>*)(owner_69574(self) + 0xd1c))->set(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
+    *(f32*)(owner_69574(self) + 0xd24) = lbl_80540228;
 end:;
 }
 
