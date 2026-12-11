@@ -265,17 +265,21 @@ extern "C" bool fn_8025EE34(char* p, s32 id) {
 }
 
 extern "C" bool fn_8025EE48(char* p, s32 id) {
-    bool ok;
-    s32 ok2;
+    struct Local {
+        static inline bool isOne(char* p) { return U8(p, 0xd64) == 1; }
+        static inline u8 isBusy(char* p) { u8 r = isOne(p); return r; }
+    };
+    bool ng;
     if ((u8)fn_80270A8C(p))
         return false;
-    if ((u8)(U8(p, 0xd64) == 1) == 1)
+    u8 e = Local::isBusy(p);
+    if (e)
         return false;
-    if (((S32(p, 0xd70) < 0 || S32(p, 0xd70) >= 4) && S32(p, 0xd68) < 0) || U8(p, 0xd64) != 0)
-        ok = true;
+    if (((S32(p, 0xd70) >= 0 && S32(p, 0xd70) < 4) || S32(p, 0xd68) >= 0) && U8(p, 0xd64) == 0)
+        ng = true;
     else
-        ok = false;
-    if (ok == 0)
+        ng = false;
+    if (ng)
         return false;
     if (Player_GetField_0xce8(p))
         return false;
