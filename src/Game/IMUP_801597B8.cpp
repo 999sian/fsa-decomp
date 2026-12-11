@@ -157,9 +157,8 @@ extern "C" void fn_80159AA0(char* this_) {
     }
     if (*(s32*)(this_ + 0x294) >= 0) {
         JGeometry::setTVec3f((const f32*)fn_8023E724(*(void**)(this_ + 0x250)), (f32*)(this_ + 0x27c));
+        Actor_CreateByID(fn_801F856C(), 0x4C535449, *(void**)(this_ + 0x4), this_ + 0x27c, (*(u32*)(this_ + 0x298) << 22) | *(u32*)(this_ + 0x294), -1, -1);
     }
-    u32 flags = (*(u32*)(this_ + 0x298) << 22) | *(u32*)(this_ + 0x294);
-    Actor_CreateByID(fn_801F856C(), 0x4C535449, *(void**)(this_ + 0x4), this_ + 0x27c, flags, -1, -1);
 }
 
 extern "C" void fn_80159C28(char* this_) {
