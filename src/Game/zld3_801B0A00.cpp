@@ -114,8 +114,8 @@ extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
     ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)fn_802D6A9C(), *(s32*)(this_ + 4));
     JGeometry::TVec3f pos;
-    s32 room;
     s32 i;
+    s32 room;
     JGeometry::TVec3f* mPos = (JGeometry::TVec3f*)(this_ + 0xC);
     JGeometry::TVec3f* home = (JGeometry::TVec3f*)(this_ + 0x264);
     s32 state = *(s32*)(this_ + 0x230);
