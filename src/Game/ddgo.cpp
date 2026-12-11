@@ -3,6 +3,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "Game/ItemBase.h"
 
 extern void* lbl_8053AAF8;
 #include "JSystem/JMath/JMath.h"
