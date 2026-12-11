@@ -1053,7 +1053,7 @@ void fn_8008DED8(s16);
 u8 fn_802B1DCC(void*);
 u8 AnimTable_IsField0xdcLessThan3(void*, void*);
 u8 AnimTable_IsField0xe0LessThan3(void*, void*);
-s32 fn_8037A120(void);
+u8 fn_8037A120(void);
 u8 fn_802DEBA0(void);
 void fn_80442254(void*, s32, s32);
 void fn_803A5380(void*);
