@@ -48,6 +48,8 @@ static inline bool inModeBm(s32 m) {
     return r;
 }
 static inline bool isM12(s32 m) { return m == 12; }
+static inline bool isM12v(s32 m) { bool r = m == 12; return r; }
+static inline bool isNot12m(s32 m) { return m != 12; }
 static inline bool isNot12() { return lbl_8053AAF8->mode != 12; }
 static inline bool evModeA(s32 m) { return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 11; }
 static inline bool evModeB(s32 m) { return m == 7 || m == 8 || m == 9 || m == 0x16 || m == 10 || m == 11 || m == 12; }
@@ -528,15 +530,11 @@ extern "C" void fn_8013BBE0(u8* this_) {
     (*(J2DGrafContext**)(this_ + 0x14))->place(box);
     (*(J2DGrafContext**)(this_ + 0x14))->scissor(box);
     s32 mode;
+    bool z;
     u8 b7f = lbl_8053AAF8->b7f;
-    if (b7f) {
-        mode = lbl_8053AAF8->mode;
-        if (mode == 12) {
-            this_[0x39] = 0;
-            return;
-        }
-    } else {
-        mode = lbl_8053AAF8->mode;
+    if (!b7f || (z = (mode = lbl_8053AAF8->mode) == 12)) {
+        this_[0x39] = 0;
+        return;
     }
     bool ev;
     if (b7f) {
