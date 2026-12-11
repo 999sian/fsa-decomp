@@ -138,6 +138,13 @@ static inline void key0RecordDropPoints(char* p, u16 tile, const Key0Pt& pos, co
     fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
 }
 static inline void key0RecordDropRl(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
+    u32 id = *(u32*)(p + 0x238);
+    u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
+                 ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((tile << 8) & 0xffff00) |
+                 (*(u32*)(p + 4) & 0xff);
+    fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
+}
+static inline void key0RecordDropRl2(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
     u32 packed = player | ((u32)*(u8*)(p + 0x2b5) << 29);
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     packed = __rlwimi(packed, tile, 8, 8, 23);
