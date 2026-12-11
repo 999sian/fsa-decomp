@@ -1264,7 +1264,8 @@ extern "C" u32 fn_800CAB34(const u8* p, void* mat, s32 idx, u32 flags) {
 extern "C" u32 calcSizeColorBlock__11J3DMaterialFUl(u32);
 extern "C" u32 calcSizeIndBlock__11J3DMaterialFi(int);
 extern "C" u32 calcSizePEBlock__11J3DMaterialFUlUl(u32, u32);
-extern "C" u32 fn_800CAD8C(u8* p, void* mat, s32 idx, u32 flags) {
+#pragma opt_propagation off
+extern "C" u32 fn_800CAD8C(u8* p, void* mat, int idx, u32 flags) {
     u32 size = 0;
     if (mat == NULL) {
         size = 0x4c;
@@ -1301,7 +1302,7 @@ extern "C" u32 fn_800CAD8C(u8* p, void* mat, s32 idx, u32 flags) {
     }
     return size;
 }
-
+#pragma opt_propagation reset
 extern "C" s32 fn_800CAEC8(void* self, void* mat, s32 idx, u32 flags) {
     s32 result = 0;
     if (mat == 0) {
@@ -1549,19 +1550,22 @@ extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
     }
     return dflt;
 }
-#pragma opt_lifetimes reset
+#pragma opt_lifetimes on
 extern "C" J3DFogInfo fn_800CB8C8(u8* p, s32 idx)
 {
-    J3DFogInfo fog;
-    fog = j3dDefaultFogInfo;
+    struct Fog : J3DFogInfo {
+        Fog() { *(J3DFogInfo*)this = j3dDefaultFogInfo; }
+        ~Fog() {}
+        void setFogInfo(J3DFogInfo info) { *(J3DFogInfo*)this = info; }
+    };
+    Fog fog;
     u16 v = *(u16*)(*(u8**)(p + 4) + ((u16*)*(u8**)(p + 8))[idx] * 0x14c + 0x144);
-    if (!(v == 0xffff)) {
-        J3DFogInfo tmp = ((J3DFogInfo*)*(u8**)(p + 0x5c))[v];
-        fog = tmp;
+    if (v != 0xffff) {
+        fog.setFogInfo(((J3DFogInfo*)*(u8**)(p + 0x5c))[v]);
     }
     return fog;
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_800CBA08(u16* param_1, u8* param_2, s32 param_3) {
     u16 uVar1;
     u8* pbVar2;
