@@ -203,17 +203,6 @@ extern "C" s32 fn_8020A0E8(u8* this_) {
 }
 
 extern f32 lbl_8053F96C;
-void fn_801F317C(char* this_, u8* buf);
-s32 fn_8023AE34(u8* buf, u32 id, f32* pos);
-s32 fn_8023AA18(u8* buf, u32 id, f32* pos);
-s32 fn_8023AC74(u8* buf, u32 id, f32* pos);
-s32 fn_8023AD54(u8* buf, u32 id, f32* pos);
-u8 fn_801CC820(s32 id, f32* v);
-void fn_801CC538(s32 id, f32* pos, f32* buf, s32* out);
-void fn_801CC640(s32 id, s32* out, f32* v);
-u8 fn_801EAC20(char* this_, s32 id);
-u8 fn_801EAC54(char* this_, s32 id);
-void fn_801CB538(u32 id, f32* p, s32 a, s32 b);
 extern "C" void fn_801F317C(char* this_, u8* buf);
 extern "C" s32 fn_8023AE34(u8* buf, u32 id, f32* pos);
 extern "C" s32 fn_8023AA18(u8* buf, u32 id, f32* pos);
