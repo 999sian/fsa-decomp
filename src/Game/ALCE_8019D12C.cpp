@@ -17,10 +17,11 @@ extern "C" void* fn_8023E724(s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 
 struct ALCEWork {
-    f32 positions[1024][3];
+    JGeometry::TVec3<f32> positions[1024];
     u32 words[1024];
     u8 flags[1024];
 };
+static ALCEWork sWork;
 extern u8 lbl_804C1E30[];
 extern "C" void* fn_801F856C(void);
 extern "C" f32 fn_801EE4F0(void*);
