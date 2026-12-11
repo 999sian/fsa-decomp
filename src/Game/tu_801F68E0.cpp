@@ -864,10 +864,6 @@ extern "C" void fn_801F7E88(ActorPool* pool) {
     }
 }
 
-static inline s32 getPoolCount(const ActorPool* pool) {
-    return pool->mCount;
-}
-
 static inline u8 getAreaKind(s32 param) {
     u8* base = (u8*)fn_802D6A9C();
     return base[param + 0x131df];
