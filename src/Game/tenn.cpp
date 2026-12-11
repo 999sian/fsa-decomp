@@ -650,11 +650,6 @@ static inline void tennShakePlayer(Tenn* p, s32 player) {
     }
 }
 
-static inline u8 tennStartMessage(s32 player, s32 msg, s32 room, s32 handle, const JGeometry::TVec3<f32>& pos, s32 flags) {
-    JGeometry::TVec3<f32> at = pos;
-    return fn_8038AD24(player, msg, handle, room, at, flags);
-}
-
 static inline void tennLaunchBall(Tenn* p, Tenn* o) {
     JGeometry::TVec3<f32> vel;
     u16 ang;
