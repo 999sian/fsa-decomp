@@ -414,36 +414,7 @@ extern "C" void fn_80118E20(u8* self)
                 fn_801F856C();
                 fn_801F6884();
                 self[0] = 0;
-                if (lbl_8053AA91 == 0) {
-                    lbl_804BC504[0] = 0;
-                    lbl_804BC504[1] = 0;
-                    lbl_804BC504[2] = 0;
-                    *(u32*)(lbl_804BC504 + 0x8) = 0;
-                    *(u32*)(lbl_804BC504 + 0xc) = 0;
-                    *(u32*)(lbl_804BC504 + 0x10) = 0;
-                    *(f32*)(lbl_804BC504 + 0x14) = lbl_8053C798;
-                    *(f32*)(lbl_804BC504 + 0x18) = lbl_8053C798;
-                    *(u32*)(lbl_804BC504 + 0x1c) = 0;
-                    *(u32*)(lbl_804BC504 + 0x20) = 0;
-                    *(u32*)(lbl_804BC504 + 0x24) = 0;
-                    *(u32*)(lbl_804BC504 + 0x28) = 0;
-                    *(u32*)(lbl_804BC504 + 0x2c) = 0;
-                    __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
-                    lbl_8053AA91 = 1;
-                }
-                lbl_804BC504[0] = 0;
-                lbl_804BC504[1] = 0;
-                lbl_804BC504[2] = 0;
-                *(u32*)(lbl_804BC504 + 0x4) = 0;
-                *(u32*)(lbl_804BC504 + 0x8) = 0;
-                *(u32*)(lbl_804BC504 + 0xc) = 0;
-                *(f32*)(lbl_804BC504 + 0x14) = lbl_8053C798;
-                *(f32*)(lbl_804BC504 + 0x18) = lbl_8053C798;
-                *(u32*)(lbl_804BC504 + 0x1c) = 0;
-                *(u32*)(lbl_804BC504 + 0x20) = 0;
-                *(u32*)(lbl_804BC504 + 0x24) = 0;
-                *(u32*)(lbl_804BC504 + 0x28) = 0;
-                *(u32*)(lbl_804BC504 + 0x10) = 0;
+                ScreenFade::getInstance()->reset();
 
                 end = *(u8***)(self + 0x14);
                 src = *(u8***)(self + 0x14);
