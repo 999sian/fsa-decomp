@@ -795,8 +795,6 @@ extern "C" void* fn_8044F664(void) {
     return (void*)9;
 }
 
-inline u64 getTag(u64* table, int index) { return table[index]; }
-
 extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
