@@ -107,6 +107,9 @@ struct WnwnActorList {
     s32 count;            // 0x1008
 };
 
+static inline bool wnwnSameRoom(s32 a, s32 b) {
+    return a == b;
+}
 static inline s16 wnwnRadToAngle(f32 rad) {
     return rad * 10430.378f;
 }
@@ -300,17 +303,12 @@ extern "C" void fn_80184FC0(char* this_) {
     WnwnVec2 p(WN_F32(0xc), WN_F32(0x10));
     f32 dist = lbl_8053DF44;
     s32 dir = -1;
-    s32 room;
-    s32 id;
-    int i;
-    int j;
-    int k;
 
     WN_S32(0x108) = 10000;
 
     if (WN_U16(0x270) == 0xffff) {
         if (!fn_802DCD0C(fn_802D6A9C())) {
-            room = WN_S32(4);
+            s32 room = WN_S32(4);
             WN_U16(0x270) = fn_80226998(WnwnVec2(WN_F32(0x384), WN_F32(0x388)), room);
         }
         return;
@@ -321,7 +319,7 @@ extern "C" void fn_80184FC0(char* this_) {
     WN_VEC(0xc).add(WN_VEC(0x3c));
     fn_801EF510(this_);
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         s32 r = fn_801F285C(this_, 0, 0, 0, i);
         if (r >= 0 && WN_S32(0x260) != r) {
             f32 cx;
@@ -374,7 +372,7 @@ extern "C" void fn_80184FC0(char* this_) {
         box.y1 += home.y;
         WN_S32(0x260) = fn_8023AA18(&box, WN_S32(4), &home);
         if (WN_S32(0x260) >= 0) {
-            room = WN_S32(4);
+            s32 room = WN_S32(4);
             if (WN_U16(0x270) != (u16)fn_80226998(WnwnVec2(WN_F32(0x384), WN_F32(0x388)), room)) {
                 WN_S32(0x240) = (s32)(lbl_8053DF58 * wnwnRandom()) + 50;
                 WN_S32(0x230) = 6;
@@ -398,12 +396,14 @@ extern "C" void fn_80184FC0(char* this_) {
         dy = WN_F32(0x10) - WN_F32(0x388);
         dx = WN_F32(0xc) - WN_F32(0x384);
         if (wnwnSqrt(dx * dx + dy * dy) >= lbl_8053DF80) {
+            f32 rad;
             w->pos.x = w->trail[9].x;
             w->pos.y = w->trail[9].y;
             w->pos.z = w->trail[9].z;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
-            *(s16*)(this_ + 0x272) = (s16)(JMAAtan2Radian(-dx, -dy) * 10430.378f);
+            rad = JMAAtan2Radian(-dx, -dy);
+            *(s16*)(this_ + 0x272) = (s16)(rad * 10430.378f);
             WN_S32(0x238) = (s32)(lbl_8053DF54 * wnwnRandom()) + 10;
         } else {
             w->trail[9].x = w->pos.x;
@@ -438,9 +438,9 @@ extern "C" void fn_80184FC0(char* this_) {
             WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x23c) != 0) {
-            for (i = 0; i < 4; i++) {
+            for (int i = 0; i < 4; i++) {
                 if (fn_8023F264(i)) {
-                    room = WN_S32(4);
+                    s32 room = WN_S32(4);
                     if (room == fn_8023DE58(i)) {
                         diff.sub(*fn_8023E724(i), WN_VEC(0xc));
                         if (diff.squared() < lbl_8053DF90) {
@@ -501,7 +501,8 @@ extern "C" void fn_80184FC0(char* this_) {
     case 5: {
         f32 dx = WN_F32(0xc) - WN_F32(0x384);
         f32 dy = WN_F32(0x10) - WN_F32(0x388);
-        *(s16*)(this_ + 0x272) = (s16)(JMAAtan2Radian(-dx, -dy) * 10430.378f);
+        f32 rad = JMAAtan2Radian(-dx, -dy);
+        *(s16*)(this_ + 0x272) = (s16)(rad * 10430.378f);
         WN_F32(0x288) = JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
         WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
         WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
@@ -521,7 +522,7 @@ extern "C" void fn_80184FC0(char* this_) {
     case 6: {
         f32 dx = WN_F32(0xc) - WN_F32(0x384);
         f32 dy = WN_F32(0x10) - WN_F32(0x388);
-        *(s16*)(this_ + 0x272) = (s16)(JMAAtan2Radian(-dx, -dy) * 10430.378f);
+        *(s16*)(this_ + 0x272) = wnwnRadToAngle(JMAAtan2Radian(-dx, -dy));
         WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
         WN_F32(0x288) = lbl_8053DFAC * JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
         WN_F32(0x28c) = lbl_8053DFAC * JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
@@ -533,9 +534,9 @@ extern "C" void fn_80184FC0(char* this_) {
     }
     case 7:
         if (WN_S32(0x248) == 0 && fn_80138A30(lbl_8053AAF8) > 1) {
-            for (i = 0; i < 4; i++) {
+            for (int i = 0; i < 4; i++) {
                 if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i)) {
-                    room = WN_S32(4);
+                    s32 room = WN_S32(4);
                     if (room == fn_8023DE58(i)) {
                         diff.sub(*fn_8023E724(i), WN_VEC(0xc));
                         if (diff.squared() < lbl_8053DFB4) {
@@ -553,6 +554,7 @@ extern "C" void fn_80184FC0(char* this_) {
             }
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x25c) == 0) {
+            s32 id;
             s32 count;
             s32 found;
             WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
@@ -570,7 +572,8 @@ extern "C" void fn_80184FC0(char* this_) {
                 }
             }
             count = ((WnwnActorList*)fn_801F856C())->count;
-            for (i = 0, found = 0; i < count; i++) {
+            found = 0;
+            for (int i = 0; i < count; i++) {
                 char* a = ((WnwnActorList*)fn_801F856C())->actors[i];
                 if (a != 0 && *(s32*)(a + 4) == WN_S32(4) && (u8)a[0x1a8] == 1) {
                     found = 1;
@@ -618,7 +621,7 @@ extern "C" void fn_80184FC0(char* this_) {
                 if (a != 0 && *(s32*)(a + 0x108) > 0) {
                     f32 dx = WN_F32(0xc) - *(f32*)(a + 0xc);
                     f32 dy = WN_F32(0x10) - *(f32*)(a + 0x10);
-                    *(s16*)(this_ + 0x272) = (s16)(JMAAtan2Radian(-dx, -dy) * 10430.378f);
+                    *(s16*)(this_ + 0x272) = wnwnRadToAngle(JMAAtan2Radian(-dx, -dy));
                     dir = ClassifyBamAngleToQuadrant(WN_U16(0x272));
                 }
             }
@@ -627,9 +630,9 @@ extern "C" void fn_80184FC0(char* this_) {
                 WN_F32(0x28c) = lbl_8053DF8C * JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
                 WN_S32(0x98) = dir;
             } else if (WN_S32(0x258) == 0) {
-                for (i = 0; i < 4; i++) {
+                for (int i = 0; i < 4; i++) {
                     if (i != WN_S32(0x260) && fn_8023F264(i)) {
-                        room = WN_S32(4);
+                        s32 room = WN_S32(4);
                         if (room == fn_8023DE58(i)) {
                             WN_S32(0x238) = 0;
                             WN_S32(0x254) = i;
@@ -704,6 +707,7 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x230) == 6 || WN_S32(0x230) == 7 || WN_S32(0x230) == 8 || WN_S32(0x230) == 9) {
+        int i;
         fn_801F2B20(this_, 0);
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
@@ -758,6 +762,8 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x260) < 0) {
+        int j;
+        int k;
         w->trail2[0].x = w->trail2[1].x;
         w->trail2[0].y = w->trail2[1].y;
         w->trail2[0].z = w->trail2[1].z;
@@ -769,7 +775,7 @@ extern "C" void fn_80184FC0(char* this_) {
         for (j = 1; j < 9; j++) {
             f32 dx = w->trail[j - 1].x - w->trail2[j + 1].x;
             f32 dy = w->trail[j - 1].y - w->trail2[j + 1].y;
-            s16 ang = (s16)(JMAAtan2Radian(-dx, -dy) * 10430.378f);
+            s16 ang = wnwnRadToAngle(JMAAtan2Radian(-dx, -dy));
             f32 tx = WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x;
             f32 ty;
             if ((f32)__fabs(w->trail[j].x - tx) >= lbl_8053DF94) {
