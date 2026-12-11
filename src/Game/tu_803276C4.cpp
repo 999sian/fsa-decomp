@@ -312,12 +312,6 @@ extern "C" void* fn_801F666C(void* mgr, s32 idx);
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
 extern "C" u8 fn_801F6758(f32* pos, s32 room, f32 r);
 extern "C" void fn_803283FC(u8* this_) {
-    struct L {
-        static inline void set(u8* a, u8 active, s32 prio) {
-            *(u8*)(a + 0x11c) = active;
-            *(s32*)(a + 0x108) = prio;
-        }
-    };
     s32 idx = -1;
     u8* p;
     *(u16*)(this_ + 0x94) = *(u32*)(this_ + 0x90) & 0xf;
@@ -342,9 +336,10 @@ extern "C" void fn_803283FC(u8* this_) {
         if (((u8(*)(void*, f32, s32))fn_801F6758)(p + 0xc, 0.0f, *(s32*)(p + 0x4)) != 0) {
             continue;
         }
+        *(u8*)(this_ + 0x11c) = 0;
         break;
     }
-    L::set(this_, 0, 10000);
+    *(s32*)(this_ + 0x108) = 10000;
     *(f32*)(this_ + 0x10) -= 8.0f;
     *(JGeometry::TVec3<f32>*)(this_ + 0x260) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
     *(s32*)(this_ + 0x230) = 0;
@@ -363,25 +358,25 @@ extern "C" void fn_803283FC(u8* this_) {
     *(u8*)(this_ + 0x257) = 0;
     if (*(u8*)(this_ + 0x25a) == 1) {
         *(f32*)(this_ + 0x25c) = 0.0f;
-        if (*(s32*)(this_ + 0x240) == 0) {
-            *(f32*)(this_ + 0x80) = -15.0f;
-            *(f32*)(this_ + 0x84) = -7.0f;
-            *(f32*)(this_ + 0x88) = 15.0f;
-            *(f32*)(this_ + 0x8c) = 7.0f;
-            *(f32*)(this_ + 0x60) = -15.0f;
-            *(f32*)(this_ + 0x64) = -7.0f;
-            *(f32*)(this_ + 0x68) = 15.0f;
-            *(f32*)(this_ + 0x6c) = 7.0f;
-        } else if (*(s32*)(this_ + 0x240) == 1) {
-            *(f32*)(this_ + 0x80) = -31.0f;
-            *(f32*)(this_ + 0x84) = -15.0f;
-            *(f32*)(this_ + 0x88) = 31.0f;
-            *(f32*)(this_ + 0x8c) = 15.0f;
-            *(f32*)(this_ + 0x60) = -31.0f;
-            *(f32*)(this_ + 0x64) = -15.0f;
-            *(f32*)(this_ + 0x68) = 31.0f;
-            *(f32*)(this_ + 0x6c) = 15.0f;
-        }
+    }
+    if (*(s32*)(this_ + 0x240) == 0) {
+        *(f32*)(this_ + 0x80) = -15.0f;
+        *(f32*)(this_ + 0x84) = -7.0f;
+        *(f32*)(this_ + 0x88) = 15.0f;
+        *(f32*)(this_ + 0x8c) = 7.0f;
+        *(f32*)(this_ + 0x60) = -15.0f;
+        *(f32*)(this_ + 0x64) = -7.0f;
+        *(f32*)(this_ + 0x68) = 15.0f;
+        *(f32*)(this_ + 0x6c) = 7.0f;
+    } else if (*(s32*)(this_ + 0x240) == 1) {
+        *(f32*)(this_ + 0x80) = -31.0f;
+        *(f32*)(this_ + 0x84) = -15.0f;
+        *(f32*)(this_ + 0x88) = 31.0f;
+        *(f32*)(this_ + 0x8c) = 15.0f;
+        *(f32*)(this_ + 0x60) = -31.0f;
+        *(f32*)(this_ + 0x64) = -15.0f;
+        *(f32*)(this_ + 0x68) = 31.0f;
+        *(f32*)(this_ + 0x6c) = 15.0f;
     }
 }
 
