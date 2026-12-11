@@ -225,7 +225,7 @@ extern "C" void fn_8019D2AC(char* this_) {
                             break;
                         }
                         } else {
-                            base->flags[i] = 0;
+                            sFlags[i] = 0;
                             *(s32*)(p + 0x258) += 1;
                             break;
                         }
