@@ -39,9 +39,6 @@ extern const u8 lbl_80543184[4];
 static inline void screRupyInner(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
     add__7RupyNumFUcifQ28JUtility6TColor(lbl_8053AF50, n, (int)&pos, lbl_8054318C, color);
 }
-static inline JUtility::TColor screColor(s32 type) {
-    return JUtility::TColor(lbl_8054317C[type], lbl_80543180[type], lbl_80543184[type], 0xff);
-}
 static inline void screRupy(int n, const JGeometry::TVec3f pos, const JUtility::TColor color) {
     screRupyInner(n, pos, color);
 }
