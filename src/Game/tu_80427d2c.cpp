@@ -2291,7 +2291,6 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         }
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_8042C39C(u8* info, s16* block) {
     s32 t;
     s16 dc;
