@@ -13,7 +13,6 @@ public:
     virtual u8 v19(s32 a, f32* b);
 };
 
-#define ENTRY_80207548
 struct Entry_80207548 {
     s32 m00;
     u8 m04;
