@@ -1666,15 +1666,6 @@ extern "C" void fn_8026F000(u8* p) {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
 }
-static inline bool isLandingHit(u16 t) {
-    if (t != 0 && t != 2) {
-        if (t != 0x50) {
-            return false;
-        }
-        return true;
-    }
-    return false;
-}
 #pragma opt_propagation off
 extern "C" void fn_8026F1C4(u8* p) {
     JGeometry::TVec3<f32> pos;
