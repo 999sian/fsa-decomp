@@ -313,59 +313,16 @@ extern "C" s32 fn_80109AE0(char* self, f32* out) {
 
 extern "C" void fn_80109D78(u8* this_) {
     v06__5ActorFv(this_);
-    struct {
-        s32 a;
-        s32 b;
-        s32 c;
-        u8 d[11];
-        s32 e;
-        u8 f[3];
-        s32 g;
-        s32 h;
-        s32 i;
-    } st;
-    u8 tbl[16];
-    st.a = -1;
-    st.b = -1;
-    for (u8 i = 0; i < 0x10; i += 8) {
-        tbl[(u8)(i + 0)] = (u8)(i + 0);
-        tbl[(u8)(i + 1)] = (u8)(i + 1);
-        tbl[(u8)(i + 2)] = (u8)(i + 2);
-        tbl[(u8)(i + 3)] = (u8)(i + 3);
-        tbl[(u8)(i + 4)] = (u8)(i + 4);
-        tbl[(u8)(i + 5)] = (u8)(i + 5);
-        tbl[(u8)(i + 6)] = (u8)(i + 6);
-        tbl[(u8)(i + 7)] = (u8)(i + 7);
-    }
-    st.a = -1;
-    st.b = 0;
-    st.c = 0;
-    st.d[0] = 0;
-    st.d[1] = 0;
-    st.d[2] = 0;
-    st.d[3] = 1;
-    st.d[4] = 1;
-    st.d[5] = 0;
-    st.d[6] = 0;
-    st.d[7] = 0;
-    st.d[8] = 0;
-    st.d[9] = 0;
-    st.d[10] = 1;
-    st.e = 3;
-    st.f[0] = 1;
-    st.f[1] = 0;
-    st.f[2] = 0;
-    st.g = -1;
-    st.h = 0;
-    st.i = 2;
+    ZldaDrawParam prm;
+    prm.reset();
     if (*(u8*)(this_ + 0x2f8) != 0) {
         f32 x = (f32)(*(s32*)(this_ + 0x30c) * 60);
-        ((u8*)&st.a)[3] = (u8)(s32)(lbl_8053C41C * JMath::sincosTable_.sinLap(x));
+        ((u8*)&prm.m40)[3] = (u8)(s32)(lbl_8053C41C * JMath::sincosTable_.sinLap(x));
     }
     if (*(s32*)(this_ + 0x320) == 0) {
-        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, tbl, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x218, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
     } else {
-        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x9b, tbl, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
+        fn_801F02BC(this_, lbl_804642C0, *(s32*)(this_ + 0x34c) + 0x9b, &prm, 0x407, 0, 0, lbl_8053C3E8, lbl_8053C3E8);
     }
 }
 
