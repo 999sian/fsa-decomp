@@ -1,5 +1,22 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
+#include "JSystem/JGeometry/Box.h"
+
+// Actor vtable view: slot 11 (vtable +0x34) is the "ready" query.
+struct DMGLActor {
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual void v10();
+    virtual u8 v11();
+};
 
 extern int __float_epsilon[];
 extern f32 lbl_8053C7B8;
@@ -161,18 +178,21 @@ extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
 extern f32 lbl_8053C7D4;
+#pragma opt_common_subs off
 extern "C" void fn_8011AD50(void* param_1) {
     u8* p = (u8*)param_1;
-    f32 v[4];
     void* obj;
     u8 ok;
     s32 idx;
 
     fn_8010DF78();
-    *(u8*)((u8*)fn_801902C0() + 0x7a8) = 1;
+    u8* mgr = (u8*)fn_801902C0();
+    mgr[0x7a8] = 1;
     switch (*(s32*)(p + 0x234)) {
+    case 1:
+        break;
     case 2:
-        if (((u8 (*)(void*))((void**)*(void**)param_1)[0x34 / 4])(param_1) != 0) {
+        if ((*(u8 (**)(void*))(*(u8**)param_1 + 0x34))(param_1) != 0) {
             if (*(void**)(p + 0x254) == 0) {
                 *(void**)(p + 0x254) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
             }
@@ -194,15 +214,9 @@ extern "C" void fn_8011AD50(void* param_1) {
             }
         }
         if (*(u8*)fn_8011921C() == 0) {
-            v[0] = *(f32*)(p + 0x60);
-            v[1] = *(f32*)(p + 0x64);
-            v[2] = *(f32*)(p + 0x68);
-            v[3] = *(f32*)(p + 0x6c);
-            v[0] += *(f32*)(p + 0xc);
-            v[2] += *(f32*)(p + 0xc);
-            v[1] += *(f32*)(p + 0x10);
-            v[3] += *(f32*)(p + 0x10);
-            idx = fn_8023AF14(v, *(void**)(p + 4), lbl_8053C7D0, 0);
+            JGeometry::TBox2<f32> box(*(JGeometry::TVec2<f32>*)(p + 0x60), *(JGeometry::TVec2<f32>*)(p + 0x68));
+            box.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
+            idx = fn_8023AF14((f32*)&box, *(void**)(p + 4), lbl_8053C7D0, 0);
             if (idx < 0) {
                 ok = 0;
             } else {
@@ -219,9 +233,6 @@ extern "C" void fn_8011AD50(void* param_1) {
             }
         }
         break;
-    case 1:
-    default:
-        break;
     }
     obj = *(void**)((u8*)lbl_8053AB10 + 0x30);
     if (*(u8*)((u8*)obj + 0x284) == 0) {
@@ -231,7 +242,7 @@ extern "C" void fn_8011AD50(void* param_1) {
     fn_801D1C18(p + 0x25c);
     fn_8011A4BC(param_1);
 }
-
+#pragma opt_common_subs reset
 extern "C" u32 lbl_80539F18;
 extern "C" void fn_8011AF9C(u8* param_1) {
     fn_8010DF98();
