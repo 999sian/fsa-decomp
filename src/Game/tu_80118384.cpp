@@ -140,11 +140,7 @@ extern "C" BOOL fn_801184F0(u8* self, u8 arg)
     extern s8 lbl_8053AA91;
     extern const f32 lbl_8053C798;
     u8** dst;
-    u8** src;
-    u8** end;
     u8** it;
-    u32 count;
-    u32 n;
 
     fn_801F856C();
     fn_801F6884();
@@ -181,30 +177,7 @@ extern "C" BOOL fn_801184F0(u8* self, u8 arg)
         *(u32*)(lbl_804BC504 + 0x28) = 0;
         *(u32*)(lbl_804BC504 + 0x10) = 0;
     }
-    end = src = *(u8***)(self + 0x14);
-    dst = *(u8***)(self + 0x10);
-    count = ((u32)end + 3 - (u32)src) >> 2;
-    if ((u32)src < (u32)end) {
-        if ((n = count >> 3) != 0) {
-            do {
-                dst[0] = src[0];
-                dst[1] = src[1];
-                dst[2] = src[2];
-                dst[3] = src[3];
-                dst[4] = src[4];
-                dst[5] = src[5];
-                dst[6] = src[6];
-                dst[7] = src[7];
-                src += 8;
-                dst += 8;
-            } while (--n != 0);
-        }
-        n = count & 7;
-        while (n != 0) {
-            *dst++ = *src++;
-            n--;
-        }
-    }
+    dst = copyActorPointers(*(u8***)(self + 0x14), *(u8***)(self + 0x14), *(u8***)(self + 0x10));
     for (it = dst; it != *(u8***)(self + 0x14); it++) {
     }
     *(u8***)(self + 0x14) = dst;
