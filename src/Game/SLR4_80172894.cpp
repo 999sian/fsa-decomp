@@ -147,36 +147,36 @@ extern "C" void fn_80172BC8(void* this_) {
     register char* p = (char*)this_;
     DrawRec rec;
     f32 mtx[3][4];
-    mtx[0][3] = lbl_8053DAB8;
-    mtx[1][3] = lbl_8053DAB8;
-    mtx[2][3] = lbl_8053DAB8;
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
     if (*(u32*)(p + 0x90) != 7) {
-        mtx[0][0] = lbl_8053DABC;
-        mtx[0][1] = lbl_8053DAB8;
-        mtx[0][2] = lbl_8053DAB8;
-        mtx[1][0] = lbl_8053DAB8;
-        mtx[1][2] = lbl_8053DAB8;
-        mtx[1][1] = lbl_8053DABC;
-        mtx[2][0] = lbl_8053DAB8;
-        mtx[2][2] = lbl_8053DABC;
-        mtx[2][1] = lbl_8053DAB8;
+        mtx[0][0] = 2.0f;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = 2.0f;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = 2.0f;
         if (*(s32*)(p + 0x23c) == 0) {
-            mtx[0][0] = lbl_8053DAC0;
-            mtx[0][1] = lbl_8053DAB8;
-            mtx[0][2] = lbl_8053DAB8;
-            mtx[1][1] = lbl_8053DAC0;
-            mtx[1][0] = lbl_8053DAB8;
-            mtx[1][2] = lbl_8053DAB8;
-            mtx[2][0] = lbl_8053DAB8;
-            mtx[2][2] = lbl_8053DAC0;
-            mtx[2][1] = lbl_8053DAB8;
+            mtx[0][0] = 1.0f;
+            mtx[0][1] = 0.0f;
+            mtx[0][2] = 0.0f;
+            mtx[1][0] = 0.0f;
+            mtx[1][1] = 1.0f;
+            mtx[1][2] = 0.0f;
+            mtx[2][0] = 0.0f;
+            mtx[2][1] = 0.0f;
+            mtx[2][2] = 1.0f;
         }
         rec.w18 = mtx;
-    }
-    register u32 id = *(s32*)(p + 0x280) + 0x3fd;
-    if (*(s32*)(p + 4) < 8) {
-        void* res = ((PukuGameRes*)lbl_8053AAF8)->res->get('SOB ', lbl_80466808);
-        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), p + 0xc, res, id, lbl_8053DAC0, lbl_8053DAC0, &rec);
+        register u32 id = *(s32*)(p + 0x280) + 0x3fd;
+        if (*(s32*)(p + 4) < 8) {
+            void* res = ((PukuGameRes*)lbl_8053AAF8)->res->get('SOB ', lbl_80466808);
+            fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), p + 0xc, res, id, 1.0f, 1.0f, &rec);
+        }
     }
 }
 
@@ -1045,9 +1045,9 @@ extern "C" void fn_80175024(void* this_) {
 }
 #pragma opt_common_subs reset
 extern "C" void fn_801752D8(void* this_) {
-    char* q;
-    char* e;
-    s16 rot;
+    struct L {
+        static inline BOOL isRoom(s32 room) { return room == fn_8023DE58(0); }
+    };
     s32 n;
     s32 i;
     s32 cnt;
@@ -1055,15 +1055,14 @@ extern "C" void fn_801752D8(void* this_) {
     if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1 && *(s32*)(lbl_80529DEC + 0x118) == 6) {
         i = 0;
         cnt = 0;
-        q = p;
-        for (; i < 4; i++, q += 4) {
-            s32 id = *(s32*)(q + 0x2c0);
+        for (; i < 4; i++) {
+            s32 id = *(s32*)(p + 0x2c0 + i * 4);
             if (id < 0) {
                 cnt++;
             } else {
                 void* a = fn_801F666C(fn_801F856C(), id);
                 if (a == 0) {
-                    *(s32*)(q + 0x2c0) = -1;
+                    *(s32*)(p + 0x2c0 + i * 4) = -1;
                     cnt++;
                 } else {
                     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 0xc);
@@ -1075,26 +1074,22 @@ extern "C" void fn_801752D8(void* this_) {
             }
         }
         if (*(s32*)(p + 0x260) == 0 && cnt == 4) {
-            s32 room = *(s32*)(p + 0x4);
-            if (room == fn_8023DE58(0)) {
+            if (L::isRoom(*(s32*)(p + 0x4))) {
                 n = 0;
-                rot = 0;
-                e = p;
-                for (i = 0; i < 4; i++, e += 4) {
-                    *(s32*)(e + 0x2c0) = Actor_CreateByID(fn_801F856C(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
-                    s32 id = *(s32*)(e + 0x2c0);
+                for (i = 0; i < 4; i++) {
+                    s32 id;
+                    *(s32*)(p + 0x2c0 + i * 4) = Actor_CreateByID(fn_801F856C(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
+                    id = *(s32*)(p + 0x2c0 + i * 4);
                     if (id >= 0) {
                         void* a = fn_801F666C(fn_801F856C(), id);
                         if (a != 0) {
-                            n++;
-                            *(s16*)((char*)a + 0x268) = rot;
+                            *(s16*)((char*)a + 0x268) = i * 0x4000;
                             *(f32*)((char*)a + 0x270) = lbl_8053DB4C;
-                            if (n >= 4) {
+                            if (++n >= 4) {
                                 *(s32*)(p + 0x260) = 0x384;
                             }
                         }
                     }
-                    rot += 0x4000;
                 }
             }
         }
