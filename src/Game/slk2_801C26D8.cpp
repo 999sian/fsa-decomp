@@ -196,11 +196,7 @@ extern "C" u16 fn_80226850(void* p, void* a);
 extern "C" void fn_802A381C(void* a, void* b, void* c, s32 d);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
 static inline bool slk2IsMoving(u8* p) {
-    bool r = false;
-    if ((*(u32*)(p + 0x230) & 7) != 0) {
-        r = true;
-    }
-    return r;
+    return (*(u32*)(p + 0x230) & 7) != 0;
 }
 extern "C" void fn_801C2A84(u8* this_) {
     s32 state = *(s32*)(this_ + 0x248);
