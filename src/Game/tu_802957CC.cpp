@@ -922,13 +922,13 @@ static inline void houseMoveLinked(s32 handle, s32 offset, JGeometry::TVec3f d) 
 }
 
 static inline void houseMoveLinks(char* self, JGeometry::TVec3f d) {
-    HOUSLinks* links = (HOUSLinks*)self;
     s32 i;
-    for (i = 0; i < links->outgoingCount; i++) {
-        houseMoveLinked(links->outgoing[i], 0x238, d);
+    char* q;
+    for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 4, i++) {
+        houseMoveLinked(*(s32*)(q + 0x25c), 0x238, d);
     }
-    for (i = 0; i < links->incomingCount; i++) {
-        houseMoveLinked(links->incoming[i], 0xc, d);
+    for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
+        houseMoveLinked(*(s32*)(q + 0x26c), 0xc, d);
     }
 }
 
