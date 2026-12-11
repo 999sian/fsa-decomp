@@ -2905,7 +2905,7 @@ extern "C" void* fn_803FCBC4(u8* self) {
     (*(J2DScreen**)(self + 0x14))->setPriority((char*)base + 0xfb4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     for (int i = 0; i < 4; i++) {
         *(J2DScreen**)(self + 0x18 + i * 4) = new J2DScreen;
-        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((const char*)&lbl_80478A60[0xfc4], 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        (*(J2DScreen**)(self + 0x18 + i * 4))->setPriority((char*)base + 0xfc4, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
         *(J2DScreen**)(self + 0x28 + i * 4) = new J2DScreen;
         (*(J2DScreen**)(self + 0x28 + i * 4))->setPriority((char*)base + 0xfdc, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
         ((J2DPicture*)(*(J2DPane**)(self + 0x28 + i * 4))->search(0x0050636361613030ULL))->setBlackWhite(JUtility::TColor(0x82, 0x82, 0xa0, 0xff), JUtility::TColor(0x82, 0x82, 0xa0, 0x00));
