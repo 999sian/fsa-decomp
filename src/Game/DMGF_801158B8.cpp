@@ -154,6 +154,31 @@ extern f32 lbl_8053C6E8;
 extern f32 lbl_8053C6D8;
 extern f32 lbl_8053C6EC;
 extern f32 lbl_8053C6F0;
+
+static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
+    out->set(0.0f, 0.0f, 0.0f);
+    if (v->z <= lbl_8053C6E4) {
+        f32 dx = v->x - *(f32*)(p + 0xc);
+        f32 dy = v->y - *(f32*)(p + 0x10);
+        f32 dx2 = dx * dx;
+        f32 dy2 = dy * dy;
+        f32 d = JMAFastSqrt(dx2 + dy2);
+        if (d <= lbl_8053C6DC) {
+            f32 t = (d - lbl_8053C6DC) * lbl_8053C6E8;
+            if (t > lbl_8053C6D8) {
+                t = lbl_8053C6D8;
+            } else if (t < 0.0f) {
+                t = 0.0f;
+            }
+            f32 m = t * lbl_8053C6F0 + lbl_8053C6EC;
+            out->sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *v);
+            out->z = 0.0f;
+            out->normalize();
+            out->scale((f32)__fsel(d - m, m, d));
+        }
+    }
+}
+
 extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
@@ -166,21 +191,21 @@ extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
         f32 dy2 = dy * dy;
         f32 dist = JMAFastSqrt(dx2 + dy2);
         if (dist <= lbl_8053C6DC) {
-            f32 t = (dist - lbl_8053C6DC) * lbl_8053C6E8;
+            f32 t = lbl_8053C6E8 * (dist - lbl_8053C6DC);
             if (t > lbl_8053C6D8) {
                 t = lbl_8053C6D8;
             } else if (t < 0.0f) {
                 t = 0.0f;
             }
-            t = t * lbl_8053C6F0 + lbl_8053C6EC;
+            f32 w = t * lbl_8053C6F0 + lbl_8053C6EC;
             dir.sub(*(JGeometry::TVec3<f32>*)(p + 0xc), *a);
             dir.z = 0.0f;
             dir.normalize();
-            dir.scale((dist < t) ? dist : t);
+            dir.scale((f32)__fsel(dist - w, w, dist));
         }
     }
     fn_80115D8C(p, a, &b);
-    *out = dir;
+    out->set(dir);
     *out += b;
 }
 
@@ -396,9 +421,9 @@ extern "C" void fn_801162E0(void* this_) {
 
 extern "C" void fn_80116458(u8* this_) {
     EffArgs args;
-    f32 vec[4][3];
+    f32 m[3][4];
     if (*(s32*)(this_ + 0x230) >= 10) {
-        fn_801158B8();
+        fn_801158B8(this_);
     }
     fn_8010DF58(this_);
     args.f10.w = -1;
@@ -431,28 +456,27 @@ extern "C" void fn_80116458(u8* this_) {
     args.f10.b[3] = *(u8*)(this_ + 0x234);
     args.b1c = 1;
     args.b1d = 1;
-    f32 zero = lbl_8053C6D0;
-    f32 s = lbl_8053C730;
-    vec[1][0] = zero;
-    vec[2][1] = zero;
-    vec[3][2] = zero;
-    vec[0][0] = s;
-    vec[0][1] = zero;
-    vec[0][2] = zero;
-    vec[1][1] = zero;
-    vec[1][2] = s;
-    vec[2][0] = zero;
-    vec[2][2] = zero;
-    vec[3][0] = zero;
-    vec[3][1] = s;
-    args.ptr = vec;
+    m[0][3] = lbl_8053C6D0;
+    m[1][3] = lbl_8053C6D0;
+    m[2][3] = lbl_8053C6D0;
+    m[0][0] = lbl_8053C730;
+    m[0][1] = lbl_8053C6D0;
+    m[0][2] = lbl_8053C6D0;
+    m[1][0] = lbl_8053C6D0;
+    m[1][1] = lbl_8053C730;
+    m[1][2] = lbl_8053C6D0;
+    m[2][0] = lbl_8053C6D0;
+    m[2][1] = lbl_8053C6D0;
+    m[2][2] = lbl_8053C730;
+    args.ptr = m;
     s32 idx = *(s32*)(this_ + 0x254);
     if (idx < 4) {
-        u8* p = this_ + idx * 4;
-        void* tgt = *(void**)(p + 0x31c);
-        f32* pos = (f32*)(this_ + 0xc);
-        if (tgt != 0 && *(s32*)(this_ + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tgt, &args);
+        void* tgt = ((void**)(this_ + 0x31c))[idx];
+        if (tgt != 0) {
+            f32* pos = (f32*)(this_ + 0xc);
+            if (*(s32*)(this_ + 4) < 8) {
+                fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, tgt, &args);
+            }
         }
     }
 }
