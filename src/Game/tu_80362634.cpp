@@ -1087,23 +1087,27 @@ extern "C" f32 lbl_80542B50;
 extern "C" f32 lbl_80542B58;
 extern "C" const s32 lbl_80474320[];
 extern "C" const s32 lbl_80474450[];
-#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_80364D0C(char* self) {
-    s32 idx = *(s32*)(self + 0x24c);
-    if (idx < 0) {
-        s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
-        s32 off = 0;
-        s32 i = 0;
-        for (; i < count; off += 4, i++) {
-            char* p = *(char**)((char*)fn_801F856C() + off + 8);
-            if (p != NULL && *(u32*)(p + 0x1a0) == 0x454f574c) {
+    s32 n;
+    char* p;
+    s32 k;
+    s32 i;
+    k = *(s32*)(self + 0x24c);
+    if (k < 0) {
+        n = *(s32*)((char*)fn_801F856C() + 0x1008);
+        i = 0;
+        k = 0;
+        for (; i < n; k += 4, i++) {
+            char* q = *(char**)((char*)fn_801F856C() + k + 8);
+            if (q != NULL && *(u32*)(q + 0x1a0) == 0x454f574c) {
                 *(s32*)(self + 0x24c) = i;
                 break;
             }
         }
     } else {
-        s32 old = *(s32*)(self + 0x23c);
-        char* p = ((char**)((char*)fn_801F856C() + 8))[idx];
+        n = *(s32*)(self + 0x23c);
+        p = ((char**)((char*)fn_801F856C() + 8))[k];
         if (p == NULL) {
             *(s32*)(self + 0x24c) = -1;
         } else {
@@ -1125,7 +1129,7 @@ extern "C" void fn_80364D0C(char* self) {
                 }
             }
         }
-        if (*(s32*)(self + 0x23c) != old) {
+        if (*(s32*)(self + 0x23c) != n) {
             *(s32*)(self + 0x26c) = lbl_80474320[*(s32*)(self + 0x23c) + *(s32*)(self + 0x238) * 4];
             *(s32*)(self + 0x25c) = *(s32*)((char*)lbl_80474450 + *(s32*)(self + 0x238) * 8);
         }
@@ -1135,7 +1139,7 @@ extern "C" void fn_80364D0C(char* self) {
         *(u32*)(self + 0x264) ^= 1;
     }
 }
-#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" void fn_80364F00(char* this_) {
     if (*(s32*)(this_ + 0x25c) != 0) {
         return;
