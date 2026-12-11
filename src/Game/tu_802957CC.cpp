@@ -764,8 +764,8 @@ static inline void unstampHouseGrid(char* self) {
 
 // Remembers the room map tiles under the block.
 static inline void saveHouseGrid(char* self) {
-    char* row;
     s32 i, j;
+    char* row;
     char* col;
     JGeometry::TVec3f gridBase;
     gridBase = *(JGeometry::TVec3f*)(self + 0xc);
