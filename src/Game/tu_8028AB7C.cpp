@@ -407,7 +407,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
 
 }
 
-extern "C" B850Result fn_8028B850(u8* this_) {
+extern "C" bool fn_8028B850(u8* this_) {
     s32 i;
 
     if (this_[0x250] == 0) {
