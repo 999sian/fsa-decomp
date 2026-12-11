@@ -646,7 +646,6 @@ extern "C" void fn_800D0298(void* param_1, void* param_2, void* param_3) {
     *(void**)(anm + 0x68) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x50));
     *(void**)(anm + 0x6c) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x54));
 }
-#pragma opt_propagation reset
 extern "C" void fn_800D044C(void** self, void* res, const void* data);
 extern "C" void fn_800D0424(void** self, const void* data) {
     fn_800D044C(self, self[1], data);
