@@ -490,8 +490,12 @@ static inline f32* roomOrigin_69574(s32 room) {
 static inline u8 respawn_69574(u8* pl, s32 kind) {
     return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
 }
-static inline bool isCarried_69574(u8* pl) {
-    return fn_802486A0(pl) == 5 && fn_80240670(pl) && fn_80234950(fn_8022F340(*(void**)(pl + 4)));
+static inline bool isCarried_69574(u8* p) {
+    return fn_802486A0(owner_69574(p)) == 5 && fn_80240670(owner_69574(p)) &&
+           fn_80234950(fn_8022F340(*(void**)(owner_69574(p) + 4)));
+}
+static inline bool isRiding_69574(u8* p) {
+    return fn_80240F28(owner_69574(p)) && fn_802415CC(owner_69574(p)) >= 2;
 }
 
 extern "C" void fn_80269574(u8* self)
