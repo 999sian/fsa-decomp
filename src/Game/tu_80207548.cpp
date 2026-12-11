@@ -13,14 +13,25 @@ public:
     virtual u8 v19(s32 a, f32* b);
 };
 
-static inline f32 blkInvSqrt(f32 x) {
-    if (x <= 0.0f) {
-        return x;
-    }
-    f32 y = __frsqrte(x);
-    y = 0.5f * y * (3.0f - (x * (y * y)));
-    return y;
-}
+#define ENTRY_80207548
+struct Entry_80207548 {
+    s32 m00;
+    u8 m04;
+    s32 m08;
+    s32 m0C;
+    f32 m10[3];
+    s32 m1C;
+    u8 m20;
+};
+
+struct Layout_80207548 {
+    u8 pad[0x2a8];
+    u8 m2A8;
+    u8 m2A9;
+    u8 m2AA;
+    s32 m2AC;
+    Entry_80207548 entries[4];
+};
 
 // ---- fn_80207548_dtor.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int flag);
