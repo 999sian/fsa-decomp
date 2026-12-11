@@ -52,6 +52,7 @@ struct ActorVt_fgn2 {
     virtual void v6();
     virtual void v7();
     virtual void setShadow(s32 type, f32 x, f32 y);
+    virtual u8 v9(f32 x, f32 y, f32 z);
 };
 extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
 
