@@ -106,7 +106,7 @@ extern "C" void fn_80116E8C(char* p) {
 			u8* mgr = *(u8**)(lbl_8053AB10 + 0x30);
 			if (mgr[0x284] == 0) {
 				mgr[0x284] = 1;
-				*(f32*)(mgr + 0x28c) = lbl_8053C748;
+				*(f32*)(mgr + 0x28c) = 0.05f;
 			}
 		}
 	}
@@ -118,22 +118,14 @@ extern "C" void fn_80116E8C(char* p) {
 		fn_801CD950((f32*)(p + 0x240), lbl_8053C74C + *(f32*)(p + 0x10), lbl_8053C750);
 		u8* mgr = *(u8**)(lbl_8053AB10 + 0x24);
 		if (mgr[0x840] == 0) {
-			f32 c758;
-			f32 c754;
-			f32 x;
-			f32 y;
 			mgr[0x840] = 1;
-			x = xy.x;
-			y = xy.y;
-			*(f32*)(mgr + 0x84c) = x;
-			*(f32*)(mgr + 0x844) = x;
-			c754 = lbl_8053C754;
-			c758 = lbl_8053C758;
-			*(f32*)(mgr + 0x850) = y;
-			*(f32*)(mgr + 0x848) = y;
-			*(f32*)(mgr + 0x854) = c754;
-			*(f32*)(mgr + 0x1d4) = c758;
-			*(f32*)(mgr + 0x1d8) = c758;
+			*(f32*)(mgr + 0x84c) = xy.x;
+			*(f32*)(mgr + 0x844) = xy.x;
+			*(f32*)(mgr + 0x850) = xy.y;
+			*(f32*)(mgr + 0x848) = xy.y;
+			*(f32*)(mgr + 0x854) = 1.0f;
+			*(f32*)(mgr + 0x1d4) = -1.0f;
+			*(f32*)(mgr + 0x1d8) = -1.0f;
 		}
 		break;
 	}
@@ -143,22 +135,14 @@ extern "C" void fn_80116E8C(char* p) {
 		xy.y += *(f32*)(p + 0x240);
 		u8* mgr = *(u8**)(lbl_8053AB10 + 0x24);
 		if (mgr[0x840] == 0) {
-			f32 c758;
-			f32 c754;
-			f32 x;
-			f32 y;
 			mgr[0x840] = 1;
-			x = xy.x;
-			*(f32*)(mgr + 0x84c) = x;
-			*(f32*)(mgr + 0x844) = x;
-			c754 = lbl_8053C754;
-			c758 = lbl_8053C758;
-			y = xy.y;
-			*(f32*)(mgr + 0x850) = y;
-			*(f32*)(mgr + 0x848) = y;
-			*(f32*)(mgr + 0x854) = c754;
-			*(f32*)(mgr + 0x1d4) = c758;
-			*(f32*)(mgr + 0x1d8) = c758;
+			*(f32*)(mgr + 0x84c) = xy.x;
+			*(f32*)(mgr + 0x844) = xy.x;
+			*(f32*)(mgr + 0x850) = xy.y;
+			*(f32*)(mgr + 0x848) = xy.y;
+			*(f32*)(mgr + 0x854) = 1.0f;
+			*(f32*)(mgr + 0x1d4) = -1.0f;
+			*(f32*)(mgr + 0x1d8) = -1.0f;
 		}
 		break;
 	}
@@ -171,22 +155,17 @@ extern "C" void fn_80116E8C(char* p) {
 	default: {
 		u8* mgr = *(u8**)(lbl_8053AB10 + 0x24);
 		if (mgr[0x840] == 0) {
-			f32 c758;
-			f32 c754;
-			f32 x;
-			f32 y;
+			f32 x, y;
 			mgr[0x840] = 1;
-			c754 = lbl_8053C754;
-			c758 = lbl_8053C758;
 			x = *(f32*)(p + 0xc);
 			*(f32*)(mgr + 0x84c) = x;
 			*(f32*)(mgr + 0x844) = x;
 			y = *(f32*)(p + 0x10);
 			*(f32*)(mgr + 0x850) = y;
 			*(f32*)(mgr + 0x848) = y;
-			*(f32*)(mgr + 0x854) = c754;
-			*(f32*)(mgr + 0x1d4) = c758;
-			*(f32*)(mgr + 0x1d8) = c758;
+			*(f32*)(mgr + 0x854) = 1.0f;
+			*(f32*)(mgr + 0x1d4) = -1.0f;
+			*(f32*)(mgr + 0x1d8) = -1.0f;
 		}
 		fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
 		break;
