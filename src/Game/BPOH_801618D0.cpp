@@ -21,6 +21,7 @@ struct BPOHV {
 #include <math.h>
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
+#include "JSystem/JUtility/TColor.h"
 
 struct BpohVec {
     f32 x, y, z;
@@ -77,6 +78,19 @@ struct BpohActor : BPOHV {
     /* 0x2AC */ BpohVec mHome;
     /* 0x2B8 */ BpohVec mPoints[4];
     /* 0x2E8 */ char* mEmitter;
+    /* 0x2EC */ s32 mCurColor;
+    /* 0x2F0 */ s32 mFadeTimer;
+    /* 0x2F4 */ JUtility::TColor mColors[3];
+
+    void setColors(GXColor c0, GXColor c1, GXColor c2) {
+        mColors[0].set(c0);
+        mColors[1].set(c1);
+        mColors[2].set(c2);
+    }
+};
+
+struct BpohColorSet {
+    GXColor c[3];
 };
 
 static inline f64 sqrtStep(f64 tmpd, f32 mag) {
@@ -375,24 +389,9 @@ extern const float lbl_8053D6C4;
 extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
     if (*(s32*)(this_ + 0x2ec) != arg) {
         if (*(s32*)(this_ + 0x2ec) < 0) {
-            u32 w0 = *(u32*)(lbl_804661E0 + arg * 12);
-            u32 w1 = *(u32*)(lbl_804661E0 + arg * 12 + 4);
-            u32 w2 = *(u32*)(lbl_804661E0 + arg * 12 + 8);
-            u8* s0 = (u8*)&w0;
-            u8* s1 = (u8*)&w1;
-            u8* s2 = (u8*)&w2;
-            this_[0x2f4] = s0[0];
-            this_[0x2f5] = s0[1];
-            this_[0x2f6] = s0[2];
-            this_[0x2f7] = s0[3];
-            this_[0x2f8] = s1[0];
-            this_[0x2f9] = s1[1];
-            this_[0x2fa] = s1[2];
-            this_[0x2fb] = s1[3];
-            this_[0x2fc] = s2[0];
-            this_[0x2fd] = s2[1];
-            this_[0x2fe] = s2[2];
-            this_[0x2ff] = s2[3];
+            ((JUtility::TColor*)(this_ + 0x2f4))[0].set(((GXColor(*)[3])lbl_804661E0)[arg][0]);
+            ((JUtility::TColor*)(this_ + 0x2f4))[1].set(((GXColor(*)[3])lbl_804661E0)[arg][1]);
+            ((JUtility::TColor*)(this_ + 0x2f4))[2].set(((GXColor(*)[3])lbl_804661E0)[arg][2]);
         }
         *(s32*)(this_ + 0x2ec) = arg;
         if (*(s32*)(this_ + 0x2f0) < 0) {
@@ -400,21 +399,16 @@ extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
         } else {
             *(s32*)(this_ + 0x2f0) = param3;
         }
-    } else {
-        if (*(s32*)(this_ + 0x2f0) > 0) {
-            f32 n = (f32)*(s32*)(this_ + 0x2f0);
-            f32 a = 1.0f / n;
-            f32 b = 1.0f - a;
-            s32 j = 0;
-            u8* p = (u8*)this_;
-            for (s32 i = 0; i < 3; i++, p += 4, j += 4) {
-                p[0x2f4] = (u8)(s32)((f32)p[0x2f4] * b + a * (f32)lbl_804661E0[*(s32*)(this_ + 0x2ec) * 12 + j]);
-                p[0x2f5] = (u8)(s32)((f32)p[0x2f5] * b + a * (f32)lbl_804661E0[*(s32*)(this_ + 0x2ec) * 12 + j + 1]);
-                p[0x2f6] = (u8)(s32)((f32)p[0x2f6] * b + a * (f32)lbl_804661E0[*(s32*)(this_ + 0x2ec) * 12 + j + 2]);
-                p[0x2f7] = (u8)(s32)((f32)p[0x2f7] * b + a * (f32)lbl_804661E0[*(s32*)(this_ + 0x2ec) * 12 + j + 3]);
-            }
-            *(s32*)(this_ + 0x2f0) -= 1;
+    } else if (*(s32*)(this_ + 0x2f0) > 0) {
+        f32 a = 1.0f / *(s32*)(this_ + 0x2f0);
+        f32 b = 1.0f - a;
+        for (s32 i = 0; i < 3; i++) {
+            ((JUtility::TColor*)(this_ + 0x2f4))[i].r = ((JUtility::TColor*)(this_ + 0x2f4))[i].r * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].r;
+            ((JUtility::TColor*)(this_ + 0x2f4))[i].g = ((JUtility::TColor*)(this_ + 0x2f4))[i].g * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].g;
+            ((JUtility::TColor*)(this_ + 0x2f4))[i].b = ((JUtility::TColor*)(this_ + 0x2f4))[i].b * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].b;
+            ((JUtility::TColor*)(this_ + 0x2f4))[i].a = ((JUtility::TColor*)(this_ + 0x2f4))[i].a * b + a * ((GXColor(*)[3])lbl_804661E0)[*(s32*)(this_ + 0x2ec)][i].a;
         }
+        *(s32*)(this_ + 0x2f0) -= 1;
     }
 }
 
