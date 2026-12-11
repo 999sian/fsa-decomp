@@ -272,6 +272,13 @@ static inline f32 dgtlRandom() {
     return *(f32*)&bits - lbl_8053D0B4;
 }
 
+static inline f32 dgtlRandomBits() {
+    u8* g = lbl_8053AAF8;
+    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    return *(f32*)&bits;
+}
+
 static inline s32 dgtlFindActors(s32 room, char** out) {
     return fn_801F7818(fn_801F856C(), 0x4447544c, room, out, -1);
 }
@@ -294,8 +301,8 @@ extern "C" void fn_8014821C(char* this_) {
     char* list1[1024];
     JGeometry::TVec3f pos;
     JGeometry::TVec3f vel = *(JGeometry::TVec3f*)(this_ + 0x3c);
-    DgtlRect rect;
-    DgtlRect box;
+    DgtlBox rect;
+    DgtlBox box;
     JGeometry::TVec2f ofs;
     JGeometry::TVec2f center;
     s32 who;
@@ -308,13 +315,12 @@ extern "C" void fn_8014821C(char* this_) {
     s32 id;
     s32 type;
     s32 idx;
-    s32 room;
     f32 t;
 
-    rect.x0 = *(f32*)(this_ + 0x60);
-    rect.y0 = *(f32*)(this_ + 0x64);
-    rect.x1 = *(f32*)(this_ + 0x68);
-    rect.y1 = *(f32*)(this_ + 0x6c);
+    rect.i.x = *(f32*)(this_ + 0x60);
+    rect.i.y = *(f32*)(this_ + 0x64);
+    rect.f.x = *(f32*)(this_ + 0x68);
+    rect.f.y = *(f32*)(this_ + 0x6c);
     ofs.set(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
     *(s32*)(this_ + 0x108) = 0x2710;
 
@@ -352,12 +358,10 @@ extern "C" void fn_8014821C(char* this_) {
         for (i = 0; i < 4; i++) {
             s32 player = fn_801F285C(this_, 0, 0, 0, i);
             if (player >= 0) {
-                rect.x0 += ofs.x;
-                rect.y0 += ofs.y;
-                rect.x1 += ofs.x;
-                rect.y1 += ofs.y;
-                center.x = lbl_8053D0D8 * (rect.x0 - rect.x1) + rect.x1;
-                center.y = lbl_8053D0D8 * (rect.y0 - rect.y1) + rect.y1;
+                rect.i.add(ofs);
+                rect.f.add(ofs);
+                center.x = lbl_8053D0D8 * (rect.i.x - rect.f.x) + rect.f.x;
+                center.y = lbl_8053D0D8 * (rect.i.y - rect.f.y) + rect.f.y;
                 if (fn_80237948(player, &center)) {
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x117, 0, 1, 0, 0, 1, lbl_8053D0B4);
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x118, 0, 1, 0, 0, 1, lbl_8053D0B4);
@@ -376,9 +380,9 @@ extern "C" void fn_8014821C(char* this_) {
                 if (*(s32*)(this_ + 0x270) == 0x14) {
                     i = 0;
                     while (*(s32*)(this_ + 0x280) == *(s32*)(this_ + 0x278) && i < 100) {
-                        i++;
                         n = fn_80138A30(lbl_8053AAF8);
-                        *(s32*)(this_ + 0x280) = (s32)(dgtlRandom() * (f32)n);
+                        i++;
+                        *(s32*)(this_ + 0x280) = (s32)((f32)n * dgtlRandom());
                         *(s32*)(this_ + 0x280) &= 3;
                     }
                     *(s32*)(this_ + 0x270) = 0x15;
@@ -410,8 +414,11 @@ extern "C" void fn_8014821C(char* this_) {
             char* e = list0[i];
             if (e != 0) {
                 char* d = e;
-                if (d != 0 && lbl_80539F58 != *(s32*)(d + 0x198) && *(u32*)(d + 0x90) == 3) {
-                    lbl_80539F5C = *(s32*)(d + 0x198);
+                if (d != 0) {
+                    s32 eid = *(s32*)(d + 0x198);
+                    if (lbl_80539F58 != eid && *(u32*)(d + 0x90) == 3) {
+                        lbl_80539F5C = eid;
+                    }
                 }
             }
         }
@@ -516,15 +523,17 @@ extern "C" void fn_8014821C(char* this_) {
                 *(u16*)(this_ + 0x286) = ang;
             } else if (*(s32*)(this_ + 0x23c) == 0) {
                 if (fn_80138A30(lbl_8053AAF8) > 1) {
-                    for (i = 0; i < 4; i++) {
-                        if (i == *(s32*)(this_ + 0x280)) continue;
-                        if (!fn_8023F264(i)) continue;
-                        if (fn_8022F514(i)) continue;
-                        room = *(s32*)(this_ + 4);
-                        if (room != fn_8023DE58(i)) continue;
-                        if (fn_80230188(i)) continue;
-                        if (fn_8022DCD8(i)) continue;
-                        *(s32*)(this_ + 0x280) = i;
+                    s32 k;
+                    for (k = 0; k < 4; k++) {
+                        s32 rm;
+                        if (k == *(s32*)(this_ + 0x280)) continue;
+                        if (!fn_8023F264(k)) continue;
+                        if (fn_8022F514(k)) continue;
+                        rm = *(s32*)(this_ + 4);
+                        if (rm != fn_8023DE58(k)) continue;
+                        if (fn_80230188(k)) continue;
+                        if (fn_8022DCD8(k)) continue;
+                        *(s32*)(this_ + 0x280) = k;
                         break;
                     }
                 }
@@ -533,22 +542,22 @@ extern "C" void fn_8014821C(char* this_) {
             }
         }
         {
-            DgtlRect* src;
+            DgtlBox* src;
             char* base;
-            room = *(s32*)(this_ + 4);
+            s32 room = *(s32*)(this_ + 4);
             base = (char*)fn_802D6A9C();
             if (room < 8) {
-                src = (DgtlRect*)(base + 0xcc);
+                src = (DgtlBox*)(base + 0xcc);
             } else {
-                src = (DgtlRect*)(base + 0xdc);
+                src = (DgtlBox*)(base + 0xdc);
             }
             box = *src;
         }
         pos.x = *(f32*)(this_ + 0xc);
         pos.y = *(f32*)(this_ + 0x10);
         pos.z = *(f32*)(this_ + 0x14);
-        pos.x -= box.x0;
-        pos.y -= box.y0;
+        pos.x -= box.i.x;
+        pos.y -= box.i.y;
         if (*(s32*)(this_ + 0x90) == 1) {
             id = lbl_80539F58;
             if (id >= 0) {
@@ -588,7 +597,8 @@ extern "C" void fn_8014821C(char* this_) {
         *(s32*)(this_ + 0x230) = 5;
         break;
     case 5:
-        if (*(f32*)(this_ + 0x14) <= lbl_8053D0B0) {
+        t = *(f32*)(this_ + 0x14);
+        if (t <= lbl_8053D0B0) {
             *(f32*)(this_ + 0x14) = lbl_8053D0B0;
             *(f32*)(this_ + 0x44) = lbl_8053D0B0;
             if (fn_80149AEC(this_) == 1) return;
@@ -708,11 +718,9 @@ extern "C" void fn_8014821C(char* this_) {
     case 8:
         if (*(s32*)(this_ + 0x248) != 0) break;
         *(u32*)(this_ + 0xb0) = 0x300;
-        rect.x0 += ofs.x;
-        rect.y0 += ofs.y;
-        rect.x1 += ofs.x;
-        rect.y1 += ofs.y;
-        if (fn_801A4F5C(*(s32*)(this_ + 0x198), &rect.x0, &ofs.x) != 0) {
+        rect.i.add(ofs);
+        rect.f.add(ofs);
+        if (fn_801A4F5C(*(s32*)(this_ + 0x198), &rect.i.x, &ofs.x) != 0) {
             *(u16*)(this_ + 0x94) = 1;
         }
         *(u32*)(this_ + 0xb0) = 0;
