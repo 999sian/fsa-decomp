@@ -240,14 +240,12 @@ extern "C" void fn_8013CB44(void* obj, void* pos, s32 a, s32 b, s32 c);
 extern const f32 lbl_8053FD80;
 extern const f32 lbl_8053FD84;
 extern const f32 lbl_8053FD5C;
-static inline f32 naviClamp(f32 v, f32 lo, f32 hi) {
+static inline void naviClamp(f32& v, f32 lo, f32 hi) {
     if (v > hi) {
-        return hi;
+        v = hi;
+    } else if (v < lo) {
+        v = lo;
     }
-    if (v < lo) {
-        return lo;
-    }
-    return v;
 }
 extern "C" void fn_8021DB24(char* p) {
     f32 f;
