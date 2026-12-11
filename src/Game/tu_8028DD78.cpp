@@ -244,14 +244,28 @@ inline s32 rasnOffsetX(u8* self) {
     return v;
 }
 
+struct RasnParam {
+    u32 pad : 7;
+    u32 noFade : 1;
+    u32 xNeg : 1;
+    u32 xMag : 7;
+    u32 yNeg : 1;
+    u32 yMag : 7;
+    s32 sound : 4;
+    u32 kind : 4;
+};
+
 inline s32 rasnOffsetY(u8* self) {
-    return (*(u32*)(self + 0x90) & 0x8000) ? -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f)
-                                           : (s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    RasnParam* param = (RasnParam*)(self + 0x90);
+    s32 v = param->yMag;
+    if (param->yNeg) {
+        v = -v;
+    }
+    return v;
 }
 
 inline s32 rasnSound(u8* self) {
-    return (*(u32*)(self + 0x90) & 0x80) ? (s32)((*(u32*)(self + 0x90) >> 4) & 7) - 8
-                                         : (s32)((*(u32*)(self + 0x90) >> 4) & 7);
+    return ((RasnParam*)(self + 0x90))->sound;
 }
 
 inline void rasnScroll(JGeometry::TVec2<f32> pt) {
@@ -313,15 +327,10 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
                     return;
                 }
-                if (rasnPlayerOutOfRoom(*(s32*)(this_ + 4), i)) {
+                if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
                     return;
                 }
-                f32* p = fn_8023E724(i);
-                bool inside = false;
-                if (p[0] >= box.i.x && p[1] >= box.i.y && p[0] < box.f.x && p[1] < box.f.y) {
-                    inside = true;
-                }
-                if (inside && !fn_8022F478(i)) {
+                if (rasnPosInBox(*(JGeometry::TVec3<f32>*)fn_8023E724(i), box) && !fn_8022F478(i)) {
                     count++;
                 }
             }
@@ -451,7 +460,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             }
             rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, rasnTarget(this_, 0).y - 384.0f));
             break;
-        case 1:
+        case 1: {
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
@@ -460,8 +469,11 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, 384.0f + rasnTarget(this_, 0).y));
+            f32 x = rasnTarget(this_, 0).x;
+            f32 y = 384.0f + rasnTarget(this_, 0).y;
+            rasnScroll(JGeometry::TVec2<f32>(x, y));
             break;
+        }
         case 4:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
