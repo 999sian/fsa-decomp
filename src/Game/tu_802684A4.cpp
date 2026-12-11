@@ -516,6 +516,17 @@ static inline f32 sqrt_69574(f32 x) {
     y = lbl_8054022C * y * (lbl_80540230 - x * (y * y));
     return x * y;
 }
+static inline f32 lengthXY_69574(const JGeometry::TVec2<f32>& v) {
+    f32 xx = v.x * v.x;
+    f32 yy = v.y * v.y;
+    return sqrt_69574(xx + yy);
+}
+static inline u8 canLinkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
+    return fn_8022BC38(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), (void*)&pos);
+}
+static inline void linkAt_69574(u8* pl, const JGeometry::TVec3<f32>& pos) {
+    fn_802348C4(Player_GetLinkTargetIndex(pl), *(s32*)(pl + 0x3b4), (void*)&pos);
+}
 
 extern "C" void fn_80269574(u8* self)
 {
