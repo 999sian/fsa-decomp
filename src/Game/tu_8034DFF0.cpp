@@ -387,7 +387,7 @@ extern "C" void fn_8034E49C(YnswActor* this_) {
     this_->mPrevAnimFrame = this_->mAnimFrame;
 }
 
-extern "C" void __sinit_tu_8034DFF0_cpp(void) {
+void __sinit_tu_8034DFF0_cpp(void) {
 }
 
 extern "C" void Ynsw_Draw(YnswActor* this_) {
