@@ -85,14 +85,14 @@ extern "C" void fn_803790D8(u8* this_) {
     LimtDrawParam prm;
     prm.reset();
     Vec* v = (Vec*)(this_ + 0x54);
+    f32 vz = v->z;
     if (!(JMathInlineVEC::PSVECSquareMag(v) <= 32.0f * *(f32*)__float_epsilon)) {
         f32 mtx[3][4];
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        f32 vx = v->x;
         f32 vy = v->y;
-        f32 vz = v->z;
+        f32 vx = v->x;
         mtx[0][0] = vx;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
