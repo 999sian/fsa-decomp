@@ -95,6 +95,22 @@ struct J2DScreenVt {
     virtual void m12();
     virtual void* m13(s32, s32, u32);
 };
+struct J2DScreenSearchVt {
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4();
+    virtual void m5();
+    virtual void m6();
+    virtual void m7();
+    virtual void m8();
+    virtual void m9();
+    virtual void m10();
+    virtual void m11();
+    virtual void m12();
+    virtual void* search(u64);
+};
 struct J2DScreenObjVt {
     virtual void m0();
     virtual void m1();
@@ -359,13 +375,14 @@ extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
     *p = 0;
     f32 b = lbl_80543D44;
     fn_80402E08(*(void**)(this_ + 0xc), a, b);
-    *(u16*)(*(char**)(this_ + 0xc) + 0x22) = 0;
+    s32 n = param_3 - 1;
+    s32 z = 0;
+    *(u16*)(*(char**)(this_ + 0xc) + 0x22) = z;
     *(s32*)(this_ + 0x10) = param_2;
-    *(s32*)(this_ + 0x14) = param_3 - 1;
+    *(s32*)(this_ + 0x14) = n;
     *(s32*)(this_ + 0x18) = 1;
-    *(s32*)(this_ + 0x1c) = 0;
-    Unk80442254Vt* tb = *(Unk80442254Vt**)(this_ + 0x4);
-    char* str = (char*)tb->m13(param_3 - 1, 0x54, 0x77743031, 0);
+    *(s32*)(this_ + 0x1c) = z;
+    char* str = (char*)(*(Unk80442254Vt**)(this_ + 0x4))->m13(n, 0x54, 0x77743031, z);
     const char* text = ((J2DTextBox*)str)->getStringPtr();
     s32 idx = *(s32*)(this_ + 0x14);
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
