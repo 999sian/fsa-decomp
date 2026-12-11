@@ -529,47 +529,63 @@ extern "C" void fn_800CFEC8(void** self, void* data)
 }
 
 extern "C" void fn_800CFEF0(void* param_1, void* param_2, void* param_3) {
-    const unsigned char* data = (const unsigned char*)param_3;
-    unsigned char* anm = (unsigned char*)param_2;
-    *(unsigned short*)(anm + 0x14) = *(const unsigned short*)(data + 12);
-    *(short*)(anm + 6) = *(const short*)(data + 10);
-    anm[4] = data[8];
-    *(unsigned int*)(anm + 0xc) = data[9];
-    *(float*)(anm + 8) = 0.0f;
-    *(unsigned short*)(anm + 0x14) = *(const unsigned short*)(data + 12);
-    *(unsigned short*)(anm + 0x16) = *(const unsigned short*)(data + 14);
-    *(unsigned short*)(anm + 0x18) = *(const unsigned short*)(data + 16);
-    *(unsigned short*)(anm + 0x1a) = *(const unsigned short*)(data + 18);
-    *(void**)(anm + 0x10) = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)*(const unsigned int*)(data + 0x14));
-    *(void**)(anm + 0x2c) = JSUConvertOffsetToPtr<unsigned short>(data, (void*)*(const unsigned int*)(data + 0x18));
-    ((JUTNameTab*)(anm + 0x30))->setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)*(const unsigned int*)(data + 0x1c)));
-    *(void**)(anm + 0x28) = JSUConvertOffsetToPtr<unsigned char>(data, (void*)*(const unsigned int*)(data + 0x20));
-    *(void**)(anm + 0x40) = JSUConvertOffsetToPtr<Vec>(data, (void*)*(const unsigned int*)(data + 0x24));
-    *(void**)(anm + 0x1c) = JSUConvertOffsetToPtr<float>(data, (void*)*(const unsigned int*)(data + 0x28));
-    *(void**)(anm + 0x20) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x2c));
-    *(void**)(anm + 0x24) = JSUConvertOffsetToPtr<float>(data, (void*)*(const unsigned int*)(data + 0x30));
-    if (*(const unsigned int*)(data + 0x44) != 0) {
-        ((JUTNameTab*)(anm + 0x64))->setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)*(const unsigned int*)(data + 0x44)));
+    const J3DAnmTextureSRTKeyData* data = (const J3DAnmTextureSRTKeyData*)param_3;
+    u16 num = data->mExtraInfo1;
+    s16 frame = data->mTotalFrameCount;
+    J3DAnmTextureSRTKey* anm = (J3DAnmTextureSRTKey*)param_2;
+    anm->mUpdateMaterialNum = num;
+    u8 attr = data->mAttribute;
+    anm->mMaxFrame = frame;
+    u8 scale = data->mRotationScale;
+    anm->mAttribute = attr;
+    u16 a = data->mExtraInfo2;
+    anm->_0C = scale;
+    u16 b = data->mRotationNum;
+    anm->mCurrentFrame = 0.0f;
+    u16 c = data->mTranslationNum;
+    anm->mUpdateMaterialNum = num;
+    anm->_16 = a;
+    s32 off = data->mTableOffset;
+    anm->_18 = b;
+    anm->_1A = c;
+    anm->_10 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)off);
+    anm->mUpdateMaterialID = JSUConvertOffsetToPtr<u16>(data, (void*)data->mUpdateMatIDOffset);
+    anm->_30.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mNameTab1Offset));
+    anm->mUpdateTexMtxID = JSUConvertOffsetToPtr<u8>(data, (void*)data->mUpdateTexMtxIDOffset);
+    anm->_40 = JSUConvertOffsetToPtr<Vec>(data, (void*)data->mSrtCenterOffset);
+    anm->_1C = JSUConvertOffsetToPtr<f32>(data, (void*)data->mScaleValOffset);
+    anm->_20 = JSUConvertOffsetToPtr<s16>(data, (void*)data->mRotValOffset);
+    anm->_24 = JSUConvertOffsetToPtr<f32>(data, (void*)data->mTransValOffset);
+    if (data->mNameTab2Offset != 0) {
+        anm->_64.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mNameTab2Offset));
     }
-    *(unsigned short*)(anm + 0x4a) = *(const unsigned short*)(data + 0x34);
-    *(unsigned short*)(anm + 0x44) = *(const unsigned short*)(data + 0x36);
-    *(unsigned short*)(anm + 0x46) = *(const unsigned short*)(data + 0x38);
-    *(unsigned short*)(anm + 0x48) = *(const unsigned short*)(data + 0x3a);
-    *(void**)(anm + 0x58) = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)*(const unsigned int*)(data + 0x3c));
-    *(void**)(anm + 0x60) = JSUConvertOffsetToPtr<unsigned short>(data, (void*)*(const unsigned int*)(data + 0x40));
-    *(void**)(anm + 0x5c) = JSUConvertOffsetToPtr<unsigned char>(data, (void*)*(const unsigned int*)(data + 0x48));
-    *(void**)(anm + 0x74) = JSUConvertOffsetToPtr<Vec>(data, (void*)*(const unsigned int*)(data + 0x4c));
-    *(void**)(anm + 0x4c) = JSUConvertOffsetToPtr<float>(data, (void*)*(const unsigned int*)(data + 0x50));
-    *(void**)(anm + 0x50) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x54));
-    *(void**)(anm + 0x54) = JSUConvertOffsetToPtr<float>(data, (void*)*(const unsigned int*)(data + 0x58));
-    s32 flag = *(const s32*)(data + 0x5c);
-    if (flag < 2 && flag >= 0) {
-        *(s32*)(anm + 0x78) = flag;
-    } else {
-        *(s32*)(anm + 0x78) = 0;
+    a = data->mPostTrackNum;
+    b = data->_36;
+    anm->_4A = a;
+    a = data->_38;
+    anm->_44 = b;
+    b = data->_3A;
+    anm->_46 = a;
+    off = data->mTransformKeyTableOffset;
+    anm->_48 = b;
+    anm->_58 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)off);
+    anm->_60 = JSUConvertOffsetToPtr<u16>(data, (void*)data->mPostUpdateMaterialIDOffset);
+    anm->_5C = JSUConvertOffsetToPtr<u8>(data, (void*)data->mPostUpdateTexMtxIDOffset);
+    anm->_74 = JSUConvertOffsetToPtr<Vec>(data, (void*)data->mPostSRTCenterOffset);
+    anm->_4C = JSUConvertOffsetToPtr<f32>(data, (void*)data->_50);
+    anm->_50 = JSUConvertOffsetToPtr<s16>(data, (void*)data->_54);
+    anm->_54 = JSUConvertOffsetToPtr<f32>(data, (void*)data->_58);
+    switch (data->mTexMtxCalcType) {
+    case 0:
+    case 1:
+        anm->mTexMtxCalcType = data->mTexMtxCalcType;
+        break;
+    default:
+        anm->mTexMtxCalcType = 0;
+        break;
     }
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_800D00C8(void** self, void* data)
 {
     fn_800D00F0(self, (J3DAnmColorKey*)self[1], (const J3DAnmColorKeyData*)data);
@@ -615,37 +631,58 @@ extern "C" void fn_800D0270(void** self, void* data)
     fn_800D0298(self, self[1], data);
 }
 
+#pragma opt_propagation off
 extern "C" void fn_800D0298(void* param_1, void* param_2, void* param_3) {
-    const unsigned char* data = (const unsigned char*)param_3;
-    unsigned char* anm = (unsigned char*)param_2;
-    *(float*)(anm + 8) = 0.0f;
-    *(short*)(anm + 6) = *(const short*)(data + 10);
-    anm[4] = data[8];
-    *(unsigned short*)(anm + 0xc) = *(const unsigned short*)(data + 12);
-    *(void**)(anm + 0x48) = JSUConvertOffsetToPtr<J3DAnmCRegKeyTable>(data, (void*)*(const unsigned int*)(data + 0x20));
-    *(void**)(anm + 0x20) = JSUConvertOffsetToPtr<unsigned short>(data, (void*)*(const unsigned int*)(data + 0x28));
-    ((JUTNameTab*)(anm + 0x24))->setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)*(const unsigned int*)(data + 0x30)));
-    *(unsigned short*)(anm + 0xe) = *(const unsigned short*)(data + 14);
-    *(void**)(anm + 0x4c) = JSUConvertOffsetToPtr<J3DAnmKRegKeyTable>(data, (void*)*(const unsigned int*)(data + 0x24));
-    *(void**)(anm + 0x34) = JSUConvertOffsetToPtr<unsigned short>(data, (void*)*(const unsigned int*)(data + 0x2c));
-    ((JUTNameTab*)(anm + 0x38))->setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)*(const unsigned int*)(data + 0x34)));
-    *(unsigned short*)(anm + 0x10) = *(const unsigned short*)(data + 0x10);
-    *(unsigned short*)(anm + 0x12) = *(const unsigned short*)(data + 0x12);
-    *(unsigned short*)(anm + 0x14) = *(const unsigned short*)(data + 0x14);
-    *(unsigned short*)(anm + 0x16) = *(const unsigned short*)(data + 0x16);
-    *(void**)(anm + 0x50) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x38));
-    *(void**)(anm + 0x54) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x3c));
-    *(void**)(anm + 0x58) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x40));
-    *(void**)(anm + 0x5c) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x44));
-    *(unsigned short*)(anm + 0x18) = *(const unsigned short*)(data + 0x18);
-    *(unsigned short*)(anm + 0x1a) = *(const unsigned short*)(data + 0x1a);
-    *(unsigned short*)(anm + 0x1c) = *(const unsigned short*)(data + 0x1c);
-    *(unsigned short*)(anm + 0x1e) = *(const unsigned short*)(data + 0x1e);
-    *(void**)(anm + 0x60) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x48));
-    *(void**)(anm + 0x64) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x4c));
-    *(void**)(anm + 0x68) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x50));
-    *(void**)(anm + 0x6c) = JSUConvertOffsetToPtr<short>(data, (void*)*(const unsigned int*)(data + 0x54));
+    J3DAnmTevRegKey* anm = (J3DAnmTevRegKey*)param_2;
+    const J3DAnmTevRegKeyData* data = (const J3DAnmTevRegKeyData*)param_3;
+    u16 a;
+    u16 b;
+    s32 off;
+    u8 attr = data->mAttribute;
+    s16 frame = data->mTotalFrameCount;
+    anm->mMaxFrame = frame;
+    off = data->mCRegTableOffset;
+    anm->mAttribute = attr;
+    a = data->mCRegUpdateMaterialNum;
+    anm->mCurrentFrame = 0.0f;
+    anm->mCRegUpdateMaterialNum = a;
+    anm->mCRegKeyTable = JSUConvertOffsetToPtr<J3DAnmCRegKeyTable>(data, (void*)off);
+    anm->mCRegUpdateMaterialID = JSUConvertOffsetToPtr<u16>(data, (void*)data->mCRegUpdateMaterialIDOffset);
+    anm->mCRegNameTable.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mCRegNameTabOffset));
+    off = data->mKRegTableOffset;
+    a = data->mKRegUpdateMaterialNum;
+    anm->mKRegUpdateMaterialNum = a;
+    anm->mKRegKeyTable = JSUConvertOffsetToPtr<J3DAnmKRegKeyTable>(data, (void*)off);
+    anm->mKRegUpdateMaterialID = JSUConvertOffsetToPtr<u16>(data, (void*)data->mKRegUpdateMaterialIDOffset);
+    anm->mKRegNameTable.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mKRegNameTabOffset));
+    a = data->_10;
+    b = data->_12;
+    anm->_10 = a;
+    a = data->_14;
+    anm->_12 = b;
+    b = data->_16;
+    anm->_14 = a;
+    off = data->mCRValuesOffset;
+    anm->_16 = b;
+    anm->mCRedVals = JSUConvertOffsetToPtr<s16>(data, (void*)off);
+    anm->mCGreenVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mCGValuesOffset);
+    anm->mCBlueVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mCBValuesOffset);
+    anm->mCAlphaVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mCAValuesOffset);
+    a = data->_18;
+    b = data->_1A;
+    anm->_18 = a;
+    a = data->_1C;
+    anm->_1A = b;
+    b = data->_1E;
+    anm->_1C = a;
+    off = data->mKRValuesOffset;
+    anm->_1E = b;
+    anm->mKRedVals = JSUConvertOffsetToPtr<s16>(data, (void*)off);
+    anm->mKGreenVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mKGValuesOffset);
+    anm->mKBlueVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mKBValuesOffset);
+    anm->mKAlphaVals = JSUConvertOffsetToPtr<s16>(data, (void*)data->mKAValuesOffset);
 }
+#pragma opt_propagation reset
 extern "C" void fn_800D044C(void** self, void* res, const void* data);
 extern "C" void fn_800D0424(void** self, const void* data) {
     fn_800D044C(self, self[1], data);
