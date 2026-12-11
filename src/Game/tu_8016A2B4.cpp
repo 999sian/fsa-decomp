@@ -410,7 +410,6 @@ extern "C" void fn_8016B0B0(u8* self) {
     extern const f32 lbl_8053D96C;
     extern const f32 lbl_8053D970;
     extern const f32 lbl_8053D974;
-    extern const f64 lbl_8053D948;
     if (self[0x1CF]) {
         u8* p = *(u8**)(lbl_8053AB10 + 0x24);
         f32 scale = lbl_8053D968 / *(f32*)(p + 0x858);
@@ -419,29 +418,25 @@ extern "C" void fn_8016B0B0(u8* self) {
             if (i == 3 && self[0x1D0] == 0) continue;
             if ((i == 1 || i == 2) && self[0x1D0] != 0) continue;
             Mtx m;
-            union {
-                f64 d;
-                u32 w[2];
-            } magic;
-            magic.w[0] = 0x43300000;
-            magic.w[1] = (u32)i ^ 0x80000000;
-            f32 fi = magic.d - lbl_8053D948;
-            f32 f4 = lbl_8053D96C - lbl_8053D970 * fi;
+            f32 x = -*(f32*)(p + 0x10);
+            f32 z = lbl_8053D96C - lbl_8053D970 * (f32)i;
+            f32 y = lbl_8053D974 + (z - *(f32*)(p + 0x20));
             m[0][0] = lbl_8053D93C;
             m[0][1] = lbl_8053D944;
             m[0][2] = lbl_8053D944;
-            m[0][3] = -*(f32*)(p + 0x10);
+            m[0][3] = x;
             m[1][0] = lbl_8053D944;
             m[1][1] = lbl_8053D944;
             m[1][2] = lbl_8053D93C;
-            m[1][3] = lbl_8053D974 + (f4 - *(f32*)(p + 0x20));
+            m[1][3] = y;
             m[2][0] = lbl_8053D944;
             m[2][1] = lbl_8053D93C;
             m[2][2] = lbl_8053D944;
-            m[2][3] = f4;
-            *(f32*)(*(u8**)(self + 0x3C + i * 4) + 0x18) = scale;
-            *(f32*)(*(u8**)(self + 0x3C + i * 4) + 0x1C) = scale;
-            *(f32*)(*(u8**)(self + 0x3C + i * 4) + 0x20) = scale;
+            m[2][3] = z;
+            u8* obj = *(u8**)(self + 0x3C + i * 4);
+            *(f32*)(obj + 0x18) = scale;
+            *(f32*)(obj + 0x1C) = scale;
+            *(f32*)(obj + 0x20) = scale;
             PSMTXCopy(m, (MtxPtr)(*(u8**)(self + 0x3C + i * 4) + 0x24));
             ((ActorVObj8016B0B0*)*(void**)(self + 0x3C + i * 4))->v02();
             ((ActorVObj8016B0B0*)*(void**)(self + 0x3C + i * 4))->v01();
