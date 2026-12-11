@@ -149,7 +149,7 @@ static inline void setSeqFrame2(AnmSeqCtrl* this_, f32 frame) {
         }
     }
     this_->mCtrl.mFrame = f;
-    calcSeq2(this_);
+    calcSeq3(this_);
 }
 
 extern "C" void fn_801D1F14(AnmSeqCtrl* this_, f32 frame) {
