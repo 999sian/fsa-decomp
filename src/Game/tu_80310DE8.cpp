@@ -30,6 +30,8 @@ extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u8* ids, s32 flag, f32
 extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
 static const s32 lbl_80471438[5] = {1, 100, 150, 300, 1000};
 static const s32 lbl_8047144C[5] = {1, 0x11, 0x15, 0x1d, 0x45a};
+static const char lbl_80471460[] = "enemy_gc_sob.bin";
+static const char lbl_80471474[] = "enemy_both2_sob.bin";
 extern "C" f32 lbl_80541798;
 extern "C" f32 lbl_8054179C;
 extern "C" void* fn_80310DE8(void* this_, s16 freeFlag) {
