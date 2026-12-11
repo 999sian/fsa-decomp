@@ -3205,24 +3205,15 @@ extern "C" void* fn_803EDF94(u8* param_1, s16 param_2) {
     return param_1;
 }
 
-static inline void MenuListAlpha803E(u8* p, s32 screen, const u64* names, s32 alphaOffset, s32 count, const f32 factor) {
+extern "C" u8* lbl_8053AD78;
+static inline void MenuListAlpha803E(u8* p, s32 screen, const u64* names, const u8* alpha, s32 count) {
     for (int i = 0; i < count; i++, names++) {
         J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
-        f32 value = p[alphaOffset + i];
-        value *= factor;
-        ((Pane803E4650*)pane)->setAlpha((int)value);
+        ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(alpha[i], lbl_80543664));
     }
 }
-static inline void MenuGridAlpha803E(u8* p, s32 id, s32 screen, const u64* names, s32 alphaOffset, s32 width, const f32 factor) {
-    u8* alpha = p + id * width;
-    names += id * width;
-    for (int i = 0; i < width; i++, alpha++, names++) {
-        J2DPane* pane = (*(J2DPane**)(p + screen))->search(*names);
-        f32 value = alpha[alphaOffset];
-        value *= factor;
-        ((Pane803E4650*)pane)->setAlpha((int)value);
-    }
-}
+static inline JUTFont* MenuFont803E() { return *(JUTFont**)(lbl_8053AD78 + 0x154); }
+#define MENU_NAMES_803EE(off) ((const u64*)(base + (off)))
 #define MENU_PANE_803EE(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803EE(off, tag) getBounds__7J2DPaneFv(MENU_PANE_803EE(off, tag))
 #define MENU_FONT_803EE (*(JUTFont**)(lbl_8053AD78 + 0x154))
@@ -3233,8 +3224,16 @@ extern "C" void fn_80402F04(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void* fn_803EE254(u8* self) {
+    struct MenuAction803EE {
+        u8 data[0x70];
+        MenuAction803EE() { fn_804372C4(this); }
+    };
+    struct MenuWindow803EE {
+        u8 data[0x60];
+        MenuWindow803EE(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
+    };
     u8* base = lbl_80477970;
-    Tu803E1668Obj* obj = (Tu803E1668Obj*)self;
+    JUTFont* font;
     *(void**)self = lbl_804B0B00;
     *(s32*)(self + 0x1b4) = 0;
     *(s32*)(self + 0x1bc) = *(u8*)(lbl_80529DEC + 0x23c);
@@ -3288,18 +3287,19 @@ extern "C" void* fn_803EE254(u8* self) {
     void* cursorAnm = fn_804031C4('SCRN', base + 0x10b0);
     void* dataAnm = fn_804031C4('SCRN', base + 0x10c8);
     const u64* playerNames = (u64*)(base + 0x960);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++, playerNames++) {
         *(void**)(self + 0x38 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(cursorAnm);
         *(void**)(self + 0x48 + i * 4) = load__20J2DAnmLoaderDataBaseFPCv(dataAnm);
         (*(J2DPane**)(self + 0x18 + i * 4))->search(0x4e554c4c5f303031ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x38 + i * 4));
         (*(J2DPane**)(self + 0x28 + i * 4))->search(0x4e64617461793030ULL)->setAnimation(*(J2DAnmTransform**)(self + 0x48 + i * 4));
-        MENU_PANE_803EE(8, playerNames[i])->hide();
+        MENU_PANE_803EE(8, *playerNames)->hide();
         *(s32*)(self + 0x230 + i * 4) = 0;
         *(s32*)(self + 0x240 + i * 4) = 0;
     }
     *(s16*)(self + 0x250) = -1;
     *(s16*)(self + 0x252) = -1;
 
+    Tu803E1668Obj* obj = (Tu803E1668Obj*)self;
     const u64* panelNames = (u64*)(base + 0xb8);
     for (int i = 0; i < 17; i++) {
         obj->panelAlpha[i] = *((u8*)MENU_PANE_803EE(4, panelNames[i]) + 0xb2);
@@ -3318,22 +3318,22 @@ extern "C" void* fn_803EE254(u8* self) {
     for (int i = 0; i < 22; i++) {
         obj->miscAlpha[i] = *((u8*)MENU_PANE_803EE(4, miscNames[i]) + 0xb2);
     }
-    for (int i = 0; i < 17; i++) {
-        J2DPane* pane = MENU_PANE_803EE(4, panelNames[i]);
+    for (int i = 0; i < 17; i++, panelNames++) {
+        J2DPane* pane = MENU_PANE_803EE(4, *panelNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->panelAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++, rowNames++) {
         for (int j = 0; j < 6; j++) {
-            J2DPane* pane = MENU_PANE_803EE(4, rowNames[i][j]);
+            J2DPane* pane = MENU_PANE_803EE(4, (*rowNames)[j]);
             ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->rowAlpha[i][j], lbl_80543664));
         }
     }
-    for (int i = 0; i < 29; i++) {
-        J2DPane* pane = MENU_PANE_803EE(4, itemNames[i]);
+    for (int i = 0; i < 29; i++, itemNames++) {
+        J2DPane* pane = MENU_PANE_803EE(4, *itemNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->itemAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 22; i++) {
-        J2DPane* pane = MENU_PANE_803EE(4, miscNames[i]);
+    for (int i = 0; i < 22; i++, miscNames++) {
+        J2DPane* pane = MENU_PANE_803EE(4, *miscNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->miscAlpha[i], lbl_80543664));
     }
 
@@ -3367,10 +3367,10 @@ extern "C" void* fn_803EE254(u8* self) {
 
     const u64* slotNames = (u64*)(base + 0x820);
     const u64 (*slotParts)[4] = (const u64 (*)[4])(base + 0x8e0);
-    for (int i = 0; i < 4; i++) {
-        MENU_PANE_803EE(8, slotNames[i])->hide();
+    for (int i = 0; i < 4; i++, slotNames++, slotParts++) {
+        MENU_PANE_803EE(8, *slotNames)->hide();
         for (int j = 0; j < 2; j++) {
-            MENU_PANE_803EE(8, slotParts[i][j])->hide();
+            MENU_PANE_803EE(8, (*slotParts)[j])->hide();
         }
     }
     const u64* frameNames = (u64*)(base + 0x398);
@@ -3394,40 +3394,32 @@ extern "C" void* fn_803EE254(u8* self) {
     self[0x265] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[0][0]) + 0xb2);
     self[0x266] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[1][0]) + 0xb2);
     self[0x267] = *((u8*)MENU_PANE_803EE(8, ((const u64 (*)[4])(base + 0x840))[2][0]) + 0xb2);
-    for (int i = 0; i < 11; i++) {
-        J2DPane* pane = MENU_PANE_803EE(8, frameNames[i]);
+    for (int i = 0; i < 11; i++, frameNames++) {
+        J2DPane* pane = MENU_PANE_803EE(8, *frameNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->frameAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 6; i++) {
-        J2DPane* pane = MENU_PANE_803EE(8, headNames[i]);
+    for (int i = 0; i < 6; i++, headNames++) {
+        J2DPane* pane = MENU_PANE_803EE(8, *headNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->headAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 34; i++) {
-        J2DPane* pane = MENU_PANE_803EE(8, bodyNames[i]);
+    for (int i = 0; i < 34; i++, bodyNames++) {
+        J2DPane* pane = MENU_PANE_803EE(8, *bodyNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->bodyAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++, playerRows++) {
         for (int j = 0; j < 9; j++) {
-            J2DPane* pane = MENU_PANE_803EE(8, playerRows[i][j]);
+            J2DPane* pane = MENU_PANE_803EE(8, (*playerRows)[j]);
             ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->playerAlpha[i][j], lbl_80543664));
         }
     }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3032ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3031ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(8, 0x54746b673032ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(8, 0x54746b673031ULL))->setFont(font);
-    }
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3032ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(8, 0x5474656e3031ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(8, 0x54746b673032ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(8, 0x54746b673031ULL))->setFont(font);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803EE(8, 0x5474656e3032ULL)), 0xa6, 0, 0, 0);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803EE(8, 0x5474656e3031ULL)), 0xa6, 0, 0, 0);
     *(f32*)(self + 0x98) = MENU_BOUNDS_803EE(8, 0x004e646174613033ULL)[0];
@@ -3467,18 +3459,18 @@ extern "C" void* fn_803EE254(u8* self) {
     for (int i = 0; i < 26; i++) {
         obj->rulePartAlpha[i] = *((u8*)MENU_PANE_803EE(0xc, ruleParts[i]) + 0xb2);
     }
-    for (int i = 0; i < 17; i++) {
-        J2DPane* pane = MENU_PANE_803EE(0xc, ruleNames[i]);
+    for (int i = 0; i < 17; i++, ruleNames++) {
+        J2DPane* pane = MENU_PANE_803EE(0xc, *ruleNames);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->ruleAlpha[i], lbl_80543664));
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++, ruleRows++) {
         for (int j = 0; j < 5; j++) {
-            J2DPane* pane = MENU_PANE_803EE(0xc, ruleRows[i][j]);
+            J2DPane* pane = MENU_PANE_803EE(0xc, (*ruleRows)[j]);
             ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->ruleRowAlpha[i][j], lbl_80543664));
         }
     }
-    for (int i = 0; i < 26; i++) {
-        J2DPane* pane = MENU_PANE_803EE(0xc, ruleParts[i]);
+    for (int i = 0; i < 26; i++, ruleParts++) {
+        J2DPane* pane = MENU_PANE_803EE(0xc, *ruleParts);
         ((Pane803E4650*)pane)->setAlpha(MenuFadeAlpha803E(obj->rulePartAlpha[i], lbl_80543664));
     }
     *(f32*)(self + 0x15c) = MENU_BOUNDS_803EE(0xc, 0x506d616462623037ULL)[0];
@@ -3503,18 +3495,12 @@ extern "C" void* fn_803EE254(u8* self) {
     *(f32*)(self + 0x150) = MENU_BOUNDS_803EE(0xc, 0x0050737461623034ULL)[1];
     *(f32*)(self + 0x154) = MENU_BOUNDS_803EE(0xc, 0x005068616e623034ULL)[1];
     *(f32*)(self + 0x158) = MENU_BOUNDS_803EE(0xc, 0x507275623034ULL)[1];
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x005472756c653031ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x5468616e3031ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x547374613031ULL))->setFont(font);
-    }
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x005472756c653031ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x5468616e3031ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0xc, 0x547374613031ULL))->setFont(font);
     MENU_PANE_803EE(0xc, 0x005031706c693031ULL)->hide();
     MENU_PANE_803EE(0xc, 0x005032706c693031ULL)->hide();
     MENU_PANE_803EE(0xc, 0x005032706c693032ULL)->hide();
@@ -3527,22 +3513,14 @@ extern "C" void* fn_803EE254(u8* self) {
     MENU_PANE_803EE(0xc, 0x005034706c693034ULL)->hide();
 
     MENU_PANE_803EE(0x10, 0x4e64617461623031ULL)->hide();
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723031ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723032ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723033ULL))->setFont(font);
-    }
-    {
-        JUTFont* font = MENU_FONT_803EE;
-        ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723034ULL))->setFont(font);
-    }
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723031ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723032ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723033ULL))->setFont(font);
+    font = MENU_FONT_803EE;
+    ((J2DTextBox*)MENU_PANE_803EE(0x10, 0x547374723034ULL))->setFont(font);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803EE(0x10, 0x547374723031ULL)), 0xf5, 0, 0, 0);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803EE(0x10, 0x547374723032ULL)), 0xf5, 0, 0, 0);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803EE(0x10, 0x547374723033ULL)), 0xf5, 0, 0, 0);
@@ -3588,20 +3566,12 @@ extern "C" void* fn_803EE254(u8* self) {
     fn_80440D78(lbl_8053AED8, image);
     fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', (char*)base + 0xfc4));
 
-    void* action = operator new(0x70);
-    if (action != 0) {
-        fn_804372C4(action);
-    }
-    *(void**)(self + 0x5c) = action;
+    *(MenuAction803EE**)(self + 0x5c) = new MenuAction803EE;
     ResTIMG* timg = (ResTIMG*)fn_804030C4('TIMG', (char*)base + 0x10e0);
     *(J2DPicture**)(self + 0x60) = new J2DPicture(timg);
     (*(J2DPicture**)(self + 0x60))->setBlackWhite(JUtility::TColor(0x000000ff), JUtility::TColor(0x00000000));
     for (int i = 0; i < 4; i++) {
-        void* window = operator new(0x60);
-        if (window != 0) {
-            fn_8045B46C(window, (s8)i, 0, 0, 8);
-        }
-        *(void**)(self + 0x7c + i * 4) = window;
+        *(MenuWindow803EE**)(self + 0x7c + i * 4) = new MenuWindow803EE((s8)i, 0, 0, 8);
     }
     return self;
 }
