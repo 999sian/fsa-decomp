@@ -64,9 +64,9 @@ struct RoomArrays {
     union {
         u8 pad131DC[0x70];
         struct {
-            u8 pad131DC_[3];
-            u8 values131DF[16];
-        };
+            u8 pad[3];
+            u8 values[16];
+        } bytes131DC;
     };
     f32 values1324C[4];
     f32 values1325C[4];
