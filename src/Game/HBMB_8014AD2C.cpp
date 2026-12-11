@@ -318,10 +318,6 @@ struct HBMBGame {
     }
 };
 
-static inline HBMBGame* HBMB_GetGame() {
-    return (HBMBGame*)lbl_8053AAF8;
-}
-
 static inline u8 HBMB_IsSideView(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
     mgr += 0x10000;
