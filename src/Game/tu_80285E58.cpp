@@ -537,7 +537,8 @@ extern "C" void fn_8027F16C(char* p);
 extern "C" s32 fn_80240888(char* p);
 extern "C" s32 fn_80248778(char* p);
 static inline u8 gameModeIs(s32 mode) {
-    return *(s32*)((char*)lbl_8053AAF8 + 0x4c) == mode;
+    u8 result = *(s32*)((char*)lbl_8053AAF8 + 0x4c) == mode;
+    return result;
 }
 
 #define pos (*(JGeometry::TVec3f*)(p + 8))
@@ -568,8 +569,8 @@ extern "C" void fn_802870C8(char* p) {
                     if (!((u16)kind >= 4 && (u16)kind <= 7) && !((u16)kind >= 8 && (u16)kind <= 0xb) &&
                         !((u16)kind >= 0x18 && (u16)kind <= 0x1b) && !((u16)kind >= 8 && (u16)kind <= 0xb) &&
                         !((u16)kind >= 0x28 && (u16)kind <= 0x2b) && !((u16)kind >= 0x2c && (u16)kind <= 0x2f)) {
-                        pos.x = lbl_80540428 + (f32)(u32)((s32)pos.x & ~0xf);
-                        pos.y = lbl_80540428 + (f32)(u32)((s32)pos.y & ~0xf);
+                        pos.x = 8.0f + (f32)(u32)((s32)pos.x & ~0xf);
+                        pos.y = 8.0f + (f32)(u32)((s32)pos.y & ~0xf);
                     }
                 }
             } else if (fn_80240888(p) == fn_80248778(p)) {
@@ -587,7 +588,7 @@ extern "C" void fn_802870C8(char* p) {
                     !fn_8022BC38(Player_GetLinkTargetIndex(p), fn_8023E10C(Player_GetLinkTargetIndex(p)),
                                  fn_8023E214(Player_GetLinkTargetIndex(p)))) {
                     s32 state = *(s32*)(p + 0x1240);
-                    if ((state == 8 || (state >= 9 && state <= 10) || state == 0x39) &&
+                    if ((state == 8 || state == 9 || state == 10 || state == 0x39) &&
                         fn_8022D75C(fn_8022EA0C(*(s32*)(p + 4)))) {
                         fn_80251AEC(p, 0);
                     }
@@ -607,8 +608,7 @@ extern "C" void fn_802870C8(char* p) {
                         *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
                         *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
                         pos = *(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p));
-                        *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
-                        *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc);
+                        *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
                         if (wasLower) {
                             *(JGeometry::TVec3f*)(p + 0xcb0) = *(JGeometry::TVec3f*)fn_8023E32C(Player_GetLinkTargetIndex(p));
                         }
@@ -626,8 +626,7 @@ extern "C" void fn_802870C8(char* p) {
                 *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
                 *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
                 pos = *(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p));
-                *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
-                *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc);
+                *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
                 if (wasLower) {
                     *(JGeometry::TVec3f*)(p + 0xcb0) = *(JGeometry::TVec3f*)fn_8023E32C(Player_GetLinkTargetIndex(p));
                 }
@@ -729,11 +728,11 @@ extern "C" void fn_802870C8(char* p) {
                 *(u8*)(p + 0x3fd) = 0;
                 *(u8*)(p + 0x3fc) = 0;
                 *(u8*)(p + 0x43d) = 0;
-                *(f32*)(p + 0x38c) = lbl_80540410;
-                *(f32*)(p + 0x390) = lbl_80540410;
-                *(f32*)(p + 0x2b8) = lbl_80540410;
-                *(f32*)(p + 0x2bc) = lbl_80540410;
-                *(f32*)(p + 0x2c0) = lbl_80540410;
+                *(f32*)(p + 0x38c) = 0.0f;
+                *(f32*)(p + 0x390) = 0.0f;
+                *(f32*)(p + 0x2b8) = 0.0f;
+                *(f32*)(p + 0x2bc) = 0.0f;
+                *(f32*)(p + 0x2c0) = 0.0f;
                 fn_8025F698(p, 1);
                 switch (*(s32*)(p + 0x1240)) {
                 case 0: fn_80285C28(p); break;
@@ -821,7 +820,7 @@ extern "C" void fn_802870C8(char* p) {
                 }
             }
 
-            if (fn_80131D98(fn_80131F0C()) || lbl_8053ABA8 != 0 || lbl_8053ABF0 != 0) {
+            if (fn_80131D98(fn_80131F0C()) || lbl_8053ABA8 || lbl_8053ABF0) {
                 fn_80238548(*(s32*)(p + 4), 0x20, p + 8, 0x12);
             } else if (fn_8024189C(p) <= 0 && !fn_80270A8C(p)) {
                 fn_80251AEC(p, 0x33);
@@ -835,25 +834,25 @@ extern "C" void fn_802870C8(char* p) {
             }
             *(u8*)(p + 0x1202) = 0;
             *(u8*)(p + 0xb78) = 0;
-            vel.z = lbl_80540410;
+            vel.z = 0.0f;
             if (fn_80241380(p) || *(s32*)(p + 0x1240) == 8 || *(s32*)(p + 0x1240) == 0x37) {
                 pos += vel;
-                if (vel.length() > lbl_8054043C) {
-                    vel.scale(lbl_80540440);
+                if (vel.length() > 2.0f) {
+                    vel.scale(0.95f);
                 } else {
-                    vel.scale(lbl_80540444);
+                    vel.scale(0.9f);
                 }
-            } else if (*(s32*)(p + 0x1240) == 0x12 || (*(s32*)(p + 0x1240) >= 0x15 && *(s32*)(p + 0x1240) <= 0x17) ||
-                       *(s32*)(p + 0x1240) == 0x18) {
+            } else if (*(s32*)(p + 0x1240) == 0x12 || *(s32*)(p + 0x1240) == 0x15 || *(s32*)(p + 0x1240) == 0x16 ||
+                       *(s32*)(p + 0x1240) == 0x17 || *(s32*)(p + 0x1240) == 0x18) {
                 pos += vel;
-                vel.scale(lbl_80540448);
+                vel.scale(0.6f);
             } else {
-                vel.scale(lbl_80540444);
+                vel.scale(0.9f);
             }
-            if (vel.length() < lbl_8054044C) {
-                vel.x = lbl_80540410;
-                vel.y = lbl_80540410;
-                vel.z = lbl_80540410;
+            if (vel.length() < 0.2f) {
+                vel.x = 0.0f;
+                vel.y = 0.0f;
+                vel.z = 0.0f;
             }
             switch (*(s32*)(p + 0x1240)) {
             case 0: fn_802859C4(p); break;
@@ -943,21 +942,21 @@ extern "C" void fn_802870C8(char* p) {
             if (fn_802431B8(p) && !Player_GetField_0xce8(p)) {
                 if (playerRoomFlag(p)) {
                     JGeometry::TVec3f move = pos - prev;
-                    move.x *= lbl_80540450;
-                    if (move.y < lbl_80540410) {
-                        move.y *= lbl_80540450;
+                    move.x *= 0.25f;
+                    if (move.y < 0.0f) {
+                        move.y *= 0.25f;
                     }
-                    if (move.z > lbl_80540410) {
-                        move.z *= lbl_80540450;
+                    if (move.z > 0.0f) {
+                        move.z *= 0.25f;
                     }
                     pos.set(prev);
                     pos += move;
                 } else {
                     JGeometry::TVec3f move = pos - prev;
-                    move.x *= lbl_80540450;
-                    move.y *= lbl_80540450;
-                    if (move.z > lbl_80540410) {
-                        move.z *= lbl_80540450;
+                    move.x *= 0.25f;
+                    move.y *= 0.25f;
+                    if (move.z > 0.0f) {
+                        move.z *= 0.25f;
                     }
                     pos.set(prev);
                     pos += move;
@@ -983,8 +982,8 @@ extern "C" void fn_802870C8(char* p) {
     }
     if (*(s32*)(p + 0x3dc) == 3) {
         JGeometry::TVec3f at = pos;
-        at.z = lbl_80540410;
-        at.y -= lbl_80540454;
+        at.z = 0.0f;
+        at.y -= 10.0f;
         fn_8029E508(lbl_8053AC98, &at, *(s32*)(p + 4), *(s32*)(p + 0x3b4));
     }
     {
@@ -1005,7 +1004,7 @@ extern "C" void fn_802870C8(char* p) {
             fn_80251AEC(p, 3);
         }
         pos.set(*(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p)));
-        pos.z = lbl_80540410;
+        pos.z = 0.0f;
     }
     fn_80242BC0(p);
     fn_80242940(p);
@@ -1073,7 +1072,7 @@ extern "C" void fn_802870C8(char* p) {
         if (*(s32*)(p + 0xd98) == 0) {
             *(s32*)(p + 0xd9c) = -1;
         }
-        if (*(s32*)(p + 0xd9c) >= 0 && fn_80239040(*(s32*)(p + 0xd9c)) == *(s32*)(p + 4)) {
+        if (*(s32*)(p + 0xd9c) >= 0 && *(s32*)(p + 4) == fn_80239040(*(s32*)(p + 0xd9c))) {
             *(s32*)(p + 0xd9c) = -1;
             *(s32*)(p + 0xd98) = 0;
         }
@@ -1084,13 +1083,13 @@ extern "C" void fn_802870C8(char* p) {
         if (*(s32*)(p + 0xda8) == 0) {
             *(s32*)(p + 0xdac) = -1;
         }
-        if (*(s32*)(p + 0xdac) >= 0 && fn_80238F78(*(s32*)(p + 0xdac)) == *(s32*)(p + 4)) {
+        if (*(s32*)(p + 0xdac) >= 0 && *(s32*)(p + 4) == fn_80238F78(*(s32*)(p + 0xdac))) {
             *(s32*)(p + 0xdac) = -1;
             *(s32*)(p + 0xda8) = 0;
         }
     }
     fn_80285F44(p);
-    if (!(u8)(*(s32*)((char*)lbl_8053AAF8 + 0x4c) == 0xb) && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
+    if (!gameModeIs(0xb) && *((u8*)lbl_8053AAF8 + 0x7e) == 0 &&
         (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << *(s32*)(p + 4)))) {
         if (fn_8023DE58((void*)fn_8024064C(p)) < 8) {
             *(u8*)(p + 0x13b8) = 0;
@@ -1180,10 +1179,9 @@ extern "C" void fn_802870C8(char* p) {
     if (fn_802DEABC()) {
         if (Player_GetField_0x454(p) || fn_80270A8C(p) || fn_802412A4(p) || !playerCanAct(p) ||
             (playerRoomFlag(p) &&
-             (!fn_802518AC(p, 1) ||
-              !fn_802255F4(JGeometry::TVec3f(pos.x, lbl_80540428 + pos.y, pos.z), *(s32*)(p + 0x3b4)))) ||
-            (!playerRoomFlag(p) && (pos.z > lbl_80540410 || !fn_802255F4(pos, *(s32*)(p + 0x3b4)))) ||
-            linkedDistanceXY(pos - prev) < lbl_80540418) {
+             (!fn_802518AC(p, 1) || !fn_802255F4(JGeometry::TVec3f(pos.x, 8.0f + pos.y, pos.z), *(s32*)(p + 0x3b4)))) ||
+            (!playerRoomFlag(p) && (pos.z > 0.0f || !fn_802255F4(pos, *(s32*)(p + 0x3b4)))) ||
+            linkedDistanceXY(pos - prev) < 1.0f) {
             playerStopEffect((char**)(p + 0x1390));
         } else if (*(char**)(p + 0x1390) == 0) {
             *(void**)(p + 0x1390) = playerStartEffect(p, 0xd7);
@@ -1193,18 +1191,18 @@ extern "C" void fn_802870C8(char* p) {
     }
     fn_80226850(p + 8, *(s32*)(p + 0x3b4));
     if (Player_GetField_0x454(p) || fn_80270A8C(p) || fn_802412A4(p) || fn_80240D50(p) || !playerCanAct(p) ||
-        fn_8026FC20(p) > 0 || playerRoomFlag(p) || pos.z > lbl_80540410 || linkedDistanceXY(pos - prev) < lbl_80540418 ||
+        fn_8026FC20(p) > 0 || playerRoomFlag(p) || pos.z > 0.0f || linkedDistanceXY(pos - prev) < 1.0f ||
         (!fn_80224E88(p + 8, *(s32*)(p + 0x3b4)) && !fn_80224B88(p + 8, *(s32*)(p + 0x3b4)))) {
         playerStopEffect((char**)(p + 0x1394));
     } else if (*(char**)(p + 0x1394) == 0) {
         *(void**)(p + 0x1394) = ((void* (*)(s32, void*, f32, s32, s32, s32, s32, s32, s32))fn_8013CC50)(
-            *(s32*)(p + 0x3b4), p + 8, lbl_80540418, 0x1b1, 0, -1, 0, 0, 1);
+            *(s32*)(p + 0x3b4), p + 8, 1.0f, 0x1b1, 0, -1, 0, 0, 1);
     } else {
         fn_8013CB44(*(void**)(p + 0x1394), p + 8, 0, -1, 1);
     }
     if (*(u8*)(p + 0xce9) == 0) {
-        JGeometry::TVec3f away = *(JGeometry::TVec3f*)(p + 0xcbc) - pos;
-        if (away.length() > lbl_80540454 && Player_IsLinked(p) && !fn_8022D75C(Player_GetLinkTargetIndex(p))) {
+        if ((*(JGeometry::TVec3f*)(p + 0xcbc) - pos).length() > 10.0f && Player_IsLinked(p) &&
+            !fn_8022D75C(Player_GetLinkTargetIndex(p))) {
             *(u8*)(p + 0xce9) = 1;
         }
     }
