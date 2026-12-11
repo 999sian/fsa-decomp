@@ -242,7 +242,12 @@ static inline void TU2B3_setFade(char* p) {
 }
 
 static inline void TU2B3_setByte(s32 offs, u8 v) {
-    fn_8016A3AC()[offs] = v;
+    *(u8*)(fn_8016A3AC() + offs) = v;
+}
+
+static inline void TU2B3_setFlag(s32 offs) {
+    u8* m = (u8*)fn_8016A3AC();
+    m[offs] = 1;
 }
 
 static inline void TU2B3_setPos(f32 x, f32 y, f32 z) {
@@ -260,10 +265,573 @@ static inline void TU2B3_updateEmitters(char* p) {
     fn_8013CB44(*(void**)(p + 0x238), p + 0x254, 1, 1, 1);
 }
 extern "C" void fn_802B3AB8(char* this_) {
-    u32 flag = 0;
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-        if (fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) {
+    u8 flag = 0;
+    if ((*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && ((fn_80236B50(0) && fn_80236B50(1) && fn_80236B50(2) && fn_80236B50(3)) || TU2B3_isDemo(lbl_8053AAF8))) || *(u8*)(lbl_80529DEC + 0x240) != 0) {
+        flag = 1;
+    }
+
+    if (*(s32*)(this_ + 0x264) == 0) {
+        if (*(u8*)(this_ + 0x2d0) != 0) {
+            (*(u8*)(this_ + 0x2d0))--;
         }
+    } else if (*(u8*)(this_ + 0x2d0) < *(u8*)(this_ + 0x2d1)) {
+        (*(u8*)(this_ + 0x2d0))++;
+    }
+    TU2B3_setByte(0x1ec, *(u8*)(this_ + 0x2d0));
+
+    if (*(s32*)(this_ + 0x268) == 0) {
+        if (*(u8*)(this_ + 0x2d2) != 0) {
+            (*(u8*)(this_ + 0x2d2))--;
+        }
+    } else if (*(u8*)(this_ + 0x2d2) < *(s32*)(this_ + 0x26c)) {
+        (*(u8*)(this_ + 0x2d2))++;
+    }
+    TU2B3_setByte(0x1ed, *(u8*)(this_ + 0x2d2));
+
+    if (*(s32*)(this_ + 0x270) != 0) {
+        fn_8016A3AC()[0x1c7] = 1;
+    }
+    if (*(s32*)(this_ + 0x274) != 0) {
+        fn_8016A3AC()[0x1ee] = 0xff;
+        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+            TU2B3_startSound(this_, 0x3001f);
+        }
+        fn_8016A3AC()[0x1c4] = 1;
+    }
+    if (*(s32*)(this_ + 0x278) != 0) {
+        fn_8016A3AC()[0x1c8] = 1;
+    }
+    if (*(s32*)(this_ + 0x27c) != 0) {
+        fn_8016A3AC()[0x1c9] = 1;
+    }
+
+    if (*(s32*)(this_ + 0x280) == 0) {
+        if (*(u8*)(this_ + 0x2d3) != 0) {
+            (*(u8*)(this_ + 0x2d3))--;
+        }
+    } else if (*(u8*)(this_ + 0x2d3) < *(s32*)(this_ + 0x284)) {
+        (*(u8*)(this_ + 0x2d3))++;
+    }
+    TU2B3_setByte(0x1f1, *(u8*)(this_ + 0x2d3));
+
+    if (*(s32*)(this_ + 0x28c) != 0) {
+        TU2B3_setPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - 16.0f, *(f32*)(this_ + 0x14));
+    }
+    if (*(s32*)(this_ + 0x298) != 0) {
+        fn_8016A3AC()[0x1cc] = 1;
+    }
+    if (*(s32*)(this_ + 0x29c) != 0) {
+        fn_8016A3AC()[0x1ce] = 1;
+    }
+    if (*(s32*)(this_ + 0x2a0) != 0) {
+        char* m = fn_8016A3AC();
+        m[0x1cf] = 1;
+        m[0x1d0] = 1;
+    }
+    if (*(s32*)(this_ + 0x2a4) != 0) {
+        fn_8016A3AC()[0x1cd] = 1;
+    }
+    if (*(s32*)(this_ + 0x2a8) != 0) {
+        fn_8016A3AC()[0x1c5] = 1;
+    }
+
+    if (*(s32*)(this_ + 0x2ac) == 0) {
+        if (*(u8*)(this_ + 0x2d4) != 0) {
+            (*(u8*)(this_ + 0x2d4))--;
+        }
+    } else if (*(u8*)(this_ + 0x2d4) < *(s32*)(this_ + 0x2b0)) {
+        (*(u8*)(this_ + 0x2d4))++;
+    }
+    TU2B3_setByte(0x1f0, *(u8*)(this_ + 0x2d4));
+
+    if (*(s32*)(this_ + 0x2b4) != 0) {
+        fn_8016A3AC()[0x1c6] = 1;
+    }
+
+    if (*(s32*)(this_ + 0x2b8) == 0) {
+        if (*(u8*)(this_ + 0x2d5) != 0) {
+            (*(u8*)(this_ + 0x2d5))--;
+        }
+    } else if (*(u8*)(this_ + 0x2d5) < *(s32*)(this_ + 0x2bc)) {
+        (*(u8*)(this_ + 0x2d5))++;
+    }
+    TU2B3_setByte(0x1ef, *(u8*)(this_ + 0x2d5));
+
+    ((JGeometry::TVec3f*)(this_ + 0x254))->set(-*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10), -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20), 0.0f);
+
+    switch (*(u32*)(this_ + 0x2d8)) {
+    case 0:
+        TU2B3_setFade(this_);
+        break;
+    case 1:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            break;
+        case 12:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    case 2:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            fn_80138B7C(lbl_8053AAF8);
+            *(s32*)(this_ + 0x240) = 12;
+            break;
+        case 12:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    case 3:
+        TU2B3_startSound(this_, 0x3001e);
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+                *(s32*)(this_ + 0x248) = 20;
+                *(s32*)(this_ + 0x240) = 1;
+            }
+            break;
+        case 1:
+            (*(s32*)(this_ + 0x248))--;
+            if (*(s32*)(this_ + 0x248) == 0) {
+                *(s32*)(this_ + 0x240) = 12;
+            }
+            break;
+        case 12:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    case 4:
+        TU2B3_startSound(this_, 0x3001e);
+        switch (*(s32*)(this_ + 0x240)) {
+        case 11:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            if (*(s32*)(this_ + 0x240) == 9) {
+                *(s32*)(this_ + 0x334) = 0;
+                *(s32*)(this_ + 0x338) = 0;
+                *(s32*)(this_ + 0x240) = 12;
+            }
+            break;
+        case 12:
+            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+                *(s32*)(this_ + 0x248) = 20;
+                *(s32*)(this_ + 0x240) = 1;
+            }
+            break;
+        case 1:
+            (*(s32*)(this_ + 0x248))--;
+            if (*(s32*)(this_ + 0x248) == 0) {
+                ((TU2B3_Actor*)this_)->setFade(0xff, 0xff, 0xff, 0, 0xff, 0);
+                *(s32*)(this_ + 0x240) = 0;
+            }
+            break;
+        case 0:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            if (*(s32*)(this_ + 0x240) == 9) {
+                *(s32*)(this_ + 0x240) = 2;
+                ((TU2B3_Actor*)this_)->v10(0xff, 1);
+            }
+            break;
+        case 2:
+            if (!((TU2B3_Actor*)this_)->v11()) {
+                ((TU2B3_Actor*)this_)->setFade(0xff, 0x80, 0xff, 0, 10, 0);
+                *(s32*)(this_ + 0x240) = 6;
+            }
+            break;
+        case 6:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            *(s32*)(this_ + 0x240) = 3;
+            fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
+            break;
+        case 3:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            if (*(s32*)(this_ + 0x240) == 9) {
+                *(s32*)(this_ + 0x240) = 4;
+            }
+            break;
+        case 4:
+            if (*(u8*)(fn_801F856C() + 0x305c) == 0) {
+                *(s32*)(this_ + 0x240) = 5;
+            }
+            break;
+        case 5:
+            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+                *(s32*)(this_ + 0x248) = 30;
+                *(s32*)(this_ + 0x240) = 7;
+            }
+            break;
+        case 7:
+            (*(s32*)(this_ + 0x248))--;
+            if (*(s32*)(this_ + 0x248) == 0) {
+                ((TU2B3_Actor*)this_)->setFade(0xff, 0xff, 0xff, 0, 0xff, 0);
+                *(s32*)(this_ + 0x240) = 8;
+                fn_801F34DC(this_);
+            }
+            break;
+        case 8:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+        case 10:
+            break;
+        }
+        TU2B3_setFade(this_);
+        break;
+    case 5:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            break;
+        case 12:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    case 6:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 11: {
+            s32 found = 0;
+            s32 n = *(s32*)(fn_801F856C() + 0x1008);
+            for (s32 i = 0; i < n; i++) {
+                char* obj = *(char**)(fn_801F856C() + 8 + i * 4);
+                if (obj != NULL && *(u32*)(obj + 0x1a0) == 0x42504832) {
+                    u32 bits = *(u32*)(obj + 0x90);
+                    found = 1;
+                    *(s32*)(this_ + 0x324) = bits >> 27;
+                    *(s32*)(this_ + 0x328) = (bits >> 22) & 0x1f;
+                    *(s32*)(this_ + 0x32c) = (bits >> 17) & 0x1f;
+                    *(s32*)(this_ + 0x330) = (bits >> 12) & 0x1f;
+                    break;
+                }
+            }
+            if (found) {
+                *(s32*)(this_ + 0x240) = 0;
+            }
+            break;
+        }
+        case 0:
+            ((TU2B3_Actor*)this_)->fadeIn();
+            if (*(s32*)(this_ + 0x240) == 9) {
+                *(s32*)(this_ + 0x248) = 100;
+                *(s32*)(this_ + 0x334) = 0;
+                *(s32*)(this_ + 0x338) = 0;
+                *(s32*)(this_ + 0x240) = 12;
+            }
+            break;
+        case 12: {
+            *(s32*)(this_ + 0x338) = 0;
+            for (s32 i = 0; i < 4; i++) {
+                if (fn_802D800C(fn_802D6A9C(), *(s32*)(this_ + 0x324 + i * 4))) {
+                    (*(s32*)(this_ + 0x338))++;
+                }
+            }
+            *(s32*)(this_ + 0x334) = *(s32*)(this_ + 0x338);
+            *(s32*)(this_ + 0x314) = lbl_8053A1A0[*(s32*)(this_ + 0x334)];
+            if (*(s32*)(this_ + 0x310) < *(s32*)(this_ + 0x314)) {
+                *(s32*)(this_ + 0x310) += 5;
+                if (*(s32*)(this_ + 0x310) >= *(s32*)(this_ + 0x314)) {
+                    *(s32*)(this_ + 0x310) = *(s32*)(this_ + 0x314);
+                }
+            } else if (*(s32*)(this_ + 0x310) > *(s32*)(this_ + 0x314)) {
+                *(s32*)(this_ + 0x310) -= 5;
+                if (*(s32*)(this_ + 0x310) <= *(s32*)(this_ + 0x314)) {
+                    *(s32*)(this_ + 0x310) = *(s32*)(this_ + 0x314);
+                }
+            }
+            TU2B3_setFade(this_);
+            break;
+        }
+        }
+        break;
+    case 7:
+    case 9:
+    case 10:
+    case 13:
+    case 14:
+    case 15:
+        TU2B3_setFade(this_);
+        break;
+    case 11:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            if ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11()) {
+                ((TU2B3_Actor*)this_)->setFade(0xff, 0xff, 0xff, 0, 0xff, 0);
+                *(s32*)(this_ + 0x240) = 1;
+            }
+            TU2B3_setFade(this_);
+            break;
+        case 1:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            if (*(s32*)(this_ + 0x240) == 9) {
+                *(s32*)(this_ + 0x2b8) = 0;
+                *(s32*)(this_ + 0x240) = 9;
+            }
+            break;
+        case 9:
+        default:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    case 12:
+        switch (*(s32*)(this_ + 0x240)) {
+        case 0:
+            if ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11()) {
+                *(s32*)(this_ + 0x240) = 1;
+            }
+            break;
+        case 1:
+            ((TU2B3_Actor*)this_)->fadeOut();
+            break;
+        case 9:
+        default:
+            TU2B3_setFade(this_);
+            break;
+        }
+        break;
+    }
+
+    if (*(s32*)(this_ + 0x288) != 0) {
+        *(JGeometry::TVec3f*)(this_ + 0xc) = *fn_8023E724(0);
+        if (*(s32*)(this_ + 0x288) != 1 || (*(s32*)(this_ + 0x288) == 1 && ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11() == 1))) {
+            if (!flag) {
+                (*(s32*)(this_ + 0x24c))--;
+                if (*(s32*)(this_ + 0x24c) == 0) {
+                    if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+                        TU2B3_startSound(this_, 0x30031);
+                    }
+                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0x254, 0x488, 1, 0, 0, 0, 1, 1.0f);
+                    *(s32*)(this_ + 0x24c) = fn_801CD664(0x97) + 50;
+                    if (fn_802DEBF8()) {
+                        *(s32*)(this_ + 0x24c) += fn_801CD664(0xdd) + 80;
+                    }
+                }
+            }
+        }
+    }
+
+    switch (*(s32*)(this_ + 0x288)) {
+    case 0:
+        break;
+    case 1:
+        if ((*(u32*)(this_ + 0x90) >> 27) == 0 || ((TU2B3_Actor*)this_)->v11() == 1) {
+            if (*(s32*)(this_ + 0x250) == 0) {
+                *(s32*)(this_ + 0x250) = 20;
+                if (!flag) {
+                    if (*(void**)(this_ + 0x234) == NULL) {
+                        *(void**)(this_ + 0x234) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0x254, 0x3a1, 1, 0, 0, 0, 1, 1.0f);
+                        *(void**)(this_ + 0x238) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0x254, 0x3a2, 1, 0, 0, 0, 1, 1.0f);
+                        fn_802D6BF8(fn_802D6A9C(), 1);
+                        ((TU2B3_Actor*)this_)->v22();
+                    }
+                    if (*(f32*)(this_ + 0x2c0) < 10.0f) {
+                        *(f32*)(this_ + 0x2c0) += *(f32*)(this_ + 0x2c8);
+                        if (*(f32*)(this_ + 0x2c0) > 10.0f) {
+                            *(f32*)(this_ + 0x2c0) = 10.0f;
+                        }
+                    }
+                    if (*(f32*)(this_ + 0x2c4) < 30.0f) {
+                        *(f32*)(this_ + 0x2c4) += *(f32*)(this_ + 0x2cc);
+                        if (*(f32*)(this_ + 0x2c4) > 30.0f) {
+                            *(f32*)(this_ + 0x2c4) = 30.0f;
+                        }
+                    }
+                    TU2B3_updateEmitters(this_);
+                }
+            } else if (*(s32*)(this_ + 0x250) != 0) {
+                (*(s32*)(this_ + 0x250))--;
+            }
+            switch (*(s32*)(this_ + 0x244)) {
+            case 0: {
+                fn_802D6BF8(fn_802D6A9C(), 1);
+                s32 changed = 0;
+                if (*(s32*)(this_ + 0x2e0) != *(s32*)(this_ + 0x2f0)) {
+                    if (*(s32*)(this_ + 0x2e0) > *(s32*)(this_ + 0x2f0)) {
+                        *(s32*)(this_ + 0x2e0) -= 4;
+                        if (*(s32*)(this_ + 0x2e0) <= *(s32*)(this_ + 0x2f0)) {
+                            *(s32*)(this_ + 0x2e0) = *(s32*)(this_ + 0x2f0);
+                        }
+                    } else {
+                        *(s32*)(this_ + 0x2e0) += 4;
+                        if (*(s32*)(this_ + 0x2e0) >= *(s32*)(this_ + 0x2f0)) {
+                            *(s32*)(this_ + 0x2e0) = *(s32*)(this_ + 0x2f0);
+                        }
+                    }
+                    changed = 1;
+                }
+                if (*(s32*)(this_ + 0x2e4) != *(s32*)(this_ + 0x2f4)) {
+                    if (*(s32*)(this_ + 0x2e4) > *(s32*)(this_ + 0x2f4)) {
+                        *(s32*)(this_ + 0x2e4) -= 4;
+                        if (*(s32*)(this_ + 0x2e4) <= *(s32*)(this_ + 0x2f4)) {
+                            *(s32*)(this_ + 0x2e4) = *(s32*)(this_ + 0x2f4);
+                        }
+                    } else {
+                        *(s32*)(this_ + 0x2e4) += 4;
+                        if (*(s32*)(this_ + 0x2e4) >= *(s32*)(this_ + 0x2f4)) {
+                            *(s32*)(this_ + 0x2e4) = *(s32*)(this_ + 0x2f4);
+                        }
+                    }
+                    changed = 1;
+                }
+                if (*(s32*)(this_ + 0x2e8) != *(s32*)(this_ + 0x2f8)) {
+                    if (*(s32*)(this_ + 0x2e8) > *(s32*)(this_ + 0x2f8)) {
+                        *(s32*)(this_ + 0x2e8) -= 4;
+                        if (*(s32*)(this_ + 0x2e8) <= *(s32*)(this_ + 0x2f8)) {
+                            *(s32*)(this_ + 0x2e8) = *(s32*)(this_ + 0x2f8);
+                        }
+                    } else {
+                        *(s32*)(this_ + 0x2e8) += 4;
+                        if (*(s32*)(this_ + 0x2e8) >= *(s32*)(this_ + 0x2f8)) {
+                            *(s32*)(this_ + 0x2e8) = *(s32*)(this_ + 0x2f8);
+                        }
+                    }
+                    changed = 1;
+                }
+                if (!changed) {
+                    *(s32*)(this_ + 0x244) = 1;
+                }
+                TU2B3_setColor(this_);
+                break;
+            }
+            case 1:
+                if (10.0f == *(f32*)(this_ + 0x2c0) && 30.0f == *(f32*)(this_ + 0x2c4)) {
+                    *(s32*)(this_ + 0x288) = 2;
+                }
+                break;
+            }
+        }
+        break;
+    case 3:
+        if (*(s32*)(this_ + 0x250) == 0 && ((*(u32*)(this_ + 0x90) >> 27) == 0 || !((TU2B3_Actor*)this_)->v11())) {
+            *(s32*)(this_ + 0x250) = 20;
+            if (*(f32*)(this_ + 0x2c0) >= 1.0f) {
+                *(f32*)(this_ + 0x2c0) -= *(f32*)(this_ + 0x2c8);
+                if (*(f32*)(this_ + 0x2c0) <= 1.0f) {
+                    *(f32*)(this_ + 0x2c0) = 1.0f;
+                }
+            }
+            if (*(f32*)(this_ + 0x2c4) >= 1.0f) {
+                *(f32*)(this_ + 0x2c4) -= *(f32*)(this_ + 0x2cc);
+                if (*(f32*)(this_ + 0x2c4) <= 1.0f) {
+                    *(f32*)(this_ + 0x2c4) = 1.0f;
+                }
+            }
+            TU2B3_updateEmitters(this_);
+        } else if (*(s32*)(this_ + 0x250) != 0) {
+            (*(s32*)(this_ + 0x250))--;
+        }
+        switch (*(s32*)(this_ + 0x244)) {
+        case 0: {
+            *(s32*)(this_ + 0x24c) = 100;
+            s32 changed = 0;
+            if (*(s32*)(this_ + 0x2e0) != *(s32*)(this_ + 0x300)) {
+                if (*(s32*)(this_ + 0x2e0) > *(s32*)(this_ + 0x300)) {
+                    *(s32*)(this_ + 0x2e0) -= 4;
+                    if (*(s32*)(this_ + 0x2e0) <= *(s32*)(this_ + 0x300)) {
+                        *(s32*)(this_ + 0x2e0) = *(s32*)(this_ + 0x300);
+                    }
+                } else {
+                    *(s32*)(this_ + 0x2e0) += 4;
+                    if (*(s32*)(this_ + 0x2e0) >= *(s32*)(this_ + 0x300)) {
+                        *(s32*)(this_ + 0x2e0) = *(s32*)(this_ + 0x300);
+                    }
+                }
+                changed = 1;
+            }
+            if (*(s32*)(this_ + 0x2e4) != *(s32*)(this_ + 0x304)) {
+                if (*(s32*)(this_ + 0x2e4) > *(s32*)(this_ + 0x304)) {
+                    *(s32*)(this_ + 0x2e4) -= 4;
+                    if (*(s32*)(this_ + 0x2e4) <= *(s32*)(this_ + 0x304)) {
+                        *(s32*)(this_ + 0x2e4) = *(s32*)(this_ + 0x304);
+                    }
+                } else {
+                    *(s32*)(this_ + 0x2e4) += 4;
+                    if (*(s32*)(this_ + 0x2e4) >= *(s32*)(this_ + 0x304)) {
+                        *(s32*)(this_ + 0x2e4) = *(s32*)(this_ + 0x304);
+                    }
+                }
+                changed = 1;
+            }
+            if (*(s32*)(this_ + 0x2e8) != *(s32*)(this_ + 0x308)) {
+                if (*(s32*)(this_ + 0x2e8) > *(s32*)(this_ + 0x308)) {
+                    *(s32*)(this_ + 0x2e8) -= 4;
+                    if (*(s32*)(this_ + 0x2e8) <= *(s32*)(this_ + 0x308)) {
+                        *(s32*)(this_ + 0x2e8) = *(s32*)(this_ + 0x308);
+                    }
+                } else {
+                    *(s32*)(this_ + 0x2e8) += 4;
+                    if (*(s32*)(this_ + 0x2e8) >= *(s32*)(this_ + 0x308)) {
+                        *(s32*)(this_ + 0x2e8) = *(s32*)(this_ + 0x308);
+                    }
+                }
+                changed = 1;
+            }
+            if (!changed) {
+                *(s32*)(this_ + 0x288) = 0;
+                fn_802D6BF8(fn_802D6A9C(), 0);
+                char* e = *(char**)(this_ + 0x234);
+                if (e != NULL) {
+                    *(u32*)(e + 0xf4) |= 1;
+                    *(s32*)(e + 0x24) = 1;
+                    *(char**)(this_ + 0x234) = NULL;
+                }
+                e = *(char**)(this_ + 0x238);
+                if (e != NULL) {
+                    *(u32*)(e + 0xf4) |= 1;
+                    *(s32*)(e + 0x24) = 1;
+                    *(char**)(this_ + 0x238) = NULL;
+                }
+                fn_80138B7C(lbl_8053AAF8);
+            }
+            TU2B3_setColor(this_);
+            break;
+        }
+        }
+        break;
+    case 2:
+        if ((*(s32*)((char*)fn_802D6A9C() + 4) != 4 || *(s32*)((char*)fn_802D6A9C() + 8) != 1) && ((TU2B3_Actor*)this_)->v11()) {
+            *(s32*)(this_ + 0x288) = 3;
+            *(s32*)(this_ + 0x244) = 0;
+        }
+        *(s32*)(this_ + 0x2e0) = 0x9f;
+        *(s32*)(this_ + 0x2e4) = 0xaf;
+        *(s32*)(this_ + 0x2e8) = 0xff;
+        fn_802D6BF8(fn_802D6A9C(), 1);
+        if (*(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+            TU2B3_startSound(this_, 0x30030);
+        }
+        TU2B3_updateEmitters(this_);
+        TU2B3_setColor(this_);
+        ((TU2B3_Actor*)this_)->v22();
+        break;
+    }
+
+    if (*(s32*)(this_ + 0x290) != 0 || *(s32*)(this_ + 0x294) != 0) {
+        if (*(s32*)(this_ + 0x294) != 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
+            TU2B3_startSound(this_, 0x30032);
+        }
+        fn_8013CB44(*(void**)(this_ + 0x23c), this_ + 0x254, 1, 1, 1);
+    }
+
+    if (*(s32*)(this_ + 0x310) != 0xff) {
+        fn_802D6BE0(fn_802D6A9C(), 1);
+    } else {
+        fn_802D6BE0(fn_802D6A9C(), 0);
     }
 }
 
