@@ -1543,84 +1543,87 @@ extern "C" u8 fn_8026EB1C(u8* p, u16 param) {
 }
 
 extern "C" s32 GetPtrField_0x4(void*);
+#pragma opt_propagation off
 extern "C" void fn_8026EC88(u8* p, s32 param) {
+    JGeometry::TVec3<f32> pos;
     *(s32*)(p + 0xac) = 1;
     if (param != GetPtrField_0x4(*(void**)(p + 4))) {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
         return;
     }
-    if (fn_80250D30(*(void**)(p + 4)) && *(s32*)(p + 0x1c) == *(s32*)(*(u8**)(p + 4) + 0x3dc) && fn_8024FF84() < 0) {
-        JGeometry::TVec3<f32> pos;
+    bool ok;
+    s32 dir;
+    if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        JGeometry::TVec3<f32> off;
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
-        JGeometry::TVec3<f32> off(lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].x, lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].y, lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].z);
+        JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
+        off.x = o->x;
+        off.y = o->y;
+        off.z = o->z;
         v.add(off);
-        bool ok;
         u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-        if (t != 0 && t != 2) {
-            if (t == 0x50) {
-                ok = true;
-            } else {
-                ok = false;
-            }
+        if (t != 0 && t != 2 && t == 0x50) {
+            ok = true;
         } else {
             ok = false;
         }
-        if (ok) {
-            pos = *(JGeometry::TVec3<f32>*)(p + 8);
-            pos.z = lbl_80540228;
-            u8* a = *(u8**)(p + 4);
-            s32 idx = *(s32*)(a + 0x3dc);
-            void* mgr = fn_801F856C();
-            void* id = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((param + 1) & 7) << 4) | ((idx & 3) << 2), -1, -1);
-            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), id) != 0) {
-                    *(void**)(*(u8**)(p + 4) + 0xd94) = id;
-                }
+    } else {
+        ok = false;
+    }
+    if (ok) {
+        pos = *(JGeometry::TVec3<f32>*)(p + 8);
+        pos.z = lbl_80540228;
+        void* id;
+        u8* a = *(u8**)(p + 4);
+        id = (void*)*(s32*)(a + 0x3dc);
+        id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((param + 1) & 7) << 4) | (((s32)id & 3) << 2), -1, -1);
+        if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (fn_801F666C(fn_801F856C(), id) != 0) {
+                *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
-            return;
         }
+        return;
     }
     p[*(s32*)(p + 0x1c) + 0x38] = 1;
 }
-
 extern "C" void fn_8026EE60(u8* p) {
+    JGeometry::TVec3<f32> pos;
     *(s32*)(p + 0xac) = 1;
-    if (fn_80250D30(*(void**)(p + 4)) && *(s32*)(*(u8**)(p + 4) + 0x3dc) == *(s32*)(p + 0x1c) && fn_8024FF84() < 0) {
-        JGeometry::TVec3<f32> pos;
+    bool ok;
+    s32 dir;
+    if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+        JGeometry::TVec3<f32> off;
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
-        JGeometry::TVec3<f32> off(lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].x, lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].y, lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)].z);
+        JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
+        off.x = o->x;
+        off.y = o->y;
+        off.z = o->z;
         v.add(off);
         u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-        bool ok;
-        if (t != 0 && t != 2) {
-            if (t == 0x50) {
-                ok = true;
-            } else {
-                ok = false;
-            }
+        if (t != 0 && t != 2 && t == 0x50) {
+            ok = true;
         } else {
             ok = false;
         }
-        if (ok) {
-            pos = *(JGeometry::TVec3<f32>*)(p + 8);
-            pos.z = lbl_80540228;
-            s32 idx;
-            u8* a = *(u8**)(p + 4);
-            idx = *(s32*)(a + 0x3dc);
-            void* mgr = fn_801F856C();
-            void* id = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &pos, (idx & 3) << 2, -1, -1);
-            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), id) != 0) {
-                    *(void**)(*(u8**)(p + 4) + 0xd94) = id;
-                }
+    } else {
+        ok = false;
+    }
+    if (ok) {
+        pos = *(JGeometry::TVec3<f32>*)(p + 8);
+        pos.z = lbl_80540228;
+        void* id;
+        u8* a = *(u8**)(p + 4);
+        id = (void*)*(s32*)(a + 0x3dc);
+        id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
+        if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+            if (fn_801F666C(fn_801F856C(), id) != 0) {
+                *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
-            return;
         }
+        return;
     }
     p[*(s32*)(p + 0x1c) + 0x38] = 1;
 }
-
-#pragma opt_propagation off
 extern "C" void fn_8026F000(u8* p) {
     JGeometry::TVec3<f32> pos;
     if (*(s32*)(*(u8**)(p + 4) + 0x3dc) == 1) {
@@ -1663,49 +1666,50 @@ extern "C" void fn_8026F000(u8* p) {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
 }
-#pragma opt_propagation reset
-extern "C" void fn_8026F1C4(u8* this_) {
-    if (*(s32*)(*(u8**)(this_ + 4) + 0x3dc) == 0) {
-        *(s32*)(this_ + 0xac) = 1;
-        if (fn_80250D30(*(void**)(this_ + 4)) && *(s32*)(*(u8**)(this_ + 4) + 0x3dc) == *(s32*)(this_ + 0x1c) && fn_8024FF84() < 0) {
-            JGeometry::TVec3<f32> tmp2;
-            JGeometry::TVec3<f32> d;
-            JGeometry::TVec3<f32> tmp = *(JGeometry::TVec3<f32>*)(this_ + 8);
-            JGeometry::TVec3<f32>* src = &lbl_8046B998[*(s32*)(*(u8**)(this_ + 4) + 0x3dc)];
-            d.x = src->x;
-            d.y = src->y;
-            d.z = src->z;
-            tmp += d;
-            u16 r = fn_8022461C(&tmp, *(s32*)(*(u8**)(this_ + 4) + 0x3b4));
-            u8 ok;
-            if (r != 0 && r != 2) {
-                if (r == 0x50) {
-                    ok = 1;
-                } else {
-                    ok = 0;
-                }
+#pragma opt_propagation off
+extern "C" void fn_8026F1C4(u8* p) {
+    JGeometry::TVec3<f32> pos;
+    if (*(s32*)(*(u8**)(p + 4) + 0x3dc) == 0) {
+        *(s32*)(p + 0xac) = 1;
+        bool ok;
+        s32 dir;
+        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
+            JGeometry::TVec3<f32> off;
+            JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(p + 8);
+            JGeometry::TVec3<f32>* o = &lbl_8046B998[*(s32*)(*(u8**)(p + 4) + 0x3dc)];
+            off.x = o->x;
+            off.y = o->y;
+            off.z = o->z;
+            v.add(off);
+            u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
+            if (t != 0 && t != 2 && t == 0x50) {
+                ok = true;
             } else {
-                ok = 0;
+                ok = false;
             }
-            if (ok) {
-                tmp2 = *(JGeometry::TVec3<f32>*)(this_ + 8);
-                tmp2.z = lbl_80540228;
-                s32 idx = *(s32*)(*(u8**)(this_ + 4) + 0x3dc);
-                u8* sub = *(u8**)(this_ + 4);
-                void* a = Actor_CreateByID(fn_801F856C(), 0x424C434B, *(s32*)(sub + 0x3b4), &tmp2, idx << 2, -1, -1);
-                if (fn_8022461C(&tmp2, *(s32*)(*(u8**)(this_ + 4) + 0x3b4)) != 0x50) {
-                    if (fn_801F666C(fn_801F856C(), a)) {
-                        *(void**)(*(u8**)(this_ + 4) + 0xd94) = a;
-                    }
+        } else {
+            ok = false;
+        }
+        if (ok) {
+            pos = *(JGeometry::TVec3<f32>*)(p + 8);
+            pos.z = lbl_80540228;
+            void* id;
+            u8* a = *(u8**)(p + 4);
+            id = (void*)*(s32*)(a + 0x3dc);
+            id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
+            if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+                if (fn_801F666C(fn_801F856C(), id) != 0) {
+                    *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
             }
+            return;
         }
-        this_[*(s32*)(this_ + 0x1c) + 0x38] = 1;
+        p[*(s32*)(p + 0x1c) + 0x38] = 1;
     } else {
-        this_[*(s32*)(this_ + 0x1c) + 0x38] = 1;
+        p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
 }
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_8026F388(u8* p) {
     JGeometry::TVec3<f32> pos;
     if (*(s32*)(*(u8**)(p + 4) + 0x3dc) == 2) {
@@ -1748,7 +1752,6 @@ extern "C" void fn_8026F388(u8* p) {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_8026F54C(u8* p) {
     JGeometry::TVec3<f32> cp;
     u8* pl = *(u8**)(p + 4);
@@ -1799,6 +1802,7 @@ extern "C" void fn_8026F54C(u8* p) {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
 }
+#pragma opt_propagation reset
 
 extern "C" void fn_8026F710(u8* p) {
     s32 i;
