@@ -16,10 +16,9 @@ static inline void setFobrVelocity(u8* p, const f32 x, const f32 y, const f32 z)
     *(f32*)(p + 0x2bc) = z;
 }
 
-static inline void setFobrPolarVelocity(u8* p, s16 ang, f32 speed, f32 z) {
-    f32 x = JMath::sincosTable_.sinShort(ang);
-    f32 y = JMath::sincosTable_.cosShort(ang);
-    setFobrVelocity(p, x * speed, y * speed, z);
+static inline f32 fobrScale(f32 value, const f32 scale) {
+    value *= scale;
+    return value;
 }
 
 struct ItemResMgr {
