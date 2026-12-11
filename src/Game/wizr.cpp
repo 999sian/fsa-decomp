@@ -77,7 +77,7 @@ extern "C" void fn_80178EE4(char* this_, const f32* src) {
     f32* dst = (f32*)(this_ + 0x18);
     dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
 }
-extern "C" void fn_80178F00(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; }
+extern "C" f32* fn_80178F00(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_80178F10(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
