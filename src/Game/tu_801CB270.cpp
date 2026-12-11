@@ -370,31 +370,47 @@ extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     return p3 * b3 + (p2 * b2 + (p0 * b0 + p1 * b1));
 }
 
+static inline f32 safeSqrt(f32 x) {
+    if (x <= lbl_8053EF7C) {
+        return x;
+    }
+    f32 y = (f32)__frsqrte(x);
+    y = (lbl_8053EF8C * y) * (lbl_8053EF90 - x * (y * y));
+    return x * y;
+}
+
+static inline f32 lerpTo(f32 from, f32 to, f32 t) {
+    if (t > lbl_8053EF60) {
+        t = lbl_8053EF60;
+    }
+    return from + t * (to - from);
+}
+
 extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
-    f32 dx;
-    f32 dy;
-    f32 len2;
-    f32 len;
-    f32 y;
     f32 f;
+    f32 sq;
 
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
     } else if (t < lbl_8053EF7C) {
         t = lbl_8053EF7C;
     }
-    dx = b[0] - a[0];
-    dy = b[1] - a[1];
-    len2 = dx * dx + dy * dy;
-    len = len2;
-    if (len2 > lbl_8053EF7C) {
-        y = (f32)__frsqrte(len2);
-        y = (lbl_8053EF8C * y) * (lbl_8053EF90 - len2 * (y * y));
-        len = len2 * y;
+    f32 d[2];
+    d[0] = b[0] - a[0];
+    d[1] = b[1] - a[1];
+    f32* p = d;
+    f32 xx = p[0] * p[0];
+    f32 yy = p[1] * p[1];
+    sq = xx + yy;
+    if (sq <= lbl_8053EF7C) {
+    } else {
+        f32 y = (f32)__frsqrte(sq);
+        y = (lbl_8053EF8C * y) * (lbl_8053EF90 - sq * (y * y));
+        sq = sq * y;
     }
-    if (len > lbl_8053EF7C) {
-        if (len * t < maxStep) {
-            f = lbl_8053EF60 / len;
+    if (sq > lbl_8053EF7C) {
+        if (sq * t < maxStep) {
+            f = lbl_8053EF60 / sq;
             f = maxStep * f;
             if (f > lbl_8053EF60) {
                 f = lbl_8053EF60;
@@ -402,13 +418,12 @@ extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
                 f = t;
             }
             t = f;
-        } else if (len * t > limit) {
-            f = lbl_8053EF60 / len;
+        } else if (sq * t > limit) {
+            f = lbl_8053EF60 / sq;
             f = limit * f;
             if (f > t) {
                 f = t;
-            }
-            if (f < lbl_8053EF7C) {
+            } else if (f < lbl_8053EF7C) {
                 f = lbl_8053EF7C;
             }
             t = f;
@@ -426,9 +441,9 @@ extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
         a[1] = a[1] + t * (b[1] - a[1]);
     }
     {
-        u32 eq = 0;
+        bool eq = false;
         if (a[0] == b[0] && a[1] == b[1]) {
-            eq = 1;
+            eq = true;
         }
         return !eq;
     }
@@ -974,7 +989,10 @@ extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out
             }
             *(s32*)(a + 0x254) = 1;
             if (out != 0) {
-                subScaledVel(out, in, *(JGeometry::TVec3<f32>*)(a + 0x3c));
+                JGeometry::TVec3<f32> scaled;
+                scaled = *(JGeometry::TVec3<f32>*)(a + 0x3c);
+                scaled.scale(3.0f);
+                out->sub(JGeometry::TVec3<f32>(in[0], in[1], 0.0f), scaled);
             }
         }
     }
