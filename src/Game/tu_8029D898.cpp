@@ -138,8 +138,8 @@ static inline void WaveCopyPos(JGeometry::TVec2<f32>& dst, const f32 x, const f3
 }
 
 static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 param) {
-    s32 tile;
     s32 idx;
+    s32 tile;
     void* mgr;
     JGeometry::TVec2<f32> t;
     WaveCopyPos(t, pos->x, pos->y);
@@ -1336,7 +1336,7 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
     *(u16*)(obj + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), r, *(s32*)(obj + 0x20));
     if (*(u16*)(obj + 0x24) == 0x81) {
         if (kind != 0x5342414c) {
-            fn_8029E9EC_sub(at, r, 0x9d);
+            WaveRetileAt(at, r, 0x9d);
             if (r >= 8) {
                 Actor_CreateByID(fn_801F856C(), 0x4b4d5249, r, at, 0, -1, -1);
             } else {
