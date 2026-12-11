@@ -318,6 +318,3 @@ extern "C" void fn_8033F0E8(u8* this_) {
     }
 }
 
-extern "C" void fn_8033F224(void) {
-}
-
