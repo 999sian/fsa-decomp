@@ -44,7 +44,7 @@ extern const char lbl_80468494[];
 // Arrows fired by each player. Retail keeps this at the start of the TU's .bss (before the
 // __sinit chain records), as a static would; arrw.cpp references it cross-TU, so the unit
 // can't link while static (a plain global is a common symbol under -common on).
-static s32 sShotCounts__4Syky[4];
+static s32 gShotCounts[4];
 extern u8 lbl_8053ABB8[4];
 struct SykyVT { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual u8 v11(); virtual u8 v12(); };
 extern void* lbl_8053AF10;
@@ -130,7 +130,7 @@ extern "C" void fn_8019E37C(u8* p) {
                     s32 idx = fn_8022F340(i);
                     ((SykyAfState*)lbl_8053AF10)->flags |= (u8)(1 << idx);
                     s32 off = idx + 0x28;
-                    s32 n = sShotCounts__4Syky[idx];
+                    s32 n = gShotCounts[idx];
                     ((u8*)lbl_8053AF10)[off] = (u8)(10 - n);
                 }
             }
@@ -546,7 +546,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    }
    count=0;
    for(int i=0;i<4;i++){
-     if(sShotCounts__4Syky[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
+     if(gShotCounts[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
      if(lbl_8053ABB8[i]==1 || fn_8022F514(i))count++;
    }
    if(count>=4){
@@ -561,7 +561,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }
    if((*(s32*)(p+0x258))==0){
-     count=0;for(int i=0;i<4;i++)if(sShotCounts__4Syky[i]>=5||fn_8022F514(i))count++;
+     count=0;for(int i=0;i<4;i++)if(gShotCounts[i]>=5||fn_8022F514(i))count++;
      if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(lbl_8053AF80,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){
@@ -717,13 +717,13 @@ extern "C" void fn_801A033C(u8* p) {
     switch (*(s32*)(p + 0x268)) {
     case 0:
         lbl_8053ABB8[0] = 0;
-        sShotCounts__4Syky[0] = 0;
+        gShotCounts[0] = 0;
         lbl_8053ABB8[1] = 0;
-        sShotCounts__4Syky[1] = 0;
+        gShotCounts[1] = 0;
         lbl_8053ABB8[2] = 0;
-        sShotCounts__4Syky[2] = 0;
+        gShotCounts[2] = 0;
         lbl_8053ABB8[3] = 0;
-        sShotCounts__4Syky[3] = 0;
+        gShotCounts[3] = 0;
         *(s32*)(p + 0xb0) = 0xa040004;
         if (((SykyVT*)p)->v11()) {
             *(s32*)(p + 0x230) = 6;
