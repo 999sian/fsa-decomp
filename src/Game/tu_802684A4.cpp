@@ -1562,7 +1562,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
         off.z = o->z;
         v.add(off);
         u16 t = fn_8022461C(&v, *(s32*)(*(u8**)(p + 4) + 0x3b4));
-        if (t != 0 && t != 2 && t == 0x50) {
+        if (t == 0 || t == 2 || t == 0x50) {
             ok = true;
         } else {
             ok = false;
@@ -1576,7 +1576,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
         void* id;
         u8* a = *(u8**)(p + 4);
         id = (void*)*(s32*)(a + 0x3dc);
-        id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((param + 1) & 7) << 4) | (((s32)id & 3) << 2), -1, -1);
+        id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((s32)id & 3) << 2) | (((param + 1) & 7) << 4), -1, -1);
         if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
             if (fn_801F666C(fn_801F856C(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
@@ -1665,6 +1665,15 @@ extern "C" void fn_8026F000(u8* p) {
     } else {
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     }
+}
+static inline bool isLandingHit(u16 t) {
+    if (t != 0 && t != 2) {
+        if (t == 0x50) {
+            return true;
+        }
+        return false;
+    }
+    return false;
 }
 #pragma opt_propagation off
 extern "C" void fn_8026F1C4(u8* p) {
@@ -1757,8 +1766,9 @@ extern "C" void fn_8026F54C(u8* p) {
     u8* pl = *(u8**)(p + 4);
     if (*(s32*)(pl + 0x3dc) == 3) {
         *(s32*)(p + 0xac) = 1;
-        if (fn_80250D30(*(void**)(p + 4))) {
-            if (*(s32*)(*(u8**)(p + 4) + 0x3dc) == *(s32*)(p + 0x1c) && fn_8024FF84() < 0) {
+        s32 dir;
+        bool ok;
+        if (fn_80250D30(*(void**)(p + 4)) && (dir = *(s32*)(*(u8**)(p + 4) + 0x3dc), *(s32*)(p + 0x1c) == dir) && ((s32 (*)(void*))fn_8024FF84)(*(void**)(p + 4)) < 0) {
             JGeometry::TVec3<f32> off;
             JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 8);
             u8* pl2 = *(u8**)(p + 4);
@@ -1768,34 +1778,30 @@ extern "C" void fn_8026F54C(u8* p) {
             off.z = src.z;
             pos += off;
             u16 r = fn_8022461C(&pos, *(s32*)(pl2 + 0x3b4));
-            bool ok;
-            if (r != 0 && r != 2) {
-                if (r == 0x50) {
-                    ok = true;
-                } else {
-                    ok = false;
-                }
+            if (r != 0 && r != 2 && r == 0x50) {
+                ok = true;
             } else {
                 ok = false;
             }
-            if (ok) {
-                void* act;
-                s32 idx;
-                u8* a;
-                cp = *(JGeometry::TVec3<f32>*)(p + 8);
-                cp.z = lbl_80540228;
-                a = *(u8**)(p + 4);
-                idx = *(s32*)(a + 0x3dc);
-                void* mgr = fn_801F856C();
-                act = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &cp, (idx & 3) << 2, -1, -1);
-                if (fn_8022461C(&cp, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                    if (fn_801F666C(fn_801F856C(), act)) {
-                        *(void**)(*(u8**)(p + 4) + 0xd94) = act;
-                    }
+        } else {
+            ok = false;
+        }
+        if (ok) {
+            void* act;
+            s32 idx;
+            u8* a;
+            cp = *(JGeometry::TVec3<f32>*)(p + 8);
+            cp.z = lbl_80540228;
+            a = *(u8**)(p + 4);
+            idx = *(s32*)(a + 0x3dc);
+            void* mgr = fn_801F856C();
+            act = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &cp, (idx & 3) << 2, -1, -1);
+            if (fn_8022461C(&cp, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
+                if (fn_801F666C(fn_801F856C(), act)) {
+                    *(void**)(*(u8**)(p + 4) + 0xd94) = act;
                 }
-                return;
             }
-            }
+            return;
         }
         p[*(s32*)(p + 0x1c) + 0x38] = 1;
     } else {
