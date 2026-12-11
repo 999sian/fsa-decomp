@@ -5815,8 +5815,6 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
     return p;
 }
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
 extern "C" u8 lbl_804AFB90[];
 extern "C" u8 lbl_80527E68[];
 extern "C" void __register_global_object(void* object, void* destructor, void* registration);
