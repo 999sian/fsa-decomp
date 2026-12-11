@@ -71,14 +71,15 @@ static inline bool isPlayerInArea(s32 area, s32 player) {
     return area == fn_8023DE58(player);
 }
 
+static inline Actor* getActor(s32 id) {
+    return (Actor*)fn_801F666C(fn_801F856C(), id);
+}
+
 static inline s32 findActorAt(s32 area, JGeometry::TVec3f* pos) {
     return fn_801CB434(area, &pos->x, 1);
 }
 
 extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
-    s32 id;
-    s32 area;
-    s32 kind;
     bool allSet = true;
 
     this_->entries[idx].m20 = 1;
@@ -90,14 +91,18 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     if (this_->m2A8 != 0 && (this_->m2A9 & (1 << idx))) {
         JGeometry::TVec3f vel;
         JGeometry::TVec3f v(this_->field_0C);
+        s32 id;
+        s32 area;
+        s32 kind;
         Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), this_->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        id = fn_801CB434(this_->field_04, (f32*)&v, 1);
-        if ((kind = this_->entries[idx].m08) >= 0 && kind < 4) {
+        id = findActorAt(this_->field_04, &v);
+        kind = this_->entries[idx].m08;
+        if (kind >= 0 && kind < 4) {
             area = this_->field_04;
             if (area == fn_8023DE58(kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
                 Actor* a = (Actor*)fn_801F666C(fn_801F856C(), id);
