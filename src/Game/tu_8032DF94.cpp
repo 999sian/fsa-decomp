@@ -119,6 +119,9 @@ extern "C" void fn_8032DF94(Actor* p) {
 }
 
 extern "C" f32 lbl_80541E54;
+static inline f32 bobHeight(f32 s) { return 4.0f * s + 24.0f; }
+extern "C" f32 lbl_80541E50;
+extern "C" f32 lbl_80541E48;
 extern "C" void fn_8032E3BC(Actor* p) {
     s32 i1c = 0;
     u16 s8 = 0;
@@ -170,10 +173,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
     }
     switch (*(s32*)((char*)p + 0x230)) {
     case 0: {
-        const f32 sine = sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin;
-        const f32 base = 24.0f;
-        const f32 amplitude = 4.0f;
-        fn_801F71A4((char*)p + 0x14, amplitude * sine + base, 0.3f, 1.0f);
+        fn_801F71A4((char*)p + 0x14, lbl_80541E54 * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x250) >> 5].sin + lbl_80541E50, lbl_80541E48, lbl_80541E44);
         {
             char* g = (char*)lbl_8053AAF8;
             u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -438,3 +438,4 @@ extern "C" Actor* fn_8032EEB8(Actor* p, s16 n) {
 
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JMath/JMath.h"
