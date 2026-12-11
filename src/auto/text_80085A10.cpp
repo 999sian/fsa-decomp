@@ -363,7 +363,7 @@ extern "C" s32 fn_800861C4(int param_1, u32 param_2) {
     }
     return result - param_2 + 1;
 }
-#pragma opt_loop_invariants reset
+#pragma opt_strength_reduction reset
 extern "C" void fn_800863C0(void* param_1) {
     extern u8 lbl_8053B770[8];
     s32 idx = fn_8008668C();
