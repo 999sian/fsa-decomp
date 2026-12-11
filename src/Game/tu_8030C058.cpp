@@ -162,11 +162,10 @@ extern "C" void fn_8030C4A0(u8* p, f32* in, u8 flag, f32* out) {
         f32 y2 = *(f32*)(p + 0x170);
         f32 w = (f32)(s32)rm->fbWidth;
         f32 h = (f32)(s32)rm->efbHeight;
-        f32 dy = y2 - y1;
-        f32 tx = in[0] * (x2 - x1) / w;
-        f32 ty = in[1] * dy / h;
-        out[0] = x1 + tx;
-        out[1] = y1 + ty;
+        f32 rx = x1 + in[0] * (x2 - x1) / w;
+        f32 ry = y1 + in[1] * (y2 - y1) / h;
+        out[0] = rx;
+        out[1] = ry;
         out[2] = 0.0f;
     }
 }
@@ -249,8 +248,9 @@ extern "C" void fn_8030C928(u8* self, f32* rect) {
     right = rect[2];
     bottom = rect[3];
     *(f32*)(self + 0x198) = right;
-    JGeometry::TVec3f v(rect[0], y, lbl_805416C8);
+    f32 x = rect[0];
     *(f32*)(self + 0x19c) = bottom;
+    JGeometry::TVec3f v(x, y, lbl_805416C8);
     u8* g;
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2360] = g[0x235c];
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2361] = g[0x235d];
