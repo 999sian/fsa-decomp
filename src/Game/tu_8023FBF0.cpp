@@ -1019,7 +1019,7 @@ s32 fn_80236630(s32);
 s32 fn_802366CC(s32);
 s32 fn_80236768(s32);
 s32 fn_8023FFC4(char* p) {
-    if ((u8)isLinkOwner(p)) {
+    if ((u8)isLinkOwner3(p)) {
         return fn_80236630(fn_8022EA0C(S32(p, 0x4)));
     }
     if (U8(p, 0xbe8)) {
@@ -1096,13 +1096,7 @@ BOOL fn_80240670(char* p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        s32 v;
-        if (S32(p, 0xd60) >= 0) {
-            v = fn_80234004(S32(p, 0xd60));
-        } else {
-            v = S32(p, 0x1224);
-        }
-        return v != linkRankOwner(p);
+        return linkRankOwner(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
