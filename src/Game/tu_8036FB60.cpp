@@ -66,7 +66,7 @@ extern const float lbl_80542E00;
 extern const float lbl_80542E04;
 extern const float lbl_80542E08;
 extern const float lbl_80542DC4;
-extern float lbl_80542DCC;
+extern const float lbl_80542DCC;
 extern "C" void* fn_801F856C(void);
 extern "C" int Actor_CreateByID(void* mgr, unsigned int name, unsigned int id, void* pos, unsigned int arg5, int arg6, int arg7);
 void operator delete(void* p);
@@ -357,12 +357,13 @@ extern "C" void fn_803705A0(char* self)
         *(float*)(self + 0x328) -= lbl_80542E04;
         if (*(float*)(self + 0x328) <= lbl_80542E08) {
             *(float*)(self + 0x328) = lbl_80542E08;
-            int n = (*(int*)(self + 0x23c) <= 0xb4) + 2;
+            int n = *(int*)(self + 0x23c) <= 0xb4 ? 3 : 2;
+            f32 zero = lbl_80542DC4;
             pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
-            off.x = lbl_80542DC4;
+            off.x = zero;
             off.y = lbl_80542DCC;
-            off.z = lbl_80542DC4;
-            pos.sub(off);
+            off.z = zero;
+            pos -= off;
             v = pos;
             Actor_CreateByID(fn_801F856C(), 0x52555059, *(unsigned int*)(self + 4), &v, 0x30000 | (unsigned char)n, -1, -1);
             *(int*)(self + 0x240) = 30;
@@ -1011,28 +1012,26 @@ extern "C" const char lbl_80474ED0[];
 extern "C" const f32 lbl_80542E38;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_80372400(char* self) {
+    struct Tbl {
+        s32 ids[0x27];
+        char name0[0x14];
+        char name1[1];
+    };
     Vec saved;
     s32 i;
-    char* vp;
-    char* sp;
-    s32* ids = (s32*)lbl_80474ED0;
-    const char* tbl = lbl_80474ED0;
+    const Tbl* tbl = (const Tbl*)lbl_80474ED0;
 
     if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) == 0) {
         JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
-        vp = self;
-        sp = self;
         for (i = 0; i < 4; i++) {
-            *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)(vp + 0x294);
-            fn_801F06F0(self, tbl + 0x9c, *(s32*)(sp + 0x350) + ids[*(s32*)(self + 0x364)], 0, 7, lbl_80542E38, lbl_80542E38);
-            vp += 0xc;
-            sp += 4;
+            JGeometry::setTVec3f((f32*)(self + 0x294 + i * 0xc), (f32*)(self + 0xc));
+            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
         }
         if (*(u8*)(self + 0x399) == 0) {
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
         } else {
             JGeometry::setTVec3f((f32*)(self + 0x324), (f32*)(self + 0xc));
-            fn_801F06F0(self, tbl + 0xb0, *(s32*)(self + 0x368) + *(s32*)(self + 0x370), 0, 7, lbl_80542E38, lbl_80542E38);
+            fn_801F06F0(self, tbl->name1, *(s32*)(self + 0x368) + *(s32*)(self + 0x370), 0, 7, 1.0f, 1.0f);
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
         }
     }
