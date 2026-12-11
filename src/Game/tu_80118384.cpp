@@ -78,31 +78,46 @@ extern "C" void fn_80118384(u8* self)
     self[0] = 0;
 }
 
+#define SCREENFADE_CLASS
+// Full-screen fade, drawn with mPicture (fn_801194C4) and stepped by fn_80119628.
+class ScreenFade {
+public:
+    ScreenFade()
+        : m_00(0), m_01(0), m_02(0), m_08(0), m_0c(0), m_10(0), mAlpha(0.0f), mAlphaStep(0.0f), m_1c(0), m_20(0),
+          m_24(0), m_28(0), mPicture(0) {}
+    ~ScreenFade() {
+        if (mPicture != 0) {
+            delete mPicture;
+        }
+        mPicture = 0;
+    }
+
+    static ScreenFade* getInstance();
+    static ScreenFade* instance() {
+        static ScreenFade sInstance;
+        return &sInstance;
+    }
+
+    /* 0x00 */ u8 m_00;
+    /* 0x01 */ u8 m_01;
+    /* 0x02 */ u8 m_02;
+    /* 0x04 */ s32 m_04;
+    /* 0x08 */ s32 m_08;
+    /* 0x0c */ s32 m_0c;
+    /* 0x10 */ s32 m_10;
+    /* 0x14 */ f32 mAlpha;
+    /* 0x18 */ f32 mAlphaStep;
+    /* 0x1c */ s32 m_1c;
+    /* 0x20 */ s32 m_20;
+    /* 0x24 */ s32 m_24;
+    /* 0x28 */ s32 m_28;
+    /* 0x2c */ J2DPicture* mPicture;
+};
+
 extern "C" void fn_801183BC(u8* self)
 {
-    extern s8 lbl_8053AA91;
-    extern u8 lbl_804BC504[];
-    extern u8 lbl_804BC4F8[];
-    extern f32 lbl_8053C798;
     self[1] = 0;
-    if (lbl_8053AA91 == 0) {
-        lbl_804BC504[0] = 0;
-        lbl_804BC504[1] = 0;
-        lbl_804BC504[2] = 0;
-        *(u32*)(lbl_804BC504 + 0x8) = 0;
-        *(u32*)(lbl_804BC504 + 0xc) = 0;
-        *(u32*)(lbl_804BC504 + 0x10) = 0;
-        *(f32*)(lbl_804BC504 + 0x14) = lbl_8053C798;
-        *(f32*)(lbl_804BC504 + 0x18) = lbl_8053C798;
-        *(u32*)(lbl_804BC504 + 0x1c) = 0;
-        *(u32*)(lbl_804BC504 + 0x20) = 0;
-        *(u32*)(lbl_804BC504 + 0x24) = 0;
-        *(u32*)(lbl_804BC504 + 0x28) = 0;
-        *(u32*)(lbl_804BC504 + 0x2c) = 0;
-        __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
-        lbl_8053AA91 = 1;
-    }
-    lbl_804BC504[1] = 0;
+    ScreenFade::instance()->m_01 = 0;
 }
 
 extern "C" void fn_80118454(u8* self)
