@@ -109,6 +109,23 @@ extern "C" void fn_8035C940(char* p) {
 extern const f32 lbl_80542934;
 extern const u32 lbl_804727A4[];
 f32 JMAFastVECMag(const Vec* v);
+
+#define MOVE_TOWARD
+static inline void moveToward(char* p, JGeometry::TVec3<f32> target) {
+    Vec d;
+    d.x = target.x - *(f32*)(p + 0xc);
+    d.y = target.y - *(f32*)(p + 0x10);
+    d.z = lbl_80542930;
+    f32 mag = JMAFastVECMag(&d);
+    *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + d.x * *(f32*)(p + 0x254) / mag;
+    *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + d.y * *(f32*)(p + 0x254) / mag;
+}
+
+static inline JGeometry::TVec3<f32> getOrbitPos(const Unk8035CD00* p) {
+    return JGeometry::TVec3<f32>(p->m258 * JMASCos(p->m260) + p->m264,
+        p->m25C * JMASSin(p->m260) + p->m268, p->m14);
+}
+
 extern "C" void fn_8035CAF8(char* p)
 {
     if (*(u32*)(p + 0x274) != 0) {
