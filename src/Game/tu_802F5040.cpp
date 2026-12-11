@@ -320,38 +320,59 @@ extern u8 lbl_80506DB8[];
 extern u8 lbl_80506DC8[];
 extern u8 lbl_80506DD8[];
 extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
-    if (((data[2] >> 2) & 7) != 0) {
-        u32 kind = (data[3] >> 4) & 0xf;
-        if (kind == 5 || kind == 0xe) {
-            u32* s = (u32*)data - 1;
-            u32* d = *(u32**)(this_ + idx * 4 + 0x11c) - 1;
-            s32 n = 13;
-            do {
-                d[1] = s[1];
-                d[2] = s[2];
-                s += 2;
-                d += 2;
-            } while (--n != 0);
-            if (((data[2] >> 6) & 3) == 2) {
-                this_[idx + 0x134] = (data[5] >> 7) & 1;
-            } else if (((data[2] >> 6) & 3) == 3) {
-                this_[idx + 0x130] = (data[4] >> 5) & 3;
+    struct Blk { u32 w[26]; };
+    struct Obj {
+        u8 pad[0x11c];
+        Blk* blk[4];
+        u8 b12c[4];
+        u8 b130[4];
+        u8 b134[4];
+    };
+    struct Hdr {
+        u8 pad0[2];
+        u8 mode : 2;
+        u8 pad2 : 1;
+        u8 cnt : 3;
+        u8 pad2b : 2;
+        u8 kind : 4;
+        u8 pad3 : 4;
+        u8 pad4 : 1;
+        u8 v4 : 2;
+        u8 pad4b : 5;
+        u8 v5 : 1;
+        u8 pad5 : 7;
+        u8 b6;
+        u8 hi : 4;
+        u8 lo : 4;
+    };
+    s32 i;
+    u8 c;
+    u8 b;
+    u8 a;
+    Hdr* h = (Hdr*)data;
+    Obj* o = (Obj*)this_;
+    if (h->cnt != 0) {
+        if (h->kind == 5 || h->kind == 0xe) {
+            *o->blk[idx] = *(Blk*)h;
+            if (h->mode == 2) {
+                o->b134[idx] = h->v5;
+            } else if (h->mode == 3) {
+                o->b130[idx] = h->v4;
             }
-            if (((data[2] >> 6) & 1) != 0) {
-                u32* dd = (u32*)lbl_80506DD8;
-                u8* c = lbl_80506DC8 + idx * 4;
-                u8* b = lbl_80506DB8 + idx * 4;
-                u8* a = lbl_80506DA8 + idx * 4;
-                for (s32 i = 0; i < 4; i++) {
-                    a[i] = (data[6] >> (i * 2)) & 3;
-                    b[i] = ((data[7] >> 4) >> i) & 1;
-                    c[i] = ((data[7] & 0xf) >> i) & 1;
-                    dd[idx] = fn_8022EA0C(idx);
+            if (h->mode & 1) {
+                for (i = 0; i < 4; i++) {
+                    a = (h->b6 >> (i * 2)) & 3;
+                    b = (h->hi >> i) & 1;
+                    c = (h->lo >> i) & 1;
+                    (lbl_80506DA8 + (idx << 2))[i] = a;
+                    (lbl_80506DB8 + (idx << 2))[i] = b;
+                    (lbl_80506DC8 + (idx << 2))[i] = c;
+                    *(s32*)(lbl_80506DD8 + (idx << 2)) = fn_8022EA0C(idx);
                 }
             }
         }
-        this_[idx + 0x12c] = 1;
-        fn_803068D0(*(void**)(this_ + idx * 4 + 0x11c));
+        o->b12c[idx] = 1;
+        fn_803068D0(o->blk[idx]);
     }
 }
 
@@ -489,32 +510,27 @@ extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx) {
     return (u8)ret;
 }
 
-extern "C" f32 fn_802F5E9C(u8* this_, f32* pos) {
-    f32 z = pos[2];
+extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
+    f32 z = src[2];
     if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 lo_x;
-        f32 x = pos[0];
-        lo_x = *(f32*)(this_ + 0x2368);
-        if (x >= lo_x && x < lbl_80541510 * (f32)*(s32*)(this_ + 0x2380) + lo_x) {
-            f32 lo_y;
-            f32 y = pos[1];
-            lo_y = *(f32*)(this_ + 0x236c);
-            if (y >= lo_y && y < lbl_80541510 * (f32)*(s32*)(this_ + 0x2384) + lo_y) {
-                f32 scale = lbl_80541514;
-                s32 ix = (s32)((x - lo_x) * scale);
-                s32 iy = (s32)((y - lo_y) * scale);
-                f32 fx = scale * ((x - lo_x) - lbl_80541510 * (f32)ix);
-                f32 fy = scale * ((y - lo_y) - lbl_80541510 * (f32)iy);
-                u8* p = this_ + *(s32*)(this_ + 0x2388) * 4;
-                u8* tbl = *(u8**)(p + 0x100);
-                u8* cell = tbl + iy * 0x30c + ix * 0xc;
-                f32 a = *(f32*)(cell + 0x8);
-                f32 b = *(f32*)(cell + 0x14);
-                f32 c = *(f32*)(cell + 0x314);
-                f32 d = *(f32*)(cell + 0x320);
-                f32 r0 = a * (lbl_80541518 - fx) + b * fx;
-                f32 r1 = c * (lbl_80541518 - fx) + d * fx;
-                z = z + (r0 * (lbl_80541518 - fy) + r1 * fy);
+        f32 loX; f32 x;
+        x = src[0]; loX = *(f32*)(this_ + 0x2368);
+        if (x >= loX && x < loX + lbl_80541510 * (f32)*(s32*)(this_ + 0x2380)) {
+            f32 loY; f32 y;
+            y = src[1]; loY = *(f32*)(this_ + 0x236c);
+            if (y >= loY && y < loY + lbl_80541510 * (f32)*(s32*)(this_ + 0x2384)) {
+                f32 dx = x - loX;
+                f32 dy = y - loY;
+                int ix; int iy;
+                ix = (s32)(0.125f * dx);
+                iy = (s32)(0.125f * dy);
+                u8* table = this_;
+                table += *(s32*)(this_ + 0x2388) * 4;
+                Vec (*grid)[65] = *(Vec(**)[65])(table + 0x100);
+                u8* cell = (u8*)&grid[iy][ix];
+                f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
+                f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
+                z += (1.0f - fy) * (*(f32*)(cell + 8) * (1.0f - fx) + *(f32*)(cell + 0x14) * fx) + fy * ((1.0f - fx) * *(f32*)(cell + 0x314) + fx * *(f32*)(cell + 0x320));
             }
         }
     }
@@ -1492,22 +1508,22 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
+static inline void swapNibbles(u8* dst, u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        dst[i] = (src[i] << 4) | (src[i] >> 4);
+    }
+}
+
 extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 size) {
-    u8* base;
-    u8* s;
-    u8* d;
-    u32 i;
     u32 len;
-    s32 n;
-    u8* self = this_;
+    u8* base;
+    u32 i;
     if (size == 0) {
         s32 r;
         if (JKRDecomp::checkCompressed(src)) {
             r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
-            void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-            void** vt = *(void***)obj;
-            r = ((s32 (*)(void*, u8*))vt[12])(obj, src);
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
         }
         if (r < 0) {
             len = 0x8000;
@@ -1517,37 +1533,16 @@ extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 siz
     } else {
         len = size;
     }
-    dst += *(u32*)(self + idx * 4 + 0x88);
+    dst += ((u32*)(this_ + 0x88))[idx];
     if (JKRDecomp::checkCompressed(src)) {
-        JKRDecomp::decode(src, *(u8**)(self + 0xf8), 0x8000, 0);
-        base = *(u8**)(self + 0xf8);
+        JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        base = *(u8**)(this_ + 0xf8);
     } else {
         base = src;
     }
     base += a;
-    i = 0;
-    if (len != 0) {
-        if (len > 8) {
-            for (n = len - 8; n > 0; n -= 8) {
-                s = base + i;
-                d = dst + i;
-                d[0] = (s[0] >> 4) | (s[0] << 4);
-                d[1] = (s[1] >> 4) | (s[1] << 4);
-                d[2] = (s[2] >> 4) | (s[2] << 4);
-                d[3] = (s[3] >> 4) | (s[3] << 4);
-                d[4] = (s[4] >> 4) | (s[4] << 4);
-                d[5] = (s[5] >> 4) | (s[5] << 4);
-                d[6] = (s[6] >> 4) | (s[6] << 4);
-                d[7] = (s[7] >> 4) | (s[7] << 4);
-                i += 8;
-            }
-        }
-        s = base + i;
-        d = dst + i;
-        for (n = len - i; n > 0; n--) {
-            u8 b = *s++;
-            *d++ = (b >> 4) | (b << 4);
-        }
+    for (i = 0; i < len; i++) {
+        dst[i] = ((base[i] & 0xf) << 4) | (base[i] >> 4);
     }
     DCFlushRange(dst, len);
 }
@@ -1614,21 +1609,20 @@ extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, u8* src, u32 a, s32 idx, u32 d
         d[i / 2] = value;
     }
 }
-#pragma opt_propagation reset
+#pragma opt_propagation off
 extern "C" void fn_802F9BE8(u8* param_1, u8* param_2, s32 param_3, u32 param_4, u32 param_5)
 {
   u32 size;
-  s32 sz;
   u8* buf;
   u8* p;
   u32 i;
 
   if (param_5 == 0) {
+    s32 sz;
     if (checkCompressed__9JKRDecompFPUc(param_2) != 0) {
-      sz = ((u32)param_2[4] << 24) | ((u32)param_2[5] << 16) | ((u32)param_2[6] << 8) | (u32)param_2[7];
+      sz = (param_2[4] << 24) | (param_2[5] << 16) | (param_2[6] << 8) | param_2[7];
     } else {
-      void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-      sz = ((s32 (*)(void*, u8*))(*(void***)obj)[12])(obj, param_2);
+      sz = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(param_2);
     }
     if (sz < 0) {
       size = 0x2000;
@@ -1646,11 +1640,11 @@ extern "C" void fn_802F9BE8(u8* param_1, u8* param_2, s32 param_3, u32 param_4, 
   }
   p = buf + param_3;
   for (i = param_4; i < size; i += 2) {
-    (*(u16**)(param_1 + 0x24))[i >> 1] = ((p + i)[1] << 8) | (p + i)[0];
+    u8* q = p + i;
+    (*(u16**)(param_1 + 0x24))[i >> 1] = (q[1] << 8) | q[0];
   }
 }
-
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
     u8* base;
     int i;
@@ -2846,38 +2840,20 @@ extern "C" void fn_802FF3B0(u8* this_) {
 }
 
 extern "C" void fn_802FF3F0(u8* this_) {
+    struct R { s32 v[4]; };
     s32 i;
     u8* p;
     u8* e;
-    u8* mgr;
-    u8* video;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    volatile Tu802F5040Rect rect;
     if (this_[0x248] != 0 && *(u32*)(this_ + 0x254) != 0) {
-        s32 v = *(s32*)(this_ + 0x24c);
-        mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        *(s32*)(mgr + 0x144) = v;
-        *(s32*)(mgr + 0x148) = *(s32*)(this_ + 0x250);
-        *(s32*)(mgr + 0x14c) = *(s32*)(this_ + 0x254);
-        *(s32*)(mgr + 0x150) = *(s32*)(this_ + 0x258);
+        *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = *(R*)(this_ + 0x24c);
     } else {
-        video = *(u8**)((u8*)sManager__8JUTVideo + 4);
-        mgr = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        d = *(u16*)(video + 6);
-        c = *(u16*)(video + 4);
-        a = 0;
-        b = 0;
-        rect.m00 = a;
-        rect.m04 = b;
-        rect.m08 = c;
-        rect.m0c = d;
-        *(s32*)(mgr + 0x144) = a;
-        *(s32*)(mgr + 0x148) = b;
-        *(s32*)(mgr + 0x14c) = c;
-        *(s32*)(mgr + 0x150) = d;
+        u8* video = *(u8**)((u8*)sManager__8JUTVideo + 4);
+        R rect;
+        rect.v[0] = 0;
+        rect.v[1] = 0;
+        rect.v[2] = *(u16*)(video + 4);
+        rect.v[3] = *(u16*)(video + 6);
+        *(R*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x144) = rect;
     }
     fn_802FC80C(this_);
     p = this_;
