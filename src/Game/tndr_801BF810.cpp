@@ -420,10 +420,16 @@ extern "C" void fn_801BFD08(char* this_) {
     }
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
-        tndrAddMax((f32*)(this_ + 0x14), lbl_8053ED40, lbl_8053ED44);
+        *(f32*)(this_ + 0x14) += 0.4f;
+        if (*(f32*)(this_ + 0x14) > 18.0f) {
+            *(f32*)(this_ + 0x14) = 18.0f;
+        }
         break;
     case 6:
-        tndrSubMin((f32*)(this_ + 0x14), lbl_8053ED48, lbl_8053ED30);
+        *(f32*)(this_ + 0x14) -= 0.2f;
+        if (*(f32*)(this_ + 0x14) < 1.0f) {
+            *(f32*)(this_ + 0x14) = 1.0f;
+        }
         break;
     default:
         break;
