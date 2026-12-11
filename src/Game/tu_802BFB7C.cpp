@@ -300,45 +300,36 @@ extern "C" void fn_802C0278(char* p) {
 extern "C" u8 fn_801F2740(void* a, s32 b);
 extern "C" s32 fn_80230CFC(s32 a);
 extern "C" void fn_802C0570(char* p) {
-    Vec2f xy;
-    f32 z;
-    s32 mode;
-    s32 ix;
-    s32 iy;
-    u8 flag;
-    u8 bit;
-    s32 i;
-
-    *(f32*)(p + 0x60) = lbl_80540C48;
-    *(f32*)(p + 0x64) = lbl_80540C48;
-    *(f32*)(p + 0x68) = lbl_80540C4C;
-    *(f32*)(p + 0x6c) = lbl_80540C4C;
-    xy = *(Vec2f*)(p + 0xc);
-    z = *(f32*)(p + 0x14);
-    flag = fn_801F2740(p, -1);
+    s32 room;
+    *(f32*)(p + 0x60) = -7.0f;
+    *(f32*)(p + 0x64) = -7.0f;
+    *(f32*)(p + 0x68) = 7.0f;
+    *(f32*)(p + 0x6c) = 7.0f;
+    JGeometry::TVec3<f32> saved(*(JGeometry::TVec3<f32>*)(p + 0xc));
+    u8 flag = fn_801F2740(p, -1);
     if (flag) {
-        bit = 1;
-        for (i = 0; i < 4; i++, bit <<= 1) {
+        u8 bit = 1;
+        for (s32 i = 0; i < 4; i++, bit <<= 1) {
             if (flag & bit) {
-                Vec3f vec = *(Vec3f*)fn_8023E724(i);
-                ix = (s32)__fabsf(((Vec3f*)(p + 0xc))->x - vec.x);
-                iy = (s32)__fabsf(((Vec3f*)(p + 0xc))->y - vec.y);
-                mode = fn_80230CFC(i);
-                if (ix >= 0 && ix <= 15) {
-                    if (mode == 1) {
-                        if (((Vec3f*)(p + 0xc))->x > vec.x) {
-                            ((Vec3f*)(p + 0xc))->x = ((Vec3f*)(p + 0xc))->x + (f32)((15 - ix) >> 1);
-                        } else {
-                            ((Vec3f*)(p + 0xc))->x = ((Vec3f*)(p + 0xc))->x - (f32)((15 - ix) >> 1);
-                        }
+                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
+                s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
+                s32 mode = fn_80230CFC(i);
+                if ((ix >= 0 && ix <= 15 && mode == 0) || mode == 1) {
+                    if (*(f32*)(p + 0xc) > vec.x) {
+                        *(f32*)(p + 0xc) += (f32)((15 - ix) >> 1);
+                    } else {
+                        *(f32*)(p + 0xc) -= (f32)((15 - ix) >> 1);
                     }
                 }
-                if (iy >= 0 && iy <= 15) {
-                    if (mode == 2) {
-                        if (((Vec3f*)(p + 0xc))->y > vec.y) {
-                            ((Vec3f*)(p + 0xc))->y = ((Vec3f*)(p + 0xc))->y + (f32)((15 - iy) >> 1);
+                room = *(s32*)(p + 4);
+                u8* mgr = fn_802D6A9C();
+                if (mgr[room + 0x131df] == 0) {
+                    if ((iy >= 0 && iy <= 15 && mode == 3) || mode == 2) {
+                        if (*(f32*)(p + 0x10) > vec.y) {
+                            *(f32*)(p + 0x10) += (f32)((15 - iy) >> 1);
                         } else {
-                            ((Vec3f*)(p + 0xc))->y = ((Vec3f*)(p + 0xc))->y - (f32)((15 - iy) >> 1);
+                            *(f32*)(p + 0x10) -= (f32)((15 - iy) >> 1);
                         }
                     }
                 }
@@ -347,14 +338,13 @@ extern "C" void fn_802C0570(char* p) {
     }
     if (flag) {
         if (fn_801F2618(p, 0, 0) == 1) {
-            *(Vec2f*)(p + 0xc) = xy;
-            *(f32*)(p + 0x14) = z;
-            *(f32*)(p + 0x60) = lbl_80540C50;
-            *(f32*)(p + 0x64) = lbl_80540C50;
-            *(f32*)(p + 0x68) = lbl_80540C54;
-            *(f32*)(p + 0x6c) = lbl_80540C54;
+            *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
         }
     }
+    *(f32*)(p + 0x60) = -8.0f;
+    *(f32*)(p + 0x64) = -8.0f;
+    *(f32*)(p + 0x68) = 8.0f;
+    *(f32*)(p + 0x6c) = 8.0f;
 }
 
 extern "C" f32 lbl_80540C60;
