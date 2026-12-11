@@ -68,29 +68,22 @@ extern "C" void fn_80343B48(char* this_) {
     DrawRec rec;
     rec.b1d = -1;
     rec.b1c = 1;
-    if (*(s32*)(this_ + 0x274) == 2) {
+    if (I7(this_, 0x274) == 2) {
         rec.b20 = 0;
-        if (*(s32*)(this_ + 0x230) != 0) {
-            f32 zero = lbl_80542350;
-            char* p = this_;
-            for (s32 i = 0; i < 7; i++) {
-                Tu80343Vec3 a = *(Tu80343Vec3*)(p + 0x2a4);
-                Tu80343Vec3 b = *(Tu80343Vec3*)(this_ + 0x2a4);
-                Tu80343Vec3 sum;
-                sum.x = a.x + b.x;
-                sum.y = a.y + b.y;
-                sum.z = a.z + b.z;
-                *(Tu80343Vec3*)(this_ + 0xc) = sum;
-                if (*(f32*)(this_ + 0x14) <= zero) {
-                    *(f32*)(this_ + 0x14) = lbl_80542354;
-                }
-                fn_801F06F0(this_, lbl_80471FE0, *(s32*)(this_ + 0x240) + *(s32*)(this_ + 0x254) + 0x1cc, &rec, 1, lbl_80542358, lbl_80542358);
-                p += 0xc;
+    }
+    if (I7(this_, 0x230) != 0) {
+        for (s32 i = 0; i < 7; i++) {
+            if (i > 0) {
+                V7(this_, 0xc) = V7(this_ + i * 12, 0x2a4) + V7(this_, 0x2a4);
             }
-            *(Tu80343Vec3*)(this_ + 0xc) = *(Tu80343Vec3*)(this_ + 0x2a4);
-            if (*(s32*)(this_ + 0x274) == 2 && *(f32*)(this_ + 0x14) <= zero) {
-                *(f32*)(this_ + 0x14) = lbl_80542354;
+            if (F7(this_, 0x14) <= 0.0f) {
+                F7(this_, 0x14) = lbl_80542354;
             }
+            fn_801F06F0(this_, lbl_80471FE0, 0x1cc + I7(this_, 0x240) + I7(this_, 0x254), &rec, 1, 1.0f, 1.0f);
+        }
+        V7(this_, 0xc) = V7(this_, 0x2a4);
+        if (I7(this_, 0x274) == 2 && F7(this_, 0x14) <= 0.0f) {
+            F7(this_, 0x14) = lbl_80542354;
         }
     }
 }
