@@ -252,5 +252,4 @@ extern "C" void* fn_80443760(void* this_) {
     return this_;
 }
 
-void __sinit_tu_804432DC_cpp(void) {}
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
