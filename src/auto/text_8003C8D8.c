@@ -135,7 +135,28 @@ extern "C" const f32 lbl_8053B2C8;
 extern "C" const f32 lbl_8053B2D4;
 extern "C" const f32 lbl_8053B2E8;
 extern "C" int __float_epsilon[];
-#pragma opt_common_subs off
+// JGeometry::TUtilf::clamp and JAUAudience_::calcVolume_ (JAUAudience.h's headers redeclare
+// the mtx functions this file uses with untyped pointers, so they can't be included here)
+static inline f32 clampf(f32 cur, f32 min, f32 max) {
+    if (cur < min) {
+        return min;
+    }
+    if (cur > max) {
+        return max;
+    }
+    return cur;
+}
+
+static inline f32 calcVolume(const char* p, f32 dist) {
+    if (dist > *(f32*)(p + 0x4)) {
+        return *(f32*)(p + 0xc);
+    }
+    if (dist < *(f32*)(p + 0x8)) {
+        return 1.0f;
+    }
+    return clampf(1.0f + *(f32*)(p + 0x44) * (dist - *(f32*)(p + 0x8)), 0.0f, 1.0f);
+}
+
 extern "C" void fn_8003CBC8(char* p, JASSoundParams* out, char* obj, int index) {
     struct VObj {
         virtual void v00();
@@ -356,6 +377,11 @@ extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 par
         s16 a;
         s16 b;
     };
+    struct Vec3 {
+        f32 x;
+        f32 y;
+        f32 z;
+    };
     s32 i;
     char* m;
     void** q;
@@ -376,9 +402,7 @@ extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 par
         *obj = lbl_80495518;
         __construct_array(p + 0x1c, fn_8003B0B0, 0, 0x24, 1);
         *(s32*)(p + 0x10) = -1;
-        *(f32*)(p + 0x4) = param_2[0];
-        *(f32*)(p + 0x8) = param_2[1];
-        *(f32*)(p + 0xc) = param_2[2];
+        *(Vec3*)(p + 0x4) = *(Vec3*)param_2;
         if ((flags & 1) == 0) {
             *(f32*)(p + 0x1c) = lbl_8053B2CC;
             *(f32*)(p + 0x24) = lbl_8053B2CC;
@@ -406,7 +430,7 @@ extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 par
         m += 0x30;
     }
     if (sInstance__33JASGlobalInstance__12JAUSoundInfo != 0) {
-        key = *(u32*)param_3;
+        key = *param_3;
         pair.a = ((s16 (*)(void*, u32*))((void**)*(void**)sInstance__33JASGlobalInstance__12JAUSoundInfo)[2])(sInstance__33JASGlobalInstance__12JAUSoundInfo, &key);
         pair.b = -1;
         w = *(u32*)&pair;
