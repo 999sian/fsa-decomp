@@ -121,8 +121,9 @@ static inline void moveToward(char* p, JGeometry::TVec3<f32> target) {
 }
 
 static inline JGeometry::TVec3<f32> getOrbitPos(const Unk8035CD00* p) {
+    f32 z = p->m14;
     return JGeometry::TVec3<f32>(p->m258 * JMASCos(p->m260) + p->m264,
-        p->m25C * JMASSin(p->m260) + p->m268, p->m14);
+        p->m25C * JMASSin(p->m260) + p->m268, z);
 }
 
 extern "C" void fn_8035CAF8(char* p)
@@ -134,28 +135,17 @@ extern "C" void fn_8035CAF8(char* p)
         fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (fn_8035C15C(p, 10) == 1) {
-        Unk8035CD00* q = (Unk8035CD00*)p;
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
-        u16 idx = (u16)q->m260 >> 5;
-        f32 z = q->m14;
-        f32 y = q->m25C * sincosTable___5JMath[idx].sin + q->m268;
-        f32 x = q->m258 * sincosTable___5JMath[idx].cos + q->m264;
-        JGeometry::TVec3<f32> pos(x, y, z);
-        JGeometry::TVec3<f32> cur = pos;
-        Vec v;
-        v.x = cur.x - *(f32*)(p + 0xc);
-        v.y = cur.y - *(f32*)(p + 0x10);
-        v.z = lbl_80542930;
-        f32 mag = JMAFastVECMag(&v);
-        *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + v.x * *(f32*)(p + 0x254) / mag;
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + v.y * *(f32*)(p + 0x254) / mag;
-        if (fabs(*(f32*)(p + 0xc) - pos.x) + fabs(*(f32*)(p + 0x10) - pos.y) < lbl_80542934) {
-            *(f32*)(p + 0x254) = lbl_80542930;
-            *(f32*)(p + 0xc) = pos.x;
-            *(f32*)(p + 0x10) = pos.y;
-            *(s32*)(p + 0x234) = lbl_804727A4[*(u32*)(p + 0x90) & 7] + 0x50;
-            *(s32*)(p + 0x230) = 5;
-        }
+    }
+    Unk8035CD00* q = (Unk8035CD00*)p;
+    JGeometry::TVec3<f32> pos = getOrbitPos(q);
+    moveToward(p, pos);
+    if (fabs(*(f32*)(p + 0xc) - pos.x) + fabs(*(f32*)(p + 0x10) - pos.y) < lbl_80542934) {
+        *(f32*)(p + 0x254) = lbl_80542930;
+        *(f32*)(p + 0xc) = q->m258 * JMASCos(q->m260) + q->m264;
+        *(f32*)(p + 0x10) = q->m25C * JMASSin(q->m260) + q->m268;
+        *(s32*)(p + 0x234) = lbl_804727A4[*(u32*)(p + 0x90) & 7] + 0x50;
+        *(s32*)(p + 0x230) = 5;
     }
 }
 
