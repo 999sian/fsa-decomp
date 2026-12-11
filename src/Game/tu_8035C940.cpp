@@ -220,6 +220,7 @@ extern const f32 lbl_80542960;
 extern const f32 lbl_80542964;
 extern const s16 lbl_80472798[];
 
+#ifndef MOVE_TOWARD
 static inline void moveToward(char* p, JGeometry::TVec3<f32> target) {
     Vec d;
     d.x = target.x - *(f32*)(p + 0xc);
@@ -229,6 +230,7 @@ static inline void moveToward(char* p, JGeometry::TVec3<f32> target) {
     *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + d.x * *(f32*)(p + 0x254) / mag;
     *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + d.y * *(f32*)(p + 0x254) / mag;
 }
+#endif
 extern "C" void fn_8035CF50(Unk8035CD00* self) {
     char* p = (char*)self;
     s16 prev;
