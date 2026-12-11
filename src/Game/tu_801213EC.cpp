@@ -967,20 +967,10 @@ extern "C" void fn_80122E34(u8* self, f32* x, f32* y, s32* player) {
 
 extern "C" void fn_80122F6C(u8* self, f32* x, f32* y, s32* player) {
     f32 offset = lbl_8053C9B4;
-    f32 t;
-    f32 n;
-    union {
-        f64 d;
-        u32 w[2];
-    } u;
-
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    u.w[1] = (fn_8022E970(*player) - 1) ^ 0x80000000;
-    u.w[0] = 0x43300000;
-    n = (f32)(u.d - lbl_8053C9D0);
-    t = n * lbl_8053C9C4 - lbl_8053C9C4;
+    f32 t = 0.5f * (fn_8022E970(*player) - 1) - 0.5f;
     switch (fn_80230CFC(*player)) {
     case 0:
         *x = lbl_8053C9BC * t + offset;
