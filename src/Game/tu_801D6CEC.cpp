@@ -395,6 +395,12 @@ extern const f32 lbl_8053F188;
 
 struct Tu6CECVel { f32 x, y, z; };
 
+static inline void tu6cec_aim(JGeometry::TVec3<f32>& dir, const JGeometry::TVec3<f32>& origin, f32 speed) {
+    dir.sub(origin);
+    dir.normalize();
+    dir.scale(speed);
+}
+
 static inline void tu6cec_orbit(JGeometry::TVec3<f32>& out, const f32* center, f32 ox, f32 oy, s16 ang) {
     out.z = center[2];
     f32 cy = center[1];
@@ -468,20 +474,8 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
         if (id >= 0) {
             char* a = (char*)fn_801F666C(fn_801F856C(), id);
             if (a != 0) {
-                f32 center;
-                s16 ang = -(s16)(g->m54 + off);
                 JGeometry::TVec3<f32> d;
-                d.z = g->pos[2];
-                f32 radius = g->m5c;
-                f32 py = g->pos[1];
-                f32 px = g->pos[0];
-                center = 0.0f;
-                f32 cs = JMASSin(ang);
-                f32 sn = JMASCos(ang);
-                f32 x = px + (center * sn - radius * cs);
-                f32 y = py + (center * cs + radius * sn);
-                d.x = x;
-                d.y = y;
+                tu6cec_orbit(d, g->pos, 0.0f, g->m5c, -(s16)(g->m54 + off));
                 d.sub(*(JGeometry::TVec3<f32>*)g->pos);
                 d.normalize();
                 d.scale(lbl_8053F18C);
