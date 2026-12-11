@@ -1115,6 +1115,9 @@ void fn_80458658(void*, s32);
 void fn_802AC8AC(void*, s32);
 void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
 }
+extern u8 lbl_8050EC80[];
+extern void* lbl_8053AD68;
+extern void* lbl_8053ACA8;
 extern char* lbl_8053AAF0;
 extern char lbl_8050DB0C[];
 extern const f32 lbl_8053CD74;
