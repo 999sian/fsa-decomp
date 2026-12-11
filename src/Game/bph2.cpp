@@ -331,7 +331,7 @@ extern const f32 lbl_8053E130;
 extern const f32 lbl_8053E134;
 extern const f32 lbl_8053E138;
 extern const f32 lbl_8053E13C;
-extern f32 lbl_8053E140;
+extern const f32 lbl_8053E140;
 extern const f32 lbl_8053E144;
 extern const f32 lbl_8053E148;
 extern const f32 lbl_8053E14C;
