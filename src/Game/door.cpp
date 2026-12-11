@@ -188,11 +188,15 @@ static const u16 sClosedTiles6[4][6] = {
 static const s32 sBackX[4] = { 0, 0, -16, 16 };
 static const s32 sBackY[4] = { 16, -16, 0, 0 };
 
+// A position built in place by Actor_SetVec3_0x0.
+struct DoorPos : DoorVec3 {
+    DoorPos() {}
+    void* ptr() { return this; }
+};
+
 // Spawns a KMRI actor at (x, y) in the door's room.
 static inline void doorSmoke(char* p, f32 x, f32 y) {
-    DoorVec3 v;
-    Actor_SetVec3_0x0(&v, x, y, lbl_80540D04);
-    Actor_CreateByID(fn_801F856C(), 'KMRI', *(s32*)(p + 0x4), &v, 0, -1, -1);
+    Actor_CreateByID(fn_801F856C(), 'KMRI', *(s32*)(p + 0x4), Actor_SetVec3_0x0(DoorPos().ptr(), x, y, lbl_80540D04), 0, -1, -1);
 }
 
 // Spawns effect `id` at (x, y) in the door's room.
