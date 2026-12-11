@@ -210,6 +210,5 @@ extern "C" void fn_803744C4(u8* p) {
     *(s32*)(p + 0x250) = 0;
 }
 #pragma optimization_level 4
-extern "C" void fn_80374564(void) {
-}
+
 
