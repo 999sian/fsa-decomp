@@ -1119,11 +1119,9 @@ void fn_802924AC(char* p) {
             if ((u8)fn_80251AEC(p, 0x4b)) {
                 if (S32(p, 0xce4) >= 8) {
                     fn_803037D4(S32(p, 0x4), 0xd);
-                } else {
-                    return;
                 }
             }
-        } else {
+        } else if (U8(p, 0x3fc) < 0x5c) {
             F32(p, 0xc) = F32(p, 0xc) + lbl_80540638;
             U8(p, 0x3fc)++;
         }
