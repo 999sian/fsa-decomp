@@ -569,6 +569,7 @@ extern "C" s32 fn_80270A8C(void* playerObj) {
 }
 
 extern "C" {
+#pragma opt_lifetimes off
 BOOL fn_80270ABC(char* p) {
     u8 busy = U8(p, 0xce8);
     char* q = p;
