@@ -837,6 +837,10 @@ extern "C" void fn_802586CC(void) {
 }
 
 extern "C" u8 fn_80247594(void*, s32);
+static inline void advanceState(u8* p) {
+    U8(p, 0x3fa) += 1;
+    fn_80268B3C(p);
+}
 #pragma opt_propagation off
 extern "C" void fn_802586D0(u8* p) {
     u8 state = U8(p, 0x3fa);
@@ -870,11 +874,12 @@ extern "C" void fn_802586D0(u8* p) {
         s32 owner = S32(p, 0x4);
         flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
         flags = Actor_CreateByID(fn_801F856C(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
-        if (fn_801F666C(fn_801F856C(), flags) != 0) {
-            S32(p, 0xb3c) = flags;
-            U8(p, 0x3fa) += 1;
-            fn_80268B3C(p);
+        if (fn_801F666C(fn_801F856C(), flags) == 0) {
+            return;
         }
+        S32(p, 0xb3c) = flags;
+        U8(p, 0x3fa) += 1;
+        fn_80268B3C(p);
     }
 }
 #pragma opt_propagation reset
@@ -2889,7 +2894,6 @@ extern "C" s32 fn_80230CFC(s32);
 extern "C" s32 Player_GetLinkTargetIndex(void*);
 extern "C" const JGeometry::TVec3<f32> lbl_8046AF00[];
 extern "C" void fn_8025E79C(u8* p) {
-    JGeometry::TVec3<f32> d;
     fn_8027221C(p, 6);
     U8(p, 0x458) = 1;
     if (Player_IsLinked(p) && fn_802486A0(p) != 4) {
@@ -2911,11 +2915,14 @@ extern "C" void fn_8025E79C(u8* p) {
             S32(p, 0x3e8) = 2;
         }
     }
+    {
+        JGeometry::TVec3<f32> d;
+        d.set(lbl_8046AF00[S32(p, 0x3dc)]);
+        d += V3(p, 8);
+    }
     S32(p, 0xba8) = 0;
-    d.set(lbl_8046AF00[S32(p, 0x3dc)]);
-    d.add(V3(p, 8));
-    U8(p, 0x3fa) = 0;
     S32(p, 0xbac) = 0;
+    U8(p, 0x3fa) = 0;
 }
 
 
