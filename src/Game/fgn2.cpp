@@ -32,7 +32,7 @@ extern "C" void fn_8018A598(char* p, u8 v) { *(u8*)(p + 0x11c) = v; }
 extern "C" void fn_8018A5A0(char* p, s32 v) { *(s32*)(p + 0x98) = v; }
 extern "C" void fn_8018A5A8(char* p, u16 v) { *(u16*)(p + 0x94) = v; }
 extern "C" u8 fn_8018A5B0(char* p) { return *(u8*)(p + 0x11c); }
-extern "C" void fn_8018A5B8(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; }
+extern "C" f32* fn_8018A5B8(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_8018A5C8(char* p, u8 v) { *(u8*)(p + 0xbb) = v; }
 extern "C" void fn_8018A5D0(char* p) { *(u32*)(p + 0xf4) &= ~4; }
 extern "C" void fn_8018A5E0(char* p) { *(u32*)(p + 0xf4) |= 4; }
