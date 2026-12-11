@@ -1035,7 +1035,6 @@ extern "C" void fn_8026F54C(u8* p);
 extern "C" void fn_8026F388(u8* p);
 extern "C" void fn_8026F1C4(u8* p);
 extern "C" void fn_8026F000(u8* p);
-extern f32 lbl_8054025C;
 static inline void setHitAt_8026C350(u8* p, s32 off) { p[*(s32*)(p + 0x1c) + off] = 1; }
 static inline BOOL canGrab_8026C350(u8* p) {
     void* o = *(void**)(p + 4);
