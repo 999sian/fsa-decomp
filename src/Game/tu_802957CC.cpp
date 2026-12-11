@@ -852,7 +852,11 @@ static inline void housePushIncoming(char* self) {
     s32 i;
     for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
         char* a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x26c));
-        if (a && !((JGeometry::TVec3f*)(self + 0x250))->isZero()) {
+        if (a) {
+            u8 zero = ((JGeometry::TVec3f*)(self + 0x250))->isZero();
+            if (zero != 0) {
+                continue;
+            }
             JGeometry::TBox2f bx;
             bx.set(-10.0f, -10.0f, 10.0f, 10.0f);
             bx.addPos(*(JGeometry::TVec2f*)(a + 0xc));
