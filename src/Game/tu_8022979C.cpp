@@ -574,6 +574,5 @@ extern "C" void fn_8022A83C(u8* p) {
     *(u8*)(p + 0x11f) = 1;
 }
 
-extern "C" void fn_8022AB40(void) {
-}
+
 
