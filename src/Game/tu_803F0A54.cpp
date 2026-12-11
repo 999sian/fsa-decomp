@@ -1347,6 +1347,33 @@ static inline void MenuCursorTags803F(u8* p, s32 i, const u64* a, const u64* b, 
     }
 }
 
+static inline void MenuCursorAt803F(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
+    if (i <= *(s32*)(p + 0x1ac) + 1) {
+        if (*(s32*)(q + 0x1b0) < 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        } else if (*(s32*)(q + 0x1b0) == 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->show();
+        } else {
+            (*(J2DPane**)(p + 0x10))->search(*a)->show();
+            (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        }
+    } else {
+        (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+    }
+    s32 state = *(s32*)(q + 0x1b0);
+    if (state <= 3) {
+        f32 x = (*(J2DPane**)(p + 0x10))->search(*b)->getBounds()->i.x;
+        (*(J2DPane**)(p + 0x10))->search(*b)->move(x, lbl_80543710[state]);
+    }
+}
+
 #define MENU_ALL_READY_803F(p) \
     (*(s32*)((p) + 0x1b0) == 4 && *(s32*)((p) + 0x1b4) == 4 && *(s32*)((p) + 0x1b8) == 4 && \
      *(s32*)((p) + 0x1bc) == 4)
@@ -1357,17 +1384,20 @@ static inline bool MenuAllReady803F(u8* p) {
 }
 
 extern "C" void fn_803F5A0C(u8* this_) {
+    s32 rank;
+    s32 j;
+    ResTIMG* img;
+    s32 n;
     u8* p = this_;
     u8* base = (u8*)lbl_80478A60;
+    const u64* tagA = (const u64*)(base + 0x958);
+    const u64* tagB = (const u64*)(base + 0x978);
+    const u64* tagC = (const u64*)(base + 0x998);
     const u64* rowA = (const u64*)(base + 0xb60);
     const u64* rowB = (const u64*)(base + 0xc20);
     const u64* rowC = (const u64*)(base + 0xce0);
     const u64* rowD = (const u64*)(base + 0xda0);
     s32 i;
-    s32 j;
-    s32 n;
-    s32 rank;
-    ResTIMG* img;
 
     for (i = 0; i < 4; i++, rowA += 6, rowB += 6, rowC += 6, rowD += 6) {
         s32 t = *(s16*)(p + 0x240 + i * 2);
@@ -1379,11 +1409,11 @@ extern "C" void fn_803F5A0C(u8* this_) {
         }
         if (i <= *(s32*)(p + 0x1ac) + 1) {
             if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x1000)) {
-                if (MenuAllReady803F(p)) {
+                if (MENU_ALL_READY_803F(p)) {
                     *(s32*)(p + 0x1a8) = 0;
-                    for (j = 0; j < 4; j++) {
-                        if (j <= *(s32*)(p + 0x1ac)) {
-                            *(s16*)(p + 0x240 + j * 2) = 1;
+                    for (s32 k = 0; k < 4; k++) {
+                        if (k <= *(s32*)(p + 0x1ac)) {
+                            *(s16*)(p + 0x240 + k * 2) = 1;
                         }
                     }
                     if (p[0x25e] == 0) {
@@ -1391,7 +1421,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
                         p[0x25e] = 1;
                     }
                 } else {
-                    for (j = 0; j < 4; j++) {
+                    for (j = 0; j < 4; j++, tagA++, tagB++, tagC++) {
                         if (*(s32*)(p + 0x1b0 + j * 4) != 4) {
                             fn_804034D4(j, *(s32*)(p + 0x1e0 + j * 4));
                             fn_80403494(j, *(s32*)(p + 0x1f0 + j * 4));
@@ -1399,7 +1429,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
                             *(s32*)(p + 0x1b0 + j * 4) = 4;
                             *(s16*)(p + 0x240 + j * 2) = 1;
                             *(s32*)(p + 0x1d0 + j * 4) = 0x1e;
-                            MenuCursor803F(p, j);
+                            MenuCursorTags803F(p, j, tagA, tagB, tagC);
                         }
                     }
                 }
@@ -1407,11 +1437,11 @@ extern "C" void fn_803F5A0C(u8* this_) {
                 return;
             }
             if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
-                if (MenuAllReady803F(p)) {
+                if (MENU_ALL_READY_803F(p)) {
                     *(s32*)(p + 0x1a8) = 0;
-                    for (j = 0; j < 4; j++) {
-                        if (j <= *(s32*)(p + 0x1ac)) {
-                            *(s16*)(p + 0x240 + j * 2) = 1;
+                    for (s32 k = 0; k < 4; k++) {
+                        if (k <= *(s32*)(p + 0x1ac)) {
+                            *(s16*)(p + 0x240 + k * 2) = 1;
                         }
                     }
                     if (p[0x25e] == 0) {
@@ -1426,13 +1456,14 @@ extern "C" void fn_803F5A0C(u8* this_) {
                     *(s32*)(p + 0x1b0 + i * 4) = 4;
                     *(s16*)(p + 0x240 + i * 2) = 1;
                     *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursor803F(p, i);
+                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
+                                       &((const u64*)(base + 0x998))[i]);
                     fn_80458880(lbl_8053AF80, 0xb, -1);
-                    if (MenuAllReady803F(p)) {
+                    if (MENU_ALL_READY_803F(p)) {
                         *(s32*)(p + 0x1a8) = 0;
-                        for (j = 0; j < 4; j++) {
-                            if (j <= *(s32*)(p + 0x1ac) + 1) {
-                                *(s16*)(p + 0x240 + j * 2) = 1;
+                        for (s32 k = 0; k < 4; k++) {
+                            if (k <= *(s32*)(p + 0x1ac) + 1) {
+                                *(s16*)(p + 0x240 + k * 2) = 1;
                             }
                         }
                         if (p[0x25e] == 0) {
@@ -1500,11 +1531,12 @@ extern "C" void fn_803F5A0C(u8* this_) {
                 if (*(s32*)(p + 0x1b0 + i * 4) == 4) {
                     *(s32*)(p + 0x1b0 + i * 4) = 3;
                     *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursor803F(p, i);
+                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
+                                       &((const u64*)(base + 0x998))[i]);
                 } else {
-                    for (j = 0; j < 4; j++) {
-                        if (j <= *(s32*)(p + 0x1ac) && *(s32*)(p + 0x1b0 + j * 4) == 4) {
-                            *(s16*)(p + 0x240 + j * 2) = 1;
+                    for (s32 k = 0; k < 4; k++) {
+                        if (k <= *(s32*)(p + 0x1ac) && *(s32*)(p + 0x1b0 + k * 4) == 4) {
+                            *(s16*)(p + 0x240 + k * 2) = 1;
                         }
                     }
                     if (p[0x25e] == 0) {
@@ -1517,14 +1549,16 @@ extern "C" void fn_803F5A0C(u8* this_) {
                 if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
                     *(s32*)(p + 0x1b0 + i * 4) = 1;
                     *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursor803F(p, i);
+                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
+                                       &((const u64*)(base + 0x998))[i]);
                     fn_80458880(lbl_8053AF80, 0x26, -1);
                 }
             } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 4)) {
                 if (*(s32*)(p + 0x1b0 + i * 4) == 1) {
                     *(s32*)(p + 0x1b0 + i * 4) = 3;
                     *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursor803F(p, i);
+                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
+                                       &((const u64*)(base + 0x998))[i]);
                     if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
                         *(s16*)(p + 0x240 + i * 2) = 1;
                     }
