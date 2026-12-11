@@ -195,6 +195,31 @@ extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 n, f32 a, f32 b, f32 c);
 extern const char* lbl_804A3208[];
 extern void* lbl_8053AAF8;
+
+class DdgoResMgr {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void* getRes(u32 type, const char* name);
+};
+
+static inline void DdgoSetScale(f32 (*mtx)[4], f32 sx, f32 sy) {
+    mtx[0][0] = sx;
+    mtx[0][1] = 0.0f;
+    mtx[0][2] = 0.0f;
+    mtx[1][0] = 0.0f;
+    mtx[1][1] = sy;
+    mtx[1][2] = 0.0f;
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
+    mtx[2][2] = sy;
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
+}
+
 extern "C" void fn_801AC930(void* this_) {
     struct {
         u8 idx[16];
