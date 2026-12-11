@@ -1272,9 +1272,9 @@ extern "C" void fn_8010F4DC(u8* this_) {
 
     *(f32*)(this_ + 0x268) = *(f32*)(this_ + 0x268) + lbl_8053C5C8;
     PSMTXTrans(m1, *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14));
-    v1.y = lbl_8053C55C;
-    v1.z = lbl_8053C55C;
-    v1.x = lbl_8053C550;
+    v1.x = 1.0f;
+    v1.y = 0.0f;
+    v1.z = 0.0f;
     fn_8010F668(m1, (f32*)&v1, lbl_8053C5CC);
     m2[2][3] = lbl_8053C55C;
     m2[1][3] = lbl_8053C55C;
@@ -1307,16 +1307,7 @@ extern "C" void fn_8010F4DC(u8* this_) {
         *(f32*)(e + 0x248) = z;
         *(f32*)(e + 0x24c) = z;
         *(f32*)(e + 0x250) = z;
-        {
-            f64* d = (f64*)(e + 0x254);
-            f64* s = (f64*)m1;
-            d[0] = s[0];
-            d[1] = s[1];
-            d[2] = s[2];
-            d[3] = s[3];
-            d[4] = s[4];
-            d[5] = s[5];
-        }
+        JMath::gekko_ps_copy12(e + 0x254, m1);
         *(f32*)(e + 0x290) = lbl_8053C5D0;
         *(s32*)(e + 0x294) = n;
         *(s32*)(e + 0x29c) = 0;
@@ -1331,41 +1322,24 @@ extern int __float_epsilon[];
 extern "C" f64 sin(f64);
 extern "C" f64 cos(f64);
 void fn_8010F668(f32 m[3][4], f32 axis[3], f32 angle) {
-    Vec v;
-    f32 len2;
-    f32 inv;
-    f32 y;
-    len2 = JMathInlineVEC::PSVECSquareMag((const Vec*)axis);
-
-    if (len2 <= lbl_8053C5B4 * *(f32*)__float_epsilon) {
-        v.z = lbl_8053C55C;
-        v.y = lbl_8053C55C;
-        v.x = lbl_8053C55C;
-    } else {
-        if (len2 <= lbl_8053C55C) {
-            inv = len2;
-        } else {
-            y = __frsqrte(len2);
-            inv = lbl_8053C58C * y * (lbl_8053C5D4 - (len2 * (y * y)));
-        }
-        JMathInlineVEC::PSVECScale((const Vec*)axis, &v, inv);
-    }
+    JGeometry::TVec3<f32> v;
+    v.normalize(*(JGeometry::TVec3<f32>*)axis);
 
     f32 s = sin(angle);
     f32 c = cos(angle);
     f32 t = lbl_8053C550 - c;
     f32 x = v.x;
-    f32 yy = v.y;
+    f32 y = v.y;
     f32 z = v.z;
 
     m[0][0] = t * (x * x) + c;
-    m[0][1] = t * x * yy - s * z;
-    m[0][2] = t * x * z + s * yy;
-    m[1][0] = t * x * yy + s * z;
-    m[1][1] = t * (yy * yy) + c;
-    m[1][2] = t * yy * z - s * x;
-    m[2][0] = t * x * z - s * yy;
-    m[2][1] = t * yy * z + s * x;
+    m[0][1] = t * x * y - s * z;
+    m[0][2] = t * x * z + s * y;
+    m[1][0] = t * x * y + s * z;
+    m[1][1] = t * (y * y) + c;
+    m[1][2] = t * y * z - s * x;
+    m[2][0] = t * x * z - s * y;
+    m[2][1] = t * y * z + s * x;
     m[2][2] = t * (z * z) + c;
 }
 
