@@ -183,79 +183,78 @@ extern "C" void fn_8036FDAC(void* self_)
 	}
 }
 
-extern "C" void fn_80370020(void* this_) {
+extern "C" void fn_80370020(char* p) {
     f32 box[4];
-    JGeometry::TVec3<f32> pos;
-    char* self = (char*)this_;
-
-    if (*(u8*)(self + 0x3a8) == 0) {
-        if (*(s32*)(self + 0x3ac) == 0) {
-            s32 idx;
-            box[0] = *(f32*)(self + 0x60);
-            box[1] = *(f32*)(self + 0x64);
-            box[2] = *(f32*)(self + 0x68);
-            box[3] = *(f32*)(self + 0x6c);
-            box[0] += *(f32*)(self + 0x324);
-            box[2] += *(f32*)(self + 0x324);
-            box[1] += *(f32*)(self + 0x328);
-            box[3] += *(f32*)(self + 0x328);
-            fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-            idx = fn_8022FD8C(*(s32*)(self + 0x198));
+    s32 idx;
+    if (*(u8*)(p + 0x3a8) == 0) {
+        if (*(s32*)(p + 0x3ac) == 0) {
+            box[0] = *(f32*)(p + 0x60);
+            box[1] = *(f32*)(p + 0x64);
+            box[2] = *(f32*)(p + 0x68);
+            box[3] = *(f32*)(p + 0x6c);
+            box[0] += *(f32*)(p + 0x324);
+            box[2] += *(f32*)(p + 0x324);
+            box[1] += *(f32*)(p + 0x328);
+            box[3] += *(f32*)(p + 0x328);
+            fn_8022FEB8(box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+            idx = fn_8022FD8C(*(s32*)(p + 0x198));
             if (idx >= 0 && fn_802300EC()) {
-                if (PSVECDistance((Vec*)(self + idx * 0xc + 0x264), (Vec*)(self + 0x324)) <= lbl_80542DDC) {
-                    pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
-                    if (fn_8038BD08(idx, 0x510, *(u32*)(self + 4), &pos, 0x22)) {
-                        *(s32*)(self + 0x3a4) = idx;
-                        *(u8*)(self + 0x3a8) = 1;
-                        *(s32*)(self + 0x3a0) = 4;
+                if (PSVECDistance((Vec*)(p + idx * 0xc + 0x264), (Vec*)(p + 0x324)) <= lbl_80542DDC) {
+                    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(p + 0x324));
+                    if (fn_8038BD08(idx, 0x510, *(u32*)(p + 4), &pos, 0x22)) {
+                        *(s32*)(p + 0x3a4) = idx;
+                        *(u8*)(p + 0x3a8) = 1;
+                        *(s32*)(p + 0x3a0) = 4;
                         fn_8023077C();
                     }
                 }
             }
         }
-    } else if (*(s32*)(self + 0x3a0) == 4) {
-        box[0] = *(f32*)(self + 0x60);
-        box[1] = *(f32*)(self + 0x64);
-        box[2] = *(f32*)(self + 0x68);
-        box[3] = *(f32*)(self + 0x6c);
-        box[0] += *(f32*)(self + 0x324);
-        box[2] += *(f32*)(self + 0x324);
-        box[1] += *(f32*)(self + 0x328);
-        box[3] += *(f32*)(self + 0x328);
-        fn_8022FF8C(*(s32*)(self + 0x3a4), box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(self + 0x3a4), *(s32*)(self + 0x198))) {
-            *(s32*)(self + 0x3a4) = -1;
-            *(u8*)(self + 0x3a8) = 0;
+    } else if (*(s32*)(p + 0x3a0) == 4) {
+        box[0] = *(f32*)(p + 0x60);
+        box[1] = *(f32*)(p + 0x64);
+        box[2] = *(f32*)(p + 0x68);
+        box[3] = *(f32*)(p + 0x6c);
+        box[0] += *(f32*)(p + 0x324);
+        box[2] += *(f32*)(p + 0x324);
+        box[1] += *(f32*)(p + 0x328);
+        box[3] += *(f32*)(p + 0x328);
+        fn_8022FF8C(*(s32*)(p + 0x3a4), box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        if (fn_80388CAC(*(s32*)(p + 0x3a4), *(s32*)(p + 0x198))) {
+            *(s32*)(p + 0x3a4) = -1;
+            *(u8*)(p + 0x3a8) = 0;
             fn_80230534(0);
-            *(s32*)(self + 0x3ac) = 3;
-            *(s32*)(self + 0x3a0) = -1;
+            *(s32*)(p + 0x3ac) = 3;
+            *(s32*)(p + 0x3a0) = -1;
         }
     }
 }
 
 extern "C" s32 fn_80370200(u8* self) {
-    u8 found[4] = {0, 0, 0, 0};
     f32 best = 100000.0f;
-    Vec* tgt;
+    u8* t;
     s32 i;
     s32 idx;
     s32 result = -1;
     bool any = false;
+    u8 found[4] = {0, 0, 0, 0};
     idx = *(s32*)(self + 0x39c);
-    tgt = (Vec*)(self + 0x264 + idx * 0xc);
+    t = self + idx * 0xc;
     for (i = 0; i < 4; i++) {
-        Vec* p = (Vec*)(self + 0x294 + i * 0xc);
-        u16 ang = JMath::atanTable_.atan2_(tgt->y - p->y, tgt->x - p->x) * 10430.378f;
+        f32 angle = JMath::atanTable_.atan2_(*(f32*)(t + 0x268) - *(f32*)(self + i * 0xc + 0x298),
+                                             *(f32*)(t + 0x264) - *(f32*)(self + i * 0xc + 0x294));
+        angle *= 10430.378f;
+        u16 ang = (s32)angle;
         if (ang >= 0x2000 && ang < 0x6000) {
-            if (((s32*)(self + 0x340))[i] != 2) continue;
+            if (*(s32*)(self + i * 4 + 0x340) != 2) continue;
         } else if (ang >= 0x6000 && ang < 0xa000) {
-            if (((s32*)(self + 0x340))[i] != 1) continue;
+            if (*(s32*)(self + i * 4 + 0x340) != 1) continue;
         } else if (ang >= 0xa000 && ang < 0xe000) {
-            if (((s32*)(self + 0x340))[i] != 3) continue;
+            if (*(s32*)(self + i * 4 + 0x340) != 3) continue;
         } else {
-            if (((s32*)(self + 0x340))[i] != 0) continue;
+            if (*(s32*)(self + i * 4 + 0x340) != 0) continue;
         }
-        if (lbl_80474F4C[((s32*)(self + 0x340))[i]] == fn_80230CFC(idx)) {
+        if (lbl_80474F4C[*(s32*)(self + i * 4 + 0x340)] == fn_80230CFC(idx)) {
             found[i] = 1;
             any = true;
         }
@@ -263,12 +262,14 @@ extern "C" s32 fn_80370200(u8* self) {
     if (!any) {
         return -1;
     }
-    for (i = 0; i < 4; i++) {
-        if (found[i] == 1) {
-            f32 d = PSVECDistance(tgt, (Vec*)(self + 0x294 + i * 0xc));
+    Vec* tgt = (Vec*)(t + 0x264);
+    s32 j;
+    for (j = 0; j < 4; j++) {
+        if (found[j] == 1) {
+            f32 d = PSVECDistance(tgt, (Vec*)(self + j * 0xc + 0x294));
             if (d < best) {
                 best = d;
-                result = i;
+                result = j;
             }
         }
     }
@@ -285,40 +286,34 @@ static inline void approachAxis(f32 cur, f32 target, f32* pos, f32* vel) {
 }
 
 extern "C" void fn_803703C8(void* self) {
+    float diff;
+    float sum;
+    float x;
     char* s = (char*)self;
     char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
-    float f2 = *(float*)(s + 0x250);
-    float f1 = lbl_80542DF4;
     float a10 = -*(float*)(a + 0x10);
     float a20 = -*(float*)(a + 0x20);
-    if (fabs(a10 - f1) < fabs(f2)) {
+    if (fabs(a10 - lbl_80542DF4) < fabs(*(float*)(s + 0x250))) {
         *(float*)(s + 0x250) = lbl_80542DC4;
-        *(float*)(s + 0x244) = f1;
+        *(float*)(s + 0x244) = lbl_80542DF4;
     } else {
-        *(float*)(s + 0x244) = *(float*)(s + 0x244) + f2;
+        *(float*)(s + 0x244) += *(float*)(s + 0x250);
     }
-    f1 = lbl_80542DF8;
-    f2 = *(float*)(s + 0x254);
-    if (fabs(a20 - f1) < fabs(f2)) {
+    if (fabs(a20 - lbl_80542DF8) < fabs(*(float*)(s + 0x254))) {
         *(float*)(s + 0x254) = lbl_80542DC4;
-        *(float*)(s + 0x248) = f1;
+        *(float*)(s + 0x248) = lbl_80542DF8;
     } else {
-        *(float*)(s + 0x248) = *(float*)(s + 0x248) + f2;
+        *(float*)(s + 0x248) += *(float*)(s + 0x254);
     }
-    f2 = *(float*)(s + 0x25c);
-    f1 = lbl_80542DFC;
-    float f3 = *(float*)(s + 0x260);
-    if (fabs(f2 - f1) < fabs(f3)) {
+    if (fabs(*(float*)(s + 0x25c) - lbl_80542DFC) < fabs(*(float*)(s + 0x260))) {
         *(float*)(s + 0x260) = lbl_80542DC4;
-        *(float*)(s + 0x260) = f1;
+        *(float*)(s + 0x260) = lbl_80542DFC;
     } else {
-        *(float*)(s + 0x25c) = f2 + f3;
+        *(float*)(s + 0x25c) += *(float*)(s + 0x260);
     }
-    float f1b = *(float*)(s + 0x248);
-    float f0 = *(float*)(s + 0x25c);
-    float sum = f1b + f0;
-    float diff = f1b - f0;
-    float f3b = *(float*)(s + 0x244);
+    sum = *(float*)(s + 0x248) + *(float*)(s + 0x25c);
+    diff = *(float*)(s + 0x248) - *(float*)(s + 0x25c);
+    x = *(float*)(s + 0x244);
     *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
     char* b = *(char**)((char*)lbl_8053AB10 + 0x24);
     if (*(u8*)(b + 0x7f5) != 0) {
@@ -326,9 +321,9 @@ extern "C" void fn_803703C8(void* self) {
     }
     *(u8*)(b + 0x7f4) = 1;
     *(s32*)(b + 0x7f8) = 5;
-    *(float*)(b + 0x808) = f3b;
+    *(float*)(b + 0x808) = x;
     *(float*)(b + 0x80c) = diff;
-    *(float*)(b + 0x810) = f3b;
+    *(float*)(b + 0x810) = x;
     *(float*)(b + 0x814) = sum;
     *(u8*)(b + 0x7f6) = 0;
 }
@@ -592,6 +587,13 @@ extern float lbl_80542E18;
 extern float lbl_80542E1C;
 extern float lbl_80542E20;
 extern void* lbl_8053AD70;
+static inline bool boxContainsXY(JGeometry::TBox2f box, const JGeometry::TVec3<f32>* pos) {
+    bool inside = false;
+    if (pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y) {
+        inside = true;
+    }
+    return inside;
+}
 extern "C" void fn_8037100C(char* self)
 {
 	fn_803703C8(self);
@@ -1020,8 +1022,7 @@ extern "C" const f32 lbl_80542E38;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_80372400(char* self) {
     struct Tbl {
-        s32 ids[1][4];
-        u8 pad[0x8c];
+        s32 ids[0x27];
         char name0[0x14];
         char name1[1];
     };
@@ -1033,7 +1034,7 @@ extern "C" void fn_80372400(char* self) {
         JGeometry::setTVec3f((f32*)(self + 0xc), (f32*)&saved);
         for (i = 0; i < 4; i++) {
             JGeometry::setTVec3f((f32*)(self + 0x294 + i * 0xc), (f32*)(self + 0xc));
-            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[0][*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
+            fn_801F06F0(self, tbl->name0, *(s32*)(self + 0x350 + i * 4) + tbl->ids[*(s32*)(self + 0x364)], 0, 7, 1.0f, 1.0f);
         }
         if (*(u8*)(self + 0x399) == 0) {
             JGeometry::setTVec3f((f32*)&saved, (f32*)(self + 0xc));
