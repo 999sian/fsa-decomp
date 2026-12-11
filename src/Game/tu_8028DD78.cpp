@@ -494,6 +494,76 @@ inline s32 rasnWA2(u8* self) {
     return (*(s32*)(self + 0x90) >> 8) & 0x7f;
 }
 
+inline s32 rasnXa(u8* self) {
+    s32 v;
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+        v = -v;
+    } else {
+        v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    }
+    return v;
+}
+
+inline s32 rasnXd(u8* self) {
+    if (*(s32*)(self + 0x90) & 0x8000) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
+struct RasnP {
+    u8 pad[0x90];
+    u32 param;
+
+    s32 shiftX() const {
+        if (param & 0x800000) {
+            return -(s32)((param >> 16) & 0x7f);
+        }
+        return (param >> 16) & 0x7f;
+    }
+};
+
+inline s32 rasnMagX(u8* self) {
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnMagY(u8* self) {
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
+inline u32 rasnNegX(u8* self) {
+    return *(u32*)(self + 0x90) & 0x800000;
+}
+
+inline u32 rasnNegY(u8* self) {
+    return *(u32*)(self + 0x90) & 0x8000;
+}
+
+inline bool rasnIsNegY(u8* self) {
+    return (*(u32*)(self + 0x90) & 0x8000) != 0;
+}
+
+inline s32 rasnXj(u8* self) {
+    return rasnNegY(self) ? -rasnMagY(self) : rasnMagY(self);
+}
+
+inline s32 rasnXj2(u8* self) {
+    s32 v = rasnMagX(self);
+    if (rasnNegX(self)) {
+        v = -v;
+    }
+    return v;
+}
+
+inline s32 rasnXk(u8* self) {
+    s32 v = rasnMagY(self);
+    if (rasnIsNegY(self)) {
+        v = -v;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
