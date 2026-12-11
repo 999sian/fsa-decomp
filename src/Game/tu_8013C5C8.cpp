@@ -251,6 +251,21 @@ extern "C" void capture__10JUTTextureFii9_GXTexFmtbUc(void*, s32, s32, u8, u8, u
 extern "C" void GXSetAlphaUpdate(u8);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" void fn_8013C958(void*, void*);
+struct EffSlot_ {
+    u16 id;
+    u16 count;
+    f32 x;
+    f32 y;
+    f32 z;
+};
+struct EffMgr_ {
+    u8 pad0[0x10];
+    EffSlot_ slots[0x400];
+    void* emitters[25];
+    u16 ids[26];
+    s32 vals[25];
+    s32 count;
+};
 extern "C" void calc__17JPAEmitterManagerFUc(void*, u8);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void*);
@@ -616,6 +631,50 @@ inline bool isKeep(u16 id) { return id == 0x349 || id == 0x34a || id == 0x34b; }
 extern "C" void fn_8013C8CC(PtclMgr_* this_) {
     for (int i = 0; i < this_->count; i++) {
         if (this_->ids[i] == 0x349 || this_->ids[i] == 0x34a || this_->ids[i] == 0x34b) deleteAllParticle__14JPABaseEmitterFv(this_->emitters[i]);
+    }
+}
+
+extern "C" s32 getCurrentCreateNumber__14JPABaseEmitterCFv(void*);
+extern "C" u8* createParticle__14JPABaseEmitterFv(void*);
+extern "C" void fn_8013C958(void* this_, void* emitter) {
+    u8* self = (u8*)this_;
+    u8* em = (u8*)emitter;
+    s32 n = getCurrentCreateNumber__14JPABaseEmitterCFv(em);
+    u16 id;
+    s32 val;
+    s32 i;
+    u8* q = self;
+    for (i = 0; i < *(s32*)(self + 0x410c); i++) {
+        if (em == *(u8**)(q + 0x4010)) {
+            id = *(u16*)(self + 0x4074 + i * 2);
+            val = *(s32*)(self + 0x40a8 + i * 4);
+            break;
+        }
+        q += 4;
+    }
+    if (n > 0 || val != 0 || id == 0x54d) {
+        *(u32*)(em + 0xf4) &= ~1;
+        u8* e = self;
+        for (s32 j = 0; j < 0x400; j++) {
+            if (*(u16*)(e + 0x10) == id && *(u16*)(e + 0x12) != 0) {
+                if (n > 0) {
+                    *(f32*)(em + 0xa4) = *(f32*)(e + 0x14);
+                    *(f32*)(em + 0xa8) = *(f32*)(e + 0x18);
+                    *(f32*)(em + 0xac) = *(f32*)(e + 0x1c);
+                    for (s32 k = 0; k < n; k++) {
+                        u8* ptcl = createParticle__14JPABaseEmitterFv(em);
+                        if (ptcl != NULL) {
+                            *(f32*)(ptcl + 0x18) = *(f32*)(e + 0x14);
+                            *(f32*)(ptcl + 0x1c) = *(f32*)(e + 0x18);
+                            *(f32*)(ptcl + 0x20) = *(f32*)(e + 0x1c);
+                        }
+                    }
+                }
+                (*(u16*)(e + 0x12))--;
+            }
+            e += 0x10;
+        }
+        *(u32*)(em + 0xf4) |= 1;
     }
 }
 
