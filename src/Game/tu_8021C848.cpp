@@ -170,28 +170,5 @@ extern "C" void fn_8021CBA0(int* param_1)
     *(char*)(param_1 + 5) = 0;
 }
 
-extern "C" void __register_global_object(void*, void*, void*);
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" char lbl_804CE240[];
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" void fn_8021CBC0(void)
-{
-    if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr,
-                                 (void*)__dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, lbl_804CE240);
-        __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
-    }
-    if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack,
-                                 (void*)__dt__35JASMemPool_MultiThreaded_8JASTrackFv, lbl_804CE240 + 0xc);
-        __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
-    }
-}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
