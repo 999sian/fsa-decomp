@@ -87,9 +87,8 @@ extern "C" void fn_80373EC8(Actor* p) {
     } else {
         idx = 3;
     }
-    f32 step = lbl_80475060[idx];
     p->field_0C.y -= angle;
-    p->field_0C.y += step;
+    p->field_0C.y += lbl_80475060[idx];
     fn_801F06F0(p, lbl_804750AC, *(s32*)((u8*)p + 0x23c) + 0x469, 0, -1, 1.0f, 1.0f);
     if (idx == 0) {
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved;
