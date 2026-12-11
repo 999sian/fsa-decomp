@@ -53,7 +53,11 @@ struct WnwnRandom {
         return out.f - lbl_8053DF40;
     }
 };
-struct WnwnGame { u8 pad[0xb4]; WnwnRandom rnd; };
+struct WnwnGame {
+    u8 pad[0xb4];
+    WnwnRandom rnd;
+    f32 getRandom() { return rnd.get_ufloat_1(); }
+};
 extern WnwnGame* lbl_8053AAF8;
 extern "C" u16 fn_801F6874(s32 dir);
 
