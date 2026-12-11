@@ -441,20 +441,33 @@ extern "C" void fn_8043A638(u8* param_1) {
 }
 
 extern "C" void fn_8043ABCC(u8* param_1, s32 param_2) {
+    struct VScreen {
+        virtual void v02();
+        virtual void v03();
+        virtual void v04();
+        virtual void v05();
+        virtual void v06();
+        virtual void v07();
+        virtual void v08();
+        virtual void v09();
+        virtual void v10();
+        virtual void v11();
+        virtual void v12();
+        virtual void v13();
+        virtual void v14();
+        virtual Fn8043ABCC_Obj* search(u64 tag);
+    };
     void* uVar1;
-    Fn8043ABCC_Obj* piVar2;
     s32 idx = param_2 & ~(param_2 >> 31);
     if (idx != 1) {
         uVar1 = fn_804032E8(0x54494D47, lbl_804B1900[idx]);
     } else {
         uVar1 = fn_804030C4(0x54494D47, lbl_804B1900[idx]);
     }
-    piVar2 = (Fn8043ABCC_Obj*)(*(Fn8043ABCC_Obj**)(param_1 + 8))->v15(0x64660000, 0x50, 0x64663031);
-    piVar2->v68(uVar1, 0);
-    s32 sz = 0x50;
-    u8* p = (u8*)(*(Fn8043ABCC_Obj**)(param_1 + 8))->v15(0x64660000, sz, 0x64663031);
+    (*(VScreen**)(param_1 + 8))->search(0x5064663031ULL)->v68(uVar1, 0);
+    u8* p = (u8*)(*(VScreen**)(param_1 + 8))->search(0x5064663031ULL);
     p[0xb0] = 1;
-    u8* q = (u8*)(*(Fn8043ABCC_Obj**)(param_1 + 8))->v15(0x30310000, 0x5077, 0x30313031);
+    u8* q = (u8*)(*(VScreen**)(param_1 + 8))->search(0x507730313031ULL);
     q[0xb0] = 0;
     *(s16*)(param_1 + 0x106) = 1;
     param_1[0x10d] = 0;
