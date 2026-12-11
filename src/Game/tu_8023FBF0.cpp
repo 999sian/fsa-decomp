@@ -4579,12 +4579,12 @@ extern "C" char lbl_8046AE08[];
 inline s32 countSharing50090Q(const char* p, s32& me) {
     s32 c;
     s32 i;
-    s32 linked;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
         else if (fn_8022F514(i)) {
-            if ((linked = S32(p, 0xd60)) >= 0) {
+            s32 linked = S32(p, 0xd60);
+            if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {
                 me = S32(p, 4);
@@ -4609,7 +4609,7 @@ inline s32 sharingMode50090R(const char* p, s32& linked, s32& me) {
     return S32(p,0x120c);
 }
 
-#pragma opt_strength_reduction off
+#pragma opt_lifetimes on
 u8 fn_80250090(char* p) {
     s32 linked;
     s32 me;
@@ -4656,7 +4656,7 @@ u8 fn_80250090(char* p) {
     }
     return S32(p, 0xd98) > 0;
 }
-#pragma opt_strength_reduction reset
+#pragma opt_lifetimes reset
 int fn_80250ACC(char* p) {
     s32 me;
     if (getModeLO(p, me) == 4) {
