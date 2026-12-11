@@ -177,24 +177,27 @@ extern "C" void fn_8010645C(u8* this_) {
             return a == b;
         }
         static inline bool onLift(u8* this_, s32 i) {
-            f32 y1, x1, x0, y0, cx, cy;
+            struct Box { f32 x0, y0, x1, y1; };
+            f32 cx, k, cy;
             s32 room = *(s32*)(this_ + 4);
             if (!eq(fn_8023DE58(i), room)) {
                 return false;
             }
             JGeometry::TVec3<f32> p(*fn_8023E724(i));
-            cx = lbl_8053C270 + *(f32*)(this_ + 0xc);
-            cy = lbl_8053C270 + *(f32*)(this_ + 0x10);
-            x0 = *(f32*)(this_ + 0x60);
-            y0 = *(f32*)(this_ + 0x64);
-            x1 = *(f32*)(this_ + 0x68);
-            y1 = *(f32*)(this_ + 0x6c);
-            x0 += cx;
-            y0 += cy;
-            y1 += cy;
-            x1 += cx;
+            k = lbl_8053C270;
+            cx = k + *(f32*)(this_ + 0xc);
+            cy = k + *(f32*)(this_ + 0x10);
+            Box b;
+            b.x0 = *(f32*)(this_ + 0x60);
+            b.y0 = *(f32*)(this_ + 0x64);
+            b.x1 = *(f32*)(this_ + 0x68);
+            b.y1 = *(f32*)(this_ + 0x6c);
+            b.x0 += cx;
+            b.y0 += cy;
+            b.x1 += cx;
+            b.y1 += cy;
             u8 in = 0;
-            if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
+            if (p.x >= b.x0 && p.y >= b.y0 && p.x < b.x1 && p.y < b.y1) {
                 in = 1;
             }
             if (in) {
