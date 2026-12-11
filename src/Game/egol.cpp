@@ -2,6 +2,7 @@
 // TU 801AFB38-801B0A00 (EGOL). Remaining functions are not yet decompiled.
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/ItemBase.h"
 
 // from src/Game/fn_801AFB38_dtor.cpp
 extern "C" void __dt__5ActorFv(void* this_, int flag);
