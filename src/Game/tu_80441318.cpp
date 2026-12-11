@@ -41,7 +41,7 @@ extern "C" void fn_80441318__14State_80441490Fv(u8* param_1) {
     }
 }
 
-extern "C" void fn_804413F0(u8* param_1) {
+extern "C" void fn_804413F0__14State_80441490Fv(u8* param_1) {
     u16 n = *(u16*)(param_1 + 0xc);
     if (n < 300) {
         *(u16*)(param_1 + 0xc) = n + 1;
