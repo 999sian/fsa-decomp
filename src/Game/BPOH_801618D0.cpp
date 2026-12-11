@@ -15,7 +15,144 @@ struct BPOHV {
     virtual void v6();
     virtual void v7();
     virtual void setAnim(s32, float, float);
+    virtual u8 v9(float, float, float);
 };
+
+#include <math.h>
+#include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JMath/JMath.h"
+
+struct BpohVec {
+    f32 x, y, z;
+};
+
+struct BpohActor {
+    /* 0x000 */ void* mVtable;
+    /* 0x004 */ s32 mRoom;
+    /* 0x008 */ u32 mField08;
+    /* 0x00C */ BpohVec mPos;
+    /* 0x018 */ u8 _pad18[0x3c - 0x18];
+    /* 0x03C */ BpohVec mVel;
+    /* 0x048 */ u8 _pad48[0x60 - 0x48];
+    /* 0x060 */ f32 mBox[4];
+    /* 0x070 */ u8 _pad70[0x90 - 0x70];
+    /* 0x090 */ u32 mSpawnParam;
+    /* 0x094 */ u16 mField94;
+    /* 0x096 */ u8 _pad96[0x108 - 0x96];
+    /* 0x108 */ s32 mPriority;
+    /* 0x10C */ u8 _pad10C[0x114 - 0x10c];
+    /* 0x114 */ s32 mHitType;
+    /* 0x118 */ u32 mField118;
+    /* 0x11C */ u8 mActiveFlag;
+    /* 0x11D */ u8 _pad11D[0x188 - 0x11d];
+    /* 0x188 */ s32 mField188;
+    /* 0x18C */ u8 _pad18C[0x1a8 - 0x18c];
+    /* 0x1A8 */ u8 mField1A8;
+    /* 0x1A9 */ u8 _pad1A9[0x230 - 0x1a9];
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ s32 mTimers[4];
+    /* 0x244 */ s32 mAnimIdx;
+    /* 0x248 */ s32 mCount248;
+    /* 0x24C */ s32 mCount24C;
+    /* 0x250 */ s32 mField250;
+    /* 0x254 */ s32 mPointIdx;
+    /* 0x258 */ s32 mColorIdx;
+    /* 0x25C */ s32 mLife;
+    /* 0x260 */ s32 mField260;
+    /* 0x264 */ s32 mField264;
+    /* 0x268 */ s32 mType;
+    /* 0x26C */ s32 mChildId;
+    /* 0x270 */ s32 mSwitchId;
+    /* 0x274 */ f32 mSpeed;
+    /* 0x278 */ f32 mSpeedTarget;
+    /* 0x27C */ f32 mScale;
+    /* 0x280 */ f32 mScaleTarget;
+    /* 0x284 */ f32 mScaleStep;
+    /* 0x288 */ f32 mField288;
+    /* 0x28C */ f32 mAngleF;
+    /* 0x290 */ u16 mAngle;
+    /* 0x294 */ BpohVec mTarget;
+    /* 0x2A0 */ f32 mVelTargetX;
+    /* 0x2A4 */ f32 mVelTargetY;
+    /* 0x2A8 */ f32 mField2A8;
+    /* 0x2AC */ BpohVec mHome;
+    /* 0x2B8 */ BpohVec mPoints[4];
+    /* 0x2E8 */ char* mEmitter;
+};
+
+static inline f64 sqrtStep(f64 tmpd, f32 mag) {
+    return tmpd * 0.5 * (3.0 - mag * (tmpd * tmpd));
+}
+static inline f32 dolsqrtfull(f32 mag) {
+    if (mag > 0.0f) {
+        f64 tmpd = __frsqrte(mag);
+        tmpd = sqrtStep(tmpd, mag);
+        tmpd = sqrtStep(tmpd, mag);
+        tmpd = sqrtStep(tmpd, mag);
+        return mag * tmpd;
+    } else if (mag < 0.0) {
+        return NAN;
+    } else if (fpclassify(mag) == 1) {
+        return NAN;
+    } else {
+        return mag;
+    }
+}
+
+extern char* lbl_8053AB10;
+extern u8* lbl_8053AAF8;
+extern "C" s32 lbl_8053AB58;
+extern s32 lbl_804A0430[];
+static inline f32 bpohRand() {
+    return ((JMARandFast*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
+}
+
+extern "C" void fn_8030C210(void*, void*);
+extern "C" u8 fn_8030C2A8(void*, void*);
+extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
+extern "C" void* fn_801F856C(void);
+extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
+extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
+extern "C" s32 fn_801F3D94(void* a, s32 b);
+extern "C" u8 fn_802D800C(void* mgr, u32 id);
+extern "C" void fn_802D7E34(void* mgr, u32 id);
+extern "C" u8 fn_801F2FAC(void* a);
+extern "C" void fn_8022ADE4(void);
+extern "C" void fn_801F6204(void* mgr, s32 a);
+extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
+extern "C" s32 fn_80138A30(void* p);
+extern "C" void fn_802F601C(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
+extern "C" s32 fn_801F7818(void* mgr, u32 name, s32 room, void* list, s32 max);
+extern "C" u8 fn_801F6758(void*, s32, f32);
+extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16, s16, s16, void*);
+extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3);
+extern const f32 lbl_8053D6E8;
+extern const f32 lbl_8053D6EC;
+extern const f32 lbl_8053D6F0;
+extern const f32 lbl_8053D6F4;
+extern const f32 lbl_8053D6F8;
+extern const f32 lbl_8053D6FC;
+extern const f32 lbl_8053D700;
+extern const f32 lbl_8053D704;
+extern const f32 lbl_8053D720;
+extern const f32 lbl_8053D724;
+extern const f32 lbl_8053D728;
+extern const f32 lbl_8053D72C;
+extern const f32 lbl_8053D730;
+extern const f32 lbl_8053D734;
+extern const f32 lbl_8053D738;
+extern const f32 lbl_8053D73C;
+extern const f32 lbl_8053D740;
+extern const f32 lbl_8053D744;
+extern const f32 lbl_8053D748;
+extern const f32 lbl_8053D74C;
+extern const f32 lbl_8053D750;
+extern const f32 lbl_8053D754;
+extern const f32 lbl_8053D758;
+extern const f32 lbl_8053D75C;
+extern const f32 lbl_8053D760;
 
 struct BPOHVt {
     char pad[0x28];
