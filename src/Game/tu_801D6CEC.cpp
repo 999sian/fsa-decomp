@@ -395,14 +395,16 @@ extern const f32 lbl_8053F188;
 
 struct Tu6CECVel { f32 x, y, z; };
 
-static inline f32 tu6cec_normalize(JGeometry::TVec3<f32>& v) {
-    f32 sq = v.squared();
-    if (sq <= lbl_8053F158 * *(f32*)__float_epsilon) {
-        return lbl_8053F150;
-    }
-    f32 inv = Tu6CECUtil::inv_sqrt(sq);
-    v.scale(inv);
-    return inv * sq;
+static inline void tu6cec_orbit(JGeometry::TVec3<f32>& out, const f32* center, f32 ox, f32 oy, s16 ang) {
+    out.z = center[2];
+    f32 cy = center[1];
+    f32 cx = center[0];
+    f32 sn = JMASSin(ang);
+    f32 cs = JMASCos(ang);
+    f32 x = cx + (ox * cs - oy * sn);
+    f32 y = cy + (ox * sn + oy * cs);
+    out.x = x;
+    out.y = y;
 }
 
 extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
@@ -451,45 +453,43 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
 
 extern const f32 lbl_8053F18C;
 extern "C" u8 sincosTable___5JMath[];
-extern "C" void fn_801D72C0(char* this_, JGeometry::TVec3<f32>* src) {
-    JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0x48);
-    f32 y = lbl_8053F16C + src->y;
-    pos->x = src->x;
-    pos->y = y;
-    pos->z = src->z;
-    if (fn_801CD2F8(*(s32*)(this_ + 0x40))) {
-        pos->y = lbl_8053F170 + src->y;
-    }
-    s32 off = 0;
+extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
+    s32 off;
     s32 id;
-    s32* ids = (s32*)this_;
-    for (int i = 0; i < 16; i++, off += 0xfff) {
-        id = ids[i];
-        if (id < 0) {
-            continue;
-        }
-        char* a = (char*)fn_801F666C(fn_801F856C(), id);
-        if (a == 0) {
-            continue;
-        }
-        s16 ang = -(s16)(*(s16*)(this_ + 0x54) + off);
-        f32* sc = (f32*)(sincosTable___5JMath + ((u32)(s32)ang >> 2 & 0x3ff8));
-        f32 r = *(f32*)(this_ + 0x5c);
-        f32 rc = r * sc[0];
-        f32 rs = r * sc[1];
-        JGeometry::TVec3<f32> d;
-        JGeometry::TVec3<f32> pt;
-        pt.z = pos->z;
-        pt.x = pos->x + (lbl_8053F150 * sc[1] - rc);
-        pt.y = pos->y + (lbl_8053F150 * sc[0] + rs);
-        d.sub(pt, *pos);
-        d.normalize();
-        d.scale(lbl_8053F18C);
-        *(f32*)(a + 0x3c) = d.x;
-        *(f32*)(a + 0x40) = d.y;
-        *(f32*)(a + 0x44) = lbl_8053F150;
+    int i;
+    tu6cec_set(g->pos, p.x, lbl_8053F16C + p.y, p.z);
+    if (fn_801CD2F8(g->m40)) {
+        g->pos[1] = lbl_8053F170 + p.y;
     }
-    *(s32*)(this_ + 0x44) = 4;
+    i = 0;
+    off = 0;
+    for (; i < 16; i++, off += 0xfff) {
+        id = g->ids[i];
+        if (id >= 0) {
+            char* a = (char*)fn_801F666C(fn_801F856C(), id);
+            if (a != 0) {
+                f32 center;
+                s16 ang = -(s16)(g->m54 + off);
+                JGeometry::TVec3<f32> d;
+                d.z = g->pos[2];
+                f32 radius = g->m5c;
+                f32 py = g->pos[1];
+                f32 px = g->pos[0];
+                center = 0.0f;
+                f32 cs = JMASSin(ang);
+                f32 sn = JMASCos(ang);
+                f32 x = px + (center * sn - radius * cs);
+                f32 y = py + (center * cs + radius * sn);
+                d.x = x;
+                d.y = y;
+                d.sub(*(JGeometry::TVec3<f32>*)g->pos);
+                d.normalize();
+                d.scale(lbl_8053F18C);
+                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, 0.0f);
+            }
+        }
+    }
+    g->m44 = 4;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
