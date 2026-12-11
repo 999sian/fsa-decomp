@@ -489,38 +489,18 @@ extern "C" f32 lbl_8053F534;
 extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
-#pragma fp_contract off
 extern "C" u8 fn_801E44CC(u8* p, const f32* a, f32* b, f32* n) {
-    f32 box[4];
-    f32 d[2];
-    box[0] = *(f32*)(p + 0x80);
-    box[1] = *(f32*)(p + 0x84);
-    box[2] = *(f32*)(p + 0x88);
-    box[3] = *(f32*)(p + 0x8c);
-    box[0] += b[0];
-    box[2] += b[0];
-    box[1] += b[1];
-    box[3] += b[1];
-    s32 ret = fn_801CC29C(a, box, d);
-    b[0] += d[0];
-    b[1] += d[1];
+    JGeometry::TBox2<f32> box = *(JGeometry::TBox2<f32>*)(p + 0x80);
+    JGeometry::TVec2<f32> d;
+    box.addPos(*(JGeometry::TVec2<f32>*)b);
+    s32 ret = fn_801CC29C(a, (f32*)&box, (f32*)&d);
+    b[0] += d.x;
+    b[1] += d.y;
     if (n != NULL) {
-        f32 lenSq = d[0] * d[0] + d[1] * d[1];
-        if (lenSq <= lbl_8053F534 * FLT_EPSILON) {
-        } else {
-            f32 scale;
-            if (lenSq <= lbl_8053F530) {
-                scale = lenSq;
-            } else {
-                f32 y = __frsqrte(lenSq);
-                scale = lbl_8053F538 * y * (lbl_8053F53C - lenSq * (y * y));
-            }
-            d[0] *= scale;
-            d[1] *= scale;
-        }
-        n[0] = d[0];
-        n[1] = d[1];
-        n[2] = lbl_8053F530;
+        d.normalize();
+        n[0] = d.x;
+        n[1] = d.y;
+        n[2] = 0.0f;
     }
     return ret;
 }
