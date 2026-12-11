@@ -1506,7 +1506,7 @@ void fn_80293774(char* p) {
                 pos.y += lbl_80540614;
                 pos.z += lbl_805405A8;
                 fn_8013CC50(S32(p, 0x3b4), &pos, 0x17d, 1, 0, 0, NULL, 1, lbl_80540600);
-            } else {
+            } else if (S32(p, 0x3b4) >= 8) {
                 if (S32(p, 0xce4) < 8) {
                     fn_8024EFA0(p, 0);
                 }
