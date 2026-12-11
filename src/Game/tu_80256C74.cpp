@@ -265,7 +265,7 @@ extern "C" bool fn_80256DCC(u8* p, const JGeometry::TBox2<f32>* bounds, s32 id, 
     JGeometry::TBox2<f32> overlap = box;
     overlap.i.setMax(bounds->i);
     overlap.f.setMin(bounds->f);
-    if (!overlap.isValid()) {
+    if (overlap.isValid()) {
         center->x = lbl_805400C0 * (box.i.x - box.f.x) + box.f.x;
         center->y = lbl_805400C0 * (box.i.y - box.f.y) + box.f.y;
         return true;
@@ -1756,6 +1756,7 @@ extern "C" void fn_8025B218(u8* p) {
     U8(p, 0x458) = 0;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_8025B22C(u8* p) {
     if (U8(p, 0x3fa) < 2) {
         U8(p, 0x3fb) = 0;
@@ -1767,14 +1768,14 @@ extern "C" void fn_8025B22C(u8* p) {
         U8(p, 0x3fb) = 3;
     }
     if (U8(p, 0x3fa) == 6) {
+        u32 flags;
+        u32 owner;
         if (fn_802415CC(p) >= 2) {
-            u32 owner = U32(p, 0x4);
-            void* mgr = fn_801F856C();
-            S32(p, 0xb18) = Actor_CreateByID(mgr, 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
+            owner = U32(p, 0x4);
+            S32(p, 0xb18) = Actor_CreateByID(fn_801F856C(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3) | 0x100, -1, owner);
         } else {
-            u32 owner = U32(p, 0x4);
-            void* mgr = fn_801F856C();
-            S32(p, 0xb18) = Actor_CreateByID(mgr, 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
+            owner = U32(p, 0x4);
+            S32(p, 0xb18) = Actor_CreateByID(fn_801F856C(), 0x424F4D45, S32(p, 0x3b4), p + 0x8, ((U32(p, 0x3e8) & 7) << 4) | (owner & 3), -1, owner);
         }
     } else if (U8(p, 0x3fa) == 0x10) {
         fn_80251AEC(p, 0);
@@ -1782,7 +1783,7 @@ extern "C" void fn_8025B22C(u8* p) {
     U8(p, 0x3fa)++;
     fn_80268B3C(p);
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_8025B35C(u8* p) {
     U8(p, 0x458) = 0;
 }
@@ -2925,10 +2926,10 @@ extern "C" void fn_8025E79C(u8* p) {
             S32(p, 0x3e8) = 2;
         }
     }
-    s32 idx = S32(p, 0x3dc);
-    JGeometry::TVec3<f32> d = lbl_8046AF00[idx];
     S32(p, 0xba8) = 0;
-    V3(p, 8) += d;
+    JGeometry::TVec3<f32> d;
+    d.set(lbl_8046AF00[S32(p, 0x3dc)]);
+    d += V3(p, 8);
     U8(p, 0x3fa) = 0;
     S32(p, 0xbac) = 0;
 }
