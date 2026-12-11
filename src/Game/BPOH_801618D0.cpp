@@ -238,7 +238,7 @@ extern const float lbl_8053D6C0;
 extern const float lbl_8053D6D0;
 extern const float lbl_8053D6BC;
 extern const float lbl_8053D6C4;
-extern "C" u8 lbl_804661E0[];
+extern "C" const u8 lbl_804661E0[];
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" void load__10JUTTextureF11_GXTexMapID(char* self, s32 id);
