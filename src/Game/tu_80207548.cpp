@@ -30,6 +30,9 @@ struct Layout_80207548 : public Actor {
     u8 m2AA;
     s32 m2AC;
     Entry_80207548 entries[4];
+
+    s32 getTargetId(int i) const { return entries[i].m00; }
+    s32 getPlayer(int i) const { return entries[i].m08; }
 };
 
 // ---- fn_80207548_dtor.cpp ----
@@ -96,16 +99,15 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     if (this_->m2A8 != 0 && (this_->m2A9 & (1 << idx))) {
         JGeometry::TVec3f vel;
         JGeometry::TVec3f v(this_->field_0C);
-        s32 id;
         Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), this_->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        id = findActorAt(this_->field_04, &v);
+        s32 id = findActorAt(this_->field_04, &v);
         s32 kind = this_->entries[idx].m08;
-        if (kind >= 0 && kind < 4 && isPlayerInArea(this_->field_04, kind)
+        if (kind >= 0 && kind < 4 && isPlayerInActorArea(this_, kind)
             && (u8)this_->v17(this_->field_04, (f32*)&v)) {
             Actor* a = getActor(id);
             if (a != 0) {
