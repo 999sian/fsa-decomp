@@ -357,7 +357,7 @@ extern "C" void fn_8019DC5C(char* this_) {
     s32 id;
     s32 j;
 
-    base = (ALCEWork*)lbl_804C1E30;
+    base = &sWork;
     words = base->words;
     flags = base->flags;
     pos = (f32*)base->positions;
