@@ -256,16 +256,20 @@ struct RasnParam {
 };
 
 inline s32 rasnOffsetY(u8* self) {
-    RasnParam* param = (RasnParam*)(self + 0x90);
-    s32 v = param->yMag;
-    if (param->yNeg) {
-        v = -v;
+    s32 v;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        v = -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    } else {
+        v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
     }
     return v;
 }
 
 inline s32 rasnSound(u8* self) {
-    return ((RasnParam*)(self + 0x90))->sound;
+    if (*(u32*)(self + 0x90) & 0x80) {
+        return ((*(u32*)(self + 0x90) >> 4) & 7) - 8;
+    }
+    return (*(u32*)(self + 0x90) >> 4) & 7;
 }
 
 inline void rasnScroll(JGeometry::TVec2<f32> pt) {
