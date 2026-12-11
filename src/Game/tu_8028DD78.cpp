@@ -236,46 +236,9 @@ inline s32 rasnKind(u8* self) {
     return *(s32*)(self + 0x90) & 0xf;
 }
 
-inline s32 rasnOffsetX(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
-    if (*(u32*)(self + 0x90) & 0x800000) {
-        v = -v;
-    }
-    return v;
-}
-
-struct RasnParam {
-    u32 pad : 7;
-    u32 noFade : 1;
-    u32 xNeg : 1;
-    u32 xMag : 7;
-    u32 yNeg : 1;
-    u32 yMag : 7;
-    s32 sound : 4;
-    u32 kind : 4;
-};
-
-inline s32 rasnOffsetY(u8* self) {
-    s32 v;
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        v = -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
-    } else {
-        v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
-    }
-    return v;
-}
-
 #define RASN_OFFSET_X(self) \
     ((*(u32*)((self) + 0x90) & 0x800000) ? -(s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f) \
                                          : (s32)((*(u32*)((self) + 0x90) >> 16) & 0x7f))
-
-inline s32 rasnDecodeY(u32 param) {
-    s32 v = (param >> 8) & 0x7f;
-    if (param & 0x8000) {
-        v = -v;
-    }
-    return v;
-}
 
 inline s32 rasnShiftX(u8* self) {
     if (*(u32*)(self + 0x90) & 0x800000) {
@@ -283,104 +246,6 @@ inline s32 rasnShiftX(u8* self) {
     }
     return (*(u32*)(self + 0x90) >> 16) & 0x7f;
 }
-
-inline s32 rasnShiftY(u8* self) {
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
-    }
-    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
-}
-
-inline s32 rasnShiftX2(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
-    return (*(u32*)(self + 0x90) & 0x800000) ? -v : v;
-}
-
-inline s32 rasnApplySign(s32 v, u32 negative) {
-    if (negative) {
-        v = -v;
-    }
-    return v;
-}
-
-#define RASN_OFFSET_Y(self) \
-    ((*(u32*)((self) + 0x90) & 0x8000) ? -(s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f) \
-                                       : (s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f))
-
-inline int rasnT1(u8* self) {
-    if (*(u32*)(self + 0x90) & 0x800000) {
-        return -(int)((*(u32*)(self + 0x90) >> 16) & 0x7f);
-    }
-    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
-}
-
-inline s32 rasnT2(u8* self) {
-    u32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        v = -v;
-    }
-    return v;
-}
-
-inline s32 rasnT3(u8* self) {
-    u8 mag = (*(u32*)(self + 0x90) >> 16) & 0x7f;
-    s32 v = mag;
-    if (*(u32*)(self + 0x90) & 0x800000) {
-        v = -v;
-    }
-    return v;
-}
-
-inline s32 rasnT4(u8* self) {
-    u8 mag = (*(u32*)(self + 0x90) >> 8) & 0x7f;
-    return (*(u32*)(self + 0x90) & 0x8000) ? -mag : mag;
-}
-
-inline s32 rasnT5(u8* self) {
-    u32 sign = *(u32*)(self + 0x90) & 0x800000;
-    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
-    if (sign) {
-        v = -v;
-    }
-    return v;
-}
-
-inline f32 rasnT6(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        v = -v;
-    }
-    return v;
-}
-
-inline s32 rasnT7(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
-    if (*(u32*)(self + 0x90) & 0x800000) {
-        v *= -1;
-    }
-    return v;
-}
-
-inline f32 rasnT8(u8* self) {
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
-    }
-    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
-}
-
-inline s32 rasnU1(u8* self) {
-    if (*(u32*)(self + 0x90) & 0x800000) {
-        return -(s32)((*(u32*)(self + 0x90) & 0x7f0000) >> 16);
-    }
-    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
-}
-
-#define RASN_U2(self) \
-    ((*(u32*)((self) + 0x90) & 0x8000) ? -(s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f) \
-                                       : (s32)((*(u32*)((self) + 0x90) & 0x7f00) >> 8))
-
-#define RASN_U3(p) (((p) & 0x800000) ? -(s32)(((p) >> 16) & 0x7f) : (s32)(((p) >> 16) & 0x7f))
-#define RASN_U4(p) (((p) & 0x8000) ? -(s32)(((p) >> 8) & 0x7f) : (s32)(((p) >> 8) & 0x7f))
 
 inline JGeometry::TVec2<f32> rasnAbove(const JGeometry::TVec3<f32>& pos) {
     return JGeometry::TVec2<f32>(pos.x, pos.y - 384.0f);
