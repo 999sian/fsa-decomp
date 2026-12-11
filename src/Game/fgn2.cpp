@@ -148,6 +148,23 @@ extern "C" void fn_801871A0(char* this_) {
 }
 #pragma opt_propagation reset
 static u8 lbl_804C17A8[0x10];
+extern s32 lbl_80539FB8;
+extern s32 lbl_8053AB78;
+extern s32 lbl_8053AB7C;
+extern s32 lbl_8053AB80;
+extern u8 lbl_80539FBC;
+extern u8 lbl_8053AB84;
+extern u16 lbl_80539FC0[];
+extern const f32 lbl_8053DFE0, lbl_8053DFE4, lbl_8053DFFC, lbl_8053E000, lbl_8053E004, lbl_8053E008, lbl_8053E00C;
+extern const f32 lbl_8053E010, lbl_8053E014, lbl_8053E018, lbl_8053E01C, lbl_8053E020, lbl_8053E024, lbl_8053E028;
+extern const f32 lbl_8053E02C, lbl_8053E030, lbl_8053E034, lbl_8053E038, lbl_8053E03C, lbl_8053E040, lbl_8053E044;
+extern const f32 lbl_8053E048, lbl_8053E04C, lbl_8053E050, lbl_8053E054, lbl_8053E058, lbl_8053E05C, lbl_8053E060;
+extern const f32 lbl_8053E064, lbl_8053E068, lbl_8053E06C, lbl_8053E070, lbl_8053E074, lbl_8053E078, lbl_8053E07C;
+extern const f32 lbl_8053E080, lbl_8053E084, lbl_8053E088, lbl_8053E08C, lbl_8053E090, lbl_8053E094, lbl_8053E098;
+extern const f32 lbl_8053E09C, lbl_8053E0A0, lbl_8053E0A4;
+extern "C" s32 fn_8013CC50(void* room, void* pos, u16 id, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u16 fn_80189DEC(char* this_);
+extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void fn_80187530(char* this_) {
 }
 
