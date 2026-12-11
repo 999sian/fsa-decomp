@@ -110,6 +110,103 @@ extern "C" void fn_802A4780(Unk802A4780* this_) {
 }
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset
+
+static const s32 sGoalOffsX[7][4] = {
+    { -24, 40, -24, 40 }, { 0, 64, 0, 64 },    { 0, -48, 48, 0 },    { 0, 32, 64, 96 },
+    { 0, 0, 0, 0 },       { 0, 48, 112, 160 }, { 80, -80, 80, -80 },
+};
+static const s32 sGoalOffsY[7][4] = {
+    { -24, -24, 40, 40 }, { 0, 0, 64, 64 }, { 0, 48, 48, 96 },     { 0, 0, 0, 0 },
+    { 0, 32, 64, 96 },    { 0, 48, 48, 0 }, { -32, -32, 80, -80 },
+};
+static const s32 sGoalCamOffs[7][2] = {
+    { 8, 0 }, { 32, 32 }, { 0, 48 }, { 48, 0 }, { 0, 48 }, { 72, 0 }, { 0, 0 },
+};
+static const f32 sGoalDropX[6] = { 0.0f, 32.0f, 0.0f, 48.0f, 0.0f, 72.0f };
+static const f32 sGoalDropY[6] = { 0.0f, 32.0f, 48.0f, 0.0f, 48.0f, 8.0f };
+static const s32 sGoalStepTimes[15] = { 30, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 1, 1 };
+static const u16 sGoalRingEffects[4][3] = {
+    { 0x209, 0x20a, 0x20b }, { 0x20f, 0x210, 0x211 }, { 0x206, 0x207, 0x208 }, { 0x20c, 0x20d, 0x20e },
+};
+static const u16 sGoalClearEffects[4][4] = {
+    { 0x216, 0x217, 0x218, 0x219 }, { 0x21e, 0x21f, 0x220, 0x221 },
+    { 0x212, 0x213, 0x214, 0x215 }, { 0x21a, 0x21b, 0x21c, 0x21d },
+};
+
+struct GoalBox {
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+
+    GoalBox(const GoalBox& o) {
+        x0 = o.x0;
+        y0 = o.y0;
+        x1 = o.x1;
+        y1 = o.y1;
+    }
+    void add(f32 x, f32 y) {
+        x0 += x;
+        x1 += x;
+        y0 += y;
+        y1 += y;
+    }
+};
+
+struct Goal {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual u8 v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+
+    s32 mRoom;                       // 0x04
+    u8 pad08[4];
+    JGeometry::TVec3f mPos;          // 0x0c
+    u8 pad18[0x60 - 0x18];
+    GoalBox mBox;                    // 0x60
+    u8 pad70[0x230 - 0x70];
+    s32 mState;                      // 0x230
+    s32 mType;                       // 0x234
+    s32 mMode;                       // 0x238
+    s32 mDrop;                       // 0x23c
+    s32 mSwitch;                     // 0x240
+    s32 mTimer;                      // 0x244
+    s32 mStep;                       // 0x248
+    s32 mAnimTimer;                  // 0x24c
+    s32 mAnimFrame;                  // 0x250
+    s32 mPlayer[4];                  // 0x254
+    JGeometry::TVec3f mPlayerPos[4]; // 0x264
+    u8 pad294[0x2b4 - 0x294];
+    JPABaseEmitter* mIdleEmitA[4];   // 0x2b4
+    JPABaseEmitter* mIdleEmitB[4];   // 0x2c4
+    JPABaseEmitter* mRingEmitA[4];   // 0x2d4
+    JPABaseEmitter* mRingEmitB[4];   // 0x2e4
+    JPABaseEmitter* mRingEmitC[4];   // 0x2f4
+    s32 mFadeDelay;                  // 0x304
+    s32 mFadeAlpha;                  // 0x308
+    s32 mIdleDelay;                  // 0x30c
+    u8 mIdleOn;                      // 0x310
+    s32 mFairyCount;                 // 0x314
+    s32 mFairySlot;                  // 0x318
+    s32 mFairyTimer;                 // 0x31c
+};
+
 void fn_802A4A4C(void)
 {
 }
