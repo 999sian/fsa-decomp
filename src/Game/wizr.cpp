@@ -79,6 +79,7 @@ extern "C" void fn_80178EE4(char* this_, const f32* src) {
 }
 extern "C" f32* fn_80178F00(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; return v; }
 extern "C" void fn_80178F10(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
+#pragma dont_inline reset
 
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern u8 lbl_80466854[];
@@ -263,12 +264,11 @@ extern "C" void fn_80176B88(char* this_) {
                 fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
             }
             if (*(u16*)(this_ + 0x94) == 3) {
-                s32* values = lbl_804A0D50 + 0x5b;
                 s32 n = 0;
                 s32 type = 7;
                 while (*(s32*)(this_ + 0x2c4) > 0 && n < 100 && type >= 0) {
-                    if (*(s32*)(this_ + 0x2c4) >= values[type]) {
-                        *(s32*)(this_ + 0x2c4) -= values[type];
+                    if (*(s32*)(this_ + 0x2c4) >= wizrRupeeValues[type]) {
+                        *(s32*)(this_ + 0x2c4) -= wizrRupeeValues[type];
                         id = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
                         if (id >= 0) {
                             other = (char*)fn_801F666C(fn_801F856C(), id);
@@ -359,7 +359,7 @@ extern "C" void fn_80176B88(char* this_) {
             fn_80178F10((f32*)(this_ + 0xc), &pos.x);
         }
         if (*(s32*)(this_ + 0x23c) == 0) {
-            *(s32*)(this_ + 0x260) = (lbl_804A0D50 + 0x2b)[*(s32*)(this_ + 0x98) * 4 + *(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x260) = wizrAppearAnims[*(s32*)(this_ + 0x98) * 4 + *(s32*)(this_ + 0x24c)];
             *(f32*)(this_ + 0x2d0) = lbl_8053DBF0;
             *(f32*)(this_ + 0x2d4) = lbl_8053DBF0;
             *(f32*)(this_ + 0x2d8) = lbl_8053DBC4;
@@ -466,7 +466,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x238) == 0) {
-            *(s32*)(this_ + 0x238) = (lbl_804A0D50 + 0x14)[*(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x238) = wizrCastTimes[*(s32*)(this_ + 0x24c)];
             (*(s32*)(this_ + 0x24c))++;
             if (*(s32*)(this_ + 0x24c) == 3) {
                 s32 k = *(u16*)(this_ + 0x94);
@@ -571,7 +571,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x23c) == 0) {
-            *(s32*)(this_ + 0x260) = lbl_804A0D50[*(s32*)(this_ + 0x24c) + *(s32*)(this_ + 0x98) * 5];
+            *(s32*)(this_ + 0x260) = wizrCastAnims[*(s32*)(this_ + 0x24c) + *(s32*)(this_ + 0x98) * 5];
         }
         break;
     case 8:
@@ -590,8 +590,8 @@ extern "C" void fn_80176B88(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             *(u8*)(this_ + 0x2e4) = 0;
             *(s32*)(this_ + 0xb0) = 0;
-            *(s32*)(this_ + 0x260) = (lbl_804A0D50 + 0x3f)[*(s32*)(this_ + 0x98) * 4 + *(s32*)(this_ + 0x24c)];
-            *(s32*)(this_ + 0x238) = (lbl_804A0D50 + 0x4f)[*(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x260) = wizrVanishAnims[*(s32*)(this_ + 0x98) * 4 + *(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x238) = wizrVanishTimes[*(s32*)(this_ + 0x24c)];
             (*(s32*)(this_ + 0x24c))++;
             *(f32*)(this_ + 0x2d4) = lbl_8053DBB4;
             *(f32*)(this_ + 0x2d8) = lbl_8053DBC0;
@@ -606,7 +606,7 @@ extern "C" void fn_80176B88(char* this_) {
     case 11:
         if (*(s32*)(this_ + 0x238) == 0) {
             *(s32*)(this_ + 0x238) = 3;
-            *(s32*)(this_ + 0x260) = (lbl_804A0D50 + 0x53)[*(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x260) = wizrGoneAnims[*(s32*)(this_ + 0x24c)];
             (*(s32*)(this_ + 0x24c))++;
             if (*(s32*)(this_ + 0x24c) > 3) {
                 *(s32*)(this_ + 0x230) = 0;
@@ -651,13 +651,13 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                 } else {
                     s16 rot[3];
-                    fn_80178ED4(rot, 0, (lbl_804A0D50 + 0x57)[*(s32*)(this_ + 0x98)], 0);
+                    fn_80178ED4(rot, 0, wizrFacingAngles[*(s32*)(this_ + 0x98)], 0);
                     JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(*(char**)(this_ + 0x300) + 0x68));
                 }
             }
             if (wizrKind(this_) == 11 && *(char**)(this_ + 0x304) != 0) {
                 s16 rot[3];
-                fn_80178ED4(rot, 0, (lbl_804A0D50 + 0x57)[*(s32*)(this_ + 0x98)], 0);
+                fn_80178ED4(rot, 0, wizrFacingAngles[*(s32*)(this_ + 0x98)], 0);
                 JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(*(char**)(this_ + 0x304) + 0x68));
             }
         } else {
