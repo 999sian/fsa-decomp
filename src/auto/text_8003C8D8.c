@@ -334,7 +334,8 @@ static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
     *(f32*)(p + 0x4) = pos[0];
     *(f32*)(p + 0x8) = pos[1];
     *(f32*)(p + 0xc) = pos[2];
-    for (i = 0; i < 1; i++) {
+    i = 0;
+    do {
         if ((flags & (1 << i)) == 0) {
             char* c = p + 0x1c + i * 0x24;
             *(f32*)(c + 0x0) = lbl_8053B2CC;
@@ -346,7 +347,7 @@ static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
         } else {
             *(void**)(p + 0x18 + i * 4) = 0;
         }
-    }
+    } while (++i < 1);
 }
 
 extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 param_4, u32 param_5) {
