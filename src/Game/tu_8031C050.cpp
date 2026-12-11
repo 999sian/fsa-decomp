@@ -364,42 +364,6 @@ inline const ActorRectArr& actorRoomRectArr(s32 room) {
     return room < 8 ? *(ActorRectArr*)(g + 0xcc) : *(ActorRectArr*)(g + 0xdc);
 }
 
-inline int actorRandomIntI(f32 range) {
-    return (int)(range * actorRandomUnit());
-}
-
-inline void actorBob7(Actor* p) {
-    u8* self = (u8*)p;
-    f32 amp;
-    f32 step;
-    if (*(s32*)(self + 0x230) == 4) {
-        amp = lbl_805419E0;
-        step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = (int)(actorRandomIntI(lbl_805419E8) + *(s32*)(self + 0x26c)) + 0x500;
-    } else {
-        amp = lbl_805419F4;
-        step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = (int)(actorRandomIntI(lbl_805419F0) + *(s32*)(self + 0x26c)) + 0x200;
-    }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
-}
-
-inline void actorBob8(Actor* p) {
-    u8* self = (u8*)p;
-    f32 amp;
-    f32 step;
-    if (*(s32*)(self + 0x230) == 4) {
-        amp = lbl_805419E0;
-        step = lbl_805419EC;
-        *(s32*)(self + 0x26c) = (s32)((u32)actorRandomInt(lbl_805419E8) + *(u32*)(self + 0x26c)) + 0x500;
-    } else {
-        amp = lbl_805419F4;
-        step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = (s32)((u32)actorRandomInt(lbl_805419F0) + *(u32*)(self + 0x26c)) + 0x200;
-    }
-    fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
-}
-
 inline void actorBob9(Actor* p) {
     u8* self = (u8*)p;
     f32 amp;
