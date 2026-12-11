@@ -29,7 +29,7 @@ extern "C" void* fn_801662D8(void* this_, s16 freeFlag) {
 
 extern "C" u8 fn_8022B160(void);
 extern "C" s32 fn_8022F340(u32 params);
-extern s32 sShotCounts__4Syky[];
+extern s32 gShotCounts[];
 
 // ARRW init (vtable slot 1)
 extern "C" void fn_80166814(char* this_) {
@@ -37,7 +37,7 @@ extern "C" void fn_80166814(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 8) & 0xf;
     *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 3;
     if (fn_8022B160()) {
-        sShotCounts__4Syky[fn_8022F340(*(u32*)(this_ + 0x90))]++;
+        gShotCounts[fn_8022F340(*(u32*)(this_ + 0x90))]++;
     }
     *(s32*)(this_ + 0x278) = 0;
     *(s32*)(this_ + 0x27c) = 0;
