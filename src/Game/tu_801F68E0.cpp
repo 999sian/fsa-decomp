@@ -635,6 +635,21 @@ static inline bool updatePoolActorDuringPause(u8 paused, const Actor* actor)
     }
     return false;
 }
+// Drop every live actor that was not re-linked this frame from the update list.
+static inline void unlinkStaleActors(LinkActor* n) {
+    while (n != NULL) {
+        LinkActor* next = n->mNext;
+        if (((u8*)n)[0x11c] != 0) {
+            if (n->mLinked == 0) {
+                fn_801F8448((LinkPool*)*(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8), n);
+            } else {
+                n->mLinked = 0;
+            }
+        }
+        n = next;
+    }
+}
+
 extern "C" void fn_801F871C(ActorPool* base) {
     u8* n;
     bool bVar;
