@@ -947,11 +947,11 @@ extern "C" s32 fn_801F8108(Actor* self, u32 type, s32 handle, f32 radius) {
 
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
 extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
-    f32 other[4];
-    f32 pos[4];
+    JGeometry::TBox2<f32> other;
+    JGeometry::TBox2<f32> pos;
     s32 id;
     s32 result = -1;
-    fn_801F31C4(a, pos);
+    fn_801F31C4(a, (f32*)&pos);
     id = a->field_04;
     u8* tbl = (u8*)fn_802D6A9C();
     u8 kind = tbl[id + 0x131df];
@@ -961,20 +961,9 @@ extern "C" s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f) {
             if (c != 0 || p->mType != 0x4152494A) {
                 if (kind == 0 && __fabs(a->field_0C.z - p->mZ) > f) {
                 } else {
-                    fn_801F31C4((Actor*)p, other);
-                    f32 v0 = other[0];
-                    f32 v1 = other[1];
-                    f32 v2 = other[2];
-                    f32 v3 = other[3];
-                    if (other[0] <= pos[0]) v0 = pos[0];
-                    if (other[1] <= pos[1]) v1 = pos[1];
-                    if (other[2] >= pos[2]) v2 = pos[2];
-                    if (other[3] >= pos[3]) v3 = pos[3];
-                    u8 hit = 0;
-                    if (v0 <= v2 && v3 <= v1) {
-                        hit = 1;
-                    }
-                    if (hit) {
+                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    JGeometry::TBox2<f32> box(other);
+                    if (box.intersect(pos)) {
                         result = p->mId;
                         break;
                     }
@@ -1228,26 +1217,29 @@ extern "C" void fn_801F6A4C(void* pool) {
 }
 
 extern "C" s32 fn_801F732C(ActorPool* pool, s32 param, f32* center, f32* pos, s32 exceptId, f32 radius) {
+    struct Local {
+        static inline f32 dist2(f32 x, f32 y, const f32* b) {
+            f32 dy = y - b[1];
+            f32 dx = x - b[0];
+            f32 dy2 = dy * dy;
+            f32 dx2 = dx * dx;
+            return dx2 + dy2;
+        }
+    };
     f32 r2 = radius * radius;
     f32 best = FLT_MAX;
     s32 count = pool->mCount;
+    PoolActor** cur = (PoolActor**)pool;
     s32 id = -1;
-    for (s32 i = 0; i < count; i++) {
-        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && param == pool->mActors[i]->mParam &&
-            exceptId != pool->mActors[i]->mId && pool->mActors[i]->mZ <= 16.0f &&
-            fn_801CC9B0(pool->mActors[i]))
+    s32 i;
+    for (i = 0; i < count; cur++, i++) {
+        PoolActor* a = cur[2];
+        if (a != NULL && a->mActive && param == a->mParam && exceptId != a->mId && a->mZ <= 16.0f &&
+            fn_801CC9B0(a))
         {
-            PoolActor* a = pool->mActors[i];
-            f32 dy = a->mY - center[1];
-            f32 dx = a->mX - center[0];
-            f32 dy2 = dy * dy;
-            f32 dx2 = dx * dx;
-            if (dx2 + dy2 <= r2) {
-                dy = a->mY - pos[1];
-                dx = a->mX - pos[0];
-                dy2 = dy * dy;
-                dx2 = dx * dx;
-                f32 d = dx2 + dy2;
+            a = cur[2];
+            if (Local::dist2(a->mX, a->mY, center) <= r2) {
+                f32 d = Local::dist2(a->mX, a->mY, pos);
                 if (d < best) {
                     best = d;
                     id = a->mId;
@@ -1278,14 +1270,12 @@ struct PoolSlots {
     void* mLocks[0x400];
 };
 
+#pragma opt_propagation off
 extern "C" void fn_801F8E4C(u8* pool) {
     PoolSlots* p = (PoolSlots*)pool;
     u32 off;
     u32 i;
-    s32 j;
-    i = 0;
-    off = i;
-    for (; i < 0x400; i++, off += 4) {
+    for (i = 0, off = i * 4; i < 0x400; i++, off += 4) {
         PoolSlots* s = (PoolSlots*)(pool + off);
         if (s->mActors[0] != 0) {
             fn_80456120(s->mLocks[0]);
@@ -1294,6 +1284,7 @@ extern "C" void fn_801F8E4C(u8* pool) {
             }
             s->mActors[0] = 0;
             if ((s32)(i + 1) == p->mCount) {
+                s32 j;
                 for (j = p->mCount - 2; j >= 0; j--) {
                     if (p->mActors[j] != 0) {
                         break;
@@ -1312,7 +1303,7 @@ extern "C" void fn_801F8E4C(u8* pool) {
     *(s32*)(pool + 0x2018) = 0;
     pool[0x3041] = 0;
 }
-
+#pragma opt_propagation reset
 #include "JSystem/JKernel/JKRHeap.h"
 
 struct PoolLockBase {
