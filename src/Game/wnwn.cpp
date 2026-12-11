@@ -259,6 +259,9 @@ extern "C" void fn_80184DC4(char* this_) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" u16 fn_80226998(void* pos, s32 room);
+static inline u16 wnwnTileAt(const WnwnVec2& pos, s32 room) {
+    return fn_80226998((void*)&pos, room);
+}
 extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 step);
 extern "C" void fn_801EF510(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
