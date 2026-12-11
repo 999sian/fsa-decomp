@@ -328,20 +328,24 @@ extern "C" void* sInstance__33JASGlobalInstance__12JAUSoundInfo;
 extern "C" void* __vt__10JAIAudible[];
 extern "C" void fn_8003B0B0(float* v);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, unsigned long size, unsigned long n);
-static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags, int ch) {
+static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags) {
+    int i;
     *(s32*)(p + 0x10) = -1;
     *(f32*)(p + 0x4) = pos[0];
     *(f32*)(p + 0x8) = pos[1];
     *(f32*)(p + 0xc) = pos[2];
-    if ((flags & (1 << ch)) == 0) {
-        *(f32*)(p + 0x1c) = lbl_8053B2CC;
-        *(f32*)(p + 0x24) = lbl_8053B2CC;
-        *(f32*)(p + 0x20) = lbl_8053B2C8;
-        *(f32*)(p + 0x28) = lbl_8053B2D4;
-        *(f32*)(p + 0x2c) = lbl_8053B2C8;
-        *(void**)(p + 0x18) = p + 0x1c;
-    } else {
-        *(void**)(p + 0x18) = 0;
+    for (i = 0; i < 1; i++) {
+        if ((flags & (1 << i)) == 0) {
+            char* c = p + 0x1c + i * 0x24;
+            *(f32*)(c + 0x0) = lbl_8053B2CC;
+            *(f32*)(c + 0x8) = lbl_8053B2CC;
+            *(f32*)(c + 0x4) = lbl_8053B2C8;
+            *(f32*)(c + 0xc) = lbl_8053B2D4;
+            *(f32*)(c + 0x10) = lbl_8053B2C8;
+            *(void**)(p + 0x18 + i * 4) = c;
+        } else {
+            *(void**)(p + 0x18 + i * 4) = 0;
+        }
     }
 }
 
