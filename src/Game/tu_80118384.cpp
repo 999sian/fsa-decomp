@@ -9,7 +9,6 @@ static inline u8** copyActorPointers(u8** first, u8** last, u8** result) {
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JUtility/JUTVideo.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
-#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
 extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size);
