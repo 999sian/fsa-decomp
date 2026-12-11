@@ -510,11 +510,82 @@ extern "C" void fn_80197EB0(u8* p)
     }
 }
 
+struct Vec_8019;
+struct Pos_8019;
+extern "C" void __ct__Q29JGeometry8TVec3_f_Fv(void*);
+extern "C" void __ct__Q29JGeometry8TVec2_f_Fv(void*);
 extern "C" void fn_801F3D94(u8* a, s32 b);
-extern "C" s32 fn_801F2DB4(u8* a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u8 fn_801F2DB4(u8* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801546BC(void* p);
-extern "C" void* fn_8015445C(s32 a);
-extern "C" void* fn_801545E8(u8* a);
+extern "C" u8* fn_8015445C(s32 a);
+extern "C" s32 fn_801545E8(u8* a);
+extern "C" s32 fn_8015461C(u8* a);
+extern "C" void* fn_801546D0(void* dst, const void* src);
+extern "C" f32* fn_801544DC(u8* a);
+extern "C" f32 fn_801544E4(s16 a);
+extern "C" f32 fn_801544FC(s16 a);
+extern "C" s16 fn_8015465C(f32 x, f32 y);
+extern "C" f32 fn_80154744(void);
+extern "C" f32 fn_80154378(f32 x);
+extern "C" f32 fn_8015436C(f32 x);
+extern "C" u8 fn_801545C0(u8* a, s32 b, s32 c);
+extern "C" void fn_80154590(void* p, f32 a, f32 b, f32 c, f32 d);
+extern "C" s32 fn_80154310(u32 type, s32 owner, void* pos, s32 param, s32 a, s32 b);
+extern "C" void fn_801546F4(void* dst, const void* src);
+extern "C" void fn_80154558(void* dst, const void* src);
+extern "C" void fn_80154528(void* box, void* out);
+extern "C" void fn_8017EB44(void* v);
+extern "C" void fn_8017EB1C(f32 f);
+extern "C" void fn_8017EC70(void* v, f32 f);
+extern "C" void fn_8017EAF8(u8* a, void* v);
+extern "C" void fn_8017EAB4(void* e);
+extern "C" void fn_80182660(u8* a, void* v);
+extern "C" s32 fn_8018A660(void);
+extern "C" u16 fn_8018A590(u8* a);
+extern "C" void* fn_8018A5F0(void);
+extern "C" void fn_8018A5C8(void* e, u8 alpha);
+extern "C" void fn_8018E8DC(s32 a, s32 b, s32 c);
+extern "C" void fn_80196D30(s32 a, s32 b);
+extern "C" void* fn_80119DD0(void);
+extern "C" void fn_80119998(void* p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+extern "C" s32 fn_8022EA0C(s32 a);
+extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
+extern "C" u8 fn_80388CAC(s32 a, s32 b);
+extern "C" void* fn_8023E724(s32 i);
+extern "C" u8 fn_8023F264(s32 i);
+extern "C" s32 fn_8023DE58(s32 i);
+extern "C" u8 fn_80236B50(s32 i);
+extern "C" void fn_8023764C(s32 i, s32 a);
+extern "C" void fn_80230498(s32 i, Vec_8019* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void fn_80230BF4(s32 a, s32 b);
+extern "C" void fn_802303FC(s32 a, void* p, s32 b);
+extern "C" void fn_80230FD0(s32 a, s32 b);
+extern "C" void fn_80239914(void* box, s32 a, s32 b);
+extern "C" void fn_801EEC98(u8* a, s32 b, u16* ang, s32* quad, f32* dist, s32* idx, s32 c, s32 d);
+extern "C" s32 ClassifyBamAngleToQuadrant(u16 a);
+extern "C" s32 lbl_804A2700[];
+extern "C" s32 lbl_8053A0E8[2];
+extern "C" s32 lbl_8053A0F0[2];
+extern "C" void fn_8019CECC(f32* dst, const f32* src);
+extern "C" void fn_8019CEF8(void* thisPtr, u32 a, f32 b, u32 c);
+extern "C" void fn_8019CEE8(u8 val);
+extern "C" BOOL fn_8019CE40(s32 a, s32 b);
+extern "C" void fn_8019CDC4(s32 a);
+extern "C" void fn_8019CDE4(s32 a, s32 b);
+extern "C" void fn_8019CD9C(void* a);
+extern "C" void fn_8019CEAC(void* thisPtr, u32 val);
+extern "C" u32 fn_8019CEB4(void* thisPtr);
+extern "C" void fn_8019CEBC(void* thisPtr, u32 val);
+extern "C" void fn_8019CEC4(void* thisPtr, u32 val);
+extern "C" void fn_8019C4F4(void* thisPtr, f32 a, f32 b);
+#if defined(VERSION_G4SP01)
+extern "C" void fn_8019C500(char* obj, int flag);
+typedef char C500Arg;
+#else
+extern "C" void fn_8019C500(Pos_8019* this_, int flag);
+typedef Pos_8019 C500Arg;
+#endif
 extern "C" void fn_80198828(u8* this_) {
     JGeometry::TVec3<f32> v;
     JGeometry::TVec2<f32> t;
@@ -522,7 +593,7 @@ extern "C" void fn_80198828(u8* this_) {
     if (*(s32*)(this_ + 0x23c) == 0) {
         s32 st = *(s32*)(this_ + 0x230);
         if (st == 0x1f || st == 0x21) {
-            if (fn_801F2DB4(this_, 0x4e554c4c, 0, 0x4e554c4c, 0) != 0) {
+            if (fn_801F2DB4(this_, 0x4e554c4c, 0x4e554c4c, 0) != 0) {
                 if (*(s32*)(this_ + 0x108) != 10000) {
                     fn_801546BC(this_ + 0x274);
                     fn_801546BC(this_ + 0x3c);
