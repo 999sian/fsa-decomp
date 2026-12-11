@@ -31,18 +31,6 @@ extern const f32 lbl_8053C0D0;
 static inline u8 railNoFlag4(RailNode* node) {
     return ((node->mFlags >> 2) & 1) ^ 1;
 }
-
-static inline s32 railTurn(s32 ang, s32 cur, s32 maxTurn) {
-    s16 diff = ang - cur;
-    if (diff >= 0) {
-        if (diff > (s16)maxTurn) {
-            return cur + maxTurn;
-        }
-    } else if (diff < -(s16)maxTurn) {
-        return cur - maxTurn;
-    }
-    return ang;
-}
 extern "C" u8 fn_800FE090(RailRing* ring, RailVec* pos, RailVec* out);
 #include "std/math.h"
 
@@ -143,13 +131,13 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
         if (diff >= 0) {
             if (diff > (s16)maxTurn) {
                 ang = cur + maxTurn;
-                goto done;
             }
-            goto done;
-        } else if (diff < -(s16)maxTurn) {
-            ang = cur - maxTurn;
+        } else {
+            if (diff < -(s16)maxTurn) {
+                ang = cur - maxTurn;
+            } else {
+            }
         }
-    done:
         out = ang;
     }
     vel[0] = speed * JMath::sincosTable_.sinShort(out);
