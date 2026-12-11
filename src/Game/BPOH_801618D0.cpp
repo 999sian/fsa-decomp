@@ -125,7 +125,7 @@ extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_80138A30(void* p);
 extern "C" void fn_802F601C(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
 extern "C" s32 fn_801F7818(void* mgr, u32 name, s32 room, void* list, s32 max);
-extern "C" u8 fn_801F6758(void*, s32, f32);
+extern "C" u8 fn_801F6758(void*, f32, s32);
 extern "C" void JPAGetXYZRotateMtx__FsssPA4_f(s16, s16, s16, void*);
 extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3);
 extern const f32 lbl_8053D6E8;
@@ -444,12 +444,430 @@ extern "C" void fn_80162208(char* p) {
     }
 }
 #pragma optimization_level 4
-extern "C" void fn_80162628(char* this_) {
-    f32 x0 = *(f32*)(this_ + 0xc);
-    f32 y0 = *(f32*)(this_ + 0x10);
-    *(s32*)(this_ + 0x108) = 10000;
-    if (*(s32*)(this_ + 0x268) != 0) {
+extern "C" void fn_80162628(BpohActor* this_) {
+    f32 ax = lbl_8053D6E8;
+    f32 ay = lbl_8053D6E8;
+    f32 bx = lbl_8053D6EC;
+    f32 by = lbl_8053D6EC;
+    f32 px = this_->mPos.x;
+    f32 py = this_->mPos.y;
+    s32 i;
+
+    this_->mPriority = 10000;
+    if (this_->mType == 0) {
+        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        if (*(u8*)(cam + 0x179) == 0) {
+            *(u8*)(cam + 0x178) = 1;
+        }
+    }
+    if (this_->mType == 2) {
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+    }
+    ax += px;
+    ay += py;
+    bx += px;
+    by += py;
+
+    if (((BPOHV*)this_)->v9(lbl_8053D6C0, lbl_8053D6C0, lbl_8053D6F0)) {
+        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        if (*(u8*)(cam + 0x840) == 0) {
+            *(u8*)(cam + 0x840) = 1;
+            *(f32*)(cam + 0x844) = *(f32*)(cam + 0x84c) = this_->mPos.x;
+            *(f32*)(cam + 0x848) = *(f32*)(cam + 0x850) = this_->mPos.y;
+            *(f32*)(cam + 0x854) = lbl_8053D6C4;
+            *(f32*)(cam + 0x1d8) = *(f32*)(cam + 0x1d4) = lbl_8053D6F4;
+        }
+        char* snd = *(char**)(lbl_8053AB10 + 0x30);
+        if (*(u8*)(snd + 0x284) == 0) {
+            *(u8*)(snd + 0x284) = 1;
+            *(f32*)(snd + 0x28c) = lbl_8053D6F8;
+        }
+        this_->mCount248++;
+        this_->mCount248 &= 0xf;
+        if (this_->mCount248 == 0) {
+            BpohVec v = this_->mPos;
+            v.x += lbl_8053D6FC - lbl_8053D700 * bpohRand();
+            v.y += lbl_8053D6FC - lbl_8053D700 * bpohRand();
+            fn_8013CC50(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
+        }
+        if (this_->mField188 == 1) {
+            Actor_CreateByID(fn_801F856C(), 'BPOH', this_->mRoom, &this_->mPos, 2, -1, -1);
+        }
         return;
+    }
+
+    for (i = 0; i < 4; i++) {
+        if (this_->mTimers[i] > 0) {
+            this_->mTimers[i]--;
+        }
+    }
+
+    if (this_->mType == 0) {
+        fn_80161F98((char*)this_, this_->mColorIdx, this_->mTimers[0]);
+        if (this_->mState != 0 && this_->mState != 1) {
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+        }
+        if (this_->mLife > 0 && this_->mState != 6 && this_->mState != 7) {
+            fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D704, this_->mScaleStep);
+        }
+        if (fn_801F3D94(this_, 0) != 0) {
+            return;
+        }
+        if (this_->mState == 2 || this_->mState == 4) {
+            f32 dx = this_->mTarget.x - this_->mPos.x;
+            f32 dy = this_->mTarget.y - this_->mPos.y;
+            if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+                if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D720 && this_->mColorIdx != 3) {
+                    this_->mColorIdx = 3;
+                    this_->mTimers[0] = 10;
+                    fn_801F0E34(this_, 0x4001f, 0);
+                }
+            }
+        }
+        if (this_->mState == 4) {
+            f32 r = lbl_8053D724 * (f32)this_->mLife;
+            this_->mBox[0] = -r;
+            this_->mBox[1] = -r;
+            this_->mBox[2] = r;
+            this_->mBox[3] = r;
+            if (fn_801F2FAC(this_)) {
+                this_->mVel.x = this_->mVel.y = this_->mVel.z = lbl_8053D6C0;
+                this_->mLife--;
+                fn_802D7E34(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f);
+                this_->mColorIdx = 6;
+                this_->mTimers[0] = 10;
+                if (this_->mLife > 0) {
+                    this_->mScale = lbl_8053D728 * (lbl_8053D704 * (f32)this_->mLife);
+                    this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
+                    fn_801F0E34(this_, 0x40014, 0);
+                    this_->mTimers[2] = 50;
+                    this_->mColorIdx = 6;
+                    this_->mTimers[0] = 10;
+                    this_->mState = 5;
+                } else {
+                    this_->mState = 9;
+                }
+                this_->mScaleStep = lbl_8053D6BC * this_->mScaleTarget;
+                return;
+            }
+        }
+        if (this_->mState != 3) {
+            fn_801F71A4(&this_->mSpeed, this_->mSpeedTarget, lbl_8053D72C, lbl_8053D72C);
+            fn_801F71A4(&this_->mPos.x, this_->mTarget.x, lbl_8053D730,
+                        this_->mSpeed * (f32)__fabs(this_->mPos.x - this_->mTarget.x));
+            fn_801F71A4(&this_->mPos.y, this_->mTarget.y, lbl_8053D730,
+                        this_->mSpeed * (f32)__fabs(this_->mPos.y - this_->mTarget.y));
+        }
+    }
+
+    switch (this_->mState) {
+    case 0:
+        if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
+            void* cam = *(void**)(lbl_8053AB10 + 0x24);
+            bool inside = false;
+            BpohVec a;
+            a.x = ax;
+            a.y = ay;
+            a.z = lbl_8053D6C0;
+            if (fn_8030C2A8(cam, &a)) {
+                BpohVec b;
+                b.x = bx;
+                b.y = by;
+                b.z = lbl_8053D6C0;
+                if (fn_8030C2A8(cam, &b)) {
+                    inside = true;
+                }
+            }
+            if (inside) {
+                fn_8022ADE4();
+                this_->mState = 1;
+            }
+        }
+        break;
+    case 1: {
+        char* cam = *(char**)(lbl_8053AB10 + 0x24);
+        if (*(u8*)(cam + 0x7f5) == 0) {
+            *(u8*)(cam + 0x7f4) = 1;
+            *(s32*)(cam + 0x7f8) = 4;
+            *(BpohVec*)(cam + 0x7fc) = this_->mPos;
+            *(u8*)(cam + 0x7f6) = 0;
+        }
+        if (this_->mColorIdx == 1 && this_->mTimers[0] == 1) {
+            fn_802D8050(fn_802D6A9C(), (void*)((this_->mSpawnParam >> 7) & 0x1f), 0, 0xff);
+        }
+        if (this_->mTimers[1] == 0) {
+            this_->mColorIdx++;
+            switch (this_->mColorIdx) {
+            case 1:
+                this_->mTimers[0] = 10;
+                this_->mTimers[1] = 180;
+                break;
+            case 3:
+                this_->mField1A8 = 1;
+                fn_801F6204(fn_801F856C(), 0);
+            case 2:
+                this_->mTimers[0] = 30;
+                this_->mTimers[1] = 30;
+                break;
+            }
+            if (this_->mColorIdx > 3) {
+                this_->mColorIdx = 4;
+                this_->mTimers[0] = 10;
+                this_->mPointIdx = (s32)(lbl_8053D734 * bpohRand());
+                this_->mPointIdx &= 3;
+                this_->mSpeed = lbl_8053D6C0;
+                this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
+                this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
+                this_->mState = 2;
+            }
+        }
+        break;
+    }
+    case 2: {
+        f32 dx = this_->mTarget.x - this_->mPos.x;
+        f32 dy = this_->mTarget.y - this_->mPos.y;
+        if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D738) {
+            if (this_->mColorIdx == 3) {
+                this_->mTimers[2] = 180;
+                this_->mCount248 = 0;
+                this_->mState = 4;
+            } else {
+                this_->mCount24C++;
+                if (this_->mCount24C > 3 && bpohRand() < lbl_8053D730) {
+                    this_->mSpeed = lbl_8053D6C0;
+                    this_->mCount248 = 0;
+                    this_->mCount24C = 0;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx &= 3;
+                    this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
+                    this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
+                    BpohVec v = this_->mPos;
+                    this_->mChildId = Actor_CreateByID(fn_801F856C(), 'BPOH', this_->mRoom, &v, 1, -1, -1);
+                    if (this_->mChildId >= 0) {
+                        this_->mColorIdx = 5;
+                        this_->mTimers[0] = 10;
+                        this_->mTimers[1] = 3;
+                        this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
+                        this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
+                        this_->mAngleF = lbl_8053D6C0;
+                        this_->mTimers[2] = 300;
+                        this_->mState = 3;
+                    }
+                } else {
+                    this_->mScaleStep = lbl_8053D744;
+                    this_->mSpeed = lbl_8053D6C0;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx &= 3;
+                    this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
+                    this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
+                    this_->mState = 2;
+                }
+            }
+        }
+        break;
+    }
+    case 3: {
+        s32 id = this_->mChildId;
+        BpohActor* child;
+        if (id >= 0) {
+            child = (BpohActor*)fn_801F666C(fn_801F856C(), id);
+            if (child != 0) {
+                child->mHome = this_->mPos;
+                child->mAngle = this_->mAngle + 0x8000;
+                if (this_->mTimers[2] != 0) {
+                    this_->mAngle += (s32)this_->mAngleF;
+                    fn_801F71A4(&this_->mAngleF, lbl_8053D748, lbl_8053D730, lbl_8053D724);
+                }
+                child->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[this_->mAngle >> 5].first;
+                child->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[this_->mAngle >> 5].second;
+            }
+            fn_801F2B7C(this_, this_->mHitType, -1, 9);
+            if (this_->mTimers[2] == 0) {
+                this_->mAngleF = this_->mAngle;
+                fn_801F71A4(&this_->mAngleF, lbl_8053D6C0, lbl_8053D730, lbl_8053D74C);
+                this_->mAngle = this_->mAngleF;
+                if (this_->mAngle < 0x10) {
+                    this_->mAngle = 0;
+                    child->mField94 = 1;
+                    this_->mColorIdx = 4;
+                    this_->mTimers[0] = 10;
+                    this_->mState = 2;
+                }
+            }
+        }
+        break;
+    }
+    case 4:
+        if (this_->mColorIdx == 3) {
+            fn_801F0E34(this_, 0x40020, 0);
+        }
+        if (fn_80138A30(lbl_8053AAF8) > 1 && this_->mColorIdx == 3 &&
+            !fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> (27 - this_->mPointIdx * 5)) & 0x1f)) {
+            this_->mTimers[2] = 0;
+            this_->mCount248 = 60;
+        }
+        if (this_->mTimers[2] == 0) {
+            this_->mScaleStep = lbl_8053D750;
+            this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
+            if (!((f32)__fabs(this_->mScale - this_->mScaleTarget) > lbl_8053D72C)) {
+                this_->mCount248++;
+                if (this_->mLife == 1) {
+                    this_->mCount248 += 9;
+                }
+                if (this_->mCount248 > 60) {
+                    this_->mColorIdx = 4;
+                    this_->mTimers[0] = 10;
+                    fn_801F0E34(this_, 0x40022, 0);
+                    this_->mScaleStep = lbl_8053D744;
+                    this_->mSpeed = lbl_8053D6C0;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx &= 3;
+                    this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
+                    this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
+                    this_->mState = 2;
+                }
+            }
+        }
+        break;
+    case 5:
+        this_->mColorIdx = 5;
+        this_->mTimers[0] = 10;
+        this_->mScaleTarget = lbl_8053D724;
+        this_->mSpeedTarget = lbl_8053D704;
+        this_->mSpeed = lbl_8053D6C0;
+        this_->mTarget = this_->mHome;
+        this_->mState = 6;
+    case 6: {
+        f32 dx = this_->mTarget.x - this_->mPos.x;
+        f32 dy = this_->mTarget.y - this_->mPos.y;
+        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
+        if (dolsqrtfull(dx * dx + dy * dy) < lbl_8053D738 &&
+            (f32)__fabs(this_->mScaleTarget - this_->mScale) < lbl_8053D72C) {
+            this_->mScaleTarget = lbl_8053D704 * (f32)this_->mLife;
+            this_->mState = 7;
+        }
+        break;
+    }
+    case 7:
+        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D6BC, lbl_8053D6C4);
+        if (this_->mScale < lbl_8053D704 * (f32)this_->mLife + lbl_8053D72C) {
+            if (this_->mRoom < 8) {
+                fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
+            }
+            fn_801F0E34(this_, 0x40021, 0);
+            for (i = 0; i < 6; i++) {
+                BpohVec v = this_->mPos;
+                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, ((i * (0x10000 / 6)) << 8) | 10, -1, -1);
+            }
+            this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
+            this_->mTimers[2] = 20;
+            this_->mState = 8;
+        }
+        break;
+    case 8:
+        if (this_->mTimers[2] == 0) {
+            this_->mColorIdx = 4;
+            this_->mTimers[0] = 10;
+            this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+            this_->mPointIdx &= 3;
+            this_->mSpeed = lbl_8053D6C0;
+            this_->mSpeedTarget = lbl_8053D6F8;
+            if (this_->mLife == 1) {
+                this_->mSpeedTarget = lbl_8053D704;
+            }
+            this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
+            this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
+            this_->mScale = lbl_8053D704 * (f32)this_->mLife;
+            this_->mState = 2;
+        }
+        break;
+    case 9:
+        this_->mTarget = this_->mHome;
+        lbl_8053AB58 = 1;
+        this_->mScale = lbl_8053D704;
+        this_->mScaleTarget = lbl_8053D6C4;
+        this_->mScaleStep = lbl_8053D744;
+        this_->mColorIdx = 6;
+        this_->mTimers[0] = 10;
+        this_->mTimers[1] = 100;
+        this_->mAnimIdx = 0;
+        this_->mState = 10;
+    case 10:
+        fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
+        if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
+            BpohActor* list[0x400];
+            s32 n = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
+            for (i = 0; i < n; i++) {
+                BpohActor* o = list[i];
+                if (o != 0) {
+                    o->mTimers[0] = 1;
+                }
+            }
+            ((BPOHV*)this_)->v7();
+        }
+        break;
+    case 12:
+        if (this_->mEmitter == 0) {
+            this_->mEmitter = (char*)fn_8013CC50(this_->mRoom, &this_->mHome, 0x53, 1, 1, 0, 0, 1, this_->mField288);
+        }
+        this_->mState = 13;
+    case 13:
+        if (this_->mTimers[0] == 0) {
+            this_->mPos = this_->mHome;
+            this_->mVel.x = lbl_8053D754 * JMath::sincosTable_.mTable[this_->mAngle >> 5].first;
+            this_->mVel.y = lbl_8053D758 * JMath::sincosTable_.mTable[this_->mAngle >> 5].second;
+            this_->mTimers[0] = 3;
+        }
+        ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
+        fn_801F2B7C(this_, this_->mHitType, -1, 9);
+        if (this_->mEmitter != 0) {
+            fn_8013CB44(this_->mEmitter, &this_->mHome, 1, 1, 1);
+            JPAGetXYZRotateMtx__FsssPA4_f(0, this_->mAngle, -0x8000, this_->mEmitter + 0x68);
+        }
+        fn_801F0E34(this_, 0x30011, 0);
+        if (this_->mField94 == 1) {
+            if (this_->mEmitter != 0) {
+                *(u32*)(this_->mEmitter + 0xf4) |= 1;
+                *(s32*)(this_->mEmitter + 0x24) = 1;
+            }
+            this_->mActiveFlag = 0;
+        }
+        break;
+    case 14:
+        this_->mTimers[1] = 100;
+        this_->mTimers[2] = 500;
+        this_->mState = 15;
+    case 15:
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
+        if (this_->mTimers[1] == 0) {
+            this_->mVelTargetY = lbl_8053D75C;
+            if (this_->mPos.z > lbl_8053D6C0) {
+                this_->mVel.z -= lbl_8053D6C4;
+            }
+            if (this_->mPos.z <= lbl_8053D6C0) {
+                this_->mPos.z = lbl_8053D6C0;
+                this_->mVel.z = lbl_8053D760;
+                fn_801F0E34(this_, 0x50086, 0);
+                if (bpohRand() < lbl_8053D6BC) {
+                    this_->mVelTargetX = lbl_8053D6BC;
+                } else {
+                    this_->mVelTargetX = lbl_8053D75C;
+                }
+            }
+            if (this_->mTimers[0] == 0) {
+                this_->mAnimIdx++;
+                this_->mAnimIdx &= 3;
+                this_->mTimers[0] = 8;
+                this_->mColorIdx = lbl_804A0430[this_->mAnimIdx];
+            }
+            if (this_->mTimers[2] == 0 || fn_801F6758(&this_->mPos, this_->mRoom, lbl_8053D6C0)) {
+                this_->mActiveFlag = 0;
+            }
+        }
+        fn_801F71A4(&this_->mVel.x, this_->mVelTargetX, lbl_8053D730, lbl_8053D6C4);
+        fn_801F71A4(&this_->mVel.y, this_->mVelTargetY, lbl_8053D730, lbl_8053D6C4);
+        ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
+        break;
     }
 }
 
