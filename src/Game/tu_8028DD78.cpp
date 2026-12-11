@@ -901,6 +901,61 @@ inline s32 rasnSM16(u16 raw) {
     return raw & 0x7f;
 }
 
+inline s32 rasnDA(u32 raw) {
+    if (raw & 0x800000) {
+        return -(s32)((raw >> 16) & 0x7f);
+    }
+    return (raw >> 16) & 0x7f;
+}
+
+inline s32 rasnD16(u16 raw) {
+    if (raw & 0x8000) {
+        return -((raw >> 8) & 0x7f);
+    }
+    return (raw >> 8) & 0x7f;
+}
+
+inline s32 rasnD3(u8* self) {
+    if ((s32)RASN_PW(self) & 0x800000) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnD4(u8* self) {
+    if ((u16)RASN_PW(self) & 0x8000) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
+inline s32 rasnD5(u8* self) {
+    if (*(s32*)(self + 0x90) & 0x800000) {
+        return -(s32)(((u32)*(s32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return ((u32)*(s32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnD16T(u16 raw) {
+    return (raw & 0x8000) ? -((raw >> 8) & 0x7f) : ((raw >> 8) & 0x7f);
+}
+
+inline s32 rasnD7(u8* self) {
+    u32 raw = RASN_PW(self) & 0xffffff;
+    if (raw & 0x800000) {
+        return -(s32)((raw >> 16) & 0x7f);
+    }
+    return (raw >> 16) & 0x7f;
+}
+
+inline s32 rasnD16I(u16 raw) {
+    s32 v = (raw >> 8) & 0x7f;
+    if (raw & 0x8000) {
+        v = -v;
+    }
+    return v;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
