@@ -125,5 +125,5 @@ extern "C" void fn_8020FADC(char* self)
     }
 }
 
-void fn_8020FC2C(void) {}
+
 
