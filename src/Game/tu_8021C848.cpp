@@ -16,8 +16,6 @@ extern "C" int lbl_8053FD24;
 #pragma opt_propagation off
 #pragma peephole off
 extern "C" u8 fn_8021C848(int* param_1) {
-    char* base = (char*)lbl_8046A688;
-
     if (*(u8*)(param_1 + 5) == 0) {
         int n = 0;
         switch (param_1[0]) {
@@ -32,13 +30,13 @@ extern "C" u8 fn_8021C848(int* param_1) {
             break;
         }
         param_1[3]++;
-        int* tbl = 0;
+        const int* tbl = 0;
         switch (param_1[0]) {
         case 0:
             tbl = &lbl_8053FD20;
             break;
         case 1:
-            tbl = (int*)(base + 0);
+            tbl = lbl_8046A688;
             break;
         case 2:
             tbl = &lbl_8053FD24;
@@ -57,22 +55,13 @@ extern "C" u8 fn_8021C848(int* param_1) {
     int r = 0;
     switch (param_1[0]) {
     case 0:
-        r = param_1[4];
-        base += 0x1c;
-        r *= 4;
-        r = *(int*)(base + r + param_1[2] * 4);
+        r = lbl_8046A6A4[param_1[4]][param_1[2]];
         break;
     case 1:
-        r = param_1[4];
-        base += 0x2c;
-        r *= 0x1c;
-        r = *(int*)(base + r + param_1[2] * 4);
+        r = lbl_8046A6B4[param_1[4]][param_1[2]];
         break;
     case 2:
-        r = param_1[4];
-        base += 0x9c;
-        r *= 8;
-        r = *(int*)(base + r + param_1[2] * 4);
+        r = lbl_8046A724[param_1[4]][param_1[2]];
         break;
     }
     param_1[1] = r;
