@@ -225,12 +225,9 @@ extern "C" void fn_802BE008(u8* param_1)
     }
 
     {
-        s32 w = *(s32*)(param_1 + 0x258);
-        s32 h = *(s32*)(param_1 + 0x25c);
         JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)(param_1 + 0x23c);
-        JGeometry::TBox2<f32> rect(lbl_80540BE8 * (f32)(-w), lbl_80540BE8 * (f32)(-h),
-                                   lbl_80540BE8 * (f32)w, lbl_80540BE8 * (f32)h);
-        box->set(rect);
+        box->set(lbl_80540BE8 * (f32)(-*(s32*)(param_1 + 0x258)), lbl_80540BE8 * (f32)(-*(s32*)(param_1 + 0x25c)),
+                 lbl_80540BE8 * (f32)*(s32*)(param_1 + 0x258), lbl_80540BE8 * (f32)*(s32*)(param_1 + 0x25c));
         box->addPos(*(JGeometry::TVec2<f32>*)(param_1 + 0xc));
     }
     return;
