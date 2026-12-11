@@ -604,7 +604,7 @@ extern "C" void fn_8037100C(char* self)
 	fn_803703C8(self);
 	((void (*)(void*))fn_803721F4)(self);
 	fn_80370020(self);
-	if (boxContainsXY2(JGeometry::TBox2f(lbl_80542E18, lbl_80542DEC, lbl_80542E1C, lbl_80542E20), (JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264))) {
+	if (posInBox((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), JGeometry::TBox2f(lbl_80542E18, lbl_80542DEC, lbl_80542E1C, lbl_80542E20))) {
 		for (s32 i = 0; i < 4; i++) {
 			if (((u8 (*)(int))fn_802300EC)(i) == 0) {
 				return;
