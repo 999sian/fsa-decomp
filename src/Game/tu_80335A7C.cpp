@@ -8,6 +8,11 @@
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_804ABA38[];
+struct SpawnFlags {
+    u32 rest : 31;
+    u32 visible : 1;
+};
+
 struct Vec2_FSA {
     f32 x;
     f32 y;
@@ -44,25 +49,24 @@ extern "C" void fn_80335ADC(void* this_) {
     u8* p = (u8*)this_;
     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0x230));
 
-    if (((u8 (**)(void*))(*(void**)this_))[13](this_)) {
+    if ((u8)((Actor*)this_)->v11()) {
         return;
     }
     if (*(s32*)(p + 0x240) == 0) {
         if (p[0x247] != 0) {
-            u8 cnt = p[0x246];
-            if (cnt == 0) {
+            if (p[0x246] == 0) {
                 p[0x246] = 5;
                 *(u32*)(p + 0x90) |= 1;
             } else {
-                p[0x246] = cnt - 1;
-                *(u32*)(p + 0x90) &= 0xfffffffe;
+                p[0x246]--;
+                *(u32*)(p + 0x90) &= ~1;
                 if (p[0x248] < 2) {
                     f32 rnd = rand01();
                     if (rnd <= *(f32*)(p + 0x23c)) {
-                        pos.x = pos.x + 2.5;
+                        pos.x += 2.5;
                         *(f32*)(p + 0x23c) = 0.2f;
                     } else {
-                        pos.x = pos.x - 2.5;
+                        pos.x -= 2.5;
                         *(f32*)(p + 0x23c) = 0.8f;
                     }
                 } else {
