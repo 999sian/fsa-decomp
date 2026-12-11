@@ -126,18 +126,6 @@ void fn_80207AB8(void) {}
 
 void fn_80207ABC(void) {}
 
-#ifndef ENTRY_80207548
-struct Entry_80207548 {
-    s32 m00;
-    u8 m04;
-    s32 m08;
-    s32 m0C;
-    f32 m10[3];
-    s32 m1C;
-    u8 m20;
-};
-#endif
-
 Entry_80207548* fn_80207B2C(Entry_80207548* e) {
     e->m00 = -1;
     e->m04 = 0;
