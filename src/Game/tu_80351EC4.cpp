@@ -80,8 +80,6 @@ done:
     done_ = *(s32*)(p + 0x238) >= *(s32*)(p + 0x234);
     if (done_ == 1 && !(u8)((Actor*)p)->v11()) {
         ((Actor*)p)->v10(0xff, 1);
-    }
-    {
         u8* flag = (u8*)fn_80204638();
         *flag = 1;
     }
