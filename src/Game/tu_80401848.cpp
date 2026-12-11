@@ -4,7 +4,7 @@
 #include "JSystem/JKernel/JKRThread.h"
 
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804B0F90[];
+extern void* __vt__15DvdErrorChecker[];
 extern void* lbl_804B0FA0[];
 extern void* lbl_804B0FB0[];
 extern void* lbl_804B0FC0[];
@@ -55,7 +55,7 @@ struct RawLoaderQueue {
 
 extern "C" void* __dt__15DvdErrorCheckerFv(void* this_, s16 freeFlag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804B0F90;
+        *(void**)this_ = __vt__15DvdErrorChecker;
         if (freeFlag > 0) {
             __dl__FPv(this_);
         }
