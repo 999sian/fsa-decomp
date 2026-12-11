@@ -395,6 +395,14 @@ extern const f32 lbl_8053F188;
 
 struct Tu6CECVel { f32 x, y, z; };
 
+static inline void tu6cec_normalize(JGeometry::TVec3<f32>& v) {
+    f32 sq = v.squared();
+    if (sq <= lbl_8053F158 * *(f32*)__float_epsilon) {
+        return;
+    }
+    v.scale(tu6cec_invSqrt(sq));
+}
+
 extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
     tu6cec_set(g->pos, p.x, lbl_8053F16C + p.y, p.z);
     if (fn_801CD2F8(g->m40)) {
