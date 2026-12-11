@@ -12,7 +12,7 @@ static inline u8** copyActorPointers(u8** first, u8** last, u8** result) {
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
-extern "C" void* fn_80119E5C(u8* self, s16 size);
+extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size);
 extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F856C(void);
 extern "C" void fn_801F6884(void);
@@ -100,7 +100,7 @@ extern "C" void fn_801183BC(u8* self)
         *(u32*)(lbl_804BC504 + 0x24) = 0;
         *(u32*)(lbl_804BC504 + 0x28) = 0;
         *(u32*)(lbl_804BC504 + 0x2c) = 0;
-        __register_global_object(lbl_804BC504, (void (*)(void*))fn_80119E5C, lbl_804BC4F8);
+        __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
         lbl_8053AA91 = 1;
     }
     lbl_804BC504[1] = 0;
@@ -127,7 +127,7 @@ extern "C" void fn_80118454(u8* self)
         *(u32*)(lbl_804BC504 + 0x24) = 0;
         *(u32*)(lbl_804BC504 + 0x28) = 0;
         *(u32*)(lbl_804BC504 + 0x2c) = 0;
-        __register_global_object(lbl_804BC504, (void (*)(void*))fn_80119E5C, lbl_804BC4F8);
+        __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
         lbl_8053AA91 = 1;
     }
     lbl_804BC504[1] = 1;
@@ -160,7 +160,7 @@ extern "C" BOOL fn_801184F0(u8* self, u8 arg)
             *(u32*)(lbl_804BC504 + 0x24) = 0;
             *(u32*)(lbl_804BC504 + 0x28) = 0;
             *(u32*)(lbl_804BC504 + 0x2c) = 0;
-            __register_global_object(lbl_804BC504, (void (*)(void*))fn_80119E5C, lbl_804BC4F8);
+            __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
             lbl_8053AA91 = 1;
         }
         lbl_804BC504[0] = 0;
@@ -450,7 +450,7 @@ extern "C" void fn_80118E20(u8* self)
                     *(u32*)(lbl_804BC504 + 0x24) = 0;
                     *(u32*)(lbl_804BC504 + 0x28) = 0;
                     *(u32*)(lbl_804BC504 + 0x2c) = 0;
-                    __register_global_object(lbl_804BC504, (void (*)(void*))fn_80119E5C, lbl_804BC4F8);
+                    __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
                     lbl_8053AA91 = 1;
                 }
                 lbl_804BC504[0] = 0;
@@ -829,13 +829,13 @@ extern "C" void* fn_80119DD0(void)
         *(u32*)(lbl_804BC504 + 0x24) = 0;
         *(u32*)(lbl_804BC504 + 0x28) = 0;
         *(u32*)(lbl_804BC504 + 0x2c) = 0;
-        __register_global_object(lbl_804BC504, (void (*)(void*))fn_80119E5C, lbl_804BC4F8);
+        __register_global_object(lbl_804BC504, (void (*)(void*))__dt__10ScreenFadeFv, lbl_804BC4F8);
         lbl_8053AA91 = 1;
     }
     return lbl_804BC504;
 }
 
-extern "C" void* fn_80119E5C(u8* self, s16 size)
+extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size)
 {
     VObj* obj;
     if (self != 0) {
