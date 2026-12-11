@@ -919,12 +919,12 @@ extern "C" void fn_8035A210(u8* self) {
 extern "C" Vec8035A860* fn_8023E724(void*);
 extern "C" void fn_8022BE24(void*, Vec8035A860*);
 extern "C" unsigned char sincosTable___5JMath[];
-static inline u8 inRect8035A860(const JGeometry::TVec3f& p, f32 x0, f32 y0, f32 x1, f32 y1) {
-    s32 inside = 0;
+static inline bool inRect8035A860(const JGeometry::TVec3f& p, f32 x0, f32 y0, f32 x1, f32 y1) {
+    u8 inside = 0;
     if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
         inside = 1;
     }
-    return inside;
+    return inside != 0;
 }
 static inline bool inArea8035A860(const u8* self, const JGeometry::TVec3f& p) {
     u8 inside = 0;
