@@ -38,6 +38,91 @@ void fn_802C59D4(void)
 {
 }
 
+void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z);
+void fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+void* fn_801F856C(void);
+char* fn_801F666C(void* mgr, s32 handle);
+void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
+void fn_801F0E34(char* p, u32 id, s32 a);
+void fn_801F0D20(char* p, s32 a);
+s32 fn_801F2718(char* p, u32 id);
+void* fn_802D6A9C(void);
+s32 fn_802D4C10(void* cfg, s32 room, u16 tile);
+void fn_802D7D00(void* cfg, s32 room, s32 idx, s32 open);
+u8 fn_802DCD0C(void* cfg);
+void fn_8029DEBC(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b);
+void fn_8029DD50(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u16 d);
+void fn_8029DB2C(void* map, s32 room, s32 tile, s32 flip, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f);
+void fn_8029DF80(void* map, s32 tile, s32 room, s32 a, s32 b, s32 c, s32 d);
+void fn_802A3948(void* map, void* pos, s32 a, s32 room, s32 id);
+s32 fn_8023AF14(void* box, s32 room, s32 a, f32 z);
+s32 fn_8023B8E4(void* box, s32 room, JGeometry::TVec2<f32>* pos, s32 a);
+s32 fn_8022CAF8(s32 player);
+u8 fn_8022F478(s32 player);
+u8 fn_8022F514(s32 player);
+s32 fn_8022F3DC(s32 player);
+u32 fn_8023EEB4(s32 player);
+s32 fn_8023EF50(s32 player);
+void fn_8023EE28(s32 player);
+JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+u8 fn_802308E0(s32 player);
+u8 fn_8023077C(void);
+u8 fn_8023061C(s32 player, s32 a);
+u8 fn_80230534(s32 a);
+void fn_8037AE30(void* a);
+void fn_802C1D90(char* key);
+void fn_802C1DFC(char* key);
+void fn_8030C210(void* a, void* pos);
+u8 fn_8030C2A8(void* a, void* pos);
+extern const u8 lbl_8046D598[];
+extern void* lbl_8053AC98;
+extern u8* lbl_8053AAF8;
+extern char* lbl_8053AB10;
+extern void* lbl_8053AD70;
+extern const f32 lbl_80540D00;
+extern const f32 lbl_80540D04;
+extern const f32 lbl_80540D08;
+extern const f32 lbl_80540D0C;
+extern const f32 lbl_80540D10;
+extern const f32 lbl_80540D14;
+extern const f32 lbl_80540D18;
+extern const f32 lbl_80540D1C;
+extern const f32 lbl_80540D20;
+extern const f32 lbl_80540D24;
+extern const f32 lbl_80540D28;
+extern const f32 lbl_80540D2C;
+extern const f32 lbl_80540D30;
+extern const f32 lbl_80540D34;
+
+struct DoorStateVT {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual u8 isTriggered();
+};
+
+struct DoorVec3 {
+    f32 x, y, z;
+};
+
+typedef u16 DoorTiles2[4][2];
+typedef u16 DoorTiles4[4][4];
+typedef u16 DoorTiles6[4][6];
+
+// Spawns effect `id` at (x, y) in the door's room.
+static inline void doorEffect(char* p, s32 id, f32 x, f32 y, s32 b = 0) {
+    DoorVec3 v;
+    fn_8013CC50(*(s32*)(p + 0x4), Actor_SetVec3_0x0(&v, x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08);
+}
+
 extern "C" void fn_802C59D8(char* p) {
     JGeometry::TVec2<f32> pos(*(f32*)(p + 0x258), *(f32*)(p + 0x25c));
     s32 room = fn_80226BC4(&pos, *(s32*)(p + 0x4));
