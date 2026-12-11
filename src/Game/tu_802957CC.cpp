@@ -764,9 +764,6 @@ static inline void unstampHouseGrid(char* self) {
 
 // Remembers the room map tiles under the block.
 static inline void saveHouseGrid(char* self) {
-    s32 i, j;
-    char* row;
-    char* col;
     JGeometry::TVec3f gridBase;
     gridBase = *(JGeometry::TVec3f*)(self + 0xc);
     gridBase.x += *(f32*)(self + 0x60);
@@ -775,9 +772,14 @@ static inline void saveHouseGrid(char* self) {
     gridBase.y += 8.0f;
     gridBase.z = 0.0f;
     JGeometry::TVec3f grid(gridBase);
-    for (i = 0, row = self; i < 6; i++, row += 0xc) {
+    s32 j;
+    s32 i;
+    char* col;
+    char* row = self;
+    for (i = 0; i < 6; i++, row += 0xc) {
         grid.y = gridBase.y;
-        for (j = 0, col = row; j < 6; j++, col += 2) {
+        col = row;
+        for (j = 0; j < 6; j++, col += 2) {
             *(u16*)(col + 0x320) = fn_80226850(&grid, 1);
             *(u16*)(col + 0x368) = fn_80226850(&grid, 0);
             if (*(u8*)(self + 0x2b5) == 0) {
