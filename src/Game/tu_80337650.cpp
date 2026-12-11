@@ -201,8 +201,10 @@ extern "C" void fn_803376B0(u8* this_) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_80337A08(u8* this_) {
-    s32 state = *(s32*)(this_ + 0x250);
     s32 prev = *(s32*)(this_ + 0x248);
+    s32 a;
+    s32 b;
+    s32 state = *(s32*)(this_ + 0x250);
 
     switch (state) {
     case 5:
@@ -227,8 +229,8 @@ extern "C" void fn_80337A08(u8* this_) {
         *(s32*)(this_ + 0x244) = 0x14;
         fn_801EE558(this_, v, &len, 0);
         if (len < lbl_80542060) {
-            f32 a = JMath::atanTable_.atan2_(-v[0], -v[1]);
-            u16 ang = (s32)(a * lbl_80542064);
+            f32 angle = JMath::atanTable_.atan2_(-v[0], -v[1]);
+            u16 ang = (s32)(angle * lbl_80542064);
             if (ang < 0x2000 || ang >= 0xe000) {
                 *(s32*)(this_ + 0x248) = 3;
             } else if (ang >= 0x2000 && ang < 0x6000) {
@@ -245,31 +247,44 @@ extern "C" void fn_80337A08(u8* this_) {
     }
     case 3:
     case 5: {
-        s32 a = *(s32*)(this_ + 0x258);
-        s32 b = *(s32*)(this_ + 0x25c);
+        a = *(s32*)(this_ + 0x258);
+        b = *(s32*)(this_ + 0x25c);
         s32 a2 = a * a;
         s32 b2 = b * b;
 
-        if (state != 14 && state >= 7 && state < 16) {
+        switch (state) {
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 15:
             if (a > 0) {
                 *(s32*)(this_ + 0x248) = 0;
             } else {
                 *(s32*)(this_ + 0x248) = 1;
             }
-        } else if (a2 == 0 && b2 == 0) {
-            *(s32*)(this_ + 0x248) = 2;
-        } else if (a2 > b2) {
-            if (a > 0) {
-                *(s32*)(this_ + 0x248) = 0;
-            } else {
-                *(s32*)(this_ + 0x248) = 1;
-            }
-        } else {
-            if (b > 0) {
+            break;
+        case 14:
+        default:
+            if (a2 == 0 && b2 == 0) {
                 *(s32*)(this_ + 0x248) = 2;
+            } else if (a2 > b2) {
+                if (a > 0) {
+                    *(s32*)(this_ + 0x248) = 0;
+                } else {
+                    *(s32*)(this_ + 0x248) = 1;
+                }
             } else {
-                *(s32*)(this_ + 0x248) = 3;
+                if (b > 0) {
+                    *(s32*)(this_ + 0x248) = 2;
+                } else {
+                    *(s32*)(this_ + 0x248) = 3;
+                }
             }
+            break;
         }
         if (*(s32*)(this_ + 0x230) == 5) {
             *(s32*)(this_ + 0x248) ^= 1;
