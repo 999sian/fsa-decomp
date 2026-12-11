@@ -5544,10 +5544,6 @@ extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* mgr, u32 id, s32 a);
 extern "C" u8* fn_803D0264(u8* p) {
     const u8* base = lbl_804765D0;
-    const u64* k;
-    const u64* k2;
-    void* timg;
-    s32 i;
 
     *(void**)p = lbl_804AFF60;
     *(s32*)(p + 0xe0) = -1;
@@ -5556,7 +5552,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     __construct_array(p + 0xfc, __ct__Q28JUtility6TColorFv, 0, 4, 5);
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
     lbl_8053AAF8[0xff] = 0;
-    for (i = 0; i < 3; i++) {
+    for (int i = 0; i < 3; i++) {
         fn_803B950C(lbl_8050EC80 + i * 0xc8 + 0x20, lbl_8050EC80 + i * 0x9c4 + 0x280);
     }
     fn_80403680(lbl_80529DEC);
@@ -5597,7 +5593,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     p[0x1a4] = 0;
     p[0x1a5] = 0;
     p[0x1a6] = 0;
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         *(s32*)(p + 0xb8 + i * 4) = fn_803B8CAC(0, i);
     }
 
@@ -5607,8 +5603,10 @@ extern "C" u8* fn_803D0264(u8* p) {
     (*(J2DScreen**)(p + 8))->setPriority((const char*)base + 0x900, 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x30));
     ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL)->setAlpha(0x9c);
     ((J2DPane*)*(void**)(p + 8))->search(0x0050666375723035ULL)->setAlpha(0x9c);
-    timg = fn_804030C4('TIMG', (const char*)base + 0x918);
-    *(J2DPicture**)(p + 0x10) = new J2DPicture((const ResTIMG*)timg);
+    {
+        const ResTIMG* timg = (const ResTIMG*)fn_804030C4('TIMG', (const char*)base + 0x918);
+        *(J2DPicture**)(p + 0x10) = new J2DPicture(timg);
+    }
     (*(J2DPicture**)(p + 0x10))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 
     *(void**)(p + 0x14) = newMenuCell();
@@ -5619,20 +5617,26 @@ extern "C" u8* fn_803D0264(u8* p) {
     fn_80402F04(*(void**)(p + 0x1c), ((J2DPane*)*(void**)(p + 8))->search(0x4e64617461623031ULL));
     *(void**)(p + 0x20) = newMenuCell();
     fn_80402F04(*(void**)(p + 0x20), ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL));
-    k = (const u64*)(base + 0x6e0);
-    for (i = 0; i < 4; i++, k++) {
-        *(void**)(p + 0x24 + i * 4) = newMenuCell();
-        fn_80402F04(*(void**)(p + 0x24 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
+    {
+        int i = 0;
+        const u64* k = (const u64*)(base + 0x6e0);
+        for (; i < 4; i++, k++) {
+            *(void**)(p + 0x24 + i * 4) = newMenuCell();
+            fn_80402F04(*(void**)(p + 0x24 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
+        }
     }
     *(void**)(p + 0x34) = newMenuCell();
     fn_80402F04(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL));
-    k = (const u64*)(base + 0x700);
-    k2 = (const u64*)(base + 0x718);
-    for (i = 0; i < 3; i++, k++, k2++) {
-        *(void**)(p + 0x38 + i * 4) = newMenuCell();
-        fn_80402F04(*(void**)(p + 0x38 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
-        *(void**)(p + 0x44 + i * 4) = newMenuCell();
-        fn_80402F04(*(void**)(p + 0x44 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k2));
+    {
+        int i = 0;
+        const u64* k2 = (const u64*)(base + 0x718);
+        const u64* k = (const u64*)(base + 0x700);
+        for (; i < 3; i++, k++, k2++) {
+            *(void**)(p + 0x38 + i * 4) = newMenuCell();
+            fn_80402F04(*(void**)(p + 0x38 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
+            *(void**)(p + 0x44 + i * 4) = newMenuCell();
+            fn_80402F04(*(void**)(p + 0x44 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k2));
+        }
     }
     *(void**)(p + 0x50) = newMenuCell();
     fn_80402F04(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x0050666375723035ULL));
@@ -5649,23 +5653,23 @@ extern "C" u8* fn_803D0264(u8* p) {
         ((J2DPane*)*(void**)(p + 8))->search(0x000050626c693134ULL)->hide();
     }
 
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 4))->search(0x0000005464623031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 4))->search(0x0000546261743031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000546164763031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000546261633031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x00005464656c3031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x000054636f703031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000547374723031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0054663364617465ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000005466336c76ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000546633666972ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0054663264617465ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000005466326c76ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000546632666972ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0054663164617465ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000005466316c76ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000546631666972ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
-    ((J2DTextBox*)((J2DPane*)*(void**)(p + 8))->search(0x0000005466743031ULL))->setFont(*(JUTFont**)(lbl_8053AD78 + 0x154));
+    setPaneFont((J2DPane*)*(void**)(p + 4), 0x0000005464623031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 4), 0x0000546261743031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000546164763031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000546261633031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x00005464656c3031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x000054636f703031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000547374723031ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0054663364617465ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000005466336c76ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000546633666972ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0054663264617465ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000005466326c76ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000546632666972ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0054663164617465ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000005466316c76ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000546631666972ULL);
+    setPaneFont((J2DPane*)*(void**)(p + 8), 0x0000005466743031ULL);
 
     *(JUtility::TColor*)(p + 0xe4) = ((J2DPicture*)((J2DPane*)*(void**)(p + 8))->search(0x0050636f70623031ULL))->getBlack();
     *(JUtility::TColor*)(p + 0xe0) = ((J2DPicture*)((J2DPane*)*(void**)(p + 8))->search(0x0050636f70623031ULL))->getWhite();
@@ -5710,17 +5714,26 @@ extern "C" u8* fn_803D0264(u8* p) {
     p[0x12f] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050663162623033ULL) + 0xb2);
     p[0x130] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050663162623034ULL) + 0xb2);
     p[0x131] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050663162623035ULL) + 0xb2);
-    k = (const u64*)(base + 0x48);
-    for (i = 0; i < 0x51; i++, k++) {
-        p[0x132 + i] = *((u8*)((J2DPane*)*(void**)(p + 4))->search(*k) + 0xb2);
+    {
+        int i = 0;
+        const u64* k = (const u64*)(base + 0x48);
+        for (; i < 0x51; i++, k++) {
+            p[0x132 + i] = *((u8*)((J2DPane*)*(void**)(p + 4))->search(*k) + 0xb2);
+        }
     }
-    k = (const u64*)(base + 0x2d0);
-    for (i = 0; i < 0x13; i++, k++) {
-        p[0x183 + i] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(*k) + 0xb2);
+    {
+        int i = 0;
+        const u64* k = (const u64*)(base + 0x2d0);
+        for (; i < 0x13; i++, k++) {
+            p[0x183 + i] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(*k) + 0xb2);
+        }
     }
-    k = (const u64*)(base + 0x368);
-    for (i = 0; i < 9; i++, k++) {
-        p[0x196 + i] = *((u8*)((J2DPane*)*(void**)(p + 4))->search(*k) + 0xb2);
+    {
+        int i = 0;
+        const u64* k = (const u64*)(base + 0x368);
+        for (; i < 9; i++, k++) {
+            p[0x196 + i] = *((u8*)((J2DPane*)*(void**)(p + 4))->search(*k) + 0xb2);
+        }
     }
     p[0x19f] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050626163623031ULL) + 0xb2);
     p[0x1a0] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050626163623032ULL) + 0xb2);
@@ -5738,8 +5751,9 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
-    ((J2DPane*)*(void**)(p + 4))->search(*(const u64*)(base + 0x3b0))->hide();
-    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[1])->hide();
+    for (int i = 0; i < 2; i++) {
+        ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[i])->hide();
+    }
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773132ULL)->hide();
@@ -5801,7 +5815,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
     return p;
 }
-
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 extern "C" u8 lbl_804AFB90[];
 extern "C" u8 lbl_80527E68[];
 extern "C" void __register_global_object(void* object, void* destructor, void* registration);
