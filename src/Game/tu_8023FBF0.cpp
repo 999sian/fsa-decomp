@@ -4579,6 +4579,7 @@ extern "C" char lbl_8046AE08[];
 inline s32 countSharing50090Q(const char* p, s32& linked) {
     s32 c;
     s32 i;
+    s32 me;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
@@ -4586,7 +4587,7 @@ inline s32 countSharing50090Q(const char* p, s32& linked) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {
-                s32 me = S32(p, 4);
+                me = S32(p, 4);
                 if (me == fn_8022F3DC(i)) c++;
             }
         } else if (i == S32(p,0xd60)) c++;
