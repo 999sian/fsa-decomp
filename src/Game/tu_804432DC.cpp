@@ -164,9 +164,11 @@ extern "C" void fn_804435E4(void* this_) {
     }
 }
 
-struct T80443638;
-typedef void (T80443638::*PMF80443638)();
-extern PMF80443638 lbl_804B1AC4[];
+PMF80443638 lbl_804B1AC4[3] = {
+    &T80443638::fn_804435B8,
+    &T80443638::fn_804434B8,
+    &T80443638::fn_80443494,
+};
 extern "C" void fn_80443638(T80443638* this_) {
     u32 state = *(u8*)((char*)this_ + 0x15);
     u32 notThree = (3 - state) | (state - 3);
