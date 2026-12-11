@@ -578,6 +578,77 @@ struct TennWork {
 #define TENN_SCORES (((TennWork*)p)->scores)
 #define TENN_EMITTERS (((TennWork*)p)->emitters)
 
+struct Tenn {
+    void* vtable;
+    s32 field_0x4;
+    u8 pad8[4];
+    f32 field_0xc;
+    f32 field_0x10;
+    f32 field_0x14;
+    u8 pad18[0x48];
+    f32 field_0x60;
+    f32 field_0x64;
+    f32 field_0x68;
+    f32 field_0x6c;
+    f32 field_0x70;
+    u8 pad74[0x24];
+    s32 field_0x98;
+    u8 pad9C[0xfc];
+    s32 field_0x198;
+    u8 pad19C[0x94];
+    s32 field_0x230;
+    s32 field_0x234;
+    s32 field_0x238;
+    s32 field_0x23c;
+    s32 field_0x240;
+    s32 field_0x244;
+    s32 field_0x248;
+    s32 field_0x24c;
+    s32 field_0x250;
+    s32 field_0x254;
+    s32 field_0x258;
+    s32 field_0x25c;
+    s32 field_0x260;
+    s32 field_0x264;
+    s32 field_0x268;
+    s32 field_0x26c;
+    u8 field_0x270;
+    s32 field_0x274;
+    s32 field_0x278;
+    s32 ids[4];        // 0x27c
+    s32 wins[4];       // 0x28c
+    s32 flags[4];      // 0x29c
+    s32 counts[4];     // 0x2ac
+    u8 steps[4];       // 0x2bc
+    s32 field_0x2c0;
+    s32 field_0x2c4;
+    s32 scores[20];    // 0x2c8
+    s32 field_0x318;
+    s32 field_0x31c;
+    s32 field_0x320;
+    f32 field_0x324;
+    f32 field_0x328;
+    f32 field_0x32c;
+    f32 field_0x330;
+    f32 field_0x334;
+    f32 field_0x338;
+    f32 field_0x33c;
+    f32 field_0x340;
+    void* emitters[4]; // 0x344
+};
+
+#define TENN(o) (p->field_##o)
+
+static inline void tennBounce(Tenn* p) {
+    TENN(0x24c) = 1;
+    TENN(0x248) = 0;
+    TENN(0x238) = 0;
+    TENN(0x33c) = lbl_8053E578;
+    TENN(0x324) = lbl_8053E57C;
+    TENN(0x328) = lbl_8053E580;
+    TENN(0x32c) = lbl_8053E584;
+}
+
 static inline f32 tennRandom(void) {
     char* game = lbl_8053AAF8;
     u32 bits;
@@ -612,44 +683,44 @@ static inline void tennStartBounce(char* p) {
     TENN_F32(0x32c) = lbl_8053E584;
 }
 extern "C" void fn_801A17B8(void* this_) {
-    char* p = (char*)this_;
+    TennWork* p = (TennWork*)this_;
     s32 tries;
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
+    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)TENN_AT(0xc);
     Vec pos2;
 
     pos2.x = TENN_F32(0xc);
     pos2.y = TENN_F32(0x10);
     pos2.z = TENN_F32(0x14);
-    fn_801F71A4((f32*)(p + 0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
-    fn_801F71A4((f32*)(p + 0x324), TENN_F32(0x330), lbl_8053E560, lbl_8053E564);
-    fn_801F71A4((f32*)(p + 0x328), TENN_F32(0x334), lbl_8053E560, lbl_8053E564);
+    fn_801F71A4((f32*)TENN_AT(0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
+    fn_801F71A4((f32*)TENN_AT(0x324), TENN_F32(0x330), lbl_8053E560, lbl_8053E564);
+    fn_801F71A4((f32*)TENN_AT(0x328), TENN_F32(0x334), lbl_8053E560, lbl_8053E564);
 
     if (TENN_S32(0x230) == 0xb || TENN_S32(0x230) == 0xc) {
         for (s32 i = 0; i < 4; i++) {
-            if (TENN_IDS[i] >= 0 && TENN_COUNTS[i] != 0) {
-                if (TENN_FLAGS[i] == 0) {
-                    if (fn_802308E0(TENN_IDS[i]) != 1) continue;
-                    TENN_FLAGS[i] = 1;
+            if (p->ids[i] >= 0 && p->counts[i] != 0) {
+                if (p->flags[i] == 0) {
+                    if (fn_802308E0(p->ids[i]) != 1) continue;
+                    p->flags[i] = 1;
                     for (s32 j = 0; j < 4; j++) {
                         if (i == ((s32 (*)(s32))fn_8022F3DC)(j)) {
-                            TENN_IDS[j] = j;
-                            TENN_COUNTS[j] = 1;
-                            TENN_FLAGS[j] = 1;
+                            p->ids[j] = j;
+                            p->counts[j] = 1;
+                            p->flags[j] = 1;
                         }
                     }
                 }
                 {
-                    s32 player = TENN_IDS[i];
+                    s32 player = p->ids[i];
                     if (player >= 0) {
                         s32 anim = 0x3c;
                         u8 step;
-                        if (TENN_EMITTERS[player] == 0) {
-                            TENN_EMITTERS[player] = fn_8013CC50(TENN_S32(0x4), fn_8023E724(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
+                        if (p->emitters[player] == 0) {
+                            p->emitters[player] = fn_8013CC50(TENN_S32(0x4), fn_8023E724(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
                             fn_80230FD0(player, 0x2002a);
                         }
-                        TENN_COUNTS[player]++;
-                        ((TennWork*)p)->steps[player] = (TENN_COUNTS[player] / 6) % 4;
-                        step = ((TennWork*)p)->steps[player];
+                        p->counts[player]++;
+                        p->steps[player] = (p->counts[player] / 6) % 4;
+                        step = p->steps[player];
                         if (step == 0) {
                             anim = 0x3e;
                         } else if (step == 1) {
@@ -660,34 +731,34 @@ extern "C" void fn_801A17B8(void* this_) {
                         fn_80230498(player, fn_8023E724(player), anim, 0xff, -0x80, -0x80, 1);
                     }
                 }
-                if (fn_8022C5EC(TENN_IDS[i], 0xf) != 0) {
-                    TENN_COUNTS[i] += 5;
+                if (fn_8022C5EC(p->ids[i], 0xf) != 0) {
+                    p->counts[i] += 5;
                 }
-                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(TENN_IDS[i]), 0x300) != 0) {
-                    TENN_COUNTS[i] += 5;
+                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p->ids[i]), 0x300) != 0) {
+                    p->counts[i] += 5;
                 }
-                if (TENN_COUNTS[i] >= 0x168) {
+                if (p->counts[i] >= 0x168) {
                     for (s32 j = 0; j < 4; j++) {
                         if (i == ((s32 (*)(s32))fn_8022F3DC)(j)) {
-                            if (TENN_EMITTERS[j] != 0) {
-                                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), TENN_EMITTERS[j]);
-                                TENN_EMITTERS[j] = 0;
+                            if (p->emitters[j] != 0) {
+                                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), p->emitters[j]);
+                                p->emitters[j] = 0;
                             }
-                            TENN_IDS[j] = -1;
+                            p->ids[j] = -1;
                         }
                     }
-                    if (TENN_EMITTERS[i] != 0) {
-                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), TENN_EMITTERS[i]);
-                        TENN_EMITTERS[i] = 0;
+                    if (p->emitters[i] != 0) {
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), p->emitters[i]);
+                        p->emitters[i] = 0;
                     }
-                    fn_8023061C(TENN_IDS[i], 0);
-                    TENN_IDS[i] = -1;
+                    fn_8023061C(p->ids[i], 0);
+                    p->ids[i] = -1;
                 }
             }
         }
     }
 
-    JGeometry::TVec3<f32> pos3 = *(JGeometry::TVec3<f32>*)(p + 0xc);
+    JGeometry::TVec3<f32> pos3 = *(JGeometry::TVec3<f32>*)TENN_AT(0xc);
     pos.y -= lbl_8053E568;
     TennBox box = { TENN_F32(0x60), TENN_F32(0x64), TENN_F32(0x68), TENN_F32(0x6c) };
     box.x0 += TENN_F32(0xc);
@@ -695,7 +766,7 @@ extern "C" void fn_801A17B8(void* this_) {
     box.y0 += TENN_F32(0x10);
     box.y1 += TENN_F32(0x10);
     fn_80239914(&box, TENN_S32(0x4), TENN_S32(0x198));
-    box = *(TennBox*)(p + 0x70);
+    box = *(TennBox*)TENN_AT(0x70);
     box.x0 += TENN_F32(0xc);
     box.x1 += TENN_F32(0xc);
     box.y0 += TENN_F32(0x10);
@@ -718,7 +789,7 @@ extern "C" void fn_801A17B8(void* this_) {
         if (TENN_S32(0x278) < 0) break;
         if (!fn_802300EC(TENN_S32(0x278))) break;
         msg = 0x352;
-        if (*(u8*)(p + 0x270) == 1) msg = 0x371;
+        if (*(u8*)TENN_AT(0x270) == 1) msg = 0x371;
         if (fn_8038AD24(TENN_S32(0x278), msg, TENN_S32(0x198), TENN_S32(0x4), pos, 0x100)) {
             TENN_S32(0x230) = 2;
         }
@@ -770,10 +841,10 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     }
     case 5:
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
-        TENN_SCORES[TENN_S32(0x318)] = TENN_S32(0x254);
-        if (TENN_SCORES[TENN_S32(0x318)] > 999) {
-            TENN_SCORES[TENN_S32(0x318)] = 999;
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), TENN_AT(0xc));
+        p->scores[TENN_S32(0x318)] = TENN_S32(0x254);
+        if (p->scores[TENN_S32(0x318)] > 999) {
+            p->scores[TENN_S32(0x318)] = 999;
         }
         TENN_S32(0x2c4)--;
         if (TENN_S32(0x2c4) < 0) {
@@ -783,8 +854,8 @@ extern "C" void fn_801A17B8(void* this_) {
             fn_801F0D20(p, 0x3f);
             fn_80458508(lbl_8053AF80, 1);
         }
-        if (TENN_SCORES[TENN_S32(0x318)] > TENN_S32(0x31c)) {
-            TENN_S32(0x31c) = TENN_SCORES[TENN_S32(0x318)];
+        if (p->scores[TENN_S32(0x318)] > TENN_S32(0x31c)) {
+            TENN_S32(0x31c) = p->scores[TENN_S32(0x318)];
         }
         if (TENN_S32(0x2c4) == 0) {
             if (TENN_S32(0x23c) > 2 || lbl_8053ABC0 == 1) {
@@ -837,9 +908,9 @@ extern "C" void fn_801A17B8(void* this_) {
                         *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel;
                     }
                 }
-                tennStartBounce(p);
+                tennStartBounce((char*)p);
                 if (TENN_S32(0x254) != 0) {
-                    fn_8013CC50(TENN_S32(0x4), p + 0xc, 300, 0, 1, 0, 0, 1, TENN_F32(0x324));
+                    fn_8013CC50(TENN_S32(0x4), TENN_AT(0xc), 300, 0, 1, 0, 0, 1, TENN_F32(0x324));
                 }
             }
         } else if (TENN_S32(0x258) == 0) {
@@ -889,7 +960,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         break;
     case 6:
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), TENN_AT(0xc));
         TENN_S32(0x250)--;
         if (TENN_S32(0x250) <= 0) {
             TENN_S32(0x250) = 0;
@@ -910,7 +981,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         break;
     case 8:
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), TENN_AT(0xc));
         fn_8022FE80(0, fn_8023DE58(0), TENN_S32(0x198), 0, 0);
         if (fn_803865B8(0)) {
             TENN_S32(0x250) = 0;
@@ -939,7 +1010,7 @@ extern "C" void fn_801A17B8(void* this_) {
         }
         break;
     case 9:
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), TENN_AT(0xc));
         fn_8022FE80(0, fn_8023DE58(0), TENN_S32(0x198), 0, 0);
         if (fn_803865B8(0) && fn_80384C58(0, TENN_S32(0x198))) {
             s32 best;
@@ -947,7 +1018,7 @@ extern "C" void fn_801A17B8(void* this_) {
             s32 k;
             if (TENN_S32(0x26c) == 0) {
                 fn_801F6884(fn_801F856C());
-                *(u8*)(p + 0x270) = 1;
+                *(u8*)TENN_AT(0x270) = 1;
                 TENN_S32(0x230) = 0;
                 break;
             }
@@ -958,23 +1029,23 @@ extern "C" void fn_801A17B8(void* this_) {
             best = -1;
             bestIdx = -1;
             for (k = 0; k < 4; k++) {
-                s32 wins = TENN_WINS[k];
+                s32 wins = p->wins[k];
                 if (wins > 0) {
                     if (best < 0 && wins != 0) {
-                        TENN_IDS[k] = k;
+                        p->ids[k] = k;
                         best = wins;
                         bestIdx = k;
                     } else if (best < wins) {
-                        TENN_IDS[k] = k;
-                        TENN_IDS[bestIdx] = -1;
+                        p->ids[k] = k;
+                        p->ids[bestIdx] = -1;
                         best = wins;
                         bestIdx = k;
                     }
                 }
             }
             for (k = 0; k < 4; k++) {
-                if (TENN_WINS[k] > 0 && bestIdx != k && best == TENN_WINS[k]) {
-                    TENN_IDS[k] = k;
+                if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
+                    p->ids[k] = k;
                 }
             }
             if (bestIdx < 0) {
@@ -985,22 +1056,22 @@ extern "C" void fn_801A17B8(void* this_) {
                 if (id >= 0) {
                     char* o = (char*)fn_801F666C(fn_801F856C(), id);
                     if (o != 0) {
-                        tennStartBounce(p);
+                        tennStartBounce((char*)p);
                         *(s32*)(o + 0x264) = 4;
                     }
                 }
             } else {
                 for (s32 i = 0; i < 4; i++) {
-                    if (TENN_IDS[i] >= 0) {
+                    if (p->ids[i] >= 0) {
                         TENN_S32(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN_S32(0x4), &pos2, 2, -1, -1);
                         s32 id = TENN_S32(0x320);
                         if (id >= 0) {
-                            char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                            TennWork* o = (TennWork*)fn_801F666C(fn_801F856C(), id);
                             if (o != 0) {
-                                tennStartBounce(p);
-                                *(s32*)(o + 0x264) = i;
-                                *(s32*)(o + 0x320) = TENN_S32(0x198);
-                                ((TennWork*)o)->ids[i] = TENN_IDS[i];
+                                tennStartBounce((char*)p);
+                                *(s32*)((char*)o + 0x264) = i;
+                                *(s32*)((char*)o + 0x320) = TENN_S32(0x198);
+                                o->ids[i] = p->ids[i];
                             }
                         }
                     }
@@ -1011,13 +1082,13 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     case 10: {
         s32 rupees;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), p + 0xc);
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), TENN_AT(0xc));
         if (TENN_S32(0x258) == 0) {
             s32 n = 0;
             for (s32 i = 0; i < 4; i++) {
-                if (TENN_IDS[i] >= 0) {
+                if (p->ids[i] >= 0) {
                     n++;
-                    if (TENN_COUNTS[i] != 0) {
+                    if (p->counts[i] != 0) {
                         n--;
                     }
                 }
@@ -1030,7 +1101,7 @@ extern "C" void fn_801A17B8(void* this_) {
             pos2.y -= lbl_8053E500;
             TENN_S32(0x23c) = 0x50;
             fn_801F0E34(p, 0x4000e, 0);
-            TENN_EMITTERS[0] = fn_8013CC50(TENN_S32(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
+            p->emitters[0] = fn_8013CC50(TENN_S32(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(fn_801F856C());
         rupees = TENN_S32(0x26c) * 40;
@@ -1041,7 +1112,7 @@ extern "C" void fn_801A17B8(void* this_) {
             s32 kind = (s32)(lbl_8053E590 * tennRandom());
             if (rupees >= lbl_804A2BD0[kind]) {
                 rupees -= lbl_804A2BD0[kind];
-                s32 rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN_S32(0x4), p + 0xc, kind | 0x220000);
+                s32 rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN_S32(0x4), TENN_AT(0xc), kind | 0x220000);
                 if (rupy >= 0) {
                     char* o = (char*)fn_801F666C(fn_801F856C(), rupy);
                     if (o != 0) {
@@ -1059,9 +1130,9 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     }
     case 0xb:
-        if (TENN_S32(0x258) != 0 && TENN_S32(0x23c) == 0 && TENN_EMITTERS[0] != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), TENN_EMITTERS[tries]);
-            TENN_EMITTERS[0] = 0;
+        if (TENN_S32(0x258) != 0 && TENN_S32(0x23c) == 0 && p->emitters[0] != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), p->emitters[tries]);
+            p->emitters[0] = 0;
             TENN_S32(0x258) = 0;
         }
         fn_8022FEB8(&box, TENN_S32(0x4), TENN_S32(0x198), 1, 0);
@@ -1093,7 +1164,7 @@ extern "C" void fn_801A17B8(void* this_) {
     if (TENN_S32(0x238) == 0) {
         switch (TENN_S32(0x24c)) {
         case 0:
-            TENN_S32(0x264) = lbl_804A2B90[(*(u32*)(p + 0x98) << 2) + *(u32*)(p + 0x248)];
+            TENN_S32(0x264) = lbl_804A2B90[(*(u32*)TENN_AT(0x98) << 2) + *(u32*)TENN_AT(0x248)];
             break;
         case 1:
             TENN_S32(0x264) = 3;
@@ -1111,8 +1182,8 @@ extern "C" void fn_801A17B8(void* this_) {
         TENN_S32(0x248) = TENN_S32(0x248) & 3;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (((TennWork*)p)->timers[i] > 0) {
-            ((TennWork*)p)->timers[i]--;
+        if (p->timers[i] > 0) {
+            p->timers[i]--;
         }
     }
 }
