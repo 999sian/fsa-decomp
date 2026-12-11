@@ -18,6 +18,15 @@ extern "C" Actor* fn_802C9944(Actor* p, s16 n) {
     return p;
 }
 
+// Resource holder at lbl_8053AAF8+0xa4; slot 4 looks a resource up by type and name
+struct ObjSlots {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void* v4(u32 type, void* name);
+};
+
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
 extern "C" u8 lbl_8046D818[];
@@ -30,85 +39,44 @@ extern "C" void fn_8013CC50(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s3
 extern "C" void fn_801F0E34(void* obj, s32 a, s32 b);
 extern const f32 lbl_80540D80;
 extern "C" void fn_802C99A4(u8* this_) {
-    volatile struct {
-        s32 a;
-        s32 b;
-        void* p;
-        u8 c[11];
-        s32 i60;
-        u8 g[3];
-        s32 i68;
-        s32 i6c;
-        s32 i70;
-    } pal;
-    u8 buf[16];
-    f32 mtx[4][3];
-    u8 i;
-    u32 ret;
-    u8* obj;
+    DrawRec rec;
+    Mtx mtx;
 
-    pal.a = -1;
-    pal.b = -1;
-    for (i = 0; i < 16; i += 8) {
-        buf[(u8)i] = i;
-        buf[(u8)(i + 1)] = i + 1;
-        buf[(u8)(i + 2)] = i + 2;
-        buf[(u8)(i + 3)] = i + 3;
-        buf[(u8)(i + 4)] = i + 4;
-        buf[(u8)(i + 5)] = i + 5;
-        buf[(u8)(i + 6)] = i + 6;
-        buf[(u8)(i + 7)] = i + 7;
-    }
-    pal.a = -1;
-    pal.b = 0;
-    pal.p = 0;
-    pal.c[0] = 0;
-    pal.c[1] = 0;
-    pal.c[2] = 0;
-    pal.c[3] = 1;
-    pal.c[4] = 1;
-    pal.c[5] = 0;
-    pal.c[6] = 0;
-    pal.c[7] = 0;
-    pal.c[8] = 0;
-    pal.c[9] = 0;
-    pal.c[10] = 1;
-    pal.i60 = 3;
-    pal.g[0] = 1;
-    pal.g[1] = 0;
-    pal.g[2] = 0;
-    pal.i68 = -1;
-    pal.i6c = 0;
-    pal.i70 = 2;
-    mtx[1][0] = lbl_80540D70;
-    mtx[2][1] = lbl_80540D70;
-    mtx[3][2] = lbl_80540D70;
-    if (this_[0x242]) {
-        pal.c[0] = 0xff;
-        pal.c[1] = 0;
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
+    if (this_[0x242] == 0) {
+        rec.b1c = 1;
+        rec.b1d = 1;
     } else {
-        pal.c[0] = 1;
-        pal.c[1] = 1;
+        rec.b1c = -1;
+        rec.b1d = 0;
     }
-    mtx[3][1] = (f32)*(s32*)(this_ + 0x23c);
-    mtx[0][0] = (f32)*(s32*)(this_ + 0x238);
-    mtx[0][1] = lbl_80540D70;
-    mtx[0][2] = lbl_80540D70;
-    mtx[1][1] = lbl_80540D70;
-    mtx[1][2] = lbl_80540D74;
-    mtx[2][0] = lbl_80540D70;
-    mtx[2][2] = lbl_80540D70;
-    mtx[3][0] = lbl_80540D70;
-    mtx[3][2] = lbl_80540D70;
-    pal.c[0] = 0xff;
-    pal.c[1] = 0xff;
-    pal.c[2] = 0xff;
-    pal.c[3] = this_[0x244];
-    pal.p = mtx;
-    obj = *(u8**)((u8*)lbl_8053AAF8 + 0xa4);
-    ret = ((u32 (*)(void*, u32, void*))(*(u32**)obj)[6])(obj, 0x54494D47, lbl_8046D818);
+    f32 sx = *(s32*)(this_ + 0x238);
+    f32 sz = *(s32*)(this_ + 0x23c);
+    mtx[0][0] = sx;
+    mtx[0][1] = 0.0f;
+    mtx[0][2] = 0.0f;
+    mtx[1][0] = 0.0f;
+    mtx[1][1] = 1.0f;
+    mtx[1][2] = 0.0f;
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
+    mtx[2][2] = sz;
+    s32 alpha = *(s32*)(this_ + 0x244);
+    ((u8*)&rec.w10)[0] = 0xff;
+    ((u8*)&rec.w10)[1] = 0xff;
+    ((u8*)&rec.w10)[2] = 0xff;
+    ((u8*)&rec.w10)[3] = alpha;
+    ((u8*)&rec.w14)[0] = 0;
+    ((u8*)&rec.w14)[1] = 0;
+    ((u8*)&rec.w14)[2] = 0;
+    ((u8*)&rec.w14)[3] = alpha;
+    rec.w18 = mtx;
+    u8* obj = *(u8**)((u8*)lbl_8053AAF8 + 0xa4);
+    u32 tex = ((u32 (*)(void*, u32, void*))(*(u32**)obj)[6])(obj, 0x54494D47, lbl_8046D818);
     if (*(s32*)(this_ + 4) < 8) {
-        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), this_ + 0xc, ret, buf);
+        fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), this_ + 0xc, tex, (u8*)&rec);
     }
 }
 
