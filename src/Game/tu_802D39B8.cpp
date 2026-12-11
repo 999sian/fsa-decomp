@@ -580,9 +580,8 @@ extern "C" bool fn_802D4ADC(char* p, s32 x, u16 v) {
     s32 base = x < 8 ? 0 : x - 7;
     s32 i;
     for (i = 0; i < 0x40; i++) {
-        s32 off = base * 0x80;
         char* row = (char*)((*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->values2948) + i * 2;
-        if (v == *(u16*)(row + off)) {
+        if (v == *(u16*)(row + base * 0x80)) {
             if (i >= 0x40) {
                 return false;
             }
@@ -1208,36 +1207,14 @@ extern "C" void fn_802D6BF8(char*, u8 value) {
 }
 
 extern f32 lbl_80541120;
-extern "C" void fn_802D6C10(char* unused, f32* pos, u32 id) {
+extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     for (s32 i = 0; i < 8; i++) {
-        char* rooms = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-        if (id == *(u32*)(rooms + i * 4 + 0x13188)) {
-            f32* pair = (f32*)(rooms + i * 8 + 0x13148);
-            bool bVar5 = false;
-            f32 eps = lbl_80541120 * FLT_EPSILON;
-            bool bVar4 = false;
-            f32 dx = pair[0] - pos[0];
-            if (-eps <= dx && dx <= eps) {
-                bVar4 = true;
-            }
-            if (bVar4) {
-                bVar4 = false;
-                f32 dy = pair[1] - pos[1];
-                if (-eps <= dy && dy <= eps) {
-                    bVar4 = true;
-                }
-                if (bVar4) {
-                    bVar5 = true;
-                }
-            }
-            if (bVar5) {
-                f32* dst = (f32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + i * 8 + 0x130E8);
-                dst[0] = lbl_8054111C;
-                dst[1] = lbl_8054111C;
-                *(s32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + i * 4 + 0x13128) = -1;
-                pair[0] = lbl_8054111C;
-                pair[1] = lbl_8054111C;
-                *(s32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + i * 4 + 0x13188) = -1;
+        if (roomArrays()->owners13188[i] == id) {
+            if (roomPositionEquals(roomArrays()->positions13148[i], *pos)) {
+                roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13128[i] = -1;
+                roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+                roomArrays()->owners13188[i] = -1;
                 return;
             }
         }
@@ -2448,8 +2425,6 @@ extern "C" void fn_8023F1D4(int idx, void* pos, int a, int b, u8 c);
 extern void* lbl_8053AD70;
 extern const f32 lbl_8046E148[];
 extern "C" void fn_802DA788(char* p) {
-    s32 j;
-    f32 v[3];
     if (*(s32*)(p + 0x14) < *(s32*)(p + 0x1c)) {
         *(s32*)(p + 0x2c) = 1;
         *(s32*)(p + 0x30) = 0;
@@ -2464,8 +2439,9 @@ extern "C" void fn_802DA788(char* p) {
         fn_80308D0C();
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
         fn_8013C8CC(fn_8013C824());
-        *(u8*)(p + 0xC9) = j = 0;
-        for (; j < 4; j++) {
+        s32 j;
+        for (*(u8*)(p + 0xC9) = j = 0; j < 4; j++) {
+            f32 v[3];
             v[0] = lbl_8046E148[j * 3 + 0];
             v[1] = lbl_8046E148[j * 3 + 1];
             v[2] = lbl_8046E148[j * 3 + 2];
@@ -3092,8 +3068,9 @@ extern "C" u8 fn_802DD3D4(char* p, s32* param_2) {
     *(u8*)(p + 0xc9) = 0;
     if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1e8) == 0) {
         s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
-        s32 off = 0;
-        for (s32 i = 0; i < count; i++) {
+        s32 off;
+        s32 i;
+        for (i = 0, off = 0; i < count; i++) {
             char* e = *(char**)((char*)fn_801F856C() + off + 8);
             if (e != 0 && *(s32*)(e + 0x1a0) == 0x5344534d) {
                 mask = *(u32*)(e + 0x90) >> 4;
