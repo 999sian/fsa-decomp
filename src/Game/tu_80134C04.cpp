@@ -1311,8 +1311,8 @@ extern "C" void fn_80137300(char* this_) {
         case 6:
             if (*(s32*)(this_ + 0x60) == 0) {
                 *(s32*)(this_ + 0x60) = 1;
-                fn_803900C8(lbl_8053AD80);
             }
+            fn_803900C8(lbl_8053AD80);
             fn_8013BBE0(lbl_8053AB10);
             if (fn_8039003C() != 6) {
                 *(s32*)(this_ + 0x60) = 0;
