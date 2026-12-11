@@ -1234,8 +1234,13 @@ extern "C" void fn_80137300(char* this_) {
                 }
             } else if (tu80134IsMenuMode()) {
                 if ((fn_802DCD0C(fn_802D6A9C()) == 1 && *(u8*)(this_ + 0xfc) != 0) ||
-                    (((u8 (*)(void))fn_802DEBF8)() && tu80134IsBossBgm()) ||
-                    (fn_802DEBA0() && tu80134IsEventBgm())) {
+                    (((u8 (*)(void))fn_802DEBF8)() &&
+                     (*(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100002c ||
+                      *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100001d ||
+                      *(u32*)((char*)lbl_8053AF80 + 0x58) - 0x100001f <= 1 ||
+                      *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x100002b)) ||
+                    (fn_802DEBA0() && (*(u32*)((char*)lbl_8053AF80 + 0x58) == 0x1000026 ||
+                                       *(u32*)((char*)lbl_8053AF80 + 0x58) == 0x1000028))) {
                     ok = 0;
                 }
             }
