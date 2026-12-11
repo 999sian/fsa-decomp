@@ -21,11 +21,23 @@ extern "C" f32 lbl_8053CEA0;
 extern "C" f32 lbl_8053CEA4;
 extern "C" u8 lbl_80465AC8[];
 extern "C" u8 lbl_80465ADC[];
+static inline void amosScaleMtx(f32 m[3][4], f32 x, f32 y, f32 z) {
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
+}
 extern "C" void fn_80140E84(void* this_) {
     DrawRec r;
     f32 m[3][4];
     s32 p5 = 0;
     s32 p6 = 0;
+    f32 one = lbl_8053CEA4;
     m[0][3] = lbl_8053CEA0;
     m[1][3] = lbl_8053CEA0;
     m[2][3] = lbl_8053CEA0;
@@ -33,22 +45,22 @@ extern "C" void fn_80140E84(void* this_) {
     if (*(s32*)((u8*)this_ + 0x31c) != 0) {
         p5 = 3;
         p6 = 1;
-        m[0][0] = lbl_8053CEA4;
+        m[0][0] = one;
         m[0][1] = lbl_8053CEA0;
         m[0][2] = lbl_8053CEA0;
         m[1][0] = lbl_8053CEA0;
-        m[1][1] = lbl_8053CEA4;
+        m[1][1] = one;
         m[1][2] = lbl_8053CEA0;
         m[2][0] = lbl_8053CEA0;
         m[2][1] = lbl_8053CEA0;
-        m[2][2] = lbl_8053CEA4;
+        m[2][2] = one;
         r.w18 = m;
     }
-    s16 sVar1 = *(s16*)((u8*)this_ + 0x94);
-    if (sVar1 == 3 || (u16)(sVar1 - 4) < 2 || sVar1 == 7) {
-        fn_801F02BC(this_, lbl_80465AC8, (u8*)*(void**)((u8*)this_ + 0x318) + 0x444, &r, 3, p6, 0, lbl_8053CEA4, lbl_8053CEA4);
+    u16 sVar1 = *(u16*)((u8*)this_ + 0x94);
+    if (sVar1 == 3 || (u16)(sVar1 - 4) <= 1 || sVar1 == 7) {
+        fn_801F02BC(this_, lbl_80465AC8, (u8*)*(void**)((u8*)this_ + 0x318) + 0x444, &r, 3, p6, 0, 1.0f, 1.0f);
     } else {
-        fn_801F02BC(this_, lbl_80465ADC, (u8*)*(void**)((u8*)this_ + 0x318) + 0x152, &r, p5, p6, 0, lbl_8053CEA4, lbl_8053CEA4);
+        fn_801F02BC(this_, lbl_80465ADC, (u8*)*(void**)((u8*)this_ + 0x318) + 0x152, &r, p5, p6, 0, 1.0f, 1.0f);
     }
 }
 
