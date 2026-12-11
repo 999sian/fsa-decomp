@@ -108,14 +108,6 @@ extern char* lbl_8053AAF8;
 inline RoomArrays* roomArrays() {
     return *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
 }
-static inline bool roomHasPositionKey(const JGeometry::TVec2<f32>& pos, u32 key) {
-    for (s32 i = 0; i < 8; i++) {
-        if (roomPositionNear(roomArrays()->positions13148[i], pos) && key == roomArrays()->owners13188[i]) {
-            return true;
-        }
-    }
-    return false;
-}
 inline u32* roomValueFlag(int i) {
     return &roomArrays()->flags12F68[i];
 }
@@ -1242,17 +1234,16 @@ extern "C" void fn_802D6C10(char* unused, JGeometry::TVec2<f32>* pos, u32 id) {
     }
 }
 
-extern "C" bool fn_802D6D70(void* unused, JGeometry::TVec2<f32>* a, JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
+extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const JGeometry::TVec2<f32>* b, s32 owner, u32 key) {
     bool found = false;
-    s32 i;
-    for (i = 0; i < 8; i++) {
-        if (roomPositionNear(roomArrays()->positions13148[i], *b) && key == roomArrays()->owners13188[i]) {
+    for (s32 i = 0; i < 8; i++) {
+        if (roomPositionEquals(roomArrays()->positions13148[i], *(JGeometry::TVec2<f32>*)b) && key == *(u32*)&roomArrays()->owners13188[i]) {
             found = true;
             break;
         }
     }
     if (!found) {
-        for (i = 0; i < 8; i++) {
+        for (s32 i = 0; i < 8; i++) {
             if ((u32)roomArrays()->owners13128[i] == 0xFFFFFFFF) {
                 roomArrays()->positions130E8[i] = *a;
                 roomArrays()->positions13148[i] = *b;
