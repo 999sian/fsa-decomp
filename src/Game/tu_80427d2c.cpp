@@ -2199,6 +2199,7 @@ extern "C" s32 fn_8042BF54(u8* info, void* h);
 #pragma dont_inline on
 #pragma opt_propagation off
 #pragma opt_common_subs off
+#pragma opt_lifetimes off
 extern "C" void fn_8042C1CC(u8* info, s16* block) {
     s32 t;
     s16 dc;
