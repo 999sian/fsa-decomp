@@ -140,7 +140,7 @@ extern "C" void fn_8035CAF8(char* p)
     Unk8035CD00* q = (Unk8035CD00*)p;
     JGeometry::TVec3<f32> pos = getOrbitPos(q);
     moveToward(p, pos);
-    if (fabs(*(f32*)(p + 0xc) - pos.x) + fabs(*(f32*)(p + 0x10) - pos.y) < lbl_80542934) {
+    if (JGeometry::TUtilf::abs(*(f32*)(p + 0xc) - pos.x) + JGeometry::TUtilf::abs(*(f32*)(p + 0x10) - pos.y) < lbl_80542934) {
         *(f32*)(p + 0x254) = lbl_80542930;
         *(f32*)(p + 0xc) = q->m258 * JMASCos(q->m260) + q->m264;
         *(f32*)(p + 0x10) = q->m25C * JMASSin(q->m260) + q->m268;
