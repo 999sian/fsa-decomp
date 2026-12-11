@@ -30,9 +30,6 @@ struct Layout_80207548 : public Actor {
     u8 m2AA;
     s32 m2AC;
     Entry_80207548 entries[4];
-
-    s32 getTargetId(int i) const { return entries[i].m00; }
-    s32 getPlayer(int i) const { return entries[i].m08; }
 };
 
 // ---- fn_80207548_dtor.cpp ----
