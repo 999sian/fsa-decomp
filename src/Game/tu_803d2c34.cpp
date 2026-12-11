@@ -1154,17 +1154,26 @@ void MemCardMenu::fn_803D3D50() {
 }
 
 void MemCardMenu::fn_803D3EC8() {
-    s32 t0 = *(s16*)(lbl_8050DB0C + 0xee);
-    s32 t1 = *(s16*)(lbl_8050DB0C + 0xf0);
-    s32 t2 = *(s16*)(lbl_8050DB0C + 0xf2);
-    s32 t3 = *(s16*)(lbl_8050DB0C + 0xf4);
-    s32 t4 = *(s16*)(lbl_8050DB0C + 0xf6);
-    s32 t5 = *(s16*)(lbl_8050DB0C + 0xf8);
-    s32 t6 = *(s16*)(lbl_8050DB0C + 0xfa);
-    u8 a = 0;
-    u8 b = 0;
-    u8 c = 0;
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int t5;
+    int t6;
+    u8 a;
+    u8 b;
+    u8 c;
     MemCardMenu* self = this;
+    a = 0;
+    b = 0;
+    c = 0;
+    int t0 = *(s16*)(lbl_8050DB0C + 0xee);
+    t1 = *(s16*)(lbl_8050DB0C + 0xf0);
+    t2 = *(s16*)(lbl_8050DB0C + 0xf2);
+    t3 = *(s16*)(lbl_8050DB0C + 0xf4);
+    t4 = *(s16*)(lbl_8050DB0C + 0xf6);
+    t5 = *(s16*)(lbl_8050DB0C + 0xf8);
+    t6 = *(s16*)(lbl_8050DB0C + 0xfa);
     self->f84++;
     if (self->f84 > t0) {
         a = fn_80402940(self->f24, t1, 0.0f, 480.0f, 0);
@@ -1172,18 +1181,16 @@ void MemCardMenu::fn_803D3EC8() {
             fn_80402940(self->f4c, t1, 0.0f, -200.0f, 0);
         }
         fn_80402628(self->f14, t1, self->f14->f28, 0);
-        s32 i = 0;
-        do {
+        for (int i = 0; i < 8; i++) {
             fn_8040271C(self->f2c[i], t1, 1.0f, 2.0f);
             fn_80402628(self->f2c[i], t1, self->f2c[i]->f28, 0);
-            i++;
-        } while (i < 8);
+        }
         fn_803D49A4(self);
     }
     if (self->f84 > t2) {
         b = fn_80402940(self->f18, t3, 0.0f, 480.0f, 0);
     }
-    for (s32 i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         if (self->f84 > t4 + i * t6) {
             c = fn_80402940(self->f1c[i], t5, 0.0f, 200.0f, 0);
         }
