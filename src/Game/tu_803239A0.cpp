@@ -33,6 +33,14 @@ struct FsaParam {
     s32 w6;
 };
 
+struct ResMgr803239A0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void* getRes(u32 type, const char* name);
+};
+
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
 extern "C" const f32 lbl_80541B70;
@@ -52,45 +60,15 @@ extern "C" const f32 lbl_80541B7C;
 extern "C" const f32 lbl_80541B80;
 extern "C" const f32 lbl_80541B84;
 extern "C" void fn_803239A0(char* this_) {
-    u8 tbl[16];
-    FsaParam p;
-    u8 i;
-    p.w0 = -1;
-    p.w1 = -1;
-    for (i = 0; i < 0x10; i += 8) {
-        tbl[i] = i;
-        tbl[(u8)(i + 1)] = (u8)(i + 1);
-        tbl[(u8)(i + 2)] = (u8)(i + 2);
-        tbl[(u8)(i + 3)] = (u8)(i + 3);
-        tbl[(u8)(i + 4)] = (u8)(i + 4);
-        tbl[(u8)(i + 5)] = (u8)(i + 5);
-        tbl[(u8)(i + 6)] = (u8)(i + 6);
-        tbl[(u8)(i + 7)] = (u8)(i + 7);
-    }
-    p.w1 = 0;
-    p.w2 = 0;
-    p.b0 = 0;
-    p.b1 = 0;
-    p.b2 = 0;
-    p.b3 = 1;
-    p.b4 = 1;
-    p.b5 = 0;
-    p.b6 = 0;
-    p.b7 = 0;
-    p.b8 = 0;
-    p.b9 = 0;
-    p.b10 = 1;
-    p.w3 = 3;
-    p.b11 = 1;
-    p.b12 = 0;
-    p.b13 = 0;
-    p.w4 = -1;
-    p.w5 = 0;
-    p.w6 = 2;
+    DrawRec rec;
+    rec.b1d = 0;
+    rec.b1c = 0;
+    rec.b20 = 0;
+    ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x234);
     if (*(u16*)(this_ + 0x94) == 1 && *(s32*)(this_ + 4) < 8) {
         void* obj = *(void**)((char*)lbl_8053AAF8 + 0xa4);
         void* res = (void*)(*(void*(**)(void*, u32, char*))(*(void***)obj)[6])(obj, 0x534F4220, lbl_8047184C);
-        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, tbl);
+        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), this_ + 0xc, res, lbl_80541B70, lbl_80541B70, 0xe7, &rec);
     }
     fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, 0xe7, 0, 2, -1, 0, 0, 0);
 }
