@@ -798,10 +798,12 @@ extern "C" void* fn_8044F664(void) {
 extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
+    u8* q;
     u8 done;
     s16 delay;
     s16 speed;
     s16 step;
+    int n;
     f32 f;
     *(s32*)(self + 0x184) = 9;
     data = &lbl_80490FC8;
@@ -952,14 +954,12 @@ extern "C" u32 fn_8044F680(u8* self)
                 if (i == *(s16*)(self + 0xf8)) {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x164));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(255);
                 } else {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x174));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
                 }
             }
@@ -974,14 +974,12 @@ extern "C" u32 fn_8044F680(u8* self)
                 if (i == *(s16*)(self + 0xf8)) {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x164));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(255);
                 } else {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x174));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
                 }
             }
@@ -1003,14 +1001,12 @@ extern "C" u32 fn_8044F680(u8* self)
                 if (i == *(s16*)(self + 0xf8)) {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x164));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(255);
                 } else {
                     ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
                     ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
-                    J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-                    fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                    ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x174));
                     (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
                 }
             }
@@ -1334,14 +1330,12 @@ extern "C" u32 fn_8044F680(u8* self)
                     if (i == *(s16*)(self + 0xf8)) {
                         ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
                         ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
-                        J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-                        fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                        ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x164));
                         (*(J2DPane**)(self + 4))->search(*b)->setAlpha(255);
                     } else {
                         ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
                         ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
-                        J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-                        fn_80453884((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), (const JUtility::TColor*)&color);
+                        ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b), *(J2DWindow::TContentsColor*)(self + 0x174));
                         (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
                     }
                 }
