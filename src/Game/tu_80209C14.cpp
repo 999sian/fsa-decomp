@@ -699,7 +699,7 @@ extern "C" void* fn_8020B0B8(char* this_) {
     return this_;
 }
 
-void fn_8020B130(void) {}
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 // Keep regional definitions that were present before source-tree consolidation.
 #if !defined(VERSION_G4SJ01)
