@@ -399,7 +399,7 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     *from = *from + t * (to - *from);
 }
 
-extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
+extern "C" int fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
     f32 len;
 
     t = clampf(t, lbl_8053EF7C, lbl_8053EF60);
@@ -417,8 +417,11 @@ extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) 
     }
     lerpTo(&a[0], b[0], t);
     lerpTo(&a[1], b[1], t);
-    u8 eq = equals2(a, b);
-    return eq == 0;
+    u8 eq = false;
+    if (a[0] == b[0] && a[1] == b[1]) {
+        eq = true;
+    }
+    return eq == false;
 }
 
 extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -692,35 +695,26 @@ extern "C" void fn_801CC350(const JGeometry::TVec3f* normal, JGeometry::TVec3f* 
     f32 z = v->z;
     f32 y = v->y;
     f32 x = v->x;
-    JGeometry::TVec3f a(x, y, lbl_8053EF7C);
-    f32 limit = lbl_8053EF78 * *(f32*)__float_epsilon;
-    if (a.squared() <= limit) {
-        v->x = -x;
-        v->y = -y;
-        v->z = z;
+    JGeometry::TVec3f a(x, y, 0.0f);
+    if (a.isZero()) {
+        v->set(-x, -y, z);
         return;
     }
-    JGeometry::TVec3f n(normal->x, normal->y, lbl_8053EF7C);
-    if (n.squared() <= limit) {
-        v->x = -x;
-        v->y = -y;
-        v->z = z;
+    JGeometry::TVec3f n(normal->x, normal->y, 0.0f);
+    if (n.isZero()) {
+        v->set(-x, -y, z);
         return;
     }
     n.normalize();
     JGeometry::TVec3f r;
     C_VECReflect(&a, &n, &r);
-    if (__fabsf(r.x) < lbl_8053EF94 && __fabsf(r.y) < lbl_8053EF94) {
-        v->x = -a.x;
-        v->y = -a.y;
-        v->z = z;
+    if (__fabsf(r.x) < 0.05f && __fabsf(r.y) < 0.05f) {
+        v->set(-a.x, -a.y, z);
         return;
     }
     f32 mag = a.length();
     r.scale(mag);
-    v->x = r.x;
-    v->y = r.y;
-    v->z = z;
+    v->set(r.x, r.y, z);
 }
 
 extern "C" u8 fn_8023F264(s32 idx);
@@ -992,9 +986,9 @@ extern "C" s32 fn_801CC9F8(const f32* pos, s32 layer) {
 
 extern "C" s32 fn_801CD580(s32 exclude) {
     s32 list[3];
-    s32 n = 0;
+    s32 i = 0;
     s32* p = list;
-    s32 i = n;
+    s32 n = i;
     for (; i < 4; i++) {
         if (i != exclude) {
             *p++ = i;
