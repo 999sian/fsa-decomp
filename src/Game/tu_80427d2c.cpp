@@ -2211,18 +2211,17 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
     __dcbz(block, 64);
 
     if (t) {
-        register u32 tmp;
-        register u32 cw;
-        register s32 cnt;
-        register s32 sh;
-        register s32 v;
-        register u32 code;
+        u32 tmp;
+        u32 cw;
+        s32 cnt;
+        s32 sh;
+        s32 v;
+        u32 code;
         cnt = *(s32*)(info + 0x6a4);
         tmp = 33-cnt;
         sh = cnt-1;
         cw = *(u32*)(info + 0x6a0);
-        v = t-tmp;
-        if (v <= 0) {
+        if ((v = t-tmp) <= 0) {
             code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
             code >>= 32 - t;
@@ -2255,19 +2254,18 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         s32 size = t & 15;
         s32 run = t >> 4;
         if (size) {
-            register s32 tmp;
-            register u32 cw;
-            register s32 cnt;
-            register s32 sh;
-            register s32 v;
-            register u32 code;
+            s32 tmp;
+            u32 cw;
+            s32 cnt;
+            s32 sh;
+            s32 v;
+            u32 code;
             k += run;
             cnt = *(s32*)(info + 0x6a4);
             tmp = 33-cnt;
             sh = cnt-1;
             cw = *(u32*)(info + 0x6a0);
-            v = size-tmp;
-            if (v <= 0) {
+            if ((v = size-tmp) <= 0) {
                 code = cw << sh;
                 *(s32*)(info + 0x6a4) = cnt + size;
                 code >>= 32 - size;
@@ -2293,6 +2291,7 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         }
     }
 }
+#pragma opt_lifetimes reset
 extern "C" void fn_8042C39C(u8* info, s16* block) {
     s32 t;
     s16 dc;
