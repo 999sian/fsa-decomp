@@ -229,33 +229,29 @@ inline s32 rasnOffsetX(u8* self) {
 }
 
 inline s32 rasnOffsetY(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 8) & 0x7f;
-    if (*(u32*)(self + 0x90) & 0x8000) {
-        v = -v;
-    }
-    return v;
+    return (*(u32*)(self + 0x90) & 0x8000) ? -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f)
+                                           : (s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
 }
 
 inline s32 rasnSound(u8* self) {
-    s32 v = (*(u32*)(self + 0x90) >> 4) & 7;
-    if (*(u32*)(self + 0x90) & 0x80) {
-        v -= 8;
-    }
-    return v;
+    return (*(u32*)(self + 0x90) & 0x80) ? (s32)((*(u32*)(self + 0x90) >> 4) & 7) - 8
+                                         : (s32)((*(u32*)(self + 0x90) >> 4) & 7);
 }
 
 inline void rasnScroll(JGeometry::TVec2<f32> pt) {
-    s32 x = *(s32*)(fn_802D6A9C() + 0x14);
-    s32 y = *(s32*)(fn_802D6A9C() + 0x18);
-    JGeometry::TBox2f box = *(JGeometry::TBox2f*)(fn_802D6A9C() + 0xcc);
-    if (pt.x < box.i.x) {
+    s32 y;
+    s32 x;
+    x = *(s32*)(fn_802D6A9C() + 0x14);
+    y = *(s32*)(fn_802D6A9C() + 0x18);
+    RasnRect rect = *(RasnRect*)(fn_802D6A9C() + 0xcc);
+    if (pt.x < rect.v[0]) {
         x--;
-    } else if (pt.x >= box.f.x) {
+    } else if (pt.x >= rect.v[2]) {
         x++;
     }
-    if (pt.y < box.i.y) {
+    if (pt.y < rect.v[1]) {
         y--;
-    } else if (pt.y >= box.f.y) {
+    } else if (pt.y >= rect.v[3]) {
         y++;
     }
     fn_802D9FF4(fn_802D6A9C(), x, y);
