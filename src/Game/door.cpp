@@ -191,8 +191,20 @@ static const s32 sBackY[4] = { 16, -16, 0, 0 };
 // A position built in place by Actor_SetVec3_0x0.
 struct DoorPos : DoorVec3 {
     DoorPos() {}
+    DoorPos(f32 x, f32 y, f32 z) { Actor_SetVec3_0x0(this, x, y, z); }
     void* ptr() { return this; }
 };
+
+// Write a door's 2, 4 or 6 map tiles; doors facing left/right are laid out vertically.
+static inline void doorTiles2(s32 room, s32 tile, s32 dir, u16 a, u16 b) {
+    fn_8029DEBC(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b);
+}
+static inline void doorTiles4(s32 room, s32 tile, s32 dir, u16 a, u16 b, u16 c, u16 e) {
+    fn_8029DD50(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b, c, e);
+}
+static inline void doorTiles6(s32 room, s32 tile, s32 dir, u16 a, u16 b, u16 c, u16 e, u16 f, u16 g) {
+    fn_8029DB2C(lbl_8053AC98, room, tile, (dir >> 1) & 1, a, b, c, e, f, g);
+}
 
 #define DOOR_POS(x, y, z) Actor_SetVec3_0x0(DoorPos().ptr(), x, y, z)
 // Spawns effect `id` at (x, y) in the door's room.
@@ -211,15 +223,16 @@ static inline void doorEffect(char* p, s32 id, f32 x, f32 y, s32 b = 0) {
 
 extern "C" void fn_802C59D8(char* p) {
     Door* d = (Door*)p;
-    const u8* tbl = lbl_8046D598;
+    JGeometry::TVec2<f32> at;
     JGeometry::TVec2<f32> pos(d->base.x, d->base.y);
     s32 tile = fn_80226BC4(&pos, d->room);
+    s32 state = d->state;
 
-    switch (d->state) {
+    switch (state) {
     case 0:
     case 3:
-        if (d->type != 5 && d->type != 6 && d->type != 7) {
-            if (d->state == 3) {
+        if (!(d->type == 5 || (d->type >= 6 && d->type <= 7))) {
+            if (state == 3) {
                 s32 idx = fn_802D4C10(fn_802D6A9C(), d->room, d->tile);
                 if (idx != -1) {
                     fn_802D7D00(fn_802D6A9C(), d->room, idx, 1);
@@ -233,83 +246,80 @@ extern "C" void fn_802C59D8(char* p) {
             switch (d->size) {
             case 0:
                 fn_8029DEBC(lbl_8053AC98, room, tile, (d->dir >> 1) & 1,
-                            ((const DoorTiles2*)tbl)[d->type][d->dir][0], ((const DoorTiles2*)tbl)[d->type][d->dir][1]);
+                            sOpenTiles2[d->type][d->dir][0], sOpenTiles2[d->type][d->dir][1]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x443, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x443, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x446, lbl_80540D00 + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x446, lbl_80540D00 + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x444, d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x444, d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x445, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x445, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     }
                 }
                 if (d->type == 2 || d->type == 4) {
-                    JGeometry::TVec2<f32> next(d->base.x + (f32)((const s32*)(tbl + 0x250))[d->dir],
-                                               d->base.y + (f32)((const s32*)(tbl + 0x260))[d->dir]);
+                    JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
                     s32 nextTile = fn_80226BC4(&next, d->room);
                     if (d->type == 2) {
                         fn_8029DEBC(lbl_8053AC98, d->room + step, nextTile, (d->dir >> 1) & 1,
-                                    (*(const DoorTiles2*)(tbl + 0x180))[d->dir][0], (*(const DoorTiles2*)(tbl + 0x180))[d->dir][1]);
+                                    sBombBackTiles2[d->dir][0], sBombBackTiles2[d->dir][1]);
                     } else {
                         fn_8029DEBC(lbl_8053AC98, d->room + step, nextTile, (d->dir >> 1) & 1,
-                                    (*(const DoorTiles2*)(tbl + 0x190))[d->dir][0], (*(const DoorTiles2*)(tbl + 0x190))[d->dir][1]);
+                                    sCrackBackTiles2[d->dir][0], sCrackBackTiles2[d->dir][1]);
                     }
                 }
                 break;
             case 1:
                 fn_8029DD50(lbl_8053AC98, room, tile, (d->dir >> 1) & 1,
-                            ((const DoorTiles4*)(tbl + 0x90))[d->type][d->dir][0], ((const DoorTiles4*)(tbl + 0x90))[d->type][d->dir][1],
-                            ((const DoorTiles4*)(tbl + 0x90))[d->type][d->dir][2], ((const DoorTiles4*)(tbl + 0x90))[d->type][d->dir][3]);
+                            sOpenTiles4[d->type][d->dir][0], sOpenTiles4[d->type][d->dir][1],
+                            sOpenTiles4[d->type][d->dir][2], sOpenTiles4[d->type][d->dir][3]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x43f, lbl_80540D0C + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x43f, lbl_80540D0C + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x442, lbl_80540D0C + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x442, lbl_80540D0C + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x440, d->base.x, lbl_80540D0C + d->base.y);
+                        DOOR_EFFECT(0x440, d->base.x, lbl_80540D0C + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x441, lbl_80540D00 + d->base.x, lbl_80540D0C + d->base.y);
+                        DOOR_EFFECT(0x441, lbl_80540D00 + d->base.x, lbl_80540D0C + d->base.y, 0);
                     }
                 }
                 if (d->type == 2) {
-                    JGeometry::TVec2<f32> next(d->base.x + (f32)((const s32*)(tbl + 0x250))[d->dir],
-                                               d->base.y + (f32)((const s32*)(tbl + 0x260))[d->dir]);
+                    JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
                     s32 nextTile = fn_80226BC4(&next, d->room);
                     fn_8029DD50(lbl_8053AC98, d->room + step, nextTile, (d->dir >> 1) & 1,
-                                (*(const DoorTiles4*)(tbl + 0x1a0))[d->dir][0], (*(const DoorTiles4*)(tbl + 0x1a0))[d->dir][1],
-                                (*(const DoorTiles4*)(tbl + 0x1a0))[d->dir][2], (*(const DoorTiles4*)(tbl + 0x1a0))[d->dir][3]);
+                                sBombBackTiles4[d->dir][0], sBombBackTiles4[d->dir][1],
+                                sBombBackTiles4[d->dir][2], sBombBackTiles4[d->dir][3]);
                 }
                 break;
             case 2:
                 fn_8029DB2C(lbl_8053AC98, room, tile, (d->dir >> 1) & 1,
-                            ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][0], ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][1],
-                            ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][2], ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][3],
-                            ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][4], ((const DoorTiles6*)(tbl + 0xf0))[d->type][d->dir][5]);
+                            sOpenTiles6[d->type][d->dir][0], sOpenTiles6[d->type][d->dir][1],
+                            sOpenTiles6[d->type][d->dir][2], sOpenTiles6[d->type][d->dir][3],
+                            sOpenTiles6[d->type][d->dir][4], sOpenTiles6[d->type][d->dir][5]);
                 if (d->type == 0 && d->state == 3) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x43b, lbl_80540D10 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x43b, lbl_80540D10 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x43e, lbl_80540D10 + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x43e, lbl_80540D10 + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x43c, d->base.x, lbl_80540D10 + d->base.y);
+                        DOOR_EFFECT(0x43c, d->base.x, lbl_80540D10 + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x43d, lbl_80540D00 + d->base.x, lbl_80540D10 + d->base.y);
+                        DOOR_EFFECT(0x43d, lbl_80540D00 + d->base.x, lbl_80540D10 + d->base.y, 0);
                     }
                 }
                 if (d->type == 2) {
-                    JGeometry::TVec2<f32> next(d->base.x + (f32)((const s32*)(tbl + 0x250))[d->dir],
-                                               d->base.y + (f32)((const s32*)(tbl + 0x260))[d->dir]);
+                    JGeometry::TVec2<f32> next(d->base.x + (f32)sBackX[d->dir], d->base.y + (f32)sBackY[d->dir]);
                     s32 nextTile = fn_80226BC4(&next, d->room);
                     fn_8029DB2C(lbl_8053AC98, d->room, nextTile, (d->dir >> 1) & 1,
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][0], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][1],
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][2], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][3],
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][4], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][5]);
+                                sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
+                                sBombBackTiles6[d->dir][2], sBombBackTiles6[d->dir][3],
+                                sBombBackTiles6[d->dir][4], sBombBackTiles6[d->dir][5]);
                     fn_8029DB2C(lbl_8053AC98, d->room + step, nextTile, (d->dir >> 1) & 1,
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][0], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][1],
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][2], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][3],
-                                (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][4], (*(const DoorTiles6*)(tbl + 0x1c0))[d->dir][5]);
+                                sBombBackTiles6[d->dir][0], sBombBackTiles6[d->dir][1],
+                                sBombBackTiles6[d->dir][2], sBombBackTiles6[d->dir][3],
+                                sBombBackTiles6[d->dir][4], sBombBackTiles6[d->dir][5]);
                 }
                 break;
             }
@@ -321,9 +331,8 @@ extern "C" void fn_802C59D8(char* p) {
             if ((d->state == 3 && d->type == 2) || d->type == 4) {
                 if (d->room >= 8) {
                     JGeometry::TVec3<f32> from = d->base;
-                    DoorVec3 at;
-                    Actor_SetVec3_0x0(&at, lbl_80540D14 + from.x, lbl_80540D18 + from.y, lbl_80540D04);
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, &at, 0, -1, -1);
+                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room,
+                                     DOOR_POS(lbl_80540D14 + from.x, lbl_80540D18 + from.y, lbl_80540D04), 0, -1, -1);
                 }
             } else if (d->type == 8) {
                 fn_801F0D20(p, 3);
@@ -343,7 +352,7 @@ extern "C" void fn_802C59D8(char* p) {
             } else {
                 d->state = 6;
             }
-        } else if (d->state == 3) {
+        } else if (state == 3) {
             if (d->type == 5) {
                 fn_802A3948(lbl_8053AC98, &d->base, 0, d->room, 0x9e);
                 if (d->room >= 8) {
@@ -433,32 +442,33 @@ extern "C" void fn_802C59D8(char* p) {
                         d->state = 3;
                         Actor_CreateByID(fn_801F856C(), 'SEN2', d->room, &d->pos, 0x3c00, -1, -1);
                         if (d->dir == 0) {
-                            doorEffect(p, 0x5d, lbl_80540D00 + d->base.x, d->base.y);
+                            DOOR_EFFECT(0x5d, lbl_80540D00 + d->base.x, d->base.y, 0);
                         } else if (d->dir == 1) {
                             if (d->size == 0) {
-                                doorEffect(p, 0x60, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                                DOOR_EFFECT(0x60, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                             } else if (d->size == 2) {
-                                doorEffect(p, 0x60, lbl_80540D20 + d->base.x, lbl_80540D00 + d->base.y);
-                                doorEffect(p, 0x60, lbl_80540D24 + d->base.x, lbl_80540D00 + d->base.y);
-                                doorEffect(p, 0x60, lbl_80540D28 + d->base.x, lbl_80540D00 + d->base.y);
-                                doorEffect(p, 0x60, lbl_80540D2C + d->base.x, lbl_80540D00 + d->base.y);
+                                DOOR_EFFECT(0x60, lbl_80540D20 + d->base.x, lbl_80540D00 + d->base.y, 0);
+                                DOOR_EFFECT(0x60, lbl_80540D24 + d->base.x, lbl_80540D00 + d->base.y, 0);
+                                DOOR_EFFECT(0x60, lbl_80540D28 + d->base.x, lbl_80540D00 + d->base.y, 0);
+                                DOOR_EFFECT(0x60, lbl_80540D2C + d->base.x, lbl_80540D00 + d->base.y, 0);
                             }
                         } else if (d->dir == 2) {
-                            doorEffect(p, 0x5e, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                            DOOR_EFFECT(0x5e, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                         } else if (d->dir == 3) {
-                            doorEffect(p, 0x5f, d->base.x, lbl_80540D00 + d->base.y);
+                            DOOR_EFFECT(0x5f, d->base.x, lbl_80540D00 + d->base.y, 0);
                         }
                         if (*(u32*)(bomb + 0x90) != 0xc) {
                             s32 warpHandle = fn_801F2718(p, 'WARP');
                             if (warpHandle >= 0) {
                                 char* warp = fn_801F666C(fn_801F856C(), warpHandle);
+                                char* warpPos = warp + 0x238;
                                 if (warp != 0) {
                                     s32 n = (*(u32*)(warp + 0x90) >> 24) & 7;
                                     s32 room = n + 7;
                                     if (n == 0) {
                                         room = n;
                                     }
-                                    Actor_CreateByID(fn_801F856C(), 'HBMB', room, warp + 0x238, 0xc, -1, -1);
+                                    Actor_CreateByID(fn_801F856C(), 'HBMB', room, warpPos, 0xc, -1, -1);
                                 }
                             }
                         }
@@ -492,14 +502,14 @@ extern "C" void fn_802C59D8(char* p) {
                 }
             }
             break;
-        case 8: {
-            JGeometry::TVec2<f32> at(d->base.x, d->base.y);
+        case 8:
+            at.x = d->base.x;
+            at.y = d->base.y;
             d->player = fn_8023B8E4(&d->box, d->room, &at, 1);
             if (d->player >= 0) {
                 d->state = 3;
             }
             break;
-        }
         }
         break;
     case 4:
@@ -513,49 +523,49 @@ extern "C" void fn_802C59D8(char* p) {
             switch (d->size) {
             case 0:
                 fn_8029DEBC(lbl_8053AC98, d->room, tile, (d->dir >> 1) & 1,
-                            (*(const DoorTiles2*)(tbl + 0x1f0))[d->dir][0], (*(const DoorTiles2*)(tbl + 0x1f0))[d->dir][1]);
+                            sClosedTiles2[d->dir][0], sClosedTiles2[d->dir][1]);
                 if (d->type == 0) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x437, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x437, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x43a, lbl_80540D00 + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x43a, lbl_80540D00 + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x438, d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x438, d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x439, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x439, lbl_80540D00 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     }
                 }
                 break;
             case 1:
                 fn_8029DD50(lbl_8053AC98, d->room, tile, (d->dir >> 1) & 1,
-                            (*(const DoorTiles4*)(tbl + 0x200))[d->dir][0], (*(const DoorTiles4*)(tbl + 0x200))[d->dir][1],
-                            (*(const DoorTiles4*)(tbl + 0x200))[d->dir][2], (*(const DoorTiles4*)(tbl + 0x200))[d->dir][3]);
+                            sClosedTiles4[d->dir][0], sClosedTiles4[d->dir][1],
+                            sClosedTiles4[d->dir][2], sClosedTiles4[d->dir][3]);
                 if (d->type == 0) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x433, lbl_80540D0C + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x433, lbl_80540D0C + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x436, lbl_80540D0C + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x436, lbl_80540D0C + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x434, d->base.x, lbl_80540D0C + d->base.y);
+                        DOOR_EFFECT(0x434, d->base.x, lbl_80540D0C + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x435, lbl_80540D00 + d->base.x, lbl_80540D0C + d->base.y);
+                        DOOR_EFFECT(0x435, lbl_80540D00 + d->base.x, lbl_80540D0C + d->base.y, 0);
                     }
                 }
                 break;
             case 2:
                 fn_8029DB2C(lbl_8053AC98, d->room, tile, (d->dir >> 1) & 1,
-                            (*(const DoorTiles6*)(tbl + 0x220))[d->dir][0], (*(const DoorTiles6*)(tbl + 0x220))[d->dir][1],
-                            (*(const DoorTiles6*)(tbl + 0x220))[d->dir][2], (*(const DoorTiles6*)(tbl + 0x220))[d->dir][3],
-                            (*(const DoorTiles6*)(tbl + 0x220))[d->dir][4], (*(const DoorTiles6*)(tbl + 0x220))[d->dir][5]);
+                            sClosedTiles6[d->dir][0], sClosedTiles6[d->dir][1],
+                            sClosedTiles6[d->dir][2], sClosedTiles6[d->dir][3],
+                            sClosedTiles6[d->dir][4], sClosedTiles6[d->dir][5]);
                 if (d->type == 0) {
                     if (d->dir == 0) {
-                        doorEffect(p, 0x42f, lbl_80540D10 + d->base.x, lbl_80540D00 + d->base.y);
+                        DOOR_EFFECT(0x42f, lbl_80540D10 + d->base.x, lbl_80540D00 + d->base.y, 0);
                     } else if (d->dir == 1) {
-                        doorEffect(p, 0x432, lbl_80540D10 + d->base.x, d->base.y);
+                        DOOR_EFFECT(0x432, lbl_80540D10 + d->base.x, d->base.y, 0);
                     } else if (d->dir == 2) {
-                        doorEffect(p, 0x430, d->base.x, lbl_80540D10 + d->base.y);
+                        DOOR_EFFECT(0x430, d->base.x, lbl_80540D10 + d->base.y, 0);
                     } else if (d->dir == 3) {
-                        doorEffect(p, 0x431, lbl_80540D00 + d->base.x, lbl_80540D10 + d->base.y);
+                        DOOR_EFFECT(0x431, lbl_80540D00 + d->base.x, lbl_80540D10 + d->base.y, 0);
                     }
                 }
                 break;
@@ -573,6 +583,8 @@ extern "C" void fn_802C59D8(char* p) {
             if (!((DoorStateVT*)p)->isTriggered()) {
                 d->state = 4;
             }
+            break;
+        default:
             break;
         }
         break;
@@ -623,9 +635,9 @@ extern "C" void fn_802C59D8(char* p) {
         break;
     case 10:
         if (d->type == 5) {
-            doorEffect(p, 0x4b3, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y);
-            doorEffect(p, 0x4b4, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y);
-            doorEffect(p, 0x4b5, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y);
+            DOOR_EFFECT(0x4b3, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y, 0);
+            DOOR_EFFECT(0x4b4, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y, 0);
+            DOOR_EFFECT(0x4b5, lbl_80540D14 + d->base.x, lbl_80540D34 + d->base.y, 0);
         } else {
             f32 width = lbl_80540D04;
             if (d->dir == 0) {
@@ -636,9 +648,9 @@ extern "C" void fn_802C59D8(char* p) {
                 } else if (d->size == 2) {
                     width = lbl_80540D10;
                 }
-                doorEffect(p, 0x4aa, d->base.x + width, lbl_80540D00 + d->base.y);
-                doorEffect(p, 0x4ab, d->base.x + width, lbl_80540D00 + d->base.y);
-                doorEffect(p, 0x4ac, d->base.x + width, lbl_80540D00 + d->base.y);
+                DOOR_EFFECT(0x4aa, d->base.x + width, lbl_80540D00 + d->base.y, 0);
+                DOOR_EFFECT(0x4ab, d->base.x + width, lbl_80540D00 + d->base.y, 0);
+                DOOR_EFFECT(0x4ac, d->base.x + width, lbl_80540D00 + d->base.y, 0);
             } else if (d->dir == 1) {
                 if (d->size == 0) {
                     width = lbl_80540D00;
@@ -647,9 +659,9 @@ extern "C" void fn_802C59D8(char* p) {
                 } else if (d->size == 2) {
                     width = lbl_80540D10;
                 }
-                doorEffect(p, 0x4b3, d->base.x + width, d->base.y);
-                doorEffect(p, 0x4b4, d->base.x + width, d->base.y);
-                doorEffect(p, 0x4b5, d->base.x + width, d->base.y);
+                DOOR_EFFECT(0x4b3, d->base.x + width, d->base.y, 0);
+                DOOR_EFFECT(0x4b4, d->base.x + width, d->base.y, 0);
+                DOOR_EFFECT(0x4b5, d->base.x + width, d->base.y, 0);
             } else if (d->dir == 2) {
                 if (d->size == 0) {
                     width = lbl_80540D00;
@@ -658,9 +670,9 @@ extern "C" void fn_802C59D8(char* p) {
                 } else if (d->size == 2) {
                     width = lbl_80540D10;
                 }
-                doorEffect(p, 0x4ad, d->base.x, d->base.y + width);
-                doorEffect(p, 0x4ae, d->base.x, d->base.y + width);
-                doorEffect(p, 0x4af, d->base.x, d->base.y + width);
+                DOOR_EFFECT(0x4ad, d->base.x, d->base.y + width, 0);
+                DOOR_EFFECT(0x4ae, d->base.x, d->base.y + width, 0);
+                DOOR_EFFECT(0x4af, d->base.x, d->base.y + width, 0);
             } else if (d->dir == 3) {
                 if (d->size == 0) {
                     width = lbl_80540D00;
@@ -669,9 +681,9 @@ extern "C" void fn_802C59D8(char* p) {
                 } else if (d->size == 2) {
                     width = lbl_80540D10;
                 }
-                doorEffect(p, 0x4b0, lbl_80540D00 + d->base.x, d->base.y + width);
-                doorEffect(p, 0x4b1, lbl_80540D00 + d->base.x, d->base.y + width);
-                doorEffect(p, 0x4b2, lbl_80540D00 + d->base.x, d->base.y + width);
+                DOOR_EFFECT(0x4b0, lbl_80540D00 + d->base.x, d->base.y + width, 0);
+                DOOR_EFFECT(0x4b1, lbl_80540D00 + d->base.x, d->base.y + width, 0);
+                DOOR_EFFECT(0x4b2, lbl_80540D00 + d->base.x, d->base.y + width, 0);
             }
         }
         d->timer = 0x11;
@@ -688,9 +700,9 @@ extern "C" void fn_802C59D8(char* p) {
         }
         break;
     case 12:
-        doorEffect(p, 0x4b3, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y);
-        doorEffect(p, 0x4b4, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y);
-        doorEffect(p, 0x4b5, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y);
+        DOOR_EFFECT(0x4b3, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y, 0);
+        DOOR_EFFECT(0x4b4, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y, 0);
+        DOOR_EFFECT(0x4b5, lbl_80540D00 + d->base.x, lbl_80540D34 + d->base.y, 0);
         d->timer = 0x11;
         d->state = 13;
         break;
@@ -700,13 +712,11 @@ extern "C" void fn_802C59D8(char* p) {
             fn_802A3948(lbl_8053AC98, &d->base, 0, d->room, 0xbc);
             {
                 s32 room = d->room;
-                DoorVec3 at;
-                Actor_SetVec3_0x0(&at, lbl_80540D00 + d->base.x, d->base.y, d->base.z);
-                fn_802A3948(lbl_8053AC98, &at, 0, room, 0xbd);
+                fn_802A3948(lbl_8053AC98, DOOR_POS(lbl_80540D00 + d->base.x, d->base.y, d->base.z), 0, room, 0xbd);
             }
-            doorEffect(p, 0xcd, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y);
-            doorEffect(p, 0xce, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
-            doorEffect(p, 0xcf, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
+            DOOR_EFFECT(0xcd, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 0);
+            DOOR_EFFECT(0xce, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
+            DOOR_EFFECT(0xcf, lbl_80540D00 + d->base.x, lbl_80540D14 + d->base.y, 1);
             fn_801F0E34(p, 0x30076, 0);
             d->timer = 0xf;
             d->state = 14;
@@ -720,6 +730,7 @@ extern "C" void fn_802C59D8(char* p) {
                     done = 1;
                 }
             } else if (fn_80230534(0) == 1) {
+                fn_8037AE30(lbl_8053AD70);
                 done = 1;
             }
             if (done == 1) {
