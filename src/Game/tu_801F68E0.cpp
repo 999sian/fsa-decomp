@@ -263,8 +263,9 @@ static inline void syncPlayerHandles() {
 }
 
 static inline void deactivateRoomActors(ActorPool* pool) {
+    s32 i;
     s32 count = pool->mCount;
-    for (s32 i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType != 0x545a4f4b) {
             s32 id = pool->mActors[i]->mId;
             if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
@@ -286,29 +287,15 @@ static inline void deactivateRoomActors(ActorPool* pool) {
 }
 
 extern "C" void fn_801F7B18(ActorPool* pool) {
-    syncPlayerHandles();
-
-    s32 count = pool->mCount;
-    for (s32 i = 0; i < count; i++) {
-        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType != 0x545a4f4b) {
-            s32 id = pool->mActors[i]->mId;
-            if (id != *(s32*)(fn_802D6A9C() + 0x131a8) && id != *(s32*)(fn_802D6A9C() + 0x131ac) &&
-                id != *(s32*)(fn_802D6A9C() + 0x131b0) && id != *(s32*)(fn_802D6A9C() + 0x131b4))
-            {
-                u32 type = pool->mActors[i]->mType;
-                if (type != 0x52414e4b && type != 0x4742414f && type != 0x454e444d && type != 0x444d4741) {
-                    if (type == 0x5241534e) {
-                        if (*(s32*)((u8*)pool->mActors[i] + 0x230) == 0) {
-                            pool->mActors[i]->mActive = 0;
-                        }
-                    } else {
-                        pool->mActors[i]->mActive = 0;
-                    }
-                }
-            }
+    fn_802D6A9C();
+    for (s32 i = 0; i < 4; i++) {
+        fn_802D39B8(fn_802D6A9C(), i, -1);
+        if (fn_8023EBB8(i)) {
+            s32 v = fn_8023EF50(i);
+            fn_802D39B8(fn_802D6A9C(), i, v);
         }
     }
-
+    deactivateRoomActors(pool);
     fn_80204638();
     fn_802048F4();
 }
