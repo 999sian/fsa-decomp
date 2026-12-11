@@ -655,28 +655,30 @@ extern "C" u16 fn_80226850(f32* pos, u32 room) {
     return Lookup::get(pos, room);
 }
 extern "C" u16 fn_80226998(f32* pos, u32 room) {
+    struct Lookup {
+        static inline u16 get(const f32* pos, s32 room) {
     u8* g = fn_802D6A9C();
-    TileRect r = *(TileRect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
-    u8 in = 0;
-    if (pos[0] >= r.x0 && pos[1] >= r.y0 && pos[0] < r.x1 && pos[1] < r.y1) {
-        in = 1;
-    }
+    const TileRect r = *(TileRect*)((room < 8) ? g + 0xcc : g + 0xdc);
+    f32 x0;
+    f32 px = pos[0];
+    x0 = r.x0;
+    u8 in = (px >= x0 && pos[1] >= r.y0 && px < r.x1 && pos[1] < r.y1);
     if (!in) {
         return 0xf;
+    } else {
+        s32 y;
+        s32 x = px - x0;
+        y = pos[1] - r.y0;
+        if (x < 0) x = 0;
+        else if (x >= 0x200) x = 0x1ff;
+        if (y < 0) y = 0;
+        else if (y >= 0x200) y = 0x1ff;
+        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
+            ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
     }
-    s32 x = pos[0] - r.x0;
-    s32 y = pos[1] - r.y0;
-    if (x < 0) {
-        x = 0;
-    } else if (x >= 0x200) {
-        x = 0x1ff;
-    }
-    if (y < 0) {
-        y = 0;
-    } else if (y >= 0x200) {
-        y = 0x1ff;
-    }
-    return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
+        }
+    };
+    return Lookup::get(pos, room);
 }
 
 extern const f32 lbl_8053FF54;
