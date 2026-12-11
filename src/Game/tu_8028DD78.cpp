@@ -1020,6 +1020,35 @@ inline s32 rasnXH(u8* self) {
     return (RASN_PW(self) >> 16) & 0x7f;
 }
 
+inline s32 rasnXI(u32 v, s32 shift) {
+    if (v & (0x80 << shift)) {
+        return -(s32)((v >> shift) & 0x7f);
+    }
+    return (v >> shift) & 0x7f;
+}
+
+inline s32 rasnXJ(u8* self, s32 shift) {
+    if (RASN_PW(self) & (0x80 << shift)) {
+        return -(s32)((RASN_PW(self) >> shift) & 0x7f);
+    }
+    return (RASN_PW(self) >> shift) & 0x7f;
+}
+
+inline s32 rasnXK(u32 v, u32 signMask, s32 shift) {
+    if (v & signMask) {
+        return -(s32)((v >> shift) & 0x7f);
+    }
+    return (v >> shift) & 0x7f;
+}
+
+inline s32 rasnXL(u32 v, s32 shift) {
+    s32 r = (v >> shift) & 0x7f;
+    if (v & (0x80 << shift)) {
+        r = -r;
+    }
+    return r;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
