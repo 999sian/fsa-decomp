@@ -728,32 +728,6 @@ static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
     }
 }
 
-static inline s32 tennPickWinners(Tenn* p) {
-    s32 best = -1;
-    s32 bestIdx = -1;
-    s32 k;
-    for (k = 0; k < 4; k++) {
-        s32 wins = p->wins[k];
-        if (wins > 0) {
-            if (best < 0 && wins != 0) {
-                p->ids[k] = k;
-                best = wins;
-                bestIdx = k;
-            } else if (best < wins) {
-                p->ids[k] = k;
-                p->ids[bestIdx] = -1;
-                best = wins;
-                bestIdx = k;
-            }
-        }
-    }
-    for (k = 0; k < 4; k++) {
-        if (p->wins[k] > 0 && bestIdx != k && best == p->wins[k]) {
-            p->ids[k] = k;
-        }
-    }
-    return bestIdx;
-}
 extern "C" void fn_801A17B8(void* this_) {
     Tenn* p = (Tenn*)this_;
     s32 i;
