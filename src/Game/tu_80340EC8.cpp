@@ -20,15 +20,15 @@ extern "C" const f32 lbl_805422BC;
 extern "C" char lbl_80471EC8[];
 extern "C" const f32 lbl_805422C0;
 
-static inline void setScaleMtx(f32 m[3][4], f32 x, f32 y) {
+static inline void setScaleMtx(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
-    m[0][1] = lbl_805422C0;
-    m[0][2] = lbl_805422C0;
-    m[1][0] = lbl_805422C0;
+    m[0][1] = z;
+    m[0][2] = z;
+    m[1][0] = z;
     m[1][1] = y;
-    m[1][2] = lbl_805422C0;
-    m[2][0] = lbl_805422C0;
-    m[2][1] = lbl_805422C0;
+    m[1][2] = z;
+    m[2][0] = z;
+    m[2][1] = z;
     m[2][2] = y;
 }
 
@@ -39,27 +39,15 @@ extern "C" void fn_80340EC8(u8* p) {
         PSMTXIdentity(m);
         rec.b2e = 0x40;
         if (*(s32*)(p + 0x230) == 8) {
-            f32 f3 = *(f32*)(p + 0x250);
-            m[0][0] = f3;
-            m[1][1] = lbl_805422B8 - lbl_805422BC * f3;
-            m[0][1] = lbl_805422C0;
-            m[1][0] = lbl_805422C0;
-            m[0][2] = lbl_805422C0;
-            m[1][2] = lbl_805422C0;
-            m[2][0] = lbl_805422C0;
-            m[2][2] = m[1][1];
-            m[2][1] = lbl_805422C0;
+            f32 sc = *(f32*)(p + 0x250);
+            m[0][0] = sc;
+            m[2][2] = m[1][1] = lbl_805422B8 - lbl_805422BC * sc;
+            m[2][1] = m[2][0] = m[1][2] = m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
         } else {
-            register f32 f3 = *(f32*)(p + 0x250);
-            m[0][0] = f3;
-            m[1][1] = lbl_805422BC - f3;
-            m[0][1] = lbl_805422C0;
-            m[1][0] = lbl_805422C0;
-            m[0][2] = lbl_805422C0;
-            m[1][2] = lbl_805422C0;
-            m[2][0] = lbl_805422C0;
-            m[2][2] = m[1][1];
-            m[2][1] = lbl_805422C0;
+            f32 sc = *(f32*)(p + 0x250);
+            m[0][0] = sc;
+            m[2][2] = m[1][1] = lbl_805422BC - sc;
+            m[2][1] = m[2][0] = m[1][2] = m[1][0] = m[0][2] = m[0][1] = lbl_805422C0;
         }
         rec.w18 = m;
         fn_801F06F0(p, lbl_80471EC8, *(s32*)(p + 0x23c), &rec, 7, lbl_805422C4, lbl_805422C4);
