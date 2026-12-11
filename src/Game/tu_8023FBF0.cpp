@@ -1194,8 +1194,8 @@ bool fn_80240B84(char* p) {
                 s32 c;
                 s32 i;
                 s32 v;
-                s32 linked;
                 s32 n;
+                s32 linked;
                 if (S32(p, 0xd60) >= 0) {
                     v = fn_80234004(S32(p, 0xd60));
                 } else {
@@ -2908,47 +2908,13 @@ inline s32 getMode2R(char* p, s32& me) {
     return S32(p, 0x120c);
 }
 #pragma opt_lifetimes off
-inline s32 countSharing2RR(char* p, s32& linked, s32& me) {
-    s32 c = 0;
-    s32 i = c;
-    for (i = 0; i < 4; i++) {
-        if (i == S32(p, 0x4)) {
-            c++;
-        } else if (fn_8022F514(i)) {
-            linked = S32(p, 0xd60);
-            if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
-                    c++;
-                }
-            } else {
-                me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
-                    c++;
-                }
-            }
-        } else if (i == S32(p, 0xd60)) {
-            c++;
-        }
-    }
-    return c;
-}
-inline s32 getMode2RR(char* p, s32& linked, s32& me) {
-    if (countSharing2RR(p, linked, me) <= 1) {
-        return 5;
-    }
-    s32 index = S32(p, 0xd60);
-    if (index >= 0) {
-        return fn_8022CAF8(index);
-    }
-    return S32(p, 0x120c);
-}
 BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
-    s32 v;
+    s32 me;
     if (S32(p, 0x1240) != 0) {
         return 0;
     }
-    if (anim == 0xe8 && getMode2R(p, v) == 4) {
-        v = linkIdx(p);
+    if (anim == 0xe8 && getMode2R(p, me) == 4) {
+        s32 v = linkIdx(p);
         if (v != linkRank2(p)) {
             S16(p, 0x450) = 0x1c5;
             goto done;
