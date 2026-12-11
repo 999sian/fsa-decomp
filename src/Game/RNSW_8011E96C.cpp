@@ -84,13 +84,13 @@ static inline BOOL roomHasPlayer(u8* this_) {
     return FALSE;
 }
 static inline void switchTo3(u8* this_, s32 sel) {
-    if (((RNSW_Data*)(this_ + sel * 4))->mFlags[0] != 0) {
+    if (((RNSW_Data*)((s32*)this_ + sel))->mFlags[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (i != sel && FLAGS[i] != FLAGS[sel]) {
                 setFlag(FLAGS[i], 0);
             }
         }
-        setFlag(((RNSW_Data*)(this_ + sel * 4))->mFlags[0], 1);
+        setFlag(((RNSW_Data*)((s32*)this_ + sel))->mFlags[0], 1);
     }
 }
 static inline void doSelect(u8* this_) {
