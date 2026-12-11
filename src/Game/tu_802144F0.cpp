@@ -270,6 +270,13 @@ static inline void cleanup(u8* p) {
     fn_801CDC8C(*(void**)(p + 0x34), 0x4000e);
 }
 
+static inline void cbDtor(u8* s) {
+    if (s != 0) {
+        *(void**)s = (void*)lbl_804A64A8;
+        __dt__19JPAParticleCallBackFv(s, 0);
+    }
+}
+
 extern "C" {
 
 void fn_802144F0(u8* this_) {
@@ -378,9 +385,19 @@ extern "C" void fn_80214E50(u8* this_) {
 }
 #pragma opt_propagation reset
 void* dtor_80214F9C(void* this_, s16 flag) {
-    u8* p = (u8*)this_;
-    if (p != 0) {
-        cleanup(p);
+    s32 id;
+    u8* p;
+    if ((p = (u8*)this_) != 0) {
+        killEmitter((JPABaseEmitter**)(p + 0));
+        if ((id = *(s32*)(p + 0x30)) >= 0) {
+            u8* a = (u8*)fn_801F666C(fn_801F856C(), id);
+            if (a != 0) {
+                a[0x11c] = 0;
+            }
+            *(s32*)(p + 0x30) = -1;
+        }
+        killEmitter((JPABaseEmitter**)(p + 0x18));
+        fn_801CDC8C(*(void**)(p + 0x34), 0x4000e);
         if (p + 0x1c != 0) {
             *(void**)(p + 0x1c) = (void*)lbl_804A64A8;
             __dt__19JPAParticleCallBackFv(p + 0x1c, 0);
