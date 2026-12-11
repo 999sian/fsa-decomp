@@ -503,6 +503,5 @@ extern "C" void fn_80310A9C(char* p)
     *(s32*)(p + 0x244) = 0;
 }
 
-extern "C" void fn_80310BC4(void) {
-}
+
 
