@@ -1148,10 +1148,7 @@ extern "C" void fn_803BF9C4(u8* p) {
 
     {
         const s16* widths = (const s16*)(lbl_8050DB0C + 0x1e0);
-        int a = widths[1];
-        int b = widths[2];
-        int partial = b + a;
-        s16 sum = widths[0] + partial;
+        s16 sum = widths[1] + (widths[0] + widths[2]);
         *(s16*)(p + 0xd8) = *(s16*)(lbl_8050DB0C + 0x1e6);
         if (*(s16*)(p + 0xd8) < sum) {
             *(s16*)(p + 0xd8) = sum;
@@ -5629,8 +5626,10 @@ extern "C" u8* fn_803D0264(u8* p) {
     fn_80402F04(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL));
     {
         int i = 0;
-        const u64* k2 = (const u64*)(base + 0x718);
-        const u64* k = (const u64*)(base + 0x700);
+        const u64* k2;
+        const u64* k;
+        k = (const u64*)(base + 0x700);
+        k2 = (const u64*)(base + 0x718);
         for (; i < 3; i++, k++, k2++) {
             *(void**)(p + 0x38 + i * 4) = newMenuCell();
             fn_80402F04(*(void**)(p + 0x38 + i * 4), ((J2DPane*)*(void**)(p + 8))->search(*k));
@@ -5751,9 +5750,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 
     ((J2DPane*)*(void**)(p + 4))->search(0x004e646174613036ULL)->hide();
-    for (int i = 0; i < 2; i++) {
-        ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[i])->hide();
-    }
+    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[0])->hide();
+    ((J2DPane*)*(void**)(p + 4))->search(((const u64*)(base + 0x3b0))[1])->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773130ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773131ULL)->hide();
     ((J2DPane*)*(void**)(p + 4))->search(0x0050616476773132ULL)->hide();
