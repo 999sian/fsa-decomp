@@ -4001,7 +4001,9 @@ case 3: {
  if(fn_804045F8(self,room)){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
- }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,&out)==0){
+ }else if(i!=lbl_8048C8EC[room]
+  &&(u8)fn_80404074(self,i/4,i%4,&out)==0)
+ {
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
  }
