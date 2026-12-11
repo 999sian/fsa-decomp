@@ -107,19 +107,19 @@ static inline void clearRoomTileState(RoomArrays* rooms, s32 room) {
     rooms->flags131B8[room] = 0;
     rooms->bytes131DC.values[room] = 0;
 }
-static inline int roomTileUp(int i) {
-    int n = i - 0x10;
+static inline int roomTileUp(s32 i) {
+    s32 n = i - 0x10;
     return (i & 0x100) != (n & 0x100) ? i - 0x110 : n;
 }
-static inline int roomTileDown(int i) {
-    int n = i + 0x10;
+static inline int roomTileDown(s32 i) {
+    s32 n = i + 0x10;
     return (i & 0x100) != (n & 0x100) ? i + 0x110 : n;
 }
-static inline int roomTileLeft(int i) {
+static inline int roomTileLeft(s32 i) {
     return (i & 0xf) != 0 ? i - 1 : i - 0xf1;
 }
-static inline int roomTileRight(int i) {
-    int n = i + 1;
+static inline int roomTileRight(s32 i) {
+    s32 n = i + 1;
     return (n & 0xf) != 0 ? n : i + 0xf1;
 }
 extern char* lbl_8053AB10;
