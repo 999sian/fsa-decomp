@@ -302,6 +302,11 @@ struct HBMBRandom {
     }
 };
 
+struct HBMBGame {
+    u8 pad00[0xb4];
+    HBMBRandom mRandom;
+};
+
 static inline u8 HBMB_IsSideView(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
     mgr += 0x10000;
@@ -381,7 +386,7 @@ extern "C" void fn_8014B49C(u8* this_) {
         if (*(u32*)(this_ + 0x298) == 0) {
             *(s32*)(this_ + 0x298) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x274), 0x67, 0, 0, 0, 0, 0);
         }
-        if (0.0f == *(f32*)(this_ + 0x3c) && 0.0f == *(f32*)(this_ + 0x40) && 0.0f == *(f32*)(this_ + 0x44)) {
+        if (*(f32*)(this_ + 0x3c) == lbl_8053D128 && *(f32*)(this_ + 0x40) == lbl_8053D128 && *(f32*)(this_ + 0x44) == lbl_8053D128) {
             break;
         }
         if (HBMB_IsSideView(*(s32*)(this_ + 4))) {
@@ -435,9 +440,9 @@ extern "C" void fn_8014B49C(u8* this_) {
             if (*(f32*)(this_ + 0x40) > 10.0f) {
                 *(f32*)(this_ + 0x40) = 10.0f;
             }
-            f32 sx = ((JGeometry::TVec3f*)(this_ + 0xc))->x;
-            f32 sy = ((JGeometry::TVec3f*)(this_ + 0xc))->y;
-            f32 sz = ((JGeometry::TVec3f*)(this_ + 0xc))->z;
+            f32 sx = *(f32*)(this_ + 0xc);
+            f32 sy = *(f32*)(this_ + 0x10);
+            f32 sz = *(f32*)(this_ + 0x14);
             *(f32*)(this_ + 0x10) += 8.0f;
             if (fn_801F2618(this_, 0, 0)) {
                 landed = 1;
@@ -445,9 +450,9 @@ extern "C" void fn_8014B49C(u8* this_) {
                 *(f32*)(this_ + 0x40) = 0.0f;
                 *(f32*)(this_ + 0x3c) = 0.0f;
             }
-            ((JGeometry::TVec3f*)(this_ + 0xc))->x = sx;
-            ((JGeometry::TVec3f*)(this_ + 0xc))->y = sy;
-            ((JGeometry::TVec3f*)(this_ + 0xc))->z = sz;
+            *(f32*)(this_ + 0xc) = sx;
+            *(f32*)(this_ + 0x10) = sy;
+            *(f32*)(this_ + 0x14) = sz;
         }
         if (!landed) {
             break;
@@ -522,7 +527,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                     break;
                 }
             }
-            if (!(0.0f == *(f32*)(this_ + 0x3c) && 0.0f == *(f32*)(this_ + 0x40) && 0.0f == *(f32*)(this_ + 0x44)) && *(s32*)(this_ + 0x90) != 6 && *(s32*)(this_ + 0x230) != 10) {
+            if (!(*(f32*)(this_ + 0x3c) == lbl_8053D128 && *(f32*)(this_ + 0x40) == lbl_8053D128 && *(f32*)(this_ + 0x44) == lbl_8053D128) && *(s32*)(this_ + 0x90) != 6 && *(s32*)(this_ + 0x230) != 10) {
                 fn_801F2618(this_, 0, 0);
             }
         } else {
@@ -535,8 +540,8 @@ extern "C" void fn_8014B49C(u8* this_) {
                     *(f32*)(this_ + 0x44) = 0.0f;
                     *(f32*)(this_ + 0x40) = 0.0f;
                     *(f32*)(this_ + 0x3c) = 0.0f;
-                } else if (0.0f != hitB[0]) {
-                    *(f32*)(this_ + 0x3c) = 0.0f;
+                } else if (hitB[0] != lbl_8053D128) {
+                    *(f32*)(this_ + 0x3c) = lbl_8053D128;
                 }
             }
         }
@@ -595,7 +600,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                 }
             }
             if (*(f32*)(this_ + 0x14) < 0.0f && *(f32*)(this_ + 0x44) < 0.0f) {
-                if (*(s32*)(this_ + 0x26c) == 0 && *(f32*)(this_ + 0x14) < 2.0f && (0.0f != *(f32*)(this_ + 0x3c) || 0.0f != *(f32*)(this_ + 0x40))) {
+                if (*(s32*)(this_ + 0x26c) == 0 && *(f32*)(this_ + 0x14) < 2.0f && (*(f32*)(this_ + 0x3c) != lbl_8053D128 || *(f32*)(this_ + 0x40) != lbl_8053D128)) {
                     if (fn_802265FC(&centre.x, *(s32*)(this_ + 4)) == 0x50) {
                         *(s32*)(this_ + 0x26c) = 1;
                     }
@@ -650,8 +655,8 @@ extern "C" void fn_8014B49C(u8* this_) {
                         *(f32*)(this_ + 0x3c) = 0.0f;
                         *(s32*)(this_ + 0x230) = 2;
                     }
-                } else if (0.0f != hitA[0]) {
-                    *(f32*)(this_ + 0x3c) = 0.0f;
+                } else if (hitA[0] != lbl_8053D128) {
+                    *(f32*)(this_ + 0x3c) = lbl_8053D128;
                 }
             }
         }
@@ -713,7 +718,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             if (*(u32*)(this_ + 0x90) == 8) {
                 *(f32*)(this_ + 0x27c) = 1.32f;
             }
-            if (0.0f != *(f32*)(this_ + 0x3c) || 0.0f != *(f32*)(this_ + 0x40)) {
+            if (*(f32*)(this_ + 0x3c) != lbl_8053D128 || *(f32*)(this_ + 0x40) != lbl_8053D128) {
                 *(s32*)(this_ + 0x290) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x27c), 0x3d4, 1, 1, 0, 0, 1);
                 fn_801F0E34(this_, 0x30022, 0);
                 fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x27c), 0x4f3, -1, 1, 0, 0, 1);
@@ -829,34 +834,35 @@ extern "C" void fn_8014B49C(u8* this_) {
     u8 hit = 0;
     if (this_[0xc4] == 0 && *(s32*)(this_ + 0x230) != 5 &&
         (*(s32*)(this_ + 0x230) == 1 || *(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 3 || (*(s32*)(this_ + 0x230) == 10 && *(s32*)(this_ + 0x258) == 1))) {
-        if (((0.0f != *(f32*)(this_ + 0x14) && *(s32*)(this_ + 0x90) != 6) || (0.0f != *(f32*)(this_ + 0x14) && *(f32*)(this_ + 0x14) < 8.0f && *(s32*)(this_ + 0x90) == 6)) &&
+        if (((*(f32*)(this_ + 0x14) != lbl_8053D128 && *(s32*)(this_ + 0x90) != 6) || (*(f32*)(this_ + 0x14) != lbl_8053D128 && *(f32*)(this_ + 0x14) < 8.0f && *(s32*)(this_ + 0x90) == 6)) &&
             *(s32*)(this_ + 0x240) == 0 && *(s32*)(this_ + 0x244) == 0) {
             u8 mask = fn_801F2740(this_, -1);
             u8 other = 0;
             if (mask != 0) {
-                s32 player = 0;
+                i = 0;
                 while (mask != 0) {
                     mask >>= 1;
                     if (mask != 0) {
-                        player++;
+                        i++;
                     }
                 }
                 s32 owner = *(s32*)(this_ + 0x260);
                 if (owner >= 0) {
-                    if (player != owner) {
+                    if (i != owner) {
                         if (!fn_8022F514(owner)) {
-                            if (*(s32*)(this_ + 0x260) != fn_8022F3DC(player)) {
+                            if (*(s32*)(this_ + 0x260) != fn_8022F3DC(i)) {
                                 other = 1;
                             }
-                        } else if (player != fn_8022F3DC(*(s32*)(this_ + 0x260))) {
-                            s32 team = fn_8022F3DC(player);
-                            if (team != fn_8022F3DC(*(s32*)(this_ + 0x260))) {
+                        } else if (i != fn_8022F3DC(*(s32*)(this_ + 0x260))) {
+                            s32 teamA = fn_8022F3DC(i);
+                            s32 teamB = fn_8022F3DC(*(s32*)(this_ + 0x260));
+                            if (teamB != teamA) {
                                 other = 1;
                             }
                         }
                         if (other == 1) {
                             fn_801F3128(this_, &centre);
-                            fn_80238548(player, hitType, &centre, 5);
+                            fn_80238548(i, hitType, &centre, 5);
                             hit = 1;
                         }
                     }
@@ -878,9 +884,9 @@ extern "C" void fn_8014B49C(u8* this_) {
                             u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
                             if (actor != 0) {
                                 if (*(u16*)(actor + 0x94) != 0 ||
-                                    (*(u32*)(actor + 0x90) != 1 && 0.0f == *(f32*)(actor + 0x14) && 0.0f != *(f32*)(this_ + 0x14))) {
+                                    (*(u32*)(actor + 0x90) != 1 && *(f32*)(actor + 0x14) == lbl_8053D128 && *(f32*)(this_ + 0x14) != lbl_8053D128)) {
                                     hit = 2;
-                                } else if (0.0f == *(f32*)(actor + 0x14) && 0.0f == *(f32*)(this_ + 0x14)) {
+                                } else if (*(f32*)(actor + 0x14) == lbl_8053D128 && *(f32*)(this_ + 0x14) == lbl_8053D128) {
                                     if (fn_801F2DB4(this_, 0x4e554c4c, 0x48424d42, 0)) {
                                         hit = 2;
                                     }
@@ -889,7 +895,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                             }
                         } else if (fn_801F2DB4(this_, 0x4e554c4c, 0x4e554c4c, 0)) {
                             hit = 2;
-                        } else if (!(0.0f == *(f32*)(this_ + 0x3c) && 0.0f == *(f32*)(this_ + 0x40) && 0.0f == *(f32*)(this_ + 0x44))) {
+                        } else if (!(*(f32*)(this_ + 0x3c) == lbl_8053D128 && *(f32*)(this_ + 0x40) == lbl_8053D128 && *(f32*)(this_ + 0x44) == lbl_8053D128)) {
                             if (fn_801F2B20(this_, 0)) {
                                 hit = 2;
                             }
