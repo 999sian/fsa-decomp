@@ -883,7 +883,6 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
 extern "C" void fn_802F6BBC(Tu802F5040Tbl* base, s32 src, s32 dst) {
     u16* s;
     u16* d;
-    s32 n;
     if (src >= 0 && src < 4) {
         s = (u16*)base->m_tbl[src];
     } else if (src >= 4 && src < 8) {
@@ -898,27 +897,9 @@ extern "C" void fn_802F6BBC(Tu802F5040Tbl* base, s32 src, s32 dst) {
     } else {
         d = (u16*)base->m_tbl[dst];
     }
-    n = 0x100;
-    do {
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-        d[4] = s[4];
-        d[5] = s[5];
-        d[6] = s[6];
-        d[7] = s[7];
-        d[8] = s[8];
-        d[9] = s[9];
-        d[10] = s[10];
-        d[11] = s[11];
-        d[12] = s[12];
-        d[13] = s[13];
-        d[14] = s[14];
-        d[15] = s[15];
-        s += 16;
-        d += 16;
-    } while (--n != 0);
+    for (int i = 0; i < 0x1000; i++) {
+        d[i] = s[i];
+    }
 }
 #pragma opt_unroll_loops reset
 extern "C" u32 lbl_80471020[];
