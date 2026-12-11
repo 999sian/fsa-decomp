@@ -794,9 +794,28 @@ static inline void saveHouseGrid(char* self) {
 }
 
 // Whether player i is in the house this block leads to.
+static inline s32 HouseRoom(const char* actor) {
+    u32 n = (*(const u32*)(actor + 0x90) >> 7) & 0x1f;
+    s32 room;
+    if (n == 0) room = 0; else room = n + 7;
+    return room;
+}
+
 static inline bool houseLeadsTo(char* self, s32 i) {
-    s32 dest = HouseDestination(self);
+    s32 dest = HouseRoom(self);
     return fn_8023DE58(i) == dest;
+}
+
+static inline bool houseSamePos(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b, f32 eps) {
+    bool same = false;
+    bool sameXY = false;
+    if (JGeometry::TUtil<f32>::epsilonEquals(a.x, b.x, eps) && JGeometry::TUtil<f32>::epsilonEquals(a.y, b.y, eps)) {
+        sameXY = true;
+    }
+    if (sameXY && JGeometry::TUtil<f32>::epsilonEquals(a.z, b.z, eps)) {
+        same = true;
+    }
+    return same;
 }
 
 static inline bool housePointInside(const f32* p, f32 x0, f32 y0, f32 x1, f32 y1) {
