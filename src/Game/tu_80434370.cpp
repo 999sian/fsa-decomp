@@ -142,7 +142,6 @@ extern "C" void fn_80434370(char* this_) {
     }
 }
 
-#pragma dont_inline on
 extern "C" void fn_80434724(char* this_) {
     f32 scale;
     scale = *(f32*)((char*)(*(J2DScreen**)(this_ + 0x4))->search(0x54613031) + 0x11c);
