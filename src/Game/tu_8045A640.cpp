@@ -28,6 +28,11 @@ struct JAUSoundTableInfo : public JAISoundInfo {
     virtual u32 getSwBit(JAISoundID) const;
 };
 
+struct JAUSoundTable {
+    void* getData(JAISoundID) const;
+    u8 getTypeID(JAISoundID) const;
+};
+
 extern "C" void* getData__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
 extern "C" u8 getTypeID__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
 
@@ -169,43 +174,35 @@ extern "C" u8 fn_8045AB44(void* param_1, JAISoundID* param_2) {
     return 0xff;
 }
 extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID* param_2) {
-    JAISoundID soundID;
-    soundID.mId.mFullId = param_2->mId.mFullId;
+    JAISoundID soundID = *param_2;
     void* data = getData__13JAUSoundTableCF10JAISoundID(*(void**)((char*)param_1 + 0xc), soundID);
-
-    JAISoundID typeSoundID;
-    typeSoundID.mId.mFullId = param_2->mId.mFullId;
+    JAISoundID typeSoundID = *param_2;
     u8 typeID = getTypeID__13JAUSoundTableCF10JAISoundID(*(void**)((char*)param_1 + 0xc), typeSoundID);
-
     if (data != 0) {
         switch (typeID) {
-            case 0x10: {
-                u16 result = 0xf0;
-                JAISoundID flagSoundID;
-                flagSoundID.mId.mFullId = param_2->mId.mFullId;
-                u32 flags = (*(u32 (**)(void*, JAISoundID*))(*(char**)param_1 + 0x50))(param_1, &flagSoundID);
-                if ((flags & 1) == 0) {
-                    result = 0x8f0;
-                }
-                if ((flags & 2) == 0) {
-                    result += 0x400;
-                }
-                if ((flags & 4) == 0) {
-                    result += 0x200;
-                }
-                if ((flags & 0x20) != 0) {
-                    result += 0x100;
-                }
-                if ((flags & 0x800000) != 0) {
-                    result += 1;
-                }
-                if (((u8*)param_2)[1] == 6) {
-                    result &= 0xff7f;
-                }
-                return result;
+        case 0x10: {
+            u16 result = 0xf0;
+            u32 flags = ((JAUSoundTableInfo*)param_1)->getSwBit(*param_2);
+            if ((flags & 1) == 0) {
+                result = 0x8f0;
             }
-            default:
-                break;
+            if ((flags & 2) == 0) {
+                result += 0x400;
+            }
+            if ((flags & 4) == 0) {
+                result += 0x200;
+            }
+            if ((flags & 0x20) != 0) {
+                result += 0x100;
+            }
+            if ((flags & 0x800000) != 0) {
+                result += 1;
+            }
+            if (param_2->mId.mBytes.mGroupId == 6) {
+                result &= 0xff7f;
+            }
+            return result;
+        }
         }
     }
     return 0xffff;
