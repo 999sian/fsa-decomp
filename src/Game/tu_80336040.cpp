@@ -276,41 +276,44 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802265DC(f32* b, int a, int c);
 #pragma opt_propagation off
 extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
+    struct L {
+        static inline u8 tile(f32* c, s32 b) {
+            s32 code = fn_8022461C(c, b);
+            if (code == 0 || code == 2 || code == 0x50 || code == 0x39 || code == 0xd || code == 0x61) {
+                return 0;
+            }
+            if (code == 0x22 && ((u8*)fn_802D6A9C())[0x170] == 0) {
+                return 0;
+            }
+            if (code == 0x25 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+                return 0;
+            }
+            if (code == 4) {
+                if (((int)c[1] & 0xf) >= 8) {
+                    return 0;
+                }
+            } else if (code == 5) {
+                if (((int)c[1] & 0xf) < 8) {
+                    return 0;
+                }
+            } else if (code == 6) {
+                if (((int)c[0] & 0xf) >= 8) {
+                    return 0;
+                }
+            } else if (code == 7) {
+                if (((int)c[0] & 0xf) < 8) {
+                    return 0;
+                }
+            }
+            return fn_802265DC(c, b, 1);
+        }
+    };
     u32 unk = *(u32*)((u8*)a + 0x198);
-    s32 idx = b;
     u8* base = (u8*)fn_8020D58C();
-    s32 code;
-    if (fn_8020D6AC(base + base[1] * 0x784 + 4, idx, c, unk, 0) == 1) {
+    if (fn_8020D6AC(base + base[1] * 0x784 + 4, b, c, unk, 0) == 1) {
         return 1;
     }
-    code = fn_8022461C(c, idx);
-    if (code == 0 || code == 2 || code == 0x50 || code == 0x39 || code == 0xd || code == 0x61) {
-        return 0;
-    }
-    if (code == 0x22 && ((u8*)fn_802D6A9C())[0x170] == 0) {
-        return 0;
-    }
-    if (code == 0x25 && ((u8*)fn_802D6A9C())[0x171] == 0) {
-        return 0;
-    }
-    if (code == 4) {
-        if (((int)c[1] & 0xf) >= 8) {
-            return 0;
-        }
-    } else if (code == 5) {
-        if (((int)c[1] & 0xf) < 8) {
-            return 0;
-        }
-    } else if (code == 6) {
-        if (((int)c[0] & 0xf) >= 8) {
-            return 0;
-        }
-    } else if (code == 7) {
-        if (((int)c[0] & 0xf) < 8) {
-            return 0;
-        }
-    }
-    return fn_802265DC(c, idx, 1);
+    return L::tile(c, b);
 }
 #pragma opt_propagation reset
 extern "C" void* fn_8023E724(s32 i);
