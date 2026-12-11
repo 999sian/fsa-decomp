@@ -371,7 +371,6 @@ extern "C" void fn_802CF814(char* p) {
     }
 }
 
-extern "C" s32 fn_8013CC50(s32 a, char* b, f32 c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
 extern "C" void fn_802CFABC(char* p) {
     *(s32*)(p + 0x230) = *(s32*)(p + 0x90) & 0xf;
     *(s32*)(p + 0x234) = (*(s32*)(p + 0x90) >> 0x10) & 0xf;
