@@ -72,13 +72,27 @@ static inline s32 pickSel(u8* this_) {
     }
     return sel;
 }
-static inline void switchTo2(RNSW_Data* sp, u8* this_, s32 sel) {
-    if (sp->mFlags[0] != 0) {
-        for (int i = 0; i < 4; i++) {
-            if (i != sel && FLAGS[i] != FLAGS[sel]) {
-                setFlag(FLAGS[i], 0);
-            }
+static inline void clearOthers(u8* this_, s32 sel) {
+    for (int i = 0; i < 4; i++) {
+        if (i != sel && FLAGS[i] != FLAGS[sel]) {
+            setFlag(FLAGS[i], 0);
         }
+    }
+}
+static inline void switchTo2(u8* this_) {
+    s32 sel;
+    RNSW_Data* sp;
+    sel = fn_801CD664(4);
+    if (S32(0x234) == 1) {
+        sel = S32(0x240);
+        S32(0x240) = sel + 1;
+        if (S32(0x240) >= 4) {
+            S32(0x240) = 0;
+        }
+    }
+    sp = (RNSW_Data*)(this_ + sel * 4);
+    if (sp->mFlags[0] != 0) {
+        clearOthers(this_, sel);
         setFlag(sp->mFlags[0], 1);
     }
 }
