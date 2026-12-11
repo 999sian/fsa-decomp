@@ -411,7 +411,7 @@ inline void actorBob9(Actor* p) {
     } else {
         amp = lbl_805419F4;
         step = lbl_805419C0;
-        *(s32*)(self + 0x26c) = actorRandomInt(lbl_805419F0) + (*(s32*)(self + 0x26c) + 0x200);
+        *(s32*)(self + 0x26c) = (0x200 + actorRandomInt(lbl_805419F0)) + *(s32*)(self + 0x26c);
     }
     fn_801F71A4(self + 0x29c, amp * JMASSin(*(s32*)(self + 0x26c)) + lbl_805419E0, lbl_805419C0, step);
 }
