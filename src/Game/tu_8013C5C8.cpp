@@ -1,6 +1,10 @@
 // tu_8013C5C8: .text 0x8013C5C8-0x8013F9A8
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
+// The file declares PSMTXCopy with void* params; keep the SDK header's prototype out of its way.
+#define PSMTXCopy PSMTXCopy_sdk
+#include "JSystem/JMath/JMath.h"
+#undef PSMTXCopy
 
 extern void* lbl_8053AAF8;
 extern "C" void* fn_8023E724(u32 id);
@@ -699,10 +703,11 @@ extern "C" u8 fn_8013CB44(u8* this_, f32* pos, s32 a, s32 b, u8 flag) {
         f32 z = pos[2] + off;
         f32 g = fn_802F5E9C(*(void**)(lbl_8053AB10 + 0x20), pos);
         f32 d = g - pos[2];
-        *(f32*)(this_ + 0xa4) = x;
-        *(f32*)(this_ + 0xa8) = y;
         z += d;
-        *(f32*)(this_ + 0xac) = z;
+        f32* v = (f32*)(this_ + 0xa4);
+        v[0] = x;
+        v[1] = y;
+        v[2] = z;
         ret = 1;
     }
     return ret;
