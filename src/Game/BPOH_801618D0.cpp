@@ -26,8 +26,7 @@ struct BpohVec {
     f32 x, y, z;
 };
 
-struct BpohActor {
-    /* 0x000 */ void* mVtable;
+struct BpohActor : BPOHV {
     /* 0x004 */ s32 mRoom;
     /* 0x008 */ u32 mField08;
     /* 0x00C */ BpohVec mPos;
@@ -459,13 +458,19 @@ extern "C" void fn_80162208(char* p) {
 }
 #pragma optimization_level 4
 extern "C" void fn_80162628(BpohActor* this_) {
-    f32 ax = lbl_8053D6E8;
-    f32 ay = lbl_8053D6E8;
-    f32 bx = lbl_8053D6EC;
-    f32 by = lbl_8053D6EC;
-    f32 px = this_->mPos.x;
-    f32 py = this_->mPos.y;
+    f32 ax, ay, bx, by;
+    BpohVec a;
+    BpohVec b;
+    BpohVec v;
+    BpohActor* list[0x400];
+    f32 px;
+    f32 py;
     s32 i;
+
+    ay = ax = lbl_8053D6E8;
+    py = this_->mPos.y;
+    px = this_->mPos.x;
+    by = bx = lbl_8053D6EC;
 
     this_->mPriority = 10000;
     if (this_->mType == 0) {
@@ -499,7 +504,9 @@ extern "C" void fn_80162628(BpohActor* this_) {
         this_->mCount248++;
         this_->mCount248 &= 0xf;
         if (this_->mCount248 == 0) {
-            BpohVec v = this_->mPos;
+            v.x = this_->mPos.x;
+            v.y = this_->mPos.y;
+            v.z = this_->mPos.z;
             v.x += lbl_8053D6FC - lbl_8053D700 * bpohRand();
             v.y += lbl_8053D6FC - lbl_8053D700 * bpohRand();
             fn_8013CC50(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
@@ -579,12 +586,10 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
             void* cam = *(void**)(lbl_8053AB10 + 0x24);
             bool inside = false;
-            BpohVec a;
             a.x = ax;
             a.y = ay;
             a.z = lbl_8053D6C0;
             if (fn_8030C2A8(cam, &a)) {
-                BpohVec b;
                 b.x = bx;
                 b.y = by;
                 b.z = lbl_8053D6C0;
@@ -655,7 +660,9 @@ extern "C" void fn_80162628(BpohActor* this_) {
                     this_->mPointIdx &= 3;
                     this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
                     this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
-                    BpohVec v = this_->mPos;
+                    v.x = this_->mPos.x;
+                    v.y = this_->mPos.y;
+                    v.z = this_->mPos.z;
                     this_->mChildId = Actor_CreateByID(fn_801F856C(), 'BPOH', this_->mRoom, &v, 1, -1, -1);
                     if (this_->mChildId >= 0) {
                         this_->mColorIdx = 5;
@@ -692,8 +699,8 @@ extern "C" void fn_80162628(BpohActor* this_) {
                     this_->mAngle += (s32)this_->mAngleF;
                     fn_801F71A4(&this_->mAngleF, lbl_8053D748, lbl_8053D730, lbl_8053D724);
                 }
-                child->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[this_->mAngle >> 5].first;
-                child->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[this_->mAngle >> 5].second;
+                child->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].first;
+                child->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].second;
             }
             fn_801F2B7C(this_, this_->mHitType, -1, 9);
             if (this_->mTimers[2] == 0) {
@@ -770,7 +777,9 @@ extern "C" void fn_80162628(BpohActor* this_) {
             }
             fn_801F0E34(this_, 0x40021, 0);
             for (i = 0; i < 6; i++) {
-                BpohVec v = this_->mPos;
+                v.x = this_->mPos.x;
+                v.y = this_->mPos.y;
+                v.z = this_->mPos.z;
                 Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, ((i * (0x10000 / 6)) << 8) | 10, -1, -1);
             }
             this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
@@ -809,11 +818,10 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 10:
         fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
-            BpohActor* list[0x400];
             s32 n = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
             for (i = 0; i < n; i++) {
                 BpohActor* o = list[i];
-                if (o != 0) {
+                if (o != 0 && o != 0) {
                     o->mTimers[0] = 1;
                 }
             }
@@ -828,8 +836,8 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 13:
         if (this_->mTimers[0] == 0) {
             this_->mPos = this_->mHome;
-            this_->mVel.x = lbl_8053D754 * JMath::sincosTable_.mTable[this_->mAngle >> 5].first;
-            this_->mVel.y = lbl_8053D758 * JMath::sincosTable_.mTable[this_->mAngle >> 5].second;
+            this_->mVel.x = lbl_8053D754 * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].first;
+            this_->mVel.y = lbl_8053D758 * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].second;
             this_->mTimers[0] = 3;
         }
         ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
@@ -840,9 +848,10 @@ extern "C" void fn_80162628(BpohActor* this_) {
         }
         fn_801F0E34(this_, 0x30011, 0);
         if (this_->mField94 == 1) {
-            if (this_->mEmitter != 0) {
-                *(u32*)(this_->mEmitter + 0xf4) |= 1;
-                *(s32*)(this_->mEmitter + 0x24) = 1;
+            char* emitter = this_->mEmitter;
+            if (emitter != 0) {
+                *(u32*)(emitter + 0xf4) |= 1;
+                *(s32*)(emitter + 0x24) = 1;
             }
             this_->mActiveFlag = 0;
         }
@@ -874,7 +883,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mTimers[0] = 8;
                 this_->mColorIdx = lbl_804A0430[this_->mAnimIdx];
             }
-            if (this_->mTimers[2] == 0 || fn_801F6758(&this_->mPos, this_->mRoom, lbl_8053D6C0)) {
+            if (this_->mTimers[2] == 0 || fn_801F6758(&this_->mPos, lbl_8053D6C0, this_->mRoom)) {
                 this_->mActiveFlag = 0;
             }
         }
