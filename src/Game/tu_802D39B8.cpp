@@ -642,12 +642,11 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
     } else {
         flags = ra->flags1048[*(s32*)((char*)ra + 0x18)][*(s32*)((char*)ra + 0x14)][room - 7];
     }
-    i = 0;
     bit = 1;
     ((RoomArrays*)p)->flags131B8[room] = 0;
     m = 0;
     n = 0;
-    ((RoomArrays*)p)->pad131DC[room + 3] = 0;
+    ((RoomArrays*)p)->bytes131DC.values[room] = 0;
     if (room < 8) {
         s32 k;
         for (k = 0; k < 0x800; k++) {
@@ -727,7 +726,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
                 m++;
             } else {
                 if (lbl_8046CB88[t] == 2 || lbl_8046CB88[t] == 0x3b) {
-                    p[room + 0x131DF] = 1;
+                    ((RoomArrays*)p)->bytes131DC.values[room] = 1;
                 }
             }
         }
@@ -746,7 +745,7 @@ extern "C" void fn_802D4CCC(char* p, s32 room) {
             }
         }
     } else {
-        for (; i < 0x800; i++) {
+        for (i = 0; i < 0x800; i++) {
             u16 t = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
             if (t == 0x17 || t == 0x16) {
                 u32 d = fn_802DED40(room, n);
