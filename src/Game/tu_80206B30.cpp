@@ -30,6 +30,12 @@ extern "C" void fn_802397B4(f32* a, void* b, s32 c);
 extern "C" void fn_80238548(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
 extern "C" void* fn_8023E724(s32 i);
+static inline void xformPos2(f32* src, f32* dst) {
+    f32 out[3];
+    fn_801CD0D0(src, out);
+    dst[0] = out[0];
+    dst[1] = out[1];
+}
 extern "C" s32 fn_80206B30(u8* p1, s32 p2, f32* p3) {
     if (p1[0xc4] != 0 || *(s32*)(p1 + 0x248) == 3) {
         return 0;
