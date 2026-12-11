@@ -23,6 +23,9 @@ static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
+static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
+    GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
+}
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
 
