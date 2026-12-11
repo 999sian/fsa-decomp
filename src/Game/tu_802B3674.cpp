@@ -317,7 +317,10 @@ extern "C" void fn_802B3AB8(char* this_) {
     TU2B3_setByte(0x1f1, *(u8*)(this_ + 0x2d3));
 
     if (*(s32*)(this_ + 0x28c) != 0) {
-        TU2B3_setPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - 16.0f, *(f32*)(this_ + 0x14));
+        f32 x = *(f32*)(this_ + 0xc);
+        f32 y = *(f32*)(this_ + 0x10) - 16.0f;
+        f32 z = *(f32*)(this_ + 0x14);
+        TU2B3_setPos(x, y, z);
     }
     if (*(s32*)(this_ + 0x298) != 0) {
         TU2B3_setFlag(0x1cc);
