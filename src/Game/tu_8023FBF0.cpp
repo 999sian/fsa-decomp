@@ -1070,46 +1070,10 @@ s32 fn_80240628(char* p) {
 u32 Player_GetLinkTargetIndex(char* p) { return S32(p, 0xd60); }
 s32 fn_8024064C(const char* p) { return fn_8022EA0C(*(const s32*)(p + 4)); }
 BOOL fn_80240670(char* p) {
-    u8 bit = 1 << S32(p, 0x4);
-    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) {
-        return 1;
-    }
-    s32 c = 0;
-    s32 me0 = S32(p, 0x4);
-    s32 i = c;
-    for (; i < 4; i++) {
-        if (i == me0) {
-            c++;
-        } else if (fn_8022F514(i)) {
-            s32 linked = S32(p, 0xd60);
-            if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
-                    c++;
-                }
-            } else {
-                s32 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
-                    c++;
-                }
-            }
-        } else if (i == S32(p, 0xd60)) {
-            c++;
-        }
-    }
-    s32 mode;
-    if (c <= 1) {
-        mode = 5;
-    } else {
-        s32 linked = S32(p, 0xd60);
-        if (linked >= 0) {
-            mode = fn_8022CAF8(linked);
-        } else {
-            mode = S32(p, 0x120c);
-        }
-    }
-    if (mode == 4) {
-        s32 v = linkIdx(p);
-        return v != linkRank(p);
+    u8 bit = 1 << S32(p, 4);
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
+    if (getModeOwnerCached(p) == 4) {
+        return linkIdx(p) != linkRank(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
@@ -2885,6 +2849,41 @@ void fn_80248604(char* p) {
     }
 }
 #pragma opt_common_subs reset
+inline s32 countSharing2R(char* p, s32& me) {
+    s32 c = 0;
+    s32 i = c;
+    s32 linked;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (fn_8022F514(i)) {
+            linked = S32(p, 0xd60);
+            if (linked >= 0) {
+                if (linked == fn_8022F3DC(i)) {
+                    c++;
+                }
+            } else {
+                me = S32(p, 0x4);
+                if (me == fn_8022F3DC(i)) {
+                    c++;
+                }
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getMode2R(char* p, s32& me) {
+    if (countSharing2R(p, me) <= 1) {
+        return 5;
+    }
+    s32 linked = S32(p, 0xd60);
+    if (linked >= 0) {
+        return fn_8022CAF8(linked);
+    }
+    return S32(p, 0x120c);
+}
 BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
     if (S32(p, 0x1240) != 0) {
         return 0;
@@ -3885,7 +3884,8 @@ void fn_8024E500(char* p) {
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && getItem(p) != 0) {
         s32 idx = S32(p, 0x4);
         s32 item = getItem(p);
-        Actor_CreateByID(fn_801F856C(), 'LSTI', PTR(p, 0x3b4), p + 0x8, item | ((getItemLevel(p) << 22) | (idx << 17)), -1, -1);
+        u32 lvl = getItemLevel(p);
+        Actor_CreateByID(fn_801F856C(), 'LSTI', PTR(p, 0x3b4), p + 0x8, item | ((lvl << 22) | (idx << 17)), -1, -1);
         setItem(p, 0, 1);
     }
 }
