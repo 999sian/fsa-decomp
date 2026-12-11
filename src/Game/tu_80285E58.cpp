@@ -536,12 +536,15 @@ static inline void* playerStartEffect(char* p, s32 id) {
 extern "C" void fn_8027F16C(char* p);
 extern "C" s32 fn_80240888(char* p);
 extern "C" s32 fn_80248778(char* p);
+static inline u8 gameModeIs(s32 mode) {
+    return *(s32*)((char*)lbl_8053AAF8 + 0x4c) == mode;
+}
+
 #define pos (*(JGeometry::TVec3f*)(p + 8))
 #define prev (*(JGeometry::TVec3f*)(p + 0x14))
 #define vel (*(JGeometry::TVec3f*)(p + 0x35c))
 
 extern "C" void fn_802870C8(char* p) {
-
     if (Player_GetField_0x454(p)) {
         pos = *(JGeometry::TVec3f*)(p + 0x32c);
         if (*(u8*)(p + 0x455)) {
