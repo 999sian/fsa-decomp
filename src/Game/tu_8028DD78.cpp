@@ -695,6 +695,93 @@ inline s32 rasnQ10(u8* self) {
     return v;
 }
 
+inline s32 rasnR1(u8* self) {
+    if (rasnNegX(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnR2(u8* self) {
+    if (rasnIsNegY(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
+inline u32 rasnR3Neg(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return 0x800000;
+    }
+    return 0;
+}
+
+inline s32 rasnR3(u8* self) {
+    if (rasnR3Neg(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline u32 rasnR4Neg(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        return *(u32*)(self + 0x90) & 0x8000;
+    }
+    return 0;
+}
+
+inline s32 rasnR4(u8* self) {
+    if (rasnR4Neg(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
+inline s32 rasnR5(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    if (rasnQNegX(self)) {
+        v = -v;
+    }
+    return v;
+}
+
+inline bool rasnR6Neg(u8* self) {
+    return (*(u32*)(self + 0x90) & 0x8000) ? true : false;
+}
+
+inline s32 rasnR6(u8* self) {
+    if (rasnR6Neg(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
+inline u32 rasnR7Neg(u32 p) {
+    return p & 0x800000;
+}
+
+inline s32 rasnR7(u8* self) {
+    if (rasnR7Neg(*(u32*)(self + 0x90))) {
+        return -(s32)((*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline bool rasnR8Neg(u8* self) {
+    bool r = false;
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        r = true;
+    }
+    return r;
+}
+
+inline s32 rasnR8(u8* self) {
+    if (rasnR8Neg(self)) {
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+    return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
