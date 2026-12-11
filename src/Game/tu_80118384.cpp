@@ -78,7 +78,6 @@ extern "C" void fn_80118384(u8* self)
     self[0] = 0;
 }
 
-#define SCREENFADE_CLASS
 // Full-screen fade, drawn with mPicture (fn_801194C4) and stepped by fn_80119628.
 class ScreenFade {
 public:
