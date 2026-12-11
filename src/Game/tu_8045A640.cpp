@@ -25,6 +25,7 @@ struct JAUSoundTableInfo : public JAISoundInfo {
     virtual u16 getAudibleSw(JAISoundID) const;
     virtual void v48();
     virtual u8 getTypeID(JAISoundID) const;
+    virtual u32 getSwBit(JAISoundID) const;
 };
 
 extern "C" void* getData__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
