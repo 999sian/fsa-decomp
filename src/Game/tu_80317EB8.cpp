@@ -842,6 +842,13 @@ extern "C" void fn_80319658(Actor* this_)
     }
 }
 
+extern void fn_801F06F0(void*, char*, s32, s32, s32, f32, f32);
+extern f32 lbl_80541900;
+
+static inline void playSob(Actor* this_, char (*names)[0x14], s32 idx) {
+    fn_801F06F0(this_, names[idx], *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
+}
+
 extern "C" void fn_80319870(Actor* this_)
 {
     extern char lbl_80471638[];
@@ -849,20 +856,21 @@ extern "C" void fn_80319870(Actor* this_)
     extern void fn_801F06F0(void*, char*, s32, s32, s32, f32, f32);
     extern void fn_80307AC8(void*, s32, void*, s32, s32, s32, s32);
     extern void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-    char* tbl = lbl_80471638;
+    struct Name { char s[0x14]; };
+    Name* tbl = (Name*)lbl_80471638;
 
     if (*((u8*)this_ + 0x270) != 0) {
         switch (*(s32*)((u8*)this_ + 0x23c) & 3) {
         case 1:
-            fn_801F06F0(this_, tbl, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
+            fn_801F06F0(this_, tbl[0].s, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
             fn_80307AC8(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 0, -1);
             break;
         case 2:
-            fn_801F06F0(this_, tbl + 0x14, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
+            fn_801F06F0(this_, tbl[1].s, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
             fn_803075AC(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 2, -1, 0, 0, 0);
             break;
         case 3:
-            fn_801F06F0(this_, tbl + 0x28, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
+            fn_801F06F0(this_, tbl[2].s, *(s32*)((u8*)this_ + 0x26c) + *(s32*)((u8*)this_ + 0x25c), 0, 7, lbl_80541900, lbl_80541900);
             break;
         }
     }
