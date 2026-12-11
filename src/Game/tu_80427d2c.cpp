@@ -1938,7 +1938,32 @@ extern "C" void fn_8042B8DC(void* block, s32 off)
     }
 }
 
-#pragma opt_propagation off
+static inline u32 THPGetBits(u8* info, s32 n) {
+    s32 cnt = *(s32*)(info + 0x6a4);
+    s32 tmp = 33 - cnt;
+    s32 sh = cnt - 1;
+    u32 cw = *(u32*)(info + 0x6a0);
+    s32 v = n - tmp;
+    u32 code;
+    if (v <= 0) {
+        code = cw << sh;
+        *(s32*)(info + 0x6a4) = cnt + n;
+        code >>= 32 - n;
+    } else {
+        u32* p;
+        code = cw << sh;
+        p = *(u32**)(info + 0x69c);
+        cw = *++p;
+        *(u32*)(info + 0x6a0) = cw;
+        code += cw >> tmp;
+        *(u32**)(info + 0x69c) = p;
+        *(s32*)(info + 0x6a4) = v + 1;
+        code >>= 32 - n;
+    }
+    return code;
+}
+
+#pragma scheduling off
 extern "C" void fn_8042BD84(u8* info, s16* block) {
     s32 t;
     s16 dc;
@@ -1953,13 +1978,13 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
     if (t) {
         s32 cnt = *(s32*)(info + 0x6a4);
         s32 tmp = 33 - cnt;
-        s32 sh = cnt - 1;
         u32 cw = *(u32*)(info + 0x6a0);
         s32 v = t - tmp;
+        s32 sh = cnt - 1;
         u32 code;
         if (v <= 0) {
-            code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
+            code = cw << sh;
             code >>= 32 - t;
         } else {
             u32* p;
@@ -1994,20 +2019,20 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
             if (size) {
                 s32 cnt;
                 s32 tmp;
-                s32 sh;
                 u32 cw;
                 s32 v;
+                s32 sh;
                 u32 code;
                 s32 value;
                 k += run;
                 cnt = *(s32*)(info + 0x6a4);
                 tmp = 33 - cnt;
-                sh = cnt - 1;
                 cw = *(u32*)(info + 0x6a0);
                 v = size - tmp;
+                sh = cnt - 1;
                 if (v <= 0) {
-                    code = cw << sh;
                     *(s32*)(info + 0x6a4) = cnt + size;
+                    code = cw << sh;
                     code >>= 32 - size;
                 } else {
                     u32* p;
@@ -2034,7 +2059,7 @@ extern "C" void fn_8042BD84(u8* info, s16* block) {
         }
     }
 }
-#pragma opt_propagation reset
+#pragma scheduling reset
 struct THPHuffmanTab {
     u8 quick[32];
     u8 increment[32];
@@ -2186,17 +2211,24 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
     __dcbz(block, 64);
 
     if (t) {
-        s32 cnt = *(s32*)(info + 0x6a4);
-        u32 tmp = 33 - cnt;
-        u32 cw = *(u32*)(info + 0x6a0);
-        s32 v = t - tmp;
-        u32 code;
+        register u32 tmp;
+        register u32 cw;
+        register s32 cnt;
+        register s32 sh;
+        register s32 v;
+        register u32 code;
+        cnt = *(s32*)(info + 0x6a4);
+        tmp = 33-cnt;
+        sh = cnt-1;
+        cw = *(u32*)(info + 0x6a0);
+        v = t-tmp;
         if (v <= 0) {
+            code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
-            code = (cw << (cnt - 1)) >> (32 - t);
+            code >>= 32 - t;
         } else {
             u32* p;
-            code = cw << (cnt - 1);
+            code = cw << sh;
             p = *(u32**)(info + 0x69c);
             cw = *++p;
             *(u32*)(info + 0x6a0) = cw;
@@ -2207,58 +2239,57 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         }
         diff = code;
         if (__cntlzw(diff) > 32 - t) {
-            diff = code + (-1 << t) + 1;
+            code = (-1 << t) + code;
+            diff = code + 1;
         }
     }
 
     __dcbz(block, 96);
-    {
-        s32 k = 1;
-        dc = *(s16*)(info + 0x68a) + diff;
-        *(s16*)(info + 0x68a) = dc;
-        block[0] = dc;
+    s32 k = 1;
+    dc = *(s16*)(info + 0x68a) + diff;
+    *(s16*)(info + 0x68a) = dc;
+    block[0] = dc;
 
-        for (; k < 64; k++) {
-            s32 size;
-            s32 run;
-            t = fn_8042BF54(info, lbl_8053AE30);
-            size = t & 15;
-            run = t >> 4;
-            if (size) {
-                s32 cnt;
-                s32 tmp;
-                u32 cw;
-                s32 v;
-                u32 code;
-                k += run;
-                cnt = *(s32*)(info + 0x6a4);
-                tmp = 33 - cnt;
-                cw = *(u32*)(info + 0x6a0);
-                v = size - tmp;
-                if (v <= 0) {
-                    *(s32*)(info + 0x6a4) = cnt + size;
-                    code = (cw << (cnt - 1)) >> (32 - size);
-                } else {
-                    u32* p;
-                    code = cw << (cnt - 1);
-                    p = *(u32**)(info + 0x69c);
-                    cw = *++p;
-                    *(u32*)(info + 0x6a0) = cw;
-                    code += cw >> tmp;
-                    *(u32**)(info + 0x69c) = p;
-                    *(s32*)(info + 0x6a4) = v + 1;
-                    code >>= 32 - size;
-                }
-                if (__cntlzw(code) > 32 - size) {
-                    code += (-1 << size) + 1;
-                }
-                block[lbl_8048F270[k]] = code;
+    for (; k < 64; k++) {
+        t = fn_8042BF54(info, lbl_8053AE30);
+        s32 size = t & 15;
+        s32 run = t >> 4;
+        if (size) {
+            register s32 tmp;
+            register u32 cw;
+            register s32 cnt;
+            register s32 sh;
+            register s32 v;
+            register u32 code;
+            k += run;
+            cnt = *(s32*)(info + 0x6a4);
+            tmp = 33-cnt;
+            sh = cnt-1;
+            cw = *(u32*)(info + 0x6a0);
+            v = size-tmp;
+            if (v <= 0) {
+                code = cw << sh;
+                *(s32*)(info + 0x6a4) = cnt + size;
+                code >>= 32 - size;
             } else {
-                if (run != 15) {
-                    break;
-                }
-                k += 15;
+                u32* p;
+                code = cw << sh;
+                p = *(u32**)(info + 0x69c);
+                cw = *++p;
+                *(u32*)(info + 0x6a0) = cw;
+                code += cw >> tmp;
+                *(u32**)(info + 0x69c) = p;
+                *(s32*)(info + 0x6a4) = v + 1;
+                code >>= 32 - size;
             }
+            if (__cntlzw(code) > 32 - size) {
+                code = (-1 << size) + code;
+                code += 1;
+            }
+            block[lbl_8048F270[k]] = code;
+        } else {
+            if (run != 15) break;
+            k += 15;
         }
     }
 }
