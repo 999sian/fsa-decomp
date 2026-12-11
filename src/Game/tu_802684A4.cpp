@@ -398,6 +398,102 @@ extern "C" void fn_8026947C(Obj8026942C* o, JGeometry::TVec3<f32>* out) {
     }
 }
 
+extern "C" u8 fn_80240F28(void*);
+extern "C" s32 fn_802415CC(void*);
+extern "C" u8 fn_80240670(void*);
+extern "C" void* fn_8022F340(void*);
+extern "C" u8 fn_80234950(void*);
+extern "C" s32 Player_GetLinkTargetIndex(void*);
+extern "C" u8 fn_8022BC38(s32, s32, void*);
+extern "C" void fn_802381B8(void*);
+extern "C" void fn_802348C4(s32, s32, void*);
+extern "C" s32 fn_80240888(void*);
+extern "C" u8 fn_80290070(void*, s32, void*, void*, s32);
+extern "C" u8 fn_8022F514(void*);
+extern "C" s32 fn_8022CAF8(void*);
+extern "C" s32 fn_80234004(void*);
+extern "C" u8 fn_80247534(void*);
+extern "C" s32 fn_801F78F4(void*, u32, s32);
+extern "C" u8 fn_80240B00(void*);
+extern "C" u8 fn_80240D50(void*);
+extern "C" u8 fn_80270A8C(void*);
+extern "C" u8 fn_80240B34(void*);
+extern "C" u8 GetField_0x436(void*);
+extern "C" void fn_8024F0E8(void*, s32);
+extern "C" u8 fn_802265DC(void*, s32, s32);
+extern "C" u8 fn_802DEB58(void*);
+extern "C" u8 fn_80241230(void*);
+extern f32 lbl_80540230;
+extern f32 lbl_80540258;
+extern f32 lbl_8054025C;
+extern f32 lbl_80540260;
+extern f32 lbl_80540264;
+extern f32 lbl_80540268;
+extern f32 lbl_8054026C;
+extern const JGeometry::TVec3<f32> lbl_8046BA08[];
+
+static inline u8* owner_69574(u8* p) { return *(u8**)(p + 4); }
+static inline u8 roomFlag_69574(u8* pl) {
+    s32 room = *(s32*)(pl + 0x3b4);
+    return *(u8*)((u32)fn_802D6A9C() + 0x131df + room);
+}
+static inline u8 isBusy_69574(u8* p) {
+    u8 r = 0;
+    if (p[0x98] || p[0x99]) r = 1;
+    return r;
+}
+static inline s32 countHits_69574(u8* p) {
+    s32 n = 0;
+    for (s32 i = 0; i < 8; i++) {
+        if (p[0x38 + i] || p[0x28 + i]) n++;
+    }
+    return n;
+}
+static inline bool checkLedge_69574(u8* p) {
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (!p[0x78 + i] && !p[0x38 + i] && !p[0x28 + i]) return false;
+    }
+    for (i = 0; i < 8; i++) {
+        if (p[0x78 + i]) return true;
+    }
+    return false;
+}
+static inline bool allHits_69574(u8* p) {
+    for (s32 i = 0; i < 8; i++) {
+        if (!p[0x38 + i] && !p[0x28 + i]) return false;
+    }
+    return true;
+}
+static inline bool allGround_69574(u8* p) {
+    for (s32 i = 0; i < 8; i++) {
+        if (!p[0x20 + i]) return false;
+    }
+    return true;
+}
+static inline bool anyLatched_69574(u8* p) {
+    for (s32 i = 0; i < 8; i++) {
+        if (p[0x30 + i]) return true;
+    }
+    return false;
+}
+static inline bool sidePushed_69574(u8* p) {
+    if (p[0x49] == 1) return true;
+    if (p[0x48] == 1) return true;
+    return false;
+}
+static inline f32* roomOrigin_69574(s32 room) {
+    u8* g = fn_802D6A9C();
+    if (room < 8) return (f32*)(g + 0xcc);
+    return (f32*)(g + 0xdc);
+}
+static inline u8 respawn_69574(u8* pl, s32 kind) {
+    return fn_80290070(pl, *(s32*)(pl + 0x3b4), pl + 8, pl + 0xd1c, kind);
+}
+static inline bool isCarried_69574(u8* pl) {
+    return fn_802486A0(pl) == 5 && fn_80240670(pl) && fn_80234950(fn_8022F340(*(void**)(pl + 4)));
+}
+
 extern "C" void fn_80269574(u8* self)
 {
     if (self[0x38] == 1) {
