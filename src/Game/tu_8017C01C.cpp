@@ -344,10 +344,11 @@ extern "C" void fn_8017EAF8(void* dst, const f32* src) {
     *(JGeometry::TVec3<f32>*)((char*)dst + 0x3c) = *(JGeometry::TVec3<f32>*)src;
 }
 
-extern "C" void fn_8017EB0C(void* thisObj, f32 x, f32 y, f32 z) {
+extern "C" void* fn_8017EB0C(void* thisObj, f32 x, f32 y, f32 z) {
 	*(f32*)((char*)thisObj + 0x0) = x;
 	*(f32*)((char*)thisObj + 0x4) = y;
 	*(f32*)((char*)thisObj + 0x8) = z;
+	return thisObj;
 }
 
 extern "C" u32 fn_8017EB1C(f32 value) {
