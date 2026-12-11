@@ -307,5 +307,5 @@ extern "C" void fn_802CE7A8(char* p) {
     *(u8*)(p + 0x11f) = 1;
 }
 
-void fn_802CE93C(void) {}
+
 
