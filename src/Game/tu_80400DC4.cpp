@@ -163,11 +163,11 @@ extern "C" s32 fn_80401518(s32 param_1) {
 
 extern "C" void __register_global_object(void*, void*, void*);
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void fn_80401848(void);
+extern "C" void __dt__15DvdErrorCheckerFv(void);
 extern "C" u8 lbl_8053ADE8[];
 extern "C" u8 lbl_80528868[];
 void __sinit_tu_80400DC4_cpp(void) {
-    __register_global_object(&lbl_8053ADE8, (void*)fn_80401848, lbl_80528868);
+    __register_global_object(&lbl_8053ADE8, (void*)__dt__15DvdErrorCheckerFv, lbl_80528868);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

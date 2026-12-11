@@ -53,7 +53,7 @@ struct RawLoaderQueue {
     /* 0x40 */ void* mTail;
 };
 
-extern "C" void* fn_80401848(void* this_, s16 freeFlag) {
+extern "C" void* __dt__15DvdErrorCheckerFv(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B0F90;
         if (freeFlag > 0) {
