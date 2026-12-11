@@ -175,7 +175,7 @@ static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
 		return FALSE;
 	}
-	return ((1 << (n * 4 + bit)) & lbl_8050EC80[idx].flags28) != 0;
+	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28)) != 0;
 }
 
 static inline BOOL EC80NibbleBitCur(s32 n, u32 bit) {
