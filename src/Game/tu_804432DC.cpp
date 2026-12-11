@@ -125,7 +125,7 @@ extern "C" void fn_8040271C(void* this_, s32 a, f32 c, f32 d);
 extern u8 lbl_8048FB88[];
 extern const f32 lbl_80543D64;
 #pragma opt_propagation off
-extern "C" void fn_804434B8(void* this_) {
+extern "C" void fn_804434B8__9T80443638Fv(void* this_) {
     ScreenTransitionState* p = (ScreenTransitionState*)this_;
     f32 scale;
     f32 height;
