@@ -491,6 +491,109 @@ L_1030:
     if (*(s32*)(tail + 0x23c) > 0) *(s32*)(tail + 0x23c) -= 1;
 }
 #pragma opt_propagation reset
+
+extern "C" {
+u8 fn_802308E0(s32);
+void* fn_8013CC50(s32 room, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
+u32 fn_8022C5EC(s32, s32);
+s32 fn_8030AAF4(s32);
+u32 fn_80309D6C(void*, s32, s32);
+char* fn_8013C824(void);
+void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
+void fn_8023061C(s32, s32);
+void fn_80239914(void* box, s32 room, s32 handle);
+void fn_8022FEB8(void* box, s32 room, s32 handle, s32, s32);
+s32 fn_8022FD8C(s32);
+u8 fn_802300EC(s32);
+u8 fn_8038AD24(s32, s32, s32, s32, JGeometry::TVec3<f32>, s32);
+void fn_8022FE80(s32, s32, s32, s32, s32);
+u8 fn_803865B8(s32);
+s32 fn_8037EFB4(s32);
+void fn_8038470C(s32, s32);
+u8 fn_80388CAC(s32, s32);
+void fn_80230534(s32);
+void fn_801F0D20(void*, s32);
+void fn_80458FF0(void*, s32, s32, s32);
+void fn_8022AF44(void);
+void fn_8022AF2C(void);
+void fn_80458508(void* snd, s32 a);
+void fn_80138B7C(void* game);
+s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a, s32 b);
+s32 fn_801F68E0(void*);
+void fn_80230C6C(s32);
+void fn_8038938C(s32, s32);
+u8 fn_80384C58(s32, s32);
+void fn_801F6884(void*);
+s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
+}
+extern void* lbl_8053AD30;
+extern void* lbl_8053AF80;
+extern u8 lbl_8050EC80[];
+extern s32 lbl_804A2BD0[];
+extern const f32 lbl_8053E560;
+extern const f32 lbl_8053E564;
+extern const f32 lbl_8053E568;
+extern const f32 lbl_8053E56C;
+extern const f32 lbl_8053E570;
+extern const f32 lbl_8053E574;
+extern const f32 lbl_8053E578;
+extern const f32 lbl_8053E57C;
+extern const f32 lbl_8053E580;
+extern const f32 lbl_8053E584;
+extern const f32 lbl_8053E588;
+extern const f32 lbl_8053E58C;
+extern const f32 lbl_8053E590;
+
+struct TennBox {
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+};
+
+#define TENN_S32(o) (*(s32*)(p + (o)))
+#define TENN_F32(o) (*(f32*)(p + (o)))
+#define TENN_IDS ((s32*)(p + 0x27c))
+#define TENN_WINS ((s32*)(p + 0x28c))
+#define TENN_FLAGS ((s32*)(p + 0x29c))
+#define TENN_COUNTS ((s32*)(p + 0x2ac))
+#define TENN_SCORES ((s32*)(p + 0x2c8))
+#define TENN_EMITTERS ((void**)(p + 0x344))
+
+static inline f32 tennRandom(void) {
+    char* game = lbl_8053AAF8;
+    u32 bits;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    return *(f32*)&bits - lbl_8053E4FC;
+}
+
+static inline void tennFocusCamera(const JGeometry::TVec3<f32>& pos) {
+    char* cam = *(char**)((char*)lbl_8053AB10 + 0x24);
+    if (*(u8*)(cam + 0x7f5) == 0) {
+        *(u8*)(cam + 0x7f4) = 1;
+        *(s32*)(cam + 0x7f8) = 4;
+        *(f32*)(cam + 0x7fc) = pos.x;
+        *(f32*)(cam + 0x800) = pos.y;
+        *(f32*)(cam + 0x804) = pos.z;
+        *(u8*)(cam + 0x7f6) = 0;
+    }
+}
+
+static inline void tennDeleteEmitter(void* emitter) {
+    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)(fn_8013C824() + 0xc), emitter);
+}
+
+static inline void tennStartBounce(char* p) {
+    TENN_S32(0x24c) = 1;
+    TENN_S32(0x248) = 0;
+    TENN_S32(0x238) = 0;
+    TENN_F32(0x33c) = lbl_8053E578;
+    TENN_F32(0x324) = lbl_8053E57C;
+    TENN_F32(0x328) = lbl_8053E580;
+    TENN_F32(0x32c) = lbl_8053E584;
+}
 extern "C" void fn_801A17B8(void* this_) {
     char* p = (char*)this_;
     fn_801F71A4((f32*)(p + 0x324), 0.0f, 0.0f, 0.0f);
