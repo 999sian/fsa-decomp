@@ -422,13 +422,6 @@ extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
 extern char lbl_80463A70[];
 extern char lbl_80463A80[];
 
-static inline s32 railGetId(RailRing* ring, u8 i) {
-    if (i == 0xff) {
-        return ring->mNodes[ring->mCur]->mId;
-    }
-    return ring->mNodes[i]->mId;
-}
-
 static inline u32 railLoopMode(RailRing* ring, u8 n) {
     return ((RailNode**)ring)[n]->mFlags & 3;
 }
