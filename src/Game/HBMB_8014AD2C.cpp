@@ -477,8 +477,8 @@ extern "C" void fn_8014B49C(u8* this_) {
         *(s32*)(this_ + 0x254) = 0;
         if (*(u32*)(this_ + 0x90) == 3 && *(s32*)(this_ + 0x250) == 0) {
             *(f32*)(this_ + 0x44) = 5.0f;
-            *(f32*)(this_ + 0x3c) = JMath::sincosTable_.sinShort((s16)(65536.0f * ((HBMBGame*)lbl_8053AAF8)->mRandom.get_ufloat_1()));
-            *(f32*)(this_ + 0x40) = JMath::sincosTable_.cosShort((s16)(65536.0f * ((HBMBGame*)lbl_8053AAF8)->mRandom.get_ufloat_1()));
+            *(f32*)(this_ + 0x3c) = JMath::sincosTable_.sinShort((s16)(65536.0f * HBMB_GetGame()->mRandom.get_ufloat_1()));
+            *(f32*)(this_ + 0x40) = JMath::sincosTable_.cosShort((s16)(65536.0f * HBMB_GetGame()->mRandom.get_ufloat_1()));
             *(f32*)(this_ + 0x3c) = 0.0f;
             *(f32*)(this_ + 0x40) = 0.0f;
             *(f32*)(this_ + 0x44) = 0.0f;
