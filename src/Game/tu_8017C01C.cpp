@@ -196,7 +196,7 @@ extern "C" void fn_8017ED08(void);
 extern void* lbl_8053AF80;
 extern void* lbl_8053AAF8;
 extern u16 lbl_80539F90[4];
-extern f32 lbl_8053DD5C;
+extern const f32 lbl_8053DD5C;
 extern const f32 lbl_8053DD20, lbl_8053DD24, lbl_8053DD34, lbl_8053DD38, lbl_8053DD3C, lbl_8053DD40;
 extern const f32 lbl_8053DD44, lbl_8053DD48, lbl_8053DD4C, lbl_8053DD50, lbl_8053DD54, lbl_8053DD58;
 extern const f32 lbl_8053DD60, lbl_8053DD64, lbl_8053DD68, lbl_8053DD6C, lbl_8053DD70, lbl_8053DD74;
