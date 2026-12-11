@@ -128,42 +128,16 @@ extern "C" void* fn_80085C50(void* param_1, s16 param_2) {
 }
 
 extern "C" void fn_80085CB8(char* p) {
-    extern u8 lbl_8053B770[8];
+    extern const u8 lbl_8053B770[8];
     u8* data = *(u8**)(p + 0x78);
     s32 i;
     for (i = 0; i < *(s32*)(p + 0x70) / 8; i++) {
         *data++ = 0;
     }
     if (*(s32*)(p + 0x70) & 7) {
-        s32 start;
-        u32 rem;
-        u32 blocks;
-        u8* src;
         *data = 0;
-        start = *(s32*)(p + 0x70) & 7;
-        src = lbl_8053B770 + start;
-        rem = 8 - start;
-        if (start < 8) {
-            blocks = rem >> 3;
-            if (blocks != 0) {
-                do {
-                    *data |= src[0];
-                    *data |= src[1];
-                    *data |= src[2];
-                    *data |= src[3];
-                    *data |= src[4];
-                    *data |= src[5];
-                    *data |= src[6];
-                    *data |= src[7];
-                    src += 8;
-                } while (--blocks != 0);
-            }
-            rem &= 7;
-            if (rem != 0) {
-                do {
-                    *data |= *src++;
-                } while (--rem != 0);
-            }
+        for (i = *(s32*)(p + 0x70) & 7; i < 8; i++) {
+            *data |= lbl_8053B770[i];
         }
         data++;
     }
@@ -525,9 +499,9 @@ extern "C" void JUTWarningConsole_f(const char*, ...);
 extern "C" char lbl_8045E820[];
 extern "C" s32 fn_80086764(char* p) {
     extern u8 lbl_8053B770[8];
+    s32 sum = 0;
     s32 n = (*(s32*)(p + 0x70) + 7) / 8;
     u8* data = *(u8**)(p + 0x78);
-    s32 sum = 0;
     s32 i;
 
     for (i = 0; i < n; i++, data++) {
@@ -536,15 +510,10 @@ extern "C" s32 fn_80086764(char* p) {
             if (bits == 0) {
                 sum += *(s32*)(p + 0x6c) * 8;
             } else {
-                u8* mask = lbl_8053B770;
-                if ((bits & *mask++) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & *++mask) == 0) sum += *(s32*)(p + 0x6c);
-                if ((bits & mask[1]) == 0) sum += *(s32*)(p + 0x6c);
+                s32 j;
+                for (j = 0; j < 8; j++) {
+                    if ((bits & lbl_8053B770[j]) == 0) sum += *(s32*)(p + 0x6c);
+                }
             }
         }
     }
