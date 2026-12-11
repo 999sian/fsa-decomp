@@ -289,35 +289,40 @@ extern "C" void fn_80337A08(u8* this_) {
 
 extern char lbl_80471BB8[];
 extern f32 lbl_8054205C;
+struct AnimSub {
+    s32 kind;
+    s32 ofs;
+};
+struct AnimData {
+    AnimKindTbl kinds[16];
+    AnimSub subs[16];
+    char name180[0x14];
+    char name194[0x14];
+};
 extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u32 p4, s32 p5, f32 a, f32 b);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_80337C88(char* this_) {
     char* base = lbl_80471BB8;
     s32 state = *(s32*)(this_ + 0x230);
     if (state != 2) {
-        char* t = base + 0x100;
         s32 idx = *(s32*)(this_ + 0x250);
         char* p = base + 0x194;
+        s32 mode = 0;
         s32 val;
-        if (*(s32*)(t + idx * 8) == 2) {
+        if (((s32*)(base + 0x100))[idx * 2] == 2) {
             p = base + 0x180;
         }
-        switch (state) {
-        case 1:
-            val = *(s32*)(t + idx * 8 + 4) +
-                  *(s32*)(*(char**)(base + idx * 16 + 8) + *(s32*)(this_ + 0x248) * 16 + *(s32*)(this_ + 0x238) * 4);
-            break;
-        case 0:
-        case 3:
-        case 4:
-        default:
-            val = *(s32*)(t + idx * 8 + 4) +
-                  *(s32*)(*(char**)(base + idx * 16 + 0xc) + *(s32*)(this_ + 0x248) * 16 + *(s32*)(this_ + 0x238) * 4);
-            break;
+        if (state == 0 || state == 3 || state == 4 || state == 1) {
+            val = ((s32*)(base + 0x100))[idx * 2 + 1] +
+                  ((s32(*)[4])((AnimKindTbl*)base)[idx].a08)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
+        } else {
+            val = ((s32*)(base + 0x100))[idx * 2 + 1] +
+                  ((s32(*)[4])((AnimKindTbl*)base)[idx].a0c)[*(s32*)(this_ + 0x248)][*(s32*)(this_ + 0x238)];
         }
-        if (*(s32*)(this_ + 0x250) == 2) {
-            fn_801F06F0(this_, p, val, 0, 3, lbl_8054205C, lbl_8054205C);
+        if (idx == 2) {
+            mode = 3;
         }
+        fn_801F06F0(this_, p, val, 0, mode, lbl_8054205C, lbl_8054205C);
         if (*(s32*)(this_ + 0x250) < 4 && *(s32*)(this_ + 0x250) >= 0) {
             fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc, val, 0, 2, -1, 0, 0, 0);
         }
