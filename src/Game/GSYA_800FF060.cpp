@@ -397,38 +397,27 @@ extern "C" void fn_802D7844(void* mgr, s32 flag, s32 idx);
 extern void* lbl_8053AAF8;
 extern u32 lbl_80543F18;
 extern "C" void fn_801003F4(s32* this_) {
-    s32* out;
-    s32* p;
     s32 k = 0;
     u32 used = lbl_80543F18;
     s32 count = fn_80138A30(lbl_8053AAF8);
-    s32 i;
-    p = this_;
-    for (i = 0; i < count; i++) {
-        if (p[0x94] == 0) {
+    for (s32 i = 0; i < count; i++) {
+        if (this_[0x94 + i] == 0) {
             fn_802D7844(fn_802D6A9C(), 1, i);
         } else {
             fn_802D7844(fn_802D6A9C(), 0, i);
         }
-        p++;
     }
-    out = this_;
     for (; k != count; k++) {
-        u8* f = (u8*)&used;
-        p = this_;
         s32 best = 1000000;
         s32 idx = -1;
         for (s32 j = 0; j < count; j++) {
-            if (best > p[0x94] && *f == 0) {
-                best = p[0x94];
+            if (best > this_[0x94 + j] && ((u8*)&used)[j] == 0) {
+                best = this_[0x94 + j];
                 idx = j;
             }
-            p++;
-            f++;
         }
-        out[0x99] = idx;
+        this_[0x99 + k] = idx;
         ((u8*)&used)[idx] = 1;
-        out++;
     }
     this_[0x9d] = 0;
     if (this_[0x94 + this_[0x99]] == this_[0x94 + this_[0x9a]]) {
