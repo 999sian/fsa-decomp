@@ -376,11 +376,10 @@ extern "C" void fn_800863C0(void* param_1) {
     }
 }
 
-extern u8 lbl_8053B770[8];
 #pragma push
 #pragma opt_unroll_loops on
 extern "C" void fn_80086438(u8* param_1) {
-    extern u8 lbl_8053B770[8];
+    extern const u8 lbl_8053B770[8];
     u8* data = *(u8**)(param_1 + 0x78);
     s32 i;
     for (i = 0; i < *(s32*)(param_1 + 0x70) / 8; i++) {
