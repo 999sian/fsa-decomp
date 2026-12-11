@@ -19,8 +19,9 @@ extern "C" void* fn_8013CC50(void* mgr, f32* pos, u16 id, s32 a, s32 b, s32 c, s
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
 
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
+    BOOL near = v->z <= *(f32*)(p + 0x14);
     out->set(0.0f, 0.0f, 0.0f);
-    if (v->z <= *(f32*)(p + 0x14)) {
+    if (near) {
         f32 dx = v->x - *(f32*)(p + 0x0);
         f32 dy = v->y - *(f32*)(p + 0x4);
         f32 dx2 = dx * dx;
@@ -46,55 +47,13 @@ static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::
 }
 
 extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
-    extern int __float_epsilon[];
-    extern const float lbl_8053F680;
-    JGeometry::TVec3<f32> tmp;
-    JGeometry::TVec3<f32> r;
+    JGeometry::TVec3<f32> dir;
+    JGeometry::TVec3<f32> b;
 
-    tmp.x = 0.0f;
-    tmp.y = 0.0f;
-    tmp.z = 0.0f;
-    if (a->z <= *(f32*)(p + 0x14)) {
-        f32 dx = a->x - *(f32*)(p + 0x0);
-        f32 dy = a->y - *(f32*)(p + 0x4);
-        f32 dxx = dx * dx;
-        f32 dyy = dy * dy;
-        f32 d2 = dxx + dyy;
-        f32 dist = d2;
-        if (d2 > 0.0f) {
-            dist = __frsqrte(d2) * d2;
-        }
-        if (dist <= *(f32*)(p + 0x18)) {
-            f32 t = 0.0f;
-            if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
-                t = (dist - *(f32*)(p + 0x18)) * (1.0f / (*(f32*)(p + 0x1c) - *(f32*)(p + 0x18)));
-                if (t > 1.0f) {
-                    t = 1.0f;
-                } else if (t < 0.0f) {
-                    t = 0.0f;
-                }
-            }
-            f32 amt = t * (*(f32*)(p + 0x24) - *(f32*)(p + 0x20)) + *(f32*)(p + 0x20);
-            f32 vx = *(f32*)(p + 0x0) - a->x;
-            f32 vy = *(f32*)(p + 0x4) - a->y;
-            f32 len2 = vx * vx + vy * vy;
-            f32 inv = len2;
-            if (len2 > lbl_8053F680 * *(f32*)__float_epsilon) {
-                if (len2 > 0.0f) {
-                    f32 y2 = (f32)__frsqrte(len2);
-                    inv = (0.5f * y2) * (3.0f - len2 * (y2 * y2));
-                }
-                tmp.x = vx * inv;
-                tmp.y = vy * inv;
-            }
-            f32 sc = dist >= amt ? amt : dist;
-            tmp.x *= sc;
-            tmp.y *= sc;
-        }
-    }
-    fn_801EB1F4(p, a, &r);
-    *out = tmp;
-    *out += r;
+    calcPush(p, a, &dir);
+    fn_801EB1F4(p, a, &b);
+    out->set(dir);
+    *out += b;
 }
 
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
