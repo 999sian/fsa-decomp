@@ -165,66 +165,61 @@ extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
 extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_8053C6A0;
 extern "C" void fn_80113790(char* self) {
-    JGeometry::TVec3<f32> vec;
-    u8 buf[0x40];
+    u8* p = (u8*)self;
+    EffArgs args;
     f32 mtx[3][4];
-    s32 i;
+    JGeometry::TVec3<f32> pos;
 
-    if (*(s32*)(self + 0x248) > 0) {
-        *(s32*)(buf + 0x10) = -1;
-        *(s32*)(buf + 0x14) = -1;
-        for (i = 0; (u8)i < 0x10; i += 8) {
-            buf[(u8)i] = i;
-            buf[(u8)(i + 1)] = i + 1;
-            buf[(u8)(i + 2)] = i + 2;
-            buf[(u8)(i + 3)] = i + 3;
-            buf[(u8)(i + 4)] = i + 4;
-            buf[(u8)(i + 5)] = i + 5;
-            buf[(u8)(i + 6)] = i + 6;
-            buf[(u8)(i + 7)] = i + 7;
+    if (*(s32*)(p + 0x248) > 0) {
+        args.f10.w = -1;
+        args.f14.w = -1;
+        for (u8 i = 0; i < 0x10; i++) {
+            args.order[i] = i;
         }
-        *(s32*)(buf + 0x10) = -1;
-        *(s32*)(buf + 0x14) = 0;
-        *(s32*)(buf + 0x18) = 0;
-        buf[0x1c] = 0;
-        buf[0x1d] = 0;
-        buf[0x1e] = 0;
-        buf[0x1f] = 1;
-        buf[0x20] = 1;
-        buf[0x21] = 0;
-        buf[0x22] = 0;
-        buf[0x23] = 0;
-        buf[0x24] = 0;
-        buf[0x25] = 0;
-        buf[0x26] = 1;
-        *(s32*)(buf + 0x28) = 3;
-        buf[0x2c] = 1;
-        buf[0x2d] = 0;
-        buf[0x2e] = 0;
-        *(s32*)(buf + 0x30) = -1;
-        *(s32*)(buf + 0x34) = 0;
-        *(s32*)(buf + 0x38) = 2;
-        PSMTXTrans(mtx, lbl_8053C69C, lbl_8053C69C, lbl_8053C69C);
-        mtx[0][0] = lbl_8053C6A0;
-        mtx[0][1] = lbl_8053C69C;
-        mtx[0][2] = lbl_8053C69C;
-        mtx[1][0] = lbl_8053C69C;
-        mtx[1][1] = lbl_8053C690;
-        mtx[1][2] = lbl_8053C69C;
-        mtx[2][0] = lbl_8053C69C;
-        mtx[2][1] = lbl_8053C69C;
-        mtx[2][2] = lbl_8053C6A0;
-        buf[0x14] = 0;
-        buf[0x15] = 0;
-        buf[0x16] = 0;
-        buf[0x17] = *(s32*)(self + 0x248);
-        *(f32(**)[4])(buf + 0x18) = mtx;
-        *(s8*)(buf + 0x1d) = -1;
-        buf[0x2d] = 1;
-        vec = *(JGeometry::TVec3<f32>*)(self + 0xc);
-        vec.z = lbl_8053C69C;
-        if (*(s32*)(self + 4) < 8) {
-            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &vec, *(s32*)(self + 0x260), buf);
+        args.f10.w = -1;
+        args.f14.w = 0;
+        args.ptr = 0;
+        args.b1c = 0;
+        args.b1d = 0;
+        args.b1e = 0;
+        args.b1f = 1;
+        args.b20 = 1;
+        args.b21 = 0;
+        args.b22 = 0;
+        args.b23 = 0;
+        args.b24 = 0;
+        args.b25 = 0;
+        args.b26 = 1;
+        args.w28 = 3;
+        args.b2c = 1;
+        args.b2d = 0;
+        args.b2e = 0;
+        args.x30 = -1;
+        args.x34 = 0;
+        args.x38 = 2;
+        PSMTXTrans(mtx, 0.0f, 0.0f, 0.0f);
+        mtx[0][0] = 96.0f;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = 1.0f;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = 96.0f;
+        s32 a = *(s32*)(p + 0x248);
+        args.f14.b[0] = 0;
+        args.f14.b[1] = 0;
+        args.f14.b[2] = 0;
+        args.f14.b[3] = a;
+        args.ptr = mtx;
+        *(s8*)&args.b1d = -1;
+        args.b2d = 1;
+        pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
+        pos.z = 0.0f;
+        s32 tgt = *(s32*)(p + 0x260);
+        if (*(s32*)(p + 4) < 8) {
+            fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, tgt, &args);
         }
     }
 }
@@ -1006,7 +1001,7 @@ extern "C" void fn_801D267C(void*);
 extern "C" void fn_80458F9C(s32, s32);
 #pragma opt_strength_reduction off
 extern "C" void* fn_80115590(char* self) {
-    s32 i;
+    u32 i;
     f32 zero;
 
     fn_8010E074(self);
@@ -1032,17 +1027,17 @@ extern "C" void* fn_80115590(char* self) {
     *(s32*)(self + 0x29c) = 0;
     *(s32*)(self + 0x2a0) = 0;
     *(s32*)(self + 0x2a4) = 0;
-    *(s32*)(self + 0x2e4) = 0;
-    for (i = 0; i < 7; i++) {
-        ((s32*)self)[i + 0xaa] = 0;
-        if (i < 2) {
-            ((s32*)self)[i + 0xba] = 0;
+    ((fn_80115590_Arrays*)self)->m2e4 = 0;
+    for (s32 j = 0; j < 7; j++) {
+        ((fn_80115590_Arrays*)self)->a2a8[j] = 0;
+        if (j < 2) {
+            ((fn_80115590_Arrays*)self)->a2e8[j] = 0;
         }
-        if (i < 3) {
-            ((s32*)self)[i + 0xb1] = 0;
+        if (j < 3) {
+            ((fn_80115590_Arrays*)self)->a2c4[j] = 0;
         }
-        if (i < 5) {
-            ((s32*)self)[i + 0xb4] = 0;
+        if (j < 5) {
+            ((fn_80115590_Arrays*)self)->a2d0[j] = 0;
         }
     }
     fn_80458F9C(lbl_8053AF80, 0x3c);
