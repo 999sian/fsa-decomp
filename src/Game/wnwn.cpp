@@ -258,9 +258,9 @@ extern "C" void fn_80184DC4(char* this_) {
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
-extern "C" u16 fn_80226998(void* pos, s32 room);
+extern "C" u16 fn_80226998(const WnwnVec2& pos, s32 room);
 static inline u16 wnwnTileAt(const WnwnVec2& pos, s32 room) {
-    return fn_80226998((void*)&pos, room);
+    return fn_80226998(pos, room);
 }
 extern "C" void fn_801F71A4(f32* value, f32 target, f32 rate, f32 step);
 extern "C" void fn_801EF510(void* this_);
@@ -286,24 +286,31 @@ extern "C" u8 fn_801F6758(void* pos, s32 room, f32 range);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" void fn_80184FC0(char* this_) {
     Wnwn* w = (Wnwn*)this_;
+    f32 px;
+    f32 py;
+    JGeometry::TVec3<f32> diff;
+    WnwnBox box;
+    WnwnVec2 c9;
+    WnwnVec2 centre;
     f32 bx0 = WN_F32(0x80);
     f32 by0 = WN_F32(0x84);
     f32 bx1 = WN_F32(0x88);
     f32 by1 = WN_F32(0x8c);
-    f32 py = WN_F32(0x10);
-    f32 px = WN_F32(0xc);
-    f32 dist = lbl_8053DF44;
-    s32 dir = -1;
+    f32 dist;
+    s32 dir;
     s32 i;
+    s32 j;
+
+    py = WN_F32(0x10);
+    px = WN_F32(0xc);
+    dist = lbl_8053DF44;
+    dir = -1;
 
     WN_S32(0x108) = 10000;
 
     if (WN_U16(0x270) == 0xffff) {
         if (!fn_802DCD0C(fn_802D6A9C())) {
-            WnwnVec2 tmp;
-            tmp.x = WN_F32(0x384);
-            tmp.y = WN_F32(0x388);
-            WN_U16(0x270) = fn_80226998(&tmp, WN_S32(4));
+            WN_U16(0x270) = wnwnTileAt(WnwnVec2(WN_F32(0x384), WN_F32(0x388)), WN_S32(4));
         }
         return;
     }
@@ -316,14 +323,15 @@ extern "C" void fn_80184FC0(char* this_) {
     for (i = 0; i < 4; i++) {
         s32 r = fn_801F285C(this_, 0, 0, 0, i);
         if (r >= 0 && WN_S32(0x260) != r) {
-            WnwnVec2 c;
-            f32 x0 = WN_F32(0x60) + WN_F32(0xc);
-            f32 y0 = WN_F32(0x64) + WN_F32(0x10);
-            f32 x1 = WN_F32(0x68) + WN_F32(0xc);
-            f32 y1 = WN_F32(0x6c) + WN_F32(0x10);
-            c.x = lbl_8053DF4C * (x0 - x1) + x1;
-            c.y = lbl_8053DF4C * (y0 - y1) + y1;
-            if (fn_80237948(r, &c)) {
+            f32 cy = WN_F32(0x10);
+            f32 y0 = WN_F32(0x64) + cy;
+            f32 y1 = WN_F32(0x6c) + cy;
+            f32 cx = WN_F32(0xc);
+            f32 x0 = WN_F32(0x60) + cx;
+            f32 x1 = WN_F32(0x68) + cx;
+            centre.x = lbl_8053DF4C * (x0 - x1) + x1;
+            centre.y = lbl_8053DF4C * (y0 - y1) + y1;
+            if (fn_80237948(r, &centre)) {
                 fn_8013CC50(WN_S32(4), this_ + 0xc, lbl_8053DF40, 0x117, 0, 1, 0, 0, 1);
                 fn_8013CC50(WN_S32(4), this_ + 0xc, lbl_8053DF40, 0x118, 0, 1, 0, 0, 1);
                 fn_801F0E34(this_, 0x400d1, 0);
@@ -347,10 +355,7 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x260) < 0) {
-        WnwnVec2 home;
-        WnwnBox box;
-        home.x = WN_F32(0x384);
-        home.y = WN_F32(0x388);
+        WnwnVec2 home(WN_F32(0x384), WN_F32(0x388));
         box = *(WnwnBox*)(this_ + 0x70);
         box.x0 += home.x;
         box.y0 += home.y;
@@ -358,11 +363,8 @@ extern "C" void fn_80184FC0(char* this_) {
         box.y1 += home.y;
         WN_S32(0x260) = fn_8023AA18(&box, WN_S32(4), &home);
         if (WN_S32(0x260) >= 0) {
-            WnwnVec2 t;
-            t.x = WN_F32(0x384);
-            t.y = WN_F32(0x388);
-            if (WN_U16(0x270) != (u16)fn_80226998(&t, WN_S32(4))) {
-                WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
+            if (WN_U16(0x270) != wnwnTileAt(WnwnVec2(WN_F32(0x384), WN_F32(0x388)), WN_S32(4))) {
+                WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->getRandom()) + 50;
                 WN_S32(0x230) = 6;
             } else {
                 WN_S32(0x260) = -1;
@@ -374,40 +376,48 @@ extern "C" void fn_80184FC0(char* this_) {
     case 0:
         WN_S32(0x234) = 0;
         WN_S32(0x24c) = 0;
-        WN_S32(0x238) = (s32)(lbl_8053DF5C * lbl_8053AAF8->rnd.get_ufloat_1()) + 30;
+        WN_S32(0x238) = (s32)(lbl_8053DF5C * lbl_8053AAF8->getRandom()) + 30;
         WN_F32(0x26c) = lbl_8053DF60;
         WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
         WN_S32(0x230) = 1;
     case 1: {
-        f32 dy = WN_F32(0x10) - WN_F32(0x388);
-        f32 dx = WN_F32(0xc) - WN_F32(0x384);
-        if (wnwnSqrt(dx * dx + dy * dy) >= lbl_8053DF80) {
-            WN_VEC(0xc) = WN_VEC(0x300);
+        WnwnVec2 d(WN_F32(0xc) - WN_F32(0x384), WN_F32(0x10) - WN_F32(0x388));
+        if (wnwnSqrt(d.x * d.x + d.y * d.y) >= lbl_8053DF80) {
+            w->pos.x = w->trail[9].x;
+            w->pos.y = w->trail[9].y;
+            w->pos.z = w->trail[9].z;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
-            *(s16*)(this_ + 0x272) = (s16)(lbl_8053DF84 * JMath::atanTable_.atan2_(-dx, -dy));
-            WN_S32(0x238) = (s32)(lbl_8053DF54 * lbl_8053AAF8->rnd.get_ufloat_1()) + 10;
+            *(s16*)(this_ + 0x272) = (s16)(JMath::atanTable_.atan2_(-d.x, -d.y) * lbl_8053DF84);
+            WN_S32(0x238) = (s32)(lbl_8053DF54 * lbl_8053AAF8->getRandom()) + 10;
         } else {
-            WN_VEC(0x300) = WN_VEC(0xc);
-            WN_VEC(0x378) = WN_VEC(0xc);
+            w->trail[9].x = w->pos.x;
+            w->trail[9].y = w->pos.y;
+            w->trail[9].z = w->pos.z;
+            w->trail2[9].x = w->pos.x;
+            w->trail2[9].y = w->pos.y;
+            w->trail2[9].z = w->pos.z;
         }
         if (WN_S32(0x238) == 0 && WN_S32(0x23c) == 0) {
-            WN_S32(0x23c) = (s32)(lbl_8053DF54 * lbl_8053AAF8->rnd.get_ufloat_1()) + 10;
+            WN_S32(0x23c) = (s32)(lbl_8053DF54 * lbl_8053AAF8->getRandom()) + 10;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
         }
         if (WN_S32(0x23c) == 1) {
-            WN_S32(0x238) = (s32)(lbl_8053DF5C * lbl_8053AAF8->rnd.get_ufloat_1()) + 30;
-            WN_U16(0x272) += (s32)(lbl_8053DF88 * lbl_8053AAF8->rnd.get_ufloat_1());
+            WN_S32(0x238) = (s32)(lbl_8053DF5C * lbl_8053AAF8->getRandom()) + 30;
+            WN_U16(0x272) += (s32)(lbl_8053DF88 * lbl_8053AAF8->getRandom());
             fn_801F0E34(this_, 0x400b0, 0);
         }
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
         }
-        if (WN_F32(0x14) <= lbl_8053DF44) {
-            WN_F32(0x14) = lbl_8053DF44;
-            if (WN_S32(0x23c) == 0) {
-                WN_F32(0x44) = lbl_8053DF8C;
+        {
+            f32 z = WN_F32(0x14);
+            if (z <= lbl_8053DF44) {
+                WN_F32(0x14) = lbl_8053DF44;
+                if (WN_S32(0x23c) == 0) {
+                    WN_F32(0x44) = lbl_8053DF8C;
+                }
             }
         }
         if (WN_S32(0x23c) == 0) {
@@ -417,13 +427,15 @@ extern "C" void fn_80184FC0(char* this_) {
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x23c) != 0) {
             for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && WN_S32(4) == fn_8023DE58(i)) {
-                    JGeometry::TVec3<f32> diff;
-                    diff.sub(*fn_8023E724(i), WN_VEC(0xc));
-                    if (diff.squared() < lbl_8053DF90) {
-                        fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
-                        WN_S32(0x230) = 2;
-                        break;
+                if (fn_8023F264(i)) {
+                    s32 room = WN_S32(4);
+                    if (room == fn_8023DE58(i)) {
+                        diff.sub(*fn_8023E724(i), WN_VEC(0xc));
+                        if (diff.squared() < lbl_8053DF90) {
+                            fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
+                            WN_S32(0x230) = 2;
+                            break;
+                        }
                     }
                 }
             }
@@ -444,18 +456,15 @@ extern "C" void fn_80184FC0(char* this_) {
         WN_S32(0x230) = 3;
         break;
     case 3: {
-        f32 dx;
-        f32 dy;
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
         }
-        if (WN_F32(0x14) <= lbl_8053DF44) {
-            WN_F32(0x14) = lbl_8053DF44;
-            WN_F32(0x44) = lbl_8053DF44;
+        if (WN_F32(0x14) <= 0.0f) {
+            WN_F32(0x14) = 0.0f;
+            WN_F32(0x44) = 0.0f;
         }
-        dy = WN_F32(0x10) - WN_F32(0x388);
-        dx = WN_F32(0xc) - WN_F32(0x384);
-        if (wnwnSqrt(dx * dx + dy * dy) < lbl_8053DFA0) {
+        WnwnVec2 d(WN_F32(0xc) - WN_F32(0x384), WN_F32(0x10) - WN_F32(0x388));
+        if (wnwnSqrt(d.x * d.x + d.y * d.y) < lbl_8053DFA0) {
             break;
         }
         WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
@@ -467,9 +476,12 @@ extern "C" void fn_80184FC0(char* this_) {
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
         }
-        if (WN_F32(0x14) <= lbl_8053DF44) {
-            WN_F32(0x14) = lbl_8053DF44;
-            WN_F32(0x44) = lbl_8053DF44;
+        {
+            f32 zero = lbl_8053DF44;
+            if (WN_F32(0x14) <= zero) {
+                WN_F32(0x14) = zero;
+                WN_F32(0x44) = zero;
+            }
         }
         if (WN_S32(0x238) != 0) {
             break;
@@ -480,7 +492,7 @@ extern "C" void fn_80184FC0(char* this_) {
     case 5: {
         f32 dx = WN_F32(0xc) - WN_F32(0x384);
         f32 dy = WN_F32(0x10) - WN_F32(0x388);
-        *(s16*)(this_ + 0x272) = (s16)(lbl_8053DF84 * JMath::atanTable_.atan2_(-dx, -dy));
+        *(s16*)(this_ + 0x272) = (s16)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053DF84);
         WN_F32(0x288) = JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
         WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
         WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
@@ -491,42 +503,42 @@ extern "C" void fn_80184FC0(char* this_) {
             WN_F32(0x14) = lbl_8053DF44;
             WN_F32(0x44) = lbl_8053DF8C;
         }
-        if (wnwnSqrt(dx * dx + dy * dy) >= lbl_8053DFA4) {
-            break;
+        if (wnwnSqrt(dx * dx + dy * dy) < lbl_8053DFA4) {
+            WN_S32(0x240) = (s32)(lbl_8053DFA8 * lbl_8053AAF8->getRandom()) + 20;
+            WN_S32(0x230) = 0;
         }
-        WN_S32(0x240) = (s32)(lbl_8053DFA8 * lbl_8053AAF8->rnd.get_ufloat_1()) + 20;
-        WN_S32(0x230) = 0;
         break;
     }
     case 6: {
         f32 dx = WN_F32(0xc) - WN_F32(0x384);
         f32 dy = WN_F32(0x10) - WN_F32(0x388);
-        *(s16*)(this_ + 0x272) = (s16)(lbl_8053DF84 * JMath::atanTable_.atan2_(-dx, -dy));
+        *(s16*)(this_ + 0x272) = (s16)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053DF84);
         WN_S32(0x98) = ClassifyBamAngleToQuadrant(WN_U16(0x272));
         WN_F32(0x288) = lbl_8053DFAC * JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
         WN_F32(0x28c) = lbl_8053DFAC * JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
-        if (wnwnSqrt(dx * dx + dy * dy) >= lbl_8053DFB0) {
-            break;
+        if (wnwnSqrt(dx * dx + dy * dy) < lbl_8053DFB0) {
+            WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
+            WN_S32(0x230) = 7;
         }
-        WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
-        WN_S32(0x230) = 7;
         break;
     }
     case 7:
         if (WN_S32(0x248) == 0 && fn_80138A30(lbl_8053AAF8) > 1) {
             for (i = 0; i < 4; i++) {
-                if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i) && WN_S32(4) == fn_8023DE58(i)) {
-                    JGeometry::TVec3<f32> diff;
-                    diff.sub(*fn_8023E724(i), WN_VEC(0xc));
-                    if (diff.squared() < lbl_8053DFB4) {
-                        WN_S32(0x254) = i;
-                        WN_S32(0x238) = 0;
-                        WN_S32(0x25c) = 0;
-                        WN_S32(0x23c) = 0;
-                        WN_S32(0x258) = 0;
-                        WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
-                        WN_S32(0x230) = 8;
-                        return;
+                if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i)) {
+                    s32 room = WN_S32(4);
+                    if (room == fn_8023DE58(i)) {
+                        diff.sub(*fn_8023E724(i), WN_VEC(0xc));
+                        if (diff.squared() < lbl_8053DFB4) {
+                            WN_S32(0x254) = i;
+                            WN_S32(0x238) = 0;
+                            WN_S32(0x25c) = 0;
+                            WN_S32(0x23c) = 0;
+                            WN_S32(0x258) = 0;
+                            WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->getRandom()) + 50;
+                            WN_S32(0x230) = 8;
+                            return;
+                        }
                     }
                 }
             }
@@ -537,18 +549,22 @@ extern "C" void fn_80184FC0(char* this_) {
             s32 found;
             WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
             id = WN_S32(0x254);
-            if (id >= 0 && WN_S32(4) == *(s32*)(fn_801F666C(fn_801F856C(), id) + 4)) {
-                WN_S32(0x258) = 1;
-                WN_S32(0x25c) = 0;
-                WN_S32(0x238) = 0;
-                WN_S32(0x23c) = 0;
-                WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
-                WN_S32(0x230) = 8;
-                return;
+            if (id >= 0) {
+                char* a = fn_801F666C(fn_801F856C(), id);
+                if (WN_S32(4) == *(s32*)(a + 4)) {
+                    WN_S32(0x258) = 1;
+                    WN_S32(0x25c) = 0;
+                    WN_S32(0x238) = 0;
+                    WN_S32(0x23c) = 0;
+                    WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->getRandom()) + 50;
+                    WN_S32(0x230) = 8;
+                    return;
+                }
             }
             count = ((WnwnActorList*)fn_801F856C())->count;
+            i = 0;
             found = 0;
-            for (i = 0; i < count; i++) {
+            for (; i < count; i++) {
                 char* a = ((WnwnActorList*)fn_801F856C())->actors[i];
                 if (a != 0 && *(s32*)(a + 4) == WN_S32(4) && (u8)a[0x1a8] == 1) {
                     found = 1;
@@ -572,15 +588,15 @@ extern "C" void fn_80184FC0(char* this_) {
             WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
         } else if (WN_S32(0x238) == 0 && WN_S32(0x23c) == 0) {
             fn_801F0E34(this_, 0x400b0, 0);
-            WN_S32(0x23c) = (s32)(lbl_8053DF54 * lbl_8053AAF8->rnd.get_ufloat_1()) + 10;
+            WN_S32(0x23c) = (s32)(lbl_8053DF54 * lbl_8053AAF8->getRandom()) + 10;
             WN_F32(0x288) = WN_F32(0x28c) = WN_F32(0x290) = lbl_8053DF44;
             WN_F32(0x3c) = WN_F32(0x40) = WN_F32(0x44) = lbl_8053DF44;
         }
         if (WN_S32(0x23c) == 1) {
-            WN_U16(0x272) += (s32)(lbl_8053DFB8 - lbl_8053DF88 * lbl_8053AAF8->rnd.get_ufloat_1());
+            WN_U16(0x272) += (s32)(lbl_8053DFB8 - lbl_8053DF88 * lbl_8053AAF8->getRandom());
             WN_F32(0x288) = JMath::sincosTable_.sinShort((s16)WN_U16(0x272));
             WN_F32(0x28c) = JMath::sincosTable_.cosShort((s16)WN_U16(0x272));
-            WN_S32(0x238) = (s32)(lbl_8053DF58 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
+            WN_S32(0x238) = (s32)(lbl_8053DF58 * lbl_8053AAF8->getRandom()) + 50;
         }
         if (dir != -1) {
             WN_S32(0x98) = dir;
@@ -596,7 +612,7 @@ extern "C" void fn_80184FC0(char* this_) {
                 if (a != 0 && *(s32*)(a + 0x108) > 0) {
                     f32 dx = WN_F32(0xc) - *(f32*)(a + 0xc);
                     f32 dy = WN_F32(0x10) - *(f32*)(a + 0x10);
-                    *(s16*)(this_ + 0x272) = (s16)(lbl_8053DF84 * JMath::atanTable_.atan2_(-dx, -dy));
+                    *(s16*)(this_ + 0x272) = (s16)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053DF84);
                     dir = ClassifyBamAngleToQuadrant(WN_U16(0x272));
                 }
             }
@@ -606,9 +622,12 @@ extern "C" void fn_80184FC0(char* this_) {
                 WN_S32(0x98) = dir;
             } else if (WN_S32(0x258) == 0) {
                 for (i = 0; i < 4; i++) {
-                    if (i != WN_S32(0x260) && fn_8023F264(i) && WN_S32(4) == fn_8023DE58(i)) {
-                        WN_S32(0x238) = 0;
-                        WN_S32(0x254) = i;
+                    if (i != WN_S32(0x260) && fn_8023F264(i)) {
+                        s32 room = WN_S32(4);
+                        if (room == fn_8023DE58(i)) {
+                            WN_S32(0x238) = 0;
+                            WN_S32(0x254) = i;
+                        }
                     }
                 }
             } else {
@@ -621,19 +640,18 @@ extern "C" void fn_80184FC0(char* this_) {
         }
         WN_S32(0x238) = 0;
         WN_S32(0x23c) = 0;
-        WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->rnd.get_ufloat_1()) + 50;
+        WN_S32(0x240) = (s32)(lbl_8053DF58 * lbl_8053AAF8->getRandom()) + 50;
         WN_S32(0x248) = 100;
         WN_S32(0x230) = 7;
         break;
-    case 9: {
-        WnwnVec2 c;
+    case 9:
         bx0 += px;
         bx1 += px;
         by0 += py;
         by1 += py;
-        c.x = lbl_8053DF4C * (bx0 - bx1) + bx1;
-        c.y = lbl_8053DF4C * (by0 - by1) + by1;
-        if (((u16)fn_802265FC(&c, WN_S32(4)) == 0xc || fn_801F6758(this_ + 0xc, WN_S32(4), lbl_8053DFBC)) &&
+        c9.x = lbl_8053DF4C * (bx0 - bx1) + bx1;
+        c9.y = lbl_8053DF4C * (by0 - by1) + by1;
+        if (((u16)fn_802265FC(&c9, WN_S32(4)) == 0xc || fn_801F6758(&w->pos, WN_S32(4), lbl_8053DFBC)) &&
             WN_S32(0x258) == 0) {
             WN_S32(0x258) = 1;
             WN_S32(0x238) = 100;
@@ -661,11 +679,10 @@ extern "C" void fn_80184FC0(char* this_) {
                 }
             }
         }
-        if (WN_S32(0x258) == 2 && fn_801F6758(this_ + 0xc, WN_S32(4), lbl_8053DFB0)) {
+        if (WN_S32(0x258) == 2 && fn_801F6758(&w->pos, WN_S32(4), lbl_8053DFB0)) {
             this_[0x11c] = 0;
         }
         break;
-    }
     }
 
     if ((WN_S32(0x230) == 1 || WN_S32(0x230) == 5 || WN_S32(0x230) == 6 || WN_S32(0x230) == 7 ||
@@ -681,14 +698,13 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x230) == 6 || WN_S32(0x230) == 7 || WN_S32(0x230) == 8 || WN_S32(0x230) == 9) {
-        f32 zero = lbl_8053DF44;
         fn_801F2B20(this_, 0);
         if (WN_F32(0x14) > lbl_8053DF44) {
             WN_F32(0x44) -= lbl_8053DF40;
         }
-        if (WN_F32(0x14) <= zero) {
-            WN_F32(0x14) = zero;
-            if ((WN_F32(0x3c) != zero || WN_F32(0x40) != zero) && WN_S32(0x23c) == 0) {
+        if (WN_F32(0x14) <= lbl_8053DF44) {
+            WN_F32(0x14) = lbl_8053DF44;
+            if ((WN_F32(0x3c) != lbl_8053DF44 || WN_F32(0x40) != lbl_8053DF44) && WN_S32(0x23c) == 0) {
                 if (WN_S32(0x230) == 7) {
                     WN_F32(0x44) = lbl_8053DF8C;
                 } else {
@@ -698,7 +714,7 @@ extern "C" void fn_80184FC0(char* this_) {
             }
         }
         if (WN_S32(0x244) == 0) {
-            if (!(WN_S32(0x230) == 7 && WN_F32(0x3c) == zero && WN_F32(0x40) == zero)) {
+            if (!(WN_S32(0x230) == 7 && WN_F32(0x3c) == lbl_8053DF44 && WN_F32(0x40) == lbl_8053DF44)) {
                 w->trail2[9].x = w->pos.x;
                 w->trail2[9].y = w->pos.y;
             }
@@ -706,7 +722,7 @@ extern "C" void fn_80184FC0(char* this_) {
         w->trail2[9].z = w->pos.z;
         for (i = 1; i < 9; i++) {
             if (WN_S32(0x244) == 0) {
-                if (!(WN_S32(0x230) == 7 && WN_F32(0x3c) == zero && WN_F32(0x40) == zero)) {
+                if (!(WN_S32(0x230) == 7 && WN_F32(0x3c) == lbl_8053DF44 && WN_F32(0x40) == lbl_8053DF44)) {
                     w->trail2[i].x = w->trail2[i + 1].x;
                     w->trail2[i].y = w->trail2[i + 1].y;
                 }
@@ -727,30 +743,34 @@ extern "C" void fn_80184FC0(char* this_) {
     }
 
     if (WN_S32(0x230) == 3 || WN_S32(0x230) == 4 || WN_S32(0x230) == 5) {
-        WN_VEC(0x300) = WN_VEC(0xc);
-        WN_VEC(0x378) = WN_VEC(0xc);
+        w->trail[9].x = w->pos.x;
+        w->trail[9].y = w->pos.y;
+        w->trail[9].z = w->pos.z;
+        w->trail2[9].x = w->pos.x;
+        w->trail2[9].y = w->pos.y;
+        w->trail2[9].z = w->pos.z;
     }
 
     if (WN_S32(0x260) < 0) {
-        for (i = 0; i < 9; i++) {
-            w->trail2[i].x = w->trail2[i + 1].x;
-            w->trail2[i].y = w->trail2[i + 1].y;
-            w->trail2[i].z = w->trail2[i + 1].z;
+        for (s32 k = 0; k < 9; k++) {
+            w->trail2[k].x = w->trail2[k + 1].x;
+            w->trail2[k].y = w->trail2[k + 1].y;
+            w->trail2[k].z = w->trail2[k + 1].z;
         }
-        for (i = 1; i < 9; i++) {
-            f32 dx = w->trail[i - 1].x - w->trail2[i + 1].x;
-            f32 dy = w->trail[i - 1].y - w->trail2[i + 1].y;
-            s16 ang = (s16)(lbl_8053DF84 * JMath::atanTable_.atan2_(-dx, -dy));
-            f32 tx = WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[i - 1].x;
+        for (j = 1; j < 9; j++) {
+            f32 dx = w->trail[j - 1].x - w->trail2[j + 1].x;
+            f32 dy = w->trail[j - 1].y - w->trail2[j + 1].y;
+            s16 ang = (s16)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053DF84);
+            f32 tx = WN_F32(0x26c) * JMath::sincosTable_.sinShort(ang) + w->trail[j - 1].x;
             f32 ty;
-            if ((f32)__fabs(w->trail[i].x - tx) >= lbl_8053DF94) {
-                fn_801F71A4(&w->trail[i].x, tx, lbl_8053DF4C, lbl_8053DF54);
+            if ((f32)__fabs(w->trail[j].x - tx) >= lbl_8053DF94) {
+                fn_801F71A4(&w->trail[j].x, tx, lbl_8053DF4C, lbl_8053DF54);
             }
-            ty = WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[i - 1].y;
-            if ((f32)__fabs(w->trail[i].y - ty) >= lbl_8053DF94) {
-                fn_801F71A4(&w->trail[i].y, ty, lbl_8053DF4C, lbl_8053DF54);
+            ty = WN_F32(0x26c) * JMath::sincosTable_.cosShort(ang) + w->trail[j - 1].y;
+            if ((f32)__fabs(w->trail[j].y - ty) >= lbl_8053DF94) {
+                fn_801F71A4(&w->trail[j].y, ty, lbl_8053DF4C, lbl_8053DF54);
             }
-            w->trail[i].z = w->trail2[i + 1].z * (lbl_8053DFC4 * (f32)i);
+            w->trail[j].z = w->trail2[j + 1].z * (lbl_8053DFC4 * (f32)j);
         }
     }
 
