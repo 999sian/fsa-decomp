@@ -1,7 +1,9 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80184D64-80187144 (WNWN). Remaining functions are not yet decompiled.
 #include "types.h"
+#include <math.h>
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JMath/JMath.h"
 
 extern const f32 lbl_8053DF40;
 extern const f32 lbl_8053DF44;
