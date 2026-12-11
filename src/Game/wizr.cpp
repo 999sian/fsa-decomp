@@ -113,6 +113,22 @@ extern "C" s32 fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b,
 
 struct WizrHitDesc { s32 w[7]; };
 
+static inline s32 wizrKind(char* this_) { return *(u16*)(this_ + 0x94); }
+
+static inline void wizrKillEmitter(char* emitter) {
+    *(u32*)(emitter + 0xf4) |= 1;
+    *(s32*)(emitter + 0x24) = 1;
+}
+
+static inline void wizrKillEmitters(char* this_) {
+    if (*(char**)(this_ + 0x300) != 0) {
+        wizrKillEmitter(*(char**)(this_ + 0x300));
+    }
+    if (*(char**)(this_ + 0x304) != 0) {
+        wizrKillEmitter(*(char**)(this_ + 0x304));
+    }
+}
+
 extern "C" void fn_8030C210(void* a, void* pos);
 extern "C" s32 fn_801F3D94(char* a, s32 b);
 extern "C" u8 fn_801F2618(char* a, s32 b, s32 c);
