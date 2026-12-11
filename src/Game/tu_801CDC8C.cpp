@@ -375,14 +375,11 @@ extern "C" u16 fn_802265FC(f32* pos, s32 room);
 extern "C" void fn_801CE800(u8* this_) {
     f32 pos[2];
     f32 out[2];
-    {
-        f32 zero = lbl_8053EFC4;
-        if (!(*(f32*)(this_ + 0x88) - *(f32*)(this_ + 0x80) > zero)) {
-            return;
-        }
-        if (!(*(f32*)(this_ + 0x8c) - *(f32*)(this_ + 0x84) > zero)) {
-            return;
-        }
+    if (!(*(f32*)(this_ + 0x88) - *(f32*)(this_ + 0x80) > 0.0f)) {
+        return;
+    }
+    if (!(*(f32*)(this_ + 0x8c) - *(f32*)(this_ + 0x84) > 0.0f)) {
+        return;
     }
     f32 y = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14);
     pos[0] = *(f32*)(this_ + 0xc);
