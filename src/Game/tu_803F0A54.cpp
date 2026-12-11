@@ -2821,6 +2821,33 @@ extern "C" void* fn_803FC904(u8* param_1, s16 param_2) {
     return param_1;
 }
 
+#include "dolphin/os/OSFastCast.h"
+struct Tu803FCBC4Obj {
+    u8 _00[0x25f];
+    u8 panelAlpha[20];
+    u8 rowAlpha[3][6];
+    u8 itemAlpha[24];
+    u8 miscAlpha[18];
+    u8 frameAlpha[11];
+    u8 headAlpha[10];
+    u8 bodyAlpha[42];
+    u8 playerAlpha[4][9];
+    u8 ruleAlpha[20];
+    u8 ruleRowAlpha[3][5];
+    u8 rulePartAlpha[26];
+};
+extern "C" u8* lbl_8053AD78;
+extern "C" u8 lbl_804AF86C[];
+extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
+extern "C" void fn_80402F04(void* self, void* pane);
+extern "C" void fn_804372C4(void* self);
+extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
+extern "C" void fn_80440D78(void* p, void* r);
+extern "C" void fn_80440CE4(void* p, void* r);
+static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154); }
+static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
+#define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
+#define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
 extern "C" void fn_803FCBC4(u8* p) {
     u8* base = (u8*)lbl_80478A60;
     *(s32*)(p + 0x1a4) = 0;
