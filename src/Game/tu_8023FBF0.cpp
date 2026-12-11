@@ -1193,8 +1193,8 @@ bool fn_80240B84(char* p) {
             if (getMode(p) == 4) {
                 s32 c;
                 s32 i;
+                int n;
                 s32 v;
-                s32 n;
                 s32 linked;
                 if (S32(p, 0xd60) >= 0) {
                     v = fn_80234004(S32(p, 0xd60));
@@ -2909,11 +2909,10 @@ inline s32 getMode2R(char* p, s32& me) {
 }
 #pragma opt_lifetimes off
 BOOL fn_8024DA64(char* p, s32 anim, u8 flag) {
-    s32 me;
     if (S32(p, 0x1240) != 0) {
         return 0;
     }
-    if (anim == 0xe8 && getMode2R(p, me) == 4) {
+    if (anim == 0xe8 && getMode2(p) == 4) {
         s32 v = linkIdx(p);
         if (v != linkRank2(p)) {
             S16(p, 0x450) = 0x1c5;
@@ -5814,10 +5813,13 @@ extern "C" void __ct__Q29JGeometry8TVec3_f_Fv();
 extern "C" void fn_8018E890(void);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void fn_8030BDF8(void);
+struct PlayerTest2C0 { PlayerTest2C0(); u8 pad[0x2c0]; };
+struct PlayerTestC0 { PlayerTestC0(void* p); u8 pad[0xc0]; };
 extern "C" void fn_8026F9E8(void* o, void* p);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" char __vt__19JPAParticleCallBack[];
 extern "C" char __vt__18JPAEmitterCallBack[];
+#pragma opt_lifetimes off
 extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
     void* obj;
     PTR(p, 0x0) = lbl_804A6F38;
@@ -5877,7 +5879,7 @@ extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
     U8(p, 0xcac) = 0;
     return p;
 }
-
+#pragma opt_lifetimes reset
 } // extern "C"
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
