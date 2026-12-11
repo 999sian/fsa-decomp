@@ -574,13 +574,14 @@ extern "C" void* fn_8043711C(char* this_, s16 how) {
 		DispatchSlot2(p + 0x10);
 		DispatchSlot2(p + 0x14);
 		DispatchSlot2(p + 0x18);
-		char* q = p;
 		for (s32 i = 0; i < 6; i++) {
-			if (*(DtorSlot2**)(q + 0x1c) != 0) {
-				(*(DtorSlot2**)(q + 0x1c))->destroy(1);
+			DtorSlot2* obj = *(DtorSlot2**)(p + 0x1c + i * 4);
+			if (obj != 0) {
+				if (obj != 0) {
+					obj->destroy(1);
+				}
+				*(DtorSlot2**)(p + 0x1c + i * 4) = 0;
 			}
-			*(void**)(q + 0x1c) = 0;
-			q += 4;
 		}
 		DispatchSlot2(p + 0x34);
 		if (h > 0) {
