@@ -235,21 +235,18 @@ extern "C" f32* fn_8023E724(void* a);
 extern "C" void fn_801CE32C(void);
 extern f32 lbl_8053F860;
 extern "C" void fn_80204DAC(void* this_) {
-    f32 zero;
     char* p = (char*)this_;
     if (*(s32*)(p + 0x248) == 3) {
         if (*(u8*)(p + 0xc4) != 0) {
             *(void**)(p + 0x98) = fn_80230CFC(*(void**)(p + 0xc8));
             *(s16*)(p + 0x33c) = fn_801F6874(*(void**)(p + 0x98));
             TzokVec3* src = (TzokVec3*)fn_8023E7B0(*(void**)(p + 0xc8));
-            f32 x = src->x;
-            zero = lbl_8053F860;
-            *(f32*)(p + 0xc) = x;
+            *(f32*)(p + 0xc) = src->x;
             *(f32*)(p + 0x10) = src->y;
             *(f32*)(p + 0x14) = src->z;
-            *(f32*)(p + 0x3c) = zero;
-            *(f32*)(p + 0x40) = zero;
-            *(f32*)(p + 0x44) = zero;
+            *(f32*)(p + 0x3c) = 0.0f;
+            *(f32*)(p + 0x40) = 0.0f;
+            *(f32*)(p + 0x44) = 0.0f;
             if (*(s32*)(p + 4) != fn_8023DE58(*(void**)(p + 0xc8))) {
                 *(s32*)(p + 4) = fn_8023DE58(*(void**)(p + 0xc8));
                 *(s32*)(p + 0x2a8) = 0;
