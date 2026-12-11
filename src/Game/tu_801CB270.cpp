@@ -379,6 +379,23 @@ static inline f32 safeSqrt(f32 x) {
     return x * y;
 }
 
+static inline f32 clampf(f32 v, f32 lo, f32 hi) {
+    if (v > hi) {
+        v = hi;
+    } else if (v < lo) {
+        v = lo;
+    }
+    return v;
+}
+
+static inline bool equals2(const f32* a, const f32* b) {
+    bool eq = false;
+    if (a[0] == b[0] && a[1] == b[1]) {
+        eq = true;
+    }
+    return eq;
+}
+
 static inline void lerpTo(f32* from, f32 to, f32 t) {
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
@@ -386,9 +403,9 @@ static inline void lerpTo(f32* from, f32 to, f32 t) {
     *from = *from + t * (to - *from);
 }
 
-extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
+extern "C" u32 fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) {
     f32 f;
-    f32 sq;
+    f32 len;
 
     if (t > lbl_8053EF60) {
         t = lbl_8053EF60;
@@ -399,18 +416,10 @@ extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
     d[0] = b[0] - a[0];
     d[1] = b[1] - a[1];
     f32* p = d;
-    f32 xx = p[0] * p[0];
-    f32 yy = p[1] * p[1];
-    sq = xx + yy;
-    if (sq <= lbl_8053EF7C) {
-    } else {
-        f32 y = (f32)__frsqrte(sq);
-        y = (lbl_8053EF8C * y) * (lbl_8053EF90 - sq * (y * y));
-        sq = sq * y;
-    }
-    if (sq > lbl_8053EF7C) {
-        if (sq * t < maxStep) {
-            f = lbl_8053EF60 / sq;
+    len = safeSqrt(p[0] * p[0] + p[1] * p[1]);
+    if (len > lbl_8053EF7C) {
+        if (len * t < maxStep) {
+            f = lbl_8053EF60 / len;
             f = maxStep * f;
             if (f > lbl_8053EF60) {
                 f = lbl_8053EF60;
@@ -418,8 +427,8 @@ extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
                 f = t;
             }
             t = f;
-        } else if (sq * t > limit) {
-            f = lbl_8053EF60 / sq;
+        } else if (len * t > limit) {
+            f = lbl_8053EF60 / len;
             f = limit * f;
             if (f > t) {
                 f = t;
@@ -429,17 +438,8 @@ extern "C" u32 fn_801CD754(f32* a, f32* b, f32 t, f32 maxStep, f32 limit) {
             t = f;
         }
     }
-    {
-        f32 k = t;
-        if (k > lbl_8053EF60) {
-            k = lbl_8053EF60;
-        }
-        a[0] = a[0] + k * (b[0] - a[0]);
-        if (t > lbl_8053EF60) {
-            t = lbl_8053EF60;
-        }
-        a[1] = a[1] + t * (b[1] - a[1]);
-    }
+    lerpTo(&a[0], b[0], t);
+    lerpTo(&a[1], b[1], t);
     {
         bool eq = false;
         if (a[0] == b[0] && a[1] == b[1]) {
