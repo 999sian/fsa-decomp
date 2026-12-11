@@ -63,6 +63,29 @@ struct EnemyVirt {
     virtual u8 v11();
 };
 
+// True when the position is outside the room by more than `margin`.
+static inline u8 enemyOutside(f32 margin, void* pos, s32 room) {
+    return fn_801F6758(pos, room, margin);
+}
+
+// True for the kinds that go after a player once they are thrown.
+static inline bool enemyChasesWhenThrown(char* this_) {
+    switch (*(s32*)(this_ + 0x290)) {
+    case 2:
+    case 3:
+    case 8:
+        return true;
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        return false;
+    }
+    return false;
+}
+
 // True when the given player stands in `room`.
 static inline bool enemyPlayerInRoom(s32 room, s32 player) {
     return room == fn_8023DE58(player);
@@ -277,6 +300,13 @@ extern "C" void fn_8032F96C(char* this_) {
     JGeometry::TVec3<f32>* vel = (JGeometry::TVec3<f32>*)(this_ + 0x3c);
     JGeometry::TVec3<f32>* acc = (JGeometry::TVec3<f32>*)(this_ + 0x2b8);
     JGeometry::TVec3<f32>* home = (JGeometry::TVec3<f32>*)(this_ + 0x2d0);
+    f32 dist;
+    s32 quad;
+    s32 who;
+    u16 ang;
+    s32 hit;
+    s32 bestA;
+    s32 bestB;
 
     if (*(s32*)(this_ + 0x230) == 2) {
         if (fn_8022F9E4(*(s32*)(this_ + 0x25c), *(s32*)(this_ + 0x198), 0, 0) == 1) {
@@ -285,19 +315,19 @@ extern "C" void fn_8032F96C(char* this_) {
         return;
     }
     if (*(u8*)(this_ + 0x2a7) == 1) {
-        if ((*(u8 (**)(char*))(*(char**)this_ + 0x34))(this_) == 1) {
+        if (((EnemyVirt*)this_)->v11() == 1) {
             *(u8*)(this_ + 0x2a7) = 0;
         }
         return;
     }
 
-    s32 quad = -1;
-    s32 hit = 0;
-    f32 dist = 0.0f;
-    s32 bestA = -1;
-    s32 bestB = -1;
-    u16 ang = 0;
-    s32 who = -1;
+    quad = -1;
+    hit = 0;
+    dist = lbl_80541E9C;
+    bestA = -1;
+    bestB = -1;
+    ang = 0;
+    who = -1;
 
     *(s32*)(this_ + 0x26c) += 1;
     *(s32*)(this_ + 0x108) = 1000;
@@ -332,8 +362,10 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x23c) != 0) {
             if (*(s32*)(this_ + 0x23c) < 10 && fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 5)) {
                 if (lbl_80541E9C != vel->x) {
-                    acc->y = lbl_80541EC8;
-                    acc->z = lbl_80541ECC;
+                    f32 y = lbl_80541EC8;
+                    f32 z = lbl_80541ECC;
+                    acc->y = y;
+                    acc->z = z;
                 } else if (lbl_80541E9C != vel->y) {
                     if ((s32)(lbl_80541ED0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) != 0) {
                         acc->x = lbl_80541ECC;
@@ -342,10 +374,10 @@ extern "C" void fn_8032F96C(char* this_) {
                     }
                     acc->z = lbl_80541ECC;
                 }
-                ((JGeometry::TVec3<f32>*)(this_ + 0x2c4))->set(*acc);
-                acc->zero();
-                vel->zero();
-                home->set(pos->x, pos->y, pos->z);
+                *(JGeometry::TVec3<f32>*)(this_ + 0x2c4) = *acc;
+                acc->x = acc->y = acc->z = lbl_80541E9C;
+                vel->x = vel->y = vel->z = lbl_80541E9C;
+                home->set(*pos);
                 *(s32*)(this_ + 0x23c) = 0x14;
                 if (*(s32*)(this_ + 0x290) != 6) {
                     *(s32*)(this_ + 0x290) = 0xffff;
@@ -355,7 +387,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
             } else if (landed) {
                 *(s32*)(this_ + 0x23c) = 0;
-                home->set(pos->x, pos->y, pos->z);
+                home->set(*pos);
                 acc->x = lbl_80541E9C;
                 acc->y = lbl_80541E9C;
                 acc->z = lbl_80541E9C;
@@ -370,14 +402,16 @@ extern "C" void fn_8032F96C(char* this_) {
                 acc->y = lbl_80541E9C;
                 acc->z = lbl_80541E9C;
                 if (*(u8*)(this_ + 0x2a5) == 0) {
-                    home->set(pos->x, pos->y, pos->z);
+                    home->set(*pos);
                     *(u8*)(this_ + 0x2a5) = 1;
                 }
                 if (*(s32*)(this_ + 0x258) == 0) {
-                    f32 dy = pos->y - home->y;
-                    f32 dx = pos->x - home->x;
+                    f32 dx;
+                    f32 dy;
+                    dy = pos->y - home->y;
+                    dx = pos->x - home->x;
                     if (fn_80154378(dx * dx + dy * dy) > lbl_80541ED8 && *(s32*)(this_ + 0x290) == 0) {
-                        ang = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_80541EB8);
+                        ang = enemyAngle(-dx, -dy);
                     } else {
                         ang = (s32)(lbl_80541EDC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)));
                     }
@@ -404,7 +438,7 @@ extern "C" void fn_8032F96C(char* this_) {
             }
             if (pos->z <= lbl_80541E9C) {
                 pos->z = lbl_80541E9C;
-                home->set(pos->x, pos->y, pos->z);
+                home->set(*pos);
                 *(s32*)(this_ + 0xb8) = 2;
                 fn_803319B8(this_);
                 if (*(s32*)(this_ + 0x258) == 0) {
@@ -446,7 +480,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x268) = 10;
                 *(s32*)(this_ + 0x230) = 0;
                 fn_803319B8(this_);
-                home->set(pos->x, pos->y, pos->z);
+                home->set(*pos);
             }
         } else {
             if (*(s32*)(this_ + 0x238) == 0) {
@@ -454,13 +488,14 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x238) = 2;
                 fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &quad, &d, 0, 0, 0);
                 if (quad < 0 || *(s32*)(this_ + 0x174) > 0 || d > lbl_80541EE0) {
-                    ang = (s32)(JMath::atanTable_.atan2_(-(pos->x - home->x), -(pos->y - home->y)) * lbl_80541EB8);
+                    ang = enemyAngle(-(pos->x - home->x), -(pos->y - home->y));
                 }
                 ang += 0x8000;
                 if (landed == 1) {
                     s32 dir;
                     if (*(s32*)(this_ + 0x2ac) == 0) {
-                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) > lbl_80541EE4) {
+                        f32 half = lbl_80541EE4;
+                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) > half) {
                             dir = 1;
                         } else {
                             dir = -1;
@@ -552,15 +587,15 @@ extern "C" void fn_8032F96C(char* this_) {
     case 3:
         if (*(u8*)(this_ + 0xc4) == 0) {
             switch (*(s32*)(this_ + 0x290)) {
+            default:
             case 0:
             case 1:
             case 4:
             case 5:
             case 6:
-            case 7:
-            default: {
+            case 7: {
                 *(s32*)(this_ + 0x23c) = 0x12;
-                acc->set(vel->x, vel->y, vel->z);
+                acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
                 if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 1) {
                     pos->y -= pos->z;
@@ -608,8 +643,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x25c) = *(s32*)(this_ + 0xc8);
             }
             *(s32*)(this_ + 0x98) = fn_80230CFC(*(s32*)(this_ + 0xc8));
-            f32* src = fn_8023E7B0(*(s32*)(this_ + 0xc8));
-            pos->set(src[0], src[1], src[2]);
+            pos->set(*(JGeometry::TVec3<f32>*)fn_8023E7B0(*(s32*)(this_ + 0xc8)));
             *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0xc8));
             *(u8*)(this_ + 0x288) = fn_8023BCD4(*(s32*)(this_ + 0xc8));
         }
@@ -643,16 +677,16 @@ extern "C" void fn_8032F96C(char* this_) {
                 if (who != *(u16*)(this_ + 0x94)) {
                     if (*(s32*)(this_ + 0x25c) == fn_8022F340(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
                         (fn_8023DE58(*(u16*)(this_ + 0x94)) >= 8 &&
-                         *(s32*)(this_ + 8) != fn_8023DE58(*(u16*)(this_ + 0x94)))) {
+                         !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                         quad = -1;
                     } else {
-                        *(u16*)(this_ + 0x29e) = (s32)(JMath::atanTable_.atan2_(-pos->x, -pos->y) * lbl_80541EB8);
+                        *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                         quad = -1;
                         dist = lbl_80541EF8;
                     }
                 }
             } else {
-                *(u16*)(this_ + 0x29e) = (s32)(JMath::atanTable_.atan2_(-pos->x, -pos->y) * lbl_80541EB8);
+                *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                 quad = -1;
                 dist = lbl_80541EF8;
             }
@@ -672,19 +706,18 @@ extern "C" void fn_8032F96C(char* this_) {
             if (who != *(u16*)(this_ + 0x94)) {
                 if (*(s32*)(this_ + 0x25c) == fn_8022F3DC(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
                     (fn_8023DE58(*(u16*)(this_ + 0x94)) >= 8 &&
-                     *(s32*)(this_ + 8) != fn_8023DE58(*(u16*)(this_ + 0x94)))) {
+                     !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                     quad = -1;
                 } else {
-                    *(u16*)(this_ + 0x29e) = (s32)(JMath::atanTable_.atan2_(-pos->x, -pos->y) * lbl_80541EB8);
+                    *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                     quad = -1;
                     dist = lbl_80541EF8;
                 }
             }
         }
-        if (fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), lbl_80541E9C)) {
+        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541E9C)) {
             if (*(u16*)(this_ + 0x94) <= 3) {
-                s32 room = *(s32*)(this_ + 4);
-                if (room != fn_8023DE58(*(u16*)(this_ + 0x94))) {
+                if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
                     if (fn_8023DE58(*(u16*)(this_ + 0x94)) < 8) {
                         *(s32*)(this_ + 4) = fn_8023DE58(*(u16*)(this_ + 0x94));
                         s32 q = fn_8023DE58(*(u16*)(this_ + 0x94));
@@ -694,7 +727,7 @@ extern "C" void fn_8032F96C(char* this_) {
                         else box = (f32*)(m + 0xdc);
                         pos->x = box[0];
                         pos->y = box[1];
-                        vel->zero();
+                        vel->x = vel->y = vel->z = lbl_80541E9C;
                         *(s32*)(this_ + 0x238) = 1;
                         *(u16*)(this_ + 0x29c) = 0;
                         *(u16*)(this_ + 0x29e) = 0;
@@ -707,17 +740,19 @@ extern "C" void fn_8032F96C(char* this_) {
             }
         }
         if (*(s32*)(this_ + 0x238) == 0) {
-            if (quad >= 0 && *(u16*)(this_ + 0x94) <= 3) {
-                s32 room = *(s32*)(this_ + 4);
-                if (room == fn_8023DE58(*(u16*)(this_ + 0x94))) {
-                    fn_801F714C(this_ + 0x29c, *(u16*)(this_ + 0x29e), 1, 0x1000);
-                }
+            if (quad >= 0 && *(u16*)(this_ + 0x94) <= 3 &&
+                enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
+                fn_801F714C(this_ + 0x29c, *(u16*)(this_ + 0x29e), 1, 0x1000);
             }
-            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            f32 range = lbl_80541EFC;
+            *(s32*)(this_ + 0x238) = (s32)(range * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
         }
         *(s32*)(this_ + 0x23c) = 10000;
-        acc->x = lbl_80541ECC * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
-        acc->y = lbl_80541ECC * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
+        {
+            f32 speed = lbl_80541ECC;
+            acc->x = speed * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
+            acc->y = speed * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
+        }
         if (acc->x >= lbl_80541E9C) {
             *(s32*)(this_ + 0x98) = 0;
         } else {
@@ -798,35 +833,34 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x290) == 0xffff) {
             acc->z = acc->z + lbl_80541F00;
         }
-        if (fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), lbl_80541EEC) || landed) {
+        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541EEC) || landed) {
             *(u8*)(this_ + 0x11c) = 0;
         }
         break;
     case 9:
         if (*(s32*)(this_ + 0x238) == 0) {
-            s32 room = *(s32*)(this_ + 4);
-            if (room == fn_8023DE58(*(s32*)(this_ + 0x25c)) && fn_8023F264(*(s32*)(this_ + 0x25c)) &&
+            if (enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c)) && fn_8023F264(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022DCD8(*(s32*)(this_ + 0x25c)) && !fn_80236B50(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022D534(*(s32*)(this_ + 0x25c))) {
                 f32 dx = pos->x - ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[0];
                 f32 dy = pos->y - ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[1];
                 dist = fn_80154378(dx * dx + dy * dy);
-                *(u16*)(this_ + 0x29e) = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_80541EB8);
+                *(u16*)(this_ + 0x29e) = enemyAngle(-dx, -dy);
                 who = *(s32*)(this_ + 0x25c);
                 quad = ClassifyBamAngleToQuadrant(*(u16*)(this_ + 0x29e));
             } else {
                 quad = -1;
             }
-            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            f32 range = lbl_80541EFC;
+            *(s32*)(this_ + 0x238) = (s32)(range * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
             if (who != *(s32*)(this_ + 0x25c)) {
-                *(u16*)(this_ + 0x29e) = (s32)(JMath::atanTable_.atan2_(-pos->x, -pos->y) * lbl_80541EB8);
+                *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                 quad = 1;
                 dist = lbl_80541EF8;
             }
         }
-        if (fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), lbl_80541E9C)) {
-            s32 room = *(s32*)(this_ + 4);
-            if (room != fn_8023DE58(*(s32*)(this_ + 0x25c))) {
+        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541E9C)) {
+            if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c))) {
                 *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0x25c));
                 s32 q = fn_8023DE58(*(s32*)(this_ + 0x25c));
                 char* m = (char*)fn_802D6A9C();
@@ -835,7 +869,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 else box = (f32*)(m + 0xdc);
                 pos->x = box[0];
                 pos->y = box[1];
-                vel->zero();
+                vel->x = vel->y = vel->z = lbl_80541E9C;
                 *(s32*)(this_ + 0x238) = 1;
                 *(u16*)(this_ + 0x29c) = 0;
                 *(u16*)(this_ + 0x29e) = 0;
@@ -848,8 +882,9 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         *(s32*)(this_ + 0x23c) = 10000;
         if (*(s32*)(this_ + 0x244) == 0) {
-            acc->x = lbl_80541ECC * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
-            acc->y = lbl_80541ECC * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
+            f32 speed = lbl_80541ECC;
+            acc->x = speed * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
+            acc->y = speed * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
         } else {
             acc->x = lbl_80541E9C;
             acc->y = lbl_80541E9C;
@@ -879,7 +914,7 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         break;
     case 10:
-        vel->zero();
+        vel->x = vel->y = vel->z = lbl_80541E9C;
         pos->z = lbl_80541E9C;
         if (fn_8023F264(*(s32*)(this_ + 0x25c))) {
             pos->x = ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[0];
@@ -891,7 +926,7 @@ extern "C" void fn_8032F96C(char* this_) {
         break;
     case 11:
         if (*(s32*)(this_ + 0x23c) <= 0) {
-            acc->set(*(JGeometry::TVec3<f32>*)(this_ + 0x2c4));
+            *acc = *(JGeometry::TVec3<f32>*)(this_ + 0x2c4);
             *(s32*)(this_ + 0x230) = 8;
         }
         break;
