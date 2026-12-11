@@ -415,11 +415,21 @@ extern "C" void fn_80158F70(char* p) {
 }
 
 extern "C" void fn_80159330(char* p) {
-    s32 kind = *(s32*)(lbl_8053AAF8 + 0x4c);
+    struct Local {
+        static inline bool isMode(s32 m) {
+            return *(s32*)(lbl_8053AAF8 + 0x4c) == m;
+        }
+        static inline u8 isEnd() {
+            u8 r = isMode(0xc);
+            return r;
+        }
+    };
     bool flag;
-    if (kind == 0xc) {
+    u8 end = Local::isEnd();
+    if (end) {
         return;
     }
+    s32 kind = *(s32*)(lbl_8053AAF8 + 0x4c);
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
         u8 selected = 0;
         if (kind == 7) goto set;
@@ -450,13 +460,13 @@ extern "C" void fn_80159330(char* p) {
     }
     if (flag) {
         if (fn_802DCD0C(fn_802D6A9C())) {
-            goto end;
+            goto fin;
         }
     }
     if (*(u8*)(lbl_8053AAF8 + 0x94) == 0 && *(u8*)(lbl_8053AAF8 + 0x96) == 0) {
         *(u8*)(p + 0xd) = 0;
     }
-end:
+fin:
     *(u8*)(p + 0xe) = 0xff;
 }
 
