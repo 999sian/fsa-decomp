@@ -73,11 +73,6 @@ extern "C" void fn_80310F50(void* this_, s32 p2, s32 p3, s32 p4) {
     *(s32*)((u8*)this_ + 0x230) = 1;
 }
 
-extern "C" void fn_801F06F0(void* this_, void* p, s32 id, u8* ids, s32 flag, f32 a, f32 b);
-extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
-extern "C" char lbl_80471438[];
-extern "C" f32 lbl_80541798;
-extern "C" f32 lbl_8054179C;
 extern "C" void fn_80310FC8(u8* this_) {
     u8* base = (u8*)lbl_80471438;
     if (*(s32*)(this_ + 0x230) >= 2) {
