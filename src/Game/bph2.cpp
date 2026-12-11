@@ -360,15 +360,36 @@ extern s32 lbl_80539FC8;
 extern s32 lbl_80539FD0;
 extern u8 lbl_804C18B8[0xC];
 extern s32 lbl_804A1B70[];
+// virtual interface of the actors bph2 drives (Actor vtable slots, placeholder names)
+struct Bph2Actor {
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual u8 v09(f32 a, f32 b, f32 c);
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual s32 v13();
+};
+static inline bool bph2IsGba(const char* p) { return *(s32*)(p + 0x26c) != 0; }
 extern "C" void fn_8018AFFC(char* this_) {
+    s32* tbl = lbl_804A1B70;
     f32 sp50[4];
+    fn_8017EC5C(sp50, lbl_8053E108, lbl_8053E108, lbl_8053E10C, lbl_8053E10C);
     f32 sp14[2];
+    fn_8018E964(sp14, *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
     JGeometry::TVec3<f32> sp44;
     JGeometry::TVec3<f32> sp38;
     f32 sp28[4];
-    s32 spC;
-    u16 sp8;
     f32 sp10;
+    u16 sp8;
+    s32 spC;
     void* sp3060[0x400];
     void* sp2060[0x400];
     void* sp1060[0x400];
@@ -376,11 +397,9 @@ extern "C" void fn_8018AFFC(char* this_) {
     u8 flag;
     u8 hit;
     s32 i;
-    f32 dx;
     f32 dy;
+    f32 dx;
 
-    fn_8017EC5C(sp50, lbl_8053E108, lbl_8053E108, lbl_8053E10C, lbl_8053E10C);
-    fn_8018E964(sp14, *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
     spC = -1;
     flag = 0;
     fn_801F71A4(this_ + 0x294, *(f32*)(this_ + 0x298), lbl_8053E110, lbl_8053E114);
@@ -401,7 +420,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         sp44.y -= lbl_8053E124;
         fn_8017EC70(&sp44, lbl_8053E0D0);
     }
-    if (fn_801F3D94(this_, *(s32*)(this_ + 0x26c) != 0) != 0) {
+    if (fn_801F3D94(this_, *(s32*)(this_ + 0x26c) == 0 ? 0 : 1) != 0) {
         if (*(s32*)(this_ + 0x26c) == 0) {
             *(f32*)(this_ + 0x2b4) = lbl_8053E128;
             *(f32*)(this_ + 0x14) = lbl_8053E128;
@@ -1101,7 +1120,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         *(s32*)(this_ + 0x254) = 0;
         *(s32*)(this_ + 0x23c) = 0;
         *(s32*)(this_ + 0x240) = 0;
-        *(s32*)(this_ + 0x264) = lbl_804A1B70[0x4b + *(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = (&tbl[0x4b])[*(s32*)(this_ + 0x24c)];
         if (*(s32*)(this_ + 0x238) == 0) {
             *(s32*)(this_ + 0x238) = (s32)(lbl_8053E118 * fn_80154744()) + 0x32;
         }
@@ -1148,7 +1167,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) + 1;
             *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) & 3;
             *(s32*)(this_ + 0x234) = 8;
-            *(s32*)(this_ + 0x264) = lbl_804A1B70[0x4b + *(s32*)(this_ + 0x24c)];
+            *(s32*)(this_ + 0x264) = (&tbl[0x4b])[*(s32*)(this_ + 0x24c)];
         }
         if (*(s32*)(this_ + 0x244) != 0) break;
         *(s32*)(this_ + 0x254) = lbl_80539FCC;
@@ -1158,8 +1177,8 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x1d:
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x250) = 0;
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[0x59 + *(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = lbl_804A1B70[0x4f + *(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = (&tbl[0x59])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = (&tbl[0x4f])[*(s32*)(this_ + 0x24c)];
         *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
         *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
         *(s32*)(this_ + 0x230) = 0x1e;
@@ -1196,14 +1215,14 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x230) = 0x1b;
             break;
         }
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[0x59 + *(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = lbl_804A1B70[0x4f + *(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = (&tbl[0x59])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = (&tbl[0x4f])[*(s32*)(this_ + 0x24c)];
         break;
     case 0x1f:
         *(s32*)(this_ + 0x24c) = 0;
         *(s32*)(this_ + 0x250) = 0;
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[0x68 + *(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = lbl_804A1B70[0x63 + *(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = (&tbl[0x68])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = (&tbl[0x63])[*(s32*)(this_ + 0x24c)];
         fn_801546BC(this_ + 0x3c);
         *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
         *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
@@ -1241,8 +1260,8 @@ extern "C" void fn_8018AFFC(char* this_) {
             *(s32*)(this_ + 0x230) = 0x21;
             break;
         }
-        *(s32*)(this_ + 0x234) = lbl_804A1B70[0x68 + *(s32*)(this_ + 0x24c)];
-        *(s32*)(this_ + 0x264) = lbl_804A1B70[0x63 + *(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x234) = (&tbl[0x68])[*(s32*)(this_ + 0x24c)];
+        *(s32*)(this_ + 0x264) = (&tbl[0x63])[*(s32*)(this_ + 0x24c)];
         break;
     case 0x22:
         if (*(f32*)(this_ + 0x14) > lbl_8053E0C8) {
