@@ -798,12 +798,10 @@ extern "C" void* fn_8044F664(void) {
 extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
-    u8* q;
     u8 done;
     s16 delay;
     s16 speed;
     s16 step;
-    int n;
     f32 f;
     *(s32*)(self + 0x184) = 9;
     data = &lbl_80490FC8;
