@@ -5866,16 +5866,8 @@ extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
         fn_8045B46C(obj, (s8)idx, 0, 0, 8);
     }
     PTR(p, 0x1254) = obj;
-    obj = __nw__FUl(0x2c0);
-    if (obj) {
-        fn_8030BDF8();
-    }
-    PTR(p, 0xbec) = obj;
-    obj = __nw__FUl(0xc0);
-    if (obj) {
-        fn_8026F9E8(obj, p);
-    }
-    PTR(p, 0xbf0) = obj;
+    PTR(p, 0xbec) = new PlayerTest2C0;
+    PTR(p, 0xbf0) = new PlayerTestC0(p);
     U8(p, 0xcac) = 0;
     return p;
 }
