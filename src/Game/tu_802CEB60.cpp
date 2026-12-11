@@ -221,6 +221,16 @@ extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
 void fn_801F0E34(void* a, u32 code, u32 z);
 s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern f32 lbl_80540E58;
+
+/* Scroll offset of the screen a room is shown on: rooms 0..7 are the TV, 8..15 the GBAs. */
+static inline f32* roomOffset(s32 room) {
+    char* base = (char*)fn_802D6A9C();
+    if (room < 8) {
+        return (f32*)(base + 0xcc);
+    }
+    return (f32*)(base + 0xdc);
+}
+
 extern "C" BOOL fn_802CF598(char* p) {
     f32 x0 = *(f32*)(p + 0x60);
     f32 y0 = *(f32*)(p + 0x64);
@@ -230,7 +240,6 @@ extern "C" BOOL fn_802CF598(char* p) {
     y0 += *(f32*)(p + 0x10);
     x1 += *(f32*)(p + 0xc);
     y1 += *(f32*)(p + 0x10);
-    s32 room = *(s32*)(p + 0x4);
     s32 id;
     s32 prev = -1;
     char* base;
@@ -240,6 +249,7 @@ extern "C" BOOL fn_802CF598(char* p) {
     f32 oy0;
     f32 ox1;
     f32 oy1;
+    s32 room = *(s32*)(p + 0x4);
 
     base = (char*)fn_802D6A9C();
     if (room < 8) {
@@ -274,9 +284,9 @@ extern "C" BOOL fn_802CF598(char* p) {
         ox1 += *(f32*)(obj + 0xc);
         oy1 = *(f32*)(obj + 0x6c);
         oy1 += *(f32*)(obj + 0x10);
-        room = *(s32*)(obj + 0x4);
+        id = *(s32*)(obj + 0x4);
         base = (char*)fn_802D6A9C();
-        if (room < 8) {
+        if (id < 8) {
             o = (f32*)(base + 0xcc);
         } else {
             o = (f32*)(base + 0xdc);
