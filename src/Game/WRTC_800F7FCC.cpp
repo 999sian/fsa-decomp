@@ -823,44 +823,42 @@ extern "C" void fn_800FA6B0(void* p)
 extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
 extern "C" void fn_800FA944(char* this_) {
     u32 st = *(u32*)(this_ + 0xb0);
-    if (st != 4 && st != 0x12) {
-        if (*(u8*)(this_ + 0x256) != 0) {
-        } else {
-            if (*(s32*)(this_ + 0xd8) == 0) {
-                this_[0x255]++;
-                this_[0x256] = 0x32;
-                if (*(u32*)(this_ + 0x268) == 0) {
-                    *(u32*)(this_ + 0x268) = 1;
-                }
-                fn_801F37AC(this_, 0, this_ + 0xc, 3, 0, -1);
-                fn_801F0E34(this_, 0x40005, 0);
-                WrtcVec v(lbl_8053BFAC, lbl_8053BFAC, lbl_8053BFAC);
-                *(WrtcVec*)(this_ + 0x3c) = v;
-                if (*(u8*)(this_ + 0x2ad) != 0) {
-                    if (*(s32*)(this_ + 0x230) != 9) {
-                        *(s32*)(this_ + 0x230) = 9;
-                        *(u32*)(this_ + 0x238) |= 1;
-                        *(u32*)(this_ + 0x238) &= ~4;
-                        *(f32*)(this_ + 0x3c) = 0.0f;
-                        *(f32*)(this_ + 0x40) = 0.0f;
-                        *(f32*)(this_ + 0x44) = 5.0f;
-                        *(u32*)(this_ + 0x268) = 0;
-                        *(u32*)(this_ + 0x264) = 0;
-                        f32 s = *(f32*)(this_ + 0x26c);
-                        *(f32*)(this_ + 0x60) = -26.0f * s;
-                        *(f32*)(this_ + 0x64) = -50.0f * s;
-                        *(f32*)(this_ + 0x68) = 26.0f * s;
-                        *(f32*)(this_ + 0x6c) = 0.0f;
-                        fn_801F0E34(this_, 0x40005, 0);
-                        if (*(s32*)(this_ + 0x108) <= 10) {
-                            ((WrtcVT24*)this_)->v7();
-                        }
-                    }
-                }
-            } else if (*(u8*)(this_ + 0x255) == 3) {
-                this_[0x2ad] = 1;
+    if (st == 4 || st == 0x12 || *(u8*)(this_ + 0x256) != 0) {
+        return;
+    }
+    if (*(s32*)(this_ + 0xd8) == 0) {
+        this_[0x255]++;
+        this_[0x256] = 0x32;
+        if (*(u32*)(this_ + 0x268) == 0) {
+            *(u32*)(this_ + 0x268) = 1;
+        }
+        fn_801F37AC(this_, 0, this_ + 0xc, 3, 0, -1);
+        fn_801F0E34(this_, 0x40005, 0);
+        JGeometry::TVec3<f32> v(0.0f, 0.0f, 0.0f);
+        *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = v;
+    }
+    if (*(u8*)(this_ + 0x2ad) != 0) {
+        if (*(s32*)(this_ + 0x230) != 9) {
+            *(s32*)(this_ + 0x230) = 9;
+            *(u32*)(this_ + 0x238) |= 1;
+            *(u32*)(this_ + 0x238) &= ~4;
+            *(f32*)(this_ + 0x3c) = lbl_8053BFAC;
+            *(f32*)(this_ + 0x40) = lbl_8053BFAC;
+            *(f32*)(this_ + 0x44) = 5.0f;
+            *(u32*)(this_ + 0x268) = 0;
+            *(u32*)(this_ + 0x264) = 0;
+            f32 s = *(f32*)(this_ + 0x26c);
+            *(f32*)(this_ + 0x60) = -26.0f * s;
+            *(f32*)(this_ + 0x64) = -50.0f * s;
+            *(f32*)(this_ + 0x68) = 26.0f * s;
+            *(f32*)(this_ + 0x6c) = lbl_8053BFAC;
+            fn_801F0E34(this_, 0x40005, 0);
+            if (*(s32*)(this_ + 0x108) <= 10) {
+                ((WrtcVT24*)this_)->v7();
             }
         }
+    } else if (*(u8*)(this_ + 0x255) == 3) {
+        this_[0x2ad] = 1;
     }
 }
 
