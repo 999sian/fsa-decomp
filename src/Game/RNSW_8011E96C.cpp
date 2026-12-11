@@ -80,8 +80,8 @@ static inline void clearOthers(u8* this_, s32 sel) {
     }
 }
 static inline void switchTo2(u8* this_) {
-    s32 sel;
     RNSW_Data* sp;
+    s32 sel;
     sel = fn_801CD664(4);
     if (S32(0x234) == 1) {
         sel = S32(0x240);
