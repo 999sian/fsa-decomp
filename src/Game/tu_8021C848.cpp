@@ -2,13 +2,21 @@
 
 #include "types.h"
 
-extern "C" char lbl_8046A688[];
+static const int lbl_8046A688[7] = { 5, 4, 4, 4, 4, 4, 5 };
+static const int lbl_8046A6A4[4][1] = { { 0xf1 }, { 0xf9 }, { 0x101 }, { 0x109 } };
+static const int lbl_8046A6B4[4][7] = {
+    { 0xf2, 0xf7, 0xf6, 0xf5, 0xf4, 0xf3, 0xf2 },
+    { 0xfa, 0xff, 0xfe, 0xfd, 0xfc, 0xfb, 0xfa },
+    { 0x102, 0x107, 0x106, 0x105, 0x104, 0x103, 0x102 },
+    { 0x10a, 0x10f, 0x10e, 0x10d, 0x10c, 0x10b, 0x10a },
+};
+static const int lbl_8046A724[4][2] = { { 0xf1, 0x3c }, { 0xf9, 0x3d }, { 0x101, 0x3e }, { 0x109, 0x3f } };
 extern "C" int lbl_8053FD20;
 extern "C" int lbl_8053FD24;
 #pragma opt_propagation off
 #pragma peephole off
 extern "C" u8 fn_8021C848(int* param_1) {
-    char* base = lbl_8046A688;
+    char* base = (char*)lbl_8046A688;
 
     if (*(u8*)(param_1 + 5) == 0) {
         int n = 0;
