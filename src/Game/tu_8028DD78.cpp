@@ -782,6 +782,69 @@ inline s32 rasnR8(u8* self) {
     return (*(u32*)(self + 0x90) >> 8) & 0x7f;
 }
 
+#define RASN_PW(self) (*(u32*)((self) + 0x90))
+
+inline s32 rasnS1(u8* self) {
+    if ((RASN_PW(self) & 0x800000) == 0x800000) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnS2(u8* self) {
+    if ((RASN_PW(self) & 0x8000) > 0) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
+inline s32 rasnS3(u8* self) {
+    if ((RASN_PW(self) & 0x800000) ? true : false) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnS4(u8* self) {
+    if (!!(RASN_PW(self) & 0x8000)) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
+inline s32 rasnS5(u8* self) {
+    if (((RASN_PW(self) & 0x800000) != 0) == true) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnS6(u8* self) {
+    if ((RASN_PW(self) & 0x8000) != 0 ? 1 : 0) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
+inline bool rasnS7Neg(u8* self) {
+    return (RASN_PW(self) & 0x800000) ? true : false;
+}
+
+inline s32 rasnS7(u8* self) {
+    if (rasnS7Neg(self) == true) {
+        return -(s32)((RASN_PW(self) >> 16) & 0x7f);
+    }
+    return (RASN_PW(self) >> 16) & 0x7f;
+}
+
+inline s32 rasnS8(u8* self) {
+    bool neg = (RASN_PW(self) & 0x8000) ? true : false;
+    if (neg) {
+        return -(s32)((RASN_PW(self) >> 8) & 0x7f);
+    }
+    return (RASN_PW(self) >> 8) & 0x7f;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
