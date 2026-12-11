@@ -2004,6 +2004,16 @@ extern "C" void fn_801E2080(void* this_) {
     fn_801D22DC(p + 0x270, 0, 2, 0);
 }
 
+static inline void thnkAddCount(s32 n) {
+    extern u8 lbl_8050EC80[];
+    char* e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+    *(s32*)(e + 0x2c) += n;
+    e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+    if (*(s32*)(e + 0x2c) < 0) {
+        *(s32*)(e + 0x2c) = 0;
+    }
+}
+
 extern "C" void* fn_801E2180(void* this_, s16 freeFlag) {
     extern u8 lbl_8050EC80[];
     char* p = (char*)this_;
@@ -2013,9 +2023,11 @@ extern "C" void* fn_801E2180(void* this_, s16 freeFlag) {
             s32 n = *(s32*)(p + 0x2c0);
             if (n > 0) {
                 if ((*(u32*)(p + 0x230) & 0x80000) == 0) {
-                    char* e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+                    char* e;
+                    char* base = (char*)lbl_8050EC80;
+                    e = base + *(s32*)(base + 0x10) * 200;
                     *(s32*)(e + 0x2c) += n;
-                    e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
+                    e = base + *(s32*)(base + 0x10) * 200;
                     if (*(s32*)(e + 0x2c) < 0) {
                         *(s32*)(e + 0x2c) = 0;
                     }
