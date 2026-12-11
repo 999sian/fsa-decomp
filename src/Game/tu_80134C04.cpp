@@ -1166,42 +1166,31 @@ static inline s32 tu80134FindPlayer() {
     return 0;
 }
 
-static inline u8 tu80134IsMenuModeA(s32 m) {
+static inline s32 tu80134GetMode() { return *(s32*)(lbl_8053AAF8 + 0x4c); }
+
+static inline u8 tu80134IsMenuModeA() {
     u8 r = 0;
-    switch (m) {
-    case 7:
-    case 8:
-    case 9:
-    case 0x16:
-    case 10:
-    case 0xb:
+    if (tu80134GetMode() == 7 || tu80134GetMode() == 8 || tu80134GetMode() == 9 || tu80134GetMode() == 0x16 ||
+        tu80134GetMode() == 10 || tu80134GetMode() == 0xb) {
         r = 1;
-        break;
     }
     return r;
 }
 
-static inline u8 tu80134IsMenuModeB(s32 m) {
+static inline u8 tu80134IsMenuModeB() {
     u8 r = 0;
-    switch (m) {
-    case 7:
-    case 8:
-    case 9:
-    case 0x16:
-    case 10:
-    case 0xb:
-    case 0xc:
+    if (tu80134GetMode() == 7 || tu80134GetMode() == 8 || tu80134GetMode() == 9 || tu80134GetMode() == 0x16 ||
+        tu80134GetMode() == 10 || tu80134GetMode() == 0xb || tu80134GetMode() == 0xc) {
         r = 1;
-        break;
     }
     return r;
 }
 
 static inline bool tu80134IsMenuMode() {
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-        return tu80134IsMenuModeA(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
+        return tu80134IsMenuModeA() != 0;
     }
-    return tu80134IsMenuModeB(*(s32*)(lbl_8053AAF8 + 0x4c)) != 0;
+    return tu80134IsMenuModeB() != 0;
 }
 
 extern "C" void fn_80137300(char* this_) {
