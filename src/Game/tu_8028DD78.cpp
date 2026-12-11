@@ -291,6 +291,22 @@ inline s32 rasnShiftY(u8* self) {
     return (*(u32*)(self + 0x90) >> 8) & 0x7f;
 }
 
+inline s32 rasnShiftX2(u8* self) {
+    s32 v = (*(u32*)(self + 0x90) >> 16) & 0x7f;
+    return (*(u32*)(self + 0x90) & 0x800000) ? -v : v;
+}
+
+inline s32 rasnApplySign(s32 v, u32 negative) {
+    if (negative) {
+        v = -v;
+    }
+    return v;
+}
+
+#define RASN_OFFSET_Y(self) \
+    ((*(u32*)((self) + 0x90) & 0x8000) ? -(s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f) \
+                                       : (s32)((*(u32*)((self) + 0x90) >> 8) & 0x7f))
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
@@ -516,7 +532,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, rasnTarget(this_, 0).y - 384.0f));
+            rasnScrollPoint(RasnPoint(rasnTarget(this_, 0).x, rasnTarget(this_, 0).y - 384.0f));
             break;
         case 1:
             for (i = 0; i < 4; i++) {
@@ -527,59 +543,59 @@ extern "C" void fn_8028E1EC(u8* this_) {
                     fn_80230BF4(i, 2);
                 }
             }
-            rasnScrollTo(rasnTarget(this_, 0).x, 384.0f + rasnTarget(this_, 0).y);
+            rasnScroll(JGeometry::TVec2<f32>(rasnTarget(this_, 0).x, 384.0f + rasnTarget(this_, 0).y));
             break;
         case 4:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f * (f32)RASN_OFFSET_X(this_) + rasnTarget(this_, i).x;
-                    p.y = 16.0f + (16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y);
+                    p.x = 16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, i).x;
+                    p.y = 16.0f + (16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, i).y);
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 3);
                 }
             }
             rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)RASN_OFFSET_X(this_) + rasnTarget(this_, 0).x,
-                16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, 0).y));
+                16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, 0).y));
             break;
         case 5:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f * (f32)RASN_OFFSET_X(this_) + rasnTarget(this_, i).x;
-                    p.y = (16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y) - 16.0f;
+                    p.x = 16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, i).x;
+                    p.y = (16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, i).y) - 16.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 2);
                 }
             }
             rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)RASN_OFFSET_X(this_) + rasnTarget(this_, 0).x,
-                16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, 0).y));
+                16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, 0).y));
             break;
         case 6:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = (16.0f * (f32)rasnOffsetX(this_) + rasnTarget(this_, i).x) - 16.0f;
-                    p.y = 16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
+                    p.x = (16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, i).x) - 16.0f;
+                    p.y = 16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 0);
                 }
             }
-            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + rasnTarget(this_, 0).x,
-                16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, 0).y));
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, 0).x,
+                16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, 0).y));
             break;
         case 7:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f + (16.0f * (f32)rasnOffsetX(this_) + rasnTarget(this_, i).x);
-                    p.y = 16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
+                    p.x = 16.0f + (16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, i).x);
+                    p.y = 16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 1);
                 }
             }
-            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnOffsetX(this_) + rasnTarget(this_, 0).x,
-                16.0f * (f32)rasnDecodeY(*(u32*)(this_ + 0x90)) + rasnTarget(this_, 0).y));
+            rasnScroll(JGeometry::TVec2<f32>(16.0f * (f32)rasnShiftX(this_) + rasnTarget(this_, 0).x,
+                16.0f * (f32)rasnShiftY(this_) + rasnTarget(this_, 0).y));
             break;
         }
         if (rasnSound(this_) == -8) {
