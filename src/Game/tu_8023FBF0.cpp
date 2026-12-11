@@ -732,23 +732,28 @@ inline s32 linkRank(char* p) {
     }
     return c + 1;
 }
-inline s32 linkRankOwner(char* p) {
-    s32 linked;
+inline BOOL linkRankOwner(char* p) {
     s32 c;
     s32 i;
+    s32 v;
+    s32 linked;
     s32 n;
+    s32 r;
+    v = linkIdx(p);
     linked = S32(p, 0xd60);
     if (linked < 0) {
-        return 0;
-    }
-    c = 0;
-    n = S32(p, 0x4);
-    for (i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
-            c++;
+        r = 0;
+    } else {
+        c = 0;
+        n = S32(p, 0x4);
+        for (i = 0; i < n; i++) {
+            if (linked == fn_8022F3DC(i)) {
+                c++;
+            }
         }
+        r = c + 1;
     }
-    return c + 1;
+    return v != r;
 }
 inline s32 countSharingCached(const char* p) {
     s32 linked;
