@@ -1630,6 +1630,7 @@ extern "C" void fn_8042AAA8(VideoThreadObj* t, u32) {
     }
 }
 
+#pragma opt_lifetimes on
 extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
     THPTextureSet* textureSet;
     u32 i;
@@ -1638,8 +1639,7 @@ extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
     BOOL old;
     compSizePtr = (u32*)(readBuffer->ptr + 8);
     ptr = readBuffer->ptr + lbl_8052AAD0.compInfo.numComponents * 4 + 8;
-    textureSet = ((THPTextureSet* (*)())fn_8042E6C0)();
-    for (i = 0; i < lbl_8052AAD0.compInfo.numComponents; i++) {
+    for (textureSet = (THPTextureSet*)fn_8042E6C0(), i = 0; i < lbl_8052AAD0.compInfo.numComponents; i++) {
         switch (lbl_8052AAD0.compInfo.frameComp[i]) {
         case 0:
             if ((lbl_8052AAD0.videoError = fn_8042DA54(ptr, textureSet->ytexture, textureSet->utexture, textureSet->vtexture, lbl_8052AAD0.mBufEnd)) != 0) {
@@ -1663,7 +1663,7 @@ extern "C" void fn_8042AB70(VideoThreadObj* t, THPReadBuffer* readBuffer) {
         t->first = 0;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_8042ACA0(VideoThreadObj* t, OSMessage msg) {
     OSSendMessage(&t->decodedQueue, msg, 1);
 }
@@ -2172,6 +2172,8 @@ extern void* lbl_8053AE30;
 extern u8 lbl_8048F270[64];
 extern "C" s32 fn_8042BF54(u8* info, void* h);
 #pragma dont_inline on
+#pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_8042C1CC(u8* info, s16* block) {
     s32 t;
     s16 dc;
@@ -2260,8 +2262,6 @@ extern "C" void fn_8042C1CC(u8* info, s16* block) {
         }
     }
 }
-#pragma opt_propagation off
-#pragma opt_common_subs off
 extern "C" void fn_8042C39C(u8* info, s16* block) {
     s32 t;
     s16 dc;
