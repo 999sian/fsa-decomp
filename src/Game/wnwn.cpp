@@ -107,17 +107,17 @@ struct WnwnActorList {
     s32 count;            // 0x1008
 };
 
-static inline f64 wnwnSqrtStep(f64 tmpd, f32 mag) {
-    return lbl_8053DF68 * tmpd * (lbl_8053DF70 - mag * (tmpd * tmpd));
+static inline f32 wnwnRandom() {
+    return lbl_8053AAF8->getRandom();
 }
 static inline f32 wnwnSqrt(f32 mag) {
-    if (mag > lbl_8053DF44) {
+    if (mag > 0.0f) {
         f64 tmpd = __frsqrte(mag);
-        tmpd = wnwnSqrtStep(tmpd, mag);
-        tmpd = wnwnSqrtStep(tmpd, mag);
-        tmpd = wnwnSqrtStep(tmpd, mag);
+        tmpd = 0.5 * tmpd * (3.0 - mag * (tmpd * tmpd));
+        tmpd = 0.5 * tmpd * (3.0 - mag * (tmpd * tmpd));
+        tmpd = 0.5 * tmpd * (3.0 - mag * (tmpd * tmpd));
         return mag * tmpd;
-    } else if (mag < lbl_8053DF78) {
+    } else if (mag < 0.0) {
         return NAN;
     } else if (fpclassify(mag) == 1) {
         return NAN;
