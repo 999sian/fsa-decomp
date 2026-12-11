@@ -333,7 +333,8 @@ struct TzokVt {
 };
 extern "C" void fn_801D01A0(TzokActor* self, TzokVec3* pos, f32* out, f32 scale);
 extern "C" void fn_80204FEC(TzokActor* self) {
-    (*(void (**)(TzokActor*))(*(u8**)self + 0x84))(self);
+    struct SinCos { f32 s; f32 c; };
+    ((TzokVt*)self)->v31();
     bool outside = false;
     if (self->m94 == 1 && !fn_801CD2F8(self->mRoom)) {
         s32 room = self->mRoom;
@@ -349,40 +350,38 @@ extern "C" void fn_80204FEC(TzokActor* self) {
         }
     }
     if (outside) {
-        *(f32*)((u8*)self + 0x3c) = lbl_8053F860;
-        *(f32*)((u8*)self + 0x40) = lbl_8053F860;
+        *(f32*)((u8*)self + 0x3c) = 0.0f;
+        *(f32*)((u8*)self + 0x40) = 0.0f;
         return;
     }
     f32 out[2];
     switch (self->mState) {
     case 4:
-        return;
+        break;
     case 3:
     case 7:
-        *(f32*)((u8*)self + 0x3c) = lbl_8053F860;
-        *(f32*)((u8*)self + 0x40) = lbl_8053F860;
-        return;
+        *(f32*)((u8*)self + 0x3c) = 0.0f;
+        *(f32*)((u8*)self + 0x40) = 0.0f;
+        break;
     case 5:
         out[0] = *(f32*)((u8*)self + 0x360);
         out[1] = *(f32*)((u8*)self + 0x364);
         *(f32*)((u8*)self + 0x3c) = out[0];
         *(f32*)((u8*)self + 0x40) = out[1];
-        return;
+        break;
     case 6:
     case 8:
-    case 9: {
-        u8* tbl = (u8*)sincosTable___5JMath + ((s32)*(s16*)((u8*)self + 0x33c) >> 2 & 0x3ff8);
-        out[0] = *(f32*)tbl;
-        out[1] = *(f32*)(tbl + 4);
+    case 9:
+        out[0] = ((SinCos*)sincosTable___5JMath)[(u16)*(s16*)((u8*)self + 0x33c) >> 5].s;
+        out[1] = ((SinCos*)sincosTable___5JMath)[(u16)*(s16*)((u8*)self + 0x33c) >> 5].c;
         *(f32*)((u8*)self + 0x3c) = out[0] * *(f32*)((u8*)self + 0x254);
         *(f32*)((u8*)self + 0x40) = out[1] * *(f32*)((u8*)self + 0x254);
-        return;
-    }
+        break;
     default:
         fn_801D01A0(self, (TzokVec3*)((u8*)self + 0x32c), out, *(f32*)((u8*)self + 0x254));
         *(f32*)((u8*)self + 0x3c) = out[0];
         *(f32*)((u8*)self + 0x40) = out[1];
-        return;
+        break;
     }
 }
 
