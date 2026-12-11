@@ -44,6 +44,13 @@ struct ZLD3_Rect {
     f32 x0, y0, x1, y1;
 };
 
+static inline ZLD3_Rect* ZLD3_getRoomRect(u8* mgr, s32 room) {
+    if (room < 8) {
+        return (ZLD3_Rect*)(mgr + 0xCC);
+    }
+    return (ZLD3_Rect*)(mgr + 0xDC);
+}
+
 static inline void ZLD3_setCamZoom() {
     u8* p = *(u8**)(lbl_8053AB10 + 0x30);
     if (p[0x284] == 0) {
@@ -87,7 +94,389 @@ static inline void ZLD3_setCamLock(const JGeometry::TVec3f& pos) {
     }
 }
 
+extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
+extern "C" void* fn_801F856C(void);
+extern "C" s32 fn_801F68E0(void* p);
+extern "C" void fn_801F6884(void* p);
+extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
+extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
+extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
+extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
+extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, JGeometry::TVec3f pos, s32 flags);
+extern "C" u8 fn_80388CAC(s32 a, s32 handle);
+extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
+extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
+    JGeometry::TVec3f pos;
+    s32 room;
+    s32 i;
+    u8* q;
+    JGeometry::TVec3f* mPos = (JGeometry::TVec3f*)(this_ + 0xC);
+    JGeometry::TVec3f* home = (JGeometry::TVec3f*)(this_ + 0x264);
+    JGeometry::TVec3f* fxPos = (JGeometry::TVec3f*)(this_ + 0x27C);
+
+    room = *(s32*)(this_ + 4);
+    ZLD3_Rect rect = *(ZLD3_Rect*)((u8*)fn_802D6A9C() + (room < 8 ? 0xCC : 0xDC));
+    s32 state = *(s32*)(this_ + 0x230);
+
+    if (state != 0 && state != 1 && state != 2 && state != 3 && state != 4 && state != 5) {
+        fn_802D79E8(fn_802D6A9C(), *(s32*)(this_ + 4), 0, 1.0f, 0.0f);
+        pos.set(*mPos);
+        mPos->zero();
+        mPos->set(pos);
+    }
+
+    if (*(s32*)(this_ + 0x230) == 8 || *(s32*)(this_ + 0x230) == 9 || *(s32*)(this_ + 0x230) == 10) {
+        pos.set(*mPos);
+        pos.y -= 8.0f;
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+    }
+
+    switch (*(s32*)(this_ + 0x230)) {
+    case 0:
+        if (fn_801F68E0(fn_801F856C()) == 0) {
+            break;
+        }
+        for (i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                room = *(s32*)(this_ + 4);
+                if (room == fn_8023DE58(i)) {
+                    pos.set(*(JGeometry::TVec3f*)fn_8023E724(i));
+                    pos.x = 16.0f * i + 4840.0f;
+                    fn_80230498(i, &pos, 0x3E, 0xFF, -0x80, -0x80, 1);
+                    *(f32*)(this_ + 0x268) = ((JGeometry::TVec3f*)fn_8023E724(i))->y;
+                    fn_80230BF4(i, 2);
+                }
+            }
+        }
+        *(s32*)(this_ + 0x250) = 2;
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 1;
+        break;
+    case 1:
+        fn_801B2000(this_, 0, 32.0f);
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x3C) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0x3D;
+        ZLD3_setCamRect(rect);
+        fn_801B2000(this_, 1, 128.0f);
+        if (*(u8*)(this_ + 0x258) == 0) {
+            break;
+        }
+        *(u8*)(this_ + 0x258) = 0;
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 2;
+    case 2:
+        fn_801B2000(this_, 1, 32.0f);
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) == 0x1E) {
+            pos.set(*mPos);
+            pos.y -= 16.0f;
+            fn_801F0E34(this_, 0x400B5, 0);
+            fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
+            fn_80458FF0(lbl_8053AF80, 0x100000F, 0, 0);
+            *(s32*)(this_ + 0x250) = 3;
+        }
+        pos.set(*mPos);
+        pos.y -= 8.0f;
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+        if (*(u8*)(this_ + 0x258) == 0) {
+            break;
+        }
+        fn_801B2000(this_, 0, 32.0f);
+        if (*(s32*)(this_ + 0x244) < 0x1E) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 3;
+    case 3:
+        pos.set(*mPos);
+        pos.y -= 8.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        if (*(u8*)(this_ + 0x259) == 0) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x3C) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0x3C;
+        pos.x = pos.z = pos.y = 0.0f;
+        pos.y = -10.0f;
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (fn_8038AD24(0, 0x2D6, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+            *(s32*)(this_ + 0x230) = 4;
+        }
+        break;
+    case 4:
+        pos.set(*mPos);
+        pos.y -= 8.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 5;
+    case 5:
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x3C) {
+            pos.set(*mPos);
+            pos.y -= 8.0f;
+            ZLD3_setCamLock(pos);
+            ZLD3_setCamZoom();
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        fn_801F0E34(this_, 0x400B5, 0);
+        fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
+        fn_802D8050(fn_802D6A9C(), 1, 1, 0xFF);
+        *(s32*)(this_ + 0x230) = 6;
+    case 6:
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x78) {
+            pos.set(*mPos);
+            pos.y -= 8.0f;
+            ZLD3_setCamLock(pos);
+            ZLD3_setCamZoom();
+            break;
+        }
+        fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 7;
+    case 7:
+        pos.set(*home);
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x12C) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 8;
+    case 8:
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x78) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0x78;
+        pos.x = pos.z = pos.y = 0.0f;
+        pos.y = -10.0f;
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (fn_8038AD24(0, 0x2D7, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+            *(s32*)(this_ + 0x244) = 0;
+            *(s32*)(this_ + 0x230) = 9;
+        }
+        break;
+    case 9:
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+            break;
+        }
+        *(s32*)(this_ + 0x230) = 10;
+    case 10:
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x3C) {
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        ((JGeometry::TVec3f*)(this_ + 0x270))->set(*mPos);
+        *(s32*)(this_ + 0x250) = 4;
+        *(s32*)(this_ + 0x230) = 11;
+        break;
+    case 11:
+        pos.set(*(JGeometry::TVec3f*)(this_ + 0x270));
+        pos.y -= 8.0f;
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+        if (*(u8*)(this_ + 0x259) == 0) {
+            break;
+        }
+        *(s32*)(this_ + 0x250) = 1;
+        *(s32*)(this_ + 0x244) = 0;
+        *(u8*)(this_ + 0x258) = 0;
+        *(s32*)(this_ + 0x230) = 12;
+    case 12:
+        fn_801B2000(this_, 1, 32.0f);
+        fn_801F71A4((f32*)(this_ + 0x10), 16.0f + *(f32*)(this_ + 0x10), 0.3f, 1.0f);
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0xF0) {
+            pos.set(*(JGeometry::TVec3f*)(this_ + 0x270));
+            pos.y -= 8.0f;
+            ZLD3_setCamTarget(pos);
+            ZLD3_setCamZoom();
+            break;
+        }
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 13;
+    case 13:
+        pos.set(*home);
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+        *(s32*)(this_ + 0x244) += 1;
+        if (*(s32*)(this_ + 0x244) < 0x78) {
+            break;
+        }
+        fn_80119998(fn_80119DD0(), 0x64, 0, 1, 0, 0, 0x65, 0);
+        fn_802D8050(fn_802D6A9C(), 0x10, 1, 0xFF);
+        *(s32*)(this_ + 0x244) = 0x64;
+        *(s32*)(this_ + 0x230) = 14;
+    case 14:
+        pos.set(*home);
+        ZLD3_setCamTarget(pos);
+        ZLD3_setCamZoom();
+        *(s32*)(this_ + 0x244) -= 1;
+        if (*(s32*)(this_ + 0x244) >= 0) {
+            break;
+        }
+        fn_802D9FF4(fn_802D6A9C(), 8, 0);
+        fn_802DBD60(fn_802D6A9C());
+        *(u8*)(this_ + 0x11C) = 0;
+        break;
+    case 15:
+        if (fn_801F68E0(fn_801F856C()) == 0) {
+            break;
+        }
+        *(s32*)(this_ + 0x230) = 16;
+    case 16:
+        pos.set(*home);
+        pos.y += 100.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        *(s32*)(this_ + 0x234) = 200;
+        *(s32*)(this_ + 0x230) = 17;
+    case 17:
+        pos.set(*home);
+        pos.y += 100.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        if (*(s32*)(this_ + 0x234) != 0) {
+            break;
+        }
+        pos.x = pos.z = pos.y = 0.0f;
+        pos.y = -10.0f;
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (fn_8038AD24(0, 0x2E1, *(s32*)(this_ + 0x198), *(s32*)(this_ + 4), pos, 0x4102)) {
+            *(s32*)(this_ + 0x230) = 18;
+        }
+        break;
+    case 18:
+        pos.set(*home);
+        pos.y += 100.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 0, 0);
+        if (!fn_80388CAC(0, *(s32*)(this_ + 0x198))) {
+            break;
+        }
+        fn_80119998(fn_80119DD0(), 0x32, 0, 1, 0, 0, 0x33, 0);
+        *(s32*)(this_ + 0x234) = 100;
+        *(s32*)(this_ + 0x230) = 19;
+    case 19:
+        pos.set(*home);
+        pos.y += 100.0f;
+        ZLD3_setCamLock(pos);
+        ZLD3_setCamZoom();
+        if (*(s32*)(this_ + 0x234) != 0) {
+            break;
+        }
+        fn_802D9FF4(fn_802D6A9C(), 9, 0);
+        fn_802DBD60(fn_802D6A9C());
+        *(u8*)(this_ + 0x11C) = 0;
+        break;
+    case 20:
+        if (fn_801F68E0(fn_801F856C()) == 0) {
+            break;
+        }
+        *(f32*)(this_ + 0x268) = ((JGeometry::TVec3f*)fn_8023E724(0))->y;
+        *(s32*)(this_ + 0x234) = 150;
+        *(s32*)(this_ + 0x230) = 21;
+    case 21:
+        ZLD3_setCamLock(*home);
+        ZLD3_setCamZoom();
+        if (*(s32*)(this_ + 0x234) != 0) {
+            break;
+        }
+        fxPos->set(*home);
+        fxPos->y += 24.0f;
+        *(f32*)(this_ + 0x25C) = 1.0f;
+        if (*(void**)(this_ + 0x2B8) == 0) {
+            *(void**)(this_ + 0x2B8) = fn_8013CC50(*(s32*)(this_ + 4), fxPos, 0x224, 0, 0, 0, 0, 1, 0.1f);
+        }
+        if (*(void**)(this_ + 0x2BC) == 0) {
+            *(void**)(this_ + 0x2BC) = fn_8013CC50(*(s32*)(this_ + 4), fxPos, 0x225, 0, 0, 0, 0, 1, 0.1f);
+        }
+        if (*(void**)(this_ + 0x2B8) == 0 || *(void**)(this_ + 0x2BC) == 0) {
+            break;
+        }
+        pos.set(*mPos);
+        mPos->set(*fxPos);
+        fn_801F0E34(this_, 0x400BA, 0);
+        mPos->set(pos);
+        *(s32*)(this_ + 0x230) = 22;
+    case 22: {
+        ZLD3_setCamLock(*home);
+        ZLD3_setCamZoom();
+        *(s32*)(this_ + 0x244) += 1;
+        pos.set(*mPos);
+        mPos->set(*fxPos);
+        fn_801F0E34(this_, 0x30058, 0);
+        mPos->set(pos);
+        for (i = 0, q = this_; i < 2; i++, q += 4) {
+            if (*(u8**)(q + 0x2B8) != 0) {
+                fn_8013CB44(*(u8**)(q + 0x2B8), fxPos, 0, 0, 1);
+                f32 scale = *(f32*)(this_ + 0x25C);
+                u8* h = *(u8**)(q + 0x2B8);
+                *(f32*)(h + 0x98) = scale;
+                *(f32*)(h + 0x9C) = scale;
+                *(f32*)(h + 0xA0) = scale;
+                *(f32*)(h + 0xB0) = scale;
+                *(f32*)(h + 0xB4) = scale;
+            }
+        }
+        *(s32*)(this_ + 0x244) += 1;
+        f32 ty = 500.0f + *(f32*)(this_ + 0x268);
+        fn_801F71A4((f32*)(this_ + 0x27C), *(f32*)(this_ + 0x264) - 500.0f, 0.1f, 0.7f);
+        fn_801F71A4((f32*)(this_ + 0x280), ty, 0.1f, 0.7f);
+        if (*(s32*)(this_ + 0x244) < 0x2BC) {
+            break;
+        }
+        fn_80119998(fn_80119DD0(), 0x64, 0, 1, 0, 0, 0x65, 0);
+        *(s32*)(this_ + 0x238) = 200;
+        *(s32*)(this_ + 0x244) = 0;
+        *(s32*)(this_ + 0x230) = 23;
+    }
+    case 23:
+        if (*(s32*)(this_ + 0x238) == 0) {
+            fn_801F6884(fn_801F856C());
+            fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
+            fn_802D9FF4(fn_802D6A9C(), 9, 2);
+            fn_802DBD60(fn_802D6A9C());
+            *(u8*)(this_ + 0x11C) = 0;
+        } else {
+            ZLD3_setCamLock(*home);
+            ZLD3_setCamZoom();
+        }
+        break;
+    }
+
+    fn_801B2138(this_, *(s32*)(this_ + 0x250));
+    if (*(s32*)(this_ + 0x234) > 0) {
+        *(s32*)(this_ + 0x234) -= 1;
+    }
+    if (*(s32*)(this_ + 0x238) > 0) {
+        *(s32*)(this_ + 0x238) -= 1;
+    }
+    if (*(s32*)(this_ + 0x23C) > 0) {
+        *(s32*)(this_ + 0x23C) -= 1;
+    }
 }
 
 struct ZLD3_Vec {
