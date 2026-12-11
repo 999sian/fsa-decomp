@@ -204,6 +204,33 @@ extern "C" void fn_80147B50(void* this_) {
     }
 }
 
+struct DgtlRect {
+    f32 x0;
+    f32 y0;
+    f32 x1;
+    f32 y1;
+};
+
+static inline f32 dgtlRandom() {
+    u8* g = lbl_8053AAF8;
+    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
+    return *(f32*)&bits - lbl_8053D0B4;
+}
+
+static inline s32 dgtlIndexFromAngle(u16 angle) {
+    s32 index = 0;
+    if (angle > 0xf000 || angle <= 0x1000) index = 0;
+    if (angle > 0x1000 && angle <= 0x3000) index = 1;
+    if (angle > 0x3000 && angle <= 0x5000) index = 2;
+    if (angle > 0x5000 && angle <= 0x7000) index = 3;
+    if (angle > 0x7000 && angle <= 0x9000) index = 4;
+    if (angle > 0x9000 && angle <= 0xb000) index = 5;
+    if (angle > 0xb000 && angle <= 0xd000) index = 6;
+    if (angle > 0xd000 && angle <= 0xf000) index = 7;
+    return index;
+}
+
 extern "C" void fn_8014821C(char* this_) {
     if (*(s32*)(this_ + 0x90) == 1) {
         *(s32*)(this_ + 0x108) = 0x2710;
