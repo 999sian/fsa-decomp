@@ -41,8 +41,9 @@ extern "C" void fn_8003C8D8(char* p) {
     *(f32*)(p + 0x4c) = (*(f32*)(p + 0x28) - *(f32*)(p + 0x24)) / (*(f32*)(p + 0x4) - *(f32*)(p + 0x8));
 }
 
-static inline void JAIAudience_ct(char* p) {
+static inline char* JAIAudience_ct(char* p) {
     *(void**)p = __vt__11JAIAudience;
+    return p;
 }
 
 extern "C" void fn_8003C984(char* p) {
