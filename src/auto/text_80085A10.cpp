@@ -34,6 +34,10 @@ extern "C" char* fn_80085BBC(char* p, u32 a2, void* a3, u32 a4, u32 a5, u32 a6, 
 extern "C" char* alloc__7JKRHeapFUliP7JKRHeap(u32 size, int align, void* heap);
 extern "C" u32 getMaxAllocatableSize__7JKRHeapFi(void* heap, int align);
 extern "C" void* sRootHeap__7JKRHeap;
+static inline u32 alignUpU32(u32 v, u32 a) { return (v + a - 1) & ~(a - 1); }
+static inline char* allocFromHeap(u32 size, int align, void* heap) {
+    return alloc__7JKRHeapFUliP7JKRHeap(size, align, heap);
+}
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5) {
     u32 mask;
     u32 unit;
@@ -41,10 +45,10 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     u32 aligned;
     u32 remain;
     u32 count;
-    u32 pad;
     char* p;
     char* base;
     char* end;
+    char* start;
     char* result;
 
     if (align == 0) {
@@ -77,8 +81,8 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
         return 0;
     }
     end = p + size;
-    pad = ((n >> 3) + 3) & ~3;
-    aligned = (align + (u32)(base + pad) - 1) & mask;
+    start = base + (((n >> 3) + 3) & ~3);
+    aligned = (align + (u32)start - 1) & mask;
     remain = (u32)end - aligned;
     count = remain / unit;
     result = p;
@@ -376,8 +380,7 @@ extern "C" void fn_800863C0(void* param_1) {
     }
 }
 
-#pragma push
-#pragma opt_unroll_loops on
+#pragma opt_propagation off
 extern "C" void fn_80086438(u8* param_1) {
     extern const u8 lbl_8053B770[8];
     u8* data = *(u8**)(param_1 + 0x78);
@@ -397,7 +400,7 @@ extern "C" void fn_80086438(u8* param_1) {
     }
     *(s32*)(param_1 + 0x80) = *(s32*)(param_1 + 0x6c) * *(s32*)(param_1 + 0x70);
 }
-#pragma pop
+#pragma opt_propagation reset
 extern u8 lbl_8053B770[8];
 extern "C" void fn_8008657C() {
 }
