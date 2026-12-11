@@ -793,6 +793,24 @@ static inline void saveHouseGrid(char* self) {
     *(u8*)(self + 0x2b5) = 1;
 }
 
+// Whether player i is in the house this block leads to.
+static inline bool houseLeadsTo(char* self, s32 i) {
+    s32 dest = HouseDestination(self);
+    return fn_8023DE58(i) == dest;
+}
+
+static inline bool housePointInside(const f32* p, f32 x0, f32 y0, f32 x1, f32 y1) {
+    bool in = false;
+    if (p[0] >= x0 && p[1] >= y0 && p[0] < x1 && p[1] < y1) {
+        in = true;
+    }
+    return in;
+}
+
+static inline u8 houseAltSounds() {
+    return *(u8*)((char*)fn_802D6A9C() + 0x131f2);
+}
+
 // No player stands on the block or is inside the house it leads to.
 static inline u8 houseIsClear(char* self) {
     f32 x0 = *(f32*)(self + 0x60) + *(f32*)(self + 0xc);
@@ -864,6 +882,323 @@ static inline void houseMoveActors(char* self, s32 countOffset, s32 handleOffset
 }
 
 extern "C" void fn_80296A84(u8* this_) {
+    char* self = (char*)this_;
+    s32 i;
+    char* q;
+    char* a;
+    char* e;
+    JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
+    JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
+    JGeometry::TVec3f* push = (JGeometry::TVec3f*)(self + 0x250);
+
+    pos->set(*(JGeometry::TVec3f*)(self + 0x238));
+    for (i = 0; i < 4; i++) {
+        if (fn_8023DE58(i) == HouseDestination(self)) {
+            JGeometry::TBox2f area;
+            area.set(*(JGeometry::TBox2f*)(self + 0x60));
+            area.addPos(*(JGeometry::TVec2f*)(self + 0xc));
+            fn_8030C058(((void**)lbl_8053AB10)[9], &area);
+            break;
+        }
+    }
+
+    if (*(u8*)(self + 0x2bb) == 1) {
+        u8 done = 1;
+        for (i = 0; i < 4; i++) {
+            if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !fn_8022F514(i)) {
+                if (!fn_8022D75C(i) && fn_80238548(i, 1, fn_8023E724(i), 0) == 1) {
+                    *(u8*)(self + i + 0x2bc) = 0;
+                } else {
+                    done = 0;
+                }
+            }
+        }
+        if (done == 1) {
+            *(u8*)(self + 0x11c) = 0;
+        }
+        return;
+    }
+
+    switch (*(s32*)(self + 0x230)) {
+    case 0: {
+        JGeometry::TBox2f box;
+        box.set(*(JGeometry::TBox2f*)(self + 0x60));
+        box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
+        fn_802984B0(self);
+        if (push->isZero()) {
+            for (i = 0; i < 4; i++) {
+                if (fn_8023F264(i) == 1 && fn_80236E3C(i) == 1 && fn_80239C00(i, &box, *(s32*)(self + 4)) &&
+                    fn_8022F9E4(i, *(void**)(self + 0x198), 1, 0)) {
+                    *(s32*)(self + 0x234) = 0x32;
+                    clearHouseActors(self, 0x2a0, 0x26c);
+                    clearHouseFollowers(self, 0x29c, 0x25c);
+                    *(s32*)(self + 0x230) = 1;
+                    break;
+                }
+            }
+        }
+        if (*(s32*)(self + 0x230) != 0) {
+            break;
+        }
+        if (*(s32*)(self + 0x234) != 0) {
+            if (*(u8*)(self + 0x2ba) == 0) {
+                fn_80298978(self);
+                housePushIncoming(self);
+            }
+            --*(s32*)(self + 0x234);
+            break;
+        }
+
+        u32 tag = 'NULL';
+        s32 id = fn_801F82CC(fn_801F856C(), self, 0, 32.0f);
+        if (id >= 0) {
+            a = (char*)fn_801F666C(fn_801F856C(), id);
+            if (a) {
+                tag = *(u32*)(a + 0x1a0);
+            }
+        }
+        if ((*(s32*)(self + 0x244) != 1 || (*(u8*)(self + 0x2b6) == 1 && *(u8*)(self + 0x2b7) == 1)) &&
+            (fn_8023A30C() || tag == 'BBMB') && push->isZero()) {
+            *(s32*)(self + 0x234) = 0x32;
+            stampHouseGrid(self);
+            *(s32*)(self + 0x230) = 3;
+            fn_801F0E34(self, 0x3000f, 0);
+            vel->zero();
+            char* rng = (char*)lbl_8053AAF8;
+            *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
+            u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
+            vel->z = 4.0f + (1.0f - (2.0f - *(f32*)&bits));
+            for (i = 0; i < 4; i++) {
+                if (fn_8023DE58(i) == HouseDestination(self)) {
+                    fn_8023B484(i);
+                    fn_802D79A4(fn_802D6A9C(), i, vel->z, 0.3f, 0.5f);
+                }
+            }
+            break;
+        }
+
+        if (push->isZero() && *(u8*)(self + 0x24c) == 0 && *(s32*)(self + 0x2ac) == 0) {
+            if (*(u8*)(self + 0x2b6) == 0) {
+                JGeometry::TVec3f left = *pos;
+                left.y += 40.0f;
+                left.x -= 8.0f;
+                JGeometry::TVec3f right = left;
+                right.x += 16.0f;
+                if (fn_80226850(&left, 0) == 0x19e || fn_80226850(&right, 0) == 0x19f ||
+                    fn_80226850(&left, 0) == 0x338 || fn_80226850(&right, 0) == 0x339) {
+                    saveHouseGrid(self);
+                    *(u8*)(self + 0x2b6) = 1;
+                }
+            }
+            if (*(u8*)(self + 0x2b7) == 0) {
+                JGeometry::TVec3f left = *pos;
+                left.y -= 40.0f;
+                left.x -= 8.0f;
+                JGeometry::TVec3f right = left;
+                right.x += 16.0f;
+                if (fn_80226850(&left, 0) == 0x32a || fn_80226850(&right, 0) == 0x32b) {
+                    saveHouseGrid(self);
+                    *(u8*)(self + 0x2b7) = 1;
+                }
+            }
+        }
+
+        if (*(u8*)(self + 0x2ba) == 0) {
+            fn_802961AC(self);
+        }
+        if (*(u8*)(self + 0x2ba) == 1) {
+            fn_80295EE8(self);
+        }
+        if (*(u8*)(self + 0x2ba) != 0) {
+            break;
+        }
+
+        fn_80298978(self);
+        housePushIncoming(self);
+        *(u8*)(self + 0x2b4) = houseIsClear(self);
+
+        if (*(s32*)(self + 0x244) != 1 || (*(u8*)(self + 0x2b6) == 1 && *(u8*)(self + 0x2b7) == 1)) {
+            fn_8029A974(self);
+            fn_8029A494(self);
+            fn_80299FB0(self);
+            fn_80299AD0(self);
+            fn_80299720(self);
+            fn_80299374(self);
+            fn_80298FC4(self);
+            fn_80298C18(self);
+        }
+
+        if (!push->isZero()) {
+            if (*(s32*)(self + 0x244) == 1) {
+                if (*(s32*)(self + 0x310) == 0) {
+                    s32 snd;
+                    f32 vx = push->x;
+                    if ((vx > 0.0f && *(s32*)(self + 0x2cc) == 1) || (vx < 0.0f && *(s32*)(self + 0x2cc) == -1)) {
+                        snd = 0x316;
+                    } else if ((vx > 0.0f && *(s32*)(self + 0x2cc) == -1) || (vx < 0.0f && *(s32*)(self + 0x2cc) == 1)) {
+                        snd = 0x317;
+                    } else {
+                        f32 vy = push->y;
+                        if ((vy > 0.0f && *(s32*)(self + 0x2cc) == 1) || (vy < 0.0f && *(s32*)(self + 0x2cc) == -1)) {
+                            snd = 0x318;
+                        } else if ((vy > 0.0f && *(s32*)(self + 0x2cc) == -1) || (vy < 0.0f && *(s32*)(self + 0x2cc) == 1)) {
+                            snd = 0x315;
+                        }
+                    }
+                    *(s32*)(self + 0x310) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                } else {
+                    fn_8013CB44(*(void**)(self + 0x310), self + 0xc, 0, 0, 1);
+                }
+            } else {
+                u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
+                u16 idsB[4] = { 0x31d, 0x31e, 0x31f, 0x320 };
+                u8 flag = *(u8*)((char*)fn_802D6A9C() + 0x131f2);
+                for (i = 0, q = self; i < 4; i++, q += 4) {
+                    if (*(s32*)(q + 0x310) == 0) {
+                        s32 snd = idsA[i];
+                        if (flag == 1) {
+                            snd = idsB[i];
+                        }
+                        *(s32*)(q + 0x310) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                    } else {
+                        fn_8013CB44(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < 4; i++) {
+                houseStopEmitter(self + 0x310 + i * 4);
+            }
+        }
+
+        if (push->isZero()) {
+            if (*(s32*)(self + 0x2ac) > 0) {
+                *(s32*)(self + 0x2ac) -= 4;
+                if (*(s32*)(self + 0x2ac) <= 0) {
+                    *(s32*)(self + 0x2ac) = 0;
+                    unstampHouseGrid(self);
+                }
+            }
+        } else {
+            if (*(s32*)(self + 0x2ac) < 0x80) {
+                *(s32*)(self + 0x2ac) += 8;
+                if (*(s32*)(self + 0x2ac) >= 0x80) {
+                    *(s32*)(self + 0x2ac) = 0x80;
+                }
+            }
+        }
+        if (*(s32*)(self + 0x2ac) > 0) {
+            fn_801F2B20(self, 6);
+        }
+        break;
+    }
+    case 3:
+        fn_802984B0(self);
+        pos->add(*vel);
+        if (pos->z > 0.0f) {
+            vel->z -= 0.3f;
+        } else if (pos->z <= 0.0f) {
+            pos->z = 0.0f;
+            unstampHouseGrid(self);
+            fn_802D79E8(fn_802D6A9C(), HouseDestination(self), 8.0f, 0.0f, 1);
+            fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
+            *(s32*)(self + 0x230) = 0;
+            *(s32*)(self + 0x234) = 0x3c;
+        }
+        break;
+    case 1:
+        --*(s32*)(self + 0x234);
+        if (*(s32*)(self + 0x234) == 0) {
+            if (*(s32*)(self + 0x30c) == 0) {
+                JGeometry::TVec3f p = *(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8));
+                *(s32*)(self + 0x30c) = fn_8013CC50(*(s32*)(self + 4), &p, 1.0f, 0x27e, 0, 0, 0, 0, 1);
+            }
+            stampHouseGrid(self);
+            *(s32*)(self + 0x234) = 0x3c;
+            *(s32*)(self + 0x230) = 2;
+        }
+        break;
+    case 2:
+        if (*(u8*)(self + 0xc4) != 0) {
+            for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 8, i++) {
+                JGeometry::TBox2f bx;
+                bx.set(-4.0f, -4.0f, 4.0f, 4.0f);
+                bx.addPos(*(JGeometry::TVec2f*)(q + 0x2dc));
+                fn_80239914(&bx, HouseDestination(self), *(void**)(self + 0x198));
+            }
+            pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
+            JGeometry::TVec3f* old = (JGeometry::TVec3f*)(self + 0x238);
+            bool same = false;
+            bool sameXY = false;
+            if (JGeometry::TUtil<f32>::epsilonEquals(pos->x, old->x, JGeometry::TUtil<f32>::epsilon()) &&
+                JGeometry::TUtil<f32>::epsilonEquals(pos->y, old->y, JGeometry::TUtil<f32>::epsilon())) {
+                sameXY = true;
+            }
+            if (sameXY && JGeometry::TUtil<f32>::epsilonEquals(pos->z, old->z, JGeometry::TUtil<f32>::epsilon())) {
+                same = true;
+            }
+            if (!same) {
+                for (i = 0; i < 4; i++) {
+                    if (!fn_8022F514(i) && fn_8023DE58(i) == HouseDestination(self)) {
+                        fn_802D79A4(fn_802D6A9C(), i, 0.8f, 0.08f, 1.0f);
+                    }
+                }
+            }
+            if (*(s32*)(self + 0x234) > 0) {
+                --*(s32*)(self + 0x234);
+                if (*(s32*)(self + 0x234) == 0) {
+                    e = *(char**)(self + 0x30c);
+                    if (e) {
+                        *(u32*)(e + 0xf4) |= 1;
+                        *(s32*)(e + 0x24) = 1;
+                    }
+                } else {
+                    JGeometry::TVec3f* p = (JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8));
+                    e = *(char**)(self + 0x30c);
+                    ((JGeometry::TVec3f*)(e + 0xa4))->set(*p);
+                }
+            }
+        } else {
+            e = *(char**)(self + 0x30c);
+            if (e) {
+                *(u32*)(e + 0xf4) |= 1;
+                *(s32*)(e + 0x24) = 1;
+            }
+            vel->z += -0.15f;
+            pos->add(*vel);
+            if (pos->z < 0.0f) {
+                for (i = 0; i < 4; i++) {
+                    if (fn_8023DE58(i) == HouseDestination(self) && !fn_8022F514(i)) {
+                        fn_80238548(i, 1, fn_8023E724(i), 0);
+                    }
+                }
+                ((ItemBase*)self)->v07();
+            } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
+                for (i = 0; i < 4; i++) {
+                    if (fn_8023DE58(i) == HouseDestination(self) && !fn_8022F514(i)) {
+                        fn_80238548(i, 1, fn_8023E724(i), 0);
+                    }
+                }
+                ((ItemBase*)self)->v07();
+            }
+        }
+        break;
+    }
+
+    JGeometry::TVec3f delta = *pos - *(JGeometry::TVec3f*)(self + 0x18);
+    JGeometry::TVec3f moved(delta);
+    if (!delta.isZero()) {
+        houseMoveActors(self, 0x29c, 0x25c, 0x238, delta);
+        houseMoveActors(self, 0x2a0, 0x26c, 0xc, delta);
+        JGeometry::TVec3f d = moved;
+        for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
+            a = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
+            if (a) {
+                *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d;
+            }
+        }
+    }
+    ((JGeometry::TVec3f*)(self + 0x238))->set(*pos);
 }
 
 extern "C" void fn_802984B0(void* p) {
