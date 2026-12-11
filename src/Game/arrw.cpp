@@ -29,7 +29,7 @@ extern "C" void* fn_801662D8(void* this_, s16 freeFlag) {
 
 extern "C" u8 fn_8022B160(void);
 extern "C" s32 fn_8022F340(u32 params);
-extern s32 gShotCounts[];
+#include "Game/actors/SYKY.h"
 
 // ARRW init (vtable slot 1)
 extern "C" void fn_80166814(char* this_) {
