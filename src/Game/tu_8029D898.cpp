@@ -137,6 +137,23 @@ static inline void WaveCopyPos(JGeometry::TVec2<f32>& dst, const f32 x, const f3
     dst.x = x;
 }
 
+static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 param) {
+    s32 tile;
+    s32 idx;
+    void* mgr;
+    JGeometry::TVec2<f32> t;
+    WaveCopyPos(t, pos->x, pos->y);
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, param);
+    idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
+    }
+}
+
 static inline void WaveCopyBounds(JGeometry::TBox2f& dst, const JGeometry::TBox2f& src) { dst=src; }
 
 static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u16 value, s32 flag) {
@@ -1319,7 +1336,7 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
     *(u16*)(obj + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), r, *(s32*)(obj + 0x20));
     if (*(u16*)(obj + 0x24) == 0x81) {
         if (kind != 0x5342414c) {
-            fn_8029E928(obj, at, r, 0x9d);
+            fn_8029E9EC_sub(at, r, 0x9d);
             if (r >= 8) {
                 Actor_CreateByID(fn_801F856C(), 0x4b4d5249, r, at, 0, -1, -1);
             } else {
