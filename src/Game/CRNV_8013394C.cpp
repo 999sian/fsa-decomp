@@ -72,6 +72,36 @@ extern "C" s32 fn_801F78F4(void* pool, s32 type, s32 afterId);
 extern "C" void fn_801EE434(void* p);
 extern "C" void detach__5ActorFv(void* actor);
 extern f32 lbl_8053CD34;
+
+static inline void releaseHandles(u8* self) {
+    s32 i;
+    u8* p = self;
+    for (i = 0; i < 2; ++i, p += 4) {
+        fn_801EE434(*(void**)(p + 0x278));
+        *(void**)(p + 0x278) = 0;
+    }
+}
+
+static inline bool changeState(u8* self, s32 state) {
+    if (*(s32*)(self + 0x230) == 1) {
+        return false;
+    }
+    *(s32*)(self + 0x230) = state;
+    switch (*(s32*)(self + 0x230)) {
+    case 0:
+        *(s32*)(self + 0x238) = -1;
+        break;
+    case 2:
+        *(f32*)(self + 0x23c) = lbl_8053CD34;
+        break;
+    case 3:
+        releaseHandles(self);
+        detach__5ActorFv(self);
+        break;
+    }
+    return true;
+}
+
 extern "C" s32 fn_80133B58(void) {
     s32 ret = 1;
     s32 i;
