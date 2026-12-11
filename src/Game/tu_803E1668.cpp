@@ -1356,32 +1356,14 @@ extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
 extern "C" void fn_80403454(s32, s32);
 
-static inline J2DPane* MenuFind803E(u8* p, u64 tag) { return (*(J2DPane**)(p+0x10))->search(tag); }
-
 #define MenuShow3_803E(P, A, VA, B, VB, C, VC) \
     { \
     J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
-    pane->VA(); \
     u64 tag=*B; \
-    pane=(*(J2DPane**)(P+0x10))->search(tag); \
-    pane->VB(); \
-    tag=*C; \
-    (*(J2DPane**)(P+0x10))->search(tag)->VC(); \
-    }
-
-#define MenuShow4_803E(P, A, VA, B, VB, C, VC, D, VD) \
-    { \
-    J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
     pane->VA(); \
-    u64 tag=*B; \
-    pane=(*(J2DPane**)(P+0x10))->search(tag); \
-    pane->VB(); \
-    tag=*C; \
-    pane=(*(J2DPane**)(P+0x10))->search(tag); \
-    pane->VC(); \
-    tag=*D; \
-    (*(J2DPane**)(P+0x10))->search(tag)->VD(); \
-    }
+    (*(J2DPane**)(P+0x10))->search(tag)->VB(); \
+    } \
+    (*(J2DPane**)(P+0x10))->search(*C)->VC();
 
 #define MenuCursor803E(P, I, ROW, NORMAL, SELECTED, STATUS) \
     if(I<=*(s32*)(P+0x1bc)){ \
