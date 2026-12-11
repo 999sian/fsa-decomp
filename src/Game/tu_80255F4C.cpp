@@ -44,12 +44,6 @@ struct ShapeArg {
     s32 unk38;
 };
 
-struct ActorParamBits {
-    u32 unk0 : 10;
-    u32 cnt : 5;
-    u32 unk15 : 17;
-};
-
 struct ResMgrView {
     virtual void v0();
     virtual void v1();
