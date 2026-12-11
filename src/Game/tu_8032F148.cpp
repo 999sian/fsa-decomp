@@ -1022,7 +1022,6 @@ extern "C" BOOL fn_80331664(char* self, int room, f32* pos) {
 extern "C" void fn_803319B8(char* this_) {
     extern unsigned char* lbl_8053AAF8;
     extern int fn_801F0E34(void* this_, unsigned int id, int c);
-    extern float lbl_80541EFC;
     extern const float lbl_80541EBC;
     int table[4] = {0, 1, 0, 1};
     *(int*)(this_ + 0x264) = table[*(int*)(this_ + 0x254)] + ((*(int*)(this_ + 0x98) & 1) << 1);
