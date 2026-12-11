@@ -133,6 +133,8 @@ static const u16 sGoalClearEffects[4][4] = {
     { 0x212, 0x213, 0x214, 0x215 }, { 0x21a, 0x21b, 0x21c, 0x21d },
 };
 
+extern "C" void* fn_802D6A9C(void);
+
 struct GoalBox {
     f32 x0;
     f32 y0;
