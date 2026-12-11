@@ -136,38 +136,28 @@ static inline void setFobrScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[2][2] = z;
 }
 extern "C" void fn_80209D54(u8* this_) {
-    if (JMathInlineVEC::PSVECSquareMag((const Vec*)(this_ + 0x54)) <= lbl_8053F960 * *(f32*)__float_epsilon) {
-        return;
-    }
+    if (((JGeometry::TVec3<f32>*)(this_ + 0x54))->isZero() == false) {
+        DrawRec rec;
+        rec.b1c = 0;
+        rec.b1d = 0;
+        f32 mtx[3][4];
+        mtx[0][3] = 0.0f;
+        mtx[1][3] = 0.0f;
+        mtx[2][3] = 0.0f;
+        setFobrScaleMtx(mtx, *(f32*)(this_ + 0x54), *(f32*)(this_ + 0x58), *(f32*)(this_ + 0x5c));
+        rec.w18 = mtx;
 
-    DrawRec rec;
-    rec.b1c = 0;
-    rec.b1d = 0;
-    f32 mtx[3][4];
-    mtx[0][3] = lbl_8053F964;
-    mtx[1][3] = lbl_8053F964;
-    mtx[2][3] = lbl_8053F964;
-    mtx[0][0] = *(f32*)(this_ + 0x54);
-    mtx[0][1] = lbl_8053F964;
-    mtx[0][2] = lbl_8053F964;
-    mtx[1][0] = lbl_8053F964;
-    mtx[1][1] = *(f32*)(this_ + 0x58);
-    mtx[1][2] = lbl_8053F964;
-    mtx[2][0] = lbl_8053F964;
-    mtx[2][1] = lbl_8053F964;
-    mtx[2][2] = *(f32*)(this_ + 0x5c);
-    rec.w18 = mtx;
-
-    s32 id = *(s32*)(this_ + 0x280) + 0x2c9;
-    if ((*(u32*)(this_ + 0x230) & 0x80) == 0) {
-        fn_801F06F0(this_, lbl_8046A354, id, &rec, 7, lbl_8053F968, lbl_8053F968);
-    } else {
-        if (*(u32*)(this_ + 0x138) == 0) {
-            fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
-        }
-        if (*(s32*)(this_ + 4) < 8) {
-            void* res = (*(ItemResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046A354);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, lbl_8053F968, lbl_8053F968, &rec);
+        s32 id = *(s32*)(this_ + 0x280) + 0x2c9;
+        if ((*(u32*)(this_ + 0x230) & 0x80) == 0) {
+            fn_801F06F0(this_, lbl_8046A354, id, &rec, 7, 1.0f, 1.0f);
+        } else {
+            if (*(u32*)(this_ + 0x138) == 0) {
+                fn_801EF830(*(s32*)(this_ + 4), this_ + 0xc, &rec, 7, lbl_8046A354, id, 0);
+            }
+            if (*(s32*)(this_ + 4) < 8) {
+                void* res = (*(ItemResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046A354);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, 1.0f, 1.0f, &rec);
+            }
         }
     }
 }
