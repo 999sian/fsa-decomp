@@ -172,15 +172,18 @@ extern "C" void fn_8013D5D4(u8* this_) {
         f32 mCamMtx[3][4];
         f32 mPrjMtx[3][4];
     };
+    struct RM { u32 tvMode; u16 fbWidth; u16 efbHeight; };
     struct Video {
-        static s32 fbWidth() { return *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4); }
-        static s32 efbHeight() { return *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6); }
+        u32 _0;
+        RM* mRenderMode;
+        s32 getFbWidth() const { return mRenderMode->fbWidth; }
+        s32 getEfbHeight() const { return mRenderMode->efbHeight; }
     };
     Info info;
     fn_8013B490(lbl_8053AB10);
     Info info2;
     PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
-    info.setOrtho(0.0f, Video::fbWidth(), 0.0f, Video::efbHeight());
+    info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
     if (!fn_80134CC8(lbl_8053AAF8)) {
         draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 2);
         draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 8);
@@ -475,8 +478,8 @@ extern "C" void* fn_8013F3E4(u8* this_, void* heap) {
 
 extern "C" void fn_8013F584(void) {}
 
-extern "C" void fn_8013F588(void) {
-    fn_8013C958(*(void**)(lbl_8053AB10 + 0x28));
+extern "C" void fn_8013F588(void* this_, void* emitter) {
+    ((void (*)(void*, void*))fn_8013C958)(*(void**)(lbl_8053AB10 + 0x28), emitter);
 }
 
 extern "C" void PSMTXScale(f32 (*m)[4], f32 x, f32 y, f32 z);
