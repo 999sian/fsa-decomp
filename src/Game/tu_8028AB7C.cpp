@@ -7,7 +7,25 @@ extern "C" void __dt__5ActorFv(void* this_, int how);
 extern void* lbl_804A7960[];
 extern "C" void fn_801EE434(void* handle);
 extern "C" u8 fn_80303750(s32 i);
-extern "C" u8 fn_8028B850(u8* this_);
+typedef u8 B850Result;
+extern "C" B850Result fn_8028B850(u8* this_);
+
+// Actor with its slot 11 (room clear check) typed
+class PlatformActor {
+public:
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual void v10();
+    virtual bool v11();
+};
 extern "C" const f32 lbl_805404CC;
 extern "C" const f32 lbl_805404C0;
 extern "C" const f32 lbl_805404D8;
