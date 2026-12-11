@@ -72,6 +72,32 @@ extern "C" Actor* fn_80255F4C(Actor* p, s16 n) {
     return p;
 }
 
+#include "Game/ItemBase.h"
+static inline void shapeRotMtx(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32 scale) {
+    f32 cz;
+    f32 cy;
+    f32 sz;
+    f32 sy;
+    f32 sx;
+    f32 cx;
+    sx = JMASinShort(rx);
+    sy = JMASinShort(ry);
+    sz = JMASinShort(rz);
+    cx = JMACosShort(rx);
+    cy = JMACosShort(ry);
+    cz = JMACosShort(rz);
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    f32 cxsz = cx * sz;
+    f32 sxcz = sx * cz;
+    m[0][1] = scale * ((sx * sy) * cz - cxsz);
+    m[1][1] = scale * ((sx * sy) * sz + cx * cz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * ((cx * cz) * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
+}
 extern "C" void fn_80255FAC(Actor* param_1) {
     char* p = (char*)param_1;
     ShapeArg arg;
