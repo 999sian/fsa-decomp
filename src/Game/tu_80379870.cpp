@@ -195,6 +195,5 @@ extern "C" void fn_80379BD8(Actor* this_) {
     }
 }
 
-extern "C" void fn_80379D60(void) {
-}
+
 
