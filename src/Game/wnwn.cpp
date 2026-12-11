@@ -290,9 +290,6 @@ static inline s32 wnwnTargetId(char* this_) {
 static inline s32 wnwnActorCount() {
     return ((WnwnActorList*)fn_801F856C())->count;
 }
-static inline f32 wnwnAbsDiff(f32 a, f32 b) {
-    return __fabs(a - b);
-}
 extern "C" void fn_80184FC0(char* this_) {
     Wnwn* w = (Wnwn*)this_;
     JGeometry::TVec3<f32> diff;
