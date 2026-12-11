@@ -50,7 +50,7 @@ extern "C" void fn_804413F0__14State_80441490Fv(u8* param_1) {
     }
 }
 
-extern "C" void fn_80441444(u8* param_1) {
+extern "C" void fn_80441444__14State_80441490Fv(u8* param_1) {
     fn_802D6A9C();
     if (fn_802D39CC() == 0) {
         param_1[0xe] = 1;
