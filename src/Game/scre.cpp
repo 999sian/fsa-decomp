@@ -17,6 +17,7 @@ extern const u8 lbl_80543178[4];
 extern const f32 lbl_80543194;
 extern const f32 lbl_80543198;
 extern const f32 lbl_8054318C;
+extern const f32 lbl_80543190;
 extern const f32 lbl_805431B4;
 extern "C" void add__7RupyNumFUcifQ28JUtility6TColor(RupyNum*, s32, int, f32, JUtility::TColor);
 static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::TColor color) {
