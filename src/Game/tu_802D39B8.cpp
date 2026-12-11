@@ -89,21 +89,6 @@ static inline bool roomPositionEquals(JGeometry::TVec2<f32>& a, JGeometry::TVec2
     return same;
 }
 
-static inline bool roomPositionNear(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
-    bool same = false;
-    bool equal = false;
-    f32 eps = 32.0f * FLT_EPSILON;
-    f32 dx = a.x - b.x;
-    if (-eps <= dx && dx <= eps) equal = true;
-    if (equal) {
-        equal = false;
-        f32 dy = a.y - b.y;
-        if (-eps <= dy && dy <= eps) equal = true;
-        if (equal) same = true;
-    }
-    return same;
-}
-
 extern char* lbl_8053AAF8;
 inline RoomArrays* roomArrays() {
     return *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
