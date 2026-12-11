@@ -7,13 +7,13 @@ struct JMathSinCosTable {
     f32 cosShort(s16 v) const { return mTable[(u16)v >> 5].cos; }
 };
 extern "C" f32 sincosTable___5JMath[];
-static inline f32 fsaRotX(f32 x, f32 y, s16 a) {
-    const JMathSinCosTable* tbl = (const JMathSinCosTable*)sincosTable___5JMath;
-    return x * tbl->cosShort(a) - y * tbl->sinShort(a);
+static inline f32 fsaRotX(f32 x, f32 y, s32 a) {
+    u32 idx = ((u32)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx];
 }
-static inline f32 fsaRotY(f32 x, f32 y, s16 a) {
-    const JMathSinCosTable* tbl = (const JMathSinCosTable*)sincosTable___5JMath;
-    return x * tbl->sinShort(a) + y * tbl->cosShort(a);
+static inline f32 fsaRotY(f32 x, f32 y, s32 a) {
+    u32 idx = ((u32)a >> 4) & 0xffe;
+    return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
