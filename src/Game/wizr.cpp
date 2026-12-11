@@ -67,7 +67,8 @@ extern "C" void* fn_80178DD0(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// Small (inline-style) accessors.
+// Small (inline-style) accessors. The original calls these out of line.
+#pragma dont_inline on
 extern "C" void fn_80178EB8(char* this_, const f32* src) {
     f32* dst = (f32*)(this_ + 0xa4);
     dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2];
