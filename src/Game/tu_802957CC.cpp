@@ -709,8 +709,8 @@ extern "C" void fn_8029A974(char* self);
 
 // Puts the block's own tiles into the room map (once).
 static inline void stampHouseGrid(char* self) {
-    s32 i, j;
     char* row;
+    s32 i, j;
     char* col;
     JGeometry::TVec3f gridBase;
     if (*(u8*)(self + 0x24c) == 0) {
@@ -953,8 +953,6 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
 
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
-    s32 i;
-    char* q;
     char* a;
     char* e;
     JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
@@ -962,8 +960,8 @@ extern "C" void fn_80296A84(u8* this_) {
     JGeometry::TVec3f* push = (JGeometry::TVec3f*)(self + 0x250);
 
     pos->set(*(JGeometry::TVec3f*)(self + 0x238));
-    for (i = 0; i < 4; i++) {
-        if (houseLeadsTo(self, i)) {
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023DE58(i) == HouseRoom(self)) {
             JGeometry::TBox2f area;
             area.set(*(JGeometry::TBox2f*)(self + 0x60));
             area.addPos(*(JGeometry::TVec2f*)(self + 0xc));
@@ -974,7 +972,7 @@ extern "C" void fn_80296A84(u8* this_) {
 
     if (*(u8*)(self + 0x2bb) == 1) {
         u8 done = 1;
-        for (i = 0; i < 4; i++) {
+        for (s32 i = 0; i < 4; i++) {
             if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !fn_8022F514(i)) {
                 if (!fn_8022D75C(i) && fn_80238548(i, 1, fn_8023E724(i), 0) == 1) {
                     *(u8*)(self + i + 0x2bc) = 0;
@@ -996,7 +994,7 @@ extern "C" void fn_80296A84(u8* this_) {
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
         fn_802984B0(self);
         if (push->isZero()) {
-            for (i = 0; i < 4; i++) {
+            for (s32 i = 0; i < 4; i++) {
                 if (fn_8023F264(i) == 1 && fn_80236E3C(i) == 1 && fn_80239C00(i, &box, *(s32*)(self + 4)) &&
                     fn_8022F9E4(i, *(void**)(self + 0x198), 1, 0)) {
                     *(s32*)(self + 0x234) = 0x32;
@@ -1030,8 +1028,8 @@ extern "C" void fn_80296A84(u8* this_) {
                 *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
                 u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
                 vel->z = 4.0f + (1.0f - 2.0f * (*(f32*)&bits - 1.0f));
-                for (i = 0; i < 4; i++) {
-                    if (houseLeadsTo(self, i)) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (fn_8023DE58(i) == HouseRoom(self)) {
                         fn_8023B484(i);
                         fn_802D79A4(fn_802D6A9C(), i, vel->z, 0.3f, 0.5f);
                     }
@@ -1116,6 +1114,8 @@ extern "C" void fn_80296A84(u8* this_) {
                     u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
                     u16 idsB[4] = { 0x31d, 0x31e, 0x31f, 0x320 };
                     u32 flag = houseAltSounds();
+                    s32 i;
+                    char* q;
                     for (i = 0, q = self; i < 4; q += 4, i++) {
                         if (*(void**)(q + 0x310) == 0) {
                             s32 snd = idsA[i];
@@ -1129,7 +1129,7 @@ extern "C" void fn_80296A84(u8* this_) {
                     }
                 }
             } else {
-                for (i = 0; i < 4; i++) {
+                for (s32 i = 0; i < 4; i++) {
                     houseStopEmitter(self + 0x310 + i * 4);
                 }
             }
@@ -1191,6 +1191,8 @@ extern "C" void fn_80296A84(u8* this_) {
         break;
     case 2:
         if (*(u8*)(self + 0xc4) != 0) {
+            s32 i;
+            char* q;
             for (i = 0, q = self; i < *(s32*)(self + 0x29c); q += 8, i++) {
                 JGeometry::TBox2f bx;
                 bx.set(-4.0f, -4.0f, 4.0f, 4.0f);
@@ -1199,8 +1201,8 @@ extern "C" void fn_80296A84(u8* this_) {
             }
             pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
-                for (i = 0; i < 4; i++) {
-                    if (!fn_8022F514(i) && houseLeadsTo(self, i)) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (!fn_8022F514(i) && fn_8023DE58(i) == HouseRoom(self)) {
                         fn_802D79A4(fn_802D6A9C(), i, 0.8f, 0.08f, 1.0f);
                     }
                 }
@@ -1228,15 +1230,15 @@ extern "C" void fn_80296A84(u8* this_) {
             vel->z += -0.15f;
             pos->add(*vel);
             if (pos->z < 0.0f) {
-                for (i = 0; i < 4; i++) {
-                    if (houseLeadsTo(self, i) && !fn_8022F514(i)) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
                         fn_80238548(i, 1, fn_8023E724(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();
             } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
-                for (i = 0; i < 4; i++) {
-                    if (houseLeadsTo(self, i) && !fn_8022F514(i)) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
                         fn_80238548(i, 1, fn_8023E724(i), 0);
                     }
                 }
