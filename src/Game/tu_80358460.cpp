@@ -919,6 +919,14 @@ extern "C" void fn_8035A210(u8* self) {
 extern "C" Vec8035A860* fn_8023E724(void*);
 extern "C" void fn_8022BE24(void*, Vec8035A860*);
 extern "C" unsigned char sincosTable___5JMath[];
+static inline bool inArea8035A860(const u8* self, const JGeometry::TVec3f& p) {
+    u8 inside = 0;
+    if (p.x >= *(const f32*)(self + 0x60) + 10.0f && p.y >= *(const f32*)(self + 0x64)
+        && p.x < *(const f32*)(self + 0x68) - 10.0f && p.y < *(const f32*)(self + 0x6c)) {
+        inside = 1;
+    }
+    return inside;
+}
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
