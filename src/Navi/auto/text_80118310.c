@@ -511,7 +511,7 @@ extern "C" BOOL fn_80119A54(void* param_1, void* param_2, void* param_3) {
     return TRUE;
 }
 
-extern "C" void fn_80119E5C(void) {
+extern "C" void __dt__10ScreenFadeFv(void) {
     fn_801DCCA0(1);
     fn_801DEA4C(1);
     fn_801DAF24(1);
