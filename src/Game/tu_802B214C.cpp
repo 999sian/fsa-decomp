@@ -207,10 +207,12 @@ extern "C" void fn_802B2728(Actor* param_1)
     if (*(s32*)((u8*)param_1 + 0x25c) != 0) {
         DrawRec rec;
         DrawRec* recp = &rec;
-
+        rec.b1d = 0;
         fn_801F06F0(param_1, lbl_8046CA80, *(s32*)((u8*)param_1 + 0x258) + 0x78, NULL, 1, lbl_805409D8, lbl_805409D8);
-        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), *(u32*)((u8*)param_1 + 4), (u8*)param_1 + 0xc, Color4(0, 0, 0, 0x80), lbl_805409E8);
-        fn_803075AC(*(u32*)((u8*)param_1 + 0x198), *(u32*)((u8*)param_1 + 4), (u8*)param_1 + 0xc, *(s32*)((u8*)param_1 + 0x258) + 0x78, 0, 2, -1, 0, 0, 0);
+        u32 room = param_1->field_04;
+        Color4 c(0, 0, 0, 0x80);
+        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, &param_1->field_0C, c, lbl_805409E8);
+        fn_803075AC(*(u32*)((u8*)param_1 + 0x198), param_1->field_04, &param_1->field_0C, *(s32*)((u8*)param_1 + 0x258) + 0x78, 0, 2, -1, 0, 0, 0);
     }
 }
 
