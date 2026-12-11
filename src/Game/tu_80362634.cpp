@@ -1257,7 +1257,7 @@ extern "C" void fn_80365274(char* this_) {
         }
         if (*(s32*)(this_ + 0x248) == 0) {
             *(s32*)(this_ + 0x248) = 0xc6;
-            f32 zero = lbl_80542B0C;
+            f32 zero = 0.0f;
             *(f32*)(this_ + 0x44) = zero;
             *(f32*)(this_ + 0x40) = zero;
             *(f32*)(this_ + 0x3c) = zero;
@@ -1279,13 +1279,10 @@ extern "C" void fn_80365274(char* this_) {
         } else if (timer == 0x5a) {
             *(s32*)(this_ + 0x26c) = 0x3a4;
         } else if (timer == 0) {
-            f32 x = lbl_80542B0C;
-            f32 y = lbl_80542BD8;
             *(s32*)(this_ + 0x238) = state + 1;
             *(s32*)(this_ + 0x26c) = 0x3b1;
             *(s32*)(this_ + 0x264) = 0;
-            JGeometry::TVec3<f32> v(x, y, x);
-            *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = v;
+            *(JGeometry::TVec3<f32>*)(this_ + 0x3c) = JGeometry::TVec3<f32>(0.0f, -0.25f, 0.0f);
             *(s32*)(this_ + 0x248) = 0x64;
         }
         break;
