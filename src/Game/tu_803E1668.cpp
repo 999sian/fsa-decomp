@@ -1640,6 +1640,7 @@ extern "C" void fn_803E6AB0(u8* p) {
     }
 }
 
+#pragma opt_propagation reset
 extern "C" void fn_803E8210(u8* p) {
     s32 t;
     u8* q;
