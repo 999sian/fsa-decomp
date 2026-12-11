@@ -785,42 +785,15 @@ end:
 extern void* __vt__4DMTW[];
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void* fn_8012C4F8(u32* this_, s16 freeFlag) {
+extern "C" void* fn_8012C4F8(char* this_, s16 freeFlag) {
     if (this_ != NULL) {
-        u32* p = this_;
         *(void**)this_ = __vt__4DMTW;
-        for (s32 i = 0; i < 2; i++) {
-            u32* a = (u32*)p[0xe2];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xe2] = 0;
-            }
-            a = (u32*)p[0xe6];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xe6] = 0;
-            }
-            a = (u32*)p[0xea];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xea] = 0;
-            }
-            a = (u32*)p[0xe3];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xe3] = 0;
-            }
-            a = (u32*)p[0xe7];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xe7] = 0;
-            }
-            a = (u32*)p[0xeb];
-            if (a != NULL) {
-                a[0x3d] |= 0x100;
-                p[0xeb] = 0;
-            }
-            p += 2;
+        s32 i = 0;
+        char* q = this_;
+        for (; i < 4; q += 4, ++i) {
+            {u8* e=*(u8**)(q+0x388); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x388)=0;}}
+            {u8* e=*(u8**)(q+0x398); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x398)=0;}}
+            {u8* e=*(u8**)(q+0x3a8); if (e) {*(u32*)(e+0xF4)|=0x100;*(u8**)(q+0x3a8)=0;}}
         }
         __dt__5ActorFv(this_, 0);
         if (freeFlag > 0) {
