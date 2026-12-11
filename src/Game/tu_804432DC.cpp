@@ -69,11 +69,12 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* screen, f32 x, f32 y
 class J2DScreen;
 class JKRArchive;
 struct J2DGrafContext;
+static const f32 sScale[7] = {1034.0f, 1277.0f, 1277.0f, 1034.0f, 1216.0f, 1277.0f, 1034.0f};
+static const s16 sX[8] = {-138, -346, 22, -103, 303, 365, 56, 0};
+static const s16 sY[8] = {29, -266, 235, -137, 10, -268, -130, 0};
+
 #pragma opt_propagation off
 extern "C" s32 fn_804432DC(void* this_, u8 cmd, s16 a, s16 b) {
-    static const f32 sScale[7] = {1034.0f, 1277.0f, 1277.0f, 1034.0f, 1216.0f, 1277.0f, 1034.0f};
-    static const s16 sX[8] = {-138, -346, 22, -103, 303, 365, 56, 0};
-    static const s16 sY[8] = {29, -266, 235, -137, 10, -268, -130, 0};
     ScreenTransitionState* p = (ScreenTransitionState*)this_;
     if (cmd < 8 && p->state == 3) {
         p->index = cmd;
