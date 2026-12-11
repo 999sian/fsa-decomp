@@ -186,9 +186,9 @@ extern "C" void fn_8013D5D4(u8* this_) {
     info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
     if (!fn_80134CC8(lbl_8053AAF8)) {
         draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 2);
-        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 8);
-        draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 10);
     }
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 8);
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 10);
 }
 
 extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(u8* this_) {
