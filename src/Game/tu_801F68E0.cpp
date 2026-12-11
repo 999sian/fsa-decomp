@@ -651,10 +651,6 @@ static inline void unlinkStaleActors(LinkActor* n) {
 }
 
 extern "C" void fn_801F871C(ActorPool* base) {
-    u8* n;
-    bool bVar;
-    u8* next;
-    u8* prev;
     u8* pa;
     u8* ph;
     u8* liveSlot;
@@ -829,39 +825,7 @@ extern "C" void fn_801F871C(ActorPool* base) {
         fn_80456154(*(void**)((u8*)base + 0x200c));
     }
     fn_801F6A4C(base);
-    n = *(u8**)((u8*)base + 0x2018);
-    while (n != 0) {
-        next = *(u8**)(n + 0x160);
-        if (n[0x11c] != 0) {
-            if (n[0x165] == 0) {
-                bVar = false;
-                u8* self = *(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8);
-                prev = *(u8**)(n + 0x15c);
-                if (prev != 0) {
-                    *(u8**)(prev + 0x160) = next;
-                    if (*(u8**)(n + 0x160) != 0) {
-                        *(void**)(*(u8**)(n + 0x160) + 0x15c) = *(void**)(n + 0x15c);
-                    }
-                    bVar = true;
-                } else {
-                    if (n == *(u8**)(self + 0x2018)) {
-                        *(u8**)(self + 0x2018) = next;
-                        if (*(u8**)(self + 0x2018) != 0) {
-                            *(u8**)(*(u8**)(self + 0x2018) + 0x15c) = prev;
-                        }
-                        bVar = true;
-                    }
-                }
-                if (bVar) {
-                    *(void**)(n + 0x15c) = 0;
-                    *(void**)(n + 0x160) = 0;
-                }
-            } else {
-                n[0x165] = 0;
-            }
-        }
-        n = next;
-    }
+    unlinkStaleActors(((LinkPool*)base)->mHead);
     if (nPending == 0) {
         u8* self = *(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8);
         self[0x305c] = 1;
