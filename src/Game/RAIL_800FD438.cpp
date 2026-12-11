@@ -496,7 +496,7 @@ extern "C" RailVec fn_800FD998(RailRing* ring, RailVec* pos, s32 X, s32 n, u8 i)
     return d - prev;
 }
 
-extern "C" RailVec fn_800FDC70(RailRing* ring, RailVec* pos, s32 n, u8 i) {
+extern "C" RailVec fn_800FDC70(RailRing* ring, const RailVec* pos, s32 n, u8 i) {
     RailVec d = fn_800FE294(ring, i);
     d -= *pos;
     f32 mag = PSVECMag(&d);
