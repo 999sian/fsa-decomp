@@ -5819,7 +5819,6 @@ extern "C" void fn_8026F9E8(void* o, void* p);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" char __vt__19JPAParticleCallBack[];
 extern "C" char __vt__18JPAEmitterCallBack[];
-#pragma opt_lifetimes off
 extern "C" void* __ct__6PlayerFi(u8* p, s32 idx) {
     void* obj;
     PTR(p, 0x0) = lbl_804A6F38;
