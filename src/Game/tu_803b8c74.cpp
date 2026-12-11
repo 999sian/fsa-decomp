@@ -175,7 +175,7 @@ static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
 		return FALSE;
 	}
-	return (lbl_8050EC80[idx].flags28 & (1 << (n * 4 + bit))) != 0;
+	return ((1 << (n * 4 + bit)) & lbl_8050EC80[idx].flags28) != 0;
 }
 
 static inline BOOL EC80NibbleBitCur(s32 n, u32 bit) {
@@ -243,67 +243,61 @@ extern "C" u8 fn_803B9120(s32 n) {
 extern u32 lbl_80476548[];
 #pragma opt_strength_reduction off
 extern "C" void* fn_803B9160(void* this_) {
-	u8* self = (u8*)this_;
-	u32 off = 0;
-	u32 k = 0;
+	struct Half {
+		u8 grid[4][8];
+		u8 a[9];
+		u8 b[8];
+		u8 c[8];
+		u8 d[8];
+		u8 e, f, g, h;
+		u8 pad[3];
+		u32 w1[8];
+		u32 w2[8];
+		u32 x88;
+		u32 x8c;
+	};
+	struct S {
+		void* vt;
+		Half half[2];
+	};
+	S* s = (S*)this_;
 	s32 i;
+	s32 j;
 
-	*(void**)this_ = lbl_804AFB3C;
-	for (i = 0; i < 2; i++) {
-		u8* p = self + off;
-		off += 8;
-		p[4] = 0; p[0x94] = 0; p[5] = 0; p[0x95] = 0; p[6] = 0; p[0x96] = 0; p[7] = 0; p[0x97] = 0;
-		p[8] = 0; p[0x98] = 0; p[9] = 0; p[0x99] = 0; p[0xa] = 0; p[0x9a] = 0; p[0xb] = 0; p[0x9b] = 0;
-		p = self + off;
-		off += 8;
-		p[4] = 0; p[0x94] = 0; p[5] = 0; p[0x95] = 0; p[6] = 0; p[0x96] = 0; p[7] = 0; p[0x97] = 0;
-		p[8] = 0; p[0x98] = 0; p[9] = 0; p[0x99] = 0; p[0xa] = 0; p[0x9a] = 0; p[0xb] = 0; p[0x9b] = 0;
-	}
-	{
-		u32* d = (u32*)this_;
-		u32* t = lbl_80476548;
-		u32 v = t[0];
-		for (i = 0; i < 2; i++) {
-			u8* q = self + k;
-			q[0x24] = 0; q[0xb4] = 0; q[0x2d] = 0; q[0xbd] = 0; q[0x35] = 0; q[0xc5] = 0; q[0x3d] = 0; q[0xcd] = 0;
-			k++;
-			d[0x13] = v;
-			d[0x1b] = v;
-			v = t[1];
-			q = self + k;
-			q[0x24] = 0; q[0xb4] = 0; q[0x2d] = 0; q[0xbd] = 0; q[0x35] = 0; q[0xc5] = 0; q[0x3d] = 0; q[0xcd] = 0;
-			k++;
-			d[0x14] = v;
-			d[0x1c] = v;
-			v = t[2];
-			q = self + k;
-			q[0x24] = 0; q[0xb4] = 0; q[0x2d] = 0; q[0xbd] = 0; q[0x35] = 0; q[0xc5] = 0; q[0x3d] = 0; q[0xcd] = 0;
-			k++;
-			d[0x15] = v;
-			d[0x1d] = v;
-			v = t[3];
-			q = self + k;
-			q[0x24] = 0; q[0xb4] = 0; q[0x2d] = 0; q[0xbd] = 0; q[0x35] = 0; q[0xc5] = 0; q[0x3d] = 0; q[0xcd] = 0;
-			k++;
-			d[0x16] = v;
-			d[0x1e] = v;
-			d += 4;
-			t += 4;
-			v = t[0];
+	s->vt = lbl_804AFB3C;
+	for (i = 0; i < 4; i++) {
+		for (j = 0; j < 8; j++) {
+			s->half[0].grid[i][j] = 0;
+			s->half[1].grid[i][j] = 0;
 		}
 	}
-	self[0x45] = 0;
-	self[0xd5] = 0;
-	self[0x46] = 0;
-	self[0xd6] = 0;
-	*(u32*)(self + 0x8c) = 0;
-	*(u32*)(self + 0x90) = 0;
-	self[0x2c] = 0;
-	self[0xbc] = 0;
-	self[0x47] = 0;
-	self[0xd7] = 0;
-	self[0x48] = 0;
-	self[0xd8] = 0;
+	const u32* t = lbl_80476548;
+	u32* d = s->half[0].w1;
+	for (i = 0; i < 8; i++) {
+		s->half[0].a[i] = 0;
+		s->half[1].a[i] = 0;
+		s->half[0].b[i] = 0;
+		s->half[1].b[i] = 0;
+		s->half[0].c[i] = 0;
+		s->half[1].c[i] = 0;
+		s->half[0].d[i] = 0;
+		s->half[1].d[i] = 0;
+		d[0] = d[8] = *t;
+		d++;
+		t++;
+	}
+	s->half[0].e = 0;
+	s->half[1].e = 0;
+	s->half[0].f = 0;
+	s->half[1].f = 0;
+	s->half[0].x88 = 0;
+	s->half[0].x8c = 0;
+	s->half[0].a[8] = 0;
+	s->half[1].a[8] = 0;
+	s->half[0].g = 0;
+	s->half[1].g = 0;
+	s->half[0].h = 0;
+	s->half[1].h = 0;
 	return this_;
 }
 #pragma opt_strength_reduction reset
