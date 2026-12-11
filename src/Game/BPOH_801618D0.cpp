@@ -112,12 +112,32 @@ struct BpohRandom {
 struct BpohGame {
     u8 pad[0xb4];
     BpohRandom rnd;
+    f32 randf() { return rnd.get_ufloat_1(); }
 };
 extern BpohGame* lbl_8053AAF8;
 extern "C" s32 lbl_8053AB58;
 extern s32 lbl_804A0430[];
 static inline f32 bpohRand() {
-    return lbl_8053AAF8->rnd.get_ufloat_1();
+    return lbl_8053AAF8->randf();
+}
+extern const float lbl_8053D6C0;
+extern "C" u8 fn_8030C2A8(void*, void*);
+static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
+    BpohVec b;
+    BpohVec a;
+    bool inside = false;
+    a.x = x0;
+    a.y = y0;
+    a.z = lbl_8053D6C0;
+    if (fn_8030C2A8(cam, &a)) {
+        b.x = x1;
+        b.y = y1;
+        b.z = lbl_8053D6C0;
+        if (fn_8030C2A8(cam, &b)) {
+            inside = true;
+        }
+    }
+    return inside;
 }
 
 extern "C" void fn_8030C210(void*, void*);
@@ -459,12 +479,14 @@ extern "C" void fn_80162208(char* p) {
 #pragma optimization_level 4
 extern "C" void fn_80162628(BpohActor* this_) {
     f32 ax, ay, bx, by;
-    BpohVec a;
-    BpohVec b;
     BpohVec v;
+    BpohVec b;
+    BpohVec a;
     BpohActor* list[0x400];
     f32 px;
     f32 py;
+    BpohActor* other;
+    s32 n;
     s32 i;
 
     ay = ax = lbl_8053D6E8;
@@ -487,7 +509,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     bx += px;
     by += py;
 
-    if (((BPOHV*)this_)->v9(lbl_8053D6C0, lbl_8053D6C0, lbl_8053D6F0)) {
+    if (this_->v9(lbl_8053D6C0, lbl_8053D6C0, lbl_8053D6F0)) {
         char* cam = *(char**)(lbl_8053AB10 + 0x24);
         if (*(u8*)(cam + 0x840) == 0) {
             *(u8*)(cam + 0x840) = 1;
@@ -507,8 +529,8 @@ extern "C" void fn_80162628(BpohActor* this_) {
             v.x = this_->mPos.x;
             v.y = this_->mPos.y;
             v.z = this_->mPos.z;
-            v.x += lbl_8053D6FC - lbl_8053D700 * bpohRand();
-            v.y += lbl_8053D6FC - lbl_8053D700 * bpohRand();
+            v.x += lbl_8053D6FC - lbl_8053D700 * lbl_8053AAF8->rnd.get_ufloat_1();
+            v.y += lbl_8053D6FC - lbl_8053D700 * lbl_8053AAF8->rnd.get_ufloat_1();
             fn_8013CC50(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
         }
         if (this_->mField188 == 1) {
@@ -584,16 +606,17 @@ extern "C" void fn_80162628(BpohActor* this_) {
     switch (this_->mState) {
     case 0:
         if (fn_802D800C(fn_802D6A9C(), (this_->mSpawnParam >> 7) & 0x1f)) {
-            void* cam = *(void**)(lbl_8053AB10 + 0x24);
-            bool inside = false;
+            bool inside;
+            other = *(BpohActor**)(lbl_8053AB10 + 0x24);
+            inside = false;
             a.x = ax;
             a.y = ay;
             a.z = lbl_8053D6C0;
-            if (fn_8030C2A8(cam, &a)) {
+            if (fn_8030C2A8(other, &a)) {
                 b.x = bx;
                 b.y = by;
                 b.z = lbl_8053D6C0;
-                if (fn_8030C2A8(cam, &b)) {
+                if (fn_8030C2A8(other, &b)) {
                     inside = true;
                 }
             }
@@ -632,7 +655,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             if (this_->mColorIdx > 3) {
                 this_->mColorIdx = 4;
                 this_->mTimers[0] = 10;
-                this_->mPointIdx = (s32)(lbl_8053D734 * bpohRand());
+                this_->mPointIdx = (s32)(lbl_8053D734 * lbl_8053AAF8->rnd.get_ufloat_1());
                 this_->mPointIdx &= 3;
                 this_->mSpeed = lbl_8053D6C0;
                 this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
@@ -652,11 +675,11 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mState = 4;
             } else {
                 this_->mCount24C++;
-                if (this_->mCount24C > 3 && bpohRand() < lbl_8053D730) {
+                if (this_->mCount24C > 3 && lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D730) {
                     this_->mSpeed = lbl_8053D6C0;
                     this_->mCount248 = 0;
                     this_->mCount24C = 0;
-                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * lbl_8053AAF8->rnd.get_ufloat_1()) + 1;
                     this_->mPointIdx &= 3;
                     this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
                     this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
@@ -677,7 +700,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 } else {
                     this_->mScaleStep = lbl_8053D744;
                     this_->mSpeed = lbl_8053D6C0;
-                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * lbl_8053AAF8->rnd.get_ufloat_1()) + 1;
                     this_->mPointIdx &= 3;
                     this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
                     this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
@@ -687,20 +710,19 @@ extern "C" void fn_80162628(BpohActor* this_) {
         }
         break;
     }
-    case 3: {
-        s32 id = this_->mChildId;
-        BpohActor* child;
-        if (id >= 0) {
-            child = (BpohActor*)fn_801F666C(fn_801F856C(), id);
-            if (child != 0) {
-                child->mHome = this_->mPos;
-                child->mAngle = this_->mAngle + 0x8000;
+    case 3:
+        n = this_->mChildId;
+        if (n >= 0) {
+            other = (BpohActor*)fn_801F666C(fn_801F856C(), n);
+            if (other != 0) {
+                other->mHome = this_->mPos;
+                other->mAngle = this_->mAngle + 0x8000;
                 if (this_->mTimers[2] != 0) {
                     this_->mAngle += (s32)this_->mAngleF;
                     fn_801F71A4(&this_->mAngleF, lbl_8053D748, lbl_8053D730, lbl_8053D724);
                 }
-                child->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].first;
-                child->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].second;
+                other->mHome.x += lbl_8053D724 * (f32)this_->mLife * JMASSin(this_->mAngle);
+                other->mHome.y += lbl_8053D724 * (f32)this_->mLife * JMASCos(this_->mAngle);
             }
             fn_801F2B7C(this_, this_->mHitType, -1, 9);
             if (this_->mTimers[2] == 0) {
@@ -709,7 +731,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mAngle = this_->mAngleF;
                 if (this_->mAngle < 0x10) {
                     this_->mAngle = 0;
-                    child->mField94 = 1;
+                    other->mField94 = 1;
                     this_->mColorIdx = 4;
                     this_->mTimers[0] = 10;
                     this_->mState = 2;
@@ -717,7 +739,6 @@ extern "C" void fn_80162628(BpohActor* this_) {
             }
         }
         break;
-    }
     case 4:
         if (this_->mColorIdx == 3) {
             fn_801F0E34(this_, 0x40020, 0);
@@ -741,7 +762,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                     fn_801F0E34(this_, 0x40022, 0);
                     this_->mScaleStep = lbl_8053D744;
                     this_->mSpeed = lbl_8053D6C0;
-                    this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+                    this_->mPointIdx += (s32)(lbl_8053D73C * lbl_8053AAF8->rnd.get_ufloat_1()) + 1;
                     this_->mPointIdx &= 3;
                     this_->mTarget.x = this_->mPoints[this_->mPointIdx].x;
                     this_->mTarget.y = this_->mPoints[this_->mPointIdx].y;
@@ -776,11 +797,12 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, lbl_8053D6C4, lbl_8053D6C4, 2, 0);
             }
             fn_801F0E34(this_, 0x40021, 0);
-            for (i = 0; i < 6; i++) {
+            n = 0;
+            for (i = 0; i < 6; i++, n += 0x10000 / 6) {
                 v.x = this_->mPos.x;
                 v.y = this_->mPos.y;
                 v.z = this_->mPos.z;
-                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, ((i * (0x10000 / 6)) << 8) | 10, -1, -1);
+                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, (n << 8) | 10, -1, -1);
             }
             this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
             this_->mTimers[2] = 20;
@@ -791,7 +813,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         if (this_->mTimers[2] == 0) {
             this_->mColorIdx = 4;
             this_->mTimers[0] = 10;
-            this_->mPointIdx += (s32)(lbl_8053D73C * bpohRand()) + 1;
+            this_->mPointIdx += (s32)(lbl_8053D73C * lbl_8053AAF8->rnd.get_ufloat_1()) + 1;
             this_->mPointIdx &= 3;
             this_->mSpeed = lbl_8053D6C0;
             this_->mSpeedTarget = lbl_8053D6F8;
@@ -818,14 +840,14 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 10:
         fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
-            s32 n = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
-            for (i = 0; i < n; i++) {
+            s32 count = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
+            for (i = 0; i < count; i++) {
                 BpohActor* o = list[i];
                 if (o != 0 && o != 0) {
                     o->mTimers[0] = 1;
                 }
             }
-            ((BPOHV*)this_)->v7();
+            this_->v7();
         }
         break;
     case 12:
@@ -836,8 +858,8 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 13:
         if (this_->mTimers[0] == 0) {
             this_->mPos = this_->mHome;
-            this_->mVel.x = lbl_8053D754 * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].first;
-            this_->mVel.y = lbl_8053D758 * JMath::sincosTable_.mTable[(u32)this_->mAngle >> 5].second;
+            this_->mVel.x = lbl_8053D754 * JMASSin(this_->mAngle);
+            this_->mVel.y = lbl_8053D758 * JMASCos(this_->mAngle);
             this_->mTimers[0] = 3;
         }
         ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
@@ -871,7 +893,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 this_->mPos.z = lbl_8053D6C0;
                 this_->mVel.z = lbl_8053D760;
                 fn_801F0E34(this_, 0x50086, 0);
-                if (bpohRand() < lbl_8053D6BC) {
+                if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053D6BC) {
                     this_->mVelTargetX = lbl_8053D6BC;
                 } else {
                     this_->mVelTargetX = lbl_8053D75C;
