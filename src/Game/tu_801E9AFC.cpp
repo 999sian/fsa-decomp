@@ -19,6 +19,12 @@ static inline f32 fsaRotYs(f32 x, f32 y, s16 a) {
     u32 idx = ((u16)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
 }
+static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
+    u32 idx = ((u32)a >> 4) & 0xffe;
+    f32 vy = cy + (x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1]);
+    f32 vx = cx + (x * sincosTable___5JMath[idx + 1] - y * sincosTable___5JMath[idx]);
+    GXPosition3f32(vx, z + vy, z);
+}
 static inline f32 fsaRotY(const f32 x, const f32 y, s32 a) {
     u32 idx = ((u32)a >> 4) & 0xffe;
     return x * sincosTable___5JMath[idx] + y * sincosTable___5JMath[idx + 1];
@@ -283,18 +289,14 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    f32 x0 = lbl_8053F670;
-    f32 v0 = lbl_8053F660;
-    f32 x1 = lbl_8053F664;
-    f32 v1 = lbl_8053F668;
-    GXPosition3f32(cx + fsaRotX(x0, x0, a), z + (cy + fsaRotY(x0, x0, a)), z);
-    GXTexCoord2f32(u0, v0);
-    GXPosition3f32(cx + fsaRotX(x1, x0, a), z + (cy + fsaRotY(x1, x0, a)), z);
-    GXTexCoord2f32(u1, v0);
-    GXPosition3f32(cx + fsaRotX(x1, x1, a), z + (cy + fsaRotY(x1, x1, a)), z);
-    GXTexCoord2f32(u1, v1);
-    GXPosition3f32(cx + fsaRotX(x0, x1, a), z + (cy + fsaRotY(x0, x1, a)), z);
-    GXTexCoord2f32(u0, v1);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F670, a)), z);
+    GXTexCoord2f32(u0, lbl_8053F660);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F670, a)), z);
+    GXTexCoord2f32(u1, lbl_8053F660);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F664, a)), z);
+    GXTexCoord2f32(u1, lbl_8053F668);
+    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F664, a)), z);
+    GXTexCoord2f32(u0, lbl_8053F668);
 }
 #pragma opt_strength_reduction reset
 extern "C" void fn_801EA304(u8* param_1) {
