@@ -110,9 +110,6 @@ struct WnwnActorList {
 static inline bool wnwnSameRoom(s32 a, s32 b) {
     return a == b;
 }
-static inline s16 wnwnRadToAngle(f32 rad) {
-    return rad * 10430.378f;
-}
 static inline f32 wnwnRandom() {
     return lbl_8053AAF8->getRandom();
 }
@@ -578,8 +575,8 @@ extern "C" void fn_80184FC0(char* this_) {
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x25c) == 0) {
             WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
-            s32 id = WN_S32(0x254);
-            if (WN_S32(0x254) >= 0) {
+            s32 id = wnwnTargetId(this_);
+            if (id >= 0) {
                 char* a = fn_801F666C(fn_801F856C(), id);
                 if (WN_S32(4) == *(s32*)(a + 4)) {
                     WN_S32(0x258) = 1;
