@@ -4274,9 +4274,9 @@ extern "C" void fn_8040873C(u8* self) {
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset
-static inline bool checkRowBit(u32 idx, int p, int j) {
-	if (p < 0 || p > 7) return false;
-	if (j < 0 || j > 3) return false;
+static inline BOOL checkRowBit(u32 idx, int p, int j) {
+	if (p < 0 || p > 7) return FALSE;
+	if (j < 0 || j > 3) return FALSE;
 	return (*(u32*)((u8*)&lbl_8050EC80[idx] + 0x28) & (1 << (p * 4 + j))) != 0;
 }
 
