@@ -619,6 +619,33 @@ inline s32 rasnY8(u8* self) {
     return v;
 }
 
+inline s32 rasnZ2(u8* self) {
+    switch (*(u32*)(self + 0x90) & 0x8000) {
+    case 0:
+        return (*(u32*)(self + 0x90) >> 8) & 0x7f;
+    default:
+        return -(s32)((*(u32*)(self + 0x90) >> 8) & 0x7f);
+    }
+}
+
+inline f32 rasnZ4(u8* self, const f32& base) {
+    return 16.0f * (f32)rasnShiftX(self) + base;
+}
+
+inline s32 rasnZ9(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x800000) {
+        return -((u8)(*(u32*)(self + 0x90) >> 16) & 0x7f);
+    }
+    return (u8)(*(u32*)(self + 0x90) >> 16) & 0x7f;
+}
+
+inline s32 rasnZ10(u8* self) {
+    if (*(u32*)(self + 0x90) & 0x8000) {
+        return -(s32)((*(u32*)(self + 0x90) & 0x7f00) >> 8);
+    }
+    return (*(u32*)(self + 0x90) & 0x7f00) >> 8;
+}
+
 struct RasnPoint {
     RasnPoint(f32 x_, f32 y_) : x(x_), y(y_) {}
     f32 x, y;
