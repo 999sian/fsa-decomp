@@ -45,10 +45,10 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     u32 aligned;
     u32 remain;
     u32 count;
-    char* p;
+    u32 pad;
+    void* mem;
     char* base;
     char* end;
-    char* start;
     char* result;
 
     if (align == 0) {
@@ -69,28 +69,28 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     if (size < 0x88) {
         return 0;
     }
-    p = (char*)(void*)alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
-    if (p == 0) {
+    mem = alloc__7JKRHeapFUliP7JKRHeap(size, 0, heap);
+    if (!mem) {
         return 0;
     }
-    base = p + 0x88;
+    base = (char*)mem + 0x88;
     n = ((size - 0x88) * 8) / (unit * 8 + 1);
     n = (n + 7) & ~7;
     if (n == 0) {
-        free__7JKRHeapFPvP7JKRHeap(p, 0);
+        free__7JKRHeapFPvP7JKRHeap(mem, 0);
         return 0;
     }
-    end = p + size;
-    start = base + (((n >> 3) + 3) & ~3);
-    aligned = (align + (u32)start - 1) & mask;
+    end = (char*)mem + size;
+    pad = ((n >> 3) + 3) & ~3;
+    aligned = (align + (u32)(base + pad) - 1) & mask;
     remain = (u32)end - aligned;
     count = remain / unit;
-    result = p;
-    if (p != 0) {
-        result = fn_80085BBC(p, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
+    result = (char*)mem;
+    if (result) {
+        result = fn_80085BBC((char*)mem, (u32)base, (void*)aligned, unit, count, remain, align, heap, a5);
     }
-    if (result == 0) {
-        free__7JKRHeapFPvP7JKRHeap(p, 0);
+    if (!result) {
+        free__7JKRHeapFPvP7JKRHeap(mem, 0);
     }
     return result;
 }
@@ -380,27 +380,11 @@ extern "C" void fn_800863C0(void* param_1) {
     }
 }
 
-#pragma opt_propagation off
-extern "C" void fn_80086438(u8* param_1) {
-    extern const u8 lbl_8053B770[8];
-    u8* data = *(u8**)(param_1 + 0x78);
-    s32 i;
-    for (i = 0; i < *(s32*)(param_1 + 0x70) / 8; i++) {
-        *data++ = 0;
-    }
-    if (*(s32*)(param_1 + 0x70) & 7) {
-        *data = 0;
-        for (i = *(s32*)(param_1 + 0x70) & 7; i < 8; i++) {
-            *data |= lbl_8053B770[i];
-        }
-        data++;
-    }
-    for (; ((u32)data & 3) != 0; data++) {
-        *data = 0xff;
-    }
-    *(s32*)(param_1 + 0x80) = *(s32*)(param_1 + 0x6c) * *(s32*)(param_1 + 0x70);
-}
 #pragma opt_propagation reset
+extern "C" void fn_80086438(char* p) {
+    fn_80085CB8(p);
+    *(s32*)(p + 0x80) = *(s32*)(p + 0x6c) * *(s32*)(p + 0x70);
+}
 extern u8 lbl_8053B770[8];
 extern "C" void fn_8008657C() {
 }
