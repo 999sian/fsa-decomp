@@ -6,7 +6,7 @@
 extern "C" void* lbl_804B1B60[];
 
 struct MsgInfoEntry_80443B0C {
-    u32 offset;
+    s32 offset;
     u32 attr;
 };
 
