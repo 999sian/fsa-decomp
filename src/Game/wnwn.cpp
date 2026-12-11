@@ -55,6 +55,71 @@ struct WnwnGame { u8 pad[0xb4]; WnwnRandom rnd; };
 extern WnwnGame* lbl_8053AAF8;
 extern "C" u16 fn_801F6874(s32 dir);
 
+extern const f32 lbl_8053DF48;
+extern const f32 lbl_8053DF4C;
+extern const f32 lbl_8053DF50;
+extern const f32 lbl_8053DF58;
+extern const f32 lbl_8053DF5C;
+extern const f64 lbl_8053DF68;
+extern const f64 lbl_8053DF70;
+extern const f64 lbl_8053DF78;
+extern const f32 lbl_8053DF80;
+extern const f32 lbl_8053DF84;
+extern const f32 lbl_8053DF88;
+extern const f32 lbl_8053DF8C;
+extern const f32 lbl_8053DF90;
+extern const f32 lbl_8053DF94;
+extern const f32 lbl_8053DF98;
+extern const f32 lbl_8053DF9C;
+extern const f32 lbl_8053DFA0;
+extern const f32 lbl_8053DFA4;
+extern const f32 lbl_8053DFA8;
+extern const f32 lbl_8053DFAC;
+extern const f32 lbl_8053DFB0;
+extern const f32 lbl_8053DFB4;
+extern const f32 lbl_8053DFB8;
+extern const f32 lbl_8053DFBC;
+extern const f32 lbl_8053DFC0;
+extern const f32 lbl_8053DFC4;
+
+struct WnwnVec2 {
+    f32 x, y;
+};
+
+struct WnwnBox {
+    f32 x0, y0, x1, y1;
+};
+
+struct WnwnActorList {
+    u8 pad[8];
+    char* actors[0x400];  // 0x0008
+    s32 count;            // 0x1008
+};
+
+static inline f64 wnwnSqrtStep(f64 tmpd, f32 mag) {
+    return tmpd * lbl_8053DF68 * (lbl_8053DF70 - mag * (tmpd * tmpd));
+}
+static inline f32 wnwnSqrt(f32 mag) {
+    if (mag > lbl_8053DF44) {
+        f64 tmpd = __frsqrte(mag);
+        tmpd = wnwnSqrtStep(tmpd, mag);
+        tmpd = wnwnSqrtStep(tmpd, mag);
+        tmpd = wnwnSqrtStep(tmpd, mag);
+        return mag * tmpd;
+    } else if (mag < lbl_8053DF78) {
+        return NAN;
+    } else if (fpclassify(mag) == 1) {
+        return NAN;
+    } else {
+        return mag;
+    }
+}
+
+#define WN_F32(o) (*(f32*)(this_ + (o)))
+#define WN_S32(o) (*(s32*)(this_ + (o)))
+#define WN_U16(o) (*(u16*)(this_ + (o)))
+#define WN_VEC(o) (*(JGeometry::TVec3<f32>*)(this_ + (o)))
+
 extern "C" void fn_80186D24(char* this_) {
     f32 b = lbl_8053DF60;
     f32 a = lbl_8053DFD0;
