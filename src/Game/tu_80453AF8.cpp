@@ -518,6 +518,5 @@ extern "C" u8* fn_80454DEC(u8* p) {
     return p;
 }
 
-extern "C" void fn_804553E8(void) {
-}
+
 
