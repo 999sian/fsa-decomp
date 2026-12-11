@@ -549,7 +549,7 @@ extern "C" void fn_801190E4(u8* self)
     __dl__FPv(begin);
 }
 
-extern "C" void fn_801192AC(u8* self, s16 param_2);
+extern "C" void* fn_801192AC(u8* self, s16 param_2);
 extern "C" void* fn_8011921C(void)
 {
     if (lbl_8053AA92 == 0) {
@@ -560,7 +560,7 @@ extern "C" void* fn_8011921C(void)
     return &lbl_804BC540;
 }
 
-extern "C" void fn_801192AC(u8* self, s16 param_2)
+extern "C" void* fn_801192AC(u8* self, s16 param_2)
 {
     u8** it;
     u8** dst;
