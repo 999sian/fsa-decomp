@@ -407,12 +407,13 @@ extern "C" void fn_8017EC38(u32* dst, const u32* src) {
     dst[3] = src[3];
 }
 
-extern "C" void fn_8017EC5C(JGeometry::TBox2<f32>* box, f32 x0, f32 y0, f32 x1, f32 y1)
+extern "C" JGeometry::TBox2<f32>* fn_8017EC5C(JGeometry::TBox2<f32>* box, f32 x0, f32 y0, f32 x1, f32 y1)
 {
     box->i.x = x0;
     box->i.y = y0;
     box->f.x = x1;
     box->f.y = y1;
+    return box;
 }
 
 extern "C" u8 fn_8017EC70(const f32* pos, f32 val) {
