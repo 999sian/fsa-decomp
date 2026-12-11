@@ -67,10 +67,8 @@ static inline void JAIAudienceSub_ct(char* p) {
 }
 
 extern "C" void fn_8003C984(char* p) {
-    void* lbl = lbl_80495450;
-    void* vt = (void*)__vt__11JAIAudience;
-    *(void**)p = vt;
-    *(void**)p = lbl;
+    *(void**)p = __vt__11JAIAudience;
+    *(void**)p = lbl_80495450;
     *(f32*)(p + 0x4) = lbl_8053B2B0;
     *(f32*)(p + 0x8) = lbl_8053B2B4;
     *(f32*)(p + 0xc) = lbl_8053B2B8;
@@ -264,8 +262,6 @@ static inline u32 fn_8003CE20_level(char* self, f32 dist, bool loud) {
     return __cvt_fp2unsigned(*(f32*)(self + 0x48) * (dist - *(f32*)(self + 8)));
 }
 extern "C" u32 fn_8003CE20(char* param_1, char* param_2) {
-    u32 local[2];
-
     if (((fn_8003CE20_Flags*)(param_2 + 0x10))->b3 == 0) {
         char* item;
         char* p = param_2;
@@ -281,6 +277,7 @@ extern "C" u32 fn_8003CE20(char* param_1, char* param_2) {
         }
         return 0;
     }
+    u32 local[2];
     u32* out = local;
     char* p = param_2;
     char* m = param_1;
@@ -331,6 +328,23 @@ extern "C" void* sInstance__33JASGlobalInstance__12JAUSoundInfo;
 extern "C" void* __vt__10JAIAudible[];
 extern "C" void fn_8003B0B0(float* v);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, unsigned long size, unsigned long n);
+static inline void fn_8003D03C_init(char* p, const f32* pos, u32 flags, int ch) {
+    *(s32*)(p + 0x10) = -1;
+    *(f32*)(p + 0x4) = pos[0];
+    *(f32*)(p + 0x8) = pos[1];
+    *(f32*)(p + 0xc) = pos[2];
+    if ((flags & (1 << ch)) == 0) {
+        *(f32*)(p + 0x1c) = lbl_8053B2CC;
+        *(f32*)(p + 0x24) = lbl_8053B2CC;
+        *(f32*)(p + 0x20) = lbl_8053B2C8;
+        *(f32*)(p + 0x28) = lbl_8053B2D4;
+        *(f32*)(p + 0x2c) = lbl_8053B2C8;
+        *(void**)(p + 0x18) = p + 0x1c;
+    } else {
+        *(void**)(p + 0x18) = 0;
+    }
+}
+
 extern "C" void** fn_8003D03C(char* param_1, f32* param_2, u32* param_3, s32 param_4, u32 param_5) {
     struct Pair {
         s16 a;
