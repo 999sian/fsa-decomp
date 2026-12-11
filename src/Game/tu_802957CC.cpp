@@ -825,7 +825,7 @@ static inline bool houseSameXY(const JGeometry::TVec3f& a, const JGeometry::TVec
 
 static inline bool houseSamePos(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b, f32 eps) {
     bool same = false;
-    if (houseSameXY(a, b, eps) && JGeometry::TUtil<f32>::epsilonEquals(a.z, b.z, eps)) {
+    if (houseSameXY(a, b, eps) && houseNear(a.z, b.z, eps)) {
         same = true;
     }
     return same;
