@@ -23,8 +23,8 @@ struct Entry_80207548 {
     u8 m20;
 };
 
-struct Layout_80207548 {
-    u8 pad[0x2a8];
+struct Layout_80207548 : public Actor {
+    u8 pad[0x2a8 - sizeof(Actor)];
     u8 m2A8;
     u8 m2A9;
     u8 m2AA;
@@ -67,38 +67,44 @@ extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* fn_8023E724(s32 i);
 extern "C" void fn_802075D8(void* this_, u16 idx) {
-    char* p = (char*)this_;
-    u8 ok = 1;
+    Layout_80207548* lo = (Layout_80207548*)this_;
+    Actor* self = (Actor*)this_;
+    bool allSet = true;
 
-    *(u8*)(p + idx * 0x24 + 0x2d0) = 1;
+    lo->entries[idx].m20 = 1;
     for (int i = 0; i < 4; i++) {
-        if (i != idx && *(u8*)(p + i * 0x24 + 0x2d0) == 0) {
-            ok = 0;
+        if (i != idx && lo->entries[i].m20 == 0) {
+            allSet = false;
         }
     }
-    if (*(u8*)(p + 0x2a8) != 0 && (*(u8*)(p + 0x2a9) & (1 << idx))) {
-        JGeometry::TVec3f v(((Actor*)this_)->field_0C);
-        Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), *(s32*)(p + idx * 0x24 + 0x2b0));
+    if (lo->m2A8 != 0 && (lo->m2A9 & (1 << idx))) {
+        JGeometry::TVec3f v(self->field_0C);
+        Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), lo->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        s32 id = fn_801CB434(*(s32*)(p + 4), (f32*)&v, 1);
-        s32 kind = *(s32*)(p + idx * 0x24 + 0x2b8);
-        if (kind >= 0 && kind < 4 && *(s32*)(p + 4) == fn_8023DE58(kind)) {
-            if (((ActorV19*)this_)->v19(*(s32*)(p + 4), (f32*)&v)) {
+        s32 id = fn_801CB434(self->field_04, (f32*)&v, 1);
+        s32 kind = lo->entries[idx].m08;
+        if (kind >= 0 && kind < 4) {
+            s32 area = self->field_04;
+            if (area == fn_8023DE58(kind) && (u8)self->v17(self->field_04, (f32*)&v)) {
                 Actor* a = (Actor*)fn_801F666C(fn_801F856C(), id);
                 if (a != 0) {
                     JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
                     dir.normalize();
                     dir.scale(2.0f);
-                    *(JGeometry::TVec3f*)&a->field_3C = JGeometry::TVec3f(dir.x, dir.y, a->field_3C.z);
+                    JGeometry::TVec3f vel;
+                    vel.x = dir.x;
+                    vel.y = dir.y;
+                    vel.z = a->field_3C.z;
+                    *(JGeometry::TVec3f*)&a->field_3C = vel;
                 }
             }
         }
     }
-    if (ok) {
+    if (allSet) {
         detach__5ActorFv(this_);
     }
 }
