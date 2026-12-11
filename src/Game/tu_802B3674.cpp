@@ -525,7 +525,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         switch (*(s32*)(this_ + 0x240)) {
         case 11: {
             s32 found = 0;
-            n = *(s32*)(fn_801F856C() + 0x1008);
+            n = TU2B3_getActorNum();
             for (s32 i = 0; i < n; i++) {
                 char* obj = *(char**)(fn_801F856C() + 8 + i * 4);
                 if (obj != NULL && *(u32*)(obj + 0x1a0) == 0x42504832) {
