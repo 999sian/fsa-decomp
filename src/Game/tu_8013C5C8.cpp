@@ -250,7 +250,7 @@ extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, const void*, 
 extern "C" void capture__10JUTTextureFii9_GXTexFmtbUc(void*, s32, s32, u8, u8, u8);
 extern "C" void GXSetAlphaUpdate(u8);
 extern "C" u8* sManager__8JUTVideo;
-extern "C" void fn_8013C958(void*);
+extern "C" void fn_8013C958(void*, void*);
 extern "C" void calc__17JPAEmitterManagerFUc(void*, u8);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void*);
