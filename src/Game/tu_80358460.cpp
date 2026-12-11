@@ -926,7 +926,7 @@ static inline bool inRect8035A860(const JGeometry::TVec3f& p, f32 x0, f32 y0, f3
     }
     return inside != 0;
 }
-static inline u8 boxContains8035A860(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
+static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
     bool inside = false;
     if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
         inside = true;
