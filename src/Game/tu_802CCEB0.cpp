@@ -249,5 +249,6 @@ extern "C" void fn_802CDA70(Actor* this_) {
     }
 }
 
-void __sinit_tu_802CCEB0_cpp(void) {}
+void __sinit_tu_802CCEB0_cpp(void) {
+}
 
