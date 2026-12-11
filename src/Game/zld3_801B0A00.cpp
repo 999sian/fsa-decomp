@@ -112,11 +112,10 @@ static inline u8 ZLD3_startMessage(s32 id, s32 room, s32 handle, const JGeometry
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_802DBD60(void* mgr);
 extern "C" void fn_801B0A68(u8* this_) {
-    s32 room = *(s32*)(this_ + 4);
-    ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)fn_802D6A9C(), room);
+    ZLD3_Rect rect = *ZLD3_getRoomRect((u8*)fn_802D6A9C(), *(s32*)(this_ + 4));
     JGeometry::TVec3f pos;
+    s32 room;
     s32 i;
-    u8* q;
     JGeometry::TVec3f* mPos = (JGeometry::TVec3f*)(this_ + 0xC);
     JGeometry::TVec3f* home = (JGeometry::TVec3f*)(this_ + 0x264);
     s32 state = *(s32*)(this_ + 0x230);
