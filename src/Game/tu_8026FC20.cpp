@@ -1319,13 +1319,7 @@ BOOL fn_80272C20(char* p, const f32* box, s32 a, s32 b) {
     for (s32 i = 0; i < 8; i++) {
         JGeometry::TVec2<f32> pt;
         fn_8024B298(p, i, &pt.x);
-        u8 in = 0;
-        f32 x = pt.x;
-        if (x >= x0) {
-            if (pt.y >= y0 && x < x1 && pt.y < y1) {
-                in = 1;
-            }
-        }
+        bool in = (pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1);
         if (!in) {
             goto add;
         }
