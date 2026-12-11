@@ -107,9 +107,6 @@ struct WnwnActorList {
     s32 count;            // 0x1008
 };
 
-static inline bool wnwnSameRoom(s32 a, s32 b) {
-    return a == b;
-}
 static inline f32 wnwnRandom() {
     return lbl_8053AAF8->getRandom();
 }
