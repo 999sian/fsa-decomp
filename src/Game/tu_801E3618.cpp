@@ -504,7 +504,6 @@ extern "C" u8 fn_801E44CC(u8* p, const f32* a, f32* b, f32* n) {
     }
     return ret;
 }
-#pragma fp_contract on
 extern "C" void fn_801E4618(char* param_1, f32* param_2, u8 param_3) {
     if (param_3 != 0) {
         f32 x = *(f32*)(param_1 + 0x5e0);
