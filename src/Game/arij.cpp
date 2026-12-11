@@ -294,7 +294,10 @@ struct ArijDrawParam {
     s32 m68;
 };
 extern const f32 lbl_8053FB54;
-static inline void arijSetScaleMtx(f32 (*m)[4], f32 x, f32 y, f32 z) {
+static inline void arijSetScaleMtx(f32 (*m)[4], const JGeometry::TVec3<f32>& s) {
+    f32 x = s.x;
+    f32 y = s.y;
+    f32 z = s.z;
     m[0][0] = x;
     m[0][1] = lbl_8053FB54;
     m[0][2] = lbl_8053FB54;
