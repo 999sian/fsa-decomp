@@ -289,14 +289,17 @@ static inline void deactivateRoomActors(ActorPool* pool) {
 
 extern "C" void fn_801F7B18(ActorPool* pool) {
     fn_802D6A9C();
-    for (s32 i = 0; i < 4; i++) {
-        fn_802D39B8(fn_802D6A9C(), i, -1);
-        if (fn_8023EBB8(i)) {
-            s32 v = fn_8023EF50(i);
-            fn_802D39B8(fn_802D6A9C(), i, v);
+    for (s32 c = 0; c < 4; c++) {
+        fn_802D39B8(fn_802D6A9C(), c, -1);
+        if (fn_8023EBB8(c)) {
+            s32 v = fn_8023EF50(c);
+            fn_802D39B8(fn_802D6A9C(), c, v);
         }
     }
-    deactivateRoomActors(pool);
+    {
+        ActorPool* p = pool;
+        deactivateRoomActors(p);
+    }
     fn_80204638();
     fn_802048F4();
 }
@@ -862,12 +865,49 @@ extern "C" void fn_801F7E88(ActorPool* pool) {
 }
 
 extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
-    s32 param = a->mParam;
     s32 result = -1;
+    s32 i;
+    PoolActor* p;
+    s32 param = a->mParam;
     u8* base = (u8*)fn_802D6A9C();
     u8 kind = base[param + 0x131df];
     s32 count = pool->mCount;
-    for (s32 i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
+        p = pool->mActors[i];
+        if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
+            if (kind == 0 && __fabs(a->mZ - p->mZ) > f) {
+                continue;
+            }
+            for (u32* t = types; *t != 'NULL'; t++) {
+                if (*t == p->mType) {
+                    JGeometry::TBox2<f32> pos;
+                    JGeometry::TBox2<f32> other;
+                    fn_801F31C4((Actor*)a, (f32*)&pos);
+                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    JGeometry::TBox2<f32> box(pos);
+                    if (box.intersect(other)) {
+                        result = p->mId;
+                        break;
+                    }
+                }
+            }
+            if (result >= 0) {
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+static inline s32 findOverlapInPool(ActorPool* pool, PoolActor* a, u32* types, s32 excludeId, f32 f) {
+    s32 i;
+    s32 result;
+    u8 kind;
+    s32 param;
+    result = -1;
+    param = a->mParam;
+    kind = fn_802D6A9C()[param + 0x131df];
+    for (i = 0; i < pool->mCount; i++) {
         PoolActor* p = pool->mActors[i];
         if (p != NULL && p->mActive && p->mParam == a->mParam && excludeId != p->mId) {
             if (kind == 0 && __fabs(a->mZ - p->mZ) > f) {
@@ -875,23 +915,12 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
             }
             for (u32* t = types; *t != 'NULL'; t++) {
                 if (*t == p->mType) {
-                    f32 pos[4];
-                    f32 other[4];
-                    fn_801F31C4((Actor*)a, pos);
-                    fn_801F31C4((Actor*)p, other);
-                    f32 v0 = pos[0];
-                    f32 v1 = pos[1];
-                    f32 v2 = pos[2];
-                    f32 v3 = pos[3];
-                    if (pos[0] <= other[0]) v0 = other[0];
-                    if (pos[1] <= other[1]) v1 = other[1];
-                    if (pos[2] >= other[2]) v2 = other[2];
-                    if (pos[3] >= other[3]) v3 = other[3];
-                    bool hit = false;
-                    if (v2 >= v0 && v3 >= v1) {
-                        hit = true;
-                    }
-                    if (hit) {
+                    JGeometry::TBox2<f32> other;
+                    JGeometry::TBox2<f32> pos;
+                    fn_801F31C4((Actor*)a, (f32*)&pos);
+                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    JGeometry::TBox2<f32> box(pos);
+                    if (box.intersect(other)) {
                         result = p->mId;
                         break;
                     }
@@ -907,57 +936,42 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
 
 extern "C" s32 fn_801F8108(Actor* self, u32 type, s32 handle, f32 radius) {
     s32 i;
-    s32 best;
-    u8* pool;
-    u8 near;
-    u8* slot;
-    s32 room;
+    s32 result;
+    ActorPool* pool;
+    u8 kind;
+    s32 param;
     u32 types[2];
-    f32 boxB[4];
-    f32 boxA[4];
-
-    room = self->field_04;
-    pool = *(u8**)(*(u8**)((u8*)lbl_8053AAF8 + 4) + 8);
-    best = -1;
     types[0] = type;
     types[1] = 'NULL';
-    near = fn_802D6A9C()[0x131df + room];
-    slot = pool;
-    for (i = 0; i < *(s32*)(pool + 0x1008); i++, slot += 4) {
-        Actor* e = *(Actor**)(slot + 8);
-        if (e == NULL || e->field_11C == 0 || (s32)e->field_04 != (s32)self->field_04 || handle == e->field_198) {
-            continue;
-        }
-        if (near == 0) {
-            if (__fabs(self->field_0C.z - e->field_0C.z) > radius) {
+    pool = (ActorPool*)lbl_8053AAF8->m4->m8;
+    result = -1;
+    param = self->field_04;
+    kind = fn_802D6A9C()[param + 0x131df];
+    for (i = 0; i < pool->mCount; i++) {
+        PoolActor* p = pool->mActors[i];
+        if (p != NULL && p->mActive && p->mParam == (s32)self->field_04 && handle != p->mId) {
+            if (kind == 0 && __fabs(self->field_0C.z - p->mZ) > radius) {
                 continue;
             }
-        }
-        u32* p = types;
-        while (*p != 'NULL') {
-            if (*p == e->field_1A0) {
-                fn_801F31C4(self, boxA);
-                fn_801F31C4(e, boxB);
-                f32 y1 = boxA[3];
-                f32 x1 = boxA[2];
-                f32 y0 = boxA[1];
-                f32 x0 = boxA[0];
-                if (x0 <= boxB[0]) x0 = boxB[0];
-                if (y0 <= boxB[1]) y0 = boxB[1];
-                if (x1 >= boxB[2]) x1 = boxB[2];
-                if (y1 >= boxB[3]) y1 = boxB[3];
-                if (x1 >= x0 && y1 >= y0) {
-                    best = e->field_198;
-                    break;
+            for (u32* t = types; *t != 'NULL'; t++) {
+                if (*t == p->mType) {
+                    JGeometry::TBox2<f32> other;
+                    JGeometry::TBox2<f32> pos;
+                    fn_801F31C4(self, (f32*)&pos);
+                    fn_801F31C4((Actor*)p, (f32*)&other);
+                    JGeometry::TBox2<f32> box(pos);
+                    if (box.intersect(other)) {
+                        result = p->mId;
+                        break;
+                    }
                 }
             }
-            p++;
-        }
-        if (best >= 0) {
-            return best;
+            if (result >= 0) {
+                break;
+            }
         }
     }
-    return best;
+    return result;
 }
 
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
