@@ -459,10 +459,9 @@ extern "C" void fn_801A6690(char* p) {
             lbl_8053AF20->m10 = *(s32*)(p + 0x25c);
             lbl_8053AF20->m13 |= 1;
             s32 t = *(s32*)(p + 0x258);
-            s32 r = t - (t / 60) * 60;
-            lbl_8053AF20->m11 = t / 60;
-            lbl_8053AF20->m12 = (s32)(lbl_8053E62C * r / lbl_8053E630);
-            lbl_8053AF20->m13 |= 2;
+            f32 f = (t % 60);
+            f = lbl_8053E62C * f;
+            ryyaSetTime(t / 60, f / lbl_8053E630);
         }
         break;
     }
