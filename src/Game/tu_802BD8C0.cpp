@@ -198,11 +198,6 @@ extern "C" void fn_802BDCC0(u8* param_1);
 extern "C" void fn_802BE008(u8* param_1)
 {
     s32 t;
-    s32 a;
-    s32 b;
-    f32 scale;
-    f32 na;
-    f32 nb;
 
     *(s32*)(param_1 + 0x230) = 0;
     *(u32*)(param_1 + 0x234) = *(u32*)(param_1 + 0x90) & 0x1f;
@@ -229,24 +224,18 @@ extern "C" void fn_802BE008(u8* param_1)
         }
     }
 
-    a = *(s32*)(param_1 + 0x258);
-    b = *(s32*)(param_1 + 0x25c);
-    scale = lbl_80540BE8;
-    na = (f32)(-a);
-    *(f32*)(param_1 + 0x23c) = scale * na;
-    nb = (f32)(-b);
-    *(f32*)(param_1 + 0x240) = scale * nb;
-    *(f32*)(param_1 + 0x244) = scale * (f32)a;
-    *(f32*)(param_1 + 0x248) = scale * (f32)b;
-    *(f32*)(param_1 + 0x23c) = *(f32*)(param_1 + 0x23c) + *(f32*)(param_1 + 0xc);
-    *(f32*)(param_1 + 0x240) = *(f32*)(param_1 + 0x240) + *(f32*)(param_1 + 0x10);
-    *(f32*)(param_1 + 0x244) = *(f32*)(param_1 + 0x244) + *(f32*)(param_1 + 0xc);
-    *(f32*)(param_1 + 0x248) = *(f32*)(param_1 + 0x248) + *(f32*)(param_1 + 0x10);
+    {
+        s32 w = *(s32*)(param_1 + 0x258);
+        s32 h = *(s32*)(param_1 + 0x25c);
+        JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)(param_1 + 0x23c);
+        JGeometry::TBox2<f32> rect(lbl_80540BE8 * (f32)(-w), lbl_80540BE8 * (f32)(-h),
+                                   lbl_80540BE8 * (f32)w, lbl_80540BE8 * (f32)h);
+        box->set(rect);
+        box->addPos(*(JGeometry::TVec2<f32>*)(param_1 + 0xc));
+    }
     return;
 
 call:
     fn_802BDCC0(param_1);
 }
-
-extern "C" void fn_802BE178(void) {}
 
