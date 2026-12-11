@@ -2256,6 +2256,7 @@ extern "C" const f32 lbl_8053E370;
 extern "C" const f32 lbl_8053E388;
 
 extern "C" void fn_8019C5B8(u8* this_) {
+    u8* p;
     if (*(s32*)(this_ + 0x90) == 1 && *(s32*)(this_ + 0x230) != 0x49) {
         u8* src = (u8*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x25c));
         if (src != 0) {
@@ -2269,7 +2270,6 @@ extern "C" void fn_8019C5B8(u8* this_) {
                     if (*(s32*)(src + 0x26c) >= 1) {
                         *(s32*)(this_ + 0x250) = -1;
                     } else {
-                        u8* p;
                         s32 i;
                         if (*(s32*)(this_ + 0x250) == 0) {
                             *(s32*)(this_ + 0x250) = lbl_8053A100;
