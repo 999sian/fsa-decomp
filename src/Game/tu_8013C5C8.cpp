@@ -637,42 +637,42 @@ extern "C" void fn_8013C8CC(PtclMgr_* this_) {
 extern "C" s32 getCurrentCreateNumber__14JPABaseEmitterCFv(void*);
 extern "C" u8* createParticle__14JPABaseEmitterFv(void*);
 extern "C" void fn_8013C958(void* this_, void* emitter) {
-    u8* self = (u8*)this_;
+    s32 n;
     u8* em = (u8*)emitter;
-    s32 n = getCurrentCreateNumber__14JPABaseEmitterCFv(em);
-    u16 id;
     s32 val;
+    u16 id;
     s32 i;
-    u8* q = self;
-    for (i = 0; i < *(s32*)(self + 0x410c); i++) {
-        if (em == *(u8**)(q + 0x4010)) {
-            id = *(u16*)(self + 0x4074 + i * 2);
-            val = *(s32*)(self + 0x40a8 + i * 4);
+    s32 j;
+    s32 k;
+    u8* ptcl;
+    EffMgr_* mgr = (EffMgr_*)this_;
+    n = getCurrentCreateNumber__14JPABaseEmitterCFv(em);
+    for (i = 0; i < mgr->count; i++) {
+        if (em == mgr->emitters[i]) {
+            id = mgr->ids[i];
+            val = mgr->vals[i];
             break;
         }
-        q += 4;
     }
     if (n > 0 || val != 0 || id == 0x54d) {
         *(u32*)(em + 0xf4) &= ~1;
-        u8* e = self;
-        for (s32 j = 0; j < 0x400; j++) {
-            if (*(u16*)(e + 0x10) == id && *(u16*)(e + 0x12) != 0) {
+        for (j = 0; j < 0x400; j++) {
+            if (mgr->slots[j].id == id && mgr->slots[j].count != 0) {
                 if (n > 0) {
-                    *(f32*)(em + 0xa4) = *(f32*)(e + 0x14);
-                    *(f32*)(em + 0xa8) = *(f32*)(e + 0x18);
-                    *(f32*)(em + 0xac) = *(f32*)(e + 0x1c);
-                    for (s32 k = 0; k < n; k++) {
-                        u8* ptcl = createParticle__14JPABaseEmitterFv(em);
+                    *(f32*)(em + 0xa4) = mgr->slots[j].x;
+                    *(f32*)(em + 0xa8) = mgr->slots[j].y;
+                    *(f32*)(em + 0xac) = mgr->slots[j].z;
+                    for (k = 0; k < n; k++) {
+                        ptcl = createParticle__14JPABaseEmitterFv(em);
                         if (ptcl != NULL) {
-                            *(f32*)(ptcl + 0x18) = *(f32*)(e + 0x14);
-                            *(f32*)(ptcl + 0x1c) = *(f32*)(e + 0x18);
-                            *(f32*)(ptcl + 0x20) = *(f32*)(e + 0x1c);
+                            *(f32*)(ptcl + 0x18) = mgr->slots[j].x;
+                            *(f32*)(ptcl + 0x1c) = mgr->slots[j].y;
+                            *(f32*)(ptcl + 0x20) = mgr->slots[j].z;
                         }
                     }
                 }
-                (*(u16*)(e + 0x12))--;
+                mgr->slots[j].count--;
             }
-            e += 0x10;
         }
         *(u32*)(em + 0xf4) |= 1;
     }
