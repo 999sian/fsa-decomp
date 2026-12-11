@@ -1063,7 +1063,13 @@ static inline f32 tu8034_sqrtf(f32 x) { // same shape as JGeometry::TUtilf::sqrt
 static inline f32 tu8034_length2(f32 x, f32 y) {
     f32 xx = x * x;
     f32 yy = y * y;
-    return tu8034_sqrtf(xx + yy);
+    f32 d = xx + yy;
+    if (d <= lbl_805425D8) {
+        return d;
+    }
+    f32 r = __frsqrte(d);
+    r = lbl_80542600 * r * (lbl_80542604 - (d * (r * r)));
+    return d * r;
 }
 extern "C" s32 fn_80351020(u8* this_, s32 player) {
     s32 room = *(s32*)(this_ + 4);
@@ -1089,10 +1095,15 @@ extern "C" s32 fn_80351020(u8* this_, s32 player) {
         pt.x = len * *(f32*)(sc + 4);
         pt.y = len * *(f32*)sc;
         pt.z = zero;
-        f32 x0 = *(f32*)(this_ + 0x80) - margin;
-        f32 y0 = *(f32*)(this_ + 0x84) - margin;
-        f32 x1 = *(f32*)(this_ + 0x88) + margin;
-        f32 y1 = *(f32*)(this_ + 0x8c) + margin;
+        f32 x0, y0, x1, y1;
+        x0 = *(f32*)(this_ + 0x80);
+        y0 = *(f32*)(this_ + 0x84);
+        x1 = *(f32*)(this_ + 0x88);
+        y1 = *(f32*)(this_ + 0x8c);
+        x0 -= margin;
+        y0 -= margin;
+        x1 += margin;
+        y1 += margin;
         u8 in = 0;
         if (pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1) {
             in = 1;
@@ -1118,9 +1129,7 @@ extern "C" void fn_803511F0(u8* self) {
     *(s32*)(self + 0x268) = *(s32*)(self + 0x264);
     f32 dx = *(f32*)(self + 0xc) - *(f32*)(self + 0x24);
     f32 dy = *(f32*)(self + 0x10) - *(f32*)(self + 0x28);
-    f32 dx2 = dx * dx;
-    f32 dy2 = dy * dy;
-    if (tu8034_sqrtf(dx2 + dy2) > lbl_80542608) {
+    if (tu8034_length2(dx, dy) > lbl_80542608) {
         *(JGeometry::TVec3f*)(self + 0xc) = *(JGeometry::TVec3f*)(self + 0x24);
         s32 kind = *(s32*)(self + 4);
         if (kind >= 8) {
