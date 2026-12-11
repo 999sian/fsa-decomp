@@ -1374,6 +1374,11 @@ static inline void MenuCursorAt803F(u8* p, s32 i, u8* q, const u64* a, const u64
     }
 }
 
+static inline void MenuDigit803F(u8* p, const u64* a, const u64* b, ResTIMG* img) {
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*a))->changeTexture(img, 0);
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*b))->changeTexture(img, 0);
+}
+
 #define MENU_ALL_READY_803F(p) \
     (*(s32*)((p) + 0x1b0) == 4 && *(s32*)((p) + 0x1b4) == 4 && *(s32*)((p) + 0x1b8) == 4 && \
      *(s32*)((p) + 0x1bc) == 4)
@@ -1385,26 +1390,48 @@ static inline bool MenuAllReady803F(u8* p) {
 
 extern "C" void fn_803F5A0C(u8* this_) {
     s32 rank;
+    s32 m;
     s32 j;
-    ResTIMG* img;
+    const u64* ra;
+    const u64* rb;
+    const u64* rc;
+    const u64* rd;
+    ResTIMG* img = NULL;
     s32 n;
+    u8* r;
+    u8* q;
+    const u64* a;
+    const u64* b;
+    const u64* c;
+    const u64* x58;
+    const u64* x78;
+    const u64* x18;
+    const u64* x38;
+    const u64* d8;
+    const u64* f8;
     u8* p = this_;
     u8* base = (u8*)lbl_80478A60;
     const u64* tagA = (const u64*)(base + 0x958);
     const u64* tagB = (const u64*)(base + 0x978);
     const u64* tagC = (const u64*)(base + 0x998);
-    const u64* rowA = (const u64*)(base + 0xb60);
-    const u64* rowB = (const u64*)(base + 0xc20);
-    const u64* rowC = (const u64*)(base + 0xce0);
-    const u64* rowD = (const u64*)(base + 0xda0);
+    const u64* rowA;
+    const u64* rowB;
+    const u64* rowC;
+    const u64* rowD;
     s32 i;
 
-    for (i = 0; i < 4; i++, rowA += 6, rowB += 6, rowC += 6, rowD += 6) {
-        s32 t = *(s16*)(p + 0x240 + i * 2);
+    for (i = 0, r = this_, q = this_, a = (const u64*)(base + 0x958), b = (const u64*)(base + 0x978),
+        c = (const u64*)(base + 0x998), x58 = (const u64*)(base + 0xa58), x78 = (const u64*)(base + 0xa78),
+        x18 = (const u64*)(base + 0xa18), x38 = (const u64*)(base + 0xa38), d8 = (const u64*)(base + 0x9d8),
+        f8 = (const u64*)(base + 0x9f8), rowA = (const u64*)(base + 0xb60), rowB = (const u64*)(base + 0xc20),
+        rowC = (const u64*)(base + 0xce0), rowD = (const u64*)(base + 0xda0);
+         i < 4; i++, r += 2, q += 4, x58++, a++, b++, x78++, c++, d8++, f8++, x18++, x38++, rowA += 6, rowB += 6,
+        rowC += 6, rowD += 6) {
+        s32 t = *(s16*)(r + 0x240);
         if (t != 0) {
-            *(s16*)(p + 0x240 + i * 2) = t + 1;
-            if (*(s16*)(p + 0x240 + i * 2) >= 10) {
-                *(s16*)(p + 0x240 + i * 2) = 0;
+            *(s16*)(r + 0x240) = t + 1;
+            if (*(s16*)(r + 0x240) >= 10) {
+                *(s16*)(r + 0x240) = 0;
             }
         }
         if (i <= *(s32*)(p + 0x1ac) + 1) {
@@ -1429,7 +1456,7 @@ extern "C" void fn_803F5A0C(u8* this_) {
                             *(s32*)(p + 0x1b0 + j * 4) = 4;
                             *(s16*)(p + 0x240 + j * 2) = 1;
                             *(s32*)(p + 0x1d0 + j * 4) = 0x1e;
-                            MenuCursorTags803F(p, j, tagA, tagB, tagC);
+                            MenuCursorAt803F(p, j, p + j * 4, tagA, tagB, tagC);
                         }
                     }
                 }
@@ -1449,15 +1476,14 @@ extern "C" void fn_803F5A0C(u8* this_) {
                         p[0x25e] = 1;
                     }
                     fn_80458880(lbl_8053AF80, 0xb, -1);
-                } else if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
-                    fn_804034D4(i, *(s32*)(p + 0x1e0 + i * 4));
-                    fn_80403494(i, *(s32*)(p + 0x1f0 + i * 4));
-                    fn_80403454(i, *(s32*)(p + 0x200 + i * 4));
-                    *(s32*)(p + 0x1b0 + i * 4) = 4;
-                    *(s16*)(p + 0x240 + i * 2) = 1;
-                    *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
-                                       &((const u64*)(base + 0x998))[i]);
+                } else if (*(s32*)(q + 0x1b0) == 3) {
+                    fn_804034D4(i, *(s32*)(q + 0x1e0));
+                    fn_80403494(i, *(s32*)(q + 0x1f0));
+                    fn_80403454(i, *(s32*)(q + 0x200));
+                    *(s32*)(q + 0x1b0) = 4;
+                    *(s16*)(r + 0x240) = 1;
+                    *(s32*)(q + 0x1d0) = 0x1e;
+                    MenuCursorAt803F(p, i, q, a, b, c);
                     fn_80458880(lbl_8053AF80, 0xb, -1);
                     if (MENU_ALL_READY_803F(p)) {
                         *(s32*)(p + 0x1a8) = 0;
@@ -1472,55 +1498,55 @@ extern "C" void fn_803F5A0C(u8* this_) {
                         }
                         return;
                     }
-                } else if (*(s32*)(p + 0x1b0 + i * 4) < 3) {
-                    switch (*(s32*)(p + 0x1b0 + i * 4)) {
+                } else if (*(s32*)(q + 0x1b0) < 3) {
+                    switch (*(s32*)(q + 0x1b0)) {
                     case 0:
-                        *(s32*)(p + 0x1e0 + i * 4) = *(s32*)(p + 0x1e0 + i * 4) + 1;
-                        if (*(s32*)(p + 0x1e0 + i * 4) > 3) {
-                            *(s32*)(p + 0x1e0 + i * 4) = 0;
+                        *(s32*)(q + 0x1e0) = *(s32*)(q + 0x1e0) + 1;
+                        if (*(s32*)(q + 0x1e0) > 3) {
+                            *(s32*)(q + 0x1e0) = 0;
                         }
-                        n = fn_80403070(*(s32*)(p + 0x1e0 + i * 4));
+                        n = fn_80403070(*(s32*)(q + 0x1e0));
                         img = fn_804030C4(0x54494d47, lbl_804B0EE8[n / 100]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0xa58))[i]))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0xa78))[i]))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x58))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x78))->changeTexture(img, 0);
                         img = fn_804030C4(0x54494d47, lbl_804B0EE8[(n % 100) / 10]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0xa18))[i]))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0xa38))[i]))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x18))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*x38))->changeTexture(img, 0);
                         img = fn_804030C4(0x54494d47, lbl_804B0EE8[n % 10]);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x9d8))[i]))->changeTexture(img, 0);
-                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base + 0x9f8))[i]))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*d8))->changeTexture(img, 0);
+                        ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*f8))->changeTexture(img, 0);
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                         break;
                     case 1:
-                        *(s32*)(p + 0x1f0 + i * 4) = *(s32*)(p + 0x1f0 + i * 4) + 1;
-                        if (*(s32*)(p + 0x1f0 + i * 4) > 2) {
-                            *(s32*)(p + 0x1f0 + i * 4) = 0;
+                        *(s32*)(q + 0x1f0) = *(s32*)(q + 0x1f0) + 1;
+                        if (*(s32*)(q + 0x1f0) > 2) {
+                            *(s32*)(q + 0x1f0) = 0;
                         }
-                        rank = fn_8040305C(*(s32*)(p + 0x1f0 + i * 4)) - 1;
-                        for (j = 0; j < 6; j++) {
-                            if (j < rank) {
-                                (*(J2DPane**)(p + 0x10))->search(rowA[j])->show();
-                                (*(J2DPane**)(p + 0x10))->search(rowB[j])->show();
-                                (*(J2DPane**)(p + 0x10))->search(rowC[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowD[j])->hide();
-                            } else if (j == rank) {
-                                (*(J2DPane**)(p + 0x10))->search(rowA[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowB[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowC[j])->show();
-                                (*(J2DPane**)(p + 0x10))->search(rowD[j])->show();
+                        rank = fn_8040305C(*(s32*)(q + 0x1f0)) - 1;
+                        for (m = 0, ra = rowA, rb = rowB, rc = rowC, rd = rowD; m < 6; m++, ra++, rb++, rc++, rd++) {
+                            if (m < rank) {
+                                (*(J2DPane**)(p + 0x10))->search(*ra)->show();
+                                (*(J2DPane**)(p + 0x10))->search(*rb)->show();
+                                (*(J2DPane**)(p + 0x10))->search(*rc)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rd)->hide();
+                            } else if (m == rank) {
+                                (*(J2DPane**)(p + 0x10))->search(*ra)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rb)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rc)->show();
+                                (*(J2DPane**)(p + 0x10))->search(*rd)->show();
                             } else {
-                                (*(J2DPane**)(p + 0x10))->search(rowA[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowB[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowC[j])->hide();
-                                (*(J2DPane**)(p + 0x10))->search(rowD[j])->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*ra)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rb)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rc)->hide();
+                                (*(J2DPane**)(p + 0x10))->search(*rd)->hide();
                             }
                         }
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                         break;
                     case 2:
-                        *(s32*)(p + 0x200 + i * 4) = *(s32*)(p + 0x200 + i * 4) + 1;
-                        if (*(s32*)(p + 0x200 + i * 4) > 2) {
-                            *(s32*)(p + 0x200 + i * 4) = 0;
+                        *(s32*)(q + 0x200) = *(s32*)(q + 0x200) + 1;
+                        if (*(s32*)(q + 0x200) > 2) {
+                            *(s32*)(q + 0x200) = 0;
                         }
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                         break;
@@ -1528,11 +1554,10 @@ extern "C" void fn_803F5A0C(u8* this_) {
                 }
             } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x200)) {
                 fn_80458880(lbl_8053AF80, 0xc, -1);
-                if (*(s32*)(p + 0x1b0 + i * 4) == 4) {
-                    *(s32*)(p + 0x1b0 + i * 4) = 3;
-                    *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
-                                       &((const u64*)(base + 0x998))[i]);
+                if (*(s32*)(q + 0x1b0) == 4) {
+                    *(s32*)(q + 0x1b0) = 3;
+                    *(s32*)(q + 0x1d0) = 0x1e;
+                    MenuCursorAt803F(p, i, q, a, b, c);
                 } else {
                     for (s32 k = 0; k < 4; k++) {
                         if (k <= *(s32*)(p + 0x1ac) && *(s32*)(p + 0x1b0 + k * 4) == 4) {
@@ -1546,29 +1571,27 @@ extern "C" void fn_803F5A0C(u8* this_) {
                     return;
                 }
             } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 8)) {
-                if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
-                    *(s32*)(p + 0x1b0 + i * 4) = 1;
-                    *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
-                                       &((const u64*)(base + 0x998))[i]);
+                if (*(s32*)(q + 0x1b0) == 3) {
+                    *(s32*)(q + 0x1b0) = 1;
+                    *(s32*)(q + 0x1d0) = 0x1e;
+                    MenuCursorAt803F(p, i, q, a, b, c);
                     fn_80458880(lbl_8053AF80, 0x26, -1);
                 }
             } else if (fn_80309D48(lbl_8053AD30, fn_8030AAF4(i), 4)) {
-                if (*(s32*)(p + 0x1b0 + i * 4) == 1) {
-                    *(s32*)(p + 0x1b0 + i * 4) = 3;
-                    *(s32*)(p + 0x1d0 + i * 4) = 0x1e;
-                    MenuCursorTags803F(p, i, &((const u64*)(base + 0x958))[i], &((const u64*)(base + 0x978))[i],
-                                       &((const u64*)(base + 0x998))[i]);
-                    if (*(s32*)(p + 0x1b0 + i * 4) == 3) {
-                        *(s16*)(p + 0x240 + i * 2) = 1;
+                if (*(s32*)(q + 0x1b0) == 1) {
+                    *(s32*)(q + 0x1b0) = 3;
+                    *(s32*)(q + 0x1d0) = 0x1e;
+                    MenuCursorAt803F(p, i, q, a, b, c);
+                    if (*(s32*)(q + 0x1b0) == 3) {
+                        *(s16*)(r + 0x240) = 1;
                     }
                     fn_80458880(lbl_8053AF80, 0x26, -1);
                 }
             }
         }
-        *(s32*)(p + 0x1d0 + i * 4) = *(s32*)(p + 0x1d0 + i * 4) + 1;
-        if (*(s32*)(p + 0x1d0 + i * 4) >= 0x3c) {
-            *(s32*)(p + 0x1d0 + i * 4) = 0;
+        *(s32*)(q + 0x1d0) = *(s32*)(q + 0x1d0) + 1;
+        if (*(s32*)(q + 0x1d0) >= 0x3c) {
+            *(s32*)(q + 0x1d0) = 0;
         }
     }
 }
