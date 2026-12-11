@@ -93,10 +93,6 @@ public:
     }
 
     static ScreenFade* getInstance();
-    static ScreenFade* instance() {
-        static ScreenFade sInstance;
-        return &sInstance;
-    }
 
     /* 0x00 */ u8 m_00;
     /* 0x01 */ u8 m_01;
