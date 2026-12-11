@@ -3527,7 +3527,7 @@ extern "C" void fn_80405B10(T5B10* self, s32 key) {
 		if (self->f38c & (1 << (self->f340 * 4 + j))) n++;
 	}
 	if (n == 1) return;
-	if (self->f34c < n - 1 && key == *((u8*)t->next + (self->f340 * 2 + self->f34c))) {
+	if (self->f34c < n - 1 && key == *((u8*)t->next + self->f340 * 2 + self->f34c)) {
 		self->f34c++;
 		self->f348 = *(s32*)((u8*)t->vals + self->f340 * 12 + self->f34c * 4);
 		if (self->f65e == 1) {
@@ -3538,7 +3538,7 @@ extern "C" void fn_80405B10(T5B10* self, s32 key) {
 		}
 		fn_80458880(lbl_8053AF80, 0x26, -1);
 	}
-	if (self->f34c > 0 && key == *((u8*)t->prev + (self->f340 * 2 + self->f34c - 1))) {
+	if (self->f34c > 0 && key == *((u8*)t->prev + self->f340 * 2 + self->f34c - 1)) {
 		self->f34c--;
 		self->f348 = *(s32*)((u8*)t->vals + self->f340 * 12 + self->f34c * 4);
 		if (self->f65e == 1) {
@@ -3798,7 +3798,8 @@ extern "C" void fn_804069E8(u8* self) {
  rec.w18 = mtx;
 	q = self;
 	for (int i = 0; i < 4; i++, q += 4) {
-		if ((u8)fn_80404074(self, idx, i, &out)) {
+		if ((u8)fn_80404074(self, idx, i, &out))
+        {
 			_GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
 			f32 x = lbl_8048C95C[(idx * 4 + i) * 2];
  f32 y = lbl_8048C95C[(idx * 4 + i) * 2 + 1];
