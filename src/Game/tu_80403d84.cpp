@@ -4279,34 +4279,4 @@ extern "C" void fn_8040873C(u8* self) {
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset
-static inline BOOL checkRowBit(u32 idx, int p, int j) {
-	if (p < 0 || p > 7) return FALSE;
-	if (j < 0 || j > 3) return FALSE;
-	return (*(u32*)((u8*)&lbl_8050EC80[idx] + 0x28) & (1 << (p * 4 + j))) != 0;
-}
 
-extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
-	int n = 0;
-	int lim;
-	for (int j = 0; j < 4; j++) {
-		if (checkRowBit(lbl_8050EC80[0].selfIndex, p, j)) n++;
-	}
-	if (p == 7) {
-		if (n <= 1) n--;
-		lim = 1;
-		if (*(s32*)(self + 0x388) != -1 && (*(s32*)(self + 0x350) == 6 || self[0x664] == 1)) {
-			if (*(s32*)(self + 0x388) == 0) *out = 2;
-			else if (*(s32*)(self + 0x388) == 1) *out = 3;
-		}
-	} else {
-		if (n <= 2) n--;
-		lim = 2;
-		if (*(s32*)(self + 0x388) != -1 && (*(s32*)(self + 0x350) == 6 || self[0x664] == 1)) {
-			if (*(s32*)(self + 0x388) == 0) *out = 1;
-			else if (*(s32*)(self + 0x388) == 1) *out = 3;
-		}
-	}
-	if (a == lim) return FALSE;
-	if (a > n || a == *out) return TRUE;
-	return FALSE;
-}
