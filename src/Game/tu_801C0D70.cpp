@@ -48,14 +48,16 @@ extern "C" void fn_801C186C(void* p);
 extern "C" void fn_801C26FC(void* this_);
 extern "C" void fn_801C272C(void* this_);
 extern "C" void fn_801C27A8(void* this_);
-struct HBMBGroup {
-	u16 flags;
-	u16 limit;
-	u8 pad4[8];
-	s32 count;
-	s32 ids[16];
-	s32 idx;
-};
+static inline void fn_801C0DCC_markAll(u16* this_) {
+	char* p = (char*)this_;
+	for (s32 i = 0; i < *(s32*)((char*)this_ + 0xc); i++) {
+		void* obj = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x10));
+		if (obj != 0) {
+			*(s32*)((char*)obj + 0x568) = 1;
+		}
+		p += 4;
+	}
+}
 #pragma opt_propagation off
 extern "C" void fn_801C0DCC(u16* this_) {
 	s32 i;
