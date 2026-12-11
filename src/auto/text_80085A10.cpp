@@ -34,13 +34,6 @@ extern "C" char* fn_80085BBC(char* p, u32 a2, void* a3, u32 a4, u32 a5, u32 a6, 
 extern "C" char* alloc__7JKRHeapFUliP7JKRHeap(u32 size, int align, void* heap);
 extern "C" u32 getMaxAllocatableSize__7JKRHeapFi(void* heap, int align);
 extern "C" void* sRootHeap__7JKRHeap;
-static inline char* constructUnitHeap(void* mem, u32 base, void* aligned, u32 unit, u32 count, u32 remain, u32 align, void* heap, u8 a5) {
-    char* r = (char*)mem;
-    if (r) {
-        r = fn_80085BBC((char*)mem, base, aligned, unit, count, remain, align, heap, a5);
-    }
-    return r;
-}
 extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5) {
     u32 mask;
     u32 unit;
