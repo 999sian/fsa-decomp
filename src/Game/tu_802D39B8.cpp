@@ -498,15 +498,15 @@ extern "C" bool fn_802D46D8(char*, int index, unsigned int bit, u8 set) {
 
 extern "C" void fn_802D4768(u8* p, s32 x, u16 v, s32* out, u32* out2) {
     s32 base = (x < 8) ? 0 : x - 7;
-    s32 idx;
+    s32 idx = 0x3c;
     s32 i;
-    s32 off = base * 0x80;
-    for (i = 0, idx = 0x3c; i < 15; i++, idx -= 4) {
-        char* row = (char*)(roomArrays()->values2948) + idx * 2;
-        if (*(u16*)(row + off) == 0) {
+    for (i = 0; i < 15; i++) {
+        RoomArrays* rooms = roomArrays();
+        if (rooms->values2948[base][idx] == 0) {
             roomArrays()->values2948[base][idx] = v;
             break;
         }
+        idx -= 4;
     }
     *(s64*)out = 0xf - (idx >> 2);
     u64 r;
