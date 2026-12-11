@@ -126,25 +126,15 @@ extern u8 lbl_8048FB88[];
 extern const f32 lbl_80543D64;
 #pragma opt_propagation off
 extern "C" void fn_804434B8(void* this_) {
-    ScreenTransitionTable* tbl = (ScreenTransitionTable*)lbl_8048FB88;
     ScreenTransitionState* p = (ScreenTransitionState*)this_;
-    p->timer += 1;
-    {
-    s16* x = tbl->x;
-    fn_80402B10(p->pane, 30, 0, lbl_80543D60, x[p->index]);
-    s16* y;
-    u32 index;
-    index = p->index;
-    y = tbl->y;
-    fn_80402940(p->pane, 30, 0, lbl_80543D60, y[index]);
-    f32 (*scales)[7];
-    scales = &tbl->scale;
     f32 scale;
     f32 height;
-    height = ((f32*)p->pane)[6];
-    scale = (*scales)[p->index];
-    fn_8040271C(p->pane, 30, lbl_80543D64, scale / height);
-    }
+    p->timer += 1;
+    fn_80402B10(p->pane, 30, 0, 0.0f, sX[p->index]);
+    fn_80402940(p->pane, 30, 0, 0.0f, sY[p->index]);
+    height = p->pane[6];
+    scale = sScale[p->index];
+    fn_8040271C(p->pane, 30, 1.0f, scale / height);
     if (p->timer >= 30) p->state = 2;
 }
 #pragma opt_propagation reset
