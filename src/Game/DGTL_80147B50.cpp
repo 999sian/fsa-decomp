@@ -260,6 +260,11 @@ struct DgtlRect {
     f32 y1;
 };
 
+struct DgtlBox {
+    JGeometry::TVec2f i;
+    JGeometry::TVec2f f;
+};
+
 static inline f32 dgtlRandom() {
     u8* g = lbl_8053AAF8;
     *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
@@ -298,12 +303,13 @@ extern "C" void fn_8014821C(char* this_) {
     DgtlObj* obj = (DgtlObj*)this_;
     char* q;
     char* a;
-    char* d;
     s32 i;
     s32 n;
     s32 id;
     s32 type;
     s32 idx;
+    s32 room;
+    f32 t;
 
     rect.x0 = *(f32*)(this_ + 0x60);
     rect.y0 = *(f32*)(this_ + 0x64);
@@ -371,7 +377,8 @@ extern "C" void fn_8014821C(char* this_) {
                     i = 0;
                     while (*(s32*)(this_ + 0x280) == *(s32*)(this_ + 0x278) && i < 100) {
                         i++;
-                        *(s32*)(this_ + 0x280) = (s32)(dgtlRandom() * (f32)fn_80138A30(lbl_8053AAF8));
+                        n = fn_80138A30(lbl_8053AAF8);
+                        *(s32*)(this_ + 0x280) = (s32)(dgtlRandom() * (f32)n);
                         *(s32*)(this_ + 0x280) &= 3;
                     }
                     *(s32*)(this_ + 0x270) = 0x15;
@@ -385,9 +392,8 @@ extern "C" void fn_8014821C(char* this_) {
             *(s32*)(this_ + 0x238) = 0;
             *(s32*)(this_ + 0x240) = 300;
             *(s32*)(this_ + 0x250) = 300;
-            q = this_;
-            for (i = 0; i < 2; i++, q += 4) {
-                fn_8013CB44(*(void**)(q + 0x7c0), this_ + 0x314, 0, 0, 1);
+            for (i = 0; i < 2; i++) {
+                fn_8013CB44(obj->eff[i], this_ + 0x314, 0, 0, 1);
             }
             *(u16*)(this_ + 0x284) += 0x1000;
             *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
@@ -399,12 +405,14 @@ extern "C" void fn_8014821C(char* this_) {
 
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        n = fn_801F7818(fn_801F856C(), 0x4447544c, lbl_8053AB38, list0, -1);
-        id = lbl_80539F58;
+        n = dgtlFindActors(lbl_8053AB38, list0);
         for (i = 0; i < n; i++) {
-            a = list0[i];
-            if (a != 0 && (d = a) != 0 && id != *(s32*)(d + 0x198) && *(u32*)(d + 0x90) == 3) {
-                lbl_80539F5C = *(s32*)(d + 0x198);
+            char* e = list0[i];
+            if (e != 0) {
+                char* d = e;
+                if (d != 0 && lbl_80539F58 != *(s32*)(d + 0x198) && *(u32*)(d + 0x90) == 3) {
+                    lbl_80539F5C = *(s32*)(d + 0x198);
+                }
             }
         }
         *(s32*)(this_ + 0x230) = 3;
@@ -414,11 +422,14 @@ extern "C" void fn_8014821C(char* this_) {
         fn_8022ADE4();
         lbl_8053AB34 = 1;
         *(s32*)(this_ + 0x26c) = 0;
-        n = fn_801F7818(fn_801F856C(), 0x4447544c, lbl_8053AB38, list1, -1);
+        n = dgtlFindActors(lbl_8053AB38, list1);
         for (i = 0; i < n; i++) {
-            a = list1[i];
-            if (a != 0 && (d = a) != 0 && *(u32*)(d + 0x90) == 2) {
-                lbl_80539F58 = *(s32*)(d + 0x198);
+            char* e = list1[i];
+            if (e != 0) {
+                char* d = e;
+                if (d != 0 && *(u32*)(d + 0x90) == 2) {
+                    lbl_80539F58 = *(s32*)(d + 0x198);
+                }
             }
         }
         *(s32*)(this_ + 0x230) = 2;
@@ -506,11 +517,15 @@ extern "C" void fn_8014821C(char* this_) {
             } else if (*(s32*)(this_ + 0x23c) == 0) {
                 if (fn_80138A30(lbl_8053AAF8) > 1) {
                     for (i = 0; i < 4; i++) {
-                        if (i != *(s32*)(this_ + 0x280) && fn_8023F264(i) && !fn_8022F514(i) &&
-                            *(s32*)(this_ + 4) == fn_8023DE58(i) && !fn_80230188(i) && !fn_8022DCD8(i)) {
-                            *(s32*)(this_ + 0x280) = i;
-                            break;
-                        }
+                        if (i == *(s32*)(this_ + 0x280)) continue;
+                        if (!fn_8023F264(i)) continue;
+                        if (fn_8022F514(i)) continue;
+                        room = *(s32*)(this_ + 4);
+                        if (room != fn_8023DE58(i)) continue;
+                        if (fn_80230188(i)) continue;
+                        if (fn_8022DCD8(i)) continue;
+                        *(s32*)(this_ + 0x280) = i;
+                        break;
                     }
                 }
                 *(s32*)(this_ + 0x23c) = (s32)(lbl_8053D0EC * dgtlRandom() + lbl_8053D0EC);
@@ -518,9 +533,16 @@ extern "C" void fn_8014821C(char* this_) {
             }
         }
         {
-            s32 room = *(s32*)(this_ + 4);
-            char* base = (char*)fn_802D6A9C();
-            box = room < 8 ? *(DgtlRect*)(base + 0xcc) : *(DgtlRect*)(base + 0xdc);
+            DgtlRect* src;
+            char* base;
+            room = *(s32*)(this_ + 4);
+            base = (char*)fn_802D6A9C();
+            if (room < 8) {
+                src = (DgtlRect*)(base + 0xcc);
+            } else {
+                src = (DgtlRect*)(base + 0xdc);
+            }
+            box = *src;
         }
         pos.x = *(f32*)(this_ + 0xc);
         pos.y = *(f32*)(this_ + 0x10);
@@ -569,7 +591,7 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(f32*)(this_ + 0x14) <= lbl_8053D0B0) {
             *(f32*)(this_ + 0x14) = lbl_8053D0B0;
             *(f32*)(this_ + 0x44) = lbl_8053D0B0;
-            if (fn_80149AEC(this_) == 1) break;
+            if (fn_80149AEC(this_) == 1) return;
         } else {
             *(f32*)(this_ + 0x44) = *(f32*)(this_ + 0x44) - lbl_8053D0B4;
         }
@@ -607,11 +629,11 @@ extern "C" void fn_8014821C(char* this_) {
             break;
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        pos.x = obj->joints[*(s32*)(this_ + 0x264)].x;
-        pos.y = obj->joints[*(s32*)(this_ + 0x264)].y;
-        pos.z = obj->joints[*(s32*)(this_ + 0x264)].z;
-        pos.x += lbl_8053D0F8 - lbl_8053D0FC * dgtlRandom();
-        pos.y += lbl_8053D0F8 - lbl_8053D0FC * dgtlRandom();
+        pos.set(*(JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x264)]);
+        t = lbl_8053D0FC * dgtlRandom();
+        pos.x += lbl_8053D0F8 - t;
+        t = lbl_8053D0FC * dgtlRandom();
+        pos.y += lbl_8053D0F8 - t;
         fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x68, 2, 0, 0, 0, 1, lbl_8053D0B4);
         fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x69, 2, 0, 0, 0, 1, lbl_8053D0B4);
         fn_801F0E34(this_, 0x30001, 0);
@@ -632,9 +654,7 @@ extern "C" void fn_8014821C(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         *(s32*)(this_ + 0x238) = 0x14;
         *(s32*)(this_ + 0x260) -= 1;
-        pos.x = obj->joints[*(s32*)(this_ + 0x260)].x;
-        pos.y = obj->joints[*(s32*)(this_ + 0x260)].y;
-        pos.z = obj->joints[*(s32*)(this_ + 0x260)].z;
+        pos.set(*(JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x260)]);
         switch (*(s32*)(this_ + 0x260)) {
         case 7:
             fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x119, 0, 1, 0, 0, 1, lbl_8053D100);
@@ -683,9 +703,7 @@ extern "C" void fn_8014821C(char* this_) {
             }
             fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), &obj->joints[idx].x, kind);
         }
-        obj->joints[*(s32*)(this_ + 0x260)].x = *(f32*)(this_ + 0xc);
-        obj->joints[*(s32*)(this_ + 0x260)].y = *(f32*)(this_ + 0x10);
-        obj->joints[*(s32*)(this_ + 0x260)].z = *(f32*)(this_ + 0x14);
+        ((JGeometry::TVec3f*)&obj->joints[*(s32*)(this_ + 0x260)])->set(*(JGeometry::TVec3f*)(this_ + 0xc));
         break;
     case 8:
         if (*(s32*)(this_ + 0x248) != 0) break;
