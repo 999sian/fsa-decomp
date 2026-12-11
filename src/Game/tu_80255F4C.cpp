@@ -117,9 +117,8 @@ static inline void movePlayers(Actor* a) {
                     s32 ang = (s32)angle;
                     f32 len = JGeometry::TUtilf::sqrt(v.x * v.x + v.y * v.y);
                     ang -= 0x40;
-                    v2.x = len * JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-                    v2.y = len * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-                    v2.z = 0.0f;
+                    v2.set(len * JMath::sincosTable_.mTable[(u16)ang >> 5].second,
+                           len * JMath::sincosTable_.mTable[(u16)ang >> 5].first, 0.0f);
                     fn_8023DFF4(i, v2 - v);
                 }
             }
