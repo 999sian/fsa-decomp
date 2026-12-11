@@ -808,21 +808,23 @@ static inline f32 Vec2Epsilon() {
 static inline bool Vec2IsZero(const JGeometry::TVec2f& v) {
     return Vec2Squared(v) <= Vec2Epsilon();
 }
-static inline void Vec2Normalize(JGeometry::TVec2f& v) {
-    f32 sq = v.x * v.x + v.y * v.y;
-    if (sq <= lbl_8053EFE0 * *(f32*)__float_epsilon) {
-        return;
+static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
+    f32 sq = Vec2Squared(v);
+    if (sq <= Vec2Epsilon()) {
+        return lbl_8053EFC4;
     }
     f32 inv = DirectionInvSqrt(sq);
-    v.x *= inv;
-    v.y *= inv;
+    v.scale(inv);
+    return inv * sq;
 }
 #pragma fp_contract on
 extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
     if (fn_801CFA70(this_, (f32*)a, (f32*)b, idx)) {
         return;
     }
-    JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
+    JGeometry::TVec2f d;
+    d.y = b[1] - a[1];
+    d.x = b[0] - a[0];
     bool zero = Vec2IsZero(d);
     if (!zero) {
         Vec2Normalize(d);
