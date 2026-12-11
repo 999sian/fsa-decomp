@@ -520,12 +520,14 @@ extern "C" void fn_801190E4(u8* self)
 extern "C" void* fn_801192AC(u8* self, s16 param_2);
 extern "C" void* fn_8011921C(void)
 {
+    static char sDtorRecord[0xc];
+    static StaticVec sInstance;
     if (lbl_8053AA92 == 0) {
-        StaticVec_init2(&lbl_804BC540, *(StaticVecAlloc*)&lbl_8053AA90);
-        __register_global_object(&lbl_804BC540, (void (*)(void*))fn_801192AC, lbl_804BC534);
+        StaticVec_init2(&sInstance, *(StaticVecAlloc*)&lbl_8053AA90);
+        __register_global_object(&sInstance, (void (*)(void*))fn_801192AC, sDtorRecord);
         lbl_8053AA92 = 1;
     }
-    return &lbl_804BC540;
+    return &sInstance;
 }
 
 extern "C" void* fn_801192AC(u8* self, s16 param_2)
