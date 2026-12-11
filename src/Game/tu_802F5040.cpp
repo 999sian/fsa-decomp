@@ -1508,18 +1508,10 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-static inline void swapNibbles(u8* __restrict dst, u8* __restrict src, u32 len) {
-    for (u32 i = 0; i < len; i++) {
-        dst[i] = ((u32)src[i] >> 4) | ((src[i] & 0xf) << 4);
-    }
-}
-
-extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 size) {
-    u32 len;
-    u8* base;
+extern "C" void fn_802F9714(u8* this_, u8* __restrict src, u32 a, u32 idx, u8* __restrict dst, u32 size) {
+    u8* __restrict base;
     u32 i;
-    u8* __restrict d;
-    u8* __restrict s;
+    s32 len;
     if (size == 0) {
         s32 r;
         if (JKRDecomp::checkCompressed(src)) {
@@ -1535,17 +1527,16 @@ extern "C" void fn_802F9714(u8* this_, u8* src, u32 a, s32 idx, u8* dst, u32 siz
     } else {
         len = size;
     }
-    dst += ((u32*)(this_ + 0x88))[idx];
+    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
     if (JKRDecomp::checkCompressed(src)) {
         JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
         base = *(u8**)(this_ + 0xf8);
     } else {
         base = src;
     }
-    s = base + a;
-    d = dst;
-    for (i = 0; i < len; i++) {
-        d[i] = ((u32)s[i] >> 4) | ((s[i] & 0xf) << 4);
+    base += a;
+    for (i = 0; i < (u32)len; i++) {
+        dst[i] = ((u32)base[i] >> 4) | ((base[i] & 0xf) << 4);
     }
     DCFlushRange(dst, len);
 }
