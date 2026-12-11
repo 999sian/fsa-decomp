@@ -2848,12 +2848,6 @@ static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154
 static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
-static inline void MenuFadeList803F(u8* self, s32 off, const u64* names, s32 alphaOff, s32 n, const f32 factor) {
-    for (int i = 0; i < n; i++, names++) {
-        J2DPane* pane = MENU_PANE_803FC(off, *names);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[alphaOff + i], factor));
-    }
-}
 extern "C" void* fn_803FCBC4(u8* self) {
     struct MenuAction803FC {
         u8 data[0x70];
