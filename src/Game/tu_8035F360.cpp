@@ -242,7 +242,6 @@ extern "C" void fn_8035FB64(u8* param_1) {
     }
 }
 
-#define MOVING_ANIM_HELPERS
 struct MovingAnimFrame {
     s32 m_0;
     u32 m_4;
