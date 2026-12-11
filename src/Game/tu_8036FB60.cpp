@@ -581,13 +581,6 @@ static inline bool posInBox(const JGeometry::TVec3<f32>* pos, JGeometry::TBox2f 
 	return pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y;
 }
 
-static inline bool boxContainsPos(JGeometry::TBox2f box, const JGeometry::TVec3<f32>& pos) {
-    bool inside = false;
-    if (pos.x >= box.i.x && pos.y >= box.i.y && pos.x < box.f.x && pos.y < box.f.y) {
-        inside = true;
-    }
-    return inside;
-}
 extern "C" void fn_8037100C(char* self)
 {
 	fn_803703C8(self);
