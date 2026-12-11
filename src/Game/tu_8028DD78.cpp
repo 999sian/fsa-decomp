@@ -1364,7 +1364,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f * (f32)rasnXA(this_) + rasnTarget(this_, i).x;
+                    p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = 16.0f + (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y);
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 3);
@@ -1377,7 +1377,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f * (f32)rasnXB(this_) + rasnTarget(this_, i).x;
+                    p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y) - 16.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 2);
@@ -1390,7 +1390,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = (16.0f * (f32)rasnXC(this_) + rasnTarget(this_, i).x) - 16.0f;
+                    p.x = (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x) - 16.0f;
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 0);
@@ -1403,7 +1403,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
-                    p.x = 16.0f + (16.0f * (f32)rasnXD(this_) + rasnTarget(this_, i).x);
+                    p.x = 16.0f + (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x);
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
                     fn_80230BF4(i, 1);
