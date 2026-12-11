@@ -86,7 +86,7 @@ static inline BOOL roomHasPlayer(u8* this_) {
 static inline void switchTo3(u8* this_, s32 sel) {
     if (((RNSW_Data*)((s32*)this_ + sel))->mFlags[0] != 0) {
         for (int i = 0; i < 4; i++) {
-            if (i != sel && FLAGS[i] != FLAGS[sel]) {
+            if (i != sel && FLAGS[i] != S32(sel * 4 + 0x244)) {
                 setFlag(FLAGS[i], 0);
             }
         }
