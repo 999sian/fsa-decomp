@@ -14,7 +14,7 @@ extern "C" const f32 lbl_80542E8C;
 extern "C" const s32 lbl_80475070[];
 extern "C" char lbl_804AE5C8[];
 extern "C" char lbl_804750AC[];
-extern "C" f32 lbl_80475060[];
+extern "C" const f32 lbl_80475060[];
 extern "C" const f32 lbl_80542E88;
 extern "C" f32 lbl_80542E90;
 extern "C" f32 lbl_80542E94;
@@ -74,16 +74,15 @@ extern "C" void fn_80373C38(Actor* this_) {
 }
 
 extern "C" void fn_80373EC8(Actor* p) {
-    f32 period = lbl_80542E90;
     JGeometry::TVec3f saved = *(JGeometry::TVec3f*)((u8*)p + 0xc);
     f32 angle = *(f32*)((u8*)p + 0x244);
-    f32 rem = angle - period * (f32)(s32)(angle / period);
+    f32 rem = angle - 10.0f * (f32)(s32)(angle / 10.0f);
     s32 idx;
-    if (rem < lbl_80542E94) {
+    if (rem < 1.0f) {
         idx = 0;
-    } else if (rem < lbl_80542E98) {
+    } else if (rem < 3.0f) {
         idx = 1;
-    } else if (rem < lbl_80542E9C) {
+    } else if (rem < 6.0f) {
         idx = 2;
     } else {
         idx = 3;
@@ -91,16 +90,12 @@ extern "C" void fn_80373EC8(Actor* p) {
     f32 step = lbl_80475060[idx];
     p->field_0C.y -= angle;
     p->field_0C.y += step;
-    fn_801F06F0(p, lbl_804750AC, *(s32*)((u8*)p + 0x23c) + 0x469, 0, -1, lbl_80542E94, lbl_80542E94);
+    fn_801F06F0(p, lbl_804750AC, *(s32*)((u8*)p + 0x23c) + 0x469, 0, -1, 1.0f, 1.0f);
     if (idx == 0) {
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved;
     } else {
-        JGeometry::TVec3f off;
-        off.x = lbl_80542E88;
-        off.y = *(f32*)((u8*)p + 0x244);
-        off.z = lbl_80542E88;
-        *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved - off;
-        fn_801F06F0(p, lbl_804750AC, idx + 0x469, 0, -1, lbl_80542E94, lbl_80542E94);
+        *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved - JGeometry::TVec3f(0.0f, *(f32*)((u8*)p + 0x244), 0.0f);
+        fn_801F06F0(p, lbl_804750AC, idx + 0x469, 0, -1, 1.0f, 1.0f);
         *(JGeometry::TVec3f*)((u8*)p + 0xc) = saved;
     }
 }
