@@ -198,9 +198,9 @@ extern "C" void fn_8019D2AC(char* this_) {
                         if (actor != 0) {
                         if (words[0] == 4) {
                             void* r;
-                            pos[0] = ((f32*)&base->positions[i])[0];
-                            pos[1] = ((f32*)&base->positions[i])[1];
-                            pos[2] = ((f32*)&base->positions[i])[2];
+                            pos[0] = base->positions[i].x;
+                            pos[1] = base->positions[i].y;
+                            pos[2] = base->positions[i].z;
                             fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
                             f32 scale = fn_801EE4F0(actor);
                             r = fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
