@@ -64,6 +64,9 @@ default: {
 }}
 outX=x;outY=y;
 }
+static inline s16 fsobAngle(f32 dx, f32 dy) {
+    return (s16)(JMath::atanTable_.atan2_(dx, dy) * 10430.4f);
+}
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 
@@ -201,12 +204,19 @@ extern "C" void fn_801E8B1C(void* p0, f32* pos, s32 a, s32 b, f32 scale, f32 til
     f32 f = 2.0f * ic;
     f32 X = (sA * sq + cA * cq) * f;
     f32 Y = (sA * cq - cA * sq) * f;
-    fsobPosition3f32(px + Y, base + (py + X), base);
-    fsobTexCoord2f32(1.0f, sk);
+    volatile PPCWGPipe* fifo = (volatile PPCWGPipe*)0xCC008000;
+    fifo->f32 = px + Y;
+    fifo->f32 = base + (py + X);
+    fifo->f32 = base;
+    fifo->f32 = 1.0f;
+    fifo->f32 = sk;
     Y = -Y;
     X = -X;
-    fsobPosition3f32(px + Y, base + (py + X), base);
-    fsobTexCoord2f32(0.0f, sk);
+    fifo->f32 = px + Y;
+    fifo->f32 = base + (py + X);
+    fifo->f32 = base;
+    fifo->f32 = 0.0f;
+    fifo->f32 = sk;
 }
 
 extern "C" f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
