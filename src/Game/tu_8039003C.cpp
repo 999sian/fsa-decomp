@@ -36,7 +36,7 @@ extern "C" void fn_802FF798(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void fn_804122F4(void* obj);
+extern "C" void __ct__13Menu_804122F4Fv(void* obj);
 extern "C" void fn_8041787C(void* obj);
 extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* obj, u32 id, s32 a);
@@ -165,7 +165,7 @@ extern "C" void* fn_8039027C(MenuManager* this_) {
     }
     if (lbl_8053AAF8[0x7f] != 0) {
         void* p = __nw__FUl(0x66c);
-        if (p != 0) fn_804122F4(p);
+        if (p != 0) __ct__13Menu_804122F4Fv(p);
         self->standard = p;
     } else {
         void* p = __nw__FUl(0x154);
