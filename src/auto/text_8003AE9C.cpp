@@ -10,7 +10,7 @@ extern "C" void __dl__FPv(void*);
 extern "C" float lbl_8053B298;
 extern "C" float lbl_8053B29C;
 extern "C" float lbl_8053B2A0;
-extern "C" void* dtor_8003AE9C(void* p, short f) {
+extern "C" void* __dt__15FsaAudienceBaseFv(void* p, short f) {
     if (p) {
         *(void**)p = lbl_80495480;
         if (p) {

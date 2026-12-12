@@ -1009,7 +1009,7 @@ struct FsaAudienceSetting {
 };
 struct FsaAudienceBase : FsaAudienceSetting {
     FsaAudienceBase() {}
-    virtual ~FsaAudienceBase(); // dtor_8003AE9C
+    virtual ~FsaAudienceBase(); // __dt__15FsaAudienceBaseFv
 };
 struct FsaAudienceState {
     void init() { PSMTXIdentity(mMtx); }
