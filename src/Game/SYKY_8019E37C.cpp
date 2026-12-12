@@ -82,6 +82,7 @@ extern void* lbl_8053AAF8;
 extern const f32 lbl_8053E468;
 extern void* lbl_8053AB10;
 extern "C" void fn_802F86CC(void* this_, Vec* pos, s32 a, s32 id, f32 x, f32 y, DrawRec* rec);
+struct SykyResMgr { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual s32 get(u32 type, const char* name); };
 struct SykyObjVT { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual s32 v6(s32 kind, const char* name); };
 
 /* 0x19660d/0x3c6ef35f LCG at lbl_8053AAF8+0xB4, mantissa read as [0,1) */
@@ -151,22 +152,33 @@ extern "C" void fn_8019E37C(u8* p) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_8019E480(u8* self) {
-    u8* p = self;
+extern "C" void fn_8019E480(u8* p) {
     DrawRec rec;
-    f32 vec[3][4];
+    f32 mtx[3][4];
+    f32 zero = 0.0f;
+    mtx[0][3] = zero;
+    mtx[1][3] = zero;
+    mtx[2][3] = zero;
     s32 id = 0;
-    vec[0][3] = lbl_8053E464;
-    vec[1][3] = lbl_8053E464;
-    vec[2][3] = lbl_8053E464;
-    tlwpRotMtx(vec, lbl_8053E464, *(f32*)(p+0x294) / lbl_8053E468, lbl_8053E464, *(f32*)(p+0x290));
-    rec.w18 = vec;
+    f32 angle = *(f32*)(p + 0x294) / lbl_8053E468;
+    f32 scale = *(f32*)(p + 0x290);
+    sykyRotMtx(mtx, zero, angle, zero, scale);
+    rec.w18 = mtx;
     switch (*(s32*)(p + 0x268)) {
-    case 1: id = 9; break;
-    case 2: id = 0x1d; break;
-    case 4: id = 0xd; rec.w30 = 0x11; break;
+    case 4:
+        rec.w30 = 0x11;
+        id = 0xd;
+        break;
+    case 2:
+        id = 9;
+        break;
+    case 1:
+        id = 0x1d;
+        break;
+    case 3:
+        break;
     }
-    *((u8*)&rec.w10 + 3) = (u8)*(f32*)(p + 0x298);
+    ((u8*)&rec.w10)[3] = (u8)*(f32*)(p + 0x298);
     id += *(s32*)(p + 0x264);
     if (*(s32*)(p + 4) < 8) {
         SykyObjVT* obj = *(SykyObjVT**)((u8*)lbl_8053AAF8 + 0xa4);
