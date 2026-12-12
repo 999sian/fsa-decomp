@@ -135,6 +135,14 @@ static inline bool isRailSlotInRoom(char* this_, u8 slot) {
     return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
 }
 
+static inline bool leaveOtherRoom(char* this_) {
+    if (!isRailSlotInRoom(this_, 0xff)) {
+        fn_801C79A0(this_);
+        return true;
+    }
+    return false;
+}
+
 static inline u8 checkAbove(char* this_) {
     JGeometry::TVec3<f32> pos;
     f32 z;
