@@ -118,6 +118,17 @@ struct TlwpData {
     s32 kind[3];      // 0xe8
 };
 extern TlwpData lbl_804A37E0;
+
+static u16 sTlwpEmitterIds[20] = {
+    0x51f, 0x520, 0x521, 0x522, 0x523, 0x524, 0x525, 0x526, 0x527, 0x528,
+    0x529, 0x52a, 0x52b, 0x52c, 0x52d, 0x52e, 0x52f, 0x530, 0x531, 0x532,
+};
+static s32 sTlwpWarpStages[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+static s32 sTlwpWarpKinds[8] = { 2, 2, 2, 2, 2, 2, 2, 1 };
+static s32 sTlwpMessages[8] = { 0x49c, 0x49d, 0x49e, 0x49f, 0x4a0, 0x4a1, 0x4a2, 0x4a3 };
+static s32 sTlwpAnimFrames[3][4] = { { 0, 1, 2, 1 }, { 0, 1, 2, 1 }, { 0, 1, 2, 1 } };
+static s32 sTlwpAnimTimes[3][4] = { { 10, 10, 10, 10 }, { 10, 10, 10, 10 }, { 10, 10, 10, 10 } };
+static s32 sTlwpDirs[3] = { 1, 1, 1 };
 extern "C" char* fn_802D6A9C(void);
 extern "C" s32 fn_8013CC50(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
