@@ -51,8 +51,9 @@ public:
 
 
 // The manager keeps two 0x784-byte tables; byte 1 selects the active one.
-static inline char* fireActiveTable(char* mgr) {
-    return mgr + (u8)mgr[1] * 0x784 + 4;
+static inline u8 fireFindActor(int room, void* pos, void* handle, u32* names) {
+    char* mgr = fn_8020D58C();
+    return fn_8020D6AC(mgr + (u8)mgr[1] * 0x784 + 4, room, pos, handle, names);
 }
 
 // FIRE: small accessors.
