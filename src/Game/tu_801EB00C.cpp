@@ -44,8 +44,8 @@ static inline f32 pushDistSqC(const f32 x2, const f32 y2, const f32 x1, const f3
 }
 
 static inline bool pushInRange(f32 x1, f32 y1, f32 x2, f32 y2, f32 r) {
-    f32 dx = x1 - x2;
     f32 dy = y1 - y2;
+    f32 dx = x1 - x2;
     f32 dxx = dx * dx;
     f32 dyy = dy * dy;
     return dxx + dyy <= r * r;
@@ -95,7 +95,7 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        if (pushDistSqC(*(f32*)(p + 0x0), *(f32*)(p + 0x4), a->x, a->y) <= *(f32*)(p + 0x1c) * *(f32*)(p + 0x1c)) {
+        if (pushInRange(a->x, a->y, *(f32*)(p + 0x0), *(f32*)(p + 0x4), *(f32*)(p + 0x1c))) {
             f32 dx = a->x - *(f32*)(p + 0x0);
             f32 dy = a->y - *(f32*)(p + 0x4);
             s16 ang = -*(s16*)(p + 0x30);
