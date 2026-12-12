@@ -1520,74 +1520,68 @@ static inline bool HudHideTimer() {
     return lbl_8053AAF8[0x88] == 2;
 }
 #pragma fp_contract on
-#pragma opt_propagation off
+#pragma opt_propagation reset
+#pragma opt_common_subs off
 extern "C" void fn_80425F6C(u8* self) {
+    f32 ay;
+    f32 ax;
+    f32 by;
+    f32 bx;
+    f32 pos[3];
     f32 right;
     f32 bottom;
     f32 width;
     f32 height;
-    JGeometry::TVec3<f32> point;
-    u8* settings = lbl_8050DB0C;
-    u8* states = lbl_8050EC80;
-    u8* halfwords = self;
-    u8* screens = self;
-    s32 i;
-    u8* video = *(u8**)(sManager__8JUTVideo + 4);
-    f32 pixelWidth = (f32)(s32)*(u16*)(video + 4);
-    f32 pixelHeight = (f32)(s32)*(u16*)(video + 6);
     f32 scale = *(f32*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x858);
-    f32 factor = *(f32*)(settings + 0x40);
-    width = factor * (pixelWidth / scale);
-    height = factor * (pixelHeight / scale);
+    f32 factor = *(f32*)(lbl_8050DB0C + 0x40);
+    u8* video = *(u8**)(sManager__8JUTVideo + 4);
+    width = factor * ((f32)(s32)*(u16*)(video + 4) / scale);
+    height = factor * ((f32)(s32)*(u16*)(video + 6) / scale);
     right = lbl_80543A40 + width;
     bottom = lbl_80543A40 + height;
-    for (i = 0; i < 4; ++i) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0 &&
-            fn_8023DE58(fn_8022EA0C(i)) < 8) {
-            if (*(s16*)(halfwords + 0x1e8) > 0 && ((HudPlayerState*)lbl_8050EC80)[*(s32*)(states + 0x10)].visible != 0) {
-                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, &point.x);
-                video = *(u8**)(sManager__8JUTVideo + 4);
-                J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
-                f32 coord[2];
-                coord[1] = point.y / (f32)(s32)*(u16*)(video + 6);
-                coord[0] = point.x / (f32)(s32)*(u16*)(video + 4);
-                coord[1] = height * coord[1];
-                coord[0] = width * coord[0];
-                coord[1] -= (f32)(s32)*(u16*)(video + 6) * 0.5f;
-                coord[0] -= (f32)(s32)*(u16*)(video + 4) * 0.5f;
-                coord[1] += (f32)*(s16*)(settings + 0x4e);
-                JGeometry::TBox2<f32> box(lbl_80543A40, lbl_80543A40, right, bottom);
-                graph->setOrtho(box, lbl_80543A88, lbl_80543A8C);
-                (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                (*(J2DScreen**)(screens + 8))->draw(coord[0], coord[1], (J2DGrafContext*)*(void**)(self + 0x4c));
-                *(s16*)(halfwords + 0x208) = 0;
-            } else {
-                bool blocked;
-                if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) blocked = true;
-                else blocked = lbl_8053AAF8[0x88] == 2;
-                if (!blocked &&
-                    ((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) > 0 &&
-                    ((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) < 300) {
-                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, &point.x);
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+            u8* timers = self + 2 * i;
+            u8* screens = self + 4 * i;
+            if (fn_8023DE58(fn_8022EA0C(i)) < 8) {
+                if (*(s16*)(timers + 0x1e8) > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x89] != 0) {
+                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, pos);
                     video = *(u8**)(sManager__8JUTVideo + 4);
-                J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
-                    f32 coord[2];
-                coord[1] = point.y / (f32)(s32)*(u16*)(video + 6);
-                coord[0] = point.x / (f32)(s32)*(u16*)(video + 4);
-                coord[1] = height * coord[1];
-                coord[0] = width * coord[0];
-                coord[1] -= (f32)(s32)*(u16*)(video + 6) * 0.5f;
-                coord[0] -= (f32)(s32)*(u16*)(video + 4) * 0.5f;
-                coord[1] += (f32)*(s16*)(settings + 0x4e);
+                    s32 fbWidth = *(u16*)(video + 4);
+                    s32 efbHeight = *(u16*)(video + 6);
+                    J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+                    f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
+                    f32 x = width * (pos[0] / (f32)fbWidth);
+                    ax = x - (f32)fbWidth * lbl_80543A58;
+                    f32 y = height * (pos[1] / (f32)efbHeight);
+                    ay = offset + (y - (f32)efbHeight * lbl_80543A58);
                     JGeometry::TBox2<f32> box(lbl_80543A40, lbl_80543A40, right, bottom);
                     graph->setOrtho(box, lbl_80543A88, lbl_80543A8C);
                     (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                    (*(J2DScreen**)(screens + 0x2c))->draw(coord[0], coord[1], (J2DGrafContext*)*(void**)(self + 0x4c));
+                    (*(J2DScreen**)(screens + 8))->draw(ax, ay, *(J2DGrafContext**)(self + 0x4c));
+                    *(s16*)(timers + 0x208) = 0;
+                } else if (!HudHideTimer()) {
+                    if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) > 0) {
+                        if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) < 300) {
+                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, pos);
+                            video = *(u8**)(sManager__8JUTVideo + 4);
+                            s32 fbWidth = *(u16*)(video + 4);
+                            s32 efbHeight = *(u16*)(video + 6);
+                            J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+                            f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
+                            f32 x = width * (pos[0] / (f32)fbWidth);
+                            bx = x - (f32)fbWidth * lbl_80543A58;
+                            f32 y = height * (pos[1] / (f32)efbHeight);
+                            by = offset + (y - (f32)efbHeight * lbl_80543A58);
+                            JGeometry::TBox2<f32> box(lbl_80543A40, lbl_80543A40, right, bottom);
+                            graph->setOrtho(box, lbl_80543A88, lbl_80543A8C);
+                            (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
+                            (*(J2DScreen**)(screens + 0x2c))->draw(bx, by, *(J2DGrafContext**)(self + 0x4c));
+                        }
+                    }
                 }
             }
         }
-        halfwords += 2;
-        screens += 4;
     }
     fn_8013B490(lbl_8053AB10);
     (*(J2DScreen**)(self + 4))->draw(lbl_80543A40, lbl_80543A40, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
