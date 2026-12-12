@@ -1585,6 +1585,7 @@ extern "C" void fn_800FC128(void* this_) {
     fn_801F3D94(this_,1);
 }
 
+#ifndef WRTC_IDLE_HELPERS
 static inline bool wrtcStartIdle(void* this_) {
     u8* p = (u8*)this_;
     if (p[0x2AC] == 0) {
@@ -1610,6 +1611,7 @@ static inline bool wrtcStepFlash(void* this_) {
     }
     return false;
 }
+#endif
 
 extern "C" void fn_800FC4A8(void* this_) {
     u8* p = (u8*)this_;
