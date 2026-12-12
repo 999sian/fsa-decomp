@@ -61,7 +61,7 @@ extern Game_80301CD0* lbl_8053AAF8;
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D7804(void* mgr, u32 id, u32 flags);
 extern "C" u8 fn_8037F1E4(s32);
-extern "C" u8 fn_8037EE8C(s32);
+extern "C" s32 fn_8037EE8C(s32);
 extern "C" u8 fn_80379F84(void*);
 extern "C" s32 fn_80237060(s32);
 extern "C" u8 fn_802351D8(s32);
@@ -1967,11 +1967,10 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
 
     ((Nib_80301CD0*)(e + 1))->hi = 0;
     ((Nib_80301CD0*)(e + 1))->lo = 0;
+    for (s32 j = 0; j < 4; j++) {
+        ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[j] << j;
+    }
     p4 = (Rec4b_80301CD0*)(e + 4);
-    ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[0];
-    ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[1] << 1;
-    ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[2] << 2;
-    ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[3] << 3;
     *(u32*)(e + 4) = 0;
     if (*(s32*)(lbl_80506D48 + i4) == 1) {
         ((Nib_80301CD0*)(e + 5))->hi = 0xf;
@@ -1988,8 +1987,9 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
         Rec6_80301CD0* p6;
         ((Rec5a_80301CD0*)(e + 5))->lo = *(s32*)((u8*)lbl_80529DEC + i4 + 0xd8);
         ((Rec4a_80301CD0*)p4)->hi = (u8)(*(s32*)((u8*)lbl_80529DEC + i4 + 0xc8) / 4 - 1);
-        ((Rec6_80301CD0*)(e + 6))->lo = (u8)fn_8037EE8C(i);
+        u8 lo6 = fn_8037EE8C(i);
         p6 = (Rec6_80301CD0*)(e + 6);
+        p6->lo = lo6;
         x = *(s32*)((u8*)lbl_80529DEC + (i4 + 0xe8)) + 5000;
         if (x > 14999) {
             x = 14999;
@@ -2056,7 +2056,6 @@ chain2:
             }
             if (*(s32*)(lbl_80506D48 + i4) == 3) {
                 Rec5_80301CD0* p5;
-                u8 v;
                 r26 = fn_8023DE58(r25);
                 if (fn_802D7804(fn_802D6A9C(), r26, 0xc)) {
                     r26 = fn_8023DE58(r25);
@@ -2066,9 +2065,9 @@ chain2:
                 }
                 r25 = fn_8023DE58(r25);
                 p4->two = (u32)((u16*)((u8*)fn_802D6A9C() + 0x131b8))[r25] >> 12;
-                v = fn_80237060(i) - 1;
+                u8 v = fn_80237060(i) - 1;
                 p5 = (Rec5_80301CD0*)(e + 5);
-                e[5] = (e[5] & 0xBF) | ((v << 6) & 0x40);
+                p5->b6 = v;
                 if (!fn_802DEBF8() && !fn_802DEBA0()) {
                     p5->flag = 1;
                 }
