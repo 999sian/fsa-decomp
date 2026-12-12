@@ -135,16 +135,7 @@ static const char* sCoverTexNames[3] = {
 extern "C" void fn_802F745C(void* mgr, void* pos, u32 tex, void* rec);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" u8 lbl_80540E28[8];
-// Texture names by kind: the main picture, the shadow drawn over kinds 0 and 8-14, and the one over kinds 0x37-0x39.
-struct CddDrawTables {
-    void* main[0x51];
-    void* extra[0xf];
-    void* tail[3];
-};
-extern "C" CddDrawTables lbl_804A90F0;
-extern "C" char lbl_8046D920[];
 extern "C" char* lbl_8053AB10;
-extern "C" char sincosTable___5JMath[];
 extern "C" const f32 lbl_80540E30;
 
 static inline void fn_802CDD9C_draw(char* this_, void* pos, u32 tex, void* rec)
