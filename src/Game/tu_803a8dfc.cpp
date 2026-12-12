@@ -674,31 +674,6 @@ static inline void IntroUpdateBars(Menu_Intro* p) {
     }
 }
 
-static inline void IntroBlinkPlayers(Menu_Intro* p) {
-    for (s32 i = 0; i < p->count; i++) {
-        if (p->m3d0[i] != 0) {
-            p->m3d0[i]++;
-            if (p->m3d0[i] < 8) {
-                p->m3c0[i] = 0xc4;
-            } else if (p->m3d0[i] < 16) {
-                p->m3c0[i] = 0xc3;
-            } else if (p->m3d0[i] < 24) {
-                p->m3c0[i] = 0xc4;
-            } else {
-                p->m3c0[i] = 0xc3;
-                p->m3d0[i] = 0;
-            }
-        } else if (p->m3c0[i] == 0xc3) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
-                p->m3d0[i]++;
-                p->m3c0[i] = 0xc4;
-                u32 msg = 0x20032;
-                p->sinks[p->order[i]]->send(&msg);
-            }
-        }
-    }
-}
-
 extern "C" void fn_803A9AB8(Menu_Intro* p) {
     if (p->m4c8 != 0xff) {
         s32 n = 0;
