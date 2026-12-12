@@ -656,9 +656,9 @@ extern "C" void fn_801AA508(TtatWork* p) {
     p->frame = 0;
     p->count = 0;
     p->turnSpeed = 0;
-    for (int i = 0; i < 3; i++) {
-        p->timers[i] = 0;
-    }
+    p->timers[0] = 0;
+    p->timers[1] = 0;
+    p->timers[2] = 0;
     for (int i = 0; i < 4; i++) {
         p->handles[i] = -1;
         p->childPos[i].x = p->pos.x;
@@ -674,9 +674,10 @@ extern "C" void fn_801AA508(TtatWork* p) {
     p->slot = 0;
     p->intro = 0;
     p->childAngle = 0.0f;
-    p->angle = 4.0f * ((TtatRandomOwner*)lbl_8053AAF8)->rnd.get_ufloat_1();
+    p->angle = 4.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1();
     p->angle &= 3;
-    p->angle = (p->angle << 14) + 0x2000;
+    p->angle <<= 14;
+    p->angle += 0x2000;
     p->emitter = 0;
     p->modeDone = 0;
     p->texture = 0;
@@ -702,7 +703,7 @@ extern "C" void fn_801AA508(TtatWork* p) {
                 }
             }
         }
-        p->count = (s32)(2.0f * ((TtatRandomOwner*)lbl_8053AAF8)->rnd.get_ufloat_1());
+        p->count = (s32)(2.0f * ((TtatRandom*)lbl_8053AAF8)->get_ufloat_1());
         p->count &= 1;
         p->turnSpeed = 0x100;
         if (p->kind == 0 || lbl_8053ABD0 != 0) {
