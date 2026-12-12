@@ -113,12 +113,6 @@ J2DTevBlock1::~J2DTevBlock1()
     }
 }
 
-static inline void setSwapTable(J2DTevSwapModeTable& table, const J2DTevSwapModeTableInfo& info)
-{
-    u8 g = info.mG;
-    table._00 = J2DCalcTevSwapTable(info.mR, g, info.mB, info.mA);
-}
-
 void J2DTevBlock1::initialize()
 {
     mTexIndices[0] = -1;
@@ -140,9 +134,11 @@ void J2DTevBlock1::initialize()
         mKAlphaSels[i] = 255;
     }
 
-    for (int i = 0; i < 4; i++) {
-        mSwapModeTables[i].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
+    for (int i = 0; i < 3; i++) {
+        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
+        mSwapModeTables[i]._00 = (info.mR << 6) + ((u8)(u32)info.mG << 4) + (info.mB * 4) + info.mA;
     }
+    mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
 
     for (int i = 0; i < 1; i++) {
         mIndStages[i].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
