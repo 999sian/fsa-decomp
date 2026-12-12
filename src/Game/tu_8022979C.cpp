@@ -189,7 +189,6 @@ extern "C" void fn_802297FC(Actor* this_) {
         break;
     }
 }
-#pragma opt_propagation reset
 extern "C" s32 fn_80237774(u32 idx);
 extern "C" s32 lbl_80529DEC[];
 extern "C" u16 fn_8022461C(void* pos, u32 room);
