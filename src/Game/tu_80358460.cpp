@@ -264,11 +264,16 @@ static inline s8 panelContact(u8* self, s32 i) {
     return self[0x24a + i];
 }
 // Push every player standing on the panel along its slope.
+static inline void pushPlayersAlongSlope(u8* self, s32& i);
 static inline void pushPlayersAlongSlope(u8* self) {
-    for (s32 i = 0; i < 4; i++) {
+    s32 i;
+    pushPlayersAlongSlope(self, i);
+}
+static inline void pushPlayersAlongSlope(u8* self, s32& i) {
+    for (i = 0; i < 4; i++) {
         if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
             f32 size = __fabsf(JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)));
-            f32 force = 1.8f * (JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)) * size);
+            f32 force = size * JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)) * lbl_8054288C;
             if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
                 force *= 5.5f;
             }
@@ -927,6 +932,11 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     f32 box[4];
     f32 tmp[2];
     u8* p;
+    s32 i;
+    s32 m;
+    s32 row;
+    s32 n;
+    s32 column;
     s32 flags;
     f32 py;
     s16 vel;
@@ -935,7 +945,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
 
     p = self;
     *(f32*)(p + 0x240) = lbl_8054286C;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         s32 r;
         p[0x246 + i] = 0;
         p[0x24a + i] = 0;
@@ -966,11 +976,11 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
 
     pushPlayersAlongSlope(p);
 
-    for (s32 m = 0; m < 4; m++) {
+    for (m = 0; m < 4; m++) {
         if ((s8)p[0x24a + m] != 0) {
-            for (s32 n = 0; n < 4; n++) {
+            for (n = 0; n < 4; n++) {
                 u8 t;
-                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && hasOppositeSign((s8)p[0x24a + m], (s8)t)) {
+                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && hasOppositeSign(p[0x24a + m], (s8)t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
@@ -989,8 +999,6 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        s32 column;
-        s32 row;
         setPanelTiles(p, lbl_80542868[1], 1, column, row);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
