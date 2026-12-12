@@ -233,62 +233,6 @@ static inline void openPanelTiles(u8* self, s32 state) {
         vec.x += lbl_80542870;
     }
 }
-static inline f32 signedSquare(f32 angle) {
-    f32 size;
-    f32 x;
-    x = angle;
-    size = __fabsf(x);
-    return x * size;
-}
-static inline bool isOpposite(s8 a, s8 b) {
-    return b * a < 0;
-}
-static inline s8 panelSide(u8* self, s32 i) {
-    return self[0x246 + i];
-}
-static inline s8 panelContact(u8* self, s32 i) {
-    return self[0x24a + i];
-}
-// Push every player standing on the panel along its slope.
-static inline void pushPlayersAlongSlope(u8* self, s32& i);
-static inline void pushPlayersAlongSlope(u8* self) {
-    s32 i;
-    pushPlayersAlongSlope(self, i);
-}
-static inline void pushPlayersAlongSlope(u8* self, s32& i) {
-    for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
-            s16 ang = *(s16*)(self + 0x230);
-            f32 size = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].first);
-            f32 force = (size * JMath::sincosTable_.mTable[(u16)ang >> 5].first) * lbl_8054288C;
-            if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
-                force *= 5.5f;
-            }
-            if (self[0x244] == 0) {
-                if (*(s32*)(self + 0x258) == 1) {
-                    Vec8035A860 vec;
-                    vec.x = lbl_8054286C;
-                    vec.y = lbl_80542894 * force;
-                    vec.z = lbl_8054286C;
-                    fn_8023DF68(i, &vec);
-                }
-            } else {
-                if (*(s32*)(self + 0x258) == 1) {
-                    Vec8035A860 vec;
-                    vec.x = lbl_8054286C;
-                    vec.y = force;
-                    vec.z = lbl_8054286C;
-                    fn_8023DF68(i, &vec);
-                }
-            }
-        }
-    }
-}
-// Scale a box's vertical extent around a centre line.
-static inline void scaleBoxY(f32* box, f32 y, f32 scale) {
-    box[1] = (box[1] - y) * scale + y;
-    box[3] = (box[3] - y) * scale + y;
-}
 static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32* v8) {
     f32 d;
     f32 py;
