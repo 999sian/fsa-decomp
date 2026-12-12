@@ -1662,6 +1662,10 @@ static inline f32 stepCarriedPosition(f32* pos, const f32 target, const f32 step
     return delta;
 }
 
+static inline void addCarriedPosition(f32* pos, f32 step) {
+    *pos += step;
+}
+
 static inline bool carriedPositionUnchanged(char* p) {
     bool inZ;
     bool inX;
