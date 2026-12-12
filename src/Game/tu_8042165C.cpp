@@ -255,6 +255,70 @@ extern const u64 hudMarkTags[4] = {               // 0xe28
     0x5070336e6f693032ULL, // Pp3noi02
     0x5070346e6f693032ULL, // Pp4noi02
 };
+extern const u64 hudNoiTags[4] = {                // 0xe48
+    0x5070316e6f693031ULL, // Pp1noi01
+    0x5070326e6f693031ULL, // Pp2noi01
+    0x5070336e6f693031ULL, // Pp3noi01
+    0x5070346e6f693031ULL, // Pp4noi01
+};
+extern const u64 hudIibTags[4] = {                // 0xe68
+    0x5070316969623033ULL, // Pp1iib03
+    0x5070326969623033ULL, // Pp2iib03
+    0x5070336969623033ULL, // Pp3iib03
+    0x5070346969623033ULL, // Pp4iib03
+};
+extern const u64 hudDataTags0[4] = {              // 0xe88
+    0x004e646174613033ULL, // Ndata03
+    0x004e646174613036ULL, // Ndata06
+    0x004e646174613039ULL, // Ndata09
+    0x004e646174613132ULL, // Ndata12
+};
+extern const u64 hudDataTags1[4] = {              // 0xea8
+    0x004e646174613032ULL, // Ndata02
+    0x004e646174613035ULL, // Ndata05
+    0x004e646174613038ULL, // Ndata08
+    0x004e646174613131ULL, // Ndata11
+};
+extern const u64 hudNameTags[4][4] = {            // 0xec8
+    { 0x005070316e6d3034ULL, 0x005070326e6d3034ULL, 0x005070336e6d3034ULL, 0x005070346e6d3034ULL }, // Pp1nm04...
+    { 0x005070316e6d3033ULL, 0x005070326e6d3033ULL, 0x005070336e6d3033ULL, 0x005070346e6d3033ULL }, // Pp1nm03...
+    { 0x005070316e6d3032ULL, 0x005070326e6d3032ULL, 0x005070336e6d3032ULL, 0x005070346e6d3032ULL }, // Pp1nm02...
+    { 0x005070316e6d3031ULL, 0x005070326e6d3031ULL, 0x005070336e6d3031ULL, 0x005070346e6d3031ULL }, // Pp1nm01...
+};
+extern const u64 hudHubukiTags[11] = {            // 0xf48
+    0x506870316d623033ULL, // Php1mb03
+    0x506870316d623031ULL, // Php1mb01
+    0x506870316d623031ULL, // Php1mb01
+    0x00506870316d3034ULL, // Php1m04
+    0x00506870316d3033ULL, // Php1m03
+    0x00506870316d3032ULL, // Php1m02
+    0x00506870316d3031ULL, // Php1m01
+    0x506870316e6d3034ULL, // Php1nm04
+    0x506870316e6d3033ULL, // Php1nm03
+    0x506870316e6d3032ULL, // Php1nm02
+    0x506870316e6d3031ULL, // Php1nm01
+};
+extern const u64 hudTimeTags[6] = {               // 0xfa0
+    0x00000050746b3031ULL, // Ptk01
+    0x0000000050743031ULL, // Pt01
+    0x00000050746b3032ULL, // Ptk02
+    0x0000000050743032ULL, // Pt02
+    0x00005074696d3031ULL, // Ptim01
+    0x00005074696d3032ULL, // Ptim02
+};
+// The ten spots a player's window can take, and the order each player tries them in.
+extern const f32 hudSpotX[10] = {                 // 0xfd0
+    102.5f, 502.5f, 102.5f, 502.5f, 302.5f, 302.5f, 102.5f, 102.5f, 502.5f, 502.5f,
+};
+extern const f32 hudSpotY[10] = {                 // 0xff8
+    60.0f, 60.0f, 420.0f, 420.0f, 60.0f, 420.0f, 180.0f, 300.0f, 180.0f, 300.0f,
+};
+extern const u8 hudSpotOrder[4][10] = {           // 0x1020
+    { 0, 1, 2, 3, 4, 6, 7, 5, 8, 9 },
+    { 1, 3, 0, 2, 4, 8, 9, 5, 6, 7 },
+    { 2, 0, 3, 1, 5, 7, 6, 4, 9, 8 },
+    { 3, 2, 1, 0, 5, 9, 8, 4, 7, 6 },
+};
 // Player bit set kept in a byte of the HUD object.
 struct HudBitFlag {
     u8 value;
