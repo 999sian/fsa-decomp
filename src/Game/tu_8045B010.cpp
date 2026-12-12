@@ -110,8 +110,10 @@ extern f32 lbl_80491680[];
 #include "JSystem/JAudio/JAUSoundObject.h"
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
 static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, const f32 half, const f32 width, const f32 one = 1.0f) {
-    f32 epsilon = one - ((f32*)&__float_epsilon)[0];
-    f32 value = width * random->get_ufloat_1();
+    f32 value;
+    f32 epsilon;
+    epsilon = one - ((f32*)&__float_epsilon)[0];
+    value = width * random->get_ufloat_1();
     return one + (value - half * epsilon);
 }
 #pragma push
