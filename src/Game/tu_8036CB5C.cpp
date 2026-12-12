@@ -131,6 +131,8 @@ inline void psw2ActivateGroup(Actor* p) {
     }
 }
 inline bool psw2Ready(Actor* p) {
+    s32 j;
+    char* target;
     char* member;
     s32 i;
     if ((p->field_90 >> 4) & 3) return false;
@@ -144,83 +146,84 @@ inline bool psw2Ready(Actor* p) {
     return true;
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
+#pragma opt_common_subs off
 extern "C" void fn_8036CF1C(Actor* this_) {
     u8* p = (u8*)this_;
     JGeometry::TBox2f box = *(JGeometry::TBox2f*)(p + 0x60);
     JGeometry::TVec3f pos;
     JGeometry::TVec3f playerPos;
     box.addPos(*(JGeometry::TVec2f*)(p + 0xc));
-    this_->field_3C.x=0.0f;
-    this_->field_3C.y=0.0f;
-    this_->field_3C.z=0.0f;
+    this_->field_3C.x = 0.0f;
+    this_->field_3C.y = 0.0f;
+    this_->field_3C.z = 0.0f;
     if (*(s32*)(p + 0x258) > 0) --*(s32*)(p + 0x258);
     fn_8036CBBC(this_);
     s32 hit = fn_80239470(&box, this_->field_04, *(void**)(p + 0x198));
     if (hit >= 0) {
-        fn_80239914(&box,this_->field_04,*(void**)(p + 0x198));
+        fn_80239914(&box, this_->field_04, *(void**)(p + 0x198));
         f32 dx = this_->field_0C.x - ((JGeometry::TVec3f*)fn_8023E724(hit))->x;
         if (__fabsf(dx) >= 2.0f) {
-            JGeometry::TVec3f off(dx,0.0f,0.0f);
-            fn_8023DFF4(hit,off);
+            JGeometry::TVec3f off(dx, 0.0f, 0.0f);
+            fn_8023DFF4(hit, off);
         }
         if (*(u8*)(p + 0x250) != 0) {
-            *(f32*)(p + 0x254)=8.0f;
+            *(f32*)(p + 0x254) = 8.0f;
             this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
         } else if (*(f32*)(p + 0x254) >= 4.0f) {
             *(f32*)(p + 0x254) += 0.1f;
             if (*(f32*)(p + 0x254) >= 8.0f) {
-                *(f32*)(p + 0x254)=8.0f;
+                *(f32*)(p + 0x254) = 8.0f;
                 if ((u8)psw2Ready(this_) == 1) {
-                    *(u8*)(p + 0x250)=1;
-                    fn_801F0E34(this_,0x3004b,0);
-                    this_->field_0C.y=this_->field_24.y+*(f32*)(p + 0x254);
-                    this_->field_3C.x=0.0f;
-                    this_->field_3C.y=4.0f;
-                    this_->field_3C.z=0.0f;
+                    *(u8*)(p + 0x250) = 1;
+                    fn_801F0E34(this_, 0x3004b, 0);
+                    this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
+                    this_->field_3C.x = 0.0f;
+                    this_->field_3C.y = 4.0f;
+                    this_->field_3C.z = 0.0f;
                     if (fn_8023077C()) {
-                        *(s32*)(p + 0x258)=50;
-                        *(s32*)(p + 0x25c)=4;
-                        *(s32*)(p + 0x260)=0;
-                        for (s32 i=0;i<4;i++) {
-                            pos=*(JGeometry::TVec3f*)fn_8023E724(i);
-                            fn_80230498(i,pos+JGeometry::TVec3f(0.0f,7.0f,0.0f),0x2e2,0xff,-0x80,-0x80,1);
+                        *(s32*)(p + 0x258) = 50;
+                        *(s32*)(p + 0x25c) = 4;
+                        *(s32*)(p + 0x260) = 0;
+                        for (s32 i = 0; i < 4; i++) {
+                            pos = *(JGeometry::TVec3f*)fn_8023E724(i);
+                            fn_80230498(i, pos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
-                    } else *(s32*)(p + 0x25c)=0;
+                    } else *(s32*)(p + 0x25c) = 0;
                 }
-            } else this_->field_0C.y = 4.0f+this_->field_24.y;
+            } else this_->field_0C.y = 4.0f + this_->field_24.y;
         } else {
             if (*(f32*)(p + 0x254) <= 0.0f) {
-                *(JGeometry::TVec3f*)(p + 0x240)=*(JGeometry::TVec3f*)(p + 0xc);
+                *(JGeometry::TVec3f*)(p + 0x240) = *(JGeometry::TVec3f*)(p + 0xc);
                 *(f32*)(p + 0x244) += 16.0f;
                 playerPos = *(JGeometry::TVec3f*)fn_8023E724(hit);
-                fn_8023DFF4(hit,*(JGeometry::TVec3f*)(p + 0x240) - playerPos);
+                fn_8023DFF4(hit, *(JGeometry::TVec3f*)(p + 0x240) - playerPos);
             }
             *(f32*)(p + 0x254) += 0.25f;
-            this_->field_3C.x=0.0f;
-            this_->field_3C.y=0.25f;
-            this_->field_3C.z=0.0f;
-            this_->field_0C.y=this_->field_24.y+*(f32*)(p + 0x254);
+            this_->field_3C.x = 0.0f;
+            this_->field_3C.y = 0.25f;
+            this_->field_3C.z = 0.0f;
+            this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
         }
     } else {
         if (*(u8*)(p + 0x250) != 0) {
-            *(f32*)(p + 0x254)=8.0f;
-            this_->field_0C.y=this_->field_24.y+*(f32*)(p + 0x254);
+            *(f32*)(p + 0x254) = 8.0f;
+            this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
         } else {
             *(f32*)(p + 0x254) -= 0.25f;
-            if (*(f32*)(p + 0x254)<0.0f) *(f32*)(p + 0x254)=0.0f;
-            this_->field_3C.x=0.0f;
-            this_->field_3C.y=-0.25f;
-            this_->field_3C.z=0.0f;
-            this_->field_0C.y=this_->field_24.y+*(f32*)(p + 0x254);
+            if (*(f32*)(p + 0x254) < 0.0f) *(f32*)(p + 0x254) = 0.0f;
+            this_->field_3C.x = 0.0f;
+            this_->field_3C.y = -0.25f;
+            this_->field_3C.z = 0.0f;
+            this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
         }
     }
-    if (*(f32*)(p + 0x254)<1.0f) *(s32*)(p + 0x24c)=0;
-    else if (*(f32*)(p + 0x254)<3.0f) *(s32*)(p + 0x24c)=1;
-    else if (*(f32*)(p + 0x254)<8.0f) *(s32*)(p + 0x24c)=2;
-    else *(s32*)(p + 0x24c)=4;
+    if (*(f32*)(p + 0x254) < 1.0f) *(s32*)(p + 0x24c) = 0;
+    else if (*(f32*)(p + 0x254) < 3.0f) *(s32*)(p + 0x24c) = 1;
+    else if (*(f32*)(p + 0x254) < 8.0f) *(s32*)(p + 0x24c) = 2;
+    else *(s32*)(p + 0x24c) = 4;
 }
-#pragma opt_propagation reset
+#pragma opt_common_subs reset
 extern "C" f32 lbl_80542CD8;
 extern "C" f32 lbl_80542CE0;
 extern "C" f32 lbl_80542CF4;
