@@ -36,7 +36,11 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
 }
 
 static inline f32 pushDistSqC(const f32 x2, const f32 y2, const f32 x1, const f32 y1) {
-    return pushSq(x1 - x2) + pushSq(y1 - y2);
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy;
 }
 
 static inline void pushRotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, const s16 ang) {
