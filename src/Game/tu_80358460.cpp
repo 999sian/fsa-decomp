@@ -1097,7 +1097,5 @@ extern "C" void fn_8035B0E0(u8* self) {
     spawnGridState(self, lbl_80542868[0], 0);
 }
 
-#pragma opt_propagation off
-
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
