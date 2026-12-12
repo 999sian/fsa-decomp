@@ -645,10 +645,17 @@ inline void t84Row(char* p, s32 n, f32 x, f32 y) {
 #pragma opt_propagation reset
 struct T84 { u8 pad[0x2d4]; JGeometry::TVec2<f32> mTbl[12]; };
 
-static inline void t84SetRow(T84* p, s32 n, f32 x, f32 y) {
-    for (s32 j = 0; j < 4; j++) {
-        p->mTbl[n + j].set(x, y);
-        x += lbl_8053F1F4;
+static inline void t84InitTable(char* p) {
+    f32 x0 = *(f32*)(p + 0x24) - lbl_8053F22C;
+    f32 y = lbl_8053F1E4 + *(f32*)(p + 0x28);
+    f32 dy = lbl_8053F1E8 * ((*(f32*)(p + 0x2d0) - lbl_8053F230) - y);
+    for (s32 i = 0; i < 3; i++) {
+        f32 x = x0;
+        for (s32 j = 0; j < 4; j++) {
+            ((JGeometry::TVec2<f32>*)(p + 0x2d4))[i * 4 + j].set(x, y);
+            x += lbl_8053F1F4;
+        }
+        y += dy;
     }
 }
 
