@@ -112,20 +112,6 @@ static u8 lbl_804DBC18[0x20000];
 static u8 lbl_804FBC18[0x8E00];
 static int lbl_80504A18[4];
 static int lbl_80504A28[4];
-static inline void tu80301_tickB(Elem28_80301CD0* p) {
-    if (p->f25 == 1 && p->f0 == 0) {
-        p->f24 = 0;
-        p->f25 = 0;
-        p->f4 = -1;
-        p->fc = -1;
-    } else if (p->f25 == 1) {
-        p->fc = -1;
-        p->f0 = 0;
-    } else if (p->f24 == 1 && p->f0 < 5) {
-        p->f0++;
-    }
-}
-
 static Elem28_80301CD0 lbl_80504A38[4][16];
 static Elem28_80301CD0 lbl_80505438[4][40];
 static u32 lbl_80506D38[4];
