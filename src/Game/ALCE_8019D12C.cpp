@@ -413,7 +413,6 @@ extern "C" void fn_8019DC5C(char* this_) {
         words++;
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void* fn_8019DEB4(char* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804A2AB0;
