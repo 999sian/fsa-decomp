@@ -259,4 +259,4 @@ extern "C" void fn_8035EFB4(void* this_) {
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26c) = 0;
 }
-
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
