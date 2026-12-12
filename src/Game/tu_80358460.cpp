@@ -137,8 +137,8 @@ static inline void spawnGridTimed(u8* self, u16 idx, s32 state, s32 delay, s32& 
         vec.x += lbl_80542870;
     }
 }
-static inline bool areOpposed(u8 a, u8 b) {
-    return (s8)b * (s8)a < 0;
+static inline bool areOpposed(s8 a, s8 b) {
+    return a * b < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
@@ -902,10 +902,9 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             p[0x246 + i] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);
-            f32 top = box[1] - py;
-            f32 bottom = box[3] - py;
-            box[1] = top * __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))) + py;
-            box[3] = bottom * __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))) + py;
+            f32 c = JMath::sincosTable_.cosShort(*(s16*)(p + 0x230));
+            box[1] = (box[1] - py) * __fabsf(c) + py;
+            box[3] = (box[3] - py) * __fabsf(c) + py;
             if (fn_8023AAF8(i, box, *(s32*)(p + 4), (Vec8035A860*)tmp)) {
                 dy = py - tmp[1];
                 if (p[0x24e] != 0 && lbl_8054286C == dy) dy = lbl_8054287C;
