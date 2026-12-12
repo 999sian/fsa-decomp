@@ -394,7 +394,7 @@ static inline void fadeButton(u8* p, s32 stage, f32 rate) {
         }
     }
 }
-#pragma opt_common_subs off
+
 void TU80414F6C::fn_80416038() {
     f32 rate;
     f32 full;
