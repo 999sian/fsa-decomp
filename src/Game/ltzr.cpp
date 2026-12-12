@@ -428,8 +428,10 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
         s32 a = (s32)(ang * lbl_8054228C);
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
-        f32 sn = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
-        f32 cs = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
+        f32 cs;
+        f32 sn;
+        sn = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        cs = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
         pt.z = lbl_80542268;
         pt.x = len * cs;
         pt.y = len * sn;
