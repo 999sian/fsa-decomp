@@ -940,7 +940,6 @@ extern const f32 lbl_8053DBDC;
 extern const f32 lbl_8053DBB8;
 extern const f32 lbl_8053DBF4;
 extern void* lbl_8053AAF8;
-#pragma opt_common_subs off
 extern "C" void fn_801788B4(char* this_) {
     u32 spawn = *(u32*)(this_ + 0x90);
     *(s32*)(this_ + 0x2c8) = (spawn >> 22) & 0x1f;
