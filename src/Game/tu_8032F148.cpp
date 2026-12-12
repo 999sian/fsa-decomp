@@ -1136,11 +1136,27 @@ extern "C" void fn_80331D38(char* this_) {
     }
 }
 
-static inline f32 warpSqrt80331(const f32 x) {
-    if (x <= 0.0f) return x;
-    f32 y = (f32)__frsqrte(x);
-    y = 0.5f * y * (3.0f - x * (y * y));
-    return x * y;
+// Whether an enemy moving this way can go through the given kind of warp.
+static inline bool enemyCanWarp(char* this_, s32 kind) {
+    if (kind == 6 || kind == 0x14 || kind == 4 || kind == 0x20 || kind == 0x24) {
+        if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
+            return false;
+        }
+    } else {
+        if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
+            return false;
+        }
+        if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
+            return false;
+        }
+        if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
+            return false;
+        }
+        if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static inline f32 enemyDistance(const f32* a, const f32* b) {
@@ -1167,16 +1183,18 @@ static inline s32 enemyWarpRoom(char* o) {
 
 extern "C" void fn_80331E6C(char* this_) {
     if (*(u8*)(this_ + 0x2a4) == 1) {
-        char* o;
         s32 n;
+        char* o;
+        s32 off;
         s32 warp = -1;
         s32 circle = -1;
+        s32 i;
         if (*(s32*)(this_ + 0x230) == 3) {
             return;
         }
         n = ((ActorPool80331*)fn_801F856C())->mCount;
-        for (s32 i = 0; i < n; i++) {
-            o = ((ActorPool80331*)fn_801F856C())->get(i);
+        for (i = 0, off = 0; i < n; off += 4, i++) {
+            o = *(char**)((char*)fn_801F856C() + off + 8);
             if (o != 0 && (*(u32*)(o + 0x1a0) == 'WARP' || *(u32*)(o + 0x1a0) == 'CIRC') &&
                 *(s32*)(this_ + 4) == *(s32*)(o + 4) &&
                 enemyDistance((f32*)(o + 0xc), (f32*)(this_ + 0xc)) < lbl_80541F10) {
@@ -1226,20 +1244,14 @@ extern "C" void fn_80331E6C(char* this_) {
             if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
                 return;
             }
-        } else {
-            if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
-                return;
-            }
-            if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
-                return;
-            }
-            if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
-                return;
-            }
-            if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
-                return;
-            } else {
-            }
+        } else if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
+            return;
+        } else if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
+            return;
+        } else if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
+            return;
+        } else if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
+            return;
         }
 
         *(JGeometry::TVec3<f32>*)(this_ + 0xc) = pos;
