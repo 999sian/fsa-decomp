@@ -246,7 +246,7 @@ extern f32 lbl_80469FA8[8];
 extern u8 lbl_8046A020[];
 extern u8 lbl_8046A034[];
 void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-void fn_803075AC(u32 x, s32 y, const void* __restrict v, void* p, bool on, s32 two, s32 minus1, u8 p7, u8 u, u8 zero);
+s32 fn_803075AC(s32 caller, s32 room, const void* pos, void* p, u8 on, s32 mode, s32 target, s32 kind, u8 b, u8 d);
 void fn_80307AC8(u32 x, s32 y, void* v, void* p, s32 p6, s32 u, s32 minus1);
 extern f32 lbl_8053F7A0;
 }
@@ -2976,8 +2976,8 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
  * one word, 3 bytes, 3 words. */
 static inline s32 Actor_getRoom(const Actor* a) { return a->field_04; }
 
-#pragma opt_common_subs off
-extern "C" void fn_801F02BC(const Actor* __restrict a, char* p2, void* p3, const Rec* __restrict p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
+#pragma opt_propagation off
+extern "C" void fn_801F02BC(const Actor* a, char* p2, void* p3, const Rec* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
     if (p4 != 0 && ((u8*)p4)[0x13] == 0) {
         return;
     }
@@ -3056,16 +3056,14 @@ extern "C" void fn_801F02BC(const Actor* __restrict a, char* p2, void* p3, const
         }
         if (flag) {
             if (p2[0xa] == 0x32) {
-                u32 handle = a->field_198;
-                s32 room = a->field_04;
-                fn_803075AC(handle, room, &v14, p3, p6 != 0, 2, -1, p7, mode, 0);
+                fn_803075AC(a->field_198, a->field_04, &v14, p3, p6 != 0, 2, -1, p7, mode, 0);
             } else {
                 fn_80307AC8(a->field_198, a->field_04, &v14, p3, p6, mode, -1);
             }
         }
     }
 }
-#pragma opt_common_subs reset
+#pragma opt_propagation reset
 /* v09__5ActorFv - 100% (objdiff, functionRelocDiffs=none). Body from the v09 handover run.
  * The three source properties that matter: the loop start value is its own variable
  * (retail's li r4,0 / li r4,2 / mr r30,r4), the rand seed is read through a struct, and
