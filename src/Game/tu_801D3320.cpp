@@ -209,7 +209,9 @@ static inline u8 tu801D3320_findFarthest(char* this_, u8* ids) {
             if (tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), p)) {
                 f32 dx = p.x - *(f32*)(this_ + 0xc);
                 f32 dy = p.y - *(f32*)(this_ + 0x10);
-                f32 d = dx * dx + dy * dy;
+                f32 dx2 = dx * dx;
+                f32 dy2 = dy * dy;
+                f32 d = dx2 + dy2;
                 if (d > bestD) {
                     bestD = d;
                     best = ids[i];
