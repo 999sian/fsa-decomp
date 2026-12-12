@@ -159,15 +159,15 @@ extern "C" void fn_8019D2AC(char* p) {
     f32 pos[3];
     pos[0] = -*(f32*)(st + 0x10);
     pos[1] = -*(f32*)(st + 0x20);
-    pos[2] = lbl_8053E440;
+    pos[2] = 0.0f;
     switch (*(s32*)(p + 0x230)) {
     case 3:
         fn_80134FC4(lbl_8053AAF8, 1);
         if (*(s32*)(p + 0x25c) == 0) {
             if (*(s32*)(p + 0x238) != 3) {
-                fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x73, 1, 7, 0, 0, 1);
-                fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x74, 1, 7, 0, 0, 1);
-                fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x75, 1, 7, 0, 0, 1);
+                fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x73, 1, 7, 0, 0, 1);
+                fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x74, 1, 7, 0, 0, 1);
+                fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x75, 1, 7, 0, 0, 1);
                 fn_801F0E34(p, 0x30001, 0);
             }
             fn_8022ADE4();
@@ -176,12 +176,12 @@ extern "C" void fn_8019D2AC(char* p) {
         if (*(s32*)(p + 0x25c) < 0x3c) {
             return;
         }
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x61, 1, 7, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x62, 1, 7, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x63, 1, 7, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053E444, 0x64, 1, 7, 0, 0, 1);
-        *(void**)(p + 0x260) = fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x45c, 1, 7, 0, 0, 1);
-        *(void**)(p + 0x264) = fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x45d, 1, 7, 0, 0, 1);
+        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x61, 1, 7, 0, 0, 1);
+        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x62, 1, 7, 0, 0, 1);
+        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x63, 1, 7, 0, 0, 1);
+        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x64, 1, 7, 0, 0, 1);
+        ((AlceEmitters*)p)->mEmitters[0] = (AlceEmitter*)fn_8013CC50(*(u32*)(p + 4), pos, 1.0f, 0x45c, 1, 7, 0, 0, 1);
+        ((AlceEmitters*)p)->mEmitters[1] = (AlceEmitter*)fn_8013CC50(*(u32*)(p + 4), pos, 1.0f, 0x45d, 1, 7, 0, 0, 1);
         fn_8019DC5C(p);
         *(s32*)(p + 0x230) = 4;
         return;
@@ -192,7 +192,7 @@ extern "C" void fn_8019D2AC(char* p) {
             fn_80134DE4(lbl_8053AAF8, 2, 0);
         }
         if (*(s32*)(p + 0x24c) < 0x5a) {
-            fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, lbl_8053E448, lbl_8053E440);
+            fn_802D79E8(fn_802D6A9C(), *(u32*)(p + 4), 0, 8.0f, 0.0f);
             return;
         }
         *(s32*)(p + 0x24c) = 2;
@@ -212,7 +212,7 @@ extern "C" void fn_8019D2AC(char* p) {
                                 pos[0] = sPositions[i].x;
                                 pos[1] = sPositions[i].y;
                                 pos[2] = sPositions[i].z;
-                                fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
+                                fn_8013CC50(*(u32*)(p + 4), pos, 1.0f, 0x18, 1, 7, 0, 0, 1);
                                 f32 scale = fn_801EE4F0(actor);
                                 void* r = fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
                                 fn_801F0E34(p, 0x3005e, 0);
@@ -253,22 +253,22 @@ extern "C" void fn_8019D2AC(char* p) {
                 return;
             }
             *(s32*)(p + 0x24c) = 0;
-            pos[0] += lbl_8053E44C - lbl_8053E450 * alceRand();
-            pos[1] += lbl_8053E454 - lbl_8053E458 * alceRand();
-            fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
+            pos[0] += 150.0f - 300.0f * alceRand();
+            pos[1] += 100.0f - 200.0f * alceRand();
+            fn_8013CC50(*(u32*)(p + 4), pos, 1.0f, 0x18, 1, 7, 0, 0, 1);
             fn_801F0E34(p, 0x3005f, 0);
             *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
             return;
         }
         if (*(s32*)(p + 0x254) == 0) {
-            fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x65, 1, 7, 0, 0, 1);
+            fn_8013CC50(*(u32*)(p + 4), pos, 1.0f, 0x65, 1, 7, 0, 0, 1);
             fn_801F0E34(p, 0x30090, 0);
             for (int i = 0; i < 2; i++) {
-                char* emitter = ((char**)(p + 0x260))[i];
+                AlceEmitter* emitter = ((AlceEmitters*)p)->mEmitters[i];
                 if (emitter != 0) {
-                    *(u32*)(emitter + 0xf4) = *(u32*)(emitter + 0xf4) | 1;
-                    *(s32*)(emitter + 0x24) = 1;
-                    ((char**)(p + 0x260))[i] = 0;
+                    emitter->mFlags |= 1;
+                    emitter->mLifetime = 1;
+                    ((AlceEmitters*)p)->mEmitters[i] = 0;
                 }
             }
         }
