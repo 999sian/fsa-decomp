@@ -225,7 +225,7 @@ extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(u8* this_) {
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 1);
 }
 
-extern "C" void fn_8013D6E4(u8* this_) {
+extern "C" void __sinit_tu_8013C5C8_cpp(u8* this_) {
     struct Info {
         Info() {
             PSMTXIdentity(mCamMtx);
