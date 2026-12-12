@@ -542,7 +542,6 @@ extern "C" void* fn_801AA464(char* this_, s16 freeFlag) {
     return this_;
 }
 
-extern const f32 lbl_8053E724, lbl_8053E728, lbl_8053E72C, lbl_8053E730, lbl_8053E734, lbl_8053E738, lbl_8053E73C;
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
 
