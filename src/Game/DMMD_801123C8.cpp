@@ -28,6 +28,29 @@ typedef struct MtxD {
 } MtxD;
 extern "C" void* fn_801902C0(void);
 
+// { frame, time } pairs, ended by -1
+static const s16 sAnim0[7][2] = { { 0, 9 }, { 1, 9 }, { 2, 9 }, { 3, 9 }, { 4, 9 }, { 5, 9 }, { -1, -1 } };
+static const s16 sAnim1[2][2] = { { 6, 20 }, { -1, -1 } };
+static const s16 sAnim2[2][2] = { { 7, 20 }, { -1, -1 } };
+static const s16 sAnim3[2][2] = { { 8, 20 }, { -1, -1 } };
+static const s16 sAnim4[2][2] = { { 9, 20 }, { -1, -1 } };
+static const s16 sAnim5[2][2] = { { 8, 9 }, { -1, -1 } };
+static const s16 sAnim6[5][2] = { { 8, 5 }, { 21, 6 }, { 22, 6 }, { 23, 60 }, { -1, -1 } };
+static const s16 sAnim7[4][2] = { { 8, 9 }, { 12, 9 }, { 13, 40 }, { -1, -1 } };
+static const s16 sAnim8[7][2] = { { 14, 9 }, { 15, 9 }, { 16, 9 }, { 17, 9 }, { 18, 9 }, { 19, 9 }, { -1, -1 } };
+static const s16 sAnim9[4][2] = { { 8, 6 }, { 20, 9 }, { 14, 9 }, { -1, -1 } };
+static const s16 sAnim10[4][2] = { { 8, 1 }, { 10, 30 }, { 11, 10 }, { -1, -1 } };
+static const s16 sAnim11[4][2] = { { 19, 9 }, { 20, 9 }, { 8, 40 }, { -1, -1 } };
+static const void* sAnims[12] = { sAnim0, sAnim1, sAnim2, sAnim3, sAnim4, sAnim5, sAnim6, sAnim7, sAnim8, sAnim9, sAnim10, sAnim11 };
+
+// first frame of each maiden
+static const s32 sMaidenFrames[6] = { 0x199, 0x1e7, 0x17f, 0x201, 0x1cd, 0x1b3 };
+// demo time each state starts at, with the delays added per maiden
+static const s32 sStateTimes[16] = { 0, 0, 0, 0x276, 0x2b2, 0x47e, 0x76c, 0x83e, 0x848, 0xa3c, 0xaf0, 0xc9e, 0xd5c, 0xd66, 0xe24, 0 };
+static const s32 sAppearDelays[6] = { 10, 30, 50, 0, 20, 40 };
+static const s32 sFlyDelays[6] = { 20, 55, 75, 0, 40, 65 };
+static const s32 sTurnDelays[6] = { 5, 10, 0, 0, 15, 20 };
+
 extern "C" s32 fn_801123C8(s32 param_1, s32 param_2)
 {
     switch (param_1) {
