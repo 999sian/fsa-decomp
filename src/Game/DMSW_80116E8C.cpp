@@ -570,22 +570,10 @@ extern "C" void fn_801177C0(char* this_) {
                 fn_80230FD0(i, 0x10001);
             }
         }
-        s32 frame = *(s32*)((char*)fn_8011921C() + 8);
-        if (lbl_80464A7C[9] - 0x1e == frame) {
-            f32 pos[3];
-            DmswRect r = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
-            f32 k = lbl_8053C750;
-            f32 x, y;
-            x = r.x0 - r.x1;
-            x = k * x + r.x1;
-            y = r.y0 - r.y1;
-            y = k * y + r.y1;
-            pos[0] = x;
-            pos[1] = y;
-            pos[2] = lbl_8053C75C;
-            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
-            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
-            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
+        char* demo = (char*)fn_8011921C();
+        s32 goal = lbl_80464A7C[9] - 0x1e;
+        if (goal == *(s32*)(demo + 8)) {
+            dmswSpawnFlash(this_);
             *(s32*)(this_ + 0x238) = 0;
         }
         break;
@@ -598,14 +586,14 @@ extern "C" void fn_801177C0(char* this_) {
     case 12:
         break;
     }
-    s32 t238 = *(s32*)(this_ + 0x238);
-    if (t238 >= 0) {
-        *(s32*)(this_ + 0x238) = t238 + 1;
+    s32 timer = *(s32*)(this_ + 0x238);
+    if (timer >= 0) {
+        *(s32*)(this_ + 0x238) = timer + 1;
         if (*(s32*)(this_ + 0x238) <= 0x474) {
             fn_801F0E34(this_, 0x3007a, 0);
-            fn_801D1C18(this_ + 0x250);
         }
     }
+    fn_801D1C18(this_ + 0x250);
 }
 
 extern "C" void fn_8010DF98(void*);
