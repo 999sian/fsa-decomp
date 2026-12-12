@@ -4,6 +4,7 @@
 #include "Game/ItemBase.h"
 
 struct FsaStateEntry;
+typedef FsaStateEntry ENPC;
 typedef void (FsaStateEntry::*FsaStateFn)();
 struct FsaStateEntry {
     FsaStateFn fn;
