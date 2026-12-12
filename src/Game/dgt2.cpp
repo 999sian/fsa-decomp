@@ -124,6 +124,7 @@ static inline void dgt2Rot(f32 (*m)[4], f32 th) {
 }
 
 static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {
+    f32 cxcz;
     f32 cz, cy, cx, sz, sy, sx;
     sx = sin(lbl_8053E1D8);
     sy = sin(ry);
