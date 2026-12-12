@@ -415,7 +415,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 }
                 s32 n = ((GoalActorMgr*)fn_801F856C())->mCount;
                 for (i = 0; i < n; i++) {
-                    u8* actor = ((GoalActorMgr*)fn_801F856C())->mActors[i];
+                    actor = ((GoalActorMgr*)fn_801F856C())->mActors[i];
                     if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                         actor[0x11c] = 0;
                     }
