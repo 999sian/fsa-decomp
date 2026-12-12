@@ -2719,16 +2719,21 @@ extern "C" void fn_802FDDD4(u8* this_) {
 
 // Scale of a sprite that shrinks from `scale` to 1 as `ratio` goes to 1.
 static inline f32 SpriteFadeScale802F(f32 scale, f32 ratio) { return scale - (scale - 1.0f) * ratio; }
+static inline void SpriteMatrixSet802F(MtxPtr m, const void* __restrict src) { JMath::gekko_ps_copy12(m, src); }
+static inline void SpriteMatrixScale802F(MtxPtr m, f32 s) {
+    m[0][0] *= s; m[1][0] *= s; m[2][0] *= s;
+    m[0][1] *= s; m[1][1] *= s; m[2][1] *= s;
+    m[0][2] *= s; m[1][2] *= s; m[2][2] *= s;
+    m[0][3] *= s; m[1][3] *= s; m[2][3] *= s;
+}
 #pragma opt_propagation off
 extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
     u8* p;
     s32 i;
-    f32 v;
     f32 s;
     f32 ratio;
     MtxPtr orig;
     Mtx m;
-    s32 j;
 
     i = 0xff;
     p = (u8*)base + 0x9b64;
@@ -2743,16 +2748,15 @@ extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
             p[0x23d5] = p[0x2431];
             p[0x23d6] = p[0x2432];
             p[0x23d7] = (u8)(int)((f32)p[0x2433] * ratio);
-            v = *(f32*)(p + 0x23a0);
-            if (1.0f != v) {
+            if (1.0f != *(f32*)(p + 0x23a0)) {
                 const void* __restrict src = *(MtxPtr*)(p + 0x23d8);
                 orig = (MtxPtr)src;
-                ratio = v - (v - 1.0f) * ratio;
+                s = SpriteFadeScale802F(*(f32*)(p + 0x23a0), ratio);
                 JMath::gekko_ps_copy12(m, src);
-                m[0][0] *= ratio; m[1][0] *= ratio; m[2][0] *= ratio;
-                m[0][1] *= ratio; m[1][1] *= ratio; m[2][1] *= ratio;
-                m[0][2] *= ratio; m[1][2] *= ratio; m[2][2] *= ratio;
-                m[0][3] *= ratio; m[1][3] *= ratio; m[2][3] *= ratio;
+                m[0][0] *= s; m[1][0] *= s; m[2][0] *= s;
+                m[0][1] *= s; m[1][1] *= s; m[2][1] *= s;
+                m[0][2] *= s; m[1][2] *= s; m[2][2] *= s;
+                m[0][3] *= s; m[1][3] *= s; m[2][3] *= s;
                 *(MtxPtr*)(p + 0x23d8) = m;
             }
             if (*(u32*)(p + 0x23b0) != 0) {
