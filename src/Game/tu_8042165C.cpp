@@ -1675,7 +1675,6 @@ struct HudPlayers {
 
 
 #pragma opt_propagation on
-static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask) ? TRUE : FALSE; }
 static inline BOOL HudBitOn(u8 flags, u8 mask) { return (flags & mask) ? TRUE : FALSE; }
 
 // Takes a player's counters from the game.
