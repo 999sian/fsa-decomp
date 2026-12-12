@@ -2974,7 +2974,6 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
  * record path runs (kind <= 8) or the collision-manager path (kind >= 8).  A
  * kind of exactly 8 runs both.  The record is 0x3C bytes: 7 words, 11 bytes,
  * one word, 3 bytes, 3 words. */
-static inline s32 Actor_getRoom(const Actor* a) { return a->field_04; }
 
 #pragma opt_propagation off
 extern "C" void fn_801F02BC(const Actor* a, char* p2, void* p3, const Rec* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
