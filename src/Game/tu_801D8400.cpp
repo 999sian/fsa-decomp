@@ -330,13 +330,16 @@ inline f32 t84Random() { return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_
 
 static inline void t84PickTarget(char* p) {
     if (*(u8*)(p + 0x33f) == 3) {
-        s32 l[12];
-        s32 n = 0;
-        for (s32 i = 1; i < 12; i += 4) {
-            l[n] = i;
-            n++;
-            l[n++] = i + 1;
-        }
+        u32 l[12];
+        int n = 1;
+        l[0] = 1;
+        l[n++] = 2;
+        l[2] = 5;
+        ++n;
+        l[n++] = 6;
+        l[4] = 9;
+        ++n;
+        l[n++] = 10;
         if (n > 0) {
             *(u8*)(p + 0x334) = l[fn_801CD664(n)];
         } else {
