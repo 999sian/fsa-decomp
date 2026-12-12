@@ -1262,7 +1262,8 @@ struct MsgProc {
             pos = posA[cur];
         } else {
             base = layout->baseF0;
-            pos = posA[cur] + (posB[cur] - 3.0f);
+            f32 extra = posB[cur] - 3.0f;
+            pos = posA[cur] + extra;
         }
         f32 delta = base - pos;
         f32 half = 0.5f;
