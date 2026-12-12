@@ -121,7 +121,7 @@ static inline f32 WRTC_randomFrom(void* game, int multiplier) {
     u32* rng = (u32*)((u8*)game + 0xb4);
     *rng = *rng * multiplier + 0x3c6ef35f;
     value.u = (*rng >> 9) | 0x3f800000;
-    return value.f - lbl_8053BFCC;
+    return value.f;
 }
 
 // ---- from Game/fn_800F7FCC_dtor.cpp
