@@ -85,6 +85,12 @@ struct TnglSequence {
     s32 last[9];
     s32 delay[13];
 };
+struct TnglActor {
+    u8 pad0[0x260];
+    JGeometry::TVec3<f32> playerPos[4];
+    void* pillars[4];
+};
+
 // Animation frames played in states 7 to 10, and how long each frame of state 10 stays.
 extern "C" {
 s32 lbl_804B03E8[3] = {10, 11, 12};
@@ -102,59 +108,36 @@ extern "C" u8 lbl_8053ABE8;
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" s32 lbl_8053A210[2];
 extern "C" void fn_803D9AA4(u8* this_) {
-    const TnglSequence* data = (TnglSequence*)lbl_804B03E8;
+    int i;
     switch (*(s32*)(this_ + 0x230)) {
-    case 0: {
-        u8* q;
-        JGeometry::TVec3<f32>* pos;
-        int i;
-        int id;
+    case 0:
         if (*(s32*)(this_ + 0x240) < 0x3c) {
             *(s32*)(this_ + 0x240) += 1;
             break;
         }
         *(s32*)(this_ + 0x240) = 0;
-        i = *(s32*)(this_ + 0x240);
         *(s32*)(this_ + 0x244) = -1;
-        *(s32*)(this_ + 0x248) = i;
-        q = this_;
-        for (; i < 4; i++, q += 4) {
-            void* handle = (void*)fn_8023DE58(i);
-            if ((s32)handle < 8) {
-                id = 0x3ae;
-                if (fn_80237060(0) == 2) id = 0x3af;
-                pos = fn_8023E724(i);
-                s32 room = fn_8023DE58(i);
-                fn_8013CC50(room, pos, lbl_80543590, id, 1, 1, 0, 0, 1);
-                id = 0x3ac;
-                if (fn_80237060(0) == 2) id = 0x3ad;
-                pos = fn_8023E724(i);
-                room = fn_8023DE58(i);
-                handle = fn_8013CC50(room, pos, lbl_80543590, id, 1, 1, 0, 0, 1);
-            }
-            *(void**)(q + 0x290) = handle;
+        *(s32*)(this_ + 0x248) = 0;
+        for (i = 0; i < 4; i++) {
+            ((void**)(this_ + 0x290))[i] = tnglCreatePillar(i);
         }
         *(s32*)(this_ + 0x238) = 0x3c;
         *(s32*)(this_ + 0x230) = 1;
         break;
-    }
     case 1: {
-        JGeometry::TVec3<f32>* pos;
-        u8* q;
-        int i;
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         for (i = 0; i < 4; i++) {
-            for (i = 0, q = this_; i < 4; i++, q += 12) {
-                fn_801F71A4(q + 0x264, fn_8023E724(i)->y, lbl_80543594, lbl_80543590);
+            for (i = 0; i < 4; i++) {
+                fn_801F71A4(&((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].y, fn_8023E724(i)->y, lbl_80543594, lbl_80543590);
             }
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        for (i = 0, q = this_; i < 4; i++, q += 12) {
+        for (i = 0; i < 4; i++) {
             if (fn_8023DE58(i) >= 8) {
-                pos = fn_8023E724(i);
-                *(f32*)(q + 0x260) = pos->x;
-                *(f32*)(q + 0x264) = pos->y;
-                *(f32*)(q + 0x268) = pos->z;
+                JGeometry::TVec3<f32>* pos = fn_8023E724(i);
+                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].x = pos->x;
+                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].y = pos->y;
+                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].z = pos->z;
             }
         }
         JGeometry::TVec3<f32> v;
@@ -171,8 +154,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         }
         break;
     }
-    case 2: {
-        int i;
+    case 2:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (!(u8)fn_80388CAC(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198))) break;
         if (fn_80138A30(lbl_8053AAF8) == 1)
@@ -182,19 +164,14 @@ extern "C" void fn_803D9AA4(u8* this_) {
         *(s32*)(this_ + 0x23c) = 0x5a;
         for (i = 0; i < 4; i++) {
             if ((u32)(bool)(lbl_8053AAF8[0x82] & (u8)(1 << i)) == 1) {
-                s32 max = fn_80237810(i) - 4;
-                if (fn_80237774(i) < max) {
-                    s32 n = fn_80237810(i);
-                    n -= fn_80237774(i);
-                    fn_80236554(i, n - 4, 1);
+                if (fn_80237774(i) < fn_80237810(i) - 4) {
+                    fn_80236554(i, fn_80237810(i) - fn_80237774(i) - 4, 1);
                 }
             }
         }
         *(s32*)(this_ + 0x230) = 3;
         break;
-    }
-    case 3: {
-        int i;
+    case 3:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (*(s32*)(this_ + 0x23c) == 0x1e && fn_80138A30(lbl_8053AAF8) > 1)
             fn_801F0E34(this_, 0x5006c, 0);
@@ -218,7 +195,6 @@ extern "C" void fn_803D9AA4(u8* this_) {
             *(s32*)(this_ + 0x230) = 4;
         }
         break;
-    }
     case 4:
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         if (*(s32*)(this_ + 0x238) == 0) {
@@ -249,7 +225,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     case 7:
         *(s32*)(this_ + 0x244) += 1;
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x24c) = data->first[*(s32*)(this_ + 0x240)];
+            *(s32*)(this_ + 0x24c) = lbl_804B03E8[*(s32*)(this_ + 0x240)];
             *(s32*)(this_ + 0x240) += 1;
             *(s32*)(this_ + 0x234) = 2;
             if (*(s32*)(this_ + 0x240) > 2) {
@@ -261,7 +237,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     case 8:
         *(s32*)(this_ + 0x244) += 1;
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x24c) = data->second[*(s32*)(this_ + 0x240)];
+            *(s32*)(this_ + 0x24c) = lbl_804B03F4[*(s32*)(this_ + 0x240)];
             *(s32*)(this_ + 0x240) += 1;
             *(s32*)(this_ + 0x234) = 2;
             if (*(s32*)(this_ + 0x240) > 2) *(s32*)(this_ + 0x240) = 0;
@@ -274,7 +250,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
     case 9:
         *(s32*)(this_ + 0x244) += 1;
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x24c) = data->third[*(s32*)(this_ + 0x240)];
+            *(s32*)(this_ + 0x24c) = lbl_804B0400[*(s32*)(this_ + 0x240)];
             *(s32*)(this_ + 0x240) += 1;
             *(s32*)(this_ + 0x234) = 2;
             if (*(s32*)(this_ + 0x240) > 7) *(s32*)(this_ + 0x240) = 7;
@@ -287,8 +263,8 @@ extern "C" void fn_803D9AA4(u8* this_) {
         break;
     case 10:
         if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x24c) = data->last[*(s32*)(this_ + 0x240)];
-            *(s32*)(this_ + 0x234) = data->delay[*(s32*)(this_ + 0x240)];
+            *(s32*)(this_ + 0x24c) = lbl_804B0420[*(s32*)(this_ + 0x240)];
+            *(s32*)(this_ + 0x234) = lbl_804B0444[*(s32*)(this_ + 0x240)];
             *(s32*)(this_ + 0x240) += 1;
             if (*(s32*)(this_ + 0x240) > 9) this_[0x11c] = 0;
         }
