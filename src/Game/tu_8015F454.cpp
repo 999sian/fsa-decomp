@@ -130,6 +130,19 @@ extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeom
     }
 }
 
+// Up to 32 timed screen effects, plus the letterbox bars.
+struct ScreenEffects {
+    void* vtable;
+    s32 type[32];
+    JGeometry::TVec3f pos[32];
+    s32 timer[32];
+    u8 letterbox;
+    f32 letterboxRate;
+    f32 letterboxStep;
+    JUTTexture* lightTexture;
+    JUTTexture* maskTexture;
+};
+
 extern "C" u8 fn_8015F8FC(char* p, s32 room, f32* pos, s32 flag) {
  u32 i;
  BOOL ret = FALSE;
@@ -158,18 +171,6 @@ extern "C" u8 fn_8015F8FC(char* p, s32 room, f32* pos, s32 flag) {
  return ret;
 }
 
-// Up to 32 timed screen effects, plus the letterbox bars.
-struct ScreenEffects {
-    void* vtable;
-    s32 type[32];
-    JGeometry::TVec3f pos[32];
-    s32 timer[32];
-    u8 letterbox;
-    f32 letterboxRate;
-    f32 letterboxStep;
-    JUTTexture* lightTexture;
-    JUTTexture* maskTexture;
-};
 // Draw the black bars at the top and bottom of the screen.
 static inline void drawLetterbox(f32 sq, const JUtility::TColor& col) {
     fn_8013B460(lbl_8053AB10);
