@@ -28,28 +28,6 @@ extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" void fn_8013CB44(void* emitter, f32* pos, u32 a, u32 b, u32 c);
 extern "C" void fn_801F71A4(void* obj, f32 a, f32 b, f32 c);
 
-struct EzryMessageMgr {
-    void show(s32 id, s32 arg, u8 count) { fn_8043D67C(this, id, arg, count); }
-};
-
-struct EzryStageRecord {
-    u8 pad[0x73];
-    u8 flags : 7;
-    u8 seen : 1;
-    u8 pad74[0x54];
-};
-
-struct EzryStageData {
-    u8 pad[0x10];
-    s32 current;
-    EzryStageRecord records[1];
-};
-
-struct EzrySaveData {
-    u8 pad[0x24f];
-    u8 fairyCount;
-};
-
 static inline u8 ezryCount() {
     return lbl_80529DEC[0x24f];
 }
