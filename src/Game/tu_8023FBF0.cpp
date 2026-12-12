@@ -2248,6 +2248,11 @@ inline bool padActive5(char* p) {
     }
     return true;
 }
+// Sharing a controller with others, and it's another player's turn.
+inline bool isWaitingTurn(char* p) {
+    s32 v;
+    return getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p);
+}
 BOOL fn_80246464(char* p) {
     if (!padActive5(p)) {
         return 0;
@@ -3907,28 +3912,21 @@ static inline void adjustRupees(char* p, s32 n) {
 
 #pragma opt_lifetimes off
 void fn_8024E694(char* p, s32 a0, s32 flag0) {
+    s32 idx;
+    s32 lim;
     s32 a = a0;
     JGeometry::TVec3<f32> pos = V3(p, 0x8);
     s32 kind = S32(p, 0x3b4);
-    int kk;
+    s32 v;
     u8 f2;
     s32 flag = flag0;
-    s32 cnt = 0;
-    s32 i;
-    s32 linked;
-    s32 st, lim, idx, k, j, c;
 
-    st = getMode4(p);
-    if (st == 4) {
-        kk = linkIdx(p);
-        k = linkRank2(p);
-        if (kk != k) {
-            JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
-            pos.x = src->x;
-            pos.y = src->y;
-            pos.z = src->z;
-            kind = fn_8023DE58(fn_8022EA0C(S32(p, 0x4)));
-        }
+    if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
+        JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
+        pos.x = src->x;
+        pos.y = src->y;
+        pos.z = src->z;
+        kind = fn_8023DE58(fn_8022EA0C(S32(p, 0x4)));
     }
     f2 = 0;
     if (S32(p, 0x1240) == 0x51) {
@@ -4021,7 +4019,7 @@ void fn_8024E694(char* p, s32 a0, s32 flag0) {
     } else {
         lim = availableRupees(p);
         if (a > lim) {
-            a=availableRupees(p);
+            a = availableRupees(p);
         }
         if (a > 0) {
             if (f2) {
