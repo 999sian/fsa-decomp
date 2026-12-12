@@ -3,6 +3,9 @@
 static inline f32 maxMenuExtent(const f64 x, const f64 y) { f32 a = x; f32 b = y; return a >= b ? a : b; }
 static inline f32 menuAbs(f32 x) { return __fabs(x); }
 static inline f32 menuMax(f32 a, f32 b) { return a >= b ? a : b; }
+template <typename T> static inline T menuMaxOf(const T& a, const T& b) { return a >= b ? a : b; }
+static inline f32 menuFabs(f32 x) { return __fabs((f64)x); }
+static inline f32 menuFabsf(f32 x) { return menuFabs(x); }
 static inline void fn_8043E80C_pair(u8* self, u32 off, u32 c1, u32 c2) {
     void* obj = *(void**)(self + off);
     ((void (*)(void*, u32*, u32*))(*(void***)obj)[76])(obj, &c1, &c2);
@@ -1303,9 +1306,9 @@ extern "C" void fn_8043E398(void* self, void* a, void* b)
     Vec pa, pb;
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), a, 0, 0, &pa);
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, &pb);
-    f32 r = maxMenuExtent(__fabs(pb.x - pa.x), __fabs(pb.y - pa.y));
-    f32 x = (pa.x + pb.x) * 0.5f;
-    f32 y = (pa.y + pb.y) * 0.5f;
+    f32 r = (f32)__fabs(pb.x - pa.x) >= (f32)__fabs(pb.y - pa.y) ? (f32)__fabs(pb.x - pa.x) : (f32)__fabs(pb.y - pa.y);
+    f32 x = (pa.x + pb.x) / 2.0f;
+    f32 y = (pa.y + pb.y) / 2.0f;
     if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
         *((u8*)lbl_8053AED0 + 0xdc) |= 1;
     }
