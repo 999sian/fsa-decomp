@@ -192,10 +192,22 @@ static inline u8 tu801D3320_getRoomIds(char* this_, u8* ids) {
     return fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), ids, 0x30);
 }
 
-static inline s32 tu801D3320_getRoom(char* this_, int i) {
-    void* slot = GetCurrentSlotPtr(this_ + 0x358);
-    u8 v = i;
-    return fn_800FE25C(slot, v);
+static inline void tu801D3320_setCurrent(char* this_, u32 i) {
+    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
+    if (i < s[2]) {
+        s[3] = i;
+    }
+}
+
+static inline u8 tu801D3320_has(u32 id, u8* list, int n) {
+    u8 found = 0;
+    for (int i = 0; i < n; i++) {
+        if (id == list[i]) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
 }
 
 static inline u8 tu801D3320_findFarthest(char* this_, u8* ids) {
