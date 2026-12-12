@@ -912,11 +912,9 @@ extern "C" void fn_80162628(BpohActor* this_) {
 
 extern "C" f32 lbl_804A0410[];
 extern "C" s32 lbl_8053AB58;
-extern "C" void fn_80163E80(char* this_)
+extern "C" void fn_80163E80(char* p)
 {
-    register u8* p = (u8*)this_;
-
-    *(u16*)((u32)p + 0x94) = 0;
+    *(u16*)(p + 0x94) = 0;
     *(f32*)(p + 0x60) = -60.0f;
     *(f32*)(p + 0x64) = -60.0f;
     *(f32*)(p + 0x68) = 60.0f;
@@ -949,7 +947,7 @@ extern "C" void fn_80163E80(char* this_)
     *(s32*)(p + 0x260) = 0;
     *(f32*)(p + 0x288) = 0.0f;
     *(f32*)(p + 0x28c) = 0.0f;
-    register lbl_8053AB58 = 0;
+    lbl_8053AB58 = 0;
     *(s32*)(p + 0x2e8) = 0;
     *(f32*)(p + 0x2b8) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x2bc) = *(f32*)(p + 0x10);
