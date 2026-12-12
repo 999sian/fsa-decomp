@@ -272,11 +272,13 @@ extern "C" void fn_80325754(Actor* a) {
     }
 }
 #pragma opt_propagation reset
+#pragma opt_lifetimes off
 extern "C" void fn_80325A30(Actor* a) {
     s32* w = (s32*)a;
     f32* f = (f32*)a;
     u8* b = (u8*)a;
     s32 i;
+    s32 j;
 
     if (w[0x8c] == 1) {
         if (fn_8022F9E4(w[0x9b], w[0x66], 0, 0) == 1) {
@@ -310,17 +312,18 @@ extern "C" void fn_80325A30(Actor* a) {
             f[0x10] = 0.0f;
             f[0x11] = 0.0f;
             f[5] = 0.0f;
-            for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && fn_80239C00(i, (f32*)&box, w[1]) && fn_8022F9E4(i, w[0x66], 1, 0)) {
+            for (j = 0; j < 4; j++) {
+                if (fn_8023F264(j) && fn_80239C00(j, (f32*)&box, w[1]) && fn_8022F9E4(j, w[0x66], 1, 0)) {
                     w[0x96] = 0;
                     w[0x8c] = 2;
                 }
             }
             break;
         case 2: {
-            s32 room = w[1];
-            u8* base = (u8*)fn_802D6A9C() + 0x10000;
-            if (base[room + 0x31df] == 0) {
+            u8* base;
+            i = w[1];
+            base = (u8*)fn_802D6A9C() + 0x10000;
+            if (base[i + 0x31df] == 0) {
                 if (b[0xc4] == 0) {
                     if (w[0x98] == 0) {
                         w[0x92] = 30;
@@ -334,17 +337,15 @@ extern "C" void fn_80325A30(Actor* a) {
                     f[5] = 0.0f;
                 }
                 if (f[5] == 0.0f && w[0x92] <= 0) {
-                    s32 n;
-                    s32 mask;
                     if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                        mask = fn_801F2B7C(a, w[0x45], -1, 1);
+                        j = fn_801F2B7C(a, w[0x45], -1, 1);
                     } else {
-                        mask = fn_801F2B7C(a, 0, -1, 1);
+                        j = fn_801F2B7C(a, 0, -1, 1);
                     }
-                    if (mask > 0) {
-                        for (n = 0; n < 4; n++) {
-                            if ((mask >> n) & 1) {
-                                fn_80236074(n, 100, 0);
+                    if (j > 0) {
+                        for (i = 0; i < 4; i++) {
+                            if ((j >> i) & 1) {
+                                fn_80236074(i, 100, 0);
                             }
                         }
                     }
@@ -372,16 +373,14 @@ extern "C" void fn_80325A30(Actor* a) {
                     }
                 }
                 if (w[0x92] <= 0) {
-                    s32 j;
-                    s32 mask;
                     if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                        mask = fn_801F2B7C(a, w[0x45], -1, 1);
+                        i = fn_801F2B7C(a, w[0x45], -1, 1);
                     } else {
-                        mask = fn_801F2B7C(a, 0, -1, 1);
+                        i = fn_801F2B7C(a, 0, -1, 1);
                     }
-                    if (mask > 0) {
+                    if (i > 0) {
                         for (j = 0; j < 4; j++) {
-                            if ((mask >> j) & 1) {
+                            if ((i >> j) & 1) {
                                 fn_80236074(j, 100, 0);
                             }
                         }
@@ -391,21 +390,19 @@ extern "C" void fn_80325A30(Actor* a) {
             }
             break;
         }
-        case 3: {
-            s32 j;
-            s32 mask;
+        case 3:
             f[0xf] = 0.0f;
             f[0x10] = 0.0f;
             f[0x11] = 0.0f;
             if (((u8*)lbl_8053AAF8)[0x7f] == 0 || (w[0x24] & 0xf) == 4 || (w[0x24] & 0xf) == 3) {
-                mask = fn_801F2B7C(a, w[0x45], -1, 1);
+                i = fn_801F2B7C(a, w[0x45], -1, 1);
             } else {
-                mask = fn_801F2B7C(a, 0, -1, 1);
+                i = fn_801F2B7C(a, 0, -1, 1);
             }
             fn_801F2B20(a, 5);
-            if (mask > 0) {
+            if (i > 0) {
                 for (j = 0; j < 4; j++) {
-                    if ((mask >> j) & 1) {
+                    if ((i >> j) & 1) {
                         fn_80236074(j, 100, 0);
                     }
                 }
@@ -418,7 +415,6 @@ extern "C" void fn_80325A30(Actor* a) {
                 w[0x8e] = lbl_804AB440[w[0x94]];
             }
             break;
-        }
         }
 
         if (b[0xc4] == 0 && w[0x8c] != 3 && (w[0x8c] == 0 || w[0x8c] == 2)) {
@@ -476,8 +472,6 @@ extern "C" void fn_80325A30(Actor* a) {
         }
     }
 }
-#pragma opt_lifetimes reset
-#pragma dont_inline reset
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
 extern "C" void fn_803261B0(u8* p) {
