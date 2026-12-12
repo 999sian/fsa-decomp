@@ -2241,63 +2241,76 @@ extern u8 lbl_8053AD04[4];
 extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
 extern u16 lbl_8053AD14[4];
+static inline void tu80301_clearConnected(s32 i) { lbl_8053AD04[i] = 0; }
+// Empties player i's message queue.
+static inline void tu80301_clearQueue(s32 i) {
+    int j;
+    lbl_80504A28[i] = lbl_80504A18[i] = j = 0;
+    clearMessageEntries((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
+    for (j = 0; j < 0x2000; j++) {
+        ((u32*)(lbl_804DBC18 + i * 0x8000))[j] = 0xCDCDCDCD;
+    }
+}
 extern "C" s32 fn_8030905C(s32 self) {
-int j;
-*(void**)self=lbl_804AA8B8;
-for(s32 i=0;i<4;i++) {
-lbl_80504A28[i]=lbl_80504A18[i]=j=0;
-clearMessageEntries((MsgEntry_80301CD0*)(lbl_804FBC18+i*0x2380));
-for(j=0;j<0x2000;j++) ((u32*)(lbl_804DBC18+i*0x8000))[j]=0xcdcdcdcd;
-lbl_8053AD00[i]=0;
-((u32*)lbl_80506D48)[i]=0;
-((u32*)lbl_80506D58)[i]=5;
-fn_8030801C(self,i);
-lbl_8053ACD4[i]=1;
-lbl_80506D38[i]=0;
-lbl_8053ACD8[i]=0;
-lbl_8053ACDC[i]=0;
-lbl_8053ACE0[i]=0;
-lbl_8053ACE4[i]=0;
-((u32*)lbl_80506D68)[i]=0;
-for(j=0;j<19;j++) {
-Slot_80301CD0* a=(Slot_80301CD0*)(lbl_80506F88+i*0x98+j*4);
-a->flag=1;
-a->f2=0x80;
-Slot_80301CD0* b=(Slot_80301CD0*)(lbl_80506F88+i*0x98+j*4+0x4c);
-b->flag=1;
-b->f2=0x80;
-}
-lbl_80506DA8[i*4]=0;
-((u32*)lbl_80506D88)[i]=0;
-lbl_80506DB8[i*4]=0;
-((u32*)lbl_80506D98)[i]=0;
-lbl_80506DC8[i*4]=0;
-lbl_8053ACE8[i]=0;
-lbl_80506DA8[i*4+1]=0;
-lbl_8053ACEC[i]=0;
-lbl_80506DB8[i*4+1]=0;
-lbl_8053ACF0[i]=0;
-lbl_80506DC8[i*4+1]=0;
-lbl_8053ACF8[i]=0;
-lbl_80506DA8[i*4+2]=0;
-lbl_80506DB8[i*4+2]=0;
-lbl_80506DC8[i*4+2]=0;
-lbl_8053ACFC[i]=0;
-lbl_80506DA8[i*4+3]=0;
-((u32*)lbl_80506DD8)[i]=0;
-lbl_80506DB8[i*4+3]=0;
-lbl_80506DC8[i*4+3]=0;
-for(j=0;j<128;j++) ((u16*)(lbl_805071E8+i*0x100))[j]=0;
-lbl_8053AD0C[i]=0;
-lbl_8053AD14[i]=0;
-lbl_8053AD04[i]=0;
-lbl_8053AD1C[i]=0;
-lbl_8053AD20[i]=0;
-lbl_8053AD24[i]=0;
-lbl_8053AD28[i]=0;
-}
-lbl_8053AD08=0;
-return self;
+    int j;
+    *(void**)self = lbl_804AA8B8;
+    for (s32 i = 0; i < 4; i++) {
+        lbl_80504A28[i] = lbl_80504A18[i] = j = 0;
+        clearMessageEntries((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
+        for (j = 0; j < 0x2000; j++) {
+            ((u32*)(lbl_804DBC18 + i * 0x8000))[j] = 0xCDCDCDCD;
+        }
+        lbl_8053AD00[i] = 0;
+        ((u32*)lbl_80506D48)[i] = 0;
+        ((u32*)lbl_80506D58)[i] = 5;
+        fn_8030801C(self, i);
+        lbl_8053ACD4[i] = 1;
+        lbl_80506D38[i] = 0;
+        lbl_8053ACD8[i] = 0;
+        lbl_8053ACDC[i] = 0;
+        lbl_8053ACE0[i] = 0;
+        lbl_8053ACE4[i] = 0;
+        ((u32*)lbl_80506D68)[i] = 0;
+        Slot_80301CD0(*slots)[19] = &((Slot_80301CD0(*)[19])lbl_80506F88)[i * 2];
+        for (int k = 0; k < 19; k++) {
+            slots[0][k].flag = 1;
+            slots[0][k].f2 = 0x80;
+            slots[1][k].flag = 1;
+            slots[1][k].f2 = 0x80;
+        }
+        ((u32*)lbl_80506D88)[i] = 0;
+        ((u32*)lbl_80506D98)[i] = 0;
+        lbl_8053ACE8[i] = 0;
+        lbl_8053ACEC[i] = 0;
+        lbl_8053ACF0[i] = 0;
+        lbl_8053ACF8[i] = 0;
+        lbl_8053ACFC[i] = 0;
+        ((u32*)lbl_80506DD8)[i] = 0;
+        lbl_80506DA8[i * 4] = 0;
+        lbl_80506DB8[i * 4] = 0;
+        lbl_80506DC8[i * 4] = 0;
+        lbl_80506DA8[i * 4 + 1] = 0;
+        lbl_80506DB8[i * 4 + 1] = 0;
+        lbl_80506DC8[i * 4 + 1] = 0;
+        lbl_80506DA8[i * 4 + 2] = 0;
+        lbl_80506DB8[i * 4 + 2] = 0;
+        lbl_80506DC8[i * 4 + 2] = 0;
+        lbl_80506DA8[i * 4 + 3] = 0;
+        lbl_80506DB8[i * 4 + 3] = 0;
+        lbl_80506DC8[i * 4 + 3] = 0;
+        for (j = 0; j < 128; j++) {
+            ((u16*)(lbl_805071E8 + i * 0x100))[j] = 0;
+        }
+        lbl_8053AD0C[i] = 0;
+        lbl_8053AD14[i] = 0;
+        lbl_8053AD1C[i] = 0;
+        lbl_8053AD20[i] = 0;
+        lbl_8053AD24[i] = 0;
+        lbl_8053AD28[i] = 0;
+        lbl_8053AD04[i] = 0;
+    }
+    lbl_8053AD08 = 0;
+    return self;
 }
 
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md).
