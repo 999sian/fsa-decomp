@@ -1254,9 +1254,7 @@ struct MsgProc {
     MsgLayout* getLayout() const { return layout; }
     s32 getCur() const { return cur; }
     f32 getPosA(int i) const { return posA[i]; }
-    f32 getPosB(int i) const { return posB[i]; }
     f32 getExtraWidth(int i) const { return posB[i] - 3.0f; }
-    s32 getRubyLine() const { return slotLine[rubySlot + 3]; }
     s32 getRubyLine(int i) const { return slotLine[i + 3]; }
     s32 getSlotLine(int i) const { return slotLine[i]; }
     s32 getLineTab(int i) const { return lineTab[i]; }
