@@ -183,19 +183,18 @@ extern "C" void fn_80112654(u8* this_, s32 n) {
         fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, lbl_8053C644, 0xc3, 0, 0, 0, 0, 1);
         fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, lbl_8053C644, 0xc4, 0, 0, 0, 0, 1);
         break;
-    case 11:
+    case 15:
+        this_[0x230] = 1;
         break;
     case 0:
     case 1:
     case 2:
+    case 11:
     case 12:
     case 13:
     case 14:
-    case 15:
-        goto set_state;
+        break;
     }
-    this_[0x230] = 1;
-set_state:
     *(s32*)(this_ + 0x238) = n;
 }
 
