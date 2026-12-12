@@ -327,7 +327,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
         } else {
             f32 t = (f32)(0x2d - g->m64);
             tu6cec_ease(g->m60, 1.0f, t);
-            tu6cec_ease(g->m5c, 32.0f, t);
+            tu6cec_ease(g->m5c, 60.0f, t);
         }
         break;
     case 3:
