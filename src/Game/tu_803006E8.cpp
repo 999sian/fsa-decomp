@@ -58,7 +58,6 @@ struct GbaChan {
 
 extern "C" void fn_80300A8C(GbaChan* c);
 extern "C" void* fn_80300E1C(void* p);
-#define GBA_WORK
 // Per GBA port: the last packet, the link thread, its stack and its channel.
 static GbaPkt lbl_804D6AB8[4];
 static u8 lbl_804D6B38[4][0x318];
