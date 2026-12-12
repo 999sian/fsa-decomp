@@ -139,8 +139,25 @@ static inline void spawnGridTimed(u8* self, u16 idx, s32 state, s32 delay, s32& 
         vec.x += lbl_80542870;
     }
 }
+static inline void spawnGridWithCooldown(u8* self, s32 state, s32 delay, s32& k) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    u16 idx = lbl_80542868[state];
+    *(s32*)(self + 0x254) = delay;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    for (k = 0; k < 6; ++k) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
 static inline bool areOpposed(s8 a, s8 b) {
-    return a * b < 0;
+    return b * a < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
