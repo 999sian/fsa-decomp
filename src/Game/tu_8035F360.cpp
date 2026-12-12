@@ -830,6 +830,17 @@ extern "C" char lbl_80474308[];
 extern "C" void fn_803616FC(u8* param_1);
 extern const f32 lbl_80542A40;
 #pragma opt_lifetimes off
+static inline void drawOwlDefault(u8* param_1) {
+    DrawRec rec;
+    rec.b1f = 0;
+    fn_801F06F0(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
+    *(u8*)((u8*)&rec + 0x13) = 200;
+    s32 id = *(s32*)(param_1 + 0x23c) + 0x25c;
+    if (*(u32*)(param_1 + 0x138) == 0) {
+        fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
+    }
+}
+
 extern "C" void fn_80361A78(u8* param_1) {
     if (*(u8*)(param_1 + 0x2b0) != 0) {
         if (*(s32*)(param_1 + 0x270) == 0) {
