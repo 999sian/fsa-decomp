@@ -525,7 +525,6 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
         }
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_8030275C(u8* in, s32 slot, const u8 a0, const u8 m0) {
     s32 order[4];
     s32 slotOffset;
