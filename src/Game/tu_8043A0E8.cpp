@@ -93,6 +93,12 @@ const char* lbl_804B1820[32] = {
     "w07_01.bti", "w07_02.bti", "w07_03.bti", "w07_04.bti",
     "w08_01.bti", "w08_02.bti", "w08_03.bti", "w08_04.bti",
 };
+Fn8043D644_Fn lbl_804B18D0[4] = {
+    &Fn8043D644_Obj::fn_8043D034,
+    &Fn8043D644_Obj::fn_8043CF40,
+    &Fn8043D644_Obj::fn_8043CEA0,
+    &Fn8043D644_Obj::fn_8043CDA0,
+};
 const char* lbl_804B1900[8] = {
     "dB01f.bti", "d01f.bti", "d02f.bti", "d03f.bti",
     "d04f.bti", "d05f.bti", "d06f.bti", "d07f.bti",
