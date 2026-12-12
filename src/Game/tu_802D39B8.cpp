@@ -2270,11 +2270,7 @@ static inline void clearStageFlags() {
             }
         }
     }
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 64; j++) {
-            roomArrays()->values2948[i][j] = 0;
-        }
-    }
+    clearRoomValues2948();
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 128; j++) {
             clearRoomFlag2D48(i, j);
