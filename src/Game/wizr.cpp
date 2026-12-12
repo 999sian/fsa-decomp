@@ -942,7 +942,7 @@ extern const f32 lbl_8053DBF4;
 extern void* lbl_8053AAF8;
 // Marks the actor as gone (0x1a8) and latches the "appeared" flag (0x2e5).
 static inline void wizrSetGone(char* self, bool on) {
-    *(u8*)(self + 0x1a8) = 0;
+    *(u8*)(self + 0x1a8) = !on;
     *(u8*)(self + 0x2e5) = on;
 }
 #pragma opt_propagation off
@@ -1027,8 +1027,7 @@ extern "C" void fn_801788B4(char* this_) {
         if ((*(u32*)(this_ + 0x90) >> 27) == 0 || (u8)((Actor*)this_)->v11() != 0) {
             goto configure;
         }
-        *(bool*)(this_ + 0x1a8) = false;
-        *(u8*)(this_ + 0x2e5) = 1;
+        wizrSetGone(this_, true);
         *(s32*)(this_ + 0x230) = 0;
         break;
     }
