@@ -53,9 +53,6 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
     cx = platformCos(ax);
     f32 cy = platformCos(ay);
     f32 cz = platformCos(az);
-    m[0][3] = lbl_805404C0;
-    m[1][3] = lbl_805404C0;
-    m[2][3] = lbl_805404C0;
     f32 ss = sx * sy;
     f32 cs = cx * sz;
     f32 sc = sx * cz;
