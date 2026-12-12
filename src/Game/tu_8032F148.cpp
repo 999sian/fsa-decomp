@@ -1143,6 +1143,14 @@ static inline f32 warpSqrt80331(const f32 x) {
     return x * y;
 }
 
+static inline f32 enemyDistance(const f32* a, const f32* b) {
+    f32 dx = a[0] - b[0];
+    f32 dy = a[1] - b[1];
+    f32 x2 = dx * dx;
+    f32 y2 = dy * dy;
+    return JGeometry::TUtil<f32>::sqrt(x2 + y2);
+}
+
 extern "C" void fn_80331E6C(char* this_) {
     u8* self = (u8*)this_;
 
