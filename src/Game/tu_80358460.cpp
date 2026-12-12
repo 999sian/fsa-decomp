@@ -166,8 +166,8 @@ static inline void spawnGrid(u8* self, u16 idx, s32 state) {
     JGeometry::TVec3f saved;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
-    f32 top = saved.y;
     f32 step = lbl_80542870;
+    f32 top = saved.y;
     *(s32*)(self + 0x258) = state;
     for (s32 i = 0; i < 6; ++i) {
         for (s32 j = 0; j < 6; ++j) {
@@ -1122,7 +1122,7 @@ extern "C" void fn_8035B0E0(u8* self) {
     *(s16*)(self + 0x23a) = 0;
     *(s16*)(self + 0x23c) = 0;
     *(s16*)(self + 0x23e) = 24;
-    *(f32*)(self + 0x240) = 0.0f;
+    *(f32*)(self + 0x240) = lbl_8054286C;
     self[0x244] = 0;
     self[0x245] = 0;
     self[0x24e] = 0;
@@ -1135,19 +1135,7 @@ extern "C" void fn_8035B0E0(u8* self) {
     for (int i = 0; i < 8; i++) {
         *(s32*)(self + 0x25c + i * 4) = 0;
     }
-    JGeometry::TVec3f pos;
-    pos = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), 0.0f);
-    JGeometry::TVec3f start = pos;
-    u16 idx = lbl_80542868[0];
-    *(s32*)(self + 0x258) = 0;
-    for (int x = 0; x < 6; x++) {
-        for (int y = 0; y < 6; y++) {
-            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&pos, *(s32*)(self + 4), idx);
-            pos.y += 32.0f;
-        }
-        pos.y = start.y;
-        pos.x += 32.0f;
-    }
+    spawnGrid(self, lbl_80542868[0], 0);
 }
 
 #pragma opt_propagation off
