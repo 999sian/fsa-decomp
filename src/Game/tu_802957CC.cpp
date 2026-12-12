@@ -277,6 +277,16 @@ static inline u8 HitsRect(char* self, void* pos) {
 }
 
 
+// The collision rect list in use (two, 0x784 bytes each).
+static inline char* CurrentRects() {
+    char* base = (char*)fn_8020D58C();
+    return base + 4 + *(u8*)(base + 1) * 0x784;
+}
+
+static inline u8 HitsCurrentRects(char* self, void* pos) {
+    return fn_8020D6AC(CurrentRects(), *(s32*)(self + 4), pos, *(void**)(self + 0x198), 0);
+}
+
 static inline u8 HouseLeadingHitsRect(char* self, void* pos) {
     void* h;
     s32 room;
@@ -302,9 +312,10 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     u8 ok = 1;
 
     JGeometry::TVec3f save(*(JGeometry::TVec3f*)(self + 0xc));
-    *(f32*)(self + 0x3c) = lbl_8046C268[mode].x;
-    *(f32*)(self + 0x40) = lbl_8046C268[mode].y;
-    *(f32*)(self + 0x44) = lbl_8046C268[mode].z;
+    f32 dx = lbl_8046C268[mode].x;
+    f32 dy = lbl_8046C268[mode].y;
+    f32 dz = lbl_8046C268[mode].z;
+    ((JGeometry::TVec3f*)(self + 0x3c))->set(dx, dy, dz);
     *(JGeometry::TVec3f*)(self + 0xc) += *(JGeometry::TVec3f*)(self + 0x3c);
     *(f32*)(self + 0x60) = -44.0f;
     *(f32*)(self + 0x64) = -44.0f;
@@ -312,7 +323,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     *(f32*)(self + 0x6c) = 44.0f;
 
     JGeometry::TBox2f area;
-    area = *RoomBounds(self);
+    area = *RoomBoundsOf(*(s32*)(self + 4));
     area.i.x -= -32.0f;
     area.i.y -= -32.0f;
     area.f.x += -32.0f;
@@ -334,7 +345,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         pos.y += *(f32*)(self + 0x64);
         pos.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRect(self, &pos) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) || HouseLeadingHitsRect(self, &pos) == 1) {
                 ok = 0;
                 break;
             }
