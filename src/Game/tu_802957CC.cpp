@@ -987,6 +987,7 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
 
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
+    char* a;
     char* e;
     JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(self + 0xc);
     JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(self + 0x3c);
@@ -1043,7 +1044,6 @@ extern "C" void fn_80296A84(u8* this_) {
         }
         if (*(s32*)(self + 0x234) == 0) {
             u32 tag = 'NULL';
-            char* a;
             s32 id = fn_801F82CC(fn_801F856C(), self, 0, 32.0f);
             if (id >= 0) {
                 a = (char*)fn_801F666C(fn_801F856C(), id);
@@ -1358,7 +1358,6 @@ extern "C" void* fn_801F666C(void*, s32);
 extern "C" void fn_80239914(void*, s32, void*);
 #pragma opt_lifetimes off
 extern "C" void fn_80298978(void* p) {
-    u8* self = (u8*)p;
     u8* ids = (u8*)p;
     u8* centers = (u8*)p;
     s32 i;
@@ -1366,13 +1365,11 @@ extern "C" void fn_80298978(void* p) {
     s32 j;
     u32 mode;
     s32 key;
-    u8 ret;
     void* obj;
     JGeometry::TVec3f pos;
     JGeometry::TVec2f* center;
     JGeometry::TBox2f box;
     JGeometry::TVec3f* v;
-    f32 lenSq;
 
     for (i = 0; i < *(s32*)((char*)p + 0x29c); ids += 4, centers += 8, i++) {
         obj = fn_801F666C(fn_801F856C(), *(s32*)(ids + 0x25c));
@@ -1394,28 +1391,8 @@ extern "C" void fn_80298978(void* p) {
                     else if (key == 1 || key == 2) { pos.y += 16.0f; }
                     else if (key == 0x17) { pos.x += 16.0f; }
                     else if (key == 0x18) { pos.x += -16.0f; }
-                    /*switch (key) {
-                    case 3:
-                        pos.y = pos.y + -16.0f;
-                        break;
-                    case 1:
-                    case 2:
-                        pos.y = pos.y + 16.0f;
-                        break;
-                    case 0x17:
-                        pos.x = pos.x + 16.0f;
-                        break;
-                    case 0x18:
-                        pos.x = pos.x + -16.0f;
-                        break;
-                    }
-                    */
-                    mode = (*(u32*)((char*)obj + 0x90) >> 24) & 7;
-                    int room = mode + 7;
-                    if (mode == 0) room = mode;
-                    ItemBase* actor = (ItemBase*)p;
-                    ret = actor->v17(room, &pos.x);
-                    if (ret == 1U) {
+                    int room = (*(u32*)((char*)obj + 0x90) >> 24) & 7;
+                    if (((ItemBase*)p)->v17(room == 0 ? room : room + 7, &pos.x) == 1U) {
                         flag = 1;
                         break;
                     }
