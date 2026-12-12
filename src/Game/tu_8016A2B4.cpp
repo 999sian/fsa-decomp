@@ -1104,7 +1104,7 @@ static inline void spawnEffectB8016D398(void* a5) {
                 *(s32*)(p+0x14)=60;
                 *(u16*)(p+0x10)=0x287;
                 ((JGeometry::TVec3<f32>*)(p+4))->set(
-                    (lbl_8053D9DC*effectRandom8016D398()+lbl_8053D9C8)*signEffect8016D398(),
+                    signedRandom8016D398(lbl_8053D9DC,lbl_8053D9C8),
                     lbl_8053D9D4*effectRandom8016D398()-lbl_8053D9D4,
                     lbl_8053D944);
                 zero.x=lbl_8053D944;zero.y=lbl_8053D944;zero.z=lbl_8053D944;
