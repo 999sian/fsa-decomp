@@ -21,9 +21,9 @@ struct DgtlObj {
     JPABaseEmitter* eff[2];
 };
 
-static inline void dgtlClearTimers(char* p) {
+static inline void dgtlFillTimers(char* p, s32 value) {
     for (int i = 0; i < 9; ++i) {
-        ((s32*)(p + 0x234))[i] = 0;
+        ((s32*)(p + 0x234))[i] = value;
     }
 }
 
