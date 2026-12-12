@@ -843,7 +843,7 @@ struct PlayerLink {
     }
 };
 inline s32 countSharingCached(const char* p) {
-    s32 linked;
+    s32 linked = -1;
     s32 me;
     s32 i;
     s32 c;
