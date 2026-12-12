@@ -43,9 +43,15 @@ static const u8 sFrame6[4][12] = {
 static const u8 sSeq6[13] = {4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0xFE};
 static const s32 sFrame9[4] = {0x6F, 0x77, 0x7F, 0x87};
 
+inline bool setPrevOp(s32& prevOp, s32 op) {
+    if (op != prevOp) {
+        prevOp = op;
+        return true;
+    }
+    return false;
+}
 inline void restartIfChanged(AnimSeq* a) {
-    if (a->op != a->prevOp) {
-        a->prevOp = a->op;
+    if (setPrevOp(a->prevOp, a->op)) {
         a->timer = 0;
         a->idx = 0;
         a->flags &= ~0x20;
@@ -124,9 +130,16 @@ inline void advance(AnimSeq* a, const u8* seq) {
 
 #pragma opt_propagation on
 extern "C" void fn_800FE8C0(AnimSeq* a) {
-    restartIfChanged(a);
+    s32 op = a->op;
+    if (op != a->prevOp) {
+        a->prevOp = op;
+        a->timer = 0;
+        a->idx = 0;
+        a->flags &= ~0x20;
+    }
+    op = a->op;
     const u8* seq = 0;
-    switch (a->op) {
+    switch (op) {
     case 0:
         a->frame = lbl_80463AA0[a->dir];
         seq = sSeq0 + a->idx;
@@ -177,17 +190,7 @@ extern "C" void fn_800FE8C0(AnimSeq* a) {
         a->frame += a->idx;
         break;
     }
-    if (a->timer == seq[0]) {
-        a->timer = 0;
-        a->idx++;
-        if (seq[1] == 0xFF) {
-            a->idx = 0;
-        } else if (seq[1] == 0xFE) {
-            a->idx--;
-            a->flags |= 0x20;
-        }
-    }
-    a->timer++;
+    advance(a, seq);
 }
 // ---- from Game/fn_800FEB78.cpp
 
