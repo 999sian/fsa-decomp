@@ -131,21 +131,22 @@ static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {
     cx = cos(lbl_8053E1D8);
     cy = cos(ry);
     cz = cos(lbl_8053E1D8);
-    f32 sxcz, sxsz, cxcz, cxsz, sxsy;
+    f32 cxcz, scale, sxcz, sxsz, cxsz, sxsy;
     sxsy = sx * sy;
     cxsz = cx * sz;
     cxcz = cx * cz;
     sxsz = sx * sz;
     sxcz = sx * cz;
-    m[0][0] = lbl_8053E1DC * (cy * cz);
-    m[1][0] = lbl_8053E1DC * (cy * sz);
-    m[2][0] = lbl_8053E1DC * -sy;
-    m[0][1] = lbl_8053E1DC * (sxsy * cz - cxsz);
-    m[1][1] = lbl_8053E1DC * (sxsy * sz + cxcz);
-    m[2][1] = lbl_8053E1DC * (sx * cy);
-    m[0][2] = lbl_8053E1DC * (cxcz * sy + sxsz);
-    m[1][2] = lbl_8053E1DC * (cxsz * sy - sxcz);
-    m[2][2] = lbl_8053E1DC * (cx * cy);
+    scale = s;
+    m[0][0] = scale * (cy * cz);
+    m[1][0] = scale * (cy * sz);
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sxsz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
 }
 
 extern "C" void* fn_8018FB24(void* this_, s16 freeFlag) {
@@ -249,12 +250,9 @@ struct Dgt2Links { u8 pad[0x3c0]; Dgt2Child* child[3]; };
 // Release the three linked child actors.
 extern "C" void fn_8018EB94(void* this_) {
     char* p = (char*)this_;
-    f32 sz, sy, sx;
-    f32 z;
-    f32 cy, cx, cz;
     DrawRec rec;
     f32 mtx[3][4];
-    z = *(f32*)(p + 0x14);
+    f32 z = *(f32*)(p + 0x14);
     if ((*(u32*)(p + 0x240) & 1) != 0) {
         u8* r = (u8*)&rec;
         r[0x17] = 0;
@@ -265,28 +263,7 @@ extern "C" void fn_8018EB94(void* this_) {
     rec.b1d = 1;
 
     PSMTXIdentity(mtx);
-    f32 ry = *(f32*)(p + 0x270);
-    sx = sin(lbl_8053E1D8);
-    sy = sin(ry);
-    sz = sin(lbl_8053E1D8);
-    cx = cos(lbl_8053E1D8);
-    cy = cos(ry);
-    cz = cos(lbl_8053E1D8);
-    f32 sxcz, sxsz, cxcz, cxsz, sxsy;
-    sxsy = sx * sy;
-    cxsz = cx * sz;
-    cxcz = cx * cz;
-    sxsz = sx * sz;
-    sxcz = sx * cz;
-    mtx[0][0] = lbl_8053E1DC * (cy * cz);
-    mtx[1][0] = lbl_8053E1DC * (cy * sz);
-    mtx[2][0] = lbl_8053E1DC * -sy;
-    mtx[0][1] = lbl_8053E1DC * (sxsy * cz - cxsz);
-    mtx[1][1] = lbl_8053E1DC * (sxsy * sz + cxcz);
-    mtx[2][1] = lbl_8053E1DC * (sx * cy);
-    mtx[0][2] = lbl_8053E1DC * (cxcz * sy + sxsz);
-    mtx[1][2] = lbl_8053E1DC * (cxsz * sy - sxcz);
-    mtx[2][2] = lbl_8053E1DC * (cx * cy);
+    dgt2RotScale(mtx, *(f32*)(p + 0x270), lbl_8053E1DC);
     rec.w18 = mtx;
     dgt2DrawAt(this_, 0x29, &rec, (JGeometry::TVec3<f32>*)(p + 0x2a0), z, lbl_8053E1E0, lbl_8053E1E0);
 
