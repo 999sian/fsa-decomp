@@ -2879,27 +2879,28 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
     } else {
         if (t >= start1) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
-            p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - lbl_80543424) + (lbl_80543424 + (f32)c) * (lbl_805433D4 - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
-            IntroSetAlpha(p, sIntroTitleTags, 13, lbl_805433D4 - (f32)(p->timer - start1) / (f32)a, 0x4c9);
+            p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
+            f32 fade = 1.0f - (f32)(p->timer - start1) / (f32)a;
+            IntroSetAlpha(p, sIntroTitleTags, 13, fade, 0x4c9);
         } else if (t >= start1b) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
+                f32 fade;
                 s32 dt = p->timer - start2;
-                f32 off = (lbl_80543428 + (f32)g) * (lbl_805433D4 - (f32)(dt * dt) / (f32)(e * e));
+                f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 - lbl_80543428 + off);
-                    IntroSetAlpha(p, sIntroPanelTags[i], 3, lbl_805433D4 - (f32)(p->timer - start2) / (f32)e, 0x4d6);
+                    IntroSlideIn(p, sIntroPanelTags[i], off);
+                    fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
+                    IntroSetAlpha(p, sIntroPanelTags[i], 3, fade, 0x4d6);
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
+                    IntroSlideOut(p, sIntroPanelTags[i], off);
                 }
             }
         }
@@ -3609,26 +3610,6 @@ extern "C" void fn_803B5378(void* this_);
 extern "C" void fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
-static inline void setupPlayerLayout_803B6768(u8* p) {
-    s32 count = countActivePlayers_803A8DFC();
-    switch (count) {
-    case 2:
-        *(s32*)(p + 0x450) = 2;
-        *(s32*)(p + 0x454) = 2;
-        fn_803B38E8(p);
-        break;
-    case 3:
-        *(s32*)(p + 0x450) = 1;
-        *(s32*)(p + 0x454) = 3;
-        fn_803B42C0(p);
-        break;
-    default:
-        *(s32*)(p + 0x450) = 0;
-        *(s32*)(p + 0x454) = 4;
-        fn_803B5378(p);
-        break;
-    }
-}
 #pragma opt_propagation off
 extern "C" void fn_803B6768(u8* p) {
     s32 count = 0;
