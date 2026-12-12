@@ -319,8 +319,7 @@ struct Hdr_80301CD0 {
 
 static inline s32 tu80301_rank(s32 mask, s32 player, s32 index) {
     s32 rank;
-    s32 ref = ((s32*)lbl_80506DD8)[player];
-    if (((mask >> index) & 1) != ((mask >> ref) & 1)) {
+    if (((mask >> index) & 1) != ((mask >> ((s32*)lbl_80506DD8)[player]) & 1)) {
         rank = -1;
     } else {
         rank = lbl_80506DA8[player * 4 + index];
