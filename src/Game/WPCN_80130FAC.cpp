@@ -184,7 +184,7 @@ extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 extern "C" void fn_8023077C(void);
 
-// Every player faces the warp point; the timer restarts once all four are ready.
+// State 3: clears 0x278 when fn_80230360 holds for all four players, then updates each with the position at 0x290.
 static inline void wpcnGatherPlayers(char* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
