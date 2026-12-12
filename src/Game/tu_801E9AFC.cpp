@@ -192,19 +192,6 @@ static inline void fsaDrawActors(FsaSlot* slots, const s32 index) {
     }
 }
 static inline u8 fsaHasEntries(FsaSlot* s) { return s->count > 0; }
-static inline void fsaCheckSlots(u8* self, u8 both, bool& entries, bool& out) {
-    FsaSlot* slots = (FsaSlot*)self;
-    if (both) {
-        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        bool work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-        out = work;
-    } else {
-        FsaSlot* s = &slots[self[0xf0]];
-        entries = fsaHasEntries(s);
-        bool work = (u8)(entries || s->unk74 > 0);
-        out = work;
-    }
-}
 static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     FsaSlot* slots = (FsaSlot*)self;
     bool work;
