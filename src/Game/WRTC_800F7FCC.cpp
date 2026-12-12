@@ -116,12 +116,10 @@ static inline f32 WRTC_random() {
     return result;
 }
 
-static inline f32 WRTC_randomFrom(void* game, int multiplier) {
-    union { f32 f; u32 u; } value;
+static inline u32 WRTC_randomBits(void* game, int multiplier) {
     u32* rng = (u32*)((u8*)game + 0xb4);
     *rng = *rng * multiplier + 0x3c6ef35f;
-    value.u = (*rng >> 9) | 0x3f800000;
-    return value.f;
+    return (*rng >> 9) | 0x3f800000;
 }
 
 // ---- from Game/fn_800F7FCC_dtor.cpp
