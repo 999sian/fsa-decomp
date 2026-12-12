@@ -1312,6 +1312,11 @@ struct HudShownCounts {
     s32 count108[4];
 };
 
+struct HudAlphas {
+    u8 pad0[0xf8];
+    f32 alpha[4]; // 0xf8
+};
+
 // Shows or hides a player's part of the HUD.
 static inline void HudUpdateActive(u8* this_, u8 mask) {
     if (HudBitSet(lbl_8053AAF8[0x82], mask) == FALSE) {
@@ -1727,17 +1732,7 @@ extern "C" void fn_804263A8(u8* this_) {
     HudPlayers* hud = (HudPlayers*)this_;
 
     for (s32 i = 0; i < 4; i++) {
-        u8 mask = 1 << i;
-        if (!HudBitOn(lbl_8053AAF8[0x82], mask)) {
-            hud->active &= ~mask;
-        } else if (HudBitOn(lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
-            hud->seen |= mask;
-            hud->active |= mask;
-        } else if (lbl_8053AED0[0xdc] & 0x10) {
-            hud->active &= ~mask;
-        } else if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
-            hud->active &= ~mask;
-        }
+        HudUpdateActive(hud, 1 << i);
 
         ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
         ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
