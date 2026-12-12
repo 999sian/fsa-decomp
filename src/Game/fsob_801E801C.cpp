@@ -451,8 +451,8 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometr
         } else {
             p0.set(path->points[seg - 1]);
         }
-        p1.set(path->points[seg]);
-        p2.set(path->points[seg + 1]);
+        p1 = path->points[seg];
+        p2 = path->points[seg + 1];
         if (seg == path->pad2ac[1] - 2) {
             p3.set(path->points[seg + 1]);
         } else {
@@ -484,7 +484,7 @@ extern "C" void fn_801E9224(char* p) {
     f32 rem = fsobClampPositive(0.5f);
     while (rem > 0.0f) {
         JGeometry::TVec2<f32> a;
-        fsobGetPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), &a);
+        fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), &a);
 
         u8 seg = *(u8*)(p + 0x3b0);
         u8 next = (u8)((s32) * (f32*)(p + 0x3b4) + 1);
@@ -498,7 +498,7 @@ extern "C" void fn_801E9224(char* p) {
         }
 
         JGeometry::TVec2<f32> b;
-        fsobGetPoint((FsobPath*)p, seg, next, &b);
+        fsobCalcPoint((FsobPath*)p, seg, next, &b);
 
         JGeometry::TVec2<f32> d;
         JGeometry::TVec2<f32> ab;
