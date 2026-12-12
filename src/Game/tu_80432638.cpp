@@ -9,14 +9,32 @@
 
 
 extern "C" void* fn_802D6A9C(void);
-extern "C" const u64 lbl_8048F438[];
+extern "C" const u64 lbl_8048F438[6] = {
+	0x00000050746b3031ULL, // Ptk01
+	0x0000000050743031ULL, // Pt01
+	0x00000050746b3032ULL, // Ptk02
+	0x0000000050743032ULL, // Pt02
+	0x00005074696d3031ULL, // Ptim01
+	0x00005074696d3031ULL, // Ptim01
+};
 extern "C" char* lbl_8053AAF8;
-extern "C" const u32 lbl_804B1640[];
+extern "C" const char* lbl_804B1640[10] = {
+	"kk_rupyNum_00.bti",
+	"kk_rupyNum_01.bti",
+	"kk_rupyNum_02.bti",
+	"kk_rupyNum_03.bti",
+	"kk_rupyNum_04.bti",
+	"kk_rupyNum_05.bti",
+	"kk_rupyNum_06.bti",
+	"kk_rupyNum_07.bti",
+	"kk_rupyNum_08.bti",
+	"kk_rupyNum_09.bti",
+};
 extern "C" void fn_8022EA0C(s32 idx);
 extern "C" s32 fn_80236768(void);
 extern "C" s32 fn_80236630(void);
 extern "C" s32 fn_802366CC(void);
-extern "C" u32 fn_804030C4(u32 tag, u32 id);
+extern "C" u32 fn_804030C4(u32 tag, const char* name);
 extern "C" void fn_802D7870(void*, u16);
 extern "C" void fn_8013B490(void* p);
 extern "C" void fn_80402E08(void* p, f32 x, f32 y);
