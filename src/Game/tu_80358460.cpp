@@ -138,7 +138,7 @@ static inline void spawnGridTimed(u8* self, u16 idx, s32 state, s32 delay, s32& 
     }
 }
 static inline bool areOpposed(u8 a, u8 b) {
-    return (s8)a * (s8)b < 0;
+    return (s8)b * (s8)a < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
