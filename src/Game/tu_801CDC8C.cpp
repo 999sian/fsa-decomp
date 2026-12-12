@@ -799,6 +799,9 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 
 extern const f32 lbl_8053EFF4;
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
+static inline bool isOutsideRect(const f32* r, const f32* p) {
+    return p[0] < r[0] || p[1] < r[1] || p[0] >= r[2] || p[1] >= r[3];
+}
 static inline f32 Vec2Squared(const JGeometry::TVec2f& v) {
     return v.x * v.x + v.y * v.y;
 }
@@ -818,13 +821,12 @@ static inline f32 Vec2Normalize(JGeometry::TVec2f& v) {
     return inv * sq;
 }
 #pragma fp_contract on
+#pragma opt_lifetimes on
 extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx) {
     if (fn_801CFA70(this_, (f32*)a, (f32*)b, idx)) {
         return;
     }
-    JGeometry::TVec2f d;
-    d.y = b[1] - a[1];
-    d.x = b[0] - a[0];
+    JGeometry::TVec2f d(b[0] - a[0], b[1] - a[1]);
     bool zero = Vec2IsZero(d);
     if (!zero) {
         Vec2Normalize(d);
@@ -851,9 +853,9 @@ extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx
         fn_801CFA70(this_, &pa.x, &pb.x, idx);
     }
 }
-#pragma fp_contract reset
+#pragma fp_contract on
+#pragma opt_propagation off
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
-    
     JGeometry::TVec3<f32> pos;
     u8* mgr = fn_802D6A9C();
     s32 room = idx;
@@ -861,8 +863,10 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     if (idx < 8) r = (f32*)(mgr + 0xcc); else r = (f32*)(mgr + 0xdc);
     if (a[0] < r[0] || a[1] < r[1] || a[0] >= r[2] || a[1] >= r[3] || b[0] < r[0] || b[1] < r[1] || b[0] >= r[2] || b[1] >= r[3]) return 1;
     JGeometry::TVec2<f32> dir;
-    dir.x = b[0] - a[0];
-    dir.y = b[1] - a[1];
+    dir.x = b[0];
+    dir.y = b[1];
+    dir.x -= a[0];
+    dir.y -= a[1];
     f32 len2 = dir.squared();
     f32 len = JMAFastSqrt(len2);
     if (len <= 0.0f) {
@@ -871,10 +875,10 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     }
     u8 result = 0;
     dir.normalize();
-    int n = (int)(lbl_8053EFF8 * len) + 1;
+    s32 n = (s32)(lbl_8053EFF8 * len) + 1;
     dir.scale(lbl_8053EFDC);
     pos.set(a[0], a[1], 0.0f);
-    for (int i = 0; i < n; i++) {
+    for (s32 i = 0; i < n; i++) {
         if (this_->v17(room, &pos.x)) { result = 1; break; }
         pos.x += dir.x; pos.y += dir.y;
     }
@@ -885,7 +889,7 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     return result;
 }
 #pragma opt_propagation reset
-#pragma fp_contract off
+#pragma fp_contract reset
 extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v);
 extern const f32 lbl_8053EFFC;
 extern "C" u8 fn_801CFCF0(u8* this_, s32 idx) {
