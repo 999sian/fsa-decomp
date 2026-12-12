@@ -2173,7 +2173,7 @@ void fn_80158B3C(void*);
 static inline void setRoomFlag3548(int y, int x, int index, u32 value) {
     roomArrays()->flags3548[y][x][index] = value;
 }
-static inline void setRoomFlag6768(u32 y, u32 x, int index, u32 value) {
+static inline void setRoomFlag6768(int y, int x, int index, u32 value) {
     roomArrays()->flags6768[y][x][index] = value;
 }
 static inline void setRoomValue9968(s32 y, s32 x, s32 index, u8 value) {
