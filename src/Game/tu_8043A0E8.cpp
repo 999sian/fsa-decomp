@@ -67,8 +67,22 @@ extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
 extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
-extern "C" const char* lbl_804B1900[];
-extern "C" const char* lbl_804B1820[];
+extern "C" {
+const char* lbl_804B1820[32] = {
+    "w01_01.bti", "w01_02.bti", "w01_03.bti", "w01_04.bti",
+    "w02_01.bti", "w02_02.bti", "w02_03.bti", "w02_04.bti",
+    "w03_01.bti", "w03_02.bti", "w03_03.bti", "w03_04.bti",
+    "w04_01.bti", "w04_02.bti", "w04_03.bti", "w04_04.bti",
+    "w05_01.bti", "w05_02.bti", "w05_03.bti", "w05_04.bti",
+    "w06_01.bti", "w06_02.bti", "w06_03.bti", "w06_04.bti",
+    "w07_01.bti", "w07_02.bti", "w07_03.bti", "w07_04.bti",
+    "w08_01.bti", "w08_02.bti", "w08_03.bti", "w08_04.bti",
+};
+const char* lbl_804B1900[8] = {
+    "dB01f.bti", "d01f.bti", "d02f.bti", "d03f.bti",
+    "d04f.bti", "d05f.bti", "d06f.bti", "d07f.bti",
+};
+}
 extern "C" void* fn_804030C4(u32 type, const char* name);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_803837A4(void* dst, u32 a, f32 b, f32 c, u32 d, u32 e);
