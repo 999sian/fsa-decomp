@@ -822,8 +822,8 @@ struct PlayerLink {
         return ((u32)mLinked >> 31) ^ 1;
     }
 };
-inline bool isLinkedTo(s32 player, s32 i) { return player == fn_8022F3DC(i); }
 inline s32 countSharingCached(const char* p) {
+    s32 linked;
     s32 me;
     s32 i;
     s32 c;
@@ -832,11 +832,12 @@ inline s32 countSharingCached(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == me) c++;
         else if (fn_8022F514(i)) {
-            s32 linked = S32(p, 0xd60);
+            linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {
-                if (isLinkedTo(S32(p, 4), i)) c++;
+                linked = S32(p, 4);
+                if (linked == fn_8022F3DC(i)) c++;
             }
         } else if (i == S32(p, 0xd60)) c++;
     }
