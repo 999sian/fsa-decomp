@@ -276,14 +276,10 @@ extern "C" void fn_802D3A18(char* p) {
                 fn_80458880(lbl_8053AF80, 0x35, -1);
             } else if (t == 0) {
                 f32 pos[3];
-                f32 coordinate;
-                f64 zero = lbl_8054111C;
-                coordinate = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10);
-                pos[0] = coordinate;
-                coordinate = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20);
-                pos[1] = coordinate;
-                pos[2] = zero;
-                pos[2] = zero;
+                pos[0] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x10);
+                pos[1] = -*(f32*)(*(char**)(lbl_8053AB10 + 0x24) + 0x20);
+                pos[2] = 0.0f;
+                pos[2] = 0.0f;
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
                     Actor_CreateByID(fn_801F856C(), 0x5455544d, 0, pos, 0, -1, -1);
                     *(s32*)(p + 0xc4) = 36000;
