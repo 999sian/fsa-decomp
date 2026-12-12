@@ -1011,7 +1011,7 @@ extern "C" void fn_80361ECC(u8* param_1) {
     }
 }
 
-extern "C" void fn_80362374(void) {
+extern "C" void __sinit_tu_8035F360_cpp(void) {
     u8* records = lbl_8050BEF8;
     FsaStateEntry* source = (FsaStateEntry*)(lbl_804AD900 + 0x108);
     lbl_804ADA50[0] = source[0];
