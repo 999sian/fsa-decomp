@@ -86,7 +86,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1490(void* g, void* v);
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 room, s32 a, f32 f);
-extern "C" const JGeometry::TVec3f lbl_8046C268[];
+extern "C" const Vec lbl_8046C268[];
 extern "C" f32 lbl_8046C298[];
 extern "C" u8 fn_802957CC(void* p, u8 mode);
 extern "C" s32 fn_80239108(void* h);
