@@ -1767,7 +1767,8 @@ else if(*(u16*)(self+0x24)==0x159 && param==0x10000){WaveCutTile(pos,r,90);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" u8 fn_802A3164(char* this_, JGeometry::TVec2<f32>* pos, s32 param_3, u32 room_) {
+extern "C" u8 fn_802A3164(char* this_, WavePosArg* pos_, s32 param_3, u32 room_) {
+    JGeometry::TVec2<f32>* pos = (JGeometry::TVec2<f32>*)pos_;
     JGeometry::TVec3<f32> ap;
     JGeometry::TVec2<f32> r;
     void* id;
