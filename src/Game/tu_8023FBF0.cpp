@@ -102,6 +102,7 @@ struct PlayerTrail {
 struct SceneRooms {
     u8 pad0[0x131df];
     u8 flags[4];
+    u8 getFlag(s32 room) const { return flags[room]; }
 };
 
 extern "C" bool fn_80251BFC(char*, s32);
