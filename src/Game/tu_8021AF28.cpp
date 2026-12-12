@@ -101,9 +101,7 @@ extern "C" void fn_8021AFB8(void* this_) {
 extern "C" f32 lbl_8053FCD8;
 extern "C" f32 lbl_8053FCDC;
 struct JMathSinCos { f32 sin; f32 cos; };
-extern "C" u8 sincosTable___5JMath[];
-static inline f32 drawSin(s16 v) { return ((const f32*)sincosTable___5JMath)[((u16)v >> 5) * 2]; }
-static inline f32 drawCos(s16 v) { return ((const f32*)sincosTable___5JMath)[((u16)v >> 5) * 2 + 1]; }
+extern "C" const JMathSinCos sincosTable___5JMath[];
 #pragma opt_common_subs off
 extern "C" void fn_8021B1AC(void* this_) {
  char* p=(char*)this_;
