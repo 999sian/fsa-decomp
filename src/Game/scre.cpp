@@ -195,19 +195,6 @@ extern "C" void fn_80391F58(void* this_) {
 static inline void screScore(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
     screRupyInner(n, pos, color);
 }
-static inline void screScorePlayer(int n, const JGeometry::TVec3f pos, s32 player, f32 alpha) {
-    u8 b = lbl_80543178[player];
-    u8 r = lbl_80543170[player];
-    u8 g = lbl_80543174[player];
-    screRupyInner(n, pos, JUtility::TColor(r, g, b, (u8)alpha));
-}
-static inline u8 scoreRed(s32 player) { return lbl_80543170[player]; }
-static inline u8 scoreGreen(s32 player) { return lbl_80543174[player]; }
-static inline u8 scoreBlue(s32 player) { return lbl_80543178[player]; }
-// The player's score colour.
-static inline JUtility::TColor scoreColor(s32 player, u8 a) {
-    return JUtility::TColor(lbl_80543170[player], lbl_80543174[player], lbl_80543178[player], a);
-}
 #pragma opt_propagation off
 extern "C" void fn_80393228(void* this_) {
     u8* p = (u8*)this_;
@@ -221,11 +208,8 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 0x23c) < 100) {
         if (*(s32*)(p + 4) < 8) {
-            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
             screScore(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
-                      JUtility::TColor(r, g, b, (u8)alpha));
+                      JUtility::TColor(lbl_80543170[*(s32*)(p + 0x238)], lbl_80543174[*(s32*)(p + 0x238)], lbl_80543178[*(s32*)(p + 0x238)], (u8)alpha));
         }
         alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
         if (*(s32*)(p + 4) < 8) {
@@ -237,9 +221,8 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 4) < 8) {
         u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-        screScore(10, *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
+        screScore(10, *(JGeometry::TVec3f*)(p + 0xc),
+                  JUtility::TColor(r, lbl_80543174[*(s32*)(p + 0x238)], lbl_80543178[*(s32*)(p + 0x238)], (u8)alpha));
     }
 }
 #pragma opt_propagation reset
