@@ -121,6 +121,12 @@ static inline void drawSobCF(s32 room, const JGeometry::TVec3f& pos, s32 spriteI
         fn_802F86CC(lbl_8053AB10->mSobRenderer, (Vec*)&pos, sobRes, spriteId, lbl_80540E80, lbl_80540E80, drawParams);
     }
 }
+static inline void drawSobCF(Actor* actor, const JGeometry::TVec3f& pos, s32 spriteId, SobDrawParams& drawParams) {
+    if ((s32)actor->field_04 < 8) {
+        fn_802F86CC(lbl_8053AB10->mSobRenderer, (Vec*)&pos,
+                    lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046E040), spriteId, 1.0f, 1.0f, &drawParams);
+    }
+}
 extern "C" void* fn_801F856C();
 extern "C" void* fn_801F666C(void* mgr, s32 idx);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
