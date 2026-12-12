@@ -411,6 +411,12 @@ static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y,
     v.set(rx, ry);
 }
 
+static inline void t84RotateBy(JGeometry::TVec2<f32>& v, f32 x, f32 y, f32 c, f32 s) {
+    f32 rx = x * c - y * s;
+    f32 ry = x * s + y * c;
+    v.set(rx, ry);
+}
+
 static inline void t84RotateSpeed(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, s16 ang) {
     v.set(x * JMASCos(ang) - y * JMASSin(ang), x * JMASSin(ang) + y * JMASCos(ang));
 }
