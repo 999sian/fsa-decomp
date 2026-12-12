@@ -2433,11 +2433,42 @@ struct TagPair {
 struct Menu_Intro {
     u8 pad0[0x10];
     J2DScreen* screens[4];      // 0x10
-    u8 pad20[0x41c - 0x20];
+    u8 pad20[0x70 - 0x20];
+    J2DPane* pane70;            // 0x70
+    u8 pad74[0xa4 - 0x74];
+    J2DPane* paneA4;            // 0xa4
+    u8 padA8[0x158 - 0xa8];
+    J2DPane* bars[4];           // 0x158
+    J2DPane* barRoot;           // 0x168
+    u8 pad16C[0x188 - 0x16c];
+    EffHandle* eff188[4];       // 0x188
+    EffHandle* eff198[4];       // 0x198
+    u8 pad1A8[0x2f0 - 0x1a8];
+    FVec3 barPos[4];            // 0x2f0
+    s32 m320[4];                // 0x320
+    u8 pad330[0x340 - 0x330];
+    s32 m340[4];                // 0x340
+    s32 m350[4];                // 0x350
+    s32 m360[4];                // 0x360
+    s32 m370[4];                // 0x370
+    s32 m380[4];                // 0x380
+    u8 pad390[0x3a0 - 0x390];
+    s32 m3a0[4];                // 0x3a0
+    s32 m3b0[4];                // 0x3b0
+    u8 pad3C0[0x3e0 - 0x3c0];
+    s32 total[4];               // 0x3e0
+    f32 y3f0;                   // 0x3f0
+    f32 y3f4;                   // 0x3f4
+    u8 pad3F8[0x40c - 0x3f8];
+    f32 y40c;                   // 0x40c
+    u8 pad410[0x41c - 0x410];
     f32 y41c;                   // 0x41c
     f32 y420;                   // 0x420
     f32 y424;                   // 0x424
-    u8 pad428[0x440 - 0x428];
+    u8 pad428[0x434 - 0x428];
+    s32 m434;                   // 0x434
+    s32 m438;                   // 0x438
+    u8 pad43C[0x440 - 0x43c];
     s32 timer;                  // 0x440
     u8 pad444[0x450 - 0x444];
     s32 cur;                    // 0x450
@@ -4165,8 +4196,6 @@ extern const u16 lbl_80543390[4];
 #pragma push
 #pragma dont_inline on
 extern "C" void fn_803AA8F8(Menu_Intro* ip) {
-    void* this_ = ip;
-    IntroTags* tbl = (IntroTags*)lbl_80476208;
     s32 n;
     s32 j;
     s32 i;
@@ -4195,24 +4224,19 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
                 pane_ = ip->screens[ip->cur]->search(0x00506d6d776b3032ULL);
                 pane_->mIsVisible = 1;
                 if (ip->cur < 2) {
-                    const u64* k = tbl->title;
-                    for (i = 0; i < 13; i++, k++) {
-                        ip->screens[ip->cur]->search(*k)->setAlpha((u8)(ip->alphaTitle[i] * lbl_805433C8));
+                    for (i = 0; i < 13; i++) {
+                        ip->screens[ip->cur]->search(sIntroTitleTags[i])->setAlpha((u8)(ip->alphaTitle[i] * lbl_805433C8));
                     }
                 }
-                const u64* k3 = tbl->p3[0];
-                const u64* k2 = tbl->p2[0];
-                for (j = 0; j < ip->count; j++, k3 += 3, k2 += 2) {
+                for (j = 0; j < ip->count; j++) {
                     if (ip->cur < 2) {
-                        const u64* k = k3;
-                        for (i = 0; i < 3; i++, k++) {
-                            ip->screens[ip->cur]->search(*k)->setAlpha((u8)(ip->alpha3[i] * lbl_805433C8));
+                        for (i = 0; i < 3; i++) {
+                            ip->screens[ip->cur]->search(sIntroPanelTags[j][i])->setAlpha((u8)(ip->alpha3[i] * lbl_805433C8));
                         }
                     }
                     if (ip->cur < 2) {
-                        const u64* k = k2;
-                        for (i = 0; i < 2; i++, k++) {
-                            ip->screens[ip->cur]->search(*k)->setAlpha((u8)(ip->alpha[i] * lbl_805433C8));
+                        for (i = 0; i < 2; i++) {
+                            ip->screens[ip->cur]->search(sIntroOkTags[j][i])->setAlpha((u8)(ip->alpha[i] * lbl_805433C8));
                         }
                     }
                     ip->selected[j] = 0xff;
@@ -4225,58 +4249,58 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
         }
         break;
     case 0x02:
-        fn_803B1B60((Menu_Intro*)this_);
+        fn_803B1B60(ip);
         break;
     case 0x03:
-        fn_803B14F8(this_);
+        fn_803B14F8(ip);
         break;
     case 0x04:
-        fn_803B0FD4((Menu_Intro*)this_);
+        fn_803B0FD4(ip);
         break;
     case 0x06:
-        fn_803B0978((Menu_Intro*)this_);
+        fn_803B0978(ip);
         break;
     case 0x07:
-        fn_803B03E8((Menu_Intro*)this_);
+        fn_803B03E8(ip);
         break;
     case 0x08:
-        fn_803B0158((Menu_Slide*)this_);
+        fn_803B0158((Menu_Slide*)ip);
         break;
     case 0x09:
-        fn_803AFCF0((Menu_Rank*)this_);
+        fn_803AFCF0((Menu_Rank*)ip);
         break;
     case 0x0A:
-        fn_803AFA78((Menu_Join*)this_);
+        fn_803AFA78((Menu_Join*)ip);
         break;
     case 0x0B:
-        fn_803AF79C((Menu_Slide*)this_);
+        fn_803AF79C((Menu_Slide*)ip);
         break;
     case 0x0C:
-        fn_803AF604(this_);
+        fn_803AF604(ip);
         break;
     case 0x0D:
-        fn_803AF1B0((Menu_Rank*)this_);
+        fn_803AF1B0((Menu_Rank*)ip);
         break;
     case 0x0E:
-        fn_803AEF08((Menu_Join*)this_);
+        fn_803AEF08((Menu_Join*)ip);
         break;
     case 0x0F:
-        fn_803AEC78((Menu_Slide*)this_);
+        fn_803AEC78((Menu_Slide*)ip);
         break;
     case 0x10:
-        fn_803AE810((Menu_Rank*)this_);
+        fn_803AE810((Menu_Rank*)ip);
         break;
     case 0x11:
-        fn_803AE598((Menu_Join*)this_);
+        fn_803AE598((Menu_Join*)ip);
         break;
     case 0x12:
-        fn_803AE308((Menu_Slide*)this_);
+        fn_803AE308((Menu_Slide*)ip);
         break;
     case 0x13:
-        fn_803ADE9C((Menu_Coin*)this_);
+        fn_803ADE9C((Menu_Coin*)ip);
         break;
     case 0x14:
-        fn_803ADC0C((Menu_Slide*)this_);
+        fn_803ADC0C((Menu_Slide*)ip);
         break;
     case 0x15:
         q3 = self;
@@ -4307,10 +4331,10 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
         }
         break;
     case 0x16:
-        fn_803AD894((Menu_Slide*)this_);
+        fn_803AD894((Menu_Slide*)ip);
         break;
     case 0x17:
-        fn_803AD4B0((Menu_Hits*)this_);
+        fn_803AD4B0((Menu_Hits*)ip);
         break;
     case 0x18:
         --*(s32*)(self + 0x440);
@@ -4325,10 +4349,10 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
         }
         break;
     case 0x19:
-        fn_803AD220((Menu_Slide*)this_);
+        fn_803AD220((Menu_Slide*)ip);
         break;
     case 0x1A:
-        fn_803ACDA4((Menu_Hits*)this_);
+        fn_803ACDA4((Menu_Hits*)ip);
         break;
     case 0x1B:
         --*(s32*)(self + 0x440);
@@ -4372,13 +4396,13 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
         }
         break;
     case 0x1C:
-        fn_803AC998((Menu_Slide*)this_);
+        fn_803AC998((Menu_Slide*)ip);
         break;
     case 0x1D:
-        fn_803AC6FC((Menu_Score*)this_);
+        fn_803AC6FC((Menu_Score*)ip);
         break;
     case 0x1E:
-        fn_803AC154((Menu_Join*)this_);
+        fn_803AC154((Menu_Join*)ip);
         break;
     case 0x1F:
         --*(s32*)(self + 0x440);
@@ -4409,10 +4433,10 @@ extern "C" void fn_803AA8F8(Menu_Intro* ip) {
         }
         break;
     case 0x20:
-        fn_803ABCEC((Menu_Slide*)this_);
+        fn_803ABCEC((Menu_Slide*)ip);
         break;
     case 0x21:
-        fn_803AB494(this_);
+        fn_803AB494(ip);
         break;
     }
     q3 = self;
