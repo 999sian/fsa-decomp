@@ -287,6 +287,29 @@ return choices[(s32)(count*nwokRandom())];
 
 struct NwokScoreView {u8 field_000[0x274]; s32 scores[4];};
 
+struct NwokActor : Actor {
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ void* mResName;
+    /* 0x238 */ s32 mFrame;
+    /* 0x23C */ s32 mDirection;
+    /* 0x240 */ s32 mPlayer;
+    /* 0x244 */ s32 mKind;
+    /* 0x248 */ s32 field_248;
+    /* 0x24C */ s32 mGoal;
+    /* 0x250 */ s32 field_250;
+    /* 0x254 */ s32 field_254;
+    /* 0x258 */ s32 field_258;
+    /* 0x25C */ s32 mLevel;
+    /* 0x260 */ s32 mPushDir[4];
+    /* 0x270 */ s32 field_270;
+    /* 0x274 */ s32 mScores[4];
+    /* 0x284 */ u8 field_284[4];
+    /* 0x288 */ u8 field_288[4];
+    /* 0x28C */ u8 field_28C[4];
+    /* 0x290 */ JGeometry::TVec3f mPlayerPos[4];
+    /* 0x2C0 */ s32 mMessage;
+};
+
 #pragma opt_propagation off
 extern "C" void fn_8034B088(u8* self){
 JGeometry::TBox2f box;JGeometry::TVec3f msg0,msg4,msg6,msg9,msg11,camera;
@@ -447,8 +470,8 @@ extern "C" void fn_8034C464(Actor* self) {
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = (*(u32*)(p + 0x90) >> 4) & 0xff;
     *(s32*)(p + 0x270) = 0;
-    *(s32*)(p + 0x250) = 0x3c;
     *(s32*)(p + 0x254) = -1;
+    *(s32*)(p + 0x250) = 0x3c;
     *(s32*)(p + 0x258) = 0;
     *(s32*)(p + 0x25c) = 0;
     p[0x28f] = 0;
@@ -456,7 +479,6 @@ extern "C" void fn_8034C464(Actor* self) {
     p[0x28d] = 0;
     p[0x28e] = 0;
     for (i = 0; i < 4; i++) {
-
         *(s32*)(p + 0x274 + i * 4) = 0;
         p[0x284 + i] = 0;
         *(s32*)(p + 0x260 + i * 4) = -1;
