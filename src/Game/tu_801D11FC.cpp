@@ -256,7 +256,6 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     return ret;
 }
 
-#pragma opt_strength_reduction reset
 extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
     s32 result = 0;
     JGeometry::TVec3<f32> v;
