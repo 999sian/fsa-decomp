@@ -82,37 +82,22 @@ extern const f32 lbl_805418D4;
 extern const f32 lbl_805418D8;
 extern const f32 lbl_805418DC;
 extern const f32 lbl_805418E0;
-static inline void ftglFacePlayers(char* p) {
-    s32 room;
-    for (s32 i = 0; i < 4; i++) {
-        room = *(s32*)(p + 0x4);
-        s32 r = fn_8023DE58(i);
-        if (r == room && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
-            s32 side = fn_8023E724(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
-            fn_80230498(i, fn_8023E724(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
-            fn_80230BF4(i, side);
-        }
-    }
-}
-
+// Turns the players in the room towards the boss and returns the nearest one.
 static inline s32 ftglPickTarget(char* p) {
     int n;
     s32 room;
     s32 side;
     s32 best;
-    s32 room0;
     f32 bestD;
     s32 id;
-    s32 i;
     int j;
-    for (i = 0; i < 4; i++) {
-        room0 = *(s32*)(p + 0x4);
-        s32 room = room0;
-        s32 r = fn_8023DE58(i);
-        if (r == room && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
-            side = fn_8023E724(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
-            fn_80230498(i, fn_8023E724(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
-            fn_80230BF4(i, side);
+    for (id = 0; id < 4; id++) {
+        best = *(s32*)(p + 0x4);
+        s32 r = fn_8023DE58(id);
+        if (r == best && !fn_80233E40(id) && !fn_8023EA28(id) && !fn_80236B50(id)) {
+            side = fn_8023E724(id)->x > *(f32*)(p + 0xc) ? 1 : 0;
+            fn_80230498(id, fn_8023E724(id), side + 0x3c, 0xff, -0x80, -0x80, 1);
+            fn_80230BF4(id, side);
         }
     }
     n = fn_80138A30(lbl_8053AAF8);
