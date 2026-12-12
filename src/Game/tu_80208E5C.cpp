@@ -389,8 +389,6 @@ struct GroupPath {
         return done;
     }
 };
-#pragma opt_common_subs on
-#pragma opt_propagation on
 extern "C" void fn_80209640(void* this_, f32* out) {
     GroupPath* path = (GroupPath*)this_;
     JGeometry::TVec2<f32> old = path->mPos;
