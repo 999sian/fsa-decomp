@@ -335,6 +335,8 @@ struct GroupPath {
     JGeometry::TVec2<f32> mRight;
 
     bool isDirection(s32 direction) const { return mDirection == direction; }
+    bool startedLeft() const { return mDirection == 0; }
+    bool startedRight() const { return mDirection != 0; }
 
     // Moves straight; true once the centre of the circle on that side is reached.
     bool slide(bool toRight) {
