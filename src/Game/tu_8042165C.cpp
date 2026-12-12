@@ -224,12 +224,21 @@ static inline u8* FindHudPane(u8* self, const u64* __restrict tag) {
 static inline bool HudHasFlag(u8* self, u32 mask) {
     return (self[0x259] & (u8)mask) != 0;
 }
-extern const u8 hudTagsHead[0x688] = {1};
-extern const u64 hudItemTags[4][3] = {{1}};
-extern const u64 hudDigitTags0[4][12] = {{1}};
-extern const u64 hudDigitTags1[4][12] = {{1}};
-extern const u8 hudTagsMid[0x440] = {1};
-extern const u64 hudMarkTags[4] = {1};
+// This TU's .rodata (0x8048E1B8): J2D pane tags, one row per player. The code only matches when the
+// tables are separate arrays of this file, which the compiler pools behind one base.
+// TODO: only the layout is right so far. hudMarkTags has its real values; every table initialised
+// with a lone 1 is a PLACEHOLDER whose contents still have to be copied from the original.
+extern const u8 hudTagsHead[0x688] = {1};         // 0x000 PLACEHOLDER (texture names, meter/heart/item tags)
+extern const u64 hudItemTags[4][3] = {{1}};       // 0x688 PLACEHOLDER
+extern const u64 hudDigitTags0[4][12] = {{1}};    // 0x6e8 PLACEHOLDER
+extern const u64 hudDigitTags1[4][12] = {{1}};    // 0x868 PLACEHOLDER
+extern const u8 hudTagsMid[0x440] = {1};          // 0x9e8 PLACEHOLDER
+extern const u64 hudMarkTags[4] = {               // 0xe28
+    0x5070316e6f693032ULL, // Pp1noi02
+    0x5070316e6f693033ULL, // Pp1noi03
+    0x5070336e6f693032ULL, // Pp3noi02
+    0x5070346e6f693032ULL, // Pp4noi02
+};
 // Player bit set kept in a byte of the HUD object.
 struct HudBitFlag {
     u8 value;
