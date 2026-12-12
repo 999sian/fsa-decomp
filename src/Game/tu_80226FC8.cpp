@@ -86,9 +86,8 @@ static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
     fn_802A3948(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
 }
 extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-s32 fn_801CD664(s32 arg);
-void fn_802F6CF4(void* obj, f32* pos, void* res, u8* blk);
-void fn_802F6CF4(void* obj, FsaVec3* pos, void* res, u8* blk);
+extern "C" s32 fn_801CD664(s32 arg);
+extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* fn_801F856C(void);
 #pragma opt_common_subs off
