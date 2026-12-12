@@ -79,9 +79,8 @@ static inline u32 key0PackId(u8* p) {
     u32 packed = mode | flag | ((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
     return packed;
 }
-static inline u32 key0PackKind(u32 packed, u32 room, u32 kind) {
-    packed = __rlwimi(packed, kind, 24, 3, 7);
-    return __rlwimi(packed, room, 0, 24, 31);
+static inline u32 key0PackKind(u32 packed, u32 kind) {
+    return __rlwimi(packed, kind, 24, 3, 7);
 }
 struct Key0Pt {
     f32 x, y;
