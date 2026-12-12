@@ -101,6 +101,43 @@ static inline f32 gnmaRand01() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
+static inline f32 gnmaSinShort(s16 angle) {
+    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
+}
+static inline f32 gnmaCosShort(s16 angle) {
+    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3) + 4);
+}
+// Starts walking in the direction at +0x260; fewer bodies left means faster.
+static inline void gnmaStartWalk(char* p) {
+    *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
+    *(f32*)(p + 0x44) = lbl_8053E744;
+    *(f32*)(p + 0x40) = lbl_8053E744;
+    *(f32*)(p + 0x3c) = lbl_8053E744;
+    f32 speed = lbl_8053E784 + lbl_8053E788 * (f32)(3 - *(s32*)(p + 0x258));
+    switch (*(s32*)(p + 0x98)) {
+    case 0:
+        *(f32*)(p + 0x264) = speed;
+        *(f32*)(p + 0x268) = lbl_8053E744;
+        *(f32*)(p + 0x26c) = lbl_8053E744;
+        break;
+    case 1:
+        *(f32*)(p + 0x264) = -speed;
+        *(f32*)(p + 0x268) = lbl_8053E744;
+        *(f32*)(p + 0x26c) = lbl_8053E744;
+        break;
+    case 2:
+        *(f32*)(p + 0x264) = lbl_8053E744;
+        *(f32*)(p + 0x268) = speed;
+        *(f32*)(p + 0x26c) = lbl_8053E744;
+        break;
+    case 3:
+        *(f32*)(p + 0x264) = lbl_8053E744;
+        *(f32*)(p + 0x268) = -speed;
+        *(f32*)(p + 0x26c) = lbl_8053E744;
+        break;
+    }
+    *(s32*)(p + 0x98) = 2;
+}
 extern "C" void fn_801AAF44(char* p) {
     fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), p + 0xc);
     if (fn_801F3D94(p, 1) != 0) {
