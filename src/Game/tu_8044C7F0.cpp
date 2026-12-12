@@ -1642,7 +1642,7 @@ extern "C" void fn_80452350(u8* self) {
 		(*(s32*)(lbl_80529DEC + 0x118) == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 1))) {
-		u32 h = fn_804030C4(0x54494d47, lbl_80491400);
+		u32 h = fn_804030C4(0x54494d47, (void*)"kk_pYback_01.bti");
 		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
 	} else {
 		u32 h = fn_80403084(0x54494d47, lbl_80491414);
