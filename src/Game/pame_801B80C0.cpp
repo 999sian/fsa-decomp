@@ -456,6 +456,11 @@ static inline s32 pameFirstPlayer(u8 mask) {
     return r;
 }
 
+// Players touching the actor, one bit each.
+static inline u8 pameHitMask(const u8* this_) {
+    return this_[0x240];
+}
+
 static inline f32 pameSq(f32 x) {
     return x * x;
 }
