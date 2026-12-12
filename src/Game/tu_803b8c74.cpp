@@ -8,7 +8,7 @@
 extern "C" void __dl__FPv(void* this_);
 extern void* lbl_804AFB30[];
 
-extern "C" void* fn_803B94C4(void* this_, s16 freeFlag) {
+extern "C" void* __dt__11SaveDataMgrFv(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804AFB30;
         if (freeFlag > 0) {
@@ -35,7 +35,7 @@ extern "C" void* fn_803B95D4(void* this_, s16 freeFlag) {
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
 extern "C" void* fn_803B9160(void*);
-extern "C" void* fn_803B94C4(void*, s16);
+extern "C" void* __dt__11SaveDataMgrFv(void*, s16);
 extern "C" void* fn_803B95D4(void*, s16);
 extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
 extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
@@ -97,7 +97,7 @@ extern "C" void fn_803B961C(void) {
 		r[0x69] = 1;
 		q += 0x9c4;
 	} while (i < 3);
-	__register_global_object(base + 0x20, (void*)fn_803B94C4, base);
+	__register_global_object(base + 0x20, (void*)__dt__11SaveDataMgrFv, base);
 	void* object = fn_803B9160(base + 0x200c);
 	__register_global_object(object, (void*)fn_803B95D4, base + 0x2000);
 	if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
