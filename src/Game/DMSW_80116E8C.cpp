@@ -173,6 +173,22 @@ extern "C" void fn_80116E8C(char* p) {
 	}
 }
 
+static inline void dmswKillEmitter(u8*& e) {
+    if (e) {
+        *(u32*)(e + 0xf4) |= 1;
+        *(s32*)(e + 0x24) = 1;
+        e = 0;
+    }
+}
+
+static inline void dmswKillEmitters(char* p) {
+    for (int i = 0; i < 4; i++) {
+        u8** fx = (u8**)(p + i * 4);
+        dmswKillEmitter(fx[0x288 / 4]);
+        dmswKillEmitter(fx[0x298 / 4]);
+    }
+}
+
 extern "C" void fn_80117074(char* p, s32 n) {
     JGeometry::TVec3<f32>* out7;
     int k;
