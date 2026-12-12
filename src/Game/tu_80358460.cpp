@@ -124,9 +124,9 @@ static inline void spawnGridCounter803597EC(u8* self, u16 idx, s32 state, s32& k
 static inline void spawnGridTimed(u8* self, u16 idx, s32 state, s32 delay, s32& k) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
+    *(s32*)(self + 0x254) = delay;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
-    *(s32*)(self + 0x254) = delay;
     *(s32*)(self + 0x258) = state;
     for (k = 0; k < 6; ++k) {
         for (s32 j = 0; j < 6; ++j) {
