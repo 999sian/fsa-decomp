@@ -2380,17 +2380,8 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
-static inline u8 isSlotActive(s32 p) {
-    s32 i = resolved(p);
-    return getSub(i)[0x24];
-}
-static inline void setSlotActive(s32 p, u8 v) {
-    s32 i = resolved(p);
-    getSub(i)[0x24] = v;
-}
 static inline void addActive(s32 p) {
-    s32 i = resolved(p);
-    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = i;
+    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
 }
 extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, const u32 id, MsgPos pos, const u16 flags) {
