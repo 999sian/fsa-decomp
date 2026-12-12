@@ -299,11 +299,10 @@ static inline void DdgoSetEmitterRotation(JPABaseEmitter* emitter, s16 x, s16 y,
     JPAGetXYZRotateMtx(x, y, z, emitter->mGlobalRot);
 }
 #pragma opt_propagation on
-#pragma opt_lifetimes on
+#pragma opt_lifetimes off
 extern "C" void fn_801ACCF0(char* t) {
     s32 j;
     s32 i;
-    s32 flags;
     f32 stepY;
     f32 stepX;
     f32 scale = 1.0f;
@@ -322,14 +321,13 @@ extern "C" void fn_801ACCF0(char* t) {
         *(s32*)(t + 0x230) = 0xd;
     case 0xd:
         if (*(void**)(t + 0x29c) != 0) {
-            flags = 0;
+            s32 rot = 0;
             if (*(s32*)(t + 0x98) == 2) {
-                flags = 0x4000;
+                rot = 0x4000;
             }
             fn_8013CB44(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
-            s16 xrot = (s16)flags;
-            const s32* __restrict angles = lbl_804689C0;
-            JPAGetXYZRotateMtx(xrot, (s16)angles[*(s32*)(t + 0x98)], -0x8000, (f32(*)[4])(*(char**)(t + 0x29c) + 0x68));
+            rot = (s16)rot;
+            JPAGetXYZRotateMtx(rot, lbl_804689C0[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
             fn_801F0E34(t, 0x30011, 0);
         }
 
@@ -380,7 +378,6 @@ extern "C" void fn_801ACCF0(char* t) {
         break;
     }
 }
-#pragma opt_lifetimes off
 #pragma opt_propagation off
 extern "C" void fn_801ACFF4(void* this_) {
     f32* table;
