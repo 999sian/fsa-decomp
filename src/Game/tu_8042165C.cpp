@@ -1679,12 +1679,6 @@ static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask)
 static inline BOOL HudBitOn(u8 flags, u8 mask) { return (flags & mask) ? TRUE : FALSE; }
 
 // Takes a player's counters from the game.
-static inline void HudLoadCounts(HudShownCounts* shown, s32 i) {
-    shown->countD8[i] = fn_80237774(i);
-    shown->countE8[i] = fn_80236100(i);
-    shown->count108[i] = fn_802375B0(i);
-}
-
 static inline void HudLoadPlayerCounts(s32 i) {
     ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
     ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
