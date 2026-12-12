@@ -623,7 +623,7 @@ struct BogfBody {
 
 extern "C" u8* fn_801D686C(u8* this_) {
     s32 i;
-    s32 off = 0;
+    s32 off;
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A4958;
     __construct_array(this_ + 0x2a8, (void*)fn_801D6A88, NULL, 0x18, 4);
@@ -636,6 +636,7 @@ extern "C" u8* fn_801D686C(u8* this_) {
     fn_801E4B0C(this_ + 0x554);
     fn_801E6AB8(this_ + 0x568);
     *(s32*)(this_ + 0x5b0) = -1;
+    off = 0;
     *(s32*)(this_ + 0x5b4) = off;
     *(s32*)(this_ + 0x5b8) = off;
     *(f32*)(this_ + 0x5bc) = lbl_8053F0C8;
@@ -668,13 +669,13 @@ extern "C" u8* fn_801D686C(u8* this_) {
     *(f32*)(this_ + 0x610) = lbl_8053F0C8;
     *(f32*)(this_ + 0x614) = lbl_8053F0C8;
     for (i = 0; i < 4; i++) {
-        fn_801D789C(this_ + (off + 0x2a8));
+        fn_801D789C(this_ + 0x2a8 + off);
         off += 0x18;
     }
     i = 0;
     off = i;
     for (; i < 16; i++) {
-        fn_801D7874(this_ + (off + 0x308));
+        fn_801D7874(this_ + 0x308 + off);
         off += 0x14;
     }
     *(u8**)(this_ + 0x460) = this_;
@@ -705,6 +706,10 @@ static inline f32 bogfRandFrom(BogfGame* game, int multiplier) {
     random.bits = (game->rnd.seed >> 9) | 0x3f800000;
     return random.f-lbl_8053F0D8;
 }
+static inline u32 bogfRandBits(BogfGame* game, int multiplier) {
+    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
+    return (game->rnd.seed >> 9) | 0x3f800000;
+}
 static inline f32 bogfRandFromPM(BogfGame* game, f32 s) { return s * (lbl_8053F138 * bogfRandFrom(game, 0x19660d) - lbl_8053F0D8); }
 static inline f32 bogfRandFromF(BogfGame* game, f32 s) { return s * bogfRandFrom(game, 0x19660d); }
 static inline f32 bogfRandFromFS(BogfGame* game, f32 s) { return s * bogfRandFrom(game, 0x19660d) + s; }
@@ -727,9 +732,10 @@ extern "C" void fn_801D63D0(u8* this_) {
             BogfRupy* rupy = (BogfRupy*)fn_801F666C(fn_801F856C(), id);
             if (rupy != NULL) {
                 JGeometry::TVec3<f32> v;
-                v.z = lbl_8053F0FC + lbl_8053F0FC * bogfRandFrom(lbl_8053AAF8, 0x19660d);
-                v.y = (lbl_8053F138 * bogfRandFrom(lbl_8053AAF8, 0x19660d) - lbl_8053F0D8) * lbl_8053F134;
-                v.x = (lbl_8053F138 * bogfRandFrom(lbl_8053AAF8, 0x19660d) - lbl_8053F0D8) * lbl_8053F134;
+                f32 scale = lbl_8053F0FC;
+                v.z = scale * bogfRandFrom(lbl_8053AAF8, 0x19660d) + scale;
+                v.y = bogfRandFromPM(lbl_8053AAF8, lbl_8053F134);
+                v.x = bogfRandFromPM(lbl_8053AAF8, lbl_8053F134);
                 rupy->mVel = v;
             }
         }
