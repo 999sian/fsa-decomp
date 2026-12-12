@@ -2477,6 +2477,15 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
     }
 }
 
+static inline void IntroFadeOut(Menu_Intro* p, const u64* tags, const s32 count, const s32 elapsed, const s32 duration, const u32 alphaOffset) {
+    f32 factor = 1.0f - (f32)elapsed / (f32)duration;
+    if (p->cur < 2) {
+        for (s32 k = 0; k < count; k++) {
+            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * factor));
+        }
+    }
+}
+
 static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
