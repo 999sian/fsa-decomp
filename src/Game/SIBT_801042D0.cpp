@@ -101,7 +101,10 @@ extern "C" void fn_801042D0(Actor* this_) {
 
 static inline void sibtEntranceBox(JGeometry::TBox2<f32>* box, f32 x, f32 y) {
     f32 r = 32.0f;
-    box->set(x - r, y - r, r + x, r + y);
+    f32 y0 = y - r;
+    f32 x1 = r + x;
+    x -= r;
+    box->set(x, y0, x1, r + y);
 }
 
 extern "C" void fn_801045D8(Actor* this_) {
