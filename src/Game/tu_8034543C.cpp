@@ -384,9 +384,14 @@ static inline void tuSetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
+static inline f32 tuJitter(f32 base) {
+    f32 r = tuRandF();
+    return lbl_805423D0 * r + base;
+}
+
 static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     Vec pos;
-    tuSetVec(&pos, fx + lbl_805423D0 * tuRandF(), fy + lbl_805423D0 * tuRandF(), lbl_805423A0);
+    tuSetVec(&pos, tuJitter(fx), tuJitter(fy), lbl_805423A0);
     Actor_CreateByID(fn_801F856C(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
 }
 
