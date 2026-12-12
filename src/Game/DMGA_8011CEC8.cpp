@@ -174,11 +174,10 @@ static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id) {
     fn_8013CC50(room, pos, lbl_8053C87C, id, 0, 0, 0, 0, 1);
 }
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
+#pragma opt_propagation on
+#pragma opt_common_subs on
+#pragma opt_strength_reduction on
 extern "C" void fn_8011D1B8(void* this_, s32 state) {
-    char* p = (char*)this_;
     s32 next = state;
     switch (next) {
     case 0:
@@ -196,20 +195,20 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
     case 2: {
         s32 pair[2];
         f32 f = lbl_8053C860;
-        *(f32*)(p + 0x23C) = f;
-        *(f32*)(p + 0x238) = f;
-        p[0x230] = 0;
+        *(f32*)((char*)this_ + 0x23C) = f;
+        *(f32*)((char*)this_ + 0x238) = f;
+        *((char*)this_ + 0x230) = 0;
         pair[0] = 0;
         pair[1] = -1;
         fn_802DCD1C(fn_802D6A9C(), pair);
         break;
     }
     case 3:
-        *(f32*)(p + 0x238) = lbl_8053C860;
-        p[0x230] = 1;
+        *(f32*)((char*)this_ + 0x238) = lbl_8053C860;
+        *((char*)this_ + 0x230) = 1;
         break;
     case 4:
-        *(f32*)(p + 0x238) = lbl_8053C8A0;
+        *(f32*)((char*)this_ + 0x238) = lbl_8053C8A0;
         break;
     case 6: {
         for (s32 i = 0; i < 4; i++) {
@@ -219,11 +218,11 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         JGeometry::TVec3<f32> v;
         JGeometry::TVec3<f32> origin;
         v = *DmgaLinkPos(&origin);
-        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x33f, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x340, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x341, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x342, 0, 0, 0, 0, 1);
-        fn_801F0E34(p, 0x30079, 0);
+        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x33f);
+        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x340);
+        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x341);
+        DmgaEffect(*(void**)((char*)this_ + 0x4), &v, 0x342);
+        fn_801F0E34(this_, 0x30079, 0);
         break;
     }
     case 7:
@@ -234,14 +233,11 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         fn_802D9CB0();
         fn_8011921C();
         fn_80118384();
-        ((Actor*)p)->detach();
+        ((Actor*)this_)->detach();
         break;
     }
-    *(s32*)(p + 0x234) = next;
+    *(s32*)((char*)this_ + 0x234) = next;
 }
-#pragma opt_strength_reduction reset
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 extern "C" u8 fn_8011D4B4(int param_1) {
     return *(int*)(param_1 + 0x234) == 9;
 }
