@@ -112,7 +112,7 @@ struct Tbl8048C1F8 {
     const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
     const u8 (*colorTable() const)[3] { return colors; }
     const s32* styleTable() const { return styleFrames; }
-    static s32 styleOffset(s32 style) { return style * sizeof(s32); }
+    s32 styleFrame(s32 offset) const { return *(const s32*)((const u8*)styleTable() + offset); }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
@@ -1837,7 +1837,10 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
   break;
  case 1: {
   *(f32*)(self+0x3b8) -= lbl_8054396C;
-  if (obj->f3b8 <= *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc)-400.0f) {
+  u8* x = obj->slot[*(s32*)(self+0x340)];
+  f32 pos = *(f32*)(self+0x3b8);
+  f32 sy = *(f32*)(x+0xc);
+  if (pos <= sy-400.0f) {
    lbl_8050EC80[lbl_8050EC80[0].selfIndex].field7a |= (u8)(1 << *(s32*)(self+0x340));
    if (*(s32*)(self+0x340)==7) *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+1);
    else *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+2);
@@ -3636,6 +3639,7 @@ extern "C" void fn_80405FC0(u8* self) {
 	}
 }
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     Tbl8048C1F8* tbl = &lbl_8048C1F8;
     DrawRec rec;
@@ -3680,12 +3684,14 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
+    s32 counter = *(s16*)(self + 0x432);
+    s32 cycle = counter / 6;
     s32 offset = style * 4;
-    const u8* styles = (const u8*)tbl->styleTable();
-    s32 frame = *(s16*)(self + 0x432) % 6 + *(const s32*)(styles + offset);
+    s32 frame = counter - cycle * 6 + *(const s32*)((const u8*)tbl->styleTable() + offset);
     void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)tbl + 0xa34);
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (p < 0 || p > 7) return FALSE;
