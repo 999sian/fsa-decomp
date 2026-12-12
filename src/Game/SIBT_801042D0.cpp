@@ -140,13 +140,17 @@ extern "C" void fn_801045D8(Actor* this_) {
     }
 
     if (*(u8*)((u8*)this_ + 0x244) != 0) {
-        f32 right;
-        f32 left = *(f32*)((u8*)this_ + 0xc);
-        f32 top = y - 32.0f;
-        right = 32.0f + left;
-        left -= 32.0f;
-        JGeometry::TBox2<f32> box(left, top, right, 32.0f + y);
-        fn_80239914(&box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
+        f32 box[4];
+        f32 y0, x0, x1, x;
+        x = *(f32*)((u8*)this_ + 0xc);
+        y0 = y - 32.0f;
+        x1 = 32.0f + x;
+        x0 = x - 32.0f;
+        box[1] = y0;
+        box[0] = x0;
+        box[2] = x1;
+        box[3] = 32.0f + y;
+        fn_80239914(box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
     }
     if (*(u8*)((u8*)this_ + 0x246) != 0) {
         if (*(u8*)((u8*)this_ + 0x246) == 1) {
