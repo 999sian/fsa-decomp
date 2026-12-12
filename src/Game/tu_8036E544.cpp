@@ -319,6 +319,17 @@ static inline void findActiveActor(void** slot, s32 id) {
         }
     }
 }
+static inline void findEndm(void** slot) {
+    s32 i;
+    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    for (i = 0; i < n; i++) {
+        char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        if (a && *(s32*)(a + 0x1a0) == 'ENDM' && *(u8*)(a + 0x11c) == 1) {
+            *slot = a;
+            break;
+        }
+    }
+}
 extern "C" const f32 lbl_80542DBC;
 extern "C" void fn_8036F5BC(void* this_) {
     *(s32*)((char*)this_ + 0x230) = 0;
