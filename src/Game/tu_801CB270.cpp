@@ -470,7 +470,8 @@ extern const f32 lbl_8053EF84;
 extern const f32 lbl_8053EF88;
 
 static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
-    return (s16)(JMath::atanTable_.atan2_(v.x, v.y) * lbl_8053EF84);
+    f32 radian = JMath::atanTable_.atan2_(v.x, v.y);
+    return (s16)(radian * 10430.378f);
 }
 
 // Distance between two angles, in degrees.
