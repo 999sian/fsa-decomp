@@ -561,69 +561,34 @@ extern "C" void fn_8034F43C(u8* self) {
 }
 
 extern "C" void fn_8035001C(u8* self, u32 kind) {
+    JGeometry::TVec3<f32>* vel = (JGeometry::TVec3<f32>*)(self + 0x3c);
     switch (kind) {
-    case 0: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * x;
-        *(f32*)(self + 0x40) = lbl_805425D8;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 0:
+        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.0f, 0.0f);
         break;
-    }
-    case 1: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * -x;
-        *(f32*)(self + 0x40) = lbl_805425D8;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 1:
+        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.0f, 0.0f);
         break;
-    }
-    case 2: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_805425D8;
-        *(f32*)(self + 0x40) = lbl_80542600 * x;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 2:
+        vel->set(0.0f, 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
-    case 3: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_805425D8;
-        *(f32*)(self + 0x40) = lbl_80542600 * -x;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 3:
+        vel->set(0.0f, 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
-    case 4: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * x;
-        *(f32*)(self + 0x40) = lbl_80542600 * x;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 4:
+        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
-    case 5: {
-        f32 y = (f32)*(s32*)(self + 0x260);
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * -x;
-        *(f32*)(self + 0x40) = lbl_80542600 * y;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 5:
+        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.5f * (f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
-    case 6: {
-        f32 y = (f32)*(s32*)(self + 0x260);
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * x;
-        *(f32*)(self + 0x40) = lbl_80542600 * -y;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 6:
+        vel->set(0.5f * (f32)*(s32*)(self + 0x260), 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
-    case 7: {
-        f32 x = (f32)*(s32*)(self + 0x260);
-        *(f32*)(self + 0x3c) = lbl_80542600 * -x;
-        *(f32*)(self + 0x40) = lbl_80542600 * -x;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+    case 7:
+        vel->set(0.5f * -(f32)*(s32*)(self + 0x260), 0.5f * -(f32)*(s32*)(self + 0x260), 0.0f);
         break;
-    }
     default:
-        *(f32*)(self + 0x3c) = lbl_805425D8;
-        *(f32*)(self + 0x40) = lbl_805425D8;
-        *(f32*)(self + 0x44) = lbl_805425D8;
+        vel->x = vel->y = vel->z = 0.0f;
         break;
     }
 }
