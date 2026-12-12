@@ -125,7 +125,8 @@ static inline void fn_80362C44_deleteEmitter(void*& emitter) {
 // Replaces each of the room's four looping emitters with its ending effect.
 static inline void fn_80362C44_endRoomEmitters(EtcEmitters* self, void* pos) {
     for (int i = 0; i < 4; i++) {
-        fn_8013CC50(0, pos, 1.0f, lbl_80542AF0[i], 0, 0, 0, 0, 1);
+        s32 id = lbl_80542AF0[i];
+        fn_8013CC50(0, pos, 1.0f, id, 0, 0, 0, 0, 1);
         fn_80362C44_deleteEmitter(self->mRoomEmitters[i]);
     }
 }
@@ -402,9 +403,6 @@ extern "C" void fn_80362B74(char* self) {
 }
 
 extern "C" void fn_80362C44(char* self) {
-    int i;
-    u16* ids;
-    char* p;
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(self + 0xc);
     BOOL handled = FALSE;
     switch (*(u32*)(self + 0x238)) {
@@ -489,19 +487,9 @@ extern "C" void fn_80362C44(char* self) {
             *(s32*)(self + 0x248) = 0x12c;
             *(f32*)(self + 0x250) = *(u8*)(*(char**)((char*)lbl_8053AB10 + 0x2c) + 0xc);
             *(f32*)(self + 0x254) = *(f32*)(self + 0x250) / *(s32*)(self + 0x248);
-            f32 y = 384.0f * (s32)(*(f32*)(self + 0x10) / 384.0f) + 192.0f;
-            f32 x = 512.0f * (s32)(*(f32*)(self + 0xc) * 0.001953125f) + 256.0f;
-            v.z = 0.0f;
-            v.y = y;
-            v.x = x;
-            p = self;
-            ids = (u16*)lbl_80542AF0;
-            for (i = 0; i < 4; i++) {
-                fn_8013CC50(0, &v, 1.0f, *ids, 0, 0, 0, 0, 1);
-                fn_80362C44_deleteEmitter(*(void**)(p + 0x30c));
-                p += 4;
-                ids++;
-            }
+            v.set(512.0f * (s32)(*(f32*)(self + 0xc) / 512.0f) + 256.0f,
+                  384.0f * (s32)(*(f32*)(self + 0x10) / 384.0f) + 192.0f, 0.0f);
+            fn_80362C44_endRoomEmitters((EtcEmitters*)self, &v);
             v.z = 0.0f;
             v.y = 0.0f;
             v.x = 0.0f;
