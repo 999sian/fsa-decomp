@@ -2202,7 +2202,6 @@ extern "C" u8 fn_8022FB1C(s32 p, s32 a);
 extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
-#pragma opt_lifetimes off
 extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
     s32 self;
     s32 orig = p;
