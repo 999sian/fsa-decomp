@@ -44,8 +44,23 @@ static inline f32 pushDistSqC(const f32 x2, const f32 y2, const f32 x1, const f3
 }
 
 static inline bool pushInRange(f32 x1, f32 y1, f32 x2, f32 y2, f32 r) {
-    f32 dy = y1 - y2;
     f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy <= r * r;
+}
+
+static inline bool pushInRangeA(char* __restrict p, f32 x, f32 y) {
+    f32 dx = x - *(f32*)(p + 0x0);
+    f32 dy = y - *(f32*)(p + 0x4);
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    f32 r = *(f32*)(p + 0x1c);
+    return dxx + dyy <= r * r;
+}
+
+static inline bool pushInRangeB(f32 dx, f32 dy, f32 r) {
     f32 dxx = dx * dx;
     f32 dyy = dy * dy;
     return dxx + dyy <= r * r;
