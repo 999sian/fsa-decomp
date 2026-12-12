@@ -334,81 +334,36 @@ extern "C" void fn_802278A8(void* this_, f32* out) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_80227CE8(void* this_) {
-    f32 d[3];
-    f32 save[3];
-    u8 blk[0x3c];
-    u8 i;
-
-    if ((*(s32*)((u8*)this_ + 0x90) & 0x7f) == 0x20 && *((u8*)this_ + 0x255) == 0) {
-        *(s32*)(blk + 0x10) = -1;
-        *(s32*)(blk + 0x14) = -1;
-        for (i = 0; i < 0x10; i += 8) {
-            blk[(u8)(i)] = i;
-            blk[(u8)(i + 1)] = i + 1;
-            blk[(u8)(i + 2)] = i + 2;
-            blk[(u8)(i + 3)] = i + 3;
-            blk[(u8)(i + 4)] = i + 4;
-            blk[(u8)(i + 5)] = i + 5;
-            blk[(u8)(i + 6)] = i + 6;
-            blk[(u8)(i + 7)] = i + 7;
-        }
-        *(s32*)(blk + 0x10) = -1;
-        *(s32*)(blk + 0x14) = 0;
-        *(s32*)(blk + 0x18) = 0;
-        blk[0x1c] = 0;
-        blk[0x1d] = 0;
-        blk[0x1e] = 0;
-        blk[0x1f] = 1;
-        blk[0x20] = 1;
-        blk[0x21] = 0;
-        blk[0x22] = 0;
-        blk[0x23] = 0;
-        blk[0x24] = 0;
-        blk[0x25] = 0;
-        blk[0x26] = 1;
-        *(s32*)(blk + 0x28) = 3;
-        blk[0x2c] = 1;
-        blk[0x2d] = 0;
-        blk[0x2e] = 0;
-        *(s32*)(blk + 0x30) = -1;
-        *(s32*)(blk + 0x34) = 0;
-        *(s32*)(blk + 0x38) = 2;
-
-        save[0] = *(f32*)((u8*)this_ + 0xc);
-        save[1] = *(f32*)((u8*)this_ + 0x10);
-        save[2] = *(f32*)((u8*)this_ + 0x14);
-        d[0] = lbl_8053FF84;
-        d[1] = lbl_8053FF84;
-        d[2] = lbl_8053FF74;
-        *(f32*)((u8*)this_ + 0xc) += d[0];
-        *(f32*)((u8*)this_ + 0x10) += d[1];
-        *(f32*)((u8*)this_ + 0x14) += d[2];
-
-        if (*((u8*)this_ + 0x256) == 1 && *(s32*)((u8*)this_ + 0x278) >= 0) {
-            *(f32*)((u8*)this_ + 0xc) += lbl_8046AC58[*(s32*)((u8*)this_ + 0x278)];
-            *(s32*)((u8*)this_ + 0x278) += 1;
-            if (*(s32*)((u8*)this_ + 0x278) >= 0x18) {
-                *(s32*)((u8*)this_ + 0x278) = fn_801CD664(10) - 0x69;
+    struct ResMgr {
+        virtual void v0();
+        virtual void v1();
+        virtual void v2();
+        virtual void v3();
+        virtual void* getRes(u32 type, const void* name);
+    };
+    u8* actor = (u8*)this_;
+    if ((*(s32*)(actor + 0x90) & 0x7f) == 0x20 && *(actor + 0x255) == 0) {
+        DrawRec rec;
+        JGeometry::TVec3f save(*(JGeometry::TVec3f*)(actor + 0xc));
+        *(JGeometry::TVec3f*)(actor + 0xc) += JGeometry::TVec3f(-16.0f, -16.0f, 0.0f);
+        if (*(actor + 0x256) == 1 && *(s32*)(actor + 0x278) >= 0) {
+            *(f32*)(actor + 0xc) += lbl_8046AC58[*(s32*)(actor + 0x278)];
+            *(s32*)(actor + 0x278) += 1;
+            if (*(s32*)(actor + 0x278) >= 0x18) {
+                *(s32*)(actor + 0x278) = fn_801CD664(10) - 0x69;
             }
         }
-
-        blk[0x24] = 1;
-        blk[0x1d] = -2;
-        blk[0x13] = 0xa0;
-        blk[0x2c] = 0;
-
-        if (*(s32*)((u8*)this_ + 0x4) < 8) {
-            void* mgr = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-            void* res = ((void* (*)(void*, u32, void*))(*(void***)mgr)[6])(mgr, 0x534d5020, lbl_8046ACB8);
-            fn_802F6CF4(((void**)lbl_8053AB10)[8], (f32*)((u8*)this_ + 0xc), res, blk);
+        rec.b24 = 1;
+        rec.b1d = -2;
+        ((u8*)&rec.w10)[3] = 0xa0;
+        rec.b2c = 0;
+        if (*(s32*)(actor + 0x4) < 8) {
+            fn_802F6CF4(((void**)lbl_8053AB10)[8], actor + 0xc, (*(ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, lbl_8046ACB8), &rec);
         }
-
-        *(f32*)((u8*)this_ + 0xc) = save[0];
-        *(f32*)((u8*)this_ + 0x10) = save[1];
-        *(f32*)((u8*)this_ + 0x14) = save[2];
+        *(JGeometry::TVec3f*)(actor + 0xc) = save;
     } else {
-        *(f32*)((u8*)this_ + 0x10) = *(f32*)((u8*)this_ + 0x10) + lbl_8053FF88;
-        *(f32*)((u8*)this_ + 0x10) = *(f32*)((u8*)this_ + 0x10) - lbl_8053FF88;
+        *(f32*)(actor + 0x10) += lbl_8053FF88;
+        *(f32*)(actor + 0x10) -= lbl_8053FF88;
     }
 }
 
