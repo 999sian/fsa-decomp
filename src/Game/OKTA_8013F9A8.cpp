@@ -345,7 +345,6 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
 }
 #pragma opt_strength_reduction reset
 extern "C" void fn_80140920(u8* this_) {
-    f32 random;
     *(f32*)(this_ + 0x60) = lbl_8053CE80;
     *(f32*)(this_ + 0x64) = lbl_8053CE80;
     *(f32*)(this_ + 0x68) = lbl_8053CE84;
@@ -371,16 +370,13 @@ extern "C" void fn_80140920(u8* this_) {
     *(s32*)(this_ + 0x274) = lbl_8053AB28 & 31;
     lbl_8053AB28++;
     *(u32*)(this_ + 0x90) &= 0xff;
-    random = lbl_8053AAF8->rnd.get_ufloat_1();
-    *(s32*)(this_ + 0x98) = (s32)(lbl_8053CE88 * random) & 3;
+    *(s32*)(this_ + 0x98) = (s32)(lbl_8053CE88 * oktaRand()) & 3;
     *(u32*)(this_ + 0xb0) = 0x11101;
     *(s32*)(this_ + 0x270) = 0;
     *(f32*)(this_ + 0x25c) = lbl_8053CE2C;
     this_[0x278] = 3;
-    random = lbl_8053AAF8->rnd.get_ufloat_1();
-    *(s32*)(this_ + 0x234) = (s32)(lbl_8053CE54 * random) + 0x32;
-    random = lbl_8053AAF8->rnd.get_ufloat_1();
-    *(s32*)(this_ + 0x238) = (s32)(lbl_8053CE54 * random) + 0x64;
+    *(s32*)(this_ + 0x234) = (s32)(lbl_8053CE54 * oktaRand()) + 0x32;
+    *(s32*)(this_ + 0x238) = (s32)(lbl_8053CE54 * oktaRand()) + 0x64;
     switch (*(s32*)(this_ + 0x90)) {
     case 0: break;
     case 1: {
