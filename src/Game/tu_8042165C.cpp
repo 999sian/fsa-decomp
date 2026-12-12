@@ -59,6 +59,22 @@ struct SubObj {
     virtual SubObj* w13(u64 x);
 };
 extern const u8 lbl_8048E1B8[];
+// Which of the ten HUD spots each player's window may move to.
+struct HudSpotState {
+    u8 pad0[0x198];
+    s32 timers[4];
+    u8 pad1a8[0x48];
+    u16 blocked[4];
+    u8 pad1f8[0x55];
+    u8 spot[4];
+    u8 lastSpot[4];
+};
+struct HudSpotTables {
+    u8 pad0[0xfd0];
+    f32 x[10];
+    f32 y[10];
+    u8 order[4][10];
+};
 struct HudAlphaTags {
 u8 pad0[0x148];
 u64 meter[4][4];
