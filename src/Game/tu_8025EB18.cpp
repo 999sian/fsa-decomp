@@ -1107,6 +1107,47 @@ extern "C" void fn_80261480(char* p) {
 
 extern "C" u8 lbl_8046B790[];
 extern "C" f32 lbl_8046B7B0[];
+static inline bool carriedPositionSettled(char* p) {
+    bool inZ;
+    bool inX;
+    bool inY;
+    inZ = false;
+    inY = inZ;
+    inX = inZ;
+    f32 neg;
+    f32 d;
+    f32 eps;
+    f32 machineEps = *(f32*)__float_epsilon;
+    eps = lbl_8054017C * machineEps;
+    neg = -eps;
+    d = F32(p, 0x8) - F32(p, 0x14);
+    if (neg <= d && d <= eps) {
+        inX = 1;
+    }
+    if (inX) {
+        inX = 0;
+        d = F32(p, 0xc) - F32(p, 0x18);
+        if (neg <= d && d <= eps) {
+            inX = 1;
+        }
+        if (inX) {
+            inY = 1;
+        }
+    }
+    if (inY) {
+        inY = 0;
+        d = F32(p, 0x10) - F32(p, 0x1c);
+        if (neg <= d && d <= eps) {
+            inY = 1;
+        }
+        if (inY) {
+            inZ = 1;
+        }
+    }
+
+    return inZ;
+}
+
 #pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_8026152C(char* p, u8 flag) {
@@ -2246,9 +2287,9 @@ extern "C" void fn_802636D4(char* p) {
             }
         }
     }
-    const JGeometry::TVec3<f32>& pos = lbl_8046B400[S32(p, 0x3dc) * 3 + U8(p, 0x3fd)];
-    f32 y = pos.y;
+    const JGeometry::TVec3<f32>& pos = lbl_8046B400[U8(p, 0x3fd) + S32(p, 0x3dc) * 3];
     f32 x = pos.x;
+    f32 y = pos.y;
     F32(p, 0x2f4) = x;
     f32 z = pos.z;
     F32(p, 0x2f8) = y;
