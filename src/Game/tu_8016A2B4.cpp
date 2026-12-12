@@ -1106,7 +1106,7 @@ static inline f32 signEffect8016D398() {
 
 static inline f32 signedRandom8016D398(f32 range,f32 base) {
     f32 sign=signEffect8016D398();
-    return (range*effectRandom8016D398()+base)*sign;
+    return sign*(range*effectRandom8016D398()+base);
 }
 
 static inline void spawnEffectB8016D398(void* a5) {
