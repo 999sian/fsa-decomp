@@ -890,7 +890,8 @@ extern "C" void fn_803E462C(u8* param_1) {
     fn_80436668(*(void**)(param_1 + 0x5c));
 }
 
-#pragma opt_common_subs off
+#pragma opt_common_subs reset
+#pragma opt_propagation off
 extern "C" void fn_803E4650(u8* p) {
     u8* q;
     u64* tA = (u64*)(lbl_80477970 + 0x9c0);
@@ -902,6 +903,7 @@ extern "C" void fn_803E4650(u8* p) {
     s32 n;
     f32 t;
     f32 off;
+    f32 square;
     J2DPane* pane;
     i = 0;
     q = p;
@@ -910,10 +912,13 @@ extern "C" void fn_803E4650(u8* p) {
 
     n = *(s32*)(q + 0x1e0);
     if (n < 30) {
-        t = MenuAlpha803E(n);
+        square = n * n;
+        t = square / 900.0f;
     } else {
-        t = MenuAlpha803E(n - 30);
-        t = 1.0f - t;
+        n -= 30;
+        f32 one = 1.0f;
+        square = n * n;
+        t = one - square / 900.0f;
     }
         if (i <= *(s32*)(p + 0x1bc)) {
             if (*(s32*)(q + 0x1c0) < 4) {
@@ -943,7 +948,7 @@ extern "C" void fn_803E4650(u8* p) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 0x10), 0.0f, 0.0f, *(void**)((u8*)lbl_8053AB10 + 0x10));
     fn_80440EE8(lbl_8053AED8);
 }
-#pragma opt_common_subs reset
+#pragma opt_propagation reset
 extern const f32 lbl_80543654;
 extern const f32 lbl_8054365C;
 extern "C" void fn_8013B414(void*, void*, s32);
