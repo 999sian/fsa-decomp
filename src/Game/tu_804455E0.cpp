@@ -41,32 +41,6 @@ extern "C" u8* lbl_8053AED0;
 extern "C" f32 fn_8043D514(u8*);
 extern "C" f32 fn_8043D57C(u8*);
 extern "C" void fn_80402E08(void*, f32, f32);
-// Shows one digit on a pair of panes (the digit and its shadow).
-static inline void SetDigit(J2DScreen* screen, u64 tag0, u64 tag1, int digit) {
-    const ResTIMG* anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[digit]);
-    ((J2DPicture*)screen->search(tag0))->changeTexture(anm, 0);
-    ((J2DPicture*)screen->search(tag1))->changeTexture(anm, 0);
-}
-static inline void SetNumber(fn_804461D0_Self* self, int i, int min, int sec, int num) {
-    int secTens = sec / 10;
-    int numTens = num / 10;
-    const ResTIMG* anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[min]);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 13]))->changeTexture(anm, 0);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 14]))->changeTexture(anm, 0);
-    anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[secTens]);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 15]))->changeTexture(anm, 0);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 16]))->changeTexture(anm, 0);
-    anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[sec % 10]);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 17]))->changeTexture(anm, 0);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 18]))->changeTexture(anm, 0);
-    anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[numTens]);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 19]))->changeTexture(anm, 0);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 20]))->changeTexture(anm, 0);
-    anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[num % 10]);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 21]))->changeTexture(anm, 0);
-    ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 22]))->changeTexture(anm, 0);
-}
-#pragma opt_propagation on
 extern "C" void fn_804455E0(fn_804461D0_Self* self) {
     int sec;
     int num;
