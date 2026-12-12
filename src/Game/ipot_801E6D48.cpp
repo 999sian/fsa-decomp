@@ -181,9 +181,6 @@ struct RupyDrop {
     u32 param;
     s32 count;
 };
-struct RupyDropTable {
-    RupyDrop drops[4];
-};
 extern const RupyDrop lbl_80469C40[4];
 
 extern "C" void fn_80210A30(void* this_, void* box);
