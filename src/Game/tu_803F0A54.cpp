@@ -2830,7 +2830,7 @@ static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154
 static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
-extern "C" void* fn_803FCBC4(u8* self) {
+extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     struct MenuAction803FC {
         u8 data[0x70];
         MenuAction803FC() { fn_804372C4(this); }
