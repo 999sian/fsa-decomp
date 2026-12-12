@@ -120,6 +120,7 @@ static inline u8 waveGroup(const s8 group) {
     return (u8)group;
 }
 #pragma push
+#pragma opt_common_subs off
 extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     JAISeMgr* mgr;
     u32 id = soundID;
