@@ -839,7 +839,7 @@ extern "C" const f32 lbl_805428AC;
 extern "C" const f32 lbl_805428BC;
 extern "C" const f32 lbl_805428C0;
 #pragma peephole off
-extern "C" void fn_8035A210(u8* self) {
+extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     f32 cv[3];
     f32 box[4];
     f32 tmp[2];
