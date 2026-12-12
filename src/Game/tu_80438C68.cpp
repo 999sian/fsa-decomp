@@ -571,10 +571,22 @@ extern "C" void** fn_80439B28(void** this_, s16 flag) {
         }
         *(void**)(p + 0x34) = 0;
         for (i = 0, q = p; i < 8; i++, q += 4) {
-            deleteEmitterSlot((void**)(q + 0xc));
+            if (*(void**)(q + 0xc) != 0) {
+                void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(q + 0xc));
+                *(void**)(q + 0xc) = 0;
+            }
         }
-        deleteEmitterSlot((void**)(p + 0x2c));
-        deleteEmitterSlot((void**)(p + 0x30));
+        if (*(void**)(p + 0x2c) != 0) {
+            void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x2c));
+            *(void**)(p + 0x2c) = 0;
+        }
+        if (*(void**)(p + 0x30) != 0) {
+            void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x30));
+            *(void**)(p + 0x30) = 0;
+        }
         lbl_8053AEC8 = 0;
         if (flag > 0) {
             __dl__FPv(p);
@@ -589,57 +601,38 @@ extern "C" void* fn_804030C4(u32 id, const char* name);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
 extern "C" char lbl_8048F6D0[];
 extern "C" void* fn_80439C78(void** this_) {
-    const char* base;
-    s32 local_28 = 0;
-    s32 local_24 = 0;
-    s32 local_20 = 0xff;
-    s32 local_1c = 0xff;
-    void** vt;
-    void* res;
-    J2DPicture* pic;
-    u8* p;
+    u8* p = (u8*)this_;
+    const char* names = lbl_8048F6D0;
 
-    base = (const char*)lbl_8048F6D0;
-    this_[0] = lbl_804B17A0;
-    lbl_8053AEC8 = this_;
-    this_[1] = new J2DScreen();
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(this_[1], base + 0xc, 0x1100000, *(void**)((u8*)lbl_80529DEC + 0x4c));
+    *(void**)p = lbl_804B17A0;
+    lbl_8053AEC8 = p;
+    *(J2DScreen**)(p + 4) = new J2DScreen();
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p + 4), names + 0xc, 0x1100000, *(void**)(lbl_80529DEC + 0x4c));
     OSInitFastCast();
-    fn_80403084(0x5343524e, base + 0x1c);
-    this_[2] = load__20J2DAnmLoaderDataBaseFPCv(0);
-    vt = *(void***)this_[1];
-    res = ((void* (*)(void*, u32, u32, u32))vt[15])(this_[1], 0x4e0000, 0x4e6461, 0x74613031);
-    vt = *(void***)res;
-    ((void (*)(void*, void*))vt[24])(res, this_[2]);
-    this_[15] = 0;
-    this_[3] = 0;
-    this_[4] = 0;
-    this_[5] = 0;
-    this_[6] = 0;
-    this_[7] = 0;
-    this_[8] = 0;
-    this_[9] = 0;
-    this_[10] = 0;
-    this_[11] = 0;
-    this_[12] = 0;
-    res = fn_804030C4(0x54494d47, base + 0x2c);
-    pic = new J2DPicture((ResTIMG*)res);
-    this_[13] = pic;
-    vt = *(void***)pic;
-    ((void (*)(void*, void*, void*))vt[76])(pic, &local_1c, &local_24);
-    p = (u8*)this_;
-    *(f32*)(p + 0x4c) = lbl_80543C40;
-    *(f32*)(p + 0x50) = lbl_80543C44;
+    *(void**)(p + 8) = load__20J2DAnmLoaderDataBaseFPCv(fn_80403084('SCRN', names + 0x1c));
+    (*(J2DScreen**)(p + 4))->search(0x004e646174613031ULL)->setAnimation(*(J2DAnmTransform**)(p + 8));
+    *(s32*)(p + 0x3c) = 0;
+    *(s32*)(p + 0xc) = 0;
+    *(s32*)(p + 0x10) = 0;
+    *(s32*)(p + 0x14) = 0;
+    *(s32*)(p + 0x18) = 0;
+    *(s32*)(p + 0x1c) = 0;
+    *(s32*)(p + 0x20) = 0;
+    *(s32*)(p + 0x24) = 0;
+    *(s32*)(p + 0x28) = 0;
+    *(s32*)(p + 0x2c) = 0;
+    *(s32*)(p + 0x30) = 0;
+    const ResTIMG* img = (const ResTIMG*)fn_804030C4('TIMG', names + 0x2c);
+    *(J2DPicture**)(p + 0x34) = new J2DPicture(img);
+    (*(J2DPicture**)(p + 0x34))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+    *(f32*)(p + 0x4c) = 255.0f;
+    *(f32*)(p + 0x50) = 0.0f;
     *(s16*)(p + 0x54) = 0;
     *(s16*)(p + 0x56) = 0;
     *(u8*)(p + 0x40) = 0;
     *(u8*)(p + 0x42) = 0;
-    vt = *(void***)this_[1];
-    res = ((void* (*)(void*, u32, u32, u32))vt[15])(this_[1], 0x50620000, 0, 0x50626c6b);
-    *(u8*)((u8*)res + 0xb0) = 0;
-    vt = *(void***)this_[1];
-    res = ((void* (*)(void*, u32, u32, u32))vt[15])(this_[1], 0x50620000, 0, 0x50626c6b);
-    p[0x41] = ((u8*)res)[0xb2];
+    (*(J2DScreen**)(p + 4))->search('Pblk')->hide();
+    *(u8*)(p + 0x41) = (*(J2DScreen**)(p + 4))->search('Pblk')->getAlpha();
     *(u8*)(p + 0x5b) = 0;
     *(s32*)(p + 0x44) = -1;
     *(s32*)(p + 0x48) = 0;
