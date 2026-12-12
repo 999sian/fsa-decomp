@@ -2239,9 +2239,8 @@ extern "C" void fn_803AFA78(Menu_Join* p) {
         p->m4c1 = 0xf;
     }
 }
+#pragma auto_inline reset
 
-
-// NONMATCHING (99.8%): r6/r7 swap in the ranking loop.
 static const s32 lbl_80476388[4] = {300, 150, 50, 0};
 static const s32 lbl_80476398[3] = {300, 150, 0};
 static const s32 lbl_80543378[2] = {150, 0};
