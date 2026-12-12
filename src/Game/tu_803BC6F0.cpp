@@ -2724,7 +2724,6 @@ extern "C" void fn_803C4628(u8* this_) {
 #pragma opt_lifetimes reset
 #pragma opt_strength_reduction off
 #pragma opt_lifetimes off
-#pragma opt_propagation off
 extern "C" void fn_803C5190(u8* p) {
     u8* tbl = lbl_8050DB0C;
     s16 a = *(s16*)(tbl + 0x21c);
@@ -3871,7 +3870,22 @@ extern "C" void fn_803C9898(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > c + row * e) {
-            fadeInButton(p, row, d);
+            fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_80543458, lbl_8054349C, 0);
+            fn_80402628(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
+            switch (row) {
+            case 0:
+                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
+                break;
+            case 1:
+                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
+                break;
+            case 2:
+                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
+                break;
+            case 3:
+                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
+                break;
+            }
         }
     }
     if (*(s16*)(p + 0xd8) > mx) {
