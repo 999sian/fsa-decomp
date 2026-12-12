@@ -392,9 +392,8 @@ struct GnonDrawTables {
     const char* names2[59];
     f32 offsets[16][2];
 };
-static inline f32 gnonHalf(f32 size) { return 0.5f * size; }
 static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
-    f32 cy, cx, sz, sx, sy, cz;
+    f32 cy, cx, sz, sy, sx, cz;
     sx = sin(rx);
     sy = sin(ry);
     sz = sin(rz);
