@@ -45,44 +45,6 @@ private:
 };
 
 extern "C" void* lbl_804AAD60[];
-extern "C" u32 lbl_804AAC58[];
-extern "C" u8 lbl_80507EF8[];
-struct TwtgInitData {
-    u32 w00;
-    u32 w01;
-    u32 w02;
-    u32 w03;
-    u32 w04;
-    u32 w05;
-    u32 w06;
-    u32 w07;
-    u32 w08;
-    u32 w09;
-    u32 w0a;
-    u32 w0b;
-    u32 w0c;
-    u32 w0d;
-    u32 w0e;
-    u32 w0f;
-    u32 w10;
-    u32 w11;
-    u32 w12;
-    u32 w13;
-    u32 w14;
-    u32 w15;
-    u32 w16;
-    u32 w17;
-    u32 w18;
-    u32 w19;
-    u32 w1a;
-    u32 w1b;
-    u32 w1c;
-    u32 w1d;
-    u32 w1e;
-    u32 w1f;
-    u32 w20;
-};
-static inline void copyTwtgInit(TwtgInitData* const dst, const TwtgInitData* const src) { *dst = *src; }
 
 class Twtg : public Actor {
 public:
