@@ -1556,6 +1556,12 @@ extern "C" void fn_8036C300(Unk8036C300* this_) {
     (this_->*lbl_804AE070[*(s32*)(self + 0x23c) - 4])();
 }
 
+struct GoalActor8036 {
+    u8 pad000[0x2a8];
+    JGeometry::TVec3<f32> points[5];
+    u8 pad2e4[0x384 - 0x2e4];
+    void* emitters[5];
+};
 struct GoalTable8036 {
     u8 pad00[0x6c];
     s16 angles[5];
@@ -1583,20 +1589,11 @@ extern "C" void fn_8036C3AC(void* this_) {
     extern void fn_801D1F14(void* p, f32);
     extern void fn_802D7440(void* mgr, s32 a);
     extern void* fn_802D6A9C(void);
-    extern void* fn_801F856C(void);
-    extern s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
     extern char lbl_8053A1C0;
     extern u8 sincosTable___5JMath[];
 
     char* self = (char*)this_;
-    const char* tbl;
-    tbl = lbl_80474C38;
-    s32 i;
-    u32* b;
-    u16* a;
-    JGeometry::TVec3<f32>* pt;
-    char* dst;
-
+    GoalTable8036* tbl = (GoalTable8036*)lbl_80474C38;
 
     fn_8010DF98(self);
     *(s32*)(self + 0x23c) = *(s32*)(self + 0x90) & 0x1f;
@@ -1611,12 +1608,7 @@ extern "C" void fn_8036C3AC(void* this_) {
     } else {
         *(s32*)(self + 0x268) = 0;
     }
-    {
-        void* obj = lbl_8053AAF8;
-        char* str = lbl_8053A1C8;
-        void* sub = *(void**)((char*)obj + 0xa4);
-        *(void**)(self + 0x310) = ((SobResMgr*)sub)->vf18(0x3f3f3f3f, str);
-    }
+    *(void**)(self + 0x310) = (*(SobResMgr**)((char*)lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1C8);
     fn_801D2608(self + 0x318, &lbl_8053A1C0, 2);
     switch (*(s32*)(self + 0x23c)) {
     case 0: case 1: case 2: case 3: case 4: case 5:
@@ -1627,7 +1619,7 @@ extern "C" void fn_8036C3AC(void* this_) {
         break;
     }
     fn_801D1F14(self + 0x318, 0.0f);
-    *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - 32.0f;
+    *(f32*)(self + 0x10) -= 32.0f;
 
     JGeometry::TVec3<f32> pts[5];
     JGeometry::TVec3<f32> t4, t3, t2, t1;
@@ -1641,37 +1633,17 @@ extern "C" void fn_8036C3AC(void* this_) {
     t4.set(80.0f+*(f32*)(self+0x24), 48.0f+*(f32*)(self+0x28), 0.0f);
     pts[4] = t4;
 
-    b = (u32*)(tbl + 0xb4);
-    a = (u16*)(tbl + 0xa8);
-    pt = pts;
-    dst = self;
-    for (i = 0; i < 5; i++) {
-        *(s32*)(dst + 0x384) = fn_8013CC50(*(u32*)(self + 0x4), pt, 1.0f, *a, 0, *b, 0, 0, 1);
-        dst += 4;
-        pt++;
-        a++;
-        b++;
+    for (s32 i = 0; i < 5; i++) {
+        ((void**)(self + 0x384))[i] = fn_8013CC50(*(s32*)(self + 4), &pts[i], 1.0f, tbl->emitters[i], 0, tbl->delays[i], 0, 0, 1);
     }
     fn_802D7440(fn_802D6A9C(), 0);
 
-    for (i = 0; i < 5; i++) {
-        s16 ang = *(s16*)(tbl + 0x6c + i * 2);
-        f32* sc = (f32*)(sincosTable___5JMath + ((u16)ang >> 5) * 8);
-        JGeometry::TVec3<f32>* out = (JGeometry::TVec3<f32>*)(self + 0x2a8);
-        out[i].set(*(f32*)(self + 0xc) + 55.0f * sc[1], 32.0f + (*(f32*)(self + 0x10) + 35.0f * sc[0]), 0.0f);
+    for (s32 i = 0; i < 5; i++) {
+        f32* sc = (f32*)(sincosTable___5JMath + ((u16)tbl->angles[i] >> 5) * 8);
+        ((JGeometry::TVec3<f32>*)(self + 0x2a8))[i].set(*(f32*)(self + 0xc) + 55.0f * sc[1], 32.0f + (*(f32*)(self + 0x10) + 35.0f * sc[0]), 0.0f);
     }
     *(JGeometry::TVec3<f32>*)(self + 0x2e4) = *(JGeometry::TVec3<f32>*)(self + 0xc);
-
-    {
-        s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
-        for (i = 0; i < n; i++) {
-            char* a = (char*)*(void**)((char*)fn_801F856C() + 8 + i * 4);
-            if (a != 0 && *(u32*)(a + 0x1a0) == 0x474F4C32) {
-                *(char**)(self + 0x2f4) = a;
-                return;
-            }
-        }
-    }
+    findGoalActor((void**)(self + 0x2f4));
 }
 
 extern "C" void* fn_8036C69C(void* this_, short how) {
