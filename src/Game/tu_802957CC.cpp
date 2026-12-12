@@ -86,7 +86,7 @@ extern "C" void* fn_8020D58C(void);
 extern "C" u8 fn_8020D6AC(void* a, s32 room, void* v, void* h, s32 c);
 extern "C" u8 fn_802A1490(void* g, void* v);
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 room, s32 a, f32 f);
-extern "C" JGeometry::TVec3f lbl_8046C268[];
+extern "C" const JGeometry::TVec3f lbl_8046C268[];
 extern "C" f32 lbl_8046C298[];
 extern "C" u8 fn_802957CC(void* p, u8 mode);
 extern "C" s32 fn_80239108(void* h);
@@ -306,43 +306,24 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         Probe() {}
         JGeometry::TVec3f pos;
         JGeometry::TBox2f area;
-        JGeometry::TVec3f save;
     };
     char* self = (char*)p;
     u8 ok = 1;
-    f32 dx, dy, dz;
-    s32 i;
-    s32 probeStep;
-    s32 room;
-    char* m;
-    JGeometry::TBox2f* src;
-    JGeometry::TVec3f* v;
-    Probe pt;
-    JGeometry::TBox2f box;
-    JGeometry::TVec3f q;
-    JGeometry::TVec3f ofs;
 
-    pt.save = *(JGeometry::TVec3f*)(self + 0xc);
-    const JGeometry::TVec3f& direction = lbl_8046C268[mode];
-    dx = direction.x;
-    dy = direction.y;
-    *(f32*)(self + 0x3c) = dx;
-    dz = direction.z;
-    *(f32*)(self + 0x40) = dy;
-    *(f32*)(self + 0x44) = dz;
+    JGeometry::TVec3f save(*(JGeometry::TVec3f*)(self + 0xc));
+    const JGeometry::TVec3f& dir = lbl_8046C268[mode];
+    f32 dx = dir.x;
+    f32 dy = dir.y;
+    f32 dz = dir.z;
+    ((JGeometry::TVec3f*)(self + 0x3c))->set(dx, dy, dz);
     *(JGeometry::TVec3f*)(self + 0xc) += *(JGeometry::TVec3f*)(self + 0x3c);
-    *(f32*)(self + 0x60) = -44.0f;
-    *(f32*)(self + 0x64) = -44.0f;
-    *(f32*)(self + 0x68) = 44.0f;
-    *(f32*)(self + 0x6c) = 44.0f;
+    ((JGeometry::TBox2f*)(self + 0x60))->set(-44.0f, -44.0f, 44.0f, 44.0f);
 
-    pt.area = *RoomBounds(self);
-    pt.area.i.x -= -32.0f;
-    pt.area.i.y -= -32.0f;
-    pt.area.f.x += -32.0f;
+    Probe pt;
+    GetOuterRoomBounds(self, &pt.area);
 
     pt.pos = *(JGeometry::TVec3f*)(self + 0xc);
-    pt.pos.z = lbl_80540674;
+    pt.pos.z = 0.0f;
 
     if (mode == 0 || mode == 1) {
         if (mode == 0) {
@@ -354,8 +335,8 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         }
         pt.pos.y += *(f32*)(self + 0x64);
         pt.pos.y += 8.0f;
-        for (s32 firstStep = 0; firstStep < 6; firstStep++) {
-            if (!fn_802A1490(lbl_8053AC98, &pt.pos) || HouseLeadingHitsRect(self, &pt.pos) == 1) {
+        for (s32 i = 0; i < 6; i++) {
+            if (!fn_802A1490(lbl_8053AC98, &pt.pos) || HitsRect(self, &pt.pos) == 1) {
                 ok = 0;
                 break;
             }
@@ -371,7 +352,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         }
         pt.pos.x += *(f32*)(self + 0x60);
         pt.pos.x += 8.0f;
-        for (probeStep = 0; probeStep < 6; probeStep++) {
+        for (s32 i = 0; i < 6; i++) {
             if (!fn_802A1490(lbl_8053AC98, &pt.pos) || HitsRect(self, &pt.pos) == 1) {
                 ok = 0;
                 break;
@@ -382,14 +363,17 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
 
     if (!ok) {
         ok = 1;
+        JGeometry::TBox2f box;
         box.i.x = *(f32*)(self + 0x60);
         box.i.y = *(f32*)(self + 0x64);
         box.f.x = *(f32*)(self + 0x68);
         box.f.y = *(f32*)(self + 0x6c);
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        for (i = 0; i < 4; i++) {
-            if (fn_8023B0F4(i, &box, *(s32*)(self + 4), 0, lbl_80540674)) {
-                v = (JGeometry::TVec3f*)fn_8023E724(i);
+        for (s32 i = 0; i < 4; i++) {
+            if (fn_8023B0F4(i, &box, *(s32*)(self + 4), 0, 0.0f)) {
+                JGeometry::TVec3f* v = (JGeometry::TVec3f*)fn_8023E724(i);
+                JGeometry::TVec3f q;
+                JGeometry::TVec3f ofs;
                 ofs.set(((JGeometry::TVec3f*)lbl_8046C298)[mode]);
                 q = *v;
                 q += ofs;
@@ -400,14 +384,14 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         }
     }
 
-    *(JGeometry::TVec3f*)(self + 0xc) = pt.save;
-    *(f32*)(self + 0x3c) = lbl_80540674;
-    *(f32*)(self + 0x40) = lbl_80540674;
-    *(f32*)(self + 0x44) = lbl_80540674;
-    *(f32*)(self + 0x60) = lbl_80540680;
-    *(f32*)(self + 0x64) = lbl_80540680;
-    *(f32*)(self + 0x68) = lbl_80540684;
-    *(f32*)(self + 0x6c) = lbl_80540684;
+    *(JGeometry::TVec3f*)(self + 0xc) = save;
+    *(f32*)(self + 0x3c) = 0.0f;
+    *(f32*)(self + 0x40) = 0.0f;
+    *(f32*)(self + 0x44) = 0.0f;
+    *(f32*)(self + 0x60) = -48.0f;
+    *(f32*)(self + 0x64) = -48.0f;
+    *(f32*)(self + 0x68) = 48.0f;
+    *(f32*)(self + 0x6c) = 48.0f;
     return ok;
 }
 
