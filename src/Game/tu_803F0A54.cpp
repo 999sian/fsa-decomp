@@ -2335,39 +2335,37 @@ extern "C" void fn_803FAA88(u8* p) {
 f32 y=((f32*)(*(J2DPane**)(p+4))->search(0x50736375726f3032ULL)->getBounds())[1];
  (*(J2DPane**)(p+4))->search(0x50736375726f3032ULL)->move(*(f32*)(p+0xec)+*(f32*)(p+*(s32*)(p+0x1ac)*4+0x130),y);
  }
-#pragma opt_common_subs reset
+#pragma optimization_level 3
 extern "C" void fn_803FB6F4(u8* p) {
     s32 j;
     s32 i;
     u8* cfg;
-    u8* flags;
 
-    if ((s32)*(s16*)(p + 0x240) != 0) {
-        *(s16*)(p + 0x240) = *(s16*)(p + 0x240) + 1;
+    if (*(s16*)(p + 0x240) != 0) {
+        *(s16*)(p + 0x240) += 1;
         if (*(s16*)(p + 0x240) > 10) {
             *(s16*)(p + 0x240) = 0;
         }
     }
-    *(s32*)(p + 0x210) = *(s32*)(p + 0x210) + 1;
+    *(s32*)(p + 0x210) += 1;
     if (*(s32*)(p + 0x210) >= 0x1e) {
         *(s32*)(p + 0x210) = 0;
     }
     if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
-        j = 0;
-        *(s32*)(p + 0x1a8) = 0;
+        *(s32*)(p + 0x1a8) = j = 0;
         lbl_8053AAF8[0x7e] = 1;
         if (*(s32*)(p + 0x1c0) == *(s32*)(p + 0x1ac) + 2) {
-            for (i = 0; i < 4; j += 2, i++) {
+            for (i = 0; i < 4; i++) {
                 if (i < *(s32*)(p + 0x1ac) + 2) {
                     lbl_8053AAF8[0x82] |= (u8)(1 << i);
-                    flags = lbl_8053AAF8;
+                    u8* flags = lbl_8053AAF8;
                     flags[0x83] &= ~(u8)(3 << j);
                     flags[0x83] |= (u8)(1 << j);
                 } else {
                     lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
-                    flags = lbl_8053AAF8;
-                    flags[0x83] &= ~(u8)(3 << j);
+                    lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
                 }
+                j += 2;
             }
             *(s32*)(p + 0x1cc) = 0xd;
         }
@@ -2391,7 +2389,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s32*)(p + 0x350) = 2;
         fn_80458880(lbl_8053AF80, 0xc, -1);
     } else if (fn_80309A9C(lbl_8053AD30, 4, 1) != 0) {
-        *(s32*)(p + 0x1ac) = *(s32*)(p + 0x1ac) + 1;
+        *(s32*)(p + 0x1ac) += 1;
         if (*(s32*)(p + 0x1ac) >= 3) {
             *(s32*)(p + 0x1ac) = 0;
         }
@@ -2399,7 +2397,7 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s32*)(p + 0x1d0) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
     } else if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
-        *(s32*)(p + 0x1ac) = *(s32*)(p + 0x1ac) - 1;
+        *(s32*)(p + 0x1ac) -= 1;
         if (*(s32*)(p + 0x1ac) < 0) {
             *(s32*)(p + 0x1ac) = 2;
         }
@@ -2407,14 +2405,12 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s32*)(p + 0x1d0) = 0x1e;
         fn_80458880(lbl_8053AF80, 0x26, -1);
     }
-    *(s32*)(p + 0x1d0) = *(s32*)(p + 0x1d0) + 1;
+    *(s32*)(p + 0x1d0) += 1;
     if (*(s32*)(p + 0x1d0) >= 0x3c) {
         *(s32*)(p + 0x1d0) = 0;
     }
 }
-
-#pragma opt_common_subs off
-#pragma opt_propagation off
+#pragma optimization_level reset
 extern "C" void fn_803FB9E4(u8* self) {
     u8* base = (u8*)lbl_80478A60;
     s32 j;
