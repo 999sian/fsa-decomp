@@ -2251,24 +2251,22 @@ extern "C" u8 fn_80389BF0(s32 p, u32 id) {
 
 extern "C" u8 fn_8022C8EC(s32 p);
 #pragma optimization_level 3
-extern "C" u8 fn_8038B8A8(s32 unused, const s32 p, s32 q, u32 id, u32 options) {
-    unsigned int flags = options;
+extern "C" u8 fn_8038B8A8(s32 unused, const s32 p, s32 q, u32 id, u16 flags) {
     if (!isActive(p) && !fn_80303750(p) && fn_8022C8EC(p)) {
-        u16 f = flags;
-        if (f & 0x91f) {
+        if (flags & 0x91f) {
             fn_80390E40(lbl_8053AD78->sub[p], id, 0);
             setActive(p, 1);
-            if (f & 2) {
+            if (flags & 2) {
                 *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x80;
             } else {
                 *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x1;
             }
-            if (f & 8) {
+            if (flags & 8) {
                 *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x10;
-            } else if (f & 0x10) {
+            } else if (flags & 0x10) {
                 *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x20;
             }
-            if (f & 0x100) {
+            if (flags & 0x100) {
                 *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x100;
             }
             return 1;
