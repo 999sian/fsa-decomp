@@ -1523,175 +1523,30 @@ static inline void HudUpdateWindow(HudAlphas* hud, s32 k) {
     }
 }
 
-extern "C" void fn_804257E4(void* obj) {
-    u8* this_ = (u8*)obj;
-    u8* base = (u8*)lbl_8048E1B8;
-    u8 mask;
-    s32 sh;
-    u64* tv1;
-    u64* on1;
-    u64* off1;
-    u64* on2;
-    register s32* counts;
-    u64* bars;
-    s32 bit;
-    u64* pos = (u64*)(base + 0xdc8);
+#pragma inline_max_size(4000)
+#pragma inline_max_total_size(20000)
+extern "C" void fn_804257E4(u8* this_) {
+    s32 i;
 
-    counts = (s32*)lbl_80529DEC;
-    on1 = pos;
-    tv1 = (u64*)(base + 0xda8);
-    off1 = (u64*)(base + 0xde8);
-    on2 = (u64*)(base + 0xec8);
-    bars = (u64*)(base + 0x148);
-    {
-    s32 i = 0;
-    sh = 0;
-    for (; i < 4; ) {
-        bit = 1 << i;
-        mask = bit;
-        if (HudBitSet(lbl_8053AAF8[0x82], mask) == FALSE) {
-            this_[0x25d] &= ~mask;
-        } else if (HudBitSet(lbl_8053AED0[0xdd], mask) != FALSE && !(this_[0x25c] & mask)) {
-            this_[0x25c] |= mask;
-            this_[0x25d] |= mask;
-        } else if (lbl_8053AED0[0xdc] & 0x10) {
-            this_[0x25d] &= ~mask;
-        } else if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
-            this_[0x25d] &= ~mask;
-        }
-        if (lbl_8053AAF8[0x82] & mask) {
-            fn_804253E0(this_, i);
-            if ((lbl_8053AAF8[0x83] >> sh & 3U) == 1) {
-                if (fn_8023DE58(i) >= 8) {
-                    if (!(this_[0x258] & mask)) {
-                        this_[0x258] |= (u8)bit;
-                        GetHeart(*(u8**)(this_ + 0x18), *tv1)[0xb0] = 1;
-                        GetHeart(*(u8**)(this_ + 4), *on1)[0xb0] = 1;
-                        GetHeart(*(u8**)(this_ + 4), *off1)[0xb0] = 0;
-                    }
-                } else if (this_[0x258] & mask) {
-                    this_[0x258] &= ~mask;
-                    GetHeart(*(u8**)(this_ + 0x18), *tv1)[0xb0] = 0;
-                    GetHeart(*(u8**)(this_ + 4), *on1)[0xb0] = 0;
-                    GetHeart(*(u8**)(this_ + 4), *off1)[0xb0] = 1;
-                }
-            }
-            fn_80423DF0(this_, i);
-            if ((lbl_8053AAF8[0x83] >> sh & 3U) == 2) {
-                if (!(this_[0x25a] & mask)) {
-                    if (fn_8023BD70(i)) {
-                        this_[0x25a] |= (u8)bit;
-                        GetHeart(*(u8**)(this_ + 4), *on2)[0xb0] = 1;
-                    }
-                } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (this_[0x255] & mask)) {
-                    this_[0x25a] &= ~mask;
-                    GetHeart(*(u8**)(this_ + 4), *on2)[0xb0] = 0;
-                }
-            }
-            if (this_[0x255] & mask) {
-                u64* key;
-                s32 j;
-                s32 v = counts[0x42];
-                if (v > 0x180) {
-                    v = 0x180;
-                }
-                if (v < 0) {
-                    v = 0;
-                }
-                for (j = 0, key = bars; j < 4; j++) {
-                    if (v >= 0x60) {
-                        u8* pane = GetHeart(*(u8**)(this_ + 4), *key);
-                        ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), *key))
-                            ->resize(*(f32*)(this_ + 0xf4), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
-                        v -= 0x60;
-                    } else {
-                        u8* pane = GetHeart(*(u8**)(this_ + 4), *key);
-                        ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), *key))
-                            ->resize(*(f32*)(this_ + 0xf4) * ((f32)v / lbl_80543A68), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
-                        v = 0;
-                    }
-                    key++;
-                }
-            }
-            fn_80423248(this_, i);
-            fn_80423804(this_, i);
-        }
-        i++;
-        sh += 2;
-        tv1++;
-        on1++;
-        off1++;
-        on2++;
-        counts++;
-        bars += 4;
+    for (i = 0; i < 4; i++) {
+        HudUpdatePlayer(this_, i);
     }
 
-    }
     fn_80422824(this_);
-    {
-        s32 x;
-        s32 y;
-        s32 off;
-        u8* fp;
-        s32 k;
-        for (k = 0, fp = this_, off = 0; k < 4; ) {
-            fn_80424148(this_, k, 0);
-            if ((*(u8**)(lbl_8053AB10 + 0x20))[k + 0x148] != 0) {
-                x = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), *pos))->getBounds()->i.x;
-                y = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), *pos))->getBounds()->i.y;
-                u8* p = GetHeart(*(u8**)(this_ + 4), *pos);
-                f32 w = *(f32*)(p + 0x28) - *(f32*)(p + 0x20);
-                p = GetHeart(*(u8**)(this_ + 4), *pos);
-                f32 h = *(f32*)(p + 0x2c) - *(f32*)(p + 0x24);
-                u8* dst = *(u8**)(lbl_8053AB10 + 0x20) + off;
-                *(s32*)(dst + 0x1d0) = x;
-                *(s32*)(dst + 0x1d4) = y;
-                *(s32*)(dst + 0x1d8) = (s32)w;
-                *(s32*)(dst + 0x1dc) = (s32)h;
-                if (k == 0 || k == 2) {
-                    if (*(f32*)(fp + 0xf8) < lbl_80543A70) {
-                        *(f32*)(fp + 0xf8) = *(f32*)(fp + 0xf8) + lbl_80543A74;
-                    } else {
-                        *(f32*)(fp + 0xf8) = lbl_80543A78;
-                    }
-                } else {
-                    if (*(f32*)(fp + 0xf8) > lbl_80543A7C) {
-                        *(f32*)(fp + 0xf8) = *(f32*)(fp + 0xf8) - lbl_80543A74;
-                    } else {
-                        *(f32*)(fp + 0xf8) = lbl_80543A80;
-                    }
-                }
-            } else {
-                if (k == 0 || k == 2) {
-                    if (*(f32*)(fp + 0xf8) < lbl_80543A74) {
-                        *(f32*)(fp + 0xf8) = lbl_80543A40;
-                    } else {
-                        *(f32*)(fp + 0xf8) = *(f32*)(fp + 0xf8) - lbl_80543A74;
-                    }
-                } else {
-                    if (*(f32*)(fp + 0xf8) > lbl_80543A84) {
-                        *(f32*)(fp + 0xf8) = lbl_80543A40;
-                    } else {
-                        *(f32*)(fp + 0xf8) = *(f32*)(fp + 0xf8) + lbl_80543A74;
-                    }
-                }
-            }
-            k++;
-            pos++;
-            off += 0x10;
-            fp += 4;
-        }
+
+    for (s32 k = 0; k < 4; k++) {
+        HudUpdateWindow((HudAlphas*)this_, k);
     }
 
-    for (s32 n = 0; n < 4; n++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << n)) {
-            fn_8042215C(this_, n);
-            fn_80421D78(this_, n);
+    for (i = 0; i < 4; i++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+            fn_8042215C(this_, i);
+            fn_80421D78(this_, i);
         }
     }
-    for (s32 m = 0; m < 4; m++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << m)) {
-            fn_80421A34(this_, m, 0);
+    for (i = 0; i < 4; i++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+            fn_80421A34(this_, i, 0);
         }
     }
     fn_80441490(*(void**)(this_ + 0xf0));
@@ -1699,7 +1554,8 @@ extern "C" void fn_804257E4(void* obj) {
     this_[0x256] = 0;
     this_[0x257] = 0;
 }
-
+#pragma inline_max_total_size reset
+#pragma inline_max_size reset
 extern "C" void fn_80425F24(u8* this_) {
     fn_8013B490(lbl_8053AB10);
     (*(J2DScreen**)(this_ + 0x18))->draw(lbl_80543A40, lbl_80543A40, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
@@ -1899,11 +1755,7 @@ extern "C" void fn_804263A8(u8* this_) {
         hud->timer168[i] = 0;
         hud->timer178[i] = 0;
         hud->timer188[i] = 0;
-        hud->slide[i] = lbl_80543A40;
-        hud->alpha108[i] = lbl_80543A40;
-        hud->alpha118[i] = lbl_80543A40;
-        hud->alpha128[i] = lbl_80543A40;
-        hud->alpha138[i] = lbl_80543A40;
+        hud->alpha138[i] = hud->alpha128[i] = hud->alpha118[i] = hud->alpha108[i] = hud->slide[i] = lbl_80543A40;
         hud->lastSpot[i] = i;
         hud->spot[i] = 0xff;
         hud->blocked[i] = 0;
@@ -1924,17 +1776,15 @@ extern "C" void fn_804263A8(u8* this_) {
         }
     }
 
-    hud->dirty[0] = 0xf;
-    hud->dirty[1] = 0xf;
-    hud->dirty[2] = 0xf;
-    hud->flags[0] = 0;
-    hud->flags[1] = 0;
-    hud->flags[2] = 0;
-    hud->flags[3] = 0;
-    hud->last148[0] = -2;
-    hud->last148[1] = -2;
-    hud->last148[2] = -2;
-    hud->last148[3] = -2;
+    for (i = 0; i < 3; i++) {
+        hud->dirty[i] = 0xf;
+    }
+    for (i = 0; i < 4; i++) {
+        hud->flags[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        hud->last148[i] = -2;
+    }
 
     for (s32 j = 0; j < 4; j++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << j)) {
