@@ -1694,16 +1694,29 @@ struct HudPlayers {
 static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask) ? TRUE : FALSE; }
 static inline BOOL HudBitOn(u8 flags, u8 mask) { return (flags & mask) ? TRUE : FALSE; }
 
+// Marks whether a player's window is in use.
+static inline void HudUpdateActive(HudPlayers* hud, u8 mask) {
+    if (!HudBitOn(lbl_8053AAF8[0x82], mask)) {
+        hud->active &= ~mask;
+    } else if (HudBitOn(lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
+        hud->seen |= mask;
+        hud->active |= mask;
+    } else if (lbl_8053AED0[0xdc] & 0x10) {
+        hud->active &= ~mask;
+    } else if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
+        hud->active &= ~mask;
+    }
+}
+
 #pragma opt_propagation on
 extern "C" void fn_804263A8(u8* this_) {
     HudPlayers* hud = (HudPlayers*)this_;
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         u8 mask = 1 << i;
-        BOOL playing = HudTestBit(&lbl_8053AAF8[0x82], mask);
-        if (!playing) {
+        if (!HudBitOn(lbl_8053AAF8[0x82], mask)) {
             hud->active &= ~mask;
-        } else if (HudTestBit(&lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
+        } else if (HudBitOn(lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
             hud->seen |= mask;
             hud->active |= mask;
         } else if (lbl_8053AED0[0xdc] & 0x10) {
@@ -1738,7 +1751,7 @@ extern "C" void fn_804263A8(u8* this_) {
         hud->timer208[i] = 0;
     }
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             fn_80421A34(this_, i, 1);
         }
@@ -1756,7 +1769,7 @@ extern "C" void fn_804263A8(u8* this_) {
     hud->last148[2] = -2;
     hud->last148[3] = -2;
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i])[0xb0] = 0;
             GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[i])[0xb0] = 0;
@@ -1792,13 +1805,13 @@ extern "C" void fn_804263A8(u8* this_) {
         }
     }
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         u32 image = fn_804030C4(0x54494D47, lbl_804B145C[0]);
         ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i]))->changeTexture(image, 0);
         ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[i]))->changeTexture(image, 0);
     }
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             fn_80424148(this_, i, 1);
         }
