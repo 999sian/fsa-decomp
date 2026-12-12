@@ -557,6 +557,11 @@ static inline f32 projectionTangent(s16 angle)
     return __fabsf(t);
 }
 
+static inline bool boxContains(const JGeometry::TBox2<f32>& box, const JGeometry::TVec2<f32>& pt)
+{
+    return pt.x >= box.i.x && pt.y >= box.i.y && pt.x < box.f.x && pt.y < box.f.y ? true : false;
+}
+
 #pragma opt_dead_code off
 extern "C" void fn_801CBB98(const f32* box, const f32* pt, s16 ang, f32* out, f32 d)
 {
