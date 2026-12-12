@@ -238,13 +238,22 @@ static inline u8 tu801D3320_pick(u8* list, int n) {
     return list[fn_801CD664(n)];
 }
 
+static inline u8 tu801D3320_isFreeRef(const Vec3f& pos, s32 room) {
+    u8 ok = 1;
+    s32 r = room;
+    if (fn_801CCBD0(&pos, r) || fn_801CCB1C(&pos, r)) {
+        ok = 0;
+    }
+    return ok;
+}
+
 static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
     u8 best = 0;
     f32 bestD = -1.0f;
-    for (int i = 0; i < n; i++) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
+    for (int i = 0; i < n; i++, ids++) {
+        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), *ids)) {
             Vec3f p;
-            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
+            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), *ids));
             if (tu801D3320_isFreeT(&p, this_)) {
                 f32 dx = p.x - *(f32*)(this_ + 0xc);
                 f32 dy = p.y - *(f32*)(this_ + 0x10);
@@ -288,15 +297,15 @@ extern "C" void fn_801D3320(char* this_) {
     u8 ids[0x30];
     u8 ids2[0x30];
     if (*(u32*)(this_ + 0x230) & 0x2000000) {
-        u8 best = tu801D3320_findFarthest(this_, ids);
+        u8 n = tu801D3320_getRoomIds(this_, ids);
+        u8 best = tu801D3320_farthestOf(this_, ids, n);
         tu801D3320_setCurrent(this_, best);
         ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
         return;
     }
 
     u8 count = tu801D3320_collectFree(this_, ids2, free);
-    int cnt = count;
-    u8 sel = free[fn_801CD664(cnt)];
+    u8 sel = tu801D3320_pick(free, count);
     tu801D3320_setCurrent(this_, sel);
     ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
@@ -307,7 +316,7 @@ extern "C" void fn_801D3320(char* this_) {
     if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
         return;
     }
-    if (!tu801D3320_has(next, free, cnt)) {
+    if (!tu801D3320_contains(next, free, count)) {
         return;
     }
     Vec3f cur;
@@ -344,7 +353,7 @@ extern "C" void fn_801D3320(char* this_) {
         }
     }
     ((Vec3f*)(this_ + 0x32c))->add(d);
-    if (!tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), *(Vec3f*)(this_ + 0x32c)) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
+    if (!tu801D3320_isFreeT((Vec3f*)(this_ + 0x32c), this_) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
         if (b) {
             ((Vec3f*)(this_ + 0x32c))->set(cur);
             return;
