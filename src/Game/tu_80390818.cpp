@@ -187,12 +187,15 @@ static inline u8* Tu80390818_getActor(s32 id) {
 }
 
 static inline bool Tu80390818_isSharedMode() {
-    Tu80390818_Game* g = lbl_8053AAF8;
-    if (g->b7F) {
-        u8 r = (g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11);
+    s32 mode;
+    u8 r;
+    if (lbl_8053AAF8->b7F) {
+        mode = lbl_8053AAF8->mode;
+        r = (mode == 7 || mode == 8 || mode == 9 || mode == 0x16 || mode == 10 || mode == 11);
         return r != 0;
     } else {
-        u8 r = (g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12);
+        mode = lbl_8053AAF8->mode;
+        r = (mode == 7 || mode == 8 || mode == 9 || mode == 0x16 || mode == 10 || mode == 11 || mode == 12);
         return r != 0;
     }
 }
@@ -563,10 +566,11 @@ extern "C" void fn_803913E0(Tu80390818* t) {
         i++;
     } while (i < 4);
 }
-#pragma optimization_level 3
+#pragma optimization_level 4
 #pragma opt_strength_reduction on
-#pragma opt_lifetimes on
 extern "C" void fn_80391678(Tu80390818* t) {
+    s32 id;
+    s32 i;
     t->m08 = 0;
     t->m20 = 0;
     t->m24 = 0;
@@ -591,8 +595,6 @@ extern "C" void fn_80391678(Tu80390818* t) {
     if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
         lbl_8053AD78->mED = 0;
     }
-    s32 i;
-    s32 id;
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
@@ -606,7 +608,7 @@ extern "C" void fn_80391678(Tu80390818* t) {
         }
     }
 }
-#pragma opt_lifetimes reset
+#pragma optimization_level 3
 #pragma opt_strength_reduction off
 // ---- from src/Game/Dtor_lbl804AF490_80391974.cpp ----
 // fn_80391974 - actor@lbl_804AF490: destructor. Reinstalls the base
