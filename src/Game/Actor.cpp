@@ -3246,7 +3246,7 @@ public:
     virtual u32 v4(u32 fourcc, void* p);
 };
 
-extern "C" void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7) {
+extern "C" void fn_801F06F0(Actor* __restrict a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7) {
     if (static_cast<s32>(a->field_04) > 8) {
         return;
     }
@@ -3255,21 +3255,19 @@ extern "C" void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* 
                         (u32)p3, (u8*)0);
     }
 
-    s32 active;
     UnkDrawRec local;
-    *reinterpret_cast<u32*>(&local.field_10) = 0xFFFFFFFF;
-    *reinterpret_cast<u32*>(&local.field_14) = 0xFFFFFFFF;
+    *reinterpret_cast<u32*>(&local.field_10) = -1;
+    *reinterpret_cast<u32*>(&local.field_14) = -1;
     for (u8 i = 0; i < 0x10; i++) {
         local.field_00[i] = i;
     }
-    active = (s32)a->field_D8;
+    *reinterpret_cast<u32*>(&local.field_10) = -1;
     *reinterpret_cast<u32*>(&local.field_14) = 0;
-    *reinterpret_cast<u32*>(&local.field_10) = 0xFFFFFFFF;
     local.field_18 = 0;
     local.field_1C = 0;
     local.field_1D = 0;
-    local.field_1F = 1;
     local.field_1E = 0;
+    local.field_1F = 1;
     local.field_20 = 1;
     local.field_21 = 0;
     local.field_22 = 0;
@@ -3285,7 +3283,7 @@ extern "C" void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* 
     local.field_34 = 0;
     local.field_38 = 2;
 
-    if (active > 0) {
+    if (static_cast<s32>(a->field_D8) > 0) {
         if (p4 != 0) {
             local = *reinterpret_cast<const UnkDrawRec*>(p4);
         }
