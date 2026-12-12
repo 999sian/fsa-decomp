@@ -2282,6 +2282,10 @@ static inline void clearStageFlags() {
     }
 }
 
+static inline void setRoomPlane(u8* p, int room, u8 value) {
+    p[room + 0x131DF] = value;
+}
+
 // Forgets the carried items and who holds them.
 static inline void clearStageOwners() {
     for (int i = 0; i < 8; i++) {
