@@ -136,6 +136,10 @@ static inline f32 gnmaSinShort(s16 angle) {
 static inline f32 gnmaCosShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3) + 4);
 }
+// Moves the actor along y.
+static inline void gnmaAddY(char* p, f32 dy) {
+    *(f32*)(p + 0x10) += dy;
+}
 // Starts walking in the direction at +0x260; fewer bodies left means faster.
 static inline void gnmaStartWalk(char* p) {
     *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
@@ -218,7 +222,7 @@ extern "C" void fn_801AAF44(char* p) {
         // fall through
     case 8:
         *(s32*)(p + 0x234) = 0;
-        *(s32*)(p + 0x23c) = (s32)(lbl_8053E780 * (gnmaRand12() - lbl_8053E754)) + 200;
+        *(s32*)(p + 0x23c) = gnmaRandWalkTime();
         *(s32*)(p + 0x244) = 0;
         gnmaStartWalk(p);
         *(s32*)(p + 0x238) = (s32)(lbl_8053E78C - lbl_8053E790 * (f32)(3 - *(s32*)(p + 0x258)));
@@ -234,9 +238,9 @@ extern "C" void fn_801AAF44(char* p) {
             keepx = *(f32*)(p + 0xc);
             keepy = *(f32*)(p + 0x10);
             keepz = *(f32*)(p + 0x14);
-            *(f32*)(p + 0x10) += lbl_8053E794;
             s32 n = 1;
             u16 angle = 0;
+            *(f32*)(p + 0x10) += lbl_8053E794;
             fn_801EEC98(p, *(void**)(p + 0x198), &angle, 0, 0, 0, 0, 4);
             if (*(s32*)(p + 0x258) == 1) {
                 n = 3;
@@ -248,8 +252,9 @@ extern "C" void fn_801AAF44(char* p) {
                     char* rock = (char*)fn_801F666C(fn_801F856C(), id);
                     if (rock != 0) {
                         JGeometry::TVec3f velocity;
-                        velocity.x = lbl_8053E798 * JMASSin(angle);
-                        velocity.y = lbl_8053E798 * JMASCos(angle);
+                        const std::pair<f32, f32>* sinCos = &JMath::sincosTable_.mTable[(u16)(s16)angle >> 5];
+                        velocity.x = lbl_8053E798 * sinCos->first;
+                        velocity.y = lbl_8053E798 * sinCos->second;
                         velocity.z = lbl_8053E744;
                         *(JGeometry::TVec3f*)(rock + 0x3c) = velocity;
                         *(s32*)(rock + 0x98) = ClassifyBamAngleToQuadrant(angle);
