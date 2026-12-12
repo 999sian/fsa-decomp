@@ -58,7 +58,28 @@ extern "C" void fn_801EB00C(char* __restrict p, JGeometry::TVec3<f32>* __restric
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
 
-    calcPush(p, a, &dir);
+    f32 limit = *(f32*)(p + 0x14);
+    f32 z = a->z;
+    dir.set(0.0f, 0.0f, 0.0f);
+    if (z <= limit) {
+        f32 d = JMAFastSqrt(pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)));
+        if (d <= *(f32*)(p + 0x18)) {
+            f32 t = 0.0f;
+            if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
+                t = (d - *(f32*)(p + 0x18)) * (1.0f / (*(f32*)(p + 0x1c) - *(f32*)(p + 0x18)));
+            }
+            if (t > 1.0f) {
+                t = 1.0f;
+            } else if (t < 0.0f) {
+                t = 0.0f;
+            }
+            t = t * (*(f32*)(p + 0x24) - *(f32*)(p + 0x20)) + *(f32*)(p + 0x20);
+            dir.sub(*(JGeometry::TVec3<f32>*)p, *a);
+            dir.z = 0.0f;
+            dir.normalize();
+            dir.scale(pushMin(d, t));
+        }
+    }
     fn_801EB1F4(p, a, &b);
     out->set(dir);
     *out += b;
@@ -134,15 +155,15 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     void** slot;
     u8 flag;
     s32 i;
-    f32 vx;
-    f32 vy;
+    f32 cx;
+    f32 cy;
 
-    vx = a->x;
-    vy = a->y;
-    *(f32*)(p + 0x0) = vx;
-    f32 pz = a->z;
-    *(f32*)(p + 0x4) = vy;
-    *(f32*)(p + 0x8) = pz;
+    cx = a->x;
+    cy = a->y;
+    *(f32*)(p + 0x0) = cx;
+    cx = a->z;
+    *(f32*)(p + 0x4) = cy;
+    *(f32*)(p + 0x8) = cx;
     *(s16*)(p + 0x5e) += 0x16a;
 
     if (*(f32*)(p + 0x54) != *(f32*)(p + 0x58)) {
@@ -162,18 +183,16 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     x = a->x;
     slot = (void**)p;
     for (i = 0, off = 0; i < 7; i++, off += 0x1f70, slot++) {
+        JGeometry::TVec3<f32> v;
         s16 ang = -(s16)(*(s16*)(p + 0x5e) + off);
         f32 c;
         f32 s = JMASSin(ang);
         c = JMASCos(ang);
-        JGeometry::TVec3<f32> v;
-        vx = rx * c - ry * s;
-        vy = rx * s + ry * c;
-        vx = x + vx;
-        vy = y + vy;
-        v.x = vx;
-        v.y = vy;
+        f32 vy = y + (rx * s + ry * c);
+        f32 vx = x + (rx * c - ry * s);
         v.z = z;
+        v.y = vy;
+        v.x = vx;
 
         if (slot[13] != 0) {
             if (del) {
