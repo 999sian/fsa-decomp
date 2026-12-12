@@ -104,6 +104,19 @@ extern "C" void fn_8036CE58(Actor* this_) {
 }
 
 
+struct Psw2 : Actor {
+    char* getMember(int i) { return (char*)fn_801F666C(fn_801F856C(), ((s32*)((char*)this + 0x234))[i]); }
+    bool isGroupReady() {
+        if ((field_90 >> 4) & 3) return false;
+        for (int i = 0; i < 3; i++) {
+            if (*(f32*)(getMember(i) + 0x254) < 8.0f) return false;
+        }
+        for (int i = 0; i < 3; i++) {
+            *(u8*)(getMember(i) + 0x250) = 1;
+        }
+        return true;
+    }
+};
 inline void psw2ActivateGroup(Actor* p) {
     s32 i;
     char* member;
@@ -214,52 +227,48 @@ extern "C" s32 Actor_CreateByID(void* reg, s32 type, s32 parent, Vec* pos, u32 f
 extern "C" void fn_8036D3D8(Actor* this_) {
     u8* p = (u8*)this_;
     s32 i;
+    u32 h;
 
     if (((*(u32*)(p + 0x90) >> 4) & 3) == 0) {
-        f32 cd;
-        f32 cf;
-        cd = lbl_80542CD8;
-        cf = lbl_80542CF4;
+        f32 cf = lbl_80542CF4;
         for (i = 0; i < 3; i++) {
-            Vec pos;
-            Vec off;
-            u32 flags;
-
-            off.x = cf * (f32)(i + 1);
-            off.y = cd;
-            off.z = cd;
-            pos.x = *(f32*)(p + 0xC) + off.x;
-            pos.y = *(f32*)(p + 0x10) + off.y;
-            pos.z = *(f32*)(p + 0x14) + off.z;
-            flags = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
-            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(fn_801F856C(), 0x50535732, *(s32*)(p + 4), &pos, flags, -1, -1);
-            if (*(s32*)(p + 0x234 + i * 4) >= 0) {
-                *(s32*)((u8*)fn_801F666C(fn_801F856C(), *(s32*)(p + 0x234 + i * 4)) + 0x230) = *(s32*)(p + 0x198);
+            JGeometry::TVec3f pos;
+            *(s32*)(p + 0x234 + i * 4) = -1;
+            h = (*(u32*)(p + 0x90) & 0xF800000F) | ((i + 1) << 4);
+            JGeometry::TVec3f off(cf * (f32)(i + 1), 0.0f, 0.0f);
+            JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)(p + 0xC));
+            tmp += off;
+            pos = tmp;
+            *(s32*)(p + 0x234 + i * 4) = Actor_CreateByID(fn_801F856C(), 0x50535732, *(s32*)(p + 4), &pos, h, -1, -1);
+            h = *(s32*)(p + 0x234 + i * 4);
+            if ((s32)h >= 0) {
+                u8* o = (u8*)fn_801F666C(fn_801F856C(), h);
+                *(s32*)(o + 0x230) = *(s32*)(p + 0x198);
             } else {
-                this_->detach();
+                ((Actor*)p)->detach();
             }
         }
     }
 
-    *(f32*)(p + 0x60) = lbl_80542D04;
-    *(f32*)(p + 0x64) = lbl_80542D04;
-    *(f32*)(p + 0x68) = lbl_80542CE0;
-    *(f32*)(p + 0x6c) = lbl_80542CE0;
-    *(f32*)(p + 0x80) = lbl_80542CD8;
-    *(f32*)(p + 0x84) = lbl_80542CD8;
-    *(f32*)(p + 0x88) = lbl_80542CD8;
-    *(f32*)(p + 0x8c) = lbl_80542CD8;
+    *(f32*)(p + 0x60) = -8.0f;
+    *(f32*)(p + 0x64) = -8.0f;
+    *(f32*)(p + 0x68) = 8.0f;
+    *(f32*)(p + 0x6c) = 8.0f;
+    *(f32*)(p + 0x80) = 0.0f;
+    *(f32*)(p + 0x84) = 0.0f;
+    *(f32*)(p + 0x88) = 0.0f;
+    *(f32*)(p + 0x8c) = 0.0f;
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0x24c) = 0;
-    *(u8*)(p + 0x250) = this_->v11();
+    *(u8*)(p + 0x250) = ((Actor*)p)->v11();
     if (*(u8*)(p + 0x250) != 0) {
-        *(f32*)(p + 0x254) = lbl_80542CE0;
+        *(f32*)(p + 0x254) = 8.0f;
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28) + *(f32*)(p + 0x254);
     } else {
         *(f32*)(p + 0x254) = lbl_80542CD8;
-        *(f32*)(p + 0x3c) = lbl_80542CD8;
-        *(f32*)(p + 0x40) = lbl_80542CD8;
-        *(f32*)(p + 0x44) = lbl_80542CD8;
+        *(f32*)(p + 0x3c) = 0.0f;
+        *(f32*)(p + 0x40) = 0.0f;
+        *(f32*)(p + 0x44) = 0.0f;
         *(s32*)(p + 0x258) = 0;
         *(s32*)(p + 0x25c) = -1;
         *(s32*)(p + 0x260) = 0;
