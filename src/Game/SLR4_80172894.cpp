@@ -945,27 +945,28 @@ extern "C" void fn_80174B44(void* this_) {
     }
 }
 
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_80175024(void* this_) {
     char* p = (char*)this_;
+    void* obj;
+    s32 a;
+    s32 id;
     if ((s32)(*(u32*)(p + 0x90) & 0xff) != 6) {
-        void* obj;
-        register s32 idx = *(s32*)(p + 0x238);
-        if (idx >= 0) {
-            obj = slr4FindActor(idx);
+        id = *(s32*)(p + 0x238);
+        if (id >= 0) {
+            obj = slr4FindActor(id);
             if (obj == 0) {
-                s32 a = 7;
-                int room;
-                int currentRoom = *(s32*)(p + 0x4);
-                room = currentRoom;
+                a = 7;
+                s32 currentRoom = *(s32*)(p + 0x4);
+                id = currentRoom;
                 if (currentRoom >= 8) {
                     a = 8;
-                    room = 0;
+                    id = 0;
                 }
-                *(s32*)(p + 0x238) = Actor_CreateByID(fn_801F856C(), 0x534c5234, room, p + 0xc, a, -1, -1);
-                idx = *(s32*)(p + 0x238);
-                if (idx >= 0) {
-                    obj = slr4FindActor(idx);
+                *(s32*)(p + 0x238) = Actor_CreateByID(fn_801F856C(), 0x534c5234, id, p + 0xc, a, -1, -1);
+                id = *(s32*)(p + 0x238);
+                if (id >= 0) {
+                    obj = slr4FindActor(id);
                     if (obj != 0) {
                         *(s32*)((char*)obj + 0x114) = *(s32*)(p + 0x114);
                         *(s32*)((char*)obj + 0x238) = *(s32*)(p + 0x198);
@@ -979,18 +980,8 @@ extern "C" void fn_80175024(void* this_) {
                         if (*(f32*)(p + 0x3c) < lbl_8053DB48 && *(f32*)(p + 0x40) < lbl_8053DB48) {
                             *(s16*)((char*)obj + 0x94) = 0;
                             if (*(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1) {
-                                register const Box4* table = lbl_804A0A58;
-                                s32 index = *(s32*)(p + 0x98);
-                                f32 a, b, c, d;
-                                a = table[index].a;
-                                const Box4* src = &table[index];
-                                d = src->d;
-                                c = src->c;
-                                b = src->b;
-                                *(f32*)(p + 0x60) = a;
-                                *(f32*)(p + 0x64) = b;
-                                *(f32*)(p + 0x68) = c;
-                                *(f32*)(p + 0x6c) = d;
+                                s32 dir = *(s32*)(p + 0x98);
+                                ((JGeometry::TBox2f*)(p + 0x60))->set(lbl_804A0A58[dir].a, lbl_804A0A58[dir].b, lbl_804A0A58[dir].c, lbl_804A0A58[dir].d);
                             }
                             fn_801F2B7C(p, -100, -1, 1);
                         } else {
@@ -1016,10 +1007,10 @@ extern "C" void fn_80175024(void* this_) {
                             v.y = *(f32*)(p + 0x10);
                             v.z = *(f32*)(p + 0x14);
                         } else {
-                            s32 room = *(s32*)((char*)obj + 0x4);
+                            id = *(s32*)((char*)obj + 0x4);
                             char* base = (char*)fn_802D6A9C();
                             Box4* src;
-                            if (room < 8) {
+                            if (id < 8) {
                                 src = (Box4*)(base + 0xcc);
                             } else {
                                 src = (Box4*)(base + 0xdc);
@@ -1043,7 +1034,6 @@ extern "C" void fn_80175024(void* this_) {
         }
     }
 }
-#pragma opt_common_subs reset
 extern "C" void fn_801752D8(void* this_) {
     struct L {
         static inline BOOL isRoom(s32 room) { return room == fn_8023DE58(0); }
