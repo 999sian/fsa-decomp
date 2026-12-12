@@ -3173,7 +3173,6 @@ void fn_8024B298(char* p, s32 idx, void* out) { fn_8026942C(PTR(p, 0xbf0), idx, 
 s32 fn_8024B2BC(char* p) { return fn_8026947C(PTR(p, 0xbf0)); }
 
 inline s32 getLinkedPlayer(const char* p) { return S32(p, 0xd60); }
-inline BOOL isLinkedPlayer(s32 linked, s32 i) { return linked == fn_8022F3DC(i); }
 inline void countIfLinkedTo(const char* p, s32 i, s32& c) {
     s32 linked = getLinkedPlayer(p);
     if (linked >= 0) {
