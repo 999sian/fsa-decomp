@@ -21,24 +21,6 @@ struct DgtlObj {
     JPABaseEmitter* eff[2];
 };
 
-static inline void dgtlFillTimers(char* p, s32 value) {
-    for (int i = 0; i < 9; ++i) {
-        ((s32*)(p + 0x234))[i] = value;
-    }
-}
-
-static inline void dgtlStopBodyEffects(DgtlObj* obj) {
-    JPABaseEmitter* emitter;
-    s32 i;
-    for (i = 0; i < 10; ++i) {
-        emitter = obj->bodyEff[i];
-        if (emitter) {
-            emitter->becomeInvalidEmitter();
-            obj->bodyEff[i] = 0;
-        }
-    }
-}
-
 struct TWEVParam {
     u8 buf[16];
     s32 a;
