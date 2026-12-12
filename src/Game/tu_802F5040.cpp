@@ -2730,7 +2730,6 @@ static inline void SpriteMatrixScale802F(MtxPtr m, f32 s) {
 extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
     u8* p;
     s32 i;
-    f32 s;
     f32 ratio;
     MtxPtr orig;
     Mtx m;
@@ -2751,12 +2750,8 @@ extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
             if (1.0f != *(f32*)(p + 0x23a0)) {
                 const void* __restrict src = *(MtxPtr*)(p + 0x23d8);
                 orig = (MtxPtr)src;
-                s = SpriteFadeScale802F(*(f32*)(p + 0x23a0), ratio);
-                JMath::gekko_ps_copy12(m, src);
-                m[0][0] *= s; m[1][0] *= s; m[2][0] *= s;
-                m[0][1] *= s; m[1][1] *= s; m[2][1] *= s;
-                m[0][2] *= s; m[1][2] *= s; m[2][2] *= s;
-                m[0][3] *= s; m[1][3] *= s; m[2][3] *= s;
+                SpriteMatrixSet802F(m, src);
+                SpriteMatrixScale802F(m, SpriteFadeScale802F(*(f32*)(p + 0x23a0), ratio));
                 *(MtxPtr*)(p + 0x23d8) = m;
             }
             if (*(u32*)(p + 0x23b0) != 0) {
