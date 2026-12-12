@@ -406,6 +406,16 @@ static inline void MenuSetRupyNum8044(u8* self, s32 value) {
     }
 }
 extern "C" u8* fn_802D6A9C(void);
+// Whether bit `i` of the flags at 0x131f8 is set.
+static inline bool MenuHasItem8044(s32 i) {
+    return (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
+}
+
+// Whether bit `i` of the flags at 0x131f7 is set.
+static inline bool MenuHasJewel8044(s32 i) {
+    return (fn_802D6A9C()[0x131f7] & (u8)(1 << i)) != 0;
+}
+
 // How many of the eight flags at 0x131f8 are set.
 static inline s32 MenuCountItems8044() {
     s32 count = 0;
@@ -430,36 +440,25 @@ extern "C" s32 fn_80237060(s32);
 extern "C" u8 fn_802DE814(void);
 extern f32 lbl_80543E08;
 extern "C" void fn_8044D894(u8* self) {
-    s32 count;
-    const u64* window;
-    const u64* picture;
     s32 sel;
 
-    picture = sMenuPictureTags;
-    window = sMenuWindowTags;
-    for (int i = 0; i < 3; i++, picture++, window++) {
+    for (int i = 0; i < 3; i++) {
         if (i == *(s16*)(self + 0xf8)) {
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*picture))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
-            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
+            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sMenuPictureTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
+            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
             J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x164);
-            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window), color);
-            (*(J2DPane**)(self + 4))->search(*window)->setAlpha(255);
+            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]), color);
+            (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(255);
         } else {
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*picture))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
-            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
+            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sMenuPictureTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
+            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
             J2DWindow::TContentsColor color = *(J2DWindow::TContentsColor*)(self + 0x174);
-            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window), color);
-            (*(J2DPane**)(self + 4))->search(*window)->setAlpha(200);
+            MenuSetContentsColor8044((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]), color);
+            (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(200);
         }
     }
 
-    count = 0;
-    for (int i = 0; i < 8; i++) {
-        bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
-        if (set) {
-            count++;
-        }
-    }
+    s32 count = MenuCountItems8044();
 
     if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x87] & 1) {
         s32 tens;
@@ -731,11 +730,11 @@ extern "C" void fn_8044D894(u8* self) {
         *(f32*)(*(u8**)(self + 0xd0) + 8) = 1.0f;
         (*(J2DPane**)(self + 4))->search('Pswbli')->setAlpha(30);
     } else {
-        s32 rest = 2000 - *(s32*)(self + 0x11c);
-        if (rest < 0) {
-            rest = 0;
+        sel = 2000 - *(s32*)(self + 0x11c);
+        if (sel < 0) {
+            sel = 0;
         }
-        MenuSetRupyNum8044(self, rest);
+        MenuSetRupyNum8044(self, sel);
         (*(J2DPane**)(*(u8**)(self + 0x24) + 4))->hide();
         if (fn_802DE814()) {
             (*(J2DPane**)(*(u8**)(self + 0x34) + 4))->hide();
