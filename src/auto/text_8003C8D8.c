@@ -66,7 +66,7 @@ static inline void JAIAudienceSub_ct(char* p) {
     fn_8003C8D8(p);
 }
 
-extern "C" void fn_8003C984(char* p) {
+extern "C" void __ct__18FsaAudienceSettingFv(char* p) {
     *(void**)p = __vt__11JAIAudience;
     *(void**)p = lbl_80495450;
     *(f32*)(p + 0x4) = lbl_8053B2B0;
