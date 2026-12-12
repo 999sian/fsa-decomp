@@ -1465,8 +1465,8 @@ static inline u8 enemyHitByFlame(char* p) {
             fn_801F3128(flame, &v.x);
             v -= *(JGeometry::TVec3<f32>*)(flame + 0x3c);
             hit = fn_801F37AC(p, *(u32*)(flame + 0x118), &v, 0, *(u32*)(flame + 0x168), *(u32*)(flame + 0x110));
-            if (hit) *(u8*)(flame + 0x164) = 1;
         }
+        if (hit) *(u8*)(flame + 0x164) = 1;
     }
     return hit;
 }
@@ -1477,16 +1477,12 @@ extern "C" void fn_80332A60(char* this_) {
     extern float lbl_80541F14, lbl_80541F18, lbl_80541EE8;
     s32 kind;
     char* p=this_;
-    u8 hit;
-    char* a;
-    s32 idx;
     JGeometry::TVec2<f32> offset;
     JGeometry::TBox2<f32> box;
     if (fn_801F3D94(p,1)==0 && *(s32*)(p+0x284)<=0 && *(u8*)(p+0xc4)==0) {
     *(u32*)(p+0xb0)=0x41302;
     if (*(s32*)(p+0x268)>0) {
         kind=0;
-        hit=0;
         box.i.x=*(f32*)(p+0x60);
         box.i.y=*(f32*)(p+0x64);
         box.f.x=*(f32*)(p+0x68);
@@ -1495,29 +1491,7 @@ extern "C" void fn_80332A60(char* this_) {
         offset.y=*(f32*)(p+0x10);
         box.addPos(offset);
 
-        idx=fn_801F82CC(fn_801F856C(),p,*(u8*)(p+0x195),lbl_80541F28);
-        u8 result;
-        if(idx>=0 && idx!=*(s32*)(p+0x198)) {
-            a=(char*)fn_801F666C(fn_801F856C(),idx);
-            result=0;
-            if(a!=0) goto flameTarget;
-            goto resultCheck;
-flameTarget:
-            {
-                if(*(u32*)(a+0x1a0)=='FLME') result=1;
-                if(result) {
-                    JGeometry::TVec3<f32> v;
-                    v.zero();
-                    fn_801F3128(a,&v.x);
-                    v -= *(JGeometry::TVec3<f32>*)(a+0x3c);
-                    hit=fn_801F37AC(p,*(u32*)(a+0x118),&v,0,*(u32*)(a+0x168),*(u32*)(a+0x110));
-                    if(hit) *(u8*)(a+0x164)=1;
-                }
-            }
-        }
-        result=hit;
-resultCheck:
-        if((u8)result) kind=2;
+        if(enemyHitByFlame(p)) kind=2;
         else if ((u8)fn_801F2DB4(p,'NULL','FLME',0) || fn_801F2FAC(p) ||
                  fn_801A4D1C(*(s32*)(p+0x198),&box,&offset)!=0 ||
                  fn_801A6108(*(s32*)(p+0x198),&box,&offset)!=0 ||
