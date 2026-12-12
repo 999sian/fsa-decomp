@@ -192,6 +192,15 @@ extern "C" void fn_80391F58(void* this_) {
 
 #pragma dont_inline reset
 
+// Draws digit n in the player's colour.
+static inline void screScoreDigit(u8* p, int n, const JGeometry::TVec3f& pos, f32 alpha) {
+    if (*(s32*)(p + 4) < 8) {
+        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+        u8 r = lbl_80543170[*(s32*)(p + 0x238)];
+        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+        screRupy(n, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
+    }
+}
 #pragma opt_propagation on
 #pragma opt_common_subs off
 extern "C" void fn_80393228(void* this_) {
