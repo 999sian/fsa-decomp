@@ -116,9 +116,13 @@ static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f&
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
     f32 x, y;
-    JGeometry::TBox2f b = *(const JGeometry::TBox2f*)box;
+    f32 y1, x1, y0, x0;
+    x0 = box[0];
+    y0 = box[1];
+    x1 = box[2];
+    y1 = box[3];
     bool ret = false;
-    if ((x = v.x) >= b.i.x && (y = v.y) >= b.i.y && x < b.f.x && y < b.f.y) {
+    if ((x = v.x) >= x0 && (y = v.y) >= y0 && x < x1 && y < y1) {
         ret = true;
     }
     return ret;
