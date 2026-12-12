@@ -103,7 +103,7 @@ extern "C" void fn_80443D5C(u8* p) {
     }
 }
 
-extern "C" void fn_80443DAC(u8* this_) {
+extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
     s32 i;
     if (fn_80309C4C(lbl_8053AD30, 4, -1) != 0) {
         if (this_[0x4c] == 0) {
