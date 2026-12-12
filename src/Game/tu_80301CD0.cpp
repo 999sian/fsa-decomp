@@ -1406,30 +1406,33 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id) {
 }
 
 extern "C" void fn_80304D64(s32 unused = 0) {
-    Elem28_80301CD0 (*b)[40] = lbl_80505438;
-    Elem28_80301CD0 (*a)[16] = lbl_80504A38;
+    Elem28_80301CD0* e;
     for (s32 i = 0; i < 4; i++) {
+        e = lbl_80504A38[i];
         for (int j = 0; j < 16; j++) {
-            if (a[i][j].f25 == 1) {
-                a[i][j].f24 = 0;
-                a[i][j].f25 = 0;
-                a[i][j].f4 = -1;
-            } else if (a[i][j].f24 == 1 && a[i][j].f0 < 5) {
-                a[i][j].f0++;
+            if (e->f25 == 1) {
+                e->f24 = 0;
+                e->f25 = 0;
+                e->f4 = -1;
+            } else if (e->f24 == 1 && e->f0 < 5) {
+                e->f0++;
             }
+            e++;
         }
+        e = lbl_80505438[i];
         for (int j = 0; j < 40; j++) {
-            if (b[i][j].f25 == 1 && b[i][j].f0 == 0) {
-                b[i][j].f24 = 0;
-                b[i][j].f25 = 0;
-                b[i][j].f4 = -1;
-                b[i][j].fc = -1;
-            } else if (b[i][j].f25 == 1) {
-                b[i][j].fc = -1;
-                b[i][j].f0 = 0;
-            } else if (b[i][j].f24 == 1 && b[i][j].f0 < 5) {
-                b[i][j].f0++;
+            if (e->f25 == 1 && e->f0 == 0) {
+                e->f24 = 0;
+                e->f25 = 0;
+                e->f4 = -1;
+                e->fc = -1;
+            } else if (e->f25 == 1) {
+                e->fc = -1;
+                e->f0 = 0;
+            } else if (e->f24 == 1 && e->f0 < 5) {
+                e->f0++;
             }
+            e++;
         }
     }
 }
