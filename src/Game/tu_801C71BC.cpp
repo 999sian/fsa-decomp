@@ -819,57 +819,6 @@ extern "C" void fn_801C8BC4(char* this_, u8 param_2) {
     }
 }
 
-static inline void getSlotNeighbours(char* this_, u8* prev, u8* cur, u8* next) {
-    u32 c;
-    u32 b;
-    u32 a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-    b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    if (a < s[2]) s[3] = a;
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-    c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    if ((u8)(s8)a < s[2]) s[3] = a;
-    if (prev) *prev = c;
-    if (cur) *cur = a;
-    if (next) *next = b;
-}
-
-static inline u8 tndrCheckTurnBack(char* this_) {
-    u32 c;
-    u8 done = 0;
-    u32 b;
-    u32 a;
-    u8 prev;
-    u8 cur;
-    u8 next;
-    a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-    b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    if (a < s[2]) s[3] = a;
-    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-    c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-    s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-    if ((u8)(s8)a < s[2]) s[3] = a;
-    if (&prev != 0) prev = c;
-    if (&cur != 0) cur = a;
-    if (&next != 0) next = b;
-    if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, prev) ||
-        fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, next)) {
-        *(s32*)(this_ + 0x2a8) = 0;
-        *(u32*)(this_ + 0x230) &= 0xfffdefff;
-        *(u32*)(this_ + 0x230) |= 0x400000;
-        const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-        *(f32*)(this_ + 0x32c) = pos.x;
-        *(f32*)(this_ + 0x330) = pos.y;
-        *(f32*)(this_ + 0x334) = pos.z;
-        done = 1;
-    }
-    return done;
-}
-
 static inline void tndrStopAtRail(char* this_) {
     *(s32*)(this_ + 0x2a8) = 0;
     *(u32*)(this_ + 0x230) &= 0xfffdefff;
