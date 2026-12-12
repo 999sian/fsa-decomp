@@ -2700,7 +2700,7 @@ extern "C" void fn_803EC804(u8* p) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_803ECC64(u8* self) {
-    u8* base=lbl_80477970;
+    u8* base=(u8*)lbl_80477970;
     s32 j;
     s32 i;
     f32 t;
