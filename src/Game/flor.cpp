@@ -242,19 +242,6 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(this_ + 0x6c) = y1;
 }
 
-static inline void florSetGrabBox(char* this_, u8 holding) {
-    if (!holding) {
-        *(f32*)(this_ + 0x60) = lbl_8053FA68;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA6C;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
-    } else {
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-    }
-}
 
 static inline u8 florTryGrab(char* this_) {
     u8 grabbed = FALSE;
