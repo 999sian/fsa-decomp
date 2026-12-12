@@ -411,13 +411,18 @@ static inline bool t84PlayerNear(char* p) {
     return i < 4;
 }
 
+static inline s32 t84SpawnCount() {
+    s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
+    s32 n = 10;
+    if (remaining < 10) {
+        n = remaining;
+    }
+    return n;
+}
+
 static inline void t84SpawnIchl(char* p) {
     if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
-        s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
-        s32 n = 10;
-        if (remaining < 10) {
-            n = remaining;
-        }
+        s32 n = t84SpawnCount();
         if (n > 0) {
             JGeometry::TVec3<f32> pos(F(p, 0xc), lbl_8053F1F8 + F(p, 0x10), F(p, 0x14));
             for (s32 i = 0; i < n; i++) {
@@ -434,12 +439,7 @@ extern "C" void fn_801D8B28(char* p) {
     switch(I(p,0x248)) {
     case 0:
         if(fn_801CD228((void*)I(p,4))) {
-            s32 i;
-            for(i=0;i<4;i++) {
-                if(JGeometry::TUtilf::abs(fn_8023E724(i)->x-F(p,0xc))<=lbl_8053F1F4) break;
-                if(JGeometry::TUtilf::abs(fn_8023E724(i)->y-F(p,0x10))<=lbl_8053F1F4) break;
-            }
-            if(i<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
+            if(t84PlayerNear(p) && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
         }
         break;
     case 1:
