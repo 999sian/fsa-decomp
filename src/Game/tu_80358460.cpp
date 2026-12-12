@@ -221,6 +221,12 @@ static inline f32 signedSquare(f32 angle) {
 static inline bool isOpposite(s8 a, s8 b) {
     return b * a < 0;
 }
+static inline s8 panelSide(u8* self, s32 i) {
+    return self[0x246 + i];
+}
+static inline s8 panelContact(u8* self, s32 i) {
+    return self[0x24a + i];
+}
 // Push every player standing on the panel along its slope.
 static inline void pushPlayersAlongSlope(u8* self) {
     for (s32 i = 0; i < 4; i++) {
