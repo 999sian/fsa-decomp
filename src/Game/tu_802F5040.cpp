@@ -1440,6 +1440,22 @@ extern "C" void fn_802F91AC(void* self, f32* __restrict p, u8* o, u8* out, f32 f
     } else fn_8013B3F0(lbl_8053AB10);
 }
 
+// Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
+static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
+    for (s32 i = 0; (u32)i < len; i += 2) {
+        u16 v = (src[i] << 8) | src[i + 1];
+        if (v & 0x8000) {
+            u8 a = Tu802F93F4_c5((v >> 10) & 31);
+            u8 b = Tu802F93F4_c5((v >> 5) & 31);
+            u8 c = Tu802F93F4_c5(v & 31);
+            if (swap) v = 0x8000 | (c << 10) | (a << 5) | b;
+            else v = 0x8000 | (a << 10) | (b << 5) | c;
+        }
+        dst[i] = v >> 8;
+        dst[i + 1] = v;
+    }
+    DCFlushRange(dst, len);
+}
 #pragma opt_lifetimes off
 #pragma opt_common_subs on
 #pragma opt_propagation off
