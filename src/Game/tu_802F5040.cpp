@@ -1509,18 +1509,23 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
 #pragma opt_propagation on
 #pragma opt_lifetimes on
 // 4bpp tiles: the GBA stores the left pixel in the low nibble, GX in the high one.
+static inline u8 SwapNibble802F(u8 v) {
+    return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+}
 static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
-        u8 v = src[i];
-        dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+        dst[i] = SwapNibble802F(src[i]);
     }
     DCFlushRange(dst, len);
 }
+// Unpacked size of a resource that may be Yaz0/Yay0 compressed.
+static inline s32 ResourceSize802F(const u8* src) {
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        return (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+    }
+    return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+}
 extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
-    s32 index;
-    u8* out;
-    index = idx;
-    out = dst;
     s32 len;
     const u8* base;
     if (size == 0) {
@@ -1533,17 +1538,13 @@ extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u
         if (r < 0) len = 0x8000;
         else len = r;
     } else len = size;
-    out = ((u8**)(this_ + 0x88))[index] + (u32)out;
+    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
     if (JKRDecomp::checkCompressed((u8*)src)) {
         JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
         base = *(u8**)(this_ + 0xf8);
     } else base = src;
     base += a;
-    for (u32 i = 0; i < (u32)len; i++) {
-        u8 v = base[i];
-        out[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
-    }
-    DCFlushRange(out, len);
+    CopySwapNibbles802F(dst, base, len);
 }
 
 extern f32 lbl_80541518;
