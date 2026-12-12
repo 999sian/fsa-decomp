@@ -1570,14 +1570,20 @@ struct GoalTable8036 {
     u8 padb2[2];
     s32 delays[5];
 };
-static inline void findGoalActorIn(void** slot, s32 count) {
-    for (s32 i = 0; i < count; i++) {
-        char* actor = *(char**)((char*)fn_801F856C() + i * 4 + 8);
-        if (actor && *(s32*)(actor + 0x1a0) == 'GOL2') {
-            *slot = actor;
-            break;
-        }
-    }
+static inline char* actorAt(s32 index) {
+    return *(char**)((char*)fn_801F856C() + index * 4 + 8);
+}
+
+static inline s32 actorCount() {
+    return *(s32*)((char*)fn_801F856C() + 0x1008);
+}
+
+static inline f32 tableSin(const f32* entry) {
+    return entry[0];
+}
+
+static inline f32 tableCos(const f32* entry) {
+    return entry[1];
 }
 
 static inline void findGoalActor(void** slot) {
