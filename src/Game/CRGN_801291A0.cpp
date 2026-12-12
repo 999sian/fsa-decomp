@@ -61,8 +61,6 @@ static inline f32 crgnRandomFrom(void* game, int multiplier) {
 
 extern "C" s32 fn_80129200(Actor* self)
 {
-    s32 item;
-    s32 count;
     JGeometry::TVec3<f32> pos(self->field_0C);
     CRGNState* p = (CRGNState*)self;
     s32 room = self->field_04;
@@ -75,7 +73,7 @@ extern "C" s32 fn_80129200(Actor* self)
         if (p->count244 <= 0) {
             index = 1;
         } else {
-            index = p->list270[(s32)((f32)p->count244 * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1())];
+            index = p->list270[(s32)((f32)p->count244 * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
         }
     }
     switch (index) {
@@ -83,14 +81,14 @@ extern "C" s32 fn_80129200(Actor* self)
         *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(fn_801F856C(), 0x4352544c, self->field_04, &pos.x, p->flags280, -1, -1);
         break;
     case 2: {
-        f32 random = ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
-        count = p->count240;
-        item = p->list248[(s32)((f32)count * random)];
+        f32 random = crgnRandomFrom(lbl_8053AAF8, 0x19660d);
+        s32 count = p->count240;
+        s32 item = p->list248[(s32)((f32)count * random)];
         if (count == 0) {
-            item = p->list248[(s32)(lbl_8053CB24 * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1())];
+            item = p->list248[(s32)(lbl_8053CB24 * crgnRandomFrom(lbl_8053AAF8, 0x19660d))];
         }
         u32 param;
-        if ((((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() >= lbl_8053CB28 && item != 2) || item == 11) {
+        if ((crgnRandomFrom(lbl_8053AAF8, 0x19660d) >= lbl_8053CB28 && item != 2) || item == 11) {
             param = item | 0x800180;
         } else {
             param = item | 0x400180;
