@@ -5,6 +5,7 @@
 #include "sdk/stl/float.h"
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JGeometry/Box.h"
 
 #pragma auto_inline off
 static inline u32 RoomResourceTag802D(const char* name) {
@@ -1958,15 +1959,10 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
     extern void fn_802F99DC(char* this_, char* src, u32 a, s32 idx, u32 dst, u32 size);
     extern const char lbl_8046E148[];
     extern const char lbl_80540FDC[1];
-    extern const f32 lbl_80541140;
-    extern const f32 lbl_80541144;
-    extern const f32 lbl_80541148;
 
     char* tbl;
     const char* fmt;
     const char* name;
-    s32 tens;
-    s32 ones;
     s32 number;
     char buf104[32];
     char buf32[32];
@@ -1989,7 +1985,11 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
                 } else {
                     name = lbl_80541128;
                 }
-                number = ((RoomArrays*)this_)->roomNumbers[y][x];
+                char* cell = this_;
+                cell += y * 10;
+                char* cell2 = cell;
+                cell2 += x;
+                number = ((RoomArrays*)cell2)->roomNumbers[0][0];
                 if (number == 0xff) {
                     number = 0;
                 }
@@ -1998,27 +1998,19 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
     }
     s32 key = 0x4d202020;
     key += ((name[0] - 0x20) << 16) + ((name[1] - 0x20) << 8) + (name[2] - 0x20);
-    tens = number / 10;
-    ones = number % 10;
-    sprintf(buf104, fmt + 0x6f0, name, tens, ones);
-    sprintf(buf32, fmt + 0x70c, name, tens, ones);
+    sprintf(buf104, fmt + 0x6f0, name, number / 10, number % 10);
+    sprintf(buf32, fmt + 0x70c, name, number / 10, number % 10);
     if (flag != 0) {
-        fn_802F6BBC(*(char**)(lbl_8053AB10 + 0x20), 0, 4);
-        fn_802F6BBC(*(char**)(lbl_8053AB10 + 0x20), 1, 5);
+        fn_802F6BBC(RoomMapRenderer802D(), 0, 4);
+        fn_802F6BBC(RoomMapRenderer802D(), 1, 5);
     }
 
     tbl = (char*)lbl_80529DEC;
-    {
-        char* base = *(char**)(lbl_8053AB10 + 0x20);
-        fn_802F99DC(base, (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf104), 0, 0, 0, 0);
-    }
-    {
-        char* base = *(char**)(lbl_8053AB10 + 0x20);
-        fn_802F99DC(base, (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf32), 0, 1, 0, 0);
-    }
+    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf104), 0, 0, 0, 0);
+    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf32), 0, 1, 0, 0);
 
-    *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x235c) = 1;
-    *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x235d) = 1;
+    *(u8*)(RoomMapRenderer802D() + 0x235c) = 1;
+    *(u8*)(RoomMapRenderer802D() + 0x235d) = 1;
     fn_802D4CCC(this_, 0);
 
     bool skip;
@@ -2038,28 +2030,19 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
             char* s1 = RoomExtraPath802D(this_, i, fmt + 0x6bc, 0x131fa);
             char* s2 = RoomExtraPath802D(this_, i, fmt + 0x6a0, 0x1321a);
             if (s1 != 0) {
-                {
-                    char* base = *(char**)(lbl_8053AB10 + 0x20);
-                    fn_802F99DC(base, (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s1), 0, i + 8, 0, 0);
-                }
-                {
-                    char* base = *(char**)(lbl_8053AB10 + 0x20);
-                    fn_802F99DC(base, (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s2), 0, i + 0x10, 0, 0);
-                }
+                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s1), 0, i + 8, 0, 0);
+                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s2), 0, i + 0x10, 0, 0);
                 fn_802D4CCC(this_, i + 8);
             }
         }
     }
 
-    f32 l = lbl_80541144 * (f32)*(s32*)(this_ + 0x14);
-    f32 t = lbl_80541140 * (f32)*(s32*)(this_ + 0x18);
-    *(f32*)(this_ + 0xcc) = l;
-    *(f32*)(this_ + 0xd0) = t;
-    *(f32*)(this_ + 0xd4) = lbl_80541144 + l;
-    *(f32*)(this_ + 0xd8) = lbl_80541140 + t;
-    char* base = *(char**)(lbl_8053AB10 + 0x20);
-    s32 w = (s32)(lbl_80541148 * (*(f32*)(this_ + 0xd4) - *(f32*)(this_ + 0xcc)));
-    s32 h = (s32)(lbl_80541148 * (*(f32*)(this_ + 0xd8) - *(f32*)(this_ + 0xd0)));
+    JGeometry::TBox2<f32>* rect = (JGeometry::TBox2<f32>*)(this_ + 0xcc);
+    rect->set(512.0f * (f32)*(s32*)(this_ + 0x14), 384.0f * (f32)*(s32*)(this_ + 0x18),
+              512.0f + 512.0f * (f32)*(s32*)(this_ + 0x14), 384.0f + 384.0f * (f32)*(s32*)(this_ + 0x18));
+    char* base = RoomMapRenderer802D();
+    s32 w = (s32)(0.125f * (rect->f.x - rect->i.x));
+    s32 h = (s32)(0.125f * (rect->f.y - rect->i.y));
     *(s32*)(base + 0x2380) = w;
     *(s32*)(base + 0x2384) = h;
 }
