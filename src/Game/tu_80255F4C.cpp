@@ -238,6 +238,12 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y, bool centered = 
     return hit;
 }
 
+static inline u8 textureHitAt(const ResTIMG* image, const JGeometry::TVec3<f32>& pos) {
+    s32 y = (s32)pos.y + image->mSizeY / 2;
+    s32 x = (s32)pos.x + image->mSizeX / 2;
+    return textureHit(image, x, y, false);
+}
+
 extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
     u8* p = (u8*)a;
     s32 i;
