@@ -1114,9 +1114,9 @@ static inline bool carriedPositionSettled(char* p) {
     inZ = false;
     inY = inZ;
     inX = inZ;
+    f32 eps;
     f32 neg;
     f32 d;
-    f32 eps;
     f32 machineEps = *(f32*)__float_epsilon;
     eps = lbl_8054017C * machineEps;
     neg = -eps;
