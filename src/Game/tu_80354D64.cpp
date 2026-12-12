@@ -92,12 +92,24 @@ extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
 }
 
 #pragma opt_propagation reset
+struct Mrta : public Actor {
+    /* 0x230 */ s32 mState;
+    /* 0x234 */ u8 unk_0x234[0x2c0 - 0x234];
+    /* 0x2C0 */ s32 mAxis;
+    /* 0x2C4 */ s32 mSize;
+    /* 0x2C8 */ s32 mKind;
+    /* 0x2CC */ u8 mMoved;
+    /* 0x2D0 */ s32 mSide;
+    /* 0x2D4 */ JGeometry::TVec3f mRemaining;
+    /* 0x2E0 */ void* mEmitter;
+};
+
 // Side the block is pulled towards (opposite of the side being touched), -1 if none.
-static inline s32 mrtaPullSide(u8* p, void* box) {
+static inline s32 mrtaPullSide(void* this_, void* box) {
+    Mrta* p = (Mrta*)this_;
     s32 side;
-    if (fn_80239470(box, *(s32*)(p + 4), *(s32*)(p + 0x198)) >= 0 &&
-        fn_80238A68(*(s32*)(p + 0x198)) >= 4 &&
-        (side = fn_8023885C(*(s32*)(p + 0x198))) >= 0 && side < 4) {
+    if (fn_80239470(box, p->field_04, p->field_198) >= 0 && fn_80238A68(p->field_198) >= 4 &&
+        (side = fn_8023885C(p->field_198)) >= 0 && side < 4) {
         if (side == 0) side = 1;
         else if (side == 1) side = 0;
         else if (side == 2) side = 3;
