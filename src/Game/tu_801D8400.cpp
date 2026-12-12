@@ -559,19 +559,6 @@ extern "C" void fn_801D8B28(char* p) {
 }
 extern "C" s32 fn_801CD664(s32 n);
 
-struct T84List {
-    T84List() : n(0) {}
-    void add(s32 x) {
-        v[n] = x;
-        n++;
-    }
-    s32 v[11];
-    s32 n;
-};
-
-static inline void t84PickTarget(char* p);
-
-s32 l[6];
 extern "C" void fn_801D85B0(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 0xb:
