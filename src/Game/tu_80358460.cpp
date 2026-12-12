@@ -156,8 +156,8 @@ static inline void spawnGridWithCooldown(u8* self, s32 state, s32 delay) {
         vec.x += lbl_80542870;
     }
 }
-static inline bool areOpposed(s8 a, s8 b) {
-    return b * a < 0;
+static inline bool areOpposed(s32 a, s32 b) {
+    return a * b < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
