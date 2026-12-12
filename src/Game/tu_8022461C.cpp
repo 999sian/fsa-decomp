@@ -534,37 +534,35 @@ extern "C" BOOL fn_8022517C(f32* pos, s32 room) {
 
 #pragma opt_common_subs off
 extern "C" BOOL fn_802252F4(f32* pos, s32 room) {
-    const u16* table = lbl_8046AAB0;
     u16 tile = tileAtOrdered(pos, room);
     s32 i;
 
     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
         if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 0) {
-            const u16* p = table + 28;
-            for (i = 0; i < 13; i++, p++) {
-                if (tile == *p) return TRUE;
+            for (i = 0; i < 13; i++) {
+                if (tile == lbl_8046AAE8[i]) return TRUE;
             }
             return FALSE;
         }
         if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) {
-            u8* b = fn_802D6A9C() + 0x10000;
-            if (b[room + 0x31df] != 0) {
-                return tileTableHas5(tile, table + 56);
-            } else {
-                const u16* p = table + 42;
-                for (i = 0; i < 13; i++, p++) {
-                    if (tile == *p) return TRUE;
+            u8 (*regions)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            if (regions[1][room + 0x31df] != 0) {
+                for (i = 0; i < 5; i++) {
+                    if (tile == lbl_8046AB20[i]) return TRUE;
                 }
-                return FALSE;
+            } else {
+                for (i = 0; i < 13; i++) {
+                    if (tile == lbl_8046AB04[i]) return TRUE;
+                }
             }
+            return FALSE;
         }
         return FALSE;
     }
     s32 n = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
     if (n == 4 || n == 9) {
-        const u16* p = table + 28;
-        for (i = 0; i < 13; i++, p++) {
-            if (tile == *p) return TRUE;
+        for (i = 0; i < 13; i++) {
+            if (tile == lbl_8046AAE8[i]) return TRUE;
         }
         return FALSE;
     }
