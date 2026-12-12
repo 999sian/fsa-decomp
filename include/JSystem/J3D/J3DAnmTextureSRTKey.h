@@ -27,6 +27,8 @@ struct J3DAnmTextureSRTKey : public J3DAnmBase {
 
     u16 getUpdateMaterialID(u16 idx) const { return mUpdateMaterialID[idx]; }
     u16 getUpdateMaterialNum() const { return mUpdateMaterialNum / 3; }
+    u8 getUpdateTexMtxID(u16 idx) const { return mUpdateTexMtxID[idx]; }
+    u32 getTexMtxCalcType() const { return mTexMtxCalcType; }
 
     // _00     = VTBL
     // _00-_0C = J3DAnmBase
