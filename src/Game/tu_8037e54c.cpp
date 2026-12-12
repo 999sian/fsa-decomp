@@ -2230,7 +2230,6 @@ haveSelf:
         }
     }
 }
-#pragma opt_lifetimes reset
 
 extern "C" u8 fn_80303750(s32 p);
 extern "C" void fn_80390E40(void* sub, u32 id, s32 z);
