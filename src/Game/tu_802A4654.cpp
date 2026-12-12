@@ -343,6 +343,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         break;
     case 3: {
         this_->v54();
+        u8 num;
         u8 count = 0;
         pos.z = this_->mPos.z;
         if (lbl_8053AAF8[0x7e] == 1) {
