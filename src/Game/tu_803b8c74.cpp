@@ -345,8 +345,8 @@ public:
 	/* 0x04 */ u8 m04[0xd8];
 };
 
-#pragma common off
-SaveDataMgr lbl_8050EC80;
-Unk80510C6C lbl_80510C6C;
+// Not common: the file's own .bss, next to the compiler's registration records.
+__declspec(section ".data") SaveDataMgr lbl_8050EC80;
+__declspec(section ".data") Unk80510C6C lbl_80510C6C;
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
