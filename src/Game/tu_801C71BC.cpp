@@ -203,8 +203,7 @@ static inline void turnToNeighbourSlot(char* this_) {
             faceRandomSide(this_);
         }
     } else {
-        room = *(s32*)(this_ + 0x4);
-        if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
+        if (isNeighbourInRoom(this_, next)) {
             if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next).x) {
                 *(s16*)(this_ + 0x33c) = 0x4000;
             } else {
