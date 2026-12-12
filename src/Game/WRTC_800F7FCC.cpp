@@ -1612,34 +1612,6 @@ extern "C" void fn_800FC128(void* this_) {
     fn_801F3D94(this_,1);
 }
 
-#ifndef WRTC_IDLE_HELPERS
-static inline bool wrtcStartIdle(void* this_) {
-    u8* p = (u8*)this_;
-    if (p[0x2AC] == 0) {
-        *(s32*)(p + 0xB0) = 4;
-        *(s32*)(p + 0x27C) = 1;
-        *(s32*)(p + 0x234) = 0;
-        *(s32*)(p + 0x230) = 8;
-        fn_801F0E34(this_, 0x40005, 0);
-        p[0x2AD] = 1;
-        return true;
-    }
-    return false;
-}
-
-static inline bool wrtcStepFlash(void* this_) {
-    u8* p = (u8*)this_;
-    if (*(u32*)(p + 0x268) != 0) {
-        *(u32*)(p + 0x268) += 0x2000;
-        if (*(u32*)(p + 0x268) > 0x20000) {
-            *(u32*)(p + 0x268) = 0;
-        }
-        return true;
-    }
-    return false;
-}
-#endif
-
 extern "C" void fn_800FC4A8(void* this_) {
     u8* p = (u8*)this_;
     if (wrtcStartIdle(this_)) {
