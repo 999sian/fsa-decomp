@@ -60,6 +60,14 @@ static inline bool pushInRangeA(char* __restrict p, f32 x, f32 y) {
     return dxx + dyy <= r * r;
 }
 
+static inline bool pushInRangeY(f32 y1, f32 x1, f32 y2, f32 x2, f32 r) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy <= r * r;
+}
+
 static inline bool pushInRangeB(f32 dx, f32 dy, f32 r) {
     f32 dxx = dx * dx;
     f32 dyy = dy * dy;
@@ -111,8 +119,10 @@ extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restric
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
         if (pushInRange(a->x, a->y, *(f32*)(p + 0x0), *(f32*)(p + 0x4), *(f32*)(p + 0x1c))) {
-            f32 dx = a->x - *(f32*)(p + 0x0);
-            f32 dy = a->y - *(f32*)(p + 0x4);
+            f32 dy = a->y;
+            dy -= *(f32*)(p + 0x4);
+            f32 dx = a->x;
+            dx -= *(f32*)(p + 0x0);
             s16 ang = -*(s16*)(p + 0x30);
             f32 c = JMASCos(ang);
             f32 s = JMASSin(ang);
@@ -169,10 +179,10 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     u8 flag;
     s32 i;
 
-    f32 px = a->x;
     f32 py = a->y;
-    f32 pz = a->z;
+    f32 px = a->x;
     *(f32*)(p + 0x0) = px;
+    f32 pz = a->z;
     *(f32*)(p + 0x4) = py;
     *(f32*)(p + 0x8) = pz;
     *(s16*)(p + 0x5e) += 0x16a;
@@ -192,17 +202,15 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     y = a->y;
     ry = lbl_8053F698;
     x = a->x;
-    off = 0;
     slot = (void**)p;
-    for (i = 0; i < 7; i++, slot++, off += 0x1f70) {
+    for (i = 0, off = 0; i < 7; i++, off += 0x1f70, slot++) {
         s16 t = (s16)(*(s16*)(p + 0x5e) + off);
         u32 idx = (u32)(-(s32)t) >> 2 & 0x3ff8;
         f32* tbl = (f32*)(sincosTable___5JMath + idx);
         f32 sn = tbl[0];
         f32 cs = tbl[1];
-        f32 vx = x + (rx * cs - ry * sn);
-        f32 vy = y + (rx * sn + ry * cs);
-        JGeometry::TVec3<f32> v(vx, vy, z);
+        JGeometry::TVec2<f32> rot(rx * cs - ry * sn, rx * sn + ry * cs);
+        JGeometry::TVec3<f32> v(x + rot.x, y + rot.y, z);
 
         if (slot[13] != 0) {
             if (del) {
