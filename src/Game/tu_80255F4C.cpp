@@ -199,11 +199,17 @@ extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 // Whether the CI4 texture, centered on the origin, is opaque at a point.
-static inline u8 textureHit(const ResTIMG* image, f32 px, f32 py) {
+struct TexelPos {
+    s32 x, y;
+};
+#pragma opt_common_subs off
+static inline u8 textureHit(ResTIMG* image, s32 px, s32 py) {
     u8 hit = 0;
-    JGeometry::TVec2<s32> pos;
-    pos.x = (s32)px + image->mSizeX / 2;
-    pos.y = (s32)py + image->mSizeY / 2;
+    TexelPos pos;
+    u32 halfY = (u32)image->mSizeY >> 1;
+    u32 halfX = (u32)image->mSizeX >> 1;
+    pos.x = px + halfX;
+    pos.y = py + halfY;
     if (pos.x >= 0 && pos.x < image->mSizeX && pos.y >= 0 && pos.y < image->mSizeY) {
         switch (image->mTextureFormat) {
         case 8:
