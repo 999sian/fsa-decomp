@@ -62,7 +62,6 @@ static inline f32 waveRandomPitch(JMath::TRandom_fast_* random, f32 half, f32 wi
     return 1.0f + (value - half * (1.0f - epsilon));
 }
 extern "C" void writePort__8JASTrackFUlUs(void* a, u32 b, u16 c);
-#pragma exceptions off
 extern "C" void fn_80455CA4(u8* p, void** snd, const f32* __restrict src, u32* id) {
     if (src[0] < 0.0f) {
         ((JAISoundParamsMove*)((u8*)*snd + 0x48))->movePan(0.0f, 0);
