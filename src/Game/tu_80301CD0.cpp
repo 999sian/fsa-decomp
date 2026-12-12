@@ -902,10 +902,7 @@ static inline u8 tu80301_isConnected(s32 i) {
     return fn_8030A308(lbl_8053AD30, fn_8030AAF4(i));
 }
 static inline s32 tu80301_textLength(const char* str) {
-    return tu80301_text()->measure(tu80301_text()->convert('????', str));
-}
-static inline MsgEntry_80301CD0* tu80301_queue(s32 i) {
-    return (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380);
+    return (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure((*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->convert('????', str));
 }
 static inline void tu80301_fillMessage(MsgEntry_80301CD0* e, const char* str, s32 len, u32 color, u8 b, s32 id) {
     e->f100 = (len + 3) / 4;
