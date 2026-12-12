@@ -43,43 +43,24 @@ extern "C" void fn_80360914(u8* p);
 extern "C" u8 __vt__4EOWL[];
 extern "C" void __dt__5ActorFv(void* p, s32 flag);
 extern "C" void __dl__FPv(void* p);
-class FsaState;
-typedef void (FsaState::*FsaStateFn)();
-struct FsaStateEntry {
-    FsaStateFn fn;
+class EOWL {
+public:
+    void state0();
+    void state1();
+    void state2();
+    void state3();
+    void state4();
+    void state5();
 };
-extern FsaStateEntry lbl_804ADA50[];
-struct FsaStateTable { FsaStateEntry states[6]; };
-extern "C" u8 lbl_8050BEF8[];
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void (*)(void*), void*);
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
+typedef void (EOWL::*EowlStateFn)();
+typedef EOWL FsaState;
+struct FsaStateEntry {
+    EowlStateFn fn;
+};
+static FsaStateEntry lbl_804ADA50[] = {
+    {&EOWL::state0}, {&EOWL::state1}, {&EOWL::state2},
+    {&EOWL::state3}, {&EOWL::state4}, {&EOWL::state5},
+};
 
 struct JMathSinCos { f32 sin; f32 cos; };
 struct FsaCurEntry {
