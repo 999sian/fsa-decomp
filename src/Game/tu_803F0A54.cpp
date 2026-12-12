@@ -488,20 +488,23 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
+// Slides a group in (its offset eases from `scale` to 0) while fading its panes up.
 static inline void tu803F_fade(u8* p, s32 start, s32 len, f32* out, f32 scale, f32 div, f32 adiv, u64* tags, u8* alphas, s32 n) {
-    if (*(s16*)(p + 0x240) < start + len) {
-        s32 d = len - (*(s16*)(p + 0x240) - start);
-        *out = scale * ((f32)(d * d) / div);
-        f32 a = (f32)(*(s16*)(p + 0x240) - start) / adiv;
-        if (a < lbl_8054372C) {
-            a = lbl_8054372C;
-        } else if (a > lbl_80543730) {
-            a = lbl_80543730;
+    if (*(s16*)(p + 0x240) > start) {
+        if (*(s16*)(p + 0x240) < start + len) {
+            f32 rate = tu803F_ease(len - (*(s16*)(p + 0x240) - start), div);
+            *out = scale * rate;
+            f32 a = (f32)(*(s16*)(p + 0x240) - start) / adiv;
+            if (a < 0.0f) {
+                a = 0.0f;
+            } else if (a > 1.0f) {
+                a = 1.0f;
+            }
+            tu803F_setAlphas(p, tags, alphas, n, a);
+        } else {
+            *out = 0.0f;
+            tu803F_setAlphas(p, tags, alphas, n, 1.0f);
         }
-        tu803F_setAlphas(p, tags, alphas, n, a);
-    } else {
-        *out = lbl_8054372C;
-        tu803F_setAlphas(p, tags, alphas, n, lbl_80543730);
     }
 }
 
