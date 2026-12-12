@@ -2061,9 +2061,6 @@ extern "C" void fn_80299FB0(char* self) {
     s32 mode;
     u8 found;
     s32 i;
-    s32 j;
-    char* row;
-    char* col;
     JGeometry::TBox2f area;
     JGeometry::TVec3f v;
     JGeometry::TBox2f box;
@@ -2103,18 +2100,17 @@ extern "C" void fn_80299FB0(char* self) {
     v.x -= 8.0f;
     v.y += *(f32*)(self + 0x64);
     v.y += 8.0f;
-    v.z = lbl_80540674;
+    v.z = 0.0f;
     for (i = 0; i < 6; i++) {
         if (!fn_802A1554(lbl_8053AC98, &v) || HouseHitsRect(self, &v, room, handle) == 1) {
             found = 0;
             break;
         }
-        bool in = HouseContains(area, v);
-        if (!in) {
+        if (!HouseInsideBounds(area.i.x, area.i.y, area.f.x, area.f.y, v)) {
             found = 0;
             break;
         }
-        v.y += lbl_8054067C;
+        v.y += 16.0f;
     }
     if (!fn_802957CC(self, 1)) {
         found = 0;
@@ -2124,29 +2120,29 @@ extern "C" void fn_80299FB0(char* self) {
     }
     if (mode == 1) {
         fn_80238E08(*(void**)(self + 0x198));
-        *(f32*)(self + 0x3c) = lbl_805406F4;
+        *(f32*)(self + 0x3c) = -0.32f;
         *(u8*)(self + 0x2b8) = 1;
-        fn_801F0E34(self, 0x30004, 0);
     }
-    *(f32*)(self + 0x250) = lbl_805406E4;
+    fn_801F0E34(self, 0x30004, 0);
+    *(f32*)(self + 0x250) = -16.0f;
     *(s32*)(self + 0x248) = i = 0;
     if (*(u8*)(self + 0x24c) == 0) {
         *(u8*)(self + 0x24c) = 1;
         gridBase = *(JGeometry::TVec3f*)(self + 0xc);
         gridBase.x += *(f32*)(self + 0x60);
+        gridBase.x += 8.0f;
         gridBase.y += *(f32*)(self + 0x64);
-        gridBase.x += lbl_80540678;
-        gridBase.y += lbl_80540678;
-        gridBase.z = lbl_80540674;
+        gridBase.y += 8.0f;
+        gridBase.z = 0.0f;
         grid = gridBase;
         for (; i < 6; i++, self += 0xc) {
             grid.y = gridBase.y;
             for (room = 0, handle = self; room < 6; room++, handle = (char*)handle + 2) {
                 fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)((char*)handle + 0x3b0));
                 fn_802A381C(lbl_8053AC98, &grid, 1, 0);
-                grid.y += lbl_8054067C;
+                grid.y += 16.0f;
             }
-            grid.x += lbl_8054067C;
+            grid.x += 16.0f;
         }
     }
 }
