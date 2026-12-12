@@ -305,9 +305,19 @@ extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b,
 #pragma opt_common_subs off
 #pragma opt_propagation on
 static inline void getScreenCenter(JGeometry::TVec3f& out, const JGeometry::TVec3f& pos) {
-    s32 col = pos.x * (1.0f / 512.0f);
+    s32 col = pos.x / 512.0f;
     s32 row = pos.y / 384.0f;
     out.set(512.0f * col + 256.0f, 384.0f * row + 192.0f, 0.0f);
+}
+static inline void findActiveActor(void** slot, s32 id) {
+    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    for (s32 i = 0; i < n; i++) {
+        char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        if (a && *(s32*)(a + 0x1a0) == id && *(u8*)(a + 0x11c) == 1) {
+            *slot = a;
+            break;
+        }
+    }
 }
 extern "C" const f32 lbl_80542DBC;
 extern "C" void fn_8036F5BC(void* this_) {
