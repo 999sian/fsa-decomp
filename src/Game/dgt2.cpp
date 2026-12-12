@@ -262,8 +262,8 @@ extern const f32 lbl_8053E1C8;
 static inline s32 dgt2AngleSlot(f32 x) {
     s32 n;
     for (n = 0; n < 15; n++) {
-        x -= lbl_8053E1C8;
-        if (x < lbl_8053E1D8) {
+        x -= 4000.0f;
+        if (x < 0.0f) {
             break;
         }
     }
