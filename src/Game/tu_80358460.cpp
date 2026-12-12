@@ -993,6 +993,16 @@ static inline u8 allCornersSet(const s8* flags) {
 }
 
 
+#pragma opt_propagation off
+// Every corner is pressed and the platform has (almost) no force on it.
+static inline u8 isPressedAndResting(u8* self) {
+    u8 resting = 0;
+    if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
+        resting = 1;
+    }
+    return resting;
+}
+
 extern "C" void fn_8035AA54(u8* self) {
     u8 bVar5 = 0;
     s32 bVar3 = 0;
@@ -1044,8 +1054,7 @@ extern "C" void fn_8035AA54(u8* self) {
         *(f32*)(self + 0x240) = 0.0f;
     }
 }
-
-#pragma opt_lifetimes off
+#pragma opt_propagation reset
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
