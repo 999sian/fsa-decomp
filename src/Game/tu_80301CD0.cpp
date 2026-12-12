@@ -707,7 +707,7 @@ extern "C" void fn_80302C34(u8* __restrict p, s32 player, s32 index, s32 bits, u
     rec.w38=0;
     rec.w18=mtx;
     void* obj=*(void**)((u8*)lbl_8053AAF8+0xa4);
-    void* res=((JKRFileLoader*)obj)->getResource(0x534f4220,(const char*)lbl_80471208);
+    void* res=((JKRFileLoader*)obj)->getResource(0x534f4220,"player_sob.bin");
     fn_802F86CC(*(void**)(lbl_8053AB10+0x20),pos,res,id,1.0f,1.0f,&rec);
     }
 }
