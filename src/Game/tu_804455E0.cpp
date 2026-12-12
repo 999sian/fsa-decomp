@@ -111,7 +111,6 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
     }
     self->g = 0;
 }
-#pragma opt_propagation reset
 extern "C" void fn_80445CDC(void* self_) {
     u8* self = (u8*)self_;
     fn_8013B490(lbl_8053AB10);
