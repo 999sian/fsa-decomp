@@ -2249,11 +2249,26 @@ extern "C" u8 fn_802DA000(char*) {
 }
 
 #pragma opt_lifetimes off
+extern const f32 lbl_8046E148[];
+// Puts the four players around the room's entry point.
+static inline void placeRoomPlayers(char* p) {
+    for (int i = 0; i < 4; i++) {
+        f32 v[3];
+        v[0] = lbl_8046E148[i * 3 + 0];
+        v[1] = lbl_8046E148[i * 3 + 1];
+        v[2] = lbl_8046E148[i * 3 + 2];
+        v[0] = v[0] + *(f32*)(p + 0xCC);
+        v[1] = v[1] + *(f32*)(p + 0xD0);
+        fn_8023F1D4(i, v, 2, 0, 0);
+    }
+}
+
 extern "C" void fn_802DA010(char* p) {
     extern const f32 lbl_8046E148[];
     extern const f32 lbl_80541158;
     extern const f32 lbl_8054115C;
     extern void* lbl_8053AD70;
+    int i;
     JGeometry::TVec3<f32> w;
     f32 v[3];
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
@@ -2279,24 +2294,7 @@ extern "C" void fn_802DA010(char* p) {
     }
     RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
     base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
-    for (unsigned int i = 0; i < 16; i++) {
-        (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counters308[i] = 0;
-    }
-    {
-        unsigned int word = 0;
-        for (unsigned int byte = 0; byte < 32; byte += 2) {
-            roomArrays()->values328[byte + 0] = 0xff;
-            clearRoomFlag12F68(word++);
-            roomArrays()->values328[byte + 1] = 0xff;
-            clearRoomFlag12F68(word++);
-        }
-    }
-    for (s32 i = 0; i < 8; i++) {
-        (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counts6748[i] = 0;
-        for (int k = 0; k < 64; k++) {
-            roomValueColumn(k)[i * 64] = 0;
-        }
-    }
+    clearRoomHistory();
     fn_8038D454();
     fn_802D8D50(p, 0);
     fn_801F856C();
@@ -2309,19 +2307,15 @@ extern "C" void fn_802DA010(char* p) {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
     fn_8013C8CC(fn_8013C824());
-    {
-        s32 i;
-        const f32* t = lbl_8046E148;
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = i = 0;
-        for (; i < 4; i++) {
-            v[0] = t[0];
-            v[1] = t[1];
-            v[2] = t[2];
-            v[0] += *(f32*)(p + 0xCC);
-            v[1] += *(f32*)(p + 0xD0);
-            fn_8023F1D4(i, v, 2, 0, 0);
-            t += 3;
-        }
+    char* room = *(char**)(lbl_8053AAF8 + 4);
+    *(u8*)(*(char**)(room + 0x0C) + 0x131DE) = i = 0;
+    for (; i < 4; i++) {
+        v[0] = lbl_8046E148[i * 3];
+        v[1] = lbl_8046E148[i * 3 + 1];
+        v[2] = lbl_8046E148[i * 3 + 2];
+        v[0] += *(f32*)(p + 0xCC);
+        v[1] += *(f32*)(p + 0xD0);
+        fn_8023F1D4(i, v, 2, 0, 0);
     }
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
