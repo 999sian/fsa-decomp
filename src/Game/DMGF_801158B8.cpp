@@ -331,7 +331,6 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     }
     *(s32*)(this_ + 0x230) = state;
 }
-#pragma opt_common_subs reset
 extern "C" s32 fn_801162B8(char* p) {
     switch (*(s32*)(p + 0x230)) {
     case 11:
