@@ -378,6 +378,29 @@ static inline f32 tuRandF() {
     return *(f32*)&bits - lbl_805423A8;
 }
 
+static inline void tuInitSchool(u8* self, u32 spawn) {
+    *(u32*)(self + 0x90) = spawn & 0xfff;
+    *(s32*)(self + 0x108) = 10000;
+    *(f32*)(self + 0x60) = lbl_8054241C;
+    *(f32*)(self + 0x64) = lbl_8054241C;
+    *(f32*)(self + 0x68) = lbl_80542420;
+    *(f32*)(self + 0x6c) = lbl_80542420;
+    *(f32*)(self + 0x80) = lbl_8054241C;
+    *(f32*)(self + 0x84) = lbl_8054241C;
+    *(f32*)(self + 0x88) = lbl_80542420;
+    *(f32*)(self + 0x8c) = lbl_80542420;
+    *(s32*)(self + 0x240) = 0;
+    *(s32*)(self + 0x244) = 0;
+    *(s32*)(self + 0x248) = 0;
+    *(s32*)(self + 0x234) = 0;
+    *(s32*)(self + 0x238) = 0;
+    *(s32*)(self + 0x23c) = 0;
+    *(f32*)(self + 0x264) = lbl_805423A0;
+    *(u16*)(self + 0x268) = 0;
+    *(s32*)(self + 0x26c) = -1;
+    *(s32*)(self + 0x270) = -1;
+}
+
 static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     Vec pos;
     f32 ry = tuRandF();
