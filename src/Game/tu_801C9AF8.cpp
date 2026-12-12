@@ -272,16 +272,15 @@ static inline JGeometry::TVec2<f32> tuProject(const JGeometry::TVec2<f32>& pos) 
 }
 
 #pragma opt_propagation on
-#pragma opt_common_subs off
 // Shows the hit effect on every touched player in the mask; returns the players hit.
 static inline u8 tuHitPlayers(char* p, u8 mask) {
     if (mask == 0) {
         return 0;
     }
-    JGeometry::TVec3f v;
-    JGeometry::TVec3f t;
-    JGeometry::TVec2<f32> out;
     JGeometry::TVec2<f32> pos;
+    JGeometry::TVec2<f32> out;
+    JGeometry::TVec3f t;
+    JGeometry::TVec3f v;
     u8 res = fn_801F2740(p, -1);
     if (res) {
         fn_801F3128(p, &pos);
