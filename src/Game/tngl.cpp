@@ -65,17 +65,19 @@ extern "C" f32 lbl_80543594;
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
 
-// Opens the light pillar over a player; a player outside the rooms gets none
-// (the original returns nothing on that path).
+// Opens the light pillar over a player. A player outside the rooms gets none: the
+// original then keeps the room number as the handle.
 static inline void* tnglCreatePillar(int player) {
-    if (fn_8023DE58(player) < 8) {
+    void* pillar = (void*)fn_8023DE58(player);
+    if ((s32)pillar < 8) {
         int id = 0x3ae;
         if (fn_80237060(0) == 2) id = 0x3af;
         fn_8013CC50(fn_8023DE58(player), fn_8023E724(player), lbl_80543590, id, 1, 1, 0, 0, 1);
         id = 0x3ac;
         if (fn_80237060(0) == 2) id = 0x3ad;
-        return fn_8013CC50(fn_8023DE58(player), fn_8023E724(player), lbl_80543590, id, 1, 1, 0, 0, 1);
+        pillar = fn_8013CC50(fn_8023DE58(player), fn_8023E724(player), lbl_80543590, id, 1, 1, 0, 0, 1);
     }
+    return pillar;
 }
 
 struct TnglSequence {
@@ -108,36 +110,52 @@ extern "C" u8 lbl_8053ABE8;
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" s32 lbl_8053A210[2];
 extern "C" void fn_803D9AA4(u8* this_) {
-    int i;
+    TnglActor* self = (TnglActor*)this_;
     switch (*(s32*)(this_ + 0x230)) {
-    case 0:
+    case 0: {
+        int i;
+        int id;
+        u8* q;
         if (*(s32*)(this_ + 0x240) < 0x3c) {
             *(s32*)(this_ + 0x240) += 1;
             break;
         }
-        *(s32*)(this_ + 0x240) = 0;
+        i = 0;
+        *(s32*)(this_ + 0x240) = i;
         *(s32*)(this_ + 0x244) = -1;
-        *(s32*)(this_ + 0x248) = 0;
-        for (i = 0; i < 4; i++) {
-            ((void**)(this_ + 0x290))[i] = tnglCreatePillar(i);
+        *(s32*)(this_ + 0x248) = i;
+        for (q = this_; i < 4; i++, q += 4) {
+            void* pillar = (void*)fn_8023DE58(i);
+            if ((s32)pillar < 8) {
+                id = 0x3ae;
+                if (fn_80237060(0) == 2) id = 0x3af;
+                fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                id = 0x3ac;
+                if (fn_80237060(0) == 2) id = 0x3ad;
+                pillar = fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+            }
+            *(void**)(q + 0x290) = pillar;
         }
         *(s32*)(this_ + 0x238) = 0x3c;
         *(s32*)(this_ + 0x230) = 1;
         break;
+    }
     case 1: {
+        int i;
+        u8* q;
         (*(u8**)(lbl_8053AB10 + 0x24))[0x17d] = 1;
         for (i = 0; i < 4; i++) {
-            for (i = 0; i < 4; i++) {
-                fn_801F71A4(&((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].y, fn_8023E724(i)->y, lbl_80543594, lbl_80543590);
+            for (i = 0, q = this_; i < 4; i++, q += 0xc) {
+                fn_801F71A4(q + 0x264, fn_8023E724(i)->y, lbl_80543594, lbl_80543590);
             }
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
-        for (i = 0; i < 4; i++) {
+        for (i = 0, q = this_; i < 4; i++, q += 0xc) {
             if (fn_8023DE58(i) >= 8) {
                 JGeometry::TVec3<f32>* pos = fn_8023E724(i);
-                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].x = pos->x;
-                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].y = pos->y;
-                ((JGeometry::TVec3<f32>*)(this_ + 0x260))[i].z = pos->z;
+                *(f32*)(q + 0x260) = pos->x;
+                *(f32*)(q + 0x264) = pos->y;
+                *(f32*)(q + 0x268) = pos->z;
             }
         }
         JGeometry::TVec3<f32> v;
@@ -162,7 +180,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
         fn_80384C58(*(s32*)(this_ + 0x244), *(void**)(this_ + 0x198));
         *(s32*)(this_ + 0x238) = 0x15e;
         *(s32*)(this_ + 0x23c) = 0x5a;
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if ((u32)(bool)(lbl_8053AAF8[0x82] & (u8)(1 << i)) == 1) {
                 if (fn_80237774(i) < fn_80237810(i) - 4) {
                     fn_80236554(i, fn_80237810(i) - fn_80237774(i) - 4, 1);
@@ -176,12 +194,12 @@ extern "C" void fn_803D9AA4(u8* this_) {
         if (*(s32*)(this_ + 0x23c) == 0x1e && fn_80138A30(lbl_8053AAF8) > 1)
             fn_801F0E34(this_, 0x5006c, 0);
         if (*(s32*)(this_ + 0x23c) == 0) {
-            for (i = 0; i < 4; i++) {
-                u8* emitter = *(u8**)(this_ + 0x290 + i * 4);
+            for (int i = 0; i < 4; i++) {
+                u8* emitter = (u8*)self->pillars[i];
                 if (emitter) {
                     *(u32*)(emitter + 0xf4) |= 1;
                     *(s32*)(emitter + 0x24) = 1;
-                    *(void**)(this_ + 0x290 + i * 4) = 0;
+                    self->pillars[i] = 0;
                 }
             }
             *(s32*)(this_ + 0x248) = 1;
