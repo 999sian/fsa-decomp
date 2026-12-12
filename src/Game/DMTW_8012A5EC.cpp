@@ -483,13 +483,12 @@ static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
 #pragma opt_common_subs on
 extern "C" void fn_8012B218__4DMTWFv(char* p) {
     s32 i;
-    if (!lbl_8053AAB1) {
-        lbl_804BD7C0[0]=JGeometry::TVec3<f32>(-113.0f,382.0f,50.0f);
-        lbl_804BD7C0[1]=JGeometry::TVec3<f32>(109.0f,300.0f,50.0f);
-        lbl_804BD7C0[2]=JGeometry::TVec3<f32>(126.0f,382.0f,50.0f);
-        lbl_804BD7C0[3]=JGeometry::TVec3<f32>(-99.0f,300.0f,50.0f);
-        lbl_8053AAB1=1;
-    }
+    static JGeometry::TVec3<f32> lbl_804BD7C0[4] = {
+        JGeometry::TVec3<f32>(-113.0f,382.0f,50.0f),
+        JGeometry::TVec3<f32>(109.0f,300.0f,50.0f),
+        JGeometry::TVec3<f32>(126.0f,382.0f,50.0f),
+        JGeometry::TVec3<f32>(-99.0f,300.0f,50.0f),
+    };
     fn_8012A5EC(p);
     switch (*(s32*)(p+0x234)) {
     case 0:
