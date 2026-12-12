@@ -4225,8 +4225,7 @@ static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
 }
 
 static inline f32 IntroToScreen(f32 pos, f32 scale, s32 size) {
-    pos = scale * pos;
-    return pos / (f32)size;
+    return pos * scale / (f32)size;
 }
 
 static inline void IntroPlaceBar(Menu_Intro* p, s32 i, f32 dy) {
