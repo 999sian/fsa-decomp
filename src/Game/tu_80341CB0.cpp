@@ -150,17 +150,7 @@ extern "C" void fn_80342368(Actor* actor) {
     PSMTXIdentity(mtx);
     JGeometry::TVec3f saved = *(JGeometry::TVec3f*)(p + 0xc);
     if (0.0f == *(f32*)(p + 0x254)) return;
-    f32 scaleZ = *(f32*)(p + 0x25c);
-    f32 scaleY = *(f32*)(p + 0x258);
-    mtx[0][0] = *(f32*)(p + 0x254);
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[1][1] = scaleY;
-    mtx[1][2] = 0.0f;
-    mtx[2][0] = 0.0f;
-    mtx[2][1] = 0.0f;
-    mtx[2][2] = scaleZ;
+    bombSetScale(mtx, *(f32*)(p + 0x254), *(f32*)(p + 0x258), *(f32*)(p + 0x25c));
     rec.w18 = mtx;
     if (*(s32*)(p + 0x230) >= 5) {
         rec.b1d = 0;
