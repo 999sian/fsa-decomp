@@ -1104,18 +1104,6 @@ static inline void spawnEffectB8016D398(void* a5) {
         }
 }
 
-static inline void positionEffectA8016D398(u8* p) {
-    f32 ry=effectRandom8016D398();
-    f32 rx=effectRandom8016D398();
-    *(f32*)(p+4)=lbl_8053D9C0*rx-lbl_8053D9C4;
-    *(f32*)(p+8)=lbl_8053D9C8*ry+lbl_8053D970;
-    *(f32*)(p+0xc)=lbl_8053D944;
-}
-static inline f32 signEffect8016D398() {
-    f32 sign=lbl_8053D93C;
-    if(effectRandom8016D398()>lbl_8053D940)sign=lbl_8053D9D8;
-    return sign;
-}
 #pragma opt_propagation off
 static inline bool deleteEffect8016D398(const JPABaseEmitter* e) {
     return e->checkStatus(8)!=0 && e->mAlivePtclChld.getNum()+e->mAlivePtclBase.getNum()==0;
