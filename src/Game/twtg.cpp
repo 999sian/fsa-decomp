@@ -1145,6 +1145,18 @@ extern u8 lbl_80529DEC[];
 
 struct TwtgOrd { u8 pad[0x244]; s32 order[4]; };
 
+// Number of active players whose score beats player id's.
+static inline s32 twtgCountAhead(s32 id) {
+    s32 rank = 0;
+    s32 score = fn_80236228(id);
+    for (s32 i = rank; i < 4; i++) {
+        if (i != id && (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) && score < fn_80236228(i)) {
+            rank++;
+        }
+    }
+    return rank;
+}
+
 #pragma optimization_level 3
 extern "C" void fn_80315864(TwtgOrd* actor) {
     char* p = (char*)actor;
