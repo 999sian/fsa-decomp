@@ -810,6 +810,6 @@ extern char* lbl_8053AAF8;
 extern const f32 lbl_8053FF50;
 
 #define TG() ((Tu8022G*)fn_802D6A9C())
-extern "C" u16 fn_8022461C(const f32* pos, s32 room) {
+extern "C" u32 fn_8022461C(const f32* pos, s32 room) {
     return tileKindAt(pos, room);
 }
