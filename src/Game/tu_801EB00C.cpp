@@ -277,7 +277,7 @@ struct EffectRing {
     u8 stopping;
     s16 angle;
 
-    void create(void* mgr, const f32* src, s32 i = 0) {
+    void create(void* mgr, const JGeometry::TVec3<f32>& pos, s32 i = 0) {
         u8 a;
         JPABaseEmitter** slot;
         s32 off;
@@ -286,16 +286,19 @@ struct EffectRing {
         f32 cy;
         f32 cz;
         f32 ry;
-        x = cx = src[0];
-        y = cy = src[1];
-        z = cz = src[2];
+        cx = pos.x;
+        cy = pos.y;
+        cz = pos.z;
+        x = cx;
+        y = cy;
+        z = cz;
         stopping = 0;
         a = (u8)(s32)alpha;
         rx = lbl_8053F678;
         ry = lbl_8053F698;
         off = 0;
         slot = (JPABaseEmitter**)&x;
-        for (i = 0; i < 7; i++, off += 0x1f70, slot++) {
+        for (; i < 7; i++, off += 0x1f70, slot++) {
             JGeometry::TVec3<f32> v;
             s16 ang = -(s16)(angle + off);
             f32 c;
