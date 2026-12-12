@@ -649,13 +649,13 @@ static inline void t84InitTargets(char* p) {
     f32 x0 = *(f32*)(p + 0x24) - lbl_8053F22C;
     f32 y = lbl_8053F1E4 + *(f32*)(p + 0x28);
     f32 dy = lbl_8053F1E8 * ((*(f32*)(p + 0x2d0) - lbl_8053F230) - y);
+    s32 n = 0;
     for (s32 i = 0; i < 3; i++) {
         f32 x = x0;
         for (s32 j = 0; j < 4; j++) {
-            JGeometry::TVec2<f32>* tgt = &((T84*)p)->mTbl[i * 4] + j;
-            tgt->x = x;
-            tgt->y = y;
+            ((T84*)p)->mTbl[n].set(x, y);
             x += lbl_8053F1F4;
+            n++;
         }
         y += dy;
     }
@@ -677,7 +677,7 @@ static inline void t84InitTable(char* p) {
     }
 }
 
-#pragma opt_strength_reduction off
+#pragma opt_lifetimes off
 extern "C" void fn_801DA124(void* self) {
     char* a = (char*)self;
     char* game;
@@ -721,7 +721,7 @@ extern "C" void fn_801DA124(void* self) {
         v.y += lbl_8053F1F8;
     }
     *(f32*)(a + 0x2d0) = v.y;
-    t84InitTable(a);
+    t84InitTargets(a);
     *(s32*)(a + 0x248) = 0;
     *(s32*)(a + 0x24c) = 0;
     *(s32*)(a + 0x250) = -1;
@@ -732,7 +732,7 @@ extern "C" void fn_801DA124(void* self) {
     fn_801DAF44(fn_801DAC6C(), *(u32*)(a + 0x198));
     fn_802D7440(fn_802D6A9C(), 0);
 }
-#pragma opt_strength_reduction reset
+#pragma opt_lifetimes reset
 extern "C" void fn_801DA994(void* p, s32 a, s32 b);
 extern "C" void fn_801E6394(void* this_);
 extern "C" void fn_801E631C(void* this_);
