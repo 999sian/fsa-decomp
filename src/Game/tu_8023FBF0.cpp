@@ -3172,13 +3172,28 @@ void fn_8024B274(char* p, s32 v) { SetField_0x98(PTR(p, 0xbf0), v); }
 void fn_8024B298(char* p, s32 idx, void* out) { fn_8026942C(PTR(p, 0xbf0), idx, out); }
 s32 fn_8024B2BC(char* p) { return fn_8026947C(PTR(p, 0xbf0)); }
 
+inline void countIfLinkedTo(const char* p, s32 i, s32& c) {
+    s32 me;
+    s32 linked = S32(p, 0xd60);
+    if (linked >= 0) {
+        if (linked == fn_8022F3DC(i)) c++;
+    } else {
+        me = S32(p, 0x4);
+        if (me == fn_8022F3DC(i)) c++;
+    }
+}
+inline void setTrailPos(PlayerTrail* t, int i, const TrailPos& v) {
+    t->pos[i].x = v.x;
+    t->pos[i].y = v.y;
+    t->pos[i].z = v.z;
+}
 inline s32 countSharingNested(const char* p) {
     s32 c;
     s32 i;
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) c++;
-        else if (fn_8022F514(i)) countIfLinked(p, i, c);
+        else if (fn_8022F514(i)) countIfLinkedTo(p, i, c);
         else if (i == S32(p, 0xd60)) c++;
     }
     return c;
