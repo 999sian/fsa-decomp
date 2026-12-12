@@ -1401,7 +1401,6 @@ extern "C" void fn_80298978(void* p) {
 }
 #pragma opt_common_subs off
 extern "C" void fn_80298C18(char* self) {
-    const JGeometry::TVec3f* step;
     s32 i;
     char* q;
     s32 n;
@@ -1460,13 +1459,12 @@ extern "C" void fn_80298C18(char* self) {
         lenSq = vel->squared();
         if (lenSq <= lbl_805406A8 * FLT_EPSILON) {
             vec.set(lbl_8054067C,lbl_80540674,lbl_80540674);
-            step = &vec;
             q = self;
             for (i = 0; i < *(s32*)(self + 0x2a8); i++) {
                 obj = fn_801F666C(fn_801F856C(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
-                    *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + *step;
-                    fn_802C59B0(obj);
+                    *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + vec;
+                    fn_802C59B0(obj, &vec.x);
                 }
                 q += 4;
             }
