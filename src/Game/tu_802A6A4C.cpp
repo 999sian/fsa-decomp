@@ -234,6 +234,27 @@ self->field_230 = 2; }
     }
 }
 #pragma opt_propagation reset
+static inline void checkLinkedSwitch(Tu2A6A4CActor* p, const u32* shift, u32 param) {
+    for (s32 k = 0; k < 4; k++, shift++) {
+        if (*(u32*)((u8*)p + 0x25c) == ((param >> *shift) & 0x1f)) {
+            *(u32*)((u8*)p + 0x260) = param >> 27;
+            if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
+                p->v19(-1);
+                *((u8*)p + 0x11c) = 0;
+            } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
+                if (*(u16*)((u8*)p + 0x258) == 0x13) {
+                    *(u16*)((u8*)p + 0x258) = 0x12;
+                } else {
+                    *(u16*)((u8*)p + 0x258) = 0x51;
+                }
+                p->v10(0xff, 0);
+                fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
+            }
+            break;
+        }
+    }
+}
+
 static inline void checkLinkedSwitch(Tu2A6A4CActor* p, u32 param, const u32* shift) {
     for (s32 k = 0; k < 4; k++, shift++) {
         if (*(u32*)((u8*)p + 0x25c) == ((param >> *shift) & 0x1f)) {
@@ -292,25 +313,7 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
                 *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
                 u32 v = *(u32*)(obj + 0x90);
                 if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
-                    const u32* shifts = lbl_8046C828;
-                    for (s32 k = 0; k < 4; k++) {
-                        if (*(u32*)((u8*)p + 0x25c) == ((v >> shifts[k]) & 0x1f)) {
-                            *(u32*)((u8*)p + 0x260) = v >> 27;
-                            if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
-                                p->v19(-1);
-                                *((u8*)p + 0x11c) = 0;
-                            } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
-                                if (*(u16*)((u8*)p + 0x258) == 0x13) {
-                                    *(u16*)((u8*)p + 0x258) = 0x12;
-                                } else {
-                                    *(u16*)((u8*)p + 0x258) = 0x51;
-                                }
-                                p->v10(0xff, 0);
-                                fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
-                            }
-                            break;
-                        }
-                    }
+                    checkLinkedSwitch(p, v, lbl_8046C828);
                 }
             }
         }
