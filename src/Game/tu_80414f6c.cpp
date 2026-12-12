@@ -146,7 +146,22 @@ public:
     void fn_80416038();
     void fn_804170B0();
 
-    u8 pad0[0x109];
+    u8 pad0[0x24];
+    T80416BD0_Child* f24;
+    void* f28[3];
+    void* f34;
+    void* f38;
+    void* f3c[12];
+    void* f6c[12];
+    void* f9c;
+    void* fa0;
+    u8* fa4[15];
+    s32 fe0;
+    u8 fe4[0x1e];
+    s16 f102;
+    s16 f104;
+    u16 f106;
+    u8 f108;
     u8 f109;
     u8 f10a;
     u8 choices[12];
@@ -396,11 +411,7 @@ static inline void fadeButton(u8* p, s32 stage, f32 rate) {
 }
 
 void TU80414F6C::fn_80416038() {
-    f32 rate;
-    f32 full;
-    f32 raw;
     u8* p = (u8*)this;
-    const T80416BD0_Tags* t = &lbl_8048CD50;
     u8 done0 = 0;
     u8 done1 = 0;
     u8 done2 = 0;
@@ -408,94 +419,52 @@ void TU80414F6C::fn_80416038() {
     u8 done4 = 0;
     u8 done5 = 0;
     u8 done6 = 0;
-    s32 i;
-    s32 j;
-    const u64* k;
 
     *(s16*)(p + 0x102) = *(s16*)(p + 0x102) + 1;
 
     if (*(s16*)(p + 0x102) > 0) {
-        for (i = 0; i < 2; i++) {
+        for (int i = 0; i < 2; i++) {
             fn_80402940(*(void**)(p + 0x28 + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
         }
         done0 = fn_80402940(*(void**)(p + 0x30), 0xf, lbl_805439C8, lbl_805439CC, 0);
         if (*(s16*)(p + 0x102) < 0xf) {
-            rate = (f32)*(s16*)(p + 0x102) / lbl_805439D0;
-            if (rate < lbl_805439CC) {
-                rate = lbl_805439CC;
-            } else if (rate > lbl_805439B8) {
-                rate = lbl_805439B8;
-            }
-            for (k = t->first, i = 0; i < 0xb; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x123 + i) * rate));
-            }
+            fadeKeys(p, sStageTags, 0xb, 0x123, (f32)*(s16*)(p + 0x102) / 15.0f);
         } else {
-            full = lbl_805439B8;
-            for (k = t->first, i = 0; i < 0xb; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x123 + i) * full));
-            }
+            fadeKeys(p, sStageTags, 0xb, 0x123, 1.0f);
         }
     }
 
     if (*(s16*)(p + 0x102) > 0) {
         done1 = fn_80402940(*(void**)(p + 0x34), 0x19, lbl_805439D4, lbl_805439CC, 0);
         if (*(s16*)(p + 0x102) < 0x19) {
-            rate = (f32)*(s16*)(p + 0x102) / lbl_805439D8;
-            if (rate < lbl_805439CC) {
-                rate = lbl_805439CC;
-            } else if (rate > lbl_805439B8) {
-                rate = lbl_805439B8;
-            }
-            for (k = t->third, i = 0; i < 9; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x139 + i) * rate));
-            }
+            fadeKeys(p, sPictureTags, 9, 0x139, (f32)*(s16*)(p + 0x102) / 25.0f);
         } else {
-            full = lbl_805439B8;
-            for (k = t->third, i = 0; i < 9; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x139 + i) * full));
-            }
+            fadeKeys(p, sPictureTags, 9, 0x139, 1.0f);
         }
     }
 
     if (*(s16*)(p + 0x102) > 0) {
         done2 = fn_80402940(*(void**)(p + 0x38), 0xf, lbl_805439DC, lbl_805439CC, 0);
-        for (i = 0; i < 0xf; i++) {
+        for (int i = 0; i < 0xf; i++) {
             fn_80402940(*(void**)(p + 0xa4 + i * 4), 0xf, lbl_805439DC, lbl_805439CC, 0);
         }
         if (*(s16*)(p + 0x102) < 0xf) {
-            raw = (f32)*(s16*)(p + 0x102) / lbl_805439D0;
-            rate = raw;
-            if (raw < lbl_805439CC) {
-                rate = lbl_805439CC;
-            } else if (raw > lbl_805439B8) {
-                rate = lbl_805439B8;
-            }
-            for (k = t->second, i = 0; i < 0xb; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x12e + i) * rate));
-            }
-            for (i = 0; i < 0xf; i++) {
+            f32 rate = (f32)*(s16*)(p + 0x102) / 15.0f;
+            fadeKeys(p, sNameTags, 0xb, 0x12e, rate);
+            for (int i = 0; i < 0xf; i++) {
                 u8* o = *(u8**)(p + 0xa4 + i * 4);
-                (*(T80416BD0_Child**)(o + 4))->slot9((s32)(raw * (f32)o[0x28]));
+                (*(T80416BD0_Child**)(o + 4))->slot9((s32)(rate * (f32)o[0x28]));
             }
         } else {
-            for (i = 0; i < 0xf; i++) {
+            for (int i = 0; i < 0xf; i++) {
                 u8* o = *(u8**)(p + 0xa4 + i * 4);
                 (*(T80416BD0_Child**)(o + 4))->slot9(o[0x28]);
             }
-            full = lbl_805439B8;
-            for (k = t->second, i = 0; i < 0xb; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x12e + i) * full));
-            }
+            fadeKeys(p, sNameTags, 0xb, 0x12e, 1.0f);
         }
     }
 
-    for (i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++) {
         if (*(s16*)(p + 0x102) > i * 2) {
             fn_80402940(*(void**)(p + 0x3c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 4) {
@@ -503,84 +472,35 @@ void TU80414F6C::fn_80416038() {
             } else {
                 fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
-            s32 d = *(s16*)(p + 0x102) - i * 2;
-            if (d < 0xf) {
-                rate = (f32)d / lbl_805439D0;
-                if (rate < lbl_805439CC) {
-                    rate = lbl_805439CC;
-                } else if (rate > lbl_805439B8) {
-                    rate = lbl_805439B8;
-                }
-                for (j = 0; j < 0xa; j++) {
-                    if (t->grid[i][j] != 0) {
-                        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(t->grid[i][j]);
-                        pane->slot9((s32)((f32)*(u8*)(p + 0x148 + j) * rate));
-                    }
-                }
+            if (*(s16*)(p + 0x102) - i * 2 < 0xf) {
+                fadeButton(p, i, (f32)(*(s16*)(p + 0x102) - i * 2) / 15.0f);
             } else {
-                for (j = 0; j < 0xa; j++) {
-                    if (t->grid[i][j] != 0) {
-                        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(t->grid[i][j]);
-                        pane->slot9((s32)((f32)*(u8*)(p + 0x148 + j) * lbl_805439B8));
-                    }
-                }
+                fadeButton(p, i, 1.0f);
             }
         }
     }
-    for (i = 5; i < 0xa; i++) {
-        s32 thr = (i - 5) * 2 + 2;
-        if (*(s16*)(p + 0x102) > thr) {
+    for (int i = 5; i < 0xa; i++) {
+        if (*(s16*)(p + 0x102) > (i - 5) * 2 + 2) {
             fn_80402940(*(void**)(p + 0x3c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 9) {
                 done6 = fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
             } else {
                 fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
-            s32 d = *(s16*)(p + 0x102) - thr;
-            if (d < 0xf) {
-                rate = (f32)d / lbl_805439D0;
-                if (rate < lbl_805439CC) {
-                    rate = lbl_805439CC;
-                } else if (rate > lbl_805439B8) {
-                    rate = lbl_805439B8;
-                }
-                for (j = 0; j < 0xa; j++) {
-                    if (t->grid[i][j] != 0) {
-                        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(t->grid[i][j]);
-                        pane->slot9((s32)((f32)*(u8*)(p + 0x148 + j) * rate));
-                    }
-                }
+            if (*(s16*)(p + 0x102) - ((i - 5) * 2 + 2) < 0xf) {
+                fadeButton(p, i, (f32)(*(s16*)(p + 0x102) - ((i - 5) * 2 + 2)) / 15.0f);
             } else {
-                for (j = 0; j < 0xa; j++) {
-                    if (t->grid[i][j] != 0) {
-                        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(t->grid[i][j]);
-                        pane->slot9((s32)((f32)*(u8*)(p + 0x148 + j) * lbl_805439B8));
-                    }
-                }
+                fadeButton(p, i, 1.0f);
             }
         }
     }
 
     if (*(s16*)(p + 0x102) > 8) {
         done3 = fn_80402940(*(void**)(p + 0x9c), 0xf, lbl_805439C8, lbl_805439CC, 0);
-        s32 d = *(s16*)(p + 0x102) - 8;
-        if (d < 0xf) {
-            rate = (f32)d / lbl_805439D0;
-            if (rate < lbl_805439CC) {
-                rate = lbl_805439CC;
-            } else if (rate > lbl_805439B8) {
-                rate = lbl_805439B8;
-            }
-            for (k = t->fourth, i = 0; i < 6; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x142 + i) * rate));
-            }
+        if (*(s16*)(p + 0x102) - 8 < 0xf) {
+            fadeKeys(p, sRandomTags, 6, 0x142, (f32)(*(s16*)(p + 0x102) - 8) / 15.0f);
         } else {
-            full = lbl_805439B8;
-            for (k = t->fourth, i = 0; i < 6; i++, k++) {
-                T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*k);
-                pane->slot9((s32)((f32)*(u8*)(p + 0x142 + i) * full));
-            }
+            fadeKeys(p, sRandomTags, 6, 0x142, 1.0f);
         }
     }
 
