@@ -358,7 +358,8 @@ struct J3DCurrentMtxInfo {
 struct J3DCurrentMtx : public J3DCurrentMtxInfo {
     J3DCurrentMtx()
     {
-        setCurrentTexMtx(GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY);
+        mMtxIdxRegA = 0x3CF3CF00;
+        mMtxIdxRegB = 0x00F3CF3C;
     }
 
     void setCurrentTexMtx(u8 mtx0, u8 mtx1, u8 mtx2, u8 mtx3, u8 mtx4, u8 mtx5, u8 mtx6, u8 mtx7)
