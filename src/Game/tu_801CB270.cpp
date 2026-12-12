@@ -547,15 +547,6 @@ static inline bool boxContains(const JGeometry::TBox2<f32>& box, const JGeometry
     return inside;
 }
 
-static inline bool boxContainsXY(const JGeometry::TBox2<f32>& box, f32 x, f32 y)
-{
-    bool inside = false;
-    if (x >= box.i.x && y >= box.i.y && x < box.f.x && y < box.f.y) {
-        inside = true;
-    }
-    return inside;
-}
-
 static inline f32 absf(f32 x)
 {
     return __fabsf(x);
