@@ -1690,16 +1690,6 @@ struct HudPlayers {
     u8 active;         // 0x25d
 };
 
-#ifndef HUD_SHOWN_COUNTS
-// The counters the HUD currently shows (lbl_80529DEC).
-struct HudShownCounts {
-    u8 pad0[0xd8];
-    s32 countD8[4];
-    s32 countE8[4];
-    u8 padF8[0x10];
-    s32 count108[4];
-};
-#endif
 
 #pragma opt_propagation on
 static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask) ? TRUE : FALSE; }
