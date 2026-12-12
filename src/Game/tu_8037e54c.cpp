@@ -2381,14 +2381,14 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
-static inline void orFlags(u8* sub, u16 bit) { *(u16*)(sub + 0x28) |= bit; }
-static inline void placeSub(u8* sub, JGeometry::TVec3<f32> pos, s32 val) {
-    *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
-    *(s32*)(sub + 0x30) = val;
+static inline u8 isSlotActive(const int p) {
+    s32 i = resolvePlayerConst(p);
+    return *((u8*)lbl_8053AD78->sub[i] + 0x24);
 }
-static inline void setState(u8* sub, u8 state) { sub[0x24] = state; }
-static inline u8 getState(u8* sub) { return sub[0x24]; }
-static inline u8* resolveSub(s32 p) { return getSub(resolvePlayer(p)); }
+static inline void setSlotActive(const int p, u8 v) {
+    s32 i = resolvePlayerConst(p);
+    *((u8*)lbl_8053AD78->sub[i] + 0x24) = v;
+}
 static inline void addActive(const s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
