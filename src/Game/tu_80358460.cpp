@@ -984,8 +984,7 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
 extern "C" u8* lbl_8053AAF8;
 extern "C" s32 fn_8022CAF8(s32);
 // All four corner flags are set.
-static inline u8 allCornersSet(const s8* flags) {
-    u8 set = 0;
+static inline u8 allCornersSet(const s8* flags, u8 set = 0) {
     if (flags[0] != 0 && flags[1] != 0 && flags[2] != 0 && flags[3] != 0) {
         set = 1;
     }
