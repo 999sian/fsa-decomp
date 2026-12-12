@@ -56,6 +56,9 @@ struct BTBZ_Vec {
     f32 x, y, z;
 };
 
+static inline s32 BTBZ_findActorId(u32 fourcc) { return fn_801F7A08(fn_801F856C(), fourcc); }
+static inline void* BTBZ_getActor(s32 id) { return fn_801F666C(fn_801F856C(), id); }
+
 // Inlined state setter: writes the state at +0x234, then runs that state's entry code.
 static inline void BTBZ_setState(u8* this_, s32 s) {
     *(s32*)(this_ + 0x234) = s;
