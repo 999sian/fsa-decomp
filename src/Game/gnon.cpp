@@ -637,10 +637,12 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
 }
 
 static inline f32 gnonRand01() {
-    u8* game = (u8*)lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
-    return *(f32*)&bits - 1.0f;
+    return gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4));
+}
+
+// Coin flip that settles ties between two equally good targets.
+static inline bool gnonKeepTarget() {
+    return gnonRand01() < 0.5f;
 }
 
 #pragma opt_propagation off
@@ -655,8 +657,9 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
         if (fn_80230188(i)) continue;
         if (fn_8022DCD8(i)) continue;
         if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && fn_80236228(i) >= best)) {
-            if (((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) &&
-                gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4)) < 0.5f) continue;
+            if ((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) {
+                if (gnonRand01() < 0.5f) continue;
+            }
             if (mode == 0) best = fn_80237774(i);
             if (mode == 1) best = fn_80236228(i);
             f32 dx = ((f32*)fn_8023E724(i))[0] - *(f32*)(this_ + 0xc);
