@@ -91,33 +91,34 @@ static inline void cddResetDrawRec(DrawRec& rec) {
         rec.w38 = 2;
 }
 static inline void cddRotation(f32 m[3][4], s16 rx, s16 ry, s16 rz, const f32* scale) {
-    f32 cz, cy, cx, sz, sy, sx;
-    sx = JMASinShort(rx);
-    sy = JMASinShort(ry);
-    sz = JMASinShort(rz);
-    cx = JMACosShort(rx);
-    cy = JMACosShort(ry);
-    cz = JMACosShort(rz);
-    f32 cysz = cy * sz;
-    f32 cycz = cy * cz;
-    f32 sxcy = sx * cy;
-    f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 cxcz = cx * cz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
     f32 s0 = scale[0];
     f32 s1 = scale[1];
     f32 s2 = scale[2];
-    m[0][0] = s0 * cycz;
-    m[1][0] = s0 * cysz;
-    m[2][0] = s0 * -sy;
-    m[0][1] = s1 * (sxsy * cz - cxsz);
-    m[1][1] = s1 * (sxsy * sz + cxcz);
-    m[2][1] = s1 * sxcy;
-    m[0][2] = s2 * (cxcz * sy + sxsz);
-    m[1][2] = s2 * (cxsz * sy - sxcz);
-    m[2][2] = s2 * (cx * cy);
+    f32 sx = JMASinShort(rx);
+    f32 cx = JMACosShort(rx);
+    f32 sy = JMASinShort(ry);
+    f32 cy = JMACosShort(ry);
+    f32 sz = JMASinShort(rz);
+    f32 cz = JMACosShort(rz);
+    f32 sxsy = sx * sy;
+    f32 m00 = cy * cz;
+    f32 m10 = cy * sz;
+    f32 m20 = -sy;
+    f32 m01 = sxsy * cz - cx * sz;
+    f32 m11 = sxsy * sz + cx * cz;
+    f32 m21 = sx * cy;
+    f32 m02 = cx * cz * sy + sx * sz;
+    f32 m12 = cx * sz * sy - sx * cz;
+    f32 m22 = cx * cy;
+    m[0][0] = s0 * m00;
+    m[1][0] = s0 * m10;
+    m[2][0] = s0 * m20;
+    m[0][1] = s1 * m01;
+    m[1][1] = s1 * m11;
+    m[2][1] = s1 * m21;
+    m[0][2] = s2 * m02;
+    m[1][2] = s2 * m12;
+    m[2][2] = s2 * m22;
 }
 
 extern "C" void fn_802CDD9C(char* this_)
