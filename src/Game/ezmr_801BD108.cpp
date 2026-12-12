@@ -119,24 +119,35 @@ struct EzmrActor {
     s16 mBallAngle;   // 0x2fc
 };
 
-#pragma opt_propagation off
+// The turning speed, reversed while the switch is on.
+static inline s16 ezmrTurnSpeed(EzmrActor* self) {
+    s16 speed;
+    s32 sw = self->mSwitch;
+    speed = self->mSpeed;
+    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+        speed = -speed;
+    }
+    return speed;
+}
 
+#pragma opt_propagation off
 extern "C" void fn_801BD348(u8* this_) {
+    EzmrActor* self = (EzmrActor*)this_;
     s32 sw;
     s16 v;
     fn_801D0ED0(this_);
     if (!((*(u32*)(this_ + 0x90) >> 17) & 1)) {
         fn_801D0E58(this_);
     }
-    *(u8*)(this_ + 0x2ec) = (*(u32*)(this_ + 0x90) >> 31) ^ 1;
-    *(s32*)(this_ + 0x2f0) = (*(u32*)(this_ + 0x90) >> 26) & 0x1f;
+    self->mKeepBalls = (*(u32*)(this_ + 0x90) >> 31) ^ 1;
+    self->mSwitch = (*(u32*)(this_ + 0x90) >> 26) & 0x1f;
     s32 speed = (*(u32*)(this_ + 0x90) >> 24) & 3;
     if (speed > 2) {
         speed = 2;
     } else if (speed < 0) {
         speed = 0;
     }
-    *(s32*)(this_ + 0x2f4) = ((*(u32*)(this_ + 0x90) >> 20) & 0xf) + 1;
+    self->mGap = ((*(u32*)(this_ + 0x90) >> 20) & 0xf) + 1;
     s32 dir = (*(u32*)(this_ + 0x90) >> 8) & 0xff;
     u32 cw = (*(u32*)(this_ + 0x90) >> 16) & 1;
     if (dir > 3) {
@@ -150,60 +161,60 @@ extern "C" void fn_801BD348(u8* this_) {
     } else if (n < 1) {
         n = 1;
     }
-    *(s32*)(this_ + 0x2a8) = n;
-    *(s16*)(this_ + 0x2fa) = fn_801F6874(dir);
+    self->mNumBalls = n;
+    self->mAngle = fn_801F6874(dir);
     switch (speed) {
     case 0:
-        *(s16*)(this_ + 0x2f8) = 0x80;
+        self->mSpeed = 0x80;
         break;
     case 1:
-        *(s16*)(this_ + 0x2f8) = 0x100;
+        self->mSpeed = 0x100;
         break;
     default:
-        *(s16*)(this_ + 0x2f8) = 0x40;
+        self->mSpeed = 0x40;
         break;
     }
     if (cw == 0) {
-        *(s16*)(this_ + 0x2f8) = -*(s16*)(this_ + 0x2f8);
+        self->mSpeed = -self->mSpeed;
     }
-    f32 hi = lbl_8053EC84;
-    f32 lo = lbl_8053EC80;
-    *(f32*)(this_ + 0x60) = lo;
-    *(f32*)(this_ + 0x64) = lo;
-    *(f32*)(this_ + 0x68) = hi;
-    *(f32*)(this_ + 0x6c) = hi;
+    *(f32*)(this_ + 0x60) = 1.0f;
+    *(f32*)(this_ + 0x64) = 1.0f;
+    *(f32*)(this_ + 0x68) = -1.0f;
+    *(f32*)(this_ + 0x6c) = -1.0f;
     *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
     *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
     *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
     *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-    *(f32*)(this_ + 0x80) = lo;
-    *(f32*)(this_ + 0x84) = lo;
-    *(f32*)(this_ + 0x88) = hi;
-    *(f32*)(this_ + 0x8c) = hi;
+    *(f32*)(this_ + 0x80) = 1.0f;
+    *(f32*)(this_ + 0x84) = 1.0f;
+    *(f32*)(this_ + 0x88) = -1.0f;
+    *(f32*)(this_ + 0x8c) = -1.0f;
     *(u32*)(this_ + 0xb0) = 0;
     *(s32*)(this_ + 0x98) = 2;
-    sw = *(s32*)(this_ + 0x2f0);
-    v = *(s16*)(this_ + 0x2f8);
-    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) v = -v;
-    if (v < 0) {
-        *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) - 0x4000;
-    } else {
-        *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) + 0x4000;
+    sw = self->mSwitch;
+    v = self->mSpeed;
+    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+        v = -v;
     }
-    u16 ang = *(s16*)(this_ + 0x2fa);
-    f32 dx = JMath::sincosTable_.mTable[ang >> 5].first;
+    if (v < 0) {
+        self->mBallAngle = self->mAngle - 0x4000;
+    } else {
+        self->mBallAngle = self->mAngle + 0x4000;
+    }
+    f32 cosine = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].second;
+    f32 dx = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
     dx *= lbl_8053EC70;
-    f32 dy = JMath::sincosTable_.mTable[ang >> 5].second * lbl_8053EC70;
-    JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-    pos.x += (f32)*(s32*)(this_ + 0x2f4) * dx;
-    pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
+    f32 dy = cosine * lbl_8053EC70;
+    JGeometry::TVec3<f32> pos = self->mPos;
+    pos.x += (f32)self->mGap * dx;
+    pos.y += (f32)self->mGap * dy;
     s32 i;
     int flag;
     u8* p = this_;
-    for (i = 0; i < *(s32*)(this_ + 0x2a8); i++) {
-        flag = *(u8*)(this_ + 0x2ec) ? 0 : 1;
-        *(s32*)(p + 0x2ac) = Actor_CreateByID(fn_801F856C(), 'FBOB', *(s32*)(this_ + 4), &pos, flag, -1, -1);
-        fn_801BD8C0(fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2ac)), pos, *(s16*)(this_ + 0x2fc));
+    for (i = 0; i < self->mNumBalls; i++) {
+        flag = self->mKeepBalls ? 0 : 1;
+        *(s32*)(p + 0x2ac) = Actor_CreateByID(fn_801F856C(), 'FBOB', self->mRoom, &pos, flag, -1, -1);
+        fn_801BD8C0(fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2ac)), pos, self->mBallAngle);
         pos.x += dx;
         pos.y += dy;
         p += 4;
