@@ -779,11 +779,18 @@ inline s32 linkRankN(const char* p) {
     if (linked < 0) return 0;
     return countLinkedBefore(linked, S32(p, 4)) + 1;
 }
-inline BOOL linkRankRef(const char* p, s32& linked, s32& n) {
+inline BOOL linkRankFlat(const char* p) {
     s32 r;
     s32 c;
     s32 i;
-    s32 v = linkOrder(p);
+    s32 v;
+    s32 linked;
+    s32 n;
+    if (S32(p, 0xd60) >= 0) {
+        v = fn_80234004(S32(p, 0xd60));
+    } else {
+        v = S32(p, 0x1224);
+    }
     linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
