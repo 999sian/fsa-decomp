@@ -2723,9 +2723,9 @@ static inline u8 stepToTarget(Actor* a, u32 id, const JGeometry::TVec3f& __restr
         r *= 0.5f;
         nr = -r;
         while (more != 0) {
-            JGeometry::TVec3f delta;
             u8 okx = 0;
             u8 oky = 0;
+            JGeometry::TVec3f delta;
             delta.sub(f0C, pos);
             if (delta.x > r) {
                 delta.y = delta.y * (r / delta.x);
