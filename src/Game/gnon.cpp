@@ -636,8 +636,11 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
     }
 }
 
-static inline f32 gnonDistance(f32 dx, f32 dy) {
-    return std::sqrtf(dx * dx + dy * dy);
+static inline f32 gnonRand01() {
+    u8* game = (u8*)lbl_8053AAF8;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    u32 bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    return *(f32*)&bits - 1.0f;
 }
 
 #pragma opt_propagation off
@@ -652,15 +655,13 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
         if (fn_80230188(i)) continue;
         if (fn_8022DCD8(i)) continue;
         if ((mode == 0 && fn_80237774(i) >= best) || (mode == 1 && fn_80236228(i) >= best)) {
-            if ((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) {
-                if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) continue;
-            }
+            if (((mode == 0 && best == fn_80237774(i)) || (mode == 1 && best == fn_80236228(i))) &&
+                gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4)) < 0.5f) continue;
             if (mode == 0) best = fn_80237774(i);
             if (mode == 1) best = fn_80236228(i);
             f32 dx = ((f32*)fn_8023E724(i))[0] - *(f32*)(this_ + 0xc);
             f32 dy = ((f32*)fn_8023E724(i))[1] - *(f32*)(this_ + 0x10);
-            f32 d = std::sqrtf(dx * dx + dy * dy);
-            *(f32*)(this_ + 0x2f4) = d;
+            *(f32*)(this_ + 0x2f4) = std::sqrtf(dx * dx + dy * dy);
             f32 angle = JMath::atanTable_.atan2_(dx, dy);
             angle *= 10430.3779296875f;
             *(s16*)(this_ + 0x304) = (s16)angle;
