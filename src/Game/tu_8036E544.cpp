@@ -386,7 +386,7 @@ extern "C" void fn_8036F5BC(void* this_) {
     *(void**)((char*)this_ + 0x2a8) = fn_8013CC50(*(s32*)((char*)this_ + 4), &center, 1.0f, 0x274, 0, 0, 0, 0, 1);
 
     findActiveActor((void**)((char*)this_ + 0x250), 'EOWL');
-    findActiveActor((void**)((char*)this_ + 0x254), 'ENDM');
+    findEndm((void**)((char*)this_ + 0x254));
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
