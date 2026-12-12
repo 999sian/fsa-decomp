@@ -303,34 +303,17 @@ extern "C" void fn_803185A8(Actor* this_)
 extern "C" void fn_803187F4(Actor* this_)
 {
     u8* self = (u8*)this_;
-    Tu80317Rect rect;
+    JGeometry::TBox2f rect;
     JGeometry::TVec3<f32> dir;
     f32 len;
     s32 handle;
     s32 room, owner;
 
-    rect = *(Tu80317Rect*)(self + 0x60);
-    rect.x0 += *(f32*)(self + 0xc);
-    rect.y0 += *(f32*)(self + 0x10);
-    rect.x1 += *(f32*)(self + 0xc);
-    rect.y1 += *(f32*)(self + 0x10);
+    rect.set(*(JGeometry::TBox2f*)(self + 0x60));
+    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
     fn_80239914(&rect, *(s32*)(self + 0x4), *(s32*)(self + 0x198));
-    {
-        u32 a = *(u32*)(self + 0x248);
-        u32 b = *(u32*)(self + 0x24c);
-        *(u32*)&rect.x0 = a;
-        *(u32*)&rect.y0 = b;
-    }
-    {
-        u32 a = *(u32*)(self + 0x250);
-        u32 b = *(u32*)(self + 0x254);
-        *(u32*)&rect.x1 = a;
-        *(u32*)&rect.y1 = b;
-    }
-    rect.x0 += *(f32*)(self + 0xc);
-    rect.y0 += *(f32*)(self + 0x10);
-    rect.x1 += *(f32*)(self + 0xc);
-    rect.y1 += *(f32*)(self + 0x10);
+    rect = *(JGeometry::TBox2f*)(self + 0x248);
+    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
 
     if (*(s32*)(self + 0x230) != 1)
     {
