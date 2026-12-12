@@ -359,10 +359,9 @@ extern "C" void fn_8019DC5C(char* this_) {
     s32 id;
     s32 j;
 
-    base = &sWork;
-    words = base->words;
-    flags = base->flags;
-    pos = (f32*)base->positions;
+    words = sWords;
+    flags = sFlags;
+    pos = (f32*)sPositions;
     n = *(s32*)((char*)fn_801F856C() + 0x1008);
     pw = words;
     pf = flags;
