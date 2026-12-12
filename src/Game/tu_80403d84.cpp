@@ -3594,15 +3594,14 @@ extern "C" void fn_804054B8(T5B10* self) {
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_80405B10(T5B10* self, s32 key) {
-	Tbl8048C1F8* t = &lbl_8048C1F8;
 	int n = 0;
 	for (int j = 0; j < 4; j++) {
 		if (self->f38c & (1 << (self->f340 * 4 + j))) n++;
 	}
 	if (n == 1) return;
-	if (self->f34c < n - 1 && key == *((u8*)t->next + self->f340 * 2 + self->f34c)) {
+	if (self->f34c < n - 1 && key == sNextArrows[self->f340][self->f34c]) {
 		self->f34c++;
-		self->f348 = *(s32*)((u8*)t->vals + self->f340 * 12 + self->f34c * 4);
+		self->f348 = sLevelSlots[self->f340][self->f34c];
 		if (self->f65e == 1) {
 			self->p120->f22 = 0;
 			self->p120->f26 = 0;
@@ -3611,9 +3610,9 @@ extern "C" void fn_80405B10(T5B10* self, s32 key) {
 		}
 		fn_80458880(lbl_8053AF80, 0x26, -1);
 	}
-	if (self->f34c > 0 && key == *((u8*)t->prev + self->f340 * 2 + self->f34c - 1)) {
+	if (self->f34c > 0 && key == sPrevArrows[self->f340][self->f34c - 1]) {
 		self->f34c--;
-		self->f348 = *(s32*)((u8*)t->vals + self->f340 * 12 + self->f34c * 4);
+		self->f348 = sLevelSlots[self->f340][self->f34c];
 		if (self->f65e == 1) {
 			self->p120->f22 = 0;
 			self->p120->f26 = 0;
