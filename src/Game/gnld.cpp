@@ -455,7 +455,6 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     f32 bias;
     f32 cs;
     f32 y;
-    f32 height;
     f32 z;
     ga = (GnldGame*)lbl_8053AAF8;
     ga->seed = ga->seed * 0x19660d + 0x3c6ef35f;
