@@ -129,12 +129,12 @@ extern "C" void fn_80166EC4(u8* this_) {
     if (*(s32*)(this_ + 0x230) != 3) {
         if ((s32)(u16)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4)) == 0xe) {
             fn_801F0E34(this_, 0x4001a, 0);
-            *(f32*)(this_ + 0x44) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x40) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x3c) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x268) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x264) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x260) = lbl_8053D7F8;
+            *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(this_ + 0x40) = 0.0f;
+            *(f32*)(this_ + 0x3c) = 0.0f;
+            *(f32*)(this_ + 0x268) = 0.0f;
+            *(f32*)(this_ + 0x264) = 0.0f;
+            *(f32*)(this_ + 0x260) = 0.0f;
             *(s32*)(this_ + 0x230) = 3;
         } else {
             fn_801F2B7C(this_, -100, -1, 1);
