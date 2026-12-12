@@ -161,7 +161,10 @@ extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern const u16 lbl_804A2F18[][2];
 
 static inline char* ttatFindActor(s32 id) {
-    return (char*)fn_801F666C(fn_801F856C(), id);
+    if (id >= 0) {
+        return (char*)fn_801F666C(fn_801F856C(), id);
+    }
+    return 0;
 }
 extern const f32 lbl_8053E710;
 extern const f32 lbl_8053E714;
@@ -399,16 +402,16 @@ extern "C" void fn_801A96B4(void* this_) {
 #pragma opt_propagation off
 extern "C" void fn_801A9CF4(void* this_) {
     char* t = (char*)this_;
-    int id;
+    s32 id;
     s32 target;
     char* c;
 
     *(s32*)(t + 0x108) = 10000;
     fn_801F3D94(this_, 0);
     if (*(s32*)(t + 0x250) > 0 && *(u8*)(t + 0x26c) == 0) {
-        id = *(int*)(t + 0x268);
+        id = *(s32*)(t + 0x268);
         if (id >= 0) {
-            c = (char*)fn_801F666C(fn_801F856C(), id);
+            c = ttatFindActor(id);
             if (c != 0 && *(s32*)(c + 0x250) > 0) {
                 *(f32*)(t + 0x60) = lbl_8053E710;
                 *(f32*)(t + 0x64) = lbl_8053E710;
@@ -452,7 +455,7 @@ extern "C" void fn_801A9CF4(void* this_) {
     case 6:
         target = *(s32*)(t + 0x268);
         if (target >= 0) {
-            c = (char*)fn_801F666C(fn_801F856C(), target);
+            c = ttatFindActor(target);
             if (c != 0 && *(s32*)(c + 0x250) <= 0) {
                 break;
             }
@@ -471,7 +474,7 @@ extern "C" void fn_801A9CF4(void* this_) {
         if (*(s32*)(t + 0x250) == 0) {
             target = *(s32*)(t + 0x268);
             if (target >= 0) {
-                c = (char*)fn_801F666C(fn_801F856C(), target);
+                c = ttatFindActor(target);
                 if (c != 0) {
                     *(s32*)(c + 0x250) += 1;
                 }
@@ -494,7 +497,7 @@ extern "C" void fn_801A9CF4(void* this_) {
             fn_801F0E34(this_, 0x5002e, 0);
             id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
             if (id >= 0) {
-                c = (char*)fn_801F666C(fn_801F856C(), id);
+                c = ttatFindActor(id);
                 if (c != 0) {
                     JGeometry::TVec3<f32> v;
                     v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
