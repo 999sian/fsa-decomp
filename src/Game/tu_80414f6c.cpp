@@ -172,7 +172,6 @@ public:
 
     // Shows the selected stage's name and moves the cursor there; from 10 on it's the random choice.
     void showSelected(s32 selected) {
-        const u64* tag;
         if (selected >= 10) {
             f14 = 30;
             f18 = 1;
