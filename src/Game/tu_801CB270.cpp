@@ -480,10 +480,19 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053EF88 * distance;
 }
 
-static inline void setRotated(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& v, s16 angle) {
+static inline void setRotated(JGeometry::TVec2<f32>& out, const f32& x, const f32& y, s16 angle) {
     f32 c = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
     f32 s = JMath::sincosTable_.mTable[(u16)angle >> 5].first;
-    out.set(v.x * c - v.y * s, v.x * s + v.y * c);
+    out.x = x * c - y * s;
+    out.y = x * s + y * c;
+}
+
+static inline void invertSqrt(f32& x) {
+    if (x <= 0.0f) {
+        return;
+    }
+    f32 y = __frsqrte(x);
+    x = 0.5f * y * (3.0f - (x * (y * y)));
 }
 
 static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
