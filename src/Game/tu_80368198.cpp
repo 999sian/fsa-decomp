@@ -1184,7 +1184,7 @@ extern "C" void fn_8036A894(void* this_) {
 #pragma opt_propagation off
 extern "C" void fn_8036AA60(char* self) {
     extern void* fn_801902C0(void);
-    char* tbl = lbl_80474C38;
+    char* tbl = (char*)lbl_80474C38;
     Mtx m1;
     Mtx m2;
     Vec3f v1;
