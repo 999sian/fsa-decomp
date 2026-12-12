@@ -107,6 +107,13 @@ extern "C" f32 lbl_80542B00;
 extern "C" f32 lbl_80542B04;
 extern "C" f32 lbl_80542B08;
 
+struct EtcEmitters {
+    u8 unk_0x0[0x304];
+    void* mEmitterA;       // 0x304
+    void* mEmitterB;       // 0x308
+    void* mRoomEmitters[4]; // 0x30C
+};
+
 static inline void fn_80362C44_deleteEmitter(void*& emitter) {
     if (emitter != NULL) {
         void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
