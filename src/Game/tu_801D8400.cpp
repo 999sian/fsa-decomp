@@ -645,6 +645,13 @@ inline void t84Row(char* p, s32 n, f32 x, f32 y) {
 #pragma opt_propagation reset
 struct T84 { u8 pad[0x2d4]; JGeometry::TVec2<f32> mTbl[12]; };
 
+static inline void t84SetRow(T84* p, s32 n, f32 x, f32 y) {
+    for (s32 j = 0; j < 4; j++) {
+        p->mTbl[n + j].set(x, y);
+        x += lbl_8053F1F4;
+    }
+}
+
 #pragma opt_strength_reduction off
 extern "C" void fn_801DA124(void* self) {
     char* a = (char*)self;
