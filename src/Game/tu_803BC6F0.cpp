@@ -434,6 +434,14 @@ static inline void fadeInButton(u8* p, s32 row, s16 time) {
     }
 }
 
+static inline void fadeInButtons(u8* p, s16 start, s16 time, s16 step) {
+    for (s32 row = 0; row < 2; row++) {
+        if (*(s16*)(p + 0xd8) > start + row * step) {
+            fadeInButton(p, row, time);
+        }
+    }
+}
+
 static inline void setPanes(u8* p, s32 recvOff, u8* q, s32 tgtOff, const u64* names, s32 n, s32 flagOff) {
     s32 i;
     const u64* name;
