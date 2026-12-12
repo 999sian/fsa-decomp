@@ -61,6 +61,14 @@ struct Unk802A4780 {
     JGeometry::TVec3f m264[4];
 };
 
+static inline void drawGoalSprite(Unk802A4780* goal, const JGeometry::TVec3f& pos, s32 id, DrawRec& rec) {
+    if (goal->m04 < 8) {
+        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), (void*)&pos,
+                    ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18('SOB ', sGoalSpriteName), id, 1.0f,
+                    1.0f, &rec);
+    }
+}
+
 struct Unk802A4654 {
     u8 pad00[0xc];
     JGeometry::TVec3f mPos; // 0x0c
@@ -87,12 +95,13 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
 extern "C" void fn_802A4780(Unk802A4780* this_) {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f pos2;
+    s32 id;
     s32 i;
     if (this_->m230 >= 2 && this_->m230 < 9) {
         DrawRec rec;
         for (i = 0; i < 4; i++) {
             rec.b1d = -1;
-            s32 id = this_->m250 + 0x10d;
+            id = this_->m250 + 0x10d;
             pos.set(this_->mPos.x + (f32)sGoalOffsX[this_->m234][i],
                     this_->mPos.y + (f32)sGoalOffsY[this_->m234][i], this_->mPos.z);
             if (this_->m04 < 8) {
@@ -104,12 +113,12 @@ extern "C" void fn_802A4780(Unk802A4780* this_) {
         for (i = 0; i < 4; i++) {
             if (this_->m254[i] >= 0) {
                 rec.b1d = -1;
-                s32 id = this_->m250 + 0x10a;
+                s32 id2 = this_->m250 + 0x10a;
                 pos2.set(this_->m264[i].x, this_->m264[i].y, this_->m264[i].z);
                 if (this_->m04 < 8) {
                     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos2,
                                 ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, sGoalSpriteName),
-                                id, 1.0f, 1.0f, &rec);
+                                id2, 1.0f, 1.0f, &rec);
                 }
             }
         }
