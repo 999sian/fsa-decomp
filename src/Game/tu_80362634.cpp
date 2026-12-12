@@ -752,12 +752,10 @@ extern "C" f32 lbl_80542BA8;
 extern "C" f32 lbl_80542BAC;
 extern "C" f32 lbl_80542BB0;
 extern "C" f32 __fres(f32);
-static inline void fn_80363FFC_setPolar(Vec* pos, const Vec& center, f32 dist, u16 angle) {
-    pos->x = dist * JMath::sincosTable_.mTable[angle >> 5].second + center.x;
-    pos->y = dist * JMath::sincosTable_.mTable[angle >> 5].first + center.y;
-}
 #pragma opt_propagation off
 extern "C" void fn_80363FFC(char* self) {
+    u16 facing;
+    int nextAng;
     Vec v;
     int rx;
     int ry;
@@ -806,11 +804,11 @@ extern "C" void fn_80363FFC(char* self) {
             s32 ang = (s32)radians;
             dist = PSVECDistance((Vec*)(self + 0xc), &v);
             f32 inv = __fres(lbl_80542BA8 * dist);
-            s32 step = (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
-            u32 idx = (u16)(ang + step) >> 5;
-            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[idx].second + v.x;
-            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[idx].first + v.y;
-            if ((u16)(ang + step) >= 0xe000) {
+            nextAng = ang + (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
+            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].second + v.x;
+            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].first + v.y;
+            facing = nextAng;
+            if (facing >= 0xe000) {
                 *(s32*)(self + 0x23c) = 0;
                 if (*(s32*)(self + 0x238) == 0) {
                     *(s32*)(self + 0x26c) = 0x32f;
