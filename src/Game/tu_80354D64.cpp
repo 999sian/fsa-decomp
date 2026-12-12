@@ -243,7 +243,7 @@ extern "C" u8 fn_8023CA88(s32);
 extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, void* rec, s32 a, f32 sx, f32 sy);
 extern "C" void fn_80355610(char* this_) {
-    char* tbl = lbl_804722B0;
+          char* tbl = (char*)lbl_804722B0;
     DrawRec rec;
     f32 mtx[3][4];
     JGeometry::TVec3f saved;
