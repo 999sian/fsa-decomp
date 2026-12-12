@@ -1173,7 +1173,11 @@ static inline void twtgSortOrder(TwtgOrd* actor) {
 
 // Adds one to the saved counter, which stops at 99.
 static inline void twtgIncCount(u8* save) {
-    save[0x24f] = save[0x24f] < 99 ? (u8)(save[0x24f] + 1) : 99;
+    u32 old = save[0x24f];
+    save[0x24f] = 99;
+    if (old < 99) {
+        save[0x24f] = old + 1;
+    }
 }
 
 #pragma optimization_level 4
