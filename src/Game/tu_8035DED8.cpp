@@ -44,7 +44,7 @@ extern "C" void fn_8035DF48(Actor* a) {
     }
 }
 
-extern "C" void fn_8035DFE4(int param_1) {
+extern "C" void state4__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     if (*(int*)(p + 0x234) == 0) {
         if (*(int*)(p + 0x238) == 0) {
