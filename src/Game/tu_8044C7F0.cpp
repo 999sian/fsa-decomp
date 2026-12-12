@@ -378,6 +378,33 @@ extern "C" char lbl_80529DEC[];
 static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::TContentsColor& color) {
     window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
 }
+// Shows `value` on the five digits of the rupee counter, without leading zeros.
+static inline void MenuSetRupyNum8044(u8* self, s32 value) {
+    const u64* tag = sPrsTags;
+    const u64* shadowTag = sPrskTags;
+    s32 div = 10000;
+    bool first = true;
+    for (s32 i = 0; i < 6; i++) {
+        (*(J2DPane**)(self + 4))->search(tag[i])->hide();
+        (*(J2DPane**)(self + 4))->search(shadowTag[i])->hide();
+    }
+    for (s32 i = 0; i < 5; i++, tag++, shadowTag++) {
+        s32 digit = value / div;
+        value %= div;
+        div /= 10;
+        if (first && digit == 0 && i < 4) {
+            continue;
+        }
+        if (first) {
+            first = false;
+        }
+        u32 img = fn_804030C4('TIMG', (void*)sRupyNumNames[digit]);
+        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tag))->changeTexture((const ResTIMG*)img, 0);
+        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*shadowTag))->changeTexture((const ResTIMG*)img, 0);
+        (*(J2DPane**)(self + 4))->search(*tag)->show();
+        (*(J2DPane**)(self + 4))->search(*shadowTag)->show();
+    }
+}
 #pragma dont_inline on
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 lbl_8050EC80[];
