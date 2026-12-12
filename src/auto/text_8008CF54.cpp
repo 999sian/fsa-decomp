@@ -265,14 +265,10 @@ extern "C" void fn_8008D538(void* this_) {
     JUTGamePad* p = (JUTGamePad*)this_;
     if (p->mPortNum != -1) {
         if (p->mPortNum >= 0 && p->mPortNum < 4) {
-            JUTGamePad::CStick* mainStick = (JUTGamePad::CStick*)lbl_8052EB18;
-            PADStatus* status = (PADStatus*)lbl_8052EA28;
             p->mButtons = ((JUTGamePad::CButton*)lbl_8052EA58)[p->mPortNum];
-            mainStick += p->mPortNum;
-            p->mMainStick = *mainStick;
+            p->mMainStick = ((JUTGamePad::CStick*)lbl_8052EB18)[p->mPortNum];
             p->mSubStick = ((JUTGamePad::CStick*)lbl_8052EB58)[p->mPortNum];
-            status += p->mPortNum;
-            p->mErrorStatus = status->err;
+            p->mErrorStatus = getPadError((PADStatus*)lbl_8052EA28, p->mPortNum);
         }
         if (((u8*)p)[0xa8] == 0 || lbl_80539DA8 != (p->mButtons.mButton & lbl_80539DAC)) {
             p->mButtonReset.mReset = false;
