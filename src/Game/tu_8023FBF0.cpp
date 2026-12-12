@@ -765,6 +765,20 @@ inline bool isLeavingRoom(char* p) {
     }
     return r;
 }
+inline s32 countLinkedBefore(s32 linked, s32 n) {
+    s32 c = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 linkRankN(const char* p) {
+    s32 linked = S32(p, 0xd60);
+    if (linked < 0) return 0;
+    return countLinkedBefore(linked, S32(p, 4)) + 1;
+}
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
@@ -1124,7 +1138,13 @@ s32 fn_80240628(char* p) {
 u32 Player_GetLinkTargetIndex(char* p) { return S32(p, 0xd60); }
 s32 fn_8024064C(const char* p) { return fn_8022EA0C(*(const s32*)(p + 4)); }
 BOOL fn_80240670(char* __restrict self) {
-    return isLinkOwnerCached(self);
+    char* p = self;
+    u8 bit = 1 << S32(p, 4);
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
+    if (getModeOwnerCached(p) == 4) {
+        return linkRankOwner(p);
+    }
+    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
 BOOL Player_IsLinked(char* p) { return ((u32)S32(p, 0xd60) >> 31) ^ 1; }
 BOOL fn_80240818(char* p) {
