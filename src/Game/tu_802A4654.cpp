@@ -129,10 +129,18 @@ struct GoalBox {
         y1 = o.y1;
     }
     GoalBox& operator=(const GoalBox& o) {
-        *(JGeometry::TBox2<f32>*)this = *(const JGeometry::TBox2<f32>*)&o;
+        x0 = o.x0;
+        y0 = o.y0;
+        x1 = o.x1;
+        y1 = o.y1;
         return *this;
     }
-    void add(f32 x, f32 y) { ((JGeometry::TBox2<f32>*)this)->addPos(x, y); }
+    void add(f32 x, f32 y) {
+        x0 += x;
+        y0 += y;
+        x1 += x;
+        y1 += y;
+    }
 };
 
 struct GoalActorMgr {
