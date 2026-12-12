@@ -1950,30 +1950,24 @@ extern "C" void fn_8040B93C(u8* self) {
 				u8* x = sl->slot[*(s32*)(self + 0x340)];
 				*(f32*)(self + 0x3b8) = *(f32*)(x + 0xc) - 400.0f;
 			}
-			f32 t;
 			{
-				f32 base = *(f32*)(self + 0x3b8);
+				f32 current;
+				f32 top;
 				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				f32 delta = *(f32*)(x + 0xc);
-				t = base;
-				t -= delta;
-				fn_80402E08(x, 0.0f, t);
-			}
-			{
-				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				u8* y = *(u8**)(x + 4);
-				f32 half = lbl_805438C8;
-				f32 right = *(f32*)(y + 0x28);
-				f32 left = *(f32*)(y + 0x20);
-				*(f32*)(self + 0x3ac) = (right - left) * half + *(f32*)(y + 0x30);
-			}
-			{
-				u8* y = *(u8**)(sl->slot[*(s32*)(self + 0x340)] + 4);
-				u8* b = getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(lbl_8048C4F8[*(s32*)(self + 0x340)]));
-				f32 bh = *(f32*)(b + 4);
-				f32 base = *(f32*)(self + 0x3b8) + bh;
-				f32 height = *(f32*)(y + 0x2c) - *(f32*)(y + 0x24);
-				*(f32*)(self + 0x3b0) = t + (base + height * lbl_805438C8);
+				top = *(f32*)(x + 0xc);
+				current = *(f32*)(self + 0x3b8);
+				f32 delta = current - top;
+				fn_80402E08(x, 0.0f, delta);
+				J2DPane* pane = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
+				f32 width = pane->getWidth();
+				width = width * lbl_805438C8 + *(f32*)((u8*)pane + 0x30);
+				*(f32*)(self + 0x3ac) = width;
+				J2DPane* y = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
+				u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(lbl_8048C4F8[*(s32*)(self + 0x340)]));
+				f32 base = *(f32*)(bounds + 4);
+				base = *(f32*)(self + 0x3b8) + base;
+				f32 height = y->getHeight();
+				*(f32*)(self + 0x3b0) = delta + (height * lbl_805438C8 + base);
 			}
 			if (self[0x662] == 0) {
 				*(s32*)(self + 0x350) = 0x11;
@@ -3579,10 +3573,10 @@ extern u8 lbl_8048C90C[];
 extern u8 lbl_8048C924[];
 #pragma opt_propagation off
 extern "C" void fn_80405D00(u8* self, s32 param) {
-	s32 count = 0;
-	s32 i;
 	s32 state;
-	for (i = 0; i < 4; i++) {
+	s32 idx;
+	s32 count = 0;
+	for (s32 i = 0; i < 4; i++) {
 		if (*(u32*)(self + 0x38c) & (1 << (*(s32*)(self + 0x340) * 4 + i))) {
 			count++;
 		}
@@ -3594,53 +3588,20 @@ extern "C" void fn_80405D00(u8* self, s32 param) {
 	if ((state == 0 || (u32)(state - 1) <= 4 || state == 6) && !(*(u32*)(self + 0x38c) & (1 << (state * 4 + 1)))) {
 		if (*(s32*)(self + 0x348) == 0) {
 			if (lbl_80543880[state] == param) {
-				*(s32*)(self + 0x348) = 2;
-				*(s32*)(self + 0x34c) = *(s32*)(self + 0x348);
-				if (self[0x65e] == 1) {
-					*(s16*)(*(u8**)(self + 0x120) + 0x22) = 0;
-					*(s16*)(*(u8**)(self + 0x120) + 0x26) = 0;
-					*(s16*)(*(u8**)(self + 0x124) + 0x26) = 0;
-					self[0x65e] = 0;
-				}
-				fn_80458880(lbl_8053AF80, 0x26, -1);
+				menuMoveCursor(self, 2);
 			}
 		} else if (*(s32*)(self + 0x348) == 2) {
 			if (lbl_80543888[state] == param) {
-				*(s32*)(self + 0x348) = 0;
-				*(s32*)(self + 0x34c) = *(s32*)(self + 0x348);
-				if (self[0x65e] == 1) {
-					*(s16*)(*(u8**)(self + 0x120) + 0x22) = 0;
-					*(s16*)(*(u8**)(self + 0x120) + 0x26) = 0;
-					*(s16*)(*(u8**)(self + 0x124) + 0x26) = 0;
-					self[0x65e] = 0;
-				}
-				fn_80458880(lbl_8053AF80, 0x26, -1);
+				menuMoveCursor(self, 0);
 			}
 		}
 	} else {
-		s32 idx = *(s32*)(self + 0x348);
-		if (idx < count - 1 && (&lbl_8048C90C[state * 3])[idx] == param) {
-			*(s32*)(self + 0x348) = idx + 1;
-			*(s32*)(self + 0x34c) = *(s32*)(self + 0x348);
-			if (self[0x65e] == 1) {
-				*(s16*)(*(u8**)(self + 0x120) + 0x22) = 0;
-				*(s16*)(*(u8**)(self + 0x120) + 0x26) = 0;
-				*(s16*)(*(u8**)(self + 0x124) + 0x26) = 0;
-				self[0x65e] = 0;
-			}
-			fn_80458880(lbl_8053AF80, 0x26, -1);
-		}
 		idx = *(s32*)(self + 0x348);
-		if (idx > 0 && (&lbl_8048C924[*(s32*)(self + 0x340) * 3])[idx - 1] == param) {
-			*(s32*)(self + 0x348) = idx - 1;
-			*(s32*)(self + 0x34c) = *(s32*)(self + 0x348);
-			if (self[0x65e] == 1) {
-				*(s16*)(*(u8**)(self + 0x120) + 0x22) = 0;
-				*(s16*)(*(u8**)(self + 0x120) + 0x26) = 0;
-				*(s16*)(*(u8**)(self + 0x124) + 0x26) = 0;
-				self[0x65e] = 0;
-			}
-			fn_80458880(lbl_8053AF80, 0x26, -1);
+		if (idx < count - 1 && param == (&lbl_8048C90C[state * 3])[idx]) {
+			menuMoveCursor(self, idx + 1);
+		}
+		if (*(s32*)(self + 0x348) > 0 && param == (&lbl_8048C924[*(s32*)(self + 0x340) * 3])[*(s32*)(self + 0x348) - 1]) {
+			menuMoveCursor(self, *(s32*)(self + 0x348) - 1);
 		}
 	}
 }
