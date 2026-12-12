@@ -495,10 +495,14 @@ static inline s32 gnefRoom(const u8* actor) {
     return *(const s32*)(actor + 4);
 }
 
+namespace Gnef {
+extern "C" f32 __frsqrte(f32);
+}
+
 static inline f32 gnefSqrt(f32 x) {
     f32 y;
     if (x > lbl_80541400) {
-        y = __frsqrte(x);
+        y = Gnef::__frsqrte(x);
         x = y * x;
         y = lbl_80541408 - x * y;
         y = y * x;
@@ -517,7 +521,7 @@ struct GnefPull {
     u8 active;             // 0x28e
 };
 
-#pragma fp_relax on
+#pragma opt_lifetimes off
 extern "C" u8 fn_802ED538(u8* this_) {
     GnefPull* pull = (GnefPull*)this_;
     u8 result = 1;
@@ -565,7 +569,7 @@ extern "C" u8 fn_802ED538(u8* this_) {
     }
     return result;
 }
-#pragma fp_relax reset
+#pragma opt_lifetimes reset
 // ---- fn_802EE830: init
 
 extern "C" void fn_802EE830(GnefSelf* this_) {
