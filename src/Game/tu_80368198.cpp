@@ -251,16 +251,13 @@ extern "C" void fn_801F06F0(void* self, void* tbl, s32 idx, EffArgs* args, s32 n
 extern "C" void fn_8013CB44(void* obj, Vec3f* v, s32 a, s32 b, s32 c);
 extern "C" void fn_80368660(void* this_) {
     char* base=(char*)lbl_80474C38;
-    Vec3f* pos;
+    char* pos;
     char* objects;
     char* vertices;
-    s32* tableA;
-    s32* tableB;
+    const s32* __restrict tableA;
+    const s32* __restrict tableB;
     s32 i;
     char* self = (char*)this_;
-    void* res;
-    void* mgr;
-    Vec3f* vtx;
     EffArgs args;
     s32 idx;
     s32 st;
@@ -362,17 +359,16 @@ extern "C" void fn_80368660(void* this_) {
         JGeometry::TVec3<f32> saved(*(Vec*)(self + 0xc));
         objects=self;
         vertices=self;
-        tableA=(s32*)(base+0x1a0);
-        tableB=(s32*)(base+0x18c);
+        tableA=(const s32*)(base+0x1a0);
+        tableB=(const s32*)(base+0x18c);
         for (i = 0; i < 5; i++,objects+=4,vertices+=12,tableA++,tableB++) {
             st = *(s32*)(self + 0x240);
             if (st < 0x1c) {
                 if (*(s32*)(objects+0x294) == 0) {
                     *(JGeometry::TVec3<f32>*)(self+0xc)=*(JGeometry::TVec3<f32>*)(vertices+0x2a8);
-                    int frameA=*tableA;
                     *(f32*)(self+0x14)=lbl_80542C78;
                     fn_801F06F0(self, base + 0x224,
-                                frameA + *(s32*)(self + 0x264),
+                                *(s32*)(self + 0x264) + *tableA,
                                 &args, 7, 1.0f, 1.0f);
                     if (*(void**)(objects+0x3bc) != 0) {
                         ((void (*)(void*,JGeometry::TVec3<f32>,s32,s32,s32))fn_8013CB44)(*(void**)(objects+0x3bc), *(JGeometry::TVec3<f32>*)(vertices+0x2a8) + JGeometry::TVec3<f32>(0.0f,0.0f,20.0f), 0, -1, 1);
@@ -397,9 +393,10 @@ extern "C" void fn_80368660(void* this_) {
                     args.f10.b[2] = 0xff;
                     args.f10.b[3] = alpha;
                     idx = *(s32*)(self + 0x264) + *tableB;
+                    pos = self + 0xc;
                     if (*(s32*)(self + 0x4) < 8) {
-                        res = (*(SobResMgr**)((char*)lbl_8053AAF8+0xa4))->vf18(0x534F4220,base+0x210);
-                        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos, res, idx, lbl_80542C58, lbl_80542C58, &args);
+                        void* res = (*(SobResMgr**)((char*)lbl_8053AAF8+0xa4))->vf18('SOB ',base+0x210);
+                        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
                     }
                     fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 0x4), self+0xc,
                                 *(s32*)(self + 0x264) + *tableB, 0, 1, -1, 0, 0, 0);
@@ -410,10 +407,9 @@ extern "C" void fn_80368660(void* this_) {
                 }
             } else {
                 *(f32*)(self+0xc)=*(f32*)(vertices+0x2a8);
-                int frameB=*tableB;
                 *(f32*)(self+0x10)=*(f32*)(vertices+0x2ac);
                 *(f32*)(self+0x14)=*(f32*)(vertices+0x2b0);
-                fn_801F06F0(self,base+0x210,frameB+*(s32*)(self+0x264),&args,7,lbl_80542C58,lbl_80542C58);
+                fn_801F06F0(self,base+0x210,*(s32*)(self+0x264) + *tableB,&args,7,1.0f,1.0f);
             }
         }
         *(JGeometry::TVec3<f32>*)(self+0xc)=saved;
