@@ -468,7 +468,27 @@ extern "C" s16 fn_801CB7CC(s16 angle) {
 
 extern const f32 lbl_8053EF84;
 extern const f32 lbl_8053EF88;
-#pragma opt_lifetimes off
+
+static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
+    return (s16)(JMath::atanTable_.atan2_(v.x, v.y) * lbl_8053EF84);
+}
+
+// Distance between two angles, in degrees.
+static inline f32 angleDistance(s16 a, s16 b) {
+    return lbl_8053EF88 * __fabsf((f32)(s16)(a - b));
+}
+
+static inline void setRotated(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& v, s16 angle) {
+    f32 c = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
+    f32 s = JMath::sincosTable_.mTable[(u16)angle >> 5].first;
+    out.set(v.x * c - v.y * s, v.x * s + v.y * c);
+}
+
+static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
+    out.set(JMath::sincosTable_.mTable[(u16)angle >> 5].first,
+            JMath::sincosTable_.mTable[(u16)angle >> 5].second);
+}
+
 extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
     f32* __restrict pa = (f32*)a;
     f32* __restrict pb = (f32*)b;
