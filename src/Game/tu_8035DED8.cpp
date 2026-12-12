@@ -27,7 +27,7 @@ extern "C" Actor* fn_8035DED8(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_8035DF48(Actor* a) {
+extern "C" void state5__11Unk8035DA78Fv(Actor* a) {
     char* p = (char*)a;
     if (*(f32*)(p + 0x10) < lbl_80542988) {
         if (fn_8035C15C(p, 6) == 1) {
