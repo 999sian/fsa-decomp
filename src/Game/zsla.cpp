@@ -271,13 +271,14 @@ static inline void ZslaLaunchUp(char* a, f32 height) {
     f32 r;
     f32 one;
     f32 vx;
-    one = 1.0f;
-    vx = 0.0f;
     ZslaRandomFloat u;
     ZslaGame* g = lbl_8053AAF8;
     g->rnd.seed = g->rnd.seed * 0x19660d + 0x3c6ef35f;
     u.s = (g->rnd.seed >> 9) | 0x3f800000;
-    r = u.f - one;
+    r = u.f;
+    one = 1.0f;
+    vx = 0.0f;
+    r -= one;
     JGeometry::TVec3<f32> vel(vx, 3.2f + 0.6f * (2.0f * r - one), vx);
     *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
     *(u8*)(a + 0x194) = 1;
@@ -338,9 +339,7 @@ void fn_80222730(void* this_) {
             char* a = (char*)fn_801F666C(fn_801F856C(), id);
             if (a != 0) {
                 *(s32*)(a + 0x98) = 2;
-                ZslaLaunch(a);
-                *(u8*)(a + 0x194) = 1;
-                *(s32*)(a + 0x23c) = (s32)(height * (1.0f / *(f32*)(a + 0x40)));
+                ZslaLaunchUp(a, height);
             }
         }
         x += step;
