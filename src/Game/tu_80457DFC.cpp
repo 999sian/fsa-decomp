@@ -643,14 +643,49 @@ extern "C" void fn_80458744(void* this_, s32 mode) {
             a = lbl_804B1ECC[0];
             b = lbl_804B1ECC[1];
             c = lbl_804B1ECC[2];
-            break;
-        default:
+            goto apply;
+        case 0x1000001:
+        case 0x1000002:
+        case 0x1000004:
+        case 0x1000005:
+        case 0x1000006:
+        case 0x1000007:
+        case 0x100000C:
+        case 0x100000D:
+        case 0x100000F:
+        case 0x1000017:
+        case 0x1000019:
+        case 0x100001B:
+        case 0x100001D:
+        case 0x100001F:
+        case 0x1000021:
+        case 0x1000023:
+        case 0x1000025:
+        case 0x1000027:
+        case 0x1000029:
+        case 0x100002B:
+        case 0x100002D:
+        case 0x100002F:
             return;
+        case 0x1000018:
+        case 0x100001A:
+        case 0x100001C:
+        case 0x100001E:
+        case 0x1000020:
+        case 0x1000022:
+        case 0x1000024:
+        case 0x1000026:
+        case 0x1000028:
+        case 0x100002A:
+        case 0x100002C:
+        case 0x100002E:
+        case 0x1000030:
+            break;
         }
-        break;
     default:
         return;
     }
+apply:
     *(f32*)(self + 0x4c) = a;
     *(f32*)(self + 0x50) = b;
     if (*(char**)(self + 0x80) != NULL) {
