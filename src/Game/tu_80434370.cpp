@@ -648,82 +648,82 @@ static inline void* allocateMenuPane() {
     if (pane) *(char**)pane = lbl_804AF86C;
     return pane;
 }
-extern "C" u8* fn_804372C4(u8* self) {
-    *(void**)self = lbl_804B16A8;
-    *(J2DScreen**)(self + 0x4) = new J2DScreen;
+extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
+    self->vtable = lbl_804B16A8;
+    self->screen = new J2DScreen;
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
-        (*(J2DScreen**)(self + 0x4))->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        self->screen->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     } else {
-        (*(J2DScreen**)(self + 0x4))->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
+        self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     }
-    *(void**)(self + 0x8) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x8), (*(J2DScreen**)(self + 0x4))->search('Popbbk03'));
-    *(void**)(self + 0xc) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0xc), (*(J2DScreen**)(self + 0x4))->search('Par01'));
-    *(void**)(self + 0x10) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x10), (*(J2DScreen**)(self + 0x4))->search('Par02'));
-    *(void**)(self + 0x14) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x14), (*(J2DScreen**)(self + 0x4))->search('Ndata03'));
-    *(void**)(self + 0x18) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x18), (*(J2DScreen**)(self + 0x4))->search('Ndata02'));
-    *(void**)(self + 0x1c) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x1c), (*(J2DScreen**)(self + 0x4))->search('Prba01'));
-    *(void**)(self + 0x20) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x20), (*(J2DScreen**)(self + 0x4))->search('Prba02'));
-    *(void**)(self + 0x24) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x24), (*(J2DScreen**)(self + 0x4))->search('Prba03'));
-    *(void**)(self + 0x28) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x28), (*(J2DScreen**)(self + 0x4))->search('Prba04'));
+    self->title = new RulePane;
+    fn_80402F04(self->title, self->screen->search('Popbbk03'));
+    self->arrows[0] = new RulePane;
+    fn_80402F04(self->arrows[0], self->screen->search('Par01'));
+    self->arrows[1] = new RulePane;
+    fn_80402F04(self->arrows[1], self->screen->search('Par02'));
+    self->data[0] = new RulePane;
+    fn_80402F04(self->data[0], self->screen->search('Ndata03'));
+    self->data[1] = new RulePane;
+    fn_80402F04(self->data[1], self->screen->search('Ndata02'));
+    self->bars[0] = new RulePane;
+    fn_80402F04(self->bars[0], self->screen->search('Prba01'));
+    self->bars[1] = new RulePane;
+    fn_80402F04(self->bars[1], self->screen->search('Prba02'));
+    self->bars[2] = new RulePane;
+    fn_80402F04(self->bars[2], self->screen->search('Prba03'));
+    self->bars[3] = new RulePane;
+    fn_80402F04(self->bars[3], self->screen->search('Prba04'));
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
-        *(void**)(self + 0x30) = 0;
-        *(void**)(self + 0x2c) = 0;
+        self->bars[5] = NULL;
+        self->bars[4] = NULL;
     } else {
-        *(void**)(self + 0x2c) = allocateMenuPane();
-        fn_80402F04(*(void**)(self + 0x2c), (*(J2DScreen**)(self + 0x4))->search('Prba05'));
-        *(void**)(self + 0x30) = allocateMenuPane();
-        fn_80402F04(*(void**)(self + 0x30), (*(J2DScreen**)(self + 0x4))->search('Prba06'));
+        self->bars[4] = new RulePane;
+        fn_80402F04(self->bars[4], self->screen->search('Prba05'));
+        self->bars[5] = new RulePane;
+        fn_80402F04(self->bars[5], self->screen->search('Prba06'));
     }
-    *(void**)(self + 0x34) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x34), (*(J2DScreen**)(self + 0x4))->search('Ptopbb07'));
-    *(void**)(self + 0x38) = *(void**)((u8*)lbl_8053AED8 + 0x8);
+    self->top = new RulePane;
+    fn_80402F04(self->top, self->screen->search('Ptopbb07'));
+    self->buttons = *(void**)((u8*)lbl_8053AED8 + 0x8);
     void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);
     fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', "kk_modoru_01.bti"));
 
     JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta02'))->setFont(font);
+    ((J2DTextBox*)self->screen->search('Ta02'))->setFont(font);
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq02'))->setFont(font);
+    ((J2DTextBox*)self->screen->search('Tq02'))->setFont(font);
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta01'))->setFont(font);
+    ((J2DTextBox*)self->screen->search('Ta01'))->setFont(font);
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq01'))->setFont(font);
+    ((J2DTextBox*)self->screen->search('Tq01'))->setFont(font);
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
         font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-        ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta03'))->setFont(font);
+        ((J2DTextBox*)self->screen->search('Ta03'))->setFont(font);
         font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-        ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq03'))->setFont(font);
+        ((J2DTextBox*)self->screen->search('Tq03'))->setFont(font);
     }
-    *(s16*)(self + 0x62) = (*(J2DScreen**)(self + 0x4))->search('Par01')->getRotate();
-    *(s16*)(self + 0x64) = (*(J2DScreen**)(self + 0x4))->search('Par02')->getRotate();
-    *(f32*)(self + 0x3c) = 0.0f;
-    *(f32*)(self + 0x40) = 0.0f;
-    *(f32*)(self + 0x44) = 0.0f;
-    *(s16*)(self + 0x58) = 0;
-    *(s16*)(self + 0x5a) = 0;
-    *(s16*)(self + 0x5c) = 0;
-    *(s16*)(self + 0x5e) = 0;
-    *(s16*)(self + 0x60) = 0;
-    *(s16*)(self + 0x66) = 0;
-    *(s32*)(self + 0x54) = 0;
-    *(f32*)(self + 0x48) = 0.0f;
-    *(u8*)(self + 0x68) = 0;
-    *(f32*)(self + 0x4c) = 0.0f;
-    *(u8*)(self + 0x69) = 0;
-    *(f32*)(self + 0x50) = 0.0f;
-    *(u8*)(self + 0x6a) = 0;
-    *(u8*)(self + 0x6b) = 0;
-    *(u8*)(self + 0x6c) = 0;
+    self->arrowRotate[0] = self->screen->search('Par01')->getRotate();
+    self->arrowRotate[1] = self->screen->search('Par02')->getRotate();
+    self->questionOffset = 0.0f;
+    self->arrowX = 0.0f;
+    self->arrowY = 0.0f;
+    self->timer = 0;
+    self->cursor = 0;
+    self->field_5C = 0;
+    self->shakeTimer = 0;
+    self->arrowTimer = 0;
+    self->shake = 0;
+    self->pad = 0;
+    self->textWidth[0] = 0.0f;
+    self->option[0] = 0;
+    self->textWidth[1] = 0.0f;
+    self->option[1] = 0;
+    self->textWidth[2] = 0.0f;
+    self->option[2] = 0;
+    self->state = 0;
+    self->battle = 0;
     return self;
 }
 
