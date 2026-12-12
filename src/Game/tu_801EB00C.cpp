@@ -309,10 +309,10 @@ struct EffectRing {
             v.z = cz;
             v.y = vy;
             v.x = vx;
-            if (emitters[i] == 0) {
-                emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, _0C, _10, 0, 0, 1);
-                if (emitters[i] != 0) {
-                    *((u8*)emitters[i] + 0xbb) = a;
+            if (slot[13] == 0) {
+                slot[13] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, _0C, _10, 0, 0, 1);
+                if (slot[13] != 0) {
+                    *((u8*)slot[13] + 0xbb) = a;
                 }
             }
             if (i == 0 && extraEmitter == 0) {
