@@ -87,13 +87,12 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        if (pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)) <= *(f32*)(p + 0x1c) * *(f32*)(p + 0x1c)) {
+        if (pushDistSqC(*(f32*)(p + 0x0), *(f32*)(p + 0x4), a->x, a->y) <= *(f32*)(p + 0x1c) * *(f32*)(p + 0x1c)) {
             f32 dx = a->x - *(f32*)(p + 0x0);
             f32 dy = a->y - *(f32*)(p + 0x4);
             s16 ang = -*(s16*)(p + 0x30);
-            f32 c;
+            f32 c = JMASCos(ang);
             f32 s = JMASSin(ang);
-            c = JMASCos(ang);
             JGeometry::TVec2<f32> dir(dx * c - dy * s, dx * s + dy * c);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(0.0f, 0.1f);
@@ -120,6 +119,21 @@ extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern const float lbl_8053F690;
 extern const float lbl_8053F694;
+
+// The effect has been told to stop and has faded out completely.
+static inline u8 isFadedOut(const char* p) {
+    s32 ret = 0;
+    if (*(u8*)(p + 0x5c) != 0 && 0.0f == *(f32*)(p + 0x54)) {
+        ret = 1;
+    }
+    return ret;
+}
+
+struct EffectMgr {
+    u8 pad[0xc];
+    void* mgr;
+};
+
 extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     f32 v[3];
     s32 i;
