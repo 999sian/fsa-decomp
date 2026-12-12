@@ -404,35 +404,6 @@ extern "C" void fn_801E90C4(char* p) {
 
 
 // Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
-static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
-    switch (step) {
-    case 0:
-        out->set(path->points[seg]);
-        break;
-    case 16:
-        out->set(path->points[seg + 1]);
-        break;
-    default: {
-        JGeometry::TVec2<f32> p0, p1, p2, p3;
-        if (seg == 0) {
-            p0.set(path->points[0]);
-        } else {
-            p0.set(path->points[seg - 1]);
-        }
-        p2.set(path->points[seg + 1]);
-        p1.set(path->points[seg]);
-        if (seg == path->pad2ac[1] - 2) {
-            p3.set(path->points[seg + 1]);
-        } else {
-            p3.set(path->points[seg + 2]);
-        }
-        f32 t = 0.0625f * (f32)step;
-        out->set(JGeometry::TVec2<f32>(fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t), fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t)));
-        break;
-    }
-    }
-}
-
 static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
     f32 x3, y3;
     f32 x1, y1;
