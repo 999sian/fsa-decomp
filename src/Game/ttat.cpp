@@ -398,6 +398,8 @@ extern "C" void fn_801A96B4(void* this_) {
     }
 }
 
+#pragma opt_propagation reset
+
 extern "C" void fn_801A9CF4(void* this_) {
     char* t = (char*)this_;
     char* c;
