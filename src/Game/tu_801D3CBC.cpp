@@ -60,6 +60,7 @@ extern f32 lbl_8053F0A0;
 extern f32 lbl_8053F0A4;
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
+#pragma opt_propagation off
 extern "C" void fn_801D3DAC(void* __restrict this_, void* p2) {
     DrawRec rec;
     u8 buf[12];
@@ -121,7 +122,7 @@ extern "C" void fn_801D3DAC(void* __restrict this_, void* p2) {
     }
     fn_80307830(*(void**)((u8*)this_ + 0x198), *(s32*)((u8*)this_ + 4), (u8*)this_ + 0xc, p2, 0, 1, 0, k);
 }
-
+#pragma opt_propagation reset
 extern s32 lbl_8053EE00;
 extern "C" u16 fn_8022461C(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
