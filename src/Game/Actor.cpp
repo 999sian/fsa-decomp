@@ -1842,17 +1842,7 @@ extern "C" void v08__5ActorFv(Actor* a, void* p, f32 dx, f32 dy) {
  * Build the actor's world rect from its position and half-extents, test every
  * collision slot against it, and drive the surviving slots' events.  Returns
  * the 4-bit mask of slots that passed.
- *
- * Three shapes are load-bearing for the match (all measured against retail):
- * the rect corners are materialised in dedicated float locals before being
- * stored into the array (a direct `rect[i] = expr` scalarises differently);
- * the manager lookup needs its own `mgr` local so the `a->field_04` load is
- * hoisted above the call; and the mask is copied into a u32 before the test
- * so the zero-extension web is separate from the u8 mask itself. */
-
-static inline f32 getBoundsCenter(f32 min, f32 max) {
-    return lbl_8053F74C * (min - max) + max;
-}
+ * The slot test is fn_801F2740, inlined. */
 
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
     u8 mask = fn_801F2740(a, c);
