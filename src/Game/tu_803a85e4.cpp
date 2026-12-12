@@ -86,7 +86,7 @@ extern "C" void fn_803A86A4(void* this_) {
 // ---- from src/Game/SubobjDtor_lbl804AF860_803A87A8.cpp ----
 // fn_803A87A8 - actor@lbl_804AF860 vt+0x20 slot: destructor of an
 // embedded base-class sub-object. Reinstalls the sub-view vtable
-// lbl_804AF878, calls getTotalFreeSize__7JKRHeapFv on a manager sub-object
+// __vt__13Menu_803A8884, calls getTotalFreeSize__7JKRHeapFv on a manager sub-object
 // (lbl_80529DEC->0x8), calls own virtual slot 0 (byte offset 0x8) on
 // this->0x4/0x8 if set (clearing each afterward), calls a real
 // virtual slot 1 (byte offset 0xc) on another manager sub-object
@@ -96,7 +96,7 @@ extern "C" void fn_803A86A4(void* this_) {
 // go through real `virtual` members rather than manual casts.
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* p);
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804AF878[];
+extern void* __vt__13Menu_803A8884[];
 
 struct SlotA {
     virtual void slot0(s32 arg);
@@ -109,7 +109,7 @@ struct SlotB {
 
 extern "C" void* fn_803A87A8(void* this_, s16 flag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804AF878;
+        *(void**)this_ = __vt__13Menu_803A8884;
         void* obj = *(void**)((u8*)lbl_80529DEC + 0x8);
         getTotalFreeSize__7JKRHeapFv(obj);
         void* p1 = *(void**)((char*)this_ + 0x4);
@@ -172,11 +172,10 @@ extern "C" void fn_80458090(void* obj);
 #define T85_RES (*(T85ResMgr**)((char*)lbl_8053AAF8[0] + 0xa4))
 
 #pragma opt_lifetimes off
-extern "C" void* __ct__13Menu_803A8884Fv(void* this_) {
-    void** self = (void**)this_;
-    self[0] = lbl_804AF878;
+Menu_803A8884::Menu_803A8884() {
+    vtable = __vt__13Menu_803A8884;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-    *(s32*)((char*)self + 0xc) = 4;
+    result = 4;
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         fn_802FF798(*(void**)(lbl_8053AB10 + 0x20));
@@ -189,8 +188,8 @@ extern "C" void* __ct__13Menu_803A8884Fv(void* this_) {
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
         *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
-    self[1] = new Menu_803EE254();
-    self[2] = new Menu_803FCBC4();
+    menuTv = new Menu_803EE254();
+    menuGba = new Menu_803FCBC4();
     if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
         fn_80458FF0(lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408(lbl_8053AF80, 0x100001a, 1);
@@ -202,8 +201,7 @@ extern "C" void* __ct__13Menu_803A8884Fv(void* this_) {
     if (!fn_804580DC(*(void**)(lbl_80529DEC + 0xc), 3)) {
         fn_80458090(lbl_8053AF80);
     }
-    lbl_8053AD98 = this_;
-    return this_;
+    lbl_8053AD98 = this;
 }
 #pragma opt_lifetimes reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
