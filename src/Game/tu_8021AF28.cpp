@@ -24,21 +24,10 @@ static inline s32 getDrawLayer(void* obj, s32 layer) {
     return layer;
 }
 extern "C" void fn_8021B1AC(void* this_);
-extern "C" void fn_8021AFB8(void* this_);
+extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_);
 extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern "C" void fn_801EF830(void* obj, void* pos, void* rec, u32 mask, void* tbl, u32 c, u32 d);
 extern u8 lbl_8046A660[];
-static inline void drawShadow(void* obj, DrawRec& rec, u32 hidden, u32 id) {
-    ((u8*)&rec)[0x13] = 200;
-    rec.b1d = 0;
-    if (hidden == 0) {
-        fn_801EF830(*(void**)((char*)obj + 4), (char*)obj + 0xc, &rec, 0x407, lbl_8046A660, id, 0);
-    }
-}
-static inline u32 setDrawLayer(DrawRec& rec, s32 layer, u32 flags) {
-    rec.b1d = layer;
-    return flags;
-}
 extern "C" void fn_8021AF28(void* this_) {
     char* p = (char*)this_;
     *(f32*)(p + 0x10) += lbl_8053FCC8;
@@ -51,7 +40,7 @@ extern "C" void fn_8021AF28(void* this_) {
         case 5:
         case 11:
         case 12:
-            fn_8021AFB8(this_);
+            fn_8021AFB8((const Tu8021AF28Actor*)this_);
             break;
         }
     }
@@ -60,15 +49,12 @@ extern "C" void fn_8021AF28(void* this_) {
 
 extern "C" f32 lbl_8053FCCC;
 extern "C" f32 lbl_8053FCD0;
-extern "C" void fn_8021AFB8(void* this_) {
-    char* p = (char*)this_;
+extern "C" void fn_8021AFB8(const Tu8021AF28Actor* this_) {
     DrawRec rec;
     f32 m[3][4];
     rec.b1f = 0;
-    s32 layer = getDrawLayer(this_, 0);
-    u32 flags = *(u32*)(p + 0x230);
-    rec.b1d = layer;
-    if (flags & 0x2000) {
+    rec.b1d = getDrawLayer((void*)this_, 0);
+    if (this_->flags & 0x2000) {
         m[0][3] = 0.0f;
         m[1][3] = 0.0f;
         m[2][3] = 0.0f;
@@ -83,13 +69,12 @@ extern "C" void fn_8021AFB8(void* this_) {
         m[2][2] = 1.0f;
         rec.w18 = m;
     }
-    fn_801F06F0(this_, lbl_8046A660, *(u32*)(p + 0x280) + 0x25c, &rec, 1.0f, 1.0f, -1);
-    u32 skip = *(u32*)(p + 0x138);
-    u32 id = *(u32*)(p + 0x280) + 0x25c;
+    fn_801F06F0((void*)this_, lbl_8046A660, this_->frame + 0x25c, &rec, 1.0f, 1.0f, -1);
     ((u8*)&rec)[0x13] = 200;
     rec.b1d = 0;
-    if (skip == 0) {
-        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, id, 0);
+    u32 id = this_->frame + 0x25c;
+    if (this_->field_138 == 0) {
+        fn_801EF830((void*)this_->field_04, (void*)&this_->field_0C, &rec, 0x407, lbl_8046A660, id, 0);
     }
 }
 
