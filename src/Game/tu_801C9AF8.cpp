@@ -309,7 +309,6 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
 }
 
 extern "C" u8 fn_801CA274(char* p) {
-    s32 bit;
     u8 r = 0;
     if (*(s32*)(p + 0x564) != 3) {
         u8 m = 0xf;
@@ -323,8 +322,7 @@ extern "C" u8 fn_801CA274(char* p) {
             if (hit) {
                 u8 done = 0;
                 for (s32 i = 0; i < 4; i++) {
-                    bit = 1 << i;
-                    if (hit & bit) {
+                    if (hit & (1 << i)) {
                         fn_802379E4(i, p + 0xc);
                         if (!done) {
                             done = 1;
@@ -338,7 +336,7 @@ extern "C" u8 fn_801CA274(char* p) {
                             fn_801C3B7C(p, 0x20);
                             *(u32*)(p + 0x230) |= 0x80000;
                         }
-                        mask &= ~bit;
+                        mask &= ~(1 << i);
                     }
                 }
             }
