@@ -3220,7 +3220,7 @@ extern "C" u8 lbl_804AF86C[];
 extern "C" void fn_80402F04(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
-extern "C" void* fn_803EE254(u8* self) {
+extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
     struct MenuAction803EE {
         u8 data[0x70];
         MenuAction803EE() { fn_804372C4(this); }
