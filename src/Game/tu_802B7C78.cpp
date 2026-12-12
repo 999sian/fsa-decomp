@@ -286,12 +286,6 @@ extern "C" void fn_802B848C(char* this_) {
     }
 }
 
-static inline JGeometry::TVec2f& subtractPosition(JGeometry::TVec2f& value, const JGeometry::TVec2f& pos) {
-    value.x -= pos.x;
-    value.y -= pos.y;
-    return value;
-}
-
 extern "C" void fn_802B8078(char* this_);
 #pragma opt_dead_code off
 extern "C" void fn_802B85EC(char* this_) {
