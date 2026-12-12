@@ -438,7 +438,6 @@ struct EzryTimers { u8 pad[0x234]; s32 t[4]; };
 #define EZRY_RND() (((EzryRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())
 
 
-#pragma opt_lifetimes off
 extern "C" void fn_80161290(char* p) {
     *(f32*)(p + 0x60) = lbl_8053D6A4;
     *(f32*)(p + 0x64) = lbl_8053D6A4;
@@ -513,7 +512,6 @@ extern "C" void fn_80161290(char* p) {
             u8* e = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
             if (!(e[0x87] & 1)) {
                 e[0x87] |= 1;
-                u8* g = lbl_80529DEC;
                 fn_8043D67C(lbl_8053AED0, 0x339, 0, lbl_80529DEC[0x24f]);
             }
         }
