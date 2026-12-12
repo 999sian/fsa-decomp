@@ -170,48 +170,28 @@ extern const f32 lbl_80542C80;
 extern const f32 lbl_80542C84;
 extern const f32 lbl_80542C88;
 extern f32 lbl_80542CB4;
-#pragma opt_dead_assignments off
 extern "C" void fn_80368198(Sub8036C0EC* this_) {
     char* self = (char*)this_;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    void* mgr;
-    void* res;
-    void* pic;
-    void* render;
 
     if (*(u8*)(self + 0x270) != 0) {
         if (*(s32*)(self + 0x274) < 0x80) {
-            *(f32*)(self + 0x290) = *(f32*)(self + 0x290) - 2.0f;
+            *(f32*)(self + 0x290) -= 2.0f;
         } else {
-            *(f32*)(self + 0x290) = *(f32*)(self + 0x290) + 2.0f;
+            *(f32*)(self + 0x290) += 2.0f;
         }
         if (*(f32*)(self + 0x290) >= 255.0f) {
             *(f32*)(self + 0x290) = 255.0f;
         } else if (*(f32*)(self + 0x290) < 0.0f) {
             *(f32*)(self + 0x290) = 0.0f;
         }
-        if (*(void**)(self + 0x314) == 0) {
-            mgr = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-            res = ((void* (*)(void*, u32, char*))(*(void***)mgr)[6])(mgr, 0x3f3f3f3f, lbl_8053A1C8);
-            pic = __nw__FUl(0x168);
-            if (pic != 0) {
-                __ct__10J2DPictureFPC7ResTIMG(pic, res);
-            }
-            *(void**)(self + 0x314) = pic;
+        if (*(J2DPicture**)(self + 0x314) == NULL) {
+            const ResTIMG* image = (const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_8053A1C8);
+            *(J2DPicture**)(self + 0x314) = new J2DPicture(image);
         }
         fn_8013B490(lbl_8053AB10);
-        a = 0;
-        b = 0;
-        c = -1;
-        d = -1;
-        ((void (*)(void*, s32*, s32*))(*(void***)*(void**)(self + 0x314))[76])(*(void**)(self + 0x314), &d, &b);
-        ((void (*)(void*, s32))(*(void***)*(void**)(self + 0x314))[9])(*(void**)(self + 0x314), (s32)*(f32*)(self + 0x290));
-        render = *(void**)((char*)sManager__8JUTVideo + 4);
-        ((void (*)(void*, s32, s32, s32, f32, f32, f32, f32))(*(void***)*(void**)(self + 0x314))[59])(
-            *(void**)(self + 0x314), 0, 0, 0, 0.0f, 0.0f, (f32)*(u16*)((char*)render + 4), (f32)*(u16*)((char*)render + 6));
+        (*(J2DPicture**)(self + 0x314))->setBlackWhite(JUtility::TColor(0xffffffff), JUtility::TColor(0));
+        (*(J2DPicture**)(self + 0x314))->setAlpha(*(f32*)(self + 0x290));
+        (*(J2DPicture**)(self + 0x314))->draw(0.0f, 0.0f, (int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), false, false, false);
         if (*(s32*)(self + 0x274) == 0x80) {
             *(u8*)(self + 0x234) = 0;
             *(u8*)(self + 0x236) = 1;
