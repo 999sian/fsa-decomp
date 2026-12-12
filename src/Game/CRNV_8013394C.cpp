@@ -62,12 +62,11 @@ extern "C" void fn_801EE434(void* p);
 extern "C" void detach__5ActorFv(void* actor);
 extern f32 lbl_8053CD34;
 
+struct CrnvActor { u8 pad[0x278]; void* effects[2]; };
 static inline void releaseHandles(u8* self) {
-    s32 i;
-    u8* p = self;
-    for (i = 0; i < 2; ++i, p += 4) {
-        fn_801EE434(*(void**)(p + 0x278));
-        *(void**)(p + 0x278) = 0;
+    for (int i = 0; i < 2; i++) {
+        fn_801EE434(((CrnvActor*)self)->effects[i]);
+        ((CrnvActor*)self)->effects[i] = NULL;
     }
 }
 
