@@ -13,16 +13,6 @@ extern "C" void fn_8030C210(void* g, f32* v);
 // ---- ReturnZero_80218F80.cpp ----
 // NEW ACTOR (vtable lbl_804A6550). Two trivial vtable-slot stubs, both return 0.
 extern "C" {
-static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
-static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
-static inline bool kepoInBox(const f32* box, const JGeometry::TVec3f& pos) {
-    bool inside = false;
-    if (pos.x >= box[0] && pos.y >= box[1] && pos.x < box[2] && pos.y < box[3]) {
-        inside = true;
-    }
-    return inside;
-}
-
 #pragma gen_fsel on
 extern "C" void fn_80218CF4(u8* self) {
     f32 pos[3];
