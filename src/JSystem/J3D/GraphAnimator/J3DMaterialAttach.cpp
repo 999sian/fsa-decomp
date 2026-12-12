@@ -691,6 +691,11 @@ J3DErrType J3DMaterialTable::entryMatColorAnimator(J3DAnmColor* anm)
  * @note Address: 0x800844E8
  * @note Size: 0x380
  */
+static inline void setTexMtxCalcType(J3DTexMtxInfo& info, u32 type)
+{
+	info.mInfo = (type << 7) | (info.mInfo & 0x3f);
+}
+
 static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTextureSRTKey* anm)
 {
 	J3DErrType allocationResult = JET_Success;
