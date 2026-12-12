@@ -57,31 +57,6 @@ extern char lbl_804674F0[];
 
 struct Dgt2Vec { f32 x; f32 y; f32 z; };
 
-static inline f32 dgt2Sinf(f32 x) { return sin(x); }
-static inline f32 dgt2Cosf(f32 x) { return cos(x); }
-
-static inline void dgt2RotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
-    f32 cx;
-    f32 sx = dgt2Sinf(ax);
-    f32 sy = dgt2Sinf(ay);
-    f32 sz = dgt2Sinf(az);
-    cx = dgt2Cosf(ax);
-    f32 cy = dgt2Cosf(ay);
-    f32 cz = dgt2Cosf(az);
-    f32 cc = cx * cz;
-    f32 ss = sx * sy;
-    f32 cs = cx * sz;
-    m[0][0] = s * (cy * cz);
-    m[1][0] = s * (cy * sz);
-    m[2][0] = s * -sy;
-    m[0][1] = s * (ss * cz - cs);
-    m[1][1] = s * (ss * sz + cc);
-    m[2][1] = s * (sx * cy);
-    m[0][2] = s * (cc * sy + sx * sz);
-    m[1][2] = s * (cs * sy - sx * cz);
-    m[2][2] = s * (cx * cy);
-}
-
 static inline void dgt2DrawAt(void* this_, s32 idx, DrawRec* rec, const JGeometry::TVec3<f32>* pos, f32 z, f32 a, f32 b) {
     char* p = (char*)this_;
     *(JGeometry::TVec3<f32>*)(p + 0xc) = *pos;
