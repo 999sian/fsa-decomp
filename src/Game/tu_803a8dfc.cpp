@@ -606,7 +606,7 @@ extern "C" void fn_803A9830(Menu_Main* p) {
         fn_803AA8F8((Menu_Intro*)p);
         break;
     case 3:
-        fn_803AA1F8(p);
+        fn_803AA1F8((IntroArg*)p);
         break;
     case 4:
         fn_803A9AB8((Menu_Intro*)p);
