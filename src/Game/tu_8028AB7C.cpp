@@ -67,9 +67,9 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
     m[0][2] = s * (cc * sy + sxsz);
     m[1][2] = s * (cs * sy - sc);
     m[2][2] = s * (cx * cy);
-    m[0][3] = lbl_805404C0;
-    m[1][3] = lbl_805404C0;
-    m[2][3] = lbl_805404C0;
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
 }
 
 #pragma opt_propagation on
