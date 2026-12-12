@@ -289,13 +289,20 @@ extern "C" const f32 lbl_8053ED78;
 extern "C" const f32 lbl_8053ED7C;
 extern "C" void fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps);
 extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
-#pragma opt_dead_assignments off
-#pragma optimization_level 3
+
+static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s16 angle) {
+    f32 sn = JMASSin(angle);
+    f32 cs = JMASCos(angle);
+    return JGeometry::TVec2<f32>(v.x * cs - v.y * sn, v.x * sn + v.y * cs);
+}
+
+#pragma opt_dead_code off
 extern "C" void fn_801C0634(char* this_) {
-    JGeometry::TVec2<f32> delta;
-    delta.set(*(JGeometry::TVec2<f32>*)(this_ + 0x2b8));
-    delta.x -= *(f32*)(this_ + 0x2c0);
-    delta.y -= *(f32*)(this_ + 0x2c4);
+    typedef JGeometry::TVec2<f32> Vec2;
+    Vec2 delta;
+    Vec2 target;
+    Vec2 difference;
+    delta = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
     delta.normalize();
     delta.scale(*(f32*)(this_ + 0x2ac));
 
@@ -310,29 +317,21 @@ extern "C" void fn_801C0634(char* this_) {
     }
     fn_801CD8E4((f32*)(this_ + 0x2c0), tx, lbl_8053ED30, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2c4), tz, lbl_8053ED30, lbl_8053ED34);
-    JGeometry::TVec2<f32> target;
-    target.set(*(JGeometry::TVec2<f32>*)(this_ + 0x2c0));
-    target.add(delta);
+    target = *(Vec2*)(this_ + 0x2c0) + delta;
     fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
-    JGeometry::TVec2<f32> difference;
-    difference.set(*(JGeometry::TVec2<f32>*)(this_ + 0x2b8));
-    difference.x -= *(f32*)(this_ + 0x2c0);
-    difference.y -= *(f32*)(this_ + 0x2c4);
+    difference = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        dist = fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc);
-        if (dist > lbl_8053ED34) dist = __frsqrte(dist) * dist;
+        dist = JMAFastSqrt(fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
     } else {
         f32 ax = *(f32*)(this_ + 0x24) - *(f32*)(this_ + 0xc);
         f32 az = *(f32*)(this_ + 0x28) - *(f32*)(this_ + 0x10);
         f32 sqx = ax * ax;
         f32 sqy = az * az;
-        dist = sqx + sqy;
-        if (dist > lbl_8053ED34) dist = __frsqrte(dist) * dist;
+        dist = JMAFastSqrt(sqx + sqy);
     }
-
 
     s32 ang = *(s16*)(this_ + 0x2b0);
     if (dist > lbl_8053ED7C) {
@@ -345,22 +344,23 @@ extern "C" void fn_801C0634(char* this_) {
         ang = t;
     }
     if (*(s32*)(this_ + 0x248) == 5) {
-        ang = (s32)((lbl_8053ED30 - lbl_8053ED78 * (f32)(20 - *(s32*)(this_ + 0x24c))) * (f32)(s16)ang);
+        f32 rate = lbl_8053ED30 - lbl_8053ED78 * (f32)(20 - *(s32*)(this_ + 0x24c));
+        ang = (s32)(rate * (f32)(s16)ang);
     }
 
-    if (*(u32*)(this_ + 0x230) & 0x4000) {
+    if (*(u32*)(this_ + 0x230) & 0x2000) {
         ang = (s16)-ang;
     }
-    u16 a = -ang;
-    f32 sn = JMath::sincosTable_.mTable[a >> 5].first;
-    f32 cs = JMath::sincosTable_.mTable[a >> 5].second;
-    JGeometry::TVec2<f32> result;
-    result.set(*(JGeometry::TVec2<f32>*)(this_ + 0x2c0));
-    result.x += difference.x * cs - difference.y * sn;
-    result.y += difference.x * sn + difference.y * cs;
-    ((JGeometry::TVec2<f32>*)(this_ + 0x2b8))->set(result);
+    s16 a = -ang;
+    f32 sn = JMASSin(a);
+    f32 cs = JMASCos(a);
+    f32 rx = difference.x * cs - difference.y * sn;
+    f32 ry = difference.x * sn + difference.y * cs;
+    difference.x = rx;
+    difference.y = ry;
+    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + difference;
 }
-#pragma optimization_level reset
+#pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
 extern const f64 lbl_8053ED50;
 extern const f32 lbl_8053ED40;
