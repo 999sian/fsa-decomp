@@ -30,8 +30,20 @@ public:
 };
 typedef void (DMTW::*DMTWStateFn)();
 
-extern "C" u8 lbl_8049E668[];
-extern "C" JGeometry::TVec3<f32> lbl_804BD790[4];
+DMTWStateFn lbl_8049E6EC[11] = {
+    &DMTW::fn_8012C334,
+    &DMTW::fn_8012C170,
+    &DMTW::fn_8012C030,
+    &DMTW::fn_8012BE2C,
+    &DMTW::fn_8012BC40,
+    &DMTW::fn_8012B218,
+    &DMTW::fn_8012B0D8,
+    &DMTW::fn_8012B02C,
+    &DMTW::fn_8012AA84,
+    &DMTW::fn_8012A9A0,
+    &DMTW::fn_8012A8C0,
+};
+
 extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
 extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
 extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
