@@ -137,7 +137,7 @@ extern "C" void fn_801C5B08(Unk801C5B08* self, u8 param_2) {
                         if (r26 < slot[2]) {
                             slot[3] = r26;
                         }
-                        ((void (*)(JGeometry::TVec3f*, void*, s32))fn_800FE294)(&rail, GetCurrentSlotPtr(self->field_358), railIndex);
+                        fn_800FE294(&rail, GetCurrentSlotPtr(self->field_358), railIndex);
                         JGeometry::TVec3f v(rail);
                         f32 dx = v.x - self->field_0C;
                         f32 dy = v.y - self->field_10;
