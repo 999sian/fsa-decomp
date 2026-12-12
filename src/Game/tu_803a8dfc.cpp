@@ -4224,6 +4224,25 @@ static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
     return 192.0f * (y - 526.0f - 18.0f) / (f32)texH;
 }
 
+static inline f32 IntroToScreen(f32 pos, f32 scale, s32 size) {
+    return scale * pos / (f32)size;
+}
+
+static inline void IntroStopEffects(Menu_Intro* p, s32 i) {
+    EffHandle* h = p->eff188[i];
+    if (h != 0) {
+        h->flags |= 1;
+        h->m24 = 1;
+        p->eff188[i] = 0;
+    }
+    h = p->eff198[i];
+    if (h != 0) {
+        h->flags |= 1;
+        h->m24 = 1;
+        p->eff198[i] = 0;
+    }
+}
+
 static inline void IntroStart(Menu_Intro* p) {
     p->timer--;
     if (p->timer == 0) {
