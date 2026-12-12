@@ -14,12 +14,6 @@ extern const f32 lbl_805420F0;
 extern const f32 lbl_805420F4;
 extern const f32 lbl_805420F8;
 
-static f32 fn_80339820_rnd() {
-    u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
-    *seed = *seed * 0x19660d + 0x3c6ef35f;
-    u32 bits = (*seed >> 9) | 0x3f800000;
-    return *(f32*)&bits - lbl_805420EC;
-}
 struct Tu803397C0Random {
     u32 seed;
 };
