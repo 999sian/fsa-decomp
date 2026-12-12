@@ -157,18 +157,12 @@ extern "C" u32 lbl_8053A930;
 extern "C" s32 lbl_80539D9C;
 extern "C" s32 lbl_80539D98;
 extern "C" u32 lbl_8053A928;
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 extern "C" u32 fn_8008D15C(void)
 {
     u32 reset;
-    register s8* pad;
-    u32* entry;
-    register f32* stickX;
-    f32* stickY;
-    register unsigned long mask;
-    register long i;
-    u8* link;
-    s8 buf[0x18];
+    u32 mask;
+    s32 i;
 
     lbl_8053A930 = PADRead((PADStatus*)lbl_8052EA28);
     switch (lbl_80539D9C) {
@@ -181,53 +175,45 @@ extern "C" u32 fn_8008D15C(void)
     }
 
     reset = 0;
-    pad = (s8*)lbl_8052EA28;
-    entry = lbl_8052EA58;
-    stickX = (f32*)lbl_8052EB18;
-    stickY = (f32*)lbl_8052EB58;
     for (i = 0; i < 4; i++) {
         mask = 0x80000000 >> i;
-        if (pad[10] == 0) {
-            register u32 packed = fn_8008DAF8(stickX, pad[2], pad[3], lbl_80539D98, 0, entry[0]) << 24;
-            packed |= fn_8008DAF8(stickY, pad[4], pad[5], lbl_80539D98, 1, entry[0]) << 16;
-            fn_8008D94C(entry, (u16*)pad, packed);
-        } else if (pad[10] == -1) {
-            fn_8008DAF8(stickX, 0, 0, lbl_80539D98, 0, 0);
-            fn_8008DAF8(stickY, 0, 0, lbl_80539D98, 1, 0);
-            fn_8008D94C(entry, 0, 0);
+        if (((PADStatus*)lbl_8052EA28)[i].err == 0) {
+            u32 packed = fn_8008DAF8((f32*)&lbl_8052EB18[i * 4], ((PADStatus*)lbl_8052EA28)[i].stickX, ((PADStatus*)lbl_8052EA28)[i].stickY, lbl_80539D98, 0, lbl_8052EA58[i * 12]) << 24;
+            packed |= fn_8008DAF8((f32*)&lbl_8052EB58[i * 4], ((PADStatus*)lbl_8052EA28)[i].substickX, ((PADStatus*)lbl_8052EA28)[i].substickY, lbl_80539D98, 1, lbl_8052EA58[i * 12]) << 16;
+            fn_8008D94C(&lbl_8052EA58[i * 12], (u16*)&((PADStatus*)lbl_8052EA28)[i], packed);
+        } else if (((PADStatus*)lbl_8052EA28)[i].err == -1) {
+            fn_8008DAF8((f32*)&lbl_8052EB18[i * 4], 0, 0, lbl_80539D98, 0, 0);
+            fn_8008DAF8((f32*)&lbl_8052EB58[i * 4], 0, 0, lbl_80539D98, 1, 0);
+            fn_8008D94C(&lbl_8052EA58[i * 12], 0, 0);
             if ((lbl_8053A928 & mask) == 0) {
                 reset |= mask;
             }
         } else {
-            entry[1] = 0;
-            entry[2] = 0;
-            entry[6] = 0;
+            lbl_8052EA58[i * 12 + 1] = 0;
+            lbl_8052EA58[i * 12 + 2] = 0;
+            lbl_8052EA58[i * 12 + 6] = 0;
         }
-        stickX += 4;
-        entry += 12;
-        pad += 0xc;
-        stickY += 4;
     }
 
-    for (link = *(u8**)lbl_8052E8A0; link != 0; link = *(u8**)(link + 0xc)) {
-        u8* sub = *(u8**)(*(u8**)link + 0x94);
-        if (sub != 0 && sub[4] != 0) {
-            long packed;
-            ((void (*)(u8*, s8*))(*(u32**)sub)[3])(sub, buf);
-            packed = fn_8008DAF8((f32*)(*(u8**)link + 0x48), buf[2], buf[3], lbl_80539D98, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
-            packed |= fn_8008DAF8((f32*)(*(u8**)link + 0x58), buf[4], buf[5], lbl_80539D98, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
-            fn_8008D94C((u32*)(*(u8**)link + 0x18), (u16*)buf, packed);
+    for (u8* link = *(u8**)lbl_8052E8A0; link != 0; link = *(u8**)(link + 0xc)) {
+        JUTGamePadRecordBase* replay = *(JUTGamePadRecordBase**)(*(u8**)link + 0x94);
+        if (replay && replay->isActive()) {
+            PADStatus status;
+            replay->read(&status);
+            u32 packed = fn_8008DAF8((f32*)(*(u8**)link + 0x48), status.stickX, status.stickY, lbl_80539D98, 0, *(u32*)(*(u8**)link + 0x18)) << 24;
+            packed |= fn_8008DAF8((f32*)(*(u8**)link + 0x58), status.substickX, status.substickY, lbl_80539D98, 1, *(u32*)(*(u8**)link + 0x18)) << 16;
+            fn_8008D94C((u32*)(*(u8**)link + 0x18), (u16*)&status, packed);
         } else {
             if (*(s16*)(*(u8**)link + 0x7c) == -1) {
                 fn_8008D424((int)*(u8**)link);
             }
             fn_8008D538(*(u8**)link);
         }
-        sub = *(u8**)(*(u8**)link + 0x90);
-        if (sub != 0 && sub[4] != 0) {
-            s16 idx = *(s16*)(*(u8**)link + 0x7c);
-            if (idx >= 0 && ((s8*)lbl_8052EA28)[idx * 12 + 10] == 0) {
-                ((void (*)(u8*))(*(u32**)sub)[4])(sub);
+        JUTGamePadRecordBase* record = *(JUTGamePadRecordBase**)(*(u8**)link + 0x90);
+        if (record && record->isActive()) {
+            s16 port = *(s16*)(*(u8**)link + 0x7c);
+            if (port >= 0 && ((PADStatus*)lbl_8052EA28)[port].err == 0) {
+                record->write(&((PADStatus*)lbl_8052EA28)[port]);
             }
         }
     }
@@ -238,7 +224,6 @@ extern "C" u32 fn_8008D15C(void)
     fn_8008D864();
     return lbl_8053A930;
 }
-#pragma opt_strength_reduction reset
 extern "C" void fn_8008D424(int param_1)
 {
     extern void fn_8008DE64(int, int);
