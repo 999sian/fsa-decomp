@@ -786,9 +786,33 @@ extern "C" void* fn_8044F664(void) {
 struct MenuColors8044 {
     u32 color[4];
 };
+// One of the menu's fifteen moving parts.
+struct MenuPart8044 {
+    u8 pad[0x28];
+    u8 alpha;
+};
+// A gauge's animation: its length and its current frame.
+struct MenuGauge8044 {
+    u8 pad[6];
+    s16 length;
+    f32 frame;
+};
 struct MenuLines8044 {
-    u8 pad[0x108];
+    u8 pad0[8];
+    MenuPart8044* back;
+    u8 pad1[0xd8 - 0xc];
+    MenuGauge8044* gauge[4];
+    u8 pad2[0x108 - 0xe8];
     f32 y[3];
+};
+// The menu's tuning values.
+struct MenuHio8044 {
+    u8 pad0[0x8c];
+    s16 hideTime;
+    u8 pad1[0x94 - 0x8e];
+    s16 closeTime;
+    u8 pad2[0x2ea - 0x96];
+    s16 jewelWait;
 };
 
 extern "C" u32 fn_8044F680(u8* self)
