@@ -112,32 +112,17 @@ static u8 lbl_804DBC18[0x20000];
 static u8 lbl_804FBC18[0x8E00];
 static int lbl_80504A18[4];
 static int lbl_80504A28[4];
-// Per-frame update of one GBA's row of entries: frees the ones marked for it and ages the others.
-static inline void tickRowA(Elem28_80301CD0* row) {
-    for (int j = 0; j < 16; j++) {
-        if (row[j].f25 == 1) {
-            row[j].f24 = 0;
-            row[j].f25 = 0;
-            row[j].f4 = -1;
-        } else if (row[j].f24 == 1 && row[j].f0 < 5) {
-            row[j].f0++;
-        }
-    }
-}
-
-static inline void tickRowB(Elem28_80301CD0* row) {
-    for (int j = 0; j < 40; j++) {
-        if (row[j].f25 == 1 && row[j].f0 == 0) {
-            row[j].f24 = 0;
-            row[j].f25 = 0;
-            row[j].f4 = -1;
-            row[j].fc = -1;
-        } else if (row[j].f25 == 1) {
-            row[j].fc = -1;
-            row[j].f0 = 0;
-        } else if (row[j].f24 == 1 && row[j].f0 < 5) {
-            row[j].f0++;
-        }
+static inline void tu80301_tickB(Elem28_80301CD0* p) {
+    if (p->f25 == 1 && p->f0 == 0) {
+        p->f24 = 0;
+        p->f25 = 0;
+        p->f4 = -1;
+        p->fc = -1;
+    } else if (p->f25 == 1) {
+        p->fc = -1;
+        p->f0 = 0;
+    } else if (p->f24 == 1 && p->f0 < 5) {
+        p->f0++;
     }
 }
 
