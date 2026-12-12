@@ -191,11 +191,11 @@ static inline void fsaDrawActors(FsaSlot* slots, const s32 index) {
         }
     }
 }
-static inline u32 fsaNormalizeFlag(u8 value) {
-    return (-(u32)value | (u32)value) >> 31;
-}
 static inline u8 fsaHasEntries(FsaSlot* s) { return s->count > 0; }
-static inline u8 fsaHasActors(FsaSlot* s) { return s->unk74 > 0; }
+static inline u8 fsaHasWork(bool entries, FsaSlot* s) { return entries || s->unk74 > 0; }
+static inline u8 fsaHasWorkBoth(bool entries, FsaSlot* s) {
+    return entries || s[0].unk74 > 0 || s[1].unk74 > 0;
+}
 extern "C" void fn_801E9C74(u8* param) {
     s32 n;
     s32 i;
