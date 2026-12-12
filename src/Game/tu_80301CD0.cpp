@@ -5,6 +5,8 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
+// Each string literal is its own .rodata object here (they're 4-byte aligned in the original).
+#pragma pool_strings off
 extern "C" u8 fn_8022F5B0(s32);
 extern "C" void fn_803085A4(s32,s32);
 
@@ -975,22 +977,40 @@ extern "C" u8 fn_80304C10(s32 i, char* str, u32 color, u8 b, s32 id);
 extern u8 lbl_80471208[];
 extern u8 lbl_8053ACE4[4];
 extern "C" void fn_80303870(s32 i) {
+    const char* base = (const char*)lbl_80471208;
     char buf28[0x20];
     char buf8[0x20];
-    const char* str;
-    const char* base = (char*)lbl_80471208;
-
-    str = fn_802D9C4C((char*)fn_802D6A9C());
+    const char* str = fn_802D9C4C((char*)fn_802D6A9C());
     if (str[0] != 'c') {
         sprintf(buf28, base + 0x38, str);
-        tu80301_pushMeasured(i, buf28, 0x6000000);
+        if (buf28 != NULL && tu80301_isConnected(i)) {
+            MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+            e->f104 = 0;
+            tu80301_fillMessage(e, buf28, tu80301_textLength(buf28), 0x6000000, 1, 0);
+            tu80301_advanceTail(i);
+        }
     } else {
-        tu80301_pushMeasured(i, base + 0x48, 0x6000000);
+        if (base + 0x48 != NULL && tu80301_isConnected(i)) {
+            MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+            e->f104 = 0;
+            tu80301_fillMessage(e, base + 0x48, tu80301_textLength(base + 0x48), 0x6000000, 1, 0);
+            tu80301_advanceTail(i);
+        }
     }
     sprintf(buf8, base + 0x58, str);
-    tu80301_pushMeasured(i, buf8, 0x5000001);
+    if (buf8 != NULL && tu80301_isConnected(i)) {
+        MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+        e->f104 = 0;
+        tu80301_fillMessage(e, buf8, tu80301_textLength(buf8), 0x5000001, 1, 0);
+        tu80301_advanceTail(i);
+    }
     sprintf(buf28, base + 0x6c, fn_802D9C1C((char*)fn_802D6A9C()));
-    tu80301_pushMeasured(i, buf28, 0x6017000);
+    if (buf28 != NULL && tu80301_isConnected(i)) {
+        MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+        e->f104 = 0;
+        tu80301_fillMessage(e, buf28, tu80301_textLength(buf28), 0x6017000, 1, 0);
+        tu80301_advanceTail(i);
+    }
     lbl_8053ACE4[i] = 1;
 }
 
