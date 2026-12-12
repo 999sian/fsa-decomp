@@ -15,7 +15,7 @@ extern "C" f32 lbl_8053F0B8;
 extern "C" f32 lbl_8053F0BC;
 #pragma opt_propagation on
 extern "C" f32 lbl_8053F720;
-#pragma opt_propagation on
+#pragma gen_fsel on
 extern "C" void fn_801EDD0C(u8* __restrict self) {
     void* res = fn_804032E8('TIMG', lbl_804A5760[*(s32*)(self + 0x280)]);
     DrawRec rec;
@@ -24,14 +24,17 @@ extern "C" void fn_801EDD0C(u8* __restrict self) {
     rec.b1c = 1;
     rec.b1d = 1;
     u32 mask = 7;
-    if (self[0x5d1]) mask = 0x407;
-    ((s8*)&rec.w10)[3] = 0;
+    if (self[0x5d1]) {
+        mask = 0x407;
+        ((u8*)&rec.w10)[3] = 0;
+    }
     f32 z = 1.0f + *(f32*)(self + 0x554);
     f32 minScale = lbl_8053F720;
+    z = minScale >= z ? minScale : z;
     m[0][3] = 0.0f; m[1][3] = 0.0f; m[2][3] = 0.0f;
     m[0][0] = 1.0f; m[0][1] = 0.0f; m[0][2] = 0.0f;
     m[1][0] = 0.0f; m[1][1] = 1.0f; m[1][2] = 0.0f;
-    m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = __fsel(minScale - z, minScale, z);
+    m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = z;
     rec.w18 = &m;
     if (*(s32*)(self + 0x248) == 5) {
         if (*(u32*)(self + 0x138) == 0) {
@@ -58,3 +61,4 @@ extern "C" void fn_801EDD0C(u8* __restrict self) {
         fn_801EFD34(self, res, &rec, mask, 0.0f, -12.0f * lbl_8053F0BC, 0.0f);
     }
 }
+#pragma gen_fsel off
