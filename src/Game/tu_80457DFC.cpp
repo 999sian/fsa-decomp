@@ -1268,16 +1268,19 @@ extern "C" void fn_8045A3D8(char* p, JASSoundParams* out, Unk8045A3D8Src* obj, s
         params.mDolby = *(f32*)(p + 0x1c);
     }
 
-    if (obj->bits.pan && (!(obj->bits.flags & 1) || ((obj->bits.flags & 1) && (obj->bits.flags & 2)))) {
-        if (*(s32*)(p + 0x50) > 2) {
-            params.mPan = (index & 1) ? 1.0f : 0.0f;
+    if (obj->bits.pan) {
+        int locked = obj->bits.flags & 1;
+        if (!locked || (locked && (obj->bits.flags & 2))) {
+            if (*(s32*)(p + 0x50) > 2) {
+                params.mPan = (index & 1) ? 1.0f : 0.0f;
+            } else {
+                f32 pan = *(f32*)(item + 0x20) <= 32.0f * *(f32*)__float_epsilon ? 0.0f : *(f32*)(item + 0x14) / *(f32*)(item + 0x20);
+                params.mPan = pan * *(f32*)(p + 0x2c) + 0.5f;
+            }
+            obj->bits.flags |= 2;
         } else {
-            f32 pan = *(f32*)(item + 0x20) <= 32.0f * *(f32*)__float_epsilon ? 0.0f : *(f32*)(item + 0x14) / *(f32*)(item + 0x20);
-            params.mPan = pan * *(f32*)(p + 0x2c) + 0.5f;
+            params.mPan = 0.5f;
         }
-        obj->bits.flags |= 2;
-    } else {
-        params.mPan = 0.5f;
     }
 
     params.mPitch = 1.0f;
@@ -1295,6 +1298,6 @@ extern "C" void fn_8045A3D8(char* p, JASSoundParams* out, Unk8045A3D8Src* obj, s
         fxMix = 0.0f;
     }
     params.mFxMix = fxMix;
-    obj->v3(index)->combine(*out, params);
+    obj->v1(index)->combine(*out, params);
 }
 
