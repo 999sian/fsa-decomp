@@ -96,20 +96,28 @@ static inline void navi_setColor(s32 i, s32 c) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
+static inline void* navi_effect(char* p, u16 id, void* pos) {
+    return fn_8013CC50(navi_room(p), pos, id, 0, 0, 0, 0, 1, 1.0f);
+}
 static inline void navi_startEffects(char* p) {
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+    s32 room;
+    s32 j;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && (room = navi_room(p), fn_8023DE58(i) == room)) {
             NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-            for (s32 j = 0; j < 4; j++) {
-                fn_8013CC50(navi_room(p), &v, lbl_8046A78C[i][j], 0, 0, 0, 0, 1, 1.0f);
+            for (j = 0; j < 4; j++) {
+                navi_effect(p, lbl_8046A78C[i][j], &v);
             }
             fn_80230FD0(i, 0x20063);
         }
     }
 }
 static inline void navi_showColors(char* p) {
-    for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+    s32 room;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && (room = navi_room(p), fn_8023DE58(i) == room)) {
             NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
             fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
