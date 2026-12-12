@@ -748,18 +748,23 @@ inline s32 linkRankCached(char* p) {
     }
     return countLinkedBefore(linked, S32(p, 0x4)) + 1;
 }
-inline BOOL linkRankOwner(char* p) {
-    s32 r;
-    s32 c;
-    s32 i;
-    s32 linked;
-    s32 v;
-    v = S32(p, 0xd60);
+inline s32 linkOrder(const char* p) {
+    s32 v = S32(p, 0xd60);
     if (v >= 0) {
         v = fn_80234004(v);
     } else {
         v = S32(p, 0x1224);
     }
+    return v;
+}
+inline BOOL linkRankOwner(char* p) {
+    s32 r;
+    s32 c;
+    s32 i;
+    s32 n;
+    s32 linked;
+    s32 v;
+    v = linkOrder(p);
     linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
