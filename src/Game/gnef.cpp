@@ -495,8 +495,8 @@ static inline s32 gnefRoom(const u8* actor) {
     return *(const s32*)(actor + 4);
 }
 
-static inline f32 gnefSqrt(register f32 x) {
-    register f32 y;
+static inline f32 gnefSqrt(f32 x) {
+    f32 y;
     if (x > lbl_80541400) {
         y = __frsqrte(x);
         x = y * x;
