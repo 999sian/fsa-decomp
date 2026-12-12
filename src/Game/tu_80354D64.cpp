@@ -93,10 +93,11 @@ extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
 
 #pragma opt_propagation reset
 // Side the block is pulled towards (opposite of the side being touched), -1 if none.
-static inline s32 mrtaPullSide(void* box, s32 room, s32 handle) {
+static inline s32 mrtaPullSide(u8* p, void* box) {
     s32 side;
-    if (fn_80239470(box, room, handle) >= 0 && fn_80238A68(handle) >= 4 &&
-        (side = fn_8023885C(handle)) >= 0 && side < 4) {
+    if (fn_80239470(box, *(s32*)(p + 4), *(s32*)(p + 0x198)) >= 0 &&
+        fn_80238A68(*(s32*)(p + 0x198)) >= 4 &&
+        (side = fn_8023885C(*(s32*)(p + 0x198))) >= 0 && side < 4) {
         if (side == 0) side = 1;
         else if (side == 1) side = 0;
         else if (side == 2) side = 3;
