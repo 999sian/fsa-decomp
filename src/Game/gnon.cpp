@@ -29,10 +29,13 @@ void fn_80196E00(void) {
 	p[0xdc] |= 0x10;
 }
 
-void __sinit_gnon_cpp(void) {
 }
 
-}
+#include "JSystem/JGeometry.h"
+// The rooms and positions the boss picks for each player.
+static u32 sPlayerRooms[4];
+static JGeometry::TVec3<f32> sPlayerTargets[4];
+static JGeometry::TVec3<f32> sPlayerPositions[4];
 
 
 // Small (inline-style) accessors.
