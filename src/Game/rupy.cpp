@@ -719,27 +719,20 @@ extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, 
 extern "C" void fn_801F06F0(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 i);
 extern "C" s8 fn_8023CA88(s32 i);
-// First animation frame of each rupee kind.
-static const s32 lbl_80471948[12] = {1, 5, 9, 13, 17, 21, 25, 29, 0x45a, 0x456, 0x462, 0x45e};
-// Effects of each rupee kind: the trail, then the three of its appearance.
-static const u16 lbl_80471978[12] = {0x347, 0x347, 0x346, 0x346, 0x345, 0x345, 0x345, 0x345, 0x345, 0x345, 0x345, 0x345};
-static const u16 lbl_80471990[12] = {0x354, 0x354, 0x351, 0x351, 0x34e, 0x34e, 0x34e, 0x34e, 0x34e, 0x34e, 0x34e, 0x34e};
-static const u16 lbl_804719A8[12] = {0x355, 0x355, 0x352, 0x352, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f, 0x34f};
-static const u16 lbl_804719C0[12] = {0x356, 0x356, 0x353, 0x353, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350, 0x350};
-// Worth of each rupee kind.
-extern const u32 lbl_804719D8[12] = {1, 5, 20, 50, 100, 150, 200, 300, 1000, 1500, 2000, 3000};
-// Messages of the kinds from 4 on.
-static const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x1b9, 0x1ba};
-// Sprite archives, the second for the kinds from 8 on.
-static const char lbl_80471A28[] = "enemy_both2_sob.bin";
-static const char lbl_80471A3C[] = "enemy_gc_sob.bin";
+extern const s32 lbl_80471948[12];
+extern const u16 lbl_80471978[12];
+extern const u16 lbl_80471990[12];
+extern const u16 lbl_804719A8[12];
+extern const u16 lbl_804719C0[12];
+extern const s32 lbl_80471A08[8];
+extern const char lbl_80471A28[];
+extern const char lbl_80471A3C[];
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DC8;
 extern const f32 lbl_80541DCC;
 extern const f32 lbl_80541DD0;
 #pragma opt_common_subs off
 extern "C" void fn_8032BFB0(char* p) {
-    RupyTbl* base = (RupyTbl*)lbl_80471948;
     s32 big;
     const char* name;
     s32 mode;
@@ -771,25 +764,23 @@ extern "C" void fn_8032BFB0(char* p) {
             return;
         }
     }
-    name = (const char*)((u8*)base + 0xe0);
+    name = lbl_80471A28;
     scale = *(f32*)(p + 0x238);
     big = 0;
     if (*(s32*)(p + 0x268) >= 8) {
-        name = (const char*)((u8*)base + 0xf4);
+        name = lbl_80471A3C;
         big = 1;
     }
     DrawRec rec;
     f32 mtx[3][4];
     JGeometry::TVec3<f32> save;
     PSMTXIdentity(mtx);
-    {
-        angle = *(f32*)(p + 0x23c);
-        RupyDrawMtx(mtx, rec, scale, angle);
-    }
+    angle = *(f32*)(p + 0x23c);
+    RupyDrawMtx(mtx, rec, scale, angle);
     st = *(s32*)(p + 0x230);
     if (st == 5 || st == 6) {
         ((u8*)&rec.w10)[3] = (s32)((lbl_80541DC4 * (f32)*(s32*)(p + 0x24c)) / lbl_80541DC8);
-        id = *(s32*)(p + 0x254) + base->frame[*(s32*)(p + 0x268)];
+        id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)];
         if (*(s32*)(p + 4) >= 8) {
             return;
         }
@@ -840,10 +831,10 @@ extern "C" void fn_8032BFB0(char* p) {
     }
     save = *(JGeometry::TVec3<f32>*)(p + 0xc);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x290);
-    fn_801F06F0(p, name, *(s32*)(p + 0x254) + base->frame[*(s32*)(p + 0x268)], &rec, mode, lbl_80541D90, lbl_80541D90);
-    id = *(s32*)(p + 0x254) + base->frame[*(s32*)(p + 0x268)];
+    fn_801F06F0(p, name, *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)], &rec, mode, lbl_80541D90, lbl_80541D90);
+    id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268)];
     if (*(s32*)(p + 0x268) >= 8) {
-        id = *(s32*)(p + 0x254) + base->frame[*(s32*)(p + 0x268) - 4];
+        id = *(s32*)(p + 0x254) + lbl_80471948[*(s32*)(p + 0x268) - 4];
     }
     if (*(s32*)(p + 0x230) == 0xb) {
         fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, id, big != 0, 2, -1, 1, 0, 0);
