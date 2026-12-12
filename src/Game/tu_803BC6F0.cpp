@@ -49,7 +49,50 @@ struct Tu803CE9ECObj {
     void fn_803CE370();
 };
 typedef void (Tu803CE9ECObj::*Tu803CE9ECFn)();
-extern Tu803CE9ECFn lbl_804AFD70[];
+
+// State handlers, indexed by the state at +0x110.
+Tu803CE9ECFn lbl_804AFD70[40] = {
+    &Tu803CE9ECObj::fn_803CE370,
+    &Tu803CE9ECObj::fn_803CE11C,
+    &Tu803CE9ECObj::fn_803CE05C,
+    &Tu803CE9ECObj::fn_803CDEE8,
+    &Tu803CE9ECObj::fn_803CD75C,
+    &Tu803CE9ECObj::fn_803CD2DC,
+    &Tu803CE9ECObj::fn_803CC760,
+    &Tu803CE9ECObj::fn_803CC62C,
+    &Tu803CE9ECObj::fn_803CC53C,
+    &Tu803CE9ECObj::fn_803CC490,
+    &Tu803CE9ECObj::fn_803CC3DC,
+    &Tu803CE9ECObj::fn_803CC2BC,
+    &Tu803CE9ECObj::fn_803CC17C,
+    &Tu803CE9ECObj::fn_803CC0D8,
+    &Tu803CE9ECObj::fn_803CC048,
+    &Tu803CE9ECObj::fn_803CBF0C,
+    &Tu803CE9ECObj::fn_803CBEE0,
+    &Tu803CE9ECObj::fn_803CBE38,
+    &Tu803CE9ECObj::fn_803CB3DC,
+    &Tu803CE9ECObj::fn_803CABAC,
+    &Tu803CE9ECObj::fn_803C9F80,
+    &Tu803CE9ECObj::fn_803C9F14,
+    &Tu803CE9ECObj::fn_803C9898,
+    &Tu803CE9ECObj::fn_803C9338,
+    &Tu803CE9ECObj::fn_803C92B8,
+    &Tu803CE9ECObj::fn_803C8B80,
+    &Tu803CE9ECObj::fn_803C7F7C,
+    &Tu803CE9ECObj::fn_803C7CA0,
+    &Tu803CE9ECObj::fn_803C70B8,
+    &Tu803CE9ECObj::fn_803C6798,
+    &Tu803CE9ECObj::fn_803C6690,
+    &Tu803CE9ECObj::fn_803C61C4,
+    &Tu803CE9ECObj::fn_803C5808,
+    &Tu803CE9ECObj::fn_803C579C,
+    &Tu803CE9ECObj::fn_803C5190,
+    &Tu803CE9ECObj::fn_803C4628,
+    &Tu803CE9ECObj::fn_803C4330,
+    &Tu803CE9ECObj::fn_803C4054,
+    &Tu803CE9ECObj::fn_803C3904,
+    &Tu803CE9ECObj::fn_803C2E24,
+};
 
 struct MenuSlots38 {
     u8 pad0[0x38];
