@@ -480,8 +480,8 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     bias = lbl_80541D70;
     randA = ua.f;
     randA -= one;
-    bias = bias - spread * randA;
-    ang += (s32)bias;
+    turn = bias - spread * randA;
+    ang += (s32)turn;
     gz = (GnldGame*)lbl_8053AAF8;
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
