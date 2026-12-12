@@ -121,7 +121,7 @@ static inline u8 beryLevel2(s32 p) {
     return (((BeryGameState*)lbl_8053AAF8)->m83 >> (fn_8022F340(p) * 2)) & 3;
 }
 
-#pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_8038F464(BeryFull* this_) {
     this_->m60 = lbl_80543148;
     this_->m64 = lbl_80543148;
@@ -146,21 +146,20 @@ extern "C" void fn_8038F464(BeryFull* this_) {
     this_->mSw[1] = (this_->mParam >> 22) & 0x1f;
     this_->mSw[2] = (this_->mParam >> 17) & 0x1f;
     this_->mSw[3] = (this_->mParam >> 12) & 0x1f;
-    if ((this_->mParam & 0xf) == 3) {
-        this_->mKind = (this_->mParam >> 4) & 0xf;
+    u32 param = this_->mParam;
+    if ((param & 0xf) == 3) {
+        this_->mKind = (param >> 4) & 0xf;
         this_->mPlayer = (this_->mParam >> 8) & 3;
         if (this_->mKind == 0xb) {
-            f32 divisor;
             f32 height;
             JGeometry::TVec3<f32> dst(*fn_8023E724(this_->mPlayer));
             this_->mStart.x = this_->mPos.x;
             this_->mStart.y = this_->mPos.y;
             this_->mStart.z = this_->mPos.z;
             this_->mStart.z += lbl_8054314C;
-            divisor = lbl_80543150;
             height = lbl_80543130;
             dst.z = height;
-            this_->mStep.set((dst.x - this_->mStart.x) / divisor, (dst.y - this_->mStart.y) / divisor, (dst.z - this_->mStart.z) / divisor);
+            this_->mStep.set((dst.x - this_->mStart.x) / lbl_80543150, (dst.y - this_->mStart.y) / lbl_80543150, (dst.z - this_->mStart.z) / lbl_80543150);
             this_->mState = 9;
         } else {
             this_->m264 = 0x78;
@@ -227,7 +226,7 @@ extern "C" void fn_8038F464(BeryFull* this_) {
     this_->m2A4 = 0;
     this_->mParam &= 0xf;
 }
-#pragma opt_propagation reset
+#pragma opt_common_subs reset
 static inline u8 beryCheckItem(Bery* this_) {
     s32 id = this_->mItemId[fn_8022F340(this_->mPlayer)];
     return fn_802D800C(fn_802D6A9C(), id);
