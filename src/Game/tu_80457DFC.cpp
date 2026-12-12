@@ -1014,7 +1014,9 @@ struct FsaAudienceMtx : FsaAudienceBase {
     FsaAudienceMtx() {
         *(void**)this = lbl_804954F8;
         *(u32*)(pad + 0x50) = 1;
-        PSMTXIdentity((MtxPtr)(pad + 0x54));
+        for (int i = 0; i < 1; i++) {
+            PSMTXIdentity(((Mtx*)(pad + 0x54))[i]);
+        }
     }
 };
 struct FsaAudience : FsaAudienceMtx {
