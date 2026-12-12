@@ -1583,7 +1583,7 @@ extern "C" void fn_80298FC4(char* self) {
                 obj = fn_801F666C(fn_801F856C(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
                     *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + vec;
-                    fn_802C59B0(obj);
+                    fn_802C59B0(obj, &vec.x);
                 }
                 q += 4;
             }
