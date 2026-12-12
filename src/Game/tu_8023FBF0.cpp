@@ -736,10 +736,8 @@ inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
     s32 i;
-    s32 linked;
-    s32 v;
-    v = linkIdx(p);
-    linked = S32(p, 0xd60);
+    const s32 v = linkIdx(p);
+    const s32 linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
     } else {
