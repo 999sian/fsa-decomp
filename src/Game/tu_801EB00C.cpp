@@ -118,7 +118,8 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        if (pushInRangeY(a->y, a->x, *(f32*)(p + 0x4), *(f32*)(p + 0x0), *(f32*)(p + 0x1c))) {
+        f32 rad = *(f32*)(p + 0x1c);
+        if (pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)) <= rad * rad) {
             f32 dy = a->y;
             f32 dx = a->x;
             dy -= *(f32*)(p + 0x4);
