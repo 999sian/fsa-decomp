@@ -64,14 +64,14 @@ static inline bool actorsOverlap(const Actor* a, const Actor* b)
     return overlap.intersect(other);
 }
 
-static inline Actor* getLog(s32 i)
+static inline bool boxesOverlap(const JGeometry::TBox2<f32>& a, const JGeometry::TBox2<f32>& b)
 {
-    Actor* actor = getActorPool()->mActors[i];
-    if (actor != NULL && actor->field_1A0 == 'MRTA') {
-        return actor;
-    }
-    return NULL;
+    JGeometry::TBox2<f32> overlap(a);
+    return overlap.intersect(b);
 }
+
+struct LogActor : Actor {
+};
 
 extern "C" void fn_80357E4C(Actor* self)
 {
@@ -81,10 +81,13 @@ extern "C" void fn_80357E4C(Actor* self)
     case 1: {
         s32 count = getActorPool()->mCount;
         for (s32 i = 0; i < count; i++) {
-            Actor* log = getLog(i);
-            if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
-                hit = *(s32*)((u8*)log + 0x198);
-                break;
+            Actor* actor = getActorPool()->mActors[i];
+            if (actor != NULL && actor->field_1A0 == 'MRTA') {
+                Actor* log = actor;
+                if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
+                    hit = *(s32*)((u8*)log + 0x198);
+                    break;
+                }
             }
         }
         if (hit < 0) {
@@ -108,10 +111,13 @@ extern "C" void fn_80357E4C(Actor* self)
             s32 count = getActorPool()->mCount;
             hit = -1;
             for (s32 i = 0; i < count; i++) {
-                Actor* log = getLog(i);
-                if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
-                    hit = *(s32*)((u8*)log + 0x198);
-                    break;
+                Actor* actor = getActorPool()->mActors[i];
+                if (actor != NULL && actor->field_1A0 == 'MRTA') {
+                    Actor* log = actor;
+                    if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
+                        hit = *(s32*)((u8*)log + 0x198);
+                        break;
+                    }
                 }
             }
             if (hit < 0) {
