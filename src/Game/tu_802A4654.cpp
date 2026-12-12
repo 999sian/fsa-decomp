@@ -25,11 +25,27 @@ extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
-extern "C" const s32 lbl_8046C658[][4];
-extern "C" const s32 lbl_8046C6C8[][4];
-struct GoalDrawOffsets {
-    s32 x[7][4];
-    s32 y[7][4];
+
+static const s32 sGoalOffsX[7][4] = {
+    { -24, 40, -24, 40 }, { 0, 64, 0, 64 },    { 0, -48, 48, 0 },    { 0, 32, 64, 96 },
+    { 0, 0, 0, 0 },       { 0, 48, 112, 160 }, { 80, -80, 80, -80 },
+};
+static const s32 sGoalOffsY[7][4] = {
+    { -24, -24, 40, 40 }, { 0, 0, 64, 64 }, { 0, 48, 48, 96 },     { 0, 0, 0, 0 },
+    { 0, 32, 64, 96 },    { 0, 48, 48, 0 }, { -32, -32, 80, -80 },
+};
+static const s32 sGoalCamOffs[7][2] = {
+    { 8, 0 }, { 32, 32 }, { 0, 48 }, { 48, 0 }, { 0, 48 }, { 72, 0 }, { 0, 0 },
+};
+static const f32 sGoalDropX[6] = { 0.0f, 32.0f, 0.0f, 48.0f, 0.0f, 72.0f };
+static const f32 sGoalDropY[6] = { 0.0f, 32.0f, 48.0f, 0.0f, 48.0f, 8.0f };
+static const s32 sGoalStepTimes[15] = { 30, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 1, 1 };
+static const u16 sGoalRingEffects[4][3] = {
+    { 0x209, 0x20a, 0x20b }, { 0x20f, 0x210, 0x211 }, { 0x206, 0x207, 0x208 }, { 0x20c, 0x20d, 0x20e },
+};
+static const u16 sGoalClearEffects[4][4] = {
+    { 0x216, 0x217, 0x218, 0x219 }, { 0x21e, 0x21f, 0x220, 0x221 },
+    { 0x212, 0x213, 0x214, 0x215 }, { 0x21a, 0x21b, 0x21c, 0x21d },
 };
 
 struct Unk802A4780 {
@@ -59,8 +75,8 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
     f32 z = this_->mPos.z;
     s32 i;
     for (i = 0; i < 4; i++) {
-        this_->mPos.x = x + (f32)lbl_8046C658[this_->m234][i];
-        this_->mPos.y = y + (f32)lbl_8046C6C8[this_->m234][i];
+        this_->mPos.x = x + (f32)sGoalOffsX[this_->m234][i];
+        this_->mPos.y = y + (f32)sGoalOffsY[this_->m234][i];
         fn_801F0E34(this_, 0x30084, 0);
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
     }
@@ -69,69 +85,37 @@ extern "C" void fn_802A4654(Unk802A4654* this_) {
     this_->mPos.z = z;
 }
 
-#pragma opt_loop_invariants off
-#pragma opt_common_subs off
 extern "C" void fn_802A4780(Unk802A4780* this_) {
-    Unk802A4780* a = this_;
-    const s32 (*data)[4] = lbl_8046C658;
     JGeometry::TVec3f pos;
     JGeometry::TVec3f pos2;
     s32 i;
-    s32 id;
-    if (a->m230 >= 2 && a->m230 < 9) {
+    if (this_->m230 >= 2 && this_->m230 < 9) {
         DrawRec rec;
-        const s32 (*xt)[4] = lbl_8046C658;
-        const s32 (*yt)[4] = lbl_8046C6C8;
         for (i = 0; i < 4; i++) {
             rec.b1d = -1;
-            id = a->m250 + 0x10d;
-            f32 y = (f32)yt[a->m234][i];
-            f32 x = (f32)xt[a->m234][i];
-            pos.set(a->mPos.x + x, a->mPos.y + y, a->mPos.z);
-            if (a->m04 < 8) {
+            s32 id = this_->m250 + 0x10d;
+            pos.set(this_->mPos.x + (f32)sGoalOffsX[this_->m234][i],
+                    this_->mPos.y + (f32)sGoalOffsY[this_->m234][i], this_->mPos.z);
+            if (this_->m04 < 8) {
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos,
-                            ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)data + 0x1bc),
+                            ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)sGoalOffsX + 0x1bc),
                             id, 1.0f, 1.0f, &rec);
             }
         }
         for (i = 0; i < 4; i++) {
-            if (a->m254[i] >= 0) {
+            if (this_->m254[i] >= 0) {
                 rec.b1d = -1;
-                id = a->m250 + 0x10a;
-                pos2.set(a->m264[i].x, a->m264[i].y, a->m264[i].z);
-                if (a->m04 < 8) {
+                s32 id = this_->m250 + 0x10a;
+                pos2.set(this_->m264[i].x, this_->m264[i].y, this_->m264[i].z);
+                if (this_->m04 < 8) {
                     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos2,
-                                ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)data + 0x1bc),
+                                ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)sGoalOffsX + 0x1bc),
                                 id, 1.0f, 1.0f, &rec);
                 }
             }
         }
     }
 }
-#pragma opt_common_subs reset
-#pragma opt_loop_invariants reset
-
-static const s32 sGoalOffsX[7][4] = {
-    { -24, 40, -24, 40 }, { 0, 64, 0, 64 },    { 0, -48, 48, 0 },    { 0, 32, 64, 96 },
-    { 0, 0, 0, 0 },       { 0, 48, 112, 160 }, { 80, -80, 80, -80 },
-};
-static const s32 sGoalOffsY[7][4] = {
-    { -24, -24, 40, 40 }, { 0, 0, 64, 64 }, { 0, 48, 48, 96 },     { 0, 0, 0, 0 },
-    { 0, 32, 64, 96 },    { 0, 48, 48, 0 }, { -32, -32, 80, -80 },
-};
-static const s32 sGoalCamOffs[7][2] = {
-    { 8, 0 }, { 32, 32 }, { 0, 48 }, { 48, 0 }, { 0, 48 }, { 72, 0 }, { 0, 0 },
-};
-static const f32 sGoalDropX[6] = { 0.0f, 32.0f, 0.0f, 48.0f, 0.0f, 72.0f };
-static const f32 sGoalDropY[6] = { 0.0f, 32.0f, 48.0f, 0.0f, 48.0f, 8.0f };
-static const s32 sGoalStepTimes[15] = { 30, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 8, 1, 1 };
-static const u16 sGoalRingEffects[4][3] = {
-    { 0x209, 0x20a, 0x20b }, { 0x20f, 0x210, 0x211 }, { 0x206, 0x207, 0x208 }, { 0x20c, 0x20d, 0x20e },
-};
-static const u16 sGoalClearEffects[4][4] = {
-    { 0x216, 0x217, 0x218, 0x219 }, { 0x21e, 0x21f, 0x220, 0x221 },
-    { 0x212, 0x213, 0x214, 0x215 }, { 0x21a, 0x21b, 0x21c, 0x21d },
-};
 
 extern "C" void* fn_802D6A9C(void);
 
