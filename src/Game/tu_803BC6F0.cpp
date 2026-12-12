@@ -2861,6 +2861,7 @@ extern "C" void fn_803C5190(u8* p) {
         p[0x110] = 0x21;
     }
 }
+#pragma opt_propagation reset
 #pragma opt_lifetimes reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_803C579C(char* this_) {
@@ -3823,6 +3824,7 @@ extern "C" void fn_803C9338(u8* p) {
 
 extern "C" f32 lbl_80543478;
 #pragma opt_strength_reduction on
+#pragma opt_lifetimes off
 extern "C" void fn_803C9898(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x1d0);
@@ -3877,22 +3879,7 @@ extern "C" void fn_803C9898(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > c + row * e) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_80543458, lbl_8054349C, 0);
-            fn_80402628(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
-            switch (row) {
-            case 0:
-                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
-                break;
-            case 1:
-                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
-                break;
-            case 2:
-                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
-                break;
-            case 3:
-                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
-                break;
-            }
+            fadeInButton(p, row, d);
         }
     }
     if (*(s16*)(p + 0xd8) > mx) {
@@ -3908,6 +3895,7 @@ extern "C" void fn_803C9898(u8* p) {
         p[0x110] = 0x15;
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_803C0A34(char* p);
 extern "C" void fn_803CE4CC(char* p);
