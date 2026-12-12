@@ -194,6 +194,21 @@ extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
+static inline void ipotDropRupies(char* p, u32 param, s32 count) {
+    for (s32 j = 0; j < count; j++) {
+        s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, param);
+        if (idx >= 0) {
+            char* rupy = fn_801F666C(fn_801F856C(), idx);
+            if (rupy != 0) {
+                JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
+                                          0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
+                                          6.0f * ipotRandom(&lbl_8053AAF8->rnd) + 6.0f);
+                *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
+            }
+        }
+    }
+}
+
 extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
