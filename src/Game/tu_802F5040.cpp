@@ -1521,13 +1521,7 @@ static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
 #pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
-    u8* self = this_;
-    u32 outOff = dstOff;
-    u8* dst;
-    s32 offset;
-    u8* table;
     s32 len;
-    s32 k;
     if (size == 0) {
         s32 r;
         if (JKRDecomp::checkCompressed(src)) {
@@ -1543,26 +1537,12 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
     } else {
         len = size;
     }
-    offset = idx * 4;
-    table = self + offset;
-    dst = *(u8**)(table + 0x98) + outOff;
-    u8* input = UnpackResource802F(self, src) + srcOff;
+    s32 offset = idx * 4;
+    u8* table = this_ + offset;
+    LoadPaletteRows802F(this_, *(u8**)(table + 0x98) + dstOff, src, srcOff, len);
     u32 length = len;
-    for (k = 0; (u32)k < length; k += 2) {
-        u16 v;
-        if (k != 0 && !(k & 0x1f)) {
-            v = 0;
-        } else {
-            u8* p = input + k;
-            u16 t = p[0] | (p[1] << 8);
-            v = ((t & 31) << 10) | (t & 0x3e0) | ((t >> 10) & 31) | 0x8000;
-            if (k == 0) v = 0;
-        }
-        dst[k] = v >> 8;
-        dst[k + 1] = v;
-    }
-    u8* output = ((u8**)(self + 0xc8))[idx] + outOff;
-    u8* colors = *(u8**)(table + 0x98) + outOff;
+    u8* output = ((u8**)(this_ + 0xc8))[idx] + dstOff;
+    u8* colors = *(u8**)(table + 0x98) + dstOff;
     BrightenPalette802F(output, colors, length, flag);
 }
 #pragma opt_propagation on
