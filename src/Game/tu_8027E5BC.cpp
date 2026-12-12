@@ -1249,24 +1249,48 @@ extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" const JGeometry::TVec3<f32> lbl_8046BEA8[];
 #pragma opt_lifetimes off
 void fn_80281760(char* p) {
- U8(p,0x458)=0;
- const JGeometry::TVec3<f32>* __restrict v=&lbl_8046BEA8[S32(p,0x3dc)];
- f32 y; f32 x; x=v->x; y=v->y; F32(p,0x344)=x; f32 z=v->z; F32(p,0x348)=y; F32(p,0x34c)=z;
-if(PTR(p,0x135c)==NULL){switch(S32(p,0x3dc)){
-case 0: PTR(p,0x135c)=fn_8013CC50(S32(p,0x3b4),p+8,584,0,0,0,0,1,lbl_8054036C); break;
-case 1: PTR(p,0x135c)=fn_8013CC50(S32(p,0x3b4),p+8,583,0,0,0,0,1,lbl_8054036C); break;
-case 2: PTR(p,0x135c)=fn_8013CC50(S32(p,0x3b4),p+8,582,0,-1,0,0,1,lbl_8054036C); break;
-case 3: PTR(p,0x135c)=fn_8013CC50(S32(p,0x3b4),p+8,585,0,0,0,0,1,lbl_8054036C); break;
-}}
-if(PTR(p,0x132c)==NULL){switch(S32(p,0x3dc)){
-case 0: PTR(p,0x132c)=fn_8013CC50(S32(p,0x3b4),p+8,580,0,0,0,(s32)(p+0x1330),1,lbl_8054036C); break;
-case 1: PTR(p,0x132c)=fn_8013CC50(S32(p,0x3b4),p+8,579,0,0,0,(s32)(p+0x1330),1,lbl_8054036C); break;
-case 2: PTR(p,0x132c)=fn_8013CC50(S32(p,0x3b4),p+8,578,0,-1,0,(s32)(p+0x1330),1,lbl_8054036C); break;
-case 3: PTR(p,0x132c)=fn_8013CC50(S32(p,0x3b4),p+8,581,0,0,0,(s32)(p+0x1330),1,lbl_8054036C); break;
-}}
-if(S32(p,0xb28)<0){u32 room=S32(p,4); void* mgr=fn_801F856C(); S32(p,0xb28)=Actor_CreateByID(mgr,0x46495245,S32(p,0x3b4),p+8,(((S32(p,0x3dc)&3)<<4)|0x180)|(room&3),-1,room);}
-S32(p,0x408)=0;
-fn_8024F0E8(p,0x10014);fn_8024F0E8(p,0x2004c);
+    U8(p, 0x458) = 0;
+    copyPlayerDirection(VEC(p, 0x344), lbl_8046BEA8[S32(p, 0x3dc)]);
+    if (PTR(p, 0x135c) == NULL) {
+        switch (S32(p, 0x3dc)) {
+        case 0:
+            PTR(p, 0x135c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x248, 0, 0, 0, 0, 1, lbl_8054036C);
+            break;
+        case 1:
+            PTR(p, 0x135c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x247, 0, 0, 0, 0, 1, lbl_8054036C);
+            break;
+        case 2:
+            PTR(p, 0x135c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x246, 0, -1, 0, 0, 1, lbl_8054036C);
+            break;
+        case 3:
+            PTR(p, 0x135c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x249, 0, 0, 0, 0, 1, lbl_8054036C);
+            break;
+        }
+    }
+    if (PTR(p, 0x132c) == NULL) {
+        switch (S32(p, 0x3dc)) {
+        case 0:
+            PTR(p, 0x132c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x244, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+            break;
+        case 1:
+            PTR(p, 0x132c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x243, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+            break;
+        case 2:
+            PTR(p, 0x132c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x242, 0, -1, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+            break;
+        case 3:
+            PTR(p, 0x132c) = fn_8013CC50(S32(p, 0x3b4), p + 8, 0x245, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+            break;
+        }
+    }
+    if (S32(p, 0xb28) < 0) {
+        u32 room = S32(p, 4);
+        void* mgr = fn_801F856C();
+        S32(p, 0xb28) = Actor_CreateByID(mgr, 'FIRE', S32(p, 0x3b4), p + 8, (((S32(p, 0x3dc) & 3) << 4) | 0x180) | (room & 3), -1, room);
+    }
+    S32(p, 0x408) = 0;
+    fn_8024F0E8(p, 0x10014);
+    fn_8024F0E8(p, 0x2004c);
 }
 #pragma opt_lifetimes reset
 void fn_80281A18(char* p) {
