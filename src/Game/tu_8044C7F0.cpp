@@ -228,70 +228,78 @@ extern "C" u8 fn_8044CB00(u8* p) { return p[0x140]; }
 
 #pragma opt_strength_reduction off
 extern "C" void fn_8044CB08(u8* self, s32 index) {
-    MenuTables8044* data = &lbl_80490FC8;
-    MenuParticles8044* menu = (MenuParticles8044*)self;
-    u64* a;
-    u64* b;
+    const u64* picture;
+    const u64* window;
     s32 i;
-    f32 origin;
-    f32 height;
-    f32 width;
-    if (index < 0) return;
-    if (index > 6) return;
+    J2DPane* pane;
+    if (index < 0) {
+        return;
+    }
+    if (index > 6) {
+        return;
+    }
     fn_80134D20(lbl_8053AAF8, 0);
     self[0x140] = 1;
     self[0x137] = 2;
     *(s16*)(self + 0x134) = 0;
     self[0x138] = index;
-    a = data->picture;
-    b = data->window;
-    for (i = 0; i < 3; i++, a++, b++) {
-        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*a))->setBlackWhite(JUtility::TColor(0, 0, 0, self[0x157]), JUtility::TColor(100, 100, 100, self[0x15f]));
-        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setBlackWhite(JUtility::TColor(80, 80, 80, self[0x147]), JUtility::TColor(80, 80, 80, self[0x14f]));
-        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*b))->setContentsColor(JUtility::TColor(150, 150, 150, self[0x167]), JUtility::TColor(150, 150, 150, self[0x16b]), JUtility::TColor(150, 150, 150, self[0x16f]), JUtility::TColor(150, 150, 150, self[0x173]));
-        (*(J2DPane**)(self + 4))->search(*b)->setAlpha(200);
+    picture = sMenuPictureTags;
+    window = sMenuWindowTags;
+    for (i = 0; i < 3; i++, picture++, window++) {
+        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*picture))->setBlackWhite(JUtility::TColor(0, 0, 0, self[0x157]), JUtility::TColor(100, 100, 100, self[0x15f]));
+        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setBlackWhite(JUtility::TColor(80, 80, 80, self[0x147]), JUtility::TColor(80, 80, 80, self[0x14f]));
+        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setContentsColor(JUtility::TColor(150, 150, 150, self[0x167]), JUtility::TColor(150, 150, 150, self[0x16b]), JUtility::TColor(150, 150, 150, self[0x16f]), JUtility::TColor(150, 150, 150, self[0x173]));
+        (*(J2DPane**)(self + 4))->search(*window)->setAlpha(200);
     }
-    (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide168 + (u32)self[0x138]*8))->hide();
-    (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8))->hide();
-    (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->alpha1a0 + (u32)self[0x138]*8))->setAlpha(0);
-    (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->alpha1d8 + (u32)self[0x138]*8))->setAlpha(0);
-
-    if (menu->first[self[0x138]] == 0) {
+    (*(J2DPane**)(self + 4))->search(sPadhuTags[self[0x138]])->hide();
+    (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]])->hide();
+    (*(J2DPane**)(self + 4))->search(sPadvw1Tags[self[0x138]])->setAlpha(0);
+    (*(J2DPane**)(self + 4))->search(sPadvw2Tags[self[0x138]])->setAlpha(0);
+    if (((void**)(self + 0x6c))[self[0x138]] == NULL) {
+        f32 height;
+        f32 y;
+        f32 width;
         f32 pos[3];
-        J2DPane* pane = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8));
+        pane = (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]]);
         height = pane->mBounds.f.y - pane->mBounds.i.y;
-        origin = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8))->getBounds()->i.y;
-        height = (*(J2DPane**)(self+4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
-        pane = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8));
+        y = (*(J2DPane**)(self + 4))->search('Ndata06')->getBounds()->i.y +
+            (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]])->getBounds()->i.y +
+            height * lbl_80543E00;
+        pane = (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]]);
         width = pane->mBounds.f.x - pane->mBounds.i.x;
-        origin = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8))->getBounds()->i.x;
-        pos[0] = (*(J2DPane**)(self+4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
-        pos[1] = height;
+        pos[0] = (*(J2DPane**)(self + 4))->search('Ndata06')->getBounds()->i.x +
+                 (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]])->getBounds()->i.x +
+                 width * lbl_80543E00;
+        pos[1] = y;
         pos[2] = lbl_80543DFC;
-        menu->first[self[0x138]] = fn_8013CC50(0, pos, *(u16*)((u32)data->particle3e8 + (u32)self[0x138]*2), 0,0,0,0,1,lbl_80543E04);
+        ((void**)(self + 0x6c))[self[0x138]] = fn_8013CC50(0, pos, sItemParticlesA[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
-
-    if (menu->second[self[0x138]] == 0) {
+    if (((void**)(self + 0x88))[self[0x138]] == NULL) {
+        f32 height;
+        f32 width;
+        f32 y;
         f32 pos[3];
-        J2DPane* pane = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8));
+        pane = (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]]);
         height = pane->mBounds.f.y - pane->mBounds.i.y;
-        origin = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8))->getBounds()->i.y;
-        height = (*(J2DPane**)(self+4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
-        pane = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8));
+        y = (*(J2DPane**)(self + 4))->search('Ndata06')->getBounds()->i.y +
+            (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]])->getBounds()->i.y +
+            height * lbl_80543E00;
+        pane = (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]]);
         width = pane->mBounds.f.x - pane->mBounds.i.x;
-        origin = (*(J2DPane**)(self+4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138]*8))->getBounds()->i.x;
-        pos[0] = (*(J2DPane**)(self+4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00;
-        pos[1] = height;
+        pos[0] = (*(J2DPane**)(self + 4))->search('Ndata06')->getBounds()->i.x +
+                 (*(J2DPane**)(self + 4))->search(sPhuTags[self[0x138]])->getBounds()->i.x +
+                 width * lbl_80543E00;
+        pos[1] = y;
         pos[2] = lbl_80543DFC;
-        menu->second[self[0x138]] = fn_8013CC50(0, pos, *(u16*)((u32)data->particle3f8 + (u32)self[0x138]*2), 0,0,0,0,1,lbl_80543E04);
+        ((void**)(self + 0x88))[self[0x138]] = fn_8013CC50(0, pos, sItemParticlesB[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
-    *(u32*)((u8*)menu->first[self[0x138]]+0xf4) |= 1;
-    *(u32*)((u8*)menu->first[self[0x138]]+0xf4) |= 2;
-    *(u32*)((u8*)menu->first[self[0x138]]+0xf4) |= 4;
-    *(u32*)((u8*)menu->second[self[0x138]]+0xf4) |= 1;
-    *(u32*)((u8*)menu->second[self[0x138]]+0xf4) |= 2;
-    *(u32*)((u8*)menu->second[self[0x138]]+0xf4) |= 4;
-    (*(J2DPane**)(self+4))->search(0x5063756c3031ULL)->hide();
+    *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) |= 1;
+    *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) |= 2;
+    *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) |= 4;
+    *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) |= 1;
+    *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) |= 2;
+    *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) |= 4;
+    (*(J2DPane**)(self + 4))->search('Pcul01')->hide();
 }
 #pragma opt_strength_reduction reset
 extern "C" u8 fn_8044D290(u8* p) { return p[0x140]; }
