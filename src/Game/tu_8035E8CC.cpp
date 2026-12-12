@@ -149,11 +149,7 @@ static inline void spawnEffects(char* p, const JGeometry::TVec3<f32>& pos) {
 extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
-        JGeometry::TVec3<f32> pos(lbl_805429C0, lbl_805429C4, lbl_805429BC);
-        for (u32 i = 0; (s32)i < 0x11; i++) {
-            s32 id = *(const u16*)((const u8*)lbl_80472820 + i * 2);
-            fn_8013CC50(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
-        }
+        spawnEffects(p, JGeometry::TVec3<f32>(lbl_805429C0, lbl_805429C4, lbl_805429BC));
         fn_801F0E34(this_, 0x30087, 0);
         *(s32*)(p + 0x234) = 0x14;
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
