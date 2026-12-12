@@ -415,7 +415,7 @@ static inline u8 tlwpReady() {
     if ((u8)lbl_8053AAF8[0x7e] != 0) return 1;
     return 0;
 }
-static inline void tlwpArrival(bool arrived) {}
+static inline void tlwpDebug() {}
 
 static inline u8 tlwpSendPosition(char* p, const s32* table, const JGeometry::TVec3f& pos) {
     s32 handle=*(s32*)(p+0x198);
