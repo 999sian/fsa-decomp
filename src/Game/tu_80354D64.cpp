@@ -125,7 +125,7 @@ extern "C" void fn_80354FE8(void* this_) {
     if(first!=-1) chosen=first;
     else if(second!=-1) chosen=second;
     else return;
-    steps=lbl_804722B0;
+    steps=(const char*)lbl_804722B0;
     index=chosen*8;
     step=(const f32*)(steps+index);
     saved=*(JGeometry::TVec3f*)(p+0xc);
