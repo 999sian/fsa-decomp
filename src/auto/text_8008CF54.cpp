@@ -546,6 +546,19 @@ extern "C" void fn_8008DF30(int param_1, int param_2)
     }
 }
 
+static inline bool isRumbleEnabled(u32 channel) {
+    return (lbl_8053A938 & channel) ? true : false;
+}
+
+static inline bool isRumbleEnabledPort(int port) {
+    return isRumbleEnabled(lbl_80499470[port]);
+}
+
+static inline bool getNumBit(u8 *data, int bit) {
+    u8 numBit = (0x80 >> (bit & 7)) & data[bit >> 3];
+    return numBit != 0;
+}
+
 extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
     u32 active = lbl_8053A938 & lbl_80499470[param_2];
     if (((-active | active) >> 31) == 0) {
