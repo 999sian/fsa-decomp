@@ -324,6 +324,72 @@ extern "C" void* fn_802095C4(char* this_) {
 }
 
 extern f32 sincosTable___5JMath[];
+// The path at +0x34c: straight to the edge of a circle, half a turn, back, half a turn, out.
+struct GroupPath {
+    s32 mState;
+    JGeometry::TVec2<f32> mPos;
+    s32 mDirection;
+    s16 mAngle;
+    s16 mAngleStep;
+    JGeometry::TVec2<f32> mLeft;
+    JGeometry::TVec2<f32> mRight;
+
+    // Moves straight; true once the centre of the circle on that side is reached.
+    bool slide(bool toRight) {
+        bool done = false;
+        if (toRight) {
+            mPos.x += 1.2f;
+            if (mPos.x >= mRight.x) {
+                mPos.x = mRight.x;
+                done = true;
+            }
+        } else {
+            mPos.x -= 1.2f;
+            if (mPos.x <= mLeft.x) {
+                mPos.x = mLeft.x;
+                done = true;
+            }
+        }
+        return done;
+    }
+
+    // Turns around the circle on that side; true after half a turn.
+    bool turn(bool onRight) {
+        bool done = false;
+        mAngle += mAngleStep;
+        if (onRight) {
+            if (mAngle <= 0) {
+                if (mAngleStep > 0) {
+                    mAngle = -0x8000;
+                } else {
+                    mAngle = 0;
+                }
+                done = true;
+            }
+        } else {
+            if (mAngle >= 0) {
+                if (mAngleStep > 0) {
+                    mAngle = 0;
+                } else {
+                    mAngle = -0x8000;
+                }
+                done = true;
+            }
+        }
+        f32 y = 125.0f * JMath::sincosTable_.cosShort(mAngle);
+        f32 x = 125.0f * JMath::sincosTable_.sinShort(mAngle);
+        if (onRight) {
+            mPos.x = mRight.x;
+            mPos.y = mRight.y;
+        } else {
+            mPos.x = mLeft.x;
+            mPos.y = mLeft.y;
+        }
+        mPos.x += x;
+        mPos.y += y;
+        return done;
+    }
+};
 #pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void fn_80209640(void* this_, f32* out) {
