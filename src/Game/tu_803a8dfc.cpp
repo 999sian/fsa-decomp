@@ -648,6 +648,7 @@ extern "C" void fn_803A9830(Menu_Main* p) {
 }
 
 static inline void IntroUpdateBars(Menu_Intro* p) {
+    f32 width;
     for (s32 i = 0; i < p->count; i++) {
         p->total[i] = p->m320[i] + p->m340[i] + p->m350[i] + p->m360[i] + p->m370[i] - p->m380[i] + p->m3a0[i] + p->m3b0[i];
         if (p->total[i] < -5000) p->total[i] = -5000;
@@ -718,30 +719,29 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
             p->m444 = 240;
         }
     }
-    IntroBlinkPlayers(p);
     for (s32 i = 0; i < p->count; i++) {
-        p->total[i] = p->m320[i] + p->m340[i] + p->m350[i] + p->m360[i] + p->m370[i] - p->m380[i] + p->m3a0[i] + p->m3b0[i];
-        if (p->total[i] < -5000) p->total[i] = -5000;
-        f32 dy;
-        if (p->total[i] < -500) {
-            f32 ratio = -75000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / 3000.0f;
-        } else if (p->total[i] > 3000) {
-            f32 ratio = 450000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / 3000.0f;
-        } else {
-            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
+        if (p->m3d0[i] != 0) {
+            p->m3d0[i]++;
+            if (p->m3d0[i] < 8) {
+                p->m3c0[i] = 0xc4;
+            } else if (p->m3d0[i] < 16) {
+                p->m3c0[i] = 0xc3;
+            } else if (p->m3d0[i] < 24) {
+                p->m3c0[i] = 0xc4;
+            } else {
+                p->m3c0[i] = 0xc3;
+                p->m3d0[i] = 0;
+            }
+        } else if (p->m3c0[i] == 0xc3) {
+            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+                p->m3d0[i]++;
+                p->m3c0[i] = 0xc4;
+                u32 msg = 0x20032;
+                p->sinks[p->order[i]]->send(&msg);
+            }
         }
-        f32 x = p->bars[i]->getBounds()->i.x;
-        p->bars[i]->move(x, p->y3f0 - dy);
-        if (p->total[i] > 9999) p->total[i] = 9999;
-        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
-        p->barPos[i].x = 256.0f * (p->barRoot->getBounds()->i.x + p->bars[i]->getBounds()->i.x + width / 2.0f) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
-        p->barPos[i].y = 192.0f * (p->barRoot->getBounds()->i.y + p->bars[i]->getBounds()->f.y - 526.0f - 18.0f) / (f32)(s32)JUTVideo::getManager()->getEfbHeight();
-        p->barPos[i].z = 0.0f;
     }
+    IntroUpdateBars(p);
     fn_803B2FB0((Menu_803B2FB0*)p);
     if (p->m4c8 != 0xff) {
         fn_803B236C(p);
