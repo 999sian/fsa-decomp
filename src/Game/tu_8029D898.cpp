@@ -192,8 +192,8 @@ static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, s32 room, u32 
 
 // Same, at the given coordinates.
 static inline void WaveSetTileXY(f32 x, f32 y, s32 room, u16 value) {
-    void* mgr;
     s32 tile;
+    void* mgr;
     JGeometry::TVec2<f32> t;
     t.y = y;
     t.x = x;
@@ -570,75 +570,21 @@ extern "C" void fn_8029E050(void* self, JGeometry::TVec2<f32>* pos, u32 room, s3
 extern f32 lbl_80540780;
 extern "C" void fn_80230FD0(s32 h, s32 id);
 #pragma opt_propagation off
-extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict pos, u32 room) {
-    u32 drawRoom;
-    const JGeometry::TVec2<f32>* coords=pos;
-    char* object=self;
-    u32 ret;
-    s32 inputRoom=room;
-    ret=0;
+extern "C" u32 fn_8029E248(char* self, const JGeometry::TVec2<f32>* __restrict pos, s32 room) {
+    u32 ret = 0;
     JGeometry::TVec2<f32> p;
-    p.y = coords->y;
-    p.x = coords->x;
-    *(s32*)(object + 0x20) = fn_80226BC4(&p, inputRoom);
-    drawRoom=inputRoom;
-    *(u16*)(object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), inputRoom, *(s32*)(object + 0x20));
-    u16 kind = *(u16*)(object + 0x24);
+    p.y = pos->y;
+    p.x = pos->x;
+    *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
+    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
+    u16 kind = *(u16*)(self + 0x24);
     if (kind == 0x19c || kind == 0x19d) {
         if (kind == 0x19d) {
-            ret=inputRoom;
-            ret &= 0xfe;
-            JGeometry::TVec2<f32> q;
-            q.y = coords->y;
-            q.x = coords->x;
-            object=(char*)lbl_8053AC98;
-            *(s32*)(object + 0x20) = fn_80226BC4(&q, ret);
-            inputRoom = *(s32*)(object + 0x20);
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), drawRoom, inputRoom, 0x19f);
-            inputRoom = fn_802D4C10(fn_802D6A9C(), drawRoom, (u16)*(s32*)(object + 0x20));
-            if (inputRoom != -1) {
-                fn_802D7D00(fn_802D6A9C(), drawRoom, inputRoom, 1);
-            }
-            JGeometry::TVec2<f32> r;
-            r.y = coords->y;
-            r.x = coords->x - lbl_80540780;
-            object=(char*)lbl_8053AC98;
-            *(s32*)(object + 0x20) = fn_80226BC4(&r, ret);
-            inputRoom = *(s32*)(object + 0x20);
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), drawRoom, inputRoom, 0x19e);
-            inputRoom = fn_802D4C10(fn_802D6A9C(), drawRoom, (u16)*(s32*)(object + 0x20));
-            if (inputRoom != -1) {
-                fn_802D7D00(fn_802D6A9C(), drawRoom, inputRoom, 1);
-            }
+            WaveSetTile2(pos, room, 0x19f);
+            WaveSetTileXY(pos->x - lbl_80540780, pos->y, room, 0x19e);
         } else {
-            ret=inputRoom;
-            ret &= 0xfe;
-            JGeometry::TVec2<f32> q;
-            q.y = coords->y;
-            q.x = coords->x;
-            object=(char*)lbl_8053AC98;
-            *(s32*)(object + 0x20) = fn_80226BC4(&q, ret);
-            inputRoom = *(s32*)(object + 0x20);
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), drawRoom, inputRoom, 0x19e);
-            inputRoom = fn_802D4C10(fn_802D6A9C(), drawRoom, (u16)*(s32*)(object + 0x20));
-            if (inputRoom != -1) {
-                fn_802D7D00(fn_802D6A9C(), drawRoom, inputRoom, 1);
-            }
-            JGeometry::TVec2<f32> r;
-            r.y = coords->y;
-            r.x = lbl_80540780 + coords->x;
-            object=(char*)lbl_8053AC98;
-            *(s32*)(object + 0x20) = fn_80226BC4(&r, ret);
-            inputRoom = *(s32*)(object + 0x20);
-            fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), drawRoom, inputRoom, 0x19f);
-            inputRoom = fn_802D4C10(fn_802D6A9C(), drawRoom, (u16)*(s32*)(object + 0x20));
-            if (inputRoom != -1) {
-                fn_802D7D00(fn_802D6A9C(), drawRoom, inputRoom, 1);
-            }
+            WaveSetTile(pos, room, 0x19e);
+            WaveSetTileXY(lbl_80540780 + pos->x, pos->y, room, 0x19f);
         }
         fn_80230FD0(0, 0x30007);
         ret = 1;
