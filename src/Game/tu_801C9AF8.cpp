@@ -285,9 +285,8 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
     if (res) {
         fn_801F3128(p, &pos);
         for (s32 i = 0; i < 4; i++) {
-            s32 bit = 1 << i;
-            if (res & bit) {
-                if (mask & bit) {
+            if (res & (1 << i)) {
+                if (mask & (1 << i)) {
                     if (fn_801F329C(p, i)) {
                         v.x = pos.x;
                         v.y = pos.y;
@@ -301,7 +300,7 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
                     }
                     fn_80238548(i, *(s32*)(p + 0x114), &out, 2);
                 } else {
-                    res &= ~bit;
+                    res &= ~(1 << i);
                 }
             }
         }
@@ -309,22 +308,15 @@ static inline u8 tuHitPlayers(char* p, s32 mask) {
     return res;
 }
 
-extern "C" u8 fn_801CA274(char* this_) {
-    char* p = this_;
-    JGeometry::TVec3f v;
-    JGeometry::TVec3f t;
-    JGeometry::TVec2<f32> out;
-    JGeometry::TVec2<f32> pos;
-    u8 res;
+extern "C" u8 fn_801CA274(char* p) {
     s32 bit;
-    u8 mask;
     u8 r = 0;
     if (*(s32*)(p + 0x564) != 3) {
         u8 m = 0xf;
         if (*(s32*)(p + 0x560) != 4) {
             m = 1 << *(s32*)(p + 0x560);
         }
-        mask = m;
+        u8 mask = m;
         if (*(f32*)(p + 0x534) - *(f32*)(p + 0x52c) > lbl_8053EF20
             && *(f32*)(p + 0x538) - *(f32*)(p + 0x530) > lbl_8053EF20) {
             u8 hit = fn_8021693C(p + 0x528, (u8)m);
@@ -358,40 +350,11 @@ extern "C" u8 fn_801CA274(char* this_) {
             *(f32*)(p + 0x64) = *(f32*)(p + 0x530);
             *(f32*)(p + 0x68) = *(f32*)(p + 0x534);
             *(f32*)(p + 0x6c) = *(f32*)(p + 0x538);
-            if ((mask &= 0xff) == 0) {
-                res = 0;
-            } else {
-                res = fn_801F2740(p, -1);
-                if (res) {
-                    fn_801F3128(p, &pos);
-                    for (s32 i = 0; i < 4; i++) {
-                        s32 bit2 = 1 << i;
-                        if (res & bit2) {
-                            if (mask & bit2) {
-                                if (fn_801F329C(p, i)) {
-                                    v.x = pos.x;
-                                    v.y = pos.y;
-                                    v.z = lbl_8053EF20;
-                                    fn_801CD0D0(&v, &t);
-                                    out.x = t.x;
-                                    out.y = t.y;
-                                } else {
-                                    out.x = pos.x;
-                                    out.y = pos.y;
-                                }
-                                fn_80238548(i, *(s32*)(p + 0x114), &out, 2);
-                            } else {
-                                res &= ~bit2;
-                            }
-                        }
-                    }
-                }
-            }
+            r = tuHitPlayers(p, mask);
             *(f32*)(p + 0x60) = s0;
             *(f32*)(p + 0x64) = s1;
             *(f32*)(p + 0x68) = s2;
             *(f32*)(p + 0x6c) = s3;
-            r = res;
         }
     }
     return r;
