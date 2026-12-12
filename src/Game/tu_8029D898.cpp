@@ -1104,7 +1104,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         s32 next=idx-16;
         if((idx&0x100)!=(next&0x100))next=idx-0x110;
         fn_802F9974(*(void**)(lbl_8053AB10+0x20),tileRoom,next,0);
-        s32 bits=*(u32*)(lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
+        s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
 
     }
