@@ -1586,11 +1586,14 @@ static inline s32 ResourceSize802F(const u8* src) {
     }
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
-struct TileBank802F {
-    u8 _00[0x88];
-    u8* tiles[0x1c];
-    u8* buffer;
-};
+static inline s32 LoadSize802F(const u8* src, u32 size) {
+    if (size == 0) {
+        s32 r = ResourceSize802F(src);
+        if (r < 0) return 0x8000;
+        return r;
+    }
+    return size;
+}
 extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u32 dst, u32 size) {
     s32 len;
     if (size == 0) {
