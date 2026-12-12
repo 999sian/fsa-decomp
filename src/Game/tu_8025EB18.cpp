@@ -1148,60 +1148,20 @@ static inline bool carriedPositionSettled(char* p) {
     return inZ;
 }
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
 extern "C" void fn_8026152C(char* p, u8 flag) {
-    bool inX;
-    bool inY;
-    bool inZ;
-    inZ = false;
-    inY = inZ;
-    inX = inZ;
-    f32 eps;
-    f32 neg;
-    f32 d;
-    f32 machineEps = *(f32*)__float_epsilon;
-    eps = lbl_8054017C * machineEps;
-    neg = -eps;
-    d = F32(p, 0x8) - F32(p, 0x14);
-    if (neg <= d && d <= eps) {
-        inX = 1;
-    }
-    if (inX) {
-        inX = 0;
-        d = F32(p, 0xc) - F32(p, 0x18);
-        if (neg <= d && d <= eps) {
-            inX = 1;
-        }
-        if (inX) {
-            inY = 1;
-        }
-    }
-    if (inY) {
-        inY = 0;
-        d = F32(p, 0x10) - F32(p, 0x1c);
-        if (neg <= d && d <= eps) {
-            inY = 1;
-        }
-        if (inY) {
-            inZ = 1;
-        }
-    }
-    if (inZ) {
-        if (VEC(p, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
-            U8(p, 0x3f8) = 0;
-            goto done;
-        }
-    }
-    U8(p, 0x3f8)++;
-    if (flag != 0) {
-        if (U8(p, 0x3f8) >= 0x30) {
-            U8(p, 0x3f8) = 0;
-        }
-    } else if (U8(p, 0x3f8) >= 0x18) {
+    bool inZ = carriedPositionSettled(p);
+    if (inZ && VEC(p, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
         U8(p, 0x3f8) = 0;
+    } else {
+        U8(p, 0x3f8)++;
+        if (flag != 0) {
+            if (U8(p, 0x3f8) >= 0x30) {
+                U8(p, 0x3f8) = 0;
+            }
+        } else if (U8(p, 0x3f8) >= 0x18) {
+            U8(p, 0x3f8) = 0;
+        }
     }
-done:
     if (flag != 0) {
         U8(p, 0x3f9) = (lbl_8046B790 + S32(p, 0x3dc) * 8)[U8(p, 0x3f8) / 6];
     } else {
