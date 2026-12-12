@@ -1221,12 +1221,6 @@ struct MsgProc {
         s32 row = slotLine[slot] - lineTab[layout->m15c] - 1;
         layout->setSlot(slot, (f32)x + slotOfs[slot], row);
     }
-    void setRubyPos(s32 x, u8 tag) {
-        MsgLayout* l = layout;
-        f32 fy = (f32)lineRow(lineTab[l->m15c], slotLine[rubySlot + 3]);
-        f32 fx = (f32)x + slotOfs[rubySlot + 3];
-        l->setRuby(tag, fx, fy);
-    }
     void putSlotPos(const s32 x, const s32 base) {
         str2c0[m2d0++] = -2;
         s32 col = x;
