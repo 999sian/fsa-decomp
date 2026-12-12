@@ -156,8 +156,6 @@ extern "C" void fn_8031662C(char* p) {
 struct TwtgPt { f32 x, y; };
 struct TwtgBox { TwtgPt min, max; };
 extern "C" void fn_80239914(TwtgBox* box, u32 room, u32 id);
-typedef void (Twtg::*TwtgStateFn)();
-extern TwtgStateFn lbl_804AACDC[];
 
 // fn_80316754 - TWTG: update(). Refreshes the collision box and runs the
 // state handler from the member-function table lbl_804AACDC.
