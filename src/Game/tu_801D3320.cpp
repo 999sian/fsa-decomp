@@ -264,7 +264,8 @@ static inline s8 tu801D3320_pickPoint(u8* list, int n) {
     return list[fn_801CD664(n)];
 }
 
-static inline bool tu801D3320_isInRoom(char* this_, s32 room, u32 i) {
+static inline bool tu801D3320_isInRoom(char* this_, u32 i) {
+    s32 room = *(s32*)(this_ + 0x4);
     return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
 }
 
