@@ -1415,7 +1415,7 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
 }
 
 // One player's counters, crowns and timer bars.
-static inline void HudUpdatePlayer(void* obj, int i) {
+static inline void HudUpdatePlayer(void* obj, s32 i) {
     u8* this_ = (u8*)obj;
     u8 mask = 1 << i;
 #define base lbl_8048E1B8
