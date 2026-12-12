@@ -1239,30 +1239,23 @@ extern "C" BOOL fn_802D6D70(void* unused, const JGeometry::TVec2<f32>* a, const 
 
 #pragma opt_loop_invariants off
 #pragma opt_common_subs on
-extern "C" void fn_802D6F38(RoomArrays* p, u32 key, f32* pos, s32 owner, u8 mode) {
+extern "C" void fn_802D6F38(RoomArrays* p, u32 key, const JGeometry::TVec2<f32>* pos, s32 owner, u8 mode) {
     s32 i = 0;
     if (mode == 1) {
         do {
             if (p->owners130C8[i] == (u32)-1) goto insert;
-        ++i;
-        } while(i < 8);
-        {
+            ++i;
+        } while (i < 8);
         i = 7;
         for (s32 j = 0; j < 7; j++) {
             p->keys13068[j] = p->keys13068[j + 1];
-            p->positions13088[j].x = p->positions13088[j+1].x;
-            p->positions13088[j].y = p->positions13088[j+1].y;
+            p->positions13088[j].x = p->positions13088[j + 1].x;
+            p->positions13088[j].y = p->positions13088[j + 1].y;
             p->owners130C8[j] = p->owners130C8[j + 1];
-        }
         }
 insert:
         p->keys13068[i] = key;
-        register f32 y;
- register f32 x;
- y=pos[1];
- x=pos[0];
- p->positions13088[i].x=x;
- p->positions13088[i].y=y;
+        p->positions13088[i] = *pos;
         p->owners130C8[i] = owner;
         return;
     }
@@ -1277,8 +1270,8 @@ insert:
             if (bVar5 && word->owners130C8[0] == owner) {
                 for (s32 j = idx; j < 7; j++) {
                     p->keys13068[j] = p->keys13068[j + 1];
-                    p->positions13088[j].x = p->positions13088[j+1].x;
-                    p->positions13088[j].y = p->positions13088[j+1].y;
+                    p->positions13088[j].x = p->positions13088[j + 1].x;
+                    p->positions13088[j].y = p->positions13088[j + 1].y;
                     p->owners130C8[j] = p->owners130C8[j + 1];
                 }
                 p->keys13068[7] = 0;
@@ -1288,8 +1281,8 @@ insert:
                 return;
             }
         }
-        word = (RoomArrays*)((u8*)word+4);
-        pairBase = (RoomArrays*)((u8*)pairBase+8);
+        word = (RoomArrays*)((u8*)word + 4);
+        pairBase = (RoomArrays*)((u8*)pairBase + 8);
     }
 }
 #pragma opt_common_subs reset
