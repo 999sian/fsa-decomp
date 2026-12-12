@@ -52,10 +52,38 @@ extern "C" void fn_8022CA6C(int, int, int);
 extern "C" void fn_8023077C(void);
 extern "C" void fn_80458FF0(void*, int, int, int);
 extern "C" void __dt__5ActorFv(void*, int);
-struct FSAObj;
-typedef void (FSAObj::*FSAStateFn)(JGeometry::TBox2<f32>);
+struct FSAObj {
+	void fn_803717CC();
+	void fn_80371284();
+	void fn_803711F0();
+	void fn_8037100C();
+	void fn_80370C84();
+	void fn_80370C18();
+	void fn_80370A7C();
+	void fn_80370764();
+	void fn_803706AC();
+	void fn_803705A0();
+	void fn_80370508();
+	void fn_803704E8();
+};
 typedef void (FSAObj::*FSAStateUpdateFn)();
-extern FSAStateFn lbl_804AE420[];
+
+// State handlers, indexed by the state at +0x230.
+FSAStateUpdateFn lbl_804AE420[12] = {
+	&FSAObj::fn_803717CC,
+	&FSAObj::fn_80371284,
+	&FSAObj::fn_803711F0,
+	&FSAObj::fn_8037100C,
+	&FSAObj::fn_80370C84,
+	&FSAObj::fn_80370C18,
+	&FSAObj::fn_80370A7C,
+	&FSAObj::fn_80370764,
+	&FSAObj::fn_803706AC,
+	&FSAObj::fn_803705A0,
+	&FSAObj::fn_80370508,
+	&FSAObj::fn_803704E8,
+};
+typedef FSAStateUpdateFn FSAStateFn;
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
 extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 handle);
