@@ -101,12 +101,13 @@ static inline f32 gnmaRand01() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
-static inline s32 gnmaRandWalkTime() {
+// Next random number, as a float in [1, 2).
+static inline f32 gnmaRand12() {
     char* game = lbl_8053AAF8;
     *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
     union { u32 bits; f32 value; } out;
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
-    return (s32)(lbl_8053E780 * (out.value - lbl_8053E754)) + 200;
+    return out.value;
 }
 static inline f32* gnmaSinCosShort(s16 angle) {
     return (f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
