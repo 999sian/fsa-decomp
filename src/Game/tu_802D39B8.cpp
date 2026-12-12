@@ -2170,7 +2170,7 @@ void fn_802D92F0(char*);
 void fn_8016A3AC();
 void fn_8016A330();
 void fn_80158B3C(void*);
-static inline void setRoomFlag3548(int y, int x, int index, u32 value) {
+static inline void setRoomFlag3548(u32 y, u32 x, int index, u32 value) {
     roomArrays()->flags3548[y][x][index] = value;
 }
 static inline void setRoomFlag6768(int y, int x, int index, u32 value) {
@@ -2179,11 +2179,11 @@ static inline void setRoomFlag6768(int y, int x, int index, u32 value) {
 static inline void setRoomValue9968(s32 y, s32 x, s32 index, u8 value) {
     roomArrays()->values9968[y][x][index] = value;
 }
-#pragma opt_common_subs reset
+#pragma optimization_level 3
 extern "C" void fn_802D9CD8(char* p) {
-    s32 i;
-    s32 j;
-    s32 k;
+    int i;
+    int j;
+    int k;
     fn_802D3D48(p);
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 10; j++) {
@@ -2192,7 +2192,7 @@ extern "C" void fn_802D9CD8(char* p) {
                 setRoomFlag6768(i, j, k, 0);
             }
             for (k = 0; k < 256; k++) {
-                setRoomValue9968(i, j, k, 0);
+                roomArrays()->values9968[i][j][k] = 0;
             }
         }
     }
@@ -2212,6 +2212,7 @@ extern "C" void fn_802D9CD8(char* p) {
     JGeometry::TVec3<f32> v(*(f32*)(p + 0xcc), *(f32*)(p + 0xd0), 0.0f);
     *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = v;
 }
+#pragma optimization_level reset
 extern "C" void fn_802D9FBC(char* p) {
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1)
         *(s32*)(p + 0xC4) = 0x8CA0;
