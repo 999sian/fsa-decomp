@@ -693,13 +693,12 @@ J3DErrType J3DMaterialTable::entryMatColorAnimator(J3DAnmColor* anm)
  */
 static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTextureSRTKey* anm)
 {
-    u16 i;
-    u16 count = anm->getUpdateMaterialNum();
-    J3DErrType allocationResult = JET_Success;
-    if (table->isLocked()) {
+	J3DErrType allocationResult = JET_Success;
+	u16 count                   = anm->getUpdateMaterialNum();
+	if (table->isLocked()) {
 		allocationResult = JET_LockedModelData;
 	} else {
-		for (i = 0; i < count; i++) {
+		for (u16 i = 0; i < count; i++) {
 			u16 matID = anm->getUpdateMaterialID(i);
 			if (matID != 0xffff) {
 				J3DMaterial* mat       = table->getMaterialNodePointer(matID);
@@ -739,9 +738,9 @@ J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
 	for (u16 i = 0; i < count; i++) {
 		u16 matID = anm->getUpdateMaterialID(i);
 		if (matID != 0xffff) {
-			J3DMaterial* mat       = mMaterials[matID];
+			J3DMaterial* mat       = getMaterialNodePointer(matID);
 			J3DMaterialAnm* matanm = mat->getMaterialAnm();
-			u8 texmtxid            = anm->mUpdateTexMtxID[i];
+			u8 texmtxid            = anm->getUpdateTexMtxID(i);
 
 			if (!matanm) {
 				result = JET_NoMatAnm;
@@ -752,11 +751,13 @@ J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
 				if (mat->mTexGenBlock->getTexCoord(texmtxid)) {
 					mat->mTexGenBlock->getTexCoord(texmtxid)->setTexGenMtx(texmtxid * 3 + GX_TEXMTX0);
 				}
-				J3DTexMtx* mtx                 = mat->mTexGenBlock->getTexMtx(texmtxid);
-				mtx->getTexMtxInfo().mInfo     = (mtx->getTexMtxInfo().mInfo & 0x3f) | (anm->mTexMtxCalcType << 7);
-				mtx->getTexMtxInfo().mCenter.x = anm->_40[i].x;
-				mtx->getTexMtxInfo().mCenter.y = anm->_40[i].y;
-				mtx->getTexMtxInfo().mCenter.z = anm->_40[i].z;
+				J3DTexMtx* mtx      = mat->mTexGenBlock->getTexMtx(texmtxid);
+				J3DTexMtxInfo& info = mtx->getTexMtxInfo();
+				u32 mode            = anm->getTexMtxCalcType() << 7;
+				info.mInfo          = mode | (info.mInfo & 0x3f);
+				info.mCenter.x      = anm->_40[i].x;
+				info.mCenter.y      = anm->_40[i].y;
+				info.mCenter.z      = anm->_40[i].z;
 
 				J3DTexMtxAnm newanm(anm, i, 1);
 
