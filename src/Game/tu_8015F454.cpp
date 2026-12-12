@@ -216,7 +216,7 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                     }
                     c *= 159.0f;
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&out1);
-                    ((DrawFn)fn_8015F454)(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
+                    fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
                         JGeometry::TBox2f(sq * (out1.x - 20.0f), sq * (out1.y - 15.0f), sq * (20.0f + out1.x) + (1.0f - sq) * w, sq * (15.0f + out1.y) + (1.0f - sq) * h),
                         JUtility::TColor(0xff, 0xff, 0xff, (u8)c), 0, 0, 0, 0);
                     break;
