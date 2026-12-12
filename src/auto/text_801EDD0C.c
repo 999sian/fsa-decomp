@@ -59,9 +59,9 @@ extern "C" void fn_801EDD0C(u8* __restrict self) {
         m[1][3] *= scale;
         m[2][3] *= scale;
         rec.w18 = &m;
-        fn_801EFD34(self, res, &rec, -1, 0.0f, -12.0f * lbl_8053F0BC, 0.0f);
+        fn_801EFD34(self, res, &rec, -1, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
     } else {
-        fn_801EFD34(self, res, &rec, mask, 0.0f, -12.0f * lbl_8053F0BC, 0.0f);
+        fn_801EFD34(self, res, &rec, mask, 0.0f, lbl_8053F724 * lbl_8053F0BC, 0.0f);
     }
 }
 #pragma gen_fsel off
