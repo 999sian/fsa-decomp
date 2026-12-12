@@ -505,7 +505,6 @@ struct Menu_Main {
     u8 alpha;                   // 0x4c2
 };
 
-#define MENU_INTRO
 struct Menu_Intro {
     u8 pad0[0x10];
     J2DScreen* screens[4];      // 0x10
