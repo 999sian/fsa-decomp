@@ -1679,24 +1679,21 @@ extern "C" void fn_8039C9A0(MsgProc& object, s32 n) {
         neg = true;
     }
     if (p->m2d6) {
-        if (!p->testBit(p->cur)) {
-            MsgLayout* l = p->layout;
-            if (l->m16c == 0 || !p->testBit(p->cur)) {
+        if (!p->testBit(p->getCur())) {
+            MsgLayout* l = p->getLayout();
+            if (l->m16c == 0 || !p->testBit(p->getCur())) {
                 f32 base;
                 f32 pos;
                 if (!(l->font->flags & 0x40)) {
                     base = l->baseE8;
-                    pos = p->posA[p->cur];
+                    pos = p->posA[p->getCur()];
                 } else {
                     base = l->baseF0;
-                    f32 left = p->posA[p->cur];
-                    f32 extra = p->posB[p->cur];
-                    extra -= lbl_805431E8;
-                    pos = left + extra;
+                    pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
                 }
-                f32 delta = base;
-                delta -= pos;
-                s32 x = delta * lbl_805431E4 + lbl_805431E4;
+                f32 delta = base - pos;
+                f32 half = 0.5f;
+                s32 x = delta * half + half;
                 if (x > 0) {
                     snprintf(lbl_8050E528, 0xf, "\x1b" "CR[%d]", x);
                     strcat(p->str2c0, lbl_8050E528);
