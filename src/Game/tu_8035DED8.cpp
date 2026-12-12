@@ -65,7 +65,7 @@ extern f32 lbl_80542990;
 extern f32 lbl_80542994;
 extern f32 lbl_80542998;
 extern f32 lbl_8054299C;
-extern "C" void fn_8035E070(int param_1) {
+extern "C" void state3__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     if (*(int*)(p + 0x234) != 0) {
         if (*(int*)(p + 0x234) == 1 && *(int*)(p + 0x238) == 0) {
