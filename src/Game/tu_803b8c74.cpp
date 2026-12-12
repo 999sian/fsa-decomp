@@ -312,6 +312,9 @@ void fn_803B950C(SaveSlot* slot, SaveBig* big) {
 
 }
 
+#pragma opt_propagation on
+#pragma opt_strength_reduction on
+
 // Save data of the whole game: three slots and their big blocks.
 class SaveDataMgr {
 public:
