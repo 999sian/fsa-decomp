@@ -183,7 +183,8 @@ struct ActorPool {
     s32 mCount;
     void* mHandles[0x400];
     void* mFinalHandle;
-    u8 pad2010[8];
+    u8 pad2010[4];
+    s32 mCurrent; // 0x2014
     LinkActor* mHead;
     s32 mPending[0x400];
     s32 mPendingCount;
