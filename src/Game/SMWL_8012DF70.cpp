@@ -26,42 +26,47 @@ extern int __float_epsilon[];
 extern const f32 lbl_8053CC54;
 // The shadow record is built like the other actors' but this one never draws it.
 static inline void SmwlSkipShadow(DrawRec* shadow) {}
-#pragma optimization_level 4
-#pragma opt_propagation off
-#pragma opt_common_subs off
-#pragma opt_lifetimes off
+#pragma opt_propagation on
+#pragma opt_common_subs on
+#pragma opt_lifetimes on
 extern "C" void fn_8012DF70(Actor* this_) {
     u8* p = (u8*)this_;
     this_->Actor::v06();
     DrawRec rec;
-    volatile DrawRec rec2;
+    DrawRec shadow;
     f32 box[3][4];
+    BOOL drawShadow = FALSE;
     if (!(((JGeometry::TVec3<f32>*)(p + 0x54))->squared() <= lbl_8053CC50 * *(f32*)__float_epsilon)) {
         box[0][3] = lbl_8053CC54;
         box[1][3] = lbl_8053CC54;
         box[2][3] = lbl_8053CC54;
-        box[0][0] = *(f32*)(p + 0x54);
+        f32 sy = *(f32*)(p + 0x58);
+        f32 sx = *(f32*)(p + 0x54);
+        f32 sz = *(f32*)(p + 0x5c);
+        box[0][0] = sx;
         box[0][1] = lbl_8053CC54;
         box[0][2] = lbl_8053CC54;
         box[1][0] = lbl_8053CC54;
-        box[1][1] = *(f32*)(p + 0x58);
+        box[1][1] = sy;
         box[1][2] = lbl_8053CC54;
         box[2][0] = lbl_8053CC54;
         box[2][1] = lbl_8053CC54;
-        box[2][2] = *(f32*)(p + 0x5c);
+        box[2][2] = sz;
         f32 height = lbl_8053CC50 * (lbl_8053CC3C - *(f32*)(p + 0x238));
         box[0][3] = lbl_8053CC54;
         box[2][3] = lbl_8053CC54;
         box[1][3] = height;
         rec.w18 = box;
     }
+    void* pos = p + 0xc;
+    s32 image = *(s32*)(p + 0x23c);
+    if (drawShadow) {
+        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), pos, image, &shadow);
+    }
     if (*(s32*)(p + 0x4) < 8) {
-        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, *(s32*)(p + 0x23c), &rec);
+        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), pos, image, &rec);
     }
 }
-#pragma opt_lifetimes reset
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
