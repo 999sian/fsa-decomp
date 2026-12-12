@@ -160,12 +160,6 @@ extern "C" s32 ClassifyBamAngleToQuadrant(s32 angle);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern const u16 lbl_804A2F18[][2];
 
-static inline char* ttatFindActor(s32 id) {
-    if (id >= 0) {
-        return (char*)fn_801F666C(fn_801F856C(), id);
-    }
-    return 0;
-}
 extern const f32 lbl_8053E710;
 extern const f32 lbl_8053E714;
 extern const f32 lbl_8053E718;
