@@ -2639,8 +2639,6 @@ struct MenuOwner {
 	JPABaseEmitter* m2ec[3];
 	MenuEffect* m2f8[4];
 	MenuEffect* effects[2];      // 0x308
-	MenuEffect* m308;
-	MenuEffect* m30c;
 };
 static inline void menuKillEmitter(JPABaseEmitter*& e) {
 	if (e != 0) {
