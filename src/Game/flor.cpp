@@ -247,10 +247,7 @@ static inline u8 florTryGrab(char* this_) {
     if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
         fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) &&
         !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
-        *(f32*)(this_ + 0x60) = lbl_8053FA68;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA6C;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
+        florSetBox(this_, lbl_8053FA68, lbl_8053FA54, lbl_8053FA6C, lbl_8053FA6C);
         if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
             grabbed = TRUE;
             florSetBox(this_, lbl_8053FA70, lbl_8053FA54, lbl_8053FA40, lbl_8053FA40);
