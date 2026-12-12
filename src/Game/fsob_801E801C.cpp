@@ -435,47 +435,36 @@ static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry
 }
 
 static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
-    f32 y, x0, x, x1, x3;
     switch (step) {
     case 0:
-        x = path->points[seg].x;
-        y = path->points[seg].y;
+        outX = path->points[seg].x;
+        outY = path->points[seg].y;
         break;
     case 16:
-        x = path->points[seg + 1].x;
-        y = path->points[seg + 1].y;
+        outX = path->points[seg + 1].x;
+        outY = path->points[seg + 1].y;
         break;
     default: {
-        f32 x2, t;
-        f32 y0, y1, y2, y3;
+        JGeometry::TVec2<f32> p0, p1, p2, p3;
         if (seg == 0) {
-            x0 = path->points[0].x;
-            y0 = path->points[0].y;
+            p0.set(path->points[0]);
         } else {
-            x0 = path->points[seg - 1].x;
-            y0 = path->points[seg - 1].y;
+            p0.set(path->points[seg - 1]);
         }
-        u8 count = path->pad2ac[1];
-        const JGeometry::TVec2<f32>* pt = &path->points[seg];
-        x2 = pt[1].x;
-        y2 = pt[1].y;
-        x1 = pt[0].x;
-        y1 = pt[0].y;
-        if (seg == count - 2) {
-            x3 = x2;
-            y3 = y2;
+        s32 last = path->pad2ac[1] - 2;
+        p2.set(path->points[seg + 1]);
+        p1.set(path->points[seg]);
+        if (seg == last) {
+            p3.set(path->points[seg + 1]);
         } else {
-            x3 = pt[2].x;
-            y3 = pt[2].y;
+            p3.set(path->points[seg + 2]);
         }
-        t = 0.0625f * (f32)(u8)step;
-        y = fn_801CD6D8(y0, y1, y2, y3, t);
-        x = fn_801CD6D8(x0, x1, x2, x3, t);
+        f32 t = 0.0625f * (f32)step;
+        outY = fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t);
+        outX = fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t);
         break;
     }
     }
-    outX = x;
-    outY = y;
 }
 
 #pragma gen_fsel on
@@ -498,7 +487,7 @@ extern "C" void fn_801E9224(char* p) {
         fsobGetPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), &a);
 
         u8 seg = *(u8*)(p + 0x3b0);
-        u8 next = (u8)((s32)*(f32*)(p + 0x3b4) + 1);
+        u8 next = (u8)((s32) * (f32*)(p + 0x3b4) + 1);
         if (next >= 16) {
             if (seg >= *(u8*)(p + 0x2ad) - 2) {
                 done = 1;
