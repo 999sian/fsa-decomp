@@ -42,6 +42,14 @@ extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
 extern "C" u32 __cvt_fp2unsigned(f64);
 
+// Advances the game's random seed (at +0xb4) and returns a value in [0, 1).
+static inline f32 tuRandom(u8* game, u32 multiplier) {
+    union { f32 f; u32 u; } value;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * multiplier + 0x3c6ef35f;
+    value.u = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    return value.f - 1.0f;
+}
+
 static inline void tuPlayerMessage(u8* p, s32 id, s32 player) {
     if (player == *(s32*)(p + 0x250) ||
         (fn_8022E438(player, *(s32*)(p + 0x250)) && fn_8022CAF8(player) == 4)) {
