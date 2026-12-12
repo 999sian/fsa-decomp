@@ -122,12 +122,11 @@ static inline void spawnGridCounter803597EC(u8* self, u16 idx, s32 state, s32& k
         vec.x += lbl_80542870;
     }
 }
-static inline void spawnGridTimed(u8* self, u16 idx, s32 state, s32 delay, s32& k) {
+static inline void spawnGridTimed(u8* self, u32 idx, s32 state, s32 delay, s32& k) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
     *(s32*)(self + 0x254) = delay;
-    const JGeometry::TVec3f& offset = JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
-    vec = *(JGeometry::TVec3f*)(self + 0xc) + offset;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
     for (k = 0; k < 6; ++k) {
@@ -824,7 +823,8 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     }
     if (flags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
-            spawnGridTimed(self, lbl_80542868[1], 1, 30, flags);
+            *(s32*)(self + 0x254) = 30;
+            spawnGridWithCooldown(self, 1, flags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -838,7 +838,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
             for (b = 0; b < 4; b++) {
                 u8 t;
                 if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
-                    areOpposed(self[0x24a + a], t)) {
+                    areOpposed((s8)self[0x24a + a], (s8)t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
@@ -859,7 +859,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     }
     if (*(s16*)(self + 0x230) == 0 || *(s16*)(self + 0x230) == -0x8000) {
         if (*(s16*)(self + 0x238) != 0) {
-            spawnGridCounter803597EC(self, lbl_80542868[0], 0, flags);
+            spawnGridWithCooldown(self, 0, flags);
         }
         *(s16*)(self + 0x238) = 0;
     }
@@ -970,7 +970,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         if ((s8)p[0x24a + m] != 0) {
             for (s32 n = 0; n < 4; n++) {
                 u8 t;
-                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && isOpposite(p[0x24a + m], t)) {
+                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && hasOppositeSign((s8)p[0x24a + m], (s8)t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
@@ -989,7 +989,9 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        setPanelTiles(p, 1);
+        s32 column;
+        s32 row;
+        setPanelTiles(p, lbl_80542868[1], 1, column, row);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
     old = *(s16*)(p + 0x230);
