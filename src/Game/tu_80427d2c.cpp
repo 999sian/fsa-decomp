@@ -3053,135 +3053,125 @@ struct THPAudioRecordHeader {
     s16 rYn2;
 };
 #pragma dont_inline off
-extern "C" s32 fn_8042DD54(s16* param_1, u8* param_2, s32 param_3) {
-    u32 base;
-    s32 stride;
-    s16* outA;
-    s16* outB;
-    BitReader br;
-    u8* bits;
-    u8* secondBits;
+extern "C" s32 fn_8042DD54(s16* audioBuffer, u8* audioFrame, s32 flag) {
+    THPAudioRecordHeader* header;
+    BitReader reader;
+    u8* left;
+    u8* right;
+    s16* leftOut;
+    s16* rightOut;
+    s16 yn1;
+    s16 yn2;
     s32 i;
-    s32 v;
-    s32 c;
-    s32 pa;
-    s32 pb;
-    s64 w;
-    s16 x1;
-    s16 x2;
-    u8 b8;
-    u8 b9;
-    s16* tp;
-    s16 out;
+    s32 step;
+    s32 sample;
+    s64 yn;
 
-    if (param_1 == 0 || param_2 == 0) {
+    if (audioBuffer == NULL || audioFrame == NULL) {
         return 0;
     }
-    base = *(s32*)param_2;
-    bits = param_2 + 0x50;
-    secondBits = bits + base;
-    if (param_3 == 1) {
-        stride = 1;
-        outB = param_1;
-        outA = param_1 + *(u32*)(param_2 + 4);
+
+    header = (THPAudioRecordHeader*)audioFrame;
+    left = audioFrame + sizeof(THPAudioRecordHeader);
+    right = left + header->offsetNextChannel;
+
+    if (flag == 1) {
+        rightOut = audioBuffer;
+        leftOut = audioBuffer + header->sampleSize;
+        step = 1;
     } else {
-        outB = param_1;
-        outA = param_1 + 1;
-        stride = 2;
+        rightOut = audioBuffer;
+        leftOut = audioBuffer + 1;
+        step = 2;
     }
-    if (base == 0) {
-        fn_8042DC88(&br, bits);
-        x1 = *(s16*)(param_2 + 0x48);
-        x2 = *(s16*)(param_2 + 0x4a);
-        for (i = 0; (u32)i < *(u32*)(param_2 + 4); i++) {
-            v = fn_8042DCC4(&br);
-            b8 = br.b8;
-            b9 = br.b9;
-            tp = (s16*)(param_2 + b8 * 4);
-            pa = (s32)tp[5] * x2;
-            pb = (s32)tp[4] * x1;
-            c = (v << b9) << 11;
-            s64 w = ((s64)pa + (s64)pb + (s64)c) << 5;
-            if ((u16)(w & 0xffffLL) > 0x8000) {
-                w += 0x10000;
-            } else if ((u16)(w & 0xffffLL) == 0x8000 && (w & 0x10000)) {
-                w += 0x10000;
+
+    if (header->offsetNextChannel == 0) {
+        fn_8042DC88(&reader, left);
+        yn1 = header->lYn1;
+        yn2 = header->lYn2;
+        for (i = 0; i < header->sampleSize; i++) {
+            sample = fn_8042DCC4(&reader);
+            yn = header->lCoef[reader.b8][1] * yn2;
+            yn += header->lCoef[reader.b8][0] * yn1;
+            yn += (sample << reader.b9) << 11;
+            yn <<= 5;
+            if ((u16)(yn & 0xffff) > 0x8000) {
+                yn += 0x10000;
+            } else if ((u16)(yn & 0xffff) == 0x8000) {
+                if (yn & 0x10000) {
+                    yn += 0x10000;
+                }
             }
-            if (w > 0x7fffffffLL) {
-                w = 0x7fffffffLL;
+            if (yn > 2147483647LL) {
+                yn = 2147483647LL;
             }
-            if (w < -0x80000000LL) {
-                w = -0x80000000LL;
+            if (yn < -2147483648LL) {
+                yn = -2147483648LL;
             }
-            out = (s16)(w >> 16);
-            *outA = out;
-            outA += stride;
-            *outB = out;
-            outB += stride;
-            x2 = x1;
-            x1 = out;
+            *leftOut = (s16)(yn >> 16);
+            leftOut += step;
+            *rightOut = (s16)(yn >> 16);
+            rightOut += step;
+            yn2 = yn1;
+            yn1 = (s16)(yn >> 16);
         }
     } else {
-        fn_8042DC88(&br, bits);
-        x1 = *(s16*)(param_2 + 0x48);
-        x2 = *(s16*)(param_2 + 0x4a);
-        for (i = 0; (u32)i < *(u32*)(param_2 + 4); i++) {
-            v = fn_8042DCC4(&br);
-            b8 = br.b8;
-            b9 = br.b9;
-            tp = (s16*)(param_2 + b8 * 4);
-            pa = (s32)tp[5] * x2;
-            pb = (s32)tp[4] * x1;
-            c = (v << b9) << 11;
-            w = ((s64)pa + (s64)pb + (s64)c) << 5;
-            if ((u16)(w & 0xffffLL) > 0x8000) {
-                w += 0x10000;
-            } else if ((u16)(w & 0xffffLL) == 0x8000 && (w & 0x10000)) {
-                w += 0x10000;
+        fn_8042DC88(&reader, left);
+        yn1 = header->lYn1;
+        yn2 = header->lYn2;
+        for (i = 0; i < header->sampleSize; i++) {
+            sample = fn_8042DCC4(&reader);
+            yn = header->lCoef[reader.b8][1] * yn2;
+            yn += header->lCoef[reader.b8][0] * yn1;
+            yn += (sample << reader.b9) << 11;
+            yn <<= 5;
+            if ((u16)(yn & 0xffff) > 0x8000) {
+                yn += 0x10000;
+            } else if ((u16)(yn & 0xffff) == 0x8000) {
+                if (yn & 0x10000) {
+                    yn += 0x10000;
+                }
             }
-            if (w > 0x7fffffffLL) {
-                w = 0x7fffffffLL;
+            if (yn > 2147483647LL) {
+                yn = 2147483647LL;
             }
-            if (w < -0x80000000LL) {
-                w = -0x80000000LL;
+            if (yn < -2147483648LL) {
+                yn = -2147483648LL;
             }
-            out = (s16)(w >> 16);
-            *outA = out;
-            outA += stride;
-            x2 = x1;
-            x1 = out;
+            *leftOut = (s16)(yn >> 16);
+            leftOut += step;
+            yn2 = yn1;
+            yn1 = (s16)(yn >> 16);
         }
-        fn_8042DC88(&br, secondBits);
-        x1 = *(s16*)(param_2 + 0x4c);
-        x2 = *(s16*)(param_2 + 0x4e);
-        for (i = 0; (u32)i < *(u32*)(param_2 + 4); i++) {
-            v = fn_8042DCC4(&br);
-            b8 = br.b8;
-            b9 = br.b9;
-            tp = (s16*)(param_2 + b8 * 4);
-            pa = (s32)tp[0x15] * x2;
-            pb = (s32)tp[0x14] * x1;
-            c = (v << b9) << 11;
-            w = ((s64)pa + (s64)pb + (s64)c) << 5;
-            if ((u16)(w & 0xffffLL) > 0x8000) {
-                w += 0x10000;
-            } else if ((u16)(w & 0xffffLL) == 0x8000 && (w & 0x10000)) {
-                w += 0x10000;
+        fn_8042DC88(&reader, right);
+        yn1 = header->rYn1;
+        yn2 = header->rYn2;
+        for (i = 0; i < header->sampleSize; i++) {
+            sample = fn_8042DCC4(&reader);
+            yn = header->rCoef[reader.b8][1] * yn2;
+            yn += header->rCoef[reader.b8][0] * yn1;
+            yn += (sample << reader.b9) << 11;
+            yn <<= 5;
+            if ((u16)(yn & 0xffff) > 0x8000) {
+                yn += 0x10000;
+            } else if ((u16)(yn & 0xffff) == 0x8000) {
+                if (yn & 0x10000) {
+                    yn += 0x10000;
+                }
             }
-            if (w > 0x7fffffffLL) {
-                w = 0x7fffffffLL;
+            if (yn > 2147483647LL) {
+                yn = 2147483647LL;
             }
-            if (w < -0x80000000LL) {
-                w = -0x80000000LL;
+            if (yn < -2147483648LL) {
+                yn = -2147483648LL;
             }
-            out = (s16)(w >> 16);
-            *outB = out;
-            outB += stride;
-            x2 = x1;
-            x1 = out;
+            *rightOut = (s16)(yn >> 16);
+            rightOut += step;
+            yn2 = yn1;
+            yn1 = (s16)(yn >> 16);
         }
     }
-    return *(s32*)(param_2 + 4);
+    return header->sampleSize;
 }
 #pragma dont_inline on
 extern "C" void fn_8042E1E4(Obj8042E1E4* o, u16 v) { o->m1C = v; o->m20 = 0; }
