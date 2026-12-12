@@ -2264,13 +2264,10 @@ static inline void placeRoomPlayers(char* p) {
 }
 
 extern "C" void fn_802DA010(char* p) {
-    extern const f32 lbl_8046E148[];
     extern const f32 lbl_80541158;
     extern const f32 lbl_8054115C;
     extern void* lbl_8053AD70;
-    int i;
     JGeometry::TVec3<f32> w;
-    f32 v[3];
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
     *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
     fn_801F7E88(fn_801F856C());
@@ -2307,16 +2304,8 @@ extern "C" void fn_802DA010(char* p) {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
     fn_8013C8CC(fn_8013C824());
-    char* room = *(char**)(lbl_8053AAF8 + 4);
-    *(u8*)(*(char**)(room + 0x0C) + 0x131DE) = i = 0;
-    for (; i < 4; i++) {
-        v[0] = lbl_8046E148[i * 3];
-        v[1] = lbl_8046E148[i * 3 + 1];
-        v[2] = lbl_8046E148[i * 3 + 2];
-        v[0] += *(f32*)(p + 0xCC);
-        v[1] += *(f32*)(p + 0xD0);
-        fn_8023F1D4(i, v, 2, 0, 0);
-    }
+    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
+    placeRoomPlayers(p);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
     fn_802D8328(p, 0, 0);
