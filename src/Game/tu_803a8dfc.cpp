@@ -2715,7 +2715,7 @@ extern "C" void fn_803B0FD4(Menu_Intro* p) {
         }
     }
 }
-#pragma opt_lifetimes reset
+#pragma fp_contract off
 extern "C" void fn_803B14F8(Menu_Intro* p) {
     s32 end;
     s32 firstSq;
