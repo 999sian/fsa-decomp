@@ -288,7 +288,9 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
     x = rand - one;
     x = two * x - one;
     x = spread * x;
-    vel.set(x, y, z);
+    vel.x = x;
+    vel.y = y;
+    vel.z = z;
 }
 
 #pragma opt_propagation off
