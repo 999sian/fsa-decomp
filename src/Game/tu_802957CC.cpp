@@ -67,6 +67,15 @@ static inline void clearHouseFollowers(char* self, s32 countOffset, s32 handleOf
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
+// Fades the room's light, then removes the house's actors and followers.
+static inline void resetHouse(char* self) {
+    u32 n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
+    s32 mode;
+    if (n == 0) mode = 0; else mode = n + 7;
+    fn_802D79E8(fn_802D6A9C(), mode, 16.0f, 0.0f, 1);
+    clearHouseActors(self, 0x2a0, 0x26c);
+    clearHouseFollowers(self, 0x29c, 0x25c);
+}
 extern "C" s32 fn_801F78F4(void*, u32, s32);
 extern "C" u16 fn_80226850(void*, s32);
 extern "C" void* fn_8020D58C(void);
@@ -533,6 +542,7 @@ static inline void restoreHouseGrid(char* self) {
 }
 
 extern "C" void fn_802961AC(void* p) {
+    s32 mode;
     char* self = (char*)p;
     char* other;
     s32 i;
@@ -544,7 +554,6 @@ extern "C" void fn_802961AC(void* p) {
     s32 id;
     s32 j;
     u32 n;
-    s32 mode;
 
     id = fn_801F2718(self, 0x534C5233);
     if (id < 0) {
