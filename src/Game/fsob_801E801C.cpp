@@ -64,11 +64,6 @@ default: {
 }}
 outX=x;outY=y;
 }
-static inline s16 fsobAngle(const f32 dx, const f32 dy) {
-    f32 angle = JMath::atanTable_.atan2_(dx, dy);
-    angle *= 10430.4f;
-    return (s16)angle;
-}
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 
