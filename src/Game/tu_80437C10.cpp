@@ -61,30 +61,29 @@ static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 
 #pragma opt_lifetimes on
 extern "C" void fn_80437C10(u8* self) {
     for (int i = 0; i < 4; i++) {
-        u8* cfg = lbl_80529DEC + i * 12;
-        if ((bool)(lbl_80529DEC[0x236] & (u8)(1 << i))) {
+        u8 mask = 1 << i;
+        u32 active = isMarkerOn(mask);
+        if (active != 0U) {
             TlwpDrawParam rec;
             f32 mtx[3][4];
             rec.color = 2;
             rec.palette = 2;
             rec.f2d = 1;
-            tlwpRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, *(f32*)(lbl_8050DB0C + 0x30));
-            mtx[0][3] = lbl_80543C08;
-            mtx[1][3] = lbl_80543C08;
-            mtx[2][3] = lbl_80543C08;
+            f32 scale = *(f32*)(lbl_8050DB0C + 0x30);
+            markerRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, scale);
             rec.c = mtx;
             if (self[0x240 + i] == 0) {
                 void* res = fn_804030C4('TIMG', lbl_804B16C0[i]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = cfg + 0x1c4;
+                void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             } else if (self[0x240 + i] == 1) {
                 void* res = fn_804030C4('TIMG', lbl_804B16D0[i]);
                 s32 room = *(s32*)(self + 4);
-                void* pos = cfg + 0x1c4;
+                void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             }
-            lbl_80529DEC[0x236] &= ~(u8)(1 << i);
+            lbl_80529DEC[0x236] &= ~mask;
         } else {
             self[0x240 + i] = 0xff;
         }
