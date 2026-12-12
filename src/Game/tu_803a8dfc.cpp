@@ -2716,100 +2716,74 @@ extern "C" void fn_803B0FD4(Menu_Intro* p) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_803B14F8(void* this_) {
-    Menu_Intro* p = (Menu_Intro*)this_;
-    s32 k;
-    const u64* fadeTag;
-    char* row;
-    u64 (*tags3)[3];
-    TagPair* tags2;
-    s32 total;
-    s32 b2;
-    s32 c2;
+extern "C" void fn_803B14F8(Menu_Intro* p) {
+    s32 end;
+    s32 firstSq;
+    s32 secondSq;
     s32 done;
-    s32 b;
-    s32 a;
-    s32 d;
-    s32 i;
-    s32 c;
-    f32 x;
-    f32 ratio;
-    f32 span;
-    a = *(s16*)(lbl_8050DB0C + 0x256);
-    b = *(s16*)(lbl_8050DB0C + 0x252);
-    c = *(s16*)(lbl_8050DB0C + 0x254);
-    b2 = b * b;
-    tags3 = (u64 (*)[3])lbl_80476270;
-    tags2 = lbl_804762D0;
-    span = lbl_80543428 + (f32)a;
-    c2 = c * c;
-    d = *(s16*)(lbl_8050DB0C + 0x258);
-    row = (char*)p;
-    total = b + c;
+    s32 first;
+    s32 dist;
+    s32 period;
+    dist = *(s16*)(lbl_8050DB0C + 0x256);
+    first = *(s16*)(lbl_8050DB0C + 0x252);
+    s32 second = *(s16*)(lbl_8050DB0C + 0x254);
+    period = *(s16*)(lbl_8050DB0C + 0x258);
+    firstSq = first * first;
+    secondSq = second * second;
+    end = first + second;
+    f32 span = lbl_80543428 + (f32)dist;
     done = 0;
-    i = 0;
-    while (i < p->count) {
-        if (p->selected[i] == 0xff && (u8)fn_80388EEC(i)) {
-            (*(s16*)(row + 0x460)) = 0;
-            x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-            p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420);
+    for (s32 i = 0; i < p->count; i++) {
+        if (p->selected[i] == 0xff && (u8)fn_80388EEC(i) != 0) {
+            p->m460[i] = 0;
+            f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+            p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
             p->selected[i] = fn_803A8DFC(p, i);
             fn_80458880(lbl_8053AF80, 0xb, -1);
         }
         if (p->selected[i] != 0xff) {
-            if ((*(s16*)(row + 0x460)) < total) {
-                (*(s16*)(row + 0x460))++;
-                if ((*(s16*)(row + 0x460)) <= b) {
-                    s32 t = (*(s16*)(row + 0x460));
-                    ratio = (f32)(t * t) / (f32)b2;
-                    x = p->screens[p->cur]->search(tags2->tag[1])->getBounds()->i.x;
-                    f32 offset = span * ratio;
-                    p->screens[p->cur]->search(tags2->tag[1])->move(x, (p->y424 - lbl_80543428) + offset);
-                    x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-                    offset = (f32)a * ratio;
-                    p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + offset);
-                    ratio = (f32)(*(s16*)(row + 0x460)) / (f32)b;
-                    if (p->cur < 2) {
-                        fadeTag = tags2->tag;
-                        for (k = 0; k < 2; k++, fadeTag++) {
-                            p->screens[p->cur]->search(*fadeTag)->setAlpha((u8)(p->alpha[k] * ratio));
-                        }
-                    }
-                } else if ((*(s16*)(row + 0x460)) <= total) {
-                    s32 t = total - (*(s16*)(row + 0x460));
-                    ratio = (f32)a * ((f32)(t * t) / (f32)c2);
-                    x = p->screens[p->cur]->search(tags2->tag[1])->getBounds()->i.x;
-                    p->screens[p->cur]->search(tags2->tag[1])->move(x, p->y424 + ratio);
-                    x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-                    p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + ratio);
+            if (p->m460[i] < end) {
+                p->m460[i]++;
+                if (p->m460[i] <= first) {
+                    s32 t = p->m460[i];
+                    f32 a = (f32)(t*t) / (f32)firstSq;
+                    f32 x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, (p->y424 - lbl_80543428) + span*a);
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + (f32)dist*a);
+                    a = (f32)p->m460[i] / (f32)first;
+                    IntroAppear(p, sIntroOkTags[i], a);
+                } else if (p->m460[i] <= end) {
+                    s32 t = end - p->m460[i];
+                    f32 off = (f32)dist * ((f32)(t*t) / (f32)secondSq);
+                    f32 x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, p->y424 + off);
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
-            if ((*(s16*)(row + 0x460)) == total) done++;
+            if (p->m460[i] == end) done++;
         } else {
-            if ((*(s16*)(row + 0x460)) < d) (*(s16*)(row + 0x460))++;
-            else (*(s16*)(row + 0x460)) = 0;
-            f32 rate = lbl_80543430 / (f32)d;
-            s16 angle = (s16)(rate * (f32)(*(s16*)(row + 0x460)));
-            ratio = lbl_8054342C * JMath::sincosTable_.sinShort(angle);
-            x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-            p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + ratio);
+            if (p->m460[i] < period) p->m460[i]++;
+            else p->m460[i] = 0;
+            f32 step = lbl_80543430/(f32)period;
+            f32 elapsed = p->m460[i];
+            f32 off = lbl_8054342C * JMASinShort((s16)(step*elapsed));
+            f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+            p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
         }
-        row += 2;
-        tags3++;
-        tags2++;
-        i++;
     }
     if (done == p->count) {
         p->timer = 0;
-        for (s32 j = 0; j < p->count; j++) {
-            p->ready[j] = 0xff;
-            p->m460[j] = 0;
+        for (s32 i = 0; i < p->count; i++) {
+            p->ready[i] = 0xff;
+            p->m460[i] = 0;
         }
         p->m4c1 = 4;
     }
 }
+#pragma opt_lifetimes reset
 
-#pragma fp_contract off
 extern "C" void fn_803B1B60(Menu_Intro* p) {
     s32 start1;
     s32 start2;
