@@ -448,8 +448,8 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& out
 }
 
 #pragma gen_fsel on
-static inline f32 fsobClampPositive(f32 value, f32 zero) {
-    return value >= 0.0f ? value : zero;
+static inline f32 fsobClampPositive(f32 value) {
+    return value >= 0.0f ? value : 0.0f;
 }
 #pragma gen_fsel off
 
