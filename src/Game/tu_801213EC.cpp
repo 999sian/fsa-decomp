@@ -601,73 +601,21 @@ static inline s32 FindActivePlayerSlot(s32 slot) {
 }
 
 extern "C" void fn_80122148(u8* self) {
-    s32 idx;
-    s32 i;
-    s32 slot;
-    s32 player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    if (idx < 0) {
+    if (CompanionPlayerIndex(self) < 0) {
         return;
     }
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    if (!PlayerIsHidden(idx)) {
-        player = *(s32*)(self + 0x344);
-        if (player < 0 || player >= 4) {
-            idx = -1;
-        } else {
-            idx = fn_8022EA0C(player);
-        }
-        if (!fn_8023BCD4(idx)) {
-            goto hidden;
-        } else {
-            self[0x11d] = 1;
-        }
-    } else {
-hidden:
+    if (PlayerIsHidden(CompanionPlayerIndex(self)) || !fn_8023BCD4(CompanionPlayerIndex(self))) {
         self[0x11d] = 0;
+    } else {
+        self[0x11d] = 1;
     }
     self[0x331] = 0;
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
+    GameLowVec pos = *fn_8023E724(CompanionPlayerIndex(self));
+    s32 k = FindActivePlayerSlot(CompanionPlayerIndex(self));
+    if (k >= 0 && k != CompanionPlayerIndex(self)) {
+        pos.z = fn_8023E724(k)->z;
     }
-    GameLowVec pos = *fn_8023E724(idx);
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    s32 k = FindActivePlayerSlot(idx);
-    if (k >= 0) {
-        player = *(s32*)(self + 0x344);
-        if (player < 0 || player >= 4) {
-            idx = -1;
-        } else {
-            idx = fn_8022EA0C(player);
-        }
-        if (k != idx) {
-            pos.z = fn_8023E724(k)->z;
-        }
-    }
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    *(s32*)(self + 0x98) = fn_80230CFC(idx);
+    *(s32*)(self + 0x98) = fn_80230CFC(CompanionPlayerIndex(self));
     switch (*(s32*)(self + 0x98)) {
     case 0:
         pos.x -= lbl_8053C9BC;
@@ -683,21 +631,7 @@ hidden:
         break;
     }
     *(f32*)(self + 0x37c) = lbl_8053C9C4;
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    s32 slot3 = idx;
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    s32 n = fn_8023E10C(idx);
-    if (fn_8023DE58(slot3) == n) {
+    if (fn_8023DE58(CompanionPlayerIndex(self)) == fn_8023E10C(CompanionPlayerIndex(self))) {
         *(f32*)(self + 0xc) = pos.x;
         *(f32*)(self + 0x10) = pos.y;
         *(f32*)(self + 0x14) = pos.z;
@@ -705,13 +639,7 @@ hidden:
         fn_801CD950((f32*)(self + 0xc), pos.x, 2.0f);
         fn_801CD950((f32*)(self + 0x10), pos.y, 2.0f);
     }
-    player = *(s32*)(self + 0x344);
-    if (player < 0 || player >= 4) {
-        idx = -1;
-    } else {
-        idx = fn_8022EA0C(player);
-    }
-    n = fn_80230CFC(idx);
+    s32 n = fn_80230CFC(CompanionPlayerIndex(self));
     if (n < 0) {
         return;
     }
