@@ -1957,7 +1957,7 @@ extern "C" void fn_804408F0(JGeometry::TVec3<f32>* self) {
 extern "C" void* fn_80440928(f32 a, f32 b) { return ((void* (*)(void*, f32, f32))fn_8043DF8C)(lbl_8053AED0, a, b); }
 
 #pragma opt_strength_reduction off
-extern "C" void fn_8044094C(void) {
+extern "C" void __sinit_tu_8043A0E8_cpp(void) {
     u8* p = lbl_804B1810;
     u8* base = lbl_8052C5D8;
     *(FsaBlock48*)(p + 0xc0) = *(FsaBlock48*)(p + 0x90);
