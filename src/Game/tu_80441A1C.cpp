@@ -20,7 +20,7 @@ struct Menu80441A1C {
 };
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
-static inline void capPaneFrame(PaneState* pane, s16 limit) {
+static inline void capPaneFrame(PaneState* pane, s32 limit) {
     if (pane->alphaFrame > limit) pane->alphaFrame = limit;
 }
 
@@ -184,39 +184,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
     if (f == 1) {
         if (fn_8030A258(lbl_8053AD30, fn_8030AAF4(menu->player))) {
-            PaneState* p8;
-            s16* tbl;
-            s16 frame;
-            s16 limit;
-            p8 = menu->alphaPane;
-            tbl = (s16*)lbl_8050DB0C;
-            frame = p8->alphaFrame;
-            limit = tbl[0x94 / 2];
-            if (frame > limit) {
-                p8->alphaFrame = limit;
-            }
-            if (menu->movePane->alphaFrame > ((s16*)lbl_8050DB0C)[0x92 / 2] + tbl[0x94 / 2]) {
-                menu->movePane->alphaFrame = ((s16*)lbl_8050DB0C)[0x92 / 2] + tbl[0x94 / 2];
-            }
-            menu->state = 0xb;
+            startLeave(menu);
         }
     } else if (f == 2) {
         if (fn_8030A388(lbl_8053AD30, fn_8030AAF4(menu->player))) {
-            PaneState* p8;
-            s16* tbl;
-            s16 frame;
-            s16 limit;
-            p8 = menu->alphaPane;
-            tbl = (s16*)lbl_8050DB0C;
-            frame = p8->alphaFrame;
-            limit = tbl[0x94 / 2];
-            if (frame > limit) {
-                p8->alphaFrame = limit;
-            }
-            if (menu->movePane->alphaFrame > ((s16*)lbl_8050DB0C)[0x92 / 2] + tbl[0x94 / 2]) {
-                menu->movePane->alphaFrame = ((s16*)lbl_8050DB0C)[0x92 / 2] + tbl[0x94 / 2];
-            }
-            menu->state = 0xb;
+            startLeave(menu);
         }
     }
     switch (menu->state) {
@@ -227,11 +199,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
                 break;
             }
         }
-        (menu->timer)++;
-        s16* tbl = (s16*)lbl_8050DB0C;
-        if (menu->alphaPane->alphaFrame < tbl[0x8c / 2] + 2) {
+        menu->timer++;
+        if (menu->alphaPane->alphaFrame < sAnimParams.appearFrames + 2) {
             menu->alphaPane->alphaFrame += 1;
-            f32 ratio = ((f32)(menu->alphaPane->alphaFrame * menu->alphaPane->alphaFrame) / (f32)((tbl[0x8c / 2] + 2) * (tbl[0x8c / 2] + 2)));
+            f32 ratio = ((f32)(menu->alphaPane->alphaFrame * menu->alphaPane->alphaFrame) /
+                         (f32)((sAnimParams.appearFrames + 2) * (sAnimParams.appearFrames + 2)));
             J2DPane* obj = menu->alphaPane->pane;
             obj->setAlpha(ratio * (f32)menu->alphaPane->alpha);
         }
@@ -242,12 +214,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 2: {
-        (menu->timer)++;
-        s16* tbl = (s16*)lbl_8050DB0C;
-        s32 t = tbl[0x8c / 2] + 2;
+        menu->timer++;
+        s32 t = sAnimParams.appearFrames + 2;
         if (menu->movePane->alphaFrame < t) {
             menu->movePane->alphaFrame += 1;
-            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)tbl[0x90 / 2]) + -480.0f);
+            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 3;
@@ -255,16 +226,12 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 3: {
-        (menu->timer)++;
-        s16* tbl = (s16*)lbl_8050DB0C;
-        s32 t = 2;
-        t += tbl[0x8c / 2];
-        t += tbl[0x8e / 2];
+        menu->timer++;
+        s32 t = sAnimParams.appearFrames + sAnimParams.slideFrames + 2;
         if (menu->movePane->alphaFrame < t) {
             menu->movePane->alphaFrame += 1;
             s32 d = t - menu->movePane->alphaFrame;
-            s32 g8e = tbl[0x8e / 2];
-            fn_80402E08(menu->movePane, 0.0f, (f32)tbl[0x90 / 2] * ((f32)(d * d) / (f32)(g8e * g8e)));
+            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 4;
@@ -326,22 +293,21 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         break;
     }
     case 11: {
-        s16* tbl = (s16*)lbl_8050DB0C;
-        s32 sum = tbl[0x92 / 2] + tbl[0x94 / 2];
+        s32 sum = sAnimParams.leaveFrames + sAnimParams.fadeFrames;
         if (menu->alphaPane->alphaFrame > 0 && menu->alphaPane->alphaFrame >= menu->movePane->alphaFrame) {
             menu->alphaPane->alphaFrame -= 1;
-            f32 ratio = ((f32)(menu->alphaPane->alphaFrame * menu->alphaPane->alphaFrame) / (f32)(tbl[0x94 / 2] * tbl[0x94 / 2]));
+            f32 ratio = ((f32)(menu->alphaPane->alphaFrame * menu->alphaPane->alphaFrame) / (f32)(sAnimParams.fadeFrames * sAnimParams.fadeFrames));
             J2DPane* obj = menu->alphaPane->pane;
             obj->setAlpha(ratio * (f32)menu->alphaPane->alpha);
         }
         if ((s16)menu->movePane->alphaFrame > 0) {
             menu->movePane->alphaFrame -= 1;
         }
-        if (menu->movePane->alphaFrame > tbl[0x94 / 2]) {
+        if (menu->movePane->alphaFrame > sAnimParams.fadeFrames) {
             s32 d = sum - menu->movePane->alphaFrame;
-            fn_80402E08(menu->movePane, 0.0f, (f32)((s16*)lbl_8050DB0C)[0x90 / 2] * ((f32)(d * d) / (f32)(tbl[0x92 / 2] * tbl[0x92 / 2])));
+            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.leaveFrames * sAnimParams.leaveFrames)));
         } else if (menu->movePane->alphaFrame > 0) {
-            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(tbl[0x94 / 2] * tbl[0x94 / 2])) * (480.0f + (f32)((s16*)lbl_8050DB0C)[0x90 / 2]) + -480.0f);
+            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(sAnimParams.fadeFrames * sAnimParams.fadeFrames)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         } else {
             fn_80402E08(menu->movePane, 0.0f, -480.0f);
         }
