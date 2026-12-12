@@ -114,10 +114,6 @@ static inline s32 PushDirFromPlayer(char* self) {
 }
 
 // Push direction from a player pulling the block (reversed), or -1.
-static inline s32 HouseContactMode(char* self, s32& room);
-static inline u8 HouseHitsRect(char* self, void* pos, s32& room, void*& handle);
-static inline s32 PushDirFromContact(char* self, JGeometry::TBox2f& box);
-static inline bool HouseInsideBounds(f32 x0, f32 y0, f32 x1, f32 y1, const JGeometry::TVec3f& pos);
 static inline s32 PushDirFromPull(char* self) {
     JGeometry::TBox2f box;
     box.i.x = *(f32*)(self + 0x80);
