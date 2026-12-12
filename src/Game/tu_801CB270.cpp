@@ -566,6 +566,15 @@ static inline bool boxContains(const JGeometry::TBox2<f32>& box, const JGeometry
     return inside;
 }
 
+static inline bool boxContainsXY(const JGeometry::TBox2<f32>& box, f32 x, f32 y)
+{
+    bool inside = false;
+    if (x >= box.i.x && y >= box.i.y && x < box.f.x && y < box.f.y) {
+        inside = true;
+    }
+    return inside;
+}
+
 static inline f32 absf(f32 x)
 {
     return __fabsf(x);
@@ -593,11 +602,11 @@ static inline f32 absTangent(s16 angle)
 extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::TVec2<f32>* pt, s16 ang, JGeometry::TVec2<f32>* out, f32 d)
 {
     typedef JGeometry::TVec2<f32> Vec2;
-    *out = *pt;
+    out->set(pt->x, pt->y);
     if (!boxContains(*box, *pt)) {
         return;
     }
-    if (__fabsf(JMath::sincosTable_.sinShort(ang)) <= *(f32*)__float_epsilon) {
+    if (absf(JMath::sincosTable_.sinShort(ang)) <= *(f32*)__float_epsilon) {
         if (JMath::sincosTable_.cosShort(ang) > lbl_8053EF7C) {
             out->y = box->f.y + d;
         } else {
@@ -605,7 +614,7 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         }
         return;
     }
-    if (__fabsf(JMath::sincosTable_.cosShort(ang)) <= *(f32*)__float_epsilon) {
+    if (absf(JMath::sincosTable_.cosShort(ang)) <= *(f32*)__float_epsilon) {
         if (JMath::sincosTable_.sinShort(ang) > lbl_8053EF7C) {
             out->x = box->f.x + d;
         } else {
@@ -613,70 +622,60 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         }
         return;
     }
-    if ((u16)ang <= 0x4000) {
-        Vec2 v = box->f - *pt;
-        u16 t = projectionAngle(v);
-        if ((u16)ang < t) {
-            f32 distance = __fabsf(box->f.y - pt->y);
-            f32 tangent = projectionTangent(ang);
-            out->x = pt->x + distance * tangent;
+    u16 uang = ang;
+    if (uang <= 0x4000) {
+        u16 t = vecAngle(box->f - *pt);
+        s16 a = ang;
+        if (uang < t) {
+            f32 distance = absf(box->f.y - pt->y);
+            out->x = pt->x + distance * absTangent(a);
             out->y = box->f.y;
         } else {
             out->x = box->f.x;
-            f32 distance = __fabsf(box->f.x - pt->x);
-            f32 tangent = projectionTangent(0x4000 - ang);
-            out->y = pt->y + distance * tangent;
+            f32 distance = absf(box->f.x - pt->x);
+            out->y = pt->y + distance * absTangent(0x4000 - a);
         }
-        out->x += d * JMath::sincosTable_.sinShort(ang);
-        out->y += d * JMath::sincosTable_.cosShort(ang);
-    } else if ((u16)ang >= 0x4000 && (u16)ang <= 0x8000) {
-        Vec2 v = Vec2(box->f.x, box->i.y) - *pt;
-        u16 t = projectionAngle(v);
-        s16 a = (s16)(0x8000 - (u16)ang);
-        if ((u32)(t - (u16)ang) >> 31) {
-            f32 distance = __fabsf(pt->y - box->i.y);
-            f32 tangent = projectionTangent(a);
-            out->x = pt->x + distance * tangent;
+        out->x += d * JMath::sincosTable_.sinShort(a);
+        out->y += d * JMath::sincosTable_.cosShort(a);
+    } else if (uang >= 0x4000 && uang <= 0x8000) {
+        u16 t = vecAngle(Vec2(box->f.x, box->i.y) - *pt);
+        ang = (s16)(0x8000 - uang);
+        if ((u32)(t - uang) >> 31) {
+            f32 distance = absf(pt->y - box->i.y);
+            out->x = pt->x + distance * absTangent(ang);
             out->y = box->i.y;
         } else {
             out->x = box->f.x;
-            f32 distance = __fabsf(box->f.x - pt->x);
-            f32 tangent = projectionTangent(0x4000 - a);
-            out->y = pt->y - distance * tangent;
+            f32 distance = absf(box->f.x - pt->x);
+            out->y = pt->y - distance * absTangent(0x4000 - ang);
         }
-        out->x += d * JMath::sincosTable_.sinShort(a);
-        out->y -= d * JMath::sincosTable_.cosShort(a);
-    } else if ((u16)ang >= 0x8000 && (u16)ang <= 0xc000) {
-        Vec2 v = box->i - *pt;
-        u16 t = projectionAngle(v);
-        s16 a = (s16)((u16)ang - 0x8000);
-        if ((u32)((u16)ang - t) >> 31) {
-            f32 distance = __fabsf(pt->y - box->i.y);
-            f32 tangent = projectionTangent(a);
-            out->x = pt->x - distance * tangent;
+        out->x += d * JMath::sincosTable_.sinShort(ang);
+        out->y -= d * JMath::sincosTable_.cosShort(ang);
+    } else if (uang >= 0x8000 && uang <= 0xc000) {
+        u16 t = vecAngle(box->i - *pt);
+        s16 a = (s16)(uang - 0x8000);
+        if ((u32)(uang - t) >> 31) {
+            f32 distance = absf(pt->y - box->i.y);
+            out->x = pt->x - distance * absTangent(a);
             out->y = box->i.y;
         } else {
             out->x = box->i.x;
-            f32 distance = __fabsf(pt->x - box->i.x);
-            f32 tangent = projectionTangent(0x4000 - a);
-            out->y = pt->y - distance * tangent;
+            f32 distance = absf(pt->x - box->i.x);
+            out->y = pt->y - distance * absTangent(0x4000 - a);
         }
         out->x -= d * JMath::sincosTable_.sinShort(a);
         out->y -= d * JMath::sincosTable_.cosShort(a);
     } else {
-        Vec2 v = Vec2(box->i.x, box->f.y) - *pt;
-        u16 t = projectionAngle(v);
-        s16 a = (s16)(0x10000 - (u16)ang);
-        if ((u32)(t - (u16)ang) >> 31) {
-            f32 distance = __fabsf(box->f.y - pt->y);
-            f32 tangent = projectionTangent(a);
-            out->x = pt->x - distance * tangent;
+        u16 t = vecAngle(Vec2(box->i.x, box->f.y) - *pt);
+        s16 a = (s16)(0x10000 - uang);
+        if ((u32)(t - uang) >> 31) {
+            f32 distance = absf(box->f.y - pt->y);
+            out->x = pt->x - distance * absTangent(a);
             out->y = box->f.y;
         } else {
             out->x = box->i.x;
-            f32 distance = __fabsf(pt->x - box->i.x);
-            f32 tangent = projectionTangent(0x4000 - a);
-            out->y = pt->y + distance * tangent;
+            f32 distance = absf(pt->x - box->i.x);
+            out->y = pt->y + distance * absTangent(0x4000 - a);
         }
         out->x -= d * JMath::sincosTable_.sinShort(a);
         out->y += d * JMath::sincosTable_.cosShort(a);
