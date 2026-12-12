@@ -869,6 +869,7 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     f32 y;
     f32 randY;
     f32 randZ;
+    f32 lift;
     f32 z;
     gz = lbl_8053AAF8;
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
@@ -876,10 +877,10 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     one = 1.0f;
     two = 2.0f;
     spread = 1.5f;
-    z = -0.5f;
+    lift = -0.5f;
     randZ = uz.f;
     randZ -= one;
-    z = z * randZ;
+    z = lift * randZ;
     gy = lbl_8053AAF8;
     gy->seed = gy->seed * 0x19660d + 0x3c6ef35f;
     uy.u = (gy->seed >> 9) | 0x3f800000;
