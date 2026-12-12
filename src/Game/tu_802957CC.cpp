@@ -392,14 +392,32 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
 
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
+// Warns the players inside the house this block leads to.
+static inline void houseWarnPlayers(char* self) {
+    s32 i;
+    s32 n;
+    for (i = 0; i < 4; i++) {
+        if (fn_8023F264(i) != 0 && fn_8022F514(i) == 0) {
+            n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
+            n = n == 0 ? 0 : n + 7;
+            if (n == fn_8023DE58(i)) {
+                n = *(s32*)(self + 4);
+                if (fn_802317F0(i, n, fn_8023E724(i), self + 0xc, 0x1f) != 0) {
+                    *(self + (i + 0x2bc)) = 1;
+                } else {
+                    n = *(s32*)(self + 4);
+                    *(self + (i + 0x2bc)) = fn_802317F0(i, n, fn_8023E724(i), self + 0xc, 0x21);
+                }
+            }
+        }
+    }
+}
 extern "C" void fn_80295C40(void* p) {
-    int i;
+    s32 i;
     s32 n;
     char* pc;
-    char* q;
-    void* obj;
-    s32 k;
     s32 j;
+    char* q;
 
     for (i = 0; i < 4; i++) {
         if (fn_8023F264(i) != 0 && fn_8022F514(i) == 0) {
@@ -407,7 +425,7 @@ extern "C" void fn_80295C40(void* p) {
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
                 n = *(s32*)((char*)p + 4);
-                if (fn_802317F0(i, n, fn_8023E724(i), (char*)p + 0xc, 0x1f) != 0) {
+                if (fn_802317F0(i, n, fn_8023E724(i), (f32*)p + 3, 0x1f) != 0) {
                     *((char*)p + (i + 0x2bc)) = 1;
                 } else {
                     n = *(s32*)((char*)p + 4);
@@ -430,30 +448,22 @@ extern "C" void fn_80295C40(void* p) {
     fn_801F0E34(p, 0x30092, 0);
 
     q = (char*)p;
-    k = 2;
-    do {
-        obj = *(void**)(q + 0x2fc);
-        if (obj != 0) {
-            *(u32*)((char*)obj + 0xf4) |= 1;
-            *(s32*)((char*)obj + 0x24) = 1;
-            *(void**)(q + 0x2fc) = 0;
-        }
-        obj = *(void**)(q + 0x300);
-        if (obj != 0) {
-            *(u32*)((char*)obj + 0xf4) |= 1;
-            *(s32*)((char*)obj + 0x24) = 1;
-            *(void**)(q + 0x300) = 0;
+    for (s32 row = 0; row < 2; row++) {
+        for (s32 col = 0; col < 2; col++) {
+            JPABaseEmitter* emitter = *(JPABaseEmitter**)(q + 0x2fc + col * 4);
+            if (emitter != 0) {
+                emitter->becomeInvalidEmitter();
+                *(JPABaseEmitter**)(q + 0x2fc + col * 4) = 0;
+            }
         }
         q += 8;
-    } while (--k);
+    }
 
-    q = (char*)p;
-    for (j = 0; j < *(s32*)((char*)p + 0x2a4); j++) {
-        obj = fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
-        if (obj != 0) {
-            *(u8*)((char*)obj + 0x11c) = 0;
+    for (j = 0, q = (char*)p; j < *(s32*)((char*)p + 0x2a4); q += 4, j++) {
+        char* actor = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x27c));
+        if (actor != 0) {
+            *(u8*)(actor + 0x11c) = 0;
         }
-        q += 4;
     }
 
     *(u8*)((char*)p + 0x2bb) = 1;
