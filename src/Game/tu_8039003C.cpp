@@ -156,41 +156,28 @@ static inline void* getRes(u32 type, const char* name) {
     return ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(type, name);
 }
 
-extern "C" void* __ct__13Menu_8039027CFv(MenuManager* this_) {
-    MenuManager* self = this_;
-    self->vtable = __vt__13Menu_8039027C;
+Menu_8039027C::Menu_8039027C() {
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-    lbl_8053AD80 = (u8*)self;
-    self->standard = 0;
-    self->handheld = 0;
+    lbl_8053AD80 = (u8*)this;
+    standard = 0;
+    handheld = 0;
     fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         fn_802FF798(*(void**)(lbl_8053AB10 + 0x20));
-        void* res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, "gb_ch_obj_base_sch.szs");
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, "gb_ch_obj_tr_schE.szs");
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, "cu_cl_obj_base_scl.szs");
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, "player_sch.szs");
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, "cu_cl_obj_base_scl.szs");
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 2, 0, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434820, "gals_sch.szs");
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0);
-        res = ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x53434c20, "cu_cl_obj_base_scl.szs");
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), res, 0, 3, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
         *((u8*)*(void**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
     if (lbl_8053AAF8[0x7f] != 0) {
-        void* p = __nw__FUl(0x66c);
-        if (p != 0) __ct__13Menu_804122F4Fv(p);
-        self->standard = p;
+        standard = new Menu_804122F4();
     } else {
-        void* p = __nw__FUl(0x154);
-        if (p != 0) __ct__13Menu_8041787CFv(p);
-        self->handheld = p;
+        handheld = new Menu_8041787C();
     }
     if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
         fn_80458FF0(lbl_8053AF80, 0x100001a, 1, 0);
@@ -203,7 +190,6 @@ extern "C" void* __ct__13Menu_8039027CFv(MenuManager* this_) {
     if (!fn_804580DC(*(void**)(lbl_80529DEC + 0xc), 3)) {
         fn_80458090(lbl_8053AF80);
     }
-    return this_;
 }
 void __sinit_tu_8039003C_cpp(void) {}
 
