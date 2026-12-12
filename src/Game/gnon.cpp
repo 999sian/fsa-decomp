@@ -465,8 +465,8 @@ extern "C" void fn_80192090(char* this_) {
         const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
         fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture shadow(tex, 0);
-        f32 offX = lbl_8053E284 * -(f32)shadow.getWidth();
-        f32 offY = lbl_8053E284 * -(f32)shadow.getHeight();
+        f32 offX = (1.0f / 2.0f) * -(f32)shadow.getWidth();
+        f32 offY = (1.0f / 2.0f) * -(f32)shadow.getHeight();
         if (*(s32*)(this_ + 0x28c) == 5) {
             m[0][3] = lbl_8053E278;
             m[1][3] = lbl_8053E278;
@@ -484,8 +484,8 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -1;
         JUTTexture body(tex, 0);
-        offX += lbl_8053E284 * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
-        offY += lbl_8053E284 * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
+        offX += (1.0f / 2.0f) * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+        offY += (1.0f / 2.0f) * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
         *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
         *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
@@ -517,8 +517,8 @@ extern "C" void fn_80192090(char* this_) {
     const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
     fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture head(tex, 0);
-    f32 offX = lbl_8053E284 * -(f32)head.getWidth();
-    f32 offY = lbl_8053E284 * -(f32)head.getHeight();
+    f32 offX = -(f32)head.getWidth() / 2;
+    f32 offY = -(f32)head.getHeight() / 2;
     if (*(s32*)(this_ + 0x28c) == 5) {
         m[0][3] = lbl_8053E278;
         m[1][3] = lbl_8053E278;
@@ -537,8 +537,8 @@ extern "C" void fn_80192090(char* this_) {
     rec.b1d = 5;
     rec.w30 = -1;
     JUTTexture body(tex, 0);
-    offX += lbl_8053E284 * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
-    offY += lbl_8053E284 * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
+    offX += (f32)body.getWidth() / 2 + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+    offY += (f32)body.getHeight() / 2 + sYariOffset[*(s32*)(this_ + 0x28c)][1];
     *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
@@ -571,12 +571,21 @@ extern "C" void* fn_80196834(char* this_, s16 freeFlag) {
     return this_;
 }
 
+// The random generator at +0xb4 of the game object, 0.0 to 1.0.
+struct GnonRandom {
+    u32 seed;
+    f32 get() {
+        union { f32 f; u32 s; } out;
+        seed = seed * 0x19660d + 0x3c6ef35f;
+        out.s = (seed >> 9) | 0x3f800000;
+        return out.f - 1.0f;
+    }
+};
+
 extern u8 lbl_8053AB91;
 extern u8 lbl_8053AB90;
 extern u32 lbl_80539FE8;
 extern "C" void fn_801968C8(char* p) {
-    GnonShared* shared = (GnonShared*)lbl_804C1BC0;
-    u8* tables = (u8*)shared;
     for (int i = 0; i < 10; i++) *(s32*)(p + 0x25c + i * 4) = 0;
     for (int j = 0; j < 10; j++) *(s32*)(p + 0x234 + j * 4) = 0;
     *(s32*)(p + 0x318) = -1;
@@ -610,23 +619,17 @@ extern "C" void fn_801968C8(char* p) {
     *(f32*)(p + 0x2b0) = 255.0f;
     p[0x2a5] = 0;
     *(s16*)(p + 0x2b6) = (s32)(65536.0f * ((JMath::TRandom_fast_*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1());
-    *(GnonVec*)(p + 0x2dc) = *(GnonVec*)(p + 0xc);
-    *(GnonVec*)(p + 0x2e8) = *(GnonVec*)(p + 0xc);
-    *(f32*)(p + 0x54) = 1.0f;
-    *(f32*)(p + 0x58) = 1.0f;
-    *(f32*)(p + 0x5c) = 1.0f;
-    *(f32*)(p + 0x2d0) = 1.0f;
-    *(f32*)(p + 0x2d4) = 1.0f;
-    *(f32*)(p + 0x2d8) = 1.0f;
+    fn_80196D70((f32*)(p + 0x2dc), (f32*)(p + 0xc));
+    fn_80196D70((f32*)(p + 0x2e8), (f32*)(p + 0xc));
+    fn_80196D60((f32*)(p + 0x54), 1.0f, 1.0f, 1.0f);
+    fn_80196D60((f32*)(p + 0x2d0), 1.0f, 1.0f, 1.0f);
     *(f32*)(p + 0x2f4) = 0.0f;
     *(s32*)(p + 0x300) = 0;
     *(s32*)(p + 0x2fc) = -1;
     *(u16*)(p + 0x304) = 0;
-    *(s32*)(p + 0x328) = 0;
-    *(s32*)(p + 0x32c) = 0;
-    *(s32*)(p + 0x330) = 0;
-    *(s32*)(p + 0x334) = 0;
-    *(s32*)(p + 0x338) = 0;
+    for (int i = 0; i < 5; i++) {
+        ((Handles_gnon*)p)->h[i] = 0;
+    }
     p[0x2a4] = 0;
     p[0x2a6] = 1;
     *(s32*)(p + 0x118) = 2;
@@ -634,9 +637,10 @@ extern "C" void fn_801968C8(char* p) {
         *(u32*)(p + 0xb0) = 0xa040004;
         lbl_8053AB91 = 0;
         lbl_80539FE8 = *(u32*)(p + 4);
-        GnonVec* dst = (GnonVec*)(tables + 0x40);
-        for (s32 i = 0; i < 4; ++i, ++dst) {
-            if (fn_8023F264(i)) *dst = *(GnonVec*)fn_8023E724(i);
+        for (s32 i = 0; i < 4; i++) {
+            if (fn_8023F264(i)) {
+                fn_80196D70(&sPlayerPositions[i].x, (f32*)fn_8023E724(i));
+            }
         }
         lbl_8053AB90 = 0;
         *(f32*)(p + 0x60) = -48.0f;
@@ -674,11 +678,9 @@ extern "C" void fn_801968C8(char* p) {
     }
     if (*(u32*)(p + 0x90) == 1 || (u32)(*(u32*)(p + 0x90) - 2) <= 1 || *(u32*)(p + 0x90) == 4) {
         *(s32*)(p + 0x25c) = *(u32*)(p + 0x90) - 1;
-        u32* rooms = shared->rooms;
-        GnonVec* positions = shared->positions;
-        rooms[*(s32*)(p + 0x25c)] = *(u32*)(p + 4);
-        fn_80196D70((f32*)&positions[*(s32*)(p + 0x25c)], (f32*)(p + 0xc));
-        positions[*(s32*)(p + 0x25c)].y += 48.0f;
+        sPlayerRooms[*(s32*)(p + 0x25c)] = *(u32*)(p + 4);
+        fn_80196D70(&sPlayerTargets[*(s32*)(p + 0x25c)].x, (f32*)(p + 0xc));
+        sPlayerTargets[*(s32*)(p + 0x25c)].y += 48.0f;
         *(s32*)(p + 0x230) = 40;
     }
     if (*(u32*)(p + 0x90) == 31) {
