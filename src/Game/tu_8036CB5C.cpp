@@ -109,15 +109,19 @@ struct Psw2Group {
     s32 ids[3]; // 0x234
 };
 struct Psw2 : Actor {
-    char* getMember(int i) { return (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]); }
+    void activateGroup() {
+        for (s32 i = 0; i < 3; i++) {
+            char* member = (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]);
+            *(u8*)(member + 0x250) = 1;
+        }
+    }
     bool isGroupReady() {
         if ((field_90 >> 4) & 3) return false;
-        for (int i = 0; i < 3; i++) {
-            if (*(f32*)(getMember(i) + 0x254) < 8.0f) return false;
+        for (s32 i = 0; i < 3; i++) {
+            char* member = (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]);
+            if (*(f32*)(member + 0x254) < 8.0f) return false;
         }
-        for (int i = 0; i < 3; i++) {
-            *(u8*)(getMember(i) + 0x250) = 1;
-        }
+        activateGroup();
         return true;
     }
 };
