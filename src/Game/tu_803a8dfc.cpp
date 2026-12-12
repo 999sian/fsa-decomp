@@ -7,6 +7,7 @@
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "JSystem/JUtility/JUTVideo.h"
 #include "Game/ItemBase.h"
 
 // Pane names of the intro menu (lbl_80476208, lbl_80476270, lbl_804762D0).
@@ -4548,14 +4549,10 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
         s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
         pos = p->bars[i]->getBounds()->i.x;
-        f32 cx = p->barRoot->getBounds()->i.x;
-        cx += pos;
-        p->barPos[i].x = IntroToScreen(cx + width / 2.0f, 256.0f, texW);
+        p->barPos[i].x = 256.0f * (pos + p->barRoot->getBounds()->i.x + width / 2.0f) / (f32)texW;
         s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
         pos = p->bars[i]->getBounds()->f.y;
-        f32 cy = p->barRoot->getBounds()->i.y;
-        cy += pos;
-        p->barPos[i].y = IntroToScreen(cy - 526.0f - 18.0f, 192.0f, texH);
+        p->barPos[i].y = 192.0f * (pos + p->barRoot->getBounds()->i.y - 526.0f - 18.0f) / (f32)texH;
         p->barPos[i].z = 0.0f;
     }
     fn_803B2FB0((Menu_803B2FB0*)p);
