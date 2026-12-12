@@ -156,6 +156,14 @@ extern f32 lbl_8053C6EC;
 extern f32 lbl_8053C6F0;
 extern "C" f32 __fsels(f32, f32, f32);
 
+static inline f32 DMGF_DistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy;
+}
+
 static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= lbl_8053C6E4) {
@@ -193,13 +201,13 @@ extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= 100.0f) {
-        f32 distX = a->x - *(f32*)(p + 0xc);
-        f32 distY = a->y - *(f32*)(p + 0x10);
-        f32 dxx = distX * distX;
-        f32 dyy = distY * distY;
+        f32 x = *(f32*)(p + 0xc);
+        f32 y = *(f32*)(p + 0x10);
+        f32 dx = a->x - x;
+        f32 dy = a->y - y;
+        f32 dxx = dx * dx;
+        f32 dyy = dy * dy;
         if (dxx + dyy <= 400.0f) {
-            f32 dx = a->x - *(f32*)(p + 0xc);
-            f32 dy = a->y - *(f32*)(p + 0x10);
             f32 c = JMath::sincosTable_.mTable[2000].second;
             f32 s = JMath::sincosTable_.mTable[2000].first;
             JGeometry::TVec2<f32> dir(dx * c - dy * s, dx * s + dy * c);
@@ -211,8 +219,8 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
                 dir.normalize();
                 dir.scale(len);
             }
-            f32 x = dir.x;
-            f32 y = dir.y;
+            x = dir.x;
+            y = dir.y;
             x += *(f32*)(p + 0xc);
             y += *(f32*)(p + 0x10);
             JGeometry::TVec3<f32> pos(x, y, a->z);
