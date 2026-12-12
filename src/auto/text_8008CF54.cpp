@@ -243,6 +243,11 @@ extern "C" void fn_8008D424(int param_1)
     }
 }
 
+static inline s8 getPadError(PADStatus* status, int port) {
+    status += port;
+    return status->err;
+}
+
 extern "C" void fn_8008D4CC(int param_1, int param_2, s64 param_3)
 {
     if (param_3 >= *(s64*)&lbl_8053A948) {
@@ -255,92 +260,52 @@ extern "C" void fn_8008D4CC(int param_1, int param_2, s64 param_3)
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_8008D538(void* this_) {
-    u8* __restrict p = (u8*)this_;
-    if (*(s16*)(p + 0x7c) != -1) {
-        if (*(s16*)(p + 0x7c) >= 0 && *(s16*)(p + 0x7c) < 4) {
-            u8* __restrict a = (u8*)lbl_8052EA58 + *(s16*)(p + 0x7c) * 0x30;
-            u8* __restrict b = (u8*)lbl_8052EB18;
-            u8* __restrict c = (u8*)lbl_8052EB58;
-            u8* __restrict d = (u8*)lbl_8052EA28;
-            *(u32*)(p + 0x18) = *(u32*)(a + 0x0);
-            *(u32*)(p + 0x1c) = *(u32*)(a + 0x4);
-            *(u32*)(p + 0x20) = *(u32*)(a + 0x8);
-            p[0x24] = a[0xc];
-            p[0x25] = a[0xd];
-            p[0x26] = a[0xe];
-            p[0x27] = a[0xf];
-            *(f32*)(p + 0x28) = *(f32*)(a + 0x10);
-            *(f32*)(p + 0x2c) = *(f32*)(a + 0x14);
-            *(u32*)(p + 0x30) = *(u32*)(a + 0x18);
-            *(u32*)(p + 0x34) = *(u32*)(a + 0x1c);
-            *(u32*)(p + 0x38) = *(u32*)(a + 0x20);
-            *(u32*)(p + 0x3c) = *(u32*)(a + 0x24);
-            *(u32*)(p + 0x40) = *(u32*)(a + 0x28);
-            *(u32*)(p + 0x44) = *(u32*)(a + 0x2c);
-            b += *(s16*)(p + 0x7c) * 0x10;
-            *(f32*)(p + 0x48) = *(f32*)(b + 0x0);
-            *(f32*)(p + 0x4c) = *(f32*)(b + 0x4);
-            *(f32*)(p + 0x50) = *(f32*)(b + 0x8);
-            *(s16*)(p + 0x54) = *(s16*)(b + 0xc);
-            p[0x56] = b[0xe];
-            p[0x57] = b[0xf];
-            c += *(s16*)(p + 0x7c) * 0x10;
-            *(f32*)(p + 0x58) = *(f32*)(c + 0x0);
-            *(f32*)(p + 0x5c) = *(f32*)(c + 0x4);
-            *(f32*)(p + 0x60) = *(f32*)(c + 0x8);
-            *(s16*)(p + 0x64) = *(s16*)(c + 0xc);
-            p[0x66] = c[0xe];
-            p[0x67] = c[0xf];
-            d += *(s16*)(p + 0x7c) * 0xc;
-            p[0x7e] = d[0xa];
+    JUTGamePad* p = (JUTGamePad*)this_;
+    if (p->mPortNum != -1) {
+        if (p->mPortNum >= 0 && p->mPortNum < 4) {
+            JUTGamePad::CStick* mainStick = (JUTGamePad::CStick*)lbl_8052EB18;
+            PADStatus* status = (PADStatus*)lbl_8052EA28;
+            p->mButtons = ((JUTGamePad::CButton*)lbl_8052EA58)[p->mPortNum];
+            mainStick += p->mPortNum;
+            p->mMainStick = *mainStick;
+            p->mSubStick = ((JUTGamePad::CStick*)lbl_8052EB58)[p->mPortNum];
+            status += p->mPortNum;
+            p->mErrorStatus = status->err;
         }
-        if (p[0xa8] == 0 || lbl_80539DA8 != (*(u32*)(p + 0x18) & lbl_80539DAC)) {
-            p[0x98] = 0;
+        if (((u8*)p)[0xa8] == 0 || lbl_80539DA8 != (p->mButtons.mButton & lbl_80539DAC)) {
+            p->mButtonReset.mReset = false;
         } else if (lbl_8053A951 == 0) {
-            if (p[0x98] == 1) {
-                s64 elapsed = OSGetTime() - *(s64*)(p + 0xa0);
-                if (elapsed >= *(s64*)&lbl_8053A948) {
-                    void (*fn)(s32, u32) = (void (*)(s32, u32))lbl_8053A93C;
-                    lbl_8053A951 = 1;
-                    lbl_8053A954 = *(s16*)(p + 0x7c);
-                    if (fn != 0) {
-                        fn(*(s16*)(p + 0x7c), lbl_8053A940);
-                    }
-                }
+            if (p->mButtonReset.mReset == true) {
+                s64 held = OSGetTime() - p->mResetTime;
+                fn_8008D4CC((int)p, 0, held);
             } else {
-                p[0x98] = 1;
-                *(s64*)(p + 0xa0) = OSGetTime();
+                p->mButtonReset.mReset = true;
+                p->mResetTime = OSGetTime();
             }
         }
-        for (u32* node = (u32*)lbl_8052EB98[0]; node != 0; node = (u32*)node[3]) {
-            u8* obj = (u8*)node[0];
-            if (obj[0x10] != 0) {
-                s16 sVar2 = *(s16*)(p + 0x7c);
-                if ((int)sVar2 >= 0 && sVar2 < 4) {
-                    u32 uVar9 = *(u32*)(p + 0x18);
-                    if ((uVar9 & *(u32*)(obj + 0x18)) == *(u32*)(obj + 0x14)) {
-                        if (obj[sVar2 + 0x20] == 1) {
-                            s64 t = OSGetTime();
-                            fn_8008E530(node[0], *(s16*)(p + 0x7c), t - *(u32*)(obj + (sVar2 * 8 + 0x28) + 4));
-                        } else {
-                            obj[sVar2 + 0x20] = 1;
-                            obj = (u8*)node[0];
-                            *(s64*)(obj + (*(s16*)(p + 0x7c) * 8 + 0x28)) = OSGetTime();
-                        }
+        JSUListIterator<JUTGamePadLongPress> pad = ((JSUList<JUTGamePadLongPress>*)lbl_8052EB98)->getFirst();
+        for (; pad != ((JSUList<JUTGamePadLongPress>*)lbl_8052EB98)->getEnd(); ++pad) {
+            if (pad->isValid() && p->mPortNum >= 0 && p->mPortNum < 4) {
+                if ((p->mButtons.mButton & pad->getMaskPattern()) == pad->getPattern()) {
+                    if (pad->_20[p->mPortNum] == true) {
+                        s64 held = OSGetTime() - pad->mTimer[p->mPortNum];
+                        fn_8008E530((int)pad.getObject(), p->mPortNum, held);
                     } else {
-                        obj[sVar2 + 0x20] = 0;
+                        pad->_20[p->mPortNum] = true;
+                        pad->mTimer[p->mPortNum] = OSGetTime();
                     }
+                } else {
+                    pad->_20[p->mPortNum] = false;
                 }
             }
         }
-        if (*(s16*)(p + 0x7c) >= 0 && *(s16*)(p + 0x7c) < 4) {
-            fn_8008DFA0((u32*)(p + 0x68), *(s16*)(p + 0x7c));
+        if (p->mPortNum >= 0 && p->mPortNum < 4) {
+            fn_8008DFA0((u32*)&p->mRumble, p->mPortNum);
         }
     }
 }
-#pragma opt_propagation reset
 extern "C" void fn_8008D864(void)
 {
     if (lbl_8053A951 != 0) {
