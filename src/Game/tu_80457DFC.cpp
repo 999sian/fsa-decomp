@@ -1026,11 +1026,11 @@ struct FsaAudienceMtx : FsaAudienceBase {
     int mNumPlayers;
     FsaAudienceState mState[1];
 };
-struct FsaAudience : FsaAudienceMtx {
-    FsaAudience() {
-        *(void**)this = lbl_804954D8;
-        *(void**)this = lbl_804B2074;
-    }
+struct FsaAudience1 : FsaAudienceMtx {
+    FsaAudience1() { *(void**)this = lbl_804954D8; }
+};
+struct FsaAudience : FsaAudience1 {
+    FsaAudience() { *(void**)this = lbl_804B2074; }
 };
 class WaveController {
 public:
