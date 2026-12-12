@@ -16,7 +16,7 @@
 
 extern "C" void* lbl_804B2074[];
 extern "C" void* lbl_804954D8[];
-extern "C" void* lbl_804954F8[];
+extern "C" void* __vt__14FsaAudienceMtx[];
 extern "C" void* __vt__15FsaAudienceBase[];
 extern "C" void* lbl_80495450[];
 extern "C" void __dt__11JAIAudienceFv(void*, short);
@@ -1220,7 +1220,7 @@ extern "C" void** fn_8045A338(void** p, short del) {
         if (p != 0) {
             *p = lbl_804954D8;
             if (p != 0) {
-                *p = lbl_804954F8;
+                *p = __vt__14FsaAudienceMtx;
                 if (p != 0) {
                     *p = __vt__15FsaAudienceBase;
                     if (p != 0) {
