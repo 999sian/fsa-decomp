@@ -1589,9 +1589,10 @@ void Actor::v04() {
             if (id != (s32)fn_8023DE58(i)) {
                 continue;
             }
-            f32* p = (f32*)fn_8023E724(i);
+            const f32* p = (const f32*)fn_8023E724(i);
             JGeometry::TBox2<f32> box = rect;
-            if (box.intersect(JGeometry::TBox2<f32>(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]))) {
+            JGeometry::TBox2<f32> other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
+            if (box.intersect(other)) {
                 fn_802397B4((f32*)&rect, field_04, field_198);
                 return;
             }
@@ -1846,49 +1847,31 @@ extern "C" void v08__5ActorFv(Actor* a, void* p, f32 dx, f32 dy) {
  * hoisted above the call; and the mask is copied into a u32 before the test
  * so the zero-extension web is separate from the u8 mask itself. */
 
+static inline f32 getBoundsCenter(f32 min, f32 max) {
+    return lbl_8053F74C * (min - max) + max;
+}
+
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
-    f32 tmp[3];
-    f32 v[3];
-    f32 rect[4];
-    f32 out[2];
-    u32 id;
-    int i;
-    u8 mask = 0;
-    int j;
-    f32 vA = a->field_60 + a->field_0C.x;
-    f32 vD = a->field_6C + a->field_0C.y - a->field_0C.z;
-    f32 vC = a->field_68 + a->field_0C.x;
-    f32 vB = a->field_64 + a->field_0C.y - a->field_0C.z;
-    rect[0] = vA;
-    rect[1] = vB;
-    rect[2] = vC;
-    rect[3] = vD;
-    for (i = mask; i < 4; i++) {
-        if (i == c) continue;
-        id = a->field_04;
-        u8* mgr = (u8*)fn_802D6A9C();
-        if (mgr[id + 0x131df] == 0) {
-            f32 pz = ((f32*)fn_8023E724(i))[2];
-            if (__fabs(a->field_0C.z - pz) > lbl_8053F748) continue;
-        }
-        if (fn_8022E438(i, c)) continue;
-        if (fn_8022D75C(i)) continue;
-        if (fn_8023B190(i, rect, a->field_04) == 0) continue;
-        mask = (u8)(mask | (1 << i));
-    }
-    s32 m = (u8)mask;
-    if (m != 0) {
-        f32 y1 = a->field_6C + a->field_0C.y - a->field_0C.z;
+    u8 mask = fn_801F2740(a, c);
+    if (mask != 0) {
         f32 x0 = a->field_60 + a->field_0C.x;
-        f32 y0 = a->field_64 + a->field_0C.y - a->field_0C.z;
+        f32 y1 = a->field_6C + a->field_0C.y - a->field_0C.z;
         f32 x1 = a->field_68 + a->field_0C.x;
+        f32 y0 = a->field_64 + a->field_0C.y - a->field_0C.z;
         f32 cx = lbl_8053F74C * (x0 - x1) + x1;
         f32 cz = lbl_8053F74C * (y0 - y1) + y1;
-        for (j = 0; j < 4; j++) {
-            if ((m & (1 << j)) == 0) continue;
-            mask = 0;
-            if (fn_8023DE58(j) < 8 && (s32)a->field_04 == 8) mask = 1;
-            if (mask) {
+        for (s32 i = 0; i < 4; i++) {
+            if ((mask & (1 << i)) == 0) {
+                continue;
+            }
+            f32 tmp[3];
+            f32 v[3];
+            f32 out[2];
+            u8 ok = 0;
+            if (fn_8023DE58(i) < 8 && (s32)a->field_04 == 8) {
+                ok = 1;
+            }
+            if (ok) {
                 v[0] = cx;
                 v[1] = cz;
                 v[2] = lbl_8053F740;
@@ -1899,11 +1882,13 @@ extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
                 out[0] = cx;
                 out[1] = cz;
             }
-            if (b == -100) b = a->field_114;
-            fn_80238548(j, b, out, d);
+            if (b == -100) {
+                b = a->field_114;
+            }
+            fn_80238548(i, b, out, d);
         }
     }
-    return m;
+    return mask;
 }
 
 
@@ -1995,22 +1980,20 @@ f32 lbl_8053F740;
  * field_98's entry in the manager's trig table and - if that spot is outside
  * the manager's rect - resets the actor onto field_24. */
 extern "C" int fn_801F11B4(Actor* a) {
-    struct Local {
-        static inline void move(f32* p, s16 angle, f32 k) {
-            u32 idx = (u16)(angle - 0x8000) >> 5;
-            f32 dx = k * sincosTable___5JMath[idx].sin;
-            f32 dy = k * sincosTable___5JMath[idx].cos;
-            p[0] = p[0] + dx;
-            p[1] = p[1] + dy;
-        }
-    };
     int result = 0;
     if (a->field_88 - a->field_7C.y > 0.0f) {
         if (a->field_8C - a->field_7C.z > 0.0f) {
             if ((u8)a->v17((int)a->field_04, (f32*)&a->field_0C) != 0) {
                 a->field_0C.x = a->field_18.x;
                 a->field_0C.y = a->field_18.y;
-                Local::move(&a->field_0C.x, fn_801F6874(a->field_98), lbl_8053F7A4);
+                s16 angle = fn_801F6874(a->field_98);
+                u32 idx = (u16)(angle - 0x8000) >> 5;
+                f32 k = lbl_8053F7A4;
+                f32 dy = k * sincosTable___5JMath[idx].cos;
+                f32 dx = k * sincosTable___5JMath[idx].sin;
+                f32 x = dx + a->field_0C.x;
+                a->field_0C.x = x;
+                a->field_0C.y = a->field_0C.y + dy;
                 f32* rect = warpRect((s32)a->field_04);
                 bool inside = a->field_0C.x >= rect[0] && a->field_0C.y >= rect[1] &&
                                 a->field_0C.x < rect[2] && a->field_0C.y < rect[3];
