@@ -34,7 +34,8 @@ struct EzryMessageMgr {
 
 struct EzryStageRecord {
     u8 pad[0x73];
-    u8 flags;
+    u8 flags : 7;
+    u8 seen : 1;
     u8 pad74[0x54];
 };
 
