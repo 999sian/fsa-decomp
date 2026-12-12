@@ -164,9 +164,10 @@ public:
         strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search(tag)), text);
     }
 
-    void moveCursor(const u64& tag) {
-        f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(tag))->i.x;
-        f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(tag))->i.y;
+    void moveCursor(s32 stage) {
+        const u64* tag = &lbl_8048D198[stage];
+        f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.x;
+        f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.y;
         ((J2DScreen*)f24)->search('Ndata04')->move(x, y);
     }
 
@@ -189,7 +190,7 @@ public:
             }
             setText('Tsn01', (char*)fe4);
             setText('Tsn02', (char*)fe4);
-            moveCursor(lbl_8048D198[selected]);
+            moveCursor(selected);
         }
     }
 
