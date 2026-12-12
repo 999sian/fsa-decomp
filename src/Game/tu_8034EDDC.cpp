@@ -837,13 +837,10 @@ static inline f32 enemyDistance2(const JGeometry::TVec2<f32>& a, const JGeometry
 extern "C" s32 fn_80350974(u8* self) {
     s32 flag;
     s32 cnt;
-    s32 room;
     JGeometry::TVec2<f32>* pos;
     s32 i;
     s32 j;
     s32 k;
-    s32 st;
-    s32 r;
     JGeometry::TVec3<f32> tmp;
 
     self[0x283] = 0;
@@ -871,9 +868,9 @@ extern "C" s32 fn_80350974(u8* self) {
                 *(f32*)(self + 0x84) = p[1];
                 *(f32*)(self + 0x88) = p[2];
                 *(f32*)(self + 0x8c) = p[3];
-                r = fn_80351020(self, i);
-                self[i + 0x283] = r;
-                if ((u8)r == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
+                u8 hit = ((u8 (*)(u8*, s32))fn_80351020)(self, i);
+                self[i + 0x283] = hit;
+                if (hit == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
                     cnt++;
                     break;
                 }
@@ -893,9 +890,9 @@ extern "C" s32 fn_80350974(u8* self) {
                 *(f32*)(self + 0x84) = p[1];
                 *(f32*)(self + 0x88) = p[2];
                 *(f32*)(self + 0x8c) = p[3];
-                r = fn_80351020(self, i);
-                self[i + 0x283] = r;
-                if ((u8)r == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
+                u8 hit = ((u8 (*)(u8*, s32))fn_80351020)(self, i);
+                self[i + 0x283] = hit;
+                if (hit == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
                     cnt++;
                     break;
                 }
@@ -905,17 +902,15 @@ extern "C" s32 fn_80350974(u8* self) {
             *(f32*)(self + 0x88) = sv2;
             *(f32*)(self + 0x8c) = sv3;
         } else if (*(s32*)(self + 0x258) >= 6 && *(s32*)(self + 0x258) <= 9) {
-            r = fn_80351020(self, i);
-            self[i + 0x283] = r;
+            u8 hit = ((u8 (*)(u8*, s32))fn_80351020)(self, i);
+            self[i + 0x283] = hit;
             if (i == *(s32*)(self + 0x258) - 6) {
-                self[0x280] = r;
+                self[0x280] = hit;
             }
         } else {
-            r = fn_80351020(self, i);
-            u8 result = (u8)r;
-            s32 offset = i + 0x283;
-            self[offset] = r;
-            if (result == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
+            u8 hit = ((u8 (*)(u8*, s32))fn_80351020)(self, i);
+            self[i + 0x283] = hit;
+            if (hit == 1 && *(f32*)((u8*)fn_8023E724(i) + 8) <= lbl_805425D8) {
                 cnt++;
             }
         }
@@ -940,7 +935,7 @@ extern "C" s32 fn_80350974(u8* self) {
         }
     }
 
-if (*(s32*)(self + 0x258) == 5 && cnt == 0 &&
+    if (*(s32*)(self + 0x258) == 5 && cnt == 0 &&
         enemyDistance2(*(pos = (JGeometry::TVec2<f32>*)(self+0xc)), *(JGeometry::TVec2<f32>*)(self+0x24)) > lbl_8054261C) {
             *(s32*)(self + 0x250) += 1;
             if (*(s32*)(self + 0x250) > 0xf0) {
@@ -951,7 +946,7 @@ if (*(s32*)(self + 0x258) == 5 && cnt == 0 &&
                 } else {
                     fn_8013CC50(i, pos, 0x503, 1, lbl_805425E8, 0, 0, 0, 1);
                 }
-                
+
                 *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x24);
                 *(f32*)(self + 0x28c) = lbl_805425D8;
                 i = *(s32*)(self + 4);
@@ -969,11 +964,10 @@ if (*(s32*)(self + 0x258) == 5 && cnt == 0 &&
     self[0x288] = flag;
     if (self[0x289] == 1) {
         for (s32 player = 0; player < 4; player++) {
-            if (self[player + 0x283] == 0) {
-                if (enemyPlayerTile(player) == 0) {
-                    self[0x289] = 0;
-                    break;
-                }
+            if (self[player + 0x283] == 0 &&
+                (u16)fn_8022461C(fn_8023E724(player), fn_8023DE58(player)) == 0) {
+                self[0x289] = 0;
+                break;
             }
         }
     }
