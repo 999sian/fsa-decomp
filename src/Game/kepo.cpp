@@ -161,8 +161,7 @@ static inline bool kepoCurStageFlag(u8* globals) {
 struct KepoStage { u8 pad[0x118]; s32 stage; s32 area; };
 #pragma opt_propagation on
 #pragma gen_fsel on
-static inline void kepoInitKind(u8* self, bool opened, bool cleared) {
-    KepoStage* cur = (KepoStage*)lbl_80529DEC;
+static inline void kepoInitKind(u8* self, KepoStage* cur, bool opened, bool cleared) {
     s32 v2;
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
