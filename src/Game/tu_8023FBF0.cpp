@@ -2248,13 +2248,16 @@ inline bool padActive5(char* p) {
     }
     return true;
 }
-// Sharing a controller with others, and it's another player's turn.
-inline bool isWaitingTurn(char* p) {
+// Sharing a controller with others, and it's another player's turn: takes that player's place.
+inline void getTurnOwnerPlace(char* p, JGeometry::TVec3<f32>& pos, s32& room) {
     s32 v;
     if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
-        return true;
+        JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
+        pos.x = src->x;
+        pos.y = src->y;
+        pos.z = src->z;
+        room = fn_8023DE58(fn_8022EA0C(S32(p, 0x4)));
     }
-    return false;
 }
 BOOL fn_80246464(char* p) {
     if (!padActive5(p)) {
