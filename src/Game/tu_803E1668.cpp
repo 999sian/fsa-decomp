@@ -104,7 +104,7 @@ public:
     virtual void v30(); virtual void v34(); virtual void v38();
     virtual class Pane803E4650* v3C(s32 a, s32 b, s32 c);
 };
-extern "C" u8 lbl_80477970[];
+extern "C" const u8 lbl_80477970[];
 static inline void MenuRowAlpha803E(u8* p, s32 id, u8* base, const f32 factor) {
     u8* alpha = p + id * 6;
     u64* names = (u64*)(base + 0x140);
