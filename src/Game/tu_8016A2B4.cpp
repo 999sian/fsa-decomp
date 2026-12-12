@@ -175,15 +175,27 @@ extern "C" void fn_8016A3BC(JKRArchive* archive, const char* modelName, const ch
         } else if (outTev2) {
             *outTev2 = 0;
         }
-        for (u16 i = 0; i < data->mMaterialTable.mMaterialNum; i++) {
+        for (u16 i = 0; i < data->getMaterialNum(); i++) {
             J3DMaterialAnm* anm = new (heap, 0) J3DMaterialAnm;
-            data->mMaterialTable.mMaterials[i]->change();
-            data->mMaterialTable.mMaterials[i]->setMaterialAnm(anm);
+            data->getMaterialNodePointer(i)->change();
+            data->getMaterialNodePointer(i)->setMaterialAnm(anm);
         }
-        if (tex1) j3dSys.ErrorReport(data->mMaterialTable.entryTexMtxAnimator(*outTex1));
-        if (tex2) j3dSys.ErrorReport(data->mMaterialTable.entryTexMtxAnimator(*outTex2));
-        if (tev1) j3dSys.ErrorReport(data->mMaterialTable.entryTevRegAnimator(*outTev1));
-        if (tev2) j3dSys.ErrorReport(data->mMaterialTable.entryTevRegAnimator(*outTev2));
+        if (tex1) {
+            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTexMtxAnimator(*outTex1);
+            j3dSys.ErrorReport(err);
+        }
+        if (tex2) {
+            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTexMtxAnimator(*outTex2);
+            j3dSys.ErrorReport(err);
+        }
+        if (tev1) {
+            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTevRegAnimator(*outTev1);
+            j3dSys.ErrorReport(err);
+        }
+        if (tev2) {
+            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTevRegAnimator(*outTev2);
+            j3dSys.ErrorReport(err);
+        }
         *model = new (heap, 0) J3DModel(data, 0, 1);
     } else {
         if (outTex1) *outTex1 = 0;
@@ -482,19 +494,19 @@ extern "C" void fn_8016B248(u8* self) {
         JGeometry::TVec3<f32> sizeScale(lbl_8053D93C, lbl_8053D97C, lbl_8053D93C);
         f32 fw, fh;
         f32 k, sy, sx;
-        const u8* __restrict screen = *(u8**)(lbl_8053AB10 + 0x20);
-        const u8* __restrict camera = *(u8**)(lbl_8053AB10 + 0x24);
-        const u8* __restrict mode = *(u8**)(sManager__8JUTVideo + 4);
-        fw = (f32)(int)*(u16*)(mode + 4);
-        fh = (f32)(int)*(u16*)(mode + 6);
+        u8* screen = *(u8**)(lbl_8053AB10 + 0x20);
+        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        u8* mode = *(u8**)(sManager__8JUTVideo + 4);
+        fw = (f32)(s32)*(u16*)(mode + 4);
+        fh = (f32)(s32)*(u16*)(mode + 6);
         sx = lbl_8053D938 / (f32)*(s32*)(screen + 0x2380);
         sy = lbl_8053D938 / (f32)*(s32*)(screen + 0x2384);
         k = lbl_8053D93C / *(f32*)(camera + 0x858);
         pos.x = -*(f32*)(camera + 0x10) * sx;
         pos.y = -*(f32*)(camera + 0x20) * sy;
         pos.z = lbl_8053D944;
-        size.x = k * (lbl_8053D940 * (sx * (f32)(int)*(u16*)(mode + 4)));
-        size.y = k * (lbl_8053D940 * (sy * (f32)(int)*(u16*)(mode + 6)));
+        size.x = k * (lbl_8053D940 * (sx * (f32)(s32)*(u16*)(mode + 4)));
+        size.y = k * (lbl_8053D940 * (sy * (f32)(s32)*(u16*)(mode + 6)));
         size.z = lbl_8053D944;
         pos.x -= lbl_8053D950;
         pos.y -= lbl_8053D940;
@@ -537,7 +549,7 @@ extern "C" void fn_8016B4D4(u8* self) {
     const u8* __restrict mode = *(u8**)(sManager__8JUTVideo+4);
     fw=(f32)(int)*(u16*)(mode+4);
     fh=(f32)(int)*(u16*)(mode+6);
-    f32 offset = lbl_8053D980*(f32)(*(s32*)(self+0x1c0)&0xfff);
+    f32 offset = lbl_8053D980*(f32)(int)(*(u32*)(self+0x1c0)&0xfff);
     f32 sx = lbl_8053D938/(f32)*(s32*)(screen+0x2380);
     f32 sy = lbl_8053D938/(f32)*(s32*)(screen+0x2384);
     f32 k = 1.0f / *(f32*)(camera+0x858);
