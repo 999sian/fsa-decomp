@@ -3098,9 +3098,18 @@ static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, 
 }
 extern "C" void fn_80230E1C(s32, s32);
 // 1 if the player's bit is set, else 0.
-static inline u32 hasPlayerBit(GameState* g, u8 bit) {
-    u32 set = g->b82 & bit;
+static inline u32 hasPlayerBit(GameState* g, s32 player) {
+    u32 set = g->b82 & (u8)(1 << player);
     return (-set | set) >> 31;
+}
+// The player's two mode bits.
+static inline u32 playerModeBits(GameState* g, s32 player) {
+    return (u32)(((u8*)g)[0x83] >> (player * 2)) & 3;
+}
+// Remembers where marker `mode` is: its x position and its row.
+static inline void setMessageMarker(u8 mode, f32 x, s32 row) {
+    (&lbl_8053AD78->f5c)[mode] = x;
+    (&lbl_8053AD78->f64)[mode] = row;
 }
 
 #pragma optimization_level 3
@@ -3117,6 +3126,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char padbuf[16];
     char line[100];
     char c;
+    u32 code;
     for (s32 i = 0; i < 2; i++) {
         (&lbl_8053AD78->f5c)[i] = width;
         (&lbl_8053AD78->f64)[i] = width;
@@ -3126,17 +3136,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
         if (c == '\n') {
             line[len] = c;
             line[len + 1] = 0;
-            s32 pad = (s32)((fa - width * fb) / 2.0f + 0.5f);
-            for (s32 i = 0; i < 2; i++) {
-                if ((&lbl_8053AD78->f64)[i] == col - 1) {
-                    (&lbl_8053AD78->f5c)[i] += pad;
-                }
-            }
-            if (pad > 0) {
-                snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
-                strcat(out, padbuf);
-            }
-            strcat(out, line);
+            finishMessageLine(out, line, col, width, fa, fb, padbuf);
             width = lbl_805430C8;
             len = 0;
             col++;
@@ -3167,9 +3167,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 if (p[4] == 0) {
                     s32 ch = player + '0';
                     line[len++] = ch;
-                    JUTFont::TWidth tw;
-                    msgFont()->getWidthEntry(ch, &tw);
-                    width += (s32)tw.w1;
+                    width += msgFont()->getWidth(ch);
                     width += fn_8037F580(p[5], player, line, &len, lbl_805430C4);
                 } else if (p[4] == 2) {
                     s32 divisor = 1000;
@@ -3180,9 +3178,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         if (started || divisor == 1) {
                             s32 ch = val / divisor + '0';
                             line[len++] = ch;
-                            JUTFont::TWidth tw;
-                            msgFont()->getWidthEntry(ch, &tw);
-                            width += (s32)tw.w1;
+                            width += msgFont()->getWidth(ch);
                         }
                         val %= divisor;
                         divisor /= 10;
@@ -3194,7 +3190,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
             pos += p[1];
         } else {
             line[len] = c;
-            u32 code = *(u8*)p;
+            code = *(u8*)p;
             len++;
             pos++;
             if (msgFont()->isLeadByte(code)) {
@@ -3203,23 +3199,11 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 code |= charCode(str[pos++]);
                 len++;
             }
-            JUTFont::TWidth tw;
-            msgFont()->getWidthEntry(code, &tw);
-            width += (s32)tw.w1;
+            width += msgFont()->getWidth(code);
         }
     }
     line[len] = c;
-    s32 pad = (s32)((fa - width * fb) / 2.0f + 0.5f);
-    for (s32 i = 0; i < 2; i++) {
-        if ((&lbl_8053AD78->f64)[i] == col - 1) {
-            (&lbl_8053AD78->f5c)[i] += pad;
-        }
-    }
-    if (pad > 0) {
-        snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
-        strcat(out, padbuf);
-    }
-    strcat(out, line);
+    finishMessageLine(out, line, col, width, fa, fb, padbuf);
     return col;
 }
 struct T37Config {
