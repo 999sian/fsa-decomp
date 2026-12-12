@@ -913,9 +913,6 @@ extern "C" s32 fn_80149FDC(char* this_) {
 
 extern "C" s32 lbl_8049F640[];
 extern "C" const f32 lbl_8053D118;
-static inline s32 dgtlTrailHeightIndex(s32 index) {
-    return (s32)((f32)index * lbl_8053D118);
-}
 extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
 #pragma opt_propagation off
 extern "C" void fn_8014A2CC(char* p, s32 mode) {
