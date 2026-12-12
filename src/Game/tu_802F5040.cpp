@@ -1586,21 +1586,28 @@ static inline s32 ResourceSize802F(const u8* src) {
     }
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
-extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
+static inline void LoadTileBank802F(u8* this_, u8** tiles, const u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size) {
     s32 len;
-    const u8* base;
     if (size == 0) {
         s32 r = ResourceSize802F(src);
         if (r < 0) len = 0x8000;
         else len = r;
     } else len = size;
-    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
-    if (JKRDecomp::checkCompressed((u8*)src)) {
-        JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
-        base = *(u8**)(this_ + 0xf8);
-    } else base = src;
-    base += a;
-    CopySwapNibbles802F(dst, base, len);
+    LoadTiles802F(this_, tiles[idx] + dstOff, src, srcOff, len);
+}
+extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u32 dst, u32 size) {
+    s32 len;
+    if (size == 0) {
+        s32 r;
+        if (JKRDecomp::checkCompressed((u8*)src)) {
+            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        } else {
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+        }
+        if (r < 0) len = 0x8000;
+        else len = r;
+    } else len = size;
+    LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + dst, src, a, len);
 }
 
 extern f32 lbl_80541518;
