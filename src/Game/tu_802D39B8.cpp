@@ -2249,6 +2249,53 @@ extern "C" u8 fn_802DA000(char*) {
 }
 
 #pragma opt_lifetimes off
+// Clears the flags and values kept for every room of the stage.
+static inline void clearStageFlags() {
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 8; k++) {
+                roomArrays()->flags1048[i][j][k] = 0;
+            }
+        }
+    }
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 64; j++) {
+            roomArrays()->values2948[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 128; j++) {
+            roomArrays()->flags2D48[i][j] = 0;
+        }
+    }
+    for (int i = 0; i < 10; i++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 32; k++) {
+                roomArrays()->flags3548[i][j][k] = 0;
+                roomArrays()->flags6768[i][j][k] = 0;
+            }
+            for (int k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
+            }
+        }
+    }
+}
+
+// Forgets the carried items and who holds them.
+static inline void clearStageOwners() {
+    for (int i = 0; i < 8; i++) {
+        roomArrays()->keys13068[i] = 0;
+        roomArrays()->positions13088[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners130C8[i] = -1;
+    }
+    for (int i = 0; i < 8; i++) {
+        roomArrays()->positions130E8[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13128[i] = -1;
+        roomArrays()->positions13148[i].set(lbl_8054111C, lbl_8054111C);
+        roomArrays()->owners13188[i] = -1;
+    }
+}
+
 extern const f32 lbl_8046E148[];
 // Puts the four players around the room's entry point.
 static inline void placeRoomPlayers(char* p) {
