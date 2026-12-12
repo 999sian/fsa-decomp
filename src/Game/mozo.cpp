@@ -208,7 +208,7 @@ extern "C" void fn_80166EC4(u8* this_) {
         if (*(f32*)(this_ + 0x14) <= 0.0f) {
             *(f32*)(this_ + 0x44) = 0.0f;
         } else {
-            *(f32*)(this_ + 0x44) -= lbl_8053D7FC;
+            *(f32*)(this_ + 0x44) -= 1.0f;
         }
         if (*(s32*)(this_ + 0x234) == 0) {
             *(s32*)(this_ + 0x234) = 4;
