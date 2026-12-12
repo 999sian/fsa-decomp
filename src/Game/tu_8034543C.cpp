@@ -384,14 +384,11 @@ static inline void tuSetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-static inline f32 tuJitter(f32 base) {
-    f32 r = tuRandF();
-    return lbl_805423D0 * r + base;
-}
-
 static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     Vec pos;
-    tuSetVec(&pos, tuJitter(fx), tuJitter(fy), lbl_805423A0);
+    f32 ry = tuRandF();
+    f32 rx = tuRandF();
+    tuSetVec(&pos, lbl_805423D0 * rx + fx, lbl_805423D0 * ry + fy, lbl_805423A0);
     Actor_CreateByID(fn_801F856C(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
 }
 
@@ -403,20 +400,22 @@ extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
     return 1;
 }
 
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_80346704(Actor* this_) {
+    s32 v;
+    u16* cur;
     u32 spawn = *(u32*)((u8*)this_ + 0x90);
     u16 tiles[713];
     register u8* self = (u8*)this_;
-    u32 count;
-    s32 room;
-    s32 extra;
     s32 col;
+    u32 count;
+    s32 extra;
+    s32 room;
     s32 n;
+    u16* out;
     s32 range;
     s32 w;
     s32 h;
-    s32 v;
     s32 x;
 
     *(u32*)(self + 0x90) = spawn & 0xfff;
@@ -457,10 +456,12 @@ extern "C" void fn_80346704(Actor* this_) {
         f32 y0 = box[1];
         w = (s32)(box[2] - x0);
         h = (s32)(box[3] - y0);
+        out = tiles;
         n = 0;
         x = 16;
         for (col = 1; x < w; col++, x += 16) {
             f32 fx = (f32)x + x0;
+            cur = out;
             v = col + 0x20;
             for (s32 y = 16; y < h; v += 0x20, y += 16) {
                 f32 pos[2];
@@ -471,8 +472,9 @@ extern "C" void fn_80346704(Actor* this_) {
                     if (n >= 713) {
                         return;
                     }
-                    tiles[n] = v;
-                    n += 1;
+                    *cur++ = v;
+                    out++;
+                    n++;
                 }
             }
         }
@@ -489,13 +491,7 @@ extern "C" void fn_80346704(Actor* this_) {
             f32 fx = (f32)((t & 0x1f) << 4) + x0;
             f32 fy = (f32)(((t >> 5) & 0x7ff) << 4) + y0;
             for (s32 j = 0; j < num; j++) {
-                Vec pos;
-                f32 ry = tuRandF();
-                f32 rx = tuRandF();
-                pos.z = lbl_805423A0;
-                pos.y = lbl_805423D0 * ry + fy;
-                pos.x = lbl_805423D0 * rx + fx;
-                Actor_CreateByID(fn_801F856C(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
+                tuSpawnFish(self, fx, fy);
                 k++;
             }
         }
