@@ -4212,7 +4212,8 @@ static inline f32 IntroBarX(Menu_Intro* p, s32 i) {
     f32 ofs = p->bars[i]->getBounds()->i.x;
     f32 x = p->barRoot->getBounds()->i.x;
     x += ofs;
-    return 256.0f * (width * 0.5f + x) / (f32)texW;
+    x = width * 0.5f + x;
+    return 256.0f * x / (f32)texW;
 }
 
 static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
@@ -4365,32 +4366,12 @@ static inline void IntroUpdateBars(Menu_Intro* p) {
 
 #pragma push
 extern "C" void fn_803AA8F8(Menu_Intro* p) {
-    s32 i;
-    s32 n;
     switch (p->m4c1) {
     case 0x00:
     case 0x05:
         break;
     case 0x01:
-        p->timer--;
-        if (p->timer == 0) {
-            p->timer = 150;
-            if (p->cur < 2) {
-                p->screens[p->cur]->search('Ndata01')->show();
-                p->screens[p->cur]->search('Ndata02')->show();
-                p->screens[p->cur]->search('Pmmwk02')->show();
-                IntroShowAlpha(p, sIntroTitleTags, 13, 0x4c9, 0.0f);
-                for (i = 0; i < p->count; i++) {
-                    IntroShowAlpha(p, sIntroPanelTags[i], 3, 0x4d6, 0.0f);
-                    IntroShowAlpha(p, sIntroOkTags[i], 2, 0x4d9, 0.0f);
-                    p->selected[i] = 0xff;
-                    p->m460[i] = 0;
-                }
-                p->m4c1 = 2;
-            } else {
-                p->m4c1 = 8;
-            }
-        }
+        IntroStart(p);
         break;
     case 0x02:
         fn_803B1B60(p);
@@ -4447,34 +4428,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803ADC0C((Menu_Slide*)p);
         break;
     case 0x15:
-        n = 0;
-        for (i = 0; i < p->count; i++) {
-            if (p->m370[i] < fn_80403070(fn_80403414(i))) {
-                p->m370[i] += 2;
-            }
-            if (p->m370[i] >= fn_80403070(fn_80403414(i))) {
-                p->m370[i] = fn_80403070(fn_80403414(i));
-                n++;
-            }
-        }
-        if (n >= p->count) {
-            p->m4c8 = 0xff;
-            p->m438 = 0;
-            p->timer = 150;
-            fn_80458880(lbl_8053AF80, 0xf, -1);
-            p->m438 = 0;
-            if (p->cur < 2) {
-                p->m4c1 = 0x16;
-            } else {
-                p->m4c1 = 0x1c;
-            }
-        } else {
-            if (n != p->m438) {
-                p->m438 = n;
-                fn_80458880(lbl_8053AF80, 0x10, -1);
-            }
-            fn_80458880(lbl_8053AF80, 0xe, -1);
-        }
+        IntroCountUp(p);
         break;
     case 0x16:
         fn_803AD894((Menu_Slide*)p);
@@ -4483,16 +4437,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AD4B0((Menu_Hits*)p);
         break;
     case 0x18:
-        p->timer--;
-        if (p->m4dc < 0xfe) {
-            p->m4dc += 2;
-        } else {
-            p->m4dc = 0xff;
-        }
-        if (p->timer == 0) {
-            p->timer = 150;
-            p->m4c1 = 0x19;
-        }
+        IntroFadeIn(p);
         break;
     case 0x19:
         fn_803AD220((Menu_Slide*)p);
@@ -4501,46 +4446,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803ACDA4((Menu_Hits*)p);
         break;
     case 0x1B:
-        p->timer--;
-        if (p->m4dd > 1) {
-            p->m4dd -= 2;
-        } else {
-            p->m4dd = 0;
-        }
-        if (p->timer == 0x95) {
-            for (i = 0; i < p->count; i++) {
-                if (p->m4db & (u8)(1 << (i + 4))) {
-                    if (p->eff188[i] == 0) {
-                        p->eff188[i] = (EffHandle*)fn_8013CC50(0, &p->barPos[i], lbl_80543390[i], 0, -1, 0, 0, 1, 1.0f);
-                    }
-                    if (p->eff198[i] == 0) {
-                        p->eff198[i] = (EffHandle*)fn_8013CC50(0, &p->barPos[i], 0x475, 0, -1, 0, 0, 1, 1.0f);
-                    }
-                }
-            }
-        }
-        if (p->timer == 0) {
-            for (i = 0; i < p->count; i++) {
-                {
-                    EffHandle* h = p->eff188[i];
-                    if (h != 0) {
-                        h->flags |= 1;
-                        h->m24 = 1;
-                        p->eff188[i] = 0;
-                    }
-                }
-                {
-                    EffHandle* h = p->eff198[i];
-                    if (h != 0) {
-                        h->flags |= 1;
-                        h->m24 = 1;
-                        p->eff198[i] = 0;
-                    }
-                }
-                p->timer = 150;
-                p->m4c1 = 0x1c;
-            }
-        }
+        IntroFadeOut(p);
         break;
     case 0x1C:
         fn_803AC998((Menu_Slide*)p);
@@ -4584,7 +4490,7 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         fn_803AB494(p);
         break;
     }
-    for (i = 0; i < p->count; i++) {
+    for (s32 i = 0; i < p->count; i++) {
         p->total[i] = p->m320[i] + p->m340[i] + p->m350[i] + p->m360[i] + p->m370[i] - p->m380[i] + p->m3a0[i] + p->m3b0[i];
         if (p->total[i] < -5000) p->total[i] = -5000;
         f32 dy;
@@ -4602,19 +4508,8 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         f32 x = p->bars[i]->getBounds()->i.x;
         p->bars[i]->move(x, p->y3f0 - dy);
         if (p->total[i] > 9999) p->total[i] = 9999;
-        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
-        s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-        x = p->bars[i]->getBounds()->i.x;
-        f32 cx = p->barRoot->getBounds()->i.x;
-        cx += x;
-        cx += width * 0.5f;
-        p->barPos[i].x = 256.0f * cx / (f32)texW;
-        s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-        f32 y = p->bars[i]->getBounds()->f.y;
-        f32 cy = p->barRoot->getBounds()->i.y;
-        cy += y;
-        cy = cy - 526.0f - 18.0f;
-        p->barPos[i].y = 192.0f * cy / (f32)texH;
+        p->barPos[i].x = IntroBarX(p, i);
+        p->barPos[i].y = IntroBarY(p, i);
         p->barPos[i].z = 0.0f;
     }
     fn_803B2FB0((Menu_803B2FB0*)p);
