@@ -407,10 +407,10 @@ extern "C" void fn_801E90C4(char* p) {
 static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
     switch (step) {
     case 0:
-        out->set(path->points[seg]);
+        out->set(path->points[seg].x, path->points[seg].y);
         break;
     case 16:
-        out->set(path->points[seg + 1]);
+        out->set(path->points[seg + 1].x, path->points[seg + 1].y);
         break;
     default: {
         JGeometry::TVec2<f32> p0, p1, p2, p3;
