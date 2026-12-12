@@ -116,6 +116,14 @@ static inline f32 WRTC_random() {
     return result;
 }
 
+static inline f32 WRTC_randomUnit() {
+    u32* rng = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    *rng = *rng * 0x19660d + 0x3c6ef35f;
+    union { u32 u; f32 f; } value;
+    value.u = (*rng >> 9) | 0x3f800000;
+    return value.f - 1.0f;
+}
+
 static inline u32 WRTC_randomBits(void* game, int multiplier) {
     u32* rng = (u32*)((u8*)game + 0xb4);
     *rng = *rng * multiplier + 0x3c6ef35f;
