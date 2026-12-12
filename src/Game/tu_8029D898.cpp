@@ -739,7 +739,6 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
 }
 #pragma opt_common_subs reset
 extern "C" void fn_802D7BE8(void* mgr, s32 room, u32 value, s32 x);
-extern "C" u8 lbl_8046C4C8[];
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     u32 room = p3 + p4;
     s32 idx = p2;
@@ -752,7 +751,7 @@ extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6) {
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, (u16)p5);
     void* mgr = fn_802D6A9C();
     u32 col = (u32)p3;
-    u32 val = *(u32*)(lbl_8046C4C8 + (fn_802D4C10(mgr, p3, (u16)p2) & ~3));
+    u32 val = *(u32*)((u8*)lbl_8046C4C8 + (fn_802D4C10(mgr, p3, (u16)p2) & ~3));
     switch ((s32)(u16)p5) {
     case 0:
     default:
