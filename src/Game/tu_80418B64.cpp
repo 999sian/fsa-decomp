@@ -1981,12 +1981,27 @@ extern "C" void fn_8043A608(u8* x);
 extern "C" void fn_8044172C(u8* x);
 extern const u64 lbl_8048D6B8[];
 #pragma auto_inline off
-extern "C" void fn_8041FC2C(u8* self) {
+extern "C" void fn_8041FC2C(u8* self_) {
+    int k;
+    u8* self = self_;
+    u32* lbl;
+    u8* p;
+    u8* q;
+    const u64* st02;
+    const u64* ra02;
+    const u64* ra01;
+    const u64* data01;
+    const u64* mark;
+    const u64* iib;
+    const u64* data20;
     int j;
-    for (int i = 0; i < 4; i++) {
-        u32* lbl = (u32*)lbl_80529DEC + i;
-        u8* p = self + i * 4;
-        u8* q = self + i * 2;
+    const u64* data03;
+    int i;
+
+    p = self;
+    q = self;
+    for (i = 0; i < 4; i++, p += 4, q += 2) {
+        lbl = (u32*)lbl_80529DEC + i;
         fn_8041E3B4(self, i);
         lbl[0x36] = fn_80237774(i);
         lbl[0x3a] = fn_80236100(i);
@@ -2033,15 +2048,23 @@ extern "C" void fn_8041FC2C(u8* self) {
             (*(J2DPane**)(self + 4))->search(0x004E646174613136ULL)->hide();
         }
 
-        for (j = 0; j < 4; j++) {
-            (*(J2DPane**)(self + 0x18))->search(hudSt02Tags8041[j])->hide();
-            (*(J2DPane**)(self + 0x18))->search(hudRa02Tags8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudRa01Tags8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudDataTags01_8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudMarkTags8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudIibTags8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudDataTags20_8041[j])->hide();
-            (*(J2DPane**)(self + 4))->search(hudDataTags03_8041[j])->hide();
+        st02 = hudSt02Tags8041;
+        ra02 = hudRa02Tags8041;
+        ra01 = hudRa01Tags8041;
+        data01 = hudDataTags01_8041;
+        mark = hudMarkTags8041;
+        iib = hudIibTags8041;
+        data20 = hudDataTags20_8041;
+        data03 = hudDataTags03_8041;
+        for (j = 0; j < 4; j++, st02++, ra02++, ra01++, data01++, mark++, iib++, data20++, data03++) {
+            (*(J2DPane**)(self + 0x18))->search(*st02)->hide();
+            (*(J2DPane**)(self + 0x18))->search(*ra02)->hide();
+            (*(J2DPane**)(self + 4))->search(*ra01)->hide();
+            (*(J2DPane**)(self + 4))->search(*data01)->hide();
+            (*(J2DPane**)(self + 4))->search(*mark)->hide();
+            (*(J2DPane**)(self + 4))->search(*iib)->hide();
+            (*(J2DPane**)(self + 4))->search(*data20)->hide();
+            (*(J2DPane**)(self + 4))->search(*data03)->hide();
         }
         fn_8041A868(self, 1);
     } else {
@@ -2049,9 +2072,9 @@ extern "C" void fn_8041FC2C(u8* self) {
     }
 
     if (self[0x291] != 0) {
-        for (int i = 0; i < 4; i++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-                fn_80418D08(self, i, 1);
+        for (k = 0; k < 4; k++) {
+            if (lbl_8053AAF8[0x82] & (u8)(1 << k)) {
+                fn_80418D08(self, k, 1);
             }
         }
     }
