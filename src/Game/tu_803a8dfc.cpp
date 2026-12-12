@@ -4336,7 +4336,14 @@ static inline void IntroFadeOut(Menu_Intro* p) {
     }
     if (p->timer == 0) {
         for (s32 i = 0; i < p->count; i++) {
-            IntroStopEffects(p, i);
+            if (p->eff188[i] != 0) {
+                IntroStopEffect(p->eff188[i]);
+                p->eff188[i] = 0;
+            }
+            if (p->eff198[i] != 0) {
+                IntroStopEffect(p->eff198[i]);
+                p->eff198[i] = 0;
+            }
             p->timer = 150;
             p->m4c1 = 0x1c;
         }
