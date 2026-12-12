@@ -1209,7 +1209,7 @@ extern "C" void fn_8016D398(void* a1, void* a2, s32 a3, s32 a4, void* a5, void* 
         J3DAnmBase* b=*bp;
         if(a)a->mCurrentFrame=(f32)((s32)a2%a->mMaxFrame);
         if(b){
-            b->mCurrentFrame=(f32)((b->mMaxFrame*(j<4?maxA:maxB))/60);
+            b->mCurrentFrame=effectFrame8016D398(j<4?maxA:maxB,b->mMaxFrame);
         }
     }
 }
