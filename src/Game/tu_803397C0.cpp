@@ -20,6 +20,27 @@ static f32 fn_80339820_rnd() {
     u32 bits = (*seed >> 9) | 0x3f800000;
     return *(f32*)&bits - lbl_805420EC;
 }
+struct Tu803397C0Random {
+    u32 seed;
+};
+struct Tu803397C0Game {
+    u8 pad[0xb4];
+    Tu803397C0Random rnd;
+};
+static inline f32 randFrom_80339820(Tu803397C0Game* game, u32 multiplier) {
+    union { f32 f; u32 u; } value;
+    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
+    value.u = (game->rnd.seed >> 9) | 0x3f800000;
+    return value.f - lbl_805420EC;
+}
+static inline f32 rand_80339820() {
+    u32 multiplier = 0x19660d;
+    Tu803397C0Game* game = (Tu803397C0Game*)lbl_8053AAF8;
+    union { f32 f; u32 u; } value;
+    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
+    value.u = (game->rnd.seed >> 9) | 0x3f800000;
+    return value.f - lbl_805420EC;
+}
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_803397C0(Actor* p, s16 n) {
     if (p != 0) {
@@ -32,8 +53,8 @@ extern "C" Actor* fn_803397C0(Actor* p, s16 n) {
     return p;
 }
 
-#pragma opt_propagation on
-#pragma opt_common_subs off
+#pragma opt_common_subs reset
+#pragma opt_propagation reset
 extern "C" void fn_80339820(u8* this_) {
     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
     bool skip = false;
@@ -82,8 +103,6 @@ extern "C" void fn_80339820(u8* this_) {
         Actor_CreateByID(fn_801F856C(), 0x46415259, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
     }
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 #include "Game/ItemBase.h"
 extern "C" char lbl_80471D60[];
 extern "C" void* lbl_8053AB10;
