@@ -45,7 +45,7 @@ extern "C" void fn_8035E93C(void* this_) {
     }
 }
 
-extern "C" void fn_8035E9A0(void* this_) {
+extern "C" void state6__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     void* base = fn_801F856C();
     void* found = fn_801F666C(base, *(s32*)(p + 0x90));
