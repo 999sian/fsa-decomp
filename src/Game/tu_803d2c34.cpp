@@ -1328,10 +1328,8 @@ extern void* lbl_8053AD78;
 extern void* lbl_804AF86C[];
 typedef void* (*VtSearch)(void*, u32, u32, u32);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void* fn_803D58E0(void* this_, void* archive, u8 flag) {
-	u8* tbl = lbl_80476F20;
-	MemCardMenu* self = (MemCardMenu*)this_;
-	*(void**)this_ = lbl_804B0288;
+extern "C" MemCardMenu* fn_803D58E0(MemCardMenu* self, JKRArchive* archive, u8 flag) {
+	*(void**)self = lbl_804B0288;
 	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
 	lbl_8053ADB8 = self;
 	self->f2176 = flag;
@@ -1356,73 +1354,48 @@ extern "C" void* fn_803D58E0(void* this_, void* archive, u8 flag) {
 	self->f1b4 = 0;
 
 	self->screen = new J2DScreen();
-	self->screen->setPriority((const char*)tbl+0x40,0x1100000,(JKRArchive*)archive);
-	void* p = self->screen->search(0x5061636375723032ULL);
-	((J2DPane*)p)->setAlpha(0x9c);
-	void* res = fn_804030C4(0x54494d47, (const char*)tbl + 0x4c);
+	self->screen->setPriority("save.blo", 0x1100000, archive);
+	((J2DPane*)self->screen->search('Paccur02'))->setAlpha(0x9c);
+	void* res = fn_804030C4('TIMG', "kk_black.bti");
 	self->f08 = new J2DPicture((const ResTIMG*)res);
-	self->f08->setBlackWhite(JUtility::TColor(0xff),JUtility::TColor(0));
-	self->f0c = (J2DTextBox*)self->screen->search(0x54736176653031ULL);
-	self->f10 = (J2DTextBox*)self->screen->search(0x54736176653032ULL);
-	*(f32*)((u8*)this_ + 0x58) = self->f0c->getBounds()->i.x;
-	*(f32*)((u8*)this_ + 0x5c) = self->f10->getBounds()->i.x;
-	*(f32*)((u8*)this_ + 0x60) = self->f0c->getBounds()->i.y;
-	*(f32*)((u8*)this_ + 0x64) = self->f10->getBounds()->i.y;
-	*(f32*)((u8*)this_ + 0x68) = ((MCBounds*)self->f0c)->x1 - ((MCBounds*)self->f0c)->x0;
-	*(f32*)((u8*)this_ + 0x6c) = ((MCBounds*)self->f10)->x1 - ((MCBounds*)self->f10)->x0;
-	*(f32*)((u8*)this_ + 0x74) = lbl_805434C0;
-	*(f32*)((u8*)this_ + 0x70) = lbl_805434C0;
-	self->f0c->setFont(*(JUTFont**)((u8*)lbl_8053AD78+0x154));
-	self->f10->setFont(*(JUTFont**)((u8*)lbl_8053AD78+0x154));
+	self->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+	self->f0c = (J2DTextBox*)self->screen->search('Tsave01');
+	self->f10 = (J2DTextBox*)self->screen->search('Tsave02');
+	*(f32*)((u8*)self + 0x58) = self->f0c->getBounds()->i.x;
+	*(f32*)((u8*)self + 0x5c) = self->f10->getBounds()->i.x;
+	*(f32*)((u8*)self + 0x60) = self->f0c->getBounds()->i.y;
+	*(f32*)((u8*)self + 0x64) = self->f10->getBounds()->i.y;
+	*(f32*)((u8*)self + 0x68) = ((MCBounds*)self->f0c)->x1 - ((MCBounds*)self->f0c)->x0;
+	*(f32*)((u8*)self + 0x6c) = ((MCBounds*)self->f10)->x1 - ((MCBounds*)self->f10)->x0;
+	*(f32*)((u8*)self + 0x74) = lbl_805434C0;
+	*(f32*)((u8*)self + 0x70) = lbl_805434C0;
+	self->f0c->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
+	self->f10->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
 
-	u32 v29 = *(u32*)((u8*)lbl_8053AD78 + 0x154);
-	void* t = self->screen->search(0x546e6f3031ULL);
-	((J2DTextBox*)t)->setFont((JUTFont*)v29);
-	v29 = *(u32*)((u8*)lbl_8053AD78 + 0x154);
-	t = self->screen->search(0x547965733031ULL);
-	((J2DTextBox*)t)->setFont((JUTFont*)v29);
-	t = self->screen->search(0x547965733031ULL);
-	fn_803832BC(((J2DTextBox*)t)->getStringPtr(), 0x11e, 0, 0, 0);
-	t = self->screen->search(0x546e6f3031ULL);
-	fn_803832BC(((J2DTextBox*)t)->getStringPtr(), 0x11f, 0, 0, 0);
+	JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+	((J2DTextBox*)self->screen->search('Tno01'))->setFont(font);
+	font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+	((J2DTextBox*)self->screen->search('Tyes01'))->setFont(font);
+	fn_803832BC(((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr(), 0x11e, 0, 0, 0);
+	fn_803832BC(((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr(), 0x11f, 0, 0, 0);
 
-	void* o;
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f14=(MCAlpha*)o;
-	fn_80402F04(self->f14,self->screen->search(0x5073616261636bULL));
+	self->f14 = new MCAlpha;
+	fn_80402F04(self->f14, self->screen->search('Psaback'));
+	self->f18 = (MCAnim*)new MCAlpha;
+	fn_80402F04(self->f18, self->screen->search('Psabbk03'));
+	self->f1c[0] = (MCAnim*)new MCAlpha;
+	fn_80402F04(self->f1c[0], self->screen->search('Pyesb04'));
+	self->f1c[1] = (MCAnim*)new MCAlpha;
+	fn_80402F04(self->f1c[1], self->screen->search('Pnob04'));
+	self->f24 = (MCAnim*)new MCAlpha;
+	fn_80402F04(self->f24, self->screen->search('Ptopbb07'));
+	self->f28 = (MCPaneHolder*)new MCAlpha;
+	fn_80402F04(self->f28, self->screen->search('Paccur02'));
 
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f18=(MCAnim*)o;
-	fn_80402F04(self->f18,self->screen->search(0x50736162626b3033ULL));
-
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f1c[0]=(MCAnim*)o;
-	fn_80402F04(self->f1c[0],self->screen->search(0x50796573623034ULL));
-
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f1c[1]=(MCAnim*)o;
-	fn_80402F04(self->f1c[1],self->screen->search(0x506e6f623034ULL));
-
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f24=(MCAnim*)o;
-	fn_80402F04(self->f24,self->screen->search(0x50746f7062623037ULL));
-
-	o=__nw__FUl(0x2c);
-	if(o) *(void**)o=lbl_804AF86C;
-	self->f28=(MCPaneHolder*)o;
-	fn_80402F04(self->f28,self->screen->search(0x5061636375723032ULL));
-
-    for(s32 i=0;i<8;i++) {
-        MemCardMenu* slots=(MemCardMenu*)((u8*)this_+i*4);
-        o=new MCAlpha;
-        slots->f2c[0]=(MCAlpha*)o;
-        fn_80402F04(slots->f2c[0],self->screen->search(((u64*)lbl_80476F20)[i]));
-    }
+	for (int i = 0; i < 8; i++) {
+		self->f2c[i] = new MCAlpha;
+		fn_80402F04(self->f2c[i], self->screen->search(sSlotTags[i]));
+	}
 
 	self->f4c = (MCAnim*)*(void**)((u8*)lbl_8053AED8 + 8);
 	if (self->f2176 != 0) {
@@ -1434,7 +1407,7 @@ extern "C" void* fn_803D58E0(void* this_, void* archive, u8 flag) {
 	self->f80 = 0;
 	self->f82 = 0;
 	self->f86 = 0;
-	return this_;
+	return self;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
