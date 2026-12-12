@@ -299,6 +299,11 @@ struct ScreenScroll {
     JGeometry::TBox2f* bounds(s32 room) { return room < 8 ? &tv : &gba; }
 };
 
+// The scroll bounds of the screen the object at self is on
+static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
+    return ((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
+}
+
 // Whether pos hits a rect of the list in use (two lists, 0x784 bytes each) other than h's own.
 static inline u8 HitsRoomRect(s32 room, void* pos, void* h) {
     char* base = (char*)fn_8020D58C();
@@ -341,7 +346,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     *(f32*)(self + 0x6c) = 44.0f;
 
     JGeometry::TBox2f area;
-    area = *RoomBoundsOf(*(s32*)(self + 4));
+    area = *((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
     area.i.x -= -32.0f;
     area.i.y -= -32.0f;
     area.f.x += -32.0f;
@@ -363,7 +368,8 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         pos.y += *(f32*)(self + 0x64);
         pos.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRoomRect(*(s32*)(self + 4), &pos, *(void**)(self + 0x198)) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) ||
+                ((RectLists*)fn_8020D58C())->hits(*(s32*)(self + 4), &pos, *(void**)(self + 0x198)) == 1) {
                 ok = 0;
                 break;
             }
@@ -380,7 +386,8 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         pos.x += *(f32*)(self + 0x60);
         pos.x += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRect(self, &pos) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) ||
+                ((RectLists*)fn_8020D58C())->hits(RoomOf(self), &pos, *(void**)(self + 0x198)) == 1) {
                 ok = 0;
                 break;
             }
@@ -404,7 +411,8 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
                 ofs.set(((JGeometry::TVec3f*)lbl_8046C298)[mode]);
                 q = *v;
                 q += ofs;
-                if (fn_802A1490(lbl_8053AC98, &q) != 1 || HitsRect(self, &q)) {
+                if (fn_802A1490(lbl_8053AC98, &q) != 1 ||
+                    ((RectLists*)fn_8020D58C())->hits(RoomOf(self), &q, *(void**)(self + 0x198))) {
                     ok = 0;
                 }
             }
