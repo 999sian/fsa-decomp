@@ -205,5 +205,4 @@ Menu_803A8884::Menu_803A8884() {
     }
     lbl_8053AD98 = this;
 }
-#pragma opt_lifetimes reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
