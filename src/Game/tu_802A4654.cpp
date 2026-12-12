@@ -238,8 +238,11 @@ extern "C" u8 lbl_80529DEC[];
 extern "C" void fn_802A4A4C(Goal* this_) {
     JGeometry::TVec3f pos;
     GoalBox box;
+    u8 num;
     s32 i;
+    s32 next;
     s32 j;
+    u8* actor;
 
     switch (this_->mState) {
     case 0:
