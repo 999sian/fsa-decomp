@@ -742,7 +742,7 @@ inline BOOL linkRankOwner(char* p) {
         r = 0;
     } else {
         c = 0;
-        s32 n = S32(p, 0x4);
+        const s32 n = S32(p, 0x4);
         for (i = 0; i < n; i++) {
             if (linked == fn_8022F3DC(i)) {
                 c++;
