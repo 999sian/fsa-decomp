@@ -797,9 +797,6 @@ static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 on
     out.bits = (base[0xB4 / 4] >> 9) | 0x3F800000;
     return out.value - one;
 }
-static inline bool ActorRollDrop(unsigned int* game, int multiplier, const f32* rates, s32 type) {
-    return ActorRand37AC(game, multiplier, 1.0f) < rates[type];
-}
 u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
 {
     s32 dd;
