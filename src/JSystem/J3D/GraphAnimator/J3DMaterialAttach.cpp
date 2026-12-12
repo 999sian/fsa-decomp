@@ -715,10 +715,12 @@ static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTex
 					continue;
 				}
 
-				if (texmtxid != 255 && mat->mTexGenBlock->getTexMtx((int)texmtxid) == nullptr) {
-					J3DTexMtx* mtx   = new J3DTexMtx(j3dDefaultTexMtxInfo);
-					allocationResult = JET_OutOfMemory;
-					mat->mTexGenBlock->setTexMtx(texmtxid, mtx);
+				if (texmtxid != 255) {
+					if (mat->mTexGenBlock->getTexMtx(texmtxid) == nullptr) {
+						J3DTexMtx* mtx   = new J3DTexMtx(j3dDefaultTexMtxInfo);
+						allocationResult = JET_OutOfMemory;
+						mat->mTexGenBlock->setTexMtx(texmtxid, mtx);
+					}
 				}
 			}
 		}
