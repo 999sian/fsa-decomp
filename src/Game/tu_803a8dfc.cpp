@@ -3630,13 +3630,12 @@ static inline void setupPlayerLayout_803B6768(u8* p) {
     }
 }
 #pragma opt_propagation off
-extern "C" void fn_803B6768(void* this_) {
-    s32* c320;
-    s16* c460;
-    u8* c2f0;
-    s32 i;
-    u8* p = (u8*)this_;
-    switch (lbl_8053AAF8->countPlayers()) {
+extern "C" void fn_803B6768(u8* p) {
+    s32 count = 0;
+    for (s32 player = 0; player < 4; player++) {
+        if (lbl_8053AAF8->pad[0x82] & (u8)(1 << player)) count++;
+    }
+    switch (count) {
     case 2:
         *(s32*)(p + 0x450) = 2;
         *(s32*)(p + 0x454) = 2;
@@ -3683,10 +3682,10 @@ extern "C" void fn_803B6768(void* this_) {
     *(u8*)(p + 0x4db) = 0;
     *(u8*)(p + 0x4dc) = 0;
     *(u8*)(p + 0x4dd) = 0xff;
-    c320 = (s32*)p;
-    c460 = (s16*)p;
-    c2f0 = p;
-    i = 0;
+    s32* c320 = (s32*)p;
+    s16* c460 = (s16*)p;
+    u8* c2f0 = p;
+    s32 i = 0;
     for (; i < 4; i++, c320++, c460++, c2f0 += 12) {
         *(s32*)((u8*)c320 + 0x320) = 0;
         *(s32*)((u8*)c320 + 0x350) = 0;
