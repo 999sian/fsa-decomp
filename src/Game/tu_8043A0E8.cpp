@@ -1,11 +1,5 @@
 #include "types.h"
 #include <math.h>
-static inline f32 maxMenuExtent(const f64 x, const f64 y) { f32 a = x; f32 b = y; return a >= b ? a : b; }
-static inline f32 menuAbs(f32 x) { return __fabs(x); }
-static inline f32 menuMax(f32 a, f32 b) { return a >= b ? a : b; }
-template <typename T> static inline T menuMaxOf(const T& a, const T& b) { return a >= b ? a : b; }
-static inline f32 menuFabs(f32 x) { return __fabs((f64)x); }
-static inline f32 menuFabsf(f32 x) { return menuFabs(x); }
 static inline void fn_8043E80C_pair(u8* self, u32 off, u32 c1, u32 c2) {
     void* obj = *(void**)(self + off);
     ((void (*)(void*, u32*, u32*))(*(void***)obj)[76])(obj, &c1, &c2);
