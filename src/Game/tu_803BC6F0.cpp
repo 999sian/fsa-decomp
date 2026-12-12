@@ -409,8 +409,10 @@ static inline void setKeyedAt(u8* p, s32 recvOff, s32 tgtOff, u8* keys, s32 n, s
 }
 
 static inline void setPanes(u8* p, s32 recvOff, u8* q, s32 tgtOff, const u64* names, s32 n, s32 flagOff) {
-    for (s32 i = 0; i < n; i++) {
-        void* pane = ((J2DPane*)*(void**)(p + recvOff))->search(names[i]);
+    s32 i;
+    const u64* name;
+    for (i = 0, name = names; i < n; i++, name++) {
+        void* pane = ((J2DPane*)*(void**)(p + recvOff))->search(*name);
         fn_804023D0(*(void**)(q + tgtOff), pane, p[i + flagOff]);
     }
 }
