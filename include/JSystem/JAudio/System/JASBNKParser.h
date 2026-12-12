@@ -21,7 +21,6 @@ namespace JASBNKParser
         {
             return JSUConvertOffsetToPtr<T>(p, mOffset);
         }
-        u32 offset() const { return mOffset; }
     private:
         u32 mOffset;
     };
