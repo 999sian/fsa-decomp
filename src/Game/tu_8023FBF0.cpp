@@ -1172,10 +1172,10 @@ void fn_802408C8(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
     }
 }
 u8 fn_80233EDC(s32);
-#pragma opt_common_subs off
-#pragma opt_loop_invariants off
-#pragma opt_strength_reduction off
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
+#pragma opt_common_subs on
+#pragma opt_loop_invariants on
+#pragma opt_strength_reduction on
 bool fn_80240B84(char* __restrict self) {
     char* p = self;
     if ((u8)isLinkOwnerCached(p)) {
@@ -1187,10 +1187,6 @@ bool fn_80240B84(char* __restrict self) {
     }
     return r;
 }
-#pragma opt_lifetimes reset
-#pragma opt_strength_reduction reset
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
 u8 fn_80240AD4(char* p) {
     if (U8(p, 0xce8) != 0) {
         return 0;
@@ -4620,46 +4616,32 @@ int fn_80250ACC(char* p) {
     return 0;
 }
 #pragma opt_common_subs off
-u8 fn_80250D30(char* this_) {
-    char* p = this_;
-    bool bVar1;
-    s32 mode;
-    s32 x;
-    s32 n;
+u8 fn_80250D30(char* p) {
+    bool blocked;
 
-    mode = getMode2(p);
-    if (mode == 4) {
-        if (S32(p, 0xd60) >= 0) {
-            x = fn_80234004(S32(p, 0xd60));
-        } else {
-            x = S32(p, 0x1224);
-        }
-        n = linkRank2(p);
-        if (x != n) {
-            bVar1 = false;
-            goto LAB_final;
+    if (getModeOwn(p) == 4) {
+        s32 v = linkIdx(p);
+        if (v != linkRank2(p)) {
+            blocked = false;
+            goto done;
         }
     }
-    mode = getModeH(p);
-    if (mode == 5 && S32(p, 0xd60) >= 0) {
-        bVar1 = false;
-        goto LAB_final;
-    } else if (S32(p, 0xd60) >= 0) {
-        if (S32(*(char**)(p + 0xbf0), 0xa0) >= 0x12) {
-            bVar1 = true;
-            goto LAB_final;
-        }
-        goto LAB_false;
-    } else {
-        if (S32(*(char**)(p + 0xbf0), 0xa0) >= 0x14) {
-            bVar1 = true;
-            goto LAB_final;
-        }
+    if (getMode2(p) == 5 && S32(p, 0xd60) >= 0) {
+        blocked = false;
+        goto done;
     }
-LAB_false:
-    bVar1 = false;
-LAB_final:
-    if (bVar1 || fn_80250090(p) != 0 || S32(p, 0x1240) == 0xe || fn_80250FD4(p) != 0) {
+    if (S32(p, 0xd60) >= 0) {
+        if (S32(PTR(p, 0xbf0), 0xa0) >= 0x12) {
+            blocked = true;
+            goto done;
+        }
+    } else if (S32(PTR(p, 0xbf0), 0xa0) >= 0x14) {
+        blocked = true;
+        goto done;
+    }
+    blocked = false;
+done:
+    if (blocked || fn_80250090(p) != 0 || S32(p, 0x1240) == 0xe || fn_80250FD4(p) != 0) {
         return 1;
     }
     return 0;
