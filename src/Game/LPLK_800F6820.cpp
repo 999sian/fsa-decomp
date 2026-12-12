@@ -233,6 +233,10 @@ extern const s32 lbl_8053BF48_tbl[];
 extern u8 lbl_8049C518[];
 extern u8 lbl_80463710[];
 extern u8 lbl_80463724[];
+// First animation frame of each rupee kind (lbl_8049C518): lying, pulled out of the ground, flying.
+static s32 sLplkGroundFrame[4] = {0x11, 0x15, 0x19, 0x1d};
+static s32 sLplkPullFrame[4] = {0x285, 0x293, 0x28c, 0x29a};
+static s32 sLplkFlyFrame[4] = {0x2a1, 0x2a9, 0x2a5, 0x2ad};
 #pragma opt_propagation off
 extern "C" void fn_800F6AB4(char* this_) {
     s32* base = (s32*)lbl_8049C518;
