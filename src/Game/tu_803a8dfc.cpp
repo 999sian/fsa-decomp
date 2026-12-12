@@ -4164,8 +4164,8 @@ extern const u16 lbl_80543390[4];
 
 #pragma push
 #pragma dont_inline on
-extern "C" void fn_803AA8F8_(void* this_) {
-    Menu_Intro* ip = (Menu_Intro*)this_;
+extern "C" void fn_803AA8F8(Menu_Intro* ip) {
+    void* this_ = ip;
     IntroTags* tbl = (IntroTags*)lbl_80476208;
     s32 n;
     s32 j;
