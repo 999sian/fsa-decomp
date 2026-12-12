@@ -444,56 +444,10 @@ extern u8 lbl_804C1E30[];
 extern const f32 lbl_8053E440;
 extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8019DF7C(char* this_) {
-    s32 i;
-    f32 z = lbl_8053E440;
-    u8* pb = sFlags;
-    s32* pw = (s32*)sWords;
-    f32* pf = (f32*)sPositions;
-
-    for (i = 0; i < 0x80; i++) {
-        pf[2] = z;
-        pf[1] = z;
-        pf[0] = z;
-        pf[5] = z;
-        pf[4] = z;
-        pf[3] = z;
-        pf[8] = z;
-        pf[7] = z;
-        pf[6] = z;
-        pf[11] = z;
-        pf[10] = z;
-        pf[9] = z;
-        pf[14] = z;
-        pf[13] = z;
-        pf[12] = z;
-        pf[17] = z;
-        pw[0] = -1;
-        pb[0] = 0;
-        pf[16] = z;
-        pw[1] = -1;
-        pb[1] = 0;
-        pf[15] = z;
-        pw[2] = -1;
-        pb[2] = 0;
-        pf[20] = z;
-        pw[3] = -1;
-        pb[3] = 0;
-        pf[19] = z;
-        pw[4] = -1;
-        pb[4] = 0;
-        pf[18] = z;
-        pw[5] = -1;
-        pb[5] = 0;
-        pf[23] = z;
-        pw[6] = -1;
-        pb[6] = 0;
-        pf[22] = z;
-        pf[21] = z;
-        pw[7] = -1;
-        pb[7] = 0;
-        pf += 24;
-        pw += 8;
-        pb += 8;
+    for (int i = 0; i < 1024; i++) {
+        sPositions[i].zero();
+        sWords[i] = -1;
+        sFlags[i] = 0;
     }
 
     *(u32*)(this_ + 0x238) = *(u32*)(this_ + 0x90) & 0xf;
