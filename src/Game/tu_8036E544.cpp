@@ -301,7 +301,7 @@ extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e)
 extern "C" void fn_8023077C(void);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-#pragma optimization_level 3
+#pragma opt_common_subs off
 static inline void* spawnCentered(s32 room, const JGeometry::TVec3f& pos, s32 id) {
     s32 col = pos.x * (1.0f / 512.0f);
     s32 row = pos.y / 384.0f;
