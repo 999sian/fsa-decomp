@@ -613,132 +613,118 @@ extern "C" void* fn_804030C4(u32 tag, const char* name);
 extern "C" void fn_80440D78(void* p, void* r);
 extern "C" void fn_80440CE4(void* p, void* r);
 extern "C" f32 getRotate__7J2DPaneCFv(void* pane);
-struct Menu372C4 {
+struct RulePane {
+    void* vtable;
+    u8 field_04[0x28];
+    RulePane() { vtable = lbl_804AF86C; }
+};
+struct RuleMenu {
     void* vtable;
     J2DScreen* screen;
-};
-struct Menu372C4Names {
-    char screen[0xc];
-    char alternateScreen[0x10];
-    char image[0x14];
-    char alternateImage[1];
+    RulePane* title;
+    RulePane* arrows[2];
+    RulePane* data[2];
+    RulePane* bars[6];
+    RulePane* top;
+    void* buttons;
+    f32 questionOffset;
+    f32 arrowX;
+    f32 arrowY;
+    f32 textWidth[3];
+    s32 pad;
+    s16 timer;
+    s16 cursor;
+    s16 field_5C;
+    s16 shakeTimer;
+    s16 arrowTimer;
+    s16 arrowRotate[2];
+    s16 shake;
+    u8 option[3];
+    u8 state;
+    u8 battle;
 };
 static inline void* allocateMenuPane() {
     void* pane = __nw__FUl(0x2c);
     if (pane) *(char**)pane = lbl_804AF86C;
     return pane;
 }
-extern "C" void* fn_804372C4(void* this_) {
-    char* self = (char*)this_;
-    J2DScreen* screen;
-    *(char**)this_ = lbl_804B16A8;
-    screen = (J2DScreen*)__nw__FUl(0x118);
-    if (screen) __ct__9J2DScreenFv(screen);
-    *(J2DScreen**)(self + 0x4) = screen;
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), "rule.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x28));
+extern "C" u8* fn_804372C4(u8* self) {
+    *(void**)self = lbl_804B16A8;
+    *(J2DScreen**)(self + 0x4) = new J2DScreen;
+    if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
+        (*(J2DScreen**)(self + 0x4))->setPriority("rule.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     } else {
-        setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 4), "rule_bat.blo", 0x1100000, *(void**)(lbl_80529DEC + 0x28));
+        (*(J2DScreen**)(self + 0x4))->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     }
     *(void**)(self + 0x8) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x8), ((VtSlots*)*(void**)(self + 0x4))->s13(0x506f7062626b3033ULL));
+    fn_80402F04(*(void**)(self + 0x8), (*(J2DScreen**)(self + 0x4))->search('Popbbk03'));
     *(void**)(self + 0xc) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0xc), ((VtSlots*)*(void**)(self + 0x4))->s13(0x5061723031ULL));
+    fn_80402F04(*(void**)(self + 0xc), (*(J2DScreen**)(self + 0x4))->search('Par01'));
     *(void**)(self + 0x10) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x10), ((VtSlots*)*(void**)(self + 0x4))->s13(0x5061723032ULL));
+    fn_80402F04(*(void**)(self + 0x10), (*(J2DScreen**)(self + 0x4))->search('Par02'));
     *(void**)(self + 0x14) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x14), ((VtSlots*)*(void**)(self + 0x4))->s13(0x004e646174613033ULL));
+    fn_80402F04(*(void**)(self + 0x14), (*(J2DScreen**)(self + 0x4))->search('Ndata03'));
     *(void**)(self + 0x18) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x18), ((VtSlots*)*(void**)(self + 0x4))->s13(0x004e646174613032ULL));
+    fn_80402F04(*(void**)(self + 0x18), (*(J2DScreen**)(self + 0x4))->search('Ndata02'));
     *(void**)(self + 0x1c) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x1c), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613031ULL));
+    fn_80402F04(*(void**)(self + 0x1c), (*(J2DScreen**)(self + 0x4))->search('Prba01'));
     *(void**)(self + 0x20) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x20), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613032ULL));
+    fn_80402F04(*(void**)(self + 0x20), (*(J2DScreen**)(self + 0x4))->search('Prba02'));
     *(void**)(self + 0x24) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x24), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613033ULL));
+    fn_80402F04(*(void**)(self + 0x24), (*(J2DScreen**)(self + 0x4))->search('Prba03'));
     *(void**)(self + 0x28) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x28), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613034ULL));
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
+    fn_80402F04(*(void**)(self + 0x28), (*(J2DScreen**)(self + 0x4))->search('Prba04'));
+    if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
         *(void**)(self + 0x30) = 0;
         *(void**)(self + 0x2c) = 0;
     } else {
         *(void**)(self + 0x2c) = allocateMenuPane();
-        fn_80402F04(*(void**)(self + 0x2c), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613035ULL));
+        fn_80402F04(*(void**)(self + 0x2c), (*(J2DScreen**)(self + 0x4))->search('Prba05'));
         *(void**)(self + 0x30) = allocateMenuPane();
-        fn_80402F04(*(void**)(self + 0x30), ((VtSlots*)*(void**)(self + 0x4))->s13(0x0000507262613036ULL));
+        fn_80402F04(*(void**)(self + 0x30), (*(J2DScreen**)(self + 0x4))->search('Prba06'));
     }
     *(void**)(self + 0x34) = allocateMenuPane();
-    fn_80402F04(*(void**)(self + 0x34), ((VtSlots*)*(void**)(self + 0x4))->s13(0x50746f7062623037ULL));
-    *(void**)(self + 0x38) = *(void**)((char*)lbl_8053AED8 + 0x8);
-    void* image = fn_804030C4(0x54494d47, "kk_kettei_01.bti");
+    fn_80402F04(*(void**)(self + 0x34), (*(J2DScreen**)(self + 0x4))->search('Ptopbb07'));
+    *(void**)(self + 0x38) = *(void**)((u8*)lbl_8053AED8 + 0x8);
+    void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);
-    fn_80440CE4(lbl_8053AED8, fn_804030C4(0x54494d47, "kk_modoru_01.bti"));
-    {
-        void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
+    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', "kk_modoru_01.bti"));
 
-        void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54613032ULL);
-
-        ((J2DTextBox*)p)->setFont((JUTFont*)font);
+    JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta02'))->setFont(font);
+    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq02'))->setFont(font);
+    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta01'))->setFont(font);
+    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+    ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq01'))->setFont(font);
+    if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
+        font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+        ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Ta03'))->setFont(font);
+        font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
+        ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search('Tq03'))->setFont(font);
     }
-    {
-        void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
-
-        void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54713032ULL);
-
-        ((J2DTextBox*)p)->setFont((JUTFont*)font);
-    }
-    {
-        void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
-
-        void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54613031ULL);
-
-        ((J2DTextBox*)p)->setFont((JUTFont*)font);
-    }
-    {
-        void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
-
-        void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54713031ULL);
-
-        ((J2DTextBox*)p)->setFont((JUTFont*)font);
-    }
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x7f) == 0) {
-        {
-            void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
-
-            void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54613033ULL);
-
-            ((J2DTextBox*)p)->setFont((JUTFont*)font);
-        }
-        {
-            void* font = *(void**)((char*)lbl_8053AD78 + 0x154);
-
-            void* p = ((VtSlots*)*(void**)(self + 0x4))->s13(0x54713033ULL);
-
-            ((J2DTextBox*)p)->setFont((JUTFont*)font);
-        }
-    }
-    *(s16*)(self + 0x62) = (s16)(int)getRotate__7J2DPaneCFv(((VtSlots*)*(void**)(self + 0x4))->s13(0x5061723031ULL));
-    *(s16*)(self + 0x64) = (s16)(int)getRotate__7J2DPaneCFv(((VtSlots*)*(void**)(self + 0x4))->s13(0x5061723032ULL));
-    f32 zero = 0.0f;
-    *(f32*)(self + 0x3c) = zero;
-    *(f32*)(self + 0x40) = zero;
-    *(f32*)(self + 0x44) = zero;
+    *(s16*)(self + 0x62) = (*(J2DScreen**)(self + 0x4))->search('Par01')->getRotate();
+    *(s16*)(self + 0x64) = (*(J2DScreen**)(self + 0x4))->search('Par02')->getRotate();
+    *(f32*)(self + 0x3c) = 0.0f;
+    *(f32*)(self + 0x40) = 0.0f;
+    *(f32*)(self + 0x44) = 0.0f;
     *(s16*)(self + 0x58) = 0;
     *(s16*)(self + 0x5a) = 0;
     *(s16*)(self + 0x5c) = 0;
     *(s16*)(self + 0x5e) = 0;
     *(s16*)(self + 0x60) = 0;
     *(s16*)(self + 0x66) = 0;
-    *(u32*)(self + 0x54) = 0;
-    *(f32*)(self + 0x48) = zero;
+    *(s32*)(self + 0x54) = 0;
+    *(f32*)(self + 0x48) = 0.0f;
     *(u8*)(self + 0x68) = 0;
-    *(f32*)(self + 0x4c) = zero;
+    *(f32*)(self + 0x4c) = 0.0f;
     *(u8*)(self + 0x69) = 0;
-    *(f32*)(self + 0x50) = zero;
+    *(f32*)(self + 0x50) = 0.0f;
     *(u8*)(self + 0x6a) = 0;
     *(u8*)(self + 0x6b) = 0;
     *(u8*)(self + 0x6c) = 0;
-    return this_;
+    return self;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
