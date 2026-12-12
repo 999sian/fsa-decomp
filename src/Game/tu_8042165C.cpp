@@ -417,7 +417,7 @@ static inline void ReleaseSlot(void** slot) {
     }
     *slot = 0;
 }
-extern "C" void fn_8042165C(u8* self) {
+extern "C" void fn_8042165C(void* self) {
     u8* base = (u8*)lbl_8048E1B8;
     u8* flags;
     u8* timers;
@@ -425,7 +425,7 @@ extern "C" void fn_8042165C(u8* self) {
     s32 j;
     s32 k;
     f32* ys;
-    u8* this_ = self;
+    u8* this_ = (u8*)self;
     f32* xs;
     u32 mask;
     f32 pos[2];
