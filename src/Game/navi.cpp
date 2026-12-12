@@ -77,6 +77,7 @@ extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
 extern u16 lbl_8046A78C[4][4];
 static inline bool navi_eq(s32 a, s32 b) { return a == b; }
+static inline s32 navi_room(const char* p) { return *(const s32*)(p + 4); }
 extern const u8 lbl_8053FD50[6];
 extern "C" void fn_801CE120(void* this_);
 extern "C" void fn_801D0F40(void* this_);
