@@ -1440,6 +1440,28 @@ extern "C" void fn_802F91AC(void* self, f32* __restrict p, u8* o, u8* out, f32 f
     } else fn_8013B3F0(lbl_8053AB10);
 }
 
+// Converts a little endian BGR555 palette to RGB5A3. The first color of every row is
+// transparent; returns what the very first one would have been.
+static inline u16 ConvertPalette802F(u8* dst, u8* src, u32 len) {
+    u16 first;
+    for (s32 i = 0; (u32)i < len; i += 2) {
+        u16 v;
+        if (i != 0 && !(i & 0x1f)) {
+            v = 0;
+        } else {
+            u16 w = src[0] | (src[1] << 8);
+            v = ((w & 0x1f) << 10) | (w & 0x3e0) | ((w >> 10) & 0x1f) | 0x8000;
+            if (i == 0) {
+                first = v;
+                v = 0;
+            }
+        }
+        dst[i] = v >> 8;
+        dst[i + 1] = v;
+        src += 2;
+    }
+    return first;
+}
 // Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
 static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
     for (s32 i = 0; (u32)i < len; i += 2) {
@@ -1714,35 +1736,10 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
         t[0x1b4] = x >> 8;
         t[0x1b5] = x;
     }
-    s = *(u8**)(table + 0xc) + dstOff;
+    u8* colors = *(u8**)(table + 0xc) + dstOff;
     u8* outputTable = this_;
     outputTable += offset;
-    d = *(u8**)(outputTable + 0x18) + dstOff;
-    for (i = 0; (u32)i < length; i += 2) {
-        u16 v = (s[i] << 8) | s[i + 1];
-        if (v & 0x8000) {
-            s32 r;
-            u8 c,b,a;
-            u16 pixel = v;
-            r=(s32)__fmadds((f32)((pixel>>10)&31),lbl_80541518,lbl_805414F8);
-            if(r<0) r=0; else if(r>31) r=31;
-            a=r;
-            r=(s32)__fmadds((f32)((pixel>>5)&31),lbl_80541518,lbl_805414F8);
-            if(r<0) r=0; else if(r>31) r=31;
-            b=r;
-            r=(s32)__fmadds((f32)(pixel&31),lbl_80541518,lbl_805414F8);
-            if(r<0) r=0; else if(r>31) r=31;
-            c=r;
-            if (flag != 0) {
-                v = 0x8000 | (c << 10) | (a << 5) | b;
-            } else {
-                v = 0x8000 | (a << 10) | (b << 5) | c;
-            }
-        }
-        d[i] = v >> 8;
-        d[i + 1] = v;
-    }
-    DCFlushRange(d, length);
+    BrightenPalette802F(*(u8**)(outputTable + 0x18) + dstOff, colors, length, flag);
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
