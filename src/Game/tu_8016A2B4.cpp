@@ -1088,8 +1088,8 @@ static inline void spawnEffectA8016D398(void* a5,s32 a3,void* a8) {
                     if(*(JPABaseEmitter**)p){(*(JPABaseEmitter**)p)->setFlag(0x40);}
                     if(*(JAUSoundObject**)(p+0x18)){
                         if(*(u8*)a8){
-                            if((u8)a3){(*(JAUSoundObject**)(p+0x18))->startSound(JAISoundID(0x30078));}
-                            else {(*(JAUSoundObject**)(p+0x18))->startSound(JAISoundID(0x30031));}
+                            if((u8)a3){playEffectSound8016D398(p,0x30078);}
+                            else {playEffectSound8016D398(p,0x30031);}
                             *(u8*)a8=0;
                         }else {*(u8*)a8=1;}
                     }
