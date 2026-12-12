@@ -393,19 +393,19 @@ struct GroupPath {
         return done;
     }
 };
-#pragma opt_common_subs off
-#pragma opt_propagation off
+#pragma opt_common_subs on
+#pragma opt_propagation on
 extern "C" void fn_80209640(void* this_, f32* out) {
     GroupPath* path = (GroupPath*)this_;
     JGeometry::TVec2<f32> old = path->mPos;
     switch (path->mState) {
     case 0:
-        if (path->slide(path->isDirection(0))) {
+        if (path->slide(path->mDirection == 0)) {
             path->mState = 1;
         }
         break;
     case 1:
-        if (path->turn(path->isDirection(0))) {
+        if (path->turn(path->mDirection == 0)) {
             path->mState = 2;
         }
         break;
@@ -434,7 +434,5 @@ extern "C" void fn_80209640(void* this_, f32* out) {
         out[1] -= old.y;
     }
 }
-#pragma opt_propagation reset
-#pragma opt_common_subs reset
 
 
