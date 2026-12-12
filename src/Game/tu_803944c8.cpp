@@ -1264,6 +1264,9 @@ struct MsgProc {
     }
     MsgLayout* getLayout() const { return layout; }
     s32 getCur() const { return cur; }
+    f32 getPosA(int i) const { return posA[i]; }
+    f32 getPosB(int i) const { return posB[i]; }
+    s32 getRubyLine() const { return slotLine[rubySlot + 3]; }
     s32 getSlotLine(int i) const { return slotLine[i]; }
     s32 getLineTab(int i) const { return lineTab[i]; }
     // Whether the current line keeps its own left edge (no centring).
@@ -2790,18 +2793,18 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
         return;
     }
     s32 x = 0;
-    if (!p->testBit(p->cur)) {
-        if (p->layout->getM16c() == 0 || !p->testBit(p->cur)) {
+    if (!p->testBit(p->getCur())) {
+        MsgLayout* l = p->getLayout();
+        if (l->m16c == 0 || !p->testBit(p->getCur())) {
             f32 base;
             f32 pos;
-            if (!p->layout->isWideFont()) {
-                base = p->layout->getBaseE8();
-                pos = p->posA[p->cur];
+            if (!(l->font->flags & 0x40)) {
+                base = l->baseE8;
+                pos = p->posA[p->getCur()];
             } else {
-                base = p->layout->getBaseF0();
-                f32 extra = p->posB[p->cur];
-                extra -= 3.0f;
-                pos = p->posA[p->cur] + extra;
+                base = l->baseF0;
+                pos = p->posA[p->getCur()];
+                pos += p->posB[p->getCur()] - 3.0f;
             }
             f32 delta = base - pos;
             f32 half = 0.5f;
@@ -2809,7 +2812,7 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
         }
     }
     MsgLayout* const l = p->layout;
-    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->slotLine[p->rubySlot + 3] - p->lineTab[l->getTopLine()] - 1));
+    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->getSlotLine(p->rubySlot + 3) - p->getLineTab(l->m15c) - 1));
     p->rubySlot++;
 }
 
