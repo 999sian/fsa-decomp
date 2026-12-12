@@ -1553,62 +1553,63 @@ extern "C" void fn_800FBD90(void* this_) {
 }
 
 extern "C" void fn_800FC128(void* this_) {
-    char* a;
-    char* self=(char*)this_;
-    u8 ready;
-    if (*(u8*)(self+0x2ac)==0) {
-        *(s32*)(self+0xb0)=4;
-        *(s32*)(self+0x27c)=1;
-        *(s32*)(self+0x234)=0;
-        *(s32*)(self+0x230)=8;
-        fn_801F0E34(this_,0x40005,0);
-        *(u8*)(self+0x2ad)=ready=1;
-    } else ready=0;
-    if (ready) {
-        *(s16*)(self+0x284)=0;
-        *(s16*)(self+0x286)=0;
-        JGeometry::TVec3<f32> zero(0.0f,0.0f,0.0f);
-        a=(char*)fn_801F666C(fn_801F856C(),*(u32*)(self+0x288));
-        char* b=(char*)fn_801F666C(fn_801F856C(),*(u32*)(self+0x28c));
-        *(JGeometry::TVec3<f32>*)(a+0x3c)=zero;
-        *(JGeometry::TVec3<f32>*)(b+0x3c)=zero;
+    char* self = (char*)this_;
+    if (wrtcStartIdle(this_)) {
+        *(s16*)(self + 0x284) = 0;
+        *(s16*)(self + 0x286) = 0;
+        JGeometry::TVec3<f32> zero(0.0f, 0.0f, 0.0f);
+        char* a = (char*)fn_801F666C(fn_801F856C(), *(u32*)(self + 0x288));
+        char* b = (char*)fn_801F666C(fn_801F856C(), *(u32*)(self + 0x28c));
+        *(JGeometry::TVec3<f32>*)(a + 0x3c) = zero;
+        *(JGeometry::TVec3<f32>*)(b + 0x3c) = zero;
         return;
     }
-    if (*(u8*)(self+0x256)!=0) --*(u8*)(self+0x256);
-    if (*(u8*)(self+0x278)==3 || *(u8*)(self+0x278)==6) *(s32*)(self+0xb0)=16;
-    else *(s32*)(self+0xb0)=4;
-    u8 flash;
-    if (*(u32*)(self+0x268)!=0) {
-        *(u32*)(self+0x268)+=0x2000;
-        if (*(u32*)(self+0x268)>0x20000) *(u32*)(self+0x268)=0;
-        flash=1;
-    } else flash=0;
-    if (flash==1) {
-        fn_801F3D94(this_,1);
+    if (*(u8*)(self + 0x256) != 0) {
+        --*(u8*)(self + 0x256);
+    }
+    if (*(u8*)(self + 0x278) == 3 || *(u8*)(self + 0x278) == 6) {
+        *(s32*)(self + 0xb0) = 0x10;
+    } else {
+        *(s32*)(self + 0xb0) = 4;
+    }
+    if (wrtcStepFlash(this_) == 1) {
+        fn_801F3D94(this_, 1);
         return;
     }
-    if (*(s32*)(self+0x234)>=100) {
-        *(u16*)(self+0x2b2)+=0x400;
-        *(u16*)(self+0x2b4)-=0x400;
+    if (*(s32*)(self + 0x234) >= 100) {
+        *(u16*)(self + 0x2b2) += 0x400;
+        *(u16*)(self + 0x2b4) -= 0x400;
     }
-    if (*(s32*)(self+0x234)==20) *(s32*)(self+0x27c)=0;
-    if (*(u16*)(self+0x2b2)==0x4000 || *(u16*)(self+0x2b2)==0xc000) fn_801F0E34(this_,0x400cb,0);
-    if (*(s16*)(self+0x284)>0) --*(s16*)(self+0x284);
-    if (*(s16*)(self+0x286)>0) --*(s16*)(self+0x286);
-    if (*(s16*)(self+0x284)<50 && *(u16*)(self+0x2b2)>0x3000 && *(u16*)(self+0x2b2)<0x5000) *(s16*)(self+0x284)=0;
-    if (*(s16*)(self+0x286)<50 && *(u16*)(self+0x2b4)>0x3000 && *(u16*)(self+0x2b4)<0x5000) *(s16*)(self+0x286)=0;
-    ++*(s32*)(self+0x234);
-    if (*(s16*)(self+0x284)==0 && *(s16*)(self+0x286)==0) {
-        *(s32*)(self+0x27c)=1;
-        *(s32*)(self+0x230)=2;
-        *(s32*)(self+0x234)=(s32)(300.0f+(f32)(s32)(100.0f*WRTC_random()));
+    if (*(s32*)(self + 0x234) == 20) {
+        *(s32*)(self + 0x27c) = 0;
     }
-    *(u16*)(self+0x260)+=0x200;
-    *(f32*)(self+0x14)=5.0f*sincosTable___5JMath[(((u32)*(u16*)(self+0x260)>>5)&0x7ff)*2]+*(f32*)(self+0x25c);
-    *(u16*)(self+0x262)+=0xb0;
-    *(f32*)(self+0xc)=100.0f*sincosTable___5JMath[(((u32)*(u16*)(self+0x262)>>5)&0x7ff)*2]+*(f32*)(self+0x23c);
-    *(f32*)(self+0x10)=50.0f*sincosTable___5JMath[(((u32)*(u16*)(self+0x262)>>5)&0x7ff)*2+1]+*(f32*)(self+0x240)-50.0f;
-    fn_801F3D94(this_,1);
+    if (*(u16*)(self + 0x2b2) == 0x4000 || *(u16*)(self + 0x2b2) == 0xc000) {
+        fn_801F0E34(this_, 0x400cb, 0);
+    }
+    if (*(s16*)(self + 0x284) > 0) {
+        --*(s16*)(self + 0x284);
+    }
+    if (*(s16*)(self + 0x286) > 0) {
+        --*(s16*)(self + 0x286);
+    }
+    if (*(s16*)(self + 0x284) < 50 && *(u16*)(self + 0x2b2) > 0x3000 && *(u16*)(self + 0x2b2) < 0x5000) {
+        *(s16*)(self + 0x284) = 0;
+    }
+    if (*(s16*)(self + 0x286) < 50 && *(u16*)(self + 0x2b4) > 0x3000 && *(u16*)(self + 0x2b4) < 0x5000) {
+        *(s16*)(self + 0x286) = 0;
+    }
+    ++*(s32*)(self + 0x234);
+    if (*(s16*)(self + 0x284) == 0 && *(s16*)(self + 0x286) == 0) {
+        *(s32*)(self + 0x27c) = 1;
+        *(s32*)(self + 0x230) = 2;
+        *(s32*)(self + 0x234) = (s32)(300.0f + (f32)(s32)(100.0f * WRTC_randomUnit()));
+    }
+    *(u16*)(self + 0x260) += 0x200;
+    *(f32*)(self + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x260) >> 5) & 0x7ff) * 2] + *(f32*)(self + 0x25c);
+    *(u16*)(self + 0x262) += 0xb0;
+    *(f32*)(self + 0xc) = 100.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x262) >> 5) & 0x7ff) * 2] + *(f32*)(self + 0x23c);
+    *(f32*)(self + 0x10) = 50.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x262) >> 5) & 0x7ff) * 2 + 1] + *(f32*)(self + 0x240) - 50.0f;
+    fn_801F3D94(this_, 1);
 }
 
 extern "C" void fn_800FC4A8(void* this_) {
