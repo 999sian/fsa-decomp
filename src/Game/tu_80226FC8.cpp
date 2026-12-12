@@ -455,7 +455,7 @@ extern "C" void fn_80227F50(void* this_) {
     }
     x0+=xy.x; y0+=xy.y; x1+=xy.x; y1+=xy.y;
     if(((*(s32*)(p+0x90))&0x7f)==0x20) {
-        boxA.x0=x0; boxA.y0=y0; boxA.x1=x1; boxA.y1=y1; fn_80227530(p,(f32*)&boxA);
+        boxA.x0=x0; boxA.y0=y0; boxA.x1=x1; boxA.y1=y1; ((void (*)(u8*, GateBox))fn_80227530)(p,boxA);
     } else if(((*(s32*)(p+0x90))&0x7f)==0x24) {
         for(s32 j=0;j<4;j++) {
             if(*((u8*)lbl_8053AAF8+0x7e) && !fn_8022C8EC(j)) {
