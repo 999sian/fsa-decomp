@@ -264,8 +264,8 @@ static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
     return ok;
 }
 
-static inline u8& tu801D3320_pickPoint(u8* list, int n) {
-    return list[fn_801CD664(n)];
+static inline s8& tu801D3320_pickPoint(u8* list, int n) {
+    return ((s8*)list)[fn_801CD664(n)];
 }
 
 static inline bool tu801D3320_isPointInRoom(char* this_, u32 i, s32 room) {
