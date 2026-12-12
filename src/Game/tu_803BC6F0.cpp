@@ -5698,101 +5698,51 @@ extern "C" u8* fn_803D0264(u8* p) {
     }
     return p;
 }
-extern "C" u8 lbl_804AFB90[];
-extern "C" u8 lbl_80527E68[];
-extern "C" void __register_global_object(void* object, void* destructor, void* registration);
-extern "C" void __ct__17JASGenericMemPoolFv(void* p);
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void* p);
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void* p);
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void* p);
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void* p);
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void* p);
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void* p);
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void* p);
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void* p);
-extern "C" void __dt__18JASMemPool_5JAISeFv(void* p);
-#pragma opt_common_subs off
-extern "C" void fn_803D24E4(void) {
-    u8* registration=lbl_80527E68;
-    u32* s = (u32*)lbl_804AFB90;
-    u32* d = (u32*)(lbl_804AFB90 + 0x1e0);
-    d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
-    d[8] = s[8]; d[9] = s[9]; d[10] = s[10]; d[11] = s[11]; d[12] = s[12]; d[13] = s[13]; d[14] = s[14]; d[15] = s[15];
-    d[16] = s[16]; d[17] = s[17]; d[18] = s[18]; d[19] = s[19]; d[20] = s[20]; d[21] = s[21]; d[22] = s[22]; d[23] = s[23];
-    d[24] = s[24]; d[25] = s[25]; d[26] = s[26]; d[27] = s[27]; d[28] = s[28]; d[29] = s[29]; d[30] = s[30]; d[31] = s[31];
-    d[32] = s[32]; d[33] = s[33]; d[34] = s[34]; d[35] = s[35]; d[36] = s[36]; d[37] = s[37]; d[38] = s[38]; d[39] = s[39];
-    d[40] = s[40]; d[41] = s[41]; d[42] = s[42]; d[43] = s[43]; d[44] = s[44]; d[45] = s[45]; d[46] = s[46]; d[47] = s[47];
-    d[48] = s[48]; d[49] = s[49]; d[50] = s[50]; d[51] = s[51]; d[52] = s[52]; d[53] = s[53]; d[54] = s[54]; d[55] = s[55];
-    d[56] = s[56]; d[57] = s[57]; d[58] = s[58]; d[59] = s[59]; d[60] = s[60]; d[61] = s[61]; d[62] = s[62]; d[63] = s[63];
-    d[64] = s[64]; d[65] = s[65]; d[66] = s[66]; d[67] = s[67]; d[68] = s[68]; d[69] = s[69]; d[70] = s[70]; d[71] = s[71];
-    d[72] = s[72]; d[73] = s[73]; d[74] = s[74]; d[75] = s[75]; d[76] = s[76]; d[77] = s[77]; d[78] = s[78]; d[79] = s[79];
-    d[80] = s[80]; d[81] = s[81]; d[82] = s[82]; d[83] = s[83]; d[84] = s[84]; d[85] = s[85]; d[86] = s[86]; d[87] = s[87];
-    d[88] = s[88]; d[89] = s[89]; d[90] = s[90]; d[91] = s[91]; d[92] = s[92]; d[93] = s[93]; d[94] = s[94]; d[95] = s[95];
-    d[96] = s[96]; d[97] = s[97]; d[98] = s[98]; d[99] = s[99]; d[100] = s[100]; d[101] = s[101]; d[102] = s[102]; d[103] = s[103];
-    d[104] = s[104]; d[105] = s[105]; d[106] = s[106]; d[107] = s[107]; d[108] = s[108]; d[109] = s[109]; d[110] = s[110]; d[111] = s[111];
-    d[112] = s[112]; d[113] = s[113]; d[114] = s[114]; d[115] = s[115]; d[116] = s[116]; d[117] = s[117]; d[118] = s[118]; d[119] = s[119];
-    if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, (void*)__dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, registration);
-        __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
-    }
-    if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, (void*)__dt__35JASMemPool_MultiThreaded_8JASTrackFv, registration + 0xc);
-        __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
-    }
-    if (__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, (void*)__dt__38JASMemPool_MultiThreaded_10JASChannelFv, registration + 0x18);
-        __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, (void*)__dt__29JASMemPool_15JASPoolObj3_FSAFv, registration + 36);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, (void*)__dt__29JASMemPool_15JASPoolObj4_FSAFv, registration + 48);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
-    }
-    if (__init__memPool___30JASPoolAllocObject_9JAIStream == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, (void*)__dt__22JASMemPool_9JAIStreamFv, registration + 60);
-        __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
-    }
-    if (__init__memPool___35JASPoolAllocObject_13JAISoundChild == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, (void*)__dt__27JASMemPool_13JAISoundChildFv, registration + 72);
-        __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
-    }
-    if (__init__memPool___27JASPoolAllocObject_6JAISeq == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, (void*)__dt__19JASMemPool_6JAISeqFv, registration + 84);
-        __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
-    }
-    if (__init__memPool___26JASPoolAllocObject_5JAISe == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, (void*)__dt__18JASMemPool_5JAISeFv, registration + 96);
-        __init__memPool___26JASPoolAllocObject_5JAISe = 1;
-    }
-}
+
+// State handlers, indexed by the state at +0x110.
+Tu803CE9ECFn lbl_804AFD70[40] = {
+    &Tu803CE9ECObj::fn_803CE370,
+    &Tu803CE9ECObj::fn_803CE11C,
+    &Tu803CE9ECObj::fn_803CE05C,
+    &Tu803CE9ECObj::fn_803CDEE8,
+    &Tu803CE9ECObj::fn_803CD75C,
+    &Tu803CE9ECObj::fn_803CD2DC,
+    &Tu803CE9ECObj::fn_803CC760,
+    &Tu803CE9ECObj::fn_803CC62C,
+    &Tu803CE9ECObj::fn_803CC53C,
+    &Tu803CE9ECObj::fn_803CC490,
+    &Tu803CE9ECObj::fn_803CC3DC,
+    &Tu803CE9ECObj::fn_803CC2BC,
+    &Tu803CE9ECObj::fn_803CC17C,
+    &Tu803CE9ECObj::fn_803CC0D8,
+    &Tu803CE9ECObj::fn_803CC048,
+    &Tu803CE9ECObj::fn_803CBF0C,
+    &Tu803CE9ECObj::fn_803CBEE0,
+    &Tu803CE9ECObj::fn_803CBE38,
+    &Tu803CE9ECObj::fn_803CB3DC,
+    &Tu803CE9ECObj::fn_803CABAC,
+    &Tu803CE9ECObj::fn_803C9F80,
+    &Tu803CE9ECObj::fn_803C9F14,
+    &Tu803CE9ECObj::fn_803C9898,
+    &Tu803CE9ECObj::fn_803C9338,
+    &Tu803CE9ECObj::fn_803C92B8,
+    &Tu803CE9ECObj::fn_803C8B80,
+    &Tu803CE9ECObj::fn_803C7F7C,
+    &Tu803CE9ECObj::fn_803C7CA0,
+    &Tu803CE9ECObj::fn_803C70B8,
+    &Tu803CE9ECObj::fn_803C6798,
+    &Tu803CE9ECObj::fn_803C6690,
+    &Tu803CE9ECObj::fn_803C61C4,
+    &Tu803CE9ECObj::fn_803C5808,
+    &Tu803CE9ECObj::fn_803C579C,
+    &Tu803CE9ECObj::fn_803C5190,
+    &Tu803CE9ECObj::fn_803C4628,
+    &Tu803CE9ECObj::fn_803C4330,
+    &Tu803CE9ECObj::fn_803C4054,
+    &Tu803CE9ECObj::fn_803C3904,
+    &Tu803CE9ECObj::fn_803C2E24,
+};
+
 #pragma opt_common_subs on
+#pragma opt_propagation on
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
