@@ -158,7 +158,6 @@ extern "C" void* fn_800CECCC(unsigned char* data, u32 flags) {
     }
     return 0;
 }
-#pragma exceptions reset
 extern "C" void** fn_800CF2B0(void** p) {
     struct Base {
         void* vt;
