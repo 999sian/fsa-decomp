@@ -299,8 +299,6 @@ static inline void orbitPoint(f32& x, f32& y, const u8* p, const s16 angle, cons
 extern "C" const f32 lbl_8053E3A4;
 extern "C" const f32 lbl_8053E3A8;
 extern "C" void fn_801979C4(u8* p) {
-    f32 cosine;
-    f32 sine;
     f32 y;
     f32 x;
     s32 id;
@@ -322,13 +320,13 @@ extern "C" void fn_801979C4(u8* p) {
     case 0x4c: {
         u16 angle = lbl_804A2880[*(u16*)(p + 0x94)];
         x = *(f32*)(p + 0x280);
+        x += lbl_8053E3A0 * JMASinShort(angle);
         y = *(f32*)(p + 0x284);
-        cosine = JMACosShort(angle);
-        sine = JMASinShort(angle);
-        x += lbl_8053E3A0 * sine;
-        y += lbl_8053E3A0 * cosine;
-        x -= *(f32*)(p + 0xc);
-        y -= *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
+        y += lbl_8053E3A0 * JMACosShort(angle);
+        f32 py = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
+        f32 px = *(f32*)(p + 0xc);
+        x -= px;
+        y -= py;
         f32 direction = JMAAtan2Radian(x, y);
         s16 shortDir = direction * lbl_8053E3A4;
         *(f32*)(p + 0x274) = lbl_8053E3A8 * JMASinShort(shortDir);
