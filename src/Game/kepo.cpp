@@ -155,50 +155,20 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
     if (b < 0 || b > 3) return FALSE;
     return ((1 << (b + a * 4)) & *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
 }
-static inline bool kepoCurStageFlag(u8* globals) {
-    return kepoStageFlag(*(s32*)(globals + 0x118), *(s32*)(globals + 0x11c));
-}
-struct KepoStage { u8 pad[0x118]; s32 stage; s32 area; };
 #pragma opt_propagation on
-#pragma gen_fsel on
-static inline void kepoInitKind(u8* self, KepoStage* cur, bool opened, bool cleared) {
-    s32 v2;
-
-    *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
-    {
-        u32 v = (*(u32*)(self + 0x90) >> 20) & 0x1f;
-        f32 size = (f32)v;
-        *(f32*)(self + 0x2ac) = (f32)v >= lbl_8053FC94 ? size : lbl_8053FC94;
-    }
-    *(s32*)(self + 0x2b0) = (*(u32*)(self + 0x90) >> 25) & 0x1f;
-
-    if (cur->stage == 0 && cur->area == 0 && (*(u32*)(self + 0x90) >> 31) != 0) {
-        *(u32*)(self + 0x230) |= 0x10000;
-    }
-    if ((*(u32*)(self + 0x90) >> 19) & 1) {
-        *(s32*)(self + 0x2b4) = 2;
-    } else {
-        if (cleared || opened || ((v2 = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), v2))) {
-            *(s32*)(self + 0x2b4) = 1;
-            *(u32*)(self + 0x230) &= ~0x10000;
-        } else {
-            *(s32*)(self + 0x2b4) = 0;
-        }
-    }
-}
-#pragma gen_fsel off
-#pragma opt_propagation off
 #pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
     struct KepoStage { u8 pad[0x118]; s32 stage; s32 area; };
-    u32 flag;
-    bool bVar1;
+    s32 v2;
     KepoStage* cur;
+    bool opened[2];
 
     fn_801D0ED0(self);
     cur = (KepoStage*)lbl_80529DEC;
-    flag = kepoStageFlag(cur->stage, cur->area) != 0;
-    bVar1 = ((u8*)fn_802D6A9C())[0x131f9];
+    opened[0] = kepoStageFlag(cur->stage, cur->area);
+    opened[1] = ((u8*)fn_802D6A9C())[0x131f9];
+    bool flag = opened[0];
+    bool bVar1 = opened[1];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
@@ -214,7 +184,7 @@ extern "C" void fn_80219E4C(u8* self) {
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
         *(s32*)(self + 0x2b4) = 2;
     } else {
-        if (flag || bVar1 || ((s32)(flag = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), flag))) {
+        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), v2))) {
             *(s32*)(self + 0x2b4) = 1;
             *(u32*)(self + 0x230) &= ~0x10000;
         } else {
@@ -282,7 +252,7 @@ extern "C" void fn_80219E4C(u8* self) {
     }
 }
 #pragma gen_fsel off
-#pragma opt_propagation on
+#pragma opt_lifetimes on
 // ---- fn_8021A234_dtor.cpp ----
 extern "C" void* fn_801EE434(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
