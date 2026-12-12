@@ -109,7 +109,9 @@ struct Tbl8048C1F8 {
     u8 padA24[0xa5c - 0xa24];
     char pictureFormat[16];
     static u8 color(const u8 (*values)[3], s32 row, s32 col) { return values[row][col]; }
-    static s16 pos(const s16 (*values)[2], s32 row, s32 col) { return values[row][col]; }
+    const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
+    const u8 (*colorTable() const)[3] { return colors; }
+    const s32* styleTable() const { return styleFrames; }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
@@ -3624,7 +3626,7 @@ extern "C" void fn_80405FC0(u8* self) {
 		q += 4;
 	}
 }
-#pragma opt_lifetimes reset
+#pragma opt_propagation off
 extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     u8* tbl = (u8*)&lbl_8048C1F8;
     DrawRec rec;
@@ -3669,12 +3671,12 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
-    s32 frame = *(s16*)(self + 0x432) % 6 + ((s32 (*)[1])(tbl + 0x970))[style][0];
-    Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-    void* res = mgr->get('SOB ', (const char*)(tbl + 0xa34));
+    s32* frames = (s32*)(tbl + 0x970);
+    s32 frame = *(s16*)(self + 0x432) % 6 + frames[style];
+    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)(tbl + 0xa34));
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
-#pragma opt_strength_reduction on
+#pragma opt_propagation reset
 static inline BOOL checkRowBit(u32 idx, int p, int j) {
 	if (p < 0 || p > 7) return FALSE;
 	if (j < 0 || j > 3) return FALSE;
@@ -3806,17 +3808,16 @@ extern "C" void fn_802F86CC(void* obj, f32* pos, void* res, s32 id, DrawRec* rec
 extern "C" s32 lbl_8048CB58[];
 extern "C" u8 lbl_8048CC2C[];
 extern u8* lbl_8053AAF8;
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 #pragma peephole on
+#pragma opt_propagation off
 extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
-    f32 pos[3];
+	f32 pos[3];
+	f32 box[4];
+	DrawRec rec;
 
-    f32 box[4];
-    DrawRec rec;
-	f32 vec[3];
-
-	const s32 st = *(s32*)(self + 0x380);
-    const s32 seg = (st % 40) / 10;
+	s32 timer = *(s32*)(self + 0x380);
+	s32 frame = (timer % 40) / 10;
 	box[0] = lbl_80543898;
 	box[1] = lbl_80543898;
 	box[2] = lbl_805438E0;
@@ -3834,31 +3835,24 @@ extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
 
 	rec.b26 = 0;
 	rec.ids[2] = 2;
-	vec[0] = pos[0];
-	vec[1] = pos[1] + JMath::sincosTable_.mTable[((u32)(st % 128) & 31) << 6].first;
-	vec[2] = pos[2];
-    Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-    void* res = mgr->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), vec, res, 0xc6, &rec, lbl_805438BC, lbl_805438BC);
+	JGeometry::TVec3<f32> vec(pos[0], pos[1] + JMath::sincosTable_.mTable[((u32)(timer % 128) & 31) << 6].first, pos[2]);
+	void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &vec.x, res, 0xc6, &rec, lbl_805438BC, lbl_805438BC);
 
 	pos[0] -= lbl_805438EC;
 	pos[1] += lbl_805438F0;
 	rec.ids[2] = 3;
-	const s32* const ids = lbl_8048CB58;
-    const s32 offset = seg;
-    const s32 id = ids[offset] + 0xc0;
-	mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-    res = mgr->get('SOB ', (const char*)lbl_8048CC2C);
+	const s32 id = lbl_8048CB58[frame] + 0xc0;
+	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, &rec, lbl_805438BC, lbl_805438BC);
 
 	pos[0] += lbl_805438F4;
 	rec.ids[2] = 4;
-	const s32 id2 = ids[offset] + 0xc3;
-	mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-    res = mgr->get('SOB ', (const char*)lbl_8048CC2C);
+	const s32 id2 = lbl_8048CB58[frame] + 0xc3;
+	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id2, &rec, lbl_805438BC, lbl_805438BC);
 }
-
+#pragma opt_propagation on
 extern "C" void fn_8040245C(void*,s32,s32,u8,s32);
 extern "C" s32 lbl_8048C8EC[];
 #pragma opt_common_subs off
