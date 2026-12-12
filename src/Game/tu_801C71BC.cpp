@@ -135,12 +135,13 @@ static inline bool isRailSlotInRoom(char* this_, u8 slot) {
     return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
 }
 
-static inline bool leaveOtherRoom(char* this_) {
-    if (!isRailSlotInRoom(this_, 0xff)) {
-        fn_801C79A0(this_);
-        return true;
-    }
-    return false;
+static inline bool isNeighbourInRoom(char* this_, const u8& slot) {
+    s32 room = *(s32*)(this_ + 0x4);
+    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
+}
+
+static inline bool isCurrentSlotInRoom(char* this_) {
+    return isRailSlotInRoom(this_, 0xff);
 }
 
 static inline u8 checkAbove(char* this_) {
