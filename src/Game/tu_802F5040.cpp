@@ -1482,10 +1482,9 @@ static inline u8* UnpackResource802F(u8* this_, u8* src) {
 }
 // The same conversion, for palettes whose very first color isn't needed.
 static inline void ConvertPaletteRows802F(u8* this_, u8* dst, u8* src, u32 srcOff, u32 len) {
-    s32 i;
+    u16 v;
     u8* input = UnpackResource802F(this_, src) + srcOff;
-    for (i = 0; (u32)i < len; i += 2) {
-        u16 v;
+    for (s32 i = 0; (u32)i < len; i += 2) {
         if (i != 0 && !(i & 0x1f)) {
             v = 0;
         } else {
