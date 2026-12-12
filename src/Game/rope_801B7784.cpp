@@ -111,10 +111,12 @@ static inline void rope_searchTarget(u8* this_) {
             if (!fn_801D0B44(this_, i)) {
                 continue;
             }
-            f32 dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
-            f32 dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
             f32 distY;
             f32 distX;
+            f32 dy;
+            f32 dx;
+            dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
+            dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
             if (dx <= 10.0f) {
                 distY = fn_801D0DA0(this_, i, this_ + 0xc);
                 if (100.0f < distY && distY < 14400.0f && distY < best) {
