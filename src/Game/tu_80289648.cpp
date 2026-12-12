@@ -97,6 +97,44 @@ static inline bool tuCheckHit3(u8* self, s32 idx, s32 room) {
     return false;
 }
 
+static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
+    JGeometry::TVec2<f32> f = box->f;
+    c.z = 0.0f;
+    c.x = 0.5f * (box->i.x - f.x) + f.x;
+    c.y = 0.5f * (box->i.y - f.y) + f.y;
+}
+
+static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
+    f32 x = v.x;
+    f32 x0 = box[0];
+    f32 y0 = box[1];
+    f32 x1 = box[2];
+    f32 y1 = box[3];
+    bool ret = false;
+    if (x >= x0 && v.y >= y0 && x < x1 && v.y < y1) {
+        ret = true;
+    }
+    return ret;
+}
+
+static inline bool tuCheckHit4(u8* self, s32 idx, s32 room) {
+    s32 r = fn_8023DE58(idx);
+    if (r != room) {
+        return false;
+    }
+    for (s32 j = 0; j < 8; j++) {
+        JGeometry::TVec3f v;
+        fn_8022E088(idx, j, &v);
+        v -= *(JGeometry::TVec3f*)(self + 0xc);
+        v.z = 0.0f;
+        if (tuInBox4(v, (f32*)(self + 0x60))) {
+            fn_8022DF48(idx);
+            return true;
+        }
+    }
+    return false;
+}
+
 static inline bool tuCheckHit2(u8* self, s32 idx, s32 room) {
     s32 r = fn_8023DE58(idx);
     if (r != room) {
@@ -241,7 +279,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuGetCenter(self, oldC);
+    tuBoxCenter((JGeometry::TBox2f*)(self + 0x60), oldC);
     switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
@@ -263,12 +301,12 @@ extern "C" void fn_80289A88(Actor* this_) {
     f32 a = *(f32*)(self + 0x238);
     f32 b = *(f32*)(self + 0x23c);
     JGeometry::TVec3f newC;
-    { f32 cx = *(f32*)(self+0x68); f32 cy = *(f32*)(self+0x6c); f32 x, y; newC.z=0.0f; x = 0.5f * (*(f32*)(self+0x60)-cx)+cx; y = 0.5f * (*(f32*)(self+0x64)-cy)+cy; newC.x=x; newC.y=y; }
+    tuBoxCenter((JGeometry::TBox2f*)(self + 0x60), newC);
     *(f32*)(self + 0x230) = a / sw;
     *(f32*)(self + 0x234) = b / sh;
 
     for (s32 i = 0; i < 4; i++) {
-        if (tuCheckHit2(self, i, *(s32*)(self + 0x4))) {
+        if (tuCheckHit3(self, i, *(s32*)(self + 0x4))) {
             if (!(newC - oldC).isZero()) {
                 fn_8023DF68(i, newC - oldC);
             }
