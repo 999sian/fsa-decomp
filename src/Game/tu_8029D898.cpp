@@ -188,6 +188,24 @@ static inline void WaveMgrSetTile(void* mgr, const JGeometry::TVec2<f32>* pos, u
     }
 }
 
+// Same, with the tile declared before the manager (the order decides their registers).
+static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, u32 room, u32 value) {
+    s32 tile;
+    void* mgr;
+    JGeometry::TVec2<f32> t;
+    t.y = pos->y;
+    t.x = pos->x;
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
 static inline void WaveCopyBounds(JGeometry::TBox2f& dst, const JGeometry::TBox2f& src) { dst=src; }
 
 static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u16 value, s32 flag) {
@@ -758,7 +776,7 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
             v2.x=pos->x+table[off/4];
             *(s32*)((u8*)object + 0x20) = fn_80226BC4(&v2, room);
             *(u16*)((u8*)object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
-            WaveSetTile(pos, room, *(u16*)((u8*)object + 0x24));
+            WaveMgrSetTile(lbl_8053AC98, pos, room, *(u16*)((u8*)object + 0x24));
         } else {
             WaveSetTile(pos, room, param_4);
         }
