@@ -29,7 +29,7 @@ extern "C" void* fn_8035E8CC(void* p, short f) {
     return p;
 }
 
-extern "C" void fn_8035E93C(void* this_) {
+extern "C" void state7__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(f32*)(p + 0x10) < lbl_805429A8) {
         if (*(s32*)(p + 0x244) == 0) {
