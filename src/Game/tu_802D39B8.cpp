@@ -2270,9 +2270,10 @@ static inline void clearStageFlags() {
             setRoomValue2948(i, j, 0);
         }
     }
+    int word;
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 128; j++) {
-            setRoomFlag2D48(i, j, 0);
+        for (word = 0; word < 128; word++) {
+            setRoomFlag2D48(i, word, 0);
         }
     }
     for (int i = 0; i < 10; i++) {
