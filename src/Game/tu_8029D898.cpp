@@ -192,8 +192,9 @@ static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, s32 room, u32 
 
 // Same, at the given coordinates.
 static inline void WaveSetTileXY(f32 x, f32 y, s32 room, u16 value) {
-    s32 tile;
+    s32 idx;
     void* mgr;
+    s32 tile;
     JGeometry::TVec2<f32> t;
     t.y = y;
     t.x = x;
