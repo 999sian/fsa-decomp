@@ -554,10 +554,6 @@ static inline bool isRumbleEnabledPort(int port) {
     return isRumbleEnabled(lbl_80499470[port]);
 }
 
-static inline bool isRumbling(s16 port) {
-    return lbl_8053A934[port] != 0;
-}
-
 static inline bool getNumBit(u8 *data, int bit) {
     u8 numBit = (0x80 >> (bit & 7)) & data[bit >> 3];
     return numBit != 0;
