@@ -1212,7 +1212,7 @@ extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
 extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
 extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
-extern "C" void fn_8045A114(void) {
+extern "C" void __sinit_tu_80457DFC_cpp(void) {
     char* base = lbl_8052DBE0;
     if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
         __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
