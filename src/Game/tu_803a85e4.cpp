@@ -1,6 +1,6 @@
 // TU 0x803a85e4-0x803a8dfc.
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
-// fn_803A8884 (ctor) is ~97.4%: this/string-base callee-saved regs swapped.
+// __ct__13Menu_803A8884Fv (ctor) is ~97.4%: this/string-base callee-saved regs swapped.
 #include "types.h"
 
 // ---- from src/Game/fn_803A8600.cpp ----
@@ -165,7 +165,7 @@ extern "C" void fn_80458090(void* obj);
 #define T85_RES (*(T85ResMgr**)((char*)lbl_8053AAF8[0] + 0xa4))
 
 #pragma opt_lifetimes off
-extern "C" void* fn_803A8884(void* this_) {
+extern "C" void* __ct__13Menu_803A8884Fv(void* this_) {
     void** self = (void**)this_;
     self[0] = lbl_804AF878;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
@@ -182,16 +182,8 @@ extern "C" void* fn_803A8884(void* this_) {
         fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
         *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
-    void* o = __nw__FUl(0x364);
-    if (o != NULL) {
-        fn_803EE254(o);
-    }
-    self[1] = o;
-    o = __nw__FUl(0x354);
-    if (o != NULL) {
-        fn_803FCBC4(o);
-    }
-    self[2] = o;
+    self[1] = new Menu_803EE254();
+    self[2] = new Menu_803FCBC4();
     if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
         fn_80458FF0(lbl_8053AF80, 0x100001a, 0, 0);
         fn_80458408(lbl_8053AF80, 0x100001a, 1);
