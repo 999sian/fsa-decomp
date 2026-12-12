@@ -228,7 +228,12 @@ struct T80444A24 {
 };
 
 typedef void (T804446A4::*PMF804446A4)();
-extern PMF804446A4 lbl_804B1B30[];
+PMF804446A4 lbl_804B1B30[4] = {
+    &T804446A4::fn_804445E0,
+    &T804446A4::fn_80444590,
+    &T804446A4::fn_80443DAC,
+    &T804446A4::fn_80443D5C,
+};
 extern "C" bool fn_804446A4(T804446A4* this_) {
     u8 state = *(u8*)((char*)this_ + 0x4d);
     if (state != 4) {
