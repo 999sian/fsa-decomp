@@ -952,10 +952,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     f32 box[4];
     f32 tmp[2];
     u8* p;
-    u8* q;
-    s32 i;
-    s32 m;
-    s32 n;
+    s32 a;
     s32 flags;
     f32 py;
     s16 vel;
@@ -964,13 +961,12 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
 
     p = self;
     *(f32*)(p + 0x240) = lbl_8054286C;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         s32 r;
-        q = p + i;
-        q[0x246] = 0;
-        q[0x24a] = 0;
+        p[0x246 + i] = 0;
+        p[0x24a + i] = 0;
         if (fn_8023F264(i)) {
-            q[0x246] = fn_8035AE9C(p, (void*)i);
+            p[0x246 + i] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);
             f32 c = JMath::sincosTable_.cosShort(*(s16*)(p + 0x230));
@@ -985,7 +981,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             } else {
                 r = 0;
             }
-            q[0x24a] = r;
+            p[0x24a + i] = r;
         }
     }
 
@@ -994,11 +990,11 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         fn_801F0D20(p, 3);
     }
 
-    applyRotationCounter803597EC(p, n);
+    applyRotationCounter803597EC(p, a);
 
-    for (m = 0; m < 4; m++) {
+    for (s32 m = 0; m < 4; m++) {
         if ((s8)p[0x24a + m] != 0) {
-            for (n = 0; n < 4; n++) {
+            for (s32 n = 0; n < 4; n++) {
                 u8 t;
                 if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 &&
                     areOpposed(p[0x24a + m], t)) {
@@ -1020,7 +1016,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        spawnGridWithCooldown(p, 1, m);
+        openPanelTiles(p, 1);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
     old = *(s16*)(p + 0x230);
