@@ -136,6 +136,25 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
 struct T803FC46C {
     u8 pad0[0x184];
     f32 groupMotion[3];
+
+    void fn_803F1C18();
+    void fn_803F1C5C();
+    void fn_803F1C70();
+    void fn_803F2580();
+    void fn_803F2660();
+    void fn_803F267C();
+    void fn_803F2AEC();
+    void fn_803F2B48();
+    void fn_803F2B5C();
+    void fn_803F2B78();
+    void fn_803F32E8();
+    void fn_803F3310();
+    void fn_803F3324();
+    void fn_803F358C();
+    void fn_803F35B0();
+    void fn_803F38A4();
+    void fn_803F4120();
+    void fn_803F5410();
 };
 typedef void (T803FC46C::*PMF803FC46C)();
 extern PMF803FC46C lbl_804B0BDC[];
@@ -669,141 +688,102 @@ extern "C" void fn_803F2B5C(u8* p) {
 
 #pragma opt_propagation off
 extern "C" void fn_803F2B78(u8* p) {
-    u8* base;
-    u8* obj=p;
-    const u64* pt30;
-    const u64* pt29;
-    const u64* pt28;
-    const u64* pt27;
-    const u64* pt26;
-    const u64* pt25;
-    const u64* pt31;
+    u8* base = (u8*)lbl_80478A60;
+    u8 v;
+    const u64* b;
+    const u64* tA;
+    const u64* tB;
+    const u64* tC;
+    const u64* tD;
+    const u64* tE;
+    const u64* tF;
+    const u64* tG;
     u8* q;
-    int i;
-    s32 j;
-    const u64* t20;
-    J2DPane* piVar;
-    void* s1;
-    void* s2;
-    u8* sp;
-
-    base = (u8*)lbl_80478A60;
     if (*(s32*)(p + 0x1ac) == 0) {
-        void* uVar1 = fn_804031C4(0x54494d47, base + 0xf30);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3032ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3031ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
+        void* g = fn_804031C4(0x54494d47, base + 0xf30);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3032ULL))->changeTexture((const ResTIMG*)g, 0);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3031ULL))->changeTexture((const ResTIMG*)g, 0);
     } else if (*(s32*)(p + 0x1ac) == 1) {
-        void* uVar1 = fn_804031C4(0x54494d47, base + 0xf44);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3032ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3031ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
+        void* g = fn_804031C4(0x54494d47, base + 0xf44);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3032ULL))->changeTexture((const ResTIMG*)g, 0);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3031ULL))->changeTexture((const ResTIMG*)g, 0);
     } else {
-        void* uVar1 = fn_804031C4(0x54494d47, base + 0xf58);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3032ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
-        piVar = (*(J2DPane**)(obj + 8))->search(0x50746e3031ULL);
-        ((J2DPicture*)piVar)->changeTexture((const ResTIMG*)uVar1, 0);
+        void* g = fn_804031C4(0x54494d47, base + 0xf58);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3032ULL))->changeTexture((const ResTIMG*)g, 0);
+        ((J2DPicture*)(*(J2DPane**)(p + 8))->search(0x50746e3031ULL))->changeTexture((const ResTIMG*)g, 0);
     }
-
-    piVar = (*(J2DPane**)(obj + 8))->search(0x54746b673031ULL);
-    s1 = getStringPtr__10J2DTextBoxCFv(piVar);
-    piVar = (*(J2DPane**)(obj + 8))->search(0x54746b673032ULL);
-    s2 = getStringPtr__10J2DTextBoxCFv(piVar);
-    fn_803832BC(s1, 0x3f, 0, 0, 0);
-    fn_803832BC(s2, 0x3f, 0, 0, 0);
-
+    {
+        char* s1 = (char*)getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 8))->search(0x54746b673031ULL));
+        char* s2 = (char*)getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 8))->search(0x54746b673032ULL));
+        fn_803832BC(s1, 0x3f, 0, 0, 0);
+        fn_803832BC(s2, 0x3f, 0, 0, 0);
+    }
     *(f32*)(p + 0x9c) = lbl_80543764;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x4e646174613033ULL);
-    piVar->move(*(f32*)(p + 0x94), *(f32*)(p + 0x98) + *(f32*)(p + 0x9c));
-
+    (*(J2DPane**)(p + 8))->search(0x4e646174613033ULL)->move(*(f32*)(p + 0x94), *(f32*)(p + 0x98) + *(f32*)(p + 0x9c));
     *(f32*)(p + 0xa8) = lbl_80543768;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x4e646174613035ULL);
-    piVar->move(*(f32*)(p + 0xa0), *(f32*)(p + 0xa4) + *(f32*)(p + 0xa8));
-
+    (*(J2DPane**)(p + 8))->search(0x4e646174613035ULL)->move(*(f32*)(p + 0xa0), *(f32*)(p + 0xa4) + *(f32*)(p + 0xa8));
     *(f32*)(p + 0xb4) = lbl_80543754;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x4e646174613036ULL);
-    piVar->move(*(f32*)(p + 0xac), *(f32*)(p + 0xb0) + *(f32*)(p + 0xb4));
-
+    (*(J2DPane**)(p + 8))->search(0x4e646174613036ULL)->move(*(f32*)(p + 0xac), *(f32*)(p + 0xb0) + *(f32*)(p + 0xb4));
     *(f32*)(p + 0xb8) = lbl_80543754;
     fn_80402E08(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0xb8));
-
     *(f32*)(p + 0xdc) = lbl_8054376C;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x50706c6c626b3032ULL);
-    piVar->move(*(f32*)(p + 0xbc), *(f32*)(p + 0xcc) + *(f32*)(p + 0xdc));
-
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3032ULL)->move(*(f32*)(p + 0xbc), *(f32*)(p + 0xcc) + *(f32*)(p + 0xdc));
     *(f32*)(p + 0xe0) = lbl_8054376C;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x50706c6c626b3132ULL);
-    piVar->move(*(f32*)(p + 0xc0), *(f32*)(p + 0xd0) + *(f32*)(p + 0xe0));
-
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3132ULL)->move(*(f32*)(p + 0xc0), *(f32*)(p + 0xd0) + *(f32*)(p + 0xe0));
     *(f32*)(p + 0xe4) = lbl_8054376C;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x50706c6c626b3232ULL);
-    piVar->move(*(f32*)(p + 0xc4), *(f32*)(p + 0xd4) + *(f32*)(p + 0xe4));
-
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3232ULL)->move(*(f32*)(p + 0xc4), *(f32*)(p + 0xd4) + *(f32*)(p + 0xe4));
     *(f32*)(p + 0xe8) = lbl_8054376C;
-    piVar = (*(J2DPane**)(obj + 8))->search(0x50706c6c626b3332ULL);
-    piVar->move(*(f32*)(p + 0xc8), *(f32*)(p + 0xd8) + *(f32*)(p + 0xe8));
+    (*(J2DPane**)(p + 8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p + 0xc8), *(f32*)(p + 0xd8) + *(f32*)(p + 0xe8));
 
     q = p;
-    pt30 = (const u64*)(base + 0x7f8);
-    pt29 = (const u64*)(base + 0x818);
-    pt28 = (const u64*)(base + 0x838);
-    pt27 = (const u64*)(base + 0x858);
-    pt26 = (const u64*)(base + 0x898);
-    pt25 = (const u64*)(base + 0x878);
-    pt31 = (const u64*)(base + 0x918);
-    for (i = 0; i < 4; i++) {
+    tA = (const u64*)(base + 0x7f8);
+    tB = (const u64*)(base + 0x818);
+    tC = (const u64*)(base + 0x838);
+    tD = (const u64*)(base + 0x858);
+    tE = (const u64*)(base + 0x898);
+    tF = (const u64*)(base + 0x878);
+    tG = (const u64*)(base + 0x918);
+    for (s32 i = 0; i < 4; i++) {
         if (i <= *(s32*)(p + 0x1ac) + 1) {
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt30[0]);
-            ((J2DPane*)sp)->show();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt29[0]);
-            ((J2DPane*)sp)->show();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt28[0]);
-            ((J2DPane*)sp)->show();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt27[0]);
-            ((J2DPane*)sp)->show();
-            t20 = pt26 + 2;
-            for (j = 2; j < 4; j++) {
-                sp = (u8*)(*(J2DPane**)(obj + 8))->search(t20[0]);
-                ((J2DPane*)sp)->show();
-                t20 += 1;
+            (*(J2DPane**)(p + 8))->search(*tA)->show();
+            (*(J2DPane**)(p + 8))->search(*tB)->show();
+            (*(J2DPane**)(p + 8))->search(*tC)->show();
+            J2DPane* o = (*(J2DPane**)(p + 8))->search(*tD);
+            v = 1;
+            b = tE + 2;
+            ((u8*)o)[0xb0] = v;
+            for (s32 j = 2; j < 4; j++) {
+                ((u8*)(*(J2DPane**)(p + 8))->search(*b))[0xb0] = v;
+                b++;
             }
-            piVar = (*(J2DPane**)(obj + 8))->search(pt25[0]);
-            piVar->setAlpha(0xff);
+            (*(J2DPane**)(p + 8))->search(*tF)->setAlpha(0xff);
             *(s32*)(q + 0x220) = *(s16*)(*(u8**)(q + 0x38) + 6);
             *(s32*)(q + 0x230) = *(s16*)(*(u8**)(q + 0x48) + 6);
         } else {
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt30[0]);
-            ((J2DPane*)sp)->hide();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt29[0]);
-            ((J2DPane*)sp)->hide();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt28[0]);
-            ((J2DPane*)sp)->hide();
-            sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt27[0]);
-            ((J2DPane*)sp)->hide();
-            t20 = pt26 + 2;
-            for (j = 2; j < 4; j++) {
-                sp = (u8*)(*(J2DPane**)(obj + 8))->search(t20[0]);
-                ((J2DPane*)sp)->hide();
-                t20 += 1;
+            (*(J2DPane**)(p + 8))->search(*tA)->hide();
+            (*(J2DPane**)(p + 8))->search(*tB)->hide();
+            (*(J2DPane**)(p + 8))->search(*tC)->hide();
+            J2DPane* o = (*(J2DPane**)(p + 8))->search(*tD);
+            v = 0;
+            b = tE + 2;
+            ((u8*)o)[0xb0] = v;
+            for (s32 j = 2; j < 4; j++) {
+                ((u8*)(*(J2DPane**)(p + 8))->search(*b))[0xb0] = v;
+                b++;
             }
-            piVar = (*(J2DPane**)(obj + 8))->search(pt25[0]);
-            piVar->setAlpha(0x80);
+            (*(J2DPane**)(p + 8))->search(*tF)->setAlpha(0x80);
             *(s32*)(q + 0x220) = 0;
             *(s32*)(q + 0x230) = 0;
         }
-        sp = (u8*)(*(J2DPane**)(obj + 8))->search(pt31[0]);
-        ((J2DPane*)sp)->hide();
-        pt30 += 1;
-        pt29 += 1;
-        pt28 += 1;
-        pt27 += 1;
-        pt26 += 4;
-        pt25 += 1;
+        (*(J2DPane**)(p + 8))->search(*tG)->hide();
+        tA++;
+        tB++;
+        tC++;
+        tD++;
+        tE += 4;
+        tF++;
         q += 4;
-        pt31 += 1;
+        tG++;
     }
 
     *(s16*)(p + 0x240) = 0;
