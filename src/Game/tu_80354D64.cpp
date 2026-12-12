@@ -122,40 +122,21 @@ static inline BOOL mrtaIsStill(const JGeometry::TVec3f& move) {
 }
 
 extern "C" void fn_80354FE8(void* this_) {
-    s32 first;
-    s32 second;
     JGeometry::TVec3f saved;
     JGeometry::TVec3f offset;
     JGeometry::TBox2f box;
     u16 effect;
     u8* p = (u8*)this_;
     s32 chosen;
-    f32 remaining = ((JGeometry::TVec3f*)(p + 0x2d4))->squared();
-    if (remaining <= JGeometry::TUtilf::epsilon()) {
+    if (mrtaIsStill(*(JGeometry::TVec3f*)(p + 0x2d4))) {
         if (p[0x2cc] == 1) {
             p[0x2cc] = 0;
             return;
         }
         box.set(*(JGeometry::TBox2f*)(p + 0x80));
         box.addPos(*(JGeometry::TVec2f*)(p + 0xc));
-        s32 d;
-        if (fn_80239470(&box, *(s32*)(p + 4), *(s32*)(p + 0x198)) >= 0 &&
-            fn_80238A68(*(s32*)(p + 0x198)) >= 4 &&
-            (d = fn_8023885C(*(s32*)(p + 0x198))) >= 0 && d < 4) {
-            if (d == 0) d = 1;
-            else if (d == 1) d = 0;
-            else if (d == 2) d = 3;
-            else if (d == 3) d = 2;
-            first = d;
-        } else {
-            first = -1;
-        }
-        if (fn_80239108(*(s32*)(p + 0x198)) >= 4 &&
-            (d = fn_80238BC4(*(s32*)(p + 0x198))) >= 0 && d < 4) {
-            second = d;
-        } else {
-            second = -1;
-        }
+        s32 first = mrtaPullSide(p, &box);
+        s32 second = mrtaPushSide(p);
         if (first != -1) chosen = first;
         else if (second != -1) chosen = second;
         else return;
@@ -323,7 +304,6 @@ extern "C" void fn_80355610(char* this_) {
 extern "C" void* fn_80239914(f32* out, s32 room, s32 handle);
 extern "C" void* fn_8020D58C();
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, s32 handle);
-extern "C" void fn_80354FE8(void* this_);
 extern "C" void fn_8013CB44(void* emitter, void* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_80230CFC(s32);
