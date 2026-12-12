@@ -548,9 +548,14 @@ static inline void restoreHouseGrid(char* self) {
 extern "C" void fn_802961AC(void* p) {
     char* self = (char*)p;
     char* other;
+    s32 i;
+    char* row;
+    char* col;
     JGeometry::TVec3f* dir;
     JGeometry::TVec3f v;
+    f32 ox;
     s32 id;
+    s32 j;
 
     id = fn_801F2718(self, 0x534C5233);
     if (id < 0) {
@@ -565,13 +570,6 @@ extern "C" void fn_802961AC(void* p) {
             *(JGeometry::TVec3f*)(self + 0x3c) = *dir;
             fn_801F0E34(self, 0x30075, 0);
 
-            s32 mode;
-            u32 n;
-            s32 i;
-            char* row;
-            char* col;
-            f32 ox;
-            s32 j;
             for (i = 0, row = self; i < 2; i++, row += 8) {
                 ox = (f32)i * 50.0f - 25.0f;
                 for (j = 0, col = row; j < 2; j++, col += 4) {
@@ -584,11 +582,7 @@ extern "C" void fn_802961AC(void* p) {
                 }
             }
 
-            n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
-            if (n == 0) mode = 0; else mode = n + 7;
-            fn_802D79E8(fn_802D6A9C(), mode, 16.0f, 0.0f, 1);
-
-            clearHouseActors(self, 0x2a0, 0x26c);
+            resetHouse(self);
             clearHouseFollowers(self, 0x29c, 0x25c);
 
             restoreHouseGrid(self);
