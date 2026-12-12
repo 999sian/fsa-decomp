@@ -247,25 +247,31 @@ static inline void BoitTossUp(JGeometry::TVec3<f32>& vel) {
 
 // Scatters a rupee in a random direction.
 static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
+    BoitRandomFloat ux;
+    BoitRandomFloat uy;
     BoitRandomFloat uz;
-    BoitGame* gz = (BoitGame*)lbl_8053AAF8;
+    BoitGame* gx;
+    BoitGame* gy;
+    BoitGame* gz;
+    f32 x;
+    f32 y;
+    f32 z;
+    gz = (BoitGame*)lbl_8053AAF8;
     gz->rnd.seed = gz->rnd.seed * 0x19660d + 0x3c6ef35f;
     uz.s = (gz->rnd.seed >> 9) | 0x3f800000;
     f32 one = lbl_8053F340;
     f32 spread = lbl_8053F354;
     f32 two = lbl_8053F34C;
-    f32 height = lbl_8053F358;
-    f32 z = height * (uz.f - one) + height;
-    BoitRandomFloat uy;
-    BoitGame* gy = (BoitGame*)lbl_8053AAF8;
+    z = lbl_8053F358;
+    z = z * (uz.f - one) + z;
+    gy = (BoitGame*)lbl_8053AAF8;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
-    f32 y = spread * (two * (uy.f - one) - one);
-    BoitRandomFloat ux;
-    BoitGame* gx = (BoitGame*)lbl_8053AAF8;
+    y = spread * (two * (uy.f - one) - one);
+    gx = (BoitGame*)lbl_8053AAF8;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
-    f32 x = spread * (two * (ux.f - one) - one);
+    x = spread * (two * (ux.f - one) - one);
     vel.set(x, y, z);
 }
 
