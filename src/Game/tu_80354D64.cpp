@@ -133,55 +133,54 @@ static inline BOOL mrtaIsStill(const JGeometry::TVec3f& move) {
     return move.isZero();
 }
 
-extern "C" void fn_80354FE8(void* this_) {
+extern "C" void fn_80354FE8(Mrta* this_) {
     JGeometry::TVec3f saved;
     JGeometry::TVec3f offset;
     JGeometry::TBox2f box;
     u16 effect;
-    u8* p = (u8*)this_;
     s32 chosen;
-    if (mrtaIsStill(*(JGeometry::TVec3f*)(p + 0x2d4))) {
-        if (p[0x2cc] == 1) {
-            p[0x2cc] = 0;
+    if (this_->mRemaining.isZero()) {
+        if (this_->mMoved == 1) {
+            this_->mMoved = 0;
             return;
         }
-        box.set(*(JGeometry::TBox2f*)(p + 0x80));
-        box.addPos(*(JGeometry::TVec2f*)(p + 0xc));
-        s32 first = mrtaPullSide(p, &box);
-        s32 second = mrtaPushSide(p);
+        box.set(*(JGeometry::TBox2f*)&this_->field_7C.y);
+        box.addPos(*(JGeometry::TVec2f*)&this_->field_0C);
+        s32 first = mrtaPullSide(this_, &box);
+        s32 second = mrtaPushSide(this_);
         if (first != -1) chosen = first;
         else if (second != -1) chosen = second;
         else return;
 
-        saved = *(JGeometry::TVec3f*)(p + 0xc);
+        saved = *(JGeometry::TVec3f*)&this_->field_0C;
         offset.set(lbl_804722B0[chosen][0], lbl_804722B0[chosen][1], 0.0f);
-        *(JGeometry::TVec3f*)(p + 0xc) += offset;
-        u8 hit = fn_801F2618((Actor*)p, 0, 0);
-        *(JGeometry::TVec3f*)(p + 0xc) = saved;
+        *(JGeometry::TVec3f*)&this_->field_0C += offset;
+        u8 hit = fn_801F2618(this_, 0, 0);
+        *(JGeometry::TVec3f*)&this_->field_0C = saved;
         if (hit == 1) return;
-        if (!(u8)fn_80354D64((Actor*)p, (u8)chosen)) return;
-        if (first == -1 && second != -1) fn_80238E08(*(s32*)(p + 0x198));
-        ((JGeometry::TVec3f*)(p + 0x3c))->zero();
-        ((JGeometry::TVec3f*)(p + 0x3c))->set(lbl_804722D0[chosen][0], lbl_804722D0[chosen][1], 0.0f);
-        fn_801F0E34(p, 0x30004, 0);
-        ((JGeometry::TVec3f*)(p + 0x2d4))->set(lbl_804722B0[chosen][0], lbl_804722B0[chosen][1], 0.0f);
-        if (*(s32*)(p + 0x2c8) == 0) {
-            switch (*(s32*)(p + 0x2c0)) {
+        if (!(u8)fn_80354D64(this_, (u8)chosen)) return;
+        if (first == -1 && second != -1) fn_80238E08(this_->field_198);
+        ((JGeometry::TVec3f*)&this_->field_3C)->zero();
+        ((JGeometry::TVec3f*)&this_->field_3C)->set(lbl_804722D0[chosen][0], lbl_804722D0[chosen][1], 0.0f);
+        fn_801F0E34(this_, 0x30004, 0);
+        this_->mRemaining.set(lbl_804722B0[chosen][0], lbl_804722B0[chosen][1], 0.0f);
+        if (this_->mKind == 0) {
+            switch (this_->mAxis) {
             case 0:
-                switch (*(s32*)(p + 0x2c4)) {
+                switch (this_->mSize) {
                 case 0: effect = 0x327; break;
                 case 1: effect = 0x325; break;
                 }
                 break;
             case 1:
-                switch (*(s32*)(p + 0x2c4)) {
+                switch (this_->mSize) {
                 case 0: effect = 0x328; break;
                 case 1: effect = 0x326; break;
                 }
                 break;
             }
-            if (*(void**)(p + 0x2e0) == 0) {
-                *(void**)(p + 0x2e0) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, effect, 0, 1.0f, -2, 0, 0, 1);
+            if (this_->mEmitter == 0) {
+                this_->mEmitter = fn_8013CC50(this_->field_04, &this_->field_0C, effect, 0, 1.0f, -2, 0, 0, 1);
             }
         }
     }
