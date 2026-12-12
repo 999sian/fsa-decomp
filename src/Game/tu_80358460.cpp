@@ -993,17 +993,18 @@ static inline u8 allCornersSet(const s8* flags) {
 }
 
 extern "C" void fn_8035AA54(u8* self) {
-    u8 resting = 0;
-    s32 flipped = 0;
+    u8 bVar5 = 0;
+    s32 bVar3 = 0;
+    u8 bVar4;
     if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
-        resting = 1;
+        bVar5 = 1;
     }
-    u8 bounce = resting;
+    bVar4 = bVar5;
     if (lbl_8053AAF8[0x7e] == 0) {
-        bounce = resting & (fn_8022CAF8(0) == 1);
+        bVar4 = bVar5 & (fn_8022CAF8(0) == 1);
     }
     if (*(f32*)(self + 0x240) != 0.0f) {
-        if (bounce || *(s32*)(self + 0x250) > 0) {
+        if (bVar4 || *(s32*)(self + 0x250) > 0) {
             if (lbl_8053AAF8[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
                     *(f32*)(self + 0x240) = -1500.0f;
@@ -1017,7 +1018,7 @@ extern "C" void fn_8035AA54(u8* self) {
                     *(f32*)(self + 0x240) = 10.0f;
                 }
             }
-            flipped = 1;
+            bVar3 = 1;
         } else {
             if (lbl_8053AAF8[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
@@ -1038,7 +1039,7 @@ extern "C" void fn_8035AA54(u8* self) {
         *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
     }
     *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    if (flipped) {
+    if (bVar3) {
         *(f32*)(self + 0x240) = 0.0f;
     }
 }
@@ -1138,7 +1139,7 @@ extern "C" void fn_8035B0E0(u8* self) {
 
 #pragma opt_propagation off
 
-extern "C" void fn_8035B348(void) {
+extern "C" void __sinit_tu_80358460_cpp(void) {
     u8* records = lbl_8050B9F8;
     StateTable8035B348* table = &lbl_804AD2D0;
     u32* src = (u32*)table;
