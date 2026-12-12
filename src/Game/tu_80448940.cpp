@@ -114,7 +114,6 @@ extern "C" void fn_80449070(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-#pragma opt_propagation on
 extern "C" void fn_804490B8(void* self_) {
     u8* self = (u8*)self_;
     ResTIMG* handle;
