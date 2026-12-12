@@ -28,6 +28,7 @@ static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot {
+    FsaSlot();
     void clear() {
         for (int i = 0; i < 8; i++) {
             entries[i].actor = NULL;
