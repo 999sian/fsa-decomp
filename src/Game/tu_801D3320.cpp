@@ -222,12 +222,11 @@ static inline u8 tu801D3320_findFarthest(char* this_, u8* ids) {
     return best;
 }
 
-static inline u8 tu801D3320_collectFree(char* this_, u8* out) {
-    u8 ids[0x30];
-    int n = tu801D3320_getRoomIds(this_, ids);
+static inline u8 tu801D3320_collectFree(char* this_, u8* ids, u8* out) {
+    u8 n = tu801D3320_getRoomIds(this_, ids);
     u8 count = 0;
     for (int i = 0; i < n; i++) {
-        if (tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]))) {
+        if (tu801D3320_isFreeAt(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]), *(s32*)(this_ + 0x4))) {
             count++;
             *out++ = ids[i];
         }
