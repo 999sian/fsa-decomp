@@ -15,6 +15,10 @@ public:
     virtual void v02();
     virtual void setPort();
     void setOrtho(const JGeometry::TBox2<f32>&, f32, f32);
+    void setOrtho(f32 l, f32 t, f32 w, f32 h, f32 n, f32 f) {
+        JGeometry::TBox2<f32> ortho(l, t, l + w, t + h);
+        setOrtho(ortho, n, f);
+    }
 };
 
 class J2DGrafContext;
