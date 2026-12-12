@@ -453,31 +453,6 @@ static inline f32 t84RotY(const f32 x, const f32 y, s16 ang) {
     return x * JMASSin(ang) + y * JMASCos(ang);
 }
 
-static inline void t84RotateBy(JGeometry::TVec2<f32>& v, f32 x, f32 y, f32 s, f32 c) {
-    f32 rx = x * c - y * s;
-    f32 ry = x * s + y * c;
-    v.set(rx, ry);
-}
-
-static inline void t84RotateSpeed(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, s16 ang) {
-    v.set(x * JMASCos(ang) - y * JMASSin(ang), x * JMASSin(ang) + y * JMASCos(ang));
-}
-
-static inline void t84AimDir(char* p, const JGeometry::TVec3<f32>& pos, JGeometry::TVec2<f32>& dir) {
-    s32 pl = t84FindPlayer(p);
-    if (pl >= 0) {
-        dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
-        if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
-            dir.set(1.0f, 0.0f);
-        } else {
-            dir.normalize();
-        }
-    } else {
-        s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
-        t84RotateSpeed(dir, 0.0f, 1.0f, -angle);
-    }
-}
-
 static inline s32 t84NearPlayer(char* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -978,38 +953,40 @@ extern "C" void fn_801D9960(char* p) {
 }
 #pragma opt_propagation off
 extern "C" BOOL fn_801D95F4(char* p) {
-    BOOL ok = FALSE;
     JGeometry::TVec3<f32> pos;
+    JGeometry::TVec2<f32> dir;
+    f32 rx, ry;
+    int pl;
+    BOOL ok = FALSE;
+    char* a;
     t84FrontPos(p, &pos);
     int id = Actor_CreateByID(fn_801F856C(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
-    if (id >= 0) {
-        char* a = fn_801F666C(fn_801F856C(), id);
-        if (a != NULL) {
-            JGeometry::TVec2<f32> dir;
-            int pl = t84FindPlayer(p);
-            if (pl >= 0) {
-                dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
-                if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
-                    dir.set(1.0f, 0.0f);
-                } else {
-                    dir.normalize();
-                }
+    if (id >= 0 && (a = fn_801F666C(fn_801F856C(), id)) != NULL) {
+        pl = t84FindPlayer(p);
+        if (pl >= 0) {
+            dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
+            if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
+                dir.set(1.0f, 0.0f);
             } else {
-                s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
-                s16 ang = -angle;
-                f32 rx = t84RotX(0.0f, 1.0f, ang);
-                f32 ry = t84RotY(0.0f, 1.0f, ang);
-                dir.set(rx, ry);
+                dir.normalize();
             }
-            s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
-            f32 rx = t84RotX(dir.x, dir.y, r);
-            f32 ry = t84RotY(dir.x, dir.y, r);
-            rx *= 2.4f;
-            ry *= 2.4f;
-            JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
-            *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
-            ok = TRUE;
+        } else {
+            s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
+            s16 ang = -angle;
+            rx = t84RotX(0.0f, 1.0f, ang);
+            ry = t84RotY(0.0f, 1.0f, ang);
+            dir.set(rx, ry);
         }
+        s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
+        rx = t84RotX(dir.x, dir.y, r);
+        ry = t84RotY(dir.x, dir.y, r);
+        dir.x = rx;
+        dir.y = ry;
+        dir.x *= 2.4f;
+        dir.y *= 2.4f;
+        JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+        *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
+        ok = TRUE;
     }
     return ok;
 }
