@@ -367,8 +367,8 @@ extern const f32 lbl_805439D0;
 
 // Sets the alpha of n panes keyed by keys[] to their base alpha (p[flag + i]) scaled by rate.
 static inline void fadeKeys(u8* p, const u64* keys, s32 n, s32 flag, f32 rate) {
-    for (s32 i = 0; i < n; i++, keys++) {
-        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(*keys);
+    for (int i = 0; i < n; i++) {
+        T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(keys[i]);
         pane->slot9((s32)((f32)p[flag + i] * rate));
     }
 }
