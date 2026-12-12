@@ -186,8 +186,7 @@ static inline void dmswKillEmitters(char* p) {
     u8* e;
     u8** fx;
     int i;
-    for (i = 0; i < 4; i++) {
-        fx = (u8**)(p + i * 4);
+    for (i = 0, fx = (u8**)p; i < 4; i++, fx++) {
         e = fx[0x288 / 4];
         if (e) {
             *(u32*)(e + 0xf4) |= 1;
