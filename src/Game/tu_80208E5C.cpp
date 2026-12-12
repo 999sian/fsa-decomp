@@ -363,8 +363,8 @@ struct GroupPath {
 
     // Turns around the circle on that side; true after half a turn.
     bool turn(bool onRight) {
-        bool done = false;
         mAngle += mAngleStep;
+        bool done = false;
         if (onRight) {
             if (mAngle <= 0) {
                 if (mAngleStep > 0) {
