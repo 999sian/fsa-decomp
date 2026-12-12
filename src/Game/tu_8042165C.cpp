@@ -1477,7 +1477,7 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
 }
 
 // Keeps a player's window rectangle up to date and slides its frame in or out.
-static inline void HudUpdateWindow(HudAlphas* hud, int k) {
+static inline void HudUpdateWindow(HudAlphas* hud, s32 k) {
     u8* this_ = (u8*)hud;
     fn_80424148(this_, k, 0);
     if ((*(HudWindows**)(lbl_8053AB10 + 0x20))->shown[k] != 0) {
