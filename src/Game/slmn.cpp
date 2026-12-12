@@ -386,10 +386,40 @@ static inline s32 slmnPickDir(char* this_, f32* pos) {
     return fn_801D0020(this_, pos, player, flag);
 }
 
+// Middle of the parts that are still alive, as slmnCenter.
+static inline void slmnAimCenter(Slmn* this_, f32* out) {
+    f32 sy; f32 sx; s32 n; s32 i; Slmn* walker; s32 id; char* a;
+    n = 0;
+    sy = sx = lbl_8053F8E0;
+    i = 0;
+    walker = this_;
+    for (; i < 4; i++, walker = (Slmn*)((u8*)walker + 0x24)) {
+        if (!walker->parts[0].inactive && !walker->parts[0].dead) {
+            id = walker->parts[0].id;
+            if (id >= 0) {
+                a = (char*)fn_801F666C(fn_801F856C(), id);
+                if (a != 0) {
+                    n++;
+                    sx += *(f32*)(a + 0xc);
+                    sy += *(f32*)(a + 0x10);
+                }
+            }
+        }
+    }
+    if (n > 0) {
+        f32 inv = lbl_8053F8F8 / n;
+        out[0] = sx * inv;
+        out[1] = sy * inv;
+    } else {
+        out[0] = this_->pos[0];
+        out[1] = this_->pos[1];
+    }
+}
+
 // Picks a direction from the middle of the parts that are still alive.
 static inline s32 slmnPickCenterDir(char* this_) {
     f32 pos[3];
-    slmnCenter((Slmn*)this_, pos);
+    slmnAimCenter((Slmn*)this_, pos);
     return slmnPickDir(this_, pos);
 }
 
@@ -403,9 +433,7 @@ extern "C" void fn_80208520(char* this_, f32* out, f32* step) {
     }
     f32 c[2];
     slmnCenter((Slmn*)this_, c);
-    f32 pos[3];
-    slmnCenter((Slmn*)this_, pos);
-    slmnPickDir(this_, pos);
+    slmnPickCenterDir(this_);
     s32 d = fn_801CD354();
     f32 ox, oy;
     oy = ox = lbl_8053F8E0;
