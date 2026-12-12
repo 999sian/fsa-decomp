@@ -2493,29 +2493,31 @@ extern const u8 lbl_80476208[];
 
 // NONMATCHING (97.5%): register allocation of the timing locals.
 extern "C" void fn_803B03E8(Menu_Intro* p) {
-    s32 d;
     s32 t0 = *(s16*)(lbl_8050DB0C + 0x260);
     s32 t1 = *(s16*)(lbl_8050DB0C + 0x262);
     s32 start = *(s16*)(lbl_8050DB0C + 0x264);
     s32 dur = *(s16*)(lbl_8050DB0C + 0x266);
     s32 gap = *(s16*)(lbl_8050DB0C + 0x268);
-    s32 total = start + dur + gap * (p->count - 1);
-    if (total < t0 + t1) {
-        total = t0 + t1;
+    s32 total = dur + start + gap * (p->count - 1);
+    if (total < t1 + t0) {
+        total = t1 + t0;
     }
     p->timer++;
-    if (p->timer > t0 && p->timer <= t0 + t1) {
-        d = p->timer - t0;
+    if (p->timer > t0 && p->timer <= t1 + t0) {
+        s32 d = p->timer - t0;
         f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
         f32 y = 200.0f * ((f32)(d * d) / (f32)(t1 * t1));
         p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c - y);
-        IntroFade(p, sIntroTitleTags, 13, d, t1, 0x4c9);
+        if (p->cur < 2) {
+            for (s32 k = 0; k < 13; k++) {
+                p->screens[p->cur]->search(sIntroTitleTags[k])->setAlpha((u8)(p->alphaTitle[k] * (1.0f - (f32)d / (f32)t1)));
+            }
+        }
     }
-    if (p->timer > start && p->timer <= start + dur + gap * (p->count - 1)) {
-        s32 off = 0;
+    if (p->timer > start && p->timer <= dur + start + gap * (p->count - 1)) {
         for (s32 i = 0; i < p->count; i++) {
-            if (p->timer >= start + off) {
-                s32 d = p->timer - (start + off);
+            if (p->timer >= start + gap * i) {
+                s32 d = p->timer - (start + gap * i);
                 f32 y = 200.0f * ((f32)(d * d) / (f32)(dur * dur));
                 f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
                 p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + y);
@@ -2524,7 +2526,6 @@ extern "C" void fn_803B03E8(Menu_Intro* p) {
                 IntroFade(p, sIntroPanelTags[i], 3, d, dur, 0x4d6);
                 IntroFade(p, sIntroOkTags[i], 2, d, dur, 0x4d9);
             }
-            off += gap;
         }
     }
     if (total <= p->timer) {
@@ -3590,14 +3591,12 @@ extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
 #pragma opt_propagation off
 extern "C" void fn_803B6768(void* this_) {
-    s32 count;
     s32* c320;
     s16* c460;
     u8* c2f0;
     s32 i;
     u8* p = (u8*)this_;
-    count = lbl_8053AAF8->countPlayers();
-    switch (count) {
+    switch (lbl_8053AAF8->countPlayers()) {
     case 2:
         *(s32*)(p + 0x450) = 2;
         *(s32*)(p + 0x454) = 2;
