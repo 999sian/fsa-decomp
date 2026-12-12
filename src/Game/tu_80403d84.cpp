@@ -1920,7 +1920,7 @@ extern "C" void appendChild__7J2DPaneFP7J2DPane(void*, void*);
 extern "C" void fn_8042EDAC(void*, s32, s32);
 extern "C" u8* getBounds__7J2DPaneFv(void*);
 extern u64 lbl_8048C4F8[];
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 extern "C" void fn_8040B93C(u8* self) {
 	Slots208* sl = (Slots208*)self;
 	if (fn_804446A4(*(void**)(self + 4))) {
@@ -1941,18 +1941,16 @@ extern "C" void fn_8040B93C(u8* self) {
 				*(f32*)(self + 0x3b8) = *(f32*)(x + 0xc) - 400.0f;
 			}
 			{
-				f32 current;
-				f32 top;
 				u8* x = sl->slot[*(s32*)(self + 0x340)];
-				top = *(f32*)(x + 0xc);
-				current = *(f32*)(self + 0x3b8);
-				f32 delta = current - top;
+				f32 delta = *(f32*)(x + 0xc);
+				delta = *(f32*)(self + 0x3b8) - delta;
 				fn_80402E08(x, 0.0f, delta);
-				J2DPane* pane = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
-				f32 width = pane->getWidth();
-				width = width * lbl_805438C8 + *(f32*)((u8*)pane + 0x30);
+				x = sl->slot[*(s32*)(self + 0x340)];
+				J2DPane* y = *(J2DPane**)(x + 4);
+				f32 width = y->getWidth();
+				width = width * lbl_805438C8 + *(f32*)((u8*)y + 0x30);
 				*(f32*)(self + 0x3ac) = width;
-				J2DPane* y = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
+				y = *(J2DPane**)(sl->slot[*(s32*)(self + 0x340)] + 4);
 				u8* bounds = getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(lbl_8048C4F8[*(s32*)(self + 0x340)]));
 				f32 base = *(f32*)(bounds + 4);
 				base = *(f32*)(self + 0x3b8) + base;
