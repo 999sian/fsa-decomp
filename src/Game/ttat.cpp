@@ -172,6 +172,7 @@ extern const f32 lbl_8053E718;
 extern const f32 lbl_8053E71C;
 extern const f32 lbl_8053E720;
 
+static inline bool ttatIsActorId(s32 id) { return id >= 0; }
 static inline f32 ttatSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
