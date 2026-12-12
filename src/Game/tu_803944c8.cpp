@@ -1293,14 +1293,13 @@ struct MsgProc {
             pos = posA[cur];
         } else {
             base = layout->baseF0;
-            f32 left = posA[cur];
-            f32 extra = posB[cur] - 3.0f;
-            pos = left + extra;
+            pos = addWidth(posA[cur], posB[cur] - 3.0f);
         }
         f32 delta = base - pos;
         f32 half = 0.5f;
         return delta * half + half;
     }
+    static f32 addWidth(f32 left, f32 extra) { return left + extra; }
 };
 
 // ---- counter-noun strings ----
@@ -2788,9 +2787,8 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
         }
     }
     MsgLayout* const l = p->layout;
-    const f32 fy = (f32)(p->slotLine[p->rubySlot + 3] - p->lineTab[l->m15c] - 1);
-    const f32 fx = (f32)x + p->slotOfs[p->rubySlot + 3];
-    l->setRuby(tag, fx, fy);
+    const s32 top = p->lineTab[l->m15c];
+    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->slotLine[p->rubySlot + 3] - top - 1));
     p->rubySlot++;
 }
 
