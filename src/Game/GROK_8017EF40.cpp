@@ -1208,83 +1208,76 @@ struct GrokMarkers {
     u8 active[4];                      // 0x304
 };
 extern const f32 lbl_8053DEAC;
-extern "C" void fn_80181BC8(GrokSelf* this_, u32 param_2, s32 param_3) {
-    u8* self = (u8*)this_;
-    s32 iVar12;
-    u8* vec = (u8*)this_;
-    u32 idx = param_2;
-    u8* cnt = (u8*)this_;
-    s32 off = 0;
+extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
+    u32 idx;
+    s32 off;
     s32 i;
 
-    for (i = 0; i < 4; i++, cnt += 4, vec += 0xc) {
+    off = 0;
+    idx = side;
+    for (i = 0; i < 4; i++) {
         if (fn_8023F264(i)) {
-            iVar12 = *(s32*)(self + 4);
-            if (iVar12 == fn_8023DE58(i)) {
-                switch (param_3) {
+            s32 room = self->room;
+            if (room == fn_8023DE58(i)) {
+                switch (mode) {
                 case 0: {
-                    f32* p = fn_8023E724(i);
-                    idx = (p[0] < *(f32*)(self + 0xc)) ? 0 : 1;
-                    *(s32*)(cnt + 0x2f4) = 0;
+                    if (fn_8023E724(i)[0] < self->x) {
+                        idx = 0;
+                    } else {
+                        idx = 1;
+                    }
+                    self->timer[i] = 0;
                     f32* a = fn_8023E724(i);
-                    *(f32*)(vec + 0x294) = a[0];
-                    *(f32*)(vec + 0x298) = a[1];
-                    *(f32*)(vec + 0x29c) = a[2];
+                    self->pos[i].x = a[0];
+                    self->pos[i].y = a[1];
+                    self->pos[i].z = a[2];
                     f32* b = fn_8023E724(i);
-                    *(f32*)(vec + 0x2c4) = b[0];
-                    *(f32*)(vec + 0x2c8) = b[1];
-                    *(f32*)(vec + 0x2cc) = b[2];
-                    *(f32*)(vec + 0x29c) = 0.0f;
-                    *(f32*)(vec + 0x2cc) = 0.0f;
-                    self[i + 0x304] = 0;
+                    self->dest[i].x = b[0];
+                    self->dest[i].y = b[1];
+                    self->dest[i].z = b[2];
+                    self->pos[i].z = 0.0f;
+                    self->dest[i].z = 0.0f;
+                    self->active[i] = 0;
                     break;
                 }
-                case 1: {
-                    iVar12 = i + 0x304;
-                    if (self[iVar12] == 1) {
-                        idx = param_2 + 4;
+                case 1:
+                    if (self->active[i] == 1) {
+                        idx = side + 4;
                     }
-                    s32 n = *(s32*)(cnt + 0x2f4);
-                    if (n < 4) {
+                    if (self->timer[i] < 4) {
                         off = 0;
-                    } else if (n < 8) {
+                    } else if (self->timer[i] < 8) {
                         off = 1;
-                    } else if (n < 0xb) {
+                    } else if (self->timer[i] < 0xb) {
                         off = 2;
-                    } else if (n < 0xe) {
+                    } else if (self->timer[i] < 0xe) {
                         off = 3;
-                    } else if (n < 0x11) {
+                    } else if (self->timer[i] < 0x11) {
                         off = 4;
-                    } else if (n < 0x14) {
+                    } else if (self->timer[i] < 0x14) {
                         off = 5;
                     } else {
+                        self->timer[i] = 0x14;
                         off = 0;
-                        *(s32*)(cnt + 0x2f4) = 0x14;
                         idx = 3;
                     }
-                    fn_801F71A4(vec + 0x298, *(f32*)(vec + 0x2c8), 0.3f, 1.0f);
-                    if (self[iVar12] == 0) {
-                        f32* p = fn_8023E724(i);
-                        f32 dx = p[0] - *(f32*)(self + 0xc);
-                        f32 dist = std::sqrtf(dx * dx);
-                        if (dist < 128.0f) {
-                            f32* q = fn_8023E724(i);
-                            f32 dy = q[1] - *(f32*)(self + 0x28c);
-                            f32 dist2 = std::sqrtf(dy * dy);
-                            if (dist2 < 80.0f) {
-                                f32* r = fn_8023E724(i);
-                                *(f32*)(vec + 0x2c8) = r[1] + 30.0f;
-                                self[iVar12] = 1;
+                    fn_801F71A4(&self->pos[i].y, self->dest[i].y, 0.3f, 1.0f);
+                    if (self->active[i] == 0) {
+                        f32 dx = fn_8023E724(i)[0] - self->x;
+                        if (std::sqrtf(dx * dx) < 128.0f) {
+                            f32 dy = fn_8023E724(i)[1] - self->targetY;
+                            if (std::sqrtf(dy * dy) < 80.0f) {
+                                self->dest[i].y = 30.0f + fn_8023E724(i)[1];
+                                self->active[i] = 1;
                             }
                         }
                     } else {
-                        *(s32*)(cnt + 0x2f4) += 1;
+                        self->timer[i]++;
                     }
                     break;
                 }
-                }
-                if (param_3 == 0 || self[i + 0x304] == 1) {
-                    fn_80230498(i, vec + 0x294, off + lbl_804A1440[idx], 0xff, -0x80, -0x80, 1);
+                if (mode == 0 || self->active[i] == 1) {
+                    fn_80230498(i, &self->pos[i], off + lbl_804A1440[idx], 0xff, -0x80, -0x80, 1);
                 }
             }
         }
