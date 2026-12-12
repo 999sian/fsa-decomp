@@ -467,7 +467,7 @@ extern "C" void fn_80227F50(void* this_) {
                 }
         }
     } else {
-        boxB.x0=x0; boxB.y0=y0; boxB.x1=x1; boxB.y1=y1; fn_802278A8(p,(f32*)&boxB);
+        boxB.x0=x0; boxB.y0=y0; boxB.x1=x1; boxB.y1=y1; ((void (*)(u8*, GateBox))fn_802278A8)(p,boxB);
     }
     int rawRoom=((*(u32*)(p+0x90))>>24)&7;
     int mapRoom=rawRoom+7; if(!rawRoom) mapRoom=rawRoom;
