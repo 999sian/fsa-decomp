@@ -129,6 +129,12 @@ static s32 sTlwpMessages[8] = { 0x49c, 0x49d, 0x49e, 0x49f, 0x4a0, 0x4a1, 0x4a2,
 static s32 sTlwpAnimFrames[3][4] = { { 0, 1, 2, 1 }, { 0, 1, 2, 1 }, { 0, 1, 2, 1 } };
 static s32 sTlwpAnimTimes[3][4] = { { 10, 10, 10, 10 }, { 10, 10, 10, 10 }, { 10, 10, 10, 10 } };
 static s32 sTlwpDirs[3] = { 1, 1, 1 };
+
+static inline s32 tlwpAnimIndex(char* p) {
+    s32 index = *(s32*)(p + 0x98) * 4;
+    index += *(s32*)(p + 0x240);
+    return index;
+}
 extern "C" char* fn_802D6A9C(void);
 extern "C" s32 fn_8013CC50(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
@@ -278,14 +284,10 @@ extern "C" void fn_801B5228(char* p) {
     char* q10;
     char* q;
     s32 room;
-    TlwpData* d = &lbl_804A37E0;
     fn_801F71A4((f32*)(p + 0x14), *(f32*)(p + 0x258), lbl_8053EA28, *(f32*)(p + 0x25c));
     switch (*(s32*)(p + 0x230)) {
     case 8: {
-        s32* kinds = d->kind;
-        u32 offset = *(s32*)(p + 0x250) * 4;
-        kinds = (s32*)((u8*)kinds + offset);
-        *(s32*)(p + 0x98) = kinds[-1];
+        *(s32*)(p + 0x98) = sTlwpDirs[*(s32*)(p + 0x250) - 1];
         q = p;
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
@@ -351,8 +353,8 @@ extern "C" void fn_801B5228(char* p) {
                     if (fn_8023F264(i)) {
                         room = *(s32*)(p + 0x4);
                         if (room == fn_8023DE58(i)) {
-                        fn_801F71A4((f32*)(q10 + 0x26c), z, lbl_8053EA28, *(f32*)(p + 0x25c));
-                        fn_80230498(i, (TlwpVec*)(q10 + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
+                            fn_801F71A4((f32*)(q10 + 0x26c), z, lbl_8053EA28, *(f32*)(p + 0x25c));
+                            fn_80230498(i, (TlwpVec*)(q10 + 0x264), 0xb0, 0xff, -0x80, -0x80, 1);
                         }
                     }
                 }
@@ -364,27 +366,8 @@ extern "C" void fn_801B5228(char* p) {
         break;
     }
     if (*(s32*)(p + 0x234) == 0) {
-        s32 index;
-        s32* model;
-        s32* timer;
-        s32 frame;
-        u32 offset;
-        index = *(s32*)(p + 0x98);
-        frame = *(s32*)(p + 0x240);
-        model = (s32*)d->model;
-        timer = (s32*)d->timer;
-        index *= 4;
-        offset = index + frame;
-        offset *= 4;
-        model = (s32*)((u8*)model + offset);
-        *(s32*)(p + 0x24c) = *model;
-        index = *(s32*)(p + 0x98);
-        frame = *(s32*)(p + 0x240);
-        index *= 4;
-        offset = index + frame;
-        offset *= 4;
-        timer = (s32*)((u8*)timer + offset);
-        *(s32*)(p + 0x234) = *timer;
+        *(s32*)(p + 0x24c) = sTlwpAnimFrames[0][*(s32*)(p + 0x240) + *(s32*)(p + 0x98) * 4];
+        *(s32*)(p + 0x234) = sTlwpAnimTimes[0][*(s32*)(p + 0x240) + *(s32*)(p + 0x98) * 4];
         (*(s32*)(p + 0x240))++;
         *(s32*)(p + 0x240) &= 3;
     }
