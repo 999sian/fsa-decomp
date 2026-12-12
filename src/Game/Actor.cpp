@@ -626,6 +626,13 @@ Actor::~Actor() {
 /* --- Actor::Actor (0x801F5AE0): default-initialise every member.  MWCC emits
  * the vtable store; the rest is field initialisation in retail order.  Field
  * names are the placeholders from Actor.h. */
+static inline void initActorOrder(Actor* a, u32 i) {
+    a->field_130 = -1;
+    a->field_134 = -1;
+    for (; (u8)i < 0x10; i++) {
+        a->field_120[(u8)i] = i;
+    }
+}
 #pragma opt_propagation on
 Actor::Actor() {
     field_04 = 0;
@@ -685,7 +692,7 @@ Actor::Actor() {
     field_11F = 0;
     field_130 = -1;
     field_134 = -1;
-    for (u32 i = 0; (u8)i < 0x10; ++i) {
+    for (int i = 0; (u8)i < 0x10; i++) {
         field_120[(u8)i] = i;
     }
     field_130 = -1;
