@@ -461,9 +461,7 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
 #pragma pop
 extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx) {
     typedef JGeometry::TVec3<f32> V3;
-    V3 temp, left, pos, n1, n2;
-    bool ret;
-    ret = false;
+    bool ret = false;
     if (*(s32*)(this_ + 0xc21c) > 0) {
         f32 loX; f32 x;
         x = src[0]; loX = *(f32*)(this_ + 0x2368);
@@ -476,14 +474,14 @@ extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx) {
                 int ix; int iy;
                 ix = (s32)(0.125f * dx);
                 iy = (s32)(0.125f * dy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                V3 (*grid)[65] = *(V3(**)[65])(table + 0x100);
-                V3* cell = &grid[iy][ix];
                 f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
                 f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
+                u8* table = this_;
+                table += *(s32*)(this_ + 0x2388) * 4;
+                V3* cell = &(*(V3(**)[65])(table + 0x100))[iy][ix];
                 f32 oneX = 1.0f - fx;
                 f32 oneY = 1.0f - fy;
+                V3 temp, left, pos, n1, n2;
                 temp.set(cell[0]);
                 temp.scale(oneX);
                 left.set(cell[1]);
