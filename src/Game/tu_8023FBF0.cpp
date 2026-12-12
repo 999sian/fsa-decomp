@@ -2251,7 +2251,10 @@ inline bool padActive5(char* p) {
 // Sharing a controller with others, and it's another player's turn.
 inline bool isWaitingTurn(char* p) {
     s32 v;
-    return getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p);
+    if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
+        return true;
+    }
+    return false;
 }
 BOOL fn_80246464(char* p) {
     if (!padActive5(p)) {
