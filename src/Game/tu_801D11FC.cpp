@@ -140,9 +140,9 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     u8 far_;
     s32 i;
     s32 n;
+    PointTrail* to;
     s32 j;
     fn_801D1974_obj* from;
-    PointTrail* trail;
     JGeometry::TVec3<f32> v;
     JGeometry::TVec3<f32> p;
     JGeometry::TVec3<f32> tmp;
@@ -188,10 +188,11 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     if (object->m2a8 >= 1) {
                         n = object->m2a8 - 1;
                         for (i = 0; i < n; i++) {
+                            to = (PointTrail*)((u8*)&object->trail() + i * 8);
                             j = i + 1;
                             from = (fn_801D1974_obj*)((u8*)object + j * 8);
-                            object->trail().pts[i].x = from->m2ac[0].x;
-                            object->trail().pts[i].y = from->m2ac[0].y;
+                            to->pts[0].x = from->m2ac[0].x;
+                            to->pts[0].y = from->m2ac[0].y;
                         }
                         object->m2a8 = n;
                     }
@@ -255,6 +256,7 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     return ret;
 }
 
+#pragma opt_strength_reduction reset
 extern "C" s32 fn_801D183C(u8* this_, f32 radius) {
     s32 result = 0;
     JGeometry::TVec3<f32> v;
