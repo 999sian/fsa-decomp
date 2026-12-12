@@ -25,7 +25,7 @@ struct ActorSub1DC {
  * Layout and the vtable order below were recovered from the retail DOL:
  *  - constructor           0x801F5AE0
  *  - destructor            0x801F593C
- *  - vtable                lbl_804A5770 (.data, 0x54 bytes = 2 header words
+ *  - vtable                __vt__5Actor (.data, 0x54 bytes = 2 header words
  *                          + 19 virtuals).  In the object file the class
  *                          vptr is at offset 0, so the first declared data
  *                          member is 0x004 and the vtable word for slot k
