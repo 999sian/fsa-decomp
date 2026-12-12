@@ -30,6 +30,10 @@ static inline void countDown(s16* frame) {
     if ((s16)*frame > 0) *frame -= 1;
 }
 static inline void countUp(s16* frame) { *frame += 1; }
+static inline s32 addHold(s32 frames) {
+    frames += 2;
+    return frames;
+}
 static inline void capFrame(s16* frame, const s16* limit) {
     if (*frame > *limit) *frame = *limit;
 }
@@ -236,9 +240,10 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 2: {
         menu->timer++;
+        s32 frame = menu->movePane->alphaFrame;
         s32 t = sAnimParams.appearFrames + 2;
-        if (menu->movePane->alphaFrame < t) {
-            countUp(&menu->movePane->alphaFrame);
+        if (frame < t) {
+            menu->movePane->alphaFrame++;
             fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -248,11 +253,10 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 3: {
         menu->timer++;
-        int appear = sAnimParams.appearFrames;
-        int slide = sAnimParams.slideFrames;
-        s32 t = appear + slide;
+        s32 frame = menu->movePane->alphaFrame;
+        s32 t = sAnimParams.appearFrames + sAnimParams.slideFrames;
         t += 2;
-        if (menu->movePane->alphaFrame < t) {
+        if (frame < t) {
             menu->movePane->alphaFrame++;
             s32 d = t - menu->movePane->alphaFrame;
             fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
@@ -320,7 +324,10 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
             J2DPane* obj = menu->alphaPane->pane;
             obj->setAlpha(ratio * (f32)menu->alphaPane->alpha);
         }
-        countDown(&menu->movePane->alphaFrame);
+        s16 frame = menu->movePane->alphaFrame;
+        if (frame > 0) {
+            menu->movePane->alphaFrame = frame - 1;
+        }
         if (menu->movePane->alphaFrame > sAnimParams.fadeFrames) {
             s32 d = sum - menu->movePane->alphaFrame;
             fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.leaveFrames * sAnimParams.leaveFrames)));
