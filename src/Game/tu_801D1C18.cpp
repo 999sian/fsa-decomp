@@ -198,12 +198,8 @@ extern "C" BOOL fn_801D217C(AnmSeqCtrl* this_) {
     return isEndPass(this_);
 }
 
-extern "C" BOOL fn_801D21F0(AnmSeqCtrl* this_) {
-    BOOL result = FALSE;
-    u8 state = this_->mCtrl.mState;
-    if ((state & 1) || (this_->mCtrl.mAttr == 0 && this_->mCtrl.mRate == 0.0f &&
-        this_->mCtrl.mFrame > (f32)(this_->mCurFrame) - (f32)0.002)) result = TRUE;
-    return result;
+extern "C" BOOL fn_801D21F0(AnmSeqCtrl* __restrict this_) {
+    return isEndStop(this_);
 }
 
 extern "C" void fn_801D22DC(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame) {
