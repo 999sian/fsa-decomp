@@ -801,7 +801,11 @@ extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
 extern "C" void fn_80301AAC(void)
 {
+#ifndef GBA_WORK
     static u8 pad[0x5060];
+#else
+    u8 pad;
+#endif
     static u32 c0[3];
     static u32 c1[3];
     static u32 c2[3];
