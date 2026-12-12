@@ -121,7 +121,9 @@ extern "C" void fn_80166BD0(u8* this_) {
         m[0][3] = zero;
         m[1][3] = zero;
         m[2][3] = zero;
-        mozoRotMtx(m, zero, *(f32*)(this_ + 0x25c), zero, *(f32*)(this_ + 0x258));
+        f32 angle = *(f32*)(this_ + 0x25c);
+        f32 scale = *(f32*)(this_ + 0x258);
+        mozoRotMtx(m, zero, angle, zero, scale);
         r.w18 = m;
         s32 idx = *(s32*)(this_ + 0x250) + 0x9d;
         if (*(s32*)(this_ + 4) < 8) {
