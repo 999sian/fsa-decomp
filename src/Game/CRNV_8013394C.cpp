@@ -90,22 +90,6 @@ static inline bool changeState(u8* self, s32 state) {
     return true;
 }
 
-static inline bool changeStateAll(s32 state) {
-    bool ret = true;
-    s32 id = fn_801F7A08(fn_801F856C(), 0x43524e56);
-    while (id != -1) {
-        u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
-        if (actor == NULL) {
-            break;
-        }
-        if (!changeState(actor, state)) {
-            ret = false;
-        }
-        id = fn_801F78F4(fn_801F856C(), 0x43524e56, id);
-    }
-    return ret;
-}
-
 extern "C" s32 fn_80133B58(void) {
     s32 ret = 1;
     s32 id = fn_801F7A08(fn_801F856C(), 0x43524e56);
