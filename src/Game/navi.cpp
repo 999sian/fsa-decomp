@@ -676,28 +676,39 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
 
 #pragma opt_deadcode off
 extern "C" void fn_8021E4F8(char* p) {
+    struct Local {
+        static inline void approach(f32& value, f32 target, f32 frames) {
+            if (frames < *(f32*)__float_epsilon) {
+                value = target;
+            } else {
+                value += (1.0f / frames) * (target - value);
+            }
+        }
+        static inline s16 orbitAngle(char* p, f32 len) {
+            s16 ang = 0x622;
+            if (len > lbl_8053FDB8) {
+                s16 v = (lbl_8053FD5C / len) * (lbl_8053FDBC * *(f32*)(p + 0x2bc));
+                if (v > 0x622) {
+                    v = 0x622;
+                } else if (v < 0x200) {
+                    v = 0x200;
+                }
+                ang = v;
+            }
+            if (*(s32*)(p + 0x248) == 7) {
+                ang = -ang;
+            }
+            return ang;
+        }
+    };
+
     switch (*(s32*)(p + 0x248)) {
-    case 4: {
-        f32 t = (f32)(0x78 - *(s32*)(p + 0x24c));
-        if (t < *(f32*)__float_epsilon) {
-            *(f32*)(p + 0x2bc) = lbl_8053FDA0;
-        } else {
-            t = lbl_8053FD5C / t;
-            f32 delta = lbl_8053FDA0 - *(f32*)(p + 0x2bc);
-            *(f32*)(p + 0x2bc) = t * delta + *(f32*)(p + 0x2bc);
-        }
+    case 4:
+        Local::approach(*(f32*)(p + 0x2bc), lbl_8053FDA0, (f32)(0x78 - *(s32*)(p + 0x24c)));
         break;
-    }
-    case 7: {
-        f32 t = (f32)(0x78 - *(s32*)(p + 0x24c));
-        if (t < *(f32*)__float_epsilon) {
-            *(f32*)(p + 0x2bc) = lbl_8053FD5C;
-        } else {
-            t = lbl_8053FD5C / t;
-            *(f32*)(p + 0x2bc) = t * (lbl_8053FD5C - *(f32*)(p + 0x2bc)) + *(f32*)(p + 0x2bc);
-        }
+    case 7:
+        Local::approach(*(f32*)(p + 0x2bc), 1.0f, (f32)(0x78 - *(s32*)(p + 0x24c)));
         break;
-    }
     }
 
     f32 tgt[2];
@@ -705,17 +716,14 @@ extern "C" void fn_8021E4F8(char* p) {
     f32* dp = d;
     dp[0] = *(f32*)(p + 0x2c0);
     dp[1] = *(f32*)(p + 0x2c4);
-    f32 dx;
-    f32 dz;
-    dz = dp[1] - *(f32*)(p + 0x2cc);
-    dx = dp[0] - *(f32*)(p + 0x2c8);
+    f32 dx = dp[0] - *(f32*)(p + 0x2c8);
+    f32 dz = dp[1] - *(f32*)(p + 0x2cc);
     dp[0] = dx;
     dp[1] = dz;
-    f32 len2 = dx * dx + dz * dz;
-    if (!(len2 <= lbl_8053FDA4 * *(f32*)__float_epsilon)) {
-        navi_invsqrt_inplace(len2);
-        dx *= len2;
-        dz *= len2;
+    if (!(dx * dx + dz * dz <= lbl_8053FDA4 * *(f32*)__float_epsilon)) {
+        f32 inv = navi_invsqrt(dx * dx + dz * dz);
+        dx *= inv;
+        dz *= inv;
     }
     dx *= *(f32*)(p + 0x2bc);
     dz *= *(f32*)(p + 0x2bc);
@@ -757,46 +765,30 @@ extern "C" void fn_8021E4F8(char* p) {
             goto moved;
         }
     }
-    {
-        *(f32*)(p + 0x2c0) = tgt[0];
-        *(f32*)(p + 0x2c4) = tgt[1];
-    }
+    *(f32*)(p + 0x2c0) = tgt[0];
+    *(f32*)(p + 0x2c4) = tgt[1];
 
 moved:
     f32 diff[2];
     f32* fp = diff;
     fp[0] = *(f32*)(p + 0x2c0);
     fp[1] = *(f32*)(p + 0x2c4);
-    f32 xx = fp[0] - *(f32*)(p + 0x2c8);
-    f32 yy = fp[1] - *(f32*)(p + 0x2cc);
-    fp[0] = xx;
-    fp[1] = yy;
-    len2 = yy * yy + xx * xx;
-    f32 len = navi_sqrt(len2);
-    s32 ang = 0x622;
-    if (len > lbl_8053FDB8) {
-        s32 v = (s32)((lbl_8053FD5C / len) * (lbl_8053FDBC * *(f32*)(p + 0x2bc)));
-        if ((s16)v > 0x622) {
-            ang = 0x622;
-        } else if ((s16)v < 0x200) {
-            ang = 0x200;
-        } else {
-            ang = v;
-        }
-    }
-    if (*(s32*)(p + 0x248) == 7) {
-        ang = (s16)-ang;
-    }
-    f32 sn = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
-    f32 cs = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
-    f32 cx = *(f32*)(p + 0x2c8);
-    f32 cz = *(f32*)(p + 0x2cc);
+    fp[0] -= *(f32*)(p + 0x2c8);
+    fp[1] -= *(f32*)(p + 0x2cc);
+    f32 yy = fp[1];
+    s16 ang = Local::orbitAngle(p, navi_sqrt(yy * yy + fp[0] * fp[0]));
+    f32 cs;
+    f32 sn;
+    sn = JMath::sincosTable_.mTable[(u16)-ang >> 5].first;
+    cs = JMath::sincosTable_.mTable[(u16)-ang >> 5].second;
     f32 out[2];
     f32* op = out;
-    op[0] = cx;
-    op[1] = cz;
-    op[0] += fp[0] * cs - yy * sn;
-    op[1] += fp[0] * sn + yy * cs;
+    f32 rx = fp[0] * cs - yy * sn;
+    f32 ry = fp[0] * sn + yy * cs;
+    op[0] = *(f32*)(p + 0x2c8);
+    op[1] = *(f32*)(p + 0x2cc);
+    op[0] += rx;
+    op[1] += ry;
     *(f32*)(p + 0x2c0) = op[0];
     *(f32*)(p + 0x2c4) = op[1];
 }
