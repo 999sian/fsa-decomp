@@ -110,10 +110,10 @@ static inline f32 gnmaCosShort(s16 angle) {
 // Starts walking in the direction at +0x260; fewer bodies left means faster.
 static inline void gnmaStartWalk(char* p) {
     *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
+    f32 speed = lbl_8053E784 + lbl_8053E788 * (f32)(3 - *(s32*)(p + 0x258));
     *(f32*)(p + 0x44) = lbl_8053E744;
     *(f32*)(p + 0x40) = lbl_8053E744;
     *(f32*)(p + 0x3c) = lbl_8053E744;
-    f32 speed = lbl_8053E784 + lbl_8053E788 * (f32)(3 - *(s32*)(p + 0x258));
     switch (*(s32*)(p + 0x98)) {
     case 0:
         *(f32*)(p + 0x264) = speed;
@@ -138,7 +138,9 @@ static inline void gnmaStartWalk(char* p) {
     }
     *(s32*)(p + 0x98) = 2;
 }
+#pragma opt_propagation off
 extern "C" void fn_801AAF44(char* p) {
+    u8 blocked;
     fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), p + 0xc);
     if (fn_801F3D94(p, 1) != 0) {
         fn_801F2618(p, 0, 0);
@@ -149,7 +151,7 @@ extern "C" void fn_801AAF44(char* p) {
         *(s32*)(p + 0xb0) = 0;
         return;
     }
-    f32 sz, sy, sx;
+    f32 sx, sy, sz;
     sx = *(f32*)(p + 0x3c);
     sy = *(f32*)(p + 0x40);
     sz = *(f32*)(p + 0x44);
@@ -164,7 +166,7 @@ extern "C" void fn_801AAF44(char* p) {
     fn_801F71A4(p + 0x40, *(f32*)(p + 0x268), lbl_8053E750, lbl_8053E754);
     *(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
     fn_801F2B7C(p, -100, -1, 1);
-    u32 r31 = fn_801F2618(p, 0, 0);
+    blocked = fn_801F2618(p, 0, 0);
     *(f32*)(p + 0x270) = lbl_8053E758;
     *(f32*)(p + 0x274) = lbl_8053E75C;
     *(f32*)(p + 0x278) = lbl_8053E75C;
@@ -181,114 +183,54 @@ extern "C" void fn_801AAF44(char* p) {
     *(f32*)(p + 0x78) = lbl_8053E77C;
     *(f32*)(p + 0x7c) = lbl_8053E76C;
     switch (*(s32*)(p + 0x230)) {
-    case 7: {
+    case 7:
         fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
         *(s32*)(p + 0x230) = 8;
-    }
-    // fall through
-    case 8: {
+        // fall through
+    case 8:
         *(s32*)(p + 0x234) = 0;
-        *(u32*)(lbl_8053AAF8 + 0xb4) = 0x19660d * *(u32*)(lbl_8053AAF8 + 0xb4) + 0x3c6ef35f;
-        union { f32 f; u32 s; } out;
-        out.s = (*(u32*)(lbl_8053AAF8 + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)(p + 0x23c) = (s32)(lbl_8053E780 * (out.f - lbl_8053E754)) + 0xc8;
+        *(s32*)(p + 0x23c) = (s32)(lbl_8053E780 * gnmaRand01()) + 200;
         *(s32*)(p + 0x244) = 0;
-        *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
-        *(f32*)(p + 0x44) = lbl_8053E744;
-        *(f32*)(p + 0x40) = lbl_8053E744;
-        *(f32*)(p + 0x3c) = lbl_8053E744;
-        f32 a = lbl_8053E784 + lbl_8053E788 * (f32)(3 - *(s32*)(p + 0x258));
-        switch (*(s32*)(p + 0x98)) {
-        case 0:
-            *(f32*)(p + 0x264) = a;
-            *(f32*)(p + 0x268) = lbl_8053E744;
-            *(f32*)(p + 0x26c) = lbl_8053E744;
-            break;
-        case 1:
-            *(f32*)(p + 0x264) = -a;
-            *(f32*)(p + 0x268) = lbl_8053E744;
-            *(f32*)(p + 0x26c) = lbl_8053E744;
-            break;
-        case 2:
-            *(f32*)(p + 0x264) = lbl_8053E744;
-            *(f32*)(p + 0x268) = a;
-            *(f32*)(p + 0x26c) = lbl_8053E744;
-            break;
-        case 3:
-            *(f32*)(p + 0x264) = lbl_8053E744;
-            *(f32*)(p + 0x268) = -a;
-            *(f32*)(p + 0x26c) = lbl_8053E744;
-            break;
-        }
-        *(s32*)(p + 0x98) = 2;
+        gnmaStartWalk(p);
         *(s32*)(p + 0x238) = (s32)(lbl_8053E78C - lbl_8053E790 * (f32)(3 - *(s32*)(p + 0x258)));
         *(s32*)(p + 0x230) = 9;
-    }
-    // fall through
-    case 9: {
-        if (r31 & 0xff) {
+        // fall through
+    case 9:
+        if (blocked) {
             *(s32*)(p + 0x260) ^= 1;
-            *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
-            *(f32*)(p + 0x44) = lbl_8053E744;
-            *(f32*)(p + 0x40) = lbl_8053E744;
-            *(f32*)(p + 0x3c) = lbl_8053E744;
-            f32 b = lbl_8053E784 + lbl_8053E788 * (f32)(3 - *(s32*)(p + 0x258));
-            switch (*(s32*)(p + 0x98)) {
-            case 0:
-                *(f32*)(p + 0x264) = b;
-                *(f32*)(p + 0x268) = lbl_8053E744;
-                *(f32*)(p + 0x26c) = lbl_8053E744;
-                break;
-            case 1:
-                *(f32*)(p + 0x264) = -b;
-                *(f32*)(p + 0x268) = lbl_8053E744;
-                *(f32*)(p + 0x26c) = lbl_8053E744;
-                break;
-            case 2:
-                *(f32*)(p + 0x264) = lbl_8053E744;
-                *(f32*)(p + 0x268) = b;
-                *(f32*)(p + 0x26c) = lbl_8053E744;
-                break;
-            case 3:
-                *(f32*)(p + 0x264) = lbl_8053E744;
-                *(f32*)(p + 0x268) = -b;
-                *(f32*)(p + 0x26c) = lbl_8053E744;
-                break;
-            }
-            *(s32*)(p + 0x98) = 2;
+            gnmaStartWalk(p);
         }
         if (*(s32*)(p + 0x238) == 0) {
-            f32 keepz, oldy, keepx;
+            f32 keepz, keepy, keepx;
             keepx = *(f32*)(p + 0xc);
-            oldy = *(f32*)(p + 0x10);
+            keepy = *(f32*)(p + 0x10);
             keepz = *(f32*)(p + 0x14);
             *(f32*)(p + 0x10) += lbl_8053E794;
-            u16 angle = 0;
             s32 n = 1;
-            s32 key = 0;
+            u16 angle = 0;
             fn_801EEC98(p, *(void**)(p + 0x198), &angle, 0, 0, 0, 0, 4);
             if (*(s32*)(p + 0x258) == 1) {
-                angle -= 0x2000;
                 n = 3;
-                key = 0x4f4b544d;
+                angle -= 0x2000;
             }
             for (s32 i = 0; i < n; i++) {
-                s32 id = Actor_CreateByID(fn_801F856C(), 0x4f4b544d, *(s32*)(p + 0x4), p + 0xc, 4, -1, -1);
+                s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(p + 0x4), p + 0xc, 4, -1, -1);
                 if (id >= 0) {
-                    char* na = (char*)fn_801F666C(fn_801F856C(), id);
-                    if (na != 0) {
-                        f32* tab = (f32*)((char*)sincosTable___5JMath + (((u32)angle >> 2) & 0x3ff8));
+                    char* rock = (char*)fn_801F666C(fn_801F856C(), id);
+                    if (rock != 0) {
                         JGeometry::TVec3f velocity;
-                        velocity.set(lbl_8053E798 * tab[0], lbl_8053E798 * tab[1], lbl_8053E744);
-                        *(JGeometry::TVec3f*)(na + 0x3c) = velocity;
-                        *(s32*)(na + 0x98) = ClassifyBamAngleToQuadrant(angle);
+                        velocity.x = lbl_8053E798 * gnmaSinShort(angle);
+                        velocity.y = lbl_8053E798 * gnmaCosShort(angle);
+                        velocity.z = lbl_8053E744;
+                        *(JGeometry::TVec3f*)(rock + 0x3c) = velocity;
+                        *(s32*)(rock + 0x98) = ClassifyBamAngleToQuadrant(angle);
                         *(s32*)(p + 0x238) = (s32)(lbl_8053E78C - lbl_8053E790 * (f32)(3 - *(s32*)(p + 0x258)));
                     }
                 }
                 angle += 0x2000;
             }
             *(f32*)(p + 0xc) = keepx;
-            *(f32*)(p + 0x10) = oldy;
+            *(f32*)(p + 0x10) = keepy;
             *(f32*)(p + 0x14) = keepz;
         }
         if (*(s32*)(p + 0x234) == 0) {
@@ -298,7 +240,8 @@ extern "C" void fn_801AAF44(char* p) {
                 *(s32*)(p + 0x250) = *(s32*)(p + 0x244) + 8;
             }
             *(s32*)(p + 0x234) = 5;
-            *(s32*)(p + 0x244) = (*(s32*)(p + 0x244) + 1) & 3;
+            *(s32*)(p + 0x244) += 1;
+            *(s32*)(p + 0x244) &= 3;
         }
         if (*(s32*)(p + 0x23c) == 0) {
             *(f32*)(p + 0x26c) = lbl_8053E744;
@@ -314,7 +257,7 @@ extern "C" void fn_801AAF44(char* p) {
             }
             *(s32*)(p + 0x248) ^= 1;
         }
-    } break;
+        break;
     case 10:
         *(s32*)(p + 0x234) = 0;
         *(s32*)(p + 0x244) = 0;
@@ -324,7 +267,7 @@ extern "C" void fn_801AAF44(char* p) {
         if (*(s32*)(p + 0x234) == 0) {
             *(s32*)(p + 0x234) = 12;
             *(s32*)(p + 0x250) = *(s32*)(p + 0x244) + 0x10;
-            *(s32*)(p + 0x244) = *(s32*)(p + 0x244) + 1;
+            *(s32*)(p + 0x244) += 1;
             if (*(s32*)(p + 0x244) > 2) {
                 *(u32*)(p + 0xb0) = 0xa040010;
                 *(s32*)(p + 0x248) = 1;
@@ -342,16 +285,16 @@ extern "C" void fn_801AAF44(char* p) {
         if (*(s32*)(p + 0x234) == 0) {
             *(s32*)(p + 0x234) = 12;
             *(s32*)(p + 0x250) = *(s32*)(p + 0x244) + 0x10;
-            *(s32*)(p + 0x244) = *(s32*)(p + 0x244) - 1;
-            if (*(s32*)(p + 0x244) >= 0) {
-                break;
+            *(s32*)(p + 0x244) -= 1;
+            if (*(s32*)(p + 0x244) < 0) {
+                *(s32*)(p + 0x248) = 0;
+                *(s32*)(p + 0x230) = 8;
             }
-            *(s32*)(p + 0x248) = 0;
-            *(s32*)(p + 0x230) = 8;
         }
         break;
     }
 }
+#pragma opt_propagation reset
 #pragma fp_contract reset
 extern "C" u8 fn_802379E4(s32, void*);
 extern "C" JPABaseEmitter* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
