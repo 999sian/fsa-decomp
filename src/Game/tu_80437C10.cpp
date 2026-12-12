@@ -30,73 +30,64 @@ extern "C" const char* lbl_804B16D0[];
 extern "C" const f32 lbl_80543C08;
 extern "C" void* fn_804030C4(u32, const char*);
 extern "C" void fn_802F745C(void*, void*, void*, TlwpDrawParam*);
+static inline f32 markerSin(f32 x) { return sin(x); }
+static inline f32 markerCos(f32 x) { return cos(x); }
+static inline void markerRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = markerSin(ax);
+    f32 sy = markerSin(ay);
+    f32 sz = markerSin(az);
+    cx = markerCos(ax);
+    f32 cy = markerCos(ay);
+    f32 cz = markerCos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
+    m[2][0] = s * -sy;
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
+    m[0][3] = lbl_80543C08;
+    m[1][3] = lbl_80543C08;
+    m[2][3] = lbl_80543C08;
+}
+static inline bool isMarkerOn(u8 mask) { return (lbl_80529DEC[0x236] & mask) != 0; }
 #pragma opt_lifetimes off
 #pragma opt_lifetimes on
 extern "C" void fn_80437C10(u8* self) {
-    u8* cfg;
-    u8* globals = lbl_80529DEC;
-    cfg = globals;
-    u8* settings = lbl_8050DB0C;
-    int i;
-    for (i = 0; i < 4; i++, cfg += 12) {
-        u8 mask = (u8)(1 << i);
-        u32 active = (bool)(globals[0x236] & mask);
-        if (active != 0U) {
-            f32 ss;
-            f32 cz;
-            f32 cs, a0, a1, a2, a3, a4, a5, a6, a7, a8;
-            f32 sx;
-            f32 cx;
-            f32 sz;
-            f32 cy;
-            f32 scale;
-            f32 sy;
+    for (int i = 0; i < 4; i++) {
+        u8* cfg = lbl_80529DEC + i * 12;
+        if ((bool)(lbl_80529DEC[0x236] & (u8)(1 << i))) {
             TlwpDrawParam rec;
             f32 mtx[3][4];
-            scale = *(f32*)(settings + 0x30);
             rec.color = 2;
             rec.palette = 2;
             rec.f2d = 1;
-            sx = sin(lbl_80543C08);
-            sy = sin(lbl_80543C08);
-            sz = sin(lbl_80543C08);
-            cx = cos(lbl_80543C08);
-            cy = cos(lbl_80543C08);
-            cz = cos(lbl_80543C08);
-            f32 cc = cx * cz;
-            ss = sx * sy;
-            cs = cx * sz;
-            a0 = cy * cz;
-            a1 = cy * sz;
-            a2 = -sy;
-            a3 = ss * cz - cs;
-            a4 = ss * sz + cc;
-            a5 = sx * cy;
-            a6 = cc * sy + sx * sz;
-            a7 = cs * sy - sx * cz;
-            a8 = cx * cy;
-            mtx[0][0] = scale * a0;
-            mtx[1][0] = scale * a1;
-            mtx[2][0] = scale * a2;
-            mtx[0][1] = scale * a3;
-            mtx[1][1] = scale * a4;
-            mtx[2][1] = scale * a5;
-            mtx[0][2] = scale * a6;
-            mtx[1][2] = scale * a7;
-            mtx[2][2] = scale * a8;
+            tlwpRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, *(f32*)(lbl_8050DB0C + 0x30));
             mtx[0][3] = lbl_80543C08;
             mtx[1][3] = lbl_80543C08;
             mtx[2][3] = lbl_80543C08;
             rec.c = mtx;
             if (self[0x240 + i] == 0) {
                 void* res = fn_804030C4('TIMG', lbl_804B16C0[i]);
-                if (*(s32*)(self + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), cfg + 0x1c4, res, &rec);
+                s32 room = *(s32*)(self + 4);
+                void* pos = cfg + 0x1c4;
+                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             } else if (self[0x240 + i] == 1) {
                 void* res = fn_804030C4('TIMG', lbl_804B16D0[i]);
-                if (*(s32*)(self + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), cfg + 0x1c4, res, &rec);
+                s32 room = *(s32*)(self + 4);
+                void* pos = cfg + 0x1c4;
+                if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             }
-            globals[0x236] &= ~mask;
-        } else self[0x240 + i] = 0xff;
+            lbl_80529DEC[0x236] &= ~(u8)(1 << i);
+        } else {
+            self[0x240 + i] = 0xff;
+        }
     }
 }
 #pragma opt_lifetimes reset
