@@ -674,7 +674,7 @@ extern "C" s32 fn_8043CB24(FsaMenuNumber* self, s32 value, u8 p3, u8 p4, u8 p5, 
     return 0;
 }
 #pragma opt_strength_reduction reset
-extern "C" void fn_8043CDA0(u8* self) {
+extern "C" void fn_8043CDA0__14Fn8043D644_ObjFv(u8* self) {
 	f32 x;
 	f32 y;
 	u8 done;
