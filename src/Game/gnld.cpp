@@ -486,10 +486,9 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
     speed = lbl_80541D20;
-    height = lbl_80541D3C;
     randZ = uz.f;
     randZ -= one;
-    z = height * randZ + height;
+    z = lbl_80541D3C * randZ + lbl_80541D3C;
     cs = JMASCos(ang);
     y = speed * cs;
     sn = JMASSin(ang);
