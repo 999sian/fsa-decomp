@@ -770,6 +770,20 @@ static inline void key0LinkHere(char* p) {
     key0LinkPoints(key, pos, packed, id);
 }
 
+static inline void key0LinkFrom(u8* p) {
+    u32 packed = (*(u32*)(p + 0x23c) << 30) | (p[0x2b5] << 29) | ((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
+    if (!fn_802DCD0C(fn_802D6A9C())) {
+        s32 x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
+        packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
+    } else {
+        packed = *(u16*)(p + 0x2aa) << 8;
+    }
+    Key0Pt key(*(f32*)(p + 0x230), *(f32*)(p + 0x234));
+    Key0Pt pos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
+    u32 id = *(u32*)(p + 0x238);
+    key0LinkPoints(key, pos, packed, id);
+}
+
 static inline void key0LinkPosKey(const Key0Pt& pos, const Key0Pt& key, u32 packed, u32 id) {
     fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
 }
@@ -1722,7 +1736,10 @@ extern "C" void fn_802C52DC(u8* p) {
     case 5: {
         *(s32*)(p + 0x240) = 4;
         *(u8*)(p + 0x2b1) = 1;
-        packed = key0PackActorFlags(p);
+        u32 kind = *(u32*)(p + 0x280);
+        packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+        packed = __rlwimi(packed, kind, 24, 3, 7);
+        packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
         if (!fn_802DCD0C(fn_802D6A9C())) {
             x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
             packed |= ((x18 & 0xff) << 8) | ((*(u32*)((u8*)fn_802D6A9C() + 0x14) & 0xff) << 16);
