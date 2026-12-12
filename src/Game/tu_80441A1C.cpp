@@ -22,6 +22,10 @@ struct Menu80441A1C {
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 static inline void setPaneFrame(PaneState* pane, s32 frame) { pane->alphaFrame = frame; }
 static inline void stepPaneFrame(PaneState* pane, s32 step) { pane->alphaFrame += step; }
+static inline s32 getPaneFrame(const PaneState* pane) { return pane->alphaFrame; }
+static inline void capPaneFrameTo(PaneState* pane, const s16& limit) {
+    if (pane->alphaFrame > limit) pane->alphaFrame = limit;
+}
 static inline void capPaneFrame(PaneState* pane, s32 limit) {
     if (pane->alphaFrame > limit) pane->alphaFrame = limit;
 }
