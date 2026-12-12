@@ -157,8 +157,38 @@ struct Unk8045A3D8Src {
     virtual JASSoundParams* v3(s32 idx);
     char pad4[0x10 - 0x4];
     u8 m10;
-    u8 m11;
+    union {
+        u8 m11;
+        struct {
+            u8 pan : 1;
+            u8 dolby : 1;
+            u8 flags : 6;
+        } bits;
+    };
+    u8 pad12[0x18 - 0x12];
+    char* channels[4];
 };
+
+// JGeometry::TUtilf::clamp and JAUAudience_::calcVolume_
+static inline f32 clampf(f32 cur, f32 min, f32 max) {
+    if (cur < min) {
+        return min;
+    }
+    if (cur > max) {
+        return max;
+    }
+    return cur;
+}
+
+static inline f32 calcVolume(const char* p, f32 dist) {
+    if (dist > *(f32*)(p + 0x4)) {
+        return *(f32*)(p + 0xc);
+    }
+    if (dist < *(f32*)(p + 0x8)) {
+        return 1.0f;
+    }
+    return clampf(1.0f + *(f32*)(p + 0x44) * (dist - *(f32*)(p + 0x8)), 0.0f, 1.0f);
+}
 
 static inline void startAudioSpecial(u8* self, u32 id) {
     if(self[4])return;
