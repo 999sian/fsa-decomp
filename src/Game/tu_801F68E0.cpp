@@ -1119,32 +1119,6 @@ inline void addCollisionPosition(JGeometry::TBox2<f32>& box, const u8* actor) {
     box.addPos(x, y);
 }
 
-inline u8* findCollisionActorInPool(s32 handle, ActorPool* pool) {
-    PoolActor* scanActor;
-    PoolActor* result = NULL;
-    if (handle >= 0) {
-        s32 cached = *(s32*)((u8*)pool + 0x2014);
-        if (cached >= 0) {
-            PoolActor* actor = pool->mActors[cached];
-            if (actor && actor->mActive && handle == actor->mId) {
-                result = actor;
-                goto done;
-            }
-        }
-        s32 count = pool->mCount;
-        PoolActor** cur = (PoolActor**)pool;
-        for (s32 i = 0; i < count; cur++, i++) {
-            scanActor = cur[2];
-            if (scanActor && scanActor->mActive && handle == scanActor->mId) {
-                result = pool->mActors[i];
-                break;
-            }
-        }
-    }
-done:
-    return (u8*)result;
-}
-
 // fn_801F666C, inlined
 inline void* findPoolActor(ActorPool* pool, s32 id) {
     void* r = 0;
