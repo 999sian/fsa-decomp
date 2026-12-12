@@ -636,10 +636,8 @@ extern "C" s32 fn_8043CB24(FsaMenuNumber* self, s32 value, u8 p3, u8 p4, u8 p5, 
     u8 n = self->used;
     if (n < 10) {
         int count = p5;
-        f32 b = (f32)(count % 2);
-        f32 a = (f32)(p5 / 2);
-        self->x[n] = f1 - lbl_80543CB8 * (lbl_80543CBC * b * f3) - (lbl_80543CC0 * a) * f3;
-        self->y[self->used] = f2 - lbl_80543CB8 * (lbl_80543CBC * f3);
+        self->x[n] = f1 - 0.5f * (19.0f * (f32)(count % 2) * f3) - 16.0f * (f32)(p5 / 2) * f3;
+        self->y[self->used] = f2 - 0.5f * (19.0f * f3);
         self->scale[self->used] = f3;
         self->type[self->used] = p3;
         self->count[self->used] = p5;
