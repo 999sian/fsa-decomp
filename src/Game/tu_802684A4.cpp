@@ -105,7 +105,6 @@ extern "C" u8 fn_802684A4(HitRectTable* t, const Vec2f* p, s32 type) {
 
 inline s32 tableRoom(const HitRectTable* t) { return t->room; }
 
-#pragma opt_dead_code off
 extern "C" void fn_802685D4(void* thisPtr) {
     u8* p;
     u16 k;
