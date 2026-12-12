@@ -82,11 +82,7 @@ void main(void)
     FSAStackObj obj2;
     FSAStackObj obj3;
     int i;
-    s32 n;
-    void* initObject;
-    void* p;
-    void* solidHeap;
-    void* expHeap;
+    void* heap;
     bool bVar1;
     bool bVar2;
     s32 t;
@@ -148,25 +144,26 @@ void main(void)
     JFWDisplay::createManager(0, JKRHeap::sSystemHeap, JUTXfb::EXfbNumber(2), true);
     JFWDisplay::getManager()->clearAllXfb();
     fn_803BA980(lbl_8051C1A0);
-    solidHeap = create__12JKRSolidHeapFUlP7JKRHeapb(0x180000, JKRHeap::sRootHeap, false);
-    expHeap = create__10JKRExpHeapFUlP7JKRHeapb(0xffffffff, JKRHeap::sRootHeap, false);
-    initObject = __nw__FUlP7JKRHeapi(0x90, expHeap, 0);
+    heap = create__12JKRSolidHeapFUlP7JKRHeapb(0x180000, JKRHeap::sRootHeap, false);
+    void* solidHeap = heap;
+    heap = create__10JKRExpHeapFUlP7JKRHeapb(0xffffffff, JKRHeap::sRootHeap, false);
+    void* initObject = __nw__FUlP7JKRHeapi(0x90, heap, 0);
     if (initObject != NULL) {
         initObject = fn_8045A080(initObject);
     }
-    becomeCurrentHeap__7JKRHeapFv(expHeap);
+    becomeCurrentHeap__7JKRHeapFv(heap);
     *(void**)&lbl_80529DEC[4] = solidHeap;
-    *(void**)&lbl_80529DEC[8] = expHeap;
+    *(void**)&lbl_80529DEC[8] = heap;
     *(void**)&lbl_80529DEC[0xc] = initObject;
     *(u8*)((u8*)JUTProcBar::getManager() + 0x10c) = 0;
     *(u8*)((u8*)JUTProcBar::getManager() + 0x130) = 0;
-    solidHeap = create__10JKRExpHeapFUlP7JKRHeapb(0x800, expHeap, false);
-    fn_80401FEC(OSGetThreadPriority(OSGetCurrentThread()) - 1, solidHeap, 0);
-    p = __nw__FUlP7JKRHeapi(0x7c, expHeap, 0);
-    if (p != NULL) {
-        p = fn_804009CC(p);
+    void* threadHeap = create__10JKRExpHeapFUlP7JKRHeapb(0x800, heap, false);
+    fn_80401FEC(OSGetThreadPriority(OSGetCurrentThread()) - 1, threadHeap, 0);
+    void* boot = __nw__FUlP7JKRHeapi(0x7c, heap, 0);
+    if (boot != NULL) {
+        boot = fn_804009CC(boot);
     }
-    lbl_8053AAF0 = (u8*)p;
+    lbl_8053AAF0 = (u8*)boot;
     bVar1 = false;
 
     for (;;) {
@@ -180,9 +177,9 @@ void main(void)
                 if (t != 0 && t != 1 && t != 2 && t != 3) {
                     t = -1;
                 }
-                p = fn_8008E328(t);
+                u8* pad = (u8*)fn_8008E328(t);
                 bVar2 = false;
-                if (*(s16*)((u8*)p + 0x7c) != -1 && *((u8*)p + 0x98) != 0) {
+                if (*(s16*)(pad + 0x7c) != -1 && pad[0x98] != 0) {
                     bVar2 = true;
                 }
                 if (!bVar2) {
@@ -207,10 +204,10 @@ void main(void)
             fn_803FF420(lbl_8053AAF0);
             JFWDisplay::getManager()->endRender();
             fn_803FFAA8(lbl_8053AAF0);
-            u32 state = lbl_8053AAF0[0x78];
-            if (((state | ~4U) - ((state - 4U) >> 1)) >> 31) {
-                fn_803FF2C4();
-                p = __nw__FUl(0x11c);
+            u8* state = lbl_8053AAF0;
+            if ((state[0x78] >= 4) & 1) {
+                ((void (*)(void*))fn_803FF2C4)(state);
+                void* p = __nw__FUl(0x11c);
                 if (p != NULL) fn_80139300();
                 lbl_8053AAF8 = (u8*)p;
                 fn_80138C9C(p);
