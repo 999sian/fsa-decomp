@@ -1271,49 +1271,6 @@ struct MsgProc {
     s32 getRubyLine(int i) const { return slotLine[i + 3]; }
     s32 getSlotLine(int i) const { return slotLine[i]; }
     s32 getLineTab(int i) const { return lineTab[i]; }
-    // Whether the current line keeps its own left edge (no centring).
-    BOOL isLineFixed() {
-        if (cur < 32) {
-            return (bits[0] & (s64)(1 << cur)) ? TRUE : FALSE;
-        } else if (cur < 64) {
-            return (bits[1] & (s64)(1 << (cur - 32))) ? TRUE : FALSE;
-        }
-        return FALSE;
-    }
-    // Space left of line n to centre it, in pixels.
-    s32 lineIndent(s32 n) {
-        f32 base;
-        f32 pos;
-        if (!(layout->font->flags & 0x40)) {
-            base = layout->baseE8;
-            pos = posA[n];
-        } else {
-            base = layout->baseF0;
-            f32 left = posA[n];
-            f32 extra = posB[n];
-            f32 width = extra - 3.0f;
-            pos = left + width;
-        }
-        f32 delta = base - pos;
-        f32 half = 0.5f;
-        return delta * half + half;
-    }
-    // Space left of the current line to centre it, in pixels.
-    s32 lineIndent() {
-        f32 base;
-        f32 pos;
-        if (!(layout->font->flags & 0x40)) {
-            base = layout->baseE8;
-            pos = posA[cur];
-        } else {
-            base = layout->baseF0;
-            pos = addWidth(posA[cur], posB[cur] - 3.0f);
-        }
-        f32 delta = base - pos;
-        f32 half = 0.5f;
-        return delta * half + half;
-    }
-    static f32 addWidth(f32 left, f32 extra) { return left + extra; }
 };
 
 // ---- counter-noun strings ----
