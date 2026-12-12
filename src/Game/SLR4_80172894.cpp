@@ -32,6 +32,10 @@ extern const f32 lbl_8053DB48;
 extern "C" void* fn_801F856C(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, s32 a, s32 b, s32 c);
 extern "C" void* fn_801F666C(void* base, s32 id);
+static inline void slr4PlayEffect(void* actor, s32 effect) {
+    char* p = (char*)actor;
+    fn_8013CC50(*(u32*)(p + 4), p + 0xc, effect, 0, 1, 0, 0, 1, lbl_8053DAC0);
+}
 static inline void* slr4FindActor(s32 id) {
     return fn_801F666C(fn_801F856C(), id);
 }
@@ -498,37 +502,25 @@ extern "C" void fn_80172DC4(void* this_) {
     if((*(s32*)(p+0x230))!=8 && (*(s32*)(p+0x230))!=9) fn_801746DC(p);
 }
 
-#pragma opt_common_subs off
+#pragma opt_common_subs reset
 extern "C" void fn_80174220(void* this_) {
     char* p = static_cast<char*>(this_);
-    s32 idx = *(s32*)(p + 0x98);
-    s32 n = idx;
+    s32 n = *(s32*)(p + 0x98);
     s32 id;
     s32 i;
     f32 ox, oy, oz;
     if ((s32)(u8)*(u32*)(p + 0x90) == 8 && *(s32*)(p + 0x23c) != 0) {
-        n = idx + 4;
+        n += 4;
     }
     if (n < 4) {
         f32 x = *(f32*)(p + 0xc);
         ox = *(volatile f32*)(p + 0xc);
         oy = *(f32*)(p + 0x10);
         oz = *(f32*)(p + 0x14);
-        *(f32*)(p + 0xc) = x + lbl_804A0AD8[idx * 2];
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + lbl_804A0AD8[*(s32*)(p + 0x98) * 2 + 1];
+        *(f32*)(p + 0xc) = x + lbl_804A0AD8[*(s32*)(p + 0x98) * 2];
+        *(f32*)(p + 0x10) += lbl_804A0AD8[*(s32*)(p + 0x98) * 2 + 1];
     }
-    {
-        const f32* __restrict b = (const f32*)lbl_804A0B10 + n * 4;
-        f32 a0 = ((const f32*)lbl_804A0B10)[n * 4];
-        f32 a1, a2, a3;
-        a3 = b[3];
-        a2 = b[2];
-        a1 = b[1];
-        *(f32*)(p + 0x60) = a0;
-        *(f32*)(p + 0x64) = a1;
-        *(f32*)(p + 0x68) = a2;
-        *(f32*)(p + 0x6c) = a3;
-    }
+    ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_804A0B10[n].a, lbl_804A0B10[n].b, lbl_804A0B10[n].c, lbl_804A0B10[n].d);
     if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 2) {
         id = *(s32*)(p + 0x238);
         if (id >= 0) {
@@ -580,7 +572,6 @@ extern "C" void fn_80174220(void* this_) {
     *(f32*)(p + 0x10) = oy;
     *(f32*)(p + 0x14) = oz;
 }
-#pragma opt_common_subs reset
 extern "C" void* fn_801F666C(void* a, s32 b);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 b);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
