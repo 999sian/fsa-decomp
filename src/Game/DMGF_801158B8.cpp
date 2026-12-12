@@ -228,6 +228,13 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
     }
 }
 
+extern u8 lbl_80529DEC[];
+
+static inline void setNextStage(s32 stage, s32 area) {
+    *(s32*)(lbl_80529DEC + 0x118) = stage;
+    *(s32*)(lbl_80529DEC + 0x11c) = area;
+}
+
 extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
@@ -246,7 +253,6 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_802B3A3C(void);
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
     extern void fn_80136798(void*, s32, s32);
-    extern u8* sManager__8JUTVideo;
     extern u8 lbl_8050EC80[];
     extern u8 lbl_80529DEC[];
 
@@ -298,8 +304,8 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     case 8: {
         *(u8*)(this_ + 0x11d) = 1;
         JGeometry::TVec3<f32> v(
-            (f32)(s32)JUTVideo::getManager()->getFbWidth() * 0.5f,
-            (f32)(s32)JUTVideo::getManager()->getEfbHeight() * 0.5f - lbl_8053C6E4,
+            (f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
+            (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053C6E4,
             0.0f);
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         s32 room = *(s32*)(this_ + 4);
@@ -313,15 +319,11 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         break;
     }
     case 9: {
-        u8* save = lbl_8050EC80;
-        u8* scene = lbl_80529DEC;
-        s32 index = *(s32*)(save + 0x10);
-        scene[0x237] = 6;
-        *(s32*)(scene + 0x118) = 0;
-        u8* e = save + index * 0xc8;
-        u8 flags = e[0x85];
-        *(s32*)(scene + 0x11c) = 0;
-        e[0x85] = flags | 1;
+        u8* entry = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        entry[0x85] |= 1;
+        *(s32*)(lbl_80529DEC + 0x118) = 0;
+        lbl_80529DEC[0x237] = 6;
+        *(s32*)(lbl_80529DEC + 0x11c) = 0;
         fn_80136798(lbl_8053AAF8, 6, 0);
         break;
     }
