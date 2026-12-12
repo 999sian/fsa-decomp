@@ -2014,7 +2014,7 @@ extern "C" void fn_803E926C(u8* p) {
     pane->move(*(f32*)(p + 0x1a4), t);
 }
 #pragma opt_common_subs reset
-#pragma optimization_level reset
+#pragma opt_propagation reset
 extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
 extern "C" void fn_8013CC50(s32, f32*, s32, s32, s32, s32, s32, s32, f32);
