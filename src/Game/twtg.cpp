@@ -1176,13 +1176,21 @@ static inline void twtgIncCount(u8* save) {
     save[0x24f] = save[0x24f] < 99 ? save[0x24f] + 1 : 99;
 }
 
+// Adds n to the saved counter, which stops at 99.
+static inline void twtgAddCountN(s32 n) {
+    u8* save = lbl_80529DEC;
+    u8 count = save[0x24f];
+    for (s32 i = 0; i < n; i++) {
+        count = count < 99 ? count + 1 : 99;
+    }
+    save[0x24f] = count;
+}
+
 // One count for every 999 points of the total, then the message for it.
 static inline void twtgAward(char* p, s32 total) {
     s32 n = total / 999;
     if (n != 0) {
-        for (s32 i = 0; i < n; i++) {
-            twtgIncCount(lbl_80529DEC);
-        }
+        twtgAddCountN(n);
         fn_8038911C(*(s32*)(p + 0x254));
         twtgAsk(p, 0x493);
     } else {
@@ -1244,11 +1252,9 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
                 sum += fn_80236228(i);
             }
             fn_80389254(*(s32*)(p + 0x254), sum);
-            s32 q = sum / 999;
-            if (q != 0) {
-                for (s32 i = 0; i < q; i++) {
-                    twtgIncCount(lbl_80529DEC);
-                }
+            sum /= 999;
+            if (sum != 0) {
+                twtgAddCount(lbl_80529DEC, sum);
                 fn_8038911C(*(s32*)(p + 0x254));
                 twtgAsk(p, 0x493);
             } else {
