@@ -930,7 +930,7 @@ static inline u8 tu80301_pushSplit(s32 i, const char* str, u32 color, u8 b, s32 
     if (!tu80301_isConnected(i)) {
         return 0;
     }
-    MsgEntry_80301CD0* e = &tu80301_queue(i)[lbl_80504A28[i]];
+    MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
     e->f104 = 0;
     tu80301_fillMessage(e, str, tu80301_textLength(str), color, b, id);
     tu80301_advanceTail(i);
