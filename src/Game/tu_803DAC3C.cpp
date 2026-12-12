@@ -1,44 +1,6 @@
 
 
 #include "types.h"
-struct FsaInitBlock { u32 w0; u32 w1; u32 w2; u32 w3; u32 w4; u32 w5; u32 w6; u32 w7; u32 w8; u32 w9; u32 w10; u32 w11; u32 w12; u32 w13; u32 w14; u32 w15; u32 w16; u32 w17; u32 w18; u32 w19; u32 w20; u32 w21; u32 w22; u32 w23; };
-struct FsaInitTriple { u32 a, b, c; };
-struct FsaInitTriples { FsaInitTriple t0; FsaInitTriple t1; FsaInitTriple t2; FsaInitTriple t3; FsaInitTriple t4; FsaInitTriple t5; FsaInitTriple t6; FsaInitTriple t7; };
-class FsaInitOwner { public: virtual void dispatch(); };
-
-typedef void (FsaInitOwner::*FsaInitFn)();
-struct FsaInitFns { FsaInitFn t0; FsaInitFn t1; FsaInitFn t2; FsaInitFn t3; FsaInitFn t4; FsaInitFn t5; FsaInitFn t6; FsaInitFn t7; };
-extern "C" FsaInitTriples lbl_804B0508[];
-extern "C" char lbl_80528468[];
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void (*)(void*), void*);
 #include "dolphin/dvd/dvd.h"
 #include "dolphin/dvd/dvdfs.h"
 #include "JSystem/J2D/J2DScreen.h"
