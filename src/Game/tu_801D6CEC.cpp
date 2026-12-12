@@ -288,6 +288,15 @@ extern "C" void fn_801D6D38(char* p, Tu6CECVec2* in) {
     fn_801E4AB0(p + 0x14, 0x3c, 0x2000, y);
 }
 
+// Moves value towards target so that it arrives in `frames` frames.
+static inline void tu6cec_ease(f32& value, f32 target, f32 frames) {
+    if (frames < *(f32*)__float_epsilon) {
+        value = target;
+    } else {
+        value += (1.0f / frames) * (target - value);
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
     s32 off;
@@ -470,23 +479,21 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
             if (a != 0) {
                 s16 ang = -(s16)(g->m54 + off);
                 JGeometry::TVec3<f32> d;
-                f32 x, y, sn, cs, px, radius, center, py;
                 d.z = g->pos[2];
-                radius = g->m5c;
-                center = 0.0f;
-                py = g->pos[1];
-                px = g->pos[0];
-                cs = JMASSin(ang);
-                sn = JMASCos(ang);
-                x = px + (center * sn - radius * cs);
-                y = py + (center * cs + radius * sn);
+                f32 radius = g->m5c;
+                f32 center = 0.0f;
+                f32 py = g->pos[1];
+                f32 px = g->pos[0];
+                f32 cs = JMASSin(ang);
+                f32 sn = JMASCos(ang);
+                f32 x = px + (center * sn - radius * cs);
+                f32 y = py + (center * cs + radius * sn);
                 d.x = x;
                 d.y = y;
                 d.sub(*(JGeometry::TVec3<f32>*)g->pos);
                 d.normalize();
                 d.scale(lbl_8053F18C);
-                center = 0.0f;
-                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, center);
+                *(JGeometry::TVec3<f32>*)(a + 0x3c) = JGeometry::TVec3<f32>(d.x, d.y, 0.0f);
             }
         }
     }
