@@ -228,23 +228,6 @@ static inline s32 bogfPickPlayer(u8* this_) {
     }
     return pick;
 }
-static inline s32 fn_801D5390_pick(u8* this_) {
-    s32 out[4];
-    s32 pick = -1;
-    s32* o = out;
-    s32 i;
-    s32 count = 0;
-    for (i = 0; i < 4; i++) {
-        if (i != *(s32*)(this_ + 0x5b0) && this_[0x2a8 + i * 0x18] == 0 && fn_801D0B44(this_, i)) {
-            *o++ = i;
-            count++;
-        }
-    }
-    if (count > 0) {
-        pick = out[fn_801CD664(count)];
-    }
-    return pick;
-}
 extern "C" void fn_801D5390(u8* this_) {
     switch (*(u32*)(this_ + 0x248)) {
     case 0:
