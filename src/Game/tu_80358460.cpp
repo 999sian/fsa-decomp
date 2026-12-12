@@ -46,57 +46,17 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
 #include "Game/Actor.h"
 
 
-struct Unk8035A1D4;
-typedef void (Unk8035A1D4::*Unk8035A1D4Func)();
-extern Unk8035A1D4Func lbl_804AD30C[];
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void (*)(void*), void*);
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-struct StateTable8035B348 {
-    u32 word0;
-    u32 word1;
-    u32 word2;
-    u32 word3;
-    u32 word4;
-    u32 word5;
-    u32 word6;
-    u32 word7;
-    u32 word8;
-    u32 word9;
-    u32 word10;
-    u32 word11;
-    u32 word12;
-    u32 word13;
-    u32 word14;
+struct Unk8035A1D4 {
+    void state0();
+    void state1();
+    void state2();
+    void state4();
 };
-extern StateTable8035B348 lbl_804AD2D0;
-extern "C" u8 lbl_8050B9F8[];
+typedef void (Unk8035A1D4::*Unk8035A1D4Func)();
+static Unk8035A1D4Func lbl_804AD30C[] = {
+    &Unk8035A1D4::state0, &Unk8035A1D4::state1, &Unk8035A1D4::state2,
+    &Unk8035A1D4::state2, &Unk8035A1D4::state4,
+};
 
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" char lbl_804AD348[];
