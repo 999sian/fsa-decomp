@@ -3924,15 +3924,8 @@ void fn_8024E694(char* p, s32 a0, s32 flag0) {
     u8 f2;
     s32 flag = flag0;
     s32 lim, idx;
-    s32 v;
 
-    if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
-        JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
-        pos.x = src->x;
-        pos.y = src->y;
-        pos.z = src->z;
-        kind = fn_8023DE58(fn_8022EA0C(S32(p, 0x4)));
-    }
+    getTurnOwnerPlace(p, pos, kind);
     f2 = 0;
     if (S32(p, 0x1240) == 0x51) {
         f2 = 1;
