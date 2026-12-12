@@ -132,24 +132,6 @@ static inline bool tuCheckHit4(u8* self, s32 idx, s32 room) {
     return false;
 }
 
-static inline bool tuCheckHit2(u8* self, s32 idx, s32 room) {
-    s32 r = fn_8023DE58(idx);
-    if (r != room) {
-        return false;
-    }
-    for (s32 j = 0; j < 8; j++) {
-        JGeometry::TVec3f v;
-        fn_8022E088(idx, j, &v);
-        v -= *(JGeometry::TVec3f*)(self + 0xc);
-        v.z = 0.0f;
-        if (tuInBox2(v, (f32*)(self + 0x60))) {
-            fn_8022DF48(idx);
-            return true;
-        }
-    }
-    return false;
-}
-
 extern "C" Actor* fn_80289648(Actor* p, s16 n)
 {
     if (p != NULL) {
