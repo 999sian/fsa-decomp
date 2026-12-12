@@ -557,11 +557,6 @@ struct TtatBox {
     }
 };
 
-struct TtatRandomOwner {
-    u8 pad0[0xb4];
-    JMath::TRandom_fast_ rnd;
-};
-
 struct TtatRandom {
     u8 pad0[0xb4];
     u32 seed;
