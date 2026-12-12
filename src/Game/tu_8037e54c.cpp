@@ -3106,22 +3106,6 @@ static inline u32 hasPlayerBit(GameState* g, s32 player) {
 static inline u32 playerModeBits(GameState* g, s32 player) {
     return (u32)(((u8*)g)[0x83] >> (player * 2)) & 3;
 }
-// How far `font` advances for character `ch`.
-static inline s32 messageCharWidth(JUTFont* font, int ch) {
-    JUTFont::TWidth tw;
-    font->getWidthEntry(ch, &tw);
-    return tw.w1;
-}
-// Shifts the markers on line `col` by the padding the line needs, and returns that padding.
-static inline s32 alignMessageMarkers(s32 col, f32 width, f32 fa, f32 fb) {
-    s32 pad = messagePadding(fa - width * fb);
-    for (s32 i = 0; i < 2; i++) {
-        if ((&lbl_8053AD78->f64)[i] == col - 1) {
-            (&lbl_8053AD78->f5c)[i] += pad;
-        }
-    }
-    return pad;
-}
 // The width of `ch` in the message font.
 static inline s32 messageCharWidth(int ch) {
     JUTFont::TWidth tw;
