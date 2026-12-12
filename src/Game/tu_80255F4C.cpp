@@ -199,32 +199,33 @@ extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 // Whether the CI4 texture, centered on the origin, is opaque at a point.
-struct TexelPos {
-    s32 x, y;
-};
 #pragma opt_common_subs off
-static inline u8 textureHit(ResTIMG* image, s32 px, s32 py) {
+static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     u8 hit = 0;
-    TexelPos pos;
-    u32 halfY = (u32)image->mSizeY >> 1;
-    u32 halfX = (u32)image->mSizeX >> 1;
-    pos.x = px + halfX;
-    pos.y = py + halfY;
-    if (pos.x >= 0 && pos.x < image->mSizeX && pos.y >= 0 && pos.y < image->mSizeY) {
+    u32 halfY = image->mSizeY;
+    u32 halfX = image->mSizeX;
+    halfY >>= 1;
+    halfX >>= 1;
+    x += halfX;
+    y += halfY;
+    if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
         switch (image->mTextureFormat) {
         case 8:
             switch (image->mLutFormat) {
             case 2: {
-                s32 blockX = pos.x >> 3;
-                s32 blockY = pos.y >> 3;
+                s32 blockX = x >> 3;
+                s32 blockY = y >> 3;
                 s32 width = (u16)(image->mSizeX + 7) & ~7;
-                s32 offset = (pos.x & 7) + (((pos.y & 7) << 3) + ((blockX + blockY * (width >> 3)) << 6));
-                u8 packed = ((u8*)image)[image->mImageDataOffset + (offset >> 1)];
+                s32 offset = (blockX + blockY * (width >> 3)) << 6;
+                offset += (y & 7) << 3;
+                offset += x & 7;
+                s32 dataOffset = image->mImageDataOffset + (offset >> 1);
+                u8 packed = ((u8*)image)[dataOffset];
                 u8 index = (packed >> 4) & 7;
-                if (pos.x & 1) {
+                if (x & 1) {
                     index = packed & 7;
                 }
-                u16 color = *(u16*)((u8*)image + (image->mPaletteOffset + index * 2));
+                u16 color = *(u16*)((u8*)image + image->mPaletteOffset + index * 2);
                 if ((color & 0x8000) || (color & 0xf000) == 0x7000) {
                     hit = 1;
                 }
