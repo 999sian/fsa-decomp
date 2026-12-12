@@ -223,6 +223,9 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 }
 #pragma fp_contract on
 
+static inline f32 menuSquare(f32 t) { return t * t; }
+static inline f32 menuEaseIn(f32 distance, f32 t) { return distance * t * t; }
+
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
 struct MenuPanes {
 	u8 pad0[0x10];
