@@ -4229,24 +4229,6 @@ static inline f32 IntroToScreen(f32 pos, f32 scale, s32 size) {
     return pos * scale / (f32)size;
 }
 
-static inline void IntroPlaceBar(Menu_Intro* p, s32 i, f32 dy) {
-    f32 pos = p->bars[i]->getBounds()->i.x;
-    p->bars[i]->move(pos, p->y3f0 - dy);
-    if (p->total[i] > 9999) p->total[i] = 9999;
-    f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
-    s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-    pos = p->bars[i]->getBounds()->i.x;
-    f32 cx = p->barRoot->getBounds()->i.x;
-    cx += pos;
-    p->barPos[i].x = IntroToScreen(cx + width / 2.0f, 256.0f, texW);
-    s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-    pos = p->bars[i]->getBounds()->f.y;
-    f32 cy = p->barRoot->getBounds()->i.y;
-    cy += pos;
-    p->barPos[i].y = IntroToScreen(cy - 526.0f - 18.0f, 192.0f, texH);
-    p->barPos[i].z = 0.0f;
-}
-
 static inline void IntroStopEffect(EffHandle* h) {
     h->flags |= 1;
     h->m24 = 1;
