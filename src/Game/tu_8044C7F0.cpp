@@ -89,8 +89,21 @@ struct MenuEmitters8044 {
 };
 
 extern "C" void fn_8044C7F0(u8* self) {
-    MenuEmitters8044* t = (MenuEmitters8044*)self;
-    for (int i = 0; i < 7; i++) {
+    struct Pair {
+        JPABaseEmitter* x;
+        JPABaseEmitter* y;
+    };
+    struct Emitters {
+        u8 pad[0x6c];
+        JPABaseEmitter* a[7];
+        JPABaseEmitter* b[7];
+        JPABaseEmitter* c[3];
+        Pair d[2];
+        JPABaseEmitter* e[3];
+    };
+    Emitters* t = (Emitters*)self;
+    int i;
+    for (i = 0; i < 7; i++) {
         if (t->a[i] != NULL) {
             t->a[i]->becomeInvalidEmitter();
             t->a[i] = NULL;
@@ -100,15 +113,15 @@ extern "C" void fn_8044C7F0(u8* self) {
             t->b[i] = NULL;
         }
     }
-    for (int j = 0; j < 2; j++) {
-        JPABaseEmitter** d = t->d[j];
-        if (d[0] != NULL) {
-            d[0]->becomeInvalidEmitter();
-            d[0] = NULL;
+    Pair* p = t->d;
+    for (i = 0; i < 2; i++, p++) {
+        if (p->x != NULL) {
+            p->x->becomeInvalidEmitter();
+            p->x = NULL;
         }
-        if (d[1] != NULL) {
-            d[1]->becomeInvalidEmitter();
-            d[1] = NULL;
+        if (p->y != NULL) {
+            p->y->becomeInvalidEmitter();
+            p->y = NULL;
         }
     }
     for (int k = 0; k < 3; k++) {
@@ -799,9 +812,9 @@ extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
     u8 done;
-    int delay;
-    int speed;
-    int step;
+    s16 delay;
+    s16 speed;
+    s16 step;
     f32 f;
     *(s32*)(self + 0x184) = 9;
     data = &lbl_80490FC8;
@@ -1053,12 +1066,12 @@ extern "C" u32 fn_8044F680(u8* self)
                 }
             }
         } else if (t == 0xac) {
-            *(u32*)(*(u8**)(self + 0x6c + self[0x138] * 4) + 0xf4) &= ~1;
-            *(u32*)(*(u8**)(self + 0x6c + self[0x138] * 4) + 0xf4) &= ~2;
-            *(u32*)(*(u8**)(self + 0x6c + self[0x138] * 4) + 0xf4) &= ~4;
-            *(u32*)(*(u8**)(self + 0x88 + self[0x138] * 4) + 0xf4) &= ~1;
-            *(u32*)(*(u8**)(self + 0x88 + self[0x138] * 4) + 0xf4) &= ~2;
-            *(u32*)(*(u8**)(self + 0x88 + self[0x138] * 4) + 0xf4) &= ~4;
+            *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) &= ~1;
+            *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) &= ~2;
+            *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) &= ~4;
+            *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) &= ~1;
+            *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) &= ~2;
+            *(u32*)(((u8**)(self + 0x88))[self[0x138]] + 0xf4) &= ~4;
             (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha1a0 + (u32)self[0x138] * 8))->setAlpha(self[0x139]);
             (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha1d8 + (u32)self[0x138] * 8))->setAlpha(self[0x13a]);
         } else if (t == *(s16*)(lbl_8050DB0C + 0x2e8) + 0xac) {
@@ -1097,7 +1110,7 @@ extern "C" u32 fn_8044F680(u8* self)
                 (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha288 + (u32)self[0x138] * 8))->setAlpha(self[0x13d]);
             }
             if (*(s16*)(self + 0x134) > 0x50) {
-                if (*(s32*)(self + 0x124) < *(s16*)(*(u8**)(self + 0xd8 + self[0x138] * 4) + 6) * 2 - 1) {
+                if (*(s32*)(self + 0x124) < *(s16*)(((u8**)(self + 0xd8))[self[0x138]] + 6) * 2 - 1) {
                     (*(s32*)(self + 0x124))++;
                     u8* p = self;
                     for (int i = 0; i < 4; i++, p += 4) {
@@ -1108,15 +1121,15 @@ extern "C" u32 fn_8044F680(u8* self)
                         }
                     }
                 }
-                s32 len = *(s16*)(*(u8**)(self + 0xd8 + self[0x138] * 4) + 6) * 2;
+                s32 len = *(s16*)(((u8**)(self + 0xd8))[self[0x138]] + 6) * 2;
                 if (*(s16*)(self + 0x134) == len + *(s16*)(lbl_8050DB0C + 0x2ea) + 0x50) {
                     fn_802D6A9C()[0x131f7] |= (u8)(1 << self[0x138]);
                     *(s16*)(self + 0xfa) = 12;
                     *(s16*)(*(u8**)(self + 8) + 0x26) = 0;
                 } else if (*(s16*)(self + 0x134) == len + 0x50) {
-                    *(u32*)(*(u8**)(self + 0xb0 + self[0x138] * 4) + 0xf4) &= ~1;
-                    *(u32*)(*(u8**)(self + 0xb0 + self[0x138] * 4) + 0xf4) &= ~2;
-                    *(u32*)(*(u8**)(self + 0xb0 + self[0x138] * 4) + 0xf4) &= ~4;
+                    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) &= ~1;
+                    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) &= ~2;
+                    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) &= ~4;
                 }
             }
         }
@@ -1394,9 +1407,9 @@ extern "C" u32 fn_8044F680(u8* self)
                 pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138] * 8));
                 width = pane->mBounds.f.x - pane->mBounds.i.x;
                 origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138] * 8))->getBounds()->i.y;
-                height = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
+                height = origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + height * lbl_80543E00;
                 origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->hide210 + (u32)self[0x138] * 8))->getBounds()->i.x;
-                fn_80178EB8(*(void**)(p + 0xa4), fn_80453874(tmp, (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00, height, lbl_80543DFC));
+                fn_80178EB8(*(void**)(p + 0xa4), fn_80453874(tmp, origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + width * lbl_80543E00, height, lbl_80543DFC));
             }
             if (*(void**)(p + 0xc0) != NULL) {
                 u8 tmp[12];
@@ -1409,11 +1422,11 @@ extern "C" u32 fn_8044F680(u8* self)
                 pane = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)self[0x138] * 8));
                 width = pane->mBounds.f.x - pane->mBounds.i.x;
                 origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)self[0x138] * 8))->getBounds()->i.y;
-                origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-                y = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)self[0x138] * 8))->getBounds()->i.y + origin + height * lbl_80543E00;
+                origin = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y + origin;
+                y = origin + (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)self[0x138] * 8))->getBounds()->i.y + height * lbl_80543E00;
                 origin = (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->show248 + (u32)self[0x138] * 8))->getBounds()->i.x;
-                origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-                fn_80178EB8(*(void**)(p + 0xc0), fn_80453874(tmp, (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)self[0x138] * 8))->getBounds()->i.x + origin + width * lbl_80543E00, y, lbl_80543DFC));
+                origin = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x + origin;
+                fn_80178EB8(*(void**)(p + 0xc0), fn_80453874(tmp, origin + (*(J2DPane**)(self + 4))->search(*(u64*)((u32)data->alpha268 + (u32)self[0x138] * 8))->getBounds()->i.x + width * lbl_80543E00, y, lbl_80543DFC));
             }
         }
     }
@@ -1434,9 +1447,9 @@ extern "C" u32 fn_8044F680(u8* self)
                 pane = (*(J2DPane**)(self + 4))->search(*tag);
                 width = pane->mBounds.f.x - pane->mBounds.i.x;
                 origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.y;
-                y = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
+                y = origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + height * lbl_80543E00;
                 origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.x;
-                fn_80178EB8(*(void**)(p + 0x88), fn_80453874(tmp, (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00, y, lbl_80543DFC));
+                fn_80178EB8(*(void**)(p + 0x88), fn_80453874(tmp, origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + width * lbl_80543E00, y, lbl_80543DFC));
                 *(*(u8**)(p + 0x88) + 0xbb) = (*(J2DPane**)(self + 4))->search(*alpha)->mAlpha;
             }
             if (*(void**)(p + 0x6c) != NULL) {
@@ -1450,9 +1463,9 @@ extern "C" u32 fn_8044F680(u8* self)
                 pane = (*(J2DPane**)(self + 4))->search(*tag);
                 width = pane->mBounds.f.x - pane->mBounds.i.x;
                 origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.y;
-                y = (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + origin + height * lbl_80543E00;
+                y = origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.y + height * lbl_80543E00;
                 origin = (*(J2DPane**)(self + 4))->search(*tag)->getBounds()->i.x;
-                fn_80178EB8(*(void**)(p + 0x6c), fn_80453874(tmp, (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + origin + width * lbl_80543E00, y, lbl_80543DFC));
+                fn_80178EB8(*(void**)(p + 0x6c), fn_80453874(tmp, origin + (*(J2DPane**)(self + 4))->search(0x004e646174613036ULL)->getBounds()->i.x + width * lbl_80543E00, y, lbl_80543DFC));
                 *(*(u8**)(p + 0x6c) + 0xbb) = (*(J2DPane**)(self + 4))->search(*alpha)->mAlpha;
             }
         }
@@ -1473,11 +1486,11 @@ extern "C" u32 fn_8044F680(u8* self)
                 pane = (*(J2DPane**)(self + 4))->search(*tagA);
                 width = pane->mBounds.f.x - pane->mBounds.i.x;
                 origin = (*(J2DPane**)(self + 4))->search(*tagB)->getBounds()->i.y;
-                origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y;
-                height = (*(J2DPane**)(self + 4))->search(*tagA)->getBounds()->i.y + origin + height * lbl_80543E00;
+                origin = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.y + origin;
+                height = origin + (*(J2DPane**)(self + 4))->search(*tagA)->getBounds()->i.y + height * lbl_80543E00;
                 origin = (*(J2DPane**)(self + 4))->search(*tagB)->getBounds()->i.x;
-                origin += (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x;
-                fn_80178EB8(*(void**)(p + 0xb0), fn_80453874(tmp, (*(J2DPane**)(self + 4))->search(*tagA)->getBounds()->i.x + origin + width * lbl_80543E00, height, lbl_80543DFC));
+                origin = (*(J2DPane**)(self + 4))->search(0x4E646174616A3031ULL)->getBounds()->i.x + origin;
+                fn_80178EB8(*(void**)(p + 0xb0), fn_80453874(tmp, origin + (*(J2DPane**)(self + 4))->search(*tagA)->getBounds()->i.x + width * lbl_80543E00, height, lbl_80543DFC));
                 *(*(u8**)(p + 0xb0) + 0xbb) = (*(J2DPane**)(self + 4))->search(*tagA)->mAlpha;
             }
         }
@@ -1904,7 +1917,7 @@ extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
 extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
 extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
 extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void fn_804538D4(void)
+extern "C" void __sinit_tu_8044C7F0_cpp(void)
 {
     struct PoolBase {
         u32 first;
