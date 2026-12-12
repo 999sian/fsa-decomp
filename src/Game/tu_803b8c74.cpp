@@ -169,9 +169,10 @@ struct EC80Row {
 	u8 pad2[0xc8 - 0x87];
 };
 
-extern EC80Row lbl_8050EC80[16];
+class SaveDataMgr;
+extern SaveDataMgr lbl_8050EC80;
 // The save object's slots, seen as rows that start at the object itself.
-#define EC80_ROWS lbl_8050EC80
+#define EC80_ROWS ((EC80Row*)&lbl_8050EC80)
 
 static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
