@@ -117,6 +117,12 @@ static inline J2DPicture* GetPicture(u8* this_, u64 key) {
     return (J2DPicture*)(*(SubObj**)(this_ + 4))->w13(key);
 }
 
+// Sets digit `pos` of the single player counter (both picture layers) to texture tex.
+static inline void SetCounterDigit8041(u8* self, const u64* a, const u64* b, u32 pos, u32 tex) {
+    GetPicture(self, a[pos])->changeTexture((ResTIMG*)tex, 0);
+    GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
+}
+
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
@@ -1106,63 +1112,56 @@ extern "C" void fn_8041C67C(u8* this_) {
         }
     }
 }
-extern "C" void fn_8041CC04(u8* this_) {
-    u8* self = this_;
-    const u64* base = lbl_8048D320;
-    s32 n;
-    s32 which;
-    s32 i;
-    const u64* p;
-    s32 off;
-    u32 tag;
+extern "C" void fn_8041CC04(u8* self) {
     if (self[0x28b] & 1) {
-        which = 0;
+        s32 n;
+        s32 which = 0;
         s32 v = *(s32*)(lbl_80529DEC + 0xe8);
+        s32 i;
+        s32 digit;
         n = v;
-        if (v > 9999) n = 9999;
+        if (v > 9999) {
+            n = 9999;
+        }
         if (n < 0) {
-            const u64* first = base + 0x67;
-            p = first;
-            for (i = 0; i < 5; i++, p++) {
-                ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*p))->setBlackWhite(JUtility::TColor(0,0,0,0), JUtility::TColor(255,85,65,255));
+            for (i = 0; i < 5; i++) {
+                GetPicture(self, hudCounterTagsA8041[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
-            if (n < -5000) n = -5000;
+            if (n < -5000) {
+                n = -5000;
+            }
             n *= -1;
-            tag = fn_804030C4(0x54494d47, (u32)((u8*)base + 0xe38));
-            ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*first))->changeTexture((ResTIMG*)tag, 0);
-            ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(base[0x6c]))->changeTexture((ResTIMG*)tag, 0);
-            (*(J2DScreen**)(self + 4))->search(((const u64*)((u32)base+0x338))[4])->show();
-            (*(J2DScreen**)(self + 4))->search(((const u64*)((u32)base+0x360))[4])->show();
+            u32 tag = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
+            GetPicture(self, hudCounterTagsA8041[0])->changeTexture((ResTIMG*)tag, 0);
+            GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tag, 0);
+            GetPicture(self, hudCounterTagsA8041[4])->show();
+            GetPicture(self, hudCounterTagsB8041[4])->show();
             which = 1;
         } else {
-            for (i = 0, p = base + 0x67; i < 5; i++, p++) {
-                ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*p))->setBlackWhite(*(JUtility::TColor*)(self+0x248), *(JUtility::TColor*)(self+0x244));
+            for (i = 0; i < 5; i++) {
+                GetPicture(self, hudCounterTagsA8041[i])->setBlackWhite(*(JUtility::TColor*)(self + 0x248), *(JUtility::TColor*)(self + 0x244));
             }
-            (*(J2DScreen**)(self + 4))->search(((const u64*)((u32)base+0x338))[4])->hide();
-            (*(J2DScreen**)(self + 4))->search(((const u64*)((u32)base+0x360))[4])->hide();
+            GetPicture(self, hudCounterTagsA8041[4])->hide();
+            GetPicture(self, hudCounterTagsB8041[4])->hide();
         }
-        s32 digit1000 = n / 1000;
+        digit = n / 1000;
         n %= 1000;
-        tag = fn_804030C4(0x54494d47, lbl_804B139C[digit1000]);
-        off = (which) * 8;
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x67)+off)))->changeTexture((ResTIMG*)tag, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x6c)+off)))->changeTexture((ResTIMG*)tag, 0);
-        s32 digit100 = n / 100;
+        u32 tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
+        GetPicture(self, hudCounterTagsA8041[which])->changeTexture((ResTIMG*)tex, 0);
+        GetPicture(self, hudCounterTagsB8041[which])->changeTexture((ResTIMG*)tex, 0);
+        digit = n / 100;
         n %= 100;
-        tag = fn_804030C4(0x54494d47, lbl_804B139C[digit100]);
-        off = (which+1) * 8;
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x67)+off)))->changeTexture((ResTIMG*)tag, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x6c)+off)))->changeTexture((ResTIMG*)tag, 0);
-        s32 digit10 = n / 10;
+        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
+        GetPicture(self, hudCounterTagsA8041[which + 1])->changeTexture((ResTIMG*)tex, 0);
+        GetPicture(self, hudCounterTagsB8041[which + 1])->changeTexture((ResTIMG*)tex, 0);
+        digit = n / 10;
         n %= 10;
-        tag = fn_804030C4(0x54494d47, lbl_804B139C[digit10]);
-        off = (which+2) * 8;
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x67)+off)))->changeTexture((ResTIMG*)tag, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x6c)+off)))->changeTexture((ResTIMG*)tag, 0);
-        tag = fn_804030C4(0x54494d47, lbl_804B139C[n]);
-        off = (which+3) * 8;
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x67)+off)))->changeTexture((ResTIMG*)tag, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)((u32)(base+0x6c)+off)))->changeTexture((ResTIMG*)tag, 0);
+        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
+        GetPicture(self, hudCounterTagsA8041[which + 2])->changeTexture((ResTIMG*)tex, 0);
+        GetPicture(self, hudCounterTagsB8041[which + 2])->changeTexture((ResTIMG*)tex, 0);
+        tex = fn_804030C4(0x54494d47, lbl_804B139C[n]);
+        GetPicture(self, hudCounterTagsA8041[which + 3])->changeTexture((ResTIMG*)tex, 0);
+        GetPicture(self, hudCounterTagsB8041[which + 3])->changeTexture((ResTIMG*)tex, 0);
     }
 }
 #pragma opt_strength_reduction reset
