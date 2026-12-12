@@ -261,7 +261,6 @@ extern "C" s32 fn_8023E724(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" u8 fn_8022BC38(s32,s32,s32);
 extern "C" void fn_802348C4(s32,s32,s32);
-#pragma opt_propagation off
 extern "C" void fn_802278A8(void* this_, f32* out) {
     s32 b, c, d, e;
     u8* p = (u8*)this_;
