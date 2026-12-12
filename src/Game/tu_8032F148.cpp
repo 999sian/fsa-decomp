@@ -362,10 +362,8 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x23c) != 0) {
             if (*(s32*)(this_ + 0x23c) < 10 && fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 5)) {
                 if (lbl_80541E9C != vel->x) {
-                    f32 y = lbl_80541EC8;
-                    f32 z = lbl_80541ECC;
-                    acc->y = y;
-                    acc->z = z;
+                    acc->y = lbl_80541EC8;
+                    acc->z = lbl_80541ECC;
                 } else if (lbl_80541E9C != vel->y) {
                     if ((s32)(lbl_80541ED0 * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) != 0) {
                         acc->x = lbl_80541ECC;
@@ -494,8 +492,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 if (landed == 1) {
                     s32 dir;
                     if (*(s32*)(this_ + 0x2ac) == 0) {
-                        f32 half = lbl_80541EE4;
-                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) > half) {
+                        if (enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) > lbl_80541EE4) {
                             dir = 1;
                         } else {
                             dir = -1;
@@ -587,13 +584,13 @@ extern "C" void fn_8032F96C(char* this_) {
     case 3:
         if (*(u8*)(this_ + 0xc4) == 0) {
             switch (*(s32*)(this_ + 0x290)) {
-            default:
-            case 0:
-            case 1:
-            case 4:
-            case 5:
-            case 6:
-            case 7: {
+            case 0:;
+            case 1:;
+            case 4:;
+            case 5:;
+            case 6:;
+            case 7:;
+            default: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
@@ -715,7 +712,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
             }
         }
-        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541E9C)) {
+        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541E9C)) {
             if (*(u16*)(this_ + 0x94) <= 3) {
                 if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
                     if (fn_8023DE58(*(u16*)(this_ + 0x94)) < 8) {
@@ -744,15 +741,11 @@ extern "C" void fn_8032F96C(char* this_) {
                 enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
                 fn_801F714C(this_ + 0x29c, *(u16*)(this_ + 0x29e), 1, 0x1000);
             }
-            f32 range = lbl_80541EFC;
-            *(s32*)(this_ + 0x238) = (s32)(range * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
         }
         *(s32*)(this_ + 0x23c) = 10000;
-        {
-            f32 speed = lbl_80541ECC;
-            acc->x = speed * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
-            acc->y = speed * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
-        }
+        acc->x = lbl_80541ECC * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
+        acc->y = lbl_80541ECC * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
         if (acc->x >= lbl_80541E9C) {
             *(s32*)(this_ + 0x98) = 0;
         } else {
@@ -833,7 +826,7 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x290) == 0xffff) {
             acc->z = acc->z + lbl_80541F00;
         }
-        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541EEC) || landed) {
+        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541EEC) || landed) {
             *(u8*)(this_ + 0x11c) = 0;
         }
         break;
@@ -851,15 +844,14 @@ extern "C" void fn_8032F96C(char* this_) {
             } else {
                 quad = -1;
             }
-            f32 range = lbl_80541EFC;
-            *(s32*)(this_ + 0x238) = (s32)(range * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
+            *(s32*)(this_ + 0x238) = (s32)(lbl_80541EFC * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4))) + 2;
             if (who != *(s32*)(this_ + 0x25c)) {
                 *(u16*)(this_ + 0x29e) = enemyAngle(-pos->x, -pos->y);
                 quad = 1;
                 dist = lbl_80541EF8;
             }
         }
-        if (fn_801F6758(pos, *(s32*)(this_ + 4), lbl_80541E9C)) {
+        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541E9C)) {
             if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c))) {
                 *(s32*)(this_ + 4) = fn_8023DE58(*(s32*)(this_ + 0x25c));
                 s32 q = fn_8023DE58(*(s32*)(this_ + 0x25c));
@@ -882,9 +874,8 @@ extern "C" void fn_8032F96C(char* this_) {
         }
         *(s32*)(this_ + 0x23c) = 10000;
         if (*(s32*)(this_ + 0x244) == 0) {
-            f32 speed = lbl_80541ECC;
-            acc->x = speed * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
-            acc->y = speed * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
+            acc->x = lbl_80541ECC * JMath::sincosTable_.sinShort(*(u16*)(this_ + 0x29c));
+            acc->y = lbl_80541ECC * JMath::sincosTable_.cosShort(*(u16*)(this_ + 0x29c));
         } else {
             acc->x = lbl_80541E9C;
             acc->y = lbl_80541E9C;
@@ -1802,81 +1793,4 @@ extern "C" void* fn_803336B0(char* this_, short how) {
     return this_;
 }
 
-extern "C" char lbl_805091F8[];
-extern "C" void __ct__17JASGenericMemPoolFv(void*);
-extern "C" void __register_global_object(void*, void (*)(void*), void*);
-extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
-extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
-extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
-extern "C" char memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack[];
-extern "C" void __dt__35JASMemPool_MultiThreaded_8JASTrackFv(void*);
-extern "C" char __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack;
-extern "C" char memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel[];
-extern "C" void __dt__38JASMemPool_MultiThreaded_10JASChannelFv(void*);
-extern "C" char __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj3_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj3_FSAFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA;
-extern "C" char memPool___37JASPoolAllocObject_15JASPoolObj4_FSA[];
-extern "C" void __dt__29JASMemPool_15JASPoolObj4_FSAFv(void*);
-extern "C" char __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA;
-extern "C" char memPool___30JASPoolAllocObject_9JAIStream[];
-extern "C" void __dt__22JASMemPool_9JAIStreamFv(void*);
-extern "C" char __init__memPool___30JASPoolAllocObject_9JAIStream;
-extern "C" char memPool___35JASPoolAllocObject_13JAISoundChild[];
-extern "C" void __dt__27JASMemPool_13JAISoundChildFv(void*);
-extern "C" char __init__memPool___35JASPoolAllocObject_13JAISoundChild;
-extern "C" char memPool___27JASPoolAllocObject_6JAISeq[];
-extern "C" void __dt__19JASMemPool_6JAISeqFv(void*);
-extern "C" char __init__memPool___27JASPoolAllocObject_6JAISeq;
-extern "C" char memPool___26JASPoolAllocObject_5JAISe[];
-extern "C" void __dt__18JASMemPool_5JAISeFv(void*);
-extern "C" char __init__memPool___26JASPoolAllocObject_5JAISe;
-extern "C" void fn_80333734(void) {
-    if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
-        __register_global_object(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr, __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv, lbl_805091F8 + 0x0);
-        __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr = 1;
-    }
-    if (__init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack);
-        __register_global_object(memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack, __dt__35JASMemPool_MultiThreaded_8JASTrackFv, lbl_805091F8 + 0xc);
-        __init__memPool___43JASPoolAllocObject_MultiThreaded_8JASTrack = 1;
-    }
-    if (__init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel);
-        __register_global_object(memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel, __dt__38JASMemPool_MultiThreaded_10JASChannelFv, lbl_805091F8 + 0x18);
-        __init__memPool___46JASPoolAllocObject_MultiThreaded_10JASChannel = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj3_FSA, __dt__29JASMemPool_15JASPoolObj3_FSAFv, lbl_805091F8 + 0x24);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj3_FSA = 1;
-    }
-    if (__init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA);
-        __register_global_object(memPool___37JASPoolAllocObject_15JASPoolObj4_FSA, __dt__29JASMemPool_15JASPoolObj4_FSAFv, lbl_805091F8 + 0x30);
-        __init__memPool___37JASPoolAllocObject_15JASPoolObj4_FSA = 1;
-    }
-    if (__init__memPool___30JASPoolAllocObject_9JAIStream == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___30JASPoolAllocObject_9JAIStream);
-        __register_global_object(memPool___30JASPoolAllocObject_9JAIStream, __dt__22JASMemPool_9JAIStreamFv, lbl_805091F8 + 0x3c);
-        __init__memPool___30JASPoolAllocObject_9JAIStream = 1;
-    }
-    if (__init__memPool___35JASPoolAllocObject_13JAISoundChild == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___35JASPoolAllocObject_13JAISoundChild);
-        __register_global_object(memPool___35JASPoolAllocObject_13JAISoundChild, __dt__27JASMemPool_13JAISoundChildFv, lbl_805091F8 + 0x48);
-        __init__memPool___35JASPoolAllocObject_13JAISoundChild = 1;
-    }
-    if (__init__memPool___27JASPoolAllocObject_6JAISeq == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___27JASPoolAllocObject_6JAISeq);
-        __register_global_object(memPool___27JASPoolAllocObject_6JAISeq, __dt__19JASMemPool_6JAISeqFv, lbl_805091F8 + 0x54);
-        __init__memPool___27JASPoolAllocObject_6JAISeq = 1;
-    }
-    if (__init__memPool___26JASPoolAllocObject_5JAISe == 0) {
-        __ct__17JASGenericMemPoolFv(memPool___26JASPoolAllocObject_5JAISe);
-        __register_global_object(memPool___26JASPoolAllocObject_5JAISe, __dt__18JASMemPool_5JAISeFv, lbl_805091F8 + 0x60);
-        __init__memPool___26JASPoolAllocObject_5JAISe = 1;
-    }
-}
 
