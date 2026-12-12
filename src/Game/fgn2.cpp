@@ -487,8 +487,8 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 9;
     case 9: {
-        f32 dx;
         f32 dy;
+        f32 dx;
         fn_801F71A4((f32*)(this_ + 0x290), lbl_8053E01C, lbl_8053DFF4, lbl_8053E040);
         if (*(s32*)(this_ + 0x234) == 0) {
             (*(s32*)(this_ + 0x26c))++;
@@ -499,7 +499,7 @@ extern "C" void fn_80187530(char* this_) {
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
         if (*(f32*)(this_ + 0x14) >= lbl_8053DFFC) {
             s32 rnd = (s32)(lbl_8053E044 - lbl_8053E048 * fn_80154744());
-            s32 a = (s16)(fn_8015465C(dx, dy) + rnd);
+            s32 a = (s16)(rnd + fn_8015465C(dx, dy));
             if (*(s32*)(this_ + 0x250) != 0) a = fn_8015465C(dx, dy);
             if (*(s32*)(this_ + 0x23c) == 0) {
                 f32 r;
@@ -1251,6 +1251,7 @@ extern u8 lbl_8053AB84;
 extern char lbl_804A19F0[];
 extern "C" s32 fn_8013CC50(void* room, void* pos, u16 id, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e);
 #pragma opt_propagation off
+#pragma opt_strength_reduction off
 extern "C" void fn_8018A070(char* this_) {
     char* tbl;
     char* p;
