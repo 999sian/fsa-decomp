@@ -1655,7 +1655,51 @@ static inline void HudSetCountTransition8041(u8* self, s32 idx, s32* source) {
     HudStoreCountResult8041(self, idx, fn_80237810(idx));
 }
 
-#pragma opt_propagation off
+// Displayed count of player i.
+static inline s32 HudShownCount8041(s32 i) { return ((s32*)(lbl_80529DEC + 0xd8))[i]; }
+
+// Steps player i's displayed gauge toward the real one by 2 every other frame.
+static inline void HudStepGauge8041(u8* this_, s32 i, s32 bit) {
+    s32 shown;
+    s32 over;
+    s32* count = &((s32*)(lbl_80529DEC + 0xe8))[i];
+    shown = *count;
+    if (shown < (s32)fn_80236100(i)) {
+        ((s32*)(this_ + 0x1a8))[i] = ((s32*)(this_ + 0x1a8))[i] + 1;
+        if (((s32*)(this_ + 0x1a8))[i] >= 2) {
+            *count = *count + 2;
+            shown = *count;
+            if (shown >= (s32)fn_80236100(i)) {
+                *count = fn_80236100(i);
+                fn_80230EB8(i, 0x51);
+            } else {
+                fn_80230EB8(i, 4);
+            }
+            this_[0x28b] |= (u8)bit;
+            ((s32*)(this_ + 0x1a8))[i] = 0;
+        }
+    } else {
+        over = *count;
+        if (over > (s32)fn_80236100(i)) {
+            ((s32*)(this_ + 0x1a8))[i] = ((s32*)(this_ + 0x1a8))[i] + 1;
+            if (((s32*)(this_ + 0x1a8))[i] >= 2) {
+                *count = *count - 2;
+                over = *count;
+                if (over <= (s32)fn_80236100(i)) {
+                    *count = fn_80236100(i);
+                    fn_80230EB8(i, 0x51);
+                } else {
+                    fn_80230EB8(i, 0x4e);
+                }
+                this_[0x28b] |= (u8)bit;
+                ((s32*)(this_ + 0x1a8))[i] = 0;
+            }
+        } else {
+            ((s32*)(this_ + 0x1a8))[i] = 0;
+        }
+    }
+}
+
 extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
     s32 cnt;
     s32 i;
