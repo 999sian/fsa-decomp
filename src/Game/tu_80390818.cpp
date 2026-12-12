@@ -186,30 +186,36 @@ static inline u8* Tu80390818_getActor(s32 id) {
     return fn_801F666C(fn_801F856C(), id);
 }
 
-extern "C" s32 fn_803908D0(Tu80390818* t) {
-    Tu80390818* p = t;
-    s32 id;
-    s32 off = 0;
-    for (int i = 0; i < 4; i++, off += 4) {
-        id = *(s32*)((u8*)p->m48 + 0x180 + off);
-        if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = fn_801F666C(fn_801F856C(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
-                    return 0;
-                }
-            }
-            *(s32*)((u8*)p->m48 + 0x180 + off) = -1;
+static inline void Tu80390818_releaseActor(s32 id) {
+    if (Tu80390818_isShared() == true) {
+        u8* a = fn_801F666C(fn_801F856C(), id);
+        if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+            fn_802EB27C(a);
         }
-        id = *(s32*)((u8*)p->m4C + 0x180 + off);
+    }
+}
+
+extern "C" s32 fn_803908D0(Tu80390818* t) {
+    for (s32 i = 0; i < 4; i++) {
+        s32 id = t->m48->m180[i];
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
-                u8* a = fn_801F666C(fn_801F856C(), id);
+                u8* a = Tu80390818_getActor(id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
                     return 0;
                 }
             }
-            *(s32*)((u8*)p->m4C + 0x180 + off) = -1;
+            t->m48->m180[i] = -1;
+        }
+        s32 id2 = t->m4C->m180[i];
+        if (id2 >= 0) {
+            if (Tu80390818_isShared() == true) {
+                u8* a = Tu80390818_getActor(id2);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA' && !fn_802EB27C(a)) {
+                    return 0;
+                }
+            }
+            t->m4C->m180[i] = -1;
         }
     }
     return 1;
@@ -546,37 +552,37 @@ extern "C" void fn_803913E0(Tu80390818* t) {
         i++;
     } while (i < 4);
 }
-#pragma opt_strength_reduction off
+#pragma optimization_level 3
+#pragma opt_strength_reduction on
 extern "C" void fn_80391678(Tu80390818* t) {
-    Tu80390818* p = t;
-    p->m08 = 0;
-    p->m20 = 0;
-    p->m24 = 0;
-    p->m25 = p->m24;
-    p->m26 = 0;
-    p->m41 = 0;
-    p->m40 = 1;
-    p->m28 = 0;
-    p->m10 = 0;
-    p->m14 = 0;
-    p->m42 = 0;
-    p->m43 = 0;
-    p->m3C = 0;
-    p->m3E = 0;
-    p->m34 = 0;
-    p->m38 = 0;
-    p->m30 = -1;
-    p->m50 = 0.0f;
-    p->m54 = 0.0f;
-    p->m58 = 0.0f;
-    p->m44 = 0;
-    if (lbl_8053AD78->mED != 0 && p->m18 == lbl_8053AD78->m110) {
+    s32 id;
+    s32 i;
+    t->m08 = 0;
+    t->m20 = 0;
+    t->m24 = 0;
+    t->m25 = t->m24;
+    t->m26 = 0;
+    t->m41 = 0;
+    t->m40 = 1;
+    t->m28 = 0;
+    t->m10 = 0;
+    t->m14 = 0;
+    t->m42 = 0;
+    t->m43 = 0;
+    t->m3C = 0;
+    t->m3E = 0;
+    t->m34 = 0;
+    t->m38 = 0;
+    t->m30 = -1;
+    t->m50 = 0.0f;
+    t->m54 = 0.0f;
+    t->m58 = 0.0f;
+    t->m44 = 0;
+    if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
         lbl_8053AD78->mED = 0;
     }
-    s32 id;
-    s32 off = 0;
-    for (int i = 0; i < 4; i++, off += 4) {
-        id = *(s32*)((u8*)p->m48 + 0x180 + off);
+    for (i = 0; i < 4; i++) {
+        id = t->m48->m180[i];
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
                 u8* a = fn_801F666C(fn_801F856C(), id);
@@ -584,9 +590,9 @@ extern "C" void fn_80391678(Tu80390818* t) {
                     fn_802EB27C(a);
                 }
             }
-            *(s32*)((u8*)p->m48 + 0x180 + off) = -1;
+            t->m48->m180[i] = -1;
         }
-        id = *(s32*)((u8*)p->m4C + 0x180 + off);
+        id = t->m4C->m180[i];
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
                 u8* a = fn_801F666C(fn_801F856C(), id);
@@ -594,11 +600,11 @@ extern "C" void fn_80391678(Tu80390818* t) {
                     fn_802EB27C(a);
                 }
             }
-            *(s32*)((u8*)p->m4C + 0x180 + off) = -1;
+            t->m4C->m180[i] = -1;
         }
     }
 }
-#pragma opt_strength_reduction reset
+#pragma opt_strength_reduction off
 // ---- from src/Game/Dtor_lbl804AF490_80391974.cpp ----
 // fn_80391974 - actor@lbl_804AF490: destructor. Reinstalls the base
 // vtable, calls own virtual slot 0 (byte offset 0x8) on this->0x48 and
