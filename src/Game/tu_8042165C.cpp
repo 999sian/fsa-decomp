@@ -257,7 +257,7 @@ extern const u64 hudMarkTags[4] = {               // 0xe28
 };
 extern const u64 hudNoiTags[4] = {                // 0xe48
     0x5070316e6f693031ULL, // Pp1noi01
-    0x5070326e6f693031ULL, // Pp2noi01
+    0x5070316e6f693034ULL, // Pp1noi04
     0x5070336e6f693031ULL, // Pp3noi01
     0x5070346e6f693031ULL, // Pp4noi01
 };
