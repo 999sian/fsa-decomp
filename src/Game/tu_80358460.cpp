@@ -193,6 +193,8 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
 }
 // Switch the 6x6 tiles under the panel to its open (1) or closed (0) type.
 static inline void setPanelTiles(u8* self, s32 state) {
+    s32 i;
+    s32 j;
     s32 idx = lbl_80542868[state];
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
