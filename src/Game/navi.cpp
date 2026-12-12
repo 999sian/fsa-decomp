@@ -113,13 +113,20 @@ static inline void navi_startEffects(char* p) {
         }
     }
 }
-static inline void navi_showColors(char* p) {
-    s32 room;
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && (room = navi_room(p), fn_8023DE58(i) == room)) {
+static inline void navi_assignColors(char* p) {
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+            s32 c;
+            if (*(u32*)(p + 0x230) & 0x4000) {
+                c = 3;
+            } else if (fn_8022F514(i)) {
+                c = fn_80230CFC(fn_8022F3DC(i));
+            } else {
+                c = fn_801CD354(fn_801D0020(p, p + 0xc, i, 0));
+            }
+            fn_80230BF4(i, c);
             NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
 }
