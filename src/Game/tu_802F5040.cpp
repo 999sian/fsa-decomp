@@ -376,32 +376,6 @@ extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
     }
 }
 
-static inline f32 WarpGridHeight802F(u8* this_, const f32* src) {
-    f32 z = src[2];
-    if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 loX; f32 x;
-        x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            f32 loY; f32 y;
-            y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                f32 dx = x - loX;
-                f32 dy = y - loY;
-                int ix; int iy;
-                ix = (s32)(0.125f * dx);
-                iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
-                f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                z += (1.0f - fy) * (cell[0].z * (1.0f - fx) + cell[1].z * fx) + fy * ((1.0f - fx) * cell[65].z + fx * cell[66].z);
-            }
-        }
-    }
-    return z;
-}
-
 #pragma push
 #pragma opt_common_subs on
 #pragma opt_propagation off
