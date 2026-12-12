@@ -853,6 +853,19 @@ union TzokRandomFloat {
     u32 u;
 };
 
+static inline bool tzokCoinFlip() {
+    TzokRandomFloat out;
+    TzokRng* g;
+    f32 raw;
+    f32 one;
+    g = lbl_8053AAF8;
+    one = 1.0f;
+    g->seed = g->seed * 0x19660d + 0x3c6ef35f;
+    out.u = (g->seed >> 9) | 0x3f800000;
+    raw = out.f;
+    return raw - one < 0.5f;
+}
+
 // Random velocity for a dropped rupee: spread sideways, always upwards.
 static inline void tzokScatter(JGeometry::TVec3f& vel) {
     TzokRandomFloat ux;
@@ -900,6 +913,7 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     vel.z = z;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_80206168(char* p) {
     s32 kind;
     u32 n;
@@ -934,7 +948,7 @@ extern "C" void fn_80206168(char* p) {
                 kind = 0;
                 n -= 1;
             }
-            s32 r = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(p + 4), p + 0xc, kind);
+            s32 r = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
             if (r < 0) {
                 continue;
             }
@@ -942,17 +956,13 @@ extern "C" void fn_80206168(char* p) {
             if (obj == 0) {
                 continue;
             }
-            f32 c3 = 1.0f;
-            f32 c2 = 2.0f;
-            f32 c1 = 1.5f;
-            f32 c0 = -0.5f;
             JGeometry::TVec3f v;
-            v.set(c1 * (c2 * tzokRand01() - c3), c1 * (c2 * tzokRand01() - c3), c0 * tzokRand01());
+            tzokScatter(v);
             *(JGeometry::TVec3f*)(obj + 0x3c) = v;
         }
     }
 }
-
+#pragma opt_propagation reset
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7274(void* pool, s32 param, void* out, s32 exceptId);
 extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 c);
