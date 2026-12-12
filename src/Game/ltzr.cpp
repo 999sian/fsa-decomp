@@ -393,6 +393,22 @@ extern "C" void fn_8022DC3C(s32);
 extern "C" void fn_8023DF68(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
 extern const f32 lbl_80542294;
+static inline u8 ltzrInBox(char* p, f32 x, f32 y) {
+    f32 maxy;
+    f32 maxx;
+    f32 miny;
+    f32 minx;
+    minx = *(f32*)(p + 0x60);
+    miny = *(f32*)(p + 0x64);
+    maxx = *(f32*)(p + 0x68);
+    maxy = *(f32*)(p + 0x6c);
+    u8 inside = 0;
+    if (x >= minx && y >= miny && x < maxx && y < maxy) {
+        inside = 1;
+    }
+    return inside;
+}
+
 static inline u8 ltzrTouches(char* p, s32 i) {
     s32 room;
     room = *(s32*)(p + 4);
