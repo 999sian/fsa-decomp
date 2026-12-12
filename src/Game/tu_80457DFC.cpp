@@ -1017,21 +1017,22 @@ struct FsaAudienceState {
     Mtx mMtx;
 };
 struct FsaAudienceMtx : FsaAudienceBase {
-    FsaAudienceMtx() {
-        *(void**)this = lbl_804954F8;
-        mNumPlayers = 1;
+    FsaAudienceMtx() : mNumPlayers(1) {
         for (int i = 0; i < 1; i++) {
             mState[i].init();
         }
     }
+    virtual ~FsaAudienceMtx();
     int mNumPlayers;
     FsaAudienceState mState[1];
 };
 struct FsaAudience1 : FsaAudienceMtx {
-    FsaAudience1() { *(void**)this = lbl_804954D8; }
+    FsaAudience1() {}
+    virtual ~FsaAudience1();
 };
 struct FsaAudience : FsaAudience1 {
-    FsaAudience() { *(void**)this = lbl_804B2074; }
+    FsaAudience() {}
+    virtual ~FsaAudience();
 };
 class WaveController {
 public:
