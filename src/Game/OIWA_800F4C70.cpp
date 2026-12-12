@@ -209,7 +209,6 @@ extern "C" s32 fn_801F2718(void* actor, u32 type);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void* mgr, s32 id);
 extern "C" s32 fn_801F778C(void* mgr, u32 type, void* pos, s32 a);
-extern const f32 lbl_80463678[4][2];
 
 extern const f32 lbl_8053BE94;
 extern const f32 lbl_8053BF00;
