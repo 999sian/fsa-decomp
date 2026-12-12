@@ -139,8 +139,17 @@ static inline void bph2_setRotation(f32 mtx[3][4], f32& a, const f32 scale) {
     f32 cxsz = cx * sz;
     f32 sxsz = sx * sz;
     f32 sxcz = sx * cz;
-    bph2_setMtx(mtx, scale, cy * cz, sxsy * cz - cxsz, cxcz * sy + sxsz, cy * sz, sxsy * sz + cxcz, cxsz * sy - sxcz,
-                -sy, sx * cy, cx * cy);
+    f32 m00, m10, m20, m01, m11, m21, m02, m12, m22;
+    m02 = cxcz * sy + sxsz;
+    m12 = cxsz * sy - sxcz;
+    m00 = cy * cz;
+    m10 = cy * sz;
+    m20 = -sy;
+    m01 = sxsy * cz - cxsz;
+    m11 = sxsy * sz + cxcz;
+    m21 = sx * cy;
+    m22 = cx * cy;
+    bph2_setMtx(mtx, scale, m00, m01, m02, m10, m11, m12, m20, m21, m22);
 }
 
 static inline void bph2_spinMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32& scale) {
