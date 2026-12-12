@@ -80,6 +80,30 @@ static inline void mozoRotScale(f32 m[3][4], f32 rx, const f32* pry, f32 rz, con
     m[2][2] = s * (cx * cy);
 }
 
+static inline f32 mozoSin(f32 x) { return sin(x); }
+static inline f32 mozoCos(f32 x) { return cos(x); }
+static inline void mozoRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
+    f32 cx;
+    f32 sx = mozoSin(ax);
+    f32 sy = mozoSin(ay);
+    f32 sz = mozoSin(az);
+    cx = mozoCos(ax);
+    f32 cy = mozoCos(ay);
+    f32 cz = mozoCos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
+    m[2][0] = s * -sy;
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
+}
+
 static inline f32 mozoRand01() {
     u8* g = lbl_8053AAF8;
     u32 x = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
