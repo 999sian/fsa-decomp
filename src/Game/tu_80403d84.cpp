@@ -252,8 +252,6 @@ struct MenuPanes {
 struct Slots208 {
  	u8 pad0[0x208];
  	u8* slot[16]; // 0x208, indexed by the s32 at 0x340
- 	u8 pad248[0x3b8 - 0x248];
- 	f32 f3b8; // 0x3b8
  };
 struct T80403D84 {
 	u8 pad0[0x240];
