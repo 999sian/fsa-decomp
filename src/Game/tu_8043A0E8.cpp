@@ -723,7 +723,7 @@ extern "C" void fn_8043CEA0(u8* self) {
     self[0x10b] = 3;
 }
 
-extern "C" void fn_8043CF40(u8* self) {
+extern "C" void fn_8043CF40__14Fn8043D644_ObjFv(u8* self) {
     f32 f31;
     f32 f30;
     u8 r;
