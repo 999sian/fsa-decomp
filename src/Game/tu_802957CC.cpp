@@ -2448,15 +2448,14 @@ extern "C" void fn_8029A974(char* self) {
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_8029AE58(char* p) {
-    const f32 center = lbl_80540678;
     JGeometry::TVec3f v;
     JGeometry::TVec3f pos;
     JGeometry::TVec3f origin;
     origin = *(JGeometry::TVec3f*)(p + 0xc);
     origin.x += *(f32*)(p + 0x60);
+    origin.x += 8.0f;
     origin.y += *(f32*)(p + 0x64);
-    origin.x += center;
-    origin.y += center;
+    origin.y += 8.0f;
     origin.z = 0.0f;
     pos = origin;
     s32 j;
@@ -2509,7 +2508,7 @@ extern "C" void fn_8029AE58(char* p) {
                     ((HOUSLinks*)p)->outgoing[((HOUSLinks*)p)->outgoingCount] = warp;
                     *(s32*)(p + 0x29c) += 1;
                 }
-            } else if (HouseDestination(p) == WarpDestination(other) && *(s32*)(p + 4) == otherRoom) {
+            } else if (WarpDestinationIs(other, HouseDestination(p)) && *(s32*)(p + 4) == otherRoom) {
                 if (*(s32*)(p + 0x2a0) < 4) {
                     ((HOUSLinks*)p)->incoming[((HOUSLinks*)p)->incomingCount] = warp;
                     *(s32*)(p + 0x2a0) += 1;
