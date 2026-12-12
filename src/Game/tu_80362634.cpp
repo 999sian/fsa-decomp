@@ -603,7 +603,7 @@ extern "C" void fn_80363360(char* self) {
     }
 }
 
-extern "C" const f32 lbl_8050C088[];
+extern "C" f32 lbl_8050C088[];
 extern "C" const s32 lbl_804745B8[];
 extern "C" f32 lbl_80542B6C;
 extern "C" int __float_epsilon[];
