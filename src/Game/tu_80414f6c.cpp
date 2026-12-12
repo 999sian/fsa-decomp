@@ -171,7 +171,7 @@ public:
             f18 = 1;
             fn_803832BC((u8*)this + 0xe4, 0x109, 0, 0, 0);
             setText('Tsn01', (char*)fe4);
-            setText('Tsn02', (char*)&fe4);
+            setText('Tsn02', (char*)this + 0xe4); // written out: the original doesn't share the address
         } else {
             if (f14 > 30) {
                 f14 = 0;
