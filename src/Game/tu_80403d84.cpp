@@ -3524,6 +3524,11 @@ static const s32 sCursorFrames[30] = {
 };
 static const s32 sWaitFrames[4] = {0x3c, 0x3e, 0x3d, 0x3f};
 
+static inline void drawPlayerSob(f32* pos, s32 frame, DrawRec* rec) {
+	void* resource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, rec, 1.0f, 1.0f);
+}
+
 // The menu's part of the debug tuning values at lbl_8050DB0C.
 struct MenuTuning {
 	u8 pad0[0x274];
@@ -3666,10 +3671,7 @@ extern "C" void fn_80405FC0(u8* self) {
 	f32 pos[3];
 	f32 p2[3];
 	f32 p3[3];
-	u8* tbl = (u8*)&lbl_8048C1F8;
-	u16 width = JUTVideo::getManager()->getFbWidth();
-	f32 x1 = *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
-	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)(s32)width;
+	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL)))) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693033ULL));
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
 
@@ -3697,7 +3699,7 @@ extern "C" void fn_80405FC0(u8* self) {
 		if (st == 0x14 || st == 0x16) {
 			s32 frame = *(s16*)(self + 0x41e) / 2;
 			if (frame <= 0xd) {
-				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
+				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
 				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame + 0xdb, &rec, 1.0f, 1.0f);
 				if (*(s16*)(self + 0x41e) == 0x1a) {
 					if (*(void**)(q + 0x2cc) == 0) {
@@ -3716,27 +3718,23 @@ extern "C" void fn_80405FC0(u8* self) {
 					}
 				}
 			} else {
-				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
+				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
 				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, 0xe8, &rec, 1.0f, 1.0f);
 			}
 		} else if (st == 0x2) {
-			const s32* frames = (const s32*)(tbl + 0xa14);
-			s32 step = *(s32*)(self + 0x358) / 5;
-			s32 frame = frames[step % 4];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
+			s32 frame = sWaitFrames[*(s32*)(self + 0x358) / 5 % 4];
+			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
 			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
 		} else if (st == 0x4) {
 			((u8*)&rec)[0x13] = self[0x665];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
+			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
 			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, 0xe8, &rec, 1.0f, 1.0f);
 		} else {
 			if (*(s32*)(self + 0x358) >= 0x1e) {
 				*(s32*)(self + 0x358) = 0;
 			}
-			const s32* frames = (const s32*)(tbl + 0x99c);
-			s32 base = *(s32*)(self + 0x360);
-			s32 frame = base + frames[*(s32*)(self + 0x358)];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
+			s32 frame = *(s32*)(self + 0x360) + sCursorFrames[*(s32*)(self + 0x358)];
+			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
 			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
 		}
 		q += 4;
