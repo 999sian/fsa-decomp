@@ -1203,11 +1203,6 @@ static inline u32 getMaterialTevStageNum(u32 stages, u32 flags)
 static inline u32 getMaterialColorFlag(u32 flags) { return flags & 0xc0000000; }
 static inline u32 getMaterialPEFlag(u32 flags) { return flags & 0x30000000; }
 
-static inline int getMaterialIndFlag(u32 flags)
-{
-    return (flags & 0x01000000) ? 1 : 0;
-}
-
 static inline u32 getMaterialTexGenFlag(u32 texGenNum, u32 flags)
 {
     return texGenNum > 4 ? 0 : flags & 0x0c000000;
