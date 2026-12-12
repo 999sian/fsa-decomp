@@ -174,6 +174,29 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
         }
     }
 }
+// Switch the 6x6 tiles under the panel to its open (1) or closed (0) type.
+static inline void setPanelTiles(u8* self, s32 state) {
+    u16 idx = lbl_80542868[state];
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
+static inline f32 signedSquare(f32 x) {
+    return x * __fabsf(x);
+}
+static inline bool isOpposite(s8 a, s8 b) {
+    return a * b < 0;
+}
 // Push every player standing on the panel along its slope.
 static inline void pushPlayersAlongSlope(u8* self) {
     for (s32 i = 0; i < 4; i++) {
