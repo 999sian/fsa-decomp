@@ -779,6 +779,7 @@ inline s32 linkRankN(const char* p) {
     if (linked < 0) return 0;
     return countLinkedBefore(linked, S32(p, 4)) + 1;
 }
+inline BOOL isOutOfOrder(s32 rank, s32 order) { return order != rank; }
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
