@@ -569,13 +569,13 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
         lbl_8053A914->print(base + 0x3bc);
         for (int i = 0; i < 0x1f; i++) {
             u32 addr = param_2[i];
-            if (addr >= 0x80000000 && addr <= 0x82ffffff) {
-                found = true;
-                lbl_8053A914->print_f(base + 0x3e8, i, addr);
-                if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
-                JUTConsoleManager::sManager->drawDirect(true);
-                fn_8008C308(this_->mPrintWaitTime1);
-            }
+            if (addr < 0x80000000) continue;
+            if (addr > 0x82ffffff) continue;
+            found = true;
+            lbl_8053A914->print_f(base + 0x3e8, i, addr);
+            if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
+            JUTConsoleManager::sManager->drawDirect(true);
+            fn_8008C308(this_->mPrintWaitTime1);
         }
         if (!found) lbl_8053A914->print(base + 0x40c);
     }
@@ -1040,82 +1040,130 @@ extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, u32 param_4
 
 extern "C" char lbl_8045ED8C[];
 #pragma opt_propagation off
-extern "C" bool fn_8008C608(char* path, u32 address, s32 section, u32 outStart, u32 outSize, u32 name, int capacityArg, u32 print, u8 headerArg) {
-    s32 sectionNo;
-    u8 header = headerArg;
-    u8 found;
-    if (!path) return 0;
+extern "C" bool fn_8008C608(char* mapPath, u32 address, s32 section_id, u32 out_addr, u32 out_size, u32 out_line, int line_length, u32 print, u8 begin_with_newline) {
+    if (!mapPath) {
+        return false;
+    }
+
+    char section_name[16];
+    char buffer[0x200];
     JUTDirectFile file;
-    sectionNo = 0;
-    if (!file.fopen(path)) return 0;
-    char line[0x200];
-    char sectionName[16];
-    found = 0;
-    for (;;) {
-        sectionNo++;
-        u8 hasSection = 0;
-        for (;;) {
-            s32 length = file.fgets(line, sizeof(line));
-            if (length < 0) break;
-            if (line[0] != '.') continue;
-            char* dst = sectionName;
-            char* src = line+1;
-            s32 n = 0;
-            char c;
-            while ((c = *src) != 0) {
-                *dst = c;
-                if (*src == ' ' || n == 15) break;
-                dst++; n++; src++;
+    int section_idx = 0;
+    if (!file.fopen(mapPath)) {
+        return false;
+    }
+
+    bool result = false;
+    bool found_section;
+
+    while (true) {
+        section_idx++;
+        found_section = false;
+        while (true) {
+            char* src;
+            char* dst;
+
+            if (file.fgets(buffer, sizeof(buffer)) < 0)
+                break;
+            if (buffer[0] != '.')
+                continue;
+
+            int i = 0;
+            src = buffer + 1;
+            while (*src != '\0') {
+                section_name[i] = *src;
+                if (*src == ' ' || i == 0xf)
+                    break;
+                i++;
+                src++;
             }
-            sectionName[n] = 0;
-            if (!*src) break;
-            if (src[1]=='s' && src[2]=='e' && src[3]=='c' && src[4]=='t') {
-                hasSection = 1;
+
+            section_name[i] = 0;
+            if (*src == 0)
+                break;
+
+            if (src[1] == 's' && src[2] == 'e' && src[3] == 'c' && src[4] == 't') {
+                found_section = true;
                 break;
             }
         }
-        if (!hasSection) break;
-        if (section >= 0 && section != sectionNo) continue;
-        for (;;) {
-            s32 length = file.fgets(line,sizeof(line));
-            if (length <= 4) break;
-            if (length < 28 || line[28] != '4') continue;
-            u32 start = ((line[18]-'0') << 28) | strtol(line+19,0,16);
-            u32 size = strtol(line+11,0,16);
-            if (start > address || address >= start+size) continue;
-            if (outStart) *(u32*)outStart=start;
-            if (outSize) *(u32*)outSize=size;
-            if (name) {
-                u32 capacity = capacityArg;
-                const u8* src = (u8*)line+30;
-                u8* dst = (u8*)name;
-                u32 n = 0;
-                while (n < capacity-1) {
-                    u32 c = *src;
-                    if (c < 32 && c != 9) break;
-                    if ((c==' ' || c==(u32)9) && n != 0) {
-                        if (dst[-1] != ' ') { *dst=' '; dst++; n++; }
-                    } else { *dst++=c; n++; }
-                    src++;
-                }
-                if (n && dst[-1]==' ') dst--;
-                *dst=0;
-                if ((u8)print) {
-                    if (header) lbl_8053A914->print(&lbl_8053B868);
-                    lbl_8053A914->print_f(lbl_8045ED8C,address,sectionName,start,size,name);
-                    header=0;
+
+        if (!found_section)
+            break;
+
+        if (section_id >= 0 && section_id != section_idx)
+            continue;
+
+        int length;
+
+        while (true) {
+            if ((length = file.fgets(buffer, sizeof(buffer))) <= 4)
+                break;
+            if (length < 28)
+                continue;
+            if (buffer[28] == '4') {
+                u32 addr = ((buffer[18] - '0') << 28) | strtol(buffer + 19, NULL, 16);
+                int size = strtol(buffer + 11, NULL, 16);
+                if (addr <= address && address < addr + size) {
+                    if (out_addr)
+                        *(u32*)out_addr = addr;
+
+                    if (out_size)
+                        *(u32*)out_size = size;
+
+                    if (out_line) {
+                        const u8* src = (const u8*)&buffer[0x1e];
+                        u8* dst = (u8*)out_line;
+                        u32 capacity = line_length;
+                        u32 i = 0;
+
+                        for (i = 0; i < capacity - 1; ++src) {
+                            if ((u32)(*src) < ' ' && (u32)*src != '\t')
+                                break;
+                            if ((*src == ' ' || (u32)*src == '\t') && (i != 0)) {
+                                if (dst[-1] != ' ') {
+                                    *dst = ' ';
+                                    dst++;
+                                    ++i;
+                                }
+                            } else {
+                                *dst++ = *src;
+                                i++;
+                            }
+                        }
+
+                        if (i != 0 && dst[-1] == ' ') {
+                            dst--;
+                            i--;
+                        }
+                        *dst = 0;
+
+                        if ((u8)print) {
+                            if (begin_with_newline) {
+                                lbl_8053A914->print(&lbl_8053B868);
+                            }
+                            lbl_8053A914->print_f(lbl_8045ED8C, address, section_name, addr, size, out_line);
+                            begin_with_newline = false;
+                        }
+                    }
+                    result = true;
+                    break;
                 }
             }
-            found=1;
-            break;
         }
-        if (section >= 0 && section==sectionNo) {
-            if ((u8)print && header) lbl_8053A914->print(&lbl_8053B868);
-            break;
+
+        if (section_id < 0 || section_id != section_idx) {
+            goto cont;
         }
+        if ((u8)print && begin_with_newline) {
+            lbl_8053A914->print(&lbl_8053B868);
+        }
+        break;
+    cont:;
     }
+
     file.fclose();
-    return found != 0;
+    return result ? true : false;
 }
 #pragma opt_propagation on
 void JUTException::createConsole(void* console_buffer, u32 console_buffer_size)
