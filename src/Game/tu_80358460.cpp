@@ -926,6 +926,13 @@ static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeom
     }
     return inside;
 }
+static inline bool isInBox8035(const JGeometry::TVec3f& p, f32 x0, f32 y0, f32 x1, f32 y1) {
+    bool inside = false;
+    if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
+        inside = true;
+    }
+    return inside;
+}
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
