@@ -205,18 +205,50 @@ static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     }
     out = work;
 }
-static inline bool fsaCheckEntries(u8* self, u8 both, bool& entries) {
-    FsaSlot* slots = (FsaSlot*)self;
-    bool work;
-    if (both) {
-        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        work = (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-    } else {
-        FsaSlot* s = &slots[self[0xf0]];
-        entries = fsaHasEntries(s);
-        work = (u8)(entries || s->unk74 > 0);
+static inline void fsaDrawSlots(FsaSlotManager* self, u8 both, const bool entries, const bool work) {
+    FsaSlot* slots = self->slots;
+    if (entries) {
+        if (both) {
+            fsaDrawEntries(slots, 0, false);
+            fsaDrawEntries(slots, 1, false);
+        } else {
+            FsaSlot* s = &slots[self->current];
+            for (s32 i = 0; i < s->count; i++) {
+                if (s->entries[i].actor != NULL) {
+                    fn_801E8080(s->entries[i].actor);
+                }
+            }
+        }
     }
-    return work;
+    if (work) {
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, (GXLogicOp)5);
+        GXSetZCompLoc(GX_FALSE);
+        GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        GXLoadTlut(&self->tlutObjs[2], 0);
+        GXLoadTexObj(&self->texObjs[2], GX_TEXMAP0);
+        if (both) {
+            fsaDrawEntries(slots, 0, true);
+            fsaDrawActors(slots, 0);
+            fsaDrawEntries(slots, 1, true);
+            fsaDrawActors(slots, 1);
+        } else {
+            FsaSlot* s = &slots[self->current];
+            for (s32 i = 0; i < s->count; i++) {
+                if (s->entries[i].actor != NULL) {
+                    fn_801E801C(s->entries[i].actor);
+                }
+            }
+            for (s32 i = 0; i < s->unk74; i++) {
+                s32 id = s->unk64[i];
+                if (id >= 0) {
+                    void* actor = fn_801F666C(fn_801F856C(), id);
+                    if (actor != NULL) {
+                        fn_801E6DE8(actor);
+                    }
+                }
+            }
+        }
+    }
 }
 static inline bool fsaHasWork(u8* self, u8 both, bool& entries) {
     FsaSlot* slots = (FsaSlot*)self;
@@ -231,13 +263,14 @@ static inline bool fsaHasWork(u8* self, u8 both, bool& entries) {
 }
 extern "C" void fn_801E9C74(u8* param) {
     s32 i;
+    bool b;
     u8* self = param;
     FsaSlot* slots = (FsaSlot*)self;
     bool a;
 
     fn_802D6A9C();
     u8 both = fn_802DCD0C();
-    bool b = fsaCheckEntries(self, both, a);
+    fsaCheckWork(self, both, a, b);
     if (!a && !b) {
         return;
     }
