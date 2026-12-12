@@ -341,57 +341,59 @@ extern "C" void fn_80320D18(char* p) {
     }
     if (*(s32*)(p + 0x2b0) >= 6) return;
     if (*(u8*)(p + 0x28c) != 0) {
-    s32 alpha;
-    s32 sync;
-    sync = 0;
-    alpha = -1;
-    TlwpDrawParam rec;
-    f32 m[3][4];
-    ((u8*)&rec.key)[3] = *(u8*)(p + 0x28c);
-    rec.f2d = 1;
-    rec.color = 1;
-    rec.palette = 1;
-    if (*(s32*)(p + 0x2a8) == 1) {
-        PSMTXIdentity(m);
-        tu320RotMtx(m, (f32*)(p + 0x238), (f32*)(p + 0x234));
-        rec.c = m;
-        rec.color = 0;
-        rec.palette = 0;
+        s32 alpha;
+        s32 sync;
+        sync = 0;
         alpha = -1;
-    }
-    if (*(u8*)(p + 0xc4) != 0) {
-        rec.f20 = 0;
-        rec.color = fn_8023CB24(*(void**)(p + 0xc8)) + 1;
-        rec.palette = fn_8023CA88(*(void**)(p + 0xc8));
-        sync = 1;
-    } else if (*(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6) {
-        rec.f20 = 0;
-        rec.color = fn_8023CB24(*(void**)(p + 0x29c)) + 1;
-        rec.palette = fn_8023CA88(*(void**)(p + 0x29c));
-        sync = 1;
-    }
-    s32 kind = *(s32*)(p + 0x264);
-    if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-        if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
-            if (kind == 8) {
-                if (fn_802DE814() == 0 && *(u8*)(p + 0x2ad) == 1) kind = 3;
-            } else if (kind == 4) {
-                if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) kind = 3;
+        TlwpDrawParam rec;
+        f32 m[3][4];
+        ((u8*)&rec.key)[3] = *(u8*)(p + 0x28c);
+        rec.f2d = 1;
+        rec.color = 1;
+        rec.palette = 1;
+        if (*(s32*)(p + 0x2a8) == 1) {
+            PSMTXIdentity(m);
+            f32 angle = *(f32*)(p + 0x238);
+            f32 scale = *(f32*)(p + 0x234);
+            tu320RotMtx(m, lbl_80541AE0, angle, lbl_80541AE0, scale);
+            rec.c = m;
+            rec.color = 0;
+            rec.palette = 0;
+            alpha = -1;
+        }
+        if (*(u8*)(p + 0xc4) != 0) {
+            rec.f20 = 0;
+            rec.color = fn_8023CB24(*(void**)(p + 0xc8)) + 1;
+            rec.palette = fn_8023CA88(*(void**)(p + 0xc8));
+            sync = 1;
+        } else if (*(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6) {
+            rec.f20 = 0;
+            rec.color = fn_8023CB24(*(void**)(p + 0x29c)) + 1;
+            rec.palette = fn_8023CA88(*(void**)(p + 0x29c));
+            sync = 1;
+        }
+        s32 kind = *(s32*)(p + 0x264);
+        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+            if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
+                if (kind == 8) {
+                    if (fn_802DE814() == 0 && *(u8*)(p + 0x2ad) == 1) kind = 3;
+                } else if (kind == 4) {
+                    if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) kind = 3;
+                }
+            }
+            if (kind == 7) {
+                if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
+            }
+            if (kind == 2) {
+                if (fn_802D7948(fn_802D6A9C()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
             }
         }
-        if (kind == 7) {
-            if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
-        }
-        if (kind == 2) {
-            if (fn_802D7948(fn_802D6A9C()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
-        }
+        if (kind == 2) kind = 8;
+        else if (kind == 8) kind = 4;
+        else if (kind == 4) kind = 10;
+        fn_801F06F0(p, lbl_8047182C, kind + 0x90, &rec, alpha, lbl_80541AEC, lbl_80541AEC);
+        fn_803075AC(*(s32*)(p + 0x198), *(s32*)(p + 4), p + 0xc, kind + 0x90, 0, 2, -1, sync, 0, 0);
     }
-    if (kind == 2) kind = 8;
-    else if (kind == 8) kind = 4;
-    else if (kind == 4) kind = 10;
-    fn_801F06F0(p, lbl_8047182C, kind + 0x90, &rec, alpha, lbl_80541AEC, lbl_80541AEC);
-    fn_803075AC(*(s32*)(p + 0x198), *(s32*)(p + 4), p + 0xc, kind + 0x90, 0, 2, -1, sync, 0, 0);
-}
 }
 
 extern "C" u8 fn_8022F9E4(s32,s32,u8,u8);
