@@ -197,7 +197,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     }
     return h;
 }
-#pragma opt_common_subs reset
+#pragma pop
 extern "C" char* fn_8045B46C(char* p, unsigned char value, long a, long b, long c) {
     __ct__14WaveControllerFlll(p, a, b, c);
     *(void**)(p + 8) = lbl_804B20F8;
