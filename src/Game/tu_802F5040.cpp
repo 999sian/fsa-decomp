@@ -552,12 +552,10 @@ static inline f32 Tu802F5040_invSqrt(const f32 x) {
     const f32 result = 0.5f * y * (3.0f - x * (y * y));
     return result;
 }
-static inline void Tu802F5040_normalize(JGeometry::TVec3<f32>& v) {
-    f32 scale;
-    f32 squared = v.squared();
-    if (squared <= JGeometry::TUtilf::epsilon()) return;
-    scale = JGeometry::TUtilf::inv_sqrt(squared);
-    v.scale(scale);
+static inline f32 Tu802F5040_invSqrtStep(f32 x) {
+    f32 y = __frsqrte(x);
+    y = 0.5f * y * (3.0f - x * (y * y));
+    return y;
 }
 static inline void Tu802F5040_setVec(f32* dst, f32 x, f32 y, f32 z) {
     dst[0] = x;
@@ -1735,7 +1733,9 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
         t[0x1b5] = x;
     }
     u8* colors = *(u8**)(table + 0xc) + dstOff;
-    BrightenPalette802F(((u8**)(this_ + 0x18))[idx] + dstOff, colors, length, flag);
+    u8* out = ((u8**)(this_ + 0x18))[idx];
+    u8* output = out + dstOff;
+    BrightenPalette802F(output, colors, length, flag);
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
