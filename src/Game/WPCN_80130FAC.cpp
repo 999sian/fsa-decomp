@@ -184,13 +184,19 @@ extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
 extern "C" void fn_80136798(void* game, s32 a, s32 b);
 extern "C" void fn_8023077C(void);
 
-static inline bool wpcnAllActive() {
-    for (s32 i = 0; i < 4; i++) {
+// Every player faces the warp point; the timer restarts once all four are ready.
+static inline void wpcnGatherPlayers(char* p) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
         if (!fn_80230360(i)) {
-            return false;
+            goto skip;
         }
     }
-    return true;
+    *(s32*)(p + 0x278) = 0;
+skip:
+    for (i = 0; i < 4; i++) {
+        fn_80230498(i, *(WpcnVec*)(p + 0x290), 0xb0, 0, -0x80, -0x80, 1);
+    }
 }
 
 #pragma opt_common_subs off
