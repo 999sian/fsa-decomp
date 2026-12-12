@@ -636,6 +636,10 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
     }
 }
 
+static inline f32 gnonDistance(f32 dx, f32 dy) {
+    return std::sqrtf(dx * dx + dy * dy);
+}
+
 #pragma opt_propagation off
 extern "C" void fn_80196208(char* this_, s32 mode) {
     s32 best = -1;
