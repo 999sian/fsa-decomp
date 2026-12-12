@@ -438,7 +438,6 @@ static inline void fadeButton(u8* p, s32 stage, f32 rate) {
 }
 
 void TU80414F6C::fn_80416038() {
-    u8* p = (u8*)this;
     u8 done0 = 0;
     u8 done1 = 0;
     u8 done2 = 0;
@@ -447,96 +446,94 @@ void TU80414F6C::fn_80416038() {
     u8 done5 = 0;
     u8 done6 = 0;
 
-    *(s16*)(p + 0x102) = *(s16*)(p + 0x102) + 1;
+    f102++;
 
-    if (*(s16*)(p + 0x102) > 0) {
+    if (f102 > 0) {
         for (int i = 0; i < 2; i++) {
-            fn_80402940(*(void**)(p + 0x28 + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+            fn_80402940(f28[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
         }
-        done0 = fn_80402940(*(void**)(p + 0x30), 0xf, lbl_805439C8, lbl_805439CC, 0);
-        if (*(s16*)(p + 0x102) < 0xf) {
-            fadeKeys(p, sStageTags, 0xb, 0x123, (f32)*(s16*)(p + 0x102) / 15.0f);
+        done0 = fn_80402940(f28[2], 0xf, lbl_805439C8, lbl_805439CC, 0);
+        if (f102 < 0xf) {
+            fadePanes(sStageTags, 11, 0, (f32)f102 / 15.0f);
         } else {
-            fadeKeys(p, sStageTags, 0xb, 0x123, 1.0f);
+            fadePanes(sStageTags, 11, 0, 1.0f);
         }
     }
 
-    if (*(s16*)(p + 0x102) > 0) {
-        done1 = fn_80402940(*(void**)(p + 0x34), 0x19, lbl_805439D4, lbl_805439CC, 0);
-        if (*(s16*)(p + 0x102) < 0x19) {
-            fadeKeys(p, sPictureTags, 9, 0x139, (f32)*(s16*)(p + 0x102) / 25.0f);
+    if (f102 > 0) {
+        done1 = fn_80402940(f34, 0x19, lbl_805439D4, lbl_805439CC, 0);
+        if (f102 < 0x19) {
+            fadePanes(sPictureTags, 9, 22, (f32)f102 / 25.0f);
         } else {
-            fadeKeys(p, sPictureTags, 9, 0x139, 1.0f);
+            fadePanes(sPictureTags, 9, 22, 1.0f);
         }
     }
 
-    if (*(s16*)(p + 0x102) > 0) {
-        done2 = fn_80402940(*(void**)(p + 0x38), 0xf, lbl_805439DC, lbl_805439CC, 0);
+    if (f102 > 0) {
+        done2 = fn_80402940(f38, 0xf, lbl_805439DC, lbl_805439CC, 0);
         for (int i = 0; i < 0xf; i++) {
-            fn_80402940(*(void**)(p + 0xa4 + i * 4), 0xf, lbl_805439DC, lbl_805439CC, 0);
+            fn_80402940(fa4[i], 0xf, lbl_805439DC, lbl_805439CC, 0);
         }
-        if (*(s16*)(p + 0x102) < 0xf) {
-            f32 rate = (f32)*(s16*)(p + 0x102) / 15.0f;
-            fadeKeys(p, sNameTags, 0xb, 0x12e, rate);
+        if (f102 < 0xf) {
+            f32 rate = (f32)f102 / 15.0f;
+            fadePanes(sNameTags, 11, 11, rate);
             for (int i = 0; i < 0xf; i++) {
-                u8* o = *(u8**)(p + 0xa4 + i * 4);
-                (*(T80416BD0_Child**)(o + 4))->slot9((s32)(rate * (f32)o[0x28]));
+                (*(T80416BD0_Child**)(fa4[i] + 4))->slot9((s32)(rate * (f32)fa4[i][0x28]));
             }
         } else {
             for (int i = 0; i < 0xf; i++) {
-                u8* o = *(u8**)(p + 0xa4 + i * 4);
-                (*(T80416BD0_Child**)(o + 4))->slot9(o[0x28]);
+                (*(T80416BD0_Child**)(fa4[i] + 4))->slot9(fa4[i][0x28]);
             }
-            fadeKeys(p, sNameTags, 0xb, 0x12e, 1.0f);
+            fadePanes(sNameTags, 11, 11, 1.0f);
         }
     }
 
     for (int i = 0; i < 5; i++) {
-        if (*(s16*)(p + 0x102) > i * 2) {
-            fn_80402940(*(void**)(p + 0x3c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+        if (f102 > i * 2) {
+            fn_80402940(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 4) {
-                done5 = fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+                done5 = fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             } else {
-                fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+                fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
-            if (*(s16*)(p + 0x102) - i * 2 < 0xf) {
-                fadeButton(p, i, (f32)(*(s16*)(p + 0x102) - i * 2) / 15.0f);
+            if (f102 - i * 2 < 0xf) {
+                fadeStage(i, (f32)(f102 - i * 2) / 15.0f);
             } else {
-                fadeButton(p, i, 1.0f);
+                fadeStage(i, 1.0f);
             }
         }
     }
     for (int i = 5; i < 0xa; i++) {
-        if (*(s16*)(p + 0x102) > (i - 5) * 2 + 2) {
-            fn_80402940(*(void**)(p + 0x3c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+        if (f102 > (i - 5) * 2 + 2) {
+            fn_80402940(f3c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             if (i == 9) {
-                done6 = fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+                done6 = fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             } else {
-                fn_80402940(*(void**)(p + 0x6c + i * 4), 0xf, lbl_805439C8, lbl_805439CC, 0);
+                fn_80402940(f6c[i], 0xf, lbl_805439C8, lbl_805439CC, 0);
             }
-            if (*(s16*)(p + 0x102) - ((i - 5) * 2 + 2) < 0xf) {
-                fadeButton(p, i, (f32)(*(s16*)(p + 0x102) - ((i - 5) * 2 + 2)) / 15.0f);
+            if (f102 - ((i - 5) * 2 + 2) < 0xf) {
+                fadeStage(i, (f32)(f102 - ((i - 5) * 2 + 2)) / 15.0f);
             } else {
-                fadeButton(p, i, 1.0f);
+                fadeStage(i, 1.0f);
             }
         }
     }
 
-    if (*(s16*)(p + 0x102) > 8) {
-        done3 = fn_80402940(*(void**)(p + 0x9c), 0xf, lbl_805439C8, lbl_805439CC, 0);
-        if (*(s16*)(p + 0x102) - 8 < 0xf) {
-            fadeKeys(p, sRandomTags, 6, 0x142, (f32)(*(s16*)(p + 0x102) - 8) / 15.0f);
+    if (f102 > 8) {
+        done3 = fn_80402940(f9c, 0xf, lbl_805439C8, lbl_805439CC, 0);
+        if (f102 - 8 < 0xf) {
+            fadePanes(sRandomTags, 6, 31, (f32)(f102 - 8) / 15.0f);
         } else {
-            fadeKeys(p, sRandomTags, 6, 0x142, 1.0f);
+            fadePanes(sRandomTags, 6, 31, 1.0f);
         }
     }
 
-    if (*(s16*)(p + 0x102) > 0x14) {
-        done4 = fn_80402940(*(void**)(p + 0xa0), 0x19, lbl_805439DC, lbl_805439CC, 0);
+    if (f102 > 0x14) {
+        done4 = fn_80402940(fa0, 0x19, lbl_805439DC, lbl_805439CC, 0);
     }
 
     if (done0 && done1 && done2 && done3 && done4 && done5 && done6) {
-        p[0x109] = 1;
+        f109 = 1;
     }
 }
 #pragma opt_common_subs on
