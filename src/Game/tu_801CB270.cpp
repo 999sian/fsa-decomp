@@ -1,5 +1,6 @@
 // Game TU 801CB270-801CDC8C (unnamed). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
+#define JGEOMETRY_VEC2_EXPLICIT_COPY
 #include "types.h"
 #include "JSystem/ResTIMG.h"
 #include "JSystem/JGeometry.h"
@@ -517,15 +518,14 @@ extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
         s16 facingAngle = dirToAngle(facing);
         s16 dirAngle = dirToAngle(dir);
         if (angleDistance(facingAngle, dirAngle) > lbl_8053EF8C) {
-            s16 minus = facingAngle;
             s16 plus = facingAngle + 0x4000;
-            minus -= 0x4000;
-            f32 minusDist = __fabsf((f32)(s16)(dirAngle - minus));
+            facingAngle -= 0x4000;
+            f32 minusDist = __fabsf((f32)(s16)(dirAngle - facingAngle));
             f32 plusDist = __fabsf((f32)(s16)(dirAngle - plus));
             if (lbl_8053EF88 * plusDist < lbl_8053EF88 * minusDist) {
                 setFromAngle(dir, plus);
             } else {
-                setFromAngle(dir, minus);
+                setFromAngle(dir, facingAngle);
             }
         }
     }
