@@ -1567,6 +1567,7 @@ extern "C" void fn_80409450(void* p) {
 static inline f32 menuLayoutSize(const f32* table, s32 index) { return table[index]; }
 static inline s16 menuLayoutCoord(const s16* table, s32 index) { return table[index]; }
 static inline u32 menuLayoutText(const u32* table, s32 index) { return table[index]; }
+static inline u8 menuLayoutKey(const u8* table, s32 index) { return table[index]; }
 #pragma opt_propagation off
 static inline u32 menuCursorText(register u32* table,const int index) { return table[index]; }
 #pragma opt_propagation reset
