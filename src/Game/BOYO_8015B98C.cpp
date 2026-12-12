@@ -185,6 +185,9 @@ extern "C" void fn_8015B9EC(char* this_) {
 
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void* fn_8023E724(s32);
+static inline bool isPlayerInRoom(s32 player, s32 room) {
+    return fn_8023DE58(player) == room;
+}
 extern "C" void fn_80239914(f32* box, s32 room, s32 p);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" bool fn_8022F478(s32);
@@ -213,13 +216,6 @@ extern const f32 lbl_8053D504;
 extern const f32 lbl_8053D508;
 extern const f32 lbl_8053D50C;
 extern "C" void fn_8015BC7C(char* this_) {
-    s32 n;
-    s32 room;
-    s32 k;
-    s32 target;
-    s32 i, j;
-    s32 r22;
-    s32 r3v;
     f32 boxA[4];
     f32 boxB[4];
     f32 dist[4];
@@ -262,11 +258,10 @@ extern "C" void fn_8015BC7C(char* this_) {
     boxB[2] += pos[0];
     boxB[3] += pos[1];
 
-    for (n = 0; n < 4; n++) {
+    for (s32 n = 0; n < 4; n++) {
         dist[n] = lbl_8053D4E0;
         idx[n] = -1;
-        room = *(s32*)(this_ + 4);
-        if (fn_8023DE58(n) == room) {
+        if (*(s32*)(this_ + 4) == fn_8023DE58(n)) {
             f32 dx = *(f32*)fn_8023E724(n) - *(f32*)(this_ + 0xc);
             f32 dy = ((f32*)fn_8023E724(n))[1] - *(f32*)(this_ + 0x10);
             dist[n] = dolsqrtfull(dx * dx + dy * dy);
@@ -274,8 +269,8 @@ extern "C" void fn_8015BC7C(char* this_) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
+    for (s32 i = 0; i < 4; i++) {
+        for (s32 j = 0; j < 4; j++) {
             if (i < j && fn_8023DE58(i) == fn_8023DE58(j) && dist[i] > dist[j]) {
                 idx[i] = j;
                 idx[j] = i;
@@ -285,8 +280,8 @@ extern "C" void fn_8015BC7C(char* this_) {
         }
     }
 
-    target = -1;
-    for (k = 0; k < 4; k++) {
+    s32 target = -1;
+    for (s32 k = 0; k < 4; k++) {
         if (idx[k] >= 0) {
             bool ok = false;
             if (fn_8022CAF8(idx[k]) != 4 && fn_8022CAF8(idx[k]) != 5) {
@@ -301,8 +296,8 @@ extern "C" void fn_8015BC7C(char* this_) {
         }
     }
 
-    r22 = fn_801F285C(this_, 0, 0, 0, -1);
-    r3v = fn_801F82CC(fn_801F856C(), this_, *(u8*)(this_ + 0x195), lbl_8053D500);
+    s32 r22 = fn_801F285C(this_, 0, 0, 0, -1);
+    s32 r3v = fn_801F82CC(fn_801F856C(), this_, *(u8*)(this_ + 0x195), lbl_8053D500);
     *(s32*)(this_ + 0xb0) = 0x42304;
 
     if (target >= 0 || r22 >= 0 || r3v >= 0 || *(s32*)(this_ + 0x9c) >= 0 ||
@@ -324,8 +319,8 @@ extern "C" void fn_8015BC7C(char* this_) {
         if (*(s32*)(this_ + 0x230) != 1) {
             fn_801F0E34(this_, 0x30012, 0);
             *(s32*)(this_ + 0x230) = 1;
-            *(s32*)(this_ + 0xb0) = 0x2000;
         }
+        *(s32*)(this_ + 0xb0) = 0x2000;
     }
 
     switch (*(s32*)(this_ + 0x90)) {
