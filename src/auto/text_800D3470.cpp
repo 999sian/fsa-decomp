@@ -675,20 +675,13 @@ void J3DTevBlock4::initialize()
 
 void J3DTevBlock16::initialize()
 {
-	u32* src = (u32*)&j3dDefaultTevColor;
-	mTexIndices[0] = 0xffff;
-	mTexIndices[1] = 0xffff;
-	mTexIndices[2] = 0xffff;
-	mTexIndices[3] = 0xffff;
-	mTexIndices[4] = 0xffff;
-	mTexIndices[5] = 0xffff;
-	mTexIndices[6] = 0xffff;
-	mTexIndices[7] = 0xffff;
+	for (int i = 0; i < 8; i++) {
+		mTexIndices[i] = 0xffff;
+	}
 	mStageNum = 1;
 	for (int i = 0; i < 3; i++) {
-		u32* dst = (u32*)&mColors[i];
-		dst[0] = src[0];
-		dst[1] = src[1];
+		*(u32*)&mColors[i] = *(u32*)&j3dDefaultTevColor;
+		*((u32*)&mColors[i] + 1) = *((u32*)&j3dDefaultTevColor + 1);
 	}
 	for (int i = 0; i < 4; i++) {
 		GXColor c = j3dDefaultTevKColor;
