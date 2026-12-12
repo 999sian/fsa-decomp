@@ -333,7 +333,8 @@ static inline void t84PickTarget(char* p) {
         s32 l[12];
         s32 n = 0;
         for (s32 i = 1; i < 12; i += 4) {
-            l[n++] = i;
+            l[n] = i;
+            n++;
             l[n++] = i + 1;
         }
         if (n > 0) {
