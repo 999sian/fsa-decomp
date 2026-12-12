@@ -192,6 +192,161 @@ static u8* sDelays2[16] = {
     sDelays2_8, sDelays2_9, sDelays2_10, sDelays2_11, sDelays2_12, sDelays2_13, sDelays2_14, sDelays2_13,
 };
 
+s16 lbl_804A2318[24] = {
+    0x374, 0x375, 0x193, 0x194, 0x378, 0x379, 0x197, 0x198,
+    0x372, 0x373, 0x191, 0x192, 0x376, 0x377, 0x195, 0x196,
+    0x368, 0x369, 0x36c, 0x36d, 0x366, 0x367, 0x36a, 0x36b,
+};
+u32 lbl_804A2348[5] = {'STAL', 'STAL', 'STAL', 'SLR4', 'SLR4'};
+u32 lbl_804A235C[5] = {4, 4, 4, 6, 0x10006};
+f32 lbl_804A2370[5][2] = {{-24.0f, 0.0f}, {0.0f, 0.0f}, {24.0f, 0.0f}, {0.0f, -16.0f}, {0.0f, -8.0f}};
+
+// Ganon's sprites
+static const char sButag01[] = "boss_butag_01.bti";
+static const char sButag02[] = "boss_butag_02.bti";
+static const char sButag03[] = "boss_butag_03.bti";
+static const char sButag04[] = "boss_butag_04.bti";
+static const char sButag05[] = "boss_butag_05.bti";
+static const char sKougekiAge01[] = "boss_butag_kougeki_age_01.bti";
+static const char sKougekiAge02[] = "boss_butag_kougeki_age_02.bti";
+static const char sKougekiAge03[] = "boss_butag_kougeki_age_03.bti";
+static const char sKougekiAge04[] = "boss_butag_kougeki_age_04.bti";
+static const char sKougekiAge05[] = "boss_butag_kougeki_age_05.bti";
+static const char sKougekiAge06[] = "boss_butag_kougeki_age_06.bti";
+static const char sKougekiAge07[] = "boss_butag_kougeki_age_07.bti";
+static const char sKougekiMawashi01[] = "boss_butag_kougeki_mawashi_01.bti";
+static const char sKougekiMawashi02[] = "boss_butag_kougeki_mawashi_02.bti";
+static const char sKougekiMawashi03[] = "boss_butag_kougeki_mawashi_03.bti";
+static const char sKougekiMawashi04[] = "boss_butag_kougeki_mawashi_04.bti";
+static const char sKougekiNage01[] = "boss_butag_kougeki_nage_01.bti";
+static const char sKougekiNage02[] = "boss_butag_kougeki_nage_02.bti";
+static const char sKougekiNage03[] = "boss_butag_kougeki_nage_03.bti";
+static const char sKougekiNage03_2[] = "boss_butag_kougeki_nage_03_2.bti";
+static const char sKougekiNage04[] = "boss_butag_kougeki_nage_04.bti";
+static const char sKougekiNage05[] = "boss_butag_kougeki_nage_05.bti";
+static const char sKougekiNage05a[] = "boss_butag_kougeki_nage_05a.bti";
+static const char sKougekiNage05a_2[] = "boss_butag_kougeki_nage_05a_2.bti";
+static const char sKougekiNage05a_3[] = "boss_butag_kougeki_nage_05a_3.bti";
+static const char sKougekiNage05_2[] = "boss_butag_kougeki_nage_05_2.bti";
+static const char sKougekiNage05_3[] = "boss_butag_kougeki_nage_05_3.bti";
+static const char sKougekiNage06[] = "boss_butag_kougeki_nage_06.bti";
+static const char sKougekiNage07[] = "boss_butag_kougeki_nage_07.bti";
+static const char sKougekiNage08[] = "boss_butag_kougeki_nage_08.bti";
+static const char sDown01[] = "boss_butag_down_01.bti";
+static const char sDown02[] = "boss_butag_down_02.bti";
+static const char sDown03[] = "boss_butag_down_03.bti";
+static const char sDown04[] = "boss_butag_down_04.bti";
+static const char sDown04_1[] = "boss_butag_down_04_1.bti";
+static const char sDown04_2[] = "boss_butag_down_04_2.bti";
+static const char sDownUp01[] = "boss_butag_down_up_01.bti";
+static const char sDownUp02[] = "boss_butag_down_up_02.bti";
+static const char sDownUp03[] = "boss_butag_down_up_03.bti";
+static const char sDownUp04[] = "boss_butag_down_up_04.bti";
+static const char sDownUp05[] = "boss_butag_down_up_05.bti";
+static const char sShometsu01[] = "boss_butag_shometsu_01.bti";
+static const char sShometsu02[] = "boss_butag_shometsu_02.bti";
+static const char sShometsu03[] = "boss_butag_shometsu_03.bti";
+static const char sShometsu04[] = "boss_butag_shometsu_04.bti";
+static const char sShometsu05[] = "boss_butag_shometsu_05.bti";
+static const char sShometsu06[] = "boss_butag_shometsu_06.bti";
+static const char sShometsu07[] = "boss_butag_shometsu_07.bti";
+static const char sDemo01[] = "boss_butag_demo_01.bti";
+static const char sDemo02[] = "boss_butag_demo_02.bti";
+static const char sDemo03[] = "boss_butag_demo_03.bti";
+static const char sDemo04[] = "boss_butag_demo_04.bti";
+static const char sDemo05[] = "boss_butag_demo_05.bti";
+static const char sNoke01[] = "boss_butag_noke_01.bti";
+static const char sNoke02[] = "boss_butag_noke_02.bti";
+static const char sNoke03[] = "boss_butag_noke_03.bti";
+static const char sNoke04[] = "boss_butag_noke_04.bti";
+static const char sNoke05[] = "boss_butag_noke_05.bti";
+static const char sNoke06[] = "boss_butag_noke_06.bti";
+
+// The same poses of his trident ("yari")
+static const char sYari01[] = "boss_butag_yari_01.bti";
+static const char sYari02[] = "boss_butag_yari_02.bti";
+static const char sYari03[] = "boss_butag_yari_03.bti";
+static const char sYari04[] = "boss_butag_yari_04.bti";
+static const char sYari05[] = "boss_butag_yari_05.bti";
+static const char sKougekiAgeYari01[] = "boss_butag_kougeki_age_yari_01.bti";
+static const char sKougekiAgeYari02[] = "boss_butag_kougeki_age_yari_02.bti";
+static const char sKougekiAgeYari03[] = "boss_butag_kougeki_age_yari_03.bti";
+static const char sKougekiAgeYari04[] = "boss_butag_kougeki_age_yari_04.bti";
+static const char sKougekiAgeYari05[] = "boss_butag_kougeki_age_yari_05.bti";
+static const char sKougekiAgeYari06[] = "boss_butag_kougeki_age_yari_06.bti";
+static const char sKougekiAgeYari07[] = "boss_butag_kougeki_age_yari_07.bti";
+static const char sYariMawashi01[] = "boss_butag_yari_mawashi_01.bti";
+static const char sYariMawashi02[] = "boss_butag_yari_mawashi_02.bti";
+static const char sYariMawashi03[] = "boss_butag_yari_mawashi_03.bti";
+static const char sYariMawashi04[] = "boss_butag_yari_mawashi_04.bti";
+static const char sKougekiNageYari01[] = "boss_butag_kougeki_nage_yari01.bti";
+static const char sKougekiNageYari02[] = "boss_butag_kougeki_nage_yari02.bti";
+static const char sKougekiNageYari03[] = "boss_butag_kougeki_nage_yari03.bti";
+static const char sKougekiNageYari03_2[] = "boss_butag_kougeki_nage_yari03_2.bti";
+static const char sKougekiNageYari04[] = "boss_butag_kougeki_nage_yari04.bti";
+static const char sKougekiNageYari06[] = "boss_butag_kougeki_nage_yari06.bti";
+static const char sKougekiNageYari05a[] = "boss_butag_kougeki_nage_yari05a.bti";
+static const char sKougekiNageYari05a_2[] = "boss_butag_kougeki_nage_yari05a_2.bti";
+static const char sKougekiNageYari05a_3[] = "boss_butag_kougeki_nage_yari05a_3.bti";
+static const char sKougekiNageYari07[] = "boss_butag_kougeki_nage_yari07.bti";
+static const char sKougekiNageYari08[] = "boss_butag_kougeki_nage_yari08.bti";
+static const char sDownYari01[] = "boss_butag_down_yari_01.bti";
+static const char sDownYari02[] = "boss_butag_down_yari_02.bti";
+static const char sDownYari03[] = "boss_butag_down_yari_03.bti";
+static const char sDownYari04[] = "boss_butag_down_yari_04.bti";
+static const char sDownYari04_1[] = "boss_butag_down_yari_04_1.bti";
+static const char sDownYari04_2[] = "boss_butag_down_yari_04_2.bti";
+static const char sDownUpYari01[] = "boss_butag_down_up_yari_01.bti";
+static const char sDownUpYari02[] = "boss_butag_down_up_yari_02.bti";
+static const char sDownUpYari03[] = "boss_butag_down_up_yari_03.bti";
+static const char sDownUpYari04[] = "boss_butag_down_up_yari_04.bti";
+static const char sDownUpYari05[] = "boss_butag_down_up_yari_05.bti";
+static const char sDemoYari01[] = "boss_butag_demo_yari_01.bti";
+static const char sDemoYari02[] = "boss_butag_demo_yari_02.bti";
+static const char sDemoYari03[] = "boss_butag_demo_yari_03.bti";
+static const char sDemoYari04[] = "boss_butag_demo_yari_04.bti";
+static const char sDemoYari05[] = "boss_butag_demo_yari_05.bti";
+static const char sNokeYari01[] = "boss_butag_noke_yari_01.bti";
+static const char sNokeYari02[] = "boss_butag_noke_yari_02.bti";
+static const char sNokeYari03[] = "boss_butag_noke_yari_03.bti";
+static const char sNokeYari04[] = "boss_butag_noke_yari_04.bti";
+static const char sNokeYari05[] = "boss_butag_noke_yari_05.bti";
+static const char sNokeYari06[] = "boss_butag_noke_yari_06.bti";
+
+const char* sBodyTex[59] = {
+    sButag01, sButag02, sButag03, sButag04, sButag05,
+    sKougekiAge01, sKougekiAge02, sKougekiAge03, sKougekiAge04, sKougekiAge05, sKougekiAge06, sKougekiAge07,
+    sKougekiMawashi01, sKougekiMawashi02, sKougekiMawashi03, sKougekiMawashi04,
+    sKougekiNage01, sKougekiNage02, sKougekiNage03, sKougekiNage03_2, sKougekiNage04, sKougekiNage05,
+    sKougekiNage05a, sKougekiNage05a_2, sKougekiNage05a_3, sKougekiNage05_2, sKougekiNage05_3,
+    sKougekiNage06, sKougekiNage07, sKougekiNage08,
+    sDown01, sDown02, sDown03, sDown04, sDown04_1, sDown04_2,
+    sDownUp01, sDownUp02, sDownUp03, sDownUp04, sDownUp05,
+    sShometsu01, sShometsu02, sShometsu03, sShometsu04, sShometsu05, sShometsu06, sShometsu07,
+    sDemo01, sDemo02, sDemo03, sDemo04, sDemo05,
+    sNoke01, sNoke02, sNoke03, sNoke04, sNoke05, sNoke06,
+};
+const char* sYariTex[59] = {
+    sYari01, sYari02, sYari03, sYari04, sYari05,
+    sKougekiAgeYari01, sKougekiAgeYari02, sKougekiAgeYari03, sKougekiAgeYari04, sKougekiAgeYari05,
+    sKougekiAgeYari06, sKougekiAgeYari07,
+    sYariMawashi01, sYariMawashi02, sYariMawashi03, sYariMawashi04,
+    sKougekiNageYari01, sKougekiNageYari02, sKougekiNageYari03, sKougekiNageYari03_2, sKougekiNageYari04,
+    sKougekiNageYari06, sKougekiNageYari05a, sKougekiNageYari05a_2, sKougekiNageYari05a_3,
+    sKougekiNageYari05a_2, sKougekiNageYari05a_3, sKougekiNageYari06, sKougekiNageYari07, sKougekiNageYari08,
+    sDownYari01, sDownYari02, sDownYari03, sDownYari04, sDownYari04_1, sDownYari04_2,
+    sDownUpYari01, sDownUpYari02, sDownUpYari03, sDownUpYari04, sDownUpYari05,
+    sYari05, sYari05, sYari05, sYari05, sYari05, sYari05, sYari05,
+    sDemoYari01, sDemoYari02, sDemoYari03, sDemoYari04, sDemoYari05,
+    sNokeYari01, sNokeYari02, sNokeYari03, sNokeYari04, sNokeYari05, sNokeYari06,
+};
+// Where the trident is drawn, per animation state
+f32 sYariOffset[16][2] = {
+    {32.0f, 80.0f}, {0.0f, 88.0f}, {8.0f, -48.0f}, {8.0f, -48.0f}, {8.0f, -48.0f}, {-24.0f, -40.0f},
+    {-40.0f, 0.0f}, {-40.0f, 0.0f}, {-40.0f, 0.0f}, {0.0f, -48.0f}, {0.0f, -48.0f}, {0.0f, -48.0f},
+    {-100.0f, 88.0f}, {0.0f, 0.0f}, {0.0f, 0.0f}, {0.0f, 0.0f},
+};
+
 extern "C" void fn_80192038(ActorVt_gnon* this_) {
     fn_801F0E34(this_, 0x40006, 0);
     this_->setShadow(2, 0.0f, 0.0f);
