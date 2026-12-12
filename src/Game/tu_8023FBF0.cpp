@@ -4949,18 +4949,14 @@ void fn_80253E6C(char* p) {
             }
             return;
         }
-        f32 zero;
-        f32 z;
-        zero = lbl_80540034;
-        z = lbl_80540094;
-        V3(p, 0x2f4).x = zero;
-        V3(p, 0x2f4).y = zero;
-        V3(p, 0x2f4).z = z;
+        V3(p, 0x2f4).x = lbl_80540034;
+        V3(p, 0x2f4).y = lbl_80540034;
+        V3(p, 0x2f4).z = lbl_80540094;
         V3(p, 0x2f4) += V3(p, 0x8);
         S32(p, 0xc0c) = S32(p, 0xc08);
         void* b = PTR(p, 0xbf0);
-        F32(b, 0x14) = zero;
-        F32(b, 0x18) = zero;
+        F32(b, 0x14) = lbl_80540034;
+        F32(b, 0x18) = lbl_80540034;
         if (U8(lbl_8053AAF8, 0x80) == 0) {
             fn_802490A8(p);
             fn_8026FD14(p);
