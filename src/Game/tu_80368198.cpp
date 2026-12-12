@@ -5,6 +5,9 @@
 #include "PowerPC_EABI_Support/Runtime/MWCPlusPlusLib.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "dolphin/mtx.h"
+#include "JSystem/J2D/J2DPicture.h"
+#include "JSystem/JUtility/JUTVideo.h"
+#include "JSystem/JKernel/JKRFileLoader.h"
 extern "C" void fn_80458FF0(void*,u32,s32,s32);
 extern "C" void fn_80458F9C(void*,int);
 extern void* lbl_8053AF80;
