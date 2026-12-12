@@ -819,6 +819,23 @@ extern "C" void fn_801C8BC4(char* this_, u8 param_2) {
     }
 }
 
+static inline void getSlotNeighbours(char* this_, u8* prev, u8* cur, u8* next) {
+    u32 c;
+    u32 b;
+    u32 a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
+    b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
+    if (a < s[2]) s[3] = a;
+    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
+    c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
+    if ((u8)(s8)a < s[2]) s[3] = a;
+    if (prev) *prev = c;
+    if (cur) *cur = a;
+    if (next) *next = b;
+}
+
 extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
     u8 bA;
     u8 bB;
