@@ -807,7 +807,6 @@ extern "C" void fn_801D0ED0(char* p);
 extern "C" void fn_801D2608(char* anim, u8* arg, s32 n);
 extern "C" void fn_801D22DC(char* anim, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1D60(char* anim);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void GrowableArray_PushBack(void* arr, void* item);
 extern "C" void detach__5ActorFv(void* this_);
 extern u8 lbl_80529DEC[];
