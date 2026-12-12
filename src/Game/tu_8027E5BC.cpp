@@ -388,13 +388,9 @@ static inline bool playerPositionSettled(char* p) {
     return inZ;
 }
 
-#pragma opt_propagation off
 void fn_8027EEB4(char* p) {
-    bool inX, inY;
-    int inZ;
     void* input;
     u8 flag;
-    f32 machineEps, eps, neg, d;
     if ((!Player_IsLinked(p) || !fn_80234ECC(Player_GetLinkTargetIndex(p))) && fn_80250D30(p)) {
         fn_80251AEC(p, 0xd);
         goto finish;
@@ -417,43 +413,10 @@ void fn_8027EEB4(char* p) {
 next:
     input = PTR(p, 0xbf0);
     flag = U8(input, 0xb7);
-    if (flag == 0) {
-        inZ = false;
-        inY = inZ;
-        inX = inZ;
-        machineEps = *(f32*)__float_epsilon;
-        eps = machineEps;
-        eps *= lbl_8054035C;
-        neg = -eps;
-        d = F32(p, 0x8) - F32(p, 0x14);
-        if (neg <= d && d <= eps) {
-            inX = true;
-        }
-        if (inX) {
-            inX = false;
-            d = F32(p, 0xc) - F32(p, 0x18);
-            if (neg <= d && d <= eps) {
-                inX = true;
-            }
-            if (inX) {
-                inY = true;
-            }
-        }
-        if (inY) {
-            inY = false;
-            d = F32(p, 0x10) - F32(p, 0x1c);
-            if (neg <= d && d <= eps) {
-                inY = true;
-            }
-            if (inY) {
-                inZ = true;
-            }
-        }
-        if ((u8)inZ && S32(input, 0xa0) == 0 && U8(p, 0x434) == 0) {
-            fn_80251AEC(p, 0);
-            U8(p, 0x3f8) = 0;
-            goto finish;
-        }
+    if (flag == 0 && playerPositionSettled(p) && S32(input, 0xa0) == 0 && U8(p, 0x434) == 0) {
+        fn_80251AEC(p, 0);
+        U8(p, 0x3f8) = 0;
+        goto finish;
     }
     if (flag != 0) {
         if (U8(p, 0x3f8) % 3 == 0) {
