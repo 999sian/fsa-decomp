@@ -643,11 +643,6 @@ struct RuleMenu {
     u8 state;
     u8 battle;
 };
-static inline void* allocateMenuPane() {
-    void* pane = __nw__FUl(0x2c);
-    if (pane) *(char**)pane = lbl_804AF86C;
-    return pane;
-}
 extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->vtable = lbl_804B16A8;
     self->screen = new J2DScreen;
