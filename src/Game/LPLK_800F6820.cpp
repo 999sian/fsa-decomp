@@ -226,11 +226,6 @@ extern "C" void fn_800F6820(char* this_) {
 #pragma opt_propagation reset
 extern "C" void fn_801F02BC(char* this_, void* anim, s32 idx, u8* tbl, s32 frame, s32 a, s32 b, f32 x, f32 y);
 extern const f32 lbl_8053BF3C;
-extern const f32 lbl_8053BF40;
-extern const f32 lbl_8053BF44;
-extern const s32 lbl_8053BF50[];
-extern const s32 lbl_8053BF48_tbl[];
-extern u8 lbl_8049C518[];
 extern u8 lbl_80463710[];
 extern u8 lbl_80463724[];
 // First animation frame of each rupee kind (lbl_8049C518): lying, pulled out of the ground, flying.
