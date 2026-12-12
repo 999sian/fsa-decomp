@@ -763,9 +763,9 @@ inline void countIfLinked(const char* p, s32 i, s32& c) {
     }
 }
 inline s32 countSharingCached(const char* p) {
-    s32 c;
-    s32 i;
     s32 me;
+    s32 i;
+    s32 c;
     c = 0;
     me = S32(p, 4);
     for (i = 0; i < 4; i++) {
