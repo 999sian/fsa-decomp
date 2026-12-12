@@ -3628,7 +3628,9 @@ extern "C" void fn_803B5378(void* this_) {
         m->alpha3[i] = m->screens[m->cur]->search(sIntroPanelTags[0][i])->getAlpha();
     }
     m->y420 = m->screens[m->cur]->search(0x5031616762623032ULL)->getBounds()->i.y;
-    IntroReadAlpha(m, m->alpha, tbl->p2[0], 2);
+    for (i = 0; i < 2; i++) {
+        m->alpha[i] = m->screens[m->cur]->search(sIntroOkTags[0][i])->getAlpha();
+    }
     m->y424 = m->screens[m->cur]->search(0x000050316f6b3032ULL)->getBounds()->i.y;
     *(f32*)(p + 0x428) = m->screens[m->cur]->search(0x0050316167623031ULL)->getBounds()->i.y;
     m->screens[m->cur]->search(0x004e646174613032ULL)->hide();
