@@ -113,7 +113,7 @@ static inline void bph2_drawMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32 s
     rec.b1d = 2; rec.b1c = 1;
 }
 
-static inline void bph2_spinMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32 scale) {
+static inline void bph2_spinMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32& scale) {
     f32 sz, sy, sx, cz, cx, cy;
     sx = sin(lbl_8053E0C8);
     sy = sin(a);
