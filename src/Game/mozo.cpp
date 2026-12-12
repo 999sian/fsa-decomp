@@ -149,10 +149,10 @@ extern "C" void fn_80166EC4(u8* this_) {
             *(s32*)(c + 0x24) = 1;
             *(void**)(this_ + 0x26c) = 0;
         }
-        *(s32*)(this_ + 0x244) = (s32)(mozoRand01() * lbl_8053D808);
+        *(s32*)(this_ + 0x244) = (s32)(mozoRand01() * 5.99f);
         *(s32*)(this_ + 0x248) = 0;
-        *(s32*)(this_ + 0x238) = (s32)(mozoRand01() * lbl_8053D80C) + 0x14;
-        *(s32*)(this_ + 0x23c) = (s32)(mozoRand01() * lbl_8053D810) + 0x64;
+        *(s32*)(this_ + 0x238) = (s32)(mozoRand01() * 20.0f) + 0x14;
+        *(s32*)(this_ + 0x23c) = (s32)(mozoRand01() * 100.0f) + 0x64;
         *(s32*)(this_ + 0x230) = 1;
     }
     /* fall through */
