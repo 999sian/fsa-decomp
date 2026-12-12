@@ -139,7 +139,7 @@ extern "C" void fn_80354FE8(void* this_) {
     *(f32*)(p+0x44)=lbl_80542790;
     *(f32*)(p+0x40)=lbl_80542790;
     *(f32*)(p+0x3c)=lbl_80542790;
-    const char* __restrict velocities=lbl_804722D0;
+    const char* __restrict velocities=(const char*)lbl_804722D0;
     const f32* v=(const f32*)(velocities+index);
     ((JGeometry::TVec2f*)(p+0x3c))->set(*(const f32*)(velocities+index),v[1]);
     *(f32*)(p+0x44)=lbl_80542790;
