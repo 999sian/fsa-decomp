@@ -151,6 +151,7 @@ extern "C" void fn_801CDD58(ItemBase* this_) {
 extern "C" void fn_801CE00C(void) {}
 
 extern "C" f32 __fsels(f32 a, f32 b, f32 c);
+#pragma gen_fsel on
 extern "C" void fn_801CE010(u8* this_, f32* out) {
     s32 idx = *(s32*)(this_ + 0x4);
     u8* mgr = fn_802D6A9C();
@@ -166,8 +167,9 @@ extern "C" void fn_801CE010(u8* this_, f32* out) {
     out[2] = lbl_8053EFC4;
     f32 lim = lbl_8053EFC8 + r[1];
     f32 y = out[1];
-    out[1] = __fsel(lim - y, lim, y);
+    out[1] = lim >= y ? lim : y;
 }
+#pragma gen_fsel off
 extern "C" void fn_801CE0A4(ItemBase* this_) {
     if ((this_->m230 & 7) == 0) {
         this_->m24C++;
