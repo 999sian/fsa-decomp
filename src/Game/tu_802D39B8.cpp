@@ -2177,7 +2177,7 @@ static inline void setRoomFlag6768(unsigned int y, unsigned int x, int index, u3
     roomArrays()->flags6768[y][x][index] = value;
 }
 // Forgets everything that happened in one room of the floor.
-static inline void clearRoomState(int y, int x) {
+static inline void clearRoomState(unsigned int y, unsigned int x) {
     int i;
     for (i = 0; i < 32; i++) {
         setRoomFlag3548(y, x, i, 0);
