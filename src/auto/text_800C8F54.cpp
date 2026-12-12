@@ -352,8 +352,13 @@ public:
 struct J3DCurrentMtx {
     J3DCurrentMtx()
     {
-        mMtxIdxRegA = 0x3CF3CF00;
-        mMtxIdxRegB = 0x00F3CF3C;
+        setCurrentTexMtx(GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY);
+    }
+
+    void setCurrentTexMtx(u8 mtx0, u8 mtx1, u8 mtx2, u8 mtx3, u8 mtx4, u8 mtx5, u8 mtx6, u8 mtx7)
+    {
+        mMtxIdxRegA = (mtx0 << 6) | (mtx1 << 12) | (mtx2 << 18) | (mtx3 << 24);
+        mMtxIdxRegB = mtx4 | (mtx5 << 6) | (mtx6 << 12) | (mtx7 << 18);
     }
 
     u32 mMtxIdxRegA; // _00
@@ -1110,46 +1115,38 @@ extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial*
     u8* data;
     int idx = index;
     if (material == NULL) {
-        material = (J3DMaterial*)operator new(0x4c);
-        if (material != NULL) {
-            *(void**)material = __vt__11J3DMaterial;
-            *(u32*)((u8*)material + 0x40) = 0x3CF3CF00;
-            *(u32*)((u8*)material + 0x44) = 0x00F3CF3C;
-            material->initialize();
-            *(void**)material = __vt__17J3DLockedMaterial;
-            ((J3DLockedMaterial*)material)->initialize();
-        }
+        material = new J3DLockedMaterial;
         void** blk = (void**)operator new(4);
         if (blk != NULL) {
             *blk = __vt__13J3DColorBlock;
             *blk = lbl_8049ABFC;
         }
-            *(void***)((u8*)material + 0x24) = blk;
+        *(void***)((u8*)material + 0x24) = blk;
         void** tex = (void**)operator new(4);
         if (tex != NULL) {
             *tex = __vt__14J3DTexGenBlock;
             *tex = lbl_8049AB90;
         }
-            *(void***)((u8*)material + 0x28) = tex;
+        *(void***)((u8*)material + 0x28) = tex;
         void** tev = (void**)operator new(8);
         if (tev != NULL) {
             *tev = __vt__11J3DTevBlock;
             *tev = lbl_8049AAB4;
             fn_800D36E0(tev);
         }
-            *(void***)((u8*)material + 0x2c) = tev;
+        *(void***)((u8*)material + 0x2c) = tev;
         void** ind = (void**)operator new(4);
         if (ind != NULL) {
             *ind = __vt__11J3DIndBlock;
             *ind = __vt__15J3DIndBlockNull;
         }
-            *(void***)((u8*)material + 0x30) = ind;
+        *(void***)((u8*)material + 0x30) = ind;
         void** pe = (void**)operator new(4);
         if (pe != NULL) {
             *pe = __vt__10J3DPEBlock;
             *pe = lbl_8049AA38;
         }
-            *(void***)((u8*)material + 0x34) = pe;
+        *(void***)((u8*)material + 0x34) = pe;
         const u8* __restrict modes = self->mPEModes;
         *(u16*)((u8*)material + 0x14) = idx;
         *(u32*)((u8*)material + 0x10) = modes[idx];
