@@ -746,10 +746,10 @@ extern "C" void fn_8012C334__4DMTWFv(char* this_) {
         }
     }
     static JGeometry::TVec3<f32> startPos[4] = {
-        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 180.0f, 180.0f + (154.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 60.0f, 180.0f + (154.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(60.0f + *(f32*)(this_ + 0x3f8), 180.0f + (154.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
-        JGeometry::TVec3<f32>(180.0f + *(f32*)(this_ + 0x3f8), 180.0f + (154.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
+        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 48.0f, 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
+        JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3f8) - 16.0f, 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
+        JGeometry::TVec3<f32>(16.0f + *(f32*)(this_ + 0x3f8), 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
+        JGeometry::TVec3<f32>(48.0f + *(f32*)(this_ + 0x3f8), 48.0f + (384.0f + *(f32*)(this_ + 0x3f4)), 0.0f),
     };
     for (i = 0; i < 4; i++) {
         *(JGeometry::TVec3<f32>*)(this_ + 0x3b8 + i * 0xc) = startPos[i];
