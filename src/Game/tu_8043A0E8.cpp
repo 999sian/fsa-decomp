@@ -726,7 +726,8 @@ void Fn8043D644_Obj::fn_8043CEA0() {
     self[0x10b] = 3;
 }
 
-extern "C" void fn_8043CF40__14Fn8043D644_ObjFv(u8* self) {
+void Fn8043D644_Obj::fn_8043CF40() {
+    u8* self = (u8*)this;
     f32 f31;
     f32 f30;
     u8 r;
