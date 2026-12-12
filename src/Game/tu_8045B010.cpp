@@ -110,10 +110,12 @@ extern f32 lbl_80491680[];
 #include "JSystem/JAudio/JAUSoundObject.h"
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
 static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, const f32 half, const f32 width, const f32 one = 1.0f) {
-    return one + (width * random->get_ufloat_1() - half * (one - ((f32*)&__float_epsilon)[0]));
+    f32 epsilon = one - ((f32*)&__float_epsilon)[0];
+    f32 value = width * random->get_ufloat_1();
+    return one + (value - half * epsilon);
 }
+#pragma push
 #pragma opt_common_subs off
-#pragma opt_propagation reset
 extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     u32* param_2 = (u32*)&soundID;
     void* mgr;
