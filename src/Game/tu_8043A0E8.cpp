@@ -895,8 +895,6 @@ extern "C" void fn_8043D5F0(u8* param_1) {
     (*(J2DScreen**)(param_1 + 4))->draw(lbl_80543C88, lbl_80543C88, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
 }
 
-struct Fn8043D644_Obj;
-typedef void (Fn8043D644_Obj::*Fn8043D644_Fn)();
 extern "C" Fn8043D644_Fn lbl_804B18D0[];
 extern "C" void fn_8043D644(Fn8043D644_Obj* self) {
     u8 idx = *(u8*)((u8*)self + 0x10b);
