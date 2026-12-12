@@ -112,10 +112,19 @@ static inline void navi_startEffects(char* p) {
         }
     }
 }
-static inline void navi_assignColors(char* p) {
+static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-            s32 c;
+            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+        }
+    }
+}
+static inline void navi_assignColors(char* p) {
+    s32 c;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
             if (*(u32*)(p + 0x230) & 0x4000) {
                 c = 3;
             } else if (fn_8022F514(i)) {
@@ -553,36 +562,23 @@ extern "C" void fn_8021DC44(char* p) {
 }
 
 extern "C" void fn_8021DFAC(char* p, s32 state) {
-    NaviVec v2;
-    NaviVec v6;
-    NaviVec v1;
     s32 c;
     s32 i;
-    s32 j;
     switch (state) {
     case 0:
         break;
     case 1:
         fn_801F3604(p);
         if (*(u32*)(p + 0x230) & 0x2000) {
-            for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-                    v1 = NaviVec(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-                    for (j = 0; j < 4; j++) {
-                        u16 id = lbl_8046A78C[i][j];
-                        fn_8013CC50(*(s32*)(p + 4), &v1, id, 0, 0, 0, 0, 1, 1.0f);
-                    }
-                    fn_80230FD0(i, 0x20063);
-                }
-            }
+            navi_startEffects(p);
         }
         break;
     case 2:
         if (*(u32*)(p + 0x230) & 0x2000) {
             for (i = 0; i < 4; i++) {
                 if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-                    v2 = NaviVec(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-                    fn_80230498(i, &v2, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+                    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+                    fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
                 }
             }
         }
@@ -664,8 +660,8 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
                         c = fn_801CD354(fn_801D0020(p, p + 0xc, i, 0));
                     }
                     fn_80230BF4(i, c);
-                    v6 = NaviVec(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-                    fn_80230498(i, &v6, c + 0x3c, 0xff, -0x80, -0x80, 1);
+                    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+                    fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
                 }
             }
         }
