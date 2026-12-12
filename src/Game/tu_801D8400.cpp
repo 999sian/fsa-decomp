@@ -403,8 +403,8 @@ static inline s32 t84FindPlayer(char* p) {
 }
 
 static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, s16 ang) {
-    f32 c = JMASCos(ang);
     f32 s = JMASSin(ang);
+    f32 c = JMASCos(ang);
     f32 rx = x * c - y * s;
     f32 ry = x * s + y * c;
     v.set(rx, ry);
