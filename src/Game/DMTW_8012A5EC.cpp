@@ -972,7 +972,7 @@ extern "C" void fn_8012C914(char* this_) {
     initDmtwCamera(a, b-e, b+e);
 }
 #pragma opt_common_subs off
-extern "C" void fn_8012CBE4(void)
+extern "C" void __sinit_DMTW_8012A5EC_cpp(void)
 {
     u8* p = lbl_8049E668;
     JGeometry::TVec3<f32>* base = lbl_804BD790;
