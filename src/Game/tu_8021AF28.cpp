@@ -28,6 +28,17 @@ extern "C" void fn_8021AFB8(void* this_);
 extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
 extern "C" void fn_801EF830(void* obj, void* pos, void* rec, u32 mask, void* tbl, u32 c, u32 d);
 extern u8 lbl_8046A660[];
+static inline void drawShadow(void* obj, DrawRec& rec, u32 hidden, u32 id) {
+    ((u8*)&rec)[0x13] = 200;
+    rec.b1d = 0;
+    if (hidden == 0) {
+        fn_801EF830(*(void**)((char*)obj + 4), (char*)obj + 0xc, &rec, 0x407, lbl_8046A660, id, 0);
+    }
+}
+static inline u32 setDrawLayer(DrawRec& rec, s32 layer, u32 flags) {
+    rec.b1d = layer;
+    return flags;
+}
 extern "C" void fn_8021AF28(void* this_) {
     char* p = (char*)this_;
     *(f32*)(p + 0x10) += lbl_8053FCC8;
