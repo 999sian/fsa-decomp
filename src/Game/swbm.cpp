@@ -167,7 +167,7 @@ extern "C" void fn_8017A4AC(char* this_) {
 }
 
 extern "C" void fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" s16 fn_801F6874(s32 id);
+extern "C" s32 fn_801F6874(s32 id);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
@@ -185,10 +185,10 @@ extern "C" void fn_8017A68C(char* this_) {
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
 
     if (*(s32*)(this_ + 0x25c) == 1) {
-        u32 ang = (s16)fn_801F6874(*(s32*)(this_ + 0x98));
+        s16 ang = fn_801F6874(*(s32*)(this_ + 0x98));
         f32 r = 8.0f;
-        s32 i = 0;
-        for (ang += 0x2000; i < 2; i++) {
+        ang += 0x2000;
+        for (int i = 0; i < 2; i++) {
             TVec3f pos;
             SinCos* sc = &sincosTable___5JMath[(u16)ang >> 5];
             pos.x = *(f32*)(this_ + 0xc);
@@ -274,18 +274,18 @@ extern "C" void fn_8017A68C(char* this_) {
             if (*(s32*)(this_ + 0x248) > 2) *(s32*)(this_ + 0x248) = 0;
         }
     case 2:
-    if (*(s32*)(this_ + 0x240) == 0) {
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-    }
-    if (*(s32*)(this_ + 0x244) == 0) {
-        *(u8*)(this_ + 0x11c) = 0;
-    }
-    if (*(s32*)(this_ + 4) < 8) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
-    }
-    break;
+        if (*(s32*)(this_ + 0x240) == 0) {
+            *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(this_ + 0x40) = 0.0f;
+            *(f32*)(this_ + 0x3c) = 0.0f;
+        }
+        if (*(s32*)(this_ + 0x244) == 0) {
+            *(u8*)(this_ + 0x11c) = 0;
+        }
+        if (*(s32*)(this_ + 4) < 8) {
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        }
+        break;
     }
     if (*(s32*)(this_ + 0x230) == 0) {
         *(s32*)(this_ + 0x254) = lbl_804A10A0[*(s32*)(this_ + 0x98) * 3 + *(s32*)(this_ + 0x248)];
