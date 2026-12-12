@@ -330,19 +330,15 @@ inline f32 t84Random() { return ((JMARandFast*)(lbl_8053AAF8+0xb4))->get_ufloat_
 
 static inline void t84PickTarget(char* p) {
     if (*(u8*)(p + 0x33f) == 3) {
-                                            s32 l[12];
-                  int n = 1;
-          l[0] = 1;
-          l[n++] = 2;
-          l[2] = 5;
-        ++n;
-          l[n++] = 6;
-          l[4] = 9;
-        ++n;
-          l[n++] = 10;
-            if (n > 0) {
-              *(u8*)(p + 0x334) = l[fn_801CD664(n)];
-          } else {
+        s32 l[12];
+        s32 n = 0;
+        for (s32 i = 0; i < 3; i++) {
+            l[n++] = i * 4 + 1;
+            l[n++] = i * 4 + 2;
+        }
+        if (n > 0) {
+            *(u8*)(p + 0x334) = l[fn_801CD664(n)];
+        } else {
               *(u8*)(p + 0x334) = 0;
           }
     } else {
@@ -646,7 +642,7 @@ extern "C" void fn_801D85B0(char* p) {
         } else {
             t84PickTarget(p);
             bool turn = false;
-            bool left = false;
+            bool left = turn;
             f32 tx = ((JGeometry::TVec2<f32>*)(p + 0x2d4))[*(u8*)(p + 0x334)].x;
             f32 x = *(f32*)(p + 0xc);
             if (x < tx || (x == tx && (*(u32*)(p + 0x230) & 0x2000))) {
