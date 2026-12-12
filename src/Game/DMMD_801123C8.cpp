@@ -490,7 +490,7 @@ extern u8 lbl_8049D710[];
 extern "C" void fn_801133C0(u8* this_) {
     fn_8010DF98(this_);
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0x1f;
-    fn_801D2608(this_ + 0x260, lbl_8049D710, 0xc);
+    fn_801D2608(this_ + 0x260, sAnims, 0xc);
     fn_801D22DC(this_ + 0x260, 5, 2, 0);
     fn_801D1F14(this_ + 0x260, lbl_8053C628);
 }
