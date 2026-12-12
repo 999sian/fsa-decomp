@@ -810,6 +810,15 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
     return param_1;
 }
 
+// The results screen (total.blo).
+class TotalScreen {
+public:
+    TotalScreen();
+    virtual ~TotalScreen();
+
+    u8 mData[0x80];
+};
+
 typedef void* (*FsaFind)(void*, u32, u32, u32);
 typedef void (*FsaSet1)(void*, void*);
 typedef void (*FsaSet2)(void*, void*, void*);
