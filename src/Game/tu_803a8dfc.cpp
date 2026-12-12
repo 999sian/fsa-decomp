@@ -2493,40 +2493,9 @@ static inline f32 IntroPanelY(Menu_Intro* p, const f32 offset) {
     return p->y420 - 40.0f + offset;
 }
 
-static inline void IntroSlidePanels(Menu_Intro* p, const s32 elapsed, const s32 duration, const s32 distance) {
-    f32 offset = (f32)distance * ((f32)(elapsed * elapsed) / (f32)(duration * duration));
-    for (s32 i = 0; i < p->count; i++) {
-        f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-        p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + offset);
-    }
-}
-
-static inline void IntroMoveUp(Menu_Intro* p, J2DPane* pane, f32 x, f32 offset) {
-    pane->move(x, p->y420 - 40.0f + offset);
-}
-
-static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
-    if (p->cur < 2) {
-        for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(factor * ((u8*)p)[alphaOffset + k]));
-        }
-    }
-}
-
-extern const f32 lbl_80543428;
-static inline void IntroSlideIn(Menu_Intro* p, const u64* tags, f32 offset) {
-    f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
-    p->screens[p->cur]->search(tags[2])->move(x, p->y420 - 40.0f + offset);
-}
-
 static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, const f32& offset) {
     f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
     p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
-}
-
-static inline f32 IntroPaneX(Menu_Intro* p, const u64& tag) {
-    const f32 x = p->screens[p->cur]->search(tag)->getBounds()->i.x;
-    return x;
 }
 
 extern TagPair lbl_804762D0[];
@@ -2890,19 +2859,18 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
             p->m4c1 = 3;
         }
     } else {
-        f32 x;
-        f32 value;
         if (t >= start1) {
-            x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
+            f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
-            value = 1.0f - (f32)(p->timer - start1) / (f32)a;
-            IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, value);
+            f32 fade = 1.0f - (f32)(p->timer - start1) / (f32)a;
+            IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, fade);
         } else if (t >= start1b) {
-            x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
+            f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
+                f32 x;
                 f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
@@ -2916,8 +2884,7 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    value = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(value, p->y420 + off);
+                    IntroSlideOut(p, sIntroPanelTags[i], off);
                 }
             }
         }
