@@ -276,14 +276,6 @@ static inline bool tu801D3320_isInCurrentRoom(char* this_, u32 i) {
     return tu801D3320_isPointInRoom(this_, i, *(s32*)(this_ + 0x4));
 }
 
-static inline s32 tu801D3320_getPointRoom(char* this_, u32 i) {
-    return fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
-}
-
-static inline bool tu801D3320_isInRoom(char* this_, u32 i, s32 room) {
-    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
-}
-
 static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
     u8 best = 0;
     f32 bestD = -1.0f;
