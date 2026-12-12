@@ -1029,7 +1029,7 @@ GXSetNumTexGens(2);
 GXSetNumTevStages(2);
 }
 for(i=0;i<16;i++) {
-GXInitTlutObj(&tlut[i],*(u8**)((u8*)base+0x18)+i*0x20,(GXTlutFmt)2,16);
+GXInitTlutObj(&tlut[i],base->m_palettes+i*0x20,(GXTlutFmt)2,16);
 GXLoadTlut(&tlut[i],lbl_80471020[i]);
 }
 for(int n=0;n<16;n++) counts[n]=0;
@@ -1039,7 +1039,7 @@ int index=countRow*16+countCol;
 u16 tile=((u8*)a)[index*2]|((u8*)a)[index*2+1]<<8;
 if(tile) {
 for(int dy=0;dy<2;dy++) { for(int dx=0;dx<2;dx++) {
-u16 t=((u16**)base)[9][tile*4+dy*2+dx];
+u16 t=base->m_tileParts[tile*4+dy*2+dx];
 counts[(t>>12)&15]++;
 } }
 }
@@ -1047,7 +1047,7 @@ counts[(t>>12)&15]++;
 }
 for(i=0;i<16;i++) {
 if(counts[i]>0) {
-GXInitTexObjCI(&texObj,*(void**)((u8*)base+4),128,512,(GXCITexFmt)8,(GXTexWrapMode)0,(GXTexWrapMode)0,0,lbl_80471020[i]);
+GXInitTexObjCI(&texObj,base->m_image,128,512,(GXCITexFmt)8,(GXTexWrapMode)0,(GXTexWrapMode)0,0,lbl_80471020[i]);
 GXLoadTexObj(&texObj,(GXTexMapID)0);
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,counts[i]*4);
 f32 oz=origin[2];
@@ -1059,7 +1059,7 @@ u16 tile=((u8*)a)[(row*16+col)*2]|((u8*)a)[(row*16+col)*2+1]<<8;
 if(tile) {
 for(y=0;y<2;y++) {
 for(x=0;x<2;x++) {
-u16 t=((u16**)base)[9][tile*4+y*2+x];
+u16 t=base->m_tileParts[tile*4+y*2+x];
 if(((t>>12)&15)==i) {
 int px=(col*2+x)*8;
 int py=(row*2+y)*8;
@@ -1067,18 +1067,11 @@ f32 vx=(f32)px;
 f32 vy=(f32)py;
 vx+=ox;
 vy+=oy;
-f32 v,u2,v2;
-f32 halfPixel=0.501f;
-f32 unit=0.0078125f;
-f32 rawU=(f32)(int)(t&15);
-v=(f32)(int)((t>>4)&63);
-rawU=8.0f*rawU+halfPixel;
-v=8.0f*v+halfPixel;
-f32 u=rawU;
-u*=unit;
-v*=0.001953125f;
-f32 su=__fmadds((f32)px,unit,0.0f);
-f32 sv=__fmadds((f32)py,unit,0.0f);
+f32 u,v,u2,v2;
+u=(8.0f*(f32)(int)(t&15)+0.501f)/128.0f;
+v=(8.0f*(f32)(int)((t>>4)&63)+0.501f)/512.0f;
+f32 su=__fmadds((f32)px,0.0078125f,0.0f);
+f32 sv=__fmadds((f32)py,0.0078125f,0.0f);
 f32 eu=0.0625f+su;
 f32 ev=0.0625f+sv;
 if(t&0x400) {u2=u;u=6.98f/128.0f+u;} else u2=u+6.98f/128.0f;
