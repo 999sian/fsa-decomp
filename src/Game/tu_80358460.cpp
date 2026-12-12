@@ -121,6 +121,22 @@ static inline void spawnGridCounter803597EC(u8* self, u16 idx, s32 state, s32& k
         vec.x += lbl_80542870;
     }
 }
+static inline void spawnGridForState(u8* self, s32 state, s32& k) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    u16 idx = lbl_80542868[state];
+    *(s32*)(self + 0x258) = state;
+    for (k = 0; k < 6; ++k) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
 static inline bool areOpposed(u8 a, u8 b) {
     return (s8)a * (s8)b < 0;
 }
@@ -705,8 +721,11 @@ extern "C" u8 fn_80235448(s32 i);
 extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     u8* self;
     u8* q;
+    u16 idx;
     s32 flags;
     s32 i;
+    s32 a;
+    s32 b;
     s16 vel;
     s16 ang;
     f32 cv[3];
@@ -738,9 +757,9 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
         fn_801F317C(self, box);
         ang = *(s16*)(self + 0x230);
         py = *(f32*)(self + 0x10);
-        f32 csd = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].second);
-        box[1] = csd * (box[1] - py) + py;
-        box[3] = csd * (box[3] - py) + py;
+        f32 cs = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
+        box[1] = (box[1] - py) * __fabsf(cs) + py;
+        box[3] = (box[3] - py) * __fabsf(cs) + py;
         s32 hit;
         if (fn_8023AAF8(i, box, *(s32*)(self + 4), (Vec8035A860*)v8)) {
             d = py - v8[1];
@@ -757,8 +776,9 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     }
     if (flags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
+            idx = lbl_80542868[1];
             *(s32*)(self + 0x254) = 30;
-            spawnGridCounter803597EC(self, lbl_80542868[1], 1, flags);
+            spawnGridCounter803597EC(self, idx, 1, flags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -766,18 +786,18 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
             *(s16*)(self + 0x238) = -0x200;
         }
     }
-    applyRotationCounter803597EC(self, i);
-    for (i = 0; i < 4; i++) {
-        if ((s8)self[0x24a + i] != 0) {
-            for (flags = 0; flags < 4; flags++) {
-                u8 t;
-                if (!fn_8022F514((void*)flags) && (s8)self[0x24a + flags] == 0 && (s8)(t = self[0x246 + flags]) != 0 &&
-                    (s8)self[0x24a + i] * (s8)t < 0) {
-                    cv[0] = lbl_8054286C;
-                    cv[1] = lbl_8054286C;
-                    cv[2] = lbl_80542898;
-                    fn_802314D8(flags, cv);
-                }
+    applyRotationCounter803597EC(self, a);
+    for (a = 0; a < 4; a++) {
+        if ((s8)self[0x24a + a] != 0) {
+            for (b = 0; b < 4; b++) {
+                if (fn_8022F514((void*)b)) continue;
+                if ((s8)self[0x24a + b] != 0) continue;
+                if ((s8)self[0x246 + b] == 0) continue;
+                if (!areOpposed(self[0x24a + a], self[0x246 + b])) continue;
+                cv[0] = lbl_8054286C;
+                cv[1] = lbl_8054286C;
+                cv[2] = lbl_80542898;
+                fn_802314D8(b, cv);
             }
         }
     }
@@ -877,7 +897,10 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             p[0x246 + i] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);
-            scaleBoxY(box, py, __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))));
+            f32 top = box[1] - py;
+            f32 bottom = box[3] - py;
+            box[1] = top * __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))) + py;
+            box[3] = bottom * __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))) + py;
             if (fn_8023AAF8(i, box, *(s32*)(p + 4), (Vec8035A860*)tmp)) {
                 dy = py - tmp[1];
                 if (p[0x24e] != 0 && lbl_8054286C == dy) dy = lbl_8054287C;
@@ -901,15 +924,13 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     for (s32 m = 0; m < 4; m++) {
         if ((s8)p[0x24a + m] != 0) {
             for (s32 n = 0; n < 4; n++) {
-                if (fn_8022F514((void*)n)) continue;
-                if ((s8)p[0x24a + n] != 0) continue;
-                u8 t = p[0x246 + n];
-                if ((s8)t == 0) continue;
-                if ((s8)p[0x24a + m] * (s8)t >= 0) continue;
-                cv[0] = lbl_8054286C;
-                cv[1] = lbl_8054286C;
-                cv[2] = lbl_80542898;
-                fn_802314D8(n, cv);
+                u8 t;
+                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && isOpposite(p[0x24a + m], t)) {
+                    cv[0] = lbl_8054286C;
+                    cv[1] = lbl_8054286C;
+                    cv[2] = lbl_80542898;
+                    fn_802314D8(n, cv);
+                }
             }
         }
     }
@@ -923,7 +944,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        spawnGridState(p, lbl_80542868[1], 1);
+        setPanelTiles(p, 1);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
     old = *(s16*)(p + 0x230);
