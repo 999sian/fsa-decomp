@@ -193,7 +193,7 @@ extern "C" void fn_8016A7DC(void* self, void* obj, const Vec* offset, s32 idx, u
         }
     }
     u8* q = *(u8**)(lbl_8053AB10 + 0x24);
-    f32 z = 10.0f * (f32)(idx << 10);
+    f32 z = 1.5f * (f32)(idx << 10);
     JGeometry::TVec3<f32> v;
     if (flagA) {
         f32 a = -*(f32*)(q + 0x10);
