@@ -2149,112 +2149,89 @@ extern "C" void fn_80299FB0(char* self) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_8029A494(char* self) {
-    s32 mode;
     s32 room;
-    void* h;
-    char* row;
-    char* col;
-    char* base;
-    s32 j;
-    u8 ok;
-    f32 lenSq;
-    JGeometry::TVec3f* vel;
-    JGeometry::TBox2f zone;
+    void* handle;
+    s32 mode;
+    u8 found;
+    s32 i;
+    JGeometry::TBox2f area;
     JGeometry::TVec3f v;
     JGeometry::TBox2f box;
     JGeometry::TVec3f grid;
-    JGeometry::TVec3f pos;
+    JGeometry::TVec3f gridBase;
 
-    vel = (JGeometry::TVec3f*)(self + 0x250);
-    lenSq = JMathInlineVEC::PSVECSquareMag(vel);
-    if (lenSq <= lbl_805406A8 * FLT_EPSILON) {
-        if (*(u8*)(self + 0x2c0) == 1) {
-            *(u8*)(self + 0x2c0) = 0;
-            return;
+    if (!(JMathInlineVEC::PSVECSquareMag((JGeometry::TVec3f*)(self + 0x250)) <= 32.0f * FLT_EPSILON)) {
+        return;
+    }
+    if (*(u8*)(self + 0x2c0) == 1) {
+        *(u8*)(self + 0x2c0) = 0;
+        return;
+    }
+    if (*(u8*)(self + 0x2b4) == 0) {
+        return;
+    }
+    mode = -1;
+    if (*(u8*)(self + 0x2b9) == 0) {
+        mode = HouseContactMode(self, room);
+        if (mode == -1) {
+            mode = PushDirFromContact(self, box);
         }
-        if (*(u8*)(self + 0x2b4) == 0) {
-            return;
+    }
+    if (mode != 2) {
+        return;
+    }
+    room = *(s32*)(self + 4);
+    char* manager = (char*)fn_802D6A9C();
+    area = *(JGeometry::TBox2f*)(room < 8 ? manager + 0xcc : manager + 0xdc);
+    found = 1;
+    v = *(JGeometry::TVec3f*)(self + 0xc);
+    area.i.x -= lbl_80540670;
+    area.i.y -= lbl_80540670;
+    area.f.x += lbl_80540670;
+    area.f.y += lbl_80540670;
+    v.x += *(f32*)(self + 0x60);
+    v.x += 8.0f;
+    v.y += *(f32*)(self + 0x6c);
+    v.y += 8.0f;
+    v.z = 0.0f;
+    for (i = 0; i < 6; i++) {
+        if (!fn_802A1554(lbl_8053AC98, &v) || HouseHitsRect(self, &v, room, handle) == 1) {
+            found = 0;
+            break;
         }
-        mode = -1;
-        if (*(u8*)(self + 0x2b9) == 0) {
-            mode = HouseContactMode(self, room);
-            if (mode == -1) {
-                box.i.x = *(f32*)(self + 0x80);
-                box.i.y = *(f32*)(self + 0x84);
-                box.f.x = *(f32*)(self + 0x88);
-                box.f.y = *(f32*)(self + 0x8c);
-                box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-                mode = HouseBoxMode(self, box);
-            }
+        if (!HouseInsideBounds(area.i.x, area.i.y, area.f.x, area.f.y, v)) {
+            found = 0;
+            break;
         }
-        if (mode != 2) {
-            return;
-        }
-        room = *(s32*)(self + 4);
-        base = (char*)fn_802D6A9C();
-        const u32* zoneSrc = (const u32*)(room < 8 ? base + 0xcc : base + 0xdc);
-        ((u32*)&zone)[0] = zoneSrc[0];
-        ((u32*)&zone)[1] = zoneSrc[1];
-        ((u32*)&zone)[2] = zoneSrc[2];
-        ((u32*)&zone)[3] = zoneSrc[3];
-        u8 flag = 1;
-        s32 i = 0;
-        f32 y0, x1, step;
-        zone.i.x -= lbl_80540670;
-        y0 = zone.i.y - lbl_80540670;
-        x1 = zone.f.x + lbl_80540670;
-        const f32 y1 = zone.f.y + lbl_80540670;
-        zone.i.y = y0;
-        zone.f.x = x1;
-        zone.f.y = y1;
-        step = 16.0f;
-        v = *(JGeometry::TVec3f*)(self + 0xc);
-        v.x += *(f32*)(self + 0x60);
-        v.x += 8.0f;
-        v.y += *(f32*)(self + 0x6c);
-        v.y += 8.0f;
-        v.z = 0.0f;
-        for (; i < 6; i++) {
-            if (!fn_802A1554(lbl_8053AC98, &v) || HouseHitsRect(self, &v, room, h) == 1) {
-                flag = 0;
-                break;
-            }
-            ok = HouseInsideBounds(zone.i.x, y0, x1, y1, v);
-            if (!ok) {
-                flag = 0;
-                break;
-            }
-            v.x += step;
-        }
-        if (!fn_802957CC(self, 2)) {
-            flag = 0;
-        }
-        if (flag != 1) {
-            return;
-        }
-        if (mode == 2) {
-            fn_80238E08(*(void**)(self + 0x198));
-            *(f32*)(self + 0x40) = 0.32f;
-            *(u8*)(self + 0x2b8) = 1;
-        }
-            fn_801F0E34(self, 0x30004, 0);
-            *(f32*)(self + 0x254) = 16.0f;
-            *(s32*)(self + 0x248) = i = 0;
-            if (*(u8*)(self + 0x24c) != 0) {
-                return;
-            }
-            *(u8*)(self + 0x24c) = 1;
-        pos = *(JGeometry::TVec3f*)(self + 0xc);
-        pos.x += *(f32*)(self + 0x60);
-        pos.x += 8.0f;
-        pos.y += *(f32*)(self + 0x64);
-        pos.y += 8.0f;
-        pos.z = 0.0f;
-        grid = pos;
+        v.x += 16.0f;
+    }
+    if (!fn_802957CC(self, 2)) {
+        found = 0;
+    }
+    if (found != 1) {
+        return;
+    }
+    if (mode == 2) {
+        fn_80238E08(*(void**)(self + 0x198));
+        *(f32*)(self + 0x40) = 0.32f;
+        *(u8*)(self + 0x2b8) = 1;
+    }
+    fn_801F0E34(self, 0x30004, 0);
+    *(f32*)(self + 0x254) = 16.0f;
+    *(s32*)(self + 0x248) = i = 0;
+    if (*(u8*)(self + 0x24c) == 0) {
+        *(u8*)(self + 0x24c) = 1;
+        gridBase = *(JGeometry::TVec3f*)(self + 0xc);
+        gridBase.x += *(f32*)(self + 0x60);
+        gridBase.x += 8.0f;
+        gridBase.y += *(f32*)(self + 0x64);
+        gridBase.y += 8.0f;
+        gridBase.z = 0.0f;
+        grid = gridBase;
         for (; i < 6; i++, self += 0xc) {
-            grid.y = pos.y;
-            for (j = 0, col = self; j < 6; j++, col += 2) {
-                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)(col + 0x3b0));
+            grid.y = gridBase.y;
+            for (room = 0, handle = self; room < 6; room++, handle = (char*)handle + 2) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)((char*)handle + 0x3b0));
                 fn_802A381C(lbl_8053AC98, &grid, 1, 0);
                 grid.y += 16.0f;
             }
