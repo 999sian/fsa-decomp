@@ -201,8 +201,12 @@ extern "C" s32 fn_8023DE58(s32 idx);
 // Whether the CI4 texture, centered on the origin, is opaque at a point.
 #pragma opt_propagation off
 #pragma opt_common_subs off
-static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
+static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y, bool centered = true) {
     u8 hit = 0;
+    if (centered) {
+        x += image->mSizeX / 2;
+        y += image->mSizeY / 2;
+    }
     if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
         switch (image->mTextureFormat) {
         case 8:
@@ -240,29 +244,26 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
     u8* p = (u8*)a;
     s32 i;
     s32 room = *(s32*)(p + 0x4);
-    Vec d;
-    f32 len;
-
     s32 actualRoom = fn_8023DE58(arg);
     if (actualRoom != room) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
+        JGeometry::TVec3<f32> d;
         fn_8022E088(arg, i, &d);
-        JMathInlineVEC::PSVECSubtract(&d, (Vec*)(p + 0xc), &d);
+        d -= *(JGeometry::TVec3<f32>*)(p + 0xc);
         d.z = 0.0f;
         f32 angle = JMath::atanTable_.atan2_(d.y, d.x);
         angle *= 10430.378f;
-        s32 ang = (s32)angle - *(s16*)(p + 0x238);
+        s32 ang = (s32)angle;
+        ang -= *(s16*)(p + 0x238);
         const f32 squareX = d.x * d.x;
         const f32 squareY = d.y * d.y;
-        len = JGeometry::TUtilf::sqrt(squareX + squareY);
+        f32 len = JGeometry::TUtilf::sqrt(squareX + squareY);
         d.z = 0.0f;
         const f32* trig = (const f32*)&JMath::sincosTable_.mTable[(u16)ang >> 5];
-        const f32 cosine = trig[1];
-        const f32 sine = trig[0];
-        d.x = len * cosine;
-        d.y = len * sine;
+        d.x = len * trig[1];
+        d.y = len * trig[0];
         u8 inside = 0;
         f32 minX = *(f32*)(p + 0x60);
         f32 minY = *(f32*)(p + 0x64);
@@ -272,10 +273,11 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
             inside = 1;
         }
         if (inside) {
-            u8 hit = textureHit(*(ResTIMG**)(p + 0x23c), (s32)d.x, (s32)d.y);
+            const ResTIMG* image = *(ResTIMG**)(p + 0x23c);
+            u8 hit = textureHit(*(ResTIMG**)(p + 0x23c), (s32)d.x + image->mSizeX / 2, (s32)d.y + image->mSizeY / 2);
             if (hit) {
-            fn_8022DF48(arg);
-            return 1;
+                fn_8022DF48(arg);
+                return 1;
             }
         }
     }
