@@ -3495,21 +3495,21 @@ static const u8 sPrevArrowsAll[8][3] = {
 static const u8 sNextArrows[8][2] = {{3, 3}, {0, 0}, {1, 1}, {0, 3}, {1, 2}, {0, 1}, {0, 0}, {1, 0}};
 static const u8 sPrevArrows[8][2] = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {3, 0}, {2, 3}, {2, 2}, {3, 2}};
 
-static inline Pane408* menuPairPane(T5B10* self, const u64 (*names)[2], u32 index) {
-    return self->scr->search(names[index][0]);
-}
+// The menu's part of the debug tuning values at lbl_8050DB0C.
+struct MenuTuning {
+	u8 pad0[0x274];
+	s16 arrowOffset[4][2]; // 0x274
+};
 
 #pragma opt_lifetimes off
 extern "C" void fn_804054B8(T5B10* self) {
-	Tbl8048C1F8* t = &lbl_8048C1F8;
 	if (!self->scr->search(0x4E646174613130ULL)->f0b0) {
 		((J2DPane*)self->scr->search(0x4E646174613130ULL))->show();
 		self->scr->search(0x4E646174613130ULL)->v10(self->f394, self->f398);
 		self->f424 = 0;
-		u64* e = (u64*)((u8*)t + 0x420);
-		for (int i = 0; i < 4; i++, e += 2) {
-			((J2DPane*)self->scr->search(e[0]))->hide();
-			((J2DPane*)self->scr->search(e[1]))->hide();
+		for (int i = 0; i < 4; i++) {
+			((J2DPane*)self->scr->search(sArrowNames[i][0]))->hide();
+			((J2DPane*)self->scr->search(sArrowNames[i][1]))->hide();
 		}
 		s32 n = 0;
 		for (int j = 0; j < 4; j++) {
@@ -3517,53 +3517,48 @@ extern "C" void fn_804054B8(T5B10* self) {
 		}
 		if (n > 1) {
 			if (fn_804045F8(self, self->f340)) {
-				if (((u32)self->f340 <= 5 || (u32)self->f340 == 6) && !(self->f38c & (1 << (self->f340 * 4 + 1)))) {
+				if (((u32)self->f340 <= 5 || self->f340 == 6) && !(self->f38c & (1 << (self->f340 * 4 + 1)))) {
 					if (self->f34c == 0) {
-						((J2DPane*)self->scr->search(t->names[lbl_80543880[self->f340]][0]))->show();
+						((J2DPane*)self->scr->search(sArrowNames[lbl_80543880[self->f340]][0]))->show();
 					}
 					if (self->f34c == 2) {
-						((J2DPane*)self->scr->search(t->names[lbl_80543888[self->f340]][0]))->show();
+						((J2DPane*)self->scr->search(sArrowNames[lbl_80543888[self->f340]][0]))->show();
 					}
-
-                } else {
-                    if (self->f34c < n - 1) {
-                        ((J2DPane*)self->scr->search(t->names[((u8*)t)[0x714 + self->f340 * 3 + self->f34c]][0]))->show();
-                    }
-                    if (self->f34c > 0) {
-                        ((J2DPane*)self->scr->search(t->names[((u8*)t)[0x72c + self->f340 * 3 + self->f34c - 1]][0]))->show();
-                    }
-                }
-            } else {
-                if (n == 4) n = 3;
-                if (self->f34c < n - 1) {
-                    ((J2DPane*)self->scr->search(t->names[t->next[self->f340][self->f34c]][0]))->show();
-                }
-                if (self->f34c > 0) {
-                    ((J2DPane*)self->scr->search(t->names[t->prev[self->f340][self->f34c - 1]][0]))->show();
-                }
+				} else {
+					if (self->f34c < n - 1) {
+						((J2DPane*)self->scr->search(sArrowNames[sNextArrowsAll[self->f340][self->f34c]][0]))->show();
+					}
+					if (self->f34c > 0) {
+						((J2DPane*)self->scr->search(sArrowNames[sPrevArrowsAll[self->f340][self->f34c - 1]][0]))->show();
+					}
+				}
+			} else {
+				if (n == 4) n = 3;
+				if (self->f34c < n - 1) {
+					((J2DPane*)self->scr->search(sArrowNames[sNextArrows[self->f340][self->f34c]][0]))->show();
+				}
+				if (self->f34c > 0) {
+					((J2DPane*)self->scr->search(sArrowNames[sPrevArrows[self->f340][self->f34c - 1]][0]))->show();
+				}
 			}
 		}
 	}
 	self->f424++;
 	if (self->f424 >= 15) {
 		self->f424 = 0;
-		u64* e = (u64*)((u8*)t + 0x420);
-		for (int i = 0; i < 4; i++, e += 2) {
-			if (self->scr->search(e[0])->f0b0) {
-				((J2DPane*)self->scr->search(e[0]))->hide();
-				((J2DPane*)self->scr->search(e[1]))->show();
-			} else if (self->scr->search(e[1])->f0b0) {
-				((J2DPane*)self->scr->search(e[0]))->show();
-				((J2DPane*)self->scr->search(e[1]))->hide();
+		for (int i = 0; i < 4; i++) {
+			if (self->scr->search(sArrowNames[i][0])->f0b0) {
+				((J2DPane*)self->scr->search(sArrowNames[i][0]))->hide();
+				((J2DPane*)self->scr->search(sArrowNames[i][1]))->show();
+			} else if (self->scr->search(sArrowNames[i][1])->f0b0) {
+				((J2DPane*)self->scr->search(sArrowNames[i][0]))->show();
+				((J2DPane*)self->scr->search(sArrowNames[i][1]))->hide();
 			}
 		}
 	}
-	u64* e = (u64*)((u8*)t + 0x420);
-	s16* q = (s16*)lbl_8050DB0C;
-	u8* p = (u8*)self;
-	for (int i = 0; i < 4; i++, p += 8, e += 2, q += 2) {
-		self->scr->search(e[0])->v10(*(f32*)(p + 0x3bc) + (f32)q[0x274/2], *(f32*)(p + 0x3dc) + (f32)q[0x276/2]);
-		self->scr->search(e[1])->v10(*(f32*)(p + 0x3c0) + (f32)q[0x274/2], *(f32*)(p + 0x3e0) + (f32)q[0x276/2]);
+	for (int i = 0; i < 4; i++) {
+		self->scr->search(sArrowNames[i][0])->v10(self->pos[i].a + (f32)((s16*)(lbl_8050DB0C + 0x274))[i * 2], self->ypos[i].a + (f32)((s16*)(lbl_8050DB0C + 0x276))[i * 2]);
+		self->scr->search(sArrowNames[i][1])->v10(self->pos[i].b + (f32)((s16*)(lbl_8050DB0C + 0x274))[i * 2], self->ypos[i].b + (f32)((s16*)(lbl_8050DB0C + 0x276))[i * 2]);
 	}
 }
 #pragma opt_lifetimes reset
@@ -3636,8 +3631,7 @@ extern "C" void fn_80405D00(u8* self, s32 param) {
 		}
 	}
 }
-#pragma opt_propagation reset
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_80405FC0(u8* self) {
 	f32 pos[3];
 	f32 p2[3];
@@ -3645,11 +3639,7 @@ extern "C" void fn_80405FC0(u8* self) {
 	u8* tbl = (u8*)&lbl_8048C1F8;
 	s32 work = JUTVideo::getManager()->getFbWidth();
 	f32 x1 = *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
-	f32 x2 = *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL));
-	f32 delta = x2 - x1;
-	f32 half = lbl_805438C8;
-	f32 scaled = half * delta;
-	f32 span = lbl_805438C4 * scaled / (f32)work;
+	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)work;
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693033ULL));
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
 
@@ -3700,7 +3690,8 @@ extern "C" void fn_80405FC0(u8* self) {
 				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, 0xe8, &rec, 1.0f, 1.0f);
 			}
 		} else if (st == 0x2) {
-			work = Tbl8048C1F8::frame(((Tbl8048C1F8*)tbl)->waitFrames, (*(s32*)(self + 0x358) / 5) % 4);
+			const s32* frames = (const s32*)(tbl + 0xa14);
+			work = frames[(*(s32*)(self + 0x358) / 5) % 4];
 			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
 			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, work, &rec, 1.0f, 1.0f);
 		} else if (st == 0x4) {
@@ -3711,15 +3702,15 @@ extern "C" void fn_80405FC0(u8* self) {
 			if (*(s32*)(self + 0x358) >= 0x1e) {
 				*(s32*)(self + 0x358) = 0;
 			}
-			work = *(s32*)(self + 0x360) + Tbl8048C1F8::frame(((Tbl8048C1F8*)tbl)->cursorFrames, *(s32*)(self + 0x358));
+			const s32* frames = (const s32*)(tbl + 0x99c);
+			work = *(s32*)(self + 0x360) + frames[*(s32*)(self + 0x358)];
 			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
 			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, work, &rec, 1.0f, 1.0f);
 		}
 		q += 4;
 	}
 }
-#pragma opt_propagation off
-#pragma opt_lifetimes off
+#pragma opt_propagation reset
 extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     Tbl8048C1F8* tbl = &lbl_8048C1F8;
     DrawRec rec;
