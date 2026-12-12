@@ -1143,14 +1143,6 @@ static inline f32 warpSqrt80331(const f32 x) {
     return x * y;
 }
 
-static inline void enemySqrt(f32& x) {
-    if (x <= 0.0f) {
-        return;
-    }
-    f32 y = __frsqrte(x);
-    y = 0.5f * y * (3.0f - x * (y * y));
-    x *= y;
-}
 static inline f32 enemyDistance(const f32* a, const f32* b) {
     f32 dx = a[0] - b[0];
     f32 dy = a[1] - b[1];
