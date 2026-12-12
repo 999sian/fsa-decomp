@@ -66,85 +66,77 @@ static inline void SetNumber(fn_804461D0_Self* self, int i, int min, int sec, in
     ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 21]))->changeTexture(anm, 0);
     ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 22]))->changeTexture(anm, 0);
 }
-#pragma opt_propagation off
-#pragma opt_lifetimes on
+#pragma opt_propagation on
 extern "C" void fn_804455E0(fn_804461D0_Self* self) {
-    void** ptr = (void**)self;
-    const u64* row;
-    int s;
-    int d;
-    int sTens;
-    int dTens;
+    int sec;
+    int num;
+    u32 secTex;
+    u32 numTex;
     int i;
-    const ResTIMG* anm;
-    row = lbl_8048FC08;
-    for (i = 0; i < 4; i++, ptr++, row += 24) {
+    for (i = 0; i < 4; i++) {
         if (i < 2) {
-            fn_80402E08(ptr[2], lbl_80543D88, fn_8043D514(lbl_8053AED0));
-            fn_80402E08(ptr[6], lbl_80543D88, fn_8043D514(lbl_8053AED0));
-            fn_80402E08(ptr[10], lbl_80543D88, fn_8043D514(lbl_8053AED0));
+            fn_80402E08(self->a[i], lbl_80543D88, fn_8043D514(lbl_8053AED0));
+            fn_80402E08(self->b[i], lbl_80543D88, fn_8043D514(lbl_8053AED0));
+            fn_80402E08(self->c[i], lbl_80543D88, fn_8043D514(lbl_8053AED0));
         } else {
-            fn_80402E08(ptr[2], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
-            fn_80402E08(ptr[6], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
-            fn_80402E08(ptr[10], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
+            fn_80402E08(self->a[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
+            fn_80402E08(self->b[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
+            fn_80402E08(self->c[i], lbl_80543D88, fn_8043D57C(lbl_8053AED0));
         }
         if (self->g & (u8)(1 << i)) {
-            if (((u8*)self->screen->search(row[23]))[0xb0] == 0) {
-                self->screen->search(row[8])->show();
-                self->screen->search(row[23])->show();
+            if (!self->screen->search(lbl_8048FC08[i * 24 + 23])->isVisible()) {
+                self->screen->search(lbl_8048FC08[i * 24 + 8])->show();
+                self->screen->search(lbl_8048FC08[i * 24 + 23])->show();
             }
         } else {
-            if (((u8*)self->screen->search(row[23]))[0xb0] != 0) {
-                self->screen->search(row[8])->hide();
-                self->screen->search(row[23])->hide();
+            if (self->screen->search(lbl_8048FC08[i * 24 + 23])->isVisible()) {
+                self->screen->search(lbl_8048FC08[i * 24 + 8])->hide();
+                self->screen->search(lbl_8048FC08[i * 24 + 23])->hide();
             }
         }
-        if (((u8*)self->screen->search(row[23]))[0xb0] != 0) {
+        if (self->screen->search(lbl_8048FC08[i * 24 + 23])->isVisible()) {
             if (self->d[i] >= 100) {
                 self->d[i] = 99;
             }
-            int e = self->e[i];
-            d = self->d[i];
-            s = e % 60;
-            sTens = s / 10;
-            dTens = d / 10;
-            anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1B78[e / 60]);
-            ((J2DPicture*)self->screen->search(row[13]))->changeTexture(anm, 0);
-            ((J2DPicture*)self->screen->search(row[14]))->changeTexture(anm, 0);
-            anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1B78[sTens]);
-            ((J2DPicture*)self->screen->search(row[15]))->changeTexture(anm, 0);
-            ((J2DPicture*)self->screen->search(row[16]))->changeTexture(anm, 0);
-            anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1B78[s % 10]);
-            ((J2DPicture*)self->screen->search(row[17]))->changeTexture(anm, 0);
-            ((J2DPicture*)self->screen->search(row[18]))->changeTexture(anm, 0);
-            anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1B78[dTens]);
-            ((J2DPicture*)self->screen->search(row[19]))->changeTexture(anm, 0);
-            ((J2DPicture*)self->screen->search(row[20]))->changeTexture(anm, 0);
-            anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1B78[d % 10]);
-            ((J2DPicture*)self->screen->search(row[21]))->changeTexture(anm, 0);
-            ((J2DPicture*)self->screen->search(row[22]))->changeTexture(anm, 0);
+            secTex = self->e[i] % 60 / 10;
+            sec = self->e[i] % 60;
+            numTex = self->d[i] / 10;
+            num = self->d[i];
+            const ResTIMG* anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[self->e[i] / 60]);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 13]))->changeTexture(anm, 0);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 14]))->changeTexture(anm, 0);
+            secTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[secTex]);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 15]))->changeTexture((const ResTIMG*)secTex, 0);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 16]))->changeTexture((const ResTIMG*)secTex, 0);
+            secTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[sec % 10]);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 17]))->changeTexture((const ResTIMG*)secTex, 0);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 18]))->changeTexture((const ResTIMG*)secTex, 0);
+            numTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[numTex]);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 19]))->changeTexture((const ResTIMG*)numTex, 0);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 20]))->changeTexture((const ResTIMG*)numTex, 0);
+            numTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[num % 10]);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 21]))->changeTexture((const ResTIMG*)numTex, 0);
+            ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 22]))->changeTexture((const ResTIMG*)numTex, 0);
         }
         if (self->g & (u8)(1 << (i + 4))) {
-            if (((u8*)self->screen->search(row[1]))[0xb0] == 0) {
-                self->screen->search(row[1])->show();
+            if (!self->screen->search(lbl_8048FC08[i * 24 + 1])->isVisible()) {
+                self->screen->search(lbl_8048FC08[i * 24 + 1])->show();
             }
         } else {
-            if (((u8*)self->screen->search(row[1]))[0xb0] != 0) {
-                self->screen->search(row[1])->hide();
+            if (self->screen->search(lbl_8048FC08[i * 24 + 1])->isVisible()) {
+                self->screen->search(lbl_8048FC08[i * 24 + 1])->hide();
             }
         }
-        if (((u8*)self->screen->search(row[1]))[0xb0] != 0) {
-            u8 f = self->f[i];
-            if (f >= 1 && f <= 4) {
-                anm = (const ResTIMG*)fn_804030C4(0x54494D47, lbl_804B1BA0[f - 1]);
-                ((J2DPicture*)self->screen->search(row[0]))->changeTexture(anm, 0);
-                ((J2DPicture*)self->screen->search(row[1]))->changeTexture(anm, 0);
+        if (self->screen->search(lbl_8048FC08[i * 24 + 1])->isVisible()) {
+            if (self->f[i] >= 1 && self->f[i] <= 4) {
+                numTex = (u32)fn_804030C4('TIMG', lbl_804B1BA0[self->f[i] - 1]);
+                ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 0]))->changeTexture((const ResTIMG*)numTex, 0);
+                ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 1]))->changeTexture((const ResTIMG*)numTex, 0);
             }
         }
     }
     self->g = 0;
 }
-#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 extern "C" void fn_80445CDC(void* self_) {
     u8* self = (u8*)self_;
