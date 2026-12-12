@@ -169,6 +169,11 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
         }
     }
 }
+// Scale a box's vertical extent around a centre line.
+static inline void scaleBoxY(f32* box, f32 y, f32 scale) {
+    box[1] = (box[1] - y) * scale + y;
+    box[3] = (box[3] - y) * scale + y;
+}
 static inline void probeContactsCounter80358F98(u8* self, s32& i, f32* box, f32* v8) {
     f32 d;
     f32 py;
@@ -645,18 +650,12 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     u8* q;
     s32 flags;
     s32 i;
-    s32 a;
-    s32 b;
     s16 vel;
     s16 ang;
-    f32 cs;
     f32 cv[3];
     f32 box[4];
     f32 d;
     f32 py;
-    u16 idx;
-    s32 k;
-    s32 j;
     f32 v8[2];
 
     self = object;
@@ -683,8 +682,8 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
         ang = *(s16*)(self + 0x230);
         py = *(f32*)(self + 0x10);
         f32 csd = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].second);
-        box[1] = (box[1] - py) * csd + py;
-        box[3] = (box[3] - py) * csd + py;
+        box[1] = csd * (box[1] - py) + py;
+        box[3] = csd * (box[3] - py) + py;
         s32 hit;
         if (fn_8023AAF8(i, box, *(s32*)(self + 4), (Vec8035A860*)v8)) {
             d = py - v8[1];
@@ -711,15 +710,16 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
         }
     }
     applyRotationCounter803597EC(self, i);
-    for (a = 0; a < 4; a++) {
-        if ((s8)self[0x24a + a] != 0) {
-            for (b = 0; b < 4; b++) {
-                if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)self[0x246 + b] != 0 &&
-                    (s8)self[0x24a + a] * (s8)self[0x246 + b] < 0) {
+    for (i = 0; i < 4; i++) {
+        if ((s8)self[0x24a + i] != 0) {
+            for (flags = 0; flags < 4; flags++) {
+                u8 t;
+                if (!fn_8022F514((void*)flags) && (s8)self[0x24a + flags] == 0 && (s8)(t = self[0x246 + flags]) != 0 &&
+                    (s8)self[0x24a + i] * (s8)t < 0) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
-                    fn_802314D8(b, cv);
+                    fn_802314D8(flags, cv);
                 }
             }
         }
