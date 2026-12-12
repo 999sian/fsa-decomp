@@ -97,32 +97,6 @@ static inline void dgt2DrawAtK(void* this_, s32 idx, DrawRec* rec, s8 kind, cons
     fn_801F06F0(this_, lbl_804674F0, idx, rec, -1, a, b);
 }
 
-static inline void dgt2Rot(f32 (*m)[4], f32 th) {
-    f32 cZ, sZ, sT, sA, cT, cA;
-    sA = sin(lbl_8053E1D8);
-    sT = sin(th);
-    sZ = sin(lbl_8053E1D8);
-    cA = cos(lbl_8053E1D8);
-    cT = cos(th);
-    cZ = cos(lbl_8053E1D8);
-    f32 sacz, sasz, cacz, casz, sast;
-    sast = sA * sT;
-    casz = cA * sZ;
-    cacz = cA * cZ;
-    sasz = sA * sZ;
-    sacz = sA * cZ;
-    const f32 s = lbl_8053E1DC;
-    m[0][0] = s * (cT * cZ);
-    m[1][0] = s * (cT * sZ);
-    m[2][0] = s * -sT;
-    m[0][1] = s * (sast * cZ - casz);
-    m[1][1] = s * (sast * sZ + cacz);
-    m[2][1] = s * (sA * cT);
-    m[0][2] = s * (cacz * sT + sasz);
-    m[1][2] = s * (casz * sT - sacz);
-    m[2][2] = s * (cA * cT);
-}
-
 static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {
     f32 cxcz;
     f32 scale;
