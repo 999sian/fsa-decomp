@@ -2241,7 +2241,7 @@ extern u8 lbl_8053AD04[4];
 extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
 extern u16 lbl_8053AD14[4];
-static inline void tu80301_clearConnected(s32 i) { lbl_8053AD04[i] = 0; }
+static inline void tu80301_clearConnected(int i) { lbl_8053AD04[i] = 0; }
 // Empties player i's message queue.
 static inline void tu80301_clearQueue(s32 i) {
     int j;
@@ -2252,14 +2252,9 @@ static inline void tu80301_clearQueue(s32 i) {
     }
 }
 extern "C" s32 fn_8030905C(s32 self) {
-    int j;
     *(void**)self = lbl_804AA8B8;
     for (s32 i = 0; i < 4; i++) {
-        lbl_80504A28[i] = lbl_80504A18[i] = j = 0;
-        clearMessageEntries((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
-        for (j = 0; j < 0x2000; j++) {
-            ((u32*)(lbl_804DBC18 + i * 0x8000))[j] = 0xCDCDCDCD;
-        }
+        tu80301_clearQueue(i);
         lbl_8053AD00[i] = 0;
         ((u32*)lbl_80506D48)[i] = 0;
         ((u32*)lbl_80506D58)[i] = 5;
@@ -2298,16 +2293,16 @@ extern "C" s32 fn_8030905C(s32 self) {
         lbl_80506DA8[i * 4 + 3] = 0;
         lbl_80506DB8[i * 4 + 3] = 0;
         lbl_80506DC8[i * 4 + 3] = 0;
-        for (j = 0; j < 128; j++) {
-            ((u16*)(lbl_805071E8 + i * 0x100))[j] = 0;
+        for (int k = 0; k < 128; k++) {
+            ((u16*)(lbl_805071E8 + i * 0x100))[k] = 0;
         }
         lbl_8053AD0C[i] = 0;
         lbl_8053AD14[i] = 0;
+        tu80301_clearConnected(i);
         lbl_8053AD1C[i] = 0;
         lbl_8053AD20[i] = 0;
         lbl_8053AD24[i] = 0;
         lbl_8053AD28[i] = 0;
-        lbl_8053AD04[i] = 0;
     }
     lbl_8053AD08 = 0;
     return self;
