@@ -53,6 +53,14 @@ extern "C" void* lbl_8053AD30;
 extern "C" u8 lbl_8053ACD4[4];
 extern "C" u32 fn_8030AAF4(s32);
 extern "C" u8 fn_8030A308(void*, u32);
+/* Keeps the reset flags in the memory region that survives OSResetSystem. */
+static inline void saveResetData() {
+    int i;
+    for (i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
     if (lbl_80529DEC[0x21f] == 0) {
@@ -169,8 +177,9 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
         }
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_strength_reduction off
 extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
+    int i;
     __PADDisableRecalibration(0);
     JUTXfb::getManager()->clearIndex();
     fn_8008D8E4();
@@ -196,17 +205,15 @@ extern "C" void fn_802B1BE0(s32 param_1, int reset, u32 code, u8 forceMenu) {
     }
     LCDisable();
     lbl_80529DEC[0x21b] = 0xa5;
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 8; j++) {
-            ((u8*)0x80700000)[i * 8 + j] = lbl_80529DEC[0x216 + i * 8 + j];
-        }
+    for (i = 0; i < 32; ++i) {
+        ((u8*)0x80700000)[i] = (lbl_80529DEC + 0x216)[i];
     }
     OSResetSystem(reset, code, forceMenu);
     do {
         VIWaitForRetrace();
     } while (true);
 }
-
+#pragma opt_strength_reduction reset
 extern "C" u32 fn_802B1D60(void) {
     u32 v = lbl_80529DEC[0x222];
     if (v > 3) {
