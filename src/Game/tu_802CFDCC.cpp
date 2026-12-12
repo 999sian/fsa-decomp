@@ -112,10 +112,10 @@ extern "C" void fn_80158B5C(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size
 static inline void drawShadowCF(s32 room, JGeometry::TVec3f* pos, f32 size, u8 alpha = 0x80) {
     fn_80158B5C(lbl_8053AB10->mFxMgr, room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
-static inline void drawSobCF(s32 room, JGeometry::TVec3f* pos, s32 spriteId, SobDrawParams* drawParams) {
+static inline void drawSobCF(s32 room, const JGeometry::TVec3f& pos, s32 spriteId, SobDrawParams* drawParams) {
     if (room < 8) {
         u32 sobRes = lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046E040);
-        fn_802F86CC(lbl_8053AB10->mSobRenderer, pos, sobRes, spriteId, lbl_80540E80, lbl_80540E80, drawParams);
+        fn_802F86CC(lbl_8053AB10->mSobRenderer, (Vec*)&pos, sobRes, spriteId, lbl_80540E80, lbl_80540E80, drawParams);
     }
 }
 extern "C" void* fn_801F856C();
