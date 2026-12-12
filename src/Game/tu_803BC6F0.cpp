@@ -2887,6 +2887,39 @@ extern "C" void fn_803C5808(u8* p) {
     }
 }
 #pragma opt_loop_invariants reset
+// Slides the two option rows out, the second one `step` frames after the first.
+static inline void hideOptionRows(u8* p, u8* base, s32 start, s32 dur, s32 step) {
+    for (s32 i = 0; i < 2; i++) {
+        if (*(s16*)(p + 0xd8) > start + i * step) {
+            s32 j;
+            u8* kq;
+            fn_80402940(*(void**)(p + i * 4 + 0x24), dur, lbl_8054349C, lbl_80543458, 0);
+            fn_80402628(*(void**)(p + i * 4 + 0x24), dur, 0, (*(u8**)(p + i * 4 + 0x24))[0x28]);
+            switch (i) {
+            case 0:
+                for (j = 0, kq = base + 0x7f8; j < 4; j++, kq += 8) {
+                    fn_804023D0(*(void**)(p + i * 4 + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
+                }
+                break;
+            case 1:
+                for (j = 0, kq = base + 0x7d8; j < 4; j++, kq += 8) {
+                    fn_804023D0(*(void**)(p + i * 4 + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
+                }
+                break;
+            case 2:
+                for (j = 0, kq = base + 0x7b8; j < 4; j++, kq += 8) {
+                    fn_804023D0(*(void**)(p + i * 4 + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
+                }
+                break;
+            case 3:
+                for (j = 0, kq = base + 0x798; j < 4; j++, kq += 8) {
+                    fn_804023D0(*(void**)(p + i * 4 + 0x24), keyObj(*(void**)(p + 8), *(u64*)kq), p[0x19f + j]);
+                }
+                break;
+            }
+        }
+    }
+}
 extern "C" void fn_803C61C4(u8* p) {
     s16 sVar;
     s32 E;
