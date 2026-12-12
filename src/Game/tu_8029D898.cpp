@@ -198,6 +198,41 @@ static inline void SetTileAt(u32 room, s32 idx, u16 value) {
     }
 }
 
+// Tile maps are 2x2 screens of 16x16 tiles: stepping off a screen's edge lands on the next one.
+static inline s32 NextTileColumn(s32 tile) {
+    tile++;
+    if ((tile & 0xf) == 0) {
+        tile += 0xf0;
+    }
+    return tile;
+}
+
+static inline s32 NextTileRow(s32 tile) {
+    s32 next = tile + 0x10;
+    if ((tile & 0x100) != (next & 0x100)) {
+        next = tile + 0x110;
+    }
+    return next;
+}
+
+static inline void PutTile(u32 room, s32 tile, u16 value) {
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+}
+
+// Puts a 4x4 block of tiles with its top left corner at `tile`.
+static inline void PutTileBlock(u32 room, s32 tile, const u16* values) {
+    for (s32 i = 0; i < 4; i++) {
+        s32 column = tile;
+        for (s32 j = 0; j < 4; j++) {
+            PutTile(room, column, values[j]);
+            column = NextTileColumn(column);
+        }
+        tile = NextTileRow(tile);
+        values += 4;
+    }
+}
+
 extern "C" void fn_8029D898(void* a, s32 b) {
     s32 v = *(s32*)((char*)fn_802D6A9C() + 0x34);
     fn_802D7970(fn_802D6A9C(), b);
