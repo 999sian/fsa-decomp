@@ -221,18 +221,25 @@ static inline void PutTile(u32 room, s32 tile, u16 value) {
 }
 
 // Puts a 4x4 block of tiles with its top left corner at `tile`.
-static inline void PutTileBlock(u32 room, s32 tile, const u16* values) {
+static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
+    const u16* row = values;
+    s32 rowTile = tile;
     for (s32 i = 0; i < 4; i++) {
-        s32 column = tile;
-        const u16* value = values;
+        const u16* value = row;
+        s32 column = rowTile;
         for (s32 j = 0; j < 4; j++) {
             PutTile(room, column, *value);
             column = NextTileColumn(column);
             value++;
         }
-        tile = NextTileRow(tile);
-        values += 4;
+        rowTile = NextTileRow(rowTile);
+        row += 4;
     }
+}
+
+// Tile of a point of the map, moved by the block's corner offset.
+static inline s32 BlockTileAt(s32 x, s32 y) {
+    return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
 }
 
 extern "C" void fn_8029D898(void* a, s32 b) {
