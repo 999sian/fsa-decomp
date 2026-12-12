@@ -1400,7 +1400,7 @@ extern "C" void fn_80298978(void* p) {
     }
 }
 #pragma opt_common_subs off
-extern "C" void fn_80298C18(void* p) {
+extern "C" void fn_80298C18_(void* p) {
     char* self = (char*)p;
     const JGeometry::TVec3f* step;
     s32 i;
