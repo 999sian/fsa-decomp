@@ -799,11 +799,8 @@ extern "C" void fn_80423804(u8* this_, u32 idx) {
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 extern "C" void fn_80423DF0(u8* this_, s32 i) {
-    const u64* tagsB;
-    const u64* tagsA;
     u8* pane;
     u8 flag;
-    const u8* tbl = lbl_8048E1B8;
     s32 idx = -1;
     flag = ((HudBitFlag*)(this_ + 0x259))->check(1 << i);
     if (!flag && !fn_80230188(i)) {
@@ -811,16 +808,12 @@ extern "C" void fn_80423DF0(u8* this_, s32 i) {
         flag = fn_8023BE0C();
         if (flag && !(lbl_8053AED0[0x255] & (u8)(1 << i))) {
             ((HudBitFlag*)(this_ + 0x259))->set(1 << i);
-            tagsA = (const u64*)(tbl + 0xe28);
-            tagsA += i;
-            pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+            pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[i]);
             pane[0xb0] = 1;
         }
     } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (lbl_8053AED0[0x255] & (u8)(1 << i)) || fn_80230188(i)) {
         ((HudBitFlag*)(this_ + 0x259))->clear(1 << i);
-        tagsA = (const u64*)(tbl + 0xe28);
-        tagsA += i;
-        pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+        pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudMarkTags[i]);
         pane[0xb0] = 0;
     }
 
@@ -864,40 +857,28 @@ extern "C" void fn_80423DF0(u8* this_, s32 i) {
 
     if (idx != ((s32*)(this_ + 0x148))[i] || (lbl_8053AED0[0x255] & (u8)(1 << i))) {
         ((s32*)(this_ + 0x148))[i] = idx;
-        tagsA = (const u64*)(tbl + 0x6e8);
-        tagsB = (const u64*)(tbl + 0x868);
-        tagsA += i * 12;
-        tagsB += i * 12;
         for (s32 j = 0; j < 12; j++) {
             if (j == idx) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[i][j]);
                 pane[0xb0] = 1;
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[i][j]);
                 pane[0xb0] = 1;
             } else {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags0[i][j]);
                 pane[0xb0] = 0;
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudDigitTags1[i][j]);
                 pane[0xb0] = 0;
             }
-            tagsB++;
-            tagsA++;
         }
         if (fn_8023725C(i) == 2) {
-            tagsB = (const u64*)(tbl + 0x688);
-            tagsB += i * 3;
             for (s32 j = 0; j < 3; j++) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]);
                 pane[0xb0] = 1;
-                tagsB++;
             }
         } else {
-            tagsB = (const u64*)(tbl + 0x688);
-            tagsB += i * 3;
             for (s32 j = 0; j < 3; j++) {
-                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(hudItemTags[i][j]);
                 pane[0xb0] = 0;
-                tagsB++;
             }
         }
     }
