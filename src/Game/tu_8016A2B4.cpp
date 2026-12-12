@@ -23,6 +23,23 @@ struct ActorVObj8016B0B0 {
     virtual void v07();
 };
 
+// Object owned by each particle slot (+0x158); only its deleting destructor is called here.
+struct SlotObj8016EE84 {
+    u32 unk_0x0;
+    u32 unk_0x4;
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual ~SlotObj8016EE84();
+};
+
 #pragma auto_inline off
 
 extern u8* lbl_8053AAF8;
