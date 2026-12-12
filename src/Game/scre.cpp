@@ -192,8 +192,14 @@ extern "C" void fn_80391F58(void* this_) {
 
 #pragma dont_inline reset
 
-static inline void screScoreRGBA(int n, const JGeometry::TVec3f pos, u8 r, u8 g, u8 b, u8 a) {
-    screRupyInner(n, pos, JUtility::TColor(r, g, b, a));
+static inline void screScore(int n, const JGeometry::TVec3f pos, const JUtility::TColor& color) {
+    screRupyInner(n, pos, color);
+}
+static inline void screScorePlayer(int n, const JGeometry::TVec3f pos, s32 player, f32 alpha) {
+    u8 b = lbl_80543178[player];
+    u8 r = lbl_80543170[player];
+    u8 g = lbl_80543174[player];
+    screRupyInner(n, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
 }
 static inline u8 scoreRed(s32 player) { return lbl_80543170[player]; }
 static inline u8 scoreGreen(s32 player) { return lbl_80543174[player]; }
