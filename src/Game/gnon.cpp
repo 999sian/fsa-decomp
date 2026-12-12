@@ -392,29 +392,28 @@ struct GnonDrawTables {
     const char* names2[59];
     f32 offsets[16][2];
 };
-static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, f32 scaleX, f32 scaleY) {
-    f32 ss;
-    f32 cz;
-    f32 cs;
-    f32 cc;
-    f32 sx, sy, sz, cy, cx;
+static inline f32 gnonHalf(f32 size) { return 0.5f * size; }
+static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
+    f32 cy, cx, sz, sx, sy, cz;
     sx = sin(rx);
     sy = sin(ry);
     sz = sin(rz);
     cx = cos(rx);
     cy = cos(ry);
     cz = cos(rz);
-    ss = sx * sy;
-    cs = cx * sz;
-    cc = cx * cz;
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
     m[0][0] = scaleX * (cy * cz);
     m[1][0] = scaleX * (cy * sz);
     m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (ss * cz - cs);
-    m[1][1] = scaleY * (ss * sz + cc);
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
     m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleY * (cc * sy + sx * sz);
-    m[1][2] = scaleY * (cs * sy - sx * cz);
+    m[0][2] = scaleY * (cxcz * sy + sxsz);
+    m[1][2] = scaleY * (cxsz * sy - sxcz);
     m[2][2] = scaleY * (cx * cy);
 }
 static inline void gnonSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
@@ -431,7 +430,9 @@ static inline void gnonSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
 extern "C" void fn_80192090(char* this_) {
     DrawRec rec;
     f32 m[3][4];
-    m[0][3] = m[1][3] = m[2][3] = 0.0f;
+    m[0][3] = lbl_8053E278;
+    m[1][3] = lbl_8053E278;
+    m[2][3] = lbl_8053E278;
     if (*(u32*)(this_ + 0x90) == 0x1f) {
         return;
     }
@@ -442,8 +443,10 @@ extern "C" void fn_80192090(char* this_) {
         if (*(u32*)(this_ + 0x90) == 0x1e) {
             rec.b1f = 0;
             rec.b1d = 5;
-            m[0][3] = m[1][3] = m[2][3] = 0.0f;
-            gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f, 1.4f, 1.4f);
+            m[0][3] = lbl_8053E278;
+            m[1][3] = lbl_8053E278;
+            m[2][3] = lbl_8053E278;
+            gnonSetRotScale(m, lbl_8053E278, (u16*)(this_ + 0x2b4), lbl_8053E278, 1.4f, 1.4f);
             const ResTIMG* tex = fn_804032E8('GANO', sYariMawashi01);
             rec.w18 = m;
             ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
@@ -463,11 +466,13 @@ extern "C" void fn_80192090(char* this_) {
         const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
         fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture shadow(tex, 0);
-        f32 offX = 0.5f * -(f32)shadow.getWidth();
-        f32 offY = 0.5f * -(f32)shadow.getHeight();
+        f32 offX = -(f32)shadow.getWidth() / 2.0f;
+        f32 offY = -(f32)shadow.getHeight() / 2.0f;
         if (*(s32*)(this_ + 0x28c) == 5) {
-            m[0][3] = m[1][3] = m[2][3] = 0.0f;
-            gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f, 1.4f, 1.4f);
+            m[0][3] = lbl_8053E278;
+            m[1][3] = lbl_8053E278;
+            m[2][3] = lbl_8053E278;
+            gnonSetRotScale(m, lbl_8053E278, (u16*)(this_ + 0x2b4), lbl_8053E278, 1.4f, 1.4f);
             tex = fn_804032E8('GANO', sYariMawashi01);
         } else {
             gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
@@ -480,8 +485,8 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -1;
         JUTTexture body(tex, 0);
-        offX += 0.5f * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
-        offY += 0.5f * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
+        offX += (f32)body.getWidth() / 2.0f + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+        offY += (f32)body.getHeight() / 2.0f + sYariOffset[*(s32*)(this_ + 0x28c)][1];
         *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
         *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
@@ -513,11 +518,13 @@ extern "C" void fn_80192090(char* this_) {
     const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
     fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture head(tex, 0);
-    f32 offX = 0.5f * -(f32)head.getWidth();
-    f32 offY = 0.5f * -(f32)head.getHeight();
+    f32 offX = -(f32)head.getWidth() / 2.0f;
+    f32 offY = -(f32)head.getHeight() / 2.0f;
     if (*(s32*)(this_ + 0x28c) == 5) {
-        m[0][3] = m[1][3] = m[2][3] = 0.0f;
-        gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f,
+        m[0][3] = lbl_8053E278;
+        m[1][3] = lbl_8053E278;
+        m[2][3] = lbl_8053E278;
+        gnonSetRotScale(m, lbl_8053E278, (u16*)(this_ + 0x2b4), lbl_8053E278,
                         1.4f * *(f32*)(this_ + 0x2d0), 1.4f * *(f32*)(this_ + 0x2d4));
         tex = fn_804032E8('GANO', sYariMawashi01);
     } else {
@@ -525,12 +532,12 @@ extern "C" void fn_80192090(char* this_) {
         tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
     }
     rec.w18 = m;
-    rec.w30 = -1;
     rec.b1d = 5;
     ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
+    rec.w30 = -1;
     JUTTexture body(tex, 0);
-    offX += 0.5f * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
-    offY += 0.5f * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
+    offX += (f32)body.getWidth() / 2.0f + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+    offY += (f32)body.getHeight() / 2.0f + sYariOffset[*(s32*)(this_ + 0x28c)][1];
     *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
