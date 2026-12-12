@@ -239,10 +239,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
     JGeometry::TVec3f pos;
     GoalBox box;
     u8 num;
-    s32 i;
-    s32 next;
-    s32 j;
     u8* actor;
+    s32 i;
+    s32 j;
+    s32 next;
 
     switch (this_->mState) {
     case 0:
