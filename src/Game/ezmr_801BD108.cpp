@@ -120,11 +120,12 @@ struct EzmrActor {
 };
 
 // The turning speed, reversed while the switch is on.
+static inline bool ezmrSwitchOn(s32 sw) {
+    return sw != 0 && fn_802D800C(fn_802D6A9C(), sw);
+}
 static inline s16 ezmrTurnSpeed(EzmrActor* self) {
-    s16 speed;
-    s32 sw = self->mSwitch;
-    speed = self->mSpeed;
-    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+    s16 speed = self->mSpeed;
+    if (ezmrSwitchOn(self->mSwitch)) {
         speed = -speed;
     }
     return speed;
@@ -133,8 +134,6 @@ static inline s16 ezmrTurnSpeed(EzmrActor* self) {
 #pragma opt_propagation off
 extern "C" void fn_801BD348(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
-    s32 sw;
-    s16 v;
     fn_801D0ED0(this_);
     if (!((*(u32*)(this_ + 0x90) >> 17) & 1)) {
         fn_801D0E58(this_);
@@ -191,20 +190,16 @@ extern "C" void fn_801BD348(u8* this_) {
     *(f32*)(this_ + 0x8c) = -1.0f;
     *(u32*)(this_ + 0xb0) = 0;
     *(s32*)(this_ + 0x98) = 2;
-    sw = self->mSwitch;
-    v = self->mSpeed;
-    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
-        v = -v;
-    }
-    if (v < 0) {
+    if (ezmrTurnSpeed(self) < 0) {
         self->mBallAngle = self->mAngle - 0x4000;
     } else {
         self->mBallAngle = self->mAngle + 0x4000;
     }
     f32 cosine = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].second;
     f32 dx = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
-    dx *= lbl_8053EC70;
-    f32 dy = cosine * lbl_8053EC70;
+    f32 scale = 16.0f;
+    dx *= scale;
+    f32 dy = cosine * scale;
     JGeometry::TVec3<f32> pos = self->mPos;
     pos.x += (f32)self->mGap * dx;
     pos.y += (f32)self->mGap * dy;
