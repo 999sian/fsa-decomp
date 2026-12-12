@@ -3097,6 +3097,7 @@ static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, 
     strcat(out, line);
 }
 extern "C" void fn_80230E1C(s32, s32);
+static inline bool hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
 
 #pragma optimization_level 3
 extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 fb) {
@@ -3104,7 +3105,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     s32 shift;
     char* p;
     Inf1* inf = &lbl_8053AD78->p8->inf;
-    char* str = (char*)inf + (inf->size + inf->entries[idx].offset + 8);
+    char* str = (char*)inf + inf->size + inf->entries[idx].offset + 8;
     s32 num = val;
     s32 pos = 0;
     s32 col = 1;
@@ -3116,16 +3117,15 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char padbuf[16];
     char line[100];
     char c;
-    lbl_8053AD78->f5c = width;
-    lbl_8053AD78->f64 = width;
-    lbl_8053AD78->f60 = width;
-    lbl_8053AD78->f68 = width;
+    for (s32 i = 0; i < 2; i++) {
+        (&lbl_8053AD78->f5c)[i] = lbl_805430C8;
+        (&lbl_8053AD78->f64)[i] = lbl_805430C8;
+    }
     out[0] = 0;
     while ((c = (p = str + pos)[0]) != 0) {
         if (c == '\n') {
-            char* dst = line + len;
-            dst[0] = c;
-            dst[1] = 0;
+            line[len] = c;
+            line[len + 1] = 0;
             finishMessageLine(out, line, col, width, fa, fb, padbuf);
             width = lbl_805430C8;
             len = 0;
@@ -3188,8 +3188,8 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
             pos++;
             if (msgFont()->isLeadByte(code)) {
                 line[len++] = str[pos];
-                c = str[pos++];
-                code = (code << 8) | (u8)c;
+                code <<= 8;
+                code |= (u8)str[pos++];
             }
             JUTFont::TWidth tw;
             msgFont()->getWidthEntry(code, &tw);
