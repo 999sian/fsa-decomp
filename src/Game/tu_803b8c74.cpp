@@ -327,8 +327,6 @@ public:
 	}
 	~SaveDataMgr();
 
-	static SaveDataMgr sInstance;
-
 	/* 0x0000 */ void* mVtable;
 	/* 0x0004 */ s32 m04;
 	/* 0x0008 */ s32 m08;
