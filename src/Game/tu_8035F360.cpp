@@ -368,7 +368,7 @@ static inline void releaseEffects(u8* p) {
     *(u8*)(p + 0x11c) = 0;
 }
 
-extern "C" void fn_8036003C(u8* p) {
+extern "C" void state0__4EOWLFv(u8* p) {
     s32 oldState = *(s32*)(p + 0x274);
     *(s32*)(p + 0x248) = *(s32*)(p + 0x244);
     if (*(s32*)(p + 0x270) == 0) {
