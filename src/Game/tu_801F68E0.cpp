@@ -1213,11 +1213,10 @@ extern "C" void fn_801F6A4C(void* pool) {
 	JGeometry::TBox2<f32> bb;
 	JGeometry::TBox2<f32> bx;
 	for (i = 0; i <= self->mPendingCount; i++) {
-		const s32 handle = self->mPending[i];
-		if (handle == -1) {
+		if (!isActorId(self->mPending[i])) {
 			break;
 		}
-		a = findActorById(handle);
+		a = findActorById(self->mPending[i]);
 		if (a == NULL || a[0x11c] == 0) {
 			continue;
 		}
