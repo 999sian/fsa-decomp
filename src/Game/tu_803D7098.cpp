@@ -152,6 +152,34 @@ extern "C" f32* getBounds__7J2DPaneFv(void*);
 extern "C" const u64 lbl_80477180[][16];
 extern "C" const u64 lbl_80477408[];
 
+// lbl_80476F80: the tags of the stage select screen's panes.
+static const u64 sStageTags[4][16] = {
+    { 'P1ka01', 'P1ka02', 'P1ka03', 'P1ka04', 'P1ka05', 'P1ka06', 'P1ka07', 'P1ka08',
+      'P1ka09', 'P1ka10', 'P1ka11', 'P1ka12', 'P1ka13', 'P1ka14', 'P1ka15', 'P1ka16' },
+    { 'P2ka01', 'P2ka02', 'P2ka03', 'P2ka04', 'P2ka05', 'P2ka06', 'P2ka07', 'P2ka08',
+      'P2ka09', 'P2ka10', 'P2ka11', 'P2ka12', 'P2ka13', 'P2ka14', 'P2ka15', 'P2ka16' },
+    { 'P3ka01', 'P3ka02', 'P3ka03', 'P3ka04', 'P3ka05', 'P3ka06', 'P3ka07', 'P3ka08',
+      'P3ka09', 'P3ka10', 'P3ka11', 'P3ka12', 'P3ka13', 'P3ka14', 'P3ka15', 'P3ka16' },
+    { 'P4ka01', 'P4ka02', 'P4ka03', 'P4ka04', 'P4ka05', 'P4ka06', 'P4ka07', 'P4ka08',
+      'P4ka09', 'P4ka10', 'P4ka11', 'P4ka12', 'P4ka13', 'P4ka14', 'P4ka15', 'P4ka16' },
+};
+static const u64 sStageShadowTags[4][16] = {
+    { 'P1kak01', 'P1kak02', 'P1kak03', 'P1kak04', 'P1kak05', 'P1kak06', 'P1kak07', 'P1kak08',
+      'P1kak09', 'P1kak10', 'P1kak11', 'P1kak12', 'P1kak13', 'P1kak14', 'P1kak15', 'P1kak16' },
+    { 'P2kak01', 'P2kak02', 'P2kak03', 'P2kak04', 'P2kak05', 'P2kak06', 'P2kak07', 'P2kak08',
+      'P2kak09', 'P2kak10', 'P2kak11', 'P2kak12', 'P2kak13', 'P2kak14', 'P2kak15', 'P2kak16' },
+    { 'P3kak01', 'P3kak02', 'P3kak03', 'P3kak04', 'P3kak05', 'P3kak06', 'P3kak07', 'P3kak08',
+      'P3kak09', 'P3kak10', 'P3kak11', 'P3kak12', 'P3kak13', 'P3kak14', 'P3kak15', 'P3kak16' },
+    { 'P4kak01', 'P4kak02', 'P4kak03', 'P4kak04', 'P4kak05', 'P4kak06', 'P4kak07', 'P4kak08',
+      'P4kak09', 'P4kak10', 'P4kak11', 'P4kak12', 'P4kak13', 'P4kak14', 'P4kak15', 'P4kak16' },
+};
+static const u64 sPlayerCursorTags[4] = { 'Pbcur01', 'Pbcur02', 'Pbcur03', 'Pbcur04' };
+static const u64 sPlayerBlackTags[3] = { 'Pblk01', 'Pblk02', 'Pblk03' };
+static const u64 sPlayerDataTags[3] = { 'Ndata002', 'Ndata003', 'Ndata004' };
+static const u64 sPlayerNameTags[3] = { 'P2P02', 'P3P02', 'P4P02' };
+static const u64 sPlayerIconTags[4] = { 'Pp1i03', 'Pp2i03', 'Pp3i03', 'Pp4i03' };
+static const u64 sPlayerRowTags[4] = { 'Ndata11', 'Ndata12', 'Ndata13', 'Ndata14' };
+
 struct FsaVtJ2D {
     virtual void v2(void);
     virtual void v3(void);
