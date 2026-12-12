@@ -27,12 +27,6 @@ struct Tu803397C0Game {
     u8 pad[0xb4];
     Tu803397C0Random rnd;
 };
-static inline f32 randFrom_80339820(Tu803397C0Game* game, u32 multiplier) {
-    union { f32 f; u32 u; } value;
-    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
-    value.u = (game->rnd.seed >> 9) | 0x3f800000;
-    return value.f - lbl_805420EC;
-}
 static inline f32 rand_80339820() {
     u32 multiplier = 0x19660d;
     Tu803397C0Game* game = (Tu803397C0Game*)lbl_8053AAF8;
