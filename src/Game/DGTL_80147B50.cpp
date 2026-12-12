@@ -959,7 +959,9 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
         *(f32*)(pos+0x2d4) = *(f32*)(src+0x3e0);
         *(u16*)((char*)angle+0x2ae) = *(u16*)(p+0x338+index*2);
         if (mode != 0) {
-            *(f32*)(pos+0x2d4) = *(f32*)(p+0x3e0+(int)((f32)*table*lbl_8053D118)*sizeof(Vec));
+            s32 zindex = *table;
+            zindex *= lbl_8053D118;
+            *(f32*)(pos+0x2d4) = *(f32*)(p+0x3e0+zindex*12);
         }
         if (i<5) {
             void* emitter = *(void**)(eff+0x798);
@@ -978,14 +980,13 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
     *(f32*)(p+0x314) = *(f32*)(src+0x3d8);
     *(f32*)(p+0x318) = *(f32*)(src+0x3dc);
     *(f32*)(p+0x31c) = *(f32*)(src+0x3e0);
-    char* anglesrc = p + index*2;
     obj->angles[6] = obj->historyAngles[index];
     eff = p;
     for (s32 j=0;j<2;j++,eff+=4) fn_8013CB44(*(void**)(eff+0x7c0),p+0x314,0,0,1);
     if (mode != 0) {
-    s32 zindex = (s32)((f32)*tail*lbl_8053D118);
-    char* zsrc = p + zindex*12;
-    obj->joints[7].z = ((Vec*)((char*)obj->history+zindex*sizeof(Vec)))->z;
+        s32 zindex = *tail;
+        zindex *= lbl_8053D118;
+        obj->joints[7].z = obj->history[zindex].z;
     }
     *(f32*)(p+0x2c0) = *(f32*)(p+0x3d8);
     *(f32*)(p+0x2c4) = *(f32*)(p+0x3dc);
