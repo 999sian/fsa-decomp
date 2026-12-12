@@ -419,23 +419,6 @@ static inline bool t84CanSpawn(char* p) {
     return can;
 }
 
-static inline void t84SpawnIchl(char* p) {
-    if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
-        s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
-        s32 n = 10;
-        if (remaining < 10) {
-            n = remaining;
-        }
-        if (n > 0) {
-            JGeometry::TVec3<f32> pos(F(p, 0xc), lbl_8053F1F8 + F(p, 0x10), F(p, 0x14));
-            for (s32 i = 0; i < n; i++) {
-                Actor_CreateByID(fn_801F856C(), 0x4943484c, I(p, 4), &pos, 0, -1, -1);
-            }
-            fn_801F0E34(p, 0x40053, 0);
-        }
-    }
-}
-
 static inline void t84SpawnIchlMin(char* p) {
     if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
         s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
