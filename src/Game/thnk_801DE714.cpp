@@ -158,6 +158,41 @@ extern f32 lbl_8053F484;
 extern f32 lbl_8053F48C;
 extern const f32 lbl_8053F494;
 extern const f32 lbl_8053EFBC;
+// The fields of a THNK actor this file uses (other actors share everything below 0x230).
+struct ThnkWork {
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ s32 mRoom;
+    /* 0x008 */ u8 field_008[4];
+    /* 0x00C */ f32 mPosX;
+    /* 0x010 */ f32 mPosY;
+    /* 0x014 */ f32 mPosZ;
+    /* 0x018 */ u8 field_018[0x24];
+    /* 0x03C */ f32 mVelX;
+    /* 0x040 */ f32 mVelY;
+    /* 0x044 */ f32 mVelZ;
+    /* 0x048 */ u8 field_048[0x18];
+    /* 0x060 */ JGeometry::TBox2f mBox60;
+    /* 0x070 */ JGeometry::TBox2f mBox70;
+    /* 0x080 */ u8 field_080[0x10];
+    /* 0x090 */ u32 mSpawnParam;
+    /* 0x094 */ u8 field_094[0x88];
+    /* 0x11C */ u8 mActive;
+    /* 0x11D */ u8 field_11D[0x77];
+    /* 0x194 */ u8 field_194;
+    /* 0x195 */ u8 field_195[0x9B];
+    /* 0x230 */ u32 mFlags;
+    /* 0x234 */ u8 field_234[0x14];
+    /* 0x248 */ s32 mState;
+    /* 0x24C */ u8 field_24C[8];
+    /* 0x254 */ f32 mSpeed;
+    /* 0x258 */ u8 field_258[0x50];
+    /* 0x2A8 */ s32 mPlayer;
+    /* 0x2AC */ s32 mTargetIds[3];
+    /* 0x2B8 */ u8 field_2B8[4];
+    /* 0x2BC */ s32 mRupeeId;
+    /* 0x2C0 */ s32 mRupeeValue;
+    /* 0x2C4 */ f32 mGoal[2];
+};
 static inline bool thnkIsPaused() { return ((bool (*)(void))fn_801CCF7C)(); }
 static inline void* thnkFindTarget(void* this_) {
     char* p = (char*)this_;
@@ -182,85 +217,68 @@ static inline void* thnkFindTarget(void* this_) {
 }
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
-#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_801DE7AC(void* this_) {
     char* p = (char*)this_;
-    f32 v[2];
-    bool flag = ((bool (*)(void*))fn_801CCF7C)(this_);
-    f32 zero = lbl_8053F480;
-    *(f32*)(p + 0x3c) = zero;
-    *(f32*)(p + 0x40) = zero;
+    bool flag = ((bool (*)(void))fn_801CCF7C)();
+    *(f32*)(p + 0x3c) = 0.0f;
+    *(f32*)(p + 0x40) = 0.0f;
     if (*(s32*)(p + 0x248) != 0xa) {
-        *(f32*)(p + 0x44) = zero;
+        *(f32*)(p + 0x44) = 0.0f;
     }
-    if (*(s32*)(p + 0x248) != 0) {
-        if (lbl_8053F480 != *(f32*)(p + 0x254) && !flag) {
-            v[0] = lbl_8053F480;
-            v[1] = lbl_8053F480;
-            if (*(u32*)(p + 0x230) & 0x4000) {
-                fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
-            } else if (*(u32*)(p + 0x230) & 0x20000) {
-                s32 idx = *(s32*)(p + 0x2a8);
-                if (idx >= 0) {
-                    fn_801D00B4(p, idx, v, *(f32*)(p + 0x254));
-                }
+    if (*(s32*)(p + 0x248) == 0) {
+        return;
+    }
+    if (0.0f != *(f32*)(p + 0x254) && !flag) {
+        f32 v[2];
+        v[0] = 0.0f;
+        v[1] = 0.0f;
+        if (*(u32*)(p + 0x230) & 0x4000) {
+            fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
+        } else if (*(u32*)(p + 0x230) & 0x20000) {
+            if (*(s32*)(p + 0x2a8) >= 0) {
+                fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
+            }
+        } else {
+            void* found = thnkFindTarget(p);
+            if (found != 0) {
+                fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
+            }
+        }
+        *(f32*)(p + 0x3c) = v[0];
+        *(f32*)(p + 0x40) = v[1];
+    }
+    switch (*(s32*)(p + 0x248)) {
+    case 2:
+        if (!flag) {
+            *(f32*)(p + 0x44) = -0.15f;
+        }
+        break;
+    case 4:
+        if (!flag) {
+            if (*(u32*)(p + 0x230) & 0x80000) {
+                *(f32*)(p + 0x44) = 0.1f;
             } else {
-                s32 idx = *(s32*)(p + 0x2ac);
-                void* found = 0;
-                if (idx >= 0) {
-                    found = fn_801F666C(fn_801F856C(), idx);
-                }
-                if (found == 0) {
-                    s32 idx2 = *(s32*)(p + 0x2b0);
-                    if (idx2 >= 0) {
-                        found = fn_801F666C(fn_801F856C(), idx2);
-                    }
-                }
-                if (found == 0) {
-                    s32 idx3 = *(s32*)(p + 0x2b4);
-                    if (idx3 >= 0) {
-                        found = fn_801F666C(fn_801F856C(), idx3);
-                    }
-                }
-                if (found != 0) {
-                    fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
-                }
+                *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? 0.15f : 0.3f;
             }
-            *(f32*)(p + 0x3c) = v[0];
-            *(f32*)(p + 0x40) = v[1];
         }
-        switch (*(s32*)(p + 0x248)) {
-        case 2:
-            if (!flag) {
-                *(f32*)(p + 0x44) = lbl_8053F484;
-            }
-            break;
-        case 4:
-            if (!flag) {
-                if (*(u32*)(p + 0x230) & 0x80000) {
-                    *(f32*)(p + 0x44) = lbl_8053F488;
-                } else {
-                    *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? lbl_8053F48C : lbl_8053F490;
-                }
-            }
-            break;
-        case 10: {
-            *(f32*)(p + 0x44) += lbl_8053F494;
-            f32 lim = -lbl_8053EFBC;
-            if (*(f32*)(p + 0x44) < lim) {
-                *(f32*)(p + 0x44) = lim;
-            }
-            break;
+        break;
+    case 10: {
+        *(f32*)(p + 0x44) += -0.1f;
+        f32 lim = -lbl_8053EFBC;
+        if (*(f32*)(p + 0x44) < lim) {
+            *(f32*)(p + 0x44) = lim;
         }
-        case 18:
-            if (!flag) {
-                *(f32*)(p + 0x44) = lbl_8053F494;
-            }
-            break;
+        break;
+    }
+    case 18:
+        if (!flag) {
+            *(f32*)(p + 0x44) = -0.1f;
         }
+        break;
     }
 }
-#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" void fn_801DE9C0(void* this_) {
     fn_801CE2BC();
     fn_8021835C(this_);
@@ -1799,71 +1817,51 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" s32 fn_8032D564(void* obj, u32 arg);
 extern "C" void fn_8021FDB8(void* this_);
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
-    u8* p = (u8*)this_;
-    u8 bVar1 = 0;
+    u8* obj;
+    bool create = false;
+    u32 param;
     f32 pos[3];
-    u32 uVar5;
-    if (flag != 0) {
-        pos[0] = *(f32*)(p + 0xc);
-        pos[1] = *(f32*)(p + 0x10);
-        pos[2] = *(f32*)(p + 0x14);
-        uVar5 = 2;
-        bVar1 = 1;
+    if (flag) {
+        pos[0] = *(f32*)((u8*)this_ + 0xc);
+        pos[1] = *(f32*)((u8*)this_ + 0x10);
+        pos[2] = *(f32*)((u8*)this_ + 0x14);
+        param = 2;
+        create = true;
     } else {
-        u8* obj = 0;
-        s32 idx = *(s32*)(p + 0x2ac);
-        if (idx >= 0 && (obj = (u8*)fn_801F666C(fn_801F856C(), idx)) != 0) {
-        } else {
-            idx = *(s32*)(p + 0x2b0);
-            if (idx >= 0 && (obj = (u8*)fn_801F666C(fn_801F856C(), idx)) != 0) {
-            } else {
-                idx = *(s32*)(p + 0x2b4);
-                if (idx >= 0) {
-                    obj = (u8*)fn_801F666C(fn_801F856C(), idx);
-                }
-            }
-        }
-        pos[0] = *(f32*)(obj + 0xc);
-        pos[1] = *(f32*)(obj + 0x10);
-        pos[2] = *(f32*)(obj + 0x14);
-        s32 state = *(s32*)(obj + 0x230);
-        uVar5 = *(u32*)(obj + 0x90);
+        u8* target = (u8*)thnkFindTarget(this_);
+        pos[0] = *(f32*)(target + 0xc);
+        pos[1] = *(f32*)(target + 0x10);
+        pos[2] = *(f32*)(target + 0x14);
+        s32 state = *(s32*)(target + 0x230);
+        param = *(u32*)(target + 0x90);
         if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
-            detach__5ActorFv(obj);
+            detach__5ActorFv(target);
         }
-        if (*(u8*)(obj + 0x11c) == 0) {
-            bVar1 = 1;
+        if (*(u8*)(target + 0x11c) == 0) {
+            create = true;
         }
     }
-    if (bVar1) {
-        *(u32*)(p + 0x230) &= 0xffff7fff;
-        *(s32*)(p + 0x2bc) = Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 4), pos, (uVar5 & 0xffff) | 0x10000, -1, -1);
-        if (*(s32*)(p + 0x2bc) >= 0) {
-            if (flag == 0 && *(s32*)(p + 0x2b0) >= 0) {
-                *(u32*)(p + 0x230) |= 0x8000;
+    if (create) {
+        *(u32*)((u8*)this_ + 0x230) &= ~0x8000;
+        *(s32*)((u8*)this_ + 0x2bc) = Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)((u8*)this_ + 4), pos, (param & 0xffff) | 0x10000, -1, -1);
+        if (*(s32*)((u8*)this_ + 0x2bc) >= 0) {
+            if (!flag && *(s32*)((u8*)this_ + 0x2b0) >= 0) {
+                *(u32*)((u8*)this_ + 0x230) |= 0x8000;
             }
-            u8* obj = (u8*)fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2bc));
+            obj = (u8*)fn_801F666C(fn_801F856C(), *(s32*)((u8*)this_ + 0x2bc));
             if (obj != 0) {
                 obj[0x194] = 1;
-                *(s32*)(p + 0x2c0) = fn_8032D564(obj, *(u32*)(obj + 0x90) & 0xff);
-                if (flag != 0) {
+                *(s32*)((u8*)this_ + 0x2c0) = fn_8032D564(obj, (u8)*(u32*)(obj + 0x90));
+                if (flag) {
                     fn_8021FDB8(this_);
-                    f32 one = 1.0f;
-                    f32 negOne = -1.0f;
-                    *(f32*)(obj + 0x60) = one;
-                    *(f32*)(obj + 0x64) = one;
-                    *(f32*)(obj + 0x68) = negOne;
-                    *(f32*)(obj + 0x6c) = negOne;
-                    *(f32*)(obj + 0x70) = one;
-                    *(f32*)(obj + 0x74) = one;
-                    *(f32*)(obj + 0x78) = negOne;
-                    *(f32*)(obj + 0x7c) = negOne;
+                    *(JGeometry::TBox2f*)(obj + 0x60) = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+                    *(JGeometry::TBox2f*)(obj + 0x70) = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
                 }
             }
         }
-        *(s32*)(p + 0x2ac) = -1;
-        *(s32*)(p + 0x2b0) = -1;
-        *(s32*)(p + 0x2b4) = -1;
+        *(s32*)((u8*)this_ + 0x2ac) = -1;
+        *(s32*)((u8*)this_ + 0x2b0) = -1;
+        *(s32*)((u8*)this_ + 0x2b4) = -1;
     }
 }
 
