@@ -170,8 +170,9 @@ struct SayaRandom {
         seed = seed * 0x19660d + 0x3c6ef35f;
         out.s = (seed >> 9) | 0x3f800000;
         f32 r = out.f;
-        r -= 1.0f;
-        return base + (1.0f - width * r);
+        f32 one = 1.0f;
+        r -= one;
+        return base + (one - width * r);
     }
     f32 get_sfloat_1() {
         return 1.0f - 2.0f * get_ufloat_1();
