@@ -14,6 +14,22 @@ extern "C" void fn_80388EEC(s32);
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JUtility/JUTVideo.h"
 
+class DMTW {
+public:
+    void fn_8012C334();
+    void fn_8012C170();
+    void fn_8012C030();
+    void fn_8012BE2C();
+    void fn_8012BC40();
+    void fn_8012B218();
+    void fn_8012B0D8();
+    void fn_8012B02C();
+    void fn_8012AA84();
+    void fn_8012A9A0();
+    void fn_8012A8C0();
+};
+typedef void (DMTW::*DMTWStateFn)();
+
 extern "C" u8 lbl_8049E668[];
 extern "C" JGeometry::TVec3<f32> lbl_804BD790[4];
 extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
