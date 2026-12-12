@@ -108,7 +108,6 @@ struct Tbl8048C1F8 {
     s32 waitFrames[4];
     u8 padA24[0xa5c - 0xa24];
     char pictureFormat[16];
-    static u8 color(const u8 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
     const u8 (*colorTable() const)[3] { return colors; }
     const s32* styleTable() const { return styleFrames; }
