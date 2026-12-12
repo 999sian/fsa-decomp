@@ -495,9 +495,12 @@ extern "C" void fn_80176B88(char* this_) {
             *(s32*)(this_ + 0x238) = wizrCastTimes[*(s32*)(this_ + 0x24c)];
             (*(s32*)(this_ + 0x24c))++;
             if (*(s32*)(this_ + 0x24c) == 3) {
-                s32 k = *(u16*)(this_ + 0x94);
-                s32 param = 10;
-                s32 param2 = 0x15;
+                s32 k;
+                s32 param2;
+                s32 param;
+                k = *(u16*)(this_ + 0x94);
+                param = 10;
+                param2 = 0x15;
                 if (k == 1 || k == 2) {
                     s32 i;
                     for (i = 0; i < 0x14; i++) {
@@ -774,7 +777,7 @@ extern "C" void fn_80176B88(char* this_) {
                 *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, type, -1, -1);
                 id = *(s32*)(this_ + 0x268);
                 if (id >= 0) {
-                    char* other = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* other = wizrFindActor(id);
                     if (other != 0) {
                         *(u16*)(other + 0x2cc) = i * (u16)(0x10000 / count);
                         *(s32*)(other + 0x26c) = *(s32*)(this_ + 0x26c);
@@ -786,7 +789,7 @@ extern "C" void fn_80176B88(char* this_) {
             if (type == 0x16) {
                 id = *(s32*)(this_ + 0x26c);
                 if (id >= 0) {
-                    char* other = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* other = wizrFindActor(id);
                     if (other != 0) {
                         (*(s32*)(other + 0x25c))++;
                     }
@@ -837,7 +840,7 @@ extern "C" void fn_80176B88(char* this_) {
                     }
                     id = *(s32*)(this_ + 0x26c);
                     if (id >= 0) {
-                        char* other = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* other = wizrFindActor(id);
                         if (other != 0) {
                             ((s32*)(other + 0x270))[*(s32*)(other + 0x264)] = *(s32*)(this_ + 0x268);
                             (*(s32*)(other + 0x264))++;
@@ -860,7 +863,7 @@ extern "C" void fn_80176B88(char* this_) {
             fn_801F0E34(this_, 0x4007c, 0);
             id = *(s32*)(this_ + 0x26c);
             if (id >= 0) {
-                char* other = (char*)fn_801F666C(fn_801F856C(), id);
+                char* other = wizrFindActor(id);
                 if (other != 0) {
                     fn_80178F10((f32*)(this_ + 0xc), (f32*)(other + 0xc));
                     *(f32*)(this_ + 0x10) -= 24.0f;
@@ -902,10 +905,8 @@ extern "C" void fn_80176B88(char* this_) {
                 *(s32*)(this_ + 0x98) = quad;
             }
             if (who >= 0 && fn_80236228(who) > 0) {
-                void* target;
                 fn_802362C4(who, -1);
-                target = fn_8023E724(nearest);
-                newId = Actor_CreateByID(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), target, 0x1b0000, -1, -1);
+                newId = Actor_CreateByID(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), fn_8023E724(nearest), 0x1b0000, -1, -1);
                 if (newId >= 0) {
                     char* other = (char*)fn_801F666C(fn_801F856C(), newId);
                     if (other != 0) {
@@ -939,6 +940,11 @@ extern const f32 lbl_8053DBDC;
 extern const f32 lbl_8053DBB8;
 extern const f32 lbl_8053DBF4;
 extern void* lbl_8053AAF8;
+// Marks the actor as gone (0x1a8) and latches the "appeared" flag (0x2e5).
+static inline void wizrSetGone(char* self, bool on) {
+    *(u8*)(self + 0x1a8) = 0;
+    *(u8*)(self + 0x2e5) = on;
+}
 #pragma opt_propagation off
 extern "C" void fn_801788B4(char* this_) {
     u32 spawn = *(u32*)(this_ + 0x90);
@@ -1021,7 +1027,7 @@ extern "C" void fn_801788B4(char* this_) {
         if ((*(u32*)(this_ + 0x90) >> 27) == 0 || (u8)((Actor*)this_)->v11() != 0) {
             goto configure;
         }
-        *(u8*)(this_ + 0x1a8) = 0;
+        *(bool*)(this_ + 0x1a8) = false;
         *(u8*)(this_ + 0x2e5) = 1;
         *(s32*)(this_ + 0x230) = 0;
         break;
