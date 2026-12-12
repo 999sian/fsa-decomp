@@ -180,6 +180,50 @@ static inline s32 mira_rndPick(s32 a, s32 b) {
     return b;
 }
 
+// The walk animation for a turn to dir (0-3) while facing cur: keeps the side it faces, else picks one.
+static inline s32 mira_turnAnim(s32 dir, s32 cur) {
+    s32 anim = 8;
+    switch (dir) {
+    case 0:
+        switch (cur) {
+        case 2:
+            return anim;
+        case 3:
+            return 9;
+        default:
+            return mira_rndPick(8, 9);
+        }
+    case 1:
+        switch (cur) {
+        case 2:
+            return 10;
+        case 3:
+            return 11;
+        default:
+            return mira_rndPick(10, 11);
+        }
+    case 2:
+        switch (cur) {
+        case 0:
+            return 12;
+        case 1:
+            return 13;
+        default:
+            return mira_rndPick(12, 13);
+        }
+    case 3:
+        switch (cur) {
+        case 0:
+            return 14;
+        case 1:
+            return 15;
+        default:
+            return mira_rndPick(14, 15);
+        }
+    }
+    return anim;
+}
+
 #pragma opt_dead_code off
 extern "C" void fn_801B9DD4(char* p, s32 state) {
     *(u32*)(p + 0x230) &= ~0x8000;
