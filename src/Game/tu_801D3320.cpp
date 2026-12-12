@@ -333,17 +333,16 @@ extern "C" void fn_801D3320(char* this_) {
     u8 free[0x30];
     u8 ids[0x30];
     u8 ids2[0x30];
-    u8 sel;
     if (*(u32*)(this_ + 0x230) & 0x2000000) {
         u8 n = tu801D3320_getRoomIds(this_, ids);
-        sel = tu801D3320_farthestOf(this_, ids, n);
-        tu801D3320_setCurrent(this_, sel);
+        u8 best = tu801D3320_farthestOf(this_, ids, n);
+        tu801D3320_setCurrent(this_, best);
         ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
         return;
     }
 
     u8 count = tu801D3320_collectFree(this_, ids2, free);
-    sel = tu801D3320_pickPoint(free, count);
+    u8 sel = tu801D3320_pickPoint(free, count);
     tu801D3320_setCurrent(this_, sel);
     ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
