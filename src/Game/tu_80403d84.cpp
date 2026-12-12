@@ -111,8 +111,10 @@ struct Tbl8048C1F8 {
     const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
     const u8 (*colorTable() const)[3] { return colors; }
     const s32* styleTable() const { return styleFrames; }
-    const s32* cursorFrameTable() const { return cursorFrames; }
-    const s32* waitFrameTable() const { return waitFrames; }
+    s32 waitFrame(s32 tick) const {
+        const s32* frames = waitFrames;
+        return frames[tick / 5 % 4];
+    }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
@@ -3634,13 +3636,14 @@ extern "C" void fn_80405D00(u8* self, s32 param) {
 }
 #pragma opt_propagation off
 extern "C" void fn_80405FC0(u8* self) {
+	s32 width;
 	f32 pos[3];
 	f32 p2[3];
 	f32 p3[3];
 	u8* tbl = (u8*)&lbl_8048C1F8;
-	s32 work = JUTVideo::getManager()->getFbWidth();
+	width = JUTVideo::getManager()->getFbWidth();
 	f32 x1 = *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
-	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)work;
+	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)width;
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693033ULL));
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
 
@@ -3666,10 +3669,10 @@ extern "C" void fn_80405FC0(u8* self) {
 
 		s32 st = *(s32*)(self + 0x350);
 		if (st == 0x14 || st == 0x16) {
-			work = *(s16*)(self + 0x41e) / 2;
-			if (work <= 0xd) {
+			s32 frame = *(s16*)(self + 0x41e) / 2;
+			if (frame <= 0xd) {
 				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
-				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, work + 0xdb, &rec, 1.0f, 1.0f);
+				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame + 0xdb, &rec, 1.0f, 1.0f);
 				if (*(s16*)(self + 0x41e) == 0x1a) {
 					if (*(void**)(q + 0x2cc) == 0) {
 						p2[0] = 7.0f + pos[0];
@@ -3692,9 +3695,10 @@ extern "C" void fn_80405FC0(u8* self) {
 			}
 		} else if (st == 0x2) {
 			const s32* frames = (const s32*)(tbl + 0xa14);
-			work = frames[(*(s32*)(self + 0x358) / 5) % 4];
+			s32 step = *(s32*)(self + 0x358) / 5;
+			s32 frame = frames[step % 4];
 			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
-			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, work, &rec, 1.0f, 1.0f);
+			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
 		} else if (st == 0x4) {
 			((u8*)&rec)[0x13] = self[0x665];
 			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
@@ -3704,9 +3708,10 @@ extern "C" void fn_80405FC0(u8* self) {
 				*(s32*)(self + 0x358) = 0;
 			}
 			const s32* frames = (const s32*)(tbl + 0x99c);
-			work = *(s32*)(self + 0x360) + frames[*(s32*)(self + 0x358)];
+			s32 base = *(s32*)(self + 0x360);
+			s32 frame = base + frames[*(s32*)(self + 0x358)];
 			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, (char*)(tbl + 0xa24));
-			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, work, &rec, 1.0f, 1.0f);
+			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
 		}
 		q += 4;
 	}
