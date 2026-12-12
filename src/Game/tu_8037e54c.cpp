@@ -3112,9 +3112,15 @@ static inline s32 messageCharWidth(JUTFont* font, int ch) {
     font->getWidthEntry(ch, &tw);
     return tw.w1;
 }
-// The text of message `idx`.
-static inline char* messageText(Inf1* inf, s32 idx) {
-    return (char*)inf + inf->size + inf->entries[idx].offset + 8;
+// Shifts the markers on line `col` by the padding the line needs, and returns that padding.
+static inline s32 alignMessageMarkers(s32 col, f32 width, f32 fa, f32 fb) {
+    s32 pad = messagePadding(fa - width * fb);
+    for (s32 i = 0; i < 2; i++) {
+        if ((&lbl_8053AD78->f64)[i] == col - 1) {
+            (&lbl_8053AD78->f5c)[i] += pad;
+        }
+    }
+    return pad;
 }
 // Whether `ch` is the first byte of a two-byte character.
 static inline bool isMessageLeadByte(JUTFont* font, int ch) { return font->isLeadByte(ch); }
