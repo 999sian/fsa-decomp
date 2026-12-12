@@ -2241,7 +2241,6 @@ extern u8 lbl_8053AD04[4];
 extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
 extern u16 lbl_8053AD14[4];
-static inline void tu80301_clearFlag(u8* flag) { *flag = 0; }
 extern "C" s32 fn_8030905C(s32 self) {
     *(void**)self = lbl_804AA8B8;
     for (s32 i = 0; i < 4; i++) {
@@ -2292,11 +2291,10 @@ extern "C" s32 fn_8030905C(s32 self) {
         }
         lbl_8053AD0C[i] = 0;
         lbl_8053AD14[i] = 0;
-        tu80301_clearFlag(&lbl_8053AD04[i]);
         lbl_8053AD1C[i] = 0;
         lbl_8053AD20[i] = 0;
         lbl_8053AD24[i] = 0;
-        lbl_8053AD28[i] = 0;
+        lbl_8053AD28[i] = lbl_8053AD04[i] = 0;
     }
     lbl_8053AD08 = 0;
     return self;
