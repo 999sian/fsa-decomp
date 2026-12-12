@@ -112,6 +112,7 @@ struct Tbl8048C1F8 {
     const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
     const u8 (*colorTable() const)[3] { return colors; }
     const s32* styleTable() const { return styleFrames; }
+    static s32 styleOffset(s32 style) { return style * sizeof(s32); }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
@@ -1836,8 +1837,7 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
   break;
  case 1: {
   *(f32*)(self+0x3b8) -= lbl_8054396C;
-  f32 pos = *(f32*)(self+0x3b8);
-  if (pos <= *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc)-400.0f) {
+  if (obj->f3b8 <= *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc)-400.0f) {
    lbl_8050EC80[lbl_8050EC80[0].selfIndex].field7a |= (u8)(1 << *(s32*)(self+0x340));
    if (*(s32*)(self+0x340)==7) *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+1);
    else *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+2);
@@ -3664,10 +3664,10 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
         *(void**)(self + 0x308) = fn_8013CC50(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
         s32 colorIndex = *(s32*)(self + 0x340);
         u8* emitter = *(u8**)(self + 0x308);
-        u8 red = tbl->colorTable()[colorIndex][0];
-        u8 green = tbl->colorTable()[colorIndex][1];
+        u8 red = tbl->colorTable()[0][colorIndex * 3];
+        u8 green = tbl->colorTable()[0][colorIndex * 3 + 1];
         emitter[0xbc] = red;
-        u8 blue = tbl->colorTable()[colorIndex][2];
+        u8 blue = tbl->colorTable()[0][colorIndex * 3 + 2];
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
     } else {
@@ -3678,7 +3678,7 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
-    s32 frame = *(s16*)(self + 0x432) % 6 + tbl->styleTable()[style];
+    s32 frame = *(s16*)(self + 0x432) % 6 + *(const s32*)((u32)tbl->styleTable() + style * 4);
     void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)tbl + 0xa34);
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
@@ -3839,10 +3839,16 @@ extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
 	GXSetTevDirect(GX_TEVSTAGE2);
 	GXSetTevDirect(GX_TEVSTAGE3);
 
-	JGeometry::TVec3<f32> vec(pos);
+	JGeometry::TVec3<f32> vec;
+	s32 phase = timer % 128;
 	rec.b26 = 0;
-	vec.y += JMath::sincosTable_.mTable[((u32)(timer % 128) & 31) << 6].first;
 	rec.ids[2] = 2;
+	u32 step = phase & 31;
+	u32 index = step << 6;
+	const std::pair<f32, f32>* table = JMath::sincosTable_.mTable;
+	vec.x = pos.x;
+	vec.y = pos.y + table[index].first;
+	vec.z = pos.z;
 	void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &vec.x, res, 0xc6, &rec, lbl_805438BC, lbl_805438BC);
 
