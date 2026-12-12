@@ -301,9 +301,15 @@ extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e)
 extern "C" void fn_8023077C(void);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
-#pragma opt_loop_invariants off
-#pragma opt_common_subs off
+#pragma opt_loop_invariants on
+#pragma opt_common_subs on
 #pragma opt_propagation on
+static inline void* spawnCentered(s32 room, const JGeometry::TVec3f& pos, s32 id) {
+    s32 col = pos.x * (1.0f / 512.0f);
+    s32 row = pos.y / 384.0f;
+    JGeometry::TVec3f center(512.0f * col + 256.0f, 384.0f * row + 192.0f, 0.0f);
+    return fn_8013CC50(room, &center, 1.0f, id, 0, 0, 0, 0, 1);
+}
 extern "C" const f32 lbl_80542DBC;
 extern "C" void fn_8036F5BC(void* this_) {
     s32 i;
