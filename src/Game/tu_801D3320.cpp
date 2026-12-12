@@ -319,16 +319,6 @@ static inline u8 tu801D3320_collectFree(char* this_, u8* ids, u8* out) {
     return count;
 }
 
-static inline f32 tu801D3320_normalizeR(Vec3f& v) {
-    f32 sq = v.squared();
-    if (sq <= lbl_8053F088 * FLT_EPSILON) {
-        return lbl_8053F084;
-    }
-    f32 inv = tu801D3320_invSqrt(sq);
-    v.scale(inv);
-    return sq * inv;
-}
-
 extern "C" void fn_801D3320(char* this_) {
     u8 free[0x30];
     u8 ids[0x30];
