@@ -271,6 +271,58 @@ extern "C" void fn_80118938(u8* self, u32 unused, u32 count, void* src)
 }
 
 extern "C" void __dl__FPv(void*);
+
+// The pointer array at StaticVec + 0xc.
+struct PtrVector {
+    /* 0x00 */ u8 mAllocator;
+    /* 0x04 */ u32* mBegin;
+    /* 0x08 */ u32* mEnd;
+    /* 0x0C */ u32 mCapacity;
+    /* 0x10 */ u32 (*mExtend)(u32 capacity, u32 size, u32 count);
+
+    // Frees the buffer it holds when it goes out of scope.
+    struct BufferGuard {
+        BufferGuard(PtrVector* owner, u32* buffer) {
+            mOwner = owner;
+            mBuffer = buffer;
+        }
+        ~BufferGuard() { __dl__FPv(mBuffer); }
+        void set(u32* buffer) { mBuffer = buffer; }
+
+        /* 0x00 */ PtrVector* mOwner;
+        /* 0x04 */ u32* mBuffer;
+    };
+
+    u32 size() const { return mBegin == 0 ? 0 : ((s32)mEnd - (s32)mBegin) / 4; }
+
+    u32 extendedSize(u32 count) const {
+        u32 oldSize = size();
+        u32 needed = oldSize + count;
+        u32 extended = mExtend(mCapacity, oldSize, count);
+        return needed > extended ? needed : extended;
+    }
+
+    static u32* copy(u32* first, u32* last, u32* dst) {
+        while (first < last) {
+            *dst++ = *first++;
+        }
+        return dst;
+    }
+
+    static u32* copyBackward(u32* first, u32* last, u32* dstEnd) {
+        while (last > first) {
+            *--dstEnd = *--last;
+        }
+        return dstEnd;
+    }
+
+    // The elements are plain pointers, so there is nothing to destroy.
+    static void destroy(u32* first, u32* last) {
+        for (; first != last; ++first) {
+        }
+    }
+};
+
 extern "C" u32* fn_801189B0(u8* selfArg, void* positionArg, u32 amountArg) {
     u8* self = selfArg;
     u32 amount = amountArg;
