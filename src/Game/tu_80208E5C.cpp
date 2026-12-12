@@ -339,7 +339,7 @@ struct GroupPath {
     bool startedRight() const { return mDirection != 0; }
 
     // Moves straight; true once the centre of the circle on that side is reached.
-    bool slide(bool toRight) {
+    bool slide(u8 toRight) {
         bool done;
         done = false;
         if (toRight) {
