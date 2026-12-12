@@ -173,11 +173,12 @@ extern "C" void fn_80116E8C(char* p) {
 	}
 }
 
-static inline void dmswKillEmitter(u8*& e) {
+static inline void dmswKillEmitter(u8*& slot) {
+    u8* e = slot;
     if (e) {
         *(u32*)(e + 0xf4) |= 1;
         *(s32*)(e + 0x24) = 1;
-        e = 0;
+        slot = 0;
     }
 }
 
