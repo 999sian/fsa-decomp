@@ -43,20 +43,18 @@ static inline s32 clampSeq(AnmSeqCtrl* this_, s32 f) {
 }
 
 static inline void calcSeq(AnmSeqCtrl* __restrict this_) {
-    s16 duration;
     f32 frame = this_->mCtrl.mFrame;
-    SeqEntry* __restrict e = this_->mSeqs[this_->mCurSeq];
-    int start = 0;
+    SeqEntry* e = this_->mSeqs[this_->mCurSeq];
+    s32 start = 0;
     s32 idx = start;
     for (; e->mFrame >= 0; e++, idx++) {
-        duration = e->_2;
-        const f32 prev = static_cast<f32>(start);
-        start += duration;
-        if (prev <= frame && frame < (f32)start) {
+        s32 end = start + e->_2;
+        if ((f32)start <= frame && frame < (f32)end) {
             this_->_10 = clampSeq(this_, e->mFrame);
             this_->_1C = idx;
             return;
         }
+        start = end;
     }
     this_->_10 = clampS32(this_->mSeqs[this_->mCurSeq]->mFrame, this_->mMin, this_->mMax);
     this_->_1C = 0;
