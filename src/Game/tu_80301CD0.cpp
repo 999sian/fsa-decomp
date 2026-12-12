@@ -651,117 +651,82 @@ extern "C" void fn_80302C34(u8* __restrict p, s32 player, s32 index, s32 bits, u
 
 extern const f32 lbl_80541630;
 extern "C" void fn_80302F9C(u8* p, u8 a2, u8 a3, f32 ang) {
-    const char* names;
+    s32 x;
+    s32 y;
     s32 id;
-    f32 pos[3];
-    int x;
-    int y;
-    void* obj;
-    void* res;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    f32 cx;
-    f32 cy;
-    f32 cz;
-    f32 s;
-
+    Slot_80301CD0* slot = (Slot_80301CD0*)p;
     u8 b3 = p[3];
-    u8 b2 = p[2];
-    y = p[1];
-    names = (const char*)lbl_80471208;
-    x = b2 | ((b3 & 1) << 8);
+    x = ((b3 & 1) << 8) | slot->f2;
+    y = slot->f1;
     if (x == 0x180 || y == 0xe0) {
         return;
     }
-    if (x >= 0x180) {
-        x |= -0x100;
-    }
-    if (y >= 0xe0) {
-        y |= -0x100;
-    }
-    id = p[0] | ((p[3] & 6) << 7);
-    pos[0] = (f32)x;
-    pos[1] = (f32)y;
-    pos[2] = lbl_80541630;
-
-    id = p[0] | ((p[3] & 6) << 7);
+    if (x >= 0x180) x |= -0x100;
+    if (y >= 0xe0) y |= -0x100;
+    id = slot->id | (slot->idHi << 8);
+    f32 pos[3];
+    f32 fy;
+    f32 fx;
+    fx = x;
+    fy = y;
+    pos[0] = fx;
+    pos[1] = fy;
+    pos[2] = 0.0f;
     DrawRec rec;
     f32 mtx[3][4];
     rec.b2c = 0;
     rec.b26 = 0;
     rec.b2d = 0;
-    if (a2 == 0) {
-        rec.w34 = 2;
-        rec.b1f = 0;
-        rec.w38 = 0;
-    }
+    if (a2 == 0) rec.w34 = 2;
+    rec.b1f = 0;
+    rec.w38 = 0;
 
-    if ((((u32)p[3] >> 5) & 7) == 2 && id >= 0x200) {
+    if (slot->type == 2 && id >= 0x200) {
         id &= 0x1ff;
-        if ((((u32)p[3] >> 4) & 1) == 1) {
+        if (slot->big == 1) {
             PSMTXScale(mtx, 2.0f, 2.0f, -2.0f);
         } else {
             PSMTXScale(mtx, 1.0f, 1.0f, -1.0f);
         }
-    } else if ((((u32)p[3] >> 3) & 1) == 1) {
+    } else if (slot->rotate == 1) {
         PSMTXScale(mtx, 1.0f, 1.0f, 1.0f);
-        if ((((u32)p[3] >> 4) & 1) == 1) {
+        if (slot->big == 1) {
             sobRotMtx(mtx, lbl_80541630, ang, lbl_80541630, 1.5f);
         } else {
             sobRotMtx(mtx, lbl_80541630, ang, lbl_80541630, 0.75f);
         }
-        rec.ids[0] = 7;
-        rec.ids[1] = 7;
-        rec.ids[2] = 7;
-        rec.ids[3] = 7;
-        rec.ids[4] = 7;
-        rec.ids[5] = 7;
-        rec.ids[6] = 7;
-        rec.ids[7] = 7;
-        rec.ids[8] = 7;
-        rec.ids[9] = 7;
-        rec.ids[10] = 7;
-        rec.ids[11] = 7;
-        rec.ids[12] = 7;
-        rec.ids[13] = 7;
-        rec.ids[14] = 7;
-        rec.ids[15] = 7;
+        for (int i = 0; i < 16; i++) rec.ids[i] = 7;
+    } else if (slot->big == 1 || (slot->type == 2 && id >= 0x39 && id < 0x45)) {
+        PSMTXScale(mtx, 2.0f, 2.0f, 2.0f);
     } else {
-        if ((((u32)p[3] >> 4) & 1) == 1 || ((((u32)p[3] >> 5) & 7) == 2 && id >= 0x39 && id < 0x45)) {
-            PSMTXScale(mtx, 2.0f, 2.0f, 2.0f);
-        } else {
-            PSMTXScale(mtx, 1.0f, 1.0f, 1.0f);
-        }
+        PSMTXScale(mtx, 1.0f, 1.0f, 1.0f);
     }
 
     rec.w18 = mtx;
     if (a3) rec.b1e = 2;
     else rec.b1e = 1;
 
-    if ((((u32)p[3] >> 5) & 7) < 2) {
+    if (slot->type < 2) {
         if ((id >= 0x37 && id < 0x41) || (id >= 0x3cd && id < 0x3ce)) {
             ((u8*)&rec.w10)[3] = 0xa0;
         } else if (id == 0x2a8 || id == 0x2a9) {
             id -= 3;
         }
-        obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-        res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both2_sob.bin");
+        void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both2_sob.bin");
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
-        return;
-    }
-    if ((((u32)p[3] >> 5) & 7) == 2) {
-        obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-        res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both_sob.bin");
+    } else if (slot->type == 2) {
+        void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both_sob.bin");
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
-        return;
+    } else {
+        if (slot->type & 4) {
+            rec.ids[7] = (slot->type & 3) + 0xc;
+        }
+        void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "player_sob.bin");
+        fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
     }
-    if ((((u32)p[3] >> 5) & 7) & 4) {
-        rec.ids[7] = ((((u32)p[3] >> 5) & 7) & 3) + 0xc;
-    }
-    obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-    res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "player_sob.bin");
-    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
 }
 
 // Player-state accessors (0x80303750..).
