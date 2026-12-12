@@ -200,7 +200,7 @@ struct AudioContext { u8 pad[0x18]; JAUSoundObject* channels[4]; };
 static inline JAUSoundObject* getAudioChannel(u8* self, const s32 channel) {
     return ((AudioContext*)self)->channels[channel];
 }
-static inline f32 getPlayerAudioPan(const u8* self, s32 channel) {
+static inline f32 getPlayerAudioPan(const u8* self, s8 channel) {
     if(channel>=self[5])return 0.5f;
     f32 pan=0.5f;
     switch(self[5]){
@@ -675,6 +675,7 @@ extern "C" void fn_80458744(void* this_, s32 mode) {
 #pragma opt_strength_reduction off
 extern "C" void fn_80458880(u8* this_, u32 id, s8 mode) {
     u8* self=this_;
+    AudioContext* context=(AudioContext*)this_;
     if(mode>=4)return;
     if(id==0x48 && self[0x6a]==0)self[0x6a]=1;
     if(id==12)((JAISeMgr*)*(void**)(self+0x34))->stop(1);
@@ -712,13 +713,12 @@ extern "C" void fn_80458880(u8* this_, u32 id, s8 mode) {
     }
     if(mode>=0){
         if(id!=14 && id!=31 && id!=54 && id!=84 && id!=85 && id!=79 && id!=80)
-            (*(JAUSoundObject**)(self + (u32)(s32)mode * 4 + 0x18))->stopSound(JAISoundID(id),0);
-        u8* channelBase=self+mode*4;
-        stopAudioGroup(*(JAUSoundObject**)(channelBase+0x18));
-        JAISoundHandle* h=(*(JAUSoundObject**)(channelBase+0x18))->startSound(JAISoundID(id));
+            context->channels[mode]->stopSound(JAISoundID(id),0);
+        stopAudioGroup(context->channels[mode]);
+        JAISoundHandle* h=context->channels[mode]->startSound(JAISoundID(id));
         if(h && *h){
             JAISoundParamsMove* move=(JAISoundParamsMove*)((u8*)h->getSound()+0x48);
-            move->movePan(mode<0 ? 0.5f : getPlayerAudioPan(self,mode),0);
+            move->movePan(getAudioPan(self,mode),0);
         }
     }else{
         if(id!=14 && id!=31 && id!=54 && id!=84 && id!=85 && id!=79 && id!=80)
