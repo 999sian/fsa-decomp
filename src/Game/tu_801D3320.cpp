@@ -262,7 +262,7 @@ static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
                 f32 d = dx2 + dy2;
                 if (d > bestD) {
                     bestD = d;
-                    best = ids[i];
+                    best = *ids;
                 }
             }
         }
