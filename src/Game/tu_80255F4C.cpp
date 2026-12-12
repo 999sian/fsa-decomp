@@ -217,8 +217,8 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
                 s32 blockY = y >> 3;
                 s32 width = (u16)(image->mSizeX + 7) & ~7;
                 s32 offset = (blockX + blockY * (width >> 3)) << 6;
-                offset += (y & 7) << 3;
-                offset += x & 7;
+                offset = ((y & 7) << 3) + offset;
+                offset = (x & 7) + offset;
                 s32 dataOffset = image->mImageDataOffset + (offset >> 1);
                 u8 packed = ((u8*)image)[dataOffset];
                 u8 index = (packed >> 4) & 7;
