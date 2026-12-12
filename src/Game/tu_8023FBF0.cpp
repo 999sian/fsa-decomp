@@ -788,10 +788,14 @@ inline s32 linkRankOf(const char* p, s32& linked, s32& n) {
     return c + 1;
 }
 inline BOOL linkRankOwner(char* p) {
-    s32 v;
-    s32 linked;
     s32 n;
-    v = linkOrder(p);
+    s32 linked;
+    s32 v;
+    if (S32(p, 0xd60) >= 0) {
+        v = fn_80234004(S32(p, 0xd60));
+    } else {
+        v = S32(p, 0x1224);
+    }
     return v != linkRankOf(p, linked, n);
 }
 // The part of the player that says which player it is linked to.
