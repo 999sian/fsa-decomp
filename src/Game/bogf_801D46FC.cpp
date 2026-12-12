@@ -731,11 +731,25 @@ extern "C" void fn_801D63D0(u8* this_) {
         if (id >= 0) {
             BogfRupy* rupy = (BogfRupy*)fn_801F666C(fn_801F856C(), id);
             if (rupy != NULL) {
+                f32 z;
+                f32 random;
+                f32 two;
+                f32 scale;
+                f32 one;
+                union { f32 f; u32 bits; } rz, ry, rx;
                 JGeometry::TVec3<f32> v;
-                f32 scale = lbl_8053F0FC;
-                v.z = scale * bogfRandFrom(lbl_8053AAF8, 0x19660d) + scale;
-                v.y = bogfRandFromPM(lbl_8053AAF8, lbl_8053F134);
-                v.x = bogfRandFromPM(lbl_8053AAF8, lbl_8053F134);
+                one = lbl_8053F0D8;
+                two = lbl_8053F138;
+                scale = lbl_8053F134;
+                z = lbl_8053F0FC;
+                rz.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
+                ry.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
+                rx.bits = bogfRandBits(lbl_8053AAF8, 0x19660d);
+                random = rz.f;
+                random = random - one;
+                v.set(scale * (two * (rx.f - one) - one),
+                      scale * (two * (ry.f - one) - one),
+                      z + z * random);
                 rupy->mVel = v;
             }
         }
