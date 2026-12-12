@@ -171,23 +171,6 @@ static inline u8 tu801D3320_contains(u8 id, u8* list, int n) {
     return found;
 }
 
-static inline f32 tu801D3320_invSqrt(f32 x) {
-    if (x <= lbl_8053F084) {
-        return x;
-    }
-    f32 y = __frsqrte(x);
-    y = lbl_8053F094 * y * (lbl_8053F098 - x * (y * y));
-    return y;
-}
-
-static inline void tu801D3320_normalize(Vec3f& v) {
-    f32 sq = v.squared();
-    if (sq <= lbl_8053F088 * FLT_EPSILON) {
-        return;
-    }
-    v.scale(tu801D3320_invSqrt(sq));
-}
-
 static inline u8 tu801D3320_getRoomIds(char* this_, u8* ids) {
     return fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), ids, 0x30);
 }
