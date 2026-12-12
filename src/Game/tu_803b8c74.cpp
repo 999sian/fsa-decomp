@@ -394,4 +394,37 @@ void fn_803B950C(SaveSlot* slot, SaveBig* big) {
 
 }
 
+// Save data of the whole game: three slots and their big blocks.
+class SaveDataMgr {
+public:
+	SaveDataMgr() {
+		mVtable = lbl_804AFB30;
+		m08 = m0C = mCurSlot = 0;
+		for (s32 i = 0; i < 3; i++) {
+			initSlot(&mSlots[i], &mBigs[i]);
+		}
+	}
+	~SaveDataMgr();
+
+	/* 0x0000 */ void* mVtable;
+	/* 0x0004 */ s32 m04;
+	/* 0x0008 */ s32 m08;
+	/* 0x000C */ s32 m0C;
+	/* 0x0010 */ s32 mCurSlot;
+	/* 0x0020 */ SaveSlot mSlots[3] __attribute__((aligned(32)));
+	/* 0x0280 */ SaveBig mBigs[3] __attribute__((aligned(32)));
+};
+
+class Unk80510C6C {
+public:
+	Unk80510C6C();
+	~Unk80510C6C();
+
+	/* 0x00 */ void* mVtable;
+	/* 0x04 */ u8 m04[0xd8];
+};
+
+SaveDataMgr lbl_8050EC80;
+Unk80510C6C lbl_80510C6C;
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
