@@ -33,6 +33,7 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, u8* idx, s32 n, f32 a, f32 
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern const char* lbl_8049CA98[];
 
+#pragma pool_strings off
 static const char* sBaseTextures[9] = {
     "bg_tenkuu.bti",
     "tenkuunotou.bti",
