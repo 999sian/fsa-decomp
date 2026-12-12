@@ -102,7 +102,7 @@ void* fn_801F666C(void* a, s32 b);
 u8 fn_801CC8E4(void);
 void fn_802BAA00(void* p);
 void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
-void fn_801E9B54(void);
+void __ct__7FsaSlotFv(void);
 void fn_801E8C74(void* a, s32 b);
 f32 fn_801CB270(const char* name, GXTexObj* tex, GXTlutObj* tlut);
 s32 fn_801EA8C0(u8* param_1, u8* param_2);
@@ -117,13 +117,13 @@ static inline void fsaLoadTextures(FsaSlotManager* self) {
 
 extern "C" void* fn_801E9AFC(void) {
     if (lbl_8053AC50 == 0) {
-        __construct_array(lbl_804CA358, (void*)fn_801E9B54, NULL, 0x78, 2);
+        __construct_array(lbl_804CA358, (void*)__ct__7FsaSlotFv, NULL, 0x78, 2);
         lbl_8053AC50 = 1;
     }
     return lbl_804CA358;
 }
 
-extern "C" void fn_801E9B54(void) {
+extern "C" void __ct__7FsaSlotFv(void) {
 }
 
 extern "C" s32 fn_801E9B58(u8* param_1) {
