@@ -381,7 +381,7 @@ extern "C" void fn_803558A4(void* this_) {
                 f32* loc=(f32*)fn_8023E724(scanIndex);
                 f32 x=loc[0],y=loc[1];
                 s32 direction=fn_80230CFC(scanIndex);
-                f32* offset=(f32*)(lbl_804722B0+direction*8);
+                f32* offset=(f32*)((char*)lbl_804722B0+direction*8);
                 x+=offset[0];y+=offset[1];
                 p[0x264+scanIndex]=fn_8022C004(scanIndex);
                 if(p[0x264+scanIndex]==1 && fn_8023E8F0(scanIndex)==1 && fn_8023188C(scanIndex)==1 && fn_802319B4(scanIndex,17)==1 && !fn_80234D94(scanIndex) && (u8)mrtaInside(box,x,y)==1) {
