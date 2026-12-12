@@ -380,6 +380,9 @@ static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::
 }
 // Shows `value` on the five digits of the rupee counter, without leading zeros.
 static inline void MenuSetRupyNum8044(u8* self, s32 value) {
+    if (value < 0) {
+        value = 0;
+    }
     const u64* tag = sPrsTags;
     const u64* shadowTag = sPrskTags;
     s32 div = 10000;
@@ -423,11 +426,10 @@ extern "C" void fn_8044D894(u8* self) {
     const u64* window;
     const u64* picture;
     s32 sel;
-    s32 i;
 
     picture = sMenuPictureTags;
     window = sMenuWindowTags;
-    for (i = 0; i < 3; i++, picture++, window++) {
+    for (int i = 0; i < 3; i++, picture++, window++) {
         if (i == *(s16*)(self + 0xf8)) {
             ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*picture))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
             ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
@@ -444,7 +446,7 @@ extern "C" void fn_8044D894(u8* self) {
     }
 
     count = 0;
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
         if (set) {
             count++;
@@ -470,34 +472,7 @@ extern "C" void fn_8044D894(u8* self) {
         (*(J2DPane**)(*(u8**)(self + 0x30) + 4))->hide();
     }
 
-    for (i = 0; i < 7; i++) {
-        if (*(JPABaseEmitter**)(self + 0x6c + i * 4) != NULL) {
-            (*(JPABaseEmitter**)(self + 0x6c + i * 4))->becomeInvalidEmitter();
-            *(JPABaseEmitter**)(self + 0x6c + i * 4) = NULL;
-        }
-        if (*(JPABaseEmitter**)(self + 0x88 + i * 4) != NULL) {
-            (*(JPABaseEmitter**)(self + 0x88 + i * 4))->becomeInvalidEmitter();
-            *(JPABaseEmitter**)(self + 0x88 + i * 4) = NULL;
-        }
-    }
-    for (i = 0; i < 4; i++) {
-        if (*(JPABaseEmitter**)(self + 0xb0 + i * 4) != NULL) {
-            (*(JPABaseEmitter**)(self + 0xb0 + i * 4))->becomeInvalidEmitter();
-            *(JPABaseEmitter**)(self + 0xb0 + i * 4) = NULL;
-        }
-    }
-    for (i = 0; i < 3; i++) {
-        if (*(JPABaseEmitter**)(self + 0xa4 + i * 4) != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xa4 + i * 4));
-            *(JPABaseEmitter**)(self + 0xa4 + i * 4) = NULL;
-        }
-        if (*(JPABaseEmitter**)(self + 0xc0 + i * 4) != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xc0 + i * 4));
-            *(JPABaseEmitter**)(self + 0xc0 + i * 4) = NULL;
-        }
-    }
+    MenuClearEmitters8044(self);
 
     sel = -1;
     if (*(s32*)(lbl_80529DEC + 0x118) < 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
@@ -661,7 +636,7 @@ extern "C" void fn_8044D894(u8* self) {
         }
     }
 
-    for (i = 0; i < 7; i++) {
+    for (int i = 0; i < 7; i++) {
         if (i < count) {
             (*(J2DPane**)(self + 4))->search(sPadhuTags[i])->hide();
             (*(J2DPane**)(self + 4))->search(sPhuTags[i])->hide();
@@ -705,7 +680,7 @@ extern "C" void fn_8044D894(u8* self) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         bool set = (fn_802D6A9C()[0x131f7] & (u8)(1 << i)) != 0;
         if (set) {
             (*(J2DPane**)(self + 4))->search(sPj2Tags[i])->show();
@@ -734,37 +709,12 @@ extern "C" void fn_8044D894(u8* self) {
     }
 
     *(s32*)(self + 0x11c) = 0;
-    for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
+    for (int i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
         *(s32*)(self + 0x11c) += fn_80236100(i);
     }
 
     if (fn_80237060(0) == 2) {
-        const u64* tagA = sPrsTags;
-        const u64* tagB = sPrskTags;
-        s32 value = 0;
-        s32 div = 10000;
-        bool first = true;
-        for (i = 0; i < 6; i++) {
-            (*(J2DPane**)(self + 4))->search(tagA[i])->hide();
-            (*(J2DPane**)(self + 4))->search(tagB[i])->hide();
-        }
-        for (i = 0; i < 5; i++, tagA++, tagB++) {
-            s32 digit = value / div;
-            const ResTIMG* img;
-            value %= div;
-            div /= 10;
-            if (first && digit == 0 && i < 4) {
-                continue;
-            }
-            if (first) {
-                first = false;
-            }
-            img = (const ResTIMG*)fn_804030C4('TIMG', (void*)sRupyNumNames[digit]);
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tagA))->changeTexture(img, 0);
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tagB))->changeTexture(img, 0);
-            (*(J2DPane**)(self + 4))->search(*tagA)->show();
-            (*(J2DPane**)(self + 4))->search(*tagB)->show();
-        }
+        MenuSetRupyNum8044(self, 0);
         (*(J2DPane**)(*(u8**)(self + 0x24) + 4))->show();
         (*(J2DPane**)(*(u8**)(self + 0x34) + 4))->hide();
         *(s32*)(self + 0x12c) = *(s16*)(*(u8**)(self + 0xf4) + 6);
@@ -773,39 +723,11 @@ extern "C" void fn_8044D894(u8* self) {
         *(f32*)(*(u8**)(self + 0xd0) + 8) = 1.0f;
         (*(J2DPane**)(self + 4))->search('Pswbli')->setAlpha(30);
     } else {
-        const u64* tagA;
-        const u64* tagB;
-        s32 value = 2000 - *(s32*)(self + 0x11c);
-        s32 div;
-        bool first;
-        if (value < 0) {
-            value = 0;
+        s32 rest = 2000 - *(s32*)(self + 0x11c);
+        if (rest < 0) {
+            rest = 0;
         }
-        tagA = sPrsTags;
-        tagB = sPrskTags;
-        div = 10000;
-        first = true;
-        for (i = 0; i < 6; i++) {
-            (*(J2DPane**)(self + 4))->search(tagA[i])->hide();
-            (*(J2DPane**)(self + 4))->search(tagB[i])->hide();
-        }
-        for (i = 0; i < 5; i++, tagA++, tagB++) {
-            s32 digit = value / div;
-            const ResTIMG* img;
-            value %= div;
-            div /= 10;
-            if (first && digit == 0 && i < 4) {
-                continue;
-            }
-            if (first) {
-                first = false;
-            }
-            img = (const ResTIMG*)fn_804030C4('TIMG', (void*)sRupyNumNames[digit]);
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tagA))->changeTexture(img, 0);
-            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tagB))->changeTexture(img, 0);
-            (*(J2DPane**)(self + 4))->search(*tagA)->show();
-            (*(J2DPane**)(self + 4))->search(*tagB)->show();
-        }
+        MenuSetRupyNum8044(self, rest);
         (*(J2DPane**)(*(u8**)(self + 0x24) + 4))->hide();
         if (fn_802DE814()) {
             (*(J2DPane**)(*(u8**)(self + 0x34) + 4))->hide();
