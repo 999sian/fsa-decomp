@@ -1264,7 +1264,9 @@ struct MsgProc {
             base = layout->baseF0;
             pos = posA[cur] + (posB[cur] - 3.0f);
         }
-        return (base - pos) * 0.5f + 0.5f;
+        f32 delta = base - pos;
+        f32 half = 0.5f;
+        return delta * half + half;
     }
     s32 centerIndent() {
         s32 x = 0;
