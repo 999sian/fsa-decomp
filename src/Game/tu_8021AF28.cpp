@@ -30,6 +30,12 @@ static inline void resetDrawRec(DrawRec& rec) {
     rec.b2c = 1; rec.b2d = 0; rec.b2e = 0;
     rec.w30 = -1; rec.w34 = 0; rec.w38 = 2;
 }
+static inline s32 getDrawLayer(void* obj, s32 layer) {
+    if (fn_80219E04(obj)) {
+        layer = -6;
+    }
+    return layer;
+}
 extern "C" void fn_8021B1AC(void* this_);
 extern "C" void fn_8021AFB8(void* this_);
 extern "C" void fn_801F06F0(void* this_, void* table, u32 id, void* data, f32 f1, f32 f2, s32 mode);
