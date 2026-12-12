@@ -98,14 +98,6 @@ struct PlayerTrail {
     u8 onGround[0x31];
 };
 
-// Makes room for a new position at the head of the trail.
-inline void shiftPlayerTrail(PlayerTrail* t) {
-    for (s32 n = 0x30; n > 0; n--) {
-        t->pos[n] = t->pos[n - 1];
-        t->onGround[n] = t->onGround[n - 1];
-    }
-}
-
 // Puts the current position at the head of the trail. Same body as fn_8024B9E8.
 inline void pushTrail(PlayerTrail* t) {
     if (U8(t, 0x1216) != 0) {
