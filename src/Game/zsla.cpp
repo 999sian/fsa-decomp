@@ -284,13 +284,6 @@ static inline void ZslaLaunchUp(char* a, f32 height) {
     *(u8*)(a + 0x194) = 1;
     *(s32*)(a + 0x23c) = (s32)(height * (one / *(f32*)(a + 0x40)));
 }
-static inline void ZslaLaunch(char* a) {
-    f32 r = lbl_8053AAF8->rnd.get_ufloat_1();
-    f32 vx = 0.0f;
-    f32 vy = 3.2f + 0.6f * (2.0f * r - 1.0f);
-    JGeometry::TVec3<f32> vel(vx, vy, vx);
-    *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
-}
 #pragma opt_propagation off
 void fn_80222730(void* this_) {
     f32 zero;
