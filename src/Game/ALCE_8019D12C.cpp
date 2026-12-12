@@ -353,7 +353,6 @@ extern "C" void fn_8019DC5C(char* this_) {
     u8* flags;
     f32* pos;
     u32* words;
-    register ALCEWork* base;
     s32 i;
     s32 type;
     s32 id;
