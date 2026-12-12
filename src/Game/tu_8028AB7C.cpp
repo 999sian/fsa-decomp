@@ -43,6 +43,33 @@ extern "C" double cos(double);
 extern "C" f32 lbl_805404C4;
 extern "C" f32 lbl_805404C8;
 
+static inline f32 platformSin(f32 x) { return sin(x); }
+static inline f32 platformCos(f32 x) { return cos(x); }
+static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = platformSin(ax);
+    f32 sy = platformSin(ay);
+    f32 sz = platformSin(az);
+    cx = platformCos(ax);
+    f32 cy = platformCos(ay);
+    f32 cz = platformCos(az);
+    m[0][3] = lbl_805404C0;
+    m[1][3] = lbl_805404C0;
+    m[2][3] = lbl_805404C0;
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
+    m[2][0] = s * -sy;
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
+}
+
 #pragma opt_propagation on
 #pragma opt_common_subs on
 extern "C" void fn_8028AB7C(u8* this_) {
