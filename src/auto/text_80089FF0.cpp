@@ -561,6 +561,41 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
     return 0;
 }
 
+static inline bool showMapInfo(u32 address, bool newline, char* const base)
+{
+    if (address < 0x80000000 || address > 0x82FFFFFF) {
+        return false;
+    }
+    char* name;
+    u32 id;
+    u32 index;
+    u32 offset;
+    u32 start;
+    u32 size;
+    char buf[0x24];
+    char work[0x100];
+    const char* prefix = (const char*)&lbl_8053B868;
+    if (!newline) prefix = (const char*)&lbl_8053B87C;
+    bool found = searchPartialModule(address, &id, &index, &offset, &name);
+    if (found == true) {
+        searchNamePart((u8*)name, (u8*)buf, 32);
+        lbl_8053A914->print_f(base + 0x3a4, prefix, buf, offset, index);
+        newline = false;
+    }
+    if (lbl_8052E894.getFirstLink() != nullptr) {
+        u32 ret;
+        if (found == true) {
+            ret = fn_8008C528(buf, offset, index, (u32)&size, (u32)&start, (u32)work, 0x100, 1, newline);
+        } else {
+            ret = fn_8008C528(nullptr, address, -1, (u32)&size, (u32)&start, (u32)work, 0x100, 1, newline);
+        }
+        if ((u8)ret == true) {
+            return true;
+        }
+    }
+    return false;
+}
+
 #pragma opt_loop_invariants off
 extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 {
