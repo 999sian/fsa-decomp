@@ -428,7 +428,9 @@ static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry
             p3.set(path->points[seg + 2]);
         }
         f32 t = 0.0625f * (f32)step;
-        out->set(fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t), fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t));
+        f32 y = fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t);
+        f32 x = fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t);
+        out->set(x, y);
         break;
     }
     }
