@@ -236,10 +236,10 @@ extern "C" void fn_801D22DC(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keep
             }
         }
         this_->mCtrl.mFrame = frame;
-        calcSeq(this_);
+        calcSeq3(this_);
         this_->_20 = 0;
     } else {
-        calcSeq(this_);
+        calcSeq3(this_);
         this_->_20 = 1;
     }
 }
