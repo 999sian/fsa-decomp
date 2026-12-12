@@ -124,20 +124,7 @@ extern "C" void fn_801BEF40(u8* this_) {
         (p1.set(pos->x + box[2], pos->y + box[1], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p1.x)) ||
         (p2.set(pos->x + box[0], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p2.x)) ||
         (p3.set(pos->x + box[2], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p3.x))) {
-        JGeometry::TVec3<f32> sp(*pos);
-        sp.x = pos->x + box[0];
-        s32 j;
-        s32 i;
-        for (i = 0; i < 2; i++) {
-            sp.y = pos->y + box[1];
-            for (j = 0; j < 2; j++) {
-                if (fn_801CCC78(&sp, *(s32*)(this_ + 4))) {
-                    fn_802A20F0(lbl_8053AC98, &sp, -1, *(s32*)(this_ + 4), 0, 0);
-                }
-                sp.y += box[3] - box[1];
-            }
-            sp.x += box[2] - box[0];
-        }
+        lnbmHitTiles(this_);
         fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
         fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
         fn_801F0E34(this_, 0x30061, 0);
