@@ -808,21 +808,34 @@ inline s32 getModeOwnerCached(const char* p) {
     if (linked >= 0) return fn_8022CAF8(linked);
     return S32(p, 0x120c);
 }
-inline s32 linkRankRestrict(const char* __restrict p) {
+inline void getLinkOrder(const char* p, s32& order) {
+    if (S32(p, 0xd60) >= 0) {
+        order = fn_80234004(S32(p, 0xd60));
+    } else {
+        order = S32(p, 0x1224);
+    }
+}
+inline s32 linkRankRef(const char* p, s32& linked, s32& n) {
     s32 c;
     s32 i;
-    if (S32(p, 0xd60) < 0) return 0;
+    linked = S32(p, 0xd60);
+    if (linked < 0) return 0;
     c = 0;
-    for (i = 0; i < S32(p, 4); i++) {
-        if (S32(p, 0xd60) == fn_8022F3DC(i)) c++;
+    n = S32(p, 4);
+    for (i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) c++;
     }
     return c + 1;
 }
-inline BOOL isLinkOwnerCached(char* __restrict p) {
+inline BOOL isLinkOwnerCached(char* p) {
+    s32 order;
+    s32 linked;
+    s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        return linkIdx(p) != linkRankRestrict(p);
+        getLinkOrder(p, order);
+        return order != linkRankRef(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
