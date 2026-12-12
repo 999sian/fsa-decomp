@@ -505,6 +505,80 @@ struct Menu_Main {
     u8 alpha;                   // 0x4c2
 };
 
+#define MENU_INTRO
+struct Menu_Intro {
+    u8 pad0[0x10];
+    J2DScreen* screens[4];      // 0x10
+    u8 pad20[0x70 - 0x20];
+    J2DPane* pane70;            // 0x70
+    u8 pad74[0xa4 - 0x74];
+    J2DPane* paneA4;            // 0xa4
+    u8 padA8[0x158 - 0xa8];
+    J2DPane* bars[4];           // 0x158
+    J2DPane* barRoot;           // 0x168
+    u8 pad16C[0x174 - 0x16c];
+    MsgSinkObj2* sinks[4];      // 0x174
+    MsgSinkObj2* sink184;       // 0x184
+    EffHandle* eff188[4];       // 0x188
+    EffHandle* eff198[4];       // 0x198
+    u8 pad1A8[0x1b8 - 0x1a8];
+    EffHandle* handles[4];      // 0x1b8
+    JPABaseEmitter* emitters[30]; // 0x1c8
+    u8 pad240[4];
+    FVec3 position;             // 0x244
+    FVec3 positions[10];        // 0x250
+    s32 countdown[10];          // 0x2c8
+    FVec3 barPos[4];            // 0x2f0
+    s32 m320[4];                // 0x320
+    u8 pad330[0x340 - 0x330];
+    s32 m340[4];                // 0x340
+    s32 m350[4];                // 0x350
+    s32 m360[4];                // 0x360
+    s32 m370[4];                // 0x370
+    s32 m380[4];                // 0x380
+    u8 pad390[0x3a0 - 0x390];
+    s32 m3a0[4];                // 0x3a0
+    s32 m3b0[4];                // 0x3b0
+    s32 m3c0[4];                // 0x3c0
+    s32 m3d0[4];                // 0x3d0
+    s32 total[4];               // 0x3e0
+    f32 y3f0;                   // 0x3f0
+    f32 y3f4;                   // 0x3f4
+    u8 pad3F8[0x40c - 0x3f8];
+    f32 y40c;                   // 0x40c
+    u8 pad410[0x41c - 0x410];
+    f32 y41c;                   // 0x41c
+    f32 y420;                   // 0x420
+    f32 y424;                   // 0x424
+    u8 pad428[0x434 - 0x428];
+    s32 m434;                   // 0x434
+    s32 m438;                   // 0x438
+    u8 pad43C[0x440 - 0x43c];
+    s32 timer;                  // 0x440
+    s32 m444;                   // 0x444
+    u8 pad448[0x450 - 0x448];
+    s32 cur;                    // 0x450
+    s32 count;                  // 0x454
+    u8 pad458[0x460 - 0x458];
+    s16 m460[4];                // 0x460
+    u8 pad468[0x4ac - 0x468];
+    u8 order[4];                // 0x4ac
+    u8 pad4B0[0x4b8 - 0x4b0];
+    u8 selected[4];             // 0x4b8
+    u8 ready[4];                // 0x4bc
+    u8 mode;                    // 0x4c0
+    u8 m4c1;
+    u8 m4c2;
+    u8 pad4c3[0x4c8 - 0x4c3];
+    u8 m4c8;
+    u8 alphaTitle[13];          // 0x4c9
+    u8 alpha3[3];               // 0x4d6
+    u8 alpha[2];                // 0x4d9
+    u8 m4db;
+    u8 m4dc;
+    u8 m4dd;
+};
+
 extern "C" void fn_803A9830(Menu_Main* p) {
     switch (p->mode) {
     case 0:
