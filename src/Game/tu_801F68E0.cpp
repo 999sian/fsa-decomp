@@ -1169,6 +1169,9 @@ inline void* findPoolActor(ActorPool* pool, s32 id) {
 end:
     return r;
 }
+inline u8* findActorById(s32 id) {
+    return (u8*)findPoolActor((ActorPool*)fn_801F856C(), id);
+}
 
 inline f32 collisionSine(f32 dx, f32 dy) {
     f32 angle = JMath::atanTable_.atan2_(dx, dy);
@@ -1202,17 +1205,17 @@ extern "C" void fn_801F6A4C(void* pool) {
 	s32 retry;
 	s32 i;
 	s32 j;
-	s32 k;
-	u8* self = (u8*)pool;
+	s32 handle;
+	ActorPool* self = (ActorPool*)pool;
 	JGeometry::TVec3<f32> tp;
 	JGeometry::TBox2<f32> bb;
 	JGeometry::TBox2<f32> bx;
-	for (i = 0; i <= *(s32*)(self + 0x301c); i++) {
-		s32 handle = *(s32*)(self + 0x201c + i * 4);
+	for (i = 0; i <= self->mPendingCount; i++) {
+		handle = self->mPending[i];
 		if (handle == -1) {
 			continue;
 		}
-		a = findCollisionActorInPool(handle, (ActorPool*)lbl_8053AAF8->m4->m8);
+		a = (u8*)findPoolActor((ActorPool*)fn_801F856C(), handle);
 		if (a == NULL || a[0x11c] == 0) {
 			continue;
 		}
@@ -1221,9 +1224,8 @@ extern "C" void fn_801F6A4C(void* pool) {
 		addCollisionPosition(bx, a);
 		*(s32*)(a + 0x9c) = -1;
 
-		for (j = 0; j < *(s32*)(self + 0x301c); j++) {
-			s32 hb = *(s32*)(self + 0x201c + j * 4);
-			b = findCollisionActorInPool(hb, (ActorPool*)lbl_8053AAF8->m4->m8);
+		for (j = 0; j < self->mPendingCount; j++) {
+			b = (u8*)findPoolActor((ActorPool*)fn_801F856C(), self->mPending[j]);
 			if (b == NULL || b[0x11c] == 0) {
 				continue;
 			}
@@ -1237,8 +1239,8 @@ extern "C" void fn_801F6A4C(void* pool) {
 				continue;
 			}
 
-		bb = *(JGeometry::TBox2<f32>*)(b + 0x60);
-		addCollisionPosition(bb, b);
+			bb = *(JGeometry::TBox2<f32>*)(b + 0x60);
+			addCollisionPosition(bb, b);
 
 			if ((*(u32*)(a + 0xb8) & 0xff) == 2) {
 				if (collisionBoxesOverlap(bx, bb)) {
@@ -1271,9 +1273,9 @@ extern "C" void fn_801F6A4C(void* pool) {
 				tp.y = tp.y + cs;
 
 				if (*(u32*)(b + 0x1a0) == 0x424f594f) {
-                    *(JGeometry::TVec3<f32>*)(a + 0x3c) = collisionVelocity(collisionSine(dx, dy), collisionCosine(dx, dy), *(f32*)(a + 0x44));
-                    *(u16*)(b + 0x94) = 1;
-                }
+					*(JGeometry::TVec3<f32>*)(a + 0x3c) = collisionVelocity(collisionSine(dx, dy), collisionCosine(dx, dy), *(f32*)(a + 0x44));
+					*(u16*)(b + 0x94) = 1;
+				}
 				if (!fn_801F23BC(a, *(u32*)(a + 4), &tp, a + 0xc, a + 0x80, NULL, NULL, 0)) {
 					*(JGeometry::TVec3<f32>*)(a + 0xc) = tp;
 					retry++;
