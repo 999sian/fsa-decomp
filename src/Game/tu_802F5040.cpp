@@ -1481,25 +1481,25 @@ static inline u8* UnpackResource802F(u8* this_, u8* src) {
     return data;
 }
 // The same conversion, for palettes whose very first color isn't needed.
-static inline void ConvertPaletteRows802F(u8* dst, u8* input, u32 len) {
-    for (s32 i = 0; (u32)i < len; i += 2) {
-        u16 v;
-        if (i != 0 && !(i & 0x1f)) {
-            v = 0;
-        } else {
-            u8* p = input + i;
-            u16 w = p[0] | (p[1] << 8);
-            v = ((w & 0x1f) << 10) | (w & 0x3e0) | ((w >> 10) & 0x1f) | 0x8000;
-            if (i == 0) v = 0;
-        }
-        u8* d = dst + i;
-        d[0] = v >> 8;
-        d[1] = v;
+static inline void ConvertPaletteColor802F(u8* dst, u8* input, s32 i) {
+    u16 v;
+    if (i != 0 && !(i & 0x1f)) {
+        v = 0;
+    } else {
+        u8* p = input + i;
+        u16 w = p[0] | (p[1] << 8);
+        v = ((w & 0x1f) << 10) | (w & 0x3e0) | ((w >> 10) & 0x1f) | 0x8000;
+        if (i == 0) v = 0;
     }
+    u8* d = dst + i;
+    d[0] = v >> 8;
+    d[1] = v;
 }
 static inline void LoadPaletteRows802F(u8* this_, u8* dst, u8* src, u32 srcOff, u32 len) {
     u8* input = UnpackResource802F(this_, src) + srcOff;
-    ConvertPaletteRows802F(dst, input, len);
+    for (s32 i = 0; (u32)i < len; i += 2) {
+        ConvertPaletteColor802F(dst, input, i);
+    }
 }
 // Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
 static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
