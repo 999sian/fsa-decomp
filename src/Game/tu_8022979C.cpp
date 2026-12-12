@@ -97,23 +97,40 @@ extern "C" Actor* fn_8022979C(Actor* p, s16 n) {
 #pragma opt_propagation off
 extern "C" void fn_802297FC(Actor* this_) {
     u8* p = (u8*)this_;
+    JGeometry::TVec3<f32>* pos;
+    s32 id;
     DrawRec prm;
     switch ((*(u32*)(p + 0x90) >> 2) & 0x3f) {
     case 0:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 1:
-        sobDraw(p, 0, 0);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 0);
         break;
     case 2:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 3:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 4:
     case 14:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 6:
     case 7:
@@ -121,19 +138,34 @@ extern "C" void fn_802297FC(Actor* this_) {
     case 9:
         prm.b1c = 2;
         prm.b2d = 1;
-        sobDraw(p, &prm, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, &prm);
+        syncSob(p, 1);
         break;
     case 10:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 11:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 12:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 13:
-        sobDraw(p, 0, 1);
+        id = *(s32*)(p + 0x234);
+        pos = (JGeometry::TVec3<f32>*)(p + 0xc);
+        drawSob(*(s32*)(p + 4), *pos, id, 0);
+        syncSob(p, 1);
         break;
     case 5:
         break;
