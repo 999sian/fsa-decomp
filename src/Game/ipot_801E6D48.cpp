@@ -207,9 +207,9 @@ static inline void ipotDropRupies(char* p, u32 param, s32 count) {
         if (idx >= 0) {
             char* rupy = fn_801F666C(fn_801F856C(), idx);
             if (rupy != 0) {
-                JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
-                                          0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
-                                          6.0f * ipotRandom(&lbl_8053AAF8->rnd) + 6.0f);
+                JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) - 1.0f),
+                                          0.6f * (2.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) - 1.0f),
+                                          6.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) + 6.0f);
                 *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
             }
         }
