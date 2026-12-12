@@ -368,6 +368,25 @@ static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row
     }
 }
 
+// Fills order with the player indices, highest rank first, then by their sprites' y.
+static inline void tu80301_orderPlayers(s32* order, const PlayerRow_80301CD0* row, s32 slot) {
+    s32 mask = row->mask;
+    for (s32 i = 0; i < 4; i++) {
+        order[i] = i;
+    }
+    for (s32 n = 3; n > 0; n--) {
+        for (s32 i = 0; i < n; i++) {
+            if (tu80301_rank(mask, slot, order[i]) < tu80301_rank(mask, slot, order[i + 1]) ||
+                (tu80301_rank(mask, slot, order[i]) == tu80301_rank(mask, slot, order[i + 1]) &&
+                 row->slots[order[i]].f1 < row->slots[order[i + 1]].f1)) {
+                s32 temp = order[i];
+                order[i] = order[i + 1];
+                order[i + 1] = temp;
+            }
+        }
+    }
+}
+
 static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
     return fn_803074A4(slot->type, slot->id | (slot->idHi << 8));
 }
@@ -1822,7 +1841,7 @@ extern u8 lbl_8053AD1C[4];
 extern "C" u16 fn_8037F0CC(s32);
 extern "C" void fn_803085A4(s32, s32);
 #pragma opt_common_subs off
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     if (flag) {
         u8* rec = lbl_80506DE8 + player * 0x68;
@@ -1855,14 +1874,10 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     }
     s32 limit = lbl_80541618[lbl_8053AD08] - 2;
     u8* rec = lbl_80506DE8 + player * 0x68;
-    u8* base = lbl_805071E8 + player * 0x100;
-    u8* dst = rec;
-    start *= 2;
-    for (s32 n = 0; n < limit; n++, dst += 4) {
-        u16* src = (u16*)(base + start);
-        u32 word = ((u32)src[1] << 16) | src[0];
-        *(u32*)(dst + 8) = tu80301_swapWord(word);
-        start += 4;
+    u16* words = (u16*)(lbl_805071E8 + player * 0x100);
+    for (s32 n = 0; n < limit; n++) {
+        u16* src = &words[start + n * 2];
+        ((u32*)rec)[n + 2] = tu80301_swapWord(src[0] | (src[1] << 16));
     }
     u32 sum = 0;
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
