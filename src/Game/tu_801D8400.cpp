@@ -631,40 +631,7 @@ struct T84Slot19 {
     virtual u8 v17(u32 room, JGeometry::TVec3<f32>* pos);
 };
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
-inline void t84Row(char* p, s32 n, f32 x, f32 y) {
-    s32 offset = n * 8;
-    for (s32 j = 0; j < 4; j++) {
-        ((JGeometry::TVec2<f32>*)(p + (offset + 0x2d4)))->set(x, y);
-        offset += 8;
-        x += lbl_8053F1F4;
-    }
-}
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 struct T84 { u8 pad[0x2d4]; JGeometry::TVec2<f32> mTbl[12]; };
-
-static inline void t84SetRow(char* p, s32 n, f32 x, f32 y) {
-    for (s32 j = 0; j < 4; j++) {
-        ((T84*)p)->mTbl[n + j].set(x, y);
-        x += lbl_8053F1F4;
-    }
-}
-
-static inline void t84InitTargets(char* p) {
-    f32 x0 = *(f32*)(p + 0x24) - lbl_8053F22C;
-    f32 y = lbl_8053F1E4 + *(f32*)(p + 0x28);
-    f32 dy = lbl_8053F1E8 * ((*(f32*)(p + 0x2d0) - lbl_8053F230) - y);
-    for (s32 i = 0; i < 3; i++) {
-        f32 x = x0;
-        for (s32 j = 0; j < 4; j++) {
-            ((T84*)p)->mTbl[i * 4 + j].set(x, y);
-            x += lbl_8053F1F4;
-        }
-        y += dy;
-    }
-}
 
 static inline void t84InitTable(char* p) {
     f32 x0 = *(f32*)(p + 0x24) - lbl_8053F22C;
@@ -726,7 +693,7 @@ extern "C" void fn_801DA124(void* self) {
         v.y += lbl_8053F1F8;
     }
     *(f32*)(a + 0x2d0) = v.y;
-    t84InitTargets(a);
+    t84InitTable(a);
     *(s32*)(a + 0x248) = 0;
     *(s32*)(a + 0x24c) = 0;
     *(s32*)(a + 0x250) = -1;
