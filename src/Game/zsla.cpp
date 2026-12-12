@@ -268,8 +268,9 @@ extern "C" const f32 lbl_8053FEC0, lbl_8053FEC4, lbl_8053FEC8, lbl_8053FECC, lbl
 extern "C" f32 __fmadds(f32, f32, f32);
 extern "C" f32 __fmsubs(f32, f32, f32);
 static inline void ZslaLaunch(char* a) {
+    f32 r = lbl_8053AAF8->rnd.get_ufloat_1();
     f32 vx = 0.0f;
-    f32 vy = 3.2f + 0.6f * (2.0f * lbl_8053AAF8->rnd.get_ufloat_1() - 1.0f);
+    f32 vy = 3.2f + 0.6f * (2.0f * r - 1.0f);
     JGeometry::TVec3<f32> vel(vx, vy, vx);
     *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
 }
