@@ -60,6 +60,12 @@ struct ActorSlot9 {
     virtual void slot9();
 };
 
+struct ChaseParams {
+    /* 0x000 */ u8 pad0[0x260];
+    /* 0x260 */ f32 mAccel[2];    // per chase kind (TV / GBA)
+    /* 0x268 */ f32 mMaxSpeed[2];
+};
+
 static inline JGeometry::TVec2f& subtractVec(JGeometry::TVec2f& value, const JGeometry::TVec2f& pos) {
     value.x -= pos.x;
     value.y -= pos.y;
@@ -83,8 +89,7 @@ extern "C" void fn_802B7CD8(void* this_) {
 
 #pragma opt_common_subs on
 
-#pragma opt_strength_reduction on
-#pragma opt_lifetimes off
+#pragma opt_dead_code off
 extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
     JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_+0x298));
     s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
@@ -97,9 +102,7 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
     if(otherRoom==room) {
         JGeometry::TVec2f* source=(JGeometry::TVec2f*)fn_8023E724(*(s32*)(this_+0x298));
         JGeometry::TVec2f delta(source->x,source->y);
-        delta.x-=*(f32*)(this_+0xc);
-        delta.y-=*(f32*)(this_+0x10);
-        *(JGeometry::TVec2f*)(this_+0x284)=delta;
+        *(JGeometry::TVec2f*)(this_+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(this_+0xc));
         ((JGeometry::TVec2f*)(this_+0x284))->normalize();
         idx<<=2;
         char* indexed=this_+idx;
@@ -145,10 +148,7 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
         *(s32*)(this_+0x250)=0;
     }
 }
-#pragma opt_lifetimes reset
-#pragma opt_strength_reduction reset
-#pragma opt_propagation off
-#pragma opt_common_subs off
+#pragma opt_dead_code reset
 extern "C" void fn_802B8078(char* this_) {
     s32 oldRoom;
     s32 nextRoom;
