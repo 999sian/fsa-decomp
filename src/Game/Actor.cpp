@@ -2057,19 +2057,19 @@ inline f32 blkSquareMag(register const Vec* src) {
     return ret;
 }
 inline f32 blkInvSqrt(f32 x) {
-    if (x <= lbl_8053F740) {
+    if (x <= 0.0f) {
         return x;
     }
     f32 y = __frsqrte(x);
-    y = lbl_8053F74C * y * (lbl_8053F750 - (x * (y * y)));
+    y = 0.5f * y * (3.0f - (x * (y * y)));
     return y;
 }
 inline f32 blkSqrt(f32 x) {
-    if (x <= lbl_8053F740) {
+    if (x <= 0.0f) {
         return x;
     }
     f32 y = __frsqrte(x);
-    y = lbl_8053F74C * y * (lbl_8053F750 - (x * (y * y)));
+    y = 0.5f * y * (3.0f - (x * (y * y)));
     return x * y;
 }
 } // namespace
@@ -2085,12 +2085,8 @@ static inline u8 ee8f4_t(Actor* a, s32 i) {
 
 #pragma opt_common_subs off
 extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, s32 d) {
-    u8 first = true;
-    s32 slot = 0;
-    Actor* aa = a;
     Vec best;
     Vec p;
-    Vec delta;
     f32 min;
 
     p = a->field_0C;
@@ -2100,29 +2096,30 @@ extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, s32 d) {
     min = blkSquareMag(&best);
     p.y = p.y - p.z;
 
-    for (; slot < 4; slot++) {
+    u8 first = 1;
+    s32 slot = 0;
+    while (slot < 4) {
         if (d != 0) {
             slot = d - 1;
         }
         if (fn_8023F264(slot)) {
-            s32 t = aa->field_04;
-            u8 ok = false;
-            if (ee8f4_eq(fn_8023DE58(slot), t) || ee8f4_t(aa, slot)) {
-                ok = true;
+            s32 t = (s32)a->field_04;
+            u8 ok = 0;
+            if (ee8f4_eq(fn_8023DE58(slot), t) || ee8f4_t(a, slot)) {
+                ok = 1;
             }
-            if (ok) {
-                if (!fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
-                    blkSubtract(&a->field_1AC[slot], &p, &delta);
-                    if (first) {
-                        min = blkSquareMag(&delta);
+            if (ok && !fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
+                Vec delta;
+                blkSubtract(&a->field_1AC[slot], &p, &delta);
+                if (first) {
+                    min = blkSquareMag(&delta);
+                    best = delta;
+                    first = 0;
+                } else {
+                    f32 d2 = blkSquareMag(&delta);
+                    if (d2 < min) {
+                        min = d2;
                         best = delta;
-                        first = false;
-                    } else {
-                        f32 d2 = blkSquareMag(&delta);
-                        if (d2 < min) {
-                            min = d2;
-                            best = delta;
-                        }
                     }
                 }
             }
@@ -2130,6 +2127,7 @@ extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, s32 d) {
         if (d != 0) {
             break;
         }
+        slot++;
     }
 
     if (b != 0) {
