@@ -110,15 +110,14 @@ struct Psw2Group {
 };
 struct Psw2 : Actor {
     bool isGroupReady() {
-        s32 j;
         s32 i;
         if ((field_90 >> 4) & 3) return false;
         for (i = 0; i < 3; i++) {
             char* member = (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]);
             if (*(f32*)(member + 0x254) < 8.0f) return false;
         }
-        for (j = 0; j < 3; j++) {
-            char* member = (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[j]);
+        for (i = 0; i < 3; i++) {
+            char* member = (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]);
             *(u8*)(member + 0x250) = 1;
         }
         return true;
