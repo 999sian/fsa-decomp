@@ -106,16 +106,24 @@ static inline JGeometry::TVec2<f32> tuCenterOf(const JGeometry::TBox2f* b) {
 }
 
 static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
-    c.z = 0.0f;
-    JGeometry::TVec2<f32> m = tuCenterOf(box);
-    c.x = m.x;
-    c.y = m.y;
+    f32 z = 0.0f;
+    f32 x1 = box->f.x;
+    f32 x0 = box->i.x;
+    f32 y1 = box->f.y;
+    f32 y0 = box->i.y;
+    c.z = z;
+    c.x = 0.5f * (x0 - x1) + x1;
+    c.y = 0.5f * (y0 - y1) + y1;
 }
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
-    JGeometry::TBox2f b = tuGetBox(box);
+    f32 x0 = box[0];
+    f32 y0 = box[1];
+    f32 x1 = box[2];
+    f32 y1 = box[3];
+    f32 x = v.x;
     bool ret = false;
-    if (v.x >= b.i.x && v.y >= b.i.y && v.x < b.f.x && v.y < b.f.y) {
+    if (x >= x0 && v.y >= y0 && x < x1 && v.y < y1) {
         ret = true;
     }
     return ret;
