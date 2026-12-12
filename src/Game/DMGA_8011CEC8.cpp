@@ -148,6 +148,27 @@ extern "C" void fn_8011CF48(void* this_) {
     }
 }
 
+// Rumble every player's controller.
+static inline void DmgaRumbleAll(s32 strength) {
+    for (s32 i = 0; i < 4; i++) {
+        fn_80230BF4(i, 3);
+        fn_80230498(i, fn_8023E724(i), 0x3f, strength, -0x80, -0x80, 1);
+    }
+}
+
+// Position of the 'DMLK' actor, or the origin when there is none.
+static inline JGeometry::TVec3<f32>* DmgaLinkPos(JGeometry::TVec3<f32>* origin) {
+    u8* mgr = (u8*)fn_8011921C();
+    u8* node = (u8*)fn_8011871C(mgr, *(s32*)(mgr + 0x10), 0x444d4c4b);
+    if (node == *(u8**)((u8*)fn_8011921C() + 0x14)) {
+        origin->x = lbl_8053C860;
+        origin->y = lbl_8053C860;
+        origin->z = lbl_8053C860;
+        return origin;
+    }
+    return (JGeometry::TVec3<f32>*)(*(u8**)node + 0x24);
+}
+
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
