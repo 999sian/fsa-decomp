@@ -102,41 +102,49 @@ extern "C" f32 lbl_8053FCD8;
 extern "C" f32 lbl_8053FCDC;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_8021B1AC(void* this_) {
- char* p=(char*)this_;
- u32 layer;
- DrawRec rec;
- f32 m[3][4];
- rec.b1f=layer=0;
- if(fn_80219E04(this_))layer=-6;
- rec.b1d=layer;
- fn_801F06F0(this_,lbl_8046A660,0x279,&rec,lbl_8053FCD4,lbl_8053FCD4,-1);
- ((u8*)&rec)[0x13]=200; rec.b1d=0;
- if(*(u32*)(p+0x138)==0) fn_801EF830(*(void**)(p+4),p+0xc,&rec,0x407,lbl_8046A660,0x279,0);
- resetDrawRec(rec);
- rec.b1f=layer=0;
- if(fn_80219E04(this_))layer=-6;
- rec.b1d=layer+1;
- m[0][3]=lbl_8053FCCC; m[1][3]=lbl_8053FCCC; m[2][3]=lbl_8053FCCC;
- u32 off=((u32)(s32)*(s16*)(p+0x2cc)>>2)&0x3ff8;
- f32 c;
- f32 s=*(f32*)(sincosTable___5JMath+off);
- c=*(f32*)(sincosTable___5JMath+off+4);
- m[1][1]=lbl_8053FCD4;
- m[0][2]=s; m[0][0]=c; m[2][0]=-s; m[2][2]=c;
- m[2][1]=lbl_8053FCCC; m[1][2]=lbl_8053FCCC; m[1][0]=lbl_8053FCCC; m[0][1]=lbl_8053FCCC;
- rec.w18=m;
- *(f32*)(p+0x10)+=-21.0f;
- fn_801F06F0(this_,lbl_8046A660,0x27a,&rec,lbl_8053FCD4,lbl_8053FCD4,-1);
- f32 raise=-10.5f;
- *(f32*)(p+0x10)-=-21.0f;
- ((u8*)&rec)[0x13]=200; rec.b1d=0;
- *(f32*)(p+0x10)+=raise;
- if(*(u32*)(p+0x138)==0) fn_801EF830(*(void**)(p+4),p+0xc,&rec,0x407,lbl_8046A660,0x27a,0);
- *(f32*)(p+0x10)-=-10.5f;
+    char* p = (char*)this_;
+    DrawRec rec;
+    f32 m[3][4];
+    rec.b1f = 0;
+    rec.b1d = getDrawLayer(this_, 0);
+    fn_801F06F0(this_, lbl_8046A660, 0x279, &rec, 1.0f, 1.0f, -1);
+    ((u8*)&rec)[0x13] = 200;
+    rec.b1d = 0;
+    if (*(u32*)(p + 0x138) == 0) {
+        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, 0x279, 0);
+    }
+    rec.reset();
+    rec.b1f = 0;
+    rec.b1d = getDrawLayer(this_, 0) + 1;
+    m[0][3] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][3] = 0.0f;
+    f32 cos;
+    f32 sin = sincosTable___5JMath[(*(s16*)(p + 0x2cc) >> 5) & 0x7ff].sin;
+    cos = sincosTable___5JMath[(*(s16*)(p + 0x2cc) >> 5) & 0x7ff].cos;
+    m[1][1] = 1.0f;
+    m[0][2] = sin;
+    m[0][0] = cos;
+    m[2][0] = -sin;
+    m[2][2] = cos;
+    m[2][1] = 0.0f;
+    m[1][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[0][1] = 0.0f;
+    rec.w18 = m;
+    *(f32*)(p + 0x10) += -21.0f;
+    fn_801F06F0(this_, lbl_8046A660, 0x27a, &rec, 1.0f, 1.0f, -1);
+    *(f32*)(p + 0x10) -= -21.0f;
+    ((u8*)&rec)[0x13] = 200;
+    rec.b1d = 0;
+    *(f32*)(p + 0x10) += -10.5f;
+    if (*(u32*)(p + 0x138) == 0) {
+        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, 0x27a, 0);
+    }
+    *(f32*)(p + 0x10) -= -10.5f;
 }
-#pragma opt_common_subs reset
 extern "C" void fn_8021B548(void* this_) {
     char* p = (char*)this_;
     char cVar2 = 0;
