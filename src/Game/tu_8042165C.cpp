@@ -1844,43 +1844,33 @@ static inline void HudUpdateActive(HudPlayers* hud, u8 mask) {
     }
 }
 
-// Shows the panes of the players in the game and hides the others'.
-static inline void HudResetPanes(u8* this_) {
-    for (s32 j = 0; j < 4; j++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << j)) {
-            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags2[j])[0xb0] = 1;
-            GetHeart(*(u8**)(this_ + 4), hudMarkTags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudIibTags[j])[0xb0] = 1;
-            if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89]) {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 1;
-            } else {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 0;
-            }
-            if (((lbl_8053AAF8[0x83] >> (j * 2)) & 3U) == 2) {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 1;
-                GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 1;
-                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
-            } else {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
-            }
-        } else {
-            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags2[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudMarkTags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudIibTags[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
-        }
-    }
+// Puts one player's counters, timers and fades back to their start.
+static inline void HudResetPlayer(HudPlayers* hud, s32 i) {
+    HudShownCounts* shown = (HudShownCounts*)lbl_80529DEC;
+    shown->countD8[i] = fn_80237774(i);
+    shown->countE8[i] = fn_80236100(i);
+    shown->count108[i] = fn_802375B0(i);
+    hud->unk158[i] = 0x180;
+    hud->timer168[i] = 0;
+    hud->timer178[i] = 0;
+    hud->timer188[i] = 0;
+    hud->slide[i] = lbl_80543A40;
+    hud->alpha108[i] = lbl_80543A40;
+    hud->alpha118[i] = lbl_80543A40;
+    hud->alpha128[i] = lbl_80543A40;
+    hud->alpha138[i] = lbl_80543A40;
+    hud->lastSpot[i] = i;
+    hud->spot[i] = 0xff;
+    hud->blocked[i] = 0;
+    hud->spotTimer[i] = 0;
+    hud->count1A8[i] = 0;
+    hud->count1B8[i] = 0;
+    hud->count1C8[i] = 0;
+    hud->timer1E8[i] = 0;
+    hud->timer1F8[i] = 0;
+    hud->timer200[i] = 0;
+    hud->count1D8[i] = 0;
+    hud->timer208[i] = 0;
 }
 
 // Gives every player's state panes their first picture.
