@@ -160,17 +160,18 @@ public:
         }
     }
 
+    void setText(u64 tag, const char* text) {
+        strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search(tag)), text);
+    }
+
     // Shows the selected stage's name and moves the cursor there; from 10 on it's the random choice.
     void showSelected(s32 selected) {
-        f32 y;
-        f32 x;
-        J2DScreen* screen;
         if (selected >= 10) {
             f14 = 30;
             f18 = 1;
             fn_803832BC(fe4, 0x109, 0, 0, 0);
-            strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search('Tsn01')), (char*)fe4);
-            strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search('Tsn02')), (char*)fe4);
+            setText('Tsn01', (char*)fe4);
+            setText('Tsn02', (char*)fe4);
         } else {
             if (f14 > 30) {
                 f14 = 0;
@@ -180,11 +181,11 @@ public:
             } else {
                 fe4[0] = 0;
             }
-            strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search('Tsn01')), (char*)fe4);
-            strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search('Tsn02')), (char*)fe4);
+            setText('Tsn01', (char*)fe4);
+            setText('Tsn02', (char*)fe4);
 
-            x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.x;
-            y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.y;
+            f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.x;
+            f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.y;
             ((J2DScreen*)f24)->search('Ndata04')->move(x, y);
         }
     }
