@@ -295,8 +295,11 @@ extern f32 lbl_804A31C8[][4];
 extern f32 lbl_8053E7D0;
 extern f32 lbl_8053E7E0;
 extern f32 lbl_8053E7E4;
-#pragma opt_lifetimes off
-#pragma opt_propagation off
+static inline void DdgoSetEmitterRotation(JPABaseEmitter* emitter, s16 x, s16 y, s16 z) {
+    JPAGetXYZRotateMtx(x, y, z, emitter->mGlobalRot);
+}
+#pragma opt_propagation on
+#pragma opt_lifetimes on
 extern "C" void fn_801ACCF0(char* t) {
     s32 j;
     s32 i;
@@ -305,53 +308,35 @@ extern "C" void fn_801ACCF0(char* t) {
     f32 stepX;
     f32 scale = 1.0f;
     f32 p[3];
-    f32* b;
-    s32 one;
-    u32 bits;
-    s32 zero;
-    char* em;
 
     if (*(s32*)(t + 0x294) == 1) {
         scale = lbl_8053E7E0;
     }
-        switch (*(s32*)(t + 0x230)) {
-        case 0xc:
-            *(void**)(t + 0x29c) = fn_8013CC50(*(u32*)(t + 4), t + 0xc, scale, 0x1ac, 1, 1, 0, 0, 1);
-            if (*(void**)(t + 0x29c) == 0) {
-                return;
-            }
-            *(s32*)(t + 0x238) = 8;
-            *(s32*)(t + 0x230) = 0xd;
-        case 0xd:
-
+    switch (*(s32*)(t + 0x230)) {
+    case 0xc:
+        *(void**)(t + 0x29c) = fn_8013CC50(*(u32*)(t + 4), t + 0xc, scale, 0x1ac, 1, 1, 0, 0, 1);
+        if (*(void**)(t + 0x29c) == 0) {
+            return;
+        }
+        *(s32*)(t + 0x238) = 8;
+        *(s32*)(t + 0x230) = 0xd;
+    case 0xd:
         if (*(void**)(t + 0x29c) != 0) {
             flags = 0;
             if (*(s32*)(t + 0x98) == 2) {
                 flags = 0x4000;
             }
             fn_8013CB44(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
-            s16 xrot=(s16)flags;
+            s16 xrot = (s16)flags;
             const s32* __restrict angles = lbl_804689C0;
             JPAGetXYZRotateMtx(xrot, (s16)angles[*(s32*)(t + 0x98)], -0x8000, (f32(*)[4])(*(char**)(t + 0x29c) + 0x68));
             fn_801F0E34(t, 0x30011, 0);
         }
 
         if (*(s32*)(t + 0x238) == 0) {
-            f32 left;
-            f32 top;
-            f32 right;
-            f32 bottom;
-            s32 dir = *(s32*)(t+0x98);
-            left = ((f32*)lbl_804A31C8)[dir*4];
-            b = lbl_804A31C8[dir];
-            top = b[1];
-            bottom = b[3];
-            right = b[2];
-            left=scale*left; top=scale*top; bottom=scale*bottom;
-            *(f32*)(t+0x60)=left;
-            *(f32*)(t+0x64)=top;
-            *(f32*)(t+0x68)=scale*right;
-            *(f32*)(t+0x6c)=bottom;
+            s32 dir = *(s32*)(t + 0x98);
+            ((JGeometry::TBox2<f32>*)(t + 0x60))->set(scale * lbl_804A31C8[dir][0], scale * lbl_804A31C8[dir][1],
+                                                      scale * lbl_804A31C8[dir][2], scale * lbl_804A31C8[dir][3]);
             fn_801F2B7C(t, *(s32*)(t + 0x114), -1, 9);
             fn_801F2B20(t, 5);
             *(JGeometry::TVec3f*)p = *(JGeometry::TVec3f*)(t+0xc);
@@ -380,30 +365,23 @@ extern "C" void fn_801ACCF0(char* t) {
             }
         }
 
-    if (*(s32*)(t + 0x108) > 0) {
-        return;
-    }
-    one=1;
-    zero=0;
-    em = *(char**)(t + 0x29c);
-    if (em != 0) {
-        bits=*(u32*)(em+0xf4);
-        *(u32*)(em+0xf4)=bits|1;
-        *(s32*)(em + 0x24) = one;
-        *(char**)(t + 0x29c) = (char*)zero;
-    }
-    em = *(char**)(t + 0x2a0);
-    if (em != 0) {
-        *(s32*)(em + 0xf4) |= 1;
-        *(s32*)(em + 0x24) = one;
-        *(char**)(t + 0x2a0) = (char*)zero;
-    }
-    *(u8*)(t + 0x11c) = 0;
-    break;
-    default: break;
+        if (*(s32*)(t + 0x108) > 0) {
+            return;
+        }
+        for (int n = 0; n < 2; n++) {
+            if (((Handles_ddgo*)t)->h[n] != 0) {
+                ((JPABaseEmitter*)((Handles_ddgo*)t)->h[n])->becomeInvalidEmitter();
+                ((Handles_ddgo*)t)->h[n] = 0;
+            }
+        }
+        *(u8*)(t + 0x11c) = 0;
+        break;
+    default:
+        break;
     }
 }
-
+#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_801ACFF4(void* this_) {
     f32* table;
     char* t=(char*)this_;
