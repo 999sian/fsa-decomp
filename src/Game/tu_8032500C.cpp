@@ -476,6 +476,7 @@ extern "C" void fn_80325A30(Actor* a) {
         }
     }
 }
+#pragma opt_lifetimes reset
 #pragma dont_inline reset
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_8029EDB8(void*, void*, s32, s32, void*);
