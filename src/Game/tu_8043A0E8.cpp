@@ -33,9 +33,6 @@ struct FsaMenuNumber {
     u8 used;
 };
 
-struct FsaBlock48 {
-    u32 w[12];
-};
 struct Fn8043D644_Obj {
     void fn_8043D034();
     void fn_8043CF40();
