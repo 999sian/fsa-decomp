@@ -1003,13 +1003,13 @@ soundStarted:
 #include "JSystem/JAudio/JAUInitializer.h"
 #include "JSystem/JAudio/JAUAudioArchive.h"
 extern "C" void fn_8003C984(void*);
-struct FsaAudienceBase {
-    FsaAudienceBase() {
-        fn_8003C984(this);
-        *(void**)this = lbl_80495480;
-    }
-    ~FsaAudienceBase(); // dtor_8003AE9C
+struct FsaAudienceSetting {
+    FsaAudienceSetting() { fn_8003C984(this); }
     u8 pad[0x50];
+};
+struct FsaAudienceBase : FsaAudienceSetting {
+    FsaAudienceBase() { *(void**)this = lbl_80495480; }
+    ~FsaAudienceBase(); // dtor_8003AE9C
 };
 struct FsaAudienceState {
     void init() { PSMTXIdentity(mMtx); }
