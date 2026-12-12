@@ -259,8 +259,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
             if (fn_801F856C()[0x305c] == 1) {
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
-                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    setGoalPos(this_, pos, i);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
@@ -276,8 +275,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
             if (this_->v34()) {
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
-                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    setGoalPos(this_, pos, i);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
                     fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
@@ -292,8 +290,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         case 2:
             pos.z = this_->mPos.z;
             for (i = 0; i < 4; i++) {
-                pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                setGoalPos(this_, pos, i);
                 fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
                 fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
                 fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
@@ -347,13 +344,12 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         break;
     case 3: {
         this_->v54();
-        u8 num;
         u8 count = 0;
         pos.z = this_->mPos.z;
         if (lbl_8053AAF8[0x7e] == 1) {
-            const u8 num = fn_80138A30(lbl_8053AAF8);
-            u8 found[4];
             int k;
+            u8 found[4];
+            u8 num = fn_80138A30(lbl_8053AAF8);
             for (i = 0; i < 4; i++) {
                 found[i] = 0;
             }
@@ -367,8 +363,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
                         this_->mPlayer[i] = fn_8022EA0C(j);
                         found[fn_8022EA0C(j)] = 1;
-                        this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                        this_->mPlayerPos[i].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                        setGoalPos(this_, this_->mPlayerPos[i], i);
                         this_->mPlayerPos[i].z = 0.0f;
                         count++;
                         break;
@@ -384,8 +379,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                             }
                         }
                         this_->mPlayer[k] = i;
-                        this_->mPlayerPos[k].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][k];
-                        this_->mPlayerPos[k].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][k];
+                        setGoalPos(this_, this_->mPlayerPos[k], k);
                         this_->mPlayerPos[k].z = this_->mPos.z;
                         k++;
                     }
@@ -415,8 +409,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         this_->mIdleEmitB[i]->becomeInvalidEmitter();
                         this_->mIdleEmitB[i] = NULL;
                     }
-                    pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                    pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    setGoalPos(this_, pos, i);
                     this_->mRingEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
                     this_->mRingEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
                     this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
@@ -440,8 +433,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 box.add(px, py);
                 this_->mPlayer[i] = fn_8023AF14(&box, this_->mRoom, 0.0f, 0);
                 if (this_->mPlayer[i] == fn_8022EA0C(0)) {
-                    this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-                    this_->mPlayerPos[i].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+                    setGoalPos(this_, this_->mPlayerPos[i], i);
                     this_->mPlayerPos[i].z = 0.0f;
                     u8 ready;
                     u8 slot = i;
@@ -459,8 +451,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                             }
                             if (j != slot) {
                                 this_->mPlayer[j] = next;
-                                this_->mPlayerPos[j].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][j];
-                                this_->mPlayerPos[j].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][j];
+                                setGoalPos(this_, this_->mPlayerPos[j], j);
                                 this_->mPlayerPos[j].z = this_->mPos.z;
                                 next++;
                             }
@@ -484,8 +475,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                                 this_->mIdleEmitB[j]->becomeInvalidEmitter();
                                 this_->mIdleEmitB[j] = NULL;
                             }
-                            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][j];
-                            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][j];
+                            setGoalPos(this_, pos, j);
                             this_->mRingEmitA[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][0], 1, -1, 0, 0, 1);
                             this_->mRingEmitB[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][1], 1, -1, 0, 0, 1);
                             this_->mRingEmitC[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
@@ -595,8 +585,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         this_->mTimer--;
         pos.z = this_->mPos.z;
         for (i = 0; i < 4; i++) {
-            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+            setGoalPos(this_, pos, i);
             fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
             fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
             fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
@@ -671,8 +660,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
     if (this_->mIdleDelay == 0 && this_->mIdleOn == 0) {
         pos.z = this_->mPos.z;
         for (i = 0; i < 4; i++) {
-            pos.x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
-            pos.y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
+            setGoalPos(this_, pos, i);
             this_->mIdleEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
             this_->mIdleEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
         }
