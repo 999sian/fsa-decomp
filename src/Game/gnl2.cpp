@@ -571,5 +571,4 @@ extern "C" void fn_802E3B2C(u8* this_) {
         fn_80457E54(lbl_8053AF80, 1);
     }
 }
-#pragma opt_lifetimes reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
