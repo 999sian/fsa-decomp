@@ -1156,13 +1156,12 @@ static inline void addCursorSpeedBonus(f32& speed) {
 }
 
 extern "C" void fn_8040E3A0(u8* self) {
-	f32 baseSpeed = 3.4f;
 	s32 idx = *(s32*)(self + 0x340) * 4 + *(s32*)(self + 0x348);
 	f32 tx = lbl_8048C95C[idx * 2];
-	f32 dx = tx - *(f32*)(self + 0x394);
 	f32 tz = lbl_8048C95C[idx * 2 + 1];
+	f32 speed = 3.4f + (f32)*(s16*)(lbl_8050DB0C + 0x2ba) / 100.0f;
+	f32 dx = tx - *(f32*)(self + 0x394);
 	f32 dz = tz - *(f32*)(self + 0x398);
-	f32 speed = baseSpeed + (f32)*(s16*)(lbl_8050DB0C + 0x2ba) / 100.0f;
 	f32 dist = std::sqrtf(dx * dx + dz * dz);
 
 	if (*(u8*)(self + 0x664)) {
@@ -1193,8 +1192,8 @@ extern "C" void fn_8040E3A0(u8* self) {
 		*(s32*)(self + 0x360) = 0x10;
 	} else {
 		f32 angle = JMath::atanTable_.atan2_(-dx, -dz);
-        angle *= 10430.378f;
-        s32 raw = (s32)angle;
+		angle *= 10430.378f;
+		s32 raw = (s32)angle;
 		u16 ang = raw;
 		if (ang < 0x2000 || ang >= 0xe000) {
 			*(s32*)(self + 0x360) = 0x18;
