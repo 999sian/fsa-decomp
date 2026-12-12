@@ -50,8 +50,8 @@ extern void* lbl_8053AC98;
 extern int __float_epsilon[];
 extern const f32 lbl_8046C398[8];
 extern const f32 lbl_8046C3B8[12];
-#pragma opt_common_subs off
-extern "C" void fn_8029BDC0(Actor* this_) {
+#pragma opt_common_subs on
+extern "C" void fn_8029BDC0(PushBlock* this_) {
     f32 box[4];
     box[0] = this_->field_60;
     box[1] = this_->field_64;
@@ -63,37 +63,32 @@ extern "C" void fn_8029BDC0(Actor* this_) {
     box[3] += this_->field_0C.y;
     fn_80239914(box, this_->field_04, this_->field_198);
 
-    if (PSVECDistance((SDKVec*)&this_->field_0C, (SDKVec*)((u8*)this_ + 0x230)) >= 15.9f) {
-        f32 f = this_->field_24.x;
-        const f32 value = this_->field_0C.x;
-        const f32 snap=15.5f;
-        if (value <= snap + f && value >= f - snap) {
-            this_->field_0C.x = f;
+    if (PSVECDistance((SDKVec*)&this_->field_0C, &this_->mPrevPos) >= 15.9f) {
+        if (this_->field_0C.x <= 15.5f + this_->field_24.x && this_->field_0C.x >= this_->field_24.x - 15.5f) {
+            this_->field_0C.x = this_->field_24.x;
         } else {
-            this_->field_0C.x = (f32)(((s32)value + 4) / 8 * 8);
+            this_->field_0C.x = (f32)(((s32)this_->field_0C.x + 4) / 8 * 8);
         }
-        f = this_->field_24.y;
-        const f32 valueY = this_->field_0C.y;
-        if (valueY <= snap + f && valueY >= f - snap) {
-            this_->field_0C.y = f;
+        if (this_->field_0C.y <= 15.5f + this_->field_24.y && this_->field_0C.y >= this_->field_24.y - 15.5f) {
+            this_->field_0C.y = this_->field_24.y;
         } else {
-            this_->field_0C.y = (f32)(((s32)valueY + 4) / 8 * 8);
+            this_->field_0C.y = (f32)(((s32)this_->field_0C.y + 4) / 8 * 8);
         }
 
-        *(JGeometry::TVec3f*)((u8*)this_+0x230)=*(JGeometry::TVec3f*)&this_->field_0C;
+        this_->mPrevPos = *(JGeometry::TVec3f*)&this_->field_0C;
         this_->field_3C.x = 0.0f;
         this_->field_3C.y = 0.0f;
         this_->field_3C.z = 0.0f;
-        *(JGeometry::TVec3f*)&this_->field_18=*(JGeometry::TVec3f*)&this_->field_0C;
-        *(s32*)((u8*)this_ + 0x23c) = 8;
-        *(u16*)((u8*)this_ + 0x240) = fn_80226850(&this_->field_0C, this_->field_04);
+        *(JGeometry::TVec3f*)&this_->field_18 = *(JGeometry::TVec3f*)&this_->field_0C;
+        this_->mTimer = 8;
+        this_->mTileId = fn_80226850(&this_->field_0C, this_->field_04);
         fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0x159);
         return;
     }
 
     ((JGeometry::TVec3f*)&this_->field_0C)->add(*(JGeometry::TVec3f*)&this_->field_3C);
-    if (*(s32*)((u8*)this_ + 0x23c) > 0) {
-        *(s32*)((u8*)this_ + 0x23c) -= 1;
+    if (this_->mTimer > 0) {
+        this_->mTimer--;
         return;
     }
     if (!(((JGeometry::TVec3f*)&this_->field_3C)->squared() <= 32.0f * *(f32*)__float_epsilon)) {
@@ -102,13 +97,13 @@ extern "C" void fn_8029BDC0(Actor* this_) {
     if (fn_80226850(&this_->field_0C, this_->field_04) != 0x159) {
         switch ((u8)this_->field_90) {
         case 1:
-            Actor_CreateByID(fn_801F856C(), 0x52555059, this_->field_04, (f32*)&this_->field_0C, 2, -1, -1);
+            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 2, -1, -1);
             break;
         case 2:
-            Actor_CreateByID(fn_801F856C(), 0x52555059, this_->field_04, (f32*)&this_->field_0C, 4, -1, -1);
+            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 4, -1, -1);
             break;
         case 3:
-            Actor_CreateByID(fn_801F856C(), 0x52555059, this_->field_04, (f32*)&this_->field_0C, 7, -1, -1);
+            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 7, -1, -1);
             break;
         }
         this_->field_11C = 0;
@@ -129,13 +124,14 @@ extern "C" void fn_8029BDC0(Actor* this_) {
             this_->field_3C.x = lbl_8046C3B8[idx * 3];
             this_->field_3C.y = lbl_8046C3B8[idx * 3 + 1];
             this_->field_3C.z = lbl_8046C3B8[idx * 3 + 2];
-            *(Vec*)((u8*)this_ + 0x230) = this_->field_0C;
+            this_->mPrevPos.x = this_->field_0C.x;
+            this_->mPrevPos.y = this_->field_0C.y;
+            this_->mPrevPos.z = this_->field_0C.z;
             fn_801F0E34(this_, 0x30004, 0);
-            fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, *(u16*)((u8*)this_ + 0x240));
+            fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, this_->mTileId);
         }
     }
 }
-#pragma opt_common_subs reset
 extern "C" void fn_8029C1D0(Actor* this_) {
     this_->field_0C.x += (f32)(s32)(8.0f - (f32)((s32)this_->field_0C.x % 8));
     this_->field_0C.y += (f32)(s32)(8.0f - (f32)((s32)this_->field_0C.y % 8));
