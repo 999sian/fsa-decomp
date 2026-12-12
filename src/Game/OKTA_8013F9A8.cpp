@@ -91,10 +91,6 @@ extern "C" void* fn_8013F9A8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-static inline void oktaDrawBig(u8* this_, s32 frame, DrawRec* rec, u32 mode, s32 b, u8 c) {
-    fn_801F02BC(this_, lbl_80465A80, frame + 0x446, (u8*)rec, mode, b, c, lbl_8053CE2C, lbl_8053CE2C);
-}
-
 #pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void fn_8013FA08(u8* this_) {
