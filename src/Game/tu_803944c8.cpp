@@ -1232,6 +1232,25 @@ struct MsgProc {
         }
         return FALSE;
     }
+    // Half of the space left on the current line: what centers it.
+    s32 centerOfs() {
+        s32 x = 0;
+        if (!testBit(cur)) {
+            if (layout->m16c == 0 || !testBit(cur)) {
+                f32 base;
+                f32 pos;
+                if (!(layout->font->flags & 0x40)) {
+                    base = layout->baseE8;
+                    pos = posA[cur];
+                } else {
+                    base = layout->baseF0;
+                    pos = posA[cur] + (posB[cur] - 3.0f);
+                }
+                x = (base - pos) * 0.5f + 0.5f;
+            }
+        }
+        return x;
+    }
 };
 
 // ---- counter-noun strings ----
