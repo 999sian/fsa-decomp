@@ -113,11 +113,10 @@ J2DTevBlock1::~J2DTevBlock1()
     }
 }
 
-static inline u8 calcSwapTable(u8 r, u8 g, u8 b, u8 a) { return (r << 6) + (g << 4) + (b << 2) + a; }
-
 static inline void setSwapTable(J2DTevSwapModeTable& table, const J2DTevSwapModeTableInfo& info)
 {
-    table._00 = calcSwapTable(info.mR, info.mG, info.mB, info.mA);
+    u8 g = info.mG;
+    table._00 = J2DCalcTevSwapTable(info.mR, g, info.mB, info.mA);
 }
 
 void J2DTevBlock1::initialize()
