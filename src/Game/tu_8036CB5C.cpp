@@ -180,7 +180,7 @@ extern "C" void fn_8036CF1C(Actor* this_) {
             *(f32*)(p + 0x254) += 0.1f;
             if (*(f32*)(p + 0x254) >= 8.0f) {
                 *(f32*)(p + 0x254) = 8.0f;
-                if ((u8)psw2Ready(this_) == 1) {
+                if (((Psw2*)this_)->isGroupReady() == true) {
                     *(u8*)(p + 0x250) = 1;
                     fn_801F0E34(this_, 0x3004b, 0);
                     this_->field_0C.y = this_->field_24.y + *(f32*)(p + 0x254);
