@@ -22,7 +22,7 @@ extern "C" void* lbl_8049552C[];
 extern "C" void* lbl_80495518[];
 extern "C" void __dt__10JAIAudibleFv(void*, short);
 
-extern "C" void* lbl_804954D8[];
+extern "C" void* __vt__12FsaAudience1[];
 extern "C" void* __vt__14FsaAudienceMtx[];
 extern "C" void* __vt__15FsaAudienceBase[];
 extern "C" void* lbl_80495450[];
@@ -92,7 +92,7 @@ extern "C" void __ct__18FsaAudienceSettingFv(char* p) {
 
 extern "C" void** fn_8003CAB0(void** p, short del) {
     if (p != 0) {
-        *p = lbl_804954D8;
+        *p = __vt__12FsaAudience1;
         if (p != 0) {
             *p = __vt__14FsaAudienceMtx;
             if (p != 0) {
