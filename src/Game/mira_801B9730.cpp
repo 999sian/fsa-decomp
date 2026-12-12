@@ -260,12 +260,13 @@ extern "C" void fn_801B9DD4(char* p, s32 state) {
             dir = 3;
             break;
         }
-        s32 anim = 8;
+        s32 first = 8;
+        s32 anim = first;
         switch (dir) {
         case 0:
             switch (cur) {
             case 2:
-                anim += 0;
+                anim = first;
                 break;
             case 3:
                 anim = 9;
@@ -340,15 +341,16 @@ extern "C" void fn_801B9DD4(char* p, s32 state) {
         *(u32*)(p + 0x230) |= 0x300;
         *(u32*)(p + 0x108) = 1;
         MiraRGB c = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
-        char* e[3];
+        MiraEmitter* e[3];
         fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[0] = (char*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[1] = (char*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[2] = (char*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[0] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[1] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[2] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
         fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x54f, 0, 0, 0, 0, 1, lbl_8053EB70);
-        for (int i = 0; i < 3; i++) {
-            if (e[i] != 0) {
-                ((MiraEmitter*)e[i])->setColor(c);
+        MiraEmitter** it = e;
+        for (int i = 0; i < 3; i++, it++) {
+            if (*it != 0) {
+                (*it)->setColor(c);
             }
         }
         fn_801F0E34(p, 0x5007e, 0);
