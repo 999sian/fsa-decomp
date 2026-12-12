@@ -9,6 +9,7 @@
 #include "JSystem/J3D/J3DAnmTextureSRTKey.h"
 #include "JSystem/J3D/J3DAnmVisibilityFull.h"
 #include "JSystem/J3D/J3DClusterLoader.h"
+#include "JSystem/J3D/J3DAnmLoader.h"
 
 extern "C" void fn_800CF370(void** p);
 extern "C" void** fn_800CF2B0(void** p);
@@ -66,125 +67,90 @@ struct AnmFullLoader {
     void* mAnm;
 };
 #pragma opt_lifetimes reset
-extern "C" void* fn_800CECCC(unsigned char* data, register u32 flags) {
+#pragma exceptions off
+extern "C" void* fn_800CECCC(unsigned char* data, u32 flags) {
     if (data == 0) {
         return 0;
     }
     if (*(u32*)data == 0x4a334431) {
         switch (*(u32*)(data + 4)) {
         case 0x62636b31: {
-            void* self[2];
-            fn_800CF370(self);
-            self[1] = new J3DAnmTransformKey();
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            AnmKeyLoader loader;
+            loader.mAnm = new J3DAnmTransformKey();
+            return loader.load(data);
         }
         case 0x62706b31: {
-            void* self[2];
-            fn_800CF370(self);
+            AnmKeyLoader loader;
             J3DAnmColorKey* value = (J3DAnmColorKey*)operator new(sizeof(J3DAnmColorKey));
             if (value != 0) value = __ct__14J3DAnmColorKeyFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x626c6b31: {
-            void* self[2];
-            fn_800CF370(self);
-            self[1] = new J3DAnmClusterKey();
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            AnmKeyLoader loader;
+            loader.mAnm = new J3DAnmClusterKey();
+            return loader.load(data);
         }
         case 0x62746b31: {
-            void* self[2];
-            fn_800CF370(self);
+            AnmKeyLoader loader;
             J3DAnmTextureSRTKey* value = (J3DAnmTextureSRTKey*)operator new(sizeof(J3DAnmTextureSRTKey));
             if (value != 0) value = __ct__19J3DAnmTextureSRTKeyFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x62726b31: {
-            void* self[2];
-            fn_800CF370(self);
+            AnmKeyLoader loader;
             J3DAnmTevRegKey* value = (J3DAnmTevRegKey*)operator new(sizeof(J3DAnmTevRegKey));
             if (value != 0) value = __ct__15J3DAnmTevRegKeyFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x62786b31: {
-            void* self[2];
-            fn_800CF370(self);
+            AnmKeyLoader loader;
             J3DAnmVtxColorKey* value = (J3DAnmVtxColorKey*)operator new(sizeof(J3DAnmVtxColorKey));
             if (value != 0) value = __ct__17J3DAnmVtxColorKeyFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CFB9C(self, data);
-            fn_800CF38C(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x62636131: {
-            void* self[2];
-            fn_800CF2B0(self);
+            AnmFullLoader loader;
             if (flags & 1) {
-                self[1] = new J3DAnmTransformFullWithLerp();
+                loader.mAnm = new J3DAnmTransformFullWithLerp();
             } else {
-                self[1] = new J3DAnmTransformFull();
+                loader.mAnm = new J3DAnmTransformFull();
             }
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            return loader.load(data);
         }
         case 0x62706131: {
-            void* self[2];
-            fn_800CF2B0(self);
+            AnmFullLoader loader;
             J3DAnmColorFull* value = (J3DAnmColorFull*)operator new(sizeof(J3DAnmColorFull));
             if (value != 0) value = __ct__15J3DAnmColorFullFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x62747031: {
-            void* self[2];
-            fn_800CF2B0(self);
+            AnmFullLoader loader;
             J3DAnmTexPattern* value = (J3DAnmTexPattern*)operator new(sizeof(J3DAnmTexPattern));
             if (value != 0) value = __ct__16J3DAnmTexPatternFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         case 0x62766131: {
-            void* self[2];
-            fn_800CF2B0(self);
-            self[1] = new J3DAnmVisibilityFull();
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            AnmFullLoader loader;
+            loader.mAnm = new J3DAnmVisibilityFull();
+            return loader.load(data);
         }
         case 0x626c6131: {
-            void* self[2];
-            fn_800CF2B0(self);
-            self[1] = new J3DAnmClusterFull();
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            AnmFullLoader loader;
+            loader.mAnm = new J3DAnmClusterFull();
+            return loader.load(data);
         }
         case 0x62786131: {
-            void* self[2];
-            fn_800CF2B0(self);
+            AnmFullLoader loader;
             J3DAnmVtxColorFull* value = (J3DAnmVtxColorFull*)operator new(sizeof(J3DAnmVtxColorFull));
             if (value != 0) value = __ct__18J3DAnmVtxColorFullFv(value);
-            self[1] = value;
-            flags = (u32)fn_800CF3E8(self, data);
-            fn_800CF314(self, -1);
-            return (void*)flags;
+            loader.mAnm = value;
+            return loader.load(data);
         }
         default:
             return 0;
@@ -192,8 +158,7 @@ extern "C" void* fn_800CECCC(unsigned char* data, register u32 flags) {
     }
     return 0;
 }
-
-#pragma opt_propagation off
+#pragma exceptions reset
 extern "C" void** fn_800CF2B0(void** p) {
     struct Base {
         void* vt;
