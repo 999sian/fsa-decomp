@@ -16,6 +16,15 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" void* fn_8023E724(s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 
+struct AlceActorList {
+    u8 unk_0x0[8];
+    char* mActors[0x400]; // 0x0008
+    s32 mCount; // 0x1008
+
+    s32 getCount() { return mCount; }
+    char* getActor(int i) { return mActors[i]; }
+};
+
 // Per actor slot: where it was, a countdown (or its 0x16c word) and whether it's being handled
 static JGeometry::TVec3<f32> sPositions[1024];
 static u32 sWords[1024];
