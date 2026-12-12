@@ -1201,11 +1201,12 @@ struct MsgProc {
         m218 = a;
         m21c = b;
     }
-    void setSlotPos(u8 i, s32 x) {
-        MsgLayout* l = layout;
-        s32 y = slotLine[i] - lineTab[l->m15c] - 1;
-        l->slotX[i] = (f32)x + slotOfs[i];
-        l->slotY[i] = (f32)y;
+    // Row of a slot's line, counted from the first line shown.
+    s32 slotRow(u8 i) {
+        return slotLine[i] - lineTab[layout->m15c] - 1;
+    }
+    void setSlotPos(s32 x) {
+        layout->setSlot(slot, (f32)x + slotOfs[slot], slotLine[slot] - lineTab[layout->m15c] - 1);
     }
     void putSlotPos(const s32 x, const s32 base) {
         str2c0[m2d0++] = -2;
@@ -2793,12 +2794,7 @@ extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
             x = delta * half + half;
         }
     }
-    u8 slot = p->slot;
-    f32 fx = (f32)x + p->slotOfs[slot];
-    s32 y = p->slotLine[slot] - p->lineTab[p->layout->m15c] - 1;
-    MsgLayout* layout = p->layout;
-    layout->slotX[slot] = fx;
-    layout->slotY[slot] = (f32)y;
+    p->layout->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->slotLine[p->slot] - p->lineTab[p->layout->m15c] - 1);
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
