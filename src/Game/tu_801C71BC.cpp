@@ -166,6 +166,59 @@ static inline void faceRailSlot(char* this_, const u8& slot) {
     }
 }
 
+static inline void faceRandomSide(char* this_) {
+    JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
+    if (rnd->get_ufloat_1() < lbl_8053EED8) {
+        *(s16*)(this_ + 0x33c) = 0x4000;
+    } else {
+        *(s16*)(this_ + 0x33c) = -0x4000;
+    }
+}
+
+// Turns sideways towards a neighbouring rail slot, or to a random side when that slot
+// is in another room.
+static inline void turnToNeighbourSlot(char* this_) {
+    u8 next;
+    u8 prev;
+    getSlotNeighbours(this_, &prev, &next);
+    if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
+        if (isRailSlotInRoom(this_, prev)) {
+            if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), prev).x) {
+                *(s16*)(this_ + 0x33c) = 0x4000;
+            } else {
+                *(s16*)(this_ + 0x33c) = -0x4000;
+            }
+        } else {
+            faceRandomSide(this_);
+        }
+    } else {
+        if (isRailSlotInRoom(this_, next)) {
+            if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next).x) {
+                *(s16*)(this_ + 0x33c) = 0x4000;
+            } else {
+                *(s16*)(this_ + 0x33c) = -0x4000;
+            }
+        } else {
+            faceRandomSide(this_);
+        }
+    }
+}
+
+// True when the actor found nearby lies within the facing angle.
+static inline bool isTargetAhead(char* this_) {
+    bool ahead = false;
+    s32 target = fn_801D05F8(this_, this_ + 0xc, lbl_8053EEDC);
+    if (target >= 0) {
+        s16 toTarget = fn_801D0280(this_, target);
+        f32 angle = (s16)(*(s16*)(this_ + 0x33c) - toTarget);
+        angle = __fabsf(angle);
+        if (lbl_8053EEE0 * angle <= lbl_8053EEE4) {
+            ahead = true;
+        }
+    }
+    return ahead;
+}
+
 static inline void faceNeighbourSlot(char* this_, const u8& prev, const u8& next) {
     if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
         faceRailSlot(this_, prev);
@@ -181,6 +234,7 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
     u8 c9;
     u8 c8;
     BOOL r28;
+    u8 facing;
     s32 d;
     s16 s14;
     s16 s15;
@@ -247,11 +301,7 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
                 return;
             }
             getSlotNeighbours(this_, &c8, &c9);
-            if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
-                faceRailSlot(this_, c8);
-            } else {
-                faceRailSlot(this_, c9);
-            }
+            faceNeighbourSlot(this_, c8, c9);
             fn_801C3B7C(this_, 0x1c);
             return;
         }
@@ -267,17 +317,17 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
         *(s16*)(this_ + 0x33c) = s14;
     }
     if (*(s32*)(this_ + 0x24c) % 30 == 0 && !busy) {
-        r28 = 0;
+        facing = 0;
         d = fn_801D05F8(this_, this_ + 0xc, lbl_8053EEDC);
         if (d >= 0) {
             s15 = fn_801D0280(this_, d);
             f32 angle = (s16)(*(s16*)(this_ + 0x33c) - s15);
             angle = __fabsf(angle);
             if (lbl_8053EEE0 * angle <= lbl_8053EEE4) {
-                r28 = 1;
+                facing = 1;
             }
         }
-        if ((u8)r28) {
+        if (facing) {
             fn_801C8B50(this_);
         }
     }
