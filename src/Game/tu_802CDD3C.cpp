@@ -199,7 +199,7 @@ static inline void cddResetDrawRec(DrawRec& rec) {
         rec.w34 = 0;
         rec.w38 = 2;
 }
-static inline void cddSetRotScale(f32 (*m)[4], s16 rx, s16 ry, s16 rz, const f32 scaleX, const f32 scaleY, const f32 scaleZ) {
+static inline void cddSetRotScale(f32 (*m)[4], s16 rx, s16 ry, s16 rz, const f32* scale) {
     f32 cy, cx, sz, sy, sx, cz;
     sx = JMASinShort(rx);
     sy = JMASinShort(ry);
@@ -207,6 +207,9 @@ static inline void cddSetRotScale(f32 (*m)[4], s16 rx, s16 ry, s16 rz, const f32
     cx = JMACosShort(rx);
     cy = JMACosShort(ry);
     cz = JMACosShort(rz);
+    f32 scaleX = scale[0];
+    f32 scaleY = scale[1];
+    f32 scaleZ = scale[2];
     f32 cxcz = cx * cz;
     f32 sxsy = sx * sy;
     f32 cxsz = cx * sz;
