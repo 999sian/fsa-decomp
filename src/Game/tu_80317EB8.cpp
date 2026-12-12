@@ -95,14 +95,9 @@ static inline void setSnpcState(s32 idx, s32 state) {
     if (idx >= 0) {
         u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
         if (p != 0 && *(u32*)(p + 0x1a0) == 'SNPC') {
-            u32 k = *(u32*)(p + 0x238);
-            if (k == 6) goto activate;
-            if (k == 7) goto activate;
-            if (k == 0) goto activate;
-            if (k != 8) goto after;
-        activate:
-            *(s32*)(p + 0x264) = state;
-        after:;
+            if (*(u32*)(p + 0x238) == 6 || *(u32*)(p + 0x238) == 7 || *(u32*)(p + 0x238) == 0 || *(u32*)(p + 0x238) == 8) {
+                *(s32*)(p + 0x264) = state;
+            }
         }
     }
 }
