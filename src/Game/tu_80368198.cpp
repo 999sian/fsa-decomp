@@ -1570,17 +1570,6 @@ struct GoalTable8036 {
     u8 padb2[2];
     s32 delays[5];
 };
-static inline void createGoalEmitters(char* self, const char* tbl, JGeometry::TVec3<f32>* pt) {
-    s32 i;
-    const s32* __restrict delays = (const s32*)(tbl + 0xb4);
-    const u16* __restrict ids = (const u16*)(tbl + 0xa8);
-    char* dst = self;
-    for (i = 0; i < 5; i++, delays++, ids++, pt++, dst += 4) {
-        u16 id = *ids;
-        *(void**)(dst + 0x384) = fn_8013CC50(*(s32*)(self + 4), pt, 1.0f, id, 0, *delays, 0, 0, 1);
-    }
-}
-
 static inline void findGoalActor(void** slot) {
     s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
     for (s32 i = 0; i < n; i++) {
