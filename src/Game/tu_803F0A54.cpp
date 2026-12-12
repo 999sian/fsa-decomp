@@ -488,6 +488,23 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
+static inline f32 tu803F_scaleRate(f32 scale, f32 rate) {
+    return scale * rate;
+}
+
+static inline f32 tu803F_slide(s32 d, f32 scale, f32 div) {
+    f32 rate = (f32)(d * d) / div;
+    f32 slide = scale;
+    slide *= rate;
+    return slide;
+}
+
+// Moves a pane horizontally, keeping its y.
+static inline void tu803F_setPaneX(u8* p, u64 tag, f32 x) {
+    f32 y = (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
+    (*(J2DPane**)(p + 0xc))->search(tag)->move(x, y);
+}
+
 // Slides a group in (its offset eases from `scale` to 0) while fading its panes up.
 static inline void tu803F_fade(u8* p, s32 start, s32 len, f32* out, f32 scale, f32 div, f32 adiv, u64* tags, u8* alphas, s32 n) {
     if (*(s16*)(p + 0x240) > start) {
