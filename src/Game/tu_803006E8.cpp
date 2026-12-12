@@ -156,14 +156,13 @@ static inline void setGameCode(u8* rom, const u8* id) {
 }
 
 extern "C" void fn_803007D0(void) {
-    u8* base = (u8*)lbl_804D6AB8;
-    u8* ub;
-    u8* ud;
-    int off;
+    u8* program;
+    u32 len;
+    s32 stackEnd;
     u8* thread;
-    u8* p;
-    s32 j;
+    GbaChan* c;
     u32 tick;
+    s32 i;
 
     lbl_8053ACC4 = (u8*)DVDGetCurrentDiskID();
     GBAInit();
@@ -175,27 +174,28 @@ extern "C" void fn_803007D0(void) {
     *(u32*)(lbl_8053ACBC + 0xc8) = tick;
     setGameCode(lbl_8053ACBC, lbl_8053ACC4);
 
-    p = base + 0x4ce0;
-    thread = base + 0x80;
-    off = 0x1000;
-    for (j = 0; j < 4; j++) {
-        ud = lbl_8053ACC0;
-        ub = lbl_8053ACBC;
-        memset(p, 0, 0xe0);
-        p[0xd0] = j;
-        *(void**)(p + 0x24) = (void*)fn_80300A8C;
-        *(u8**)(p + 0x4c) = ub;
-        *(u8**)(p + 0x50) = ud;
-        p[0xda] = 0x1a;
-        p[0xdc] = 1;
-        p[0xdd] = 0;
-        p[0xde] = 0;
-        OSInitMessageQueue(p, p + 0x20, 1);
-        OSCreateThread(thread, fn_80300E1C, p, base + 0xce0 + off, 0x1000, 8, 0);
+    c = lbl_804DB798;
+    thread = lbl_804D6B38[0];
+    i = 0;
+    stackEnd = 0x1000;
+    for (; i < 4; i++) {
+        len = (u32)lbl_8053ACC0;
+        program = lbl_8053ACBC;
+        memset(c, 0, sizeof(GbaChan));
+        c->chan = i;
+        c->cb = (void*)fn_80300A8C;
+        c->program = program;
+        c->programLen = len;
+        c->f_da = 0x1a;
+        c->f_dc = 1;
+        c->f_dd = 0;
+        c->f_de = 0;
+        OSInitMessageQueue(c->mq, &c->msg, 1);
+        OSCreateThread(thread, fn_80300E1C, c, lbl_804D7798[0] + stackEnd, sizeof(lbl_804D7798[0]), 8, 0);
         OSResumeThread(thread);
-        p += 0xe0;
-        off += 0x1000;
-        thread += 0x318;
+        c++;
+        stackEnd += sizeof(lbl_804D7798[0]);
+        thread += sizeof(lbl_804D6B38[0]);
     }
 }
 #pragma opt_strength_reduction reset
