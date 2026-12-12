@@ -337,30 +337,15 @@ extern "C" void fn_801EA344(u8* param_1) {
     GXLoadTexObj((GXTexObj*)(param_1 + 0xf4), GX_TEXMAP0);
 }
 
-extern "C" void fn_801EA384(u8* param_1, u8 param_2) {
-    u8* tlut;
-    u8* tex;
-    u8* out;
-    s32 i;
-    u32* names;
-
-    if (param_2) {
-        tlut = param_1;
-        tex = param_1;
-        out = param_1;
-        names = (u32*)lbl_804A5610;
-        for (i = 0; i < 3; i++) {
-            *(f32*)(out + 0x178) = fn_801CB270((const char*)names[i], (GXTexObj*)(tex + 0xf4), (GXTlutObj*)(tlut + 0x154));
-            tlut += 0xc;
-            tex += 0x20;
-            out += 4;
-        }
-        param_1[0xf0] = 0;
-        fsaSlotClear((FsaSlot*)param_1);
-        fsaSlotClear((FsaSlot*)(param_1 + 0x78));
+extern "C" void fn_801EA384(FsaSlotManager* self, u8 reset) {
+    if (reset) {
+        fsaLoadTextures(self);
+        self->current = 0;
+        self->slots[0].clear();
+        self->slots[1].clear();
     } else {
-        param_1[0xf0] ^= 1;
-        fsaSlotClear((FsaSlot*)(param_1 + param_1[0xf0] * 0x78));
+        self->current ^= 1;
+        self->slots[self->current].clear();
     }
 }
 
