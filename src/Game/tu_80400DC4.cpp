@@ -38,13 +38,6 @@ extern "C" f64 lbl_80543850;
 extern "C" u8 lbl_80479CA0[];
 extern "C" u8 lbl_80479F00[];
 extern "C" u8 lbl_80479C60[];
-extern "C" f32 lbl_80543844;
-extern "C" f32 lbl_80543848;
-extern "C" f32 lbl_8054384C;
-static inline void setTextSize(J2DTextBox& box, J2DTextBox::TFontSize size) {
-    box.mFontSize.x = size.x > lbl_80543834 ? size.x : lbl_80543834;
-    box.mFontSize.y = size.y > lbl_80543834 ? size.y : lbl_80543834;
-}
 // INF1 block of the disc error message file; the text block follows it.
 struct DvdMsgInfoBlock {
     u32 magic;
