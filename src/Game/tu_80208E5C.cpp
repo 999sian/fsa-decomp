@@ -330,30 +330,8 @@ extern "C" void fn_80209280(char* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053F918;
     *(f32*)(this_ + 0x258) = lbl_8053F918;
 
-    i = *(s32*)(this_ + 0x340) != 0;
-    char* g = (char*)fn_802D6A9C();
-    JGeometry::TVec2f center;
-    center.set(0.5f * (*(f32*)(g + 0xcc) + *(f32*)(g + 0xd4)), 0.5f * (*(f32*)(g + 0xd0) + *(f32*)(g + 0xd8)));
-    *(s32*)(this_ + 0x34c) = 0;
-    switch (i) {
-    case 0:
-        *(f32*)(this_ + 0x350) = *(f32*)(g + 0xcc) - lbl_8053F934;
-        break;
-    case 1:
-        *(f32*)(this_ + 0x350) = lbl_8053F934 + *(f32*)(g + 0xd4);
-        break;
-    }
-    *(f32*)(this_ + 0x354) = center.y - lbl_8053F938;
-    *(s32*)(this_ + 0x358) = i;
-    *(s16*)(this_ + 0x35c) = -0x8000;
-    *(s16*)(this_ + 0x35e) = 0x64;
-    if (i == 0) {
-        *(s16*)(this_ + 0x35e) = -*(s16*)(this_ + 0x35e);
-    }
-    *(f32*)(this_ + 0x360) = center.x - 100.0f;
-    *(f32*)(this_ + 0x364) = center.y;
-    *(f32*)(this_ + 0x368) = center.x + 100.0f;
-    *(f32*)(this_ + 0x36c) = center.y;
+    i = *(s32*)(this_ + 0x340) ? 1 : 0;
+    initPath(this_ + 0x34c, i);
 
     JGeometry::TVec3f pos;
     JGeometry::TVec2f vec;
