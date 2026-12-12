@@ -214,27 +214,21 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     }
 }
 // Switch the 6x6 tiles under the panel to its open (1) or closed (0) type.
-static inline void fillPanelTiles(u8* self, s32 state, s32& column, s32& row) {
-    u32 idx;
+static inline void fillPanelTiles(u8* self, s32 state, s32& idx) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
     idx = lbl_80542868[state];
-    for (column = 0; column < 6; ++column) {
-        for (row = 0; row < 6; ++row) {
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
             vec.y += lbl_80542870;
         }
         vec.y = saved.y;
         vec.x += lbl_80542870;
     }
-}
-static inline void switchPanelTiles(u8* self, s32 state) {
-    s32 column;
-    s32 row;
-    fillPanelTiles(self, state, column, row);
 }
 static inline void openPanelTiles(u8* self, s32 state) {
     s32 column;
@@ -700,7 +694,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
             *(s16*)(self + 0x238) = 0;
             *(s16*)(self + 0x23a) = 0;
             self[0x245] = 0;
-            openPanelTiles(self, 0);
+            spawnGridState(self, lbl_80542868[0], 0);
         }
     }
     if (old == 0 && *(s16*)(self + 0x230) != 0) {
@@ -709,7 +703,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        openPanelTiles(self, 1);
+        spawnGridState(self, lbl_80542868[1], 1);
     }
 }
 
