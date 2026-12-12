@@ -1131,6 +1131,28 @@ extern "C" const f32 lbl_80543948;
 struct T5B10;
 extern "C" void fn_804054B8(T5B10*);
 extern "C" void fn_80405B10(T5B10*,s32);
+// Number of choices available on the current page.
+static inline s32 menuChoiceCount(u8* self) {
+	s32 count = 0;
+	for (s32 i = 0; i < 4; i++) {
+		if (*(u32*)(self + 0x38c) & (1 << (*(s32*)(self + 0x340) * 4 + i))) {
+			count++;
+		}
+	}
+	return count;
+}
+// Moves the cursor to choice `index` and restarts the cursor panes.
+static inline void menuMoveCursor(u8* self, s32 index) {
+	*(s32*)(self + 0x348) = index;
+	*(s32*)(self + 0x34c) = *(s32*)(self + 0x348);
+	if (self[0x65e] == 1) {
+		*(s16*)(*(u8**)(self + 0x120) + 0x22) = 0;
+		*(s16*)(*(u8**)(self + 0x120) + 0x26) = 0;
+		*(s16*)(*(u8**)(self + 0x124) + 0x26) = 0;
+		self[0x65e] = 0;
+	}
+	fn_80458880(lbl_8053AF80, 0x26, -1);
+}
 extern "C" void fn_80405D00(u8*,s32);
 extern "C" int snprintf(char*,unsigned long,const char*,...);
 extern "C" void* fn_80403184(u32,const char*);
@@ -3763,9 +3785,9 @@ static inline BOOL checkRowBit(u32 idx, int p, int j) {
 
 #pragma opt_loop_invariants off
 extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
-	u32 idx = lbl_8050EC80[0].selfIndex;
 	int n = 0;
 	int lim;
+	u32 idx = lbl_8050EC80[0].selfIndex;
 	for (int j = 0; j < 4; j++) {
 		if (checkRowBit(idx, p, j)) n++;
 	}
