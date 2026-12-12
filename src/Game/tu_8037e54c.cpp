@@ -3097,10 +3097,13 @@ static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, 
     strcat(out, line);
 }
 extern "C" void fn_80230E1C(s32, s32);
-static inline u8 hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
+// 1 if the player's bit is set, else 0.
+static inline u32 hasPlayerBit(GameState* g, u8 bit) {
+    u32 set = g->b82 & bit;
+    return (-set | set) >> 31;
+}
 
-#pragma optimization_level 4
-#pragma opt_lifetimes on
+#pragma optimization_level 3
 extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 fb) {
     char* p;
     Inf1* inf = &lbl_8053AD78->p8->inf;
@@ -3114,10 +3117,10 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char padbuf[16];
     char line[100];
     char c;
-    for (s32 i = 0; i < 2; i++) {
-        (&lbl_8053AD78->f5c)[i] = width;
-        (&lbl_8053AD78->f64)[i] = width;
-    }
+    lbl_8053AD78->f5c = width;
+    lbl_8053AD78->f64 = width;
+    lbl_8053AD78->f60 = width;
+    lbl_8053AD78->f68 = width;
     out[0] = 0;
     while ((c = (p = str + pos)[0]) != 0) {
         if (c == '\n') {
@@ -3199,7 +3202,6 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     finishMessageLine(out, line, col, width, fa, fb, padbuf);
     return col;
 }
-#pragma optimization_level 3
 struct T37Config {
     T37Config();
     ~T37Config();
