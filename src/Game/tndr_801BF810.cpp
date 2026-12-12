@@ -536,32 +536,22 @@ findTarget:
         }
         return;
     case 6: {
-    if (!(*(f32*)(this_ + 0x14) <= 1.0f)) return;
-    *(f32*)(this_ + 0x14) = 1.0f;
-    u8 flag = 0;
-    s32 id = *(s32*)(this_ + 0x4);
-    u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-    if (manager[1][id+0x31df] != 0) {
-        f32 pos[2];
-        f32 y = *(f32*)(this_ + 0x10);
-        f32 z = *(f32*)(this_ + 0x14);
-        f32 offset = lbl_8053ED58;
-        y -= z;
-        s32 room = *(s32*)(this_ + 4);
-        f32 x = *(f32*)(this_ + 0xc);
-        offset = offset + y;
-        pos[0] = x;
-        pos[1] = offset;
-        if ((u16)fn_802265FC(pos, room) == 2) {
-            flag = 1;
+        if (!(*(f32*)(this_ + 0x14) <= 1.0f)) return;
+        *(f32*)(this_ + 0x14) = 1.0f;
+        u8 flag = 0;
+        s32 id = *(s32*)(this_ + 0x4);
+        u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+        if (manager[1][id+0x31df] != 0) {
+            if (tndrTileAt(*(f32*)(this_ + 0xc), 8.0f + (*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14)), *(s32*)(this_ + 4)) == 2) {
+                flag = 1;
+            }
         }
-    }
-    if (flag) {
-        *(s32*)(this_ + 0x2a8) = -1;
-        fn_801C0438(this_, 1);
-    } else {
-        fn_801C0438(this_, 0);
-    }
+        if (flag) {
+            *(s32*)(this_ + 0x2a8) = -1;
+            fn_801C0438(this_, 1);
+        } else {
+            fn_801C0438(this_, 0);
+        }
         break;
     }
     }
