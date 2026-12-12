@@ -124,9 +124,7 @@ static inline void spawnGridCounter803597EC(u8* self, u16 idx, s32 state, s32& k
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
     edge -= pivot;
-    edge *= scale;
-    edge += pivot;
-    return edge;
+    return edge * scale + pivot;
 }
 static inline void spawnGridState(u8* self, u16 idx, s32 state) {
     JGeometry::TVec3f vec;
@@ -839,34 +837,23 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     f32 box[4];
     f32 tmp[2];
     u8* p;
-    u8* q;
-    s32 i;
-    s32 m;
-    s32 r;
     s32 flags;
-    s16 rot;
     f32 py;
     s16 vel;
     s16 old;
-    f32 c;
     f32 dy;
-    f32 sn;
-    f32 k;
 
     p = self;
     *(f32*)(p + 0x240) = lbl_8054286C;
-    for (i = 0; i < 4; i++) {
-        q = p + i;
-        q[0x246] = 0;
-        q[0x24a] = 0;
+    for (s32 i = 0; i < 4; i++) {
+        s32 r;
+        p[0x246 + i] = 0;
+        p[0x24a + i] = 0;
         if (fn_8023F264(i)) {
-            q[0x246] = fn_8035AE9C(p, (void*)i);
+            p[0x246 + i] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
-            rot = *(s16*)(p + 0x230);
             py = *(f32*)(p + 0x10);
-            const f32 scale = __fabsf(*(f32*)(sincosTable___5JMath + ((u16)rot >> 5) * 8 + 4));
-            box[1] = (box[1] - py) * scale + py;
-            box[3] = (box[3] - py) * scale + py;
+            scaleBoxY(box, py, __fabsf(JMath::sincosTable_.cosShort(*(s16*)(p + 0x230))));
             if (fn_8023AAF8(i, box, *(s32*)(p + 4), (Vec8035A860*)tmp)) {
                 dy = py - tmp[1];
                 if (p[0x24e] != 0 && lbl_8054286C == dy) dy = lbl_8054287C;
@@ -876,7 +863,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             } else {
                 r = 0;
             }
-            q[0x24a] = r;
+            p[0x24a + i] = r;
         }
     }
 
@@ -885,19 +872,20 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         fn_801F0D20(p, 3);
     }
 
-    applyRotationCounter803597EC(p, i);
+    pushPlayersAlongSlope(p);
 
-    for (m = 0; m < 4; m++) {
+    for (s32 m = 0; m < 4; m++) {
         if ((s8)p[0x24a + m] != 0) {
-            for (i = 0; i < 4; i++) {
-                if (fn_8022F514((void*)i)) continue;
-                if ((s8)p[0x24a + i] != 0) continue;
-                if ((s8)p[0x246 + i] == 0) continue;
-                if ((s8)p[0x24a + m] * (s8)p[0x246 + i] >= 0) continue;
+            for (s32 n = 0; n < 4; n++) {
+                if (fn_8022F514((void*)n)) continue;
+                if ((s8)p[0x24a + n] != 0) continue;
+                u8 t = p[0x246 + n];
+                if ((s8)t == 0) continue;
+                if ((s8)p[0x24a + m] * (s8)t >= 0) continue;
                 cv[0] = lbl_8054286C;
                 cv[1] = lbl_8054286C;
                 cv[2] = lbl_80542898;
-                fn_802314D8(i, cv);
+                fn_802314D8(n, cv);
             }
         }
     }
@@ -911,7 +899,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        spawnGridCounter803597EC(p, lbl_80542868[1], 1, m);
+        spawnGridState(p, lbl_80542868[1], 1);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
     old = *(s16*)(p + 0x230);
