@@ -1658,6 +1658,35 @@ f32 y=(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset
+// fn_803F2580's body, with the player index cleared first.
+static inline void ResetPlayerSelection(u8* p) {
+    s32 i;
+    s32 j;
+    s32 k;
+    u8* b;
+
+    *(s16*)(p + 0x240) = i = 0;
+    *(s32*)(p + 0x1d0) = 5;
+    if (*(s32*)(p + 0x1a8) == 0) {
+        j = 0;
+        for (k = 0; k < 4; k++) {
+            if (i < *(s32*)(p + 0x1ac) + 2) {
+                lbl_8053AAF8[0x82] |= (u8)(1 << i);
+                b = lbl_8053AAF8;
+                b[0x83] &= ~(u8)(3 << j);
+                b[0x83] |= (u8)(1 << j);
+            } else {
+                lbl_8053AAF8[0x82] &= ~(u8)(1 << i);
+                lbl_8053AAF8[0x83] &= ~(u8)(3 << j);
+            }
+            j += 2;
+            i++;
+        }
+    }
+    *(s32*)(p + 0x1c8) = *(s32*)(p + 0x1c4);
+    *(s32*)(p + 0x1c4) = 9;
+}
+
 extern "C" void fn_803F8050(u8* p) {
     s32 t = *(s16*)(p + 0x240);
 
