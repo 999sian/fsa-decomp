@@ -178,22 +178,19 @@ static inline void spawnGrid(u8* self, u16 idx, s32 state) {
         vec.x += step;
     }
 }
-static inline void spawnGrid(u8* self, s32 state) {
+static inline void spawnGridState(u8* self, u16 idx, s32 state) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
-    u16 idx = lbl_80542868[state];
-    f32 step = lbl_80542870;
-    f32 top = saved.y;
     *(s32*)(self + 0x258) = state;
     for (s32 i = 0; i < 6; ++i) {
         for (s32 j = 0; j < 6; ++j) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
-            vec.y += step;
+            vec.y += lbl_80542870;
         }
-        vec.y = top;
-        vec.x += step;
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
     }
 }
 static inline void applyRotationCounter803597EC(u8* self, s32& i) {
@@ -982,7 +979,8 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
         f32 h = *(f32*)(self + 0x6c);
         f32 cs = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
         f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        f32 s = 0.5f * __fabsf(sn) * (sp / (h * __fabsf(cs)));
+        f32 s = 0.5f * __fabsf(sn);
+        s *= sp / (h * __fabsf(cs));
         if (s > 0.5f) s = 0.5f;
         f32 r;
         if (*(u8*)(self + 0x244) == 0) {
