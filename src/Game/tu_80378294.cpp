@@ -270,7 +270,6 @@ extern "C" void fn_80378A24(void* param_1) {
     char* q;
     unsigned char* r;
     int handle;
-    int i;
     int n;
     int state;
 
@@ -316,13 +315,7 @@ extern "C" void fn_80378A24(void* param_1) {
             if (*(f32*)(p + 0x238) < lbl_80542FEC) {
                 *(f32*)(p + 0x238) = lbl_80543000;
                 if (fn_8023077C()) {
-                    *(int*)(p + 0x244) = 0x32;
-                    *(int*)(p + 0x248) = 4;
-                    *(int*)(p + 0x24c) = i = 0;
-                    do {
-                        fn_80230498(i, fn_8023E724(i), 0xe8, 0xff, -0x80, -0x80, 1);
-                        i++;
-                    } while (i < 4);
+                    startShake(p);
                 }
                 if (*(void**)(p + 0x230) != 0) {
                     fn_801EE434(*(void**)(p + 0x230));
