@@ -2481,10 +2481,14 @@ struct Menu_Intro {
     u8 pad4c0;
     u8 m4c1;
     u8 m4c2;
-    u8 pad4c3[0x4c9 - 0x4c3];
+    u8 pad4c3[0x4c8 - 0x4c3];
+    u8 m4c8;
     u8 alphaTitle[13];          // 0x4c9
     u8 alpha3[3];               // 0x4d6
     u8 alpha[2];                // 0x4d9
+    u8 m4db;
+    u8 m4dc;
+    u8 m4dd;
 };
 
 struct IntroTags {
