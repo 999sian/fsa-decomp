@@ -3106,11 +3106,16 @@ static inline u32 hasPlayerBit(GameState* g, s32 player) {
 static inline u32 playerModeBits(GameState* g, s32 player) {
     return (u32)(((u8*)g)[0x83] >> (player * 2)) & 3;
 }
-// How far the message font advances for character `ch`.
-static inline s32 messageCharWidth(int ch) {
+// How far `font` advances for character `ch`.
+static inline s32 messageCharWidth(JUTFont* font, int ch) {
     JUTFont::TWidth tw;
-    msgFont()->getWidthEntry(ch, &tw);
+    font->getWidthEntry(ch, &tw);
     return tw.w1;
+}
+// Adds `ch` to the end of the line.
+static inline void putMessageChar(char* line, s32* len, char ch) {
+    line[*len] = ch;
+    *len += 1;
 }
 // Remembers where marker `mode` is: its x position and its row.
 static inline void setMessageMarker(u8 mode, f32 x, s32 row) {
