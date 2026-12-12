@@ -602,42 +602,8 @@ extern "C" void fn_801C7F98(char* this_) {
 extern "C" void fn_801C887C(char*);
 extern "C" void fn_800FE2E4(void*, void*, s32);
 extern "C" f32 lbl_8053EF00;
-// Picks one of the two neighbouring rail points at random, preferring one in the current room.
-static inline u8 tndrPickNeighbour(char* p) {
-    u8 prev;
-    u8 next;
-    s32 room;
-    u8 c;
-    u8 b;
-    u8 a;
-    u8* slot;
-    a = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    fn_800FD818(GetCurrentSlotPtr(p + 0x358), 1);
-    b = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-    if (a < slot[2]) slot[3] = a;
-    fn_800FD818(GetCurrentSlotPtr(p + 0x358), -1);
-    c = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
-    slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-    if ((u8)(s8)a < slot[2]) slot[3] = a;
-    if (&prev != 0) prev = c;
-    if (&next != 0) next = b;
-    JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-    if (rnd->get_ufloat_1() < 0.5f) {
-        a = next;
-        room = *(s32*)(p + 4);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a)) a = prev;
-    } else {
-        a = prev;
-        room = *(s32*)(p + 4);
-        if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a)) a = next;
-    }
-    return a;
-}
-
-static inline void tndrSetCursor(char* p, u8 cursor) {
-    u8* slot = (u8*)GetCurrentSlotPtr(p + 0x358);
-    if (cursor < slot[2]) slot[3] = cursor;
+static inline f32 tndrRandom() {
+    return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
 }
 
 static inline u8 tndrCurrentCursor(void* p) {
@@ -708,10 +674,9 @@ extern "C" void fn_801C844C(char* p) {
     if ((u8)(s8)a2 < slot[2]) slot[3] = a2;
     if (&pairB1 != 0) pairB1 = c2;
     if (&pairB0 != 0) pairB0 = b2;
-    rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-    if (rnd->get_ufloat_1() < 0.5f) {
-        room = *(s32*)(p + 4);
-        if (room == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB1)) {
+    if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < 0.5f) {
+        s32 curRoom = *(s32*)(p + 4);
+        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB1)) {
             nextA = fn_800FE294(GetCurrentSlotPtr(p + 0x358), pairB1);
             if (!fn_801CF888(p, p + 0xc, &nextA, *(s32*)(p + 4))) {
                 c2 = pairB1;
@@ -720,8 +685,8 @@ extern "C" void fn_801C844C(char* p) {
             }
         }
     } else {
-        room = *(s32*)(p + 4);
-        if (room == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB0)) {
+        s32 curRoom = *(s32*)(p + 4);
+        if (curRoom == fn_800FE25C(GetCurrentSlotPtr(p + 0x358), pairB0)) {
             nextB = fn_800FE294(GetCurrentSlotPtr(p + 0x358), pairB0);
             if (!fn_801CF888(p, p + 0xc, &nextB, *(s32*)(p + 4))) {
                 c2 = pairB0;
