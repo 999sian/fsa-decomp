@@ -2249,6 +2249,10 @@ extern "C" u8 fn_802DA000(char*) {
 }
 
 #pragma opt_lifetimes off
+static inline void clearRoomFlag2D48(int group, int word) {
+    roomArrays()->flags2D48[group][word] = 0;
+}
+
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
     for (int i = 0; i < 10; i++) {
