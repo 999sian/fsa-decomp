@@ -334,6 +334,8 @@ struct GroupPath {
     JGeometry::TVec2<f32> mLeft;
     JGeometry::TVec2<f32> mRight;
 
+    bool isDirection(s32 direction) const { return mDirection == direction; }
+
     // Moves straight; true once the centre of the circle on that side is reached.
     bool slide(bool toRight) {
         bool done = false;
@@ -399,150 +401,42 @@ struct GroupPath {
 #pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void fn_80209640(void* this_, f32* out) {
-    char* p = (char*)this_;
-    s32 state = *(s32*)p;
-    f32 oldX = *(volatile f32*)(p + 0x4);
-    f32 oldY = *(volatile f32*)(p + 0x8);
-    f32 x;
-    f32 y;
-    switch (state) {
-    case 0: {
-        bool hit = false;
-        bool zero = *(s32*)(p + 0xc) == 0;
-        if (zero) {
-            *(f32*)(p + 0x4) += lbl_8053F91C;
-            f32 current=*(f32*)(p+4);
-            f32 limit=*(f32*)(p+0x1c);
-            if(current >= limit) {
-                *(f32*)(p + 0x4) = *(f32*)(p + 0x1c);
-                hit = true;
-            }
+    GroupPath* path = (GroupPath*)this_;
+    JGeometry::TVec2<f32> old = path->mPos;
+    switch (path->mState) {
+    case 0:
+        if (path->slide(path->mDirection == 0)) {
+            path->mState = 1;
+        }
+        break;
+    case 1:
+        if (path->turn(path->mDirection == 0)) {
+            path->mState = 2;
+        }
+        break;
+    case 2:
+        if (path->slide(path->mDirection != 0)) {
+            path->mState = 3;
+        }
+        break;
+    case 3:
+        if (path->turn(path->mDirection != 0)) {
+            path->mState = 4;
+        }
+        break;
+    case 4:
+        if (path->mDirection == 0) {
+            path->mPos.x += 1.2f;
         } else {
-            *(f32*)(p + 0x4) -= lbl_8053F91C;
-            f32 current=*(f32*)(p+4);
-            f32 limit=*(f32*)(p+0x14);
-            if(current <= limit) {
-                *(f32*)(p + 0x4) = *(f32*)(p + 0x14);
-                hit = true;
-            }
+            path->mPos.x -= 1.2f;
         }
-        if (hit) {
-            *(s32*)p = 1;
-        }
-    } break;
-    case 1: {
-        f32 y,x;
-        u32 hit=0;
-        bool zero = *(s32*)(p + 0xc) == 0;
-        *(s16*)(p + 0x10) += *(s16*)(p + 0x12);
-        if (zero) {
-            if (*(s16*)(p + 0x10) <= 0) {
-                if (*(s16*)(p + 0x12) > 0) {
-                    *(s16*)(p + 0x10) = (s16)0x8000;
-                } else {
-                    *(s16*)(p + 0x10) = hit;
-                }
-                hit = true;
-            }
-        } else if (*(s16*)(p + 0x10) >= 0) {
-            if (*(s16*)(p + 0x12) > 0) {
-                *(s16*)(p + 0x10) = hit;
-            } else {
-                *(s16*)(p + 0x10) = (s16)0x8000;
-            }
-            hit = true;
-        }
-        s16 angle=*(s16*)(p+0x10);
-        f32* table=sincosTable___5JMath;
-        u32 idx=((u16)angle>>5)*2;
-        f32 factor=lbl_8053F938;
-        y=table[idx+1];
-        x=table[idx];
-        x=x*factor; y=y*factor;
-        if (zero) {
-            *(f32*)(p + 0x4) = *(f32*)(p + 0x1c);
-            *(f32*)(p + 0x8) = *(f32*)(p + 0x20);
-        } else {
-            *(f32*)(p + 0x4) = *(f32*)(p + 0x14);
-            *(f32*)(p + 0x8) = *(f32*)(p + 0x18);
-        }
-        *(f32*)(p + 0x4) += x;
-        *(f32*)(p + 0x8) += y;
-        if ((u8)hit) {
-            *(s32*)p = 2;
-        }
-    } break;
-    case 2: {
-        bool hit = false;
-        bool nonZero = *(s32*)(p + 0xc) != 0;
-        if (nonZero) {
-            *(f32*)(p + 0x4) += lbl_8053F91C;
-            f32 current=*(f32*)(p+4);
-            f32 limit=*(f32*)(p+0x1c);
-            if(current >= limit) {
-                *(f32*)(p + 0x4) = *(f32*)(p + 0x1c);
-                hit = true;
-            }
-        } else {
-            *(f32*)(p + 0x4) -= lbl_8053F91C;
-            f32 current=*(f32*)(p+4);
-            f32 limit=*(f32*)(p+0x14);
-            if(current <= limit) {
-                *(f32*)(p + 0x4) = *(f32*)(p + 0x14);
-                hit = true;
-            }
-        }
-        if (hit) {
-            *(s32*)p = 3;
-        }
-    } break;
-    case 3: {
-        f32 y,x;
-        u32 hit=0;
-        bool nonZero=*(s32*)(p+0xc)!=0;
-        *(s16*)(p+0x10)+=*(s16*)(p+0x12);
-        if(nonZero){
-            if(*(s16*)(p+0x10)<=0){
-                if(*(s16*)(p+0x12)>0) *(s16*)(p+0x10)=(s16)0x8000;
-                else *(s16*)(p+0x10)=hit;
-                hit=true;
-            }
-        }else if(*(s16*)(p+0x10)>=0){
-            if(*(s16*)(p+0x12)>0) *(s16*)(p+0x10)=hit;
-            else *(s16*)(p+0x10)=(s16)0x8000;
-            hit=true;
-        }
-        s32 idx = (*(s16*)(p + 0x10) >> 2) & 0x3ff8;
-        f32 factor=lbl_8053F938;
-        y=*(f32*)((char*)sincosTable___5JMath+idx+4);
-        x=*(f32*)((char*)sincosTable___5JMath+idx);
-        x=x*factor; y=y*factor;
-        if (nonZero) {
-            *(f32*)(p + 0x4) = *(f32*)(p + 0x1c);
-            *(f32*)(p + 0x8) = *(f32*)(p + 0x20);
-        } else {
-            *(f32*)(p + 0x4) = *(f32*)(p + 0x14);
-            *(f32*)(p + 0x8) = *(f32*)(p + 0x18);
-        }
-        *(f32*)(p + 0x4) += x;
-        *(f32*)(p + 0x8) += y;
-        if ((u8)hit) {
-            *(s32*)p = 4;
-        }
-    } break;
-    case 4: {
-        if (*(s32*)(p + 0xc) == 0) {
-            *(f32*)(p + 0x4) += lbl_8053F91C;
-        } else {
-            *(f32*)(p + 0x4) -= lbl_8053F91C;
-        }
-    } break;
+        break;
     }
     if (out != 0) {
-        out[0] = *(f32*)(p + 0x4);
-        out[1] = *(f32*)(p + 0x8);
-        out[0] -= oldX;
-        out[1] -= oldY;
+        out[0] = path->mPos.x;
+        out[1] = path->mPos.y;
+        out[0] -= old.x;
+        out[1] -= old.y;
     }
 }
 #pragma opt_propagation reset
