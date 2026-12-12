@@ -276,70 +276,27 @@ struct EffectRing {
     f32 targetAlpha;
     u8 stopping;
     s16 angle;
-
-    void create(void* mgr, const JGeometry::TVec3<f32>& pos, s32 i = 0) {
-        u8 a;
-        JPABaseEmitter** slot;
-        s32 off;
-        f32 rx;
-        f32 cx;
-        f32 cy;
-        f32 cz;
-        f32 ry;
-        cx = pos.x;
-        cy = pos.y;
-        cz = pos.z;
-        x = cx;
-        y = cy;
-        z = cz;
-        stopping = 0;
-        a = (u8)(s32)alpha;
-        rx = lbl_8053F678;
-        ry = lbl_8053F698;
-        off = 0;
-        slot = (JPABaseEmitter**)&x;
-        for (; i < 7; i++, off += 0x1f70, slot++) {
-            JGeometry::TVec3<f32> v;
-            s16 ang = -(s16)(angle + off);
-            f32 c;
-            f32 s = JMASSin(ang);
-            c = JMASCos(ang);
-            f32 vy = cy + (rx * s + ry * c);
-            f32 vx = cx + (rx * c - ry * s);
-            v.z = cz;
-            v.y = vy;
-            v.x = vx;
-            if (slot[13] == 0) {
-                slot[13] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, _0C, _10, 0, 0, 1);
-                if (slot[13] != 0) {
-                    *((u8*)slot[13] + 0xbb) = a;
-                }
-            }
-            if (i == 0 && extraEmitter == 0) {
-                extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, _0C, _10, 0, 0, 1);
-                if (extraEmitter != 0) {
-                    *((u8*)extraEmitter + 0xbb) = a;
-                }
-            }
-        }
-    }
 };
 
-extern "C" void fn_801EB710(EffectRing* ring, void* mgr, f32* src) {
+static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
+    *((u8*)emitter + 0xbb) = alpha;
+}
+
+extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> pos) {
     s32 i;
     f32 ry;
     f32 z;
     f32 y;
     f32 x;
     f32 rx;
-    x = src[0];
-    y = src[1];
-    z = src[2];
+    x = pos.x;
+    y = pos.y;
+    z = pos.z;
     ring->x = x;
     ring->y = y;
     ring->z = z;
     ring->stopping = 0;
-    u8 alpha = (u8)(s32)ring->alpha;
+    f32 alpha = ring->alpha;
     rx = lbl_8053F678;
     ry = lbl_8053F698;
     for (i = 0; i < 7; i++) {
@@ -356,13 +313,13 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, f32* src) {
         if (ring->emitters[i] == 0) {
             ring->emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->emitters[i] != 0) {
-                *((u8*)ring->emitters[i] + 0xbb) = alpha;
+                *((u8*)ring->emitters[i] + 0xbb) = (u8)(s32)alpha;
             }
         }
         if (i == 0 && ring->extraEmitter == 0) {
             ring->extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->extraEmitter != 0) {
-                *((u8*)ring->extraEmitter + 0xbb) = alpha;
+                *((u8*)ring->extraEmitter + 0xbb) = (u8)(s32)alpha;
             }
         }
     }
