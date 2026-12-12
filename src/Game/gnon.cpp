@@ -626,7 +626,7 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
         idx = fn_8022F3DC(idx);
     }
     fn_8022CA6C(idx, 5, 0);
-    if (fn_802317F0(idx, lbl_804C1BC0[idx], fn_8023E724(idx), lbl_804C1BD0 + idx * 12, 6)) {
+    if (fn_802317F0(idx, sPlayerRooms[idx], fn_8023E724(idx), &sPlayerTargets[idx], 6)) {
         *(f32*)(this_ + 0x2a8) = lbl_8053E298;
         *(s32*)(this_ + 0x234) = 100;
         *(s32*)(this_ + 0x230) = 0x22;
