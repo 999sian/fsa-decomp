@@ -852,7 +852,11 @@ inline BOOL isLinkOwnerCached(char* p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerRef(p, order, linked) == 4) {
-        order = linkIdx(p);
+        if (S32(p, 0xd60) >= 0) {
+            order = fn_80234004(S32(p, 0xd60));
+        } else {
+            order = S32(p, 0x1224);
+        }
         return order != linkRankRef(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
