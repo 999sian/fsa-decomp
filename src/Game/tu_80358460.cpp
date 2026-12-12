@@ -992,7 +992,6 @@ static inline u8 allCornersSet(const s8* flags) {
     return set;
 }
 
-#pragma opt_propagation off
 extern "C" void fn_8035AA54(u8* self) {
     u8 resting = 0;
     s32 flipped = 0;
