@@ -1150,7 +1150,7 @@ struct MsgLayout {
     u8 slotTag[6];            // 0x3b2
     MsgFontInfo* font;        // 0x3b8
 
-    void setSlot(u8 i, f32 x, f32 y) {
+    void setSlot(u8 i, f32 x, s32 y) {
         slotX[i] = x;
         slotY[i] = y;
     }
