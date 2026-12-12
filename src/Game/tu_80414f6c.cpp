@@ -91,22 +91,6 @@ struct T804170EC_Color {
     u8 r, g, b, a;
 };
 extern s32 lbl_8053AE00;
-struct T80416BD0_Tags;
-extern const T80416BD0_Tags lbl_8048CD50;
-struct T80416BD0_Tags {
-    u64 first[11];
-    u64 second[11];
-    u64 third[9];
-    u64 fourth[6];
-    u64 grid[10][10];
-    u64 selected[10];
-    u64 locked[10];
-    u64 wrappers[15];
-    s32 message[12];
-    char layout[24];
-    char confirm[20];
-    char back[20];
-};
 extern const f32 lbl_805439C8;
 extern const f32 lbl_805439CC;
 extern const f32 lbl_805439D4;
