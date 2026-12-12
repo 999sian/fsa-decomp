@@ -288,46 +288,46 @@ extern "C" s32 fn_80112C94(u8* this_) {
     return *(s32*)(this_ + 0x238);
 }
 
-extern "C" void fn_80112C9C(u8* this_) {
-    extern s32 lbl_80464678[];
-    extern void* fn_8011921C(void);
-    extern void fn_80112654(u8* this_, s32 n);
-
-    s32* tbl = lbl_80464678;
-    s32* p;
-    s32* idx_tbl;
-    s32 v = *(s32*)((char*)fn_8011921C() + 8);
-    if (*(s32*)(this_ + 0x23c) == 0) {
-        p = tbl + 0x29;
-        idx_tbl = tbl + 0x39;
-        if (v == p[2]) {
-            fn_80112654(this_, 2);
-        } else if (v == p[3] + idx_tbl[*(s32*)(this_ + 0x234)]) {
-            fn_80112654(this_, 3);
-        } else if (v == p[4]) {
-            fn_80112654(this_, 4);
-        } else if (v == p[5]) {
-            fn_80112654(this_, 5);
-        } else if (v == p[6]) {
-            fn_80112654(this_, 6);
-        } else if (v == p[7]) {
-            fn_80112654(this_, 7);
-        } else if (v == p[8]) {
-            fn_80112654(this_, 8);
-        } else if (v == p[9] + tbl[0x45 + *(s32*)(this_ + 0x234)]) {
-            fn_80112654(this_, 9);
-        } else if (v == p[10]) {
-            fn_80112654(this_, 10);
-        } else if (v == p[11]) {
-            fn_80112654(this_, 11);
-        } else if (v == p[12] + tbl[0x3f + *(s32*)(this_ + 0x234)]) {
-            fn_80112654(this_, 12);
-        } else if (v == p[14]) {
-            fn_80112654(this_, 15);
-        }
-    }
+#pragma opt_propagation off
+static inline s32 maidenStateTime(s32 state, const s32* delays, s32 maiden) {
+    return sStateTimes[state] + delays[maiden];
 }
 
+extern "C" void fn_80112C9C(u8* this_) {
+    extern void* fn_8011921C(void);
+
+    s32 time = *(s32*)((u8*)fn_8011921C() + 8);
+    switch (*(s32*)(this_ + 0x23c)) {
+    case 0:
+        if (time == sStateTimes[2]) {
+            fn_80112654(this_, 2);
+        } else if (time == sStateTimes[3] + sAppearDelays[*(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 3);
+        } else if (time == sStateTimes[4]) {
+            fn_80112654(this_, 4);
+        } else if (time == sStateTimes[5]) {
+            fn_80112654(this_, 5);
+        } else if (time == sStateTimes[6]) {
+            fn_80112654(this_, 6);
+        } else if (time == sStateTimes[7]) {
+            fn_80112654(this_, 7);
+        } else if (time == sStateTimes[8]) {
+            fn_80112654(this_, 8);
+        } else if (time == sStateTimes[9] + sTurnDelays[*(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 9);
+        } else if (time == sStateTimes[10]) {
+            fn_80112654(this_, 10);
+        } else if (time == sStateTimes[11]) {
+            fn_80112654(this_, 11);
+        } else if (time == sStateTimes[12] + sFlyDelays[*(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 12);
+        } else if (time == sStateTimes[14]) {
+            fn_80112654(this_, 15);
+        }
+        break;
+    }
+}
+#pragma opt_propagation reset
 extern "C" void fn_8010DF58(void* this_);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern s32 lbl_80464704[];
