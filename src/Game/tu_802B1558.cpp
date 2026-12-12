@@ -61,12 +61,12 @@ struct ResetData {
     /* 0x05 */ u8 unk_0x5;
     /* 0x06 */ u8 unk_0x6[0x1a];
 
-    static u8& saved(int i) { return ((u8*)0x80700000)[i]; }
-    u8& byte(int i) { return ((u8*)this)[i]; }
+    static void setSaved(int i, u8 value) { *(u8*)(0x80700000 + i) = value; }
+    static u8 get(int i) { return lbl_80529DEC[0x216 + i]; }
 
     void save() {
         for (int i = 0; i < 32; i++) {
-            saved(i) = byte(i);
+            setSaved(i, get(i));
         }
     }
 };
