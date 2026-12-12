@@ -1556,6 +1556,25 @@ extern "C" void fn_8036C300(Unk8036C300* this_) {
     (this_->*lbl_804AE070[*(s32*)(self + 0x23c) - 4])();
 }
 
+struct GoalTable8036 {
+    u8 pad00[0x6c];
+    s16 angles[5];
+    u8 pad76[0xa8 - 0x76];
+    u16 emitters[5];
+    u8 padb2[2];
+    s32 delays[5];
+};
+static inline void findGoalActor(void** slot) {
+    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    for (s32 i = 0; i < n; i++) {
+        char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        if (a && *(s32*)(a + 0x1a0) == 'GOL2') {
+            *slot = a;
+            break;
+        }
+    }
+}
+
 extern "C" void fn_8036C3AC(void* this_) {
     extern void fn_8010DF98(void* p);
     extern void detach__5ActorFv(void* p);
