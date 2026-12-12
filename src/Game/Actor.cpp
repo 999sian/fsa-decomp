@@ -2974,10 +2974,10 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
  * record path runs (kind <= 8) or the collision-manager path (kind >= 8).  A
  * kind of exactly 8 runs both.  The record is 0x3C bytes: 7 words, 11 bytes,
  * one word, 3 bytes, 3 words. */
-
+static inline s32 Actor_getRoom(const Actor* a) { return a->field_04; }
 
 #pragma opt_common_subs off
-extern "C" void fn_801F02BC(Actor* __restrict a, char* p2, void* p3, const Rec* __restrict p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
+extern "C" void fn_801F02BC(const Actor* __restrict a, char* p2, void* p3, const Rec* __restrict p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
     if (p4 != 0 && ((u8*)p4)[0x13] == 0) {
         return;
     }
@@ -3024,14 +3024,14 @@ extern "C" void fn_801F02BC(Actor* __restrict a, char* p2, void* p3, const Rec* 
                     PSMTXConcat((void*)p4->w18, v98, v98);
                 }
                 rec.w18 = (u32)v98;
-                fn_801F06F0(a, p2, p3, &rec, p5, f6, f7);
+                fn_801F06F0((Actor*)a, p2, p3, &rec, p5, f6, f7);
             } else {
                 DrawRec rec2;
                 rec2.w18 = v98;
-                fn_801F06F0(a, p2, p3, &rec2, p5, f6, f7);
+                fn_801F06F0((Actor*)a, p2, p3, &rec2, p5, f6, f7);
             }
         } else {
-            fn_801F06F0(a, p2, p3, p4, p5, f6, f7);
+            fn_801F06F0((Actor*)a, p2, p3, p4, p5, f6, f7);
         }
     }
     if ((s32)a->field_04 >= 8) {
@@ -3056,8 +3056,9 @@ extern "C" void fn_801F02BC(Actor* __restrict a, char* p2, void* p3, const Rec* 
         }
         if (flag) {
             if (p2[0xa] == 0x32) {
-                bool on = p6 != 0;
-                fn_803075AC(a->field_198, a->field_04, &v14, p3, on, 2, -1, p7, mode, 0);
+                u32 handle = a->field_198;
+                s32 room = a->field_04;
+                fn_803075AC(handle, room, &v14, p3, p6 != 0, 2, -1, p7, mode, 0);
             } else {
                 fn_80307AC8(a->field_198, a->field_04, &v14, p3, p6, mode, -1);
             }
