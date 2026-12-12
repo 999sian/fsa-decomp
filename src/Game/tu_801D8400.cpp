@@ -515,9 +515,12 @@ extern "C" void fn_801D8B28(char* p) {
             t84PickTarget(p);
             if(t84NeedTurn(p)) fn_801D9C58(p,12);else fn_801D9C58(p,11);
             B(p,0x33e)=0;
-        } else if(I(p,0x24c)==10 && (u8)fn_801D95F4(p)!=0) {
-            B(p,0x33e)++;
-            fn_801F0E34(p,0x30035,0);
+        } else if(I(p,0x24c)==10) {
+            u8 spawned = fn_801D95F4(p);
+            if(spawned) {
+                B(p,0x33e)++;
+                fn_801F0E34(p,0x30035,0);
+            }
         }
         break;
     case 15:
