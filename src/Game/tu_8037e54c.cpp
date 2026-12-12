@@ -2404,7 +2404,7 @@ extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos p
             setSubFlag(p, 0x400);
         }
         fn_80390E40(getSub(p), id, 0);
-        JGeometry::TVec3<f32> v(*pos);
+        JGeometry::TVec3<f32> v(*(const JGeometry::TVec3<f32>*)&pos);
         u8* sub = getSub(p);
         *(JGeometry::TVec3<f32>*)(sub + 0x50) = v;
         *(s32*)(sub + 0x30) = -1;
