@@ -102,7 +102,6 @@ extern "C" s32 fn_80129200(Actor* self)
     *(s32*)((u8*)self + 0x238) = 0;
     return 1;
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_8012952C(Actor* p, s32 state) {
     switch (state) {
     case 0:
