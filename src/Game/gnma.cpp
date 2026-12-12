@@ -101,6 +101,13 @@ static inline f32 gnmaRand01() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
+static inline s32 gnmaRandWalkTime() {
+    char* game = lbl_8053AAF8;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    union { u32 bits; f32 value; } out;
+    out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    return (s32)(lbl_8053E780 * (out.value - lbl_8053E754)) + 200;
+}
 // Next random number, as a float in [1, 2).
 static inline f32 gnmaRand12() {
     char* game = lbl_8053AAF8;
@@ -200,7 +207,7 @@ extern "C" void fn_801AAF44(char* p) {
         // fall through
     case 8:
         *(s32*)(p + 0x234) = 0;
-        *(s32*)(p + 0x23c) = (s32)(lbl_8053E780 * gnmaRand01()) + 200;
+        *(s32*)(p + 0x23c) = (s32)(lbl_8053E780 * (gnmaRand12() - lbl_8053E754)) + 200;
         *(s32*)(p + 0x244) = 0;
         gnmaStartWalk(p);
         *(s32*)(p + 0x238) = (s32)(lbl_8053E78C - lbl_8053E790 * (f32)(3 - *(s32*)(p + 0x258)));
@@ -212,7 +219,7 @@ extern "C" void fn_801AAF44(char* p) {
             gnmaStartWalk(p);
         }
         if (*(s32*)(p + 0x238) == 0) {
-            f32 keepz, keepy, keepx;
+            f32 keepx, keepy, keepz;
             keepx = *(f32*)(p + 0xc);
             keepy = *(f32*)(p + 0x10);
             keepz = *(f32*)(p + 0x14);
@@ -230,8 +237,8 @@ extern "C" void fn_801AAF44(char* p) {
                     char* rock = (char*)fn_801F666C(fn_801F856C(), id);
                     if (rock != 0) {
                         JGeometry::TVec3f velocity;
-                        velocity.x = lbl_8053E798 * gnmaSinShort(angle);
-                        velocity.y = lbl_8053E798 * gnmaCosShort(angle);
+                        velocity.x = lbl_8053E798 * JMASSin(angle);
+                        velocity.y = lbl_8053E798 * JMASCos(angle);
                         velocity.z = lbl_8053E744;
                         *(JGeometry::TVec3f*)(rock + 0x3c) = velocity;
                         *(s32*)(rock + 0x98) = ClassifyBamAngleToQuadrant(angle);
