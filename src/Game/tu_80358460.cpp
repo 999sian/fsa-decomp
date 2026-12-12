@@ -226,8 +226,7 @@ static inline void fillPanelTiles(u8* self, JGeometry::TVec3f& vec, const JGeome
         vec.x += lbl_80542870;
     }
 }
-static inline void switchPanelTiles(u8* self, s32 state) {
-    u32 idx;
+static inline void switchPanelTiles(u8* self, s32 state, u32& idx) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
