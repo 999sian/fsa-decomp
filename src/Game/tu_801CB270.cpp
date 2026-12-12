@@ -476,7 +476,7 @@ static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
 
 // Distance between two angles, in degrees.
 static inline f32 angleDistance(s16 a, s16 b) {
-    return 0.0054931640625f * __fabsf((f32)(s16)(a - b));
+    return lbl_8053EF88 * __fabsf((f32)(s16)(a - b));
 }
 
 static inline void setRotated(JGeometry::TVec2<f32>& out, const JGeometry::TVec2<f32>& v, s16 angle) {
