@@ -83,37 +83,28 @@ extern "C" void* fn_80144134(void* this_, s16 freeFlag) {
     return this_;
 }
 
-static inline void bzbrRotScale(f32 m[3][4], const f32* angle, const f32* scale) {
-    f32 ang;
-    f32 s;
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    ang = *angle;
-    s = *scale;
-    f32 sz, sy, sx;
-    f32 cz, cx;
-    f32 rx = 0.0f;
-    sx = sin(rx);
-    sy = sin(ang);
-    sz = sin(rx);
-    cx = cos(rx);
-    ang = cos(ang);
-    cz = cos(rx);
-    f32 cxcz = cx * cz;
-    f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    m[0][0] = s * (ang * cz);
-    m[1][0] = s * (ang * sz);
+static inline f32 bzbrSin(f32 x) { return sin(x); }
+static inline f32 bzbrCos(f32 x) { return cos(x); }
+static inline void bzbrRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = bzbrSin(ax);
+    f32 sy = bzbrSin(ay);
+    f32 sz = bzbrSin(az);
+    cx = bzbrCos(ax);
+    f32 cy = bzbrCos(ay);
+    f32 cz = bzbrCos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
     m[2][0] = s * -sy;
-    m[0][1] = s * (sxsy * cz - cxsz);
-    m[1][1] = s * (sxsy * sz + cxcz);
-    m[2][1] = s * (sx * ang);
-    m[0][2] = s * (cxcz * sy + sxsz);
-    m[1][2] = s * (cxsz * sy - sxcz);
-    m[2][2] = s * (cx * ang);
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
 }
 
 static inline void bzbrRotScaleActor(f32 m[3][4], const u8* actor) {
