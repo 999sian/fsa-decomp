@@ -1603,39 +1603,29 @@ extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, const u8* src, u32 a, s32 idx,
     }
 }
 #pragma opt_propagation off
-extern "C" void fn_802F9BE8(u8* param_1, u8* param_2, s32 param_3, u32 param_4, u32 param_5)
-{
-  u32 size;
-  u8* buf;
-  u8* p;
-  u32 i;
-
-  if (param_5 == 0) {
-    s32 sz;
-    if (checkCompressed__9JKRDecompFPUc(param_2) != 0) {
-      sz = (param_2[4] << 24) | (param_2[5] << 16) | (param_2[6] << 8) | param_2[7];
-    } else {
-      sz = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(param_2);
+extern "C" void fn_802F9BE8(u8* this_, const u8* src, s32 a, u32 start, u32 size) {
+    u32 len;
+    const u8* buf;
+    const u8* base;
+    u32 i;
+    if (size == 0) {
+        s32 r;
+        if (checkCompressed__9JKRDecompFPUc((u8*)src) != 0) {
+            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        } else {
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+        }
+        if (r < 0) len = 0x2000;
+        else len = r;
+    } else len = size;
+    if (checkCompressed__9JKRDecompFPUc((u8*)src) != 0) {
+        decode__9JKRDecompFPUcPUcUlUl((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        buf = *(u8**)(this_ + 0xf8);
+    } else buf = src;
+    base = buf + a;
+    for (i = start; i < len; i += 2) {
+        (*(u16**)(this_ + 0x24))[i >> 1] = base[i] | (base[i + 1] << 8);
     }
-    if (sz < 0) {
-      size = 0x2000;
-    } else {
-      size = sz;
-    }
-  } else {
-    size = param_5;
-  }
-  if (checkCompressed__9JKRDecompFPUc(param_2) != 0) {
-    decode__9JKRDecompFPUcPUcUlUl(param_2, *(u8**)(param_1 + 0xf8), 0x8000, 0);
-    buf = *(u8**)(param_1 + 0xf8);
-  } else {
-    buf = param_2;
-  }
-  p = buf + param_3;
-  for (i = param_4; i < size; i += 2) {
-    u8* q = p + i;
-    (*(u16**)(param_1 + 0x24))[i >> 1] = (q[1] << 8) | q[0];
-  }
 }
 #pragma opt_propagation reset
 extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
