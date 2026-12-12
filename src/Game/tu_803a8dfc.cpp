@@ -2602,7 +2602,6 @@ extern "C" void fn_803B0978(void* arg) {
 }
 #pragma fp_contract reset
 #pragma opt_lifetimes reset
-// NONMATCHING (99.5%): register allocation in the slide loops.
 #pragma opt_lifetimes off
 extern "C" void fn_803B0FD4(Menu_Intro* p) {
     s32 end;
