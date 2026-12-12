@@ -58,6 +58,19 @@ static inline f32 alceRandom(void* game, u32 multiplier) {
     return random.value - lbl_8053E444;
 }
 
+struct AlceGame {
+    u8 unk_0x0[0xb4];
+    u32 mSeed; // 0xb4
+};
+
+static inline f32 alceRand() {
+    union { u32 bits; f32 value; } random;
+    AlceGame* game = (AlceGame*)lbl_8053AAF8;
+    game->mSeed = game->mSeed * 0x19660d + 0x3c6ef35f;
+    random.bits = (game->mSeed >> 9) | 0x3f800000;
+    return random.value - lbl_8053E444;
+}
+
 struct Quad {
     f32 v[4];
 };
