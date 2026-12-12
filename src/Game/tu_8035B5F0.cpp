@@ -52,7 +52,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_805428D0;
 extern const f32 lbl_805428D4;
-extern "C" void fn_8035B650(u8* p) {
+extern "C" void state7__4ENPCFv(u8* p) {
     if (*(s32*)(p + 0x234) == 0) {
         fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 1, 0, 0, 0xfa, 0);
         *(s32*)(p + 0x234) += 1;
