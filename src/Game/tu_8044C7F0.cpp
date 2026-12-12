@@ -406,20 +406,19 @@ static inline void MenuSetRupyNum8044(u8* self, s32 value) {
     }
 }
 extern "C" u8* fn_802D6A9C(void);
-// Whether bit `i` of the flags at 0x131f8 is set.
-static inline bool MenuHasItem8044(s32 i) {
-    return (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
-}
-
-// Whether bit `i` of the flags at 0x131f7 is set.
-static inline bool MenuHasJewel8044(s32 i) {
-    return (fn_802D6A9C()[0x131f7] & (u8)(1 << i)) != 0;
+// Rupees still missing from the 2000 of a full counter.
+static inline s32 MenuRestRupy8044(u8* self) {
+    s32 rest = 2000 - *(s32*)(self + 0x11c);
+    if (rest < 0) {
+        rest = 0;
+    }
+    return rest;
 }
 
 // How many of the eight flags at 0x131f8 are set.
-static inline s32 MenuCountItems8044() {
-    s32 count = 0;
-    for (int i = 0; i < 8; i++) {
+static inline int MenuCountItems8044() {
+    int count = 0;
+    for (s32 i = 0; i < 8; i++) {
         bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
         if (set) {
             count++;
