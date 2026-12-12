@@ -154,7 +154,6 @@ extern "C" u8 fn_802D4ADC(void* cfg, s32 room, u16 tile);
 extern "C" void fn_802F9974(void* mgr, s32 id, s32 n, s32 flag);
 extern "C" s32 fn_80226BC4(f32* pos, s32 n);
 extern "C" void* lbl_8053AB10;
-extern "C" const u16 lbl_8046D470[];
 extern "C" f32 lbl_80540C30;
 extern "C" f32 lbl_80540C34;
 extern "C" u16 fn_802D7B34(void* cfg, s32 room, s32 n);
