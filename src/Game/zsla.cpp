@@ -263,10 +263,6 @@ void fn_80222668(void* this_, s32 state) {
     *(s32*)(p + 0x248) = state;
 }
 
-// NonMatching (~92%): float register allocation / RNG reload scheduling differ.
-extern "C" const f32 lbl_8053FEC0, lbl_8053FEC4, lbl_8053FEC8, lbl_8053FECC, lbl_8053FED0, lbl_8053FED4, lbl_8053FED8, lbl_8053FEDC, lbl_8053FEE0, lbl_8053FEE4, lbl_8053FEE8, lbl_8053FEEC;
-extern "C" f32 __fmadds(f32, f32, f32);
-extern "C" f32 __fmsubs(f32, f32, f32);
 static inline void ZslaLaunchUp(char* a, f32 height) {
     f32 r;
     f32 one;
