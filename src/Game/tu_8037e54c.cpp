@@ -3112,6 +3112,10 @@ static inline s32 messageCharWidth(JUTFont* font, int ch) {
     font->getWidthEntry(ch, &tw);
     return tw.w1;
 }
+// The text of message `idx`.
+static inline char* messageText(Inf1* inf, s32 idx) {
+    return (char*)inf + inf->size + inf->entries[idx].offset + 8;
+}
 // Whether `ch` is the first byte of a two-byte character.
 static inline bool isMessageLeadByte(JUTFont* font, int ch) { return font->isLeadByte(ch); }
 // Remembers where marker `mode` is: its x position and its row.
@@ -3199,7 +3203,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
             code = *(u8*)p;
             len++;
             pos++;
-            if (msgFont()->isLeadByte(code)) {
+            if (isMessageLeadByte(msgFont(), code)) {
                 code <<= 8;
                 line[len] = str[pos];
                 code |= charCode(str[pos++]);
