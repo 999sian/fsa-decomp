@@ -208,7 +208,7 @@ extern "C" char* fn_8045B46C(char* p, unsigned char value, long a, long b, long 
     return p;
 }
 
-void fn_8045B4CC(void) {
+void __sinit_tu_8045B010_cpp(void) {
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
