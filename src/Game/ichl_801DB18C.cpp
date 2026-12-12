@@ -384,10 +384,10 @@ static inline bool ichlFar(IchlV2& out, f32 tx, f32 ty, const IchlV2& pos) {
     return !(out.squared() <= limit);
 }
 static inline void ichlDelta(IchlV2& out, f32 tx, f32 ty, const IchlV2& pos) {
-    f32 oldy;
     f32 oldx;
-    oldy = pos.y;
+    f32 oldy;
     oldx = pos.x;
+    oldy = pos.y;
     out.x = tx - oldx;
     out.y = ty - oldy;
 }
@@ -428,8 +428,8 @@ extern "C" void fn_801DB6C8(char* p) {
         ty += *(f32*)(p + 0x2b8);
     }
     IchlV2 m;
-    oldy = *(f32*)(p + 0x2c0);
     oldx = *(f32*)(p + 0x2bc);
+    oldy = *(f32*)(p + 0x2c0);
     m.x = tx - oldx;
     m.y = ty - oldy;
     if (!(m.squared() <= JGeometry::TUtilf::epsilon())) {
