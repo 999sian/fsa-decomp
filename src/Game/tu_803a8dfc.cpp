@@ -117,14 +117,6 @@ struct MsgRandom {
 struct MsgGame {
     u8 pad[0xb4];
     MsgRandom rnd;
-    BOOL isPlayerActive(s32 i) const { return pad[0x82] & (u8)(1 << i); }
-    s32 countPlayers() const {
-        s32 count = 0;
-        for (s32 i = 0; i < 4; i++) {
-            if (isPlayerActive(i)) count++;
-        }
-        return count;
-    }
 };
 extern MsgGame* lbl_8053AAF8;
 
