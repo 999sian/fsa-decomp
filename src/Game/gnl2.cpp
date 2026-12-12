@@ -495,79 +495,55 @@ static const u16 sLinkEffect[6][4] = {
     {0x110, 0x110, 0x110, 0},     {0x10b, 0x10d, 0x10c, 0},     {0x106, 0x107, 0x108, 0x109},
 };
 
-extern "C" void fn_802E3B2C(u8* this_) {
-    const Gnl2Layout* t = &lbl_8046EA10;
-    s32 off2;
-    u8* half;
-    u8* vec;
-    s32 off4;
-    u8* handle;
-    s32 j;
-    u8* self = this_;
-    const u16* __restrict effs;
-    *(u32*)(self + 0x238) = *(u32*)(self + 0x90) & 0x1f;
-    *(u32*)(self + 0x240) = (*(u32*)(self + 0x90) >> 22) & 0x1f;
-    *(u32*)(self + 0x244) = (*(u32*)(self + 0x90) >> 7) & 1;
-    *(s32*)(self + 0x23c) = fn_80138A30(lbl_8053AAF8);
-    for (s32 k = 0; k < 4; k++) {
-        *(void**)(self + 0x2c8 + k * 4) = 0;
-        *(void**)(self + 0x2d8 + k * 4) = 0;
+extern "C" void fn_802E3B2C(Gnl2Actor* this_) {
+    s32 i;
+    this_->mLayout = this_->mParam & 0x1f;
+    this_->mFlagId = (this_->mParam >> 22) & 0x1f;
+    this_->unk_244 = (this_->mParam >> 7) & 1;
+    this_->unk_23C = fn_80138A30(lbl_8053AAF8);
+    for (i = 0; i < 4; i++) {
+        this_->mPointEmitter[i] = 0;
+        this_->mLinkEmitter[i] = 0;
     }
-    *(void**)(self + 0x2e8) = 0;
-    *(void**)(self + 0x2ec) = 0;
-    *(u8*)(self + 0x2f4) = 0xff;
-    if (!fn_802D800C(fn_802D6A9C(), *(s32*)(self + 0x240))) {
-        const f32* __restrict xs = &t->x[0][0];
-        const f32* __restrict ys = &t->y[0][0];
-        u8* positions = self;
-        u8* state = self;
-        s32 i;
-        s32 off;
-        for (i = 0, off = 0; i < 4; i++, off += 4, positions += 0xc, state += 4) {
-            *(f32*)(positions + 0x258) = *(f32*)(self + 0xc) + *(const f32*)((const u8*)xs + (*(s32*)(self + 0x238) << 4) + off);
-            *(f32*)(positions + 0x25c) = *(f32*)(self + 0x10) + *(const f32*)((const u8*)ys + (*(s32*)(self + 0x238) << 4) + off);
-            *(f32*)(positions + 0x260) = 0.0f;
-            *(s32*)(state + 0x298) = 0;
-            *(s32*)(state + 0x2a8) = 0;
-            *(s32*)(state + 0x288) = 1;
-            *(void**)(state + 0x2c8) = fn_8013CC50(*(u32*)(self + 4), positions + 0x258, 0x10a, 0, 0, 0, 0, 1, 1.0f);
+    this_->unk_2E8 = 0;
+    this_->unk_2EC = 0;
+    this_->mAlpha = 0xff;
+    if (!fn_802D800C(fn_802D6A9C(), this_->mFlagId)) {
+        for (i = 0; i < 4; i++) {
+            this_->mPointPos[i].x = this_->mPos.x + sPointX[this_->mLayout][i];
+            this_->mPointPos[i].y = this_->mPos.y + sPointY[this_->mLayout][i];
+            this_->mPointPos[i].z = 0.0f;
+            this_->mPointTimer[i] = 0;
+            this_->mPointWait[i] = 0;
+            this_->mPointState[i] = 1;
+            this_->mPointEmitter[i] = fn_8013CC50(this_->mRoom, &this_->mPointPos[i], 0x10a, 0, 0, 0, 0, 1, 1.0f);
         }
-        if (*(s32*)(self + 0x238) != 5) {
-            j = 0;
-            half = self;
-            off2 = j;
-            vec = self;
-            off4 = j;
-            handle = self;
-            effs = &t->eff[0][0];
-            for (; j < 4; j++, half += 2, vec += 0xc, off4 += 4, handle += 4, off2 += 2) {
-                *(u16*)(half + 0x2b8) = *(const u16*)((const u8*)effs + (*(s32*)(self + 0x238) << 3) + off2);
-                u32 eff = *(const u16*)((const u8*)effs + (*(s32*)(self + 0x238) << 3) + off2);
-                if (eff != 0) {
-                    const f32* __restrict dy = &t->dy[0][0];
-                    const f32* __restrict dx = &t->dx[0][0];
-                    s32 idx = (*(s32*)(self + 0x238) << 4) + off4;
-                    JGeometry::TVec3<f32> pos;
-                    pos.set(*(f32*)(vec + 0x258) + *(const f32*)((const u8*)dx + idx), *(f32*)(vec + 0x25c) + *(const f32*)((const u8*)dy + idx), *(f32*)(vec + 0x260));
-                    *(void**)(handle + 0x2d8) = fn_8013CC50(*(u32*)(self + 4), &pos, eff, 1, 1, 0, 0, 1, 1.0f);
+        if (this_->mLayout != 5) {
+            for (i = 0; i < 4; i++) {
+                this_->mLinkEffect[i] = sLinkEffect[this_->mLayout][i];
+                if (sLinkEffect[this_->mLayout][i] != 0) {
+                    JGeometry::TVec3<f32> pos(this_->mPointPos[i].x + sLinkX[this_->mLayout][i],
+                                              this_->mPointPos[i].y + sLinkY[this_->mLayout][i],
+                                              this_->mPointPos[i].z);
+                    this_->mLinkEmitter[i] = fn_8013CC50(this_->mRoom, &pos, sLinkEffect[this_->mLayout][i], 1, 1, 0, 0, 1, 1.0f);
                 }
             }
         }
-        *(s32*)(self + 0x230) = 0;
-        *(s32*)(self + 0x234) = 0;
-        ((JGeometry::TVec3<f32>*)(self + 0x24c))->set(*(JGeometry::TVec3<f32>*)(self + 0xc));
+        this_->mState = 0;
+        this_->mTimer = 0;
+        this_->mHome.set(this_->mPos);
     } else {
-        ((JGeometry::TVec3<f32>*)(self + 0x24c))->set(*(JGeometry::TVec3<f32>*)(self + 0xc));
-        *(s32*)(self + 0x230) = 5;
+        this_->mHome.set(this_->mPos);
+        this_->mState = 5;
     }
-    if (*(s32*)(self + 0x238) == 5) {
-        JGeometry::TVec3<f32> a(80.0f + *(f32*)(self + 0xc), 48.0f + *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-        *(void**)(self + 0x2e8) = fn_8013CC50(*(u32*)(self + 4), &a, 0xc6, 0, 0, 0, 0, 1, 1.0f);
-        JGeometry::TVec3<f32> b(80.0f + *(f32*)(self + 0xc), 48.0f + *(f32*)(self + 0x10), *(f32*)(self + 0x14));
-        *(void**)(self + 0x2ec) = fn_8013CC50(*(u32*)(self + 4), &b, 0xc7, 0, 0, 0, 0, 1, 1.0f);
+    if (this_->mLayout == 5) {
+        JGeometry::TVec3<f32> a(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
+        this_->unk_2E8 = fn_8013CC50(this_->mRoom, &a, 0xc6, 0, 0, 0, 0, 1, 1.0f);
+        JGeometry::TVec3<f32> b(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
+        this_->unk_2EC = fn_8013CC50(this_->mRoom, &b, 0xc7, 0, 0, 0, 0, 1, 1.0f);
     }
-    *(s32*)(self + 0x248) = 0;
-    if (*(s32*)(self + 0x238) != 5) {
+    this_->mElapsed = 0;
+    if (this_->mLayout != 5) {
         fn_80457E54(lbl_8053AF80, 1);
     }
 }
