@@ -64,11 +64,10 @@ static inline bool tuInBox2(const JGeometry::TVec3f& v, const f32* box) {
 }
 
 static inline void tuBoxCenter(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
+    f32 x1, y1;
     c.z = 0.0f;
-    f32 x = 0.5f * (box->i.x - box->f.x) + box->f.x;
-    f32 y = 0.5f * (box->i.y - box->f.y) + box->f.y;
-    c.x = x;
-    c.y = y;
+    c.x = 0.5f * (box->i.x - (x1 = box->f.x)) + x1;
+    c.y = 0.5f * (box->i.y - (y1 = box->f.y)) + y1;
 }
 
 static inline bool tuInBox3(const JGeometry::TVec3f& v, const JGeometry::TBox2f* p) {
