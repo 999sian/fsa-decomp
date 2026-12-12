@@ -17,13 +17,6 @@ extern "C" void* lbl_8053ACA8;
 extern "C" u8 lbl_80529DEC[];
 extern "C" void __dl__FPv(void*);
 
-static inline void CopyResetData_802B1DE8(u8* src, int n) {
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < n; j++) {
-            ((u8*)0x80700000)[i * 8 + j] = src[0x216 + i * 8 + j];
-        }
-    }
-}
 extern "C" void fn_802B1558(void) {
     JUTXfb::getManager()->clearIndex();
     fn_8008D8E4();
