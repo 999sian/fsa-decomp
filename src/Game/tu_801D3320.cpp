@@ -264,8 +264,17 @@ static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
     return ok;
 }
 
-static inline s8 tu801D3320_pickPoint(u8* list, int n) {
-    return tu801D3320_pick(list, n);
+static inline u8 tu801D3320_pickPoint(u8* list, int n) {
+    s8 point = ((s8*)list)[fn_801CD664(n)];
+    return point;
+}
+
+static inline bool tu801D3320_isPointInRoom(char* this_, u32 i, s32 room) {
+    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
+}
+
+static inline bool tu801D3320_isInCurrentRoom(char* this_, u32 i) {
+    return tu801D3320_isPointInRoom(this_, i, *(s32*)(this_ + 0x4));
 }
 
 static inline s32 tu801D3320_getPointRoom(char* this_, u32 i) {
