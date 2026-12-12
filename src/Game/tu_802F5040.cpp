@@ -1558,6 +1558,27 @@ static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     }
     DCFlushRange(dst, len);
 }
+static inline const u8* UnpackResource802F(u8* this_, const u8* src) {
+    const u8* data;
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        data = *(u8**)(this_ + 0xf8);
+    } else {
+        data = src;
+    }
+    return data;
+}
+static inline void CopySwapNibble802F(u8* dst, const u8* src, u32 i) {
+    u8 v = src[i];
+    dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+}
+static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, u32 len) {
+    const u8* input = UnpackResource802F(this_, src) + srcOff;
+    for (u32 i = 0; i < len; i++) {
+        CopySwapNibble802F(dst, input, i);
+    }
+    DCFlushRange(dst, len);
+}
 // Unpacked size of a resource that may be Yaz0/Yay0 compressed.
 static inline s32 ResourceSize802F(const u8* src) {
     if (JKRDecomp::checkCompressed((u8*)src)) {
