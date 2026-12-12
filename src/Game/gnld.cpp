@@ -439,20 +439,6 @@ static inline void GnldScatter(JGeometry::TVec3<f32>& vel) {
     vel.z = z;
 }
 
-static inline f32 GnldRise(f32 height) {
-    GnldRandomFloat uz;
-    GnldGame* gz;
-    f32 randZ;
-    f32 one;
-    gz = (GnldGame*)lbl_8053AAF8;
-    one = lbl_80541D18;
-    gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
-    uz.u = (gz->seed >> 9) | 0x3f800000;
-    randZ = uz.f;
-    randZ -= one;
-    return height * randZ + height;
-}
-
 // Random velocity for a dropped rupee: thrown roughly towards ang.
 static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     GnldRandomFloat uz;
