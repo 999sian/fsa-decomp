@@ -30,6 +30,10 @@ class BombDrawActor : public Actor {
 public:
     virtual void drawTexture(void* texture, DrawRec* rec, int mode, f32 x, f32 y, f32 z);
 };
+class BombActor : public Actor {
+public:
+    virtual void draw(void* res, f32 x, f32 y, f32 z, const DrawRec* rec, u32 mask);  // fn_80341D08
+};
 class BombResourceMgr {
 public:
     virtual void v0();
