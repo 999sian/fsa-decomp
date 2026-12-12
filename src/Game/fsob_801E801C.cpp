@@ -455,11 +455,10 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometr
             x0 = path->points[seg - 1].x;
             y0 = path->points[seg - 1].y;
         }
-        f32 x1 = path->points[seg].x;
-        f32 y1 = path->points[seg].y;
+        x1 = path->points[seg].x;
+        y1 = path->points[seg].y;
         f32 x2 = path->points[seg + 1].x;
         f32 y2 = path->points[seg + 1].y;
-        f32 x3, y3;
         if (seg == path->pad2ac[1] - 2) {
             x3 = path->points[seg + 1].x;
             y3 = path->points[seg + 1].y;
