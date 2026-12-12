@@ -224,14 +224,8 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 #pragma fp_contract on
 
 static inline f32 menuSquare(f32 t) { return t * t; }
-static inline f32 menuSquareRate(s32 frame, s32 total) {
-    f32 t = (f32)frame / total;
-    return t * t;
-}
-static inline f32 menuAccelerate(f32 distance, s32 frame, s32 total) {
-    f32 t = (f32)frame / total;
-    return distance * t * t;
-}
+static inline f32 menuOffset(f32 base, f32 offset) { return base + offset; }
+static inline u8 menuFade(f32 rate) { return (s32)(255.0f * (1.0f - rate)); }
 static inline f32 menuEaseIn(f32 distance, f32 t) { return distance * t * t; }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
@@ -2523,7 +2517,9 @@ extern "C" void fn_8040ED20(u8* self) {
             (*(SoundHolder**)(self + 0x2c8))->play(&id);
         }
         f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c2)) / *(s16*)(lbl_8050DB0C + 0x2c4);
-        *(f32*)(self + 0x3a4) += menuEaseIn(-250.0f, t);
+        f32 offset = -250.0f * t;
+        offset *= t;
+        *(f32*)(self + 0x3a4) += offset;
         if (*(f32*)(self + 0x3a4) <= -250.0f) *(f32*)(self + 0x3a4) += -250.0f;
     } else {
         u32 id = 0x400e3;
@@ -2533,12 +2529,13 @@ extern "C" void fn_8040ED20(u8* self) {
         s32 delta = *(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2ce);
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
-            self[0x665] = (s32)(255.0f * (1.0f - menuSquare(t)));
+            t *= t;
+            self[0x665] = (s32)(255.0f * (1.0f - t));
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
         f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c6)) / *(s16*)(lbl_8050DB0C + 0x2c8);
-        *(f32*)(self + 0x39c) = menuEaseIn(-250.0f, t);
+        *(f32*)(self + 0x39c) = -250.0f * t * t;
         if (*(f32*)(self + 0x39c) <= -250.0f) {
             if (*(s16*)(lbl_8050DB0C + 0x2cc) == 1) {
                 *(f32*)(self + 0x39c) = 0.0f;
