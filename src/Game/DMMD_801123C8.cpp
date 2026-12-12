@@ -280,31 +280,28 @@ extern "C" void fn_80112C9C(u8* this_) {
         idx_tbl = tbl + 0x39;
         if (v == p[2]) {
             fn_80112654(this_, 2);
-        } else {
-            s32 idx = *(s32*)(this_ + 0x234);
-            if (v == p[3] + idx_tbl[idx]) {
-                fn_80112654(this_, 3);
-            } else if (v == p[4]) {
-                fn_80112654(this_, 4);
-            } else if (v == p[5]) {
-                fn_80112654(this_, 5);
-            } else if (v == p[6]) {
-                fn_80112654(this_, 6);
-            } else if (v == p[7]) {
-                fn_80112654(this_, 7);
-            } else if (v == p[8]) {
-                fn_80112654(this_, 8);
-            } else if (v == p[9] + tbl[0x45 + idx]) {
-                fn_80112654(this_, 9);
-            } else if (v == p[10]) {
-                fn_80112654(this_, 10);
-            } else if (v == p[11]) {
-                fn_80112654(this_, 11);
-            } else if (v == p[12] + tbl[0x3f + idx]) {
-                fn_80112654(this_, 12);
-            } else if (v == p[14]) {
-                fn_80112654(this_, 15);
-            }
+        } else if (v == p[3] + idx_tbl[*(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 3);
+        } else if (v == p[4]) {
+            fn_80112654(this_, 4);
+        } else if (v == p[5]) {
+            fn_80112654(this_, 5);
+        } else if (v == p[6]) {
+            fn_80112654(this_, 6);
+        } else if (v == p[7]) {
+            fn_80112654(this_, 7);
+        } else if (v == p[8]) {
+            fn_80112654(this_, 8);
+        } else if (v == p[9] + tbl[0x45 + *(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 9);
+        } else if (v == p[10]) {
+            fn_80112654(this_, 10);
+        } else if (v == p[11]) {
+            fn_80112654(this_, 11);
+        } else if (v == p[12] + tbl[0x3f + *(s32*)(this_ + 0x234)]) {
+            fn_80112654(this_, 12);
+        } else if (v == p[14]) {
+            fn_80112654(this_, 15);
         }
     }
 }
@@ -348,11 +345,8 @@ extern "C" void fn_80112FC8(u8* this_) {
     extern const f32 lbl_8053C630;
     extern const f32 lbl_8053C634;
     extern const f32 lbl_8053C638;
-    extern const f32 lbl_8053C63C;
     extern const f32 lbl_8053C640;
     extern const f32 lbl_8053C658;
-    struct JMathSinCos { f32 sin; f32 cos; };
-    extern JMathSinCos sincosTable___5JMath[];
 
     fn_8010DF78(this_);
     f32 box[4];
@@ -421,10 +415,11 @@ extern "C" void fn_80112FC8(u8* this_) {
         *(f32*)(this_ + 0x248) += lbl_8053C630;
         fn_801CD950((f32*)(this_ + 0x24c), lbl_8053C634, lbl_8053C638);
         f32 rad = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x254) - *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x258) - *(f32*)(this_ + 0x10));
-        rad *= lbl_8053C63C;
+        rad *= 10430.378f;
         s32 ang = (s32)rad;
-        *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x24c) * sincosTable___5JMath[(u16)ang >> 5].sin;
-        *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x24c) * sincosTable___5JMath[(u16)ang >> 5].cos;
+        *(f32*)(this_ + 0x3c) = *(f32*)(this_ + 0x24c) * JMath::sincosTable_.sinShort(ang);
+        f32 speed = *(f32*)(this_ + 0x24c);
+        *(f32*)(this_ + 0x40) = speed * JMath::sincosTable_.cosShort(ang);
         s32 r29 = fn_801CD950((f32*)(this_ + 0xc), *(f32*)(this_ + 0x254), *(f32*)(this_ + 0x3c));
         s32 r30 = fn_801CD950((f32*)(this_ + 0x10), *(f32*)(this_ + 0x258), *(f32*)(this_ + 0x40));
         fn_801CD950((f32*)(this_ + 0x250), lbl_8053C638, lbl_8053C640);
