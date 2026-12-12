@@ -100,11 +100,16 @@ struct Tbl8048C1F8 {
     u8 next[8][2];
     u8 prev[8][2];
     s16 cursorPos[8][4][2];
-    u8 pad7E4[0x99c - 0x7e4];
+    u8 pad7E4[0x970 - 0x7e4];
+    s32 styleFrames[6]; // 0x970
+    u8 colors[6][3]; // 0x988
+    u8 pad99A[2];
     s32 cursorFrames[30];
     s32 waitFrames[4];
     u8 padA24[0xa5c - 0xa24];
     char pictureFormat[16];
+    static u8 color(const u8 (*values)[3], s32 row, s32 col) { return values[row][col]; }
+    static s16 pos(const s16 (*values)[2], s32 row, s32 col) { return values[row][col]; }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
