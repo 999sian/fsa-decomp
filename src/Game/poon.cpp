@@ -79,6 +79,30 @@ extern const char lbl_80466338[];
 extern "C" void fn_802F86CC(void* map, void* pos, void* res, s32 id, PoonDrawParam* prm, f32 a, f32 b);
 extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
 
+static inline f32 poonSin(f32 x) { return sin(x); }
+static inline f32 poonCos(f32 x) { return cos(x); }
+static inline void poonRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = poonSin(ax);
+    f32 sy = poonSin(ay);
+    f32 sz = poonSin(az);
+    cx = poonCos(ax);
+    f32 cy = poonCos(ay);
+    f32 cz = poonCos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
+    m[2][0] = s * -sy;
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
+}
+
 #pragma opt_strength_reduction off
 extern "C" void fn_80167998(char* this_) {
              if (*(s32*)(this_ + 0x230) == 2) {
