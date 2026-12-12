@@ -467,7 +467,8 @@ extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(void* color);
 struct Menu_Intro;
 extern "C" void fn_803AA8F8(Menu_Intro* ip);
-extern "C" void fn_803AA1F8(void* this_);
+typedef void IntroArg;
+extern "C" void fn_803AA1F8(IntroArg* this_);
 extern "C" void fn_803A9AB8(Menu_Intro* p);
 
 struct AnmFrame {
