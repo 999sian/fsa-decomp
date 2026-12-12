@@ -151,6 +151,13 @@ extern "C" void* fn_801F856C(void);
 extern "C" void Actor_CreateByID(void* a, u32 id, void* rec, void* d, s32 e, s32 f, s32 g);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D6F38(void* a, void* b, void* c, s32 d, s32 e);
+// The player this one is linked to, or the player itself.
+static inline s32 linkedPlayer(s32 player) {
+    s32 linked = player;
+    if ((u8)fn_8022F514(player)) linked = fn_8022F3DC(player);
+    return linked;
+}
+
 static inline void createRoomItem(s32 player, Vec* position, u32 param) {
     s32 destination = fn_8023DE58(player);
     void* manager = fn_801F856C();
