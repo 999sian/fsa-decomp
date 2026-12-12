@@ -301,35 +301,35 @@ static inline f32 ItemRandom321200() {
     return *(f32*)&bits-lbl_80541AEC;
 }
 
-static inline void tu320RotMtx(f32 m[3][4], const f32* angle, const f32* scale) {
-    f32 ang;
-    f32 s;
-    ang = *angle;
-    s = *scale;
-    f32 sz, sy, sx;
-    f32 cz, cx;
-    sx = sin(lbl_80541AE0);
-    sy = sin(ang);
-    sz = sin(lbl_80541AE0);
-    cx = cos(lbl_80541AE0);
-    ang = cos(ang);
-    cz = cos(lbl_80541AE0);
-    f32 cxcz = cx * cz;
-    f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    m[0][0] = s * (ang * cz);
-    m[1][0] = s * (ang * sz);
+static inline f32 tu320Sin(f32 x) { return sin(x); }
+static inline f32 tu320Cos(f32 x) { return cos(x); }
+static inline void tu320RotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = tu320Sin(ax);
+    f32 sy = tu320Sin(ay);
+    f32 sz = tu320Sin(az);
+    cx = tu320Cos(ax);
+    f32 cy = tu320Cos(ay);
+    f32 cz = tu320Cos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
     m[2][0] = s * -sy;
-    m[0][1] = s * (sxsy * cz - cxsz);
-    m[1][1] = s * (sxsy * sz + cxcz);
-    m[2][1] = s * (sx * ang);
-    m[0][2] = s * (cxcz * sy + sxsz);
-    m[1][2] = s * (cxsz * sy - sxcz);
-    m[2][2] = s * (cx * ang);
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
 }
 
+static inline void tu320RotMtx(f32 m[3][4], const f32* angle, const f32* scale) {
+    f32 ay = *angle;
+    f32 s = *scale;
+    tu320RotMtx(m, lbl_80541AE0, ay, lbl_80541AE0, s);
+}
 
 
 extern "C" void fn_80320D18(char* p) {
