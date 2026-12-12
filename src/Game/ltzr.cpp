@@ -433,7 +433,15 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         pt.z = lbl_80542268;
         pt.x = len * cs;
         pt.y = len * sn;
-        if (ltzrInBox(p, pt.x, pt.y)) {
+        minx = *(f32*)(p + 0x60);
+        miny = *(f32*)(p + 0x64);
+        maxx = *(f32*)(p + 0x68);
+        maxy = *(f32*)(p + 0x6c);
+        u8 inside = 0;
+        if (pt.x >= minx && pt.y >= miny && pt.x < maxx && pt.y < maxy) {
+            inside = 1;
+        }
+        if (inside) {
             fn_8022DF48(i);
             return 1;
         }
