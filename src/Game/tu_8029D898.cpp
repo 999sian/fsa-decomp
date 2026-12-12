@@ -199,14 +199,6 @@ static inline void SetTileAt(u32 room, s32 idx, u16 value) {
 }
 
 // Tile maps are 2x2 screens of 16x16 tiles: stepping off a screen's edge lands on the next one.
-static inline s32 NextTileColumn(s32 tile) {
-    tile++;
-    if ((tile & 0xf) == 0) {
-        tile += 0xf0;
-    }
-    return tile;
-}
-
 static inline s32 NextTileRow(s32 tile) {
     s32 next = tile + 0x10;
     if ((tile & 0x100) != (next & 0x100)) {
