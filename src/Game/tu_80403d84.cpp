@@ -224,6 +224,14 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 #pragma fp_contract on
 
 static inline f32 menuSquare(f32 t) { return t * t; }
+static inline f32 menuSquareRate(s32 frame, s32 total) {
+    f32 t = (f32)frame / total;
+    return t * t;
+}
+static inline f32 menuAccelerate(f32 distance, s32 frame, s32 total) {
+    f32 t = (f32)frame / total;
+    return distance * t * t;
+}
 static inline f32 menuEaseIn(f32 distance, f32 t) { return distance * t * t; }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
@@ -2499,8 +2507,9 @@ extern "C" void fn_8040E838(u8* self) {
 	}
 }
 
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 extern "C" void fn_8040ED20(u8* self) {
+    MenuPanes* panes = (MenuPanes*)self;
     *(s16*)(self + 0x434) += 0x200;
     *(s16*)(self + 0x436) += 0x400;
     *(f32*)(self + 0x3a0) = (f32)*(s16*)(lbl_8050DB0C + 0x2be) + 15.0f * JMASinShort(*(s16*)(self + 0x434));
@@ -2513,12 +2522,8 @@ extern "C" void fn_8040ED20(u8* self) {
             u32 id = 0x400e2;
             (*(SoundHolder**)(self + 0x2c8))->play(&id);
         }
-                f32 y;
         f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c2)) / *(s16*)(lbl_8050DB0C + 0x2c4);
-        f32 offset = -250.0f * t * t;
-        y = *(f32*)(self + 0x3a4);
-        y += offset;
-        *(f32*)(self + 0x3a4) = y;
+        *(f32*)(self + 0x3a4) += menuEaseIn(-250.0f, t);
         if (*(f32*)(self + 0x3a4) <= -250.0f) *(f32*)(self + 0x3a4) += -250.0f;
     } else {
         u32 id = 0x400e3;
@@ -2528,14 +2533,12 @@ extern "C" void fn_8040ED20(u8* self) {
         s32 delta = *(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2ce);
         if (delta < *(s16*)(lbl_8050DB0C + 0x2d0)) {
             f32 t = (f32)delta / *(s16*)(lbl_8050DB0C + 0x2d0);
-            t = t * t;
-            f32 alpha = 1.0f - t;
-            self[0x665] = (s32)(255.0f * alpha);
+            self[0x665] = (s32)(255.0f * (1.0f - menuSquare(t)));
         } else self[0x665] = 0;
     }
     if (*(s16*)(self + 0x432) > *(s16*)(lbl_8050DB0C + 0x2c6)) {
         f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c6)) / *(s16*)(lbl_8050DB0C + 0x2c8);
-        *(f32*)(self + 0x39c) = -250.0f * t * t;
+        *(f32*)(self + 0x39c) = menuEaseIn(-250.0f, t);
         if (*(f32*)(self + 0x39c) <= -250.0f) {
             if (*(s16*)(lbl_8050DB0C + 0x2cc) == 1) {
                 *(f32*)(self + 0x39c) = 0.0f;
@@ -2546,42 +2549,22 @@ extern "C" void fn_8040ED20(u8* self) {
             } else {
                 *(f32*)(self + 0x39c) = -250.0f;
                 self[0x657] = 1;
-                u8* p;
-                u8* q;
-                s32 i;
-                i = *(s32*)(self + 0x340) * 4;
-                p = self + *(s32*)(self + 0x340) * 16;
-                q = (u8*)lbl_8048C2F8 + *(s32*)(self + 0x340) * 64;
-                while (i < *(s32*)(self + 0x340) * 4 + 4) {
-                    *(s16*)(*(u8**)(p + 0x128) + 0x26) = 0;
-                    u8* obj = *(u8**)(*(u8**)(p + 0x128) + 4);
-                    ((Pane408*)obj)->setAlpha(0);
-                    void* o = *(void**)(self + 0x10);
-                    fn_804023D0(*(void**)(p + 0x128), ((Screen408*)o)->search(*(u64*)(q + 8)), self[0x641]);
-                    p += 4;
-                    q += 16;
-                    i++;
+                for (s32 i = panes->selection * 4; i < panes->selection * 4 + 4; i++) {
+                    panes->names[i]->frame26 = 0;
+                    ((Pane408*)panes->names[i]->pane)->setAlpha(0);
+                    fn_804023D0(panes->names[i], ((Screen408*)panes->screen)->search(((const u64(*)[2])lbl_8048C2F8)[i][1]), panes->nameAlpha);
                 }
-                s32 j;
-                u8* p2;
-                j = *(s32*)(self + 0x340) * 3;
-                p2 = self + j * 4;
-                while (j < *(s32*)(self + 0x340) * 3 + 3) {
-                    *(s16*)(*(u8**)(p2 + 0x1a8) + 0x26) = 0;
-                    u8* obj = *(u8**)(*(u8**)(p2 + 0x1a8) + 4);
-                    ((Pane408*)obj)->setAlpha(0);
-                    p2 += 4;
-                    j++;
+                for (s32 i = panes->selection * 3; i < panes->selection * 3 + 3; i++) {
+                    panes->icons[i]->frame26 = 0;
+                    ((Pane408*)panes->icons[i]->pane)->setAlpha(0);
                 }
-                *(s16*)(*(u8**)((self + *(s32*)(self + 0x340) * 4) + 0x208) + 0x26) = 0;
-                u8* obj = *(u8**)(*(u8**)((self + *(s32*)(self + 0x340) * 4) + 0x208) + 4);
-                ((Pane408*)obj)->setAlpha(0);
-                *(s32*)(self + 0x350) = 0x13;
+                panes->frames[panes->selection]->frame26 = 0;
+                ((Pane408*)panes->frames[panes->selection]->pane)->setAlpha(0);
+                panes->state = 0x13;
             }
         }
     }
 }
-#pragma opt_strength_reduction on
 extern "C" void fn_80411A94(u8* self, f32 scale) {
 	(*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)->setAlpha((int)(self[0x64b] * scale));
 	(*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)->setAlpha((int)(self[0x64c] * scale));
