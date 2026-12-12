@@ -277,10 +277,10 @@ static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
     gy = (BoitGame*)lbl_8053AAF8;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
-    y = uy.f;
-    y -= one;
-    y = two * y - one;
-    y = spread * y;
+    rand = uy.f;
+    rand -= one;
+    rand = two * rand - one;
+    y = spread * rand;
     gx = (BoitGame*)lbl_8053AAF8;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
