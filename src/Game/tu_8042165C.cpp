@@ -1414,6 +1414,114 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
     }
 }
 
+// One player's counters, crowns and timer bars.
+static inline void HudUpdatePlayer(u8* this_, int i) {
+    const u8* base = lbl_8048E1B8;
+    u8 mask = 1 << i;
+    HudUpdateActive(this_, mask);
+    if (lbl_8053AAF8[0x82] & mask) {
+        fn_804253E0(this_, i);
+        if ((lbl_8053AAF8[0x83] >> (i * 2) & 3U) == 1) {
+            if (fn_8023DE58(i) >= 8) {
+                if (!(this_[0x258] & mask)) {
+                    this_[0x258] |= (u8)(1 << i);
+                    GetHeart(*(u8**)(this_ + 0x18), ((u64*)(base + 0xda8))[i])[0xb0] = 1;
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[i])[0xb0] = 1;
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xde8))[i])[0xb0] = 0;
+                }
+            } else if (this_[0x258] & mask) {
+                this_[0x258] &= ~mask;
+                GetHeart(*(u8**)(this_ + 0x18), ((u64*)(base + 0xda8))[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xde8))[i])[0xb0] = 1;
+            }
+        }
+        fn_80423DF0(this_, i);
+        if ((lbl_8053AAF8[0x83] >> (i * 2) & 3U) == 2) {
+            if (!(this_[0x25a] & mask)) {
+                if (fn_8023BD70(i)) {
+                    this_[0x25a] |= (u8)(1 << i);
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xec8))[i])[0xb0] = 1;
+                }
+            } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (this_[0x255] & mask)) {
+                this_[0x25a] &= ~mask;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xec8))[i])[0xb0] = 0;
+            }
+        }
+        if (this_[0x255] & mask) {
+            s32 v = ((HudShownCounts*)lbl_80529DEC)->count108[i];
+            if (v > 0x180) {
+                v = 0x180;
+            }
+            if (v < 0) {
+                v = 0;
+            }
+            for (int j = 0; j < 4; j++) {
+                if (v >= 0x60) {
+                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]);
+                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]))
+                        ->resize(*(f32*)(this_ + 0xf4), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
+                    v -= 0x60;
+                } else {
+                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]);
+                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]))
+                        ->resize(*(f32*)(this_ + 0xf4) * ((f32)v / lbl_80543A68), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
+                    v = 0;
+                }
+            }
+        }
+        fn_80423248(this_, i);
+        fn_80423804(this_, i);
+    }
+}
+
+// Keeps a player's window rectangle up to date and slides its frame in or out.
+static inline void HudUpdateWindow(u8* this_, int k) {
+    const u8* base = lbl_8048E1B8;
+    HudAlphas* slide = (HudAlphas*)this_;
+    fn_80424148(this_, k, 0);
+    if ((*(HudWindows**)(lbl_8053AB10 + 0x20))->shown[k] != 0) {
+        s32 x = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]))->getBounds()->i.x;
+        s32 y = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]))->getBounds()->i.y;
+        u8* p = GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]);
+        f32 w = *(f32*)(p + 0x28) - *(f32*)(p + 0x20);
+        p = GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]);
+        f32 h = *(f32*)(p + 0x2c) - *(f32*)(p + 0x24);
+        HudWindows* windows = *(HudWindows**)(lbl_8053AB10 + 0x20);
+        windows->rect[k].x = x;
+        windows->rect[k].y = y;
+        windows->rect[k].w = (s32)w;
+        windows->rect[k].h = (s32)h;
+        if (k == 0 || k == 2) {
+            if (slide->alpha[k] < lbl_80543A70) {
+                slide->alpha[k] = slide->alpha[k] + lbl_80543A74;
+            } else {
+                slide->alpha[k] = lbl_80543A78;
+            }
+        } else {
+            if (slide->alpha[k] > lbl_80543A7C) {
+                slide->alpha[k] = slide->alpha[k] - lbl_80543A74;
+            } else {
+                slide->alpha[k] = lbl_80543A80;
+            }
+        }
+    } else {
+        if (k == 0 || k == 2) {
+            if (slide->alpha[k] < lbl_80543A74) {
+                slide->alpha[k] = lbl_80543A40;
+            } else {
+                slide->alpha[k] = slide->alpha[k] - lbl_80543A74;
+            }
+        } else {
+            if (slide->alpha[k] > lbl_80543A84) {
+                slide->alpha[k] = lbl_80543A40;
+            } else {
+                slide->alpha[k] = slide->alpha[k] + lbl_80543A74;
+            }
+        }
+    }
+}
+
 extern "C" void fn_804257E4(void* obj) {
     u8* this_ = (u8*)obj;
     u8* base = (u8*)lbl_8048E1B8;
