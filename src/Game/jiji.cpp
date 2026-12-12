@@ -318,8 +318,7 @@ static const s32 sJijiFrames[11][4] = {
     { 0, 2, 4, 7 }, { 19, 20, 21, 38 }, { 6, 7, 8, 9 },
 };
 
-static inline s32 jijiFrame(const s32 (*fr)[4], u8* p) { return *(const s32*)((const u8*)fr + *(s32*)(p + 0x264) * 16 + *(s32*)(p + 0x248) * 4); }
-#define JIJI_FRAME(t, p) (*(s32*)((p) + 0x238) + ((const s32(*)[4])((const u8*)(t) + 0xd8))[*(s32*)((p) + 0x264)][*(s32*)((p) + 0x248)])
+static inline s32 jijiFrame(u8* p) { return *(s32*)(p + 0x238) + sJijiFrames[*(s32*)(p + 0x264)][*(s32*)(p + 0x248)]; }
 extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801F0E34(void* actor, u32 msg, s32 arg);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
@@ -400,7 +399,6 @@ static inline void jijiBoxPos(f32* b,u8* p) {
 }
 
 extern "C" void fn_8037B7F8(u8* this_) {
-    const JijiTable* t = &lbl_804753C0;
     if (*(s32*)(this_ + 0x230) == 5 && *(AnimEffectRec**)(this_ + 0x274) != 0) {
         u32 snd = fn_80316E74(*(AnimEffectRec**)(this_ + 0x274), *(s32*)(this_ + 0x244));
         if (snd != 0xffffffff) {
@@ -414,35 +412,35 @@ extern "C" void fn_8037B7F8(u8* this_) {
         return;
     }
     if (*(s32*)(this_ + 0x258) == 0x11 && *(s32*)(this_ + 0x230) == 2) {
-        fn_801F06F0(this_, t->res0, 0x2b1, 0, 7, 1.0f, 1.0f);
+        fn_801F06F0(this_, "enemy_gc_sob.bin", 0x2b1, 0, 7, 1.0f, 1.0f);
     } else if (*(s32*)(this_ + 0x258) == 0x12 || *(s32*)(this_ + 0x258) == 0x13 || *(s32*)(this_ + 0x258) == 0x14) {
         DrawRec rec;
         ((u8*)&rec.w10)[3] = *(u8*)(this_ + 0x270);
-        fn_801F06F0(this_, t->res0,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+        fn_801F06F0(this_, "enemy_gc_sob.bin",
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     &rec, 7, 1.0f, 1.0f);
     } else if (*(s32*)(this_ + 0x258) == 0x23 && *(AnimEffectRec**)(this_ + 0x274) != 0 &&
                fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)) >= 0) {
-        fn_801F06F0(this_, t->res1, *(s32*)(this_ + 0x25c) + fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)), 0, 7, 1.0f, 1.0f);
+        fn_801F06F0(this_, "enemy_both2_sob.bin", *(s32*)(this_ + 0x25c) + fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)), 0, 7, 1.0f, 1.0f);
         fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
                     *(s32*)(this_ + 0x25c) + fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)), 0, 2, -1, 0, 0, 0);
     } else if (*(s32*)(this_ + 0x260) == 0) {
-        fn_801F06F0(this_, t->res0,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+        fn_801F06F0(this_, "enemy_gc_sob.bin",
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     0, -1, 1.0f, 1.0f);
     } else if (*(s32*)(this_ + 0x260) == 1) {
-        fn_801F06F0(this_, t->res2,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+        fn_801F06F0(this_, "enemy_both_sob.bin",
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     0, 7, 1.0f, 1.0f);
         fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     0, 0, -1);
     } else {
-        fn_801F06F0(this_, t->res1,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+        fn_801F06F0(this_, "enemy_both2_sob.bin",
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     0, 7, 1.0f, 1.0f);
         fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + *(const s32*)((u32)t->frames + (*(u32*)(this_ + 0x264) * 16 + *(u32*)(this_ + 0x248) * 4))),
+                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
                     0, 2, -1, 0, 0, 0);
     }
 }
