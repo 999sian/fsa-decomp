@@ -154,7 +154,7 @@ extern "C" void fn_8035EC98(void* this_) {
     }
 }
 
-extern "C" void fn_8035ED60(char* self) {
+extern "C" void state0__11Unk8035E8CCFv(char* self) {
     *(f32*)(self + 0x260) = *(f32*)(self + 0x10);
     if (*(f32*)(self + 0x10) >= lbl_805429B0) {
         *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - lbl_805429CC;
