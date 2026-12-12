@@ -91,18 +91,8 @@ extern "C" void* fn_8013F9A8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-static inline s32 oktaPose(u8* this_) {
-    if (*(s32*)(this_ + 0x230) == 2 || *(s32*)(this_ + 0x230) == 1) {
-        return *(s32*)(this_ + 0x24c) + 2;
-    }
-    if (*(u32*)(this_ + 0x90) == 1) {
-        return (*(s32*)(this_ + 0x234) >> 3) & 1;
-    }
-    return (*(s32*)(this_ + 0x234) >> 2) & 1;
-}
-
-static inline s32 oktaFrame(u8* this_, s32 pose) {
-    return pose + *(s32*)(this_ + 0x98) * 4;
+static inline void oktaDrawBig(u8* this_, s32 frame, DrawRec* rec, u32 mode, s32 b, u8 c) {
+    fn_801F02BC(this_, lbl_80465A80, frame + 0x446, (u8*)rec, mode, b, c, lbl_8053CE2C, lbl_8053CE2C);
 }
 
 extern "C" void fn_8013FA08(u8* this_) {
