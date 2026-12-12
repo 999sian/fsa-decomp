@@ -718,7 +718,7 @@ extern "C" void fn_80458880(u8* this_, u32 id, s8 mode) {
         JAISoundHandle* h=context->channels[mode]->startSound(JAISoundID(id));
         if(h && *h){
             JAISoundParamsMove* move=(JAISoundParamsMove*)((u8*)h->getSound()+0x48);
-            move->movePan(getAudioPan(self,mode),0);
+            move->movePan(mode<0 ? 0.5f : getPlayerAudioPan(self,mode),0);
         }
     }else{
         if(id!=14 && id!=31 && id!=54 && id!=84 && id!=85 && id!=79 && id!=80)
