@@ -690,11 +690,7 @@ Actor::Actor() {
     field_11D = 1;
     field_11E = 0;
     field_11F = 0;
-    field_130 = -1;
-    field_134 = -1;
-    for (int i = 0; (u8)i < 0x10; i++) {
-        field_120[(u8)i] = i;
-    }
+    initActorOrder(this, 0);
     field_130 = -1;
     field_134 = 0;
     field_138 = 0;
