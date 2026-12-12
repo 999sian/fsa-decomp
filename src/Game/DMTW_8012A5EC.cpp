@@ -386,8 +386,6 @@ extern "C" void fn_8012B02C__4DMTWFv(char* this_) {
     }
 }
 
-extern "C" s8 lbl_8053AAB1;
-extern "C" JGeometry::TVec3<f32> lbl_804BD7C0[4];
 extern "C" f32 lbl_8053CB9C;
 extern "C" f32 lbl_8053CBC4;
 extern "C" f32 lbl_8053CBC8;
