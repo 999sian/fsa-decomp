@@ -182,9 +182,21 @@ extern "C" void state0__11Unk8035E8CCFv(char* self) {
 extern "C" void fn_8035EE30(void) {
 }
 
-struct Unk8035E8CC;
+struct Unk8035E8CC {
+    void state0();
+    void state1();
+    void state2();
+    void state3();
+    void state4();
+    void state5();
+    void state6();
+    void state7();
+};
 typedef void (Unk8035E8CC::*Unk8035E8CCFunc)();
-extern Unk8035E8CCFunc lbl_804AD7F8[];
+static Unk8035E8CCFunc lbl_804AD7F8[] = {
+    &Unk8035E8CC::state0, &Unk8035E8CC::state1, &Unk8035E8CC::state2, &Unk8035E8CC::state3,
+    &Unk8035E8CC::state4, &Unk8035E8CC::state5, &Unk8035E8CC::state6, &Unk8035E8CC::state7,
+};
 extern u8 lbl_80529DEC[];
 extern "C" u8 fn_8022F514(s32);
 extern "C" s32 fn_8022F3DC(s32);
