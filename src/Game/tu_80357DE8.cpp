@@ -56,8 +56,8 @@ static inline LogActorPool* getActorPool() { return (LogActorPool*)fn_801F856C()
 
 static inline bool actorsOverlap(const Actor* a, const Actor* b)
 {
-    JGeometry::TBox2<f32> box;
     JGeometry::TBox2<f32> other;
+    JGeometry::TBox2<f32> box;
     fn_801F31C4(a, (f32*)&box);
     fn_801F31C4(b, (f32*)&other);
     JGeometry::TBox2<f32> overlap(box);
@@ -76,44 +76,15 @@ static inline Actor* getLog(s32 i)
 extern "C" void fn_80357E4C(Actor* self)
 {
     s32 hit = -1;
-    s32 state = *(s32*)((u8*)self + 0x234);
-    switch (state) {
+    switch (*(s32*)((u8*)self + 0x234)) {
     case 0:
     case 1: {
-        s32 count = *(s32*)((u8*)fn_801F856C() + 0x1008);
-        for (s32 i = 0, off = 0; i < count; i++, off += 4) {
-            Actor* other = *(Actor**)((u8*)fn_801F856C() + off + 8);
-            if (other != NULL && other->field_1A0 == 0x4D525441) {
-                if (other != NULL) {
-                    f32 boxA[4];
-                    f32 boxB[4];
-                    fn_801F31C4(self, boxA);
-                    fn_801F31C4(other, boxB);
-                    f32 x0 = boxA[0];
-                    f32 y0 = boxA[1];
-                    f32 x1 = boxA[2];
-                    f32 y1 = boxA[3];
-                    if (x0 <= boxB[0]) {
-                        x0 = boxB[0];
-                    }
-                    if (y0 <= boxB[1]) {
-                        y0 = boxB[1];
-                    }
-                    if (x1 >= boxB[2]) {
-                        x1 = boxB[2];
-                    }
-                    if (y1 >= boxB[3]) {
-                        y1 = boxB[3];
-                    }
-                    bool overlap = false;
-                    if (x1 >= x0 && y1 >= y0) {
-                        overlap = true;
-                    }
-                    if (overlap && other->field_0C.z <= 0.0f) {
-                        hit = *(s32*)((u8*)other + 0x198);
-                        break;
-                    }
-                }
+        s32 count = getActorPool()->mCount;
+        for (s32 i = 0; i < count; i++) {
+            Actor* log = getLog(i);
+            if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
+                hit = *(s32*)((u8*)log + 0x198);
+                break;
             }
         }
         if (hit < 0) {
@@ -124,44 +95,23 @@ extern "C" void fn_80357E4C(Actor* self)
     }
     case 2:
     case 3: {
-        Vec saved = self->field_0C;
-        switch (state) { case 2: self->field_0C.x -= 40.0f; break; case 3: self->field_0C.y -= 40.0f; break; }
+        JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)&self->field_0C;
+        switch (*(s32*)((u8*)self + 0x234)) {
+        case 2:
+            self->field_0C.x -= 40.0f;
+            break;
+        case 3:
+            self->field_0C.y -= 40.0f;
+            break;
+        }
         for (s32 pass = 0; pass < 2; pass++) {
+            s32 count = getActorPool()->mCount;
             hit = -1;
-            s32 count = *(s32*)((u8*)fn_801F856C() + 0x1008);
-            for (s32 i = 0, off = 0; i < count; i++, off += 4) {
-                Actor* other = *(Actor**)((u8*)fn_801F856C() + off + 8);
-                if (other != NULL && other->field_1A0 == 0x4D525441) {
-                    if (other != NULL) {
-                        f32 boxA[4];
-                        f32 boxB[4];
-                        fn_801F31C4(self, boxA);
-                        fn_801F31C4(other, boxB);
-                        f32 x0 = boxA[0];
-                    f32 y0 = boxA[1];
-                    f32 x1 = boxA[2];
-                        f32 y1 = boxA[3];
-                        if (x0 <= boxB[0]) {
-                            x0 = boxB[0];
-                        }
-                        if (y0 <= boxB[1]) {
-                            y0 = boxB[1];
-                        }
-                        if (x1 >= boxB[2]) {
-                            x1 = boxB[2];
-                        }
-                        if (y1 >= boxB[3]) {
-                            y1 = boxB[3];
-                        }
-                        bool overlap = false;
-                        if (x1 >= x0 && y1 >= y0) {
-                            overlap = true;
-                        }
-                        if (overlap && other->field_0C.z <= 0.0f) {
-                            hit = *(s32*)((u8*)other + 0x198);
-                            break;
-                        }
-                    }
+            for (s32 i = 0; i < count; i++) {
+                Actor* log = getLog(i);
+                if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
+                    hit = *(s32*)((u8*)log + 0x198);
+                    break;
                 }
             }
             if (hit < 0) {
@@ -169,9 +119,16 @@ extern "C" void fn_80357E4C(Actor* self)
                 self->detach();
                 break;
             }
-            switch (*(s32*)((u8*)self + 0x234)) { case 2: self->field_0C.x += 80.0f; break; case 3: self->field_0C.y += 80.0f; break; }
+            switch (*(s32*)((u8*)self + 0x234)) {
+            case 2:
+                self->field_0C.x += 80.0f;
+                break;
+            case 3:
+                self->field_0C.y += 80.0f;
+                break;
+            }
         }
-        self->field_0C = saved;
+        *(JGeometry::TVec3<f32>*)&self->field_0C = saved;
         break;
     }
     }
