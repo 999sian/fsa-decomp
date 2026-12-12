@@ -1312,6 +1312,20 @@ struct HudShownCounts {
     s32 count108[4];
 };
 
+// Shows or hides a player's part of the HUD.
+static inline void HudUpdateActive(u8* this_, u8 mask) {
+    if (HudBitSet(lbl_8053AAF8[0x82], mask) == FALSE) {
+        this_[0x25d] &= ~mask;
+    } else if (HudBitSet(lbl_8053AED0[0xdd], mask) != FALSE && !(this_[0x25c] & mask)) {
+        this_[0x25c] |= mask;
+        this_[0x25d] |= mask;
+    } else if (lbl_8053AED0[0xdc] & 0x10) {
+        this_[0x25d] &= ~mask;
+    } else if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
+        this_[0x25d] &= ~mask;
+    }
+}
+
 // Where each player's window is on the screen (*(lbl_8053AB10 + 0x20)).
 struct HudWindows {
     struct Rect {
