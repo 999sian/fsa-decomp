@@ -496,17 +496,17 @@ static inline s32 gnefRoom(const u8* actor) {
 }
 
 static inline f32 gnefSqrt(f32 x) {
-    f32 result;
+    f32 y;
     if (x > lbl_80541400) {
-        f32 y = __frsqrte(x);
-        f32 t = y * x;
-        f32 r = lbl_80541408 - t * y;
-        r = r * t;
-        result = r * lbl_8054140C;
+        y = __frsqrte(x);
+        x = y * x;
+        y = lbl_80541408 - x * y;
+        y = y * x;
+        y = y * lbl_8054140C;
     } else {
-        result = x;
+        y = x;
     }
-    return result;
+    return y;
 }
 
 struct GnefPull {
@@ -521,9 +521,8 @@ struct GnefPull {
 extern "C" u8 fn_802ED538(u8* this_) {
     GnefPull* pull = (GnefPull*)this_;
     u8 result = 1;
-    s32 room;
     for (s32 i = 0; i < 4; i++, pull = (GnefPull*)((u8*)pull + 0x14)) {
-        if (fn_8023F264(i) && (room = *(s32*)(this_ + 4), room == fn_8023DE58(i)) && !fn_80236B50(i)
+        if (fn_8023F264(i) && fn_8023DE58(i) == gnefRoom(this_) && !fn_80236B50(i)
             && !fn_8023EA28(i) && !fn_80230188(i) && !fn_8022D534(i) && !pull->active
             && fn_802300EC(i))
         {
@@ -560,8 +559,7 @@ extern "C" u8 fn_802ED538(u8* this_) {
                 fn_80230224(i, 0);
             }
         }
-        room = *(s32*)(this_ + 4);
-        if (room == fn_8023DE58(i)) {
+        if (fn_8023DE58(i) == gnefRoom(this_)) {
             result = 0;
         }
     }
