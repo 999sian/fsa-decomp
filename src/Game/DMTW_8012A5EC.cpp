@@ -247,7 +247,7 @@ extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
     } while (i < 6);
 }
 
-extern "C" void fn_8012A9A0(char* this_) {
+extern "C" void fn_8012A9A0__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     if (*(u8*)(this_ + 0x404) == 0) {
         fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
