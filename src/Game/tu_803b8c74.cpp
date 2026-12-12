@@ -34,7 +34,7 @@ extern "C" void* __dt__11Unk80510C6CFv(void* this_, s16 freeFlag) {
 
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void*, void*);
-extern "C" void* fn_803B9160(void*);
+extern "C" void* __ct__11Unk80510C6CFv(void*);
 extern "C" void* __dt__11SaveDataMgrFv(void*, s16);
 extern "C" void* __dt__11Unk80510C6CFv(void*, s16);
 extern "C" void __dt__50JASMemPool_MultiThreaded_Q28JASTrack11TChannelMgrFv(void*);
@@ -98,7 +98,7 @@ extern "C" void fn_803B961C(void) {
 		q += 0x9c4;
 	} while (i < 3);
 	__register_global_object(base + 0x20, (void*)__dt__11SaveDataMgrFv, base);
-	void* object = fn_803B9160(base + 0x200c);
+	void* object = __ct__11Unk80510C6CFv(base + 0x200c);
 	__register_global_object(object, (void*)__dt__11Unk80510C6CFv, base + 0x2000);
 	if (__init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr == 0) {
 		__ct__17JASGenericMemPoolFv(memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr);
@@ -242,7 +242,7 @@ extern "C" u8 fn_803B9120(s32 n) {
 
 extern u32 lbl_80476548[];
 #pragma opt_strength_reduction off
-extern "C" void* fn_803B9160(void* this_) {
+extern "C" void* __ct__11Unk80510C6CFv(void* this_) {
 	struct Half {
 		u8 grid[4][8];
 		u8 a[9];
