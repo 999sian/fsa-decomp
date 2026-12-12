@@ -463,21 +463,14 @@ static inline s32 playerCountUsed(const s32* ids) {
     }
     return n;
 }
-static inline s32 playerCountIds(u8* p, s32 offset) {
-    s32 n = 0;
-    if (S32(p, offset) >= 0) {
-        n = 1;
-    }
-    if (S32(p, offset + 4) >= 0) {
-        n++;
-    }
-    if (S32(p, offset + 8) >= 0) {
-        n++;
-    }
-    return n;
+static inline s32 playerCountIds(void* p, s32 offset) {
+    return playerCountUsed((s32*)((u8*)p + offset));
+}
+static inline u8 playerRoomFlag(PlayerArrowPosition* p) {
+    return playerRoomFlag((u8*)p);
 }
 // Starts the action of the item the player holds.
-static inline void playerUseItem(u8* p) {
+static inline void playerUseItem(PlayerArrowPosition* p) {
     if (S32(p, 0xb74) > 0) {
         S32(p, 0xb74) = S32(p, 0xb74) - 1;
     }
