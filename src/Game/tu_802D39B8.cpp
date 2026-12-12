@@ -2170,7 +2170,7 @@ void fn_802D92F0(char*);
 void fn_8016A3AC();
 void fn_8016A330();
 void fn_80158B3C(void*);
-static inline void setRoomFlag3548(unsigned int y, unsigned int x, int index, u32 value) {
+static inline void setRoomFlag3548(int y, int x, int index, u32 value) {
     roomArrays()->flags3548[y][x][index] = value;
 }
 static inline void setRoomFlag6768(unsigned int y, unsigned int x, int index, u32 value) {
