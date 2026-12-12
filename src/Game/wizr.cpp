@@ -942,8 +942,13 @@ extern const f32 lbl_8053DBF4;
 extern void* lbl_8053AAF8;
 // Marks the actor as gone (0x1a8) and latches the "appeared" flag (0x2e5).
 static inline void wizrSetGone(char* self, bool on) {
-    *(u8*)(self + 0x1a8) = !on;
-    *(u8*)(self + 0x2e5) = on;
+    if (on) {
+        *(u8*)(self + 0x1a8) = 0;
+        *(u8*)(self + 0x2e5) = 1;
+    } else {
+        *(u8*)(self + 0x1a8) = 1;
+        *(u8*)(self + 0x2e5) = 0;
+    }
 }
 #pragma opt_propagation off
 extern "C" void fn_801788B4(char* this_) {
@@ -1024,16 +1029,14 @@ extern "C" void fn_801788B4(char* this_) {
         u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
         *(s32*)(this_ + 0x250) = (s32)(lbl_8053DC10 * (*(f32*)&bits - lbl_8053DBB0));
         *(s32*)(this_ + 0x250) &= 3;
-        if ((*(u32*)(this_ + 0x90) >> 27) == 0 || (u8)((Actor*)this_)->v11() != 0) {
-            goto configure;
+        if ((*(u32*)(this_ + 0x90) >> 27) != 0 && (u8)((Actor*)this_)->v11() == 0) {
+            wizrSetGone(this_, true);
+            *(s32*)(this_ + 0x230) = 0;
+            break;
         }
-        wizrSetGone(this_, true);
-        *(s32*)(this_ + 0x230) = 0;
-        break;
     }
     case 10:
     case 11:
-    configure:
         *(u8*)(this_ + 0x1a8) = 0;
         *(f32*)(this_ + 0x60) = lbl_8053DC14;
         *(f32*)(this_ + 0x64) = lbl_8053DC14;
