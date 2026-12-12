@@ -149,8 +149,12 @@ extern "C" void fn_801045D8(Actor* this_) {
     }
 
     if (*(u8*)((u8*)this_ + 0x244) != 0) {
-        JGeometry::TBox2<f32> box;
-        sibtEntranceBox(&box, *(f32*)((u8*)this_ + 0xc), y);
+        f32 right;
+        f32 left = *(f32*)((u8*)this_ + 0xc);
+        f32 top = y - 32.0f;
+        right = 32.0f + left;
+        left -= 32.0f;
+        JGeometry::TBox2<f32> box(left, top, right, 32.0f + y);
         fn_80239914(&box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
     }
     if (*(u8*)((u8*)this_ + 0x246) != 0) {
@@ -162,6 +166,7 @@ extern "C" void fn_801045D8(Actor* this_) {
         *(u8*)((u8*)this_ + 0x246) = 0;
     }
 }
+#pragma opt_propagation reset
 extern "C" Actor* fn_80104894(Actor* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_8049CB04;
