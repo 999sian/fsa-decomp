@@ -46,6 +46,25 @@ extern "C" J3DAnmVtxColorKey* __ct__17J3DAnmVtxColorKeyFv(J3DAnmVtxColorKey*);
 extern "C" J3DAnmColorFull* __ct__15J3DAnmColorFullFv(J3DAnmColorFull*);
 extern "C" J3DAnmTexPattern* __ct__16J3DAnmTexPatternFv(J3DAnmTexPattern*);
 extern "C" J3DAnmVtxColorFull* __ct__18J3DAnmVtxColorFullFv(J3DAnmVtxColorFull*);
+
+// J3DAnmKeyLoader_v15 and J3DAnmFullLoader_v15 in terms of this file's functions, whose symbols don't
+// have their real names yet.
+struct AnmKeyLoader {
+    AnmKeyLoader() { fn_800CF370((void**)this); }
+    ~AnmKeyLoader() { fn_800CF38C((void**)this, -1); }
+    void* load(unsigned char* data) { return fn_800CFB9C((void**)this, data); }
+
+    void* mVtable;
+    void* mAnm;
+};
+struct AnmFullLoader {
+    AnmFullLoader() { fn_800CF2B0((void**)this); }
+    ~AnmFullLoader() { fn_800CF314((void**)this, -1); }
+    void* load(unsigned char* data) { return fn_800CF3E8((void**)this, data); }
+
+    void* mVtable;
+    void* mAnm;
+};
 #pragma opt_lifetimes reset
 extern "C" void* fn_800CECCC(unsigned char* data, register u32 flags) {
     if (data == 0) {
@@ -532,8 +551,8 @@ extern "C" void fn_800CFEF0(void* param_1, void* param_2, void* param_3) {
     const J3DAnmTextureSRTKeyData* data = (const J3DAnmTextureSRTKeyData*)param_3;
     u16 num = data->mExtraInfo1;
     s16 frame = data->mTotalFrameCount;
+    ((J3DAnmTextureSRTKey*)param_2)->mUpdateMaterialNum = num;
     J3DAnmTextureSRTKey* anm = (J3DAnmTextureSRTKey*)param_2;
-    anm->mUpdateMaterialNum = num;
     u8 attr = data->mAttribute;
     anm->mMaxFrame = frame;
     u8 scale = data->mRotationScale;
