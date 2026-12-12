@@ -67,6 +67,17 @@ static const u64 sMenuHideTags[15] = {
     'Ndata01', 'Pswb01', 'Ndata09', 'Ndata07', 'Ndata04', 'Ndata06', 'Ndatal01', 'Psw02',
     'Pfab01', 'Ndata08', 'Ndata03', 'Ndataj02', 'Ndataj01', 'Ndatat01', 'Ndata02',
 };
+// lbl_804B1D30: the textures of the rupee counter's digits.
+static const char* sRupyNumNames[10] = {
+    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+// The menu's particles, one for each of the seven items.
+static const u16 sItemParticlesA[7] = { 0xdc, 0xe6, 0xe0, 0xde, 0xe4, 0xe2, 0xe8 };
+static const u16 sItemParticlesB[7] = { 0xdd, 0xe7, 0xe1, 0xdf, 0xe5, 0xe3, 0xe9 };
+static const u16 sSelectParticlesA[7] = { 0x1e8, 0x1f7, 0x1ee, 0x1eb, 0x1f4, 0x1f1, 0x1fa };
+static const u16 sSelectParticlesB[7] = { 0x1e9, 0x1f8, 0x1ef, 0x1ec, 0x1f5, 0x1f2, 0x1fb };
+static const u16 sSelectParticlesC[7] = { 0x1ea, 0x1f9, 0x1f0, 0x1ed, 0x1f6, 0x1f3, 0x1fc };
 
 
 extern "C" void fn_804316EC(void*);
