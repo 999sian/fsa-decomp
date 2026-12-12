@@ -41,6 +41,30 @@ struct FsaResourceManager {
     virtual void* getResource(u32 fourccType, const char* fileName);
 };
 
+static inline f32 tu31ESin(f32 x) { return sin(x); }
+static inline f32 tu31ECos(f32 x) { return cos(x); }
+static inline void tu31ERotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = tu31ESin(ax);
+    f32 sy = tu31ESin(ay);
+    f32 sz = tu31ESin(az);
+    cx = tu31ECos(ax);
+    f32 cy = tu31ECos(ay);
+    f32 cz = tu31ECos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
+    m[0][0] = s * (cy * cz);
+    m[1][0] = s * (cy * sz);
+    m[2][0] = s * -sy;
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
+    m[2][1] = s * (sx * cy);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
+    m[2][2] = s * (cx * cy);
+}
+
 extern "C" void fn_8031E144(Actor* p) {
     char* c = (char*)p;
     DrawRec rec;
