@@ -216,7 +216,7 @@ extern "C" u8 fn_8012A5EC(void* this_)
     return PSVECDistance((Vec*)(p + 0x238), &vec) < 0.05f;
 }
 
-extern "C" void fn_8012A8C0(char* this_) {
+extern "C" void fn_8012A8C0__4DMTWFv(char* this_) {
     struct Vec2 {
         f32 x, y;
     };
