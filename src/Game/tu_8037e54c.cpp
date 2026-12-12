@@ -3097,12 +3097,11 @@ static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, 
     strcat(out, line);
 }
 extern "C" void fn_80230E1C(s32, s32);
-static inline u32 hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
+static inline u8 hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
 
-#pragma optimization_level 3
+#pragma optimization_level 4
+#pragma opt_lifetimes on
 extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 fb) {
-    u8 flag;
-    s32 shift;
     char* p;
     Inf1* inf = &lbl_8053AD78->p8->inf;
     char* str = (char*)inf + inf->size + inf->entries[idx].offset + 8;
@@ -3111,8 +3110,6 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     s32 col = 1;
     u8 mode = 0;
     s32 len = 0;
-    flag = (u8)(1 << (player - 1));
-    shift = (player - 1) * 2;
     f32 width = lbl_805430C8;
     char padbuf[16];
     char line[100];
@@ -3148,8 +3145,8 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         mode++;
                     }
                 } else if (t == 0x2e) {
-                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, flag) &&
-                        ((u32)(((u8*)lbl_8053AAF8)[0x83] >> shift) & 3) == 1 && fn_8023DE58(player - 1) >= 8) {
+                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, 1 << (player - 1)) &&
+                        ((u32)(((u8*)lbl_8053AAF8)[0x83] >> ((player - 1) * 2)) & 3) == 1 && fn_8023DE58(player - 1) >= 8) {
                         fn_80230E1C(player - 1, 0);
                     }
                 }
@@ -3202,6 +3199,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     finishMessageLine(out, line, col, width, fa, fb, padbuf);
     return col;
 }
+#pragma optimization_level 3
 struct T37Config {
     T37Config();
     ~T37Config();
