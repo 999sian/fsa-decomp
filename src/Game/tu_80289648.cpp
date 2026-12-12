@@ -114,12 +114,13 @@ static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f&
 }
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
-    bool ret = false;
     f32 x0 = box[0];
     f32 y0 = box[1];
     f32 x1 = box[2];
     f32 y1 = box[3];
-    if (v.x >= x0 && v.y >= y0 && v.x < x1 && v.y < y1) {
+    f32 x, y;
+    bool ret = false;
+    if ((x = v.x) >= x0 && (y = v.y) >= y0 && x < x1 && y < y1) {
         ret = true;
     }
     return ret;
@@ -287,7 +288,7 @@ extern "C" void fn_80289A88(Actor* this_) {
     }
 
     JGeometry::TVec3f oldC;
-    tuBoxCenter((JGeometry::TBox2f*)(self + 0x60), oldC);
+    tuBoxCenter2((JGeometry::TBox2f*)(self + 0x60), oldC);
     switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
@@ -305,12 +306,12 @@ extern "C" void fn_80289A88(Actor* this_) {
 
     u8* t = *(u8**)(self + 0x240);
     JGeometry::TVec3f newC;
-    tuGetCenter(self, newC);
+    tuBoxCenter2((JGeometry::TBox2f*)(self + 0x60), newC);
     ((JGeometry::TVec2<f32>*)(self + 0x230))->set(*(f32*)(self + 0x238) / *(u16*)(t + 2),
                                                   *(f32*)(self + 0x23c) / *(u16*)(t + 4));
 
     for (s32 i = 0; i < 4; i++) {
-        if (tuCheckHit3(self, i, *(s32*)(self + 0x4))) {
+        if (tuCheckHit4(self, i, *(s32*)(self + 0x4))) {
             if (!(newC - oldC).isZero()) {
                 fn_8023DF68(i, newC - oldC);
             }
