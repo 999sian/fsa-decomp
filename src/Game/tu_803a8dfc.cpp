@@ -2506,8 +2506,9 @@ static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count
     }
 }
 
-static inline void IntroMoveBy(J2DPane* pane, f32 x, const f32& y, f32 shift, f32 offset) {
-    f32 base = y - shift;
+extern const f32 lbl_80543428;
+static inline void IntroSlideIn(J2DPane* pane, f32 x, const f32& y, f32 offset) {
+    f32 base = y - lbl_80543428;
     pane->move(x, base + offset);
 }
 
