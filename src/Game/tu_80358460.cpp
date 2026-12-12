@@ -976,58 +976,6 @@ static inline u8 allCornersSet(const s8* flags) {
     return set;
 }
 
-// Turns the pad's push speed (+0x240) into its scroll step (+0x23a) and applies it.
-static inline void updateScroll(u8* self) {
-    u8 resting = 0;
-    s32 clearSpeed = 0;
-    u8 reverse;
-    if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
-        resting = 1;
-    }
-    reverse = resting;
-    if (lbl_8053AAF8[0x7e] == 0) {
-        reverse = resting & (fn_8022CAF8(0) == 1);
-    }
-    if (*(f32*)(self + 0x240) != 0.0f) {
-        if (reverse || *(s32*)(self + 0x250) > 0) {
-            if (lbl_8053AAF8[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -1500.0f;
-                } else {
-                    *(f32*)(self + 0x240) = 1500.0f;
-                }
-            } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -10.0f;
-                } else {
-                    *(f32*)(self + 0x240) = 10.0f;
-                }
-            }
-            clearSpeed = 1;
-        } else {
-            if (lbl_8053AAF8[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 1500.0f;
-                } else {
-                    *(f32*)(self + 0x240) = -1500.0f;
-                }
-            } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 10.0f;
-                } else {
-                    *(f32*)(self + 0x240) = -10.0f;
-                }
-            }
-        }
-        *(s16*)(self + 0x23a) = (s16)*(f32*)(self + 0x240);
-    } else {
-        *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
-    }
-    *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    if (clearSpeed) {
-        *(f32*)(self + 0x240) = 0.0f;
-    }
-}
 
 extern "C" void fn_8035AA54(u8* self) {
     u8 bVar5;
@@ -1083,8 +1031,7 @@ extern "C" void fn_8035AA54(u8* self) {
     }
 }
 
-#pragma opt_lifetimes on
-#pragma opt_propagation on
+#pragma opt_lifetimes off
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
@@ -1102,8 +1049,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
         pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
         pos.z = 0.0f;
         JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
-        const f32* entry = (const f32*)&JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x230) >> 5];
-        f32 c = __fabsf(entry[1]);
+        f32 c = __fabsf(JMath::sincosTable_.cosShort(*(s16*)(self + 0x230)));
         box.i.y *= c;
         box.f.y *= c;
         if (boxContains8035A860(box, pos)) {
@@ -1118,7 +1064,6 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     }
     return 0;
 }
-#pragma opt_propagation reset
 #pragma opt_lifetimes reset
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
