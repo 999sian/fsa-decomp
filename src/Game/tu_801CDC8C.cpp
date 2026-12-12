@@ -799,9 +799,6 @@ extern "C" s32 fn_801CF798(u8* this_, s32 idx, s32 dir) {
 
 extern const f32 lbl_8053EFF4;
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx);
-static inline bool isOutsideRect(const f32* r, const f32* p) {
-    return p[0] < r[0] || p[1] < r[1] || p[0] >= r[2] || p[1] >= r[3];
-}
 static inline f32 Vec2Squared(const JGeometry::TVec2f& v) {
     return v.x * v.x + v.y * v.y;
 }
@@ -854,19 +851,14 @@ extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx
     }
 }
 #pragma fp_contract on
-#pragma opt_propagation off
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     JGeometry::TVec3<f32> pos;
     u8* mgr = fn_802D6A9C();
-    s32 room = idx;
+    int room = idx;
     f32* r;
     if (idx < 8) r = (f32*)(mgr + 0xcc); else r = (f32*)(mgr + 0xdc);
     if (a[0] < r[0] || a[1] < r[1] || a[0] >= r[2] || a[1] >= r[3] || b[0] < r[0] || b[1] < r[1] || b[0] >= r[2] || b[1] >= r[3]) return 1;
-    JGeometry::TVec2<f32> dir;
-    dir.x = b[0];
-    dir.y = b[1];
-    dir.x -= a[0];
-    dir.y -= a[1];
+    JGeometry::TVec2<f32> dir(b[0] - a[0], b[1] - a[1]);
     f32 len2 = dir.squared();
     f32 len = JMAFastSqrt(len2);
     if (len <= 0.0f) {
@@ -884,11 +876,10 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     }
     if (!result) {
         JGeometry::TVec3<f32> vec(b[0], b[1], 0.0f);
-        result = (*(u8 (***)(ItemBase*, s32, f32*))this_)[0x4c / 4](this_, room, &vec.x);
+        result = this_->v17(room, &vec.x);
     }
     return result;
 }
-#pragma opt_propagation reset
 #pragma fp_contract reset
 extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v);
 extern const f32 lbl_8053EFFC;
