@@ -414,7 +414,9 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
         f32 sn = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
         f32 cs = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
-        pt.set<f32>(len * cs, len * sn, lbl_80542268);
+        pt.z = lbl_80542268;
+        pt.y = len * sn;
+        pt.x = len * cs;
         minx = *(f32*)(p + 0x60);
         miny = *(f32*)(p + 0x64);
         maxx = *(f32*)(p + 0x68);
