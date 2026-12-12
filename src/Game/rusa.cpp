@@ -124,8 +124,6 @@ extern "C" u8 fn_801D0B44(char* p, s32 i);
 extern "C" JGeometry::TVec3f* fn_8023E724(s32 idx);
 extern "C" void fn_801D00B4(char* p, s32 id, JGeometry::TVec2<f32>* out, f32 s);
 
-static inline f32 Rusa_Min(f32 a, f32 b) { return a >= b ? b : a; }
-
 static inline u8 Rusa_Contains(char* p, const JGeometry::TVec3f* v) {
     u8 r = 0;
     if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {
@@ -551,7 +549,8 @@ extern "C" void fn_80211EB0(char* __restrict p) {
                         push.normalize();
                         f32 f = d - lbl_8053FB04;
                         f32 m = *(f32*)(p + 0x3a4);
-                        scale = f >= m ? m : f;
+                        scale = f - m;
+                        scale = scale >= 0.0f ? m : f;
                         push.scale(scale);
                     }
                 }
