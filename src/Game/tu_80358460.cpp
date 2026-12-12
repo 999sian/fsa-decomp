@@ -1153,7 +1153,7 @@ extern "C" void fn_8035B0E0(u8* self) {
     for (int i = 0; i < 8; i++) {
         *(s32*)(self + 0x25c + i * 4) = 0;
     }
-    spawnGrid(self, lbl_80542868[0], 0);
+    spawnGridState(self, lbl_80542868[0], 0);
 }
 
 #pragma opt_propagation off
