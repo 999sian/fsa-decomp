@@ -36,7 +36,22 @@ struct FsaMenuNumber {
 struct FsaBlock48 {
     u32 w[12];
 };
-extern "C" u8 lbl_804B1810[];
+struct Fn8043D644_Obj {
+    void fn_8043D034();
+    void fn_8043CF40();
+    void fn_8043CEA0();
+    void fn_8043CDA0();
+};
+typedef void (Fn8043D644_Obj::*Fn8043D644_Fn)();
+
+extern "C" {
+const char* lbl_804B1810[4] = {
+    "kk_mainRank_01.bti",
+    "kk_mainRank_02.bti",
+    "kk_mainRank_03.bti",
+    "kk_mainRank_04.bti",
+};
+}
 extern "C" u8 lbl_8052C5D8[];
 extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
 extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
