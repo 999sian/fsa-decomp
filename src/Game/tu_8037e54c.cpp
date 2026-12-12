@@ -120,17 +120,24 @@ public:
         TFontSize(f32 x_, f32 y_) { x = x_; y = y_; }
         f32 x, y;
     };
-    void setFontSize(TFontSize size) {
-        f32 sx = size.x;
-        f32 sy = size.y;
-        f32 fx = (sx > lbl_805430C8) ? sx : lbl_805430C8;
-        mFontSizeX = fx;
-        f32 fy = (sy > lbl_805430C8) ? sy : lbl_805430C8;
-        mFontSizeY = fy;
+    void setFontSize(f32 sizeX, f32 sizeY) {
+        f32 x;
+        if (sizeX > 0.0f) {
+            x = sizeX;
+        } else {
+            x = 0.0f;
+        }
+        mFontSizeX = x;
+
+        f32 y;
+        if (sizeY > 0.0f) {
+            y = sizeY;
+        } else {
+            y = 0.0f;
+        }
+        mFontSizeY = y;
     }
-    void setFontSize(f32 x, f32 y) {
-        setFontSize(TFontSize(x, y));
-    }
+    void setFontSize(TFontSize size) { setFontSize(size.x, size.y); }
     void setFontColor(JUtility::TColor a, JUtility::TColor b) {
         mCharColor = a;
         mGradColor = b;
@@ -1166,24 +1173,35 @@ extern "C" void fn_8043DF8C(void* p, f32 x, f32 y);
 struct SubFlags { u16 pad : 9; u16 big : 1; u16 rest : 6; };
 #define POS(i) (((Vec2f*)((u8*)lbl_8053AD78 + 0x124))[i])
 extern "C" void fn_8037EB4C() {
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        u8* sub = *(u8**)((u8*)lbl_8053AD78 + 0x114 + i * 4);
-        f32 s = lbl_805430C4;
-        if ((*(u16*)(sub + 0x28) >> 6) & 1) {
-            s = *(f32*)(lbl_8050DB0C + 0x38);
+    struct Local {
+        static inline Vec2f& pos(s32 i) { return POS(i); }
+        static inline void draw(s32 i) {
+            f32 h;
+            f32 w;
+            f32 s;
+            u8* q;
+            u8* sub;
+            sub = *(u8**)((u8*)lbl_8053AD78 + 0x114 + i * 4);
+            s = lbl_805430C4;
+            if ((*(u16*)(sub + 0x28) >> 6) & 1) {
+                s = *(f32*)(lbl_8050DB0C + 0x38);
+            }
+            q = *(u8**)(sub + 0x48);
+            w = s * *(f32*)(q + 0xb8);
+            h = s * *(f32*)(q + 0xbc);
+            if (sub[0x24]) {
+                f32 k = lbl_805430BC;
+                f32 hw = k * w;
+                f32 hh = k * h;
+                fn_8043DF8C(lbl_8053AED0, pos(i).x - hw, pos(i).y - hh);
+                fn_8043DF8C(lbl_8053AED0, pos(i).x - -hw, pos(i).y - hh);
+                fn_8043DF8C(lbl_8053AED0, pos(i).x - hw, pos(i).y - -hh);
+                fn_8043DF8C(lbl_8053AED0, pos(i).x - -hw, pos(i).y - -hh);
+            }
         }
-        u8* q = *(u8**)(sub + 0x48);
-        f32 w = s * *(f32*)(q + 0xb8);
-        f32 h = s * *(f32*)(q + 0xbc);
-        if (sub[0x24]) {
-            f32 hh = lbl_805430BC * h;
-            f32 hw = lbl_805430BC * w;
-            fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - hh);
-            fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - hh);
-            fn_8043DF8C(lbl_8053AED0, POS(i).x - hw, POS(i).y - -hh);
-            fn_8043DF8C(lbl_8053AED0, POS(i).x - -hw, POS(i).y - -hh);
-        }
+    };
+    for (s32 i = 0; i < 4; i++) {
+        Local::draw(i);
     }
 }
 
@@ -1275,21 +1293,20 @@ extern "C" u8 fn_8037F2FC(u32 id, s32 lines, u8 flag, const JUtility::TColor* __
             char* str = ((J2DTextBox*)lbl_8053AD78->p4)->getStringPtr();
             lbl_8053AD78->f6c = fn_803832BC(str, lbl_8053AD78->w3c, 0, 0, 0);
         }
-        f32 scale = w / lbl_805430D0;
+        f32 scale = w / 20.0f;
         f32 len = lbl_8053AD78->f6c * scale;
-        f32 total = (s32)JUTVideo::getManager()->getFbWidth();
-        total += len;
+        f32 total = len + (s32)JUTVideo::getManager()->getFbWidth();
         ((J2DTextBox*)lbl_8053AD78->p4)->setFontSize(w, h);
         ((J2DTextBox*)lbl_8053AD78->p4)->setFontColor(*color, *color);
         lbl_8053AD78->w7c = lines;
         if (lbl_8053AD78->w7c == 0) {
-            lbl_8053AD78->f70 = x - lbl_8053AD78->f6c * scale * 0.5f;
+            lbl_8053AD78->f70 = x - lbl_8053AD78->f6c * scale / 2.0f;
             lbl_8053AD78->f78 = 0.0f;
         } else {
             lbl_8053AD78->f70 = (s32)JUTVideo::getManager()->getFbWidth();
             lbl_8053AD78->f78 = total / lbl_8053AD78->w7c;
         }
-        lbl_8053AD78->f74 = y - h * 0.5f;
+        lbl_8053AD78->f74 = y - h / 2.0f;
         lbl_8053AD78->be5 = flag;
         lbl_8053AD78->be4 = 1;
         return 1;
@@ -2027,9 +2044,10 @@ public:
 extern "C" char lbl_804755B0[];
 extern "C" char lbl_804755C4[];
 MsgMgr::MsgMgr() {
+    ResFONT* res;
     lbl_8053AD78 = (Mgr*)this;
-    void* res = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0);
-    mFont = new JUTResFont((ResFONT*)res, 0);
+    res = (ResFONT*)((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755B0);
+    mFont = new JUTResFont(res, 0);
     mMsgData = ((GameStateRes*)lbl_8053AAF8)->loader->getRes(0x3f3f3f3f, lbl_804755C4);
     for (s32 i = 0; i < 4; i++) {
         mSub[i] = new MsgSub(i);
