@@ -845,9 +845,9 @@ extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 static inline void clearDmtwEffects(char* p) {
     *(u8*)(p + 0x404) = 0;
     for (s32 i = 0; i < 4; i++) {
-        *(s32*)(p + 0x388 + i * 4) = 0;
-        *(s32*)(p + 0x398 + i * 4) = 0;
-        *(s32*)(p + 0x3a8 + i * 4) = 0;
+        for (s32 j = 0; j < 3; j++) {
+            *(s32*)(p + 0x388 + j * 16 + i * 4) = 0;
+        }
     }
 }
 
@@ -867,11 +867,11 @@ static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
 }
 
 extern "C" void fn_8012C914(char* this_) {
+    f32 hi;
+    f32 lo;
     f32 x;
     f32 y;
     f32 r;
-    f32 lo;
-    f32 hi;
     u8* obj;
 
     fn_8037AE00(lbl_8053AD70);
@@ -888,10 +888,11 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x400) = 0.0f;
     *(f32*)(this_ + 0x3fc) = 0.0f;
     for (s32 i = 0; i < 6; i++) {
-        f32 sn = 35.0f * JMASSin(lbl_804650D4[i]);
-        f32 cs = 55.0f * JMASCos(lbl_804650D4[i]);
-        *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12) = *(JGeometry::TVec3f*)(this_ + 0xc) + JGeometry::TVec3f(cs, sn, 0.0f);
-        *(s32*)(this_ + 0x2a4 + i * 4) = lbl_804650B0[i];
+        s16 ang = lbl_804650D4[i];
+        s32 kind = lbl_804650B0[i];
+        *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12) = *(JGeometry::TVec3f*)(this_ + 0xc)
+            + JGeometry::TVec3f(55.0f * JMASCos(ang), 35.0f * JMASSin(ang), 0.0f);
+        *(s32*)(this_ + 0x2a4 + i * 4) = kind;
     }
     *(s32*)(this_ + 0x2bc) = 0;
     *(s32*)(this_ + 0x2c0) = 8;
@@ -904,12 +905,7 @@ extern "C" void fn_8012C914(char* this_) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
     }
     *(s32*)(this_ + 0x258) = 0x3c;
-    *(bool*)(this_ + 0x404) = false;
-    for (s32 i = 0; i < 4; i++) {
-        *(s32*)(this_ + 0x388 + i * 4) = 0;
-        *(s32*)(this_ + 0x398 + i * 4) = 0;
-        *(s32*)(this_ + 0x3a8 + i * 4) = 0;
-    }
+    clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
     x = *(f32*)(this_ + 0x238);
