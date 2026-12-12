@@ -85,8 +85,14 @@ struct TnglSequence {
     s32 last[9];
     s32 delay[13];
 };
-extern "C" u8 lbl_804B03E8[];
-extern "C" s32 lbl_8053A210[2];
+// Animation frames played in states 7 to 10, and how long each frame of state 10 stays.
+extern "C" {
+s32 lbl_804B03E8[3] = {10, 11, 12};
+s32 lbl_804B03F4[3] = {13, 14, 15};
+s32 lbl_804B0400[8] = {16, 17, 18, 19, 20, 21, 22, 23};
+s32 lbl_804B0420[9] = {0, 2, 3, 4, 5, 6, 7, 8, 9};
+s32 lbl_804B0444[10] = {32, 2, 2, 2, 2, 2, 2, 2, 2, 32};
+}
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8* lbl_8053AEC8;
 extern "C" void* lbl_8053AED0;
