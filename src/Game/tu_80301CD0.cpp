@@ -538,7 +538,7 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
 }
 // Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
 #pragma opt_lifetimes on
-extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
+extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     s32* p;
     s32* first;
@@ -556,12 +556,12 @@ extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
         for (s32 i = 0; i < n; i++, p++) {
             x = p[0];
             ref = ((s32*)lbl_80506DD8)[slot];
-            s32 rankX = tu80301_rankTables((row[1] >> 4) & 0xf, x, ref, &lbl_80506DA8[slot * 4]);
+            s32 rankX = tu80301_rankTables(row->mask, x, ref, &lbl_80506DA8[slot * 4]);
             y = p[1];
-            if (rankX < tu80301_rankTables((row[1] >> 4) & 0xf, y, ref, &lbl_80506DA8[slot * 4]) ||
-                (tu80301_rankTables((row[1] >> 4) & 0xf, x, ref, &lbl_80506DA8[slot * 4]) ==
-                     tu80301_rankTables((row[1] >> 4) & 0xf, y, ref, &lbl_80506DA8[slot * 4]) &&
-                 ((PlayerRow_80301CD0*)row)->slots[x].f1 < ((PlayerRow_80301CD0*)row)->slots[y].f1)) {
+            if (rankX < tu80301_rankTables(row->mask, y, ref, &lbl_80506DA8[slot * 4]) ||
+                (tu80301_rankTables(row->mask, x, ref, &lbl_80506DA8[slot * 4]) ==
+                     tu80301_rankTables(row->mask, y, ref, &lbl_80506DA8[slot * 4]) &&
+                 row->slots[x].f1 < row->slots[y].f1)) {
                 p[0] = y;
                 p[1] = x;
             }
@@ -580,27 +580,17 @@ extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
     for (; right >= 0; last--, right--) {
         if (last[19].flag != 1 || last[19].f2 != 0x80) break;
     }
-    if (((PlayerRow_80301CD0*)row)->count <= 1) {
+    if (row->count <= 1) {
         m0 = 1;
     }
 
     while (left >= 0 || right >= 0 || count >= 0) {
-        s32 rank = count >= 0 ? tu80301_rank(((PlayerRow_80301CD0*)row)->mask, slot, order[count]) : 0xff;
-        s32 leftRank;
-        if (left >= 0) {
-            leftRank = tu80301_slotRank(&lists->left[left]);
-        } else {
-            leftRank = 0xff;
-        }
-        s32 rightRank;
-        if (right >= 0) {
-            rightRank = tu80301_slotRank(&lists->right[right]);
-        } else {
-            rightRank = 0xff;
-        }
+        s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
+        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
+        s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
             (count < 0 || rightRank < rank ||
-             (rightRank == rank && ((PlayerRow_80301CD0*)row)->slots[order[count]].f1 >= lists->right[right].f1)) &&
+             (rightRank == rank && row->slots[order[count]].f1 >= lists->right[right].f1)) &&
             (left < 0 || leftRank > rightRank ||
              (leftRank == rightRank && lists->left[left].f1 >= lists->right[right].f1))) {
             if (rightRank >= 2) {
@@ -614,7 +604,7 @@ extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
             }
         } else if (left >= 0 &&
                    (count < 0 || leftRank < rank ||
-                    (leftRank == rank && ((PlayerRow_80301CD0*)row)->slots[order[count]].f1 >= lists->left[left].f1))) {
+                    (leftRank == rank && row->slots[order[count]].f1 >= lists->left[left].f1))) {
             if (leftRank >= 2) {
                 left = 0;
             } else {
@@ -625,17 +615,15 @@ extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
                 if (lists->left[left].flag != 1 || lists->left[left].f2 != 0x80) break;
             }
         } else {
-            if (tu80301_rank(((PlayerRow_80301CD0*)row)->mask, slot, order[count]) >= 2) {
+            if (tu80301_rank(row->mask, slot, order[count]) >= 2) {
                 count = 0;
             } else {
-                fn_80302C34((u8*)&((PlayerRow_80301CD0*)row)->slots[order[count]], slot, order[count],
-                            ((PlayerRow_80301CD0*)row)->mask, a0);
+                fn_80302C34((u8*)&row->slots[order[count]], slot, order[count], row->mask, a0);
             }
             count--;
         }
     }
 }
-#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
