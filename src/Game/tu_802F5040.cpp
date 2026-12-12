@@ -1508,37 +1508,42 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
-extern "C" void fn_802F9714(u8* this_, u8* __restrict src, u32 a, u32 idx, u8* __restrict dst, u32 size) {
-    u8* __restrict base;
-    u32 i;
+// 4bpp tiles: the GBA stores the left pixel in the low nibble, GX in the high one.
+static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
+    for (u32 i = 0; i < len; i++) {
+        u8 v = src[i];
+        dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+    }
+    DCFlushRange(dst, len);
+}
+extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
+    s32 index;
+    u8* out;
+    index = idx;
+    out = dst;
     s32 len;
+    const u8* base;
     if (size == 0) {
         s32 r;
-        if (JKRDecomp::checkCompressed(src)) {
+        if (JKRDecomp::checkCompressed((u8*)src)) {
             r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
             r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
         }
-        if (r < 0) {
-            len = 0x8000;
-        } else {
-            len = r;
-        }
-    } else {
-        len = size;
-    }
-    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
-    if (JKRDecomp::checkCompressed(src)) {
-        JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        if (r < 0) len = 0x8000;
+        else len = r;
+    } else len = size;
+    out = ((u8**)(this_ + 0x88))[index] + (u32)out;
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
         base = *(u8**)(this_ + 0xf8);
-    } else {
-        base = src;
-    }
+    } else base = src;
     base += a;
-    for (i = 0; i < (u32)len; i++) {
-        dst[i] = ((u32)base[i] >> 4) | ((base[i] & 0xf) << 4);
+    for (u32 i = 0; i < (u32)len; i++) {
+        u8 v = base[i];
+        out[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
     }
-    DCFlushRange(dst, len);
+    DCFlushRange(out, len);
 }
 
 extern f32 lbl_80541518;
