@@ -333,6 +333,18 @@ static inline s32 tu80301_rankTables(s32 mask, s32 index, s32 ref, u8* ranks) {
 extern "C" s32 fn_803074A4(s32, s32);
 extern "C" void fn_80302C34(u8*, s32, s32, s32, u8);
 
+// The four player sprites of a status record.
+struct PlayerRow_80301CD0 {
+    u8 f0;
+    u8 mask : 4;
+    u8 lo : 4;
+    u8 pad2_5 : 3;
+    u8 count : 3;
+    u8 pad2_0 : 2;
+    u8 pad3[5];
+    Slot_80301CD0 slots[4];
+};
+
 extern "C" u8 fn_80301CD0(void* p) {
     s32 i = fn_8022F340();
     if (lbl_8053ACE8[i] != 0 &&
@@ -2242,8 +2254,9 @@ extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
 extern u16 lbl_8053AD14[4];
 extern "C" s32 fn_8030905C(s32 self) {
+    int i;
     *(void**)self = lbl_804AA8B8;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         clearMessageQueue(&lbl_80504A18[i], &lbl_80504A28[i], (MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380));
         for (int k = 0; k < 0x2000; k++) {
             ((u32*)(lbl_804DBC18 + i * 0x8000))[k] = 0xCDCDCDCD;
@@ -2294,7 +2307,8 @@ extern "C" s32 fn_8030905C(s32 self) {
         lbl_8053AD1C[i] = 0;
         lbl_8053AD20[i] = 0;
         lbl_8053AD24[i] = 0;
-        lbl_8053AD28[i] = lbl_8053AD04[i] = 0;
+        lbl_8053AD28[i] = 0;
+        lbl_8053AD04[i] = 0;
     }
     lbl_8053AD08 = 0;
     return self;
