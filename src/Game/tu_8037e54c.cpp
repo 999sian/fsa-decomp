@@ -2374,6 +2374,17 @@ extern void* lbl_8053AF80;
 extern "C" void fn_80458880(void* p, s32 a, s32 b);
 static inline s32 resolved(s32 p) { return resolvePlayer(p); }
 #define SUBFLAGS(p) (*(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28))
+static inline void setSubFlag(s32 p, u16 bit) { SUBFLAGS(p) |= bit; }
+static inline u8* getSub(s32 p) { return (u8*)lbl_8053AD78->sub[p]; }
+static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
+    u8* sub = (u8*)lbl_8053AD78->sub[p];
+    *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
+    *(s32*)(sub + 0x30) = val;
+}
+static inline void addActive(s32 p) {
+    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
+    lbl_8053AD78->wf8++;
+}
 extern "C" u8 fn_80389F78(s32 unused, MsgSlot p, s32 unused2, u32 id, MsgPos* pos, u16 flags) {
     if (!isActive(p) && (flags & 0x11f)) {
     s32 snd = flags & 0x40;
