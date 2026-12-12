@@ -133,12 +133,6 @@ static inline u8 isFadedOut(const char* p) {
     return ret;
 }
 
-static inline void setVec(f32* v, const f32 x, const f32 y, const f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
-}
-
 struct EffectMgr {
     u8 pad[0xc];
     void* mgr;
