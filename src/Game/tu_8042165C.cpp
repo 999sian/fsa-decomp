@@ -1303,7 +1303,6 @@ struct HudResizePane {
 
 static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
-#define HUD_SHOWN_COUNTS
 // The counters the HUD currently shows (lbl_80529DEC).
 struct HudShownCounts {
     u8 pad0[0xd8];
