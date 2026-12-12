@@ -193,7 +193,12 @@ struct Tu802F5040Effects {
     Tu802F5040Effect entries[16];
 };
 struct Tu802F5040Tbl {
-    u8 pad0[0x28];
+    u8 pad0[4];
+    u8* m_image;
+    u8 pad8[0x10];
+    u8* m_palettes;
+    u8 pad1c[8];
+    u16* m_tileParts;
     u8* m_tbl[8];
 };
 
@@ -524,22 +529,23 @@ extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
     if (*(s32*)(this_ + 0xc21c) > 0) {
         f32 loX; f32 x;
         x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
+        if (x >= loX && x < lbl_80541510 * (f32)*(s32*)(this_ + 0x2380) + loX) {
             f32 loY; f32 y;
             y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
+            if (y >= loY && y < lbl_80541510 * (f32)*(s32*)(this_ + 0x2384) + loY) {
+                f32 dx = x - loX;
+                f32 dy = y - loY;
                 int ix; int iy;
-                f32 dy; f32 dx;
-                dx = x - loX;
-                dy = y - loY;
                 ix = (s32)(0.125f * dx);
                 iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
-                f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
+                f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
+                f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
                 u8* table = this_;
                 table += *(s32*)(this_ + 0x2388) * 4;
                 Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                z += (1.0f - fy) * (cell[0].z * (1.0f - fx) + cell[1].z * fx) + fy * ((1.0f - fx) * cell[65].z + fx * cell[66].z);
+                f32 oneX = 1.0f - fx;
+                f32 oneY = 1.0f - fy;
+                z += oneY * (cell[0].z * oneX + cell[1].z * fx) + fy * (oneX * cell[65].z + fx * cell[66].z);
             }
         }
     }
@@ -977,10 +983,6 @@ extern "C" void fn_802F6BBC(Tu802F5040Tbl* base, s32 src, s32 dst) {
 extern "C" u32 lbl_80471020[];
 extern "C" f32 lbl_80541528, lbl_80541530, lbl_80541538, lbl_8054153C;
 extern "C" void fn_802F6CF4(Tu802F5040Tbl* base, void* elem, s32 a, void* ptr) {
-u8* tiles=(u8*)a;
-f32* pos=(f32*)elem;
-u8* this_=(u8*)base;
-u8* ent=(u8*)ptr;
 f32 origin[3];
 GXTexObj texObj;
 int counts[16];
@@ -989,11 +991,11 @@ int i,row,col,y,x;
 u8* mgr;
 bool flag;
 s32 idx;
-if(this_[0x2364]) {
-if(ent && ent[0x21]) {if(fn_802F654C(this_,pos,0,0,0,(s32)tiles,ent)) return;}
-if(ent && ent[0x22]) {if(fn_802F6298(this_,(Vec*)pos,0,0,0,(s32)tiles,ent)) return;}
+if(((u8*)base)[0x2364]) {
+if(ptr && ((u8*)ptr)[0x21]) {if(fn_802F654C((u8*)base,(f32*)elem,0,0,0,a,(u8*)ptr)) return;}
+if(ptr && ((u8*)ptr)[0x22]) {if(fn_802F6298((u8*)base,(Vec*)elem,0,0,0,a,(u8*)ptr)) return;}
 fn_8013B1E8(lbl_8053AB10);
-fn_802F5040(pos,ent,origin);
+fn_802F5040((f32*)elem,(u8*)ptr,origin);
 GXClearVtxDesc();
 GXSetVtxDesc((GXAttr)9,(GXAttrType)1);
 GXSetVtxDesc((GXAttr)13,(GXAttrType)1);
@@ -1003,7 +1005,7 @@ GXSetVtxAttrFmt((GXVtxFmt)0,(GXAttr)13,(GXCompCnt)1,(GXCompType)4,0);
 GXSetVtxAttrFmt((GXVtxFmt)0,(GXAttr)14,(GXCompCnt)1,(GXCompType)4,0);
 GXSetTexCoordGen2((GXTexCoordID)1,(GXTexGenType)1,(GXTexGenSrc)5,(GXTexMtx)0x3c,(GXBool)0,(GXPTTexMtx)0x7d);
 GXSetNumTexGens(2);
-    if (this_[0xe450] != 0) {
+    if (((u8*)base)[0xe450] != 0) {
         mgr = (u8*)lbl_8053AAF8;
         if (mgr[0x7f] != 0) {
             flag = (*(s32*)(mgr + 0x4c) == 0x7 || *(s32*)(mgr + 0x4c) == 0x8 || *(s32*)(mgr + 0x4c) == 0x9 || *(s32*)(mgr + 0x4c) == 0x16 || *(s32*)(mgr + 0x4c) == 0xa || *(s32*)(mgr + 0x4c) == 0xb) ? true : false;
@@ -1015,7 +1017,7 @@ GXSetNumTexGens(2);
         } else {
             idx = 0;
         }
-        load__10JUTTextureF11_GXTexMapID(((void**)(this_ + 0xE428))[idx], 1);
+        load__10JUTTextureF11_GXTexMapID(((void**)((u8*)base + 0xE428))[idx], 1);
         GXSetTevOrder((GXTevStageID)1, (GXTexCoordID)1, (GXTexMapID)1, (GXChannelID)0xff);
         GXSetTevColorIn((GXTevStageID)1, (GXTevColorArg)0xf, (GXTevColorArg)0, (GXTevColorArg)8, (GXTevColorArg)0xf);
         GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
@@ -1027,22 +1029,25 @@ GXSetNumTexGens(2);
 GXSetNumTevStages(2);
 }
 for(i=0;i<16;i++) {
-GXInitTlutObj(&tlut[i],*(u8**)(this_+0x18)+i*0x20,(GXTlutFmt)2,16);
+GXInitTlutObj(&tlut[i],*(u8**)((u8*)base+0x18)+i*0x20,(GXTlutFmt)2,16);
 GXLoadTlut(&tlut[i],lbl_80471020[i]);
 }
 for(int n=0;n<16;n++) counts[n]=0;
 for(int countRow=0;countRow<16;countRow++) {
 for(int countCol=0;countCol<16;countCol++) {
-u16 tile=tiles[(countRow*16+countCol)*2]|tiles[(countRow*16+countCol)*2+1]<<8;
+int index=countRow*16+countCol;
+u16 tile=((u8*)a)[index*2]|((u8*)a)[index*2+1]<<8;
 if(tile) {
-u16* list=*(u16**)(this_+0x24);
-for(int dy=0;dy<2;dy++) { for(int dx=0;dx<2;dx++) counts[(list[tile*4+dy*2+dx]>>12)&15]++; }
+for(int dy=0;dy<2;dy++) { for(int dx=0;dx<2;dx++) {
+u16 t=((u16**)base)[9][tile*4+dy*2+dx];
+counts[(t>>12)&15]++;
+} }
 }
 }
 }
 for(i=0;i<16;i++) {
 if(counts[i]>0) {
-GXInitTexObjCI(&texObj,*(void**)(this_+4),128,512,(GXCITexFmt)8,(GXTexWrapMode)0,(GXTexWrapMode)0,0,lbl_80471020[i]);
+GXInitTexObjCI(&texObj,*(void**)((u8*)base+4),128,512,(GXCITexFmt)8,(GXTexWrapMode)0,(GXTexWrapMode)0,0,lbl_80471020[i]);
 GXLoadTexObj(&texObj,(GXTexMapID)0);
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,counts[i]*4);
 f32 oz=origin[2];
@@ -1050,25 +1055,27 @@ f32 ox=origin[0];
 f32 oy=origin[1];
 for(row=0;row<16;row++) {
 for(col=0;col<16;col++) {
-u16 tile=tiles[(row*16+col)*2]|tiles[(row*16+col)*2+1]<<8;
+u16 tile=((u8*)a)[(row*16+col)*2]|((u8*)a)[(row*16+col)*2+1]<<8;
 if(tile) {
 for(y=0;y<2;y++) {
 for(x=0;x<2;x++) {
-u16 t=(*(u16**)(this_+0x24))[tile*4+y*2+x];
+u16 t=((u16**)base)[9][tile*4+y*2+x];
 if(((t>>12)&15)==i) {
 int px=(col*2+x)*8;
 int py=(row*2+y)*8;
-const f32 vx=(f32)px+ox;
-const f32 vy=(f32)py+oy;
-f32 v;
-f32 u2,v2;
-const f32 unit=0.0078125f;
-const f32 halfPixel=0.501f;
+f32 vx=(f32)px;
+f32 vy=(f32)py;
+vx+=ox;
+vy+=oy;
+f32 v,u2,v2;
+f32 halfPixel=0.501f;
+f32 unit=0.0078125f;
 f32 rawU=(f32)(int)(t&15);
 v=(f32)(int)((t>>4)&63);
 rawU=8.0f*rawU+halfPixel;
 v=8.0f*v+halfPixel;
-f32 u=rawU*0.0078125f;
+f32 u=rawU;
+u*=unit;
 v*=0.001953125f;
 f32 su=__fmadds((f32)px,unit,0.0f);
 f32 sv=__fmadds((f32)py,unit,0.0f);
@@ -1092,7 +1099,7 @@ GXWGFifo.f32=u; GXWGFifo.f32=v2; GXWGFifo.f32=su; GXWGFifo.f32=ev;
 }
 }
 }
-if(ent && *(s32*)(ent+0x30)!=-1) fn_802F6800(this_,pos,0,0,0,(s32)tiles,ent);
+if(ptr && *(s32*)((u8*)ptr+0x30)!=-1) fn_802F6800((u8*)base,(f32*)elem,0,0,0,a,(u8*)ptr);
 }
 }
 
