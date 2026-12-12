@@ -897,8 +897,8 @@ static inline u8 TrailClampColor802F(s32 v) {
     }
     return c;
 }
-static inline u32 TrailPhase802F(u32 data, u32 id) {
-    return data + id;
+static inline u8 TrailCapColor802F(s32 v) {
+    return v < 0xff ? v : 0xff;
 }
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
