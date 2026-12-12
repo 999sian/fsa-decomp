@@ -1042,7 +1042,6 @@ extern "C" void fn_8035AA54(u8* self) {
         *(f32*)(self + 0x240) = 0.0f;
     }
 }
-#pragma opt_propagation reset
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
