@@ -157,22 +157,23 @@ extern "C" void fn_80166EC4(u8* this_) {
     }
     /* fall through */
     case 1:
-        if (!(*(f32*)(this_ + 0x14) <= lbl_8053D7F8)) goto L538;
-        *(f32*)(this_ + 0x14) = lbl_8053D7F8;
-        *(f32*)(this_ + 0x44) = lbl_8053D7F8;
+        if (!(*(f32*)(this_ + 0x14) <= 0.0f)) goto L538;
+        *(f32*)(this_ + 0x14) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
         if (*(s32*)(this_ + 0x238) == 0) {
-            s32 i1 = (s32)(mozoRand01() * lbl_8053D814);
+            s32 i1 = (s32)(mozoRand01() * 65536.0f);
             *(f32*)(this_ + 0x260) = *(f32*)((u8*)sincosTable___5JMath + (((u16)i1 >> 2) & 0x3ff8));
-            s32 i2 = (s32)(mozoRand01() * lbl_8053D814);
+            s32 i2 = (s32)(mozoRand01() * 65536.0f);
             *(f32*)(this_ + 0x264) = *(f32*)((u8*)sincosTable___5JMath + (((u16)i2 >> 2) & 0x3ff8) + 4);
-            *(f32*)(this_ + 0x44) = lbl_8053D818;
+            *(f32*)(this_ + 0x44) = 5.0f;
         } else {
-            if (*(f32*)(this_ + 0x260) != lbl_8053D7F8 || *(f32*)(this_ + 0x264) != lbl_8053D7F8) {
+            f32 zero = 0.0f;
+            if (*(f32*)(this_ + 0x260) != zero || *(f32*)(this_ + 0x264) != zero) {
                 fn_801F0E34(this_, 0x40018, 0);
             }
-            *(f32*)(this_ + 0x260) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x264) = lbl_8053D7F8;
-            *(f32*)(this_ + 0x268) = lbl_8053D7F8;
+            *(f32*)(this_ + 0x260) = 0.0f;
+            *(f32*)(this_ + 0x264) = 0.0f;
+            *(f32*)(this_ + 0x268) = 0.0f;
         }
         if (*(s32*)(this_ + 0x23c) == 0) {
             JGeometry::TVec3<f32> tmp = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
