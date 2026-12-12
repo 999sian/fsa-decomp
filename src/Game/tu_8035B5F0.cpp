@@ -3,13 +3,25 @@
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
 
-struct FsaStateEntry;
-typedef FsaStateEntry ENPC;
-typedef void (FsaStateEntry::*FsaStateFn)();
+class ENPC {
+public:
+    void state0();
+    void state1();
+    void state2();
+    void state3();
+    void state4();
+    void state5();
+    void state6();
+    void state7();
+};
+typedef void (ENPC::*FsaStateFn)();
 struct FsaStateEntry {
     FsaStateFn fn;
 };
-extern FsaStateEntry lbl_804AD400[];
+static FsaStateEntry lbl_804AD400[] = {
+    {&ENPC::state0}, {&ENPC::state1}, {&ENPC::state2}, {&ENPC::state3},
+    {&ENPC::state4}, {&ENPC::state5}, {&ENPC::state6}, {&ENPC::state7},
+};
 extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
 extern "C" void* lbl_8053AB10;
 
