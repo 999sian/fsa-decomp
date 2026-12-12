@@ -295,7 +295,7 @@ extern "C" f32 lbl_80542A04;
 extern "C" f32 lbl_80542A08;
 extern "C" f32 lbl_80542A0C;
 extern "C" f32 lbl_80542A10;
-extern "C" void fn_8035FD6C(u8* param_1) {
+extern "C" void state2__4EOWLFv(u8* param_1) {
   s32 tbl = *(s32*)(param_1 + 0x244);
   u8 done = advanceMovingAnim(param_1, tbl);
   if (done == 1) {
