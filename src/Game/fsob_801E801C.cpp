@@ -445,22 +445,29 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometr
         y = path->points[seg + 1].y;
         break;
     default: {
-        JGeometry::TVec2<f32> p0, p1, p2, p3;
+        f32 x0, y0;
         if (seg == 0) {
-            p0.set(path->points[0]);
+            x0 = path->points[0].x;
+            y0 = path->points[0].y;
         } else {
-            p0.set(path->points[seg - 1]);
+            x0 = path->points[seg - 1].x;
+            y0 = path->points[seg - 1].y;
         }
-        p1 = path->points[seg];
-        p2 = path->points[seg + 1];
+        f32 x1 = path->points[seg].x;
+        f32 y1 = path->points[seg].y;
+        f32 x2 = path->points[seg + 1].x;
+        f32 y2 = path->points[seg + 1].y;
+        f32 x3, y3;
         if (seg == path->pad2ac[1] - 2) {
-            p3.set(path->points[seg + 1]);
+            x3 = path->points[seg + 1].x;
+            y3 = path->points[seg + 1].y;
         } else {
-            p3.set(path->points[seg + 2]);
+            x3 = path->points[seg + 2].x;
+            y3 = path->points[seg + 2].y;
         }
         f32 t = 0.0625f * (f32)step;
-        y = fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t);
-        x = fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t);
+        y = fn_801CD6D8(y0, y1, y2, y3, t);
+        x = fn_801CD6D8(x0, x1, x2, x3, t);
         break;
     }
     }
@@ -487,7 +494,7 @@ extern "C" void fn_801E9224(char* p) {
         fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), &a);
 
         u8 seg = *(u8*)(p + 0x3b0);
-        u8 next = (u8)((s32) * (f32*)(p + 0x3b4) + 1);
+        u8 next = (u8)((s32)*(f32*)(p + 0x3b4) + 1);
         if (next >= 16) {
             if (seg >= *(u8*)(p + 0x2ad) - 2) {
                 done = 1;
