@@ -1136,28 +1136,6 @@ extern "C" void fn_80331D38(char* this_) {
     }
 }
 
-// Whether an enemy moving this way can go through the given kind of warp.
-static inline bool enemyCanWarp(char* this_, s32 kind) {
-    if (kind == 6 || kind == 0x14 || kind == 4 || kind == 0x20 || kind == 0x24) {
-        if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
-            return false;
-        }
-    } else {
-        if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
-            return false;
-        }
-        if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
-            return false;
-        }
-        if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
-            return false;
-        }
-        if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
-            return false;
-        }
-    }
-    return true;
-}
 
 static inline f32 enemyDistance(const f32* a, const f32* b) {
     f32 dx = a[0] - b[0];
