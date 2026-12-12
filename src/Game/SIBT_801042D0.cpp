@@ -99,16 +99,7 @@ extern "C" void fn_801042D0(Actor* this_) {
 }
 #pragma opt_propagation reset
 
-static inline void sibtEntranceBox(JGeometry::TBox2<f32>* box, f32 x, f32 y) {
-    f32 r = 32.0f;
-    f32 x1;
-    f32 x0 = x;
-    f32 y0 = y - r;
-    x1 = r + x0;
-    x0 -= r;
-    box->set(x0, y0, x1, r + y);
-}
-
+#pragma opt_propagation off
 extern "C" void fn_801045D8(Actor* this_) {
     f32 y = (f32)lbl_8049C3B8[2] + (*(f32*)((u8*)this_ + 0x10) + 16.0f * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + sEntranceOffsetY[*(s32*)((u8*)this_ + 0x238)]);
 
