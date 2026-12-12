@@ -1513,11 +1513,11 @@ static inline u8 SwapNibble802F(u8 v) {
     return ((v >> 4) & 0xf) | ((v & 0xf) << 4);
 }
 static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
-    u8 v;
-    u32 i;
-    for (i = 0; i < len; i++) {
-        v = src[i];
-        dst[i] = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+    for (u32 i = 0; i < len; i++) {
+        u8 v = src[i];
+        u8 swapped = (v >> 4) & 0xf;
+        swapped |= (v & 0xf) << 4;
+        dst[i] = swapped;
     }
     DCFlushRange(dst, len);
 }
@@ -1741,12 +1741,7 @@ extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u
     s32 len;
     const u8* base;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed((u8*)src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
-        } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
-        }
+        s32 r = ResourceSize802F(src);
         if (r < 0) len = 0x8000;
         else len = r;
     } else len = size;
