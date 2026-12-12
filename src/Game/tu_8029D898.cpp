@@ -190,6 +190,24 @@ static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, u32 room, u32 
     }
 }
 
+// Same, at the given coordinates.
+static inline void WaveSetTileXY(f32 x, f32 y, u32 room, u16 value) {
+    void* mgr;
+    s32 tile;
+    JGeometry::TVec2<f32> t;
+    t.y = y;
+    t.x = x;
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
 static inline void WaveCopyBounds(JGeometry::TBox2f& dst, const JGeometry::TBox2f& src) { dst=src; }
 
 static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u16 value, s32 flag) {
