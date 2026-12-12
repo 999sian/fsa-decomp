@@ -809,8 +809,7 @@ inline s32 getModeOwnerCached(const char* p) {
     if (linked >= 0) return fn_8022CAF8(linked);
     return S32(p, 0x120c);
 }
-inline s32 countSharingOwnerRef(const char* p, s32& me) {
-    s32 linked;
+inline s32 countSharingOwnerRef(const char* p, s32& me, s32& linked) {
     s32 c;
     s32 i;
     c = 0;
@@ -829,19 +828,32 @@ inline s32 countSharingOwnerRef(const char* p, s32& me) {
     }
     return c;
 }
-inline s32 getModeOwnerRef(const char* p, s32& me) {
-    if (countSharingOwnerRef(p, me) <= 1) return 5;
-    s32 linked = S32(p, 0xd60);
-    if (linked >= 0) return fn_8022CAF8(linked);
+inline s32 getModeOwnerRef(const char* p, s32& me, s32& linked) {
+    if (countSharingOwnerRef(p, me, linked) <= 1) return 5;
+    if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
     return S32(p, 0x120c);
+}
+inline s32 linkRankRef(const char* p, s32& linked, s32& n) {
+    s32 c;
+    s32 i;
+    linked = S32(p, 0xd60);
+    if (linked < 0) return 0;
+    c = 0;
+    n = S32(p, 4);
+    for (i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) c++;
+    }
+    return c + 1;
 }
 inline BOOL isLinkOwnerCached(char* p) {
     s32 order;
+    s32 linked;
+    s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeOwnerRef(p, order) == 4) {
+    if (getModeOwnerRef(p, order, linked) == 4) {
         order = linkIdx(p);
-        return order != linkRank(p);
+        return order != linkRankRef(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
