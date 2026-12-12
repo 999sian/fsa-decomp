@@ -98,20 +98,20 @@ static inline bool tuCheckHit3(u8* self, s32 idx, s32 room) {
 }
 
 static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
-    JGeometry::TVec2<f32> f = box->f;
-    c.z = 0.0f;
-    c.x = 0.5f * (box->i.x - f.x) + f.x;
-    c.y = 0.5f * (box->i.y - f.y) + f.y;
+    f32 x = 0.5f * (box->i.x - box->f.x) + box->f.x;
+    f32 y = 0.5f * (box->i.y - box->f.y) + box->f.y;
+    c.set(x, y, 0.0f);
 }
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
-    f32 x = v.x;
-    f32 x0 = box[0];
-    f32 y0 = box[1];
-    f32 x1 = box[2];
     f32 y1 = box[3];
+    f32 x1 = box[2];
+    f32 y0 = box[1];
+    f32 x0 = box[0];
+    f32 y = v.y;
+    f32 x = v.x;
     bool ret = false;
-    if (x >= x0 && v.y >= y0 && x < x1 && v.y < y1) {
+    if (x >= x0 && y >= y0 && x < x1 && y < y1) {
         ret = true;
     }
     return ret;
