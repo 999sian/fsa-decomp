@@ -240,9 +240,8 @@ static inline void ttatCheckHit(char* t, s32 id) {
     }
 }
 
-// Spits an OKTM rock in the direction the head faces.
-static inline void ttatSpitRock(char* t) {
-    s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
+// Sends the rock just created (OKTM) in the direction the head faces.
+static inline void ttatLaunchRock(char* t, s32 id) {
     if (id >= 0) {
         char* c = (char*)fn_801F666C(fn_801F856C(), id);
         if (c != 0) {
