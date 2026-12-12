@@ -44,6 +44,12 @@ extern "C" void fn_801BEDBC(u8* this_) {
     }
 }
 
+// Visible area of a room: TV rooms (0-7) and GBA rooms have different sizes.
+static inline f32* lnbmRoomBounds(s32 room) {
+    u8* mgr = (u8*)fn_802D6A9C();
+    return (f32*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
+}
+
 inline void* lnbmMgr() { u8* m = fn_8020D58C(); return m + m[1] * 0x784 + 4; }
 
 
