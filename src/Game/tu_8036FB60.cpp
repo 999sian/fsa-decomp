@@ -582,8 +582,10 @@ static inline bool posInBox(const JGeometry::TVec3<f32>* pos, JGeometry::TBox2f 
 	return pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y;
 }
 
-static inline JGeometry::TBox2f getViewBounds(char* view) {
-	return *(JGeometry::TBox2f*)(view + 0x164);
+static inline f32 getViewHeight() {
+	JGeometry::TBox2f bounds;
+	bounds = *(JGeometry::TBox2f*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
+	return bounds.f.y - bounds.i.y;
 }
 
 extern "C" void fn_8037100C(char* self)
