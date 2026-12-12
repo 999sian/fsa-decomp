@@ -999,6 +999,7 @@ extern "C" void fn_8041C0C0(u8* self_, s32 idx) {
 
 extern const u64 lbl_8048D320[];
 extern const char* lbl_804B13C4[];
+static inline u32 HudTexture8041(int index) { return fn_804030C4(0x54494d47, (u32)lbl_804B13C4[index]); }
 extern u8 lbl_8050EC80[];
 extern "C" void fn_80419C38(u8* self, s32 i, s32 v);
 #pragma opt_lifetimes off
