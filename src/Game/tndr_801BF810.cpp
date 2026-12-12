@@ -316,7 +316,7 @@ extern "C" void fn_801C0634(char* this_) {
     fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
-    target = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
+    delta = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
         dist = JMAFastSqrt(fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
@@ -346,7 +346,7 @@ extern "C" void fn_801C0634(char* this_) {
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         ang = -ang;
     }
-    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + tndrRotate(target, -ang);
+    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + tndrRotate(delta, -ang);
 }
 #pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
@@ -430,6 +430,10 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_801D0B44(void* this_, s32 id);
 extern "C" u8 fn_8022E438(u32 i, s32 b);
 extern "C" s32 fn_802265FC(void* a, s32 b);
+static inline u16 tndrTileAt(f32 x, f32 y, s32 room) {
+    JGeometry::TVec2<f32> pos(x, y);
+    return fn_802265FC(&pos, room);
+}
 extern "C" void fn_801BFF04(char* this_) {
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
