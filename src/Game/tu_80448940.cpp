@@ -114,60 +114,38 @@ extern "C" void fn_80449070(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_804490B8(void* self_) {
-    const u64* base = lbl_80490940;
     u8* self = (u8*)self_;
-    const u64* entry = base;
     ResTIMG* handle;
-    J2DPane* pane;
-    s32 i;
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         self[0x32] &= ~(u8)(1 << i);
-        handle = (ResTIMG*)fn_804030C4(0x54494D47, *(u32*)&lbl_804B1C68);
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(entry + 9));
-        ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(entry + 10));
-        ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(entry + 11));
-        ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(entry + 12));
-        ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        entry += 14;
+        handle = (ResTIMG*)fn_804030C4(0x54494D47, ((u32*)lbl_804B1C68)[0]);
+        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 9]))->changeTexture(handle, 0);
+        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 10]))->changeTexture(handle, 0);
+        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 11]))->changeTexture(handle, 0);
+        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 12]))->changeTexture(handle, 0);
     }
 
     self[0x32] &= ~0x10;
-    handle = (ResTIMG*)fn_804030C4(0x54494D47, *(u32*)&lbl_804B1C68);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x20));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x28));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x30));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x38));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x40));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x48));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x50));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x58));
-    ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
+    handle = (ResTIMG*)fn_804030C4(0x54494D47, ((u32*)lbl_804B1C68)[0]);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x20)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x28)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x30)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x38)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x40)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x48)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x50)))->changeTexture(handle, 0);
+    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x58)))->changeTexture(handle, 0);
 
-    for (i = 0; i < 4; i++) {
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(base + 6));
-        ((u8*)pane)[0xb0] = 0;
-        pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(base + 13));
-        ((u8*)pane)[0xb0] = 0;
-        base += 14;
+    for (int i = 0; i < 4; i++) {
+        (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 6])->hide();
+        (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 13])->hide();
     }
 
-    pane = (*(J2DScreen**)(self + 4))->search(*(u64*)(lbl_80490B00 + 0x60));
-    ((u8*)pane)[0xb0] = 0;
+    (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x60))->hide();
 }
-#pragma opt_propagation reset
 extern "C" void __dl__FPv(void*);
 extern "C" u8 lbl_804B1C90[];
 extern u8* lbl_8053AF18;
