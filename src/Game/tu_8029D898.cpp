@@ -156,8 +156,8 @@ static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 
 
 // Sets the tile under pos to `value` and refreshes it.
 static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, u32 room, u16 value) {
-    s32 tile;
     void* mgr;
+    s32 tile;
     JGeometry::TVec2<f32> t;
     t.y = pos->y;
     t.x = pos->x;
