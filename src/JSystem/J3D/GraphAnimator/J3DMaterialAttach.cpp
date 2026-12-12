@@ -703,8 +703,8 @@ static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTex
 			u16 matID = anm->getUpdateMaterialID(i);
 			if (matID != 0xffff) {
 				J3DMaterial* mat       = table->getMaterialNodePointer(matID);
-				J3DMaterialAnm* matanm = mat->getMaterialAnm();
 				u8 texmtxid            = anm->getUpdateTexMtxID(i);
+				J3DMaterialAnm* matanm = mat->getMaterialAnm();
 
 				if (!matanm) {
 					allocationResult = JET_NoMatAnm;
