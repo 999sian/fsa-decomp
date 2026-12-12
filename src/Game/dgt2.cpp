@@ -144,7 +144,7 @@ static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {
     m[0][1] = lbl_8053E1DC * (sxsy * cz - cxsz);
     m[1][1] = lbl_8053E1DC * (sxsy * sz + cxcz);
     m[2][1] = lbl_8053E1DC * (sx * cy);
-    m[0][2] = lbl_8053E1DC * (sy * (cx * cz) + sxsz);
+    m[0][2] = lbl_8053E1DC * (cxcz * sy + sxsz);
     m[1][2] = lbl_8053E1DC * (cxsz * sy - sxcz);
     m[2][2] = lbl_8053E1DC * (cx * cy);
 }
