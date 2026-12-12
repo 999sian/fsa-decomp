@@ -64,13 +64,19 @@ extern "C" void fn_801042D0(Actor* this_) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
+static inline s32 sibtTableInt(const u8* table, s32 offset) {
+    return *(const s32*)(table + offset);
+}
+static inline f32 sibtTableFloat(const u8* table, s32 offset) {
+    return *(const f32*)(table + offset);
+}
 extern "C" void fn_801045D8(Actor* this_) {
     u8* tbl = lbl_80463C30;
     f32 f31;
     {
-        s32* ids;
-        f32* offs;
         s32 idx;
+        s32* __restrict ids;
+        f32* __restrict offs;
         idx = *(s32*)((u8*)this_ + 0x238);
         ids = (s32*)(tbl + 0x220);
         offs = (f32*)(tbl + 0x268);
@@ -104,8 +110,8 @@ extern "C" void fn_801045D8(Actor* this_) {
                 *(f32*)((u8*)this_ + 0x240) = lbl_8053C21C;
                 *(u8*)((u8*)this_ + 0x245) = 2;
             }
-                fn_802D79E8(fn_802D6A9C(), *(u32*)((u8*)this_ + 4), 0, lbl_8053C220, lbl_8053C1F8);
-                fn_80134DE4(lbl_8053AAF8, 1, 0);
+            fn_802D79E8(fn_802D6A9C(), *(u32*)((u8*)this_ + 4), 0, lbl_8053C220, lbl_8053C1F8);
+            fn_80134DE4(lbl_8053AAF8, 1, 0);
         } else {
             *(f32*)((u8*)this_ + 0x240) = lbl_8053C21C;
             *(u8*)((u8*)this_ + 0x244) = 0;
