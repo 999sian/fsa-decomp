@@ -613,7 +613,7 @@ extern "C" void fn_80363664(char* self) {
             s32 prev = *(s32*)(self + 0x26c);
             do {
                 *(s32*)(self + 0x23c) = fn_801CD664(4);
-                f32* v = (f32*)&lbl_8050C088[*(s32*)(self + 0x23c) * 3];
+                f32* v = &lbl_8050C088[*(s32*)(self + 0x23c) * 3];
                 *(f32*)(self + 0x3c) = v[0];
                 *(f32*)(self + 0x40) = v[1];
                 *(f32*)(self + 0x44) = v[2];
