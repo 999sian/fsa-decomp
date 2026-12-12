@@ -651,8 +651,10 @@ static inline void t84InitTable(char* p) {
     f32 dy = lbl_8053F1E8 * ((*(f32*)(p + 0x2d0) - lbl_8053F230) - y);
     for (s32 i = 0; i < 3; i++) {
         f32 x = x0;
+        JGeometry::TVec2<f32>* row = &((T84*)p)->mTbl[i * 4];
         for (s32 j = 0; j < 4; j++) {
-            ((JGeometry::TVec2<f32>*)(p + 0x2d4))[i * 4 + j].set(x, y);
+            row[j].x = x;
+            row[j].y = y;
             x += lbl_8053F1F4;
         }
         y += dy;
