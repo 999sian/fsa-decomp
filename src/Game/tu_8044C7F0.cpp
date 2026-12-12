@@ -455,7 +455,13 @@ extern "C" void fn_8044D894(u8* self) {
         }
     }
 
-    s32 count = MenuCountItems8044();
+    s32 count = 0;
+    for (int i = 0; i < 8; i++) {
+        bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
+        if (set) {
+            count++;
+        }
+    }
 
     if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x87] & 1) {
         s32 tens;
@@ -727,11 +733,7 @@ extern "C" void fn_8044D894(u8* self) {
         *(f32*)(*(u8**)(self + 0xd0) + 8) = 1.0f;
         (*(J2DPane**)(self + 4))->search('Pswbli')->setAlpha(30);
     } else {
-        sel = 2000 - *(s32*)(self + 0x11c);
-        if (sel < 0) {
-            sel = 0;
-        }
-        MenuSetRupyNum8044(self, sel);
+        MenuSetRupyNum8044(self, MenuRestRupy8044(self));
         (*(J2DPane**)(*(u8**)(self + 0x24) + 4))->hide();
         if (fn_802DE814()) {
             (*(J2DPane**)(*(u8**)(self + 0x34) + 4))->hide();
