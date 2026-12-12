@@ -3112,11 +3112,8 @@ static inline s32 messageCharWidth(JUTFont* font, int ch) {
     font->getWidthEntry(ch, &tw);
     return tw.w1;
 }
-// Adds `ch` to the end of the line.
-static inline void putMessageChar(char* line, s32* len, char ch) {
-    line[*len] = ch;
-    *len += 1;
-}
+// Whether `ch` is the first byte of a two-byte character.
+static inline bool isMessageLeadByte(JUTFont* font, int ch) { return font->isLeadByte(ch); }
 // Remembers where marker `mode` is: its x position and its row.
 static inline void setMessageMarker(u8 mode, f32 x, s32 row) {
     (&lbl_8053AD78->f5c)[mode] = x;
@@ -3176,7 +3173,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 if (p[4] == 0) {
                     s32 ch = player + '0';
                     line[len++] = ch;
-                    width += msgFont()->getWidth(ch);
+                    width += messageCharWidth(msgFont(), ch);
                     width += fn_8037F580(p[5], player, line, &len, lbl_805430C4);
                 } else if (p[4] == 2) {
                     s32 divisor = 1000;
@@ -3187,7 +3184,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         if (started || divisor == 1) {
                             s32 ch = val / divisor + '0';
                             line[len++] = ch;
-                            width += msgFont()->getWidth(ch);
+                            width += messageCharWidth(msgFont(), ch);
                         }
                         val %= divisor;
                         divisor /= 10;
@@ -3208,7 +3205,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 code |= charCode(str[pos++]);
                 len++;
             }
-            width += msgFont()->getWidth(code);
+            width += messageCharWidth(msgFont(), code);
         }
     }
     line[len] = c;
