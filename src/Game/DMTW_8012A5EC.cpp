@@ -842,6 +842,15 @@ extern "C" void fn_8037AE00(s32);
 extern "C" s32 fn_80458F9C(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
+static inline void clearDmtwEffects(char* p) {
+    *(u8*)(p + 0x404) = 0;
+    for (s32 i = 0; i < 4; i++) {
+        *(s32*)(p + 0x388 + i * 4) = 0;
+        *(s32*)(p + 0x398 + i * 4) = 0;
+        *(s32*)(p + 0x3a8 + i * 4) = 0;
+    }
+}
+
 static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
     *(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
     char* p = *(char**)(lbl_8053AB10 + 0x24);
@@ -858,10 +867,16 @@ static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
 }
 
 extern "C" void fn_8012C914(char* this_) {
-    s32 i;
+    f32 x;
+    f32 y;
+    f32 r;
+    f32 lo;
+    f32 hi;
+    u8* obj;
+
     fn_8037AE00(lbl_8053AD70);
     *(f32*)(this_ + 0x3f4) = 384.0f * (f32)(s32)(*(f32*)(this_ + 0x10) / 384.0f);
-    *(f32*)(this_ + 0x3f8) = 512.0f * (f32)(s32)(0.001953125f * *(f32*)(this_ + 0xc)) + 256.0f;
+    *(f32*)(this_ + 0x3f8) = 512.0f * (f32)(s32)(*(f32*)(this_ + 0xc) / 512.0f) + 256.0f;
     *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x3f8);
     *(f32*)(this_ + 0x10) = 250.0f + *(f32*)(this_ + 0x3f4);
     *(s32*)(this_ + 0x230) = 0;
@@ -869,23 +884,14 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x248) = 130.0f;
     *(s32*)(this_ + 0x250) = 0;
     *(s32*)(this_ + 0x254) = 0;
-    f32 top = 384.0f + *(f32*)(this_ + 0x3f4);
-    f32 center = *(f32*)(this_ + 0x3f8);
-    *(f32*)(this_ + 0x238) = center;
-    *(f32*)(this_ + 0x23c) = top - 102.0f;
-    *(f32*)(this_ + 0x240) = 0.0f;
+    ((JGeometry::TVec3f*)(this_ + 0x238))->set(*(f32*)(this_ + 0x3f8), 384.0f + *(f32*)(this_ + 0x3f4) - 102.0f, 0.0f);
     *(f32*)(this_ + 0x400) = 0.0f;
     *(f32*)(this_ + 0x3fc) = 0.0f;
-    for (i = 0; i < 6; i++) {
-        u32 off = (s16)lbl_804650D4[i] >> 2 & 0x3ff8;
-        f32 cs;
-        f32 sn;
-        sn = *(f32*)(sincosTable___5JMath + off);
-        cs = *(f32*)(sincosTable___5JMath + off + 4);
-        JGeometry::TVec3f delta(55.0f * cs, 35.0f * sn, 0.0f);
-        JGeometry::TVec3f value = *(JGeometry::TVec3f*)(this_ + 0xc) + delta;
-        *(JGeometry::TVec3f*)(this_ + 0x25c + i*12) = value;
-        *(s32*)(this_ + 0x2a4 + (i) * 4) = lbl_804650B0[i];
+    for (s32 i = 0; i < 6; i++) {
+        f32 sn = 35.0f * JMASSin(lbl_804650D4[i]);
+        f32 cs = 55.0f * JMASCos(lbl_804650D4[i]);
+        *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12) = *(JGeometry::TVec3f*)(this_ + 0xc) + JGeometry::TVec3f(cs, sn, 0.0f);
+        *(s32*)(this_ + 0x2a4 + i * 4) = lbl_804650B0[i];
     }
     *(s32*)(this_ + 0x2bc) = 0;
     *(s32*)(this_ + 0x2c0) = 8;
@@ -898,24 +904,32 @@ extern "C" void fn_8012C914(char* this_) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
     }
     *(s32*)(this_ + 0x258) = 0x3c;
-    *(u8*)(this_ + 0x404) = 0;
-    *(s32*)(this_ + 0x388) = 0;
-    *(s32*)(this_ + 0x398) = 0;
-    *(s32*)(this_ + 0x3a8) = 0;
-    *(s32*)(this_ + 0x38c) = 0;
-    *(s32*)(this_ + 0x39c) = 0;
-    *(s32*)(this_ + 0x3ac) = 0;
-    *(s32*)(this_ + 0x390) = 0;
-    *(s32*)(this_ + 0x3a0) = 0;
-    *(s32*)(this_ + 0x3b0) = 0;
-    *(s32*)(this_ + 0x394) = 0;
-    *(s32*)(this_ + 0x3a4) = 0;
-    *(s32*)(this_ + 0x3b4) = 0;
+    *(bool*)(this_ + 0x404) = false;
+    for (s32 i = 0; i < 4; i++) {
+        *(s32*)(this_ + 0x388 + i * 4) = 0;
+        *(s32*)(this_ + 0x398 + i * 4) = 0;
+        *(s32*)(this_ + 0x3a8 + i * 4) = 0;
+    }
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
-        f32 a = *(f32*)(this_ + 0x238);
-    f32 b = *(f32*)(this_ + 0x23c);
-    f32 e = *(f32*)(this_ + 0x248);
-    initDmtwCamera(a, b-e, b+e);
+    x = *(f32*)(this_ + 0x238);
+    y = *(f32*)(this_ + 0x23c);
+    r = *(f32*)(this_ + 0x248);
+    lo = y - r;
+    hi = y + r;
+    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    obj[0x179] = 1;
+    obj = *(u8**)((u8*)lbl_8053AB10 + 0x24);
+    if (obj[0x840] == 0) {
+        obj[0x840] = 1;
+        *(f32*)(obj + 0x844) = x;
+        *(f32*)(obj + 0x848) = lo;
+        *(f32*)(obj + 0x84c) = x;
+        *(f32*)(obj + 0x850) = hi;
+        *(f32*)(obj + 0x854) = 1.0f;
+        *(f32*)(obj + 0x1d4) = -1.0f;
+        *(f32*)(obj + 0x1d8) = -1.0f;
+    }
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "JSystem/JMath/JMath.h"
