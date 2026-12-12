@@ -429,45 +429,21 @@ extern "C" void fn_803DD760(void)
 
 extern "C" void fn_803DD764(void* self_) {
     u8* self = (u8*)self_;
-    f32 inc;
-    f32 threshold;
-    inc = lbl_8054360C;
-    *(f32*)(self + 0x7c) += inc;
-    threshold = lbl_80543610;
-    if (*(f32*)(self + 0x7c) >= threshold) {
-        *(f32*)(self + 0x7c) = threshold;
-        u32 arg = 0xb;
-        DVDFileInfo fileInfo;
+    DVDFileInfo fileInfo;
+    u32 arg;
+    *(f32*)(self + 0x7c) += 10.0f;
+    if (*(f32*)(self + 0x7c) >= 255.0f) {
+        *(f32*)(self + 0x7c) = 255.0f;
+        arg = 0xb;
         if (fn_80457F80(lbl_8053AF80, &arg, -2) != 0) {
             s16 v = *(s16*)(self + 0x98);
             v -= 1;
             *(s16*)(self + 0x98) = v;
             if (v <= 0 && DVDOpen(lbl_80477898, &fileInfo) == 1) {
-                u8* base = lbl_80529DEC;
-                u8* dst;
-                u8* src;
-                u32 off;
-                for (off = 0; off != 16; off += 8) {
-                    src = base + off;
-                    dst = (u8*)(off - 0x7f900000);
-                    dst[0] = src[0x216];
-                    dst[1] = src[0x217];
-                    dst[2] = src[0x218];
-                    dst[3] = src[0x219];
-                    dst[4] = src[0x21a];
-                    dst[5] = src[0x21b];
-                    dst[6] = src[0x21c];
-                    dst[7] = src[0x21d];
-                    src = base + off + 8;
-                    dst = (u8*)(off + 8 - 0x7f900000);
-                    dst[0] = src[0x216];
-                    dst[1] = src[0x217];
-                    dst[2] = src[0x218];
-                    dst[3] = src[0x219];
-                    dst[4] = src[0x21a];
-                    dst[5] = src[0x21b];
-                    dst[6] = src[0x21c];
-                    dst[7] = src[0x21d];
+                u8* g = lbl_80529DEC;
+                u32 i;
+                for (i = 0; i < 32; i++) {
+                    *(u8*)(i + 0x80700000) = g[i + 0x216];
                 }
                 OSSetSaveRegion((void*)0x80700000, (void*)0x8070001f);
                 __PADDisableRecalibration(1);
@@ -501,16 +477,17 @@ extern "C" void fn_803DD8E8(void* self_)
 
 extern "C" void fn_803DD93C(void* self_)
 {
-    u8* self = (u8*)self_;
+    f32* timer = (f32*)((u8*)self_ + 0x7c);
+    f32 inc = lbl_8054360C;
     f32 threshold = lbl_80543610;
-    f32 t = *(f32*)(self + 0x7c);
-    t = t + lbl_8054360C;
-    *(f32*)(self + 0x7c) = t;
-    if (!(*(f32*)(self + 0x7c) >= threshold)) {
+    f32 t = *timer;
+    t = t + inc;
+    *timer = t;
+    if (!(*timer >= threshold)) {
         return;
     }
-    *(f32*)(self + 0x7c) = threshold;
-    *(int*)(self + 0x84) = 6;
+    *timer = threshold;
+    *(int*)((u8*)self_ + 0x84) = 6;
 }
 
 static inline void otherMenuIndices(s32* out, const u8* selected) {
@@ -1154,7 +1131,47 @@ extern "C" void fn_803DF2B4(u8* self) {
 }
 extern void* lbl_8053AB10;
 extern void* lbl_8053AED8;
-extern void (J2DScreen::*lbl_804B0628[])();
+struct FsaMenu {
+    void fn_803DD19C();
+    void fn_803DD1A0();
+    void fn_803DD1A4();
+    void fn_803DD3DC();
+    void fn_803DD3E0();
+    void fn_803DD760();
+    void fn_803DD764();
+    void fn_803DD8E8();
+    void fn_803DD93C();
+    void fn_803DD970();
+    void fn_803DE05C();
+    void fn_803DE58C();
+    void fn_803DEC44();
+    void fn_803DF2B4();
+};
+typedef void (FsaMenu::*FsaMenuStateFn)();
+
+// Update handlers, indexed by the state at +0x84.
+FsaMenuStateFn lbl_804B0568[8] = {
+    &FsaMenu::fn_803DF2B4,
+    &FsaMenu::fn_803DEC44,
+    &FsaMenu::fn_803DE58C,
+    &FsaMenu::fn_803DE05C,
+    &FsaMenu::fn_803DD970,
+    &FsaMenu::fn_803DD93C,
+    &FsaMenu::fn_803DD8E8,
+    &FsaMenu::fn_803DD764,
+};
+
+// Draw handlers, indexed by the same state.
+FsaMenuStateFn lbl_804B0628[8] = {
+    &FsaMenu::fn_803DD760,
+    &FsaMenu::fn_803DD3E0,
+    &FsaMenu::fn_803DD3DC,
+    &FsaMenu::fn_803DD1A4,
+    &FsaMenu::fn_803DD1A0,
+    &FsaMenu::fn_803DD19C,
+    &FsaMenu::fn_803DD19C,
+    &FsaMenu::fn_803DD19C,
+};
 void fn_8013B490(void*);
 void fn_80427D2C(void*, s32, s32, s32, s32);
 void fn_80440EE8(void*);
@@ -1171,7 +1188,6 @@ public:
     virtual void fadeOut(f32);
 };
 
-extern void (J2DScreen::*lbl_804B0568[])();
 void fn_80458FF0(void*, u32, s32, s32);
 void fn_80458408(void*, u32, s32);
 void fn_803DCCA4(u8*);
@@ -1181,7 +1197,7 @@ int fn_80427D60(SeqVoice*);
 u8 fn_804286A0(void);
 u8 fn_802B1DCC(void*);
 extern "C" void fn_803DF624(u8* self) {
-    (((J2DScreen*)lbl_8053ADD0)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
+    (((FsaMenu*)lbl_8053ADD0)->*(lbl_804B0628[*(s32*)(self + 0x84)]))();
     fn_8013B490(lbl_8053AB10);
     ((J2DScreen*)*(void**)(self + 0x8))->draw(lbl_80543604, lbl_80543604, *(J2DGrafContext**)((u8*)lbl_8053AB10 + 0x10));
     if (self[0xa0] == 2) {
@@ -1221,7 +1237,7 @@ extern "C" void fn_803DF810(u8* self) {
         fn_80458408((void*)lbl_8053AF80, 0x100001a, 0);
         lbl_80529DEC[0x248] = 0;
     }
-    (((J2DScreen*)lbl_8053ADD0)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
+    (((FsaMenu*)lbl_8053ADD0)->*(lbl_804B0568[*(s32*)(self + 0x84)]))();
     fn_803DCCA4(self);
     if (self[0xa0] == 1) {
         if (fn_80427DB4(*(SeqVoice**)(self + 0x64), self[0x9e]) != 0) {
