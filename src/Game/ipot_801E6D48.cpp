@@ -181,6 +181,9 @@ struct RupyDrop {
     u32 param;
     s32 count;
 };
+struct RupyDropTable {
+    RupyDrop drops[4];
+};
 extern const RupyDrop lbl_80469C40[4];
 
 extern "C" void fn_80210A30(void* this_, void* box);
@@ -207,6 +210,8 @@ static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
     return (*seed >> 9) | 0x3f800000;
 }
 
+#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
@@ -235,7 +240,10 @@ extern "C" void fn_801E728C(char* p, s32 type) {
                 pos.x = center.x - 16.0f;
                 for (s32 j = 0; j < 3; j++) {
                     if (fn_801EE3C0(fn_80226998(&pos, *(s32*)(p + 0x4)))) {
-                        JGeometry::TVec3<f32> spawn(pos.x, pos.y, 0.0f);
+                        JGeometry::TVec3<f32> spawn;
+                        spawn.x = pos.x;
+                        spawn.y = pos.y;
+                        spawn.z = 0.0f;
                         Actor_CreateByID(fn_801F856C(), 'BLZE', *(s32*)(p + 0x4), &spawn, 0xf, -1, -1);
                     }
                     pos.x += 16.0f;
@@ -255,29 +263,41 @@ extern "C" void fn_801E728C(char* p, s32 type) {
         fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
         if (*(u32*)(p + 0x230) & 0x2000) {
             fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
-            for (s32 i = 0; i < 4; i++) {
-                s32 j;
-                s32 n = lbl_80469C40[i].count;
+            s32 n;
+            s32 i;
+            s32 j;
+            const RupyDrop* drop = lbl_80469C40;
+            for (i = 0; i < 4; i++) {
+                n = drop->count;
                 for (j = 0; j < n; j++) {
-                    s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
+                    s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
                     if (idx >= 0) {
                         char* rupy = fn_801F666C(fn_801F856C(), idx);
                         if (rupy != 0) {
-                            IpotGame* game3;
-                            IpotGame* game2;
-                            IpotGame* game1;
-                            int multiplier = 0x19660d;
-                            game1 = lbl_8053AAF8;
-                            f32 z = 6.0f * ipotRandomFrom(game1, multiplier) + 6.0f;
-                            game2 = lbl_8053AAF8;
-                            f32 y = 0.6f * (2.0f * ipotRandomFrom(game2, multiplier) - 1.0f);
-                            game3 = lbl_8053AAF8;
-                            f32 x = 0.6f * (2.0f * ipotRandomFrom(game3, multiplier) - 1.0f);
-                            JGeometry::TVec3<f32> vel(x, y, z);
+                            f32 z;
+                            f32 random;
+                            f32 two;
+                            f32 scale;
+                            f32 one;
+                            union { f32 f; u32 bits; } rz, ry, rx;
+                            JGeometry::TVec3<f32> vel;
+                            one = 1.0f;
+                            two = 2.0f;
+                            scale = 0.6f;
+                            z = 6.0f;
+                            rz.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                            ry.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                            rx.bits = ipotRandomBits(lbl_8053AAF8, 0x19660d);
+                            random = rz.f;
+                            random = random - one;
+                            vel.set(scale * (two * (rx.f - one) - one),
+                                    scale * (two * (ry.f - one) - one),
+                                    z + z * random);
                             *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
                         }
                     }
                 }
+                drop++;
             }
         } else {
             fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
@@ -297,7 +317,8 @@ extern "C" void fn_801E728C(char* p, s32 type) {
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x248) = type;
 }
-
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" void fn_801E722C(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 1:
