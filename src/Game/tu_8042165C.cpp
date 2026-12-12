@@ -1303,23 +1303,6 @@ struct HudResizePane {
 
 static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
-// The per-player pane tags in lbl_8048E1B8.
-struct HudPlayerTags {
-    u8 pad0[0xd68];
-    u64 st02[4];    // 0xd68
-    u64 st01[4];    // 0xd88
-    u64 ra02[4];    // 0xda8
-    u64 ra01[4];    // 0xdc8
-    u64 data2[4];   // 0xde8
-    u64 data3[4];   // 0xe08
-    u64 mark[4];    // 0xe28
-    u64 noi[4];     // 0xe48
-    u64 iib[4];     // 0xe68
-    u64 data0[4];   // 0xe88
-    u64 data1[4];   // 0xea8
-    u64 name[4][4]; // 0xec8
-};
-
 // The counters the HUD currently shows (lbl_80529DEC).
 struct HudShownCounts {
     u8 pad0[0xd8];
