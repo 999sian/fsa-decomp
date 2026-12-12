@@ -2341,6 +2341,11 @@ struct JPABaseEmitter {
 	JPAList child;  // 0xd8
 	u8 pade4[0xf4 - 0xe4];
 	u32 flags;
+	void setGlobalPrmColor(u8 r, u8 g, u8 b) {
+		prmR = r;
+		prmG = g;
+		prmB = b;
+	}
 	u32 checkStatus(u32 f) const { return flags & f; }
 	s32 getParticleNumber() const { return alive.getNum() + child.getNum(); }
 	bool isEnd() const { return checkStatus(8) && !getParticleNumber(); }
