@@ -224,9 +224,6 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 #pragma fp_contract on
 
 static inline f32 menuSquare(f32 t) { return t * t; }
-static inline f32 menuOffset(f32 base, f32 offset) { return base + offset; }
-static inline u8 menuFade(f32 rate) { return (s32)(255.0f * (1.0f - rate)); }
-static inline f32 menuEaseIn(f32 distance, f32 t) { return distance * t * t; }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
 struct MenuPanes {
@@ -2501,13 +2498,13 @@ extern "C" void fn_8040E838(u8* self) {
 	}
 }
 
-#pragma opt_strength_reduction on
+#pragma opt_propagation off
 extern "C" void fn_8040ED20(u8* self) {
     MenuPanes* panes = (MenuPanes*)self;
     *(s16*)(self + 0x434) += 0x200;
     *(s16*)(self + 0x436) += 0x400;
-    *(f32*)(self + 0x3a0) = (f32)*(s16*)(lbl_8050DB0C + 0x2be) + 15.0f * JMASinShort(*(s16*)(self + 0x434));
-    *(f32*)(self + 0x3a4) = (f32)*(s16*)(lbl_8050DB0C + 0x2c0) + 5.0f * JMASinShort(*(s16*)(self + 0x436));
+    *(f32*)(self + 0x3a0) = (f32)*(s16*)(lbl_8050DB0C + 0x2be) + 15.0f * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x434) >> 5].first;
+    *(f32*)(self + 0x3a4) = (f32)*(s16*)(lbl_8050DB0C + 0x2c0) + 5.0f * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x436) >> 5].first;
     self[0x665] = 255;
     if (*(s16*)(lbl_8050DB0C + 0x2bc) == 1 && *(s16*)(self + 0x432) >= 6)
         *(s16*)(self + 0x432) -= 6;
@@ -2517,9 +2514,9 @@ extern "C" void fn_8040ED20(u8* self) {
             (*(SoundHolder**)(self + 0x2c8))->play(&id);
         }
         f32 t = (f32)(*(s16*)(self + 0x432) - *(s16*)(lbl_8050DB0C + 0x2c2)) / *(s16*)(lbl_8050DB0C + 0x2c4);
-        f32 offset = -250.0f * t;
-        offset *= t;
-        *(f32*)(self + 0x3a4) += offset;
+        f32 offset = -250.0f * t * t;
+        f32 y = *(f32*)(self + 0x3a4);
+        *(f32*)(self + 0x3a4) = y + offset;
         if (*(f32*)(self + 0x3a4) <= -250.0f) *(f32*)(self + 0x3a4) += -250.0f;
     } else {
         u32 id = 0x400e3;
@@ -2562,6 +2559,7 @@ extern "C" void fn_8040ED20(u8* self) {
         }
     }
 }
+#pragma opt_propagation reset
 extern "C" void fn_80411A94(u8* self, f32 scale) {
 	(*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)->setAlpha((int)(self[0x64b] * scale));
 	(*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)->setAlpha((int)(self[0x64c] * scale));
