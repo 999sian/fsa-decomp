@@ -159,7 +159,6 @@ static inline void rope_searchTarget(u8* this_) {
     }
 }
 
-#pragma opt_lifetimes off
 extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
     unsigned i;
     u8 found;
