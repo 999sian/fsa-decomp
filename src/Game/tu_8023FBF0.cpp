@@ -3344,14 +3344,13 @@ inline s32 countSharingBDBC(char* p, s32& linked) {
     }
     return c;
 }
-inline s32 getModeBDBC(char* p, s32& linked, s32& me) {
-    if (countSharing50090R(p, linked, me) <= 1) return 5;
+inline s32 getModeBDBC(char* p, s32& linked) {
+    if (countSharingBDBC(p, linked) <= 1) return 5;
     s32 index = S32(p, 0xd60);
     if (index >= 0) return fn_8022CAF8(index);
     return S32(p, 0x120c);
 }
 inline bool padActiveBDBC(char* p, s32& linked) {
-    s32 me;
     bool ok;
     if (U8(p, 0xc80) == 0) {
         ok = false;
@@ -3367,7 +3366,7 @@ inline bool padActiveBDBC(char* p, s32& linked) {
         ok = true;
     }
     if (!ok) return false;
-    if ((getModeBDBC(p, linked, me) == 4 && (me = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
+    if ((getModeBDBC(p, linked) == 4 && linkIdx(p) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
     return true;
 }
 #pragma opt_common_subs off
