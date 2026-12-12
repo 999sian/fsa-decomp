@@ -172,7 +172,10 @@ extern const f32 lbl_8053E718;
 extern const f32 lbl_8053E71C;
 extern const f32 lbl_8053E720;
 
-static inline bool ttatIsActorId(s32 id) { return id >= 0; }
+static inline s32 ttatGetBodyId(char* t) { return *(s32*)(t + 0x268); }
+static inline s32 ttatCreateRock(char* t) {
+    return Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
+}
 static inline f32 ttatSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
@@ -464,39 +467,35 @@ extern "C" void fn_801A9CF4(void* this_) {
     *(s32*)(t + 0x108) = 10000;
     fn_801F3D94(this_, 0);
     if (*(s32*)(t + 0x250) > 0 && *(u8*)(t + 0x26c) == 0) {
-        id = *(s32*)(t + 0x268);
-        if (id >= 0) {
-            c = ttatFindActor(id);
-            if (c != 0 && *(s32*)(c + 0x250) > 0) {
-                *(f32*)(t + 0x60) = lbl_8053E710;
-                *(f32*)(t + 0x64) = lbl_8053E710;
-                *(f32*)(t + 0x68) = lbl_8053E714;
-                *(f32*)(t + 0x6c) = lbl_8053E714;
-                s32 r = fn_801F285C(this_, 0, 0, 1, -1);
-                s32 idx = *(s32*)(t + 0x264) * 2;
-                if (r >= 0) {
-                    if (r == *(s32*)(t + 0x264)) {
-                        fn_801F37AC(this_, 0, t + 0xc, 3, 0, -1);
-                        *(f32*)(t + 0x60) = lbl_8053E6E8;
-                        *(f32*)(t + 0x64) = lbl_8053E718;
-                        *(f32*)(t + 0x68) = lbl_8053E6E8;
-                        *(f32*)(t + 0x6c) = lbl_8053E718;
-                        fn_801F0E34(this_, 0x5002d, 0);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx + 1], 0, 0, 0, 0, 1, lbl_8053E700);
-                        *(s32*)(t + 0x250) = 0;
-                        *(s32*)(c + 0x250) -= 1;
-                    } else {
-                        fn_80458880(lbl_8053AF80, 6, -1);
-                        *(s32*)(t + 0x244) = 1;
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);
-                        *(u8*)(c + 0x26c) = 1;
-                    }
-                    fn_8023B6CC(r);
-                    ttatSetMode(t, 3);
-                    *(s32*)(t + 0x230) = 7;
+        if ((id = *(s32*)(t + 0x268)) >= 0 && (c = (char*)fn_801F666C(fn_801F856C(), id)) != 0 && *(s32*)(c + 0x250) > 0) {
+            *(f32*)(t + 0x60) = lbl_8053E710;
+            *(f32*)(t + 0x64) = lbl_8053E710;
+            *(f32*)(t + 0x68) = lbl_8053E714;
+            *(f32*)(t + 0x6c) = lbl_8053E714;
+            s32 r = fn_801F285C(this_, 0, 0, 1, -1);
+            s32 idx = *(s32*)(t + 0x264) * 2;
+            if (r >= 0) {
+                if (r == *(s32*)(t + 0x264)) {
+                    fn_801F37AC(this_, 0, t + 0xc, 3, 0, -1);
+                    *(f32*)(t + 0x60) = lbl_8053E6E8;
+                    *(f32*)(t + 0x64) = lbl_8053E718;
+                    *(f32*)(t + 0x68) = lbl_8053E6E8;
+                    *(f32*)(t + 0x6c) = lbl_8053E718;
+                    fn_801F0E34(this_, 0x5002d, 0);
+                    fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
+                    fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx + 1], 0, 0, 0, 0, 1, lbl_8053E700);
+                    *(s32*)(t + 0x250) = 0;
+                    *(s32*)(c + 0x250) -= 1;
+                } else {
+                    fn_80458880(lbl_8053AF80, 6, -1);
+                    *(s32*)(t + 0x244) = 1;
+                    fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
+                    fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);
+                    *(u8*)(c + 0x26c) = 1;
                 }
+                fn_8023B6CC(r);
+                ttatSetMode(t, 3);
+                *(s32*)(t + 0x230) = 7;
             }
         }
         fn_801F2B7C(t, -100, -1, 1);
@@ -510,7 +509,7 @@ extern "C" void fn_801A9CF4(void* this_) {
     case 6:
         target = *(s32*)(t + 0x268);
         if (target >= 0) {
-            c = ttatFindActor(target);
+            c = (char*)fn_801F666C(fn_801F856C(), target);
             if (c != 0 && *(s32*)(c + 0x250) <= 0) {
                 break;
             }
@@ -529,7 +528,7 @@ extern "C" void fn_801A9CF4(void* this_) {
         if (*(s32*)(t + 0x250) == 0) {
             target = *(s32*)(t + 0x268);
             if (target >= 0) {
-                c = ttatFindActor(target);
+                c = (char*)fn_801F666C(fn_801F856C(), target);
                 if (c != 0) {
                     *(s32*)(c + 0x250) += 1;
                 }
@@ -550,16 +549,17 @@ extern "C" void fn_801A9CF4(void* this_) {
         }
         if (*(s32*)(t + 0x244) == 0) {
             fn_801F0E34(this_, 0x5002e, 0);
-            id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
-            if (id >= 0) {
-                c = ttatFindActor(id);
-                if (c != 0) {
+            // the handle and the rock it names share one variable
+            void* rock = (void*)Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
+            if ((s32)rock >= 0) {
+                rock = fn_801F666C(fn_801F856C(), (s32)rock);
+                if (rock != 0) {
                     JGeometry::TVec3<f32> v;
                     v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
                     v.y = lbl_8053E71C * ttatCosShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
                     v.z = lbl_8053E6E0;
-                    *(JGeometry::TVec3<f32>*)(c + 0x3c) = v;
-                    *(s32*)(c + 0x98) = ClassifyBamAngleToQuadrant((s32)*(f32*)(t + 0x2b4));
+                    *(JGeometry::TVec3<f32>*)((char*)rock + 0x3c) = v;
+                    *(s32*)((char*)rock + 0x98) = ClassifyBamAngleToQuadrant((s32)*(f32*)(t + 0x2b4));
                 }
             }
         }
