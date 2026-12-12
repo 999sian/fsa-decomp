@@ -128,16 +128,6 @@ struct MsgGame {
 };
 extern MsgGame* lbl_8053AAF8;
 
-static inline BOOL isPlayerActive_803A8DFC(s32 i) { return lbl_8053AAF8->pad[0x82] & (u8)(1 << i); }
-static inline s32 countActivePlayers_803A8DFC() {
-    s32 i;
-    s32 count;
-    for (i = 0, count = 0; i < 4; i++) {
-        if (isPlayerActive_803A8DFC(i)) count++;
-    }
-    return count;
-}
-
 extern "C" void __dl__FPv(void* p);
 
 struct VObj_803A8DFC {
