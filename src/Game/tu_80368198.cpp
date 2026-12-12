@@ -170,8 +170,11 @@ extern const f32 lbl_80542C80;
 extern const f32 lbl_80542C84;
 extern const f32 lbl_80542C88;
 extern f32 lbl_80542CB4;
+static inline J2DPicture* cutsceneNewPicture(const ResTIMG* image) { return new J2DPicture(image); }
+#pragma opt_propagation on
 extern "C" void fn_80368198(Sub8036C0EC* this_) {
     char* self = (char*)this_;
+    const ResTIMG* image;
 
     if (*(u8*)(self + 0x270) != 0) {
         if (*(s32*)(self + 0x274) < 0x80) {
@@ -185,7 +188,8 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
             *(f32*)(self + 0x290) = 0.0f;
         }
         if (*(J2DPicture**)(self + 0x314) == NULL) {
-            const ResTIMG* image = (const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_8053A1C8);
+            JKRFileLoader* loader = *(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4);
+            image = (const ResTIMG*)loader->getResource(0x3f3f3f3f, (const char*)lbl_8053A1C8);
             *(J2DPicture**)(self + 0x314) = new J2DPicture(image);
         }
         fn_8013B490(lbl_8053AB10);
@@ -205,8 +209,7 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
         }
     }
 }
-
-#pragma opt_common_subs reset
+#pragma opt_propagation reset
 extern "C" void fn_803683AC(void* this_) {
     const s32* __restrict first;
     const s32* __restrict second;
