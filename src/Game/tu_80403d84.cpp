@@ -2571,6 +2571,83 @@ extern "C" void fn_80411A94(u8* self, f32 scale) {
 extern u8 lbl_804B1288[];
 extern "C" void fn_8042EB14(void*);
 extern "C" void __dl__FPv(void*);
+
+struct MenuDeletable {
+	virtual ~MenuDeletable();
+};
+struct MenuSoundBase {
+	u8 pad[8];
+};
+// Sound object of the menu: vtable at 0x8, destructor in its eleventh slot.
+struct MenuSound : MenuSoundBase {
+	virtual void v08();
+	virtual void v0c();
+	virtual void v10();
+	virtual void v14();
+	virtual void v18();
+	virtual void v1c();
+	virtual void v20();
+	virtual void v24();
+	virtual void v28();
+	virtual void v2c();
+	virtual ~MenuSound();
+};
+struct MenuEffect {
+	u8 pad0[0x24];
+	s32 maxFrame; // 0x24
+	u8 pad28[0xf4 - 0x28];
+	u32 flags; // 0xf4
+};
+struct MenuRow {
+	MenuDeletable* panes[3];
+	u8 padC[0x14 - 0xc];
+};
+// Everything the menu owns, as its destructor (fn_80411C48) frees it.
+struct MenuOwner {
+	void* vt;
+	MenuDeletable* m04;
+	MenuDeletable* m08;
+	MenuDeletable* m0c;
+	MenuDeletable* m10;
+	MenuDeletable* m14;
+	MenuDeletable* m18;
+	MenuDeletable* m1c;
+	MenuDeletable* m20;
+	u8 pad24[0x28 - 0x24];
+	MenuRow rows[8];             // 0x28
+	MenuDeletable* mc8;
+	MenuDeletable* mcc;
+	MenuDeletable* md0;
+	MenuDeletable* md4[18];
+	MenuDeletable* m11c;
+	MenuDeletable* m120[2];
+	MenuDeletable* m128[32];
+	MenuDeletable* m1a8[24];
+	MenuDeletable* m208[8];
+	MenuDeletable* m228[2][2];
+	MenuDeletable* m238;
+	MenuDeletable* m23c;
+	MenuDeletable* m240[12];
+	MenuDeletable* m270;
+	MenuDeletable* m274;
+	MenuDeletable* m278[15];
+	u8 pad2b4[0x2b8 - 0x2b4];
+	MenuSound* sounds[4];        // 0x2b8
+	MenuSound* m2c8;
+	JPABaseEmitter* m2cc[4];
+	JPABaseEmitter* m2dc[4];
+	JPABaseEmitter* m2ec[3];
+	MenuEffect* m2f8[4];
+	MenuEffect* m308;
+	MenuEffect* m30c;
+};
+static inline void menuKillEmitter(JPABaseEmitter*& e) {
+	if (e != 0) {
+		JPAEmitterManager* m = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+		m->forceDeleteEmitter(e);
+		e = 0;
+	}
+}
 #pragma opt_propagation off
 extern "C" u8* fn_80411C48(u8* self, s16 del) {
 	if (self) {
