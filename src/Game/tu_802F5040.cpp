@@ -565,8 +565,6 @@ static inline void Tu802F5040_setVec(f32* dst, f32 x, f32 y, f32 z) {
 #pragma opt_propagation on
 extern "C" void fn_802F601C(Tu802F5040Effects* this_, f32* src, s32 type, f32* __restrict src2, f32 f1, f32 f2) {
     f32 scale;
-    f32 root;
-    f32 mag;
     f32 z;
     f32 y;
     f32 x;
@@ -605,16 +603,12 @@ extern "C" void fn_802F601C(Tu802F5040Effects* this_, f32* src, s32 type, f32* _
     case 3: {
         e->timer=18;
         e->direction.set(*(JGeometry::TVec3<f32>*)src2);
-        f32 squared=e->direction.squared();
+        f32 squared = e->direction.squared();
         if (squared <= JGeometry::TUtilf::epsilon()) return;
-        mag=squared;
-        if (mag <= 0.0f) {
-            scale=mag;
+        if (squared <= 0.0f) {
+            scale = squared;
         } else {
-            root=__frsqrte(mag);
-            f32 half=0.5f*root;
-            root=half*(3.0f-mag*(root*root));
-            scale=root;
+            scale = Tu802F5040_invSqrtStep(squared);
         }
         e->direction.scale(scale);
         break;
