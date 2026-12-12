@@ -42,7 +42,7 @@ extern "C" void fn_802D79E8(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
 extern "C" void fn_8030C210(void* obj, void* v);
-extern "C" void fn_802C59B0(void* obj);
+extern "C" void fn_802C59B0(void* obj, const f32* offset = 0);
 extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AB10;
