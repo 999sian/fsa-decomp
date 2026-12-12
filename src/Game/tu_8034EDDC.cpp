@@ -817,15 +817,6 @@ extern "C" u8 fn_80235580(s32 i);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void fn_8023DEDC(s32,const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(s32);
-static inline u8 enemyTouchPlayer(u8* self, s32 player) {
-    u8 result = fn_80351020(self, player);
-    self[0x283 + player] = result;
-    return result;
-}
-static inline u16 enemyPlayerTile(const s32 player) {
-    int room = fn_8023DE58(player);
-    return fn_8022461C(fn_8023E724(player), room);
-}
 static inline f32 enemyDistance2(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
     f32 bx = b.x;
     f32 dx = a.x - bx;
