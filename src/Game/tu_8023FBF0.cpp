@@ -760,6 +760,8 @@ inline s32 linkRankCached(const char* p) {
     }
     return c + 1;
 }
+inline s32 linkIndex(const char* p) { return S32(p, 0x4); }
+inline s32 linkTarget(const char* p) { return S32(p, 0xd60); }
 inline s32 linkOrder(const char* p) {
     s32 order;
     if (S32(p, 0xd60) >= 0) {
