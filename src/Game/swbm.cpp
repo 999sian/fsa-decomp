@@ -304,18 +304,14 @@ extern "C" void fn_8017A68C(char* this_) {
 }
 #pragma opt_common_subs on
 extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
-    void* handle;
-    s32 id;
-    s32 sub;
-    s32 kind;
-    handle = *(void**)(this_ + 0x198);
+    void* handle = *(void**)(this_ + 0x198);
     u8* base = (u8*)fn_8020D58C();
-    id = p1;
-    if (fn_8020D6AC(base + base[1] * 0x784 + 4, p1, p2, handle, lbl_80466880) == 1) {
+    int roomLater = p1;
+    if (fn_8020D6AC(base + 4 + base[1] * 0x784, p1, p2, handle, lbl_80466880) == 1) {
         return 1;
     }
-    kind = (u16)fn_8022461C(p2, p1);
-    sub = (u16)fn_80226850(p2, p1);
+    s32 kind = fn_8022461C(p2, p1);
+    s32 sub = fn_80226850(p2, p1);
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
         *(s32*)(this_ + 0x238) = 0;
         *(u8*)(this_ + 0x234) = 1;
@@ -325,8 +321,12 @@ extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
         *(u8*)(this_ + 0x234) = 0;
         return 0;
     }
-    if (kind != 0x0 && kind != 0x4 && kind != 0x5 && kind != 0x6 && kind != 0x7 && kind != 0x2 && kind != 0x3 && kind != 0x50 && kind != 0xe && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f && kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c && kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
-        if ((u16)fn_80226850(p2, id) == 0x3a || (u16)fn_80226850(p2, id) == 0x3d) {
+    if (kind != 0x0 && kind != 0x4 && kind != 0x5 && kind != 0x6 && kind != 0x7 && kind != 0x2 && kind != 0x3 &&
+        kind != 0x50 && kind != 0xe && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 &&
+        kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f &&
+        kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c &&
+        kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
+        if (fn_80226850(p2, roomLater) == 0x3a || fn_80226850(p2, roomLater) == 0x3d) {
             *(u8*)(this_ + 0x234) = 0;
             return 0;
         }
@@ -356,7 +356,7 @@ extern "C" s32 fn_8017AAF8(char* this_, s32 p1, s32 p2) {
         }
     }
     if (*(u8*)(this_ + 0x234) == 1) {
-        *(s32*)(this_ + 0x238) = *(s32*)(this_ + 0x238) + 1;
+        (*(s32*)(this_ + 0x238))++;
         if (*(s32*)(this_ + 0x238) > 0xb) {
             *(s32*)(this_ + 0x238) = 0;
             *(u8*)(this_ + 0x234) = 0;
