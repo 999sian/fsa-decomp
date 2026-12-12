@@ -333,8 +333,9 @@ static inline void t84PickTarget(char* p) {
         s32 l[12];
         s32 n = 0;
         for (s32 i = 0; i < 3; i++) {
-            l[n++] = i * 4 + 1;
-            l[n++] = i * 4 + 2;
+            for (s32 j = 1; j < 3; j++) {
+                l[n++] = i * 4 + j;
+            }
         }
         if (n > 0) {
             *(u8*)(p + 0x334) = l[fn_801CD664(n)];
