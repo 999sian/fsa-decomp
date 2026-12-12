@@ -2221,7 +2221,7 @@ extern "C" void fn_803E9EE8(u8* p) {
 extern const f32 lbl_8054369C;
 extern const f32 lbl_805436E8;
 extern "C" void fn_803EA3F8(u8* p) {
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     u64* names;
     int j;
     int i;
