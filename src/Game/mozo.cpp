@@ -122,8 +122,8 @@ extern "C" void fn_80166EC4(u8* this_) {
     if (*(s32*)(this_ + 0x238) > 0) *(s32*)(this_ + 0x238) -= 1;
     if (*(s32*)(this_ + 0x23c) > 0) *(s32*)(this_ + 0x23c) -= 1;
     if (*(s32*)(this_ + 0x240) > 0) *(s32*)(this_ + 0x240) -= 1;
-    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x260), lbl_8053D804, lbl_8053D7FC);
-    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x264), lbl_8053D804, lbl_8053D7FC);
+    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x260), 0.5f, 1.0f);
+    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x264), 0.5f, 1.0f);
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     u8 r31 = 0;
     if (*(s32*)(this_ + 0x230) != 3) {
