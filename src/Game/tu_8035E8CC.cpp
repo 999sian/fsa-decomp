@@ -136,7 +136,10 @@ extern "C" void fn_8013CC50(void* this_, f32* pos, u16 id, s32 a, s32 b, s32 c, 
 extern const f32 lbl_805429C0;
 extern const f32 lbl_805429C4;
 extern const f32 lbl_805429C8;
-extern u16 lbl_80472820[];
+static const u16 lbl_80472820[] = {
+    0x38a, 0x38b, 0x38c, 0x38d, 0x38e, 0x38f, 0x390, 0x391, 0x392,
+    0x393, 0x394, 0x395, 0x2c,  0x2d,  0x2e,  0x2f,  0x30,
+};
 extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
