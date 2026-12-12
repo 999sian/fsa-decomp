@@ -1297,8 +1297,8 @@ extern "C" void fn_803E64A0(u8* p) {
             x = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.x;
             ((J2DPane*)*(void**)(p + 4))->search(*a)->move(x, *(f32*)(q + 0x110) + off);
             if (i == 0) {
-                x = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
-                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(x, *(f32*)(p + 0x1a0) + off);
+                y = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
+                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(y, *(f32*)(p + 0x1a0) + off);
             } else {
                 y = ((J2DPane*)*(void**)(p + 4))->search(*(u64*)(base + 0xea8))->getBounds()->i.y;
                 y = (*(f32*)(p + 0x1a0) + ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.y) - y;
