@@ -713,7 +713,7 @@ extern "C" void fn_803D87C0(u8* param_1) {
     fn_80458FF0(lbl_8053AF80, 0x1000005, 1, 0);
 }
 
-extern "C" char lbl_804B03D8[];
+extern "C" char __vt__11TotalScreen[];
 extern "C" char lbl_80529DEC[];
 extern "C" void* lbl_8053ADC0;
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
@@ -725,7 +725,7 @@ extern "C" u8* fn_803D8D74(u8* param_1, s16 param_2) {
     u8* obj;
 
     if (param_1 != 0) {
-        *(void**)param_1 = lbl_804B03D8;
+        *(void**)param_1 = __vt__11TotalScreen;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 8));
         obj = *(u8**)(param_1 + 0x4c);
         if (obj != 0) {
@@ -826,7 +826,7 @@ extern "C" u8* __ct__11TotalScreenFv(u8* p) {
     u8* n;
     JUTFont* font;
 
-    *(void**)p = lbl_804B03D8;
+    *(void**)p = __vt__11TotalScreen;
     ((JKRHeap*)*(void**)((u8*)lbl_80529DEC + 8))->getTotalFreeSize();
     lbl_8053ADC0 = p;
 
