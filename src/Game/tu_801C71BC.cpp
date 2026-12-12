@@ -606,6 +606,7 @@ extern "C" f32 lbl_8053EF00;
 static inline u8 tndrPickNeighbour(char* p) {
     u8 prev;
     u8 next;
+    s32 room;
     u8 c;
     u8 b;
     u8 a;
