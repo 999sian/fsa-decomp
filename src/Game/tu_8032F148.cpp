@@ -1448,6 +1448,31 @@ extern "C" s32 fn_801A4F5C(s32 h, void* p, void* q);
 extern "C" s32 fn_801A46FC(s32 h, void* p, void* q);
 extern float lbl_80541F28;
 
+static inline bool enemyIsFlame(char* actor) {
+    bool flame = false;
+    if (*(u32*)(actor + 0x1a0) == 'FLME') flame = true;
+    return flame;
+}
+
+// Hits the actor with a nearby flame; true when the hit was taken.
+static inline u8 enemyHitByFlame(char* p) {
+    u8 hit = 0;
+    s32 idx = fn_801F82CC(fn_801F856C(), p, *(u8*)(p + 0x195), lbl_80541F28);
+    if (idx >= 0 && idx != *(s32*)(p + 0x198)) {
+        char* flame = (char*)fn_801F666C(fn_801F856C(), idx);
+        if (flame == 0) return 0;
+        if (enemyIsFlame(flame)) {
+            JGeometry::TVec3<f32> v;
+            v.zero();
+            fn_801F3128(flame, &v.x);
+            v -= *(JGeometry::TVec3<f32>*)(flame + 0x3c);
+            hit = fn_801F37AC(p, *(u32*)(flame + 0x118), &v, 0, *(u32*)(flame + 0x168), *(u32*)(flame + 0x110));
+            if (hit) *(u8*)(flame + 0x164) = 1;
+        }
+    }
+    return hit;
+}
+
 extern "C" void fn_80332A60(char* this_) {
     extern unsigned char* lbl_8053AAF8;
     extern const f32 lbl_80541ED0;
