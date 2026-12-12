@@ -667,7 +667,7 @@ static inline void IntroUpdateBars(Menu_Intro* p) {
         f32 x = p->bars[i]->getBounds()->i.x;
         p->bars[i]->move(x, p->y3f0 - dy);
         if (p->total[i] > 9999) p->total[i] = 9999;
-        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
+        width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
         p->barPos[i].x = 256.0f * (p->barRoot->getBounds()->i.x + p->bars[i]->getBounds()->i.x + width / 2.0f) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
         p->barPos[i].y = 192.0f * (p->barRoot->getBounds()->i.y + p->bars[i]->getBounds()->f.y - 526.0f - 18.0f) / (f32)(s32)JUTVideo::getManager()->getEfbHeight();
         p->barPos[i].z = 0.0f;
