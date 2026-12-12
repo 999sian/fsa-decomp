@@ -1191,7 +1191,7 @@ static inline u32 countMaterialStages(const J3DMaterialFactory* self, int idx)
     return storedCount;
 }
 
-static inline u8 getMaterialTexGenNum(const J3DMaterialFactory* self, int idx)
+static inline u32 getMaterialTexGenNum(const J3DMaterialFactory* self, int idx)
 {
     J3DMaterialInitData* initData = &((J3DMaterialInitData*)self->mInitData)[self->mMatRemapTable[idx]];
     if (((u8*)initData)[3] != 0xff) {
