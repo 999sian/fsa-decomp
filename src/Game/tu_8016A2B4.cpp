@@ -178,11 +178,8 @@ extern "C" void fn_8016A3BC(JKRArchive* archive, const char* modelName, const ch
 }
 
 extern const f32 lbl_8053D954;
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_8016A7DC(void* self, void* obj, const Vec* offset, s32 idx, u8 flagA, u8 flagB, f32 scaleA, f32 scaleB) {
-    f32 one;
-    f32 z;
-    f32 zero;
     if (idx == 1) {
         u8* p = lbl_8053AAF8;
         bool bVar1;
@@ -196,49 +193,46 @@ extern "C" void fn_8016A7DC(void* self, void* obj, const Vec* offset, s32 idx, u
         }
     }
     u8* q = *(u8**)(lbl_8053AB10 + 0x24);
-    z = lbl_8053D950 * (f32)(idx << 10);
+    f32 z = 10.0f * (f32)(idx << 10);
     JGeometry::TVec3<f32> v;
     if (flagA) {
         f32 a = -*(f32*)(q + 0x10);
         f32 b = a * scaleA;
         v.x = (a - b) + (f32)((s32)(b * lbl_8053D954) << 9);
     } else {
-        v.x = lbl_8053D944;
+        v.x = 0.0f;
     }
     if (flagB) {
         f32 a = -*(f32*)(q + 0x20);
         f32 b = a * scaleA;
         v.y = (a - b) + (f32)((s32)(b * lbl_8053D954) << 9);
     } else {
-        v.y = lbl_8053D944;
+        v.y = 0.0f;
     }
-    v.y = v.y + z;
+    v.y += z;
     v.z = z;
     JMathInlineVEC::PSVECAdd(&v, offset, &v);
-    zero = lbl_8053D944;
-    one = lbl_8053D93C;
     Mtx m;
-    m[0][0] = one;
-    m[0][1] = zero;
-    m[0][2] = zero;
+    m[0][0] = 1.0f;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
     m[0][3] = v.x;
-    m[1][0] = zero;
-    m[1][1] = zero;
-    m[1][2] = one;
+    m[1][0] = 0.0f;
+    m[1][1] = 0.0f;
+    m[1][2] = 1.0f;
     m[1][3] = v.y;
-    m[2][0] = zero;
-    m[2][1] = one;
-    m[2][2] = zero;
+    m[2][0] = 0.0f;
+    m[2][1] = 1.0f;
+    m[2][2] = 0.0f;
     m[2][3] = v.z;
     *(f32*)((u8*)obj + 0x18) = scaleB;
-    *(f32*)((u8*)obj + 0x1c) = one;
+    *(f32*)((u8*)obj + 0x1c) = 1.0f;
     *(f32*)((u8*)obj + 0x20) = scaleB;
     PSMTXCopy(m, (MtxPtr)((u8*)obj + 0x24));
     ((ActorVObj8016B0B0*)obj)->v02();
     ((ActorVObj8016B0B0*)obj)->v01();
     ((ActorVObj8016B0B0*)obj)->v05();
 }
-#pragma opt_propagation reset
 extern "C" void fn_8016A9EC(u8* self) {
     if (self[0x1DD]) {
         Vec offset;
