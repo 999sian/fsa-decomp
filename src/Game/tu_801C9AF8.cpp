@@ -271,9 +271,45 @@ static inline JGeometry::TVec2<f32> tuProject(const JGeometry::TVec2<f32>& pos) 
     return JGeometry::TVec2<f32>(t.x, t.y);
 }
 
-// near-match (~96%): stack slot order and loop register allocation differ
 #pragma opt_propagation on
 #pragma opt_common_subs off
+// Shows the hit effect on every touched player in the mask; returns the players hit.
+static inline u8 tuHitPlayers(char* p, u8 mask) {
+    if (mask == 0) {
+        return 0;
+    }
+    JGeometry::TVec3f v;
+    JGeometry::TVec3f t;
+    JGeometry::TVec2<f32> out;
+    JGeometry::TVec2<f32> pos;
+    u8 res = fn_801F2740(p, -1);
+    if (res) {
+        fn_801F3128(p, &pos);
+        for (s32 i = 0; i < 4; i++) {
+            s32 bit = 1 << i;
+            if (res & bit) {
+                if (mask & bit) {
+                    if (fn_801F329C(p, i)) {
+                        v.x = pos.x;
+                        v.y = pos.y;
+                        v.z = lbl_8053EF20;
+                        fn_801CD0D0(&v, &t);
+                        out.x = t.x;
+                        out.y = t.y;
+                    } else {
+                        out.x = pos.x;
+                        out.y = pos.y;
+                    }
+                    fn_80238548(i, *(s32*)(p + 0x114), &out, 2);
+                } else {
+                    res &= ~bit;
+                }
+            }
+        }
+    }
+    return res;
+}
+
 extern "C" u8 fn_801CA274(char* this_) {
     char* p = this_;
     JGeometry::TVec3f v;
