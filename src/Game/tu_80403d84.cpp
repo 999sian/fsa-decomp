@@ -251,9 +251,11 @@ struct MenuPanes {
 };
 
 struct Slots208 {
-	u8 pad0[0x208];
-	u8* slot[16]; // 0x208, indexed by the s32 at 0x340
-};
+ 	u8 pad0[0x208];
+ 	u8* slot[16]; // 0x208, indexed by the s32 at 0x340
+ 	u8 pad248[0x3b8 - 0x248];
+ 	f32 f3b8; // 0x3b8
+ };
 struct T80403D84 {
 	u8 pad0[0x240];
 	Obj240* parts[12]; // 0x240
@@ -3628,17 +3630,16 @@ extern "C" void fn_80405FC0(u8* self) {
 }
 #pragma opt_propagation off
 extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
-    u8* tbl = (u8*)&lbl_8048C1F8;
+    Tbl8048C1F8* tbl = &lbl_8048C1F8;
     DrawRec rec;
     f32 pos[3];
     *(s16*)(self + 0x432) += 1;
     if (*(s16*)(self + 0x432) >= 6000) {
         *(s16*)(self + 0x432) = 0;
     }
-    PanePos411* coords = (PanePos411*)(tbl + 0x764);
     s32 index = *(s32*)(self + 0x348) + *(s32*)(self + 0x340) * 4;
-    f32 x = coords[index].x;
-    f32 y = coords[index].y;
+    f32 x = tbl->cursorTable()[index][0];
+    f32 y = tbl->cursorTable()[index][1];
     if (!(u8)enabled) y -= lbl_805438D8;
     u8* mode = *(u8**)((u8*)sManager__8JUTVideo + 4);
     pos[0] = x * (lbl_805438C4 / (f32)(s32)*(u16*)(mode + 4)) + *(f32*)(self + 0x3a0);
@@ -3654,13 +3655,12 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     ((u8*)&rec.w10)[3] = (s32)(lbl_805438DC * *(f32*)(self + 0x400));
     if (*(void**)(self + 0x308) == 0) {
         *(void**)(self + 0x308) = fn_8013CC50(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
-        u8 (*colors)[3] = (u8 (*)[3])(tbl + 0x988);
         s32 colorIndex = *(s32*)(self + 0x340);
         u8* emitter = *(u8**)(self + 0x308);
-        u8 red = colors[colorIndex][0];
-        u8 green = colors[colorIndex][1];
+        u8 red = tbl->colorTable()[colorIndex][0];
+        u8 green = tbl->colorTable()[colorIndex][1];
         emitter[0xbc] = red;
-        u8 blue = colors[colorIndex][2];
+        u8 blue = tbl->colorTable()[colorIndex][2];
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
     } else {
@@ -3671,9 +3671,8 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
-    s32* frames = (s32*)(tbl + 0x970);
-    s32 frame = *(s16*)(self + 0x432) % 6 + frames[style];
-    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)(tbl + 0xa34));
+    s32 frame = *(s16*)(self + 0x432) % 6 + tbl->styleTable()[style];
+    void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)tbl + 0xa34);
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
 #pragma opt_propagation reset
@@ -3812,7 +3811,7 @@ extern u8* lbl_8053AAF8;
 #pragma peephole on
 #pragma opt_propagation off
 extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
-	f32 pos[3];
+	JGeometry::TVec3<f32> pos;
 	f32 box[4];
 	DrawRec rec;
 
@@ -3824,33 +3823,34 @@ extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
 	box[3] = lbl_805438E4;
 	fn_8013B414(lbl_8053AB10, box, 1);
 	_GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
-	pos[0] = a * (lbl_805438E0 / (f32)(s32)mode->fbWidth);
-	pos[1] = b * (lbl_805438E4 / (f32)(s32)mode->efbHeight) - lbl_805438E8;
-	pos[2] = lbl_80543898;
+	pos.x = a * (lbl_805438E0 / (f32)(s32)mode->fbWidth);
+	pos.y = b * (lbl_805438E4 / (f32)(s32)mode->efbHeight) - lbl_805438E8;
+	pos.z = lbl_80543898;
 
 	GXSetTevDirect(GX_TEVSTAGE0);
 	GXSetTevDirect(GX_TEVSTAGE1);
 	GXSetTevDirect(GX_TEVSTAGE2);
 	GXSetTevDirect(GX_TEVSTAGE3);
 
+	JGeometry::TVec3<f32> vec(pos);
 	rec.b26 = 0;
+	vec.y += JMath::sincosTable_.mTable[((u32)(timer % 128) & 31) << 6].first;
 	rec.ids[2] = 2;
-	JGeometry::TVec3<f32> vec(pos[0], pos[1] + JMath::sincosTable_.mTable[((u32)(timer % 128) & 31) << 6].first, pos[2]);
 	void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &vec.x, res, 0xc6, &rec, lbl_805438BC, lbl_805438BC);
 
-	pos[0] -= lbl_805438EC;
-	pos[1] += lbl_805438F0;
+	pos.x -= lbl_805438EC;
+	pos.y += lbl_805438F0;
 	rec.ids[2] = 3;
 	const s32 id = lbl_8048CB58[frame] + 0xc0;
 	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, &rec, lbl_805438BC, lbl_805438BC);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos.x, res, id, &rec, lbl_805438BC, lbl_805438BC);
 
-	pos[0] += lbl_805438F4;
+	pos.x += lbl_805438F4;
 	rec.ids[2] = 4;
 	const s32 id2 = lbl_8048CB58[frame] + 0xc3;
 	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id2, &rec, lbl_805438BC, lbl_805438BC);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos.x, res, id2, &rec, lbl_805438BC, lbl_805438BC);
 }
 #pragma opt_propagation on
 extern "C" void fn_8040245C(void*,s32,s32,u8,s32);
