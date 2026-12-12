@@ -136,7 +136,7 @@ extern const f32 lbl_805429C0;
 extern const f32 lbl_805429C4;
 extern const f32 lbl_805429C8;
 extern u16 lbl_80472820[];
-extern "C" void fn_8035EC98(void* this_) {
+extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
         s32 i;
