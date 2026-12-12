@@ -222,18 +222,16 @@ static inline void PutTile(u32 room, s32 tile, u16 value) {
 
 // Puts a 4x4 block of tiles with its top left corner at `tile`.
 static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
-    const u16* row = values;
-    s32 rowTile = tile;
     for (s32 i = 0; i < 4; i++) {
-        const u16* value = row;
-        s32 column = rowTile;
+        s32 column = tile;
+        const u16* value = values;
         for (s32 j = 0; j < 4; j++) {
             PutTile(room, column, *value);
             column = NextTileColumn(column);
             value++;
         }
-        rowTile = NextTileRow(rowTile);
-        row += 4;
+        tile = NextTileRow(tile);
+        values += 4;
     }
 }
 
