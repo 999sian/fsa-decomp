@@ -842,6 +842,13 @@ extern "C" void fn_8037AE00(s32);
 extern "C" s32 fn_80458F9C(s32 mgr, s32 handle);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 
+static inline void startDmtwBgm(char* p, s32 time) {
+    if (*(u32*)(lbl_8053AF80 + 0x58) - 0x1000000 != 0x1c) {
+        fn_80458F9C(lbl_8053AF80, time);
+    }
+    *(s32*)(p + 0x258) = time;
+}
+
 static inline void clearDmtwEffects(char* p) {
     *(u8*)(p + 0x404) = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -867,11 +874,11 @@ static inline void initDmtwCamera(f32 x, f32 lo, f32 hi) {
 }
 
 extern "C" void fn_8012C914(char* this_) {
-    f32 hi;
-    f32 lo;
     f32 x;
-    f32 y;
     f32 r;
+    f32 y;
+    f32 lo;
+    f32 hi;
     u8* obj;
 
     fn_8037AE00(lbl_8053AD70);
@@ -888,10 +895,11 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x400) = 0.0f;
     *(f32*)(this_ + 0x3fc) = 0.0f;
     for (s32 i = 0; i < 6; i++) {
-        s16 ang = lbl_804650D4[i];
+        f32 sn = JMASSin(lbl_804650D4[i]);
+        f32 cs = JMASCos(lbl_804650D4[i]);
+        JGeometry::TVec3f& slot = *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12);
         s32 kind = lbl_804650B0[i];
-        *(JGeometry::TVec3f*)(this_ + 0x25c + i * 12) = *(JGeometry::TVec3f*)(this_ + 0xc)
-            + JGeometry::TVec3f(55.0f * JMASCos(ang), 35.0f * JMASSin(ang), 0.0f);
+        slot = *(JGeometry::TVec3f*)(this_ + 0xc) + JGeometry::TVec3f(55.0f * cs, 35.0f * sn, 0.0f);
         *(s32*)(this_ + 0x2a4 + i * 4) = kind;
     }
     *(s32*)(this_ + 0x2bc) = 0;
