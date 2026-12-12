@@ -437,9 +437,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     this_->mPlayerPos[i].x = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
                     this_->mPlayerPos[i].y = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
                     this_->mPlayerPos[i].z = 0.0f;
+                    u8 ready;
                     u8 slot = i;
                     fn_802382D0(this_->mPlayer[i], 0);
-                    u8 ready = 0;
+                    ready = 0;
                     for (i = 0; i < 4; i++) {
                         if (fn_802300EC(i) == 1) {
                             ready++;
