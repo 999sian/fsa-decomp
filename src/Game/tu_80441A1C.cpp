@@ -58,15 +58,16 @@ extern "C" u8 lbl_8050DB0C[];
 
 // Jumps to the closing animation: no pane starts further out than it can fade.
 static inline void startLeave(Menu80441A1C* menu) {
-    PaneState* alphaPane = menu->alphaPane;
-    if (alphaPane->alphaFrame > sAnimParams.fadeFrames) {
-        alphaPane->alphaFrame = sAnimParams.fadeFrames;
-    }
-    PaneState* movePane = menu->movePane;
-    if (movePane->alphaFrame > sAnimParams.leaveFrames + sAnimParams.fadeFrames) {
-        movePane->alphaFrame = sAnimParams.leaveFrames + sAnimParams.fadeFrames;
+    capPaneFrameTo(menu->alphaPane, sAnimParams.fadeFrames);
+    if (getPaneFrame(menu->movePane) > sAnimParams.leaveFrames + sAnimParams.fadeFrames) {
+        setPaneFrame(menu->movePane, sAnimParams.leaveFrames + sAnimParams.fadeFrames);
     }
     menu->state = 0xb;
+}
+// Frame at which the move pane has finished sliding in.
+static inline s32 getSlideEnd() {
+    s32 end = sAnimParams.appearFrames + sAnimParams.slideFrames;
+    return end + 2;
 }
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AD30;
