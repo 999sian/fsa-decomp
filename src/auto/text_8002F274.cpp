@@ -245,7 +245,6 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     }
     return bank;
 }
-#pragma opt_lifetimes off
 extern "C" void* fn_8002FB90(const void* data, JKRHeap* heap) {
     if (heap == 0) {
         heap = JASDram;
