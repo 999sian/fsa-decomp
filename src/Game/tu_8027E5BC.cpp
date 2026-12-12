@@ -349,6 +349,45 @@ void fn_8027EE84(char* p) {
     U8(p, 0x3f9) = (u32)U8(p, 0x3f8) >> 1;
 }
 
+// Whether the player stayed in place since the last frame (pos == oldPos).
+static inline bool playerPositionSettled(char* p) {
+    bool inZ;
+    bool inX;
+    bool inY;
+    inZ = false;
+    inY = inZ;
+    inX = inZ;
+    f32 d;
+    f32 eps;
+    f32 machineEps = *(f32*)__float_epsilon;
+    eps = lbl_8054035C * machineEps;
+    d = F32(p, 0x8) - F32(p, 0x14);
+    if (-eps <= d && d <= eps) {
+        inX = true;
+    }
+    if (inX) {
+        inX = false;
+        d = F32(p, 0xc) - F32(p, 0x18);
+        if (-eps <= d && d <= eps) {
+            inX = true;
+        }
+        if (inX) {
+            inY = true;
+        }
+    }
+    if (inY) {
+        inY = false;
+        d = F32(p, 0x10) - F32(p, 0x1c);
+        if (-eps <= d && d <= eps) {
+            inY = true;
+        }
+        if (inY) {
+            inZ = true;
+        }
+    }
+    return inZ;
+}
+
 #pragma opt_propagation off
 void fn_8027EEB4(char* p) {
     bool inX, inY;
@@ -1496,13 +1535,14 @@ else if(F32(p,0x348)<-10.0f) F32(p,0x348)=-10.0f;
 } else {
 f32 y;
 f32 z;
+struct { f32 ny; } v;
 f32 limit;
 y=F32(p,0x34c);
 z=F32(p,0x348);
-y=-y;
+v.ny=-y;
 z=-z;
 limit=7.0f;
-F32(p,0x348)=y;
+F32(p,0x348)=v.ny;
 F32(p,0x34c)=z;
 if(F32(p,0x34c)<limit) F32(p,0x34c)=limit;
 else if(F32(p,0x34c)>lbl_80540354) F32(p,0x34c)=lbl_80540354;
