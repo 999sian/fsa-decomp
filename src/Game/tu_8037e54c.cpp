@@ -30,7 +30,7 @@ extern u8 lbl_8050EC80[];
 #include "JSystem/JUtility/TColor.h"
 #include "JSystem/JUtility/JUTVideo.h"
 extern "C" u32 fn_80383EB0(s32 p, s32 q);
-typedef s32 MsgSlot;
+typedef int MsgSlot;
 typedef const JGeometry::TVec3<f32> MsgPos;
 extern "C" u8 fn_80389F78(s32 unused, MsgSlot p, s32 unused2, u32 id, MsgPos* pos, u16 flags);
 extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags);
