@@ -49,7 +49,7 @@ switch (step) {
 case 0: x=*(f32*)(q+0x2b0); y=*(f32*)(q+0x2b4); break;
 case 16: x=*(f32*)(q+0x2b8); y=*(f32*)(q+0x2bc); break;
 default: {
- f32 t, x2, x3, x0, x1;
+ f32 t, x2, x0, x3, x1;
  f32 y0,y1,y2,y3;
  if (seg==0) { x0=*(f32*)(p+0x2b0); y0=*(f32*)(p+0x2b4); }
  else { x0=*(f32*)(q+0x2a8); y0=*(f32*)(q+0x2ac); }
