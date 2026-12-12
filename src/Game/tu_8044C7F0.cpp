@@ -782,6 +782,42 @@ extern "C" void* fn_8044F664(void) {
     return (void*)9;
 }
 
+// Highlights the selected one of the menu's three lines.
+static inline void MenuSelectLine8044(u8* self) {
+    for (int i = 0; i < 3; i++) {
+        if (i == *(s16*)(self + 0xf8)) {
+            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sMenuPictureTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x154), *(JUtility::TColor*)(self + 0x15c));
+            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x144), *(JUtility::TColor*)(self + 0x14c));
+            ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]), *(J2DWindow::TContentsColor*)(self + 0x164));
+            (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(255);
+        } else {
+            ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sMenuPictureTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x158), *(JUtility::TColor*)(self + 0x160));
+            ((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]))->setBlackWhite(*(JUtility::TColor*)(self + 0x148), *(JUtility::TColor*)(self + 0x150));
+            ((void (*)(J2DWindow*, J2DWindow::TContentsColor))fn_80453884)((J2DWindow*)(*(J2DPane**)(self + 4))->search(sMenuWindowTags[i]), *(J2DWindow::TContentsColor*)(self + 0x174));
+            (*(J2DPane**)(self + 4))->search(sMenuWindowTags[i])->setAlpha(200);
+        }
+    }
+}
+
+// Starts the movements of the menu's fifteen parts over.
+static inline void MenuResetMoves8044(u8* self) {
+    *(s16*)(*(u8**)(self + 0xc) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x10) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x14) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x18) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x1c) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x20) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x24) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x28) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x2c) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x30) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x34) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x38) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x3c) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x40) + 0x22) = 0;
+    *(s16*)(*(u8**)(self + 0x44) + 0x22) = 0;
+}
+
 extern "C" u32 fn_8044F680(u8* self)
 {
     MenuTables8044* data;
