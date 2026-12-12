@@ -322,21 +322,20 @@ struct MenuRowNames {
 	u64 name8;
 };
 #pragma opt_common_subs on
-extern "C" void fn_80404648(void* self) {
-#define menu ((MenuPanes*)self)
-	if (menu->buttons & 0x10) {
-		menu->cells[0]->frame20 = 0;
-		menu->cells[0]->frame22 = 0;
-		menu->cells[0]->frame24 = 0;
-		menu->cells[0]->frame26 = 0;
-		menu->cells[1]->frame20 = 0;
-		menu->cells[1]->frame22 = 0;
-		menu->cells[1]->frame24 = 0;
-		menu->cells[1]->frame26 = 0;
-		menu->cells[2]->frame20 = 0;
-		menu->cells[2]->frame22 = 0;
-		menu->cells[2]->frame24 = 0;
-		menu->cells[2]->frame26 = 0;
+extern "C" void fn_80404648(MenuPanes* self) {
+	if (self->buttons & 0x10) {
+		self->cells[0]->frame20 = 0;
+		self->cells[0]->frame22 = 0;
+		self->cells[0]->frame24 = 0;
+		self->cells[0]->frame26 = 0;
+		self->cells[1]->frame20 = 0;
+		self->cells[1]->frame22 = 0;
+		self->cells[1]->frame24 = 0;
+		self->cells[1]->frame26 = 0;
+		self->cells[2]->frame20 = 0;
+		self->cells[2]->frame22 = 0;
+		self->cells[2]->frame24 = 0;
+		self->cells[2]->frame26 = 0;
 		u8* p = (u8*)self;
 		for (int i = 0; i < 18; i++, p += 4) {
 			(*(PaneRef**)(p + 0xd4))->frame20 = 0;
@@ -344,44 +343,44 @@ extern "C" void fn_80404648(void* self) {
 			(*(PaneRef**)(p + 0xd4))->frame24 = 0;
 			(*(PaneRef**)(p + 0xd4))->frame26 = 0;
 		}
-		menu->footer[0]->frame22 = 0;
-		menu->footer[1]->frame22 = 0;
-		menu->footer[2]->frame22 = 0;
-		menu->footer[3]->frame22 = 0;
-		menu->footer[4]->frame22 = 0;
-		menu->footer[5]->frame22 = 0;
-		menu->transitionTimer = 0;
+		self->footer[0]->frame22 = 0;
+		self->footer[1]->frame22 = 0;
+		self->footer[2]->frame22 = 0;
+		self->footer[3]->frame22 = 0;
+		self->footer[4]->frame22 = 0;
+		self->footer[5]->frame22 = 0;
+		self->transitionTimer = 0;
 
-		if (menu->selection <= 7) {
-			for (int i = menu->selection * 4; i < menu->selection * 4 + 4; i++) {
-				menu->names[i]->frame26 = 0;
-				menu->names[i]->pane->setAlpha(0);
-				fn_804023D0(menu->names[i], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[i].name8), menu->nameAlpha);
+		if (self->selection <= 7) {
+			for (int i = self->selection * 4; i < self->selection * 4 + 4; i++) {
+				self->names[i]->frame26 = 0;
+				self->names[i]->pane->setAlpha(0);
+				fn_804023D0(self->names[i], self->screen->search(((MenuRowNames*)lbl_8048C2F8)[i].name8), self->nameAlpha);
 			}
-			for (int i = menu->selection * 3; i < menu->selection * 3 + 3; i++) {
-				menu->icons[i]->frame26 = 0;
-				menu->icons[i]->pane->setAlpha(0);
+			for (int i = self->selection * 3; i < self->selection * 3 + 3; i++) {
+				self->icons[i]->frame26 = 0;
+				self->icons[i]->pane->setAlpha(0);
 			}
+			MenuPanes* menu = self;
 			menu->frames[menu->selection]->frame26 = 0;
 			menu->frames[menu->selection]->pane->setAlpha(0);
 		}
 
 		for (int i = 0; i < 8; i++) {
-			fn_80402E08(menu->rows[i][0], lbl_805438C0, lbl_80543898);
-			menu->rows[i][0]->frame20 = 0;
+			fn_80402E08(self->rows[i][0], lbl_805438C0, lbl_80543898);
+			self->rows[i][0]->frame20 = 0;
 			for (int j = 0; j < 3; j++) {
-				menu->rows[i][j]->pane->setAlpha(0);
-				menu->rows[i][j]->frame26 = 0;
+				self->rows[i][j]->pane->setAlpha(0);
+				self->rows[i][j]->frame26 = 0;
 			}
 		}
 
-		menu->screen->search(0x004E646174613130ULL)->hide();
-		menu->state = 0x13;
+		self->screen->search(0x004E646174613130ULL)->hide();
+		self->state = 0x13;
 	} else {
-		menu->f668 = 4;
+		self->f668 = 4;
 		fn_80458880(lbl_8053AF80, 0xb, -1);
 	}
-#undef menu
 }
 #pragma opt_common_subs on
 extern "C" void fn_804049DC(void* self) {
