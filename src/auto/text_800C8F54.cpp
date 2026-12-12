@@ -365,9 +365,6 @@ struct J3DCurrentMtx : public J3DCurrentMtxInfo {
         mMtxIdxRegA = (mtx0 << 6) | (mtx1 << 12) | (mtx2 << 18) | (mtx3 << 24);
         mMtxIdxRegB = mtx4 | (mtx5 << 6) | (mtx6 << 12) | (mtx7 << 18);
     }
-
-    u32 mMtxIdxRegA; // _00
-    u32 mMtxIdxRegB; // _04
 };
 
 class J3DMaterial {
