@@ -842,12 +842,14 @@ struct PlayerLink {
         return ((u32)mLinked >> 31) ^ 1;
     }
 };
-inline s32 countSharingCached(const char* p, s32& linked) {
+inline s32 countSharingCached(const char* p) {
+    s32 linked;
     s32 me;
     s32 i;
     s32 c;
     c = 0;
-    me = S32(p, 4);
+    linked = S32(p, 4);
+    me = linked;
     for (i = 0; i < 4; i++) {
         if (i == me) c++;
         else if (fn_8022F514(i)) {
@@ -863,9 +865,8 @@ inline s32 countSharingCached(const char* p, s32& linked) {
     return c;
 }
 inline s32 getModeCached(const char* p) {
-    s32 linked;
-    if (countSharingCached(p, linked) <= 1) return 5;
-    linked = S32(p, 0xd60);
+    if (countSharingCached(p) <= 1) return 5;
+    s32 linked = S32(p, 0xd60);
     if (linked >= 0) return fn_8022CAF8(linked);
     return S32(p, 0x120c);
 }
