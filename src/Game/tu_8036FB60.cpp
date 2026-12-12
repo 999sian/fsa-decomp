@@ -137,9 +137,8 @@ extern "C" void fn_8036FB60(char* self) {
  }
 }
 
-extern "C" void fn_8036FDAC(void* self_)
+extern "C" void fn_8036FDAC(char* self)
 {
-	char* self = (char*)self_;
 	*(s32*)(self + 0x238) = 0x50;
 	if (!lbl_8053AD63) {
 		((JGeometry::TVec3<f32>*)lbl_8050C8D0)[0] = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
