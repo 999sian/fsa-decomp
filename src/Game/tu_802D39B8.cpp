@@ -2251,28 +2251,32 @@ extern "C" u8 fn_802DA000(char*) {
 #pragma opt_lifetimes off
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
-    int k;
-    int j;
     for (int i = 0; i < 10; i++) {
-        for (j = 0; j < 10; j++) {
-            for (k = 0; k < 8; k++) {
+        for (int j = 0; j < 10; j++) {
+            for (int k = 0; k < 8; k++) {
                 roomArrays()->flags1048[i][j][k] = 0;
             }
         }
     }
     for (int i = 0; i < 8; i++) {
-        for (j = 0; j < 64; j++) {
+        for (int j = 0; j < 64; j++) {
             roomArrays()->values2948[i][j] = 0;
         }
     }
     for (int i = 0; i < 4; i++) {
-        for (j = 0; j < 128; j++) {
+        for (int j = 0; j < 128; j++) {
             roomArrays()->flags2D48[i][j] = 0;
         }
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            clearRoomState(i, j);
+            for (int k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
+            }
+            for (int k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
+            }
         }
     }
 }
