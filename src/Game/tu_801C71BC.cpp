@@ -837,11 +837,25 @@ static inline void getSlotNeighbours(char* this_, u8* prev, u8* cur, u8* next) {
 }
 
 static inline u8 tndrCheckTurnBack(char* this_) {
+    u32 c;
     u8 done = 0;
+    u32 b;
+    u32 a;
     u8 prev;
     u8 cur;
     u8 next;
-    getSlotNeighbours(this_, &prev, &cur, &next);
+    a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
+    b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    u8* s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
+    if (a < s[2]) s[3] = a;
+    fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
+    c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
+    s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
+    if ((u8)(s8)a < s[2]) s[3] = a;
+    if (&prev != 0) prev = c;
+    if (&cur != 0) cur = a;
+    if (&next != 0) next = b;
     if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, prev) ||
         fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, next)) {
         *(s32*)(this_ + 0x2a8) = 0;
