@@ -116,14 +116,27 @@ extern "C" void fn_8011DA20(u8* this_) {
     v06__5ActorFv(this_);
     DrawRec a;
     DrawRec b;
-    f32 m[12];
+    f32 m[3][4];
     JGeometry::TVec3<f32> pos;
-    JGeometry::TVec3<f32>& v = *(JGeometry::TVec3<f32>*)(this_ + 0x54);
-    if (!(v.squared() <= lbl_8053C8C4 * (*(f32*)__float_epsilon))) {
-        icwlScaleMatrix(m, v);
+    if (!(((JGeometry::TVec3<f32>*)(this_ + 0x54))->squared() <= lbl_8053C8C4 * (*(f32*)__float_epsilon))) {
+        m[0][3] = lbl_8053C8B8;
+        m[1][3] = lbl_8053C8B8;
+        m[2][3] = lbl_8053C8B8;
+        f32 sy = *(f32*)(this_ + 0x58);
+        f32 sx = *(f32*)(this_ + 0x54);
+        f32 sz = *(f32*)(this_ + 0x5c);
+        m[0][0] = sx;
+        m[0][1] = lbl_8053C8B8;
+        m[0][2] = lbl_8053C8B8;
+        m[1][0] = lbl_8053C8B8;
+        m[1][1] = sy;
+        m[1][2] = lbl_8053C8B8;
+        m[2][0] = lbl_8053C8B8;
+        m[2][1] = lbl_8053C8B8;
+        m[2][2] = sz;
         a.w18 = m;
     }
-    if ((*(s32*)(this_ + 0x230) == 0 && v.x >= lbl_8053C8C8) || (*(s32*)(this_ + 0x230) == 1 && v.x >= lbl_8053C8CC)) {
+    if ((*(s32*)(this_ + 0x230) == 0 && *(f32*)(this_ + 0x54) >= lbl_8053C8C8) || (*(s32*)(this_ + 0x230) == 1 && *(f32*)(this_ + 0x54) >= lbl_8053C8CC)) {
             JGeometry::TVec3<f32>* drawPos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
             pos = *drawPos;
             switch (*(s32*)(this_ + 0x23c)) {
