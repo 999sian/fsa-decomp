@@ -408,6 +408,13 @@ static inline void setKeyedAt(u8* p, s32 recvOff, s32 tgtOff, u8* keys, s32 n, s
     }
 }
 
+static inline void bindPanes(u8* p, s32 recvOff, s32 tgtOff, s32 idx, const u64* names, s32 n, s32 flagOff) {
+    for (s32 i = 0; i < n; i++) {
+        void* pane = ((J2DPane*)*(void**)(p + recvOff))->search(names[i]);
+        fn_804023D0(*(void**)(p + idx * 4 + tgtOff), pane, p[i + flagOff]);
+    }
+}
+
 static inline void setPanes(u8* p, s32 recvOff, u8* q, s32 tgtOff, const u64* names, s32 n, s32 flagOff) {
     s32 i;
     const u64* name;
@@ -2712,16 +2719,19 @@ extern "C" void fn_803C5190(u8* p) {
     s16 a = *(s16*)(tbl + 0x21c);
     s16 b = *(s16*)(tbl + 0x21e);
     int d = *(s16*)(tbl + 0x222);
-    s16 c = *(s16*)(tbl + 0x220);
-    s16 e = *(s16*)(tbl + 0x224);
-    s32 off;
-    s32 sum = a + b;
+    int c = *(s16*)(tbl + 0x220);
+    int e = *(s16*)(tbl + 0x224);
+    s32 sum;
     s32 lim = c + d + e;
     s16 f = *(s16*)(tbl + 0x226);
-    s16 g = *(s16*)(tbl + 0x228);
+    int g = *(s16*)(tbl + 0x228);
+    const u64* names;
     u8* q;
     int row;
+    int i;
+    const u64* name;
     int j;
+    sum = a + b;
 
     if (f < sum) {
         f = sum;
@@ -2732,12 +2742,11 @@ extern "C" void fn_803C5190(u8* p) {
 
     *(s16*)(p + 0xd8) += 1;
     if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= sum) {
-        int i;
         if ((p[0x115] & ((1 << *(u32*)(p + 0xa4)) & 0xff)) != 0) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + 0x20), b, ((u8*)*(void**)(p + 0x20))[0x28], 0);
-            const u64* names = sMessageBoxNames;
-            const u64* name = names;
+            names = sMessageBoxNames;
+            name = names;
             for (i = 0; i < 9; i++, name++) {
                 fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*name), p[0x196 + i]);
             }
@@ -2757,17 +2766,11 @@ extern "C" void fn_803C5190(u8* p) {
             fn_80402628(*(void**)(p + 0x18), b, ((u8*)*(void**)(p + 0x18))[0x28], 0);
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + 0x1c), b, ((u8*)*(void**)(p + 0x1c))[0x28], 0);
-            {
-                const u64* name;
-                for (i = 0, name = sPanelNames; i < 81; i++, name++) {
-                    fn_804023D0(*(void**)(p + 0x14), (*(J2DPane**)(p + 4))->search(*name), p[0x132 + i]);
-                }
+            for (i = 0, name = sPanelNames; i < 81; i++, name++) {
+                fn_804023D0(*(void**)(p + 0x14), (*(J2DPane**)(p + 4))->search(*name), p[0x132 + i]);
             }
-            {
-                const u64* name;
-                for (i = 0, name = sPanelFrontNames; i < 19; i++, name++) {
-                    fn_804023D0(*(void**)(p + 0x14), (*(J2DPane**)(p + 8))->search(*name), p[0x183 + i]);
-                }
+            for (i = 0, name = sPanelFrontNames; i < 19; i++, name++) {
+                fn_804023D0(*(void**)(p + 0x14), (*(J2DPane**)(p + 8))->search(*name), p[0x183 + i]);
             }
         }
         if (*(s16*)(p + 0xd8) == sum) {
@@ -2785,36 +2788,36 @@ extern "C" void fn_803C5190(u8* p) {
     }
 
     q = p;
-    for (row = 0, off = 0; row < 2; row++, off += e, q += 4) {
-        if (*(s16*)(p + 0xd8) > c + off) {
+    for (row = 0, sum = 0; row < 2; row++, sum += e, q += 4) {
+        if (*(s16*)(p + 0xd8) > sum + c) {
             fn_80402940(*(void**)(q + 0x24), d, lbl_80543458, lbl_8054349C, 0);
             fn_80402628(*(void**)(q + 0x24), d, ((u8*)*(void**)(q + 0x24))[0x28], 0);
             switch (row) {
             case 0: {
-                const u64* name;
-                for (j = 0, name = sStartButtonNames; j < 4; j++, name++) {
-                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*name), p[0x19f + j]);
+                const u64* key;
+                for (j = 0, key = sStartButtonNames; j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
             }
             case 1: {
-                const u64* name;
-                for (j = 0, name = sCopyButtonNames; j < 4; j++, name++) {
-                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*name), p[0x19f + j]);
+                const u64* key;
+                for (j = 0, key = sCopyButtonNames; j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
             }
             case 2: {
-                const u64* name;
-                for (j = 0, name = sDeleteButtonNames; j < 4; j++, name++) {
-                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*name), p[0x19f + j]);
+                const u64* key;
+                for (j = 0, key = sDeleteButtonNames; j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
             }
             case 3: {
-                const u64* name;
-                for (j = 0, name = sBackButtonNames; j < 4; j++, name++) {
-                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*name), p[0x19f + j]);
+                const u64* key;
+                for (j = 0, key = sBackButtonNames; j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(q + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
             }
@@ -2825,9 +2828,9 @@ extern "C" void fn_803C5190(u8* p) {
     if (*(s16*)(p + 0xd8) > f) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), g, 0, lbl_80543498, lbl_80543458);
         fn_80402628(*(void**)(p + 0x20), g, 0, ((u8*)*(void**)(p + 0x20))[0x28]);
-        const u64* name;
-        for (j = 0, name = sMessageBoxNames; j < 9; j++, name++) {
-            fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*name), p[0x196 + j]);
+        const u64* key;
+        for (j = 0, key = sMessageBoxNames; j < 9; j++, key++) {
+            fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*key), p[0x196 + j]);
         }
     }
 
@@ -3800,7 +3803,7 @@ extern "C" void fn_803C9338(u8* p) {
 #pragma opt_propagation reset
 
 extern "C" f32 lbl_80543478;
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 extern "C" void fn_803C9898(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x1d0);
@@ -3816,9 +3819,7 @@ extern "C" void fn_803C9898(u8* p) {
     if (mx < sum) {
         mx = sum;
     }
-    if (tot < mx + g) {
-        tot = mx + g;
-    }
+    tu803C_max(&tot, mx + g);
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= sum) {
         if ((p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) != 0) {
@@ -3859,9 +3860,8 @@ extern "C" void fn_803C9898(u8* p) {
     }
     u8* q = p;
     s32 row;
-    s32 off;
-    for (row = 0, off = 0; row < 2; row++, off += e, q += 4) {
-        if (*(s16*)(p + 0xd8) > c + off) {
+    for (row = 0; row < 2; row++, q += 4) {
+        if (*(s16*)(p + 0xd8) > c + row * e) {
             fn_80402940(*(void**)(q + 0x24), d, lbl_80543458, lbl_8054349C, 0);
             fn_80402628(*(void**)(q + 0x24), d, *(u8*)(*(u8**)(q + 0x24) + 0x28), 0);
             switch (row) {
