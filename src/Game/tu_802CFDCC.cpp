@@ -116,7 +116,6 @@ static inline void drawShadowCF(s32 room, const JGeometry::TVec3f& pos, f32 size
     fn_80158B5C(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
 static inline void drawSobCF(s32 room, const JGeometry::TVec3f& pos, s32 spriteId, SobDrawParams* drawParams) {
-    spriteId += 0x175;
     if (room < 8) {
         u32 sobRes = lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046E040);
         fn_802F86CC(lbl_8053AB10->mSobRenderer, (Vec*)&pos, sobRes, spriteId, lbl_80540E80, lbl_80540E80, drawParams);
