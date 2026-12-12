@@ -876,10 +876,8 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
                 if (lbl_8052AAD0.audioExist) {
                     if (lbl_8052AAD0.mF0 - lbl_8052AAD0.mF4 <= 1) {
                         textureSet = (THPTextureSet*)fn_8042E2C4(0);
-                        s32 count = lbl_8052AAD0.mF0;
-                        s32 remaining = lbl_8052AAD0.mD8;
-                        lbl_8052AAD0.mF0 = count + 1;
-                        lbl_8052AAD0.mD8 = remaining - 1;
+                        lbl_8052AAD0.mD8--;
+                        lbl_8052AAD0.mF0++;
                     } else {
                         lbl_8052AAD0.internalState = 2;
                     }
@@ -897,10 +895,8 @@ extern "C" void fn_80428CBC(u32 retraceCount) {
                 if (lbl_8052AAD0.audioExist) {
                     if (lbl_8052AAD0.mF0 - lbl_8052AAD0.mF4 <= 1) {
                         textureSet = (THPTextureSet*)fn_8042E2C4(0);
-                        s32 count = lbl_8052AAD0.mF0;
-                        s32 remaining = lbl_8052AAD0.mD8;
-                        lbl_8052AAD0.mF0 = count + 1;
-                        lbl_8052AAD0.mD8 = remaining - 1;
+                        lbl_8052AAD0.mD8--;
+                        lbl_8052AAD0.mF0++;
                     }
                 } else {
                     textureSet = (THPTextureSet*)fn_8042E2C4(0);
