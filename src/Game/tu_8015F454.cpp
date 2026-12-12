@@ -170,6 +170,16 @@ struct ScreenEffects {
     JUTTexture* lightTexture;
     JUTTexture* maskTexture;
 };
+// Draw the black bars at the top and bottom of the screen.
+static inline void drawLetterbox(f32 rate) {
+    f32 sq = rate * rate;
+    JUtility::TColor col(0, 0, 0, (u8)(255.0f * sq));
+    fn_8013B460(lbl_8053AB10);
+    f32 bh = 48.0f * sq;
+    J2DFillBox(0.0f, 0.0f, (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), bh, col);
+    J2DFillBox(0.0f, (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6) - bh,
+        (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6), col);
+}
 extern "C" void fn_8015F9C0(u8* p) {
     JGeometry::TVec3f out0, out1, outA, outB;
     JGeometry::TBox2f box0, uv0, boxCase1, uvCase1;
