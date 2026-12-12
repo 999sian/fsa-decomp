@@ -1206,31 +1206,29 @@ extern "C" void fn_803F4120(void* param_1) {
 }
 #pragma opt_common_subs reset
 extern "C" void fn_803F5410(u8* p) {
-    int state = *(s32*)(p + 0x1c4);
+    s32 state = *(s32*)(p + 0x1c4);
     u8* base = (u8*)lbl_80478A60;
     u8* q;
-    f32 cursorX;
-    f32 baseY;
-    f32 f28;
-    f32 f29;
-    f32 f27;
-    f32 f31;
-    f32 f30;
-    f32 f3;
+    f32 paneX;
+    f32 pos;
+    f32 offset;
+    f32 nameAlpha;
+    f32 cursorAlpha;
+    f32 rate;
     if (state != 2) {
         if (*(s32*)(p + 0x1d0) < 0x1e) {
-            f3 = MenuSquare803F(*(s32*)(p + 0x1d0)) / lbl_8054377C;
+            rate = MenuSquare803F(*(s32*)(p + 0x1d0)) / lbl_8054377C;
         } else {
-            f3 = lbl_80543730 - MenuSquare803F(*(s32*)(p + 0x1d0) - 0x1e) / lbl_8054377C;
+            rate = lbl_80543730 - MenuSquare803F(*(s32*)(p + 0x1d0) - 0x1e) / lbl_8054377C;
         }
-        f30 = f3 * (f32)*(u8*)(p + 0x258);
+        cursorAlpha = rate * (f32)*(u8*)(p + 0x258);
     } else {
         if (*(s32*)(p + 0x1d0) < 0xf) {
-            f3 = MenuSquare803F(*(s32*)(p + 0x1d0)) / lbl_8054378C;
+            rate = MenuSquare803F(*(s32*)(p + 0x1d0)) / lbl_8054378C;
         } else {
-            f3 = lbl_80543730 - MenuSquare803F(*(s32*)(p + 0x1d0) - 0xf) / lbl_8054378C;
+            rate = lbl_80543730 - MenuSquare803F(*(s32*)(p + 0x1d0) - 0xf) / lbl_8054378C;
         }
-        f30 = lbl_80543790 * f3;
+        cursorAlpha = lbl_80543790 * rate;
     }
     s32 r0;
     if (state == 1 || (state == 2 && *(s16*)(p + 0x240) <= 10)) {
@@ -1239,38 +1237,38 @@ extern "C" void fn_803F5410(u8* p) {
     } else {
         r0 = 0;
     }
-    f31 = lbl_805437AC * f3;
-    f27 = lbl_80543784 * MenuSquare803F(r0) / lbl_80543788;
+    nameAlpha = lbl_805437AC * rate;
+    offset = lbl_80543784 * MenuSquare803F(r0) / lbl_80543788;
     q = p;
     const u64* a = (const u64*)(base + 0xe60);
     const u64* b = (const u64*)(base + 0xe78);
     const u64* c = (const u64*)(base + 0xe90);
     for (s32 i = 0; i < 3; i++, q += 4, a++, b++, c++) {
         if (i == *(s32*)(p + 0x1ac)) {
-            f28 = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.x;
-            ((J2DPane*)*(void**)(p + 4))->search(*a)->move(f28, *(f32*)(q + 0x124) + f27);
+            paneX = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.x;
+            ((J2DPane*)*(void**)(p + 4))->search(*a)->move(paneX, *(f32*)(q + 0x124) + offset);
             if (i == 0) {
-                baseY = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
-                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(baseY, *(f32*)(p + 0xf0) + f27);
+                pos = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
+                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(pos, *(f32*)(p + 0xf0) + offset);
             } else {
-                baseY = ((J2DPane*)*(void**)(p + 4))->search(*(u64*)(base + 0xe60))->getBounds()->i.y;
+                pos = ((J2DPane*)*(void**)(p + 4))->search(*(u64*)(base + 0xe60))->getBounds()->i.y;
                 f32 t = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.y;
-                baseY = (*(f32*)(p + 0xf0) + t) - baseY;
-                cursorX = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
-                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(cursorX, baseY);
+                pos = (*(f32*)(p + 0xf0) + t) - pos;
+                paneX = ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->getBounds()->i.x;
+                ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->move(paneX, pos);
             }
             ((J2DPane*)*(void**)(p + 4))->search(*b)->hide();
             ((J2DPane*)*(void**)(p + 4))->search(*c)->show();
-            ((J2DPane*)*(void**)(p + 4))->search(*c)->setAlpha((u8)f31);
+            ((J2DPane*)*(void**)(p + 4))->search(*c)->setAlpha((u8)nameAlpha);
         } else {
-            f29 = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.x;
-            ((J2DPane*)*(void**)(p + 4))->search(*a)->move(f29, *(f32*)(q + 0x124));
+            paneX = ((J2DPane*)*(void**)(p + 4))->search(*a)->getBounds()->i.x;
+            ((J2DPane*)*(void**)(p + 4))->search(*a)->move(paneX, *(f32*)(q + 0x124));
             ((J2DPane*)*(void**)(p + 4))->search(*b)->show();
             ((J2DPane*)*(void**)(p + 4))->search(*c)->hide();
         }
     }
-    ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3031ULL)->setAlpha((u8)f30);
-    ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->setAlpha((u8)f30);
+    ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3031ULL)->setAlpha((u8)cursorAlpha);
+    ((J2DPane*)*(void**)(p + 4))->search(0x50736375726f3032ULL)->setAlpha((u8)cursorAlpha);
     draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), lbl_8054372C, lbl_8054372C, ((void**)lbl_8053AB10)[4]);
     fn_80440EE8(lbl_8053AED8);
 }
