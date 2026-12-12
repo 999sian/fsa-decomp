@@ -938,10 +938,10 @@ extern "C" void fn_80206168(char* p) {
             if (n >= 0x32) {
                 kind = 3;
                 n -= 0x32;
-            } else if (n >= 0x14 && (b || tzokRand01() < 0.5f)) {
+            } else if (n >= 0x14 && (b || tzokCoinFlip())) {
                 kind = 2;
                 n -= 0x14;
-            } else if (n >= 5 && (b || tzokRand01() < 0.5f)) {
+            } else if (n >= 5 && (b || tzokCoinFlip())) {
                 kind = 1;
                 n -= 5;
             } else {
