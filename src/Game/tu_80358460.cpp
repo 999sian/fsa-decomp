@@ -121,8 +121,8 @@ static inline void spawnGridCounter803597EC(u8* self, u16 idx, s32 state, s32& k
         vec.x += lbl_80542870;
     }
 }
-static inline bool areOpposed(s8 a, s8 b) {
-    return a * b < 0;
+static inline bool areOpposed(u8 a, u8 b) {
+    return (s8)a * (s8)b < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
