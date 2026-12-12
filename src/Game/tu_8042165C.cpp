@@ -1636,6 +1636,48 @@ extern "C" void fn_80425F6C(u8* self) {
     fn_8044148C(*(void**)(self + 0xf0));
 }
 #pragma opt_common_subs reset
+
+// The HUD's per-player state, as reset by fn_804263A8.
+struct HudPlayers {
+    u8 pad0[0xf8];
+    f32 slide[4];      // 0x0f8
+    f32 alpha108[4];   // 0x108
+    f32 alpha118[4];   // 0x118
+    f32 alpha128[4];   // 0x128
+    f32 alpha138[4];   // 0x138
+    s32 last148[4];    // 0x148
+    s32 unk158[4];     // 0x158
+    s32 timer168[4];   // 0x168
+    s32 timer178[4];   // 0x178
+    s32 timer188[4];   // 0x188
+    s32 spotTimer[4];  // 0x198
+    s32 count1A8[4];   // 0x1a8
+    s32 count1B8[4];   // 0x1b8
+    s32 count1C8[4];   // 0x1c8
+    s32 count1D8[4];   // 0x1d8
+    s16 timer1E8[4];   // 0x1e8
+    u16 blocked[4];    // 0x1f0
+    s16 timer1F8[4];   // 0x1f8
+    s16 timer200[4];   // 0x200
+    s16 timer208[4];   // 0x208
+    u8 pad210[0x3d];
+    u8 spot[4];        // 0x24d
+    u8 lastSpot[4];    // 0x251
+    u8 dirty[3];       // 0x255
+    u8 flags[4];       // 0x258
+    u8 seen;           // 0x25c
+    u8 active;         // 0x25d
+};
+
+// The counters the HUD currently shows (lbl_80529DEC).
+struct HudShownCounts {
+    u8 pad0[0xd8];
+    s32 countD8[4];
+    s32 countE8[4];
+    u8 padF8[0x10];
+    s32 count108[4];
+};
+
 extern "C" void fn_804263A8(u8* this_) {
     u8* config = lbl_80529DEC;
     const u8* base = lbl_8048E1B8;
