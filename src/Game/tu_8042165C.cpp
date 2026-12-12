@@ -417,89 +417,64 @@ static inline void ReleaseSlot(void** slot) {
     }
     *slot = 0;
 }
-extern "C" void fn_8042165C(void* self) {
-    u8* base = (u8*)lbl_8048E1B8;
-    u8* flags;
-    u8* timers;
-    s32 i;
-    s32 j;
-    s32 k;
-    f32* ys;
-    u8* this_ = (u8*)self;
-    f32* xs;
-    u32 mask;
+extern "C" void fn_8042165C(HudSpotState* this_) {
     f32 pos[2];
 
-    *(u16*)(this_ + 0x1f0) = 0;
-    *(u16*)(this_ + 0x1f2) = 0;
-    *(u16*)(this_ + 0x1f4) = 0;
-    *(u16*)(this_ + 0x1f6) = 0;
-    for (i = 0; i < 4; i++) {
-        mask = 1 << i;
-        s32 active = lbl_8053AAF8[0x82] & (u8)mask;
-        u32 on = (u32)(-active | active) >> 31;
+    for (s32 i = 0; i < 4; i++) {
+        this_->blocked[i] = 0;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        s32 mask = 1 << i;
+        u32 active = lbl_8053AAF8[0x82] & (u8)mask;
+        u32 on = (-active | active) >> 31;
         if (on && !fn_8022C8EC(i)) {
-            for (k = 0; k < 4; k++) {
-                if (k != i) ((u16*)(this_ + 0x1f0))[k] |= (u16)mask;
+            for (s32 k = 0; k < 4; k++) {
+                if (k != i) this_->blocked[k] |= (u16)mask;
             }
             if (fn_8023DE58(i) < 8) {
                 fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(i), 0, 0, pos);
-                ys = (f32*)(base + 0xff8);
-                xs = (f32*)(base + 0xfd0);
-                for (j = 0; j < 10; j++) {
-                    if (!fn_8043DF24(lbl_8053AED0, *xs, *ys, pos[0], pos[1], lbl_80543A40)) {
-                        for (k = 0; k < 4; k++) {
-                            ((u16*)(this_ + 0x1f0))[k] |= (u16)(1 << j);
+                for (s32 j = 0; j < 10; j++) {
+                    if (!fn_8043DF24(lbl_8053AED0, hudSpotX[j], hudSpotY[j], pos[0], pos[1], lbl_80543A40)) {
+                        for (s32 k = 0; k < 4; k++) {
+                            this_->blocked[k] |= (u16)(1 << j);
                         }
                     }
-                    ys++;
-                    xs++;
                 }
             }
         }
-        if (this_[0x24d + i] != 0xff) {
-            for (k = 0; k < 4; k++) {
-                if (k != i) ((u16*)(this_ + 0x1f0))[k] |= (u16)(1 << this_[0x24d + i]);
+        if (this_->spot[i] != 0xff) {
+            for (s32 k = 0; k < 4; k++) {
+                if (k != i) this_->blocked[k] |= (u16)(1 << this_->spot[i]);
             }
         }
     }
 
-    {
-        flags = this_;
-        timers = this_;
-        base += 0x1020;
-        for (s32 i = 0; i < 4; i++) {
-            if ((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0 && !fn_8022C8EC(i) && fn_8023DE58(i) < 8) {
-                u8* p = base;
-                for (j = 0; j < 10; j++) {
-                    if (((u16)(1 << *p) & *(u16*)(flags + 0x1f0)) == 0) {
-                        if (this_[i + 0x251] != base[j] && this_[i + 0x24d] == 0xff) {
-                            this_[i + 0x24d] = base[j];
-                            *(s32*)(timers + 0x198) = 0;
-                            for (k = 0; k < 4; k++) {
-                                ((u16*)(this_ + 0x1f0))[k] |= (u16)(1 << this_[i + 0x24d]);
-                            }
+    for (s32 i = 0; i < 4; i++) {
+        if ((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0 && !fn_8022C8EC(i) && fn_8023DE58(i) < 8) {
+            for (s32 j = 0; j < 10; j++) {
+                if ((this_->blocked[i] & (u16)(1 << hudSpotOrder[i][j])) == 0) {
+                    if (this_->lastSpot[i] != hudSpotOrder[i][j] && this_->spot[i] == 0xff) {
+                        this_->spot[i] = hudSpotOrder[i][j];
+                        this_->timers[i] = 0;
+                        for (s32 k = 0; k < 4; k++) {
+                            this_->blocked[k] |= (u16)(1 << this_->spot[i]);
                         }
-                        break;
                     }
-                    p++;
-                }
-                if (this_[i + 0x24d] != 0xff) {
-                    *(s32*)(timers + 0x198) = *(s32*)(timers + 0x198) + 1;
-                    if (*(s32*)(timers + 0x198) >= 60) {
-                        this_[i + 0x251] = this_[i + 0x24d];
-                        this_[i + 0x24d] = 0xff;
-                    }
-                } else if (*(s32*)(timers + 0x198) != 0) {
-                    *(s32*)(timers + 0x198) = *(s32*)(timers + 0x198) + 1;
-                    if (*(s32*)(timers + 0x198) >= 120) {
-                        *(s32*)(timers + 0x198) = 0;
-                    }
+                    break;
                 }
             }
-            base += 10;
-            flags += 2;
-            timers += 4;
+            if (this_->spot[i] != 0xff) {
+                this_->timers[i]++;
+                if (this_->timers[i] >= 60) {
+                    this_->lastSpot[i] = this_->spot[i];
+                    this_->spot[i] = 0xff;
+                }
+            } else if (this_->timers[i] != 0) {
+                this_->timers[i]++;
+                if (this_->timers[i] >= 120) {
+                    this_->timers[i] = 0;
+                }
+            }
         }
     }
 }
