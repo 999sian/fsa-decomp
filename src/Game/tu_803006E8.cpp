@@ -131,14 +131,6 @@ extern "C" void fn_803007A0(void) {
 }
 
 #pragma opt_strength_reduction off
-// lbl_804D6AB8: the packets and, for each of the four GBA ports, a thread, its stack and its channel.
-struct GbaWork {
-    GbaPkt pkts[4];
-    u8 threads[4][0x318];    // 0x80
-    u8 stacks[4][0x1000];    // 0xce0
-    GbaChan chans[4];        // 0x4ce0
-};
-
 // Writes the disc's game code into the GBA program's header and redoes the header checksum.
 static inline void setGameCode(u8* rom, const u8* id) {
     s32 i;
