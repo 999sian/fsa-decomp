@@ -808,64 +808,21 @@ inline s32 getModeOwnerCached(const char* p) {
     if (linked >= 0) return fn_8022CAF8(linked);
     return S32(p, 0x120c);
 }
-inline s32 countSharingOwnerRef(const char* p, s32& me, s32& linked) {
+inline s32 linkRankRestrict(const char* __restrict p) {
     s32 c;
     s32 i;
+    if (S32(p, 0xd60) < 0) return 0;
     c = 0;
-    me = S32(p, 4);
-    for (i = 0; i < 4; i++) {
-        if (i == me) c++;
-        else if (fn_8022F514(i)) {
-            linked = S32(p, 0xd60);
-            if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) c++;
-            } else {
-                linked = S32(p, 4);
-                if (linked == fn_8022F3DC(i)) c++;
-            }
-        } else if (i == S32(p, 0xd60)) c++;
-    }
-    return c;
-}
-inline s32 getModeOwnerRef(const char* p, s32& me, s32& linked) {
-    if (countSharingOwnerRef(p, me, linked) <= 1) return 5;
-    if (S32(p, 0xd60) >= 0) return fn_8022CAF8(S32(p, 0xd60));
-    return S32(p, 0x120c);
-}
-inline s32 linkRankRef(const char* p, s32& linked, s32& n) {
-    s32 c;
-    s32 i;
-    linked = S32(p, 0xd60);
-    if (linked < 0) return 0;
-    c = 0;
-    n = S32(p, 4);
-    for (i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) c++;
+    for (i = 0; i < S32(p, 4); i++) {
+        if (S32(p, 0xd60) == fn_8022F3DC(i)) c++;
     }
     return c + 1;
 }
-inline s32 linkIndex(const char* p) { return S32(p, 0x4); }
-inline s32 linkTarget(const char* p) { return S32(p, 0xd60); }
-inline s32 countLinkedBefore(s32 linked, s32 n) {
-    s32 c = 0;
-    for (s32 i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) c++;
-    }
-    return c;
-}
-inline s32 linkRankGet(const char* p) {
-    s32 linked = linkTarget(p);
-    if (linked < 0) return 0;
-    return countLinkedBefore(linked, linkIndex(p)) + 1;
-}
-inline BOOL isLinkOwnerCached(char* p) {
-    s32 order;
-    s32 linked;
-    s32 n;
+inline BOOL isLinkOwnerCached(char* __restrict p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        return linkRankOwner(p);
+        return linkIdx(p) != linkRankRestrict(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
