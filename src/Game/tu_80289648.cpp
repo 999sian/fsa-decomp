@@ -5,6 +5,7 @@
 #define PSMTXConcat SDK_PSMTXConcat
 #define PSMTXIdentity SDK_PSMTXIdentity
 #include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
 #undef PSMTXIdentity
 #undef PSMTXConcat
 #undef PSMTXScale
