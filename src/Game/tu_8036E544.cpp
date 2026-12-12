@@ -397,7 +397,7 @@ extern "C" void fn_8036F5BC(void* this_) {
         }
     }
 }
-#pragma optimization_level 4
+#pragma opt_common_subs reset
 extern "C" void* fn_8036F880(void* this_, short how) {
     if (this_) {
         *(void**)this_ = lbl_804AE338;
