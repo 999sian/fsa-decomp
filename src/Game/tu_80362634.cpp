@@ -868,10 +868,10 @@ extern "C" void fn_80364340(char* self) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_803645B4(char* self) {
+    s32 secondIdx;
     s32 count;
     s32 off;
     s32 i;
-    s32 secondIdx;
     JGeometry::TVec3<f32> v;
     if (*(s32*)(self + 0x248) != 0 && *(s32*)(self + 0x238) == 0) {
         return;
