@@ -84,14 +84,11 @@ extern "C" void fn_803832BC(const char*, u32, u32, u32, u32);
 #pragma opt_strength_reduction off
 extern "C" void fn_8044B960(u8* p)
 {
-    void* oldHeap;
     char archivePath[32];
     char screenName[20];
-    JUTFont* font;
-    J2DPane* pane;
 
     if (p[0x16] == 1 || p[0x16] == 2) {
-        oldHeap = sCurrentHeap__7JKRHeap;
+        void* oldHeap = sCurrentHeap__7JKRHeap;
         becomeCurrentHeap__7JKRHeapFv(*(void**)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x30));
         if (p[0x16] == 1) {
             snprintf(archivePath, 0x1f, "/GC4Sword_usa/staff/staff%d.arc", p[0x15] + 1);
@@ -103,27 +100,15 @@ extern "C" void fn_8044B960(u8* p)
                 *(J2DScreen**)(p + 8) = new J2DScreen();
                 snprintf(screenName, 0x11, "staffroll_p%d.blo", p[0x15] + 1);
                 (*(J2DScreen**)(p + 8))->setPriority(screenName, 0x1100000, *(JKRArchive**)((u8*)*(void**)(p + 0xc) + 0x14));
-                font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-                pane = (*(J2DPane**)(p + 8))->search(0x547374663031ULL);
-                ((J2DTextBox*)pane)->setFont(font);
-                font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-                pane = (*(J2DPane**)(p + 8))->search(0x547374663032ULL);
-                ((J2DTextBox*)pane)->setFont(font);
-                pane = (*(J2DPane**)(p + 8))->search(0x547374663031ULL);
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv(pane), staffMessageIds[p[0x15]], 0, 0, 0);
-                pane = (*(J2DPane**)(p + 8))->search(0x547374663032ULL);
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv(pane), staffMessageIds[p[0x15]], 0, 0, 0);
+                ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663031ULL))->setFont(getMenuFont());
+                ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663032ULL))->setFont(getMenuFont());
+                fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663031ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
+                fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663032ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
                 if (p[0x15] == 5) {
-                    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-                    pane = (*(J2DPane**)(p + 8))->search(0x547374663033ULL);
-                    ((J2DTextBox*)pane)->setFont(font);
-                    font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-                    pane = (*(J2DPane**)(p + 8))->search(0x547374663034ULL);
-                    ((J2DTextBox*)pane)->setFont(font);
-                    pane = (*(J2DPane**)(p + 8))->search(0x547374663033ULL);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(pane), 0x861, 0, 0, 0);
-                    pane = (*(J2DPane**)(p + 8))->search(0x547374663034ULL);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(pane), 0x861, 0, 0, 0);
+                    ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663033ULL))->setFont(getMenuFont());
+                    ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663034ULL))->setFont(getMenuFont());
+                    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663033ULL)), 0x861, 0, 0, 0);
+                    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663034ULL)), 0x861, 0, 0, 0);
                 }
                 if (*(void**)(p + 0xc) != NULL) {
                     (*(MenuArchive**)(p + 0xc))->release(1);
