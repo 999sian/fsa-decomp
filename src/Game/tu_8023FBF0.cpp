@@ -765,67 +765,23 @@ inline bool isLeavingRoom(char* p) {
     }
     return r;
 }
-inline s32 countLinkedBefore(s32 linked, s32 n) {
-    s32 c = 0;
-    for (s32 i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
-            c++;
-        }
-    }
-    return c;
-}
-inline s32 linkRankN(const char* p) {
-    s32 linked = S32(p, 0xd60);
-    if (linked < 0) return 0;
-    return countLinkedBefore(linked, S32(p, 4)) + 1;
-}
-inline BOOL linkRankFlat(const char* p) {
+inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
     s32 i;
-    s32 v;
-    s32 linked;
-    s32 n;
-    linked = S32(p, 0xd60);
-    if (linked >= 0) {
-        v = fn_80234004(linked);
-    } else {
-        v = S32(p, 0x1224);
-    }
-    linked = S32(p, 0xd60);
+    s32 v = linkOrder(p);
+    s32 linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
     } else {
         c = 0;
-        n = S32(p, 0x4);
+        s32 n = S32(p, 0x4);
         for (i = 0; i < n; i++) {
             if (linked == fn_8022F3DC(i)) {
                 c++;
             }
         }
         r = c + 1;
-    }
-    return v != r;
-}
-inline BOOL linkRankOwner(char* p) {
-    s32 r;
-    s32 c;
-    s32 i;
-    u32 v = linkOrder(p);
-    {
-        int linked = S32(p, 0xd60);
-        if (linked < 0) {
-            r = 0;
-        } else {
-            c = 0;
-            int n = S32(p, 0x4);
-            for (i = 0; i < n; i++) {
-                if (linked == fn_8022F3DC(i)) {
-                    c++;
-                }
-            }
-            r = c + 1;
-        }
     }
     return v != r;
 }
