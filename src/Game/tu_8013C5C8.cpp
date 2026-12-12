@@ -225,15 +225,41 @@ extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(u8* this_) {
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 1);
 }
 
-extern "C" u8 fn_80134CC8(void*);
-extern "C" void fn_8013B438(void*);
-extern "C" void fn_8013B490(void*);
-extern "C" void PSMTXIdentity(f32 (*m)[4]);
-extern "C" void C_MTXLightOrtho(f32 (*m)[4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
-extern "C" void draw__17JPAEmitterManagerFPC11JPADrawInfoUc(void*, const void*, u8);
-extern "C" void capture__10JUTTextureFii9_GXTexFmtbUc(void*, s32, s32, u8, u8, u8);
-extern "C" void GXSetAlphaUpdate(u8);
-extern "C" u8* sManager__8JUTVideo;
+extern "C" void fn_8013D6E4(u8* this_) {
+    struct Info {
+        Info() {
+            PSMTXIdentity(mCamMtx);
+            PSMTXIdentity(mPrjMtx);
+        }
+        void setOrtho(f32 t, f32 b, f32 l, f32 r) { C_MTXLightOrtho(mPrjMtx, t, b, l, r, 0.5f, 0.5f, 0.5f, 0.5f); }
+        f32 mCamMtx[3][4];
+        f32 mPrjMtx[3][4];
+    };
+    struct RM { u32 tvMode; u16 fbWidth; u16 efbHeight; };
+    struct Video {
+        u32 _0;
+        RM* mRenderMode;
+        s32 getFbWidth() const { return mRenderMode->fbWidth; }
+        s32 getEfbHeight() const { return mRenderMode->efbHeight; }
+    };
+    if (fn_80134CC8(lbl_8053AAF8)) {
+        return;
+    }
+    Info src = *(Info*)(*(u8**)(lbl_8053AB10 + 0x24) + 0xe4);
+    Info info;
+    fn_8013B438(lbl_8053AB10);
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 0);
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 3);
+    capture__10JUTTextureFii9_GXTexFmtbUc(*(void**)(lbl_8053AB10 + 0x34), 0, 0, **(u8**)(*(u8**)(lbl_8053AB10 + 0x34) + 0x20), 0, 0);
+    fn_8013B490(lbl_8053AB10);
+    Info info2;
+    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 5);
+    fn_8013B438(lbl_8053AB10);
+    GXSetAlphaUpdate(0);
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 1);
+}
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
