@@ -4543,16 +4543,12 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         } else {
             dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
         }
-        f32 pos = p->bars[i]->getBounds()->i.x;
-        p->bars[i]->move(pos, p->y3f0 - dy);
+        f32 x = p->bars[i]->getBounds()->i.x;
+        p->bars[i]->move(x, p->y3f0 - dy);
         if (p->total[i] > 9999) p->total[i] = 9999;
         f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
-        s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-        pos = p->bars[i]->getBounds()->i.x;
-        p->barPos[i].x = 256.0f * (pos + p->barRoot->getBounds()->i.x + width / 2.0f) / (f32)texW;
-        s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-        pos = p->bars[i]->getBounds()->f.y;
-        p->barPos[i].y = 192.0f * (pos + p->barRoot->getBounds()->i.y - 526.0f - 18.0f) / (f32)texH;
+        p->barPos[i].x = 256.0f * (p->barRoot->getBounds()->i.x + p->bars[i]->getBounds()->i.x + width / 2.0f) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
+        p->barPos[i].y = 192.0f * (p->barRoot->getBounds()->i.y + p->bars[i]->getBounds()->f.y - 526.0f - 18.0f) / (f32)(s32)JUTVideo::getManager()->getEfbHeight();
         p->barPos[i].z = 0.0f;
     }
     fn_803B2FB0((Menu_803B2FB0*)p);
