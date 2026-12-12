@@ -2263,9 +2263,10 @@ static inline void clearStageFlags() {
             roomArrays()->values2948[i][j] = 0;
         }
     }
+    int n;
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 128; j++) {
-            roomArrays()->flags2D48[i][j] = 0;
+        for (n = 0; n < 128; n++) {
+            roomArrays()->flags2D48[i][n] = 0;
         }
     }
     for (int i = 0; i < 10; i++) {
@@ -2274,8 +2275,8 @@ static inline void clearStageFlags() {
                 setRoomFlag3548(i, j, k, 0);
                 setRoomFlag6768(i, j, k, 0);
             }
-            for (int k = 0; k < 256; k++) {
-                roomArrays()->values9968[i][j][k] = 0;
+            for (n = 0; n < 256; n++) {
+                roomArrays()->values9968[i][j][n] = 0;
             }
         }
     }
