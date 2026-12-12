@@ -197,7 +197,8 @@ extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 fn_8022F3DC(s32);
 static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
     s32 kind = param & 0x7f;
-    return fn_802317F0(idx, gateRoom(param), from, to, kind);
+    s32 room = (param >> 24) & 7;
+    return fn_802317F0(idx, room != 0 ? room + 7 : room, from, to, kind);
 }
 extern "C" void fn_80227530(u8* p, GateBox box) {
     s32 i;
@@ -218,7 +219,7 @@ extern "C" void fn_80227530(u8* p, GateBox box) {
                 s32 player = fn_8022F3DC(i);
                 if (fn_802373EC(player) == 1 && fn_8023725C(player) >= 2 && fn_8023513C(player)) continue;
             }
-            if (fn_802317F0(i, gateRoom(*(u32*)(p + 0x90)), p + 0xc, p + 0x238, *(u32*)(p + 0x90) & 0x7f) && p[0x254] == 1) {
+            if (gateTransition(i, *(u32*)(p + 0x90), p + 0xc, p + 0x238) && p[0x254] == 1) {
                 gateEffect(JGeometry::TVec3f(*(f32*)(p+0xc)-8.0f,*(f32*)(p+0x10)-8.0f,lbl_8053FF74),i,*(u32*)(p+4));
                 gateEffect(JGeometry::TVec3f(8.0f+*(f32*)(p+0xc),*(f32*)(p+0x10)-8.0f,lbl_8053FF74),i,*(u32*)(p+4));
                 gateEffect(JGeometry::TVec3f(*(f32*)(p+0xc)-8.0f,8.0f+*(f32*)(p+0x10),lbl_8053FF74),i,*(u32*)(p+4));
