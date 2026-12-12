@@ -659,7 +659,7 @@ extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     }
 }
 
-extern "C" void fn_8012C030(char* this_) {
+extern "C" void fn_8012C030__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
     if (*(f32*)(this_ + 0x23c) == 260.0f + *(f32*)(this_ + 0x3f4) &&
         85.0f == *(f32*)(this_ + 0x248) && result == 1) {
