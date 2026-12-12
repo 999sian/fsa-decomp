@@ -51,18 +51,8 @@ static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(self + 0x6c) = y1;
 }
 
-// Spawn parameter word of this actor (+0x90)
-struct TuParam {
-    u32 pad : 10;
-    u32 openLength : 5; // in tiles
-    u32 dir : 5;
-    u32 size : 5;       // in tiles
-    u32 switchId : 7;
-};
-#define TU_PARAM(self) ((TuParam*)((self) + 0x90))
-
 static inline void tuUpdateBox(u8* self) {
-    switch (TU_PARAM(self)->dir) {
+    switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
     case 0:
         tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
         break;
