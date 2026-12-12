@@ -737,6 +737,27 @@ inline s32 linkOrder(const char* p) {
     if (linked >= 0) return fn_80234004(linked);
     return S32(p, 0x1224);
 }
+inline bool isRoomReady(s32 room) {
+    bool r = true;
+    if (room != 8 && !fn_802D7804(fn_802D6A9C(), room, 1)) {
+        r = false;
+    }
+    return r;
+}
+inline bool isOtherRoomGone(char* p) {
+    bool r = false;
+    if (inOtherRoom(p) && !fn_802D7804(fn_802D6A9C(), S32(p, 0x3b4), 1)) {
+        r = true;
+    }
+    return r;
+}
+inline bool canLeaveOtherRoom(char* p) {
+    bool r = false;
+    if (isOtherRoomGone(p) && isRoomReady(S32(p, 0xce4))) {
+        r = true;
+    }
+    return r;
+}
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
@@ -1262,7 +1283,8 @@ BOOL fn_80240D64(char* p) {
 BOOL fn_80240D8C(char* p) { STATE_OR2(p, 0x1244, 0x38, 0x13); }
 BOOL fn_80240DAC(char* p) { STATE_OR2(p, 0x1240, 0x38, 0x13); }
 #pragma exceptions off
-bool fn_80240DCC(char* p) {
+bool fn_80240DCC(char* __restrict self) {
+    char* p = self;
     bool r = true;
     if (!isShrinking(p)) {
         bool a = false;
