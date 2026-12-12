@@ -224,6 +224,12 @@ static void fn_80363880_aim(char* self, f32 dy, f32 dx, const f32 speed) {
     *(f32*)(self + 0x40) = value * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].first;
 }
 
+static void fn_80363880_aimXY(char* self, const f32 dx, const f32 dy, const f32 speed) {
+    *(s16*)(self + 0x240) = (s16)(s32)(JMath::atanTable_.atan2_(dy, dx) * lbl_80542B50);
+    *(f32*)(self + 0x3c) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].second;
+    *(f32*)(self + 0x40) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].first;
+}
+
 static void fn_80363880_setQuadrant(char* self) {
     f32 ang = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
     u16 a = (u16)(s32)(ang * lbl_80542B50);
@@ -754,7 +760,6 @@ extern "C" f32 lbl_80542BB0;
 extern "C" f32 __fres(f32);
 #pragma opt_propagation off
 extern "C" void fn_80363FFC(char* self) {
-    u16 facing;
     int nextAng;
     Vec v;
     int rx;
@@ -807,8 +812,7 @@ extern "C" void fn_80363FFC(char* self) {
             nextAng = ang + (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
             *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].second + v.x;
             *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].first + v.y;
-            facing = nextAng;
-            if (facing >= 0xe000) {
+            if ((u16)nextAng >= 0xe000) {
                 *(s32*)(self + 0x23c) = 0;
                 if (*(s32*)(self + 0x238) == 0) {
                     *(s32*)(self + 0x26c) = 0x32f;
@@ -834,7 +838,7 @@ extern "C" void fn_80363FFC(char* self) {
             *(s32*)(self + 0x268) = 0;
         }
         *(s32*)(self + 0x25c) = (s8)(*(u8**)(self + 0x270))[*(s32*)(self + 0x268)];
-        *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
+            *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
     }
 }
 #pragma opt_propagation reset
