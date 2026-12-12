@@ -33,16 +33,21 @@ struct EzryMessageMgr {
 };
 
 struct EzryStageRecord {
-    u8 pad[0x87];
+    u8 pad[0x73];
     u8 flags;
-    u8 pad88[0x40];
-    BOOL isSeen() const { return flags & 1; }
-    void setSeen() { flags |= 1; }
+    u8 pad74[0x54];
 };
 
-static inline EzryStageRecord* ezryStageRecord() {
-    return (EzryStageRecord*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10);
-}
+struct EzryStageData {
+    u8 pad[0x10];
+    s32 current;
+    EzryStageRecord records[1];
+};
+
+struct EzrySaveData {
+    u8 pad[0x24f];
+    u8 fairyCount;
+};
 
 static inline u8 ezryCount() {
     return lbl_80529DEC[0x24f];
@@ -524,7 +529,15 @@ extern "C" void fn_80161290(char* p) {
     *(void**)(p + 0x294) = fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x184, 0, 0, 0, 0, 1, lbl_8053D670);
     s32 st = *(s32*)(p + 0x230);
     if (st == 0 || st == 5) {
-        ezryFirstSighting();
+        if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+            u8* e = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+            u8 flags = e[0x87];
+            if (!(flags & 1)) {
+                u8* g = lbl_80529DEC;
+                e[0x87] = flags | 1;
+                fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
+            }
+        }
     }
 }
 #pragma opt_lifetimes reset
