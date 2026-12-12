@@ -247,22 +247,24 @@ extern "C" void fn_80394690(MsgDraw* w) {
         strcpy(buf1, w->text1);
         strcpy(buf2, w->text2);
         if (strlen(w->suffix) != 0) {
-            int c2;
-            s16 max;
-            int cur;
+            s32 c2;
+            s32 max;
+            s32 cur;
             cur = *(s32*)(w->m10 + 0x4c);
-            max = *(s16*)(lbl_8050DB0C + 0x4c);
             buf1[w->len] = 0;
             buf2[w->len] = 0;
+            max = *(s16*)(lbl_8050DB0C + 0x4c);
             c2 = cur;
             if (cur > max) {
                 c2 = 0;
             }
             u8 alpha = (u8)(255.0f * (f32)(max - c2) / (f32)max);
-            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", (w->col1 & 0xffffff00) | alpha);
+            u32 color = (w->col1 & 0xffffff00) | alpha;
+            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
             strcat(buf1, tmp);
             strcat(buf1, w->suffix);
-            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", (w->col2 & 0xffffff00) | alpha);
+            color = (w->col2 & 0xffffff00) | alpha;
+            snprintf(tmp, 0x1e, "\x1b" "CC[%08x]\x1b" "GM[0]", color);
             strcat(buf2, tmp);
             strcat(buf2, w->suffix);
         }
@@ -1765,9 +1767,9 @@ extern "C" void fn_80398EF4(MsgMeasure* m, s32 a, s32 b) {
 #pragma opt_common_subs on
 extern "C" void fn_8039D30C(MsgProc* p, u8 tag) {
     s32 x = 0;
-    if (!p->testBit(p->cur)) {
-        if (p->layout->m16c == 0 || !p->testBit(p->cur)) {
-            x = (0x1c - p->lineTab[p->cur + 0x2b]) / 2;
+    if (!p->testBit(p->getCur())) {
+        if (p->layout->m16c == 0 || !p->testBit(p->getCur())) {
+            x = (0x1c - p->lineTab[p->getCur() + 0x2b]) / 2;
         }
     }
     switch (p->slot) {
