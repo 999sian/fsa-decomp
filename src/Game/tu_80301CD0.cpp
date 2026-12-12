@@ -97,15 +97,6 @@ struct Elem28_80301CD0 {
     u8 f25;
     u8 pad26[2];
 };
-static inline void tu80301_tickA(Elem28_80301CD0* p) {
-    if (p->f25 == 1) {
-        p->f24 = 0;
-        p->f25 = 0;
-        p->f4 = -1;
-    } else if (p->f24 == 1 && p->f0 < 5) {
-        p->f0++;
-    }
-}
 
 // This TU's .bss (0x804DBC18-0x805076E8), in retail order.
 static u8 lbl_804DBC18[0x20000];
