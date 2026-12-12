@@ -113,6 +113,13 @@ J2DTevBlock1::~J2DTevBlock1()
     }
 }
 
+static inline u8 calcSwapTable(const u8 r, u8 g, const u8 b, const u8 a) { return (r << 6) + (g << 4) + (b << 2) + a; }
+
+static inline void setSwapTable(J2DTevSwapModeTable& table, const J2DTevSwapModeTableInfo& info)
+{
+    table._00 = calcSwapTable(info.mR, info.mG, info.mB, info.mA);
+}
+
 void J2DTevBlock1::initialize()
 {
     mTexIndices[0] = -1;
