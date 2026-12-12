@@ -86,13 +86,13 @@ extern "C" u8 fn_802EB27C(TkraObj* p) {
 }
 
 extern "C" u8 fn_802EB314(char* p) {
-    int chance;
     u32 param;
     s32 room;
     s32 r;
     s32 k;
     s32 pl;
-    int ret;
+    int chance;
+    u8 ret;
     u8 ok;
     u32 bits;
     int i;
@@ -129,13 +129,13 @@ extern "C" u8 fn_802EB314(char* p) {
                 if (k <= 2 || k == 0x2f) {
                     s32 n = fn_80138A30(lbl_8053AAF8);
                     if (*(s32*)(p + 0x240) == fn_801F6058(fn_801F856C(), n - 1)) {
-                        ret = 20;
+                        chance = 20;
                         if (fn_80138A30(lbl_8053AAF8) == 3) {
-                            ret = 30;
+                            chance = 30;
                         } else if (fn_80138A30(lbl_8053AAF8) == 4) {
-                            ret = 50;
+                            chance = 50;
                         }
-                        if (fn_801CD664(100) <= ret) {
+                        if (fn_801CD664(100) <= chance) {
                             *(s32*)(p + 0x234) = 0x20;
                         }
                     }
@@ -158,28 +158,22 @@ extern "C" u8 fn_802EB314(char* p) {
                     if ((u8)fn_8022F514(i) == 1) {
                         if (*(s32*)(p + 0x248) == fn_8022F3DC(i)) {
                             if (i == *(s32*)(p + 0x240)) {
-                                param = bits + (*(u32*)(p + 0x240) << 26);
-                                param = *(s32*)(p + 0x234) + param;
+                                param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
                                 room = fn_8023DE58(i);
                                 Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                             } else {
-                                param = bits + (*(u32*)(p + 0x240) << 26);
-                                param |= 0x10000000;
-                                param = *(s32*)(p + 0x234) + param;
+                                param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                                 room = fn_8023DE58(i);
                                 Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                             }
                         }
                     } else if (i == *(s32*)(p + 0x248)) {
                         if (i == *(s32*)(p + 0x240)) {
-                            param = bits + (*(u32*)(p + 0x240) << 26);
-                            param = *(s32*)(p + 0x234) + param;
+                            param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
                             room = fn_8023DE58(i);
                             Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                         } else {
-                            param = bits + (*(u32*)(p + 0x240) << 26);
-                            param |= 0x10000000;
-                            param = *(s32*)(p + 0x234) + param;
+                            param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                             room = fn_8023DE58(i);
                             Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                         }
@@ -188,27 +182,22 @@ extern "C" u8 fn_802EB314(char* p) {
                     pl = *(s32*)(p + 0x240);
                     if (i == pl) {
                         room = fn_8023DE58(i);
-                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, k + (bits + ((u32)pl << 26)), -1, -1);
+                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, ((u32)pl << 26) + (k + bits), -1, -1);
                     } else {
                         room = fn_8023DE58(i);
-                        param = bits + ((u32)pl << 26);
-                        param |= 0x10000000;
-                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, k + param, -1, -1);
+                        param = 0x10000000 + (param = ((u32)pl << 26) + (k + bits));
+                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                     }
                 }
             } else {
                 if ((u8)fn_8022F514(i) == 1 && *(s32*)(p + 0x248) == fn_8022F3DC(i)) {
                     if (i == *(s32*)(p + 0x240)) {
-                        param = bits + (*(u32*)(p + 0x240) << 26);
-                        param |= 0x800000;
-                        param = *(s32*)(p + 0x234) + param;
+                        param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                         room = fn_8023DE58(i);
                         Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                     }
                 } else if (i == *(s32*)(p + 0x248) && i == *(s32*)(p + 0x240)) {
-                    param = bits + (*(u32*)(p + 0x240) << 26);
-                    param |= 0x800000;
-                    param = *(s32*)(p + 0x234) + param;
+                    param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                     room = fn_8023DE58(i);
                     Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
                 }
