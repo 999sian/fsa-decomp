@@ -4206,6 +4206,15 @@ static inline void IntroShowAlpha(Menu_Intro* p, const u64* tags, const s32 coun
     }
 }
 
+static inline void IntroStopEffect(EffHandle*& e) {
+    EffHandle* h = e;
+    if (h != 0) {
+        h->flags |= 1;
+        h->m24 = 1;
+        e = 0;
+    }
+}
+
 static inline void IntroStart(Menu_Intro* p) {
     p->timer--;
     if (p->timer == 0) {
