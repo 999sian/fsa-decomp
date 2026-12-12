@@ -450,6 +450,132 @@ extern "C" u8 fn_802518AC(void*, s32);
 extern "C" u8 fn_80246228(void*);
 extern "C" u8 lbl_8053ABB8[4];
 extern "C" const JGeometry::TVec3<f32> lbl_8046B220[];
+static inline u8 playerRoomFlag(u8* p) {
+    s32 room = S32(p, 0x3b4);
+    return *(u8*)((u32)fn_802D6A9C() + 0x131df + room);
+}
+static inline s32 playerCountIds(u8* p, s32 offset) {
+    s32 n = 0;
+    if (S32(p, offset) >= 0) {
+        n = 1;
+    }
+    if (S32(p, offset + 4) >= 0) {
+        n++;
+    }
+    if (S32(p, offset + 8) >= 0) {
+        n++;
+    }
+    return n;
+}
+// Starts the action of the item the player holds.
+static inline void playerUseItem(u8* p) {
+    if (S32(p, 0xb74) > 0) {
+        S32(p, 0xb74) = S32(p, 0xb74) - 1;
+    }
+    if (!fn_8022B334(S32(p, 0x4))) {
+        return;
+    }
+    if (Player_IsLinked(p)) {
+        s32 cur = fn_802416C4(p);
+        s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
+        if (linkedKind != cur) {
+            fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
+        }
+    }
+    if (!fn_8022C310(S32(p, 0x4))) {
+        return;
+    }
+    if (fn_802416C4(p) == 1) {
+        fn_80251AEC(p, 0x39);
+    } else if (fn_802416C4(p) == 2) {
+        fn_80251AEC(p, 0x48);
+    } else if (fn_802416C4(p) == 3) {
+        if (S32(p, 0xb18) >= 0) {
+            return;
+        }
+        if (playerCountIds(p, 0xb00) < 3) {
+            fn_80251AEC(p, 0x3d);
+        }
+    } else if (fn_802416C4(p) == 4) {
+        if (S32(p, 0xb18) < 0 && S32(p, 0xb74) <= 0) {
+            if (((u8 (*)(void))fn_8022B160)() == 0 ||
+                ((Player_IsLinked(p) == 0 || fn_802486A0(p) == 4) && lbl_8053ABB8[S32(p, 0x4)] == 0)) {
+                fn_80251AEC(p, 0x3a);
+            }
+        }
+    } else if (fn_802416C4(p) == 5) {
+        fn_80251AEC(p, 0x3c);
+    } else if (fn_802416C4(p) == 6) {
+        if (fn_802415CC(p) >= 2) {
+            fn_80251AEC(p, 0x45);
+        } else {
+            if (fn_802415CC(p) < 2 && playerCountIds(p, 0xb1c) >= 3) {
+                return;
+            }
+            fn_80251AEC(p, 0x44);
+        }
+    } else if (fn_802416C4(p) == 7) {
+        if (fn_8025F500(p)) {
+            u8* actor = fn_801F666C(fn_801F856C(), S32(p, 0xd68));
+            if (actor != NULL && S32(actor, 0x1a4) != 0) {
+                return;
+            }
+        }
+        for (s32 i = 0; i < 4; i++) {
+            if (fn_80243194(p, i) && fn_8023EEB4(i) == 0x52434b32) {
+                return;
+            }
+        }
+        if (playerRoomFlag(p)) {
+            if (!fn_802518AC(p, 1)) {
+                JGeometry::TVec3f pos;
+                fn_8024B298(p, 2, &pos);
+                pos.y += lbl_805400C8;
+                if (fn_8022461C(&pos, S32(p, 0x3b4)) == 2) {
+                    return;
+                }
+            }
+        } else if (F32(p, 0x10) > lbl_805400C4) {
+            return;
+        }
+        if (fn_8025F684(p)) {
+            fn_80251AEC(p, 0x14);
+        } else {
+            fn_80251AEC(p, 0x46);
+        }
+    } else if (fn_802416C4(p) == 8) {
+        for (s32 i = 0; i < 2; i++) {
+            if (((PlayerArrowPosition*)p)->bombs[i] < 0) {
+                JGeometry::TVec3f v;
+                v.set(lbl_8046B220[S32(p, 0x3dc)]);
+                v.add(V3(p, 0x8));
+                v.z = lbl_805400C4;
+                if (fn_8022461C(&v, S32(p, 0x3b4)) == 0xe) {
+                    return;
+                }
+                s32 id;
+                if (fn_802415CC(p) >= 2) {
+                    id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
+                } else {
+                    id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
+                }
+                if (fn_801F666C(fn_801F856C(), id) != NULL) {
+                    ((PlayerArrowPosition*)p)->bombs[i] = id;
+                    fn_8024F0E8(p, 0x20006);
+                    return;
+                }
+            }
+        }
+    } else if (fn_802416C4(p) == 9) {
+        fn_80251AEC(p, 0x47);
+    } else if (fn_802416C4(p) == 10) {
+        if (S32(p, 0xb18) < 0) {
+            fn_80251AEC(p, 0x3b);
+        }
+    } else if (fn_80246228(p)) {
+        U8(p, 0x1200) = 1;
+    }
+}
 extern "C" void fn_8025785C(u8* p) {
     if (S32(p, 0xb74) > 0) {
         S32(p, 0xb74) = S32(p, 0xb74) - 1;
