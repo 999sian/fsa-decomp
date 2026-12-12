@@ -117,14 +117,11 @@ static inline void fsaLoadTextures(FsaSlotManager* self) {
 }
 
 extern "C" void* fn_801E9AFC(void) {
-    if (lbl_8053AC50 == 0) {
-        __construct_array(lbl_804CA358, (void*)__ct__7FsaSlotFv, NULL, 0x78, 2);
-        lbl_8053AC50 = 1;
-    }
-    return lbl_804CA358;
+    static FsaSlotManager sInstance;
+    return &sInstance;
 }
 
-extern "C" void __ct__7FsaSlotFv(void) {
+FsaSlot::FsaSlot() {
 }
 
 extern "C" s32 fn_801E9B58(u8* param_1) {
