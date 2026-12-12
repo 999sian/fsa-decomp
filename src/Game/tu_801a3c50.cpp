@@ -169,12 +169,6 @@ struct SayaRandom {
         return 1.0f - 2.0f * get_ufloat_1();
     }
 };
-// Replaces the height of a position or speed, keeping x and y.
-static inline void Saya_setZ(JGeometry::TVec3<f32>* v, f32 z) {
-    f32 x = v->x;
-    *v = JGeometry::TVec3<f32>(x, v->y, z);
-}
-
 struct SayaGame { u8 pad[0xb4]; SayaRandom rnd; };
 extern SayaGame* lbl_8053AAF8;
 extern const f32 lbl_8053E5E0;
