@@ -67,14 +67,18 @@ static inline void clearHouseFollowers(char* self, s32 countOffset, s32 handleOf
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
-// Fades the room's light, then removes the house's actors and followers.
+// Calls fn_802D79E8 for the house's room, then removes the house's actors.
 static inline void resetHouse(char* self) {
-    u32 n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
+    char* entry;
     s32 mode;
+    s32 index;
+    u32 n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
     if (n == 0) mode = 0; else mode = n + 7;
     fn_802D79E8(fn_802D6A9C(), mode, 16.0f, 0.0f, 1);
-    clearHouseActors(self, 0x2a0, 0x26c);
-    clearHouseFollowers(self, 0x29c, 0x25c);
+    for (index = 0, entry = self; index < *(s32*)(self + 0x2a0); entry += 4, index++) {
+        char* actor = (char*)fn_801F666C(fn_801F856C(), *(s32*)(entry + 0x26c));
+        if (actor) *(u8*)(actor + 0x11c) = 0;
+    }
 }
 extern "C" s32 fn_801F78F4(void*, u32, s32);
 extern "C" u16 fn_80226850(void*, s32);
@@ -542,18 +546,11 @@ static inline void restoreHouseGrid(char* self) {
 }
 
 extern "C" void fn_802961AC(void* p) {
-    s32 mode;
     char* self = (char*)p;
     char* other;
-    s32 i;
-    char* row;
-    char* col;
     JGeometry::TVec3f* dir;
     JGeometry::TVec3f v;
-    f32 ox;
     s32 id;
-    s32 j;
-    u32 n;
 
     id = fn_801F2718(self, 0x534C5233);
     if (id < 0) {
@@ -568,6 +565,13 @@ extern "C" void fn_802961AC(void* p) {
             *(JGeometry::TVec3f*)(self + 0x3c) = *dir;
             fn_801F0E34(self, 0x30075, 0);
 
+            s32 mode;
+            u32 n;
+            s32 i;
+            char* row;
+            char* col;
+            f32 ox;
+            s32 j;
             for (i = 0, row = self; i < 2; i++, row += 8) {
                 ox = (f32)i * 50.0f - 25.0f;
                 for (j = 0, col = row; j < 2; j++, col += 4) {
