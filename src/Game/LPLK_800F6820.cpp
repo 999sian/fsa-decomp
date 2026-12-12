@@ -117,6 +117,50 @@ extern "C" char* fn_801F666C(void* base, s32 id);
 extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void v07__5ActorFv(void* this_);
 
+union LplkRandomFloat { f32 f; u32 u; };
+
+// Random velocity for a dropped rupee: spread sideways, always upwards.
+static inline void LplkScatter(JGeometry::TVec3<f32>& vel) {
+    LplkRandomFloat ux;
+    LplkRandomFloat uy;
+    LplkRandomFloat uz;
+    LplkGame* gx;
+    LplkGame* gy;
+    LplkGame* gz;
+    f32 one;
+    f32 half;
+    f32 randZ;
+    f32 randY;
+    f32 randX;
+    f32 x;
+    f32 y;
+    f32 z;
+    gz = lbl_8053AAF8;
+    gz->rnd.seed = gz->rnd.seed * 0x19660d + 0x3c6ef35f;
+    uz.u = (gz->rnd.seed >> 9) | 0x3f800000;
+    one = lbl_8053BF30;
+    half = lbl_8053BF34;
+    z = lbl_8053BF38;
+    randZ = uz.f;
+    randZ -= one;
+    z = z * randZ + z;
+    gy = lbl_8053AAF8;
+    gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
+    uy.u = (gy->rnd.seed >> 9) | 0x3f800000;
+    randY = uy.f;
+    randY -= one;
+    y = half - randY;
+    gx = lbl_8053AAF8;
+    gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
+    ux.u = (gx->rnd.seed >> 9) | 0x3f800000;
+    randX = ux.f;
+    randX -= one;
+    x = half - randX;
+    vel.x = x;
+    vel.y = y;
+    vel.z = z;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_800F6820(char* this_) {
     s32 kind;
