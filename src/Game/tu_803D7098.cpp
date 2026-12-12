@@ -720,7 +720,7 @@ extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
 extern "C" void* fn_8013C824(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void __dl__FPv(void*);
-extern "C" u8* fn_803D8D74(u8* param_1, s16 param_2) {
+extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
     void** slot;
     u8* obj;
 
