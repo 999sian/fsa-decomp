@@ -273,7 +273,7 @@ static inline JGeometry::TVec2<f32> tuProject(const JGeometry::TVec2<f32>& pos) 
 
 #pragma opt_propagation on
 // Shows the hit effect on every touched player in the mask; returns the players hit.
-static inline u8 tuHitPlayers(char* p, u8 mask) {
+static inline u8 tuHitPlayers(char* p, s32 mask) {
     if (mask == 0) {
         return 0;
     }
