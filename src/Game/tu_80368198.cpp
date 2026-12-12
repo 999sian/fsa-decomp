@@ -212,7 +212,7 @@ extern "C" void fn_803683AC(void* this_) {
     const s32* __restrict second;
     s32 i;
     char* self = (char*)this_;
-    char* tbl = lbl_80474C38;
+    char* tbl = (char*)lbl_80474C38;
     DrawRec rec;
     JGeometry::TVec3<f32> saved(*(Vec*)(self + 0xc));
     if (*(s32*)(self + 0x260) != 0) {
