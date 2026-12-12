@@ -782,24 +782,14 @@ extern "C" void* fn_8044F664(void) {
     return (void*)9;
 }
 
-// Starts the movements of the menu's fifteen parts over.
-static inline void MenuResetMoves8044(u8* self) {
-    *(s16*)(*(u8**)(self + 0xc) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x10) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x14) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x18) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x1c) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x20) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x24) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x28) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x2c) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x30) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x34) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x38) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x3c) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x40) + 0x22) = 0;
-    *(s16*)(*(u8**)(self + 0x44) + 0x22) = 0;
-}
+// The colours of a window's four corners, copied as plain words.
+struct MenuColors8044 {
+    u32 color[4];
+};
+struct MenuLines8044 {
+    u8 pad[0x108];
+    f32 y[3];
+};
 
 extern "C" u32 fn_8044F680(u8* self)
 {
