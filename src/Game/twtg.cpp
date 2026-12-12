@@ -1392,15 +1392,6 @@ Twtg::Twtg() : Actor() {
     *(ResourceHandle**)((char*)this + 0x278) = h;
 }
 
-extern "C" void __sinit_twtg_cpp();
-#pragma opt_strength_reduction off
-extern "C" void fn_80316ABC() {
-    TwtgInitData* src = (TwtgInitData*)lbl_804AAC58;
-    TwtgInitData* dst = src+1;
-    copyTwtgInit(dst, src);
-    __sinit_twtg_cpp();
-}
-#pragma opt_strength_reduction on
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
 // macros/typedefs that clash with the JSystem headers first.
 #undef ALIGN_NEXT
