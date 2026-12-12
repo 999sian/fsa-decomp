@@ -47,17 +47,12 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// Time display object at lbl_8053AF00.
-struct GsyaTimeDisplay {
-    u8 pad0[0x28];
-    u8 rest[4];
-    u8 seconds[4];
-    u8 shown;
-    void show(s32 slot) { shown |= (u8)(1 << slot); }
-    void setSeconds(s32 slot, u8 value) { seconds[slot] = value; }
-    void setRest(s32 slot, u8 value) { rest[slot] = value; }
-};
-#define GSYA_TIME_DISPLAY ((GsyaTimeDisplay*)lbl_8053AF00)
+// Time display at lbl_8053AF00: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
+static inline void gsyaSetTimeByte(s32 base, s32 slot, s32 value) {
+    s32 index = slot;
+    index += base;
+    lbl_8053AF00[index] = value;
+}
 
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
