@@ -1332,7 +1332,7 @@ const char* tbl;
 u8* self;
 s32 state;
 state=param;
-tbl=lbl_80474C38;
+tbl=(char*)lbl_80474C38;
 self=this_;
 JGeometry::TVec3<f32> pos,v,v24;
 switch(state){
