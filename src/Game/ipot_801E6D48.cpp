@@ -201,19 +201,10 @@ static inline f32 ipotRandomFrom(IpotGame* game, int multiplier) {
     return *(f32*)&bits - 1.0f;
 }
 
-static inline void ipotDropRupies(char* p, u32 param, s32 count) {
-    for (s32 j = 0; j < count; j++) {
-        s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, param);
-        if (idx >= 0) {
-            char* rupy = fn_801F666C(fn_801F856C(), idx);
-            if (rupy != 0) {
-                JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) - 1.0f),
-                                          0.6f * (2.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) - 1.0f),
-                                          6.0f * ipotRandomFrom(lbl_8053AAF8, 0x19660d) + 6.0f);
-                *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
-            }
-        }
-    }
+static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
+    u32* seed = (u32*)&game->rnd;
+    *seed = *seed * multiplier + 0x3c6ef35f;
+    return (*seed >> 9) | 0x3f800000;
 }
 
 extern "C" void fn_801E728C(char* p, s32 type) {
@@ -266,16 +257,23 @@ extern "C" void fn_801E728C(char* p, s32 type) {
             fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
             for (s32 i = 0; i < 4; i++) {
                 s32 j;
-                register s32 n = lbl_80469C40[i].count;
+                s32 n = lbl_80469C40[i].count;
                 for (j = 0; j < n; j++) {
                     s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, lbl_80469C40[i].param);
                     if (idx >= 0) {
-                        char* rupy;
-                        rupy = fn_801F666C(fn_801F856C(), idx);
+                        char* rupy = fn_801F666C(fn_801F856C(), idx);
                         if (rupy != 0) {
-                            JGeometry::TVec3<f32> vel(0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
-                                                      0.6f * (2.0f * ipotRandom(&lbl_8053AAF8->rnd) - 1.0f),
-                                                      6.0f * ipotRandom(&lbl_8053AAF8->rnd) + 6.0f);
+                            IpotGame* game3;
+                            IpotGame* game2;
+                            IpotGame* game1;
+                            int multiplier = 0x19660d;
+                            game1 = lbl_8053AAF8;
+                            f32 z = 6.0f * ipotRandomFrom(game1, multiplier) + 6.0f;
+                            game2 = lbl_8053AAF8;
+                            f32 y = 0.6f * (2.0f * ipotRandomFrom(game2, multiplier) - 1.0f);
+                            game3 = lbl_8053AAF8;
+                            f32 x = 0.6f * (2.0f * ipotRandomFrom(game3, multiplier) - 1.0f);
+                            JGeometry::TVec3<f32> vel(x, y, z);
                             *(JGeometry::TVec3<f32>*)(rupy + 0x3c) = vel;
                         }
                     }
