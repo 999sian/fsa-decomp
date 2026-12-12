@@ -472,44 +472,41 @@ static inline JGeometry::TVec3f WRTC_circlePosition(u8* p) {
 }
 
 extern "C" void fn_800F9170(void* this_) {
-    u8* self = (u8*)this_;
-    self[0x249] = 1;
+    *((u8*)this_ + 0x249) = 1;
     JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> pos(WRTC_circlePosition(*(u8**)(self + 0x240)));
-    s32 id = *(s32*)(self + 0xa0);
+    const JGeometry::TVec3<f32>& pos = WRTC_circlePosition(*(u8**)((u8*)this_ + 0x240));
+    s32 id = *(s32*)((u8*)this_ + 0xa0);
     if (id != -1) {
         void* target = fn_801F666C(fn_801F856C(), id);
         if (target != 0 && *(u32*)((u8*)target + 0x1a0) == 'BOME') {
-            *(u16*)(self + 0x244) = 0x4000;
-            *(u16*)(self + 0x24e) = 0;
+            *(u16*)((u8*)this_ + 0x244) = 0x4000;
+            *(u16*)((u8*)this_ + 0x24e) = 0;
             return;
         }
     }
-    if (fn_801F3D94(self, 1) != 0) {
+    if (fn_801F3D94(this_, 1) != 0 || fn_801F305C(this_)) {
         return;
     }
-    if (fn_801F305C(self)) {
-        return;
-    }
-    *(u32*)(self + 0xb0) = 0x80002;
-    *(u16*)(self + 0x24e) += 1;
-    d = *(JGeometry::TVec3<f32>*)(*(u8**)(self + 0x240) + 0xc);
-    d -= *(JGeometry::TVec3<f32>*)(self + 0xc);
-    if (d.length() < lbl_8053C01C && *(u16*)(self + 0x24e) > 0x50) {
-        *(s32*)(self + 0x234) = 1;
+    *(u32*)((u8*)this_ + 0xb0) = 0x80002;
+    *(u16*)((u8*)this_ + 0x24e) += 1;
+    d = *(JGeometry::TVec3<f32>*)(*(u8**)((u8*)this_ + 0x240) + 0xc);
+    d -= *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc);
+    if (d.length() < 40.0f && *(u16*)((u8*)this_ + 0x24e) > 0x50) {
+        *(s32*)((u8*)this_ + 0x234) = 1;
     }
     d.normalize();
-    d.scale(lbl_8053BFC8);
+    d.scale(0.8f);
     d.z = 0.0f;
-    if (*(f32*)(self + 0x14) < lbl_8053BFFC || *(u16*)(self + 0x24e) < 0x50) {
+    if (*(f32*)((u8*)this_ + 0x14) < 10.0f || *(u16*)((u8*)this_ + 0x24e) < 0x50) {
         d.zero();
     }
-    ((JGeometry::TVec3<f32>*)(self + 0x3c))->set(d);
-    *(JGeometry::TVec3<f32>*)(self + 0xc) += *(JGeometry::TVec3<f32>*)(self + 0x3c);
-    *(u16*)(self + 0x244) += 0x480;
-    *(f32*)(self + 0x14) = lbl_8053C020 * __fabsf(WRTC_sinShort(*(u16*)(self + 0x244)));
-    if (*(f32*)(self + 0x14) <= lbl_8053BFE8) {
-        fn_801F0E34(self, 0x50083, 0);
+    ((JGeometry::TVec3<f32>*)((u8*)this_ + 0x3c))->set(d);
+    *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc) += *(JGeometry::TVec3<f32>*)((u8*)this_ + 0x3c);
+    *(u16*)((u8*)this_ + 0x244) += 0x480;
+    f32 height = __fabsf(WRTC_sinShort(*(u16*)((u8*)this_ + 0x244)));
+    *(f32*)((u8*)this_ + 0x14) = 25.0f * height;
+    if (*(f32*)((u8*)this_ + 0x14) <= 1.5f) {
+        fn_801F0E34(this_, 0x50083, 0);
     }
 }
 
