@@ -2307,17 +2307,12 @@ extern "C" void fn_8042C39C(u8* info, s16* block) {
     __dcbz(block, 64);
 
     if (t) {
-        u32 tmp;
-        u32 cw;
-        s32 cnt;
-        s32 sh;
-        s32 v;
+        s32 cnt = *(s32*)(info + 0x6a4);
+        u32 tmp = 33 - cnt;
+        s32 sh = cnt - 1;
+        u32 cw = *(u32*)(info + 0x6a0);
+        s32 v = t - tmp;
         u32 code;
-        cnt = *(s32*)(info + 0x6a4);
-        tmp = 33-cnt;
-        sh = cnt-1;
-        cw = *(u32*)(info + 0x6a0);
-        v = t-tmp;
         if (v <= 0) {
             code = cw << sh;
             *(s32*)(info + 0x6a4) = cnt + t;
@@ -3047,6 +3042,16 @@ static inline s16 roundADPCM(s64 sample) {
 struct BitReader;
 extern "C" void fn_8042DC88(BitReader* r, u8* p);
 extern "C" s32 fn_8042DCC4(BitReader* r);
+struct THPAudioRecordHeader {
+    u32 offsetNextChannel;
+    u32 sampleSize;
+    s16 lCoef[8][2];
+    s16 rCoef[8][2];
+    s16 lYn1;
+    s16 lYn2;
+    s16 rYn1;
+    s16 rYn2;
+};
 #pragma dont_inline off
 extern "C" s32 fn_8042DD54(s16* param_1, u8* param_2, s32 param_3) {
     u32 base;
