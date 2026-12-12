@@ -349,10 +349,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 f32 px = this_->mPos.x + (f32)sGoalOffsX[this_->mType][i];
                 f32 py = this_->mPos.y + (f32)sGoalOffsY[this_->mType][i];
                 box = this_->mBox;
-                box.x0 += px;
-                box.x1 += px;
-                box.y0 += py;
-                box.y1 += py;
+                box.add(px, py);
                 this_->mPlayer[i] = -1;
                 for (j = 0; j < num; j++) {
                     if (fn_8023B0F4(fn_8022EA0C(j), &box, this_->mRoom, 0, 0.0f)) {
