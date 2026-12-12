@@ -732,14 +732,6 @@ extern "C" void fn_803075AC(void* h, s32 room, void* pos, s32 id, s32 a, s32 b, 
 extern "C" void fn_801F06F0(void* actor, const char* res, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" s32 fn_8023CB24(s32 i);
 extern "C" s8 fn_8023CA88(s32 i);
-extern const s32 lbl_80471948[12];
-extern const u16 lbl_80471978[12];
-extern const u16 lbl_80471990[12];
-extern const u16 lbl_804719A8[12];
-extern const u16 lbl_804719C0[12];
-extern const s32 lbl_80471A08[8];
-extern const char lbl_80471A28[];
-extern const char lbl_80471A3C[];
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DC8;
 extern const f32 lbl_80541DCC;
