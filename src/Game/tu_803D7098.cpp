@@ -230,18 +230,13 @@ struct FsaVtJ2D {
     virtual void set76(void*, void*);
 };
 extern "C" void fn_803D7098(u8* param_1) {
-    f32 f28;
-    f32 f29;
-    f32 f30;
-    f32 f31;
-    f32 f0;
     u8* p;
     s32 i;
+    s16 a;
     u8* q;
     s32 j;
-    s32 k;
     s16 b;
-    s16 a;
+    s32 k;
     u8 flag0 = 0;
     u8 flag1 = 0;
     u8 flag2 = 0;
@@ -266,11 +261,10 @@ extern "C" void fn_803D7098(u8* param_1) {
         flag3 = 1;
     } else {
         q = param_1;
-        for (k = 0, j = 0; k < 2; k++, j += 5) {
+        for (k = 0, j = 0; k < 2; j += 5, q += 4, k++) {
             if (*(s32*)(param_1 + 0x60) > j) {
                 flag3 = fn_80402940(*(void**)(q + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
             }
-            q += 4;
         }
     }
 
@@ -286,44 +280,22 @@ extern "C" void fn_803D7098(u8* param_1) {
         if (a >= 0 && a < 4) {
             b = *(s16*)(param_1 + 0x6a);
             if (b >= 0) {
-                f32 baseX, tmpX, originX, targetX;
-                tmpX = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[0][0])->getBounds())[0];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[0])->getBounds())[0];
-                baseX = f0 + tmpX;
-                tmpX = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[a][b])->getBounds())[0];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[*(s16*)(param_1 + 0x68)])->getBounds())[0];
-                targetX = f0 + tmpX;
-                originX = ((f32*)((J2DPane*)*(void**)(param_1 + 0x8))->search(0x0050306B616B3030ULL)->getBounds())[0];
-                tmpX = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[0])->getBounds())[0];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(0x004E646174613033ULL)->getBounds())[0];
-                tmpX = f0 + tmpX;
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[0][0])->getBounds())[0];
-                f0 = f0 + tmpX;
-                f0 = f0 - originX;
-                f0 = f0 + targetX;
-                f0 = f0 - baseX;
-                *(f32*)(param_1 + 0x58) = f0;
-
-                f28 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[0][0])->getBounds())[1];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[0])->getBounds())[1];
-                f28 = f0 + f28;
-                f29 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[*(s16*)(param_1 + 0x68)][*(s16*)(param_1 + 0x6a)])->getBounds())[1];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[*(s16*)(param_1 + 0x68)])->getBounds())[1];
-                f29 = f0 + f29;
-                f30 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x8))->search(0x0050306B616B3030ULL)->getBounds())[1];
-                f31 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477408[0])->getBounds())[1];
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(0x004E646174613033ULL)->getBounds())[1];
-                f31 = f0 + f31;
-                f0 = ((f32*)((J2DPane*)*(void**)(param_1 + 0x4))->search(lbl_80477180[0][0])->getBounds())[1];
-                f0 = f0 + f31;
-                f0 = f0 - f30;
-                f0 = f0 + f29;
-                f0 = f0 - f28;
-                *(f32*)(param_1 + 0x5c) = f0;
+#define PANE(off, tag) ((f32*)((J2DPane*)*(void**)(param_1 + off))->search(tag)->getBounds())
+                *(f32*)(param_1 + 0x58) =
+                    PANE(0x4, lbl_80477180[0][0])[0] + (PANE(0x4, 0x004E646174613033ULL)[0] + PANE(0x4, lbl_80477408[0])[0])
+                    - PANE(0x8, 0x0050306B616B3030ULL)[0]
+                    + (PANE(0x4, lbl_80477408[*(s16*)(param_1 + 0x68)])[0] + PANE(0x4, lbl_80477180[a][b])[0])
+                    - (PANE(0x4, lbl_80477408[0])[0] + PANE(0x4, lbl_80477180[0][0])[0]);
+                *(f32*)(param_1 + 0x5c) =
+                    PANE(0x4, lbl_80477180[0][0])[1] + (PANE(0x4, 0x004E646174613033ULL)[1] + PANE(0x4, lbl_80477408[0])[1])
+                    - PANE(0x8, 0x0050306B616B3030ULL)[1]
+                    + (PANE(0x4, lbl_80477408[*(s16*)(param_1 + 0x68)])[1] + PANE(0x4, lbl_80477180[*(s16*)(param_1 + 0x68)][*(s16*)(param_1 + 0x6a)])[1])
+                    - (PANE(0x4, lbl_80477408[0])[1] + PANE(0x4, lbl_80477180[0][0])[1]);
+#undef PANE
+                fn_80402E08(*(void**)(param_1 + 0x44), *(f32*)(param_1 + 0x58), *(f32*)(param_1 + 0x5c));
             }
         }
     }
-    fn_80402E08(*(void**)(param_1 + 0x44), *(f32*)(param_1 + 0x58), *(f32*)(param_1 + 0x5c));
 }
 
 
