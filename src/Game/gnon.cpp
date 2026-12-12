@@ -362,29 +362,28 @@ extern const f32 lbl_8053E278;
 extern f32 lbl_8053E27C;
 extern f32 lbl_8053E280;
 extern f32 lbl_8053E284;
-static inline void gnonSetRotScale(f32 (*m)[4], f32 angle, f32 scaleX, f32 scaleY) {
-    f32 sx, sy, sz, cx, cy, cz;
-    f32 ss, cc, cs;
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    sx = sin(0.0f);
-    sy = sin(angle);
-    sz = sin(0.0f);
-    cx = cos(0.0f);
-    cy = cos(angle);
-    cz = cos(0.0f);
-    ss = sx * sy;
-    cc = cx * cz;
-    cs = cx * sz;
+static inline void gnonSetRotScale(f32 (*m)[4], f32 rx, const u16* angle, f32 rz, const f32 scaleX, const f32 scaleY) {
+    f32 ry = *angle / -10430.2275390625f;
+    f32 sz, sy, sx, cz, cy, cx;
+    sx = sin(rx);
+    sy = sin(ry);
+    sz = sin(rz);
+    cx = cos(rx);
+    cy = cos(ry);
+    cz = cos(rz);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
     m[0][0] = scaleX * (cy * cz);
     m[1][0] = scaleX * (cy * sz);
     m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (ss * cz - cs);
-    m[1][1] = scaleY * (ss * sz + cc);
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
     m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleY * (cc * sy + sx * sz);
-    m[1][2] = scaleY * (cs * sy - sx * cz);
+    m[0][2] = scaleY * (cxcz * sy + sxsz);
+    m[1][2] = scaleY * (cxsz * sy - sxcz);
     m[2][2] = scaleY * (cx * cy);
 }
 struct GnonDrawTables {
@@ -430,31 +429,22 @@ static inline void gnonSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[2][2] = z;
 }
 extern "C" void fn_80192090(char* this_) {
-    f32 z;
-    f32 y;
-    f32 x;
-    GnonDrawTables* tables = (GnonDrawTables*)lbl_804A1FF8;
     DrawRec rec;
     f32 m[3][4];
-    m[0][3] = lbl_8053E278;
-    m[1][3] = lbl_8053E278;
-    m[2][3] = lbl_8053E278;
-    u32 type = *(u32*)(this_ + 0x90);
-    if (type == 0x1f) {
+    m[0][3] = m[1][3] = m[2][3] = 0.0f;
+    if (*(u32*)(this_ + 0x90) == 0x1f) {
         return;
     }
-    x = *(f32*)(this_ + 0xc);
-    y = *(f32*)(this_ + 0x10);
-    z = *(f32*)(this_ + 0x14);
-    if (type != 0) {
-        if (type == 0x1e) {
+    f32 x = *(f32*)(this_ + 0xc);
+    f32 y = *(f32*)(this_ + 0x10);
+    f32 z = *(f32*)(this_ + 0x14);
+    if (*(u32*)(this_ + 0x90) != 0) {
+        if (*(u32*)(this_ + 0x90) == 0x1e) {
             rec.b1f = 0;
             rec.b1d = 5;
-            m[0][3] = lbl_8053E278;
-            m[1][3] = lbl_8053E278;
-            m[2][3] = lbl_8053E278;
-            gnonSetRotation(m, lbl_8053E278, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, lbl_8053E278, 1.4f, 1.4f);
-            const ResTIMG* tex = fn_804032E8('GANO', lbl_80467F8C);
+            m[0][3] = m[1][3] = m[2][3] = 0.0f;
+            gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f, 1.4f, 1.4f);
+            const ResTIMG* tex = fn_804032E8('GANO', sYariMawashi01);
             rec.w18 = m;
             ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
             rec.w30 = -1;
@@ -470,22 +460,18 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[2] = 0;
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -2;
-        const char** names = tables->names1;
-        const ResTIMG* tex = fn_804032E8('GANO', names[*(s32*)(this_ + 0x284)]);
+        const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
         fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
         JUTTexture shadow(tex, 0);
         f32 offX = 0.5f * -(f32)shadow.getWidth();
         f32 offY = 0.5f * -(f32)shadow.getHeight();
         if (*(s32*)(this_ + 0x28c) == 5) {
-            m[0][3] = 0.0f;
-            m[1][3] = 0.0f;
-            m[2][3] = 0.0f;
-            gnonSetRotation(m, lbl_8053E278, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, lbl_8053E278, 1.4f, 1.4f);
-            tex = fn_804032E8('GANO', lbl_80467F8C);
+            m[0][3] = m[1][3] = m[2][3] = 0.0f;
+            gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f, 1.4f, 1.4f);
+            tex = fn_804032E8('GANO', sYariMawashi01);
         } else {
             gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
-            const char** names2 = tables->names2;
-            tex = fn_804032E8('GANO', names2[*(s32*)(this_ + 0x288)]);
+            tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
         }
         rec.w18 = m;
         ((u8*)&rec.w10)[0] = 0;
@@ -494,9 +480,8 @@ extern "C" void fn_80192090(char* this_) {
         ((u8*)&rec.w10)[3] = 100;
         rec.b1d = -1;
         JUTTexture body(tex, 0);
-        f32 (*offs)[2] = tables->offsets;
-        offX += 0.5f * (f32)body.getWidth() + offs[*(s32*)(this_ + 0x28c)][0];
-        offY += 0.5f * (f32)body.getHeight() + offs[*(s32*)(this_ + 0x28c)][1];
+        offX += 0.5f * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+        offY += 0.5f * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
         *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
         *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
@@ -525,32 +510,27 @@ extern "C" void fn_80192090(char* this_) {
     } else {
         rec.w30 = 0x11;
     }
-    const char** names = tables->names1;
-    const ResTIMG* tex = fn_804032E8('GANO', names[*(s32*)(this_ + 0x284)]);
+    const ResTIMG* tex = fn_804032E8('GANO', sBodyTex[*(s32*)(this_ + 0x284)]);
     fn_801EFD34(this_, tex, &rec, -1, 0.0f, 0.0f, 0.0f);
     JUTTexture head(tex, 0);
     f32 offX = 0.5f * -(f32)head.getWidth();
     f32 offY = 0.5f * -(f32)head.getHeight();
     if (*(s32*)(this_ + 0x28c) == 5) {
-        m[0][3] = 0.0f;
-        m[1][3] = 0.0f;
-        m[2][3] = 0.0f;
-        gnonSetRotation(m, lbl_8053E278, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, lbl_8053E278,
+        m[0][3] = m[1][3] = m[2][3] = 0.0f;
+        gnonSetRotation(m, 0.0f, *(u16*)(this_ + 0x2b4) / -10430.2275390625f, 0.0f,
                         1.4f * *(f32*)(this_ + 0x2d0), 1.4f * *(f32*)(this_ + 0x2d4));
-        tex = fn_804032E8('GANO', lbl_80467F8C);
+        tex = fn_804032E8('GANO', sYariMawashi01);
     } else {
         gnonSetScale(m, *(f32*)(this_ + 0x2d0), *(f32*)(this_ + 0x2d4), *(f32*)(this_ + 0x2d4));
-        const char** names2 = tables->names2;
-        tex = fn_804032E8('GANO', names2[*(s32*)(this_ + 0x288)]);
+        tex = fn_804032E8('GANO', sYariTex[*(s32*)(this_ + 0x288)]);
     }
     rec.w18 = m;
     rec.w30 = -1;
     rec.b1d = 5;
     ((u8*)&rec.w10)[3] = (s32)*(f32*)(this_ + 0x2b0);
     JUTTexture body(tex, 0);
-    f32 (*offs)[2] = tables->offsets;
-    offX += 0.5f * (f32)body.getWidth() + offs[*(s32*)(this_ + 0x28c)][0];
-    offY += 0.5f * (f32)body.getHeight() + offs[*(s32*)(this_ + 0x28c)][1];
+    offX += 0.5f * (f32)body.getWidth() + sYariOffset[*(s32*)(this_ + 0x28c)][0];
+    offY += 0.5f * (f32)body.getHeight() + sYariOffset[*(s32*)(this_ + 0x28c)][1];
     *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x2cc) = *(f32*)(this_ + 0x14);
