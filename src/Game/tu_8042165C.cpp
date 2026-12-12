@@ -248,7 +248,12 @@ static inline bool HudHasFlag(u8* self, u32 mask) {
 // tables are separate arrays of this file, which the compiler pools behind one base.
 // TODO: only the layout is right so far. hudMarkTags has its real values; every table initialised
 // with a lone 1 is a PLACEHOLDER whose contents still have to be copied from the original.
-extern const u8 hudTagsHead[0x688] = {1};         // 0x000 PLACEHOLDER (texture names, meter/heart/item tags)
+extern const u8 hudTagsHead[0x228] = {1};         // 0x000 PLACEHOLDER (texture names, meter tags)
+extern const u64 hudHeartTagsA[4][8] = {{1}};     // 0x228 PLACEHOLDER
+extern const u64 hudHeartTagsB[4][8] = {{1}};     // 0x328 PLACEHOLDER
+extern const u64 hudHeartTagsC[4][8] = {{1}};     // 0x428 PLACEHOLDER
+extern const u64 hudHeartTagsD[4][8] = {{1}};     // 0x528 PLACEHOLDER
+extern const u8 hudTagsMid[0x60] = {1};           // 0x628 PLACEHOLDER
 extern const u64 hudItemTags[4][3] = {{1}};       // 0x688 PLACEHOLDER
 extern const u64 hudDigitTags0[4][12] = {{1}};    // 0x6e8 PLACEHOLDER
 extern const u64 hudDigitTags1[4][12] = {{1}};    // 0x868 PLACEHOLDER
