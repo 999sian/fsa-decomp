@@ -31,14 +31,16 @@ extern "C" Actor* fn_80346E24(Actor* p, s16 n) {
 
 extern "C" double sin(double);
 extern "C" double cos(double);
-static inline void setDrawRotation(Mtx m, f32 angle, f32 scale) {
-    f32 sz,sy,sx,cx,cy,cz;
-    sx=sin(lbl_80542438);
-    sy=sin(angle);
-    sz=sin(lbl_80542438);
-    cx=cos(lbl_80542438);
-    cy=cos(angle);
-    cz=cos(lbl_80542438);
+static inline f32 drawSin(f32 x) { return sin(x); }
+static inline f32 drawCos(f32 x) { return cos(x); }
+static inline void setDrawRotation(Mtx m, f32& angle, f32& scale) {
+    f32 cx;
+    f32 sx=drawSin(lbl_80542438);
+    f32 sy=drawSin(angle);
+    f32 sz=drawSin(lbl_80542438);
+    cx=drawCos(lbl_80542438);
+    f32 cy=drawCos(angle);
+    f32 cz=drawCos(lbl_80542438);
     f32 cxcz=cx*cz;
     f32 sxsy=sx*sy;
     f32 cxsz=cx*sz;
