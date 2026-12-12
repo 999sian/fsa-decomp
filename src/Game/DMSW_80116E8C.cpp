@@ -183,9 +183,12 @@ static inline void dmswKillEmitter(u8*& slot) {
 }
 
 static inline void dmswKillEmitters(char* p) {
-    for (int i = 0; i < 4; i++) {
-        u8** fx = (u8**)(p + i * 4);
-        u8* e = fx[0x288 / 4];
+    u8* e;
+    u8** fx;
+    int i;
+    for (i = 0; i < 4; i++) {
+        fx = (u8**)(p + i * 4);
+        e = fx[0x288 / 4];
         if (e) {
             *(u32*)(e + 0xf4) |= 1;
             *(s32*)(e + 0x24) = 1;
