@@ -2667,20 +2667,12 @@ extern "C" MenuOwner* fn_80411C48(MenuOwner* self, s16 freeFlag) {
 		for (s32 i = 0; i < 3; i++) {
 			menuKillEmitter(self->m2ec[i]);
 		}
-		{
-			MenuEffect* e = self->m308;
+		for (s32 i = 0; i < 2; i++) {
+			MenuEffect* e = self->effects[i];
 			if (e != 0) {
 				e->flags |= 1;
 				e->maxFrame = 1;
-				self->m308 = 0;
-			}
-		}
-		{
-			MenuEffect* e = self->m30c;
-			if (e != 0) {
-				e->flags |= 1;
-				e->maxFrame = 1;
-				self->m30c = 0;
+				self->effects[i] = 0;
 			}
 		}
 		delete self->m04;
