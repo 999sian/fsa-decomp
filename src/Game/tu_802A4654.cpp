@@ -243,9 +243,8 @@ static inline u8 goalPlayerNum() { return fn_80138A30(lbl_8053AAF8); }
 extern "C" void fn_802A4A4C(Goal* this_) {
     JGeometry::TVec3f pos;
     GoalBox box;
-    u8 num;
     s32 i;
-    s32 next;
+    int next;
     s32 j;
 
     switch (this_->mState) {
