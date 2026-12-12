@@ -436,7 +436,7 @@ extern "C" void fn_8035C3A8(u8* p) {
         fn_801F0E34(p, 0x30086, 0);
     }
     FsaStateEntry* e = &lbl_804AD400[*(s32*)(p + 0x230)];
-    (((FsaStateEntry*)p)->*e->fn)();
+    (((ENPC*)p)->*e->fn)();
 }
 
 extern "C" void fn_8035C4B8(void) {}
