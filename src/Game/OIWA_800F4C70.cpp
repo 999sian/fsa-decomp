@@ -222,6 +222,8 @@ static const f32 sOiwaTileOffsets[4][2] = {
     { 8.0f, 8.0f },
 };
 
+struct OiwaOffset { f32 x, y; };
+
 // Is a player's ball inside the box?
 static inline u8 oiwaBallInBox(s32 i, s32 j, f32 x0, f32 y0, f32 x1, f32 y1) {
     JGeometry::TVec3<f32> pt;
@@ -338,8 +340,8 @@ extern "C" void fn_800F5E08(char* this_) {
         }
         if (*(u8*)(this_ + 0x230) == 4) {
             pptr = &p;
-            for (j = 0; j < 4; j++) {
-                off = lbl_80463678[j];
+            off = sOiwaTileOffsets[0];
+            for (j = 0; j < 4; j++, off += 2) {
                 *pptr = OIWA_POS(this_);
                 pptr->x = pptr->x + off[0];
                 pptr->y = pptr->y + off[1];
