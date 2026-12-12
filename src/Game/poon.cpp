@@ -105,51 +105,28 @@ static inline void poonRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 
 #pragma opt_strength_reduction off
 extern "C" void fn_80167998(char* this_) {
-             if (*(s32*)(this_ + 0x230) == 2) {
-                 PoonDrawParam prm;
-                 f32 mtx[3][4];
-              register f32 scale;
-            f32 ry;
-            register f32 cx;
-                 prm.reset();
-                 mtx[0][3] = 0.0f;
-                 mtx[1][3] = 0.0f;
-                 mtx[2][3] = 0.0f;
-                 prm.mMtx = mtx;
-                 f32 rx = 0.0f;
-               ry = *(f32*)(this_ + 0x258);
-               scale = *(f32*)(this_ + 0x254);
-                 f32 rz = 0.0f;
-                 f32 sx = sin(rx);
-                 f32 sy = sin(ry);
-                 f32 sz = sin(rz);
-                 cx = cos(rx);
-                 f32 cy = cos(ry);
-                 f32 sxsy;
-                 f32 cz = cos(rz);
-          f32 cxsz, cxcz;
-        cxcz = cx * cz;
-        sxsy = sx * sy;
-        cxsz = cx * sz;
-                 mtx[0][0] = scale * (cy * cz);
-                 mtx[1][0] = scale * (cy * sz);
-                 mtx[2][0] = scale * -sy;
-                 mtx[0][1] = scale * (sxsy * cz - cxsz);
-                 mtx[1][1] = scale * (sxsy * sz + cxcz);
-                 mtx[2][1] = scale * (sx * cy);
-                 mtx[0][2] = scale * (cxcz * sy + sx * sz);
-                 mtx[1][2] = scale * (cxsz * sy - sx * cz);
-                 mtx[2][2] = scale * (cx * cy);
-                 prm.mMtx = mtx;
-                 s32 id = *(s32*)(this_ + 0x250) + 0x92;
-                 if (*(s32*)(this_ + 0x4) < 8) {
-                     void* res = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80466338);
-                     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &prm, 1.0f, 1.0f);
-                 }
-             } else {
-                 fn_801F06F0(this_, lbl_80466338, *(s32*)(this_ + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
-             }
-         }
+    if (*(s32*)(this_ + 0x230) == 2) {
+        PoonDrawParam prm;
+        f32 mtx[3][4];
+        prm.reset();
+        f32 zero = 0.0f;
+        mtx[0][3] = zero;
+        mtx[1][3] = zero;
+        mtx[2][3] = zero;
+        prm.mMtx = mtx;
+        f32 angle = *(f32*)(this_ + 0x258);
+        f32 scale = *(f32*)(this_ + 0x254);
+        poonRotMtx(mtx, zero, angle, zero, scale);
+        prm.mMtx = mtx;
+        s32 id = *(s32*)(this_ + 0x250) + 0x92;
+        if (*(s32*)(this_ + 0x4) < 8) {
+            void* res = (*(PoonResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80466338);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), this_ + 0xc, res, id, &prm, 1.0f, 1.0f);
+        }
+    } else {
+        fn_801F06F0(this_, lbl_80466338, *(s32*)(this_ + 0x250) + 0x92, 0, 0, 1.0f, 1.0f);
+    }
+}
 #pragma opt_strength_reduction reset
 extern "C" u8 sincosTable___5JMath[];
 extern "C" u16 fn_8022461C(void* p, s32 room);
