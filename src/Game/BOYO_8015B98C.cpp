@@ -186,7 +186,8 @@ extern "C" void fn_8015B9EC(char* this_) {
 extern "C" s32 fn_8023DE58(s32);
 extern "C" void* fn_8023E724(s32);
 static inline bool isPlayerInRoom(s32 player, s32 room) {
-    return room == fn_8023DE58(player);
+    s32 playerRoom = fn_8023DE58(player);
+    return playerRoom == room;
 }
 extern "C" void fn_80239914(f32* box, s32 room, s32 p);
 extern "C" s32 fn_8022CAF8(s32);
@@ -280,10 +281,12 @@ extern "C" void fn_8015BC7C(char* this_) {
         }
     }
 
+    bool ok;
+    s32 hit;
     s32 target = -1;
     for (s32 k = 0; k < 4; k++) {
         if (idx[k] >= 0) {
-            bool ok = false;
+            ok = false;
             if (fn_8022CAF8(idx[k]) != 4 && fn_8022CAF8(idx[k]) != 5) {
                 ok = true;
             } else if (!fn_8022F478(idx[k])) {
@@ -296,7 +299,7 @@ extern "C" void fn_8015BC7C(char* this_) {
         }
     }
 
-    s32 hit = fn_801F285C(this_, 0, 0, 0, -1);
+    hit = fn_801F285C(this_, 0, 0, 0, -1);
     s32 other = fn_801F82CC(fn_801F856C(), this_, *(u8*)(this_ + 0x195), 32.0f);
     *(s32*)(this_ + 0xb0) = 0x42304;
 
@@ -326,7 +329,8 @@ extern "C" void fn_8015BC7C(char* this_) {
     switch (*(s32*)(this_ + 0x90)) {
     case 1:
         if (*(s32*)(this_ + 0x240) == 0) {
-            f32 t = 0.3f * (2.0f * (f32)*(s32*)(this_ + 0x238)) + 0.3f;
+            f32 t = 0.3f;
+            t += 0.3f * (2.0f * (f32)*(s32*)(this_ + 0x238));
             switch (*(s32*)(this_ + 0x98)) {
             case 0:
                 *(f32*)(this_ + 0x260) = t;
