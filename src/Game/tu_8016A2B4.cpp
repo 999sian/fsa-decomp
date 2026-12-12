@@ -1047,12 +1047,31 @@ extern "C" void fn_8016D33C(u8* self) {
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JAudio/JAUSoundObject.h"
 
-static inline f32 effectRandom8016D398(u8* base=lbl_8053AAF8, const unsigned int multiplier=0x19660d) {
-    volatile u32* seed=(volatile u32*)(base+0xb4);
-    *seed=*seed*multiplier+0x3c6ef35f;
-    union { u32 u; f32 f; } v;
-    v.u=(*seed>>9)|0x3f800000;
-    return v.f-lbl_8053D93C;
+struct EffectRandom {
+    u32 seed;
+    f32 get_ufloat_1() {
+        union { f32 f; u32 s; } out;
+        seed=seed*0x19660d+0x3c6ef35f;
+        out.s=(seed>>9)|0x3f800000;
+        return out.f-lbl_8053D93C;
+    }
+};
+struct EffectGame {
+    u8 pad[0xb4];
+    EffectRandom rnd;
+};
+#define effectRandom8016D398() (((EffectGame*)lbl_8053AAF8)->rnd.get_ufloat_1())
+
+static inline void positionEffectA8016D398(u8* p) {
+    f32 ry=effectRandom8016D398();
+    f32 rx=effectRandom8016D398();
+    *(f32*)(p+4)=lbl_8053D9C0*rx-lbl_8053D9C4;
+    *(f32*)(p+8)=lbl_8053D9C8*ry+lbl_8053D970;
+    *(f32*)(p+0xc)=lbl_8053D944;
+}
+
+static inline void playEffectSound8016D398(u8* p,u32 id) {
+    (*(JAUSoundObject**)(p+0x18))->startSound(JAISoundID(id));
 }
 
 static inline void spawnEffectA8016D398(void* a5,s32 a3,void* a8) {
