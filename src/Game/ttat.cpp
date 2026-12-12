@@ -173,6 +173,13 @@ extern const f32 lbl_8053E718;
 extern const f32 lbl_8053E71C;
 extern const f32 lbl_8053E720;
 
+static inline f32 ttatSinShort(s16 angle) {
+    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
+}
+static inline f32 ttatCosShort(s16 angle) {
+    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3) + 4);
+}
+
 static inline void ttatSetMode(char* p, s32 mode) {
     if (*(s32*)(p + 0x260) != mode) {
         *(s32*)(p + 0x260) = mode;
