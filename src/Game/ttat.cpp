@@ -545,7 +545,22 @@ extern "C" void* fn_801AA464(char* this_, s16 freeFlag) {
 extern const f32 lbl_8053E724, lbl_8053E728, lbl_8053E72C, lbl_8053E730, lbl_8053E734, lbl_8053E738, lbl_8053E73C;
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
-#pragma opt_propagation on
+
+struct TtatWork {
+    u8 pad0[0x234];
+    s32 timers[3];
+    u8 pad240[0x30];
+    s32 handles[4];
+    Vec childPos[4];
+};
+
+static inline void ttatSetBox(char* p, s32 ofs, f32 min, f32 max) {
+    *(f32*)(p + ofs) = min;
+    *(f32*)(p + ofs + 4) = min;
+    *(f32*)(p + ofs + 8) = max;
+    *(f32*)(p + ofs + 12) = max;
+}
+
 extern "C" void fn_801AA508(char* p) {
  char* pos;
  char* handles;
