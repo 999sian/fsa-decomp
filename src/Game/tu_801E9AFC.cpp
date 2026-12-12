@@ -250,17 +250,6 @@ static inline void fsaDrawSlots(FsaSlotManager* self, u8 both, const bool entrie
         }
     }
 }
-static inline bool fsaHasWork(u8* self, u8 both, bool& entries) {
-    FsaSlot* slots = (FsaSlot*)self;
-    if (both) {
-        entries = (u8)(slots[0].count > 0 || slots[1].count > 0);
-        return (u8)(entries || slots[0].unk74 > 0 || slots[1].unk74 > 0);
-    } else {
-        FsaSlot* s = &slots[self[0xf0]];
-        entries = fsaHasEntries(s);
-        return (u8)(entries || s->unk74 > 0);
-    }
-}
 extern "C" void fn_801E9C74(u8* param) {
     s32 i;
     bool b;
