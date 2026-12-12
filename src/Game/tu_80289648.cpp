@@ -97,17 +97,23 @@ static inline bool tuCheckHit3(u8* self, s32 idx, s32 room) {
     return false;
 }
 
+static inline JGeometry::TBox2f tuGetBox(const void* p) {
+    return *(const JGeometry::TBox2f*)p;
+}
+
+static inline JGeometry::TVec2<f32> tuCenterOf(const JGeometry::TBox2f* b) {
+    return JGeometry::TVec2<f32>(0.5f * (b->i.x - b->f.x) + b->f.x, 0.5f * (b->i.y - b->f.y) + b->f.y);
+}
+
 static inline void tuBoxCenter2(const JGeometry::TBox2f* box, JGeometry::TVec3f& c) {
-    JGeometry::TBox2f b;
-    b.set(box->i.x, box->i.y, box->f.x, box->f.y);
     c.z = 0.0f;
-    c.x = 0.5f * (b.i.x - b.f.x) + b.f.x;
-    c.y = 0.5f * (b.i.y - b.f.y) + b.f.y;
+    JGeometry::TVec2<f32> m = tuCenterOf(box);
+    c.x = m.x;
+    c.y = m.y;
 }
 
 static inline bool tuInBox4(const JGeometry::TVec3f& v, const f32* box) {
-    JGeometry::TBox2f b;
-    b.set(box[0], box[1], box[2], box[3]);
+    JGeometry::TBox2f b = tuGetBox(box);
     bool ret = false;
     if (v.x >= b.i.x && v.y >= b.i.y && v.x < b.f.x && v.y < b.f.y) {
         ret = true;
