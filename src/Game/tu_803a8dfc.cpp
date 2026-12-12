@@ -3320,8 +3320,9 @@ static inline void IntroReadAlpha(Menu_Intro* m, u8* dst, const u64* tags, s32 c
     }
 }
 
-static inline void IntroSetupScores(u8* p, s32 count) {
-    for (s32 i = 0; i < count; i++) {
+static inline void IntroSetupScores(u8* p, const s32 count) {
+    int i;
+    for (i = 0; i < count; i++) {
         u8* q = p + i * 4;
         ((PaneVt_803B38E8*)*(void**)(q + 0xa8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
         ((PaneVt_803B38E8*)*(void**)(q + 0xb8))->v9C(*(s32*)((u8*)lbl_8053AD78 + 0x154));
