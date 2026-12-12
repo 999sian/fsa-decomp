@@ -605,6 +605,7 @@ case 5:
 }
 }
 
+#pragma dont_inline reset
 extern "C" void fn_80192BD8(char* this_);
 extern "C" void fn_80196020(char* this_, s32 idx) {
     if (idx < 0) {
