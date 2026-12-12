@@ -4954,9 +4954,9 @@ void fn_80253E6C(char* p) {
         F32(b, 0x18) = lbl_80540034;
         if (U8(lbl_8053AAF8, 0x80) == 0) {
             fn_802490A8(p);
-            fn_8026FD14(p);
-            fn_80251D50(p);
         }
+        fn_8026FD14(p);
+        fn_80251D50(p);
         if (U8(lbl_8053AAF8, 0x80) != 0) {
             S32(p, 0xd38)++;
             S32(p, 0x1208)++;
@@ -5029,8 +5029,7 @@ void fn_80253E6C(char* p) {
                     break;
                 }
             }
-        }
-        else {
+        } else {
             fn_80285E58(p);
         }
         fn_8024BDBC(p);
