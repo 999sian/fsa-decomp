@@ -382,23 +382,10 @@ extern "C" u32 fn_8035C15C(u8 *param_1, s32 param_2) {
 }
 
 extern "C" void fn_8035C1C4(u8 *param_1, s32 param_2, u32 param_3) {
-  struct Entry {
-    int m_0;
-    long m_4;
-  };
   *(u32 *)(param_1 + 0x250) = param_3;
   *(u32 *)(param_1 + 0x244) = 0;
   *(u32 *)(param_1 + 0x24c) = 0;
-  if (*(s32 *)(param_1 + 0x244) != 0) {
-    return;
-  }
-  register Entry *base = (Entry *)lbl_804AD460[param_2];
-  if (base[*(s32 *)(param_1 + 0x24c)].m_0 < 0) {
-    return;
-  }
-  *(u32 *)(param_1 + 0x244) = base[*(s32 *)(param_1 + (unsigned)0x24c)].m_4;
-  *(u32 *)(param_1 + 0x248) = base[*(s32 *)(param_1 + 0x24c)].m_0;
-  *(s32 *)(param_1 + 0x24c) = *(s32 *)(param_1 + 0x24c) + 1;
+  fn_8035C15C(param_1, param_2);
 }
 
 extern "C" void fn_801F06F0(void* mgr, u32* tbl, s32 id, void* buf, s32 n, f32 x, f32 y);
