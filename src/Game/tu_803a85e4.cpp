@@ -171,9 +171,11 @@ extern "C" void fn_80458090(void* obj);
 
 #define T85_RES (*(T85ResMgr**)((char*)lbl_8053AAF8[0] + 0xa4))
 
-#pragma opt_lifetimes off
+static inline void* getRes(u32 type, const char* name) {
+    return T85_RES->get(type, name);
+}
+
 Menu_803A8884::Menu_803A8884() {
-    *(void**)this = __vt__13Menu_803A8884;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     result = 4;
     if (lbl_80529DEC[0x242] == 0) {
