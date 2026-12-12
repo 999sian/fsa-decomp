@@ -2421,7 +2421,7 @@ extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
 extern "C" void fn_8013B438(void* mgr);
 extern "C" void* fn_802D6A9C();
 extern "C" void load__10JUTTextureF11_GXTexMapID(void* tex, s32 id);
-extern "C" void fn_802FC268(u8* this_, u8* arr, s32 i, u32 v);
+typedef void (*DrawTileLayerFn)(u8*, JGeometry::TVec3<f32>*, s32, u16*);
 extern "C" u32 lbl_805414E8;
 extern "C" void fn_802FC80C(u8* this_) {
     s32 i;
