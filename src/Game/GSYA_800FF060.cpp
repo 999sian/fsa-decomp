@@ -47,6 +47,17 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
     return this_;
 }
 
+// Time display: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
+static inline void gsyaShowTime(s32 slot) {
+    lbl_8053AF00[0x30] |= (u8)(1 << slot);
+}
+static inline void gsyaSetTime(s32 slot, s32 time) {
+    s32 seconds = time / 60;
+    s32 rest = (s32)((f32)(time - seconds * 60) / lbl_8053C110);
+    lbl_8053AF00[0x2c + slot] = seconds;
+    lbl_8053AF00[0x28 + slot] = rest;
+}
+
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
     s32 minutes;
