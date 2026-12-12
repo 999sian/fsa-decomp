@@ -63,6 +63,40 @@ static inline bool tuInBox2(const JGeometry::TVec3f& v, const f32* box) {
     return ret;
 }
 
+static inline void tuBoxCenter(const JGeometry::TBox2f* p, JGeometry::TVec3f& c) {
+    JGeometry::TBox2f box = *p;
+    c.z = 0.0f;
+    c.x = 0.5f * (box.i.x - box.f.x) + box.f.x;
+    c.y = 0.5f * (box.i.y - box.f.y) + box.f.y;
+}
+
+static inline bool tuInBox3(const JGeometry::TVec3f& v, const JGeometry::TBox2f* p) {
+    JGeometry::TBox2f box = *p;
+    bool ret = false;
+    if (v.x >= box.i.x && v.y >= box.i.y && v.x < box.f.x && v.y < box.f.y) {
+        ret = true;
+    }
+    return ret;
+}
+
+static inline bool tuCheckHit3(u8* self, s32 idx, s32 room) {
+    s32 r = fn_8023DE58(idx);
+    if (r != room) {
+        return false;
+    }
+    for (s32 j = 0; j < 8; j++) {
+        JGeometry::TVec3f v;
+        fn_8022E088(idx, j, &v);
+        v -= *(JGeometry::TVec3f*)(self + 0xc);
+        v.z = 0.0f;
+        if (tuInBox3(v, (JGeometry::TBox2f*)(self + 0x60))) {
+            fn_8022DF48(idx);
+            return true;
+        }
+    }
+    return false;
+}
+
 static inline bool tuCheckHit2(u8* self, s32 idx, s32 room) {
     s32 r = fn_8023DE58(idx);
     if (r != room) {
