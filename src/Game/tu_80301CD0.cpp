@@ -181,7 +181,8 @@ struct Slot_80301CD0 {
     u8 f1;
     u8 f2;
     u8 type : 3;
-    u8 pad3 : 2;
+    u8 big : 1;
+    u8 rotate : 1;
     u8 idHi : 2;
     u8 flag : 1;
 };
