@@ -302,12 +302,14 @@ struct PtrVector {
         return needed > extended ? needed : extended;
     }
 
-    static u32* copy(u32* first, u32* last, u32* dst) {
+    static u32* copyWords(u32* first, u32* last, u32* dst) {
         while (first < last) {
             *dst++ = *first++;
         }
         return dst;
     }
+
+    static u32* copy(u32* first, u32* last, u32* dst) { return copyWords(first, last, dst); }
 
     static u32* copyBackward(u32* first, u32* last, u32* dstEnd) {
         while (last > first) {
@@ -323,73 +325,41 @@ struct PtrVector {
     }
 };
 
-extern "C" u32* fn_801189B0(u8* selfArg, void* positionArg, u32 amountArg) {
-    u8* self = selfArg;
-    u32 amount = amountArg;
-    u32 capacity;
-    u32* position = (u32*)positionArg;
-    u32* result;
-    u32 needed;
-    u32* buffer;
-    register u32* first;
-    u32* last;
-    register u32* src;
-    register u32* dst;
-    u32* split;
-    u32* it;
-    u32* volatile guard;
-    u8* volatile owner;
-    if (amount == 0) return position;
-    first = *(u32**)(self + 4);
-    needed = first == 0 ? 0 : ((s32)*(u32**)(self + 8) - (s32)first) / 4;
-    if (amount + needed <= *(u32*)(self + 0xc)) {
-        last = *(u32**)(self + 8);
-        split = position + amount;
-        if (split < last) {
-            src = last - amount;
-            dst = last;
-            u32* end = last;
-            u32* start = src;
-            while (src < end) *dst++ = *src++;
-            src = start;
-            dst = *(u32**)(self + 8);
-            while (src > position) *--dst = *--src;
-            for (it = position; it != split; ++it) {}
-            *(u32**)(self + 8) += amount;
-            return position;
-        } else {
-            src = position;
-            dst = split;
-            while (src < last) *dst++ = *src++;
-            for (it = position; it != *(u32**)(self + 8); ++it) {}
-        }
-        *(u32**)(self + 8) += amount;
+extern "C" void* fn_801189B0(PtrVector* self, void* position, u32 count) {
+    u32* it = (u32*)position;
+    if (count == 0) {
         return position;
     }
-    needed = first == 0 ? 0 : ((s32)*(u32**)(self + 8) - (s32)first) / 4;
-    u32 newSize = needed + amount;
-    capacity = ((u32(*)(u32,u32,u32))*(void**)(self + 0x10))(*(u32*)(self + 0xc), needed, amount);
-    capacity = newSize > capacity ? newSize : capacity;
-    buffer = (u32*)__nw__FUl(capacity * 4);
-    if (buffer == 0) return *(u32**)(self + 8);
-    src = *(u32**)(self + 4);
-    dst = buffer;
-    owner = self;
-    guard = buffer;
-    while (src < position) *dst++ = *src++;
-    result = dst;
-    src = position;
-    dst += amount;
-    last = *(u32**)(self + 8);
-    while (src < last) *dst++ = *src++;
-    first = *(u32**)(self + 4);
-    last = *(u32**)(self + 8);
-    for (it = first; it != last; ++it) {}
-    guard = first;
-    *(u32**)(self + 8) = buffer + (amount + (((s32)*(u32* volatile*)(self + 8) - (s32)*(u32* volatile*)(self + 4)) / 4));
-    *(u32**)(self + 4) = buffer;
-    *(u32*)(self + 0xc) = capacity;
-    __dl__FPv(first);
+    if (count + self->size() <= self->mCapacity) {
+        u32* split = it + count;
+        if (split < self->mEnd) {
+            u32* tail = self->mEnd - count;
+            PtrVector::copy(tail, self->mEnd, self->mEnd);
+            PtrVector::copyBackward(it, tail, self->mEnd);
+            PtrVector::destroy(it, split);
+            self->mEnd += count;
+            return position;
+        } else {
+            PtrVector::copy(it, self->mEnd, split);
+            PtrVector::destroy(it, self->mEnd);
+            self->mEnd += count;
+            return position;
+        }
+    }
+    u32 capacity = self->extendedSize(count);
+    u32* buffer = (u32*)__nw__FUl(capacity * 4);
+    if (buffer == 0) {
+        return self->mEnd;
+    }
+    PtrVector::BufferGuard guard(self, buffer);
+    u32* copied = PtrVector::copy(self->mBegin, it, buffer);
+    void* result = copied;
+    PtrVector::copy(it, self->mEnd, copied + count);
+    PtrVector::destroy(self->mBegin, self->mEnd);
+    guard.set(self->mBegin);
+    self->mEnd = buffer + (count + ((s32)self->mEnd - (s32)self->mBegin) / 4);
+    self->mBegin = buffer;
+    self->mCapacity = capacity;
     return result;
 }
 
