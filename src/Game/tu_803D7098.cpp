@@ -535,15 +535,12 @@ extern "C" void fn_803D8364(u8* param_1) {
                 fn_80402E08(*(void**)(param_1 + 0x24), lbl_80543534, lbl_80543534);
                 fn_80402E08(*(void**)(param_1 + 0x28), lbl_80543534, f31);
             }
-            if (lbl_80543534 == f31) {
-                if (param_1[0x79] != param_1[0x78]) {
-                    param_1[0x79] = param_1[0x78];
-                    u8* o = *(u8**)(param_1 + 0x2c);
-                    (*(FsaSlots**)(o + 4))->v7((s32)f30);
-                }
+            if (lbl_80543534 == f31 && param_1[0x79] != param_1[0x78]) {
+                param_1[0x79] = param_1[0x78];
             }
         }
-        ((*(FsaNodeB**)(param_1 + 4))->v13(0x5061636375723031ULL))->v7((s32)f30);
+        ((J2DPane*)*(void**)(*(u8**)(param_1 + 0x2c) + 4))->setAlpha((u8)f30);
+        ((J2DPane*)(*(J2DPane**)(param_1 + 4))->search(0x5061636375723031ULL))->setAlpha((u8)f30);
         fn_80440EE8(lbl_8053AED8);
     }
 }
