@@ -1329,15 +1329,14 @@ struct GrokResources {
     virtual void v03();
     virtual void* getResource(u32 type, void* name);
 };
-#pragma opt_propagation off
+#pragma push
+#pragma opt_propagation on
 extern "C" void fn_801820B4(void* this_) {
     u8* self = (u8*)this_;
     u8* vec = (u8*)this_;
     u8* cnt = (u8*)this_;
     s32 idx = 0;
-    s32 i;
     u32 mode;
-    s32 zero;
 
     *(u32*)(self + 0x90) &= 0xf;
     *(u16*)(self + 0x94) = 0;
@@ -1363,7 +1362,7 @@ extern "C" void fn_801820B4(void* this_) {
     *(u16*)(self + 0x278) = 0;
     *(s32*)(self + 0x274) = -1;
 
-    for (i = 0; i < 4; i++, vec += 0xc, cnt += 4, idx += 1) {
+    for (s32 i = 0; i < 4; i++, vec += 0xc, cnt += 4, idx += 1) {
         *(f32*)(vec + 0x294) = *(f32*)(self + 0xc);
         *(f32*)(vec + 0x298) = *(f32*)(self + 0x10);
         *(f32*)(vec + 0x29c) = *(f32*)(self + 0x14);
@@ -1374,8 +1373,7 @@ extern "C" void fn_801820B4(void* this_) {
         self[idx + 0x304] = 0;
     }
 
-    zero = 0;
-    *(u32*)(self + 0x98) = zero;
+    *(u32*)(self + 0x98) = 0;
     *(u32*)(self + 0x26c) = 0;
     *(f32*)(self + 0x314) = 0.0f;
     *(u32*)(self + 0x318) = 0;
@@ -1409,38 +1407,36 @@ extern "C" void fn_801820B4(void* this_) {
         lbl_80539F9C = 0xb4;
         if (fn_80138A30(lbl_8053AAF8) > 1) {
             lbl_80539F9C = 0x6e;
-            lbl_8053AB74 = 0;
-            lbl_8053AB75 = 0;
-            *(s32*)(self + 0x268) = -1;
-            for (i = 0; i < 4; i++) {
-                fn_80304C10(i, lbl_80466E74, 0x6017000, 1, 0);
-            }
-            {
-                void* obj = *(void**)(lbl_8053AAF8 + 0xa4);
-                void* res = ((GrokResources*)obj)->getResource(0x53434820, lbl_80466E74);
-                fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
-            }
-            *(u32*)(self + 0xb0) = 0x9040004;
-            *(s32*)(self + 0x98) = 1;
-            *(f32*)(self + 0x14) = 500.0f;
-            *(f32*)(self + 0x308) = 500.0f;
-            *(s32*)(self + 0x230) = 0;
-        } else {
-        case 1:
-            u32 value = 0x9040004;
-            *(u32*)(self + 0xb0) = value;
-            value = 0x10;
-            *(u8*)(self + 0x1a8) = zero;
-            *(f32*)(self + 0x60) = -16.0f;
-            *(f32*)(self + 0x64) = -16.0f;
-            *(f32*)(self + 0x68) = 16.0f;
-            *(f32*)(self + 0x6c) = 16.0f;
-            *(f32*)(self + 0x70) = -16.0f;
-            *(f32*)(self + 0x74) = -16.0f;
-            *(f32*)(self + 0x78) = 16.0f;
-            *(f32*)(self + 0x7c) = 16.0f;
-            *(s32*)(self + 0x230) = value;
         }
+        lbl_8053AB74 = 0;
+        lbl_8053AB75 = 0;
+        *(s32*)(self + 0x268) = -1;
+        for (s32 i = 0; i < 4; i++) {
+            fn_80304C10(i, lbl_80466E74, 0x6017000, 1, 0);
+        }
+        {
+            void* obj = *(void**)(lbl_8053AAF8 + 0xa4);
+            void* res = ((GrokResources*)obj)->getResource(0x53434820, lbl_80466E74);
+            fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
+        }
+        *(u32*)(self + 0xb0) = 0x9040004;
+        *(s32*)(self + 0x98) = 1;
+        *(f32*)(self + 0x14) = 500.0f;
+        *(f32*)(self + 0x308) = 500.0f;
+        *(s32*)(self + 0x230) = 0;
+        break;
+    case 1:
+        *(u32*)(self + 0xb0) = 0x9040004;
+        *(u8*)(self + 0x1a8) = 0;
+        *(f32*)(self + 0x60) = -16.0f;
+        *(f32*)(self + 0x64) = -16.0f;
+        *(f32*)(self + 0x68) = 16.0f;
+        *(f32*)(self + 0x6c) = 16.0f;
+        *(f32*)(self + 0x70) = -16.0f;
+        *(f32*)(self + 0x74) = -16.0f;
+        *(f32*)(self + 0x78) = 16.0f;
+        *(f32*)(self + 0x7c) = 16.0f;
+        *(s32*)(self + 0x230) = 0x10;
         break;
     case 4:
         *(s32*)(self + 0x98) = 1;
@@ -1531,7 +1527,7 @@ extern "C" void fn_801820B4(void* this_) {
         break;
     }
 }
-#pragma opt_propagation reset
+#pragma pop
 extern "C" void fn_80182640(void* thisObj, f32 x, f32 y, f32 z) {
 	*(f32*)((char*)thisObj + 0x0) = x;
 	*(f32*)((char*)thisObj + 0x4) = y;
