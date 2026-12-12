@@ -2757,8 +2757,6 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
     p->rubySlot++;
 }
 
-// NONMATCHING (97%): register coloring of cur/layout and slot index.
-#pragma opt_propagation on
 extern "C" void fn_8039D0DC(MsgProc* const p, const u8 tag) {
     s32 x = 0;
     if (!p->testBit(p->getCur())) {
