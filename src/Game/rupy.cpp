@@ -1418,6 +1418,7 @@ extern "C" void fn_8032D6C0(void* this_) {
 
     switch (*(u16*)(p + 0x94)) {
     case 0:
+    case 34:
         *(s32*)(p + 0xb0) = 0x20000;
         if (*(s32*)(p + 0x268) >= 4) {
             *(s32*)(p + 0xb0) = 0x2000a;
@@ -1430,11 +1431,10 @@ extern "C" void fn_8032D6C0(void* this_) {
                 *(f32*)(p + 0x14) = lbl_80541D88;
                 *(f32*)(p + 0x40) = *(f32*)(p + 0x40) - *(f32*)(p + 0x44);
                 *(f32*)(p + 0x44) = lbl_80541D88;
-                *(s32*)(p + 0x230) = 0;
-                break;
             }
         }
-        /* fall through */
+        *(s32*)(p + 0x230) = 0;
+        break;
     case 1:
         *(s32*)(p + 0x230) = 0xb;
         break;
@@ -1458,16 +1458,24 @@ extern "C" void fn_8032D6C0(void* this_) {
             u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
             if (tbl[room + 0x31df] == 1) {
                 *(f32*)(p + 0x40) = lbl_80541DB4;
-                *(s32*)(p + 0x24c) = 0x30c;
-                *(u8*)(p + 0x27d) = 1;
-                *(s32*)(p + 0x230) = 9;
-                break;
             }
         }
-        /* fall through */
-    case 21: case 22: case 23:
+        *(s32*)(p + 0x24c) = 0x30c;
+        *(u8*)(p + 0x27d) = 1;
+        *(s32*)(p + 0x230) = 9;
+        break;
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 33:
         *(s32*)(p + 0x248) = 2;
-    case 12: case 13: case 14: case 15:
+        /* fall through */
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 31:
         if (((ActorSlot13*)this_)->slot13() != 0) {
             detach__5ActorFv(this_);
             return;
@@ -1476,30 +1484,42 @@ extern "C" void fn_8032D6C0(void* this_) {
         *(s32*)(p + 0x230) = 8;
         *(u8*)(p + 0x280) = 1;
         break;
-    case 17: case 18: case 19: case 20:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 32:
         *(s32*)(p + 0x248) = 1;
-    case 4: case 5: case 6: case 7:
+        /* fall through */
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 29:
         if (((ActorSlot13*)this_)->slot13() != 0) {
             detach__5ActorFv(this_);
             return;
         }
-    case 8: case 9: case 10: case 11:
+        /* fall through */
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 30:
         *(s32*)(p + 0x24c) = 0;
         *(s32*)(p + 0x230) = 7;
         *(u8*)(p + 0x280) = 1;
         break;
-    case 24: case 25: case 26:
+    case 25:
+    case 26:
         *(f32*)(p + 0x238) = lbl_80541D88;
         *(u8*)(p + 0x280) = 1;
         *(s32*)(p + 0x274) = 0xa;
-        if (((ActorSlot13*)this_)->slot13() != 0) {
-            if (*(u16*)(p + 0x94) == 0x1a) {
-                *(f32*)(p + 0x238) = lbl_80541D90;
-                *(s32*)(p + 0x230) = 0xa;
-                break;
-            }
+        if (((ActorSlot13*)this_)->slot13() != 0 && *(u16*)(p + 0x94) == 0x1a) {
+            *(f32*)(p + 0x238) = lbl_80541D90;
         }
-        /* fall through */
+        *(s32*)(p + 0x230) = 0xa;
+        break;
     case 16:
         if (((ActorSlot13*)this_)->slot13() != 0) {
             detach__5ActorFv(this_);
@@ -1532,12 +1552,13 @@ extern "C" void fn_8032D6C0(void* this_) {
             }
         }
         break;
-    case 29:
+    case 35:
+    case 36:
         *(s32*)(p + 0x24c) = 0x30c;
         *(u8*)(p + 0x27d) = 1;
         *(s32*)(p + 0x230) = 9;
         break;
-    case 30:
+    case 37:
         *(s32*)(p + 0x274) = 0xa;
         *(s32*)(p + 0x24c) = 0x30c;
         *(u8*)(p + 0x27d) = 1;
