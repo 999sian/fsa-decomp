@@ -791,7 +791,6 @@ extern "C" void fn_80319658(Actor* this_)
 {
     u8* self = (u8*)this_;
     Tu80317Rect rect;
-    s32 idx;
 
     if (*(s32*)(self + 0x264) == 2) {
         rect.x0 = *(f32*)(self + 0x248);
@@ -804,43 +803,17 @@ extern "C" void fn_80319658(Actor* this_)
         rect.y1 += *(f32*)(self + 0x10);
         if (*(s32*)(self + 0x230) != 1) {
             fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-            idx = fn_8022FD8C(*(s32*)(self + 0x198));
-            if (idx >= 0 && fn_802300EC() && fn_802373EC(idx) == 6) {
-                u8 ok = activate803193B4(self, idx);
+            s32 slot = fn_8022FD8C(*(s32*)(self + 0x198));
+            if (slot >= 0 && fn_802300EC() && fn_802373EC(slot) == 6) {
+                u8 ok = activate803193B4(self, slot);
                 if (ok) {
-                    idx = *(s32*)(self + 0x258);
-                    if (idx >= 0) {
-                        u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
-                        if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
-                            u32 k = *(u32*)(p + 0x238);
-                            if (k == 6) goto activate1;
-                            if (k == 7) goto activate1;
-                            if (k == 0) goto activate1;
-                            if (k != 8) goto after1;
-                        activate1:
-                            *(s32*)(p + 0x264) = 3;
-                        after1:;
-                        }
-                    }
+                    setSnpcState(*(s32*)(self + 0x258), 3);
                 }
             }
         } else {
             fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             if (fn_80388CAC(*(s32*)(self + 0x234), *(s32*)(self + 0x198))) {
-                idx = *(s32*)(self + 0x258);
-                if (idx >= 0) {
-                    u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
-                    if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
-                        u32 k = *(u32*)(p + 0x238);
-                        if (k == 6) goto activate2;
-                        if (k == 7) goto activate2;
-                        if (k == 0) goto activate2;
-                        if (k != 8) goto after2;
-                    activate2:
-                        *(s32*)(p + 0x264) = 2;
-                    after2:;
-                    }
-                }
+                setSnpcState(*(s32*)(self + 0x258), 2);
                 fn_801F35AC(this_);
             }
         }
