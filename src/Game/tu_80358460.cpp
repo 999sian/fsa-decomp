@@ -279,7 +279,7 @@ extern "C" Actor* fn_801F666C(void*, s32);
 extern "C" void fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
-extern "C" void fn_803584C0(u8* self) {
+extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     JGeometry::TVec3f dv1;
     Vec8035A860 cv;
     f32 box[4];
