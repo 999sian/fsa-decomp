@@ -3122,6 +3122,12 @@ static inline s32 alignMessageMarkers(s32 col, f32 width, f32 fa, f32 fb) {
     }
     return pad;
 }
+// The width of `ch` in the message font.
+static inline s32 messageCharWidth(int ch) {
+    JUTFont::TWidth tw;
+    msgFont()->getWidthEntry(ch, &tw);
+    return tw.w1;
+}
 // Whether `ch` is the first byte of a two-byte character.
 static inline bool isMessageLeadByte(JUTFont* font, int ch) { return font->isLeadByte(ch); }
 // Remembers where marker `mode` is: its x position and its row.
@@ -3154,7 +3160,12 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
         if (c == '\n') {
             line[len] = c;
             line[len + 1] = 0;
-            finishMessageLine(out, line, col, width, fa, fb, padbuf);
+            s32 pad = alignMessageMarkers(col, width, fa, fb);
+            if (pad > 0) {
+                snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
+                strcat(out, padbuf);
+            }
+            strcat(out, line);
             width = lbl_805430C8;
             len = 0;
             col++;
@@ -3219,7 +3230,12 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
         }
     }
     line[len] = c;
-    finishMessageLine(out, line, col, width, fa, fb, padbuf);
+    s32 pad = alignMessageMarkers(col, width, fa, fb);
+    if (pad > 0) {
+        snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
+        strcat(out, padbuf);
+    }
+    strcat(out, line);
     return col;
 }
 struct T37Config {
