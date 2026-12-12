@@ -737,5 +737,6 @@ if(*(s32*)(p+0x28c)==9) { *(s32*)(p+0x28c)=10; *(s32*)(p+0x260)=0; }
 }
 }
 #pragma opt_propagation reset
+#pragma dont_inline reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
