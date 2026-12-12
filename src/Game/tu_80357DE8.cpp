@@ -75,18 +75,27 @@ struct LogActor : Actor {
 
 extern "C" void fn_80357E4C(Actor* self)
 {
+    s32 count;
+    s32 offset;
     s32 hit = -1;
     switch (*(s32*)((u8*)self + 0x234)) {
     case 0:
     case 1: {
-        s32 count = getActorPool()->mCount;
-        for (s32 i = 0; i < count; i++) {
-            Actor* actor = getActorPool()->mActors[i];
+        s32 i;
+        count = getActorPool()->mCount;
+        for (i = 0, offset = 0; i < count; offset += 4, i++) {
+            Actor* actor = *(Actor**)((u8*)getActorPool() + offset + 8);
             if (actor != NULL && actor->field_1A0 == 'MRTA') {
-                Actor* log = actor;
-                if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
-                    hit = *(s32*)((u8*)log + 0x198);
-                    break;
+                LogActor* log = (LogActor*)actor;
+                if (log != NULL) {
+                    JGeometry::TBox2<f32> box;
+                    JGeometry::TBox2<f32> logBox;
+                    fn_801F31C4(self, (f32*)&box);
+                    fn_801F31C4(log, (f32*)&logBox);
+                    if (boxesOverlap(box, logBox) && log->field_0C.z <= 0.0f) {
+                        hit = *(s32*)((u8*)log + 0x198);
+                        break;
+                    }
                 }
             }
         }
@@ -108,19 +117,29 @@ extern "C" void fn_80357E4C(Actor* self)
             break;
         }
         for (s32 pass = 0; pass < 2; pass++) {
-            s32 count = getActorPool()->mCount;
-            hit = -1;
-            for (s32 i = 0; i < count; i++) {
-                Actor* actor = getActorPool()->mActors[i];
+            s32 i;
+            s32 found;
+            s32 offset;
+            s32 count;
+            count = getActorPool()->mCount;
+            found = -1;
+            for (i = 0, offset = 0; i < count; offset += 4, i++) {
+                Actor* actor = *(Actor**)((u8*)getActorPool() + offset + 8);
                 if (actor != NULL && actor->field_1A0 == 'MRTA') {
-                    Actor* log = actor;
-                    if (log != NULL && actorsOverlap(self, log) && log->field_0C.z <= 0.0f) {
-                        hit = *(s32*)((u8*)log + 0x198);
-                        break;
+                    LogActor* log = (LogActor*)actor;
+                    if (log != NULL) {
+                        JGeometry::TBox2<f32> box;
+                        JGeometry::TBox2<f32> logBox;
+                        fn_801F31C4(self, (f32*)&box);
+                        fn_801F31C4(log, (f32*)&logBox);
+                        if (boxesOverlap(box, logBox) && log->field_0C.z <= 0.0f) {
+                            found = *(s32*)((u8*)log + 0x198);
+                            break;
+                        }
                     }
                 }
             }
-            if (hit < 0) {
+            if (found < 0) {
                 fn_801F0D20(self, 3);
                 self->detach();
                 break;
