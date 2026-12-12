@@ -2610,8 +2610,9 @@ extern "C" void fn_803B0FD4(Menu_Intro* p) {
     s32 t2;
     s32 dist;
     s32 d;
-    f32 x;
+    f32 x2;
     f32 a;
+    f32 x;
     p->timer++;
     t1 = *(s16*)(lbl_8050DB0C + 0x25a);
     t2 = *(s16*)(lbl_8050DB0C + 0x25c);
@@ -2628,14 +2629,10 @@ extern "C" void fn_803B0FD4(Menu_Intro* p) {
             d = p->timer - t1;
             f32 off = ((f32)dist + 40.0f) * ((f32)(d * d) / (f32)(t2 * t2));
             for (s32 i = 0; i < p->count; i++) {
-                x = p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->getBounds()->i.x;
-                p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->move(x, (p->y424 + (f32)dist) - off);
+                x2 = p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->getBounds()->i.x;
+                p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->move(x2, (p->y424 + (f32)dist) - off);
                 a = 1.0f - (f32)(p->timer - t1) / (f32)t2;
-                if (p->cur < 2) {
-                    for (s32 k = 0; k < 2; k++) {
-                        p->screens[p->cur]->search(lbl_804762D0[i].tag[k])->setAlpha((u8)(p->alpha[k] * a));
-                    }
-                }
+                IntroAppear(p, lbl_804762D0[i].tag, a);
             }
         }
     }
