@@ -295,9 +295,6 @@ extern f32 lbl_804A31C8[][4];
 extern f32 lbl_8053E7D0;
 extern f32 lbl_8053E7E0;
 extern f32 lbl_8053E7E4;
-static inline void DdgoSetEmitterRotation(JPABaseEmitter* emitter, s16 x, s16 y, s16 z) {
-    JPAGetXYZRotateMtx(x, y, z, emitter->mGlobalRot);
-}
 #pragma opt_propagation on
 #pragma opt_lifetimes off
 extern "C" void fn_801ACCF0(char* t) {
