@@ -71,6 +71,14 @@ struct OktaRandom {
 struct OktaGame { u8 pad[0xb4]; OktaRandom rnd; };
 extern OktaGame* lbl_8053AAF8;
 extern s32 lbl_8053AB28;
+static inline f32 oktaRand() {
+    u32 multiplier = 0x19660d;
+    OktaGame* game = lbl_8053AAF8;
+    union { f32 f; u32 u; } value;
+    game->rnd.seed = game->rnd.seed * multiplier + 0x3c6ef35f;
+    value.u = (game->rnd.seed >> 9) | 0x3f800000;
+    return value.f - lbl_8053CE2C;
+}
 
 extern "C" void* fn_8013F9A8(void* this_, s16 freeFlag) {
     if (this_ != 0) {
