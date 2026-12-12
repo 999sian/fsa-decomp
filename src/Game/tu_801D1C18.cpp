@@ -208,7 +208,6 @@ extern "C" BOOL fn_801D21F0(AnmSeqCtrl* this_) {
     return result;
 }
 
-#pragma opt_lifetimes off
 extern "C" void fn_801D22DC(AnmSeqCtrl* this_, s32 seqIndex, s32 mode, bool keepFrame) {
     this_->mCurSeq = seqIndex;
     SeqEntry* e = this_->mSeqs[this_->mCurSeq];
