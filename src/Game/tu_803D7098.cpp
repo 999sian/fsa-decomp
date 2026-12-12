@@ -822,8 +822,7 @@ extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(void*);
 extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
 extern "C" void __ct__9J2DScreenFv(void*);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void*, void*);
-extern "C" u8* fn_803D901C(register u8* p) {
-    const char* base = (const char*)lbl_80476F80;
+extern "C" u8* __ct__11TotalScreenFv(u8* p) {
     u8* n;
     JUTFont* font;
 
@@ -832,96 +831,96 @@ extern "C" u8* fn_803D901C(register u8* p) {
     lbl_8053ADC0 = p;
 
     *(J2DScreen**)(p + 4) = new J2DScreen();
-    (*(J2DScreen**)(p + 4))->setPriority(base + 0x4d0, 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));
+    (*(J2DScreen**)(p + 4))->setPriority("total.blo", 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));
     *(J2DScreen**)(p + 8) = new J2DScreen();
-    (*(J2DScreen**)(p + 8))->setPriority(base + 0x4dc, 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));
+    (*(J2DScreen**)(p + 8))->setPriority("total_star.blo", 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));
 
-    const ResTIMG* tex = (const ResTIMG*)fn_804030C4(0x54494D47, (void*)(base + 0x4ec));
+    const ResTIMG* tex = (const ResTIMG*)fn_804030C4('TIMG', (void*)"kk_black.bti");
     *(J2DPicture**)(p + 0x1c) = new J2DPicture(tex);
     (*(J2DPicture**)(p + 0x1c))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
     *(J2DPicture**)(p + 0x20) = new J2DPicture(tex);
     (*(J2DPicture**)(p + 0x20))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DPane**)(p + 4))->search(0x546e6f3031ULL))->setFont(font);
+    ((J2DTextBox*)(*(J2DPane**)(p + 4))->search('Tno01'))->setFont(font);
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-    ((J2DTextBox*)(*(J2DPane**)(p + 4))->search(0x547965733031ULL))->setFont(font);
-    fn_803832BC(((J2DTextBox*)(*(J2DPane**)(p + 4))->search(0x547965733031ULL))->getStringPtr(), 0x10c, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DPane**)(p + 4))->search(0x546e6f3031ULL))->getStringPtr(), 0x10d, 0, 0, 0);
+    ((J2DTextBox*)(*(J2DPane**)(p + 4))->search('Tyes01'))->setFont(font);
+    fn_803832BC(((J2DTextBox*)(*(J2DPane**)(p + 4))->search('Tyes01'))->getStringPtr(), 0x10c, 0, 0, 0);
+    fn_803832BC(((J2DTextBox*)(*(J2DPane**)(p + 4))->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x24) = n;
-    fn_80402F04(*(void**)(p + 0x24), (*(J2DPane**)(p + 4))->search(0x50796573623034ULL));
+    fn_80402F04(*(void**)(p + 0x24), (*(J2DPane**)(p + 4))->search('Pyesb04'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x28) = n;
-    fn_80402F04(*(void**)(p + 0x28), (*(J2DPane**)(p + 4))->search(0x506e6f623034ULL));
+    fn_80402F04(*(void**)(p + 0x28), (*(J2DPane**)(p + 4))->search('Pnob04'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x2c) = n;
-    fn_80402F04(*(void**)(p + 0x2c), (*(J2DPane**)(p + 4))->search(0x5061636375723032ULL));
+    fn_80402F04(*(void**)(p + 0x2c), (*(J2DPane**)(p + 4))->search('Paccur02'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x30) = n;
-    fn_80402F04(*(void**)(p + 0x30), (*(J2DPane**)(p + 4))->search(0x5074746c626b3035ULL));
+    fn_80402F04(*(void**)(p + 0x30), (*(J2DPane**)(p + 4))->search('Pttlbk05'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x34) = n;
-    fn_80402F04(*(void**)(p + 0x34), (*(J2DPane**)(p + 4))->search(0x4e646174613033ULL));
+    fn_80402F04(*(void**)(p + 0x34), (*(J2DPane**)(p + 4))->search('Ndata03'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x38) = n;
-    fn_80402F04(*(void**)(p + 0x38), (*(J2DPane**)(p + 4))->search(0x50626c6b3033ULL));
+    fn_80402F04(*(void**)(p + 0x38), (*(J2DPane**)(p + 4))->search('Pblk03'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x3c) = n;
-    fn_80402F04(*(void**)(p + 0x3c), (*(J2DPane**)(p + 4))->search(0x50626c6b3032ULL));
+    fn_80402F04(*(void**)(p + 0x3c), (*(J2DPane**)(p + 4))->search('Pblk02'));
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x40) = n;
-    fn_80402F04(*(void**)(p + 0x40), (*(J2DPane**)(p + 4))->search(0x50626c6b3031ULL));
+    fn_80402F04(*(void**)(p + 0x40), (*(J2DPane**)(p + 4))->search('Pblk01'));
 
-    ((u8*)(*(J2DPane**)(p + 4))->search(0x4e646174613035ULL))[0xb0] = 0;
+    ((u8*)(*(J2DPane**)(p + 4))->search('Ndata05'))[0xb0] = 0;
 
     n = (u8*)__nw__FUl(0x2c);
     if (n != 0) {
         *(void**)n = lbl_804AF86C;
     }
     *(void**)(p + 0x44) = n;
-    fn_80402F04(*(void**)(p + 0x44), (*(J2DPane**)(p + 8))->search(0x524f4f54ULL));
+    fn_80402F04(*(void**)(p + 0x44), (*(J2DPane**)(p + 8))->search('ROOT'));
 
     *(void**)(p + 0x48) = *(void**)((u8*)lbl_8053AED8 + 8);
 
     OSInitFastCast();
 
-    *(void**)(p + 0xc) = fn_80403144(0x5343524e, (void*)(base + 0x4fc));
+    *(void**)(p + 0xc) = fn_80403144('SCRN', (void*)"total_star.bck");
     *(void**)(p + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(*(void**)(p + 0xc));
-    (*(J2DPane**)(p + 8))->search(0x50306b616b3030ULL)->setAnimation(*(J2DAnmTransform**)(p + 0x10));
-    *(void**)(p + 0x14) = fn_80403144(0x5343524e, (void*)(base + 0x50c));
+    (*(J2DPane**)(p + 8))->search('P0kak00')->setAnimation(*(J2DAnmTransform**)(p + 0x10));
+    *(void**)(p + 0x14) = fn_80403144('SCRN', (void*)"total_star.brk");
     *(void**)(p + 0x18) = load__20J2DAnmLoaderDataBaseFPCv(*(void**)(p + 0x14));
     (*(J2DScreen**)(p + 8))->setAnimation(*(J2DAnmTevRegKey**)(p + 0x18));
 
@@ -945,9 +944,9 @@ extern "C" u8* fn_803D901C(register u8* p) {
     p[0x79] = 0;
     p[0x7a] = 0;
 
-    p[0x7b] = ((u8*)(*(J2DPane**)(p + 4))->search(*(const u64*)base))[0xb2];
-    p[0x7c] = ((u8*)(*(J2DPane**)(p + 4))->search(*(const u64*)(base + 0x200)))[0xb2];
-    p[0x7d] = ((u8*)(*(J2DPane**)(p + 8))->search(0x50737461726c69ULL))[0xb2];
+    p[0x7b] = ((u8*)(*(J2DPane**)(p + 4))->search(sStageTags[0][0]))[0xb2];
+    p[0x7c] = ((u8*)(*(J2DPane**)(p + 4))->search(sStageShadowTags[0][0]))[0xb2];
+    p[0x7d] = ((u8*)(*(J2DPane**)(p + 8))->search('Pstarli'))[0xb2];
     p[0x7e] = 0;
     p[0x7f] = 0;
     p[0x80] = 0;
