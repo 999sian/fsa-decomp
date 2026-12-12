@@ -73,7 +73,7 @@ static inline f32 alceRand() {
     AlceGame* game = (AlceGame*)lbl_8053AAF8;
     game->mSeed = game->mSeed * 0x19660d + 0x3c6ef35f;
     random.bits = (game->mSeed >> 9) | 0x3f800000;
-    return random.value - lbl_8053E444;
+    return random.value - 1.0f;
 }
 
 struct Quad {
