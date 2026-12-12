@@ -404,8 +404,8 @@ extern "C" void fn_801E90C4(char* p) {
 
 
 // Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
-static inline void fsobCalcPoint(const FsobPath* path, u8 seg, const u8& step, f32& outX, f32& outY) {
-    f32 x, y;
+static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+    f32 y, x0, x, x1, x3;
     switch (step) {
     case 0:
         x = path->points[seg].x;
@@ -454,6 +454,7 @@ static inline f32 fsobClampPositive(f32 value) {
 }
 #pragma gen_fsel off
 
+#pragma opt_propagation off
 #pragma gen_fsel on
 extern "C" void fn_801E9224(char* p) {
     if (*(u32*)(p + 0x230) & 0x4000) {
@@ -482,10 +483,10 @@ extern "C" void fn_801E9224(char* p) {
 
         JGeometry::TVec2<f32> d;
         JGeometry::TVec2<f32> ab;
-        ab.x = bx - ax;
-        ab.y = by - ay;
         d.x = bx - *(f32*)(p + 0xc);
         d.y = by - *(f32*)(p + 0x10);
+        ab.x = bx - ax;
+        ab.y = by - ay;
         f32 len = d.length();
         if (rem >= len) {
             *(f32*)(p + 0xc) = bx;
@@ -513,6 +514,7 @@ extern "C" void fn_801E9224(char* p) {
     }
 }
 #pragma gen_fsel off
+#pragma opt_propagation reset
 extern "C" void* fn_801E97B4(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
