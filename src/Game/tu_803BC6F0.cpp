@@ -3457,10 +3457,9 @@ extern "C" void fn_803C7F7C(u8* p) {
 }
 #pragma optimization_level 4
 extern "C" void fn_803C8B80(u8* p) {
+    f32 zero;
+    f32 v;
     s32 i;
-    f32 f31;
-    f32 f30;
-    s16 t;
     s32 state;
 
     if (fn_80309A9C(lbl_8053AD30, 8, 1) != 0) {
@@ -3528,9 +3527,9 @@ extern "C" void fn_803C8B80(u8* p) {
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
-        fn_80402E08(*(void**)(p + 0x50), lbl_80543494, lbl_80543458);
+        fn_80402E08(*(void**)(p + 0x50), -300.0f, 0.0f);
         *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
-        ((J2DTextBoxVt*)*(void**)(*(u8**)(p + 0x50) + 4))->v9(0);
+        ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -3560,33 +3559,29 @@ extern "C" void fn_803C8B80(u8* p) {
         fn_80458880(lbl_8053AF80, 0xc, -1);
     }
     if (p[0x110] == 0x19) {
-            t = *(s16*)(p + 0xda);
-            f30 = lbl_80543458;
-            if (t != 0) {
-                if (t < 5) {
-                    f30 = lbl_805434A4 * (f32)(t * t) / lbl_805434A8;
-                    *(s16*)(p + 0xda) = t + 1;
-                } else if (t < 10) {
-                    f30 = lbl_805434A4 * (f32)((10 - t) * (10 - t)) / lbl_805434A8;
-                    *(s16*)(p + 0xda) = t + 1;
-                } else {
-                    *(s16*)(p + 0xda) = 0;
-                }
+        v = 0.0f;
+        if (*(s16*)(p + 0xda) != 0) {
+            if (*(s16*)(p + 0xda) < 5) {
+                v = 5.0f * (f32)(*(s16*)(p + 0xda) * *(s16*)(p + 0xda)) / 25.0f;
+                (*(s16*)(p + 0xda))++;
+            } else if (*(s16*)(p + 0xda) < 10) {
+                v = 5.0f * (f32)((10 - *(s16*)(p + 0xda)) * (10 - *(s16*)(p + 0xda))) / 25.0f;
+                (*(s16*)(p + 0xda))++;
+            } else {
+                *(s16*)(p + 0xda) = 0;
             }
-            f31 = lbl_80543458;
-            for (i = 0; i < 3; i++) {
-                if (f31 != f30 && i == *(s32*)(p + 0xa0)) {
-                    fn_80402E08(*(void**)(p + 0x44 + i * 4), f31, *(f32*)(p + 0x64 + i * 4) + f30);
-                } else {
-                    fn_80402E08(*(void**)(p + 0x44 + i * 4), lbl_80543458, *(f32*)(p + 0x64 + i * 4));
-                }
+        }
+        zero = 0.0f;
+        for (i = 0; i < 3; i++) {
+            if (zero != v && i == *(s32*)(p + 0xa0)) {
+                fn_80402E08(*(void**)(p + 0x44 + i * 4), zero, *(f32*)(p + 0x64 + i * 4) + v);
+            } else {
+                fn_80402E08(*(void**)(p + 0x44 + i * 4), 0.0f, *(f32*)(p + 0x64 + i * 4));
             }
-            u8* selection = p;
-            selection += *(s32*)(p + 0xa0) * 4;
-            f32* bounds = getBounds__7J2DPaneFv(*(void**)(*(u8**)(selection + 0x44) + 4));
-            f32 y = bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc);
-            fn_80402E08(*(void**)(p + 0x50), lbl_80543458, y);
-            fn_8040245C(*(void**)(p + 0x50), 0x3c, 0, *(u8*)(*(u8**)(p + 0x50) + 0x28), 1);
+        }
+        f32* bounds = getBounds__7J2DPaneFv(*(void**)(((u8**)(p + 0x44))[*(s32*)(p + 0xa0)] + 4));
+        fn_80402E08(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
+        fn_8040245C(*(void**)(p + 0x50), 0x3c, 0, *(u8*)(*(u8**)(p + 0x50) + 0x28), 1);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
