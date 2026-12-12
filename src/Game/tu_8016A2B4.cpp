@@ -1083,7 +1083,12 @@ static inline void spawnEffectA8016D398(void* a5,s32 a3,void* a8) {
             }
 }
 
-static inline f32 signEffect8016D398();
+static inline f32 signEffect8016D398() {
+    f32 sign=lbl_8053D93C;
+    if(effectRandom8016D398()>lbl_8053D940)sign=lbl_8053D9D8;
+    return sign;
+}
+
 static inline void spawnEffectB8016D398(void* a5) {
     u8* p;
     s32 i;
