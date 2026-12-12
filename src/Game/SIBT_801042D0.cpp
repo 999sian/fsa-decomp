@@ -101,24 +101,16 @@ extern "C" void fn_801042D0(Actor* this_) {
 
 static inline void sibtEntranceBox(JGeometry::TBox2<f32>* box, f32 x, f32 y) {
     f32 r = 32.0f;
+    f32 x1;
+    f32 x0 = x;
     f32 y0 = y - r;
-    f32 x1 = r + x;
-    x -= r;
-    box->set(x, y0, x1, r + y);
+    x1 = r + x0;
+    x0 -= r;
+    box->set(x0, y0, x1, r + y);
 }
 
 extern "C" void fn_801045D8(Actor* this_) {
-    u8* tbl = lbl_80463C30;
-    f32 f31;
-    {
-        s32 idx;
-        s32* __restrict ids;
-        f32* __restrict offs;
-        idx = *(s32*)((u8*)this_ + 0x238);
-        ids = (s32*)(tbl + 0x220);
-        offs = (f32*)(tbl + 0x268);
-        f31 = (f32)lbl_8049C3B8[2] + (*(f32*)((u8*)this_ + 0x10) + lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + ids[idx]) + offs[idx]);
-    }
+    f32 y = (f32)lbl_8049C3B8[2] + (*(f32*)((u8*)this_ + 0x10) + 16.0f * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + sEntranceOffsetY[*(s32*)((u8*)this_ + 0x238)]);
 
     switch (*(s32*)((u8*)this_ + 0x234)) {
     case 0:
@@ -130,52 +122,42 @@ extern "C" void fn_801045D8(Actor* this_) {
     case 2:
         if (*(u8*)((u8*)this_ + 0x245) == 0) {
             s16 a = 0;
-            f32 dist = lbl_8053C1F8;
+            f32 dist = 0.0f;
             s32 dir = 0;
             s32 player = 0;
             fn_801EEC98(this_, *(void**)((u8*)this_ + 0x198), &a, &dir, &dist, &player, 0, 0);
-            if (player >= 0 && ((f32*)fn_8023E724(player))[1] - f31 < lbl_8053C210) {
+            if (player >= 0 && ((f32*)fn_8023E724(player))[1] - y < 80.0f) {
                 this_->v10(0xff, 1);
                 *(u8*)((u8*)this_ + 0x245) = 1;
             }
         } else if (*(u8*)((u8*)this_ + 0x245) == 1) {
-            *(f32*)((u8*)this_ + 0x240) -= lbl_8053C214;
-            if (*(f32*)((u8*)this_ + 0x240) < lbl_8053C218) {
+            *(f32*)((u8*)this_ + 0x240) -= 0.2f;
+            if (*(f32*)((u8*)this_ + 0x240) < -24.0f) {
                 *(u8*)((u8*)this_ + 0x244) = 0;
             }
-            if (*(f32*)((u8*)this_ + 0x240) < lbl_8053C21C) {
-                *(f32*)((u8*)this_ + 0x240) = lbl_8053C21C;
+            if (*(f32*)((u8*)this_ + 0x240) < -40.0f) {
+                *(f32*)((u8*)this_ + 0x240) = -40.0f;
                 *(u8*)((u8*)this_ + 0x245) = 2;
             }
-            fn_802D79E8(fn_802D6A9C(), *(u32*)((u8*)this_ + 4), 0, lbl_8053C220, lbl_8053C1F8);
+            fn_802D79E8(fn_802D6A9C(), *(u32*)((u8*)this_ + 4), 0, 1.0f, 0.0f);
             fn_80134DE4(lbl_8053AAF8, 1, 0);
         } else {
-            *(f32*)((u8*)this_ + 0x240) = lbl_8053C21C;
+            *(f32*)((u8*)this_ + 0x240) = -40.0f;
             *(u8*)((u8*)this_ + 0x244) = 0;
         }
         break;
     }
 
     if (*(u8*)((u8*)this_ + 0x244) != 0) {
-        f32 box[4];
-        f32 y0, x0, x1, x;
-        x = *(f32*)((u8*)this_ + 0xc);
-        y0 = f31 - lbl_8053C224;
-        x1 = lbl_8053C224 + x;
-        x0 = x - lbl_8053C224;
-        box[1] = y0;
-        box[0] = x0;
-        box[2] = x1;
-        box[3] = lbl_8053C224 + f31;
-        fn_80239914(box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
+        JGeometry::TBox2<f32> box;
+        sibtEntranceBox(&box, *(f32*)((u8*)this_ + 0xc), y);
+        fn_80239914(&box, *(u32*)((u8*)this_ + 4), *(u32*)((u8*)this_ + 0x198));
     }
     if (*(u8*)((u8*)this_ + 0x246) != 0) {
         if (*(u8*)((u8*)this_ + 0x246) == 1) {
-            u32* ids = (u32*)(tbl + 0x28c);
-            fn_80458FF0(lbl_8053AF80, ids[*(s32*)((u8*)this_ + 0x238)], 0, 0);
+            fn_80458FF0(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 0, 0);
         } else if (*(u8*)((u8*)this_ + 0x246) == 2) {
-            u32* ids = (u32*)(tbl + 0x28c);
-            fn_80458FF0(lbl_8053AF80, ids[*(s32*)((u8*)this_ + 0x238)], 1, 0);
+            fn_80458FF0(lbl_8053AF80, sBgmIds[*(s32*)((u8*)this_ + 0x238)], 1, 0);
         }
         *(u8*)((u8*)this_ + 0x246) = 0;
     }
