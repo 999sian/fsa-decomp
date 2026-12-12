@@ -2469,12 +2469,10 @@ extern "C" void fn_8039F540(MsgProc* p, s32 ch) {
             p->m2d0++;
             src[0] = c1;
         }
-        s32 newLength = p->m2d0;
-        s32 count = has2 + 1;
-        p->m2d0 = newLength + 1;
+        p->m2d0++;
         src[has2] = (char)ch;
         l = p->layout;
-        s32 n = p->m2d0 - count;
+        s32 n = p->m2d0 - (has2 + 1);
         s32 oldLength = l->m170;
         if (n != oldLength) {
             l->m170 = n;
