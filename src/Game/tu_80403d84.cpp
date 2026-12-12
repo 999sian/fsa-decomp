@@ -1151,7 +1151,8 @@ extern "C" u32 fn_80309A9C(void*,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
 extern void* lbl_8053AD30;
 #pragma opt_propagation off
-static inline f32 addSpeedBonus(f32 base) {
+static inline f32 getCursorSpeed() {
+	f32 base = 3.4f;
 	return base + (f32)*(s16*)(lbl_8050DB0C + 0x2ba) / 100.0f;
 }
 
