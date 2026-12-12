@@ -169,31 +169,27 @@ static inline JGeometry::TVec3<f32>* DmgaLinkPos(JGeometry::TVec3<f32>* origin) 
     return (JGeometry::TVec3<f32>*)(*(u8**)node + 0x24);
 }
 
+// Spawns effect `id` at `pos` in the actor's room.
+static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e) {
+    fn_8013CC50(room, pos, scale, id, a, b, c, d, e);
+}
+
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 extern "C" void fn_8011D1B8(void* this_, s32 state) {
-    void* object = this_;
-    char* p;
-    s32 mode;
-    s32 i;
-    p = (char*)object;
-    mode = state;
-    switch (mode) {
+    char* p = (char*)this_;
+    s32 next = state;
+    switch (next) {
     case 0:
     case 5:
     case 8:
         break;
     case 1: {
         fn_801186B0(fn_8011921C(), 0x11);
-        for (i = 0; i < 4; i++) {
-            fn_80230BF4(i, 3);
-            fn_80230498(i, fn_8023E724(i), 0x3f, 0, -0x80, -0x80, 1);
-        }
-        {
-            u8* ret = (u8*)fn_8011921C();
-            ret[2] = 1;
-        }
+        DmgaRumbleAll(0);
+        u8* mgr = (u8*)fn_8011921C();
+        mgr[2] = 1;
         fn_80458FF0(lbl_8053AF80, 0x100001B, 0, 0);
         break;
     }
@@ -216,52 +212,23 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         *(f32*)(p + 0x238) = lbl_8053C8A0;
         break;
     case 6: {
-        s32 j;
-        for (j = 0; j < 4; j++) {
-            f32 z[3];
-            f32* q;
-            u8* ret = (u8*)fn_8011921C();
-            u8* r = (u8*)fn_8011871C(ret, *(s32*)(ret + 0x10), 0x444d4c4b);
-            if (r == *(u8**)((u8*)fn_8011921C() + 0x14)) {
-                z[0] = lbl_8053C860;
-                z[1] = lbl_8053C860;
-                z[2] = lbl_8053C860;
-                q = z;
-            } else {
-                q = (f32*)(*(u8**)r + 0x24);
-            }
-            fn_80230498(j, q, 0x3f, 0, -0x80, -0x80, 1);
+        for (s32 i = 0; i < 4; i++) {
+            JGeometry::TVec3<f32> origin;
+            fn_80230498(i, DmgaLinkPos(&origin), 0x3f, 0, -0x80, -0x80, 1);
         }
-        {
-            JGeometry::TVec3<f32> v;
-            f32 a[3];
-            f32* q;
-            u8* ret = (u8*)fn_8011921C();
-            u8* r = (u8*)fn_8011871C(ret, *(s32*)(ret + 0x10), 0x444d4c4b);
-            if (r == *(u8**)((u8*)fn_8011921C() + 0x14)) {
-                a[0] = lbl_8053C860;
-                a[1] = lbl_8053C860;
-                a[2] = lbl_8053C860;
-                q = a;
-            } else {
-                q = (f32*)(*(u8**)r + 0x24);
-            }
-            v = *(JGeometry::TVec3<f32>*)q;
-            fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x33f, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x340, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x341, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x342, 0, 0, 0, 0, 1);
-        }
+        JGeometry::TVec3<f32> v;
+        JGeometry::TVec3<f32> origin;
+        v = *DmgaLinkPos(&origin);
+        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x33f, 0, 0, 0, 0, 1);
+        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x340, 0, 0, 0, 0, 1);
+        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x341, 0, 0, 0, 0, 1);
+        fn_8013CC50(*(void**)(p + 0x4), &v, lbl_8053C87C, 0x342, 0, 0, 0, 0, 1);
         fn_801F0E34(p, 0x30079, 0);
         break;
     }
-    case 7: {
-        for (i = 0; i < 4; i++) {
-            fn_80230BF4(i, 3);
-            fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
-        }
+    case 7:
+        DmgaRumbleAll(0xff);
         break;
-    }
     case 9:
         fn_802D6A9C();
         fn_802D9CB0();
@@ -270,7 +237,7 @@ extern "C" void fn_8011D1B8(void* this_, s32 state) {
         ((Actor*)p)->detach();
         break;
     }
-    *(s32*)(p + 0x234) = state;
+    *(s32*)(p + 0x234) = next;
 }
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
