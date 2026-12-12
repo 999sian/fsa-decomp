@@ -387,8 +387,7 @@ struct GroupPath {
             }
         }
         JGeometry::TVec2<f32> offset;
-        s16 angle = mAngle;
-        offset.set(JMath::sincosTable_.sinShort(angle), JMath::sincosTable_.cosShort(angle));
+        offset.set(JMASinShort(mAngle), JMACosShort(mAngle));
         offset.scale(125.0f);
         if (onRight) {
             mPos = mRight;
@@ -406,12 +405,12 @@ extern "C" void fn_80209640(void* this_, f32* out) {
     JGeometry::TVec2<f32> old = path->mPos;
     switch (path->mState) {
     case 0:
-        if (path->slide(path->mDirection == 0)) {
+        if (path->slide(path->isDirection(0))) {
             path->mState = 1;
         }
         break;
     case 1:
-        if (path->turn(path->mDirection == 0)) {
+        if (path->turn(path->isDirection(0))) {
             path->mState = 2;
         }
         break;
