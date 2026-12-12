@@ -60,7 +60,7 @@ extern f32 lbl_8053F0A0;
 extern f32 lbl_8053F0A4;
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AB10;
-#pragma opt_propagation off
+
 extern "C" void fn_801D3DAC(void* __restrict this_, void* p2) {
     DrawRec rec;
     u8 buf[12];
