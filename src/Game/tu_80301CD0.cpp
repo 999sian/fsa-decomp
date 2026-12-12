@@ -345,6 +345,16 @@ struct PlayerRow_80301CD0 {
     Slot_80301CD0 slots[4];
 };
 
+// A player's two sprite lists (the 0x98-byte entries of lbl_80506F88).
+struct SpriteLists_80301CD0 {
+    Slot_80301CD0 left[19];
+    Slot_80301CD0 right[19];
+};
+
+static inline s32 tu80301_slotRank(const Slot_80301CD0* slot) {
+    return fn_803074A4(slot->type, slot->id | (slot->idHi << 8));
+}
+
 extern "C" u8 fn_80301CD0(void* p) {
     s32 i = fn_8022F340();
     if (lbl_8053ACE8[i] != 0 &&
