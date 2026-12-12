@@ -776,7 +776,8 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
             v2.x=pos->x+table[off/4];
             *(s32*)((u8*)object + 0x20) = fn_80226BC4(&v2, room);
             *(u16*)((u8*)object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
-            WaveMgrSetTile(lbl_8053AC98, pos, room, *(u16*)((u8*)object + 0x24));
+            param_4 = *(u16*)((u8*)object + 0x24);
+            WaveSetTile2(pos, room, param_4);
         } else {
             WaveSetTile(pos, room, param_4);
         }
