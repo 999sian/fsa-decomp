@@ -108,6 +108,9 @@ static inline s32 gnmaRandWalkTime() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return (s32)(lbl_8053E780 * (out.value - lbl_8053E754)) + 200;
 }
+static inline f32* gnmaSinCosShort(s16 angle) {
+    return (f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
+}
 static inline f32 gnmaSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
