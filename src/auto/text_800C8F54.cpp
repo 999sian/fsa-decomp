@@ -1176,11 +1176,15 @@ static inline u32 countMaterialStages(const J3DMaterialFactory* self, int idx)
     if (((u8*)initData)[4] != 0xff) {
         storedCount = ((u8*)self->unk_0C[16])[((u8*)initData)[4]];
     }
-    for (int i = 0; i < 8; i++) {
-        if (((u16*)((u8*)initData + 0x84))[i] != 0xffff) {
-            manualCount++;
-        }
-    }
+    u16* texNo = (u16*)((u8*)initData + 0x84);
+    if (texNo[0] != 0xffff) manualCount++;
+    if (texNo[1] != 0xffff) manualCount++;
+    if (texNo[2] != 0xffff) manualCount++;
+    if (texNo[3] != 0xffff) manualCount++;
+    if (texNo[4] != 0xffff) manualCount++;
+    if (texNo[5] != 0xffff) manualCount++;
+    if (texNo[6] != 0xffff) manualCount++;
+    if (texNo[7] != 0xffff) manualCount++;
     if (storedCount != manualCount && manualCount != 0) {
         return storedCount > manualCount ? storedCount : manualCount;
     }
