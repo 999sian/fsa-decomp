@@ -701,7 +701,8 @@ extern "C" void fn_8043CDA0__14Fn8043D644_ObjFv(u8* self) {
 	}
 }
 
-extern "C" void fn_8043CEA0__14Fn8043D644_ObjFv(u8* self) {
+void Fn8043D644_Obj::fn_8043CEA0() {
+    u8* self = (u8*)this;
     *(s16*)(self + 0x104) = *(s16*)(self + 0x104) - 1;
     if (*(s32*)(lbl_8053AAF8 + 0x4c) != 7) {
         *(s16*)(self + 0x104) = 0;
