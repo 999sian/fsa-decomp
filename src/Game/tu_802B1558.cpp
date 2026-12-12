@@ -54,11 +54,22 @@ extern "C" u8 lbl_8053ACD4[4];
 extern "C" u32 fn_8030AAF4(s32);
 extern "C" u8 fn_8030A308(void*, u32);
 /* Keeps the reset flags in the memory region that survives OSResetSystem. */
-static inline void saveResetData() {
-    int i;
-    for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+static inline void saveResetData(u8* game) {
+    for (int i = 0; i < 32; i++) {
+        *(u8*)(0x80700000 + i) = game[0x216 + i];
     }
+}
+
+/* Shuts the video and GX down, then resets the console; never returns. */
+static inline void resetSystem(int reset, u32 code, u8 forceMenu) {
+    __PADDisableRecalibration(0);
+    fn_802B1558();
+    lbl_80529DEC[0x21b] = 0xa5;
+    saveResetData(lbl_80529DEC);
+    OSResetSystem(reset, code, forceMenu);
+    do {
+        VIWaitForRetrace();
+    } while (true);
 }
 
 #pragma opt_lifetimes off
