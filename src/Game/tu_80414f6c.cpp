@@ -190,7 +190,10 @@ public:
             }
             setText('Tsn01', (char*)fe4);
             setText('Tsn02', (char*)fe4);
-            moveCursor(selected);
+            const u64* tag = &lbl_8048D198[selected];
+            f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.x;
+            f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.y;
+            ((J2DScreen*)f24)->search('Ndata04')->move(x, y);
         }
     }
 
