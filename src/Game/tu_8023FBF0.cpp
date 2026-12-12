@@ -737,11 +737,12 @@ inline s32 linkOrder(const char* p) {
     if (linked >= 0) return fn_80234004(linked);
     return S32(p, 0x1224);
 }
-inline BOOL linkRankOwner(char* p) {
+inline BOOL linkRankDiffers(const char* p, s32 v);
+inline BOOL linkRankOwner(char* p) { return linkRankDiffers(p, linkOrder(p)); }
+inline BOOL linkRankDiffers(const char* p, s32 v) {
     s32 r;
     s32 c;
     s32 i;
-    s32 v = linkOrder(p);
     const s32 linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
