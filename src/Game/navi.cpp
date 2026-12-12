@@ -57,7 +57,7 @@ extern "C" void* fn_8021ED04(void* this_, s16 freeFlag) {
 }
 
 extern "C" void fn_8021DFAC(char* p, s32 state);
-typedef s32 EffectId;
+typedef u16 EffectId;
 extern "C" void* fn_8013CC50(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void* fn_8023E724(s32 i);
