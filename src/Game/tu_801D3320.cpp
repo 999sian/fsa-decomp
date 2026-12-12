@@ -264,9 +264,8 @@ static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
     return ok;
 }
 
-static inline u8 tu801D3320_pickPoint(u8* list, int n) {
-    s8 point = tu801D3320_pick(list, n);
-    return point;
+static inline u8& tu801D3320_pickPoint(u8* list, int n) {
+    return list[fn_801CD664(n)];
 }
 
 static inline bool tu801D3320_isPointInRoom(char* this_, u32 i, s32 room) {
@@ -334,19 +333,18 @@ extern "C" void fn_801D3320(char* this_) {
     u8 free[0x30];
     u8 ids[0x30];
     u8 ids2[0x30];
+    u8 sel;
     if (*(u32*)(this_ + 0x230) & 0x2000000) {
         u8 n = tu801D3320_getRoomIds(this_, ids);
-        u8 best = tu801D3320_farthestOf(this_, ids, n);
-        tu801D3320_setCurrent(this_, best);
+        sel = tu801D3320_farthestOf(this_, ids, n);
+        tu801D3320_setCurrent(this_, sel);
         ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
         return;
     }
 
     u8 count = tu801D3320_collectFree(this_, ids2, free);
-    int cnt = count;
-    u8 picked = free[fn_801CD664(cnt)];
-    s8 sel = picked;
-    tu801D3320_setCurrent(this_, (u8)sel);
+    sel = tu801D3320_pickPoint(free, count);
+    tu801D3320_setCurrent(this_, sel);
     ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
         return;
@@ -355,14 +353,14 @@ extern "C" void fn_801D3320(char* this_) {
     if (!tu801D3320_isInCurrentRoom(this_, next)) {
         return;
     }
-    if (!tu801D3320_contains(next, free, cnt)) {
+    if (!tu801D3320_contains(next, free, count)) {
         return;
     }
     Vec3f cur;
     cur = *(Vec3f*)(this_ + 0x32c);
     Vec3f nxt;
     nxt = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), next);
-    if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), (u8)sel, next)) {
+    if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), sel, next)) {
         if (fn_801CF888(this_, &cur, &nxt, *(s32*)(this_ + 0x4))) {
             return;
         }
@@ -375,7 +373,7 @@ extern "C" void fn_801D3320(char* this_) {
     }
     Vec3f dir = d;
     d.scale(((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1());
-    u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), (u8)sel);
+    u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), sel);
     u8 b = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next);
     if (a) {
         if (d.squared() < 1024.0f) {
