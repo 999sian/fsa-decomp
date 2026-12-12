@@ -169,6 +169,34 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
         }
     }
 }
+// Push every player standing on the panel along its slope.
+static inline void pushPlayersAlongSlope(u8* self) {
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
+            f32 force = lbl_8054288C * (JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)) * __fabsf(JMath::sincosTable_.sinShort(*(s16*)(self + 0x230))));
+            if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
+                force = force * lbl_80542890;
+            }
+            if (self[0x244] == 0) {
+                if (*(s32*)(self + 0x258) == 1) {
+                    Vec8035A860 vec;
+                    vec.x = lbl_8054286C;
+                    vec.y = lbl_80542894 * force;
+                    vec.z = lbl_8054286C;
+                    fn_8023DF68(i, &vec);
+                }
+            } else {
+                if (*(s32*)(self + 0x258) == 1) {
+                    Vec8035A860 vec;
+                    vec.x = lbl_8054286C;
+                    vec.y = force;
+                    vec.z = lbl_8054286C;
+                    fn_8023DF68(i, &vec);
+                }
+            }
+        }
+    }
+}
 // Scale a box's vertical extent around a centre line.
 static inline void scaleBoxY(f32* box, f32 y, f32 scale) {
     box[1] = (box[1] - y) * scale + y;
