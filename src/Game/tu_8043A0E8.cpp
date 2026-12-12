@@ -1,6 +1,8 @@
 #include "types.h"
 #include <math.h>
 static inline f32 maxMenuExtent(const f64 x, const f64 y) { f32 a = x; f32 b = y; return a >= b ? a : b; }
+static inline f32 menuAbs(f32 x) { return __fabs(x); }
+static inline f32 menuMax(f32 a, f32 b) { return a >= b ? a : b; }
 static inline void fn_8043E80C_pair(u8* self, u32 off, u32 c1, u32 c2) {
     void* obj = *(void**)(self + off);
     ((void (*)(void*, u32*, u32*))(*(void***)obj)[76])(obj, &c1, &c2);
@@ -1302,71 +1304,19 @@ extern "C" void fn_8043E398(void* self, void* a, void* b)
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), a, 0, 0, &pa);
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, &pb);
     f32 r = maxMenuExtent(__fabs(pb.x - pa.x), __fabs(pb.y - pa.y));
-    f32 move1, move2;
-    f32 left1;
-    f32 left2;
-    f32 x = lbl_80543CB8 * (pa.x + pb.x);
-    f32 y = lbl_80543CB8 * (pa.y + pb.y);
-    f32 right1;
-    f32 y1;
-    move1 = lbl_80543C88;
-    {
-        u8* game = (u8*)lbl_8053AED0;
-        if (game[0x10b] != 0 && game[0x10c] == 1) {
-            J2DPane* pane = *(J2DPane**)(*(u8**)(game + 0x64) + 4);
-            f32 paneY = pane->getBounds()->i.y;
-            move1 = (lbl_80543CE8 * (lbl_80543CEC - (paneY - lbl_80543CC8))) / lbl_80543CC4;
-        }
+    f32 x = (pa.x + pb.x) * 0.5f;
+    f32 y = (pa.y + pb.y) * 0.5f;
+    if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+        *((u8*)lbl_8053AED0 + 0xdc) |= 1;
     }
-    y1 = lbl_80543CF8 + move1;
-    left1 = lbl_80543D04 - r;
-    right1 = r + lbl_80543D00;
-    f32 low = (y1 - lbl_80543CF8) - r;
-    f32 high = r + (lbl_80543CF8 + y1);
-    s32 outside;
-    if (x >= left1 && x <= right1 && y >= low && y <= high) outside = 0; else outside = 1;
-    if ((u8)outside == 0) ((u8*)lbl_8053AED0)[0xdc] |= 1;
-    {
-    f32 right2;
-    f32 y2;
-    move2 = lbl_80543C88;
-    {
-        u8* game = (u8*)lbl_8053AED0;
-        if (game[0x10b] != 0 && game[0x10c] == 1) {
-            J2DPane* pane = *(J2DPane**)(*(u8**)(game + 0x64) + 4);
-            f32 paneY = pane->getBounds()->i.y;
-            move2 = (lbl_80543CE8 * (lbl_80543CEC - (paneY - lbl_80543CC8))) / lbl_80543CC4;
-        }
+    if (!fn_8043DF8C_hit(514.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
+        *((u8*)lbl_8053AED0 + 0xdc) |= 2;
     }
-    y2 = lbl_80543CF8 + move2;
-    left2 = lbl_80543D0C - r;
-    right2 = r + lbl_80543D08;
-    low = (y2 - lbl_80543CF8) - r;
-    high = r + (lbl_80543CF8 + y2);
-    if (x >= left2 && x <= right2 && y >= low && y <= high) outside = 0; else outside = 1;
-    if ((u8)outside == 0) ((u8*)lbl_8053AED0)[0xdc] |= 2;
+    if (!fn_8043DF8C_hit(93.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+        *((u8*)lbl_8053AED0 + 0xdc) |= 4;
     }
-    {
-    f32 right3;
-    f32 y3;
-    f32 move3 = fn_8043D57C((u8*)lbl_8053AED0);
-    y3 = lbl_80543D10 + move3;
-    right3 = r + lbl_80543D00;
-    low = (y3 - lbl_80543CF8) - r;
-    high = r + (lbl_80543CF8 + y3);
-    if (x >= left1 && x <= right3 && y >= low && y <= high) outside = 0; else outside = 1;
-    if ((u8)outside == 0) ((u8*)lbl_8053AED0)[0xdc] |= 4;
-    }
-    {
-    f32 right4;
-    f32 y4;
-    f32 move4 = fn_8043D57C((u8*)lbl_8053AED0);
-    y4 = lbl_80543D10 + move4;
-    right4 = r + lbl_80543D08;
-    low = (y4 - lbl_80543CF8) - r;
-    high = r + (lbl_80543CF8 + y4);
-    if (x >= left2 && x <= right4 && y >= low && y <= high) outside = 0; else outside = 1;
-    if ((u8)outside == 0) ((u8*)lbl_8053AED0)[0xdc] |= 8;
+    if (!fn_8043DF8C_hit(514.0f, 407.5f + fn_8043D57C((u8*)lbl_8053AED0), x, y, r)) {
+        *((u8*)lbl_8053AED0 + 0xdc) |= 8;
     }
 }
 
