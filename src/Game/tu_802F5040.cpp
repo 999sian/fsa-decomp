@@ -1493,8 +1493,9 @@ static inline void ConvertPaletteRows802F(u8* this_, u8* dst, u8* src, u32 srcOf
             v = ((w & 0x1f) << 10) | (w & 0x3e0) | ((w >> 10) & 0x1f) | 0x8000;
             if (i == 0) v = 0;
         }
-        dst[i] = v >> 8;
-        dst[i + 1] = v;
+        u8* d = dst + i;
+        d[0] = v >> 8;
+        d[1] = v;
     }
 }
 // Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
