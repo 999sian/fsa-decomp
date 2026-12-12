@@ -113,35 +113,37 @@ static inline void rope_searchTarget(u8* this_) {
             }
             f32 dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
             f32 dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
+            f32 distY;
+            f32 distX;
             if (dx <= 10.0f) {
-                f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
-                if (100.0f < d && d < 14400.0f && d < best) {
+                distY = fn_801D0DA0(this_, i, this_ + 0xc);
+                if (100.0f < distY && distY < 14400.0f && distY < best) {
                     if (*(f32*)(this_ + 0x10) < fn_8023E724(i)[1]) {
                         if (!fn_801CFD68(this_, 2, dy)) {
-                            best = d;
+                            best = distY;
                             dir = 2;
                             found = 1;
                         }
                     } else {
                         if (!fn_801CFD68(this_, 3, dy)) {
-                            best = d;
+                            best = distY;
                             dir = 3;
                             found = 1;
                         }
                     }
                 }
             } else if (dy <= 10.0f) {
-                f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
-                if (100.0f < d && d < 14400.0f && d < best) {
+                distX = fn_801D0DA0(this_, i, this_ + 0xc);
+                if (100.0f < distX && distX < 14400.0f && distX < best) {
                     if (*(f32*)(this_ + 0xc) < fn_8023E724(i)[0]) {
                         if (!fn_801CFD68(this_, 0, dx)) {
-                            best = d;
+                            best = distX;
                             dir = 0;
                             found = 1;
                         }
                     } else {
                         if (!fn_801CFD68(this_, 1, dx)) {
-                            best = d;
+                            best = distX;
                             dir = 1;
                             found = 1;
                         }
