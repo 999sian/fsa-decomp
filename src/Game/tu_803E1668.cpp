@@ -2394,7 +2394,7 @@ extern const f32 lbl_805436A4;
 extern const f32 lbl_80543708;
 #pragma opt_common_subs off
 extern "C" void fn_803EAEC8(u8* p) {
- u8* base=lbl_80477970;
+ u8* base=(u8*)lbl_80477970;
  s32 i,j;
  f32 t,span; f32 fraction;
  void* r;
