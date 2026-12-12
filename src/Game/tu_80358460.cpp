@@ -178,6 +178,24 @@ static inline void spawnGrid(u8* self, u16 idx, s32 state) {
         vec.x += step;
     }
 }
+static inline void spawnGrid(u8* self, s32 state) {
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    u16 idx = lbl_80542868[state];
+    f32 step = lbl_80542870;
+    f32 top = saved.y;
+    *(s32*)(self + 0x258) = state;
+    for (s32 i = 0; i < 6; ++i) {
+        for (s32 j = 0; j < 6; ++j) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += step;
+        }
+        vec.y = top;
+        vec.x += step;
+    }
+}
 static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     s16 ang;
     f32 d;
@@ -946,6 +964,7 @@ static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
     box.f.y *= c;
     return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
+#pragma opt_propagation off
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
@@ -955,7 +974,9 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     box.f.x -= 10.0f;
     d -= *(JGeometry::TVec3f*)(self + 0xc);
     d.z = 0.0f;
-    if (boxContains8035A860(box, d) == true) {
+    u32 inside = boxContains8035A860(box, d);
+    bool hit = inside != 0;
+    if (hit) {
         s16 ang = *(s16*)(self + 0x230);
         f32 sp = __fabsf(speed);
         f32 h = *(f32*)(self + 0x6c);
@@ -977,7 +998,7 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
         fn_8022BE24(obj, &sc);
     }
 }
-
+#pragma opt_propagation reset
 extern "C" u8* lbl_8053AAF8;
 extern "C" s32 fn_8022CAF8(s32);
 // All four corner flags are set.
@@ -1114,8 +1135,7 @@ extern "C" u32 lbl_8053A1B8[2];
 extern "C" u32 lbl_8053A1B8[2];
 extern "C" void fn_8035B0E0(u8* self) {
     *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1B8[*(u32*)(self + 0x90) & 0x7f]);
-    u16* size = *(u16**)(self + 0x234);
-    ((JGeometry::TBox2f*)(self + 0x60))->set(-size[1] / 2, -size[2] / 2, size[1] / 2, size[2] / 2);
+    ((JGeometry::TBox2f*)(self + 0x60))->set(-(*(u16**)(self + 0x234))[1] / 2, -(*(u16**)(self + 0x234))[2] / 2, (*(u16**)(self + 0x234))[1] / 2, (*(u16**)(self + 0x234))[2] / 2);
     *(s32*)(self + 0x108) = 0;
     *(s16*)(self + 0x230) = 0;
     *(s16*)(self + 0x238) = 0;
