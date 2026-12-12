@@ -336,7 +336,7 @@ extern const f32 lbl_8053C644;
 extern "C" void fn_80112E68(u8* this_) {
     fn_8010DF58(this_);
     if (this_[0x230] == 0) {
-        s32 id = lbl_80464704[*(s32*)(this_ + 0x234)];
+        s32 id = sMaidenFrames[*(s32*)(this_ + 0x234)];
         DrawRec rec;
         fn_801F06F0(this_, lbl_804647B0, id + *(s32*)(this_ + 0x270), &rec, 7, lbl_8053C644, lbl_8053C644);
     }
