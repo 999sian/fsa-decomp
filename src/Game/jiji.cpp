@@ -298,6 +298,26 @@ struct JijiTable {
     char res2[0x18];
 };
 extern const JijiTable lbl_804753C0;
+
+// First sprite and bank of each kind.
+static const u16 sJijiAnims[54][2] = {
+    { 0x386, 2 }, { 0x1ab, 2 }, { 0x09b, 2 }, { 0x3a4, 2 }, { 0x388, 2 }, { 0x394, 2 },
+    { 0x3b4, 2 }, { 0x0d5, 0 }, { 0x232, 2 }, { 0x234, 2 }, { 0x236, 2 }, { 0x259, 2 },
+    { 0x25f, 2 }, { 0x24f, 2 }, { 0x0c3, 1 }, { 0x218, 2 }, { 0x26b, 2 }, { 0x2b1, 0 },
+    { 0x2b6, 0 }, { 0x2b4, 0 }, { 0x2b8, 0 }, { 0x000, 3 }, { 0x07f, 1 }, { 0x04d, 1 },
+    { 0x06f, 1 }, { 0x059, 1 }, { 0x30f, 2 }, { 0x2bd, 2 }, { 0x2c0, 2 }, { 0x0ec, 1 },
+    { 0x0f4, 1 }, { 0x0fc, 1 }, { 0x2d2, 0 }, { 0x2e6, 0 }, { 0x37e, 2 }, { 0x0c0, 2 },
+    { 0x17f, 0 }, { 0x199, 0 }, { 0x1b3, 0 }, { 0x1cd, 0 }, { 0x1e7, 0 }, { 0x201, 0 },
+    { 0x315, 2 }, { 0x148, 1 }, { 0x14c, 1 }, { 0x14a, 1 }, { 0x152, 1 }, { 0x154, 1 },
+    { 0x146, 1 }, { 0x138, 1 }, { 0x4e2, 0 }, { 0x4f0, 0 }, { 0x4fe, 0 }, { 0x50a, 0 },
+};
+// First frame of each direction.
+static const s32 sJijiFrames[11][4] = {
+    { 0, 0, 0, 0 }, { 1, 1, 1, 1 }, { 0, 2, 4, 6 }, { 0, 3, 6, 9 },
+    { 0, 4, 8, 12 }, { 0, 6, 12, 17 }, { 0, 8, 16, 24 }, { 0, 2, 4, 0 },
+    { 0, 2, 4, 7 }, { 19, 20, 21, 38 }, { 6, 7, 8, 9 },
+};
+
 static inline s32 jijiFrame(const s32 (*fr)[4], u8* p) { return *(const s32*)((const u8*)fr + *(s32*)(p + 0x264) * 16 + *(s32*)(p + 0x248) * 4); }
 #define JIJI_FRAME(t, p) (*(s32*)((p) + 0x238) + ((const s32(*)[4])((const u8*)(t) + 0xd8))[*(s32*)((p) + 0x264)][*(s32*)((p) + 0x248)])
 extern "C" void fn_801F06F0(void* actor, const char* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
