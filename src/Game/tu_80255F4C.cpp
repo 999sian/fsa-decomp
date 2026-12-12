@@ -202,8 +202,10 @@ extern "C" s32 fn_8023DE58(s32 idx);
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y, bool centered = true) {
     u8 hit = 0;
     if (centered) {
-        x += image->mSizeX / 2;
-        y += image->mSizeY / 2;
+        u32 halfY = (u32)*(volatile u16*)&image->mSizeY >> 1;
+        u32 halfX = (u32)*(volatile u16*)&image->mSizeX >> 1;
+        x += halfX;
+        y += halfY;
     }
     if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
         switch (image->mTextureFormat) {
