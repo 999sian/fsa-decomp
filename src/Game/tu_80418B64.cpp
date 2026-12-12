@@ -82,7 +82,40 @@ extern const u64 hudCounterTagsA8041[5] = {       // 0x338: Ph1ps01...
 extern const u64 hudCounterTagsB8041[5] = {       // 0x360: Ph1psk01...
     0x50683170736b3031ULL, 0x50683170736b3032ULL, 0x50683170736b3033ULL, 0x50683170736b3034ULL, 0x50683170736b3035ULL,
 };
-extern const u8 hudTagsTail8041[0xab0] = {1};     // 0x388 PLACEHOLDER
+extern const u8 hudTagsMid8041[0x650] = {1};      // 0x388 PLACEHOLDER
+extern const u64 hudRowTags8041[4][4] = {{1}};    // 0x9d8 PLACEHOLDER
+extern const u8 hudTagsMid2_8041[0x88] = {1};     // 0xa58 PLACEHOLDER
+extern const u64 hudSt02Tags8041[4] = {           // 0xae0: P11st02...
+    0x0050313173743032ULL, 0x0050323173743032ULL, 0x0050333173743032ULL, 0x0050343173743032ULL,
+};
+extern const u64 hudSt01Tags8041[4] = {           // 0xb00: P11st01...
+    0x0050313173743031ULL, 0x0050323173743031ULL, 0x0050333173743031ULL, 0x0050343173743031ULL,
+};
+extern const u64 hudRa02Tags8041[4] = {           // 0xb20: Pp1ra02...
+    0x0050703172613032ULL, 0x0050703272613032ULL, 0x0050703372613032ULL, 0x0050703472613032ULL,
+};
+extern const u64 hudRa01Tags8041[4] = {           // 0xb40: Pp1ra01...
+    0x0050703172613031ULL, 0x0050703272613031ULL, 0x0050703372613031ULL, 0x0050703472613031ULL,
+};
+extern const u64 hudDataTags01_8041[4] = {        // 0xb60: Ndata01, 04, 07, 10
+    0x004e646174613031ULL, 0x004e646174613034ULL, 0x004e646174613037ULL, 0x004e646174613130ULL,
+};
+extern const u64 hudMarkTags8041[4] = {           // 0xb80: Pp1noi02, Pp1noi03, Pp3noi02, Pp4noi02
+    0x5070316e6f693032ULL, 0x5070316e6f693033ULL, 0x5070336e6f693032ULL, 0x5070346e6f693032ULL,
+};
+extern const u64 hudNoiTags8041[4] = {            // 0xba0: Pp1noi01, Pp1noi04, Pp3noi01, Pp4noi01
+    0x5070316e6f693031ULL, 0x5070316e6f693034ULL, 0x5070336e6f693031ULL, 0x5070346e6f693031ULL,
+};
+extern const u64 hudIibTags8041[4] = {            // 0xbc0: Pp1iib03...
+    0x5070316969623033ULL, 0x5070326969623033ULL, 0x5070336969623033ULL, 0x5070346969623033ULL,
+};
+extern const u64 hudDataTags20_8041[4] = {        // 0xbe0: Ndata20...23
+    0x004e646174613230ULL, 0x004e646174613231ULL, 0x004e646174613232ULL, 0x004e646174613233ULL,
+};
+extern const u64 hudDataTags03_8041[4] = {        // 0xc00: Ndata03, 05, 06, 08
+    0x004e646174613033ULL, 0x004e646174613035ULL, 0x004e646174613036ULL, 0x004e646174613038ULL,
+};
+extern const u8 hudTagsTail8041[0x218] = {1};     // 0xc20 PLACEHOLDER
 extern const char hudMinusName8041[20] = "kk_rupyNumMinus.bti"; // 0xe38
 
 static inline void HudIncreaseFade8041(f32* value, const f32 step) { *value += step; }
