@@ -185,7 +185,7 @@ struct FileSelTables {
     char dateFormat[1];         // 0x868
 };
 
-static inline s32 getFileIconFrom(u32 slot, const FileSelTables* tbl) {
+static inline s32 getFileIconFrom(u32 slot, const FileSelTables* tbl, const s32* icons) {
     u32 k = 0;
     s32 j;
     for (j = 0; j < 8; j++) {
@@ -195,7 +195,7 @@ static inline s32 getFileIconFrom(u32 slot, const FileSelTables* tbl) {
             return tbl->icon[k];
         }
     }
-    return tbl->icon[7];
+    return icons[7];
 }
 
 static inline void startObj(char* this_, s32 off) {
