@@ -8,28 +8,18 @@
 #include "Game/HitRect.h"
 
 
-static inline void bombSetRotation(Mtx m, f32 sx, f32 sy, f32 sz,
-                                  f32 cx, f32 cy, f32 cz, f32 s) {
-    f32 ss;
-    f32 cs;
-    f32 cc;
-    ss = sx * sy;
-    cc = cx * cz;
-    cs = cx * sz;
-    m[0][0] = s * (cy * cz);
-    m[1][0] = s * (cy * sz);
-    m[2][0] = s * -sy;
-    m[0][1] = s * __fmsubs(ss, cz, cs);
-    m[1][1] = s * __fmadds(ss, sz, cc);
-    m[2][1] = s * (sx * cy);
-    m[0][2] = s * __fmadds(cc, sy, sx * sz);
-    m[1][2] = s * __fmsubs(cs, sy, sx * cz);
-    m[2][2] = s * (cx * cy);
+static inline void bombSetScale(Mtx m, f32 x, f32 y, f32 z) {
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
 }
-class BombDrawActor : public Actor {
-public:
-    virtual void drawTexture(void* texture, DrawRec* rec, int mode, f32 x, f32 y, f32 z);
-};
+
 class BombActor : public Actor {
 public:
     virtual void draw(void* res, f32 x, f32 y, f32 z, const DrawRec* rec, u32 mask);  // fn_80341D08
@@ -149,8 +139,6 @@ extern "C" void fn_80342368(Actor* actor) {
     u8* p = (u8*)actor;
     if (*(s32*)(p + 0x230) == 2 || *(s32*)(p + 0x230) == 7) return;
     s32 n = *(s32*)(p + 0x234) / 60 + 1;
-    f32 zero;
-    f32 scaleX;
     f32 ss;
     f32 cz;
     f32 cs;
@@ -160,21 +148,18 @@ extern "C" void fn_80342368(Actor* actor) {
     DrawRec rec;
     Mtx mtx;
     PSMTXIdentity(mtx);
-    zero = lbl_805422EC;
-    scaleX = *(f32*)(p + 0x254);
     JGeometry::TVec3f saved = *(JGeometry::TVec3f*)(p + 0xc);
-    if (zero == scaleX) return;
-    f32 scaleY, scaleZ;
-    scaleZ = *(f32*)(p + 0x25c);
-    scaleY = *(f32*)(p + 0x258);
-    mtx[0][0] = scaleX;
-    mtx[0][1] = zero;
-    mtx[0][2] = zero;
-    mtx[1][0] = zero;
+    if (0.0f == *(f32*)(p + 0x254)) return;
+    f32 scaleZ = *(f32*)(p + 0x25c);
+    f32 scaleY = *(f32*)(p + 0x258);
+    mtx[0][0] = *(f32*)(p + 0x254);
+    mtx[0][1] = 0.0f;
+    mtx[0][2] = 0.0f;
+    mtx[1][0] = 0.0f;
     mtx[1][1] = scaleY;
-    mtx[1][2] = zero;
-    mtx[2][0] = zero;
-    mtx[2][1] = zero;
+    mtx[1][2] = 0.0f;
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
     mtx[2][2] = scaleZ;
     rec.w18 = mtx;
     if (*(s32*)(p + 0x230) >= 5) {
@@ -197,11 +182,11 @@ extern "C" void fn_80342368(Actor* actor) {
     }
     if (*(s32*)(p + 0x23c) == 1) ((u8*)&rec)[0x14] = 150;
     if (*(s32*)(p + 0x230) == 6 && n < 10) {
-        void* texture = (*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FBC);
-        ((BombDrawActor*)actor)->drawTexture(texture, &rec, mode, 0.0f, height - lbl_805422F0, 0.0f);
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FBC),
+                                  0.0f, height - lbl_805422F0, 0.0f, &rec, mode);
     } else {
-        void* texture = (*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FCC);
-        ((BombDrawActor*)actor)->drawTexture(texture, &rec, mode, 0.0f, height - lbl_805422F0, 0.0f);
+        ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FCC),
+                                  0.0f, height - lbl_805422F0, 0.0f, &rec, mode);
     }
     *(JGeometry::TVec3f*)(p + 0xc) = saved;
     if (*(s32*)(p + 0x230) == 6 && n < 10) {
