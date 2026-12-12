@@ -3620,7 +3620,9 @@ extern "C" void fn_803B5378(void* this_) {
     fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
     fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->getStringPtr(), 0xdd, 0, 0, 0);
     m = (Menu_Intro*)p;
-    IntroReadAlpha(m, m->alphaTitle, tbl->title, 13);
+    for (i = 0; i < 13; i++) {
+        m->alphaTitle[i] = m->screens[m->cur]->search(sIntroTitleTags[i])->getAlpha();
+    }
     m->y41c = m->screens[m->cur]->search(0x00506d6d776b3032ULL)->getBounds()->i.y;
     IntroReadAlpha(m, m->alpha3, tbl->p3[0], 3);
     m->y420 = m->screens[m->cur]->search(0x5031616762623032ULL)->getBounds()->i.y;
