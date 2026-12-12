@@ -237,7 +237,6 @@ extern "C" void fn_803554B8(void* this_)
 }
 
 extern u8* lbl_8053AAF8;
-extern "C" char lbl_804722B0[];
 extern "C" u8 fn_8023CB24(s32);
 extern "C" u8 fn_8023CA88(s32);
 extern "C" void fn_801EFD34(void* this_, void* res, void* rec, s32 a, f32 x, f32 y, f32 z);
