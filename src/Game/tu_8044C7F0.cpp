@@ -416,9 +416,9 @@ static inline s32 MenuRestRupy8044(u8* self) {
 }
 
 // How many of the eight flags at 0x131f8 are set.
-static inline int MenuCountItems8044() {
-    int count = 0;
-    for (s32 i = 0; i < 8; i++) {
+static inline u32 MenuCountItems8044() {
+    u32 count = 0;
+    for (int i = 0; i < 8; i++) {
         bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
         if (set) {
             count++;
