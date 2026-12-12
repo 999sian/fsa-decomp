@@ -89,21 +89,16 @@ struct MenuEmitters8044 {
 };
 
 extern "C" void fn_8044C7F0(u8* self) {
-    struct Pair {
-        JPABaseEmitter* x;
-        JPABaseEmitter* y;
-    };
     struct Emitters {
         u8 pad[0x6c];
         JPABaseEmitter* a[7];
         JPABaseEmitter* b[7];
         JPABaseEmitter* c[3];
-        Pair d[2];
+        JPABaseEmitter* d[4];
         JPABaseEmitter* e[3];
     };
     Emitters* t = (Emitters*)self;
-    int i;
-    for (i = 0; i < 7; i++) {
+    for (int i = 0; i < 7; i++) {
         if (t->a[i] != NULL) {
             t->a[i]->becomeInvalidEmitter();
             t->a[i] = NULL;
@@ -113,27 +108,22 @@ extern "C" void fn_8044C7F0(u8* self) {
             t->b[i] = NULL;
         }
     }
-    Pair* p = t->d;
-    for (i = 0; i < 2; i++, p++) {
-        if (p->x != NULL) {
-            p->x->becomeInvalidEmitter();
-            p->x = NULL;
-        }
-        if (p->y != NULL) {
-            p->y->becomeInvalidEmitter();
-            p->y = NULL;
+    for (int i = 0; i < 4; i++) {
+        if (t->d[i] != NULL) {
+            t->d[i]->becomeInvalidEmitter();
+            t->d[i] = NULL;
         }
     }
-    for (int k = 0; k < 3; k++) {
-        if (t->c[k] != NULL) {
+    for (int i = 0; i < 3; i++) {
+        if (t->c[i] != NULL) {
             JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(t->c[k]);
-            t->c[k] = NULL;
+            mgr->forceDeleteEmitter(t->c[i]);
+            t->c[i] = NULL;
         }
-        if (t->e[k] != NULL) {
+        if (t->e[i] != NULL) {
             JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(t->e[k]);
-            t->e[k] = NULL;
+            mgr->forceDeleteEmitter(t->e[i]);
+            t->e[i] = NULL;
         }
     }
 }
