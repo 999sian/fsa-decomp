@@ -1260,6 +1260,24 @@ struct MsgProc {
         }
         return FALSE;
     }
+    // Space left of line n to centre it, in pixels.
+    s32 lineIndent(s32 n) {
+        f32 base;
+        f32 pos;
+        if (!(layout->font->flags & 0x40)) {
+            base = layout->baseE8;
+            pos = posA[n];
+        } else {
+            base = layout->baseF0;
+            f32 left = posA[n];
+            f32 extra = posB[n];
+            f32 width = extra - 3.0f;
+            pos = left + width;
+        }
+        f32 delta = base - pos;
+        f32 half = 0.5f;
+        return delta * half + half;
+    }
     // Space left of the current line to centre it, in pixels.
     s32 lineIndent() {
         f32 base;
