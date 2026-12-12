@@ -224,13 +224,6 @@ static void fn_80363880_aim(char* self, f32 dy, f32 dx, const f32 speed) {
     *(f32*)(self + 0x40) = value * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].first;
 }
 
-static void fn_80363880_aimXY(char* self, f32 dx, f32 dy, const f32 speed) {
-    f32 angle = JMath::atanTable_.atan2_(dy, dx);
-    *(s16*)(self + 0x240) = (s16)(s32)(angle * lbl_80542B50);
-    *(f32*)(self + 0x3c) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].second;
-    *(f32*)(self + 0x40) = speed * JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x240) >> 5].first;
-}
-
 static void fn_80363880_setQuadrant(char* self) {
     f32 ang = JMath::atanTable_.atan2_(*(f32*)(self + 0x40), *(f32*)(self + 0x3c));
     u16 a = (u16)(s32)(ang * lbl_80542B50);
