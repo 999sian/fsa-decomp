@@ -499,6 +499,7 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
 }
 
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
     char* a; char* b; f32 r;
     a = fn_801F666C(fn_801F856C(), id);
@@ -525,6 +526,7 @@ extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
         }
     }
 }
+#pragma opt_common_subs reset
 #pragma opt_propagation reset
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
 // macros/typedefs that clash with the JSystem headers first.
