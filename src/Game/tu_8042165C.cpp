@@ -447,9 +447,10 @@ static inline void SetTimerDigitAt(u8* this_, const u64* a, const u64* b, u32 po
     GetPicture(this_, b[pos])->changeTexture(tex, 0);
 }
 
-static inline void SetTimerDigit(u8* this_, u8* base, u32 idx, u32 pos, u32 tex) {
-    GetPicture(this_, ((u64*)(base + 0xa28 + idx * 0x28))[pos])->changeTexture(tex, 0);
-    GetPicture(this_, ((u64*)(base + 0xac8 + idx * 0x28))[pos])->changeTexture(tex, 0);
+static inline void SetTimerDigit(u8* this_, u32 idx, int pos, int digit) {
+    u32 tex = fn_804030C4(0x54494d47, lbl_804B1434[digit]);
+    GetPicture(this_, hudTimerTagsA[idx][pos])->changeTexture(tex, 0);
+    GetPicture(this_, hudTimerTagsB[idx][pos])->changeTexture(tex, 0);
 }
 
 // Virtual slot 68 of an object returned by SubObj::w13: calls (u32, 0).
@@ -791,22 +792,18 @@ extern "C" void fn_80422824(u8* p) {
 
 #pragma opt_strength_reduction off
 extern "C" void fn_80423248(u8* this_, u32 idx) {
-    u8* base = (u8*)lbl_8048E1B8;
-    HudTimerTables* tables = (HudTimerTables*)base;
     if (this_[0x257] & (u8)(1 << idx)) {
         int t;
         int sel = 0;
         int v = ((s32*)(lbl_80529DEC + 0xe8))[idx];
         int j;
-        u32 name;
+        int digit;
         t = v;
         if (v > 9999) {
             t = 9999;
         }
         if (t < 0) {
-            s32 off = idx * 0x28;
-            u64* key = tables->digitsA[idx];
-            u64* p = key;
+            const u64* p = &hudTimerTagsA[idx][0];
             for (j = 0; j < 5; j++) {
                 GetPicture(this_, *p)->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
                 p++;
@@ -815,32 +812,31 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
                 t = -5000;
             }
             t *= -1;
-            u32 s = fn_804030C4(0x54494d47, (u32)(base + 0x1058));
-            GetPicture(this_, *key)->changeTexture(s, 0);
-            GetPicture(this_, tables->digitsB[idx][0])->changeTexture(s, 0);
-            ((u8*)GetPicture(this_, tables->digitsA[idx][4]))[0xb0] = 1;
-            ((u8*)GetPicture(this_, tables->digitsB[idx][4]))[0xb0] = 1;
+            u32 s = fn_804030C4(0x54494d47, (u32)hudMinusName);
+            GetPicture(this_, hudTimerTagsA[idx][0])->changeTexture(s, 0);
+            GetPicture(this_, hudTimerTagsB[idx][0])->changeTexture(s, 0);
+            ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 1;
+            ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 1;
             sel = 1;
         } else {
-            s32 off = idx * 0x28;
-            u64* p = tables->digitsA[idx];
+            const u64* p = &hudTimerTagsA[idx][0];
             for (j = 0; j < 5; j++) {
                 GetPicture(this_, *p)->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
                 p++;
             }
-            ((u8*)GetPicture(this_, tables->digitsA[idx][4]))[0xb0] = 0;
-            ((u8*)GetPicture(this_, tables->digitsB[idx][4]))[0xb0] = 0;
+            ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 0;
+            ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 0;
         }
-        name = lbl_804B1434[t / 1000];
+        digit = t / 1000;
         t %= 1000;
-        SetTimerDigitAt(this_, tables->digitsA[idx], tables->digitsB[idx], sel, fn_804030C4(0x54494d47, name));
-        name = lbl_804B1434[t / 100];
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        digit = t / 100;
         t %= 100;
-        SetTimerDigitAt(this_, tables->digitsA[idx], tables->digitsB[idx], sel + 1, fn_804030C4(0x54494d47, name));
-        name = lbl_804B1434[t / 10];
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        digit = t / 10;
         t %= 10;
-        SetTimerDigitAt(this_, tables->digitsA[idx], tables->digitsB[idx], sel + 2, fn_804030C4(0x54494d47, name));
-        SetTimerDigitAt(this_, tables->digitsA[idx], tables->digitsB[idx], sel + 3, fn_804030C4(0x54494d47, lbl_804B1434[t]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3, fn_804030C4(0x54494d47, lbl_804B1434[t]));
     }
 }
 #pragma opt_strength_reduction reset
