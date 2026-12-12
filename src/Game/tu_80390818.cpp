@@ -187,14 +187,10 @@ static inline u8* Tu80390818_getActor(s32 id) {
 }
 
 static inline bool Tu80390818_isSharedMode() {
-    u8 r;
-    if (lbl_8053AAF8->b7F) {
-        r = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11);
-        return r != 0;
-    } else {
-        r = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11 || lbl_8053AAF8->mode == 12);
-        return r != 0;
-    }
+    Tu80390818_Game* g = lbl_8053AAF8;
+    return g->b7F
+        ? (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11) != 0
+        : (u8)(g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12) != 0;
 }
 
 static inline void Tu80390818_releaseActor(s32 id) {
@@ -568,6 +564,9 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 extern "C" void fn_80391678(Tu80390818* t) {
     s32 id;
     s32 i;
+    u8* a;
+    bool shared;
+    u8 hit;
     t->m08 = 0;
     t->m20 = 0;
     t->m24 = 0;
@@ -595,12 +594,36 @@ extern "C" void fn_80391678(Tu80390818* t) {
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
-            Tu80390818_releaseActor(id);
+            if (lbl_8053AAF8->b7F) {
+                hit = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11);
+                shared = hit != 0;
+            } else {
+                hit = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11 || lbl_8053AAF8->mode == 12);
+                shared = hit != 0;
+            }
+            if (shared == true) {
+                a = fn_801F666C(fn_801F856C(), id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+                    fn_802EB27C(a);
+                }
+            }
             t->m48->m180[i] = -1;
         }
         id = t->m4C->m180[i];
         if (id >= 0) {
-            Tu80390818_releaseActor(id);
+            if (lbl_8053AAF8->b7F) {
+                hit = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11);
+                shared = hit != 0;
+            } else {
+                hit = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11 || lbl_8053AAF8->mode == 12);
+                shared = hit != 0;
+            }
+            if (shared == true) {
+                a = fn_801F666C(fn_801F856C(), id);
+                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
+                    fn_802EB27C(a);
+                }
+            }
             t->m4C->m180[i] = -1;
         }
     }
