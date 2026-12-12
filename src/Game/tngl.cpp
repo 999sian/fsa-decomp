@@ -65,35 +65,6 @@ extern "C" f32 lbl_80543594;
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* lbl_8053AAF8;
 
-// Opens the light pillar over a player. A player outside the rooms gets none: the
-// original then keeps the room number as the handle.
-static inline void tnglCreatePillar(void** slot, int player) {
-    void* pillar = (void*)fn_8023DE58(player);
-    if ((s32)pillar < 8) {
-        int id = 0x3ae;
-        if (fn_80237060(0) == 2) id = 0x3af;
-        fn_8013CC50(fn_8023DE58(player), fn_8023E724(player), lbl_80543590, id, 1, 1, 0, 0, 1);
-        id = 0x3ac;
-        if (fn_80237060(0) == 2) id = 0x3ad;
-        pillar = fn_8013CC50(fn_8023DE58(player), fn_8023E724(player), lbl_80543590, id, 1, 1, 0, 0, 1);
-    }
-    *slot = pillar;
-    return;
-}
-
-struct TnglSequence {
-    s32 first[3];
-    s32 second[3];
-    s32 third[8];
-    s32 last[9];
-    s32 delay[13];
-};
-struct TnglActor {
-    u8 pad0[0x260];
-    JGeometry::TVec3<f32> playerPos[4];
-    void* pillars[4];
-};
-
 // Animation frames played in states 7 to 10, and how long each frame of state 10 stays.
 extern "C" {
 s32 lbl_804B03E8[3] = {10, 11, 12};
