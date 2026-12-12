@@ -104,7 +104,7 @@ static inline u16 navi_effectId(s32 player, s32 n) { return lbl_8046A78C[player]
 static inline void navi_startEffect(char* p, s32 i) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
     for (s32 j = 0; j < 4; j++) {
-        navi_effect(*(s32*)(p + 4), &v, lbl_8046A78C[i][j]);
+        fn_8013CC50(navi_room(p), &v, navi_effectId(i, j), 0, 0, 0, 0, 1, 1.0f);
     }
 }
 static inline void navi_startEffects(char* p) {
