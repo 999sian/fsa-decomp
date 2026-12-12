@@ -255,21 +255,9 @@ static inline u8 tu801D3320_isClear(const Vec3f& pos, s32 room) {
     return ok;
 }
 
-struct RoomActor {
-    s32 unk0;
-    s32 room; // 0x4
-
-    u8 isClear(const Vec3f& pos) const {
-        u8 ok = 1;
-        if (fn_801CCBD0(&pos, room) || fn_801CCB1C(&pos, room)) {
-            ok = 0;
-        }
-        return ok;
-    }
-};
-
 static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
-    return ((const RoomActor*)this_)->isClear(pos);
+    s32 room = *(s32*)(this_ + 0x4);
+    return tu801D3320_isClear(pos, room);
 }
 
 static inline s8 tu801D3320_pickPoint(u8* list, int n) {
