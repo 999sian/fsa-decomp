@@ -218,8 +218,22 @@ const u16 Endm_paths[] = {13,0,13,1,13,2,13,3,14,0,14,1,14,2,14,3,15,0,15,1,16,3
 const u8 Endm_fades[] = {0,0,1,1,2,2,2,3,3,3,3,4,5,5,6,7,7,0,0,0};
 const u8 Endm_effects[] = {1,0,1,1,1,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0};
 #pragma pool_data reset
-extern "C" char lbl_804D56A8[];
-extern "C" char lbl_804D5730[];
+static JGeometry::TVec2<f32> lbl_804D56A8[17] = {
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+    JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
+};
+static JGeometry::TVec2<f32> lbl_804D5730[17] = {
+    JGeometry::TVec2<f32>(2740.0f, 1726.0f), JGeometry::TVec2<f32>(2000.0f, 100.0f), JGeometry::TVec2<f32>(250.0f, 100.0f),
+    JGeometry::TVec2<f32>(612.0f, 520.0f), JGeometry::TVec2<f32>(330.0f, 3286.0f), JGeometry::TVec2<f32>(1170.0f, 1728.0f),
+    JGeometry::TVec2<f32>(1890.0f, 310.0f), JGeometry::TVec2<f32>(768.0f, 3250.0f), JGeometry::TVec2<f32>(1744.0f, 2520.0f),
+    JGeometry::TVec2<f32>(768.0f, 2850.0f), JGeometry::TVec2<f32>(768.0f, 690.0f), JGeometry::TVec2<f32>(768.0f, 1710.0f),
+    JGeometry::TVec2<f32>(768.0f, 2200.0f), JGeometry::TVec2<f32>(1600.0f, 1344.0f), JGeometry::TVec2<f32>(1280.0f, 3215.0f),
+    JGeometry::TVec2<f32>(768.0f, 3700.0f), JGeometry::TVec2<f32>(664.0f, 3704.0f),
+};
 extern u8* lbl_804AA0B8[];
 extern const f32 lbl_80541318;
 extern const f32 lbl_805412EC;
