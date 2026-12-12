@@ -4225,7 +4225,13 @@ static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
 }
 
 static inline f32 IntroToScreen(f32 pos, f32 scale, s32 size) {
-    return scale * pos / (f32)size;
+    pos = scale * pos;
+    return pos / (f32)size;
+}
+
+static inline void IntroStopEffect(EffHandle* h) {
+    h->flags |= 1;
+    h->m24 = 1;
 }
 
 static inline void IntroStopEffects(Menu_Intro* p, s32 i) {
@@ -4512,11 +4518,20 @@ extern "C" void fn_803AA8F8(Menu_Intro* p) {
         } else {
             dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
         }
-        f32 x = p->bars[i]->getBounds()->i.x;
-        p->bars[i]->move(x, p->y3f0 - dy);
+        f32 pos = p->bars[i]->getBounds()->i.x;
+        p->bars[i]->move(pos, p->y3f0 - dy);
         if (p->total[i] > 9999) p->total[i] = 9999;
-        p->barPos[i].x = IntroBarX(p, i);
-        p->barPos[i].y = IntroBarY(p, i);
+        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
+        s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
+        pos = p->bars[i]->getBounds()->i.x;
+        f32 cx = p->barRoot->getBounds()->i.x;
+        cx += pos;
+        p->barPos[i].x = IntroToScreen(cx + width * 0.5f, 256.0f, texW);
+        s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
+        pos = p->bars[i]->getBounds()->f.y;
+        f32 cy = p->barRoot->getBounds()->i.y;
+        cy += pos;
+        p->barPos[i].y = IntroToScreen(cy - 526.0f - 18.0f, 192.0f, texH);
         p->barPos[i].z = 0.0f;
     }
     fn_803B2FB0((Menu_803B2FB0*)p);
