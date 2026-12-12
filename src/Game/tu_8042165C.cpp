@@ -454,6 +454,13 @@ static inline void SetTimerDigit(u8* this_, u32 tex, const u64* a, const u64* b,
 
 static inline const u64* TimerTagsA(u32 idx) { return hudTimerTagsA[idx]; }
 
+// Same, looking up the texture of a decimal digit.
+static inline void SetTimerNumber(u8* this_, const u64* a, const u64* b, u32 pos, int digit) {
+    u32 tex = fn_804030C4(0x54494d47, lbl_804B1434[digit]);
+    GetPicture(this_, a[pos])->changeTexture(tex, 0);
+    GetPicture(this_, b[pos])->changeTexture(tex, 0);
+}
+
 // Virtual slot 68 of an object returned by SubObj::w13: calls (u32, 0).
 static inline void CallSlot68(u8* obj, u32 s) {
     ((Slot68Fn)(*(void***)obj)[68])(obj, s, 0);
@@ -804,7 +811,7 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
             t = 9999;
         }
         if (t < 0) {
-            const u64* p = &hudTimerTagsA[idx][0];
+            const u64* p = TimerTagsA(idx);
             for (j = 0; j < 5; j++) {
                 GetPicture(this_, *p)->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0xff, 0x55, 0x41, 0xff));
                 p++;
@@ -820,7 +827,7 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
             ((u8*)GetPicture(this_, hudTimerTagsB[idx][4]))[0xb0] = 1;
             sel = 1;
         } else {
-            const u64* p = &hudTimerTagsA[idx][0];
+            const u64* p = TimerTagsA(idx);
             for (j = 0; j < 5; j++) {
                 GetPicture(this_, *p)->setBlackWhite(*(JUtility::TColor*)(this_ + 0x214), *(JUtility::TColor*)(this_ + 0x210));
                 p++;
@@ -830,14 +837,14 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
         }
         digit = t / 1000;
         t %= 1000;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigit(this_, fn_804030C4(0x54494d47, lbl_804B1434[digit]), hudTimerTagsA[idx], hudTimerTagsB[idx], sel);
         digit = t / 100;
         t %= 100;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigit(this_, fn_804030C4(0x54494d47, lbl_804B1434[digit]), hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1);
         digit = t / 10;
         t %= 10;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3, fn_804030C4(0x54494d47, lbl_804B1434[t]));
+        SetTimerDigit(this_, fn_804030C4(0x54494d47, lbl_804B1434[digit]), hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2);
+        SetTimerDigit(this_, fn_804030C4(0x54494d47, lbl_804B1434[t]), hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3);
     }
 }
 #pragma opt_strength_reduction reset
