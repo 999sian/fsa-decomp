@@ -29,7 +29,7 @@ void fn_80196E00(void) {
 	p[0xdc] |= 0x10;
 }
 
-void fn_80196E14(void) {
+void __sinit_gnon_cpp(void) {
 }
 
 }
