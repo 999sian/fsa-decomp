@@ -954,7 +954,7 @@ extern "C" void fn_8032C664(u8* p) {
         {const u16* sounds=lbl_804719A8;
         fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
-        {const u16* sounds=base->se3;
+        {const u16* sounds=lbl_804719C0;
         fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         *(s32*)(p + 0x230) = 0x10;
