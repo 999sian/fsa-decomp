@@ -135,6 +135,14 @@ extern "C" const f32 lbl_80540E94;
 extern "C" const f32 lbl_80540E98;
 extern void* lbl_8053AF80;
 
+static const s32 sNextFrame[4] = {1, 2, 1, 0};
+static const u32 sSpawnParams[20] = {
+    0x00000000, 0x00000002, 0x00010002, 0x00000004, 0x00010004, 0x00000006, 0x00030003,
+    0x00030004, 0x00030005, 0x00030006, 0x00040100, 0x00010100, 0x00000003, 0x00010102,
+    0x00000102, 0x00000004, 0x00000014, 0x00000103, 0x00000100, 0x00071107,
+};
+static const s32 sFrameTime[4] = {12, 18, 12, 18};
+
 
 extern "C" char lbl_804A9328[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
