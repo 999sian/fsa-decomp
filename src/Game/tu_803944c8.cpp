@@ -1203,7 +1203,8 @@ struct MsgProc {
     }
     // Row of a slot's line, counted from the first line shown.
     s32 slotRow(u8 i) {
-        return slotLine[i] - lineTab[layout->m15c] - 1;
+        s32 top = lineTab[layout->m15c];
+        return slotLine[i] - top - 1;
     }
     void setSlotPos(s32 x) {
         layout->setSlot(slot, (f32)x + slotOfs[slot], slotLine[slot] - lineTab[layout->m15c] - 1);
@@ -2794,7 +2795,7 @@ extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
             x = delta * half + half;
         }
     }
-    p->layout->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->slotLine[p->slot] - p->lineTab[p->layout->m15c] - 1);
+    p->setSlotPos(x);
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
