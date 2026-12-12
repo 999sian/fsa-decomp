@@ -2733,6 +2733,7 @@ extern "C" void fn_803C4628(u8* this_) {
 #pragma opt_lifetimes reset
 #pragma opt_strength_reduction off
 #pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_803C5190(u8* p) {
     u8* tbl = lbl_8050DB0C;
     s16 a = *(s16*)(tbl + 0x21c);
