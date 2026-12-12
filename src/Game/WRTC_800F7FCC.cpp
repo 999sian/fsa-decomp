@@ -1694,7 +1694,7 @@ extern "C" void fn_800FC4A8(void* this_) {
 }
 
 extern f32 lbl_8053C094;
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_800FC984(void* this_) {
     u8* self=(u8*)this_;
     u8 bVar1=wrtcStartIdle(this_);
