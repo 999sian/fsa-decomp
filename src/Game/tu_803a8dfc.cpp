@@ -2477,10 +2477,14 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
     }
 }
 
+static inline u8 IntroScaleAlpha(const u8 alpha, const f32 factor) {
+    return (f32)alpha * factor;
+}
+
 static inline void IntroApplyAlpha(Menu_Intro* p, const u64* tags, const u8* alpha, const s32 count, f32 factor) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(alpha[k] * factor));
+            p->screens[p->cur]->search(tags[k])->setAlpha(IntroScaleAlpha(alpha[k], factor));
         }
     }
 }
@@ -2875,20 +2879,22 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
             f32 fade = 1.0f - (f32)(p->timer - start1) / (f32)a;
-            IntroSetAlpha(p, sIntroTitleTags, 13, fade, 0x4c9);
+            IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, fade);
         } else if (t >= start1b) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
+                f32 x;
                 f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
                 for (s32 i = 0; i < p->count; i++) {
-                    IntroSlideIn(p, sIntroPanelTags[i], off);
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    IntroMoveUp(p, p->screens[p->cur]->search(sIntroPanelTags[i][2]), x, off);
                     fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
-                    IntroSetAlpha(p, sIntroPanelTags[i], 3, fade, 0x4d6);
+                    IntroApplyAlpha(p, sIntroPanelTags[i], p->alpha3, 3, fade);
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
