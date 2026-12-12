@@ -153,8 +153,6 @@ extern "C" void fn_8013FA08(u8* this_) {
         fn_801F02BC(this_, lbl_80465A80, (s32)((char*)(*(u32*)(this_ + 0x98) * 4) + sel), (u8*)&rec, 7, 0, 0, lbl_8053CE2C, lbl_8053CE2C);
     }
 }
-#pragma opt_propagation reset
-#pragma opt_common_subs reset
 extern const f32 lbl_8053CE30;
 extern u8* lbl_8053AB10;
 extern "C" void fn_8030C210(void* p);
