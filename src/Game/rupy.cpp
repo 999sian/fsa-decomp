@@ -998,7 +998,7 @@ extern "C" void fn_8032C664(u8* p) {
         *(f32*)(p + 0x3c) = 0.0f;
         if (*(s32*)(p + 0x268) >= 4 && *(s32*)(p + 0x264) >= 0 && *(s32*)(p + 4) >= 8 &&
             ((u8*)lbl_8053AAF8)[0x7e] == 1) {
-            s32 player=fn_8022F340(*(s32*)(p+0x264)); const s32* messages=base->msg;
+            s32 player=fn_8022F340(*(s32*)(p+0x264)); const s32* messages=lbl_80471A08;
  fn_8043D67C(lbl_8053AED0, messages[*(s32*)(p + 0x268) - 4], player, 0);
         }
         fn_801F3604(p);
