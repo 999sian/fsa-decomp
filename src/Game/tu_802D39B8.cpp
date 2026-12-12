@@ -2249,7 +2249,7 @@ extern "C" u8 fn_802DA000(char*) {
 }
 
 #pragma opt_lifetimes off
-static inline void clearRoomFlag2D48(int group, u32 word) {
+static inline void clearRoomFlag2D48(int group, int word) {
     roomArrays()->flags2D48[group][word] = 0;
 }
 
@@ -2482,9 +2482,9 @@ extern "C" void fn_802DA8DC(char* p) {
     clearStageOwners();
     ((u8*)roomArrays())[0x171] = 1;
     *(s32*)((char*)roomArrays() + 0x174) = 0;
-    for (u32 i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
         ((RoomArrays*)p)->flags131B8[i] = 0;
-        ((RoomArrays*)p)->bytes131DC.values[i] = 0;
+        p[(u32)(i + 0x131DF)] = 0;
     }
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
