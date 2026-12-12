@@ -235,6 +235,30 @@ extern "C" void fn_8020E2D8(char* this_) {
     }
 }
 
+static inline u8 florTryGrab(char* this_) {
+    u8 grabbed = FALSE;
+    if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
+        fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) &&
+        !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
+        *(f32*)(this_ + 0x60) = lbl_8053FA68;
+        *(f32*)(this_ + 0x64) = lbl_8053FA54;
+        *(f32*)(this_ + 0x68) = lbl_8053FA6C;
+        *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
+        if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
+            grabbed = TRUE;
+            *(f32*)(this_ + 0x60) = lbl_8053FA70;
+            *(f32*)(this_ + 0x64) = lbl_8053FA54;
+            *(f32*)(this_ + 0x68) = lbl_8053FA40;
+            *(f32*)(this_ + 0x6c) = lbl_8053FA40;
+        }
+        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
+        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
+        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
+        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
+    }
+    return grabbed;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_8020E438(char* this_) {
     fn_8020EB08(this_);
@@ -272,22 +296,16 @@ extern "C" void fn_8020E438(char* this_) {
             }
         }
         if (*(void**)(this_ + 0x2b0) != 0) {
-            char* em = *(char**)(this_ + 0x2b0);
-            u8 g = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
-            em[0xb8] = g;
-            em[0xb9] = g;
-            em[0xba] = g;
-            f32 cur = *(f32*)(this_ + 0x2b4);
-            u8 b;
-            u8 r;
-            u8 gg;
-            b = (u8)(cur * lbl_8053FA2C + lbl_8053FA5C);
-            r = (u8)(cur * lbl_8053FA64 + lbl_8053FA5C);
-            gg = (u8)(cur * lbl_8053FA60 + lbl_8053FA5C);
-            char* em2 = *(char**)(this_ + 0x2b0);
-            em2[0xbc] = r;
-            em2[0xbd] = gg;
-            em2[0xbe] = b;
+            char* obj = *(char**)(this_ + 0x2b0);
+            u8 c = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
+            obj[0xb8] = c;
+            obj[0xb9] = c;
+            obj[0xba] = c;
+            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA2C + lbl_8053FA5C);
+            s32 red = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA64 + lbl_8053FA5C);
+            c = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
+            JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
+            emitter->setGlobalEnvColor(red, c, blue);
         }
         fn_801F0E34(this_, 0x50089, 0);
         break;
@@ -302,35 +320,37 @@ extern "C" void fn_8020E438(char* this_) {
         break;
     case 3: {
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            u8 r30;
+            u8 ok;
             fn_801F0E34(this_, 0x50088, 0);
             if (*(s32*)(this_ + 0x2b8) >= 0) {
-            r30 = 0;
-            if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) && fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) && !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
-                *(f32*)(this_ + 0x60) = lbl_8053FA68;
-                *(f32*)(this_ + 0x64) = lbl_8053FA54;
-                *(f32*)(this_ + 0x68) = lbl_8053FA6C;
-                *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
-                if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
-                    r30 = 1;
-                    *(f32*)(this_ + 0x60) = lbl_8053FA70;
+                ok = 0;
+                if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) && fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) && !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
+                    *(f32*)(this_ + 0x60) = lbl_8053FA68;
                     *(f32*)(this_ + 0x64) = lbl_8053FA54;
-                    *(f32*)(this_ + 0x68) = lbl_8053FA40;
-                    *(f32*)(this_ + 0x6c) = lbl_8053FA40;
+                    *(f32*)(this_ + 0x68) = lbl_8053FA6C;
+                    *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
+                    u8 mask = fn_801F2740(this_, -1);
+                    s32 one = 1;
+                    if (mask & (one << *(s32*)(this_ + 0x2b8))) {
+                        ok = one;
+                        *(f32*)(this_ + 0x60) = lbl_8053FA70;
+                        *(f32*)(this_ + 0x64) = lbl_8053FA54;
+                        *(f32*)(this_ + 0x68) = lbl_8053FA40;
+                        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
+                    }
+                    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
+                    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
+                    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
+                    *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
                 }
-                *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-                *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-                *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-                *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-            }
-            if (r30 != 0) {
-                if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
-                    fn_8020ED5C(this_, 5);
+                if (ok != 0) {
+                    if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
+                        fn_8020ED5C(this_, 5);
+                        break;
+                    }
+                    fn_8020ED5C(this_, 8);
                     break;
                 }
-                fn_8020ED5C(this_, 8);
-                break;
-            }
             }
             fn_8020ED5C(this_, 8);
         }
@@ -421,22 +441,16 @@ extern "C" void fn_8020E438(char* this_) {
             }
         }
         if (*(void**)(this_ + 0x2b0) != 0) {
-            char* em = *(char**)(this_ + 0x2b0);
-            u8 g = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
-            em[0xb8] = g;
-            em[0xb9] = g;
-            em[0xba] = g;
-            f32 cur = *(f32*)(this_ + 0x2b4);
-            u8 b;
-            u8 r;
-            u8 gg;
-            b = (u8)(cur * lbl_8053FA2C + lbl_8053FA5C);
-            r = (u8)(cur * lbl_8053FA64 + lbl_8053FA5C);
-            gg = (u8)(cur * lbl_8053FA60 + lbl_8053FA5C);
-            char* em2 = *(char**)(this_ + 0x2b0);
-            em2[0xbc] = r;
-            em2[0xbd] = gg;
-            em2[0xbe] = b;
+            char* obj = *(char**)(this_ + 0x2b0);
+            u8 c = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
+            obj[0xb8] = c;
+            obj[0xb9] = c;
+            obj[0xba] = c;
+            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA2C + lbl_8053FA5C);
+            s32 red = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA64 + lbl_8053FA5C);
+            c = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
+            JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
+            emitter->setGlobalEnvColor(red, c, blue);
         }
         break;
     }
