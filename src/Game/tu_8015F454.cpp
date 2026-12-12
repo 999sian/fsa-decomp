@@ -158,7 +158,18 @@ extern "C" u8 fn_8015F8FC(char* p, s32 room, f32* pos, s32 flag) {
  return ret;
 }
 
-#pragma opt_lifetimes off
+// Up to 32 timed screen effects, plus the letterbox bars.
+struct ScreenEffects {
+    void* vtable;
+    s32 type[32];
+    JGeometry::TVec3f pos[32];
+    s32 timer[32];
+    u8 letterbox;
+    f32 letterboxRate;
+    f32 letterboxStep;
+    JUTTexture* lightTexture;
+    JUTTexture* maskTexture;
+};
 extern "C" void fn_8015F9C0(u8* p) {
     JGeometry::TVec3f out0, out1, outA, outB;
     JGeometry::TBox2f box0, uv0, boxCase1, uvCase1;
