@@ -1154,6 +1154,17 @@ struct MsgLayout {
         slotX[i] = x;
         slotY[i] = y;
     }
+    // Puts a ruby mark in the first free slot.
+    void setRuby(u8 tag, f32 x, f32 y) {
+        for (int i = 0; i < 12; i++) {
+            if (ruby[i]->tag == 0xff) {
+                ruby[i]->x = x;
+                ruby[i]->y = y;
+                ruby[i]->tag = tag;
+                break;
+            }
+        }
+    }
 };
 struct MsgProc {
     u8 pad0[0x8];
@@ -2744,19 +2755,9 @@ extern "C" void fn_8039CDF8(MsgProc* p, u8 tag) {
         return;
     }
     s32 x = 0;
-    if (!p->testBit(p->cur)) {
-        MsgLayout* l = p->layout;
-        if (l->m16c == 0 || !p->testBit(p->cur)) {
-            f32 base;
-            f32 pos;
-            if (!(l->font->flags & 0x40)) {
-                base = l->baseE8;
-                pos = p->posA[p->cur];
-            } else {
-                base = l->baseF0;
-                pos = p->posA[p->cur] + (p->posB[p->cur] - 3.0f);
-            }
-            x = (base - pos) * 0.5f + 0.5f;
+    if (!p->isLineFixed()) {
+        if (p->layout->m16c == 0 || !p->isLineFixed()) {
+            x = p->lineIndent();
         }
     }
     MsgLayout* l = p->layout;
