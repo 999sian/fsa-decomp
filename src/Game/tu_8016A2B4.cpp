@@ -1047,20 +1047,19 @@ extern "C" void fn_8016D33C(u8* self) {
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JAudio/JAUSoundObject.h"
 
-struct EffectRandom {
-    u32 seed;
-    f32 get_ufloat_1() {
-        union { f32 f; u32 s; } out;
-        seed=seed*0x19660d+0x3c6ef35f;
-        out.s=(seed>>9)|0x3f800000;
-        return out.f-lbl_8053D93C;
-    }
-};
 struct EffectGame {
     u8 pad[0xb4];
-    EffectRandom rnd;
+    u32 seed;
 };
-#define effectRandom8016D398() (((EffectGame*)lbl_8053AAF8)->rnd.get_ufloat_1())
+static inline f32 effectRandomFrom(EffectGame* game,int multiplier) {
+    union { f32 f; u32 s; } out;
+    game->seed=game->seed*multiplier+0x3c6ef35f;
+    out.s=(game->seed>>9)|0x3f800000;
+    return out.f-lbl_8053D93C;
+}
+static inline f32 effectRandom8016D398() {
+    return effectRandomFrom((EffectGame*)lbl_8053AAF8,0x19660d);
+}
 
 static inline void positionEffectA8016D398(u8* p) {
     f32 ry=effectRandom8016D398();
@@ -1138,7 +1137,8 @@ static inline f32 scaleRandom8016D398(const f32 scale) {
     return scale*effectRandom8016D398();
 }
 
-#pragma opt_lifetimes off
+#pragma opt_propagation on
+#pragma opt_lifetimes on
 extern "C" void fn_8016D398(void* a1, void* a2, s32 a3, s32 a4, void* a5, void* a6, void* a7, void* a8, void* a9, void* a10, f32 scale) {
     u8* p;
     s32 maxA,maxB;
@@ -1175,7 +1175,7 @@ extern "C" void fn_8016D398(void* a1, void* a2, s32 a3, s32 a4, void* a5, void* 
         if(*(s32*)(p+0x14)>0)--*(s32*)(p+0x14);
         JPABaseEmitter* e=*(JPABaseEmitter**)p;
         if(e){
-            if(deleteEffect8016D398(e)){
+            if(e->isEnableDeleteEmitter()){
                 void* mgr=*(void**)((u8*)fn_8013C824()+0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr,*(void**)p);
                 *(void**)p=0;
@@ -1202,11 +1202,10 @@ extern "C" void fn_8016D398(void* a1, void* a2, s32 a3, s32 a4, void* a5, void* 
         J3DAnmBase* b=*bp;
         if(a)a->mCurrentFrame=(f32)((s32)a2%a->mMaxFrame);
         if(b){
-            b->mCurrentFrame=(f32)(((j<4?maxA:maxB)*(s32)b->mMaxFrame)/60);
+            b->mCurrentFrame=(f32)((b->mMaxFrame*(j<4?maxA:maxB))/60);
         }
     }
 }
-#pragma opt_lifetimes reset
 // Retail keeps individual comparisons rather than folding consecutive modes.
 #pragma optimization_level 3
 extern "C" void fn_8016DA6C(u8* self) {
