@@ -381,6 +381,8 @@ extern const u8 hudSpotOrder[4][10] = {           // 0x1020
     { 2, 0, 3, 1, 5, 7, 6, 4, 9, 8 },
     { 3, 2, 1, 0, 5, 9, 8, 4, 7, 6 },
 };
+extern const char hudSobName[16] = "player_sob.bin";           // 0x1048
+extern const char hudMinusName[20] = "kk_rupyNumMinus.bti";    // 0x1058
 // Player bit set kept in a byte of the HUD object.
 struct HudBitFlag {
     u8 value;
