@@ -1157,7 +1157,7 @@ static inline f32 enemyDistance(const f32* a, const f32* b) {
     f32 x2 = dx * dx;
     f32 y2 = dy * dy;
     f32 dist = x2 + y2;
-    enemySqrt(dist);
+    dist = JGeometry::TUtil<f32>::sqrt(dist);
     return dist;
 }
 static inline u8 enemyRoomFlag(s32 room) { return ((RoomMgr131DF*)fn_802D6A9C())->flag(room); }
