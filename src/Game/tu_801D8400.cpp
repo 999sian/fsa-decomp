@@ -457,7 +457,7 @@ extern "C" void fn_801D8B28(char* p) {
     switch(I(p,0x248)) {
     case 0:
         if(fn_801CD228((void*)I(p,4))) {
-            if(t84PlayerNear(p) && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
+            if(t84NearPlayer(p)<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
         }
         break;
     case 1:
@@ -474,7 +474,7 @@ extern "C" void fn_801D8B28(char* p) {
             fn_801D9C58(p,4);
         } else if(I(p,0x24c)==6) {
             U(p,0x230)&=~0x4000;
-            t84SpawnIchl(p);
+            t84SpawnIchlMin(p);
         }
         break;
     case 4:
@@ -490,7 +490,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 7:
         if(U(p,0x2bc)&1) fn_801D9C58(p,4);
         else if(I(p,0x24c)==6) {
-            t84SpawnIchl(p);
+            t84SpawnIchlMin(p);
         }
         break;
     case 8:
