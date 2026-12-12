@@ -825,126 +825,115 @@ static inline void dataSelectFont(J2DScreen* screen, u64 key, JUTFont* font) {
     ((J2DTextBox*)screen->search(key))->setFont(font);
 }
 
-#pragma opt_common_subs off
-extern "C" void* __ct__13Menu_8041787CFv(u8* p) {
-    *(void**)p = lbl_804B1378;
-    lbl_8053AE00 = (s32)p;
-    p[0xe4] = 0;
-    *(J2DScreen**)(p + 0x24) = new J2DScreen();
-    (*(J2DScreen**)(p + 0x24))->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x34));
-    dataSelectFont(*(J2DScreen**)(p + 0x24), 'Tom01', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont(*(J2DScreen**)(p + 0x24), 'Tom02', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont(*(J2DScreen**)(p + 0x24), 'Tsn01', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    dataSelectFont(*(J2DScreen**)(p + 0x24), 'Tsn02', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 0x24))->search('Tom01')), 0x100, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 0x24))->search('Tom02')), 0x100, 0, 0, 0);
+#pragma opt_common_subs on
+extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
+    menu->vtable = lbl_804B1378;
+    lbl_8053AE00 = (s32)menu;
+    menu->fe4[0] = 0;
+    menu->f24 = (T80416BD0_Child*)new J2DScreen();
+    ((J2DScreen*)menu->f24)->setPriority("bat_stage_select.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x34));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom01', *(JUTFont**)(lbl_8053AD78 + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(lbl_8053AD78 + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(lbl_8053AD78 + 0x154));
+    dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(lbl_8053AD78 + 0x154));
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01')), 0x100, 0, 0, 0);
+    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02')), 0x100, 0, 0, 0);
 
-    {
-        u8* slot;
-        for (int i = 0; i < 11; i++) {
-            u8 alpha = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sStageTags[i]))[0xb2];
-            slot = p + i;
-            slot[0x123] = alpha;
-            slot[0x12e] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sNameTags[i]))[0xb2];
-        }
+    for (int i = 0; i < 11; i++) {
+        menu->alphas[i] = ((u8*)((J2DScreen*)menu->f24)->search(sStageTags[i]))[0xb2];
+        menu->alphas[11 + i] = ((u8*)((J2DScreen*)menu->f24)->search(sNameTags[i]))[0xb2];
     }
     for (int i = 0; i < 9; i++) {
-        p[0x139 + i] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sPictureTags[i]))[0xb2];
+        menu->alphas[22 + i] = ((u8*)((J2DScreen*)menu->f24)->search(sPictureTags[i]))[0xb2];
     }
     for (int i = 0; i < 6; i++) {
-        p[0x142 + i] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sRandomTags[i]))[0xb2];
+        menu->alphas[31 + i] = ((u8*)((J2DScreen*)menu->f24)->search(sRandomTags[i]))[0xb2];
     }
     for (int i = 0; i < 10; i++) {
-        p[0x148 + i] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sButtonTags[0][i]))[0xb2];
+        menu->alphaGrid[i] = ((u8*)((J2DScreen*)menu->f24)->search(sButtonTags[0][i]))[0xb2];
     }
 
-    dataSelectChild(p, 0x28, 'Pbsbk02');
-    dataSelectChild(p, 0x2c, 'Pbsbk01');
-    dataSelectChild(p, 0x30, 'Pbsb09');
-    dataSelectChild(p, 0x34, 'Ndata03');
-    dataSelectChild(p, 0x38, 'Ndata02');
-    dataSelectChild(p, 0x3c, 'Ndata06');
-    dataSelectChild(p, 0x6c, 'Pbsqb01');
-    dataSelectChild(p, 0x40, 'Ndata07');
-    dataSelectChild(p, 0x70, 'Pbsqb02');
-    dataSelectChild(p, 0x44, 'Ndata08');
-    dataSelectChild(p, 0x74, 'Pbsqb03');
-    dataSelectChild(p, 0x48, 'Ndata09');
-    dataSelectChild(p, 0x78, 'Pbsqb04');
-    dataSelectChild(p, 0x4c, 'Ndata10');
-    dataSelectChild(p, 0x7c, 'Pbsqb05');
-    dataSelectChild(p, 0x50, 'Ndata11');
-    dataSelectChild(p, 0x80, 'Pbsqb06');
-    dataSelectChild(p, 0x54, 'Ndata12');
-    dataSelectChild(p, 0x84, 'Pbsqb07');
-    dataSelectChild(p, 0x58, 'Ndata13');
-    dataSelectChild(p, 0x88, 'Pbsqb08');
-    dataSelectChild(p, 0x5c, 'Ndata14');
-    dataSelectChild(p, 0x8c, 'Pbsqb09');
-    dataSelectChild(p, 0x60, 'Ndata15');
-    dataSelectChild(p, 0x90, 'Pbsqb10');
-    dataSelectChild(p, 0x9c, 'Ndata05');
+    dataSelectChild((u8*)menu, 0x28, 'Pbsbk02');
+    dataSelectChild((u8*)menu, 0x2c, 'Pbsbk01');
+    dataSelectChild((u8*)menu, 0x30, 'Pbsb09');
+    dataSelectChild((u8*)menu, 0x34, 'Ndata03');
+    dataSelectChild((u8*)menu, 0x38, 'Ndata02');
+    dataSelectChild((u8*)menu, 0x3c, 'Ndata06');
+    dataSelectChild((u8*)menu, 0x6c, 'Pbsqb01');
+    dataSelectChild((u8*)menu, 0x40, 'Ndata07');
+    dataSelectChild((u8*)menu, 0x70, 'Pbsqb02');
+    dataSelectChild((u8*)menu, 0x44, 'Ndata08');
+    dataSelectChild((u8*)menu, 0x74, 'Pbsqb03');
+    dataSelectChild((u8*)menu, 0x48, 'Ndata09');
+    dataSelectChild((u8*)menu, 0x78, 'Pbsqb04');
+    dataSelectChild((u8*)menu, 0x4c, 'Ndata10');
+    dataSelectChild((u8*)menu, 0x7c, 'Pbsqb05');
+    dataSelectChild((u8*)menu, 0x50, 'Ndata11');
+    dataSelectChild((u8*)menu, 0x80, 'Pbsqb06');
+    dataSelectChild((u8*)menu, 0x54, 'Ndata12');
+    dataSelectChild((u8*)menu, 0x84, 'Pbsqb07');
+    dataSelectChild((u8*)menu, 0x58, 'Ndata13');
+    dataSelectChild((u8*)menu, 0x88, 'Pbsqb08');
+    dataSelectChild((u8*)menu, 0x5c, 'Ndata14');
+    dataSelectChild((u8*)menu, 0x8c, 'Pbsqb09');
+    dataSelectChild((u8*)menu, 0x60, 'Ndata15');
+    dataSelectChild((u8*)menu, 0x90, 'Pbsqb10');
+    dataSelectChild((u8*)menu, 0x9c, 'Ndata05');
     for (int i = 0; i < 15; i++) {
         void* child = __nw__FUl(0x2c);
         if (child) *(void**)child = lbl_804AF86C;
-        *(void**)(p + 0xa4 + i * 4) = child;
-        fn_80402F04(*(void**)(p + 0xa4 + i * 4), (*(J2DScreen**)(p + 0x24))->search(sWindowTags[i]));
-        (*(T80416BD0_Child**)(*(u8**)(p + 0xa4 + i * 4) + 4))->slot9(0);
+        menu->fa4[i] = (u8*)child;
+        fn_80402F04(menu->fa4[i], ((J2DScreen*)menu->f24)->search(sWindowTags[i]));
+        (*(T80416BD0_Child**)(menu->fa4[i] + 4))->slot9(0);
     }
-    *(void**)(p + 0xa0) = *(void**)((u8*)lbl_8053AED8 + 8);
+    menu->fa0 = *(void**)((u8*)lbl_8053AED8 + 8);
     void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);
     fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', "kk_modoru_01.bti"));
 
     // the first two stages are always open
-    *(u16*)(p + 0x106) = 3;
-    {
-        u8* pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(sLockedTags[0]);
-        pane[0xb0] = 0;
-    }
-    {
-        u8* pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(sLockedTags[1]);
-        pane[0xb0] = 0;
-    }
+    menu->f106 = 3;
+    u8* pane = (u8*)((J2DScreen*)menu->f24)->search(sLockedTags[0]);
+    pane[0xb0] = 0;
+    pane = (u8*)((J2DScreen*)menu->f24)->search(sLockedTags[1]);
+    pane[0xb0] = 0;
     for (int i = 0; i < 8; i++) {
         if (fn_803B9120(i)) {
-            u8* pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(sLockedTags[i + 2]);
+            u8* pane = (u8*)((J2DScreen*)menu->f24)->search(sLockedTags[i + 2]);
             pane[0xb0] = 0;
-            *(u16*)(p + 0x106) |= (u16)(1 << (i + 2));
+            menu->f106 |= (u16)(1 << (i + 2));
         } else {
-            u8* pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(sLockedTags[i + 2]);
+            u8* pane = (u8*)((J2DScreen*)menu->f24)->search(sLockedTags[i + 2]);
             pane[0xb0] = 1;
         }
     }
-    *(s16*)(p + 0x104) = 0;
+    menu->f104 = 0;
     for (int i = 0; i < 10; i++) {
-        u8* item = p + i;
-        item[0x10b] = 0;
-        item[0x117] = 0;
-        if (*(u16*)(p + 0x106) & (u16)(1 << i)) {
-            p[0x117 + *(s16*)(p + 0x104)] = i;
-            p[0x10b + *(s16*)(p + 0x104)] = i;
-            ++*(s16*)(p + 0x104);
+        menu->choices[i] = 0;
+        menu->shuffled[i] = 0;
+        if (menu->f106 & (u16)(1 << i)) {
+            menu->shuffled[menu->f104] = i;
+            menu->choices[menu->f104] = i;
+            ++menu->f104;
         }
     }
-    p[0x108] = 156;
-    *(f32*)(p + 4) = getBounds__7J2DPaneFv((*(J2DScreen**)(p + 0x24))->search('Ndata05'))->i.y;
-    *(f32*)(p + 8) = getBounds__7J2DPaneFv((*(J2DScreen**)(p + 0x24))->search('Pocur02'))->i.y;
+    menu->f108 = 156;
+    menu->infoY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Ndata05'))->i.y;
+    menu->cursorY = getBounds__7J2DPaneFv(((J2DScreen*)menu->f24)->search('Pocur02'))->i.y;
     if (!lbl_80529DEC[0x252]) {
         s32 choice = *(s32*)(lbl_80529DEC + 0x12c) + *(s32*)(lbl_80529DEC + 0x128) * 4;
-        *(s32*)(p + 0x10) = choice % 5;
-        *(s32*)(p + 0xc) = choice / 5;
+        menu->col = choice % 5;
+        menu->row = choice / 5;
     } else {
-        *(s32*)(p + 0x10) = 0;
-        *(s32*)(p + 0xc) = 2;
+        menu->col = 0;
+        menu->row = 2;
     }
-    *(s32*)(p + 0x14) = 0;
-    *(s32*)(p + 0x18) = 0;
-    *(s32*)(p + 0x1c) = -1;
-    *(s32*)(p + 0x20) = 0;
-    ((TU80414F6C*)p)->showSelected(*(s32*)(p + 0x10) + *(s32*)(p + 0xc) * 5);
-    *(s32*)(p + 0xe0) = 6;
-    return p;
+    menu->f14 = 0;
+    menu->f18 = 0;
+    menu->f1c = -1;
+    menu->f20 = 0;
+    menu->showSelected(menu->col + menu->row * 5);
+    menu->fe0 = 6;
+    return menu;
 }
-#pragma opt_common_subs reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
