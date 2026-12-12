@@ -310,9 +310,8 @@ static inline void getScreenCenter(JGeometry::TVec3f& out, const JGeometry::TVec
     out.set(512.0f * col + 256.0f, 384.0f * row + 192.0f, 0.0f);
 }
 static inline void findActiveActor(void** slot, s32 id) {
-    s32 i;
     s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    for (i = 0; i < n; i++) {
+    for (s32 i = 0; i < n; i++) {
         char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == id && *(u8*)(a + 0x11c) == 1) {
             *slot = a;
