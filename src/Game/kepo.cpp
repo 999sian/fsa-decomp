@@ -13,8 +13,17 @@ extern "C" void fn_8030C210(void* g, f32* v);
 // ---- ReturnZero_80218F80.cpp ----
 // NEW ACTOR (vtable lbl_804A6550). Two trivial vtable-slot stubs, both return 0.
 extern "C" {
-#pragma float_expressions on
-#pragma opt_propagation on
+static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
+static inline f32 kepoMin(f32 a, f32 b) { return a >= b ? b : a; }
+static inline bool kepoInBox(const f32* box, const JGeometry::TVec3f& pos) {
+    bool inside = false;
+    if (pos.x >= box[0] && pos.y >= box[1] && pos.x < box[2] && pos.y < box[3]) {
+        inside = true;
+    }
+    return inside;
+}
+
+#pragma gen_fsel on
 extern "C" void fn_80218CF4(u8* self) {
     f32 pos[3];
 
@@ -50,16 +59,14 @@ extern "C" void fn_80218CF4(u8* self) {
             s32 room = *(s32*)(self + 4);
             u8* base = (u8*)fn_802D6A9C();
             f32* ptr;
-            bool bVar4;
-            f32 fVar2;
-            f32 t;
+            bool inside;
 
             if (room < 8) {
                 ptr = (f32*)(base + 0xcc);
             } else {
                 ptr = (f32*)(base + 0xdc);
             }
-            bVar4 = false;
+            inside = false;
             f32 y = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
             f32 x = *(f32*)(self + 0xc);
             pos[0] = x;
@@ -67,17 +74,17 @@ extern "C" void fn_80218CF4(u8* self) {
             pos[2] = 0.0f;
             f32 bottom = ptr[1];
             f32 lowerY = 0.001f + bottom;
-            pos[1] = __fsel(lowerY - y, lowerY, y);
+            pos[1] = lowerY >= y ? lowerY : y;
             f32 left = ptr[0];
             f32 lowerX = 0.001f + left;
-            pos[0] = __fsel(lowerX - x, lowerX, x);
+            pos[0] = lowerX >= x ? lowerX : x;
             f32 right = ptr[2];
             f32 upperX = right - 0.001f;
-            pos[0] = __fsel(upperX - pos[0], pos[0], upperX);
+            pos[0] = upperX >= pos[0] ? pos[0] : upperX;
             if (pos[0] >= left && pos[1] >= bottom && pos[0] < right && pos[1] < ptr[3]) {
-                bVar4 = true;
+                inside = true;
             }
-            if (bVar4) {
+            if (inside) {
                 if (*(s32*)(self + 0x2b4) == 0 && (*(s32*)(self + 0x248) == 4 || *(s32*)(self + 0x248) == 5)) {
                     u8* g = *(u8**)((u8*)lbl_8053AB10 + 0x24);
                     if (g[0x7f5] == 0) {
@@ -95,7 +102,7 @@ extern "C" void fn_80218CF4(u8* self) {
                     case 9: {
                         f32 lowerY = 0.001f + ptr[1];
                         f32 value = pos[1] - 24.0f;
-                        pos[1] = __fsel(lowerY - value, lowerY, value);
+                        pos[1] = lowerY >= value ? lowerY : value;
                         fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), pos);
                     } break;
                     }
@@ -105,8 +112,7 @@ extern "C" void fn_80218CF4(u8* self) {
         }
     }
 }
-#pragma opt_propagation reset
-#pragma float_expressions reset
+#pragma gen_fsel off
 int ReturnZero_80218F80(void) { return 0; }
 int ReturnZero_80218F88(void) { return 0; }
 }
