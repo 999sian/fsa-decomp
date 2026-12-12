@@ -736,28 +736,22 @@ extern "C" void fn_80361424(u8* param_1) {
     }
 
     rec.b1f = 0;
-    {
-        u32 d = (u16)*(s16*)(param_1 + 0x254) - lbl_805429F8[*(s32*)(param_1 + 0x274)];
-        u32 idx = (d >> 5) & 0x7ff;
-        f32 cos;
-        f32 sin = sincosTable___5JMath[idx].sin;
-        cos = sincosTable___5JMath[idx].cos;
-        f32 negative;
-        f32 zero = 0.0f;
-        f32 one = 1.0f;
-        mtx[2][1] = zero;
-        mtx[1][1] = one;
-        mtx[0][2] = sin;
-        mtx[0][0] = cos;
-        mtx[2][0] = negative = -sin;
-        mtx[2][2] = cos;
-        mtx[1][2] = zero;
-        mtx[1][0] = zero;
-        mtx[0][1] = zero;
-        mtx[0][3] = zero;
-        mtx[1][3] = zero;
-        mtx[2][3] = zero;
-    }
+    u32 d = (u16)*(s16*)(param_1 + 0x254) - lbl_805429F8[*(s32*)(param_1 + 0x274)];
+    f32 cos;
+    f32 sin = sincosTable___5JMath[(d >> 5) & 0x7ff].sin;
+    cos = sincosTable___5JMath[(d >> 5) & 0x7ff].cos;
+    mtx[1][1] = 1.0f;
+    mtx[0][2] = sin;
+    mtx[0][0] = cos;
+    mtx[2][0] = -sin;
+    mtx[2][2] = cos;
+    mtx[2][1] = 0.0f;
+    mtx[1][2] = 0.0f;
+    mtx[1][0] = 0.0f;
+    mtx[0][1] = 0.0f;
+    mtx[0][3] = 0.0f;
+    mtx[1][3] = 0.0f;
+    mtx[2][3] = 0.0f;
     rec.w18 = mtx;
 
     if (sel == 0) {
