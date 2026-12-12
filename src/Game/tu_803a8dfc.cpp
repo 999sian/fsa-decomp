@@ -2504,7 +2504,6 @@ extern "C" u8 fn_80389BF0(s32 idx, s32 id);
 
 extern const u8 lbl_80476208[];
 
-// NONMATCHING (97.5%): register allocation of the timing locals.
 extern "C" void fn_803B03E8(Menu_Intro* p) {
     s32 t0 = *(s16*)(lbl_8050DB0C + 0x260);
     s32 t1 = *(s16*)(lbl_8050DB0C + 0x262);
