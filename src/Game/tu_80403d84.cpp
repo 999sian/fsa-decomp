@@ -383,114 +383,70 @@ extern "C" void fn_80404648(void* self) {
 	}
 #undef menu
 }
-#pragma opt_common_subs off
-extern "C" void fn_804049DC(u8* self) {
-	if (*(u32*)(self + 0x38c) & 0x10) {
-        u8* p = self;
-		*(s16*)(*(u8**)(self + 0xc8) + 0x20) = 0;
-		*(s16*)(*(u8**)(self + 0xc8) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0xc8) + 0x24) = 0;
-		*(s16*)(*(u8**)(self + 0xc8) + 0x26) = 0;
-		*(s16*)(*(u8**)(self + 0xcc) + 0x20) = 0;
-		*(s16*)(*(u8**)(self + 0xcc) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0xcc) + 0x24) = 0;
-		*(s16*)(*(u8**)(self + 0xcc) + 0x26) = 0;
-		*(s16*)(*(u8**)(self + 0xd0) + 0x20) = 0;
-		*(s16*)(*(u8**)(self + 0xd0) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0xd0) + 0x24) = 0;
-		*(s16*)(*(u8**)(self + 0xd0) + 0x26) = 0;
-		for (s32 i = 0; i < 3; i++, p += 0x18) {
-			*(s16*)(*(u8**)(p + 0xd4) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xd4) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xd4) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xd4) + 0x26) = 0;
-			*(s16*)(*(u8**)(p + 0xd8) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xd8) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xd8) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xd8) + 0x26) = 0;
-			*(s16*)(*(u8**)(p + 0xdc) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xdc) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xdc) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xdc) + 0x26) = 0;
-			*(s16*)(*(u8**)(p + 0xe0) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xe0) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xe0) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xe0) + 0x26) = 0;
-			*(s16*)(*(u8**)(p + 0xe4) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xe4) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xe4) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xe4) + 0x26) = 0;
-			*(s16*)(*(u8**)(p + 0xe8) + 0x20) = 0;
-			*(s16*)(*(u8**)(p + 0xe8) + 0x22) = 0;
-			*(s16*)(*(u8**)(p + 0xe8) + 0x24) = 0;
-			*(s16*)(*(u8**)(p + 0xe8) + 0x26) = 0;
+#pragma opt_common_subs on
+extern "C" void fn_804049DC(void* self) {
+#define menu ((MenuPanes*)self)
+	if (menu->buttons & 0x10) {
+		menu->cells[0]->frame20 = 0;
+		menu->cells[0]->frame22 = 0;
+		menu->cells[0]->frame24 = 0;
+		menu->cells[0]->frame26 = 0;
+		menu->cells[1]->frame20 = 0;
+		menu->cells[1]->frame22 = 0;
+		menu->cells[1]->frame24 = 0;
+		menu->cells[1]->frame26 = 0;
+		menu->cells[2]->frame20 = 0;
+		menu->cells[2]->frame22 = 0;
+		menu->cells[2]->frame24 = 0;
+		menu->cells[2]->frame26 = 0;
+		u8* p = (u8*)self;
+		for (int i = 0; i < 18; i++, p += 4) {
+			(*(PaneRef**)(p + 0xd4))->frame20 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame22 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame24 = 0;
+			(*(PaneRef**)(p + 0xd4))->frame26 = 0;
 		}
-		*(s16*)(*(u8**)(self + 0x228) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0x22c) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0x230) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0x234) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0x238) + 0x22) = 0;
-		*(s16*)(*(u8**)(self + 0x23c) + 0x22) = 0;
-		*(s16*)(self + 0x41e) = 0;
+		menu->footer[0]->frame22 = 0;
+		menu->footer[1]->frame22 = 0;
+		menu->footer[2]->frame22 = 0;
+		menu->footer[3]->frame22 = 0;
+		menu->footer[4]->frame22 = 0;
+		menu->footer[5]->frame22 = 0;
+		menu->transitionTimer = 0;
 
-		s32 state = *(s32*)(self + 0x340);
-		if (state <= 7) {
-			s32 i = state * 4;
-			u8* q = (u8*)lbl_8048C2F8 + state * 64;
-            u8* p = self + state * 16;
-			while (i < *(s32*)(self + 0x340) * 4 + 4) {
-				*(s16*)(*(u8**)(p + 0x128) + 0x26) = 0;
-				u8* obj = *(u8**)(*(u8**)(p + 0x128) + 4);
-				((J2DPane*)obj)->setAlpha(0);
-				void* o = *(void**)(self + 0x10);
-				void* r = ((J2DPane*)o)->search(*(u64*)(q + 8));
-				fn_804023D0(*(void**)(p + 0x128), r, *(u8*)(self + 0x641));
-				p += 4;
-				q += 0x10;
-				i++;
+		if (menu->selection <= 7) {
+			for (int i = menu->selection * 4; i < menu->selection * 4 + 4; i++) {
+				menu->names[i]->frame26 = 0;
+				menu->names[i]->pane->setAlpha(0);
+				fn_804023D0(menu->names[i], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[i].name8), menu->nameAlpha);
 			}
-			i = *(s32*)(self + 0x340) * 3;
-            u8* r29 = self + i * 4;
-			while (i < *(s32*)(self + 0x340) * 3 + 3) {
-				*(s16*)(*(u8**)(r29 + 0x1a8) + 0x26) = 0;
-				u8* obj = *(u8**)(*(u8**)(r29 + 0x1a8) + 4);
-				((J2DPane*)obj)->setAlpha(0);
-				r29 += 4;
-				i++;
+			for (int i = menu->selection * 3; i < menu->selection * 3 + 3; i++) {
+				menu->icons[i]->frame26 = 0;
+				menu->icons[i]->pane->setAlpha(0);
 			}
-			u8* selected = self;
-            selected += *(s32*)(self + 0x340) * 4;
-            *(s16*)(*(u8**)(selected + 0x208) + 0x26) = 0;
-			selected = self;
-            selected += *(s32*)(self + 0x340) * 4;
-            u8* obj = *(u8**)(*(u8**)(selected + 0x208) + 4);
-			((J2DPane*)obj)->setAlpha(0);
+			MenuPanes* panes = (MenuPanes*)self;
+			panes->frames[panes->selection]->frame26 = 0;
+			panes->frames[panes->selection]->pane->setAlpha(0);
 		}
 
-		void* o = *(void**)(self + 0x10);
-		u8* it = (u8*)((J2DPane*)o)->search(0x004E646174613130ULL);
-		it[0xb0] = 0;
+		menu->screen->search(0x004E646174613130ULL)->hide();
 
-		for (s32 j = 0; j < 8; j++) {
-			u8* base = self + j * 0x14;
-			fn_80402E08(*(void**)(base + 0x28), lbl_805438C0, lbl_80543898);
-			*(s16*)(*(u8**)(base + 0x28) + 0x20) = 0;
-			for (s32 k = 0; k < 3; k++) {
-				u8* obj = *(u8**)(*(u8**)(base + 0x28 + k * 4) + 4);
-				((J2DPane*)obj)->setAlpha(0);
-				*(s16*)(*(u8**)(base + 0x28 + k * 4) + 0x26) = 0;
+		for (int i = 0; i < 8; i++) {
+			fn_80402E08(menu->rows[i][0], lbl_805438C0, lbl_80543898);
+			menu->rows[i][0]->frame20 = 0;
+			for (int j = 0; j < 3; j++) {
+				menu->rows[i][j]->pane->setAlpha(0);
+				menu->rows[i][j]->frame26 = 0;
 			}
 		}
 
-
-		*(s32*)(self + 0x350) = 0x13;
+		menu->state = 0x13;
 	} else {
-		*(u32*)(self + 0x668) = 4;
+		menu->f668 = 4;
 		fn_80458880(lbl_8053AF80, 0xb, -1);
 	}
+#undef menu
 }
-
-#pragma opt_common_subs on
 typedef u8* (*SpawnFn)(void*, u32, u32, u32);
 extern "C" u8 fn_803B8EBC(s32);
 extern "C" void fn_80404D70(u8* self) {
@@ -1872,7 +1828,8 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
   break;
  case 1: {
   *(f32*)(self+0x3b8) -= lbl_8054396C;
-  if (*(f32*)(self+0x3b8) <= *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc)-400.0f) {
+  f32 pos = *(f32*)(self+0x3b8);
+  if (pos <= *(f32*)(obj->slot[*(s32*)(self+0x340)]+0xc)-400.0f) {
    lbl_8050EC80[lbl_8050EC80[0].selfIndex].field7a |= (u8)(1 << *(s32*)(self+0x340));
    if (*(s32*)(self+0x340)==7) *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+1);
    else *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+2);
