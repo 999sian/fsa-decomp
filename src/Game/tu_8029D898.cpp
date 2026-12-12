@@ -236,10 +236,7 @@ static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
     }
 }
 
-// Tile of a point of the map, moved by the block's corner offset.
-static inline s32 BlockTileAt(s32 x, s32 y) {
-    return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf);
-}
+
 
 extern "C" void fn_8029D898(void* a, s32 b) {
     s32 v = *(s32*)((char*)fn_802D6A9C() + 0x34);
