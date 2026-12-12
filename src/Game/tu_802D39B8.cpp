@@ -2268,8 +2268,8 @@ static inline void clearStageFlags() {
         }
     }
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 0x200; j += 4) {
-            *(u32*)((u8*)roomArrays()->flags2D48[i] + j) = 0;
+        for (int j = 0; j < 128; j++) {
+            clearRoomFlag2D48(i, j);
         }
     }
     for (int i = 0; i < 10; i++) {
