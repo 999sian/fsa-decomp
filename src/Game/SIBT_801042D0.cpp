@@ -72,23 +72,20 @@ static const f32 sEntranceOffsetY[9] = { 0.0f, 4.0f, -24.0f, 0.0f, 0.0f, 12.0f, 
 static const u32 sBgmIds[9] = {
     0x01000016, 0x01000015, 0x01000015, 0x01000011, 0x01000011, 0x01000012, 0x01000012, 0x01000000, 0x0100000e,
 };
-#pragma opt_propagation off
 extern "C" void fn_801042D0(Actor* this_) {
-    const char** names = lbl_8049CA98;
     DrawRec rec;
     JGeometry::TVec3<f32> pos(this_->field_0C);
     rec.b1d = -1;
     rec.b24 = 1;
     rec.b21 = 1;
-    const char** __restrict first = names;
-    void* tex = fn_804032E8(0x54494D47, first[*(s32*)((u8*)this_ + 0x238)]);
+    void* tex = fn_804032E8(0x54494D47, sBaseTextures[*(s32*)((u8*)this_ + 0x238)]);
+    const char** names = sTopTextures;
     fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     if (*(s32*)((u8*)this_ + 0x234) != 1) {
-        this_->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + lbl_80463E50[*(s32*)((u8*)this_ + 0x238)]) + *(f32*)((u8*)this_ + 0x240);
+        this_->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + *(f32*)((u8*)this_ + 0x240);
         if (*(f32*)((u8*)this_ + 0x240) < lbl_8053C200) rec.b1d = 1;
         else rec.b1d = 0;
-        const char** __restrict second = names + 18;
-        tex = fn_804032E8(0x54494D47, second[*(s32*)((u8*)this_ + 0x238)]);
+        tex = fn_804032E8(0x54494D47, sDoorTextures[*(s32*)((u8*)this_ + 0x238)]);
         fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
         this_->field_0C.y = pos.y;
     }
