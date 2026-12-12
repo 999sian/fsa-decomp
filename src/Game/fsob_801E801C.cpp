@@ -404,7 +404,7 @@ extern "C" void fn_801E90C4(char* p) {
 
 
 // Point of the path at 1/16 steps inside a segment (Catmull-Rom through the neighbours).
-static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+static inline void fsobCalcPoint(const FsobPath* path, u8 seg, const u8& step, f32& outX, f32& outY) {
     f32 x, y;
     switch (step) {
     case 0:
