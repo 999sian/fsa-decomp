@@ -2522,22 +2522,18 @@ extern "C" void fn_802DA8DC(char* const p) {
 }
 #pragma opt_common_subs reset
 extern "C" void fn_802DB6F0(char* p) {
-    extern const f32 lbl_8046E148[];
     extern const f32 lbl_80541158;
     extern const f32 lbl_8054115C;
     extern void* lbl_8053AD70;
-    int i;
-    JGeometry::TVec3<f32> cam;
+    JGeometry::TVec3<f32> w;
     *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
     *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
     fn_801F7E88(fn_801F856C());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
     u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
-    u8 sel = flag != 0 ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
-    u8 ok = sel == 1;
+    u8 ok = (flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
     if (ok == 1) {
-        u8 sel2 = flag != 0 ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
-        if (sel2 != 1) {
+        if ((flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
             *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
         } else if (flag != 0) {
             if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
@@ -2551,32 +2547,9 @@ extern "C" void fn_802DB6F0(char* p) {
     } else {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
     }
-    roomArrays()->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
-    for (i = 0; i < 16; i++) {
-        roomArrays()->counters308[i] = 0;
-    }
-    int byteIndex = 0;
-    int wordOffset = 0;
-    for (int n = 0; n < 8; n++) {
-        roomArrays()->values328[byteIndex++] = 0xff;
-        *(u32*)((char*)roomArrays() + 0x12f68 + wordOffset) = 0;
-        wordOffset += 4;
-        roomArrays()->values328[byteIndex++] = 0xff;
-        *(u32*)((char*)roomArrays() + 0x12f68 + wordOffset) = 0;
-        wordOffset += 4;
-        roomArrays()->values328[byteIndex++] = 0xff;
-        *(u32*)((char*)roomArrays() + 0x12f68 + wordOffset) = 0;
-        wordOffset += 4;
-        roomArrays()->values328[byteIndex++] = 0xff;
-        *(u32*)((char*)roomArrays() + 0x12f68 + wordOffset) = 0;
-        wordOffset += 4;
-    }
-    for (i = 0; i < 8; i++) {
-        roomArrays()->counts6748[i] = 0;
-        for (int k = 0; k < 64; k++) {
-            roomValueColumn(k)[i * 64] = 0;
-        }
-    }
+    RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
+    clearRoomHistory();
     fn_8038D454();
     fn_802D8D50(p, 0);
     fn_801F856C();
@@ -2590,15 +2563,7 @@ extern "C" void fn_802DB6F0(char* p) {
     }
     fn_8013C8CC(fn_8013C824());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
-    for (s32 j = 0; j < 4; j++) {
-        f32 v[3];
-        v[0] = lbl_8046E148[j * 3 + 0];
-        v[1] = lbl_8046E148[j * 3 + 1];
-        v[2] = lbl_8046E148[j * 3 + 2];
-        v[0] = v[0] + *(f32*)(p + 0xCC);
-        v[1] = v[1] + *(f32*)(p + 0xD0);
-        fn_8023F1D4(j, v, 2, 0, 0);
-    }
+    placeRoomPlayers(p);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
     fn_802D8328(p, 0, 0);
@@ -2609,26 +2574,22 @@ extern "C" void fn_802DB6F0(char* p) {
         *(f32*)(a + 0x15C) = *(f32*)(p + 0xD4);
         *(f32*)(a + 0x160) = *(f32*)(p + 0xD8);
     }
-    cam.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = cam;
+    w.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
+    JGeometry::setTVec3f(&w.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
         *(s32*)(p + 0xC4) = 36000;
     } else {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
-    for (s32 j = 0; j < 4; j++) {
-        s32 r = fn_8023BCD4(j);
-        u16 id = fn_8023CBC0(j);
-        fn_80230498(j, fn_8023E604(j), id, r, -0x80, -0x80, 1);
+    for (int i = 0; i < 4; i++) {
+        fn_80230498(i, fn_8023E604(i), (u16)fn_8023CBC0(i), fn_8023BCD4(i), -0x80, -0x80, 1);
     }
     f32* pos = (f32*)fn_8023E604(0);
     u8* a = *(u8**)(lbl_8053AB10 + 0x24);
     if (a[0x840] == 0) {
         a[0x840] = 1;
-        *(f32*)(a + 0x84C) = pos[0];
-        *(f32*)(a + 0x844) = pos[0];
-        *(f32*)(a + 0x850) = pos[1];
-        *(f32*)(a + 0x848) = pos[1];
+        *(f32*)(a + 0x844) = *(f32*)(a + 0x84C) = pos[0];
+        *(f32*)(a + 0x848) = *(f32*)(a + 0x850) = pos[1];
         *(f32*)(a + 0x854) = lbl_80541158;
         *(f32*)(a + 0x1D4) = lbl_8054115C;
         *(f32*)(a + 0x1D8) = lbl_8054115C;
