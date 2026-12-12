@@ -538,25 +538,6 @@ extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
-static inline JGeometry::TVec2<f32> projectionDelta(JGeometry::TVec2<f32>& corner, const f32* pt)
-{
-    corner.x -= pt[0];
-    corner.y -= pt[1];
-    return corner;
-}
-static inline u16 projectionAngle(const JGeometry::TVec2<f32>& v)
-{
-    return (u16)(s32)(JMath::atanTable_.atan2_(v.x, v.y) * lbl_8053EF84);
-}
-static inline f32 projectionTangent(s16 angle)
-{
-    f32 c = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
-    f32 t = lbl_8053EF7C;
-    if (__fabsf(c) > *(f32*)__float_epsilon)
-        t = (lbl_8053EF60 / c) * JMath::sincosTable_.mTable[(u16)angle >> 5].first;
-    return __fabsf(t);
-}
-
 static inline bool boxContains(const JGeometry::TBox2<f32>& box, const JGeometry::TVec2<f32>& pt)
 {
     bool inside = false;
