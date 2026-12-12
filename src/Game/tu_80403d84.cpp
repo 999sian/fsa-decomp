@@ -3517,7 +3517,8 @@ extern "C" void fn_804054B8(T5B10* self) {
 		}
 		if (n > 1) {
 			if (fn_804045F8(self, self->f340)) {
-				if (((u32)self->f340 <= 5 || self->f340 == 6) && !(self->f38c & (1 << (self->f340 * 4 + 1)))) {
+				s32 idx = self->f340;
+				if (((u32)idx <= 5 || idx == 6) && !(self->f38c & (1 << (idx * 4 + 1)))) {
 					if (self->f34c == 0) {
 						((J2DPane*)self->scr->search(sArrowNames[lbl_80543880[self->f340]][0]))->show();
 					}
@@ -3557,8 +3558,8 @@ extern "C" void fn_804054B8(T5B10* self) {
 		}
 	}
 	for (int i = 0; i < 4; i++) {
-		self->scr->search(sArrowNames[i][0])->v10(self->pos[i].a + (f32)((s16*)(lbl_8050DB0C + 0x274))[i * 2], self->ypos[i].a + (f32)((s16*)(lbl_8050DB0C + 0x276))[i * 2]);
-		self->scr->search(sArrowNames[i][1])->v10(self->pos[i].b + (f32)((s16*)(lbl_8050DB0C + 0x274))[i * 2], self->ypos[i].b + (f32)((s16*)(lbl_8050DB0C + 0x276))[i * 2]);
+		self->scr->search(sArrowNames[i][0])->v10(self->pos[i].a + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][0], self->ypos[i].a + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][1]);
+		self->scr->search(sArrowNames[i][1])->v10(self->pos[i].b + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][0], self->ypos[i].b + (f32)((MenuTuning*)lbl_8050DB0C)->arrowOffset[i][1]);
 	}
 }
 #pragma opt_lifetimes reset
