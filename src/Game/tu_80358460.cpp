@@ -1001,11 +1001,9 @@ static inline u8 isPressedAndResting(u8* self) {
 
 #pragma opt_propagation off
 extern "C" void fn_8035AA54(u8* self) {
-    u8 resting;
-    s32 flipped;
-    flipped = 0;
-    resting = 0;
-    if (allCornersSet((s8*)(self + 0x246), resting) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
+    u8 resting = 0;
+    s32 flipped = 0;
+    if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         resting = 1;
     }
     u8 bounce = resting;
