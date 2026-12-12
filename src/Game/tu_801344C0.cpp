@@ -54,24 +54,6 @@ void* __nw__FUl(u32);
 void becomeCurrentHeap__7JKRHeapFv(void*);
 }
 
-static inline void* mainNewGameObject(void* heap) {
-    void* obj = __nw__FUlP7JKRHeapi(0x90, heap, 0);
-    if (obj != NULL) {
-        obj = fn_8045A080(obj);
-    }
-    return obj;
-}
-
-static inline bool mainBootReady(const u8* boot) {
-    return boot[0x78] >= 4;
-}
-
-static inline u8 mainBootReadyU8(const u8* boot) {
-    u8 ready = 0;
-    ready = boot[0x78] >= 4;
-    return ready;
-}
-
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
