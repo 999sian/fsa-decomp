@@ -84,7 +84,6 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room);
 extern void* lbl_8053AAF8;
 extern u16 lbl_8046CB88[];
 extern "C" u16 fn_8022461C(JGeometry::TVec2<f32>* pos, s32 flag);
-extern "C" u8 lbl_8046C508[];
 extern "C" void fn_8013CC50(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
 extern f32 lbl_80540790;
