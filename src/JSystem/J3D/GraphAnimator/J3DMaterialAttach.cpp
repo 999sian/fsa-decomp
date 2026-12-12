@@ -1,3 +1,4 @@
+#define J3D_TEXNOANM_OUT_OF_LINE_CALC
 #include "JSystem/J3D/J3DAnmTevRegKey.h"
 #include "JSystem/J3D/J3DAnmTextureSRTKey.h"
 #include "JSystem/J3D/J3DMaterialAnm.h"
