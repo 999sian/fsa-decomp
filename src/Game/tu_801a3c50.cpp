@@ -165,13 +165,6 @@ struct SayaRandom {
         out.s = (seed >> 9) | 0x3f800000;
         return out.f - 1.0f;
     }
-    // 1.0 up to 2.0
-    f32 get_ufloat_12() {
-        union { f32 f; u32 s; } out;
-        seed = seed * 0x19660d + 0x3c6ef35f;
-        out.s = (seed >> 9) | 0x3f800000;
-        return out.f;
-    }
     f32 get_sfloat_1() {
         return 1.0f - 2.0f * get_ufloat_1();
     }
