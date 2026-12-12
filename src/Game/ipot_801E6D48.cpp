@@ -194,6 +194,13 @@ extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
+static inline f32 ipotRandomFrom(IpotGame* game, int multiplier) {
+    u32* seed = (u32*)&game->rnd;
+    *seed = *seed * multiplier + 0x3c6ef35f;
+    u32 bits = (*seed >> 9) | 0x3f800000;
+    return *(f32*)&bits - 1.0f;
+}
+
 static inline void ipotDropRupies(char* p, u32 param, s32 count) {
     for (s32 j = 0; j < count; j++) {
         s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, param);
