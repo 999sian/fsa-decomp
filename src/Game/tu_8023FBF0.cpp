@@ -4819,22 +4819,10 @@ void fn_80252BD0(PlayerTrail* t, const JGeometry::TVec3<f32>& v) {
         t->pos[i] += V3(t, 0x2dc);
     }
 }
-// Same body as fn_8024B9E8; inlined twice here.
-inline void shiftTrail(PlayerTrail* t) {
-    if (U8(t, 0x1216) != 0) {
-        return;
-    }
-    for (int i = 0x30; i > 0; i--) {
-        t->pos[i] = t->pos[i - 1];
-        t->onGround[i] = t->onGround[i - 1];
-    }
-    t->pos[0] = *(JGeometry::TVec3<f32>*)&t->x;
-    t->onGround[0] = U8(PTR(t, 0xbf0), 0xb4);
-}
 void fn_80252CF0(PlayerTrail* t, const JGeometry::TVec3<f32>& v) {
     V3(t, 0x2dc) += v;
-    shiftTrail(t);
-    shiftTrail(t);
+    pushTrail(t);
+    pushTrail(t);
 }
 void fn_80252F14(char* p, const JGeometry::TVec3<f32>& v) {
     V3(p, 0x2d0) += v;
