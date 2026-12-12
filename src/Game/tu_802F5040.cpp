@@ -1586,23 +1586,20 @@ static inline s32 ResourceSize802F(const u8* src) {
     }
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
-static inline s32 LoadSize802F(const u8* src) {
-    s32 r = ResourceSize802F(src);
-    if (r < 0) return 0x8000;
-    return r;
-}
 extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u32 dst, u32 size) {
     s32 len;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed((u8*)src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        s32 r = ResourceSize802F(src);
+        if (r < 0) {
+            len = 0x8000;
         } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+            s32 full = r;
+            len = full;
         }
-        if (r < 0) len = 0x8000;
-        else len = r;
-    } else len = size;
+    } else {
+        s32 given = size;
+        len = given;
+    }
     LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + dst, src, a, len);
 }
 
