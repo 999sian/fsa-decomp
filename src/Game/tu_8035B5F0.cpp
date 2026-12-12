@@ -426,22 +426,21 @@ static inline void enpcSetCameraView(u8* camera, s32 mode, f32 x0, f32 y0, f32 x
     }
 }
 
+#pragma opt_lifetimes off
 extern "C" void fn_8035C3A8(u8* p) {
-    f32 a = *(f32*)(p + 0x240);
-    f32 sum = a + *(f32*)(p + 0x254);
-    f32 diff = a - *(f32*)(p + 0x254);
-    f32 c = *(f32*)(p + 0x23c);
+    f32 b;
+    f32 sum;
+    f32 a;
+    f32 diff;
+    f32 c;
+
+    a = *(f32*)(p + 0x240);
+    b = *(f32*)(p + 0x254);
+    sum = a + b;
+    diff = a - b;
+    c = *(f32*)(p + 0x23c);
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x24) + 0x179) = 1;
-    u8* s = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-    if (s[0x7f5] == 0) {
-        s[0x7f4] = 1;
-        *(s32*)(s + 0x7f8) = 5;
-        *(f32*)(s + 0x808) = c;
-        *(f32*)(s + 0x80c) = diff;
-        *(f32*)(s + 0x810) = c;
-        *(f32*)(s + 0x814) = sum;
-        s[0x7f6] = 0;
-    }
+    enpcSetCameraView(*(u8**)((u8*)lbl_8053AB10 + 0x24), 5, c, diff, c, sum);
     *(s32*)(p + 0x274) += 1;
     if (*(s32*)(p + 0x260) != 0) {
         *(s32*)(p + 0x260) -= 1;
@@ -459,7 +458,7 @@ extern "C" void fn_8035C3A8(u8* p) {
     FsaStateEntry* e = &lbl_804AD400[*(s32*)(p + 0x230)];
     (((ENPC*)p)->*e->fn)();
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_8035C4B8(void) {}
 
 extern const f32 lbl_80542904;
