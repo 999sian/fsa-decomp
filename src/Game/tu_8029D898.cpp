@@ -1863,7 +1863,7 @@ extern "C" void fn_802FA160(void*,void*,s32,s32,s32,s32);
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
 extern "C" void fn_802A3A0C(char* p) {
-    const u8* base=lbl_8046C4A8;
+    const u8* base=(const u8*)lbl_8046C4A8;
     --*(s32*)(p+8);
     if (*(s32*)(p+8)==0) {
         *(s32*)(p+8)=10;
