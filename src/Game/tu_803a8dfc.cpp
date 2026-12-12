@@ -3484,15 +3484,12 @@ extern "C" void fn_803B42C0(u8* p) {
     m->screens[m->cur]->search(0x00506d6d776b3032ULL)->hide();
 }
 
-extern "C" void fn_803B5378(void* this_) {
-    IntroTags* tbl = (IntroTags*)lbl_80476208;
-    u8* p = (u8*)this_;
+extern "C" void fn_803B5378(u8* p) {
     Menu_Intro* m;
     f32 f31;
     u8* src;
     u8* dst;
     int i;
-    const u64* t;
 
     *(void**)(p + 0x30) = ((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x00005072616e3132ULL);
     *(void**)(p + 0x34) = ((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x00005072616e3232ULL);
