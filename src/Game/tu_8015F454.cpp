@@ -143,32 +143,33 @@ struct ScreenEffects {
     JUTTexture* maskTexture;
 };
 
-extern "C" u8 fn_8015F8FC(char* p, s32 room, f32* pos, s32 flag) {
- u32 i;
- BOOL ret = FALSE;
- if (room < 8) {
-  for (i=0;i<0x20;i++) {
-   if (*(s32*)(p+i*4+0x204)==0) {
-    f32 z,y,x;
-    x=pos[0]; y=pos[1];
-    char* q=p+i*4;
-    z=pos[2];
-    *(s32*)(q+4)=flag;
-    ret=TRUE;
-    *(f32*)(p+i*12+0x84)=x;
-    *(f32*)(p+i*12+0x88)=y;
-    *(f32*)(p+i*12+0x8c)=z;
-    switch((int)flag) {
-    case 0: *(s32*)(q+0x204)=0x1e; break;
-    case 1: *(s32*)(q+0x204)=0x1e; break;
-    case 4: *(s32*)(q+0x204)=0x73; break;
-    default: ((s32*)(p+0x204))[i]=1; break;
+extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f& pos, s32 type) {
+    BOOL ret = FALSE;
+    if (room < 8) {
+        for (int i = 0; i < 32; i++) {
+            if (self->timer[i] == 0) {
+                self->type[i] = type;
+                self->pos[i].set(pos);
+                ret = TRUE;
+                switch (type) {
+                case 0:
+                    self->timer[i] = 30;
+                    break;
+                case 1:
+                    self->timer[i] = 30;
+                    break;
+                case 4:
+                    self->timer[i] = 115;
+                    break;
+                default:
+                    self->timer[i] = 1;
+                    break;
+                }
+                break;
+            }
+        }
     }
-    break;
-   }
-  }
- }
- return ret;
+    return ret;
 }
 
 // Draw the black bars at the top and bottom of the screen.
