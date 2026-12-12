@@ -3638,7 +3638,6 @@ extern "C" void fn_803B5378(void* this_) {
     m->screens[m->cur]->search(0x00506d6d776b3032ULL)->hide();
 }
 
-extern "C" void fn_803B5378(void* this_);
 extern "C" void fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
