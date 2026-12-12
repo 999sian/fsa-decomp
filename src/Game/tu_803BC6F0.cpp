@@ -415,25 +415,6 @@ static inline void bindPanes(u8* p, s32 recvOff, s32 tgtOff, s32 idx, const u64*
     }
 }
 
-static inline void fadeInButton(u8* p, s32 row, s16 time) {
-    fn_80402940(*(void**)(p + row * 4 + 0x24), time, lbl_80543458, lbl_8054349C, 0);
-    fn_80402628(*(void**)(p + row * 4 + 0x24), time, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
-    switch (row) {
-    case 0:
-        bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
-        break;
-    case 1:
-        bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
-        break;
-    case 2:
-        bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
-        break;
-    case 3:
-        bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
-        break;
-    }
-}
-
 static inline void setKeyedB(u8* p, s32 recvOff, s32 tgtOff, u8* keys, s32 n, s32 flagOff) {
     s32 i;
     u8* k = keys;
