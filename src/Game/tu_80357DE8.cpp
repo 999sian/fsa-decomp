@@ -54,16 +54,6 @@ struct LogActorPool {
 
 static inline LogActorPool* getActorPool() { return (LogActorPool*)fn_801F856C(); }
 
-static inline bool actorsOverlap(const Actor* a, const Actor* b)
-{
-    JGeometry::TBox2<f32> other;
-    JGeometry::TBox2<f32> box;
-    fn_801F31C4(a, (f32*)&box);
-    fn_801F31C4(b, (f32*)&other);
-    JGeometry::TBox2<f32> overlap(box);
-    return overlap.intersect(other);
-}
-
 static inline bool boxesOverlap(const JGeometry::TBox2<f32>& a, const JGeometry::TBox2<f32>& b)
 {
     JGeometry::TBox2<f32> overlap(a);
