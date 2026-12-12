@@ -664,6 +664,8 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
     }
 }
 
+#pragma opt_propagation reset
+
 struct GnonAnimTables {
 s16 offsets[16];
 u8 pad20[0x100];
