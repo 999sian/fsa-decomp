@@ -411,6 +411,23 @@ static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y,
     v.set(rx, ry);
 }
 
+static inline void t84FindPlayerTo(char* p, s32& found) {
+    s32 pl;
+    found = -1;
+    JGeometry::TVec3<f32> v;
+    t84FrontPos(p, &v);
+    s16 ang = t84FaceAngle(p);
+    pl = fn_801D0338(p, &v, ang);
+    if (pl >= 0) {
+        f32 dy = fn_8023E724(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(fn_8023E724(pl)->x - v.x, dy);
+        s16 d = ang - (s16)(a * lbl_8053F208);
+        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
+            found = pl;
+        }
+    }
+}
+
 static inline int t84FindPlayerInt(char* p) {
     int found = -1;
     JGeometry::TVec3<f32> v;
