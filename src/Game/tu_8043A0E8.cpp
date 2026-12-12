@@ -343,7 +343,6 @@ extern "C" void fn_8043A268(u8* param_1, s32 param_2, s32 param_3, s16 param_4, 
     }
 }
 
-extern "C" const char* lbl_804B1820[];
 extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3) {
     struct VScreen {
         virtual void v02();
