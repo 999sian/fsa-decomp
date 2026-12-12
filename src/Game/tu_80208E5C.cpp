@@ -387,8 +387,8 @@ struct GroupPath {
             }
         }
         JGeometry::TVec2<f32> offset;
-        offset.x = JMASinShort(mAngle);
-        offset.y = JMACosShort(mAngle);
+        s32 index = static_cast<u16>(mAngle) >> 5;
+        offset.set(JMath::sincosTable_.mTable[index].first, JMath::sincosTable_.mTable[index].second);
         offset.scale(125.0f);
         if (onRight) {
             mPos = mRight;
