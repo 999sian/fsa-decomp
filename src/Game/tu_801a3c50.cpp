@@ -318,6 +318,10 @@ extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void* base, u32 id);
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
+static inline void Saya_clearTimers(u8* this_) {
+    *(s32*)(this_ + 0xD8) = 0;
+    *(s32*)(this_ + 0xDC) = 0;
+}
 extern "C" s32 fn_8023AC74(void*, s32, void*);
 extern "C" s32 fn_8023B22C(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
@@ -398,13 +402,23 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         if (fn_801EAC20(this_ + 0x1DC, id)) fn_801F0E34(this_, 0x400D1, 0);
         if (other) *(s32*)(other + 0x254) = 1;
     case 1:
-        *(s32*)(this_ + 0xD8) = 0;
-        *(s32*)(this_ + 0xDC) = 0;
+        do {
+            *(s32*)(this_ + 0xD8) = 0;
+            *(s32*)(this_ + 0xDC) = 0;
+        } while (0);
         result = 0xFF;
         if (kind != 1) break;
     case 5:
         if (*(f32*)(this_ + 0x14) == lbl_8053E5D4) {
-            *(JGeometry::TVec3f*)(this_ + 0x3C) = JGeometry::TVec3f(*(f32*)(this_ + 0x3C), *(f32*)(this_ + 0x40), lbl_8053E5E4 + (1.0f - lbl_8053E5E8 * lbl_8053AAF8->rnd.get_ufloat_1()));
+            union { f32 f; u32 s; } bits;
+            f32 one = 1.0f;
+            SayaRandom* rnd = &lbl_8053AAF8->rnd;
+            rnd->seed = rnd->seed * 0x19660d + 0x3c6ef35f;
+            bits.s = (rnd->seed >> 9) | 0x3f800000;
+            f32 r = bits.f;
+            r -= one;
+            f32 vy = *(f32*)(this_ + 0x40);
+            *(JGeometry::TVec3f*)(this_ + 0x3C) = JGeometry::TVec3f(*(f32*)(this_ + 0x3C), vy, 4.0f + (one - 2.0f * r));
             *(JGeometry::TVec3f*)(this_ + 0xC) = JGeometry::TVec3f(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14) + *(f32*)(this_ + 0x44));
         }
         fn_801F3780(this_, 0x12C);
