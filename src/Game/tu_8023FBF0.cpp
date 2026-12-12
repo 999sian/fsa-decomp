@@ -770,18 +770,20 @@ inline BOOL linkRankOwner(char* p) {
     s32 c;
     s32 i;
     s32 v = linkOrder(p);
-    const s32 linked = S32(p, 0xd60);
-    if (linked < 0) {
-        r = 0;
-    } else {
-        c = 0;
-        const s32 n = S32(p, 0x4);
-        for (i = 0; i < n; i++) {
-            if (linked == fn_8022F3DC(i)) {
-                c++;
+    {
+        s32 linked = S32(p, 0xd60);
+        if (linked < 0) {
+            r = 0;
+        } else {
+            c = 0;
+            s32 n = S32(p, 0x4);
+            for (i = 0; i < n; i++) {
+                if (linked == fn_8022F3DC(i)) {
+                    c++;
+                }
             }
+            r = c + 1;
         }
-        r = c + 1;
     }
     return v != r;
 }
@@ -1121,13 +1123,8 @@ s32 fn_80240628(char* p) {
 }
 u32 Player_GetLinkTargetIndex(char* p) { return S32(p, 0xd60); }
 s32 fn_8024064C(const char* p) { return fn_8022EA0C(*(const s32*)(p + 4)); }
-BOOL fn_80240670(char* p) {
-    u8 bit = 1 << S32(p, 4);
-    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeOwnerCached(p) == 4) {
-        return linkRankOwner(p);
-    }
-    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
+BOOL fn_80240670(char* __restrict self) {
+    return isLinkOwnerCached(self);
 }
 BOOL Player_IsLinked(char* p) { return ((u32)S32(p, 0xd60) >> 31) ^ 1; }
 BOOL fn_80240818(char* p) {
