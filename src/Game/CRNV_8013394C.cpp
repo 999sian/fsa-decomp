@@ -82,15 +82,9 @@ static inline bool changeState(u8* self, s32 state) {
     case 2:
         *(f32*)(self + 0x23c) = lbl_8053CD34;
         break;
-    case 3: {
-        s32 i;
-        u8* p = self;
-        for (i = 0; i < 2; ++i, p += 4) {
-            fn_801EE434(*(void**)(p + 0x278));
-            *(void**)(p + 0x278) = 0;
-        }
+    case 3:
+        releaseHandles(self);
         detach__5ActorFv(self);
-    }
         break;
     }
     return true;
