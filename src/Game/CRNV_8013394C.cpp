@@ -231,3 +231,5 @@ extern "C" void fn_8013416C(u8* param_1)
     }
 }
 
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
+
