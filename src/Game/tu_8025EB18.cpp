@@ -1713,8 +1713,8 @@ static inline bool carriedPositionUnchanged(char* p) {
 #pragma opt_common_subs off
 extern "C" void fn_80262BAC(char* p) {
     if (U32(p, 0xd6c) == 0x4e495741 && U8(p, 0x441) == 0) {
-        f32 d = F32(p, 0x8);
-        d = F32(p, 0x324) - d;
+        const volatile JGeometry::TVec3<f32>& cur = VEC(p, 0x8);
+        f32 d = F32(p, 0x324) - cur.x;
         if (d >= lbl_80540178) {
             F32(p, 0x8) += lbl_80540178;
         } else if (d <= lbl_805401CC) {
