@@ -248,60 +248,59 @@ extern "C" void fn_8013CC50(s32 handle, void* pos, f32 scale, s32 id, s32 a, s32
 extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
 extern "C" void fn_801AF1EC(char* this_) {
     s32 flag = -1;
-    register int res = -1;
-    s32 i = 0;
+    s32 res = -1;
+    s32 i;
     f32 pos[2];
     s32 state;
 
-    for (; i < 4; i++) {
-        if (res >= 0) break;
-        res = fn_801F285C(this_, 0, 0, 1, i);
+    for (i = 0; i < 4; i++) {
+        if (res < 0) {
+            res = fn_801F285C(this_, 0, 0, 1, i);
+        }
     }
     state = *(s32*)(this_ + 0x258);
     switch (state) {
     case 0:
     case 4:
         if (state == 0) {
-            okamSetBox(this_, 16.0f, 7.0f);
+            okamSetBoxD(this_, -16.0f + *(f32*)(this_ + 0x26c), -7.0f + *(f32*)(this_ + 0x270),
+                        16.0f + *(f32*)(this_ + 0x26c), 7.0f + *(f32*)(this_ + 0x270));
         } else {
-            okamSetBox(this_, 7.0f, 18.0f);
+            okamSetBoxD(this_, -7.0f + *(f32*)(this_ + 0x26c), -18.0f + *(f32*)(this_ + 0x270),
+                        7.0f + *(f32*)(this_ + 0x26c), 18.0f + *(f32*)(this_ + 0x270));
         }
         *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
         fn_801F2B7C(this_, -100, -1, 1);
         break;
     case 2:
-        okamSetBox(this_, 6.0f, 6.0f);
-        if (0 <= res) {
+        okamSetBoxD(this_, -6.0f + *(f32*)(this_ + 0x26c), -6.0f + *(f32*)(this_ + 0x270),
+                    6.0f + *(f32*)(this_ + 0x26c), 6.0f + *(f32*)(this_ + 0x270));
+        if (res >= 0) {
             fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &flag, 0, 0, res, 2);
-            if (0 <= flag) {
-                if ((flag & 2) != 0) {
-                    if (fn_801F305C(this_)) {
-                        fn_801F2618(this_, 0, 0);
-                        return;
-                    }
-                }
+            if (flag >= 0 && (flag & 2) && fn_801F305C(this_)) {
+                fn_801F2618(this_, 0, 0);
+                return;
             }
         }
     case 1:
-        okamSetBox(this_, 28.0f, 7.0f);
+        okamSetBoxD(this_, -28.0f + *(f32*)(this_ + 0x26c), -7.0f + *(f32*)(this_ + 0x270),
+                    28.0f + *(f32*)(this_ + 0x26c), 7.0f + *(f32*)(this_ + 0x270));
         *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
         fn_801F2B7C(this_, -100, -1, 1);
         break;
     case 6:
-        okamSetBox(this_, 6.0f, 6.0f);
-        if (0 <= res) {
+        okamSetBoxD(this_, -6.0f + *(f32*)(this_ + 0x26c), -6.0f + *(f32*)(this_ + 0x270),
+                    6.0f + *(f32*)(this_ + 0x26c), 6.0f + *(f32*)(this_ + 0x270));
+        if (res >= 0) {
             fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &flag, 0, 0, res, 2);
-            if (flag >= 0) {
-                if ((flag & 2) == 0) {
-                    if (fn_801F305C(this_)) {
-                        fn_801F2618(this_, 0, 0);
-                        return;
-                    }
-                }
+            if (flag >= 0 && !(flag & 2) && fn_801F305C(this_)) {
+                fn_801F2618(this_, 0, 0);
+                return;
             }
         }
     case 5:
-        okamSetBox(this_, 7.0f, 28.0f);
+        okamSetBoxD(this_, -7.0f + *(f32*)(this_ + 0x26c), -28.0f + *(f32*)(this_ + 0x270),
+                    7.0f + *(f32*)(this_ + 0x26c), 28.0f + *(f32*)(this_ + 0x270));
         *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
         fn_801F2B7C(this_, -100, -1, 1);
         break;
@@ -310,12 +309,12 @@ extern "C" void fn_801AF1EC(char* this_) {
     f32 x0 = *(f32*)(this_ + 0x60);
     f32 y0 = *(f32*)(this_ + 0x64);
     f32 x1 = *(f32*)(this_ + 0x68);
-    register f32 y1 = *(f32*)(this_ + 0x6c);
+    f32 y1 = *(f32*)(this_ + 0x6c);
     f32 px = *(f32*)(this_ + 0xc);
     f32 py = *(f32*)(this_ + 0x10);
     for (i = 0; i < 4; i++) {
         s32 hit = fn_801F285C(this_, 0, 0, 0, i);
-        if (0 <= hit) {
+        if (hit >= 0) {
             x0 += px;
             x1 += px;
             y0 += py;
