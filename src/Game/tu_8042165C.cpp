@@ -1678,156 +1678,118 @@ struct HudShownCounts {
     s32 count108[4];
 };
 
+#pragma opt_propagation on
+static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask) ? TRUE : FALSE; }
+
 extern "C" void fn_804263A8(u8* this_) {
-    u8* config = lbl_80529DEC;
-    const u8* base = lbl_8048E1B8;
-    u8* words = this_;
-    u8* halves = this_;
-    const u64* key1;
-    const u64* key0;
-    const u64* key2;
-    const u64* key3;
-    const u64* key4;
-    const u64* key5;
-    const u64* key6;
-    s32 shift;
-    const u64* key7;
-    const u64* key8;
-    const u64* key9;
-    const u64* firstKeys;
-    s32 i;
-    u8* saves;
-    for (i = 0; i < 4; i++, words += 4, halves += 2, config += 4) {
-        u8 mask;
-        u8* controller;
-        u8* game = lbl_8053AAF8;
-        mask = 1 << i;
-        BOOL active = (game[0x82] & mask) != 0;
-        if (!active) {
-            this_[0x25d] &= ~mask;
-        } else {
-            controller = lbl_8053AED0;
-            BOOL changed = (controller[0xdd] & mask) != 0;
-            if (changed && !(this_[0x25c] & mask)) {
-                this_[0x25c] |= mask;
-                this_[0x25d] |= mask;
-            } else if (controller[0xdc] & 0x10) {
-                this_[0x25d] &= ~mask;
-            } else if (*(s32*)(game + 0x4c) == 0xb) {
-                this_[0x25d] &= ~mask;
-            }
+    HudPlayers* hud = (HudPlayers*)this_;
+
+    for (int i = 0; i < 4; i++) {
+        u8 mask = 1 << i;
+        if (!HudBitSet(lbl_8053AAF8[0x82], mask)) {
+            hud->active &= ~mask;
+        } else if (HudBitSet(lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
+            hud->seen |= mask;
+            hud->active |= mask;
+        } else if (lbl_8053AED0[0xdc] & 0x10) {
+            hud->active &= ~mask;
+        } else if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) {
+            hud->active &= ~mask;
         }
 
-        *(u32*)(config + 0xd8) = fn_80237774(i);
-        *(u32*)(config + 0xe8) = fn_80236100(i);
-        *(u32*)(config + 0x108) = fn_802375B0(i);
-        *(s32*)(words + 0x158) = 0x180;
-        *(s32*)(words + 0x168) = 0;
-        *(s32*)(words + 0x178) = 0;
-        *(s32*)(words + 0x188) = 0;
-        *(f32*)(words + 0xf8) = lbl_80543A40;
-        *(f32*)(words + 0x108) = lbl_80543A40;
-        *(f32*)(words + 0x118) = lbl_80543A40;
-        *(f32*)(words + 0x128) = lbl_80543A40;
-        *(f32*)(words + 0x138) = lbl_80543A40;
-        this_[0x251 + i] = i;
-        this_[0x24d + i] = 0xff;
-        *(u16*)(halves + 0x1f0) = 0;
-        *(s32*)(words + 0x198) = 0;
-        *(s32*)(words + 0x1a8) = 0;
-        *(s32*)(words + 0x1b8) = 0;
-        *(s32*)(words + 0x1c8) = 0;
-        *(u16*)(halves + 0x1e8) = 0;
-        *(u16*)(halves + 0x1f8) = 0;
-        *(u16*)(halves + 0x200) = 0;
-        *(s32*)(words + 0x1d8) = 0;
-        *(u16*)(halves + 0x208) = 0;
+        ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
+        ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
+        ((HudShownCounts*)lbl_80529DEC)->count108[i] = fn_802375B0(i);
+        hud->unk158[i] = 0x180;
+        hud->timer168[i] = 0;
+        hud->timer178[i] = 0;
+        hud->timer188[i] = 0;
+        hud->slide[i] = lbl_80543A40;
+        hud->alpha108[i] = lbl_80543A40;
+        hud->alpha118[i] = lbl_80543A40;
+        hud->alpha128[i] = lbl_80543A40;
+        hud->alpha138[i] = lbl_80543A40;
+        hud->lastSpot[i] = i;
+        hud->spot[i] = 0xff;
+        hud->blocked[i] = 0;
+        hud->spotTimer[i] = 0;
+        hud->count1A8[i] = 0;
+        hud->count1B8[i] = 0;
+        hud->count1C8[i] = 0;
+        hud->timer1E8[i] = 0;
+        hud->timer1F8[i] = 0;
+        hud->timer200[i] = 0;
+        hud->count1D8[i] = 0;
+        hud->timer208[i] = 0;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             fn_80421A34(this_, i, 1);
         }
     }
 
-    this_[0x255] = 0xf;
-    firstKeys = (const u64*)(base + 0xd68);
-    shift = 0;
-    this_[0x256] = 0xf;
-    this_[0x257] = 0xf;
-    this_[0x258] = 0;
-    this_[0x259] = 0;
-    this_[0x25a] = 0;
-    this_[0x25b] = 0;
-    *(s32*)(this_ + 0x148) = -2;
-    *(s32*)(this_ + 0x14c) = -2;
-    *(s32*)(this_ + 0x150) = -2;
-    *(s32*)(this_ + 0x154) = -2;
+    hud->dirty[0] = 0xf;
+    hud->dirty[1] = 0xf;
+    hud->dirty[2] = 0xf;
+    hud->flags[0] = 0;
+    hud->flags[1] = 0;
+    hud->flags[2] = 0;
+    hud->flags[3] = 0;
+    hud->last148[0] = -2;
+    hud->last148[1] = -2;
+    hud->last148[2] = -2;
+    hud->last148[3] = -2;
 
-    saves = lbl_8050EC80;
-    key0 = firstKeys;
-    key1 = (const u64*)(base + 0xda8);
-    key2 = (const u64*)(base + 0xdc8);
-    key3 = (const u64*)(base + 0xde8);
-    key4 = (const u64*)(base + 0xe28);
-    key5 = (const u64*)(base + 0xe68);
-    key6 = (const u64*)(base + 0xe88);
-    key7 = (const u64*)(base + 0xe08);
-    key8 = (const u64*)(base + 0xea8);
-    key9 = (const u64*)(base + 0xec8);
-    for (i = 0; i < 4; i++, ++key0, ++key1, ++key2, ++key3, ++key4, ++key5, ++key6, ++key7, ++key8, ++key9, shift += 2) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            ((u8*)GetHeart(*(u8**)(this_ + 0x18), *key0))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 0x18), *key1))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key2))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key3))[0xb0] = 1;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key4))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key5))[0xb0] = 1;
-            if (lbl_8050EC80[*(s32*)(saves + 0x10) * 0xc8 + 0x89] != 0) {
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key6))[0xb0] = 1;
+            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags2[i])[0xb0] = 1;
+            GetHeart(*(u8**)(this_ + 4), hudMarkTags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudIibTags[i])[0xb0] = 1;
+            if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89]) {
+                GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 1;
             } else {
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key6))[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 0;
             }
-            if (((u32)((s32)lbl_8053AAF8[0x83] >> shift) & 3) == 2) {
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key7))[0xb0] = 1;
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key8))[0xb0] = 1;
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key9))[0xb0] = 0;
+            if (((lbl_8053AAF8[0x83] >> (i * 2)) & 3U) == 2) {
+                GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
             } else {
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key7))[0xb0] = 0;
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key8))[0xb0] = 0;
-                ((u8*)GetHeart(*(u8**)(this_ + 4), *key9))[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
             }
         } else {
-            ((u8*)GetHeart(*(u8**)(this_ + 0x18), *key0))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 0x18), *key1))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key2))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key3))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key7))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key4))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key5))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key6))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key8))[0xb0] = 0;
-            ((u8*)GetHeart(*(u8**)(this_ + 4), *key9))[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags2[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudMarkTags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudIibTags[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
         }
     }
 
-    {
-        const u64* otherKeys = (const u64*)(base + 0xd88);
-        for (i = 0; i < 4; ++i, ++firstKeys, ++otherKeys) {
-            u32 tag = fn_804030C4(0x54494D47, lbl_804B145C[0]);
-            ((TimerPicture*)(*(HeartPane**)(this_ + 0x18))->search(*firstKeys))->changeTexture(tag, 0);
-            ((TimerPicture*)(*(HeartPane**)(this_ + 0x18))->search(*otherKeys))->changeTexture(tag, 0);
-        }
+    for (int i = 0; i < 4; i++) {
+        u32 image = fn_804030C4(0x54494D47, lbl_804B145C[0]);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i]))->changeTexture(image, 0);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[i]))->changeTexture(image, 0);
     }
 
-    for (i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             fn_80424148(this_, i, 1);
         }
     }
     fn_8044172C(*(void**)(this_ + 0xf0));
 }
-#pragma opt_propagation reset
 extern "C" void* fn_80426AD4(void* this_, s16 how) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B146C;
