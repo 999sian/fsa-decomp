@@ -52,12 +52,11 @@ static inline f32 crgnRandom() {
     return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
 }
 
-static inline s32 crgnRandomItem(CRGNState* p) {
-    s32 item = p->list248[(s32)((f32)p->count240 * crgnRandom())];
-    if (p->count240 == 0) {
-        item = p->list248[(s32)(lbl_8053CB24 * crgnRandom())];
-    }
-    return item;
+static inline f32 crgnRandomFrom(void* game, int multiplier) {
+    u32* seed = (u32*)game;
+    seed[45] = seed[45] * multiplier + 0x3c6ef35f;
+    u32 bits = (seed[45] >> 9) | 0x3f800000;
+    return *(f32*)&bits - 1.0f;
 }
 
 extern "C" s32 fn_80129200(Actor* self)
