@@ -265,7 +265,7 @@ extern "C" void fn_8035BB20(u8* p) {
     }
 }
 
-extern "C" void fn_8035BE00(u8 *param_1) {
+extern "C" void state2__4ENPCFv(u8 *param_1) {
   f32 v = *(f32 *)(param_1 + 0x254);
   if (v > lbl_805428E8) {
     *(f32 *)(param_1 + 0x254) = v - lbl_805428EC;
