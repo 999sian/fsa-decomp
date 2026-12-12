@@ -1200,6 +1200,11 @@ static inline u32 getMaterialTevStageNum(u32 stages, u32 flags)
     return stageNum;
 }
 
+static inline int getMaterialIndFlag(u32 flags)
+{
+    return (flags & 0x01000000) ? 1 : 0;
+}
+
 static inline u32 getMaterialTexGenFlag(u32 texGenNum, u32 flags)
 {
     return texGenNum > 4 ? 0 : flags & 0x0c000000;
@@ -1217,58 +1222,46 @@ static inline u32 getMaterialTexGenNum(const J3DMaterialFactory* self, int idx)
 extern "C" u32 fn_800CAB34(const J3DMaterialFactory* self, J3DMaterial* material, int idx, u32 flags) {
     u32 size = 0;
     if (self->mDisplayLists != NULL) {
-        fn_800CAEC8((void*)self, material, idx, flags);
-    } else {
-        u32 stages;
-        u32 tevStageNum;
-        u32 texGenNum;
-        u32 colorFlags;
-        u32 texGenFlags;
-        u32 peFlags;
-        int indFlag;
-        stages = countMaterialStages(self, idx);
-        tevStageNum = (flags >> 16) & 0x1f;
-        if (stages > tevStageNum) {
-            tevStageNum = stages;
-        }
-        texGenNum = getMaterialTexGenNum(self, idx);
-        peFlags = flags & 0x30000000;
-        colorFlags = flags & 0xc0000000;
-        indFlag = (flags >> 24) & 1;
-        texGenFlags = texGenNum > 4 ? 0 : flags & 0x0c000000;
-        if (material == NULL) {
-            size = 0x4c;
-        }
-        size += calcSizeColorBlock__11J3DMaterialFUl(colorFlags);
-        size += calcSizeTexGenBlock__11J3DMaterialFUl(texGenFlags);
-        size += calcSizeTevBlock__11J3DMaterialFi((u16)tevStageNum);
-        size += calcSizeIndBlock__11J3DMaterialFi(indFlag);
-        size += calcSizePEBlock__11J3DMaterialFUlUl(peFlags, ((u8*)self->mInitData)[self->mMatRemapTable[idx] * 0x14c]);
-        u8* cur = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
-        if (*(u16*)(cur + 0x48) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x4a) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x4c) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x4e) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x50) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x52) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x54) != 0xffff) {
-            size += 0x94;
-        }
-        if (*(u16*)(cur + 0x56) != 0xffff) {
-            size += 0x94;
-        }
+        return fn_800CAEC8((void*)self, material, idx, flags);
+    }
+    u32 tevStageNum = getMaterialTevStageNum(countMaterialStages(self, idx), flags);
+    u32 texGenNum = getMaterialTexGenNum(self, idx);
+    u32 texGenFlags = texGenNum > 4 ? 0 : flags & 0x0c000000;
+    u32 colorFlags = flags & 0xc0000000;
+    u32 peFlags = flags & 0x30000000;
+    int indFlag = (flags & 0x01000000) ? 1 : 0;
+    if (material == NULL) {
+        size = 0x4c;
+    }
+    size += calcSizeColorBlock__11J3DMaterialFUl(colorFlags);
+    size += calcSizeTexGenBlock__11J3DMaterialFUl(texGenFlags);
+    size += calcSizeTevBlock__11J3DMaterialFi((u16)tevStageNum);
+    size += calcSizeIndBlock__11J3DMaterialFi(indFlag);
+    size += calcSizePEBlock__11J3DMaterialFUlUl(peFlags, ((u8*)self->mInitData)[self->mMatRemapTable[idx] * 0x14c]);
+    u8* cur = (u8*)self->mInitData + self->mMatRemapTable[idx] * 0x14c;
+    if (*(u16*)(cur + 0x48) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x4a) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x4c) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x4e) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x50) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x52) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x54) != 0xffff) {
+        size += 0x94;
+    }
+    if (*(u16*)(cur + 0x56) != 0xffff) {
+        size += 0x94;
     }
     return size;
 }
