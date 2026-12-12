@@ -91,9 +91,8 @@ extern "C" void fn_801042D0(Actor* this_) {
     }
     if (*(s32*)((u8*)this_ + 0x238) == 5 && *(s32*)((u8*)this_ + 0x234) == 0) rec.b1d = 0;
     else rec.b1d = 2;
-    this_->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + lbl_80463E74[*(s32*)((u8*)this_ + 0x238)]);
-    const char** __restrict third = names + 9;
-    tex = fn_804032E8(0x54494D47, third[*(s32*)((u8*)this_ + 0x238)]);
+    this_->field_0C.y += lbl_8053C1FC * ((f32)lbl_8049C3B8[1] + sTopOffsetY[*(s32*)((u8*)this_ + 0x238)]);
+    tex = fn_804032E8(0x54494D47, sTopTextures[*(s32*)((u8*)this_ + 0x238)]);
     fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     this_->field_0C.y = pos.y;
 }
