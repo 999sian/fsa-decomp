@@ -205,6 +205,5 @@ extern "C" void* __ct__13Menu_8039027CFv(MenuManager* this_) {
     }
     return this_;
 }
-#pragma opt_propagation reset
 void __sinit_tu_8039003C_cpp(void) {}
 
