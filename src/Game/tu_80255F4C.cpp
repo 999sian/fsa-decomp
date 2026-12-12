@@ -198,7 +198,8 @@ extern "C" void fn_80256410(Actor* param_1)
 extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
-// Whether the CI4 texture, centered on the origin, is opaque at a point.
+#pragma opt_common_subs off
+// Whether the CI4 texture is opaque at a point.
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     u8 hit = 0;
     if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
