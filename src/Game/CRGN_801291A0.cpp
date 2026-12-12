@@ -48,7 +48,10 @@ extern "C" Actor* fn_801291A0(Actor* p, s16 n) {
     return p;
 }
 
-#pragma opt_lifetimes off
+static inline f32 crgnRandom() {
+    return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
+}
+
 extern "C" s32 fn_80129200(Actor* self)
 {
     s32 item;
