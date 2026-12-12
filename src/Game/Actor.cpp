@@ -2549,8 +2549,8 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
 
 #pragma opt_strength_reduction off
 extern "C" void fn_801F52A4(Actor* a) {
+    s32 idx;
     f32 x;
-    f32 zero;
     f32 scale;
     f32 dy;
     JGeometry::TVec3f p1;
@@ -2566,10 +2566,8 @@ extern "C" void fn_801F52A4(Actor* a) {
     u32 j;
     s32 id;
 
-    unsigned int* game = (unsigned int*)lbl_8053AAF8;
-    int multiplier = 0x19660D;
-    s32 idx = a->field_18C;
-    if (!(ActorRand37AC(game, multiplier, 1.0f) < lbl_80469D48[idx])) return;
+    idx = a->field_18C;
+    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < lbl_80469D48[idx])) return;
     u32* options = lbl_80469D78 + idx * 8;
     name[0] = lbl_8053F728;
     name[1] = lbl_8053F72C;
@@ -2578,7 +2576,7 @@ extern "C" void fn_801F52A4(Actor* a) {
     count[0] = lbl_80543F48;
     count[1] = lbl_80543F4C;
 
-    switch (options[(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, multiplier, 1.0f))]) {
+    switch (options[(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
     case 1:
         name[0] = 0x48415254;
         count[0] = 1;
@@ -2646,15 +2644,14 @@ extern "C" void fn_801F52A4(Actor* a) {
     np = name;
     cp = count;
     x = a->field_0C.x;
-    dy = a->field_0C.y - a->field_0C.z;
-    zero = 0.0f;
     scale = lbl_8053F7DC;
+    dy = a->field_0C.y - a->field_0C.z;
     for (i = 0; i < 2 && *np != 0x4e554c4c; pp++, np++, cp++, i++) {
         n = *cp;
         *pp |= 0x261e00;
         f32 spread = scale * (f32)i;
         for (j = 0; j < n; j++) {
-            p1.set(x, dy, zero);
+            p1.set(x, dy, 0.0f);
             id = Actor_CreateByID(fn_801F856C(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
             if (id >= 0 && *cp > 1) {
                 void* child = fn_801F666C(fn_801F856C(), id);
@@ -2898,17 +2895,14 @@ extern "C" void fn_801EF830(s32 idx, const f32* pos, const u8* p3, u32 mask, u8*
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, f32 dx, f32 dy, f32 dz) {
+extern "C" void fn_801EFD34(Actor* __restrict this_, void* res, const void* rec, u32 mask, f32 dx, f32 dy, f32 dz) {
     if ((s32)this_->field_04 >= 8) return;
     if (this_->field_138 == 0) fn_801EF830(this_->field_04, (f32*)&this_->field_0C, (u8*)rec, mask, 0, 0, (u8*)res);
     UnkDrawRec args;
-    *reinterpret_cast<u32*>(&args.field_10) = 0xFFFFFFFF;
-    *reinterpret_cast<u32*>(&args.field_14) = 0xFFFFFFFF;
-    for (u8 i = 0; i < 0x10; i++) {
-        args.field_00[i] = i;
-    }
-    s32 fading = (s32)this_->field_D8;
-    *reinterpret_cast<u32*>(&args.field_10) = 0xFFFFFFFF;
+    *reinterpret_cast<u32*>(&args.field_10) = -1;
+    *reinterpret_cast<u32*>(&args.field_14) = -1;
+    for (u8 i = 0; i < 0x10; ++i) args.field_00[i] = i;
+    *reinterpret_cast<u32*>(&args.field_10) = -1;
     *reinterpret_cast<u32*>(&args.field_14) = 0;
     args.field_18 = 0;
     args.field_1C = 0;
@@ -2929,7 +2923,7 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
     args.field_30 = -1;
     args.field_34 = 0;
     args.field_38 = 2;
-    if (fading > 0) {
+    if ((s32)this_->field_D8 > 0) {
         if (rec) args = *reinterpret_cast<const UnkDrawRec*>(rec);
         s32 b = this_->field_DC;
         s32 a = this_->field_D8;
@@ -2961,13 +2955,12 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
             args.field_15 = 65;
         }
     }
-    JGeometry::TVec3<f32> v;
-    v = *(JGeometry::TVec3<f32>*)&this_->field_0C;
-    s32 room = (s32)this_->field_04;
-    v.x += dx;
-    v.y += dy;
-    v.z += dz;
-    if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &v, res, &args);
+    JGeometry::TVec3<f32> pos;
+    pos = *(JGeometry::TVec3<f32>*)&this_->field_0C;
+    pos.x += dx;
+    pos.y += dy;
+    pos.z += dz;
+    if ((s32)this_->field_04 < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, &args);
 }
 #pragma opt_lifetimes reset
 /* --- 0x801F02BC: build the actor's hit/query record and submit it ----------
