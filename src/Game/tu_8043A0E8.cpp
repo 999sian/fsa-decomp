@@ -1306,7 +1306,9 @@ extern "C" void fn_8043E398(void* self, void* a, void* b)
     Vec pa, pb;
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), a, 0, 0, &pa);
     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), b, 0, 0, &pb);
-    f32 r = (f32)__fabs(pb.x - pa.x) >= (f32)__fabs(pb.y - pa.y) ? (f32)__fabs(pb.x - pa.x) : (f32)__fabs(pb.y - pa.y);
+    f64 height = __fabs(pb.y - pa.y);
+    f64 width = __fabs(pb.x - pa.x);
+    f32 r = (f32)width >= (f32)height ? (f32)width : (f32)height;
     f32 x = (pa.x + pb.x) / 2.0f;
     f32 y = (pa.y + pb.y) / 2.0f;
     if (!fn_8043DF8C_hit(93.0f, 61.5f + fn_8043D514((u8*)lbl_8053AED0), x, y, r)) {
