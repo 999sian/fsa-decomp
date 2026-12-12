@@ -2289,8 +2289,8 @@ static inline void clearStageFlags() {
     }
 }
 
-static inline u8* roomPlane(char* p, int room) {
-    return (u8*)p + (room + 0x131DF);
+static inline void setRoomPlane(u8* p, u32 room, u8 value) {
+    p[room + 0x131DF] = value;
 }
 
 // Forgets the carried items and who holds them.
