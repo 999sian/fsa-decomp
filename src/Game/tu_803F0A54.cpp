@@ -3183,6 +3183,73 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     return self;
 }
 
+struct T803FC304 {
+    void fn_803F59A0();
+    void fn_803F5A0C();
+    void fn_803F715C();
+    void fn_803F726C();
+    void fn_803F8050();
+    void fn_803F8354();
+    void fn_803F8AE4();
+    void fn_803F8FBC();
+    void fn_803F943C();
+    void fn_803F9EA8();
+    void fn_803FAA88();
+    void fn_803FB6F4();
+    void fn_803FB9E4();
+};
+
+// Run when the menu enters a state.
+PMF803FC46C lbl_804B0BDC[13] = {
+    &T803FC46C::fn_803F3324,
+    &T803FC46C::fn_803F3310,
+    &T803FC46C::fn_803F32E8,
+    &T803FC46C::fn_803F2B78,
+    &T803FC46C::fn_803F2B5C,
+    &T803FC46C::fn_803F2B48,
+    &T803FC46C::fn_803F2AEC,
+    &T803FC46C::fn_803F267C,
+    &T803FC46C::fn_803F2660,
+    &T803FC46C::fn_803F2580,
+    &T803FC46C::fn_803F1C70,
+    &T803FC46C::fn_803F1C5C,
+    &T803FC46C::fn_803F1C18,
+};
+
+// Update handlers, indexed by the state at +0x1c4.
+PMF803FC304 lbl_804B0D14[13] = {
+    &T803FC304::fn_803FB9E4,
+    &T803FC304::fn_803FB6F4,
+    &T803FC304::fn_803FAA88,
+    &T803FC304::fn_803F9EA8,
+    &T803FC304::fn_803F943C,
+    &T803FC304::fn_803F8AE4,
+    &T803FC304::fn_803F8FBC,
+    &T803FC304::fn_803F8354,
+    &T803FC304::fn_803F8050,
+    &T803FC304::fn_803F726C,
+    &T803FC304::fn_803F715C,
+    &T803FC304::fn_803F5A0C,
+    &T803FC304::fn_803F59A0,
+};
+
+// Draw handlers, indexed by the same state.
+PMF803FC46C lbl_804B0E4C[13] = {
+    &T803FC46C::fn_803F5410,
+    &T803FC46C::fn_803F5410,
+    &T803FC46C::fn_803F5410,
+    &T803FC46C::fn_803F4120,
+    &T803FC46C::fn_803F4120,
+    &T803FC46C::fn_803F4120,
+    &T803FC46C::fn_803F4120,
+    &T803FC46C::fn_803F38A4,
+    &T803FC46C::fn_803F38A4,
+    &T803FC46C::fn_803F38A4,
+    &T803FC46C::fn_803F35B0,
+    &T803FC46C::fn_803F35B0,
+    &T803FC46C::fn_803F358C,
+};
+
 extern "C" char lbl_80528668[];
 extern "C" char memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr[];
 extern "C" char __init__memPool___58JASPoolAllocObject_MultiThreaded_Q28JASTrack11TChannelMgr;
