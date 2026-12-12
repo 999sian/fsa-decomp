@@ -35,49 +35,6 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
-static inline f32 pushDistSqC(const f32 x2, const f32 y2, const f32 x1, const f32 y1) {
-    f32 dx = x1 - x2;
-    f32 dy = y1 - y2;
-    f32 dxx = dx * dx;
-    f32 dyy = dy * dy;
-    return dxx + dyy;
-}
-
-static inline bool pushInRange(f32 x1, f32 y1, f32 x2, f32 y2, f32 r) {
-    f32 dx = x1 - x2;
-    f32 dy = y1 - y2;
-    f32 dxx = dx * dx;
-    f32 dyy = dy * dy;
-    return dxx + dyy <= r * r;
-}
-
-static inline bool pushInRangeA(char* __restrict p, f32 x, f32 y) {
-    f32 dx = x - *(f32*)(p + 0x0);
-    f32 dy = y - *(f32*)(p + 0x4);
-    f32 dxx = dx * dx;
-    f32 dyy = dy * dy;
-    f32 r = *(f32*)(p + 0x1c);
-    return dxx + dyy <= r * r;
-}
-
-static inline bool pushInRangeY(f32 y1, f32 x1, f32 y2, f32 x2, f32 r) {
-    f32 dx = x1 - x2;
-    f32 dy = y1 - y2;
-    f32 dxx = dx * dx;
-    f32 dyy = dy * dy;
-    return dxx + dyy <= r * r;
-}
-
-static inline bool pushInRangeB(f32 dx, f32 dy, f32 r) {
-    f32 dxx = dx * dx;
-    f32 dyy = dy * dy;
-    return dxx + dyy <= r * r;
-}
-
-static inline void pushRotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, const s16 ang) {
-    v.set(x * JMASCos(ang) - y * JMASSin(ang), x * JMASSin(ang) + y * JMASCos(ang));
-}
-
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
@@ -185,11 +142,14 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     void** slot;
     u8 flag;
     s32 i;
+    f32 px;
+    f32 py;
+    f32 pz;
 
-    f32 py = a->y;
-    f32 px = a->x;
+    px = a->x;
+    py = a->y;
     *(f32*)(p + 0x0) = px;
-    f32 pz = a->z;
+    pz = a->z;
     *(f32*)(p + 0x4) = py;
     *(f32*)(p + 0x8) = pz;
     *(s16*)(p + 0x5e) += 0x16a;
@@ -211,13 +171,14 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     x = a->x;
     slot = (void**)p;
     for (i = 0, off = 0; i < 7; i++, off += 0x1f70, slot++) {
-        s16 t = (s16)(*(s16*)(p + 0x5e) + off);
-        u32 idx = (u32)(-(s32)t) >> 2 & 0x3ff8;
-        f32* tbl = (f32*)(sincosTable___5JMath + idx);
-        f32 sn = tbl[0];
-        f32 cs = tbl[1];
-        JGeometry::TVec2<f32> rot(rx * cs - ry * sn, rx * sn + ry * cs);
-        JGeometry::TVec3<f32> v(x + rot.x, y + rot.y, z);
+        s16 ang = -(s16)(*(s16*)(p + 0x5e) + off);
+        f32 c;
+        f32 s = JMASSin(ang);
+        c = JMASCos(ang);
+        JGeometry::TVec2<f32> rot(rx * c - ry * s, rx * s + ry * c);
+        f32 vx = x + rot.x;
+        f32 vy = y + rot.y;
+        JGeometry::TVec3<f32> v(vx, vy, z);
 
         if (slot[13] != 0) {
             if (del) {
