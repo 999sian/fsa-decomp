@@ -2251,25 +2251,28 @@ extern "C" u8 fn_802DA000(char*) {
 #pragma opt_lifetimes off
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
-            for (int k = 0; k < 8; k++) {
+    int i;
+    int j;
+    int k;
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 8; k++) {
                 roomArrays()->flags1048[i][j][k] = 0;
             }
         }
     }
-    for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 64; j++) {
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 64; j++) {
             roomArrays()->values2948[i][j] = 0;
         }
     }
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 128; j++) {
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 128; j++) {
             roomArrays()->flags2D48[i][j] = 0;
         }
     }
-    for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
             clearRoomState(i, j);
         }
     }
@@ -2454,111 +2457,87 @@ extern "C" void fn_802DA788(char* p) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_802DA8DC(char* const p) {
+extern "C" void fn_802DA8DC(char* p) {
     JGeometry::TVec3<f32> camera;
-    f32 points[3];
-    int k,j,i;
-    *(s32*)(p+0x14)=*(s32*)(p+0x24);
-    *(s32*)(p+0x18)=*(s32*)(p+0x28);
+    *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
+    *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
     fn_801F7E88(fn_801F856C());
     fn_802DEE2C();
-    for(i=0;i<10;i++) for(j=0;j<10;j++) for(k=0;k<8;k++) roomArrays()->flags1048[i][j][k]=0;
-    for(i=0;i<8;i++) for(j=0;j<64;j++) roomArrays()->values2948[i][j]=0;
-    for(i=0;i<4;i++) for(j=0;j<128;j++) roomArrays()->flags2D48[i][j]=0;
-    for(i=0;i<10;i++) for(j=0;j<10;j++){
-      for(k=0;k<32;k+=4){roomArrays()->flags3548[i][j][k+0]=0;roomArrays()->flags6768[i][j][k+0]=0;roomArrays()->flags3548[i][j][k+1]=0;roomArrays()->flags6768[i][j][k+1]=0;roomArrays()->flags3548[i][j][k+2]=0;roomArrays()->flags6768[i][j][k+2]=0;roomArrays()->flags3548[i][j][k+3]=0;roomArrays()->flags6768[i][j][k+3]=0;}
-      for(k=0;k<256;k++) roomArrays()->values9968[i][j][k]=0;
+    clearStageFlags();
+    clearStageOwners();
+    ((u8*)roomArrays())[0x171] = 1;
+    *(s32*)((char*)roomArrays() + 0x174) = 0;
+    for (int i = 0; i < 16; i++) {
+        clearRoomTileState((RoomArrays*)p, i);
     }
-    for(i=0;i<8;i++){
-      roomArrays()->keys13068[i]=0;
-      roomArrays()->positions13088[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners130C8[i]=-1;
-    }
-    for(i=0;i<8;i++){
-      roomArrays()->positions130E8[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners13128[i]=-1;
-      roomArrays()->positions13148[i].set(lbl_8054111C,lbl_8054111C);
-      roomArrays()->owners13188[i]=-1;
-    }
-
-    ((u8*)roomArrays())[0x171]=1;
-    *(s32*)((char*)roomArrays()+0x174)=0;
-    for(i=0;i<16;i+=8){((RoomArrays*)p)->flags131B8[i+0]=0;*((u8*)p+(i+0+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+1]=0;*((u8*)p+(i+1+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+2]=0;*((u8*)p+(i+2+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+3]=0;*((u8*)p+(i+3+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+4]=0;*((u8*)p+(i+4+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+5]=0;*((u8*)p+(i+5+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+6]=0;*((u8*)p+(i+6+0x131DF))=0;((RoomArrays*)p)->flags131B8[i+7]=0;*((u8*)p+(i+7+0x131DF))=0;}
-    ((u8*)roomArrays())[0x131DE]=0;
-        *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-        u8 v;
-        if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
-        } else {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
-        }
-        u32 t = v == 1;
-        if (t == 1) {
-            u8 v2;
-            if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+    ((u8*)roomArrays())[0x131DE] = 0;
+    ((u8*)roomArrays())[0x131EF] = 0;
+    u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
+    u8 ok = (flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
+    if (ok == 1) {
+        if ((flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
+            ((u8*)roomArrays())[0x131F0] = 0;
+        } else if (flag != 0) {
+            if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
+                ((u8*)roomArrays())[0x131F0] = 1;
             } else {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
-            }
-            if (v2 != 1) {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-            } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
-                } else {
-                    *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-                }
-            } else {
-                *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
+                ((u8*)roomArrays())[0x131F0] = 0;
             }
         } else {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
+            ((u8*)roomArrays())[0x131F0] = 1;
         }
-
-    ((u8*)roomArrays())[0x131F1]=0;
-    ((u8*)roomArrays())[0x131F2]=0;
-    ((u8*)roomArrays())[0x131F3]=0;
-    roomArrays()->flags178[*(s32*)(p+0x18)][*(s32*)(p+0x14)] &= 0xFFFF0000;
-    for(i=0;i<16;i++) roomArrays()->counters308[i]=0;
-    { u32 b=0; for(u32 w=0;w<32;w++,b++){*(u8*)((char*)roomArrays()+b+0x328)=0xFF;roomArrays()->flags12F68[w]=0;} }
-    for(i=0;i<8;i++){
-      roomArrays()->counts6748[i]=0;
-      for(j=0;j<64;j++)roomArrays()->values2948[i][j]=0;
+    } else {
+        ((u8*)roomArrays())[0x131F0] = 0;
     }
-    fn_8038D454();fn_802D8D50(p,0);
-    fn_801F856C();fn_801F7B18();
-    fn_801F6204(fn_801F856C(),0);
+    ((u8*)roomArrays())[0x131F1] = 0;
+    ((u8*)roomArrays())[0x131F2] = 0;
+    ((u8*)roomArrays())[0x131F3] = 0;
+    roomArrays()->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
+    clearRoomHistory();
+    fn_8038D454();
+    fn_802D8D50(p, 0);
+    fn_801F856C();
+    fn_801F7B18();
+    fn_801F6204(fn_801F856C(), 0);
     fn_80308D0C();
-    if(*(u8*)(lbl_8053AAF8+0x7F)==1) *(s32*)(p+0xC4)=36000;
-    else *(s32*)(p+0xC4)=0x2A30;
-    fn_8013C8CC(fn_8013C824());
-    ((u8*)roomArrays())[0x131DE]=0;
-    fn_8023F78C();fn_8023F728();
-    fn_8043D834(lbl_8053AED0);
-    for(i=0;i<4;i++){
-      points[0]=lbl_8046E148[i*3];points[1]=lbl_8046E148[i*3+1];points[2]=lbl_8046E148[i*3+2];
-      points[0]+=*(f32*)(p+0xCC);points[1]+=*(f32*)(p+0xD0);
-      fn_8023F1D4(i,points,2,0,0);
+    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
+        *(s32*)(p + 0xC4) = 36000;
+    } else {
+        *(s32*)(p + 0xC4) = 0x2A30;
     }
-    fn_8022BD70();fn_8037AE30(lbl_8053AD70);fn_802D8328(p,0,0);
-    char* m=*(char**)(lbl_8053AB10+0x24);
-    *(f32*)(m+0x154)=*(f32*)(p+0xCC);*(f32*)(m+0x158)=*(f32*)(p+0xD0);
-    *(f32*)(m+0x15C)=*(f32*)(p+0xD4);*(f32*)(m+0x160)=*(f32*)(p+0xD8);
-    camera.set(*(f32*)(p+0xCC),*(f32*)(p+0xD0),lbl_8054111C);
-    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10+0x20)+0x2368)=camera;
-    if(*(u8*)(lbl_8053AAF8+0x7F)==1) *(s32*)(p+0xC4)=36000;
-    else *(s32*)(p+0xC4)=0x2A30;
-
+    fn_8013C8CC(fn_8013C824());
+    ((u8*)roomArrays())[0x131DE] = 0;
     fn_8023F78C();
-    f32* src=(f32*)fn_8023E724(0);
-    char* c=*(char**)(lbl_8053AB10+0x24);
-    if(*(u8*)(c+0x840)==0){
-      *(u8*)(c+0x840)=1;
-      *(f32*)(c+0x844)=*(f32*)(c+0x84C)=src[0];
-      *(f32*)(c+0x848)=*(f32*)(c+0x850)=src[1];
-      *(f32*)(c+0x854)=lbl_80541158;
-      *(f32*)(c+0x1D4)=lbl_8054115C;
-      *(f32*)(c+0x1D8)=lbl_8054115C;
+    fn_8023F728();
+    fn_8043D834(lbl_8053AED0);
+    placeRoomPlayers(p);
+    fn_8022BD70();
+    fn_8037AE30(lbl_8053AD70);
+    fn_802D8328(p, 0, 0);
+    {
+        char* a = *(char**)(lbl_8053AB10 + 0x24);
+        *(f32*)(a + 0x154) = *(f32*)(p + 0xCC);
+        *(f32*)(a + 0x158) = *(f32*)(p + 0xD0);
+        *(f32*)(a + 0x15C) = *(f32*)(p + 0xD4);
+        *(f32*)(a + 0x160) = *(f32*)(p + 0xD8);
+    }
+    camera.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
+    JGeometry::setTVec3f(&camera.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
+        *(s32*)(p + 0xC4) = 36000;
+    } else {
+        *(s32*)(p + 0xC4) = 0x2A30;
+    }
+    fn_8023F78C();
+    f32* pos = (f32*)fn_8023E724(0);
+    u8* a = *(u8**)(lbl_8053AB10 + 0x24);
+    if (a[0x840] == 0) {
+        a[0x840] = 1;
+        *(f32*)(a + 0x844) = *(f32*)(a + 0x84C) = pos[0];
+        *(f32*)(a + 0x848) = *(f32*)(a + 0x850) = pos[1];
+        *(f32*)(a + 0x854) = lbl_80541158;
+        *(f32*)(a + 0x1D4) = lbl_8054115C;
+        *(f32*)(a + 0x1D8) = lbl_8054115C;
     }
 }
 #pragma opt_common_subs reset
