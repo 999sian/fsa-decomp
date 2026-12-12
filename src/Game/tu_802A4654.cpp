@@ -346,7 +346,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         u8 count = 0;
         pos.z = this_->mPos.z;
         if (lbl_8053AAF8[0x7e] == 1) {
-            u8 num = fn_80138A30(lbl_8053AAF8);
+            num = fn_80138A30(lbl_8053AAF8);
             u8 found[4];
             s32 k;
             for (i = 0; i < 4; i++) {
