@@ -427,22 +427,22 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
         if (*(s32*)(this_ + 0xc21c) > 0) {
             f32 loX; f32 x;
             x = src[0]; loX = *(f32*)(this_ + 0x2368);
-            if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
+            if (x >= loX && x < loX + (f32)*(s32*)(this_ + 0x2380) * 8.0f) {
                 f32 loY; f32 y;
                 y = src[1]; loY = *(f32*)(this_ + 0x236c);
-                if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
+                if (y >= loY && y < loY + (f32)*(s32*)(this_ + 0x2384) * 8.0f) {
                     int ix; int iy;
                     f32 dy; f32 dx;
                     dx = x - loX;
                     dy = y - loY;
-                    ix = (s32)(0.125f * dx);
-                    iy = (s32)(0.125f * dy);
-                    dx = 0.125f * (dx - 8.0f * (f32)ix);
-                    dy = 0.125f * (dy - 8.0f * (f32)iy);
+                    ix = (s32)(dx * 0.125f);
+                    iy = (s32)(dy * 0.125f);
+                    f32 fx = (dx - (f32)ix * 8.0f) * 0.125f;
+                    f32 fy = (dy - (f32)iy * 8.0f) * 0.125f;
                     u8* table = this_;
                     table += *(s32*)(this_ + 0x2388) * 4;
                     u8* cell = (u8*)&(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                    height += (1.0f - dy) * (*(f32*)(cell + 8) * (1.0f - dx) + *(f32*)(cell + 0x14) * dx) + dy * ((1.0f - dx) * *(f32*)(cell + 0x314) + dx * *(f32*)(cell + 0x320));
+                    height += (1.0f - fy) * (*(f32*)(cell + 8) * (1.0f - fx) + *(f32*)(cell + 0x14) * fx) + fy * ((1.0f - fx) * *(f32*)(cell + 0x314) + fx * *(f32*)(cell + 0x320));
                 }
             }
         }
@@ -524,10 +524,10 @@ extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
     if (*(s32*)(this_ + 0xc21c) > 0) {
         f32 loX; f32 x;
         x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < loX + lbl_80541510 * (f32)*(s32*)(this_ + 0x2380)) {
+        if (x >= loX && x < loX + 8.0f * (f32)*(s32*)(this_ + 0x2380)) {
             f32 loY; f32 y;
             y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < loY + lbl_80541510 * (f32)*(s32*)(this_ + 0x2384)) {
+            if (y >= loY && y < loY + 8.0f * (f32)*(s32*)(this_ + 0x2384)) {
                 f32 dx = x - loX;
                 f32 dy = y - loY;
                 int ix; int iy;
