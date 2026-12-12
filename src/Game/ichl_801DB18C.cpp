@@ -372,24 +372,9 @@ static inline void ichlSub(IchlV2& out, const IchlV2& a, const IchlV2& b) {
 }
 
 #pragma opt_propagation off
-static inline bool ichlFar(IchlV2& out, f32 tx, f32 ty, const IchlV2& pos) {
-    f32 limit;
-    f32 oldy;
-    f32 oldx;
-    oldy = pos.y;
-    oldx = pos.x;
-    out.x = tx - oldx;
-    out.y = ty - oldy;
-    limit = JGeometry::TUtilf::epsilon();
-    return !(out.squared() <= limit);
-}
-static inline void ichlDelta(IchlV2& out, f32 tx, f32 ty, const IchlV2& pos) {
-    f32 oldx;
-    f32 oldy;
-    oldx = pos.x;
-    oldy = pos.y;
-    out.x = tx - oldx;
-    out.y = ty - oldy;
+static inline f32 ichlSquared(const IchlV2& v) {
+    f32 yy = v.y * v.y;
+    return v.x * v.x + yy;
 }
 extern "C" void fn_801DB6C8(char* p) {
     f32 tx;
