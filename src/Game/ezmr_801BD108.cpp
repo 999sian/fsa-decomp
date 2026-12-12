@@ -49,15 +49,29 @@ static inline s16 ezmrGetSpeed(u8* this_) {
 }
 
 extern "C" void fn_801BD198(u8* this_) {
+    struct L {
+        static inline s16 speed(u8* t) {
+            s16 v = *(s16*)(t + 0x2f8);
+            s32 sw = *(s32*)(t + 0x2f0);
+            if (sw != 0) {
+                if (fn_802D800C(fn_802D6A9C(), sw)) {
+                    v = -v;
+                }
+            }
+            return v;
+        }
+    };
     *(s16*)(this_ + 0x2fa) += ezmrGetSpeed(this_);
-    if (ezmrGetSpeed(this_) < 0) {
+    if (L::speed(this_) < 0) {
         *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) - 0x4000;
     } else {
         *(s16*)(this_ + 0x2fc) = *(s16*)(this_ + 0x2fa) + 0x4000;
     }
-    f32 dx = JMASSin(*(s16*)(this_ + 0x2fa)) * lbl_8053EC70;
-    f32 dy = JMASCos(*(s16*)(this_ + 0x2fa)) * lbl_8053EC70;
+    s16 ang = *(s16*)(this_ + 0x2fa);
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
+    f32 dx = JMath::sincosTable_.sinShort(ang);
+    dx *= lbl_8053EC70;
+    f32 dy = JMath::sincosTable_.cosShort(ang) * lbl_8053EC70;
     pos.x += (f32)*(s32*)(this_ + 0x2f4) * dx;
     pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
     u8* p = this_;
@@ -89,11 +103,22 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 par
 extern const f32 lbl_8053EC80;
 extern const f32 lbl_8053EC84;
 
-static inline s32 ezmrCreate(s32 room, void* pos, u32 flag) {
-    return Actor_CreateByID(fn_801F856C(), 0x46424f42, room, pos, flag, -1, -1);
-}
+struct EzmrActor {
+    u8 pad00[0x4];
+    s32 mRoom; // 0x04
+    u8 pad08[0x4];
+    JGeometry::TVec3<f32> mPos; // 0x0c
+    u8 pad18[0x2a8 - 0x18];
+    s32 mNumBalls;    // 0x2a8
+    s32 mBallIds[16]; // 0x2ac
+    u8 mKeepBalls;    // 0x2ec
+    s32 mSwitch;      // 0x2f0
+    s32 mGap;         // 0x2f4
+    s16 mSpeed;       // 0x2f8
+    s16 mAngle;       // 0x2fa
+    s16 mBallAngle;   // 0x2fc
+};
 
-#pragma opt_propagation off
 extern "C" void fn_801BD348(u8* this_) {
     s32 sw;
     s16 v;
