@@ -378,16 +378,6 @@ static inline f32 tuRandF() {
     return *(f32*)&bits - lbl_805423A8;
 }
 
-static inline void tuSetVec(Vec* v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static inline u32 tuSpawnParam(u8* __restrict self) {
-    return *(u32*)(self + 0x90);
-}
-
 static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     Vec pos;
     f32 ry = tuRandF();
