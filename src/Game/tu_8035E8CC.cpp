@@ -140,17 +140,19 @@ static const u16 lbl_80472820[] = {
     0x38a, 0x38b, 0x38c, 0x38d, 0x38e, 0x38f, 0x390, 0x391, 0x392,
     0x393, 0x394, 0x395, 0x2c,  0x2d,  0x2e,  0x2f,  0x30,
 };
+static inline void spawnEffects(char* p, const JGeometry::TVec3<f32>& pos) {
+    for (int i = 0; i < 0x11; i++) {
+        s32 id = lbl_80472820[i];
+        fn_8013CC50(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
+    }
+}
 extern "C" void state1__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
-        s32 i;
-        f32 pos[3];
-        pos[0] = lbl_805429C0;
-        pos[1] = lbl_805429C4;
-        pos[2] = lbl_805429BC;
-        for (i = 0; i < 0x11; i++) {
-            s32 id = lbl_80472820[i];
-            fn_8013CC50(*(void**)(p + 4), pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
+        JGeometry::TVec3<f32> pos(lbl_805429C0, lbl_805429C4, lbl_805429BC);
+        for (u32 i = 0; (s32)i < 0x11; i++) {
+            s32 id = *(const u16*)((const u8*)lbl_80472820 + i * 2);
+            fn_8013CC50(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
         }
         fn_801F0E34(this_, 0x30087, 0);
         *(s32*)(p + 0x234) = 0x14;
