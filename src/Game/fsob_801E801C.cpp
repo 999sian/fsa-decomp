@@ -433,15 +433,16 @@ static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry
     }
 }
 
-static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& outX, f32& outY) {
+static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    f32 x, y;
     switch (step) {
     case 0:
-        outX = path->points[seg].x;
-        outY = path->points[seg].y;
+        x = path->points[seg].x;
+        y = path->points[seg].y;
         break;
     case 16:
-        outX = path->points[seg + 1].x;
-        outY = path->points[seg + 1].y;
+        x = path->points[seg + 1].x;
+        y = path->points[seg + 1].y;
         break;
     default: {
         JGeometry::TVec2<f32> p0, p1, p2, p3;
@@ -450,20 +451,21 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& out
         } else {
             p0.set(path->points[seg - 1]);
         }
-        s32 last = path->pad2ac[1] - 2;
-        p2.set(path->points[seg + 1]);
+        u8 count = path->pad2ac[1];
         p1.set(path->points[seg]);
-        if (seg == last) {
+        p2.set(path->points[seg + 1]);
+        if (seg == count - 2) {
             p3.set(path->points[seg + 1]);
         } else {
             p3.set(path->points[seg + 2]);
         }
         f32 t = 0.0625f * (f32)step;
-        outY = fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t);
-        outX = fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t);
+        y = fn_801CD6D8(p0.y, p1.y, p2.y, p3.y, t);
+        x = fn_801CD6D8(p0.x, p1.x, p2.x, p3.x, t);
         break;
     }
     }
+    out->set(x, y);
 }
 
 #pragma gen_fsel on
