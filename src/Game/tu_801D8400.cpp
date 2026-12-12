@@ -886,6 +886,10 @@ extern const f32 lbl_8053F208;
 extern const f32 lbl_8053F20C;
 extern const f32 lbl_8053F220;
 
+static inline char* t84GetActor(s32 id) {
+    return fn_801F666C(fn_801F856C(), id);
+}
+
 static inline s32 t84CreateBomb(char* p, JGeometry::TVec3<f32>* pos) {
     s32 id = Actor_CreateByID(fn_801F856C(), 0x424f4942, *(s32*)(p + 4), pos, 0, -1, -1);
     return id;
