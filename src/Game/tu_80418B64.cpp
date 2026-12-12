@@ -70,6 +70,21 @@ extern const u64 lbl_8048D320[];
 extern f32 lbl_80543A0C;
 extern f32 lbl_80543A00;
 
+// This TU's .rodata (0x8048D320): J2D pane tags. The code only matches when the tables are separate
+// arrays of this file, which the compiler pools behind one base.
+// TODO: every table initialised with a lone 1 is a PLACEHOLDER whose contents still have to be copied
+// from the original.
+extern const u8 hudTagsHead8041[0x338] = {1};     // 0x000 PLACEHOLDER (texture names, heart and icon tags)
+// Digits of the single player counter: the picture and its shadow.
+extern const u64 hudCounterTagsA8041[5] = {       // 0x338: Ph1ps01...
+    0x0050683170733031ULL, 0x0050683170733032ULL, 0x0050683170733033ULL, 0x0050683170733034ULL, 0x0050683170733035ULL,
+};
+extern const u64 hudCounterTagsB8041[5] = {       // 0x360: Ph1psk01...
+    0x50683170736b3031ULL, 0x50683170736b3032ULL, 0x50683170736b3033ULL, 0x50683170736b3034ULL, 0x50683170736b3035ULL,
+};
+extern const u8 hudTagsTail8041[0xab0] = {1};     // 0x388 PLACEHOLDER
+extern const char hudMinusName8041[20] = "kk_rupyNumMinus.bti"; // 0xe38
+
 static inline void HudIncreaseFade8041(f32* value, const f32 step) { *value += step; }
 
 static inline u8 HudPlayerActive8041(s32 index) {
@@ -1019,80 +1034,75 @@ extern "C" void fn_8041C67C(u8* this_) {
     u8* self = this_;
     base = (const u8*)lbl_8048D320;
 
-	HudHidePane8041(self, 0x004E646174613133ULL);
-	HudHidePane8041(self, 0x506870316E693032ULL);
-	HudHidePane8041(self, 0x5068317069696233ULL);
-	HudHidePane8041(self, 0x004E646174613136ULL);
-	HudHidePane8041(self, 0x004E646174613032ULL);
-	p20 = (const u64*)(base + 0xae0);
-	p29 = p20;
-	p28 = (const u64*)(base + 0xb20);
-	p27 = (const u64*)(base + 0xb40);
-	p26 = (const u64*)(base + 0xb60);
-	p25 = (const u64*)(base + 0xb80);
-	p24 = (const u64*)(base + 0xbc0);
-	p23 = (const u64*)(base + 0xbe0);
-	p22 = (const u64*)(base + 0xc00);
-	p21 = (const u64*)(base + 0x9d8);
+    HudHidePane8041(self, 0x004E646174613133ULL);
+    HudHidePane8041(self, 0x506870316E693032ULL);
+    HudHidePane8041(self, 0x5068317069696233ULL);
+    HudHidePane8041(self, 0x004E646174613136ULL);
+    HudHidePane8041(self, 0x004E646174613032ULL);
+    p20 = (const u64*)(base + 0xae0);
+    p29 = p20;
+    p28 = (const u64*)(base + 0xb20);
+    p27 = (const u64*)(base + 0xb40);
+    p26 = (const u64*)(base + 0xb60);
+    p25 = (const u64*)(base + 0xb80);
+    p24 = (const u64*)(base + 0xbc0);
+    p23 = (const u64*)(base + 0xbe0);
+    p22 = (const u64*)(base + 0xc00);
+    p21 = (const u64*)(base + 0x9d8);
     state = lbl_8050EC80;
 
-	for (s32 i = 0; i < 4; i++) {
-		if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-			((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
-			((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->show();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->show();
-			if (lbl_8050EC80[*(u32*)(state + 0x10) * 0xc8 + 0x88]) {
-				((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->show();
-			} else {
-				((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
-			}
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->show();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[0]))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[1]))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[2]))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[3]))->hide();
-		} else {
-			((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
-			((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
-			((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->hide();
-		}
-		p29++;
-		p28++;
-		p27++;
-		p26++;
-		p25++;
-		p24++;
-		p23++;
-		p22++;
-		p21 += 4;
-	}
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->show();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->show();
+            if (lbl_8050EC80[*(u32*)(state + 0x10) * 0xc8 + 0x88]) {
+                ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->show();
+            } else {
+                ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
+            }
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->show();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[0]))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[1]))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[2]))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[3]))->hide();
+        } else {
+            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
+            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->hide();
+        }
+        p29++;
+        p28++;
+        p27++;
+        p26++;
+        p25++;
+        p24++;
+        p23++;
+        p22++;
+        p21 += 4;
+    }
 
-	const u64* q22 = (const u64*)(base + 0xb00);
-	s32 digit = 0;
-    do {
+    for (s32 i = 0; i < 4; i++) {
         u32 texture = fn_804030C4(0x54494d47, (u32)lbl_804B13C4[0]);
         ((J2DPicture*)(*(SubObj**)(self + 0x18))->w13(*p20))->changeTexture((const ResTIMG*)texture, 0);
-        ((J2DPicture*)(*(SubObj**)(self + 0x18))->w13(*q22))->changeTexture((const ResTIMG*)texture, 0);
+        ((J2DPicture*)(*(SubObj**)(self + 0x18))->w13(((const u64*)(base + 0xb00))[i]))->changeTexture((const ResTIMG*)texture, 0);
         p20++;
-        q22++;
-    } while (++digit < 4);
+    }
 
-	for (s32 i = 0; i < 4; i++) {
-		if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-			fn_80419C38(self, i, 1);
-		}
-	}
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+            fn_80419C38(self, i, 1);
+        }
+    }
 }
-#pragma opt_common_subs on
-#pragma opt_strength_reduction on
 extern "C" void fn_8041CC04(u8* this_) {
     u8* self = this_;
     const u64* base = lbl_8048D320;
