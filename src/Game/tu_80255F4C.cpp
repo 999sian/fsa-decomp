@@ -235,14 +235,6 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     return hit;
 }
 
-#pragma opt_common_subs off
-#pragma opt_propagation off
-static inline f32 lengthXY(const JGeometry::TVec3<f32>& v) {
-    f32 xx = v.x * v.x;
-    f32 yy = v.y * v.y;
-    return JGeometry::TUtilf::sqrt(xx + yy);
-}
-
 extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
     u8* p = (u8*)a;
     s32 i;
