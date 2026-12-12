@@ -130,6 +130,22 @@ static inline void getSlotNeighbours(char* this_, u8* prev, u8* next) {
     if(next) *next=b;
 }
 
+static inline bool isRailSlotInRoom(char* this_, u8 slot) {
+    s32 room = *(s32*)(this_ + 0x4);
+    return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot);
+}
+
+static inline u8 checkAbove(char* this_) {
+    JGeometry::TVec3<f32> pos;
+    f32 y = *(f32*)(this_ + 0x10) - lbl_8053EED4;
+    s32 room = *(s32*)(this_ + 0x4);
+    f32 z = *(f32*)(this_ + 0x14);
+    pos.x = *(f32*)(this_ + 0xc);
+    pos.y = y;
+    pos.z = z;
+    return fn_8029E248(lbl_8053AC98, &pos, room);
+}
+
 // Turns sideways towards a rail slot in this room, or to a random side when it's elsewhere.
 static inline void faceRailSlot(char* this_, const u8& slot) {
     s32 room = *(s32*)(this_ + 0x4);
@@ -152,15 +168,11 @@ static inline void faceRailSlot(char* this_, const u8& slot) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_801C7370(char* this_, u8 param_2) {
+    s32 room;
     JMARandFast* rnd;
     u8 c9;
     u8 c8;
-    u8 a;
-    u8 b;
-    u8 c;
     BOOL r28;
-    u8* s;
-    s32 room;
     s32 d;
     s16 s14;
     s16 s15;
@@ -222,8 +234,7 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
             fn_801C3B7C(this_, 0x12);
             return;
         }
-        const JGeometry::TVec3<f32>& v40 = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-        if (fn_801CCB1C((void*)&v40, *(s32*)(this_ + 0x4))) {
+        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff).x, *(s32*)(this_ + 0x4))) {
             fn_801C8B50(this_);
             if (!fn_801D0DD4(this_)) {
                 return;
@@ -236,41 +247,10 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
                 return;
             }
             getSlotNeighbours(this_, &c8, &c9);
-            s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-            if (s[1] != 0) {
-                room = *(s32*)(this_ + 0x4);
-                if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), c8)) {
-                    const JGeometry::TVec3<f32>& v1c = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), c8);
-                    if (*(f32*)(this_ + 0xc) < v1c.x) {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
-                    } else {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
-                    }
-                } else {
-                    rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-                    if (rnd->get_ufloat_1() < lbl_8053EED8) {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
-                    } else {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
-                    }
-                }
+            if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
+                faceRailSlot(this_, c8);
             } else {
-                room = *(s32*)(this_ + 0x4);
-                if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), c9)) {
-                    const JGeometry::TVec3<f32>& v28 = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), c9);
-                    if (*(f32*)(this_ + 0xc) < v28.x) {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
-                    } else {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
-                    }
-                } else {
-                    rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-                    if (rnd->get_ufloat_1() < lbl_8053EED8) {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
-                    } else {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
-                    }
-                }
+                faceRailSlot(this_, c9);
             }
             fn_801C3B7C(this_, 0x1c);
             return;
