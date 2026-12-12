@@ -165,6 +165,14 @@ struct SayaRandom {
         out.s = (seed >> 9) | 0x3f800000;
         return out.f - 1.0f;
     }
+    f32 get_range(f32 base, f32 width) {
+        union { f32 f; u32 s; } out;
+        seed = seed * 0x19660d + 0x3c6ef35f;
+        out.s = (seed >> 9) | 0x3f800000;
+        f32 r = out.f;
+        r -= 1.0f;
+        return base + (1.0f - width * r);
+    }
     f32 get_sfloat_1() {
         return 1.0f - 2.0f * get_ufloat_1();
     }
@@ -227,8 +235,8 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
         case 2: case 5: result=0xff; break;
         case 1:
             if (*(f32*)((u8*)this_+0x14)==lbl_8053E5D4) {
-                *(JGeometry::TVec3<f32>*)((u8*)this_+0x3c)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0x3c),*(f32*)((u8*)this_+0x40),4.0f + (1.0f - 2.0f * ((JMARandFast*)&lbl_8053AAF8->rnd)->get_ufloat_1()));
-                *(JGeometry::TVec3<f32>*)((u8*)this_+0xc)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0xc),*(f32*)((u8*)this_+0x10),*(f32*)((u8*)this_+0x14)+*(f32*)((u8*)this_+0x44));
+                Saya_setZ((JGeometry::TVec3<f32>*)((u8*)this_+0x3c), 4.0f + (1.0f - 2.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
+                Saya_setZ((JGeometry::TVec3<f32>*)((u8*)this_+0xc), *(f32*)((u8*)this_+0x14)+*(f32*)((u8*)this_+0x44));
             }
             *(s32*)((u8*)this_+0xd8)=0;
             *(s32*)((u8*)this_+0xdc)=0;
