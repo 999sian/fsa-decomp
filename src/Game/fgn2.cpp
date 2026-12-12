@@ -1259,6 +1259,7 @@ struct Fgn2Color {
     /* 0x2A0 */ f32 colorTo[3];
 };
 #pragma opt_propagation on
+#pragma opt_strength_reduction off
 extern "C" void fn_8018A070(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
     *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 0xf;
