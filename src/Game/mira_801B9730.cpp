@@ -224,7 +224,7 @@ static inline s32 mira_turnAnim(s32 dir, s32 cur) {
     return anim;
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_801B9DD4(char* p, s32 state) {
     *(u32*)(p + 0x230) &= ~0x8000;
     switch (state) {
