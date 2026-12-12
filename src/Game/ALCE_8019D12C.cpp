@@ -347,79 +347,51 @@ extern "C" void fn_8019D958(char* this_) {
 }
 
 extern "C" void fn_8019DC5C(char* this_) {
-    s32 n;
     char* actor;
-    s32 off;
-    u32* pw;
-    u8* pf;
-    f32* pp;
-    u8* flags;
-    f32* pos;
-    u32* words;
-    s32 i;
-    s32 type;
-    s32 id;
-    s32 j;
-
-    words = sWords;
-    flags = sFlags;
-    pos = (f32*)sPositions;
-    n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    pw = words;
-    pf = flags;
-    pp = pos;
-    i = 0;
-    for (off = 0; i < n; i++) {
-        actor = *(char**)((char*)fn_801F856C() + off + 8);
+    s32 room;
+    s32 n = ((AlceActorList*)fn_801F856C())->getCount();
+    for (int i = 0; i < n; i++) {
+        actor = ((AlceActorList*)fn_801F856C())->getActor(i);
         if (actor != 0 && *(s32*)(actor + 4) == *(s32*)(this_ + 4) && *(u8*)(actor + 0x1a8) == 1 && *(u8*)(actor + 0x196) == 0) {
-            *pw = *(u32*)(actor + 0x16c);
-            *pf = 1;
-            pp[0] = *(f32*)(actor + 0xc);
-            pp[1] = *(f32*)(actor + 0x10);
-            pp[2] = *(f32*)(actor + 0x14);
-            type = *(s32*)(this_ + 0x238);
-            switch (type) {
+            sWords[i] = *(u32*)(actor + 0x16c);
+            sFlags[i] = 1;
+            sPositions[i].x = *(f32*)(actor + 0xc);
+            sPositions[i].y = *(f32*)(actor + 0x10);
+            sPositions[i].z = *(f32*)(actor + 0x14);
+            switch (*(s32*)(this_ + 0x238)) {
             case 0:
-                id = *(s32*)(actor + 4);
-                fn_8013CC50(id, actor + 0xc, fn_801EE4F0(actor), 0x172, 1, 1, 0, 0, 1);
-                id = *(s32*)(actor + 4);
-                fn_8013CC50(id, actor + 0xc, fn_801EE4F0(actor), 0x173, 1, 1, 0, 0, 1);
+                room = *(s32*)(actor + 4);
+                fn_8013CC50(room, actor + 0xc, fn_801EE4F0(actor), 0x172, 1, 1, 0, 0, 1);
+                room = *(s32*)(actor + 4);
+                fn_8013CC50(room, actor + 0xc, fn_801EE4F0(actor), 0x173, 1, 1, 0, 0, 1);
                 fn_801F4694(actor);
                 detach__5ActorFv(actor);
                 break;
             case 1:
-                id = *(s32*)(actor + 4);
-                fn_8013CC50(id, actor + 0xc, fn_801EE4F0(actor), 0x35c, 1, 1, 0, 0, 1);
+                room = *(s32*)(actor + 4);
+                fn_8013CC50(room, actor + 0xc, fn_801EE4F0(actor), 0x35c, 1, 1, 0, 0, 1);
                 *(u8*)(actor + 0x11c) = 0;
                 break;
             case 2:
             case 3:
-                *pw = 4;
+                sWords[i] = 4;
                 *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x250) + 1;
                 *(s32*)(this_ + 0x254) = n;
                 break;
             }
         }
-        off += 4;
-        pw++;
-        pf++;
-        pp += 3;
     }
-    for (j = 0; j < n; j++) {
-        if (*flags == 1) {
-            type = *(s32*)(this_ + 0x238);
-            switch (type) {
+    for (int j = 0; j < n; j++) {
+        if (sFlags[j] == 1) {
+            switch (*(s32*)(this_ + 0x238)) {
             case 0:
-                fn_801F8544(fn_801F856C(), 0x52555059, *(void**)(this_ + 4), pos, 2);
+                fn_801F8544(fn_801F856C(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
                 break;
             case 1:
-                Actor_CreateByID(fn_801F856C(), 0x5a41534c, *(void**)(this_ + 4), pos, 0, *words, -1);
+                Actor_CreateByID(fn_801F856C(), 0x5a41534c, *(void**)(this_ + 4), &sPositions[j], 0, sWords[j], -1);
                 break;
             }
         }
-        flags++;
-        pos += 3;
-        words++;
     }
 }
 extern "C" void* fn_8019DEB4(char* this_, s16 freeFlag) {
