@@ -122,10 +122,14 @@ static inline u8 waveGroup(const s8 group) {
 #pragma push
 #pragma opt_common_subs off
 extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
+    u32 id;
+    u8 kind;
     JAISeMgr* mgr;
-    u32 id = soundID;
-    u8 kind = soundID.mId.mBytes.mGroupId;
+    void** h;
+    JAISoundID sid;
     mgr = *(JAISeMgr**)((u8*)lbl_8053AF80 + 0x34);
+    kind = soundID.mId.mBytes.mGroupId;
+    id = soundID;
 
     switch (id) {
     case 0x20037:
@@ -148,13 +152,12 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
         mgr->stopSoundID(JAISoundID(0x20032));
         break;
     case 0x20049:
-        if (((JAISoundHandles*)p)->getHandleSoundID(soundID) != 0) {
+        if (((JAISoundHandles*)p)->getHandleSoundID(JAISoundID(id)) != 0) {
             return NULL;
         }
         break;
     }
 
-    JAISoundID sid;
     if (waveGroup(kind) == 1) {
         for (s32 i = 0; i < *(s32*)(p + 4); i++) {
             JAISound* snd = (*(JAISound***)p)[i];
@@ -169,7 +172,7 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     }
 
     const JAISoundID& request = JAISoundID(soundID);
-    void** h = (void**)fn_80456334(p, (u32*)&request, 0);
+    h = (void**)fn_80456334(p, (u32*)&request, 0);
     if (h == NULL) {
         return NULL;
     }
