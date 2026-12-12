@@ -470,10 +470,7 @@ extern "C" void fn_801DB9CC(char* p) {
     *(s16*)(p + 0x2dc) = fn_801CD664(0x10000);
     if (*(s32*)(p + 0x16c) == -1) {
         const IchlV2& v = *(IchlV2*)(p + 0x2b4);
-        register const f32 square = v.squared();
-        register const f32 epsilon = 32.0f * FLT_EPSILON;
-        bool zero = square <= epsilon;
-        if (!zero) {
+        if (ichlIsZero(v) == false) {
             f32 rx, ry;
             if (v.x < lbl_8053F2E4) {
                 f32 yc;
@@ -533,23 +530,23 @@ extern "C" void fn_801DB9CC(char* p) {
             *(f32*)(p + 0x2cc) -= tmp.x;
             *(f32*)(p + 0x2d0) -= tmp.y;
         }
-    switch (fn_801CD664(3)) {
-    case 0:
-        *(f32*)(p + 0x2b0) = lbl_8053F314;
-        break;
-    case 1:
-        *(f32*)(p + 0x2b0) = lbl_8053F318;
-        break;
-    default:
-        *(f32*)(p + 0x2b0) = lbl_8053F31C;
-        break;
-    }
+        switch (fn_801CD664(3)) {
+        case 0:
+            *(f32*)(p + 0x2b0) = lbl_8053F314;
+            break;
+        case 1:
+            *(f32*)(p + 0x2b0) = lbl_8053F318;
+            break;
+        default:
+            *(f32*)(p + 0x2b0) = lbl_8053F31C;
+            break;
+        }
     } else {
         *(f32*)(p + 0x2b0) = lbl_8053F2E4;
     }
 }
-#pragma opt_propagation reset
-#pragma opt_lifetimes reset
+#pragma opt_propagation on
+#pragma opt_lifetimes on
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "sdk/stl/math.h"
