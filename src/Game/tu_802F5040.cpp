@@ -376,35 +376,9 @@ extern "C" void fn_802F53F4(u8* this_, s32 idx, u8* data) {
     }
 }
 
-// Height of the warp grid under src (bilinear), added to src's own z.
-static inline f32 WarpGridHeight802F(u8* this_, const f32* src) {
-    f32 z = src[2];
-    if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 loX; f32 x;
-        x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < lbl_80541510 * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            f32 loY; f32 y;
-            y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < lbl_80541510 * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                f32 dx = x - loX;
-                f32 dy = y - loY;
-                int ix; int iy;
-                ix = (s32)(0.125f * dx);
-                iy = (s32)(0.125f * dy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                Vec (*grid)[65] = *(Vec(**)[65])(table + 0x100);
-                u8* cell = (u8*)&grid[iy][ix];
-                f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
-                f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
-                z += (1.0f - fy) * (*(f32*)(cell + 8) * (1.0f - fx) + *(f32*)(cell + 0x14) * fx) + fy * ((1.0f - fx) * *(f32*)(cell + 0x314) + fx * *(f32*)(cell + 0x320));
-            }
-        }
-    }
-    return z;
-}
-
-#pragma opt_common_subs off
+#pragma push
+#pragma opt_common_subs on
+#pragma opt_propagation off
 extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos, u8** outEnt, MtxPtr mtx, u8* dst) {
     if (ent == NULL || *(s32*)(ent + 0x38) == 2) {
         if (fn_802F58A8(this_, src, mtx) != 0) {
@@ -446,38 +420,45 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
         } else {
             *outEnt = ent;
         }
-        f32 y; f32 x; x=src[0]; y=src[1]; outPos[0]=x; f32 z=src[2]; outPos[1]=y; outPos[2]=z;
-    } else {
-        if (*(s32*)(ent+0x38)==1) {
-            f32 z=src[2], height=z;
-            if (*(s32*)(this_+0xc21c)>0) {
-                f32 loX; f32 x;
-                x=src[0]; loX=*(f32*)(this_+0x2368);
-                if (x>=loX && x<lbl_80541510*(f32)*(s32*)(this_+0x2380)+loX) {
-                    f32 loY; f32 y;
-                    y=src[1];loY=*(f32*)(this_+0x236c);
-                    if (y>=loY && y<lbl_80541510*(f32)*(s32*)(this_+0x2384)+loY) {
-                        f32 dx=x-loX; f32 dy=y-loY;
-                        int iy; int ix;
-                        ix=(s32)(0.125f*dx); iy=(s32)(0.125f*dy);
-                        u8* table=this_; table+=*(s32*)(this_+0x2388)*4;
-                        Vec (*grid)[65]=*(Vec(**)[65])(table+0x100);
-                        u8* cell=(u8*)&grid[iy][ix];
-                        f32 fx=(dx-lbl_80541510*(f32)ix)*0.125f;
-                        f32 fy=(dy-lbl_80541510*(f32)iy)*0.125f;
-                        height+= (1.0f-fy)*(*(f32*)(cell+8)*(1.0f-fx)+*(f32*)(cell+0x14)*fx) + fy*((1.0f-fx)**(f32*)(cell+0x314)+fx**(f32*)(cell+0x320));
-                    }
+        f32 x=src[0]; f32 y=src[1]; outPos[0]=x; f32 z=src[2]; outPos[1]=y; outPos[2]=z;
+    } else if (*(s32*)(ent + 0x38) == 1) {
+        f32 z = src[2];
+        f32 height = z;
+        if (*(s32*)(this_ + 0xc21c) > 0) {
+            f32 loX; f32 x;
+            x = src[0]; loX = *(f32*)(this_ + 0x2368);
+            if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
+                f32 loY; f32 y;
+                y = src[1]; loY = *(f32*)(this_ + 0x236c);
+                if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
+                    int ix; int iy;
+                    f32 dy; f32 dx;
+                    dx = x - loX;
+                    dy = y - loY;
+                    ix = (s32)(0.125f * dx);
+                    iy = (s32)(0.125f * dy);
+                    dx = 0.125f * (dx - 8.0f * (f32)ix);
+                    dy = 0.125f * (dy - 8.0f * (f32)iy);
+                    u8* table = this_;
+                    table += *(s32*)(this_ + 0x2388) * 4;
+                    u8* cell = (u8*)&(*(Vec(**)[65])(table + 0x100))[iy][ix];
+                    height += (1.0f - dy) * (*(f32*)(cell + 8) * (1.0f - dx) + *(f32*)(cell + 0x14) * dx) + dy * ((1.0f - dx) * *(f32*)(cell + 0x314) + dx * *(f32*)(cell + 0x320));
                 }
             }
-            f32 y; f32 x; x=src[0]; y=src[1]; outPos[0]=x; outPos[1]=y; outPos[2]=z+height;
-            *outEnt=ent;
-        } else {
-            f32 y; f32 x; x=src[0]; y=src[1]; outPos[0]=x; f32 z=src[2];outPos[1]=y;outPos[2]=z;
-            *outEnt=ent;
         }
+        f32 x = src[0];
+        f32 y = src[1];
+        z += height;
+        outPos[0] = x;
+        outPos[1] = y;
+        outPos[2] = z;
+        *outEnt = ent;
+    } else {
+        f32 x=src[0]; f32 y=src[1]; outPos[0]=x; f32 z=src[2]; outPos[1]=y; outPos[2]=z;
+        *outEnt = ent;
     }
 }
-#pragma opt_common_subs reset
+#pragma pop
 extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx) {
     typedef JGeometry::TVec3<f32> V3;
     V3 temp, left, pos, n1, n2;
