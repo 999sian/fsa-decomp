@@ -211,11 +211,9 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                     }
                     c *= 159.0f;
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&out0);
-                    u8 alpha = (u8)c;
-                    f32 inv = 1.0f - sq;
                     ((DrawFn)fn_8015F454)(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
-                        JGeometry::TBox2f(sq * (out0.x - 20.0f), sq * (out0.y - 15.0f), sq * (20.0f + out0.x) + inv * w, sq * (15.0f + out0.y) + inv * h),
-                        JUtility::TColor(0xff, 0xff, 0xff, alpha), 0, 0, 0, 0);
+                        JGeometry::TBox2f(sq * (out0.x - 20.0f), sq * (out0.y - 15.0f), sq * (20.0f + out0.x) + (1.0f - sq) * w, sq * (15.0f + out0.y) + (1.0f - sq) * h),
+                        JUtility::TColor(0xff, 0xff, 0xff, (u8)c), 0, 0, 0, 0);
                     break;
                 }
                 case 1: {
@@ -227,26 +225,17 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                     }
                     c *= 159.0f;
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&out1);
-                    u8 alpha = (u8)c;
-                    f32 inv = 1.0f - sq;
                     ((DrawFn)fn_8015F454)(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
-                        JGeometry::TBox2f(sq * (out1.x - 20.0f), sq * (out1.y - 15.0f), sq * (20.0f + out1.x) + inv * w, sq * (15.0f + out1.y) + inv * h),
-                        JUtility::TColor(0xff, 0xff, 0xff, alpha), 0, 0, 0, 0);
+                        JGeometry::TBox2f(sq * (out1.x - 20.0f), sq * (out1.y - 15.0f), sq * (20.0f + out1.x) + (1.0f - sq) * w, sq * (15.0f + out1.y) + (1.0f - sq) * h),
+                        JUtility::TColor(0xff, 0xff, 0xff, (u8)c), 0, 0, 0, 0);
                     break;
                 }
                 case 5: {
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outA);
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outB);
-                    f32 x0 = outA.x - 80.0f;
-                    f32 y0 = outA.y - 80.0f;
-                    f32 x1 = 80.0f + outA.x;
-                    f32 y1 = 80.0f + outA.y;
                     outB.sub(outA);
-                    x0 -= 4.0f;
-                    y0 -= 4.0f;
-                    x1 += 4.0f;
-                    y1 += 4.0f;
-                    ((DrawFn)fn_8015F454)((u8*)self->maskTexture, JGeometry::TBox2f(x0, y0, x1, y1),
+                    ((DrawFn)fn_8015F454)((u8*)self->maskTexture,
+                        JGeometry::TBox2f(outA.x - 80.0f - 4.0f, outA.y - 80.0f - 4.0f, 80.0f + outA.x + 4.0f, 80.0f + outA.y + 4.0f),
                         JGeometry::TBox2f(-256.0f, -256.0f, 256.0f, 256.0f), JUtility::TColor(0xffffffff), 0, 0, 0, 0);
                     ((DrawFn)fn_8015F454)(*(u8**)((u8*)lbl_8053AB10 + 0x34),
                         JGeometry::TBox2f(outA.x - 80.0f, outA.y - 80.0f, 80.0f + outA.x, 80.0f + outA.y),
@@ -258,8 +247,10 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
             }
         }
     }
-    if (self->letterboxRate > 0.0f) {
-        drawLetterbox(self->letterboxRate);
+    f32 rate = self->letterboxRate;
+    if (rate > 0.0f) {
+        f32 sq = rate * rate;
+        drawLetterbox(sq, JUtility::TColor(0, 0, 0, (u8)(255.0f * sq)));
     }
 }
 extern "C" void fn_8016005C(u8* p) {
