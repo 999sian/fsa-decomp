@@ -3662,12 +3662,14 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     ((u8*)&rec.w10)[3] = (s32)(lbl_805438DC * *(f32*)(self + 0x400));
     if (*(void**)(self + 0x308) == 0) {
         *(void**)(self + 0x308) = fn_8013CC50(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
-        s32 colorIndex = *(s32*)(self + 0x340);
+        const u8* colors = tbl->colorTable()[0];
+        u32 color = *(s32*)(self + 0x340) * 3;
         u8* emitter = *(u8**)(self + 0x308);
-        u8 red = tbl->colorTable()[0][colorIndex * 3];
-        u8 green = tbl->colorTable()[0][colorIndex * 3 + 1];
+        u8 red = colors[color];
+        color = (u32)colors + color;
+        u8 green = ((const u8*)color)[1];
         emitter[0xbc] = red;
-        u8 blue = tbl->colorTable()[0][colorIndex * 3 + 2];
+        u8 blue = ((const u8*)color)[2];
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
     } else {
@@ -3678,7 +3680,9 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
-    s32 frame = *(s16*)(self + 0x432) % 6 + *(const s32*)((u32)tbl->styleTable() + style * 4);
+    s32 offset = style * 4;
+    const u8* styles = (const u8*)tbl->styleTable();
+    s32 frame = *(s16*)(self + 0x432) % 6 + *(const s32*)(styles + offset);
     void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)tbl + 0xa34);
     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, frame, &rec, lbl_805438BC, lbl_805438BC);
 }
@@ -3840,11 +3844,12 @@ extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
 	GXSetTevDirect(GX_TEVSTAGE3);
 
 	JGeometry::TVec3<f32> vec;
-	s32 phase = timer % 128;
 	rec.b26 = 0;
 	rec.ids[2] = 2;
-	u32 step = phase & 31;
-	u32 index = step << 6;
+	s32 phase = timer % 128;
+	s16 angle = phase << 11;
+	u16 wrapped = angle;
+	u32 index = wrapped >> 5u;
 	const std::pair<f32, f32>* table = JMath::sincosTable_.mTable;
 	vec.x = pos.x;
 	vec.y = pos.y + table[index].first;
