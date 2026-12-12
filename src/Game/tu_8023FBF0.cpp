@@ -845,19 +845,29 @@ inline s32 linkRankRef(const char* p, s32& linked, s32& n) {
     }
     return c + 1;
 }
+inline s32 linkIndex(const char* p) { return S32(p, 0x4); }
+inline s32 linkTarget(const char* p) { return S32(p, 0xd60); }
+inline s32 countLinkedBefore(s32 linked, s32 n) {
+    s32 c = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) c++;
+    }
+    return c;
+}
+inline s32 linkRankGet(const char* p) {
+    s32 linked = linkTarget(p);
+    if (linked < 0) return 0;
+    return countLinkedBefore(linked, linkIndex(p)) + 1;
+}
 inline BOOL isLinkOwnerCached(char* p) {
     s32 order;
     s32 linked;
     s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeOwnerRef(p, order, linked) == 4) {
-        if (S32(p, 0xd60) >= 0) {
-            order = fn_80234004(S32(p, 0xd60));
-        } else {
-            order = S32(p, 0x1224);
-        }
-        return order != linkRankRef(p, linked, n);
+    if (getModeOwnerCached(p) == 4) {
+        order = linkIdx(p);
+        return order != linkRankGet(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
