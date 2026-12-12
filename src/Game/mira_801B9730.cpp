@@ -224,7 +224,7 @@ static inline s32 mira_turnAnim(s32 dir, s32 cur) {
     return anim;
 }
 
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" void fn_801B9DD4(char* p, s32 state) {
     *(u32*)(p + 0x230) &= ~0x8000;
     switch (state) {
@@ -264,10 +264,11 @@ extern "C" void fn_801B9DD4(char* p, s32 state) {
         switch (dir) {
         case 0:
             switch (cur) {
+            case 2:
+                anim += 0;
+                break;
             case 3:
                 anim = 9;
-                break;
-            case 2:
                 break;
             default:
                 anim = mira_rndPick(8, 9);
