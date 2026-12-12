@@ -304,32 +304,6 @@ static inline JGeometry::TBox2f* ScrollBoundsOf(char* self) {
     return ((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
 }
 
-// Whether pos hits a rect of the list in use (two lists, 0x784 bytes each) other than h's own.
-static inline u8 HitsRoomRect(s32 room, void* pos, void* h) {
-    char* base = (char*)fn_8020D58C();
-    return fn_8020D6AC(base + 4 + *(u8*)(base + 1) * 0x784, room, pos, h, 0);
-}
-
-static inline u8 HouseLeadingHitsRect(char* self, void* pos) {
-    void* h;
-    s32 room;
-    h = *(void**)(self + 0x198);
-    room = *(s32*)(self + 4);
-    char* base = (char*)fn_8020D58C();
-    return fn_8020D6AC(base + 4 + *(u8*)(base + 1) * 0x784, room, pos, h, 0);
-}
-
-// Scroll bounds of the screen (TV or GBA) this actor's room is on.
-static inline JGeometry::TBox2f* RoomBounds(char* self) {
-    s32 room = *(s32*)(self + 4);
-    char* m = (char*)fn_802D6A9C();
-    return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
-}
-static inline JGeometry::TBox2f* RoomBoundsOf(s32 room) {
-    char* m = (char*)fn_802D6A9C();
-    return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
-}
-
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
     char* self = (char*)p;
     u8 ok = 1;
@@ -346,7 +320,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
     *(f32*)(self + 0x6c) = 44.0f;
 
     JGeometry::TBox2f area;
-    area = *((ScreenScroll*)fn_802D6A9C())->bounds(RoomOf(self));
+    area = *ScrollBoundsOf(self);
     area.i.x -= -32.0f;
     area.i.y -= -32.0f;
     area.f.x += -32.0f;
