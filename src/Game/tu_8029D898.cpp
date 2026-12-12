@@ -224,9 +224,11 @@ static inline void PutTile(u32 room, s32 tile, u16 value) {
 static inline void PutTileBlock(u32 room, s32 tile, const u16* values) {
     for (s32 i = 0; i < 4; i++) {
         s32 column = tile;
+        const u16* value = values;
         for (s32 j = 0; j < 4; j++) {
-            PutTile(room, column, values[j]);
+            PutTile(room, column, *value);
             column = NextTileColumn(column);
+            value++;
         }
         tile = NextTileRow(tile);
         values += 4;
