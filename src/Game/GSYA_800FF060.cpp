@@ -48,11 +48,6 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
 }
 
 // Time display at lbl_8053AF00: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
-static inline void gsyaSetTimeByte(s32 base, s32 slot, s32 value) {
-    s32 index = slot;
-    index += base;
-    lbl_8053AF00[index] = value;
-}
 
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
