@@ -289,10 +289,6 @@ extern "C" s32 fn_80112C94(u8* this_) {
 }
 
 #pragma opt_propagation off
-static inline s32 maidenStateTime(s32 state, const s32* delays, s32 maiden) {
-    return sStateTimes[state] + delays[maiden];
-}
-
 extern "C" void fn_80112C9C(u8* this_) {
     extern s32* fn_8011921C(void);
 
