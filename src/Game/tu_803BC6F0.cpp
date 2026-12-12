@@ -590,6 +590,49 @@ static inline void setCopDelColors(u8* p) {
     ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x5064656c623032ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
 }
 
+// File-select menu, as far as its slot colors go: one white/black pair per group of panes.
+struct FileMenuColors {
+    u8 pad0[8];
+    J2DPane* screen;           // 0x8
+    u8 padC[0xe8 - 0xc];
+    JUtility::TColor white[5]; // 0xe8
+    JUtility::TColor black[5]; // 0xfc
+
+    void setPic(u64 name, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(name))->setBlackWhite(b, w);
+    }
+    void setTitleColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(sTitle01[idx]))->setBlackWhite(b, w);
+    }
+    void setTitleFrameColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(sTitleFrame01[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleFrame02[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleFrame03[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleFrame04[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleFrame05[idx]))->setBlackWhite(JUtility::TColor(b.r, b.g, b.b, 255), w);
+    }
+    void setTitleBackColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(sTitleBack01[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleBack02[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleBack03[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleBack04[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sTitleBack05[idx]))->setBlackWhite(b, w);
+    }
+    void setFileFrameColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(sFileFrame01[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileFrame02[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileFrame03[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileFrame04[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileFrame05[idx]))->setBlackWhite(JUtility::TColor(b.r, b.g, b.b, 255), w);
+    }
+    void setFileBackColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
+        ((J2DPicture*)screen->search(sFileBack01[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileBack02[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileBack03[idx]))->setBlackWhite(b, w);
+        ((J2DPicture*)screen->search(sFileBack04[idx]))->setBlackWhite(b, w);
+    }
+};
+
 #pragma opt_common_subs off
 extern "C" void fn_803BD5E0(u8* p, u32 idx) {
     const Tu803BKeyTbl* t = (const Tu803BKeyTbl*)lbl_804765D0;
