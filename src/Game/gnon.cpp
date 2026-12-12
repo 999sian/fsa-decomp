@@ -109,6 +109,89 @@ extern const f32 lbl_8053E2E0,lbl_8053E2E4,lbl_8053E2E8;
 extern u8 lbl_8053AB90,lbl_8053AB91;
 extern const f32 lbl_8053E29C,lbl_8053E2A0,lbl_8053E2A4,lbl_8053E2A8,lbl_8053E2AC,lbl_8053E2B0,lbl_8053E2B4,lbl_8053E2B8,lbl_8053E2BC,lbl_8053E2C0,lbl_8053E2C4,lbl_8053E2C8,lbl_8053E2CC,lbl_8053E2D0,lbl_8053E2D4;
 
+// Two animation tracks, indexed by the animation state (+0x28c). A 0xff frame ends a sequence.
+static s16 sFrameBase[16] = {48, 0, 5, 5, 5, 12, 16, 16, 16, 30, 30, 30, 41, 53, 53, 53};
+
+static u8 sFrames1_0[] = {0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 0xff};
+static u8 sDelays1_0[] = {8, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0xff};
+static u8 sFrames1_1[] = {0, 1, 0, 2, 3, 4, 2, 0xff};
+static u8 sDelays1_1[] = {9, 9, 9, 9, 9, 9, 9, 0xff};
+static u8 sFrames1_2[] = {0, 1, 2, 0xff};
+static u8 sFrames1_3[] = {3, 4, 5, 0xff};
+static u8 sFrames1_4[] = {3, 2, 1, 6, 0, 0xff};
+static u8 sDelays1_2[] = {6, 4, 4, 0xff};
+static u8 sDelays1_3[] = {6, 6, 6, 0xff};
+static u8 sDelays1_4[] = {7, 10, 8, 6, 40, 0xff};
+static u8 sFrames1_5[] = {0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0xff};
+static u8 sDelays1_5[] = {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0xff};
+static u8 sFrames1_6[] = {0, 1, 2, 4, 6, 7, 8, 0xff};
+static u8 sDelays1_6[] = {8, 11, 15, 6, 6, 6, 6, 0xff};
+static u8 sFrames1_7[] = {0, 1, 2, 3, 4, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 4, 11, 12, 13, 0xff};
+static u8 sDelays1_7[] = {8, 11, 7, 8, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 8, 8, 9, 40, 0xff};
+static u8 sFrames1_8[] = {5, 9, 10, 6, 4, 11, 12, 13, 0xff};
+static u8 sDelays1_8[] = {6, 6, 6, 6, 8, 8, 9, 9, 0xff};
+static u8 sFrames1_9[] = {0, 1, 2, 0xff};
+static u8 sFrames1_10[] = {3, 4, 3, 5, 0xff};
+static u8 sFrames1_11[] = {6, 7, 8, 9, 10, 0xff};
+static u8 sDelays1_9[] = {7, 11, 13, 0xff};
+static u8 sDelays1_10[] = {9, 9, 9, 9, 0xff};
+static u8 sDelays1_11[] = {6, 9, 11, 9, 40, 0xff};
+static u8 sFrames1_12[] = {0, 1, 2, 3, 1, 2, 3, 1, 2, 3, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 0xff};
+static u8 sDelays1_12[] = {8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0xff};
+static u8 sFrames1_13[] = {0, 1, 2, 3, 4, 5, 0xff};
+static u8 sDelays1_13[] = {6, 6, 7, 7, 7, 6, 0xff};
+static u8 sFrames1_14[] = {0, 1, 2, 3, 4, 3, 4, 3, 4, 5, 0xff};
+static u8 sDelays1_14[] = {6, 6, 7, 7, 7, 7, 7, 7, 7, 6, 0xff};
+
+static u8* sFrames1[16] = {
+    sFrames1_0, sFrames1_1, sFrames1_2, sFrames1_3, sFrames1_4, sFrames1_5, sFrames1_6, sFrames1_7,
+    sFrames1_8, sFrames1_9, sFrames1_10, sFrames1_11, sFrames1_12, sFrames1_13, sFrames1_14, sFrames1_13,
+};
+static u8* sDelays1[16] = {
+    sDelays1_0, sDelays1_1, sDelays1_2, sDelays1_3, sDelays1_4, sDelays1_5, sDelays1_6, sDelays1_7,
+    sDelays1_8, sDelays1_9, sDelays1_10, sDelays1_11, sDelays1_12, sDelays1_13, sDelays1_14, sDelays1_13,
+};
+
+static u8 sFrames2_0[] = {0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 0xff};
+static u8 sDelays2_0[] = {8, 8, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0xff};
+static u8 sFrames2_1[] = {0, 1, 0, 2, 3, 4, 2, 0xff};
+static u8 sDelays2_1[] = {9, 9, 9, 9, 9, 9, 9, 0xff};
+static u8 sFrames2_2[] = {0, 1, 2, 3, 0xff};
+static u8 sFrames2_3[] = {4, 5, 3, 0xff};
+static u8 sFrames2_4[] = {3, 2, 1, 6, 0, 0xff};
+static u8 sDelays2_2[] = {6, 4, 4, 6, 0xff};
+static u8 sDelays2_3[] = {6, 6, 6, 0xff};
+static u8 sDelays2_4[] = {7, 10, 8, 6, 40, 0xff};
+static u8 sFrames2_5[] = {0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0xff};
+static u8 sDelays2_5[] = {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0xff};
+static u8 sFrames2_6[] = {0, 1, 2, 4, 6, 7, 8, 0xff};
+static u8 sDelays2_6[] = {8, 11, 15, 6, 6, 6, 6, 0xff};
+static u8 sFrames2_7[] = {0, 1, 2, 3, 4, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 9, 10, 5, 4, 11, 12, 13, 0xff};
+static u8 sDelays2_7[] = {8, 11, 7, 8, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 8, 8, 9, 40, 0xff};
+static u8 sFrames2_8[] = {5, 9, 10, 6, 4, 11, 12, 13, 0xff};
+static u8 sDelays2_8[] = {6, 6, 6, 6, 8, 8, 9, 9, 0xff};
+static u8 sFrames2_9[] = {0, 1, 2, 0xff};
+static u8 sFrames2_10[] = {3, 4, 3, 5, 0xff};
+static u8 sFrames2_11[] = {6, 7, 8, 9, 10, 0xff};
+static u8 sDelays2_9[] = {7, 11, 13, 0xff};
+static u8 sDelays2_10[] = {9, 9, 9, 9, 0xff};
+static u8 sDelays2_11[] = {6, 9, 11, 9, 40, 0xff};
+static u8 sFrames2_12[] = {0, 1, 2, 3, 1, 2, 3, 1, 2, 3, 4, 5, 6, 4, 5, 6, 4, 5, 6, 4, 5, 6, 0xff};
+static u8 sDelays2_12[] = {8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0xff};
+static u8 sFrames2_13[] = {0, 1, 2, 3, 4, 5, 0xff};
+static u8 sDelays2_13[] = {6, 6, 7, 7, 7, 6, 0xff};
+static u8 sFrames2_14[] = {0, 1, 2, 3, 4, 3, 4, 3, 4, 5, 0xff};
+static u8 sDelays2_14[] = {6, 6, 7, 7, 7, 7, 7, 7, 7, 6, 0xff};
+
+static u8* sFrames2[16] = {
+    sFrames2_0, sFrames2_1, sFrames2_2, sFrames2_3, sFrames2_4, sFrames2_5, sFrames2_6, sFrames2_7,
+    sFrames2_8, sFrames2_9, sFrames2_10, sFrames2_11, sFrames2_12, sFrames2_13, sFrames2_14, sFrames2_13,
+};
+static u8* sDelays2[16] = {
+    sDelays2_0, sDelays2_1, sDelays2_2, sDelays2_3, sDelays2_4, sDelays2_5, sDelays2_6, sDelays2_7,
+    sDelays2_8, sDelays2_9, sDelays2_10, sDelays2_11, sDelays2_12, sDelays2_13, sDelays2_14, sDelays2_13,
+};
+
 extern "C" void fn_80192038(ActorVt_gnon* this_) {
     fn_801F0E34(this_, 0x40006, 0);
     this_->setShadow(2, 0.0f, 0.0f);
