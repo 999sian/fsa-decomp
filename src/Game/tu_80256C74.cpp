@@ -463,37 +463,6 @@ static inline s32 playerCountUsed(const s32* ids) {
     }
     return n;
 }
-// Takes over the item of the linked player.
-static inline void playerSyncLinkedItem(void* p) {
-    s32 cur = fn_802416C4(p);
-    if (fn_802373EC(Player_GetLinkTargetIndex(p)) != cur) {
-        fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
-    }
-}
-static inline void playerPlaceBomb(PlayerArrowPosition* p) {
-    for (s32 i = 0; i < 2; i++) {
-        if (p->bombs[i] < 0) {
-            JGeometry::TVec3f v;
-            v.set(lbl_8046B220[S32(p, 0x3dc)]);
-            v.add(V3(p, 0x8));
-            v.z = lbl_805400C4;
-            if (fn_8022461C(&v, S32(p, 0x3b4)) == 0xe) {
-                return;
-            }
-            s32 id;
-            if (fn_802415CC(p) >= 2) {
-                id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
-            } else {
-                id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
-            }
-            if (fn_801F666C(fn_801F856C(), id) != NULL) {
-                p->bombs[i] = id;
-                fn_8024F0E8(p, 0x20006);
-                return;
-            }
-        }
-    }
-}
 static inline s32 playerCountIds(void* p, s32 offset) {
     return playerCountUsed((s32*)((u8*)p + offset));
 }
