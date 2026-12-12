@@ -4212,21 +4212,6 @@ static inline void IntroStopEffect(EffHandle* h) {
     h->m24 = 1;
 }
 
-static inline void IntroStopEffects(Menu_Intro* p, s32 i) {
-    EffHandle* h = p->eff188[i];
-    if (h != 0) {
-        h->flags |= 1;
-        h->m24 = 1;
-        p->eff188[i] = 0;
-    }
-    h = p->eff198[i];
-    if (h != 0) {
-        h->flags |= 1;
-        h->m24 = 1;
-        p->eff198[i] = 0;
-    }
-}
-
 static inline void IntroStart(Menu_Intro* p) {
     p->timer--;
     if (p->timer == 0) {
