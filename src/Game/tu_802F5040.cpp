@@ -1497,6 +1497,10 @@ static inline void ConvertPaletteRows802F(u8* dst, u8* input, u32 len) {
         d[1] = v;
     }
 }
+static inline void LoadPaletteRows802F(u8* this_, u8* dst, u8* src, u32 srcOff, u32 len) {
+    u8* input = UnpackResource802F(this_, src) + srcOff;
+    ConvertPaletteRows802F(dst, input, len);
+}
 // Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
 static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
     for (s32 i = 0; (u32)i < len; i += 2) {
