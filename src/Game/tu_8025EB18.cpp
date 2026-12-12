@@ -1147,7 +1147,7 @@ static inline bool carriedPositionSettled(char* p) {
 }
 
 extern "C" void fn_8026152C(char* p, u8 flag) {
-    if (carriedPositionSettled(p) && VEC(p, 0x368).isZero()) {
+    if (carriedPositionSettled(p) && VEC(p, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
         U8(p, 0x3f8) = 0;
     } else {
         U8(p, 0x3f8)++;
