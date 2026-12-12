@@ -79,7 +79,6 @@ extern "C" void fn_801042D0(Actor* this_) {
     rec.b24 = 1;
     rec.b21 = 1;
     void* tex = fn_804032E8(0x54494D47, sBaseTextures[*(s32*)((u8*)this_ + 0x238)]);
-    const char** names = sTopTextures;
     fn_801EFD34(this_, tex, rec.ids, -1, lbl_8053C1F8, lbl_8053C1F8, lbl_8053C1F8);
     if (*(s32*)((u8*)this_ + 0x234) != 1) {
         this_->field_0C.y += lbl_8053C1FC * (f32)(lbl_8049C3B8[0] + sDoorOffsetY[*(s32*)((u8*)this_ + 0x238)]) + *(f32*)((u8*)this_ + 0x240);
