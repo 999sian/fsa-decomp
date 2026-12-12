@@ -60,6 +60,12 @@ struct ActorSlot9 {
     virtual void slot9();
 };
 
+static inline JGeometry::TVec2f& subtractVec(JGeometry::TVec2f& value, const JGeometry::TVec2f& pos) {
+    value.x -= pos.x;
+    value.y -= pos.y;
+    return value;
+}
+
 extern "C" Actor* fn_802B7C78(Actor* p, s16 n) {
     if (p) {
         *(void**)p = lbl_804A886C;
