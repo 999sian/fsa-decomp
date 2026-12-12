@@ -100,70 +100,66 @@ extern "C" void fn_802896A8(Actor* this_)
 
     rec.b1d = -1;
     switch ((*(u32*)((u8*)this_ + 0x90) >> 12) & 0x1f) {
-    case 0: {
- const f32 x0=*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2);
- const f32 z0=-*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4);
- f32 x=x0 * *(f32*)((u8*)this_ + 0x230);
- f32 z=z0 * *(f32*)((u8*)this_ + 0x234);
- f32 half=lbl_80540460;
- PSMTXTrans(mtx,half*x,lbl_80540464,z*half);
- break;
-}
-    case 1: {
- const f32 x0=-*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2);
- const f32 z0=-*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4);
- f32 x=x0 * *(f32*)((u8*)this_ + 0x230);
- f32 z=z0 * *(f32*)((u8*)this_ + 0x234);
- f32 half=lbl_80540460;
- PSMTXTrans(mtx,half*x,lbl_80540464,z*half);
- break;
-}
-    case 2: {
- const f32 x0=*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2);
- const f32 z0=-*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4);
- f32 x=x0 * *(f32*)((u8*)this_ + 0x230);
- f32 z=z0 * *(f32*)((u8*)this_ + 0x234);
- f32 half=lbl_80540460;
- PSMTXTrans(mtx,half*x,lbl_80540464,z*half);
- break;
-}
-    case 3: {
- const f32 x0=*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2);
- const f32 z0=*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4);
- f32 x=x0 * *(f32*)((u8*)this_ + 0x230);
- f32 z=z0 * *(f32*)((u8*)this_ + 0x234);
- f32 half=lbl_80540460;
- PSMTXTrans(mtx,half*x,lbl_80540464,z*half);
- break;
-}
+    case 0:
+        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        break;
+    case 1:
+        PSMTXTrans(mtx, -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        break;
+    case 2:
+        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
+                   -*(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        break;
+    case 3:
+        PSMTXTrans(mtx, *(u16*)(*(u8**)((u8*)this_ + 0x240) + 2) * *(f32*)((u8*)this_ + 0x230) / 2.0f, 0.0f,
+                   *(u16*)(*(u8**)((u8*)this_ + 0x240) + 4) * *(f32*)((u8*)this_ + 0x234) / 2.0f);
+        break;
     default:
-        mtx[0][3] = lbl_80540464;
-        mtx[1][3] = lbl_80540464;
-        mtx[2][3] = lbl_80540464;
+        mtx[0][3] = 0.0f;
+        mtx[1][3] = 0.0f;
+        mtx[2][3] = 0.0f;
         break;
     }
 
     {
- f32 sasb,cc,casc,a0,a1,a2,a3,a4,a5,a6,a7,a8,cacc;
- f32 sa,sc,sx,sy,sb,ca,cb,sz;
- sa = sincosTable___5JMath[0]; sb=sa; sc=sa;
- ca = sincosTable___5JMath[1]; cb=ca; cc=ca;
- sx=*(f32*)((u8*)this_+0x230); sy=*(f32*)((u8*)this_+0x234); sz=lbl_80540468;
- cacc=ca*cc; sasb=sa*sb; casc=ca*sc;
- a0=cb*cc; a1=cb*sc; a2=-sb; a3=sasb*cc-casc; a4=sasb*sc+cacc; a5=sa*cb;
- a6=cacc*sb+sa*sc; a7=casc*sb-sa*cc; a8=ca*cb;
- mtx[0][0]=sx*a0; mtx[1][0]=sx*a1; mtx[2][0]=sx*a2;
- mtx[0][1]=sz*a3; mtx[1][1]=sz*a4; mtx[2][1]=sz*a5;
- mtx[0][2]=sy*a6; mtx[1][2]=sy*a7; mtx[2][2]=sy*a8;
- }
+        f32 sx = *(f32*)((u8*)this_ + 0x230);
+        f32 sy = 1.0f;
+        f32 sz = *(f32*)((u8*)this_ + 0x234);
+        f32 sinX = sincosTable___5JMath[0];
+        f32 cosX = sincosTable___5JMath[1];
+        f32 sinY = sinX;
+        f32 cosY = cosX;
+        f32 sinZ = sinX;
+        f32 cosZ = cosX;
+        f32 sinXsinY = sinX * sinY;
+        f32 m00 = cosY * cosZ;
+        f32 m10 = cosY * sinZ;
+        f32 m20 = -sinY;
+        f32 m01 = sinXsinY * cosZ - cosX * sinZ;
+        f32 m11 = sinXsinY * sinZ + cosX * cosZ;
+        f32 m21 = sinX * cosY;
+        f32 m02 = m00 * sinY + sinX * sinZ;
+        f32 m12 = m10 * sinY - sinX * cosZ;
+        f32 m22 = cosX * cosY;
+        mtx[0][0] = sx * m00;
+        mtx[1][0] = sx * m10;
+        mtx[2][0] = sx * m20;
+        mtx[0][1] = sy * m01;
+        mtx[1][1] = sy * m11;
+        mtx[2][1] = sy * m21;
+        mtx[0][2] = sz * m02;
+        mtx[1][2] = sz * m12;
+        mtx[2][2] = sz * m22;
+    }
 
     rec.w18 = (void*)mtx;
     rec.b21 = 1;
     rec.b1d = -2;
-    void* name=lbl_8053A198;
+    void* name = lbl_8053A198;
     if (*(s32*)((u8*)this_ + 4) < 8) {
-        void* obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-        void* tex = ((void* (*)(void*, u32, void*))(*(void***)obj)[6])(obj, 0x54494d47, name);
+        void* tex = (*(ObjSlots**)((u8*)lbl_8053AAF8 + 0xa4))->v4(0x54494d47, name);
         fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), (u8*)this_ + 0xc, tex, &rec);
     }
 }
