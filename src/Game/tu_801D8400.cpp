@@ -652,7 +652,7 @@ static inline void t84InitTargets(char* p) {
     for (s32 i = 0; i < 3; i++) {
         f32 x = x0;
         for (s32 j = 0; j < 4; j++) {
-            JGeometry::TVec2<f32>* tgt = &((T84*)p)->mTbl[i * 4 + j];
+            JGeometry::TVec2<f32>* tgt = &((T84*)p)->mTbl[i * 4] + j;
             tgt->x = x;
             tgt->y = y;
             x += lbl_8053F1F4;
