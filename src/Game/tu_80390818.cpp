@@ -182,7 +182,6 @@ extern "C" void* fn_801F856C(void);
 extern "C" u8* fn_801F666C(void* mgr, s32 id);
 extern "C" u8 fn_802EB27C(u8* actor);
 
-#pragma opt_propagation off
 extern "C" s32 fn_803908D0(Tu80390818* t) {
     s32 off;
     s32 i;
