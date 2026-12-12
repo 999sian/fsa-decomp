@@ -94,6 +94,7 @@ extern "C" void fn_8021AFB8(void* this_) {
 
 extern "C" f32 lbl_8053FCD8;
 extern "C" f32 lbl_8053FCDC;
+struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" u8 sincosTable___5JMath[];
 #pragma opt_common_subs off
 extern "C" void fn_8021B1AC(void* this_) {
