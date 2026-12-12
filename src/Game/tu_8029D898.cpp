@@ -176,6 +176,24 @@ static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 
     }
 }
 
+// Sets the tile under pos to `value` and refreshes it, remembering its index in the manager.
+static inline void WaveMgrSetTile(char* mgr, JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    *(s32*)(mgr + 0x20) = fn_80226BC4(pos, room & 0xfe);
+    s32 tile = *(s32*)(mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    s32 idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(mgr + 0x20));
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
+    }
+}
+
+static inline void WaveMgrSetTileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 value) {
+    JGeometry::TVec2<f32> t;
+    WaveCopyPos(t, pos->x, pos->y);
+    WaveMgrSetTile((char*)lbl_8053AC98, &t, room, value);
+}
+
 // Sets the tile under pos to `value` and refreshes it.
 static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, s32 room, u32 value) {
     void* mgr;
@@ -923,32 +941,20 @@ extern "C" u32 fn_802A01F0(char* self, const volatile JGeometry::TVec2<f32>* pos
 }
 
 #pragma opt_propagation off
-extern "C" s32 fn_802A02A8(char* self_, const JGeometry::TVec2<f32>* pos_, void* p3_, s32 room) {
-    int result;
-    void* p3 = p3_;
-    char* self = self_;
+extern "C" s32 fn_802A02A8(char* self, const JGeometry::TVec2<f32>* pos, void* p3, s32 room) {
     s32 idx;
-    const JGeometry::TVec2<f32>* pos = pos_;
-    int effect;
     s32 n;
-    s32 count;
-    s32 i;
-    s32 off;
-    Actor* a;
-    char* mgr;
     JGeometry::TVec2<f32> p;
     JGeometry::TVec2<f32> t;
-    t.y = pos->y;
-    t.x = pos->x;
+    WaveCopyPos(t, pos->x, pos->y);
     *(s32*)(self + 0x20) = fn_80226BC4(&t, room);
     *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    result = -1;
-    effect = 0x79;
+    s32 result = -1;
+    s32 tile = 0x79;
     switch (*(u16*)(self + 0x24)) {
     case 0x69: {
         JGeometry::TVec2<f32> q;
-        q.y = pos->y;
-        q.x = pos->x;
+        WaveCopyPos(q, pos->x, pos->y);
         self = (char*)lbl_8053AC98;
         *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
         idx = *(s32*)(self + 0x20);
@@ -957,17 +963,20 @@ extern "C" s32 fn_802A02A8(char* self_, const JGeometry::TVec2<f32>* pos_, void*
         n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
         if (n != -1) {
             fn_802D7D00(fn_802D6A9C(), room, n, 1);
-            fn_80230FD0((s32)p3, 0x20007);
-            fn_80458880(lbl_8053AF80, 3, -1); return 0; }
+        }
+        fn_80230FD0((s32)p3, 0x20007);
+        fn_80458880(lbl_8053AF80, 3, -1);
+        return 0;
     }
     case 0x16:
     case 0x17:
-        u8 reward = fn_802A0800(self, p3, room);
-        switch (reward) { case 1: return 0x25; default: return -1; }
+        if ((u8)fn_802A0800(self, p3, room) == 1) {
+            return 0x25;
+        }
+        return -1;
     case 0x68: {
         JGeometry::TVec2<f32> q;
-        q.y = pos->y;
-        q.x = pos->x;
+        WaveCopyPos(q, pos->x, pos->y);
         self = (char*)lbl_8053AC98;
         *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
         idx = *(s32*)(self + 0x20);
@@ -976,16 +985,19 @@ extern "C" s32 fn_802A02A8(char* self_, const JGeometry::TVec2<f32>* pos_, void*
         n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
         if (n != -1) {
             fn_802D7D00(fn_802D6A9C(), room, n, 1);
-            fn_80230FD0((s32)p3, 0x20007);
-            return 0;
         }
+        fn_80230FD0((s32)p3, 0x20007);
+        return 0;
     }
-    case 0x70: result = 0; break;
-    case 0x75: result = 1; break;
+    case 0x70:
+        result = 0;
+        break;
+    case 0x75:
+        result = 1;
+        break;
     case 0x6a: {
         JGeometry::TVec2<f32> q;
-        q.y = pos->y;
-        q.x = pos->x;
+        WaveCopyPos(q, pos->x, pos->y);
         self = (char*)lbl_8053AC98;
         *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
         idx = *(s32*)(self + 0x20);
@@ -994,71 +1006,105 @@ extern "C" s32 fn_802A02A8(char* self_, const JGeometry::TVec2<f32>* pos_, void*
         n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
         if (n != -1) {
             fn_802D7D00(fn_802D6A9C(), room, n, 1);
-            fn_80230FD0((s32)p3, 0x20007);
-            return 0;
         }
+        fn_80230FD0((s32)p3, 0x20007);
+        return 0;
     }
-    case 0x6b: result = 3; break;
+    case 0x6b:
+        result = 3;
+        break;
     case 0x72:
-    case 0x82: result = 5; if (*(u16*)(self + 0x24) == 0x72) effect = 0x7c; else effect = 0x83; break;
-    case 0x5f: result = 0x27; effect = 0x83; break;
-    case 0x71: result = 7; effect = 0x7b; break;
-    case 0x40: result = 0x18; effect = 0x11; break;
-    case 0x41: result = 0x19; effect = 0x12; break;
-    case 0x42: result = 0x1a; effect = 0x11; break;
-    case 0x43: result = 0x1b; effect = 0x50; break;
-    case 0x44: result = 0x1c; effect = 0x11; break;
-    case 0x45: result = 0x1d; effect = 0x15; break;
-    case 0x46: result = 0x1e; effect = 0x14; break;
-    case 0x47: result = 0x1f; effect = 0x15; break;
-    case 0x48: result = 0x20; effect = 0x52; break;
-    case 0x49: result = 0x21; effect = 0x15; break;
-    case 0x4e: result = 0x22; effect = 0x11; break;
-    case 0x4f: result = 0x23; effect = 0x11; break;
+    case 0x82:
+        result = 5;
+        if (*(u16*)(self + 0x24) == 0x72) {
+            tile = 0x7c;
+        } else {
+            tile = 0x83;
+        }
+        break;
+    case 0x5f:
+        result = 0x27;
+        tile = 0x83;
+        break;
+    case 0x71:
+        result = 7;
+        tile = 0x7b;
+        break;
+    case 0x40:
+        result = 0x18;
+        tile = 0x11;
+        break;
+    case 0x41:
+        result = 0x19;
+        tile = 0x12;
+        break;
+    case 0x42:
+        result = 0x1a;
+        tile = 0x11;
+        break;
+    case 0x43:
+        result = 0x1b;
+        tile = 0x50;
+        break;
+    case 0x44:
+        result = 0x1c;
+        tile = 0x11;
+        break;
+    case 0x45:
+        result = 0x1d;
+        tile = 0x15;
+        break;
+    case 0x46:
+        result = 0x1e;
+        tile = 0x14;
+        break;
+    case 0x47:
+        result = 0x1f;
+        tile = 0x15;
+        break;
+    case 0x48:
+        result = 0x20;
+        tile = 0x52;
+        break;
+    case 0x49:
+        result = 0x21;
+        tile = 0x15;
+        break;
+    case 0x4e:
+        result = 0x22;
+        tile = 0x11;
+        break;
+    case 0x4f:
+        result = 0x23;
+        tile = 0x11;
+        break;
     }
     if (result != -1 && result != 0x25 && result != 0xc) {
         if (result == 0x19) {
-        JGeometry::TVec2<f32> q;
-        q.y = pos->y;
-        q.x = pos->x;
-        mgr = (char*)lbl_8053AC98;
-        *(s32*)(mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(mgr + 0x20);
-        fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, effect);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(mgr + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+            s32 i;
+            s32 count;
+            char* a;
+            s32 off;
+            fn_802A3164_sub(pos, room, tile, 1);
             fn_80230FD0((s32)p3, 0x20007);
-        }
 
+            // Remove the 'TBO2' actor standing on this tile.
             count = *(s32*)((char*)fn_801F856C() + 0x1008);
             for (i = 0, off = 0; i < count; off += 4, i++) {
-                a = *(Actor**)((char*)fn_801F856C() + off + 8);
-                if (a != 0 && *(u32*)((char*)a + 0x1a0) == 0x54424f32 && room == *(s32*)((char*)a + 4)) {
-                    JGeometry::TVec3<f32> ap = *(JGeometry::TVec3<f32>*)((char*)a + 0xc);
-                    p.x = ap.x; p.y = ap.y;
+                a = *(char**)((char*)fn_801F856C() + off + 8);
+                if (a != 0 && *(u32*)(a + 0x1a0) == 'TBO2' && room == *(s32*)(a + 4)) {
+                    JGeometry::TVec3<f32> ap = *(JGeometry::TVec3<f32>*)(a + 0xc);
+                    p.x = ap.x;
+                    p.y = ap.y;
                     if (*(s32*)(self + 0x20) == fn_80226BC4(&p, room)) {
-                        a->detach();
+                        ((Actor*)a)->detach();
                         break;
                     }
                 }
             }
         } else {
-        JGeometry::TVec2<f32> q;
-        q.y = pos->y;
-        q.x = pos->x;
-        mgr = (char*)lbl_8053AC98;
-        *(s32*)(mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(mgr + 0x20);
-        fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, effect);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(mgr + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+            fn_802A3164_sub(pos, room, tile, 1);
             fn_80230FD0((s32)p3, 0x20007);
-        }
-
         }
     }
     return result;
