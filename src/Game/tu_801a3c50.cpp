@@ -178,7 +178,8 @@ struct SayaRandom {
 };
 // Replaces the height of a position or speed, keeping x and y.
 static inline void Saya_setZ(JGeometry::TVec3<f32>* v, f32 z) {
-    *v = JGeometry::TVec3<f32>(v->x, v->y, z);
+    f32 x = v->x;
+    *v = JGeometry::TVec3<f32>(x, v->y, z);
 }
 
 struct SayaGame { u8 pad[0xb4]; SayaRandom rnd; };
@@ -234,8 +235,10 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
         case 2: case 5: result=0xff; break;
         case 1:
             if (*(f32*)((u8*)this_+0x14)==lbl_8053E5D4) {
-                Saya_setZ((JGeometry::TVec3<f32>*)((u8*)this_+0x3c), 4.0f + (1.0f - 2.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
-                Saya_setZ((JGeometry::TVec3<f32>*)((u8*)this_+0xc), *(f32*)((u8*)this_+0x14)+*(f32*)((u8*)this_+0x44));
+                f32 r = lbl_8053AAF8->rnd.get_ufloat_12();
+                r -= 1.0f;
+                *(JGeometry::TVec3<f32>*)((u8*)this_+0x3c)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0x3c),*(f32*)((u8*)this_+0x40),4.0f+(1.0f-2.0f*r));
+                *(JGeometry::TVec3<f32>*)((u8*)this_+0xc)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0xc),*(f32*)((u8*)this_+0x10),*(f32*)((u8*)this_+0x14)+*(f32*)((u8*)this_+0x44));
             }
             *(s32*)((u8*)this_+0xd8)=0;
             *(s32*)((u8*)this_+0xdc)=0;
