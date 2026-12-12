@@ -1708,7 +1708,7 @@ extern "C" void fn_803F8050(u8* p) {
         if (fn_80309C4C(lbl_8053AD30, 0x1100, q[0x23d] + 2) != 0) {
             if (*(s32*)(p + 0x1a8) < 3) {
                 *(s32*)(p + 0x1cc) = 0xd;
-                fn_803F2580(p);
+                ResetPlayerSelection(p);
             }
             fn_80458880(lbl_8053AF80, 0xb, -1);
         } else if (fn_80309C4C(lbl_8053AD30, 0x200, q[0x23d] + 2) != 0) {
