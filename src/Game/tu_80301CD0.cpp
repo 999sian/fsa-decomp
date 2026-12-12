@@ -525,6 +525,8 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
         }
     }
 }
+#pragma opt_propagation reset
+// Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
 extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     order[0] = 0;
