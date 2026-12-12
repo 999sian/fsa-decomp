@@ -2493,8 +2493,12 @@ static inline f32 IntroPanelY(Menu_Intro* p, const f32 offset) {
     return p->y420 - 40.0f + offset;
 }
 
-static inline f32 IntroPanelOutY(Menu_Intro* p, const f32 offset) {
-    return p->y420 + offset;
+static inline void IntroSlidePanels(Menu_Intro* p, const s32 elapsed, const s32 duration, const s32 distance) {
+    f32 offset = (f32)distance * ((f32)(elapsed * elapsed) / (f32)(duration * duration));
+    for (s32 i = 0; i < p->count; i++) {
+        f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+        p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + offset);
+    }
 }
 
 static inline void IntroMoveUp(Menu_Intro* p, J2DPane* pane, f32 x, f32 offset) {
@@ -2887,12 +2891,12 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
         }
     } else {
         f32 x;
+        f32 value;
         if (t >= start1) {
-            f32 fade;
             x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - 200.0f) + (200.0f + (f32)c) * (1.0f - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
-            fade = 1.0f - (f32)(p->timer - start1) / (f32)a;
-            IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, fade);
+            value = 1.0f - (f32)(p->timer - start1) / (f32)a;
+            IntroApplyAlpha(p, sIntroTitleTags, p->alphaTitle, 13, value);
         } else if (t >= start1b) {
             x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
@@ -2912,8 +2916,8 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
+                    value = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(value, p->y420 + off);
                 }
             }
         }
