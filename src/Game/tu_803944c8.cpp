@@ -4492,24 +4492,64 @@ extern "C" void fn_8039A638(MsgProc* p, s16 n) {
         s32 q = bVar1 / 10;
         s32 rem1 = bVar1 % 10;
         if (q > 0) {
-            { u16 wide1 = msgToWideScan((u16)(q + '0')); p->str2c0[p->m2d0++] = wide1 >> 8; p->str2c0[p->m2d0++] = wide1; }
+            u16 wide1 = msgToWideScan(q + '0');
+            p->str2c0[p->m2d0++] = wide1 >> 8;
+            p->str2c0[p->m2d0++] = wide1;
         }
-        u16 wide;
         u32 c;
-        int i;
+        int i2;
         const MsgCharMap* entry;
-        const MsgCharMap* table;
-        table = lbl_80475830;
-        { entry = table; c = (u16)(rem1 + '0'); for(i = 0; entry->ascii != 0xffff; ++i, ++entry) { if (c == entry->ascii) {wide=lbl_80475830[i].code; goto wideDone0;} } wide=0x1420; wideDone0: p->str2c0[p->m2d0++] = wide >> 8; p->str2c0[p->m2d0++] = wide; }
+        const MsgCharMap* entry2;
+        int i;
+        u32 ascii;
+        u16 wide2;
+        s32 rem2;
+        const MsgCharMap* table = lbl_80475830;
+        u16 wide;
+        entry = table;
+        c = (u16)(rem1 + '0');
+        for (i = 0; (ascii = entry->ascii) != 0xffff; ++entry, ++i) {
+            if (c == ascii) {
+                wide = lbl_80475830[i].code;
+                goto foundOnes;
+            }
+        }
+        wide = 0x1420;
+    foundOnes:
+        p->str2c0[p->m2d0++] = wide >> 8;
+        p->str2c0[p->m2d0++] = wide;
         p->str2c0[p->m2d0++] = 0x39;
         p->str2c0[p->m2d0++] = 0xe0;
         if (bVar2 > 99) {
             bVar2 = 99;
         }
-        s32 rem2 = bVar2 % 10;
+        rem2 = bVar2 % 10;
         s32 q2 = bVar2 / 10;
-        { entry = table; c = (u16)(q2 + '0'); for(i = 0; entry->ascii != 0xffff; ++i, ++entry) { if (c == entry->ascii) {wide=lbl_80475830[i].code; goto wideDone1;} } wide=0x1420; wideDone1: p->str2c0[p->m2d0++] = wide >> 8; p->str2c0[p->m2d0++] = wide; }
-        { entry = table; c = (u16)(rem2 + '0'); for(i = 0; entry->ascii != 0xffff; ++i, ++entry) { if (c == entry->ascii) {wide=lbl_80475830[i].code; goto wideDone2;} } wide=0x1420; wideDone2: p->str2c0[p->m2d0++] = wide >> 8; p->str2c0[p->m2d0++] = wide; }
+        entry2 = table;
+        c = (u16)(q2 + '0');
+        for (i2 = 0; entry2->ascii != 0xffff; ++entry2, ++i2) {
+            if (c == entry2->ascii) {
+                wide2 = lbl_80475830[i2].code;
+                goto foundTens;
+            }
+        }
+        wide2 = 0x1420;
+    foundTens:
+        p->str2c0[p->m2d0++] = wide2 >> 8;
+        p->str2c0[p->m2d0++] = wide2;
+        rem2 += '0';
+        c = (u16)rem2;
+        u16 wide3;
+        for (int i3 = 0; table->ascii != 0xffff; ++table, ++i3) {
+            if (c == table->ascii) {
+                wide3 = lbl_80475830[i3].code;
+                goto foundLast;
+            }
+        }
+        wide3 = 0x1420;
+    foundLast:
+        p->str2c0[p->m2d0++] = wide3 >> 8;
+        p->str2c0[p->m2d0++] = wide3;
         p->str2c0[p->m2d0++] = 0x3c;
         p->str2c0[p->m2d0++] = 0xa0;
     }
