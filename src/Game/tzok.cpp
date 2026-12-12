@@ -892,7 +892,9 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
     ux.u = (gx->seed >> 9) | 0x3f800000;
     randX = ux.f;
-    x = spread * (two * (randX - one) - one);
+    x = randX - one;
+    x = two * x - one;
+    x = spread * x;
     vel.x = x;
     vel.y = y;
     vel.z = z;
