@@ -35,6 +35,14 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
+static inline f32 pushDistSq(const Vec& a, const Vec& b) {
+    f32 dx = a.x - b.x;
+    f32 dy = a.y - b.y;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy;
+}
+
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
@@ -75,12 +83,13 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        if (pushDistSq(a->x, a->y, *(f32*)(p + 0x0), *(f32*)(p + 0x4)) <= *(f32*)(p + 0x1c) * *(f32*)(p + 0x1c)) {
+        if (pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)) <= *(f32*)(p + 0x1c) * *(f32*)(p + 0x1c)) {
             f32 dx = a->x - *(f32*)(p + 0x0);
             f32 dy = a->y - *(f32*)(p + 0x4);
             s16 ang = -*(s16*)(p + 0x30);
+            f32 c;
             f32 s = JMASSin(ang);
-            f32 c = JMASCos(ang);
+            c = JMASCos(ang);
             JGeometry::TVec2<f32> dir(dx * c - dy * s, dx * s + dy * c);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(0.0f, 0.1f);
