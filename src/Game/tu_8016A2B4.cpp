@@ -1700,11 +1700,8 @@ extern "C" void* fn_8016EE84(void* this_, s16 freeFlag) {
             if (emitter != 0) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824() + 0xc), emitter);
             }
-            if (*(void**)(p + 0x158) != 0) {
-                void* obj = *(void**)(p + 0x158);
-                if (obj != 0) {
-                    (*(void (***)(void*, s32))((u8*)obj + 8))[12](obj, 1);
-                }
+            if (*(SlotObj8016EE84**)(p + 0x158) != 0) {
+                delete *(SlotObj8016EE84**)(p + 0x158);
             }
             p += 0x1c;
         }
