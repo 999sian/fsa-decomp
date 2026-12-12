@@ -926,6 +926,13 @@ static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeom
     }
     return inside;
 }
+static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
+    JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
+    f32 c = __fabsf(JMath::sincosTable_.cosShort(*(s16*)(self + 0x230)));
+    box.i.y *= c;
+    box.f.y *= c;
+    return boxContains8035A860(box, p);
+}
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
