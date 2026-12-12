@@ -52,7 +52,7 @@ extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
 extern "C" void* fn_801F856C(void);
 extern "C" void fn_801F35AC(void* a);
-extern "C" s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+extern "C" s32 fn_8013CC50(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
