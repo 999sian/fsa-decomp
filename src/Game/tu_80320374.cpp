@@ -325,11 +325,6 @@ static inline void tu320RotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     m[2][2] = s * (cx * cy);
 }
 
-static inline void tu320RotMtx(f32 m[3][4], const f32* angle, const f32* scale) {
-    f32 ay = *angle;
-    f32 s = *scale;
-    tu320RotMtx(m, lbl_80541AE0, ay, lbl_80541AE0, s);
-}
 
 
 extern "C" void fn_80320D18(char* p) {
