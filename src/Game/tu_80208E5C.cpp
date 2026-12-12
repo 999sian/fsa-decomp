@@ -376,21 +376,15 @@ struct GroupPath {
                 done = true;
             }
         }
-        f32 y;
-        f32 x;
-        y = JMath::sincosTable_.cosShort(mAngle);
-        x = JMath::sincosTable_.sinShort(mAngle);
-        x *= 125.0f;
-        y *= 125.0f;
+        JGeometry::TVec2<f32> offset;
+        offset.set(JMath::sincosTable_.sinShort(mAngle), JMath::sincosTable_.cosShort(mAngle));
+        offset.scale(125.0f);
         if (onRight) {
-            mPos.x = mRight.x;
-            mPos.y = mRight.y;
+            mPos = mRight;
         } else {
-            mPos.x = mLeft.x;
-            mPos.y = mLeft.y;
+            mPos = mLeft;
         }
-        mPos.x += x;
-        mPos.y += y;
+        mPos.add(offset);
         return done;
     }
 };
