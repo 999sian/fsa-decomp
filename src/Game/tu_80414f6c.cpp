@@ -370,8 +370,7 @@ static inline void fadeKeys(u8* p, const u64* keys, s32 n, s32 flag, f32 rate) {
     for (int i = 0; i < n; i++) {
         T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(keys[i]);
         f32 alpha = p[flag + i];
-        alpha *= rate;
-        pane->slot9((s32)alpha);
+        pane->slot9((s32)(alpha * rate));
     }
 }
 
