@@ -3322,4 +3322,5 @@ static inline void copyMenuRecord(FsaBlock156* dst, const FsaBlock156* src)
     dst->field_94 = src->field_94;
     dst->field_98 = src->field_98;
 }
+#pragma opt_propagation on
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
