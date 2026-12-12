@@ -78,7 +78,7 @@ static inline u32 key0PackId(u32 kind, u32 mode, u32 flag, u32 room) {
     packed = __rlwimi(packed, kind, 24, 3, 7);
     return __rlwimi(packed, room, 0, 24, 31);
 }
-static inline u32 key0PackKind(u32 packed, u32 kind, u32 room) {
+static inline u32 key0PackKind(u32 packed, u32 room, u32 kind) {
     packed = __rlwimi(packed, kind, 24, 3, 7);
     return __rlwimi(packed, room, 0, 24, 31);
 }
