@@ -1477,15 +1477,17 @@ static inline void HudUpdatePlayer(void* obj, int i) {
 }
 
 // Keeps a player's window rectangle up to date and slides its frame in or out.
-static inline void HudUpdateWindow(u8* this_, int k) {
-    HudAlphas* slide = (HudAlphas*)this_;
+static inline void HudUpdateWindow(HudAlphas* hud, int k) {
+    u8* this_ = (u8*)hud;
     fn_80424148(this_, k, 0);
     if ((*(HudWindows**)(lbl_8053AB10 + 0x20))->shown[k] != 0) {
-        s32 x = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]))->getBounds()->i.x;
-        s32 y = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]))->getBounds()->i.y;
-        u8* p = GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]);
+        s32 y;
+        s32 x;
+        x = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[k]))->getBounds()->i.x;
+        y = (s32)((J2DPane*)GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[k]))->getBounds()->i.y;
+        u8* p = GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[k]);
         f32 w = *(f32*)(p + 0x28) - *(f32*)(p + 0x20);
-        p = GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[k]);
+        p = GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[k]);
         f32 h = *(f32*)(p + 0x2c) - *(f32*)(p + 0x24);
         HudWindows* windows = *(HudWindows**)(lbl_8053AB10 + 0x20);
         windows->rect[k].x = x;
@@ -1493,30 +1495,30 @@ static inline void HudUpdateWindow(u8* this_, int k) {
         windows->rect[k].w = (s32)w;
         windows->rect[k].h = (s32)h;
         if (k == 0 || k == 2) {
-            if (slide->alpha[k] < lbl_80543A70) {
-                slide->alpha[k] = slide->alpha[k] + lbl_80543A74;
+            if (hud->alpha[k] < lbl_80543A70) {
+                hud->alpha[k] = hud->alpha[k] + lbl_80543A74;
             } else {
-                slide->alpha[k] = lbl_80543A78;
+                hud->alpha[k] = lbl_80543A78;
             }
         } else {
-            if (slide->alpha[k] > lbl_80543A7C) {
-                slide->alpha[k] = slide->alpha[k] - lbl_80543A74;
+            if (hud->alpha[k] > lbl_80543A7C) {
+                hud->alpha[k] = hud->alpha[k] - lbl_80543A74;
             } else {
-                slide->alpha[k] = lbl_80543A80;
+                hud->alpha[k] = lbl_80543A80;
             }
         }
     } else {
         if (k == 0 || k == 2) {
-            if (slide->alpha[k] < lbl_80543A74) {
-                slide->alpha[k] = lbl_80543A40;
+            if (hud->alpha[k] < lbl_80543A74) {
+                hud->alpha[k] = lbl_80543A40;
             } else {
-                slide->alpha[k] = slide->alpha[k] - lbl_80543A74;
+                hud->alpha[k] = hud->alpha[k] - lbl_80543A74;
             }
         } else {
-            if (slide->alpha[k] > lbl_80543A84) {
-                slide->alpha[k] = lbl_80543A40;
+            if (hud->alpha[k] > lbl_80543A84) {
+                hud->alpha[k] = lbl_80543A40;
             } else {
-                slide->alpha[k] = slide->alpha[k] + lbl_80543A74;
+                hud->alpha[k] = hud->alpha[k] + lbl_80543A74;
             }
         }
     }
