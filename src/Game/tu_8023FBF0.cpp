@@ -771,28 +771,28 @@ inline s32 linkOrder(const char* p) {
     }
     return order;
 }
-inline BOOL linkRankOwner(char* p) {
-    s32 r;
+inline s32 linkRankOf(const char* p, s32& linked, s32& n) {
     s32 c;
     s32 i;
-    s32 n;
-    s32 linked;
-    s32 v;
-    v = linkOrder(p);
-    linked = linkTarget(p);
+    linked = S32(p, 0xd60);
     if (linked < 0) {
-        r = 0;
-    } else {
-        c = 0;
-        n = linkIndex(p);
-        for (i = 0; i < n; i++) {
-            if (linked == fn_8022F3DC(i)) {
-                c++;
-            }
-        }
-        r = c + 1;
+        return 0;
     }
-    return v != r;
+    c = 0;
+    n = S32(p, 0x4);
+    for (i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) {
+            c++;
+        }
+    }
+    return c + 1;
+}
+inline BOOL linkRankOwner(char* p) {
+    s32 v;
+    s32 linked;
+    s32 n;
+    v = linkOrder(p);
+    return v != linkRankOf(p, linked, n);
 }
 // The part of the player that says which player it is linked to.
 struct PlayerLink {
