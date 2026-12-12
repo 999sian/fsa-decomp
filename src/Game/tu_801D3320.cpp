@@ -286,7 +286,7 @@ static inline u8 tu801D3320_collectFree(char* this_, u8* ids, u8* out) {
     u8 n = tu801D3320_getRoomIds(this_, ids);
     u8 count = 0;
     for (int i = 0; i < n; i++) {
-        if (tu801D3320_isFreeRef(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]), *(s32*)(this_ + 0x4))) {
+        if (tu801D3320_isClear(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]), *(s32*)(this_ + 0x4))) {
             count++;
             *out++ = ids[i];
         }
