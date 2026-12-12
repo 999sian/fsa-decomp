@@ -118,10 +118,10 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        if (pushInRange(a->x, a->y, *(f32*)(p + 0x0), *(f32*)(p + 0x4), *(f32*)(p + 0x1c))) {
+        if (pushInRangeY(a->y, a->x, *(f32*)(p + 0x4), *(f32*)(p + 0x0), *(f32*)(p + 0x1c))) {
             f32 dy = a->y;
-            dy -= *(f32*)(p + 0x4);
             f32 dx = a->x;
+            dy -= *(f32*)(p + 0x4);
             dx -= *(f32*)(p + 0x0);
             s16 ang = -*(s16*)(p + 0x30);
             f32 c = JMASCos(ang);
@@ -160,6 +160,12 @@ static inline u8 isFadedOut(const char* p) {
         ret = 1;
     }
     return ret;
+}
+
+static inline void setVec(f32* v, const f32 x, const f32 y, const f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
 }
 
 struct EffectMgr {
