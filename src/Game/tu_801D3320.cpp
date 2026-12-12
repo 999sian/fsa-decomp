@@ -265,7 +265,7 @@ static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
 }
 
 static inline u8 tu801D3320_pickPoint(u8* list, int n) {
-    s8 point = ((s8*)list)[fn_801CD664(n)];
+    s8 point = tu801D3320_pick(list, n);
     return point;
 }
 
