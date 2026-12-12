@@ -50,6 +50,26 @@ static inline f32* lnbmRoomBounds(s32 room) {
     return (f32*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
 }
 
+// Hits the tiles under the four corners of the collision box.
+static inline void lnbmHitTiles(u8* this_) {
+    const JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
+    f32* box = (f32*)(this_ + 0x80);
+    JGeometry::TVec3<f32> corner(*pos);
+    corner.x = pos->x + box[0];
+    s32 j;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        corner.y = pos->y + box[1];
+        for (j = 0; j < 2; j++) {
+            if (fn_801CCC78(&corner, *(s32*)(this_ + 4))) {
+                fn_802A20F0(lbl_8053AC98, &corner, -1, *(s32*)(this_ + 4), 0, 0);
+            }
+            corner.y += box[3] - box[1];
+        }
+        corner.x += box[2] - box[0];
+    }
+}
+
 inline void* lnbmMgr() { u8* m = fn_8020D58C(); return m + m[1] * 0x784 + 4; }
 
 
@@ -96,15 +116,7 @@ extern "C" void fn_801BEF40(u8* this_) {
         s16 ang = r * lbl_8053ED04;
         fn_8013CAA4(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
     }
-    int room = *(s32*)(this_ + 0x4);
-    u8* mgr = (u8*)fn_802D6A9C();
-    f32* rb;
-    if (room < 8) {
-        rb = (f32*)(mgr + 0xcc);
-    } else {
-        rb = (f32*)(mgr + 0xdc);
-    }
-    if (!ItemBase_inArea(rb, &pos->x)) {
+    if (!ItemBase_inArea(lnbmRoomBounds(*(s32*)(this_ + 0x4)), &pos->x)) {
         *(u32*)(this_ + 0x230) |= 0x2000;
         return;
     }
