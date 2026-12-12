@@ -230,15 +230,16 @@ static inline void fillPanelTiles(u8* self, s32 state, s32& idx) {
         vec.x += lbl_80542870;
     }
 }
-static inline void setPanelTiles(u8* self, s32 state) {
+static inline void setPanelTiles(u8* self, s32 state, u16& idx) {
     JGeometry::TVec3f vec;
     JGeometry::TVec3f saved;
+    idx = lbl_80542868[state];
     vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
     saved = vec;
     *(s32*)(self + 0x258) = state;
     for (s32 i = 0; i < 6; ++i) {
         for (s32 j = 0; j < 6; ++j) {
-            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), lbl_80542868[state]);
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
             vec.y += lbl_80542870;
         }
         vec.y = saved.y;
@@ -597,8 +598,6 @@ done:
 }
 
 extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
-    s32 idx;
-    s16 old;
     Vec8035A860 cv;
     f32 box[4];
     f32 v8[2];
@@ -606,6 +605,8 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     f32 py;
     s32 k;
     s8 r;
+    s16 old;
+    u16 tile;
 
     if (self[0x245] != 0) {
         u8* p = fn_801902C0();
@@ -719,7 +720,8 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        fillPanelTiles(self, 1, idx);
+        tile = lbl_80542868[1];
+        spawnGridState(self, tile, 1);
     }
 }
 
