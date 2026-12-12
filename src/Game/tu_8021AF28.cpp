@@ -12,6 +12,11 @@ extern "C" bool fn_80219E04(void* thisObj);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern const f32 lbl_8053FCD4;
 extern "C" const f32 lbl_8053FCC8;
+struct Tu8021AF28Actor : public Actor {
+    /* 0x230 */ u32 flags;
+    u8 pad234[0x280 - 0x234];
+    /* 0x280 */ u32 frame;
+};
 static inline s32 getDrawLayer(void* obj, s32 layer) {
     if (fn_80219E04(obj)) {
         layer = -6;
@@ -48,13 +53,10 @@ extern "C" void fn_8021AFB8(void* this_) {
     char* p = (char*)this_;
     DrawRec rec;
     f32 m[3][4];
-    s8 v = 0;
-    rec.b1f = v;
-    if (fn_80219E04(this_)) {
-        v = -6;
-    }
+    rec.b1f = 0;
+    s32 layer = getDrawLayer(this_, 0);
     u32 flags = *(u32*)(p + 0x230);
-    rec.b1d = v;
+    rec.b1d = layer;
     if (flags & 0x2000) {
         m[0][3] = 0.0f;
         m[1][3] = 0.0f;
@@ -73,7 +75,7 @@ extern "C" void fn_8021AFB8(void* this_) {
     fn_801F06F0(this_, lbl_8046A660, *(u32*)(p + 0x280) + 0x25c, &rec, 1.0f, 1.0f, -1);
     u32 skip = *(u32*)(p + 0x138);
     u32 id = *(u32*)(p + 0x280) + 0x25c;
-    ((u8*)&rec.w10)[3] = 200;
+    ((u8*)&rec)[0x13] = 200;
     rec.b1d = 0;
     if (skip == 0) {
         fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, id, 0);
