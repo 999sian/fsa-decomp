@@ -337,7 +337,6 @@ extern "C" void fn_8019D958(char* this_) {
     }
 }
 
-#pragma opt_lifetimes off
 extern "C" void fn_8019DC5C(char* this_) {
     s32 n;
     char* actor;
