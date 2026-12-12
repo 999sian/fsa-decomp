@@ -388,7 +388,9 @@ static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     Vec pos;
     f32 ry = tuRandF();
     f32 rx = tuRandF();
-    tuSetVec(&pos, lbl_805423D0 * rx + fx, lbl_805423D0 * ry + fy, lbl_805423A0);
+    pos.y = lbl_805423D0 * ry + fy;
+    pos.x = lbl_805423D0 * rx + fx;
+    pos.z = lbl_805423A0;
     Actor_CreateByID(fn_801F856C(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
 }
 
