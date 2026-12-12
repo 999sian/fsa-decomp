@@ -199,54 +199,6 @@ static inline void tu801D3320_setCurrent(char* this_, u32 i) {
     }
 }
 
-static inline u8 tu801D3320_has(u32 id, u8* list, int n) {
-    u8 found = 0;
-    for (int i = 0; i < n; i++) {
-        if (id == list[i]) {
-            found = 1;
-            break;
-        }
-    }
-    return found;
-}
-
-static inline u8 tu801D3320_findFarthest(char* this_, u8* ids) {
-    u8 n = tu801D3320_getRoomIds(this_, ids);
-    u8 best = 0;
-    f32 bestD = -1.0f;
-    for (int i = 0; i < n; i++) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
-            Vec3f p;
-            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
-            if (tu801D3320_isFreeT(&p, this_)) {
-                f32 dx = p.x - *(f32*)(this_ + 0xc);
-                f32 dy = p.y - *(f32*)(this_ + 0x10);
-                f32 dx2 = dx * dx;
-                f32 dy2 = dy * dy;
-                f32 d = dx2 + dy2;
-                if (d > bestD) {
-                    bestD = d;
-                    best = ids[i];
-                }
-            }
-        }
-    }
-    return best;
-}
-
-static inline u8 tu801D3320_pick(u8* list, int n) {
-    return list[fn_801CD664(n)];
-}
-
-static inline u8 tu801D3320_isFreeRef(const Vec3f& pos, s32 room) {
-    u8 ok = 1;
-    s32 r = room;
-    if (fn_801CCBD0(&pos, r) || fn_801CCB1C(&pos, r)) {
-        ok = 0;
-    }
-    return ok;
-}
-
 static inline u8 tu801D3320_isClear(const Vec3f& pos, s32 room) {
     u8 ok = 1;
     if (fn_801CCBD0(&pos, room) || fn_801CCB1C(&pos, room)) {
