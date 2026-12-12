@@ -2083,43 +2083,41 @@ static inline u8 ee8f4_t(Actor* a, s32 i) {
     return t;
 }
 
-#pragma opt_common_subs off
-extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, s32 d) {
-    Vec best;
-    Vec p;
-    f32 min;
+#pragma opt_common_subs on
+extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, int d) {
+    JGeometry::TVec3<f32> best;
+    JGeometry::TVec3<f32> p;
+    p.x = a->field_0C.x;
+    p.y = a->field_0C.y;
+    p.z = a->field_0C.z;
+    best.x = 0.0f;
+    best.y = 1.0f;
+    best.z = 0.0f;
+    f32 min = best.squared();
+    p.y = a->field_0C.y - a->field_0C.z;
 
-    p = a->field_0C;
-    best.x = lbl_8053F740;
-    best.y = lbl_8053F744;
-    best.z = lbl_8053F740;
-    min = blkSquareMag(&best);
-    p.y = p.y - p.z;
-
-    u8 first = 1;
-    s32 slot = 0;
-    while (slot < 4) {
+    bool first = true;
+    for (int slot = 0; slot < 4; slot++) {
         if (d != 0) {
             slot = d - 1;
         }
         if (fn_8023F264(slot)) {
-            s32 t = (s32)a->field_04;
-            u8 ok = 0;
-            if (ee8f4_eq(fn_8023DE58(slot), t) || ee8f4_t(a, slot)) {
-                ok = 1;
+            bool ok = false;
+            if (ee8f4_eq(fn_8023DE58(slot), (s32)a->field_04) || ee8f4_t(a, slot)) {
+                ok = true;
             }
             if (ok && !fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
-                Vec delta;
-                blkSubtract(&a->field_1AC[slot], &p, &delta);
+                JGeometry::TVec3<f32> delta;
+                delta.sub(*(JGeometry::TVec3<f32>*)&a->field_1AC[slot], p);
                 if (first) {
-                    min = blkSquareMag(&delta);
-                    best = delta;
-                    first = 0;
+                    first = false;
+                    min = delta.squared();
+                    best.set(delta);
                 } else {
-                    f32 d2 = blkSquareMag(&delta);
+                    f32 d2 = delta.squared();
                     if (d2 < min) {
                         min = d2;
-                        best = delta;
+                        best.set(delta);
                     }
                 }
             }
@@ -2127,36 +2125,19 @@ extern "C" void fn_801EE558(Actor* a, Vec* b, f32* c, s32 d) {
         if (d != 0) {
             break;
         }
-        slot++;
     }
 
     if (b != 0) {
-        f32 len = lbl_8053F740;
-        best.z = len;
+        best.z = 0.0f;
         if (c != 0) {
-            f32 d2 = blkSquareMag(&best);
-            if (d2 <= lbl_8053F748 * lbl_80539D44[0]) {
-                b->x = b->y = b->z = len;
-            } else {
-                f32 inv = blkInvSqrt(d2);
-                blkScale(&best, b, inv);
-                len = inv * d2;
-            }
-            *c = len;
+            *c = ((JGeometry::TVec3<f32>*)b)->normalize(best);
         } else {
-            f32 d2 = blkSquareMag(&best);
-            if (d2 <= lbl_8053F748 * lbl_80539D44[0]) {
-                b->x = b->y = b->z = len;
-            } else {
-                f32 inv = blkInvSqrt(d2);
-                blkScale(&best, b, inv);
-            }
+            ((JGeometry::TVec3<f32>*)b)->normalize(best);
         }
     } else if (c != 0) {
-        *c = blkSqrt(min);
+        *c = JGeometry::TUtilf::sqrt(min);
     }
 }
-#pragma opt_common_subs on
 /* --- 0x801F0E34: publish/refresh the four slot-sound entries ---------------
  * Dispatch on `code` (0x30000-based slot ids) to re-arm one of the four
  * slot-sound entries, then resolve and publish the actor's slot state.  The
