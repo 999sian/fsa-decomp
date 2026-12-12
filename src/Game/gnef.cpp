@@ -491,6 +491,10 @@ extern const f32 lbl_80541414;
 extern const f32 lbl_80541418;
 
 
+static inline s32 gnefRoom(const u8* actor) {
+    return *(const s32*)(actor + 4);
+}
+
 static inline f32 gnefSqrt(f32 x) {
     f32 result;
     if (x > lbl_80541400) {
