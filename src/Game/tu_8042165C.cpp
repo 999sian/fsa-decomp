@@ -447,11 +447,12 @@ static inline void SetTimerDigitAt(u8* this_, const u64* a, const u64* b, u32 po
     GetPicture(this_, b[pos])->changeTexture(tex, 0);
 }
 
-static inline void SetTimerDigit(u8* this_, u32 idx, int pos, int digit) {
-    u32 tex = fn_804030C4(0x54494d47, lbl_804B1434[digit]);
-    GetPicture(this_, hudTimerTagsA[idx][pos])->changeTexture(tex, 0);
-    GetPicture(this_, hudTimerTagsB[idx][pos])->changeTexture(tex, 0);
+static inline void SetTimerDigit(u8* this_, u32 tex, const u64* a, const u64* b, u32 pos) {
+    GetPicture(this_, a[pos])->changeTexture(tex, 0);
+    GetPicture(this_, b[pos])->changeTexture(tex, 0);
 }
+
+static inline const u64* TimerTagsA(u32 idx) { return hudTimerTagsA[idx]; }
 
 // Virtual slot 68 of an object returned by SubObj::w13: calls (u32, 0).
 static inline void CallSlot68(u8* obj, u32 s) {
