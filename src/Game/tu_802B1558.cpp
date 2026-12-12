@@ -61,14 +61,13 @@ struct ResetData {
     /* 0x05 */ u8 unk_0x5;
     /* 0x06 */ u8 unk_0x6[0x1a];
 
-    static void copy(u8* dst, const u8* src, u32 size) {
-        for (u32 i = 0; i < size; i++) {
-            dst[i] = src[i];
-        }
-    }
+    static u8& saved(int i) { return ((u8*)0x80700000)[i]; }
+    u8& byte(int i) { return ((u8*)this)[i]; }
 
     void save() {
-        copy((u8*)0x80700000, (u8*)this, sizeof(ResetData));
+        for (int i = 0; i < 32; i++) {
+            saved(i) = byte(i);
+        }
     }
 };
 
