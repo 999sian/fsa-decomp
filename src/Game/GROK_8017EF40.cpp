@@ -1208,7 +1208,7 @@ struct GrokMarkers {
     u8 active[4];                      // 0x304
 };
 extern const f32 lbl_8053DEAC;
-extern "C" void fn_80181BC8(void* this_, u32 param_2, s32 param_3) {
+extern "C" void fn_80181BC8(GrokSelf* this_, u32 param_2, s32 param_3) {
     u8* self = (u8*)this_;
     s32 iVar12;
     u8* vec = (u8*)this_;
