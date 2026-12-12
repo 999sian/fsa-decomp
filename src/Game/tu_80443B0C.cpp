@@ -19,10 +19,6 @@ struct MsgInfoBlock_80443B0C {
 };
 
 
-struct FsaBlock48 {
-    u32 w[12];
-};
-
 extern "C" void __dl__FPv(void* p);
 extern const f32 lbl_80543D78;
 extern const f32 lbl_80543D70;
