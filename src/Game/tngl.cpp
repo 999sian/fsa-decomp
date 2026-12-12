@@ -121,20 +121,19 @@ extern "C" void fn_803D9AA4(u8* this_) {
             *(s32*)(this_ + 0x240) += 1;
             break;
         }
-        i = *(s32*)(this_ + 0x240) = 0;
+        i = 0;
+        *(s32*)(this_ + 0x240) = i;
         *(s32*)(this_ + 0x244) = -1;
         *(s32*)(this_ + 0x248) = i;
         for (q = this_; i < 4; i++, q += 4) {
-            s32 pillar = fn_8023DE58(i);
-            if (pillar < 8) {
+            if (fn_8023DE58(i) < 8) {
                 id = 0x3ae;
                 if (fn_80237060(0) == 2) id = 0x3af;
                 fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
                 id = 0x3ac;
                 if (fn_80237060(0) == 2) id = 0x3ad;
-                pillar = (s32)fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                *(void**)(q + 0x290) = fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
             }
-            *(s32*)(q + 0x290) = pillar;
         }
         *(s32*)(this_ + 0x238) = 0x3c;
         *(s32*)(this_ + 0x230) = 1;
