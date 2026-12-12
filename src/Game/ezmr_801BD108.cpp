@@ -119,6 +119,8 @@ struct EzmrActor {
     s16 mBallAngle;   // 0x2fc
 };
 
+#pragma opt_propagation off
+
 extern "C" void fn_801BD348(u8* this_) {
     s32 sw;
     s16 v;
