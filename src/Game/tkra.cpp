@@ -356,16 +356,16 @@ inline void tkraCreateItems2(char* p) {
         pos.z = v.z;
         if ((u8)fn_8022F514(i) == 1) {
             if (i == *(s32*)(p + 0x244)) {
-                u32 param = (i << 24) + *(u32*)(p + 0x234);
-                param += (*(u32*)(p + 0x244) << 26) + 0x80000000;
+                u32 param = bits + *(u32*)(p + 0x234);
+                param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + param;
                 s32 room = fn_8023DE58(i);
-                ((TkraObj*)p)->ids[i] = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                *out = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
             }
         } else if (i == *(s32*)(p + 0x244)) {
-            u32 param = (i << 24) + *(u32*)(p + 0x234);
-            param += (*(u32*)(p + 0x244) << 26) + 0x80000000;
+            u32 param = bits + *(u32*)(p + 0x234);
+            param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + param;
             s32 room = fn_8023DE58(i);
-            ((TkraObj*)p)->ids[i] = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+            *out = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
         }
     }
 }
