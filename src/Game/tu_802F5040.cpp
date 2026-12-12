@@ -2336,18 +2336,16 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
 #pragma opt_strength_reduction reset
 extern "C" u32 lbl_8046F9F0[];
 extern "C" f32 lbl_80541598;
-#pragma opt_lifetimes off
-extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
-    JGeometry::TVec3<f32> trans(*(JGeometry::TVec3<f32>*)arr);
+#pragma opt_lifetimes on
+extern "C" void fn_802FC268(u8* self, JGeometry::TVec3<f32>* pos, s32 a, u16* idx) {
+    JGeometry::TVec3<f32> trans;
     GXTexObj texObj;
     Mtx m;
     s32 cnt[16];
     GXTlutObj tlut[16];
-    f32* pos=(f32*)arr;
-    u16* idx=(u16*)v;
-    f32 k=lbl_80541598*((f32)a-lbl_80541520);
-    trans.y+=k;
-    trans.z+=k;
+    trans.set(*pos);
+    trans.y+=1024.0f*((f32)a-0.5f);
+    trans.z+=1024.0f*((f32)a-0.5f);
     PSMTXTrans(m,trans.x,trans.y,trans.z);
     fn_8013B3CC(lbl_8053AB10,m);
     for(int i=0;i<16;i++) {
@@ -2361,8 +2359,7 @@ extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
                 for(int x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
                     u16 id=idx[((by*2+bx)*16+y)*16+x];
                     if(id) {
-                        u16* lut=*(u16**)(self+0x24);
-                        for(int sy=0;sy<2;sy++) for(int sx=0;sx<2;sx++) cnt[(lut[id*4+sy*2+sx]>>12)&15]++;
+                        for(int sy=0;sy<2;sy++) for(int sx=0;sx<2;sx++) cnt[((*(u16**)(self+0x24))[id*4+sy*2+sx]>>12)&15]++;
                     }
                 }
             }
@@ -2375,12 +2372,13 @@ extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
             GXBegin(GX_QUADS,GX_VTXFMT0,cnt[pal]*4);
             for(int by=0;by<2;by++) {
                 for(int bx=0;bx<2;bx++) {
-                    for(int y=0;y<16 && by*16+y<*(s32*)(self+0x2384)/2;y++) {
-                        for(int x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
+                    s32 y,x,sy,sx;
+                    for(y=0;y<16 && by*16+y<*(s32*)(self+0x2384)/2;y++) {
+                        for(x=0;x<16 && bx*16+x<*(s32*)(self+0x2380)/2;x++) {
                             u16 id=idx[((by*2+bx)*16+y)*16+x];
                             if(id) {
-                                for(int sy=0;sy<2;sy++) {
-                                    for(int sx=0;sx<2;sx++) {
+                                for(sy=0;sy<2;sy++) {
+                                    for(sx=0;sx<2;sx++) {
                                         u16 tile=(*(u16**)(self+0x24))[id*4+sy*2+sx];
                                         if(((tile>>12)&15)==pal) {
                                             int px=bx*32+x*2+sx;
@@ -2390,22 +2388,16 @@ extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
                                             u16 c=b+65;
                                             u16 d=c-1;
                                             u16 flags=tile&0xfff;
-                                            f32 tx=pos[0]+(f32)(px*8);
-                                            f32 ty=pos[1]+(f32)(py*8);
-                                            f32 scale=lbl_8054152C;
-                                            f32 step=lbl_80541534;
-                                            tx*=scale;
-                                            ty*=scale;
-                                            f32 tx1=step+tx;
-                                            f32 ty1=step+ty;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=vertex; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=vertex; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=flags;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=tx; (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=ty;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=b; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=b; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=flags^0x400;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=tx1; (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=ty;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=c; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=c; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=flags^0xc00;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=tx1; (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=ty1;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=d; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=d; (*(volatile PPCWGPipe*)GXFIFO_ADDR).u16=flags^0x800;
-                                            (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=tx; (*(volatile PPCWGPipe*)GXFIFO_ADDR).f32=ty1;
+                                            f32 tx=(pos->x+(f32)(px*8))*0.0078125f;
+                                            f32 ty=(pos->y+(f32)(py*8))*0.0078125f;
+                                            GXWGFifo.u16=vertex; GXWGFifo.u16=vertex; GXWGFifo.u16=flags;
+                                            GXWGFifo.f32=tx; GXWGFifo.f32=ty;
+                                            GXWGFifo.u16=b; GXWGFifo.u16=b; GXWGFifo.u16=flags^0x400;
+                                            GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=ty;
+                                            GXWGFifo.u16=c; GXWGFifo.u16=c; GXWGFifo.u16=flags^0xc00;
+                                            GXWGFifo.f32=0.0625f+tx; GXWGFifo.f32=0.0625f+ty;
+                                            GXWGFifo.u16=d; GXWGFifo.u16=d; GXWGFifo.u16=flags^0x800;
+                                            GXWGFifo.f32=tx; GXWGFifo.f32=0.0625f+ty;
                                         }
                                     }
                                 }
@@ -2417,7 +2409,6 @@ extern "C" void fn_802FC268(u8* self, u8* arr, s32 a, u32 v) {
         }
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_8013B438(void* mgr);
 extern "C" void* fn_802D6A9C();
 extern "C" void load__10JUTTextureF11_GXTexMapID(void* tex, s32 id);
@@ -2505,15 +2496,15 @@ extern "C" void fn_802FC80C(u8* this_) {
                 GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0);
                 GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
             }
-            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), i, *(u16**)(this_ + i * 4 + 0x28));
+            fn_802FC268(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), i, *(u16**)(this_ + i * 4 + 0x28));
         } else if (i >= 4 && i < 8 && this_[i + 0x235c] != 0) {
             GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0);
             GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
-            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2374), i - 4, *(u16**)(this_ + i * 4 + 0x28));
+            fn_802FC268(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2374), i - 4, *(u16**)(this_ + i * 4 + 0x28));
         } else if (this_[0x2365] != 0 && i == 8 && this_[0x235c] != 0) {
             GXSetAlphaCompare((GXCompare)1, 0xff, (GXAlphaOp)0, (GXCompare)4, 0);
             GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)0);
-            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), 0, *(u16**)(this_ + 0x28));
+            fn_802FC268(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), 0, *(u16**)(this_ + 0x28));
         }
     }
 }
