@@ -471,10 +471,9 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
     uz.u = (gz->seed >> 9) | 0x3f800000;
     speed = lbl_80541D20;
-    height = lbl_80541D3C;
     randZ = uz.f;
     randZ -= one;
-    z = height * randZ + height;
+    z = lbl_80541D3C * randZ + lbl_80541D3C;
     cs = JMASCos(ang);
     y = speed * cs;
     sn = JMASSin(ang);
@@ -484,6 +483,7 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
     vel.z = z;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
     char* a; char* b; f32 r;
     a = fn_801F666C(fn_801F856C(), id);
@@ -493,23 +493,24 @@ extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
         pos.z = lbl_80541D10;
         pos.x += lbl_80541D14;
         pos.y += lbl_80541D44;
-        id = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
+        id = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
         if (id >= 0) {
             b = fn_801F666C(fn_801F856C(), id);
             if (b != 0) {
                 if (mode) {
-                    ang += (int)(lbl_80541D70 - lbl_80541D74 * GNLD_RND);
-                    JGeometry::TVec3<f32> v(lbl_80541D20 * JMASSin(ang), lbl_80541D20 * JMASCos(ang), lbl_80541D3C * GNLD_RND + lbl_80541D3C);
+                    JGeometry::TVec3<f32> v;
+                    GnldThrow(v, ang);
                     *(JGeometry::TVec3<f32>*)(b + 0x3c) = v;
                 } else {
-                    JGeometry::TVec3<f32> v(lbl_80541D20 - lbl_80541D78 * GNLD_RND, lbl_80541D20 - lbl_80541D78 * GNLD_RND, lbl_80541D3C * GNLD_RND + lbl_80541D3C);
+                    JGeometry::TVec3<f32> v;
+                    GnldScatter(v);
                     *(JGeometry::TVec3<f32>*)(b + 0x3c) = v;
                 }
             }
         }
     }
 }
-
+#pragma opt_propagation reset
 // Shared JAudio pool __sinit (docs/game/sinit_pools.md). Drop the ESD
 // macros/typedefs that clash with the JSystem headers first.
 #undef ALIGN_NEXT
