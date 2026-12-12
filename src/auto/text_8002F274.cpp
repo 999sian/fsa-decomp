@@ -416,7 +416,6 @@ extern "C" void* fn_8002FB90(const void* data, JKRHeap* heap) {
     }
     return bank;
 }
-#pragma opt_lifetimes reset
 extern "C" void* fn_8003026C(JASBasicBank* bank, char* data, char* key) {
     char* p;
     unsigned long* off = (unsigned long*)(data + 0x20);
