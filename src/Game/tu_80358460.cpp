@@ -24,12 +24,12 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     f32 sy;
     f32 cx;
     f32 sx;
-    sz = JMath::sincosTable_.sinShort(rz);
-    cz = JMath::sincosTable_.cosShort(rz);
-    sy = JMath::sincosTable_.sinShort(ry);
-    cy = JMath::sincosTable_.cosShort(ry);
     cx = JMath::sincosTable_.cosShort(rx);
     sx = JMath::sincosTable_.sinShort(rx);
+    cy = JMath::sincosTable_.cosShort(ry);
+    sy = JMath::sincosTable_.sinShort(ry);
+    cz = JMath::sincosTable_.cosShort(rz);
+    sz = JMath::sincosTable_.sinShort(rz);
     f32 sxsy = sx * sy;
     f32 cxcz = cx * cz;
     f32 cxsz = cx * sz;
