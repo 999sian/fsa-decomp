@@ -3369,7 +3369,13 @@ inline bool padActiveBDBC(char* p, s32& linked) {
     if ((getMode5(p, linked) == 4 && (linked = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
     return true;
 }
-#pragma opt_common_subs off
+inline u32 padTrigger(char* p, u32 mask) {
+    return !padActive5(p) ? 0 : fn_80309D24(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
+}
+inline u32 padTriggerB(char* p, u32 mask) {
+    return !padActive5(p) ? 0 : fn_80309D6C(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
+}
+#pragma opt_lifetimes on
 void fn_8024BDBC(char* p) {
     s32 me;
     s32 linked;
@@ -3397,7 +3403,6 @@ void fn_8024BDBC(char* p) {
     if (S32(p,0x3b4)>=8) fn_8030381C(S32(p,4));
     fn_80458880(lbl_8053AF80,0x1e,(s8)S32(p,4));
 }
-#pragma opt_common_subs reset
 u8 Player_GetField_0xce8(char* p) { return U8(p, 0xce8); }
 BOOL fn_8024C35C(char* p) { return S32(p, 0x3b4) >= 8 ? 1 : 0; }
 JGeometry::TVec3<f32>* fn_8024C378(char* p) {
