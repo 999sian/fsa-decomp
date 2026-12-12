@@ -214,6 +214,14 @@ extern const f32 lbl_80463678[4][2];
 extern const f32 lbl_8053BE94;
 extern const f32 lbl_8053BF00;
 
+// The four tiles around a boulder that decide where it lands.
+static const f32 sOiwaTileOffsets[4][2] = {
+    { -8.0f, -8.0f },
+    { 8.0f, -8.0f },
+    { -8.0f, 8.0f },
+    { 8.0f, 8.0f },
+};
+
 // Is a player's ball inside the box?
 static inline u8 oiwaBallInBox(s32 i, s32 j, f32 x0, f32 y0, f32 x1, f32 y1) {
     JGeometry::TVec3<f32> pt;
@@ -249,6 +257,17 @@ static inline f32* oiwaRoomArea(s32 room) {
 }
 
 extern "C" void fn_800F5E08(char* this_) {
+    JGeometry::TVec3<f32> d;
+    JGeometry::TVec3<f32> pt;
+    JGeometry::TVec3<f32> p;
+    s32 j;
+    JGeometry::TVec3<f32>* pptr;
+    s32 room;
+    s32 bid;
+    s32 mapRoom;
+    const f32* off;
+    s32 i;
+    s32 id;
     if (*(s32*)(this_ + 0x240) != 0) {
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x240) != 2 && *(s32*)(this_ + 0x244) >= 120) {
@@ -262,8 +281,7 @@ extern "C" void fn_800F5E08(char* this_) {
                 *(u8*)(this_ + 0x11c) = 0;
             }
         } else {
-            s32 room;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 room = *(s32*)(this_ + 4);
                 s32 r = fn_8023DE58(i);
                 if (r == room) {
@@ -275,8 +293,8 @@ extern "C" void fn_800F5E08(char* this_) {
                     y0 += *(f32*)(this_ + 0x10);
                     x1 += *(f32*)(this_ + 0xc);
                     y1 += *(f32*)(this_ + 0x10);
-                    for (s32 j = 0; j < 8; j++) {
-                        if (oiwaBallInBox(i, j, x0, y0, x1, y1)) {
+                    for (j = 0; j < 8; j++) {
+                        if (oiwaBallInBox(i, j, pt, x0, y0, x1, y1)) {
                             fn_8022DF48(i);
                             break;
                         }
@@ -293,10 +311,9 @@ extern "C" void fn_800F5E08(char* this_) {
     }
     *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x23c) & 3;
     fn_801F2B7C(this_, 2, -1, 6);
-    s32 id = fn_801F2718(this_, 'OIWA');
+    id = fn_801F2718(this_, 'OIWA');
     if (id != -1) {
         char* other = (char*)fn_801F666C(fn_801F856C(), id);
-        JGeometry::TVec3<f32> d;
         d.sub(OIWA_POS(this_), OIWA_POS(other));
         if (d.x > 0.0f) {
             *(f32*)(this_ + 0x3c) = 0.5f;
@@ -320,19 +337,20 @@ extern "C" void fn_800F5E08(char* this_) {
             *(f32*)(eff + 0x3c) = 0.0f;
         }
         if (*(u8*)(this_ + 0x230) == 4) {
-            for (s32 k = 0; k < 4; k++) {
-                JGeometry::TVec3<f32> p;
-                p = OIWA_POS(this_);
-                p.x += lbl_80463678[k][0];
-                p.y += lbl_80463678[k][1];
-                s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(&p, *(u32*)(this_ + 4));
+            pptr = &p;
+            for (j = 0; j < 4; j++) {
+                off = lbl_80463678[j];
+                *pptr = OIWA_POS(this_);
+                pptr->x = pptr->x + off[0];
+                pptr->y = pptr->y + off[1];
+                s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(pptr, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
                     fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                     fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
                     fn_801F0E34(this_, 0x4002c, 0);
-                    s32 bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
+                    bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
                     char* b = (char*)fn_801F666C(fn_801F856C(), bid);
                     OIWA_POS(this_) = OIWA_POS(b);
                     *(f32*)(this_ + 0x14) = lbl_8053BE94;
@@ -341,7 +359,8 @@ extern "C" void fn_800F5E08(char* this_) {
             }
         }
     }
-    if (50.0f + oiwaRoomArea(*(s32*)(this_ + 4))[3] < *(f32*)(this_ + 0x10)) {
+    mapRoom = *(s32*)(this_ + 4);
+    if (50.0f + oiwaRoomArea(mapRoom)[3] < *(f32*)(this_ + 0x10)) {
         *(u8*)(this_ + 0x11c) = 0;
     }
 }
