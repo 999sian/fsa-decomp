@@ -194,7 +194,7 @@ static inline void setPanelTiles(u8* self, s32 state) {
     }
 }
 static inline f32 signedSquare(f32 x) {
-    return x * __fabsf(x);
+    return __fabsf(x) * x;
 }
 static inline bool isOpposite(s8 a, s8 b) {
     return a * b < 0;
