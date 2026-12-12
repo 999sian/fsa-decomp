@@ -122,6 +122,14 @@ static inline void fn_80362C44_deleteEmitter(void*& emitter) {
     }
 }
 
+// Replaces each of the room's four looping emitters with its ending effect.
+static inline void fn_80362C44_endRoomEmitters(EtcEmitters* self, void* pos) {
+    for (int i = 0; i < 4; i++) {
+        fn_8013CC50(0, pos, 1.0f, lbl_80542AF0[i], 0, 0, 0, 0, 1);
+        fn_80362C44_deleteEmitter(self->mRoomEmitters[i]);
+    }
+}
+
 static u32 fn_80362C44_findPlayer() {
     for (s32 i = 0; i < 4; i++) {
         u32 found = fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100);
