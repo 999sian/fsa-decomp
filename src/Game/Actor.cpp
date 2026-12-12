@@ -2817,7 +2817,7 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18
             } else {
                 pos.add(delta);
             }
-            if (fn_801F172C(a, id, (Vec*)&pos, p80, out2, c) != 0) {
+            if (fn_801F172C(a, id, (Vec*)&pos, (void*)ACTOR_BOX(p80), out2, c) != 0) {
                 ret = 1;
                 more = 0;
                 if (out1 != 0) {
