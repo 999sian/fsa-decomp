@@ -482,7 +482,6 @@ extern "C" void fn_8010DF98(u8* this_);
 extern "C" void fn_801D2608(void* p, void* a, s32 n);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* p, f32 f);
-extern u8 lbl_8049D710[];
 extern "C" void fn_801133C0(u8* this_) {
     fn_8010DF98(this_);
     *(u32*)(this_ + 0x234) = *(u32*)(this_ + 0x90) & 0x1f;
