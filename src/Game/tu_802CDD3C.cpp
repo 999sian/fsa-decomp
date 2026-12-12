@@ -4,6 +4,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
 
+#pragma pool_strings off
 
 extern "C" char lbl_804A927C[];
 struct ActorSlot5 {
