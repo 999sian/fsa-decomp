@@ -2432,7 +2432,11 @@ struct TagPair {
     u64 tag[2];
 };
 
+#ifdef MENU_INTRO
+struct Menu_IntroOld {
+#else
 struct Menu_Intro {
+#endif
     u8 pad0[0x10];
     J2DScreen* screens[4];      // 0x10
     u8 pad20[0x70 - 0x20];
