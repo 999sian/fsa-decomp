@@ -2715,62 +2715,6 @@ static inline void ATU7_setTVec3f(register const f32* src, register f32* dst) {
 }
 extern f32 lbl_8053F7A8;
 /* Walks from f18 towards f0C in steps clamped to the box p80 until the hit test passes. */
-static inline u8 stepToTarget(Actor* a, u32 id, const JGeometry::TVec3f& __restrict f0C, const JGeometry::TVec3f& __restrict f18, const f32* __restrict p80, f32* out1, f32* out2, u32 c) {
-    JGeometry::TVec3f pos(f18);
-    u8 more = 1;
-    u32 ret = 0;
-    f32 w = p80[2] - p80[0];
-    f32 h = p80[3] - p80[1];
-    if (w > 0.01f && h > 0.01f) {
-        f32 nr, r;
-        if (w < h) h = w;
-        r = h;
-        if (r > 8.0f) r = 8.0f;
-        r -= 0.01f;
-        r *= 0.5f;
-        nr = -r;
-        while (more != 0) {
-            u8 okx = 0;
-            u8 oky = 0;
-            JGeometry::TVec3f delta;
-            delta.sub(f0C, pos);
-            if (delta.x > r) {
-                delta.y = delta.y * (r / delta.x);
-                delta.x = r;
-            } else if (delta.x < nr) {
-                delta.y = delta.y * (nr / delta.x);
-                delta.x = nr;
-            } else {
-                okx = 1;
-            }
-            if (delta.y > r) {
-                delta.x = delta.x * (r / delta.y);
-                delta.y = r;
-            } else if (delta.y < nr) {
-                delta.x = delta.x * (nr / delta.y);
-                delta.y = nr;
-            } else {
-                oky = 1;
-            }
-            if (okx != 0 && oky != 0) {
-                pos.set(f0C);
-                more = 0;
-            } else {
-                pos.add(delta);
-            }
-            if (fn_801F172C(a, id, (Vec*)&pos, (void*)p80, out2, c) != 0) {
-                ret = 1;
-                more = 0;
-                if (out1 != 0) {
-                    out1[0] = pos.x;
-                    out1[1] = pos.y;
-                    out1[2] = pos.z;
-                }
-            }
-        }
-    }
-    return ret;
-}
 #pragma opt_lifetimes on
 extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const JGeometry::TVec3f& f18, const JGeometry::TBox2f& p80, f32* out1, f32* out2, u32 c) {
     JGeometry::TVec3f pos;
