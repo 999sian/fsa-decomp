@@ -132,6 +132,7 @@ extern "C" void fn_801D11FC(u8* this_)
     else *(s16*)(this_ + 0x33c) = lo;
 }
 #pragma opt_propagation reset
+#pragma opt_strength_reduction off
 extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     fn_801D1974_obj* object = this_;
     s32 ret = 0;
