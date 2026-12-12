@@ -741,7 +741,7 @@ inline s32 countLinkedBefore(s32 linked, s32 n) {
     }
     return c;
 }
-inline BOOL isOutOfOrder(s32 order, s32 rank) { return order != rank; }
+inline BOOL isOutOfOrder(s32 rank, s32 order) { return order != rank; }
 inline s32 linkRankCached(const char* p) {
     s32 c;
     s32 i;
