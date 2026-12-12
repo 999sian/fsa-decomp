@@ -682,7 +682,7 @@ extern "C" void fn_8012C030__4DMTWFv(char* this_) {
 
 extern "C" f32 lbl_8053CBEC;
 extern "C" f32 lbl_8053CBB0;
-extern "C" void fn_8012C170(char* this_) {
+extern "C" void fn_8012C170__4DMTWFv(char* this_) {
     f32 pos;
     f32 step;
     if (*(s32*)(this_ + 0x250) == 1) {
