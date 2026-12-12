@@ -164,6 +164,12 @@ public:
         strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search(tag)), text);
     }
 
+    void moveCursor(const u64& tag) {
+        f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(tag))->i.x;
+        f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(tag))->i.y;
+        ((J2DScreen*)f24)->search('Ndata04')->move(x, y);
+    }
+
     // Shows the selected stage's name and moves the cursor there; from 10 on it's the random choice.
     void showSelected(s32 selected) {
         const u64* tag;
@@ -834,11 +840,14 @@ extern "C" void* __ct__13Menu_8041787CFv(u8* p) {
     fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 0x24))->search('Tom01')), 0x100, 0, 0, 0);
     fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 0x24))->search('Tom02')), 0x100, 0, 0, 0);
 
-    for (int i = 0; i < 11; i++) {
-        u8 alpha = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sStageTags[i]))[0xb2];
-        u8* slot = p + i;
-        slot[0x123] = alpha;
-        slot[0x12e] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sNameTags[i]))[0xb2];
+    {
+        u8* slot;
+        for (int i = 0; i < 11; i++) {
+            u8 alpha = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sStageTags[i]))[0xb2];
+            slot = p + i;
+            slot[0x123] = alpha;
+            slot[0x12e] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sNameTags[i]))[0xb2];
+        }
     }
     for (int i = 0; i < 9; i++) {
         p[0x139 + i] = ((u8*)(*(J2DScreen**)(p + 0x24))->search(sPictureTags[i]))[0xb2];
