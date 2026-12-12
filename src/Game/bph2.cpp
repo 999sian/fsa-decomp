@@ -113,6 +113,36 @@ static inline void bph2_drawMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32 s
     rec.b1d = 2; rec.b1c = 1;
 }
 
+static inline void bph2_setMtx(f32 mtx[3][4], const f32 scale, f32 m00, f32 m01, f32 m02, f32 m10, f32 m11, f32 m12,
+                               f32 m20, f32 m21, f32 m22) {
+    mtx[0][0] = scale * m00;
+    mtx[1][0] = scale * m10;
+    mtx[2][0] = scale * m20;
+    mtx[0][1] = scale * m01;
+    mtx[1][1] = scale * m11;
+    mtx[2][1] = scale * m21;
+    mtx[0][2] = scale * m02;
+    mtx[1][2] = scale * m12;
+    mtx[2][2] = scale * m22;
+}
+
+static inline void bph2_setRotation(f32 mtx[3][4], f32& a, const f32 scale) {
+    f32 sz, sy, sx, cz, cx, cy;
+    sx = sin(lbl_8053E0C8);
+    sy = sin(a);
+    sz = sin(lbl_8053E0C8);
+    cx = cos(lbl_8053E0C8);
+    cy = cos(a);
+    cz = cos(lbl_8053E0C8);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
+    f32 sxsz = sx * sz;
+    f32 sxcz = sx * cz;
+    bph2_setMtx(mtx, scale, cy * cz, sxsy * cz - cxsz, cxcz * sy + sxsz, cy * sz, sxsy * sz + cxcz, cxsz * sy - sxcz,
+                -sy, sx * cy, cx * cy);
+}
+
 static inline void bph2_spinMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32& scale) {
     f32 sz, sy, sx, cz, cx, cy;
     sx = sin(lbl_8053E0C8);
