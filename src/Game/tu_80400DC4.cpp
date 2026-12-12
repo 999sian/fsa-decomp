@@ -8,11 +8,6 @@
 #include "JSystem/JUtility/JUTFont.h"
 
 
-static inline void setTextColors(J2DTextBox& box, JUtility::TColor a, JUtility::TColor b) {
-    box.mCharColor = JUtility::TColor(a.toUInt32());
-    box.mGradientColor = JUtility::TColor(b.toUInt32());
-}
-
 static inline void setTextCharColor(J2DTextBox& box, JUtility::TColor color) {
     box.mCharColor = JUtility::TColor(color.toUInt32());
 }
