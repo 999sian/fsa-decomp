@@ -528,28 +528,26 @@ void fn_80265E88(char*);
 void fn_802490A8(char*);
 void fn_8026FD14(char*);
 void fn_80251D50(char* p) {
+    PlayerTrail* t = (PlayerTrail*)p;
     s32 room;
-    char* q;
     u8 airborne;
     s32 i;
     airborne = 0;
-    i = 0;
-    q = p;
-    for (; i < 0x31; i++, q += 12) {
+    for (i = 0; i < 0x31; i++) {
         room = S32(p, 0x3b4);
-        if (U8(fn_802D6A9C(), room + 0x131df) != 0) {
-            if (F32(q, 0x40) > 0.0f) { airborne = 1; break; }
+        SceneRooms* scene = (SceneRooms*)fn_802D6A9C();
+        if (scene->getFlag(room) != 0) {
+            if (t->pos[i].z > lbl_80540034) { airborne = 1; break; }
             if (i == 0x30) {
-                if (U8(p, 0x284 + i) == 1) { airborne = 1; break; }
-            } else if (U8(p, 0x284 + i) == 1 && U8(p, 0x285 + i) == 1) {
+                if (t->onGround[i] == 1) { airborne = 1; break; }
+            } else if (t->onGround[i] == 1 && t->onGround[i + 1] == 1) {
                 airborne = 1; break;
             }
-        } else if (F32(q, 0x40) > 0.0f) { airborne = 1; break; }
+        } else if (t->pos[i].z > lbl_80540034) { airborne = 1; break; }
     }
-    if ((V3(p, 0x38) - V3(p, 8)).length() >= lbl_80540030 || airborne) {
+    if ((t->pos[0] - V3(p, 8)).length() >= lbl_80540030 || airborne) {
         if (U8(p, 0xce8) == 0 && U8(p, 0x454) == 0 && S32(p, 0x11f4) == 0 &&
             U8(p, 0x435) == 0 && U8(p, 0x1216) == 0) {
-            PlayerTrail* t = (PlayerTrail*)p;
             for (s32 n = 0x30; n > 0; n--) {
                 t->pos[n] = t->pos[n-1];
                 t->onGround[n] = t->onGround[n-1];
@@ -3475,11 +3473,6 @@ void fn_8024CAC8(char* p, s32 a2, s32 a3, u8 a4, u8 a5) {
 }
 
 extern const JGeometry::TVec3<f32> lbl_8046AE78[];
-static inline bool isPointInArea(f32 x, f32 y, const JGeometry::TBox2<f32>& area) {
-    JGeometry::TBox2<f32> box(x, y, x, y);
-    return box.intersect(area);
-}
-
 void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 a4, u8 a5) {
     if (S32(p, 0xd50) <= 0 && (S32(p, 0xd44) < 0 || S32(p, 0xd44) == a3) && S32(p, 0xd3c) < 0) {
         if (!(u8)isLinkOwner3(p) && a2 == S32(p, 0x3b4) && !fn_8025F448(p) && U8(p, 0xce8) == 0) {
