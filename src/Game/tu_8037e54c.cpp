@@ -3085,11 +3085,8 @@ static inline s32 messagePadding(const f32 value) {
 }
 static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, f32 fa, f32 fb, char* padbuf = NULL) {
     s32 pad = messagePadding(fa - width * fb);
-    for (s32 i = 0; i < 2; i++) {
-        if ((&lbl_8053AD78->f64)[i] == col - 1) {
-            (&lbl_8053AD78->f5c)[i] += pad;
-        }
-    }
+    if (lbl_8053AD78->f64 == col - 1) lbl_8053AD78->f5c += pad;
+    if (lbl_8053AD78->f68 == col - 1) lbl_8053AD78->f60 += pad;
     if (pad > 0) {
         snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
         strcat(out, padbuf);
@@ -3117,16 +3114,26 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char padbuf[16];
     char line[100];
     char c;
-    lbl_8053AD78->f5c = width;
-    lbl_8053AD78->f64 = width;
-    lbl_8053AD78->f60 = width;
-    lbl_8053AD78->f68 = width;
+    for (s32 i = 0; i < 2; i++) {
+        (&lbl_8053AD78->f5c)[i] = width;
+        (&lbl_8053AD78->f64)[i] = width;
+    }
     out[0] = 0;
     while ((c = (p = str + pos)[0]) != 0) {
         if (c == '\n') {
             line[len] = c;
             line[len + 1] = 0;
-            finishMessageLine(out, line, col, width, fa, fb, padbuf);
+            s32 pad = (s32)((fa - width * fb) / 2.0f + 0.5f);
+            for (s32 i = 0; i < 2; i++) {
+                if ((&lbl_8053AD78->f64)[i] == col - 1) {
+                    (&lbl_8053AD78->f5c)[i] += pad;
+                }
+            }
+            if (pad > 0) {
+                snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
+                strcat(out, padbuf);
+            }
+            strcat(out, line);
             width = lbl_805430C8;
             len = 0;
             col++;
@@ -3199,7 +3206,17 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
         }
     }
     line[len] = c;
-    finishMessageLine(out, line, col, width, fa, fb, padbuf);
+    s32 pad = (s32)((fa - width * fb) / 2.0f + 0.5f);
+    for (s32 i = 0; i < 2; i++) {
+        if ((&lbl_8053AD78->f64)[i] == col - 1) {
+            (&lbl_8053AD78->f5c)[i] += pad;
+        }
+    }
+    if (pad > 0) {
+        snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
+        strcat(out, padbuf);
+    }
+    strcat(out, line);
     return col;
 }
 struct T37Config {
