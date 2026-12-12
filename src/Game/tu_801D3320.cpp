@@ -269,8 +269,7 @@ static inline u8 tu801D3320_pickPoint(u8* list, int n) {
     return point;
 }
 
-static inline bool tu801D3320_isInRoom(char* this_, u32 i) {
-    s32 room = *(s32*)(this_ + 0x4);
+static inline bool tu801D3320_isInRoom(char* this_, u32 i, s32 room) {
     return room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), i);
 }
 
@@ -339,7 +338,8 @@ extern "C" void fn_801D3320(char* this_) {
         return;
     }
     u8 next = fn_801C976C(this_);
-    if (!tu801D3320_isInRoom(this_, next)) {
+    int curRoom = *(int*)(this_ + 0x4);
+    if (curRoom != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
         return;
     }
     if (!tu801D3320_contains(next, free, count)) {
