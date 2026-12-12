@@ -185,14 +185,15 @@ struct FileSelTables {
     char dateFormat[1];         // 0x868
 };
 
-static inline s32 getFileIconFrom(u32 slot, const FileSelTables* tbl, const s32* icons) {
+static inline s32 getFileIconFrom(u32 slot, const u8* base, const s32* icons) {
     u32 k = 0;
     s32 j;
     for (j = 0; j < 8; j++) {
         if (fn_803B8CAC(slot, j)) {
             k++;
         } else {
-            return tbl->icon[k];
+            const s32* t = (const s32*)(base + 0x730);
+            return t[k];
         }
     }
     return icons[7];
