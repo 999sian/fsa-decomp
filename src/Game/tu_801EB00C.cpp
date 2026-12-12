@@ -32,9 +32,9 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
 }
 
 static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __restrict v, JGeometry::TVec3<f32>* out) {
-    f32 z = v->z;
+    bool below = v->z <= *(f32*)(p + 0x14);
     out->set(0.0f, 0.0f, 0.0f);
-    if (z <= *(f32*)(p + 0x14)) {
+    if (below) {
         f32 d = JMAFastSqrt(pushDistSq(v->x, *(f32*)(p + 0x0), v->y, *(f32*)(p + 0x4)));
         if (d <= *(f32*)(p + 0x18)) {
             f32 t = 0.0f;
