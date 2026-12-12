@@ -88,6 +88,34 @@ class Twtg : public Actor {
 public:
     Twtg();
     void update();
+    void fn_80315EE8();
+    void fn_80315C84();
+    void fn_80315C80();
+    void fn_80313C20();
+    void fn_80315864();
+    void fn_80315460();
+    void fn_80315080();
+    void fn_80314B1C();
+    void fn_803146DC();
+    void fn_803142E4();
+    void fn_80313D7C();
+};
+
+typedef void (Twtg::*TwtgStateFn)();
+
+// State handlers, indexed by the state at +0x230.
+TwtgStateFn lbl_804AACDC[11] = {
+    &Twtg::fn_80315EE8,
+    &Twtg::fn_80315C84,
+    &Twtg::fn_80315C80,
+    &Twtg::fn_80313C20,
+    &Twtg::fn_80315864,
+    &Twtg::fn_80315460,
+    &Twtg::fn_80315080,
+    &Twtg::fn_80314B1C,
+    &Twtg::fn_803146DC,
+    &Twtg::fn_803142E4,
+    &Twtg::fn_80313D7C,
 };
 
 extern "C" void fn_80315C80(void) {}
