@@ -200,12 +200,11 @@ extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 // Whether the CI4 texture, centered on the origin, is opaque at a point.
 #pragma opt_propagation off
+#pragma opt_common_subs off
 static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     u8 hit = 0;
-    u32 halfY = image->mSizeY;
-    u32 halfX = image->mSizeX;
-    halfY >>= 1;
-    halfX >>= 1;
+    u32 halfY = (u32)image->mSizeY >> 1;
+    u32 halfX = (u32)image->mSizeX >> 1;
     x += halfX;
     y += halfY;
     if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
