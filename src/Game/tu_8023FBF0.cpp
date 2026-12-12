@@ -106,6 +106,19 @@ inline void shiftPlayerTrail(PlayerTrail* t) {
     }
 }
 
+// Puts the current position at the head of the trail. Same body as fn_8024B9E8.
+inline void pushTrail(PlayerTrail* t) {
+    if (U8(t, 0x1216) != 0) {
+        return;
+    }
+    for (int i = 0x30; i > 0; i--) {
+        t->pos[i] = t->pos[i - 1];
+        t->onGround[i] = t->onGround[i - 1];
+    }
+    t->pos[0] = *(JGeometry::TVec3<f32>*)&t->x;
+    t->onGround[0] = U8(PTR(t, 0xbf0), 0xb4);
+}
+
 // The scene manager's per-room flags.
 struct SceneRooms {
     u8 pad0[0x131df];
