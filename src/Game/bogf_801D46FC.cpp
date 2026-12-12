@@ -1199,7 +1199,7 @@ extern const f32 lbl_8053F0D4;
 extern const f32 lbl_8053F0DC;
 
 extern "C" f32 __fsels(f32, f32, f32);
-#pragma fp_relax on
+#pragma gen_fsel on
 extern "C" void fn_801D47DC(u8* this_) {
     s32 room = *(s32*)(this_ + 0x4);
     u8* g = fn_802D6A9C();
@@ -1211,7 +1211,7 @@ extern "C" void fn_801D47DC(u8* this_) {
     }
     JGeometry::TVec3<f32> pos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14), 0.0f);
     f32 lim = lbl_8053F0CC + rect[1];
-    pos.y = __fsel(lim - pos.y, lim, pos.y);
+    pos.y = lim >= pos.y ? lim : pos.y;
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
     case 0x17:
@@ -1278,5 +1278,5 @@ extern "C" void fn_801D47DC(u8* this_) {
     }
     }
 }
-#pragma fp_relax reset
+#pragma gen_fsel off
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
