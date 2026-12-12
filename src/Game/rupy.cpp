@@ -1322,6 +1322,31 @@ extern const f32 lbl_80541E2C;
 extern const f32 lbl_80541E30;
 extern const f32 lbl_80541E34;
 extern const f32 lbl_80541E38;
+
+// In side-view rooms, turn the rupee's height into an offset along the screen.
+static inline bool rupyLayFlat(u8* p) {
+    s32 room = *(s32*)(p + 4);
+    u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+    if (tbl[room + 0x31df] == 1) {
+        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
+        *(f32*)(p + 0x14) = lbl_80541D88;
+        *(f32*)(p + 0x40) = *(f32*)(p + 0x40) - *(f32*)(p + 0x44);
+        *(f32*)(p + 0x44) = lbl_80541D88;
+        return true;
+    }
+    return false;
+}
+
+// In side-view rooms, start the rupee moving along the screen.
+static inline bool rupyStartFall(u8* p) {
+    s32 room = *(s32*)(p + 4);
+    u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
+    if (tbl[room + 0x31df] == 1) {
+        *(f32*)(p + 0x40) = lbl_80541DB4;
+        return true;
+    }
+    return false;
+}
 extern "C" void fn_8032D6C0(void* this_) {
     u8* p = (u8*)this_;
     s32 room;
