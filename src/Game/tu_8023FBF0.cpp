@@ -733,12 +733,12 @@ inline s32 linkRank(char* p) {
     return c + 1;
 }
 inline BOOL linkRankOwner(char* p) {
+    s32 r;
     s32 c;
     s32 i;
+    s32 n;
     s32 linked;
     s32 v;
-    s32 n;
-    s32 r;
     v = linkIdx(p);
     linked = S32(p, 0xd60);
     if (linked < 0) {
