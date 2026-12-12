@@ -1726,9 +1726,8 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
         t[0x1b4] = x >> 8;
         t[0x1b5] = x;
     }
+    u8* output = ((u8**)(this_ + 0x18))[idx] + dstOff;
     u8* colors = *(u8**)(table + 0xc) + dstOff;
-    u8* out = ((u8**)(this_ + 0x18))[idx];
-    u8* output = out + dstOff;
     BrightenPalette802F(output, colors, length, flag);
 }
 #pragma opt_propagation reset
