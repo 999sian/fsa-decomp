@@ -3699,8 +3699,7 @@ extern "C" void fn_80405FC0(u8* self) {
 		if (st == 0x14 || st == 0x16) {
 			s32 frame = *(s16*)(self + 0x41e) / 2;
 			if (frame <= 0xd) {
-				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
-				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame + 0xdb, &rec, 1.0f, 1.0f);
+				drawPlayerSob(pos, frame + 0xdb, &rec);
 				if (*(s16*)(self + 0x41e) == 0x1a) {
 					if (*(void**)(q + 0x2cc) == 0) {
 						p2[0] = 7.0f + pos[0];
@@ -3718,24 +3717,18 @@ extern "C" void fn_80405FC0(u8* self) {
 					}
 				}
 			} else {
-				void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
-				fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, 0xe8, &rec, 1.0f, 1.0f);
+				drawPlayerSob(pos, 0xe8, &rec);
 			}
 		} else if (st == 0x2) {
-			s32 frame = sWaitFrames[*(s32*)(self + 0x358) / 5 % 4];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
-			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
+			drawPlayerSob(pos, sWaitFrames[*(s32*)(self + 0x358) / 5 % 4], &rec);
 		} else if (st == 0x4) {
 			((u8*)&rec)[0x13] = self[0x665];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
-			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, 0xe8, &rec, 1.0f, 1.0f);
+			drawPlayerSob(pos, 0xe8, &rec);
 		} else {
 			if (*(s32*)(self + 0x358) >= 0x1e) {
 				*(s32*)(self + 0x358) = 0;
 			}
-			s32 frame = *(s32*)(self + 0x360) + sCursorFrames[*(s32*)(self + 0x358)];
-			void* resource = ((Tu80406ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
-			fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, &rec, 1.0f, 1.0f);
+			drawPlayerSob(pos, *(s32*)(self + 0x360) + sCursorFrames[*(s32*)(self + 0x358)], &rec);
 		}
 		q += 4;
 	}
