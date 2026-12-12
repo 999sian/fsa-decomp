@@ -2580,14 +2580,7 @@ extern "C" void fn_803B03E8(Menu_Intro* p) {
 
 #pragma opt_lifetimes off
 #pragma fp_contract off
-extern "C" void fn_803B0978(void* arg) {
-    Menu_Intro* p;
-
-    s32 k;
-    const u64* fadeTags;
-    Menu_Intro* q;
-    u64 (*tags3)[3];
-    TagPair* tags2;
+extern "C" void fn_803B0978(Menu_Intro* p) {
     s32 end;
     s32 firstSq;
     s32 secondSq;
@@ -2595,68 +2588,61 @@ extern "C" void fn_803B0978(void* arg) {
     s32 first;
     s32 dist;
     s32 period;
-    s32 i;
-    u8* bytes = (u8*)arg;
-    p = (Menu_Intro*)arg;
     dist = *(s16*)(lbl_8050DB0C + 0x256);
     first = *(s16*)(lbl_8050DB0C + 0x252);
     s32 second = *(s16*)(lbl_8050DB0C + 0x254);
     period = *(s16*)(lbl_8050DB0C + 0x258);
-    tags3 = (u64 (*)[3])lbl_80476270;
-    tags2 = lbl_804762D0;
     firstSq = first * first;
     secondSq = second * second;
     end = first + second;
     f32 span = lbl_80543428 + (f32)dist;
     done = 0;
-    for (q=p, i = 0; i < p->count; q=(Menu_Intro*)((u8*)q+2), tags3++, tags2++, i++) {
-        if (bytes[0x4bc+i] == 0xff && (u8)fn_80388EEC(i) != 0) {
-            q->m460[0] = 0;
-            f32 x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-            p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420);
-            bytes[0x4bc+i] = fn_803A8DFC(p, i);
+    for (s32 i = 0; i < p->count; i++) {
+        if (p->ready[i] == 0xff && (u8)fn_80388EEC(i) != 0) {
+            p->m460[i] = 0;
+            f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+            p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420);
+            p->ready[i] = fn_803A8DFC(p, i);
             fn_80458880(lbl_8053AF80, 0xb, -1);
         }
-        if (bytes[0x4bc+i] != 0xff) {
-            if (q->m460[0] < end) {
-                q->m460[0]++;
-                if (q->m460[0] <= first) {
-                    s32 t = q->m460[0];
+        if (p->ready[i] != 0xff) {
+            if (p->m460[i] < end) {
+                p->m460[i]++;
+                if (p->m460[i] <= first) {
+                    s32 t = p->m460[i];
                     f32 a = (f32)(t*t) / (f32)firstSq;
-                    f32 x = p->screens[p->cur]->search(tags2->tag[1])->getBounds()->i.x;
-                    p->screens[p->cur]->search(tags2->tag[1])->move(x, (p->y424 - lbl_80543428) + span*a);
-                    x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-                    p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + (f32)dist*a);
-                    a = (f32)q->m460[0] / (f32)first;
-                    if (p->cur < 2) {
-                        for(k=0,fadeTags=tags2->tag;k<2;k++,fadeTags++) {
-                            p->screens[p->cur]->search(*fadeTags)->setAlpha((u8)(p->alpha[k]*a));
-                        }
-                    }
-                } else if (q->m460[0] <= end) {
-                    s32 t = end - q->m460[0];
+                    f32 x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, (p->y424 - lbl_80543428) + span*a);
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + (f32)dist*a);
+                    a = (f32)p->m460[i] / (f32)first;
+                    IntroAppear(p, sIntroOkTags[i], a);
+                } else if (p->m460[i] <= end) {
+                    s32 t = end - p->m460[i];
                     f32 off = (f32)dist * ((f32)(t*t) / (f32)secondSq);
-                    f32 x = p->screens[p->cur]->search(tags2->tag[1])->getBounds()->i.x;
-                    p->screens[p->cur]->search(tags2->tag[1])->move(x, p->y424 + off);
-                    x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-                    p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + off);
+                    f32 x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, p->y424 + off);
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
-            if (q->m460[0] == end) done++;
+            if (p->m460[i] == end) done++;
         } else {
-            if (q->m460[0] < period) q->m460[0]++;
-            else q->m460[0] = 0;
+            if (p->m460[i] < period) p->m460[i]++;
+            else p->m460[i] = 0;
             f32 step = lbl_80543430/(f32)period;
-            f32 elapsed = q->m460[0];
+            f32 elapsed = p->m460[i];
             f32 off = lbl_8054342C * JMASinShort((s16)(step*elapsed));
-            f32 x = p->screens[p->cur]->search((*tags3)[2])->getBounds()->i.x;
-            p->screens[p->cur]->search((*tags3)[2])->move(x, p->y420 + off);
+            f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+            p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
         }
     }
     if (done == p->count) {
         p->timer = 0;
-        for (s32 i=0;i<p->count;i++) p->m460[i]=0;
-        p->m4c1=7;
+        for (s32 i = 0; i < p->count; i++) {
+            p->m460[i] = 0;
+        }
+        p->m4c1 = 7;
     }
 }
 #pragma fp_contract reset
