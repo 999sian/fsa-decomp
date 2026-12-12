@@ -29,7 +29,7 @@ extern "C" OSMessageQueue lbl_80499390;
 extern "C" void fn_8008C308(s32 param_1);
 extern char lbl_8045E878[];
 extern "C" char lbl_8053B868;
-static inline bool findModuleAddress(u32 addr, u32* id, u32* index, u32* offset, char** name)
+static inline bool findModuleAddress(const u32 addr, u32* id, u32* index, u32* offset, char** name)
 {
     u32 size;
     if (addr == 0) return false;
