@@ -154,8 +154,8 @@ static inline void spawnGridWithCooldown(u8* self, s32 state, s32& k) {
         vec.x += lbl_80542870;
     }
 }
-static inline bool areOpposed(s32 a, s32 b) {
-    return b * a < 0;
+static inline bool areOpposed(s8 a, u8 b) {
+    return a * (s8)b < 0;
 }
 // Scales a box edge towards the pivot.
 static inline f32 scaleAboutPivot(f32 edge, f32 scale, f32 pivot) {
@@ -823,8 +823,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     }
     if (flags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
-            *(s32*)(self + 0x254) = 30;
-            spawnGridWithCooldown(self, 1, flags);
+            spawnGridTimed(self, lbl_80542868[1], 1, 30, flags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -838,7 +837,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
             for (b = 0; b < 4; b++) {
                 u8 t;
                 if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
-                    areOpposed((s8)self[0x24a + a], (s8)t)) {
+                    panelContact(self, a) * (s8)t < 0) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
