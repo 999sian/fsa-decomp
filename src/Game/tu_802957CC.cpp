@@ -1963,6 +1963,9 @@ static inline u8 HouseHitsRect(char* self, void* pos, s32& room, void*& handle) 
     return fn_8020D6AC(base + 4 + *(u8*)(base + 1) * 0x784, room, pos, handle, 0);
 }
 
+extern "C" void fn_80299AD0(char* self) {
+}
+
 extern "C" void fn_80299FB0(char* self) {
     s32 room;
     void* handle;
