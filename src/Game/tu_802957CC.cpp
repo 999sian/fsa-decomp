@@ -277,6 +277,23 @@ static inline u8 HitsRect(char* self, void* pos) {
 }
 
 
+// What fn_8020D58C returns: two collision rect lists and which one is in use.
+struct RectLists {
+    u8 unk0;
+    u8 current;
+    u8 hits(s32 room, void* pos, void* h) {
+        return fn_8020D6AC((char*)this + 4 + current * 0x784, room, pos, h, 0);
+    }
+};
+
+// What fn_802D6A9C returns: holds the scroll bounds of the TV and of the GBA screens.
+struct ScreenScroll {
+    u8 unk0[0xcc];
+    JGeometry::TBox2f tv;
+    JGeometry::TBox2f gba;
+    JGeometry::TBox2f* bounds(s32 room) { return room < 8 ? &tv : &gba; }
+};
+
 // Whether pos hits a rect of the list in use (two lists, 0x784 bytes each) other than h's own.
 static inline u8 HitsRoomRect(s32 room, void* pos, void* h) {
     char* base = (char*)fn_8020D58C();
@@ -341,7 +358,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         pos.y += *(f32*)(self + 0x64);
         pos.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pos) || HouseLeadingHitsRect(self, &pos) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRoomRect(*(s32*)(self + 4), &pos, *(void**)(self + 0x198)) == 1) {
                 ok = 0;
                 break;
             }
