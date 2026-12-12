@@ -625,14 +625,19 @@ static inline u8 tndrPickNeighbour(char* p) {
     JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
     if (rnd->get_ufloat_1() < 0.5f) {
         a = next;
-        s32 room = *(s32*)(p + 4);
+        room = *(s32*)(p + 4);
         if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a)) a = prev;
     } else {
         a = prev;
-        s32 room = *(s32*)(p + 4);
+        room = *(s32*)(p + 4);
         if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a)) a = next;
     }
     return a;
+}
+
+static inline void tndrSetCursor(char* p, u8 cursor) {
+    u8* slot = (u8*)GetCurrentSlotPtr(p + 0x358);
+    if (cursor < slot[2]) slot[3] = cursor;
 }
 
 static inline u8 tndrCurrentCursor(void* p) {
