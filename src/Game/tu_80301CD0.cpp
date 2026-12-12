@@ -370,17 +370,31 @@ static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row
 }
 
 // Fills order with the player indices, highest rank first, then by their sprites' y.
-static inline void tu80301_orderPlayers(s32* order, PlayerRow_80301CD0* __restrict row, s32 slot) {
-    s32* first = order;
-    for (s32 n = 3; n > 0; n--) {
-        s32* p = first;
+static inline void tu80301_orderPlayers(s32* order, s32 mask, PlayerRow_80301CD0* __restrict row, s32 slot) {
+    s32* p;
+    s32* first;
+    s32 ref;
+    s32 x;
+    s32 y;
+    s32 n;
+    order[0] = 0;
+    order[1] = 1;
+    order[2] = 2;
+    order[3] = 3;
+    first = order;
+    for (n = 3; n > 0; n--) {
+        p = first;
         for (s32 i = 0; i < n; i++, p++) {
-            if (tu80301_rank(row->mask, slot, p[0]) < tu80301_rank(row->mask, slot, p[1]) ||
-                (tu80301_rank(row->mask, slot, p[0]) == tu80301_rank(row->mask, slot, p[1]) &&
-                 row->slots[p[0]].f1 < row->slots[p[1]].f1)) {
-                s32 temp = p[0];
-                p[0] = p[1];
-                p[1] = temp;
+            x = p[0];
+            ref = ((s32*)lbl_80506DD8)[slot];
+            s32 rankX = tu80301_rankTables(mask, x, ref, &lbl_80506DA8[slot * 4]);
+            y = p[1];
+            if (rankX < tu80301_rankTables(mask, y, ref, &lbl_80506DA8[slot * 4]) ||
+                (tu80301_rankTables(mask, x, ref, &lbl_80506DA8[slot * 4]) ==
+                     tu80301_rankTables(mask, y, ref, &lbl_80506DA8[slot * 4]) &&
+                 row->slots[x].f1 < row->slots[y].f1)) {
+                p[0] = y;
+                p[1] = x;
             }
         }
     }
