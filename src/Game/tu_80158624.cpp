@@ -53,6 +53,8 @@ struct FscVec3 {
 };
 
 #include "JSystem/JMath/Inline.h"
+#include "JSystem/JGeometry/Util.h"
+#include "dolphin/gx/GXStruct.h"
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
@@ -62,16 +64,11 @@ static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
 *(volatile u8*)0xCC008000 = a;
 }
 #pragma opt_propagation off
-extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2, u8* col) {
+extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2, GXColor col) {
     f32 dst1[3], dst2[3], src1[3], src2[3];
     Mtx m1, m2;
-    f32 c;
-    f32 ang;
-    f32 s;
-    s32 i;
     if (*(u8*)(p + 0xc) < 0xff) {
         u32 tevColor;
-
 
         fn_8013B438(lbl_8053AB10);
         GXClearVtxDesc();
@@ -82,7 +79,7 @@ extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2,
         GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
         GXSetNumChans(1);
         GXSetNumTexGens(0);
-        tevColor = *(u32*)col;
+        tevColor = *(u32*)&col;
         GXSetTevColor(1, &tevColor);
         GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 0xf, 2, 0xa, 0xf);
@@ -99,14 +96,12 @@ extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2,
         GXSetCullMode(2);
 
         GXBegin(0xa0, 0, 0x22);
-        *(volatile f32*)0xCC008000 = pos1[0];
-        *(volatile f32*)0xCC008000 = pos1[1];
-        *(volatile f32*)0xCC008000 = pos1[2];
+        GXPosition3f32(pos1[0], pos1[1], pos1[2]);
         GXColor4u8(0, 0, 0, 0);
-        for (i = 0; i < 0x21; i++) {
-            ang = 2.0f * ((f32)i * 3.14159265f) / 32.0f;
-            s = sin(ang);
-            c = cos(ang);
+        for (s32 i = 0; i < 0x21; i++) {
+            f32 ang = 2.0f * (i * JGeometry::TUtil<f32>::PI()) / 32.0f;
+            f32 s = sin(ang);
+            f32 c = cos(ang);
             m1[1][0] = s;
             m1[2][2] = 1.0f;
             m1[0][0] = c;
@@ -128,19 +123,15 @@ extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2,
             *(volatile f32*)0xCC008000 = dst1[0];
             *(volatile f32*)0xCC008000 = dst1[1];
             *(volatile f32*)0xCC008000 = dst1[2];
-            GXColor4u8(col[3], col[3], col[3], col[3]);
+            GXColor4u8(col.a, col.a, col.a, col.a);
         }
-    
-    {
-
 
         GXBegin(0xa0, 0, 0x22);
-        *(volatile f32*)0xCC008000 = pos2[0];
-        *(volatile f32*)0xCC008000 = pos2[1];
-        *(volatile f32*)0xCC008000 = pos2[2];
-        GXColor4u8(col[3], col[3], col[3], col[3]);
-        for (i = 0; i < 0x21; i++) {
-            ang = 2.0f * ((f32)i * 3.14159265f) / 32.0f;
+        GXPosition3f32(pos2[0], pos2[1], pos2[2]);
+        GXColor4u8(col.a, col.a, col.a, col.a);
+        for (s32 i = 0; i < 0x21; i++) {
+            f32 s, c;
+            f32 ang = 2.0f * (i * JGeometry::TUtil<f32>::PI()) / 32.0f;
             s = sin(ang);
             c = cos(ang);
             m2[1][0] = s;
@@ -164,10 +155,9 @@ extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2,
             *(volatile f32*)0xCC008000 = dst2[0];
             *(volatile f32*)0xCC008000 = dst2[1];
             *(volatile f32*)0xCC008000 = dst2[2];
-            GXColor4u8(col[3], col[3], col[3], col[3]);
+            GXColor4u8(col.a, col.a, col.a, col.a);
         }
     }
-}
 }
 #pragma opt_propagation reset
 extern "C" void fn_80158B3C(char* p) {
@@ -334,6 +324,8 @@ extern "C" void fn_80158E88(void) {
 extern "C" u8* sManager__8JUTVideo;
 extern "C" u32 lbl_80543F28;
 extern "C" void fn_8013B460(void* this_);
+#pragma push
+#pragma opt_propagation off
 extern "C" void fn_80158F70(char* p) {
     f32 w;
     f32 h;
@@ -367,21 +359,22 @@ extern "C" void fn_80158F70(char* p) {
         tmp[3] = alpha;
         c = *(u32*)tmp;
         GXSetTevColor(1, &c);
-    GXSetTevColorIn(0, 0xf, 0xf, 0xf, 0xf);
-    GXSetTevAlphaIn(0, 7, 7, 7, 1);
-    GXSetBlendMode(1, 1, 1, 0xf);
-    GXSetColorUpdate(0);
-    GXSetAlphaUpdate(1);
-    GXBegin(0x80, 0, 4);
-    {
+        GXSetTevColorIn(0, 0xf, 0xf, 0xf, 0xf);
+        GXSetTevAlphaIn(0, 7, 7, 7, 1);
+        GXSetBlendMode(1, 1, 1, 0xf);
+        GXSetColorUpdate(0);
+        GXSetAlphaUpdate(1);
+        GXBegin(0x80, 0, 4);
         f32 z = 0.0f;
-        GXPosition3f32(z, z, z);
-        GXPosition3f32(w, z, z);
-        GXPosition3f32(w, h, z);
-        GXPosition3f32(z, h, z);
-    }
-    GXSetColorUpdate(1);
-    GXSetAlphaUpdate(0);
+        s32 quads = 1;
+        while (quads-- != 0) {
+            GXPosition3f32(z, z, z);
+            GXPosition3f32(w, z, z);
+            GXPosition3f32(w, h, z);
+            GXPosition3f32(z, h, z);
+        }
+        GXSetColorUpdate(1);
+        GXSetAlphaUpdate(0);
     }
     if (*(u32*)(p + 0x4) != 0xFFFFFF00) {
         u32 c = *(u32*)(p + 0x4);
@@ -394,7 +387,7 @@ extern "C" void fn_80158F70(char* p) {
             GXSetBlendMode(1, 4, 2, 0xf);
         }
         GXBegin(0x80, 0, 4);
-        f32 z2 = lbl_8053D440;
+        f32 z2 = 0.0f;
         GXPosition3f32(z2, z2, z2);
         GXPosition3f32(w, z2, z2);
         GXPosition3f32(w, h, z2);
@@ -407,13 +400,13 @@ extern "C" void fn_80158F70(char* p) {
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
     GXBegin(0x80, 0, 4);
-    f32 z3 = lbl_8053D440;
+    f32 z3 = 0.0f;
     GXPosition3f32(z3, z3, z3);
     GXPosition3f32(w, z3, z3);
     GXPosition3f32(w, h, z3);
     GXPosition3f32(z3, h, z3);
 }
-
+#pragma pop
 extern "C" void fn_80159330(char* p) {
     struct Local {
         static inline bool isMode(s32 m) {
