@@ -3172,18 +3172,27 @@ void fn_8024B274(char* p, s32 v) { SetField_0x98(PTR(p, 0xbf0), v); }
 void fn_8024B298(char* p, s32 idx, void* out) { fn_8026942C(PTR(p, 0xbf0), idx, out); }
 s32 fn_8024B2BC(char* p) { return fn_8026947C(PTR(p, 0xbf0)); }
 
+inline s32 countSharingNested(const char* p) {
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) c++;
+        else if (fn_8022F514(i)) countIfLinked(p, i, c);
+        else if (i == S32(p, 0xd60)) c++;
+    }
+    return c;
+}
+
 void fn_8024B2E0(char* p) {
     s32 k;
     s32 j;
-    s32 t;
-    s32 off;
-    s32 cnt;
     TrailPos s;
-    PlayerTrail* tr = (PlayerTrail*)p;
 
     if (U8(p, 0x1216) != 0) {
         return;
     }
+    PlayerTrail* tr = (PlayerTrail*)p;
     if (S32(p, 0xd60) >= 0) {
         for (int i = 0; i < 0x31; i++) {
             tr->pos[i].x = F32(p, 0x32c);
@@ -3193,7 +3202,7 @@ void fn_8024B2E0(char* p) {
         }
         return;
     }
-    if (countSharingH(p) <= 1) {
+    if (countSharing3(p) <= 1) {
         for (int i = 0; i < 0x31; i++) {
             tr->pos[i].x = F32(p, 0x32c);
             tr->pos[i].y = F32(p, 0x330);
@@ -3203,7 +3212,7 @@ void fn_8024B2E0(char* p) {
         s = V3(p, 0x8);
         k = 1;
         j = S32(p, 0x4) + 1;
-        while (k < countSharingH(p)) {
+        while (k < countSharingD134(p)) {
             while (!fn_8022E438(S32(p, 0x4), j)) {
                 if (j >= 4) {
                     break;
@@ -3218,14 +3227,16 @@ void fn_8024B2E0(char* p) {
                 f32 nx = nxt->x;
                 f32 ny = nxt->y;
                 f32 nz = nxt->z;
-                off = (k - 1) * 12;
-                for (t = 0; t < 12; t++) {
+                int off = (k - 1) * 12;
+                for (int t = 0; t < 12; t++) {
                     JGeometry::TVec3<f32> w = JGeometry::TVec3<f32>(
                         s.x * (f32)(12 - t) / 12.0f + nx * (f32)t / 12.0f,
                         s.y * (f32)(12 - t) / 12.0f + ny * (f32)t / 12.0f,
                         s.z * (f32)(12 - t) / 12.0f + nz * (f32)t / 12.0f);
-                    V3(p + off * 12, 0x38).set(w);
-                    off++;
+                    int n = off++;
+                    tr->pos[n].x = w.x;
+                    tr->pos[n].y = w.y;
+                    tr->pos[n].z = w.z;
                 }
                 s.x = nx;
                 s.y = ny;
@@ -3234,8 +3245,7 @@ void fn_8024B2E0(char* p) {
             k++;
             j++;
         }
-        cnt = countSharingH(p);
-        for (int i = (cnt - 1) * 12; i < 0x31; i++) {
+        for (int i = (countSharingH(p) - 1) * 12; i < 0x31; i++) {
             tr->pos[i].x = s.x;
             tr->pos[i].y = s.y;
             tr->pos[i].z = s.z;
