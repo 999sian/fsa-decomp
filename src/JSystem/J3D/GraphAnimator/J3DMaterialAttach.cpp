@@ -693,7 +693,7 @@ J3DErrType J3DMaterialTable::entryMatColorAnimator(J3DAnmColor* anm)
  */
 static inline void setTexMtxCalcType(J3DTexMtxInfo& info, int type)
 {
-	info.mInfo = (type << 7) | (info.mInfo & 0x3f);
+	info.mInfo = (info.mInfo & 0x3f) | (type << 7);
 }
 
 static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTextureSRTKey* anm)
