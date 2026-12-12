@@ -2638,6 +2638,7 @@ struct MenuOwner {
 	JPABaseEmitter* m2dc[4];
 	JPABaseEmitter* m2ec[3];
 	MenuEffect* m2f8[4];
+	MenuEffect* effects[2];      // 0x308
 	MenuEffect* m308;
 	MenuEffect* m30c;
 };
@@ -2648,127 +2649,125 @@ static inline void menuKillEmitter(JPABaseEmitter*& e) {
 		e = 0;
 	}
 }
-#pragma opt_propagation off
-extern "C" u8* fn_80411C48(u8* self, s16 del) {
-	if (self) {
-				*(u8**)self = lbl_804B1288;
+#pragma opt_propagation on
+extern "C" MenuOwner* fn_80411C48(MenuOwner* self, s16 freeFlag) {
+	if (self != 0) {
+		self->vt = lbl_804B1288;
 		fn_8042EB14(lbl_8053AEC4);
-		s32 i;
-        u8* p;
-        u8* q;
-        i = 0;
-        q = self;
-		for (; i < 4; i++, q += 4) {
-			if (*(JPABaseEmitter**)(q + 0x2cc)) {
-                JPAEmitterManager* manager = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-                manager->forceDeleteEmitter(*(JPABaseEmitter**)(q + 0x2cc));
-                *(JPABaseEmitter**)(q + 0x2cc) = 0;
-            }
-			if (*(JPABaseEmitter**)(q + 0x2dc)) {
-                JPAEmitterManager* manager = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-                manager->forceDeleteEmitter(*(JPABaseEmitter**)(q + 0x2dc));
-                *(JPABaseEmitter**)(q + 0x2dc) = 0;
-            }
-			if (*(void**)(q + 0x2f8)) {
-				stopEmitter(*(void**)(q + 0x2f8));
-				*(void**)(q + 0x2f8) = 0;
+		for (s32 i = 0; i < 4; i++) {
+			menuKillEmitter(self->m2cc[i]);
+			menuKillEmitter(self->m2dc[i]);
+			MenuEffect* e = self->m2f8[i];
+			if (e != 0) {
+				e->flags |= 1;
+				e->maxFrame = 1;
+				self->m2f8[i] = 0;
 			}
 		}
-		p = self;
-        void* const zero = 0;
-		for (s32 k = 0; k < 3; k++, p += 4) {
-			if (*(JPABaseEmitter**)(p + 0x2ec)) {
-                JPAEmitterManager* manager = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-                manager->forceDeleteEmitter(*(JPABaseEmitter**)(p + 0x2ec));
-                *(void**)(p + 0x2ec) = zero;
-            }
+		for (s32 i = 0; i < 3; i++) {
+			menuKillEmitter(self->m2ec[i]);
 		}
-		s32 one = 1;
-        s32 nil = 0;
-        if (*(void**)(self + 0x308)) {
-			u8* e = *(u8**)(self + 0x308);
-            *(u32*)(e + 0xf4) |= one;
-            *(s32*)(e + 0x24) = one;
-            *(s32*)(self + 0x308) = nil;
-		}
-		if (*(void**)(self + 0x30c)) {
-			u8* e = *(u8**)(self + 0x30c);
-            *(u32*)(e + 0xf4) |= one;
-            *(s32*)(e + 0x24) = one;
-            *(s32*)(self + 0x30c) = nil;
-		}
-		delSlot(self + 0x4);
-		delSlot(self + 0x8);
-		delSlot(self + 0xc);
-		delSlot(self + 0x1c);
-		delSlot(self + 0x20);
-		delSlot(self + 0x10);
-		delSlot(self + 0x14);
-		delSlot(self + 0x18);
-		u8* r;
-        u8* p2;
-        s32 row;
-        r = self;
-		for (row = 0; row < 8; row++, r += 0x14) {
-			p2 = r;
-			for (s32 j = 0; j < 3; j++, p2 += 4) {
-				delSlot(p2 + 0x28);
+		{
+			MenuEffect* e = self->m308;
+			if (e != 0) {
+				e->flags |= 1;
+				e->maxFrame = 1;
+				self->m308 = 0;
 			}
 		}
-		q = self;
-		for (s32 i = 0; i < 0xf; i++, q += 4) {
-			delSlot(q + 0x278);
-		}
-		delSlot(self + 0xc8);
-		delSlot(self + 0xcc);
-		delSlot(self + 0xd0);
-		q = self;
-		for (s32 i = 0; i < 0x12; i++, q += 4) {
-			delSlot(q + 0xd4);
-		}
-		delSlot(self + 0x11c);
-		q = self;
-		for (s32 i = 0; i < 2; i++, q += 4) {
-			delSlot(q + 0x120);
-		}
-		q = self;
-		for (s32 i = 0; i < 0x20; i++, q += 4) {
-			delSlot(q + 0x128);
-		}
-		q = self;
-		for (s32 i = 0; i < 0x18; i++, q += 4) {
-			delSlot(q + 0x1a8);
-		}
-		q = self;
-		for (s32 i = 0; i < 8; i++, q += 4) {
-			delSlot(q + 0x208);
-		}
-		r = self;
-		for (s32 i = 0; i < 2; i++, r += 8) {
-			u8* p2 = r;
-			for (s32 j = 0; j < 2; j++, p2 += 4) {
-				delSlot(p2 + 0x228);
+		{
+			MenuEffect* e = self->m30c;
+			if (e != 0) {
+				e->flags |= 1;
+				e->maxFrame = 1;
+				self->m30c = 0;
 			}
 		}
-		delSlot(self + 0x238);
-		delSlot(self + 0x23c);
-		q = self;
-		for (s32 i = 0; i < 0xc; i++, q += 4) {
-			delSlot(q + 0x240);
+		delete self->m04;
+		self->m04 = 0;
+		delete self->m08;
+		self->m08 = 0;
+		delete self->m0c;
+		self->m0c = 0;
+		delete self->m1c;
+		self->m1c = 0;
+		delete self->m20;
+		self->m20 = 0;
+		delete self->m10;
+		self->m10 = 0;
+		delete self->m14;
+		self->m14 = 0;
+		delete self->m18;
+		self->m18 = 0;
+		for (s32 i = 0; i < 8; i++) {
+			for (s32 j = 0; j < 3; j++) {
+				delete self->rows[i].panes[j];
+				self->rows[i].panes[j] = 0;
+			}
 		}
-		delSlot(self + 0x270);
-		delSlot(self + 0x274);
-		q = self;
-		for (s32 i = 0; i < 4; i++, q += 4) {
-			delSlot2(q + 0x2b8);
+		for (s32 i = 0; i < 15; i++) {
+			delete self->m278[i];
+			self->m278[i] = 0;
 		}
-		delSlot2(self + 0x2c8);
+		delete self->mc8;
+		self->mc8 = 0;
+		delete self->mcc;
+		self->mcc = 0;
+		delete self->md0;
+		self->md0 = 0;
+		for (s32 i = 0; i < 18; i++) {
+			delete self->md4[i];
+			self->md4[i] = 0;
+		}
+		delete self->m11c;
+		self->m11c = 0;
+		for (s32 i = 0; i < 2; i++) {
+			delete self->m120[i];
+			self->m120[i] = 0;
+		}
+		for (s32 i = 0; i < 32; i++) {
+			delete self->m128[i];
+			self->m128[i] = 0;
+		}
+		for (s32 i = 0; i < 24; i++) {
+			delete self->m1a8[i];
+			self->m1a8[i] = 0;
+		}
+		for (s32 i = 0; i < 8; i++) {
+			delete self->m208[i];
+			self->m208[i] = 0;
+		}
+		for (s32 i = 0; i < 2; i++) {
+			for (s32 j = 0; j < 2; j++) {
+				delete self->m228[i][j];
+				self->m228[i][j] = 0;
+			}
+		}
+		delete self->m238;
+		self->m238 = 0;
+		delete self->m23c;
+		self->m23c = 0;
+		for (s32 i = 0; i < 12; i++) {
+			delete self->m240[i];
+			self->m240[i] = 0;
+		}
+		delete self->m270;
+		self->m270 = 0;
+		delete self->m274;
+		self->m274 = 0;
+		for (s32 i = 0; i < 4; i++) {
+			delete self->sounds[i];
+			self->sounds[i] = 0;
+		}
+		delete self->m2c8;
+		self->m2c8 = 0;
 		lbl_8053ADF8 = 0;
-		if (del > 0) __dl__FPv(self);
+		if (freeFlag > 0) {
+			__dl__FPv(self);
+		}
 	}
 	return self;
 }
-#pragma opt_propagation reset
 extern "C" void* __nw__FUl(u32);
 extern "C" void* fn_804122F4_stub_unused;
 #include "JSystem/JKernel/JKRHeap.h"
