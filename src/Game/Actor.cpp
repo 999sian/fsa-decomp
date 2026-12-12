@@ -1854,12 +1854,13 @@ static inline f32 getBoundsCenter(f32 min, f32 max) {
 extern "C" u8 fn_801F2B7C(Actor* a, s32 b, s32 c, void* d) {
     u8 mask = fn_801F2740(a, c);
     if (mask != 0) {
-        f32 x0 = a->field_60 + a->field_0C.x;
-        f32 y1 = a->field_6C + a->field_0C.y - a->field_0C.z;
-        f32 x1 = a->field_68 + a->field_0C.x;
-        f32 y0 = a->field_64 + a->field_0C.y - a->field_0C.z;
-        f32 cx = lbl_8053F74C * (x0 - x1) + x1;
-        f32 cz = lbl_8053F74C * (y0 - y1) + y1;
+        JGeometry::TBox2<f32> rect;
+        rect.set(a->field_60 + a->field_0C.x,
+                 a->field_64 + a->field_0C.y - a->field_0C.z,
+                 a->field_68 + a->field_0C.x,
+                 a->field_6C + a->field_0C.y - a->field_0C.z);
+        f32 cx = 0.5f * (rect.i.x - rect.f.x) + rect.f.x;
+        f32 cz = 0.5f * (rect.i.y - rect.f.y) + rect.f.y;
         for (s32 i = 0; i < 4; i++) {
             if ((mask & (1 << i)) == 0) {
                 continue;
