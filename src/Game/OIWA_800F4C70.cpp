@@ -233,62 +233,6 @@ static inline u8 oiwaBallInBox(s32 i, s32 j, JGeometry::TVec3<f32>& pt, f32 x0, 
     return in;
 }
 
-// Takes the ball from every player in this room whose ball touches the boulder.
-static inline void oiwaTouchPlayers(char* this_) {
-    JGeometry::TVec3<f32> pt;
-    for (s32 i = 0; i < 4; i++) {
-        s32 room = *(s32*)(this_ + 4);
-        s32 r = fn_8023DE58(i);
-        if (r == room) {
-            f32 x0 = *(f32*)(this_ + 0x60);
-            f32 y0 = *(f32*)(this_ + 0x64);
-            f32 x1 = *(f32*)(this_ + 0x68);
-            f32 y1 = *(f32*)(this_ + 0x6c);
-            x0 += *(f32*)(this_ + 0xc);
-            y0 += *(f32*)(this_ + 0x10);
-            x1 += *(f32*)(this_ + 0xc);
-            y1 += *(f32*)(this_ + 0x10);
-            for (s32 j = 0; j < 8; j++) {
-                if (oiwaBallInBox(i, j, pt, x0, y0, x1, y1)) {
-                    fn_8022DF48(i);
-                    break;
-                }
-            }
-        }
-    }
-}
-
-// Breaks the boulder when it lands on a hole, water or lava tile.
-static inline void oiwaCheckLanding(char* this_) {
-    for (s32 k = 0; k < 4; k++) {
-        JGeometry::TVec3<f32> p;
-        p = OIWA_POS(this_);
-        p.x += sOiwaTileOffsets[k][0];
-        p.y += sOiwaTileOffsets[k][1];
-        s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(&p, *(u32*)(this_ + 4));
-        if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
-            fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
-            fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
-            *(s32*)(this_ + 0x240) = 1;
-            ((OiwaActor*)this_)->v10(0xff, 1);
-            fn_801F0E34(this_, 0x4002c, 0);
-            s32 id = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
-            char* b = (char*)fn_801F666C(fn_801F856C(), id);
-            OIWA_POS(this_) = OIWA_POS(b);
-            *(f32*)(this_ + 0x14) = lbl_8053BE94;
-            *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053BF00;
-        }
-    }
-}
-
-// The map tile under one corner of the boulder; `pos` is left at that corner.
-static inline s32 oiwaCornerTile(char* this_, JGeometry::TVec3<f32>* pos, s32 corner) {
-    *pos = OIWA_POS(this_);
-    pos->x += sOiwaTileOffsets[corner][0];
-    pos->y += sOiwaTileOffsets[corner][1];
-    return (u16)((u32(*)(void*, u32))fn_8022461C)(pos, *(u32*)(this_ + 4));
-}
-
 // Screen area of a room: TV rooms first, then the GBA ones.
 static inline f32* oiwaRoomArea(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
