@@ -2771,15 +2771,16 @@ static inline u8 stepToTarget(Actor* a, u32 id, const JGeometry::TVec3f& __restr
     return ret;
 }
 #pragma opt_lifetimes on
-extern "C" u8 fn_801F23BC(Actor* a, u32 id, void* __restrict f0C, void* __restrict f18, void* __restrict p80, f32* out1, f32* out2, u32 c) {
+extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18, ActorBoxParam p80, f32* out1, f32* out2, u32 c) {
+    stepToTarget(a, id, ACTOR_VEC(f0C), ACTOR_VEC(f18), ACTOR_BOX(p80), out1, out2, c);
     JGeometry::TVec3f src;
     JGeometry::TVec3f pos;
     JGeometry::TVec3f delta;
-    pos = *(JGeometry::TVec3f*)f18;
+    pos = ACTOR_VEC(f18);
     u8 more = 1;
     u32 ret = 0;
-    f32 w = ((f32*)p80)[2] - ((f32*)p80)[0];
-    f32 h = ((f32*)p80)[3] - ((f32*)p80)[1];
+    f32 w = ACTOR_BOX(p80)[2] - ACTOR_BOX(p80)[0];
+    f32 h = ACTOR_BOX(p80)[3] - ACTOR_BOX(p80)[1];
     if (w > 0.01f && h > 0.01f) {
         f32 nr, r;
         if (w < h) h = w;
