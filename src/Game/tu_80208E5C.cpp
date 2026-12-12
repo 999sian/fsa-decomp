@@ -376,8 +376,12 @@ struct GroupPath {
                 done = true;
             }
         }
-        f32 y = 125.0f * JMath::sincosTable_.cosShort(mAngle);
-        f32 x = 125.0f * JMath::sincosTable_.sinShort(mAngle);
+        f32 y;
+        f32 x;
+        y = JMath::sincosTable_.cosShort(mAngle);
+        x = JMath::sincosTable_.sinShort(mAngle);
+        x *= 125.0f;
+        y *= 125.0f;
         if (onRight) {
             mPos.x = mRight.x;
             mPos.y = mRight.y;
