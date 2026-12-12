@@ -242,15 +242,8 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(this_ + 0x6c) = y1;
 }
 
-static inline void florSetGrabBox(char* this_, s32 held) {
-    switch (held) {
-    case FALSE:
-        florSetBox(this_, lbl_8053FA68, lbl_8053FA54, lbl_8053FA6C, lbl_8053FA6C);
-        break;
-    case TRUE:
-        florSetBox(this_, lbl_8053FA70, lbl_8053FA54, lbl_8053FA40, lbl_8053FA40);
-        break;
-    }
+static inline bool florTouchesPlayer(char* this_, s32 player) {
+    return (fn_801F2740(this_, -1) & (1 << player)) != 0;
 }
 
 static inline u8 florTryGrab(char* this_) {
@@ -259,9 +252,9 @@ static inline u8 florTryGrab(char* this_) {
         fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) &&
         !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
         florSetBox(this_, lbl_8053FA68, lbl_8053FA54, lbl_8053FA6C, lbl_8053FA6C);
-        if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
+        if (florTouchesPlayer(this_, *(s32*)(this_ + 0x2b8))) {
             grabbed = TRUE;
-            florSetGrabBox(this_, TRUE);
+            florSetBox(this_, lbl_8053FA70, lbl_8053FA54, lbl_8053FA40, lbl_8053FA40);
         }
         *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
         *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
