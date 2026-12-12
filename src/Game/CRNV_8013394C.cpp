@@ -34,7 +34,7 @@ extern "C" void* fn_8013394C(u8* this_, s16 freeFlag) {
 #pragma opt_strength_reduction on
 extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801339EC(u8* this_) {
-    static GXColor tbl[6] = {
+    static JUtility::TColor tbl[6] = {
         JUtility::TColor(0x2d, 0x78, 0xff, 0xff),
         JUtility::TColor(0xc8, 0xa0, 0x28, 0xff),
         JUtility::TColor(0x4b, 0xff, 0x2d, 0xff),
@@ -47,7 +47,7 @@ extern "C" void fn_801339EC(u8* this_) {
     do {
         if (*(void**)(p + 0x278) != NULL) {
             fn_8013CB44(*(void**)(p + 0x278), this_ + 0xc, 0, 0, 1);
-            ((JUtility::TColor*)(*(u8**)(p + 0x278) + 0xbc))->setRGB(*(JUtility::TColor*)&tbl[*(s32*)(this_ + 0x234)]);
+            ((JUtility::TColor*)(*(u8**)(p + 0x278) + 0xbc))->setRGB(tbl[*(s32*)(this_ + 0x234)]);
         }
         i++;
         p += 4;
