@@ -277,28 +277,16 @@ extern "C" s32 fn_80109AE0(char* self, f32* out) {
     if (o == 0) return 0;
     if (*(u8*)(o + 0x11c) == 0) return 0;
     if (*(s32*)(self + 4) != *(s32*)(o + 4)) return 0;
-    f32 a[4], b[4];
-    fn_801F31C4(self, a);
-    fn_801F31C4(o, b);
-    f32 bx = b[0];
-    f32 by = b[1];
-    by += lbl_8053C410;
-    bx += lbl_8053C410;
-    b[0] = bx;
-    b[1] = by;
-    b[2] += lbl_8053C3EC;
-    b[3] += lbl_8053C3EC;
-    f32 a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
-    if (a0 <= b[0]) a0 = b[0];
-    if (a1 <= b[1]) a1 = b[1];
-    if (a2 >= b[2]) a2 = b[2];
-    if (a3 >= b[3]) a3 = b[3];
-    bool hit = false;
-    if (a2 >= a0 && a3 >= a1) hit = true;
-    if (hit) {
+    JGeometry::TBox2<f32> box;
+    JGeometry::TBox2<f32> other;
+    fn_801F31C4(self, (f32*)&box);
+    fn_801F31C4(o, (f32*)&other);
+    other.i.add(JGeometry::TVec2<f32>(-16.0f, -16.0f));
+    other.f.add(JGeometry::TVec2<f32>(16.0f, 16.0f));
+    JGeometry::TBox2<f32> overlap(box);
+    if (overlap.intersect(other)) {
         JGeometry::TVec3<f32> p;
         p = *(JGeometry::TVec3<f32>*)(o + 0xc);
-        Vec* v = (Vec*)out;
         f32 dx = *(f32*)(self + 0xc) - p.x;
         f32 dy = *(f32*)(self + 0x10) - p.y;
         out[0] = dx;
