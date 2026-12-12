@@ -1791,6 +1791,8 @@ extern "C" void fn_803AE308(Menu_Slide* p) {
     }
 }
 
+// fn_803AA8F8 calls these handlers; the original has it before them, so it never inlined them.
+#pragma auto_inline off
 extern "C" void fn_803AE598(Menu_Join* p) {
     BOOL done = FALSE;
     if (p->m4c8 != 0xff) {
