@@ -15,7 +15,6 @@ static inline JGeometry::TVec2<f32> playerDifferenceXY(f32 x, f32 y, const JGeom
 extern "C" void __dl__FPv(void*);
 extern "C" s32 fn_802486A0(void*);
 extern "C" bool Player_IsLinked(void*);
-extern "C" void fn_802685D4(void*);
 extern "C" u8 fn_80251AEC(void*, s32);
 extern const f32 lbl_80540228;
 extern f32 lbl_80540254;
@@ -108,23 +107,24 @@ inline s32 tableRoom(const HitRectTable* t) { return t->room; }
 
 #pragma opt_dead_code off
 extern "C" void fn_802685D4(void* thisPtr) {
-    u8* p = (u8*)thisPtr;
+    u8* p;
     u16 k;
-    p[0x3c1] = 0;
-    p[0x3c2] = 0;
+    ((u8*)thisPtr)[0x3c1] = 0;
+    ((u8*)thisPtr)[0x3c2] = 0;
+    p = (u8*)thisPtr;
     if (Player_GetField_0xce8(p)) {
         goto move;
     }
-    if (fn_8025F418(p) && p[0x1216] == 0 && *(s32*)(p + 0x1228) == 0) {
-        if (fn_8022D75C(*(s32*)(p + 0xd70))) {
-            goto move;
-        }
-        if (Player_GetField_0x454(p)) {
-            goto move;
-        }
-        if (!fn_80241E28(p, *(s32*)(p + 0x3bc), p + 0x2c)) {
-            goto move;
-        }
+    if (fn_8025F418(p) && p[0x1216] == 0 && *(s32*)(p + 0x1228) == 0 && fn_8022D75C(*(s32*)(p + 0xd70))) {
+        goto move;
+    }
+    if (Player_GetField_0x454(p)) {
+        goto move;
+    }
+    if (!fn_80241E28(p, *(s32*)(p + 0x3bc), p + 0x2c)) {
+        goto move;
+    }
+    {
         JGeometry::TVec2<f32> a(*(f32*)(p + 8), *(f32*)(p + 0x30));
         if (fn_802265FC((Vec2f*)&a, *(s32*)(p + 0x3b4)) == 1) {
             JGeometry::TVec2<f32> b(*(f32*)(p + 0x2c), *(f32*)(p + 0xc));
@@ -139,38 +139,28 @@ extern "C" void fn_802685D4(void* thisPtr) {
                 goto move;
             }
         }
-    }
-    JGeometry::TVec2<f32> c(*(f32*)(p + 8), *(f32*)(p + 0xc));
-    if (fn_802265FC((Vec2f*)&c, *(s32*)(p + 0x3b4)) == 1) {
-        JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
-        if (d.squared() >= 25.0f) {
-            d.normalize();
-            d.scale(lbl_80540234);
+        JGeometry::TVec2<f32> c(*(f32*)(p + 8), *(f32*)(p + 0xc));
+        if (fn_802265FC((Vec2f*)&c, *(s32*)(p + 0x3b4)) == 1) {
+            JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
+            if (d.squared() >= 25.0f) {
+                d.normalize();
+                d.scale(lbl_80540234);
+            }
+            *(f32*)(p + 8) = *(f32*)(p + 0x2c) + d.x;
+            *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + d.y;
+            goto move;
         }
-        *(f32*)(p + 8) = *(f32*)(p + 0x2c) + d.x;
-        *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + d.y;
-        goto move;
+        JGeometry::TVec2<f32> e = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
+        f32 sq = e.squared();
+        if (sq >= lbl_80540238 && sq <= lbl_8054023C && !p[0xce8] && !fn_80240D64(p)) {
+            e.normalize();
+            e.scale(lbl_80540240);
+            *(f32*)(p + 8) = *(f32*)(p + 0x2c) + e.x;
+            *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + e.y;
+        }
     }
-    JGeometry::TVec2<f32> e = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
-    f32 sq = e.squared();
-    if (!(sq >= lbl_80540238)) {
-        goto move;
-    }
-    if (!(sq <= lbl_8054023C)) {
-        goto move;
-    }
-    if (p[0xce8]) {
-        goto move;
-    }
-    if (fn_80240D64(p)) {
-        goto move;
-    }
-    e.normalize();
-    e.scale(lbl_80540240);
-    *(f32*)(p + 8) = *(f32*)(p + 0x2c) + e.x;
-    *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + e.y;
-    fn_80268BC4((u8*)*(void**)(p + 0xbf0));
 move:
+    fn_80268BC4((u8*)*(void**)(p + 0xbf0));
     *(f32*)(p + 0x2c) = *(f32*)(p + 8);
     *(f32*)(p + 0x30) = *(f32*)(p + 0xc);
     *(f32*)(p + 0x34) = *(f32*)(p + 0x10);
@@ -197,7 +187,7 @@ move:
             if (v > 0.025f) {
                 *(f32*)(p + 0x424) = v - 0.025f;
             } else if (v < -0.025f) {
-                *(f32*)(p + 0x424) = 0.025f + v;
+                *(f32*)(p + 0x424) = v + 0.025f;
             } else {
                 *(f32*)(p + 0x424) = 0.0f;
             }
