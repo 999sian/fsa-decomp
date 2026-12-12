@@ -93,6 +93,24 @@ extern char* lbl_8053AAF8;
 inline RoomArrays* roomArrays() {
     return *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
 }
+// Clears what the rooms remember about the one being left.
+static inline void clearRoomHistory() {
+    int i;
+    int j;
+    for (i = 0; i < 16; i++) {
+        roomArrays()->counters308[i] = 0;
+    }
+    for (i = 0, j = 0; i < 32; i++, j++) {
+        *((u8*)roomArrays() + j + 0x328) = 0xff;
+        roomArrays()->flags12F68[i] = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        roomArrays()->counts6748[i] = 0;
+        for (j = 0; j < 64; j++) {
+            roomArrays()->values2948[i][j] = 0;
+        }
+    }
+}
 inline u32* roomValueFlag(int i) {
     return &roomArrays()->flags12F68[i];
 }
@@ -2931,8 +2949,8 @@ extern "C" void fn_802DCDF4(char* p) {
 }
 
 extern "C" u8 fn_802DCE5C(char* p, s32 value) {
-    int i;
     int j;
+    int i;
     u32 ret = 0;
     if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8) == 0) {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
@@ -2970,10 +2988,9 @@ extern "C" u8 fn_802DCE5C(char* p, s32 value) {
         for (i = 0; i < 16; i++) {
             (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counters308[i] = 0;
         }
-        u32 b = 0;
-        for (u32 w = 0; w < 32; w++, b++) {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c) + b + 0x328) = 0xff;
-            (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c))->flags12F68[w] = 0;
+        for (i = 0, j = 0; i < 32; i++, j++) {
+            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c) + j + 0x328) = 0xff;
+            (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c))->flags12F68[i] = 0;
         }
         for (i = 0; i < 8; i++) {
             ((RoomArrays*)*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counts6748[i] = 0;
