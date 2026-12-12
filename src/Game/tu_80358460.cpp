@@ -1036,30 +1036,23 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     s32 room = *(s32*)(self + 0x4);
     s32 playerRoom = fn_8023DE58((void*)i);
     if (playerRoom != room) return 0;
-    if (*(f32*)((u8*)fn_8023E724((void*)i) + 0x8) > 0.0f) {
+    if (fn_8023E724((void*)i)->z > 0.0f) {
         fn_8022DF48((void*)i);
         return 0;
     }
     for (s32 j = 0; j < 8; j++) {
-        s32 ang = *(s16*)(self + 0x230);
-        if ((ang >= 0x3c00 && ang <= 0x4400) || (ang <= -0x3c00 && ang >= -0x4400)) return 0;
+        if ((*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) || (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400)) return 0;
         JGeometry::TVec3f pos;
         fn_8022E088((void*)i, j, (Vec8035A860*)&pos);
         pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
         pos.z = 0.0f;
-        JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
-        ang = *(s16*)(self + 0x230);
-        ang = (u16)ang >> 5;
-        f32 c = __fabsf(JMath::sincosTable_.mTable[ang].second);
-        box.i.y *= c;
-        box.f.y *= c;
-        if (boxContains8035A860(box, pos)) {
+        if (hitsTiltedBox(self, pos)) {
             fn_8022DF48((void*)i);
-            f32 d = *(f32*)(self + 0x10) - *(f32*)((u8*)fn_8023E724((void*)i) + 0x4);
-            if (0.0f == d) d = lbl_8054287C;
-            *(f32*)(self + 0x240) += d;
-            fn_8035A860(self, (void*)i, d);
-            if (d >= 0.0f) return 1;
+            f32 dy = *(f32*)(self + 0x10) - fn_8023E724((void*)i)->y;
+            if (0.0f == dy) dy = lbl_8054287C;
+            *(f32*)(self + 0x240) += dy;
+            fn_8035A860(self, (void*)i, dy);
+            if (dy >= 0.0f) return 1;
             return -1;
         }
     }
