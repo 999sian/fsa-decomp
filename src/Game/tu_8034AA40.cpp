@@ -51,26 +51,18 @@ extern "C" Actor* fn_8034AA40(Actor* p, s16 n) {
 }
 
 extern "C" s32 fn_8034AAA0(u8* self) {
-    struct Box {
-        f32 x0, y0, x1, y1;
-    };
-    volatile Box tmp;
-    Box box;
-    s32 count = 0;
+    JGeometry::TBox2f box;
+    f32 tmp[4];
     s32 idx = -1;
-    s32 st;
-    u8* p;
+    s32 count = 0;
 
-    tmp.x0 = lbl_80542528;
-    tmp.y0 = lbl_8054252C;
-    tmp.x1 = lbl_80542530;
-    tmp.y1 = lbl_80542534;
-    box = *(Box*)&tmp;
+    tmp[0] = lbl_80542528;
+    tmp[1] = lbl_8054252C;
+    tmp[2] = lbl_80542530;
+    tmp[3] = lbl_80542534;
+    box = *(JGeometry::TBox2f*)tmp;
+    box.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
 
-    box.x0 += *(f32*)(self + 0xc);
-    box.y0 += *(f32*)(self + 0x10);
-    box.x1 += *(f32*)(self + 0xc);
-    box.y1 += *(f32*)(self + 0x10);
     *(s32*)(self + 0x274) = 0;
     *(s32*)(self + 0x278) = 0;
     *(s32*)(self + 0x27c) = 0;
@@ -81,29 +73,29 @@ extern "C" s32 fn_8034AAA0(u8* self) {
         if (idx < 0) {
             break;
         }
-        p = (u8*)fn_801F666C(fn_801F856C(), idx);
-        if (p != NULL && *(s32*)(p + 4) == *(s32*)(self + 4) && *(f32*)(p + 0x14) < lbl_8054252C) {
+        u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
+        if (p != NULL && *(s32*)(self + 4) == *(s32*)(p + 4) && *(f32*)(p + 0x14) < lbl_8054252C) {
             u8 inside = 0;
-            if (*(f32*)(p + 0xc) >= box.x0 && *(f32*)(p + 0x10) >= box.y0 && *(f32*)(p + 0xc) < box.x1 && *(f32*)(p + 0x10) < box.y1) {
+            if (*(f32*)(p + 0xc) >= box.i.x && *(f32*)(p + 0x10) >= box.i.y && *(f32*)(p + 0xc) < box.f.x && *(f32*)(p + 0x10) < box.f.y) {
                 inside = 1;
             }
             if (inside == 1 && p[0xc4] == 0) {
                 count++;
                 p[0x2a8] = 1;
-                *(s32*)(self + 0x274 + *(s32*)(p + 0x25c) * 4) += 1;
+                (*(s32*)(self + 0x274 + *(s32*)(p + 0x25c) * 4))++;
             }
         }
     }
 
-    st = *(s32*)(self + 0x25c);
-    if (lbl_80472158[st] >= *(s32*)(self + 0x24c) - count && self[0x28c + st] == 0) {
-        fn_8043D67C(lbl_8053AED0, 0x42a, 0);
-        self[0x28c + st] = 1;
+    s32 quota = lbl_80472158[*(s32*)(self + 0x25c)];
+    if (quota >= *(s32*)(self + 0x24c) - count && self[0x28c + *(s32*)(self + 0x25c)] == 0) {
+        fn_8043D67C(lbl_8053AED0, 0x42a, 0, quota);
+        self[0x28c + *(s32*)(self + 0x25c)] = 1;
         if (*(s32*)(self + 0x25c) == 2) {
             fn_80458508(lbl_8053AF80, 1);
         }
         if (*(s32*)(self + 0x25c) < 2) {
-            *(s32*)(self + 0x25c) = st + 1;
+            (*(s32*)(self + 0x25c))++;
         }
     }
     return count;
