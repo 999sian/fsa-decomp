@@ -112,6 +112,9 @@ extern "C" void fn_80158B5C(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size
 static inline void drawShadowCF(s32 room, JGeometry::TVec3f* pos, f32 size, u8 alpha = 0x80) {
     fn_80158B5C(lbl_8053AB10->mFxMgr, room, pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
+static inline void drawShadowCF(s32 room, const JGeometry::TVec3f& pos, f32 size, u8 alpha = 0x80) {
+    fn_80158B5C(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
+}
 static inline void drawSobCF(s32 room, const JGeometry::TVec3f& pos, s32 frame, SobDrawParams* drawParams) {
     s32 spriteId = frame + 0x175;
     if (room < 8) {
