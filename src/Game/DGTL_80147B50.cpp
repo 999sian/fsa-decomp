@@ -845,6 +845,16 @@ extern "C" s32 fn_80149AEC(char* p) {
     return 1;
 }
 
+static inline void dgtlDeleteEffects(DgtlObj* obj) {
+    for (s32 i = 0; i < 2; i++) {
+        if (obj->eff[i] != 0) {
+            DgtlEffMgr* m = (DgtlEffMgr*)fn_8013C824();
+            m->mgr->forceDeleteEmitter(obj->eff[i]);
+            obj->eff[i] = 0;
+        }
+    }
+}
+
 extern "C" s32 fn_80149FDC(char* this_) {
     s32 i;
     char* p;
