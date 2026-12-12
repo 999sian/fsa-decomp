@@ -931,7 +931,7 @@ static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
     f32 c = __fabsf(JMath::sincosTable_.cosShort(*(s16*)(self + 0x230)));
     box.i.y *= c;
     box.f.y *= c;
-    return boxContains8035A860(box, p);
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
@@ -1075,43 +1075,30 @@ extern "C" bool fn_8022F514(void*);
 extern "C" void fn_8023DF68(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
-    Vec8035A860 d;
-    Vec8035A860* pos;
-    f32 dy;
-    u8 flag;
-    s32 i;
     if (fn_8022D75C(obj)) return 0;
     if (fn_80230188(obj)) return 0;
-    s32 v = *(s32*)(self + 4);
-    if (fn_8023DE58(obj) != v) return 0;
+    s32 room = *(s32*)(self + 0x4);
+    s32 playerRoom = fn_8023DE58(obj);
+    if (playerRoom != room) return 0;
     if (fn_8023E724(obj)->z > 0.0f) {
         fn_8022DF48(obj);
         return 0;
     }
-    for (i = 0; i < 8; i++) {
-        if (*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) return 0;
-        if (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400) return 0;
-        fn_8022E088(obj, i, &d);
-        d.x -= *(f32*)(self + 0xc);
-        d.y -= *(f32*)(self + 0x10);
-        d.z = 0.0f;
-        f32 c = __fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
-        f32 f2 = *(f32*)(self + 0x64) * c;
-        f32 f3 = *(f32*)(self + 0x6c) * c;
-        if (!(d.x >= *(f32*)(self + 0x60)) && !(d.y >= f2) && !(d.x >= *(f32*)(self + 0x68)) && !(d.y >= f3)) {
+    for (s32 i = 0; i < 8; i++) {
+        if ((*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) || (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400)) return 0;
+        JGeometry::TVec3f pos;
+        fn_8022E088(obj, i, (Vec8035A860*)&pos);
+        pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
+        pos.z = 0.0f;
+        if (hitsTiltedBox(self, pos)) {
             fn_8022DF48(obj);
-            pos = fn_8023E724(obj);
-            flag = *(u8*)(self + 0x24e);
-            dy = *(f32*)(self + 0x10) - pos->y;
-            if (flag == 0) {
-                if (__fabsf(dy) > 8.0f) dy = 0.0f;
-            } else if (dy == 0.0f) {
-                dy = 0.1f;
-            }
+            f32 dy = *(f32*)(self + 0x10) - fn_8023E724(obj)->y;
+            if (self[0x24e] != 0 && 0.0f == dy) dy = lbl_8054287C;
+            if (self[0x24e] == 0 && __fabsf(dy) <= lbl_80542880) dy = 0.0f;
             *(f32*)(self + 0x240) += dy;
             fn_8035A860(self, obj, dy);
-            if (dy >= 0.0f) return -1;
-            return 1;
+            if (dy >= 0.0f) return 1;
+            return -1;
         }
     }
     return 0;
