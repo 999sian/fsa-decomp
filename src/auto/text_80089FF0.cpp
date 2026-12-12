@@ -52,6 +52,22 @@ static inline bool findModuleAddress(u32 addr, u32* id, u32* index, u32* offset,
     }
     return false;
 }
+static inline void copyModuleName(u8* src, u8* dst, int length)
+{
+    u8* p = src;
+    while (*p) {
+        if (*p == '\\') src = p;
+        p++;
+    }
+    if (*src == '\\') src++;
+    int n = 0;
+    while (*src && n < length) {
+        if (*src == '.') break;
+        n++;
+        *dst++ = *src++;
+    }
+    *dst = 0;
+}
 static inline bool showExceptionAddress(const u32 addr, char* const base = lbl_8045E878)
 {
     bool ok;
