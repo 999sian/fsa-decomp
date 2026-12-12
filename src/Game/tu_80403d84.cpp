@@ -2334,7 +2334,9 @@ extern "C" void fn_80403F50(u8* self) {
 
 struct JPAList { u8 pad[4]; s32 num; u8 pad8[4]; s32 getNum() const { return num; } };
 struct JPABaseEmitter {
-	u8 pad[0xcc];
+	u8 pad[0xbc];
+	u8 prmR, prmG, prmB, prmA;  // 0xbc
+	u8 padc0[0xcc - 0xc0];
 	JPAList alive;  // 0xcc
 	JPAList child;  // 0xd8
 	u8 pade4[0xf4 - 0xe4];
