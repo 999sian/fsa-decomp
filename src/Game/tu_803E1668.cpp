@@ -1871,7 +1871,7 @@ extern "C" void fn_803E9034(u8* p) {
 #pragma optimization_level 3
 #pragma opt_common_subs off
 extern "C" void fn_803E926C(u8* p) {
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     int i;
     J2DPane* pane;
     f32 t;
