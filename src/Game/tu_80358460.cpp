@@ -541,7 +541,7 @@ done:
     }
 }
 
-extern "C" void fn_80358F98(u8* self) {
+extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     Vec8035A860 cv;
     f32 box[4];
     f32 v8[2];
