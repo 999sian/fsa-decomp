@@ -458,7 +458,7 @@ static inline bool ichlIsZero(const IchlV2& v) {
 extern const f32 lbl_8053F2FC;
 extern int __float_epsilon[];
 #pragma opt_lifetimes off
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_801DB9CC(char* p) {
     if (fn_801CD664(2) == 0) {
         *(u32*)(p + 0x230) &= ~0x2000;
@@ -473,28 +473,16 @@ extern "C" void fn_801DB9CC(char* p) {
         if (ichlIsZero(v) == false) {
             f32 rx, ry;
             if (v.x < lbl_8053F2E4) {
-                f32 yc;
-                f32 ys;
-                f32 c;
-                f32 sn;
-                c = JMath::sincosTable_.mTable[0x600].second;
-                sn = JMath::sincosTable_.mTable[0x600].first;
-                yc = v.y * c;
-                ys = v.y * sn;
-                ry = __fmadds(v.x, sn, yc);
-                rx = __fmsubs(v.x, c, ys);
+                f32 c = JMath::sincosTable_.mTable[0x600].second;
+                f32 sn = JMath::sincosTable_.mTable[0x600].first;
+                rx = __fmsubs(v.x, c, v.y * sn);
+                ry = __fmadds(v.x, sn, v.y * c);
                 *(u32*)(p + 0x230) |= 0x2000;
             } else {
-                f32 yc;
-                f32 ys;
-                f32 c;
-                f32 sn;
-                c = JMath::sincosTable_.mTable[0x200].second;
-                sn = JMath::sincosTable_.mTable[0x200].first;
-                yc = v.y * c;
-                ys = v.y * sn;
-                ry = __fmadds(v.x, sn, yc);
-                rx = __fmsubs(v.x, c, ys);
+                f32 c = JMath::sincosTable_.mTable[0x200].second;
+                f32 sn = JMath::sincosTable_.mTable[0x200].first;
+                rx = __fmsubs(v.x, c, v.y * sn);
+                ry = __fmadds(v.x, sn, v.y * c);
                 *(u32*)(p + 0x230) &= ~0x2000;
             }
             if (fn_801CD664(2) == 0) {
@@ -509,10 +497,10 @@ extern "C" void fn_801DB9CC(char* p) {
         }
     }
     s16 ang = *(s16*)(p + 0x2dc);
-    const f32& sine = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
+    f32 sx = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
     f32 radius = *(f32*)(p + 0x2d4);
     f32 sy = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-    f32 sx = -sine;
+    sx = -sx;
     sy = -sy;
     sx *= radius;
     sy *= radius;
@@ -545,8 +533,6 @@ extern "C" void fn_801DB9CC(char* p) {
         *(f32*)(p + 0x2b0) = lbl_8053F2E4;
     }
 }
-#pragma opt_propagation on
-#pragma opt_lifetimes on
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "sdk/stl/math.h"
