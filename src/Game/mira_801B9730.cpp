@@ -359,7 +359,7 @@ extern "C" void fn_801B9DD4(char* p, s32 state) {
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x248) = state;
 }
-#pragma opt_dead_code reset
+#pragma opt_propagation reset
 static inline bool mira_chk(char* p, u32 f) { return *(s32*)(p + 0x230) & f; }
 static inline void mira_off(char* p, u32 f) { ((volatile ItemBase*)p)->m230 &= ~f; }
 
