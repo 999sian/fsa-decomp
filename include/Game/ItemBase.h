@@ -115,7 +115,7 @@ public:
     /* 0x08 */ virtual void v08();
     /* 0x09 */ virtual void v09();
     /* 0x0A */ virtual void v10();
-    /* 0x0B */ virtual void v11();
+    /* 0x0B */ virtual u8 v11();
     /* 0x0C */ virtual void v12();
     /* 0x0D */ virtual int v13();
     /* 0x0E */ virtual void v14();
