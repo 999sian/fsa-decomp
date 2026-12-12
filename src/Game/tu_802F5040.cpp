@@ -2983,8 +2983,6 @@ extern "C" f32 lbl_8054153C;
 extern "C" f32 lbl_80541610;
 extern "C" f32 lbl_80541614;
 extern "C" void fn_802FF798(void* mgr) {
-    s32 y;
-    s32 x;
     s32 v;
     s32 layer;
     s32 bank;
@@ -3040,12 +3038,10 @@ extern "C" void fn_802FF798(void* mgr) {
         this_[0x148 + v] = 0;
         this_[0x14c + v] = 0;
         this_[0x210 + v] = 0;
-        y = (v & 2) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90 : 0x48;
-        x = (v & 1) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60 : 0x18;
-        *(s32*)(this_ + v * 0x10 + 0x1d0) = x;
-        *(s32*)(this_ + v * 0x10 + 0x1d4) = y;
-        *(s32*)(this_ + v * 0x10 + 0x1d8) = 0x48;
-        *(s32*)(this_ + v * 0x10 + 0x1dc) = 0x48;
+        SetRect802F((s32*)(this_ + v * 0x10 + 0x1d0),
+                    (v & 1) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60 : 0x18,
+                    (v & 2) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90 : 0x48,
+                    0x48, 0x48);
         this_[0x217 + v] = 0;
     }
     this_[0x216] = 0;
