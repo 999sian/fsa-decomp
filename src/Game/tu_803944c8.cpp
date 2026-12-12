@@ -1612,7 +1612,6 @@ static inline void msgAppendChar(MsgProc* p, char* buf) {
     p->m2d0++;
 }
 
-// NONMATCHING (99%): cur/layout register swap in the bit test (same as fn_8039D0DC).
 #pragma opt_common_subs on
 extern "C" void fn_8039C9A0(MsgProc& object, s32 n) {
     MsgProc* p = &object;
