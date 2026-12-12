@@ -554,6 +554,10 @@ static inline bool isRumbleEnabledPort(int port) {
     return isRumbleEnabled(lbl_80499470[port]);
 }
 
+static inline bool isRumbling(s16 port) {
+    return lbl_8053A934[port] != 0;
+}
+
 static inline bool getNumBit(u8 *data, int bit) {
     u8 numBit = (0x80 >> (bit & 7)) & data[bit >> 3];
     return numBit != 0;
@@ -578,15 +582,18 @@ extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
                 }
                 return;
             }
-            int bit = param_1[0] % param_1[3];
-            bool enable = getNumBit((u8 *)param_1[2], bit);
-            bool status = lbl_8053A934[param_2] != 0;
+            bool status;
+            bool enable;
+            bool hardstop;
+            enable = getNumBit((u8 *)param_1[2], param_1[0] % param_1[3]);
+            status = lbl_8053A934[param_2] != 0;
             if (enable && !status) {
                 fn_8008DED8(param_2);
             } else if (!enable) {
-                bool hardstop = false;
-                if (param_1[4] != 0) {
-                    hardstop = getNumBit((u8 *)param_1[4], bit);
+                u8 *stopData = (u8 *)param_1[4];
+                hardstop = false;
+                if (stopData != 0) {
+                    hardstop = getNumBit(stopData, param_1[0] % param_1[3]);
                 }
                 if (status) {
                     fn_8008DF30(param_2, hardstop);
