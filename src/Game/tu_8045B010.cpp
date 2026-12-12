@@ -117,7 +117,6 @@ static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, const f32 ha
     return one + (value - half * epsilon);
 }
 #pragma push
-#pragma opt_common_subs off
 extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     u32* param_2 = (u32*)&soundID;
     void* mgr;
