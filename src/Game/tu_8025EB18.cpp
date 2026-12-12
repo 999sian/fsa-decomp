@@ -1646,26 +1646,6 @@ extern const f32 lbl_805401DC;
 
 #pragma opt_common_subs off
 #pragma opt_propagation off
-static inline f32 carriedPositionDelta(f32 goal, f32 value) {
-    return goal - value;
-}
-
-static inline f32 stepCarriedPosition(f32* pos, const f32 target, const f32 step) {
-    f32 delta = carriedPositionDelta(target, *pos);
-    if (delta >= step) {
-        *pos += step;
-    } else if (delta <= lbl_805401CC) {
-        *pos -= step;
-    } else if (lbl_80540150 != delta) {
-        *pos = target;
-    }
-    return delta;
-}
-
-static inline f32 carriedDeltaX(char* p, f32 target) {
-    return target - F32(p, 0x8);
-}
-
 static inline bool carriedPositionUnchanged(char* p) {
     bool inZ;
     bool inX;
