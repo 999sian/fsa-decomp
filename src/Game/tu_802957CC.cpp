@@ -396,8 +396,8 @@ extern "C" void fn_80295C40(void* p) {
     s32 i;
     s32 n;
     char* pc;
-    s32 j;
     char* q;
+    s32 j;
 
     for (i = 0; i < 4; i++) {
         if (fn_8023F264(i) != 0 && fn_8022F514(i) == 0) {
@@ -405,7 +405,7 @@ extern "C" void fn_80295C40(void* p) {
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
                 n = *(s32*)((char*)p + 4);
-                if (fn_802317F0(i, n, fn_8023E724(i), (f32*)p + 3, 0x1f) != 0) {
+                if (fn_802317F0(i, n, fn_8023E724(i), (char*)p + 0xc, 0x1f) != 0) {
                     *((char*)p + (i + 0x2bc)) = 1;
                 } else {
                     n = *(s32*)((char*)p + 4);
@@ -1517,7 +1517,6 @@ extern "C" void fn_802D79E8(void* mgr, s32 mode, f32 a, f32 b, s32 c);
 extern "C" void fn_802A20F0(void* mgr, void* v, s32 a, s32 room, s32 c, s32 d);
 extern "C" void fn_802A1050(void* mgr, void* v);
 extern "C" void fn_8030C210(void* obj, void* v);
-extern "C" void fn_802C59B0(void* obj);
 extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AB10;
