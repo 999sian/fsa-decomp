@@ -3598,6 +3598,29 @@ extern "C" void fn_803B5378(void* this_);
 extern "C" void fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
+static inline void setupPlayerLayout_803B6768(u8* p) {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (isPlayerActive_803A8DFC(i)) count++;
+    }
+    switch (count) {
+    case 2:
+        *(s32*)(p + 0x450) = 2;
+        *(s32*)(p + 0x454) = 2;
+        fn_803B38E8(p);
+        break;
+    case 3:
+        *(s32*)(p + 0x450) = 1;
+        *(s32*)(p + 0x454) = 3;
+        fn_803B42C0(p);
+        break;
+    default:
+        *(s32*)(p + 0x450) = 0;
+        *(s32*)(p + 0x454) = 4;
+        fn_803B5378(p);
+        break;
+    }
+}
 #pragma opt_propagation off
 extern "C" void fn_803B6768(void* this_) {
     s32* c320;
