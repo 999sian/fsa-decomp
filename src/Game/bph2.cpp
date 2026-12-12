@@ -405,7 +405,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     void* sp60[0x400];
     u8 flag;
     u8 hit;
-    u8 gba;
+    BOOL gba;
     char* obj;
     f32 dx;
     f32 dy;
@@ -430,9 +430,9 @@ extern "C" void fn_8018AFFC(char* this_) {
         sp44.y -= lbl_8053E124;
         fn_8017EC70(&sp44, lbl_8053E0D0);
     }
-    gba = 1;
+    gba = TRUE;
     if (*(s32*)(this_ + 0x26c) == 0) {
-        gba = 0;
+        gba = FALSE;
     }
     if (fn_801F3D94(this_, gba) != 0) {
         if (*(s32*)(this_ + 0x26c) == 0) {
@@ -1787,13 +1787,10 @@ extern "C" void fn_8018E30C(char* this_, s32 state) {
 }
 
 extern "C" void fn_8018E5E4(char* this_) {
-    f32 zero = 0.0f;
-    f32 neg = -8.0f;
-    f32 one = 8.0f;
-    *(f32*)(this_ + 0x80) = neg;
-    *(f32*)(this_ + 0x84) = neg;
-    *(f32*)(this_ + 0x88) = one;
-    *(f32*)(this_ + 0x8c) = one;
+    *(f32*)(this_ + 0x80) = -8.0f;
+    *(f32*)(this_ + 0x84) = -8.0f;
+    *(f32*)(this_ + 0x88) = 8.0f;
+    *(f32*)(this_ + 0x8c) = 8.0f;
     *(s32*)(this_ + 0x26c) = *(u32*)(this_ + 0x90) & 1;
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x250) = 0;
@@ -1801,47 +1798,27 @@ extern "C" void fn_8018E5E4(char* this_) {
     *(s32*)(this_ + 0x258) = 0;
     *(s32*)(this_ + 0x25c) = 0;
     *(s32*)(this_ + 0x260) = 0;
-    *(s32*)(this_ + 0x234) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x2e8) = 0;
-    *(f32*)(this_ + 0x2f8) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2fc) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x300) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x2ec) = 0;
-    *(f32*)(this_ + 0x304) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x308) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x30c) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x2f0) = 0;
-    *(f32*)(this_ + 0x310) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x314) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x318) = *(f32*)(this_ + 0x14);
-    *(s32*)(this_ + 0x2f4) = 0;
-    *(f32*)(this_ + 0x31c) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x320) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x324) = *(f32*)(this_ + 0x14);
-    *(f32*)(lbl_804C18B8 + 8) = zero;
-    *(f32*)(lbl_804C18B8 + 4) = zero;
-    *(f32*)(lbl_804C18B8 + 0) = zero;
+    for (int i = 0; i < 6; i++) {
+        ((s32*)(this_ + 0x234))[i] = 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        ((s32*)(this_ + 0x2e8))[i] = 0;
+        ((Vec*)(this_ + 0x2f8))[i].x = *(f32*)(this_ + 0xc);
+        ((Vec*)(this_ + 0x2f8))[i].y = *(f32*)(this_ + 0x10);
+        ((Vec*)(this_ + 0x2f8))[i].z = *(f32*)(this_ + 0x14);
+    }
+    ((JGeometry::TVec3f*)lbl_804C18B8)->zero();
     lbl_80539FC8 = -1;
     *(s32*)(this_ + 0x270) = 0;
     *(s32*)(this_ + 0x264) = 0;
-    *(f32*)(this_ + 0x280) = zero;
-    *(f32*)(this_ + 0x288) = zero;
+    *(f32*)(this_ + 0x280) = 0.0f;
+    *(f32*)(this_ + 0x288) = 0.0f;
     *(s32*)(this_ + 0x268) = 0;
     *(u8*)(this_ + 0x27b) = 0;
     *(u8*)(this_ + 0x29c) = 0;
-    *(f32*)(this_ + 0x2b4) = zero;
-    *(f32*)(this_ + 0x2b0) = zero;
-    *(f32*)(this_ + 0x2ac) = zero;
-    *(f32*)(this_ + 0x44) = zero;
-    *(f32*)(this_ + 0x40) = zero;
-    *(f32*)(this_ + 0x3c) = zero;
-    f32 initialX = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2a0) = initialX;
+    ((JGeometry::TVec3f*)(this_ + 0x2ac))->zero();
+    ((JGeometry::TVec3f*)(this_ + 0x3c))->zero();
+    *(f32*)(this_ + 0x2a0) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2a4) = *(f32*)(this_ + 0x10);
     *(f32*)(this_ + 0x2a8) = *(f32*)(this_ + 0x14);
     *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0xc);
@@ -1861,9 +1838,9 @@ extern "C" void fn_8018E5E4(char* this_) {
     *(f32*)(this_ + 0x2bc) = 1.0f;
     *(f32*)(this_ + 0x2c0) = 3.0f;
     *(u8*)(this_ + 0x27a) = 0;
-    *(f32*)(this_ + 0x28c) = zero;
+    *(f32*)(this_ + 0x28c) = 0.0f;
     *(f32*)(this_ + 0x284) = 100.0f;
-    *(f32*)(this_ + 0x290) = zero;
+    *(f32*)(this_ + 0x290) = 0.0f;
     *(s32*)(this_ + 0x274) = 0x300;
     *(s32*)(this_ + 0x328) = 0;
     *(s32*)(this_ + 0x32c) = 0;
@@ -1882,10 +1859,10 @@ extern "C" void fn_8018E5E4(char* this_) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
         *(s32*)(this_ + 0x230) = 0;
     } else {
-        *(f32*)(this_ + 0x60) = neg;
-        *(f32*)(this_ + 0x64) = neg;
-        *(f32*)(this_ + 0x68) = one;
-        *(f32*)(this_ + 0x6c) = one;
+        *(f32*)(this_ + 0x60) = -8.0f;
+        *(f32*)(this_ + 0x64) = -8.0f;
+        *(f32*)(this_ + 0x68) = 8.0f;
+        *(f32*)(this_ + 0x6c) = 8.0f;
         *(s32*)(this_ + 0xb0) = 0x5040004;
         lbl_80539FC8 = *(s32*)(this_ + 0x4);
         *(f32*)(lbl_804C18B8 + 0) = *(f32*)(this_ + 0x2a0);
