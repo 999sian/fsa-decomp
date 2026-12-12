@@ -50,13 +50,18 @@ extern char lbl_804A2AB0[];
 extern void* lbl_8053AAF8;
 extern void* lbl_8053AD70;
 extern u8 lbl_8053ABB0;
-static inline f32 alceRandom(void* game, u32 multiplier) {
-    union { unsigned int bits; f32 value; } random;
-    unsigned int* state = (unsigned int*)((char*)game + 0xb4);
-    *state = *state * multiplier + 0x3c6ef35f;
-    random.bits = (*state >> 9) | 0x3f800000;
-    return random.value - lbl_8053E444;
-}
+
+struct AlceEmitter {
+    u8 unk_0x0[0x24];
+    s32 mLifetime; // 0x24
+    u8 unk_0x28[0xcc];
+    u32 mFlags; // 0xf4
+};
+
+struct AlceEmitters {
+    u8 unk_0x0[0x260];
+    AlceEmitter* mEmitters[2]; // 0x260
+};
 
 struct AlceGame {
     u8 unk_0x0[0xb4];
@@ -149,22 +154,12 @@ extern "C" void fn_8019D12C(char* this_) {
     }
 }
 
-extern "C" void fn_8019D2AC(char* this_) {
-    s32 i = 0;
-    char* p;
-    char* actor;
-    u8* flags;
-    s32 off;
-    s32* words;
-    f32 pos[3];
-    u32 bits1;
-    u32 bits0;
-    p = this_;
-    f32 zero = lbl_8053E440;
+extern "C" void fn_8019D2AC(char* p) {
     char* st = *(char**)((char*)lbl_8053AB10 + 0x24);
+    f32 pos[3];
     pos[0] = -*(f32*)(st + 0x10);
     pos[1] = -*(f32*)(st + 0x20);
-    pos[2] = zero;
+    pos[2] = lbl_8053E440;
     switch (*(s32*)(p + 0x230)) {
     case 3:
         fn_80134FC4(lbl_8053AAF8, 1);
@@ -207,48 +202,42 @@ extern "C" void fn_8019D2AC(char* this_) {
     case 5:
         *(s32*)(p + 0x24c) = *(s32*)(p + 0x24c) + 1;
         if (*(s32*)(p + 0x24c) > 2) {
-            *(s32*)(p + 0x24c) = off = 0;
+            *(s32*)(p + 0x24c) = 0;
             if (*(s32*)(p + 0x258) < *(s32*)(p + 0x250)) {
-                flags = sFlags;
-                words = (s32*)sWords;
-                for (; i < *(s32*)(p + 0x254); i++) {
-                    if (*flags == 1) {
-                        actor = *(char**)((char*)fn_801F856C() + off + 8);
+                for (int i = 0; i < *(s32*)(p + 0x254); i++) {
+                    if (sFlags[i] == 1) {
+                        char* actor = ((AlceActorList*)fn_801F856C())->getActor(i);
                         if (actor != 0) {
-                        if (words[0] == 4) {
-                            void* r;
-                            pos[0] = sPositions[i].x;
-                            pos[1] = sPositions[i].y;
-                            pos[2] = sPositions[i].z;
-                            fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
-                            f32 scale = fn_801EE4F0(actor);
-                            r = fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
-                            fn_801F0E34(p, 0x3005e, 0);
-                            if (r != 0) {
-                                fn_8013C830(fn_8013C824(), *(s32*)(p + 0x234), (void*)r);
+                            if ((s32)sWords[i] == 4) {
+                                pos[0] = sPositions[i].x;
+                                pos[1] = sPositions[i].y;
+                                pos[2] = sPositions[i].z;
+                                fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
+                                f32 scale = fn_801EE4F0(actor);
+                                void* r = fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
+                                fn_801F0E34(p, 0x3005e, 0);
+                                if (r != 0) {
+                                    fn_8013C830(fn_8013C824(), *(s32*)(p + 0x234), r);
+                                }
+                                scale = fn_801EE4F0(actor);
+                                fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x1a, 1, 7, 0, 0, 1);
+                                sWords[i]--;
+                                break;
                             }
-                            scale = fn_801EE4F0(actor);
-                            fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x1a, 1, 7, 0, 0, 1);
-                            ((s32*)sWords)[i]--;
-                            break;
-                        }
-                        words[0] = words[0] - 1;
-                        if (words[0] <= 0) {
-                            sFlags[i] = 0;
-                            *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
-                            fn_801F4694(actor);
-                            detach__5ActorFv(actor);
-                            break;
-                        }
+                            sWords[i]--;
+                            if ((s32)sWords[i] <= 0) {
+                                sFlags[i] = 0;
+                                *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
+                                fn_801F4694(actor);
+                                detach__5ActorFv(actor);
+                                break;
+                            }
                         } else {
                             sFlags[i] = 0;
                             *(s32*)(p + 0x258) += 1;
                             break;
                         }
                     }
-                    flags++;
-                    off += 4;
-                    words++;
                 }
             }
         }
@@ -264,8 +253,8 @@ extern "C" void fn_8019D2AC(char* this_) {
                 return;
             }
             *(s32*)(p + 0x24c) = 0;
-            pos[0] += lbl_8053E44C - lbl_8053E450 * alceRandom(lbl_8053AAF8, 0x19660d);
-            pos[1] += lbl_8053E454 - lbl_8053E458 * alceRandom(lbl_8053AAF8, 0x19660d);
+            pos[0] += lbl_8053E44C - lbl_8053E450 * alceRand();
+            pos[1] += lbl_8053E454 - lbl_8053E458 * alceRand();
             fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x18, 1, 7, 0, 0, 1);
             fn_801F0E34(p, 0x3005f, 0);
             *(s32*)(p + 0x258) = *(s32*)(p + 0x258) + 1;
@@ -274,18 +263,12 @@ extern "C" void fn_8019D2AC(char* this_) {
         if (*(s32*)(p + 0x254) == 0) {
             fn_8013CC50(*(u32*)(p + 4), pos, lbl_8053E444, 0x65, 1, 7, 0, 0, 1);
             fn_801F0E34(p, 0x30090, 0);
-            {
-                char* a = *(char**)(p + 0x260);
-                if (a != 0) {
-                    *(u32*)(a + 0xf4) = *(u32*)(a + 0xf4) | 1;
-                    *(s32*)(a + 0x24) = 1;
-                    *(void**)(p + 0x260) = 0;
-                }
-                a = *(char**)(p + 0x264);
-                if (a != 0) {
-                    *(u32*)(a + 0xf4) = *(u32*)(a + 0xf4) | 1;
-                    *(s32*)(a + 0x24) = 1;
-                    *(void**)(p + 0x264) = 0;
+            for (int i = 0; i < 2; i++) {
+                char* emitter = ((char**)(p + 0x260))[i];
+                if (emitter != 0) {
+                    *(u32*)(emitter + 0xf4) = *(u32*)(emitter + 0xf4) | 1;
+                    *(s32*)(emitter + 0x24) = 1;
+                    ((char**)(p + 0x260))[i] = 0;
                 }
             }
         }
@@ -299,8 +282,6 @@ extern "C" void fn_8019D2AC(char* this_) {
         fn_8022ADCC();
         *(s32*)(p + 0x248) = 0;
         lbl_8053ABB0 = 0;
-        return;
-    default:
         return;
     }
 }
