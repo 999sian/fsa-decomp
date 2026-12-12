@@ -21,6 +21,12 @@ struct DgtlObj {
     JPABaseEmitter* eff[2];
 };
 
+static inline void dgtlClearTimers(char* p) {
+    for (int i = 0; i < 9; ++i) {
+        ((s32*)(p + 0x234))[i] = 0;
+    }
+}
+
 static inline void dgtlStopBodyEffects(DgtlObj* obj) {
     JPABaseEmitter* emitter;
     s32 i;
