@@ -65,23 +65,13 @@ extern f32 lbl_805408A4;
 extern f32 lbl_805408A8;
 extern f32 lbl_805408AC;
 extern "C" void* fn_801F666C(void*, s32);
-
-// Rooms 0-7 are drawn on the TV, 8 and up on a GBA.
-static inline bool isGbaRoom(s32 room) { return room >= 8; }
-
-// The actor's box at +0x60, moved by its position plus (dx, dy).
-static inline void getWorldBox(JGeometry::TBox2<f32>* out, const Actor* a, f32 dx, f32 dy) {
-    JGeometry::TVec2<f32> offset(dx + a->field_0C.x, dy + a->field_0C.y);
-    out->set(*(const JGeometry::TBox2<f32>*)((const char*)a + 0x60));
-    out->addPos(offset);
-}
-
+#pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_802AB238(TileSwitchActor* actor) {
     char* self = (char*)actor;
     JGeometry::TBox2<f32> rect;
     JGeometry::TVec2<f32> offset;
-    offset.set(4.0f + actor->field_0C.x, 4.0f + actor->field_0C.y);
+    offset.set(4.0f + *(f32*)(self + 0xc), 4.0f + actor->field_0C.y);
     rect.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
     rect.addPos(offset);
     int r = fn_8023AF14((f32*)&rect, actor->field_04, 0, lbl_80540894);
@@ -246,6 +236,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         break;
     }
 }
+#pragma opt_propagation reset
 #pragma opt_common_subs reset
 extern "C" void fn_802AB9DC(Obj802AB9DC* obj) {
     char* self = (char*)obj;
