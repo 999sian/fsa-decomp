@@ -640,10 +640,6 @@ static inline f32 gnonRand01() {
     return gnonRandom((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4));
 }
 
-// Coin flip that settles ties between two equally good targets.
-static inline bool gnonKeepTarget() {
-    return gnonRand01() < 0.5f;
-}
 
 #pragma opt_propagation off
 extern "C" void fn_80196208(char* this_, s32 mode) {
