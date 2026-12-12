@@ -2771,15 +2771,14 @@ static inline u8 stepToTarget(Actor* a, u32 id, const JGeometry::TVec3f& __restr
     return ret;
 }
 #pragma opt_lifetimes on
-extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18, ActorBoxParam p80, f32* out1, f32* out2, u32 c) {
-    JGeometry::TVec3f src;
+extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const JGeometry::TVec3f& f18, const JGeometry::TBox2f& p80, f32* out1, f32* out2, u32 c) {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f delta;
-    pos = ACTOR_VEC(f18);
+    pos = f18;
     u8 more = 1;
     u32 ret = 0;
-    f32 w = ACTOR_BOX(p80)[2] - ACTOR_BOX(p80)[0];
-    f32 h = ACTOR_BOX(p80)[3] - ACTOR_BOX(p80)[1];
+    f32 w = p80.f.x - p80.i.x;
+    f32 h = p80.f.y - p80.i.y;
     if (w > 0.01f && h > 0.01f) {
         f32 nr, r;
         if (w < h) h = w;
@@ -2788,11 +2787,10 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18
         r -= 0.01f;
         r *= 0.5f;
         nr = -r;
-        src = ACTOR_VEC(f0C);
         while (more != 0) {
             u8 okx = 0;
             u8 oky = 0;
-            delta.sub(src, pos);
+            delta.sub(f0C, pos);
             if (delta.x > r) {
                 delta.y = delta.y * (r / delta.x);
                 delta.x = r;
@@ -2812,12 +2810,12 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18
                 oky = 1;
             }
             if (okx != 0 && oky != 0) {
-                pos.set(ACTOR_VEC(f0C));
+                pos.set(f0C);
                 more = 0;
             } else {
                 pos.add(delta);
             }
-            if (fn_801F172C(a, id, (Vec*)&pos, (void*)ACTOR_BOX(p80), out2, c) != 0) {
+            if (fn_801F172C(a, id, (Vec*)&pos, (void*)&p80, out2, c) != 0) {
                 ret = 1;
                 more = 0;
                 if (out1 != 0) {
