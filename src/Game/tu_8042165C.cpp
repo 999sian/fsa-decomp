@@ -224,6 +224,13 @@ static inline u8* FindHudPane(u8* self, const u64* __restrict tag) {
 static inline bool HudHasFlag(u8* self, u32 mask) {
     return (self[0x259] & (u8)mask) != 0;
 }
+// Player bit set kept in a byte of the HUD object.
+struct HudBitFlag {
+    u8 value;
+    bool check(u8 mask) const { return (value & mask) != 0; }
+    void set(u8 mask) { value |= mask; }
+    void clear(u8 mask) { value &= ~mask; }
+};
 extern const u64 lbl_8048F158[];
 extern u32 lbl_804B1434[];
 extern "C" s32 fn_802366CC(void);
