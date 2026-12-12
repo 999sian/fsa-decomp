@@ -1154,6 +1154,11 @@ struct MsgLayout {
         slotX[i] = x;
         slotY[i] = y;
     }
+    BOOL isWideFont() const { return font->flags & 0x40; }
+    f32 getBaseE8() const { return baseE8; }
+    f32 getBaseF0() const { return baseF0; }
+    s32 getTopLine() const { return m15c; }
+    s32 getM16c() const { return m16c; }
     // Puts a ruby mark in the first free slot.
     void setRuby(u8 tag, f32 x, f32 y) {
         for (int i = 0; i < 12; i++) {
@@ -2780,15 +2785,32 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
         p->rubySlot++;
         return;
     }
+    s32 cur;
+    MsgLayout* l;
     s32 x = 0;
-    if (!p->testBit(p->cur)) {
-        if (p->layout->m16c == 0 || !p->testBit(p->cur)) {
-            x = p->lineIndent();
+    cur = p->cur;
+    if (!p->testBit(cur)) {
+        l = p->layout;
+        if (l->m16c == 0 || !p->testBit(cur)) {
+            f32 base;
+            f32 pos;
+            if (!(l->font->flags & 0x40)) {
+                base = l->baseE8;
+                pos = p->posA[cur];
+            } else {
+                base = l->baseF0;
+                f32 left = p->posA[cur];
+                f32 extra = p->posB[cur];
+                pos = left + (extra - 3.0f);
+            }
+            f32 delta = base - pos;
+            f32 half = 0.5f;
+            x = delta * half + half;
         }
     }
-    MsgLayout* const l = p->layout;
-    const s32 top = p->lineTab[l->m15c];
-    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->slotLine[p->rubySlot + 3] - top - 1));
+    l = p->layout;
+    s32 line = p->slotLine[p->rubySlot + 3];
+    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(line - p->lineTab[l->m15c] - 1));
     p->rubySlot++;
 }
 
