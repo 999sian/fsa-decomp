@@ -135,7 +135,27 @@ struct MenuManager {
     void* handheld;
 };
 
-#pragma opt_propagation off
+struct Menu_8039027C {
+    Menu_8039027C();
+    virtual ~Menu_8039027C();
+    void* standard;
+    void* handheld;
+};
+
+// The two menus the constructor below creates (constructors at 0x804122F4 and 0x8041787C).
+struct Menu_804122F4 {
+    Menu_804122F4();
+    u8 data[0x66c];
+};
+struct Menu_8041787C {
+    Menu_8041787C();
+    u8 data[0x154];
+};
+
+static inline void* getRes(u32 type, const char* name) {
+    return ((TResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->get(type, name);
+}
+
 extern "C" void* __ct__13Menu_8039027CFv(MenuManager* this_) {
     MenuManager* self = this_;
     self->vtable = __vt__13Menu_8039027C;
