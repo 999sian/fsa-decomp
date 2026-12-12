@@ -301,7 +301,6 @@ void fn_80222730(void* this_) {
     f32 baseY;
     f32 x;
     f32 height;
-    f32 step;
     char* p = (char*)this_;
     s32 room = *(s32*)(p + 0x4);
     char* cfg = fn_802D6A9C();
@@ -315,24 +314,23 @@ void fn_80222730(void* this_) {
     height = 64.0f + (32.0f + (rect[3] - rect[1]));
     baseY = rect[1] - 32.0f;
     x = *(f32*)(p + 0xc) - 0.5f * halfW;
-    s32 n = (s32)(lbl_8053FED0 * halfW) + 1;
-    spreadY=lbl_8053FED4;
-    two=lbl_8053FED8;
-    one=lbl_8053FEDC;
-    spreadX=lbl_8053FEE0;
-    zero=lbl_8053FEC0;
-    step=lbl_8053FEEC;
+    s32 n = (s32)(0.0625f * halfW) + 1;
+    spreadY = 15.0f;
+    two = 2.0f;
+    one = 1.0f;
+    spreadX = 7.0f;
+    zero = 0.0f;
     for (s32 i = 0; i < n; i++) {
         ZslaRandomFloat uy;
-        ZslaGame* gy=lbl_8053AAF8;
-        gy->rnd.seed=gy->rnd.seed*0x19660d+0x3c6ef35f;
-        uy.s=(gy->rnd.seed>>9)|0x3f800000;
-        f32 dy=spreadY*(two*(uy.f-one)-one);
+        ZslaGame* gy = lbl_8053AAF8;
+        gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
+        uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
+        f32 dy = spreadY * (two * (uy.f - one) - one);
         ZslaRandomFloat ux;
-        ZslaGame* gx=lbl_8053AAF8;
-        gx->rnd.seed=gx->rnd.seed*0x19660d+0x3c6ef35f;
-        ux.s=(gx->rnd.seed>>9)|0x3f800000;
-        f32 dx=spreadX*(two*(ux.f-one)-one);
+        ZslaGame* gx = lbl_8053AAF8;
+        gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
+        ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
+        f32 dx = spreadX * (two * (ux.f - one) - one);
         JGeometry::TVec3<f32> pos(x + dx, baseY + dy, zero);
         s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(u32*)(p + 0x4), &pos, 5, -1, -1);
         if (id >= 0) {
@@ -342,7 +340,7 @@ void fn_80222730(void* this_) {
                 ZslaLaunchUp(a, height);
             }
         }
-        x += step;
+        x += 16.0f;
     }
 }
 #pragma opt_propagation reset
