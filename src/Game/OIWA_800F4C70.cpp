@@ -213,6 +213,31 @@ extern const f32 lbl_80463678[4][2];
 
 extern const f32 lbl_8053BE94;
 extern const f32 lbl_8053BF00;
+
+// Is a player's ball inside the box?
+static inline u8 oiwaBallInBox(s32 i, s32 j, f32 x0, f32 y0, f32 x1, f32 y1) {
+    JGeometry::TVec3<f32> pt;
+    fn_8022E088(i, j, &pt);
+    u8 in = 0;
+    f32 px, py;
+    if ((px = pt.x) >= x0 && (py = pt.y) >= y0 && px < x1 && py < y1) {
+        in = 1;
+    }
+    return in;
+}
+
+// Screen area of a room: TV rooms first, then the GBA ones.
+static inline f32* oiwaRoomArea(s32 room) {
+    u8* mgr = (u8*)fn_802D6A9C();
+    f32* r;
+    if (room < 8) {
+        r = (f32*)(mgr + 0xcc);
+    } else {
+        r = (f32*)(mgr + 0xdc);
+    }
+    return r;
+}
+
 extern "C" void fn_800F5E08(char* this_) {
     JGeometry::TVec3<f32> d;
     JGeometry::TVec3<f32> pt;
