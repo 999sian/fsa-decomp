@@ -145,7 +145,7 @@ static inline void fn_802A3164_sub(const volatile JGeometry::TVec2<f32>* pos, s3
     s32 idx;
     s32 tile;
     JGeometry::TVec2<f32> t;
-    f32 x, y;
+    f32 y, x;
     y = pos->y;
     x = pos->x;
     t.y = y;
@@ -1767,29 +1767,29 @@ else if(*(u16*)(self+0x24)==0x159 && param==0x10000){WaveCutTile(pos,r,90);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
-extern "C" u8 fn_802A3164(char* this_, WavePosArg* pos_, s32 param_3, u32 room_) {
-    JGeometry::TVec2<f32>* pos = (JGeometry::TVec2<f32>*)pos_;
-    JGeometry::TVec3<f32> ap;
-    JGeometry::TVec2<f32> r;
-    void* id;
-    ActorVt* actor;
-    s32 room = room_;
+extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos, s32 param_3, u32 room_) {
     f32 x, y;
     y = pos->y;
     x = pos->x;
+    s32 room = room_;
     JGeometry::TVec2<f32> p;
     p.y = y;
     p.x = x;
     *(s32*)(this_ + 0x20) = fn_80226BC4(&p, room);
     *(u16*)(this_ + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(this_ + 0x20));
+    JGeometry::TVec3<f32> ap;
+    JGeometry::TVec2<f32> r;
+    void* id;
+    ActorVt* actor;
     u8 ret = 1;
     if (*(u16*)(this_ + 0x24) >= 0x40 && *(u16*)(this_ + 0x24) <= 0x44) {
         if (*(u16*)(this_ + 0x24) == 0x41) {
             fn_802A3164_sub(pos, room, 0x12, 0);
             s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
-            s32 i, off;
-            for (i = 0, off = 0; i < count; i++, off += 4) {
-                Actor* a = *(Actor**)((char*)fn_801F856C() + off + 8);
+            Actor* a;
+            s32 off, i;
+            for (i = 0, off = 0; i < count; off += 4, i++) {
+                a = *(Actor**)((char*)fn_801F856C() + off + 8);
                 if (a != 0 && *(s32*)((char*)a + 0x1a0) == 0x54424f32 && room == *(s32*)((char*)a + 4)) {
                     ap = *(JGeometry::TVec3<f32>*)((char*)a + 0xc);
                     r.x = ap.x;
@@ -1805,7 +1805,7 @@ extern "C" u8 fn_802A3164(char* this_, WavePosArg* pos_, s32 param_3, u32 room_)
         } else {
             fn_802A3164_sub(pos, room, 0x11, 1);
         }
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, pos, *(u16*)(this_ + 0x24) - 0x40, -1, -1);
+        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x40, -1, -1);
         actor = (ActorVt*)fn_801F666C(fn_801F856C(), id);
         if (actor != 0) {
             actor->activate();
@@ -1818,21 +1818,21 @@ extern "C" u8 fn_802A3164(char* this_, WavePosArg* pos_, s32 param_3, u32 room_)
         } else {
             fn_802A3164_sub(pos, room, 0x15, 1);
         }
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, pos, *(u16*)(this_ + 0x24) - 0x45, -1, -1);
+        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x45, -1, -1);
         actor = (ActorVt*)fn_801F666C(fn_801F856C(), id);
         if (actor != 0) {
             actor->activate();
         }
     } else if (*(u16*)(this_ + 0x24) == 0x4e) {
         fn_802A3164_sub(pos, room, 0x11, 1);
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, pos, 0x80, -1, -1);
+        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x80, -1, -1);
         actor = (ActorVt*)fn_801F666C(fn_801F856C(), id);
         if (actor != 0) {
             actor->activate();
         }
     } else if (*(u16*)(this_ + 0x24) == 0x4f) {
         fn_802A3164_sub(pos, room, 0x11, 1);
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, pos, 0x100, -1, -1);
+        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x100, -1, -1);
         actor = (ActorVt*)fn_801F666C(fn_801F856C(), id);
         if (actor != 0) {
             actor->activate();
