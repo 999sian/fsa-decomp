@@ -220,23 +220,28 @@ union BoitRandomFloat { f32 f; u32 s; };
 
 // Throws a rupee upwards with a small sideways spread.
 static inline void BoitTossUp(JGeometry::TVec3<f32>& vel) {
+    BoitRandomFloat ux;
     BoitRandomFloat uy;
+    f32 x;
+    f32 y;
     BoitGame* gy = (BoitGame*)lbl_8053AAF8;
     gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
     uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
-    f32 y = uy.f;
+    f32 rand = uy.f;
     f32 one = lbl_8053F340;
     f32 spread = lbl_8053F348;
     f32 two = lbl_8053F34C;
-    f32 base = lbl_8053F350;
+    y = lbl_8053F350;
     f32 zero = lbl_8053F344;
-    y -= one;
-    y = base - two * y;
-    BoitRandomFloat ux;
+    rand -= one;
+    y = y - two * rand;
     BoitGame* gx = (BoitGame*)lbl_8053AAF8;
     gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
     ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
-    f32 x = spread * (two * (ux.f - one) - one);
+    x = ux.f;
+    x -= one;
+    x = two * x - one;
+    x = spread * x;
     vel.set(x, y, zero);
 }
 
@@ -289,16 +294,10 @@ extern "C" bool fn_801DC3C4(u8* this_) {
                             JGeometry::TVec3<f32> v2;
                             JGeometry::TVec3<f32> v1;
                             if (flag) {
-                                f32 b, a, c;
-                                a = lbl_8053F34C; b = lbl_8053F348; c = lbl_8053F350;
-                                v1.set((a * ((BoitGame*)lbl_8053AAF8)->rnd.get_ufloat_1() - lbl_8053F340) * b,
-                                       c - a * ((BoitGame*)lbl_8053AAF8)->rnd.get_ufloat_1(),
-                                       lbl_8053F344);
+                                BoitTossUp(v1);
                                 rupy->mVel = v1;
                             } else {
-                                v2.set(lbl_8053F354 * (lbl_8053F34C * ((BoitGame*)lbl_8053AAF8)->rnd.get_ufloat_1() - lbl_8053F340),
-                                       lbl_8053F354 * (lbl_8053F34C * ((BoitGame*)lbl_8053AAF8)->rnd.get_ufloat_1() - lbl_8053F340),
-                                       lbl_8053F358 * ((BoitGame*)lbl_8053AAF8)->rnd.get_ufloat_1() + lbl_8053F358);
+                                BoitScatter(v2);
                                 rupy->mVel = v2;
                             }
                         }
