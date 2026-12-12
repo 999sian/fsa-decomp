@@ -32,51 +32,6 @@ extern "C" s32 fn_802255F4(f32* pos, s32 room) {
 return fn_802252F4(pos, room);
 }
 
-#pragma opt_propagation off
-static inline u16 tileIndexForCheck(const f32* __restrict pos, s32 room) {
-    struct Rect { f32 x0, y0, x1, y1; };
-    u8* g = fn_802D6A9C();
-    const Rect r = *(Rect*)(((s32)room < 8) ? g + 0xcc : g + 0xdc);
-    f32 x0;
-    f32 px = pos[0];
-    x0 = r.x0;
-    u8 in = (px >= x0 && pos[1] >= r.y0 && px < r.x1 && pos[1] < r.y1);
-    if (!in) return 0xf;
-    else {
-        s32 x = px - x0;
-        s32 y = pos[1] - r.y0;
-        if (x < 0) x = 0;
-        else if (x >= 0x200) x = 0x1ff;
-        if (y < 0) y = 0;
-        else if (y >= 0x200) y = 0x1ff;
-        return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room,
-            ((y & 0x100) << 1) | (x & 0x100) | (y & 0xf0) | ((x >> 4) & 0xf)) & 0x3ff;
-    }
-}
-static inline u32 tileKindForCheck(const f32* __restrict pos, int room) {
-    u16 tile = tileIndexForCheck(pos, room);
-    u16 kind = lbl_8046CB88[tile];
-    u8* g = fn_802D6A9C();
-    if (g[room + 0x131df] != 0) {
-        if (kind == 0) return 2;
-        else if (kind == 0x61) return 0;
-        return kind;
-    }
-    if (kind == 0xe && ((u8*)lbl_8053AAF8)[0x7f] != 0) {
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 2) return 0x51;
-        if (*(s32*)(fn_802D6A9C() + 4) == 7 && *(s32*)(fn_802D6A9C() + 8) == 3) {
-            s32 base = *(s32*)(fn_802D6A9C() + 0x14);
-            u8* g2 = fn_802D6A9C();
-            u8* h = fn_802D6A9C();
-            if (*(char*)(h + base + *(s32*)(g2 + 0x18) * 10 + 0x60) == 0x10 && pos[1] > lbl_8053FF50) return 0x51;
-        }
-    }
-    return kind;
-}
-#pragma opt_propagation reset
-
-extern const u16 lbl_8046AADC[];
-#pragma opt_common_subs reset
 extern "C" BOOL fn_80225614(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
