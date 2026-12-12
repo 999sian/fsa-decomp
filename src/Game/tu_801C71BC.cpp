@@ -604,11 +604,11 @@ extern "C" void fn_800FE2E4(void*, void*, s32);
 extern "C" f32 lbl_8053EF00;
 // Picks one of the two neighbouring rail points at random, preferring one in the current room.
 static inline u8 tndrPickNeighbour(char* p) {
-    u8 next;
     u8 prev;
-    u8 a;
-    u8 b;
+    u8 next;
     u8 c;
+    u8 b;
+    u8 a;
     u8* slot;
     a = ((u8*)GetCurrentSlotPtr(p + 0x358))[3];
     fn_800FD818(GetCurrentSlotPtr(p + 0x358), 1);
