@@ -634,6 +634,7 @@ extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
         }
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
