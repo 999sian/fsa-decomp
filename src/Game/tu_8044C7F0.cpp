@@ -1589,7 +1589,7 @@ extern "C" void fn_80452308(void* self_) {
 
 extern "C" void fn_804310CC(void*);
 extern "C" u32 fn_804030C4(u32, void*);
-extern "C" u32 fn_80403084(u32, void*);
+extern "C" u32 fn_80403084(u32, const void*);
 extern "C" void fn_8044D894(u8*);
 extern "C" char lbl_80529DEC[];
 extern "C" char lbl_80491400[];
