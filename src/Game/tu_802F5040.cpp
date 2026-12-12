@@ -897,9 +897,6 @@ static inline u8 TrailClampColor802F(s32 v) {
     }
     return c;
 }
-static inline u8 TrailCapColor802F(s32 v) {
-    return v < 0xff ? v : 0xff;
-}
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
     SpriteTrails802F* self = (SpriteTrails802F*)this_;
@@ -908,7 +905,7 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
     s32 kind = rec->trail;
     s32 interval = trailInterval802F[kind];
 
-    if (self->enabled && (u32)(param_5 + param_6 + param_3) % interval == *(s32*)((u8*)lbl_8053AAF8 + 0x5c) % interval) {
+    if (self->enabled && (u32)(param_3 + param_5 + param_6) % interval == *(s32*)((u8*)lbl_8053AAF8 + 0x5c) % interval) {
         for (s32 i = 0; i < 0x100; i++) {
             SpriteTrail802F* trail = &self->trails[i];
             if (trail->timer == 0) {
@@ -917,8 +914,8 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
                 const u8* mul = trailMulColor802F[kind];
                 const u8* add = trailAddColor802F[kind];
                 s32 a = rec->mulA * mul[3] / 255;
-                s32 b = rec->mulB * mul[2] / 255;
                 s32 g = rec->mulG * mul[1] / 255;
+                s32 b = rec->mulB * mul[2] / 255;
                 s32 r = rec->mulR * mul[0] / 255;
                 trail->time = trail->timer;
                 trail->x = src[0];
@@ -931,19 +928,17 @@ extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 par
                 trail->mulColor.set(r, g, b, a);
                 trail->addColor.set(TrailClampColor802F(rec->addR + add[0]), TrailClampColor802F(rec->addG + add[1]),
                                     TrailClampColor802F(rec->addB + add[2]), TrailClampColor802F(rec->addA + add[3]));
-                u32 matrix = *(u32*)(param_7 + 0x18);
-                u8 layer = rec->b1c;
-                u8 priority = rec->b1d;
+                void* matrix = *(void**)(param_7 + 0x18);
                 trail->rec = *rec;
                 trail->rec.b2c = 0;
                 trail->rec.b2d = 1;
                 trail->rec.b2e = 0;
                 trail->rec.trail = -1;
                 trail->rec.w38 = 0;
-                trail->rec.b1c = layer;
-                trail->rec.b1d = priority - 1;
+                trail->rec.b1c = rec->b1c;
+                trail->rec.b1d = rec->b1d - 1;
                 if (matrix != 0) {
-                    JMath::gekko_ps_copy12(trail->mtx, (void*)matrix);
+                    JMath::gekko_ps_copy12(trail->mtx, matrix);
                     trail->rec.mtx = trail->mtx;
                 } else if (lbl_80541518 != trail->scale) {
                     PSMTXIdentity(trail->mtx);
