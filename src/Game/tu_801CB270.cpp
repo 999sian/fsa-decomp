@@ -476,7 +476,8 @@ static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
 
 // Distance between two angles, in degrees.
 static inline f32 angleDistance(s16 a, s16 b) {
-    f32 distance = __fabsf((f32)(s16)(a - b));
+    s16 diff = a - b;
+    f32 distance = __fabsf((f32)diff);
     return lbl_8053EF88 * distance;
 }
 
@@ -516,15 +517,28 @@ extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
             vy = lbl_8053EF60;
         }
         if (fn_801CD664(2) == 0) {
-            setRotated(dir, vx, vy, 0xe000);
+            f32 sn;
+            f32 cs;
+            cs = JMath::sincosTable_.mTable[0x700].second;
+            sn = JMath::sincosTable_.mTable[0x700].first;
+            dir.x = vx * cs - vy * sn;
+            dir.y = vx * sn + vy * cs;
         } else {
-            setRotated(dir, vx, vy, 0x2000);
+            f32 cs;
+            f32 sn;
+            cs = JMath::sincosTable_.mTable[0x100].second;
+            sn = JMath::sincosTable_.mTable[0x100].first;
+            dir.x = vx * cs - vy * sn;
+            dir.y = vx * sn + vy * cs;
         }
     } else if (distSq <= x * x) {
         moved = 1;
-        s16 facingAngle = dirToAngle(facing);
-        s16 dirAngle = dirToAngle(dir);
-        if (angleDistance(facingAngle, dirAngle) > lbl_8053EF8C) {
+        s16 dirAngle;
+        s16 facingAngle;
+        facingAngle = dirToAngle(facing);
+        dirAngle = dirToAngle(dir);
+        s16 diff = facingAngle - dirAngle;
+        if (__fabsf((f32)diff) * lbl_8053EF88 > lbl_8053EF8C) {
             s16 minus;
             s16 plus;
             plus = facingAngle + 0x4000;
