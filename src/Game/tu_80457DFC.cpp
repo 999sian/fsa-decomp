@@ -14,7 +14,7 @@
 #include "JSystem/JAudio/System/JASAudioReseter.h"
 #include "JSystem/JAudio/JAUSoundObject.h"
 
-extern "C" void* lbl_804B2074[];
+extern "C" void* __vt__11FsaAudience[];
 extern "C" void* __vt__12FsaAudience1[];
 extern "C" void* __vt__14FsaAudienceMtx[];
 extern "C" void* __vt__15FsaAudienceBase[];
@@ -1216,7 +1216,7 @@ extern "C" void fn_8045A0E4(int count)
 
 extern "C" void** fn_8045A338(void** p, short del) {
     if (p != 0) {
-        *p = lbl_804B2074;
+        *p = __vt__11FsaAudience;
         if (p != 0) {
             *p = __vt__12FsaAudience1;
             if (p != 0) {
