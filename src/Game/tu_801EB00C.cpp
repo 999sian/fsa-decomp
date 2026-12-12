@@ -15,7 +15,10 @@ extern "C" u16 fn_801CD664(s32);
 extern const float lbl_8053F67C;
 extern const float lbl_8053F698;
 extern "C" char sincosTable___5JMath[];
-extern "C" void* fn_8013CC50(void* mgr, f32* pos, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+struct JPABaseEmitter;
+struct JPAEmitterCallBack;
+struct JPAParticleCallBack;
+extern "C" JPABaseEmitter* fn_8013CC50(void* mgr, const JGeometry::TVec3<f32>* pos, f32 scale, u16 id, s32 a, s32 b, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap);
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 
