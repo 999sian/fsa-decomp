@@ -129,12 +129,6 @@ extern "C" void* fn_8039017C(void* this_, short flag) {
     return this_;
 }
 
-struct MenuManager {
-    void* vtable;
-    void* standard;
-    void* handheld;
-};
-
 struct Menu_8039027C {
     Menu_8039027C();
     virtual ~Menu_8039027C();
