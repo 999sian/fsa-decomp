@@ -131,9 +131,8 @@ static s32 sTlwpAnimTimes[3][4] = { { 10, 10, 10, 10 }, { 10, 10, 10, 10 }, { 10
 static s32 sTlwpDirs[3] = { 1, 1, 1 };
 
 static inline s32 tlwpAnimIndex(char* p) {
-    s32 index = *(s32*)(p + 0x98) * 4;
-    index += *(s32*)(p + 0x240);
-    return index;
+    s32 row = *(s32*)(p + 0x98) * 4;
+    return row + *(s32*)(p + 0x240);
 }
 extern "C" char* fn_802D6A9C(void);
 extern "C" s32 fn_8013CC50(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
@@ -366,8 +365,8 @@ extern "C" void fn_801B5228(char* p) {
         break;
     }
     if (*(s32*)(p + 0x234) == 0) {
-        *(s32*)(p + 0x24c) = sTlwpAnimFrames[0][*(s32*)(p + 0x240) + *(s32*)(p + 0x98) * 4];
-        *(s32*)(p + 0x234) = sTlwpAnimTimes[0][*(s32*)(p + 0x240) + *(s32*)(p + 0x98) * 4];
+        *(s32*)(p + 0x24c) = sTlwpAnimFrames[0][tlwpAnimIndex(p)];
+        *(s32*)(p + 0x234) = sTlwpAnimTimes[0][tlwpAnimIndex(p)];
         (*(s32*)(p + 0x240))++;
         *(s32*)(p + 0x240) &= 3;
     }
