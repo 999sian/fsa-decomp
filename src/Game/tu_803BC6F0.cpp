@@ -570,6 +570,63 @@ struct FileMenuColors {
 };
 
 #pragma opt_common_subs on
+void fn_803BC6F0(char* this_, u32 a, f32 k) {
+    FileMenuColors* self = (FileMenuColors*)this_;
+    s32 idx = a;
+    if (k > 1.0f) k = 1.0f;
+    if (k < 0.0f) k = 0.0f;
+    JUtility::TColor black, white;
+    black.r = (f32)(0 - self->black[0].r) * k + (f32)self->black[0].r;
+    black.g = (f32)(0 - self->black[0].g) * k + (f32)self->black[0].g;
+    black.b = (f32)(0 - self->black[0].b) * k + (f32)self->black[0].b;
+    black.a = 0;
+    white.r = (f32)(0x80 - self->white[0].r) * k + (f32)self->white[0].r;
+    white.g = (f32)(0x80 - self->white[0].g) * k + (f32)self->white[0].g;
+    white.b = (f32)(0x80 - self->white[0].b) * k + (f32)self->white[0].b;
+    white.a = 255;
+    ((J2DPicture*)self->screen->search(sTitle01[idx]))->setBlackWhite(black, white);
+
+    black.r = (f32)(0x82 - self->black[1].r) * k + (f32)self->black[1].r;
+    black.g = (f32)(0x82 - self->black[1].g) * k + (f32)self->black[1].g;
+    black.b = (f32)(0x82 - self->black[1].b) * k + (f32)self->black[1].b;
+    black.a = 0;
+    white.r = (f32)(0xb4 - self->white[1].r) * k + (f32)self->white[1].r;
+    white.g = (f32)(0xb4 - self->white[1].g) * k + (f32)self->white[1].g;
+    white.b = (f32)(0xb4 - self->white[1].b) * k + (f32)self->white[1].b;
+    white.a = 255;
+    self->setTitleFrameColor(idx, black, white);
+
+    black.r = (f32)(0x50 - self->black[2].r) * k + (f32)self->black[2].r;
+    black.g = (f32)(0x50 - self->black[2].g) * k + (f32)self->black[2].g;
+    black.b = (f32)(0x50 - self->black[2].b) * k + (f32)self->black[2].b;
+    black.a = 0;
+    white.r = (f32)(0x80 - self->white[2].r) * k + (f32)self->white[2].r;
+    white.g = (f32)(0x80 - self->white[2].g) * k + (f32)self->white[2].g;
+    white.b = (f32)(0x80 - self->white[2].b) * k + (f32)self->white[2].b;
+    white.a = 255;
+    self->setTitleBackColor(idx, black, white);
+
+    black.r = (f32)(0x82 - self->black[3].r) * k + (f32)self->black[3].r;
+    black.g = (f32)(0x82 - self->black[3].g) * k + (f32)self->black[3].g;
+    black.b = (f32)(0x82 - self->black[3].b) * k + (f32)self->black[3].b;
+    black.a = 0;
+    white.r = (f32)(0xb4 - self->white[3].r) * k + (f32)self->white[3].r;
+    white.g = (f32)(0xb4 - self->white[3].g) * k + (f32)self->white[3].g;
+    white.b = (f32)(0xb4 - self->white[3].b) * k + (f32)self->white[3].b;
+    white.a = 255;
+    self->setFileFrameColor(idx, black, white);
+
+    black.r = (f32)(0xb4 - self->black[4].r) * k + (f32)self->black[4].r;
+    black.g = (f32)(0xb4 - self->black[4].g) * k + (f32)self->black[4].g;
+    black.b = (f32)(0xb4 - self->black[4].b) * k + (f32)self->black[4].b;
+    black.a = 0;
+    white.r = (f32)(0xb4 - self->white[4].r) * k + (f32)self->white[4].r;
+    white.g = (f32)(0xb4 - self->white[4].g) * k + (f32)self->white[4].g;
+    white.b = (f32)(0xb4 - self->white[4].b) * k + (f32)self->white[4].b;
+    white.a = 255;
+    self->setFileBackColor(idx, black, white);
+}
+
 extern "C" void fn_803BD5E0(u8* p, s32 idx) {
     FileMenuColors* self = (FileMenuColors*)p;
     ((J2DPicture*)self->screen->search(sTitle01[idx]))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0x80, 0x80, 0x80, 0xff));
