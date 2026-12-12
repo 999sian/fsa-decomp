@@ -1704,68 +1704,52 @@ extern "C" void fn_800FC4A8(void* this_) {
 extern f32 lbl_8053C094;
 #pragma opt_propagation reset
 extern "C" void fn_800FC984(void* this_) {
-    u8* self=(u8*)this_;
-    u8 bVar1=wrtcStartIdle(this_);
-    if (bVar1 == 0) {
-        if (self[0x256] != 0) {
-            self[0x256]--;
-        }
-        if (self[0x278] == 3 || self[0x278] == 6) {
-            *(s32*)(self + 0xb0) = 0x10;
+    u8* self = (u8*)this_;
+    if (wrtcStartIdle(this_)) {
+        return;
+    }
+    if (self[0x256] != 0) {
+        self[0x256]--;
+    }
+    if (self[0x278] == 3 || self[0x278] == 6) {
+        *(s32*)(self + 0xb0) = 0x10;
+    } else {
+        *(s32*)(self + 0xb0) = 4;
+    }
+    fn_800FA1A4(this_);
+    if (wrtcStepFlash(this_) == 1) {
+        fn_801F3D94(this_, 1);
+        return;
+    }
+    *(u16*)(self + 0x2b0) = 0x40;
+    *(u16*)(self + 0x2ae) += *(u16*)(self + 0x2b0);
+    *(f32*)(self + 0x2a8) = 1.0f;
+    void* model = fn_801F1184(this_);
+    *(f32*)((u8*)model + 0x48) = lbl_8053BFAC;
+    fn_801F0E34(this_, 0x4002f, 0);
+    *(s32*)(self + 0x234) -= 1;
+    if (*(s32*)(self + 0x234) <= 0) {
+        if ((*(u32*)(self + 0x238) & 8) && self[0x2ac] <= 0xc) {
+            *(s32*)(self + 0x230) = 4;
+            *(s32*)(self + 0x234) = 0;
+            *(s16*)(self + 0x284) = (s16)(400.0f + (f32)(s32)(100.0f * WRTC_randomUnit()));
+            *(s16*)(self + 0x286) = (s16)(400.0f + (f32)(s32)(100.0f * WRTC_randomUnit()));
+            *(s16*)(self + 0x2b2) = 0x3000;
+            *(s16*)(self + 0x2b4) = 0x5000;
         } else {
-            *(s32*)(self + 0xb0) = 4;
-        }
-        fn_800FA1A4(this_);
-        u8 bVar2=wrtcStepFlash(this_);
-        if (bVar2 == 1) {
-            fn_801F3D94(this_, 1);
-        } else {
-            *(u16*)(self + 0x2b0) = 0x40;
-            *(u16*)(self + 0x2ae) += *(u16*)(self + 0x2b0);
-            *(f32*)(self + 0x2a8) = lbl_8053BFCC;
-            void* iv = fn_801F1184(this_);
-            *(f32*)((u8*)iv + 0x48) = lbl_8053BFAC;
-            fn_801F0E34(this_, 0x4002f, 0);
-            *(s32*)(self + 0x234) -= 1;
-            if (*(s32*)(self + 0x234) <= 0) {
-                if (((*(u32*)(self + 0x238) & 8) != 0) && self[0x2ac] <= 0xc) {
-                    *(s32*)(self + 0x230) = 4;
-                    *(s32*)(self + 0x234) = 0;
-                    f32 one=lbl_8053BFCC;
-                    f32 scale=lbl_8053C078;
-                    f32 base=400.0f;
-                    char* game=(char*)lbl_8053AAF8;
-                    *(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
-                    union {u32 u; f32 f;} a;
-                    a.u=(*(u32*)(game+0xb4)>>9)|0x3f800000;
-                    s32 x=(s32)(scale*(a.f-one));
-                    f32 fx=x;
-                    *(s16*)(self+0x284)=(s32)(base+fx);
-                    game=(char*)lbl_8053AAF8;
-                    *(u32*)(game+0xb4)=*(u32*)(game+0xb4)*0x19660d+0x3c6ef35f;
-                    union {u32 u; f32 f;} b;
-                    b.u=(*(u32*)(game+0xb4)>>9)|0x3f800000;
-                    s32 y=(s32)(scale*(b.f-one));
-                    f32 fy=y;
-                    *(s16*)(self+0x286)=(s32)(base+fy);
-                    *(s16*)(self + 0x2b2) = 0x3000;
-                    *(s16*)(self + 0x2b4) = 0x5000;
-                } else {
-                    *(s32*)(self + 0x230) = 3;
-                    *(s32*)(self + 0x234) = 600;
-                }
-            }
-            *(f32*)(self + 0x23c) = *(f32*)(self + 0x248);
-            *(f32*)(self + 0x240) = *(f32*)(self + 0x24c);
-            *(f32*)(self + 0x244) = *(f32*)(self + 0x250);
-            *(u16*)(self + 0x260) += 0x200;
-            *(f32*)(self + 0x14) = 5.0f * sincosTable___5JMath[((((u32)*(u16*)(self + 0x260) >> 5)&0x7ff)) * 2] + *(f32*)(self + 0x25c);
-            *(u16*)(self + 0x262) += 0xb0;
-            *(f32*)(self + 0xc) = 100.0f * sincosTable___5JMath[((((u32)*(u16*)(self + 0x262) >> 5)&0x7ff)) * 2] + *(f32*)(self + 0x23c);
-            *(f32*)(self + 0x10) = 50.0f * sincosTable___5JMath[((((u32)*(u16*)(self + 0x262) >> 5)&0x7ff)) * 2 + 1] + *(f32*)(self + 0x240) - 50.0f;
-            fn_801F3D94(this_, 1);
+            *(s32*)(self + 0x230) = 3;
+            *(s32*)(self + 0x234) = 600;
         }
     }
+    *(f32*)(self + 0x23c) = *(f32*)(self + 0x248);
+    *(f32*)(self + 0x240) = *(f32*)(self + 0x24c);
+    *(f32*)(self + 0x244) = *(f32*)(self + 0x250);
+    *(u16*)(self + 0x260) += 0x200;
+    *(f32*)(self + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x260) >> 5) & 0x7ff) * 2] + *(f32*)(self + 0x25c);
+    *(u16*)(self + 0x262) += 0xb0;
+    *(f32*)(self + 0xc) = 100.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x262) >> 5) & 0x7ff) * 2] + *(f32*)(self + 0x23c);
+    *(f32*)(self + 0x10) = 50.0f * sincosTable___5JMath[(((u32)*(u16*)(self + 0x262) >> 5) & 0x7ff) * 2 + 1] + *(f32*)(self + 0x240) - 50.0f;
+    fn_801F3D94(this_, 1);
 }
 #pragma opt_propagation reset
 extern "C" void fn_800FCCCC(void* this_) {
