@@ -95,17 +95,6 @@ struct ICWLBox {
     }
 };
 
-static inline void icwlScaleMatrix(f32* __restrict m, const JGeometry::TVec3<f32>& v) {
-    f32 zero = 0.0f;
-    m[3] = zero; m[7] = zero; m[11] = zero;
-    f32 y = v.y;
-    f32 x = v.x;
-    m[0] = x;
-    m[1] = zero; m[2] = zero; m[4] = zero;
-    m[5] = y;
-    m[6] = zero; m[8] = zero; m[9] = zero;
-    m[10] = v.z;
-}
 static inline void icwlDrawSprite(void* pos, const char* name, s32 id, DrawRec* rec) {
     void* res = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x534f4220, name);
     fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, id, rec, lbl_8053C8BC, lbl_8053C8BC);
