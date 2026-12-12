@@ -293,6 +293,15 @@ static inline JGeometry::TBox2f* RoomBounds(char* self) {
     return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
 }
 
+// RoomBounds with the left, top and right edges moved 32 pixels right, down and left.
+static inline JGeometry::TBox2f InnerRoomBounds(char* self) {
+    JGeometry::TBox2f bounds = *RoomBounds(self);
+    bounds.i.x -= -32.0f;
+    bounds.i.y -= -32.0f;
+    bounds.f.x += -32.0f;
+    return bounds;
+}
+
 // Screen bounds grown by one 32-pixel tile (the bottom edge stays).
 static inline void GetOuterRoomBounds(char* self, JGeometry::TBox2f* bounds) {
     *bounds = *RoomBounds(self);
