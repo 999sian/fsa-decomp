@@ -1469,6 +1469,21 @@ static inline u16 ConvertPalette802F(u8* dst, u8* src, u32 len) {
     }
     return first;
 }
+// The same conversion, for palettes whose very first color isn't needed.
+static inline void ConvertPaletteRows802F(u8* dst, u8* src, u32 len) {
+    for (s32 i = 0; (u32)i < len; i += 2) {
+        u16 v;
+        if (i != 0 && !(i & 0x1f)) {
+            v = 0;
+        } else {
+            u16 w = src[i] | (src[i + 1] << 8);
+            v = ((w & 0x1f) << 10) | (w & 0x3e0) | ((w >> 10) & 0x1f) | 0x8000;
+            if (i == 0) v = 0;
+        }
+        dst[i] = v >> 8;
+        dst[i + 1] = v;
+    }
+}
 // Brightens the opaque RGB5A3 colors of a palette, optionally rotating their channels.
 static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
     for (s32 i = 0; (u32)i < len; i += 2) {
@@ -1488,42 +1503,36 @@ static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
 #pragma opt_lifetimes off
 #pragma opt_common_subs on
 #pragma opt_propagation off
-extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff, u32 n, u8 flag) {
-    u8 swap = flag;
-    u8* self = this_;
-    u32 index;
-    u8* dst;
-    u8* slot;
-    u32 size;
-    u32 entry = idx;
-
-
-    if (n == 0) {
-        s32 result;
-        if (checkCompressed__9JKRDecompFPUc(src)) {
-            result = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
+    u8* base;
+    s32 len;
+    if (size == 0) {
+        s32 r;
+        if (JKRDecomp::checkCompressed(src)) {
+            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
-            result = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
         }
-        if (result < 0) size = 0x200;
-        else size = result;
+        if (r < 0) {
+            len = 0x200;
+        } else {
+            len = r;
+        }
     } else {
-        size = n;
+        len = size;
     }
-    index = entry * 4;
-    slot = self + index;
-    dst = *(u8**)(slot + 0x98) + dstOff;
-    u8* data;
-    if (checkCompressed__9JKRDecompFPUc(src)) {
-        decode__9JKRDecompFPUcPUcUlUl(src, *(u8**)(self + 0xf8), 0x8000, 0);
-        data = *(u8**)(self + 0xf8);
+    s32 offset = idx * 4;
+    u8* table = this_ + offset;
+    u8* dst = *(u8**)(table + 0x98) + dstOff;
+    if (JKRDecomp::checkCompressed(src)) {
+        JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        base = *(u8**)(this_ + 0xf8);
     } else {
-        data = src;
+        base = src;
     }
-    u32 length = size;
-    s32 k;
-    u8* input = data + srcOff;
-    for (k = 0; (u32)k < size; k += 2) {
+    u32 length = len;
+    u8* input = base + srcOff;
+    for (s32 k = 0; (u32)k < length; k += 2) {
         u16 v;
         if (k != 0 && !(k & 0x1f)) {
             v = 0;
@@ -1533,23 +1542,11 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, u32 idx, u32 dstOff,
             if (k == 0) v = 0;
         }
         dst[k] = v >> 8;
-        dst[k+1] = v;
+        dst[k + 1] = v;
     }
-    u8* output = ((u8**)(self + 0xc8))[entry] + dstOff;
-    u8* colors = *(u8**)(slot + 0x98) + dstOff;
-    for (k = 0; (u32)k < length; k += 2) {
-        u16 v = (colors[k] << 8) | colors[k+1];
-        if (v & 0x8000) {
-            u8 a = Tu802F93F4_c5((v >> 10) & 31);
-            u8 b = Tu802F93F4_c5((v >> 5) & 31);
-            u8 c = Tu802F93F4_c5(v & 31);
-            if (swap) v = 0x8000 | (c << 10) | (a << 5) | b;
-            else v = 0x8000 | (a << 10) | (b << 5) | c;
-        }
-        output[k] = v >> 8;
-        output[k+1] = v;
-    }
-    DCFlushRange(output, length);
+    u8* output = ((u8**)(this_ + 0xc8))[idx] + dstOff;
+    u8* colors = *(u8**)(table + 0x98) + dstOff;
+    BrightenPalette802F(output, colors, length, flag);
 }
 #pragma opt_propagation on
 #pragma opt_lifetimes on
