@@ -1229,10 +1229,10 @@ extern "C" u32 fn_800CAB34(const J3DMaterialFactory* self, J3DMaterial* material
     }
     u32 tevStageNum = getMaterialTevStageNum(countMaterialStages(self, idx), flags);
     u32 texGenNum = getMaterialTexGenNum(self, idx);
-    u32 texGenFlags = texGenNum > 4 ? 0 : flags & 0x0c000000;
-    u32 colorFlags = flags & 0xc0000000;
-    u32 peFlags = flags & 0x30000000;
-    int indFlag = getMaterialIndFlag(flags);
+    u32 texGenFlags = getMaterialTexGenFlag(texGenNum, flags);
+    u32 colorFlags = getMaterialColorFlag(flags);
+    u32 peFlags = getMaterialPEFlag(flags);
+    u32 indFlag = (flags & 0x01000000) ? 1 : 0;
     if (material == NULL) {
         size = 0x4c;
     }
