@@ -82,7 +82,7 @@ static inline void mozoRotScale(f32 m[3][4], f32 rx, const f32* pry, f32 rz, con
 
 static inline f32 mozoSin(f32 x) { return sin(x); }
 static inline f32 mozoCos(f32 x) { return cos(x); }
-static inline void mozoRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
+static inline void mozoRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     f32 cx;
     f32 sx = mozoSin(ax);
     f32 sy = mozoSin(ay);
@@ -117,7 +117,11 @@ extern "C" void fn_80166BD0(u8* this_) {
     if (*(s32*)(this_ + 0x230) == 3) {
         DrawRec r;
         f32 m[3][4];
-        mozoRotScale(m, lbl_8053D7F8, (f32*)(this_ + 0x25c), lbl_8053D7F8, (f32*)(this_ + 0x258));
+        f32 zero = 0.0f;
+        m[0][3] = zero;
+        m[1][3] = zero;
+        m[2][3] = zero;
+        mozoRotMtx(m, zero, *(f32*)(this_ + 0x25c), zero, *(f32*)(this_ + 0x258));
         r.w18 = m;
         s32 idx = *(s32*)(this_ + 0x250) + 0x9d;
         if (*(s32*)(this_ + 4) < 8) {
