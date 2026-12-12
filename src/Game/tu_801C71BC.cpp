@@ -228,13 +228,6 @@ static inline bool isTargetAhead(char* this_) {
     return ahead;
 }
 
-static inline void faceNeighbourSlot(char* this_, const u8& prev, const u8& next) {
-    if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
-        faceRailSlot(this_, prev);
-    } else {
-        faceRailSlot(this_, next);
-    }
-}
 #pragma opt_lifetimes reset
 
 #pragma opt_lifetimes off
