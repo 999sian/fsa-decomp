@@ -1964,6 +1964,95 @@ static inline u8 HouseHitsRect(char* self, void* pos, s32& room, void*& handle) 
 }
 
 extern "C" void fn_80299AD0(char* self) {
+    s32 room;
+    void* handle;
+    s32 mode;
+    u8 found;
+    s32 i;
+    JGeometry::TBox2f area;
+    JGeometry::TVec3f v;
+    JGeometry::TBox2f box;
+    JGeometry::TVec3f grid;
+    JGeometry::TVec3f gridBase;
+
+    if (!(JMathInlineVEC::PSVECSquareMag((JGeometry::TVec3f*)(self + 0x250)) <= 32.0f * FLT_EPSILON)) {
+        return;
+    }
+    if (*(u8*)(self + 0x2c0) == 1) {
+        *(u8*)(self + 0x2c0) = 0;
+        return;
+    }
+    if (*(u8*)(self + 0x2b4) == 0) {
+        return;
+    }
+    mode = -1;
+    if (*(u8*)(self + 0x2b9) == 0) {
+        mode = HouseContactMode(self, room);
+        if (mode == -1) {
+            mode = PushDirFromContact(self, box);
+        }
+    }
+    if (mode != 0) {
+        return;
+    }
+    room = *(s32*)(self + 4);
+    char* manager = (char*)fn_802D6A9C();
+    area = *(JGeometry::TBox2f*)(room < 8 ? manager + 0xcc : manager + 0xdc);
+    found = 1;
+    v = *(JGeometry::TVec3f*)(self + 0xc);
+    area.i.x -= lbl_80540670;
+    area.i.y -= lbl_80540670;
+    area.f.x += lbl_80540670;
+    area.f.y += lbl_80540670;
+    v.x += *(f32*)(self + 0x68);
+    v.x += 8.0f;
+    v.y += *(f32*)(self + 0x64);
+    v.y += 8.0f;
+    v.z = 0.0f;
+    for (i = 0; i < 6; i++) {
+        if (!fn_802A1554(lbl_8053AC98, &v) || HouseHitsRect(self, &v, room, handle) == 1) {
+            found = 0;
+            break;
+        }
+        if (!HouseInsideBounds(area.i.x, area.i.y, area.f.x, area.f.y, v)) {
+            found = 0;
+            break;
+        }
+        v.y += 16.0f;
+    }
+    if (!fn_802957CC(self, 0)) {
+        found = 0;
+    }
+    if (found != 1) {
+        return;
+    }
+    if (mode == 0) {
+        fn_80238E08(*(void**)(self + 0x198));
+        *(f32*)(self + 0x3c) = 0.32f;
+        *(u8*)(self + 0x2b8) = 1;
+    }
+    fn_801F0E34(self, 0x30004, 0);
+    *(f32*)(self + 0x250) = 16.0f;
+    *(s32*)(self + 0x248) = i = 0;
+    if (*(u8*)(self + 0x24c) == 0) {
+        *(u8*)(self + 0x24c) = 1;
+        gridBase = *(JGeometry::TVec3f*)(self + 0xc);
+        gridBase.x += *(f32*)(self + 0x60);
+        gridBase.x += 8.0f;
+        gridBase.y += *(f32*)(self + 0x64);
+        gridBase.y += 8.0f;
+        gridBase.z = 0.0f;
+        grid = gridBase;
+        for (; i < 6; i++, self += 0xc) {
+            grid.y = gridBase.y;
+            for (room = 0, handle = self; room < 6; room++, handle = (char*)handle + 2) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)((char*)handle + 0x3b0));
+                fn_802A381C(lbl_8053AC98, &grid, 1, 0);
+                grid.y += 16.0f;
+            }
+            grid.x += 16.0f;
+        }
+    }
 }
 
 extern "C" void fn_80299FB0(char* self) {
