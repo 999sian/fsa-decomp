@@ -1008,16 +1008,23 @@ struct FsaAudienceBase {
         fn_8003C984(this);
         *(void**)this = lbl_80495480;
     }
-    u8 pad[0x84];
+    u8 pad[0x50];
+};
+struct FsaAudienceState {
+    FsaAudienceState() {}
+    void init() { PSMTXIdentity(mMtx); }
+    Mtx mMtx;
 };
 struct FsaAudienceMtx : FsaAudienceBase {
     FsaAudienceMtx() {
         *(void**)this = lbl_804954F8;
-        *(u32*)(pad + 0x50) = 1;
+        mNumPlayers = 1;
         for (int i = 0; i < 1; i++) {
-            PSMTXIdentity(((Mtx*)(pad + 0x54))[i]);
+            mState[i].init();
         }
     }
+    int mNumPlayers;
+    FsaAudienceState mState[1];
 };
 struct FsaAudience : FsaAudienceMtx {
     FsaAudience() {
@@ -1071,13 +1078,7 @@ extern "C" void fn_80459AE4(u8* this_, s32 heap, u32 size, void* data, JKRArchiv
     *(JAUSoundMgr**)(this_ + 0x30) = new ((JKRHeap*)heap, 0) JAUSoundMgr();
     *(u8**)(this_ + 0x34) = *(u8**)(this_ + 0x30) + 4;
     *(u8**)(this_ + 0x38) = *(u8**)(this_ + 0x30) + 0x728;
-    u8* au = (u8*)operator new(0x84, (JKRHeap*)heap, 0);
-    if (au) {
-        new (au) FsaAudienceMtx();
-        *(void**)au = lbl_804954D8;
-        *(void**)au = lbl_804B2074;
-    }
-    *(u8**)(this_ + 0x3c) = au;
+    *(FsaAudience**)(this_ + 0x3c) = new ((JKRHeap*)heap, 0) FsaAudience();
     *(f32*)(*(u8**)(this_ + 0x3c) + 0x4) = lbl_8053A22C;
     *(f32*)(*(u8**)(this_ + 0x3c) + 0x8) = lbl_8053A230;
     *(f32*)(*(u8**)(this_ + 0x3c) + 0xc) = lbl_8053AF78;
