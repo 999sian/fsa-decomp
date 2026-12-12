@@ -293,6 +293,17 @@ struct Packet_80301CD0 {
     u8 rest : 4;
 };
 
+static inline u32 tu80301_readSwapped(const u16* src) {
+    u32 word = src[0] | (src[1] << 16);
+    Slot_80301CD0 out;
+    u8* bytes = (u8*)&word;
+    out.id = bytes[3];
+    out.f1 = bytes[2];
+    out.f2 = bytes[1];
+    ((u8*)&out)[3] = bytes[0];
+    return *(u32*)&out;
+}
+
 static inline u32 tu80301_swapWord(u32 word) {
     Slot_80301CD0 out;
     u8* bytes = (u8*)&word;
