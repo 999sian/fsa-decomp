@@ -9,6 +9,24 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "Game/ItemBase.h"
 
+// Pane names of the intro menu (lbl_80476208, lbl_80476270, lbl_804762D0).
+static const u64 sIntroTitleTags[13] = {
+    'Tmmt01', 'Tmmt02', 'Pmmw01', 'Pmmw02', 'Pmmw03', 'Pmmw04', 'Pmmw05',
+    'Pmmw06', 'Pmmw07', 'Pmmw08', 'Pmmw09', 'Pmmwk01', 'Pmmwk02',
+};
+static const u64 sIntroPanelTags[4][3] = {
+    { 'P1agb01', 'P1agbb01', 'P1agbb02' },
+    { 'P2agb01', 'P2agbb01', 'P2agbb02' },
+    { 'P3agb01', 'P3agbb01', 'P3agbb02' },
+    { 'P4agb01', 'P4agbb01', 'P4agbb02' },
+};
+static const u64 sIntroOkTags[4][2] = {
+    { 'P1ok01', 'P1ok02' },
+    { 'P2ok01', 'P2ok02' },
+    { 'P3ok01', 'P3ok02' },
+    { 'P4ok01', 'P4ok02' },
+};
+
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" void fn_8013B414(void* a, f32* b, s32 c);
 extern const char lbl_805433C0;
