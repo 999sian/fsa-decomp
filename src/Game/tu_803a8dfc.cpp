@@ -3607,10 +3607,7 @@ extern "C" void fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
 static inline void setupPlayerLayout_803B6768(u8* p) {
-    s32 count = 0;
-    for (s32 i = 0; i < 4; i++) {
-        if (isPlayerActive_803A8DFC(i)) count++;
-    }
+    s32 count = countActivePlayers_803A8DFC();
     switch (count) {
     case 2:
         *(s32*)(p + 0x450) = 2;
