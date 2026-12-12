@@ -97,19 +97,16 @@ static inline void navi_setColor(s32 i, s32 c) {
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
 static inline u16 navi_effectId(s32 player, s32 n) { return lbl_8046A78C[player][n]; }
-static inline void navi_showColor(s32 i) {
+static inline void navi_startEffect(char* p, s32 i) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-    fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+    for (s32 j = 0; j < 4; j++) {
+        fn_8013CC50(*(s32*)(p + 4), &v, navi_effectId(i, j), 0, 0, 0, 0, 1, 1.0f);
+    }
 }
 static inline void navi_startEffects(char* p) {
-    s32 j;
-    s32 i;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-            for (j = 0; j < 4; j++) {
-                fn_8013CC50(*(s32*)(p + 4), &v, navi_effectId(i, j), 0, 0, 0, 0, 1, 1.0f);
-            }
+            navi_startEffect(p, i);
             fn_80230FD0(i, 0x20063);
         }
     }
@@ -117,15 +114,15 @@ static inline void navi_startEffects(char* p) {
 static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-            navi_showColor(i);
+            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
 }
 static inline void navi_assignColors(char* p) {
-    s32 c;
-    s32 i;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+            s32 c;
             if (*(u32*)(p + 0x230) & 0x4000) {
                 c = 3;
             } else if (fn_8022F514(i)) {
