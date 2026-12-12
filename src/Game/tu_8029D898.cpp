@@ -1384,7 +1384,7 @@ extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos
 extern "C" void fn_8013CC50(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void* fn_801F856C(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
-typedef JGeometry::TVec2<f32> WavePosArg;
+typedef const volatile JGeometry::TVec2<f32> WavePosArg;
 extern "C" u8 fn_802A3164(char* self, WavePosArg* pos, s32 a, u32 room);
 extern f32 lbl_80540790;
 extern f32 lbl_8054079C;
