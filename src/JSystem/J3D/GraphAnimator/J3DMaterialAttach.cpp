@@ -702,9 +702,9 @@ static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTex
 		for (i = 0; i < count; i++) {
 			u16 matID = anm->getUpdateMaterialID(i);
 			if (matID != 0xffff) {
-				J3DMaterial* mat       = table->mMaterials[matID];
-				u8 texmtxid            = anm->mUpdateTexMtxID[i];
+				J3DMaterial* mat       = table->getMaterialNodePointer(matID);
 				J3DMaterialAnm* matanm = mat->getMaterialAnm();
+				u8 texmtxid            = anm->getUpdateTexMtxID(i);
 
 				if (!matanm) {
 					allocationResult = JET_NoMatAnm;
@@ -723,7 +723,7 @@ static inline J3DErrType ensureTexMtxAnimator(J3DMaterialTable* table, J3DAnmTex
     return allocationResult;
 }
 
-#pragma opt_lifetimes off
+#pragma opt_lifetimes on
 J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
 {
 	u16 count = anm->getUpdateMaterialNum();
