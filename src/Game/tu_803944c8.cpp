@@ -1240,6 +1240,30 @@ struct MsgProc {
         }
         return FALSE;
     }
+    // Whether the current line keeps its own left edge (no centring).
+    BOOL isLineFixed() { return testBit(cur); }
+    // Space left of the current line to centre it, in pixels.
+    s32 lineIndent() {
+        f32 base;
+        f32 pos;
+        if (!(layout->font->flags & 0x40)) {
+            base = layout->baseE8;
+            pos = posA[cur];
+        } else {
+            base = layout->baseF0;
+            pos = posA[cur] + (posB[cur] - 3.0f);
+        }
+        return (base - pos) * 0.5f + 0.5f;
+    }
+    s32 centerIndent() {
+        s32 x = 0;
+        if (!testBit(cur)) {
+            if (layout->m16c == 0 || !testBit(cur)) {
+                x = lineIndent();
+            }
+        }
+        return x;
+    }
 };
 
 // ---- counter-noun strings ----
@@ -2777,7 +2801,7 @@ extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
             x = delta * half + half;
         }
     }
-    p->setSlotPos(x);
+    p->layout->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->slotLine[p->slot] - p->lineTab[p->layout->m15c] - 1);
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
