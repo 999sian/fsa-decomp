@@ -359,8 +359,8 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
     case 0x50039:
     case 0x5004f: {
         JAISeCategoryMgr* catMgr = seMgr->getCategory(cat);
-        for (JSUListIterator<JAISe> it(catMgr->getSeList()); it != catMgr->getSeList()->getEnd(); ++it) {
-            JAISe* se = it.getObject();
+        for (JSULink<JAISe>* link = catMgr->getSeList()->getFirst(); link != NULL; link = link->getNext()) {
+            JAISe* se = link->getObject();
             if (se->getID() == id && (u32)se->getCount() == 0) {
                 count += 1.0f;
                 if ((s32)count > catMgr->getMaxActiveSe()) {
