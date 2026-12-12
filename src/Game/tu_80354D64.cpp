@@ -91,7 +91,7 @@ extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
     return hit;
 }
 
-#pragma opt_common_subs off
+#pragma opt_propagation reset
 extern "C" void fn_80354FE8(void* this_) {
     JGeometry::TVec3f saved;
     JGeometry::TVec3f offset;
