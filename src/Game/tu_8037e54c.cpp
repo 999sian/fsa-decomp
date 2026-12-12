@@ -2385,7 +2385,7 @@ static inline void addActive(const s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
 }
-extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos* pos, u16 flags) {
+extern "C" u8 fn_80389F78(s32 unused, const MsgSlot p, s32 unused2, u32 id, MsgPos* pos, u16 flags) {
     if (!isActive(p) && (flags & 0x11f)) {
         s32 snd = flags & 0x40;
         if (snd) {
