@@ -261,8 +261,9 @@ static inline s32 WarpDestination(const char* actor) {
     return result;
 }
 static inline s32 HouseDestination(const char* actor) {
-    int room = (*(const u32*)(actor + 0x90) >> 7) & 31;
-    return (room + 7) & ~-(s32)(room == 0);
+    s32 room = (*(const u32*)(actor + 0x90) >> 7) & 0x1f;
+    room = room == 0 ? 0 : room + 7;
+    return room;
 }
 static inline bool WarpDestinationIs(const char* other, s32 room) { return room == WarpDestination(other); }
 
