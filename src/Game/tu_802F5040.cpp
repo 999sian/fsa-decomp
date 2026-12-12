@@ -2505,15 +2505,15 @@ extern "C" void fn_802FC80C(u8* this_) {
                 GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0);
                 GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
             }
-            fn_802FC268(this_, this_ + 0x2368, i, *(u32*)(this_ + i * 4 + 0x28));
+            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), i, *(u16**)(this_ + i * 4 + 0x28));
         } else if (i >= 4 && i < 8 && this_[i + 0x235c] != 0) {
             GXSetAlphaCompare((GXCompare)4, 0, (GXAlphaOp)0, (GXCompare)7, 0);
             GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
-            fn_802FC268(this_, this_ + 0x2374, i - 4, *(u32*)(this_ + i * 4 + 0x28));
+            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2374), i - 4, *(u16**)(this_ + i * 4 + 0x28));
         } else if (this_[0x2365] != 0 && i == 8 && this_[0x235c] != 0) {
             GXSetAlphaCompare((GXCompare)1, 0xff, (GXAlphaOp)0, (GXCompare)4, 0);
             GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)0);
-            fn_802FC268(this_, this_ + 0x2368, 0, *(u32*)(this_ + 0x28));
+            ((DrawTileLayerFn)fn_802FC268)(this_, (JGeometry::TVec3<f32>*)(this_ + 0x2368), 0, *(u16**)(this_ + 0x28));
         }
     }
 }
