@@ -130,10 +130,12 @@ extern MsgGame* lbl_8053AAF8;
 
 static inline BOOL isPlayerActive_803A8DFC(s32 i) { return lbl_8053AAF8->pad[0x82] & (u8)(1 << i); }
 static inline s32 countActivePlayers_803A8DFC() {
+    s32 i = 0;
     s32 count = 0;
-    for (s32 i = 0; i < 4; i++) {
+    do {
         if (isPlayerActive_803A8DFC(i)) count++;
-    }
+        i++;
+    } while (i < 4);
     return count;
 }
 
@@ -2866,37 +2868,26 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
         if (t >= start1) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, (p->y41c - lbl_80543424) + (lbl_80543424 + (f32)c) * (lbl_805433D4 - (f32)((t - start1) * (t - start1)) / (f32)(a * a)));
-            f32 fade = lbl_805433D4 - (f32)(p->timer - start1) / (f32)a;
-            if (p->cur < 2) {
-                for (int i = 0; i < 13; i++) {
-                    p->screens[p->cur]->search(((const u64*)lbl_80476208)[i])->setAlpha((u8)(p->alphaTitle[i] * fade));
-                }
-            }
+            IntroSetAlpha(p, sIntroTitleTags, 13, lbl_805433D4 - (f32)(p->timer - start1) / (f32)a, 0x4c9);
         } else if (t >= start1b) {
             f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
             p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c + (f32)c * ((f32)((t - start1b) * (t - start1b)) / (f32)(b * b)));
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
-                f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (lbl_80543428 + (f32)g) * (lbl_805433D4 - (f32)(dt * dt) / (f32)(e * e));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(((u64 (*)[3])lbl_80476270)[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(((u64 (*)[3])lbl_80476270)[i][2])->move(x, (p->y420 - lbl_80543428) + off);
-                    fade = lbl_805433D4 - (f32)(p->timer - start2) / (f32)e;
-                    if (p->cur < 2) {
-                        for (int k = 0; k < 3; k++) {
-                            p->screens[p->cur]->search(((u64 (*)[3])lbl_80476270)[i][k])->setAlpha((u8)(p->alpha3[k] * fade));
-                        }
-                    }
+                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 - lbl_80543428 + off);
+                    IntroSetAlpha(p, sIntroPanelTags[i], 3, lbl_805433D4 - (f32)(p->timer - start2) / (f32)e, 0x4d6);
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(((u64 (*)[3])lbl_80476270)[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(((u64 (*)[3])lbl_80476270)[i][2])->move(x, p->y420 + off);
+                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
         }
