@@ -54,11 +54,13 @@ extern "C" u8 lbl_8050DB0C[];
 
 // Jumps to the closing animation: no pane starts further out than it can fade.
 static inline void startLeave(Menu80441A1C* menu) {
-    if (menu->alphaPane->alphaFrame > sAnimParams.fadeFrames) {
-        setPaneFrame(menu->alphaPane, sAnimParams.fadeFrames);
+    PaneState* alphaPane = menu->alphaPane;
+    if (alphaPane->alphaFrame > sAnimParams.fadeFrames) {
+        alphaPane->alphaFrame = sAnimParams.fadeFrames;
     }
-    if (menu->movePane->alphaFrame > sAnimParams.leaveFrames + sAnimParams.fadeFrames) {
-        setPaneFrame(menu->movePane, sAnimParams.leaveFrames + sAnimParams.fadeFrames);
+    PaneState* movePane = menu->movePane;
+    if (movePane->alphaFrame > sAnimParams.leaveFrames + sAnimParams.fadeFrames) {
+        movePane->alphaFrame = sAnimParams.leaveFrames + sAnimParams.fadeFrames;
     }
     menu->state = 0xb;
 }
@@ -220,7 +222,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         menu->timer++;
         s32 t = sAnimParams.appearFrames + 2;
         if (menu->movePane->alphaFrame < t) {
-            menu->movePane->alphaFrame++;
+            stepPaneFrame(menu->movePane, 1);
             fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -230,13 +232,13 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 3: {
         menu->timer++;
-        s32 t = sAnimParams.appearFrames + sAnimParams.slideFrames;
+        s32 t = sAnimParams.appearFrames;
+        t += sAnimParams.slideFrames;
         t += 2;
         if (menu->movePane->alphaFrame < t) {
-            menu->movePane->alphaFrame++;
+            stepPaneFrame(menu->movePane, 1);
             s32 d = t - menu->movePane->alphaFrame;
-            s32 n = sAnimParams.slideFrames;
-            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(n * n)));
+            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 4;
@@ -301,8 +303,8 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
             J2DPane* obj = menu->alphaPane->pane;
             obj->setAlpha(ratio * (f32)menu->alphaPane->alpha);
         }
-        if (menu->movePane->alphaFrame > 0) {
-            menu->movePane->alphaFrame--;
+        if ((s16)menu->movePane->alphaFrame > 0) {
+            stepPaneFrame(menu->movePane, -1);
         }
         if (menu->movePane->alphaFrame > sAnimParams.fadeFrames) {
             s32 d = sum - menu->movePane->alphaFrame;
