@@ -226,6 +226,16 @@ static inline u8 oiwaBallInBox(s32 i, s32 j, f32 x0, f32 y0, f32 x1, f32 y1) {
     return in;
 }
 
+static inline u8 oiwaBallInBox(s32 i, s32 j, JGeometry::TVec3<f32>& pt, f32 x0, f32 y0, f32 x1, f32 y1) {
+    fn_8022E088(i, j, &pt);
+    u8 in = 0;
+    f32 px, py;
+    if ((px = pt.x) >= x0 && (py = pt.y) >= y0 && px < x1 && py < y1) {
+        in = 1;
+    }
+    return in;
+}
+
 // Screen area of a room: TV rooms first, then the GBA ones.
 static inline f32* oiwaRoomArea(s32 room) {
     u8* mgr = (u8*)fn_802D6A9C();
@@ -239,16 +249,6 @@ static inline f32* oiwaRoomArea(s32 room) {
 }
 
 extern "C" void fn_800F5E08(char* this_) {
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> pt;
-    JGeometry::TVec3<f32> p;
-    s32 j;
-    s32 room;
-    JGeometry::TVec3<f32>* pptr;
-    const f32* off;
-    s32 bid;
-    s32 i;
-    s32 id;
     if (*(s32*)(this_ + 0x240) != 0) {
         *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
         if (*(s32*)(this_ + 0x240) != 2 && *(s32*)(this_ + 0x244) >= 120) {
@@ -262,30 +262,21 @@ extern "C" void fn_800F5E08(char* this_) {
                 *(u8*)(this_ + 0x11c) = 0;
             }
         } else {
-            i = 0;
-            room = *(s32*)(this_ + 4);
-            for (; i < 4; i++) {
-                s32 playerRoom = fn_8023DE58(i);
-                if (playerRoom == room) {
-                    f32 x0;
-                    f32 y0;
-                    f32 x1;
-                    f32 y1;
-                    x0 = *(f32*)(this_ + 0x60);
-                    x1 = *(f32*)(this_ + 0x68);
-                    y0 = *(f32*)(this_ + 0x64);
+            s32 room;
+            for (s32 i = 0; i < 4; i++) {
+                room = *(s32*)(this_ + 4);
+                s32 r = fn_8023DE58(i);
+                if (r == room) {
+                    f32 x0 = *(f32*)(this_ + 0x60);
+                    f32 y0 = *(f32*)(this_ + 0x64);
+                    f32 x1 = *(f32*)(this_ + 0x68);
+                    f32 y1 = *(f32*)(this_ + 0x6c);
                     x0 += *(f32*)(this_ + 0xc);
-                    x1 += *(f32*)(this_ + 0xc);
-                    y1 = *(f32*)(this_ + 0x6c);
                     y0 += *(f32*)(this_ + 0x10);
+                    x1 += *(f32*)(this_ + 0xc);
                     y1 += *(f32*)(this_ + 0x10);
-                    for (j = 0; j < 8; j++) {
-                        fn_8022E088(i, j, &pt);
-                        u8 in = 0;
-                        if (pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1) {
-                            in = 1;
-                        }
-                        if (in) {
+                    for (s32 j = 0; j < 8; j++) {
+                        if (oiwaBallInBox(i, j, x0, y0, x1, y1)) {
                             fn_8022DF48(i);
                             break;
                         }
@@ -302,9 +293,10 @@ extern "C" void fn_800F5E08(char* this_) {
     }
     *(s32*)(this_ + 0x23c) = *(s32*)(this_ + 0x23c) & 3;
     fn_801F2B7C(this_, 2, -1, 6);
-    id = fn_801F2718(this_, 'OIWA');
+    s32 id = fn_801F2718(this_, 'OIWA');
     if (id != -1) {
         char* other = (char*)fn_801F666C(fn_801F856C(), id);
+        JGeometry::TVec3<f32> d;
         d.sub(OIWA_POS(this_), OIWA_POS(other));
         if (d.x > 0.0f) {
             *(f32*)(this_ + 0x3c) = 0.5f;
@@ -328,20 +320,19 @@ extern "C" void fn_800F5E08(char* this_) {
             *(f32*)(eff + 0x3c) = 0.0f;
         }
         if (*(u8*)(this_ + 0x230) == 4) {
-            pptr = &p;
-            off = &lbl_80463678[0][0];
-            for (j = 0; j < 4; j++, off += 2) {
-                *pptr = OIWA_POS(this_);
-                pptr->x = pptr->x + off[0];
-                pptr->y = pptr->y + off[1];
-                s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(pptr, *(u32*)(this_ + 4));
+            for (s32 k = 0; k < 4; k++) {
+                JGeometry::TVec3<f32> p;
+                p = OIWA_POS(this_);
+                p.x += lbl_80463678[k][0];
+                p.y += lbl_80463678[k][1];
+                s32 t = (u16)((u32(*)(void*, u32))fn_8022461C)(&p, *(u32*)(this_ + 4));
                 if ((t == 3 || t == 0xe || t == 2) && !((OiwaActor*)this_)->v11()) {
                     fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, 4.0f, 0.0f);
                     fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x76, 0, 0, 0, 0, 1, 0.8f);
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
                     fn_801F0E34(this_, 0x4002c, 0);
-                    bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
+                    s32 bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
                     char* b = (char*)fn_801F666C(fn_801F856C(), bid);
                     OIWA_POS(this_) = OIWA_POS(b);
                     *(f32*)(this_ + 0x14) = lbl_8053BE94;
@@ -350,15 +341,7 @@ extern "C" void fn_800F5E08(char* this_) {
             }
         }
     }
-    room = *(s32*)(this_ + 4);
-    u8* mgr = (u8*)fn_802D6A9C();
-    f32* r;
-    if (room < 8) {
-        r = (f32*)(mgr + 0xcc);
-    } else {
-        r = (f32*)(mgr + 0xdc);
-    }
-    if (50.0f + r[3] < *(f32*)(this_ + 0x10)) {
+    if (50.0f + oiwaRoomArea(*(s32*)(this_ + 4))[3] < *(f32*)(this_ + 0x10)) {
         *(u8*)(this_ + 0x11c) = 0;
     }
 }
