@@ -359,9 +359,9 @@ extern "C" const ResTIMG* fn_804032E8(u32 type, const char* name);
 extern u8 lbl_804A1FF8[];
 extern const char lbl_80467F8C[];
 extern const f32 lbl_8053E278;
-extern f32 lbl_8053E27C;
-extern f32 lbl_8053E280;
-extern f32 lbl_8053E284;
+extern const f32 lbl_8053E27C;
+extern const f32 lbl_8053E280;
+extern const f32 lbl_8053E284;
 static inline void gnonSetRotScale(f32 (*m)[4], f32 rx, const u16* angle, f32 rz, const f32 scaleX, const f32 scaleY) {
     f32 ry = *angle / -10430.2275390625f;
     f32 sz, sy, sx, cz, cy, cx;
