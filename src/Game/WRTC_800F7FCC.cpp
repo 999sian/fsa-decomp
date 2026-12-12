@@ -121,10 +121,6 @@ static inline u32 WRTC_randomBits(void* game, int multiplier) {
     *rng = *rng * multiplier + 0x3c6ef35f;
     return (*rng >> 9) | 0x3f800000;
 }
-static inline f32 WRTC_addScaled(f32 value, const f32 scale) {
-    value += value * scale;
-    return value;
-}
 
 // ---- from Game/fn_800F7FCC_dtor.cpp
 
