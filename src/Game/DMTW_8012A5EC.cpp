@@ -736,7 +736,7 @@ extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
 extern "C" void fn_8023077C(void);
 extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void fn_8012C334(char* this_) {
+extern "C" void fn_8012C334__4DMTWFv(char* this_) {
     s32 i;
     for (i = 0; i < 4; i++) {
         if ((u8)fn_80230188(i) != 0) {
