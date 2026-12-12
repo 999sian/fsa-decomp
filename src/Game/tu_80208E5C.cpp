@@ -338,7 +338,8 @@ struct GroupPath {
 
     // Moves straight; true once the centre of the circle on that side is reached.
     bool slide(bool toRight) {
-        bool done = false;
+        bool done;
+        done = false;
         if (toRight) {
             mPos.x += 1.2f;
             if (mPos.x >= mRight.x) {
