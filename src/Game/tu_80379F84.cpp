@@ -248,7 +248,7 @@ extern void* lbl_8053AB10;
 extern "C" void* __nw__FUl(u32 size);
 extern "C" u32 getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void fn_80158B3C(void* p);
-extern "C" void fn_803D901C(void* p);
+extern "C" void __ct__11TotalScreenFv(void* p);
 extern "C" void fn_803B8414(void* p);
 extern "C" void fn_803B6FD8(void* p);
 extern "C" void fn_803D58E0(void* a, void* b, s32 c);
@@ -290,7 +290,7 @@ extern "C" void* fn_8037A8D4(void* this_) {
     } else {
         void* obj3 = __nw__FUl(0x84);
         if (obj3 != 0) {
-            fn_803D901C(obj3);
+            __ct__11TotalScreenFv(obj3);
         }
         *(void**)(p + 0xc) = obj3;
     }
