@@ -896,6 +896,19 @@ extern "C" void fn_803DE58C(u8* this_)
 extern "C" void fn_803832BC(char* a, char* b, s32 c, s32 d, s32 e);
 extern "C" char* lbl_8047788C[];
 extern "C" char* lbl_80477880[];
+
+struct FsaMenuPane {
+    /* 0x0 */ u32 m0;
+    /* 0x4 */ J2DPane* pane;
+};
+
+struct FsaMenuPanes {
+    /* 0x00 */ u8 m0[0x44];
+    /* 0x44 */ FsaMenuPane* cursor[2];
+    /* 0x4c */ u8 m4c[0x52];
+    /* 0x9e */ u8 selected;
+};
+
 typedef void* (*FsaFindPaneFn)(void*, u32, u32, u32);
 extern "C" void fn_803DEC44(u8* self)
 {
