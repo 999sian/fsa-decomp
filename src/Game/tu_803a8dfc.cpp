@@ -4368,40 +4368,6 @@ static inline void IntroFadeOut(Menu_Intro* p) {
     }
 }
 
-static inline void IntroUpdateBars(Menu_Intro* p) {
-    for (s32 i = 0; i < p->count; i++) {
-        p->total[i] = p->m320[i] + p->m340[i] + p->m350[i] + p->m360[i] + p->m370[i] - p->m380[i] + p->m3a0[i] + p->m3b0[i];
-        if (p->total[i] < -5000) p->total[i] = -5000;
-        f32 dy;
-        if (p->total[i] < -500) {
-            f32 ratio = -75000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / 3000.0f;
-        } else if (p->total[i] > 3000) {
-            f32 ratio = 450000.0f / (f32)p->m434;
-            f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / 3000.0f;
-        } else {
-            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
-        }
-        f32 pos = p->bars[i]->getBounds()->i.x;
-        p->bars[i]->move(pos, p->y3f0 - dy);
-        if (p->total[i] > 9999) p->total[i] = 9999;
-        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
-        s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-        pos = p->bars[i]->getBounds()->i.x;
-        f32 cx = p->barRoot->getBounds()->i.x;
-        cx = cx + pos + width * 0.5f;
-        p->barPos[i].x = 256.0f * cx / (f32)texW;
-        s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-        pos = p->bars[i]->getBounds()->f.y;
-        f32 cy = p->barRoot->getBounds()->i.y;
-        cy = cy + pos - 526.0f - 18.0f;
-        p->barPos[i].y = 192.0f * cy / (f32)texH;
-        p->barPos[i].z = 0.0f;
-    }
-}
-
 #pragma push
 extern "C" void fn_803AA8F8(Menu_Intro* p) {
     switch (p->m4c1) {
