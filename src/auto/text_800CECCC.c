@@ -68,7 +68,6 @@ struct AnmFullLoader {
     void* mAnm;
 };
 #pragma opt_lifetimes reset
-#pragma exceptions off
 extern "C" void* fn_800CECCC(unsigned char* data, u32 flags) {
     if (data == 0) {
         return 0;
