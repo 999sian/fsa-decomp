@@ -1805,7 +1805,7 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
     u8 ret = 1;
     if (*(u16*)(this_ + 0x24) >= 0x40 && *(u16*)(this_ + 0x24) <= 0x44) {
         if (*(u16*)(this_ + 0x24) == 0x41) {
-            fn_802A3164_sub(pos, room, 0x12, 0);
+            fn_802A3164_clear(pos, room, 0x12);
             s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
             Actor* a;
             s32 off, i;
