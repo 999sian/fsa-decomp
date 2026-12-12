@@ -1291,31 +1291,7 @@ BOOL fn_80240D8C(char* p) { STATE_OR2(p, 0x1244, 0x38, 0x13); }
 BOOL fn_80240DAC(char* p) { STATE_OR2(p, 0x1240, 0x38, 0x13); }
 #pragma exceptions off
 bool fn_80240DCC(char* __restrict self) {
-    char* p = self;
-    bool r = true;
-    if (!isShrinking(p)) {
-        bool a = false;
-        bool b = false;
-        if (inOtherRoom(p)) {
-            if (!fn_802D7804(fn_802D6A9C(), S32(p, 0x3b4), 1)) {
-                b = true;
-            }
-        }
-        if (b) {
-            bool c = true;
-            s32 room = S32(p, 0xce4);
-            if (room != 8 && !fn_802D7804(fn_802D6A9C(), room, 1)) {
-                c = false;
-            }
-            if (c) {
-                a = true;
-            }
-        }
-        if (!a) {
-            r = false;
-        }
-    }
-    return r;
+    return isLeavingRoom(self);
 }
 #pragma exceptions reset
 BOOL fn_80240ED4(char* p) { STATE_OR2(p, 0x1240, 0x1e, 0x32); }
