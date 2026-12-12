@@ -73,10 +73,11 @@ static inline u32 key0PackActorFlags2(u8* p) {
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
-static inline u32 key0PackId(u32 kind, u32 mode, u32 flag, u32 room) {
-    u32 packed = (mode << 30) | (flag << 29);
-    packed = __rlwimi(packed, kind, 24, 3, 7);
-    return __rlwimi(packed, room, 0, 24, 31);
+static inline u32 key0PackId(u8* p) {
+    u32 mode = *(u32*)(p + 0x23c) << 30;
+    u32 flag = p[0x2b5] << 29;
+    u32 packed = mode | flag | ((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
+    return packed;
 }
 static inline u32 key0PackKind(u32 packed, u32 room, u32 kind) {
     packed = __rlwimi(packed, kind, 24, 3, 7);
