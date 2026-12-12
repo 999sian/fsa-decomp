@@ -235,7 +235,8 @@ extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" u8* lbl_8053AED0;
 extern "C" void* lbl_8053AF80;
 extern "C" u8 lbl_80529DEC[];
-extern "C" void fn_802A4A4C(Goal* this_) {
+extern "C" void fn_802A4A4C(Goal* goal) {
+    Goal* this_ = goal;
     JGeometry::TVec3f pos;
     GoalBox box;
     s32 i;
