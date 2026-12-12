@@ -1008,10 +1008,10 @@ struct FsaAudienceBase {
         fn_8003C984(this);
         *(void**)this = lbl_80495480;
     }
+    ~FsaAudienceBase(); // dtor_8003AE9C
     u8 pad[0x50];
 };
 struct FsaAudienceState {
-    FsaAudienceState() {}
     void init() { PSMTXIdentity(mMtx); }
     Mtx mMtx;
 };
