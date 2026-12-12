@@ -920,11 +920,7 @@ extern "C" Vec8035A860* fn_8023E724(void*);
 extern "C" void fn_8022BE24(void*, Vec8035A860*);
 extern "C" unsigned char sincosTable___5JMath[];
 static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
-    bool inside = false;
-    if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
-        inside = true;
-    }
-    return inside;
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
     JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
@@ -1099,40 +1095,41 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
 
 extern "C" u32 lbl_8053A1B8[2];
 extern "C" u32 lbl_8053A1B8[2];
-extern "C" void fn_8035B0E0(u8* arg) {
-    u8* self = arg;
-    int x;
-    f32 step;
+extern "C" void fn_8035B0E0(u8* self) {
     *(void**)(self + 0x234) = (*(ResMgr8035B0E0**)(lbl_8053AAF8 + 0xa4))->vf18(0x3f3f3f3f, lbl_8053A1B8[*(u32*)(self + 0x90) & 0x7f]);
     u16* size = *(u16**)(self + 0x234);
     ((JGeometry::TBox2f*)(self + 0x60))->set(-size[1] / 2, -size[2] / 2, size[1] / 2, size[2] / 2);
-    x = 0;
-    *(s32*)(self + 0x108) = x;
-    *(s16*)(self + 0x230) = x;
-    *(s16*)(self + 0x238) = x;
-    *(s16*)(self + 0x23a) = x;
-    *(s16*)(self + 0x23c) = x;
+    *(s32*)(self + 0x108) = 0;
+    *(s16*)(self + 0x230) = 0;
+    *(s16*)(self + 0x238) = 0;
+    *(s16*)(self + 0x23a) = 0;
+    *(s16*)(self + 0x23c) = 0;
     *(s16*)(self + 0x23e) = 24;
-    *(f32*)(self + 0x240) = lbl_8054286C;
-    self[0x244] = x; self[0x245] = x; self[0x24e] = x;
-    for (int i=0;i<4;i++) {self[0x246+i]=0; self[0x24a+i]=0;}
-    *(s32*)(self+0x250)=0;
-    *(s32*)(self+0x26c)=0;
-    for (int i=0;i<8;i++) *(s32*)(self+0x25c+i*4)=0;
-    JGeometry::TVec3f offset(*(f32*)(self+0x60),*(f32*)(self+0x64),lbl_8054286C);
-    JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(self+0xc);
-    pos += offset;
+    *(f32*)(self + 0x240) = 0.0f;
+    self[0x244] = 0;
+    self[0x245] = 0;
+    self[0x24e] = 0;
+    for (int i = 0; i < 4; i++) {
+        self[0x246 + i] = 0;
+        self[0x24a + i] = 0;
+    }
+    *(s32*)(self + 0x250) = 0;
+    *(s32*)(self + 0x26c) = 0;
+    for (int i = 0; i < 8; i++) {
+        *(s32*)(self + 0x25c + i * 4) = 0;
+    }
+    JGeometry::TVec3f pos;
+    pos = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), 0.0f);
     JGeometry::TVec3f start = pos;
     u16 idx = lbl_80542868[0];
-    step = lbl_80542870;
-    *(s32*)(self+0x258)=0;
-    for(;x<6;x++) {
-        for(int y=0;y<6;y++) {
-            fn_802A381C(lbl_8053AC98,(Vec8035A860*)&pos,*(s32*)(self+4),idx);
-            pos.y += step;
+    *(s32*)(self + 0x258) = 0;
+    for (int x = 0; x < 6; x++) {
+        for (int y = 0; y < 6; y++) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&pos, *(s32*)(self + 4), idx);
+            pos.y += 32.0f;
         }
         pos.y = start.y;
-        pos.x += lbl_80542870;
+        pos.x += 32.0f;
     }
 }
 
