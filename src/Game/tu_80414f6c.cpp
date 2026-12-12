@@ -8,8 +8,48 @@ extern u8* lbl_8053AAF8;
 extern void* lbl_8053AF80;
 extern u8 lbl_80529DEC[];
 extern u8 lbl_8050EC80[];
-extern const u64 lbl_8048D198[];
-extern const s32 lbl_8048D2B0[];
+
+// Pane names of bat_stage_select.blo, grouped by the window they fade in with.
+static const u64 sStageTags[11] = {
+    'Pbsb01', 'Pbsb02', 'Pbsb03', 'Pbsb04', 'Pbsb05', 'Pbsb06', 'Pbsb07', 'Pbsb08', 'Pbsb09', 'Pbsbk01', 'Pbsbk02',
+};
+static const u64 sNameTags[11] = {
+    'Tsn01', 'Tsn02', 'Psnb01', 'Psnbk01', 'Psnb02', 'Psnbk02', 'Psnb03', 'Psnb04', 'Psnb05', 'Psnbk03', 'Psnbk04',
+};
+static const u64 sPictureTags[9] = {
+    'Pss01', 'Pss02', 'Pssb01', 'Pssb02', 'Pssb03', 'Pssb04', 'Pssbk01', 'Pssbk02', 'Pssbk03',
+};
+static const u64 sRandomTags[6] = {
+    'Tom01', 'Tom02', 'Pomb01', 'Pomb02', 'Pomb03', 'Pomb04',
+};
+static const u64 sButtonTags[10][10] = {
+    { 'Pbsq01', 'Pbsqb01', 'Pbs01', 'Pbs01b01', 'Pbs01b02', 'Pbs01b03', 'Pbs01b04', 'Pbs01b05', 'Pbs01b06', 'Pbs01b07' },
+    { 'Pbsq02', 'Pbsqb02', 'Pbs02', 'Pbs02b01', 'Pbs02b02', 'Pbs02b03', 'Pbs02b04', 'Pbs02b05', 'Pbs02b06', 'Pbs02b07' },
+    { 'Pbsq03', 'Pbsqb03', 'Pbs03', 'Pbs03b01', 'Pbs03b02', 'Pbs03b03', 'Pbs03b04', 'Pbs03b05', 'Pbs03b06', 'Pbs03b07' },
+    { 'Pbsq04', 'Pbsqb04', 'Pbs04', 'Pbs04b01', 'Pbs04b02', 'Pbs04b03', 'Pbs04b04', 'Pbs04b05', 'Pbs04b06', 'Pbs04b07' },
+    { 'Pbsq05', 'Pbsqb05', 'Pbs05', 'Pbs05b01', 'Pbs05b02', 'Pbs05b03', 'Pbs05b04', 'Pbs05b05', 'Pbs05b06', 'Pbs05b07' },
+    { 'Pbsq06', 'Pbsqb06', 'Pbs06', 'Pbs06b01', 'Pbs06b02', 'Pbs06b03', 'Pbs06b04', 'Pbs06b05', 'Pbs06b06', 'Pbs06b07' },
+    { 'Pbsq07', 'Pbsqb07', 'Pbs07', 'Pbs07b01', 'Pbs07b02', 'Pbs07b03', 'Pbs07b04', 'Pbs07b05', 'Pbs07b06', 0 },
+    { 'Pbsq08', 'Pbsqb08', 'Pbs08', 'Pbs08b01', 'Pbs08b02', 'Pbs08b03', 'Pbs08b04', 'Pbs08b05', 'Pbs08b06', 'Pbs08b07' },
+    { 'Pbsq09', 'Pbsqb09', 'Pbs09', 'Pbs09b01', 'Pbs09b02', 'Pbs09b03', 'Pbs09b04', 'Pbs09b05', 'Pbs09b06', 'Pbs09b07' },
+    { 'Pbsq10', 'Pbsqb10', 'Pbs10', 'Pbs10b01', 'Pbs10b02', 'Pbs10b03', 'Pbs10b04', 'Pbs10b05', 'Pbs10b06', 'Pbs10b07' },
+};
+// Null pane the cursor is moved to, for each stage.
+static const u64 lbl_8048D198[10] = {
+    'Ndata06', 'Ndata07', 'Ndata08', 'Ndata09', 'Ndata10', 'Ndata11', 'Ndata12', 'Ndata13', 'Ndata14', 'Ndata15',
+};
+// "Not cleared yet" cover of each stage's button.
+static const u64 sLockedTags[10] = {
+    'Pbsqb01', 'Pbsqb02', 'Pbsqb03', 'Pbsqb04', 'Pbsqb05', 'Pbsqb06', 'Pbsqb07', 'Pbsqb08', 'Pbsqb09', 'Pbsqb10',
+};
+static const u64 sWindowTags[15] = {
+    'Pbsk01', 'Pdot03', 'Pdot02', 'Pdot01', 'Pbsbb05', 'Pbsbb04', 'Pbsbb03', 'Pbsbb02', 'Pbsbb01',
+    'Pbsb15', 'Pbsb14', 'Pbsb13', 'Pbsb12', 'Pbsb11', 'Pbs11',
+};
+// Message id of each stage's name.
+static const s32 lbl_8048D2B0[12] = {
+    0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b,
+};
 extern "C" void fn_803832BC(void*,s32,s32,s32,s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void*);
 extern "C" JGeometry::TBox2f* getBounds__7J2DPaneFv(void*);
