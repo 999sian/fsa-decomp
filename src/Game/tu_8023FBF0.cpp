@@ -749,13 +749,13 @@ inline s32 linkRankCached(char* p) {
     return countLinkedBefore(linked, S32(p, 0x4)) + 1;
 }
 inline s32 linkOrder(const char* p) {
-    s32 v = S32(p, 0xd60);
-    if (v >= 0) {
-        v = fn_80234004(v);
+    s32 order;
+    if (S32(p, 0xd60) >= 0) {
+        order = fn_80234004(S32(p, 0xd60));
     } else {
-        v = S32(p, 0x1224);
+        order = S32(p, 0x1224);
     }
-    return v;
+    return order;
 }
 inline BOOL linkRankOwner(char* p) {
     s32 r;
