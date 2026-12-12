@@ -156,25 +156,6 @@ static inline u8 checkAbove(char* this_) {
     return fn_8029E248(lbl_8053AC98, &pos, room);
 }
 
-// Turns sideways towards a rail slot in this room, or to a random side when it's elsewhere.
-static inline void faceRailSlot(char* this_, const u8& slot) {
-    s32 room = *(s32*)(this_ + 0x4);
-    if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), slot)) {
-        if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), slot).x) {
-            *(s16*)(this_ + 0x33c) = 0x4000;
-        } else {
-            *(s16*)(this_ + 0x33c) = -0x4000;
-        }
-    } else {
-        JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-        if (rnd->get_ufloat_1() < lbl_8053EED8) {
-            *(s16*)(this_ + 0x33c) = 0x4000;
-        } else {
-            *(s16*)(this_ + 0x33c) = -0x4000;
-        }
-    }
-}
-
 static inline void faceRandomSide(char* this_) {
     JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
     if (rnd->get_ufloat_1() < lbl_8053EED8) {
