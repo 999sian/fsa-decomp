@@ -55,55 +55,38 @@ extern "C" void fn_802CEBEC(void* this_, void* b, void* c) {
 }
 
 extern "C" void fn_802CEC10(char* p) {
-    YasiVec pos0;
-    YasiVec pos1;
-    YasiVec pos2;
-    YasiVec pos3;
-    YasiVec pos4;
-    YasiVec pos5;
-    f32 x;
-    f32 delta;
-    f32 y;
     if (*(s32*)(p + 0x234) == 1) {
         if (*(s32*)(p + 0x230) == 4) {
             if (fn_801CD664(100) < 60) {
                 Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
             }
         } else if (*(s32*)(p + 0x238) == 3) {
-            y = *(f32*)(p + 0x10);
-            
-            delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos0.x = x + delta;
-            pos0.y = y;
-            pos0.z = lbl_80540E48;
-            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &pos0, 0, -1, -1);
-            y = *(f32*)(p + 0x10);
-            
-            delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos1.x = x + delta;
-            pos1.y = y;
-            pos1.z = lbl_80540E48;
-            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &pos1, 0, -1, -1);
+            f32 y1 = *(f32*)(p + 0x10);
+            s32 r1 = fn_801CD664(13) - 6;
+            f32 dx1 = (f32)r1;
+            YasiVec v1(*(f32*)(p + 0xc) + dx1, y1, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &v1, 0, -1, -1);
+            f32 y2 = *(f32*)(p + 0x10);
+            s32 r2 = fn_801CD664(13) - 6;
+            f32 dx2 = (f32)r2;
+            YasiVec v2(*(f32*)(p + 0xc) + dx2, y2, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &v2, 0, -1, -1);
         } else if (*(s32*)(p + 0x238) == 2) {
-            y = *(f32*)(p + 0x10) + (f32)(fn_801CD664(13) - 6);
-            
-            delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos2.x = x + delta;
-            pos2.y = y;
-            pos2.z = lbl_80540E48;
-            Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), &pos2, 0x262d01, -1, -1);
+            s32 ry = fn_801CD664(13) - 6;
+            f32 dy = (f32)ry;
+            f32 y = *(f32*)(p + 0x10) + dy;
+            s32 rx = fn_801CD664(13) - 6;
+            f32 dx = (f32)rx;
+            YasiVec v(*(f32*)(p + 0xc) + dx, y, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), &v, 0x262d01, -1, -1);
         } else {
-            y = *(f32*)(p + 0x10) + (f32)(fn_801CD664(13) - 6);
-            
-            delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos3.x = x + delta;
-            pos3.y = y;
-            pos3.z = lbl_80540E48;
-            Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), &pos3, 0x262d00, -1, -1);
+            s32 ry = fn_801CD664(13) - 6;
+            f32 dy = (f32)ry;
+            f32 y = *(f32*)(p + 0x10) + dy;
+            s32 rx = fn_801CD664(13) - 6;
+            f32 dx = (f32)rx;
+            YasiVec v(*(f32*)(p + 0xc) + dx, y, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), &v, 0x262d00, -1, -1);
         }
     } else if (*(s32*)(p + 0x238) != 2 && !fn_802DEBF8()) {
         if (*(s32*)(p + 0x230) < 1) {
@@ -111,7 +94,7 @@ extern "C" void fn_802CEC10(char* p) {
             if (*(s32*)(p + 0x238) == 0) {
                 if (r >= 40 && r <= 60) {
                     if (r & 1) {
-                        if (*(f32*)(p + 0x14) > lbl_80540E48) {
+                        if (*(f32*)(p + 0x14) > 0.0f) {
                             Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), p + 0xc, 0x260a00, -1, -1);
                         } else {
                             Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 0x4), p + 0xc, 0x260000, -1, -1);
@@ -127,29 +110,21 @@ extern "C" void fn_802CEC10(char* p) {
                     Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
                 }
             }
-        } else {
-            if (*(s32*)(p + 0x230) == 1) {
-                Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
-            } else if (*(s32*)(p + 0x230) == 2) {
-                Actor_CreateByID(fn_801F856C(), 0x4d54424f, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
-            } else if (*(s32*)(p + 0x230) == 3) {
-                y = *(f32*)(p + 0x10);
-                
-                delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos4.x = x + delta;
-                pos4.y = y;
-                pos4.z = lbl_80540E48;
-                Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &pos4, 0, -1, -1);
-                y = *(f32*)(p + 0x10);
-                
-                delta = (f32)(fn_801CD664(13) - 6);
-            x = *(f32*)(p + 0xc);
-            pos5.x = x + delta;
-                pos5.y = y;
-                pos5.z = lbl_80540E48;
-                Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &pos5, 0, -1, -1);
-            }
+        } else if (*(s32*)(p + 0x230) == 1) {
+            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+        } else if (*(s32*)(p + 0x230) == 2) {
+            Actor_CreateByID(fn_801F856C(), 0x4d54424f, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+        } else if (*(s32*)(p + 0x230) == 3) {
+            f32 y1 = *(f32*)(p + 0x10);
+            s32 r1 = fn_801CD664(13) - 6;
+            f32 dx1 = (f32)r1;
+            YasiVec v1(*(f32*)(p + 0xc) + dx1, y1, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &v1, 0, -1, -1);
+            f32 y2 = *(f32*)(p + 0x10);
+            s32 r2 = fn_801CD664(13) - 6;
+            f32 dx2 = (f32)r2;
+            YasiVec v2(*(f32*)(p + 0xc) + dx2, y2, 0.0f);
+            Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), &v2, 0, -1, -1);
         }
     }
     *(u8*)(p + 0x11c) = 0;
