@@ -110,7 +110,7 @@ extern "C" void fn_8035EB18(void* this_) {
 }
 
 extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern "C" void fn_8035EB90(void* this_) {
+extern "C" void state2__11Unk8035E8CCFv(void* this_) {
     s32 i;
     f32 y;
     if (*(s32*)((char*)this_ + 0x234) == 0) {
