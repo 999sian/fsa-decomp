@@ -1042,6 +1042,17 @@ static inline void bindMenuNine(u8* p, const u8* tbl) {
     }
 }
 
+static inline void bindMenuKeys(u8* p) {
+    int i;
+    const u64* keys;
+    i = 0;
+    keys = lbl_80476938;
+    for (; i < 9; ++i, ++keys) {
+        void* pane = ((J2DPane*)*(void**)(p + 4))->search(*keys);
+        fn_804023D0(*(void**)(p + 0x20), pane, p[i + 0x196]);
+    }
+}
+
 #pragma opt_strength_reduction off
 extern "C" void fn_803BF9C4(u8* p) {
     u8* tbl = (u8*)lbl_804765D0;
@@ -4985,15 +4996,15 @@ extern "C" void fn_803CE370(char* p) {
             r = 0x116;
         }
         *(s32*)(p + 0x84) = r;
-        void* tb = ((J2DTextBoxVt*)*(void**)(p + 8))->v15(r, 0x54, 0x66743031);
+        void* tb = ((KeyLookupVt*)*(void**)(p + 8))->v15(0x5466743031ULL);
         fn_803832BC(getStringPtr__10J2DTextBoxCFv(tb), *(s32*)(p + 0x84), 0, 0, 0);
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
         f32* bounds = getBounds__7J2DPaneFv(*(void**)(*(char**)(p + 0x20) + 4));
-        f32 w = *bounds;
-        f32 h = *(f32*)(*(char**)(p + 0x20) + 8);
-        if (h - w > lbl_80543498) {
+        f32 c = lbl_80543498;
+        f32 d = *bounds - *(f32*)(*(char**)(p + 0x20) + 8);
+        if (d < c) {
             *(s16*)(*(char**)(p + 0x20) + 0x20) = 0;
             *(s16*)(*(char**)(p + 0x20) + 0x26) = 0;
             p[0x117] = 1;
