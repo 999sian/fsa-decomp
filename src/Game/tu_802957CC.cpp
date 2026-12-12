@@ -292,81 +292,70 @@ static inline JGeometry::TBox2f* RoomBounds(char* self) {
     char* m = (char*)fn_802D6A9C();
     return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
 }
-
-// RoomBounds with the left, top and right edges moved 32 pixels right, down and left.
-static inline JGeometry::TBox2f InnerRoomBounds(char* self) {
-    JGeometry::TBox2f bounds = *RoomBounds(self);
-    bounds.i.x -= -32.0f;
-    bounds.i.y -= -32.0f;
-    bounds.f.x += -32.0f;
-    return bounds;
-}
-
-// Screen bounds grown by one 32-pixel tile (the bottom edge stays).
-static inline void GetOuterRoomBounds(char* self, JGeometry::TBox2f* bounds) {
-    *bounds = *RoomBounds(self);
-    bounds->i.x -= -32.0f;
-    bounds->i.y -= -32.0f;
-    bounds->f.x += -32.0f;
+static inline JGeometry::TBox2f* RoomBoundsOf(s32 room) {
+    char* m = (char*)fn_802D6A9C();
+    return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
 }
 
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
-    struct Probe {
-        Probe() {}
-        JGeometry::TVec3f pos;
-        JGeometry::TBox2f area;
-    };
     char* self = (char*)p;
     u8 ok = 1;
 
     JGeometry::TVec3f save(*(JGeometry::TVec3f*)(self + 0xc));
-    const JGeometry::TVec3f& dir = lbl_8046C268[mode];
-    f32 dx = dir.x;
-    f32 dy = dir.y;
-    f32 dz = dir.z;
-    ((JGeometry::TVec3f*)(self + 0x3c))->set(dx, dy, dz);
+    *(f32*)(self + 0x3c) = lbl_8046C268[mode].x;
+    *(f32*)(self + 0x40) = lbl_8046C268[mode].y;
+    *(f32*)(self + 0x44) = lbl_8046C268[mode].z;
     *(JGeometry::TVec3f*)(self + 0xc) += *(JGeometry::TVec3f*)(self + 0x3c);
-    ((JGeometry::TBox2f*)(self + 0x60))->set(-44.0f, -44.0f, 44.0f, 44.0f);
+    *(f32*)(self + 0x60) = -44.0f;
+    *(f32*)(self + 0x64) = -44.0f;
+    *(f32*)(self + 0x68) = 44.0f;
+    *(f32*)(self + 0x6c) = 44.0f;
 
-    Probe pt;
-    GetOuterRoomBounds(self, &pt.area);
+    JGeometry::TBox2f area;
+    area = *RoomBounds(self);
+    area.i.x -= -32.0f;
+    area.i.y -= -32.0f;
+    area.f.x += -32.0f;
 
-    pt.pos = *(JGeometry::TVec3f*)(self + 0xc);
-    pt.pos.z = 0.0f;
+    JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(self + 0xc));
+    pos.z = 0.0f;
+    if (false) {
+        fn_802A1490(lbl_8053AC98, &area);
+    }
 
     if (mode == 0 || mode == 1) {
         if (mode == 0) {
-            pt.pos.x += *(f32*)(self + 0x68);
-            pt.pos.x += 8.0f;
+            pos.x += *(f32*)(self + 0x68);
+            pos.x += 8.0f;
         } else {
-            pt.pos.x += *(f32*)(self + 0x60);
-            pt.pos.x -= 8.0f;
+            pos.x += *(f32*)(self + 0x60);
+            pos.x -= 8.0f;
         }
-        pt.pos.y += *(f32*)(self + 0x64);
-        pt.pos.y += 8.0f;
+        pos.y += *(f32*)(self + 0x64);
+        pos.y += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pt.pos) || HitsRect(self, &pt.pos) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRect(self, &pos) == 1) {
                 ok = 0;
                 break;
             }
-            pt.pos.y += 16.0f;
+            pos.y += 16.0f;
         }
     } else {
         if (mode == 2) {
-            pt.pos.y += *(f32*)(self + 0x6c);
-            pt.pos.y += 8.0f;
+            pos.y += *(f32*)(self + 0x6c);
+            pos.y += 8.0f;
         } else {
-            pt.pos.y += *(f32*)(self + 0x64);
-            pt.pos.y -= 8.0f;
+            pos.y += *(f32*)(self + 0x64);
+            pos.y -= 8.0f;
         }
-        pt.pos.x += *(f32*)(self + 0x60);
-        pt.pos.x += 8.0f;
+        pos.x += *(f32*)(self + 0x60);
+        pos.x += 8.0f;
         for (s32 i = 0; i < 6; i++) {
-            if (!fn_802A1490(lbl_8053AC98, &pt.pos) || HitsRect(self, &pt.pos) == 1) {
+            if (!fn_802A1490(lbl_8053AC98, &pos) || HitsRect(self, &pos) == 1) {
                 ok = 0;
                 break;
             }
-            pt.pos.x += 16.0f;
+            pos.x += 16.0f;
         }
     }
 
