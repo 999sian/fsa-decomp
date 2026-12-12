@@ -2393,38 +2393,36 @@ static inline void addActive(s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = i;
     lbl_8053AD78->wf8++;
 }
-extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, u32 id, MsgPos pos, u16 flags) {
-    if (!isActive(p) && (flags & 0x11f)) {
-        s32 snd = flags & 0x40;
+extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, const u32 id, MsgPos pos, const u16 flags) {
+    const s32 slot = p;
+    if (!isActive(slot) && (flags & 0x11f)) {
+        const BOOL snd = flags & 0x40;
         if (snd) {
-            setSubFlag(p, 0x40);
+            setSubFlag(slot, 0x40);
         } else if (flags & 0x200) {
-            setSubFlag(p, 0x200);
+            setSubFlag(slot, 0x200);
         } else if (flags & 0x400) {
-            setSubFlag(p, 0x400);
+            setSubFlag(slot, 0x400);
         }
-        fn_80390E40(getSub(p), id, 0);
-        JGeometry::TVec3<f32> v(*(const JGeometry::TVec3<f32>*)&pos);
-        u8* sub = getSub(p);
-        *(JGeometry::TVec3<f32>*)(sub + 0x50) = v;
-        *(s32*)(sub + 0x30) = -1;
-        setActive(p, 6);
-        addActive(p);
+        fn_80390E40(getSub(slot), id, 0);
+        setSubPos(slot, pos, -1);
+        setActive(slot, 6);
+        addActive(slot);
         if (flags & 2) {
-            setSubFlag(p, 0x80);
+            setSubFlag(slot, 0x80);
         } else {
-            setSubFlag(p, 0x1);
+            setSubFlag(slot, 0x1);
         }
         if (flags & 8) {
-            setSubFlag(p, 0x10);
+            setSubFlag(slot, 0x10);
         } else if (flags & 0x10) {
-            setSubFlag(p, 0x20);
+            setSubFlag(slot, 0x20);
         }
         if (flags & 0x100) {
-            setSubFlag(p, 0x100);
+            setSubFlag(slot, 0x100);
         }
         if (flags & 0x4000) {
-            setSubFlag(p, 0x2000);
+            setSubFlag(slot, 0x2000);
         }
         if (!snd) {
             fn_80458880(lbl_8053AF80, 0x28, -1);
@@ -3006,6 +3004,7 @@ extern f32 lbl_805430EC;
 static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154); }
 // The unsigned value of a message character.
 static inline int charCode(const s8 c) { return (u8)c; }
+#pragma optimization_level 3
 #pragma opt_loop_invariants off
 extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3) {
     s8* p;
@@ -3076,9 +3075,8 @@ extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3) {
             if (msgFont()->isLeadByte(code)) {
                 code <<= 8;
                 PUT_CH(data[pos]);
-                c = data[pos++];
+                code |= charCode(data[pos++]);
                 len++;
-                code |= (u8)c;
             }
             JUTFont::TWidth tw;
             msgFont()->getWidthEntry(code, &tw);
@@ -3088,7 +3086,6 @@ extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3) {
     PUT_CH(c);
     return width;
 }
-#pragma opt_loop_invariants reset
 static inline s32 messagePadding(const f32 value) {
     return (s32)(value / 2.0f + 0.5f);
 }
