@@ -310,8 +310,9 @@ static inline void getScreenCenter(JGeometry::TVec3f& out, const JGeometry::TVec
     out.set(512.0f * col + 256.0f, 384.0f * row + 192.0f, 0.0f);
 }
 static inline void findActiveActor(void** slot, s32 id) {
+    s32 i;
     s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    for (s32 i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
         char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == id && *(u8*)(a + 0x11c) == 1) {
             *slot = a;
@@ -321,10 +322,6 @@ static inline void findActiveActor(void** slot, s32 id) {
 }
 extern "C" const f32 lbl_80542DBC;
 extern "C" void fn_8036F5BC(void* this_) {
-    s32 n;
-    s32 i;
-    f32 v[3];
-
     *(s32*)((char*)this_ + 0x230) = 0;
     *(s32*)((char*)this_ + 0x234) = 0;
     *(s32*)((char*)this_ + 0x238) = -1;
@@ -370,34 +367,16 @@ extern "C" void fn_8036F5BC(void* this_) {
 
     fn_8023077C();
     fn_80230498(0, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x24c) + *(s32*)((char*)this_ + 0x244), 0xff, -0x80, -0x80, 1);
-    for (i = 1; i < 4; i++) {
+    for (s32 i = 1; i < 4; i++) {
         fn_80230498(i, (char*)this_ + 0xc, 0, 0, -0x80, -0x80, 1);
     }
 
-    f32 dx = *(f32*)((char*)this_ + 0xc) * lbl_80542DBC;
-    f32 dy = *(f32*)((char*)this_ + 0x10) / 384.0f;
-    v[1] = 384.0f * (f32)(s32)dy + 192.0f;
-    v[0] = (f32)(s32)dx * 512.0f + 256.0f;
-    v[2] = 0.0f;
-    *(void**)((char*)this_ + 0x2a8) = fn_8013CC50(*(s32*)((char*)this_ + 4), v, 1.0f, 0x274, 0, 0, 0, 0, 1);
+    JGeometry::TVec3f center;
+    getScreenCenter(center, *(JGeometry::TVec3f*)((char*)this_ + 0xc));
+    *(void**)((char*)this_ + 0x2a8) = fn_8013CC50(*(s32*)((char*)this_ + 4), &center, 1.0f, 0x274, 0, 0, 0, 0, 1);
 
-    n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    for (i = 0; i < n; i++) {
-        void* a = *(void**)((char*)fn_801F856C() + i * 4 + 8);
-        if (a && *(s32*)((char*)a + 0x1a0) == 0x454F574C && *(u8*)((char*)a + 0x11c) == 1) {
-            *(void**)((char*)this_ + 0x250) = a;
-            break;
-        }
-    }
-
-    n = *(s32*)((char*)fn_801F856C() + 0x1008);
-    for (i = 0; i < n; i++) {
-        void* a = *(void**)((char*)fn_801F856C() + i * 4 + 8);
-        if (a && *(s32*)((char*)a + 0x1a0) == 0x454E444D && *(u8*)((char*)a + 0x11c) == 1) {
-            *(void**)((char*)this_ + 0x254) = a;
-            break;
-        }
-    }
+    findActiveActor((void**)((char*)this_ + 0x250), 'EOWL');
+    findActiveActor((void**)((char*)this_ + 0x254), 'ENDM');
 }
 #pragma opt_propagation reset
 #pragma opt_common_subs reset
