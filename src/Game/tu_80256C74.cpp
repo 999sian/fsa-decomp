@@ -2677,13 +2677,14 @@ extern "C" void fn_802F601C(void*, JGeometry::TVec3<f32>*, s32, JGeometry::TVec3
 extern u8* lbl_8053AB10;
 extern const f32 lbl_805400FC;
 extern "C" int __float_epsilon[];
-static inline f32 invSqrtRef(const f32& x) {
+static inline f32 directionInvSqrt(f32 x) {
     if (x <= 0.0f) {
         return x;
     }
-    f32 y = __frsqrte(x);
-    y = 0.5f * y * (3.0f - x * (y * y));
-    return y;
+    f32 result;
+    f32 guess = __frsqrte(x);
+    result = 0.5f * guess * (3.0f - x * (guess * guess));
+    return result;
 }
 #pragma opt_propagation off
 extern "C" void fn_8025D7E4(u8* p) {
@@ -2715,13 +2716,13 @@ extern "C" void fn_8025D7E4(u8* p) {
     f32 dz;
     f32 dx;
     f32 dy;
+    register f32 inv;
     dy = -F32(p, 0x348);
     dx = -F32(p, 0x344);
     dz = 0.0f;
     direction.set(dx, dy, dz);
     f32 sq = direction.squared();
     if (!(sq <= lbl_805400D8 * *(f32*)__float_epsilon)) {
-        f32 inv;
         if (sq <= 0.0f) {
             inv = sq;
         } else {
@@ -2729,7 +2730,7 @@ extern "C" void fn_8025D7E4(u8* p) {
             guess = 0.5f * guess * (3.0f - sq * (guess * guess));
             inv = guess;
         }
-        direction.scale(inv);
+        JMathInlineVEC::PSVECScale(&direction, &direction, inv);
     }
     const JGeometry::TVec3<f32>& pos = V3(p, 8) + offset;
     if (S32(p, 0x3b4) < 8) {
