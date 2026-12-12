@@ -142,125 +142,82 @@ extern "C" f32 fn_8043D514(void*);
 extern "C" f32 fn_8043D57C(void*);
 extern "C" void fn_80402E08(void*, f32, f32);
 extern "C" u8* lbl_8053AED0;
-#pragma opt_propagation off
-extern "C" void fn_804465B8(void* self_) {
-    void** slot;
-    u8* params;
-    s32 secs;
-    s32 cs;
-    s32 secsTens;
-    s32 csTens;
-    int i;
-    u8* self;
+#pragma opt_propagation on
+extern "C" void fn_804465B8(Obj804465B8* self) {
     void* tex;
-    void* obj;
+    int minutes;
+    int secsTens;
+    int secsOnes;
+    int csTens;
+    int csOnes;
 
-    self = (u8*)self_;
-    slot = (void**)self;
-    params = (u8*)lbl_80490038;
-    for (i = 0; i < 4; i++, params += 0xc0) {
+    for (int i = 0; i < 4; i++) {
         if (i < 2) {
-            fn_80402E08(slot[2], lbl_80543D90, fn_8043D514(lbl_8053AED0));
-            fn_80402E08(slot[6], lbl_80543D90, fn_8043D514(lbl_8053AED0));
+            fn_80402E08(self->a[i], lbl_80543D90, fn_8043D514(lbl_8053AED0));
+            fn_80402E08(self->b[i], lbl_80543D90, fn_8043D514(lbl_8053AED0));
         } else {
-            fn_80402E08(slot[2], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
-            fn_80402E08(slot[6], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
+            fn_80402E08(self->a[i], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
+            fn_80402E08(self->b[i], lbl_80543D90, fn_8043D57C(lbl_8053AED0));
         }
-        if (self[0x30] & (u8)(1 << i)) {
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x30));
-            if (((u8*)obj)[0xb0] == 0) {
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x30));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x50));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x60));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x70));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x80));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x90));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xa0));
-                ((u8*)obj)[0xb0] = 1;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xb0));
-                ((u8*)obj)[0xb0] = 1;
+        if (self->flags[8] & (u8)(1 << i)) {
+            if (!self->screen->search(lbl_80490038[i].tag0)->isVisible()) {
+                self->screen->search(lbl_80490038[i].tag0)->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x18))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x28))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->show();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->show();
             }
         } else {
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x30));
-            if (((u8*)obj)[0xb0] != 0) {
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x30));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x50));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x60));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x70));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x80));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x90));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xa0));
-                ((u8*)obj)[0xb0] = 0;
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xb0));
-                ((u8*)obj)[0xb0] = 0;
+            if (self->screen->search(lbl_80490038[i].tag0)->isVisible()) {
+                self->screen->search(lbl_80490038[i].tag0)->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x18))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x28))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->hide();
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->hide();
             }
         }
-        if (self[0x30] & (u8)(1 << (i + 4))) {
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x40));
-            if (((u8*)obj)[0xb0] == 0) {
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x40));
-                ((u8*)obj)[0xb0] = 1;
+        if (self->flags[8] & (u8)(1 << (i + 4))) {
+            if (!self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x08))->isVisible()) {
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x08))->show();
             }
         } else {
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x40));
-            if (((u8*)obj)[0xb0] != 0) {
-                obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x40));
-                ((u8*)obj)[0xb0] = 0;
+            if (self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x08))->isVisible()) {
+                self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x08))->hide();
             }
         }
-        obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x30));
-        if (((u8*)obj)[0xb0] != 0) {
-            u8* p = self + i;
-            s32 frames;
-            if (p[0x28] >= 100) {
-                p[0x28] = 99;
+        if (self->screen->search(lbl_80490038[i].tag0)->isVisible()) {
+            if (self->flags[i] >= 100) {
+                self->flags[i] = 99;
             }
-            frames = p[0x2c];
-            secs = frames % 60;
-            cs = p[0x28];
-            secsTens = secs / 10;
-            csTens = cs / 10;
-            tex = fn_804030C4(0x54494D47, lbl_804B1BC0[frames / 60]);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x68));
-            ((FsaVObj*)obj)->set(tex, 0);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x70));
-            ((FsaVObj*)obj)->set(tex, 0);
-            tex = fn_804030C4(0x54494D47, lbl_804B1BC0[secsTens]);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x78));
-            ((FsaVObj*)obj)->set(tex, 0);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x80));
-            ((FsaVObj*)obj)->set(tex, 0);
-            tex = fn_804030C4(0x54494D47, lbl_804B1BC0[secs % 10]);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x88));
-            ((FsaVObj*)obj)->set(tex, 0);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x90));
-            ((FsaVObj*)obj)->set(tex, 0);
-            tex = fn_804030C4(0x54494D47, lbl_804B1BC0[csTens]);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0x98));
-            ((FsaVObj*)obj)->set(tex, 0);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xa0));
-            ((FsaVObj*)obj)->set(tex, 0);
-            tex = fn_804030C4(0x54494D47, lbl_804B1BC0[cs % 10]);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xa8));
-            ((FsaVObj*)obj)->set(tex, 0);
-            obj = ((FsaVObj*)*(void**)(self + 4))->search(*(unsigned long long*)(params + 0xb0));
-            ((FsaVObj*)obj)->set(tex, 0);
+            minutes = self->flags[i + 4] / 60;
+            secsTens = self->flags[i + 4] % 60 / 10;
+            secsOnes = self->flags[i + 4] % 60 % 10;
+            csTens = self->flags[i] / 10;
+            csOnes = self->flags[i] % 10;
+            tex = fn_804030C4('TIMG', lbl_804B1BC0[minutes]);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x30))->changeTexture(tex, 0);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->changeTexture(tex, 0);
+            tex = fn_804030C4('TIMG', lbl_804B1BC0[secsTens]);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x40))->changeTexture(tex, 0);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->changeTexture(tex, 0);
+            tex = fn_804030C4('TIMG', lbl_804B1BC0[secsOnes]);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x50))->changeTexture(tex, 0);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->changeTexture(tex, 0);
+            tex = fn_804030C4('TIMG', lbl_804B1BC0[csTens]);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x60))->changeTexture(tex, 0);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->changeTexture(tex, 0);
+            tex = fn_804030C4('TIMG', lbl_804B1BC0[csOnes]);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x70))->changeTexture(tex, 0);
+            self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->changeTexture(tex, 0);
         }
-        slot++;
     }
-    self[0x30] = 0;
+    self->flags[8] = 0;
 }
 #pragma opt_propagation reset
 extern "C" void fn_80446D68(void* self_) {
