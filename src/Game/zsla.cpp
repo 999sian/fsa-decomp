@@ -148,20 +148,8 @@ extern "C" void fn_8022249C(void* this_) {
 #include "JSystem/JGeometry.h"
 
 union ZslaRandomFloat { f32 f; u32 s; };
-static inline void ZslaSetVelocity(JGeometry::TVec3<f32>& v, const f32 y) {
-    v.x=0.0f;
-    v.y=y;
-    v.z=0.0f;
-}
 struct ZslaRandom {
     u32 seed;
-    f32 get_ufloat_1() {
-        union { f32 f; u32 s; } out;
-        seed = seed * 0x19660d + 0x3c6ef35f;
-        out.s = (seed >> 9) | 0x3f800000;
-        return out.f - 1.0f;
-    }
-    f32 get_sym(f32 s) { return s * (2.0f * get_ufloat_1() - 1.0f); }
 };
 struct ZslaGame { u8 pad[0xb4]; ZslaRandom rnd; };
 
