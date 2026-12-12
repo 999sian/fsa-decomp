@@ -481,46 +481,45 @@ extern "C" void fn_80302F9C(u8*, u8, u8, f32);
 #pragma opt_propagation off
 extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
-    PlayerRow_80301CD0* row = (PlayerRow_80301CD0*)in;
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
     order[3] = 3;
     s32* cur = &order[3];
-    tu80301_sortPlayers(order, row, slot);
+    tu80301_sortPlayers(order, (PlayerRow_80301CD0*)in, slot);
     SpriteLists_80301CD0* lists = (SpriteLists_80301CD0*)(lbl_80506F88 + slot * 0x98);
     s32 left = 18;
     s32 right = 18;
     s32 count = 3;
     Slot_80301CD0* last = &lists->left[18];
-    Slot_80301CD0* s;
-    for (s = last; left >= 0; left--, s--) {
+    Slot_80301CD0* s = last;
+    for (; left >= 0; s--, left--) {
         if (s->flag != 1 || s->f2 != 0x80) break;
     }
-    for (s = last; right >= 0; right--, s--) {
-        if (s[19].flag != 1 || s[19].f2 != 0x80) break;
+    for (; right >= 0; last--, right--) {
+        if (last[19].flag != 1 || last[19].f2 != 0x80) break;
     }
-    if (row->count <= 1) m0 = 1;
+    if (((PlayerRow_80301CD0*)in)->count <= 1) m0 = 1;
     while (left >= 0 || right >= 0 || count >= 0) {
-        s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, *cur) : 255;
+        s32 rank = count >= 0 ? tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) : 255;
         s32 lr = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 255;
         s32 rr = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 255;
         if (right >= 0 &&
-            (count < 0 || rr < rank || (rr == rank && row->slots[*cur].f1 >= lists->right[right].f1)) &&
+            (count < 0 || rr < rank || (rr == rank && ((PlayerRow_80301CD0*)in)->slots[*cur].f1 >= lists->right[right].f1)) &&
             (left < 0 || lr > rr || (lr == rr && lists->left[left].f1 >= lists->right[right].f1))) {
             if (rr >= 2) fn_80302F9C((u8*)&lists->right[right], a0, m0, lbl_80506D78[slot]);
             for (right--; right >= 0; right--) {
                 if (lists->right[right].flag != 1 || lists->right[right].f2 != 0x80) break;
             }
         } else if (left >= 0 &&
-                   (count < 0 || lr < rank || (lr == rank && row->slots[*cur].f1 >= lists->left[left].f1))) {
+                   (count < 0 || lr < rank || (lr == rank && ((PlayerRow_80301CD0*)in)->slots[*cur].f1 >= lists->left[left].f1))) {
             if (lr >= 2) fn_80302F9C((u8*)&lists->left[left], a0, m0, lbl_80506D78[slot]);
             for (left--; left >= 0; left--) {
                 if (lists->left[left].flag != 1 || lists->left[left].f2 != 0x80) break;
             }
         } else {
-            if (tu80301_rank(row->mask, slot, *cur) >= 2)
-                fn_80302C34((u8*)&row->slots[*cur], slot, *cur, row->mask, a0);
+            if (tu80301_rank(((PlayerRow_80301CD0*)in)->mask, slot, *cur) >= 2)
+                fn_80302C34((u8*)&((PlayerRow_80301CD0*)in)->slots[*cur], slot, *cur, ((PlayerRow_80301CD0*)in)->mask, a0);
             cur--;
             count--;
         }
@@ -634,6 +633,7 @@ extern "C" void fn_8030275C(u8* in, s32 slot, const u8 a0, const u8 m0) {
         }
     }
 }
+#pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
 extern "C" void fn_80302C34(u8* __restrict p, s32 player, s32 index, s32 bits, u8 flag) {
@@ -1844,6 +1844,7 @@ extern "C" u16 fn_8037F0CC(s32);
 extern "C" void fn_803085A4(s32, s32);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction on
+#pragma opt_lifetimes on
 extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     if (flag) {
         u8* rec = lbl_80506DE8 + player * 0x68;
@@ -1879,9 +1880,7 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     u16* words = (u16*)(lbl_805071E8 + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
         u16* src = &words[start + n * 2];
-        u16 hi = src[1];
-        u16 lo = src[0];
-        ((u32*)rec)[n + 2] = tu80301_swapWord(lo | (hi << 16));
+        ((u32*)rec)[n + 2] = tu80301_swapWord(src[0] | (src[1] << 16));
     }
     u32 sum = 0;
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
@@ -1902,6 +1901,7 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     }
     rec[0] = sum;
 }
+#pragma opt_lifetimes reset
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
 extern "C" u8 fn_8022F5B0(s32);
