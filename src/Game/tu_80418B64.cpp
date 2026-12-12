@@ -156,6 +156,12 @@ static inline void SetCounterDigit8041(u8* self, const u64* a, const u64* b, u32
     GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
+static inline void SetCounterNumber8041(u8* self, u32 pos, s32 number) {
+    ResTIMG* tex = (ResTIMG*)fn_804030C4(0x54494d47, lbl_804B139C[number]);
+    GetPicture(self, hudCounterTagsA8041[pos])->changeTexture(tex, 0);
+    GetPicture(self, hudCounterTagsB8041[pos])->changeTexture(tex, 0);
+}
+
 static inline void SetCounterTexture8041(u8* self, u32 tex, u32 pos) {
     GetPicture(self, hudCounterTagsA8041[pos])->changeTexture((ResTIMG*)tex, 0);
     GetPicture(self, hudCounterTagsB8041[pos])->changeTexture((ResTIMG*)tex, 0);
