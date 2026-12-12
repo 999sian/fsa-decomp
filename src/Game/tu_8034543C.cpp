@@ -406,14 +406,12 @@ extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
     return 1;
 }
 
-#pragma opt_common_subs on
 extern "C" void fn_80346704(Actor* this_) {
     s32 v;
     u16* cur;
-    u32 spawn;
+    u32 spawn = *(u32*)((u8*)this_ + 0x90);
     u16 tiles[713];
-    u8* __restrict params = (u8*)this_;
-    u8* self = (u8*)this_;
+    u8* self;
     s32 col;
     u32 count;
     s32 extra;
@@ -425,7 +423,7 @@ extern "C" void fn_80346704(Actor* this_) {
     s32 h;
     s32 x;
 
-    spawn = *(u32*)(params + 0x90);
+    self = (u8*)this_;
     *(u32*)(self + 0x90) = spawn & 0xfff;
     extra = (spawn >> 12) & 0xff;
     range = (spawn >> 20) & 0xff;
@@ -515,6 +513,8 @@ extern "C" void fn_80346704(Actor* this_) {
     *(f32*)(self + 0x260) = lbl_805423D4;
     *(s32*)(self + 0x230) = 0;
 }
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 #pragma opt_common_subs reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
