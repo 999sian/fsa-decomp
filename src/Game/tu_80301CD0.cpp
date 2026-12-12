@@ -317,12 +317,9 @@ struct Hdr_80301CD0 {
     Slot_80301CD0 slots[19];
 };
 
-static inline s32 tu80301_playerBit(s32 mask, s32 index) {
-    return (mask >> index) & 1;
-}
 static inline s32 tu80301_rank(s32 mask, s32 player, s32 index) {
     s32 rank;
-    if (tu80301_playerBit(mask, index) != tu80301_playerBit(mask, ((s32*)lbl_80506DD8)[player])) {
+    if (((mask >> index) & 1) != ((mask >> ((s32*)lbl_80506DD8)[player]) & 1)) {
         rank = -1;
     } else {
         rank = lbl_80506DA8[player * 4 + index];
