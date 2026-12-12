@@ -529,7 +529,7 @@ extern void* lbl_8053AB10;
 void fn_8030AE84(void*, f32*);
 u8 fn_8030C2A8(void*, const JGeometry::TVec3<f32>*);
 extern f32 lbl_80540030;
-extern f32 lbl_80540094;
+extern const f32 lbl_80540094;
 f32 fn_80309D90(void*, s32);
 void fn_8015F8FC(void*, s32, void*, s32);
 void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -3915,14 +3915,13 @@ static inline void adjustRupees(char* p, s32 n) {
 
 #pragma opt_lifetimes off
 void fn_8024E694(char* p, s32 a0, s32 flag0) {
-    s32 idx;
-    s32 lim;
     s32 a = a0;
     JGeometry::TVec3<f32> pos = V3(p, 0x8);
     s32 kind = S32(p, 0x3b4);
-    s32 v;
     u8 f2;
     s32 flag = flag0;
+    s32 lim, idx;
+    s32 v;
 
     if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
         JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
