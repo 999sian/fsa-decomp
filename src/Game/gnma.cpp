@@ -119,6 +119,17 @@ static inline f32 gnmaRand12() {
 static inline f32* gnmaSinCosShort(s16 angle) {
     return (f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
+static inline f32* gnmaSinCos(s16 angle) {
+    return gnmaSinCosShort(angle);
+}
+static inline void gnmaSetVelocity(char* actor, s16 angle, f32 speed) {
+    f32* sinCos = gnmaSinCosShort(angle);
+    JGeometry::TVec3f velocity;
+    velocity.x = speed * sinCos[0];
+    velocity.y = speed * sinCos[1];
+    velocity.z = lbl_8053E744;
+    *(JGeometry::TVec3f*)(actor + 0x3c) = velocity;
+}
 static inline f32 gnmaSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
