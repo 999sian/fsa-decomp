@@ -1154,11 +1154,6 @@ struct MsgLayout {
         slotX[i] = x;
         slotY[i] = y;
     }
-    BOOL isWideFont() const { return font->flags & 0x40; }
-    f32 getBaseE8() const { return baseE8; }
-    f32 getBaseF0() const { return baseF0; }
-    s32 getTopLine() const { return m15c; }
-    s32 getM16c() const { return m16c; }
     // Puts a ruby mark in the first free slot.
     void setRuby(u8 tag, f32 x, f32 y) {
         for (int i = 0; i < 12; i++) {
