@@ -208,9 +208,10 @@ static inline void cddSetRotScale(f32 (*m)[4], s16 rx, s16 ry, s16 rz, const f32
     cx = JMACosShort(rx);
     cy = JMACosShort(ry);
     cz = JMACosShort(rz);
-    f32 scaleX = scale[0];
-    f32 scaleY = scale[1];
-    f32 scaleZ = scale[2];
+    f32 scaleZ, scaleY, scaleX;
+    scaleX = scale[0];
+    scaleY = scale[1];
+    scaleZ = scale[2];
     f32 cxcz = cx * cz;
     f32 sxsy = sx * sy;
     f32 cxsz = cx * sz;
@@ -262,8 +263,6 @@ extern "C" void fn_802CDD9C(char* this_)
     Vec v;
     f32 mtx[3][4];
     u32 tex;
-    void** ids = (void**)&lbl_804A90F0;
-    char* base = lbl_8046D920;
 
     if (*(s32*)(this_ + 0x230) == 1) {
         DrawRec rec;
@@ -272,8 +271,7 @@ extern "C" void fn_802CDD9C(char* this_)
         rec.b24 = 1;
         if (*(s32*)(this_ + 0x234) >= 0x1b && *(s32*)(this_ + 0x234) <= 0x1e) {
             PSMTXIdentity(mtx);
-            s32 ang = *(s16*)(this_ + 0x248);
-            cddRotation(mtx, 0, ang, 0, (const f32*)(this_ + 0x24c));
+            cddSetRotScale(mtx, 0, *(s16*)(this_ + 0x248), 0, (const f32*)(this_ + 0x24c));
             rec.w18 = mtx;
         } else if (*(s32*)(this_ + 0x234) == 0x15) {
             rec.b2d = 1;
@@ -284,17 +282,17 @@ extern "C" void fn_802CDD9C(char* this_)
 
         if (*(s32*)(this_ + 0x234) == 0x22) {
             if ((u8)((Actor*)this_)->v11() == 1) {
-                tex = fn_804032E8(0x54494d47, base + 0x608);
+                tex = fn_804032E8('TIMG', "en_8_3_koware.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
                 return;
             } else {
-                tex = fn_804032E8(0x54494d47, ids[*(s32*)(this_ + 0x234)]);
+                tex = fn_804032E8('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
                 return;
             }
         } else {
             s32 t;
-            tex = fn_804032E8(0x54494d47, ids[*(s32*)(this_ + 0x234)]);
+            tex = fn_804032E8('TIMG', sTexNames[*(s32*)(this_ + 0x234)]);
             fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             cddResetDrawRec(rec);
             rec.b1c = lbl_80540E28[*(s32*)(this_ + 0x238)] + 1;
@@ -305,41 +303,41 @@ extern "C" void fn_802CDD9C(char* this_)
                 ((u8*)&rec.w10)[3] = 0x96;
                 rec.b2c = 0;
                 rec.b24 = 0;
-                tex = fn_804032E8(0x54494d47, ((void**)((char*)ids + 0x144))[*(s32*)(this_ + 0x234)]);
+                tex = fn_804032E8('TIMG', sLightTexNames[*(s32*)(this_ + 0x234)]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x15) {
                 rec.b2d = 1;
-                tex = fn_804032E8(0x54494d47, base + 0x61c);
+                tex = fn_804032E8('TIMG', "rouya_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x31) {
-                tex = fn_804032E8(0x54494d47, base + 0x628);
+                tex = fn_804032E8('TIMG', "tent_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x33) {
                 rec.b24 = 1;
-                tex = fn_804032E8(0x54494d47, base + 0x634);
+                tex = fn_804032E8('TIMG', "kairo_ue.bti");
                 f32 y = *(f32*)(this_ + 0x10) - lbl_80540E30;
                 v.x = *(f32*)(this_ + 0xc);
                 v.y = y;
                 v.z = lbl_80540E34;
                 fn_802CDD9C_draw(this_, &v, tex, &rec);
             } else if (t == 0x34) {
-                tex = fn_804032E8(0x54494d47, base + 0x644);
+                tex = fn_804032E8('TIMG', "naporu_tent_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t >= 0x37 && t <= 0x39) {
                 rec.b2c = 0;
                 rec.b24 = 1;
-                tex = fn_804032E8(0x54494d47, ((void**)((char*)ids + 0x180))[*(s32*)(this_ + 0x234) - 0x37]);
+                tex = fn_804032E8('TIMG', sCoverTexNames[*(s32*)(this_ + 0x234) - 0x37]);
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x3e) {
-                tex = fn_804032E8(0x54494d47, base + 0x658);
+                tex = fn_804032E8('TIMG', "piramid_s_kabuse.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x42) {
                 rec.b24 = 1;
-                tex = fn_804032E8(0x54494d47, base + 0x670);
+                tex = fn_804032E8('TIMG', "kanban_hidari_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             } else if (t == 0x43) {
                 rec.b24 = 1;
-                tex = fn_804032E8(0x54494d47, base + 0x684);
+                tex = fn_804032E8('TIMG', "kanban_migi_a.bti");
                 fn_802CDD9C_draw(this_, this_ + 0xc, tex, &rec);
             }
         }
