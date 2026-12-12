@@ -318,10 +318,6 @@ extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void* base, u32 id);
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
-static inline void Saya_clearTimers(u8* this_) {
-    *(s32*)(this_ + 0xD8) = 0;
-    *(s32*)(this_ + 0xDC) = 0;
-}
 extern "C" s32 fn_8023AC74(void*, s32, void*);
 extern "C" s32 fn_8023B22C(s32);
 extern "C" u8 fn_801EAC20(void*, s32);
@@ -402,10 +398,9 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         if (fn_801EAC20(this_ + 0x1DC, id)) fn_801F0E34(this_, 0x400D1, 0);
         if (other) *(s32*)(other + 0x254) = 1;
     case 1:
-        do {
-            *(s32*)(this_ + 0xD8) = 0;
-            *(s32*)(this_ + 0xDC) = 0;
-        } while (0);
+        result = 0;
+        *(s32*)(this_ + 0xD8) = result;
+        *(s32*)(this_ + 0xDC) = result;
         result = 0xFF;
         if (kind != 1) break;
     case 5:
