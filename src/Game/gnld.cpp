@@ -384,6 +384,106 @@ extern const f32 lbl_80541D78;
 
 #define GNLD_RND (((GnldRandom*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1())
 
+union GnldRandomFloat {
+    f32 f;
+    u32 u;
+};
+
+struct GnldGame {
+    u8 pad[0xb4];
+    u32 seed;
+};
+
+// Random velocity for a dropped rupee: any direction, always upwards.
+static inline void GnldScatter(JGeometry::TVec3<f32>& vel) {
+    GnldRandomFloat ux;
+    GnldRandomFloat uy;
+    GnldRandomFloat uz;
+    GnldGame* gx;
+    GnldGame* gy;
+    GnldGame* gz;
+    f32 one;
+    f32 spread;
+    f32 speed;
+    f32 x;
+    f32 y;
+    f32 randX;
+    f32 randY;
+    f32 randZ;
+    f32 height;
+    f32 z;
+    gz = (GnldGame*)lbl_8053AAF8;
+    gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
+    uz.u = (gz->seed >> 9) | 0x3f800000;
+    one = lbl_80541D18;
+    spread = lbl_80541D78;
+    speed = lbl_80541D20;
+    height = lbl_80541D3C;
+    randZ = uz.f;
+    randZ -= one;
+    z = height * randZ + height;
+    gy = (GnldGame*)lbl_8053AAF8;
+    gy->seed = gy->seed * 0x19660d + 0x3c6ef35f;
+    uy.u = (gy->seed >> 9) | 0x3f800000;
+    randY = uy.f;
+    randY -= one;
+    y = speed - spread * randY;
+    gx = (GnldGame*)lbl_8053AAF8;
+    gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
+    ux.u = (gx->seed >> 9) | 0x3f800000;
+    randX = ux.f;
+    randX -= one;
+    x = speed - spread * randX;
+    vel.x = x;
+    vel.y = y;
+    vel.z = z;
+}
+
+// Random velocity for a dropped rupee: thrown roughly towards ang.
+static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
+    GnldRandomFloat uz;
+    GnldRandomFloat ua;
+    GnldGame* ga;
+    GnldGame* gz;
+    f32 one;
+    f32 spread;
+    f32 randZ;
+    f32 speed;
+    f32 randA;
+    f32 sn;
+    f32 x;
+    f32 bias;
+    f32 cs;
+    f32 y;
+    f32 height;
+    f32 z;
+    ga = (GnldGame*)lbl_8053AAF8;
+    ga->seed = ga->seed * 0x19660d + 0x3c6ef35f;
+    ua.u = (ga->seed >> 9) | 0x3f800000;
+    one = lbl_80541D18;
+    spread = lbl_80541D74;
+    bias = lbl_80541D70;
+    randA = ua.f;
+    randA -= one;
+    bias = bias - spread * randA;
+    ang += (s32)bias;
+    gz = (GnldGame*)lbl_8053AAF8;
+    gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
+    uz.u = (gz->seed >> 9) | 0x3f800000;
+    speed = lbl_80541D20;
+    height = lbl_80541D3C;
+    randZ = uz.f;
+    randZ -= one;
+    z = height * randZ + height;
+    cs = JMASCos(ang);
+    y = speed * cs;
+    sn = JMASSin(ang);
+    x = speed * sn;
+    vel.x = x;
+    vel.y = y;
+    vel.z = z;
+}
+
 extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
     char* a; char* b; f32 r;
     a = fn_801F666C(fn_801F856C(), id);
