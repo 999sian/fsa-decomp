@@ -1,4 +1,5 @@
 #include "types.h"
+#include "JSystem/JGeometry/Vec.h"
 
 
 extern "C" void fn_801F0E34(void* this_, u32 a, u32 b);
