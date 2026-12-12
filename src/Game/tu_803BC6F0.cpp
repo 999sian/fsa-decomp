@@ -4025,7 +4025,6 @@ extern "C" void fn_803CABAC(u8* p) {
     f32 zero;
     f32 v;
     s32 i;
-    s16 t;
 
     if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
         switch (*(s32*)(p + 0xa0)) {
@@ -4147,25 +4146,24 @@ extern "C" void fn_803CABAC(u8* p) {
     }
 
     if (p[0x110] == 0x13) {
-        v = lbl_80543458;
-        t = *(s16*)(p + 0xda);
-        if (t != 0) {
-            if (t < 5) {
-                v = lbl_805434A4 * (f32)(t * t) / lbl_805434A8;
-                *(s16*)(p + 0xda) = t + 1;
-            } else if (t < 10) {
-                v = lbl_805434A4 * (f32)((10 - t) * (10 - t)) / lbl_805434A8;
-                *(s16*)(p + 0xda) = t + 1;
+        v = 0.0f;
+        if (*(s16*)(p + 0xda) != 0) {
+            if (*(s16*)(p + 0xda) < 5) {
+                v = 5.0f * (f32)(*(s16*)(p + 0xda) * *(s16*)(p + 0xda)) / 25.0f;
+                (*(s16*)(p + 0xda))++;
+            } else if (*(s16*)(p + 0xda) < 10) {
+                v = 5.0f * (f32)((10 - *(s16*)(p + 0xda)) * (10 - *(s16*)(p + 0xda))) / 25.0f;
+                (*(s16*)(p + 0xda))++;
             } else {
                 *(s16*)(p + 0xda) = 0;
             }
         }
-        zero = lbl_80543458;
+        zero = 0.0f;
         for (i = 0; i < 4; i++) {
             if (zero != v && i == *(s32*)(p + 0xa0)) {
                 fn_80402E08(*(void**)(p + 0x24 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
+                fn_80402E08(*(void**)(p + 0x24 + i * 4), 0.0f, 0.0f);
             }
         }
         fn_80402E08(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[*(s32*)(p + 0xa0)] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
