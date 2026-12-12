@@ -126,6 +126,8 @@ static inline void bph2_spinMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32 s
     f32 cxsz = cx * sz;
     f32 sxsz = sx * sz;
     f32 sxcz = sx * cz;
+    rec.b1d = 2;
+    rec.b1c = 1;
     mtx[0][0] = scale * (cy * cz);
     mtx[1][0] = scale * (cy * sz);
     mtx[2][0] = scale * -sy;
