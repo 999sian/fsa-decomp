@@ -1252,7 +1252,7 @@ extern "C" void fn_803E51C4(void* param_1) {
 extern const f32 lbl_805436E4;
 extern "C" void fn_803E64A0(u8* p) {
     s32 state = *(s32*)(p + 0x1d4);
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     u8* q;
     f32 y;
     f32 x;
