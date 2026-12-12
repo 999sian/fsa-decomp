@@ -96,8 +96,10 @@ static inline void navi_setColor(s32 i, s32 c) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
-static inline void* navi_effect(char* p, u16 id, void* pos) {
-    return fn_8013CC50(navi_room(p), pos, id, 0, 0, 0, 0, 1, 1.0f);
+static inline u16 navi_effectId(s32 player, s32 n) { return lbl_8046A78C[player][n]; }
+static inline void navi_showColor(s32 i) {
+    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+    fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
 }
 static inline void navi_startEffects(char* p) {
     s32 j;
@@ -106,7 +108,7 @@ static inline void navi_startEffects(char* p) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
             NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
             for (j = 0; j < 4; j++) {
-                navi_effect(p, lbl_8046A78C[i][j], &v);
+                fn_8013CC50(*(s32*)(p + 4), &v, navi_effectId(i, j), 0, 0, 0, 0, 1, 1.0f);
             }
             fn_80230FD0(i, 0x20063);
         }
@@ -115,8 +117,7 @@ static inline void navi_startEffects(char* p) {
 static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+            navi_showColor(i);
         }
     }
 }
@@ -562,8 +563,6 @@ extern "C" void fn_8021DC44(char* p) {
 }
 
 extern "C" void fn_8021DFAC(char* p, s32 state) {
-    s32 c;
-    s32 i;
     switch (state) {
     case 0:
         break;
@@ -575,12 +574,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
         break;
     case 2:
         if (*(u32*)(p + 0x230) & 0x2000) {
-            for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-                    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-                    fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
-                }
-            }
+            navi_showColors(p);
         }
         break;
     case 3:
@@ -650,20 +644,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
         break;
     case 6:
         if (*(u32*)(p + 0x230) & 0x2000) {
-            for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-                    if (*(u32*)(p + 0x230) & 0x4000) {
-                        c = 3;
-                    } else if (fn_8022F514(i)) {
-                        c = fn_80230CFC(fn_8022F3DC(i));
-                    } else {
-                        c = fn_801CD354(fn_801D0020(p, p + 0xc, i, 0));
-                    }
-                    fn_80230BF4(i, c);
-                    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
-                    fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
-                }
-            }
+            navi_assignColors(p);
         }
         break;
     case 7: {
