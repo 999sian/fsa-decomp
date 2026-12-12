@@ -2630,58 +2630,46 @@ struct TevBlock800DCDD4 {
     /* 0x130 */ u32 indTevStage[16];
 };
 
-extern "C" void fn_800DCDD4(u8* this_, Unk800DCDD4Src* src) {
-    u32 i;
-    u8* q;
-
-    *(this_ + 0x58) = src->m38();
-    for (i = 0, q = this_; i < 8; i++) {
-        *(u16*)(q + 8) = src->m20(i);
-        q += 2;
+extern "C" void fn_800DCDD4(TevBlock800DCDD4* block, Unk800DCDD4Src* src) {
+    block->tevStageNum = src->m38();
+    for (u32 i = 0; i < 8; i++) {
+        block->texNo[i] = src->m20(i);
     }
-    for (i = 0, q = this_; i < 16; i++) {
-        *(u32*)(q + 0x18) = *src->m23(i);
-        q += 4;
+    for (u32 i = 0; i < 16; i++) {
+        block->tevOrder[i] = *src->m23(i);
     }
-    u8* r;
-    u32 j;
-    for (j = 0, q = this_, r = this_; j < 16; j++) {
-        u8* s = src->m41(j);
-        q[0x5a] = s[1];
-        q[0x5b] = s[2];
-        q[0x5c] = s[3];
-        q[0x5e] = s[5];
-        q[0x5f] = s[6];
-        q[0x60] = s[7];
-        *(u32*)(r + 0x130) = *src->m49(j);
-        q += 8;
-        r += 4;
+    for (u32 i = 0; i < 16; i++) {
+        u8* s = src->m41(i);
+        block->tevStage[i].b[1] = s[1];
+        block->tevStage[i].b[2] = s[2];
+        block->tevStage[i].b[3] = s[3];
+        block->tevStage[i].b[5] = s[5];
+        block->tevStage[i].b[6] = s[6];
+        block->tevStage[i].b[7] = s[7];
+        block->indTevStage[i] = *src->m49(i);
     }
-    u32 k;
-    for (k = 0, r = this_; k < 4; k++) {
-        s16* s = src->m26(k);
-        *(s16*)(r + 0xda) = s[0];
-        *(s16*)(r + 0xdc) = s[1];
-        *(s16*)(r + 0xde) = s[2];
-        *(s16*)(r + 0xe0) = s[3];
-        r += 8;
+    for (u32 i = 0; i < 4; i++) {
+        s16* s = src->m26(i);
+        block->tevColor[i].r = s[0];
+        block->tevColor[i].g = s[1];
+        block->tevColor[i].b = s[2];
+        block->tevColor[i].a = s[3];
     }
-    for (k = 0, r = this_; k < 4; k++) {
-        u8* s = src->m29(k);
-        r[0xfa] = s[0];
-        r[0xfb] = s[1];
-        r[0xfc] = s[2];
-        r[0xfd] = s[3];
-        r += 4;
+    for (u32 i = 0; i < 4; i++) {
+        u8* s = src->m29(i);
+        block->tevKColor[i].r = s[0];
+        block->tevKColor[i].g = s[1];
+        block->tevKColor[i].b = s[2];
+        block->tevKColor[i].a = s[3];
     }
-    for (k = 0; k < 16; k++) {
-        this_[k + 0x10a] = src->m32(k);
+    for (u32 i = 0; i < 16; i++) {
+        block->kColorSel[i] = src->m32(i);
     }
-    for (k = 0; k < 16; k++) {
-        this_[k + 0x11a] = src->m35(k);
+    for (u32 i = 0; i < 16; i++) {
+        block->kAlphaSel[i] = src->m35(i);
     }
-    for (k = 0; k < 4; k++) {
-        this_[k + 0x12a] = *src->m46(k);
+    for (u32 i = 0; i < 4; i++) {
+        block->swapTable[i] = *src->m46(i);
     }
 }
 
