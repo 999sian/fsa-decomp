@@ -131,22 +131,20 @@ static inline void dgt2RotScale(f32 (*m)[4], f32 ry, const f32 s) {
     cx = cos(lbl_8053E1D8);
     cy = cos(ry);
     cz = cos(lbl_8053E1D8);
-    f32 cxcz, scale, sxcz, sxsz, cxsz, sxsy;
+    f32 sxcz, sxsz, cxsz, sxsy;
     sxsy = sx * sy;
     cxsz = cx * sz;
-    cxcz = cx * cz;
     sxsz = sx * sz;
     sxcz = sx * cz;
-    scale = s;
-    m[0][0] = scale * (cy * cz);
-    m[1][0] = scale * (cy * sz);
-    m[2][0] = scale * -sy;
-    m[0][1] = scale * (sxsy * cz - cxsz);
-    m[1][1] = scale * (sxsy * sz + cxcz);
-    m[2][1] = scale * (sx * cy);
-    m[0][2] = scale * (cxcz * sy + sxsz);
-    m[1][2] = scale * (cxsz * sy - sxcz);
-    m[2][2] = scale * (cx * cy);
+    m[0][0] = lbl_8053E1DC * (cy * cz);
+    m[1][0] = lbl_8053E1DC * (cy * sz);
+    m[2][0] = lbl_8053E1DC * -sy;
+    m[0][1] = lbl_8053E1DC * (sxsy * cz - cxsz);
+    m[1][1] = lbl_8053E1DC * (sxsy * sz + cx * cz);
+    m[2][1] = lbl_8053E1DC * (sx * cy);
+    m[0][2] = lbl_8053E1DC * (cx * cz * sy + sxsz);
+    m[1][2] = lbl_8053E1DC * (cxsz * sy - sxcz);
+    m[2][2] = lbl_8053E1DC * (cx * cy);
 }
 
 extern "C" void* fn_8018FB24(void* this_, s16 freeFlag) {
