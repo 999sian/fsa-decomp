@@ -18,12 +18,13 @@ extern "C" void fn_802F745C(void*, const void*, void*, DrawRec*);
 #include "JSystem/JMath/JMath.h"
 static inline void rotationMtx80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz)
 {
-    f32 sy = JMath::sincosTable_.sinShort(ry);
-    f32 sz = JMath::sincosTable_.sinShort(rz);
-    f32 cx = JMath::sincosTable_.cosShort(rx);
-    f32 sx = JMath::sincosTable_.sinShort(rx);
-    f32 cy = JMath::sincosTable_.cosShort(ry);
-    f32 cz = JMath::sincosTable_.cosShort(rz);
+    const f32 (*table)[2] = (const f32 (*)[2])&JMath::sincosTable_;
+    f32 sx = table[(u16)rx >> 5][0];
+    f32 sy = table[(u16)ry >> 5][0];
+    f32 sz = table[(u16)rz >> 5][0];
+    f32 cx = table[(u16)rx >> 5][1];
+    f32 cy = table[(u16)ry >> 5][1];
+    f32 cz = table[(u16)rz >> 5][1];
     f32 sxsy = sx * sy;
     f32 cxcz = cx * cz;
     f32 cxsz = cx * sz;
