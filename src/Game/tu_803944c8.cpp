@@ -1252,7 +1252,14 @@ struct MsgProc {
         return FALSE;
     }
     // Whether the current line keeps its own left edge (no centring).
-    BOOL isLineFixed() { return testBit(cur); }
+    BOOL isLineFixed() {
+        if (cur < 32) {
+            return (bits[0] & (s64)(1 << cur)) ? TRUE : FALSE;
+        } else if (cur < 64) {
+            return (bits[1] & (s64)(1 << (cur - 32))) ? TRUE : FALSE;
+        }
+        return FALSE;
+    }
     // Space left of the current line to centre it, in pixels.
     s32 lineIndent() {
         f32 base;
