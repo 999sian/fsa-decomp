@@ -17,13 +17,13 @@ extern "C" void* fn_804030C4(u32 tag, char* name);
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 
 static inline u32 calcCardChecksum(const void* data) {
-    u32 inv = 0;
+    u16 inv = 0;
     u32 sum = 0;
     const u16* p = (const u16*)data;
     for (s32 i = 0xffe; i > 0; i--) {
         u16 value = *p++;
         sum += value;
-        inv = (inv + ~value) & 0xffff;
+        inv += ~value;
     }
     return (sum << 16) | inv;
 }
