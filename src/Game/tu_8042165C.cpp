@@ -1303,6 +1303,23 @@ struct HudResizePane {
 
 static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
+// The per-player pane tags in lbl_8048E1B8.
+struct HudPlayerTags {
+    u8 pad0[0xd68];
+    u64 st02[4];    // 0xd68
+    u64 st01[4];    // 0xd88
+    u64 ra02[4];    // 0xda8
+    u64 ra01[4];    // 0xdc8
+    u64 data2[4];   // 0xde8
+    u64 data3[4];   // 0xe08
+    u64 mark[4];    // 0xe28
+    u64 noi[4];     // 0xe48
+    u64 iib[4];     // 0xe68
+    u64 data0[4];   // 0xe88
+    u64 data1[4];   // 0xea8
+    u64 name[4][4]; // 0xec8
+};
+
 // The counters the HUD currently shows (lbl_80529DEC).
 struct HudShownCounts {
     u8 pad0[0xd8];
@@ -1730,13 +1747,15 @@ static inline void HudUpdateActive(HudPlayers* hud, u8 mask) {
 #pragma opt_propagation on
 extern "C" void fn_804263A8(u8* this_) {
     HudPlayers* hud = (HudPlayers*)this_;
+    HudShownCounts* shown = (HudShownCounts*)lbl_80529DEC;
+    s32 i;
 
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         HudUpdateActive(hud, 1 << i);
 
-        ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
-        ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
-        ((HudShownCounts*)lbl_80529DEC)->count108[i] = fn_802375B0(i);
+        shown->countD8[i] = fn_80237774(i);
+        shown->countE8[i] = fn_80236100(i);
+        shown->count108[i] = fn_802375B0(i);
         hud->unk158[i] = 0x180;
         hud->timer168[i] = 0;
         hud->timer178[i] = 0;
@@ -1760,7 +1779,7 @@ extern "C" void fn_804263A8(u8* this_) {
         hud->timer208[i] = 0;
     }
 
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
             fn_80421A34(this_, i, 1);
         }
@@ -1778,51 +1797,51 @@ extern "C" void fn_804263A8(u8* this_) {
     hud->last148[2] = -2;
     hud->last148[3] = -2;
 
-    for (s32 i = 0; i < 4; i++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags2[i])[0xb0] = 1;
-            GetHeart(*(u8**)(this_ + 4), hudMarkTags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudIibTags[i])[0xb0] = 1;
+    for (s32 j = 0; j < 4; j++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << j)) {
+            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags2[j])[0xb0] = 1;
+            GetHeart(*(u8**)(this_ + 4), hudMarkTags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudIibTags[j])[0xb0] = 1;
             if (lbl_8050EC80[*(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x89]) {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 1;
             } else {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 0;
             }
-            if (((lbl_8053AAF8[0x83] >> (i * 2)) & 3U) == 2) {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 1;
-                GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 1;
-                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
+            if (((lbl_8053AAF8[0x83] >> (j * 2)) & 3U) == 2) {
+                GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
             } else {
-                GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
             }
         } else {
-            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags2[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags3[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudMarkTags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudIibTags[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags0[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudDataTags1[i])[0xb0] = 0;
-            GetHeart(*(u8**)(this_ + 4), hudNameTags[0][i])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 0x18), hudRa02Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudRa01Tags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags2[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags3[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudMarkTags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudIibTags[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags0[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudDataTags1[j])[0xb0] = 0;
+            GetHeart(*(u8**)(this_ + 4), hudNameTags[0][j])[0xb0] = 0;
         }
     }
 
-    for (s32 i = 0; i < 4; i++) {
+    for (s32 j = 0; j < 4; j++) {
         u32 image = fn_804030C4(0x54494D47, lbl_804B145C[0]);
-        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[i]))->changeTexture(image, 0);
-        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[i]))->changeTexture(image, 0);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j]))->changeTexture(image, 0);
+        ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[j]))->changeTexture(image, 0);
     }
 
-    for (s32 i = 0; i < 4; i++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            fn_80424148(this_, i, 1);
+    for (s32 j = 0; j < 4; j++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << j)) {
+            fn_80424148(this_, j, 1);
         }
     }
     fn_8044172C(*(void**)(this_ + 0xf0));
