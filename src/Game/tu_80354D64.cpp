@@ -108,12 +108,17 @@ static inline s32 mrtaPullSide(u8* p, void* box) {
 }
 
 // Side the block is pushed towards, -1 if none.
-static inline s32 mrtaPushSide(s32 handle) {
+static inline s32 mrtaPushSide(u8* p) {
     s32 side;
-    if (fn_80239108(handle) >= 4 && (side = fn_80238BC4(handle)) >= 0 && side < 4) {
+    if (fn_80239108(*(s32*)(p + 0x198)) >= 4 &&
+        (side = fn_80238BC4(*(s32*)(p + 0x198))) >= 0 && side < 4) {
         return side;
     }
     return -1;
+}
+
+static inline BOOL mrtaIsStill(const JGeometry::TVec3f& move) {
+    return move.isZero();
 }
 
 extern "C" void fn_80354FE8(void* this_) {
