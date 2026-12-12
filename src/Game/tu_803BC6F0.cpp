@@ -6,6 +6,47 @@
 
 struct Tu803CE9ECObj {
     virtual void v0();
+
+    void fn_803C2E24();
+    void fn_803C3904();
+    void fn_803C4054();
+    void fn_803C4330();
+    void fn_803C4628();
+    void fn_803C5190();
+    void fn_803C579C();
+    void fn_803C5808();
+    void fn_803C61C4();
+    void fn_803C6690();
+    void fn_803C6798();
+    void fn_803C70B8();
+    void fn_803C7CA0();
+    void fn_803C7F7C();
+    void fn_803C8B80();
+    void fn_803C92B8();
+    void fn_803C9338();
+    void fn_803C9898();
+    void fn_803C9F14();
+    void fn_803C9F80();
+    void fn_803CABAC();
+    void fn_803CB3DC();
+    void fn_803CBE38();
+    void fn_803CBEE0();
+    void fn_803CBF0C();
+    void fn_803CC048();
+    void fn_803CC0D8();
+    void fn_803CC17C();
+    void fn_803CC2BC();
+    void fn_803CC3DC();
+    void fn_803CC490();
+    void fn_803CC53C();
+    void fn_803CC62C();
+    void fn_803CC760();
+    void fn_803CD2DC();
+    void fn_803CD75C();
+    void fn_803CDEE8();
+    void fn_803CE05C();
+    void fn_803CE11C();
+    void fn_803CE370();
 };
 typedef void (Tu803CE9ECObj::*Tu803CE9ECFn)();
 extern Tu803CE9ECFn lbl_804AFD70[];
