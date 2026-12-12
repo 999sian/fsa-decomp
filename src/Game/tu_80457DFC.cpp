@@ -153,8 +153,6 @@ struct Unk80458F04Sound {
 struct Unk8045A3D8Src {
     virtual void v0();
     virtual JASSoundParams* v1(s32 idx);
-    virtual void v2();
-    virtual JASSoundParams* v3(s32 idx);
     char pad4[0x10 - 0x4];
     u8 m10;
     union {
