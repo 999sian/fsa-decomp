@@ -3369,20 +3369,13 @@ inline bool padActiveBDBC(char* p, s32& linked) {
     if ((getMode5(p, linked) == 4 && (linked = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
     return true;
 }
-inline u32 padTrigger(char* p, u32 mask) {
-    return !padActive5(p) ? 0 : fn_80309D24(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
-}
-inline u32 padTriggerB(char* p, u32 mask) {
-    return !padActive5(p) ? 0 : fn_80309D6C(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec)), mask);
-}
-#pragma opt_lifetimes on
 void fn_8024BDBC(char* p) {
     s32 me;
     s32 linked;
     if (U8(p,0x454)) return;
     if (countSharing50090R(p,linked,me)>=2) return;
     if (!U8(lbl_8053AAF8,0x7f)) return;
-    u32 pressed = !padActiveBDBC(p,me) ? 0 : fn_80309D24(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec)),0x40);
+    u32 pressed = !padActive4(p) ? 0 : fn_80309D24(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec)),0x40);
     if (!pressed) return;
     if (S32(p,0x3b4)<8) {
         fn_8015F8FC(PTR(lbl_8053AB10,0x30),S32(p,0x3b4),p+8,5);
