@@ -608,8 +608,5 @@ else if (isnan(dist)) { dist=NAN; }
         break;
     }
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
-#pragma opt_dead_assignments reset
-#pragma opt_dead_code reset
+
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
