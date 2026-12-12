@@ -595,9 +595,6 @@ extern "C" void fn_800F953C(void* this_) {
 extern "C" void fn_800F9C20(void* this_) {
     char* rng;
     unsigned int multiplier;
-    s32 y;
-    s32 x;
-    const s16* table;
     char* p = (char*)this_;
     ((JGeometry::TBox2<f32>*)(p+0x70))->set(-13.0f,-14.0f,13.0f,8.0f);
     *(s32*)(p + 0x108) = 4;
@@ -611,19 +608,16 @@ extern "C" void fn_800F9C20(void* this_) {
     if (*(u8*)(p + 0x248) == 2) {
         ((JGeometry::TBox2<f32>*)(p+0x80))->set(-13.0f,-14.0f,13.0f,8.0f);
         ((JGeometry::TBox2<f32>*)(p+0x60))->set(-13.0f,-14.0f,13.0f,8.0f);
-        *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2];
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2 + 1];
+        *(f32*)(p + 0xc) += (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2];
+        *(f32*)(p + 0x10) += (f32)lbl_804638C0[*(u8*)(p + 0x247) * 2 + 1];
         *(u32*)(p + 0xb0) = 0x40004;
     } else {
         if (*(u8*)(p + 0x247) < 0x30) {
-            *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + (f32)lbl_80463800[*(u8*)(p + 0x247) * 2];
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + (f32)lbl_80463800[*(u8*)(p + 0x247) * 2 + 1];
+            *(f32*)(p + 0xc) += (f32)lbl_80463800[*(u8*)(p + 0x247) * 2];
+            *(f32*)(p + 0x10) += (f32)lbl_80463800[*(u8*)(p + 0x247) * 2 + 1];
         } else {
-            table=lbl_80463800;
-            x=table[0];
-            y=table[1];
-            *(f32*)(p + 0xc) = *(f32*)(p + 0xc) + (f32)x;
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + (f32)y;
+            *(f32*)(p + 0xc) += (f32)lbl_80463800[0];
+            *(f32*)(p + 0x10) += (f32)lbl_80463800[1];
         }
         *(f32*)(p + 0x14) = lbl_8053BFAC;
         *(u16*)(p + 0x24c) = 0;
