@@ -492,9 +492,9 @@ extern "C" void fn_8017FB10(u8* self) {
                 *(f32*)(self + 0x10) = fn_8023E724(*(s32*)(self + 0x268))[1];
             }
             if (*(s32*)(self + 0x98) == 0) {
-                fn_80181BC8(self, 1, 0);
+                fn_80181BC8((GrokMarkers*)self, 1, 0);
             } else {
-                fn_80181BC8(self, 0, 0);
+                fn_80181BC8((GrokMarkers*)self, 0, 0);
             }
         } else {
             if (*(s32*)(self + 0x24c) == 0) {
