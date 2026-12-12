@@ -149,7 +149,13 @@ extern "C" void fn_80144194(u8* this_) {
     if (*(s32*)(this_ + 0x230) == 4) {
         DrawRec rec2;
         f32 m2[3][4];
-        bzbrRotScaleActor(m2, this_);
+        f32 zero = 0.0f;
+        m2[0][3] = zero;
+        m2[1][3] = zero;
+        m2[2][3] = zero;
+        f32 angle = *(f32*)(this_ + 0x254);
+        f32 scale = *(f32*)(this_ + 0x250);
+        bzbrRotMtx(m2, zero, angle, zero, scale);
         rec2.w18 = m2;
         s32 id = lbl_8049F408[*(s32*)(this_ + 0x244)] + 0x10;
         if (*(s32*)(this_ + 4) < 8) {
