@@ -68,7 +68,7 @@ static inline void copyModuleName(u8* src, u8* dst, int length)
     }
     *dst = 0;
 }
-static inline bool showExceptionAddress(const u32 addr, char* const base = lbl_8045E878)
+static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E878)
 {
           bool mapped;
     bool ok;
