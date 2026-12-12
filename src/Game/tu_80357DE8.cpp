@@ -1,4 +1,6 @@
 #include "types.h"
+#include "JSystem/JGeometry/Box.h"
+#define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
