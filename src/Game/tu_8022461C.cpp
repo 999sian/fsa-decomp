@@ -752,7 +752,6 @@ extern "C" void fn_80226CA8(s32 idx, s32 room, JGeometry::TVec3<f32>* out) {
     *out = v;
 }
 #pragma opt_propagation reset
-extern const u16 lbl_8046AAB0[12];
 
 extern "C" BOOL fn_80225EF4(f32* pos, s32 room) {
     struct Lookup {
