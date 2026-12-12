@@ -70,39 +70,37 @@ static inline void copyModuleName(u8* src, u8* dst, int length)
 }
 static inline bool showExceptionAddress(const u32 addr, char* const base = lbl_8045E878)
 {
-      bool mapped;
-      bool ok;
-                  u8 flag = 1;
-                if (addr < 0x80000000 || addr > 0x82ffffff) {
-                    ok = false;
-                } else {
-                    char* mapName;
-                    u32 sectionBase;
-                    u32 sectionIndex;
-                    u32 sectionOffset;
-                    u32 outA, outB;
-                    char name[0x24];
-                    char buf[0x100];
-                    char* zero = &lbl_8053B868;
-                                          const bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
-                    if (mapped == true) {
-                                                  copyModuleName((u8*)mapName, (u8*)name, 0x20);
-
-                        lbl_8053A914->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
-                        flag = 0;
-                    }
-                    if (lbl_8052E894.getFirstLink()) {
-                        BOOL result;
-                        if (mapped == true)
-                            result = fn_8008C528(name, sectionOffset, sectionIndex, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
-                        else
-                            result = fn_8008C528(0, addr, -1, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
-                        if ((u8)result == 1) return true;
-                    }
-                    ok = false;
-                }
-
-return ok;
+          bool mapped;
+    bool ok;
+    u8 flag = 1;
+    if (addr < 0x80000000 || addr > 0x82ffffff) {
+        ok = false;
+    } else {
+        char* mapName;
+        u32 sectionBase;
+        u32 sectionIndex;
+        u32 sectionOffset;
+        u32 outA, outB;
+        char name[0x24];
+        char buf[0x100];
+        char* zero = &lbl_8053B868;
+        mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
+        if (mapped == true) {
+            copyModuleName((u8*)mapName, (u8*)name, 0x20);
+            lbl_8053A914->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
+            flag = 0;
+        }
+        if (lbl_8052E894.getFirstLink()) {
+            BOOL result;
+            if (mapped == true)
+                result = fn_8008C528(name, sectionOffset, sectionIndex, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
+            else
+                result = fn_8008C528(0, addr, -1, (u32)&outA, (u32)&outB, (u32)buf, 0x100, 1, flag);
+            if ((u8)result == 1) return true;
+        }
+        ok = false;
+    }
+    return ok;
 }
 
 static int fpKind(f32 value)
