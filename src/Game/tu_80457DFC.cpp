@@ -1182,6 +1182,8 @@ extern "C" void fn_8045A0E4(int count)
     JASPoolAllocObject<JASPoolObj3_FSA>::memPool_.JASGenericMemPool::newMemPool(0x40, count);
 }
 
+void __sinit_tu_80457DFC_cpp(void) {}
+
 extern "C" void** fn_8045A338(void** p, short del) {
     if (p != 0) {
         *p = lbl_804B2074;
