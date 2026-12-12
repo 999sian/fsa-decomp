@@ -576,11 +576,14 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
         break;
     case 5: {
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
+        f32 rate = lbl_8053F988;
         f32 y = *(f32*)(this_ + 0x2c4);
-        f32 x = *(f32*)(this_ + 0x2c0) * (1.0f / 12.0f);
+        f32 x = *(f32*)(this_ + 0x2c0);
+        x = rate * x;
+        y = rate * y;
         f32 z = 0.5f * (12.0f * -lbl_8053EFB8);
         *(f32*)(this_ + 0x2b4) = x;
-        *(f32*)(this_ + 0x2b8) = y * (1.0f / 12.0f);
+        *(f32*)(this_ + 0x2b8) = y;
         *(f32*)(this_ + 0x2bc) = z;
         break;
     }
@@ -640,11 +643,14 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     case 9: {
         *(u32*)(this_ + 0x230) &= ~0x8000;
         fn_801D22DC(this_ + 0x270, 1, 0, 0);
+        f32 rate = lbl_8053F9A0;
         f32 y = *(f32*)(this_ + 0x2cc) - *(f32*)(this_ + 0x10);
         f32 x = *(f32*)(this_ + 0x2c8) - *(f32*)(this_ + 0xC);
+        x = rate * x;
+        y = rate * y;
         f32 z = 0.5f * (22.0f * -lbl_8053EFB8);
-        *(f32*)(this_ + 0x2b4) = x * (1.0f / 22.0f);
-        *(f32*)(this_ + 0x2b8) = y * (1.0f / 22.0f);
+        *(f32*)(this_ + 0x2b4) = x;
+        *(f32*)(this_ + 0x2b8) = y;
         *(f32*)(this_ + 0x2bc) = z;
         break;
     }
@@ -665,7 +671,6 @@ extern "C" void fn_8020AA78(u8* this_, s32 state) {
     *(s32*)(this_ + 0x24C) = 0;
     *(s32*)(this_ + 0x248) = state;
 }
-#pragma opt_propagation reset
 extern "C" void* fn_8020B0B8(char* this_) {
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A5D60;
