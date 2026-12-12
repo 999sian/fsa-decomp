@@ -2513,9 +2513,12 @@ static inline void IntroSlideIn(Menu_Intro* p, const u64* tags, f32 offset) {
 
 static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, f32 offset) {
     f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
-    J2DPane* pane = p->screens[p->cur]->search(tags[2]);
-    f32 y = p->y420;
-    pane->move(x, y + offset);
+    p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
+}
+
+static inline f32 IntroPaneX(Menu_Intro* p, const u64& tag) {
+    const f32 x = p->screens[p->cur]->search(tag)->getBounds()->i.x;
+    return x;
 }
 
 extern TagPair lbl_804762D0[];
@@ -2890,20 +2893,21 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
+                f32 x;
+                f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    IntroMoveUp(p, p->screens[p->cur]->search(sIntroPanelTags[i][2]), x, off);
-                    f32 fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
+                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, IntroPanelY(p, off));
+                    fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
                     IntroApplyAlpha(p, sIntroPanelTags[i], p->alpha3, 3, fade);
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
+                    IntroSlideOut(p, sIntroPanelTags[i], off);
                 }
             }
         }
