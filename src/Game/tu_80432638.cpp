@@ -380,18 +380,16 @@ struct T80431_Res {
 
 
 extern "C" void* fn_8043395C(void* this_) {
-	char* base;
 	u8* mgr;
 	char* self = (char*)this_;
-	base = (char*)lbl_8048F438;
 	*(void**)self = lbl_804B1668;
 	__construct_array(self + 0x40, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 2);
 	__construct_array(self + 0x58, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 2);
 
 	*(J2DScreen**)(self + 4) = new J2DScreen;
 	mgr = (u8*)lbl_80529DEC;
-	((J2DScreen*)*(void**)(self + 0x4))->setPriority((const char*)(base + 0xf8), 0x01100000, *(JKRArchive**)(mgr + 0x20));
-	*(void**)(self + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource((const char*)(base + 0x10c), *(JKRFileLoader**)(mgr + 0x20)));
+	((J2DScreen*)*(void**)(self + 0x4))->setPriority("main_gba_window.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
+	*(void**)(self + 0x10) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window.btk", *(JKRFileLoader**)(mgr + 0x20)));
 	((J2DScreen*)*(void**)(self + 0x4))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x10));
 
 	*(T80431_Res**)(self + 0x18) = new T80431_Res;
@@ -435,8 +433,8 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(f32*)(self + 0x88) = *(f32*)(*(char**)(*(char**)(self + 0x18) + 4) + 0x2c) - *(f32*)(*(char**)(*(char**)(self + 0x18) + 4) + 0x24);
 
 	*(J2DScreen**)(self + 0x8) = new J2DScreen;
-	((J2DScreen*)*(void**)(self + 0x8))->setPriority((const char*)(base + 0x120), 0x01100000, *(JKRArchive**)(mgr + 0x20));
-	*(void**)(self + 0x14) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource((const char*)(base + 0x138), *(JKRFileLoader**)(mgr + 0x20)));
+	((J2DScreen*)*(void**)(self + 0x8))->setPriority("main_gba_window_s.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
+	*(void**)(self + 0x14) = load__20J2DAnmLoaderDataBaseFPCv(JKRFileLoader::getGlbResource("main_gba_window_s.btk", *(JKRFileLoader**)(mgr + 0x20)));
 	((J2DScreen*)*(void**)(self + 0x8))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x14));
 
 	*(T80431_Res**)(self + 0x28) = new T80431_Res;
@@ -470,7 +468,7 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(f32*)(self + 0x8c) = *(f32*)(*(char**)(*(char**)(self + 0x28) + 4) + 0x2c) - *(f32*)(*(char**)(*(char**)(self + 0x28) + 4) + 0x24);
 
 	*(J2DScreen**)(self + 0xc) = new J2DScreen;
-	((J2DScreen*)*(void**)(self + 0xc))->setPriority((const char*)(base + 0x150), 0x01100000, *(JKRArchive**)(mgr + 0x20));
+	((J2DScreen*)*(void**)(self + 0xc))->setPriority("main_diving.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
 	*(T80431_Res**)(self + 0x3c) = new T80431_Res;
 	fn_80402F04(*(void**)(self + 0x3c), ((J2DScreen*)*(void**)(self + 0xc))->search(0x004E646174613030ULL));
 
@@ -487,8 +485,7 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(u32*)(self + 0x98) = 0;
 	self[0xac] = 0;
 	for (s32 i = 0; i < 6; i++) {
-		self[0xa6 + i] = *(u8*)((char*)((J2DScreen*)*(void**)(self + 0xc))->search(((u64*)lbl_8048F438)[i]) + 0xb2);
-
+		self[0xa6 + i] = *(u8*)((char*)((J2DScreen*)*(void**)(self + 0xc))->search(lbl_8048F438[i]) + 0xb2);
 	}
 	return this_;
 }
