@@ -166,10 +166,6 @@ extern const f32 lbl_8053E718;
 extern const f32 lbl_8053E71C;
 extern const f32 lbl_8053E720;
 
-static inline s32 ttatGetBodyId(char* t) { return *(s32*)(t + 0x268); }
-static inline s32 ttatCreateRock(char* t) {
-    return Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
-}
 static inline f32 ttatSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
