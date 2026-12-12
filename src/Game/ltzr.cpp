@@ -118,18 +118,18 @@ extern "C" void fn_8033FA00(char* p) {
 }
 
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
-    f32 cz;
-    f32 cy;
-    f32 cx;
-    f32 sz;
-    f32 sy;
-    f32 sx;
-    sx = sin(rot[0]);
-    sy = sin(rot[1]);
-    sz = sin(rot[2]);
-    cx = cos(rot[0]);
-    cy = cos(rot[1]);
-    cz = cos(rot[2]);
+    f32 sx = sin(rot[0]);
+    f32 sy = sin(rot[1]);
+    f32 sz = sin(rot[2]);
+    f32 cx = cos(rot[0]);
+    f32 cy = cos(rot[1]);
+    f32 cz = cos(rot[2]);
+    f32 s0 = scale[0];
+    f32 s1 = scale[1];
+    f32 s2 = scale[2];
+    f32 t0 = trans[0];
+    f32 t1 = trans[1];
+    f32 t2 = trans[2];
     f32 cysz = cy * sz;
     f32 cycz = cy * cz;
     f32 sxcy = sx * cy;
@@ -138,9 +138,6 @@ extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
     f32 cxcz = cx * cz;
     f32 sxsz = sx * sz;
     f32 sxcz = sx * cz;
-    f32 s0 = scale[0];
-    f32 s1 = scale[1];
-    f32 s2 = scale[2];
     m[0][0] = s0 * cycz;
     m[1][0] = s0 * cysz;
     m[2][0] = s0 * -sy;
@@ -150,9 +147,9 @@ extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans) {
     m[0][2] = s2 * (cxcz * sy + sxsz);
     m[1][2] = s2 * (cxsz * sy - sxcz);
     m[2][2] = s2 * (cx * cy);
-    m[0][3] = trans[0];
-    m[1][3] = trans[1];
-    m[2][3] = trans[2];
+    m[0][3] = t0;
+    m[1][3] = t1;
+    m[2][3] = t2;
 }
 
 extern "C" void fn_802399D8(s32, f32*, s32, u32);
@@ -396,6 +393,44 @@ extern "C" void fn_8022DC3C(s32);
 extern "C" void fn_8023DF68(s32, const JGeometry::TVec3<f32>&);
 extern const f32 lbl_80542290;
 extern const f32 lbl_80542294;
+static inline u8 ltzrTouches(char* p, s32 i) {
+    s32 room;
+    room = *(s32*)(p + 4);
+    s32 current = fn_8023DE58(i);
+    if (current != room) {
+        return 0;
+    }
+    for (s32 j = 0; j < 8; j++) {
+        f32 maxy;
+        f32 maxx;
+        f32 miny;
+        f32 minx;
+        JGeometry::TVec3<f32> pt;
+        fn_8022E088(i, j, (f32*)&pt);
+        pt.sub(*(JGeometry::TVec3<f32>*)(p + 0xc));
+        pt.z = lbl_80542268;
+        f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
+        s32 a = (s32)(ang * lbl_8054228C);
+        f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
+        pt.z = lbl_80542268;
+        pt.x = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
+        pt.y = len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        minx = *(f32*)(p + 0x60);
+        miny = *(f32*)(p + 0x64);
+        maxx = *(f32*)(p + 0x68);
+        maxy = *(f32*)(p + 0x6c);
+        u8 inside = 0;
+        if (pt.x >= minx && pt.y >= miny && pt.x < maxx && pt.y < maxy) {
+            inside = 1;
+        }
+        if (inside) {
+            fn_8022DF48(i);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static inline void ltzrCheckContacts(char* p, s32 i, JGeometry::TVec3<f32>& pt, u8& hit) {
             f32 vx;
             f32 vy;
