@@ -345,6 +345,7 @@ public:
 	/* 0x04 */ u8 m04[0xd8];
 };
 
+#pragma pool_data on
 SaveDataMgr lbl_8050EC80;
 Unk80510C6C lbl_80510C6C;
 
