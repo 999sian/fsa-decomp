@@ -327,7 +327,6 @@ extern "C" void fn_80112C9C(u8* this_) {
 #pragma opt_propagation reset
 extern "C" void fn_8010DF58(void* this_);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
-extern s32 lbl_80464704[];
 extern const char lbl_804647B0[];
 extern const f32 lbl_8053C644;
 extern "C" void fn_80112E68(u8* this_) {
