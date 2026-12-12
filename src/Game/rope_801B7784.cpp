@@ -202,7 +202,6 @@ extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
         break;
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_801B7D34(u8* this_) {
     fn_801D0ED0(this_);
     if (*(f32*)(this_ + 0x14) > 0.001f) {
