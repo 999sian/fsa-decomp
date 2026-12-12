@@ -1586,21 +1586,26 @@ static inline s32 ResourceSize802F(const u8* src) {
     }
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
-extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u32 dst, u32 size) {
+extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
     s32 len;
+    const u8* base;
     if (size == 0) {
-        s32 r = ResourceSize802F(src);
-        if (r < 0) {
-            len = 0x8000;
+        s32 r;
+        if (JKRDecomp::checkCompressed((u8*)src)) {
+            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
-            s32 full = r;
-            len = full;
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
         }
-    } else {
-        s32 given = size;
-        len = given;
-    }
-    LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + dst, src, a, len);
+        if (r < 0) len = 0x8000;
+        else len = r;
+    } else len = size;
+    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        base = *(u8**)(this_ + 0xf8);
+    } else base = src;
+    base += a;
+    CopySwapNibbles802F(dst, base, len);
 }
 
 extern f32 lbl_80541518;
@@ -2712,6 +2717,8 @@ extern "C" void fn_802FDDD4(u8* this_) {
 }
 #pragma dont_inline reset
 
+// Scale of a sprite that shrinks from `scale` to 1 as `ratio` goes to 1.
+static inline f32 SpriteFadeScale802F(f32 scale, f32 ratio) { return scale - (scale - 1.0f) * ratio; }
 #pragma opt_propagation off
 extern "C" void fn_802FEE68(Tu802F5040Tbl* base) {
     u8* p;
