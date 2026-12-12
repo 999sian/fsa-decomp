@@ -56,7 +56,6 @@ extern "C" void fn_802BF474(Actor* this_) {
     u32 k;
     s32 y;
     u8* self = (u8*)this_;
-    const u16* tbl = lbl_8046D470;
     u16 ret;
     u32 a;
     u8 offset;
@@ -71,47 +70,45 @@ extern "C" void fn_802BF474(Actor* this_) {
         case 0:
             fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x30);
             break;
-        case 1: {
- const u16* __restrict t;
- t = &tbl[0];
+        case 1:
             fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c),
-                        t[*(s32*)(self + 0x23c)]);
+                        sTileFlags[*(s32*)(self + 0x23c)]);
             break;
-        }
         case 2: {
             y = *(s32*)(self + 0x4);
-            k = 8; if (y < 8) k = 1;
+            k = 8;
+            if (y < 8) {
+                k = 1;
+            }
             ret = fn_802D7B34(fn_802D6A9C(), y + 1, *(s32*)(self + 0x254));
             y = *(s32*)(self + 0x24c);
             if (ret == 0) {
-                const u16* __restrict t = tbl+0x28/2;
-                a = t[*(s32*)(self + 0x240)];
+                a = sLowerTiles[*(s32*)(self + 0x240)];
                 if (a < 0xa0) {
                     fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), a - 0x26);
                 } else {
                     fn_802D7BE8(fn_802D6A9C(), *(s32*)(self + 0x4), *(s32*)(self + 0x254), a - 0xa6);
                 }
-                const u16* __restrict t28 = tbl+0x28/2;
-                offset = (u8)k;
-
-                s32 room = *(s32*)(self+4);
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), room + offset, y,
-                            t28[*(s32*)(self + 0x240)]);
-                if ((y & 0x100) != ((y - 0x10) & 0x100)) { y -= 0x110; } else { y -= 0x10; }
-                const u16* __restrict tc = tbl+0xc/2;
-                room = *(s32*)(self+4);
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), room + offset, y,
-                            tc[*(s32*)(self + 0x240)]);
+                offset = k;
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + offset, y,
+                            sLowerTiles[*(s32*)(self + 0x240)]);
+                if ((y & 0x100) != ((y - 0x10) & 0x100)) {
+                    y -= 0x110;
+                } else {
+                    y -= 0x10;
+                }
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + offset, y,
+                            sUpperTiles[*(s32*)(self + 0x240)]);
             } else {
-                const u16* __restrict t44 = tbl+0x44/2;
-                s32 room = *(s32*)(self+4);
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), room + (u8)k, y,
-                            t44[ret * 2 + 1]);
-                if ((y & 0x100) != ((y - 0x10) & 0x100)) {y-=0x110;} else {y-=0x10;}
-                const u16* __restrict t44b = tbl+0x44/2;
-                room = *(s32*)(self+4);
-                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self+4) + (u8)k, y,
-                            t44b[ret * 2]);
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)k, y,
+                            sTilePairs[ret][1]);
+                if ((y & 0x100) != ((y - 0x10) & 0x100)) {
+                    y -= 0x110;
+                } else {
+                    y -= 0x10;
+                }
+                fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4) + (u8)k, y,
+                            sTilePairs[ret][0]);
             }
             fn_802F9974(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(self + 0x4), *(s32*)(self + 0x24c), 0x17);
             break;
