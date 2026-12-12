@@ -17,13 +17,13 @@ extern "C" void* fn_804030C4(u32 tag, char* name);
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 
 static inline u32 calcCardChecksum(const void* data) {
-    u16 inv = 0;
+    u32 inv = 0;
     u32 sum = 0;
     const u16* p = (const u16*)data;
     for (s32 i = 0xffe; i > 0; i--) {
         u16 value = *p++;
         sum += value;
-        inv += ~value;
+        inv = (inv + ~value) & 0xffff;
     }
     return (sum << 16) | inv;
 }
@@ -343,32 +343,24 @@ extern "C" s32 fn_803BAEF4(CARDFileInfo* fileInfo, void* dst, s32 unused, s32 si
     return 0;
 }
 #pragma opt_loop_invariants reset
-extern "C" s32 fn_803BBF08(CARDFileInfo* info, void* data, s32 unused, s32 len) {
-    CARDFileInfo* fileInfo = info;
-    void* src = data;
-    s32 size = len;
+#pragma optimization_level 4
+#pragma opt_lifetimes off
+extern "C" s32 fn_803BBF08(CARDFileInfo* fileInfo, void* src, s32 unused, s32 size) {
     OSCalendarTime cal;
     CARDStat stat;
     CARDStat tailStat;
-    s32 result;
-    u16* buf0;
-    u16* buf1;
-    u32 chk0;
-    u32 chk1;
-    const u8* res0;
-    const u8* res1;
-    bool bVar3;
+    bool valid;
 
     snprintf((char*)saveBanner + 0x1c00, 0x20, "Four Swords Adventures");
     OSTicksToCalendarTime(OSGetTime(), &cal);
     snprintf((char*)saveBanner + 0x1c20, 0x20, "%d/%d Save Data", cal.mon + 1, cal.mday);
-    res0 = (u8*)fn_804030C4(0x54494D47, "kk_diskbanner_01.bti");
-    res1 = (u8*)fn_804030C4(0x54494D47, "kk_ipl_icon_01.bti");
+    u8* res0 = (u8*)fn_804030C4(0x54494D47, "kk_diskbanner_01.bti");
+    u8* res1 = (u8*)fn_804030C4(0x54494D47, "kk_ipl_icon_01.bti");
     memcpy(saveBanner, res0 + *(const s32*)(res0 + 0x1c), *(const u16*)(res0 + 0xa) * 2 + 0xc00);
     memcpy(saveBanner + 0xe00, res1 + *(const s32*)(res1 + 0x1c), *(const u16*)(res1 + 0xa) * 2 + 0x400);
-    result = CARDWrite(fileInfo, saveBanner, 0x2000, 0);
-    if (result != 0) {
-        return result;
+    s32 bannerResult = CARDWrite(fileInfo, saveBanner, 0x2000, 0);
+    if (bannerResult != 0) {
+        return bannerResult;
     }
     CARDGetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &stat);
     if (!(stat.iconAddr == 0 && stat.commentAddr == 0x1c00 && (stat.bannerFormat & 3) == 1 &&
@@ -381,87 +373,77 @@ extern "C" s32 fn_803BBF08(CARDFileInfo* info, void* data, s32 unused, s32 len) 
         (stat.iconSpeed >> 6 & 3) == 0 && (stat.iconSpeed >> 8 & 3) == 0 &&
         (stat.iconSpeed >> 10 & 3) == 0 && (stat.iconSpeed >> 12 & 3) == 0 &&
         (stat.iconSpeed >> 14 & 3) == 0)) {
-        bVar3 = false;
+        valid = false;
     } else {
-        bVar3 = true;
+        valid = true;
     }
-    if (!bVar3) {
+    if (!valid) {
         memset(saveBlock0, 0, 0x2000);
-        result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
-        if (result != 0) {
-            return result;
+        s32 clear0 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
+        if (clear0 != 0) {
+            return clear0;
         }
-        result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x4000);
-        if (result != 0) {
-            return result;
+        s32 clear1 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x4000);
+        if (clear1 != 0) {
+            return clear1;
         }
         memset(saveData0, 0, 0x1d4c);
         memset(saveData1, 0, 0x1d4c);
     }
-    buf0 = (u16*)saveBlock0;
-    buf1 = (u16*)saveBlock1;
-    *(u16*)buf0 = 0;
-    *(u16*)buf1 = 0;
+    u16* buf0 = (u16*)saveBlock0;
+    u16* buf1 = (u16*)saveBlock1;
+    *buf0 = 0;
+    *buf1 = 0;
     memcpy((u8*)buf0 + 0xa, src, size);
     memcpy((u8*)buf1 + 0xa, src, size);
     memcpy((u8*)buf0 + 0x262, saveData0, 0x1d4c);
     memcpy((u8*)buf1 + 0x262, saveData1, 0x1d4c);
-    u8 v0 = lbl_80529DEC[0x245];
-    u8 v1 = lbl_80529DEC[0x244];
-    u8 v2 = lbl_80529DEC[0x246];
-    ((u8*)buf0)[2] = ((u8*)buf1)[2] = v0;
-    ((u8*)buf0)[3] = ((u8*)buf1)[3] = v1;
-    ((u8*)buf0)[4] = ((u8*)buf1)[4] = v2;
-    chk0 = calcCardChecksum((u8*)buf0);
+    ((u8*)buf0)[2] = ((u8*)buf1)[2] = lbl_80529DEC[0x245];
+    ((u8*)buf0)[3] = ((u8*)buf1)[3] = lbl_80529DEC[0x244];
+    ((u8*)buf0)[4] = ((u8*)buf1)[4] = lbl_80529DEC[0x246];
+    u32 chk0 = calcCardChecksum(buf0);
     *(u32*)((u8*)buf0 + 0x1ffc) = chk0;
-    chk1 = calcCardChecksum((u8*)buf1);
+    u32 chk1 = calcCardChecksum(buf1);
     *(u32*)((u8*)buf1 + 0x1ffc) = chk1;
-    result = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
-    if (result != 0) {
-        return result;
+    s32 write0 = CARDWrite(fileInfo, saveBlock0, 0x2000, 0x2000);
+    if (write0 != 0) {
+        return write0;
     }
-    result = CARDRead(fileInfo, saveBlock0, 0x2000, 0x2000);
-    if (result != 0) {
-        return result;
+    s32 read0 = CARDRead(fileInfo, saveBlock0, 0x2000, 0x2000);
+    if (read0 != 0) {
+        return read0;
     }
     if (chk0 != calcCardChecksum(saveBlock0)) {
-        return result;
+        return read0;
     }
-    result = CARDWrite(fileInfo, saveBlock1, 0x2000, 0x4000);
-    if (result != 0) {
-        return result;
+    s32 write1 = CARDWrite(fileInfo, saveBlock1, 0x2000, 0x4000);
+    if (write1 != 0) {
+        return write1;
     }
-    result = CARDRead(fileInfo, saveBlock1, 0x2000, 0x4000);
-    if (result != 0) {
-        return result;
+    s32 read1 = CARDRead(fileInfo, saveBlock1, 0x2000, 0x4000);
+    if (read1 != 0) {
+        return read1;
     }
     if (chk1 != calcCardChecksum(saveBlock1)) {
-        return result;
+        return read1;
     }
     CARDGetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
     CARDSetIconFormat(&tailStat, 0, 1);
     CARDSetIconSpeed(&tailStat, 0, 3);
     CARDSetBannerFormat(&tailStat, 1);
-    CARDSetIconFormat(&tailStat, 1, 0);
-    CARDSetIconSpeed(&tailStat, 1, 0);
-    CARDSetIconFormat(&tailStat, 2, 0);
-    CARDSetIconSpeed(&tailStat, 2, 0);
-    CARDSetIconFormat(&tailStat, 3, 0);
-    CARDSetIconSpeed(&tailStat, 3, 0);
-    CARDSetIconFormat(&tailStat, 4, 0);
-    CARDSetIconSpeed(&tailStat, 4, 0);
-    CARDSetIconFormat(&tailStat, 5, 0);
-    CARDSetIconSpeed(&tailStat, 5, 0);
-    CARDSetIconFormat(&tailStat, 6, 0);
-    CARDSetIconSpeed(&tailStat, 6, 0);
+    for (int i = 1; i < 7; i++) {
+        CARDSetIconFormat(&tailStat, i, 0);
+        CARDSetIconSpeed(&tailStat, i, 0);
+    }
     tailStat.iconAddr = 0;
     tailStat.commentAddr = 0x1c00;
-    CARDSetIconAnim(&tailStat,0);
-    tailStat.iconFormat &= 0xfff;
-    tailStat.iconSpeed &= 0xfff;
+    CARDSetIconAnim(&tailStat, 0);
+    CARDSetIconFormat(&tailStat, 7, 0);
+    CARDSetIconSpeed(&tailStat, 7, 0);
     CARDSetStatus(lbl_8051C1A0[0x1ff4], fileInfo->fileNo, &tailStat);
-    return result;
+    return read1;
 }
+#pragma opt_lifetimes reset
 #pragma optimization_level reset
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
