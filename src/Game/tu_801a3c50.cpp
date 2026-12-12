@@ -165,14 +165,14 @@ struct SayaRandom {
         out.s = (seed >> 9) | 0x3f800000;
         return out.f - 1.0f;
     }
-    f32 get_range(f32 base, f32 width) {
+    f32 get_sfloat(f32 width) {
         union { f32 f; u32 s; } out;
+        f32 one = 1.0f;
         seed = seed * 0x19660d + 0x3c6ef35f;
         out.s = (seed >> 9) | 0x3f800000;
         f32 r = out.f;
-        f32 one = 1.0f;
         r -= one;
-        return base + (one - width * r);
+        return one - width * r;
     }
     f32 get_sfloat_1() {
         return 1.0f - 2.0f * get_ufloat_1();
