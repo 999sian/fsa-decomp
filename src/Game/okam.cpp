@@ -197,40 +197,6 @@ struct OkamBox {
     u32 w[4];
 };
 
-// Hit box of half size w x h around the sprite's offset.
-static inline void okamSetBox(char* this_, f32 w, f32 h) {
-    f32 x = *(f32*)(this_ + 0x26c);
-    f32 y = *(f32*)(this_ + 0x270);
-    ((JGeometry::TBox2<f32>*)(this_ + 0x60))->set(-w + x, -h + y, w + x, h + y);
-}
-static inline void okamSetBoxA(char* this_, f32 w, f32 h) {
-    f32 x = *(f32*)(this_ + 0x26c);
-    f32 y = *(f32*)(this_ + 0x270);
-    f32 r = w + x;
-    f32 b = h + y;
-    f32 l = -w + x;
-    f32 t = -h + y;
-    *(f32*)(this_ + 0x60) = l;
-    *(f32*)(this_ + 0x64) = t;
-    *(f32*)(this_ + 0x68) = r;
-    *(f32*)(this_ + 0x6c) = b;
-}
-static inline void okamSetBoxB(char* this_, f32 w, f32 h) {
-    JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)(this_ + 0x60);
-    f32 x = *(f32*)(this_ + 0x26c);
-    f32 y = *(f32*)(this_ + 0x270);
-    box->f.set(w + x, h + y);
-    box->i.set(-w + x, -h + y);
-}
-static inline void okamSetBoxC(char* this_, f32 w, f32 h) {
-    JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)(this_ + 0x60);
-    JGeometry::TVec2<f32>* pos = (JGeometry::TVec2<f32>*)(this_ + 0x26c);
-    JGeometry::TVec2<f32> f(w, h);
-    JGeometry::TVec2<f32> i(-w, -h);
-    f.add(*pos);
-    i.add(*pos);
-    box->set(i, f);
-}
 static inline void okamSetBoxD(char* this_, f32 l, f32 t, f32 r, f32 b) {
     *(f32*)(this_ + 0x60) = l;
     *(f32*)(this_ + 0x64) = t;
