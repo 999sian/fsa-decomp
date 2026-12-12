@@ -83,15 +83,15 @@ extern "C" void fn_801A0754(void* this_) {
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
-    m[0][0] = 1.0f;
+    m[0][0] = 1.2f;
     m[0][1] = 0.0f;
     m[0][2] = 0.0f;
     m[1][0] = 0.0f;
-    m[1][1] = 1.0f;
+    m[1][1] = 1.2f;
     m[1][2] = 0.0f;
     m[2][0] = 0.0f;
     m[2][1] = 0.0f;
-    m[2][2] = 1.0f;
+    m[2][2] = 1.2f;
 
     if (*(s32*)((char*)this_ + 0x274) == 2) {
         m[0][0] = 2.0f;
@@ -103,10 +103,15 @@ extern "C" void fn_801A0754(void* this_) {
         m[2][0] = 0.0f;
         m[2][1] = 0.0f;
         m[2][2] = 2.0f;
+    } else {
+        return;
+    }
+    {
+        f32 one = 1.0f;
         rec.w18 = m;
         rec.w30 = 0x11;
         ((u8*)&rec)[0x13] = (u8)(s32)*(f32*)((char*)this_ + 0x340);
-        fn_801F06F0(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, 1.0f, 1.0f);
+        fn_801F06F0(this_, lbl_804684E8, *(s32*)((char*)this_ + 0x264) + 0x2ba, &rec, 0, one, one);
     }
 }
 
@@ -146,14 +151,15 @@ extern "C" void fn_801A0910(void* this_) {
     *(f32*)((char*)this_ + 0x10) = saved;
 
     if (*(s32*)((char*)this_ + 0x2c4) >= 0) {
-        s32 t;
-        s32 q;
         *(s16*)((char*)lbl_8053AF28 + 0x10) = (u8)*(s32*)((char*)this_ + 0x26c);
         *(u8*)((char*)lbl_8053AF28 + 0x14) |= 1;
-        t = *(s32*)((char*)this_ + 0x2c4);
-        q = t / 60;
-        *(u8*)((char*)lbl_8053AF28 + 0x12) = t / 60;
-        *(u8*)((char*)lbl_8053AF28 + 0x13) = (s32)(lbl_8053E508 * (f32)(t - q * 60) / lbl_8053E50C);
+        s32 t = *(s32*)((char*)this_ + 0x2c4);
+        f32 f = t % 60;
+        f = 100.0f * f;
+        u8 sec = f / 60.0f;
+        u8 min = t / 60;
+        *(u8*)((char*)lbl_8053AF28 + 0x12) = min;
+        *(u8*)((char*)lbl_8053AF28 + 0x13) = sec;
         *(u8*)((char*)lbl_8053AF28 + 0x14) |= 2;
     }
 }
@@ -732,6 +738,8 @@ extern "C" void fn_801A17B8(void* this_) {
     Tenn* p = (Tenn*)this_;
     s32 i;
     s32 j;
+    s32 rupy;
+    s32 id;
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)&TENN(0xc);
     Vec pos2;
 
@@ -1058,7 +1066,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 TENN(0x258) = 1;
                 fn_801F0E34(p, 0x3004d, 0);
                 TENN(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN(0x4), &pos2, 2, -1, -1);
-                s32 id = TENN(0x320);
+                id = TENN(0x320);
                 if (id >= 0) {
                     Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
                     if (o != 0) {
@@ -1070,7 +1078,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 for (s32 n = 0; n < 4; n++) {
                     if (p->ids[n] >= 0) {
                         TENN(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN(0x4), &pos2, 2, -1, -1);
-                        s32 id = TENN(0x320);
+                        id = TENN(0x320);
                         if (id >= 0) {
                             Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
                             if (o != 0) {
@@ -1115,10 +1123,10 @@ extern "C" void fn_801A17B8(void* this_) {
             i = 9999;
         }
         while (i > 0 && j < 200) {
-            s32 kind = (s32)(lbl_8053E590 * tennRandom());
-            if (i >= lbl_804A2BD0[kind]) {
-                i -= lbl_804A2BD0[kind];
-                s32 rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN(0x4), &TENN(0xc), kind | 0x220000);
+            id = (s32)(lbl_8053E590 * tennRandom());
+            if (i >= lbl_804A2BD0[id]) {
+                i -= lbl_804A2BD0[id];
+                rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
                 if (rupy >= 0) {
                     char* o = (char*)fn_801F666C(fn_801F856C(), rupy);
                     if (o != 0) {
