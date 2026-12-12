@@ -146,6 +146,36 @@ public:
     void fn_80416038();
     void fn_804170B0();
 
+    // Sets the alpha of the n panes in tags to their own alpha (the bytes at alphas) scaled by rate (0 to 1).
+    void fadePanes(const u64* tags, s32 n, s32 alphas, f32 rate) {
+        if (rate < 0.0f) {
+            rate = 0.0f;
+        } else if (rate > 1.0f) {
+            rate = 1.0f;
+        }
+        for (int i = 0; i < n; i++) {
+            T80416BD0_Child* pane = f24->slot15(tags[i]);
+            f32 alpha = ((u8*)this)[alphas + i];
+            pane->slot9((s32)(alpha * rate));
+        }
+    }
+
+    // The same for a stage's button, whose row of names can have empty entries.
+    void fadeStage(s32 stage, f32 rate) {
+        if (rate < 0.0f) {
+            rate = 0.0f;
+        } else if (rate > 1.0f) {
+            rate = 1.0f;
+        }
+        for (int i = 0; i < 0xa; i++) {
+            if (sButtonTags[stage][i] != 0) {
+                T80416BD0_Child* pane = f24->slot15(sButtonTags[stage][i]);
+                f32 alpha = alphaGrid[i];
+                pane->slot9((s32)(alpha * rate));
+            }
+        }
+    }
+
     u8 pad0[0x24];
     T80416BD0_Child* f24;
     void* f28[3];
