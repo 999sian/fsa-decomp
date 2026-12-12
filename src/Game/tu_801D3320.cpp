@@ -16,7 +16,7 @@ extern "C" u8 fn_801CCBD0(const void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(const void* pos, s32 room);
 extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 room);
 extern "C" u8 fn_801CAEF4(char* this_, void* p, s32 room);
-extern "C" s32 fn_801C976C(char* this_);
+extern "C" u8 fn_801C976C(char* this_);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_8053F080;
