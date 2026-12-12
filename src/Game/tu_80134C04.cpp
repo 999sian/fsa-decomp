@@ -16,7 +16,7 @@ extern "C" void* fn_803A59E0(void* p);
 extern "C" void* fn_803DFF40(void* p);
 extern "C" void* fn_803D0264(void* p);
 extern "C" void* __ct__13Menu_803A8884Fv(void* p);
-extern "C" void* fn_8039027C(void* p);
+extern "C" void* __ct__13Menu_8039027CFv(void* p);
 extern "C" void fn_8013BE04(void*);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_80139958(void);
@@ -278,7 +278,7 @@ extern "C" void fn_80135020(char* this_, s32 which) {
             u8 group = (*(JKRHeap**)(this_ + 0x98))->changeGroupID(1);
             void* p = operator new(0x10, *(JKRHeap**)(this_ + 0x98), 0);
             if (p != 0) {
-                p = fn_8039027C(p);
+                p = __ct__13Menu_8039027CFv(p);
             }
             *(void**)(this_ + 0x30) = p;
             (*(JKRHeap**)(this_ + 0x98))->changeGroupID(group);
