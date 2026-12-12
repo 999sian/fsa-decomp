@@ -174,31 +174,6 @@ static inline s32 getFileIcon(u32 slot, const u8* base = lbl_804765D0) {
     return ((const s32*)(base + 0x730))[7];
 }
 
-// The file select screen's constant tables (lbl_804765D0).
-struct FileSelTables {
-    u64 level[3];               // 0x0
-    u64 fire[3];                // 0x18
-    u64 date[3];                // 0x30
-    u8 pad48[0x730 - 0x48];
-    s32 icon[8];                // 0x730
-    u8 pad750[0x868 - 0x750];
-    char dateFormat[1];         // 0x868
-};
-
-static inline s32 getFileIconFrom(u32 slot, const u8* base, const s32* icons) {
-    u32 k = 0;
-    s32 j;
-    for (j = 0; j < 8; j++) {
-        if (fn_803B8CAC(slot, j)) {
-            k++;
-        } else {
-            const s32* t = (const s32*)(base + 0x730);
-            return t[k];
-        }
-    }
-    return icons[7];
-}
-
 static inline void startObj(char* this_, s32 off) {
     f32 d = *(f32*)(*(char**)(this_ + 0x3c) + 0xc) - *(f32*)(*(char**)(this_ + 0x38) + 0xc);
     fn_80402E08(*(void**)(this_ + off), lbl_80543458, d);
