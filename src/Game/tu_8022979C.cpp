@@ -88,7 +88,6 @@ extern "C" Actor* fn_8022979C(Actor* p, s16 n) {
     return p;
 }
 
-#pragma opt_propagation off
 extern "C" void fn_802297FC(Actor* this_) {
     u8* p = (u8*)this_;
     void* pos;
