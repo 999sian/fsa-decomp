@@ -3563,7 +3563,7 @@ extern "C" void fn_803C8B80(u8* p) {
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
     }
 }
-#pragma opt_lifetimes reset
+#pragma opt_lifetimes on
 extern "C" void fn_803C92B8(char* p) {
     if (*(s32*)(p + 0xb0) > 0) {
         *(s32*)(p + 0xb0) = *(s32*)(p + 0xb0) - 1;
