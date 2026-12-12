@@ -3205,7 +3205,7 @@ extern "C" void* __ct__13Menu_803EE254Fv(u8* self) {
         u8 data[0x60];
         MenuWindow803EE(s8 player, void* b, s32 c, s32 d) { fn_8045B46C(this, player, b, c, d); }
     };
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     *(void**)self = lbl_804B0B00;
     *(s32*)(self + 0x1b4) = 0;
     *(s32*)(self + 0x1bc) = *(u8*)(lbl_80529DEC + 0x23c);
