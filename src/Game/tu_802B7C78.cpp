@@ -66,6 +66,10 @@ struct ChaseParams {
     /* 0x268 */ f32 mMaxSpeed[2];
 };
 
+static inline char* fieldAt(char* base, s32 offset) {
+    return base + offset;
+}
+
 static inline JGeometry::TVec2f& subtractVec(JGeometry::TVec2f& value, const JGeometry::TVec2f& pos) {
     value.x -= pos.x;
     value.y -= pos.y;
@@ -90,6 +94,7 @@ extern "C" void fn_802B7CD8(void* this_) {
 #pragma opt_common_subs on
 
 #pragma opt_dead_code off
+#pragma opt_propagation off
 extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
     JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_+0x298));
     s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
@@ -110,7 +115,9 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
         *(f32*)(this_+0x258)=*(f32*)(this_+0x288) * *(f32*)(indexed+0x268);
         fn_801F71A4(this_+0x3c,*(f32*)(this_+0x254),0.3f,*(f32*)(indexed+0x260));
         fn_801F71A4(this_+0x40,*(f32*)(this_+0x258),0.3f,*(f32*)(indexed+0x260));
-        fn_801F71A4(this_+(idx+0x260),lbl_80540ACC,lbl_80540AD0,lbl_80540AD0);
+        s32 accel=idx;
+        accel+=0x260;
+        fn_801F71A4(this_+accel,lbl_80540ACC,lbl_80540AD0,lbl_80540AD0);
         *(JGeometry::TVec3f*)(this_+0xc)+=*(JGeometry::TVec3f*)(this_+0x3c);
         s32 flags=0x12;
         s32 kind=*(s32*)(this_+0x114);
@@ -148,6 +155,7 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
         *(s32*)(this_+0x250)=0;
     }
 }
+#pragma opt_propagation on
 #pragma opt_dead_code reset
 extern "C" void fn_802B8078(char* this_) {
     s32 oldRoom;
