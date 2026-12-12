@@ -159,7 +159,7 @@ extern "C" void fn_8019E480(u8* p) {
     mtx[0][3] = zero;
     mtx[1][3] = zero;
     mtx[2][3] = zero;
-    s32 id = 0;
+    s32 base = 0;
     f32 angle = *(f32*)(p + 0x294) / lbl_8053E468;
     f32 scale = *(f32*)(p + 0x290);
     sykyRotMtx(mtx, zero, angle, zero, scale);
@@ -167,23 +167,22 @@ extern "C" void fn_8019E480(u8* p) {
     switch (*(s32*)(p + 0x268)) {
     case 4:
         rec.w30 = 0x11;
-        id = 0xd;
+        base = 0xd;
         break;
     case 2:
-        id = 9;
+        base = 9;
         break;
     case 1:
-        id = 0x1d;
+        base = 0x1d;
         break;
     case 3:
         break;
     }
     ((u8*)&rec.w10)[3] = (u8)*(f32*)(p + 0x298);
-    id += *(s32*)(p + 0x264);
+    s32 id = base + *(s32*)(p + 0x264);
     if (*(s32*)(p + 4) < 8) {
-        SykyObjVT* obj = *(SykyObjVT**)((u8*)lbl_8053AAF8 + 0xa4);
-        s32 kind = obj->v6(0x534F4220, lbl_80468480);
-        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(p + 0xc), kind, id, lbl_8053E460, lbl_8053E460, &rec);
+        s32 res = (*(SykyResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->get('SOB ', lbl_80468480);
+        fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), (Vec*)(p + 0xc), res, id, lbl_8053E460, lbl_8053E460, &rec);
     }
 }
 
