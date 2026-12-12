@@ -2176,46 +2176,23 @@ static inline void setRoomFlag3548(s32 y, s32 x, s32 index, u32 value) {
 static inline void setRoomFlag6768(s32 y, s32 x, s32 index, u32 value) {
     roomArrays()->flags6768[y][x][index] = value;
 }
-#pragma opt_common_subs off
+static inline void setRoomValue9968(s32 y, s32 x, s32 index, u8 value) {
+    roomArrays()->values9968[y][x][index] = value;
+}
+#pragma opt_common_subs reset
 extern "C" void fn_802D9CD8(char* p) {
+    s32 i;
+    s32 j;
+    s32 k;
     fn_802D3D48(p);
-    for (s32 i = 0; i < 10; i++) {
-        for (s32 j = 0; j < 10; j++) {
-            for (s32 k = 0; k < 32; k += 4) {
-                RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags3548[i][j][k] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags6768[i][j][k] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags3548[i][j][k + 1] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags6768[i][j][k + 1] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags3548[i][j][k + 2] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags6768[i][j][k + 2] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags3548[i][j][k + 3] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->flags6768[i][j][k + 3] = 0;
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
             }
-            for (s32 k = 0; k < 256; k += 8) {
-                RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 1] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 2] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 3] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 4] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 5] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 6] = 0;
-                base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-                base->values9968[i][j][k + 7] = 0;
+            for (k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
             }
         }
     }
@@ -2223,19 +2200,18 @@ extern "C" void fn_802D9CD8(char* p) {
     fn_801F7B18();
     fn_8016A3AC();
     fn_8016A330();
-    fn_80158B3C(*(void**)(*(char**)(lbl_8053AB10) + 0x2c));
+    fn_80158B3C(*(void**)(lbl_8053AB10 + 0x2c));
     fn_802D92F0(p);
     fn_802D8D50(p, 0);
     fn_802D8328(p, 1, 0);
-    Vec v = {*(f32*)(p + 0xcc), *(f32*)(p + 0xd0), lbl_8054111C};
     char* a = *(char**)(lbl_8053AB10 + 0x24);
     *(f32*)(a + 0x154) = *(f32*)(p + 0xcc);
     *(f32*)(a + 0x158) = *(f32*)(p + 0xd0);
     *(f32*)(a + 0x15c) = *(f32*)(p + 0xd4);
     *(f32*)(a + 0x160) = *(f32*)(p + 0xd8);
-    *(Vec*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = v;
+    JGeometry::TVec3<f32> v(*(f32*)(p + 0xcc), *(f32*)(p + 0xd0), 0.0f);
+    *(JGeometry::TVec3<f32>*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368) = v;
 }
-#pragma opt_common_subs reset
 extern "C" void fn_802D9FBC(char* p) {
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1)
         *(s32*)(p + 0xC4) = 0x8CA0;
