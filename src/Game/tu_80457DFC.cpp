@@ -211,11 +211,6 @@ static inline f32 getPlayerAudioPan(const u8* self, s8 channel) {
     return pan;
 }
 
-static inline f32 getAudioPan(const u8* self, const s8 mode) {
-    if(mode<0)return 0.5f;
-    return getPlayerAudioPan(self,mode);
-}
-
 static inline void stopAudioGroup(JAUSoundObject* obj) {
     obj->stopSound(JAISoundID(19), 0);
     obj->stopSound(JAISoundID(20), 0);
