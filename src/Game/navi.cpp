@@ -96,6 +96,25 @@ static inline void navi_setColor(s32 i, s32 c) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
+static inline void navi_startEffects(char* p) {
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            for (s32 j = 0; j < 4; j++) {
+                fn_8013CC50(navi_room(p), &v, lbl_8046A78C[i][j], 0, 0, 0, 0, 1, 1.0f);
+            }
+            fn_80230FD0(i, 0x20063);
+        }
+    }
+}
+static inline void navi_showColors(char* p) {
+    for (s32 i = 0; i < 4; i++) {
+        if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
+            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
+        }
+    }
+}
 extern char* lbl_8053AB10;
 extern "C" void fn_801D01A0(void* self, f32 speed, void* dir, void* out);
 extern int __float_max[];
@@ -533,10 +552,11 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
         fn_801F3604(p);
         if (*(u32*)(p + 0x230) & 0x2000) {
             for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && navi_eq(fn_8023DE58(i), *(s32*)(p + 4))) {
+                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
                     v1 = NaviVec(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
                     for (j = 0; j < 4; j++) {
-                        fn_8013CC50(*(s32*)(p + 4), &v1, lbl_8046A78C[i][j], 0, 0, 0, 0, 1, 1.0f);
+                        u16 id = lbl_8046A78C[i][j];
+                        fn_8013CC50(*(s32*)(p + 4), &v1, id, 0, 0, 0, 0, 1, 1.0f);
                     }
                     fn_80230FD0(i, 0x20063);
                 }
@@ -546,7 +566,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
     case 2:
         if (*(u32*)(p + 0x230) & 0x2000) {
             for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && navi_eq(fn_8023DE58(i), *(s32*)(p + 4))) {
+                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
                     v2 = NaviVec(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
                     fn_80230498(i, &v2, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
                 }
@@ -621,7 +641,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
     case 6:
         if (*(u32*)(p + 0x230) & 0x2000) {
             for (i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && navi_eq(fn_8023DE58(i), *(s32*)(p + 4))) {
+                if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
                     if (*(u32*)(p + 0x230) & 0x4000) {
                         c = 3;
                     } else if (fn_8022F514(i)) {
