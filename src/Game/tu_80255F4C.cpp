@@ -242,13 +242,7 @@ static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y, bool centered = 
 }
 
 #pragma opt_common_subs off
-static inline u8 textureHitAt(const ResTIMG* image, const JGeometry::TVec3<f32>& pos) {
-    u32 halfY = (u32)*(volatile u16*)&image->mSizeY >> 1;
-    u32 halfX = (u32)*(volatile u16*)&image->mSizeX >> 1;
-    s32 y = (s32)pos.y + halfY;
-    s32 x = (s32)pos.x + halfX;
-    return textureHit(image, x, y, false);
-}
+#pragma opt_propagation off
 static inline f32 lengthXY(const JGeometry::TVec3<f32>& v) {
     f32 xx = v.x * v.x;
     f32 yy = v.y * v.y;
