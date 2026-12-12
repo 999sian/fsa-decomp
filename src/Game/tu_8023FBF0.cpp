@@ -779,7 +779,26 @@ inline s32 linkRankN(const char* p) {
     if (linked < 0) return 0;
     return countLinkedBefore(linked, S32(p, 4)) + 1;
 }
-inline BOOL isOutOfOrder(s32 rank, s32 order) { return order != rank; }
+inline BOOL linkRankRef(const char* p, s32& linked, s32& n) {
+    s32 r;
+    s32 c;
+    s32 i;
+    s32 v = linkOrder(p);
+    linked = S32(p, 0xd60);
+    if (linked < 0) {
+        r = 0;
+    } else {
+        c = 0;
+        n = S32(p, 0x4);
+        for (i = 0; i < n; i++) {
+            if (linked == fn_8022F3DC(i)) {
+                c++;
+            }
+        }
+        r = c + 1;
+    }
+    return v != r;
+}
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
