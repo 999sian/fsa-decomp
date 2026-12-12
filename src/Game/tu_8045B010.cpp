@@ -110,9 +110,25 @@ extern f32 lbl_80491680[];
 #include "JSystem/JAudio/JAUSoundObject.h"
 #include "JSystem/JAudio/Interface/JAISeMgr.h"
 static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, f32 half, f32 width) {
+    f32 epsilon = ((f32*)&__float_epsilon)[0];
     f32 value = random->get_ufloat_1();
     value = width * value;
-    return 1.0f + (value - half * (1.0f - ((f32*)&__float_epsilon)[0]));
+    return 1.0f + (value - half * (1.0f - epsilon));
+}
+static inline void stopPlayingWave(u8* p, u8 group) {
+    JAISoundID sid;
+    if (group == 1) {
+        for (s32 i = 0; i < *(s32*)(p + 4); i++) {
+            JAISound* snd = (*(JAISound***)p)[i];
+            if (snd != NULL) {
+                sid = snd->getID();
+                if (sid.mId.mBytes.mGroupId == 1 && sid != 0x10009 && sid != 0x1000d) {
+                    stop__8JAISoundFUl(snd, 0);
+                    break;
+                }
+            }
+        }
+    }
 }
 #pragma push
 #pragma opt_lifetimes off
