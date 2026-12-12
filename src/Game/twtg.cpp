@@ -1147,9 +1147,9 @@ struct TwtgOrd { u8 pad[0x244]; s32 order[4]; };
 
 // Number of active players whose score beats player id's.
 static inline s32 twtgCountAhead(s32 id) {
-    s32 rank = 0;
     s32 score = fn_80236228(id);
-    for (s32 i = rank; i < 4; i++) {
+    s32 rank = 0;
+    for (s32 i = 0; i < 4; i++) {
         if (i != id && (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) && score < fn_80236228(i)) {
             rank++;
         }
@@ -1157,10 +1157,34 @@ static inline s32 twtgCountAhead(s32 id) {
     return rank;
 }
 
-#pragma optimization_level 3
+// Sorts the player order by score, highest first.
+static inline void twtgSortOrder(s32* order, s32 n) {
+    for (s32 k = n - 1; k > 0; k--) {
+        for (s32 j = 0; j < k; j++) {
+            s32 next = fn_80236228(order[j + 1]);
+            if (fn_80236228(order[j]) < next) {
+                s32 t = order[j];
+                order[j] = order[j + 1];
+                order[j + 1] = t;
+            }
+        }
+    }
+}
+
+// Adds n to the saved counter, which stops at 99.
+static inline void twtgAddCount(s32 n) {
+    for (s32 i = 0; i < n; i++) {
+        lbl_80529DEC[0x24f] = lbl_80529DEC[0x24f] < 99 ? lbl_80529DEC[0x24f] + 1 : 99;
+    }
+}
+
+#pragma optimization_level 4
 extern "C" void fn_80315864(TwtgOrd* actor) {
     char* p = (char*)actor;
     TwtgBox b;
+    s32 msg;
+    s32 i;
+    s32 k;
     b.min.x = *(f32*)(p + 0x258);
     b.min.y = *(f32*)(p + 0x25c);
     b.max.x = *(f32*)(p + 0x260);
@@ -1174,18 +1198,14 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         switch (*(s32*)(p + 0x238)) {
         case 0:
             if (twtgAsk(p, 0x486)) {
-                s32 j;
-                s32 k;
                 for (k = fn_80138A30(lbl_8053AAF8) - 1; k > 0; k--) {
-                    TwtgOrd* o = actor;
-                    for (j = 0; j < k; j++) {
-                        s32 nv = fn_80236228(o->order[1]);
-                        if (fn_80236228(o->order[0]) < nv) {
-                            s32 t = o->order[0];
-                            o->order[0] = o->order[1];
-                            o->order[1] = t;
+                    for (s32 j = 0; j < k; j++) {
+                        s32 nv = fn_80236228(actor->order[j + 1]);
+                        if (fn_80236228(actor->order[j]) < nv) {
+                            s32 t = actor->order[j];
+                            actor->order[j] = actor->order[j + 1];
+                            actor->order[j + 1] = t;
                         }
-                        o = (TwtgOrd*)((char*)o + 4);
                     }
                 }
             }
@@ -1194,18 +1214,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         case 2:
         case 3:
         case 4: {
-            s32 rank;
-            s32 v;
-            s32 i;
-            s32 id;
-            id = actor->order[4 - *(s32*)(p + 0x238)];
-            v = fn_80236228(id);
-            rank = 0;
-            for (i = rank; i < 4; i++) {
-                if (i != id && (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << i)) && v < fn_80236228(i)) {
-                    rank++;
-                }
-            }
+            s32 rank = twtgCountAhead(actor->order[4 - *(s32*)(p + 0x238)]);
             fn_803894BC(*(s32*)(p + 0x254), rank + 1);
             fn_8038938C(*(s32*)(p + 0x254), fn_80236228(actor->order[4 - *(s32*)(p + 0x238)]));
             if (rank != 0) {
@@ -1223,18 +1232,11 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
                 sum += fn_80236228(i);
             }
             fn_80389254(*(s32*)(p + 0x254), sum);
-            u32 c;
-            u8* save;
             s32 q = sum / 999;
             if (q != 0) {
-                save = lbl_80529DEC;
-                c = save[0x24f];
                 for (s32 i = 0; i < q; i++) {
-                    u32 old = (u8)c;
-                    c = 99;
-                    if (old < 99) c = (u8)(old + 1);
+                    lbl_80529DEC[0x24f] = lbl_80529DEC[0x24f] < 99 ? lbl_80529DEC[0x24f] + 1 : 99;
                 }
-                save[0x24f] = c;
                 fn_8038911C(*(s32*)(p + 0x254));
                 twtgAsk(p, 0x493);
             } else {
@@ -1262,7 +1264,6 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         }
     }
 }
-#pragma optimization_level 4
 // fn_803167F4 - TWTG: setParams().
 extern const f32 lbl_80541898;
 extern const f32 lbl_8054189C;
