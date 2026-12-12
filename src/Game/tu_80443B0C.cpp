@@ -182,7 +182,7 @@ extern "C" void fn_80443DAC(u8* this_) {
 
 extern const f32 lbl_80543D80;
 extern const f32 lbl_80543D84;
-extern "C" void fn_80444590(u8* p) {
+extern "C" void fn_80444590__9T804446A4Fv(u8* p) {
     if (fn_80402940(*(void**)(p + 8), 5, 0, lbl_80543D80, lbl_80543D78)) {
         p[0x4d] = 2;
     }
