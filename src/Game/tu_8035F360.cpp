@@ -849,14 +849,7 @@ extern "C" void fn_80361A78(u8* param_1) {
             } else if (*(s32*)(param_1 + 0x278) == 0) {
                 fn_80361424(param_1);
             } else {
-                DrawRec rec;
-                rec.b1f = 0;
-                fn_801F06F0(param_1, lbl_804742F4, *(s32*)(param_1 + 0x23c) + 0x25c, &rec, -1, 1.0f, 1.0f);
-                *(u8*)((u8*)&rec + 0x13) = 200;
-                s32 id = *(s32*)(param_1 + 0x23c) + 0x25c;
-                if (*(u32*)(param_1 + 0x138) == 0) {
-                    fn_801EF830(*(s32*)(param_1 + 4), param_1 + 0xc, &rec, 0x407, lbl_804742F4, id, 0);
-                }
+                drawOwlDefault(param_1);
             }
         } else {
             DrawRec rec;
