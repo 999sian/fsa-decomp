@@ -2498,10 +2498,7 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
 static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            J2DPane* pane = p->screens[p->cur]->search(tags[k]);
-            f32 value = ((u8*)p)[alphaOffset + k];
-            value *= factor;
-            pane->setAlpha((u8)value);
+            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(factor * ((u8*)p)[alphaOffset + k]));
         }
     }
 }
