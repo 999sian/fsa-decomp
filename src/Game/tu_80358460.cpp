@@ -229,8 +229,8 @@ static inline void setPanelTiles(u8* self, s32 state) {
         vec.x += lbl_80542870;
     }
 }
-static inline bool hasOppositeSign(s32 a, s32 b) {
-    return b * a < 0;
+static inline bool hasOppositeSign(s8 a, s32 b) {
+    return a * b < 0;
 }
 static inline void setPanelTiles(u8* self, u16 idx, s32 state, s32& i, s32& j) {
     JGeometry::TVec3f vec;
