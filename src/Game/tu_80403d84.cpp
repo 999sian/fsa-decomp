@@ -112,7 +112,6 @@ struct Tbl8048C1F8 {
     const s16 (*cursorTable() const)[2] { return cursorPos[0]; }
     const u8 (*colorTable() const)[3] { return colors; }
     const s32* styleTable() const { return styleFrames; }
-    s32 styleFrame(s32 offset) const { return *(const s32*)((const u8*)styleTable() + offset); }
     static s32 frame(const s32* values, s32 index) { return values[index]; }
     static s32 val(const s32 (*values)[3], s32 row, s32 col) { return values[row][col]; }
     static u8 key(const u8 (*keys)[2], s32 row, s32 col) { return keys[row][col]; }
