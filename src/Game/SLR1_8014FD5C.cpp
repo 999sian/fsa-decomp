@@ -87,15 +87,6 @@ extern "C" void fn_8014FD5C(Actor* actor)
     u32 m90;
     s32 m230;
     u16 state;
-    f32 ang;
-    f32 s;
-    f32 cA;
-    f32 sA;
-    f32 sB;
-    f32 sC;
-    f32 cB;
-    f32 sAsB;
-    f32 cC;
 
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
@@ -114,60 +105,37 @@ extern "C" void fn_8014FD5C(Actor* actor)
             rec.ids[2] = 0xb;
         }
         if (*(s32*)(base + 0x230) == 0xe) {
-            ang = *(f32*)(base + 0x294);
-            s = *(f32*)(base + 0x298);
-            f32 rx = 0.0f;
-            sA = sin(rx);
-            sB = sin(ang);
-            sC = sin(rx);
-            cA = cos(rx);
-            cB = cos(ang);
-            cC = cos(rx);
-            f32 cAsC;
-            f32 cAcC;
-            cAcC = cA * cC;
-            sAsB = sA * sB;
-            cAsC = cA * sC;
-            f32 sAsC = sA * sC;
-            f32 sAcC = sA * cC;
-            mtx[0][0] = s * (cB * cC);
-            mtx[1][0] = s * (cB * sC);
-            mtx[2][0] = s * (-sB);
-            mtx[0][1] = s * (sAsB * cC - cAsC);
-            mtx[1][1] = s * (sAsB * sC + cAcC);
-            mtx[2][1] = s * (sA * cB);
-            mtx[0][2] = s * (cAcC * sB + sAsC);
-            mtx[1][2] = s * (cAsC * sB - sAcC);
-            mtx[2][2] = s * (cA * cB);
+            f32 angle = *(f32*)(base + 0x294);
+            f32 scale = *(f32*)(base + 0x298);
+            f32 zero = 0.0f;
+            slr1RotMtx(mtx, zero, angle, zero, scale);
             rec.w18 = mtx;
             if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
                 fn_801F02BC(actor, lbl_80465DBC, *(s32*)(base + 0x274) + 0x1f4, &rec, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
                 return;
             }
-            {
-                fn_801F02BC(actor, lbl_80465DD0, *(s32*)(base + 0x274) + 0x8f, &rec, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
-                return;
-            }
+            fn_801F02BC(actor, lbl_80465DD0, *(s32*)(base + 0x274) + 0x8f, &rec, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
+            return;
         }
     }
 
     m90 = *(u32*)(base + 0x90);
     if (m90 == 6 || *(s32*)(base + 0x288) == 3) {
-            f32 x,y,z;
-            z = *(f32*)(base + 0x5c);
-            y = *(f32*)(base + 0x58);
-            x = *(f32*)(base + 0x54);
-            mtx[0][0] = x;
-            mtx[0][1] = 0.0f;
-            mtx[0][2] = 0.0f;
-            mtx[1][0] = 0.0f;
-            mtx[1][1] = y;
-            mtx[1][2] = 0.0f;
-            mtx[2][0] = 0.0f;
-            mtx[2][1] = 0.0f;
-            mtx[2][2] = z;
-            rec.w18 = mtx;
-            flag = 3;
+        f32 x, y, z;
+        z = *(f32*)(base + 0x5c);
+        y = *(f32*)(base + 0x58);
+        x = *(f32*)(base + 0x54);
+        mtx[0][0] = x;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = y;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = z;
+        rec.w18 = mtx;
+        flag = 3;
     }
 
     m230 = *(s32*)(base + 0x230);
@@ -190,7 +158,7 @@ extern "C" void fn_8014FD5C(Actor* actor)
         }
     }
     if (*(s32*)(base + 0x230) == 9) {
-        f32 x,y,z;
+        f32 x, y, z;
         z = *(f32*)(base + 0x5c);
         y = *(f32*)(base + 0x58);
         x = *(f32*)(base + 0x54);
