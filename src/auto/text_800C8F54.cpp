@@ -1118,15 +1118,7 @@ extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial*
     u8* data;
     int idx = index;
     if (material == NULL) {
-        material = (J3DMaterial*)operator new(0x4c);
-        if (material != NULL) {
-            *(void* volatile*)material = __vt__11J3DMaterial;
-            *(volatile u32*)((u8*)material + 0x40) = 0x3CF3CF00;
-            *(volatile u32*)((u8*)material + 0x44) = 0x00F3CF3C;
-            material->initialize();
-            *(void**)material = __vt__17J3DLockedMaterial;
-            ((J3DLockedMaterial*)material)->initialize();
-        }
+        material = new J3DLockedMaterial;
         void** blk = (void**)operator new(4);
         if (blk != NULL) {
             *blk = __vt__13J3DColorBlock;
