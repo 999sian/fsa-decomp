@@ -286,6 +286,7 @@ extern "C" s32 fn_802565BC(Actor* a, s32 arg) {
     }
     return 0;
 }
+#pragma opt_propagation reset
 #pragma opt_common_subs reset
 #pragma dont_inline reset
 
