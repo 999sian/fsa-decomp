@@ -325,7 +325,7 @@ extern "C" void fn_8035FD6C(u8* param_1) {
 
 extern "C" s32 lbl_804742A8[];
 extern "C" void fn_8021A570(u8* r, s32 active);
-extern "C" void fn_8035FF70(u8* param_1) {
+extern "C" void state1__4EOWLFv(u8* param_1) {
     if (*(u8*)(param_1 + 0x2b0) == 1) {
         if (*(s32*)(param_1 + 0x270) == 0) {
             fn_8021A570(param_1 + 0x2a0, 1);
