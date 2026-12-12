@@ -354,8 +354,9 @@ struct SpriteLists_80301CD0 {
 // Sorts the player indices in order by rank, highest first, then by their sprites' y.
 static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row, s32 slot) {
     s32 mask = row->mask;
+    s32* first = order;
     for (s32 n = 3; n > 0; n--) {
-        s32* p = order;
+        s32* p = first;
         for (s32 i = 0; i < n; i++, p++) {
             if (tu80301_rank(mask, slot, p[0]) < tu80301_rank(mask, slot, p[1]) ||
                 (tu80301_rank(mask, slot, p[0]) == tu80301_rank(mask, slot, p[1]) &&
