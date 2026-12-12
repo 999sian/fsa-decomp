@@ -130,7 +130,6 @@ static inline u32 WRTC_randomBits(void* game, int multiplier) {
     return (*rng >> 9) | 0x3f800000;
 }
 
-#define WRTC_IDLE_HELPERS
 static inline bool wrtcStartIdle(void* this_) {
     u8* p = (u8*)this_;
     if (p[0x2AC] == 0) {
