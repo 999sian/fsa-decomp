@@ -909,50 +909,40 @@ extern "C" void fn_803BF004(char* p) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_803BF3BC(u8* this_) {
-    const u64* __restrict tbl;
-    int i;
-    void* o;
-
     *(u8*)(*(u8**)(*(u8**)(this_ + 0x20) + 4) + 0xb0) = 1;
     fn_80402E08(*(void**)(this_ + 0x50), -400.0f, 0.0f);
-    *(u16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
-    o = *(void**)(*(u8**)(this_ + 0x50) + 4);
-    ((PaneVirtVt*)o)->v9(0);
-    fn_804023D0(*(void**)(this_ + 0x50), ((KeyLookupVt*)*(void**)(this_ + 0x8))->v15(0x0050666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((KeyLookupVt*)*(void**)(this_ + 0x8))->v15(0x0050666375723032ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((KeyLookupVt*)*(void**)(this_ + 0x8))->v15(0x0050666375723033ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
-    fn_804023D0(*(void**)(this_ + 0x50), ((KeyLookupVt*)*(void**)(this_ + 0x8))->v15(0x0050666375723034ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
+    *(s16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
+    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
+    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
+    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
+    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723033ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
+    fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723034ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
 
-    if ((this_[0x115] & (u8)(1 << *(s32*)(this_ + 0xa4))) != 0) {
-        *(u16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
-        *(u16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
+    if (this_[0x115] & (u8)(1 << *(s32*)(this_ + 0xa4))) {
+        *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
+        *(s16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
     } else {
-        *(u16*)(*(u8**)(this_ + 0x14) + 0x20) = 0;
-        *(u16*)(*(u8**)(this_ + 0x14) + 0x26) = 0;
-        *(u16*)(*(u8**)(this_ + 0x18) + 0x20) = 0;
-        *(u16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
-        *(u16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
-        *(u16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
+        *(s16*)(*(u8**)(this_ + 0x14) + 0x20) = 0;
+        *(s16*)(*(u8**)(this_ + 0x14) + 0x26) = 0;
+        *(s16*)(*(u8**)(this_ + 0x18) + 0x20) = 0;
+        *(s16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
+        *(s16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
+        *(s16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
         fn_80402E08(*(void**)(this_ + 0x20), 400.0f, 0.0f);
-        *(u16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
-        o = *(void**)(*(u8**)(this_ + 0x20) + 4);
-        ((PaneVirtVt*)o)->v9(0);
-        tbl = lbl_80476938;
-        for (i = 0; i < 9; i++) {
-            fn_804023D0(*(void**)(this_ + 0x20), ((KeyLookupVt*)*(void**)(this_ + 0x4))->v15(tbl[i]), this_[0x196 + i]);
-        }
-        *(u16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
+        *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
+        ((J2DPane*)*(void**)(*(u8**)(this_ + 0x20) + 4))->setAlpha(0);
+        setKeyedAt(this_, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
+        *(s16*)(*(u8**)(this_ + 0x20) + 0x26) = 0;
     }
-    o = *(void**)(*(u8**)(this_ + 0x34) + 4);
-    ((PaneVirtVt*)o)->v9(0);
-    fn_804023D0(*(void**)(this_ + 0x34), ((KeyLookupVt*)*(void**)(this_ + 0x8))->v15(0x5061636375723031ULL), *(u8*)(*(u8**)(this_ + 0x34) + 0x28));
-    *(u16*)(*(u8**)(this_ + 0x34) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x24) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x24) + 0x26) = 0;
-    *(u16*)(*(u8**)(this_ + 0x28) + 0x22) = 0;
-    *(u16*)(*(u8**)(this_ + 0x28) + 0x26) = 0;
-    *(u16*)(this_ + 0xd8) = 0;
-    *(u16*)(this_ + 0xda) = 0;
+    ((J2DPane*)*(void**)(*(u8**)(this_ + 0x34) + 4))->setAlpha(0);
+    fn_804023D0(*(void**)(this_ + 0x34), ((J2DPane*)*(void**)(this_ + 8))->search(0x5061636375723031ULL), *(u8*)(*(u8**)(this_ + 0x34) + 0x28));
+    *(s16*)(*(u8**)(this_ + 0x34) + 0x26) = 0;
+    *(s16*)(*(u8**)(this_ + 0x24) + 0x22) = 0;
+    *(s16*)(*(u8**)(this_ + 0x24) + 0x26) = 0;
+    *(s16*)(*(u8**)(this_ + 0x28) + 0x22) = 0;
+    *(s16*)(*(u8**)(this_ + 0x28) + 0x26) = 0;
+    *(s16*)(this_ + 0xd8) = 0;
+    *(s16*)(this_ + 0xda) = 0;
     this_[0x112] = this_[0x110];
     this_[0x110] = 0x22;
 }
