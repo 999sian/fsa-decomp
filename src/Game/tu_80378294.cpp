@@ -248,6 +248,16 @@ extern "C" unsigned char fn_80378880(void* param_1) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
+// Starts the shake timers and rumbles every player's controller.
+static inline void startShake(char* p) {
+    *(int*)(p + 0x244) = 0x32;
+    *(int*)(p + 0x248) = 4;
+    *(int*)(p + 0x24c) = 0;
+    for (int i = 0; i < 4; i++) {
+        fn_80230498(i, fn_8023E724(i), 0xe8, 0xff, -0x80, -0x80, 1);
+    }
+}
+
 extern "C" void fn_80378A24(void* param_1) {
     struct Box {
         f32 x0;
