@@ -2788,7 +2788,7 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18
         r -= 0.01f;
         r *= 0.5f;
         nr = -r;
-        src = *(JGeometry::TVec3f*)f0C;
+        src = ACTOR_VEC(f0C);
         while (more != 0) {
             u8 okx = 0;
             u8 oky = 0;
