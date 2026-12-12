@@ -308,6 +308,14 @@ inline s32 tkraCreateItem(s32 player, JGeometry::TVec3f* pos, u32 param) {
     return Actor_CreateByID(fn_801F856C(), 'IMUP', room, pos, param, -1, -1);
 }
 
+inline s32 tkraSpawnItem(char* p, s32 player, u32 bits, JGeometry::TVec3f* pos) {
+    u32 param;
+    s32 room;
+    param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
+    room = fn_8023DE58(player);
+    return Actor_CreateByID(fn_801F856C(), 'IMUP', room, pos, param, -1, -1);
+}
+
 inline void tkraCreateItems(char* p) {
     int i;
     char* out;
@@ -372,8 +380,13 @@ inline void tkraCreateItems2(char* p) {
 
 extern "C" void fn_802EB90C(char* this_) {
     char* p = this_;
+    u32 bits;
+    char* out;
+    s32 i;
     JGeometry::TBox2f box;
     f32 x, y;
+    f32 dy;
+    f32 dx;
     y = *(f32*)(p + 0x10);
     x = *(f32*)(p + 0xc);
     if (tkraRoomMode(p)) { *(f32*)(p + 0x60)=-10.0f; *(f32*)(p + 0x64)=2.0f; *(f32*)(p + 0x68)=10.0f; *(f32*)(p + 0x6c)=5.0f; }
@@ -404,14 +417,38 @@ extern "C" void fn_802EB90C(char* this_) {
             ((TKRA*)p)->open()) p[0x11c]=0;
         break;
     }
-    case 2:
+    case 2: {
         *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
         *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
         if (fn_8022F514(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=fn_8022F3DC(*(s32*)(p + 0x240));
-        tkraCreateItems(p);
+        dx = lbl_805413B0;
+        dy = lbl_805413B4;
+        for (i = 0, bits = 0, out = p; i < 4; i++, bits += 0x1000000, out += 4) {
+            JGeometry::TVec3f v;
+            JGeometry::TVec3f pos;
+            v = *fn_8023E724(i);
+            pos = v;
+            pos.x = dx + v.x;
+            pos.y = v.y - dy;
+            pos.z = v.z;
+            if ((u8)fn_8022F514(i) == 1) {
+                if (i == *(s32*)(p + 0x244)) {
+                    u32 param;
+                    param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
+                    *(s32*)(out + 0x24c) = tkraCreateItem(i, &pos, param);
+                }
+            } else if (i == *(s32*)(p + 0x244)) {
+                s32 room;
+                u32 param;
+                param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
+                room = fn_8023DE58(i);
+                *(s32*)(out + 0x24c) = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+            }
+        }
         if (*(s32*)(p + 0x238)!=1) p[0x11c]=0;
         else *(s32*)(p + 0x230)=4;
         break;
+    }
     case 3:
         *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
         *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
