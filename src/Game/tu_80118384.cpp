@@ -755,11 +755,8 @@ static inline J2DPicture* newFadePicture(const ResTIMG* image) {
 
 #pragma opt_propagation on
 extern "C" void fn_80119D48(u8* self) {
-    const ResTIMG* res;
-    if (*(J2DPicture**)(self + 0x2c) == 0) {
-        JKRFileLoader* obj = *(JKRFileLoader**)(lbl_8053AAF8 + 0xa4);
-        res = (const ResTIMG*)obj->getResource(0x3f3f3f3f, (const char*)lbl_80539F10);
-        *(J2DPicture**)(self + 0x2c) = new J2DPicture(res);
+    if (*(J2DPicture**)(self + 0x2c) == NULL) {
+        *(J2DPicture**)(self + 0x2c) = newFadePicture((const ResTIMG*)(*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, (const char*)lbl_80539F10));
     }
 }
 #pragma opt_propagation reset
