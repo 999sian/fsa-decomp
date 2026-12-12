@@ -633,45 +633,15 @@ struct FileMenuColors {
     }
 };
 
-#pragma opt_common_subs off
-extern "C" void fn_803BD5E0(u8* p, u32 idx) {
-    const Tu803BKeyTbl* t = (const Tu803BKeyTbl*)lbl_804765D0;
-    setPicBlackWhite(p, t->keys[12][idx], JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0x80, 0x80, 0x80, 0xff));
-
-    JUtility::TColor white1(0xb4, 0xb4, 0xb4, 0xff);
-    JUtility::TColor black1(0x82, 0x82, 0x82, 0);
-    JUtility::TColor tmp1 = black1;
-    setPicBlackWhite(p, t->keys[11][idx], black1, white1);
-    setPicBlackWhite(p, t->keys[10][idx], black1, white1);
-    setPicBlackWhite(p, t->keys[9][idx], black1, white1);
-    setPicBlackWhite(p, t->keys[8][idx], black1, white1);
-    setPicBlackWhite(p, t->keys[7][idx], JUtility::TColor(tmp1.r, tmp1.g, tmp1.b, 0xff), white1);
-
-    JUtility::TColor white2(0x80, 0x80, 0x80, 0xff);
-    JUtility::TColor black2(0x50, 0x50, 0x50, 0);
-    setPicBlackWhite(p, t->keys[6][idx], black2, white2);
-    setPicBlackWhite(p, t->keys[5][idx], black2, white2);
-    setPicBlackWhite(p, t->keys[4][idx], black2, white2);
-    setPicBlackWhite(p, t->keys[3][idx], black2, white2);
-    setPicBlackWhite(p, t->keys[2][idx], black2, white2);
-
-    JUtility::TColor white3(0x82, 0x82, 0x82, 0xff);
-    JUtility::TColor black3(0x64, 0x64, 0x64, 0);
-    JUtility::TColor tmp3 = black3;
-    setPicBlackWhite(p, t->keys[22][idx], black3, white3);
-    setPicBlackWhite(p, t->keys[21][idx], black3, white3);
-    setPicBlackWhite(p, t->keys[20][idx], black3, white3);
-    setPicBlackWhite(p, t->keys[19][idx], black3, white3);
-    setPicBlackWhite(p, t->keys[18][idx], JUtility::TColor(tmp3.r, tmp3.g, tmp3.b, 0xff), white3);
-
-    JUtility::TColor white4(0xb4, 0xb4, 0xb4, 0xff);
-    JUtility::TColor black4(0xb4, 0xb4, 0xb4, 0);
-    setPicBlackWhite(p, t->keys[17][idx], black4, white4);
-    setPicBlackWhite(p, t->keys[16][idx], black4, white4);
-    setPicBlackWhite(p, t->keys[15][idx], black4, white4);
-    setPicBlackWhite(p, t->keys[14][idx], black4, white4);
-}
 #pragma opt_common_subs on
+extern "C" void fn_803BD5E0(u8* p, s32 idx) {
+    FileMenuColors* self = (FileMenuColors*)p;
+    ((J2DPicture*)self->screen->search(sTitle01[idx]))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(0x80, 0x80, 0x80, 0xff));
+    self->setTitleFrameColor(idx, JUtility::TColor(0x82, 0x82, 0x82, 0), JUtility::TColor(0xb4, 0xb4, 0xb4, 0xff));
+    self->setTitleBackColor(idx, JUtility::TColor(0x50, 0x50, 0x50, 0), JUtility::TColor(0x80, 0x80, 0x80, 0xff));
+    self->setFileFrameColor(idx, JUtility::TColor(0x64, 0x64, 0x64, 0), JUtility::TColor(0x82, 0x82, 0x82, 0xff));
+    self->setFileBackColor(idx, JUtility::TColor(0xb4, 0xb4, 0xb4, 0), JUtility::TColor(0xb4, 0xb4, 0xb4, 0xff));
+}
 // Finds the picture keyed by key[idx] on p+8 and sets its black/white colors.
 static inline void setPictureBlackWhite(u8* p, const u64* key, s32 idx, Clr black, Clr white) {
     FsaVObj* r = (FsaVObj*)((J2DPane*)*(void**)(p + 8))->search(key[idx]);
