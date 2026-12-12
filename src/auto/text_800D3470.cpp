@@ -2610,6 +2610,26 @@ extern "C" void fn_800DC934(u8* this_, Unk800DC64CSrc* src) {
     }
 }
 
+struct TevBlock800DCDD4 {
+    struct TevStage { u8 b[8]; };
+    struct TevColor { s16 r, g, b, a; };
+    struct KColor { u8 r, g, b, a; };
+
+    /* 0x000 */ u8 pad0[8];
+    /* 0x008 */ u16 texNo[8];
+    /* 0x018 */ u32 tevOrder[16];
+    /* 0x058 */ u8 tevStageNum;
+    /* 0x059 */ TevStage tevStage[16];
+    /* 0x0D9 */ u8 padD9;
+    /* 0x0DA */ TevColor tevColor[4];
+    /* 0x0FA */ KColor tevKColor[4];
+    /* 0x10A */ u8 kColorSel[16];
+    /* 0x11A */ u8 kAlphaSel[16];
+    /* 0x12A */ u8 swapTable[4];
+    /* 0x12E */ u8 pad12E[2];
+    /* 0x130 */ u32 indTevStage[16];
+};
+
 extern "C" void fn_800DCDD4(u8* this_, Unk800DCDD4Src* src) {
     u32 i;
     u8* q;
