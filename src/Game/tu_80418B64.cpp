@@ -1066,87 +1066,51 @@ extern u8 lbl_8050EC80[];
 extern "C" void fn_80419C38(u8* self, s32 i, s32 v);
 #pragma opt_lifetimes off
 extern "C" void fn_8041C67C(u8* this_) {
-    u8* state;
-    const u8* base;
-    const u64* p29;
-    const u64* p28;
-    const u64* p27;
-    const u64* p26;
-    const u64* p25;
-    const u64* p24;
-    const u64* p23;
-    const u64* p22;
-    const u64* p21;
-    const u64* p20;
-    u8* self = this_;
-    base = (const u8*)lbl_8048D320;
+    HudHidePane8041(this_, 0x004E646174613133ULL);
+    HudHidePane8041(this_, 0x506870316E693032ULL);
+    HudHidePane8041(this_, 0x5068317069696233ULL);
+    HudHidePane8041(this_, 0x004E646174613136ULL);
+    HudHidePane8041(this_, 0x004E646174613032ULL);
 
-    HudHidePane8041(self, 0x004E646174613133ULL);
-    HudHidePane8041(self, 0x506870316E693032ULL);
-    HudHidePane8041(self, 0x5068317069696233ULL);
-    HudHidePane8041(self, 0x004E646174613136ULL);
-    HudHidePane8041(self, 0x004E646174613032ULL);
-    p20 = (const u64*)(base + 0xae0);
-    p29 = p20;
-    p28 = (const u64*)(base + 0xb20);
-    p27 = (const u64*)(base + 0xb40);
-    p26 = (const u64*)(base + 0xb60);
-    p25 = (const u64*)(base + 0xb80);
-    p24 = (const u64*)(base + 0xbc0);
-    p23 = (const u64*)(base + 0xbe0);
-    p22 = (const u64*)(base + 0xc00);
-    p21 = (const u64*)(base + 0x9d8);
-    state = lbl_8050EC80;
-
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->show();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->show();
-            if (lbl_8050EC80[*(u32*)(state + 0x10) * 0xc8 + 0x88]) {
-                ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->show();
+            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudRa02Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRa01Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags01_8041[i]))->show();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudMarkTags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudIibTags8041[i]))->show();
+            if (lbl_8050EC80[*(u32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x88]) {
+                ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->show();
             } else {
-                ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
+                ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->hide();
             }
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->show();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[0]))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[1]))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[2]))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(p21[3]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags03_8041[i]))->show();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][0]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][1]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][2]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][3]))->hide();
         } else {
-            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p29))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 0x18))->w13(*p28))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p27))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p26))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p25))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p24))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p23))->hide();
-            ((J2DPane*)(*(SubObj**)(self + 4))->w13(*p22))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudRa02Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRa01Tags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags01_8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudMarkTags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudIibTags8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->hide();
+            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags03_8041[i]))->hide();
         }
-        p29++;
-        p28++;
-        p27++;
-        p26++;
-        p25++;
-        p24++;
-        p23++;
-        p22++;
-        p21 += 4;
     }
 
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         u32 texture = fn_804030C4(0x54494d47, (u32)lbl_804B13C4[0]);
-        ((J2DPicture*)(*(SubObj**)(self + 0x18))->w13(*p20))->changeTexture((const ResTIMG*)texture, 0);
-        ((J2DPicture*)(*(SubObj**)(self + 0x18))->w13(((const u64*)(base + 0xb00))[i]))->changeTexture((const ResTIMG*)texture, 0);
-        p20++;
+        ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
+        ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt01Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
     }
 
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            fn_80419C38(self, i, 1);
+            fn_80419C38(this_, i, 1);
         }
     }
 }
