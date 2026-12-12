@@ -513,8 +513,5 @@ extern "C" void fn_80346704(Actor* this_) {
     *(f32*)(self + 0x260) = lbl_805423D4;
     *(s32*)(self + 0x230) = 0;
 }
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
-#pragma opt_common_subs reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
