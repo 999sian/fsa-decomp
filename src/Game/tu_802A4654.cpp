@@ -147,6 +147,9 @@ struct GoalActorMgr {
     u8 pad00[8];
     u8* mActors[0x400]; // 0x08
     s32 mCount;         // 0x1008
+
+    u8* getActor(s32 i) { return mActors[i]; }
+    s32 getCount() { return mCount; }
 };
 
 struct Goal {
