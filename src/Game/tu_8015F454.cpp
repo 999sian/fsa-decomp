@@ -225,7 +225,7 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outA);
                     fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outB);
                     outB.sub(outA);
-                    ((DrawFn)fn_8015F454)((u8*)self->maskTexture,
+                    fn_8015F454((u8*)self->maskTexture,
                         JGeometry::TBox2f(outA.x - 80.0f - 4.0f, outA.y - 80.0f - 4.0f, 80.0f + outA.x + 4.0f, 80.0f + outA.y + 4.0f),
                         JGeometry::TBox2f(-256.0f, -256.0f, 256.0f, 256.0f), JUtility::TColor(0xffffffff), 0, 0, 0, 0);
                     ((DrawFn)fn_8015F454)(*(u8**)((u8*)lbl_8053AB10 + 0x34),
