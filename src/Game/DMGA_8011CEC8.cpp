@@ -170,8 +170,8 @@ static inline JGeometry::TVec3<f32>* DmgaLinkPos(JGeometry::TVec3<f32>* origin) 
 }
 
 // Spawns effect `id` at `pos` in the actor's room.
-static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e) {
-    fn_8013CC50(room, pos, scale, id, a, b, c, d, e);
+static inline void DmgaEffect(void* room, JGeometry::TVec3<f32>* pos, s32 id) {
+    fn_8013CC50(room, pos, lbl_8053C87C, id, 0, 0, 0, 0, 1);
 }
 
 #pragma opt_propagation off
