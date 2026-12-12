@@ -1169,6 +1169,9 @@ inline void* findPoolActor(ActorPool* pool, s32 id) {
 end:
     return r;
 }
+inline bool isActorId(s32 id) {
+    return id != -1;
+}
 inline u8* findActorById(s32 id) {
     return (u8*)findPoolActor((ActorPool*)fn_801F856C(), id);
 }
@@ -1205,17 +1208,16 @@ extern "C" void fn_801F6A4C(void* pool) {
 	s32 retry;
 	s32 i;
 	s32 j;
-	s32 handle;
 	ActorPool* self = (ActorPool*)pool;
 	JGeometry::TVec3<f32> tp;
 	JGeometry::TBox2<f32> bb;
 	JGeometry::TBox2<f32> bx;
 	for (i = 0; i <= self->mPendingCount; i++) {
-		handle = self->mPending[i];
+		const s32 handle = self->mPending[i];
 		if (handle == -1) {
-			continue;
+			break;
 		}
-		a = (u8*)findPoolActor((ActorPool*)fn_801F856C(), handle);
+		a = findActorById(handle);
 		if (a == NULL || a[0x11c] == 0) {
 			continue;
 		}
@@ -1225,7 +1227,7 @@ extern "C" void fn_801F6A4C(void* pool) {
 		*(s32*)(a + 0x9c) = -1;
 
 		for (j = 0; j < self->mPendingCount; j++) {
-			b = (u8*)findPoolActor((ActorPool*)fn_801F856C(), self->mPending[j]);
+			b = findActorById(self->mPending[j]);
 			if (b == NULL || b[0x11c] == 0) {
 				continue;
 			}
