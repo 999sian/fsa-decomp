@@ -282,7 +282,7 @@ extern const f32 lbl_80542900;
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_801365C8(void* a, s32 b);
 #pragma opt_lifetimes off
-extern "C" void fn_8035BE24(u8* p) {
+extern "C" void state0__4ENPCFv(u8* p) {
     f32 b;
     f32 a;
     f32 diff;
