@@ -242,16 +242,8 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(this_ + 0x6c) = y1;
 }
 
-
-static inline u8 florTouchesPlayer(char* this_) {
-    if (fn_801F2740(this_, -1) & (1 << *(s32*)(this_ + 0x2b8))) {
-        return TRUE;
-    }
-    return FALSE;
-}
-
 static inline u8 florTryGrab(char* this_) {
-    u8 grabbed = FALSE;
+    s32 grabbed = FALSE;
     if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
         fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) &&
         !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
