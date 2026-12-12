@@ -392,114 +392,47 @@ static inline void DMZLSetBoxAlt(const f32 x0, const f32 y0, const f32 x1, const
 }
 
 extern "C" void fn_80110210(u8* this_) {
-    u8* obj;
-    Vec tmp;
-    f32 x;
-    f32 sum;
-    f32 f274;
-    f32 d0;
-    f32 d1;
-
     switch (*(s32*)(this_ + 0x238)) {
     case 38:
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
         break;
-    case 39:
-    case 40:
-    case 41:
+    case 39: case 40: case 41: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
-        sum = *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        f274 = *(f32*)(this_ + 0x274);
-        d0 = sum - f274;
-        d1 = f274 + sum;
-        x = *(f32*)(this_ + 0xc);
-        if (obj[0x7f5] == 0) {
-            obj[0x7f4] = 1;
-            *(s32*)(obj + 0x7f8) = 5;
-            *(f32*)(obj + 0x808) = x;
-            *(f32*)(obj + 0x80c) = d0;
-            *(f32*)(obj + 0x810) = x;
-            *(f32*)(obj + 0x814) = d1;
-            obj[0x7f6] = 0;
-        }
+
+        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x274) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278)));
         break;
-    case 42:
-    case 43:
-    case 44:
+    }
+    case 42: case 43: case 44: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
-        sum = *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        f274 = *(f32*)(this_ + 0x274);
-        d0 = sum - f274;
-        d1 = f274 + sum;
-        x = *(f32*)(this_ + 0xc);
-        if (obj[0x7f5] == 0) {
-            obj[0x7f4] = 1;
-            *(s32*)(obj + 0x7f8) = 5;
-            *(f32*)(obj + 0x808) = x;
-            *(f32*)(obj + 0x80c) = d0;
-            *(f32*)(obj + 0x810) = x;
-            *(f32*)(obj + 0x814) = d1;
-            obj[0x7f6] = 0;
-        }
+
+        DMZLSetBoxAlt(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x274) + (*(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x278)));
         break;
-    case 45:
-    case 46:
-    case 47:
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
+    }
+    case 45: case 46: case 47: {
+        u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
         if (obj[0x7f4] == 0) {
             obj[0x7f5] = 1;
         }
         break;
-    case 48:
-    case 49:
-    case 50:
-    case 51:
-    case 52:
+    }
+    case 48: case 49: case 50: case 51: case 52: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
-        f274 = *(f32*)(this_ + 0x274);
-        sum = *(f32*)(this_ + 0x10);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        d0 = sum - f274;
-        d1 = sum + f274;
-        x = *(f32*)(this_ + 0xc);
-        if (obj[0x840] == 0) {
-            obj[0x840] = 1;
-            *(f32*)(obj + 0x844) = x;
-            *(f32*)(obj + 0x848) = d0;
-            *(f32*)(obj + 0x84c) = x;
-            *(f32*)(obj + 0x850) = d1;
-            *(f32*)(obj + 0x854) = lbl_8053C550;
-            *(f32*)(obj + 0x1d4) = lbl_8053C5D0;
-            *(f32*)(obj + 0x1d8) = lbl_8053C5D0;
-        }
+
+        DMZLSetBox(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x274), *(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10) + *(f32*)(this_ + 0x274));
         break;
-    case 53:
-    case 54:
-    case 55:
-    case 56:
-    case 57:
-    case 58:
+    }
+    case 53: case 54: case 55: case 56: case 57: case 58: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x17c) = 1;
+
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
-        tmp = *(Vec*)(this_ + 0x24);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        sum = tmp.y + *(f32*)(this_ + 0x278);
-        f274 = *(f32*)(this_ + 0x274);
-        tmp.y = sum;
-        if (obj[0x7f5] == 0) {
-            obj[0x7f4] = 1;
-            *(s32*)(obj + 0x7f8) = 5;
-            *(f32*)(obj + 0x808) = tmp.x;
-            *(f32*)(obj + 0x80c) = sum - f274;
-            *(f32*)(obj + 0x810) = tmp.x;
-            *(f32*)(obj + 0x814) = sum + f274;
-            obj[0x7f6] = 0;
-        }
+
+        JGeometry::TVec3<f32> tmp;
+        JGeometry::setTVec3f((f32*)(this_ + 0x24), &tmp.x);
+        tmp.y += *(f32*)(this_ + 0x278);
+        DMZLSetBoxAlt(tmp.x, tmp.y - *(f32*)(this_ + 0x274), tmp.x, tmp.y + *(f32*)(this_ + 0x274));
         break;
-    case 59:
-    case 60:
+    }
+    case 59: case 60:
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
         break;
     }
