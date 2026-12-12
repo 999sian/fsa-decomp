@@ -1461,7 +1461,8 @@ extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c) {
     if ((s32)a->field_174 <= 0) {
         f32 v1[3];
         f32 v0[3];
-        if (fn_801F23BC(a, a->field_04, ACTOR_VEC_ARG(a->field_0C), ACTOR_VEC_ARG(a->field_18), ACTOR_BOX_ARG((u8*)a + 0x80), v1, v0, c)) {
+        if (fn_801F23BC(a, a->field_04, *(const JGeometry::TVec3f*)&a->field_0C, *(const JGeometry::TVec3f*)&a->field_18,
+                        *(const JGeometry::TBox2f*)((u8*)a + 0x80), v1, v0, c)) {
             a->field_0C.x = v1[0];
             a->field_0C.y = v1[1];
             a->field_0C.z = v1[2];
