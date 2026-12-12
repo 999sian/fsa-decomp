@@ -752,25 +752,30 @@ static inline u8 playerRoomFlag(const s32 room) {
     u8* table = (u8*)fn_802D6A9C() + 0x10000;
     return table[room + 0x31df];
 }
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 extern "C" void fn_8026022C(char* p) {
+ JGeometry::TVec3<f32>* ta = &lbl_8046B89C[S32(p, 0x3dc)];
  JGeometry::TVec3<f32> a;
- JGeometry::TVec3<f32> b;
- a.set(lbl_8046B89C[S32(p, 0x3dc)]);
+ a.x = ta->x;
+ a.y = ta->y;
+ a.z = ta->z;
  a += VEC(p, 8);
- a.z = 0.0f;
- b.set(lbl_8046B8CC[S32(p, 0x3dc)]);
- b += VEC(p, 8);
+ a.z = lbl_80540150;
+ JGeometry::TVec3<f32>* tb = &lbl_8046B8CC[S32(p, 0x3dc)];
+ JGeometry::TVec3<f32> b;
+ b.x = tb->x;
+ b.y = tb->y;
+ b.z = tb->z;
+ b.add(VEC(p, 8));
  if((*(u8*)(p+0x1174))==0 && (*(u8*)(p+0xd64))==0 && (*(s32*)(p+0xd74))==0) {
  if(fn_8022BF68((*(s32*)(p+4)))) {
  if(!fn_802265DC(&b,(*(s32*)(p+0x3b4)),1) && !fn_802684A4(p,&b,(*(s32*)(p+0x3b4))) && !fn_8024B24C(p) &&
  (fn_802265DC(&a,(*(s32*)(p+0x3b4)),1) || fn_80272B4C(p,a))) { fn_80251AEC(p,0x1a); }
- else if(0.0f==fn_80246F28(p)) {
+ else if(lbl_80540150==fn_80246F28(p)) {
  if(!((u8(*)())fn_8022B1F8)() && fn_80251AEC(p,0x11)) { (*(u8*)(p+0xd64))=1; (*(s32*)(p+0xd68))=-1; (*(u32*)(p+0xd6c))='NULL'; }
  } else if(!((u8(*)())fn_8022B244)() || fn_802416C4(p)==5) {fn_80251AEC(p,0x4f);}
  } else if((*(s32*)(p+0x1240))==0x4f && fn_8022C004((*(s32*)(p+4))) && !fn_8024B24C(p)) {
- s32 room=(*(s32*)(p+0x3b4));
- if(((u8*)fn_802D6A9C()+0x10000)[room+0x31df]) {
+ if(playerRoomFlag(S32(p, 0x3b4))) {
  if(fn_8025190C(p,1) || fn_802517F8(p,0)) fn_80251AEC(p,0x1a);
  } else if(fn_8025197C(p,1)) fn_80251AEC(p,0x1a);
  }
