@@ -1145,7 +1145,7 @@ extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
     return best;
 }
 
-#pragma opt_propagation on
+#pragma opt_propagation off
 extern "C" s32 fn_801D05F8(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
     u32 match;
     u8 ok;
@@ -1204,11 +1204,16 @@ extern "C" s32 fn_801D05F8(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
             }
         }
         if (ok) {
-            const f32* __restrict record = (f32*)(cursor + 0x1ac);
-            const f32* __restrict point = (f32*)pos;
-            f32 dy = point[1];
-            dy = record[1] - dy;
-            f32 dx = record[0] - point[0];
+            f32 px;
+            f32 x;
+            f32 py;
+            f32 y;
+            py = pos->y;
+            y = *(f32*)(cursor + 0x1b0);
+            x = *(f32*)(cursor + 0x1ac);
+            px = pos->x;
+            f32 dy = y - py;
+            f32 dx = x - px;
             f32 d2 = dx * dx + dy * dy;
             if (d2 < bestDist && (lbl_8053EFC4 == radius || d2 <= r2)) {
                 bestDist = d2;
