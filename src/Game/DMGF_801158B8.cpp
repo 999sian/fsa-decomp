@@ -228,7 +228,6 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
     }
 }
 
-#pragma opt_common_subs off
 extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EB710(void*, s32, void*);
     extern void fn_80134DE4(void*, s32, s32);
