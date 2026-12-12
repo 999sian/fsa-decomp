@@ -685,8 +685,6 @@ extern "C" f32 lbl_8053CB68;
 extern "C" f32 lbl_8053CB8C;
 extern "C" f32 lbl_8053CBF0;
 extern "C" f32 lbl_8053CBF4;
-extern "C" s8 lbl_8053AAB0;
-extern "C" JGeometry::TVec3<f32> lbl_804BD790[4];
 extern "C" s32 fn_80230188(s32 idx);
 extern "C" u8 fn_802300EC(s32 idx);
 extern "C" void fn_8023EE28(s32 idx);
