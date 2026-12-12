@@ -405,8 +405,19 @@ static inline void MenuSetRupyNum8044(u8* self, s32 value) {
         (*(J2DPane**)(self + 4))->search(*shadowTag)->show();
     }
 }
-#pragma dont_inline on
 extern "C" u8* fn_802D6A9C(void);
+// How many of the eight flags at 0x131f8 are set.
+static inline s32 MenuCountItems8044() {
+    s32 count = 0;
+    for (int i = 0; i < 8; i++) {
+        bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
+        if (set) {
+            count++;
+        }
+    }
+    return count;
+}
+#pragma dont_inline on
 extern "C" u8 lbl_8050EC80[];
 extern "C" void* lbl_804B1D30[];
 extern "C" u8 lbl_8050DB0C[];
