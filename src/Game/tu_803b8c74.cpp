@@ -347,7 +347,7 @@ public:
 	/* 0x04 */ u8 m04[0xd8];
 };
 
-SaveDataMgr SaveDataMgr::sInstance;
+static SaveDataMgr lbl_8050EC80;
 static Unk80510C6C lbl_80510C6C;
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
