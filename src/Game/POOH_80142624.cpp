@@ -91,12 +91,14 @@ extern "C" void fn_80142684(Actor* this_) {
         *(u16*)((u8*)this_ + 0x94) != 8 && (*(s32*)((u8*)this_ + 0x230) == 1 || *(s32*)((u8*)this_ + 0x230) == 0)) {
         DrawRec rec;
         f32 mtx[12];
-        poohDrawShadow(this_);
+        s32 room = this_->field_04;
+        JUtility::TColor color(0, 0, 0, 0x80);
+        fn_80158B5C(*(void**)((u8*)lbl_8053AB10 + 0x2c), room, 40.0f, &this_->field_0C, color);
         ((u8*)&rec.w10)[3] = (u8)(s32)*(f32*)((u8*)this_ + 0x270);
         rec.w30 = 9;
         if (*(u16*)((u8*)this_ + 0x94) == 3 || *(u16*)((u8*)this_ + 0x94) == 7) {
             idx = *(s32*)((u8*)this_ + 0x25c);
-            scale = lbl_8053CF2C;
+            scale = -1.0f;
             if (idx > 5) {
                 scale = 1.0f;
                 idx -= 6;
@@ -114,7 +116,7 @@ extern "C" void fn_80142684(Actor* this_) {
             mtx[7] = 0.0f;
             mtx[11] = 0.0f;
             rec.w18 = mtx;
-            fn_801EFD34(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+0xa4))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, lbl_8053CF38, 0.0f);
+            fn_801EFD34(this_, (*(PoohResMgr**)((u8*)lbl_8053AAF8+0xa4))->getResource(0x54494d47, lbl_8049F318[idx]), &rec, 7, 0.0f, -8.0f, 0.0f);
         } else {
             fn_801F06F0(this_, lbl_80465B50, *(s32*)((u8*)this_ + 0x25c) + 0x84, &rec, 7, 1.0f, 1.0f);
         }
