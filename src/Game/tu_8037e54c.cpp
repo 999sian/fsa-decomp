@@ -3097,7 +3097,7 @@ static inline void finishMessageLine(char* out, char* line, s32 col, f32 width, 
     strcat(out, line);
 }
 extern "C" void fn_80230E1C(s32, s32);
-static inline bool hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
+static inline u32 hasPlayerBit(GameState* g, u8 bit) { return (g->b82 & bit) != 0; }
 
 #pragma optimization_level 3
 extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 fb) {
@@ -3118,8 +3118,8 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
     char line[100];
     char c;
     for (s32 i = 0; i < 2; i++) {
-        (&lbl_8053AD78->f5c)[i] = lbl_805430C8;
-        (&lbl_8053AD78->f64)[i] = lbl_805430C8;
+        (&lbl_8053AD78->f5c)[i] = width;
+        (&lbl_8053AD78->f64)[i] = width;
     }
     out[0] = 0;
     while ((c = (p = str + pos)[0]) != 0) {
@@ -3148,7 +3148,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         mode++;
                     }
                 } else if (t == 0x2e) {
-                    if (player >= 1 && player <= 4 && (lbl_8053AAF8->b82 & flag) != 0 &&
+                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, flag) &&
                         ((u32)(((u8*)lbl_8053AAF8)[0x83] >> shift) & 3) == 1 && fn_8023DE58(player - 1) >= 8) {
                         fn_80230E1C(player - 1, 0);
                     }
@@ -3183,13 +3183,15 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
             }
             pos += p[1];
         } else {
-            line[len++] = c;
+            line[len] = c;
             u32 code = *(u8*)p;
+            len++;
             pos++;
             if (msgFont()->isLeadByte(code)) {
-                line[len++] = str[pos];
                 code <<= 8;
-                code |= (u8)str[pos++];
+                line[len] = str[pos];
+                code |= charCode(str[pos++]);
+                len++;
             }
             JUTFont::TWidth tw;
             msgFont()->getWidthEntry(code, &tw);
