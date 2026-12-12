@@ -77,7 +77,7 @@ extern "C" void fn_8035EA48(void* this_) {
     }
 }
 
-extern "C" void fn_8035EAA4(void* this_) {
+extern "C" void state4__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
         fn_801F0E34(this_, 0x30085, 0);
