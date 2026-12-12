@@ -188,12 +188,44 @@ static inline void tu801D3320_normalize(Vec3f& v) {
     v.scale(tu801D3320_invSqrt(sq));
 }
 
-static inline f32 tu801D3320_normalizeR(Vec3f& v);
+static inline u8 tu801D3320_getRoomIds(char* this_, u8* ids) {
+    return fn_800FD894(GetCurrentSlotPtr(this_ + 0x358), *(s32*)(this_ + 0x4), ids, 0x30);
+}
 
-static inline void tu801D3320_setLen(Vec3f& v, const Vec3f& src, f32 len) {
-    v.set(src);
-    tu801D3320_normalizeR(v);
-    v.scale(len);
+static inline u8 tu801D3320_findFarthest(char* this_) {
+    u8 ids[0x30];
+    int n = tu801D3320_getRoomIds(this_, ids);
+    u8 best = 0;
+    f32 bestD = -1.0f;
+    for (int i = 0; i < n; i++) {
+        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
+            Vec3f p;
+            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
+            if (tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), p)) {
+                f32 dx = p.x - *(f32*)(this_ + 0xc);
+                f32 dy = p.y - *(f32*)(this_ + 0x10);
+                f32 d = dx * dx + dy * dy;
+                if (d > bestD) {
+                    bestD = d;
+                    best = ids[i];
+                }
+            }
+        }
+    }
+    return best;
+}
+
+static inline u8 tu801D3320_collectFree(char* this_, u8* out) {
+    u8 ids[0x30];
+    int n = tu801D3320_getRoomIds(this_, ids);
+    u8 count = 0;
+    for (int i = 0; i < n; i++) {
+        if (tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]))) {
+            count++;
+            *out++ = ids[i];
+        }
+    }
+    return count;
 }
 
 static inline f32 tu801D3320_normalizeR(Vec3f& v) {
