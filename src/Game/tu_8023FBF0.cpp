@@ -901,9 +901,7 @@ inline BOOL isLinkOwnerCached(char* p) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        if (S32(p, 0xd60) >= 0) v = fn_80234004(S32(p, 0xd60));
-        else v = S32(p, 0x1224);
-        return v != linkRankCached(p);
+        return linkRankOwner(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
