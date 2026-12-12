@@ -186,8 +186,19 @@ static inline u8* Tu80390818_getActor(s32 id) {
     return fn_801F666C(fn_801F856C(), id);
 }
 
+static inline bool Tu80390818_isSharedMode() {
+    Tu80390818_Game* g = lbl_8053AAF8;
+    if (g->b7F) {
+        u8 r = (g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11);
+        return r != 0;
+    } else {
+        u8 r = (g->mode == 7 || g->mode == 8 || g->mode == 9 || g->mode == 0x16 || g->mode == 10 || g->mode == 11 || g->mode == 12);
+        return r != 0;
+    }
+}
+
 static inline void Tu80390818_releaseActor(s32 id) {
-    if (Tu80390818_isShared() == true) {
+    if (Tu80390818_isSharedMode() == true) {
         u8* a = fn_801F666C(fn_801F856C(), id);
         if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
             fn_802EB27C(a);
@@ -554,9 +565,8 @@ extern "C" void fn_803913E0(Tu80390818* t) {
 }
 #pragma optimization_level 3
 #pragma opt_strength_reduction on
+#pragma opt_lifetimes on
 extern "C" void fn_80391678(Tu80390818* t) {
-    s32 id;
-    s32 i;
     t->m08 = 0;
     t->m20 = 0;
     t->m24 = 0;
@@ -581,29 +591,22 @@ extern "C" void fn_80391678(Tu80390818* t) {
     if (lbl_8053AD78->mED != 0 && t->m18 == lbl_8053AD78->m110) {
         lbl_8053AD78->mED = 0;
     }
+    s32 i;
+    s32 id;
     for (i = 0; i < 4; i++) {
         id = t->m48->m180[i];
         if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = fn_801F666C(fn_801F856C(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
-                }
-            }
+            Tu80390818_releaseActor(id);
             t->m48->m180[i] = -1;
         }
         id = t->m4C->m180[i];
         if (id >= 0) {
-            if (Tu80390818_isShared() == true) {
-                u8* a = fn_801F666C(fn_801F856C(), id);
-                if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
-                    fn_802EB27C(a);
-                }
-            }
+            Tu80390818_releaseActor(id);
             t->m4C->m180[i] = -1;
         }
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_strength_reduction off
 // ---- from src/Game/Dtor_lbl804AF490_80391974.cpp ----
 // fn_80391974 - actor@lbl_804AF490: destructor. Reinstalls the base
