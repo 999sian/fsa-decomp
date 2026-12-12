@@ -226,15 +226,76 @@ static inline void initPath(char* path, s32 direction) {
     *(f32*)(path + 0x1c) = center.x + 100.0f;
     *(f32*)(path + 0x20) = center.y;
 }
-#pragma opt_lifetimes off
-extern "C" void fn_80209280(char* this_) {
-    JGeometry::TVec3f pos;
-    u32 actorType;
-    bool direction;
-    s32 i;
-    char* e;
+struct GroupPath {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ JGeometry::TVec2f pos;
+    /* 0x0C */ s32 direction;
+    /* 0x10 */ s16 angle;
+    /* 0x12 */ s16 angleStep;
+    /* 0x14 */ JGeometry::TVec2f left;
+    /* 0x1C */ JGeometry::TVec2f right;
+
+    void init(s32 dir) {
+        char* g = (char*)fn_802D6A9C();
+        JGeometry::TVec2f center;
+        center.set(0.5f * (*(f32*)(g + 0xcc) + *(f32*)(g + 0xd4)), 0.5f * (*(f32*)(g + 0xd0) + *(f32*)(g + 0xd8)));
+        state = 0;
+        switch (dir) {
+        case 0:
+            pos.x = *(f32*)(g + 0xcc) - lbl_8053F934;
+            break;
+        case 1:
+            pos.x = lbl_8053F934 + *(f32*)(g + 0xd4);
+            break;
+        }
+        pos.y = center.y - lbl_8053F938;
+        direction = dir;
+        angle = -0x8000;
+        angleStep = 0x64;
+        if (direction == 0) {
+            angleStep = -angleStep;
+        }
+        left.set(center.x - 100.0f, center.y);
+        right.set(center.x + 100.0f, center.y);
+    }
+    JGeometry::TVec2f getPos() const { return pos; }
+};
+
+// Spawns the group's four members in a row (or column) behind the leader
+static inline void spawnGroup(char* this_) {
+    const f32 height = 24.0f;
+    *(f32*)(this_ + 0x2c) = height;
+    JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(this_ + 0x24);
     f32 dx;
     f32 dy;
+    dx = lbl_8053F918;
+    dy = dx;
+    switch (*(s32*)(this_ + 0x2ac)) {
+    case 0:
+        pos.x -= height;
+        dx = lbl_8053F944;
+        break;
+    case 1:
+        pos.y -= height;
+        dy = lbl_8053F944;
+        break;
+    }
+    char* e = this_;
+    for (s32 i = 0; i < 4; i++) {
+        *(s32*)(e + 0x2b0) = Actor_CreateByID(fn_801F856C(), 'FOBR', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
+        void* a = fn_801F666C(fn_801F856C(), *(s32*)(e + 0x2b0));
+        if (a != 0) {
+            *(s16*)((char*)a + 0x94) = i;
+        }
+        pos.x += dx;
+        pos.y += dy;
+        e += 0x24;
+    }
+}
+#pragma opt_lifetimes off
+extern "C" void fn_80209280(char* this_) {
+    s32 i;
+    char* e;
     fn_801D0ED0(this_);
     *(s32*)(this_ + 0x2ac) = *(u32*)(this_ + 0x90) & 3;
     if (*(s32*)(this_ + 0x2ac) >= 2 || *(s32*)(this_ + 0x2ac) < 0) {
@@ -269,12 +330,12 @@ extern "C" void fn_80209280(char* this_) {
     *(f32*)(this_ + 0x254) = lbl_8053F918;
     *(f32*)(this_ + 0x258) = lbl_8053F918;
 
-    direction = *(s32*)(this_ + 0x340) != 0;
+    i = *(s32*)(this_ + 0x340) != 0;
     char* g = (char*)fn_802D6A9C();
     JGeometry::TVec2f center;
     center.set(0.5f * (*(f32*)(g + 0xcc) + *(f32*)(g + 0xd4)), 0.5f * (*(f32*)(g + 0xd0) + *(f32*)(g + 0xd8)));
     *(s32*)(this_ + 0x34c) = 0;
-    switch (direction) {
+    switch (i) {
     case 0:
         *(f32*)(this_ + 0x350) = *(f32*)(g + 0xcc) - lbl_8053F934;
         break;
@@ -283,10 +344,10 @@ extern "C" void fn_80209280(char* this_) {
         break;
     }
     *(f32*)(this_ + 0x354) = center.y - lbl_8053F938;
-    *(s32*)(this_ + 0x358) = direction;
+    *(s32*)(this_ + 0x358) = i;
     *(s16*)(this_ + 0x35c) = -0x8000;
     *(s16*)(this_ + 0x35e) = 0x64;
-    if ((int)direction == 0) {
+    if (i == 0) {
         *(s16*)(this_ + 0x35e) = -*(s16*)(this_ + 0x35e);
     }
     *(f32*)(this_ + 0x360) = center.x - 100.0f;
@@ -294,6 +355,7 @@ extern "C" void fn_80209280(char* this_) {
     *(f32*)(this_ + 0x368) = center.x + 100.0f;
     *(f32*)(this_ + 0x36c) = center.y;
 
+    JGeometry::TVec3f pos;
     JGeometry::TVec2f vec;
     if(new (&vec) JGeometry::TVec2f) vec.set(*(JGeometry::TVec2f*)(this_+0x350));
     *(f32*)(this_ + 0x24) = vec.x;
@@ -303,6 +365,8 @@ extern "C" void fn_80209280(char* this_) {
     const f32 height=24.0f;
     *(f32*)(this_ + 0x2c) = height;
     pos = *(JGeometry::TVec3f*)(this_ + 0x24);
+    f32 dx;
+    f32 dy;
     dx = lbl_8053F918;
     dy = dx;
     switch (*(s32*)(this_ + 0x2ac)) {
@@ -316,10 +380,9 @@ extern "C" void fn_80209280(char* this_) {
         break;
     }
 
-    actorType=0x464f4252;
     e = this_;
     for (i = 0; i < 4; i++) {
-        *(s32*)(e + 0x2b0) = Actor_CreateByID(fn_801F856C(), actorType, *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
+        *(s32*)(e + 0x2b0) = Actor_CreateByID(fn_801F856C(), 'FOBR', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
         void* a = fn_801F666C(fn_801F856C(), *(s32*)(e + 0x2b0));
         if (a != 0) {
             *(s16*)((char*)a + 0x94) = i;
@@ -329,7 +392,6 @@ extern "C" void fn_80209280(char* this_) {
         e += 0x24;
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void* fn_802095C4(char* this_) {
     fn_80207AC0(this_);
     *(void**)this_ = lbl_804A5C88;
