@@ -310,7 +310,7 @@ extern "C" MenuTables8044 lbl_80490FC8;
 extern "C" void* fn_8013CC50(void*, f32*, u16, s32, s32, s32, s32, s32, f32);
 extern f32 lbl_80543E00;
 extern f32 lbl_80543E04;
-extern "C" u16 lbl_80543DD8[4];
+extern "C" const u16 lbl_80543DD8[4];
 #pragma opt_strength_reduction off
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
