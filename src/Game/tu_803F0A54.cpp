@@ -488,21 +488,8 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
-static inline f32 tu803F_scaleRate(f32 scale, f32 rate) {
-    return scale * rate;
-}
-
-static inline f32 tu803F_slide(s32 d, f32 scale, f32 div) {
-    f32 rate = (f32)(d * d) / div;
-    f32 slide = scale;
-    slide *= rate;
-    return slide;
-}
-
-// Moves a pane horizontally, keeping its y.
-static inline void tu803F_setPaneX(u8* p, u64 tag, f32 x) {
-    f32 y = (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
-    (*(J2DPane**)(p + 0xc))->search(tag)->move(x, y);
+static inline f32 tu803F_getPaneY(u8* p, u64 tag) {
+    return (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
 }
 
 // Slides a group in (its offset eases from `scale` to 0) while fading its panes up.
@@ -1702,80 +1689,69 @@ extern const f32 lbl_805437C4;
 #pragma opt_common_subs off
 extern "C" void fn_803F8354(u8* p) {
     u8* base = (u8*)lbl_80478A60;
-    f32 a;
-    int start;
-    s32 stop;
-    s32 offset;
-    s32 k;
+    f32 rate;
     (*(s16*)(p + 0x240))++;
-    if (*(s16*)(p + 0x240) <= 0) {
-    } else if (*(s16*)(p + 0x240) < 0x19) {
-        *(f32*)(p + 0x164) = lbl_80543754 * (MenuSquare803F(0x19 - *(s16*)(p + 0x240)) / lbl_805437C0);
-        a = (f32)*(s16*)(p + 0x240) / lbl_80543788;
-        if (a < lbl_8054372C) {
-            a = lbl_8054372C;
-        } else if (a > lbl_80543730) {
-            a = lbl_80543730;
-        }
-        tu803F_setAlphas(p, (u64*)(base + 0x5f0), p + 0x312, 20, a);
-    } else {
-        *(f32*)(p + 0x164) = lbl_8054372C;
-        tu803F_setAlphas(p, (u64*)(base + 0x5f0), p + 0x312, 20, lbl_80543730);
-    }
-    if (*(s16*)(p + 0x240) > 0x19) {
-        if (*(s16*)(p + 0x240) < 0x2d) {
-            *(f32*)(p + 0x168) = lbl_80543754 * (MenuSquare803F(0x14 - (*(s16*)(p + 0x240) - 0x19)) / lbl_80543778);
+    if (*(s16*)(p + 0x240) > 0) {
+        if (*(s16*)(p + 0x240) < 25) {
+            rate = MenuSquare803F(25 - *(s16*)(p + 0x240)) / 625.0f;
+            *(f32*)(p + 0x164) = -200.0f * rate;
+            rate = (f32)*(s16*)(p + 0x240) / 25.0f;
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
+            tu803F_setAlphas(p, (u64*)(base + 0x5f0), p + 0x312, 20, rate);
         } else {
-            *(f32*)(p + 0x168) = lbl_8054372C;
+            *(f32*)(p + 0x164) = 0.0f;
+            tu803F_setAlphas(p, (u64*)(base + 0x5f0), p + 0x312, 20, 1.0f);
         }
     }
-    start = 0;
-    k = 0;
-    offset = start;
-    stop = 15;
-    for (; k < 3; k++, start += 10, offset += 10, stop += 10) {
-        if (*(s16*)(p + 0x240) > start) {
-            if (*(s16*)(p + 0x240) < stop) {
-                *(f32*)(p + 0x184 + k * 4) = lbl_8054375C * (MenuSquare803F(15 - (*(s16*)(p + 0x240) - offset)) / lbl_8054378C);
-                a = (f32)(*(s16*)(p + 0x240) - offset) / lbl_805437C4;
-                if (a < lbl_8054372C) {
-                    a = lbl_8054372C;
-                } else if (a > lbl_80543730) {
-                    a = lbl_80543730;
-                }
-                tu803F_setAlphas(p, (u64*)(base + 0x690) + k * 5, p + 0x326 + k * 5, 5, a);
+    if (*(s16*)(p + 0x240) > 25) {
+        if (*(s16*)(p + 0x240) < 45) {
+            rate = MenuSquare803F(20 - (*(s16*)(p + 0x240) - 25)) / 400.0f;
+            *(f32*)(p + 0x168) = -200.0f * rate;
+        } else {
+            *(f32*)(p + 0x168) = 0.0f;
+        }
+    }
+    for (s32 k = 0; k < 3; k++) {
+        if (*(s16*)(p + 0x240) > (int)k * 10) {
+            if (*(s16*)(p + 0x240) < k * 10 + 15) {
+                rate = MenuSquare803F(15 - (*(s16*)(p + 0x240) - k * 10)) / 225.0f;
+                *(f32*)(p + 0x184 + k * 4) = 300.0f * rate;
+                rate = (f32)(*(s16*)(p + 0x240) - k * 10) / 15.0f;
+                if (rate < 0.0f) rate = 0.0f;
+                else if (rate > 1.0f) rate = 1.0f;
+                tu803F_setAlphas(p, (u64*)(base + 0x690) + k * 5, p + 0x326 + k * 5, 5, rate);
             } else {
-                *(f32*)(p + 0x184 + k * 4) = lbl_8054372C;
-                tu803F_setAlphas(p, (u64*)(base + 0x690) + k * 5, p + 0x326 + k * 5, 5, lbl_80543730);
+                *(f32*)(p + 0x184 + k * 4) = 0.0f;
+                tu803F_setAlphas(p, (u64*)(base + 0x690) + k * 5, p + 0x326 + k * 5, 5, 1.0f);
             }
         }
     }
-    if (*(s16*)(p + 0x240) <= 0) {
-    } else if (*(s16*)(p + 0x240) < 15) {
-        *(f32*)(p + 0x198) = lbl_80543760 * (MenuSquare803F(15 - *(s16*)(p + 0x240)) / lbl_8054378C);
-        a = (f32)*(s16*)(p + 0x240) / lbl_805437C4;
-        if (a < lbl_8054372C) {
-            a = lbl_8054372C;
-        } else if (a > lbl_80543730) {
-            a = lbl_80543730;
+    if (*(s16*)(p + 0x240) > 0) {
+        if (*(s16*)(p + 0x240) < 15) {
+            rate = MenuSquare803F(15 - *(s16*)(p + 0x240)) / 225.0f;
+            *(f32*)(p + 0x198) = -450.0f * rate;
+            rate = (f32)*(s16*)(p + 0x240) / 15.0f;
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
+            tu803F_setAlphas(p, (u64*)(base + 0x708), p + 0x335, 26, rate);
+        } else {
+            *(f32*)(p + 0x198) = 0.0f;
+            tu803F_setAlphas(p, (u64*)(base + 0x708), p + 0x335, 26, 1.0f);
         }
-        tu803F_setAlphas(p, (u64*)(base + 0x708), p + 0x335, 26, a);
-    } else {
-        *(f32*)(p + 0x198) = lbl_8054372C;
-        tu803F_setAlphas(p, (u64*)(base + 0x708), p + 0x335, 26, lbl_80543730);
     }
-    if (*(s16*)(p + 0x240) >= 0x4b) {
+    if (*(s16*)(p + 0x240) >= 75) {
         *(s16*)(p + 0x240) = 0;
         fn_803F2660(p);
     }
     (*(J2DPane**)(p + 0xc))->search(0x506d626162623037ULL)->move(*(f32*)(p + 0x15c), *(f32*)(p + 0x160) + *(f32*)(p + 0x164));
-    fn_80402E08(*(void**)(p + 0x74), lbl_8054372C, *(f32*)(p + 0x168));
+    fn_80402E08(*(void**)(p + 0x74), 0.0f, *(f32*)(p + 0x168));
     (*(J2DPane**)(p + 0xc))->search(0x0050737461623034ULL)->move(*(f32*)(p + 0x16c) + *(f32*)(p + 0x184), *(f32*)(p + 0x178));
     (*(J2DPane**)(p + 0xc))->search(0x005068616e623034ULL)->move(*(f32*)(p + 0x170) + *(f32*)(p + 0x188), *(f32*)(p + 0x17c));
     (*(J2DPane**)(p + 0xc))->search(0x0000507275623034ULL)->move(*(f32*)(p + 0x174) + *(f32*)(p + 0x18c), *(f32*)(p + 0x180));
     (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL)->move(*(f32*)(p + 0x190) + *(f32*)(p + 0x198), *(f32*)(p + 0x194));
-    f32 y = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
-    (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0xf4), y);
+    rate = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0xf4), rate);
 }
 #pragma opt_common_subs reset
 extern "C" void fn_803F8AE4(u8* p) {
