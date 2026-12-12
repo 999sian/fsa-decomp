@@ -16,8 +16,8 @@ extern "C" s32 fn_8023885C(s32);
 extern "C" s32 fn_80239108(s32);
 extern "C" s32 fn_80238BC4(s32);
 extern "C" void fn_80238E08(s32);
-extern "C" char lbl_804722B0[];
-extern "C" char lbl_804722D0[];
+extern "C" const f32 lbl_804722B0[4][2];
+extern "C" const f32 lbl_804722D0[4][2];
 extern const JGeometry::TVec3f lbl_80472320[];
 
 struct MrtaResMgr {
