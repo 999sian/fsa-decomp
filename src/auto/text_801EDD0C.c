@@ -14,7 +14,10 @@ extern "C" const void* lbl_804A5760[];
 extern "C" f32 lbl_8053F0B8;
 extern "C" f32 lbl_8053F0BC;
 #pragma opt_propagation on
+extern "C" const f32 lbl_8053F718; // 1.0f
+extern "C" const f32 lbl_8053F71C; // 0.0f
 extern "C" f32 lbl_8053F720;
+extern "C" const f32 lbl_8053F724; // -12.0f
 #pragma gen_fsel on
 extern "C" void fn_801EDD0C(u8* __restrict self) {
     void* res = fn_804032E8('TIMG', lbl_804A5760[*(s32*)(self + 0x280)]);
