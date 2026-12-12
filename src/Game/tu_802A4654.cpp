@@ -371,7 +371,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 }
             }
             if (num == count && fn_8023077C()) {
-                for (k = i = 0; i < 4; i++) {
+                for (i = 0, k = 0; i < 4; i++) {
                     if (found[i] == 0) {
                         for (; k < 4; k++) {
                             if (this_->mPlayer[k] < 0) {
