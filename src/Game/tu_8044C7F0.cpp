@@ -1645,7 +1645,7 @@ extern "C" void fn_80452350(u8* self) {
 		u32 h = fn_804030C4(0x54494d47, (void*)"kk_pYback_01.bti");
 		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
 	} else {
-		u32 h = fn_80403084(0x54494d47, lbl_80491414);
+		u32 h = fn_80403084(0x54494d47, "kk_pCselect_01.bti");
 		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
 	}
 	fn_8044D894(self);
