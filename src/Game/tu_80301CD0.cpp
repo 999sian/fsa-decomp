@@ -112,6 +112,35 @@ static u8 lbl_804DBC18[0x20000];
 static u8 lbl_804FBC18[0x8E00];
 static int lbl_80504A18[4];
 static int lbl_80504A28[4];
+// Per-frame update of one GBA's row of entries: frees the ones marked for it and ages the others.
+static inline void tickRowA(Elem28_80301CD0* row) {
+    for (int j = 0; j < 16; j++) {
+        if (row[j].f25 == 1) {
+            row[j].f24 = 0;
+            row[j].f25 = 0;
+            row[j].f4 = -1;
+        } else if (row[j].f24 == 1 && row[j].f0 < 5) {
+            row[j].f0++;
+        }
+    }
+}
+
+static inline void tickRowB(Elem28_80301CD0* row) {
+    for (int j = 0; j < 40; j++) {
+        if (row[j].f25 == 1 && row[j].f0 == 0) {
+            row[j].f24 = 0;
+            row[j].f25 = 0;
+            row[j].f4 = -1;
+            row[j].fc = -1;
+        } else if (row[j].f25 == 1) {
+            row[j].fc = -1;
+            row[j].f0 = 0;
+        } else if (row[j].f24 == 1 && row[j].f0 < 5) {
+            row[j].f0++;
+        }
+    }
+}
+
 static Elem28_80301CD0 lbl_80504A38[4][16];
 static Elem28_80301CD0 lbl_80505438[4][40];
 static u32 lbl_80506D38[4];
@@ -1711,7 +1740,7 @@ extern "C" s32 fn_803066F0(void* p, s32 idx, s32 max) {
             if (e->f24 != 1 || e->prio != prio) {
                 continue;
             }
-            if (e->f8 != fn_8023DE58(pl) || ((isMode11b_803066F0((u8*)lbl_8053AAF8) || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
+            if (e->f8 != fn_8023DE58(pl) || ((isMode11_803066F0((u8*)lbl_8053AAF8) || ((u8*)lbl_8053AAF8)[0x88] != 0) && e->f23 == 0)) {
                 e->f25 = 1;
                 continue;
             }
