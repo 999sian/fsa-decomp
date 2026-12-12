@@ -1066,11 +1066,11 @@ extern "C" J3DMaterial* fn_800CA7F0(const J3DMaterialFactory* self, J3DMaterial*
     if (material == NULL) {
         material = (J3DMaterial*)operator new(0x4c);
         if (material != NULL) {
-            material->mVtable = __vt__11J3DMaterial;
-            *(s32*)&material->mCurrentMtx0 = 0x3CF3CF00;
-            *(s32*)&material->mCurrentMtx1 = 0x00F3CF3C;
+            *(void**)material = __vt__11J3DMaterial;
+            *(u32*)((u8*)material + 0x40) = 0x3CF3CF00;
+            *(u32*)((u8*)material + 0x44) = 0x00F3CF3C;
             material->initialize();
-            material->mVtable = __vt__17J3DLockedMaterial;
+            *(void**)material = __vt__17J3DLockedMaterial;
             ((J3DLockedMaterial*)material)->initialize();
         }
         void** blk = (void**)operator new(4);
