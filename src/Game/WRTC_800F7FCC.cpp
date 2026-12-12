@@ -92,15 +92,6 @@ static inline f32 WRTC_cosShort(s16 v) {
     return JMath::sincosTable_.mTable[(u32)(u16)v >> 5].second;
 }
 
-// Same layout as JMath::TSinCosTable, with the unsigned table index this file's code uses.
-template <int N, typename T>
-struct WrtcSinCosTable {
-    f32 sinShort(s16 v) const { return mTable[(u32)(u16)v >> (16U - N)].first; }
-    f32 cosShort(s16 v) const { return mTable[(u32)(u16)v >> (16U - N)].second; }
-    std::pair<T, T> mTable[1 << N];
-};
-#define WRTC_SINCOS ((const WrtcSinCosTable<11, f32>&)JMath::sincosTable_)
-
 static inline void WRTC_scaleMtx(f32 m[3][4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
     m[0][1] = 0.0f;
@@ -376,8 +367,9 @@ extern "C" void fn_800F8BAC(void* this_) {
                 ang = owner->m2b4;
             }
             JGeometry::TVec3<f32> res;
-            res.x = k * sinShort(JMath::sincosTable_, ang) + owner->x;
-            res.y = k * cosShort(JMath::sincosTable_, ang) + owner->y;
+            const JMath::TSinCosTable<11, f32>& table = JMath::sincosTable_;
+            res.x = k * sinShort(table, ang) + owner->x;
+            res.y = k * cosShort(table, ang) + owner->y;
             res.z = 10.0f + owner->z;
             return res;
         }
