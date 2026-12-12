@@ -1929,18 +1929,18 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
 }
 #pragma opt_lifetimes reset
 static inline char* RoomExtraPath802D(char* p, s32 index, const char* format, s32 offset) {
-    s32 col;
-    s32 row;
     s32 x = *(s32*)(p + 0x14);
     if (x >= 0 && x < 10) {
         s32 y = *(s32*)(p + 0x18);
         if (y >= 0 && y < 10) {
             const char* name;
-            col = *(s32*)(p + 8);
-            row = *(s32*)(p + 4);
+            s32 col = *(s32*)(p + 8);
+            s32 row = *(s32*)(p + 4);
             if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) name = lbl_804A9530[row][col];
             else name = lbl_80541128;
-            s32 no = ((u8*)p)[y * 10 + x + 0x60];
+            char* cell = p + y * 10;
+            char* cell2 = cell + x;
+            s32 no = ((RoomArrays*)cell2)->roomNumbers[0][0];
             if (no == 255) no = 0;
             sprintf(p + offset, format, name, no / 10, no % 10, index + 1);
             return p + offset;
@@ -1963,7 +1963,6 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
     const char* name;
     s32 tens;
     s32 ones;
-    s32 key;
     s32 number;
     char buf104[32];
     char buf32[32];
@@ -1986,16 +1985,17 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
                 } else {
                     name = lbl_80541128;
                 }
-                number = ((u8*)(this_ + y * 10))[x + 0x60];
+                number = ((RoomArrays*)this_)->roomNumbers[y][x];
                 if (number == 0xff) {
                     number = 0;
                 }
             }
         }
     }
+    s32 key = 0x4d202020;
+    key += ((name[0] - 0x20) << 16) + ((name[1] - 0x20) << 8) + (name[2] - 0x20);
     tens = number / 10;
     ones = number % 10;
-    key = RoomResourceTag802D(name);
     sprintf(buf104, fmt + 0x6f0, name, tens, ones);
     sprintf(buf32, fmt + 0x70c, name, tens, ones);
     if (flag != 0) {
@@ -2047,10 +2047,8 @@ extern "C" void fn_802D8D50(char* this_, u8 flag) {
         }
     }
 
-    f32 t;
-    f32 l;
-    l = lbl_80541144 * (f32)*(s32*)(this_ + 0x14);
-    t = lbl_80541140 * (f32)*(s32*)(this_ + 0x18);
+    f32 l = lbl_80541144 * (f32)*(s32*)(this_ + 0x14);
+    f32 t = lbl_80541140 * (f32)*(s32*)(this_ + 0x18);
     *(f32*)(this_ + 0xcc) = l;
     *(f32*)(this_ + 0xd0) = t;
     *(f32*)(this_ + 0xd4) = lbl_80541144 + l;
