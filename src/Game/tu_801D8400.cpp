@@ -403,8 +403,9 @@ static inline s32 t84FindPlayer(char* p) {
 }
 
 static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, s16 ang) {
-    f32 s = JMASSin(ang);
-    f32 c = JMASCos(ang);
+    f32 c, s;
+    s = JMASSin(ang);
+    c = JMASCos(ang);
     f32 rx = x * c - y * s;
     f32 ry = x * s + y * c;
     v.set(rx, ry);
@@ -899,35 +900,29 @@ extern "C" void fn_801D9960(char* p) {
 #pragma opt_propagation off
 extern "C" BOOL fn_801D95F4(char* p) {
     BOOL ok = FALSE;
-    JGeometry::TVec2<f32> dir;
     JGeometry::TVec3<f32> pos;
     t84FrontPos(p, &pos);
-    int id = Actor_CreateByID(fn_801F856C(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
+    s32 id = t84CreateBomb(p, &pos);
     if (id >= 0) {
         char* a = fn_801F666C(fn_801F856C(), id);
         if (a != NULL) {
+            JGeometry::TVec2<f32> dir;
             s32 pl = t84FindPlayer(p);
             if (pl >= 0) {
-                dir.y = fn_8023E724(pl)->y - pos.y;
-                dir.x = fn_8023E724(pl)->x - pos.x;
+                dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
                 if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
-                    dir.set(lbl_8053F1D8, lbl_8053F1CC);
+                    dir.set(1.0f, 0.0f);
                 } else {
                     dir.normalize();
                 }
             } else {
-                s32 angle = -0x2000;
-                if (*(u32*)(p + 0x230) & 0x2000) angle = 0x2000;
-                s16 ang = -angle;
-                f32 sn = JMASSin(ang);
-                f32 cs = JMASCos(ang);
-                dir.x = lbl_8053F1CC * cs - lbl_8053F1D8 * sn;
-                dir.y = lbl_8053F1CC * sn + lbl_8053F1D8 * cs;
+                s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
+                t84Rotate(dir, 0.0f, 1.0f, -angle);
             }
-            s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
-            f32 sn = JMASSin(r);
-            f32 cs = JMASCos(r);
-            JGeometry::TVec3<f32> vel((dir.x * cs - dir.y * sn) * lbl_8053F220, (dir.x * sn + dir.y * cs) * lbl_8053F220, lbl_8053F1CC);
+            t84Rotate(dir, dir.x, dir.y, -(s16)(fn_801CD664(0xe39) - 0x71c));
+            dir.y *= 2.4f;
+            dir.x *= 2.4f;
+            JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
             *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
             ok = TRUE;
         }
