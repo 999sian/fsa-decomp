@@ -38,7 +38,9 @@ static inline bool playerListBusy(u8* list) {
 struct PlayerArrowPosition {
     u8 pad[0xb00];
     s32 ids[3];
-    u8 padB0C[0xb40 - 0xb0c];
+    u8 padB0C[0xb30 - 0xb0c];
+    s32 bombs[2];
+    u8 padB38[0xb40 - 0xb38];
     s32 rooms[3];
     u8 padB4C[0x12c0 - 0xb4c];
     s32 effectHandle;
@@ -448,28 +450,18 @@ extern "C" u8 fn_802518AC(void*, s32);
 extern "C" u8 fn_80246228(void*);
 extern "C" u8 lbl_8053ABB8[4];
 extern "C" const JGeometry::TVec3<f32> lbl_8046B220[];
-extern "C" void fn_8025785C(void* self) {
-    JGeometry::TVec3f pos;
-    JGeometry::TVec3f v;
-    u8* p = (u8*)self;
-    u8* q;
-    s32 created;
-    s32 i;
-    int cur;
+extern "C" void fn_8025785C(u8* p) {
     if (S32(p, 0xb74) > 0) {
         S32(p, 0xb74) = S32(p, 0xb74) - 1;
     }
-    if (!fn_8022B334(S32(p, 0x4))) goto end;
-    {
+    if (fn_8022B334(S32(p, 0x4))) {
         if (Player_IsLinked(p)) {
-            cur = fn_802416C4(p);
-            s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
-            if (linkedKind != cur) {
+            s32 cur = fn_802416C4(p);
+            if (fn_802373EC(Player_GetLinkTargetIndex(p)) != cur) {
                 fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
             }
         }
-        if (!fn_8022C310(S32(p, 0x4))) goto end;
-        {
+        if (fn_8022C310(S32(p, 0x4))) {
             if (fn_802416C4(p) == 1) {
                 fn_80251AEC(p, 0x39);
             } else if (fn_802416C4(p) == 2) {
@@ -504,17 +496,17 @@ extern "C" void fn_8025785C(void* self) {
                     fn_80251AEC(p, 0x45);
                 } else {
                     if (fn_802415CC(p) < 2) {
-                    s32 n = 0;
-                    if (S32(p, 0xb1c) >= 0) {
-                        n = 1;
-                    }
-                    if (S32(p, 0xb20) >= 0) {
-                        n++;
-                    }
-                    if (S32(p, 0xb24) >= 0) {
-                        n++;
-                    }
-                    if (n >= 3) goto end;
+                        s32 n = 0;
+                        if (S32(p, 0xb1c) >= 0) {
+                            n = 1;
+                        }
+                        if (S32(p, 0xb20) >= 0) {
+                            n++;
+                        }
+                        if (S32(p, 0xb24) >= 0) {
+                            n++;
+                        }
+                        if (n >= 3) goto end;
                     }
                     fn_80251AEC(p, 0x44);
                 }
@@ -525,52 +517,47 @@ extern "C" void fn_8025785C(void* self) {
                         goto end;
                     }
                 }
-                for (s32 j = 0; j < 4; j++) {
-                    if (fn_80243194(p, j) && fn_8023EEB4(j) == 0x52434b32) {
+                for (s32 i = 0; i < 4; i++) {
+                    if (fn_80243194(p, i) && fn_8023EEB4(i) == 0x52434b32) {
                         goto end;
                     }
                 }
-                s32 id = S32(p, 0x3b4);
-                if (*((u8*)fn_802D6A9C() + id + 0x131df) != 0) {
-                if (fn_802518AC(p, 1) == 0) {
-                    fn_8024B298(p, 2, &pos);
-                    pos.y = pos.y + lbl_805400C8;
-                    if (fn_8022461C(&pos, S32(p, 0x3b4)) != 2) {
-                        goto chooseAction;
+                s32 room = S32(p, 0x3b4);
+                if (((Tu80256RoomState*)fn_802D6A9C())->flags[room] != 0) {
+                    if (fn_802518AC(p, 1) == 0) {
+                        JGeometry::TVec3f pos;
+                        fn_8024B298(p, 2, &pos);
+                        pos.y += lbl_805400C8;
+                        if (fn_8022461C(&pos, S32(p, 0x3b4)) == 2) {
+                            goto end;
+                        }
                     }
-                    goto end;
-                }
                 } else if (F32(p, 0x10) > lbl_805400C4) {
                     goto end;
                 }
-chooseAction:
                 if (fn_8025F684(p)) {
                     fn_80251AEC(p, 0x14);
                 } else {
                     fn_80251AEC(p, 0x46);
                 }
             } else if (fn_802416C4(p) == 8) {
-                q = p;
-                for (i = 0; i < 2; i++, q += 4) {
-                    if (S32(q, 0xb30) < 0) {
-                        const JGeometry::TVec3f& initial = lbl_8046B220[S32(p, 0x3dc)];
-                        f32 z;
-                        f32 y;
-                        f32 x;
-                        x = initial.x; y = initial.y; z = initial.z;
-                        v.x = x; v.y = y; v.z = z;
+                for (s32 i = 0; i < 2; i++) {
+                    if (S32(p + i * 4, 0xb30) < 0) {
+                        JGeometry::TVec3f v;
+                        v.set(lbl_8046B220[S32(p, 0x3dc)]);
                         v.add(V3(p, 0x8));
                         v.z = lbl_805400C4;
                         if (fn_8022461C(&v, S32(p, 0x3b4)) == 0xe) {
                             goto end;
                         }
+                        s32 id;
                         if (fn_802415CC(p) >= 2) {
-                            created = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
+                            id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 8, -1, S32(p, 0x4));
                         } else {
-                            created = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
+                            id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
                         }
-                        if (fn_801F666C(fn_801F856C(), created) != NULL) {
-                            S32(p, 0xb30 + i * 4) = created;
+                        if (fn_801F666C(fn_801F856C(), id) != NULL) {
+                            S32(p + i * 4, 0xb30) = id;
                             fn_8024F0E8(p, 0x20006);
                             goto end;
                         }
