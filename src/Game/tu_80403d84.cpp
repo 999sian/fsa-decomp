@@ -1131,16 +1131,6 @@ extern "C" const f32 lbl_80543948;
 struct T5B10;
 extern "C" void fn_804054B8(T5B10*);
 extern "C" void fn_80405B10(T5B10*,s32);
-// Number of choices available on the current page.
-static inline s32 menuChoiceCount(u8* self) {
-	s32 count = 0;
-	for (s32 i = 0; i < 4; i++) {
-		if (*(u32*)(self + 0x38c) & (1 << (*(s32*)(self + 0x340) * 4 + i))) {
-			count++;
-		}
-	}
-	return count;
-}
 // Moves the cursor to choice `index` and restarts the cursor panes.
 static inline void menuMoveCursor(u8* self, s32 index) {
 	*(s32*)(self + 0x348) = index;
