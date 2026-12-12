@@ -890,6 +890,13 @@ struct SpriteTrails802F {
     SpriteTrail802F trails[0x100];
     u8 enabled;
 };
+static inline u8 TrailClampColor802F(s32 v) {
+    s32 c = 0xff;
+    if (v < 0xff) {
+        c = v;
+    }
+    return c;
+}
 static inline u8 TrailAddColor802F(s32 a, s32 b) {
     s32 v = 0xff;
     if (a + b < 0xff) {
@@ -899,121 +906,54 @@ static inline u8 TrailAddColor802F(s32 a, s32 b) {
 }
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
-    u8* table = lbl_8046F940;
-    s32 i;
-    u8* p;
-    u8* c1;
-    u8* c2;
-    s32 off;
-    s32 div;
-    BOOL done;
-    s32 t;
-    u8 a0;
-    u8 a1;
-    u8 a2;
-    u8 a3;
+    SpriteTrails802F* self = (SpriteTrails802F*)this_;
+    const TrailDrawRec802F* rec = (const TrailDrawRec802F*)param_7;
+    BOOL done = FALSE;
+    s32 kind = rec->trail;
+    s32 interval = trailInterval802F[kind];
 
-    done = 0;
-    s32 index = *(s32*)(param_7 + 0x30);
-    off = index * 4;
-    div = ((s32*)(table + 0x1840))[index];
-    if (this_[0xbf98] != 0 && (u32)(param_3 + (param_5 + param_6)) % (u32)div == *(s32*)((u8*)lbl_8053AAF8 + 0x5c) % div) {
-        p = this_;
-        for (i = 0; i < 0x100; i++) {
-            if (*(s32*)(p + 0x2398) == 0) {
-                c1 = table + 0x1720 + off;
-                c2 = table + 0x1768 + off;
-                *(s32*)(p + 0x2398) = ((s32*)(table + 0x17b0))[index];
-                *(f32*)(p + 0x23a0) = ((f32*)(table + 0x17f8))[*(s32*)(param_7 + 0x30)];
-                int alpha = (param_7[0x13] * c1[3]) / 255;
-                int green = (param_7[0x11] * c1[1]) / 255;
-                int blue = (param_7[0x12] * c1[2]) / 255;
-                int red = (param_7[0x10] * c1[0]) / 255;
-                *(s32*)(p + 0x239c) = *(s32*)(p + 0x2398);
-                *(f32*)(p + 0x23a4) = src[0];
-                *(f32*)(p + 0x23a8) = src[1];
-                *(f32*)(p + 0x23ac) = src[2];
-                *(s32*)(p + 0x23b0) = param_3;
-                *(s32*)(p + 0x23b4) = param_4;
-                *(s32*)(p + 0x23b8) = param_5;
-                *(s32*)(p + 0x23bc) = param_6;
-                ((JUtility::TColor*)(p + 0x242c))->set(red, green, blue, alpha);
-                a3 = 0xff;
-                t = param_7[0x17] + c2[3];
-                if (t < 0xff) {
-                    a3 = t;
-                }
-                a2 = 0xff;
-                t = param_7[0x16] + c2[2];
-                if (t < 0xff) {
-                    a2 = t;
-                }
-                a1 = 0xff;
-                t = param_7[0x15] + c2[1];
-                if (t < 0xff) {
-                    a1 = t;
-                }
-                a0 = 0xff;
-                t = param_7[0x14] + c2[0];
-                if (t < 0xff) {
-                    a0 = t;
-                }
-                *(u8*)(p + 0x2430) = a0;
-                *(u8*)(p + 0x2431) = a1;
-                *(u8*)(p + 0x2432) = a2;
-                *(u8*)(p + 0x2433) = a3;
-                void* matrix = *(void**)(param_7 + 0x18);
-                u8 layer = param_7[0x1c];
-                u8 priority = param_7[0x1d];
-                *(u32*)(p + 0x23c0) = *(u32*)(param_7 + 0x0);
-                *(u32*)(p + 0x23c4) = *(u32*)(param_7 + 0x4);
-                *(u32*)(p + 0x23c8) = *(u32*)(param_7 + 0x8);
-                *(u32*)(p + 0x23cc) = *(u32*)(param_7 + 0xc);
-                *(u8*)(p + 0x23d0) = param_7[0x10];
-                *(u8*)(p + 0x23d1) = param_7[0x11];
-                *(u8*)(p + 0x23d2) = param_7[0x12];
-                *(u8*)(p + 0x23d3) = param_7[0x13];
-                *(u8*)(p + 0x23d4) = param_7[0x14];
-                *(u8*)(p + 0x23d5) = param_7[0x15];
-                *(u8*)(p + 0x23d6) = param_7[0x16];
-                *(u8*)(p + 0x23d7) = param_7[0x17];
-                *(u32*)(p + 0x23d8) = *(u32*)(param_7 + 0x18);
-                *(u8*)(p + 0x23dc) = param_7[0x1c];
-                *(u8*)(p + 0x23dd) = param_7[0x1d];
-                *(u8*)(p + 0x23de) = param_7[0x1e];
-                *(u8*)(p + 0x23df) = param_7[0x1f];
-                *(u8*)(p + 0x23e0) = param_7[0x20];
-                *(u8*)(p + 0x23e1) = param_7[0x21];
-                *(u8*)(p + 0x23e2) = param_7[0x22];
-                *(u8*)(p + 0x23e3) = param_7[0x23];
-                *(u8*)(p + 0x23e4) = param_7[0x24];
-                *(u8*)(p + 0x23e5) = param_7[0x25];
-                *(u8*)(p + 0x23e6) = param_7[0x26];
-                *(u32*)(p + 0x23e8) = *(u32*)(param_7 + 0x28);
-                *(u8*)(p + 0x23ec) = param_7[0x2c];
-                *(u8*)(p + 0x23ed) = param_7[0x2d];
-                *(u8*)(p + 0x23ee) = param_7[0x2e];
-                *(u32*)(p + 0x23f0) = *(u32*)(param_7 + 0x30);
-                *(u32*)(p + 0x23f4) = *(u32*)(param_7 + 0x34);
-                *(u32*)(p + 0x23f8) = *(u32*)(param_7 + 0x38);
-                *(u8*)(p + 0x23ec) = 0;
-                *(u8*)(p + 0x23ed) = 1;
-                *(u8*)(p + 0x23ee) = 0;
-                *(s32*)(p + 0x23f0) = -1;
-                *(s32*)(p + 0x23f8) = 0;
-                *(u8*)(p + 0x23dc) = layer;
-                *(u8*)(p + 0x23dd) = priority - 1;
+    if (self->enabled && ((u32)param_3 + (u32)(param_5 + param_6)) % interval == *(s32*)((u8*)lbl_8053AAF8 + 0x5c) % interval) {
+        for (s32 i = 0; i < 0x100; i++) {
+            SpriteTrail802F* trail = &self->trails[i];
+            if (trail->timer == 0) {
+                trail->timer = trailTime802F[kind];
+                trail->scale = trailScale802F[rec->trail];
+                const u8* mul = trailMulColor802F[kind];
+                const u8* add = trailAddColor802F[kind];
+                s32 a = rec->mulA * mul[3] / 255;
+                s32 g = rec->mulG * mul[1] / 255;
+                s32 b = rec->mulB * mul[2] / 255;
+                s32 r = rec->mulR * mul[0] / 255;
+                trail->time = trail->timer;
+                trail->x = src[0];
+                trail->y = src[1];
+                trail->z = src[2];
+                trail->data = param_3;
+                trail->frame = param_4;
+                trail->timg = param_5;
+                trail->tiles = param_6;
+                trail->mulColor.set(r, g, b, a);
+                trail->addColor.set(TrailAddColor802F(rec->addR, add[0]), TrailAddColor802F(rec->addG, add[1]),
+                                    TrailAddColor802F(rec->addB, add[2]), TrailAddColor802F(rec->addA, add[3]));
+                u32 matrix = *(u32*)(param_7 + 0x18);
+                trail->rec = *rec;
+                trail->rec.b2c = 0;
+                trail->rec.b2d = 1;
+                trail->rec.b2e = 0;
+                trail->rec.trail = -1;
+                trail->rec.w38 = 0;
+                trail->rec.b1c = rec->b1c;
+                trail->rec.b1d = rec->b1d - 1;
                 if (matrix != 0) {
-                    JMath::gekko_ps_copy12(p + 0x23fc, matrix);
-                    *(u32*)(p + 0x23d8) = (u32)(p + 0x23fc);
-                } else if (lbl_80541518 != *(f32*)(p + 0x23a0)) {
-                    PSMTXIdentity((MtxPtr)(p + 0x23fc));
-                    *(u32*)(p + 0x23d8) = (u32)(p + 0x23fc);
+                    JMath::gekko_ps_copy12(trail->mtx, (void*)matrix);
+                    trail->rec.mtx = trail->mtx;
+                } else if (lbl_80541518 != trail->scale) {
+                    PSMTXIdentity(trail->mtx);
+                    trail->rec.mtx = trail->mtx;
                 }
-                done = 1;
+                done = TRUE;
                 break;
             }
-            p += 0x9c;
         }
     }
     return done;
