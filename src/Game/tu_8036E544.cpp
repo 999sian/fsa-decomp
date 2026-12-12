@@ -302,7 +302,7 @@ extern "C" void fn_8023077C(void);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 #pragma opt_loop_invariants off
-#pragma opt_common_subs off
+#pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" const f32 lbl_80542DBC;
 extern "C" void fn_8036F5BC(void* this_) {
