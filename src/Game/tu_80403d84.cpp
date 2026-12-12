@@ -223,8 +223,7 @@ struct MenuPanes {
 	J2DPane* screen; // 0x10
 	u8 pad14[0x28 - 0x14];
 	PaneRef* rows[8][5]; // 0x28
-	PaneRef* tabs[3]; // 0xc8
-	PaneRef* cells[3][6]; // 0xd4
+	PaneRef* cells[21]; // 0xc8
 	u8 pad11c[0x128 - 0x11c];
 	PaneRef* names[32]; // 0x128, four per selection
 	PaneRef* icons[24]; // 0x1a8, three per selection
