@@ -1379,7 +1379,7 @@ extern "C" void fn_80403454(s32, s32);
 extern "C" void fn_803E6AB0(u8* p) {
     s32 max, j, k;
     const u64 *aa,*bb,*cc,*dd;
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     const u64* hundredsA = (const u64*)(base + 0xaa0);
     const u64* hundredsB = (const u64*)(base + 0xac0);
     const u64* tensA = (const u64*)(base + 0xa60);
