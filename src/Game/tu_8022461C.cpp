@@ -134,8 +134,7 @@ extern "C" BOOL fn_80225614(f32* pos, s32 room) {
     }
     return FALSE;
 }
-extern const u16 lbl_8046AAC8[9];
-#pragma opt_common_subs reset
+
 extern "C" BOOL fn_802258D4(f32* pos, s32 room) {
     struct TileRect { f32 x0, y0, x1, y1; };
     struct TileStageMap {
