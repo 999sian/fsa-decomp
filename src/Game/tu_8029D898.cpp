@@ -54,6 +54,9 @@ struct WaveOwner {
 extern char lbl_804A7C98[];
 extern void* lbl_8053AC98;
 extern char* lbl_8053AB10;
+extern const u8 lbl_8046C4A8[];
+extern "C" u8 lbl_8046C4C8[];
+extern "C" u8 lbl_8046C508[];
 extern "C" u8 lbl_8046C5A0[];
 extern "C" u8 lbl_8046C528[];
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
