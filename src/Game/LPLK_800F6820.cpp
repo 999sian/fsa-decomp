@@ -239,44 +239,42 @@ static s32 sLplkPullFrame[4] = {0x285, 0x293, 0x28c, 0x29a};
 static s32 sLplkFlyFrame[4] = {0x2a1, 0x2a9, 0x2a5, 0x2ad};
 #pragma opt_propagation off
 extern "C" void fn_800F6AB4(char* this_) {
-    s32* base = (s32*)lbl_8049C518;
     DrawRec rec;
-    f32 arr[12];
+    f32 mtx[3][4];
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        fn_801F02BC(this_, lbl_80463710, *(u8*)(this_ + 0x235) + base[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, lbl_8053BF30, lbl_8053BF30);
-        return;
+        fn_801F02BC(this_, lbl_80463710, *(u8*)(this_ + 0x235) + sLplkGroundFrame[*(u8*)(this_ + 0x234)], rec.ids, 0, 0, 0, 1.0f, 1.0f);
+        break;
     case 2:
         *(f32*)(this_ + 0xc) += *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) += *(f32*)(this_ + 0x264);
-        fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + (base + 8)[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, lbl_8053BF30, lbl_8053BF30);
+        fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkFlyFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         *(f32*)(this_ + 0xc) -= *(f32*)(this_ + 0x260);
         *(f32*)(this_ + 0x10) -= *(f32*)(this_ + 0x264);
         break;
     case 4:
         break;
-    default:
-        {
-            f32 f = lbl_8053BF30 + lbl_8053BF3C * ((f32)*(s32*)(this_ + 0x244) / lbl_8053BF40);
-            if (f > lbl_8053BF44) {
-                f = lbl_8053BF44;
-            }
-            rec.w18 = arr;
-            arr[0] = f;
-            arr[1] = lbl_8053BF48;
-            arr[2] = lbl_8053BF48;
-            arr[3] = lbl_8053BF48;
-            arr[4] = lbl_8053BF48;
-            arr[5] = lbl_8053BF30;
-            arr[6] = lbl_8053BF48;
-            arr[7] = lbl_8053BF48;
-            arr[8] = lbl_8053BF48;
-            arr[9] = lbl_8053BF48;
-            arr[10] = f;
-            arr[11] = lbl_8053BF48;
-            fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + (base + 4)[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, lbl_8053BF30, lbl_8053BF30);
+    default: {
+        f32 scale = 1.0f + 0.3f * ((f32)*(s32*)(this_ + 0x244) / 600.0f);
+        if (scale > 1.3f) {
+            scale = 1.3f;
         }
+        mtx[0][3] = 0.0f;
+        mtx[1][3] = 0.0f;
+        mtx[2][3] = 0.0f;
+        mtx[0][0] = scale;
+        mtx[0][1] = 0.0f;
+        mtx[0][2] = 0.0f;
+        mtx[1][0] = 0.0f;
+        mtx[1][1] = 1.0f;
+        mtx[1][2] = 0.0f;
+        mtx[2][0] = 0.0f;
+        mtx[2][1] = 0.0f;
+        mtx[2][2] = scale;
+        rec.w18 = mtx;
+        fn_801F02BC(this_, lbl_80463724, *(u8*)(this_ + 0x235) + sLplkPullFrame[*(u8*)(this_ + 0x234)], rec.ids, 7, 0, 0, 1.0f, 1.0f);
         break;
+    }
     }
 }
 #pragma opt_propagation reset
