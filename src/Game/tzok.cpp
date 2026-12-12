@@ -886,7 +886,8 @@ static inline void tzokScatter(JGeometry::TVec3f& vel) {
     uy.u = (gy->seed >> 9) | 0x3f800000;
     randY = uy.f;
     randY -= one;
-    y = spread * (two * randY - one);
+    randY = two * randY - one;
+    y = spread * randY;
     gx = lbl_8053AAF8;
     gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
     ux.u = (gx->seed >> 9) | 0x3f800000;
