@@ -381,6 +381,11 @@ static inline void fadeKeys(u8* p, const u64* keys, s32 n, s32 flag, f32 rate) {
 
 // The same for a stage's button, whose row of names can have empty entries.
 static inline void fadeButton(u8* p, s32 stage, f32 rate) {
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
+    }
     for (int i = 0; i < 0xa; i++) {
         if (sButtonTags[stage][i] != 0) {
             T80416BD0_Child* pane = (*(T80416BD0_Child**)(p + 0x24))->slot15(sButtonTags[stage][i]);
