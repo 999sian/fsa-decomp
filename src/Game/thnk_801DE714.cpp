@@ -158,88 +158,88 @@ extern f32 lbl_8053F484;
 extern f32 lbl_8053F48C;
 extern const f32 lbl_8053F494;
 extern const f32 lbl_8053EFBC;
-static inline u8 thnkIsPaused() { return fn_801CCF7C(); }
+static inline bool thnkIsPaused() { return ((bool (*)(void))fn_801CCF7C)(); }
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
+#pragma opt_propagation off
 extern "C" void fn_801DE7AC(void* this_) {
+    bool flag;
+    char* p = (char*)this_;
     f32 v[2];
-    bool flag = ((bool (*)(void))fn_801CCF7C)();
+    flag = ((bool (*)(void))fn_801CCF7C)();
     f32 zero = lbl_8053F480;
-    *(f32*)((char*)this_ + 0x3c) = zero;
-    *(f32*)((char*)this_ + 0x40) = zero;
-    if (*(s32*)((char*)this_ + 0x248) != 0xa) {
-        *(f32*)((char*)this_ + 0x44) = zero;
+    *(f32*)(p + 0x3c) = zero;
+    *(f32*)(p + 0x40) = zero;
+    if (*(s32*)(p + 0x248) != 0xa) {
+        *(f32*)(p + 0x44) = zero;
     }
-    if (*(s32*)((char*)this_ + 0x248) != 0) {
-        if (lbl_8053F480 != *(f32*)((char*)this_ + 0x254) && !flag) {
+    if (*(s32*)(p + 0x248) != 0) {
+        if (lbl_8053F480 != *(f32*)(p + 0x254) && !flag) {
             v[0] = lbl_8053F480;
             v[1] = lbl_8053F480;
-            if (*(u32*)((char*)this_ + 0x230) & 0x4000) {
-                fn_801D01A0(this_, (char*)this_ + 0x2c4, v, *(f32*)((char*)this_ + 0x254));
-            } else if (*(u32*)((char*)this_ + 0x230) & 0x20000) {
-                if (*(s32*)((char*)this_ + 0x2a8) >= 0) {
-                    fn_801D00B4(this_, *(s32*)((char*)this_ + 0x2a8), v, *(f32*)((char*)this_ + 0x254));
+            if (*(u32*)(p + 0x230) & 0x4000) {
+                fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
+            } else if (*(u32*)(p + 0x230) & 0x20000) {
+                if (*(s32*)(p + 0x2a8) >= 0) {
+                    fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
                 }
             } else {
                 void* found = 0;
-                s32 idx = *(s32*)((char*)this_ + 0x2ac);
+                s32 idx = *(s32*)(p + 0x2ac);
                 if (idx >= 0) {
                     found = fn_801F666C(fn_801F856C(), idx);
                 }
                 if (found == 0) {
-                    idx = *(s32*)((char*)this_ + 0x2b0);
+                    idx = *(s32*)(p + 0x2b0);
                     if (idx >= 0) {
                         found = fn_801F666C(fn_801F856C(), idx);
                     }
                 }
                 if (found == 0) {
-                    idx = *(s32*)((char*)this_ + 0x2b4);
+                    idx = *(s32*)(p + 0x2b4);
                     if (idx >= 0) {
                         found = fn_801F666C(fn_801F856C(), idx);
                     }
                 }
                 if (found != 0) {
-                    fn_801D01A0(this_, (char*)found + 0xc, v, *(f32*)((char*)this_ + 0x254));
+                    fn_801D01A0(p, (char*)found + 0xc, v, *(f32*)(p + 0x254));
                 }
             }
-            *(f32*)((char*)this_ + 0x3c) = v[0];
-            *(f32*)((char*)this_ + 0x40) = v[1];
+            *(f32*)(p + 0x3c) = v[0];
+            *(f32*)(p + 0x40) = v[1];
         }
-        switch (*(s32*)((char*)this_ + 0x248)) {
+        switch (*(s32*)(p + 0x248)) {
         case 2:
             if (!flag) {
-                *(f32*)((char*)this_ + 0x44) = lbl_8053F484;
+                *(f32*)(p + 0x44) = lbl_8053F484;
             }
             break;
         case 4:
             if (!flag) {
-                if (*(u32*)((char*)this_ + 0x230) & 0x80000) {
-                    *(f32*)((char*)this_ + 0x44) = lbl_8053F488;
+                if (*(u32*)(p + 0x230) & 0x80000) {
+                    *(f32*)(p + 0x44) = lbl_8053F488;
                 } else {
-                    *(f32*)((char*)this_ + 0x44) = *(s32*)((char*)this_ + 0x2bc) >= 0 ? lbl_8053F48C : lbl_8053F490;
+                    *(f32*)(p + 0x44) = *(s32*)(p + 0x2bc) >= 0 ? lbl_8053F48C : lbl_8053F490;
                 }
             }
             break;
         case 10: {
-            f32 speed = *(f32*)((char*)this_ + 0x44);
-            speed += lbl_8053F494;
-            f32 lim = lbl_8053EFBC;
-            *(f32*)((char*)this_ + 0x44) = speed;
-            lim = -lim;
-            if (*(f32*)((char*)this_ + 0x44) < lim) {
-                *(f32*)((char*)this_ + 0x44) = lim;
+            *(f32*)(p + 0x44) += lbl_8053F494;
+            f32 lim = -lbl_8053EFBC;
+            if (*(f32*)(p + 0x44) < lim) {
+                *(f32*)(p + 0x44) = lim;
             }
             break;
         }
         case 18:
             if (!flag) {
-                *(f32*)((char*)this_ + 0x44) = lbl_8053F494;
+                *(f32*)(p + 0x44) = lbl_8053F494;
             }
             break;
         }
     }
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_801DE9C0(void* this_) {
     fn_801CE2BC();
     fn_8021835C(this_);
