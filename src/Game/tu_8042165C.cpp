@@ -224,6 +224,12 @@ static inline u8* FindHudPane(u8* self, const u64* __restrict tag) {
 static inline bool HudHasFlag(u8* self, u32 mask) {
     return (self[0x259] & (u8)mask) != 0;
 }
+extern const u8 hudTagsHead[0x688] = {1};
+extern const u64 hudItemTags[4][3] = {{1}};
+extern const u64 hudDigitTags0[4][12] = {{1}};
+extern const u64 hudDigitTags1[4][12] = {{1}};
+extern const u8 hudTagsMid[0x440] = {1};
+extern const u64 hudMarkTags[4] = {1};
 // Player bit set kept in a byte of the HUD object.
 struct HudBitFlag {
     u8 value;
@@ -790,37 +796,32 @@ extern "C" void fn_80423804(u8* this_, u32 idx) {
     }
 }
 
-#pragma opt_strength_reduction reset
-#pragma opt_lifetimes off
-#pragma opt_propagation off
-extern "C" void fn_80423DF0(u8* self, s32 player) {
-    s32 j;
-    const u64* pair2;
-    u32 bit;
-    u8* this_ = self;
-    s32 idx;
-    s32 i;
-    const u8* __restrict tbl;
-    u8 mask;
-    i = player;
-    idx = -1;
-    bit = 1U << i;
-    mask = (u8)bit;
-    tbl = lbl_8048E1B8;
-    u8 set = HudHasFlag(this_, bit);
-    if (!set && !fn_80230188(i)) {
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
+extern "C" void fn_80423DF0(u8* this_, s32 i) {
+    const u64* tagsB;
+    const u64* tagsA;
+    u8* pane;
+    u8 flag;
+    const u8* tbl = lbl_8048E1B8;
+    s32 idx = -1;
+    flag = ((HudBitFlag*)(this_ + 0x259))->check(1 << i);
+    if (!flag && !fn_80230188(i)) {
         fn_8022EA0C(i);
-        if (fn_8023BE0C() && !(lbl_8053AED0[0x255] & mask)) {
-            this_[0x259] |= mask;
-            const u64* __restrict tab = (const u64*)(tbl + 0xe28);
-        const u64* pair = tab + i;
-            FindHudPane(this_, pair)[0xb0] = 1;
+        flag = fn_8023BE0C();
+        if (flag && !(lbl_8053AED0[0x255] & (u8)(1 << i))) {
+            ((HudBitFlag*)(this_ + 0x259))->set(1 << i);
+            tagsA = (const u64*)(tbl + 0xe28);
+            tagsA += i;
+            pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+            pane[0xb0] = 1;
         }
-    } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (lbl_8053AED0[0x255] & mask) != 0 || fn_80230188(i)) {
-        this_[0x259] &= ~mask;
-        const u64* __restrict tab = (const u64*)(tbl + 0xe28);
-        const u64* pair = tab + i;
-        FindHudPane(this_, pair)[0xb0] = 0;
+    } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (lbl_8053AED0[0x255] & (u8)(1 << i)) || fn_80230188(i)) {
+        ((HudBitFlag*)(this_ + 0x259))->clear(1 << i);
+        tagsA = (const u64*)(tbl + 0xe28);
+        tagsA += i;
+        pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+        pane[0xb0] = 0;
     }
 
     switch (fn_802373EC(i)) {
@@ -861,40 +862,46 @@ extern "C" void fn_80423DF0(u8* self, s32 player) {
         break;
     }
 
-    s32* __restrict state = (s32*)(this_ + i * 4);
-    if (idx != state[0x148/4] || (lbl_8053AED0[0x255] & mask) != 0) {
-        state[0x148/4] = idx;
-        const u64* pair = (const u64*)(tbl + 0x6e8) + i * 12;
-        pair2 = (const u64*)(tbl + 0x868) + i * 12;
-        for (j = 0; j < 0xc; ) {
+    if (idx != ((s32*)(this_ + 0x148))[i] || (lbl_8053AED0[0x255] & (u8)(1 << i))) {
+        ((s32*)(this_ + 0x148))[i] = idx;
+        tagsA = (const u64*)(tbl + 0x6e8);
+        tagsB = (const u64*)(tbl + 0x868);
+        tagsA += i * 12;
+        tagsB += i * 12;
+        for (s32 j = 0; j < 12; j++) {
             if (j == idx) {
-                FindHudPane(this_, pair)[0xb0] = 1;
-                FindHudPane(this_, pair2)[0xb0] = 1;
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+                pane[0xb0] = 1;
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane[0xb0] = 1;
             } else {
-                FindHudPane(this_, pair)[0xb0] = 0;
-                FindHudPane(this_, pair2)[0xb0] = 0;
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsA);
+                pane[0xb0] = 0;
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane[0xb0] = 0;
             }
-            j++;
-            pair2++;
-            pair++;
+            tagsB++;
+            tagsA++;
         }
         if (fn_8023725C(i) == 2) {
-            const u64* pair = (const u64*)(tbl + 0x688) + i * 3;
-            for (j = 0; j < 3; j++) {
-                FindHudPane(this_, pair)[0xb0] = 1;
-                pair++;
+            tagsB = (const u64*)(tbl + 0x688);
+            tagsB += i * 3;
+            for (s32 j = 0; j < 3; j++) {
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane[0xb0] = 1;
+                tagsB++;
             }
         } else {
-            const u64* pair = (const u64*)(tbl + 0x688) + i * 3;
-            for (j = 0; j < 3; j++) {
-                FindHudPane(this_, pair)[0xb0] = 0;
-                pair++;
+            tagsB = (const u64*)(tbl + 0x688);
+            tagsB += i * 3;
+            for (s32 j = 0; j < 3; j++) {
+                pane = ((HeartPane*)*(u8**)(this_ + 4))->search(*tagsB);
+                pane[0xb0] = 0;
+                tagsB++;
             }
         }
     }
 }
-#pragma opt_propagation reset
-#pragma opt_lifetimes reset
 extern "C" f32 fn_8043D57C(void* = 0);
 extern "C" f32 fn_8043D514(void* = 0);
 extern "C" void fn_80402E08(void* = 0, f32 = 0.0f, f32 = 0.0f);
