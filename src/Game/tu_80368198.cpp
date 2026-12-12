@@ -1570,6 +1570,16 @@ struct GoalTable8036 {
     u8 padb2[2];
     s32 delays[5];
 };
+static inline void findGoalActorIn(void** slot, s32 count) {
+    for (s32 i = 0; i < count; i++) {
+        char* actor = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        if (actor && *(s32*)(actor + 0x1a0) == 'GOL2') {
+            *slot = actor;
+            break;
+        }
+    }
+}
+
 static inline void findGoalActor(void** slot) {
     s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
     for (s32 i = 0; i < n; i++) {
@@ -1593,7 +1603,12 @@ extern "C" void fn_8036C3AC(void* this_) {
     extern u8 sincosTable___5JMath[];
 
     char* self = (char*)this_;
-    GoalTable8036* tbl = (GoalTable8036*)lbl_80474C38;
+    char* tbl = (char*)lbl_80474C38;
+    s32 i;
+    const s32* __restrict delays;
+    const u16* __restrict ids;
+    JGeometry::TVec3<f32>* pt;
+    char* dst;
 
     fn_8010DF98(self);
     *(s32*)(self + 0x23c) = *(s32*)(self + 0x90) & 0x1f;
@@ -1623,24 +1638,34 @@ extern "C" void fn_8036C3AC(void* this_) {
 
     JGeometry::TVec3<f32> pts[5];
     JGeometry::TVec3<f32> t4, t3, t2, t1;
-    pts[0] = *(JGeometry::TVec3<f32>*)(self + 0xc);
-    t1.set(*(f32*)(self+0x24)-80.0f, *(f32*)(self+0x28)-48.0f, 0.0f);
+    f32 bottom;
+    f32 top;
+    pt = pts;
+    *pt = *(JGeometry::TVec3<f32>*)(self + 0xc);
+    top = *(f32*)(self + 0x28) - 48.0f;
+    t1.set(*(f32*)(self + 0x24) - 80.0f, top, 0.0f);
     pts[1] = t1;
-    t2.set(*(f32*)(self+0x24)+80.0f, *(f32*)(self+0x28)-48.0f, 0.0f);
+    t2.set(*(f32*)(self + 0x24) + 80.0f, top, 0.0f);
     pts[2] = t2;
-    t3.set(*(f32*)(self+0x24)-80.0f, 48.0f+*(f32*)(self+0x28), 0.0f);
+    bottom = *(f32*)(self + 0x28) + 48.0f;
+    t3.set(*(f32*)(self + 0x24) - 80.0f, bottom, 0.0f);
     pts[3] = t3;
-    t4.set(80.0f+*(f32*)(self+0x24), 48.0f+*(f32*)(self+0x28), 0.0f);
+    t4.set(*(f32*)(self + 0x24) + 80.0f, bottom, 0.0f);
     pts[4] = t4;
 
-    for (s32 i = 0; i < 5; i++) {
-        ((void**)(self + 0x384))[i] = fn_8013CC50(*(s32*)(self + 4), &pts[i], 1.0f, tbl->emitters[i], 0, tbl->delays[i], 0, 0, 1);
+    dst = self;
+    delays = (s32*)(tbl + 0xb4);
+    ids = (u16*)(tbl + 0xa8);
+    for (i = 0; i < 5; i++, delays++, ids++, pt++, dst += 4) {
+        u16 id = *ids;
+        *(void**)(dst + 0x384) = fn_8013CC50(*(s32*)(self + 4), pt, 1.0f, id, 0, *delays, 0, 0, 1);
     }
     fn_802D7440(fn_802D6A9C(), 0);
 
-    for (s32 i = 0; i < 5; i++) {
-        f32* sc = (f32*)(sincosTable___5JMath + ((u16)tbl->angles[i] >> 5) * 8);
-        ((JGeometry::TVec3<f32>*)(self + 0x2a8))[i].set(*(f32*)(self + 0xc) + 55.0f * sc[1], 32.0f + (*(f32*)(self + 0x10) + 35.0f * sc[0]), 0.0f);
+    for (i = 0; i < 5; i++) {
+        f32* sc = (f32*)(sincosTable___5JMath + ((u16)((s16*)(tbl + 0x6c))[i] >> 5) * 8);
+        f32 sn = sc[0];
+        ((GoalActor8036*)self)->points[i].set(*(f32*)(self + 0xc) + 55.0f * sc[1], 32.0f + (*(f32*)(self + 0x10) + 35.0f * sn), 0.0f);
     }
     *(JGeometry::TVec3<f32>*)(self + 0x2e4) = *(JGeometry::TVec3<f32>*)(self + 0xc);
     findGoalActor((void**)(self + 0x2f4));
