@@ -124,7 +124,7 @@ extern "C" void fn_8035E238(int param_1) {
     *(int*)(p + 0x238) = 0;
 }
 
-extern "C" void fn_8035E274(int param_1) {
+extern "C" void state1__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     int iVar1 = *(int*)(p + 0x238);
     if (iVar1 == 0) {
