@@ -246,8 +246,8 @@ extern f32 lbl_80469FA8[8];
 extern u8 lbl_8046A020[];
 extern u8 lbl_8046A034[];
 void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-void fn_803075AC(u32 x, u32 y, void* v, void* p, int sign, int two, int minus1, u8 p7, u32 u, int zero);
-void fn_80307AC8(u32 x, u32 y, void* v, void* p, int p6, u32 u, int minus1);
+void fn_803075AC(u32 x, s32 y, void* v, void* p, u8 on, s32 two, s32 minus1, s32 p7, u8 u, u8 zero);
+void fn_80307AC8(u32 x, s32 y, void* v, void* p, s32 p6, s32 u, s32 minus1);
 extern f32 lbl_8053F7A0;
 }
 
