@@ -316,13 +316,6 @@ extern "C" f32 lbl_80543898;
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void fn_80402E08(void* p, f32 a, f32 b);
 extern "C" void fn_804023D0(void* p, void* q, u8 b);
-// Pane tables of the menu object: 8 stages, with 4 rows, 3 buttons and 1 title each.
-struct MenuStagePanes {
-	u8 pad0[0x128];
-	PaneRef* rows[32];    // 0x128
-	PaneRef* buttons[24]; // 0x1a8
-	PaneRef* titles[8];   // 0x208
-};
 // Pane names of lbl_8048C2F8, 4 per stage.
 struct MenuRowNames {
 	u64 name0;
