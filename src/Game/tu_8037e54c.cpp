@@ -32,7 +32,6 @@ extern u8 lbl_8050EC80[];
 extern "C" u32 fn_80383EB0(s32 p, s32 q);
 extern "C" u8 fn_80389F78(s32 unused, s32 p, s32 unused2, u32 id, JGeometry::TVec3<f32>* pos, u16 flags);
 extern "C" u8 fn_80389964(s32 unused, s32 self, u32 id, u16 flags);
-extern "C" u8 fn_8038B8A8(s32 unused, s32 p, s32 q, u32 id, u32 flags);
 extern f32 lbl_805430F8;
 extern f32 lbl_805430FC;
 extern u8* lbl_8053AB10;
@@ -2203,20 +2202,28 @@ extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
 extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
-    s32 orig = p;
-    const s32 self = resolvePlayerConst(p);
+    s32 orig;
+    u8 cc;
+    u8 bb;
+    s32 aa;
+    s32 self;
+    orig=p;
+    aa=a;
+    bb=b;
+    cc=c;
+    self=resolvePlayer(orig);
     for (p = 0; p < 4; p++) {
         if (isActive(p) == 9) {
-            if (c) {
+            if (cc) {
                 if (p == self) {
-                    fn_8022FB1C(orig, a);
+                    fn_8022FB1C(orig, aa);
                 } else if (fn_8022CAF8(p) == 4) {
-                    fn_8022FB1C(fn_8022EA0C(p), a);
+                    fn_8022FB1C(fn_8022EA0C(p), aa);
                 } else {
-                    fn_8022FB1C(p, a);
+                    fn_8022FB1C(p, aa);
                 }
             }
-            if (b) fn_8023061C(p, 0);
+            if (bb) fn_8023061C(p, 0);
             *((u8*)lbl_8053AD78->sub[resolvePlayer(p)] + 0x24) = 0;
         }
     }
