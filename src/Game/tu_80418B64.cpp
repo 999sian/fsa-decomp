@@ -1701,108 +1701,82 @@ static inline void HudStepGauge8041(u8* this_, s32 i, s32 bit) {
 }
 
 extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
-    s32 cnt;
-    s32 i;
-    s32 flag;
-    u32 bit;
-    u8 mask;
+    s16* t;
+    s32 j0, j1, j2;
+    u8 *table0, *table1, *table2;
+    s32 flag = (lbl_80529DEC[0x239] & (u8)(1 << idx)) != 0;
 
-    bit = 1 << idx;
-    mask = bit;
-
-    flag = HudCountPending8041(mask);
-    if (flag) {
-        cnt = fn_80237774(idx);
-        s32* slot = (s32*)(lbl_80529DEC + idx * 4 + 0xd8);
-        *(s32*)(lbl_80529DEC + idx * 4 + 0xd8) = cnt;
-        HudSyncCount8041(idx);
-        this_[0x28a] |= (u8)bit;
-        ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] = 0;
-        HudSetCountTransition8041(this_, idx, slot);
-        lbl_80529DEC[0x239] &= ~mask;
+    if (flag != 0) {
+        ((s32*)(lbl_80529DEC + 0xd8))[idx] = fn_80237774(idx);
+        table0 = lbl_80529DEC;
+        for (j0 = 0; j0 < 4; j0++) {
+            if (j0 != idx && fn_8022F514(j0) && fn_8022F3DC(j0) == idx) {
+                *(s32*)(table0 + j0 * 4 + 0xd8) = *(s32*)(table0 + idx * 4 + 0xd8);
+            }
+        }
+        this_[0x28a] |= (u8)(1 << idx);
+        ((s32*)(this_ + 0x198))[idx] = 0;
+        ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+        ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
+        ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
+        ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
+        lbl_80529DEC[0x239] &= ~(u8)(1 << idx);
+    } else if (HudShownCount8041(idx) < (s32)fn_80237774(idx)) {
+        ((s32*)(this_ + 0x198))[idx] = ((s32*)(this_ + 0x198))[idx] + 1;
+        if (((s32*)(this_ + 0x198))[idx] >= 10) {
+            ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] + 1;
+            table1 = lbl_80529DEC;
+            for (j1 = 0; j1 < 4; j1++) {
+                if (j1 != idx && fn_8022F514(j1) && fn_8022F3DC(j1) == idx) {
+                    *(s32*)(table1 + j1 * 4 + 0xd8) = *(s32*)(table1 + idx * 4 + 0xd8);
+                }
+            }
+            this_[0x28a] |= (u8)(1 << idx);
+            ((s32*)(this_ + 0x198))[idx] = 0;
+            fn_80230EB8(idx, 9);
+        }
+        if (this_[0x291] != 0) {
+            ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+            ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
+            ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
+            ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
+        }
+    } else if (HudShownCount8041(idx) > (s32)fn_80237774(idx)) {
+        lbl_80529DEC[0x24a] |= (u8)(1 << idx);
+        ((s32*)(this_ + 0x198))[idx] = ((s32*)(this_ + 0x198))[idx] + 1;
+        if (((s32*)(this_ + 0x198))[idx] >= 10) {
+            ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] - 1;
+            table2 = lbl_80529DEC;
+            for (j2 = 0; j2 < 4; j2++) {
+                if (j2 != idx && fn_8022F514(j2) && fn_8022F3DC(j2) == idx) {
+                    *(s32*)(table2 + j2 * 4 + 0xd8) = *(s32*)(table2 + idx * 4 + 0xd8);
+                }
+            }
+            this_[0x28a] |= (u8)(1 << idx);
+            ((s32*)(this_ + 0x198))[idx] = 0;
+        }
+        if (this_[0x291] != 0) {
+            ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+            ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
+            ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
+            ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
+        }
     } else {
-        s32* slot = (s32*)(lbl_80529DEC + idx * 4 + 0xd8);
-        cnt = *slot;
-        if (cnt < (s32)fn_80237774(idx)) {
-            ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] += 1;
-            if (((HudCounters8041*)(this_ + idx * 4))->countDelay[0] >= 10) {
-                *slot += 1;
-                HudSyncCount8041(idx);
-                this_[0x28a] |= (u8)bit;
-                ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] = 0;
-                fn_80230EB8(idx, 9);
-            }
-            if (this_[0x291] != 0) {
-                HudSetCountTransition8041(this_, idx, slot);
-            }
-        } else {
-            cnt = *slot;
-            if (cnt > (s32)fn_80237774(idx)) {
-            lbl_80529DEC[0x24a] |= mask;
-            ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] += 1;
-            if (((HudCounters8041*)(this_ + idx * 4))->countDelay[0] >= 10) {
-                *slot -= 1;
-                HudSyncCount8041(idx);
-                this_[0x28a] |= (u8)bit;
-                ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] = 0;
-            }
-            if (this_[0x291] != 0) {
-                HudSetCountTransition8041(this_, idx, slot);
-            }
-        } else {
-            ((HudCounters8041*)(this_ + idx * 4))->countDelay[0] = 0;
-        }
+        ((s32*)(this_ + 0x198))[idx] = 0;
     }
 
-    }
-    {
-        s32* slot = (s32*)(lbl_80529DEC + idx * 4 + 0xe8);
-        cnt = *slot;
-        if (cnt < (s32)fn_80236100(idx)) {
-            ((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0]++;
-            if (((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0] >= 2) {
-                *slot += 2;
-                cnt = *slot;
-                if (cnt >= (s32)fn_80236100(idx)) {
-                    *slot = fn_80236100(idx);
-                    fn_80230EB8(idx, 0x51);
-                } else {
-                    fn_80230EB8(idx, 4);
-                }
-                this_[0x28b] |= (u8)bit;
-                ((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0] = 0;
-            }
-        } else {
-            cnt = *slot;
-            if (cnt > (s32)fn_80236100(idx)) {
-                ((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0]++;
-                if (((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0] >= 2) {
-                    *slot -= 2;
-                    cnt = *slot;
-                    if (cnt <= (s32)fn_80236100(idx)) {
-                        *slot = fn_80236100(idx);
-                        fn_80230EB8(idx, 0x51);
-                    } else {
-                        fn_80230EB8(idx, 0x4e);
-                    }
-                    this_[0x28b] |= (u8)bit;
-                    ((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0] = 0;
-                }
-            } else {
-                ((HudCounters8041*)(this_ + idx * 4))->gaugeDelay[0] = 0;
-            }
-        }
-    }
+    HudStepGauge8041(this_, idx, 1 << idx);
 
-    if (((HudCounters8041*)(this_ + idx * 2))->timer[0] > 0) {
-        if (((HudCounters8041*)(this_ + idx * 2))->cooldown[0] == 0) {
-            ((HudCounters8041*)(this_ + idx * 2))->timer[0] -= 1;
+    t = (s16*)(this_ + idx * 2);
+    if (t[0x224 / 2] > 0) {
+        if (t[0x22c / 2] == 0) {
+            t[0x224 / 2]--;
             fn_80230FD0(idx, 0x20034);
-            if (((HudCounters8041*)(this_ + idx * 2))->timer[0] != 0) {
-                ((HudCounters8041*)(this_ + idx * 2))->cooldown[0] = 0xc;
+            if (t[0x224 / 2] != 0) {
+                t[0x22c / 2] = 12;
             }
         } else {
-            ((HudCounters8041*)(this_ + idx * 2))->cooldown[0] -= 1;
+            t[0x22c / 2]--;
         }
     }
 }
