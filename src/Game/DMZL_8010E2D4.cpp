@@ -1355,24 +1355,25 @@ extern "C" void fn_8010F7EC(u8* this_, s32 param) {
         }
         f32 zero = lbl_8053C55C;
         f32 s = sincosTable___5JMath[(u16)*(s32*)(this_ + 0x264) >> 5].sin;
-        m[0][0] = lbl_8053C550;
+        s = lbl_8053C560 * s;
+        m[0][3] = zero;
+        m[1][3] = zero;
+        m[2][3] = s;
+        m[0][0] = 1.0f;
         m[0][1] = zero;
         m[0][2] = zero;
-        m[0][3] = zero;
         m[1][0] = zero;
-        m[1][1] = lbl_8053C550;
+        m[1][1] = 1.0f;
         m[1][2] = zero;
-        m[1][3] = zero;
         m[2][0] = zero;
         m[2][1] = zero;
-        m[2][2] = lbl_8053C550;
-        m[2][3] = lbl_8053C560 * s;
+        m[2][2] = 1.0f;
         prm.mMtx = m;
     }
     if (param == 0x21b) {
-        fn_801F02BC(this_, lbl_8046464C, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, lbl_8053C550, lbl_8053C550);
+        fn_801F02BC(this_, lbl_8046464C, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     } else {
-        fn_801F02BC(this_, lbl_80464660, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, lbl_8053C550, lbl_8053C550);
+        fn_801F02BC(this_, lbl_80464660, param + *(s32*)(this_ + 0x304), &prm, 0x407, 0, 0, 1.0f, 1.0f);
     }
 }
 
