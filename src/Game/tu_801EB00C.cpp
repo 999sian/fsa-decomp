@@ -23,6 +23,10 @@ static inline f32 pushMin(f32 a, f32 b) {
     return __fsel(a - b, b, a);
 }
 
+static inline f32 pushSq(const f32 v) {
+    return v * v;
+}
+
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
@@ -60,57 +64,40 @@ extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<
     *out += b;
 }
 
-extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
-    extern int __float_epsilon[];
-    extern const float lbl_8053F680;
-    extern const float lbl_8053F68C;
-    extern void fn_801CD950(f32* value, f32 target, f32 step);
-
-    out->zero();
+extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
+    out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
-        f32 dx = a->x - *(f32*)(p + 0x0);
-        f32 dy = a->y - *(f32*)(p + 0x4);
+        f32 c;
+        f32 s;
+        f32 ax = a->x;
+        f32 px = *(f32*)(p + 0x0);
+        f32 ay = a->y;
+        f32 py = *(f32*)(p + 0x4);
+        f32 dy;
+        f32 dx;
+        dx = ax - px;
+        dy = ay - py;
         f32 dxx = dx * dx;
         f32 dyy = dy * dy;
-        f32 d2 = dxx + dyy;
         f32 rad = *(f32*)(p + 0x1c);
-        if (d2 <= rad * rad) {
-            s16 ang = *(s16*)(p + 0x30);
-            u32 idx = (u32)(-(s32)ang) >> 2 & 0x3ff8;
-            f32 s = *(f32*)(sincosTable___5JMath + idx);
-            f32 c = *(f32*)(sincosTable___5JMath + idx + 4);
-            f32 x = dx * c - dy * s;
-            f32 y = dx * s + dy * c;
-            f32 r2 = x * x + y * y;
-            f32 len;
-            if (r2 <= lbl_8053F680 * *(f32*)__float_epsilon) {
-                x = 0.0f;
-                y = lbl_8053F68C;
+        if (dxx + dyy <= rad * rad) {
+            s16 ang = -*(s16*)(p + 0x30);
+            s = JMASSin(ang);
+            c = JMASCos(ang);
+            JGeometry::TVec2<f32> dir(dx * c - dy * s, dx * s + dy * c);
+            if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
+                dir.set(0.0f, 0.1f);
             } else {
-                if (r2 <= 0.0f) {
-                    len = r2;
-                } else {
-                    f32 y2 = (f32)__frsqrte(r2);
-                    len = r2 * ((0.5f * y2) * (3.0f - r2 * (y2 * y2)));
-                }
+                f32 len = dir.length();
                 fn_801CD950(&len, *(f32*)(p + 0x1c), *(f32*)(p + 0x28));
-                if (r2 > lbl_8053F680 * *(f32*)__float_epsilon) {
-                    if (r2 > 0.0f) {
-                        f32 y2 = (f32)__frsqrte(r2);
-                        r2 = (0.5f * y2) * (3.0f - r2 * (y2 * y2));
-                    }
-                    x *= r2;
-                    y *= r2;
-                }
-                x *= len;
-                y *= len;
+                dir.normalize();
+                dir.scale(len);
             }
+            f32 x = dir.x;
+            f32 y = dir.y;
             x += *(f32*)(p + 0x0);
             y += *(f32*)(p + 0x4);
-            JGeometry::TVec3<f32> pos;
-            pos.x = x;
-            pos.y = y;
-            pos.z = a->z;
+            JGeometry::TVec3<f32> pos(x, y, a->z);
             out->sub(pos, *a);
             out->z = *(f32*)(p + 0x2c);
         }
