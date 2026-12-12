@@ -137,9 +137,10 @@ static inline bool isRailSlotInRoom(char* this_, u8 slot) {
 
 static inline u8 checkAbove(char* this_) {
     JGeometry::TVec3<f32> pos;
+    f32 z;
     f32 y = *(f32*)(this_ + 0x10) - lbl_8053EED4;
     s32 room = *(s32*)(this_ + 0x4);
-    f32 z = *(f32*)(this_ + 0x14);
+    z = *(f32*)(this_ + 0x14);
     pos.x = *(f32*)(this_ + 0xc);
     pos.y = y;
     pos.z = z;
@@ -168,7 +169,6 @@ static inline void faceRailSlot(char* this_, const u8& slot) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_801C7370(char* this_, u8 param_2) {
-    s32 room;
     JMARandFast* rnd;
     u8 c9;
     u8 c8;
@@ -211,18 +211,10 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
     if (*(u32*)(this_ + 0x524) & 0x1000) {
         if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), 0xff) &&
             !fn_8029E248(lbl_8053AC98, this_ + 0xc, *(s32*)(this_ + 0x4))) {
-            JGeometry::TVec3<f32> tmp;
-            f32 y = *(f32*)(this_ + 0x10) - lbl_8053EED4;
-            room = *(s32*)(this_ + 0x4);
-            f32 z = *(f32*)(this_ + 0x14);
-            tmp.x = *(f32*)(this_ + 0xc);
-            tmp.y = y;
-            tmp.z = z;
-            fn_8029E248(lbl_8053AC98, &tmp, room);
+            checkAbove(this_);
         }
     }
-    room = *(s32*)(this_ + 0x4);
-    if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
+    if (!isRailSlotInRoom(this_, 0xff)) {
         fn_801C79A0(this_);
         return;
     }
@@ -271,8 +263,9 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
         d = fn_801D05F8(this_, this_ + 0xc, lbl_8053EEDC);
         if (d >= 0) {
             s15 = fn_801D0280(this_, d);
-            s14 = *(s16*)(this_ + 0x33c);
-            if (lbl_8053EEE0 * __fabsf((f32)(s16)(s14 - s15)) <= lbl_8053EEE4) {
+            f32 angle = (s16)(*(s16*)(this_ + 0x33c) - s15);
+            angle = __fabsf(angle);
+            if (lbl_8053EEE0 * angle <= lbl_8053EEE4) {
                 r28 = 1;
             }
         }
