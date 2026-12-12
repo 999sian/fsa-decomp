@@ -546,12 +546,84 @@ extern const f32 lbl_8053E724, lbl_8053E728, lbl_8053E72C, lbl_8053E730, lbl_805
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
 
+struct TtatBox {
+    f32 left, top, right, bottom;
+
+    void set(f32 min, f32 max) {
+        left = min;
+        top = min;
+        right = max;
+        bottom = max;
+    }
+};
+
+struct TtatRandomOwner {
+    u8 pad0[0xb4];
+    JMath::TRandom_fast_ rnd;
+};
+
 struct TtatWork {
-    u8 pad0[0x234];
+    void* vtable;
+    s32 room;
+    u8 pad8[4];
+    Vec pos;
+    u8 pad18[0x48];
+    TtatBox hitBox;
+    u8 pad70[0x10];
+    TtatBox moveBox;
+    u32 param;
+    u8 pad94[0x1c];
+    u32 flags;
+    u8 padB4[0x54];
+    s32 drawPriority;
+    u8 pad10C[0x8c];
+    s32 actorId;
+    u8 pad19C[0x94];
+    s32 state;
     s32 timers[3];
-    u8 pad240[0x30];
+    s32 frame;
+    s32 count;
+    s32 turnSpeed;
+    s32 texture;
+    s32 life;
+    s32 intro;
+    s32 kind;
+    s32 baseTexture;
+    s32 mode;
+    s32 slot;
+    s32 parentId;
+    u8 hit;
+    u8 pad26D[3];
     s32 handles[4];
     Vec childPos[4];
+    u8 modeDone;
+    u8 pad2B1;
+    u16 angle;
+    f32 childAngle;
+    void* emitter;
+
+    void setMode(s32 newMode) {
+        if (mode != newMode) {
+            mode = newMode;
+            modeDone = 0;
+            timers[0] = 0;
+            frame = 0;
+            baseTexture = slot << 3;
+            switch (mode) {
+            case 2:
+                frame = 3;
+                break;
+            case 4:
+                frame = 3;
+            case 3:
+                baseTexture += 4;
+                break;
+            default:
+                break;
+            }
+            texture = baseTexture + frame;
+        }
+    }
 };
 
 static inline void ttatSetBox(char* p, s32 ofs, f32 min, f32 max) {
