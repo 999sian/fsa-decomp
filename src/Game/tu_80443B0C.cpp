@@ -97,7 +97,7 @@ extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
     dst[out] = c;
 }
 
-extern "C" void fn_80443D5C(u8* p) {
+extern "C" void fn_80443D5C__9T804446A4Fv(u8* p) {
     if (fn_80402940(*(void**)(p + 8), 10, 0, lbl_80543D78, lbl_80543D7C)) {
         p[0x4d] = 4;
     }
