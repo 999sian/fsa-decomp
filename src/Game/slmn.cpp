@@ -386,6 +386,13 @@ static inline s32 slmnPickDir(char* this_, f32* pos) {
     return fn_801D0020(this_, pos, player, flag);
 }
 
+// Picks a direction from the middle of the parts that are still alive.
+static inline s32 slmnPickCenterDir(char* this_) {
+    f32 pos[3];
+    slmnCenter((Slmn*)this_, pos);
+    return slmnPickDir(this_, pos);
+}
+
 extern "C" void fn_80208520(char* this_, f32* out, f32* step) {
     if (*(s32*)(this_ + 0x2ac) == 0) {
         step[0] = lbl_8053F8E0;
