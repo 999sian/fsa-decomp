@@ -298,8 +298,8 @@ struct EffectRing {
         rx = lbl_8053F678;
         ry = lbl_8053F698;
         off = 0;
-        slot = (JPABaseEmitter**)this;
-        for (i = 0; i < 7; i++, slot++, off += 0x1f70) {
+        slot = (JPABaseEmitter**)&x;
+        for (; i < 7; i++, slot++, off += 0x1f70) {
             JGeometry::TVec3<f32> v;
             s16 ang = -(s16)(angle + off);
             f32 c;
