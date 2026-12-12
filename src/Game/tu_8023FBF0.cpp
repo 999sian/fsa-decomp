@@ -3323,6 +3323,33 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
     return c;
 }
 
+inline s32 countSharingBDBC(char* p, s32& linked) {
+    s32 me;
+    s32 c;
+    s32 i;
+    c = 0;
+    for (i = 0; i < 4; i++) {
+        if (i == S32(p, 0x4)) {
+            c++;
+        } else if (fn_8022F514(i)) {
+            if ((linked = S32(p, 0xd60)) >= 0) {
+                if (linked == fn_8022F3DC(i)) c++;
+            } else {
+                me = S32(p, 0x4);
+                if (me == fn_8022F3DC(i)) c++;
+            }
+        } else if (i == S32(p, 0xd60)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getModeBDBC(char* p, s32& linked) {
+    if (countSharingBDBC(p, linked) <= 1) return 5;
+    s32 index = S32(p, 0xd60);
+    if (index >= 0) return fn_8022CAF8(index);
+    return S32(p, 0x120c);
+}
 inline bool padActiveBDBC(char* p, s32& me) {
     bool ok;
     if (U8(p, 0xc80) == 0) {
@@ -3349,7 +3376,7 @@ void fn_8024BDBC(char* p) {
     if (U8(p,0x454)) return;
     if (countSharing50090R(p,linked,me)>=2) return;
     if (!U8(lbl_8053AAF8,0x7f)) return;
-    u32 pressed = !padActive4(p) ? 0 : fn_80309D24(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec)),0x40);
+    u32 pressed = !padActiveBDBC(p,me) ? 0 : fn_80309D24(lbl_8053AD30,fn_8030AAF4(S32(p,0x11ec)),0x40);
     if (!pressed) return;
     if (S32(p,0x3b4)<8) {
         fn_8015F8FC(PTR(lbl_8053AB10,0x30),S32(p,0x3b4),p+8,5);
