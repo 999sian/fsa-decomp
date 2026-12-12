@@ -797,6 +797,13 @@ static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 on
     out.bits = (base[0xB4 / 4] >> 9) | 0x3F800000;
     return out.value - one;
 }
+static inline f32 ActorRandFrom(void* __restrict game, int multiplier = 0x19660d) {
+    union { u32 bits; f32 value; } out;
+    u32* seed = (u32*)((u8*)game + 0xb4);
+    *seed = *seed * multiplier + 0x3c6ef35f;
+    out.bits = (*seed >> 9) | 0x3f800000;
+    return out.value - 1.0f;
+}
 u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
 {
     s32 dd;
@@ -2549,8 +2556,10 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
 
 #pragma opt_strength_reduction off
 extern "C" void fn_801F52A4(Actor* a) {
-    u32 rnd1Bits;
-    u32 rnd2Bits;
+    s32 idx;
+    f32 x;
+    f32 scale;
+    f32 dy;
     JGeometry::TVec3f p1;
     JGeometry::TVec3f p2;
     u32 name[2];
@@ -2563,9 +2572,9 @@ extern "C" void fn_801F52A4(Actor* a) {
     int i;
     u32 j;
     s32 id;
-    s32 idx = a->field_18C;
 
-    if (!(((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < lbl_80469D48[idx])) return;
+    idx = a->field_18C;
+    if (!(ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f) < lbl_80469D48[idx])) return;
     u32* options = lbl_80469D78 + idx * 8;
     name[0] = lbl_8053F728;
     name[1] = lbl_8053F72C;
@@ -2574,7 +2583,7 @@ extern "C" void fn_801F52A4(Actor* a) {
     count[0] = lbl_80543F48;
     count[1] = lbl_80543F4C;
 
-    switch (options[(s32)(8.0f * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1())]) {
+    switch (options[(s32)(8.0f * ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, 1.0f))]) {
     case 1:
         name[0] = 0x48415254;
         count[0] = 1;
@@ -2641,18 +2650,15 @@ extern "C" void fn_801F52A4(Actor* a) {
     pp = param;
     np = name;
     cp = count;
-    f32 x = a->field_0C.x;
-    f32 zero = lbl_8053F740;
-    f32 scale = lbl_8053F7DC;
-    f32 dy = a->field_0C.y - a->field_0C.z;
+    x = a->field_0C.x;
+    scale = lbl_8053F7DC;
+    dy = a->field_0C.y - a->field_0C.z;
     for (i = 0; i < 2 && *np != 0x4e554c4c; pp++, np++, cp++, i++) {
         n = *cp;
         *pp |= 0x261e00;
         f32 spread = scale * (f32)i;
         for (j = 0; j < n; j++) {
-            p1.x = x;
-            p1.y = dy;
-            p1.z = zero;
+            p1.set(x, dy, 0.0f);
             id = Actor_CreateByID(fn_801F856C(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
             if (id >= 0 && *cp > 1) {
                 void* child = fn_801F666C(fn_801F856C(), id);
