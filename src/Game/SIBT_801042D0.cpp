@@ -64,10 +64,12 @@ extern "C" void fn_801042D0(Actor* this_) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-static inline s32 sibtTableInt(const u8* table, s32 offset) {
+static inline s32 sibtTableInt(const u8* base, s32 offset) {
+    const u8* table = base + 0x220;
     return *(const s32*)(table + offset);
 }
-static inline f32 sibtTableFloat(const u8* table, s32 offset) {
+static inline f32 sibtTableFloat(const u8* base, s32 offset) {
+    const u8* table = base + 0x268;
     return *(const f32*)(table + offset);
 }
 extern "C" void fn_801045D8(Actor* this_) {
