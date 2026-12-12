@@ -128,8 +128,8 @@ extern "C" void fn_803007A0(void) {
 #pragma opt_strength_reduction off
 // Writes the disc's game code into the GBA program's header and redoes the header checksum.
 static inline void setGameCode(u8* rom, const u8* id) {
-    s32 crc;
     s32 i;
+    s32 crc;
 
     rom[0xac] = id[0];
     rom[0xad] = id[1];
@@ -144,15 +144,12 @@ static inline void setGameCode(u8* rom, const u8* id) {
 
 extern "C" void fn_803007D0(void) {
     u8* base = (u8*)lbl_804D6AB8;
-    u8* id;
     u8* ub;
     u8* ud;
-    u32 off;
+    int off;
     u8* thread;
     u8* p;
     s32 j;
-    s32 i;
-    s32 crc;
     u32 tick;
 
     lbl_8053ACC4 = (u8*)DVDGetCurrentDiskID();
@@ -163,18 +160,7 @@ extern "C" void fn_803007D0(void) {
     tick = OSGetTick();
     lbl_8053ACC8 = tick;
     *(u32*)(lbl_8053ACBC + 0xc8) = tick;
-
-    id = lbl_8053ACC4;
-    ub = lbl_8053ACBC;
-    ub[0xac] = id[0];
-    ub[0xad] = id[1];
-    ub[0xae] = id[2];
-    ub[0xaf] = id[3];
-    crc = 0xe7;
-    for (i = 0xa0; i < 0xbd; i++) {
-        crc -= ub[i];
-    }
-    ub[i] = crc;
+    setGameCode(lbl_8053ACBC, lbl_8053ACC4);
 
     p = base + 0x4ce0;
     thread = base + 0x80;
@@ -194,9 +180,9 @@ extern "C" void fn_803007D0(void) {
         OSInitMessageQueue(p, p + 0x20, 1);
         OSCreateThread(thread, fn_80300E1C, p, base + 0xce0 + off, 0x1000, 8, 0);
         OSResumeThread(thread);
+        p += 0xe0;
         off += 0x1000;
         thread += 0x318;
-        p += 0xe0;
     }
 }
 #pragma opt_strength_reduction reset
