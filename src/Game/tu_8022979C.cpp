@@ -73,12 +73,6 @@ static inline void syncSob(u8* p, s32 flag) {
     fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, flag, 0, 0);
 }
 
-static inline void sobDraw(u8* p, void* prm, s32 flag) {
-    s32 id = *(s32*)(p + 0x234);
-    JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(p + 0xc);
-    drawSob(*(s32*)(p + 4), *pos, id, prm);
-    fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, flag, 0, 0);
-}
 
 
 extern "C" char lbl_804A6E20[];
