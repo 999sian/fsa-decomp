@@ -609,16 +609,14 @@ extern "C" f32 lbl_80542B6C;
 extern "C" int __float_epsilon[];
 extern "C" void fn_80363664(char* self) {
     if (*(s32*)(self + 0x248) == 0) {
-        if (!(JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon)) {
+        if (JMathInlineVEC::PSVECSquareMag((Vec*)(self + 0x3c)) <= lbl_80542B6C * *(f32*)__float_epsilon) {
             s32 prev = *(s32*)(self + 0x26c);
             do {
-                const f32* v;
-                char* p = self;
                 *(s32*)(self + 0x23c) = fn_801CD664(4);
-                v = &lbl_8050C088[*(s32*)(self + 0x23c) * 3];
-                *(f32*)(p + 0x3c) = v[0];
-                *(f32*)(p + 0x40) = v[1];
-                *(f32*)(p + 0x44) = v[2];
+                f32* v = (f32*)&lbl_8050C088[*(s32*)(self + 0x23c) * 3];
+                *(f32*)(self + 0x3c) = v[0];
+                *(f32*)(self + 0x40) = v[1];
+                *(f32*)(self + 0x44) = v[2];
                 *(s32*)(self + 0x248) = fn_801CD664(0x14) + 0x1e;
                 *(s32*)(self + 0x26c) = lbl_804745B8[*(s32*)(self + 0x23c) + 0x14];
             } while (*(s32*)(self + 0x26c) == prev);
@@ -1436,7 +1434,6 @@ extern "C" s8 lbl_80542AE0[8];
 extern "C" s8 lbl_80542A78[4];
 extern "C" s8 lbl_80542A7C[4];
 extern "C" u16 lbl_80542AE8[4];
-extern "C" const f32 lbl_8050C088[];
 extern "C" f32 lbl_80542BE4;
 extern "C" f32 lbl_80542BE8;
 extern "C" f32 lbl_80542BEC;
