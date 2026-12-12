@@ -44,6 +44,7 @@ extern "C" void* fn_8023E724(s32 i);
 extern "C" const Vec lbl_804722F0[];
 #pragma opt_propagation off
 extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
+    f32 vy;
     JGeometry::TVec3f saved;
     JGeometry::TVec3f out;
     JGeometry::TBox2f box;
@@ -52,11 +53,12 @@ extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
     s32 hit = 0;
     s32 i;
     saved = *(JGeometry::TVec3f*)&this_->field_0C;
-    this_->field_3C = lbl_804722F0[arg2];
+    this_->field_3C.x = lbl_804722F0[arg2].x;
+    vy = lbl_804722F0[arg2].y;
+    this_->field_3C.y = vy;
+    this_->field_3C.z = lbl_804722F0[arg2].z;
     *(JGeometry::TVec3f*)&this_->field_0C += *(JGeometry::TVec3f*)&this_->field_3C;
-    out.x = 0.0f;
-    out.y = 0.0f;
-    out.z = 0.0f;
+    out.set(0.0f, 0.0f, 0.0f);
     if (fn_801F2618(this_, &out.x, 0)) {
         switch (arg2) {
         case 0: if (out.x >= 0.0f) hit = true; break;
