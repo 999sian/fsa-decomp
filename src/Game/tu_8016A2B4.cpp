@@ -1055,7 +1055,6 @@ static inline f32 effectRandom8016D398(u8* base=lbl_8053AAF8, const unsigned int
     return v.f-lbl_8053D93C;
 }
 
-static inline void positionEffectA8016D398(u8*);
 static inline void spawnEffectA8016D398(void* a5,s32 a3,void* a8) {
     u8* p;
     s32 i;
