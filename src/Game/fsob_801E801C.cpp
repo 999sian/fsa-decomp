@@ -449,66 +449,22 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& out
 
 #pragma gen_fsel on
 static inline f32 fsobClampPositive(f32 value) {
-    return value >= 0.0f ? value : 0.0f;
+    value = value >= 0.0f ? value : 0.0f;
+    return value;
 }
 #pragma gen_fsel off
 
+#pragma gen_fsel on
 extern "C" void fn_801E9224(char* p) {
     if (*(u32*)(p + 0x230) & 0x4000) {
         return;
     }
     u8 done = 0;
-    f32 zero = lbl_8053F5FC;
-    f32 rem = lbl_8053F60C;
-    rem = __fsel(rem, rem, zero);
-    while (zero < rem) {
-        u8 segment = *(u8*)(p + 0x3b0);
-        s32 ti = (s32)*(f32*)(p + 0x3b4);
-        f32 ax;
-        f32 ay;
-        switch ((u8)ti) {
-        case 0: {
-            char* q = p + segment * 8;
-            ax = *(f32*)(q + 0x2b0);
-            ay = *(f32*)(q + 0x2b4);
-            break;
-        }
-        case 16: {
-            char* q = p + segment * 8;
-            ax = *(f32*)(q + 0x2b8);
-            ay = *(f32*)(q + 0x2bc);
-            break;
-        }
-        default: {
-            f32 u, p2x, p3x, p0x, p1x;
-            f32 p0y, p1y, p2y, p3y;
-            if (segment == 0) {
-                p0x = *(f32*)(p + 0x2b0);
-                p0y = *(f32*)(p + 0x2b4);
-            } else {
-                char* q = p + segment * 8;
-                p0x = *(f32*)(q + 0x2a8);
-                p0y = *(f32*)(q + 0x2ac);
-            }
-            u8 count = *(u8*)(p + 0x2ad);
-            char* q = p + segment * 8;
-            p2x = *(f32*)(q + 0x2b8);
-            p2y = *(f32*)(q + 0x2bc);
-            p1x = *(f32*)(q + 0x2b0);
-            p1y = *(f32*)(q + 0x2b4);
-            if (segment == count - 2) {
-                p3x = p2x;
-                p3y = p2y;
-            } else {
-                p3x = *(f32*)(q + 0x2c0);
-                p3y = *(f32*)(q + 0x2c4);
-            }
-            u = 0.0625f * (f32)(u8)ti;
-            ay = fn_801CD6D8(p0y, p1y, p2y, p3y, u);
-            ax = fn_801CD6D8(p0x, p1x, p2x, p3x, u);
-            break;
-        }
-        }
+    f32 rem = fsobClampPositive(lbl_8053F60C);
+    while (rem > 0.0f) {
+        f32 ax, ay;
+        u8 step = (s32)*(f32*)(p + 0x3b4);
+        fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), step, ax, ay);
 
         u8 seg = *(u8*)(p + 0x3b0);
         u8 next = (u8)((s32)*(f32*)(p + 0x3b4) + 1);
@@ -521,62 +477,20 @@ extern "C" void fn_801E9224(char* p) {
             }
         }
 
-        f32 by;
-        f32 bx;
-        switch (next) {
-        case 0: {
-            char* q = p + seg * 8;
-            bx = *(f32*)(q + 0x2b0);
-            by = *(f32*)(q + 0x2b4);
-            break;
-        }
-        case 16: {
-            char* q = p + seg * 8;
-            bx = *(f32*)(q + 0x2b8);
-            by = *(f32*)(q + 0x2bc);
-            break;
-        }
-        default: {
-            f32 u, p2x, p3x, p0x, p1x;
-            f32 p0y, p1y, p2y, p3y;
-            if (seg == 0) {
-                p0x = *(f32*)(p + 0x2b0);
-                p0y = *(f32*)(p + 0x2b4);
-            } else {
-                char* q = p + seg * 8;
-                p0x = *(f32*)(q + 0x2a8);
-                p0y = *(f32*)(q + 0x2ac);
-            }
-            u8 count = *(u8*)(p + 0x2ad);
-            char* q = p + seg * 8;
-            p2x = *(f32*)(q + 0x2b8);
-            p2y = *(f32*)(q + 0x2bc);
-            p1x = *(f32*)(q + 0x2b0);
-            p1y = *(f32*)(q + 0x2b4);
-            if (seg == count - 2) {
-                p3x = p2x;
-                p3y = p2y;
-            } else {
-                p3x = *(f32*)(q + 0x2c0);
-                p3y = *(f32*)(q + 0x2c4);
-            }
-            u = 0.0625f * (f32)next;
-            by = fn_801CD6D8(p0y, p1y, p2y, p3y, u);
-            bx = fn_801CD6D8(p0x, p1x, p2x, p3x, u);
-            break;
-        }
-        }
+        f32 bx, by;
+        fsobCalcPoint((FsobPath*)p, seg, next, bx, by);
 
-        JGeometry::TVec2<f32> ab;
         JGeometry::TVec2<f32> d;
-        ab.set(bx - ax, by - ay);
+        JGeometry::TVec2<f32> ab;
+        ab.x = bx - ax;
+        ab.y = by - ay;
         d.x = bx - *(f32*)(p + 0xc);
         d.y = by - *(f32*)(p + 0x10);
         f32 len = d.length();
         if (rem >= len) {
             *(f32*)(p + 0xc) = bx;
             *(f32*)(p + 0x10) = by;
-            *(f32*)(p + 0x14) = zero;
+            *(f32*)(p + 0x14) = 0.0f;
             if (done) {
                 *(u32*)(p + 0x230) |= 0x4000;
                 *(u8*)(p + 0x3b0) = *(u8*)(p + 0x2ad) - 2;
@@ -598,7 +512,7 @@ extern "C" void fn_801E9224(char* p) {
         }
     }
 }
-
+#pragma gen_fsel off
 extern "C" void* fn_801E97B4(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
