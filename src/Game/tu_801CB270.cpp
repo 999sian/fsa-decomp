@@ -474,6 +474,10 @@ static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
     return (s16)(radian * lbl_8053EF84);
 }
 
+static inline s16 turnAngle(s16 angle, s32 offset) {
+    return angle + offset;
+}
+
 // Distance between two angles, in degrees.
 static inline f32 angleDistance(s16 a, s16 b) {
     s16 diff = a - b;
@@ -517,38 +521,29 @@ extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
             vy = lbl_8053EF60;
         }
         if (fn_801CD664(2) == 0) {
-            f32 sn;
-            f32 cs;
-            cs = JMath::sincosTable_.mTable[0x700].second;
-            sn = JMath::sincosTable_.mTable[0x700].first;
+            f32 cs = JMath::sincosTable_.mTable[0x700].second;
+            f32 sn = JMath::sincosTable_.mTable[0x700].first;
             dir.x = vx * cs - vy * sn;
             dir.y = vx * sn + vy * cs;
         } else {
-            f32 cs;
-            f32 sn;
-            cs = JMath::sincosTable_.mTable[0x100].second;
-            sn = JMath::sincosTable_.mTable[0x100].first;
+            f32 cs = JMath::sincosTable_.mTable[0x100].second;
+            f32 sn = JMath::sincosTable_.mTable[0x100].first;
             dir.x = vx * cs - vy * sn;
             dir.y = vx * sn + vy * cs;
         }
     } else if (distSq <= x * x) {
         moved = 1;
-        s16 dirAngle;
-        s16 facingAngle;
-        facingAngle = dirToAngle(facing);
-        dirAngle = dirToAngle(dir);
-        s16 diff = facingAngle - dirAngle;
-        if (__fabsf((f32)diff) * lbl_8053EF88 > lbl_8053EF8C) {
-            s16 minus;
-            s16 plus;
-            plus = facingAngle + 0x4000;
-            minus = facingAngle - 0x4000;
-            f32 minusDist = __fabsf((f32)(s16)(dirAngle - minus));
+        s16 facingAngle = dirToAngle(facing);
+        s16 dirAngle = dirToAngle(dir);
+        if (angleDistance(facingAngle, dirAngle) > lbl_8053EF8C) {
+            s16 plus = facingAngle + 0x4000;
+            facingAngle -= 0x4000;
+            f32 minusDist = __fabsf((f32)(s16)(dirAngle - facingAngle));
             f32 plusDist = __fabsf((f32)(s16)(dirAngle - plus));
             if (lbl_8053EF88 * plusDist < lbl_8053EF88 * minusDist) {
                 setFromAngle(dir, plus);
             } else {
-                setFromAngle(dir, minus);
+                setFromAngle(dir, facingAngle);
             }
         }
     }
