@@ -28,6 +28,9 @@ struct DrawRec {
     DrawRec() {
         w10 = -1;
         w14 = -1;
+        reset();
+    }
+    void reset() {
         for (u32 i = 0; (u8)i < 0x10; i += 8) {
             ids[(u8)i] = i;
             ids[(u8)(i + 1)] = i + 1;
