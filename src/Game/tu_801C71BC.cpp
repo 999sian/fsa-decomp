@@ -833,47 +833,6 @@ static inline u8 tndrFlagAt(TndrG* mgr, s32 room) {
     return mgr->arr[room];
 }
 
-static inline f32 tndrRandomSpread(f32 range) {
-    f32 r = ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
-    return range * (2.0f * r - 1.0f);
-}
-
-static inline u8 tndrRoomFlag(s32 room) {
-    TndrG* mgr = fn_802D6A9C();
-    return mgr->arr[room];
-}
-
-static inline u8 tndrIsNearRailEnd(char* this_) {
-    u32 c;
-    u8 done = 0;
-    u32 b;
-    u32 a;
-    u8 next;
-    u8 prev;
-    u8* s;
-    if ((*(u32*)(this_ + 0x230) & 0x200000) ||
-        (s = (u8*)GetCurrentSlotPtr(this_ + 0x358), fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), s[3]))) {
-        done = 1;
-    } else if (*(u32*)(this_ + 0x524) & 0x100) {
-        a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-        b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-        if (a < s[2]) s[3] = a;
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-        c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        s = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-        if ((u8)(s8)a < s[2]) s[3] = a;
-        if (&prev != 0) prev = c;
-        if (&next != 0) next = b;
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), prev) ||
-            fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next)) {
-            done = 1;
-        }
-    }
-    return done;
-}
-
 #pragma opt_lifetimes off
 #pragma opt_propagation off
 extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
