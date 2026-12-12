@@ -215,19 +215,7 @@ extern "C" void fn_80130FAC(char* p, s32 state) {
         break;
     case 3:
         *(WpcnVec*)(p + 0x290) = *fn_8023E32C(0);
-        {
-            s32 j;
-            for (j = 0; j < 4; j++) {
-                if (!fn_80230360(j)) {
-                    goto skip;
-                }
-            }
-            *(s32*)(p + 0x278) = 0;
-        skip:
-            for (j = 0; j < 4; j++) {
-                fn_80230498(j, *(WpcnVec*)(p + 0x290), 0xb0, 0, -0x80, -0x80, 1);
-            }
-        }
+        wpcnGatherPlayers(p);
         break;
     case 4:
         for (i = 0; i < 4; i++) {
