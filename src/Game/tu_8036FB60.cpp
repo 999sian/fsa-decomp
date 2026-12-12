@@ -712,8 +712,16 @@ extern "C" void fn_80371284(char* self)
 #pragma opt_propagation reset
 extern "C" void fn_803717CC(char* self)
 {
+	JGeometry::TBox2f area;
+	JGeometry::TBox2f rect;
+	f32 half;
+	f32 y;
+	f32 top;
+	f32 bottom;
+	f32 x;
 	fn_803721F4(self);
-	if (posInBox((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30))) {
+	area = JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30);
+	if (posInArea((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), area)) {
 		for (s32 i = 0; i < 4; i++) {
 			if (fn_8023ED8C(i) != 0) {
 				fn_80230C6C(i);
@@ -736,17 +744,15 @@ extern "C" void fn_803717CC(char* self)
 		*(f32*)(self + 0x24c) = lbl_80542DC4;
 		*(f32*)(self + 0x250) = (lbl_80542DF4 - *(f32*)(self + 0x244)) / lbl_80542E34;
 		*(f32*)(self + 0x254) = (lbl_80542DF8 - *(f32*)(self + 0x248)) / lbl_80542E34;
-		JGeometry::TBox2f rect;
 		rect = *(JGeometry::TBox2f*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
 		f32 height = rect.f.y - rect.i.y;
-		height *= lbl_80542E04;
-		*(f32*)(self + 0x25c) = height;
+		*(f32*)(self + 0x25c) = height * lbl_80542E04;
 		*(f32*)(self + 0x260) = lbl_80542DFC - *(f32*)(self + 0x25c);
-		f32 y = *(f32*)(self + 0x248);
-		f32 half = *(f32*)(self + 0x25c);
-		f32 x = *(f32*)(self + 0x244);
-		f32 bottom = y + half;
-		f32 top = y - half;
+		y = *(f32*)(self + 0x248);
+		half = *(f32*)(self + 0x25c);
+		x = *(f32*)(self + 0x244);
+		bottom = y + half;
+		top = y - half;
 		*(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
 		char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
 		if (*(u8*)(a + 0x840) == 0) {
