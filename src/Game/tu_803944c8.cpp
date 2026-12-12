@@ -2764,6 +2764,20 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
 
 extern "C" const char lbl_805432B8[3];
 
+static inline void msgPutRuby(MsgProc* p, u8 tag) {
+    s32 x = 0;
+    if (!p->testBit(p->cur)) {
+        if (p->layout->m16c == 0 || !p->testBit(p->cur)) {
+            x = p->lineIndent();
+        }
+    }
+    MsgLayout* l = p->layout;
+    f32 fy = (f32)(p->slotLine[p->rubySlot + 3] - p->lineTab[l->m15c] - 1);
+    f32 fx = (f32)x + p->slotOfs[p->rubySlot + 3];
+    l->setRuby(tag, fx, fy);
+    p->rubySlot++;
+}
+
 // NONMATCHING (98%): FP register allocation in indent calc, r6/r7 swap.
 extern "C" void fn_8039CDF8(MsgProc* p, u8 tag) {
     if (p->cur > p->lineTab[p->layout->m15c]) {
