@@ -264,8 +264,8 @@ static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
     return ok;
 }
 
-static inline u8 tu801D3320_pickPoint(u8* list, int n) {
-    s8 point = tu801D3320_pick(list, n);
+static inline int tu801D3320_pickPoint(u8* list, int n) {
+    int point = list[fn_801CD664(n)];
     return point;
 }
 
@@ -343,18 +343,19 @@ extern "C" void fn_801D3320(char* this_) {
     }
 
     u8 count = tu801D3320_collectFree(this_, ids2, free);
-    s8 sel = tu801D3320_pick(free, count);
+    int cnt = count;
+    u8 picked = free[fn_801CD664(cnt)];
+    s8 sel = picked;
     tu801D3320_setCurrent(this_, (u8)sel);
     ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
         return;
     }
     u8 next = fn_801C976C(this_);
-    int curRoom = *(int*)(this_ + 0x4);
-    if (curRoom != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
+    if (!tu801D3320_isInCurrentRoom(this_, next)) {
         return;
     }
-    if (!tu801D3320_contains(next, free, count)) {
+    if (!tu801D3320_contains(next, free, cnt)) {
         return;
     }
     Vec3f cur;
