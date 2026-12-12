@@ -131,6 +131,10 @@ static inline s16 ezmrTurnSpeed(EzmrActor* self) {
     return speed;
 }
 
+static inline f32 ezmrScale(f32 value, f32 scale) {
+    return value * scale;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_801BD348(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
