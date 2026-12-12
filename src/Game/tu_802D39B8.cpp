@@ -2267,10 +2267,11 @@ static inline void clearRoomValues2948() {
 
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
-    for (int i = 0; i < 10; i++) {
+    int group;
+    for (group = 0; group < 10; group++) {
         for (int j = 0; j < 10; j++) {
             for (int k = 0; k < 8; k++) {
-                roomArrays()->flags1048[i][j][k] = 0;
+                roomArrays()->flags1048[group][j][k] = 0;
             }
         }
     }
@@ -2279,20 +2280,30 @@ static inline void clearStageFlags() {
             roomArrays()->values2948[i][j] = 0;
         }
     }
-    for (int i = 0; i < 4; i++) {
+    for (group = 0; group < 4; group++) {
         for (int j = 0; j < 128; j++) {
-            roomArrays()->flags2D48[i][j] = 0;
+            roomArrays()->flags2D48[group][j] = 0;
         }
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            clearRoomState(i, j);
+            for (int k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
+            }
+            for (int k = 0; k < 256; k++) {
+                roomArrays()->values9968[i][j][k] = 0;
+            }
         }
     }
 }
 
-static inline void setRoomPlane(u8* p, u32 room, u8 value) {
-    p[room + 0x131DF] = value;
+// Clears eight of the room's tile flags and the planes stored next to them.
+static inline void clearRoomTiles(char* p, u16* flags, int plane) {
+    for (int k = 0; k < 8; k++) {
+        flags[k] = 0;
+        (&p[plane])[k] = 0;
+    }
 }
 
 // Forgets the carried items and who holds them.
