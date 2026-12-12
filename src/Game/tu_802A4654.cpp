@@ -446,7 +446,6 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         }
                     }
                     if (ready == 4) {
-                        s32 next;
                         for (next = j = 0; j < 4; j++) {
                             if (next == this_->mPlayer[slot]) {
                                 next++;
