@@ -3106,6 +3106,12 @@ static inline u32 hasPlayerBit(GameState* g, s32 player) {
 static inline u32 playerModeBits(GameState* g, s32 player) {
     return (u32)(((u8*)g)[0x83] >> (player * 2)) & 3;
 }
+// How far the message font advances for character `ch`.
+static inline s32 messageCharWidth(int ch) {
+    JUTFont::TWidth tw;
+    msgFont()->getWidthEntry(ch, &tw);
+    return tw.w1;
+}
 // Remembers where marker `mode` is: its x position and its row.
 static inline void setMessageMarker(u8 mode, f32 x, s32 row) {
     (&lbl_8053AD78->f5c)[mode] = x;
@@ -3146,20 +3152,18 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 char t = p[4];
                 if (t == 0 || t == 10 || t == 0x12 || t == 0x19) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        setMessageMarker(mode, width, col - 1);
                         mode++;
                     }
                 } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
                     if (mode < 2) {
-                        (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        setMessageMarker(mode, width, col - 1);
                         lbl_8053AD78->be6 = mode;
                         mode++;
                     }
                 } else if (t == 0x2e) {
-                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, 1 << (player - 1)) &&
-                        ((u32)(((u8*)lbl_8053AAF8)[0x83] >> ((player - 1) * 2)) & 3) == 1 && fn_8023DE58(player - 1) >= 8) {
+                    if (player >= 1 && player <= 4 && hasPlayerBit(lbl_8053AAF8, player - 1) &&
+                        playerModeBits(lbl_8053AAF8, player - 1) == 1 && fn_8023DE58(player - 1) >= 8) {
                         fn_80230E1C(player - 1, 0);
                     }
                 }
