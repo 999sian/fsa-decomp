@@ -109,25 +109,21 @@ extern "C" void fn_8013C628(u8* this_, u8* actor) {
         } else {
             hit = ((*(s32*)(g + 0x4c) == 7 || *(s32*)(g + 0x4c) == 8 || *(s32*)(g + 0x4c) == 9 || *(s32*)(g + 0x4c) == 0x16 || *(s32*)(g + 0x4c) == 0xa || *(s32*)(g + 0x4c) == 0xb || *(s32*)(g + 0x4c) == 0xc) != 0);
         }
-        if (hit) {
-            if (*(s32*)(g + 0x4c) == 0xc) {
-                hit = 0;
-            } else if (g[0x94] == 0) {
-                *(s32*)(this_ + 0xc) += 1;
-                switch (*(s32*)(this_ + 0x8)) {
-                case 0:
-                    if (*(s32*)(this_ + 0xc) >= 8) {
-                        *(s32*)(this_ + 0xc) = 0;
-                        spawnPeff_8013C628(this_, 0);
-                    }
-                    break;
-                case 1:
-                    if (*(s32*)(this_ + 0xc) >= 8) {
-                        *(s32*)(this_ + 0xc) = 0;
-                        spawnPeff_8013C628(this_, 0x30);
-                    }
-                    break;
+        if (hit && *(s32*)(g + 0x4c) != 0xc && g[0x94] == 0) {
+            *(s32*)(this_ + 0xc) += 1;
+            switch (*(s32*)(this_ + 0x8)) {
+            case 0:
+                if (*(s32*)(this_ + 0xc) >= 8) {
+                    *(s32*)(this_ + 0xc) = 0;
+                    spawnPeff_8013C628(this_, 0);
                 }
+                break;
+            case 1:
+                if (*(s32*)(this_ + 0xc) >= 8) {
+                    *(s32*)(this_ + 0xc) = 0;
+                    spawnPeff_8013C628(this_, 0x30);
+                }
+                break;
             }
         }
     }
@@ -194,37 +190,36 @@ extern "C" void fn_8013D5D4(u8* this_) {
 }
 
 extern "C" void __sinit_tu_8013C5C8_cpp_8013D6E4(u8* this_) {
+    struct Info {
+        Info() {
+            PSMTXIdentity(mCamMtx);
+            PSMTXIdentity(mPrjMtx);
+        }
+        void setOrtho(f32 t, f32 b, f32 l, f32 r) { C_MTXLightOrtho(mPrjMtx, t, b, l, r, 0.5f, 0.5f, 0.5f, 0.5f); }
+        f32 mCamMtx[3][4];
+        f32 mPrjMtx[3][4];
+    };
+    struct RM { u32 tvMode; u16 fbWidth; u16 efbHeight; };
+    struct Video {
+        u32 _0;
+        RM* mRenderMode;
+        s32 getFbWidth() const { return mRenderMode->fbWidth; }
+        s32 getEfbHeight() const { return mRenderMode->efbHeight; }
+    };
     if (fn_80134CC8(lbl_8053AAF8)) {
         return;
     }
-    struct SinitPOD_ {
-        f32 cam[3][4];
-        f32 prj[3][4];
-    };
-    SinitPOD_ src;
-    src = *(SinitPOD_*)(*(u8**)(lbl_8053AB10 + 0x24) + 0xe4);
-    f32 info[2][3][4];
-    PSMTXIdentity(info[0]);
-    PSMTXIdentity(info[1]);
+    Info src = *(Info*)(*(u8**)(lbl_8053AB10 + 0x24) + 0xe4);
+    Info info;
     fn_8013B438(lbl_8053AB10);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 0);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 3);
     capture__10JUTTextureFii9_GXTexFmtbUc(*(void**)(lbl_8053AB10 + 0x34), 0, 0, **(u8**)(*(u8**)(lbl_8053AB10 + 0x34) + 0x20), 0, 0);
     fn_8013B490(lbl_8053AB10);
-    f32 info2[2][3][4];
-    PSMTXIdentity(info2[0]);
-    PSMTXIdentity(info2[1]);
-    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info[0]);
-    struct RenderMode_ {
-        u32 tvMode;
-        u16 fbWidth;
-        u16 efbHeight;
-    };
-    RenderMode_* mode = *(RenderMode_**)((u8*)sManager__8JUTVideo + 4);
-    s32 w = mode->fbWidth;
-    s32 h = mode->efbHeight;
-    C_MTXLightOrtho(info[1], 0.0f, (f32)h, 0.0f, (f32)w, 0.5f, 0.5f, 0.5f, 0.5f);
-    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), info, 5);
+    Info info2;
+    PSMTXCopy(*(u8**)(lbl_8053AB10 + 0x10) + 0x80, info.mCamMtx);
+    info.setOrtho(0.0f, ((Video*)sManager__8JUTVideo)->getEfbHeight(), 0.0f, ((Video*)sManager__8JUTVideo)->getFbWidth());
+    draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &info, 5);
     fn_8013B438(lbl_8053AB10);
     GXSetAlphaUpdate(0);
     draw__17JPAEmitterManagerFPC11JPADrawInfoUc(*(void**)(this_ + 0xc), &src, 1);
