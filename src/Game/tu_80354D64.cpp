@@ -120,10 +120,10 @@ static inline s32 mrtaPullSide(void* this_, void* box) {
 }
 
 // Side the block is pushed towards, -1 if none.
-static inline s32 mrtaPushSide(u8* p) {
+static inline s32 mrtaPushSide(void* this_) {
+    Mrta* p = (Mrta*)this_;
     s32 side;
-    if (fn_80239108(*(s32*)(p + 0x198)) >= 4 &&
-        (side = fn_80238BC4(*(s32*)(p + 0x198))) >= 0 && side < 4) {
+    if (fn_80239108(p->field_198) >= 4 && (side = fn_80238BC4(p->field_198)) >= 0 && side < 4) {
         return side;
     }
     return -1;
