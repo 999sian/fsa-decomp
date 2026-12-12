@@ -318,34 +318,20 @@ tail:
 extern "C" void fn_803185A8(Actor* this_)
 {
     u8* self = (u8*)this_;
-    Tu80317Rect rect;
-    Tu80317Vec3 vec;
+    JGeometry::TBox2f rect;
     s32 r;
 
-    rect = *(Tu80317Rect*)(self + 0x60);
-    rect.x0 += *(f32*)(self + 0xc);
-    rect.y0 += *(f32*)(self + 0x10);
-    rect.x1 += *(f32*)(self + 0xc);
-    rect.y1 += *(f32*)(self + 0x10);
+    rect.set(*(JGeometry::TBox2f*)(self + 0x60));
+    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
     fn_80239914(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198));
-
-    *(u64*)&rect = *(u64*)(self + 0x248);
-    *((u64*)&rect + 1) = *(u64*)(self + 0x250);
-    rect.x0 += *(f32*)(self + 0xc);
-    rect.y0 += *(f32*)(self + 0x10);
-    rect.x1 += *(f32*)(self + 0xc);
-    rect.y1 += *(f32*)(self + 0x10);
+    rect = *(JGeometry::TBox2f*)(self + 0x248);
+    rect.addPos(*(JGeometry::TVec2<f32>*)(self + 0xc));
 
     if (*(s32*)(self + 0x230) != 1) {
         fn_8022FEB8(&rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
         r = fn_8022FD8C(*(s32*)(self + 0x198));
         if (r >= 0 && fn_802300EC()) {
-            *(f64*)&vec = *(f64*)(self + 0xc);
-            vec.z = *(f32*)(self + 0x14);
-            if (fn_8038AD24(r, *(s32*)(self + 0x244), *(s32*)(self + 0x198), *(s32*)(self + 4), &vec, 0x10)) {
-                *(s32*)(self + 0x234) = r;
-                *(s32*)(self + 0x230) = 1;
-            }
+            activate80317F18(self, r);
         }
     } else {
         fn_8022FF8C(*(s32*)(self + 0x234), &rect, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
