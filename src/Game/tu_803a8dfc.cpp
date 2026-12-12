@@ -117,11 +117,11 @@ struct MsgRandom {
 struct MsgGame {
     u8 pad[0xb4];
     MsgRandom rnd;
+    BOOL isPlayerActive(s32 i) const { return pad[0x82] & (u8)(1 << i); }
     s32 countPlayers() const {
-        const MsgGame* game = this;
         s32 count = 0;
-        for (u32 i = 0; i < 4; i++) {
-            if (game->pad[0x82] & (u8)(1 << i)) count++;
+        for (s32 i = 0; i < 4; i++) {
+            if (isPlayerActive(i)) count++;
         }
         return count;
     }
@@ -2493,7 +2493,6 @@ extern const u8 lbl_80476208[];
 
 // NONMATCHING (97.5%): register allocation of the timing locals.
 extern "C" void fn_803B03E8(Menu_Intro* p) {
-    IntroTags* tbl = (IntroTags*)lbl_80476208;
     s32 d;
     s32 t0 = *(s16*)(lbl_8050DB0C + 0x260);
     s32 t1 = *(s16*)(lbl_8050DB0C + 0x262);
@@ -2510,22 +2509,20 @@ extern "C" void fn_803B03E8(Menu_Intro* p) {
         f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
         f32 y = 200.0f * ((f32)(d * d) / (f32)(t1 * t1));
         p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c - y);
-        IntroFade(p, tbl->title, 13, d, t1, 0x4c9);
+        IntroFade(p, sIntroTitleTags, 13, d, t1, 0x4c9);
     }
     if (p->timer > start && p->timer <= start + dur + gap * (p->count - 1)) {
         s32 off = 0;
-        u64 (*r3)[3] = (u64 (*)[3])tbl->p3;
-        u64 (*r2)[2] = (u64 (*)[2])tbl->p2;
-        for (s32 i = 0; i < p->count; i++, r3++, r2++) {
+        for (s32 i = 0; i < p->count; i++) {
             if (p->timer >= start + off) {
                 s32 d = p->timer - (start + off);
                 f32 y = 200.0f * ((f32)(d * d) / (f32)(dur * dur));
-                f32 x = p->screens[p->cur]->search((*r3)[2])->getBounds()->i.x;
-                p->screens[p->cur]->search((*r3)[2])->move(x, p->y420 + y);
-                x = p->screens[p->cur]->search((*r2)[1])->getBounds()->i.x;
-                p->screens[p->cur]->search((*r2)[1])->move(x, p->y424 + y);
-                IntroFade(p, *r3, 3, d, dur, 0x4d6);
-                IntroFade(p, *r2, 2, d, dur, 0x4d9);
+                f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + y);
+                x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
+                p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, p->y424 + y);
+                IntroFade(p, sIntroPanelTags[i], 3, d, dur, 0x4d6);
+                IntroFade(p, sIntroOkTags[i], 2, d, dur, 0x4d9);
             }
             off += gap;
         }
