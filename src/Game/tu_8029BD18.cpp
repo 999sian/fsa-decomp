@@ -29,6 +29,12 @@ extern "C" void fn_8029BD84(void* this_) {
     fn_801F06F0(this_, lbl_8046C3E8, 0x17e, 0, 0, 1.0f, 1.0f);
 }
 
+struct PushBlock : public Actor {
+    /* 0x230 */ JGeometry::TVec3f mPrevPos;
+    /* 0x23C */ s32 mTimer;
+    /* 0x240 */ u16 mTileId;
+};
+
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 
 extern "C" u16 fn_80226850(const Vec* pos, s32 room);
