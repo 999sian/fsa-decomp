@@ -27,6 +27,14 @@ static inline f32 pushSq(const f32 v) {
     return v * v;
 }
 
+static inline f32 pushDistSq(f32 x1, f32 y1, f32 x2, f32 y2) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy;
+}
+
 static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
