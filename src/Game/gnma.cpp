@@ -108,38 +108,6 @@ static inline s32 gnmaRandWalkTime() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return (s32)(lbl_8053E780 * (out.value - lbl_8053E754)) + 200;
 }
-// Next random number, as a float in [1, 2).
-static inline f32 gnmaRand12() {
-    char* game = lbl_8053AAF8;
-    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
-    union { u32 bits; f32 value; } out;
-    out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
-    return out.value;
-}
-static inline f32* gnmaSinCosShort(s16 angle) {
-    return (f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
-}
-static inline f32* gnmaSinCos(s16 angle) {
-    return gnmaSinCosShort(angle);
-}
-static inline void gnmaSetVelocity(char* actor, s16 angle, f32 speed) {
-    f32* sinCos = gnmaSinCosShort(angle);
-    JGeometry::TVec3f velocity;
-    velocity.x = speed * sinCos[0];
-    velocity.y = speed * sinCos[1];
-    velocity.z = lbl_8053E744;
-    *(JGeometry::TVec3f*)(actor + 0x3c) = velocity;
-}
-static inline f32 gnmaSinShort(s16 angle) {
-    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
-}
-static inline f32 gnmaCosShort(s16 angle) {
-    return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3) + 4);
-}
-// Moves the actor along y.
-static inline void gnmaAddY(char* p, f32 dy) {
-    *(f32*)(p + 0x10) += dy;
-}
 // Starts walking in the direction at +0x260; fewer bodies left means faster.
 static inline void gnmaStartWalk(char* p) {
     *(s32*)(p + 0x98) = *(s32*)(p + 0x260);
