@@ -229,8 +229,8 @@ static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
     const u16* row;
     const u16* cursor;
     u16 value;
-    rowTile = tile;
     row = values;
+    rowTile = tile;
     for (i = 0; i < 4; i++) {
         column = rowTile;
         cursor = row;
