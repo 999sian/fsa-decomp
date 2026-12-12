@@ -561,7 +561,7 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
     return 0;
 }
 
-#pragma optimization_level 3
+#pragma opt_loop_invariants off
 extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 {
     char* base = lbl_8045E878;
