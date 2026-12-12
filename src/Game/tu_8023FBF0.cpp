@@ -755,7 +755,11 @@ inline BOOL linkRankOwner(char* p) {
     s32 n;
     s32 linked;
     s32 v;
-    v = linkIdx(p);
+    if (S32(p, 0xd60) >= 0) {
+        v = fn_80234004(S32(p, 0xd60));
+    } else {
+        v = S32(p, 0x1224);
+    }
     linked = S32(p, 0xd60);
     if (linked < 0) {
         r = 0;
@@ -1377,7 +1381,8 @@ BOOL fn_80240EF4(char* p) { STATE_OR2(p, 0x1240, 0x42, 0x43); }
 BOOL fn_80240F14(char* p) { return S32(p, 0x1240) == 0x41 ? 1 : 0; }
 
 s32 fn_8023513C(s32);
-int fn_80240F28(char* p) {
+s32 fn_80240F28(char* __restrict self) {
+    char* p = self;
     if (getModeCached(p) == 5) {
         if ((u8)isLinkOwnerCached(p)) {
             return fn_8023513C(fn_8022EA0C(S32(p, 0x4)));
