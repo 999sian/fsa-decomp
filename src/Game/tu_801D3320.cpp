@@ -218,7 +218,7 @@ static inline u8 tu801D3320_findFarthest(char* this_, u8* ids) {
         if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
             Vec3f p;
             p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
-            if (tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), p)) {
+            if (tu801D3320_isFreeT(&p, this_)) {
                 f32 dx = p.x - *(f32*)(this_ + 0xc);
                 f32 dy = p.y - *(f32*)(this_ + 0x10);
                 f32 dx2 = dx * dx;
@@ -261,16 +261,16 @@ extern "C" void fn_801D3320(char* this_) {
     u8 ids[0x30];
     u8 ids2[0x30];
     if (*(u32*)(this_ + 0x230) & 0x2000000) {
-        u8 best = tu801D3320_farthest2(this_, ids);
-        tu801D3320_setCurI(this_, best);
+        u8 best = tu801D3320_findFarthest(this_, ids);
+        tu801D3320_setCurrent(this_, best);
         ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
         return;
     }
 
-    u8 count = tu801D3320_collect2(this_, ids2, free);
+    u8 count = tu801D3320_collectFree(this_, ids2, free);
     int cnt = count;
-    int sel = free[fn_801CD664(cnt)];
-    tu801D3320_setCur(this_, sel);
+    u8 sel = free[fn_801CD664(cnt)];
+    tu801D3320_setCurrent(this_, sel);
     ((Vec3f*)(this_ + 0x32c))->set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff));
     if (count == 1) {
         return;
@@ -280,7 +280,7 @@ extern "C" void fn_801D3320(char* this_) {
     if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
         return;
     }
-    if (!tu801D3320_contains(next, free, cnt)) {
+    if (!tu801D3320_has(next, free, cnt)) {
         return;
     }
     Vec3f cur;
@@ -294,8 +294,8 @@ extern "C" void fn_801D3320(char* this_) {
     }
     Vec3f d = nxt;
     d.sub(cur);
-    d.z = lbl_8053F084;
-    if (d.squared() <= lbl_8053F088 * FLT_EPSILON) {
+    d.z = 0.0f;
+    if (d.squared() <= JGeometry::TUtilf::epsilon()) {
         return;
     }
     Vec3f dir = d;
@@ -303,33 +303,33 @@ extern "C" void fn_801D3320(char* this_) {
     u8 a = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), sel);
     u8 b = fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), next);
     if (a) {
-        if (d.squared() < lbl_8053F090) {
+        if (d.squared() < 1024.0f) {
             d.set(dir);
-            tu801D3320_normalizeR(d);
-            d.scale(lbl_8053F088);
+            d.normalize();
+            d.scale(32.0f);
         }
     } else if (b) {
-        f32 len = PSVECMag(&dir);
-        if (PSVECMag(&d) > len - lbl_8053F088) {
+        f32 len = dir.length();
+        if (d.length() > len - 32.0f) {
             d.set(dir);
-            tu801D3320_normalizeR(d);
-            d.scale(len - lbl_8053F088);
+            d.normalize();
+            d.scale(len - 32.0f);
         }
     }
     ((Vec3f*)(this_ + 0x32c))->add(d);
-    if (!tu801D3320_isFree((Vec3f*)(this_ + 0x32c), *(s32*)(this_ + 0x4)) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
+    if (!tu801D3320_isFreeAt2(*(s32*)(this_ + 0x4), *(Vec3f*)(this_ + 0x32c)) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
         if (b) {
             ((Vec3f*)(this_ + 0x32c))->set(cur);
             return;
         }
         if (a) {
-            tu801D3320_setCur(this_, next);
+            tu801D3320_setCurrent(this_, next);
             ((Vec3f*)(this_ + 0x32c))->set(nxt);
             return;
         }
         ((Vec3f*)(this_ + 0x32c))->set(cur);
         if (fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
-            tu801D3320_setCur(this_, next);
+            tu801D3320_setCurrent(this_, next);
             ((Vec3f*)(this_ + 0x32c))->set(nxt);
         }
     }
