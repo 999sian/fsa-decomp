@@ -105,7 +105,7 @@ extern "C" void fn_80166BD0(u8* this_) {
 
 extern "C" void fn_80166EC4(u8* this_) {
     if (*(void**)(this_ + 0x26c) != 0) {
-        fn_801F71A4(this_ + 0x254, lbl_8053D7F8, lbl_8053D7FC, lbl_8053D800);
+        fn_801F71A4(this_ + 0x254, 0.0f, 1.0f, 10.0f);
         *(u8*)(*(u8**)(this_ + 0x26c) + 0xbb) = (u8)(s32)*(f32*)(this_ + 0x254);
     }
     if (fn_801F3D94(this_, 1) != 0 || fn_801F305C(this_)) {
