@@ -71,7 +71,8 @@ extern "C" u8* lbl_8053AAF8;
 extern "C" const f32 lbl_80542890;
 extern "C" const f32 lbl_80542894;
 extern "C" const f32 lbl_80542898;
-extern "C" const u16 lbl_80542868[2];
+// Tile types of a closed (0) and an open (1) panel.
+extern "C" const u16 lbl_80542868[2] = { 0x360, 0xc };
 extern "C" const f32 lbl_80542870;
 extern "C" const f32 lbl_8054289C;
 extern "C" const f32 lbl_805428A0;
@@ -727,7 +728,6 @@ extern "C" u8 fn_80235448(s32 i);
 extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     u8* self;
     u8* q;
-    u16 idx;
     s32 flags;
     s32 i;
     s32 a;
@@ -782,9 +782,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     }
     if (flags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
-            idx = lbl_80542868[1];
-            *(s32*)(self + 0x254) = 30;
-            spawnGridCounter803597EC(self, idx, 1, flags);
+            spawnGridTimed(self, lbl_80542868[1], 1, 30, flags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -796,14 +794,14 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
     for (a = 0; a < 4; a++) {
         if ((s8)self[0x24a + a] != 0) {
             for (b = 0; b < 4; b++) {
-                if (fn_8022F514((void*)b)) continue;
-                if ((s8)self[0x24a + b] != 0) continue;
-                if ((s8)self[0x246 + b] == 0) continue;
-                if (!areOpposed(self[0x24a + a], self[0x246 + b])) continue;
-                cv[0] = lbl_8054286C;
-                cv[1] = lbl_8054286C;
-                cv[2] = lbl_80542898;
-                fn_802314D8(b, cv);
+                u8 t;
+                if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
+                    areOpposed(self[0x24a + a], t)) {
+                    cv[0] = lbl_8054286C;
+                    cv[1] = lbl_8054286C;
+                    cv[2] = lbl_80542898;
+                    fn_802314D8(b, cv);
+                }
             }
         }
     }
