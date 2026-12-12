@@ -272,8 +272,9 @@ static inline void pushPlayersAlongSlope(u8* self) {
 static inline void pushPlayersAlongSlope(u8* self, s32& i) {
     for (i = 0; i < 4; i++) {
         if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
-            f32 size = __fabsf(JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)));
-            f32 force = size * JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)) * lbl_8054288C;
+            s16 ang = *(s16*)(self + 0x230);
+            f32 size = __fabsf(JMath::sincosTable_.mTable[(u16)ang >> 5].first);
+            f32 force = (size * JMath::sincosTable_.mTable[(u16)ang >> 5].first) * lbl_8054288C;
             if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
                 force *= 5.5f;
             }
