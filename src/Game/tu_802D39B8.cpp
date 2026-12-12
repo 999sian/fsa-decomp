@@ -2282,13 +2282,13 @@ static inline void clearStageFlags() {
         }
     }
     for (int i = 0; i < 4; i++) {
-        for (k = 0; k < 128; k++) {
-            roomArrays()->flags2D48[i][k] = 0;
+        for (j = 0; j < 128; j++) {
+            roomArrays()->flags2D48[i][j] = 0;
         }
     }
     for (int i = 0; i < 10; i++) {
-        for (int j = 0; j < 10; j++) {
-            for (int k = 0; k < 32; k++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 32; k++) {
                 setRoomFlag3548(i, j, k, 0);
                 setRoomFlag6768(i, j, k, 0);
             }
