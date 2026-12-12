@@ -136,7 +136,8 @@ void J2DTevBlock1::initialize()
 
     for (int i = 0; i < 3; i++) {
         const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
-        mSwapModeTables[i]._00 = (info.mR << 6) + ((u8)(u32)info.mG << 4) + (info.mB * 4) + info.mA;
+        u8 green = info.mG;
+        mSwapModeTables[i]._00 = (info.mR << 6) + (green * 16) + (info.mB * 4) + info.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
 
@@ -422,7 +423,7 @@ void J2DTevBlock2::initialize()
     mOrders[0].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
     mOrders[1].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
 
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         mColors[i] = j2dDefaultTevColor;
     }
 
@@ -430,18 +431,20 @@ void J2DTevBlock2::initialize()
     mStages[0].setStageNo(0);
     mStages[1].setStageNo(1);
 
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         mKColors[i] = j2dDefaultTevKColor;
     }
-
 
     mKColorSels[0] = 0xff;
     mKColorSels[1] = 0xff;
     mKAlphaSels[0] = 0xff;
     mKAlphaSels[1] = 0xff;
 
-    for (s32 i = 0; i < 4; i++) {
-        mSwapModeTables[i].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
+    for (int i = 0; i < 4; i++) {
+        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
+        u32 green = info.mG;
+        green &= 0xff;
+        mSwapModeTables[i]._00 = (info.mR << 6) + (green << 4) + (info.mB << 2) + info.mA;
     }
 
     mIndStages[0].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
@@ -865,9 +868,13 @@ void J2DTevBlock4::initialize()
         mKColorSels[i] = -1;
         mKAlphaSels[i] = -1;
     }
-    for (int i = 0; i < 4; i++) {
-        mSwapModeTables[i].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
+    for (int i = 0; i < 3; i++) {
+        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
+        u8 green = info.mG;
+        green &= 0xff;
+        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
     }
+    mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
     for (int i = 0; i < 4; i++) {
         mIndStages[i].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
     }
