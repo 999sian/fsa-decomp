@@ -204,6 +204,7 @@ extern "C" void fn_801AAF44(char* p) {
         if (*(s32*)(p + 0x238) == 0) {
             f32 keepx, keepy, keepz;
             keepx = *(f32*)(p + 0xc);
+            // volatile: the original loads y again for the += below.
             keepy = *(volatile f32*)(p + 0x10);
             keepz = *(f32*)(p + 0x14);
             *(f32*)(p + 0x10) += lbl_8053E794;
