@@ -402,14 +402,15 @@ static inline s32 t84FindPlayer(char* p) {
     return found;
 }
 
-static inline bool t84PlayerNear(char* p) {
+static inline s32 t84NearPlayer(char* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
         if (JGeometry::TUtilf::abs(fn_8023E724(i)->x - F(p, 0xc)) <= lbl_8053F1F4) break;
         if (JGeometry::TUtilf::abs(fn_8023E724(i)->y - F(p, 0x10)) <= lbl_8053F1F4) break;
     }
-    return i < 4;
+    return i;
 }
+static inline bool t84PlayerNear(char* p) { return t84NearPlayer(p) < 4; }
 
 static inline bool t84CanSpawn(char* p) {
     bool can = false;
@@ -466,10 +467,7 @@ extern "C" void fn_801D8B28(char* p) {
         H(p,0x33a)--;
         if(H(p,0x33a)==0) {
             H(p,0x33a)=fn_801CD664(481)+600;
-            u8 can=false;
-            if(fn_801D05F8(p,p+0xc,lbl_8053F1CC)>=0 && I(fn_801DAC6C(),0x80)<30
-                && !(H(fn_801DAC6C(),0x84)&1)) can=true;
-            if(can) fn_801D9C58(p,6);
+            if(t84CanSpawn(p)) fn_801D9C58(p,6);
         }
         break;
     case 5:case 6:
