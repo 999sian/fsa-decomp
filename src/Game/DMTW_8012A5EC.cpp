@@ -846,7 +846,9 @@ static inline void startDmtwBgm(char* p, s32 time) {
     if (*(u32*)(lbl_8053AF80 + 0x58) - 0x1000000 != 0x1c) {
         fn_80458F9C(lbl_8053AF80, time);
     }
-    *(s32*)(p + 0x258) = time;
+    if (time > 0) {
+        *(s32*)(p + 0x258) = time;
+    }
 }
 
 static inline void clearDmtwEffects(char* p) {
@@ -909,11 +911,13 @@ extern "C" void fn_8012C914(char* this_) {
     *(f32*)(this_ + 0x64) = -8.0f;
     *(f32*)(this_ + 0x68) = 8.0f;
     *(f32*)(this_ + 0x6c) = 8.0f;
-    if (*(u32*)(lbl_8053AF80 + 0x58) - 0x1000000 != 0x1c) {
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+    startDmtwBgm(this_, 0x3c);
+    *(u8*)(this_ + 0x404) = 0;
+    for (s32 i = 0; i < 4; i++) {
+        *(void**)(this_ + 0x388 + i * 4) = 0;
+        *(void**)(this_ + 0x398 + i * 4) = 0;
+        *(void**)(this_ + 0x3a8 + i * 4) = 0;
     }
-    *(s32*)(this_ + 0x258) = 0x3c;
-    clearDmtwEffects(this_);
     fn_80119998(getInstance__10ScreenFadeFv(), 0x96, 0, 0, 0, 0, 0x6e, 0);
     *(s32*)(this_ + 0x250) = 0x3c;
     x = *(f32*)(this_ + 0x238);
