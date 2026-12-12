@@ -504,7 +504,7 @@ extern "C" void fn_80172DC4(void* this_) {
 
 #pragma opt_common_subs reset
 extern "C" void fn_80174220(void* this_) {
-    char* p = static_cast<char*>(this_);
+#define p ((char*)this_)
     s32 n = *(s32*)(p + 0x98);
     s32 id;
     s32 i;
@@ -564,13 +564,14 @@ extern "C" void fn_80174220(void* this_) {
                 if (obj == 0) continue;
                 *(s16*)((char*)obj + 0x94) = (s16)(slot + 1);
             }
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x473, 0, 1, 0, 0, 1, lbl_8053DAC0);
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x474, 0, 1, 0, 0, 1, lbl_8053DAC0);
+            slr4PlayEffect(this_, 0x473);
+            slr4PlayEffect(this_, 0x474);
         }
     }
     *(f32*)(p + 0xc) = ox;
     *(f32*)(p + 0x10) = oy;
     *(f32*)(p + 0x14) = oz;
+#undef p
 }
 extern "C" void* fn_801F666C(void* a, s32 b);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 b);
