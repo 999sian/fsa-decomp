@@ -45,7 +45,7 @@ extern "C" void* __nw__FUlP7JKRHeapi(u32 size, void* heap, s32 align);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" void __dt__10JUTTextureFv(void*, int);
 void operator delete(void*);
-extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeometry::TBox2f& uv, GXColor* color, GXColorS10* color10, u8* tex, u8 useTex1, u8 useBlend) {
+extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeometry::TBox2f& uv, GXColor color, GXColorS10* color10, u8* tex, u8 useTex1, u8 useBlend) {
     f32 s0 = uv.i.x;
     f32 t0 = uv.i.y;
     f32 s1 = uv.f.x;
@@ -76,7 +76,7 @@ extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeom
         }
         GXSetNumTevStages(2);
     }
-    GXSetTevColor(GX_TEVREG0, *color);
+    GXSetTevColor(GX_TEVREG0, color);
     if (color10 != 0) {
         GXSetTevColorS10(GX_TEVREG1, *color10);
     }
