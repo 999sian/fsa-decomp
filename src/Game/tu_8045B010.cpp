@@ -115,20 +115,9 @@ static inline f32 randomWavePitch8045(JMath::TRandom_fast_* random, f32 half, f3
     value = width * value;
     return 1.0f + (value - half * (1.0f - epsilon));
 }
-static inline void stopPlayingWave(u8* p, u8 group) {
-    JAISoundID sid;
-    if (group == 1) {
-        for (s32 i = 0; i < *(s32*)(p + 4); i++) {
-            JAISound* snd = (*(JAISound***)p)[i];
-            if (snd != NULL) {
-                sid = snd->getID();
-                if (sid.mId.mBytes.mGroupId == 1 && sid != 0x10009 && sid != 0x1000d) {
-                    stop__8JAISoundFUl(snd, 0);
-                    break;
-                }
-            }
-        }
-    }
+// The group is handled as a signed byte and compared unsigned.
+static inline u8 waveGroup(const s8 group) {
+    return (u8)group;
 }
 #pragma push
 #pragma opt_lifetimes off
