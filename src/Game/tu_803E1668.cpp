@@ -2492,8 +2492,8 @@ s32 hi;
 s32 lo2;
 s32* ip;
 s32 group;
-u8* base=lbl_80477970;
-s32* selected=ids;
+ u8* base=(u8*)lbl_80477970;
+ s32* selected=ids;
 ip=selected;
 f32 t;
 for(int n=0;n<4;n++){if(n!=*(s32*)(p+0x1bc))*ip++=n;}
