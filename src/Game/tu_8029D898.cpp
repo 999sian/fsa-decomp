@@ -173,7 +173,7 @@ static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, s32 room, u32 v
 }
 
 // Same, with the tile declared before the manager (the order decides their registers).
-static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, u32 room, u32 value) {
+static inline void WaveSetTile2(const JGeometry::TVec2<f32>* pos, s32 room, u32 value) {
     s32 tile;
     void* mgr;
     JGeometry::TVec2<f32> t;
