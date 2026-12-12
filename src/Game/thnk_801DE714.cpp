@@ -156,13 +156,14 @@ extern "C" void fn_801DE740(void* this_) {
 
 extern f32 lbl_8053F484;
 extern f32 lbl_8053F48C;
-extern f32 lbl_8053F494;
-extern f32 lbl_8053EFBC;
+extern const f32 lbl_8053F494;
+extern const f32 lbl_8053EFBC;
+static inline u8 thnkIsPaused() { return fn_801CCF7C(); }
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
 extern "C" void fn_801DE7AC(void* this_) {
     f32 v[2];
-    s32 flag = fn_801CCF7C();
+    bool flag = ((bool (*)(void))fn_801CCF7C)();
     f32 zero = lbl_8053F480;
     *(f32*)((char*)this_ + 0x3c) = zero;
     *(f32*)((char*)this_ + 0x40) = zero;
@@ -170,7 +171,7 @@ extern "C" void fn_801DE7AC(void* this_) {
         *(f32*)((char*)this_ + 0x44) = zero;
     }
     if (*(s32*)((char*)this_ + 0x248) != 0) {
-        if (lbl_8053F480 != *(f32*)((char*)this_ + 0x254) && (flag & 0xff) == 0) {
+        if (lbl_8053F480 != *(f32*)((char*)this_ + 0x254) && !flag) {
             v[0] = lbl_8053F480;
             v[1] = lbl_8053F480;
             if (*(u32*)((char*)this_ + 0x230) & 0x4000) {
@@ -206,12 +207,12 @@ extern "C" void fn_801DE7AC(void* this_) {
         }
         switch (*(s32*)((char*)this_ + 0x248)) {
         case 2:
-            if ((flag & 0xff) == 0) {
+            if (!flag) {
                 *(f32*)((char*)this_ + 0x44) = lbl_8053F484;
             }
             break;
         case 4:
-            if ((flag & 0xff) == 0) {
+            if (!flag) {
                 if (*(u32*)((char*)this_ + 0x230) & 0x80000) {
                     *(f32*)((char*)this_ + 0x44) = lbl_8053F488;
                 } else {
@@ -220,16 +221,18 @@ extern "C" void fn_801DE7AC(void* this_) {
             }
             break;
         case 10: {
-            f32 cur = *(f32*)((char*)this_ + 0x44) + lbl_8053F494;
-            f32 lim = -lbl_8053EFBC;
-            *(f32*)((char*)this_ + 0x44) = cur;
+            f32 speed = *(f32*)((char*)this_ + 0x44);
+            speed += lbl_8053F494;
+            f32 lim = lbl_8053EFBC;
+            *(f32*)((char*)this_ + 0x44) = speed;
+            lim = -lim;
             if (*(f32*)((char*)this_ + 0x44) < lim) {
                 *(f32*)((char*)this_ + 0x44) = lim;
             }
             break;
         }
         case 18:
-            if ((flag & 0xff) == 0) {
+            if (!flag) {
                 *(f32*)((char*)this_ + 0x44) = lbl_8053F494;
             }
             break;
@@ -1896,10 +1899,8 @@ extern "C" void fn_801E1E08(void* this_) {
             s32 n = *(s32*)(p + 0x2c0);
             if (n > 0) {
                 if ((*(u32*)(p + 0x230) & 0x80000) == 0) {
-                    char* base = (char*)lbl_8050EC80;
-                    char* e = base + *(s32*)(base + 0x10) * 200;
-                    *(s32*)(e + 0x2c) += n;
-                    e = base + *(s32*)(base + 0x10) * 200;
+                    *(s32*)((char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200 + 0x2c) += n;
+                    char* e = (char*)lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 200;
                     if (*(s32*)(e + 0x2c) < 0) {
                         *(s32*)(e + 0x2c) = 0;
                     }
@@ -1924,9 +1925,9 @@ extern "C" void fn_801E1E08(void* this_) {
     record = (char*)fn_802D6A9C();
     field = (kind < 8) ? (record + 0xcc) : (record + 0xdc);
     f32 zero = lbl_8053F4A4;
-    f32 sum = lbl_8053F4C8 + *(f32*)(field + 4);
     f32 one = lbl_8053F4C0;
     f32 negOne = lbl_8053F4C4;
+    f32 sum = lbl_8053F4C8 + *(f32*)(field + 4);
     *(f32*)(p + 0x10) = sum;
     *(f32*)(p + 0x14) = zero;
     *(f32*)(p + 0x54) = one;
