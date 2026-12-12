@@ -127,8 +127,6 @@ static inline void tlwpSet(TlwpVec* v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-static inline f32 tlwpLerpF(f32 a, f32 b, f32 t) { return a + t * (b - a); }
-
 static inline void tlwpLerp(TlwpVec* v, const TlwpRect* r, f32 t, f32 z) {
     tlwpSet(v, r->x0 + t * (r->x1 - r->x0), r->y0 + t * (r->y1 - r->y0), z);
 }
