@@ -1816,14 +1816,17 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
     char padbuf[0x10];
     s32 len;
     char chunk[3];
+    s32 row;
+    s32 col;
+    s32 i;
     f32 maxW = lbl_805430C8;
     f32 width = maxW;
     Inf1* inf = &lbl_8053AD78->p8->inf;
-    s32 i = 0;
-    s32 col = 1;
-    s8* data = (s8*)inf + inf->size + inf->entries[id].offset + 8;
+    i = 0;
+    col = 1;
+    char* data = (char*)inf + inf->size + inf->entries[id].offset + 8;
     u8 mode = 0;
-    s8 c;
+    char c;
 
     len = 0;
     lw[0] = maxW;
@@ -1847,7 +1850,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
             i++;
         } else if (c == 0x1a) {
             if (data[i + 2] == 2) {
-                s8 t = data[i + 4];
+                char t = data[i + 4];
                 if (t == 0 || t == 10 || t == 0x12 || t == 0x19) {
                 } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
                 }
@@ -1877,7 +1880,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
     }
     i = 0;
     len = 0;
-    col = 1;
+    row = 1;
     width = lbl_805430C8;
     chunk[2] = 0;
     chunk[1] = 0;
@@ -1890,7 +1893,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
         out3[0] = 0;
     }
     {
-        s32 pad = (s32)((lbl_805430EC - lw[col - 1]) / 2.0f + 0.5f);
+        s32 pad = (s32)((lbl_805430EC - lw[row - 1]) / 2.0f + 0.5f);
         if (pad > 0) {
             snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
             strcat(out, padbuf);
@@ -1907,10 +1910,10 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
             } else {
                 strcat(out, chunk);
             }
-            col++;
+            row++;
             i++;
             {
-                s32 pad = (s32)((lbl_805430EC - lw[col - 1]) / 2.0f + 0.5f);
+                s32 pad = (s32)((lbl_805430EC - lw[row - 1]) / 2.0f + 0.5f);
                 if (pad > 0) {
                     snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
                     strcat(out, padbuf);
@@ -1919,17 +1922,17 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
             width = lbl_805430C8;
         } else if (c == 0x1a) {
             if (data[i + 2] == 2) {
-                s8 t = data[i + 4];
+                char t = data[i + 4];
                 if (t == 0 || t == 10 || t == 0x12 || t == 0x19) {
                     if (mode < 2) {
                         (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        (&lbl_8053AD78->f64)[mode] = row - 1;
                         mode++;
                     }
                 } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
                     if (mode < 2) {
                         (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        (&lbl_8053AD78->f64)[mode] = row - 1;
                         lbl_8053AD78->be6 = mode;
                         mode++;
                     }
@@ -1959,7 +1962,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
                 chunk[1] = data[i + 1];
                 chunk[2] = 0;
                 if (mode == 1 && out2) {
-                    if (chunk[0] != 0x20) {
+                    if (chunk[0] != ' ') {
                         strcat(out2, chunk);
                     }
                 } else if (mode == 2 && out3) {
@@ -1973,7 +1976,7 @@ extern "C" f32 fn_80382B48(char* out, u32 id, int num, char* out2, char* out3) {
                 chunk[0] = data[i];
                 chunk[1] = 0;
                 if (mode == 1 && out2) {
-                    if (chunk[0] != 0x20) {
+                    if (chunk[0] != ' ') {
                         strcat(out2, chunk);
                     }
                 } else if (mode == 2 && out3) {
