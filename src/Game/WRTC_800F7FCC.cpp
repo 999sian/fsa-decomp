@@ -666,13 +666,12 @@ extern "C" void fn_800F9C20(void* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_800F9F54(u8* this_) {
+extern "C" void fn_800F9F54(u8* self) {
     f32 xs;
     f32 zero;
     f32 zs;
     f32 scale;
     f32 x;
-    u8* self = this_;
     f32 sin = sincosTable___5JMath[((u16)*(u32*)(self + 0x268) >> 5) * 2];
     x = lbl_8053BFC4 * sin;
     f32 z = lbl_8053C038 * sin;
