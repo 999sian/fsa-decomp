@@ -56,11 +56,9 @@ static inline void lnbmHitTiles(u8* this_) {
     f32* box = (f32*)(this_ + 0x80);
     JGeometry::TVec3<f32> corner(*pos);
     corner.x = pos->x + box[0];
-    s32 j;
-    s32 i;
-    for (i = 0; i < 2; i++) {
+    for (s32 i = 0; i < 2; i++) {
         corner.y = pos->y + box[1];
-        for (j = 0; j < 2; j++) {
+        for (s32 j = 0; j < 2; j++) {
             if (fn_801CCC78(&corner, *(s32*)(this_ + 4))) {
                 fn_802A20F0(lbl_8053AC98, &corner, -1, *(s32*)(this_ + 4), 0, 0);
             }
