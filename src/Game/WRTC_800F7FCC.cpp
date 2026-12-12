@@ -450,85 +450,66 @@ extern "C" void fn_800F8BAC(void* this_) {
     }
 }
 
+static inline JGeometry::TVec3f WRTC_circlePosition(u8* p) {
+    u32 n=p[0x2ac];
+    s32 kind,step;
+    if(n<8){kind=0;step=0x2000;}
+    else if(n<16){kind=1;step=0x2000;}
+    else if(n<21){kind=2;step=0x3332;}
+    else if(n<24){kind=3;step=0x5554;}
+    else if(n<26){kind=4;step=0x8000;}
+    else {kind=5;step=0x2000;}
+    u16 angle=*(u16*)(p+0x2ae)+n*step+kind*0x1000;
+    f32 radius=lbl_8049C634[kind];
+    f32 sn=WRTC_sinShort(angle);
+    f32 cs=WRTC_cosShort(angle);
+    f32 x=*(f32*)(p+0x2a8)*(radius*sn)+*(f32*)(p+0xc);
+    f32 y=*(f32*)(p+0x2a8)*(radius*cs)+*(f32*)(p+0x10);
+    f32 z=(f32)(kind*13)+(lbl_8053BFFC+*(f32*)(p+0x14));
+    JGeometry::TVec3f result(x,y,z);
+    p[0x2ac]++;
+    return result;
+}
+
 extern "C" void fn_800F9170(void* this_) {
-    JGeometry::TVec3<f32> d, pos, tmp;
-    int idx;
-    *(u8*)((char*)this_ + 0x249) = idx = 1;
-    void* owner = *(void**)((char*)this_ + 0x240);
-    unsigned int m = *(u8*)((char*)owner + 0x2ac);
-    int k;
-    if (m < 8) {
-        idx = 0;
-        k = 0x2000;
-    } else if (m < 0x10) {
-        k = 0x2000;
-    } else if (m < 0x15) {
-        idx = 2;
-        k = 0x3332;
-    } else if (m < 0x18) {
-        idx = 3;
-        k = 0x5554;
-    } else if (m < 0x1a) {
-        idx = 4;
-        k = 0x8000;
-    } else {
-        idx = 5;
-        k = 0x2000;
-    }
-    unsigned int ang = (u16)( *(u16*)((char*)owner + 0x2ae) + m * k + (idx << 12));
-    f32 scale = *(f32*)((char*)owner + 0x2a8);
-    f32 t = lbl_8049C634[idx];
-    f32 x = t * sincosTable___5JMath[(ang >> 5) * 2];
-    f32 y = t * sincosTable___5JMath[(ang >> 5) * 2 + 1];
-    x = scale * x + *(f32*)((char*)owner + 0xc);
-    y = scale * y + *(f32*)((char*)owner + 0x10);
-    f32 z = (f32)(s32)(idx * 13) + (lbl_8053BFFC + *(f32*)((char*)owner + 0x14));
-    *(u8*)((char*)owner + 0x2ac) += 1;
-    tmp.set(x, y, z);
-    pos = tmp;
-    s32 id = *(s32*)((char*)this_ + 0xa0);
+    u8* self = (u8*)this_;
+    self[0x249] = 1;
+    JGeometry::TVec3<f32> d;
+    JGeometry::TVec3<f32> pos(WRTC_circlePosition(*(u8**)(self + 0x240)));
+    s32 id = *(s32*)(self + 0xa0);
     if (id != -1) {
         void* target = fn_801F666C(fn_801F856C(), id);
-        if (target != 0 && *(u32*)((char*)target + 0x1a0) == 0x424F4D45) {
-            *(u16*)((char*)this_ + 0x244) = 0x4000;
-            *(u16*)((char*)this_ + 0x24e) = 0;
+        if (target != 0 && *(u32*)((u8*)target + 0x1a0) == 'BOME') {
+            *(u16*)(self + 0x244) = 0x4000;
+            *(u16*)(self + 0x24e) = 0;
             return;
         }
     }
-    if (fn_801F3D94(this_, 1) != 0) {
+    if (fn_801F3D94(self, 1) != 0) {
         return;
     }
-    if (fn_801F305C(this_) == 0) {
-        *(u32*)((char*)this_ + 0xb0) = 0x80002;
-        *(u16*)((char*)this_ + 0x24e) += 1;
-        owner = *(void**)((char*)this_ + 0x240);
-        d = *(JGeometry::TVec3<f32>*)((char*)owner + 0xc);
-        d -= *(JGeometry::TVec3<f32>*)((char*)this_ + 0xc);
-        if (d.length() < lbl_8053C01C && *(u16*)((char*)this_ + 0x24e) > 0x50) {
-            *(s32*)((char*)this_ + 0x234) = 1;
-        }
-        f32 inv;
-        f32 scalar;
-        f32 sq = d.squared();
-        if (!(sq <= JGeometry::TUtilf::epsilon())) {
-            inv = JGeometry::TUtilf::inv_sqrt(sq);
-            d.scale(inv);
-        }
-            scalar = lbl_8053BFC8;
-            d.scale(scalar);
-            d.z = lbl_8053BFAC;
-            if (*(f32*)((char*)this_ + 0x14) < lbl_8053BFFC || *(u16*)((char*)this_ + 0x24e) < 0x50) {
-                d.x = d.y = d.z = 0.0f;
-            }
-            ((JGeometry::TVec3<f32>*)((char*)this_ + 0x3c))->set(d);
-            *(JGeometry::TVec3<f32>*)((char*)this_ + 0xc) += *(JGeometry::TVec3<f32>*)((char*)this_ + 0x3c);
-            *(u16*)((char*)this_ + 0x244) += 0x480;
-            *(f32*)((char*)this_ + 0x14) = lbl_8053C020 * __fabsf(sincosTable___5JMath[((u32)*(u16*)((char*)this_ + 0x244) >> 5) * 2]);
-            if (*(f32*)((char*)this_ + 0x14) <= lbl_8053BFE8) {
-                fn_801F0E34(this_, 0x50083, 0);
-            }
-    } else {
+    if (fn_801F305C(self)) {
         return;
+    }
+    *(u32*)(self + 0xb0) = 0x80002;
+    *(u16*)(self + 0x24e) += 1;
+    d = *(JGeometry::TVec3<f32>*)(*(u8**)(self + 0x240) + 0xc);
+    d -= *(JGeometry::TVec3<f32>*)(self + 0xc);
+    if (d.length() < lbl_8053C01C && *(u16*)(self + 0x24e) > 0x50) {
+        *(s32*)(self + 0x234) = 1;
+    }
+    d.normalize();
+    d.scale(lbl_8053BFC8);
+    d.z = 0.0f;
+    if (*(f32*)(self + 0x14) < lbl_8053BFFC || *(u16*)(self + 0x24e) < 0x50) {
+        d.zero();
+    }
+    ((JGeometry::TVec3<f32>*)(self + 0x3c))->set(d);
+    *(JGeometry::TVec3<f32>*)(self + 0xc) += *(JGeometry::TVec3<f32>*)(self + 0x3c);
+    *(u16*)(self + 0x244) += 0x480;
+    *(f32*)(self + 0x14) = lbl_8053C020 * __fabsf(WRTC_sinShort(*(u16*)(self + 0x244)));
+    if (*(f32*)(self + 0x14) <= lbl_8053BFE8) {
+        fn_801F0E34(self, 0x50083, 0);
     }
 }
 
@@ -551,27 +532,6 @@ static inline void WRTC_moveTowards(u8* self,const JGeometry::TVec3f& out,f32 k)
         *(f32*)(self+0x14)=k*((f32)(s32)(10000.0f*(out.z-*(f32*)(self+0x14)))*0.0001f)+*(f32*)(self+0x14);
         fn_801F2B7C(self,2,-1,1);
     }
-}
-
-static inline JGeometry::TVec3f WRTC_circlePosition(u8* p) {
-    u32 n=p[0x2ac];
-    s32 kind,step;
-    if(n<8){kind=0;step=0x2000;}
-    else if(n<16){kind=1;step=0x2000;}
-    else if(n<21){kind=2;step=0x3332;}
-    else if(n<24){kind=3;step=0x5554;}
-    else if(n<26){kind=4;step=0x8000;}
-    else {kind=5;step=0x2000;}
-    u16 angle=*(u16*)(p+0x2ae)+n*step+kind*0x1000;
-    f32 radius=lbl_8049C634[kind];
-    f32 sn=WRTC_sinShort(angle);
-    f32 cs=WRTC_cosShort(angle);
-    f32 x=*(f32*)(p+0x2a8)*(radius*sn)+*(f32*)(p+0xc);
-    f32 y=*(f32*)(p+0x2a8)*(radius*cs)+*(f32*)(p+0x10);
-    f32 z=(f32)(kind*13)+(lbl_8053BFFC+*(f32*)(p+0x14));
-    JGeometry::TVec3f result(x,y,z);
-    p[0x2ac]++;
-    return result;
 }
 
 static inline JGeometry::TVec3f WRTC_linePosition(u8* p,s32 n) {
