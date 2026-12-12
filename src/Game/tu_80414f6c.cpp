@@ -146,8 +146,8 @@ public:
     void fn_80416038();
     void fn_804170B0();
 
-    // Sets the alpha of the n panes in tags to their own alpha (the bytes at alphas) scaled by rate (0 to 1).
-    void fadePanes(const u64* tags, s32 n, s32 alphas, f32 rate) {
+    // Sets the alpha of the n panes in tags to their own alpha (from alphas[first] on) scaled by rate (0 to 1).
+    void fadePanes(const u64* tags, s32 n, s32 first, f32 rate) {
         if (rate < 0.0f) {
             rate = 0.0f;
         } else if (rate > 1.0f) {
@@ -155,7 +155,7 @@ public:
         }
         for (int i = 0; i < n; i++) {
             T80416BD0_Child* pane = f24->slot15(tags[i]);
-            f32 alpha = ((u8*)this)[alphas + i];
+            f32 alpha = alphas[first + i];
             pane->slot9((s32)(alpha * rate));
         }
     }
