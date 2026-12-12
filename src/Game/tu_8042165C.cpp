@@ -1514,6 +1514,11 @@ extern const f32 lbl_80543A58;
 extern const f32 lbl_80543A88;
 extern const f32 lbl_80543A8C;
 extern "C" void fn_8044148C(void*);
+// True in the two game states where the per-player timers stay hidden.
+static inline bool HudHideTimer() {
+    if (*(s32*)(lbl_8053AAF8 + 0x4c) == 0xb) return true;
+    return lbl_8053AAF8[0x88] == 2;
+}
 #pragma fp_contract on
 #pragma opt_propagation off
 extern "C" void fn_80425F6C(u8* self) {
