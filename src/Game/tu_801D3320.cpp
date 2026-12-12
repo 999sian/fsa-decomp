@@ -283,12 +283,11 @@ static inline bool tu801D3320_isInRoom(char* this_, s32 room, u32 i) {
 static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
     u8 best = 0;
     f32 bestD = -1.0f;
-    u8* id = ids;
-    for (int i = 0; i < n; id++, i++) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), *id)) {
+    for (int i = 0; i < n; i++) {
+        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), ids[i])) {
             Vec3f p;
-            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), *id));
-            if (tu801D3320_isFreeT(&p, this_)) {
+            p.set(fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), ids[i]));
+            if (tu801D3320_isClearHere(this_, p)) {
                 f32 dx = p.x - *(f32*)(this_ + 0xc);
                 f32 dy = p.y - *(f32*)(this_ + 0x10);
                 f32 dx2 = dx * dx;
@@ -296,7 +295,7 @@ static inline u8 tu801D3320_farthestOf(char* this_, u8* ids, int n) {
                 f32 d = dx2 + dy2;
                 if (d > bestD) {
                     bestD = d;
-                    best = *id;
+                    best = ids[i];
                 }
             }
         }
