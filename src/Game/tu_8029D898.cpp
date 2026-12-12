@@ -222,22 +222,30 @@ static inline void PutTile(u32 room, s32 tile, u16 value) {
 
 // Puts a 4x4 block of tiles with its top left corner at `tile`.
 static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
-    u16 value;
-    const u16* cursor;
-    s32 column;
-    s32 i;
     s32 j;
+    s32 i;
+    s32 column;
+    s32 rowTile;
+    const u16* row;
+    const u16* cursor;
+    u16 value;
+    rowTile = tile;
+    row = values;
     for (i = 0; i < 4; i++) {
-        column = tile;
-        cursor = values;
+        column = rowTile;
+        cursor = row;
         for (j = 0; j < 4; j++) {
             value = *cursor;
-            PutTile(room, column, value);
-            column = NextTileColumn(column);
+            fn_802D782C(fn_802D6A9C(), 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, column, value);
+            column++;
+            if ((column & 0xf) == 0) {
+                column += 0xf0;
+            }
             cursor++;
         }
-        tile = NextTileRow(tile);
-        values += 4;
+        rowTile = NextTileRow(rowTile);
+        row += 4;
     }
 }
 
