@@ -1928,6 +1928,9 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
     *(s32*)(p+0xec)=50;
 }
 #pragma opt_lifetimes reset
+static inline char* RoomMapRenderer802D() {
+    return *(char**)(lbl_8053AB10 + 0x20);
+}
 static inline char* RoomExtraPath802D(char* p, s32 index, const char* format, s32 offset) {
     s32 y;
     s32 x = *(s32*)(p + 0x14);
