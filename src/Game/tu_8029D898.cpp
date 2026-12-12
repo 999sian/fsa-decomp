@@ -141,9 +141,9 @@ static inline void fn_8029E9EC_sub(const JGeometry::TVec2<f32>* pos, s32 room, u
 }
 static inline void WaveCopyPos(JGeometry::TVec2<f32>& dst, const f32 x, const f32 y);
 static inline void fn_802A3164_sub(const volatile JGeometry::TVec2<f32>* pos, s32 room, u16 param, s32 flag) {
-    void* mgr;
     s32 idx;
     s32 tile;
+    void* mgr;
     JGeometry::TVec2<f32> t;
     f32 y, x;
     y = pos->y;
@@ -1768,6 +1768,10 @@ else if(*(u16*)(self+0x24)==0x159 && param==0x10000){WaveCutTile(pos,r,90);
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos, s32 param_3, u32 room_) {
+    JGeometry::TVec3<f32> ap;
+    JGeometry::TVec2<f32> r;
+    void* id;
+    ActorVt* actor;
     f32 x, y;
     y = pos->y;
     x = pos->x;
@@ -1777,10 +1781,6 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
     p.x = x;
     *(s32*)(this_ + 0x20) = fn_80226BC4(&p, room);
     *(u16*)(this_ + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(this_ + 0x20));
-    JGeometry::TVec3<f32> ap;
-    JGeometry::TVec2<f32> r;
-    void* id;
-    ActorVt* actor;
     u8 ret = 1;
     if (*(u16*)(this_ + 0x24) >= 0x40 && *(u16*)(this_ + 0x24) <= 0x44) {
         if (*(u16*)(this_ + 0x24) == 0x41) {
