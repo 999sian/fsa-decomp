@@ -749,6 +749,10 @@ extern "C" void fn_80119998(u8* self, u32 frames, u32 b, s32 mode, u32 d, u32 e,
     }
 }
 
+static inline J2DPicture* newFadePicture(const ResTIMG* image) {
+    return new J2DPicture(image);
+}
+
 #pragma opt_propagation on
 extern "C" void fn_80119D48(u8* self) {
     const ResTIMG* res;
