@@ -649,7 +649,7 @@ extern "C" void fn_8017FB10(u8* self) {
             }
         }
         if (*(s32*)(self + 0x260) == 1) {
-            fn_80181BC8(self, 2, 1);
+            fn_80181BC8((GrokMarkers*)self, 2, 1);
         }
         if ((*(s32*)(self + 0x98) == 0 && *(f32*)(self + 0xc) > 300.0f + bounds[2]) || (*(s32*)(self + 0x98) != 0 && *(f32*)(self + 0xc) < bounds[0] - 300.0f)) {
             if (*(void**)(self + 0x31c) != 0) {
