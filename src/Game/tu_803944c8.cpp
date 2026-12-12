@@ -1207,7 +1207,8 @@ struct MsgProc {
         return slotLine[i] - top - 1;
     }
     void setSlotPos(s32 x) {
-        layout->setSlot(slot, (f32)x + slotOfs[slot], slotLine[slot] - lineTab[layout->m15c] - 1);
+        s32 row = slotLine[slot] - lineTab[layout->m15c] - 1;
+        layout->setSlot(slot, (f32)x + slotOfs[slot], row);
     }
     void putSlotPos(const s32 x, const s32 base) {
         str2c0[m2d0++] = -2;
@@ -2795,7 +2796,7 @@ extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
             x = delta * half + half;
         }
     }
-    p->setSlotPos(x);
+    p->layout->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], MsgProc::lineRow(p->lineTab[p->layout->m15c], p->slotLine[p->slot]));
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
