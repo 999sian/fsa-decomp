@@ -2818,34 +2818,28 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
 }
 
 // NONMATCHING (97%): register coloring of cur/layout and slot index.
-#pragma opt_propagation off
-extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
-    MsgLayout* l;
-    int cur;
+#pragma opt_propagation on
+extern "C" void fn_8039D0DC(MsgProc* const p, const u8 tag) {
     s32 x = 0;
-    cur = p->cur;
-    if (!p->testBit(cur)) {
-        l = p->layout;
-        if (l->m16c == 0 || !p->testBit(cur)) {
-            f32 half;
-            f32 delta;
-            f32 offset;
+    if (!p->testBit(p->getCur())) {
+        MsgLayout* l = p->getLayout();
+        if (l->m16c == 0 || !p->testBit(p->getCur())) {
             f32 base;
             f32 pos;
             if (!(l->font->flags & 0x40)) {
                 base = l->baseE8;
-                pos = p->posA[cur];
+                pos = p->posA[p->getCur()];
             } else {
                 base = l->baseF0;
-                offset = p->posB[cur] - 3.0f;
-                pos = p->posA[cur] + offset;
+                pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
             }
-            delta = base - pos;
-            half = 0.5f;
+            f32 delta = base - pos;
+            f32 half = 0.5f;
             x = delta * half + half;
         }
     }
-    p->layout->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->slotLine[p->slot] - p->lineTab[p->layout->m15c] - 1);
+    MsgLayout* const l = p->getLayout();
+    l->setSlot(p->slot, (f32)x + p->slotOfs[p->slot], p->getSlotLine(p->slot) - p->getLineTab(l->m15c) - 1);
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
