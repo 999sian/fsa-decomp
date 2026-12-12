@@ -103,7 +103,7 @@ extern "C" void fn_8035B7A8(u8* p) {
     }
 }
 
-extern "C" void fn_8035B81C(u8* p) {
+extern "C" void state5__4ENPCFv(u8* p) {
     s32 cnt = 0;
     f32 v = *(f32*)(p + 0x240);
     if (v < lbl_805428D8) {
