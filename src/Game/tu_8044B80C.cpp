@@ -2,12 +2,6 @@
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/J2D/J2DScreen.h"
 
-struct MenuTextData {
-    u32 ids[8];
-    char archiveFormat[0x20];
-    char screenFormat[0x12];
-};
-
 struct MenuArchive {
     u8 pad0[8];
     virtual void release(int);
