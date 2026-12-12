@@ -339,16 +339,20 @@ struct GroupPath {
         bool done = false;
         if (toRight) {
             mPos.x += 1.2f;
-            f32 x = mPos.x;
-            f32 limit = mRight.x;
+            f32 limit;
+            f32 x;
+            x = mPos.x;
+            limit = mRight.x;
             if (x >= limit) {
                 mPos.x = limit;
                 done = true;
             }
         } else {
             mPos.x -= 1.2f;
-            f32 x = mPos.x;
-            f32 limit = mLeft.x;
+            f32 limit;
+            f32 x;
+            x = mPos.x;
+            limit = mLeft.x;
             if (x <= limit) {
                 mPos.x = limit;
                 done = true;
