@@ -1770,7 +1770,8 @@ void J2DTevBlock16::initialize()
     for (int i = 0; i < 3; i++) {
         const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
         u8 green = info.mG;
-        mSwapModeTables[i]._00 = (info.mR << 6) + (green * 16) + (info.mB * 4) + info.mA;
+        green &= 0xff;
+        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
     for (int i = 0; i < 16; i++) {
