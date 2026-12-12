@@ -613,66 +613,53 @@ extern "C" s32 fn_80350274(s32 param_1, s32 param_2, s32 param_3) {
 
 extern "C" s32 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" s32 fn_803502CC(u8* self) {
-    f32 s0 = *(f32*)(self + 0x80);
-    f32 s1 = *(f32*)(self + 0x84);
-    f32 s2 = *(f32*)(self + 0x88);
-    f32 s3 = *(f32*)(self + 0x8c);
-    s32 i;
-    f32* p;
-    s32 j;
+    f32 x0 = *(f32*)(self + 0x80);
+    f32 y0 = *(f32*)(self + 0x84);
+    f32 x1 = *(f32*)(self + 0x88);
+    f32 y1 = *(f32*)(self + 0x8c);
+    JGeometry::TBox2f* box = (JGeometry::TBox2f*)(self + 0x80);
 
     if (*(s32*)(self + 0x258) == 4) {
-        p = (f32*)lbl_8050ADF8;
-        for (i = 0; i < 4; i++) {
-            *(f32*)(self + 0x80) = p[0];
-            *(f32*)(self + 0x84) = p[1];
-            *(f32*)(self + 0x88) = p[2];
-            *(f32*)(self + 0x8c) = p[3];
+        for (s32 i = 0; i < 4; i++) {
+            box->set(((JGeometry::TBox2f*)lbl_8050ADF8)[i]);
             if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
-                *(f32*)(self + 0x8c) = *(f32*)(self + 0x8c) - lbl_80542604;
+                *(f32*)(self + 0x8c) -= lbl_80542604;
             } else {
-                *(f32*)(self + 0x84) = *(f32*)(self + 0x84) + *(f32*)(self + 0x290);
-                *(f32*)(self + 0x8c) = *(f32*)(self + 0x8c) + *(f32*)(self + 0x290);
+                *(f32*)(self + 0x84) += *(f32*)(self + 0x290);
+                *(f32*)(self + 0x8c) += *(f32*)(self + 0x290);
             }
             if ((u8)fn_801F2618(self, 0, 0) == 1) {
-                *(f32*)(self + 0x80) = s0;
-                *(f32*)(self + 0x84) = s1;
-                *(f32*)(self + 0x88) = s2;
-                *(f32*)(self + 0x8c) = s3;
+                *(f32*)(self + 0x80) = x0;
+                *(f32*)(self + 0x84) = y0;
+                *(f32*)(self + 0x88) = x1;
+                *(f32*)(self + 0x8c) = y1;
                 return 1;
             }
-            p += 4;
         }
     } else if (*(s32*)(self + 0x258) >= 0x10 && *(s32*)(self + 0x258) <= 0x14) {
-        j = 0;
-        for (i = 0; i < 2; i++) {
-            p = (f32*)((u8*)lbl_8050AE38 + (*(s32*)(self + 0x258) - 0x10) * 0x20 + j);
-            *(f32*)(self + 0x80) = p[0];
-            *(f32*)(self + 0x84) = p[1];
-            *(f32*)(self + 0x88) = p[2];
-            *(f32*)(self + 0x8c) = p[3];
+        for (s32 i = 0; i < 2; i++) {
+            box->set(((JGeometry::TBox2f(*)[2])lbl_8050AE38)[*(s32*)(self + 0x258) - 0x10][i]);
             if (*(s32*)(self + 0x268) == 0 || *(s32*)(self + 0x268) == 1) {
-                *(f32*)(self + 0x8c) = *(f32*)(self + 0x8c) - lbl_80542604;
+                *(f32*)(self + 0x8c) -= lbl_80542604;
             } else {
-                *(f32*)(self + 0x84) = *(f32*)(self + 0x84) + *(f32*)(self + 0x290);
-                *(f32*)(self + 0x8c) = *(f32*)(self + 0x8c) + *(f32*)(self + 0x290);
+                *(f32*)(self + 0x84) += *(f32*)(self + 0x290);
+                *(f32*)(self + 0x8c) += *(f32*)(self + 0x290);
             }
             if ((u8)fn_801F2618(self, 0, 0) == 1) {
-                *(f32*)(self + 0x80) = s0;
-                *(f32*)(self + 0x84) = s1;
-                *(f32*)(self + 0x88) = s2;
-                *(f32*)(self + 0x8c) = s3;
+                *(f32*)(self + 0x80) = x0;
+                *(f32*)(self + 0x84) = y0;
+                *(f32*)(self + 0x88) = x1;
+                *(f32*)(self + 0x8c) = y1;
                 return 1;
             }
-            j += 0x10;
         }
     } else {
         return fn_801F2618(self, 0, 0);
     }
-    *(f32*)(self + 0x80) = s0;
-    *(f32*)(self + 0x84) = s1;
-    *(f32*)(self + 0x88) = s2;
-    *(f32*)(self + 0x8c) = s3;
+    *(f32*)(self + 0x80) = x0;
+    *(f32*)(self + 0x84) = y0;
+    *(f32*)(self + 0x88) = x1;
+    *(f32*)(self + 0x8c) = y1;
     return 0;
 }
 
