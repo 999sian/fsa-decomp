@@ -825,7 +825,7 @@ extern "C" u32 fn_8044F680(u8* self)
                             f32 x = (*(J2DPane**)(*(u8**)(self + 0x48 + i * 4) + 4))->getBounds()->i.x;
                             (*(UlPane**)(self + 4))->find('Pcul01')
                                 ->move(*(f32*)(self + 0x114) + (x - *(f32*)(*(u8**)(self + 0x48 + i * 4) + 8)),
-                                       *(f32*)(self + 0x118) + *(f32*)(self + (*(s16*)(self + 0xf8) * 4 + 0x108)));
+                                       *(f32*)(self + 0x118) + ((MenuLines8044*)self)->y[*(s16*)(self + 0xf8)]);
                         }
                     }
                 }
