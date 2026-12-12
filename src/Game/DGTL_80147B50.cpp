@@ -815,10 +815,14 @@ extern "C" s32 fn_80149AEC(char* p) {
         *(s32*)(p + 0xdc) = 0;
         if (*(s32*)(p + 0x90) == 1) lbl_80539F58 = -1;
         if (*(s32*)(p + 0x90) == 0) lbl_80539F5C = -1;
-        u32* flags = (u32*)(p + 0x234);
-        for (u32 j = 0; j < 9; ++j) flags[j] = 0;
+        for (count = 0; count < 9; ++count) ((s32*)(p + 0x234))[count] = 0;
         *(s32*)(p + 0x23c) = 0xa8;
-        dgtlStopBodyEffects((DgtlObj*)p);
+        for (i = 0; i < 10; ++i) {
+            if (((DgtlObj*)p)->bodyEff[i]) {
+                ((DgtlObj*)p)->bodyEff[i]->becomeInvalidEmitter();
+                ((DgtlObj*)p)->bodyEff[i] = 0;
+            }
+        }
         fn_80134DE4(lbl_8053AAF8, 0xa8, 0);
         *(s32*)(p + 0x230) = 6;
     } else {
