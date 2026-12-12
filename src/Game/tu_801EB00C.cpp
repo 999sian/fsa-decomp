@@ -35,12 +35,20 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
-static inline f32 pushDistSqC(f32 x1, f32 y1, f32 x2, f32 y2) {
-    x1 -= x2;
-    y1 -= y2;
-    x1 *= x1;
-    y1 *= y1;
-    return x1 + y1;
+static inline f32 pushDistSqC(const f32 x2, const f32 y2, const f32 x1, const f32 y1) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy;
+}
+
+static inline bool pushInRange(f32 x1, f32 y1, f32 x2, f32 y2, f32 r) {
+    f32 dx = x1 - x2;
+    f32 dy = y1 - y2;
+    f32 dxx = dx * dx;
+    f32 dyy = dy * dy;
+    return dxx + dyy <= r * r;
 }
 
 static inline void pushRotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, const s16 ang) {
@@ -135,20 +143,23 @@ struct EffectMgr {
 };
 
 extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
-    f32 v[3];
-    s32 i;
+    f32 x;
+    f32 ry;
+    f32 y;
+    f32 z;
+    f32 rx;
+    bool del;
+    s32 off;
     void** slot;
     u8 flag;
-    s32 off;
-    bool del;
-    s32 c;
-    f32 ax;
-    f32 ay;
-    f32 az;
+    s32 i;
 
-    *(f32*)(p + 0x0) = a->x;
-    *(f32*)(p + 0x4) = a->y;
-    *(f32*)(p + 0x8) = a->z;
+    f32 px = a->x;
+    f32 py = a->y;
+    f32 pz = a->z;
+    *(f32*)(p + 0x0) = px;
+    *(f32*)(p + 0x4) = py;
+    *(f32*)(p + 0x8) = pz;
     *(s16*)(p + 0x5e) += 0x16a;
 
     if (*(f32*)(p + 0x54) != *(f32*)(p + 0x58)) {
@@ -159,48 +170,45 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
         fn_801CD950((f32*)(p + 0x54), *(f32*)(p + 0x58), step);
     }
 
-    c = 0;
-    if (*(u8*)(p + 0x5c) != 0 && lbl_8053F678 == *(f32*)(p + 0x54)) {
-        c = 1;
-    }
-    del = (u8)c;
-    ax = a->x;
-    ay = a->y;
-    az = a->z;
+    del = isFadedOut(p) != 0;
     flag = (u8)(s32)*(f32*)(p + 0x54);
+    rx = lbl_8053F678;
+    z = a->z;
+    y = a->y;
+    ry = lbl_8053F698;
+    x = a->x;
     off = 0;
     slot = (void**)p;
-    for (i = 0; i < 7; i++, slot++) {
+    for (i = 0; i < 7; i++, slot++, off += 0x1f70) {
         s16 t = (s16)(*(s16*)(p + 0x5e) + off);
         u32 idx = (u32)(-(s32)t) >> 2 & 0x3ff8;
-        f32* tbl = (f32*)((char*)sincosTable___5JMath + idx);
+        f32* tbl = (f32*)(sincosTable___5JMath + idx);
         f32 sn = tbl[0];
         f32 cs = tbl[1];
-        v[2] = az;
-        v[0] = ax + (lbl_8053F678 * cs - lbl_8053F698 * sn);
-        v[1] = ay + (lbl_8053F678 * sn + lbl_8053F698 * cs);
+        f32 vx = x + (rx * cs - ry * sn);
+        f32 vy = y + (rx * sn + ry * cs);
+        JGeometry::TVec3<f32> v(vx, vy, z);
 
         if (slot[13] != 0) {
             if (del) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), slot[13]);
+                EffectMgr* m = (EffectMgr*)fn_8013C824();
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, slot[13]);
                 slot[13] = 0;
             } else {
-                fn_8013CB44(slot[13], v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
+                fn_8013CB44(slot[13], &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
                 *(u8*)((char*)slot[13] + 0xbb) = flag;
             }
         }
-        if (i == 0) {
-            if (*(void**)(p + 0x50) != 0) {
-                if (del) {
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *(void**)(p + 0x50));
-                    *(void**)(p + 0x50) = 0;
-                } else {
-                    fn_8013CB44(*(void**)(p + 0x50), v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
-                    *(u8*)((char*)*(void**)(p + 0x50) + 0xbb) = flag;
-                }
+        if (i == 0 && *(void**)(p + 0x50) != 0) {
+            if (del) {
+                EffectMgr* m = (EffectMgr*)fn_8013C824();
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, *(void**)(p + 0x50));
+                *(void**)(p + 0x50) = 0;
+            } else {
+                fn_8013CB44(*(void**)(p + 0x50), &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
+                *(u8*)((char*)*(void**)(p + 0x50) + 0xbb) = flag;
             }
         }
-        off += 0x1f70;
     }
 }
 
