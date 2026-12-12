@@ -372,9 +372,10 @@ static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row
 // Fills order with the player indices, highest rank first, then by their sprites' y.
 static inline void tu80301_orderPlayers(s32* order, const PlayerRow_80301CD0* row, s32 slot) {
     s32 mask = row->mask;
-    for (s32 i = 0; i < 4; i++) {
-        order[i] = i;
-    }
+    order[0] = 0;
+    order[1] = 1;
+    order[2] = 2;
+    order[3] = 3;
     for (s32 n = 3; n > 0; n--) {
         for (s32 i = 0; i < n; i++) {
             if (tu80301_rank(mask, slot, order[i]) < tu80301_rank(mask, slot, order[i + 1]) ||
@@ -1878,7 +1879,9 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
     u16* words = (u16*)(lbl_805071E8 + player * 0x100);
     for (s32 n = 0; n < limit; n++) {
         u16* src = &words[start + n * 2];
-        ((u32*)rec)[n + 2] = tu80301_swapWord(src[0] | (src[1] << 16));
+        u16 hi = src[1];
+        u16 lo = src[0];
+        ((u32*)rec)[n + 2] = tu80301_swapWord(lo | (hi << 16));
     }
     u32 sum = 0;
     MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + player * 0x2380))[lbl_80504A18[player]];
