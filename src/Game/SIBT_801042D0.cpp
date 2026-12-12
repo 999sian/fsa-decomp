@@ -175,9 +175,6 @@ extern "C" void fn_801045D8(Actor* this_) {
         *(u8*)((u8*)this_ + 0x246) = 0;
     }
 }
-#pragma opt_strength_reduction reset
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 extern "C" Actor* fn_80104894(Actor* p, s16 n) {
     if (p != NULL) {
         *(void**)p = lbl_8049CB04;
