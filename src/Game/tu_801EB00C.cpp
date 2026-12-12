@@ -278,9 +278,8 @@ struct EffectRing {
     s16 angle;
 };
 
-static inline u8 toAlpha(f32 value) {
-    u8 alpha = (u8)(s32)value;
-    return alpha;
+static inline s32 toAlpha(f32 value) {
+    return (u8)(s32)value;
 }
 
 static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
@@ -288,7 +287,6 @@ static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
 }
 
 extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> pos) {
-    s32 i;
     f32 ry;
     f32 z;
     f32 y;
@@ -304,7 +302,7 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
     f32 alpha = ring->alpha;
     rx = lbl_8053F678;
     ry = lbl_8053F698;
-    for (i = 0; i < 7; i++) {
+    for (s32 i = 0; i < 7; i++) {
         JGeometry::TVec3<f32> v;
         s16 ang = -(s16)(ring->angle + i * 0x1f70);
         f32 c;
@@ -318,13 +316,13 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
         if (ring->emitters[i] == 0) {
             ring->emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->emitters[i] != 0) {
-                setGlobalAlpha(ring->emitters[i], (u8)(s32)alpha);
+                setGlobalAlpha(ring->emitters[i], toAlpha(alpha));
             }
         }
         if (i == 0 && ring->extraEmitter == 0) {
             ring->extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->extraEmitter != 0) {
-                setGlobalAlpha(ring->extraEmitter, (u8)(s32)alpha);
+                setGlobalAlpha(ring->extraEmitter, toAlpha(alpha));
             }
         }
     }
