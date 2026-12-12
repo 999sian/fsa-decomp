@@ -811,14 +811,14 @@ inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
     s32 i;
-    s32 v = linkOrder(p);
+    u32 v = linkOrder(p);
     {
-        s32 linked = S32(p, 0xd60);
+        int linked = S32(p, 0xd60);
         if (linked < 0) {
             r = 0;
         } else {
             c = 0;
-            s32 n = S32(p, 0x4);
+            int n = S32(p, 0x4);
             for (i = 0; i < n; i++) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -1170,7 +1170,7 @@ BOOL fn_80240670(char* __restrict self) {
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeOwnerCached(p) == 4) {
-        return linkRankFlat(p);
+        return linkRankOwner(p);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
@@ -1220,86 +1220,14 @@ u8 fn_80233EDC(s32);
 #pragma opt_loop_invariants off
 #pragma opt_strength_reduction off
 #pragma opt_lifetimes off
-bool fn_80240B84(char* p) {
-    struct H {
-        static inline s32 countSharing(char* p) {
-            s32 linked;
-            s32 me;
-            s32 c;
-            s32 i;
-            c = 0;
-            me = S32(p, 0x4);
-            for (i = 0; i < 4; i++) {
-                if (i == me) {
-                    c++;
-                } else if (fn_8022F514(i)) {
-                    if ((linked = S32(p, 0xd60)) >= 0) {
-                        if (linked == fn_8022F3DC(i)) {
-                            c++;
-                        }
-                    } else {
-                        linked = S32(p, 0x4);
-                        if (linked == fn_8022F3DC(i)) {
-                            c++;
-                        }
-                    }
-                } else if (i == S32(p, 0xd60)) {
-                    c++;
-                }
-            }
-            return c;
-        }
-        static inline s32 getMode(char* p) {
-            if (countSharing(p) <= 1) {
-                return 5;
-            }
-            s32 linked = S32(p, 0xd60);
-            if (linked >= 0) {
-                return fn_8022CAF8(linked);
-            }
-            return S32(p, 0x120c);
-        }
-        static inline BOOL isOwner(char* p) {
-            u8 bit = 1 << S32(p, 0x4);
-            if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) {
-                return 1;
-            }
-            if (getMode(p) == 4) {
-                s32 c;
-                s32 i;
-                int n;
-                s32 v;
-                s32 linked;
-                if (S32(p, 0xd60) >= 0) {
-                    v = fn_80234004(S32(p, 0xd60));
-                } else {
-                    v = S32(p, 0x1224);
-                }
-                linked = S32(p, 0xd60);
-                s32 rank;
-                if (linked < 0) {
-                    rank = 0;
-                } else {
-                    c = 0;
-                    n = S32(p, 0x4);
-                    for (i = 0; i < n; i++) {
-                        if (linked == fn_8022F3DC(i)) {
-                            c++;
-                        }
-                    }
-                    rank = c + 1;
-                }
-                return v != rank;
-            }
-            return ((u32)S32(p, 0xd60) >> 31) ^ 1;
-        }
-    };
-    if ((u8)H::isOwner(p)) {
+bool fn_80240B84(char* __restrict self) {
+    char* p = self;
+    if ((u8)isLinkOwnerCached(p)) {
         return ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 0x4)));
     }
-    bool r = 0;
+    bool r = false;
     if (S32(p, 0x1240) == 0x1b || S32(p, 0x1244) == 0x1b) {
-        r = 1;
+        r = true;
     }
     return r;
 }
