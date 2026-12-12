@@ -363,7 +363,7 @@ L156:
             JGeometry::TVec3f p = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x298));
             p.y -= lbl_80540AD8;
             JGeometry::TVec2f delta(p.x,p.y);
-            *(JGeometry::TVec2f*)(this_+0x284)=subtractPosition(delta, *(JGeometry::TVec2f*)(this_+0xc));
+            *(JGeometry::TVec2f*)(this_+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(this_+0xc));
             ((JGeometry::TVec2f*)(this_+0x284))->normalize();
             *(f32*)(this_ + 0x254) = *(f32*)(this_ + 0x284) * *(f32*)(this_ + 0x26c);
             *(f32*)(this_ + 0x258) = *(f32*)(this_ + 0x288) * *(f32*)(this_ + 0x26c);
