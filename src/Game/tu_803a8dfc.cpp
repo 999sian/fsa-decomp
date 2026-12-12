@@ -2496,12 +2496,17 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
     }
 }
 
-static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, const f32 factor, const u32 alphaOffset) {
+static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
             p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * factor));
         }
     }
+}
+
+static inline void IntroMoveY(Menu_Intro* p, const u64& tag, f32 y) {
+    f32 x = p->screens[p->cur]->search(tag)->getBounds()->i.x;
+    p->screens[p->cur]->search(tag)->move(x, y);
 }
 
 extern TagPair lbl_804762D0[];
