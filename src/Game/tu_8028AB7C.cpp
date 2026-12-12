@@ -53,11 +53,9 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
     cx = platformCos(ax);
     f32 cy = platformCos(ay);
     f32 cz = platformCos(az);
+    f32 cc = cx * cz;
     f32 ss = sx * sy;
     f32 cs = cx * sz;
-    f32 sc = sx * cz;
-    f32 cc = cx * cz;
-    f32 sxsz = sx * sz;
     m[0][0] = s * (cy * cz);
     m[1][0] = s * (cy * sz);
     m[2][0] = s * -sy;
@@ -79,7 +77,7 @@ extern "C" void fn_8028AB7C(u8* this_) {
     DrawRec rec;
     f32 m[3][4];
     rec.b1d = -1;
-    f32 angle = lbl_805404C4 * (lbl_805404C8 * (1.0f - *(f32*)(this_ + 0x240)));
+    f32 angle = 2.0f * (3.14f * (1.0f - *(f32*)(this_ + 0x240)));
     f32 scale = *(f32*)(this_ + 0x240);
     f32 zero = 0.0f;
     platformRotMtx(m, zero, angle, zero, scale);
