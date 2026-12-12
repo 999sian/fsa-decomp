@@ -101,15 +101,73 @@ static inline void rope_startWait(u8* this_) {
     *(s32*)(this_ + 0x248) = 0;
 }
 
+// Looks for a player lined up with the rope and charges at the nearest one.
+static inline void rope_searchTarget(u8* this_) {
+    u8 found = 0;
+    if (*(s32*)(this_ + 0x24c) >= 0x1e) {
+        s32 dir = 0;
+        f32 best = *(f32*)__float_max;
+        for (s32 i = 0; i < 4; i++) {
+            if (!fn_801D0B44(this_, i)) {
+                continue;
+            }
+            f32 dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
+            f32 dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
+            if (dx <= 10.0f) {
+                f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
+                if (100.0f < d && d < 14400.0f && d < best) {
+                    if (*(f32*)(this_ + 0x10) < fn_8023E724(i)[1]) {
+                        if (!fn_801CFD68(this_, 2, dy)) {
+                            best = d;
+                            dir = 2;
+                            found = 1;
+                        }
+                    } else {
+                        if (!fn_801CFD68(this_, 3, dy)) {
+                            best = d;
+                            dir = 3;
+                            found = 1;
+                        }
+                    }
+                }
+            } else if (dy <= 10.0f) {
+                f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
+                if (100.0f < d && d < 14400.0f && d < best) {
+                    if (*(f32*)(this_ + 0xc) < fn_8023E724(i)[0]) {
+                        if (!fn_801CFD68(this_, 0, dx)) {
+                            best = d;
+                            dir = 0;
+                            found = 1;
+                        }
+                    } else {
+                        if (!fn_801CFD68(this_, 1, dx)) {
+                            best = d;
+                            dir = 1;
+                            found = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (found) {
+            *(s32*)(this_ + 0x250) = fn_801CD664(0x29) + 0x3c;
+            *(f32*)(this_ + 0x258) = 1.5f;
+            *(s32*)(this_ + 0x24c) = 0;
+            *(s32*)(this_ + 0x248) = 2;
+            *(s32*)(this_ + 0x98) = dir;
+        }
+    }
+}
+
 #pragma opt_lifetimes off
 extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
-    s32 i;
-    s32 dir;
+    unsigned i;
     u8 found;
+    u32 dir;
     switch (*(s32*)(this_ + 0x248)) {
     case 0:
     case 1:
-        found = 0;
+        register found = 0;
         if (*(s32*)(this_ + 0x24c) >= 0x1e) {
             dir = found;
             f32 best = *(f32*)__float_max;
@@ -120,7 +178,7 @@ extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
                 f32 dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
                 f32 dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
                 if (dx <= 10.0f) {
-                    f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
+                    register f32 d = fn_801D0DA0(this_, i, this_ + 0xc);
                     if (100.0f < d && d < 14400.0f && d < best) {
                         if (*(f32*)(this_ + 0x10) < fn_8023E724(i)[1]) {
                             if (!fn_801CFD68(this_, 2, dy)) {
@@ -148,7 +206,7 @@ extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
                         } else {
                             if (!fn_801CFD68(this_, 1, dx)) {
                                 best = d;
-                                dir = 1;
+                                register dir = 1;
                                 found = dir;
                             }
                         }
