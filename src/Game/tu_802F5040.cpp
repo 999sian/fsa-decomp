@@ -427,18 +427,18 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
         if (*(s32*)(this_ + 0xc21c) > 0) {
             f32 loX; f32 x;
             x = src[0]; loX = *(f32*)(this_ + 0x2368);
-            if (x >= loX && x < loX + (f32)*(s32*)(this_ + 0x2380) * 8.0f) {
+            if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
                 f32 loY; f32 y;
                 y = src[1]; loY = *(f32*)(this_ + 0x236c);
-                if (y >= loY && y < loY + (f32)*(s32*)(this_ + 0x2384) * 8.0f) {
+                if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
                     int ix; int iy;
                     f32 dy; f32 dx;
                     dx = x - loX;
                     dy = y - loY;
-                    ix = (s32)(dx * 0.125f);
-                    iy = (s32)(dy * 0.125f);
-                    f32 fx = (dx - (f32)ix * 8.0f) * 0.125f;
-                    f32 fy = (dy - (f32)iy * 8.0f) * 0.125f;
+                    ix = (s32)(0.125f * dx);
+                    iy = (s32)(0.125f * dy);
+                    f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
+                    f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
                     u8* table = this_;
                     table += *(s32*)(this_ + 0x2388) * 4;
                     u8* cell = (u8*)&(*(Vec(**)[65])(table + 0x100))[iy][ix];
@@ -790,6 +790,113 @@ extern "C" u8 fn_802F654C(u8* self, f32* __restrict pos, s32 a, s32 b, s32 c, s3
 
 extern "C" u8 lbl_8046F940[];
 extern "C" void* lbl_8053AAF8;
+// TODO: scrollTables802F only holds the place of the 0x1720 bytes before the trail tables (the size tables, the
+// map pointers at 0x1620 and the palette numbers): its values are not written yet.
+extern const u8 scrollTables802F[0x1720] = {1};   // 0x0000 PLACEHOLDER
+// Sprite trails, by trail kind: colour factor, colour to add, how long one lasts, its scale and how often one is left.
+extern const u8 trailMulColor802F[18][4] = {      // 0x1720
+    { 255, 255, 255, 191 }, { 255, 255, 255, 191 }, { 255, 255, 255, 191 },
+    { 255, 255, 255, 191 }, { 255, 255, 255, 191 }, { 255, 255, 255, 191 },
+    { 255, 255, 255, 191 }, { 255, 255, 255, 191 }, { 255, 255, 255, 191 },
+    { 255, 255, 255, 255 }, { 255, 255, 255, 120 }, { 255, 255, 255, 127 },
+    { 255, 255, 255, 191 }, { 255, 255, 255, 191 }, { 0, 0, 0, 191 },
+    { 150, 150, 150, 255 }, { 255, 127, 0, 255 }, { 255, 255, 255, 191 },
+};
+extern const u8 trailAddColor802F[18][4] = {      // 0x1768
+    { 63, 159, 63, 0 }, { 159, 63, 63, 0 }, { 63, 63, 159, 0 }, { 143, 47, 143, 0 },
+    { 63, 159, 63, 0 }, { 159, 63, 63, 0 }, { 63, 63, 159, 0 }, { 143, 47, 143, 0 },
+    { 159, 127, 127, 0 }, { 0, 127, 255, 0 }, { 50, 50, 50, 0 }, { 127, 127, 127, 0 },
+    { 127, 127, 127, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 100, 100, 70, 0 },
+    { 255, 39, 0, 0 }, { 127, 127, 127, 0 },
+};
+extern const s32 trailTime802F[18] = {            // 0x17b0
+    20, 20, 20, 20, 45, 45, 45, 45, 20, 30, 20, 20, 35, 45, 20, 10, 30, 20,
+};
+extern const f32 trailScale802F[18] = {           // 0x17f8
+    1.0f, 1.0f, 1.0f, 1.0f, 2.2f, 2.2f, 2.2f, 2.2f, 1.0f,
+    0.7f, 1.0f, 1.0f, 0.1f, 2.5f, 1.0f, 1.0f, 1.3f, 1.0f,
+};
+extern const s32 trailInterval802F[18] = {        // 0x1840
+    4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4, 1, 4, 4,
+};
+// The caller's draw record, copied field by field.
+struct TrailDrawRec802F {
+    u32 w00;
+    u32 w04;
+    u32 w08;
+    u32 w0c;
+    u8 mulR, mulG, mulB, mulA;
+    u8 addR, addG, addB, addA;
+    f32 (*mtx)[4];
+    u8 b1c, b1d, b1e, b1f;
+    u8 b20, b21, b22, b23;
+    u8 b24, b25, b26;
+    u32 w28;
+    u8 b2c, b2d, b2e;
+    s32 trail;
+    u32 w34;
+    u32 w38;
+    TrailDrawRec802F& operator=(const TrailDrawRec802F& o) {
+        w00 = o.w00;
+        w04 = o.w04;
+        w08 = o.w08;
+        w0c = o.w0c;
+        mulR = o.mulR;
+        mulG = o.mulG;
+        mulB = o.mulB;
+        mulA = o.mulA;
+        addR = o.addR;
+        addG = o.addG;
+        addB = o.addB;
+        addA = o.addA;
+        mtx = o.mtx;
+        b1c = o.b1c;
+        b1d = o.b1d;
+        b1e = o.b1e;
+        b1f = o.b1f;
+        b20 = o.b20;
+        b21 = o.b21;
+        b22 = o.b22;
+        b23 = o.b23;
+        b24 = o.b24;
+        b25 = o.b25;
+        b26 = o.b26;
+        w28 = o.w28;
+        b2c = o.b2c;
+        b2d = o.b2d;
+        b2e = o.b2e;
+        trail = o.trail;
+        w34 = o.w34;
+        w38 = o.w38;
+        return *this;
+    }
+};
+struct SpriteTrail802F {
+    s32 timer;
+    s32 time;
+    f32 scale;
+    f32 x, y, z;
+    s32 data;
+    s32 frame;
+    s32 timg;
+    s32 tiles;
+    TrailDrawRec802F rec;
+    f32 mtx[3][4];
+    JUtility::TColor mulColor;
+    JUtility::TColor addColor;
+};
+struct SpriteTrails802F {
+    u8 pad0[0x2398];
+    SpriteTrail802F trails[0x100];
+    u8 enabled;
+};
+static inline u8 TrailAddColor802F(s32 a, s32 b) {
+    s32 v = 0xff;
+    if (a + b < 0xff) {
+        v = a + b;
+    }
+    return v;
+}
 #pragma opt_common_subs on
 extern "C" u8 fn_802F6800(u8* this_, f32* src, s32 param_3, s32 param_4, s32 param_5, s32 param_6, u8* __restrict param_7) {
     u8* table = lbl_8046F940;
