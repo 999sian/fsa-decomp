@@ -1250,8 +1250,8 @@ extern "C" void fn_804299C0(s16* destination, s16* source, u32 sample) {
 extern "C" void fn_80429BE4(u8* yImage, u8* uImage, u8* vImage, s16 x, s16 y, s16 textureWidth, s16 textureHeight, s16 polygonWidth, s16 polygonHeight) {
     s32 y1;
     s32 x1;
-    int y0;
-    int x0;
+    s32 y0;
+    s32 x0;
     GXTexObj tobj0;
     GXTexObj tobj1;
     GXTexObj tobj2;
@@ -2083,8 +2083,8 @@ extern "C" s32 fn_8042BF54(u8* info, void* h) {
  s32 cnt=*(s32*)(info+0x6a4);
  unsigned int buf=*(u32*)(info+0x6a0);
  u8* lengths=tab+0x20;
- unsigned int idx=__rlwnm(buf,cnt+4,27,31);
- unsigned int code;
+ s32 idx=__rlwnm(buf,cnt+4,27,31);
+ s32 code;
  s32 value;
  s32 len;
  s32* maxCode;
@@ -2122,11 +2122,11 @@ refill_loop:
 refill_test:
     cnt++;
     len++;
-    if((s32)(s32)code>limit) goto refill_loop;
+    if((s32)code>limit) goto refill_loop;
     goto fast_done;
    }
    len++;
-  } while((s32)(s32)code>limit);
+  } while((s32)code>limit);
 fast_done:
   *(s32*)(info+0x6a4)=cnt;
   { u8* values = table->Vij; s32 offset = table->valPtr[len]; values += offset; return values[code]; }
@@ -2152,7 +2152,7 @@ fast_done:
     buf=__rlwimi(code<<27,buf,31,1,31);
     maxCode=(s32*)(tab+0x58);
     len=5;
-    do {code=buf>>(31-len); ++maxCode; ++len;} while((s32)(s32)code>*maxCode);
+    do {code=buf>>(31-len); ++maxCode; ++len;} while((s32)code>*maxCode);
     *(s32*)(info+0x6a4)=len;
 slow_return:
     { u8* values = table->Vij; s32 offset = table->valPtr[len]; values += offset; return values[code]; }
@@ -2170,7 +2170,7 @@ slow_return:
    len=5;
    s32 byteOff=20;
    s32 limit;
-   do {limit=*(s32*)(tab+0x48+byteOff);code=buf>>(31-len);++len;byteOff+=4;} while((s32)(s32)code>limit);
+   do {limit=*(s32*)(tab+0x48+byteOff);code=buf>>(31-len);++len;byteOff+=4;} while((s32)code>limit);
    *(s32*)(info+0x6a4)=len+1;
    goto slow_return;
   }
@@ -2187,7 +2187,7 @@ slow_return:
   ++maxCode;
   s32 limit=*maxCode;
   u32 bit=__rlwnm(buf,cnt,31,31);
-  while((s32)(s32)code>limit) {
+  while((s32)code>limit) {
    code=(code<<1)+bit;
    limit=*++maxCode;cnt++;len++;
    bit=__rlwnm(buf,cnt,31,31);
@@ -2661,62 +2661,63 @@ struct THPFileInfo {
     u8* dLC[3];
 };
 #define __THPInfo ((THPFileInfo*)lbl_8053AE74)
+
+static inline u8 getHuffmanValue(s32 code, u32 values, s32 offset) {
+    return *(u8*)(code + (offset + values));
+}
+
 #pragma opt_propagation off
 extern "C" void fn_8042CD64() {
-    u32 x;
-    u8* ptr;
-    u32 low;
-    u8* aligned;
-    u32 i, off, k, j;
-    u32 dst;
+    u32* ptr;
+    u32 values;
+    u32 offset, i, j, k;
     s32 code;
-    s32 val;
-    u8* values;
-    u32 ydc, udc, vdc, yac, uac, vac;
-    x = __THPInfo->cnt;
-    ptr = __THPInfo->file;
-    aligned = (u8*)((u32)ptr & ~3);
-    low = (u32)ptr & 3;
-    if (x != 0x21) {
-        *(u32*)(lbl_8053AE74 + 0x6a4) = x - (3 - low) * 8;
+    u32 vdc, udc, ydc, yac, uac, vac;
+
+    ptr = (u32*)((u32)__THPInfo->file & ~3);
+    offset = (u32)__THPInfo->file & 3;
+
+    if (__THPInfo->cnt != 33) {
+        __THPInfo->cnt -= (3 - offset) * 8;
     } else {
-        *(u32*)(lbl_8053AE74 + 0x6a4) = low * 8 + 1;
+        __THPInfo->cnt = offset * 8 + 1;
     }
-    *(u8**)(lbl_8053AE74 + 0x69c) = aligned;
-    __THPInfo->currByte = *(u32*)aligned;
-    off = 0;
-    for (i=0;i<4;i++) {
+
+    __THPInfo->file = (u8*)ptr;
+    __THPInfo->currByte = *ptr;
+
+    for (i = 0; i < 4; i++) {
         if (__THPInfo->validHuffmanTabs & (1 << i)) {
-            dst = off;
-            for (k=0;k<32;k++, dst++) {
-                lbl_8053AE74[0x300+off+k]=0xff;
-                for (j=0;j<5;j++) {
-                    code=(s32)(k>>(4-j));
-                    if (code <= *(s32*)(lbl_8053AE74+off+j*4+0x348)) {
-                        values=*(u8**)(lbl_8053AE74+off+0x340);
-                        val=*(s32*)(lbl_8053AE74+off+j*4+0x390);
-                        values+=val;
-                        lbl_8053AE74[0x300+dst] = values[code];
-                        lbl_8053AE74[0x320+dst] = j+1;
-                        j=99;
+            for (j = 0; j < 32; j++) {
+                lbl_8053AE74[0x300 + i * sizeof(THPHuffmanTab) + j] = 0xff;
+
+                for (k = 0; k < 5; k++) {
+                    code = (s32)(j >> (4 - k));
+
+                    if (code <= __THPInfo->huffmanTabs[i].maxCode[k + 1]) {
+                        values = (u32)__THPInfo->huffmanTabs[i].Vij;
+                        values = __THPInfo->huffmanTabs[i].valPtr[k + 1] + values;
+                        __THPInfo->huffmanTabs[i].quick[j] = *(u8*)(code + values);
+                        __THPInfo->huffmanTabs[i].increment[j] = (u8)(k + 1);
+                        k = 99;
                     }
                 }
             }
         }
-        off+=0xe0;
     }
-    yac=lbl_8053AE74[0x682]*2+1;
-    uac=lbl_8053AE74[0x688]*2+1;
-    vac=lbl_8053AE74[0x68e]*2+1;
-    udc=lbl_8053AE74[0x687]*2;
-    vdc=lbl_8053AE74[0x68d]*2;
-    ydc=lbl_8053AE74[0x681]*2;
-    lbl_8053AE20 = lbl_8053AE74+0x300+ydc*0xe0;
-    lbl_8053AE24 = lbl_8053AE74+0x300+udc*0xe0;
-    lbl_8053AE28 = lbl_8053AE74+0x300+vdc*0xe0;
-    lbl_8053AE2C = lbl_8053AE74+0x300+yac*0xe0;
-    lbl_8053AE30 = lbl_8053AE74+0x300+uac*0xe0;
-    lbl_8053AE34 = lbl_8053AE74+0x300+vac*0xe0;
+
+    udc = __THPInfo->components[1].DCTableSelector * 2;
+    vdc = __THPInfo->components[2].DCTableSelector * 2;
+    yac = __THPInfo->components[0].ACTableSelector * 2 + 1;
+    uac = __THPInfo->components[1].ACTableSelector * 2 + 1;
+    vac = __THPInfo->components[2].ACTableSelector * 2 + 1;
+    ydc = __THPInfo->components[0].DCTableSelector * 2;
+    lbl_8053AE20 = __THPInfo->huffmanTabs[ydc].quick;
+    lbl_8053AE24 = __THPInfo->huffmanTabs[udc].quick;
+    lbl_8053AE28 = __THPInfo->huffmanTabs[vdc].quick;
+    lbl_8053AE2C = __THPInfo->huffmanTabs[yac].quick;
+    lbl_8053AE30 = __THPInfo->huffmanTabs[uac].quick;
+    lbl_8053AE34 = __THPInfo->huffmanTabs[vac].quick;
 }
 #pragma opt_propagation reset
 extern u8* lbl_8053AE74;
