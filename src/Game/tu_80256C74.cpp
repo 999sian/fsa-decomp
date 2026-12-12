@@ -447,15 +447,7 @@ extern "C" u8 fn_8025F500(void*);
 extern "C" u8 fn_802518AC(void*, s32);
 extern "C" u8 fn_80246228(void*);
 extern "C" u8 lbl_8053ABB8[4];
-extern "C" JGeometry::TVec3<f32> lbl_8046B220[];
-#pragma opt_propagation off
-static inline void playerSyncLinkedItem(u8* p) {
-    s32 cur = fn_802416C4(p);
-    s32 linkedKind = fn_802373EC(Player_GetLinkTargetIndex(p));
-    if (linkedKind != cur) {
-        fn_80241618(p, fn_802373EC(Player_GetLinkTargetIndex(p)), 1);
-    }
-}
+extern "C" const JGeometry::TVec3<f32> lbl_8046B220[];
 extern "C" void fn_8025785C(void* self) {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f v;
@@ -932,9 +924,13 @@ extern "C" void fn_80258890(u8* p) {
         }
         if (U8(p, 0x3fa) == 0xb) {
             U8(p, 0xb9e) = 1;
-            f32 right = lbl_805400E0 + pos.x;
+            f32 y = pos.y;
             const f32 extent = lbl_805400E0;
-            BOX(p, 0x5cc).set(pos.x - extent, pos.y - extent, right, extent + pos.y);
+            f32 right = extent + pos.x;
+            BOX(p, 0x5cc).i.x = pos.x - extent;
+            BOX(p, 0x5cc).i.y = y - extent;
+            BOX(p, 0x5cc).f.x = right;
+            BOX(p, 0x5cc).f.y = extent + y;
         }
         if (U8(p, 0x3fa) == 0xc) {
             S32(p, 0xba0) = fn_802A1844(lbl_8053AC98, &pos, S32(p, 0x4), S32(p, 0x3b4));
