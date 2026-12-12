@@ -1197,14 +1197,16 @@ static inline s32 ShownCount2(s32 i) { return ((s32*)(lbl_80529DEC + 0xe8))[i]; 
 
 // Steps player i's displayed count toward the real one by 2 every other frame.
 static inline void StepCount2(u8* this_, s32 i) {
-    s32 c = ((s32*)(lbl_80529DEC + 0xe8))[i];
-    if (c < (s32)fn_80236100(i)) {
+    s32 shown;
+    s32* count = &((s32*)(lbl_80529DEC + 0xe8))[i];
+    shown = *count;
+    if (shown < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
         if (((s32*)(this_ + 0x178))[i] >= 2) {
-            ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] + 2;
-            s32 c2 = ((s32*)(lbl_80529DEC + 0xe8))[i];
-            if (c2 >= (s32)fn_80236100(i)) {
-                ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
+            *count = *count + 2;
+            shown = *count;
+            if (shown >= (s32)fn_80236100(i)) {
+                *count = fn_80236100(i);
                 fn_80230EB8(i, 0x51);
             } else {
                 fn_80230EB8(i, 4);
@@ -1213,14 +1215,14 @@ static inline void StepCount2(u8* this_, s32 i) {
             ((s32*)(this_ + 0x178))[i] = 0;
         }
     } else {
-        s32 c3 = ((s32*)(lbl_80529DEC + 0xe8))[i];
-        if (c3 > (s32)fn_80236100(i)) {
+        shown = *count;
+        if (shown > (s32)fn_80236100(i)) {
             ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
             if (((s32*)(this_ + 0x178))[i] >= 2) {
-                ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] - 2;
-                s32 c4 = ((s32*)(lbl_80529DEC + 0xe8))[i];
-                if (c4 < (s32)fn_80236100(i)) {
-                    ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
+                *count = *count - 2;
+                shown = *count;
+                if (shown < (s32)fn_80236100(i)) {
+                    *count = fn_80236100(i);
                     fn_80230EB8(i, 0x51);
                 } else {
                     fn_80230EB8(i, 0x4e);
@@ -1261,6 +1263,7 @@ extern const f32 lbl_80543A80;
 extern const f32 lbl_80543A84;
 
 extern "C" void fn_804253E0(u8* this_, s32 i) {
+    s32 shown;
     s16* t;
     s32 j1, j2;
     u8 *table1, *table2;
@@ -1305,11 +1308,13 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
         ((s32*)(this_ + 0x168))[i] = 0;
     }
 
-    if (ShownCount2(i) < (s32)fn_80236100(i)) {
+    shown = ((s32*)(lbl_80529DEC + 0xe8))[i];
+    if (shown < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
         if (((s32*)(this_ + 0x178))[i] >= 2) {
             ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] + 2;
-            if (ShownCount2(i) >= (s32)fn_80236100(i)) {
+            shown = ((s32*)(lbl_80529DEC + 0xe8))[i];
+            if (shown >= (s32)fn_80236100(i)) {
                 ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
                 fn_80230EB8(i, 0x51);
             } else {
@@ -1318,21 +1323,25 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
             this_[0x257] |= (u8)(1 << i);
             ((s32*)(this_ + 0x178))[i] = 0;
         }
-    } else if (ShownCount2(i) > (s32)fn_80236100(i)) {
-        ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
-        if (((s32*)(this_ + 0x178))[i] >= 2) {
-            ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] - 2;
-            if (ShownCount2(i) < (s32)fn_80236100(i)) {
-                ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
-                fn_80230EB8(i, 0x51);
-            } else {
-                fn_80230EB8(i, 0x4e);
+    } else {
+        shown = ((s32*)(lbl_80529DEC + 0xe8))[i];
+        if (shown > (s32)fn_80236100(i)) {
+            ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
+            if (((s32*)(this_ + 0x178))[i] >= 2) {
+                ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] - 2;
+                shown = ((s32*)(lbl_80529DEC + 0xe8))[i];
+                if (shown < (s32)fn_80236100(i)) {
+                    ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
+                    fn_80230EB8(i, 0x51);
+                } else {
+                    fn_80230EB8(i, 0x4e);
+                }
+                this_[0x257] |= (u8)(1 << i);
+                ((s32*)(this_ + 0x178))[i] = 0;
             }
-            this_[0x257] |= (u8)(1 << i);
+        } else {
             ((s32*)(this_ + 0x178))[i] = 0;
         }
-    } else {
-        ((s32*)(this_ + 0x178))[i] = 0;
     }
 
     t = (s16*)(this_ + i * 2);
