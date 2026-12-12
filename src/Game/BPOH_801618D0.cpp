@@ -437,8 +437,6 @@ extern "C" void fn_80161F98(char* this_, s32 arg, s32 param3) {
 
 #pragma optimization_level 3
 extern "C" void fn_80162208(char* p) {
-    f32 scale, angle, cx, sx, sy, sz, cy, sxsy;
-    f32 sxcz, sxsz, cxsz, cxcz, cz;
     TlwpDrawParam param;
     f32 m[3][4];
     m[0][3] = lbl_8053D6C0;
@@ -459,53 +457,32 @@ extern "C" void fn_80162208(char* p) {
                     s32 total = *(s32*)(p + 0xdc);
                     s32 start = total - 25;
                     if (remaining > start || total < 25) {
-                s32 alpha;
-                if (total < 25) alpha = remaining * 255 / total;
-                else alpha = (remaining - start) * 255 / 25;
-                if (*(s32*)(p + 0xf8) == 2) {
-                    alpha = (s32)((f32)alpha - lbl_8053D6E0 * *(f32*)(p + 0x14));
-                    alpha = alpha <= 0 ? 0 : alpha;
-                }
-                u8* color = (u8*)&param.key.b;
-                if (*(s32*)(p + 0xfc) == 5) {
-                    color[0] += alpha;
-                    color[1] += alpha >> 1;
-                } else {
-                    color[0] += alpha;
-                    color[1] += alpha;
-                    color[2] += alpha;
+                        s32 alpha;
+                        if (total < 25) alpha = remaining * 255 / total;
+                        else alpha = (remaining - start) * 255 / 25;
+                        if (*(s32*)(p + 0xf8) == 2) {
+                            alpha = (s32)((f32)alpha - lbl_8053D6E0 * *(f32*)(p + 0x14));
+                            alpha = alpha <= 0 ? 0 : alpha;
+                        }
+                        u8* color = (u8*)&param.key.b;
+                        if (*(s32*)(p + 0xfc) == 5) {
+                            color[0] += alpha;
+                            color[1] += alpha >> 1;
+                        } else {
+                            color[0] += alpha;
+                            color[1] += alpha;
+                            color[2] += alpha;
+                        }
+                    }
                 }
             }
-                }
-                }
             if (*(s32*)(p + 0x188) > 0) {
                 ((u8*)&param.key.b)[0] = 200;
                 ((u8*)&param.key.b)[1] = 65;
             }
-            scale = *(f32*)(p + 0x27c);
-            angle = (f32)*(u16*)(p + 0x290) / lbl_8053D6E4;
-            
-    sx = sin(lbl_8053D6C0);
-    sy = sin(angle);
-    sz = sin(lbl_8053D6C0);
-    cx = cos(lbl_8053D6C0);
-    cy = cos(angle);
-    cz = cos(lbl_8053D6C0);
-    m[0][0] = scale * (cy * cz);
-    m[1][0] = scale * (cy * sz);
-    m[2][0] = scale * -sy;
-    cxcz = cx * cz;
-    sxsy = sx * sy;
-    cxsz = cx * sz;
-    sxsz = sx * sz;
-    sxcz = sx * cz;
-    m[0][1] = scale * (sxsy * cz - cxsz);
-    m[1][1] = scale * (sxsy * sz + cxcz);
-    m[2][1] = scale * (sx * cy);
-    m[0][2] = scale * (cxcz * sy + sxsz);
-    m[1][2] = scale * (cxsz * sy - sxcz);
-    m[2][2] = scale * (cx * cy);
-
+            f32 angle = (f32)*(u16*)(p + 0x290) / lbl_8053D6E4;
+            f32 scale = *(f32*)(p + 0x27c);
+            bpohRotMtx(m, lbl_8053D6C0, angle, lbl_8053D6C0, scale);
             param.f2d = 1;
             param.c = m;
             fn_801618D0(p, (f32*)(p + 0xc), (u8*)&param);
