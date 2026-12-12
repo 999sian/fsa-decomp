@@ -1830,6 +1830,12 @@ static inline void HudLoadCounts(HudShownCounts* shown, s32 i) {
     shown->count108[i] = fn_802375B0(i);
 }
 
+static inline void HudLoadPlayerCounts(s32 i) {
+    ((HudShownCounts*)lbl_80529DEC)->countD8[i] = fn_80237774(i);
+    ((HudShownCounts*)lbl_80529DEC)->countE8[i] = fn_80236100(i);
+    ((HudShownCounts*)lbl_80529DEC)->count108[i] = fn_802375B0(i);
+}
+
 // Marks whether a player's window is in use.
 static inline void HudUpdateActive(HudPlayers* hud, u8 mask) {
     if (!HudBitOn(lbl_8053AAF8[0x82], mask)) {
