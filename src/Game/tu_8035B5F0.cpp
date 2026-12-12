@@ -131,7 +131,7 @@ extern "C" void fn_8035B81C(u8* p) {
 
 extern const f32 lbl_805428E0;
 extern const f32 lbl_805428E4;
-extern "C" void fn_8035B8C8(u8* p) {
+extern "C" void state4__4ENPCFv(u8* p) {
     f32 v = *(f32*)(p + 0x240);
     if (v > lbl_805428E0) {
         *(f32*)(p + 0x240) = v - *(f32*)(p + 0x258);
