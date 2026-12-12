@@ -109,9 +109,6 @@ extern "C" void fn_802F86CC(u32 sobRenderer, Vec* pos, u32 sobResource, s32 spri
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 extern "C" void fn_80158B5C(u32 mgr, s32 room, Vec* pos, GXColor color, f32 size);
-static inline void drawShadowCF(s32 room, JGeometry::TVec3f* pos, f32 size, u8 alpha = 0x80) {
-    fn_80158B5C(lbl_8053AB10->mFxMgr, room, pos, JUtility::TColor(0, 0, 0, alpha), size);
-}
 static inline void drawShadowCF(s32 room, const JGeometry::TVec3f& pos, f32 size, u8 alpha = 0x80) {
     fn_80158B5C(lbl_8053AB10->mFxMgr, room, (Vec*)&pos, JUtility::TColor(0, 0, 0, alpha), size);
 }
