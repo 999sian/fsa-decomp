@@ -2398,8 +2398,7 @@ static inline u16 msgToWideScan(u16 c) {
     }
     return 0x1420;
 }
-static inline u16 msgToWideScanFrom(const MsgCharMap* table, u16 c) {
-    const MsgCharMap* entry = table;
+static inline u16 msgToWideScanFrom(const MsgCharMap* entry, u16 c) {
     for (int i = 0; entry->ascii != 0xffff; ++entry, ++i) {
         if (c == entry->ascii) return lbl_80475830[i].code;
     }
