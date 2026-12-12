@@ -1459,13 +1459,13 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
             }
             for (int j = 0; j < 4; j++) {
                 if (v >= 0x60) {
-                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]);
-                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]))
+                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(lbl_8048E1B8 + 0x148))[i][j]);
+                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(lbl_8048E1B8 + 0x148))[i][j]))
                         ->resize(*(f32*)(this_ + 0xf4), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
                     v -= 0x60;
                 } else {
-                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]);
-                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(base + 0x148))[i][j]))
+                    u8* pane = GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(lbl_8048E1B8 + 0x148))[i][j]);
+                    ((HudResizePane*)GetHeart(*(u8**)(this_ + 4), ((u64(*)[4])(lbl_8048E1B8 + 0x148))[i][j]))
                         ->resize(*(f32*)(this_ + 0xf4) * ((f32)v / lbl_80543A68), *(f32*)(pane + 0x2c) - *(f32*)(pane + 0x24));
                     v = 0;
                 }
