@@ -2812,7 +2812,7 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18
                 oky = 1;
             }
             if (okx != 0 && oky != 0) {
-                pos.set(*(JGeometry::TVec3f*)f0C);
+                pos.set(ACTOR_VEC(f0C));
                 more = 0;
             } else {
                 pos.add(delta);
