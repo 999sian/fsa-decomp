@@ -249,13 +249,10 @@ static inline s8 panelContact(u8* self, s32 i) {
 static inline void pushPlayersAlongSlope(u8* self) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
-            f32 force;
-            f32 sn;
-            sn = JMath::sincosTable_.sinShort(*(s16*)(self + 0x230));
-            force = __fabsf(sn);
-            force = lbl_8054288C * (sn * force);
+            f32 force = __fabsf(JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)));
+            force = 1.8f * (JMath::sincosTable_.sinShort(*(s16*)(self + 0x230)) * force);
             if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
-                force = force * lbl_80542890;
+                force *= 5.5f;
             }
             if (self[0x244] == 0) {
                 if (*(s32*)(self + 0x258) == 1) {
