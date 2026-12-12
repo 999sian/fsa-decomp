@@ -214,10 +214,7 @@ extern "C" void fn_800F6820(char* this_) {
             char* a = fn_801F666C(fn_801F856C(), id);
             if (a != 0) {
                 JGeometry::TVec3<f32> v;
-                f32 r = lbl_8053AAF8->rnd.get();
-                v.z = lbl_8053BF38 * r + lbl_8053BF38;
-                v.y = lbl_8053BF34 - lbl_8053AAF8->rnd.get();
-                v.x = lbl_8053BF34 - lbl_8053AAF8->rnd.get();
+                LplkScatter(v);
                 *(JGeometry::TVec3<f32>*)(a + 0x3c) = v;
             }
         }
