@@ -412,8 +412,9 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 ang = JMath::atanTable_.atan2_(pt.y, pt.x);
         s32 a = (s32)(ang * lbl_8054228C);
         f32 len = ltzrSqrt(pt.x * pt.x + pt.y * pt.y);
-        pt.set<f32>(len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second,
-                    len * JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first, lbl_80542268);
+        f32 sn = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
+        f32 cs = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
+        pt.set<f32>(len * cs, len * sn, lbl_80542268);
         minx = *(f32*)(p + 0x60);
         miny = *(f32*)(p + 0x64);
         maxx = *(f32*)(p + 0x68);
@@ -468,34 +469,20 @@ static inline void ltzrCheckContacts(char* p, s32 i, JGeometry::TVec3<f32>& pt, 
 }
 
 extern "C" void fn_803408BC(char* p) {
-    JGeometry::TVec3<f32> movement;
-    JGeometry::TVec3<f32> pt;
-    JGeometry::TVec3<f32> delta;
     if (*(u8*)(p + 0x2b0)) {
         *(u16*)(p + 0x2b2) += 0x800;
         *(f32*)(p + 0x10) = *(f32*)(p + 0x28) + JMath::sincosTable_.mTable[(u32)(*(u16*)(p + 0x2b2) & 0xffe0) >> 5].first;
         if (*(u16*)(p + 0x2b2) == 0) *(u8*)(p + 0x2b0) = 0;
     }
     for (s32 i = 0; i < 4; i++) {
-        s32 room;
-        u8 hit;
-        room = *(s32*)(p + 4);
-        s32 current = fn_8023DE58(i);
-        if (current != room) {
-            hit = 0;
-        } else {
-            ltzrCheckContacts(p, i, pt, hit);
-        }
+        u8 hit = ltzrTouches(p, i);
         if (fn_80233E40(i)) {
             if ((fn_801F2740(p, -1) & (1 << i)) && (*(u32*)(p + 0x90) & 1)) {
                 fn_8022DC3C(i);
             }
         } else {
             if (hit && *(f32*)(p + 0x14) <= lbl_80542268) {
-                delta = *(JGeometry::TVec3<f32>*)(p + 0xc);
-                delta.sub(*(JGeometry::TVec3<f32>*)(p + 0x18));
-                movement = delta;
-                fn_8023DF68(i, movement);
+                fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
             }
             if (fn_8023E724(i)[2] > *(f32*)(p + 0x14)) hit = 0;
             if (hit != *(u8*)(p + 0x2ac + i)) {
