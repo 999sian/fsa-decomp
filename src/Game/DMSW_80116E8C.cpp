@@ -440,6 +440,25 @@ static inline u8 dmswSpreadPlayers(char* this_) {
     return done;
 }
 
+static inline void dmswSpawnFlash(char* this_) {
+    DmswRect view = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
+    f32 pos[3];
+    f32 cy = view.y1;
+    f32 cx = view.x1;
+    f32 k = lbl_8053C750;
+    f32 x, y;
+    x = view.x0 - cx;
+    x = k * x + cx;
+    y = view.y0 - cy;
+    y = k * y + cy;
+    pos[0] = x;
+    pos[1] = y;
+    pos[2] = lbl_8053C75C;
+    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
+    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
+    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
+}
+
 static inline u8 dmswDropPlayers(char* this_) {
     u8 done = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -515,62 +534,35 @@ extern "C" void fn_801177C0(char* this_) {
         break;
     case 2:
         if (*(s32*)((char*)fn_8011921C() + 8) == 0x3c) {
-            *(u8*)(this_ + 0x11d) = 0;
-            *(f32*)(this_ + 0x244) = *(f32*)(this_ + 0xc);
-            *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x10);
-            *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x14);
-            *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x248) + lbl_8053C74C;
-            for (s32 i = 0; i < 4; i++) {
-                fn_80230BF4(i, 2);
-                fn_80230498(i, (JGeometry::TVec3<f32>*)(this_ + 0x244), 0x31a, 0xff, -0x80, -0x80, 1);
-            }
-            fn_801D22DC(this_ + 0x250, 1, 0, 0);
-            fn_801D1F14(this_ + 0x250, lbl_8053C75C);
-            *(f32*)(this_ + 0x280) = lbl_8053C75C;
+            dmswStartLift(this_);
         }
         if (*(s32*)((char*)fn_8011921C() + 8) > 0x3c) {
             u8* mgr = *(u8**)(lbl_8053AB10 + 0x24);
             if (mgr[0x840] == 0) {
+                f32 x, y;
                 mgr[0x840] = 1;
-                *(f32*)(mgr + 0x84c) = *(f32*)(this_ + 0xc);
-                *(f32*)(mgr + 0x844) = *(f32*)(this_ + 0xc);
-                *(f32*)(mgr + 0x850) = *(f32*)(this_ + 0x10);
-                *(f32*)(mgr + 0x848) = *(f32*)(this_ + 0x10);
-                *(f32*)(mgr + 0x854) = lbl_8053C754;
-                *(f32*)(mgr + 0x1d4) = lbl_8053C758;
-                *(f32*)(mgr + 0x1d8) = lbl_8053C758;
+                x = *(f32*)(this_ + 0xc);
+                *(f32*)(mgr + 0x84c) = x;
+                *(f32*)(mgr + 0x844) = x;
+                y = *(f32*)(this_ + 0x10);
+                *(f32*)(mgr + 0x850) = y;
+                *(f32*)(mgr + 0x848) = y;
+                *(f32*)(mgr + 0x854) = 1.0f;
+                *(f32*)(mgr + 0x1d4) = -1.0f;
+                *(f32*)(mgr + 0x1d8) = -1.0f;
             }
             fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
         }
         if (*(s32*)((char*)fn_8011921C() + 8) >= 0x32) {
-            *(u8*)((char*)fn_8011921C() + 2) = 1;
+            u8* demo = (u8*)fn_8011921C();
+            demo[2] = 1;
         }
         break;
-    case 5: {
-        bool flag = false;
-        for (s32 i = 0; i < 4; i++) {
-            JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
-            fn_801CD950((f32*)(this_ + 0x23c), lbl_8053C770, lbl_8053C774);
-            fn_801CD950(&tmp.x, *(f32*)(this_ + 0x244) + lbl_8053C778 * ((s32*)lbl_80464AB0)[i], *(f32*)(this_ + 0x23c) * (f32)((int*)lbl_80464AB0)[i]);
-            fn_80230BF4(i, 2);
-            fn_80230498(i, &tmp, *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
-            char* o = *(char**)(this_ + 0x288 + i * 4);
-            *(f32*)(o + 0xa4) = tmp.x;
-            *(f32*)(o + 0xa8) = tmp.y;
-            *(f32*)(o + 0xac) = tmp.z;
-            o = *(char**)(this_ + 0x298 + i * 4);
-            *(f32*)(o + 0xa4) = tmp.x;
-            *(f32*)(o + 0xa8) = tmp.y;
-            *(f32*)(o + 0xac) = tmp.z;
-            if (i == 0 && *(f32*)(this_ + 0x244) - tmp.x >= lbl_8053C77C) {
-                flag = true;
-            }
-        }
-        if (flag) {
+    case 5:
+        if (dmswSpreadPlayers(this_)) {
             fn_80117074(this_, 6);
         }
         break;
-    }
     case 8: {
         for (s32 i = 0; i < 4; i++) {
             fn_80230498(i, fn_8023E724(i), *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
@@ -578,17 +570,16 @@ extern "C" void fn_801177C0(char* this_) {
                 fn_80230FD0(i, 0x10001);
             }
         }
-        if (*(s32*)((char*)fn_8011921C() + 8) == lbl_80464A7C[9] - 0x1e) {
-            DmswRect r = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
+        s32 frame = *(s32*)((char*)fn_8011921C() + 8);
+        if (lbl_80464A7C[9] - 0x1e == frame) {
             f32 pos[3];
-            f32 cy = r.y1;
-            f32 cx = r.x1;
+            DmswRect r = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
             f32 k = lbl_8053C750;
             f32 x, y;
-            x = r.x0 - cx;
-            x = k * x + cx;
-            y = r.y0 - cy;
-            y = k * y + cy;
+            x = r.x0 - r.x1;
+            x = k * x + r.x1;
+            y = r.y0 - r.y1;
+            y = k * y + r.y1;
             pos[0] = x;
             pos[1] = y;
             pos[2] = lbl_8053C75C;
@@ -599,23 +590,11 @@ extern "C" void fn_801177C0(char* this_) {
         }
         break;
     }
-    case 9: {
-        bool flag = false;
-        for (s32 i = 0; i < 4; i++) {
-            JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
-            tmp.y += lbl_8053C768;
-            f32 lim = lbl_8053C76C + *(f32*)(this_ + 0x10);
-            if (tmp.y >= lim) {
-                tmp.y = lim;
-                flag = true;
-            }
-            fn_802303FC(i, &tmp, 0xff);
-        }
-        if (flag) {
+    case 9:
+        if (dmswDropPlayers(this_)) {
             fn_80117074(this_, 0xa);
         }
         break;
-    }
     case 12:
         break;
     }
