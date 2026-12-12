@@ -77,6 +77,8 @@ static const u16 lbl_8046C5A0[3][20] = {
      0x1f0, 0x1f1, 0x1f2, 0x1f3, 0x200, 0x201, 0x202, 0x203},
     {0},
 };
+static const char sBgAnimBSch[] = "bg_anim_b_sch.bin";
+static const char sBgAnimSch[] = "bg_anim_sch.bin";
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
 extern "C" void fn_802F9974(void* mgr, u32 room, s32 idx, u16 value);
 
