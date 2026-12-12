@@ -534,12 +534,6 @@ struct FileMenuColors {
     JUtility::TColor white[5]; // 0xe8
     JUtility::TColor black[5]; // 0xfc
 
-    void setPic(u64 name, JUtility::TColor b, JUtility::TColor w) {
-        ((J2DPicture*)screen->search(name))->setBlackWhite(b, w);
-    }
-    void setTitleColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
-        ((J2DPicture*)screen->search(sTitle01[idx]))->setBlackWhite(b, w);
-    }
     void setTitleFrameColor(s32 idx, JUtility::TColor b, JUtility::TColor w) {
         ((J2DPicture*)screen->search(sTitleFrame01[idx]))->setBlackWhite(b, w);
         ((J2DPicture*)screen->search(sTitleFrame02[idx]))->setBlackWhite(b, w);
