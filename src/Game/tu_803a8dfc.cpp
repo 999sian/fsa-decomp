@@ -4021,7 +4021,7 @@ extern const f32 lbl_805433CC, lbl_805433D0, lbl_805433D4, lbl_805433E8, lbl_805
 extern u8 lbl_8050EC80[];
 extern "C" u32 fn_80309D6C(void*, s32, s32);
 extern "C" void fn_803B236C(void*);
-extern "C" void fn_803AA1F8(void* this_) {
+extern "C" void fn_803AA1F8(IntroArg* this_) {
     u8* q2;
     u8* q3;
     u8* v;
