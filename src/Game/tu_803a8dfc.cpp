@@ -4217,14 +4217,6 @@ static inline f32 IntroBarX(Menu_Intro* p, s32 i) {
     return 256.0f * x / (f32)texW;
 }
 
-static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
-    s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-    f32 ofs = p->bars[i]->getBounds()->f.y;
-    f32 y = p->barRoot->getBounds()->i.y;
-    y += ofs;
-    return 192.0f * (y - 526.0f - 18.0f) / (f32)texH;
-}
-
 static inline void IntroStopEffect(EffHandle* h) {
     h->flags |= 1;
     h->m24 = 1;
