@@ -225,14 +225,6 @@ extern "C" void fn_8043EDE8(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern void* lbl_8053AED0;
 #pragma opt_propagation off
-// The TV camera's position, from the translation of its view matrix.
-static inline void getCameraPos(f32* pos) {
-    char* camera = *(char**)(lbl_8053AB10 + 0x24);
-    pos[0] = -*(f32*)(camera + 0x10);
-    pos[1] = -*(f32*)(camera + 0x20);
-    pos[2] = lbl_8054111C;
-}
-
 extern "C" void fn_802D3A18(char* p) {
     u8 flag = *(u8*)(lbl_8053AAF8 + 0x94);
     if (*(u8*)(lbl_8053AAF8 + 0x96) != 0) {
