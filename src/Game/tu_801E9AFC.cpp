@@ -27,7 +27,25 @@ static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
     GXPosition3f32(cx + fsaRotX(x, y, a), z + (cy + fsaRotY(x, y, a)), z);
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
-struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
+struct FsaSlot {
+    void clear() {
+        for (int i = 0; i < 8; i++) {
+            entries[i].actor = NULL;
+            entries[i].kind = 0;
+            entries[i].id = -1;
+        }
+        count = 0;
+        for (int i = 0; i < 4; i++) {
+            unk64[i] = -1;
+        }
+        unk74 = 0;
+    }
+
+    FsaSlotEntry entries[8];
+    s32 count;
+    s32 unk64[4];
+    s32 unk74;
+};
 struct FsaSlotManager {
     /* 0x000 */ FsaSlot slots[2];
     /* 0x0F0 */ u8 current;
