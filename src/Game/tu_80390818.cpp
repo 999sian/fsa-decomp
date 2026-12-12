@@ -187,15 +187,12 @@ static inline u8* Tu80390818_getActor(s32 id) {
 }
 
 static inline bool Tu80390818_isSharedMode() {
-    s32 mode;
     u8 r;
     if (lbl_8053AAF8->b7F) {
-        mode = lbl_8053AAF8->mode;
-        r = (mode == 7 || mode == 8 || mode == 9 || mode == 0x16 || mode == 10 || mode == 11);
+        r = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11);
         return r != 0;
     } else {
-        mode = lbl_8053AAF8->mode;
-        r = (mode == 7 || mode == 8 || mode == 9 || mode == 0x16 || mode == 10 || mode == 11 || mode == 12);
+        r = (lbl_8053AAF8->mode == 7 || lbl_8053AAF8->mode == 8 || lbl_8053AAF8->mode == 9 || lbl_8053AAF8->mode == 0x16 || lbl_8053AAF8->mode == 10 || lbl_8053AAF8->mode == 11 || lbl_8053AAF8->mode == 12);
         return r != 0;
     }
 }
