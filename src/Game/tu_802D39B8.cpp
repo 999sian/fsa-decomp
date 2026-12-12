@@ -8,14 +8,6 @@
 #include "JSystem/JGeometry/Box.h"
 
 #pragma auto_inline off
-static inline u32 RoomResourceTag802D(const char* name) {
-    s32 a = name[0] - 0x20;
-    s32 b = name[1] - 0x20;
-    s32 c = name[2];
-    u32 key = 0x4d202020;
-    key += (a << 16) + (b << 8) + c;
-    return key - 0x20;
-}
 
 
 #if defined(VERSION_G4SP01)
