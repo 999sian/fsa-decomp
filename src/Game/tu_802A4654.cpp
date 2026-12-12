@@ -10,8 +10,6 @@ struct Unk802A4780ResMgr {
     virtual void v04();
     virtual void v08();
     virtual void v0C();
-    virtual void v10();
-    virtual void v14();
     virtual void* vf18(u32 type, const char* name);
 };
 
@@ -99,7 +97,7 @@ extern "C" void fn_802A4780(Unk802A4780* this_) {
                     this_->mPos.y + (f32)sGoalOffsY[this_->m234][i], this_->mPos.z);
             if (this_->m04 < 8) {
                 fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos,
-                            ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)sGoalOffsX + 0x1bc),
+                            ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, sGoalSpriteName),
                             id, 1.0f, 1.0f, &rec);
             }
         }
@@ -110,7 +108,7 @@ extern "C" void fn_802A4780(Unk802A4780* this_) {
                 pos2.set(this_->m264[i].x, this_->m264[i].y, this_->m264[i].z);
                 if (this_->m04 < 8) {
                     fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos2,
-                                ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, (const char*)sGoalOffsX + 0x1bc),
+                                ((Unk802A4780ResMgr*)*(void**)(lbl_8053AAF8 + 0xa4))->vf18(0x534F4220, sGoalSpriteName),
                                 id, 1.0f, 1.0f, &rec);
                 }
             }
