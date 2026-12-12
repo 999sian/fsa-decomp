@@ -2852,7 +2852,6 @@ extern "C" void fn_803C5190(u8* p) {
         p[0x110] = 0x21;
     }
 }
-#pragma opt_propagation reset
 #pragma opt_lifetimes reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_803C579C(char* this_) {
