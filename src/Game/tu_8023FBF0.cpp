@@ -732,71 +732,27 @@ inline s32 linkRank(char* p) {
     }
     return c + 1;
 }
-inline s32 countLinkedBefore(s32 linked, s32 n) {
-    s32 c = 0;
-    for (s32 i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
-            c++;
-        }
-    }
-    return c;
-}
-inline BOOL isOutOfOrder(s32 rank, s32 order) { return order != rank; }
-inline s32 linkRankCached(const char* p) {
-    s32 c;
-    s32 i;
-    s32 n;
-    s32 linked;
-    linked = S32(p, 0xd60);
-    if (linked < 0) {
-        return 0;
-    }
-    c = 0;
-    n = S32(p, 0x4);
-    for (i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
-inline s32 linkIndex(const char* p) { return S32(p, 0x4); }
-inline s32 linkTarget(const char* p) { return S32(p, 0xd60); }
-inline s32 linkOrder(const char* p) {
-    s32 order;
-    if (S32(p, 0xd60) >= 0) {
-        order = fn_80234004(S32(p, 0xd60));
-    } else {
-        order = S32(p, 0x1224);
-    }
-    return order;
-}
-inline s32 linkRankOf(const char* p, s32& linked, s32& n) {
-    s32 c;
-    s32 i;
-    linked = S32(p, 0xd60);
-    if (linked < 0) {
-        return 0;
-    }
-    c = 0;
-    n = S32(p, 0x4);
-    for (i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
-            c++;
-        }
-    }
-    return c + 1;
-}
 inline BOOL linkRankOwner(char* p) {
-    s32 n;
+    s32 r;
+    s32 c;
+    s32 i;
     s32 linked;
     s32 v;
-    if (S32(p, 0xd60) >= 0) {
-        v = fn_80234004(S32(p, 0xd60));
+    v = linkIdx(p);
+    linked = S32(p, 0xd60);
+    if (linked < 0) {
+        r = 0;
     } else {
-        v = S32(p, 0x1224);
+        c = 0;
+        s32 n = S32(p, 0x4);
+        for (i = 0; i < n; i++) {
+            if (linked == fn_8022F3DC(i)) {
+                c++;
+            }
+        }
+        r = c + 1;
     }
-    return v != linkRankOf(p, linked, n);
+    return v != r;
 }
 // The part of the player that says which player it is linked to.
 struct PlayerLink {
