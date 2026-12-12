@@ -431,8 +431,8 @@ static inline u8 ltzrTouches(char* p, s32 i) {
         f32 sn = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].first;
         f32 cs = JMath::sincosTable_.mTable[(u32)(u16)a >> 5].second;
         pt.z = lbl_80542268;
-        pt.y = len * sn;
         pt.x = len * cs;
+        pt.y = len * sn;
         if (ltzrInBox(p, pt.x, pt.y)) {
             fn_8022DF48(i);
             return 1;
