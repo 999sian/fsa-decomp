@@ -374,7 +374,7 @@ extern "C" void fn_803558A4(void* this_) {
         s32 room=*(s32*)(p+4);
         u8* map=(u8*)fn_8020D58C();
         fn_8020D8C0(map+4+map[0]*0x784,&box,room,handle);
-        fn_80354FE8(p);
+        fn_80354FE8((Mrta*)p);
         if(!(((JGeometry::TVec3f*)(p+0x2d4))->isZero()!=0)) {
             ((JGeometry::TVec3f*)(p+0xc))->add(*(JGeometry::TVec3f*)(p+0x3c));
             ((JGeometry::TVec3f*)(p+0x2d4))->sub(*(JGeometry::TVec3f*)(p+0x3c));
