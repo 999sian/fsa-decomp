@@ -325,28 +325,9 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
         if (g->m64 >= 0x2d) {
             g->m44 = 3;
         } else {
-            f32 rate;
-            f32 old;
             f32 t = (f32)(0x2d - g->m64);
-            if (t < *(f32*)__float_epsilon) {
-                g->m60 = lbl_8053F174;
-            } else {
-                f32 one = lbl_8053F174;
-                old = g->m60;
-                rate = one / t;
-                f32 delta = one - old;
-                g->m60 = rate * delta + old;
-            }
-            if (t < *(f32*)__float_epsilon) {
-                g->m5c = lbl_8053F178;
-            } else {
-                f32 one = lbl_8053F174;
-                f32 dest = lbl_8053F178;
-                rate = one / t;
-                old = g->m5c;
-                f32 delta = dest - old;
-                g->m5c = rate * delta + old;
-            }
+            tu6cec_ease(g->m60, 1.0f, t);
+            tu6cec_ease(g->m5c, 32.0f, t);
         }
         break;
     case 3:
@@ -361,14 +342,12 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
     switch (g->m44) {
     case 2:
     case 3: {
-        i = 0;
-        off = 0;
-        for (; i < 16; i++) {
+        for (i = 0; i < 16; i++) {
             id = g->ids[i];
             if (id >= 0) {
                 char* a = (char*)fn_801F666C(fn_801F856C(), id);
                 if (a != 0) {
-                    u16 ang = -(s16)(g->m54 + off);
+                    u16 ang = -(s16)(g->m54 + i * 0xfff);
                     f32 center;
                     f32 radius;
                     f32 z;
@@ -391,7 +370,6 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
                     }
                 }
             }
-            off += 0xfff;
         }
     }
     }
