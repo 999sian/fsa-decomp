@@ -57,35 +57,28 @@ static inline u8 fireFindActor(int room, void* pos, void* handle, u32* names) {
 }
 
 // FIRE: small accessors.
-extern "C" u8 fn_802BA558(char* p, s32 arg, JGeometry::TVec3<f32> b) {
-    int a = arg;
+extern "C" u8 fn_802BA558(char* p, int a, JGeometry::TVec3<f32> b) {
     u32 names[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
     JGeometry::TVec3<f32> v;
-    char* base;
-    u8 r;
     s32 q;
     s32 mode;
     s32 idx;
-    s32 c;
-    char* h;
+    s32 cell;
     u16 sv;
 
     if (*(s32*)(p + 0x264) != 1) {
         names[3] = 'NULL';
     }
-    h = *(char**)(p + 0x198);
-    base = fn_8020D58C();
-    r = fn_8020D6AC(base + (u8)base[1] * 0x784 + 4, a, &b, h, names);
-    if (r == 1) {
+    if (fireFindActor(a, &b, *(void**)(p + 0x198), names) == 1) {
         return 1;
     }
     if (*(s32*)(p + 0x264) != 3 && *(s32*)(p + 0x264) != 4) {
         if (*(s32*)(p + 0x254) == 0) {
             a = fn_80226AE0(&b, *(s32*)(p + 4));
-            c = a;
-            *(s16*)(p + 0x288) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), a);
+            cell = a;
+            *(s16*)(p + 0x288) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), cell);
             if (fn_801EE3C0(*(u16*)(p + 0x288)) == 1) {
-                fn_80226CA8(a, *(s32*)(p + 4), &v.x);
+                fn_80226CA8(cell, *(s32*)(p + 4), &v.x);
                 v.x += 8.0f;
                 v.y += 8.0f;
                 ((FireActorInterface*)p)->v19(v, 0);
@@ -105,7 +98,7 @@ extern "C" u8 fn_802BA558(char* p, s32 arg, JGeometry::TVec3<f32> b) {
                 return 0;
             }
             if (sv == 0x3eb || sv == 0x34 || sv == 0x33) {
-                fn_80226CA8(c, *(s32*)(p + 4), &v.x);
+                fn_80226CA8(a, *(s32*)(p + 4), &v.x);
                 v.x += 8.0f;
                 v.y += 8.0f;
                 ((FireActorInterface*)p)->v19(v, 1);
