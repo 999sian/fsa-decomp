@@ -51,11 +51,6 @@ extern "C" Actor* fn_802CDD3C(Actor* p, s16 n)
     return p;
 }
 
-struct CddDrawTables {
-    void* main[0x51];
-    void* extra[0xf];
-    void* tail[3];
-};
 static inline void cddResetDrawRec(DrawRec& rec) {
         for (u32 i = 0; (u8)i < 0x10; i += 8) {
             rec.ids[(u8)i] = i;
