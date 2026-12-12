@@ -181,13 +181,13 @@ Menu_803A8884::Menu_803A8884() {
     if (lbl_80529DEC[0x242] == 0) {
         lbl_80529DEC[0x242] = 1;
         fn_802FF798(*(void**)(lbl_8053AB10 + 0x20));
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
-        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
-        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), T85_RES->get('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gb_ch_obj_tr_schE.szs"), 0, 0, 0x7000, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, 0);
+        fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), getRes('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        fn_802F93F4(*(void**)(lbl_8053AB10 + 0x20), getRes('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, 0);
         *(u8*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     }
     menuTv = new Menu_803EE254();
