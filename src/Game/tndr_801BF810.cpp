@@ -290,6 +290,12 @@ extern "C" const f32 lbl_8053ED7C;
 extern "C" void fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps);
 extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
 
+static inline JGeometry::TVec2<f32> tndrSub(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
+    JGeometry::TVec2<f32> v(a);
+    v -= b;
+    return v;
+}
+
 static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s16 angle) {
     f32 sn = JMASSin(angle);
     f32 cs = JMASCos(angle);
@@ -301,27 +307,22 @@ extern "C" void fn_801C0634(char* this_) {
     typedef JGeometry::TVec2<f32> Vec2;
     Vec2 delta;
     Vec2 target;
-    Vec2 difference;
     delta = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
     delta.normalize();
     delta.scale(*(f32*)(this_ + 0x2ac));
 
-    f32 tx, tz;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        f32* p = fn_8023E724(*(s32*)(this_ + 0x2a8));
-        tx = p[0];
-        tz = p[1];
+        target = *(Vec2*)fn_8023E724(*(s32*)(this_ + 0x2a8));
     } else {
-        tx = *(f32*)(this_ + 0x24);
-        tz = *(f32*)(this_ + 0x28);
+        target = *(Vec2*)(this_ + 0x24);
     }
-    fn_801CD8E4((f32*)(this_ + 0x2c0), tx, lbl_8053ED30, lbl_8053ED34);
-    fn_801CD8E4((f32*)(this_ + 0x2c4), tz, lbl_8053ED30, lbl_8053ED34);
+    fn_801CD8E4((f32*)(this_ + 0x2c0), target.x, lbl_8053ED30, lbl_8053ED34);
+    fn_801CD8E4((f32*)(this_ + 0x2c4), target.y, lbl_8053ED30, lbl_8053ED34);
     target = *(Vec2*)(this_ + 0x2c0) + delta;
     fn_801CD8E4((f32*)(this_ + 0x2b8), target.x, lbl_8053ED78, lbl_8053ED34);
     fn_801CD8E4((f32*)(this_ + 0x2bc), target.y, lbl_8053ED78, lbl_8053ED34);
 
-    difference = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
+    target = *(Vec2*)(this_ + 0x2b8) - *(Vec2*)(this_ + 0x2c0);
     f32 dist;
     if (*(s32*)(this_ + 0x2a8) >= 0) {
         dist = JMAFastSqrt(fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc));
@@ -333,32 +334,25 @@ extern "C" void fn_801C0634(char* this_) {
         dist = JMAFastSqrt(sqx + sqy);
     }
 
-    s32 ang = *(s16*)(this_ + 0x2b0);
+    s16 ang = *(s16*)(this_ + 0x2b0);
     if (dist > lbl_8053ED7C) {
-        s32 t = (s32)((lbl_8053ED30 / dist) * ((f32)ang * *(f32*)(this_ + 0x2ac)));
-        if ((s16)t > ang) {
+        s16 t = (s16)((lbl_8053ED30 / dist) * ((f32)ang * *(f32*)(this_ + 0x2ac)));
+        if (t > ang) {
             t = ang;
-        } else if ((s16)t < 0x100) {
+        } else if (t < 0x100) {
             t = 0x100;
         }
         ang = t;
     }
     if (*(s32*)(this_ + 0x248) == 5) {
         f32 rate = lbl_8053ED30 - lbl_8053ED78 * (f32)(20 - *(s32*)(this_ + 0x24c));
-        ang = (s32)(rate * (f32)(s16)ang);
+        ang = (s16)(rate * (f32)ang);
     }
 
     if (*(u32*)(this_ + 0x230) & 0x2000) {
-        ang = (s16)-ang;
+        ang = -ang;
     }
-    s16 a = -ang;
-    f32 sn = JMASSin(a);
-    f32 cs = JMASCos(a);
-    f32 rx = difference.x * cs - difference.y * sn;
-    f32 ry = difference.x * sn + difference.y * cs;
-    difference.x = rx;
-    difference.y = ry;
-    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + difference;
+    *(Vec2*)(this_ + 0x2b8) = *(Vec2*)(this_ + 0x2c0) + tndrRotate(target, -ang);
 }
 #pragma opt_dead_code reset
 extern "C" void fn_801D01A0(void* this_, void* target, f32 maxd, f32* out);
