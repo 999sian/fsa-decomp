@@ -199,7 +199,7 @@ static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
     s32 kind = param & 0x7f;
     s32 room = (param >> 24) & 7;
     s32 target = room + 7;
-    return fn_802317F0(idx, room != 0 ? target : room, from, to, kind);
+    return fn_802317F0(idx, room == 0 ? room : target, from, to, kind);
 }
 extern "C" void fn_80227530(u8* p, GateBox box) {
     s32 i;
