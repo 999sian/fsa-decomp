@@ -2176,8 +2176,16 @@ static inline void setRoomFlag3548(int y, int x, int index, u32 value) {
 static inline void setRoomFlag6768(int y, int x, int index, u32 value) {
     roomArrays()->flags6768[y][x][index] = value;
 }
-static inline void setRoomValue9968(s32 y, s32 x, s32 index, u8 value) {
-    roomArrays()->values9968[y][x][index] = value;
+// Forgets everything that happened in one room of the floor.
+static inline void clearRoomState(int y, int x) {
+    int i;
+    for (i = 0; i < 32; i++) {
+        setRoomFlag3548(y, x, i, 0);
+        setRoomFlag6768(y, x, i, 0);
+    }
+    for (i = 0; i < 256; i++) {
+        roomArrays()->values9968[y][x][i] = 0;
+    }
 }
 #pragma optimization_level 3
 extern "C" void fn_802D9CD8(char* p) {
