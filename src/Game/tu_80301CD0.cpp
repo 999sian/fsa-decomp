@@ -894,6 +894,39 @@ extern "C" u8 fn_8030381C(void* p) {
     return 0;
 }
 
+extern "C" s32 fn_80403284(const char*);
+// Queues a message for player i; what fn_80304C10 does out of line.
+static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 id) {
+    if (str == NULL) {
+        return 0;
+    }
+    if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
+        return 0;
+    }
+    MsgEntry_80301CD0* e = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A28[i]];
+    e->f104 = 0;
+    s32 len;
+    if (color == 0x600C000 || color == 0x600E000) {
+        len = fn_80403284(str);
+    } else {
+        TextCall_80301CD0** text = (TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4);
+        len = (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure((*text)->convert('????', str));
+    }
+    e->f100 = (len + 3) / 4;
+    e->f114 = color;
+    e->f119 = 0;
+    e->f11a = b;
+    e->f110 = id;
+    e->f118 = 1;
+    e->f10c = 0;
+    strcpy(e->text, str);
+    lbl_80504A28[i]++;
+    if (lbl_80504A28[i] >= 0x20) {
+        lbl_80504A28[i] = 0;
+    }
+    return 1;
+}
+
 extern "C" int sprintf(char*, const char*, ...);
 extern "C" const char* fn_802D9C4C(char*);
 extern "C" const char* fn_802D9C1C(char*);
