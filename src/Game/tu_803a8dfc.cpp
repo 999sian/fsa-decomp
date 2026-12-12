@@ -4302,50 +4302,10 @@ static inline void IntroFadeOut(Menu_Intro* p) {
     }
     if (p->timer == 0) {
         for (s32 i = 0; i < p->count; i++) {
-            {
-                EffHandle* h = p->eff188[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->eff188[i] = 0;
-                }
-            }
-            {
-                EffHandle* h = p->eff198[i];
-                if (h != 0) {
-                    h->flags |= 1;
-                    h->m24 = 1;
-                    p->eff198[i] = 0;
-                }
-            }
+            IntroStopEffect(p->eff188[i]);
+            IntroStopEffect(p->eff198[i]);
             p->timer = 150;
             p->m4c1 = 0x1c;
-        }
-    }
-}
-
-static inline void IntroSwapTitle(Menu_Intro* p) {
-    p->timer--;
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 150;
-        fn_80458880(lbl_8053AF80, 0x2c, -1);
-        p->timer = 150;
-        p->m4c1 = 0x20;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        { f32 x = p->paneA4->getBounds()->i.x; p->paneA4->move(x, p->y40c + off); }
-        if (p->timer == 0x8a) {
-            p->paneA4->hide();
-            p->pane70->show();
-            { f32 x = p->pane70->getBounds()->i.x; p->pane70->move(x, p->y3f4 + off); }
-        }
-    } else if (t >= 0x80) {
-        f32 x = p->pane70->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        p->pane70->move(x, p->y3f4 + off);
-        if (p->timer == 0x80) {
-            { f32 x = p->pane70->getBounds()->i.x; p->paneA4->move(x, p->y3f4); }
         }
     }
 }
