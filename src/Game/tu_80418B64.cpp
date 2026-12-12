@@ -82,7 +82,13 @@ extern const u64 hudCounterTagsA8041[5] = {       // 0x338: Ph1ps01...
 extern const u64 hudCounterTagsB8041[5] = {       // 0x360: Ph1psk01...
     0x50683170736b3031ULL, 0x50683170736b3032ULL, 0x50683170736b3033ULL, 0x50683170736b3034ULL, 0x50683170736b3035ULL,
 };
-extern const u8 hudTagsMid8041[0x650] = {1};      // 0x388 PLACEHOLDER
+extern const u64 hudCounterSlashTags8041[2] = {   // 0x388: Ph1pr01, Ph1pr02
+    0x0050683170723031ULL, 0x0050683170723032ULL,
+};
+extern const u64 hudBracketTags8041[4] = {        // 0x398: Phbrak01, Phbra01, Phbrak02, Phbra02
+    0x50686272616b3031ULL, 0x0050686272613031ULL, 0x50686272616b3032ULL, 0x0050686272613032ULL,
+};
+extern const u8 hudTagsMid8041[0x620] = {1};      // 0x3b8 PLACEHOLDER
 extern const u64 hudRowTags8041[4][4] = {{1}};    // 0x9d8 PLACEHOLDER
 extern const u8 hudTagsMid2_8041[0x88] = {1};     // 0xa58 PLACEHOLDER
 extern const u64 hudSt02Tags8041[4] = {           // 0xae0: P11st02...
