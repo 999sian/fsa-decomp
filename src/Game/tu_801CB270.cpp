@@ -602,7 +602,8 @@ static inline f32 absTangent(s16 angle)
 extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::TVec2<f32>* pt, s16 ang, JGeometry::TVec2<f32>* out, f32 d)
 {
     typedef JGeometry::TVec2<f32> Vec2;
-    out->set(pt->x, pt->y);
+    out->x = ((Vec2*)pt)->x;
+    out->y = ((Vec2*)pt)->y;
     if (!boxContains(*box, *pt)) {
         return;
     }
@@ -627,13 +628,11 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         u16 t = vecAngle(box->f - *pt);
         s16 a = ang;
         if (uang < t) {
-            f32 distance = absf(box->f.y - pt->y);
-            out->x = pt->x + distance * absTangent(a);
+            out->x = pt->x + absf(box->f.y - pt->y) * absTangent(a);
             out->y = box->f.y;
         } else {
             out->x = box->f.x;
-            f32 distance = absf(box->f.x - pt->x);
-            out->y = pt->y + distance * absTangent(0x4000 - a);
+            out->y = pt->y + absf(box->f.x - pt->x) * absTangent(0x4000 - a);
         }
         out->x += d * JMath::sincosTable_.sinShort(a);
         out->y += d * JMath::sincosTable_.cosShort(a);
@@ -641,13 +640,11 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         u16 t = vecAngle(Vec2(box->f.x, box->i.y) - *pt);
         ang = (s16)(0x8000 - uang);
         if ((u32)(t - uang) >> 31) {
-            f32 distance = absf(pt->y - box->i.y);
-            out->x = pt->x + distance * absTangent(ang);
+            out->x = pt->x + absf(pt->y - box->i.y) * absTangent(ang);
             out->y = box->i.y;
         } else {
             out->x = box->f.x;
-            f32 distance = absf(box->f.x - pt->x);
-            out->y = pt->y - distance * absTangent(0x4000 - ang);
+            out->y = pt->y - absf(box->f.x - pt->x) * absTangent(0x4000 - ang);
         }
         out->x += d * JMath::sincosTable_.sinShort(ang);
         out->y -= d * JMath::sincosTable_.cosShort(ang);
@@ -655,13 +652,11 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         u16 t = vecAngle(box->i - *pt);
         s16 a = (s16)(uang - 0x8000);
         if ((u32)(uang - t) >> 31) {
-            f32 distance = absf(pt->y - box->i.y);
-            out->x = pt->x - distance * absTangent(a);
+            out->x = pt->x - absf(pt->y - box->i.y) * absTangent(a);
             out->y = box->i.y;
         } else {
             out->x = box->i.x;
-            f32 distance = absf(pt->x - box->i.x);
-            out->y = pt->y - distance * absTangent(0x4000 - a);
+            out->y = pt->y - absf(pt->x - box->i.x) * absTangent(0x4000 - a);
         }
         out->x -= d * JMath::sincosTable_.sinShort(a);
         out->y -= d * JMath::sincosTable_.cosShort(a);
@@ -669,13 +664,11 @@ extern "C" void fn_801CBB98(const JGeometry::TBox2<f32>* box, const JGeometry::T
         u16 t = vecAngle(Vec2(box->i.x, box->f.y) - *pt);
         s16 a = (s16)(0x10000 - uang);
         if ((u32)(t - uang) >> 31) {
-            f32 distance = absf(box->f.y - pt->y);
-            out->x = pt->x - distance * absTangent(a);
+            out->x = pt->x - absf(box->f.y - pt->y) * absTangent(a);
             out->y = box->f.y;
         } else {
             out->x = box->i.x;
-            f32 distance = absf(pt->x - box->i.x);
-            out->y = pt->y + distance * absTangent(0x4000 - a);
+            out->y = pt->y + absf(pt->x - box->i.x) * absTangent(0x4000 - a);
         }
         out->x -= d * JMath::sincosTable_.sinShort(a);
         out->y += d * JMath::sincosTable_.cosShort(a);
