@@ -203,9 +203,7 @@ extern "C" void fn_8020B74C(u8* this_) {
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_8030C210(void* mgr, f32* pos);
 extern "C" const f32 lbl_8053F9D0;
-#pragma fp_relax on
-#pragma float_expressions on
-#pragma fp_contract on
+#pragma gen_fsel on
 extern "C" void fn_8020B798(u8* param_1) {
     if (*(s32*)(param_1 + 0x248) != 0) {
         s32 room = *(s32*)(param_1 + 0x4);
@@ -222,13 +220,11 @@ extern "C" void fn_8020B798(u8* param_1) {
         vec[1] = y;
         vec[2] = lbl_8053F9C4;
         f32 t = lbl_8053F9D0 + box[1];
-        vec[1] = __fsel(t-y, t, y);
+        vec[1] = t >= y ? t : y;
         fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), vec);
     }
 }
-#pragma fp_relax reset
-#pragma float_expressions reset
-#pragma fp_contract reset
+#pragma gen_fsel off
 extern "C" void fn_8020B838(u8* this_) {
     *(u32*)(this_ + 0x230) |= 0x80;
 }
