@@ -150,7 +150,7 @@ extern "C" void fn_803EE254(void* obj);
 extern "C" void fn_803FCBC4(void* obj);
 struct Menu_803A8884 {
     Menu_803A8884();
-    void* vtable;
+    virtual ~Menu_803A8884();
     void* menuTv;
     void* menuGba;
     s32 result;
