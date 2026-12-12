@@ -47,16 +47,17 @@ extern "C" void* fn_800FF060(void* this_, s16 freeFlag) {
     return this_;
 }
 
-// Time display: hundredths at +0x28, seconds at +0x2c, shown flags at +0x30.
-static inline void gsyaShowTime(s32 slot) {
-    lbl_8053AF00[0x30] |= (u8)(1 << slot);
-}
-static inline void gsyaSetTime(s32 slot, s32 time) {
-    s32 seconds = time / 60;
-    s32 rest = (s32)((f32)(time - seconds * 60) / lbl_8053C110);
-    lbl_8053AF00[0x2c + slot] = seconds;
-    lbl_8053AF00[0x28 + slot] = rest;
-}
+// Time display object at lbl_8053AF00.
+struct GsyaTimeDisplay {
+    u8 pad0[0x28];
+    u8 rest[4];
+    u8 seconds[4];
+    u8 shown;
+    void show(s32 slot) { shown |= (u8)(1 << slot); }
+    void setSeconds(s32 slot, u8 value) { seconds[slot] = value; }
+    void setRest(s32 slot, u8 value) { rest[slot] = value; }
+};
+#define GSYA_TIME_DISPLAY ((GsyaTimeDisplay*)lbl_8053AF00)
 
 #pragma opt_common_subs off
 extern "C" void fn_800FF0C0(Actor* this_) {
@@ -74,8 +75,10 @@ extern "C" void fn_800FF0C0(Actor* this_) {
             minutes = value / 60;
             value -= minutes * 60;
             value = (s32)((f32)value / lbl_8053C110);
-            lbl_8053AF00[0x2c + i] = minutes;
-            lbl_8053AF00[0x28 + i] = value;
+            s32 secondsIndex = i + 0x2c;
+            s32 restIndex = i + 0x28;
+            lbl_8053AF00[secondsIndex] = minutes;
+            lbl_8053AF00[restIndex] = value;
         }
         lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
         if (*(s32*)((u8*)this_ + 0x230) == 4) {
