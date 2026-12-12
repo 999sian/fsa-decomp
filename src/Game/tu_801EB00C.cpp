@@ -259,47 +259,23 @@ extern "C" int fn_801EB648(void* param_1) {
     return result;
 }
 
-extern "C" void fn_801EB710(char* this_, void* mgr, f32* src) {
-    int i;
-    f32 v[3];
-    f32 scale;
-    f32 z;
-    f32 y;
-    f32 x;
-    f32 rot;
-    x = src[0];
-    y = src[1];
-    z = src[2];
-    *(f32*)(this_ + 0x0) = x;
-    *(f32*)(this_ + 0x4) = y;
-    *(f32*)(this_ + 0x8) = z;
-    *(u8*)(this_ + 0x5c) = 0;
-    u8 flag = (u8)(s32)*(f32*)(this_ + 0x54);
-    rot = lbl_8053F678;
-    scale = lbl_8053F698;
-    for (i = 0; i < 7; i++) {
-        s16 t = (s16)(*(s16*)(this_ + 0x5e) + i * 0x1f70);
-        u32 idx = (u32)(-(s32)t) >> 2 & 0x3ff8;
-        f32* tbl = (f32*)(sincosTable___5JMath + idx);
-        f32 sn = tbl[0];
-        f32 cs = tbl[1];
-        v[0] = x + (rot * cs - scale * sn);
-        v[1] = y + (rot * sn + scale * cs);
-        v[2] = z;
-        void** slot = (void**)this_ + i;
-        if (slot[13] == 0) {
-            slot[13] = fn_8013CC50(mgr, v, (u16)(i + 0x233), *(s32*)(this_ + 0xc), *(s32*)(this_ + 0x10), 0, 0, 1, lbl_8053F67C);
-            if (slot[13] != 0) {
-                *(u8*)((char*)slot[13] + 0xbb) = flag;
-            }
-        }
-        if (i == 0 && *(s32*)(this_ + 0x50) == 0) {
-            *(void**)(this_ + 0x50) = fn_8013CC50(mgr, v, 0x23a, *(s32*)(this_ + 0xc), *(s32*)(this_ + 0x10), 0, 0, 1, lbl_8053F67C);
-            if (*(s32*)(this_ + 0x50) != 0) {
-                *(u8*)(*(char**)(this_ + 0x50) + 0xbb) = flag;
-            }
-        }
-    }
+struct JPABaseEmitter;
+
+// A ring of seven emitters turning around a centre, plus one more at the first one's position.
+struct EffectRing {
+    f32 x, y, z;
+    s32 _0C;
+    s32 _10;
+    u8 _14[0x20];
+    JPABaseEmitter* emitters[7];
+    JPABaseEmitter* extraEmitter;
+    f32 alpha;
+    f32 targetAlpha;
+    u8 stopping;
+    s16 angle;
+};
+
+extern "C" void fn_801EB710(EffectRing* ring, void* mgr, f32* src) {
 }
 
 extern "C" char* dtor_801EB8CC(char* p, s16 freeFlag) {
