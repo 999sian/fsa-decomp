@@ -294,34 +294,35 @@ static inline s32 maidenStateTime(s32 state, const s32* delays, s32 maiden) {
 }
 
 extern "C" void fn_80112C9C(u8* this_) {
-    extern void* fn_8011921C(void);
+    extern s32* fn_8011921C(void);
 
-    s32 time = *(s32*)((u8*)fn_8011921C() + 8);
+    const s32* demo = fn_8011921C();
+    s32 time = demo[2];
     switch (*(s32*)(this_ + 0x23c)) {
     case 0:
         if (time == sStateTimes[2]) {
             fn_80112654(this_, 2);
-        } else if (time == sStateTimes[3] + sAppearDelays[*(s32*)(this_ + 0x234)]) {
+        } else if (demo[2] == sStateTimes[3] + sAppearDelays[*(s32*)(this_ + 0x234)]) {
             fn_80112654(this_, 3);
-        } else if (time == sStateTimes[4]) {
+        } else if (demo[2] == sStateTimes[4]) {
             fn_80112654(this_, 4);
-        } else if (time == sStateTimes[5]) {
+        } else if (demo[2] == sStateTimes[5]) {
             fn_80112654(this_, 5);
-        } else if (time == sStateTimes[6]) {
+        } else if (demo[2] == sStateTimes[6]) {
             fn_80112654(this_, 6);
-        } else if (time == sStateTimes[7]) {
+        } else if (demo[2] == sStateTimes[7]) {
             fn_80112654(this_, 7);
-        } else if (time == sStateTimes[8]) {
+        } else if (demo[2] == sStateTimes[8]) {
             fn_80112654(this_, 8);
-        } else if (time == sStateTimes[9] + sTurnDelays[*(s32*)(this_ + 0x234)]) {
+        } else if (demo[2] == sStateTimes[9] + sTurnDelays[*(s32*)(this_ + 0x234)]) {
             fn_80112654(this_, 9);
-        } else if (time == sStateTimes[10]) {
+        } else if (demo[2] == sStateTimes[10]) {
             fn_80112654(this_, 10);
-        } else if (time == sStateTimes[11]) {
+        } else if (demo[2] == sStateTimes[11]) {
             fn_80112654(this_, 11);
-        } else if (time == sStateTimes[12] + sFlyDelays[*(s32*)(this_ + 0x234)]) {
+        } else if (demo[2] == sStateTimes[12] + sFlyDelays[*(s32*)(this_ + 0x234)]) {
             fn_80112654(this_, 12);
-        } else if (time == sStateTimes[14]) {
+        } else if (demo[2] == sStateTimes[14]) {
             fn_80112654(this_, 15);
         }
         break;
