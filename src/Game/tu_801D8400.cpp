@@ -411,6 +411,23 @@ static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y,
     v.set(rx, ry);
 }
 
+static inline int t84FindPlayerInt(char* p) {
+    int found = -1;
+    JGeometry::TVec3<f32> v;
+    t84FrontPos(p, &v);
+    s16 ang = t84FaceAngle(p);
+    int pl = fn_801D0338(p, &v, ang);
+    if (pl >= 0) {
+        f32 dy = fn_8023E724(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(fn_8023E724(pl)->x - v.x, dy);
+        s16 d = ang - (s16)(a * lbl_8053F208);
+        if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
+            found = pl;
+        }
+    }
+    return found;
+}
+
 static inline f32 t84RotX(const f32 x, const f32 y, s16 ang) {
     return x * JMASCos(ang) - y * JMASSin(ang);
 }
@@ -939,12 +956,12 @@ extern "C" BOOL fn_801D95F4(char* p) {
     BOOL ok = FALSE;
     JGeometry::TVec3<f32> pos;
     t84FrontPos(p, &pos);
-    s32 id = t84CreateBomb(p, &pos);
+    int id = Actor_CreateByID(fn_801F856C(), 0x424f4942, *(s32*)(p + 4), &pos, 0, -1, -1);
     if (id >= 0) {
         char* a = fn_801F666C(fn_801F856C(), id);
         if (a != NULL) {
             JGeometry::TVec2<f32> dir;
-            s32 pl = t84FindPlayer(p);
+            int pl = t84FindPlayer(p);
             if (pl >= 0) {
                 dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
                 if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
@@ -954,12 +971,17 @@ extern "C" BOOL fn_801D95F4(char* p) {
                 }
             } else {
                 s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
-                t84Rotate(dir, 0.0f, 1.0f, -angle);
+                s16 ang = -angle;
+                f32 rx = t84RotX(0.0f, 1.0f, ang);
+                f32 ry = t84RotY(0.0f, 1.0f, ang);
+                dir.set(rx, ry);
             }
-            t84Rotate(dir, dir.x, dir.y, -(s16)(fn_801CD664(0xe39) - 0x71c));
-            dir.y *= 2.4f;
-            dir.x *= 2.4f;
-            JGeometry::TVec3<f32> vel(dir.x, dir.y, 0.0f);
+            s16 r = -(s16)(fn_801CD664(0xe39) - 0x71c);
+            f32 rx = t84RotX(dir.x, dir.y, r);
+            f32 ry = t84RotY(dir.x, dir.y, r);
+            rx *= 2.4f;
+            ry *= 2.4f;
+            JGeometry::TVec3<f32> vel(rx, ry, 0.0f);
             *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
             ok = TRUE;
         }
