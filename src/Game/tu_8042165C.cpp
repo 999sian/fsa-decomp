@@ -1191,9 +1191,8 @@ static inline void SyncLinkedCount(s32 i) {
 extern "C" void fn_80230EB8(s32 i, s32 a);
 extern u8 lbl_8050DB0C[];
 
-// Displayed counts of player i.
+// Displayed count of player i.
 static inline s32 ShownCount1(s32 i) { return ((s32*)(lbl_80529DEC + 0xd8))[i]; }
-static inline s32 ShownCount2(s32 i) { return ((s32*)(lbl_80529DEC + 0xe8))[i]; }
 
 // Steps player i's displayed count toward the real one by 2 every other frame.
 static inline void StepCount2(u8* this_, s32 i) {
