@@ -1197,15 +1197,14 @@ static inline s32 ShownCount2(s32 i) { return ((s32*)(lbl_80529DEC + 0xe8))[i]; 
 
 // Steps player i's displayed count toward the real one by 2 every other frame.
 static inline void StepCount2(u8* this_, s32 i) {
-    s32* q = &((s32*)(lbl_80529DEC + 0xe8))[i];
-    s32 c = *q;
+    s32 c = ((s32*)(lbl_80529DEC + 0xe8))[i];
     if (c < (s32)fn_80236100(i)) {
         ((s32*)(this_ + 0x178))[i] = ((s32*)(this_ + 0x178))[i] + 1;
         if (((s32*)(this_ + 0x178))[i] >= 2) {
-            *q = *q + 2;
-            s32 c2 = *q;
+            ((s32*)(lbl_80529DEC + 0xe8))[i] = ((s32*)(lbl_80529DEC + 0xe8))[i] + 2;
+            s32 c2 = ((s32*)(lbl_80529DEC + 0xe8))[i];
             if (c2 >= (s32)fn_80236100(i)) {
-                *q = fn_80236100(i);
+                ((s32*)(lbl_80529DEC + 0xe8))[i] = fn_80236100(i);
                 fn_80230EB8(i, 0x51);
             } else {
                 fn_80230EB8(i, 4);
