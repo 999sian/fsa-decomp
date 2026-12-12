@@ -12,13 +12,7 @@ extern "C" bool fn_801CAED4(void* thisObj, s32 value) {
 extern "C" u8 v17__5ActorFiPf(void* this_, s32 room, const f32* pos);
 extern const f32 lbl_8053EF38;
 
-static inline u8 tuCheckAt(void* this_, s32 room, const f32* pos, f32 y, f32 x) {
-    f32 z = pos[2];
-    JGeometry::TVec3f v(x, y, z);
-    return v17__5ActorFiPf(this_, room, &v.x);
-}
-
-// near-match (98%): float register assignment differs
+// Whether the position, or one of the four corners around it, is blocked.
 extern "C" BOOL fn_801CAEF4(void* this_, const f32* pos, s32 room) {
     BOOL r = FALSE;
     if (v17__5ActorFiPf(this_, room, pos)
