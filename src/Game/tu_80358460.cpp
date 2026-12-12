@@ -926,13 +926,6 @@ static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeom
     }
     return inside;
 }
-static inline bool isInBox8035(const JGeometry::TVec3f& p, f32 x0, f32 y0, f32 x1, f32 y1) {
-    bool inside = false;
-    if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
-        inside = true;
-    }
-    return inside;
-}
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
@@ -978,11 +971,9 @@ static inline u8 allCornersSet(const s8* flags) {
 
 
 extern "C" void fn_8035AA54(u8* self) {
-    u8 bVar5;
-    s32 bVar3;
+    u8 bVar5 = 0;
+    s32 bVar3 = 0;
     u8 bVar4;
-    bVar3 = 0;
-    bVar5 = 0;
     if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         bVar5 = 1;
     }
@@ -1043,13 +1034,16 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
         return 0;
     }
     for (s32 j = 0; j < 8; j++) {
-        if ((*(s16*)(self + 0x230) >= 0x3c00 && *(s16*)(self + 0x230) <= 0x4400) || (*(s16*)(self + 0x230) <= -0x3c00 && *(s16*)(self + 0x230) >= -0x4400)) return 0;
+        s32 ang = *(s16*)(self + 0x230);
+        if ((ang >= 0x3c00 && ang <= 0x4400) || (ang <= -0x3c00 && ang >= -0x4400)) return 0;
         JGeometry::TVec3f pos;
         fn_8022E088((void*)i, j, (Vec8035A860*)&pos);
         pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
         pos.z = 0.0f;
         JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
-        f32 c = __fabsf(JMath::sincosTable_.cosShort(*(s16*)(self + 0x230)));
+        ang = *(s16*)(self + 0x230);
+        ang = (u16)ang >> 5;
+        f32 c = __fabsf(JMath::sincosTable_.mTable[ang].second);
         box.i.y *= c;
         box.f.y *= c;
         if (boxContains8035A860(box, pos)) {
