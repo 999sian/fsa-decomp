@@ -1143,13 +1143,24 @@ static inline f32 warpSqrt80331(const f32 x) {
     return x * y;
 }
 
+static inline void enemySqrt(f32& x) {
+    if (x <= 0.0f) {
+        return;
+    }
+    f32 y = __frsqrte(x);
+    y = 0.5f * y * (3.0f - x * (y * y));
+    x *= y;
+}
 static inline f32 enemyDistance(const f32* a, const f32* b) {
     f32 dx = a[0] - b[0];
     f32 dy = a[1] - b[1];
     f32 x2 = dx * dx;
     f32 y2 = dy * dy;
-    return JGeometry::TUtil<f32>::sqrt(x2 + y2);
+    f32 dist = x2 + y2;
+    enemySqrt(dist);
+    return dist;
 }
+static inline u8 enemyRoomFlag(s32 room) { return ((RoomMgr131DF*)fn_802D6A9C())->flag(room); }
 
 struct ActorPool80331 {
     char* get(s32 i) { return mList[i]; }
@@ -1163,110 +1174,89 @@ static inline s32 enemyWarpRoom(char* o) {
 }
 
 extern "C" void fn_80331E6C(char* this_) {
-    u8* self = (u8*)this_;
-
-    if (*(u8*)(self + 0x2a4) == 1) {
-
-        int r27 = -1;
-        int r26 = -1;
-        if (*(s32*)(self + 0x230) == 3) {
-            goto end;
+    if (*(u8*)(this_ + 0x2a4) == 1) {
+        s32 warp = -1;
+        s32 circle = -1;
+        if (*(s32*)(this_ + 0x230) == 3) {
+            return;
         }
-        s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
-        s32 i = 0;
-        s32 off = 0;
-        for (; i < n; off += 4, i++) {
-            char* o = *(char**)((char*)fn_801F856C() + off + 8);
-            if (o == 0) continue;
-            u32 id = *(s32*)(o + 0x1a0);
-            if (id != 'WARP' && id != 'CIRC') continue;
-            {
-                if (*(s32*)(self + 4) != *(s32*)(o + 4)) continue;
-                {
-                    f32 dx = *(f32*)(o + 0xc) - *(f32*)(self + 0xc);
-                    f32 dy = *(f32*)(o + 0x10) - *(f32*)(self + 0x10);
-                    f32 sx = dx * dx;
-                    f32 sy = dy * dy;
-                    f32 sq = warpSqrt80331(sx + sy);
-                    if (!(sq < lbl_80541F10)) continue;
+        s32 n = ((ActorPool80331*)fn_801F856C())->mCount;
+        for (s32 i = 0; i < n; i++) {
+            char* o = ((ActorPool80331*)fn_801F856C())->get(i);
+            if (o != 0 && (*(u32*)(o + 0x1a0) == 'WARP' || *(u32*)(o + 0x1a0) == 'CIRC') &&
+                *(s32*)(this_ + 4) == *(s32*)(o + 4) &&
+                enemyDistance((f32*)(o + 0xc), (f32*)(this_ + 0xc)) < lbl_80541F10) {
+                if (*(u32*)(o + 0x1a0) == 'WARP') {
+                    if (((ItemBase*)o)->v13() == 0 || ((ItemBase*)o)->v11() == 1) {
+                        warp = *(s32*)(o + 0x198);
+                        break;
+                    }
+                } else if (*(u8*)(o + 0x262) == 1) {
+                    circle = *(s32*)(o + 0x198);
+                    break;
                 }
             }
-            if (*(s32*)(o + 0x1a0) == 'WARP') {
-                if (((ItemBase*)o)->v13() != 0) {
-                    if ((u8)((int (*)(void*))(*(void***)o)[13])(o) != 1) continue;
-                }
-                r27 = *(s32*)(o + 0x198);
-                break;
-            }
-            if (*(u8*)(o + 0x262) == 1) {
-                r26 = *(s32*)(o + 0x198);
-                break;
-            }
         }
-        if (r27 < 0 && r26 < 0) goto end;
-        char* o;
+        if (warp < 0 && circle < 0) {
+            return;
+        }
         JGeometry::TVec3<f32> pos;
         s32 room = 0;
         s32 kind = 0;
         pos.zero();
-        if (r27 >= 0) {
-            o = (char*)fn_801F666C(fn_801F856C(), r27);
-            if (o == 0) goto end;
+        if (warp >= 0) {
+            char* o = (char*)fn_801F666C(fn_801F856C(), warp);
+            if (o == 0) {
+                return;
+            }
             pos = *(JGeometry::TVec3<f32>*)(o + 0x238);
-            room = *(s32*)(self + 4);
-            if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0) {
-                pos.z = *(f32*)(self + 0x14);
+            s32 cur = *(s32*)(this_ + 4);
+            if (((RoomMgr131DF*)fn_802D6A9C())->flag(cur) == 0) {
+                pos.z = *(f32*)(this_ + 0x14);
             }
-            {
-                s32 v = (*(s32*)(o + 0x90) >> 24) & 7;
-                s32 next = v + 7;
-                if (v == 0) next = v;
-                room = next;
-            }
+            room = enemyWarpRoom(o);
             kind = *(s32*)(o + 0x90) & 0x7f;
-        } else if (r26 > 0) {
-            o = (char*)fn_801F666C(fn_801F856C(), r26);
-            if (o == 0) goto end;
+        } else if (circle > 0) {
+            char* o = (char*)fn_801F666C(fn_801F856C(), circle);
+            if (o == 0) {
+                return;
+            }
             pos = *(JGeometry::TVec3<f32>*)(o + 0x268);
-            room = *(s32*)(self + 4);
-            if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0) {
-                pos.z = *(f32*)(self + 0x14);
+            s32 cur = *(s32*)(this_ + 4);
+            if (((RoomMgr131DF*)fn_802D6A9C())->flag(cur) == 0) {
+                pos.z = *(f32*)(this_ + 0x14);
             }
-            {
-                s32 v = (*(s32*)(o + 0x90) >> 24) & 7;
-                s32 next = v + 7;
-                if (v == 0) next = v;
-                room = next;
-            }
+            room = enemyWarpRoom(o);
             kind = 6;
         }
 
         if (kind == 6 || kind == 0x14 || kind == 4 || kind == 0x20 || kind == 0x24) {
-            if (*(f32*)(self + 0x14) >= lbl_80541EFC) goto end;
-            goto warp;
-        }
-        if (kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) {
-            if (*(f32*)(self + 0x40) >= lbl_80541E9C) goto end;
-        }
-        if (kind == 1 || kind == 2) {
-            if (*(f32*)(self + 0x40) <= lbl_80541E9C) goto end;
-        }
-        if (kind == 0x17) {
-            if (*(f32*)(self + 0x3c) <= lbl_80541E9C) goto end;
-        }
-        if (kind == 0x18) {
-            if (*(f32*)(self + 0x3c) >= lbl_80541E9C) goto end;
+            if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
+                return;
+            }
+        } else {
+            if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
+                return;
+            }
+            if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
+                return;
+            }
+            if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
+                return;
+            }
+            if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
+                return;
+            }
         }
 
-warp:
-        *(JGeometry::TVec3<f32>*)(self + 0xc) = pos;
-        *(s32*)(self + 4) = room;
-        *(s32*)(self + 0x284) = 0x14;
-        *(JGeometry::TVec3<f32>*)(self + 0x2e8) = pos;
-        *(JGeometry::TVec3<f32>*)(self + 0x2d0) = pos;
-        *(u8*)(self + 0x2a4) = 0;
-        *(u8*)(self + 0x2a5) = 0;
-        f32 mag = PSVECMag((Vec*)(self + 0x2b8));
+        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = pos;
+        *(s32*)(this_ + 4) = room;
+        *(s32*)(this_ + 0x284) = 0x14;
+        *(JGeometry::TVec3<f32>*)(this_ + 0x2e8) = pos;
+        *(JGeometry::TVec3<f32>*)(this_ + 0x2d0) = pos;
+        *(u8*)(this_ + 0x2a4) = 0;
+        *(u8*)(this_ + 0x2a5) = 0;
+        f32 mag = PSVECMag((Vec*)(this_ + 0x2b8));
         if (mag < lbl_80541EBC) {
             mag = lbl_80541EBC;
         } else if (mag > lbl_80541ECC) {
@@ -1274,55 +1264,50 @@ warp:
         }
         f32 halfMag = mag * lbl_80541EE4;
         if (kind != 6 && kind != 0x14) {
-            *(f32*)(self + 0x44) = lbl_80541E9C;
-            *(f32*)(self + 0x40) = lbl_80541E9C;
-            *(f32*)(self + 0x3c) = lbl_80541E9C;
-            *(f32*)(self + 0x2c0) = lbl_80541E9C;
-            *(f32*)(self + 0x2bc) = lbl_80541E9C;
-            *(f32*)(self + 0x2b8) = lbl_80541E9C;
+            *(f32*)(this_ + 0x44) = lbl_80541E9C;
+            *(f32*)(this_ + 0x40) = lbl_80541E9C;
+            *(f32*)(this_ + 0x3c) = lbl_80541E9C;
+            *(f32*)(this_ + 0x2c0) = lbl_80541E9C;
+            *(f32*)(this_ + 0x2bc) = lbl_80541E9C;
+            *(f32*)(this_ + 0x2b8) = lbl_80541E9C;
+            *(s32*)(this_ + 0x238) = 0x14;
+            *(s32*)(this_ + 0x258) = 0;
         }
-        *(s32*)(self + 0x238) = 0x14;
-        *(s32*)(self + 0x258) = 0;
         switch (kind) {
         case 0:
         case 3:
-            *(f32*)(self + 0x40) = -halfMag;
-            *(f32*)(self + 0x2bc) = -mag;
+            *(f32*)(this_ + 0x40) = -halfMag;
+            *(f32*)(this_ + 0x2bc) = -mag;
             break;
         case 1:
         case 2:
-            *(f32*)(self + 0x40) = halfMag;
-            *(f32*)(self + 0x2bc) = mag;
+            *(f32*)(this_ + 0x40) = halfMag;
+            *(f32*)(this_ + 0x2bc) = mag;
             break;
         case 0x17:
-            *(f32*)(self + 0x3c) = halfMag;
-            *(f32*)(self + 0x2b8) = mag;
+            *(f32*)(this_ + 0x3c) = halfMag;
+            *(f32*)(this_ + 0x2b8) = mag;
             break;
         case 0x18:
-            *(f32*)(self + 0x3c) = -halfMag;
-            *(f32*)(self + 0x2b8) = -mag;
+            *(f32*)(this_ + 0x3c) = -halfMag;
+            *(f32*)(this_ + 0x2b8) = -mag;
             break;
         }
-        if (*(s32*)(self + 0x23c) > 0) {
-            *(s32*)(self + 0x23c) = 0x14;
+        if (*(s32*)(this_ + 0x23c) > 0) {
+            *(s32*)(this_ + 0x23c) = 0x14;
         }
-        goto end;
+    } else {
+        *(s32*)(this_ + 0x284) -= 1;
+        if (*(s32*)(this_ + 0x284) <= 0) {
+            f32 dx = *(f32*)(this_ + 0x2e8) - *(f32*)(this_ + 0xc);
+            f32 dy = *(f32*)(this_ + 0x2ec) - *(f32*)(this_ + 0x10);
+            f32 x2 = dx * dx;
+            f32 y2 = dy * dy;
+            if (JGeometry::TUtil<f32>::sqrt(x2 + y2) > lbl_80541F10) {
+                *(u8*)(this_ + 0x2a4) = 1;
+            }
+        }
     }
-
-    *(s32*)(self + 0x284) -= 1;
-    if (*(s32*)(self + 0x284) > 0) goto end;
-    {
-        f32 dx = *(f32*)(self + 0x2e8) - *(f32*)(self + 0xc);
-        f32 dy = *(f32*)(self + 0x2ec) - *(f32*)(self + 0x10);
-        f32 sx = dx * dx;
-        f32 sy = dy * dy;
-        f32 sq = warpSqrt80331(sx + sy);
-        if (!(sq > lbl_80541F10)) goto end;
-    }
-
-    *(u8*)(self + 0x2a4) = 1;
-end:
-    ;
 }
 
 extern "C" unsigned char fn_801F2618(char* a, float* out, unsigned int c);
