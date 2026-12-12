@@ -2126,6 +2126,8 @@ extern "C" void fn_800F87E4(void* this_) {
     union { u32 u; f32 f; } last;
     if (id >= 0) {
         u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
+        f32 z;
+        f32 random;
         f32 base;
         f32 amplitude;
         f32 one;
@@ -2134,12 +2136,15 @@ extern "C" void fn_800F87E4(void* this_) {
         one = lbl_8053BFCC;
         amplitude = lbl_8053BFA4;
         base = lbl_8053BFF0;
+        z = lbl_8053BFA0;
         rz.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
         ry.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
         rx.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
+        random = rz.f;
+        random = random - one;
         vel.set(base - amplitude * (rx.f - one),
                 base - amplitude * (ry.f - one),
-                3.0f + 3.0f * (rz.f - one));
+                z + z * random);
         *(JGeometry::TVec3<f32>*)(actor + 0x3c) = vel;
     }
     f32 one;
