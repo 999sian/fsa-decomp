@@ -339,11 +339,16 @@ inline void tkraCreateItems(char* p) {
 }
 
 inline void tkraCreateItems2(char* p) {
+    s32 i;
+    s32* out;
+    u32 bits;
     JGeometry::TVec3f pos;
     JGeometry::TVec3f v;
     f32 dx = lbl_805413B0;
     f32 dy = lbl_805413B4;
-    for (s32 i = 0; i < 4; i++) {
+    out = ((TkraObj*)p)->ids;
+    bits = 0;
+    for (i = 0; i < 4; i++, bits += 0x1000000, out++) {
         v = *fn_8023E724(i);
         pos = v;
         pos.x = dx + v.x;
