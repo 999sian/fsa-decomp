@@ -162,7 +162,7 @@ extern "C" void fn_80354FE8(void* this_) {
     }
 }
 
-#pragma opt_propagation reset
+#pragma opt_common_subs off
 extern "C" s32 fn_8035533C(void* this_, s32 param2, f32* param3) {
     u8* p = (u8*)this_;
     if (*(s32*)(p + 0x230) == 0) {
