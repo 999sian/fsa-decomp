@@ -970,40 +970,29 @@ extern "C" void fn_80443638(void* p);
 extern "C" void reset__7RupyNumFv(void* p);
 #pragma opt_common_subs off
 extern "C" void fn_8043D8B4(u8* self) {
-    s32 i;
-    s32* p;
-    s32 k;
     if (((u8*)lbl_8053AAF8)[0x7e] == 0) {
-        i = 0;
-        p = (s32*)lbl_80529DEC;
-        do {
+        for (int i = 0; i < 4; i++) {
             if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
-                k = fn_8022EA0C(i);
+                s32 k = fn_8022EA0C(i);
                 if (fn_8023DE58(k) < 8) {
                     JGeometry::TVec3<f32> tmp = *fn_8023E724(k);
                     fn_804408F0(&tmp);
                 }
-                p[50] = fn_80237810(i);
-                p[62] = fn_802373EC(i);
+                ((s32*)lbl_80529DEC)[50 + i] = fn_80237810(i);
+                ((s32*)lbl_80529DEC)[62 + i] = fn_802373EC(i);
             }
-            i++;
-            p++;
-        } while (i < 4);
+        }
     } else {
-        k = 0;
-        p = (s32*)lbl_80529DEC;
-        do {
-            if (fn_8023F264(k) && fn_8023DE58(k) < 8) {
-                JGeometry::TVec3<f32> tmp = *fn_8023E724(k);
+        for (int i = 0; i < 4; i++) {
+            if (fn_8023F264(i) && fn_8023DE58(i) < 8) {
+                JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
                 fn_804408F0(&tmp);
             }
-            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << k)) {
-                p[50] = fn_80237810(k);
-                p[62] = fn_802373EC(k);
+            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
+                ((s32*)lbl_80529DEC)[50 + i] = fn_80237810(i);
+                ((s32*)lbl_80529DEC)[62 + i] = fn_802373EC(i);
             }
-            k++;
-            p++;
-        } while (k < 4);
+        }
     }
     if (((u8*)lbl_8053AAF8)[0x7e] != 0 && fn_8037E4BC()) {
         ((u8*)lbl_8053AED0)[0xdc] |= 4;
