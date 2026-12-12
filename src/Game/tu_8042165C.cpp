@@ -846,85 +846,72 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
     }
 }
 #pragma opt_lifetimes reset
+#pragma opt_lifetimes off
 extern "C" void fn_80423804(u8* this_, u32 idx) {
-    u64* a;
-    u64* b;
-    u64* c;
-    u64* d;
-    s32 j;
     s32 n;
-    const u8* base = lbl_8048E1B8;
+    s32 j;
+    s32 k;
     if (this_[0x256] & (u8)(1 << idx)) {
         n = fn_80237810(idx);
-        s32 cnt = *(s32*)(lbl_80529DEC + idx * 4 + 0xd8);
-        s32 k = cnt;
+        s32 cnt = ((s32*)(lbl_80529DEC + 0xd8))[idx];
+        k = cnt;
         if (n > 0x20) {
             n = 0x20;
         }
         if (n < 0) {
             n = 0;
         }
-        if (n < cnt) {
+        if (n < k) {
             k = n;
         }
         if (k < 0) {
             k = 0;
         }
 
-        u32 off = idx * 0x40;
-        a = (u64*)(base + 0x228 + off);
-        b = (u64*)(base + 0x328 + off);
-        c = (u64*)(base + 0x428 + off);
-        d = (u64*)(base + 0x528 + off);
         for (j = 0; j < 8; j++) {
             if (k >= 4) {
-                SetHeart(FindHudPane(this_, a), lbl_80543A4C, lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                SetHeart(FindHudPane(this_, b), lbl_80543A4C, lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                FindHudPane(this_, c)[0xb0] = 0;
-                FindHudPane(this_, d)[0xb0] = 0;
-                n -= 4;
+                SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
+                FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
                 k -= 4;
+                n -= 4;
             } else {
                 if (k == 0) {
-                    SetHeart(FindHudPane(this_, a), lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    SetHeart(FindHudPane(this_, b), lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
+                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
                     if (n > 0) {
-                        FindHudPane(this_, c)[0xb0] = 1;
-                        FindHudPane(this_, d)[0xb0] = 1;
+                        FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 1;
+                        FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 1;
                         n -= 4;
                     } else {
-                        FindHudPane(this_, c)[0xb0] = 0;
-                        FindHudPane(this_, d)[0xb0] = 0;
+                        FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
+                        FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
                     }
                 } else if (k == 1) {
-                    SetHeart(FindHudPane(this_, a), lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    SetHeart(FindHudPane(this_, b), lbl_80543A40, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    FindHudPane(this_, c)[0xb0] = 0;
-                    FindHudPane(this_, d)[0xb0] = 0;
+                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
+                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
                     n -= 4;
                 } else if (k == 2) {
-                    SetHeart(FindHudPane(this_, a), lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    SetHeart(FindHudPane(this_, b), lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    FindHudPane(this_, c)[0xb0] = 0;
-                    FindHudPane(this_, d)[0xb0] = 0;
+                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
+                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
                     n -= 4;
                 } else if (k == 3) {
-                    SetHeart(FindHudPane(this_, a), lbl_80543A40, lbl_80543A4C, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    SetHeart(FindHudPane(this_, b), lbl_80543A40, lbl_80543A4C, lbl_80543A40, lbl_80543A40, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C, lbl_80543A4C);
-                    FindHudPane(this_, c)[0xb0] = 0;
-                    FindHudPane(this_, d)[0xb0] = 0;
+                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
+                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
                     n -= 4;
                 }
                 k = 0;
             }
-            a++;
-            b++;
-            c++;
-            d++;
         }
     }
 }
-
 #pragma opt_propagation reset
 #pragma opt_lifetimes reset
 extern "C" void fn_80423DF0(u8* this_, s32 i) {
