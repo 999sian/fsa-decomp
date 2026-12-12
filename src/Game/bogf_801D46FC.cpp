@@ -211,18 +211,21 @@ struct BogfSlots {
     u8 pad[0x2a8];
     BogfSlot mSlots[4];
 };
-// Picks a random player other than the current target whose slot is free.
-static inline s32 bogfPickPlayer(u8* this_) {
-    s32 out[4];
-    s32* o = out;
-    s32 pick = -1;
+// Lists the players other than the current target whose slot is free.
+static inline s32 bogfListPlayers(u8* this_, s32* out) {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
         if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
-            *o++ = i;
+            *out++ = i;
             count++;
         }
     }
+    return count;
+}
+static inline s32 bogfPickPlayer(u8* this_) {
+    s32 out[4];
+    s32 pick = -1;
+    s32 count = bogfListPlayers(this_, out);
     if (count > 0) {
         pick = out[fn_801CD664(count)];
     }
@@ -256,8 +259,8 @@ extern "C" void fn_801D5390(u8* this_) {
         }
         break;
     case 1:
-        if (*(f32*)(this_ + 0x14) <= lbl_8053F0EC) {
-            *(f32*)(this_ + 0x14) = lbl_8053F0EC;
+        if (*(f32*)(this_ + 0x14) <= 90.0f) {
+            *(f32*)(this_ + 0x14) = 90.0f;
             fn_801D5D84(this_, 2);
         }
         break;
@@ -275,27 +278,25 @@ extern "C" void fn_801D5390(u8* this_) {
         break;
     case 4:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            *(s32*)(this_ + 0x5b0) = fn_801D5390_pick(this_);
+            *(s32*)(this_ + 0x5b0) = bogfPickPlayer(this_);
             fn_801D5D84(this_, 5);
         }
         break;
-    case 5: {
-        s32 cur = *(s32*)(this_ + 0x5b0);
-        if (cur != -1 && ((*(u8(*)[4][0x18])(this_ + 0x2a8))[cur][0] != 0 || !fn_801D0B44(this_, cur))) {
-            *(s32*)(this_ + 0x5b0) = fn_801D5390_pick(this_);
+    case 5:
+        if (*(s32*)(this_ + 0x5b0) != -1 && (((BogfSlots*)this_)->mSlots[*(s32*)(this_ + 0x5b0)].mActive != 0 || !fn_801D0B44(this_, *(s32*)(this_ + 0x5b0)))) {
+            *(s32*)(this_ + 0x5b0) = bogfPickPlayer(this_);
             fn_801D5D84(this_, 5);
         } else if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            s32 pick = fn_801D5390_pick(this_);
+            s32 pick = bogfPickPlayer(this_);
             if (*(s32*)(this_ + 0x5b0) != -1 || pick != -1) {
                 *(s32*)(this_ + 0x5b0) = pick;
                 fn_801D5D84(this_, 5);
             }
         }
         break;
-    }
     case 6:
-        if (*(f32*)(this_ + 0x14) >= lbl_8053F108) {
-            *(f32*)(this_ + 0x14) = lbl_8053F108;
+        if (*(f32*)(this_ + 0x14) >= 500.0f) {
+            *(f32*)(this_ + 0x14) = 500.0f;
             fn_801D5D84(this_, 7);
         }
         break;
@@ -305,8 +306,8 @@ extern "C" void fn_801D5390(u8* this_) {
         }
         break;
     case 8:
-        if (*(f32*)(this_ + 0x14) <= lbl_8053F110) {
-            *(f32*)(this_ + 0x14) = lbl_8053F110;
+        if (*(f32*)(this_ + 0x14) <= 31.9f) {
+            *(f32*)(this_ + 0x14) = 31.9f;
             fn_801D5D84(this_, 9);
         }
         break;
@@ -341,7 +342,7 @@ extern "C" void fn_801D5390(u8* this_) {
                 fn_801F0E34(this_, 0x40060, 0);
                 fn_801D5D84(this_, 0xe);
             }
-        } else if (*(f32*)(this_ + 0x3c) < lbl_8053F0CC && *(f32*)(this_ + 0x40) < lbl_8053F0CC) {
+        } else if (*(f32*)(this_ + 0x3c) < 0.001f && *(f32*)(this_ + 0x40) < 0.001f) {
             this_[0x5cf] = 10;
         }
         break;
@@ -357,11 +358,11 @@ extern "C" void fn_801D5390(u8* this_) {
         if (this_[0x5cf] != 0) {
             this_[0x5cf]--;
             if (this_[0x5cf] == 0) {
-                fn_801D70BC(this_ + 0x4c4, this_ + 0xc, fn_801D05F8(this_, this_ + 0xc, lbl_8053F0C8));
+                fn_801D70BC(this_ + 0x4c4, this_ + 0xc, fn_801D05F8(this_, this_ + 0xc, 0.0f));
                 fn_801F0E34(this_, 0x40069, 0);
                 fn_801D5D84(this_, 0x10);
             }
-        } else if (*(f32*)(this_ + 0x3c) < lbl_8053F0CC && *(f32*)(this_ + 0x40) < lbl_8053F0CC) {
+        } else if (*(f32*)(this_ + 0x3c) < 0.001f && *(f32*)(this_ + 0x40) < 0.001f) {
             this_[0x5cf] = 10;
         }
         break;
@@ -394,14 +395,14 @@ extern "C" void fn_801D5390(u8* this_) {
         }
         break;
     case 21:
-        if (__fabsf(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x5ec)) < lbl_8053F114 &&
-            __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x5f0)) < lbl_8053F114) {
+        if (__fabsf(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x5ec)) < 0.1f &&
+            __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x5f0)) < 0.1f) {
             fn_801D5D84(this_, 0x16);
         }
         break;
     case 22:
-        if (__fabsf(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x5f4)) < lbl_8053F114 &&
-            __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x5f8)) < lbl_8053F114) {
+        if (__fabsf(*(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x5f4)) < 0.1f &&
+            __fabsf(*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x5f8)) < 0.1f) {
             fn_801D5D84(this_, 0x17);
         }
         break;
