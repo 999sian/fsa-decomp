@@ -293,6 +293,14 @@ static inline JGeometry::TBox2f* RoomBounds(char* self) {
     return (JGeometry::TBox2f*)(room < 8 ? m + 0xcc : m + 0xdc);
 }
 
+// Screen bounds grown by one 32-pixel tile (the bottom edge stays).
+static inline void GetOuterRoomBounds(char* self, JGeometry::TBox2f* bounds) {
+    *bounds = *RoomBounds(self);
+    bounds->i.x -= -32.0f;
+    bounds->i.y -= -32.0f;
+    bounds->f.x += -32.0f;
+}
+
 extern "C" u8 fn_802957CC(void* p, u8 mode) {
     struct Probe {
         Probe() {}
