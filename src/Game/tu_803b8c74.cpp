@@ -228,7 +228,7 @@ extern "C" BOOL fn_803B8EBC(s32 n) {
 #pragma peephole on
 extern "C" u8 fn_803B90E4(s32 idx, s32 n) {
     if (n < 3) return 1;
-    switch (*(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28) & 0x80000000) {
+    switch (*(u32*)((u8*)EC80_ROWS + idx * 0xc8 + 0x28) & 0x80000000) {
     default: return 1;
     case 0: return 0;
     }
