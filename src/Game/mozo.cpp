@@ -109,7 +109,7 @@ static inline f32 mozoRand01() {
     u32 x = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
     *(u32*)(g + 0xb4) = x;
     u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    return *(f32*)&bits - lbl_8053D7FC;
+    return *(f32*)&bits - 1.0f;
 }
 
 // MOZO draw (vtable slot 6)
