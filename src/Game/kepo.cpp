@@ -155,32 +155,25 @@ static inline BOOL kepoStageFlag(s32 a, s32 b) {
     if (b < 0 || b > 3) return FALSE;
     return ((1 << (b + a * 4)) & *(u32*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
 }
+static inline bool kepoCurStageFlag(u8* globals) {
+    return kepoStageFlag(*(s32*)(globals + 0x118), *(s32*)(globals + 0x11c));
+}
+static inline f32 kepoMax(f32 a, f32 b) { return a >= b ? a : b; }
 #pragma opt_propagation on
+#pragma gen_fsel on
 extern "C" void fn_80219E4C(u8* self) {
     u8* globals;
-    u32 flag;
     s32 v2;
-    BOOL unlocked;
-    s32 a;
-    s32 b;
-    u32 bVar1;
-    u8* base;
 
     fn_801D0ED0(self);
     globals = lbl_80529DEC;
-    a = *(s32*)(globals + 0x118);
-    b = *(s32*)(globals + 0x11c);
-    flag = kepoStageFlag(a, b) != 0;
-    base = (u8*)fn_802D6A9C();
-    bVar1 = base[0x131f9] != 0;
+    bool flag = kepoStageFlag(*(s32*)(globals + 0x118), *(s32*)(globals + 0x11c));
+    bool bVar1 = ((u8*)fn_802D6A9C())[0x131f9];
 
     *(s32*)(self + 0x2a8) = (*(u32*)(self + 0x90) & 0xffff) + 299;
     {
         u32 v = (*(u32*)(self + 0x90) >> 20) & 0x1f;
-        f32 min = lbl_8053FC94;
-        f32 x = (f32)v - min;
-        f32 y = (f32)v;
-        *(f32*)(self + 0x2ac) = __fsel(x, y, min);
+        *(f32*)(self + 0x2ac) = (f32)v < 1.5f ? 1.5f : (f32)v;
     }
     *(s32*)(self + 0x2b0) = (*(u32*)(self + 0x90) >> 25) & 0x1f;
 
@@ -190,7 +183,7 @@ extern "C" void fn_80219E4C(u8* self) {
     if ((*(u32*)(self + 0x90) >> 19) & 1) {
         *(s32*)(self + 0x2b4) = 2;
     } else {
-        if (flag != 0 || bVar1 != 0 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), v2))) {
+        if (flag || bVar1 || ((v2 = *(s32*)(self + 0x2b0)) != 0 && fn_802D800C(fn_802D6A9C(), v2))) {
             *(s32*)(self + 0x2b4) = 1;
             *(u32*)(self + 0x230) &= ~0x10000;
         } else {
@@ -257,6 +250,7 @@ extern "C" void fn_80219E4C(u8* self) {
         g[0xc] = (u8)(s32)*(f32*)(self + 0x2d8);
     }
 }
+#pragma gen_fsel off
 // ---- fn_8021A234_dtor.cpp ----
 extern "C" void* fn_801EE434(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
