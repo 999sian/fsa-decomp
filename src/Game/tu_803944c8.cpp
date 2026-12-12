@@ -1229,8 +1229,8 @@ struct MsgProc {
         str2c0[m2d0++] = -2;
         if (layout->m1a1 != 0) {
             s32 top = getLineTab(layout->m15c);
-            s8 line = getSlotLine(slot);
-            if ((u8)line - top - 1 == 0) {
+            u8 line = getSlotLine(slot);
+            if (line - top - 1 == 0) {
                 str2c0[m2d0++] = line + (base + 0x20) - top;
                 return;
             }
