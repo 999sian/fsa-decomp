@@ -537,6 +537,7 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
     }
 }
 // Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
+#pragma opt_lifetimes on
 extern "C" void fn_8030275C(u8* __restrict row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     s32* p;
