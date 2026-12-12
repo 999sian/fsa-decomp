@@ -967,6 +967,15 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
 
 extern "C" u8* lbl_8053AAF8;
 extern "C" s32 fn_8022CAF8(s32);
+// All four corner flags are set.
+static inline u8 allCornersSet(const s8* flags) {
+    u8 set = 0;
+    if (flags[0] != 0 && flags[1] != 0 && flags[2] != 0 && flags[3] != 0) {
+        set = 1;
+    }
+    return set;
+}
+
 extern "C" void fn_8035AA54(u8* self) {
     u8 bVar2 = 0;
     u8 bVar5 = 0;
@@ -1030,32 +1039,29 @@ extern "C" void fn_8035AA54(u8* self) {
 }
 
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
-    Vec8035A860 out;
-    u8* tbl = sincosTable___5JMath;
-    s32 j;
-    s16 ang;
-
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
-    if (*(s32*)(self + 0x4) != fn_8023DE58((void*)i)) return 0;
-    if (*(f32*)((u8*)fn_8023E724((void*)i) + 0x8) > lbl_8054286C) {
+    s32 room = *(s32*)(self + 0x4);
+    if (fn_8023DE58((void*)i) != room) return 0;
+    if (*(f32*)((u8*)fn_8023E724((void*)i) + 0x8) > 0.0f) {
         fn_8022DF48((void*)i);
         return 0;
     }
-    for (j = 0; j < 8; j++) {
-        ang = *(s16*)(self + 0x230);
+    for (s32 j = 0; j < 8; j++) {
+        s16 ang = *(s16*)(self + 0x230);
         if ((ang >= 0x3c00 && ang <= 0x4400) || (ang <= -0x3c00 && ang >= -0x4400)) return 0;
-        fn_8022E088((void*)i, j, &out);
-        out.x -= *(f32*)(self + 0xc);
-        out.y -= *(f32*)(self + 0x10);
-        out.z = lbl_8054286C;
-        if (out.x >= *(f32*)(self + 0x60) && out.y >= *(f32*)(self + 0x64) * __fabsf(*(f32*)(tbl + ((u16)ang >> 5) * 8 + 4)) && out.x < *(f32*)(self + 0x68) && out.y < *(f32*)(self + 0x6c) * __fabsf(*(f32*)(tbl + ((u16)ang >> 5) * 8 + 4))) {
+        JGeometry::TVec3f pos;
+        fn_8022E088((void*)i, j, (Vec8035A860*)&pos);
+        pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
+        pos.z = 0.0f;
+        f32 c = __fabsf(JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x230) >> 5].second);
+        if (isInBox8035(pos, *(f32*)(self + 0x60), *(f32*)(self + 0x64) * c, *(f32*)(self + 0x68), *(f32*)(self + 0x6c) * c)) {
             fn_8022DF48((void*)i);
-            if (*(f32*)(self + 0x10) - *(f32*)((u8*)fn_8023E724((void*)i) + 0x4) == lbl_8054286C) {
-                *(f32*)(self + 0x240) += lbl_8054287C;
-                fn_8035A860(self, (void*)i, lbl_8054287C);
-                return lbl_8054287C >= lbl_8054286C ? -1 : 1;
-            }
+            f32 d = *(f32*)(self + 0x10) - *(f32*)((u8*)fn_8023E724((void*)i) + 0x4);
+            if (0.0f == d) d = lbl_8054287C;
+            *(f32*)(self + 0x240) += d;
+            fn_8035A860(self, (void*)i, d);
+            return d >= 0.0f ? 1 : -1;
         }
     }
     return 0;
