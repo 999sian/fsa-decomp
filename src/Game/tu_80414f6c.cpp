@@ -196,10 +196,7 @@ public:
     u8 f10a;
     u8 choices[12];
     u8 shuffled[12];
-    u8 alphaFirst[11];
-    u8 alphaSecond[11];
-    u8 alphaThird[9];
-    u8 alphaFourth[6];
+    u8 alphas[37]; // of the panes in sStageTags (from 0), sNameTags (11), sPictureTags (22), sRandomTags (31)
     u8 alphaGrid[10];
 };
 
