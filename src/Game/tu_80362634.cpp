@@ -660,6 +660,26 @@ extern "C" void fn_80363664(char* self) {
     *(s32*)(self + 0x264) = *(s8*)(*(s8**)(self + 0x274) + *(s32*)(self + 0x268));
 }
 
+static inline void fn_80363880_findTarget(char* p) {
+    s32 i;
+    s32 count = ((ActorList80362634*)fn_801F856C())->count;
+    for (i = 0; i < count; i++) {
+        char* item = ((ActorList80362634*)fn_801F856C())->actors[i];
+        if (item == NULL || *(int*)(item + 0x1a0) != 0x454f574c || *(u8*)(item + 0x11c) != 1 || *(int*)(item + 0x278) != 0) continue;
+        if (!(PSVECDistance((Vec*)(p + 0xc), (Vec*)(item + 0xc)) < lbl_80542B4C)) break;
+        *(int*)(p + 0x24c) = i;
+        JGeometry::TVec3<f32> tgt(*(JGeometry::TVec3<f32>*)(item + 0xc));
+        fn_80363880_aim(p, *(f32*)(item + 0x10) - *(f32*)(p + 0x10), *(f32*)(item + 0xc) - *(f32*)(p + 0xc), 0.8f);
+        fn_80363880_setQuadrant(p);
+        *(u8**)(p + 0x270) = lbl_80542AD8;
+        *(u8**)(p + 0x274) = lbl_80542AC8;
+        *(int*)(p + 0x25c) = *(s8*)*(u8**)(p + 0x270);
+        *(int*)(p + 0x264) = *(s8*)*(u8**)(p + 0x274);
+        *(int*)(p + 0x258) = 0;
+        break;
+    }
+}
+
 #pragma opt_strength_reduction off
 extern "C" void fn_80363880(char* p) {
     int count;
