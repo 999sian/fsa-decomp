@@ -263,7 +263,7 @@ static inline void restartMovingAnim(u8* p, s32 animation) {
     advanceMovingAnim(p, animation);
 }
 
-extern "C" void fn_8035FCD8(u8* param_1) {
+extern "C" void state3__4EOWLFv(u8* param_1) {
   u8 done;
   s32 tbl = *(s32*)(param_1 + 0x244);
   if (*(s32*)(param_1 + 0x234) == 0) {
