@@ -730,6 +730,9 @@ static const u16 lbl_804719C0[12] = {0x356, 0x356, 0x353, 0x353, 0x350, 0x350, 0
 extern const u32 lbl_804719D8[12] = {1, 5, 20, 50, 100, 150, 200, 300, 1000, 1500, 2000, 3000};
 // Messages of the kinds from 4 on.
 static const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x1b9, 0x1ba};
+// Sprite archives, the second for the kinds from 8 on.
+static const char lbl_80471A28[] = "enemy_both2_sob.bin";
+static const char lbl_80471A3C[] = "enemy_gc_sob.bin";
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DC8;
 extern const f32 lbl_80541DCC;
