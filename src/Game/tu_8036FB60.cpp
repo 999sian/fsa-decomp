@@ -69,6 +69,10 @@ extern const float lbl_80542DC4;
 extern const float lbl_80542DCC;
 extern "C" void* fn_801F856C(void);
 extern "C" int Actor_CreateByID(void* mgr, unsigned int name, unsigned int id, void* pos, unsigned int arg5, int arg6, int arg7);
+
+static inline void* getActorByID(s32 id) {
+	return fn_801F666C(fn_801F856C(), id);
+}
 void operator delete(void* p);
 extern void* lbl_8053AB10;
 extern const float lbl_80542DF4;
@@ -709,35 +713,12 @@ extern "C" void fn_80371284(char* self)
 	*(s32*)(self + 0x368) = 0x108;
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" void fn_803717CC(char* self)
 {
-    JGeometry::TBox2<f32> area;
-    JGeometry::TBox2<f32> rect;
-    u32 b;
-    u32 d;
-    u32 c;
-    u32 a;
-    bool inside;
-    f32* pos;
-    fn_803721F4(self);
-    JGeometry::TBox2<f32> tmp;
-    tmp.i.x = lbl_80542E1C;
-    tmp.i.y = lbl_80542E28;
-    tmp.f.x = lbl_80542E2C;
-    tmp.f.y = lbl_80542E30;
-    a = *(u32*)&tmp.i.x;
-    *(u32*)&area.i.x = a;
-    b = *(u32*)&tmp.i.y;
-    *(u32*)&area.i.y = b;
-    c = *(u32*)&tmp.f.x;
-    *(u32*)&area.f.x = c;
-    d = *(u32*)&tmp.f.y;
-    *(u32*)&area.f.y = d;
-	pos = (f32*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264);
-    inside = false;
-    if (pos[0] >= area.i.x && pos[1] >= area.i.y && pos[0] < area.f.x && pos[1] < area.f.y) inside = true;
-    if (inside) {
+	JGeometry::TBox2f rect;
+	fn_803721F4(self);
+	if (posInBox((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30))) {
 		for (s32 i = 0; i < 4; i++) {
 			if (fn_8023ED8C(i) != 0) {
 				fn_80230C6C(i);
@@ -755,40 +736,33 @@ extern "C" void fn_803717CC(char* self)
 		*(u8*)(self + 0x399) = 1;
 		*(s32*)(self + 0x230) = 1;
 		char* view = *(char**)((char*)lbl_8053AB10 + 0x24);
-        *(f32*)(self + 0x244) = -*(f32*)(view + 0x10);
+		*(f32*)(self + 0x244) = -*(f32*)(view + 0x10);
 		*(f32*)(self + 0x248) = -*(f32*)(view + 0x20);
 		*(f32*)(self + 0x24c) = lbl_80542DC4;
 		*(f32*)(self + 0x250) = (lbl_80542DF4 - *(f32*)(self + 0x244)) / lbl_80542E34;
 		*(f32*)(self + 0x254) = (lbl_80542DF8 - *(f32*)(self + 0x248)) / lbl_80542E34;
-        u32* src = (u32*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
-        *(u32*)&rect.i.x = src[0]; *(u32*)&rect.i.y = src[1];
-        *(u32*)&rect.f.x = src[2]; *(u32*)&rect.f.y = src[3];
+		rect = *(JGeometry::TBox2f*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
 		*(f32*)(self + 0x25c) = (rect.f.y - rect.i.y) * lbl_80542E04;
 		*(f32*)(self + 0x260) = lbl_80542DFC - *(f32*)(self + 0x25c);
-        f32 f0;
-        f32 f1;
-        f1 = *(f32*)(self + 0x248);
-        f0 = *(f32*)(self + 0x25c);
-		f32 f4 = *(f32*)(self + 0x244);
-        f32 diff;
-        f32 sum;
-        sum = f1 + f0;
-        diff = f1 - f0;
+		f32 y = *(f32*)(self + 0x248);
+		f32 half = *(f32*)(self + 0x25c);
+		f32 x = *(f32*)(self + 0x244);
+		f32 bottom = y + half;
+		f32 top = y - half;
 		*(u8*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x179) = 1;
 		char* a = *(char**)((char*)lbl_8053AB10 + 0x24);
 		if (*(u8*)(a + 0x840) == 0) {
 			*(u8*)(a + 0x840) = 1;
-			*(f32*)(a + 0x844) = f4;
-			*(f32*)(a + 0x848) = diff;
-			*(f32*)(a + 0x84c) = f4;
-			*(f32*)(a + 0x850) = sum;
+			*(f32*)(a + 0x844) = x;
+			*(f32*)(a + 0x848) = top;
+			*(f32*)(a + 0x84c) = x;
+			*(f32*)(a + 0x850) = bottom;
 			*(f32*)(a + 0x854) = lbl_80542E38;
 			*(f32*)(a + 0x1d4) = lbl_80542E3C;
 			*(f32*)(a + 0x1d8) = lbl_80542E3C;
 		}
 	}
 }
-
 extern const f32 lbl_80542E40;
 extern const f32 lbl_80542DE4;
 extern s32 lbl_80474F00[];
