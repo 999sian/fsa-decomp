@@ -847,6 +847,55 @@ extern "C" BOOL fn_8020609C(const TzokActor* self) {
     return r;
 }
 #pragma opt_propagation reset
+
+union TzokRandomFloat {
+    f32 f;
+    u32 u;
+};
+
+// Random velocity for a dropped rupee: spread sideways, always upwards.
+static inline void tzokScatter(JGeometry::TVec3f& vel) {
+    TzokRandomFloat ux;
+    TzokRandomFloat uy;
+    TzokRandomFloat uz;
+    TzokRng* gx;
+    TzokRng* gy;
+    TzokRng* gz;
+    f32 one;
+    f32 spread;
+    f32 two;
+    f32 randX;
+    f32 x;
+    f32 y;
+    f32 randY;
+    f32 randZ;
+    f32 z;
+    gz = lbl_8053AAF8;
+    gz->seed = gz->seed * 0x19660d + 0x3c6ef35f;
+    uz.u = (gz->seed >> 9) | 0x3f800000;
+    one = 1.0f;
+    two = 2.0f;
+    spread = 1.5f;
+    z = -0.5f;
+    randZ = uz.f;
+    randZ -= one;
+    z = z * randZ;
+    gy = lbl_8053AAF8;
+    gy->seed = gy->seed * 0x19660d + 0x3c6ef35f;
+    uy.u = (gy->seed >> 9) | 0x3f800000;
+    randY = uy.f;
+    randY -= one;
+    y = spread * (two * randY - one);
+    gx = lbl_8053AAF8;
+    gx->seed = gx->seed * 0x19660d + 0x3c6ef35f;
+    ux.u = (gx->seed >> 9) | 0x3f800000;
+    randX = ux.f;
+    x = spread * (two * (randX - one) - one);
+    vel.x = x;
+    vel.y = y;
+    vel.z = z;
+}
+
 extern "C" void fn_80206168(char* p) {
     s32 kind;
     u32 n;
