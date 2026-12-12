@@ -346,38 +346,6 @@ inline void tkraCreateItems(char* p) {
 
 }
 
-inline void tkraCreateItems2(char* p) {
-    s32 i;
-    s32* out;
-    u32 bits;
-    JGeometry::TVec3f pos;
-    JGeometry::TVec3f v;
-    f32 dx = lbl_805413B0;
-    f32 dy = lbl_805413B4;
-    out = ((TkraObj*)p)->ids;
-    bits = 0;
-    for (i = 0; i < 4; i++, bits += 0x1000000, out++) {
-        v = *fn_8023E724(i);
-        pos = v;
-        pos.x = dx + v.x;
-        pos.y = v.y - dy;
-        pos.z = v.z;
-        if ((u8)fn_8022F514(i) == 1) {
-            if (i == *(s32*)(p + 0x244)) {
-                u32 param = bits + *(u32*)(p + 0x234);
-                param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + param;
-                s32 room = fn_8023DE58(i);
-                *out = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
-            }
-        } else if (i == *(s32*)(p + 0x244)) {
-            u32 param = bits + *(u32*)(p + 0x234);
-            param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + param;
-            s32 room = fn_8023DE58(i);
-            *out = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
-        }
-    }
-}
-
 extern "C" void fn_802EB90C(char* this_) {
     char* p = this_;
     u32 bits;
