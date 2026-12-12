@@ -2489,6 +2489,10 @@ static inline void IntroApplyAlpha(Menu_Intro* p, const u64* tags, const u8* alp
     }
 }
 
+static inline f32 IntroPanelY(Menu_Intro* p, const f32 offset) {
+    return p->y420 - 40.0f + offset;
+}
+
 static inline void IntroMoveUp(Menu_Intro* p, J2DPane* pane, f32 x, f32 offset) {
     pane->move(x, p->y420 - 40.0f + offset);
 }
@@ -2886,21 +2890,20 @@ extern "C" void fn_803B1B60(Menu_Intro* p) {
         }
         if (p->timer <= end2) {
             if (p->timer >= start2) {
-                f32 x;
-                f32 fade;
                 s32 dt = p->timer - start2;
                 f32 off = (40.0f + (f32)g) * (1.0f - (f32)(dt * dt) / (f32)(e * e));
                 for (s32 i = 0; i < p->count; i++) {
-                    x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
                     IntroMoveUp(p, p->screens[p->cur]->search(sIntroPanelTags[i][2]), x, off);
-                    fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
+                    f32 fade = 1.0f - (f32)(p->timer - start2) / (f32)e;
                     IntroApplyAlpha(p, sIntroPanelTags[i], p->alpha3, 3, fade);
                 }
             } else if (p->timer >= start2b) {
                 s32 dt = p->timer - start2b;
                 f32 off = (f32)g * ((f32)(dt * dt) / (f32)(f * f));
                 for (s32 i = 0; i < p->count; i++) {
-                    IntroSlideOut(p, sIntroPanelTags[i], off);
+                    f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
+                    p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + off);
                 }
             }
         }
