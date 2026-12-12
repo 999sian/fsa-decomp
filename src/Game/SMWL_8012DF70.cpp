@@ -24,6 +24,8 @@ extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
 extern int __float_epsilon[];
 
 extern const f32 lbl_8053CC54;
+// The shadow record is built like the other actors' but this one never draws it.
+static inline void SmwlSkipShadow(DrawRec* shadow) {}
 #pragma optimization_level 4
 #pragma opt_propagation off
 #pragma opt_common_subs off
