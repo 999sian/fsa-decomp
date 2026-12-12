@@ -65,11 +65,23 @@ extern f32 lbl_805408A4;
 extern f32 lbl_805408A8;
 extern f32 lbl_805408AC;
 extern "C" void* fn_801F666C(void*, s32);
+
+// Rooms 0-7 are drawn on the TV, 8 and up on a GBA.
+static inline bool isGbaRoom(s32 room) { return room >= 8; }
+
+// The actor's box at +0x60, moved by its position plus (dx, dy).
+static inline void getWorldBox(JGeometry::TBox2<f32>* out, const Actor* a, f32 dx, f32 dy) {
+    JGeometry::TVec2<f32> offset(dx + a->field_0C.x, dy + a->field_0C.y);
+    out->set(*(const JGeometry::TBox2<f32>*)((const char*)a + 0x60));
+    out->addPos(offset);
+}
+
+#pragma opt_common_subs off
 extern "C" void fn_802AB238(TileSwitchActor* actor) {
     char* self = (char*)actor;
     JGeometry::TBox2<f32> rect;
-    f32 c = 4.0f;
-    JGeometry::TVec2<f32> offset(c + actor->field_0C.x, c + actor->field_0C.y);
+    JGeometry::TVec2<f32> offset;
+    offset.set(4.0f + actor->field_0C.x, 4.0f + actor->field_0C.y);
     rect.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
     rect.addPos(offset);
     int r = fn_8023AF14((f32*)&rect, actor->field_04, 0, lbl_80540894);
@@ -90,8 +102,9 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         break;
     }
     case 1: {
-        const unsigned int& current = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index) & 0x3ff;
-        if ((unsigned int)actor->tile == current) break;
+        u32 current = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), actor->field_04, actor->index);
+        u32 old = actor->tile;
+        if (old == (current & 0x3ff)) break;
         switch (actor->kind) {
         case 5:
             ((Actor*)self)->v10(0xff, 1);
@@ -188,7 +201,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                         Actor_CreateByID(fn_801F856C(), 0x4b4d5249, actor->field_04, &pos, 3, -1, -1);
                     } else {
                         JGeometry::TVec3<f32> pos(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
-                        fn_8013CC50(actor->field_04, &pos, 1.0f, 0x503, 1, 0, 0, 0, 1);
+                        fn_8013CC50(actor->field_04, &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
                     }
                     if (actor->kind == 4)
                         fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);
@@ -233,7 +246,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
         break;
     }
 }
-
+#pragma opt_common_subs reset
 extern "C" void fn_802AB9DC(Obj802AB9DC* obj) {
     char* self = (char*)obj;
     *(u32*)(self + 0x234) = *(u32*)(self + 0x90) & 0x1f;
