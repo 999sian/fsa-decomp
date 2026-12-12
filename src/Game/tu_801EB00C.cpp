@@ -277,11 +277,10 @@ struct EffectRing {
     u8 stopping;
     s16 angle;
 
-    void create(void* mgr, const f32* src) {
+    void create(void* mgr, const f32* src, s32 i = 0) {
         u8 a;
         JPABaseEmitter** slot;
         s32 off;
-        s32 i;
         f32 rx;
         f32 cx;
         f32 cy;
