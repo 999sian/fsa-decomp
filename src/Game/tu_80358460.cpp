@@ -976,19 +976,65 @@ static inline u8 allCornersSet(const s8* flags) {
     return set;
 }
 
-// The pad is fully pressed and has (nearly) stopped moving.
-static inline u8 isPressedAndResting(u8* self) {
+// Turns the pad's push speed (+0x240) into its scroll step (+0x23a) and applies it.
+static inline void updateScroll(u8* self) {
     u8 resting = 0;
+    s32 clearSpeed = 0;
+    u8 reverse;
     if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         resting = 1;
     }
-    return resting;
+    reverse = resting;
+    if (lbl_8053AAF8[0x7e] == 0) {
+        reverse = resting & (fn_8022CAF8(0) == 1);
+    }
+    if (*(f32*)(self + 0x240) != 0.0f) {
+        if (reverse || *(s32*)(self + 0x250) > 0) {
+            if (lbl_8053AAF8[0x7e] == 0) {
+                if (*(f32*)(self + 0x240) > 0.0f) {
+                    *(f32*)(self + 0x240) = -1500.0f;
+                } else {
+                    *(f32*)(self + 0x240) = 1500.0f;
+                }
+            } else {
+                if (*(f32*)(self + 0x240) > 0.0f) {
+                    *(f32*)(self + 0x240) = -10.0f;
+                } else {
+                    *(f32*)(self + 0x240) = 10.0f;
+                }
+            }
+            clearSpeed = 1;
+        } else {
+            if (lbl_8053AAF8[0x7e] == 0) {
+                if (*(f32*)(self + 0x240) > 0.0f) {
+                    *(f32*)(self + 0x240) = 1500.0f;
+                } else {
+                    *(f32*)(self + 0x240) = -1500.0f;
+                }
+            } else {
+                if (*(f32*)(self + 0x240) > 0.0f) {
+                    *(f32*)(self + 0x240) = 10.0f;
+                } else {
+                    *(f32*)(self + 0x240) = -10.0f;
+                }
+            }
+        }
+        *(s16*)(self + 0x23a) = (s16)*(f32*)(self + 0x240);
+    } else {
+        *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
+    }
+    *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
+    if (clearSpeed) {
+        *(f32*)(self + 0x240) = 0.0f;
+    }
 }
 
 extern "C" void fn_8035AA54(u8* self) {
-    u8 bVar5 = 0;
-    s32 bVar3 = 0;
+    u8 bVar5;
+    s32 bVar3;
     u8 bVar4;
+    bVar3 = 0;
+    bVar5 = 0;
     if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         bVar5 = 1;
     }
@@ -1037,11 +1083,14 @@ extern "C" void fn_8035AA54(u8* self) {
     }
 }
 
+#pragma opt_lifetimes on
+#pragma opt_propagation on
 extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     if (fn_8022D75C((void*)i)) return 0;
     if (fn_80230188((void*)i)) return 0;
-    int room = *(s32*)(self + 0x4);
-    if (fn_8023DE58((void*)i) != room) return 0;
+    s32 room = *(s32*)(self + 0x4);
+    s32 playerRoom = fn_8023DE58((void*)i);
+    if (playerRoom != room) return 0;
     if (*(f32*)((u8*)fn_8023E724((void*)i) + 0x8) > 0.0f) {
         fn_8022DF48((void*)i);
         return 0;
@@ -1052,12 +1101,12 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
         fn_8022E088((void*)i, j, (Vec8035A860*)&pos);
         pos.sub(*(JGeometry::TVec3f*)(self + 0xc));
         pos.z = 0.0f;
-        f32 c = __fabsf(JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x230) >> 5].second);
-        f32 x0 = *(f32*)(self + 0x60);
-        f32 y0 = *(f32*)(self + 0x64) * c;
-        f32 x1 = *(f32*)(self + 0x68);
-        f32 y1 = *(f32*)(self + 0x6c) * c;
-        if (isInBox8035(pos, x0, y0, x1, y1)) {
+        JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
+        const f32* entry = (const f32*)&JMath::sincosTable_.mTable[(u16)*(s16*)(self + 0x230) >> 5];
+        f32 c = __fabsf(entry[1]);
+        box.i.y *= c;
+        box.f.y *= c;
+        if (boxContains8035A860(box, pos)) {
             fn_8022DF48((void*)i);
             f32 d = *(f32*)(self + 0x10) - *(f32*)((u8*)fn_8023E724((void*)i) + 0x4);
             if (0.0f == d) d = lbl_8054287C;
@@ -1069,7 +1118,8 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     }
     return 0;
 }
-
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
 extern "C" s32 fn_8023DE58(void*);
