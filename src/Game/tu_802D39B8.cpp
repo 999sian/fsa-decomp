@@ -2170,6 +2170,12 @@ void fn_802D92F0(char*);
 void fn_8016A3AC();
 void fn_8016A330();
 void fn_80158B3C(void*);
+static inline void setRoomFlag3548(s32 y, s32 x, s32 index, u32 value) {
+    roomArrays()->flags3548[y][x][index] = value;
+}
+static inline void setRoomFlag6768(s32 y, s32 x, s32 index, u32 value) {
+    roomArrays()->flags6768[y][x][index] = value;
+}
 #pragma opt_common_subs off
 extern "C" void fn_802D9CD8(char* p) {
     fn_802D3D48(p);
