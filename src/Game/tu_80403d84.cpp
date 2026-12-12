@@ -3496,6 +3496,33 @@ static const u8 sPrevArrowsAll[8][3] = {
 };
 static const u8 sNextArrows[8][2] = {{3, 3}, {0, 0}, {1, 1}, {0, 3}, {1, 2}, {0, 1}, {0, 0}, {1, 0}};
 static const u8 sPrevArrows[8][2] = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {3, 0}, {2, 3}, {2, 2}, {3, 2}};
+static const s16 sCursorPos[8][4][2] = {
+	{{482, 184}, {371, 243}, {296, 272}, {164, 335}}, {{235, 332}, {281, 265}, {388, 268}, {373, 161}},
+	{{155, 314}, {260, 243}, {381, 160}, {435, 156}}, {{318, 348}, {352, 273}, {325, 182}, {200, 175}},
+	{{179, 207}, {267, 146}, {365, 207}, {295, 316}}, {{178, 315}, {206, 239}, {312, 284}, {347, 210}},
+	{{308, 346}, {300, 257}, {250, 197}, {224, 152}}, {{179, 302}, {261, 252}, {372, 310}, {412, 229}},
+};
+static const s16 sPanePos[8][2] = {
+	{161, 238}, {354, 90}, {435, 90}, {196, 105}, {295, 250}, {352, 125}, {224, 92}, {417, 129},
+};
+static const char sRupyNumNames[10][20] = {
+	"kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+	"kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+// 'P34', 'P33', 'P32', 'P31', 'P73', 'P53', 'P52', 'P51', 'P43', 'P23', 'P62', 'P72', 'P71', 'P42', 'P41', 'P61', 'P22', 'P21'
+static const u64 sPieceNames[18] = {
+	0x503334ULL, 0x503333ULL, 0x503332ULL, 0x503331ULL, 0x503733ULL, 0x503533ULL, 0x503532ULL, 0x503531ULL, 0x503433ULL,
+	0x503233ULL, 0x503632ULL, 0x503732ULL, 0x503731ULL, 0x503432ULL, 0x503431ULL, 0x503631ULL, 0x503232ULL, 0x503231ULL,
+};
+static const s32 sWalkFrames[4] = {0, 1, 2, 1};
+static const s32 sStyleFrames[6] = {470, 488, 464, 494, 482, 476};
+static const u8 sStyleColors[6][3] = {
+	{0x2d, 0x78, 0xff}, {0xc8, 0xa0, 0x28}, {0x4b, 0xff, 0x2d}, {0x1e, 0xa0, 0xbe}, {0xff, 0x41, 0x37}, {0xdc, 0x1e, 0xdc},
+};
+static const s32 sCursorFrames[30] = {
+	0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+};
+static const s32 sWaitFrames[4] = {0x3c, 0x3e, 0x3d, 0x3f};
 
 // The menu's part of the debug tuning values at lbl_8050DB0C.
 struct MenuTuning {
@@ -3636,14 +3663,13 @@ extern "C" void fn_80405D00(u8* self, s32 param) {
 }
 #pragma opt_propagation off
 extern "C" void fn_80405FC0(u8* self) {
-	s32 width;
 	f32 pos[3];
 	f32 p2[3];
 	f32 p3[3];
 	u8* tbl = (u8*)&lbl_8048C1F8;
-	width = JUTVideo::getManager()->getFbWidth();
+	u16 width = JUTVideo::getManager()->getFbWidth();
 	f32 x1 = *(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
-	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)width;
+	f32 span = 384.0f * (0.5f * (*(f32*)getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693032ULL)) - x1)) / (f32)(s32)width;
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693033ULL));
 	getBounds__7J2DPaneFv((*(Screen408**)(self + 0x10))->search(0x506C693031ULL));
 
