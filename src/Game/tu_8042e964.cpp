@@ -804,13 +804,10 @@ static inline int MessageCharWidth(int code) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 count) {
-    int code;
-    char* p;
-    int digit;
-    int idx;
     char* text;
+    int idx;
+    int code;
     u8 choice;
-    JUTFont::TWidth wa, wb, wc, wd, we;
     char chunk[3];
     char padding[16];
     f32 widths[10];
@@ -835,9 +832,8 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
     code = 0;
     choice = 0;
     count &= 0xff;
-    digit = count + '0';
-    while ((p = text + idx, *p) != 0) {
-        int c = *p;
+    while (text[idx] != 0) {
+        int c = text[idx];
         if (c == '\n') {
             if (self->width < width) self->width = width;
             widths[self->lineCount - 1] = width;
@@ -845,8 +841,8 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
             idx++;
             width = 0.0f;
         } else if (c == 0x1a) {
-            if (p[2] == 2) {
-                char kind = p[4];
+            if (text[idx + 2] == 2) {
+                char kind = text[idx + 4];
                 if (kind == 0 || kind == 10 || kind == 18 || kind == 25) {
                     if (choice == 1) {
                         self->choiceWidth[0] -= spaces;
@@ -869,19 +865,15 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
                         choice++;
                     }
                 }
-            } else if (p[2] == 3) {
-                code = digit;
-                MessageFont()->getWidthEntry(digit, &wa);
-                width += scale * (f32)(int)wa.w1;
-                if (choice) {
-                    MessageFont()->getWidthEntry(digit, &wb);
-                    self->choiceWidth[choice - 1] += scale * (f32)(int)wb.w1;
-                }
-                f32 added = fn_80430518(self, (u8)p[5], count, scale);
+            } else if (text[idx + 2] == 3) {
+                code = count + '0';
+                width += scale * (f32)MessageCharWidth(code);
+                if (choice) self->choiceWidth[choice - 1] += scale * (f32)MessageCharWidth(code);
+                f32 added = fn_80430518(self, (u8)text[idx + 5], count, scale);
                 width += added;
                 if (choice) self->choiceWidth[choice - 1] += added;
             }
-            idx += p[1];
+            idx += text[idx + 1];
         } else {
             code = c & 0xff;
             idx++;
@@ -891,15 +883,10 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
                 code |= next;
                 idx++;
             }
-            MessageFont()->getWidthEntry(code, &wc);
-            width += scale * (f32)(int)wc.w1;
+            width += scale * (f32)MessageCharWidth(code);
             if (choice) {
-                if (code == 0x20 || code == 0x8140) {
-                    MessageFont()->getWidthEntry(code, &wd);
-                    spaces += scale * (f32)(int)wd.w1;
-                }
-                MessageFont()->getWidthEntry(code, &we);
-                self->choiceWidth[choice - 1] += scale * (f32)(int)we.w1;
+                if (code == 0x20 || code == 0x8140) spaces += scale * (f32)MessageCharWidth(code);
+                self->choiceWidth[choice - 1] += scale * (f32)MessageCharWidth(code);
             }
         }
     }
@@ -915,10 +902,10 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
         snprintf(padding, 15, lbl_80543B20, indent);
         strcat(out, padding);
     }
-    while ((p = text + idx, *p) != 0) {
-        int c = *p;
+    while (text[idx] != 0) {
+        int c = text[idx];
         if (c == '\n') {
-            chunk[0] = *p;
+            chunk[0] = text[idx];
             chunk[1] = 0;
             strcat(out, chunk);
             self->lineCount++;
@@ -929,30 +916,30 @@ extern "C" void fn_8042EF9C(T80431_Owner* self, char* out, s32 message, s32 coun
                 strcat(out, padding);
             }
         } else if (c == 0x1a) {
-            if ((int)(u8)p[2] == 3) {
-                chunk[0] = digit;
+            if ((int)(u8)text[idx + 2] == 3) {
+                code = count + '0';
+                chunk[0] = code;
                 chunk[1] = 0;
-                code = digit;
                 strcat(out, chunk);
-                fn_80430368(self, (u8)p[5], count, out);
+                fn_80430368(self, (u8)text[idx + 5], count, out);
             }
-            idx += p[1];
+            idx += text[idx + 1];
         } else {
             if (MessageFont()->isLeadByte(code)) {
-                chunk[0] = p[0];
-                chunk[1] = p[1];
+                chunk[0] = text[idx];
+                chunk[1] = text[idx + 1];
                 chunk[2] = 0;
                 strcat(out, chunk);
                 idx += 2;
             } else {
-                chunk[0] = p[0];
+                chunk[0] = text[idx];
                 chunk[1] = 0;
                 strcat(out, chunk);
                 idx++;
             }
         }
     }
-    chunk[0] = *p;
+    chunk[0] = text[idx];
     chunk[1] = 0;
     strcat(out, chunk);
 }
