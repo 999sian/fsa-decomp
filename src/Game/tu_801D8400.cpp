@@ -410,7 +410,6 @@ static inline s32 t84NearPlayer(char* p) {
     }
     return i;
 }
-static inline bool t84PlayerNear(char* p) { return t84NearPlayer(p) < 4; }
 
 static inline bool t84CanSpawn(char* p) {
     bool can = false;
