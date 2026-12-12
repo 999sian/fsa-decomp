@@ -2267,29 +2267,30 @@ static inline void clearRoomValues2948() {
 
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
-    int n;
-    for (n = 0; n < 10; n++) {
-        for (int j = 0; j < 10; j++) {
-            for (int k = 0; k < 8; k++) {
-                roomArrays()->flags1048[n][j][k] = 0;
+    int j;
+    int k;
+    for (int i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            for (k = 0; k < 8; k++) {
+                roomArrays()->flags1048[i][j][k] = 0;
             }
         }
     }
     for (int i = 0; i < 8; i++) {
-        for (int j = 0; j < 64; j++) {
+        for (j = 0; j < 64; j++) {
             roomArrays()->values2948[i][j] = 0;
         }
     }
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 128; j++) {
-            roomArrays()->flags2D48[i][j] = 0;
+        for (k = 0; k < 128; k++) {
+            roomArrays()->flags2D48[i][k] = 0;
         }
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
-            for (n = 0; n < 32; n++) {
-                setRoomFlag3548(i, j, n, 0);
-                setRoomFlag6768(i, j, n, 0);
+            for (int k = 0; k < 32; k++) {
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
             }
             for (int k = 0; k < 256; k++) {
                 roomArrays()->values9968[i][j][k] = 0;
@@ -2491,9 +2492,14 @@ extern "C" void fn_802DA8DC(char* p) {
     clearStageOwners();
     ((u8*)roomArrays())[0x171] = 1;
     *(s32*)((char*)roomArrays() + 0x174) = 0;
-    for (int i = 0; i < 16; i++) {
-        ((RoomArrays*)p)->flags131B8[i] = 0;
-        p[(u32)(i + 0x131DF)] = 0;
+    int tile = 0;
+    for (int i = 0; i < 16; i += 8, tile += 8) {
+        u16* flags = &((RoomArrays*)p)->flags131B8[i];
+        u8* plane = (u8*)p + (tile + 0x131DF);
+        for (int k = 0; k < 8; k++) {
+            flags[k] = 0;
+            plane[k] = 0;
+        }
     }
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
