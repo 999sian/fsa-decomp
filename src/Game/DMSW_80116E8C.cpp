@@ -186,7 +186,7 @@ static inline void dmswKillEmitters(char* p) {
     u8* e;
     u8** fx;
     int i;
-    for (i = 0, fx = (u8**)p; i < 4; i++, fx++) {
+    for (i = 0, fx = (u8**)p; i < 4; fx++, i++) {
         e = fx[0x288 / 4];
         if (e) {
             *(u32*)(e + 0xf4) |= 1;
@@ -216,19 +216,13 @@ extern "C" void fn_80117074(char* p, s32 n) {
     f32 dx7;
     JGeometry::TVec3<f32> pos11;
     switch (n) {
-    case 2: {
+    case 2:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 1, 0, 0);
         fn_80234810();
         fn_802382D0(0, 0);
         fn_80458FF0(lbl_8053AF80, 0x1000020, 1, 0);
-        u8* e = *(u8**)(p + 0x2a8);
-        if (e) {
-            *(u32*)(e + 0xf4) |= 1;
-            *(s32*)(e + 0x24) = 1;
-            *(u8**)(p + 0x2a8) = 0;
-        }
+        dmswKillEmitter(*(u8**)(p + 0x2a8));
         break;
-    }
     case 4:
         *(f32*)(p + 0x280) = lbl_8053C754;
         break;
@@ -260,21 +254,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
             fn_8013CC50(*(s32*)(p + 4), out7, 0xcb, 0, 0, 0, 0, 1, 1.0f);
             fn_8013CC50(*(s32*)(p + 4), &pos7, 0xcc, 0, 0, 0, 0, 1, 1.0f);
         }
-        for (k = 0; k < 4; k++) {
-            fx = (void**)(p + k * 4);
-            u8* e = (u8*)fx[0x288 / 4];
-            if (e) {
-                *(u32*)(e + 0xf4) |= 1;
-                *(s32*)(e + 0x24) = 1;
-                fx[0x288 / 4] = 0;
-            }
-            e = (u8*)fx[0x298 / 4];
-            if (e) {
-                *(u32*)(e + 0xf4) |= 1;
-                *(s32*)(e + 0x24) = 1;
-                fx[0x298 / 4] = 0;
-            }
-        }
+        dmswKillEmitters(p);
         break;
     }
     case 8:
