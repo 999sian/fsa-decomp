@@ -276,9 +276,92 @@ struct EffectRing {
     f32 targetAlpha;
     u8 stopping;
     s16 angle;
+
+    void create(void* mgr, const f32* src) {
+        s32 i;
+        f32 ry;
+        f32 cz;
+        f32 cy;
+        f32 cx;
+        f32 rx;
+        cx = src[0];
+        cy = src[1];
+        cz = src[2];
+        x = cx;
+        y = cy;
+        z = cz;
+        stopping = 0;
+        u8 a = (u8)(s32)alpha;
+        rx = lbl_8053F678;
+        ry = lbl_8053F698;
+        for (i = 0; i < 7; i++) {
+            JGeometry::TVec3<f32> v;
+            s16 ang = -(s16)(angle + i * 0x1f70);
+            f32 c;
+            f32 s = JMASSin(ang);
+            c = JMASCos(ang);
+            f32 vy = cy + (rx * s + ry * c);
+            f32 vx = cx + (rx * c - ry * s);
+            v.z = cz;
+            v.y = vy;
+            v.x = vx;
+            if (emitters[i] == 0) {
+                emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, _0C, _10, 0, 0, 1);
+                if (emitters[i] != 0) {
+                    *((u8*)emitters[i] + 0xbb) = a;
+                }
+            }
+            if (i == 0 && extraEmitter == 0) {
+                extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, _0C, _10, 0, 0, 1);
+                if (extraEmitter != 0) {
+                    *((u8*)extraEmitter + 0xbb) = a;
+                }
+            }
+        }
+    }
 };
 
 extern "C" void fn_801EB710(EffectRing* ring, void* mgr, f32* src) {
+    s32 i;
+    f32 ry;
+    f32 z;
+    f32 y;
+    f32 x;
+    f32 rx;
+    x = src[0];
+    y = src[1];
+    z = src[2];
+    ring->x = x;
+    ring->y = y;
+    ring->z = z;
+    ring->stopping = 0;
+    u8 alpha = (u8)(s32)ring->alpha;
+    rx = lbl_8053F678;
+    ry = lbl_8053F698;
+    for (i = 0; i < 7; i++) {
+        JGeometry::TVec3<f32> v;
+        s16 ang = -(s16)(ring->angle + i * 0x1f70);
+        f32 c;
+        f32 s = JMASSin(ang);
+        c = JMASCos(ang);
+        f32 vy = y + (rx * s + ry * c);
+        f32 vx = x + (rx * c - ry * s);
+        v.z = z;
+        v.y = vy;
+        v.x = vx;
+        if (ring->emitters[i] == 0) {
+            ring->emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
+            if (ring->emitters[i] != 0) {
+                *((u8*)ring->emitters[i] + 0xbb) = alpha;
+            }
+        }
+        if (i == 0 && ring->extraEmitter == 0) {
+            ring->extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
+            if (ring->extraEmitter != 0) {
+                *((u8*)ring->extraEmitter + 0xbb) = alpha;
+            }
+        }
+    }
 }
 
 extern "C" char* dtor_801EB8CC(char* p, s16 freeFlag) {
