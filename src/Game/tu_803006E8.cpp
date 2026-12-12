@@ -853,3 +853,6 @@ extern "C" void fn_80301AAC(void)
     }
 }
 
+// This file's static initialiser.
+__declspec(section ".ctors") extern void (*const fn_80301AAC_reference)(void) = fn_80301AAC;
+
