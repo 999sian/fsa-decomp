@@ -4329,21 +4329,8 @@ static inline void IntroFadeOut(Menu_Intro* p) {
         }
     }
     if (p->timer == 0) {
-        s32 i;
-        EffHandle* h;
-        for (i = 0; i < p->count; i++) {
-            h = p->eff188[i];
-            if (h != 0) {
-                h->flags |= 1;
-                h->m24 = 1;
-                p->eff188[i] = 0;
-            }
-            h = p->eff198[i];
-            if (h != 0) {
-                h->flags |= 1;
-                h->m24 = 1;
-                p->eff198[i] = 0;
-            }
+        for (s32 i = 0; i < p->count; i++) {
+            IntroStopEffects(p, i);
             p->timer = 150;
             p->m4c1 = 0x1c;
         }
