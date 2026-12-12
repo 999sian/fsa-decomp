@@ -1043,8 +1043,8 @@ static inline void bindMenuNine(u8* p, const u8* tbl) {
 }
 
 static inline void bindMenuKeys(u8* p) {
-    int i;
     const u64* keys;
+    int i;
     i = 0;
     keys = lbl_80476938;
     for (; i < 9; ++i, ++keys) {
@@ -4886,8 +4886,8 @@ extern "C" void fn_803CE05C(char* p) {
     }
 }
 
-#pragma opt_propagation on
-#pragma opt_strength_reduction on
+#pragma opt_propagation off
+#pragma opt_strength_reduction off
 extern "C" void fn_803CE11C(u8* p) {
     u32 state;
     f32* bounds;
@@ -4897,7 +4897,6 @@ extern "C" void fn_803CE11C(u8* p) {
     f32 x;
     f32 limit;
     s16 duration;
-    s32 i;
 
     state = fn_803B9940(lbl_8051C1A0, 0);
     bounds = getBounds__7J2DPaneFv(*(void**)(*(char**)(p + 0x20) + 4));
@@ -4910,10 +4909,7 @@ extern "C" void fn_803CE11C(u8* p) {
         duration=*(s16*)(lbl_8050DB0C+0x1d2);
         setFade(obj, duration, 0, lbl_80543458, limit);
         fn_80402628(*(void**)(p + 0x20), *(s16*)(lbl_8050DB0C + 0x1d2), *(u8*)(*(char**)(p + 0x20) + 0x28), 0);
-        for (i = 0; i < 9; i++) {
-            J2DPane* pane=((J2DPane*)*(void**)(p+4))->search(lbl_80476938[i]);
-            fn_804023D0(*(void**)(p+0x20),pane,p[0x196+i]);
-        }
+        bindMenuKeys(p);
         p[0x117] = 0;
     } else {
         switch (state) {
