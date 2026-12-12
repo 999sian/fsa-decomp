@@ -124,7 +124,7 @@ extern "C" void fn_802CDD9C(char* this_)
     Vec v;
     f32 mtx[3][4];
     u32 tex;
-    void** ids = lbl_804A90F0;
+    void** ids = (void**)&lbl_804A90F0;
     char* base = lbl_8046D920;
 
     if (*(s32*)(this_ + 0x230) == 1) {
