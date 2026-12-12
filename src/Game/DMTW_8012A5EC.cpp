@@ -481,7 +481,7 @@ static inline u8 dmtwDialog(u32 owner, s32 message, JGeometry::TVec3<f32> pos) {
     return fn_8038BD08(0, message, owner, (JGeometry::TVec3<f32>*)&pos, 0x22);
 }
 #pragma opt_common_subs on
-extern "C" void fn_8012B218(char* p) {
+extern "C" void fn_8012B218__4DMTWFv(char* p) {
     s32 i;
     if (!lbl_8053AAB1) {
         lbl_804BD7C0[0]=JGeometry::TVec3<f32>(-113.0f,382.0f,50.0f);
