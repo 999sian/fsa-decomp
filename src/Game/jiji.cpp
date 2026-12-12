@@ -417,7 +417,7 @@ extern "C" void fn_8037B7F8(u8* this_) {
         DrawRec rec;
         ((u8*)&rec.w10)[3] = *(u8*)(this_ + 0x270);
         fn_801F06F0(this_, "enemy_gc_sob.bin",
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     &rec, 7, 1.0f, 1.0f);
     } else if (*(s32*)(this_ + 0x258) == 0x23 && *(AnimEffectRec**)(this_ + 0x274) != 0 &&
                fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)) >= 0) {
@@ -426,21 +426,21 @@ extern "C" void fn_8037B7F8(u8* this_) {
                     *(s32*)(this_ + 0x25c) + fn_80316E34(*(AnimEffectRec**)(this_ + 0x274)), 0, 2, -1, 0, 0, 0);
     } else if (*(s32*)(this_ + 0x260) == 0) {
         fn_801F06F0(this_, "enemy_gc_sob.bin",
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     0, -1, 1.0f, 1.0f);
     } else if (*(s32*)(this_ + 0x260) == 1) {
         fn_801F06F0(this_, "enemy_both_sob.bin",
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     0, 7, 1.0f, 1.0f);
         fn_80307AC8(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     0, 0, -1);
     } else {
         fn_801F06F0(this_, "enemy_both2_sob.bin",
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     0, 7, 1.0f, 1.0f);
         fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 4), this_ + 0xc,
-                    *(s32*)(this_ + 0x25c) + (*(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)]),
+                    *(s32*)(this_ + 0x25c) + *(s32*)(this_ + 0x238) + sJijiFrames[*(s32*)(this_ + 0x264)][*(s32*)(this_ + 0x248)],
                     0, 2, -1, 0, 0, 0);
     }
 }
