@@ -411,6 +411,25 @@ static inline void t84Rotate(JGeometry::TVec2<f32>& v, const f32 x, const f32 y,
     v.set(rx, ry);
 }
 
+static inline void t84RotateSpeed(JGeometry::TVec2<f32>& v, const f32 x, const f32 y, s16 ang) {
+    v.set(x * JMASCos(ang) - y * JMASSin(ang), x * JMASSin(ang) + y * JMASCos(ang));
+}
+
+static inline void t84AimDir(char* p, const JGeometry::TVec3<f32>& pos, JGeometry::TVec2<f32>& dir) {
+    s32 pl = t84FindPlayer(p);
+    if (pl >= 0) {
+        dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
+        if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
+            dir.set(1.0f, 0.0f);
+        } else {
+            dir.normalize();
+        }
+    } else {
+        s32 angle = (*(u32*)(p + 0x230) & 0x2000) ? 0x2000 : -0x2000;
+        t84RotateSpeed(dir, 0.0f, 1.0f, -angle);
+    }
+}
+
 static inline s32 t84NearPlayer(char* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
