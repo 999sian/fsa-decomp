@@ -552,15 +552,22 @@ static inline f32 Tu802F5040_invSqrt(const f32 x) {
     const f32 result = 0.5f * y * (3.0f - x * (y * y));
     return result;
 }
+static inline void Tu802F5040_normalize(JGeometry::TVec3<f32>& v) {
+    f32 scale;
+    f32 squared = v.squared();
+    if (squared <= JGeometry::TUtilf::epsilon()) return;
+    scale = JGeometry::TUtilf::inv_sqrt(squared);
+    v.scale(scale);
+}
 static inline void Tu802F5040_setVec(f32* dst, f32 x, f32 y, f32 z) {
     dst[0] = x;
     dst[1] = y;
     dst[2] = z;
 }
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_802F601C(Tu802F5040Effects* this_, f32* src, s32 type, f32* __restrict src2, f32 f1, f32 f2) {
-    f32 r;
     f32 scale;
+    f32 root;
     f32 mag;
     f32 z;
     f32 y;
@@ -597,15 +604,23 @@ extern "C" void fn_802F601C(Tu802F5040Effects* this_, f32* src, s32 type, f32* _
     switch(type) {
     case 2: e->timer=60; break;
     case 1: e->timer=5; break;
-    case 3:
+    case 3: {
         e->timer=18;
         e->direction.set(*(JGeometry::TVec3<f32>*)src2);
         f32 squared=e->direction.squared();
+        if (squared <= JGeometry::TUtilf::epsilon()) return;
         mag=squared;
-        if (mag <= JGeometry::TUtilf::epsilon()) return;
-        scale=Tu802F5040_invSqrt(mag);
+        if (mag <= 0.0f) {
+            scale=mag;
+        } else {
+            root=__frsqrte(mag);
+            f32 half=0.5f*root;
+            root=half*(3.0f-mag*(root*root));
+            scale=root;
+        }
         e->direction.scale(scale);
         break;
+    }
     case 4: e->type=5; e->a=-e->a; e->timer=1; break;
     case 5: e->timer=1; break;
     case 6: e->timer=300; break;
@@ -1670,11 +1685,7 @@ extern "C" void fn_802F9BE8(u8* this_, const u8* src, s32 a, u32 start, u32 size
 #pragma opt_propagation reset
 extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
     u8* base;
-    int i;
-    u8* __restrict d;
-    u8* __restrict s;
     s32 len;
-    u16 keep;
     if (size == 0) {
         s32 r;
         if (JKRDecomp::checkCompressed(src)) {
@@ -1699,20 +1710,7 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
     s32 offset = idx * 4;
     u8* table = this_ + offset;
     u32 length = len;
-    d = *(u8**)(table + 0xc) + dstOff;
-    s = (u8*)(srcOff + (u32)base);
-    for (i = 0; (u32)i < length; i += 2) {
-        u16 v;
-        if (i != 0 && !(i & 0x1f)) v=0;
-        else {
-            u16 w=s[0] | (s[1]<<8);
-            v=((w & 0x1f)<<10) | (w & 0x3e0) | ((w>>10)&0x1f) | 0x8000;
-            if (i==0) {keep=v; v=0;}
-        }
-        d[i] = v >> 8;
-        d[i + 1] = v;
-        s += 2;
-    }
+    u16 keep = ConvertPalette802F(*(u8**)(table + 0xc) + dstOff, (u8*)(srcOff + (u32)base), length);
     u8* timer = this_ + idx * 2;
     *(u16*)(timer + 0x114) = keep;
     {
@@ -1737,9 +1735,7 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
         t[0x1b5] = x;
     }
     u8* colors = *(u8**)(table + 0xc) + dstOff;
-    u8* outputTable = this_;
-    outputTable += offset;
-    BrightenPalette802F(*(u8**)(outputTable + 0x18) + dstOff, colors, length, flag);
+    BrightenPalette802F(((u8**)(this_ + 0x18))[idx] + dstOff, colors, length, flag);
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
