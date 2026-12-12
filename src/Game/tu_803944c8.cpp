@@ -1277,15 +1277,6 @@ struct MsgProc {
         f32 half = 0.5f;
         return delta * half + half;
     }
-    s32 centerIndent() {
-        s32 x = 0;
-        if (!testBit(cur)) {
-            if (layout->m16c == 0 || !testBit(cur)) {
-                x = lineIndent();
-            }
-        }
-        return x;
-    }
 };
 
 // ---- counter-noun strings ----
