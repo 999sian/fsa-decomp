@@ -200,6 +200,32 @@ extern f32 lbl_8053F938;
 extern f32 lbl_8053F93C;
 extern f32 lbl_8053F940;
 extern f32 lbl_8053F944;
+// Path at +0x34c the group follows: enters from the left (0) or right (1) edge of the view
+static inline void initPath(char* path, s32 direction) {
+    char* g = (char*)fn_802D6A9C();
+    JGeometry::TVec2f center;
+    center.set(0.5f * (*(f32*)(g + 0xcc) + *(f32*)(g + 0xd4)), 0.5f * (*(f32*)(g + 0xd0) + *(f32*)(g + 0xd8)));
+    *(s32*)path = 0;
+    switch (direction) {
+    case 0:
+        *(f32*)(path + 0x4) = *(f32*)(g + 0xcc) - lbl_8053F934;
+        break;
+    case 1:
+        *(f32*)(path + 0x4) = lbl_8053F934 + *(f32*)(g + 0xd4);
+        break;
+    }
+    *(f32*)(path + 0x8) = center.y - lbl_8053F938;
+    *(s32*)(path + 0xc) = direction;
+    *(s16*)(path + 0x10) = -0x8000;
+    *(s16*)(path + 0x12) = 0x64;
+    if (direction == 0) {
+        *(s16*)(path + 0x12) = -*(s16*)(path + 0x12);
+    }
+    *(f32*)(path + 0x14) = center.x - 100.0f;
+    *(f32*)(path + 0x18) = center.y;
+    *(f32*)(path + 0x1c) = center.x + 100.0f;
+    *(f32*)(path + 0x20) = center.y;
+}
 #pragma opt_lifetimes off
 extern "C" void fn_80209280(char* this_) {
     JGeometry::TVec3f pos;
