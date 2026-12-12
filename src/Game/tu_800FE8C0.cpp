@@ -43,15 +43,9 @@ static const u8 sFrame6[4][12] = {
 static const u8 sSeq6[13] = {4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0xFE};
 static const s32 sFrame9[4] = {0x6F, 0x77, 0x7F, 0x87};
 
-inline bool setPrevOp(s32& prevOp, s32 op) {
-    if (op != prevOp) {
-        prevOp = op;
-        return true;
-    }
-    return false;
-}
 inline void restartIfChanged(AnimSeq* a) {
-    if (setPrevOp(a->prevOp, a->op)) {
+    if (a->op != a->prevOp) {
+        a->prevOp = a->op;
         a->timer = 0;
         a->idx = 0;
         a->flags &= ~0x20;
@@ -130,67 +124,15 @@ inline void advance(AnimSeq* a, const u8* seq) {
 
 #pragma opt_propagation on
 extern "C" void fn_800FE8C0(AnimSeq* a) {
-    s32 op = a->op;
-    if (op != a->prevOp) {
-        a->prevOp = op;
+    s32& op = a->op;
+    s32& prevOp = a->prevOp;
+    if (op != prevOp) {
+        prevOp = op;
         a->timer = 0;
         a->idx = 0;
         a->flags &= ~0x20;
     }
-    op = a->op;
-    const u8* seq = 0;
-    switch (op) {
-    case 0:
-        a->frame = lbl_80463AA0[a->dir];
-        seq = sSeq0 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 1:
-        a->frame = sFrame1[a->dir];
-        seq = sSeq1 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 2:
-        a->frame = sFrame2[a->dir];
-        seq = sSeq2 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 3:
-        a->frame = sFrame3[a->dir];
-        seq = sSeq3 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 4:
-        a->frame = sFrame4[a->dir];
-        seq = sSeq4 + a->idx;
-        a->frame += sOfs4[a->idx];
-        break;
-    case 5:
-        a->frame = sFrame5[a->dir];
-        seq = sSeq5 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 6:
-        a->frame = sFrame6[a->dir][a->idx] + 0x8F;
-        seq = sSeq6 + a->idx;
-        break;
-    case 7:
-        a->frame = 0x36A;
-        seq = sSeq7 + a->idx;
-        a->frame += sOfs7[a->idx];
-        break;
-    case 8:
-        a->frame = 0xE6;
-        seq = sSeq8 + a->idx;
-        a->frame += a->idx;
-        break;
-    case 9:
-        a->frame = sFrame9[a->dir];
-        seq = sSeq9 + a->idx;
-        a->frame += a->idx;
-        break;
-    }
-    advance(a, seq);
+    advance(a, selectFrame(a));
 }
 // ---- from Game/fn_800FEB78.cpp
 
