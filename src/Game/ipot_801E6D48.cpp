@@ -197,13 +197,6 @@ extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" u32 fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
-static inline f32 ipotRandomFrom(IpotGame* game, int multiplier) {
-    u32* seed = (u32*)&game->rnd;
-    *seed = *seed * multiplier + 0x3c6ef35f;
-    u32 bits = (*seed >> 9) | 0x3f800000;
-    return *(f32*)&bits - 1.0f;
-}
-
 static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
     u32* seed = (u32*)&game->rnd;
     *seed = *seed * multiplier + 0x3c6ef35f;
@@ -211,7 +204,6 @@ static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
 }
 
 #pragma opt_propagation off
-#pragma opt_lifetimes off
 extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
@@ -266,7 +258,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
             s32 n;
             s32 i;
             s32 j;
-            const RupyDrop* drop = lbl_80469C40;
+            const RupyDrop* drop = (const RupyDrop*)&lbl_80469C40;
             for (i = 0; i < 4; i++) {
                 n = drop->count;
                 for (j = 0; j < n; j++) {
@@ -317,7 +309,6 @@ extern "C" void fn_801E728C(char* p, s32 type) {
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x248) = type;
 }
-#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 extern "C" void fn_801E722C(char* p) {
     switch (*(s32*)(p + 0x248)) {
