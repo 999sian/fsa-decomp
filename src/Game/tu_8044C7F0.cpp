@@ -46,6 +46,28 @@ static inline J2DPane* MenuSearch8044(J2DPane* screen, const u64* tags, s32 inde
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "dolphin/os/OSFastCast.h"
 
+// lbl_80490FC8: the tags of the pause menu's panes.
+static const u64 sMenuPictureTags[3] = { 'Pcntn01', 'Psc01', 'Psg01' };
+static const u64 sMenuWindowTags[3] = { 'Wcntn01', 'Wsc01', 'Wsg01' };
+static const u64 sMenuShadowTags[3] = { 'Pcntnk01', 'Psck01', 'Psgk01' };
+static const u64 sPsTags[6] = { 'Ps01', 'Ps02', 'Ps03', 'Ps04', 'Ps05', 'Ps06' };
+static const u64 sPskTags[6] = { 'Psk01', 'Psk02', 'Psk03', 'Psk04', 'Psk05', 'Psk06' };
+static const u64 sPrsTags[6] = { 'Prs01', 'Prs02', 'Prs03', 'Prs04', 'Prs05', 'Prs06' };
+static const u64 sPrskTags[6] = { 'Prsk01', 'Prsk02', 'Prsk03', 'Prsk04', 'Prsk05', 'Prsk06' };
+static const u64 sPtsTags[6] = { 'Pts01', 'Pts02', 'Pts03', 'Pts04', 'Pts05', 'Pts06' };
+static const u64 sPtskTags[6] = { 'Ptsk01', 'Ptsk02', 'Ptsk03', 'Ptsk04', 'Ptsk05', 'Ptsk06' };
+static const u64 sPadhuTags[7] = { 'Padhu12', 'Padhu22', 'Padhu32', 'Padhu42', 'Padhu52', 'Padhu62', 'Padhu72' };
+static const u64 sPadvw1Tags[7] = { 'Padvw11', 'Padvw21', 'Padvw31', 'Padvw41', 'Padvw51', 'Padvw61', 'Padvw71' };
+static const u64 sPadvw2Tags[7] = { 'Padvw12', 'Padvw22', 'Padvw32', 'Padvw42', 'Padvw52', 'Padvw62', 'Padvw72' };
+static const u64 sPhuTags[7] = { 'Phu01', 'Phu02', 'Phu03', 'Phu04', 'Phu05', 'Phu06', 'Phu07' };
+static const u64 sPj2Tags[4] = { 'Pjb02', 'Pjg02', 'Pjr02', 'Pjp02' };
+static const u64 sPj1Tags[4] = { 'Pjb01', 'Pjg01', 'Pjr01', 'Pjp01' };
+static const u64 sPj3Tags[4] = { 'Pjb03', 'Pjg03', 'Pjr03', 'Pjp03' };
+static const u64 sMenuHideTags[15] = {
+    'Ndata01', 'Pswb01', 'Ndata09', 'Ndata07', 'Ndata04', 'Ndata06', 'Ndatal01', 'Psw02',
+    'Pfab01', 'Ndata08', 'Ndata03', 'Ndataj02', 'Ndataj01', 'Ndatat01', 'Ndata02',
+};
+
 
 extern "C" void fn_804316EC(void*);
 extern void* lbl_8053AEC0;
