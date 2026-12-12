@@ -851,6 +851,8 @@ extern "C" void fn_801CF888(ItemBase* this_, const f32* a, const f32* b, s32 idx
     }
 }
 #pragma fp_contract on
+#pragma opt_lifetimes on
+#pragma opt_propagation on
 extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     JGeometry::TVec3<f32> pos;
     u8* mgr = fn_802D6A9C();
@@ -859,17 +861,16 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     if (idx < 8) r = (f32*)(mgr + 0xcc); else r = (f32*)(mgr + 0xdc);
     if (a[0] < r[0] || a[1] < r[1] || a[0] >= r[2] || a[1] >= r[3] || b[0] < r[0] || b[1] < r[1] || b[0] >= r[2] || b[1] >= r[3]) return 1;
     JGeometry::TVec2<f32> dir(b[0] - a[0], b[1] - a[1]);
-    f32 len2 = dir.squared();
-    f32 len = JMAFastSqrt(len2);
+    f32 len = JMAFastSqrt(dir.squared());
     if (len <= 0.0f) {
         JGeometry::TVec3<f32> vec(a[0], a[1], 0.0f);
         return this_->v17(room, &vec.x);
     }
     u8 result = 0;
     dir.normalize();
-    s32 n = (s32)(lbl_8053EFF8 * len) + 1;
-    dir.scale(lbl_8053EFDC);
+    dir.scale(8.0f);
     pos.set(a[0], a[1], 0.0f);
+    s32 n = (s32)(0.125f * len) + 1;
     for (s32 i = 0; i < n; i++) {
         if (this_->v17(room, &pos.x)) { result = 1; break; }
         pos.x += dir.x; pos.y += dir.y;
@@ -880,6 +881,8 @@ extern "C" u8 fn_801CFA70(ItemBase* this_, f32* a, f32* b, s32 idx) {
     }
     return result;
 }
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 #pragma fp_contract reset
 extern "C" u8 fn_801CFD68(u8* this_, s32 idx, f32 v);
 extern const f32 lbl_8053EFFC;
