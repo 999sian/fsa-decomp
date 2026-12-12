@@ -135,7 +135,7 @@ extern "C" void fn_80226FC8(void* this_, s32 idx) {
     }
 }
 #pragma opt_common_subs reset
-extern "C" s32 fn_80227290(void* __restrict this_, f32 eps, const u32* __restrict types, s32 handle) {
+extern "C" s32 fn_80227290(void* this_, f32 eps, const u32* types, s32 handle) {
     u8 flag;
     s32 count;
     s32 offset;
@@ -145,35 +145,39 @@ extern "C" s32 fn_80227290(void* __restrict this_, f32 eps, const u32* __restric
     found = -1;
     flag = ((GateRoomFlags*)fn_802D6A9C())->flag(room);
     count = *(s32*)((u8*)fn_801F856C() + 0x1008);
-    for (i = 0, offset = 0; i < count; i++, offset += 4) {
+    for (i = 0, offset = 0; i < count; offset += 4, i++) {
         u8* a = *(u8**)((u8*)fn_801F856C() + offset + 8);
         if (a == 0 || a[0x11c] == 0 || *(s32*)(a + 4) != *(s32*)((u8*)this_ + 4) || handle == *(s32*)(a + 0x198)) continue;
         if (flag == 0 && __fabs(*(f32*)((u8*)this_ + 0x14) - *(f32*)(a + 0x14)) > eps) continue;
-        for (const u32* __restrict t = types; *t != 0x4e554c4c; t++) {
+        for (const u32* t = types; *t != 'NULL'; t++) {
             if (*t == *(u32*)(a + 0x1a0)) {
-                GateBox box = *(GateBox*)((u8*)this_ + 0x60);
-                JGeometry::TVec3f pos = *(JGeometry::TVec3f*)((u8*)this_ + 0xc);
-                JGeometry::TVec3f otherPos = *(JGeometry::TVec3f*)(a + 0xc);
-                GateBox other = *(GateBox*)(a + 0x60);
-                box.translate(pos.x, pos.y);
-                other.translate(otherPos.x, otherPos.y);
-                box.y0 -= pos.z;
+                JGeometry::TBox2f box;
+                JGeometry::TVec3f pos;
+                JGeometry::TVec3f otherPos;
+                JGeometry::TBox2f other;
+                pos = *(JGeometry::TVec3f*)((u8*)this_ + 0xc);
+                box = *(JGeometry::TBox2f*)((u8*)this_ + 0x60);
+                box.i.x += pos.x;
+                box.i.y += pos.y;
+                box.f.x += pos.x;
+                box.f.y += pos.y;
+                box.i.y -= pos.z;
                 pos.z *= 0.5f;
-                box.y1 -= pos.z;
-                other.y0 -= otherPos.z;
+                box.f.y -= pos.z;
+                otherPos = *(JGeometry::TVec3f*)(a + 0xc);
+                other = *(JGeometry::TBox2f*)(a + 0x60);
+                other.i.x += otherPos.x;
+                other.i.y += otherPos.y;
+                other.f.x += otherPos.x;
+                other.f.y += otherPos.y;
+                other.i.y -= otherPos.z;
                 otherPos.z *= 0.5f;
-                other.y1 -= otherPos.z;
-                f32 x0 = ((JGeometry::TBox2f*)&box)->i.x;
-                f32 y0 = ((JGeometry::TBox2f*)&box)->i.y;
-                f32 x1 = ((JGeometry::TBox2f*)&box)->f.x;
-                f32 y1 = ((JGeometry::TBox2f*)&box)->f.y;
-                if (x0 <= ((JGeometry::TBox2f*)&other)->i.x) x0 = ((JGeometry::TBox2f*)&other)->i.x;
-                if (y0 <= ((JGeometry::TBox2f*)&other)->i.y) y0 = ((JGeometry::TBox2f*)&other)->i.y;
-                if (x1 >= ((JGeometry::TBox2f*)&other)->f.x) x1 = ((JGeometry::TBox2f*)&other)->f.x;
-                if (y1 >= ((JGeometry::TBox2f*)&other)->f.y) y1 = ((JGeometry::TBox2f*)&other)->f.y;
-                u8 hit = 0;
-                if (x1 >= x0 && y1 >= y0) hit = 1;
-                if (hit) { found = *(s32*)(a + 0x198); break; }
+                other.f.y -= otherPos.z;
+                JGeometry::TBox2f overlap(box);
+                if (overlap.intersect(other)) {
+                    found = *(s32*)(a + 0x198);
+                    break;
+                }
             }
         }
         if (found >= 0) break;
