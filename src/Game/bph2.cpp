@@ -1551,19 +1551,13 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             }
         }
         if (mode != 1) {
-            obj = fn_8023E724(i);
-            f32 dx = (f32)fabs(obj[0] - f31);
-            f32 kx = lbl_8053E1BC;
-            vec[0] = vec[0] - kx * dx;
-            if (vec[0] < lbl_8053E110) {
-                vec[0] = lbl_8053E110;
+            vec[0] -= 0.03f * (f32)fabs(fn_8023E724(i)[0] - f31);
+            if (vec[0] < 0.2f) {
+                vec[0] = 0.2f;
             }
-            obj = fn_8023E724(i);
-            f32 dy = (f32)fabs(obj[1] - f30);
-            f32 ky = lbl_8053E1C0;
-            vec[1] = vec[1] - ky * dy;
-            if (vec[1] < lbl_8053E110) {
-                vec[1] = lbl_8053E110;
+            vec[1] -= 0.005f * (f32)fabs(fn_8023E724(i)[1] - f30);
+            if (vec[1] < 0.2f) {
+                vec[1] = 0.2f;
             }
         }
         vec[0] = vec[0] * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
