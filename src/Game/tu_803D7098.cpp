@@ -587,7 +587,6 @@ extern "C" void fn_803D8718(u8* param_1) {
 extern "C" void fn_803D87C0(u8* param_1) {
     u8 mask;
     u8* lbl;
-    register u8* base = (u8*)lbl_80476F80;
     s32 j;
     s32 count;
     const u64* k26;
@@ -604,9 +603,9 @@ extern "C" void fn_803D87C0(u8* param_1) {
     J2DPane* p;
 
     fn_804310CC(lbl_8053AEC0);
-    k19 = (const u64*)(base + 0x420);
-    k20 = (const u64*)(base + 0x438);
-    k21 = (const u64*)(base + 0x450);
+    k19 = sPlayerBlackTags;
+    k20 = sPlayerDataTags;
+    k21 = sPlayerNameTags;
     for (n = 0; n < 3; n++) {
         if (n >= fn_80138A30(lbl_8053AAF8) - 1) {
             p = (*(J2DPane**)(param_1 + 4))->search(*k19);
@@ -629,11 +628,11 @@ extern "C" void fn_803D87C0(u8* param_1) {
     }
 
     lbl = (u8*)lbl_80529DEC;
-    k23 = (const u64*)(base + 0x468);
-    k22 = (const u64*)(base + 0x400);
+    k23 = sPlayerIconTags;
+    k22 = sPlayerCursorTags;
     cnt = (s32*)lbl;
-    k26o = (const u64*)((u8*)k23 - 0x468);
-    k25o = (const u64*)(base + 0x200);
+    k26o = sStageTags[0];
+    k25o = sStageShadowTags[0];
     for (s32 i = 0; i < 4; i++) {
         mask = (u8)(1 << i);
         count = *(s32*)((u8*)cnt + 0x140);
@@ -683,11 +682,11 @@ extern "C" void fn_803D87C0(u8* param_1) {
         k25o += 0x10;
     }
 
-    p = (*(J2DPane**)(param_1 + 8))->search(0x0050306b616b3030ULL);
+    p = (*(J2DPane**)(param_1 + 8))->search('P0kak00');
     p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 8))->search(0x000050306b613030ULL);
+    p = (*(J2DPane**)(param_1 + 8))->search('P0ka00');
     p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 8))->search(0x0050737461726c69ULL);
+    p = (*(J2DPane**)(param_1 + 8))->search('Pstarli');
     p->setAlpha(0);
     fn_80402E08(*(u8**)(param_1 + 0x30), lbl_80543534, lbl_80543530);
     *(u16*)(*(u8**)(param_1 + 0x30) + 0x22) = 0;
@@ -697,14 +696,14 @@ extern "C" void fn_803D87C0(u8* param_1) {
         fn_80402E08(*(u8**)(param_1 + 0x34 + i * 4), lbl_80543534, lbl_80543538);
         *(u16*)(*(u8**)(param_1 + 0x34 + i * 4) + 0x22) = 0;
     }
-    void* resource = fn_804030C4(0x54494d47, (void*)(base + 0x4a8));
+    void* resource = fn_804030C4('TIMG', (void*)"kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, resource);
-    fn_804030C4(0x54494d47, (void*)(base + 0x4bc));
+    fn_804030C4('TIMG', (void*)"kk_modoru_01.bti");
     fn_80440BF4(lbl_8053AED8, 0);
     (*(u8**)(*(u8**)(param_1 + 0x2c) + 4))[0xb0] = 0;
     p = (J2DPane*)*(u8**)(*(u8**)(param_1 + 0x2c) + 4);
     p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 4))->search(0x5061636375723031ULL);
+    p = (*(J2DPane**)(param_1 + 4))->search('Paccur01');
     p->setAlpha(0);
     for (s32 i = 0; i < 2; i++) {
         fn_80402E08(*(u8**)(param_1 + 0x24 + i * 4), lbl_80543534, lbl_8054353C);
