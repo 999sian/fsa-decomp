@@ -940,21 +940,6 @@ extern const f32 lbl_8053DBDC;
 extern const f32 lbl_8053DBB8;
 extern const f32 lbl_8053DBF4;
 extern void* lbl_8053AAF8;
-// Hides the wizard until its spawn switch is set; returns whether it has to wait.
-static inline BOOL wizrWaitForSwitch(char* self) {
-    if ((*(u32*)(self + 0x90) >> 27) != 0 && (u8)((Actor*)self)->v11() == 0) {
-        *(u8*)(self + 0x1a8) = 0;
-        *(u8*)(self + 0x2e5) = 1;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// Marks the actor as gone (0x1a8) and latches the "appeared" flag (0x2e5).
-static inline void wizrSetGone(char* self, bool on) {
-    *(u8*)(self + 0x1a8) = 0;
-    *(u8*)(self + 0x2e5) = on;
-}
 #pragma opt_common_subs off
 extern "C" void fn_801788B4(char* this_) {
     u32 spawn = *(u32*)(this_ + 0x90);
