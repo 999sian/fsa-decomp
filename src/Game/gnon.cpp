@@ -421,9 +421,11 @@ static inline f32 gnonScaleBy(f32 scale, f32 v) {
 static inline f32 gnonCenter(f32 size, f32 offset) {
     return 0.5f * size + offset;
 }
-static inline void gnonSetRotationScaled(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f32 scaleX, const f32 scaleY) {
-    f32 cy, cx, sy;
-    f32 sz, sx, cz;
+static inline void gnonSetRotationScaled(f32 (*m)[4], f32 rx, u16 angle, f32 rz, f32 x, f32 y) {
+    f32 ry = angle / -10430.2275390625f;
+    f32 scaleX = 1.4f * x;
+    f32 scaleY = 1.4f * y;
+    f32 cy, cx, sz, sy, sx, cz;
     sx = sin(rx);
     sy = sin(ry);
     sz = sin(rz);
