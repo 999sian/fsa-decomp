@@ -647,105 +647,109 @@ extern "C" void fn_803A9830(Menu_Main* p) {
     p->screens[p->cur]->animation();
 }
 
-extern "C" void fn_803A9AB8(Menu_Intro* this_) {
-    u8* q2;
-    u8* q3;
-    u8* v;
-    u8* q4;
-    int i;
-    f32 dy;
-    f32 x0;
-    u8* p = (u8*)this_;
-    if (p[0x4c8] != 0xff) {
-        int n = 0;
-        --*(int*)(p + 0x444);
-        if (*(int*)(p + 0x444) == 0) {
-            u8* q1 = p;
-            for (int j = 0; j < *(int*)(p + 0x454); q1 += 4, ++j) {
-                if (j == p[0x4ac + n]) {
-                    if (*(void**)(q1 + 0x1b8) == 0) {
-                        u8* pane = *(u8**)(q1 + 0x158);
-                        f32 width = *(f32*)(pane + 0x28) - *(f32*)(pane + 0x20);
-                        FVec3 pos(width * lbl_805433E8 + *(f32*)(pane + 0x30), lbl_805433C8, lbl_805433C8);
-                        *(void**)(q1 + 0x1b8) = fn_8013CC50(0, &pos, 0x241, 0, 0, 0, 0, 1, lbl_805433D4);
+static inline void IntroBlinkPlayers(Menu_Intro* p) {
+    for (s32 i = 0; i < p->count; i++) {
+        if (p->m3d0[i] != 0) {
+            p->m3d0[i]++;
+            if (p->m3d0[i] < 8) {
+                p->m3c0[i] = 0xc4;
+            } else if (p->m3d0[i] < 16) {
+                p->m3c0[i] = 0xc3;
+            } else if (p->m3d0[i] < 24) {
+                p->m3c0[i] = 0xc4;
+            } else {
+                p->m3c0[i] = 0xc3;
+                p->m3d0[i] = 0;
+            }
+        } else if (p->m3c0[i] == 0xc3) {
+            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+                p->m3d0[i]++;
+                p->m3c0[i] = 0xc4;
+                u32 msg = 0x20032;
+                p->sinks[p->order[i]]->send(&msg);
+            }
+        }
+    }
+}
+
+extern "C" void fn_803A9AB8(Menu_Intro* p) {
+    if (p->m4c8 != 0xff) {
+        s32 n = 0;
+        p->m444--;
+        if (p->m444 == 0) {
+            for (s32 i = 0; i < p->count; i++) {
+                if (i == p->order[n]) {
+                    if (p->handles[i] == 0) {
+                        J2DPane* pane = p->bars[i];
+                        FVec3 pos((pane->mBounds.f.x - pane->mBounds.i.x) / 2.0f + pane->mGlobalBounds.i.x, 0.0f, 0.0f);
+                        p->handles[i] = (EffHandle*)fn_8013CC50(0, &pos, 0x241, 0, 0, 0, 0, 1, 1.0f);
                     }
-                    if (p[0x4c8] > n) ++n;
+                    if (p->m4c8 > n) {
+                        n++;
+                    }
                 }
             }
-            *(int*)(p + 0x444) = 0xf0;
+            p->m444 = 240;
         }
     }
-    q2 = p;
-    for (i = 0; i < *(int*)(p + 0x454); q2 += 4, ++i) {
-        if (*(int*)(q2 + 0x3d0) != 0) {
-            ++*(int*)(q2 + 0x3d0);
-            if (*(int*)(q2 + 0x3d0) < 8) *(int*)(q2 + 0x3c0) = 0xc4;
-            else if (*(int*)(q2 + 0x3d0) < 16) *(int*)(q2 + 0x3c0) = 0xc3;
-            else if (*(int*)(q2 + 0x3d0) < 24) *(int*)(q2 + 0x3c0) = 0xc4;
-            else { *(int*)(q2 + 0x3c0) = 0xc3; *(int*)(q2 + 0x3d0) = 0; }
-        } else if (*(int*)(q2 + 0x3c0) == 0xc3) {
+    for (s32 i = 0; i < p->count; i++) {
+        if (p->m3d0[i] != 0) {
+            p->m3d0[i]++;
+            if (p->m3d0[i] < 8) {
+                p->m3c0[i] = 0xc4;
+            } else if (p->m3d0[i] < 16) {
+                p->m3c0[i] = 0xc3;
+            } else if (p->m3d0[i] < 24) {
+                p->m3c0[i] = 0xc4;
+            } else {
+                p->m3c0[i] = 0xc3;
+                p->m3d0[i] = 0;
+            }
+        } else if (p->m3c0[i] == 0xc3) {
             if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
-                ++*(int*)(q2 + 0x3d0);
-                *(int*)(q2 + 0x3c0) = 0xc4;
+                p->m3d0[i]++;
+                p->m3c0[i] = 0xc4;
                 u32 msg = 0x20032;
-                (*(MsgSinkObj2**)(p + 0x174 + p[0x4ac + i] * 4))->send(&msg);
+                p->sinks[p->order[i]]->send(&msg);
             }
         }
     }
-    q3 = p;
-    v = p;
-    for (i = 0; i < *(int*)(p + 0x454); q3 += 4, ++i, v += 12) {
-        *(int*)(q3 + 0x3e0) = *(int*)(q3 + 0x3a0) + (*(int*)(q3 + 0x320) + (*(int*)(q3 + 0x340) + *(int*)(q3 + 0x350) + *(int*)(q3 + 0x360) + *(int*)(q3 + 0x370)) - *(int*)(q3 + 0x380) + *(int*)(q3 + 0x3b0));
-        if (*(int*)(q3 + 0x3e0) < -5000) *(int*)(q3 + 0x3e0) = -5000;
-
-        if (*(int*)(q3 + 0x3e0) < -500) {
-            f32 ratio = lbl_805433EC / (f32)*(int*)(p + 0x434);
+    for (s32 i = 0; i < p->count; i++) {
+        p->total[i] = p->m320[i] + p->m340[i] + p->m350[i] + p->m360[i] + p->m370[i] - p->m380[i] + p->m3a0[i] + p->m3b0[i];
+        if (p->total[i] < -5000) p->total[i] = -5000;
+        f32 dy;
+        if (p->total[i] < -500) {
+            f32 ratio = -75000.0f / (f32)p->m434;
             f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / lbl_805433F0;
-        } else if (*(int*)(q3 + 0x3e0) > 3000) {
-            f32 ratio = lbl_805433F4 / (f32)*(int*)(p + 0x434);
+            dy = ratio * height / 3000.0f;
+        } else if (p->total[i] > 3000) {
+            f32 ratio = 450000.0f / (f32)p->m434;
             f32 height = (f32)*(s16*)(lbl_8050DB0C + 0x2b0);
-            dy = ratio * height / lbl_805433F0;
+            dy = ratio * height / 3000.0f;
+        } else {
+            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (150.0f * (f32)p->total[i] / (f32)p->m434) / 3000.0f;
         }
-        else
-            dy = (f32)*(s16*)(lbl_8050DB0C + 0x2b0) * (lbl_805433F8 * (f32)*(int*)(q3 + 0x3e0) / (f32)*(int*)(p + 0x434)) / lbl_805433F0;
-        f32 x = getBounds__7J2DPaneFv(*(void**)(q3 + 0x158))[0];
-        (*(J2DPane**)(q3 + 0x158))->move(x, *(f32*)(p + 0x3f0) - dy);
-        if (*(int*)(q3 + 0x3e0) > 9999) *(int*)(q3 + 0x3e0) = 9999;
-        u8* pane = *(u8**)(q3 + 0x158);
-        f32 width = *(f32*)(pane + 0x28) - *(f32*)(pane + 0x20);
-        int texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
-        x0 = getBounds__7J2DPaneFv(pane)[0];
-        f32 cx = getBounds__7J2DPaneFv(*(void**)(p + 0x168))[0];
-        cx += x0;
-        f32 scale = lbl_805433CC;
-        f32 center = width * lbl_805433E8 + cx;
-        *(f32*)(v + 0x2f0) = scale * center / (f32)texW;
-        int texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-        x0 = getBounds__7J2DPaneFv(*(void**)(q3 + 0x158))[3];
-        f32 cy = getBounds__7J2DPaneFv(*(void**)(p + 0x168))[1];
-        cy += x0;
-        const f32 scaleY = lbl_805433D0;
-        const f32 b = lbl_80543400;
-        const f32 a = lbl_805433FC;
-        *(f32*)(v + 0x2f4) = scaleY * (cy - a - b) / (f32)texH;
-        *(f32*)(v + 0x2f8) = lbl_805433C8;
+        f32 x = p->bars[i]->getBounds()->i.x;
+        p->bars[i]->move(x, p->y3f0 - dy);
+        if (p->total[i] > 9999) p->total[i] = 9999;
+        f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
+        p->barPos[i].x = 256.0f * (p->barRoot->getBounds()->i.x + p->bars[i]->getBounds()->i.x + width / 2.0f) / (f32)(s32)JUTVideo::getManager()->getFbWidth();
+        p->barPos[i].y = 192.0f * (p->barRoot->getBounds()->i.y + p->bars[i]->getBounds()->f.y - 526.0f - 18.0f) / (f32)(s32)JUTVideo::getManager()->getEfbHeight();
+        p->barPos[i].z = 0.0f;
     }
     fn_803B2FB0((Menu_803B2FB0*)p);
-    if (p[0x4c8] != 0xff) {
+    if (p->m4c8 != 0xff) {
         fn_803B236C(p);
-        for (i = 0; i < 10; ++i) {
-            if (*(int*)(p + 0x2c8 + i * 4) >= 0) {
-                --*(int*)(p + 0x2c8 + i * 4);
-                if (*(int*)(p + 0x2c8 + i * 4) <= -1) {
-                    u8* countdown = p + i*4;
-                    u8* slot = p + i * 12;
-                    *(f32*)(p + 0x244) = *(f32*)(slot + 0x250);
-                    *(f32*)(p + 0x248) = *(f32*)(slot + 0x254);
-                    *(f32*)(p + 0x24c) = *(f32*)(slot + 0x258);
-                    *(int*)(countdown + 0x2c8) = -1;
+        for (s32 i = 0; i < 10; i++) {
+            if (p->countdown[i] >= 0) {
+                p->countdown[i]--;
+                if (p->countdown[i] <= -1) {
+                    p->position.x = p->positions[i].x;
+                    p->position.y = p->positions[i].y;
+                    p->position.z = p->positions[i].z;
+                    p->countdown[i] = -1;
                     u32 msg = 0x3002a;
-                    (*(MsgSinkObj2**)(p + 0x184))->send(&msg);
+                    p->sink184->send(&msg);
                     break;
                 }
             }
@@ -753,37 +757,34 @@ extern "C" void fn_803A9AB8(Menu_Intro* this_) {
     }
     if (fn_80309C4C(lbl_8053AD30, 0x1100, -1)) {
         u8* game = lbl_8050EC80;
-        u8* entry = game + *(int*)(game + 0x10) * 0xc8;
-        int add = *(int*)(p + 0x324) + *(int*)(p + 0x328);
-        add += *(int*)(p + 0x32c);
-        add += *(int*)(entry + 0x30);
-        *(int*)(entry + 0x30) = *(int*)(p + 0x320) + add;
-        entry = game + *(int*)(game + 0x10) * 0xc8;
-        if (*(int*)(entry + 0x30) > 99999)
-            *(int*)(entry + 0x30) = 99999;
-        entry = lbl_8050EC80 + *(int*)(lbl_8050EC80 + 0x10) * 0xc8;
-        if (*(int*)(entry + 0x30) < -99999)
-            *(int*)(entry + 0x30) = -99999;
-        p[0x4c0] = 6;
+        u8* entry = game + *(s32*)(game + 0x10) * 0xc8;
+        *(s32*)(entry + 0x30) = p->m320[0] + p->m320[1] + p->m320[2] + p->m320[3] + *(s32*)(entry + 0x30);
+        entry = game + *(s32*)(game + 0x10) * 0xc8;
+        if (*(s32*)(entry + 0x30) > 99999) {
+            *(s32*)(entry + 0x30) = 99999;
+        }
+        entry = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
+        if (*(s32*)(entry + 0x30) < -99999) {
+            *(s32*)(entry + 0x30) = -99999;
+        }
+        p->mode = 6;
         fn_80458880(lbl_8053AF80, 0xb, -1);
-        q4=p;
-        for(i=0;i<30;q4+=4,++i) {
-            if(*(JPABaseEmitter**)(q4+0x1c8)) {
-                JPAEmitterManager* mgr=*(JPAEmitterManager**)((u8*)fn_8013C824()+0xc);
-                mgr->forceDeleteEmitter(*(JPABaseEmitter**)(q4+0x1c8));
-                *(JPABaseEmitter**)(q4+0x1c8)=0;
+        for (s32 i = 0; i < 30; i++) {
+            if (p->emitters[i] != 0) {
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                mgr->forceDeleteEmitter(p->emitters[i]);
+                p->emitters[i] = 0;
             }
         }
     } else {
-    q4 = p;
-    for (i = 0; i < 30; q4 += 4, ++i) {
-        JPABaseEmitter* e = *(JPABaseEmitter**)(q4 + 0x1c8);
-        if (e != 0 && e->isEnableDeleteEmitter()) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(*(JPABaseEmitter**)(q4 + 0x1c8));
-            *(JPABaseEmitter**)(q4 + 0x1c8) = 0;
+        for (s32 i = 0; i < 30; i++) {
+            JPABaseEmitter* e = p->emitters[i];
+            if (e != 0 && e->isEnableDeleteEmitter()) {
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                mgr->forceDeleteEmitter(p->emitters[i]);
+                p->emitters[i] = 0;
+            }
         }
-    }
     }
 }
 
