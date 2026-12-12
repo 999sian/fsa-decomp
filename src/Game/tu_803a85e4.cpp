@@ -148,6 +148,15 @@ extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s3
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_803EE254(void* obj);
 extern "C" void fn_803FCBC4(void* obj);
+// The two menus the constructor below owns (constructors at 0x803EE254 and 0x803FCBC4).
+struct Menu_803EE254 {
+    Menu_803EE254();
+    u8 data[0x364];
+};
+struct Menu_803FCBC4 {
+    Menu_803FCBC4();
+    u8 data[0x354];
+};
 extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* obj, u32 id, s32 a);
 extern "C" u8 fn_804580DC(void* obj, s32 a);
