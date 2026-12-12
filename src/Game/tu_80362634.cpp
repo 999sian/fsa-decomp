@@ -752,9 +752,12 @@ extern "C" f32 lbl_80542BA8;
 extern "C" f32 lbl_80542BAC;
 extern "C" f32 lbl_80542BB0;
 extern "C" f32 __fres(f32);
+static inline void fn_80363FFC_setPolar(Vec* pos, const Vec& center, f32 dist, u16 angle) {
+    pos->x = dist * JMath::sincosTable_.mTable[angle >> 5].second + center.x;
+    pos->y = dist * JMath::sincosTable_.mTable[angle >> 5].first + center.y;
+}
 #pragma opt_propagation off
 extern "C" void fn_80363FFC(char* self) {
-    int nextAng;
     Vec v;
     int rx;
     int ry;
@@ -803,10 +806,11 @@ extern "C" void fn_80363FFC(char* self) {
             s32 ang = (s32)radians;
             dist = PSVECDistance((Vec*)(self + 0xc), &v);
             f32 inv = __fres(lbl_80542BA8 * dist);
-            nextAng = ang + (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
-            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].second + v.x;
-            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[(u16)nextAng >> 5].first + v.y;
-            if ((u16)nextAng >= 0xe000) {
+            s32 step = (s32)(lbl_80542BAC * (inv * lbl_80542BB0));
+            u32 idx = (u16)(ang + step) >> 5;
+            *(f32*)(self + 0xc) = dist * JMath::sincosTable_.mTable[idx].second + v.x;
+            *(f32*)(self + 0x10) = dist * JMath::sincosTable_.mTable[idx].first + v.y;
+            if ((u16)(ang + step) >= 0xe000) {
                 *(s32*)(self + 0x23c) = 0;
                 if (*(s32*)(self + 0x238) == 0) {
                     *(s32*)(self + 0x26c) = 0x32f;
@@ -832,7 +836,7 @@ extern "C" void fn_80363FFC(char* self) {
             *(s32*)(self + 0x268) = 0;
         }
         *(s32*)(self + 0x25c) = (s8)(*(u8**)(self + 0x270))[*(s32*)(self + 0x268)];
-            *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
+        *(s32*)(self + 0x264) = (s8)(*(u8**)(self + 0x274))[*(s32*)(self + 0x268)];
     }
 }
 #pragma opt_propagation reset
@@ -864,25 +868,24 @@ extern "C" void fn_80364340(char* self) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_803645B4(char* self) {
+    s32 count;
+    s32 off;
+    s32 i;
     s32 secondIdx;
     JGeometry::TVec3<f32> v;
     if (*(s32*)(self + 0x248) != 0 && *(s32*)(self + 0x238) == 0) {
         return;
     }
     if (*(s32*)(self + 0x238) == 0) {
-        {
-        s32 idx = *(s32*)(self + 0x24c);
-        if (idx >= 0) {
+        off = *(s32*)(self + 0x24c);
+        if (off >= 0) {
             ActorList80362634* __restrict list = (ActorList80362634*)fn_801F856C();
-            char* obj = list->actors[idx];
+            char* obj = list->actors[off];
             if (obj != NULL) {
                 *(u8*)(obj + 0x11c) = 0;
             }
         }
-        }
-        s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
-        s32 off;
-        s32 i;
+        count = *(s32*)((char*)fn_801F856C() + 0x1008);
         i = 0;
         off = 0;
         for (; i < count; off += 4, i++) {
