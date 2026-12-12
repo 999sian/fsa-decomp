@@ -122,11 +122,14 @@ static inline void fn_80362C44_deleteEmitter(void*& emitter) {
     }
 }
 
+static inline void* fn_80362C44_createEffect(u16 id, void* pos) {
+    return fn_8013CC50(0, pos, 1.0f, id, 0, 0, 0, 0, 1);
+}
+
 // Replaces each of the room's four looping emitters with its ending effect.
 static inline void fn_80362C44_endRoomEmitters(EtcEmitters* self, void* pos) {
     for (int i = 0; i < 4; i++) {
-        s32 id = lbl_80542AF0[i];
-        fn_8013CC50(0, pos, 1.0f, id, 0, 0, 0, 0, 1);
+        fn_80362C44_createEffect(lbl_80542AF0[i], pos);
         fn_80362C44_deleteEmitter(self->mRoomEmitters[i]);
     }
 }
