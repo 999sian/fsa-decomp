@@ -436,17 +436,20 @@ void J2DTevBlock2::initialize()
         mKColors[i] = j2dDefaultTevKColor;
     }
 
-    mKColorSels[0] = 0xff;
-    mKColorSels[1] = 0xff;
-    mKAlphaSels[0] = 0xff;
-    mKAlphaSels[1] = 0xff;
-
-    for (int i = 0; i < 4; i++) {
-        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
-        u32 green = info.mG;
-        green &= 0xff;
-        mSwapModeTables[i]._00 = (info.mR << 6) + (green << 4) + (info.mB << 2) + info.mA;
+    for (int i = 0; i < 2; i++) {
+        mKColorSels[i] = 0xff;
     }
+    for (int i = 0; i < 2; i++) {
+        mKAlphaSels[i] = 0xff;
+    }
+
+    const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
+    for (int i = 0; i < 3; i++) {
+        u8 green = info.mG;
+        green &= 0xff;
+        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
+    }
+    mSwapModeTables[3]._00 = (info.mR << 6) + (info.mG << 4) + (info.mB << 2) + info.mA;
 
     mIndStages[0].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
     mIndStages[1].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
