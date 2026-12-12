@@ -83,13 +83,13 @@ extern "C" void fn_80339820(u8* this_) {
         break;
     }
     if (*(s32*)(this_ + 0x260) <= 1) {
-        if (fn_80339820_rnd() < lbl_805420F0) {
-            if (fn_80339820_rnd() < lbl_805420F4) {
+        if (rand_80339820() < lbl_805420F0) {
+            if (rand_80339820() < lbl_805420F4) {
                 Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(this_ + 4), (f32*)&pos, 0x261400, -1, -1);
             } else {
-                if (fn_80339820_rnd() < lbl_805420F8) skip = true;
+                if (rand_80339820() < lbl_805420F8) skip = true;
                 if (skip) return;
-                if (fn_80339820_rnd() < lbl_805420F0) {
+                if (rand_80339820() < lbl_805420F0) {
                     Actor_CreateByID(fn_801F856C(), 0x46415259, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
                 } else {
                     Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(this_ + 4), (f32*)&pos, 0, -1, -1);
