@@ -256,8 +256,12 @@ static inline u8 tu801D3320_isClear(const Vec3f& pos, s32 room) {
 }
 
 static inline u8 tu801D3320_isClearHere(char* this_, const Vec3f& pos) {
-    s32 room = *(s32*)(this_ + 0x4);
-    return tu801D3320_isClear(pos, room);
+    u8 ok = 1;
+    int room = *(int*)(this_ + 0x4);
+    if (fn_801CCBD0(&pos, room) || fn_801CCB1C(&pos, room)) {
+        ok = 0;
+    }
+    return ok;
 }
 
 static inline s8 tu801D3320_pickPoint(u8* list, int n) {
@@ -334,8 +338,7 @@ extern "C" void fn_801D3320(char* this_) {
         return;
     }
     u8 next = fn_801C976C(this_);
-    s32 room = *(s32*)(this_ + 0x4);
-    if (room != fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), next)) {
+    if (!tu801D3320_isInRoom(this_, next)) {
         return;
     }
     if (!tu801D3320_contains(next, free, count)) {
@@ -375,7 +378,7 @@ extern "C" void fn_801D3320(char* this_) {
         }
     }
     ((Vec3f*)(this_ + 0x32c))->add(d);
-    if (!tu801D3320_isFreeRef(*(Vec3f*)(this_ + 0x32c), *(s32*)(this_ + 0x4)) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
+    if (!tu801D3320_isClearHere(this_, *(Vec3f*)(this_ + 0x32c)) || fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 0x4))) {
         if (b) {
             ((Vec3f*)(this_ + 0x32c))->set(cur);
             return;
