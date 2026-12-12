@@ -139,8 +139,7 @@ extern "C" void fn_8036FB60(char* self) {
 
 extern "C" void fn_8036FDAC(void* self_)
 {
-    s32 id;
-    char* self=(char*)self_;
+	char* self = (char*)self_;
 	*(s32*)(self + 0x238) = 0x50;
 	if (!lbl_8053AD63) {
 		((JGeometry::TVec3<f32>*)lbl_8050C8D0)[0] = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
@@ -155,8 +154,7 @@ extern "C" void fn_8036FDAC(void* self_)
 		*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + ((JGeometry::TVec3<f32>*)lbl_8050C8D0)[i];
 		*(JGeometry::TVec3<f32>*)(self + 0x294 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc);
 		((JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc))->zero();
-		id = Actor_CreateByID(fn_801F856C(), 0x4a494a49, *(u32*)(self+4), self+0x294+i*12, lbl_80474F5C[i], -1, -1);
-		*(void**)(self+0x3b0+i*4)=fn_801F666C(fn_801F856C(), id);
+		*(void**)(self + 0x3b0 + i * 4) = getActorByID(Actor_CreateByID(fn_801F856C(), 0x4a494a49, *(u32*)(self + 4), self + 0x294 + i * 0xc, lbl_80474F5C[i], -1, -1));
 		*(s32*)(self + 0x340 + i * 4) = 1;
 	}
 	*(JGeometry::TVec3<f32>*)(self + 0x3c) = *(JGeometry::TVec3<f32>*)(self + 0x2f4);
@@ -500,7 +498,6 @@ extern "C" void fn_80370A7C(char* self)
 }
 
 extern "C" void fn_803703C8(void*);
-extern "C" void fn_8036FDAC(void* self);
 extern "C" char lbl_8050C840[];
 extern s8 lbl_8053AD60;
 extern "C" void fn_80370C18(void* this_)
@@ -716,7 +713,6 @@ extern "C" void fn_80371284(char* self)
 #pragma opt_propagation reset
 extern "C" void fn_803717CC(char* self)
 {
-	JGeometry::TBox2f rect;
 	fn_803721F4(self);
 	if (posInBox((JGeometry::TVec3<f32>*)(self + *(s32*)(self + 0x39c) * 0xc + 0x264), JGeometry::TBox2f(lbl_80542E1C, lbl_80542E28, lbl_80542E2C, lbl_80542E30))) {
 		for (s32 i = 0; i < 4; i++) {
@@ -741,8 +737,11 @@ extern "C" void fn_803717CC(char* self)
 		*(f32*)(self + 0x24c) = lbl_80542DC4;
 		*(f32*)(self + 0x250) = (lbl_80542DF4 - *(f32*)(self + 0x244)) / lbl_80542E34;
 		*(f32*)(self + 0x254) = (lbl_80542DF8 - *(f32*)(self + 0x248)) / lbl_80542E34;
+		JGeometry::TBox2f rect;
 		rect = *(JGeometry::TBox2f*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
-		*(f32*)(self + 0x25c) = (rect.f.y - rect.i.y) * lbl_80542E04;
+		f32 height = rect.f.y - rect.i.y;
+		height *= lbl_80542E04;
+		*(f32*)(self + 0x25c) = height;
 		*(f32*)(self + 0x260) = lbl_80542DFC - *(f32*)(self + 0x25c);
 		f32 y = *(f32*)(self + 0x248);
 		f32 half = *(f32*)(self + 0x25c);
