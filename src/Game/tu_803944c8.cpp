@@ -2725,7 +2725,6 @@ extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
 extern "C" const char lbl_805432B8[3];
 
 
-// NONMATCHING (98%): FP register allocation in indent calc, r6/r7 swap.
 extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
     if (p->cur > p->lineTab[p->layout->m15c]) {
         strcat(p->str2c0, lbl_805432B8);
