@@ -415,6 +415,25 @@ static inline void bindPanes(u8* p, s32 recvOff, s32 tgtOff, s32 idx, const u64*
     }
 }
 
+static inline void fadeInButton(u8* p, s32 row, s16 time) {
+    fn_80402940(*(void**)(p + row * 4 + 0x24), time, lbl_80543458, lbl_8054349C, 0);
+    fn_80402628(*(void**)(p + row * 4 + 0x24), time, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
+    switch (row) {
+    case 0:
+        bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
+        break;
+    case 1:
+        bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
+        break;
+    case 2:
+        bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
+        break;
+    case 3:
+        bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
+        break;
+    }
+}
+
 static inline void setPanes(u8* p, s32 recvOff, u8* q, s32 tgtOff, const u64* names, s32 n, s32 flagOff) {
     s32 i;
     const u64* name;
@@ -3819,23 +3838,21 @@ extern "C" void fn_803C9898(u8* p) {
     if (mx < sum) {
         mx = sum;
     }
-    tu803C_max(&tot, mx + g);
+    if (tot < mx + g) {
+        tot = mx + g;
+    }
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= sum) {
         if ((p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) != 0) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + 0x20), b, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
-            const u64* names = sMessageBoxNames;
-            setPanes(p, 4, p, 0x20, names, 9, 0x196);
+            bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
             if (*(s16*)(p + 0xd8) == sum) {
                 fn_80402E08(*(void**)(p + 0x20), lbl_80543498,
                             *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
                 *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
                 ((PaneObjVt*)*(void**)(*(u8**)(p + 0x20) + 0x4))->v9(0);
-                for (s32 i = 0; i < 9; i++, names++) {
-                    void* pane = ((J2DPane*)*(void**)(p + 4))->search(*names);
-                    fn_804023D0(*(void**)(p + 0x20), pane, p[0x196 + i]);
-                }
+                bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
                 *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
             }
         } else {
@@ -3845,8 +3862,8 @@ extern "C" void fn_803C9898(u8* p) {
             fn_80402628(*(void**)(p + 0x18), b, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + 0x1c), b, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
-            setPanes(p, 4, p, 0x14, sPanelNames, 0x51, 0x132);
-            setPanes(p, 8, p, 0x14, sPanelFrontNames, 0x13, 0x183);
+            bindPanes(p, 4, 0x14, 0, sPanelNames, 0x51, 0x132);
+            bindPanes(p, 8, 0x14, 0, sPanelFrontNames, 0x13, 0x183);
         }
         fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
         if (*(s16*)(p + 0xd8) == sum) {
@@ -3858,24 +3875,22 @@ extern "C" void fn_803C9898(u8* p) {
             fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x67, 0, 0, 0);
         }
     }
-    u8* q = p;
-    s32 row;
-    for (row = 0; row < 2; row++, q += 4) {
+    for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > c + row * e) {
-            fn_80402940(*(void**)(q + 0x24), d, lbl_80543458, lbl_8054349C, 0);
-            fn_80402628(*(void**)(q + 0x24), d, *(u8*)(*(u8**)(q + 0x24) + 0x28), 0);
+            fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_80543458, lbl_8054349C, 0);
+            fn_80402628(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
             switch (row) {
             case 0:
-                setPanes(p, 8, q, 0x24, sStartButtonNames, 4, 0x19f);
+                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
                 break;
             case 1:
-                setPanes(p, 8, q, 0x24, sCopyButtonNames, 4, 0x19f);
+                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
                 break;
             case 2:
-                setPanes(p, 8, q, 0x24, sDeleteButtonNames, 4, 0x19f);
+                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
                 break;
             case 3:
-                setPanes(p, 8, q, 0x24, sBackButtonNames, 4, 0x19f);
+                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
                 break;
             }
         }
@@ -3883,7 +3898,7 @@ extern "C" void fn_803C9898(u8* p) {
     if (*(s16*)(p + 0xd8) > mx) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), g, 0, lbl_80543498, lbl_80543458);
         fn_80402628(*(void**)(p + 0x20), g, 0, *(u8*)(*(u8**)(p + 0x20) + 0x28));
-        setPanes(p, 4, p, 0x20, sMessageBoxNames, 9, 0x196);
+        bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
     }
     if (*(s16*)(p + 0xd8) > tot) {
         memcpy(*(u8**)(p + 0x5c) + *(u32*)(p + 0xa0) * 200, *(u8**)(p + 0x5c) + *(u32*)(p + 0xa4) * 200, 200);
