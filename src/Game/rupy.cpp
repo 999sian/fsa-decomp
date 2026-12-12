@@ -895,7 +895,7 @@ extern "C" void fn_8032C664(u8* p) {
         return;
     case 0:
         if (((JGeometry::TVec3f*)(p + 0x3c))->squared() > lbl_80541DE4) {
- const u16* sounds=base->se0;
+ const u16* sounds=lbl_80471978;
             fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_80541DE8, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         if (*(u16*)(p + 0x94) == 0x22) {
