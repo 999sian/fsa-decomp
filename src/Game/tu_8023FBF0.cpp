@@ -3173,9 +3173,8 @@ void fn_8024B298(char* p, s32 idx, void* out) { fn_8026942C(PTR(p, 0xbf0), idx, 
 s32 fn_8024B2BC(char* p) { return fn_8026947C(PTR(p, 0xbf0)); }
 
 inline void countIfLinkedTo(const char* p, s32 i, s32& c) {
-    s32 linked = S32(p, 0xd60);
-    if (linked >= 0) {
-        if (linked == fn_8022F3DC(i)) c++;
+    if (S32(p, 0xd60) >= 0) {
+        if (S32(p, 0xd60) == fn_8022F3DC(i)) c++;
     } else {
         s32 me = S32(p, 0x4);
         if (me == fn_8022F3DC(i)) c++;
@@ -3241,13 +3240,12 @@ void fn_8024B2E0(char* p) {
                 f32 nx = nxt->x;
                 f32 ny = nxt->y;
                 f32 nz = nxt->z;
-                int off = (k - 1) * 12;
                 for (int t = 0; t < 12; t++) {
                     JGeometry::TVec3<f32> w = JGeometry::TVec3<f32>(
                         s.x * (f32)(12 - t) / 12.0f + nx * (f32)t / 12.0f,
                         s.y * (f32)(12 - t) / 12.0f + ny * (f32)t / 12.0f,
                         s.z * (f32)(12 - t) / 12.0f + nz * (f32)t / 12.0f);
-                    setTrailPos(tr, off++, w);
+                    setTrailPos(tr, (k - 1) * 12 + t, w);
                 }
                 s.x = nx;
                 s.y = ny;
