@@ -416,9 +416,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
                     fn_8023EE28(i);
                 }
-                s32 n = ((GoalActorMgr*)fn_801F856C())->mCount;
+                s32 n = ((GoalActorMgr*)fn_801F856C())->getCount();
                 for (i = 0; i < n; i++) {
-                    actor = ((GoalActorMgr*)fn_801F856C())->mActors[i];
+                    u8* actor = ((GoalActorMgr*)fn_801F856C())->getActor(i);
                     if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                         actor[0x11c] = 0;
                     }
