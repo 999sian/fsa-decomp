@@ -247,10 +247,24 @@ static inline void setPanelTiles(u8* self, u16 idx, s32 state, s32& i, s32& j) {
         vec.x += 16.0f;
     }
 }
-static inline void openPanelTiles(u8* self) {
+static inline void openPanelTiles(u8* self, s32 state) {
     s32 column;
     s32 row;
-    setPanelTiles(self, lbl_80542868[1], 1, column, row);
+    u32 idx;
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    idx = lbl_80542868[state];
+    for (column = 0; column < 6; ++column) {
+        for (row = 0; row < 6; ++row) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
 }
 static inline f32 signedSquare(f32 angle) {
     f32 size;
@@ -938,11 +952,10 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     f32 box[4];
     f32 tmp[2];
     u8* p;
+    u8* q;
     s32 i;
     s32 m;
-    s32 row;
     s32 n;
-    s32 column;
     s32 flags;
     f32 py;
     s16 vel;
@@ -953,10 +966,11 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     *(f32*)(p + 0x240) = lbl_8054286C;
     for (i = 0; i < 4; i++) {
         s32 r;
-        p[0x246 + i] = 0;
-        p[0x24a + i] = 0;
+        q = p + i;
+        q[0x246] = 0;
+        q[0x24a] = 0;
         if (fn_8023F264(i)) {
-            p[0x246 + i] = fn_8035AE9C(p, (void*)i);
+            q[0x246] = fn_8035AE9C(p, (void*)i);
             fn_801F317C(p, box);
             py = *(f32*)(p + 0x10);
             f32 c = JMath::sincosTable_.cosShort(*(s16*)(p + 0x230));
@@ -971,7 +985,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
             } else {
                 r = 0;
             }
-            p[0x24a + i] = r;
+            q[0x24a] = r;
         }
     }
 
@@ -980,13 +994,14 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         fn_801F0D20(p, 3);
     }
 
-    pushPlayersAlongSlope(p);
+    applyRotationCounter803597EC(p, n);
 
     for (m = 0; m < 4; m++) {
         if ((s8)p[0x24a + m] != 0) {
             for (n = 0; n < 4; n++) {
                 u8 t;
-                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 && hasOppositeSign(p[0x24a + m], (s8)t)) {
+                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 &&
+                    areOpposed(p[0x24a + m], t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
                     cv[2] = lbl_80542898;
@@ -1005,7 +1020,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         *(s16*)(p + 0x23a) = (s16)((*(f32*)(p + 0x240) - lbl_805428BC * (f32)*(s16*)(p + 0x238) - lbl_805428C0 * (f32)(*(s16*)(p + 0x230) + 0x8000)) / lbl_805428AC);
     }
     if (*(s16*)(p + 0x238) == 0 && *(s16*)(p + 0x23a) != 0) {
-        setPanelTiles(p, lbl_80542868[1], 1, column, row);
+        spawnGridWithCooldown(p, 1, m);
     }
     *(s16*)(p + 0x238) += *(s16*)(p + 0x23a);
     old = *(s16*)(p + 0x230);
