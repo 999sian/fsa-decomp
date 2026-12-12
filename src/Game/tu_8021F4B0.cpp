@@ -39,6 +39,41 @@ static inline void setEmitterScale(void* emitter, float scale) {
 }
 
 
+struct EmitterTrio {
+    inline void setPositions() {
+        for (int i = 0; i < 3; i++) {
+            if (mEmitters[i]) fn_8013CB44(mEmitters[i], &mPos, 0, 0, 1);
+        }
+    }
+    inline void setScales(float scale) {
+        for (int i = 0; i < 3; i++) setEmitterScale(mEmitters[i], scale);
+    }
+    inline void clear() {
+        for (int i = 0; i < 3; i++) {
+            if (mEmitters[i]) {
+                void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, mEmitters[i]);
+                mEmitters[i] = 0;
+            }
+        }
+        mTimer = 0;
+        mState = 0;
+    }
+    inline void changeState(int state) {
+        mTimer = 0;
+        mState = state;
+    }
+
+    /* 0x00 */ int mState;
+    /* 0x04 */ int mTimer;
+    /* 0x08 */ Vec mPos;
+    /* 0x14 */ Vec mTarget1;
+    /* 0x20 */ Vec mTarget2;
+    /* 0x2C */ float mTargetZ;
+    /* 0x30 */ float mScale;
+    /* 0x34 */ void* mEmitters[3];
+};
+
 #pragma optimization_level 4
 extern "C" int fn_8021F4B0(char* self) {
     int result = 0;
