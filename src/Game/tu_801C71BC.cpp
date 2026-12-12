@@ -932,14 +932,17 @@ extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
     u8 a;
     u8 done;
     s32 room;
+    u8 canMove;
     u8 b;
     u8 c;
     s32 room2;
     u8 a1;
     u8 b1;
-    u8 canMove;
     u8 stop;
     u8 c1;
+    u8* g;
+    f32 two;
+    f32 range;
     JGeometry::TVec3<f32> old;
     f32 v[2];
     u8 nextEnd;
@@ -991,8 +994,12 @@ extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
             return;
         }
         old = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
-        *(f32*)(this_ + 0x32c) += 16.0f * (2.0f * tndrRandom() - 1.0f);
-        *(f32*)(this_ + 0x330) += 16.0f * (2.0f * tndrRandom() - 1.0f);
+        two = 2.0f;
+        range = 16.0f;
+        g = (u8*)lbl_8053AAF8;
+        *(f32*)(this_ + 0x32c) += (two * ((JMARandFast*)(g + 0xb4))->get_ufloat_1() - 1.0f) * range;
+        g = (u8*)lbl_8053AAF8;
+        *(f32*)(this_ + 0x330) += (two * ((JMARandFast*)(g + 0xb4))->get_ufloat_1() - 1.0f) * range;
         if (fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 4))) {
             *(f32*)(this_ + 0x32c) = old.x;
             *(f32*)(this_ + 0x330) = old.y;
@@ -1002,7 +1009,8 @@ extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
     }
 
     canMove = 1;
-    if (*(u8*)(this_ + 0x59b) != 0 || tndrRoomFlag(*(s32*)(this_ + 4)) ||
+    if (*(u8*)(this_ + 0x59b) != 0 ||
+        (room2 = *(s32*)(this_ + 4), tndrFlagAt(fn_802D6A9C(), room2)) ||
         ((*(u32*)(this_ + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), 0xff))) {
         canMove = 0;
     }
