@@ -1056,7 +1056,6 @@ extern "C" u8 lbl_80491600[];
 extern "C" void* lbl_80495470[];
 extern "C" char lbl_804B2098[];
 extern "C" void* __vt__16JAIStreamDataMgr[];
-extern "C" void fn_8003C984(void*);
 extern "C" void fn_8003C8D8(void*);
 extern "C" void fn_8045A0E4(int count);
 extern "C" void __ct__12JAISoundInfoFb(void*, bool);
