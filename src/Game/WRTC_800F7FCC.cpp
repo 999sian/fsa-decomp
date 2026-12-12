@@ -121,6 +121,10 @@ static inline u32 WRTC_randomBits(void* game, int multiplier) {
     *rng = *rng * multiplier + 0x3c6ef35f;
     return (*rng >> 9) | 0x3f800000;
 }
+static inline f32 WRTC_addScaled(f32 value, const f32 scale) {
+    value += value * scale;
+    return value;
+}
 
 // ---- from Game/fn_800F7FCC_dtor.cpp
 
@@ -2123,31 +2127,20 @@ extern "C" void fn_800F87E4(void* this_) {
     union { u32 u; f32 f; } last;
     if (id >= 0) {
         u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
-        f32 z;
         f32 base;
         f32 amplitude;
         f32 one;
         union { u32 u; f32 f; } rz, ry, rx;
         JGeometry::TVec3<f32> vel;
-        u32* rngZ;
-        u32* rngY;
-        u32* rngX;
         one = lbl_8053BFCC;
         amplitude = lbl_8053BFA4;
         base = lbl_8053BFF0;
-        z = lbl_8053BFA0;
-        rngZ = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-        *rngZ = *rngZ * 0x19660d + 0x3c6ef35f;
-        rz.u = (*rngZ >> 9) | 0x3f800000;
-        rngY = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-        *rngY = *rngY * 0x19660d + 0x3c6ef35f;
-        ry.u = (*rngY >> 9) | 0x3f800000;
-        rngX = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-        *rngX = *rngX * 0x19660d + 0x3c6ef35f;
-        rx.u = (*rngX >> 9) | 0x3f800000;
+        rz.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
+        ry.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
+        rx.u = WRTC_randomBits(lbl_8053AAF8, 0x19660d);
         vel.set(base - amplitude * (rx.f - one),
                 base - amplitude * (ry.f - one),
-                z + z * (rz.f - one));
+                3.0f + 3.0f * (rz.f - one));
         *(JGeometry::TVec3<f32>*)(actor + 0x3c) = vel;
     }
     f32 one;
