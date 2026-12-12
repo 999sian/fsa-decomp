@@ -69,6 +69,10 @@ static inline void drawSob(s32 room, const JGeometry::TVec3<f32>& pos, s32 id, v
     }
 }
 
+static inline void syncSob(u8* p, s32 flag) {
+    fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, flag, 0, 0);
+}
+
 static inline void sobDraw(u8* p, void* prm, s32 flag) {
     s32 id = *(s32*)(p + 0x234);
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(p + 0xc);
@@ -90,107 +94,52 @@ extern "C" Actor* fn_8022979C(Actor* p, s16 n) {
     return p;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_802297FC(Actor* this_) {
     u8* p = (u8*)this_;
-    void* pos;
-    s32 id;
     DrawRec prm;
     switch ((*(u32*)(p + 0x90) >> 2) & 0x3f) {
     case 0:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
+        sobDraw(p, 0, 1);
         break;
     case 1:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 0, 0, 0);
+        sobDraw(p, 0, 0);
         break;
     case 2:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
+        sobDraw(p, 0, 1);
         break;
     case 3:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
+        sobDraw(p, 0, 1);
         break;
     case 4:
     case 14:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
-        break;
-    case 5:
-        prm.b1c = 2;
-        prm.b2d = 1;
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, (SobDrawParam*)&prm);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
+        sobDraw(p, 0, 1);
         break;
     case 6:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
-        break;
     case 7:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
-        break;
     case 8:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
-        break;
     case 9:
-        id = *(s32*)(p + 0x234);
-        pos = p + 0xc;
-        if (*(s32*)(p + 4) < 8) {
-            void* res = (*(SobResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SOB ', lbl_8046ADF0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, lbl_8053FFD8, lbl_8053FFD8, 0);
-        }
-        fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0xc, *(s32*)(p + 0x234), 0, 1, -1, 1, 0, 0);
+        prm.b1c = 2;
+        prm.b2d = 1;
+        sobDraw(p, &prm, 1);
+        break;
+    case 10:
+        sobDraw(p, 0, 1);
+        break;
+    case 11:
+        sobDraw(p, 0, 1);
+        break;
+    case 12:
+        sobDraw(p, 0, 1);
+        break;
+    case 13:
+        sobDraw(p, 0, 1);
+        break;
+    case 5:
         break;
     }
 }
+#pragma opt_propagation reset
 extern "C" s32 fn_80237774(u32 idx);
 extern "C" s32 lbl_80529DEC[];
 extern "C" u16 fn_8022461C(void* pos, u32 room);
