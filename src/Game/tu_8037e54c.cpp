@@ -1296,7 +1296,8 @@ extern "C" u8 fn_8037F2FC(u32 id, s32 lines, u8 flag, const JUtility::TColor* __
         f32 scale = w / 20.0f;
         f32 len = lbl_8053AD78->f6c * scale;
         f32 total = len + (s32)JUTVideo::getManager()->getFbWidth();
-        ((J2DTextBox*)lbl_8053AD78->p4)->setFontSize(w, h);
+        J2DTextBox::TFontSize size(w, h);
+        ((J2DTextBox*)lbl_8053AD78->p4)->setFontSize(size);
         ((J2DTextBox*)lbl_8053AD78->p4)->setFontColor(*color, *color);
         lbl_8053AD78->w7c = lines;
         if (lbl_8053AD78->w7c == 0) {
