@@ -426,16 +426,17 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& out
             y0 = path->points[seg - 1].y;
         }
         u8 count = path->pad2ac[1];
-        x2 = path->points[seg + 1].x;
-        y2 = path->points[seg + 1].y;
-        x1 = path->points[seg].x;
-        y1 = path->points[seg].y;
+        const JGeometry::TVec2<f32>* pt = &path->points[seg];
+        x2 = pt[1].x;
+        y2 = pt[1].y;
+        x1 = pt[0].x;
+        y1 = pt[0].y;
         if (seg == count - 2) {
             x3 = x2;
             y3 = y2;
         } else {
-            x3 = path->points[seg + 2].x;
-            y3 = path->points[seg + 2].y;
+            x3 = pt[2].x;
+            y3 = pt[2].y;
         }
         t = 0.0625f * (f32)(u8)step;
         y = fn_801CD6D8(y0, y1, y2, y3, t);
@@ -462,10 +463,10 @@ extern "C" void fn_801E9224(char* p) {
     }
     u8 done = 0;
     f32 rem = fsobClampPositive(lbl_8053F60C);
-    while (rem > 0.0f) {
-        f32 ax, ay;
-        u8 step = (s32)*(f32*)(p + 0x3b4);
-        fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), step, ax, ay);
+    f32 zero = 0.0f;
+    while (rem > zero) {
+        JGeometry::TVec2<f32> a;
+        fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), a.x, a.y);
 
         u8 seg = *(u8*)(p + 0x3b0);
         u8 next = (u8)((s32)*(f32*)(p + 0x3b4) + 1);
@@ -478,20 +479,20 @@ extern "C" void fn_801E9224(char* p) {
             }
         }
 
-        f32 bx, by;
-        fsobCalcPoint((FsobPath*)p, seg, next, bx, by);
+        JGeometry::TVec2<f32> b;
+        fsobCalcPoint((FsobPath*)p, seg, next, b.x, b.y);
 
         JGeometry::TVec2<f32> d;
         JGeometry::TVec2<f32> ab;
-        d.x = bx - *(f32*)(p + 0xc);
-        d.y = by - *(f32*)(p + 0x10);
-        ab.x = bx - ax;
-        ab.y = by - ay;
+        d.x = b.x - *(f32*)(p + 0xc);
+        d.y = b.y - *(f32*)(p + 0x10);
+        ab.x = b.x - a.x;
+        ab.y = b.y - a.y;
         f32 len = d.length();
         if (rem >= len) {
-            *(f32*)(p + 0xc) = bx;
-            *(f32*)(p + 0x10) = by;
-            *(f32*)(p + 0x14) = 0.0f;
+            *(f32*)(p + 0xc) = b.x;
+            *(f32*)(p + 0x10) = b.y;
+            *(f32*)(p + 0x14) = zero;
             if (done) {
                 *(u32*)(p + 0x230) |= 0x4000;
                 *(u8*)(p + 0x3b0) = *(u8*)(p + 0x2ad) - 2;
