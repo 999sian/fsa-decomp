@@ -142,7 +142,11 @@ inline bool psw2Ready(Actor* p) {
         char* other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(member + 0x234));
         if (*(f32*)(other + 0x254) < 8.0f) return false;
     }
-    psw2ActivateGroup(p);
+    target = (char*)p;
+    for (j=0; j<3; j++, target+=4) {
+        char* other = (char*)fn_801F666C(fn_801F856C(), *(s32*)(target + 0x234));
+        *(u8*)(other + 0x250) = 1;
+    }
     return true;
 }
 
