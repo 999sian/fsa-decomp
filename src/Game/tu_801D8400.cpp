@@ -402,6 +402,15 @@ static inline s32 t84FindPlayer(char* p) {
     return found;
 }
 
+static inline bool t84PlayerNear(char* p) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (JGeometry::TUtilf::abs(fn_8023E724(i)->x - F(p, 0xc)) <= lbl_8053F1F4) break;
+        if (JGeometry::TUtilf::abs(fn_8023E724(i)->y - F(p, 0x10)) <= lbl_8053F1F4) break;
+    }
+    return i < 4;
+}
+
 static inline void t84SpawnIchl(char* p) {
     if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
         s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
@@ -422,17 +431,15 @@ static inline void t84SpawnIchl(char* p) {
 #pragma opt_common_subs on
 #pragma opt_lifetimes on
 extern "C" void fn_801D8B28(char* p) {
-    s32 count;
-    s32 n;
-    s32 i;
     switch(I(p,0x248)) {
     case 0:
         if(fn_801CD228((void*)I(p,4))) {
-            for(n=0;n<4;n++) {
-                if(JGeometry::TUtilf::abs(fn_8023E724(n)->x-F(p,0xc))<=lbl_8053F1F4) break;
-                if(JGeometry::TUtilf::abs(fn_8023E724(n)->y-F(p,0x10))<=lbl_8053F1F4) break;
+            s32 i;
+            for(i=0;i<4;i++) {
+                if(JGeometry::TUtilf::abs(fn_8023E724(i)->x-F(p,0xc))<=lbl_8053F1F4) break;
+                if(JGeometry::TUtilf::abs(fn_8023E724(i)->y-F(p,0x10))<=lbl_8053F1F4) break;
             }
-            if(n<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
+            if(i<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
         }
         break;
     case 1:
@@ -449,16 +456,7 @@ extern "C" void fn_801D8B28(char* p) {
             fn_801D9C58(p,4);
         } else if(I(p,0x24c)==6) {
             U(p,0x230)&=~0x4000;
-            if(!(U(p,0x230)&0x4000) && !(H(fn_801DAC6C(),0x84)&1)) {
-                s32 remaining=30-I(fn_801DAC6C(),0x80);
-                count=10;
-                if(remaining<10) count=remaining;
-                if(count>0) {
-                    JGeometry::TVec3<f32> pos(F(p,0xc),lbl_8053F1F8+F(p,0x10),F(p,0x14));
-                    for(i=0;i<count;i++) Actor_CreateByID(fn_801F856C(),0x4943484c,I(p,4),&pos,0,-1,-1);
-                    fn_801F0E34(p,0x40053,0);
-                }
-            }
+            t84SpawnIchl(p);
         }
         break;
     case 4:
@@ -477,16 +475,7 @@ extern "C" void fn_801D8B28(char* p) {
     case 7:
         if(U(p,0x2bc)&1) fn_801D9C58(p,4);
         else if(I(p,0x24c)==6) {
-            if(!(U(p,0x230)&0x4000) && !(H(fn_801DAC6C(),0x84)&1)) {
-                s32 remaining=30-I(fn_801DAC6C(),0x80);
-                n=10;
-                if(remaining<10) n=remaining;
-                if(n>0) {
-                    JGeometry::TVec3<f32> pos(F(p,0xc),lbl_8053F1F8+F(p,0x10),F(p,0x14));
-                    for(i=0;i<n;i++) Actor_CreateByID(fn_801F856C(),0x4943484c,I(p,4),&pos,0,-1,-1);
-                    fn_801F0E34(p,0x40053,0);
-                }
-            }
+            t84SpawnIchl(p);
         }
         break;
     case 8:
@@ -517,8 +506,7 @@ extern "C" void fn_801D8B28(char* p) {
         break;
     case 14:
         if(U(p,0x2bc)&1) {
-            i=t84FindPlayer(p);
-            if(i>=0) {
+            if(t84FindPlayer(p)>=0) {
                 if(B(p,0x33e)<2 || (B(p,0x33e)<3 && t84Random()<lbl_8053F210)) {fn_801D9C58(p,14);break;}
             }
             t84PickTarget(p);
