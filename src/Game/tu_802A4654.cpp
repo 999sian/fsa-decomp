@@ -240,6 +240,11 @@ extern "C" void* lbl_8053AF80;
 extern "C" u8 lbl_80529DEC[];
 static inline u8 goalPlayerNum() { return fn_80138A30(lbl_8053AAF8); }
 
+static inline void setGoalPos(Goal* goal, JGeometry::TVec3f& pos, s32 i) {
+    pos.x = goal->mPos.x + (f32)sGoalOffsX[goal->mType][i];
+    pos.y = goal->mPos.y + (f32)sGoalOffsY[goal->mType][i];
+}
+
 extern "C" void fn_802A4A4C(Goal* this_) {
     s32 i;
     int next;
