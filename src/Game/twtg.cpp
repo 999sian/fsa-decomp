@@ -1171,6 +1171,11 @@ static inline void twtgSortOrder(TwtgOrd* actor) {
     }
 }
 
+// Adds one to the saved counter, which stops at 99.
+static inline void twtgIncCount(u8* save) {
+    save[0x24f] = save[0x24f] < 99 ? save[0x24f] + 1 : 99;
+}
+
 // Adds n to the saved counter, which stops at 99.
 static inline void twtgAddCount(u8* save, s32 n) {
     for (s32 i = 0; i < n; i++) {
@@ -1200,18 +1205,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         switch (*(s32*)(p + 0x238)) {
         case 0:
             if (twtgAsk(p, 0x486)) {
-                s32 j;
-                s32 k;
-                for (k = fn_80138A30(lbl_8053AAF8) - 1; k > 0; k--) {
-                    for (j = 0; j < k; j++) {
-                        s32 nv = fn_80236228(actor->order[j + 1]);
-                        if (fn_80236228(actor->order[j]) < nv) {
-                            s32 t = actor->order[j];
-                            actor->order[j] = actor->order[j + 1];
-                            actor->order[j + 1] = t;
-                        }
-                    }
-                }
+                twtgSortOrder(actor);
             }
             break;
         case 1:
@@ -1238,7 +1232,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
             fn_80389254(*(s32*)(p + 0x254), sum);
             s32 q = sum / 999;
             if (q != 0) {
-                twtgAddCount(q);
+                twtgAddCount(lbl_80529DEC, q);
                 fn_8038911C(*(s32*)(p + 0x254));
                 twtgAsk(p, 0x493);
             } else {
