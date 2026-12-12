@@ -3160,12 +3160,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
         if (c == '\n') {
             line[len] = c;
             line[len + 1] = 0;
-            s32 pad = alignMessageMarkers(col, width, fa, fb);
-            if (pad > 0) {
-                snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
-                strcat(out, padbuf);
-            }
-            strcat(out, line);
+            finishMessageLine(out, line, col, width, fa, fb, padbuf);
             width = lbl_805430C8;
             len = 0;
             col++;
@@ -3194,7 +3189,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 if (p[4] == 0) {
                     s32 ch = player + '0';
                     line[len++] = ch;
-                    width += messageCharWidth(msgFont(), ch);
+                    width += messageCharWidth(ch);
                     width += fn_8037F580(p[5], player, line, &len, lbl_805430C4);
                 } else if (p[4] == 2) {
                     s32 divisor = 1000;
@@ -3205,7 +3200,7 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                         if (started || divisor == 1) {
                             s32 ch = val / divisor + '0';
                             line[len++] = ch;
-                            width += messageCharWidth(msgFont(), ch);
+                            width += messageCharWidth(ch);
                         }
                         val %= divisor;
                         divisor /= 10;
@@ -3226,16 +3221,11 @@ extern "C" s32 fn_803837A4(char* out, s32 idx, s32 player, s32 val, f32 fa, f32 
                 code |= charCode(str[pos++]);
                 len++;
             }
-            width += messageCharWidth(msgFont(), code);
+            width += messageCharWidth(code);
         }
     }
     line[len] = c;
-    s32 pad = alignMessageMarkers(col, width, fa, fb);
-    if (pad > 0) {
-        snprintf(padbuf, 0xf, "\x1b" "CR[%d]", pad);
-        strcat(out, padbuf);
-    }
-    strcat(out, line);
+    finishMessageLine(out, line, col, width, fa, fb, padbuf);
     return col;
 }
 struct T37Config {
