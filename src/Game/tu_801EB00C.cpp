@@ -286,12 +286,9 @@ struct EffectRing {
         f32 cy;
         f32 cz;
         f32 ry;
-        cx = src[0];
-        cy = src[1];
-        x = cx;
-        cz = src[2];
-        y = cy;
-        z = cz;
+        x = cx = src[0];
+        y = cy = src[1];
+        z = cz = src[2];
         stopping = 0;
         a = (u8)(s32)alpha;
         rx = lbl_8053F678;
