@@ -689,8 +689,8 @@ extern "C" void fn_803F2B5C(u8* p) {
 #pragma opt_propagation off
 extern "C" void fn_803F2B78(u8* p) {
     u8* base = (u8*)lbl_80478A60;
-    u8 v;
     const u64* b;
+    u8 v;
     const u64* tA;
     const u64* tB;
     const u64* tC;
