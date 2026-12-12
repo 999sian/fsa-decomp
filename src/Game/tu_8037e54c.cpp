@@ -2202,6 +2202,25 @@ extern "C" u8 fn_8022FB1C(s32 p, s32 a);
 extern "C" s32 fn_8022CAF8(s32 p);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
+// Closes every player's window in state 9; `self` is the player slot `p` resolves to.
+static inline void closeWindows(s32 self, s32 a, u8 b, u8 c, s32 p) {
+    for (s32 i = 0; i < 4; i++) {
+        if (isActive(i) == 9) {
+            if (c) {
+                if (i == self) {
+                    fn_8022FB1C(p, a);
+                } else if (fn_8022CAF8(i) == 4) {
+                    fn_8022FB1C(fn_8022EA0C(i), a);
+                } else {
+                    fn_8022FB1C(i, a);
+                }
+            }
+            if (b) fn_8023061C(i, 0);
+            *((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x24) = 0;
+        }
+    }
+}
+
 extern "C" void fn_803895EC(s32 unused, s32 p, s32 a, u8 b, u8 c) {
     s32 self;
     s32 orig = p;
