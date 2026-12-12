@@ -2948,8 +2948,6 @@ extern "C" void fn_802DCDF4(char* p) {
 }
 
 extern "C" u8 fn_802DCE5C(char* p, s32 value) {
-    int j;
-    int i;
     u32 ret = 0;
     if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8) == 0) {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
@@ -2984,19 +2982,7 @@ extern "C" u8 fn_802DCE5C(char* p, s32 value) {
         char* e = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + *(s32*)(p + 0x18) * 0x28;
         e += *(s32*)(p + 0x14) * 4;
         *(u32*)(e + 0x178) &= 0xFFFF0000;
-        for (i = 0; i < 16; i++) {
-            (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counters308[i] = 0;
-        }
-        for (i = 0, j = 0; i < 32; i++, j++) {
-            *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c) + j + 0x328) = 0xff;
-            (*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0c))->flags12F68[i] = 0;
-        }
-        for (i = 0; i < 8; i++) {
-            ((RoomArrays*)*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->counts6748[i] = 0;
-            for (j = 0; j < 64; j++) {
-                ((RoomArrays*)*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->values2948[i][j] = 0;
-            }
-        }
+        clearRoomHistory();
         if (((s32*)value)[0] > 0) {
             *(s32*)(p + 0x14) += 1;
             *(u8*)(p + 0xC8) = 1;
