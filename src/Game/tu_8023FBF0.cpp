@@ -3487,7 +3487,6 @@ void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 
                 pos += V3(p, 8);
                 pos.z = 0.0f;
                 JGeometry::TBox2<f32> box;
-                box.i.zero();
                 box.i.y = pos.y;
                 box.i.x = pos.x;
                 box.f.x = pos.x;
