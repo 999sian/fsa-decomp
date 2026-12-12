@@ -897,47 +897,6 @@ extern "C" u8 fn_8030381C(void* p) {
 }
 
 extern "C" s32 fn_80403284(const char*);
-static inline TextCall_80301CD0* tu80301_text() {
-    return *(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4);
-}
-static inline u8 tu80301_isConnected(s32 i) {
-    return fn_8030A308(lbl_8053AD30, fn_8030AAF4(i));
-}
-static inline s32 tu80301_textLength(const char* str) {
-    return (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure(tu80301_text()->convert('????', str));
-}
-static inline MsgEntry_80301CD0* tu80301_tailMessage(s32 i) {
-    return &((MsgEntry_80301CD0(*)[32])lbl_804FBC18)[i][lbl_80504A28[i]];
-}
-static inline void tu80301_fillMessage(MsgEntry_80301CD0* e, const char* str, s32 len, u32 color, u8 b, s32 id) {
-    e->f100 = (len + 3) / 4;
-    e->f114 = color;
-    e->f119 = 0;
-    e->f11a = b;
-    e->f110 = id;
-    e->f118 = 1;
-    e->f10c = 0;
-    strcpy(e->text, str);
-}
-static inline void tu80301_advanceTail(s32 i) {
-    lbl_80504A28[i]++;
-    if (lbl_80504A28[i] >= 0x20) {
-        lbl_80504A28[i] = 0;
-    }
-}
-static inline u8 tu80301_pushSplit(s32 i, const char* str, u32 color, u8 b, s32 id) {
-    if (str == NULL) {
-        return 0;
-    }
-    if (!tu80301_isConnected(i)) {
-        return 0;
-    }
-    MsgEntry_80301CD0* e = tu80301_tailMessage(i);
-    e->f104 = 0;
-    tu80301_fillMessage(e, str, tu80301_textLength(str), color, b, id);
-    tu80301_advanceTail(i);
-    return 1;
-}
 // Queues a message for player i; what fn_80304C10 does out of line.
 static inline u8 tu80301_pushText(s32 i, const char* str, u32 color, u8 b, s32 id) {
     if (str == NULL) {
