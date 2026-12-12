@@ -45,6 +45,34 @@ extern "C" void fn_80357E48(void)
 {
 }
 
+// The actor pool fn_801F856C() returns.
+struct LogActorPool {
+    u8 pad0[0x8];
+    Actor* mActors[0x400];
+    s32 mCount;
+};
+
+static inline LogActorPool* getActorPool() { return (LogActorPool*)fn_801F856C(); }
+
+static inline bool actorsOverlap(const Actor* a, const Actor* b)
+{
+    JGeometry::TBox2<f32> box;
+    JGeometry::TBox2<f32> other;
+    fn_801F31C4(a, (f32*)&box);
+    fn_801F31C4(b, (f32*)&other);
+    JGeometry::TBox2<f32> overlap(box);
+    return overlap.intersect(other);
+}
+
+static inline Actor* getLog(s32 i)
+{
+    Actor* actor = getActorPool()->mActors[i];
+    if (actor != NULL && actor->field_1A0 == 'MRTA') {
+        return actor;
+    }
+    return NULL;
+}
+
 extern "C" void fn_80357E4C(Actor* self)
 {
     s32 hit = -1;
