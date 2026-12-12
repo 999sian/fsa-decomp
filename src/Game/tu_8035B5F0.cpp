@@ -21,6 +21,7 @@ static FsaStateEntry lbl_804AD400[] = {
     {&ENPC::state0}, {&ENPC::state1}, {&ENPC::state2}, {&ENPC::state3},
     {&ENPC::state4}, {&ENPC::state5}, {&ENPC::state6}, {&ENPC::state7},
 };
+#include "JSystem/JAudio/JASFakeMatchFSA.h"
 extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
 extern "C" void* lbl_8053AB10;
 
