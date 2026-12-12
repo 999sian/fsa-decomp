@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Box.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/ItemBase.h"
 static inline void projectGateBox(JGeometry::TBox2f* box, u8* actor) {
     JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(actor + 0xc);
     *box = *(JGeometry::TBox2f*)(actor + 0x60);
