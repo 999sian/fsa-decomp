@@ -729,7 +729,7 @@ static const u16 lbl_804719C0[12] = {0x356, 0x356, 0x353, 0x353, 0x350, 0x350, 0
 // Worth of each rupee kind.
 extern const u32 lbl_804719D8[12] = {1, 5, 20, 50, 100, 150, 200, 300, 1000, 1500, 2000, 3000};
 // Messages of the kinds from 4 on.
-extern "C" const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x1b9, 0x1ba};
+static const s32 lbl_80471A08[8] = {0x194, 0x193, 0x192, 0x191, 0x1b7, 0x1b8, 0x1b9, 0x1ba};
 extern const f32 lbl_80541DC4;
 extern const f32 lbl_80541DC8;
 extern const f32 lbl_80541DCC;
