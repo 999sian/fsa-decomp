@@ -277,14 +277,10 @@ static inline u8 HitsRect(char* self, void* pos) {
 }
 
 
-// The collision rect list in use (two, 0x784 bytes each).
-static inline char* CurrentRects() {
+// Whether pos hits a rect of the list in use (two lists, 0x784 bytes each) other than h's own.
+static inline u8 HitsRoomRect(s32 room, void* pos, void* h) {
     char* base = (char*)fn_8020D58C();
-    return base + 4 + *(u8*)(base + 1) * 0x784;
-}
-
-static inline u8 HitsCurrentRects(char* self, void* pos) {
-    return fn_8020D6AC(CurrentRects(), *(s32*)(self + 4), pos, *(void**)(self + 0x198), 0);
+    return fn_8020D6AC(base + 4 + *(u8*)(base + 1) * 0x784, room, pos, h, 0);
 }
 
 static inline u8 HouseLeadingHitsRect(char* self, void* pos) {
