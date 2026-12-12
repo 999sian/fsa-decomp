@@ -1076,5 +1076,4 @@ extern "C" void fn_801788B4(char* this_) {
         break;
     }
 }
-#pragma opt_common_subs on
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
