@@ -1114,9 +1114,9 @@ static inline bool carriedPositionSettled(char* p) {
     inZ = false;
     inY = inZ;
     inX = inZ;
-    f32 eps;
     f32 neg;
     f32 d;
+    f32 eps;
     f32 machineEps = *(f32*)__float_epsilon;
     eps = lbl_8054017C * machineEps;
     neg = -eps;
@@ -1168,10 +1168,11 @@ extern "C" void fn_8026152C(char* p, u8 flag) {
         U8(p, 0x3f9) = (lbl_8046B790 + S32(p, 0x3dc) * 8)[U8(p, 0x3f8) / 3];
     }
     JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)((char*)lbl_8046B7B0 + U8(p, 0x3f9) * 0x14);
-    f32 x = pos->x;
-    f32 y = pos->y;
+    f32* src = &pos->x;
+    f32 x = *src++;
+    f32 y = *src++;
     F32(p,0x2f4) = x;
-    f32 z = pos->z;
+    f32 z = *src;
     F32(p,0x2f8) = y;
     F32(p,0x2fc) = z;
     VEC(p, 0x2f4).add(VEC(p, 0x8));
