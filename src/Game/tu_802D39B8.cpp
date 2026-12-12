@@ -95,18 +95,17 @@ inline RoomArrays* roomArrays() {
 }
 // Clears what the rooms remember about the one being left.
 static inline void clearRoomHistory() {
-    int i;
-    int j;
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
         roomArrays()->counters308[i] = 0;
     }
-    for (i = 0, j = 0; i < 32; i++, j++) {
-        *((u8*)roomArrays() + j + 0x328) = 0xff;
-        roomArrays()->flags12F68[i] = 0;
+    int n = 0;
+    for (int i = 0; i < 32; i++, n++) {
+        roomArrays()->values328[i] = 0xff;
+        roomArrays()->flags12F68[n] = 0;
     }
-    for (i = 0; i < 8; i++) {
+    for (int i = 0; i < 8; i++) {
         roomArrays()->counts6748[i] = 0;
-        for (j = 0; j < 64; j++) {
+        for (int j = 0; j < 64; j++) {
             roomArrays()->values2948[i][j] = 0;
         }
     }
