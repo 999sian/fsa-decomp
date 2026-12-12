@@ -551,7 +551,6 @@ extern "C" void fn_8020A384(u8* this_) {
     }
 }
 
-#pragma opt_propagation on
 extern "C" void fn_8020AA78(u8* this_, s32 state) {
     if (*(u32*)(this_ + 0x230) & 0x2000) {
         switch (state) {
