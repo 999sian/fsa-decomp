@@ -178,11 +178,13 @@ static inline void faceRandomSide(char* this_) {
 // Turns sideways towards a neighbouring rail slot, or to a random side when that slot
 // is in another room.
 static inline void turnToNeighbourSlot(char* this_) {
-    u8 next;
     u8 prev;
+    u8 next;
+    s32 room;
     getSlotNeighbours(this_, &prev, &next);
     if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
-        if (isRailSlotInRoom(this_, prev)) {
+        room = *(s32*)(this_ + 0x4);
+        if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), prev)) {
             if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), prev).x) {
                 *(s16*)(this_ + 0x33c) = 0x4000;
             } else {
