@@ -104,8 +104,12 @@ extern "C" void fn_8036CE58(Actor* this_) {
 }
 
 
+struct Psw2Group {
+    u8 pad[0x234];
+    s32 ids[3]; // 0x234
+};
 struct Psw2 : Actor {
-    char* getMember(int i) { return (char*)fn_801F666C(fn_801F856C(), ((s32*)((char*)this + 0x234))[i]); }
+    char* getMember(int i) { return (char*)fn_801F666C(fn_801F856C(), ((Psw2Group*)this)->ids[i]); }
     bool isGroupReady() {
         if ((field_90 >> 4) & 3) return false;
         for (int i = 0; i < 3; i++) {
