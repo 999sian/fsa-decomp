@@ -118,7 +118,7 @@ extern f32 lbl_80542CC0;
 extern "C" void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
 extern "C" void fn_802F745C(void* mgr, f32* pos, void* tgt, EffArgs* args);
 
-extern char lbl_80474C38[];
+extern const char lbl_80474C38[];
 struct Tbl80474C38 {
     u8 pad0[0x54];
     s32 resetCount[3];
