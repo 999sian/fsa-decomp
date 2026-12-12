@@ -277,6 +277,11 @@ static inline u8 HitsRect(char* self, void* pos) {
 }
 
 
+// The room the object at self is in
+static inline s32 RoomOf(char* self) {
+    return *(s32*)(self + 4);
+}
+
 // What fn_8020D58C returns: two collision rect lists and which one is in use.
 struct RectLists {
     u8 unk0;
