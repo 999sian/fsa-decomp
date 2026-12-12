@@ -54,8 +54,13 @@ struct J3DTexNoAnm {
 	{
 	}
 
+#ifdef J3D_TEXNOANM_OUT_OF_LINE_CALC
+	// the vtable and calc live in J3DMaterialAnm.cpp
+	virtual void calc(u16* data) const; // _08
+#else
 	// incredible useless u16 cast needed for match
 	virtual void calc(u16* data) const { getAnmTexPattern()->getTexNo(*(u16*)&mIndex, data); } // _08 (weak)
+#endif
 
 	void operator=(J3DTexNoAnm const& other)
 	{
