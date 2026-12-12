@@ -101,6 +101,9 @@ static inline f32 gnmaRand01() {
     out.bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
     return out.value - lbl_8053E754;
 }
+static inline f32 gnmaRandF(f32 max) {
+    return max * gnmaRand01();
+}
 static inline f32 gnmaSinShort(s16 angle) {
     return *(f32*)(sincosTable___5JMath + (((u16)angle >> 5) << 3));
 }
