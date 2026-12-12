@@ -75,40 +75,37 @@ struct EmitterTrio {
 };
 
 #pragma optimization_level 4
-extern "C" int fn_8021F4B0(char* self) {
+extern "C" int fn_8021F4B0(EmitterTrio* self) {
     int result = 0;
-    *(int*)(self + 4) += 1;
-    if (*(int*)(self + 4) < 0) *(int*)(self + 4) = 0;
-    switch (*(int*)self) {
+    self->mTimer++;
+    if (self->mTimer < 0) self->mTimer = 0;
+    switch (self->mState) {
     case 1:
-        if (*(int*)(self + 4) >= 240) {
-            *(int*)(self + 4) = 0;
-            *(int*)self = 2;
+        if (self->mTimer >= 240) {
+            self->changeState(2);
         } else {
-            float frames = 240 - *(int*)(self + 4);
-            approachTimed((float*)(self + 8), *(float*)(self + 0x14), frames);
-            approachTimed((float*)(self + 0xc), *(float*)(self + 0x18), frames);
-            approachTimed((float*)(self + 0x10), *(float*)(self + 0x1c), frames);
-            updateEmitters(self);
+            float frames = 240 - self->mTimer;
+            approachTimed(&self->mPos.x, self->mTarget1.x, frames);
+            approachTimed(&self->mPos.y, self->mTarget1.y, frames);
+            approachTimed(&self->mPos.z, self->mTarget1.z, frames);
+            self->setPositions();
         }
         break;
     case 2:
-        if (*(int*)(self + 4) >= 60) {
-            *(int*)(self + 4) = 0;
-            *(int*)self = 3;
+        if (self->mTimer >= 60) {
+            self->changeState(3);
         }
         break;
     case 3:
-        if (*(int*)(self + 4) >= 120) {
-            *(int*)(self + 4) = 0;
+        if (self->mTimer >= 120) {
+            self->changeState(4);
             result = 1;
-            *(int*)self = 4;
         } else {
-            float frames = 120 - *(int*)(self + 4);
-            approachTimed((float*)(self + 8), *(float*)(self + 0x20), frames);
-            approachTimed((float*)(self + 0xc), *(float*)(self + 0x24), frames);
-            approachTimed((float*)(self + 0x10), *(float*)(self + 0x28), frames);
-            updateEmitters(self);
+            float frames = 120 - self->mTimer;
+            approachTimed(&self->mPos.x, self->mTarget2.x, frames);
+            approachTimed(&self->mPos.y, self->mTarget2.y, frames);
+            approachTimed(&self->mPos.z, self->mTarget2.z, frames);
+            self->setPositions();
         }
         break;
     case 4:
@@ -116,30 +113,14 @@ extern "C" int fn_8021F4B0(char* self) {
         break;
     case 5:
         result = 1;
-        if (*(int*)(self + 4) >= 60) {
-            register int i = 0;
-            void** p = (void**)self;
-            int null = i;
-            do {
-                if (p[13]) {
-                    void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, p[13]);
-                    p[13] = (void*)null;
-                }
-                i++;
-                p++;
-            } while (i < 3);
-            *(int*)(self + 4) = 0;
-            *(int*)self = 0;
+        if (self->mTimer >= 60) {
+            self->clear();
         } else {
-            float frames = 60 - *(int*)(self + 4);
-            approachTimed((float*)(self + 0x10), *(float*)(self + 0x2c), frames);
-            approachTimed((float*)(self + 0x30), lbl_8053FDDC, frames);
-            updateEmitters(self);
-            float scale = *(float*)(self + 0x30);
-            for (int k = 0; k < 3; k++) {
-                setEmitterScale(((void**)self)[13 + k], scale);
-            }
+            float frames = 60 - self->mTimer;
+            approachTimed(&self->mPos.z, self->mTargetZ, frames);
+            approachTimed(&self->mScale, lbl_8053FDDC, frames);
+            self->setPositions();
+            self->setScales(self->mScale);
         }
         break;
     }
