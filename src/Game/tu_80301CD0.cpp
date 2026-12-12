@@ -474,12 +474,6 @@ extern "C" void fn_803020C8(s32 a, s32 b, s32 c, u8 d) {
 }
 
 extern "C" void fn_80302F9C(u8*, u8, u8, f32);
-
-// Draws one sprite of a player's lists, turned by the player's angle.
-static inline void tu80301_drawSlot(Slot_80301CD0* sprite, s32 player, u8 a2, u8 a3) {
-    f32* angles = lbl_80506D78;
-    fn_80302F9C((u8*)sprite, a2, a3, angles[player]);
-}
 #pragma opt_common_subs on
 #pragma opt_propagation off
 extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
