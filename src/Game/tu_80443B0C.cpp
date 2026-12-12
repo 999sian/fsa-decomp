@@ -470,7 +470,7 @@ extern "C" void __register_global_object(void*, void*, void*);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-extern "C" void fn_80445338(void) {
+extern "C" void __sinit_tu_80443B0C_cpp(void) {
     u8* __restrict p = lbl_804B1B00;
     u8* base = lbl_8052CD00;
     FsaBlock48* dst = (FsaBlock48*)(p + 0x30);
