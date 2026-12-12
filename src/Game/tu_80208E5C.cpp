@@ -323,7 +323,6 @@ extern "C" void* fn_802095C4(char* this_) {
     return this_;
 }
 
-extern f32 sincosTable___5JMath[];
 // The path at +0x34c: straight to the edge of a circle, half a turn, back, half a turn, out.
 struct GroupPath {
     s32 mState;
