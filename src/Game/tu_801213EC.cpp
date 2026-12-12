@@ -253,6 +253,41 @@ extern "C" void fn_80121424() {}
 extern "C" s32 fn_80121428() { return 1; }
 extern "C" s32 fn_80121430() { return 0; }
 
+extern "C" s32 fn_801F7A08(void*, u32);
+extern "C" void fn_801F31C4(void*, f32*);
+extern const f32 lbl_8053C9CC;
+extern "C" u8 fn_80121438(u8* self, GameLowVec* vel) {
+    vel->z = 0.0f;
+    vel->y = 0.0f;
+    vel->x = 0.0f;
+    s32 id = fn_801F7A08(fn_801F856C(), 'CIRC');
+    if (id < 0) return 0;
+    u8* other = fn_801F666C(fn_801F856C(), id);
+    if (other == 0) return 0;
+    if (*(other + 0x11c) == 0) return 0;
+    if (*(s32*)(self + 4) != *(s32*)(other + 4)) return 0;
+    JGeometry::TBox2<f32> box;
+    JGeometry::TBox2<f32> otherBox;
+    fn_801F31C4(self, (f32*)&box);
+    fn_801F31C4(other, (f32*)&otherBox);
+    otherBox.i.add(JGeometry::TVec2<f32>(-16.0f, -16.0f));
+    otherBox.f.add(JGeometry::TVec2<f32>(16.0f, 16.0f));
+    JGeometry::TBox2<f32> overlap(box);
+    if (overlap.intersect(otherBox)) {
+        GameLowVec pos;
+        pos = *(GameLowVec*)(other + 0xc);
+        f32 dx = *(f32*)(self + 0xc) - pos.x;
+        f32 dy = *(f32*)(self + 0x10) - pos.y;
+        vel->x = dx;
+        vel->y = dy;
+        vel->z = 0.0f;
+        vel->normalize();
+        vel->scale(lbl_8053C9CC);
+        return 1;
+    }
+    return 0;
+}
+
 extern "C" s32 fn_801216D0(void*, s32 player) {
   if (!fn_8023E98C(player)) {
     return -1;
@@ -405,7 +440,7 @@ extern "C" void fn_80121ABC(u8* self) {
 }
 
 s32 fn_800FDEA0(void*, JGeometry::TVec2<f32>*, GameLowVec*, s32*, s16*, s32);
-extern "C" s32 fn_80121BB8(u8* self, f32* pt) {
+extern "C" s32 fn_80121BB8(u8* self, const f32* pt, f32 speed) {
     if (*(s32*)(self + 0x35c) <= 0) {
         return 1;
     }
@@ -415,8 +450,8 @@ extern "C" s32 fn_80121BB8(u8* self, f32* pt) {
     GameLowVec pos(*(GameLowVec*)(self + 0xC));
     pos.x += pt[0];
     pos.y += pt[1];
-    JGeometry::TVec2<f32> p2 = *(JGeometry::TVec2<f32>*)&pos;
-    s32 r31 = fn_800FDEA0(self + 0x268, (f32*)&p2, &vel, &player, &angle, 0x200);
+    GameLowVec p3(pos);
+    s32 r31 = fn_800FDEA0(self + 0x268, (JGeometry::TVec2<f32>*)&p3, &vel, &player, &angle, 0x200);
     *(f32*)(self + 0x3C) = vel.x;
     *(f32*)(self + 0x40) = vel.y;
     *(f32*)(self + 0x44) = vel.z;
@@ -931,20 +966,12 @@ extern "C" void fn_80122D38(u8* self, f32* x, f32* y, s32* player) {
 
 extern "C" void fn_80122E34(u8* self, f32* x, f32* y, s32* player) {
     f32 offset = lbl_8053C9B4;
-    f32 t;
-    f32 n;
-    union {
-        f64 d;
-        u32 w[2];
-    } u;
-
     if (((CompanionCalls*)self)->v47()) {
         offset = lbl_8053C9BC;
     }
-    u.w[1] = (fn_8022E970(*player) - 1) ^ 0x80000000;
-    u.w[0] = 0x43300000;
-    n = u.d - lbl_8053C9D0;
-    t = lbl_8053C9C4 * n - lbl_8053C9C4;
+    s32 n = fn_8022E970(*player) - 1;
+    f32 half = lbl_8053C9C4;
+    f32 t = half * n - half;
     switch (fn_80230CFC(*player)) {
     case 0:
         *x = lbl_8053C9B8;
