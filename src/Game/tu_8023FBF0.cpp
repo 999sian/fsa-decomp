@@ -4665,8 +4665,7 @@ inline s32 getModeOwn(char* p) {
     return getModeLO(p, me);
 }
 int fn_80250ACC(char* p) {
-    s32 me;
-    if (getModeLO(p, me) == 4) {
+    if (getModeOwn(p) == 4) {
         s32 v = linkIdx(p);
         if (v != linkRank2(p)) {
             return 0;
