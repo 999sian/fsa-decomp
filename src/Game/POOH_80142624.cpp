@@ -295,6 +295,14 @@ extern "C" void fn_8014292C(Actor* p) {
 #pragma opt_lifetimes reset
 
 
+static inline void poohUpdateAnim(Actor* p) {
+    s32 idx = 0;
+    if (POOH_F32(p, 0x3c) < lbl_8053CF34) {
+        idx = 1;
+    }
+    POOH_S32(p, 0x25c) = lbl_8049F2B8[idx * 8 + POOH_S32(p, 0x258)];
+}
+
 #pragma opt_lifetimes on
 extern "C" void fn_80143330(Actor* this_) {
     u8* p = (u8*)this_;
@@ -395,7 +403,7 @@ extern "C" void fn_80143330(Actor* this_) {
 
     s32 idx = 0;
     if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
-        idx = 1;
+        idx++;
     }
     *(s32*)(p + 0x25c) = lbl_8049F2B8[idx * 8 + *(s32*)(p + 0x258)];
 }
