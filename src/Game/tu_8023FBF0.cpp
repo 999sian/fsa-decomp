@@ -98,6 +98,12 @@ struct PlayerTrail {
     u8 onGround[0x31];
 };
 
+// The scene manager's per-room flags.
+struct SceneRooms {
+    u8 pad0[0x131df];
+    u8 flags[4];
+};
+
 extern "C" bool fn_80251BFC(char*, s32);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void*, s32);
@@ -3482,8 +3488,11 @@ void fn_8024CD20(char* p, const JGeometry::TBox2<f32>* area, s32 a2, s32 a3, u8 
                 pos += V3(p, 8);
                 pos.z = 0.0f;
                 JGeometry::TBox2<f32> box;
-                box.i.set(pos.x, pos.y);
-                box.f = box.i;
+                box.i.zero();
+                box.i.y = pos.y;
+                box.i.x = pos.x;
+                box.f.x = pos.x;
+                box.f.y = pos.y;
                 if (box.intersect(*area)) {
                     S32(p, 0xd3c) = a3;
                     U8(p, 0xd4e) = a4;
