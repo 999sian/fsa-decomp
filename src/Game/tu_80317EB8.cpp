@@ -99,9 +99,10 @@ static inline void setSnpcState(s32 idx, s32 state) {
             if (k == 6) goto activate;
             if (k == 7) goto activate;
             if (k == 0) goto activate;
-            if (k != 8) return;
+            if (k != 8) goto after;
         activate:
             *(s32*)(p + 0x264) = state;
+        after:;
         }
     }
 }
