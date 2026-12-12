@@ -182,7 +182,7 @@ public:
                 fe4[0] = 0;
             }
             setText('Tsn01', (char*)fe4);
-            setText('Tsn02', (char*)&fe4);
+            setText('Tsn02', (char*)this + 0xe4);
 
             f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.x;
             f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(lbl_8048D198[selected]))->i.y;
