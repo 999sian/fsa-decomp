@@ -88,6 +88,49 @@ struct MenuEmitters8044 {
     JPABaseEmitter* e[3];
 };
 
+extern "C" void fn_8044C7F0(u8* self);
+
+// fn_8044C7F0's body, also inlined at the top of the destructor fn_8045270C
+static inline void MenuClearEmitters8044(u8* self) {
+    struct Emitters {
+        u8 pad[0x6c];
+        JPABaseEmitter* a[7];
+        JPABaseEmitter* b[7];
+        JPABaseEmitter* c[3];
+        JPABaseEmitter* d[4];
+        JPABaseEmitter* e[3];
+    };
+    Emitters* t = (Emitters*)self;
+    for (int i = 0; i < 7; i++) {
+        if (t->a[i] != NULL) {
+            t->a[i]->becomeInvalidEmitter();
+            t->a[i] = NULL;
+        }
+        if (t->b[i] != NULL) {
+            t->b[i]->becomeInvalidEmitter();
+            t->b[i] = NULL;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        if (t->d[i] != NULL) {
+            t->d[i]->becomeInvalidEmitter();
+            t->d[i] = NULL;
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (t->c[i] != NULL) {
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            mgr->forceDeleteEmitter(t->c[i]);
+            t->c[i] = NULL;
+        }
+        if (t->e[i] != NULL) {
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            mgr->forceDeleteEmitter(t->e[i]);
+            t->e[i] = NULL;
+        }
+    }
+}
+
 extern "C" void fn_8044C7F0(u8* self) {
     struct Emitters {
         u8 pad[0x6c];
@@ -1591,39 +1634,34 @@ extern "C" void* fn_8045270C(u8* self, s16 deleting) {
     if (self != NULL) {
         *(void***)(self) = lbl_804B1D58;
         fn_80459274(lbl_8053AF80);
-    for (int i = 0; i < 7; i++) {
-        if (((MenuEmitters8044*)self)->a[i] != NULL) {
-            ((MenuEmitters8044*)self)->a[i]->becomeInvalidEmitter();
-            ((MenuEmitters8044*)self)->a[i] = NULL;
+        for (int i = 0; i < 7; i++) {
+            if (*(JPABaseEmitter**)(self + 0x6c + i * 4) != NULL) {
+                (*(JPABaseEmitter**)(self + 0x6c + i * 4))->becomeInvalidEmitter();
+                *(JPABaseEmitter**)(self + 0x6c + i * 4) = NULL;
+            }
+            if (*(JPABaseEmitter**)(self + 0x88 + i * 4) != NULL) {
+                (*(JPABaseEmitter**)(self + 0x88 + i * 4))->becomeInvalidEmitter();
+                *(JPABaseEmitter**)(self + 0x88 + i * 4) = NULL;
+            }
         }
-        if (((MenuEmitters8044*)self)->b[i] != NULL) {
-            ((MenuEmitters8044*)self)->b[i]->becomeInvalidEmitter();
-            ((MenuEmitters8044*)self)->b[i] = NULL;
+        for (int i = 0; i < 4; i++) {
+            if (*(JPABaseEmitter**)(self + 0xb0 + i * 4) != NULL) {
+                (*(JPABaseEmitter**)(self + 0xb0 + i * 4))->becomeInvalidEmitter();
+                *(JPABaseEmitter**)(self + 0xb0 + i * 4) = NULL;
+            }
         }
-    }
-    for (int j = 0; j < 2; j++) {
-        JPABaseEmitter** __restrict d = ((MenuEmitters8044*)self)->d[j];
-        if (d[0] != NULL) {
-            d[0]->becomeInvalidEmitter();
-            d[0] = NULL;
+        for (int i = 0; i < 3; i++) {
+            if (*(JPABaseEmitter**)(self + 0xa4 + i * 4) != NULL) {
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xa4 + i * 4));
+                *(JPABaseEmitter**)(self + 0xa4 + i * 4) = NULL;
+            }
+            if (*(JPABaseEmitter**)(self + 0xc0 + i * 4) != NULL) {
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xc0 + i * 4));
+                *(JPABaseEmitter**)(self + 0xc0 + i * 4) = NULL;
+            }
         }
-        if (d[1] != NULL) {
-            d[1]->becomeInvalidEmitter();
-            d[1] = NULL;
-        }
-    }
-    for (int k = 0; k < 3; k++) {
-        if (((MenuEmitters8044*)self)->c[k] != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->c[k]);
-            ((MenuEmitters8044*)self)->c[k] = NULL;
-        }
-        if (((MenuEmitters8044*)self)->e[k] != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
-            mgr->forceDeleteEmitter(((MenuEmitters8044*)self)->e[k]);
-            ((MenuEmitters8044*)self)->e[k] = NULL;
-        }
-    }
         if (*(Deletable**)(self + 0x4) != NULL) {
             (*(Deletable**)(self + 0x4))->del(1);
         }
