@@ -216,16 +216,31 @@ static inline s32 bogfListPlayers(u8* this_, s32* out) {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
         if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
-            *out++ = i;
-            count++;
+            out[count++] = i;
         }
     }
     return count;
 }
-static inline s32 bogfPickPlayer(u8* this_) {
+static inline s32 bogfPickPlayerB(u8* this_) {
     s32 out[4];
     s32 pick = -1;
     s32 count = bogfListPlayers(this_, out);
+    if (count > 0) {
+        pick = out[fn_801CD664(count)];
+    }
+    return pick;
+}
+static inline s32 bogfPickPlayer(u8* this_) {
+    s32 out[4];
+    s32* list = out;
+    s32 pick = -1;
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
+            list[count] = i;
+            count++;
+        }
+    }
     if (count > 0) {
         pick = out[fn_801CD664(count)];
     }
