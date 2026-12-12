@@ -433,9 +433,7 @@ extern "C" void fn_802EB90C(char* this_) {
             pos.z = v.z;
             if ((u8)fn_8022F514(i) == 1) {
                 if (i == *(s32*)(p + 0x244)) {
-                    u32 param;
-                    param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
-                    *(s32*)(out + 0x24c) = tkraCreateItem(i, &pos, param);
+                    *(s32*)(out + 0x24c) = tkraSpawnItem(p, i, bits, &pos);
                 }
             } else if (i == *(s32*)(p + 0x244)) {
                 s32 room;
