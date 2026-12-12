@@ -48,9 +48,15 @@ static inline void rotationEuler80359E18(f32 m[3][4], s16 rx, s16 ry, s16 rz, co
     f32 sxcz = sx * cz;
     f32 cycz = cy * cz;
     f32 cysz = cy * sz;
-    setRotation80359E18(m, scale * cycz, scale * cysz, scale * -sy,
-        scale * (sxsy * cz - cxsz), scale * (sxsy * sz + cxcz), scale * (sx * cy),
-        scale * (cxcz * sy + sx * sz), scale * (cxsz * sy - sxcz), scale * (cx * cy));
+    m[0][0] = scale * cycz;
+    m[1][0] = scale * cysz;
+    m[2][0] = scale * -sy;
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
+    m[2][1] = scale * (sx * cy);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sxcz);
+    m[2][2] = scale * (cx * cy);
 }
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
