@@ -571,10 +571,8 @@ void fn_80251D50(char* p) {
     }
     if ((t->pos[0] - V3(p, 8)).length() >= lbl_80540030 || airborne) {
         if (U8(p, 0xce8) == 0 && U8(p, 0x454) == 0 && S32(p, 0x11f4) == 0 &&
-            U8(p, 0x435) == 0 && U8(p, 0x1216) == 0) {
-            shiftPlayerTrail(t);
-            t->pos[0] = V3(p, 8);
-            t->onGround[0] = U8(PTR(p, 0xbf0), 0xb4);
+            U8(p, 0x435) == 0) {
+            pushTrail(t);
         }
     }
     V3(p, 0x20) = V3(p, 0x14);
