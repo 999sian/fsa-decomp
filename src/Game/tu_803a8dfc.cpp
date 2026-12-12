@@ -3219,12 +3219,12 @@ extern "C" void fn_803B35F8(void* this_, u32 kind) {
 }
 
 extern "C" void fn_803B38E8(void* this_) {
-    u8* p = (u8*)this_;
+    Menu_Intro* m = (Menu_Intro*)this_;
+    u8* p = (u8*)m;
     f32 f31;
     u8* src;
     u8* dst;
     int i;
-    Menu_Intro* m;
 
     *(void**)(p + 0x30) = ((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x00005072616e3132ULL);
     *(void**)(p + 0x34) = ((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x00005072616e3232ULL);
