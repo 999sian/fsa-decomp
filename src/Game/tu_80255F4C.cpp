@@ -199,14 +199,8 @@ extern "C" void fn_8022E088(s32 idx, s32 i, Vec* out);
 extern "C" void fn_8022DF48(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
 // Whether the CI4 texture, centered on the origin, is opaque at a point.
-static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y, bool centered = true) {
+static inline u8 textureHit(const ResTIMG* image, s32 x, s32 y) {
     u8 hit = 0;
-    if (centered) {
-        u32 halfY = (u32)*(volatile u16*)&image->mSizeY >> 1;
-        u32 halfX = (u32)*(volatile u16*)&image->mSizeX >> 1;
-        x += halfX;
-        y += halfY;
-    }
     if (x >= 0 && x < image->mSizeX && y >= 0 && y < image->mSizeY) {
         switch (image->mTextureFormat) {
         case 8:
