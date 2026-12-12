@@ -2969,6 +2969,12 @@ extern "C" void fn_802FF568(u8* this_) {
     }
 }
 
+static inline void SetRect802F(s32* rect, s32 x, s32 y, s32 w, s32 h) {
+    rect[0] = x;
+    rect[1] = y;
+    rect[2] = w;
+    rect[3] = h;
+}
 extern "C" f32 lbl_80541528;
 extern "C" f32 lbl_8054152C;
 extern "C" f32 lbl_80541530;
@@ -2978,13 +2984,15 @@ extern "C" f32 lbl_80541610;
 extern "C" f32 lbl_80541614;
 extern "C" void fn_802FF798(void* mgr) {
     s32 y;
-    u8* rect;
-    u8* p;
-    u8* view;
+    s32 x;
     s32 v;
+    s32 layer;
+    s32 bank;
+    s32 pal;
     s32 i;
     s32 j;
     s32 n;
+    u8* p;
     u8* this_ = (u8*)mgr;
 
     for (i = 0; i < 4; i++) {
@@ -3026,33 +3034,19 @@ extern "C" void fn_802FF798(void* mgr) {
     *(s32*)(this_ + 0xd320) = 0;
     *(s32*)(this_ + 0xe424) = 0;
     fn_802FDDD4(this_);
-    p = this_;
-    rect = this_;
     for (v = 0; v < 4; v++) {
-        s32 x;
-        view = this_ + v;
-        view[0x12c] = 0;
-        *(s32*)(p + 0x138) = 0;
-        view[0x148] = 0;
-        view[0x14c] = 0;
-        view[0x210] = 0;
-        if (v & 2) {
-            y = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90;
-        } else {
-            y = 0x48;
-        }
-        if (v & 1) {
-            x = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60;
-        } else {
-            x = 0x18;
-        }
-        *(s32*)(rect + 0x1d0) = x;
-        *(s32*)(rect + 0x1d4) = y;
-        *(s32*)(rect + 0x1d8) = 0x48;
-        *(s32*)(rect + 0x1dc) = 0x48;
-        view[0x217] = 0;
-        p += 4;
-        rect += 0x10;
+        this_[0x12c + v] = 0;
+        *(s32*)(this_ + v * 4 + 0x138) = 0;
+        this_[0x148 + v] = 0;
+        this_[0x14c + v] = 0;
+        this_[0x210 + v] = 0;
+        y = (v & 2) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - 0x90 : 0x48;
+        x = (v & 1) ? *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4) - 0x60 : 0x18;
+        *(s32*)(this_ + v * 0x10 + 0x1d0) = x;
+        *(s32*)(this_ + v * 0x10 + 0x1d4) = y;
+        *(s32*)(this_ + v * 0x10 + 0x1d8) = 0x48;
+        *(s32*)(this_ + v * 0x10 + 0x1dc) = 0x48;
+        this_[0x217 + v] = 0;
     }
     this_[0x216] = 0;
     this_[0x214] = 0;
@@ -3068,14 +3062,14 @@ extern "C" void fn_802FF798(void* mgr) {
     *(s32*)(this_ + 0x2390) = 0;
     *(s32*)(this_ + 0x2394) = 0;
     this_[0xe461] = 1;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 4; j++) {
-            for (n = 0; n < 0x10; n++) {
-                GXInitTlutObj((GXTlutObj*)(this_ + 0x25c + i * 0x300 + j * 0xc0 + n * 0xc),
-                              *(u8**)(this_ + 0xc8 + (i * 4 + j) * 4) + n * 0x20, (GXTlutFmt)2, 0x10);
-                GXInitTexObjCI((GXTexObj*)(this_ + 0xb5c + i * 0x800 + j * 0x200 + n * 0x20),
-                               *(void**)(this_ + 0x88 + j * 4), 0x100, 0x100, (GXCITexFmt)8, (GXTexWrapMode)0,
-                               (GXTexWrapMode)0, 0, ((u32*)lbl_8046F940)[n]);
+    for (layer = 0; layer < 3; layer++) {
+        for (bank = 0; bank < 4; bank++) {
+            for (pal = 0; pal < 0x10; pal++) {
+                GXInitTlutObj((GXTlutObj*)(this_ + 0x25c + layer * 0x300 + bank * 0xc0 + pal * 0xc),
+                              *(u8**)(this_ + 0xc8 + (layer * 4 + bank) * 4) + pal * 0x20, (GXTlutFmt)2, 0x10);
+                GXInitTexObjCI((GXTexObj*)(this_ + 0xb5c + layer * 0x800 + bank * 0x200 + pal * 0x20),
+                               *(void**)(this_ + 0x88 + bank * 4), 0x100, 0x100, (GXCITexFmt)8, (GXTexWrapMode)0,
+                               (GXTexWrapMode)0, 0, ((u32*)lbl_8046F940)[pal]);
             }
         }
     }
