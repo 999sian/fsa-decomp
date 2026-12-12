@@ -778,9 +778,6 @@ extern "C" void fn_80458FF0(s32, s32, s32, s32);
 extern "C" s32 fn_80309C4C(s32, s32, s32);
 extern "C" void fn_80387494(s32);
 extern "C" void fn_80119958(void);
-class DMTW;
-typedef void (DMTW::*DMTWStateFn)();
-extern DMTWStateFn lbl_8049E6EC[];
 extern "C" void fn_8012C73C(char* this_) {
     if (*(s32*)(this_ + 0x258) != 0) {
         *(s32*)(this_ + 0x258) -= 1;
