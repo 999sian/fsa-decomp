@@ -870,6 +870,16 @@ static inline u8 tndrCheckTurnBack(char* this_) {
     return done;
 }
 
+static inline void tndrStopAtRail(char* this_) {
+    *(s32*)(this_ + 0x2a8) = 0;
+    *(u32*)(this_ + 0x230) &= 0xfffdefff;
+    *(u32*)(this_ + 0x230) |= 0x400000;
+    const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+    *(f32*)(this_ + 0x32c) = pos.x;
+    *(f32*)(this_ + 0x330) = pos.y;
+    *(f32*)(this_ + 0x334) = pos.z;
+}
+
 static inline u8 tndrRoomFlag(s32 room) {
     TndrG* mgr = fn_802D6A9C();
     return mgr->arr[room];
@@ -906,172 +916,75 @@ static inline u8 tndrIsNearRailEnd(char* this_) {
     return done;
 }
 
+#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
-    u8 bA;
-    u8 bB;
-    u8* s;
-    u8 done;
-    u8 bC;
-    u8 cc;
-    u8 cb;
-    u8 ca;
-    u8 c9;
-    u8 c8;
-    f32 v[2];
     JGeometry::TVec3<f32> old;
-    u8* rng;
-    u32 bits;
-    f32 r;
-    char* me = this_;
-    s32 room;
 
     if (!(u8)a2) {
-        const JGeometry::TVec3<f32>& q = fn_800FE294(GetCurrentSlotPtr(me + 0x358), 0xff);
-        *(f32*)(me + 0x32c) = q.x;
-        *(f32*)(me + 0x330) = q.y;
-        *(f32*)(me + 0x334) = q.z;
-        room = *(s32*)(me + 0x4);
-        TndrG* mgr = fn_802D6A9C();
-        if (mgr->arr[room]) {
-            room = *(s32*)(me + 0x4);
-            if (room != fn_800FE25C(GetCurrentSlotPtr(me + 0x358), 0xff)) {
-                return;
-            }
-            if ((u8)fn_800FD548(GetCurrentSlotPtr(me + 0x358), 0xff)) {
-                return;
-            }
-            const JGeometry::TVec3f& next = fn_800FE294(GetCurrentSlotPtr(me + 0x358), 0xff);
-            JGeometry::TVec3f p(next);
-            if (fn_801CC9F8(me + 0xc, *(s32*)(me + 0x4)) && !(u16)fn_8022461C(&p, *(s32*)(me + 0x4))) {
-                *(f32*)(me + 0x32c) = p.x;
-                *(f32*)(me + 0x330) = p.y;
-                *(f32*)(me + 0x334) = p.z;
-            } else {
-                ((JGeometry::TVec3f*)(me + 0x32c))->set(p.x, *(f32*)(me + 0x10), p.z);
+        const JGeometry::TVec3<f32>& q = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+        *(f32*)(this_ + 0x32c) = q.x;
+        *(f32*)(this_ + 0x330) = q.y;
+        *(f32*)(this_ + 0x334) = q.z;
+        if (tndrRoomFlag(*(s32*)(this_ + 0x4))) {
+            s32 room = *(s32*)(this_ + 0x4);
+            if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff) &&
+                !(u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
+                tndrUpdateTarget(this_);
             }
             return;
         }
         if ((u8)a3) {
             return;
         }
-        done = 0;
-        if (!(*(u32*)(me + 0x230) & 0x200000)) {
-            s = (u8*)GetCurrentSlotPtr(me + 0x358);
-            if (fn_800FD5E8(GetCurrentSlotPtr(me + 0x358), s[3])) {
-                done = 1;
-            } else if (*(u32*)(me + 0x524) & 0x100) {
-                s = (u8*)GetCurrentSlotPtr(me + 0x358);
-                bA = s[3];
-                fn_800FD818(GetCurrentSlotPtr(me + 0x358), 1);
-                s = (u8*)GetCurrentSlotPtr(me + 0x358);
-                bB = s[3];
-                s = (u8*)GetCurrentSlotPtr(me + 0x358);
-                if ((u8)(s8)bA < s[2]) {
-                    s[3] = bA;
-                }
-                fn_800FD818(GetCurrentSlotPtr(me + 0x358), -1);
-                s = (u8*)GetCurrentSlotPtr(me + 0x358);
-                bC = s[3];
-                s = (u8*)GetCurrentSlotPtr(me + 0x358);
-                if ((u8)(s8)bA < s[2]) {
-                    s[3] = bA;
-                }
-                if (&cb != 0) {
-                    cb = bC;
-                }
-                if (&cc != 0) {
-                    cc = bB;
-                }
-                if (fn_800FD5E8(GetCurrentSlotPtr(me + 0x358), cb) || fn_800FD5E8(GetCurrentSlotPtr(me + 0x358), cc)) {
-                    done = 1;
-                }
-            }
-        } else {
-            done = 1;
-        }
-        if (done) {
+        if (tndrIsNearRailEnd(this_)) {
             return;
         }
-        old = *(JGeometry::TVec3<f32>*)(me + 0x32c);
-        *(f32*)(me + 0x32c) += 16.0f * (2.0f * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() - 1.0f);
-        *(f32*)(me + 0x330) += 16.0f * (2.0f * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() - 1.0f);
-        if (fn_801CAEF4(me, me + 0x32c, *(s32*)(me + 4))) {
-            *(f32*)(me + 0x32c) = old.x;
-            *(f32*)(me + 0x330) = old.y;
-            *(f32*)(me + 0x334) = old.z;
+        old = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
+        *(f32*)(this_ + 0x32c) += 16.0f * (2.0f * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() - 1.0f);
+        *(f32*)(this_ + 0x330) += 16.0f * (2.0f * ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() - 1.0f);
+        if (fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 4))) {
+            *(f32*)(this_ + 0x32c) = old.x;
+            *(f32*)(this_ + 0x330) = old.y;
+            *(f32*)(this_ + 0x334) = old.z;
         }
         return;
     }
 
-    done = 1;
-    if (*(u8*)(me + 0x59b) != 0) {
-        done = 0;
-    } else {
-        room = *(s32*)(me + 4);
-        TndrG* mgr = fn_802D6A9C();
-        if (mgr->arr[room] || ((*(u32*)(me + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(me + 0x358), 0xff))) done = 0;
+    u8 canMove = 1;
+    if (*(u8*)(this_ + 0x59b) != 0 || tndrRoomFlag(*(s32*)(this_ + 4)) ||
+        ((*(u32*)(this_ + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), 0xff))) {
+        canMove = 0;
     }
-    if (!done) {
+    if (!canMove) {
         return;
     }
-    fn_801C9234(me, v);
-    if ((*(u32*)(me + 0x524) & 0x800) && !(*(u32*)(me + 0x230) & 0x2000000) && !(*(u32*)(me + 0x230) & 0x100000) && fn_801CF888(me, v, me + 0x32c, *(s32*)(me + 4))) {
-        done = 0;
-        s = (u8*)GetCurrentSlotPtr(me + 0x358);
-        bA = s[3];
-        fn_800FD818(GetCurrentSlotPtr(me + 0x358), 1);
-        s = (u8*)GetCurrentSlotPtr(me + 0x358);
-        bB = s[3];
-        s = (u8*)GetCurrentSlotPtr(me + 0x358);
-        if ((u8)(s8)bA < s[2]) {
-            s[3] = bA;
-        }
-        fn_800FD818(GetCurrentSlotPtr(me + 0x358), -1);
-        s = (u8*)GetCurrentSlotPtr(me + 0x358);
-        bC = s[3];
-        s = (u8*)GetCurrentSlotPtr(me + 0x358);
-        if ((u8)(s8)bA < s[2]) {
-            s[3] = bA;
-        }
-        if (&c8 != 0) {
-            c8 = bC;
-        }
-        if (&c9 != 0) {
-            c9 = bA;
-        }
-        if (&ca != 0) {
-            ca = bB;
-        }
-        if (fn_800FD4C0(GetCurrentSlotPtr(me + 0x358), c9, c8) || fn_800FD4C0(GetCurrentSlotPtr(me + 0x358), c9, ca)) {
-            *(s32*)(me + 0x2a8) = 0;
-            *(u32*)(me + 0x230) &= 0xfffdefff;
-            *(u32*)(me + 0x230) |= 0x400000;
-            const JGeometry::TVec3<f32>& q2 = fn_800FE294(GetCurrentSlotPtr(me + 0x358), 0xff);
-            *(f32*)(me + 0x32c) = q2.x;
-            *(f32*)(me + 0x330) = q2.y;
-            *(f32*)(me + 0x334) = q2.z;
-            done = 1;
-        }
-        if (done) return;
+    f32 v[2];
+    fn_801C9234(this_, v);
+    if ((*(u32*)(this_ + 0x524) & 0x800) && !(*(u32*)(this_ + 0x230) & 0x2000000) && !(*(u32*)(this_ + 0x230) & 0x100000) && fn_801CF888(this_, v, this_ + 0x32c, *(s32*)(this_ + 4))) {
+        if (tndrCheckTurnBack(this_)) return;
     }
-    if (*(s32*)(me + 0x2a8) < 0x10) {
-        TndrMotion* slot = (TndrMotion*)(me + *(s32*)(me + 0x2a8) * 8);
+    if (*(s32*)(this_ + 0x2a8) < 0x10) {
+        TndrMotion* slot = (TndrMotion*)(this_ + *(s32*)(this_ + 0x2a8) * 8);
         slot->points[0].x = v[0];
         slot->points[0].y = v[1];
-        *(s32*)(me + 0x2a8) += 1;
+        *(s32*)(this_ + 0x2a8) += 1;
     }
-    if (*(s32*)(me + 0x2a8) < 0x10) {
-        TndrMotion* slot = (TndrMotion*)(me + *(s32*)(me + 0x2a8) * 8);
-        slot->points[0].x = *(f32*)(me + 0x32c);
-        slot->points[0].y = *(f32*)(me + 0x330);
-        *(s32*)(me + 0x2a8) += 1;
+    if (*(s32*)(this_ + 0x2a8) < 0x10) {
+        TndrMotion* slot = (TndrMotion*)(this_ + *(s32*)(this_ + 0x2a8) * 8);
+        slot->points[0].x = *(f32*)(this_ + 0x32c);
+        slot->points[0].y = *(f32*)(this_ + 0x330);
+        *(s32*)(this_ + 0x2a8) += 1;
     }
-    ((JGeometry::TVec3f*)(me + 0x32c))->set(v[0], v[1], lbl_8053EEF4);
-    *(s16*)(me + 0x33c) = fn_801D02E0(me, me + 0x32c);
-    *(u32*)(me + 0x230) &= 0xfffdffff;
-    *(u32*)(me + 0x230) |= 0x1000;
+    f32 y = v[1];
+    f32 x = v[0];
+    ((JGeometry::TVec3f*)(this_ + 0x32c))->set(x, y, lbl_8053EEF4);
+    *(s16*)(this_ + 0x33c) = fn_801D02E0(this_, this_ + 0x32c);
+    *(u32*)(this_ + 0x230) &= 0xfffdffff;
+    *(u32*)(this_ + 0x230) |= 0x1000;
 }
-
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 extern "C" void fn_801C9420(char* this_, f32* v);
 extern "C" void fn_801C9234(char* this_, f32* out)
 {
