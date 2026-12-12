@@ -26,6 +26,13 @@ static inline s32 getPaneFrame(const PaneState* pane) { return pane->alphaFrame;
 static inline void capPaneFrameTo(PaneState* pane, const s16& limit) {
     if (pane->alphaFrame > limit) pane->alphaFrame = limit;
 }
+static inline void countDown(s16* frame) {
+    if ((s16)*frame > 0) *frame -= 1;
+}
+static inline void countUp(s16* frame) { *frame += 1; }
+static inline void capFrame(s16* frame, const s16* limit) {
+    if (*frame > *limit) *frame = *limit;
+}
 static inline void capPaneFrame(PaneState* pane, s32 limit) {
     if (pane->alphaFrame > limit) pane->alphaFrame = limit;
 }
