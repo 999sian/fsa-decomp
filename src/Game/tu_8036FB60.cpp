@@ -932,16 +932,15 @@ extern "C" void fn_80371D50(void* this_, s32 id)
 			*(s32*)(self + 0x340 + i * 4) = 2;
 		}
 		break;
-	case 0:
-		if (!lbl_8053AD62) {
-			((JGeometry::TVec3<f32>*)lbl_8050C8A0)[0] = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
-			((JGeometry::TVec3<f32>*)lbl_8050C8A0)[1] = JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f);
-			((JGeometry::TVec3<f32>*)lbl_8050C8A0)[2] = JGeometry::TVec3<f32>(0.0f, 16.0f, 0.0f);
-			((JGeometry::TVec3<f32>*)lbl_8050C8A0)[3] = JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f);
-			lbl_8053AD62 = 1;
-		}
+	case 0: {
+		static JGeometry::TVec3<f32> offsets[4] = {
+			JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f),
+			JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f),
+			JGeometry::TVec3<f32>(0.0f, 16.0f, 0.0f),
+			JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f),
+		};
 		for (i = 0; i < 4; i++) {
-			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + ((JGeometry::TVec3<f32>*)lbl_8050C8A0)[i];
+			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
 			*(JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc) = JGeometry::TVec3<f32>(
 				(*(f32*)(self + 0x2c4 + i * 0xc) - *(f32*)(self + 0x294 + i * 0xc)) / 10.0f,
 				(*(f32*)(self + 0x2c8 + i * 0xc) - *(f32*)(self + 0x298 + i * 0xc)) / 10.0f,
@@ -950,6 +949,7 @@ extern "C" void fn_80371D50(void* this_, s32 id)
 			*(s32*)(self + 0x340 + i * 4) = 3;
 		}
 		break;
+	}
 	}
 }
 
