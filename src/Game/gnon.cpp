@@ -415,38 +415,6 @@ static inline void gnonSetRotation(f32 (*m)[4], f32 rx, f32 ry, f32 rz, const f3
     m[1][2] = scaleY * (cxsz * sy - sxcz);
     m[2][2] = scaleY * (cx * cy);
 }
-static inline f32 gnonScaleBy(f32 scale, f32 v) {
-    return scale * v;
-}
-static inline f32 gnonCenter(f32 size, f32 offset) {
-    return 0.5f * size + offset;
-}
-static inline void gnonSetRotationScaled(f32 (*m)[4], f32 rx, u16 angle, f32 rz, f32 x, f32 y) {
-    f32 ry = angle / -10430.2275390625f;
-    f32 scaleX = 1.4f * x;
-    f32 scaleY = 1.4f * y;
-    f32 cy, cx, sz, sy, sx, cz;
-    sx = sin(rx);
-    sy = sin(ry);
-    sz = sin(rz);
-    cx = cos(rx);
-    cy = cos(ry);
-    cz = cos(rz);
-    f32 cxcz = cx * cz;
-    f32 sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 sxsz = sx * sz;
-    f32 sxcz = sx * cz;
-    m[0][0] = scaleX * (cy * cz);
-    m[1][0] = scaleX * (cy * sz);
-    m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (sxsy * cz - cxsz);
-    m[1][1] = scaleY * (sxsy * sz + cxcz);
-    m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleY * (cxcz * sy + sxsz);
-    m[1][2] = scaleY * (cxsz * sy - sxcz);
-    m[2][2] = scaleY * (cx * cy);
-}
 static inline void gnonSetScale(f32 (*m)[4], f32 x, f32 y, f32 z) {
     m[0][0] = x;
     m[0][1] = 0.0f;
