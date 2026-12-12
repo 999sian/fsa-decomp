@@ -278,57 +278,47 @@ extern "C" void* fn_8002FB90(const void* data, JKRHeap* heap) {
     if (heap == 0) {
         heap = JASDram;
     }
-    char* base = (char*)data;
-    const JASBNKParser::TInst* inst;
+    JASBNKParser::THeader* header = (JASBNKParser::THeader*)data;
     JASBasicBank* bank = new (heap, 0) JASBasicBank;
     if (bank == 0) {
         return 0;
     }
 
-    int i;
-    unsigned long* instOff;
-    for (i = 0, instOff = (unsigned long*)base; i < 0x80; i++, instOff++) {
-        inst = (const JASBNKParser::TInst*)fn_80030454(base, instOff[9]);
+    for (int i = 0; i < 0x80; i++) {
+        JASBNKParser::TInst* inst = getPtr(header->bank.instOffsets[i], header);
         if (inst != 0) {
             JASBasicInst* basicInst = new (heap, 0) JASBasicInst;
             basicInst->setVolume(inst->volume);
             basicInst->setPitch(inst->pitch);
 
-            JASBNKParser::TOsc* rec;
-            char* table;
-            JASOscillator::Data* osc;
-            int oscIndex;
-            unsigned long* oscOff;
-            int j;
-            oscIndex = 0;
-            oscOff = (unsigned long*)inst;
-            for (j = 0; j < 2; j++, oscOff++) {
-                rec = (JASBNKParser::TOsc*)fn_8003043C(base, oscOff[4]);
+            int oscIndex = 0;
+            for (int j = 0; j < 2; j++) {
+                JASBNKParser::TOsc* rec = getPtr(inst->oscOffsets[j], header);
                 if (rec != 0) {
-                    JASOscillator::Data* shared = (JASOscillator::Data*)fn_8003026C(bank, base, (char*)rec);
+                    JASOscillator::Data* shared = (JASOscillator::Data*)fn_8003026C(bank, (char*)header, (char*)rec);
                     if (shared != 0) {
                         basicInst->setOsc(oscIndex, shared);
                     } else {
-                        osc = new (heap, 0) JASOscillator::Data;
+                        JASOscillator::Data* osc = new (heap, 0) JASOscillator::Data;
                         osc->mTarget = rec->target;
                         osc->_04 = rec->_4;
 
-                        table = fn_80030424(base, ((unsigned long*)rec)[2]);
-                        if (table != 0) {
-                            int size = ((int)fn_80030380((short*)table) - (int)table) / 6 * 6;
-                            char* copy = new (heap, 0) char[size];
-                            JASCalc::bcopy(table, copy, size);
-                            osc->mTable = (JASOscillator::Point*)copy;
+                        JASOscillator::Point* points = getPtr(rec->oscPointOffset, header);
+                        if (points != 0) {
+                            int size = ((JASOscillator::Point*)fn_80030380((short*)points) - points) * sizeof(JASOscillator::Point);
+                            JASOscillator::Point* copy = (JASOscillator::Point*)new (heap, 0) char[size];
+                            JASCalc::bcopy(points, copy, size);
+                            osc->mTable = copy;
                         } else {
                             osc->mTable = 0;
                         }
 
-                        table = fn_80030424(base, ((unsigned long*)rec)[3]);
-                        if (table != 0) {
-                            int size = ((int)fn_80030380((short*)table) - (int)table) / 6 * 6;
-                            char* copy = new (heap, 0) char[size];
-                            JASCalc::bcopy(table, copy, size);
-                            osc->rel_table = (JASOscillator::Point*)copy;
+                        JASOscillator::Point* relPoints = getPtr(rec->oscPointOffset2, header);
+                        if (relPoints != 0) {
+                            int size = ((JASOscillator::Point*)fn_80030380((short*)relPoints) - relPoints) * sizeof(JASOscillator::Point);
+                            JASOscillator::Point* copy = (JASOscillator::Point*)new (heap, 0) char[size];
+                            JASCalc::bcopy(relPoints, copy, size);
+                            osc->rel_table = copy;
                         } else {
                             osc->rel_table = 0;
                         }
@@ -341,106 +331,88 @@ extern "C" void* fn_8002FB90(const void* data, JKRHeap* heap) {
                 }
             }
 
-            unsigned long* randOff;
-            int randIndex;
-            for (randIndex = 0, randOff = (unsigned long*)inst; randIndex < 2; randIndex++, randOff++) {
-                char* rec = fn_8003040C(base, randOff[6]);
+            for (int j = 0; j < 2; j++) {
+                JASBNKParser::TRand* rec = getPtr(inst->randOffsets[j], header);
                 if (rec != 0) {
-                    JASInstRand* rndEffect = new (heap, 0) JASInstRand;
-                    rndEffect->setType((unsigned char)rec[0]);
-                    rndEffect->setFloor(*(f32*)(rec + 4));
-                    rndEffect->setCeiling(*(f32*)(rec + 8));
-                    JASInstEffectLink* link = new (heap, 0) JASInstEffectLink(rndEffect);
+                    JASInstRand* rnd = new (heap, 0) JASInstRand;
+                    rnd->setType(rec->type);
+                    rnd->setFloor(rec->floor);
+                    rnd->setCeiling(rec->ceiling);
+                    JASInstEffectLink* link = new (heap, 0) JASInstEffectLink(rnd);
                     basicInst->appendEffect(link);
                 }
             }
 
-            unsigned long* senseOff;
-            int senseIndex;
-            for (senseIndex = 0, senseOff = (unsigned long*)inst; senseIndex < 2; senseIndex++, senseOff++) {
-                char* rec = fn_800303F4(base, senseOff[8]);
+            for (int j = 0; j < 2; j++) {
+                JASBNKParser::TSense* rec = getPtr(inst->senseOffsets[j], header);
                 if (rec != 0) {
                     JASInstSense* sense = new (heap, 0) JASInstSense;
-                    sense->setType((unsigned char)rec[0]);
-                    sense->setParams((unsigned char)rec[1], (unsigned char)rec[2], *(f32*)(rec + 4), *(f32*)(rec + 8));
+                    sense->setType(rec->type);
+                    sense->setParams(rec->trigger, rec->centerkey, rec->_4, rec->_8);
                     JASInstEffectLink* link = new (heap, 0) JASInstEffectLink(sense);
                     basicInst->appendEffect(link);
                 }
             }
 
             basicInst->setKeyRegionCount(inst->keyRegionCount, heap);
-            char* velo;
-            unsigned long* veloOff;
-            unsigned long* keyOff;
-            unsigned int k;
-            JASBasicInst::TKeymap* keymap;
-            keyOff = (unsigned long*)inst;
-            for (k = 0; k < inst->keyRegionCount; keyOff++, k++) {
-                keymap = basicInst->getKeyRegion(k);
-                velo = fn_800303DC(base, keyOff[11]);
-                keymap->mHighKey = (unsigned char)velo[0];
-                keymap->setVeloRegionCount(*(unsigned long*)(velo + 4), heap);
-                veloOff = (unsigned long*)velo;
-                for (unsigned int j = 0; j < *(unsigned long*)(velo + 4); veloOff++, j++) {
-                    JASVelo* dst = keymap->getVeloRegion(j);
-                    char* src = fn_800303C4(base, veloOff[2]);
-                    dst->_0 = (unsigned char)src[0];
-                    dst->_4 = *(unsigned long*)(src + 4) & 0xffff;
-                    dst->_8 = *(f32*)(src + 8);
-                    dst->_c = *(f32*)(src + 0xc);
+            for (int j = 0; j < inst->keyRegionCount; j++) {
+                JASBasicInst::TKeymap* keymap = basicInst->getKeyRegion(j);
+                JASBNKParser::TKeymap* rec = getPtr(inst->keyRegionOffsets[j], header);
+                keymap->mHighKey = rec->high;
+                keymap->setVeloRegionCount(rec->veloRegionCount, heap);
+                for (int k = 0; k < rec->veloRegionCount; k++) {
+                    JASVelo* velo = keymap->getVeloRegion(k);
+                    JASBNKParser::TVmap* vmap = getPtr(rec->vmapOffsets[k], header);
+                    velo->_0 = vmap->_0;
+                    velo->_4 = vmap->_4 & 0xffff;
+                    velo->_8 = vmap->_8;
+                    velo->_c = vmap->_c;
                 }
             }
             bank->setInst(i, basicInst);
         }
     }
 
-    unsigned long* drumOff;
-    int drumIndex;
-    for (drumIndex = 0, drumOff = (unsigned long*)base; drumIndex < 0xc; drumIndex++, drumOff++) {
-        char* drum = fn_800303AC(base, drumOff[0xed]);
+    for (int i = 0; i < 0xc; i++) {
+        JASBNKParser::TPerc* drum = getPtr(header->bank.percOffsets[i], header);
         if (drum != 0) {
             JASDrumSet* drumSet = new (heap, 0) JASDrumSet;
-            unsigned long* percOff = (unsigned long*)drum;
-            unsigned short* releaseOff = (unsigned short*)drum;
-            for (int j = 0; j < 0x80; j++, percOff++, releaseOff++) {
-                char* perc = fn_80030394(base, percOff[0x22]);
-                if (perc != 0) {
-                    JASDrumSet::TPerc* tperc = new (heap, 0) JASDrumSet::TPerc;
-                    tperc->setVolume(*(f32*)perc);
-                    tperc->setPitch(*(f32*)(perc + 4));
-                    if (*(unsigned long*)drum == 0x50455232) {
-                        tperc->setPan((f32)drum[0x288 + j] / 127.0f);
-                        tperc->setRelease(releaseOff[0x184]);
+            for (int j = 0; j < 0x80; j++) {
+                JASBNKParser::TPmap* pmap = getPtr(drum->pmapOffsets[j], header);
+                if (pmap != 0) {
+                    JASDrumSet::TPerc* perc = new (heap, 0) JASDrumSet::TPerc;
+                    perc->setVolume(pmap->volume);
+                    perc->setPitch(pmap->pitch);
+                    if (drum->magic == 0x50455232) {
+                        perc->setPan(drum->panTable[j] / 127.0f);
+                        perc->setRelease(drum->releaseTable[j]);
                     }
 
-                    unsigned long* percRand;
-                    int randIndex;
-                    for (randIndex = 0, percRand = (unsigned long*)perc; randIndex < 2; randIndex++, percRand++) {
-                        char* rec = fn_8003040C(base, percRand[2]);
+                    for (int k = 0; k < 2; k++) {
+                        JASBNKParser::TRand* rec = getPtr(pmap->randOffsets[k], header);
                         if (rec != 0) {
-                            JASInstRand* rndEffect = new (heap, 0) JASInstRand;
-                            rndEffect->setType((unsigned char)rec[0]);
-                            rndEffect->setFloor(*(f32*)(rec + 4));
-                    rndEffect->setCeiling(*(f32*)(rec + 8));
-                            JASInstEffectLink* link = new (heap, 0) JASInstEffectLink(rndEffect);
-                            tperc->appendEffect(link);
+                            JASInstRand* rnd = new (heap, 0) JASInstRand;
+                            rnd->setType(rec->type);
+                            rnd->setFloor(rec->floor);
+                            rnd->setCeiling(rec->ceiling);
+                            JASInstEffectLink* link = new (heap, 0) JASInstEffectLink(rnd);
+                            perc->appendEffect(link);
                         }
                     }
 
-                    tperc->setVeloRegionCount(((unsigned long*)perc)[4], heap);
-                    unsigned long* veloOff = (unsigned long*)perc;
-                    for (unsigned int k = 0; k < ((unsigned long*)perc)[4]; veloOff++, k++) {
-                        JASVelo* dst = tperc->getVeloRegion(k);
-                        char* src = fn_800303C4(base, veloOff[5]);
-                        dst->_0 = (unsigned char)src[0];
-                        dst->_4 = *(unsigned long*)(src + 4) & 0xffff;
-                        dst->_8 = *(f32*)(src + 8);
-                        dst->_c = *(f32*)(src + 0xc);
+                    perc->setVeloRegionCount(pmap->veloRegionCount, heap);
+                    for (int k = 0; k < pmap->veloRegionCount; k++) {
+                        JASVelo* velo = perc->getVeloRegion(k);
+                        JASBNKParser::TVmap* vmap = getPtr(pmap->veloRegionOffsets[k], header);
+                        velo->_0 = vmap->_0;
+                        velo->_4 = vmap->_4 & 0xffff;
+                        velo->_8 = vmap->_8;
+                        velo->_c = vmap->_c;
                     }
-                    drumSet->setPerc(j, tperc);
+                    drumSet->setPerc(j, perc);
                 }
             }
-            bank->setInst(0xe4 + drumIndex, drumSet);
+            bank->setInst(0xe4 + i, drumSet);
         }
     }
     return bank;
