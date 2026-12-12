@@ -370,8 +370,8 @@ extern "C" void* fn_80456334(WaveController* w, JAISoundID id, u32 x) {
         }
         if (0.0f != count) {
             f32 scale = count / (1.0f + count);
-            for (JSUListIterator<JAISe> it(catMgr->getSeList()); it != catMgr->getSeList()->getEnd(); ++it) {
-                JAISe* se = it.getObject();
+            for (JSULink<JAISe>* link = seMgr->getCategory(cat)->getSeList()->getFirst(); link != NULL; link = link->getNext()) {
+                JAISe* se = link->getObject();
                 if (se->getID() == id && (u32)se->getCount() == 0) {
                     se->params_.mProperty._0 *= scale;
                 }
