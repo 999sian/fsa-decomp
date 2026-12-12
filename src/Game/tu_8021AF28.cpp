@@ -102,7 +102,6 @@ extern "C" f32 lbl_8053FCD8;
 extern "C" f32 lbl_8053FCDC;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
-#pragma opt_common_subs on
 extern "C" void fn_8021B1AC(void* this_) {
     char* p = (char*)this_;
     DrawRec rec;
