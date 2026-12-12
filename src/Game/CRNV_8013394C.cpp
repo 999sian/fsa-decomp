@@ -171,32 +171,37 @@ return -1;
 }
 #pragma opt_propagation reset
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_80133DD0(u8* p) {
-v03__5ActorFv(p);
-JGeometry::TBox2f box;
-box.set(*(JGeometry::TBox2f*)(p+0x60));
-box.i.x += *(f32*)(p+0xc); box.i.y += *(f32*)(p+0x10); box.f.x += *(f32*)(p+0xc); box.f.y += *(f32*)(p+0x10);
-switch(*(s32*)(p+0x230)) {
-case 0:
-fn_801339EC(p);
-*(s32*)(p+0x238)=crnvTryTalk(p,lbl_804652A4[*(s32*)(p+0x234)]);
-if(*(s32*)(p+0x238)>=0) crnvSetState(p,1);
-break;
-case 1:
-fn_8022FF8C(*(s32*)(p+0x238),&box,*(s32*)(p+4),*(s32*)(p+0x198),1,0);
-if(fn_80388CAC(*(s32*)(p+0x238),*(s32*)(p+0x198))) crnvSetState(p,0);
-break;
-case 2:
-fn_801CD950((f32*)(p+0x23c),lbl_8053CD38,lbl_8053CD3C);
-fn_801CD950((f32*)(p+0x14),lbl_8053CD40,*(f32*)(p+0x23c));
-fn_801339EC(p);
-if(*(f32*)(p+0x14)>=lbl_8053CD44) crnvSetState(p,3);
-break;
-case 3: default: break;
-}
-fn_80239914(&box,*(s32*)(p+4),*(s32*)(p+0x198));
-fn_801D1C18(p+0x240);
+    v03__5ActorFv(p);
+    JGeometry::TBox2f box;
+    box.set(*(JGeometry::TBox2f*)(p + 0x60));
+    box.i.x += *(f32*)(p + 0xc);
+    box.i.y += *(f32*)(p + 0x10);
+    box.f.x += *(f32*)(p + 0xc);
+    box.f.y += *(f32*)(p + 0x10);
+    switch (*(s32*)(p + 0x230)) {
+    case 0:
+        fn_801339EC(p);
+        *(s32*)(p + 0x238) = crnvTryTalk(p, lbl_804652A4[*(s32*)(p + 0x234)]);
+        if (*(s32*)(p + 0x238) >= 0) crnvSetState(p, 1);
+        break;
+    case 1:
+        fn_8022FF8C(*(s32*)(p + 0x238), &box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        if (fn_80388CAC(*(s32*)(p + 0x238), *(s32*)(p + 0x198))) crnvSetState(p, 0);
+        break;
+    case 2:
+        fn_801CD950((f32*)(p + 0x23c), lbl_8053CD38, lbl_8053CD3C);
+        fn_801CD950((f32*)(p + 0x14), lbl_8053CD40, *(f32*)(p + 0x23c));
+        fn_801339EC(p);
+        if (*(f32*)(p + 0x14) >= lbl_8053CD44) crnvSetState(p, 3);
+        break;
+    case 3:
+    default:
+        break;
+    }
+    fn_80239914(&box, *(s32*)(p + 4), *(s32*)(p + 0x198));
+    fn_801D1C18(p + 0x240);
 }
 #pragma opt_propagation reset
 
