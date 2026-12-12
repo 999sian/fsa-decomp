@@ -61,10 +61,14 @@ struct ResetData {
     /* 0x05 */ u8 unk_0x5;
     /* 0x06 */ u8 unk_0x6[0x1a];
 
-    void save() {
-        for (int i = 0; i < 32; i++) {
-            ((u8*)0x80700000)[i] = ((u8*)this)[i];
+    static void copy(u8* dst, const u8* src, u32 size) {
+        for (u32 i = 0; i < size; i++) {
+            dst[i] = src[i];
         }
+    }
+
+    void save() {
+        copy((u8*)0x80700000, (u8*)this, sizeof(ResetData));
     }
 };
 
@@ -111,8 +115,8 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
             ptr = (u8*)lbl_8053ACA8;
             s32 c = param_2 & 0xff;
             if (c >= 0 && c <= 3) {
-                lbl_80529DEC[0x222] = c;
                 ptr[7] = c;
+                lbl_80529DEC[0x222] = c;
             } else {
                 lbl_80529DEC[0x222] = 0xff;
                 ptr[7] = 0xff;
@@ -125,7 +129,7 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
             fn_802B1558();
             u8* base = lbl_80529DEC;
             base[0x21b] = 0xa5;
-            for (s32 i = 0; i != 32; i += 8) {
+            for (s32 i = 0; i < 32; i += 8) {
                 ((u8*)(i - 0x7f900000))[0] = base[i + 0x216];
                 ((u8*)(i - 0x7f900000))[1] = base[i + 0x217];
                 ((u8*)(i - 0x7f900000))[2] = base[i + 0x218];
@@ -143,7 +147,7 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
         u8* base = lbl_80529DEC;
         if (base[0x238] != 0xff) {
             base[0x223] = 1;
-            for (s32 i = 0; i != 32; i += 8) {
+            for (s32 i = 0; i < 32; i += 8) {
                 ((u8*)(i - 0x7f900000))[0] = base[i + 0x216];
                 ((u8*)(i - 0x7f900000))[1] = base[i + 0x217];
                 ((u8*)(i - 0x7f900000))[2] = base[i + 0x218];
@@ -157,7 +161,7 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
             fn_802B1558();
             base = lbl_80529DEC;
             base[0x21b] = 0xa5;
-            for (s32 i = 0; i != 32; i += 8) {
+            for (s32 i = 0; i < 32; i += 8) {
                 ((u8*)(i - 0x7f900000))[0] = base[i + 0x216];
                 ((u8*)(i - 0x7f900000))[1] = base[i + 0x217];
                 ((u8*)(i - 0x7f900000))[2] = base[i + 0x218];
@@ -178,8 +182,8 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
         lbl_80529DEC[0x21f] = 1;
         ((u8*)lbl_8053ACA8)[4] = 1;
         if (((u8*)lbl_8053AAF0)[0x79] != 0) {
-            int r29 = 0;
-            int r28 = 0;
+            s32 r29 = 0;
+            s32 r28 = 0;
             u8* tbl = lbl_8053ACD4;
             for (s32 i = 0; i < 4; i++, tbl++) {
                 if (fn_8030A308(lbl_8053AD30, fn_8030AAF4(i)) == 1) {
@@ -195,7 +199,7 @@ extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
             }
         }
         u8* base2 = lbl_80529DEC;
-        for (s32 i = 0; i != 32; i += 8) {
+        for (s32 i = 0; i < 32; i += 8) {
             ((u8*)(i - 0x7f900000))[0] = base2[i + 0x216];
             ((u8*)(i - 0x7f900000))[1] = base2[i + 0x217];
             ((u8*)(i - 0x7f900000))[2] = base2[i + 0x218];
