@@ -70,8 +70,7 @@ static inline void copyModuleName(u8* src, u8* dst, int length)
 }
 static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E878)
 {
-          bool mapped;
-    bool ok;
+          bool ok;
     u8 flag = 1;
     if (addr < 0x80000000 || addr > 0x82ffffff) {
         ok = false;
@@ -84,7 +83,7 @@ static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E87
         char name[0x24];
         char buf[0x100];
         char* zero = &lbl_8053B868;
-        mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
+        bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
         if (mapped == true) {
             copyModuleName((u8*)mapName, (u8*)name, 0x20);
             lbl_8053A914->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
@@ -565,20 +564,21 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
 extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 {
     char* base = lbl_8045E878;
-    if (lbl_8053A914 == nullptr) return;
-    bool found = false;
-    lbl_8053A914->print(base + 0x3bc);
-    for (int i = 0; i < 0x1f; i++) {
-        const u32 addr = param_2[i];
-        if (addr >= 0x80000000 && addr <= 0x82ffffff) {
-            found = true;
-            lbl_8053A914->print_f(base + 0x3e8, i, addr);
-            if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
-            JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime1);
+    if (lbl_8053A914 != nullptr) {
+        bool found = false;
+        lbl_8053A914->print(base + 0x3bc);
+        for (int i = 0; i < 0x1f; i++) {
+            u32 addr = param_2[i];
+            if (addr >= 0x80000000 && addr <= 0x82ffffff) {
+                found = true;
+                lbl_8053A914->print_f(base + 0x3e8, i, addr);
+                if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
+                JUTConsoleManager::sManager->drawDirect(true);
+                fn_8008C308(this_->mPrintWaitTime1);
+            }
         }
+        if (!found) lbl_8053A914->print(base + 0x40c);
     }
-    if (!found) lbl_8053A914->print(base + 0x40c);
 }
 #pragma opt_loop_invariants reset
 extern "C" void fn_8008A50C(JUTException* this_, OSContext* context);
