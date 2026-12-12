@@ -168,11 +168,6 @@ static inline void SetCounterNumber8041(u8* self, u32 pos, s32 number) {
     GetPicture(self, hudCounterTagsB8041[pos])->changeTexture(tex, 0);
 }
 
-static inline void SetCounterTexture8041(u8* self, u32 tex, u32 pos) {
-    GetPicture(self, hudCounterTagsA8041[pos])->changeTexture((ResTIMG*)tex, 0);
-    GetPicture(self, hudCounterTagsB8041[pos])->changeTexture((ResTIMG*)tex, 0);
-}
-
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
@@ -1995,49 +1990,29 @@ extern "C" void fn_8043A608(u8* x);
 extern "C" void fn_8044172C(u8* x);
 extern const u64 lbl_8048D6B8[];
 #pragma auto_inline off
-extern "C" void fn_8041FC2C(u8* self_) {
-    s32 k;
-    u8* tbl;
-    u8* self = self_;
-    u32* lbl;
-    u8* p;
-    u8* q;
-    u64* n0;
-    u64* n1;
-    u64* n2;
-    u64* n3;
-    u64* n4;
-    u64* n5;
-    u64* n6;
-    s32 j;
-    u64* n7;
-    s32 i;
-    f32 f;
-
-    tbl = (u8*)lbl_8048D320;
-    f = lbl_80543A00;
-    p = self;
-    q = self;
-
-    for (i = 0; i < 4; i++, p += 4, q += 2) {
-    lbl = (u32*)lbl_80529DEC + i;
-    fn_8041E3B4(self, i);
-    lbl[0x36] = fn_80237774(i);
-    lbl[0x3a] = fn_80236100(i);
-    lbl[0x42] = fn_802375B0(i);
+extern "C" void fn_8041FC2C(u8* self) {
+    int j;
+    for (int i = 0; i < 4; i++) {
+        u32* lbl = (u32*)lbl_80529DEC + i;
+        u8* p = self + i * 4;
+        u8* q = self + i * 2;
+        fn_8041E3B4(self, i);
+        lbl[0x36] = fn_80237774(i);
+        lbl[0x3a] = fn_80236100(i);
+        lbl[0x42] = fn_802375B0(i);
 
         *(u32*)(p + 0x188) = 0x180;
         *(u32*)(p + 0x198) = 0;
         *(u32*)(p + 0x1a8) = 0;
         *(u32*)(p + 0x1b8) = 0;
-        *(f32*)(p + 0xf8) = f;
-        *(f32*)(p + 0x108) = f;
-        *(f32*)(p + 0x118) = f;
-        *(f32*)(p + 0x128) = f;
-        *(f32*)(p + 0x138) = f;
-        *(f32*)(p + 0x148) = f;
-        *(f32*)(p + 0x158) = f;
-        *(f32*)(p + 0x168) = f;
+        *(f32*)(p + 0xf8) = 0.0f;
+        *(f32*)(p + 0x108) = 0.0f;
+        *(f32*)(p + 0x118) = 0.0f;
+        *(f32*)(p + 0x128) = 0.0f;
+        *(f32*)(p + 0x138) = 0.0f;
+        *(f32*)(p + 0x148) = 0.0f;
+        *(f32*)(p + 0x158) = 0.0f;
+        *(f32*)(p + 0x168) = 0.0f;
         self[0x285 + i] = i;
         self[0x281 + i] = 0xff;
         *(u16*)(q + 0x23c) = 0;
@@ -2057,33 +2032,25 @@ extern "C" void fn_8041FC2C(u8* self_) {
         (*(J2DPane**)(self + 4))->search(0x004E646174613133ULL)->show();
         (*(J2DPane**)(self + 4))->search(0x506870316E693032ULL)->hide();
         (*(J2DPane**)(self + 4))->search(0x5068317069696233ULL)->show();
-        (*(J2DPane**)(self + 4))->search(*(u64*)(tbl + 0x398))->hide();
-        (*(J2DPane**)(self + 4))->search(lbl_8048D6B8[1])->hide();
-        (*(J2DPane**)(self + 4))->search(lbl_8048D6B8[2])->hide();
-        (*(J2DPane**)(self + 4))->search(lbl_8048D6B8[3])->hide();
+        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[0])->hide();
+        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[1])->hide();
+        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[2])->hide();
+        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[3])->hide();
         if ((lbl_8053AAF8[0x83] & 3U) == 2) {
             (*(J2DPane**)(self + 4))->search(0x004E646174613136ULL)->show();
         } else {
             (*(J2DPane**)(self + 4))->search(0x004E646174613136ULL)->hide();
         }
 
-        n0 = (u64*)(tbl + 0xae0);
-        n1 = (u64*)(tbl + 0xb20);
-        n2 = (u64*)(tbl + 0xb40);
-        n3 = (u64*)(tbl + 0xb60);
-        n4 = (u64*)(tbl + 0xb80);
-        n5 = (u64*)(tbl + 0xbc0);
-        n6 = (u64*)(tbl + 0xbe0);
-        n7 = (u64*)(tbl + 0xc00);
-        for (j = 0; j < 4; j++, n0++, n1++, n2++, n3++, n4++, n5++, n6++, n7++) {
-            (*(J2DPane**)(self + 0x18))->search(*n0)->hide();
-            (*(J2DPane**)(self + 0x18))->search(*n1)->hide();
-            (*(J2DPane**)(self + 4))->search(*n2)->hide();
-            (*(J2DPane**)(self + 4))->search(*n3)->hide();
-            (*(J2DPane**)(self + 4))->search(*n4)->hide();
-            (*(J2DPane**)(self + 4))->search(*n5)->hide();
-            (*(J2DPane**)(self + 4))->search(*n6)->hide();
-            (*(J2DPane**)(self + 4))->search(*n7)->hide();
+        for (j = 0; j < 4; j++) {
+            (*(J2DPane**)(self + 0x18))->search(hudSt02Tags8041[j])->hide();
+            (*(J2DPane**)(self + 0x18))->search(hudRa02Tags8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudRa01Tags8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudDataTags01_8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudMarkTags8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudIibTags8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudDataTags20_8041[j])->hide();
+            (*(J2DPane**)(self + 4))->search(hudDataTags03_8041[j])->hide();
         }
         fn_8041A868(self, 1);
     } else {
@@ -2091,9 +2058,9 @@ extern "C" void fn_8041FC2C(u8* self_) {
     }
 
     if (self[0x291] != 0) {
-        for (k = 0; k < 4; k++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << k)) {
-                fn_80418D08(self, k, 1);
+        for (int i = 0; i < 4; i++) {
+            if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
+                fn_80418D08(self, i, 1);
             }
         }
     }
@@ -2133,7 +2100,6 @@ done:
         fn_8044172C(*(u8**)(self + 0x50));
     }
 }
-#pragma auto_inline reset
 extern "C" void* fn_804201E0(void* this_, s16 how) {
     if (this_ != 0) {
         *(void**)this_ = lbl_804B13D4;
