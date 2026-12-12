@@ -2173,7 +2173,7 @@ void fn_80158B3C(void*);
 static inline void setRoomFlag3548(int y, int x, int index, u32 value) {
     roomArrays()->flags3548[y][x][index] = value;
 }
-static inline void setRoomFlag6768(unsigned int y, unsigned int x, int index, u32 value) {
+static inline void setRoomFlag6768(int y, int x, int index, u32 value) {
     roomArrays()->flags6768[y][x][index] = value;
 }
 // Forgets everything that happened in one room of the floor.
