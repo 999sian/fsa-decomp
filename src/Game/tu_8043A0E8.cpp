@@ -425,10 +425,8 @@ extern "C" void fn_8043A638(u8* param_1) {
             }
             J2DPane* pdf = (*(J2DScreen**)(param_1 + 8))->search(0x5064663031ULL);
             (*(J2DScreen**)(param_1 + 8))->search(0x507730313031ULL)->setAlpha(pdf->getAlpha());
-            register s16 cur2 = *(s16*)(param_1 + 0x106);
-            register s32 lim = r30 + r31;
-            lim += r28;
-            if (cur2 < lim + 0x14) {
+            s16 cur2 = *(s16*)(param_1 + 0x106);
+            if (cur2 < 0x14 + r30 + r31 + r28) {
                 *(s16*)(param_1 + 0x106) = cur2 + 1;
             } else {
                 *(s16*)(param_1 + 0x106) = 0;
