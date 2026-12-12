@@ -189,11 +189,9 @@ static inline void faceRandomSide(char* this_) {
 static inline void turnToNeighbourSlot(char* this_) {
     u8 prev;
     u8 next;
-    s32 room;
     getSlotNeighbours(this_, &prev, &next);
     if (((u8*)GetCurrentSlotPtr(this_ + 0x358))[1] != 0) {
-        room = *(s32*)(this_ + 0x4);
-        if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), prev)) {
+        if (isNeighbourInRoom(this_, prev)) {
             if (*(f32*)(this_ + 0xc) < fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), prev).x) {
                 *(s16*)(this_ + 0x33c) = 0x4000;
             } else {
@@ -242,13 +240,8 @@ static inline void faceNeighbourSlot(char* this_, const u8& prev, const u8& next
 #pragma opt_lifetimes off
 extern "C" void fn_801C7370(char* this_, u8 param_2) {
     JMARandFast* rnd;
-    u8 c9;
-    u8 c8;
     BOOL r28;
-    u8 facing;
-    s32 d;
     s16 s14;
-    s16 s15;
     u8 busy;
 
     if (!(*(u32*)(this_ + 0x230) & 0x2000000)) {
@@ -287,7 +280,7 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
             checkAbove(this_);
         }
     }
-    if (!isRailSlotInRoom(this_, 0xff)) {
+    if (!isCurrentSlotInRoom(this_)) {
         fn_801C79A0(this_);
         return;
     }
@@ -311,8 +304,7 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
             if (!(rnd->get_ufloat_1() < lbl_8053EED8)) {
                 return;
             }
-            getSlotNeighbours(this_, &c8, &c9);
-            faceNeighbourSlot(this_, c8, c9);
+            turnToNeighbourSlot(this_);
             fn_801C3B7C(this_, 0x1c);
             return;
         }
@@ -327,20 +319,8 @@ extern "C" void fn_801C7370(char* this_, u8 param_2) {
     } else {
         *(s16*)(this_ + 0x33c) = s14;
     }
-    if (*(s32*)(this_ + 0x24c) % 30 == 0 && !busy) {
-        facing = 0;
-        d = fn_801D05F8(this_, this_ + 0xc, lbl_8053EEDC);
-        if (d >= 0) {
-            s15 = fn_801D0280(this_, d);
-            f32 angle = (s16)(*(s16*)(this_ + 0x33c) - s15);
-            angle = __fabsf(angle);
-            if (lbl_8053EEE0 * angle <= lbl_8053EEE4) {
-                facing = 1;
-            }
-        }
-        if (facing) {
-            fn_801C8B50(this_);
-        }
+    if (*(s32*)(this_ + 0x24c) % 30 == 0 && !busy && isTargetAhead(this_)) {
+        fn_801C8B50(this_);
     }
 }
 #pragma opt_lifetimes reset
