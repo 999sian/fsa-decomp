@@ -347,12 +347,8 @@ struct GroupPath {
             }
         } else {
             mPos.x -= 1.2f;
-            f32 limit;
-            f32 x;
-            x = mPos.x;
-            limit = mLeft.x;
-            if (x <= limit) {
-                mPos.x = limit;
+            if (mPos.x <= mLeft.x) {
+                mPos.x = mLeft.x;
                 done = true;
             }
         }
