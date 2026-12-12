@@ -203,8 +203,7 @@ static inline void ttatSetMode(char* p, s32 mode) {
 }
 
 // Head hit test: the hit by the matching player hurts the body, any other one is refused.
-static inline void ttatCheckHit(char* t) {
-    s32 id = *(s32*)(t + 0x268);
+static inline void ttatCheckHit(char* t, s32 id) {
     if (id >= 0) {
         char* c = (char*)fn_801F666C(fn_801F856C(), id);
         if (c != 0 && *(s32*)(c + 0x250) > 0) {
