@@ -2519,7 +2519,7 @@ static inline void IntroSlideIn(Menu_Intro* p, const u64* tags, f32 offset) {
     p->screens[p->cur]->search(tags[2])->move(x, p->y420 - 40.0f + offset);
 }
 
-static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, f32 offset) {
+static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, const f32& offset) {
     f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
     p->screens[p->cur]->search(tags[2])->move(x, p->y420 + offset);
 }
