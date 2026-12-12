@@ -416,7 +416,7 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, f32& out
         y = path->points[seg + 1].y;
         break;
     default: {
-        f32 t, x2, x3, x0, x1;
+        f32 x0, x1, x3, x2, t;
         f32 y0, y1, y2, y3;
         if (seg == 0) {
             x0 = path->points[0].x;
