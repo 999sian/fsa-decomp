@@ -120,24 +120,15 @@ static inline u8 waveGroup(const s8 group) {
     return (u8)group;
 }
 #pragma push
-#pragma opt_lifetimes off
+#pragma opt_common_subs off
 extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
-    u32* param_2 = (u32*)&soundID;
-    void* mgr;
-    s32 id;
-    u32 kind;
-    void** h;
-    id = *(s32*)param_2;
-    kind = *param_2 >> 16;
-    mgr = *(void**)((u8*)lbl_8053AF80 + 0x34);
-    s32 i;
-    JAISoundID sid;
+    u8 kind = soundID.mId.mBytes.mGroupId;
+    JAISeMgr* mgr = *(JAISeMgr**)((u8*)lbl_8053AF80 + 0x34);
 
-    switch (id) {
-    case 0x20037: {
+    switch (soundID) {
+    case 0x20037:
         ((JAUSoundObject*)p)->startSound(JAISoundID(0x10002));
         break;
-    }
     case 0x20036:
         break;
     case 0x2001f:
@@ -145,32 +136,28 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
     case 0x20054:
     case 0x20055:
     case 0x20056:
-    case 0x2005f: {
-        ((JAISeMgr*)mgr)->stopSoundID(JAISoundID(0x10003));
+    case 0x2005f:
+        mgr->stopSoundID(JAISoundID(0x10003));
         break;
-    }
-    case 0x20029: {
+    case 0x20029:
         ((JAUSoundObject*)p)->startSound(JAISoundID(0x10009));
         break;
-    }
-    case 0x20032: {
-        ((JAISeMgr*)mgr)->stopSoundID(JAISoundID(0x20032));
+    case 0x20032:
+        mgr->stopSoundID(JAISoundID(0x20032));
         break;
-    }
-    case 0x20049: {
-        if (((JAISoundHandles*)p)->getHandleSoundID(*(JAISoundID*)param_2) != 0) {
+    case 0x20049:
+        if (((JAISoundHandles*)p)->getHandleSoundID(soundID) != 0) {
             return NULL;
         }
         break;
     }
-    }
 
-    if ((u8)kind == 1) {
-        s32 count = *(s32*)(p + 4);
-        for (i = 0; count > 0; count--, i += 4) {
-            void* snd = *(void**)((u8*)*(void**)p + i);
+    JAISoundID sid;
+    if (waveGroup(kind) == 1) {
+        for (s32 i = 0; i < *(s32*)(p + 4); i++) {
+            JAISound* snd = (*(JAISound***)p)[i];
             if (snd != NULL) {
-                sid = ((JAISound*)snd)->getID();
+                sid = snd->getID();
                 if (sid.mId.mBytes.mGroupId == 1 && sid != 0x10009 && sid != 0x1000d) {
                     stop__8JAISoundFUl(snd, 0);
                     break;
@@ -179,22 +166,22 @@ extern "C" void* fn_8045B154(u8* p, JAISoundID soundID) {
         }
     }
 
-    const JAISoundID& request = JAISoundID(*param_2);
-    h = (void**)fn_80456334(p, (u32*)&request, 0);
+    const JAISoundID& request = JAISoundID(soundID);
+    void** h = (void**)fn_80456334(p, (u32*)&request, 0);
     if (h == NULL) {
         return NULL;
     }
     if (*h == NULL) return h;
-    if (*param_2 != 0x20033 && *param_2 != 0x20049) {
+    if (soundID != 0x20033 && soundID != 0x20049) {
         if (lbl_8053AF88 == 0) {
             __ct__Q25JMath13TRandom_fast_FUl(&lbl_8053AF8C, 0);
             lbl_8053AF88 = 1;
         }
-        int pitchIndex = *(s8*)(p + 0x5c);
+        s32 pitchIndex = *(s8*)(p + 0x5c);
         if (pitchIndex >= 0 && pitchIndex < 4) {
-            if ((u8)kind == 1) {
+            if (waveGroup(kind) == 1) {
                 movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48, lbl_80491680[pitchIndex], 0);
-            } else if ((u8)kind == 2) {
+            } else if (waveGroup(kind) == 2) {
                 movePitch__18JAISoundParamsMoveFfUl((u8*)*h + 0x48,
                     randomWavePitch8045((JMath::TRandom_fast_*)&lbl_8053AF8C, 0.015f, 0.03f), 0);
             }
