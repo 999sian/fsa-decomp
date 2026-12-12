@@ -198,7 +198,7 @@ static inline u8* GrokGetActor(s32 id) {
     return fn_801F666C(fn_801F856C(), id);
 }
 struct GrokMarkers;
-typedef void GrokSelf;
+typedef GrokMarkers GrokSelf;
 extern "C" void fn_80181BC8(GrokSelf* self, u32 side, s32 mode);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
