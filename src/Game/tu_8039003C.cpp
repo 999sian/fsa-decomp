@@ -136,7 +136,7 @@ struct MenuManager {
 };
 
 #pragma opt_propagation off
-extern "C" void* fn_8039027C(MenuManager* this_) {
+extern "C" void* __ct__13Menu_8039027CFv(MenuManager* this_) {
     MenuManager* self = this_;
     self->vtable = __vt__13Menu_8039027C;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
