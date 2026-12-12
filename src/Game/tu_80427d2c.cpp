@@ -2667,10 +2667,10 @@ static inline u8 getHuffmanValue(s32 code, u32 values, s32 offset) {
     return *(u8*)(code + values);
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
+#pragma dont_inline off
 extern "C" void fn_8042CD64() {
     u32* ptr;
-    u32 values;
     u32 offset, i, j, k;
     s32 code;
     u32 vdc, udc, ydc, yac, uac, vac;
@@ -2696,9 +2696,7 @@ extern "C" void fn_8042CD64() {
                     code = (s32)(j >> (4 - k));
 
                     if (code <= __THPInfo->huffmanTabs[i].maxCode[k + 1]) {
-                        values = (u32)__THPInfo->huffmanTabs[i].Vij;
-                        values = __THPInfo->huffmanTabs[i].valPtr[k + 1] + values;
-                        __THPInfo->huffmanTabs[i].quick[j] = *(u8*)(code + values);
+                        __THPInfo->huffmanTabs[i].quick[j] = getHuffmanValue(code, (u32)__THPInfo->huffmanTabs[i].Vij, __THPInfo->huffmanTabs[i].valPtr[k + 1]);
                         __THPInfo->huffmanTabs[i].increment[j] = (u8)(k + 1);
                         k = 99;
                     }
@@ -2720,6 +2718,7 @@ extern "C" void fn_8042CD64() {
     lbl_8053AE30 = __THPInfo->huffmanTabs[uac].quick;
     lbl_8053AE34 = __THPInfo->huffmanTabs[vac].quick;
 }
+#pragma dont_inline reset
 #pragma opt_propagation reset
 extern u8* lbl_8053AE74;
 
