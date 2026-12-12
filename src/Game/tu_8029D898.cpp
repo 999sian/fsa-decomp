@@ -203,9 +203,9 @@ static inline void WaveSetTileXY(f32 x, f32 y, s32 room, u16 value) {
     tile = *(s32*)((u8*)mgr + 0x20);
     fn_802D782C(fn_802D6A9C(), 1);
     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
-    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
-    if (tile != -1) {
-        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    idx = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (idx != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, idx, 1);
     }
 }
 
