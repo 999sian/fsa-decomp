@@ -629,7 +629,7 @@ public:
     virtual void* changeTexture(void* img, u8 id);
 };
 extern "C" void fn_803E3564(u8* p) {
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     char* a;
     char* b;
     char* c;
