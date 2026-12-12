@@ -1168,6 +1168,34 @@ size_t J3DMaterialFactory::calcSize(J3DMaterial* mat, MaterialType type, int idx
 }
 
 #pragma opt_propagation on
+static inline u32 countMaterialStages(const J3DMaterialFactory* self, int idx)
+{
+    J3DMaterialInitData* initData = &((J3DMaterialInitData*)self->mInitData)[self->mMatRemapTable[idx]];
+    u32 manualCount = 0;
+    u32 storedCount = 0;
+    if (((u8*)initData)[4] != 0xff) {
+        storedCount = ((u8*)self->unk_0C[16])[((u8*)initData)[4]];
+    }
+    for (int i = 0; i < 8; i++) {
+        if (((u16*)((u8*)initData + 0x84))[i] != 0xffff) {
+            manualCount++;
+        }
+    }
+    if (storedCount != manualCount && manualCount != 0) {
+        return storedCount > manualCount ? storedCount : manualCount;
+    }
+    return storedCount;
+}
+
+static inline u8 getMaterialTexGenNum(const J3DMaterialFactory* self, int idx)
+{
+    J3DMaterialInitData* initData = &((J3DMaterialInitData*)self->mInitData)[self->mMatRemapTable[idx]];
+    if (((u8*)initData)[3] != 0xff) {
+        return ((u8*)self->unk_0C[6])[((u8*)initData)[3]];
+    }
+    return 0;
+}
+
 extern "C" u32 fn_800CAB34(const u8* p, void* mat, s32 idx, u32 flags) {
     u32 size = 0;
     if (*(void**)(p + 0x78) != NULL) {
