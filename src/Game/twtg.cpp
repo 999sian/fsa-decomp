@@ -1158,20 +1158,25 @@ static inline s32 twtgCountAhead(s32 id) {
 }
 
 // Sorts the player order by score, highest first.
-static inline void twtgSortOrder(s32* order, s32 n) {
-    for (s32 k = n - 1; k > 0; k--) {
+static inline void twtgSortOrder(TwtgOrd* actor) {
+    for (s32 k = fn_80138A30(lbl_8053AAF8) - 1; k > 0; k--) {
         for (s32 j = 0; j < k; j++) {
-            s32 next = fn_80236228(order[j + 1]);
-            if (fn_80236228(order[j]) < next) {
-                s32 t = order[j];
-                order[j] = order[j + 1];
-                order[j + 1] = t;
+            s32 next = fn_80236228(actor->order[j + 1]);
+            if (fn_80236228(actor->order[j]) < next) {
+                s32 t = actor->order[j];
+                actor->order[j] = actor->order[j + 1];
+                actor->order[j + 1] = t;
             }
         }
     }
 }
 
 // Adds n to the saved counter, which stops at 99.
+static inline void twtgAddCount(u8* save, s32 n) {
+    for (s32 i = 0; i < n; i++) {
+        save[0x24f] = save[0x24f] < 99 ? save[0x24f] + 1 : 99;
+    }
+}
 static inline void twtgAddCount(s32 n) {
     for (s32 i = 0; i < n; i++) {
         lbl_80529DEC[0x24f] = lbl_80529DEC[0x24f] < 99 ? lbl_80529DEC[0x24f] + 1 : 99;
@@ -1182,9 +1187,6 @@ static inline void twtgAddCount(s32 n) {
 extern "C" void fn_80315864(TwtgOrd* actor) {
     char* p = (char*)actor;
     TwtgBox b;
-    s32 msg;
-    s32 i;
-    s32 k;
     b.min.x = *(f32*)(p + 0x258);
     b.min.y = *(f32*)(p + 0x25c);
     b.max.x = *(f32*)(p + 0x260);
@@ -1198,8 +1200,10 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         switch (*(s32*)(p + 0x238)) {
         case 0:
             if (twtgAsk(p, 0x486)) {
+                s32 j;
+                s32 k;
                 for (k = fn_80138A30(lbl_8053AAF8) - 1; k > 0; k--) {
-                    for (s32 j = 0; j < k; j++) {
+                    for (j = 0; j < k; j++) {
                         s32 nv = fn_80236228(actor->order[j + 1]);
                         if (fn_80236228(actor->order[j]) < nv) {
                             s32 t = actor->order[j];
@@ -1234,9 +1238,7 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
             fn_80389254(*(s32*)(p + 0x254), sum);
             s32 q = sum / 999;
             if (q != 0) {
-                for (s32 i = 0; i < q; i++) {
-                    lbl_80529DEC[0x24f] = lbl_80529DEC[0x24f] < 99 ? lbl_80529DEC[0x24f] + 1 : 99;
-                }
+                twtgAddCount(q);
                 fn_8038911C(*(s32*)(p + 0x254));
                 twtgAsk(p, 0x493);
             } else {
