@@ -1662,8 +1662,8 @@ static inline f32 stepCarriedPosition(f32* pos, const f32 target, const f32 step
     return delta;
 }
 
-static inline void addCarriedPosition(f32* pos, f32 step) {
-    *pos += step;
+static inline f32 carriedDeltaX(char* p, f32 target) {
+    return target - F32(p, 0x8);
 }
 
 static inline bool carriedPositionUnchanged(char* p) {
@@ -1713,7 +1713,15 @@ static inline bool carriedPositionUnchanged(char* p) {
 #pragma opt_common_subs off
 extern "C" void fn_80262BAC(char* p) {
     if (U32(p, 0xd6c) == 0x4e495741 && U8(p, 0x441) == 0) {
-        f32 d = stepCarriedPosition((f32*)(p + 8), F32(p, 0x324), lbl_80540178);
+        f32 d = F32(p, 0x8);
+        d = F32(p, 0x324) - d;
+        if (d >= lbl_80540178) {
+            F32(p, 0x8) += lbl_80540178;
+        } else if (d <= lbl_805401CC) {
+            F32(p, 0x8) -= lbl_80540178;
+        } else if (lbl_80540150 != d) {
+            F32(p, 0x8) = F32(p, 0x324);
+        }
         if (lbl_80540150 != d) {
             F32(p, 0x34c) -= lbl_805401BC;
             if (F32(p, 0x34c) <= lbl_80540150)
