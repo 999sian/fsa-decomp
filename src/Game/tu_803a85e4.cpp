@@ -146,7 +146,7 @@ extern "C" void fn_802FF798(void* mgr);
 extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void fn_803EE254(void* obj);
+extern "C" void __ct__13Menu_803EE254Fv(void* obj);
 extern "C" void fn_803FCBC4(void* obj);
 struct Menu_803A8884 {
     Menu_803A8884();
