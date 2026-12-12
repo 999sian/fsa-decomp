@@ -606,9 +606,6 @@ static inline f32 tndrRandom() {
     return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
 }
 
-static inline u8 tndrCurrentCursor(void* p) {
-    return ((u8*)GetCurrentSlotPtr((char*)p + 0x358))[3];
-}
 extern "C" void fn_801C844C(char* p) {
     JGeometry::TVec3<f32> nextA;
     JGeometry::TVec3<f32> nextB;
