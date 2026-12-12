@@ -631,7 +631,7 @@ extern "C" void fn_8012BC40__4DMTWFv(char* this_) {
     }
 }
 
-extern "C" void fn_8012BE2C(char* this_) {
+extern "C" void fn_8012BE2C__4DMTWFv(char* this_) {
     fn_8012A5EC(this_);
     fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
     if (fn_803865B8(0)) {
