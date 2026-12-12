@@ -414,6 +414,18 @@ extern "C" void fn_8035C230(u8* p) {
     }
 }
 
+static inline void enpcSetCameraView(u8* camera, s32 mode, f32 x0, f32 y0, f32 x1, f32 y1) {
+    if (camera[0x7f5] == 0) {
+        camera[0x7f4] = 1;
+        *(s32*)(camera + 0x7f8) = mode;
+        *(f32*)(camera + 0x808) = x0;
+        *(f32*)(camera + 0x80c) = y0;
+        *(f32*)(camera + 0x810) = x1;
+        *(f32*)(camera + 0x814) = y1;
+        camera[0x7f6] = 0;
+    }
+}
+
 extern "C" void fn_8035C3A8(u8* p) {
     f32 a = *(f32*)(p + 0x240);
     f32 sum = a + *(f32*)(p + 0x254);
