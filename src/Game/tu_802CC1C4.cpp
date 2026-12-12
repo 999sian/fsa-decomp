@@ -56,14 +56,9 @@ static inline void ccStop(JPABaseEmitter*& emitter) {
         emitter = 0;
     }
 }
-extern "C" void fn_802CC21C(Actor* this_) {
-    char* p = (char*)this_;
-    const Actor* actor = (const Actor*)this_;
-    JGeometry::TBox2<f32> box;
-    const f32 y = 8.0f + actor->field_0C.y;
-    const f32 x = 8.0f + actor->field_0C.x;
-    JGeometry::TVec2<f32> pos(x, y);
-    box.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
+extern "C" void fn_802CC21C(char* p) {
+    JGeometry::TVec2<f32> pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10));
+    JGeometry::TBox2<f32> box = *(JGeometry::TBox2<f32>*)(p + 0x60);
     box.addPos(pos);
     int player = fn_8023BA68((f32*)&box, *(unsigned long*)(p + 4), (f32*)&pos, 1);
     *(unsigned long*)(p + 0xd8) = 0;
@@ -72,13 +67,13 @@ extern "C" void fn_802CC21C(Actor* this_) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3948(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xaf);
             {
-    void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-    fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
-}
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 704, 0, 0x5c0, 0x40);
+            }
             {
-    void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-    fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
-}
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 768, 0, 0x7c0, 0x40);
+            }
             *(int*)(p + 0x240) = 1;
             fn_801F0E34(p, 0x30051, 0);
             *(int*)(p + 0x244) = 60;
@@ -106,13 +101,13 @@ extern "C" void fn_802CC21C(Actor* this_) {
         if (player >= 0 || fn_801F2DB4(p, 0x48424d42, 0x4e554c4c, 0)) {
             fn_802A3884(lbl_8053AC98, p + 0xc, player, *(unsigned long*)(p + 4), 0xae);
             {
-    void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-    fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
-}
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 576, 0, 0x5c0, 0x40);
+            }
             {
-    void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
-    fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
-}
+                void* resource = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource(0x53434820, lbl_8046D908);
+                fn_802FA160(*(void**)(lbl_8053AB10 + 0x20), (unsigned long)resource, 640, 0, 0x7c0, 0x40);
+            }
             *(int*)(p + 0x240) = 3;
             fn_801F0E34(p, 0x30051, 0);
             fn_802D790C((unsigned long)fn_802D6A9C(), 1);
@@ -170,6 +165,9 @@ extern "C" const f32 lbl_80540DDC;
 extern "C" const f32 lbl_80540DD4;
 extern "C" const f32 lbl_80540DD8;
 extern "C" void fn_802CCAB4(void* this_) {
+    struct V : Vec3CC {
+        V(f32 ax, f32 ay, f32 az) { x = ax; y = ay; z = az; }
+    };
     char* p = (char*)this_;
     *(unsigned long*)(p + 0x230) = 0;
     *(unsigned long*)(p + 0x234) = 0;
@@ -181,41 +179,17 @@ extern "C" void fn_802CCAB4(void* this_) {
     *(float*)(p + 0x6c) = lbl_80540DD4;
     char* iVar2 = fn_802D6A9C();
     if (*(unsigned char*)(iVar2 + 0x171) == 0) {
-        Vec3CC a;
-        Vec3CC b;
         fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(unsigned long*)(p + 4), 0xaf);
         *(unsigned long*)(p + 0x240) = 2;
-        float ax = *(float*)(p + 0xc);
-        float ay = *(float*)(p + 0x10);
-        float az = *(float*)(p + 0x14);
-        a.x = lbl_80540DD4 + ax;
-        a.y = lbl_80540DD4 + ay;
-        a.z = az;
+        V a(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
         *(unsigned long*)(p + 0x230) = fn_8013CC50(*(unsigned long*)(p + 4), &a, 0x426, 1, 0, 0, 0, 1, lbl_80540DD8);
-        float bx = *(float*)(p + 0xc);
-        float by = *(float*)(p + 0x10);
-        float bz = *(float*)(p + 0x14);
-        b.x = lbl_80540DD4 + bx;
-        b.y = lbl_80540DD4 + by;
-        b.z = bz;
+        V b(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
         *(unsigned long*)(p + 0x234) = fn_8013CC50(*(unsigned long*)(p + 4), &b, 0x427, 1, 0, 0, 0, 1, lbl_80540DD8);
     } else {
-        Vec3CC c;
-        Vec3CC d;
         *(unsigned long*)(p + 0x240) = 0;
-        float cx = *(float*)(p + 0xc);
-        float cy = *(float*)(p + 0x10);
-        float cz = *(float*)(p + 0x14);
-        c.x = lbl_80540DD4 + cx;
-        c.y = lbl_80540DD4 + cy;
-        c.z = cz;
+        V c(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
         *(unsigned long*)(p + 0x238) = fn_8013CC50(*(unsigned long*)(p + 4), &c, 0x42d, 1, 0, 0, 0, 1, lbl_80540DD8);
-        float dx = *(float*)(p + 0xc);
-        float dy = *(float*)(p + 0x10);
-        float dz = *(float*)(p + 0x14);
-        d.x = lbl_80540DD4 + dx;
-        d.y = lbl_80540DD4 + dy;
-        d.z = dz;
+        V d(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
         *(unsigned long*)(p + 0x23c) = fn_8013CC50(*(unsigned long*)(p + 4), &d, 0x42e, 1, 0, 0, 0, 1, lbl_80540DD8);
     }
     *(unsigned long*)(p + 0x244) = 0xf;
