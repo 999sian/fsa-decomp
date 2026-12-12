@@ -32,13 +32,10 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
 }
 
 static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __restrict v, JGeometry::TVec3<f32>* out) {
+    f32 z = v->z;
     out->set(0.0f, 0.0f, 0.0f);
-    if (v->z <= *(f32*)(p + 0x14)) {
-        f32 dx = v->x - *(f32*)(p + 0x0);
-        f32 dy = v->y - *(f32*)(p + 0x4);
-        f32 dx2 = dx * dx;
-        f32 dy2 = dy * dy;
-        f32 d = JMAFastSqrt(dx2 + dy2);
+    if (z <= *(f32*)(p + 0x14)) {
+        f32 d = JMAFastSqrt(pushDistSq(v->x, *(f32*)(p + 0x0), v->y, *(f32*)(p + 0x4)));
         if (d <= *(f32*)(p + 0x18)) {
             f32 t = 0.0f;
             if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
@@ -58,7 +55,7 @@ static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __r
     }
 }
 
-extern "C" void fn_801EB00C(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
+extern "C" void fn_801EB00C(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
 
