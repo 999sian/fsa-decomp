@@ -1514,7 +1514,9 @@ static inline u8 SwapNibble802F(u8 v) {
 }
 static inline void CopySwapNibbles802F(u8* dst, const u8* src, u32 len) {
     for (u32 i = 0; i < len; i++) {
-        dst[i] = SwapNibble802F(src[i]);
+        u8 v = src[i];
+        v = ((v >> 4) & 0xf) | ((v & 0xf) << 4);
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
@@ -1529,12 +1531,7 @@ extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u
     s32 len;
     const u8* base;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed((u8*)src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
-        } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
-        }
+        s32 r = ResourceSize802F(src);
         if (r < 0) len = 0x8000;
         else len = r;
     } else len = size;
@@ -1734,33 +1731,35 @@ extern "C" void fn_802F9DA8(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
 }
 #pragma opt_propagation reset
 extern "C" void fn_802FA160(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
-    u8* __restrict out; u8* self; s32 index;
-    self=this_; index=idx; out=dst;
+    u8* out;
+    u8* self;
+    s32 index;
+    self = this_;
+    index = idx;
+    out = dst;
     s32 len;
-    const u8* __restrict base;
-    if(size==0) {
+    const u8* base;
+    if (size == 0) {
         s32 r;
-        if(JKRDecomp::checkCompressed((u8*)src)) r=(src[4]<<24)|(src[5]<<16)|(src[6]<<8)|src[7];
-        else r=(*(JKRArchive**)((u8*)lbl_8053AAF8+0xa4))->getResSize(src);
-        if(r<0) len=0x8000;
-        else len=r;
-    } else len=size;
-    u32* __restrict table=(u32*)(self+index*4);
-    out= (u8*)table[1]+(u32)out;
-    if(JKRDecomp::checkCompressed((u8*)src)) {
-        JKRDecomp::decode((u8*)src,*(u8**)(self+0xf8),0x8000,0);
-        base=*(u8**)(self+0xf8);
-    } else base=src;
-    base+=a;
-    for(u32 i=0;i<(u32)len;i++) {
-        u32 b=base[i];
-        out[i]=((b&240)>>4)|((b&15)<<4);
-    }
-    DCFlushRange(out,len);
-    if(index==1) {
-        u8* p=*(u8**)(self+8)+0x200;
-        u8* q=*(u8**)(self+0x238c);
-        for(u32 i=0;i<0x100;i++) *q++=*p++;
+        if (JKRDecomp::checkCompressed((u8*)src)) {
+            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        } else {
+            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+        }
+        if (r < 0) len = 0x8000;
+        else len = r;
+    } else len = size;
+    out = ((u8**)(self + 4))[index] + (u32)out;
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        JKRDecomp::decode((u8*)src, *(u8**)(self + 0xf8), 0x8000, 0);
+        base = *(u8**)(self + 0xf8);
+    } else base = src;
+    base += a;
+    CopySwapNibbles802F(out, base, len);
+    if (index == 1) {
+        u8* p = *(u8**)(self + 8) + 0x200;
+        u8* q = *(u8**)(self + 0x238c);
+        for (u32 i = 0; i < 0x100; i++) *q++ = *p++;
     }
 }
 extern "C" f32 lbl_80541524;
