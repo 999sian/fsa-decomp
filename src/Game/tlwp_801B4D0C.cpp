@@ -180,14 +180,24 @@ extern "C" void fn_801B6170(char* p) {
         TlwpRect r = *(TlwpRect*)(cfg + 0xcc);
         TlwpVec v;
         TlwpVec* pos = (TlwpVec*)(p + 0xc);
-        f32 x = pos->x;
+        f32 t;
+        f32 z;
+        f32 y;
+        f32 x;
+        f32 top;
+        x = pos->x;
         v.x = x;
-        f32 y = pos->y;
+        y = pos->y;
         v.y = y;
-        tlwpLerp(&v, &r, lbl_8053EA88, pos->z);
+        z = pos->z;
+        t = lbl_8053EA88;
+        top = r.y0;
+        v.x = r.x0 + t * (r.x1 - r.x0);
+        v.y = top + t * (r.y1 - top);
+        v.z = z;
         v.x = x;
         v.y = y;
-        v.z = pos->z;
+        v.z = z;
         v.x += lbl_8053EA8C;
         v.y += lbl_8053EA90;
         for (s32 i = 0; i < 20; i++) {
