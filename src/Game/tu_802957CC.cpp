@@ -688,7 +688,7 @@ extern "C" u8 fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* p, s32 a);
 extern "C" void fn_802984B0(void* p);
 extern "C" void fn_80298978(void* p);
-extern "C" void fn_80298C18(void* p);
+extern "C" void fn_80298C18(char* self);
 extern "C" void fn_80298FC4(char* self);
 extern "C" void fn_80299374(char* self);
 extern "C" void fn_80299720(char* self);
