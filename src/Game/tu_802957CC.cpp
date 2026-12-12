@@ -392,26 +392,6 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
 
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-// Warns the players inside the house this block leads to.
-static inline void houseWarnPlayers(char* self) {
-    s32 i;
-    s32 n;
-    for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) != 0 && fn_8022F514(i) == 0) {
-            n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
-            n = n == 0 ? 0 : n + 7;
-            if (n == fn_8023DE58(i)) {
-                n = *(s32*)(self + 4);
-                if (fn_802317F0(i, n, fn_8023E724(i), self + 0xc, 0x1f) != 0) {
-                    *(self + (i + 0x2bc)) = 1;
-                } else {
-                    n = *(s32*)(self + 4);
-                    *(self + (i + 0x2bc)) = fn_802317F0(i, n, fn_8023E724(i), self + 0xc, 0x21);
-                }
-            }
-        }
-    }
-}
 extern "C" void fn_80295C40(void* p) {
     s32 i;
     s32 n;
