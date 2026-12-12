@@ -346,10 +346,6 @@ bool JASAramStream::headerLoad(u32 p1, int p2) {
 }
 
 #pragma opt_loop_invariants off
-static inline JKRAramBlock *loadChannelToAram(u8 *buf, u32 aramBlock, u32 channelOffset, u32 size, JKRExpandSwitch expandSwitch, u32 fileSize, JKRHeap *heap, int id, u32 *pSize) {
-    return JKRAram::mainRamToAram(buf, aramBlock + channelOffset, size, expandSwitch, fileSize, heap, id, pSize);
-}
-
 bool JASAramStream::load() {
     JAS_CS_START
     mFreeBlockCount--;
