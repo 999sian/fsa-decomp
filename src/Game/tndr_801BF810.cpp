@@ -290,12 +290,6 @@ extern "C" const f32 lbl_8053ED7C;
 extern "C" void fn_801CD8E4(f32* value, f32 target, f32 rate, f32 eps);
 extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
 
-static inline JGeometry::TVec2<f32> tndrSub(const JGeometry::TVec2<f32>& a, const JGeometry::TVec2<f32>& b) {
-    JGeometry::TVec2<f32> v(a);
-    v -= b;
-    return v;
-}
-
 static inline JGeometry::TVec2<f32> tndrRotate(const JGeometry::TVec2<f32>& v, s16 angle) {
     f32 sn = JMASSin(angle);
     f32 cs = JMASCos(angle);
