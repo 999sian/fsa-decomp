@@ -537,7 +537,6 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
     }
 }
 // Draws a player's sprites that go behind the room's, with the players' among them by rank and y.
-#pragma opt_lifetimes on
 extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
     s32* p;
@@ -585,8 +584,9 @@ extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0,
     }
 
     while (left >= 0 || right >= 0 || count >= 0) {
+        s32 leftRank;
         s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
-        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
+        leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
         s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
             (count < 0 || rightRank < rank ||
