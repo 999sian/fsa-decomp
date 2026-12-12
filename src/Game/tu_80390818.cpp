@@ -182,13 +182,24 @@ extern "C" void* fn_801F856C(void);
 extern "C" u8* fn_801F666C(void* mgr, s32 id);
 extern "C" u8 fn_802EB27C(u8* actor);
 
+static inline u8* Tu80390818_findActor(s32 id) {
+    if (Tu80390818_isShared() == true) {
+        return fn_801F666C(fn_801F856C(), id);
+    }
+    return 0;
+}
+
+static inline u8* Tu80390818_getActor(s32 id) {
+    return fn_801F666C(fn_801F856C(), id);
+}
+
+#pragma opt_strength_reduction off
 extern "C" s32 fn_803908D0(Tu80390818* t) {
-    s32 off;
-    s32 i;
+    Tu80390818* p = t;
     s32 id;
-    off = 0;
-    for (i = 0; i < 4; i++, off += 4) {
-        id = *(s32*)((u8*)t->m48 + 0x180 + off);
+    s32 off = 0;
+    for (int i = 0; i < 4; i++, off += 4) {
+        id = *(s32*)((u8*)p->m48 + 0x180 + off);
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
                 u8* a = fn_801F666C(fn_801F856C(), id);
@@ -196,9 +207,9 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
                     return 0;
                 }
             }
-            *(s32*)((u8*)t->m48 + 0x180 + off) = -1;
+            *(s32*)((u8*)p->m48 + 0x180 + off) = -1;
         }
-        id = *(s32*)((u8*)t->m4C + 0x180 + off);
+        id = *(s32*)((u8*)p->m4C + 0x180 + off);
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
                 u8* a = fn_801F666C(fn_801F856C(), id);
@@ -206,12 +217,12 @@ extern "C" s32 fn_803908D0(Tu80390818* t) {
                     return 0;
                 }
             }
-            *(s32*)((u8*)t->m4C + 0x180 + off) = -1;
+            *(s32*)((u8*)p->m4C + 0x180 + off) = -1;
         }
     }
     return 1;
 }
-#pragma opt_propagation reset
+#pragma opt_strength_reduction reset
 extern "C" void fn_80390B64(Tu80390818* t) {
     if (t->m24 == 5) {
         Tu80390818_Sub* p = t->m4C;
