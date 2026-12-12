@@ -174,7 +174,6 @@ static inline J2DPicture* cutsceneNewPicture(const ResTIMG* image) { return new 
 #pragma opt_propagation on
 extern "C" void fn_80368198(Sub8036C0EC* this_) {
     char* self = (char*)this_;
-    const ResTIMG* image;
 
     if (*(u8*)(self + 0x270) != 0) {
         if (*(s32*)(self + 0x274) < 0x80) {
@@ -188,9 +187,7 @@ extern "C" void fn_80368198(Sub8036C0EC* this_) {
             *(f32*)(self + 0x290) = 0.0f;
         }
         if (*(J2DPicture**)(self + 0x314) == NULL) {
-            JKRFileLoader* loader = *(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4);
-            image = (const ResTIMG*)loader->getResource(0x3f3f3f3f, (const char*)lbl_8053A1C8);
-            *(J2DPicture**)(self + 0x314) = new J2DPicture(image);
+            *(J2DPicture**)(self + 0x314) = cutsceneNewPicture((const ResTIMG*)(*(JKRFileLoader**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_8053A1C8));
         }
         fn_8013B490(lbl_8053AB10);
         (*(J2DPicture**)(self + 0x314))->setBlackWhite(JUtility::TColor(0xffffffff), JUtility::TColor(0));
