@@ -267,6 +267,22 @@ void fn_80222668(void* this_, s32 state) {
 extern "C" const f32 lbl_8053FEC0, lbl_8053FEC4, lbl_8053FEC8, lbl_8053FECC, lbl_8053FED0, lbl_8053FED4, lbl_8053FED8, lbl_8053FEDC, lbl_8053FEE0, lbl_8053FEE4, lbl_8053FEE8, lbl_8053FEEC;
 extern "C" f32 __fmadds(f32, f32, f32);
 extern "C" f32 __fmsubs(f32, f32, f32);
+static inline void ZslaLaunchUp(char* a, f32 height) {
+    f32 r;
+    f32 one;
+    f32 vx;
+    one = 1.0f;
+    vx = 0.0f;
+    ZslaRandomFloat u;
+    ZslaGame* g = lbl_8053AAF8;
+    g->rnd.seed = g->rnd.seed * 0x19660d + 0x3c6ef35f;
+    u.s = (g->rnd.seed >> 9) | 0x3f800000;
+    r = u.f - one;
+    JGeometry::TVec3<f32> vel(vx, 3.2f + 0.6f * (2.0f * r - one), vx);
+    *(JGeometry::TVec3<f32>*)(a + 0x3c) = vel;
+    *(u8*)(a + 0x194) = 1;
+    *(s32*)(a + 0x23c) = (s32)(height * (one / *(f32*)(a + 0x40)));
+}
 static inline void ZslaLaunch(char* a) {
     f32 r = lbl_8053AAF8->rnd.get_ufloat_1();
     f32 vx = 0.0f;
