@@ -836,6 +836,26 @@ static inline void getSlotNeighbours(char* this_, u8* prev, u8* cur, u8* next) {
     if (next) *next = b;
 }
 
+static inline u8 tndrCheckTurnBack(char* this_) {
+    u8 done = 0;
+    u8 next;
+    u8 cur;
+    u8 prev;
+    getSlotNeighbours(this_, &prev, &cur, &next);
+    if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, prev) ||
+        fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, next)) {
+        *(s32*)(this_ + 0x2a8) = 0;
+        *(u32*)(this_ + 0x230) &= 0xfffdefff;
+        *(u32*)(this_ + 0x230) |= 0x400000;
+        const JGeometry::TVec3<f32>& pos = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
+        *(f32*)(this_ + 0x32c) = pos.x;
+        *(f32*)(this_ + 0x330) = pos.y;
+        *(f32*)(this_ + 0x334) = pos.z;
+        done = 1;
+    }
+    return done;
+}
+
 extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
     u8 bA;
     u8 bB;
