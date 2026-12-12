@@ -192,6 +192,7 @@ static inline void fsaDrawActors(FsaSlot* slots, const s32 index) {
     }
 }
 static inline u8 fsaHasEntries(FsaSlot* s) { return s->count > 0; }
+static inline bool fsaFlag(u8 value) { return value; }
 static inline void fsaCheckWork(u8* self, u8 both, bool& entries, bool& out) {
     FsaSlot* slots = (FsaSlot*)self;
     bool work;
