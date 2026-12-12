@@ -272,7 +272,6 @@ extern "C" void fn_8015F9C0(u8* p) {
             (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6), col);
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_8016005C(u8* p) {
     for (int i = 0; i < 32; i++) {
         if (*(s32*)(p + 0x204 + i * 4) > 0) {
