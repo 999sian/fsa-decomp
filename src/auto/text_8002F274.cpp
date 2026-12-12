@@ -245,6 +245,35 @@ extern "C" void* fn_8002F34C(const void* data, JKRHeap* heap) {
     }
     return bank;
 }
+// TOffset<T>::ptr() of each record type, on the out-of-line converters below.
+static inline JASBNKParser::TInst* getPtr(const JASBNKParser::TOffset<JASBNKParser::TInst>& offset, const void* base) {
+    return (JASBNKParser::TInst*)fn_80030454((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TOsc* getPtr(const JASBNKParser::TOffset<JASBNKParser::TOsc>& offset, const void* base) {
+    return (JASBNKParser::TOsc*)fn_8003043C((char*)base, *(u32*)&offset);
+}
+static inline JASOscillator::Point* getPtr(const JASBNKParser::TOffset<JASOscillator::Point>& offset, const void* base) {
+    return (JASOscillator::Point*)fn_80030424((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TRand* getPtr(const JASBNKParser::TOffset<JASBNKParser::TRand>& offset, const void* base) {
+    return (JASBNKParser::TRand*)fn_8003040C((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TSense* getPtr(const JASBNKParser::TOffset<JASBNKParser::TSense>& offset, const void* base) {
+    return (JASBNKParser::TSense*)fn_800303F4((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TKeymap* getPtr(const JASBNKParser::TOffset<JASBNKParser::TKeymap>& offset, const void* base) {
+    return (JASBNKParser::TKeymap*)fn_800303DC((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TVmap* getPtr(const JASBNKParser::TOffset<JASBNKParser::TVmap>& offset, const void* base) {
+    return (JASBNKParser::TVmap*)fn_800303C4((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TPerc* getPtr(const JASBNKParser::TOffset<JASBNKParser::TPerc>& offset, const void* base) {
+    return (JASBNKParser::TPerc*)fn_800303AC((char*)base, *(u32*)&offset);
+}
+static inline JASBNKParser::TPmap* getPtr(const JASBNKParser::TOffset<JASBNKParser::TPmap>& offset, const void* base) {
+    return (JASBNKParser::TPmap*)fn_80030394((char*)base, *(u32*)&offset);
+}
+
 extern "C" void* fn_8002FB90(const void* data, JKRHeap* heap) {
     if (heap == 0) {
         heap = JASDram;
