@@ -1415,10 +1415,8 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
 }
 
 // One player's counters, crowns and timer bars.
-static inline void HudUpdatePlayer(void* obj, s32 i) {
-    u8* this_ = (u8*)obj;
+static inline void HudUpdatePlayer(u8* this_, s32 i) {
     u8 mask = 1 << i;
-#define base lbl_8048E1B8
     HudUpdateActive(this_, mask);
     if (lbl_8053AAF8[0x82] & mask) {
         fn_804253E0(this_, i);
@@ -1426,15 +1424,15 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
             if (fn_8023DE58(i) >= 8) {
                 if (!(this_[0x258] & mask)) {
                     this_[0x258] |= (u8)(1 << i);
-                    GetHeart(*(u8**)(this_ + 0x18), ((u64*)(base + 0xda8))[i])[0xb0] = 1;
-                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[i])[0xb0] = 1;
-                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xde8))[i])[0xb0] = 0;
+                    GetHeart(*(u8**)(this_ + 0x18), ((u64*)(lbl_8048E1B8 + 0xda8))[i])[0xb0] = 1;
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[i])[0xb0] = 1;
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xde8))[i])[0xb0] = 0;
                 }
             } else if (this_[0x258] & mask) {
                 this_[0x258] &= ~mask;
-                GetHeart(*(u8**)(this_ + 0x18), ((u64*)(base + 0xda8))[i])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xdc8))[i])[0xb0] = 0;
-                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xde8))[i])[0xb0] = 1;
+                GetHeart(*(u8**)(this_ + 0x18), ((u64*)(lbl_8048E1B8 + 0xda8))[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xdc8))[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xde8))[i])[0xb0] = 1;
             }
         }
         fn_80423DF0(this_, i);
@@ -1442,11 +1440,11 @@ static inline void HudUpdatePlayer(void* obj, s32 i) {
             if (!(this_[0x25a] & mask)) {
                 if (fn_8023BD70(i)) {
                     this_[0x25a] |= (u8)(1 << i);
-                    GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xec8))[i])[0xb0] = 1;
+                    GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xec8))[i])[0xb0] = 1;
                 }
             } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0 || (this_[0x255] & mask)) {
                 this_[0x25a] &= ~mask;
-                GetHeart(*(u8**)(this_ + 4), ((u64*)(base + 0xec8))[i])[0xb0] = 0;
+                GetHeart(*(u8**)(this_ + 4), ((u64*)(lbl_8048E1B8 + 0xec8))[i])[0xb0] = 0;
             }
         }
         if (this_[0x255] & mask) {
