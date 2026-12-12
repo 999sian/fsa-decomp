@@ -214,11 +214,13 @@ struct BogfSlots {
 // Picks a random player other than the current target whose slot is free.
 static inline s32 bogfPickPlayer(u8* this_) {
     s32 out[4];
-    s32 count = 0;
+    s32* o = out;
     s32 pick = -1;
+    s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
         if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
-            out[count++] = i;
+            *o++ = i;
+            count++;
         }
     }
     if (count > 0) {
