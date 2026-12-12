@@ -149,16 +149,13 @@ extern "C" void fn_80217AB8(u8* p) {
 }
 
 extern "C" void fn_80217BC8(u8* p) {
-    Actor* sub;
     void* obj;
     f32 y;
     f32 x;
 
     if (*(void**)(p + 0x8) == NULL) {
-        sub = *(Actor**)(p + 0x18);
-        void* pos = &sub->field_0C;
-        u32 id = sub->field_04;
-        *(void**)(p + 0x8) = fn_8013CC50(id, pos, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
+        u32* a = *(u32**)(p + 0x18);
+        *(void**)(p + 0x8) = fn_8013CC50(a[1], &a[3], 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0x8);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -171,10 +168,8 @@ extern "C" void fn_80217BC8(u8* p) {
         }
     }
     if (*(void**)(p + 0xc) == NULL) {
-        sub = *(Actor**)(p + 0x18);
-        void* pos = &sub->field_0C;
-        u32 id = sub->field_04;
-        *(void**)(p + 0xc) = fn_8013CC50(id, pos, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
+        u32* a = *(u32**)(p + 0x18);
+        *(void**)(p + 0xc) = fn_8013CC50(a[1], &a[3], 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0xc);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -188,35 +183,31 @@ extern "C" void fn_80217BC8(u8* p) {
     }
 }
 
-extern "C" void fn_80217CD8(u8* p) {
-    void* obj;
-    f32 y;
-    f32 x;
-
-    if (*(void**)(p + 0x0) == NULL) {
-        *(void**)(p + 0x0) = fn_8013CC50((*(Actor**)(p + 0x18))->field_04, &(*(Actor**)(p + 0x18))->field_0C, 0x228, 1, 1.0f, 1, 0, 0, 1);
-        obj = *(void**)(p + 0x0);
-        if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0xb0) = x;
-            *(f32*)((u8*)obj + 0xb4) = y;
+extern "C" void fn_80217CD8(void** p) {
+    if (p[0] == 0) {
+        u32* sub = (u32*)p[6];
+        p[0] = fn_8013CC50(sub[1], sub + 3, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
+        u8* r = (u8*)p[0];
+        if (r != 0) {
+            *(f32*)(r + 0x98) = lbl_804CD838[0];
+            *(f32*)(r + 0x9c) = lbl_804CD838[1];
+            *(f32*)(r + 0xa0) = lbl_804CD838[2];
+            f32 y = lbl_804CD838[1];
+            *(f32*)(r + 0xb0) = lbl_804CD838[0];
+            *(f32*)(r + 0xb4) = y;
         }
     }
-    if (*(void**)(p + 0x4) == NULL) {
-        *(void**)(p + 0x4) = fn_8013CC50((*(Actor**)(p + 0x18))->field_04, &(*(Actor**)(p + 0x18))->field_0C, 0x229, 1, 1.0f, 1, 0, 0, 1);
-        obj = *(void**)(p + 0x4);
-        if (obj != NULL) {
-            *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0x9c) = lbl_804CD838[1];
-            *(f32*)((u8*)obj + 0xa0) = lbl_804CD838[2];
-            y = lbl_804CD838[1];
-            x = lbl_804CD838[0];
-            *(f32*)((u8*)obj + 0xb0) = x;
-            *(f32*)((u8*)obj + 0xb4) = y;
+    if (p[1] == 0) {
+        u32* sub = (u32*)p[6];
+        p[1] = fn_8013CC50(sub[1], sub + 3, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
+        u8* r = (u8*)p[1];
+        if (r != 0) {
+            *(f32*)(r + 0x98) = lbl_804CD838[0];
+            *(f32*)(r + 0x9c) = lbl_804CD838[1];
+            *(f32*)(r + 0xa0) = lbl_804CD838[2];
+            f32 y = lbl_804CD838[1];
+            *(f32*)(r + 0xb0) = lbl_804CD838[0];
+            *(f32*)(r + 0xb4) = y;
         }
     }
 }
@@ -310,5 +301,5 @@ extern "C" void fn_80218020(void** p) {
 
 #include "Game/SinitPoolChain.h"
 
-void fn_80218044(void) {}
+
 
