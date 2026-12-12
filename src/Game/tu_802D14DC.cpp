@@ -298,6 +298,12 @@ inline void setYasiEmitter(char* p, s32 direction, s32 effect) {
         *(s32*)(p + 0x244) = direction;
     }
 }
+inline void setYasiNearFlag(char* a, char* p) {
+    f32 dy = *(f32*)(a + 0x10) - *(f32*)(p + 0x10);
+    f32 dx = *(f32*)(a + 0xc) - *(f32*)(p + 0xc);
+    f32 d = std::sqrtf(dx * dx + dy * dy);
+    if (d < lbl_80540F00) *(s16*)(a + 0x94) = 2;
+}
 #pragma opt_lifetimes on
 extern "C" void fn_802D1FEC(void* this_) {
     u8* actor;
