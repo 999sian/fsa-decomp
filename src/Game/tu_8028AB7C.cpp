@@ -64,8 +64,8 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
     m[0][1] = s * (ss * cz - cs);
     m[1][1] = s * (ss * sz + cc);
     m[2][1] = s * (sx * cy);
-    m[0][2] = s * (cc * sy + sxsz);
-    m[1][2] = s * (cs * sy - sc);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
     m[2][2] = s * (cx * cy);
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
@@ -75,38 +75,16 @@ static inline void platformRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) 
 #pragma opt_propagation on
 #pragma opt_common_subs on
 extern "C" void fn_8028AB7C(u8* this_) {
-    f32 ry; f32 sc; f32 cx; f32 sx; f32 sy; f32 sz; f32 cy; f32 sxsy; f32 cz;
     if (*(f32*)(this_ + 0x240) <= 0.0f) return;
     DrawRec rec;
     f32 m[3][4];
     rec.b1d = -1;
-    ry = lbl_805404C4 * (lbl_805404C8 * (lbl_805404CC - *(f32*)(this_ + 0x240)));
-    sc = *(f32*)(this_ + 0x240);
-    sx = sin(lbl_805404C0);
-    sy = sin(ry);
-    sz = sin(lbl_805404C0);
-    cx = cos(lbl_805404C0);
-    cy = cos(ry);
-    cz = cos(lbl_805404C0);
-    sxsy = sx * sy;
-    f32 cxsz = cx * sz;
-    f32 sxcz = sx * cz;
-    f32 cxcz = cx * cz;
-    f32 sxsz = sx * sz;
-    m[0][3] = lbl_805404C0;
-    m[1][3] = lbl_805404C0;
-    m[2][3] = lbl_805404C0;
-    m[0][0] = sc * (cy * cz);
-    m[1][0] = sc * (cy * sz);
-    m[2][0] = sc * -sy;
-    m[0][1] = sc * (sxsy * cz - cxsz);
-    m[1][1] = sc * (sxsy * sz + cxcz);
-    m[2][1] = sc * (sx * cy);
-    m[0][2] = sc * (cxcz * sy + sxsz);
-    m[1][2] = sc * (cxsz * sy - sxcz);
-    m[2][2] = sc * (cx * cy);
+    f32 angle = lbl_805404C4 * (lbl_805404C8 * (1.0f - *(f32*)(this_ + 0x240)));
+    f32 scale = *(f32*)(this_ + 0x240);
+    f32 zero = 0.0f;
+    platformRotMtx(m, zero, angle, zero, scale);
     rec.w18 = m;
-    fn_801F06F0(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x25c) + 0x129, &rec, -1, lbl_805404CC, lbl_805404CC);
+    fn_801F06F0(this_, "enemy_gc_sob.bin", *(s32*)(this_ + 0x25c) + 0x129, &rec, -1, 1.0f, 1.0f);
 }
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
