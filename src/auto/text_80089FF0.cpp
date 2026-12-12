@@ -85,17 +85,8 @@ static inline bool showExceptionAddress(const u32 addr, char* const base = lbl_8
                     char* zero = &lbl_8053B868;
                     bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
                     if (mapped == true) {
-                        const u8* last = (const u8*)mapName;
-                        const u8* p = (const u8*)mapName;
-                        char* out = name;
-                        while (*p) { if (*p == '\\') last = p; p++; }
-                        if (*last == '\\') last++;
-                        int n = 0;
-                        while (*last && n < 0x20) {
-                            if (*last == '.') break;
-                            n++; *out++ = *last++;
-                        }
-                        *out = 0;
+                                                  copyModuleName((u8*)mapName, (u8*)name, 0x20);
+
                         lbl_8053A914->print_f(base + 0x3a4, zero, name, sectionOffset, sectionIndex);
                         flag = 0;
                     }
