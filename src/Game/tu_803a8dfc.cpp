@@ -2503,9 +2503,8 @@ static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count
     }
 }
 
-static inline void IntroMoveY(Menu_Intro* p, const u64& tag, f32 y) {
-    f32 x = p->screens[p->cur]->search(tag)->getBounds()->i.x;
-    p->screens[p->cur]->search(tag)->move(x, y);
+static inline void IntroMoveBy(J2DPane* pane, f32 x, f32 y, f32 offset) {
+    pane->move(x, y + offset);
 }
 
 extern TagPair lbl_804762D0[];
