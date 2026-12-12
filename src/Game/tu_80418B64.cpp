@@ -175,6 +175,11 @@ static inline void SetCounterDigit8041(u8* self, const u64* a, const u64* b, u32
     GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
+// One player's row of hudTimerTagsA8041 / hudTimerTagsB8041.
+struct HudTimerRow8041 {
+    u64 tags[5];
+};
+
 // Sets digit `pos` of a player's counter (both picture layers) to texture tex.
 static inline void SetTimerDigit8041(u8* self, u32 tex, s32 idx, u32 pos) {
     GetPicture(self, hudTimerTagsA8041[idx][pos])->changeTexture((ResTIMG*)tex, 0);
@@ -1008,6 +1013,7 @@ extern "C" void fn_8041B69C(u8* self) {
     }
 }
 
+#pragma opt_lifetimes on
 extern "C" void fn_8041C0C0(u8* self, s32 idx) {
     if (self[0x28b] & (u8)(1 << idx)) {
         s32 n;
@@ -1015,22 +1021,23 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
         s32 value = ((s32*)(lbl_80529DEC + 0xe8))[idx];
         s32 i;
         s32 digit;
+        u32 tex;
         n = value;
         if (value > 9999) {
             n = 9999;
         }
         if (n < 0) {
-            const u64* tags = hudTimerTagsA8041[idx];
+            const u64* tags = &hudTimerTagsA8041[idx][0];
             for (i = 0; i < 5; i++) {
-                GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+                GetPicture(self, hudTimerTagsA8041[idx][i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
             if (n < -5000) {
                 n = -5000;
             }
             n *= -1;
-            u32 tag = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, tags[0])->changeTexture((ResTIMG*)tag, 0);
-            GetPicture(self, hudTimerTagsB8041[idx][0])->changeTexture((ResTIMG*)tag, 0);
+            tex = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
+            GetPicture(self, *tags)->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, hudTimerTagsB8041[idx][0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsA8041[idx][4])->show();
             GetPicture(self, hudTimerTagsB8041[idx][4])->show();
             which = 1;
@@ -1043,17 +1050,18 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
         }
         digit = n / 1000;
         n %= 1000;
-        SetCounterDigit8041(self, hudTimerTagsA8041[idx], hudTimerTagsB8041[idx], which, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
+        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
+        SetTimerDigit8041(self, tex, idx, which);
         digit = n / 100;
         n %= 100;
-        SetCounterDigit8041(self, hudTimerTagsA8041[idx], hudTimerTagsB8041[idx], which + 1, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
+        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[digit]), idx, which + 1);
         digit = n / 10;
         n %= 10;
-        SetCounterDigit8041(self, hudTimerTagsA8041[idx], hudTimerTagsB8041[idx], which + 2, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
-        SetCounterDigit8041(self, hudTimerTagsA8041[idx], hudTimerTagsB8041[idx], which + 3, fn_804030C4(0x54494d47, lbl_804B139C[n]));
+        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[digit]), idx, which + 2);
+        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[n]), idx, which + 3);
     }
 }
-
+#pragma opt_lifetimes reset
 extern const u64 lbl_8048D320[];
 extern const char* lbl_804B13C4[];
 extern u8 lbl_8050EC80[];
