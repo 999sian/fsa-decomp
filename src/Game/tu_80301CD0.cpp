@@ -904,6 +904,9 @@ static inline u8 tu80301_isConnected(s32 i) {
 static inline s32 tu80301_textLength(const char* str) {
     return (*(TextCall_80301CD0**)((u8*)lbl_8053AAF8 + 0xa4))->measure(tu80301_text()->convert('????', str));
 }
+static inline MsgEntry_80301CD0* tu80301_tailMessage(s32 i) {
+    return &((MsgEntry_80301CD0(*)[32])lbl_804FBC18)[i][lbl_80504A28[i]];
+}
 static inline void tu80301_fillMessage(MsgEntry_80301CD0* e, const char* str, s32 len, u32 color, u8 b, s32 id) {
     e->f100 = (len + 3) / 4;
     e->f114 = color;
