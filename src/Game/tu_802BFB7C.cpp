@@ -166,17 +166,18 @@ static inline void createRoomItem(s32 player, Vec* position, u32 param) {
 
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
     u32 tableOffset;
     u32 offset;
     u32 roomBits;
     s32 i;
     s32 selected;
+    s32 ownDestination;
+    s32 original;
     const u8* table;
     s32 index;
-    u32 param;
-    s32 destination;
-    s32 original = room;
+    original = room;
     selected = original;
     if ((u8)fn_8022F514(original)) selected = fn_8022F3DC(original);
     if (lbl_8053AAF8[0x7e] == 1) {
@@ -206,50 +207,57 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
             if ((u8)fn_8022F514(i) == 1) {
                 if (selected == fn_8022F3DC(i)) {
                     if (i == room) {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
-                param = offset + param;
-                createRoomItem(i, &pos, param);
-            } else {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
-                param += 0x30000000;
-                param = offset + param;
-                destination = fn_8023DE58(i);
-                void* manager = fn_801F856C();
-                Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
-            }
+                        u32 baseValue = *(const u32*)(table + tableOffset);
+                        original = baseValue + roomBits;
+                        original = offset + original;
+                        ownDestination = fn_8023DE58(i);
+                        void* manager = fn_801F856C();
+                        Actor_CreateByID(manager, 0x494D5550, (void*)ownDestination, &pos, original, -1, -1);
+                    } else {
+                        u32 baseValue = *(const u32*)(table + tableOffset);
+                        s32 destination;
+                        u32 sum = baseValue + roomBits;
+                        u32 param = sum + 0x30000000;
+                        param = offset + param;
+                        destination = fn_8023DE58(i);
+                        void* manager = fn_801F856C();
+                        Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                    }
                 }
             } else if (i == selected) {
                 if (i == room) {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
-                param = offset + param;
-                destination = fn_8023DE58(i);
-                void* manager = fn_801F856C();
-                Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
-            } else {
-                u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
-                param += 0x30000000;
-                param = offset + param;
-                destination = fn_8023DE58(i);
-                void* manager = fn_801F856C();
-                Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
-            }
+                    u32 baseValue = *(const u32*)(table + tableOffset);
+                    s32 destination;
+                    u32 param = baseValue + roomBits;
+                    param = offset + param;
+                    destination = fn_8023DE58(i);
+                    void* manager = fn_801F856C();
+                    Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                } else {
+                    u32 baseValue = *(const u32*)(table + tableOffset);
+                    s32 destination;
+                    u32 sum = baseValue + roomBits;
+                    u32 param = sum + 0x30000000;
+                    param = offset + param;
+                    destination = fn_8023DE58(i);
+                    void* manager = fn_801F856C();
+                    Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
+                }
             }
         } else {
             if (i == room) {
                 u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
+                s32 destination;
+                u32 param = baseValue + roomBits;
                 param = offset + param;
                 destination = fn_8023DE58(i);
                 void* manager = fn_801F856C();
                 Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
             } else {
                 u32 baseValue = *(const u32*)(table + tableOffset);
-                param = baseValue + roomBits;
-                param += 0x30000000;
+                s32 destination;
+                u32 sum = baseValue + roomBits;
+                u32 param = sum + 0x30000000;
                 param = offset + param;
                 destination = fn_8023DE58(i);
                 void* manager = fn_801F856C();
@@ -267,6 +275,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
     }
     return 1;
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_802C0278(char* p) {
