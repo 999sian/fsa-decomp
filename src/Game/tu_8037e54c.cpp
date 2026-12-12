@@ -2374,8 +2374,8 @@ extern void* lbl_8053AF80;
 extern "C" void fn_80458880(void* p, s32 a, s32 b);
 static inline s32 resolved(s32 p) { return resolvePlayer(p); }
 #define SUBFLAGS(p) (*(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28))
-static inline void setSubFlag(const s32 p, const u16 bit) { SUBFLAGS(p) |= bit; }
-static inline u8* getSub(const s32 p) { return (u8*)lbl_8053AD78->sub[p]; }
+static inline void setSubFlag(s32 p, u16 bit) { SUBFLAGS(p) |= bit; }
+static inline u8* getSub(s32 p) { return (u8*)lbl_8053AD78->sub[p]; }
 static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     u8* sub = (u8*)lbl_8053AD78->sub[p];
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
