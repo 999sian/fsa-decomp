@@ -1003,7 +1003,7 @@ soundStarted:
 #include "JSystem/JAudio/JAUInitializer.h"
 #include "JSystem/JAudio/JAUAudioArchive.h"
 struct FsaAudienceSetting {
-    FsaAudienceSetting(); // fn_8003C984
+    FsaAudienceSetting(); // __ct__18FsaAudienceSettingFv
     virtual ~FsaAudienceSetting();
     u8 pad[0x4c];
 };
