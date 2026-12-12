@@ -1469,6 +1469,17 @@ static inline u16 ConvertPalette802F(u8* dst, u8* src, u32 len) {
     }
     return first;
 }
+// Unpacks a compressed resource into the renderer's work buffer; others are used in place.
+static inline u8* UnpackResource802F(u8* this_, u8* src) {
+    u8* data;
+    if (JKRDecomp::checkCompressed(src)) {
+        JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
+        data = *(u8**)(this_ + 0xf8);
+    } else {
+        data = src;
+    }
+    return data;
+}
 // The same conversion, for palettes whose very first color isn't needed.
 static inline void ConvertPaletteRows802F(u8* dst, u8* src, u32 len) {
     for (s32 i = 0; (u32)i < len; i += 2) {
@@ -1505,6 +1516,9 @@ static inline void BrightenPalette802F(u8* dst, u8* src, u32 len, u8 swap) {
 #pragma opt_propagation off
 extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff, u32 size, u8 flag) {
     u8* base;
+    u8* dst;
+    s32 offset;
+    u8* table;
     s32 len;
     if (size == 0) {
         s32 r;
@@ -1521,9 +1535,9 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
     } else {
         len = size;
     }
-    s32 offset = idx * 4;
-    u8* table = this_ + offset;
-    u8* dst = *(u8**)(table + 0x98) + dstOff;
+    offset = idx * 4;
+    table = this_ + offset;
+    dst = *(u8**)(table + 0x98) + dstOff;
     if (JKRDecomp::checkCompressed(src)) {
         JKRDecomp::decode(src, *(u8**)(this_ + 0xf8), 0x8000, 0);
         base = *(u8**)(this_ + 0xf8);
@@ -1532,18 +1546,7 @@ extern "C" void fn_802F93F4(u8* this_, u8* src, u32 srcOff, s32 idx, u32 dstOff,
     }
     u32 length = len;
     u8* input = base + srcOff;
-    for (s32 k = 0; (u32)k < length; k += 2) {
-        u16 v;
-        if (k != 0 && !(k & 0x1f)) {
-            v = 0;
-        } else {
-            u16 t = (input[k + 1] << 8) | input[k];
-            v = ((t & 31) << 10) | (t & 0x3e0) | ((t >> 10) & 31) | 0x8000;
-            if (k == 0) v = 0;
-        }
-        dst[k] = v >> 8;
-        dst[k + 1] = v;
-    }
+    ConvertPaletteRows802F(dst, input, length);
     u8* output = ((u8**)(this_ + 0xc8))[idx] + dstOff;
     u8* colors = *(u8**)(table + 0x98) + dstOff;
     BrightenPalette802F(output, colors, length, flag);
