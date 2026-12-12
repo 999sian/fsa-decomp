@@ -4656,9 +4656,12 @@ extern "C" void fn_804310BC(void* a);
 extern "C" u32 fn_80309A9C(void* a, u32 b, int c);
 extern "C" u32 fn_80309A9A(void* a, u32 b, int c);
 extern "C" void fn_803CD2DC(u8* p) {
-    u8 flags;
+    f32 zero;
+    f32 v;
+    s32 i;
+
     if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
-        flags = p[0x115];
+        u8 flags = p[0x115];
         if (flags & (u8)(1 << *(s32*)(p + 0xa4))) {
             p[0x114] = 1;
             *(s32*)(p + 0x84) = 0x5e;
@@ -4698,32 +4701,25 @@ extern "C" void fn_803CD2DC(u8* p) {
         *(s16*)(*(u8**)(p + 0x50) + 0x26) = 0x1e;
     }
     if (p[0x110] == 5) {
-        f32 f30;
-        f30 = 0.0f;
-        f32 f31;
-        u8* q;
-        s32 i;
-        s16 t = *(s16*)(p + 0xda);
-        if (t != 0) {
-            if (t < 5) {
-                f30 = (lbl_805434A4 * static_cast<f32>(t * t)) / lbl_805434A8;
-                *(s16*)(p + 0xda) = t + 1;
-            } else if (t < 10) {
-                f30 = (lbl_805434A4 * static_cast<f32>((10 - t) * (10 - t))) / lbl_805434A8;
-                *(s16*)(p + 0xda) = t + 1;
+        v = 0.0f;
+        if (*(s16*)(p + 0xda) != 0) {
+            if (*(s16*)(p + 0xda) < 5) {
+                v = 5.0f * (f32)(*(s16*)(p + 0xda) * *(s16*)(p + 0xda)) / 25.0f;
+                (*(s16*)(p + 0xda))++;
+            } else if (*(s16*)(p + 0xda) < 10) {
+                v = 5.0f * (f32)((10 - *(s16*)(p + 0xda)) * (10 - *(s16*)(p + 0xda))) / 25.0f;
+                (*(s16*)(p + 0xda))++;
             } else {
                 *(s16*)(p + 0xda) = 0;
             }
         }
-        f31 = 0.0f;
-        q = p;
+        zero = 0.0f;
         for (i = 0; i < 3; i++) {
-            if (f31 != f30 && i == *(s32*)(p + 0xa4)) {
-                fn_80402E08(*(void**)(q + 0x44), f31, f30);
+            if (zero != v && i == *(s32*)(p + 0xa4)) {
+                fn_80402E08(*(void**)(p + 0x44 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(q + 0x44), 0.0f, 0.0f);
+                fn_80402E08(*(void**)(p + 0x44 + i * 4), 0.0f, 0.0f);
             }
-            q += 4;
         }
         f32* bounds = getBounds__7J2DPaneFv(*(void**)(((u8**)(p + 0x44))[*(s32*)(p + 0xa4)] + 4));
         fn_80402E08(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
