@@ -155,8 +155,11 @@ extern "C" void fn_80311CD0(Actor* actor) {
         fy1-=offsetY;
         zero=lbl_805417CC;
         step=lbl_805417D0;
-        fx2=rangeX*((JMARandFast*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1()+fx;
-        fy2=rangeY*((JMARandFast*)((u8*)lbl_8053AAF8+0xb4))->get_ufloat_1()+fy;
+        u32 multiplier=0x19660d;
+        u8* game1=(u8*)lbl_8053AAF8;
+        fx2=rangeX*tuRandom(game1,multiplier)+fx;
+        u8* game2=(u8*)lbl_8053AAF8;
+        fy2=rangeY*tuRandom(game2,multiplier)+fy;
         for (r30 = 0; r30 < 0x14; r30++) {
             for (r28 = 0; r28 < 0x1a; r28++) {
                 pos.x = fx2;
