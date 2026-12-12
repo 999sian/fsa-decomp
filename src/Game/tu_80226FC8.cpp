@@ -195,7 +195,6 @@ extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" u8 fn_8022F514(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 fn_8022F3DC(s32);
-#pragma opt_propagation off
 extern "C" void fn_80227530(u8* p, f32* out) {
     s32 i;
     for (i = 0; i < 4; i++) {
