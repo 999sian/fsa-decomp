@@ -1137,7 +1137,7 @@ extern "C" void fn_80314B1C(char* p) {
 #pragma opt_propagation reset
 extern "C" s32 fn_80236228(s32 i);
 extern "C" void fn_80458F04(void* mgr, u32 id);
-extern "C" void fn_8038911C(s32 slot);
+extern "C" void fn_8038911C(s32 slot, s32 v = 0);
 extern "C" void fn_80384C58(s32 slot, void* room);
 extern "C" void fn_803B8C74(u8 v);
 extern void* lbl_8053AF80;
