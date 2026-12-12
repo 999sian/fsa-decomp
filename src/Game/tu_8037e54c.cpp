@@ -3004,6 +3004,8 @@ extern f32 lbl_805430EC;
     else if (mode == 2 && out3) { out3[len] = (ch); } \
     else { out[len] = (ch); }
 static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154); }
+// The unsigned value of a message character.
+static inline int charCode(const s8 c) { return (u8)c; }
 #pragma opt_loop_invariants off
 extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3) {
     s8* p;
