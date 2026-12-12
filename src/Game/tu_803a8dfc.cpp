@@ -4198,10 +4198,10 @@ extern "C" void fn_803AA1F8(void* this_) {
 
 extern const u16 lbl_80543390[4];
 
-static inline void IntroShowAlpha(Menu_Intro* p, const u64* tags, const s32 count, const u32 alphaOffset) {
+static inline void IntroShowAlpha(Menu_Intro* p, const u64* tags, const s32 count, const u32 alphaOffset, f32 factor) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * 0.0f));
+            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * factor));
         }
     }
 }
