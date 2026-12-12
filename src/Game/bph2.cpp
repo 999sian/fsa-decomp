@@ -113,6 +113,31 @@ static inline void bph2_drawMtx(f32 mtx[3][4], DrawRec& rec, f32& a, const f32 s
     rec.b1d = 2; rec.b1c = 1;
 }
 
+static inline void bph2_spinMtx(f32 mtx[3][4], f32& a, const f32 scale) {
+    f32 sz, sy, sx, cz, cx, cy;
+    sx = sin(lbl_8053E0C8);
+    sy = sin(a);
+    sz = sin(lbl_8053E0C8);
+    cx = cos(lbl_8053E0C8);
+    cy = cos(a);
+    cz = cos(lbl_8053E0C8);
+    mtx[0][0] = scale * (cy * cz);
+    mtx[1][0] = scale * (cy * sz);
+    mtx[2][0] = scale * -sy;
+    f32 sxcz, sxsz, cxcz, cxsz, sxsy;
+    sxsy = sx * sy;
+    cxsz = cx * sz;
+    cxcz = cx * cz;
+    sxsz = sx * sz;
+    sxcz = sx * cz;
+    mtx[0][1] = scale * (sxsy * cz - cxsz);
+    mtx[1][1] = scale * (sxsy * sz + cxcz);
+    mtx[2][1] = scale * (sx * cy);
+    mtx[0][2] = scale * (cxcz * sy + sxsz);
+    mtx[1][2] = scale * (cxsz * sy - sxcz);
+    mtx[2][2] = scale * (cx * cy);
+}
+
 static inline void bph2_billboardMtx(f32 mtx[3][4], f32& s) {
     f32 cx, cy, sz, sy, sx, cz;
     sx = sin(lbl_8053E0C8); sy = sin(lbl_8053E0C8); sz = sin(lbl_8053E0C8);
