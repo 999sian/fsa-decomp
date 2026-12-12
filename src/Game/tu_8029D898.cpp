@@ -155,7 +155,7 @@ static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 
 }
 
 // Sets the tile under pos to `value` and refreshes it.
-static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, u32 room, u16 value) {
+static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, u32 room, u32 value) {
     void* mgr;
     s32 tile;
     JGeometry::TVec2<f32> t;
@@ -742,23 +742,12 @@ extern "C" void fn_8029E9EC(void* p, const JGeometry::TVec2<f32>* __restrict pos
             v2.x=pos->x+table[off/4];
             *(s32*)((u8*)object + 0x20) = fn_80226BC4(&v2, room);
             *(u16*)((u8*)object + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)((u8*)object + 0x20));
-            param_4=*(u16*)((u8*)object + 0x24);
-            s32 tile;
-            void* mgr;
-            JGeometry::TVec2<f32> t;
-            t.y=pos->y; t.x=pos->x;
-            mgr=lbl_8053AC98;
-            *(s32*)((u8*)mgr+0x20)=fn_80226BC4(&t,room&0xfe);
-            tile=*(s32*)((u8*)mgr+0x20);
-            fn_802D782C(fn_802D6A9C(),1);
-            fn_802F9974(*(void**)(lbl_8053AB10+0x20),room,tile,(u16)param_4);
-            tile=fn_802D4C10(fn_802D6A9C(),room,(u16)*(s32*)((u8*)mgr+0x20));
-            if(tile!=-1) fn_802D7D00(fn_802D6A9C(),room,tile,1);
+            WaveSetTile(pos, room, *(u16*)((u8*)object + 0x24));
         } else {
-            fn_8029E9EC_sub(pos,room,param_4);
+            WaveSetTile(pos, room, param_4);
         }
     } else {
-        fn_8029E9EC_sub(pos, room, param_4);
+        WaveSetTile(pos, room, param_4);
     }
 }
 #pragma opt_common_subs reset
