@@ -105,12 +105,10 @@ extern "C" u8 fn_802684A4(HitRectTable* t, const Vec2f* p, s32 type) {
 
 inline s32 tableRoom(const HitRectTable* t) { return t->room; }
 
-extern "C" void fn_802685D4(void* thisPtr) {
-    u8* p;
+extern "C" void fn_802685D4(u8* p) {
     u16 k;
-    ((u8*)thisPtr)[0x3c1] = 0;
-    ((u8*)thisPtr)[0x3c2] = 0;
-    p = (u8*)thisPtr;
+    p[0x3c1] = 0;
+    p[0x3c2] = 0;
     if (Player_GetField_0xce8(p)) {
         goto move;
     }
@@ -181,15 +179,12 @@ move:
             if (*(f32*)(p + 0x424) > 0.5f) {
                 *(f32*)(p + 0x424) = 0.5f;
             }
+        } else if (*(f32*)(p + 0x424) > 0.025f) {
+            *(f32*)(p + 0x424) -= 0.025f;
+        } else if (*(f32*)(p + 0x424) < -0.025f) {
+            *(f32*)(p + 0x424) += 0.025f;
         } else {
-            f32 v = *(f32*)(p + 0x424);
-            if (v > 0.025f) {
-                *(f32*)(p + 0x424) = v - 0.025f;
-            } else if (v < -0.025f) {
-                *(f32*)(p + 0x424) = v + 0.025f;
-            } else {
-                *(f32*)(p + 0x424) = 0.0f;
-            }
+            *(f32*)(p + 0x424) = 0.0f;
         }
         if (k == 0xa7) {
             *(f32*)(p + 0x420) = *(f32*)(p + 0x420) + lbl_80540244;
@@ -201,15 +196,12 @@ move:
             if (*(f32*)(p + 0x420) < -0.5f) {
                 *(f32*)(p + 0x420) = -0.5f;
             }
+        } else if (*(f32*)(p + 0x420) > 0.025f) {
+            *(f32*)(p + 0x420) -= 0.025f;
+        } else if (*(f32*)(p + 0x420) < -0.025f) {
+            *(f32*)(p + 0x420) += 0.025f;
         } else {
-            f32 v = *(f32*)(p + 0x420);
-            if (v > 0.025f) {
-                *(f32*)(p + 0x420) = v - 0.025f;
-            } else if (v < -0.025f) {
-                *(f32*)(p + 0x420) = v + 0.025f;
-            } else {
-                *(f32*)(p + 0x420) = 0.0f;
-            }
+            *(f32*)(p + 0x420) = 0.0f;
         }
     }
     ((JGeometry::TVec3<f32>*)(p + 8))->add(*(JGeometry::TVec3<f32>*)(p + 0x420));
