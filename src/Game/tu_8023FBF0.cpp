@@ -779,12 +779,12 @@ inline BOOL linkRankOwner(char* p) {
     s32 linked;
     s32 v;
     v = linkOrder(p);
-    linked = S32(p, 0xd60);
+    linked = linkTarget(p);
     if (linked < 0) {
         r = 0;
     } else {
         c = 0;
-        n = S32(p, 0x4);
+        n = linkIndex(p);
         for (i = 0; i < n; i++) {
             if (linked == fn_8022F3DC(i)) {
                 c++;
