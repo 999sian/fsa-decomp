@@ -273,7 +273,7 @@ extern "C" s32 fn_801CD664(s32);
 extern "C" void fn_80134DE4(s32, s32, s32);
 extern "C" void fn_802D8050(s32, s32, s32, s32);
 extern "C" u8* sManager__8JUTVideo;
-extern "C" void fn_8012AA84(u8* p)
+extern "C" void fn_8012AA84__4DMTWFv(u8* p)
 {
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> v4;
