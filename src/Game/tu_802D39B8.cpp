@@ -2253,6 +2253,14 @@ static inline void clearRoomFlag2D48(int group, int word) {
     roomArrays()->flags2D48[group][word] = 0;
 }
 
+static inline void clearRoomValues2948() {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 64; j++) {
+            roomArrays()->values2948[i][j] = 0;
+        }
+    }
+}
+
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
     for (int i = 0; i < 10; i++) {
@@ -2480,7 +2488,7 @@ extern "C" void fn_802DA8DC(char* p) {
     *(s32*)((char*)roomArrays() + 0x174) = 0;
     for (int i = 0; i < 16; i++) {
         ((RoomArrays*)p)->flags131B8[i] = 0;
-        *(u8*)((i + 0x131DF) + (u32)p) = 0;
+        *roomPlane(p, i) = 0;
     }
     ((u8*)roomArrays())[0x131DE] = 0;
     ((u8*)roomArrays())[0x131EF] = 0;
