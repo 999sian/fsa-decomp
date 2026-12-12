@@ -123,6 +123,11 @@ static inline void SetCounterDigit8041(u8* self, const u64* a, const u64* b, u32
     GetPicture(self, b[pos])->changeTexture((ResTIMG*)tex, 0);
 }
 
+static inline void SetCounterTexture8041(u8* self, u32 tex, u32 pos) {
+    GetPicture(self, hudCounterTagsA8041[pos])->changeTexture((ResTIMG*)tex, 0);
+    GetPicture(self, hudCounterTagsB8041[pos])->changeTexture((ResTIMG*)tex, 0);
+}
+
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
 // Virtual slot 68 of object returned by SubObj::w13: calls (u32, 0).
@@ -1115,24 +1120,26 @@ extern "C" void fn_8041C67C(u8* this_) {
 extern "C" void fn_8041CC04(u8* self) {
     if (self[0x28b] & 1) {
         s32 n;
-        s32 which = 0;
-        s32 v = *(s32*)(lbl_80529DEC + 0xe8);
+        s32 which;
         s32 i;
         s32 digit;
+        which = 0;
+        s32 v = *(s32*)(lbl_80529DEC + 0xe8);
         n = v;
         if (v > 9999) {
             n = 9999;
         }
         if (n < 0) {
+            const u64* tags = hudCounterTagsA8041;
             for (i = 0; i < 5; i++) {
-                GetPicture(self, hudCounterTagsA8041[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+                GetPicture(self, tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
             if (n < -5000) {
                 n = -5000;
             }
             n *= -1;
             u32 tag = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, hudCounterTagsA8041[0])->changeTexture((ResTIMG*)tag, 0);
+            GetPicture(self, tags[0])->changeTexture((ResTIMG*)tag, 0);
             GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tag, 0);
             GetPicture(self, hudCounterTagsA8041[4])->show();
             GetPicture(self, hudCounterTagsB8041[4])->show();
@@ -1146,22 +1153,14 @@ extern "C" void fn_8041CC04(u8* self) {
         }
         digit = n / 1000;
         n %= 1000;
-        u32 tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
-        GetPicture(self, hudCounterTagsA8041[which])->changeTexture((ResTIMG*)tex, 0);
-        GetPicture(self, hudCounterTagsB8041[which])->changeTexture((ResTIMG*)tex, 0);
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
         digit = n / 100;
         n %= 100;
-        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
-        GetPicture(self, hudCounterTagsA8041[which + 1])->changeTexture((ResTIMG*)tex, 0);
-        GetPicture(self, hudCounterTagsB8041[which + 1])->changeTexture((ResTIMG*)tex, 0);
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 1, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
         digit = n / 10;
         n %= 10;
-        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
-        GetPicture(self, hudCounterTagsA8041[which + 2])->changeTexture((ResTIMG*)tex, 0);
-        GetPicture(self, hudCounterTagsB8041[which + 2])->changeTexture((ResTIMG*)tex, 0);
-        tex = fn_804030C4(0x54494d47, lbl_804B139C[n]);
-        GetPicture(self, hudCounterTagsA8041[which + 3])->changeTexture((ResTIMG*)tex, 0);
-        GetPicture(self, hudCounterTagsB8041[which + 3])->changeTexture((ResTIMG*)tex, 0);
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 2, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 3, fn_804030C4(0x54494d47, lbl_804B139C[n]));
     }
 }
 #pragma opt_strength_reduction reset
