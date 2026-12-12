@@ -3173,12 +3173,11 @@ void fn_8024B298(char* p, s32 idx, void* out) { fn_8026942C(PTR(p, 0xbf0), idx, 
 s32 fn_8024B2BC(char* p) { return fn_8026947C(PTR(p, 0xbf0)); }
 
 inline void countIfLinkedTo(const char* p, s32 i, s32& c) {
-    s32 me;
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
         if (linked == fn_8022F3DC(i)) c++;
     } else {
-        me = S32(p, 0x4);
+        s32 me = S32(p, 0x4);
         if (me == fn_8022F3DC(i)) c++;
     }
 }
@@ -3217,7 +3216,7 @@ void fn_8024B2E0(char* p) {
         }
         return;
     }
-    if (countSharing3(p) <= 1) {
+    if (countSharingNested(p) <= 1) {
         for (int i = 0; i < 0x31; i++) {
             tr->pos[i].x = F32(p, 0x32c);
             tr->pos[i].y = F32(p, 0x330);
@@ -3227,7 +3226,7 @@ void fn_8024B2E0(char* p) {
         s = V3(p, 0x8);
         k = 1;
         j = S32(p, 0x4) + 1;
-        while (k < countSharingD134(p)) {
+        while (k < countSharingNested(p)) {
             while (!fn_8022E438(S32(p, 0x4), j)) {
                 if (j >= 4) {
                     break;
@@ -3248,10 +3247,7 @@ void fn_8024B2E0(char* p) {
                         s.x * (f32)(12 - t) / 12.0f + nx * (f32)t / 12.0f,
                         s.y * (f32)(12 - t) / 12.0f + ny * (f32)t / 12.0f,
                         s.z * (f32)(12 - t) / 12.0f + nz * (f32)t / 12.0f);
-                    int n = off++;
-                    tr->pos[n].x = w.x;
-                    tr->pos[n].y = w.y;
-                    tr->pos[n].z = w.z;
+                    setTrailPos(tr, off++, w);
                 }
                 s.x = nx;
                 s.y = ny;
@@ -3260,7 +3256,7 @@ void fn_8024B2E0(char* p) {
             k++;
             j++;
         }
-        for (int i = (countSharingH(p) - 1) * 12; i < 0x31; i++) {
+        for (int i = (countSharingNested(p) - 1) * 12; i < 0x31; i++) {
             tr->pos[i].x = s.x;
             tr->pos[i].y = s.y;
             tr->pos[i].z = s.z;
