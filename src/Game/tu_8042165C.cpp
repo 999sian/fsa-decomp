@@ -1303,6 +1303,27 @@ struct HudResizePane {
 
 static inline BOOL HudBitSet(u8 flags, u8 mask) { return (flags & mask) != 0; }
 
+#define HUD_SHOWN_COUNTS
+// The counters the HUD currently shows (lbl_80529DEC).
+struct HudShownCounts {
+    u8 pad0[0xd8];
+    s32 countD8[4];
+    s32 countE8[4];
+    u8 padF8[0x10];
+    s32 count108[4];
+};
+
+// Where each player's window is on the screen (*(lbl_8053AB10 + 0x20)).
+struct HudWindows {
+    struct Rect {
+        s32 x, y, w, h;
+    };
+    u8 pad0[0x148];
+    u8 shown[4];       // 0x148
+    u8 pad14C[0x84];
+    Rect rect[4];      // 0x1d0
+};
+
 extern "C" void fn_80422824(u8* this_);
 extern "C" u8 fn_8023BD70(s32 i);
 extern "C" void fn_80441490(void* p);
