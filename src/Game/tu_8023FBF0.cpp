@@ -732,6 +732,22 @@ inline s32 linkRank(char* p) {
     }
     return c + 1;
 }
+inline s32 countLinkedBefore(s32 linked, s32 n) {
+    s32 c = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 linkRankCached(char* p) {
+    s32 linked = S32(p, 0xd60);
+    if (linked < 0) {
+        return 0;
+    }
+    return countLinkedBefore(linked, S32(p, 0x4)) + 1;
+}
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
