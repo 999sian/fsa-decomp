@@ -528,9 +528,9 @@ extern "C" void fn_8017FB10(u8* self) {
         }
         if (*(s32*)(self + 0x260) == 1) {
             if (*(s32*)(self + 0x98) == 0) {
-                fn_80181BC8(self, 1, 0);
+                fn_80181BC8((GrokMarkers*)self, 1, 0);
             } else {
-                fn_80181BC8(self, 0, 0);
+                fn_80181BC8((GrokMarkers*)self, 0, 0);
             }
         }
         if (*(s32*)(self + 0x238) == 0) {
