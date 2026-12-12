@@ -635,13 +635,6 @@ struct TtatWork {
     }
 };
 
-static inline void ttatSetBox(char* p, s32 ofs, f32 min, f32 max) {
-    *(f32*)(p + ofs) = min;
-    *(f32*)(p + ofs + 4) = min;
-    *(f32*)(p + ofs + 8) = max;
-    *(f32*)(p + ofs + 12) = max;
-}
-
 extern "C" void fn_801AA508(TtatWork* p) {
     s32 id;
 
