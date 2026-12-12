@@ -958,11 +958,12 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     bool hit = inside != 0;
     if (hit) {
         s16 ang = *(s16*)(self + 0x230);
-        f32 sp = __fabsf(speed);
-        f32 h = *(f32*)(self + 0x6c);
         f32 cs = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
         f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
-        f32 s = __fabsf(sn) * 0.5f;
+        f32 absSn = __fabsf(sn);
+        f32 sp = __fabsf(speed);
+        f32 h = *(f32*)(self + 0x6c);
+        f32 s = 0.5f * absSn;
         s *= sp / (h * __fabsf(cs));
         if (s > 0.5f) s = 0.5f;
         f32 r;
