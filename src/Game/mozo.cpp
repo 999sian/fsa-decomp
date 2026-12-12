@@ -222,11 +222,11 @@ extern "C" void fn_80166EC4(u8* this_) {
         }
         break;
     case 3:
-        *(f32*)(this_ + 0x25c) += lbl_8053D830;
-        *(f32*)(this_ + 0x258) -= lbl_8053D834;
-        if (*(f32*)(this_ + 0x258) < lbl_8053D830) {
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053D7FC, 0x2a9, -1, 1, 0, 0, 1);
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053D7FC, 0x2aa, -1, 0, 0, 0, 1);
+        *(f32*)(this_ + 0x25c) += 0.1f;
+        *(f32*)(this_ + 0x258) -= 0.02f;
+        if (*(f32*)(this_ + 0x258) < 0.1f) {
+            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2a9, -1, 1, 0, 0, 1);
+            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2aa, -1, 0, 0, 0, 1);
             fn_801F0E34(this_, 0x5005f, 0);
             detach__5ActorFv(this_);
         }
