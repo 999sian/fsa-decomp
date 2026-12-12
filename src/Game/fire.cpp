@@ -50,11 +50,16 @@ public:
 };
 
 
+// The manager keeps two 0x784-byte tables; byte 1 selects the active one.
+static inline char* fireActiveTable(char* mgr) {
+    return mgr + (u8)mgr[1] * 0x784 + 4;
+}
+
 // FIRE: small accessors.
-extern "C" u8 fn_802BA558(char* this_, s32 arg, f32* b) {
-    char* p = this_;
+extern "C" u8 fn_802BA558(char* p, s32 arg, JGeometry::TVec3<f32> b) {
+    int a = arg;
     u32 names[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
-    f32 v[3];
+    JGeometry::TVec3<f32> v;
     char* base;
     u8 r;
     s32 q;
@@ -63,108 +68,106 @@ extern "C" u8 fn_802BA558(char* this_, s32 arg, f32* b) {
     s32 c;
     char* h;
     u16 sv;
-    int a = arg;
 
     if (*(s32*)(p + 0x264) != 1) {
         names[3] = 'NULL';
     }
     h = *(char**)(p + 0x198);
     base = fn_8020D58C();
-    r = fn_8020D6AC(base + (u8)base[1] * 0x784 + 4, a, b, h, names);
+    r = fn_8020D6AC(base + (u8)base[1] * 0x784 + 4, a, &b, h, names);
     if (r == 1) {
         return 1;
     }
     if (*(s32*)(p + 0x264) != 3 && *(s32*)(p + 0x264) != 4) {
         if (*(s32*)(p + 0x254) == 0) {
-        a = fn_80226AE0(b, *(s32*)(p + 4));
-        c = a;
-        *(s16*)(p + 0x288) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), a);
-        if (fn_801EE3C0(*(u16*)(p + 0x288)) == 1) {
-            fn_80226CA8(a, *(s32*)(p + 4), v);
-            v[0] += 8.0f;
-            v[1] += 8.0f;
-            ((FireActorInterface*)p)->v19(*(JGeometry::TVec3<f32>*)v, 0);
-            *(s32*)(p + 0x254) = 5;
-            *(u8*)(p + 0x291) = 1;
-            return 1;
-        }
-        *(u8*)(p + 0x291) = 0;
-        sv = *(u16*)(p + 0x288);
-        if (sv >= 0x140 && sv <= 0x15f) {
-            *(s32*)(p + 0x254) = 0x10;
-            if (*(u8*)(p + 0x290) == 0) {
-                *(u8*)(p + 0x290) = 1;
-            } else {
-                *(u8*)(p + 0x290) = 0;
+            a = fn_80226AE0(&b, *(s32*)(p + 4));
+            c = a;
+            *(s16*)(p + 0x288) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), a);
+            if (fn_801EE3C0(*(u16*)(p + 0x288)) == 1) {
+                fn_80226CA8(a, *(s32*)(p + 4), &v.x);
+                v.x += 8.0f;
+                v.y += 8.0f;
+                ((FireActorInterface*)p)->v19(v, 0);
+                *(s32*)(p + 0x254) = 5;
+                *(u8*)(p + 0x291) = 1;
+                return 1;
             }
-            return 0;
-        }
-        if (sv == 0x3eb || sv == 0x34 || sv == 0x33) {
-            fn_80226CA8(c, *(s32*)(p + 4), v);
-            v[0] += 8.0f;
-            v[1] += 8.0f;
-            ((FireActorInterface*)p)->v19(*(JGeometry::TVec3<f32>*)v, 1);
-            return 0;
-        }
-        *(s32*)(p + 0x27c) = lbl_8046CB88[sv];
-        idx = *(s32*)(p + 0x27c);
-        if (idx == 0 || idx == 0x61) {
-            goto reject;
-        }
-        if ((u32)(idx - 2) <= 5) {
-            goto reject;
-        }
-        if (idx == 0x50) {
-            goto reject;
-        }
-        if ((u32)(idx - 0x27) <= 8) {
-            goto reject;
-        }
-        if (idx == 0x20) {
-            goto reject;
-        }
-        if ((u32)(idx - 0xc) <= 2) {
-            goto reject;
-        }
-        if ((u32)(idx - 0x39) <= 2) {
-            goto reject;
-        }
-        if ((u32)(idx - 0x23) <= 1) {
-            goto reject;
-        }
-        if (idx >= 4 && idx <= 7) {
-            goto reject;
-        }
-        if (idx >= 0x18 && idx <= 0x1f) {
-            goto reject;
-        }
-        if ((u32)(idx - 0x10) <= 6 || idx == 0x17) {
-            *(s32*)(p + 0x254) = 0x10;
-            if (*(u8*)(p + 0x290) == 0) {
-                *(u8*)(p + 0x290) = 1;
-            } else {
-                *(u8*)(p + 0x290) = 0;
+            *(u8*)(p + 0x291) = 0;
+            sv = *(u16*)(p + 0x288);
+            if (sv >= 0x140 && sv <= 0x15f) {
+                *(s32*)(p + 0x254) = 0x10;
+                if (*(u8*)(p + 0x290) == 0) {
+                    *(u8*)(p + 0x290) = 1;
+                } else {
+                    *(u8*)(p + 0x290) = 0;
+                }
+                return 0;
             }
-            return 0;
-        }
-        u16 tile = *(u16*)(p + 0x288);
-        if (tile == 0x3a || (u16)(tile - 0x8b) <= 3 || tile == 0x3d) {
-            return 0;
-        }
-        if (idx == 0x25) {
-            return *(u8*)((char*)fn_802D6A9C() + 0x171) == 0;
-        }
-        if (idx == 0x26) {
-            return *(u8*)((char*)fn_802D6A9C() + 0x171) == 1;
-        }
-        if (idx == 0x22) {
-            if (*(u8*)((char*)fn_802D6A9C() + 0x170) != 1) {
+            if (sv == 0x3eb || sv == 0x34 || sv == 0x33) {
+                fn_80226CA8(c, *(s32*)(p + 4), &v.x);
+                v.x += 8.0f;
+                v.y += 8.0f;
+                ((FireActorInterface*)p)->v19(v, 1);
+                return 0;
+            }
+            *(s32*)(p + 0x27c) = lbl_8046CB88[sv];
+            idx = *(s32*)(p + 0x27c);
+            if (idx == 0 || idx == 0x61) {
                 goto reject;
             }
-        }
-        if (*(u8*)(p + 0x290) == 0) return 1;
-        return 0;
-
+            if ((u32)(idx - 2) <= 5) {
+                goto reject;
+            }
+            if (idx == 0x50) {
+                goto reject;
+            }
+            if ((u32)(idx - 0x27) <= 8) {
+                goto reject;
+            }
+            if (idx == 0x20) {
+                goto reject;
+            }
+            if ((u32)(idx - 0xc) <= 2) {
+                goto reject;
+            }
+            if ((u32)(idx - 0x39) <= 2) {
+                goto reject;
+            }
+            if ((u32)(idx - 0x23) <= 1) {
+                goto reject;
+            }
+            if (idx >= 4 && idx <= 7) {
+                goto reject;
+            }
+            if (idx >= 0x18 && idx <= 0x1f) {
+                goto reject;
+            }
+            if ((u32)(idx - 0x10) <= 6 || idx == 0x17) {
+                *(s32*)(p + 0x254) = 0x10;
+                if (*(u8*)(p + 0x290) == 0) {
+                    *(u8*)(p + 0x290) = 1;
+                } else {
+                    *(u8*)(p + 0x290) = 0;
+                }
+                return 0;
+            }
+            u16 tile = *(u16*)(p + 0x288);
+            if (tile == 0x3a || (u16)(tile - 0x8b) <= 3 || tile == 0x3d) {
+                return 0;
+            }
+            if (idx == 0x25) {
+                return *(u8*)((char*)fn_802D6A9C() + 0x171) == 0;
+            }
+            if (idx == 0x26) {
+                return *(u8*)((char*)fn_802D6A9C() + 0x171) == 1;
+            }
+            if (idx == 0x22) {
+                if (*(u8*)((char*)fn_802D6A9C() + 0x170) != 1) {
+                    goto reject;
+                }
+            }
+            if (*(u8*)(p + 0x290) == 0) return 1;
+            return 0;
         }
 reject:
         return 0;
@@ -172,7 +175,7 @@ reject:
         if (*(s32*)(p + 0x254) > 0) {
             return 0;
         }
-        JGeometry::TVec3<f32> tmp(*(JGeometry::TVec3<f32>*)b);
+        JGeometry::TVec3<f32> tmp(b);
         q = (u16)fn_8022461C(&tmp, a);
         if (q == 0) {
             goto end_reject;
