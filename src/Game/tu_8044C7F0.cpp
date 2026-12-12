@@ -399,10 +399,10 @@ static inline void MenuSetRupyNum8044(u8* self, s32 value) {
             first = false;
         }
         u32 img = fn_804030C4('TIMG', (void*)sRupyNumNames[digit]);
-        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*tag))->changeTexture((const ResTIMG*)img, 0);
-        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*shadowTag))->changeTexture((const ResTIMG*)img, 0);
-        (*(J2DPane**)(self + 4))->search(*tag)->show();
-        (*(J2DPane**)(self + 4))->search(*shadowTag)->show();
+        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sPrsTags[i]))->changeTexture((const ResTIMG*)img, 0);
+        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sPrskTags[i]))->changeTexture((const ResTIMG*)img, 0);
+        (*(J2DPane**)(self + 4))->search(sPrsTags[i])->show();
+        (*(J2DPane**)(self + 4))->search(sPrskTags[i])->show();
     }
 }
 extern "C" u8* fn_802D6A9C(void);
