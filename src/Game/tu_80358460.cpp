@@ -214,9 +214,14 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     }
 }
 // Switch the 6x6 tiles under the panel to its open (1) or closed (0) type.
-static inline void fillPanelTiles(u8* self, JGeometry::TVec3f& vec, const JGeometry::TVec3f& saved, const u32& idx) {
-    s32 column;
-    s32 row;
+static inline void fillPanelTiles(u8* self, s32 state, s32& column, s32& row) {
+    u32 idx;
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    idx = lbl_80542868[state];
     for (column = 0; column < 6; ++column) {
         for (row = 0; row < 6; ++row) {
             fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
@@ -226,14 +231,10 @@ static inline void fillPanelTiles(u8* self, JGeometry::TVec3f& vec, const JGeome
         vec.x += lbl_80542870;
     }
 }
-static inline void switchPanelTiles(u8* self, s32 state, u32& idx) {
-    JGeometry::TVec3f vec;
-    JGeometry::TVec3f saved;
-    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
-    saved = vec;
-    *(s32*)(self + 0x258) = state;
-    idx = lbl_80542868[state];
-    fillPanelTiles(self, vec, saved, idx);
+static inline void switchPanelTiles(u8* self, s32 state) {
+    s32 column;
+    s32 row;
+    fillPanelTiles(self, state, column, row);
 }
 static inline void openPanelTiles(u8* self, s32 state) {
     s32 column;
