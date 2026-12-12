@@ -97,7 +97,16 @@ extern "C" void fn_80443B0C(void* unused, s8* dst, s32 idx, s32 num) {
     dst[out] = c;
 }
 
-extern "C" void fn_80443D5C__9T804446A4Fv(u8* p) {
+// The confirmation menu; byte 0x4d is its state, an index into lbl_804B1B30.
+struct T804446A4 {
+    void fn_80443D5C();
+    void fn_80443DAC();
+    void fn_80444590();
+    void fn_804445E0();
+};
+
+void T804446A4::fn_80443D5C() {
+    u8* p = (u8*)this;
     if (fn_80402940(*(void**)(p + 8), 10, 0, lbl_80543D78, lbl_80543D7C)) {
         p[0x4d] = 4;
     }
