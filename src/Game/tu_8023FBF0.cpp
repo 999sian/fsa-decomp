@@ -3366,7 +3366,7 @@ inline bool padActiveBDBC(char* p, s32& me) {
         ok = true;
     }
     if (!ok) return false;
-    if ((getMode5(p, me) == 4 && (me = linkIdx(p)) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
+    if ((getModeBDBC(p, me) == 4 && linkIdx(p) != linkRank2(p)) || U8(p, 0x11ea) == 0) return false;
     return true;
 }
 #pragma opt_common_subs off
