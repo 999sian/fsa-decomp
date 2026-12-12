@@ -83,7 +83,7 @@ static inline bool showExceptionAddress(const u32 addr, char* const base = lbl_8
                     char name[0x24];
                     char buf[0x100];
                     char* zero = &lbl_8053B868;
-                    bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
+                                          const bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
                     if (mapped == true) {
                                                   copyModuleName((u8*)mapName, (u8*)name, 0x20);
 
@@ -569,13 +569,12 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
     if (lbl_8053A914 != nullptr) {
         bool found = false;
         lbl_8053A914->print(base + 0x3bc);
-        for (s32 i = 0; i < 0x1f; i++) {
-            u32 addr = param_2[i];
+        for (int i = 0; i < 0x1f; i++) {
+            const u32 addr = param_2[i];
             if (addr >= 0x80000000 && addr <= 0x82ffffff) {
                 found = true;
                 lbl_8053A914->print_f(base + 0x3e8, i, addr);
-                bool ok = showExceptionAddress(addr, base);
-                if (!ok) lbl_8053A914->print(base + 0x3f8);
+                if (!showExceptionAddress(addr, base)) lbl_8053A914->print(base + 0x3f8);
                 JUTConsoleManager::sManager->drawDirect(true);
                 fn_8008C308(this_->mPrintWaitTime1);
             }
