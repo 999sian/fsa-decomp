@@ -348,6 +348,30 @@ static inline void t84PickTarget(char* p) {
     }
     *(u16*)(p + 0x338) = fn_801CD664(0x3d) + 0x3c;
 }
+static inline bool t84TargetLeft(char* p) {
+    bool left = false;
+    f32 tx = ((JGeometry::TVec2<f32>*)(p + 0x2d4))[*(u8*)(p + 0x334)].x;
+    f32 x = *(f32*)(p + 0xc);
+    if (x < tx || (x == tx && (*(u32*)(p + 0x230) & 0x2000))) {
+        left = true;
+    }
+    return left;
+}
+
+static inline bool t84NeedTurn(char* p) {
+    bool turn = false;
+    if (t84TargetLeft(p)) {
+        if (!(*(u32*)(p + 0x230) & 0x2000)) {
+            turn = true;
+        }
+    } else {
+        if (*(u32*)(p + 0x230) & 0x2000) {
+            turn = true;
+        }
+    }
+    return turn;
+}
+
 static inline void t84FrontPos(char* p, JGeometry::TVec3<f32>* v) {
     if (*(u32*)(p + 0x230) & 0x2000) {
         v->set(*(f32*)(p + 0xc) - lbl_8053F204, lbl_8053F200 + *(f32*)(p + 0x10), lbl_8053F1CC);
@@ -643,8 +667,9 @@ extern "C" void fn_801D85B0(char* p) {
             }
         } else {
             t84PickTarget(p);
-            bool turn = false;
-            bool left = false;
+            bool turn;
+            bool left;
+            left = turn = false;
             f32 tx = ((JGeometry::TVec2<f32>*)(p + 0x2d4))[*(u8*)(p + 0x334)].x;
             f32 x = *(f32*)(p + 0xc);
             if (x < tx || (x == tx && (*(u32*)(p + 0x230) & 0x2000))) {
