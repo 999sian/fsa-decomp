@@ -32,6 +32,46 @@ extern const f32 lbl_8053C224;
 extern "C" void fn_801EFD34(Actor* this_, void* res, u8* idx, s32 n, f32 a, f32 b, f32 c);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern const char* lbl_8049CA98[];
+
+static const char* sBaseTextures[9] = {
+    "bg_tenkuu.bti",
+    "tenkuunotou.bti",
+    "koorinoshinden.bti",
+    "yaminosinden.bti",
+    "honounotou.bti",
+    "pyramid.bti",
+    "sabaku_sinden_l.bti",
+    "ana.bti",
+    "higasi_sinden.bti",
+};
+static const char* sTopTextures[9] = {
+    "bg_tenkuu_ue.bti",
+    "tenkuunotou_ue.bti",
+    "koorinoshinden_kabuse.bti",
+    "yaminosinden_ue.bti",
+    "honounotou_ue.bti",
+    "pyramid_kabuse.bti",
+    "sabaku_sinden_l_ue.bti",
+    "ana_ue.bti",
+    "higasi_sinden_ue.bti",
+};
+static const char* sDoorTextures[9] = {
+    "bg_tenkuu_tobira.bti",
+    "tenkuunotou_tobira.bti",
+    "koorinoshinden_tobira.bti",
+    "yaminosinden_tobira.bti",
+    "honounotou_tobira.bti",
+    "pyramid_tobira.bti",
+    "sabaku_sinden_l_tobira.bti",
+    "ana_tobira.bti",
+    "higasi_sinden_tobira.bti",
+};
+static const s32 sDoorOffsetY[9] = { -4, -3, 4, -2, -1, 3, 0, -1, -6 };
+static const f32 sTopOffsetY[9] = { -5.0f, 0.0f, 2.0f, -3.0f, 0.0f, 2.0f, -3.5f, -2.0f, -6.0f };
+static const f32 sEntranceOffsetY[9] = { 0.0f, 4.0f, -24.0f, 0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f };
+static const u32 sBgmIds[9] = {
+    0x01000016, 0x01000015, 0x01000015, 0x01000011, 0x01000011, 0x01000012, 0x01000012, 0x01000000, 0x0100000e,
+};
 #pragma opt_propagation off
 extern "C" void fn_801042D0(Actor* this_) {
     const char** names = lbl_8049CA98;
