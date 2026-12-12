@@ -495,14 +495,10 @@ static inline s32 gnefRoom(const u8* actor) {
     return *(const s32*)(actor + 4);
 }
 
-namespace Gnef {
-extern "C" f32 __frsqrte(f32);
-}
-
-static inline f32 gnefSqrt(f32 x) {
-    f32 y;
+static inline f32 gnefSqrt(register f32 x) {
+    register f32 y;
     if (x > lbl_80541400) {
-        y = Gnef::__frsqrte(x);
+        y = __frsqrte(x);
         x = y * x;
         y = lbl_80541408 - x * y;
         y = y * x;
