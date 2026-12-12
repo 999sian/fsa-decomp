@@ -73,19 +73,6 @@ static inline u32 key0PackActorFlags2(u8* p) {
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
-static inline u32 key0PackId(u8* p) {
-    u32 mode = *(u32*)(p + 0x23c) << 30;
-    u32 flag = p[0x2b5] << 29;
-    u32 packed = mode | flag | ((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
-    return packed;
-}
-static inline u32 key0PackKind(const u8* p, u32 mode, u32 flag, u32 kind) {
-    u32 high = mode << 30;
-    u32 low = flag << 29;
-    u32 packed = high | low;
-    packed = __rlwimi(packed, kind, 24, 3, 7);
-    return __rlwimi(packed, *(const u32*)(p + 4), 0, 24, 31);
-}
 struct Key0Pt {
     f32 x, y;
     Key0Pt(f32 x_, f32 y_) { x = x_; y = y_; }
@@ -1676,6 +1663,7 @@ extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_802C52DC(u8* p) {
     u32 packed;
     s32 x18;
+    u32 kind;
     *(u32*)(p + 0x280) = *(u32*)(p + 0x90) & 0x1f;
     *(u32*)(p + 0x27c) = *(u32*)(p + 0x90) >> 7 & 0xf;
     *(u32*)(p + 0x278) = *(u32*)(p + 0x90) >> 12 & 0x1f;
@@ -1698,7 +1686,8 @@ extern "C" void fn_802C52DC(u8* p) {
         *(f32*)(p + 0x234) = y;
         x18 = *(u32*)((u8*)fn_802D6A9C() + 0x18);
         u32 x14 = *(u32*)((u8*)fn_802D6A9C() + 0x14);
-        *(u32*)(p + 0x238) = ((*(u32*)(p + 0x280) & 0x1f) << 24) | ((x14 & 0xff) << 16) | ((x18 & 0xff) << 8) | (*(u32*)(p + 4) & 0xff);
+        kind = *(u32*)(p + 0x280);
+        *(u32*)(p + 0x238) = ((kind & 0x1f) << 24) | ((x14 & 0xff) << 16) | ((x18 & 0xff) << 8) | (*(u32*)(p + 4) & 0xff);
         *(s32*)(p + 0x23c) = 0;
     } else if (flag != 0) {
         *(u8*)(p + 0x2b5) = 1;
@@ -1740,10 +1729,8 @@ extern "C" void fn_802C52DC(u8* p) {
     case 5: {
         *(s32*)(p + 0x240) = 4;
         *(u8*)(p + 0x2b1) = 1;
-        u32 kind = *(u32*)(p + 0x280);
-        u32 mode = *(u32*)(p + 0x23c) << 30;
-        u32 noRespawn = *(u8*)(p + 0x2b5) << 29;
-        packed = mode | noRespawn;
+        kind = *(u32*)(p + 0x280);
+        packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
         packed = __rlwimi(packed, kind, 24, 3, 7);
         packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
         if (!fn_802DCD0C(fn_802D6A9C())) {
