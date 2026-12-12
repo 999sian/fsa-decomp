@@ -528,7 +528,7 @@ extern "C" void fn_8008DE64(u32 *param_1, int param_2) {
     lbl_8053A938 = 0xf0000000;
 }
 
-extern "C" void fn_8008DED8(u32 param_1) {
+extern "C" void fn_8008DED8(int param_1) {
     u32 mask = lbl_80499470[param_1];
     if ((lbl_8053A938 & mask) != 0) {
         PADControlMotor(param_1, 1);
@@ -560,8 +560,7 @@ static inline bool getNumBit(u8 *data, int bit) {
 }
 
 extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
-    u32 active = lbl_8053A938 & lbl_80499470[param_2];
-    if (((-active | active) >> 31) == 0) {
+    if (!isRumbleEnabledPort(param_2)) {
         param_1[0] = 0;
         param_1[1] = 0;
         param_1[2] = 0;
@@ -569,48 +568,35 @@ extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
         param_1[4] = 0;
     }
     if (param_1[1] != 0) {
-        u32 count = param_1[0];
-        if (count >= param_1[1]) {
-            if ((lbl_8053A938 & lbl_80499470[param_2]) != 0) {
-                PADControlMotor(param_2, 2);
-                lbl_8053A934[param_2] = 0;
-            }
+        if (param_1[0] >= param_1[1]) {
+            fn_8008DF30(param_2, 1);
             param_1[1] = 0;
         } else {
-            u32 period = param_1[3];
-            if (period == 0) {
+            if (param_1[3] == 0) {
                 if (lbl_8053A934[param_2] == 0) {
-                    if ((lbl_8053A938 & lbl_80499470[param_2]) != 0) {
-                        PADControlMotor(param_2, 1);
-                        lbl_8053A934[param_2] = 1;
-                    }
+                    fn_8008DED8(param_2);
                 }
-            } else {
-                u32 rem = count % period;
-                u32 flagF = lbl_8053A934[(s16)param_2] != 0;
-                u32 flagB = (u8)(((u8 *)param_1[2])[rem >> 3] & (0x80 >> (rem & 7))) != 0;
-                if (flagB == 0) {
-                    u32 flagB2 = 0;
-                    if (param_1[4] != 0) {
-                        flagB2 = (u8)(((u8 *)param_1[4])[rem >> 3] & (0x80 >> (rem & 7))) != 0;
-                    }
-                    if (flagF == 0) {
-                        if (flagB2 != 0 && (lbl_8053A938 & lbl_80499470[param_2]) != 0) {
-                            PADControlMotor(param_2, 2);
-                            lbl_8053A934[param_2] = 0;
-                        }
-                    } else if ((lbl_8053A938 & lbl_80499470[param_2]) != 0) {
-                        PADControlMotor(param_2, flagB2 ? 2 : 0);
-                        lbl_8053A934[param_2] = 0;
-                    }
-                } else if (flagF == 0 && (lbl_8053A938 & lbl_80499470[param_2]) != 0) {
-                    PADControlMotor(param_2, 1);
-                    lbl_8053A934[param_2] = 1;
+                return;
+            }
+            int bit = param_1[0] % param_1[3];
+            bool enable = getNumBit((u8 *)param_1[2], bit);
+            bool status = lbl_8053A934[param_2] != 0;
+            if (enable && !status) {
+                fn_8008DED8(param_2);
+            } else if (!enable) {
+                bool hardstop = false;
+                if (param_1[4] != 0) {
+                    hardstop = getNumBit((u8 *)param_1[4], bit);
+                }
+                if (status) {
+                    fn_8008DF30(param_2, hardstop);
+                } else if (hardstop) {
+                    fn_8008DF30(param_2, 1);
                 }
             }
         }
+        param_1[0]++;
     }
-    param_1[0]++;
 }
 
 extern "C" void fn_8008E1FC(u32 *param_1, u8 *param_2, s32 param_3, u32 param_4) {
