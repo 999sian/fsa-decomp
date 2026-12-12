@@ -114,8 +114,8 @@ extern "C" void fn_803734B4(Actor* this_) {
     *(f32*)(p + 0x44) = 0.0f;
     if (*(s32*)(p + 0x248) > 0) {
         *(s32*)(p + 0x248) -= 1;
-        fn_80373198((Actor*)p);
     }
+    fn_80373198(this_);
     cnt = 0;
     box[0] = -32.0f;
     box[1] = -8.0f;
