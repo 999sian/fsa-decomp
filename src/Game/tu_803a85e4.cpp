@@ -173,7 +173,7 @@ extern "C" void fn_80458090(void* obj);
 
 #pragma opt_lifetimes off
 Menu_803A8884::Menu_803A8884() {
-    vtable = __vt__13Menu_803A8884;
+    *(void**)this = __vt__13Menu_803A8884;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     result = 4;
     if (lbl_80529DEC[0x242] == 0) {
