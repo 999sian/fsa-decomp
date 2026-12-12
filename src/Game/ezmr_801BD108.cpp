@@ -119,18 +119,6 @@ struct EzmrActor {
     s16 mBallAngle;   // 0x2fc
 };
 
-// The turning speed, reversed while the switch is on.
-static inline bool ezmrSwitchOn(s32 sw) {
-    return sw != 0 && fn_802D800C(fn_802D6A9C(), sw);
-}
-static inline s16 ezmrTurnSpeed(EzmrActor* self) {
-    s16 speed = self->mSpeed;
-    if (ezmrSwitchOn(self->mSwitch)) {
-        speed = -speed;
-    }
-    return speed;
-}
-
 static inline f32 ezmrScale(f32 value, f32 scale) {
     return value * scale;
 }
