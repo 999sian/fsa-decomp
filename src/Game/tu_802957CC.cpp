@@ -1638,7 +1638,7 @@ extern "C" void fn_80299374(char* self) {
     s32 bits;
     f32 lenSq;
     JGeometry::TVec3f tmp;
-    JGeometry::TVec3f v[1];
+    JGeometry::TVec3f v;
     JGeometry::TVec3f d;
     JGeometry::TVec3f sum;
 
@@ -1684,15 +1684,15 @@ extern "C" void fn_80299374(char* self) {
 
         lenSq = ((JGeometry::TVec3f*)(self + 0x250))->squared();
         if (lenSq <= lbl_805406A8 * FLT_EPSILON) {
-            v[0].x = lbl_80540674;
-            v[0].y = lbl_8054067C;
-            v[0].z = lbl_80540674;
+            v.x = lbl_80540674;
+            v.y = lbl_8054067C;
+            v.z = lbl_80540674;
             q = self;
             for (k = 0; k < *(s32*)(self + 0x2a8); k++) {
                 obj = (char*)fn_801F666C(fn_801F856C(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
-                    *(JGeometry::TVec3f*)(obj + 0xc) = *(JGeometry::TVec3f*)(obj + 0xc) + v[0];
-                    fn_802C59B0(obj, &v[0].x);
+                    *(JGeometry::TVec3f*)(obj + 0xc) = *(JGeometry::TVec3f*)(obj + 0xc) + v;
+                    fn_802C59B0(obj, &v.x);
                 }
                 q += 4;
             }
