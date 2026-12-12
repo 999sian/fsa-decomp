@@ -741,12 +741,23 @@ inline s32 countLinkedBefore(s32 linked, s32 n) {
     }
     return c;
 }
-inline s32 linkRankCached(char* p) {
-    s32 linked = S32(p, 0xd60);
+inline s32 linkRankCached(const char* p) {
+    s32 c;
+    s32 i;
+    s32 n;
+    s32 linked;
+    linked = S32(p, 0xd60);
     if (linked < 0) {
         return 0;
     }
-    return countLinkedBefore(linked, S32(p, 0x4)) + 1;
+    c = 0;
+    n = S32(p, 0x4);
+    for (i = 0; i < n; i++) {
+        if (linked == fn_8022F3DC(i)) {
+            c++;
+        }
+    }
+    return c + 1;
 }
 inline s32 linkOrder(const char* p) {
     s32 order;
