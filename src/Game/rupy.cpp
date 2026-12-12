@@ -1337,6 +1337,11 @@ static inline bool rupyLayFlat(u8* p) {
     return false;
 }
 
+static inline void rupySetScale(u8* p, f32 scale) {
+    *(f32*)(p + 0x238) = scale;
+    return;
+}
+
 // In side-view rooms, start the rupee moving along the screen.
 static inline bool rupyStartFall(u8* p) {
     s32 room = *(s32*)(p + 4);
