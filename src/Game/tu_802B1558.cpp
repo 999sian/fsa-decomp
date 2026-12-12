@@ -53,48 +53,6 @@ extern "C" void* lbl_8053AD30;
 extern "C" u8 lbl_8053ACD4[4];
 extern "C" u32 fn_8030AAF4(s32);
 extern "C" u8 fn_8030A308(void*, u32);
-/* Keeps the reset flags in the memory region that survives OSResetSystem. */
-struct ResetData {
-    /* 0x00 */ u16 magic0;
-    /* 0x02 */ u16 magic1;
-    /* 0x04 */ u8 unk_0x4;
-    /* 0x05 */ u8 unk_0x5;
-    /* 0x06 */ u8 unk_0x6[0x1a];
-
-    static void save() {
-        int i;
-        int j;
-        for (i = 0; i < 32; i += 8) {
-            for (j = 0; j < 8; j++) {
-                *(u8*)(0x80700000 + i + j) = lbl_80529DEC[0x216 + i + j];
-            }
-        }
-    }
-};
-
-struct GameData {
-    /* 0x000 */ u8 unk_0x0[0x216];
-    /* 0x216 */ ResetData reset;
-};
-
-#define gGameData (*(GameData*)lbl_80529DEC)
-
-static inline void saveResetData(u8* game) {
-    ((GameData*)game)->reset.save();
-}
-
-/* Shuts the video and GX down, then resets the console; never returns. */
-static inline void resetSystem(int reset, u32 code, u8 forceMenu) {
-    __PADDisableRecalibration(0);
-    fn_802B1558();
-    lbl_80529DEC[0x21b] = 0xa5;
-    saveResetData(lbl_80529DEC);
-    OSResetSystem(reset, code, forceMenu);
-    do {
-        VIWaitForRetrace();
-    } while (true);
-}
-
 #pragma opt_lifetimes off
 extern "C" void fn_802B1610(u8* param_1, s32 param_2) {
     if (lbl_80529DEC[0x21f] == 0) {
