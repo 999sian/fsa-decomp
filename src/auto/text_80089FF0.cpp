@@ -579,7 +579,7 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
     }
     if (!found) lbl_8053A914->print(base + 0x40c);
 }
-#pragma opt_loop_invariants reset
+#pragma optimization_level reset
 extern "C" void fn_8008A50C(JUTException* this_, OSContext* context);
 static BOOL FindModuleSection(u32 addr, u32* moduleId, s32* sectionIndex, u32* sectionOffset, char** mapName);
 extern "C" void fn_8008B508(JUTException* this_, s32 param_2, u16 param_3, OSContext* param_4, u32 param_5, u32 param_6)
