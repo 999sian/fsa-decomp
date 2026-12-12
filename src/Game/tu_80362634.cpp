@@ -661,10 +661,10 @@ extern "C" void fn_80363664(char* self) {
 }
 
 static inline void fn_80363880_findTarget(char* p) {
-    s32 i;
+    char* item;
     s32 count = ((ActorList80362634*)fn_801F856C())->count;
-    for (i = 0; i < count; i++) {
-        char* item = ((ActorList80362634*)fn_801F856C())->actors[i];
+    for (s32 i = 0; i < count; i++) {
+        item = ((ActorList80362634*)fn_801F856C())->actors[i];
         if (item == NULL || *(int*)(item + 0x1a0) != 0x454f574c || *(u8*)(item + 0x11c) != 1 || *(int*)(item + 0x278) != 0) continue;
         if (!(PSVECDistance((Vec*)(p + 0xc), (Vec*)(item + 0xc)) < lbl_80542B4C)) break;
         *(int*)(p + 0x24c) = i;
@@ -680,11 +680,9 @@ static inline void fn_80363880_findTarget(char* p) {
     }
 }
 
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 extern "C" void fn_80363880(char* p) {
-    int count;
     char* item;
-    int i;
     int state = *(int*)(p + 0x24c);
     if (state >= 0) {
         item = (char*)((void**)((char*)fn_801F856C() + 8))[state];
@@ -703,22 +701,7 @@ extern "C" void fn_80363880(char* p) {
             fn_80363880_reset(p);
         }
     } else {
-        count = *(int*)((char*)fn_801F856C() + 0x1008);
-        for (i = 0; i < count; i++) {
-            item = ((ActorList80362634*)fn_801F856C())->actors[i];
-            if (item == NULL || *(int*)(item + 0x1a0) != 0x454f574c || *(u8*)(item + 0x11c) != 1 || *(int*)(item + 0x278) != 0) continue;
-            if (!(PSVECDistance((Vec*)(p + 0xc), (Vec*)(item + 0xc)) < lbl_80542B4C)) break;
-            *(int*)(p + 0x24c) = i;
-            JGeometry::TVec3<f32> tgt(*(JGeometry::TVec3<f32>*)(item + 0xc));
-            fn_80363880_aim(p, *(f32*)(item + 0x10) - *(f32*)(p + 0x10), *(f32*)(item + 0xc) - *(f32*)(p + 0xc), 0.8f);
-            fn_80363880_setQuadrant(p);
-            *(u8**)(p + 0x270) = lbl_80542AD8;
-            *(u8**)(p + 0x274) = lbl_80542AC8;
-            *(int*)(p + 0x25c) = *(s8*)*(u8**)(p + 0x270);
-            *(int*)(p + 0x264) = *(s8*)*(u8**)(p + 0x274);
-            *(int*)(p + 0x258) = 0;
-            break;
-        }
+        fn_80363880_findTarget(p);
         if (*(int*)(p + 0x24c) < 0) {
             if (*(int*)(p + 0x248) == 0) {
                 int r = fn_801CD664(3);
@@ -754,7 +737,6 @@ extern "C" void fn_80363880(char* p) {
         }
     }
 }
-#pragma opt_strength_reduction reset
 extern "C" void fn_80363F7C(char* self) {
     if (*(s32*)(self + 0x25c) == 0) {
         *(s32*)(self + 0x268) = *(s32*)(self + 0x268) + 1;
