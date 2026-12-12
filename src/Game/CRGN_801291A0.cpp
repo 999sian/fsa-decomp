@@ -48,10 +48,6 @@ extern "C" Actor* fn_801291A0(Actor* p, s16 n) {
     return p;
 }
 
-static inline f32 crgnRandom() {
-    return ((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1();
-}
-
 static inline f32 crgnRandomFrom(void* game, int multiplier) {
     u32* seed = (u32*)game;
     seed[45] = seed[45] * multiplier + 0x3c6ef35f;
