@@ -387,7 +387,8 @@ struct GroupPath {
             }
         }
         JGeometry::TVec2<f32> offset;
-        offset.set(JMASinShort(mAngle), JMACosShort(mAngle));
+        offset.x = JMASinShort(mAngle);
+        offset.y = JMACosShort(mAngle);
         offset.scale(125.0f);
         if (onRight) {
             mPos = mRight;
