@@ -28,6 +28,13 @@ static inline void fsaQuadVtx(f32 cx, f32 cy, f32 z, f32 x, f32 y, s32 a) {
 }
 struct FsaSlotEntry { void* actor; u8 kind; s32 id; };
 struct FsaSlot { FsaSlotEntry entries[8]; s32 count; s32 unk64[4]; s32 unk74; };
+struct FsaSlotManager {
+    /* 0x000 */ FsaSlot slots[2];
+    /* 0x0F0 */ u8 current;
+    /* 0x0F4 */ GXTexObj texObjs[3];
+    /* 0x154 */ GXTlutObj tlutObjs[3];
+    /* 0x178 */ f32 widths[3];
+};
 
 static inline void fsaSlotClear(FsaSlot* s) {
     s->entries[0].actor = NULL;
@@ -286,13 +293,13 @@ extern "C" void fn_801EA108(u8* param_1, f32* pos, s16 angle, f32 z) {
     cy = pos[1] + ry;
     cx = pos[0] + rx;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F670, a)), z);
+    fsaQuadVtx(cx, cy, z, lbl_8053F670, lbl_8053F670, a);
     GXTexCoord2f32(u0, lbl_8053F660);
-    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F670, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F670, a)), z);
+    fsaQuadVtx(cx, cy, z, lbl_8053F664, lbl_8053F670, a);
     GXTexCoord2f32(u1, lbl_8053F660);
-    GXPosition3f32(cx + fsaRotX(lbl_8053F664, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F664, lbl_8053F664, a)), z);
+    fsaQuadVtx(cx, cy, z, lbl_8053F664, lbl_8053F664, a);
     GXTexCoord2f32(u1, lbl_8053F668);
-    GXPosition3f32(cx + fsaRotX(lbl_8053F670, lbl_8053F664, a), z + (cy + fsaRotY(lbl_8053F670, lbl_8053F664, a)), z);
+    fsaQuadVtx(cx, cy, z, lbl_8053F670, lbl_8053F664, a);
     GXTexCoord2f32(u0, lbl_8053F668);
 }
 #pragma opt_strength_reduction reset
