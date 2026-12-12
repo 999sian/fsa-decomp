@@ -164,8 +164,7 @@ public:
         strcpy(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)f24)->search(tag)), text);
     }
 
-    void moveCursor(s32 stage) {
-        const u64* tag = &lbl_8048D198[stage];
+    void moveCursor(const u64* tag) {
         f32 x = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.x;
         f32 y = getBounds__7J2DPaneFv(((J2DScreen*)f24)->search(*tag))->i.y;
         ((J2DScreen*)f24)->search('Ndata04')->move(x, y);
@@ -943,7 +942,6 @@ extern "C" void* __ct__13Menu_8041787CFv(u8* p) {
     *(s32*)(p + 0x1c) = -1;
     *(s32*)(p + 0x20) = 0;
     ((TU80414F6C*)p)->showSelected(*(s32*)(p + 0x10) + *(s32*)(p + 0xc) * 5);
-
     *(s32*)(p + 0xe0) = 6;
     return p;
 }
