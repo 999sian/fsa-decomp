@@ -413,17 +413,6 @@ static inline s32 MenuRestRupy8044(u8* self) {
     return rest;
 }
 
-// How many of the eight flags at 0x131f8 are set.
-static inline u32 MenuCountItems8044() {
-    u32 count = 0;
-    for (int i = 0; i < 8; i++) {
-        bool set = (fn_802D6A9C()[0x131f8] & (u8)(1 << i)) != 0;
-        if (set) {
-            count++;
-        }
-    }
-    return count;
-}
 #pragma dont_inline on
 extern "C" u8 lbl_8050EC80[];
 extern "C" void* lbl_804B1D30[];
