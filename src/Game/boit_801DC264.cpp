@@ -216,6 +216,53 @@ extern const f32 lbl_8053F350;
 extern const f32 lbl_8053F354;
 extern const f32 lbl_8053F358;
 
+union BoitRandomFloat { f32 f; u32 s; };
+
+// Throws a rupee upwards with a small sideways spread.
+static inline void BoitTossUp(JGeometry::TVec3<f32>& vel) {
+    BoitRandomFloat uy;
+    BoitGame* gy = (BoitGame*)lbl_8053AAF8;
+    gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
+    uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
+    f32 y = uy.f;
+    f32 one = lbl_8053F340;
+    f32 spread = lbl_8053F348;
+    f32 two = lbl_8053F34C;
+    f32 base = lbl_8053F350;
+    f32 zero = lbl_8053F344;
+    y -= one;
+    y = base - two * y;
+    BoitRandomFloat ux;
+    BoitGame* gx = (BoitGame*)lbl_8053AAF8;
+    gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
+    ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
+    f32 x = spread * (two * (ux.f - one) - one);
+    vel.set(x, y, zero);
+}
+
+// Scatters a rupee in a random direction.
+static inline void BoitScatter(JGeometry::TVec3<f32>& vel) {
+    BoitRandomFloat uz;
+    BoitGame* gz = (BoitGame*)lbl_8053AAF8;
+    gz->rnd.seed = gz->rnd.seed * 0x19660d + 0x3c6ef35f;
+    uz.s = (gz->rnd.seed >> 9) | 0x3f800000;
+    f32 one = lbl_8053F340;
+    f32 spread = lbl_8053F354;
+    f32 two = lbl_8053F34C;
+    f32 height = lbl_8053F358;
+    f32 z = height * (uz.f - one) + height;
+    BoitRandomFloat uy;
+    BoitGame* gy = (BoitGame*)lbl_8053AAF8;
+    gy->rnd.seed = gy->rnd.seed * 0x19660d + 0x3c6ef35f;
+    uy.s = (gy->rnd.seed >> 9) | 0x3f800000;
+    f32 y = spread * (two * (uy.f - one) - one);
+    BoitRandomFloat ux;
+    BoitGame* gx = (BoitGame*)lbl_8053AAF8;
+    gx->rnd.seed = gx->rnd.seed * 0x19660d + 0x3c6ef35f;
+    ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
+    f32 x = spread * (two * (ux.f - one) - one);
+    vel.set(x, y, z);
+}
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
