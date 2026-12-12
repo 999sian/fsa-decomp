@@ -336,7 +336,7 @@ struct GroupPath {
     // Moves straight; true once the centre of the circle on that side is reached.
     bool slide(bool toRight) {
         bool done = false;
-        f32 step = toRight ? 1.2f : -1.2f;
+        f32 step = toRight ? 1.2f : -1.2f; // unused, but it keeps toRight a value of its own
         if (toRight) {
             mPos.x += 1.2f;
             if (mPos.x >= mRight.x) {
