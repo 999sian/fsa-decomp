@@ -826,7 +826,7 @@ static inline void dataSelectFont(J2DScreen* screen, u64 key, JUTFont* font) {
     ((J2DTextBox*)screen->search(key))->setFont(font);
 }
 #pragma opt_common_subs off
-extern "C" void* fn_8041787C(void* this_) {
+extern "C" void* __ct__13Menu_8041787CFv(void* this_) {
     f32 y; f32 x;
     u8* p = (u8*)this_;
     const T80416BD0_Tags& t=lbl_8048CD50;

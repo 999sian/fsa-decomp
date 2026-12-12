@@ -37,7 +37,7 @@ extern "C" void fn_802F9714(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802F93F4(void* mgr, void* res, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__13Menu_804122F4Fv(void* obj);
-extern "C" void fn_8041787C(void* obj);
+extern "C" void __ct__13Menu_8041787CFv(void* obj);
 extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_80458408(void* obj, u32 id, s32 a);
 extern "C" u8 fn_804580DC(void* obj, s32 a);
@@ -169,7 +169,7 @@ extern "C" void* fn_8039027C(MenuManager* this_) {
         self->standard = p;
     } else {
         void* p = __nw__FUl(0x154);
-        if (p != 0) fn_8041787C(p);
+        if (p != 0) __ct__13Menu_8041787CFv(p);
         self->handheld = p;
     }
     if (*(u32*)(lbl_8053AF80 + 0x58) != 0x100001a) {
