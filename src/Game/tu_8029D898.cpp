@@ -154,6 +154,24 @@ static inline void WaveRetileAt(const JGeometry::TVec2<f32>* pos, s32 room, u16 
     }
 }
 
+// Sets the tile under pos to `value` and refreshes it.
+static inline void WaveSetTile(const JGeometry::TVec2<f32>* pos, u32 room, u16 value) {
+    s32 tile;
+    void* mgr;
+    JGeometry::TVec2<f32> t;
+    t.y = pos->y;
+    t.x = pos->x;
+    mgr = lbl_8053AC98;
+    *(s32*)((u8*)mgr + 0x20) = fn_80226BC4(&t, room & 0xfe);
+    tile = *(s32*)((u8*)mgr + 0x20);
+    fn_802D782C(fn_802D6A9C(), 1);
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
+    tile = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)((u8*)mgr + 0x20));
+    if (tile != -1) {
+        fn_802D7D00(fn_802D6A9C(), room, tile, 1);
+    }
+}
+
 static inline void WaveCopyBounds(JGeometry::TBox2f& dst, const JGeometry::TBox2f& src) { dst=src; }
 
 static inline void WaveLiftRetile(const JGeometry::TVec3<f32>* pos, u32 room, u16 value, s32 flag) {
