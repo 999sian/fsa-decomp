@@ -214,6 +214,28 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     }
 }
 // Switch the 6x6 tiles under the panel to its open (1) or closed (0) type.
+static inline void fillPanelTiles(u8* self, JGeometry::TVec3f& vec, const JGeometry::TVec3f& saved, const u32& idx) {
+    s32 column;
+    s32 row;
+    for (column = 0; column < 6; ++column) {
+        for (row = 0; row < 6; ++row) {
+            fn_802A381C(lbl_8053AC98, (Vec8035A860*)&vec, *(s32*)(self + 4), idx);
+            vec.y += lbl_80542870;
+        }
+        vec.y = saved.y;
+        vec.x += lbl_80542870;
+    }
+}
+static inline void switchPanelTiles(u8* self, s32 state) {
+    u32 idx;
+    JGeometry::TVec3f vec;
+    JGeometry::TVec3f saved;
+    vec = *(JGeometry::TVec3f*)(self + 0xc) + JGeometry::TVec3f(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
+    saved = vec;
+    *(s32*)(self + 0x258) = state;
+    idx = lbl_80542868[state];
+    fillPanelTiles(self, vec, saved, idx);
+}
 static inline void openPanelTiles(u8* self, s32 state) {
     s32 column;
     s32 row;
@@ -571,10 +593,6 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
     f32 v8[2];
     f32 d;
     f32 py;
-    s32 i;
-    u8* q;
-    s32 a;
-    s32 b;
     s32 k;
     s8 r;
     s16 old;
@@ -591,17 +609,16 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         }
     }
     *(f32*)(self + 0x240) = lbl_8054286C;
-    for (i = 0; i < 4; i++) {
-        q = self + i;
-        q[0x246] = 0;
-        q[0x24a] = 0;
+    for (s32 i = 0; i < 4; i++) {
+        self[0x246 + i] = 0;
+        self[0x24a + i] = 0;
         if (!fn_8023F264(i)) continue;
-        q[0x246] = fn_8035AE9C(self, (void*)i);
+        self[0x246 + i] = fn_8035AE9C(self, (void*)i);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
-        f32 c = __fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
-        box[1] = c * (box[1] - py) + py;
-        box[3] = c * (box[3] - py) + py;
+        f32 c = JMath::sincosTable_.cosShort(*(s16*)(self + 0x230));
+        box[1] = (box[1] - py) * __fabsf(c) + py;
+        box[3] = (box[3] - py) * __fabsf(c) + py;
         if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
@@ -619,19 +636,19 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         } else {
             r = 0;
         }
-        q[0x24a] = r;
+        self[0x24a + i] = r;
     }
     if (((s8)self[0x24a] | (s8)self[0x24b] | (s8)self[0x24c] | (s8)self[0x24d]) != 0 &&
         lbl_8054286C != *(f32*)(self + 0x240)) {
         fn_801F0D20(self, 3);
     }
-    applyRotationCounter803597EC(self, i);
-    for (a = 0; a < 4; a++) {
+    applyRotationCounter803597EC(self, k);
+    for (s32 a = 0; a < 4; a++) {
         if ((s8)self[0x24a + a] != 0) {
-            for (b = 0; b < 4; b++) {
+            for (s32 b = 0; b < 4; b++) {
                 u8 t;
                 if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
-                    (s8)self[0x24a + a] * (s8)t < 0) {
+                    areOpposed(self[0x24a + a], t)) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
                     cv.z = lbl_80542898;
@@ -671,7 +688,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
             *(s16*)(self + 0x238) = 0;
             *(s16*)(self + 0x23a) = 0;
             self[0x245] = 0;
-            spawnGridCounter803597EC(self, lbl_80542868[0], 0, k);
+            openPanelTiles(self, 0);
         }
     } else {
         if (*(s16*)(self + 0x230) >= 0x3e00) {
@@ -683,7 +700,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
             *(s16*)(self + 0x238) = 0;
             *(s16*)(self + 0x23a) = 0;
             self[0x245] = 0;
-            spawnGridCounter803597EC(self, lbl_80542868[0], 0, k);
+            openPanelTiles(self, 0);
         }
     }
     if (old == 0 && *(s16*)(self + 0x230) != 0) {
@@ -692,7 +709,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
         fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
-        spawnGridCounter803597EC(self, lbl_80542868[1], 1, k);
+        openPanelTiles(self, 1);
     }
 }
 
