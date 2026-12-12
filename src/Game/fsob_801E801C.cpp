@@ -419,10 +419,9 @@ static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry
         } else {
             p0.set(path->points[seg - 1]);
         }
-        u8 count = path->pad2ac[1];
         p2.set(path->points[seg + 1]);
         p1.set(path->points[seg]);
-        if (seg == count - 2) {
+        if (seg == path->pad2ac[1] - 2) {
             p3.set(path->points[seg + 1]);
         } else {
             p3.set(path->points[seg + 2]);
