@@ -608,7 +608,7 @@ extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 
 extern const u8 lbl_8053CB64[4];
 extern f32 lbl_8053CB8C;
 extern f32 lbl_8053CBB0;
-extern "C" void fn_8012BC40(char* this_) {
+extern "C" void fn_8012BC40__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
     if (*(f32*)(this_ + 0x23c) == 279.0f + *(f32*)(this_ + 0x3f4) && 105.0f == *(f32*)(this_ + 0x248) && result == 1) {
         for (s32 i = 0; i < 4; i++) {
