@@ -349,7 +349,12 @@ public:
     virtual void v29(u16);
 };
 
-struct J3DCurrentMtx {
+struct J3DCurrentMtxInfo {
+    u32 mMtxIdxRegA; // _00
+    u32 mMtxIdxRegB; // _04
+};
+
+struct J3DCurrentMtx : public J3DCurrentMtxInfo {
     J3DCurrentMtx()
     {
         setCurrentTexMtx(GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY, GX_IDENTITY);
