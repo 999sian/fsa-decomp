@@ -69,6 +69,7 @@ extern "C" void fn_8044B8EC(u8* p)
 }
 
 extern "C" const MenuTextData lbl_80490F48;
+static const u32 staffMessageIds[8] = {0x85b, 0x85c, 0x85d, 0x85e, 0x85f, 0x860, 0x862, 0x863};
 extern "C" void* lbl_8053AD78;
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 extern "C" void* fn_80401E10(const char* path, int mode, void* heap);
