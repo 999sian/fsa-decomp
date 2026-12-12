@@ -234,6 +234,10 @@ self->field_230 = 2; }
     }
 }
 #pragma opt_propagation reset
+static inline u32 getLinkedSwitch(u32 param, s32 k) {
+    return (param >> lbl_8046C828[k]) & 0x1f;
+}
+
 extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
     if (*(s32*)((u8*)p + 0x230) != 1) {
         return;
