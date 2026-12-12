@@ -755,8 +755,9 @@ inline BOOL linkRankOwner(char* p) {
     s32 n;
     s32 linked;
     s32 v;
-    if (S32(p, 0xd60) >= 0) {
-        v = fn_80234004(S32(p, 0xd60));
+    v = S32(p, 0xd60);
+    if (v >= 0) {
+        v = fn_80234004(v);
     } else {
         v = S32(p, 0x1224);
     }
