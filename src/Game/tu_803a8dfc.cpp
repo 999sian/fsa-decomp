@@ -4206,13 +4206,21 @@ static inline void IntroShowAlpha(Menu_Intro* p, const u64* tags, const s32 coun
     }
 }
 
-static inline void IntroStopEffect(EffHandle*& e) {
-    EffHandle* h = e;
-    if (h != 0) {
-        h->flags |= 1;
-        h->m24 = 1;
-        e = 0;
-    }
+static inline f32 IntroBarX(Menu_Intro* p, s32 i) {
+    f32 width = p->bars[i]->mBounds.f.x - p->bars[i]->mBounds.i.x;
+    s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
+    f32 ofs = p->bars[i]->getBounds()->i.x;
+    f32 x = p->barRoot->getBounds()->i.x;
+    x += ofs;
+    return 256.0f * (width * 0.5f + x) / (f32)texW;
+}
+
+static inline f32 IntroBarY(Menu_Intro* p, s32 i) {
+    s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
+    f32 ofs = p->bars[i]->getBounds()->f.y;
+    f32 y = p->barRoot->getBounds()->i.y;
+    y += ofs;
+    return 192.0f * (y - 526.0f - 18.0f) / (f32)texH;
 }
 
 static inline void IntroStart(Menu_Intro* p) {
