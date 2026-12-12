@@ -43,6 +43,14 @@ extern "C" void fn_802B1558(void) {
     LCDisable();
 }
 
+// Keep the reset state in the save region, which survives a reset.
+static inline void saveResetState() {
+    int i;
+    for (i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+    }
+}
+
 extern "C" s32 DVDCheckDisk(void);
 extern "C" void fn_8008E364(u32);
 extern "C" void fn_80139994(void);
@@ -233,31 +241,22 @@ extern "C" u32 fn_802B1DCC(void) {
 }
 
 #pragma opt_strength_reduction off
-#pragma opt_propagation off
+#pragma opt_common_subs off
+#pragma opt_propagation on
+#pragma opt_lifetimes on
 extern "C" void fn_802B1DE8(u8* p) {
-    u8* dst;
-    u8* src;
-    u8* base;
-    s32 off;
-    base = lbl_80529DEC;
-    base[0x21f]=0;
-    base[0x220]=0;
-    p[4]=0;
-    p[5]=0;
-    for (off=0; off<32; off+=8) {
-        src = base + off;
-        dst = (u8*)(0x80700000 + off);
-        dst[0]=src[0x216];
-dst[1]=src[0x217];
-dst[2]=src[0x218];
-dst[3]=src[0x219];
-dst[4]=src[0x21a];
-dst[5]=src[0x21b];
-dst[6]=src[0x21c];
-dst[7]=src[0x21d];
+    int i;
+    lbl_80529DEC[0x21f] = 0;
+    lbl_80529DEC[0x220] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    for (i = 0; i < 32; ++i) {
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
 }
+#pragma opt_lifetimes reset
 #pragma opt_propagation reset
+#pragma opt_common_subs reset
 #pragma opt_strength_reduction reset
 extern "C" void fn_802B1EB0(void) {
 }
