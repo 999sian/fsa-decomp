@@ -1857,7 +1857,6 @@ extern "C" void fn_802A3948(char* self, const JGeometry::TVec2<f32>* __restrict 
     }
 }
 
-extern const u8 lbl_8046C4A8[];
 extern "C" const char* fn_802D9C4C(void*);
 extern "C" void fn_802FA160(void*,void*,s32,s32,s32,s32);
 #pragma opt_propagation off
