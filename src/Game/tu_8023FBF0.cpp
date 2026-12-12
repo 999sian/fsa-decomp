@@ -4660,11 +4660,15 @@ u8 fn_80250090(char* p) {
     return S32(p, 0xd98) > 0;
 }
 #pragma opt_strength_reduction reset
+inline s32 getModeOwn(char* p) {
+    s32 me;
+    return getModeLO(p, me);
+}
 int fn_80250ACC(char* p) {
     s32 me;
     if (getModeLO(p, me) == 4) {
-        me = linkIdx(p);
-        if (me != linkRank2(p)) {
+        s32 v = linkIdx(p);
+        if (v != linkRank2(p)) {
             return 0;
         }
     }
