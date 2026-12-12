@@ -691,7 +691,7 @@ J3DErrType J3DMaterialTable::entryMatColorAnimator(J3DAnmColor* anm)
  * @note Address: 0x800844E8
  * @note Size: 0x380
  */
-static inline void setTexMtxCalcType(J3DTexMtxInfo& info, u32 type)
+static inline void setTexMtxCalcType(J3DTexMtxInfo& info, int type)
 {
 	info.mInfo = (type << 7) | (info.mInfo & 0x3f);
 }
@@ -758,11 +758,10 @@ J3DErrType J3DMaterialTable::entryTexMtxAnimator(J3DAnmTextureSRTKey* anm)
 				}
 				J3DTexMtx* mtx      = mat->mTexGenBlock->getTexMtx(texmtxid);
 				J3DTexMtxInfo& info = mtx->getTexMtxInfo();
-				u32 mode            = anm->getTexMtxCalcType() << 7;
-				info.mInfo          = mode | (info.mInfo & 0x3f);
-				info.mCenter.x      = anm->_40[i].x;
-				info.mCenter.y      = anm->_40[i].y;
-				info.mCenter.z      = anm->_40[i].z;
+				setTexMtxCalcType(info, anm->getTexMtxCalcType());
+				info.mCenter.x = anm->_40[i].x;
+				info.mCenter.y = anm->_40[i].y;
+				info.mCenter.z = anm->_40[i].z;
 
 				J3DTexMtxAnm newanm(anm, i, 1);
 
