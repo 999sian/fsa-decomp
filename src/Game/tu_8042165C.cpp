@@ -1009,7 +1009,7 @@ fn_80402E08(*(void**)(p+0xc0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
 fn_80402E08(*(void**)(p+0xd0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
 fn_80402E08(*(void**)(p+0xe0),*(f32*)(p+0xf8),fn_8043D514(lbl_8053AED0));
     }
-    fn_8042165C(this_);
+    fn_8042165C((HudSpotState*)this_);
     fn_8037EB4C();
     if((lbl_8053AED0[0xdc]>>4)&1)lbl_8053AED0[0xdc]&=~(u8)(1<<i);
     if(!(((u32)(-(s32)(this_[0x25d] & (u8)(1<<i))|(this_[0x25d] & (u8)(1<<i)))>>31)) || (lbl_8053AED0[0xdc]&(u8)(1<<i)) || (*(u8**)(lbl_8053AB10+0x30))[0x284] || lbl_8053AAF8[0x85]) {
