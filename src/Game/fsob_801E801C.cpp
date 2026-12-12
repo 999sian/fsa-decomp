@@ -434,6 +434,9 @@ static inline void fsobGetPoint(const FsobPath* path, u8 seg, u8 step, JGeometry
 }
 
 static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometry::TVec2<f32>* out) {
+    f32 x3, y3;
+    f32 x1, y1;
+    f32 x0, y0;
     f32 x, y;
     switch (step) {
     case 0:
@@ -445,7 +448,6 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometr
         y = path->points[seg + 1].y;
         break;
     default: {
-        f32 x0, y0;
         if (seg == 0) {
             x0 = path->points[0].x;
             y0 = path->points[0].y;
