@@ -192,58 +192,55 @@ extern "C" void fn_80391F58(void* this_) {
 
 #pragma dont_inline reset
 
-// Draws digit n in the player's colour.
-static inline void screScoreDigit(u8* p, int n, const JGeometry::TVec3f& pos, f32 alpha) {
-    if (*(s32*)(p + 4) < 8) {
-        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
-        u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
-        screRupy(n, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
-    }
+static inline void screScoreRGBA(int n, const JGeometry::TVec3f pos, u8 r, u8 g, u8 b, u8 a) {
+    screRupyInner(n, pos, JUtility::TColor(r, g, b, a));
 }
-#pragma opt_propagation on
-#pragma opt_common_subs off
+static inline u8 scoreRed(s32 player) { return lbl_80543170[player]; }
+static inline u8 scoreGreen(s32 player) { return lbl_80543174[player]; }
+static inline u8 scoreBlue(s32 player) { return lbl_80543178[player]; }
+// The player's score colour.
+static inline JUtility::TColor scoreColor(s32 player, u8 a) {
+    return JUtility::TColor(lbl_80543170[player], lbl_80543174[player], lbl_80543178[player], a);
+}
+#pragma opt_common_subs on
 extern "C" void fn_80393228(void* this_) {
     u8* p = (u8*)this_;
     f32 alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
     if (*(s32*)(p + 0x23c) < 10) {
         if (*(s32*)(p + 4) < 8) {
-            JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
-            s32 type = *(s32*)(p+0x238);
+            s32 type = *(s32*)(p + 0x238);
             u8 b = lbl_80543178[type];
             u8 r = lbl_80543170[type];
             u8 g = lbl_80543174[type];
-            screAdd(*(s32*)(p + 0x23c), pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
+            screRupy(*(s32*)(p + 0x23c), *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)(s32)alpha));
         }
     } else if (*(s32*)(p + 0x23c) < 100) {
         if (*(s32*)(p + 4) < 8) {
-            JGeometry::TVec3f pos(*(f32*)(p+0xc)-lbl_805431B4, *(f32*)(p+0x10), *(f32*)(p+0x14));
-            s32 type = *(s32*)(p+0x238);
-            u8 b = lbl_80543178[type];
-            u8 r = lbl_80543170[type];
-            u8 g = lbl_80543174[type];
-            screAdd(*(s32*)(p + 0x23c)/10, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
+            u8 a = (u8)(s32)alpha;
+            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+            screRupy(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+                     JUtility::TColor(r, g, b, a));
         }
         alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
         if (*(s32*)(p + 4) < 8) {
-            JGeometry::TVec3f pos(lbl_805431B4+*(f32*)(p+0xc), *(f32*)(p+0x10), *(f32*)(p+0x14));
-            s32 type = *(s32*)(p+0x238);
+            s32 type = *(s32*)(p + 0x238);
+            u8 a = (u8)(s32)alpha;
             u8 b = lbl_80543178[type];
             u8 r = lbl_80543170[type];
             u8 g = lbl_80543174[type];
-            screAdd(*(s32*)(p + 0x23c)%10, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
+            screRupy(*(s32*)(p + 0x23c) % 10, JGeometry::TVec3f(lbl_805431B4 + *(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
+                     JUtility::TColor(r, g, b, a));
         }
     } else if (*(s32*)(p + 4) < 8) {
-        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
-        s32 type = *(s32*)(p+0x238);
-            u8 b = lbl_80543178[type];
-            u8 r = lbl_80543170[type];
-            u8 g = lbl_80543174[type];
-        screAdd(10, pos, JUtility::TColor(r, g, b, (u8)(s32)alpha));
+        u8 a = (u8)(s32)alpha;
+        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+        u8 r = lbl_80543170[*(s32*)(p + 0x238)];
+        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+        screRupy(10, *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, a));
     }
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
 extern "C" void fn_80393514(void* this_) {
     u8* p = (u8*)this_;
     if (*(s32*)(p + 0x230) == 0x5a) {
