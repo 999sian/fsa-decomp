@@ -372,15 +372,9 @@ static inline void ichlSub(IchlV2& out, const IchlV2& a, const IchlV2& b) {
 }
 
 #pragma opt_propagation off
-static inline f32 ichlSquared(const IchlV2& v) {
-    f32 yy = v.y * v.y;
-    return v.x * v.x + yy;
-}
 extern "C" void fn_801DB6C8(char* p) {
     f32 tx;
     f32 ty;
-    f32 oldx;
-    f32 oldy;
     if (*(s32*)(p + 0x16c) == -1) {
         IchlV2 tmp;
         if (fn_801DACAC(fn_801DAC6C(), &tmp)) {
@@ -412,11 +406,15 @@ extern "C" void fn_801DB6C8(char* p) {
         tx += *(f32*)(p + 0x2b4);
         ty += *(f32*)(p + 0x2b8);
     }
-    IchlV2 m;
+    f32 oldx;
+    f32 oldy;
     oldx = *(f32*)(p + 0x2bc);
     oldy = *(f32*)(p + 0x2c0);
-    m.x = tx - oldx;
-    m.y = ty - oldy;
+    IchlV2 m;
+    m.x = tx;
+    m.y = ty;
+    m.x -= oldx;
+    m.y -= oldy;
     if (!(m.squared() <= JGeometry::TUtilf::epsilon())) {
         f32 mx = *(f32*)(p + 0x2e0);
         f32 len = m.length();
