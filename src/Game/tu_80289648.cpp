@@ -51,6 +51,23 @@ static inline void tuSetBox(u8* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(self + 0x6c) = y1;
 }
 
+static inline void tuUpdateBox(u8* self) {
+    switch ((s32)((*(u32*)(self + 0x90) >> 12) & 0x1f)) {
+    case 0:
+        tuSetBox(self, 0.0f, 3.0f, *(f32*)(self + 0x238), *(f32*)(self + 0x23c) - 3.0f);
+        break;
+    case 1:
+        tuSetBox(self, -*(f32*)(self + 0x238), 3.0f, 0.0f, *(f32*)(self + 0x23c) - 3.0f);
+        break;
+    case 2:
+        tuSetBox(self, 3.0f, 0.0f, *(f32*)(self + 0x238) - 3.0f, *(f32*)(self + 0x23c));
+        break;
+    case 3:
+        tuSetBox(self, 3.0f, -*(f32*)(self + 0x23c), *(f32*)(self + 0x238) - 3.0f, 0.0f);
+        break;
+    }
+}
+
 static inline bool tuInBox2(const JGeometry::TVec3f& v, const f32* box) {
     f32 x0 = box[0];
     f32 y0 = box[1];
