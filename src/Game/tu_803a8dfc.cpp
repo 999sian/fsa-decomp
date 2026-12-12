@@ -647,7 +647,7 @@ extern "C" void fn_803A9830(Menu_Main* p) {
     p->screens[p->cur]->animation();
 }
 
-extern "C" void fn_803A9AB8(void* this_) {
+extern "C" void fn_803A9AB8_(Menu_Intro* this_) {
     u8* q2;
     u8* q3;
     u8* v;
