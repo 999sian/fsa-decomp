@@ -345,6 +345,11 @@ bool JASAramStream::headerLoad(u32 p1, int p2) {
     return true;
 }
 
+#pragma opt_loop_invariants off
+static inline JKRAramBlock *loadChannelToAram(u8 *buf, u32 aramBlock, u32 channelOffset, u32 size, JKRExpandSwitch expandSwitch, u32 fileSize, JKRHeap *heap, int id, u32 *pSize) {
+    return JKRAram::mainRamToAram(buf, aramBlock + channelOffset, size, expandSwitch, fileSize, heap, id, pSize);
+}
+
 bool JASAramStream::load() {
     JAS_CS_START
     mFreeBlockCount--;
@@ -380,7 +385,7 @@ bool JASAramStream::load() {
         return false;
     }
 
-    int i;
+    register int i;
     u32 uvar2 = _148 + mAramBlock * sBlockSize;
     for (i = 0; i < mChannelNum; i++) {
         if (!JKRMainRamToAram(sReadBuffer + bhead->_4 * i + sizeof(BlockHeader),
@@ -409,9 +414,9 @@ bool JASAramStream::load() {
         } else {
             mAramBlockCount = mBlockCount - 1;
         }
-        for (i = 0; i < mChannelNum; i++) {
-            _130[i] = bhead->_8[i]._0;
-            _13c[i] = bhead->_8[i]._2;
+        for (int j = 0; j < mChannelNum; j++) {
+            _130[j] = bhead->_8[j]._0;
+            _13c[j] = bhead->_8[j]._2;
         }
         mAramBlock = 0;
     }
@@ -421,7 +426,7 @@ bool JASAramStream::load() {
     }
     return true;
 }
-
+#pragma opt_loop_invariants reset
 s32 JASAramStream::channelProcCallback(void *stream) {
     return ((JASAramStream*)stream)->channelProc();
 }
