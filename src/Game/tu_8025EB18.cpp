@@ -1114,20 +1114,18 @@ static inline bool carriedPositionSettled(char* p) {
     inZ = false;
     inY = inZ;
     inX = inZ;
-    f32 neg;
     f32 d;
     f32 eps;
     f32 machineEps = *(f32*)__float_epsilon;
     eps = lbl_8054017C * machineEps;
-    neg = -eps;
     d = F32(p, 0x8) - F32(p, 0x14);
-    if (neg <= d && d <= eps) {
+    if (-eps <= d && d <= eps) {
         inX = 1;
     }
     if (inX) {
         inX = 0;
         d = F32(p, 0xc) - F32(p, 0x18);
-        if (neg <= d && d <= eps) {
+        if (-eps <= d && d <= eps) {
             inX = 1;
         }
         if (inX) {
@@ -1137,7 +1135,7 @@ static inline bool carriedPositionSettled(char* p) {
     if (inY) {
         inY = 0;
         d = F32(p, 0x10) - F32(p, 0x1c);
-        if (neg <= d && d <= eps) {
+        if (-eps <= d && d <= eps) {
             inY = 1;
         }
         if (inY) {
@@ -1149,8 +1147,7 @@ static inline bool carriedPositionSettled(char* p) {
 }
 
 extern "C" void fn_8026152C(char* p, u8 flag) {
-    bool inZ = carriedPositionSettled(p);
-    if (inZ && VEC(p, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
+    if (carriedPositionSettled(p) && VEC(p, 0x368).isZero()) {
         U8(p, 0x3f8) = 0;
     } else {
         U8(p, 0x3f8)++;
