@@ -1,6 +1,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/SinitPoolChain.h"
+#include "JSystem/JGeometry/Box.h"
 
 struct SwbmDrawParam {
     SwbmDrawParam() : m40(-1), m44(-1) {
@@ -400,25 +401,71 @@ static inline u8 dmswCanSwitch(char* this_) {
     }
     return 0;
 }
+
+static inline void dmswStartLift(char* this_) {
+    *(u8*)(this_ + 0x11d) = 0;
+    *(f32*)(this_ + 0x244) = *(f32*)(this_ + 0xc);
+    *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x10);
+    *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x14);
+    *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x248) + lbl_8053C74C;
+    for (s32 i = 0; i < 4; i++) {
+        fn_80230BF4(i, 2);
+        fn_80230498(i, (JGeometry::TVec3<f32>*)(this_ + 0x244), 0x31a, 0xff, -0x80, -0x80, 1);
+    }
+    fn_801D22DC(this_ + 0x250, 1, 0, 0);
+    fn_801D1F14(this_ + 0x250, lbl_8053C75C);
+    *(f32*)(this_ + 0x280) = lbl_8053C75C;
+}
+
+static inline u8 dmswSpreadPlayers(char* this_) {
+    u8 done = 0;
+    for (s32 i = 0; i < 4; i++) {
+        JGeometry::TVec3<f32> pos = *fn_8023E724(i);
+        fn_801CD950((f32*)(this_ + 0x23c), lbl_8053C770, lbl_8053C774);
+        fn_801CD950(&pos.x, *(f32*)(this_ + 0x244) + lbl_8053C778 * ((s32*)lbl_80464AB0)[i], *(f32*)(this_ + 0x23c) * (f32)((int*)lbl_80464AB0)[i]);
+        fn_80230BF4(i, 2);
+        fn_80230498(i, &pos, *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
+        char* fx = *(char**)(this_ + 0x288 + i * 4);
+        *(f32*)(fx + 0xa4) = pos.x;
+        *(f32*)(fx + 0xa8) = pos.y;
+        *(f32*)(fx + 0xac) = pos.z;
+        fx = *(char**)(this_ + 0x298 + i * 4);
+        *(f32*)(fx + 0xa4) = pos.x;
+        *(f32*)(fx + 0xa8) = pos.y;
+        *(f32*)(fx + 0xac) = pos.z;
+        if (i == 0 && *(f32*)(this_ + 0x244) - pos.x >= lbl_8053C77C) {
+            done = 1;
+        }
+    }
+    return done;
+}
+
+static inline u8 dmswDropPlayers(char* this_) {
+    u8 done = 0;
+    for (s32 i = 0; i < 4; i++) {
+        JGeometry::TVec3<f32> pos = *fn_8023E724(i);
+        pos.y += lbl_8053C768;
+        f32 lim = lbl_8053C76C + *(f32*)(this_ + 0x10);
+        if (pos.y >= lim) {
+            pos.y = lim;
+            done = 1;
+        }
+        fn_802303FC(i, &pos, 0xff);
+    }
+    return done;
+}
 extern "C" void fn_801177C0(char* this_) {
-    f32 box[4];
-    s32 i;
     fn_8010DF78(this_);
-    box[0] = *(f32*)(this_ + 0x60);
-    box[1] = *(f32*)(this_ + 0x64);
-    box[2] = *(f32*)(this_ + 0x68);
-    box[3] = *(f32*)(this_ + 0x6c);
-    box[0] += *(f32*)(this_ + 0xc);
-    box[2] += *(f32*)(this_ + 0xc);
-    box[1] += *(f32*)(this_ + 0x10);
-    box[3] += *(f32*)(this_ + 0x10);
+    JGeometry::TBox2<f32> box;
+    box.set(*(const JGeometry::TBox2<f32>*)(this_ + 0x60));
+    box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
     fn_80116E8C(this_);
     switch (*(s32*)(this_ + 0x234)) {
     case 0:
         if (*(u8*)fn_8011921C() != 0) {
             break;
         }
-        fn_80239914(box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
+        fn_80239914((f32*)&box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
         if (dmswCanSwitch(this_)) {
             if (*(u8*)(this_ + 0x231) != 0) {
                 break;
@@ -448,7 +495,7 @@ extern "C" void fn_801177C0(char* this_) {
             switch (fn_8037EFB4(0)) {
             case 0:
                 fn_80388CAC(0, *(s32*)(this_ + 0x198));
-                for (i = 0; i < 4; i++) {
+                for (s32 i = 0; i < 4; i++) {
                     fn_80230BF4(i, 3);
                     fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
@@ -468,13 +515,12 @@ extern "C" void fn_801177C0(char* this_) {
         break;
     case 2:
         if (*(s32*)((char*)fn_8011921C() + 8) == 0x3c) {
-            i = 0;
-            *(u8*)(this_ + 0x11d) = i;
+            *(u8*)(this_ + 0x11d) = 0;
             *(f32*)(this_ + 0x244) = *(f32*)(this_ + 0xc);
             *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x10);
             *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x14);
             *(f32*)(this_ + 0x248) = *(f32*)(this_ + 0x248) + lbl_8053C74C;
-            for (; i < 4; i++) {
+            for (s32 i = 0; i < 4; i++) {
                 fn_80230BF4(i, 2);
                 fn_80230498(i, (JGeometry::TVec3<f32>*)(this_ + 0x244), 0x31a, 0xff, -0x80, -0x80, 1);
             }
@@ -501,12 +547,11 @@ extern "C" void fn_801177C0(char* this_) {
         }
         break;
     case 5: {
-        u8 flag;
-        for (i = flag = 0; i < 4; i++) {
+        bool flag = false;
+        for (s32 i = 0; i < 4; i++) {
             JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
             fn_801CD950((f32*)(this_ + 0x23c), lbl_8053C770, lbl_8053C774);
-            s32 n = lbl_80464AB0[i];
-            fn_801CD950((f32*)&tmp, lbl_8053C778 * n + *(f32*)(this_ + 0x244), *(f32*)(this_ + 0x23c) * n);
+            fn_801CD950(&tmp.x, *(f32*)(this_ + 0x244) + lbl_8053C778 * ((s32*)lbl_80464AB0)[i], *(f32*)(this_ + 0x23c) * (f32)((int*)lbl_80464AB0)[i]);
             fn_80230BF4(i, 2);
             fn_80230498(i, &tmp, *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
             char* o = *(char**)(this_ + 0x288 + i * 4);
@@ -518,7 +563,7 @@ extern "C" void fn_801177C0(char* this_) {
             *(f32*)(o + 0xa8) = tmp.y;
             *(f32*)(o + 0xac) = tmp.z;
             if (i == 0 && *(f32*)(this_ + 0x244) - tmp.x >= lbl_8053C77C) {
-                flag = 1;
+                flag = true;
             }
         }
         if (flag) {
@@ -527,35 +572,42 @@ extern "C" void fn_801177C0(char* this_) {
         break;
     }
     case 8: {
-        for (i = 0; i < 4; i++) {
+        for (s32 i = 0; i < 4; i++) {
             fn_80230498(i, fn_8023E724(i), *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
             if (*(s32*)(this_ + 0x260) == 0xdc) {
                 fn_80230FD0(i, 0x10001);
             }
         }
-        if (*(s32*)((char*)fn_8011921C() + 8) != lbl_80464A7C[9] - 0x1e) {
-            break;
+        if (*(s32*)((char*)fn_8011921C() + 8) == lbl_80464A7C[9] - 0x1e) {
+            DmswRect r = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
+            f32 pos[3];
+            f32 cy = r.y1;
+            f32 cx = r.x1;
+            f32 k = lbl_8053C750;
+            f32 x, y;
+            x = r.x0 - cx;
+            x = k * x + cx;
+            y = r.y0 - cy;
+            y = k * y + cy;
+            pos[0] = x;
+            pos[1] = y;
+            pos[2] = lbl_8053C75C;
+            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
+            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
+            fn_8013CC50(*(s32*)(this_ + 4), pos, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
+            *(s32*)(this_ + 0x238) = 0;
         }
-        JGeometry::TVec3<f32> vv;
-        DmswRect r = *(DmswRect*)((char*)fn_802D6A9C() + 0xcc);
-        vv.x = lbl_8053C750 * (r.x0 - r.x1) + r.x1;
-        vv.y = lbl_8053C750 * (r.y0 - r.y1) + r.y1;
-        vv.z = lbl_8053C75C;
-        fn_8013CC50(*(s32*)(this_ + 4), &vv, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
-        fn_8013CC50(*(s32*)(this_ + 4), &vv, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
-        fn_8013CC50(*(s32*)(this_ + 4), &vv, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
-        *(s32*)(this_ + 0x238) = 0;
         break;
     }
     case 9: {
-        u8 flag;
-        for (i = flag = 0; i < 4; i++) {
+        bool flag = false;
+        for (s32 i = 0; i < 4; i++) {
             JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
             tmp.y += lbl_8053C768;
             f32 lim = lbl_8053C76C + *(f32*)(this_ + 0x10);
             if (tmp.y >= lim) {
                 tmp.y = lim;
-                flag = 1;
+                flag = true;
             }
             fn_802303FC(i, &tmp, 0xff);
         }
