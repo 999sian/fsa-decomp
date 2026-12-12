@@ -247,6 +247,11 @@ static inline void setPanelTiles(u8* self, u16 idx, s32 state, s32& i, s32& j) {
         vec.x += 16.0f;
     }
 }
+static inline void openPanelTiles(u8* self) {
+    s32 column;
+    s32 row;
+    setPanelTiles(self, lbl_80542868[1], 1, column, row);
+}
 static inline f32 signedSquare(f32 angle) {
     f32 size;
     f32 x;
