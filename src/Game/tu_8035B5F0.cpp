@@ -87,7 +87,7 @@ extern "C" void fn_8035B650(u8* p) {
     }
 }
 
-extern "C" void fn_8035B7A8(u8* p) {
+extern "C" void state6__4ENPCFv(u8* p) {
     if (*(s32*)(p + 0x234) != 0) {
         void* base = fn_801F856C();
         void* found = fn_801F666C(base, *(s32*)(p + 0x278));
