@@ -380,15 +380,13 @@ static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::
 }
 // Shows `value` on the five digits of the rupee counter, without leading zeros.
 static inline void MenuSetRupyNum8044(u8* self, s32 value) {
-    const u64* tag = sPrsTags;
-    const u64* shadowTag = sPrskTags;
     s32 div = 10000;
     bool first = true;
     for (s32 i = 0; i < 6; i++) {
-        (*(J2DPane**)(self + 4))->search(tag[i])->hide();
-        (*(J2DPane**)(self + 4))->search(shadowTag[i])->hide();
+        (*(J2DPane**)(self + 4))->search(sPrsTags[i])->hide();
+        (*(J2DPane**)(self + 4))->search(sPrskTags[i])->hide();
     }
-    for (s32 i = 0; i < 5; i++, tag++, shadowTag++) {
+    for (s32 i = 0; i < 5; i++) {
         s32 digit = value / div;
         value %= div;
         div /= 10;
