@@ -1145,6 +1145,31 @@ done:
     return (u8*)result;
 }
 
+// fn_801F666C, inlined
+inline void* findPoolActor(ActorPool* pool, s32 id) {
+    void* r = 0;
+    PoolActor* a;
+    s32 i;
+    if (id >= 0) {
+        if (pool->mCurrent >= 0) {
+            a = pool->mActors[pool->mCurrent];
+            if (a != 0 && a->mActive != 0 && id == a->mId) {
+                r = a;
+                goto end;
+            }
+        }
+        for (i = 0; i < pool->mCount; i++) {
+            a = pool->mActors[i];
+            if (a != 0 && a->mActive != 0 && id == a->mId) {
+                r = pool->mActors[i];
+                break;
+            }
+        }
+    }
+end:
+    return r;
+}
+
 inline f32 collisionSine(f32 dx, f32 dy) {
     f32 angle = JMath::atanTable_.atan2_(dx, dy);
     return JMath::sincosTable_.mTable[(u16)(s32)(angle * lbl_8053F80C) >> 5].first;
