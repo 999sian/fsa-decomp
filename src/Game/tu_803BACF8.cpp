@@ -16,13 +16,14 @@ extern "C" char lbl_80476578[];
 extern "C" void* fn_804030C4(u32 tag, char* name);
 extern "C" int snprintf(char* s, unsigned long n, const char* fmt, ...);
 
-static inline u32 calcCardChecksum(const u8* data, s32 bytes = 0x1ffc) {
-    u32 sum = 0;
+static inline u32 calcCardChecksum(const void* data) {
     u16 inv = 0;
-    for (s32 remaining = bytes; remaining > 0; remaining -= 2, data += 2) {
-        u16 value = *(const u16*)data;
-        inv += ~value;
+    u32 sum = 0;
+    const u16* p = (const u16*)data;
+    for (s32 i = 0xffe; i > 0; i--) {
+        u16 value = *p++;
         sum += value;
+        inv += ~value;
     }
     return (sum << 16) | inv;
 }
