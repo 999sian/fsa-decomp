@@ -640,8 +640,7 @@ extern "C" void fn_801C844C(char* p) {
             if ((u8)(s8)a1 < slot[2]) slot[3] = a1;
             if (&pairA0 != 0) pairA0 = c1;
             if (&pairA1 != 0) pairA1 = b1;
-            JMARandFast* rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
-            if (rnd->get_ufloat_1() < 0.5f) {
+            if (tndrRandom() < 0.5f) {
                 a1 = pairA1;
                 s32 room = *(s32*)(p + 4);
                 if (room != fn_800FE25C(GetCurrentSlotPtr(p + 0x358), a1)) a1 = pairA0;
