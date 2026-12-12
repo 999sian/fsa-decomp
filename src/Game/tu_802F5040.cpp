@@ -1569,15 +1569,15 @@ extern "C" void fn_802F9974(Tu802F5040Tbl* base, s32 idx, s32 off, u16 val) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, u8* src, u32 a, s32 idx, u32 dst, u32 size) {
-    u8* buf;
-    u8* base;
+extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, const u8* src, u32 a, s32 idx, u32 dst, u32 size) {
     u16* d;
+    const u8* buf;
+    const u8* base;
     u32 i;
     u32 len;
     if (size == 0) {
         s32 r;
-        if (JKRDecomp::checkCompressed(src)) {
+        if (JKRDecomp::checkCompressed((u8*)src)) {
             r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
         } else {
             JKRArchive* obj = *(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4);
@@ -1586,8 +1586,8 @@ extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, u8* src, u32 a, s32 idx, u32 d
         if (r < 0) len = 0x2000;
         else len = r;
     } else len = size;
-    if (JKRDecomp::checkCompressed(src)) {
-        JKRDecomp::decode(src, *(u8**)((u8*)this_ + 0xf8), 0x8000, 0);
+    if (JKRDecomp::checkCompressed((u8*)src)) {
+        JKRDecomp::decode((u8*)src, *(u8**)((u8*)this_ + 0xf8), 0x8000, 0);
         buf = *(u8**)((u8*)this_ + 0xf8);
     } else buf = src;
     base = buf + a;
@@ -1599,8 +1599,7 @@ extern "C" void fn_802F99DC(Tu802F5040Tbl* this_, u8* src, u32 a, s32 idx, u32 d
         d = (u16*)this_->m_tbl[idx] + dst / 2;
     }
     for (i = 0; i < len; i += 2) {
-        u16 value = (base[i+1] << 8) | base[i];
-        d[i / 2] = value;
+        d[i / 2] = base[i] | (base[i+1] << 8);
     }
 }
 #pragma opt_propagation off
