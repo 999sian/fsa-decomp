@@ -64,14 +64,14 @@ extern "C" void fn_801042D0(Actor* this_) {
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
-static inline s32 sibtTableInt(const u8* base, s32 offset) {
-    const u8* table = base + 0x220;
-    return *(const s32*)(table + offset);
-}
-static inline f32 sibtTableFloat(const u8* base, s32 offset) {
-    const u8* table = base + 0x268;
-    return *(const f32*)(table + offset);
-}
+// Read-only tables of this file, after its texture names.
+struct SibtTables {
+    u8 names[0x220]; // 0x000
+    s32 topY[9];     // 0x220
+    f32 bottomY[9];  // 0x244
+    f32 hitY[9];     // 0x268
+    u32 flags[9];    // 0x28c
+};
 extern "C" void fn_801045D8(Actor* this_) {
     u8* tbl = lbl_80463C30;
     f32 f31;
