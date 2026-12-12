@@ -1149,6 +1149,11 @@ struct MsgLayout {
     u8 pad3ae[0x3b2 - 0x3ae];
     u8 slotTag[6];            // 0x3b2
     MsgFontInfo* font;        // 0x3b8
+
+    void setSlot(u8 i, f32 x, f32 y) {
+        slotX[i] = x;
+        slotY[i] = y;
+    }
 };
 struct MsgProc {
     u8 pad0[0x8];
@@ -2788,7 +2793,12 @@ extern "C" void fn_8039D0DC(MsgProc* p, u8 tag) {
             x = delta * half + half;
         }
     }
-    p->setSlotPos(p->slot, x);
+    u8 slot = p->slot;
+    f32 fx = (f32)x + p->slotOfs[slot];
+    s32 y = p->slotLine[slot] - p->lineTab[p->layout->m15c] - 1;
+    MsgLayout* layout = p->layout;
+    layout->slotX[slot] = fx;
+    layout->slotY[slot] = (f32)y;
     p->layout->slotTag[p->slot] = tag;
     p->slot++;
 }
