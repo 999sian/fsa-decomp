@@ -490,7 +490,7 @@ static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
             JMath::sincosTable_.mTable[(u16)angle >> 5].second);
 }
 
-#pragma opt_lifetimes off
+#pragma opt_propagation off
 extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
     f32* __restrict pa = (f32*)a;
     f32* __restrict pb = (f32*)b;
