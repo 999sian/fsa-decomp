@@ -2677,15 +2677,6 @@ extern "C" void fn_802F601C(void*, JGeometry::TVec3<f32>*, s32, JGeometry::TVec3
 extern u8* lbl_8053AB10;
 extern const f32 lbl_805400FC;
 extern "C" int __float_epsilon[];
-static inline f32 directionInvSqrt(f32 x) {
-    if (x <= 0.0f) {
-        return x;
-    }
-    f32 result;
-    f32 guess = __frsqrte(x);
-    result = 0.5f * guess * (3.0f - x * (guess * guess));
-    return result;
-}
 #pragma opt_lifetimes on
 #pragma opt_propagation on
 extern "C" void fn_8025D7E4(u8* p) {
