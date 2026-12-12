@@ -126,6 +126,22 @@ extern "C" void fn_803007A0(void) {
 }
 
 #pragma opt_strength_reduction off
+// Writes the disc's game code into the GBA program's header and redoes the header checksum.
+static inline void setGameCode(u8* rom, const u8* id) {
+    s32 crc;
+    s32 i;
+
+    rom[0xac] = id[0];
+    rom[0xad] = id[1];
+    rom[0xae] = id[2];
+    rom[0xaf] = id[3];
+    crc = 0xe7;
+    for (i = 0xa0; i < 0xbd; i++) {
+        crc -= rom[i];
+    }
+    rom[i] = crc;
+}
+
 extern "C" void fn_803007D0(void) {
     u8* base = (u8*)lbl_804D6AB8;
     u8* id;
