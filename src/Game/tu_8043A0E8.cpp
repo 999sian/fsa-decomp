@@ -746,7 +746,7 @@ extern "C" void fn_8043CF40(u8* self) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_8043D034(u8* self) {
+extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 	u8 flags[4];
 	JGeometry::TVec3<f32> outA;
 	JGeometry::TVec3<f32> outB;
