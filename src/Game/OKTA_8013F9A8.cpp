@@ -102,7 +102,7 @@ static inline s32 oktaPose(u8* this_) {
 }
 
 static inline s32 oktaFrame(u8* this_, s32 pose) {
-    return *(s32*)(this_ + 0x98) * 4 + pose;
+    return pose + *(s32*)(this_ + 0x98) * 4;
 }
 
 extern "C" void fn_8013FA08(u8* this_) {
