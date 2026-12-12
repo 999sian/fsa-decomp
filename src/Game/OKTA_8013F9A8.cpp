@@ -91,8 +91,6 @@ extern "C" void* fn_8013F9A8(void* this_, s16 freeFlag) {
     return this_;
 }
 
-#pragma opt_common_subs off
-#pragma opt_propagation off
 extern "C" void fn_8013FA08(u8* this_) {
     DrawRec rec;
     f32 mtx[3][4];
