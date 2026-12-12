@@ -2498,13 +2498,17 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
 static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * factor));
+            J2DPane* pane = p->screens[p->cur]->search(tags[k]);
+            f32 value = ((u8*)p)[alphaOffset + k];
+            value *= factor;
+            pane->setAlpha((u8)value);
         }
     }
 }
 
-static inline void IntroMoveBy(J2DPane* pane, f32 x, f32 y, f32 offset) {
-    pane->move(x, y + offset);
+static inline void IntroMoveBy(J2DPane* pane, f32 x, const f32& y, f32 shift, f32 offset) {
+    f32 base = y - shift;
+    pane->move(x, base + offset);
 }
 
 extern TagPair lbl_804762D0[];
