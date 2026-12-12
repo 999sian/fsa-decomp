@@ -295,17 +295,10 @@ extern "C" void fn_8014292C(Actor* p) {
 #pragma opt_lifetimes reset
 
 
-static inline void poohUpdateAnim(Actor* p) {
-    s32 idx = 0;
-    if (POOH_F32(p, 0x3c) < lbl_8053CF34) {
-        idx = 1;
-    }
-    POOH_S32(p, 0x25c) = lbl_8049F2B8[idx * 8 + POOH_S32(p, 0x258)];
-}
-
-#pragma opt_lifetimes on
+#pragma opt_lifetimes off
 extern "C" void fn_80143330(Actor* this_) {
     u8* p = (u8*)this_;
+    s32 n;
 
     *(f32*)(p + 0x60) = lbl_8053CF38;
     *(f32*)(p + 0x64) = lbl_8053CF38;
@@ -355,7 +348,8 @@ extern "C" void fn_80143330(Actor* this_) {
         *(u32*)(g + 0xb4) = seed;
         u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
-        *(s32*)(p + 0x238) = (s32)(lbl_8053CF58 * random) + 150;
+        n = (s32)(lbl_8053CF58 * random);
+        *(s32*)(p + 0x238) = n + 150;
     }
         if (*(u16*)(p + 0x94) == 2) {
             *(s32*)(p + 0xb0) = 0x201;
@@ -401,11 +395,11 @@ extern "C" void fn_80143330(Actor* this_) {
         break;
     }
 
-    s32 idx = 0;
+    n = 0;
     if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
-        idx++;
+        n = 1;
     }
-    *(s32*)(p + 0x25c) = lbl_8049F2B8[idx * 8 + *(s32*)(p + 0x258)];
+    *(s32*)(p + 0x25c) = lbl_8049F2B8[n * 8 + *(s32*)(p + 0x258)];
 }
-#pragma opt_lifetimes reset
+#pragma opt_lifetimes on
 void __sinit_POOH_80142624_cpp(void) {}
