@@ -272,7 +272,7 @@ extern "C" void fn_8035BE00(u8 *param_1) {
   }
 }
 
-extern "C" void fn_8035BE20(void) {
+extern "C" void state1__4ENPCFv(void) {
 }
 
 extern const f32 lbl_805428F4;
