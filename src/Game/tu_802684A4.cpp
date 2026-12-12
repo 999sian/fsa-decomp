@@ -2,11 +2,14 @@
 // SetField_0x98 from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
-static inline JGeometry::TVec2<f32> playerDifferenceXY(const f32 x, const f32 y, const JGeometry::TVec2<f32>& b) {
-    JGeometry::TVec2<f32> v(x, y);
+static inline JGeometry::TVec2<f32>& playerSubXY(JGeometry::TVec2<f32>& v, const JGeometry::TVec2<f32>& b) {
     v.x -= b.x;
     v.y -= b.y;
     return v;
+}
+static inline JGeometry::TVec2<f32> playerDifferenceXY(f32 x, f32 y, const JGeometry::TVec2<f32>& b) {
+    JGeometry::TVec2<f32> v(x, y);
+    return playerSubXY(v, b);
 }
 
 extern "C" void __dl__FPv(void*);
