@@ -98,24 +98,27 @@ static inline f32 sykyRandFrom(void* __restrict game, int multiplier = 0x19660d)
     return *(f32*)&bits - lbl_8053E460;
 }
 extern const char lbl_80468480[];
-static inline void sykyRotMtx(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
-    f32 sz, sy, sx, cz, cy, cx;
-    sx = sin(ax); sy = sin(ay); sz = sin(az);
-    cx = cos(ax); cy = cos(ay); cz = cos(az);
+static inline f32 sykySin(f32 x) { return sin(x); }
+static inline f32 sykyCos(f32 x) { return cos(x); }
+static inline void sykyRotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
+    f32 cx;
+    f32 sx = sykySin(ax);
+    f32 sy = sykySin(ay);
+    f32 sz = sykySin(az);
+    cx = sykyCos(ax);
+    f32 cy = sykyCos(ay);
+    f32 cz = sykyCos(az);
+    f32 cc = cx * cz;
+    f32 ss = sx * sy;
+    f32 cs = cx * sz;
     m[0][0] = s * (cy * cz);
     m[1][0] = s * (cy * sz);
     m[2][0] = s * -sy;
-    f32 sxcz, sxsz, cxsz, sxsy, cxcz;
-    cxcz = cx * cz;
-    sxsy = sx * sy;
-    cxsz = cx * sz;
-    sxsz = sx * sz;
-    sxcz = sx * cz;
-    m[0][1] = s * (sxsy * cz - cxsz);
-    m[1][1] = s * (sxsy * sz + cxcz);
+    m[0][1] = s * (ss * cz - cs);
+    m[1][1] = s * (ss * sz + cc);
     m[2][1] = s * (sx * cy);
-    m[0][2] = s * (cxcz * sy + sxsz);
-    m[1][2] = s * (cxsz * sy - sxcz);
+    m[0][2] = s * (cc * sy + sx * sz);
+    m[1][2] = s * (cs * sy - sx * cz);
     m[2][2] = s * (cx * cy);
 }
 #pragma opt_propagation off
