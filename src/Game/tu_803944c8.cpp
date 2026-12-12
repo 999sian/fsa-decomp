@@ -2805,7 +2805,7 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
                 pos = p->posA[p->getCur()];
             } else {
                 base = l->baseF0;
-                pos = p->getPosA(p->getCur()) + (p->getPosB(p->getCur()) - 3.0f);
+                pos = p->getPosA(p->getCur()) + p->getExtraWidth(p->getCur());
             }
             f32 delta = base - pos;
             f32 half = 0.5f;
@@ -2813,7 +2813,7 @@ extern "C" void fn_8039CDF8(MsgProc* const p, const u8 tag) {
         }
     }
     MsgLayout* const l = p->layout;
-    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->getRubyLine() - p->getLineTab(l->m15c) - 1));
+    l->setRuby(tag, (f32)x + p->slotOfs[p->rubySlot + 3], (f32)(p->getRubyLine(p->rubySlot) - p->getLineTab(l->m15c) - 1));
     p->rubySlot++;
 }
 
