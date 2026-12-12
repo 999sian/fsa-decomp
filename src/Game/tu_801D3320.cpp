@@ -8,10 +8,10 @@ typedef JGeometry::TVec3<f32> Vec3f;
 
 extern "C" void* GetCurrentSlotPtr(void* thisPtr);
 extern "C" u8 fn_800FD894(void* ring, s32 id, u8* buf, s32 n);
-extern "C" u8 fn_800FD5E8(void* ring, u8 i);
-extern "C" u8 fn_800FD4C0(void* ring, u8 a, u8 b);
-extern "C" s32 fn_800FE25C(void* ring, u8 i);
-extern "C" Vec3f fn_800FE294(void* ring, u8 i);
+extern "C" u8 fn_800FD5E8(void* ring, s32 i);
+extern "C" u8 fn_800FD4C0(void* ring, s32 a, s32 b);
+extern "C" s32 fn_800FE25C(void* ring, s32 i);
+extern "C" Vec3f fn_800FE294(void* ring, s32 i);
 extern "C" u8 fn_801CCBD0(const void* pos, s32 room);
 extern "C" u8 fn_801CCB1C(const void* pos, s32 room);
 extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 room);
