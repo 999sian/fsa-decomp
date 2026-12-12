@@ -1939,10 +1939,8 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
 
     r25 = fn_8022EA0C(i);
     off = i * 0x68;
-    e = lbl_80506DE8 + off;
-    q3 = (Rec3_80301CD0*)(e + 3);
+    (q3 = (Rec3_80301CD0*)((e = lbl_80506DE8 + off) + 3))->lo = lbl_8053AD08;
     q2 = (Rec2_80301CD0*)(e + 2);
-    q3->lo = lbl_8053AD08;
     q2->c = r25;
     if (fn_8023DE58(r25) < 8) {
         q2->b = 0;
@@ -1965,13 +1963,14 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
         q3->m = 0;
     }
 
-    ((Nib_80301CD0*)(e + 1))->hi = 0;
-    ((Nib_80301CD0*)(e + 1))->lo = 0;
+    Nib_80301CD0* p1 = (Nib_80301CD0*)(e + 1);
+    p1->hi = 0;
+    p1->lo = 0;
     for (s32 j = 0; j < 4; j++) {
-        ((Nib_80301CD0*)(e + 1))->lo |= lbl_8053ACF8[j] << j;
+        p1->lo |= lbl_8053ACF8[j] << j;
     }
     p4 = (Rec4b_80301CD0*)(e + 4);
-    *(u32*)(e + 4) = 0;
+    *(u32*)p4 = 0;
     if (*(s32*)(lbl_80506D48 + i4) == 1) {
         ((Nib_80301CD0*)(e + 5))->hi = 0xf;
     }
@@ -1990,7 +1989,8 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
         u8 lo6 = fn_8037EE8C(i);
         p6 = (Rec6_80301CD0*)(e + 6);
         p6->lo = lo6;
-        x = *(s32*)((u8*)lbl_80529DEC + (i4 + 0xe8)) + 5000;
+        u8* times = lbl_80529DEC;
+        x = *(s32*)(times + i4 + 0xe8) + 5000;
         if (x > 14999) {
             x = 14999;
         } else if (x < 0) {
@@ -2000,9 +2000,9 @@ extern "C" void fn_803085A4(s32 unused, s32 i)
         p6->hi = x & 0x3f;
     } else if (*(s32*)(lbl_80506D48 + i4) == 1) {
         u8* g = (u8*)lbl_8053AAF8;
-        u8* h = (u8*)lbl_8053AEC8;
         u8 g88 = g[0x88];
-        BOOL t = *(s32*)(g + 0x4c) == 0xb;
+        BOOL t = *(s32*)(g + 0x4c) == 0xb ? TRUE : FALSE;
+        u8* h = (u8*)lbl_8053AEC8;
         u8 cc;
         if (h != NULL && (h[0x40] == 1 || (u8)(h[0x40] - 3) <= 1 || h[0x40] == 6)) {
             cc = 1;
