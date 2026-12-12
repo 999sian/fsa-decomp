@@ -138,6 +138,7 @@ static inline f32 ezmrScale(f32 value, f32 scale) {
 #pragma opt_propagation off
 extern "C" void fn_801BD348(u8* this_) {
     EzmrActor* self = (EzmrActor*)this_;
+    u32 cw;
     fn_801D0ED0(this_);
     if (!((*(u32*)(this_ + 0x90) >> 17) & 1)) {
         fn_801D0E58(this_);
@@ -152,7 +153,7 @@ extern "C" void fn_801BD348(u8* this_) {
     }
     self->mGap = ((*(u32*)(this_ + 0x90) >> 20) & 0xf) + 1;
     s32 dir = (*(u32*)(this_ + 0x90) >> 8) & 0xff;
-    u32 cw = (*(u32*)(this_ + 0x90) >> 16) & 1;
+    cw = (*(u32*)(this_ + 0x90) >> 16) & 1;
     if (dir > 3) {
         dir = 3;
     } else if (dir < 0) {
@@ -194,22 +195,29 @@ extern "C" void fn_801BD348(u8* this_) {
     *(f32*)(this_ + 0x8c) = -1.0f;
     *(u32*)(this_ + 0xb0) = 0;
     *(s32*)(this_ + 0x98) = 2;
-    if (ezmrTurnSpeed(self) < 0) {
+    s16 turn;
+    s32 i;
+    int flag;
+    u8* p;
+    s32 sw;
+    sw = self->mSwitch;
+    turn = self->mSpeed;
+    if (sw != 0 && fn_802D800C(fn_802D6A9C(), sw)) {
+        turn = -turn;
+    }
+    if (turn < 0) {
         self->mBallAngle = self->mAngle - 0x4000;
     } else {
         self->mBallAngle = self->mAngle + 0x4000;
     }
     f32 cosine = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].second;
     f32 dx = JMath::sincosTable_.mTable[(u16)self->mAngle >> 5].first;
-    f32 scale = 16.0f;
-    dx *= scale;
-    f32 dy = cosine * scale;
+    dx *= 16.0f;
+    f32 dy = ezmrScale(cosine, 16.0f);
     JGeometry::TVec3<f32> pos = self->mPos;
     pos.x += (f32)self->mGap * dx;
     pos.y += (f32)self->mGap * dy;
-    s32 i;
-    int flag;
-    u8* p = this_;
+    p = this_;
     for (i = 0; i < self->mNumBalls; i++) {
         flag = self->mKeepBalls ? 0 : 1;
         *(s32*)(p + 0x2ac) = Actor_CreateByID(fn_801F856C(), 'FBOB', self->mRoom, &pos, flag, -1, -1);
