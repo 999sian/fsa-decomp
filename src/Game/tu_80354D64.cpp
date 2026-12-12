@@ -129,10 +129,6 @@ static inline s32 mrtaPushSide(void* this_) {
     return -1;
 }
 
-static inline BOOL mrtaIsStill(const JGeometry::TVec3f& move) {
-    return move.isZero();
-}
-
 extern "C" void fn_80354FE8(Mrta* this_) {
     JGeometry::TVec3f saved;
     JGeometry::TVec3f offset;
