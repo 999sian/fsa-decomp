@@ -122,7 +122,7 @@ struct Slot11 {
     virtual void v5();
     virtual void v6();
     virtual void v7();
-    virtual void v8();
+    virtual void slot8(s32 a, f32 b, f32 c);
     virtual u8 slot9(f32 a, f32 b, f32 c);
     virtual void slot10(s32 a, f32 b, f32 c);
 };
@@ -404,18 +404,17 @@ static inline s32 t84FindPlayer(char* p) {
 #pragma opt_propagation on
 #pragma opt_common_subs on
 #pragma opt_lifetimes on
-extern "C" void fn_801D8B28(void* this_) {
-    s32 n;
+extern "C" void fn_801D8B28(char* p) {
     s32 i;
-    char* p=(char*)this_;
+    s32 n;
     switch(I(p,0x248)) {
     case 0:
         if(fn_801CD228((void*)I(p,4))) {
-            for(i=0;i<4;i++) {
-                if(JGeometry::TUtilf::abs(fn_8023E724(i)->x-F(p,0xc))<=lbl_8053F1F4) break;
-                if(JGeometry::TUtilf::abs(fn_8023E724(i)->y-F(p,0x10))<=lbl_8053F1F4) break;
+            for(n=0;n<4;n++) {
+                if(JGeometry::TUtilf::abs(fn_8023E724(n)->x-F(p,0xc))<=lbl_8053F1F4) break;
+                if(JGeometry::TUtilf::abs(fn_8023E724(n)->y-F(p,0x10))<=lbl_8053F1F4) break;
             }
-            if(i<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
+            if(n<4 && fn_801F68E0(fn_801F856C())!=0) fn_801D9C58(p,1);
         }
         break;
     case 1:
@@ -482,35 +481,8 @@ extern "C" void fn_801D8B28(void* this_) {
         break;
     case 9:
         if(I(p,0x24c)>=180) {
-            {
-
-    if (*(u8*)(p + 0x33f) == 3) {
-                                            s32 l[12];
-                  int n = 1;
-          l[0] = 1;
-          l[n++] = 2;
-          l[2] = 5;
-        ++n;
-          l[n++] = 6;
-          l[4] = 9;
-        ++n;
-          l[n++] = 10;
-            if (n > 0) {
-              *(u8*)(p + 0x334) = l[fn_801CD664(n)];
-          } else {
-              *(u8*)(p + 0x334) = 0;
-          }
-    } else {
-        *(u8*)(p + 0x334) = fn_801CD664(0xc);
-    }
-    *(u16*)(p + 0x338) = fn_801CD664(0x3d) + 0x3c;
-
-}
-            bool left=false;
-            f32 tx=((JGeometry::TVec2<f32>*)(p+0x2d4))[B(p,0x334)].x;
-            f32 x=F(p,0xc);
-            if(x<tx || (x==tx && (U(p,0x230)&0x2000))) left=true;
-            if(left) U(p,0x230)|=0x2000;
+            t84PickTarget(p);
+            if(t84TargetLeft(p)) U(p,0x230)|=0x2000;
             else U(p,0x230)&=~0x2000;
             fn_801D9C58(p,10);
         }
@@ -527,42 +499,11 @@ extern "C" void fn_801D8B28(void* this_) {
         break;
     case 14:
         if(U(p,0x2bc)&1) {
-            int player=t84FindPlayer(p);
-            if(player>=0) {
+            if(t84FindPlayer(p)>=0) {
                 if(B(p,0x33e)<2 || (B(p,0x33e)<3 && t84Random()<lbl_8053F210)) {fn_801D9C58(p,14);break;}
             }
-            {
-
-    if (*(u8*)(p + 0x33f) == 3) {
-                                            s32 l[12];
-                  int n = 1;
-          l[0] = 1;
-          l[n++] = 2;
-          l[2] = 5;
-        ++n;
-          l[n++] = 6;
-          l[4] = 9;
-        ++n;
-          l[n++] = 10;
-            if (n > 0) {
-              *(u8*)(p + 0x334) = l[fn_801CD664(n)];
-          } else {
-              *(u8*)(p + 0x334) = 0;
-          }
-    } else {
-        *(u8*)(p + 0x334) = fn_801CD664(0xc);
-    }
-    *(u16*)(p + 0x338) = fn_801CD664(0x3d) + 0x3c;
-
-}
-            bool turn=false;
-            bool left=turn;
-            f32 tx=((JGeometry::TVec2<f32>*)(p+0x2d4))[B(p,0x334)].x;
-            f32 x=F(p,0xc);
-            if(x<tx || (x==tx && (U(p,0x230)&0x2000))) left=true;
-            if(left) {if(!(U(p,0x230)&0x2000)) turn=true;}
-            else {if(U(p,0x230)&0x2000) turn=true;}
-            if(turn) fn_801D9C58(p,12);else fn_801D9C58(p,11);
+            t84PickTarget(p);
+            if(t84NeedTurn(p)) fn_801D9C58(p,12);else fn_801D9C58(p,11);
             B(p,0x33e)=0;
         } else if(I(p,0x24c)==10 && (u8)fn_801D95F4(p)) {
             B(p,0x33e)++;
@@ -586,38 +527,8 @@ extern "C" void fn_801D8B28(void* this_) {
         break;
     case 18:
         if(U(p,0x2bc)&1) {
-            {
-
-    if (*(u8*)(p + 0x33f) == 3) {
-                                            s32 l[12];
-                  int n = 1;
-          l[0] = 1;
-          l[n++] = 2;
-          l[2] = 5;
-        ++n;
-          l[n++] = 6;
-          l[4] = 9;
-        ++n;
-          l[n++] = 10;
-            if (n > 0) {
-              *(u8*)(p + 0x334) = l[fn_801CD664(n)];
-          } else {
-              *(u8*)(p + 0x334) = 0;
-          }
-    } else {
-        *(u8*)(p + 0x334) = fn_801CD664(0xc);
-    }
-    *(u16*)(p + 0x338) = fn_801CD664(0x3d) + 0x3c;
-
-}
-            bool turn=false;
-            bool left=turn;
-            f32 tx=((JGeometry::TVec2<f32>*)(p+0x2d4))[B(p,0x334)].x;
-            f32 x=F(p,0xc);
-            if(x<tx || (x==tx && (U(p,0x230)&0x2000))) left=true;
-            if(left) {if(!(U(p,0x230)&0x2000)) turn=true;}
-            else {if(U(p,0x230)&0x2000) turn=true;}
-            if(turn) fn_801D9C58(p,12);else fn_801D9C58(p,11);
+            t84PickTarget(p);
+            if(t84NeedTurn(p)) fn_801D9C58(p,12);else fn_801D9C58(p,11);
         }
         break;
     case 19:
