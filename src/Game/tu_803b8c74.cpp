@@ -170,31 +170,33 @@ struct EC80Row {
 };
 
 extern EC80Row lbl_8050EC80[16];
+// The save object's slots, seen as rows that start at the object itself.
+#define EC80_ROWS lbl_8050EC80
 
 static inline BOOL EC80NibbleBit(s32 idx, s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
 		return FALSE;
 	}
-	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)lbl_8050EC80 + idx * 0xc8 + 0x28)) != 0;
+	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)EC80_ROWS + idx * 0xc8 + 0x28)) != 0;
 }
 
 static inline BOOL EC80NibbleBitCur(s32 n, u32 bit) {
 	if (n < 0 || n > 7) {
 		return FALSE;
 	}
-	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)lbl_8050EC80 + *(s32*)((u8*)lbl_8050EC80 + 0x10) * 0xc8 + 0x28)) != 0;
+	return ((1 << (n * 4 + bit)) & *(u32*)((u8*)EC80_ROWS + *(s32*)((u8*)EC80_ROWS + 0x10) * 0xc8 + 0x28)) != 0;
 }
 
 extern "C" {
 
 void fn_803B8C74(u8 val) {
-	u32 idx = lbl_8050EC80[0].selfIndex;
-	lbl_8050EC80[idx].field86 = val;
+	u32 idx = EC80_ROWS[0].selfIndex;
+	EC80_ROWS[idx].field86 = val;
 }
 
 u8 fn_803B8C90(void) {
-	u32 idx = lbl_8050EC80[0].selfIndex;
-	return lbl_8050EC80[idx].field86;
+	u32 idx = EC80_ROWS[0].selfIndex;
+	return EC80_ROWS[idx].field86;
 }
 
 BOOL fn_803B8CAC(s32 idx, s32 n) {
