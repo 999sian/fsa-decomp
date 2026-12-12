@@ -1240,17 +1240,15 @@ extern "C" void fn_80331E6C(char* this_) {
             kind = 6;
         }
 
+        // Only warp when moving into the entrance.
         if (kind == 6 || kind == 0x14 || kind == 4 || kind == 0x20 || kind == 0x24) {
             if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
                 return;
             }
-        } else if ((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) {
-            return;
-        } else if ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) {
-            return;
-        } else if (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) {
-            return;
-        } else if (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C) {
+        } else if (((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) ||
+                   ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) ||
+                   (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) ||
+                   (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C)) {
             return;
         }
 
