@@ -2256,7 +2256,7 @@ static inline void setRoomFlag2D48(int group, int word, u32 value) {
     roomArrays()->flags2D48[group][word] = value;
 }
 static inline void clearRoomFlags2D48(int group) {
-    for (int i = 0; i < 128; i++) {
+    for (u32 i = 0; i < 128; i++) {
         setRoomFlag2D48(group, i, 0);
     }
 }
