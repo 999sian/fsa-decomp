@@ -139,7 +139,6 @@ extern "C" void fn_80127E20(void*, void*);
 extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern s32 lbl_80539F30;
-#pragma fp_contract off
 extern "C" void fn_80120174(EZZR* p, s32 param) {
     *((u8*)p + 0x330) = 0;
     switch (param) {
@@ -210,10 +209,15 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
         }
         f32 dx = p->field_0C.x - a.x;
         f32 dy = p->field_0C.y - a.y;
-        f32 distA = EZZR_Sqrt(dx * dx + dy * dy);
+        f32 dx2 = dx * dx;
+        f32 dy2 = dy * dy;
+        f32 distA = JGeometry::TUtilf::sqrt(dx2 + dy2);
         dx = p->field_0C.x - b.x;
         dy = p->field_0C.y - b.y;
-        if (distA > EZZR_Sqrt(dx * dx + dy * dy)) {
+        dx2 = dx * dx;
+        dy2 = dy * dy;
+        dx = dx2 + dy2;
+        if (distA > JGeometry::TUtilf::sqrt(dx)) {
             if (*((u8*)p + 0x3c4) != 0) {
                 fn_80127ED8(fn_801283E8(), &b);
             } else {
@@ -247,7 +251,6 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
     fn_801D1F14((u8*)p + 0x230, lbl_8053C964);
     fn_80123E80((u8*)p, param);
 }
-#pragma fp_contract reset
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_802300EC(s32);
