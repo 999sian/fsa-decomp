@@ -25,7 +25,13 @@ extern "C" u32 fn_804032E8(u32 tag, void* id);
 extern "C" void fn_802F745C(void* mgr, void* pos, u32 tex, void* rec);
 extern "C" void PSMTXIdentity(f32 (*m)[4]);
 extern "C" u8 lbl_80540E28[8];
-extern "C" void* lbl_804A90F0[];
+// Texture names by kind: the main picture, the shadow drawn over kinds 0 and 8-14, and the one over kinds 0x37-0x39.
+struct CddDrawTables {
+    void* main[0x51];
+    void* extra[0xf];
+    void* tail[3];
+};
+extern "C" CddDrawTables lbl_804A90F0;
 extern "C" char lbl_8046D920[];
 extern "C" char* lbl_8053AB10;
 extern "C" char sincosTable___5JMath[];
