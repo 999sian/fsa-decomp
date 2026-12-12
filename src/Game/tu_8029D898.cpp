@@ -207,11 +207,6 @@ static inline s32 NextTileRow(s32 tile) {
     return next;
 }
 
-static inline void PutTile(u32 room, s32 tile, u16 value) {
-    fn_802D782C(fn_802D6A9C(), 1);
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tile, value);
-}
-
 // Puts a 4x4 block of tiles with its top left corner at `tile`.
 static inline void PutTileBlock(s32 room, s32 tile, const u16* values) {
     s32 j;
