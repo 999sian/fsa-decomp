@@ -928,7 +928,7 @@ extern "C" void fn_803BF3BC(u8* this_) {
         *(s16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
         *(s16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
         *(s16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
-        fn_80402E08(*(void**)(this_ + 0x20), 400.0f, 0.0f);
+        fn_80402E08(*(void**)(this_ + 0x20), 600.0f, 0.0f);
         *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(this_ + 0x20) + 4))->setAlpha(0);
         setKeyedAt(this_, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
