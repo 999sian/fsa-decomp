@@ -1680,15 +1680,18 @@ struct HudShownCounts {
 
 #pragma opt_propagation on
 static inline BOOL HudTestBit(const u8* flags, u8 mask) { return (*flags & mask) ? TRUE : FALSE; }
+static inline BOOL HudBitOn(u8 flags, u8 mask) { return (flags & mask) ? TRUE : FALSE; }
 
+#pragma opt_propagation on
 extern "C" void fn_804263A8(u8* this_) {
     HudPlayers* hud = (HudPlayers*)this_;
 
     for (int i = 0; i < 4; i++) {
         u8 mask = 1 << i;
-        if (!HudBitSet(lbl_8053AAF8[0x82], mask)) {
+        BOOL playing = HudTestBit(&lbl_8053AAF8[0x82], mask);
+        if (!playing) {
             hud->active &= ~mask;
-        } else if (HudBitSet(lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
+        } else if (HudTestBit(&lbl_8053AED0[0xdd], mask) && !(hud->seen & mask)) {
             hud->seen |= mask;
             hud->active |= mask;
         } else if (lbl_8053AED0[0xdc] & 0x10) {
