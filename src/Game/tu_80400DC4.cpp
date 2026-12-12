@@ -42,6 +42,16 @@ static inline void setTextSize(J2DTextBox& box, J2DTextBox::TFontSize size) {
     box.mFontSize.x = size.x > lbl_80543834 ? size.x : lbl_80543834;
     box.mFontSize.y = size.y > lbl_80543834 ? size.y : lbl_80543834;
 }
+// INF1 block of the disc error message file; the text block follows it.
+struct DvdMsgInfoBlock {
+    u32 magic;
+    u32 size;
+    u16 num;
+    u16 entrySize;
+    u32 pad;
+    u32 offsets[1];
+};
+
 #pragma fp_contract off
 extern "C" void fn_80400DC4(s32 param_1, s32 param_2) {
     J2DTextBox::TFontSize size;
