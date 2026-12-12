@@ -242,11 +242,6 @@ static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
     *(f32*)(this_ + 0x6c) = y1;
 }
 
-static inline u8 florHoldBox(char* this_) {
-    u8 held = TRUE;
-    florSetBox(this_, lbl_8053FA70, lbl_8053FA54, lbl_8053FA40, lbl_8053FA40);
-    return held;
-}
 
 static inline u8 florTryGrab(char* this_) {
     u8 grabbed = FALSE;
