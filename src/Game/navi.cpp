@@ -97,6 +97,9 @@ static inline void navi_setColor(s32 i, s32 c) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
+static inline void* navi_effect(s32 room, void* pos, u16 id) {
+    return fn_8013CC50(room, pos, id, 0, 0, 0, 0, 1, 1.0f);
+}
 static inline u16 navi_effectId(s32 player, s32 n) { return lbl_8046A78C[player][n]; }
 static inline void navi_startEffect(char* p, s32 i) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
