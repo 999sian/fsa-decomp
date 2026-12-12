@@ -2663,7 +2663,8 @@ struct THPFileInfo {
 #define __THPInfo ((THPFileInfo*)lbl_8053AE74)
 
 static inline u8 getHuffmanValue(s32 code, u32 values, s32 offset) {
-    return *(u8*)(code + (offset + values));
+    values = offset + values;
+    return *(u8*)(code + values);
 }
 
 #pragma opt_propagation off
