@@ -159,14 +159,34 @@ extern f32 lbl_8053F48C;
 extern const f32 lbl_8053F494;
 extern const f32 lbl_8053EFBC;
 static inline bool thnkIsPaused() { return ((bool (*)(void))fn_801CCF7C)(); }
+static inline void* thnkFindTarget(void* this_) {
+    char* p = (char*)this_;
+    void* found = 0;
+    s32 idx = *(s32*)(p + 0x2ac);
+    if (idx >= 0) {
+        found = fn_801F666C(fn_801F856C(), idx);
+    }
+    if (found == 0) {
+        idx = *(s32*)(p + 0x2b0);
+        if (idx >= 0) {
+            found = fn_801F666C(fn_801F856C(), idx);
+        }
+    }
+    if (found == 0) {
+        idx = *(s32*)(p + 0x2b4);
+        if (idx >= 0) {
+            found = fn_801F666C(fn_801F856C(), idx);
+        }
+    }
+    return found;
+}
 extern "C" void fn_801D01A0(void* this_, void* pos, void* out, f32 speed = 0.0f);
 extern "C" void fn_801D00B4(void* this_, s32 idx, void* out, f32 speed = 0.0f);
 #pragma opt_propagation off
 extern "C" void fn_801DE7AC(void* this_) {
-    bool flag;
     char* p = (char*)this_;
     f32 v[2];
-    flag = ((bool (*)(void))fn_801CCF7C)();
+    bool flag = ((bool (*)(void*))fn_801CCF7C)(this_);
     f32 zero = lbl_8053F480;
     *(f32*)(p + 0x3c) = zero;
     *(f32*)(p + 0x40) = zero;
@@ -180,25 +200,26 @@ extern "C" void fn_801DE7AC(void* this_) {
             if (*(u32*)(p + 0x230) & 0x4000) {
                 fn_801D01A0(p, p + 0x2c4, v, *(f32*)(p + 0x254));
             } else if (*(u32*)(p + 0x230) & 0x20000) {
-                if (*(s32*)(p + 0x2a8) >= 0) {
-                    fn_801D00B4(p, *(s32*)(p + 0x2a8), v, *(f32*)(p + 0x254));
+                s32 idx = *(s32*)(p + 0x2a8);
+                if (idx >= 0) {
+                    fn_801D00B4(p, idx, v, *(f32*)(p + 0x254));
                 }
             } else {
-                void* found = 0;
                 s32 idx = *(s32*)(p + 0x2ac);
+                void* found = 0;
                 if (idx >= 0) {
                     found = fn_801F666C(fn_801F856C(), idx);
                 }
                 if (found == 0) {
-                    idx = *(s32*)(p + 0x2b0);
-                    if (idx >= 0) {
-                        found = fn_801F666C(fn_801F856C(), idx);
+                    s32 idx2 = *(s32*)(p + 0x2b0);
+                    if (idx2 >= 0) {
+                        found = fn_801F666C(fn_801F856C(), idx2);
                     }
                 }
                 if (found == 0) {
-                    idx = *(s32*)(p + 0x2b4);
-                    if (idx >= 0) {
-                        found = fn_801F666C(fn_801F856C(), idx);
+                    s32 idx3 = *(s32*)(p + 0x2b4);
+                    if (idx3 >= 0) {
+                        found = fn_801F666C(fn_801F856C(), idx3);
                     }
                 }
                 if (found != 0) {
