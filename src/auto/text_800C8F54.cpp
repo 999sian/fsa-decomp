@@ -349,19 +349,65 @@ public:
     virtual void v29(u16);
 };
 
+struct J3DCurrentMtx {
+    J3DCurrentMtx()
+    {
+        mMtxIdxRegA = 0x3CF3CF00;
+        mMtxIdxRegB = 0x00F3CF3C;
+    }
+
+    u32 mMtxIdxRegA; // _00
+    u32 mMtxIdxRegB; // _04
+};
+
 class J3DMaterial {
 public:
+    J3DMaterial() { initialize(); }
+
+    virtual void calc(const f32 (*)[4]);
+    virtual void calcDiffTexMtx(const f32 (*)[4]);
+    virtual void makeDisplayList();
+    virtual void makeSharedDisplayList();
+    virtual void load();
+    virtual void loadSharedDL();
+    virtual void patch();
+    virtual void diff(u32);
+    virtual void reset();
+    virtual void change();
+
     void initialize();
-    void* mVtable;
+
     u8 m04[0x3c];
-    u32 mCurrentMtx0, mCurrentMtx1;
+    J3DCurrentMtx mCurrentMtx; // _40
+    void* mSharedDLObj;        // _48
 };
 class J3DLockedMaterial : public J3DMaterial {
 public:
+    J3DLockedMaterial() { initialize(); }
+
+    virtual void calc(const f32 (*)[4]);
+    virtual void makeDisplayList();
+    virtual void makeSharedDisplayList();
+    virtual void load();
+    virtual void loadSharedDL();
+    virtual void patch();
+    virtual void diff(u32);
+    virtual void reset();
+    virtual void change();
+
     void initialize();
 };
 class J3DPatchedMaterial : public J3DMaterial {
 public:
+    J3DPatchedMaterial() { initialize(); }
+
+    virtual void makeDisplayList();
+    virtual void makeSharedDisplayList();
+    virtual void load();
+    virtual void loadSharedDL();
+    virtual void reset();
+    virtual void change();
+
     void initialize();
 };
 class J3DDisplayListObj {
