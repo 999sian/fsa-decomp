@@ -2282,8 +2282,8 @@ static inline void clearStageFlags() {
     }
 }
 
-static inline void setRoomPlane(u8* p, int room, u8 value) {
-    p[room + 0x131DF] = value;
+static inline void setRoomPlane(RoomArrays* rooms, u32 room, u8 value) {
+    rooms->bytes131DC.values[room] = value;
 }
 
 // Forgets the carried items and who holds them.
