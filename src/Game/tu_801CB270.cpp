@@ -500,84 +500,48 @@ static inline void setFromAngle(JGeometry::TVec2<f32>& out, s16 angle) {
             JMath::sincosTable_.mTable[(u16)angle >> 5].second);
 }
 
-#pragma opt_propagation off
 extern "C" u8 fn_801CB85C(void* a, void* b, f32* c, f32 x, f32 y) {
-    f32* __restrict pa = (f32*)a;
-    f32* __restrict pb = (f32*)b;
-    f32 dirX;
-    f32 dirY;
-    dirY = c[1] - pa[1];
-    dirX = c[0] - pa[0];
-    f32 dv2 = dirX * dirX + dirY * dirY;
+    const JGeometry::TVec2<f32>& center = *(const JGeometry::TVec2<f32>*)a;
+    const JGeometry::TVec2<f32>& facing = *(const JGeometry::TVec2<f32>*)b;
+    JGeometry::TVec2<f32>& pos = *(JGeometry::TVec2<f32>*)c;
+    JGeometry::TVec2<f32> dir(pos.x - center.x, pos.y - center.y);
     u8 moved = 0;
-    if (dv2 <= lbl_8053EF78 * *(f32*)__float_epsilon) {
+    f32 distSq = dir.x * dir.x + dir.y * dir.y;
+    if (distSq <= lbl_8053EF78 * *(f32*)__float_epsilon) {
         moved = 1;
-        f32 vx = pb[0];
-        f32 vy = pb[1];
+        f32 vx = facing.x;
+        f32 vy = facing.y;
         if (vx * vx + vy * vy <= lbl_8053EF78 * *(f32*)__float_epsilon) {
             vx = lbl_8053EF7C;
             vy = lbl_8053EF60;
-            u32* seed = (u32*)(lbl_8053AAF8 + 0xb4);
-            *seed = *seed * 0x19660d + 0x3c6ef35f;
-            u32 bits = (*seed >> 9) | 0x3f800000;
-            s32 choice = lbl_8053EF80 * (*(f32*)&bits - 1.0f);
-            if (choice == 0) {
-                f32 cs = JMath::sincosTable_.mTable[0x700].second;
-                f32 sn = JMath::sincosTable_.mTable[0x700].first;
-                dirX = vx * cs - vy * sn;
-                dirY = vx * sn + vy * cs;
-            } else {
-                f32 cs = JMath::sincosTable_.mTable[0x100].second;
-                f32 sn = JMath::sincosTable_.mTable[0x100].first;
-                dirX = vx * cs - vy * sn;
-                dirY = vx * sn + vy * cs;
-            }
-        } else {
-            goto aim;
         }
-    } else if (dv2 <= x * x) {
-        goto aim;
-    }
-    goto finish;
-    aim: {
+        if (fn_801CD664(2) == 0) {
+            setRotated(dir, vx, vy, 0xe000);
+        } else {
+            setRotated(dir, vx, vy, 0x2000);
+        }
+    } else if (distSq <= x * x) {
         moved = 1;
-        f32 angle1 = JMath::atanTable_.atan2_(pb[0], pb[1]);
-        s16 ang1 = (s16)(angle1 * lbl_8053EF84);
-        f32 angle2 = JMath::atanTable_.atan2_(dirX, dirY);
-        s16 ang2 = (s16)(angle2 * lbl_8053EF84);
-        s16 diff = ang1 - ang2;
-        if (__fabsf((f32)diff) * lbl_8053EF88 > lbl_8053EF8C) {
+        s16 facingAngle = dirToAngle(facing);
+        s16 dirAngle = dirToAngle(dir);
+        if (angleDistance(facingAngle, dirAngle) > lbl_8053EF8C) {
             s16 minus;
             s16 plus;
-            plus = ang1 + 0x4000;
-            minus = ang1 - 0x4000;
-            f32 dMinus = (f32)(s16)(ang2 - minus);
-            f32 dPlus = (f32)(s16)(ang2 - plus);
-            f32 absMinus = __fabsf(dMinus);
-            f32 absPlus = __fabsf(dPlus);
-            f32 scaledMinus = lbl_8053EF88 * absMinus;
-            f32 scaledPlus = lbl_8053EF88 * absPlus;
-            if (scaledPlus < scaledMinus) {
-                dirX = JMath::sincosTable_.mTable[(u16)plus >> 5].first;
-                dirY = JMath::sincosTable_.mTable[(u16)plus >> 5].second;
+            plus = facingAngle + 0x4000;
+            minus = facingAngle - 0x4000;
+            f32 minusDist = __fabsf((f32)(s16)(dirAngle - minus));
+            f32 plusDist = __fabsf((f32)(s16)(dirAngle - plus));
+            if (lbl_8053EF88 * plusDist < lbl_8053EF88 * minusDist) {
+                setFromAngle(dir, plus);
             } else {
-                dirX = JMath::sincosTable_.mTable[(u16)minus >> 5].first;
-                dirY = JMath::sincosTable_.mTable[(u16)minus >> 5].second;
+                setFromAngle(dir, minus);
             }
         }
     }
-    finish:
     if (moved) {
-        f32 len2 = dirX * dirX + dirY * dirY;
-        if (!(len2 <= lbl_8053EF78 * *(f32*)__float_epsilon)) {
-            len2 = JGeometry::TUtilf::inv_sqrt(len2);
-            dirX *= len2;
-            dirY *= len2;
-        }
-        dirX *= y;
-        dirY *= y;
-        c[0] += dirX;
-        c[1] += dirY;
+        dir.normalize();
+        dir.scale(y);
+        pos.add(dir);
     }
     return moved;
 }
