@@ -203,6 +203,29 @@ extern "C" void fn_801E4790(void*, bool);
 extern const f32 lbl_8053F0CC;
 extern const f32 lbl_8053F108;
 extern const f32 lbl_8053F114;
+struct BogfSlot {
+    u8 mActive;
+    u8 pad[0x17];
+};
+struct BogfSlots {
+    u8 pad[0x2a8];
+    BogfSlot mSlots[4];
+};
+// Picks a random player other than the current target whose slot is free.
+static inline s32 bogfPickPlayer(u8* this_) {
+    s32 out[4];
+    s32 count = 0;
+    s32 pick = -1;
+    for (s32 i = 0; i < 4; i++) {
+        if (i != *(s32*)(this_ + 0x5b0) && ((BogfSlots*)this_)->mSlots[i].mActive == 0 && fn_801D0B44(this_, i)) {
+            out[count++] = i;
+        }
+    }
+    if (count > 0) {
+        pick = out[fn_801CD664(count)];
+    }
+    return pick;
+}
 static inline s32 fn_801D5390_pick(u8* this_) {
     s32 out[4];
     s32 pick = -1;
