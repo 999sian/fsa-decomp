@@ -758,6 +758,13 @@ inline bool canLeaveOtherRoom(char* p) {
     }
     return r;
 }
+inline bool isLeavingRoom(char* p) {
+    bool r = true;
+    if (!isShrinking(p) && !canLeaveOtherRoom(p)) {
+        r = false;
+    }
+    return r;
+}
 inline BOOL linkRankOwner(char* p) {
     s32 r;
     s32 c;
