@@ -2258,32 +2258,31 @@ static inline void setRoomFlag2D48(int group, int word, u32 value) {
 
 // Clears the flags and values kept for every room of the stage.
 static inline void clearStageFlags() {
-    int group;
-    for (group = 0; group < 10; group++) {
+    for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 10; j++) {
             for (int k = 0; k < 8; k++) {
-                roomArrays()->flags1048[group][j][k] = 0;
+                roomArrays()->flags1048[i][j][k] = 0;
             }
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 64; j++) {
-            roomArrays()->values2948[i][j] = 0;
+            setRoomValue2948(i, j, 0);
         }
     }
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 128; j++) {
-            roomArrays()->flags2D48[i][j] = 0;
+            setRoomFlag2D48(i, j, 0);
         }
     }
     for (int i = 0; i < 10; i++) {
-        for (group = 0; group < 10; group++) {
+        for (int j = 0; j < 10; j++) {
             for (int k = 0; k < 32; k++) {
-                setRoomFlag3548(i, group, k, 0);
-                setRoomFlag6768(i, group, k, 0);
+                setRoomFlag3548(i, j, k, 0);
+                setRoomFlag6768(i, j, k, 0);
             }
             for (int k = 0; k < 256; k++) {
-                roomArrays()->values9968[i][group][k] = 0;
+                roomArrays()->values9968[i][j][k] = 0;
             }
         }
     }
