@@ -411,18 +411,21 @@ static inline bool t84PlayerNear(char* p) {
     return i < 4;
 }
 
-static inline s32 t84SpawnCount() {
-    s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
-    s32 n = 10;
-    if (remaining < 10) {
-        n = remaining;
+static inline bool t84CanSpawn(char* p) {
+    bool can = false;
+    if (fn_801D05F8(p, p + 0xc, lbl_8053F1CC) >= 0 && I(fn_801DAC6C(), 0x80) < 30 && !(H(fn_801DAC6C(), 0x84) & 1)) {
+        can = true;
     }
-    return n;
+    return can;
 }
 
 static inline void t84SpawnIchl(char* p) {
     if (!(U(p, 0x230) & 0x4000) && !(H(fn_801DAC6C(), 0x84) & 1)) {
-        s32 n = t84SpawnCount();
+        s32 remaining = 30 - I(fn_801DAC6C(), 0x80);
+        s32 n = 10;
+        if (remaining < 10) {
+            n = remaining;
+        }
         if (n > 0) {
             JGeometry::TVec3<f32> pos(F(p, 0xc), lbl_8053F1F8 + F(p, 0x10), F(p, 0x14));
             for (s32 i = 0; i < n; i++) {
