@@ -948,7 +948,7 @@ extern "C" void fn_8032C664(u8* p) {
         break;
     case 0xf:
         fn_801F0E34(p, 0x5006d, 0);
-        {const u16* sounds=base->se1;
+        {const u16* sounds=lbl_80471990;
         fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         {const u16* sounds=base->se2;
