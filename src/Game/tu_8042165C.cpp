@@ -1415,8 +1415,9 @@ extern "C" void fn_804253E0(u8* this_, s32 i) {
 }
 
 // One player's counters, crowns and timer bars.
-static inline void HudUpdatePlayer(u8* this_, s32 i) {
+static inline void HudUpdatePlayer(void* obj, s32 i) {
     u8 mask = 1 << i;
+    u8* this_ = (u8*)obj;
     HudUpdateActive(this_, mask);
     if (lbl_8053AAF8[0x82] & mask) {
         fn_804253E0(this_, i);
@@ -1893,9 +1894,7 @@ extern "C" void fn_804263A8(u8* this_) {
 
     for (i = 0; i < 4; i++) {
         HudUpdateActive(hud, 1 << i);
-        HudCounts()[0x36 + i] = fn_80237774(i);
-        HudCounts()[0x3a + i] = fn_80236100(i);
-        HudCounts()[0x42 + i] = fn_802375B0(i);
+        HudLoadPlayerCounts(i);
         hud->unk158[i] = 0x180;
         hud->timer168[i] = 0;
         hud->timer178[i] = 0;
