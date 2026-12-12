@@ -230,8 +230,9 @@ extern "C" void fn_80115D8C(char* p, JGeometry::TVec3<f32>* __restrict a, JGeome
 
 extern u8 lbl_80529DEC[];
 
-static inline void setNextStage(s32 stage, s32 area) {
+static inline void setNextStage(u8 mode, s32 stage, s32 area) {
     *(s32*)(lbl_80529DEC + 0x118) = stage;
+    lbl_80529DEC[0x237] = mode;
     *(s32*)(lbl_80529DEC + 0x11c) = area;
 }
 
