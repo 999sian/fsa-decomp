@@ -193,6 +193,10 @@ struct ThnkWork {
     /* 0x2C0 */ s32 mRupeeValue;
     /* 0x2C4 */ f32 mGoal[2];
 };
+// A carried actor keeps its state where a THNK keeps its flags.
+static inline s32 thnkTargetState(ThnkWork* target) { return target->mFlags; }
+static inline bool thnkTargetIsHeld(ThnkWork* target) { return thnkTargetState(target) == 0xf || thnkTargetState(target) == 0x10; }
+static inline bool thnkTargetIsMoving(ThnkWork* target) { return thnkTargetState(target) == 1 || thnkTargetState(target) == 2; }
 static inline bool thnkIsPaused() { return ((bool (*)(void))fn_801CCF7C)(); }
 static inline void* thnkFindTarget(void* this_) {
     char* p = (char*)this_;
@@ -1817,52 +1821,53 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 extern "C" s32 fn_8032D564(void* obj, u32 arg);
 extern "C" void fn_8021FDB8(void* this_);
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
-    u8* obj;
-    bool create = false;
-    u32 param;
+#define self ((ThnkWork*)this_)
     f32 pos[3];
+    u32 param;
+    u8 create = 0;
     if (flag) {
-        pos[0] = *(f32*)((u8*)this_ + 0xc);
-        pos[1] = *(f32*)((u8*)this_ + 0x10);
-        pos[2] = *(f32*)((u8*)this_ + 0x14);
+        pos[0] = self->mPosX;
+        pos[1] = self->mPosY;
+        pos[2] = self->mPosZ;
         param = 2;
-        create = true;
+        create = 1;
     } else {
-        u8* target = (u8*)thnkFindTarget(this_);
-        pos[0] = *(f32*)(target + 0xc);
-        pos[1] = *(f32*)(target + 0x10);
-        pos[2] = *(f32*)(target + 0x14);
-        s32 state = *(s32*)(target + 0x230);
-        param = *(u32*)(target + 0x90);
+        ThnkWork* target = (ThnkWork*)thnkFindTarget(self);
+        pos[0] = target->mPosX;
+        pos[1] = target->mPosY;
+        pos[2] = target->mPosZ;
+        s32 state = target->mFlags;
+        param = target->mSpawnParam;
         if (state == 0 || (u32)(state - 0xf) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xd) {
             detach__5ActorFv(target);
         }
-        if (*(u8*)(target + 0x11c) == 0) {
-            create = true;
+        if (target->mActive == 0) {
+            create = 1;
         }
     }
     if (create) {
-        *(u32*)((u8*)this_ + 0x230) &= ~0x8000;
-        *(s32*)((u8*)this_ + 0x2bc) = Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)((u8*)this_ + 4), pos, (param & 0xffff) | 0x10000, -1, -1);
-        if (*(s32*)((u8*)this_ + 0x2bc) >= 0) {
-            if (!flag && *(s32*)((u8*)this_ + 0x2b0) >= 0) {
-                *(u32*)((u8*)this_ + 0x230) |= 0x8000;
+        self->mFlags &= ~0x8000;
+        self->mRupeeId = Actor_CreateByID(fn_801F856C(), 0x52555059, self->mRoom, pos, (u16)param | 0x10000, -1, -1);
+        if (self->mRupeeId >= 0) {
+            if (!flag && self->mTargetIds[1] >= 0) {
+                self->mFlags |= 0x8000;
             }
-            obj = (u8*)fn_801F666C(fn_801F856C(), *(s32*)((u8*)this_ + 0x2bc));
+            ThnkWork* obj = (ThnkWork*)fn_801F666C(fn_801F856C(), self->mRupeeId);
             if (obj != 0) {
-                obj[0x194] = 1;
-                *(s32*)((u8*)this_ + 0x2c0) = fn_8032D564(obj, (u8)*(u32*)(obj + 0x90));
+                obj->field_194 = 1;
+                self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
                 if (flag) {
-                    fn_8021FDB8(this_);
-                    *(JGeometry::TBox2f*)(obj + 0x60) = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
-                    *(JGeometry::TBox2f*)(obj + 0x70) = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+                    fn_8021FDB8(self);
+                    obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
+                    obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
                 }
             }
         }
-        *(s32*)((u8*)this_ + 0x2ac) = -1;
-        *(s32*)((u8*)this_ + 0x2b0) = -1;
-        *(s32*)((u8*)this_ + 0x2b4) = -1;
+        self->mTargetIds[0] = -1;
+        self->mTargetIds[1] = -1;
+        self->mTargetIds[2] = -1;
     }
+#undef self
 }
 
 extern "C" bool fn_801E1D7C(void* thisObj) {
