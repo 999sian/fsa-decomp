@@ -182,7 +182,10 @@ extern "C" void* fn_801F856C(void);
 extern "C" u8* fn_801F666C(void* mgr, s32 id);
 extern "C" u8 fn_802EB27C(u8* actor);
 
-#pragma opt_strength_reduction off
+static inline u8* Tu80390818_getActor(s32 id) {
+    return fn_801F666C(fn_801F856C(), id);
+}
+
 extern "C" s32 fn_803908D0(Tu80390818* t) {
     Tu80390818* p = t;
     s32 id;
