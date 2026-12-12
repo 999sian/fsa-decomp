@@ -857,7 +857,6 @@ static inline void dgtlDeleteEffects(DgtlObj* obj) {
 
 extern "C" s32 fn_80149FDC(char* this_) {
     s32 i;
-    char* p;
     if (*(s32*)(this_ + 0x250) == 0) {
         return 1;
     }
@@ -901,20 +900,10 @@ extern "C" s32 fn_80149FDC(char* this_) {
         *(s32*)(this_ + 0x278) &= 3;
     }
     *(s32*)(this_ + 0x27c) = *(s32*)(this_ + 0x278);
-    i = 0;
-    p = this_;
-    do {
-        if (*(JPABaseEmitter**)(p + 0x7c0) != 0) {
-            DgtlEffMgr* m = (DgtlEffMgr*)fn_8013C824();
-            m->mgr->forceDeleteEmitter(*(JPABaseEmitter**)(p + 0x7c0));
-            *(JPABaseEmitter**)(p + 0x7c0) = 0;
-        }
-        i++;
-        p += 4;
-    } while (i < 2);
+    dgtlDeleteEffects((DgtlObj*)this_);
     s32 idx = *(s32*)(this_ + 0x278);
-    *(void**)(this_ + 0x7c0) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
-    *(void**)(this_ + 0x7c4) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    ((DgtlObj*)this_)->eff[0] = (JPABaseEmitter*)fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][0], 0, 0, 0, 0, 1, lbl_8053D0B4);
+    ((DgtlObj*)this_)->eff[1] = (JPABaseEmitter*)fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_8049F630[idx][1], 0, 0, 0, 0, 1, lbl_8053D0B4);
     if (*(s32*)(this_ + 0x230) != 1 && *(s32*)(this_ + 0x230) != 2) {
         fn_801F0E34(this_, 0x400bf, 0);
     }
