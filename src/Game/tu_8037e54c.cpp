@@ -2381,7 +2381,7 @@ static inline void setSubPos(s32 p, JGeometry::TVec3<f32> pos, s32 val) {
     *(JGeometry::TVec3<f32>*)(sub + 0x50) = pos;
     *(s32*)(sub + 0x30) = val;
 }
-static inline void addActive(s32 p) {
+static inline void addActive(const s32 p) {
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
     lbl_8053AD78->wf8++;
 }
