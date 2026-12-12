@@ -818,7 +818,7 @@ extern "C" void fn_80302F9C(u8* p, u8 a2, u8 a3, f32 ang) {
     }
     if ((((u32)p[3] >> 5) & 7) == 2) {
         obj = *(void**)((u8*)lbl_8053AAF8 + 0xa4);
-        res = ((JKRFileLoader*)obj)->getResource(0x534F4220, names + 0x24);
+        res = ((JKRFileLoader*)obj)->getResource(0x534F4220, "enemy_both_sob.bin");
         fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, id, 1.0f, 1.0f, &rec);
         return;
     }
