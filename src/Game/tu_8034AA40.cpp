@@ -514,5 +514,5 @@ extern "C" void fn_8034C464(Actor* self) {
 }
 #pragma opt_propagation reset
 
-void fn_8034C72C(void) {}
+
 
