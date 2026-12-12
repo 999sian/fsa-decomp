@@ -771,8 +771,8 @@ void fn_803D5554(MemCardMenu* self) {
 }
 
 void MemCardMenu::fn_803D4770() {
-    int t11;
     int t9;
+    int t11;
     int t2;
     int t6;
     int t7;
@@ -825,9 +825,10 @@ void MemCardMenu::fn_803D4770() {
         }
     }
     if (self->f84 > t9) {
-        for (int i = 0; i < 8; i++) {
-            e = fn_8040271C(self->f2c[i], t10, 2.0f, 1.0f);
-            fn_80402628(self->f2c[i], t10, 0, self->f2c[i]->f28);
+        int j;
+        for (j = 0; j < 8; j++) {
+            e = fn_8040271C(self->f2c[j], t10, 2.0f, 1.0f);
+            fn_80402628(self->f2c[j], t10, 0, self->f2c[j]->f28);
         }
         fn_803D49A4(self);
     }
@@ -1319,12 +1320,8 @@ extern "C" void fn_803832BC(char* a, s32 b, s32 c, s32 d, s32 e);
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 flags, void* archive);
 extern const f32 lbl_805434C0;
 extern f32 lbl_805434C8;
-struct MCResources {
-    u64* getTags() { return tags; }
-    u64 getTag(s32 i) { return tags[i]; }
-    u64 tags[8];
-    char screenName[12];
-    char pictureName[1];
+static const u64 sSlotTags[8] = {
+    'Psl01', 'Psl02', 'Psl03', 'Psl04', 'Psl05', 'Psl06', 'Psl07', 'Psl08',
 };
 extern u8 lbl_80476F20[];
 extern void* lbl_8053AD78;
