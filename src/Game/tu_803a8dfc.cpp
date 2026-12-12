@@ -4201,13 +4201,12 @@ extern const u16 lbl_80543390[4];
 static inline void IntroShowAlpha(Menu_Intro* p, const u64* tags, const s32 count, const u32 alphaOffset) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * lbl_805433C8));
+            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * 0.0f));
         }
     }
 }
 
 #pragma push
-#pragma auto_inline off
 extern "C" void fn_803AA8F8(Menu_Intro* ip) {
     s32 n;
     s32 j;
