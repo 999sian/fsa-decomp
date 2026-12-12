@@ -765,8 +765,9 @@ inline s32 countSharingCached(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == me) c++;
         else if (fn_8022F514(i)) {
-            if (S32(p, 0xd60) >= 0) {
-                if (isLinkedTo(S32(p, 0xd60), i)) c++;
+            s32 linked = S32(p, 0xd60);
+            if (linked >= 0) {
+                if (linked == fn_8022F3DC(i)) c++;
             } else {
                 if (isLinkedTo(S32(p, 4), i)) c++;
             }
