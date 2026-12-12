@@ -11,7 +11,7 @@ struct VObj {
     virtual void v00(int);
     virtual void v01();
 };
-extern char lbl_804AF480[];
+extern char __vt__13Menu_8039027C[];
 extern u8 lbl_80529DEC[];
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void __dl__FPv(void* p);
@@ -100,7 +100,7 @@ extern "C" void fn_8039013C(void) {
 
 extern "C" void* fn_8039017C(void* this_, short flag) {
     if (this_ != 0) {
-        *(void**)this_ = lbl_804AF480;
+        *(void**)this_ = __vt__13Menu_8039027C;
         getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
         *(unsigned int*)(lbl_80529DEC + 0xf8) = 0;
         *(unsigned int*)(lbl_80529DEC + 0xfc) = 0;
@@ -138,7 +138,7 @@ struct MenuManager {
 #pragma opt_propagation off
 extern "C" void* fn_8039027C(MenuManager* this_) {
     MenuManager* self = this_;
-    self->vtable = lbl_804AF480;
+    self->vtable = __vt__13Menu_8039027C;
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
     lbl_8053AD80 = (u8*)self;
     self->standard = 0;
