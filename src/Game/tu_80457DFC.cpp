@@ -432,71 +432,70 @@ extern "C" void fn_8045815C(u8* this_, u8 mode) {
         if (self->m84 != NULL) {
             id = JAISoundID(((JAISound*)self->m84)->getID());
         }
-        if (id != 0x1000002 && id != 0x1000023 && id != 0x100002D) {
-            if ((u32)id == 0x1000001) { return; } else {
+        if (id == 0x1000002 || id == 0x1000023 || id == 0x100002D || id == 0x1000001) {
+            return;
+        }
+        if (self->m80 != NULL) {
+            id = self->m80->mID;
+        }
+        switch ((s32)(u32)id) {
+        case 0x100000d:
+        case 0x1000004:
+            return;
+        default:
+            break;
+        }
+        if (mode != 0) {
             if (self->m80 != NULL) {
-                id = self->m80->mID;
-            }
-            switch ((s32)(u32)id) {
-            case 0x100000d:
-            case 0x1000004:
-                return;
-            default: {
-                if (mode != 0) {
-                    if (self->m80 != NULL) {
-                        out = ((JAISound*)self->m80)->getTempoMgr();
-                        if (out != NULL) {
-                            u32 a = lbl_8053A26C;
-                            f32 b = lbl_8053A268;
-                            if (a == 0) {
-                                out->mTempo = b;
-                                out->mTransition._0 = lbl_80543EB0;
-                                out->mTransition.mCount = 0;
-                                out->mTransition._4 = lbl_80543EB0;
-                            } else {
-                                out->mTransition.set(b, out->mTempo, a);
-                            }
-                        }
-                    }
-                } else {
-                    if (self->m80 != NULL) {
-                        out = ((JAISound*)self->m80)->getTempoMgr();
-                        if (out != NULL) {
-                            out->mTempo = lbl_80543EB4;
-                            out->mTransition._0 = lbl_80543EB0;
-                            out->mTransition.mCount = 0;
-                            out->mTransition._4 = lbl_80543EB0;
-                        }
+                out = ((JAISound*)self->m80)->getTempoMgr();
+                if (out != NULL) {
+                    u32 a = lbl_8053A26C;
+                    f32 b = lbl_8053A268;
+                    if (a == 0) {
+                        out->mTempo = b;
+                        out->mTransition._0 = lbl_80543EB0;
+                        out->mTransition.mCount = 0;
+                        out->mTransition._4 = lbl_80543EB0;
+                    } else {
+                        out->mTransition.set(b, out->mTempo, a);
                     }
                 }
-                if (mode != 0) {
-                    self->m80->mMove.movePitch(lbl_80543EC4, 0);
-                } else {
-                    self->m80->mMove.movePitch(lbl_80543EB4, 0);
-                }
-                if (mode != 0) {
-                    self->m80->mMove.moveFxMix(lbl_80543EB4, 0);
-                } else {
-                    self->m80->mMove.moveFxMix(lbl_80543EB0, 0);
-                }
-                if (self->m84 != NULL) {
-                    obj = (JAISound*)((JAISound*)self->m84)->asSeq();
-                } else {
-                    obj = (JAISound*)((JAISound*)self->m80)->asSeq();
-                }
-                if (obj != NULL) {
-                    JASThreadingModel::InterruptsDisable<JAISound>::Lock lock(*obj);
-                    for (i = 0; i < 16; i++) {
-                        JASTrack* track = obj->getChildTrack(i);
-                        if (track != NULL) {
-                            writePort__8JASTrackFUlUs(track, 0, mode);
-                        }
-                    }
-                    self->m8B = mode;
+            }
+        } else {
+            if (self->m80 != NULL) {
+                out = ((JAISound*)self->m80)->getTempoMgr();
+                if (out != NULL) {
+                    out->mTempo = lbl_80543EB4;
+                    out->mTransition._0 = lbl_80543EB0;
+                    out->mTransition.mCount = 0;
+                    out->mTransition._4 = lbl_80543EB0;
                 }
             }
+        }
+        if (mode != 0) {
+            self->m80->mMove.movePitch(lbl_80543EC4, 0);
+        } else {
+            self->m80->mMove.movePitch(lbl_80543EB4, 0);
+        }
+        if (mode != 0) {
+            self->m80->mMove.moveFxMix(lbl_80543EB4, 0);
+        } else {
+            self->m80->mMove.moveFxMix(lbl_80543EB0, 0);
+        }
+        if (self->m84 != NULL) {
+            obj = (JAISound*)((JAISound*)self->m84)->asSeq();
+        } else {
+            obj = (JAISound*)((JAISound*)self->m80)->asSeq();
+        }
+        if (obj != NULL) {
+            JASThreadingModel::InterruptsDisable<JAISound>::Lock lock(*obj);
+            for (i = 0; i < 16; i++) {
+                JASTrack* track = obj->getChildTrack(i);
+                if (track != NULL) {
+                    writePort__8JASTrackFUlUs(track, 0, mode);
+                }
             }
-            }
+            self->m8B = mode;
         }
     }
 }
