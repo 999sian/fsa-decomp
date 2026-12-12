@@ -1660,8 +1660,8 @@ f32 y=(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
 #pragma fp_contract reset
 // fn_803F2580's body, with the player index cleared first.
 static inline void ResetPlayerSelection(u8* p) {
-    s32 i;
     s32 j;
+    s32 i;
     s32 k;
     u8* b;
 
