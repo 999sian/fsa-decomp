@@ -246,7 +246,7 @@ extern f32 lbl_80469FA8[8];
 extern u8 lbl_8046A020[];
 extern u8 lbl_8046A034[];
 void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
-void fn_803075AC(u32 x, s32 y, void* v, void* p, u8 on, s32 two, s32 minus1, s32 p7, u8 u, u8 zero);
+void fn_803075AC(u32 x, s32 y, const void* __restrict v, void* p, bool on, s32 two, s32 minus1, u8 p7, u8 u, u8 zero);
 void fn_80307AC8(u32 x, s32 y, void* v, void* p, s32 p6, s32 u, s32 minus1);
 extern f32 lbl_8053F7A0;
 }
@@ -2977,15 +2977,13 @@ extern "C" void fn_801EFD34(Actor* this_, void* res, const void* rec, u32 mask, 
 
 
 #pragma opt_common_subs off
-extern "C" void fn_801F02BC(Actor* a, char* p2, void* p3, Rec* p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
-    Vec v14;
-    f32 v98[3][4];
-
+extern "C" void fn_801F02BC(Actor* __restrict a, char* p2, void* p3, const Rec* __restrict p4, void* p5, s32 p6, u8 p7, f32 f6, f32 f7) {
     if (p4 != 0 && ((u8*)p4)[0x13] == 0) {
         return;
     }
     if ((s32)a->field_04 <= 8) {
         if (p6 != 0) {
+            f32 v98[3][4];
             switch (p6) {
             case 2:
                 PSMTXScale(v98, lbl_8053F774, lbl_8053F774, lbl_8053F74C);
@@ -2996,95 +2994,40 @@ extern "C" void fn_801F02BC(Actor* a, char* p2, void* p3, Rec* p4, void* p5, s32
                 break;
             }
             if (p4 != 0) {
-                u32 t2e = p4->b2e;
                 Rec rec;
+                rec.w00 = p4->w00;
+                rec.w04 = p4->w04;
+                rec.w08 = p4->w08;
+                rec.w0c = p4->w0c;
+                rec.w10 = p4->w10;
+                rec.w14 = p4->w14;
+                rec.w18 = *(volatile u32*)&p4->w18;
+                rec.b1c = p4->b1c;
+                rec.b1d = p4->b1d;
+                rec.b1e = p4->b1e;
+                rec.b1f = p4->b1f;
+                rec.b20 = p4->b20;
+                rec.b21 = p4->b21;
+                rec.b22 = p4->b22;
+                rec.b23 = p4->b23;
+                rec.b24 = p4->b24;
+                rec.b25 = p4->b25;
+                rec.b26 = p4->b26;
+                rec.w28 = p4->w28;
                 rec.b2c = p4->b2c;
-                u32 t30 = p4->w30;
-                rec.b2e = t2e;
-                u32 t34 = p4->w34;
-                rec.w30 = t30;
-                u32 matrix = p4->w18;
-                u32 t00 = p4->w00;
-                u32 t04 = p4->w04;
-                u32 t08 = p4->w08;
-                u32 t0c = p4->w0c;
-                u32 t10 = p4->w10;
-                u32 t14 = p4->w14;
-                u32 t18 = *(volatile u32*)&p4->w18;
-                u32 t1c = p4->b1c;
-                u32 t1d = p4->b1d;
-                u32 t1e = p4->b1e;
-                u32 t1f = p4->b1f;
-                u32 t20 = p4->b20;
-                u32 t21 = p4->b21;
-                u32 t22 = p4->b22;
-                u32 t23 = p4->b23;
-                u32 t24 = p4->b24;
-                u32 t25 = p4->b25;
-                u32 t26 = p4->b26;
-                u32 t28 = p4->w28;
-                u32 t2d = p4->b2d;
-                u32 t38 = p4->w38;
-                
-                
-                rec.w00 = t00;
-                rec.w04 = t04;
-                rec.w08 = t08;
-                rec.w0c = t0c;
-                rec.w10 = t10;
-                rec.w14 = t14;
-                rec.w18 = t18;
-                rec.b1c = t1c;
-                rec.b1d = t1d;
-                rec.b1e = t1e;
-                rec.b1f = t1f;
-                rec.b20 = t20;
-                rec.b21 = t21;
-                rec.b22 = t22;
-                rec.b23 = t23;
-                rec.b24 = t24;
-                rec.b25 = t25;
-                rec.b26 = t26;
-                rec.w28 = t28;
-                rec.b2d = t2d;
-                rec.w34 = t34;
-                rec.w38 = t38;
-                if (matrix != 0) {
-                    PSMTXConcat((void*)matrix, v98, v98);
+                rec.b2d = p4->b2d;
+                rec.b2e = p4->b2e;
+                rec.w30 = p4->w30;
+                rec.w34 = p4->w34;
+                rec.w38 = p4->w38;
+                if (p4->w18 != 0) {
+                    PSMTXConcat((void*)p4->w18, v98, v98);
                 }
                 rec.w18 = (u32)v98;
                 fn_801F06F0(a, p2, p3, &rec, p5, f6, f7);
             } else {
-                Rec rec2;
-                u8* buf = (u8*)&rec2;
-                u8 i;
-                rec2.w10 = -1;
-                rec2.w14 = -1;
-                for (i = 0; i < 0x10; i++) {
-                    buf[i] = i;
-                }
-                rec2.w18 = 0;
-                rec2.w10 = -1;
-                rec2.w14 = 0;
-                rec2.b1c = 0;
-                rec2.b1d = 0;
-                rec2.b1e = 0;
-                rec2.b1f = 1;
-                rec2.b20 = 1;
-                rec2.b21 = 0;
-                rec2.b22 = 0;
-                rec2.b23 = 0;
-                rec2.b24 = 0;
-                rec2.b25 = 0;
-                rec2.b26 = 1;
-                rec2.w28 = 3;
-                rec2.b2c = 1;
-                rec2.b2d = 0;
-                rec2.b2e = 0;
-                rec2.w30 = -1;
-                rec2.w34 = 0;
-                rec2.w38 = 2;
-                rec2.w18 = (u32)v98;
+                DrawRec rec2;
+                rec2.w18 = v98;
                 fn_801F06F0(a, p2, p3, &rec2, p5, f6, f7);
             }
         } else {
@@ -3095,11 +3038,11 @@ extern "C" void fn_801F02BC(Actor* a, char* p2, void* p3, Rec* p4, void* p5, s32
         s32 n = a->field_D8;
         s32 m;
         u8 flag = 1;
-        s32 mode = 0;
-        *(JGeometry::TVec3f*)&v14 = *(JGeometry::TVec3f*)&a->field_0C;
-        if ((s32)n > 0) {
+        u8 mode = 0;
+        JGeometry::TVec3f v14 = *(JGeometry::TVec3f*)&a->field_0C;
+        if (n > 0) {
             m = a->field_DC;
-            if ((s32)n > (s32)(m - 0x19) || (s32)m < 0x19) {
+            if (n > m - 0x19 || m < 0x19) {
                 if (n & 2) {
                     flag = 0;
                 } else if (n & 4) {
@@ -3111,11 +3054,12 @@ extern "C" void fn_801F02BC(Actor* a, char* p2, void* p3, Rec* p4, void* p5, s32
         } else if ((s32)a->field_E0 > 0) {
             mode = 1;
         }
-        if ((u8)flag != 0) {
+        if (flag) {
             if (p2[0xa] == 0x32) {
-                fn_803075AC(a->field_198, a->field_04, &v14, p3, (p6 != 0), 2, -1, p7, mode, 0);
+                bool on = p6 != 0;
+                fn_803075AC(a->field_198, a->field_04, &v14, p3, on, 2, -1, p7, mode, 0);
             } else {
-                fn_80307AC8(a->field_198, a->field_04, &v14, p3, p6, (u8)mode, -1);
+                fn_80307AC8(a->field_198, a->field_04, &v14, p3, p6, mode, -1);
             }
         }
     }
