@@ -450,80 +450,77 @@ extern "C" void fn_8034C358(void) {
     }
 }
 
-extern "C" void fn_8034C464(Actor* self) {
-    u8* p = (u8*)self;
+extern "C" void fn_8034C464(NwokActor* self) {
+    self->mState = 0;
+    self->field_B0 = 0x1000;
+    self->field_3C.x = 0.0f;
+    self->field_3C.y = 0.0f;
+    self->field_3C.z = 0.0f;
+    self->field_108 = 10000;
+    self->mFrame = 0;
+    self->mResName = 0;
+    self->mMessage = 0;
+    self->mKind = self->field_90 & 0xf;
+    self->field_248 = 0;
+    self->mGoal = (self->field_90 >> 4) & 0xff;
+    self->field_270 = 0;
+    self->field_250 = 0x3c;
+    self->field_254 = -1;
+    self->field_258 = 0;
+    self->mLevel = 0;
+    self->field_28C[3] = 0;
+    for (int j = 0; j < 3; j++) {
+        self->field_28C[j] = 0;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        self->mScores[i] = 0;
+        self->field_284[i] = 0;
+        self->mPushDir[i] = -1;
+        self->field_288[i] = 0;
+        self->mPlayerPos[i] = *(JGeometry::TVec3f*)fn_8023E724(i);
+    }
+    self->field_0C.x = (f32)((s32)self->field_0C.x / 16) * 16.0f + 8.0f;
+    self->field_0C.y = (f32)((s32)self->field_0C.y / 16) * 16.0f + 8.0f;
+
     Vec d;
     f32 len;
-    s32 i;
-    u32 ang;
-
-    *(s32*)(p + 0x230) = 0;
-    *(u32*)(p + 0xb0) = 0x1000;
-    *(f32*)(p + 0x3c) = 0.0f;
-    *(f32*)(p + 0x40) = 0.0f;
-    *(f32*)(p + 0x44) = 0.0f;
-    *(s32*)(p + 0x108) = 10000;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x2c0) = 0;
-    *(s32*)(p + 0x244) = *(u32*)(p + 0x90) & 0xf;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = (*(u32*)(p + 0x90) >> 4) & 0xff;
-    *(s32*)(p + 0x270) = 0;
-    *(s32*)(p + 0x254) = -1;
-    *(s32*)(p + 0x250) = 0x3c;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x25c) = 0;
-    p[0x28f] = 0;
-    p[0x28c] = 0;
-    p[0x28d] = 0;
-    p[0x28e] = 0;
-    for (i = 0; i < 4; i++) {
-        *(s32*)(p + 0x274 + i * 4) = 0;
-        p[0x284 + i] = 0;
-        *(s32*)(p + 0x260 + i * 4) = -1;
-        p[0x288 + i] = 0;
-        *(JGeometry::TVec3f*)(p + 0x290 + i * 12) = *(JGeometry::TVec3f*)fn_8023E724(i);
-    }
-    *(f32*)(p + 0xc) = (f32)((s32)*(f32*)(p + 0xc) / 16) * 16.0f + 8.0f;
-    *(f32*)(p + 0x10) = (f32)((s32)*(f32*)(p + 0x10) / 16) * 16.0f + 8.0f;
     fn_801EE558(self, &d, &len, 0);
     if (len < 100.0f) {
         f32 angle = JMath::atanTable_.atan2_(-d.x, -d.y);
         angle *= lbl_8054255C;
-        ang = (u16)angle;
+        u32 ang = (u16)angle;
         if (ang < 0x2000 || ang >= 0xe000) {
-            *(s32*)(p + 0x23c) = 3;
+            self->mDirection = 3;
         } else if (ang >= 0x2000 && ang < 0x6000) {
-            *(s32*)(p + 0x23c) = 1;
+            self->mDirection = 1;
         } else if (ang >= 0x6000 && ang <= 0xa000) {
-            *(s32*)(p + 0x23c) = 2;
+            self->mDirection = 2;
         } else {
-            *(s32*)(p + 0x23c) = 0;
+            self->mDirection = 0;
         }
     } else {
-        if (*(s32*)(p + 0x230) == 0xd) {
-            *(s32*)(p + 0x23c) = 1;
+        if (self->mState == 0xd) {
+            self->mDirection = 1;
         } else {
-            *(s32*)(p + 0x23c) = 2;
+            self->mDirection = 2;
         }
     }
-    *(f32*)(p + 0x60) = -8.0f;
-    *(f32*)(p + 0x64) = -8.0f;
-    *(f32*)(p + 0x68) = 8.0f;
-    *(f32*)(p + 0x6c) = 8.0f;
-    switch (*(s32*)(p + 0x244)) {
+    self->field_60 = -8.0f;
+    self->field_64 = -8.0f;
+    self->field_68 = 8.0f;
+    self->field_6C = 8.0f;
+    switch (self->mKind) {
     case 0:
-        *(void**)(p + 0x234) = *(void**)lbl_804720E8;
-        *(s32*)(p + 0x2c0) = 0x423;
+        self->mResName = *(void**)lbl_804720E8;
+        self->mMessage = 0x423;
         break;
     case 1:
-        *(void**)(p + 0x234) = lbl_80542510;
-        *(s32*)(p + 0x2c0) = 0x427;
+        self->mResName = lbl_80542510;
+        self->mMessage = 0x427;
         break;
     }
     if ((u8)self->v11() == 1) {
-        *(s32*)(p + 0x230) = 0xb;
+        self->mState = 0xb;
     }
 }
 #pragma opt_propagation reset
