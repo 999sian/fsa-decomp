@@ -71,9 +71,10 @@ extern "C" void fn_801EE434(void* p);
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void* a, s32 b);
 extern "C" void fn_8013CB44(void* a, void* b, s8 c, s32 d, s32 e);
-extern "C" BOOL fn_8014AD2C(u8* this_, int b, int c) {
-    s32 kind = (u16)fn_8022461C(c, b);
-    s32 sub = (u16)fn_80226850(c, b);
+extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
+    int roomLater = room;
+    s32 kind = ((u16 (*)(f32*, s32))fn_8022461C)(pos, roomLater);
+    s32 sub = ((u16 (*)(f32*, s32))fn_80226850)(pos, roomLater);
 
     if ((u32)(kind - 0x10) <= 7 || (sub >= 0x140 && sub <= 0x15f)) {
         *(s32*)(this_ + 0x264) = 1;
@@ -95,7 +96,7 @@ extern "C" BOOL fn_8014AD2C(u8* this_, int b, int c) {
         kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2a && kind != 0x2b && kind != 0x2c &&
         kind != 0x2d && kind != 0x2e && kind != 0x2f && kind != 0x20 && kind != 0x39 && kind != 0x3a && kind != 0x4c &&
         kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24 && kind != 0x23) {
-        if (fn_80226850(c, b) == 0x3a || fn_80226850(c, b) == 0x3d) {
+        if (((u16 (*)(f32*, s32))fn_80226850)(pos, roomLater) == 0x3a || ((u16 (*)(f32*, s32))fn_80226850)(pos, roomLater) == 0x3d) {
             *(s32*)(this_ + 0x264) = 0;
             return 0;
         }
@@ -1273,31 +1274,31 @@ extern "C" BOOL fn_8014D6DC(u8* this_) {
 }
 
 extern "C" void fn_8014D868(u8* this_, f32* pos) {
-    s32 list[1024];
-    s32 i;
-    s32* entry;
-    f32* pos2 = pos;
-    s32 count;
-    s32 id;
-    f32* q;
-    u8* base = this_;
-    count = fn_801F7818(fn_801F856C(), 0x57415250, *(u32*)(base + 4), list, -1);
-    entry = list;
-    for (i = 0; i < count; i++) {
-        u8* p = (u8*)*entry;
-        if (p != 0) {
+    struct L {
+        static inline void spawn(u8* p, f32* pos2) {
             f32 dx = *(f32*)(p + 0xc) - pos2[0];
             f32 dz = *(f32*)(p + 0x10) - pos2[1];
-            f32 dist = dolsqrtfull(dx * dx + dz * dz);
-            if (dist < 24.0f) {
+            if (dolsqrtfull(dx * dx + dz * dz) < 24.0f) {
+                f32* q = (f32*)(p + 0x238);
                 u32 type = (*(u32*)(p + 0x90) >> 24) & 7;
-                q = (f32*)(p + 0x238);
-                id = type + 7;
+                u32 id = type + 7;
                 if (type == 0) {
                     id = type;
                 }
                 Actor_CreateByID(fn_801F856C(), 0x48424d42, id, q, 0xc, -1, -1);
             }
+        }
+    };
+    s32 list[1024];
+    s32 count;
+    s32* entry;
+    s32 i;
+    count = fn_801F7818(fn_801F856C(), 0x57415250, *(u32*)(this_ + 4), list, -1);
+    entry = list;
+    for (i = 0; i < count; i++) {
+        u8* p = (u8*)*entry;
+        if (p != 0 && p != 0) {
+            L::spawn(p, pos);
         }
         entry++;
     }
