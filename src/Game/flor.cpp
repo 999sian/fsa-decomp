@@ -235,6 +235,13 @@ extern "C" void fn_8020E2D8(char* this_) {
     }
 }
 
+static inline void florSetBox(char* this_, f32 x0, f32 y0, f32 x1, f32 y1) {
+    *(f32*)(this_ + 0x60) = x0;
+    *(f32*)(this_ + 0x64) = y0;
+    *(f32*)(this_ + 0x68) = x1;
+    *(f32*)(this_ + 0x6c) = y1;
+}
+
 static inline u8 florTryGrab(char* this_) {
     u8 grabbed = FALSE;
     if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) &&
@@ -318,44 +325,20 @@ extern "C" void fn_8020E438(char* this_) {
             }
         }
         break;
-    case 3: {
+    case 3:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            u8 ok;
             fn_801F0E34(this_, 0x50088, 0);
-            if (*(s32*)(this_ + 0x2b8) >= 0) {
-                ok = 0;
-                if (*(s32*)(this_ + 0x248) == 3 && *(s32*)(this_ + 0x2b8) >= 0 && !fn_80230188(*(s32*)(this_ + 0x2b8)) && fn_802300EC(*(s32*)(this_ + 0x2b8)) && !fn_8022DCD8(*(s32*)(this_ + 0x2b8)) && !fn_801CD1D0(*(s32*)(this_ + 0x2b8))) {
-                    *(f32*)(this_ + 0x60) = lbl_8053FA68;
-                    *(f32*)(this_ + 0x64) = lbl_8053FA54;
-                    *(f32*)(this_ + 0x68) = lbl_8053FA6C;
-                    *(f32*)(this_ + 0x6c) = lbl_8053FA6C;
-                    u8 mask = fn_801F2740(this_, -1);
-                    s32 one = 1;
-                    if (mask & (one << *(s32*)(this_ + 0x2b8))) {
-                        ok = one;
-                        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-                        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-                        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-                        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-                    }
-                    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-                    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-                    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-                    *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-                }
-                if (ok != 0) {
-                    if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
-                        fn_8020ED5C(this_, 5);
-                        break;
-                    }
+            if (*(s32*)(this_ + 0x2b8) >= 0 && florTryGrab(this_)) {
+                if (fn_80230AD4(*(s32*)(this_ + 0x2b8))) {
+                    fn_8020ED5C(this_, 5);
+                } else {
                     fn_8020ED5C(this_, 8);
-                    break;
                 }
+            } else {
+                fn_8020ED5C(this_, 8);
             }
-            fn_8020ED5C(this_, 8);
         }
         break;
-    }
     case 4:
         if (*(s32*)(this_ + 0x24c) >= 0x78) {
             *(s32*)(this_ + 0x2bc) = 0;
