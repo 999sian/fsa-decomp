@@ -2477,13 +2477,16 @@ static inline void IntroFade(Menu_Intro* p, const u64* tags, const s32 count, co
     }
 }
 
-static inline void IntroFadeOut(Menu_Intro* p, const u64* tags, const s32 count, const s32 elapsed, const s32 duration, const u32 alphaOffset) {
-    f32 factor = 1.0f - (f32)elapsed / (f32)duration;
+static inline void IntroApplyAlpha(Menu_Intro* p, const u64* tags, const u8* alpha, const s32 count, f32 factor) {
     if (p->cur < 2) {
         for (s32 k = 0; k < count; k++) {
-            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(((u8*)p)[alphaOffset + k] * factor));
+            p->screens[p->cur]->search(tags[k])->setAlpha((u8)(alpha[k] * factor));
         }
     }
+}
+
+static inline void IntroMoveUp(Menu_Intro* p, J2DPane* pane, f32 x, f32 offset) {
+    pane->move(x, p->y420 - 40.0f + offset);
 }
 
 static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count, f32 factor, const u32 alphaOffset) {
