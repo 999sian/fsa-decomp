@@ -489,7 +489,7 @@ void Unk8036C300::state1() {
     typedef void* (*EmitFn)(s32, const JGeometry::TVec3f&, f32, s32, s32, s32, s32, s32, s32);
     Vec3f v;
     char* self = (char*)this;
-    char* tbl = lbl_80474C38;
+    char* tbl = (char*)lbl_80474C38;
     if (*(s32*)(self + 0x258) != 0) {
         *(s32*)(self + 0x258) = *(s32*)(self + 0x258) - 1;
     }
