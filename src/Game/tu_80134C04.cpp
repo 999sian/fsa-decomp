@@ -2124,8 +2124,8 @@ extern "C" void* fn_80139300(char* this_) {
         p = __ct__10J2DPictureFPC7ResTIMG(p, tex);
     }
     *(void**)(this_ + 0xb8) = p;
-    (*(J2DPicture**)(this_+0xb8))->setBlackWhite(JUtility::TColor(0,0,0,0), JUtility::TColor(255,210,0,255));
-    tex = (*(JKRFileLoader**)(lbl_8053AAF8+0xa4))->getResource('TIMG', lbl_8053CDB0);
+    (*(J2DPicture**)(this_ + 0xb8))->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 210, 0, 255));
+    tex = (*(JKRFileLoader**)(lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_8053CDB0);
     p = operator new(0x168, *(JKRHeap**)(this_ + 0x98), 0);
     if (p != 0) {
         p = __ct__10J2DPictureFPC7ResTIMG(p, tex);
@@ -2133,23 +2133,23 @@ extern "C" void* fn_80139300(char* this_) {
     *(void**)(this_ + 0xbc) = p;
 
     if (((s32 (*)(void))fn_80021840)() == 2) {
-        *(J2DTextBox**)(this_+0xc0) = new (*(JKRHeap**)(this_+0x98),0) J2DTextBox(0x5445585431ULL,
-            JGeometry::TBox2f(lbl_8053CD90,lbl_8053CDB8,(f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4)+lbl_8053CD8C,lbl_8053CD80),
-            (char*)(base+0x5f8),this_+0xc8,0x28,(J2DTextBoxHBinding)0,(J2DTextBoxVBinding)0);
-        *(J2DTextBox**)(this_+0xc4) = new (*(JKRHeap**)(this_+0x98),0) J2DTextBox(0x5445585432ULL,
-            JGeometry::TBox2f(lbl_8053CD84,lbl_8053CDBC,(f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4)+lbl_8053CD8C,lbl_8053CD80),
-            (char*)(base+0x5f8),this_+0xc8,0x28,(J2DTextBoxHBinding)0,(J2DTextBoxVBinding)0);
+        *(J2DTextBox**)(this_ + 0xc0) = new (*(JKRHeap**)(this_ + 0x98), 0) J2DTextBox('TEXT1',
+            JGeometry::TBox2f(-30000.0f, 210.0f, 60000.0f + (s32)JUTVideo::getManager()->getFbWidth(), 180.0f),
+            (char*)(base + 0x5f8), this_ + 0xc8, 0x28, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
+        *(J2DTextBox**)(this_ + 0xc4) = new (*(JKRHeap**)(this_ + 0x98), 0) J2DTextBox('TEXT2',
+            JGeometry::TBox2f(-29997.0f, 213.0f, 60000.0f + (s32)JUTVideo::getManager()->getFbWidth(), 180.0f),
+            (char*)(base + 0x5f8), this_ + 0xc8, 0x28, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
     } else {
-        *(J2DTextBox**)(this_+0xc0) = new (*(JKRHeap**)(this_+0x98),0) J2DTextBox(0x5445585431ULL,
-            JGeometry::TBox2f(lbl_8053CD90,lbl_8053CDB8,(f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4)+lbl_8053CD8C,lbl_8053CD80),
-            (char*)(base+0x60c),this_+0xc8,0x28,(J2DTextBoxHBinding)0,(J2DTextBoxVBinding)0);
-        *(J2DTextBox**)(this_+0xc4) = new (*(JKRHeap**)(this_+0x98),0) J2DTextBox(0x5445585432ULL,
-            JGeometry::TBox2f(lbl_8053CD84,lbl_8053CDBC,(f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo+4)+4)+lbl_8053CD8C,lbl_8053CD80),
-            (char*)(base+0x60c),this_+0xc8,0x28,(J2DTextBoxHBinding)0,(J2DTextBoxVBinding)0);
+        *(J2DTextBox**)(this_ + 0xc0) = new (*(JKRHeap**)(this_ + 0x98), 0) J2DTextBox('TEXT1',
+            JGeometry::TBox2f(-30000.0f, 210.0f, 60000.0f + (s32)JUTVideo::getManager()->getFbWidth(), 180.0f),
+            (char*)(base + 0x60c), this_ + 0xc8, 0x28, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
+        *(J2DTextBox**)(this_ + 0xc4) = new (*(JKRHeap**)(this_ + 0x98), 0) J2DTextBox('TEXT2',
+            JGeometry::TBox2f(-29997.0f, 213.0f, 60000.0f + (s32)JUTVideo::getManager()->getFbWidth(), 180.0f),
+            (char*)(base + 0x60c), this_ + 0xc8, 0x28, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
     }
-    (*(J2DTextBox**)(this_+0xc0))->setBlackWhite(JUtility::TColor(0x50502800),JUtility::TColor(0xffff50ff));
-    (*(J2DTextBox**)(this_+0xc4))->setFontColor(JUtility::TColor(0xff),JUtility::TColor(0xff));
-    *(s32*)(this_+0x104)=0;
+    (*(J2DTextBox**)(this_ + 0xc0))->setBlackWhite(JUtility::TColor(0x50502800), JUtility::TColor(0xffff50ff));
+    (*(J2DTextBox**)(this_ + 0xc4))->setFontColor(JUtility::TColor(0xff), JUtility::TColor(0xff));
+    *(s32*)(this_ + 0x104) = 0;
 
     fn_8008C494(base + 0x620);
     fn_8008C484((void*)fn_80134C04);
