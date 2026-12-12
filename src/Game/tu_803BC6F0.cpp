@@ -174,11 +174,6 @@ static inline s32 getFileIcon(u32 slot, const u8* base = lbl_804765D0) {
     return ((const s32*)(base + 0x730))[7];
 }
 
-// Pane tags of the three file slots.
-static const u64 sFileLevelTags[3] = { 'Tf1lv', 'Tf2lv', 'Tf3lv' };
-static const u64 sFileFireTags[3] = { 'Tf1fir', 'Tf2fir', 'Tf3fir' };
-static const u64 sFileDateTags[3] = { 'Tf1date', 'Tf2date', 'Tf3date' };
-
 static inline void startObj(char* this_, s32 off) {
     f32 d = *(f32*)(*(char**)(this_ + 0x3c) + 0xc) - *(f32*)(*(char**)(this_ + 0x38) + 0xc);
     fn_80402E08(*(void**)(this_ + off), lbl_80543458, d);
