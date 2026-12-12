@@ -4310,8 +4310,9 @@ static inline void IntroFadeOut(Menu_Intro* p) {
         }
     }
     if (p->timer == 0) {
+        s32 i;
         EffHandle* h;
-        for (s32 i = 0; i < p->count; i++) {
+        for (i = 0; i < p->count; i++) {
             h = p->eff188[i];
             if (h != 0) {
                 h->flags |= 1;
