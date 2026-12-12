@@ -31,7 +31,7 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
-static inline void calcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
+static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __restrict v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
         f32 dx = v->x - *(f32*)(p + 0x0);
@@ -138,15 +138,14 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     void** slot;
     u8 flag;
     s32 i;
-    f32 px;
-    f32 py;
-    f32 pz;
+    f32 vx;
+    f32 vy;
 
-    px = a->x;
-    py = a->y;
-    *(f32*)(p + 0x0) = px;
-    pz = a->z;
-    *(f32*)(p + 0x4) = py;
+    vx = a->x;
+    vy = a->y;
+    *(f32*)(p + 0x0) = vx;
+    f32 pz = a->z;
+    *(f32*)(p + 0x4) = vy;
     *(f32*)(p + 0x8) = pz;
     *(s16*)(p + 0x5e) += 0x16a;
 
@@ -171,10 +170,14 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
         f32 c;
         f32 s = JMASSin(ang);
         c = JMASCos(ang);
-        JGeometry::TVec2<f32> rot(rx * c - ry * s, rx * s + ry * c);
-        f32 vx = x + rot.x;
-        f32 vy = y + rot.y;
-        JGeometry::TVec3<f32> v(vx, vy, z);
+        JGeometry::TVec3<f32> v;
+        vx = rx * c - ry * s;
+        vy = rx * s + ry * c;
+        vx = x + vx;
+        vy = y + vy;
+        v.x = vx;
+        v.y = vy;
+        v.z = z;
 
         if (slot[13] != 0) {
             if (del) {
