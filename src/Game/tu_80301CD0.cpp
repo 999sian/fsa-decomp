@@ -353,11 +353,11 @@ struct SpriteLists_80301CD0 {
 
 // Sorts the player indices in order by rank, highest first, then by their sprites' y.
 static inline void tu80301_sortPlayers(s32* order, const PlayerRow_80301CD0* row, s32 slot) {
-    s32 mask = row->mask;
     s32* first = order;
-    for (s32 n = 3; n > 0; n--) {
+    s32 mask = row->mask;
+    for (int n = 3; n > 0; n--) {
         s32* p = first;
-        for (s32 i = 0; i < n; i++, p++) {
+        for (int i = 0; i < n; i++, p++) {
             if (tu80301_rank(mask, slot, p[0]) < tu80301_rank(mask, slot, p[1]) ||
                 (tu80301_rank(mask, slot, p[0]) == tu80301_rank(mask, slot, p[1]) &&
                  row->slots[p[0]].f1 < row->slots[p[1]].f1)) {
@@ -525,110 +525,79 @@ extern "C" void fn_803022C4(u8* in, s32 slot, u8 a0, u8 m0) {
         }
     }
 }
-extern "C" void fn_8030275C(u8* in, s32 slot, const u8 a0, const u8 m0) {
+extern "C" void fn_8030275C(PlayerRow_80301CD0* __restrict row, s32 slot, u8 a0, u8 m0) {
     s32 order[4];
-    s32 slotOffset;
-    u8* ranks;
-    s32 player;
-    f32* angles;
-    s32 right;
-    s32 count;
-    u8* p;
-    s32* refs;
-    u8 arg;
-    s32 left;
-    u8 mode;
-    s32 rank;
-    s32 lr;
-    u8* base;
-    p = in;
-    player = slot;
-    arg = a0;
-    mode = m0;
-    slotOffset = player * 4;
-    refs = (s32*)lbl_80506DD8;
-    ranks = lbl_80506DA8 + slotOffset;
-
     order[0] = 0;
     order[1] = 1;
     order[2] = 2;
     order[3] = 3;
-    u32 mask = (p[1] >> 4) & 15;
-    for (int n = 3; n > 0; --n) {
-        s32* a = order;
-        for (int j = 0; j < n; ++j, ++a) {
-            int x = a[0];
-            int ref = *(s32*)((u8*)refs + slotOffset);
-            int rx = tu80301_rankTables(mask, x, ref, ranks);
-            int y = a[1];
-            int ry = tu80301_rankTables(mask, y, ref, ranks);
-            if (rx < ry ||
-                (tu80301_rankTables(mask, x, ref, ranks) == tu80301_rankTables(mask, y, ref, ranks) &&
-                 p[x * 4 + 9] < p[y * 4 + 9])) {
-                a[0] = y;
-                a[1] = x;
+    s32* first = order;
+    for (s32 n = 3; n > 0; n--) {
+        s32* p = first;
+        for (s32 i = 0; i < n; i++, p++) {
+            if (tu80301_rank(row->mask, slot, p[0]) < tu80301_rank(row->mask, slot, p[1]) ||
+                (tu80301_rank(row->mask, slot, p[0]) == tu80301_rank(row->mask, slot, p[1]) &&
+                 row->slots[p[0]].f1 < row->slots[p[1]].f1)) {
+                s32 temp = p[0];
+                p[0] = p[1];
+                p[1] = temp;
             }
         }
     }
-    base = lbl_80506F88 + player * 0x98;
-    left = 18;
-    right = 18;
-    count = 3;
-    u8* scan = base + 0x48;
-    u8* a = scan;
-    for (s32 i = 19; i > 0; --i) {
-        if ((a[3] & 1U) != 1U || a[2] != 0x80) break;
-        a -= 4;
-        --left;
+
+    SpriteLists_80301CD0* lists = &((SpriteLists_80301CD0*)lbl_80506F88)[slot];
+    s32 left = 18;
+    s32 right = 18;
+    s32 count = 3;
+    Slot_80301CD0* last = &lists->left[18];
+    Slot_80301CD0* sprite;
+    for (sprite = last; left >= 0; sprite--, left--) {
+        if (sprite->flag != 1 || sprite->f2 != 0x80) break;
     }
-    a = scan;
-    for (s32 i = 19; i > 0; --i) {
-        if ((a[0x4f] & 1U) != 1U || a[0x4e] != 0x80) break;
-        a -= 4;
-        --right;
+    for (sprite = last; right >= 0; sprite--, right--) {
+        if (sprite[19].flag != 1 || sprite[19].f2 != 0x80) break;
     }
-    if ((((u32)p[2] >> 2) & 7U) <= 1U) mode = 1;
-    angles = lbl_80506D78;
+    if (row->count <= 1) {
+        m0 = 1;
+    }
+
     while (left >= 0 || right >= 0 || count >= 0) {
-        rank = count >= 0 ? tu80301_rankTables((p[1] >> 4) & 15, order[count], *(s32*)((u8*)refs + slotOffset), ranks) : 255;
-        if (left >= 0) {
-            u8* entry = base + left * 4;
-            u8 flags = entry[3];
-            lr = fn_803074A4((flags >> 5) & 7, entry[0] | ((flags & 6) << 7));
-        } else lr = 255;
-        s32 rr;
-        if (right >= 0) {
-            u8* entry = base + right * 4;
-            register u8 flags = entry[0x4f];
-            rr = fn_803074A4((flags >> 5) & 7, entry[0x4c] | ((flags & 6) << 7));
-        } else rr = 255;
+        s32 rank = count >= 0 ? tu80301_rank(row->mask, slot, order[count]) : 0xff;
+        s32 leftRank = left >= 0 ? tu80301_slotRank(&lists->left[left]) : 0xff;
+        s32 rightRank = right >= 0 ? tu80301_slotRank(&lists->right[right]) : 0xff;
         if (right >= 0 &&
-            (count < 0 || rr < rank || (rr == rank && p[order[count] * 4 + 9] >= base[right * 4 + 0x4d])) &&
-            (left < 0 || lr > rr || (lr == rr && base[left * 4 + 1] >= base[right * 4 + 0x4d]))) {
-            if (rr >= 2) right = 0;
-            else fn_80302F9C(base + right * 4 + 0x4c, arg, mode, *(f32*)((u8*)angles + slotOffset));
-            --right;
-            a = base + right * 4;
-            for (; right >= 0; --right) {
-                if ((a[0x4f] & 1U) != 1U || a[0x4e] != 0x80) break;
-                a -= 4;
+            (count < 0 || rightRank < rank ||
+             (rightRank == rank && row->slots[order[count]].f1 >= lists->right[right].f1)) &&
+            (left < 0 || leftRank > rightRank ||
+             (leftRank == rightRank && lists->left[left].f1 >= lists->right[right].f1))) {
+            if (rightRank >= 2) {
+                right = 0;
+            } else {
+                fn_80302F9C((u8*)&lists->right[right], a0, m0, lbl_80506D78[slot]);
+            }
+            right--;
+            for (; right >= 0; right--) {
+                if (lists->right[right].flag != 1 || lists->right[right].f2 != 0x80) break;
             }
         } else if (left >= 0 &&
-            (count < 0 || lr < rank || (lr == rank && p[order[count] * 4 + 9] >= base[left * 4 + 1]))) {
-            if (2 <= lr) left = 0;
-            else fn_80302F9C(base + left * 4, arg, mode, *(f32*)((u8*)angles + slotOffset));
-            --left;
-            a = base + left * 4;
-            for (; left >= 0; --left) {
-                if ((a[3] & 1U) != 1U || a[2] != 0x80) break;
-                a -= 4;
+                   (count < 0 || leftRank < rank ||
+                    (leftRank == rank && row->slots[order[count]].f1 >= lists->left[left].f1))) {
+            if (leftRank >= 2) {
+                left = 0;
+            } else {
+                fn_80302F9C((u8*)&lists->left[left], a0, m0, lbl_80506D78[slot]);
+            }
+            left--;
+            for (; left >= 0; left--) {
+                if (lists->left[left].flag != 1 || lists->left[left].f2 != 0x80) break;
             }
         } else {
-            s32 index = order[count];
-            s32 bits = (p[1] >> 4) & 15;
-            if (tu80301_rankTables(bits, index, *(s32*)((u8*)refs + slotOffset), ranks) >= 2) count = 0;
-            else fn_80302C34(p + index * 4 + 8, player, index, bits, arg);
-            --count;
+            if (tu80301_rank(row->mask, slot, order[count]) >= 2) {
+                count = 0;
+            } else {
+                fn_80302C34((u8*)&row->slots[order[count]], slot, order[count], row->mask, a0);
+            }
+            count--;
         }
     }
 }
