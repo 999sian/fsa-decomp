@@ -2253,10 +2253,14 @@ static inline void clearRoomFlag2D48(int group, int word) {
     roomArrays()->flags2D48[group][word] = 0;
 }
 
+static inline void clearRoomValue2948(int row, int column) {
+    roomArrays()->values2948[row][column] = 0;
+}
+
 static inline void clearRoomValues2948() {
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 64; j++) {
-            roomArrays()->values2948[i][j] = 0;
+            clearRoomValue2948(i, j);
         }
     }
 }
