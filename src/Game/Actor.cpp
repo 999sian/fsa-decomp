@@ -133,7 +133,10 @@ void* fn_8023E724(u32 i);
 u32 fn_8023B6CC(u32 i);
 u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 void fn_801CD150(void* src, f32* dst);
-u8 fn_801F23BC(Actor* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
+typedef void* ActorVecParam;
+#define ACTOR_VEC_ARG(p) (p)
+#define ACTOR_VEC_REF(v) (*(const JGeometry::TVec3f*)(v))
+u8 fn_801F23BC(Actor* a, u32 id, ActorVecParam f0C, ActorVecParam f18, void* p80, f32* out1, f32* out2, u32 c);
 u8 fn_8022E438(u32 i, s32 b);
 u8 fn_8022D75C(u32 i);
 u8 fn_8023B190(u32 i, f32* rect, u32 id);
