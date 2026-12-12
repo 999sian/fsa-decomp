@@ -1794,6 +1794,11 @@ extern "C" void fn_8040B388(u8* self) {
 	}
 }
 
+// Moves a stored y coordinate by dy and returns the new value (re-read from memory, as the original does).
+static inline f32 stateMoveY(f32* y, f32 dy) {
+	*y = *y - dy;
+	return *y;
+}
 #pragma opt_common_subs off
 extern "C" void fn_8040B5A0(Slots208* obj) {
  u8* self = (u8*)obj;
@@ -1834,11 +1839,10 @@ extern "C" void fn_8040B5A0(Slots208* obj) {
 }
   break;
  case 1: {
-  *(f32*)(self+0x3b8) -= lbl_8054396C;
+  f32* pos = (f32*)(self+0x3b8);
+  *pos -= lbl_8054396C;
   u8* x = obj->slot[*(s32*)(self+0x340)];
-  f32 pos = *(f32*)(self+0x3b8);
-  f32 sy = *(f32*)(x+0xc);
-  if (pos <= sy-400.0f) {
+  if (*pos <= *(f32*)(x+0xc)-400.0f) {
    lbl_8050EC80[lbl_8050EC80[0].selfIndex].field7a |= (u8)(1 << *(s32*)(self+0x340));
    if (*(s32*)(self+0x340)==7) *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+1);
    else *(u32*)(self+0x38c) |= 1 << (*(s32*)(self+0x340)*4+2);
