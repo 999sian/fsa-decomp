@@ -2,10 +2,19 @@
 #include "Game/ItemBase.h"
 
 
-struct Unk8035DA78;
+struct Unk8035DA78 {
+    void state0();
+    void state1();
+    void state2();
+    void state3();
+    void state4();
+    void state5();
+};
 typedef void (Unk8035DA78::*Unk8035DA78Func)();
-extern Unk8035DA78Func lbl_804AD6A8[];
-struct Unk8035E60CTable { Unk8035DA78Func f[6]; };
+static Unk8035DA78Func lbl_804AD6A8[] = {
+    &Unk8035DA78::state0, &Unk8035DA78::state1, &Unk8035DA78::state2,
+    &Unk8035DA78::state3, &Unk8035DA78::state4, &Unk8035DA78::state5,
+};
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F666C(void* base, int id);
 extern "C" void fn_8035C1C4(void* self, int a, int b);
