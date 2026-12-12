@@ -101,9 +101,6 @@ extern "C" void fn_801042D0(Actor* this_) {
     this_->field_0C.y = pos.y;
 }
 #pragma opt_propagation reset
-#pragma opt_propagation off
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
 
 extern "C" void fn_801045D8(Actor* this_) {
     u8* tbl = lbl_80463C30;
