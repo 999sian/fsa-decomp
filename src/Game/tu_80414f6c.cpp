@@ -209,7 +209,11 @@ public:
         }
     }
 
-    u8 pad0[0x14];
+    void* vtable;
+    f32 infoY;   // resting height of the random choice's frame
+    f32 cursorY; // and of its cursor
+    s32 row;
+    s32 col;
     s32 f14;
     s32 f18;
     s32 f1c;
