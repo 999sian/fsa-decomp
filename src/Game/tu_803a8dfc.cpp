@@ -2507,9 +2507,18 @@ static inline void IntroSetAlpha(Menu_Intro* p, const u64* tags, const s32 count
 }
 
 extern const f32 lbl_80543428;
-static inline void IntroSlideIn(J2DPane* pane, f32 x, const f32& y, f32 offset) {
-    f32 base = y - lbl_80543428;
-    pane->move(x, base + offset);
+static inline void IntroSlideIn(Menu_Intro* p, const u64* tags, f32 offset) {
+    f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
+    J2DPane* pane = p->screens[p->cur]->search(tags[2]);
+    f32 y = p->y420 - lbl_80543428;
+    pane->move(x, y + offset);
+}
+
+static inline void IntroSlideOut(Menu_Intro* p, const u64* tags, f32 offset) {
+    f32 x = p->screens[p->cur]->search(tags[2])->getBounds()->i.x;
+    J2DPane* pane = p->screens[p->cur]->search(tags[2]);
+    f32 y = p->y420;
+    pane->move(x, y + offset);
 }
 
 extern TagPair lbl_804762D0[];
