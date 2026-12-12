@@ -582,20 +582,17 @@ extern "C" void fn_8008DFA0(u32 *param_1, s16 param_2) {
                 }
                 return;
             }
-            bool status;
-            bool enable;
-            bool hardstop;
-            enable = getNumBit((u8 *)param_1[2], param_1[0] % param_1[3]);
-            status = lbl_8053A934[param_2] != 0;
-            if (enable && !status) {
+            bool enable = getNumBit((u8 *)param_1[2], param_1[0] % param_1[3]);
+            u32 status = lbl_8053A934[param_2] != 0;
+            if (enable && status == 0) {
                 fn_8008DED8(param_2);
             } else if (!enable) {
                 u8 *stopData = (u8 *)param_1[4];
-                hardstop = false;
+                bool hardstop = false;
                 if (stopData != 0) {
                     hardstop = getNumBit(stopData, param_1[0] % param_1[3]);
                 }
-                if (status) {
+                if (status != 0) {
                     fn_8008DF30(param_2, hardstop);
                 } else if (hardstop) {
                     fn_8008DF30(param_2, 1);
