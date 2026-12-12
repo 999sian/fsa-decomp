@@ -123,8 +123,8 @@ static inline void fn_80362C44_deleteEmitter(void*& emitter) {
 }
 
 static inline void* fn_80362C44_createEffect(u16 id, void* pos) {
-    typedef void* (*CreateFunc)(f32, u32, void*, s32, s32, s32, s32, s32, s32);
-    return ((CreateFunc)fn_8013CC50)(1.0f, 0, pos, id, 0, 0, 0, 0, 1);
+    typedef void* (*CreateFunc)(u32, void*, u32, s32, s32, s32, s32, s32, f32);
+    return ((CreateFunc)fn_8013CC50)(0, pos, id, 0, 0, 0, 0, 1, 1.0f);
 }
 
 // Replaces each of the room's four looping emitters with its ending effect.
