@@ -79,8 +79,12 @@ static inline u32 key0PackId(u8* p) {
     u32 packed = mode | flag | ((*(u32*)(p + 0x280) & 0x1f) << 24) | (*(u32*)(p + 4) & 0xff);
     return packed;
 }
-static inline u32 key0PackKind(u32 packed, u32 kind) {
-    return __rlwimi(packed, kind, 24, 3, 7);
+static inline u32 key0PackKind(const u8* p, u32 mode, u32 flag, u32 kind) {
+    u32 high = mode << 30;
+    u32 low = flag << 29;
+    u32 packed = high | low;
+    packed = __rlwimi(packed, kind, 24, 3, 7);
+    return __rlwimi(packed, *(const u32*)(p + 4), 0, 24, 31);
 }
 struct Key0Pt {
     f32 x, y;
@@ -1737,7 +1741,9 @@ extern "C" void fn_802C52DC(u8* p) {
         *(s32*)(p + 0x240) = 4;
         *(u8*)(p + 0x2b1) = 1;
         u32 kind = *(u32*)(p + 0x280);
-        packed = (*(u32*)(p + 0x23c) << 30) | (*(u8*)(p + 0x2b5) << 29);
+        u32 mode = *(u32*)(p + 0x23c) << 30;
+        u32 noRespawn = *(u8*)(p + 0x2b5) << 29;
+        packed = mode | noRespawn;
         packed = __rlwimi(packed, kind, 24, 3, 7);
         packed = __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
         if (!fn_802DCD0C(fn_802D6A9C())) {
