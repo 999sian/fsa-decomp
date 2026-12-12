@@ -743,7 +743,7 @@ extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 
 // Picture pane view: changeTexture(img, id) at vtable 0x110.
 extern "C" void fn_803E3CB0(u8* p) {
-    u8* base = lbl_80477970;
+    u8* base = (u8*)lbl_80477970;
     u8 v;
     u64* b;
     u64* tA;
