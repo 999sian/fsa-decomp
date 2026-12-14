@@ -1868,6 +1868,13 @@ extern "C" void fn_803E9034(u8* p) {
 	}
 }
 
+// Scales the base alphas of n panes by factor and sets them.
+static inline void MenuPaneAlphas803E(u8* p, const u64* names, const u8* alphas, s32 n, f32 factor) {
+    for (s32 i = 0; i < n; i++) {
+        f32 value = alphas[i];
+        ((Pane803E4650*)(*(J2DPane**)(p + 0xc))->search(names[i]))->setAlpha((s32)(value * factor));
+    }
+}
 static inline void MenuPlaceCursor803E(u8* p, f32 y) {
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0x1a4), y);
 }
