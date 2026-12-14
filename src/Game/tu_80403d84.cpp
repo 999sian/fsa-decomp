@@ -3475,7 +3475,6 @@ static const u32 sLevelTexts0[8] = {0, 4, 8, 12, 16, 20, 24, 28};
 static const u32 sLevelTexts1[8] = {1, 5, 9, 14, 17, 21, 25, 29};
 static const u32 sLevelTexts2[8] = {2, 6, 10, 13, 18, 22, 26, 30};
 static const u32 sLevelTexts3[8] = {3, 7, 11, 15, 19, 23, 27, 31};
-extern "C" const u32 sLevelTexts[4][8];
 // 'Pwarea01'..'Pwarea08'
 static const u64 sAreaNames[8] = {
 	0x5077617265613031ULL, 0x5077617265613032ULL, 0x5077617265613033ULL, 0x5077617265613034ULL,
