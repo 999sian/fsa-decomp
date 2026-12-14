@@ -3471,12 +3471,11 @@ struct T5B10 {
 // This file's .rodata tables (0x8048C1F8 on), in the original's order.
 static const u32 sStageTitles[8] = {0x120, 0x121, 0x122, 0x123, 0x124, 0x125, 0x126, 0x127};
 static const u32 sStageTexts[8] = {0x244, 0x245, 0x246, 0x247, 0x248, 0x249, 0x24a, 0x24b};
-static const u32 sLevelTexts[4][8] = {
-	{0, 4, 8, 12, 16, 20, 24, 28},
-	{1, 5, 9, 14, 17, 21, 25, 29},
-	{2, 6, 10, 13, 18, 22, 26, 30},
-	{3, 7, 11, 15, 19, 23, 27, 31},
-};
+static const u32 sLevelTexts0[8] = {0, 4, 8, 12, 16, 20, 24, 28};
+static const u32 sLevelTexts1[8] = {1, 5, 9, 14, 17, 21, 25, 29};
+static const u32 sLevelTexts2[8] = {2, 6, 10, 13, 18, 22, 26, 30};
+static const u32 sLevelTexts3[8] = {3, 7, 11, 15, 19, 23, 27, 31};
+extern "C" const u32 sLevelTexts[4][8];
 // 'Pwarea01'..'Pwarea08'
 static const u64 sAreaNames[8] = {
 	0x5077617265613031ULL, 0x5077617265613032ULL, 0x5077617265613033ULL, 0x5077617265613034ULL,
@@ -4324,25 +4323,29 @@ extern "C" void fn_8040873C(u8* self) {
 	} else {
 		if (menu->selection < 7) {
 			fn_80402E08(menu->cells[0], (f32)sMapX[menu->selection], (f32)sMapY[menu->selection]);
-			fn_80402CE0(menu->cells[0], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+			f32 w = menu->cells[0]->w;
+			fn_80402CE0(menu->cells[0], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
 			f32 factor = sMapSizes[menu->selection] / menu->cells[0]->w - lbl_805438BC;
 			{
 				f32 x = factor * (menu->cells[1]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
 				f32 y = factor * (menu->cells[1]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
 				fn_80402E08(menu->cells[1], x, y);
-				fn_80402CE0(menu->cells[1], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+				f32 w = menu->cells[0]->w;
+				fn_80402CE0(menu->cells[1], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
 			}
 			{
 				f32 x = factor * (menu->cells[2]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
 				f32 y = factor * (menu->cells[2]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
 				fn_80402E08(menu->cells[2], x, y);
-				fn_80402CE0(menu->cells[2], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+				f32 w = menu->cells[0]->w;
+				fn_80402CE0(menu->cells[2], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
 			}
 			s32 i = 0;
 			u8* p = self;
 			for (; i < 18; i++, p += 4) {
 				fn_80402E08(*(PaneRef**)(p + 0xd4), factor * (*(PaneRef**)(p + 0xd4))->centerX, factor * (*(PaneRef**)(p + 0xd4))->centerY);
-				fn_80402CE0(*(PaneRef**)(p + 0xd4), sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+				f32 w = menu->cells[0]->w;
+				fn_80402CE0(*(PaneRef**)(p + 0xd4), sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
 			}
 		}
 		fn_80402E08(menu->cells[22], lbl_80543898, lbl_80543898);
@@ -4378,18 +4381,19 @@ extern "C" void fn_8040873C(u8* self) {
 	fn_80402E08(menu->footer[5], lbl_80543898, lbl_805438C0);
 	if (menu->selection <= 7) {
 		if (menu->state != 6) {
-			f32 x = (f32)sCursorPos[menu->selection * 4 + menu->subSelection][0];
 			f32 y = (f32)sCursorPos[menu->selection * 4 + menu->subSelection][1];
+			f32 x = (f32)sCursorPos[menu->selection * 4 + menu->subSelection][0];
 			menu->cursorX = x;
 			menu->cursorY = y;
 		}
 	} else {
-		menu->cursorY = lbl_80543898;
-		menu->cursorX = lbl_80543898;
+		f32 zero = lbl_80543898;
+		menu->cursorY = zero;
+		menu->cursorX = zero;
 	}
 	if (fn_804045F8(self, menu->selection)) {
 		MenuPanes* panes = (MenuPanes*)self;
-		panes->frames[panes->selection]->pane->setAlpha(panes->frames[panes->selection]->alpha);
+		panes->frames[menu->selection]->pane->setAlpha(panes->frames[menu->selection]->alpha);
 	}
 	menu->mapScale = lbl_805438BC;
 	if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
@@ -4403,10 +4407,10 @@ extern "C" void fn_8040873C(u8* self) {
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 	}
-	fn_803832BC(self + 0x564, *(&sLevelTexts[0][0] + menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x582, *(&sLevelTexts[1][0] + menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x5a0, *(&sLevelTexts[2][0] + menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x5be, *(&sLevelTexts[3][0] + menu->selection), 0, 0, 0);
+	fn_803832BC(self + 0x564, tableText(sLevelTexts[0], menu->selection), 0, 0, 0);
+	fn_803832BC(self + 0x582, tableText(sLevelTexts[1], menu->selection), 0, 0, 0);
+	fn_803832BC(self + 0x5a0, tableText(sLevelTexts[2], menu->selection), 0, 0, 0);
+	fn_803832BC(self + 0x5be, tableText(sLevelTexts[3], menu->selection), 0, 0, 0);
 #undef menu
 }
 #pragma opt_common_subs reset
