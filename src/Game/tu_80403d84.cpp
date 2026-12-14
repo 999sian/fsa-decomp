@@ -3569,11 +3569,11 @@ static const u8 sPrevArrowsAll[8][3] = {
 };
 static const u8 sNextArrows[8][2] = {{3, 3}, {0, 0}, {1, 1}, {0, 3}, {1, 2}, {0, 1}, {0, 0}, {1, 0}};
 static const u8 sPrevArrows[8][2] = {{1, 1}, {2, 2}, {3, 3}, {2, 1}, {3, 0}, {2, 3}, {2, 2}, {3, 2}};
-static const s16 sCursorPos[8][4][2] = {
-	{{482, 184}, {371, 243}, {296, 272}, {164, 335}}, {{235, 332}, {281, 265}, {388, 268}, {373, 161}},
-	{{155, 314}, {260, 243}, {381, 160}, {435, 156}}, {{318, 348}, {352, 273}, {325, 182}, {200, 175}},
-	{{179, 207}, {267, 146}, {365, 207}, {295, 316}}, {{178, 315}, {206, 239}, {312, 284}, {347, 210}},
-	{{308, 346}, {300, 257}, {250, 197}, {224, 152}}, {{179, 302}, {261, 252}, {372, 310}, {412, 229}},
+static const s16 sCursorPos[32][2] = {
+	{482, 184}, {371, 243}, {296, 272}, {164, 335}, {235, 332}, {281, 265}, {388, 268}, {373, 161},
+	{155, 314}, {260, 243}, {381, 160}, {435, 156}, {318, 348}, {352, 273}, {325, 182}, {200, 175},
+	{179, 207}, {267, 146}, {365, 207}, {295, 316}, {178, 315}, {206, 239}, {312, 284}, {347, 210},
+	{308, 346}, {300, 257}, {250, 197}, {224, 152}, {179, 302}, {261, 252}, {372, 310}, {412, 229},
 };
 static const s16 sPanePos[8][2] = {
 	{161, 238}, {354, 90}, {435, 90}, {196, 105}, {295, 250}, {352, 125}, {224, 92}, {417, 129},
@@ -4302,11 +4302,11 @@ extern "C" void fn_8040873C(u8* self) {
 		const u64* names = sBackNames;
 		for (s32 i = 0; i < 9; i++, names++) {
 			Pane408* pane = menu->screenAlpha->search(*names);
-			f32 alpha = menu->alphas[i];
+			f32 alpha = self[0x642 + i];
 			alpha *= lbl_805438BC;
 			pane->setAlpha((int)alpha);
 		}
-		fn_80402E08(menu->cells[10], lbl_80543898, lbl_80543898);
+		fn_80402E08(menu->cells[22], lbl_80543898, lbl_80543898);
 		s32 i = 0;
 		u8* p = self;
 		for (; i < 2; i++, p += 4) {
@@ -4336,7 +4336,7 @@ extern "C" void fn_8040873C(u8* self) {
 				fn_80402CE0(*(PaneRef**)(p + 0xd4), sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
 			}
 		}
-		fn_80402E08(menu->cells[10], lbl_80543898, lbl_80543898);
+		fn_80402E08(menu->cells[22], lbl_80543898, lbl_80543898);
 		s32 i = 0;
 		u8* p = self;
 		for (; i < 2; i++, p += 4) {
@@ -4366,8 +4366,8 @@ extern "C" void fn_8040873C(u8* self) {
 	fn_80402E08(menu->footer[5], lbl_80543898, lbl_805438C0);
 	if (menu->selection <= 7) {
 		if (menu->state != 6) {
-			f32 x = (f32)sCursorPos[menu->selection][menu->subSelection][0];
-			f32 y = (f32)sCursorPos[menu->selection][menu->subSelection][1];
+			f32 x = (f32)((const s16 (*)[2])sCursorPos)[menu->selection * 4 + menu->subSelection][0];
+			f32 y = (f32)((const s16 (*)[2])sCursorPos)[menu->selection * 4 + menu->subSelection][1];
 			menu->cursorX = x;
 			menu->cursorY = y;
 		}
@@ -4376,12 +4376,13 @@ extern "C" void fn_8040873C(u8* self) {
 		menu->cursorX = lbl_80543898;
 	}
 	if (fn_804045F8(self, menu->selection)) {
-		menu->frames[menu->selection]->pane->setAlpha(menu->frames[menu->selection]->alpha);
+		MenuPanes* panes = (MenuPanes*)self;
+		panes->frames[panes->selection]->pane->setAlpha(panes->frames[panes->selection]->alpha);
 	}
 	menu->mapScale = lbl_805438BC;
 	if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
 		char name[11];
-		snprintf(name, 11, ((Tbl8048C1F8*)&lbl_8048C1F8)->pictureFormat, menu->selection + 1, menu->subSelection + 1);
+		snprintf(name, 11, sPictureFormat, menu->selection + 1, menu->subSelection + 1);
 		ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
@@ -4390,10 +4391,10 @@ extern "C" void fn_8040873C(u8* self) {
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 	}
-	fn_803832BC(self + 0x564, sLevelTexts[0][menu->selection], 0, 0, 0);
-	fn_803832BC(self + 0x582, sLevelTexts[1][menu->selection], 0, 0, 0);
-	fn_803832BC(self + 0x5a0, sLevelTexts[2][menu->selection], 0, 0, 0);
-	fn_803832BC(self + 0x5be, sLevelTexts[3][menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x564, ((const u32*)sLevelTexts)[8 + menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x582, ((const u32*)sLevelTexts)[16 + menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5a0, ((const u32*)sLevelTexts)[24 + menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5be, ((const u32*)sLevelTexts)[32 + menu->selection], 0, 0, 0);
 #undef menu
 }
 #pragma opt_common_subs reset
