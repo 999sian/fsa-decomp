@@ -3596,9 +3596,14 @@ static const s32 sCursorFrames[30] = {
 	0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
 };
 static const s32 sWaitFrames[4] = {0x3c, 0x3e, 0x3d, 0x3f};
+// String constants that follow the tables in this file's rodata.
+static const char sPlayerSob[16] = "player_sob.bin";
+static const char sEnemyBoth2Sob[20] = "enemy_both2_sob.bin";
+static const char sEnemyGcSob[20] = "enemy_gc_sob.bin";
+static const char sPictureFormat[16] = "w0%d_0%d.bti";
 
 static inline void drawPlayerSob(f32* pos, s32 frame, DrawRec* rec) {
-	void* resource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, "player_sob.bin");
+	void* resource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sPlayerSob);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, rec, 1.0f, 1.0f);
 }
 
@@ -4292,126 +4297,104 @@ extern "C" int snprintf(char*, unsigned long, const char*, ...);
 #pragma fp_contract off
 #pragma opt_common_subs on
 extern "C" void fn_8040873C(u8* self) {
-    ResTIMG* resource;
-    Tbl8048C1F8* tbl = &lbl_8048C1F8;
-    if (*(s32*)(self + 0x340) == 7) {
-        s32 i;
-        u64* names = tbl->alphaNames;
-        for (i = 0; i < 9; i++, names++) {
-            J2DPane* pane = (*(J2DPane**)(self + 0x14))->search(*names);
-            f32 alpha = self[0x642 + i];
-            alpha *= lbl_805438BC;
-            pane->setAlpha((u8)alpha);
-        }
-        fn_80402E08((*(PaneRef**)(self + 0x120)), 0.0f, 0.0f);
-        i = 0;
-        u8* p = self;
-        for (; i < 2; i++, p += 4) {
-            (*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
-        }
-        self[0x65e] = 1;
-    } else {
-        if (*(s32*)(self + 0x340) < 7) {
-            fn_80402E08((*(PaneRef**)(self + 0xc8)), (f32)menuLayoutCoord((s16*)((u32)tbl + 0x674), *(s32*)(self + 0x340)), (f32)menuLayoutCoord((s16*)((u32)tbl + 0x684), *(s32*)(self + 0x340)));
-            f32 scale = menuLayoutSize((f32*)((u32)tbl + 0x658), *(s32*)(self + 0x340)) / (*(PaneRef**)(self + 0xc8))->w;
-            fn_80402CE0((*(PaneRef**)(self + 0xc8)), scale, scale);
-            f32 factor = menuLayoutSize((f32*)((u32)tbl + 0x658), *(s32*)(self + 0x340)) / (*(PaneRef**)(self + 0xc8))->w - lbl_805438BC;
-            {
-    s32 px = menuLayoutCoord((s16*)((u32)tbl + 0x674), *(s32*)(self + 0x340));
-    s32 py = menuLayoutCoord((s16*)((u32)tbl + 0x684), *(s32*)(self + 0x340));
-    f32 dx = (*(PaneRef**)(self + 0xcc))->centerX - (*(PaneRef**)(self + 0xc8))->centerX;
-    f32 dy = (*(PaneRef**)(self + 0xcc))->centerY - (*(PaneRef**)(self + 0xc8))->centerY;
-    f32 x = factor * dx;
-    f32 y = factor * dy;
-    x += (f32)px;
-    y += (f32)py;
-    fn_80402E08((*(PaneRef**)(self + 0xcc)), x, y);
-    f32 scale = menuLayoutSize((f32*)((u32)tbl + 0x658), *(s32*)(self + 0x340)) / (*(PaneRef**)(self + 0xc8))->w;
-    fn_80402CE0((*(PaneRef**)(self + 0xcc)), scale, scale);
-}
-            {
-    s32 px = menuLayoutCoord((s16*)((u32)tbl + 0x674), *(s32*)(self + 0x340));
-    s32 py = menuLayoutCoord((s16*)((u32)tbl + 0x684), *(s32*)(self + 0x340));
-    f32 dx = (*(PaneRef**)(self + 0xd0))->centerX - (*(PaneRef**)(self + 0xc8))->centerX;
-    f32 dy = (*(PaneRef**)(self + 0xd0))->centerY - (*(PaneRef**)(self + 0xc8))->centerY;
-    f32 x = factor * dx;
-    f32 y = factor * dy;
-    x += (f32)px;
-    y += (f32)py;
-    fn_80402E08((*(PaneRef**)(self + 0xd0)), x, y);
-    f32 scale = menuLayoutSize((f32*)((u32)tbl + 0x658), *(s32*)(self + 0x340)) / (*(PaneRef**)(self + 0xc8))->w;
-    fn_80402CE0((*(PaneRef**)(self + 0xd0)), scale, scale);
-}
-            u8* p = self;
-            f32* sizes = (f32*)((u32)tbl + 0x658);
-            for (s32 i = 0; i < 18; i++, p += 4) {
-                PaneRef* ref = *(PaneRef**)(p + 0xd4);
-                fn_80402E08(ref, factor * ref->centerX, factor * ref->centerY);
-                scale = sizes[*(s32*)(self + 0x340)] / (*(PaneRef**)(self + 0xc8))->w;
-                fn_80402CE0(*(PaneRef**)(p + 0xd4), scale, scale);
-            }
-        }
-        fn_80402E08((*(PaneRef**)(self + 0x120)), 0.0f, 0.0f);
-        s32 i = 0;
-        u8* p = self;
-        for (; i < 2; i++, p += 4) {
-            (*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
-        }
-        self[0x65e] = 1;
-    }
-    s32 i;
-    u8* row = self;
-    for (i = 0; i < 8; i++, row += 0x14) {
-        fn_80402E08(*(PaneRef**)(row + 0x28), -150.0f, 0.0f);
-        (*(PaneRef**)(row + 0x28))->frame20 = 0;
-        u8* p = row;
-        for (s32 j = 0; j < 3; j++, p += 4) {
-            (*(PaneRef**)(p + 0x28))->pane->setAlpha(0);
-        }
-    }
-    fn_80402E08((*(PaneRef**)(self + 0x11c)), 0.0f, 0.0f);
-    u8* group = self;
-    for (s32 i = 0; i < 2; i++, group += 8) {
-        u8* p = group;
-        for (s32 j = 0; j < 2; j++, p += 4)
-            fn_80402E08(*(PaneRef**)(p + 0x228), 0.0f, -150.0f);
-    }
-    fn_80402E08((*(PaneRef**)(self + 0x238)), 0.0f, -150.0f);
-    fn_80402E08((*(PaneRef**)(self + 0x23c)), 0.0f, -150.0f);
-    if (*(s32*)(self + 0x340) <= 7) {
-        if (*(s32*)(self + 0x350) != 6) {
-            s16* coords = (s16*)tbl->cursorPos + (*(s32*)(self + 0x348) + *(s32*)(self + 0x340) * 4) * 2;
-            f32 x = (f32)coords[0];
-            f32 y = (f32)coords[1];
-            *(f32*)(self + 0x394) = x;
-            *(f32*)(self + 0x398) = y;
-        }
-    } else {
-        *(f32*)(self + 0x398) = 0.0f;
-        *(f32*)(self + 0x394) = 0.0f;
-    }
-    if (fn_804045F8(self, *(s32*)(self + 0x340))) {
-        u8* selectedBase = self;
-        selectedBase += *(s32*)(self + 0x340) * 4;
-        PaneRef* selected = *(PaneRef**)(selectedBase + 0x208);
-        selected->pane->setAlpha(selected->alpha);
-    }
-    *(f32*)(self + 0x400) = 1.0f;
-    if (*(s32*)(self + 0x340) != 8 && *(s32*)(self + 0x340) != 9 && *(s32*)(self + 0x340) != 10 && *(s32*)(self + 0x340) != 11 && *(s32*)(self + 0x340) != 12) {
-        char name[11];
-        snprintf(name, 11, tbl->pictureFormat, *(s32*)(self + 0x340) + 1, *(s32*)(self + 0x348) + 1);
-        resource = (ResTIMG*)fn_80403184('TIMG', name);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
-        ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-    }
-    fn_803832BC(self + 0x564, menuLayoutText((u32*)((u32)tbl + 0x40), *(s32*)(self + 0x340)), 0, 0, 0);
-    fn_803832BC(self + 0x582, menuLayoutText((u32*)((u32)tbl + 0x60), *(s32*)(self + 0x340)), 0, 0, 0);
-    fn_803832BC(self + 0x5a0, menuLayoutText((u32*)((u32)tbl + 0x80), *(s32*)(self + 0x340)), 0, 0, 0);
-    fn_803832BC(self + 0x5be, menuLayoutText((u32*)((u32)tbl + 0xa0), *(s32*)(self + 0x340)), 0, 0, 0);
+#define menu ((MenuPanes*)self)
+	if (menu->selection == 7) {
+		const u64* names = sBackNames;
+		for (s32 i = 0; i < 9; i++, names++) {
+			Pane408* pane = menu->screenAlpha->search(*names);
+			f32 alpha = menu->alphas[i];
+			alpha *= lbl_805438BC;
+			pane->setAlpha((int)alpha);
+		}
+		fn_80402E08(menu->cells[10], lbl_80543898, lbl_80543898);
+		s32 i = 0;
+		u8* p = self;
+		for (; i < 2; i++, p += 4) {
+			(*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
+		}
+		menu->pictureLoaded = 1;
+	} else {
+		if (menu->selection < 7) {
+			fn_80402E08(menu->cells[0], (f32)sMapX[menu->selection], (f32)sMapY[menu->selection]);
+			fn_80402CE0(menu->cells[0], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+			f32 factor = sMapSizes[menu->selection] / menu->cells[0]->w - lbl_805438BC;
+			{
+				f32 x = factor * (menu->cells[1]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
+				f32 y = factor * (menu->cells[1]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
+				fn_80402E08(menu->cells[1], x, y);
+				fn_80402CE0(menu->cells[1], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+			}
+			{
+				f32 x = factor * (menu->cells[2]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
+				f32 y = factor * (menu->cells[2]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
+				fn_80402E08(menu->cells[2], x, y);
+				fn_80402CE0(menu->cells[2], sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+			}
+			u8* p = self;
+			for (s32 i = 0; i < 18; i++, p += 4) {
+				fn_80402E08(*(PaneRef**)(p + 0xd4), factor * (*(PaneRef**)(p + 0xd4))->centerX, factor * (*(PaneRef**)(p + 0xd4))->centerY);
+				fn_80402CE0(*(PaneRef**)(p + 0xd4), sMapSizes[menu->selection] / menu->cells[0]->w, sMapSizes[menu->selection] / menu->cells[0]->w);
+			}
+		}
+		fn_80402E08(menu->cells[10], lbl_80543898, lbl_80543898);
+		s32 i = 0;
+		u8* p = self;
+		for (; i < 2; i++, p += 4) {
+			(*(PaneRef**)(p + 0x120))->pane->setAlpha((*(PaneRef**)(p + 0x120))->alpha);
+		}
+		menu->pictureLoaded = 1;
+	}
+	s32 i = 0;
+	u8* row = self;
+	for (; i < 8; i++, row += 0x14) {
+		fn_80402E08(*(PaneRef**)(row + 0x28), lbl_805438C0, lbl_80543898);
+		(*(PaneRef**)(row + 0x28))->frame20 = 0;
+		u8* p = row;
+		for (s32 j = 0; j < 3; j++, p += 4) {
+			(*(PaneRef**)(p + 0x28))->pane->setAlpha(0);
+		}
+	}
+	fn_80402E08(menu->cells[21], lbl_80543898, lbl_80543898);
+	u8* group = self;
+	for (s32 a = 0; a < 2; a++, group += 8) {
+		u8* p = group;
+		for (s32 b = 0; b < 2; b++, p += 4) {
+			fn_80402E08(*(PaneRef**)(p + 0x228), lbl_80543898, lbl_805438C0);
+		}
+	}
+	fn_80402E08(menu->footer[4], lbl_80543898, lbl_805438C0);
+	fn_80402E08(menu->footer[5], lbl_80543898, lbl_805438C0);
+	if (menu->selection <= 7) {
+		if (menu->state != 6) {
+			f32 x = (f32)sCursorPos[menu->selection][menu->subSelection][0];
+			f32 y = (f32)sCursorPos[menu->selection][menu->subSelection][1];
+			menu->cursorX = x;
+			menu->cursorY = y;
+		}
+	} else {
+		menu->cursorY = lbl_80543898;
+		menu->cursorX = lbl_80543898;
+	}
+	if (fn_804045F8(self, menu->selection)) {
+		menu->frames[menu->selection]->pane->setAlpha(menu->frames[menu->selection]->alpha);
+	}
+	menu->mapScale = lbl_805438BC;
+	if (menu->selection != 8 && menu->selection != 9 && menu->selection != 10 && menu->selection != 11 && menu->selection != 12) {
+		char name[11];
+		snprintf(name, 11, ((Tbl8048C1F8*)&lbl_8048C1F8)->pictureFormat, menu->selection + 1, menu->subSelection + 1);
+		ResTIMG* resource = (ResTIMG*)fn_80403184('TIMG', name);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->remove((u8)0);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->append(resource, 1.0f);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->remove((u8)0);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
+		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+	}
+	fn_803832BC(self + 0x564, sLevelTexts[0][menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x582, sLevelTexts[1][menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5a0, sLevelTexts[2][menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5be, sLevelTexts[3][menu->selection], 0, 0, 0);
+#undef menu
 }
 #pragma opt_common_subs reset
 #pragma fp_contract reset
