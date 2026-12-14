@@ -79,9 +79,9 @@ static inline void startLeave(Menu80441A1C* menu) {
     }
     menu->state = 0xb;
 }
-// Length of the whole slide-in animation, both of its phases together.
-static inline s32 getSlideTotal() {
-    return sAnimParams.appearFrames + sAnimParams.slideFrames;
+// Adds the two frames a pane holds before it starts moving.
+static inline void addHoldTo(s32* frames) {
+    *frames += 2;
 }
 // Frame at which the move pane has finished sliding in.
 static inline s32 getSlideEnd() {
@@ -219,7 +219,6 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
             startLeave(menu);
         }
     }
-    s32 t;
     switch (menu->state) {
     case 1: {
         u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (menu->player << 1)) & 3;
@@ -245,7 +244,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 2: {
         menu->timer++;
-        t = sAnimParams.appearFrames + 2;
+        int t = sAnimParams.appearFrames + 2;
         if (menu->movePane->alphaFrame < t) {
             menu->movePane->alphaFrame++;
             fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
@@ -257,11 +256,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 3: {
         menu->timer++;
-        t = sAnimParams.appearFrames + sAnimParams.slideFrames;
+        int t = sAnimParams.appearFrames + sAnimParams.slideFrames;
         t += 2;
         if (menu->movePane->alphaFrame < t) {
             menu->movePane->alphaFrame++;
-            s32 d = t - menu->movePane->alphaFrame;
+            int d = t - menu->movePane->alphaFrame;
             fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
