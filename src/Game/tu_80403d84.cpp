@@ -226,13 +226,14 @@ static inline u8 menuFadeAlpha(const f32 elapsed, const f32 duration) {
 static inline f32 menuSquare(f32 t) { return t * t; }
 
 // Pane tables of the owner object, as the two reset functions (fn_80404648, fn_804049DC) walk them.
+struct Screen408;
 struct MenuPanes {
 	u8 pad0[0x10];
 	J2DPane* screen; // 0x10
-	u8 pad14[0x28 - 0x14];
+	Screen408* screenAlpha; // 0x14
+	u8 pad18[0x28 - 0x18];
 	PaneRef* rows[8][5]; // 0x28
-	PaneRef* cells[21]; // 0xc8
-	u8 pad11c[0x128 - 0x11c];
+	PaneRef* cells[24]; // 0xc8
 	PaneRef* names[32]; // 0x128, four per selection
 	PaneRef* icons[24]; // 0x1a8, three per selection
 	PaneRef* frames[8]; // 0x208, one per selection
