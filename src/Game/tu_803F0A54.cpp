@@ -492,11 +492,6 @@ static inline f32 tu803F_getPaneY(u8* p, u64 tag) {
     return (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
 }
 
-// Keeps the cursor pane at its x, level with pane `y`'s top edge.
-static inline void tu803F_moveCursor(u8* p, f32 y) {
-    (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0xf4), y);
-}
-
 // Slides a group in (its offset eases from `scale` to 0) while fading its panes up.
 static inline void tu803F_fade(u8* p, s32 start, s32 len, f32* out, f32 scale, f32 div, f32 adiv, u64* tags, u8* alphas, s32 n) {
     if (*(s16*)(p + 0x240) > start) {
@@ -1694,6 +1689,8 @@ extern const f32 lbl_805437C4;
 #pragma opt_common_subs off
 extern "C" void fn_803F8354(u8* p) {
     u8* base = (u8*)lbl_80478A60;
+    f32 y = 0.0f;
+    f32 fade;
     f32 rate;
     (*(s16*)(p + 0x240))++;
     if (*(s16*)(p + 0x240) > 0) {
@@ -1701,7 +1698,7 @@ extern "C" void fn_803F8354(u8* p) {
             rate = MenuSquare803F(25 - *(s16*)(p + 0x240)) / 625.0f;
             rate = -200.0f * rate;
             *(f32*)(p + 0x164) = rate;
-            f32 fade = (f32)*(s16*)(p + 0x240) / 25.0f;
+            fade = (f32)*(s16*)(p + 0x240) / 25.0f;
             if (fade < 0.0f) fade = 0.0f;
             else if (fade > 1.0f) fade = 1.0f;
             tu803F_setAlphas(p, (u64*)(base + 0x5f0), p + 0x312, 20, fade);
@@ -1725,7 +1722,7 @@ extern "C" void fn_803F8354(u8* p) {
                 rate = MenuSquare803F(15 - (*(s16*)(p + 0x240) - k * 10)) / 225.0f;
                 rate = 300.0f * rate;
                 *(f32*)(p + 0x184 + k * 4) = rate;
-                f32 fade = (f32)(*(s16*)(p + 0x240) - k * 10) / 15.0f;
+                fade = (f32)(*(s16*)(p + 0x240) - k * 10) / 15.0f;
                 if (fade < 0.0f) fade = 0.0f;
                 else if (fade > 1.0f) fade = 1.0f;
                 tu803F_setAlphas(p, (u64*)(base + 0x690) + k * 5, p + 0x326 + k * 5, 5, fade);
@@ -1740,7 +1737,7 @@ extern "C" void fn_803F8354(u8* p) {
             rate = MenuSquare803F(15 - *(s16*)(p + 0x240)) / 225.0f;
             rate = -450.0f * rate;
             *(f32*)(p + 0x198) = rate;
-            f32 fade = (f32)*(s16*)(p + 0x240) / 15.0f;
+            fade = (f32)*(s16*)(p + 0x240) / 15.0f;
             if (fade < 0.0f) fade = 0.0f;
             else if (fade > 1.0f) fade = 1.0f;
             tu803F_setAlphas(p, (u64*)(base + 0x708), p + 0x335, 26, fade);
@@ -1759,7 +1756,7 @@ extern "C" void fn_803F8354(u8* p) {
     (*(J2DPane**)(p + 0xc))->search(0x005068616e623034ULL)->move(*(f32*)(p + 0x170) + *(f32*)(p + 0x188), *(f32*)(p + 0x17c));
     (*(J2DPane**)(p + 0xc))->search(0x0000507275623034ULL)->move(*(f32*)(p + 0x174) + *(f32*)(p + 0x18c), *(f32*)(p + 0x180));
     (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL)->move(*(f32*)(p + 0x190) + *(f32*)(p + 0x198), *(f32*)(p + 0x194));
-    f32 y = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    y = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0xf4), y);
 }
 #pragma opt_common_subs reset
