@@ -346,6 +346,10 @@ static inline s32 resolvePlayer(s32 p) {
     }
     return p;
 }
+// Command text of entry `p` in the message table.
+static inline s8* commandAt80383EB0(Inf1* inf, s32 p) {
+    return (s8*)inf + inf->size + inf->entries[p].offset + 8;
+}
 
 
 extern "C" u8 fn_80390818(void* p);
@@ -985,15 +989,17 @@ extern "C" u8 fn_8023EFEC(s32 p);
 extern "C" s32 fn_80236100(s32 p);
 extern "C" s32 fn_802373EC(s32 p);
 extern "C" u32 fn_80383EB0(s32 p, s32 q) {
-    s32 yes, no;
-    s32 result;
     s8* cmd;
+    s32 original;
     u8 kind;
     s32 player;
-    s32 original;
+    s32 result;
+    s32 shift;
+    s32 yes, no;
     original = fn_8022EA0C(p);
     player = resolvePlayer(p);
     p = q;
+    shift = player * 2;
     for (;;) {
         Inf1* inf = &lbl_8053AD78->p8->inf;
         cmd = (s8*)inf + inf->size + inf->entries[p].offset + 8;
@@ -1122,7 +1128,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
         }
         case 42: {
             s32 yes = *(s32*)(cmd + 5), no = *(s32*)(cmd + 9);
-            if ((*(u8*)((u8*)lbl_8053AAF8 + 0x83) >> (player * 2) & 3) == 2u) p = yes;
+            if ((*(u8*)((u8*)lbl_8053AAF8 + 0x83) >> shift & 3) == 2u) p = yes;
             else p = no;
             break;
         }
