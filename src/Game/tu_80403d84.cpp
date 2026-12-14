@@ -3606,6 +3606,17 @@ static inline u32 tableText(const u32 (&row)[8], s32 index) {
 	return row[index];
 }
 
+// Scales a map pane so that its width becomes `size`.
+static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
+	f32 scale = size / w;
+	fn_80402CE0(pane, scale, scale);
+}
+
+static inline void setCursorPosition(MenuPanes* menu, f32 x, f32 y) {
+	menu->cursorX = x;
+	menu->cursorY = y;
+}
+
 static inline void drawPlayerSob(f32* pos, s32 frame, DrawRec* rec) {
 	void* resource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get(0x534f4220, sPlayerSob);
 	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, resource, frame, rec, 1.0f, 1.0f);
