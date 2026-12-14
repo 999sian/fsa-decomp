@@ -346,10 +346,6 @@ static inline s32 resolvePlayer(s32 p) {
     }
     return p;
 }
-// Command text of entry `p` in the message table.
-static inline s8* commandAt80383EB0(Inf1* inf, s32 p) {
-    return (s8*)inf + inf->size + inf->entries[p].offset + 8;
-}
 
 
 extern "C" u8 fn_80390818(void* p);
