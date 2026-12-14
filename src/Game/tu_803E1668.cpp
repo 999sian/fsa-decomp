@@ -1868,8 +1868,6 @@ extern "C" void fn_803E9034(u8* p) {
 	}
 }
 
-// Passes a frame count on unchanged (used to start a second counter from the first).
-static inline s32 MenuSame803E(s32 v) { return v; }
 static inline void MenuPlaceCursor803E(u8* p, f32 y) {
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0x1a4), y);
 }
