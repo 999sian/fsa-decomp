@@ -3601,13 +3601,8 @@ static const char sEnemyBoth2Sob[20] = "enemy_both2_sob.bin";
 static const char sEnemyGcSob[20] = "enemy_gc_sob.bin";
 static const char sPictureFormat[16] = "w0%d_0%d.bti";
 
-// One row of a per-selection text table.
-static inline u32 tableText(const u32 (&row)[8], s32 index) {
-	return row[index];
-}
-
 // Scales a map pane so that its width becomes `size`.
-static inline void fitMapPane(PaneRef* pane, f32 w, f32 size) {
+static inline void fitMapPane(PaneRef* pane, f32 size, f32 w) {
 	f32 scale = size / w;
 	fn_80402CE0(pane, scale, scale);
 }
@@ -4334,29 +4329,25 @@ extern "C" void fn_8040873C(u8* self) {
 	} else {
 		if (menu->selection < 7) {
 			fn_80402E08(menu->cells[0], (f32)sMapX[menu->selection], (f32)sMapY[menu->selection]);
-			f32 w = menu->cells[0]->w;
-			fn_80402CE0(menu->cells[0], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
+			fitMapPane(menu->cells[0], menu->cells[0]->w, sMapSizes[menu->selection]);
 			f32 factor = sMapSizes[menu->selection] / menu->cells[0]->w - lbl_805438BC;
 			{
 				f32 x = factor * (menu->cells[1]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
 				f32 y = factor * (menu->cells[1]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
 				fn_80402E08(menu->cells[1], x, y);
-				f32 w = menu->cells[0]->w;
-				fn_80402CE0(menu->cells[1], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
+				fitMapPane(menu->cells[1], menu->cells[0]->w, sMapSizes[menu->selection]);
 			}
 			{
 				f32 x = factor * (menu->cells[2]->centerX - menu->cells[0]->centerX) + (f32)sMapX[menu->selection];
 				f32 y = factor * (menu->cells[2]->centerY - menu->cells[0]->centerY) + (f32)sMapY[menu->selection];
 				fn_80402E08(menu->cells[2], x, y);
-				f32 w = menu->cells[0]->w;
-				fn_80402CE0(menu->cells[2], sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
+				fitMapPane(menu->cells[2], menu->cells[0]->w, sMapSizes[menu->selection]);
 			}
 			s32 i = 0;
 			u8* p = self;
 			for (; i < 18; i++, p += 4) {
 				fn_80402E08(*(PaneRef**)(p + 0xd4), factor * (*(PaneRef**)(p + 0xd4))->centerX, factor * (*(PaneRef**)(p + 0xd4))->centerY);
-				f32 w = menu->cells[0]->w;
-				fn_80402CE0(*(PaneRef**)(p + 0xd4), sMapSizes[menu->selection] / w, sMapSizes[menu->selection] / w);
+				fitMapPane(*(PaneRef**)(p + 0xd4), menu->cells[0]->w, sMapSizes[menu->selection]);
 			}
 		}
 		fn_80402E08(menu->cells[22], lbl_80543898, lbl_80543898);
@@ -4383,8 +4374,7 @@ extern "C" void fn_8040873C(u8* self) {
 	j = 0;
 	row = self;
 	for (; j < 2; j++, row += 8) {
-		p = row;
-		for (i = 0; i < 2; i++, p += 4) {
+		for (i = 0, p = row; i < 2; i++, p += 4) {
 			fn_80402E08(*(PaneRef**)(p + 0x228), lbl_80543898, lbl_805438C0);
 		}
 	}
@@ -4392,10 +4382,7 @@ extern "C" void fn_8040873C(u8* self) {
 	fn_80402E08(menu->footer[5], lbl_80543898, lbl_805438C0);
 	if (menu->selection <= 7) {
 		if (menu->state != 6) {
-			f32 y = (f32)sCursorPos[menu->selection * 4 + menu->subSelection][1];
-			f32 x = (f32)sCursorPos[menu->selection * 4 + menu->subSelection][0];
-			menu->cursorX = x;
-			menu->cursorY = y;
+			setCursorPosition(menu, (f32)sCursorPos[menu->selection * 4 + menu->subSelection][0], (f32)sCursorPos[menu->selection * 4 + menu->subSelection][1]);
 		}
 	} else {
 		f32 zero = lbl_80543898;
@@ -4418,10 +4405,10 @@ extern "C" void fn_8040873C(u8* self) {
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, 1.0f);
 		((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 	}
-	fn_803832BC(self + 0x564, tableText(sLevelTexts[0], menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x582, tableText(sLevelTexts[1], menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x5a0, tableText(sLevelTexts[2], menu->selection), 0, 0, 0);
-	fn_803832BC(self + 0x5be, tableText(sLevelTexts[3], menu->selection), 0, 0, 0);
+	fn_803832BC(self + 0x564, sLevelTexts0[menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x582, sLevelTexts1[menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5a0, sLevelTexts2[menu->selection], 0, 0, 0);
+	fn_803832BC(self + 0x5be, sLevelTexts3[menu->selection], 0, 0, 0);
 #undef menu
 }
 #pragma opt_common_subs reset
