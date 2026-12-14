@@ -337,6 +337,8 @@ static inline bool isShared() {
         return inModeB(g) != 0;
     }
 }
+// Tag (owner actor id) of the actor that started the message.
+static inline s32 originalTag80383EB0(s32 p) { return fn_8022EA0C(p); }
 static inline s32 resolvePlayer(s32 p) {
     if (isShared()) {
         s32 r = fn_8022F340(p);
