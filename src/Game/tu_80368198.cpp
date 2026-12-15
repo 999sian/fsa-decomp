@@ -248,7 +248,7 @@ extern "C" void fn_803683AC(void* this_) {
 }
 extern const f32 lbl_80542C78;
 extern "C" void fn_801F06F0(void* self, void* tbl, s32 idx, EffArgs* args, s32 n, f32 a, f32 b);
-extern "C" void fn_8013CB44(void* obj, Vec3f* v, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, Vec3f* v, s32 a, s32 b, s32 c);
 extern "C" void fn_80368660(void* this_) {
     char* base=(char*)lbl_80474C38;
     char* pos;
@@ -371,10 +371,10 @@ extern "C" void fn_80368660(void* this_) {
                                 *(s32*)(self + 0x264) + *tableA,
                                 &args, 7, 1.0f, 1.0f);
                     if (*(void**)(objects+0x3bc) != 0) {
-                        ((void (*)(void*,JGeometry::TVec3<f32>,s32,s32,s32))fn_8013CB44)(*(void**)(objects+0x3bc), *(JGeometry::TVec3<f32>*)(vertices+0x2a8) + JGeometry::TVec3<f32>(0.0f,0.0f,20.0f), 0, -1, 1);
+                        ((void (*)(void*,JGeometry::TVec3<f32>,s32,s32,s32))UpdateEmitterPosition)(*(void**)(objects+0x3bc), *(JGeometry::TVec3<f32>*)(vertices+0x2a8) + JGeometry::TVec3<f32>(0.0f,0.0f,20.0f), 0, -1, 1);
                     }
                     if (*(void**)(objects+0x3d4) != 0) {
-                        ((void (*)(void*,JGeometry::TVec3<f32>,s32,s32,s32))fn_8013CB44)(*(void**)(objects+0x3d4), *(JGeometry::TVec3<f32>*)(vertices+0x2a8) + JGeometry::TVec3<f32>(0.0f,0.0f,20.0f), 0, -1, 1);
+                        ((void (*)(void*,JGeometry::TVec3<f32>,s32,s32,s32))UpdateEmitterPosition)(*(void**)(objects+0x3d4), *(JGeometry::TVec3<f32>*)(vertices+0x2a8) + JGeometry::TVec3<f32>(0.0f,0.0f,20.0f), 0, -1, 1);
                     }
                 }
             } else if(st<0x21) {
@@ -797,8 +797,8 @@ void Unk8036C300::state1() {
             for (s32 i = 0; i < 6; i++, objects += 4, vertices += 0xc, timing++) {
                 if (*(s32*)(self + 0x258) == *timing) *(s32*)(objects + 0x2f8) = 3;
                 if (*(s32*)(objects + 0x2f8) == 3) *(f32*)(vertices + 0x2b0) += lbl_80542CB0;
-                if (*(void**)(objects + 0x3bc) != 0) fn_8013CB44(*(void**)(objects + 0x3bc), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
-                if (*(void**)(objects + 0x3d4) != 0) fn_8013CB44(*(void**)(objects + 0x3d4), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
+                if (*(void**)(objects + 0x3bc) != 0) UpdateEmitterPosition(*(void**)(objects + 0x3bc), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
+                if (*(void**)(objects + 0x3d4) != 0) UpdateEmitterPosition(*(void**)(objects + 0x3d4), (Vec3f*)(vertices + 0x2a8), 0, -1, 1);
                 if (*(s32*)(objects + 0x2f8) != 4 && *(f32*)(vertices + 0x2b0) >= lbl_80542C68) {
                     *(s32*)(objects + 0x2f8) = 4;
                     if (*(void**)(objects + 0x3bc) != 0) {

@@ -311,7 +311,7 @@ extern "C" void fn_80355610(char* this_) {
 extern "C" void* fn_80239914(f32* out, s32 room, s32 handle);
 extern "C" void* fn_8020D58C();
 extern "C" void fn_8020D8C0(void* a, void* box, s32 room, s32 handle);
-extern "C" void fn_8013CB44(void* emitter, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" u8 fn_8022C004(s32);
@@ -386,7 +386,7 @@ extern "C" void fn_803558A4(void* this_) {
                 p[0x2cc]=1;
             } else {
                 u8* emitter=*(u8**)(p+0x2e0);
-                if(emitter) fn_8013CB44(emitter,p+0xc,0,-2,1);
+                if(emitter) UpdateEmitterPosition(emitter,p+0xc,0,-2,1);
             }
         }
         if(!(((JGeometry::TVec3f*)(p+0x2d4))->isZero()!=0) || *(s32*)(p+0x2c8)!=0) break;

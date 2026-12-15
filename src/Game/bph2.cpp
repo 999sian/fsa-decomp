@@ -288,7 +288,7 @@ extern "C" s32 fn_801542AC(u32 name, s32 room, void* list, s32 max);
 extern "C" s32 fn_80154310(u32 name, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* fn_8015445C(s32 id);
 extern "C" void* fn_801826A4(s32 room);
-extern "C" void fn_8013CB44(void* p, f32* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* p, f32* pos, s32 a, s32 b, s32 c);
 extern "C" void* SpawnParticleEffect(s32 room, f32* pos, f32 scale, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_8018A660(void);
 extern "C" u8 fn_8018A5B0(void* p);
@@ -478,7 +478,7 @@ extern "C" void fn_8018AFFC(char* this_) {
             sp44.x -= lbl_8053E0DC;
             sp44.x += lbl_8053E0F0 * fn_801544FC((s32)(lbl_8053E0F4 * *(f32*)(this_ + 0x28c)));
             sp44.y += lbl_8053E124;
-            fn_8013CB44(*(void**)(this_ + 0x330), &sp44.x, 1, 2, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x330), &sp44.x, 1, 2, 1);
         }
         state = *(s32*)(this_ + 0x230);
         if (state != 0x14 && state != 0x15 && state != 0x13 && state != 0x16 &&

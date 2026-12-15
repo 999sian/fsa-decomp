@@ -32,7 +32,7 @@ extern "C" u8 fn_8023F264(s32 i);
 extern "C" u8 fn_8022F514(s32 a);
 extern "C" u8 fn_80235274(s32 a);
 extern "C" u8 fn_80238548(s32, s32, void*, s32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" s32 fn_8023DE58(s32 x);
 extern "C" void* fn_8023E724(s32 i);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* b, void* c, s32 d);
@@ -488,7 +488,7 @@ extern "C" void fn_80295EE8(char* this_) {
                     f32 y = 50.0f * j - 25.0f;
                     pos.x += x * *(f32*)(self + 0x54);
                     pos.y += y * *(f32*)(self + 0x54);
-                    fn_8013CB44(emitter, &pos, 0, -1, 1);
+                    UpdateEmitterPosition(emitter, &pos, 0, -1, 1);
                 }
             }
         }
@@ -1140,7 +1140,7 @@ extern "C" void fn_80296A84(u8* this_) {
                         }
                         *(s32*)(self + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                     } else {
-                        fn_8013CB44(*(void**)(self + 0x310), self + 0xc, 0, 0, 1);
+                        UpdateEmitterPosition(*(void**)(self + 0x310), self + 0xc, 0, 0, 1);
                     }
                 } else {
                     u16 idsA[4] = { 0x321, 0x322, 0x323, 0x324 };
@@ -1156,7 +1156,7 @@ extern "C" void fn_80296A84(u8* this_) {
                             }
                             *(s32*)(q + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                         } else {
-                            fn_8013CB44(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
+                            UpdateEmitterPosition(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
                         }
                     }
                 }

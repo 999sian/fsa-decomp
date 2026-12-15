@@ -62,7 +62,7 @@ extern char* lbl_8053AAF8;
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
-extern "C" void fn_8013CB44(void* handle, f32* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* handle, f32* pos, s32 a, s32 b, s32 c);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 player, f32* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8023077C();
 extern "C" u8 fn_80230534(s32 a);
@@ -90,7 +90,7 @@ static inline void sdsmSpawn(SdsmActor* p, s32 a, s32 b, s32 c, s32 d) {
 // SDSM update (vtable slot 3)
 extern "C" void fn_802ECAD8(SdsmActor* p) {
     sdsmSetPos(p);
-    fn_8013CB44(p->mEmitter, p->mEffectPos, 1, 1, 1);
+    UpdateEmitterPosition(p->mEmitter, p->mEffectPos, 1, 1, 1);
     if (p->mEndCountdown != 0) {
         p->mEndCountdown = p->mEndCountdown - 1;
         if (p->mEndCountdown == 0) {

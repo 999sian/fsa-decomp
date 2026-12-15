@@ -200,7 +200,7 @@ static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
@@ -860,7 +860,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         ((JGeometry::TVec3f*)&this_->mPos)->add(*(JGeometry::TVec3f*)&this_->mVel);
         fn_801F2B7C(this_, this_->mHitType, -1, 9);
         if (this_->mEmitter != 0) {
-            fn_8013CB44(this_->mEmitter, &this_->mHome, 1, 1, 1);
+            UpdateEmitterPosition(this_->mEmitter, &this_->mHome, 1, 1, 1);
             JPAGetXYZRotateMtx__FsssPA4_f(0, this_->mAngle, -0x8000, this_->mEmitter + 0x68);
         }
         fn_801F0E34(this_, 0x30011, 0);

@@ -166,7 +166,7 @@ void fn_802D8050(void* mgr, s32 a, s32 b, s32 c);
 void detach__5ActorFv(void* this_);
 f32 fn_80210AF8(s32 dir);
 f32 fn_80210B34(s32 dir);
-void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
+void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 void fn_801D0ED0(void* this_);
 void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 void fn_801F0E34(void* this_, s32 p1, s32 p2);
@@ -249,7 +249,7 @@ void fn_80210014(void* this_) {
         f32 y = p->mScale.y * fn_80210AF8(p->mDirection) + p->mPosY;
         f32 x = p->mScale.x * fn_80210B34(p->mDirection) + p->mPosX;
         JGeometry::TVec3<f32> pos(x, y, 0.0f);
-        fn_8013CB44(p->mEmitterHandle, &pos, 0, 2, 1);
+        UpdateEmitterPosition(p->mEmitterHandle, &pos, 0, 2, 1);
         fn_801F0E34(this_, 0x50026, 0);
     }
 }

@@ -220,7 +220,7 @@ extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* GetActorPool();
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
-extern "C" void fn_8013CB44(void*,void*,s32,s32,s32);
+extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
 extern "C" u8 fn_801F2B7C(void*,u32,u32,s32);
 extern "C" u8 fn_801F2A10(void*,u32,s32,s32,s32);
@@ -261,11 +261,11 @@ extern "C" void fn_80165730(char* p) {
      pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
      const JGeometry::TVec2<f32>* offsets=table->offsets;
      pos.x+=offsets[(*(s32*)(p+0x98))].x; pos.y+=offsets[(*(s32*)(p+0x98))].y;
-     fn_8013CB44((*(void**)(p+0x278)),&pos,0,2,1);
+     UpdateEmitterPosition((*(void**)(p+0x278)),&pos,0,2,1);
      s32 dir=(*(s32*)(p+0x98)); s32 rot=0; if(dir==2) rot=lbl_804662FC[dir];
      s16 zrot=lbl_804662FC[dir]; JPAGetXYZRotateMtx__FsssPA4_f(-1,rot,zrot,(char*)(*(void**)(p+0x278))+0x68);
    }
-   fn_8013CB44((*(void**)(p+0x27c)),p+0xc,0,1,1);
+   UpdateEmitterPosition((*(void**)(p+0x27c)),p+0xc,0,1,1);
    (*(f32*)(p+0x60))=lbl_8053D7CC; (*(f32*)(p+0x64))=lbl_8053D7CC; (*(f32*)(p+0x68))=lbl_8053D7D0; (*(f32*)(p+0x6c))=lbl_8053D7D0;
    (*(f32*)(p+0x70))=lbl_8053D7CC; (*(f32*)(p+0x74))=lbl_8053D7CC; (*(f32*)(p+0x78))=lbl_8053D7D0; (*(f32*)(p+0x7c))=lbl_8053D7D0;
    fn_801F2B7C(p,(*(s32*)(p+0x114)),(*(s32*)(p+0x90)),7);
@@ -290,7 +290,7 @@ extern "C" void fn_80165730(char* p) {
        if(!(*(void**)(p+0x27c))) {
          s32 effect=0; switch((*(s32*)(p+0x98))){case 0:effect=0x283;break;case 1:effect=0x282;break;case 2:effect=0x281;break;case 3:effect=0x284;break;}
          (*(void**)(p+0x27c))=SpawnParticleEffect((*(s32*)(p+0x4)),p+0xc,effect,lbl_8053D7C0,0,1,0,0,1);
-       } else fn_8013CB44((*(void**)(p+0x27c)),p+0xc,0,1,1);
+       } else UpdateEmitterPosition((*(void**)(p+0x27c)),p+0xc,0,1,1);
        index=fn_801F6874((*(s32*)(p+0x98)));
        index+=0x2000;
        for(s32 i=0;i<2;i++,index-=0x4000) {

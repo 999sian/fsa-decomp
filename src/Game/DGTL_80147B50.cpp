@@ -195,7 +195,7 @@ extern "C" void fn_80147B50(void* this_) {
 extern "C" s32 fn_80149AEC(char* p);
 extern "C" s32 fn_80149FDC(char* this_);
 extern "C" void fn_8014A2CC(char* p, s32 mode);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D7440(void* p, s32 x);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_80237948(s32 a, void* b);
@@ -364,7 +364,7 @@ extern "C" void fn_8014821C(char* this_) {
             *(s32*)(this_ + 0x240) = 300;
             *(s32*)(this_ + 0x250) = 300;
             for (i = 0; i < 2; i++) {
-                fn_8013CB44(((DgtlObj*)this_)->eff[i], this_ + 0x314, 0, 0, 1);
+                UpdateEmitterPosition(((DgtlObj*)this_)->eff[i], this_ + 0x314, 0, 0, 1);
             }
             *(u16*)(this_ + 0x284) += 0x1000;
             *(s32*)(this_ + 0x98) = dgtlIndexFromAngle(*(u16*)(this_ + 0x284));
@@ -905,7 +905,7 @@ extern "C" s32 fn_80149FDC(char* this_) {
 
 extern "C" s32 lbl_8049F640[];
 extern "C" const f32 lbl_8053D118;
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 #pragma opt_propagation off
 extern "C" void fn_8014A2CC(char* p, s32 mode) {
     char* pos;
@@ -958,7 +958,7 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
                 *(void**)(eff+0x798) = SpawnParticleEffect(*(s32*)(p+4), p+0x2c0+(i+1)*12, 0x11c, 0,0,0,0,1, lbl_8053D0B4-lbl_8053D0BC*(f32)i);
             } else {
                 *((u8*)emitter+0xbb) = (u8)*(f32*)(p+0x294);
-                fn_8013CB44(*(void**)(eff+0x798), p+0x2c0+(i+1)*12,0,0,1);
+                UpdateEmitterPosition(*(void**)(eff+0x798), p+0x2c0+(i+1)*12,0,0,1);
             }
         }
     }
@@ -971,7 +971,7 @@ extern "C" void fn_8014A2CC(char* p, s32 mode) {
     *(f32*)(p+0x31c) = *(f32*)(src+0x3e0);
     obj->angles[6] = obj->historyAngles[index];
     eff = p;
-    for (s32 j=0;j<2;j++,eff+=4) fn_8013CB44(*(void**)(eff+0x7c0),p+0x314,0,0,1);
+    for (s32 j=0;j<2;j++,eff+=4) UpdateEmitterPosition(*(void**)(eff+0x7c0),p+0x314,0,0,1);
     if (mode != 0) {
         s32 zindex = *tail;
         zindex *= lbl_8053D118;

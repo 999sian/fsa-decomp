@@ -322,7 +322,7 @@ extern "C" void fn_8021DA20(char* p) {
 }
 
 extern "C" void fn_801CE0A4(void* this_);
-extern "C" void fn_8013CB44(void* obj, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* pos, s32 a, s32 b, s32 c);
 extern const f32 lbl_8053FD80;
 extern const f32 lbl_8053FD84;
 extern const f32 lbl_8053FD5C;
@@ -360,7 +360,7 @@ extern "C" void fn_8021DB24(char* p) {
     default:
         break;
     }
-    fn_8013CB44(*(void**)(p + 0x2d0), p + 0xc, 0, -1, flag);
+    UpdateEmitterPosition(*(void**)(p + 0x2d0), p + 0xc, 0, -1, flag);
     flag = 0;
     switch (*(s32*)(p + 0x248)) {
     case 9:
@@ -369,7 +369,7 @@ extern "C" void fn_8021DB24(char* p) {
     default:
         break;
     }
-    fn_8013CB44(*(void**)(p + 0x2d4), p + 0xc, 0, -1, flag);
+    UpdateEmitterPosition(*(void**)(p + 0x2d4), p + 0xc, 0, -1, flag);
     if (*(void**)(p + 0x2d0) != 0) {
         *(char*)(*(char**)(p + 0x2d0) + 0xbb) = (char)(s32)*(f32*)(p + 0x2b8);
     }

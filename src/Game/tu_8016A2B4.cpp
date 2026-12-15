@@ -68,7 +68,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,
 extern "C" void fn_8016A7DC(void*, void*, const Vec*, s32, u8, u8, f32, f32);
 extern "C" void fn_8016ADE0(void*);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6A9C();
 extern "C" u8 fn_802DCD0C();
 extern "C" u8 fn_80239D38();
@@ -1477,7 +1477,7 @@ extern "C" void fn_8016DE30(u8* self) {
             p2.y = py;
             p2.z = lbl_8053D944;
             if (*(void**)(self + 0x138) != 0) {
-                fn_8013CB44(*(void**)(self + 0x138), &p2, -1, 0, 1);
+                UpdateEmitterPosition(*(void**)(self + 0x138), &p2, -1, 0, 1);
             } else {
                 *(void**)(self + 0x138) = SpawnParticleEffect(0, &p2, 0x2A8, -1, 0, 0, 0, 1, lbl_8053D93C);
             }
@@ -1498,7 +1498,7 @@ extern "C" void fn_8016DE30(u8* self) {
             pos.x = pos.x + lbl_8053D940 * (lbl_8053D9FC * (f32)*(s32*)(obj + 0x2380));
             pos.y = pos.y + lbl_8053D940 * (lbl_8053D9FC * (f32)*(s32*)(obj + 0x2384));
             if (*(void**)(self + 0x13C) != 0) {
-                fn_8013CB44(*(void**)(self + 0x13C), &pos, -1, 0, 1);
+                UpdateEmitterPosition(*(void**)(self + 0x13C), &pos, -1, 0, 1);
             } else {
                 *(void**)(self + 0x13C) = SpawnParticleEffect(0, &pos, 0x385, -1, 0, 0, 0, 1, lbl_8053D93C);
             }

@@ -301,7 +301,7 @@ extern "C" void fn_801AAF44(char* p) {
 #pragma fp_contract reset
 extern "C" u8 fn_802379E4(s32, void*);
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_801EF510(void*);
@@ -369,8 +369,8 @@ extern "C" void fn_801AB6A8(char* p) {
         }
     } else {
         fn_801F2B7C(p,*(s32*)(p+0x114),-1,8);
-        fn_8013CB44(*(void**)(p+0x27c),p+0xc,0,-1,1);
-        fn_8013CB44(*(void**)(p+0x280),p+0xc,0,1,1);
+        UpdateEmitterPosition(*(void**)(p+0x27c),p+0xc,0,-1,1);
+        UpdateEmitterPosition(*(void**)(p+0x280),p+0xc,0,1,1);
         if(*(s32*)(p+0x23c)==1) {
             for(int n=0;n<2;++n) {
                 if(((Handles_gnma*)p)->h[n]) {

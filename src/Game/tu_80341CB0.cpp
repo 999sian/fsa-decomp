@@ -223,7 +223,7 @@ extern "C" void fn_801F2B7C(Actor* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F2B20(Actor* a, s32 b);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, s32 h);
-extern "C" void fn_8013CB44(void* emitter, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* emitter, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_8030C210(void* cam, void* pos);
 extern "C" void* lbl_8053AED0;
 extern "C" u8* lbl_8053AF80;
@@ -403,10 +403,10 @@ extern "C" void fn_80342850(Actor* a) {
                                   *(f32*)(p + 0x10) - (lbl_80542334 + lbl_8054231C * *(s32*)(p + 0x234) / lbl_80542338),
                                   *(f32*)(p + 0x14));
             if (*(void**)(p + 0x264) != NULL) {
-                fn_8013CB44(*(void**)(p + 0x264), &v, 1, 1, 1);
+                UpdateEmitterPosition(*(void**)(p + 0x264), &v, 1, 1, 1);
             }
             if (*(void**)(p + 0x268) != NULL) {
-                fn_8013CB44(*(void**)(p + 0x268), &v, 1, 1, 1);
+                UpdateEmitterPosition(*(void**)(p + 0x268), &v, 1, 1, 1);
             }
         }
         break;

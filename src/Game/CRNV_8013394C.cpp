@@ -32,7 +32,7 @@ extern "C" void* fn_8013394C(u8* this_, s16 freeFlag) {
     return self;
 }
 #pragma opt_strength_reduction on
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801339EC(u8* this_) {
     static JUtility::TColor tbl[6] = {
         JUtility::TColor(0x2d, 0x78, 0xff, 0xff),
@@ -46,7 +46,7 @@ extern "C" void fn_801339EC(u8* this_) {
     s32 i = 0;
     do {
         if (*(void**)(p + 0x278) != NULL) {
-            fn_8013CB44(*(void**)(p + 0x278), this_ + 0xc, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x278), this_ + 0xc, 0, 0, 1);
             ((JUtility::TColor*)(*(u8**)(p + 0x278) + 0xbc))->setRGB(tbl[*(s32*)(this_ + 0x234)]);
         }
         i++;

@@ -39,7 +39,7 @@ extern "C" void* fn_8023E724(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_80230498(s32 i, void* v, u16 a, u8 b, s32 c, s32 d, s32 e);
 extern "C" void* fn_8016A3AC(void);
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CD950(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8022FE80(s32 a, u32 b, void* c, s32 d, s32 e);
@@ -830,7 +830,7 @@ extern "C" void fn_80114C98(char* self) {
         for (r27 = 0; r27 < 2; r27++) {
             o = *(char**)(q + 0x2e8);
             if (o != 0) {
-                fn_8013CB44(o, self + 0xc, 0, 0, 1);
+                UpdateEmitterPosition(o, self + 0xc, 0, 0, 1);
                 o = *(char**)(q + 0x2e8);
                 o[0xbc] = 0x2d;
                 o[0xbd] = 0x78;
@@ -878,7 +878,7 @@ extern "C" void* fn_8023E724(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_80230498(s32 i, void* v, u16 a, u8 b, s32 c, s32 d, s32 e);
 extern "C" void* fn_8016A3AC(void);
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CD950(void* p, f32 a, f32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8022FE80(s32 a, u32 b, void* c, s32 d, s32 e);

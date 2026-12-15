@@ -28,7 +28,7 @@ extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" f32* fn_8023E724(s32 player);
 extern "C" void fn_80238548(s32 player, u32 a, f32* vec, s32 mode);
 extern "C" void fn_801D1C18(void*);
-extern "C" void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 
 #pragma opt_propagation reset
 extern "C" void fn_801D7BA0(u8* this_) {
@@ -77,8 +77,8 @@ extern "C" void fn_801D7BA0(u8* this_) {
     }
     ((JGeometry::TVec3<f32>*)(this_ + 0xc))->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
 end:
-    fn_8013CB44(*(void**)(this_ + 0x2a8), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
-    fn_8013CB44(*(void**)(this_ + 0x2ac), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
+    UpdateEmitterPosition(*(void**)(this_ + 0x2a8), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
+    UpdateEmitterPosition(*(void**)(this_ + 0x2ac), (JGeometry::TVec3<f32>*)(this_ + 0xc), 1, 2, 1);
 }
 struct BGBL_Part {
     u8 pad0[0x98];

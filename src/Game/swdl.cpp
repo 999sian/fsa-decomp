@@ -46,7 +46,7 @@ extern "C" u8 fn_802DE7CC();
 extern "C" u8 fn_80230534(s32);
 extern "C" u8 fn_80388EEC(s32);
 extern "C" void fn_8038BD08(s32, s32, s32, void*, s32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_801EE434(void*);
 extern "C" void fn_80230FD0(s32,s32);
 extern "C" s32 fn_80237810(s32);
@@ -211,7 +211,7 @@ extern "C" void fn_802F0330(u8* p) {
                         JGeometry::TVec3<f32> ring=*fn_8023E724(i);
                         ring.x=lbl_8054143C*JMACosShort(*(s16*)(p+0x260))+ring.x;
                         ring.y=lbl_8054143C*JMASinShort(*(s16*)(p+0x260))+ring.y;
-                        fn_8013CB44(*(void**)(q+0x234),&ring,1,3,1);
+                        UpdateEmitterPosition(*(void**)(q+0x234),&ring,1,3,1);
                     }
                     fn_80230498(i, &point, Swdl_frames[*(s32*)(p+0x24c)]+0xdb, 255, 2, -128, 1);
                 } else {

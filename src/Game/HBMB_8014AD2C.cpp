@@ -70,7 +70,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801EE434(void* p);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" void fn_8013CB44(void* a, void* b, s8 c, s32 d, s32 e);
+extern "C" void UpdateEmitterPosition(void* a, void* b, s8 c, s32 d, s32 e);
 extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
     int roomLater = room;
     s32 kind = ((u16 (*)(f32*, s32))fn_8022461C)(pos, roomLater);
@@ -403,8 +403,8 @@ extern "C" void fn_8014B49C(u8* this_) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
             colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
         }
-        fn_8013CB44(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
-        fn_8013CB44(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
         if (*(u32*)(this_ + 0x294) != 0) {
             fn_801F0E34(this_, 0x3003e, 0);
         }
@@ -498,8 +498,8 @@ extern "C" void fn_8014B49C(u8* this_) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
             colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
         }
-        fn_8013CB44(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
-        fn_8013CB44(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
         if (*(u32*)(this_ + 0x294) != 0) {
             fn_801F0E34(this_, 0x3003e, 0);
         }
@@ -570,8 +570,8 @@ extern "C" void fn_8014B49C(u8* this_) {
             colB = (s8)fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
             colA = fn_8023CA88(*(s32*)(this_ + 0xc8));
         }
-        fn_8013CB44(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
-        fn_8013CB44(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, colA, colB, 0);
+        UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, colA, colB, 0);
         if (*(u32*)(this_ + 0x294) != 0) {
             fn_801F0E34(this_, 0x3003e, 0);
         }
@@ -1296,8 +1296,8 @@ extern "C" void fn_8014DA20(u8* this_) {
     if (idx >= 0) {
         void* p = ActorPool_GetByHandle(GetActorPool(), idx);
         if (p != 0 && *(u32*)((u8*)p + 0x1a0) == 0x41525257) {
-            fn_8013CB44(*(void**)(this_ + 0x294), this_ + 0xc, 0, 0, 0);
-            fn_8013CB44(*(void**)(this_ + 0x298), this_ + 0xc, 0, 0, 0);
+            UpdateEmitterPosition(*(void**)(this_ + 0x294), this_ + 0xc, 0, 0, 0);
+            UpdateEmitterPosition(*(void**)(this_ + 0x298), this_ + 0xc, 0, 0, 0);
         }
     }
 }

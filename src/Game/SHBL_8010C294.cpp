@@ -273,7 +273,7 @@ extern f32 lbl_8053C498,lbl_8053C49C,lbl_8053C4AC,lbl_8053C4B0,lbl_8053C4B4,lbl_
 extern f32 lbl_8053C4C0,lbl_8053C4C8,lbl_8053C4CC,lbl_8053C4D0,lbl_8053C4E8,lbl_8053C4EC;
 extern "C" s32 fn_801CD930(s16*,s16,s16);
 extern "C" s32 fn_801CD950(f32*,f32,f32);
-extern "C" void fn_8013CB44(void*,void*,s32,s32,s32);
+extern "C" void UpdateEmitterPosition(void*,void*,s32,s32,s32);
 extern "C" u8 fn_801F2B7C(void*,s32,s32,s32);
 extern "C" u8 fn_801F2618(void*,void*,s32);
 extern "C" u8 fn_801F2B20(void*,s32);
@@ -291,7 +291,7 @@ static inline void SHBL_updateTrail(u8* p) {
             P(p,0x374)=(u8*)SpawnParticleEffect(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
         JGeometry::TVec3<f32> pos(V(p,0xc));
         pos.y=lbl_8053C498*F(p,0x260)+F(p,0x10);
-        fn_8013CB44(P(p,0x374),&pos,0,0,1);
+        UpdateEmitterPosition(P(p,0x374),&pos,0,0,1);
         B(P(p,0x374),0xbb)=0x80;
         if(F(p,0x264)<0.2f) U(P(p,0x374),0xf4)|=1;
         else U(P(p,0x374),0xf4)&=~1;
@@ -446,7 +446,7 @@ extern "C" void fn_8010CA44(u8* p) {
             P(p,0x374)=(u8*)SpawnParticleEffect(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
         JGeometry::TVec3<f32> pos(V(p,0xc));
         pos.y=lbl_8053C498*F(p,0x260)+F(p,0x10);
-        fn_8013CB44(P(p,0x374),&pos,0,0,1);
+        UpdateEmitterPosition(P(p,0x374),&pos,0,0,1);
         B(P(p,0x374),0xbb)=0x80;
         if(F(p,0x264)<0.2f) U(P(p,0x374),0xf4)|=1;
         else U(P(p,0x374),0xf4)&=~1;

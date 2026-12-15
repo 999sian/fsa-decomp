@@ -8,7 +8,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void* fn_801D0F40(void* this_);
 extern void* lbl_804A4038[];
 
-extern "C" void fn_8013CB44(void* h, void* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" int fn_801CB7CC(void* arg);
 extern "C" void fn_80158B5C(void* obj, u32 id, void* pos, GXColor color, f32 f);
 extern u8* lbl_8053AB10;
@@ -64,7 +64,7 @@ extern "C" void fn_801BD8C0(EZOB* this_, const JGeometry::TVec3<f32>& pos, void*
     this_->mPos.z = pos.z;
     s16 rot = fn_801CB7CC(arg);
     for (s32 i = 0; i < 2; i++) {
-        fn_8013CB44(this_->mEmitters[i], (void*)&pos, 0, 0, 1);
+        UpdateEmitterPosition(this_->mEmitters[i], (void*)&pos, 0, 0, 1);
         if (i == 0) {
             JPAGetXYZRotateMtx(0, rot, 0, this_->mEmitters[i]->mGlobalRot);
         }

@@ -90,7 +90,7 @@ extern "C" void fn_80336294(void) {
 }
 
 extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_8013CB44(JPABaseEmitter* e, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(JPABaseEmitter* e, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" u8 fn_80230224(s32 i, s32 b);
 extern "C" void fn_80336298(Actor* self) {
@@ -201,13 +201,13 @@ extern "C" void fn_80336298(Actor* self) {
                 pos = tmp;
                 fn_80230498(k, &pos, *(s32*)(p + 0x258) + 0x31a, 0xff, -0x80, -0x80, 1);
                 if (*(JPABaseEmitter**)(p + 0x2a0 + k * 4) != 0) {
-                    fn_8013CB44(*(JPABaseEmitter**)(p + 0x2a0 + k * 4), &pos, 0, -1, 1);
+                    UpdateEmitterPosition(*(JPABaseEmitter**)(p + 0x2a0 + k * 4), &pos, 0, -1, 1);
                 }
                 if (*(JPABaseEmitter**)(p + 0x2b0 + k * 4) != 0) {
                     JGeometry::TVec3<f32> pos2(
                         *(f32*)(p + 0x294) + *(f32*)(p + 0x27c) * ((f32)j - ((f32)*(s32*)(p + 0x278) - 1.0f) / 2.0f),
                         *(f32*)(p + 0x298), *(f32*)(p + 0x29c));
-                    fn_8013CB44(*(JPABaseEmitter**)(p + 0x2b0 + k * 4), &pos2, 0, -1, 1);
+                    UpdateEmitterPosition(*(JPABaseEmitter**)(p + 0x2b0 + k * 4), &pos2, 0, -1, 1);
                 }
                 if (p[0x280] == 0) {
                     JGeometry::TVec3<f32> pos3(

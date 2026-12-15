@@ -281,7 +281,7 @@ extern "C" void fn_801976E8(u8* this_) {
     }
 }
 
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" s32 fn_801F0E34(void*, u32, u32);
 extern "C" const u16 lbl_804A2880[];
 extern "C" const u16 lbl_804A28D8[][3];
@@ -303,7 +303,7 @@ extern "C" void fn_801979C4(u8* p) {
     f32 x;
     s32 id;
     for (s32 i = 0; i < 13; i++) {
-        fn_8013CB44(*(void**)(p + 0x304 + i * 4), p + 0xc, 0, 4, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x304 + i * 4), p + 0xc, 0, 4, 1);
     }
     *(s32*)(p + 0x254) += 1;
     if (*(s32*)(p + 0x254) > 5) *(s32*)(p + 0x254) = 0;
@@ -544,7 +544,7 @@ extern "C" void fn_80197EB0(u8* p)
         }
         *(u8*)(p + 0x11c) = 0;
     } else {
-        for (s32 i=0; i<13; ++i) fn_8013CB44(*(void**)(p + 0x304 + i*4), p + 0xc, 1, 5, 1);
+        for (s32 i=0; i<13; ++i) UpdateEmitterPosition(*(void**)(p + 0x304 + i*4), p + 0xc, 1, 5, 1);
     }
 }
 
@@ -1004,7 +1004,7 @@ extern "C" void fn_80198828(u8* this_) {
             }
         }
         for (i = 3; i < 13; i++) {
-            fn_8013CB44(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
         }
         break;
     case 0x13:
@@ -1122,7 +1122,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         for (i = 3; i < 13; i++) {
-            fn_8013CB44(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
         }
         if (*(f32*)(this_ + 0x14) < lbl_8053E370) {
             *(s32*)(this_ + 0x248) = 0xff;
@@ -1138,7 +1138,7 @@ extern "C" void fn_80198828(u8* this_) {
         fn_8017EC70(&v, lbl_8053E370);
         fn_8017EB1C(lbl_8053E3F0);
         for (i = 3; i < 13; i++) {
-            fn_8013CB44(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x304 + i * 4), this_ + 0xc, 0, 0, 1);
         }
         *(s32*)(this_ + 0x248) = *(s32*)(this_ + 0x248) - 4;
         if (*(s32*)(this_ + 0x248) <= 0) {
@@ -2248,7 +2248,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_8013CB44(void* obj, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* pos, s32 a, s32 b, s32 c);
 extern "C" s32 lbl_8053A100;
 extern "C" const f32 lbl_8053E370;
 extern "C" const f32 lbl_8053E388;
@@ -2298,7 +2298,7 @@ extern "C" void fn_8019C5B8(u8* this_) {
                             s32 j;
                             u8* q;
                             for (j = 0, q = this_; j < 13; j++, q += 4) {
-                                fn_8013CB44(*(void**)(q + 0x304), this_ + 0xc, 1, 5, 1);
+                                UpdateEmitterPosition(*(void**)(q + 0x304), this_ + 0xc, 1, 5, 1);
                             }
                         }
                     }

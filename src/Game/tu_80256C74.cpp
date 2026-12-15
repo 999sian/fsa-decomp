@@ -110,7 +110,7 @@ u8 fn_80247594(void*, s32);
 void fn_8030EA00(void);
 void fn_8043D67C(void*, s32, s32, s32);
 void fn_802BAA0C(void*, void*);
-void fn_8013CB44(void*, void*, s32, s32, s32);
+void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 }
 void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
 extern const f32 lbl_805400DC;
@@ -1315,7 +1315,7 @@ extern "C" void fn_80259830(u8* p0) {
         if (PTR(p, 0x12c4) != 0) {
             JPAGetXYZRotateMtx(0, (s16)tables->rotations2B0[S32(p,0x3dc)], -0x8000,
                                (f32(*)[4])(PTR(p, 0x12c4) + 0x68));
-            fn_8013CB44(PTR(p, 0x12c4), &pos, 0, 2, 1);
+            UpdateEmitterPosition(PTR(p, 0x12c4), &pos, 0, 2, 1);
         }
         if (PTR(p, 0x12c8) == 0) {
             PTR(p, 0x12c8) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x54a, -1, 0, 0, 0, 1, lbl_805400D4);
@@ -1323,7 +1323,7 @@ extern "C" void fn_80259830(u8* p0) {
         if (PTR(p, 0x12c8) != 0) {
             JPAGetXYZRotateMtx(0, 0, (s16)tables->rotations2C0[S32(p,0x3dc)],
                                (f32(*)[4])(PTR(p, 0x12c8) + 0x68));
-            fn_8013CB44(PTR(p, 0x12c8), &pos, -1, 0, 1);
+            UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
         }
         fn_8024F0E8(p, 0x30011);
         } else {
@@ -1537,14 +1537,14 @@ extern "C" void fn_8025A15C(u8* p) {
             }
             if (PTR(p, 0x12c4)) {
                 ((JPABaseEmitter*)PTR(p, 0x12c4))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)fireRotationA[S32(p, 0x3dc)], (s16)-0x8000));
-                fn_8013CB44(PTR(p, 0x12c4), &pos, 0, 2, 1);
+                UpdateEmitterPosition(PTR(p, 0x12c4), &pos, 0, 2, 1);
             }
             if (PTR(p, 0x12c8) == 0) {
                 PTR(p, 0x12c8) = SpawnParticleEffect(S32(p, 0x3b4), &pos, 0x54a, -1, 0, 0, 0, 1, lbl_805400D4);
             }
             if (PTR(p, 0x12c8)) {
                 ((JPABaseEmitter*)PTR(p, 0x12c8))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)0, (s16)fireRotationB[S32(p, 0x3dc)]));
-                fn_8013CB44(PTR(p, 0x12c8), &pos, -1, 0, 1);
+                UpdateEmitterPosition(PTR(p, 0x12c8), &pos, -1, 0, 1);
             }
             fn_8024F0E8(p, 0x30011);
         } else {
@@ -2760,10 +2760,10 @@ s32 room0=S32(p,0x3b4);
 if(((Tu80256RoomState*)fn_802D6A9C())->flags[room0]){
 fn_8024B298(p,2,&check);check.y+=lbl_805400C8;tile=fn_8022461C(&check,S32(p,0x3b4));
 }else{tile=fn_8022461C(p+8,S32(p,0x3b4));}
-if(tile==0x39){if(PTR(p,0x1368)==0){PTR(p,0x1368)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x3d4,0,-1,(s32)(p+0x13a8),0,1,lbl_805400D4);}else{fn_8013CB44(PTR(p,0x1368),p+8,0,-1,1);}{u8* effect=PTR(p,0x1360);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1360)=0;}}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}
-}else if(tile==2||tile==3){if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{fn_8013CB44(PTR(p,0x1360),p+8,0,-1,1);}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}{u8* effect=PTR(p,0x1368);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1368)=0;}}
-}else{if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{fn_8013CB44(PTR(p,0x1360),p+8,0,-1,1);}
-if(fn_8026FC20(p)==2){{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}}else{if(PTR(p,0x1364)==0){PTR(p,0x1364)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x115,0,-1,0,0,1,lbl_805400D4);}else{fn_8013CB44(PTR(p,0x1364),p+8,0,-1,1);}}
+if(tile==0x39){if(PTR(p,0x1368)==0){PTR(p,0x1368)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x3d4,0,-1,(s32)(p+0x13a8),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1368),p+8,0,-1,1);}{u8* effect=PTR(p,0x1360);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1360)=0;}}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}
+}else if(tile==2||tile==3){if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1360),p+8,0,-1,1);}{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}{u8* effect=PTR(p,0x1368);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1368)=0;}}
+}else{if(PTR(p,0x1360)==0){PTR(p,0x1360)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x116,0,-1,(s32)(p+0x1398),0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1360),p+8,0,-1,1);}
+if(fn_8026FC20(p)==2){{u8* effect=PTR(p,0x1364);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1364)=0;}}}else{if(PTR(p,0x1364)==0){PTR(p,0x1364)=SpawnParticleEffect(S32(p,0x3b4),p+8,0x115,0,-1,0,0,1,lbl_805400D4);}else{UpdateEmitterPosition(PTR(p,0x1364),p+8,0,-1,1);}}
 {u8* effect=PTR(p,0x1368);if(effect){U32(effect,0xf4)|=1;S32(effect,0x24)=1;PTR(p,0x1368)=0;}}}
 if(fn_802415CC(p)>=2){
 s32 room1=S32(p,0x3b4);

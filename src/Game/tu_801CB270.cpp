@@ -298,7 +298,7 @@ extern "C" BOOL fn_801CD9F0(f32* value, f32 target, f32 step) {
 }
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void fn_8013CB44(void* h, void* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" void* GetParticleSystem();
 class JPABaseEmitter;
 class JPAEmitterManager {
@@ -331,7 +331,7 @@ extern "C" void fn_801CB71C(JPABaseEmitter** pe, void* pos, u32 a, u32 b) {
         *pe = 0;
         return;
     }
-    fn_8013CB44(e, pos, a, b, 1);
+    UpdateEmitterPosition(e, pos, a, b, 1);
 }
 
 extern "C" void fn_801CD0D0(const f32* src, f32* dst) {

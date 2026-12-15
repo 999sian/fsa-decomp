@@ -170,7 +170,7 @@ extern const f32 lbl_8053DBD4;
 extern const f32 lbl_8053DBD8;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, u32 arg, s32 a, s32 b);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
-extern "C" void fn_8013CB44(void* emitter, void* pos, int a, int b, int c);
+extern "C" void UpdateEmitterPosition(void* emitter, void* pos, int a, int b, int c);
 extern "C" s32 fn_801F6874(s32 dir);
 extern "C" f32 fn_80154378(f32 x);
 extern "C" s32 fn_80236228(s32 player);
@@ -691,9 +691,9 @@ extern "C" void fn_80176B88(char* this_) {
                 JPAGetXYZRotateMtx(rot[0], rot[1], rot[2], (f32(*)[4])(*(char**)(this_ + 0x304) + 0x68));
             }
         } else {
-            fn_8013CB44(*(char**)(this_ + 0x300), this_ + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(char**)(this_ + 0x300), this_ + 0xc, 1, 1, 1);
             if (wizrKind(this_) == 11) {
-                fn_8013CB44(*(char**)(this_ + 0x304), this_ + 0xc, 1, 1, 1);
+                UpdateEmitterPosition(*(char**)(this_ + 0x304), this_ + 0xc, 1, 1, 1);
                 if (*(s32*)(this_ + 0x238) == 0) {
                     fn_80178F10(&pos.x, (f32*)(this_ + 0xc));
                     if ((*(s32*)(this_ + 0x98) & 2) == 0) {
@@ -868,10 +868,10 @@ extern "C" void fn_80176B88(char* this_) {
                     fn_80178F10((f32*)(this_ + 0xc), (f32*)(other + 0xc));
                     *(f32*)(this_ + 0x10) -= 24.0f;
                     if (*(char**)(this_ + 0x300) != 0) {
-                        fn_8013CB44(*(char**)(this_ + 0x300), this_ + 0xc, 1, 1, 1);
+                        UpdateEmitterPosition(*(char**)(this_ + 0x300), this_ + 0xc, 1, 1, 1);
                     }
                     if (*(char**)(this_ + 0x304) != 0) {
-                        fn_8013CB44(*(char**)(this_ + 0x304), this_ + 0xc, 1, 1, 1);
+                        UpdateEmitterPosition(*(char**)(this_ + 0x304), this_ + 0xc, 1, 1, 1);
                     }
                 }
             }

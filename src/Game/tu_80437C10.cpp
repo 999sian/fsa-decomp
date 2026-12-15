@@ -19,7 +19,7 @@ extern "C" void* fn_8023E724(s32);
 extern "C" void fn_8030C5F0(void*, void*, s32, s32, void*);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, s32, s32, s32, s32, f32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_8043E7CC(void*, JGeometry::TVec3f);
 extern "C" f32 lbl_80543C0C;
 extern "C" f32 lbl_80543C10;
@@ -132,7 +132,7 @@ extern "C" void fn_80437F78(u8* p) {
                 *(void**)(p + 0x230 + i * 4) = SpawnParticleEffect(*(u32*)(p + 4), cfg + 0x1c4, lbl_80543C00[i], 1, 1, 0, 0, 1, *(f32*)(lbl_8050DB0C + 0x30));
                 *(u32*)((u8*)*(void**)(p + 0x230 + i * 4) + 0xf4) |= 0x40;
             } else {
-                fn_8013CB44(*(void**)(p + 0x230 + i * 4), cfg + 0x1c4, 1, 1, 1);
+                UpdateEmitterPosition(*(void**)(p + 0x230 + i * 4), cfg + 0x1c4, 1, 1, 1);
             }
             effect = *(JGeometry::TVec3f*)(cfg + 0x1c4);
             fn_8043E7CC(lbl_8053AED0, effect);

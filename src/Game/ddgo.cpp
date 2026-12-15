@@ -283,7 +283,7 @@ extern "C" void* fn_801ACC14(char* this_, s16 freeFlag) {
 }
 
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
-extern "C" void fn_8013CB44(void* em, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* em, void* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, u32 v);
 extern "C" u16 fn_8022461C(f32* p, s32 room);
@@ -322,7 +322,7 @@ extern "C" void fn_801ACCF0(char* t) {
             if (*(s32*)(t + 0x98) == 2) {
                 rot = 0x4000;
             }
-            fn_8013CB44(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(void**)(t + 0x29c), t + 0xc, 1, 1, 1);
             rot = (s16)rot;
             JPAGetXYZRotateMtx(rot, lbl_804689C0[*(s32*)(t + 0x98)], -0x8000, (*(JPABaseEmitter**)(t + 0x29c))->mGlobalRot);
             fn_801F0E34(t, 0x30011, 0);

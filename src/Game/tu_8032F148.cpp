@@ -18,7 +18,7 @@ extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
 extern "C" unsigned char fn_801F6758(void* pos, int idx, float margin);
 extern const float lbl_80541EEC;
 extern "C" int SpawnParticleEffect(int, char*, float, int, int, int, int, int, int);
-extern "C" void fn_8013CB44(void*, void*, int, int, int);
+extern "C" void UpdateEmitterPosition(void*, void*, int, int, int);
 extern const float lbl_80541EBC;
 static inline f32 enemyRandUnit(u32* seed) {
     union { f32 f; u32 s; } out;
@@ -1049,7 +1049,7 @@ extern "C" void fn_80331B40(char* this_) {
             if (h == 0) {
                 *(int*)(this_ + 0x2fc) = SpawnParticleEffect(*(int*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0x116, 0, 3, 0, 0, 1);
             } else {
-                fn_8013CB44(h, this_ + 0xc, 0, 3, 1);
+                UpdateEmitterPosition(h, this_ + 0xc, 0, 3, 1);
             }
         } else {
             void* h = *(void**)(this_ + 0x2fc);
@@ -1082,7 +1082,7 @@ extern "C" void fn_80331C24(char* this_) {
             if (h == 0) {
                 *(int*)(this_ + 0x2f8) = SpawnParticleEffect(*(int*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0x4d2, 0, 3, 0, 0, 1);
             } else {
-                fn_8013CB44(h, this_ + 0xc, 0, 3, 1);
+                UpdateEmitterPosition(h, this_ + 0xc, 0, 3, 1);
             }
         } else {
             void* h = *(void**)(this_ + 0x2f8);

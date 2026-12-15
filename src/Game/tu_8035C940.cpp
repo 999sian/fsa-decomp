@@ -45,7 +45,7 @@ f32 m25C;
     s16 m270;
 };
 
-extern "C" void fn_8013CB44(void* a, void* b, s32 c, s32 d, s32 e);
+extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8035C15C(char* p, s32 x);
 extern "C" void fn_8035C1C4(char* p, s32 x, u32 y);
 extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -65,10 +65,10 @@ extern const f32 lbl_80542928;
 extern const f32 lbl_8054292C;
 extern "C" void fn_8035C940(char* p) {
     if (*(u32*)(p + 0x274) != 0) {
-        fn_8013CB44(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
     }
     if (*(u32*)(p + 0x278) != 0) {
-        fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (fn_8035C15C(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
@@ -129,10 +129,10 @@ static inline JGeometry::TVec3<f32> getOrbitPos(const Unk8035CD00* p) {
 extern "C" void fn_8035CAF8(char* p)
 {
     if (*(u32*)(p + 0x274) != 0) {
-        fn_8013CB44(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
     }
     if (*(u32*)(p + 0x278) != 0) {
-        fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (fn_8035C15C(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
@@ -243,10 +243,10 @@ extern "C" void fn_8035CF50(Unk8035CD00* self) {
         *(s8*)(p + 0x272) = 0;
     }
     if (*(u32*)(p + 0x274) != 0) {
-        fn_8013CB44(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
     }
     if (*(u32*)(p + 0x278) != 0) {
-        fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (fn_8035C15C(p, 10) == 1) {
         fn_8035C1C4(p, 10, lbl_80472730[*(u32*)(p + 0x90) & 7]);
@@ -303,10 +303,10 @@ extern "C" void fn_8035D1CC(char* p) {
     if (*(s32*)(p + 0x234) == 0xff) {
         *(s32*)(p + 0x240) = 2;
         if (*(u32*)(p + 0x274) != 0) {
-            fn_8013CB44(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
         }
         if (*(u32*)(p + 0x278) != 0) {
-            fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
         }
         if (fn_8035C15C(p, 10) == 1) {
             const u32* __restrict frames = ((T35Tables*)base)->frames;
@@ -334,10 +334,10 @@ extern "C" void fn_8035D1CC(char* p) {
         return;
     }
     if (*(u32*)(p + 0x274) != 0) {
-        fn_8013CB44(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, -1, -1, 1);
     }
     if (*(u32*)(p + 0x278) != 0) {
-        fn_8013CB44(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x278), p + 0xc, -1, -1, 1);
     }
     if (fn_8035C15C(p, 10) == 1) {
         const u32* __restrict frames = ((T35Tables*)base)->frames;

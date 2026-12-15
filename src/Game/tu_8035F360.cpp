@@ -107,7 +107,7 @@ extern "C" f32 lbl_80542A04;
 extern "C" f32 lbl_80542A08;
 extern "C" f32 lbl_80542A0C;
 extern "C" f32 lbl_80542A10;
-extern "C" void fn_8013CB44(u8* owner, u8* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(u8* owner, u8* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_8035F360(void* param_1, s16 param_2) {
   if (param_1 != 0) {
     *(u8**)param_1 = __vt__4EOWL;
@@ -880,17 +880,17 @@ extern "C" void fn_80361DAC(u8* param_1) {
     (((FsaState*)param_1)->*lbl_804ADA50[*(s32*)(param_1 + 0x278)].fn)();
     if (*(u8*)(param_1 + 0x2b0) == 0) {
         if (*(u8**)(param_1 + 0x2b4) != 0) {
-            fn_8013CB44(*(u8**)(param_1 + 0x2b4), param_1 + 0xc, -2, -2, 1);
+            UpdateEmitterPosition(*(u8**)(param_1 + 0x2b4), param_1 + 0xc, -2, -2, 1);
         }
         if (*(u8**)(param_1 + 0x2b8) != 0) {
-            fn_8013CB44(*(u8**)(param_1 + 0x2b8), param_1 + 0xc, -2, -2, 1);
+            UpdateEmitterPosition(*(u8**)(param_1 + 0x2b8), param_1 + 0xc, -2, -2, 1);
         }
     } else {
         if (*(u8**)(param_1 + 0x2b4) != 0) {
-            fn_8013CB44(*(u8**)(param_1 + 0x2b4), param_1 + 0xc, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 1);
+            UpdateEmitterPosition(*(u8**)(param_1 + 0x2b4), param_1 + 0xc, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 1);
         }
         if (*(u8**)(param_1 + 0x2b8) != 0) {
-            fn_8013CB44(*(u8**)(param_1 + 0x2b8), param_1 + 0xc, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 1);
+            UpdateEmitterPosition(*(u8**)(param_1 + 0x2b8), param_1 + 0xc, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 1);
         }
     }
 }

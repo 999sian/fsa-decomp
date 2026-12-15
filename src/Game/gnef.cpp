@@ -224,7 +224,7 @@ extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void fn_8045815C(void*, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
-extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 
 static inline void gnefCamera(GnefSelf* self) {
     u8* s = *(u8**)(lbl_8053AB10 + 0x24);
@@ -383,8 +383,8 @@ self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index
         }
         break;
     case 11:
-        fn_8013CB44(self->mHandles[4],&self->m268,0,-1,0);
-        fn_8013CB44(self->mHandles[5],&self->m268,0,-1,0);
+        UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
+        UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
         if(self->m275>2) self->m275-=2; else self->m275=0;
         *(u8*)(self->mHandles[0]+0xbb)=self->m275;
         if(self->m270>=lbl_80541424) {
@@ -412,16 +412,16 @@ SpawnParticleEffect(self->m04,&self->x,data->finish[index+4],0,0,0,0,1,lbl_80541
         }
         break;
     case 14:
-        fn_8013CB44(self->mHandles[4],&self->m268,0,-1,0);
-        fn_8013CB44(self->mHandles[5],&self->m268,0,-1,0);
+        UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
+        UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
         break;
     case 15:
         if(self->m275>8) self->m275-=8; else self->m275=0;
         if(self->m275) {
             *(u8*)(self->mHandles[4]+0xbb)=self->m275;
             *(u8*)(self->mHandles[5]+0xbb)=self->m275;
-            fn_8013CB44(self->mHandles[4],&self->m268,0,-1,0);
-            fn_8013CB44(self->mHandles[5],&self->m268,0,-1,0);
+            UpdateEmitterPosition(self->mHandles[4],&self->m268,0,-1,0);
+            UpdateEmitterPosition(self->mHandles[5],&self->m268,0,-1,0);
         } else {
             gnefDelete(self->mHandles[4]); gnefDelete(self->mHandles[5]);
             self->m24C=16;

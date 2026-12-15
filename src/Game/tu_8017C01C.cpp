@@ -154,7 +154,7 @@ extern "C" void fn_8030C210(void*, void*);
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_80458F9C(void*, s32);
 extern "C" void fn_80458FF0(void*, u32, s32, s32);
 extern "C" s32 fn_801F68E0(void*);
@@ -282,7 +282,7 @@ extern "C" void fn_8017C40C(char* this_) {
         fn_801545F0(this_ + 0xc, this_ + 0x3c);
     }
     if (*(void**)(this_ + 0x2dc) != 0) {
-        fn_8013CB44(*(void**)(this_ + 0x2dc), this_ + 0xc, 0, 1, 1);
+        UpdateEmitterPosition(*(void**)(this_ + 0x2dc), this_ + 0xc, 0, 1, 1);
         fn_8017EACC(*(void**)(this_ + 0x2dc), 0x9f, 0x7f, 0xff);
     }
     switch (*(s32*)(this_ + 0x230)) {
@@ -791,10 +791,10 @@ extern "C" void fn_8017C40C(char* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (*(void**)(this_ + 0x2bc + i * 4) != 0) {
-                fn_8013CB44(*(void**)(this_ + 0x2bc + i * 4), this_ + 0xc, 1, 2, 1);
+                UpdateEmitterPosition(*(void**)(this_ + 0x2bc + i * 4), this_ + 0xc, 1, 2, 1);
             }
             if (*(void**)(this_ + 0x2cc + i * 4) != 0) {
-                fn_8013CB44(*(void**)(this_ + 0x2cc + i * 4), this_ + 0xc, 1, 2, 1);
+                UpdateEmitterPosition(*(void**)(this_ + 0x2cc + i * 4), this_ + 0xc, 1, 2, 1);
             }
         }
         if (*(s32*)(this_ + 0x238) != 0) {
@@ -936,11 +936,11 @@ extern "C" void fn_8017C40C(char* this_) {
         *(s32*)(this_ + 0x230) = 0x1c;
     case 0x1c:
         if (*(void**)(this_ + 0x2bc) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x2bc), this_ + 0xc, 1, 2, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x2bc), this_ + 0xc, 1, 2, 1);
             *(u8*)(*(char**)(this_ + 0x2bc) + 0xbb) = (u8)*(f32*)(this_ + 0x290);
         }
         if (*(void**)(this_ + 0x2cc) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x2cc), this_ + 0xc, 1, 2, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x2cc), this_ + 0xc, 1, 2, 1);
             *(u8*)(*(char**)(this_ + 0x2cc) + 0xbb) = (u8)*(f32*)(this_ + 0x290);
         }
         if (fn_801F2B7C(this_, -100, -1, 1)) {

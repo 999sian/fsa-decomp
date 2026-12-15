@@ -28,7 +28,7 @@ extern "C" void fn_8010DF78(void);
 extern "C" void fn_80239914(void* box, u32 a, u32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8030C210(void* a, void* b);
-extern "C" void fn_8013CB44(void* a, void* b, s32 c, s32 d, s32 e);
+extern "C" void UpdateEmitterPosition(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern u8* lbl_8053AAF8;
@@ -740,7 +740,7 @@ extern "C" void fn_80132F60(char* p) {
     case 26:
         break;
     }
-    fn_8013CB44(*(void**)(p + 0x288), p + 0xc, 0, -1, 1);
+    UpdateEmitterPosition(*(void**)(p + 0x288), p + 0xc, 0, -1, 1);
     if (*(u8*)(p + 0x230) != 0) {
         fn_80239914(&box, *(u32*)(p + 4), *(u32*)(p + 0x198));
     }

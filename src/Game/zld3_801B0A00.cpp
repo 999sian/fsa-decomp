@@ -100,7 +100,7 @@ extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_801F6884(void* p);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
 extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
 extern "C" u8 fn_8038AD24(s32 a, s32 id, s32 handle, s32 room, const JGeometry::TVec3f& pos, s32 flags);
@@ -431,7 +431,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         mPos->set(pos);
         for (i = 0; i < 2; i++) {
             if (*(u8**)(this_ + 0x2B8 + i * 4) != 0) {
-                fn_8013CB44(*(u8**)(this_ + 0x2B8 + i * 4), this_ + 0x27C, 0, 0, 1);
+                UpdateEmitterPosition(*(u8**)(this_ + 0x2B8 + i * 4), this_ + 0x27C, 0, 0, 1);
                 f32 scale = *(f32*)(this_ + 0x25C);
                 u8* h = *(u8**)(this_ + 0x2B8 + i * 4);
                 *(f32*)(h + 0x98) = scale;

@@ -14,7 +14,7 @@ extern "C" f32 lbl_805438E8;
 extern "C" f32 lbl_805438EC;
 extern "C" f32 lbl_805438F0;
 extern "C" f32 lbl_805438F4;
-extern "C" void fn_8013CB44(void*, f32*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, f32*, s32, s32, s32);
 extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" u8 fn_80402B10(void*, s32, f32, f32, s32);
@@ -3857,12 +3857,12 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
         emitter[0xbd] = green;
         emitter[0xbe] = blue;
     } else {
-        fn_8013CB44(*(void**)(self + 0x308), pos, 1, 0, 1);
+        UpdateEmitterPosition(*(void**)(self + 0x308), pos, 1, 0, 1);
     }
     if (*(void**)(self + 0x30c) == 0) {
         *(void**)(self + 0x30c) = SpawnParticleEffect(0, lbl_805438BC, pos, 0x184, 1, 0, 0, 0, 1);
     } else {
-        fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
+        UpdateEmitterPosition(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
     s32 counter = *(s16*)(self + 0x432);
     s32 cycle = counter / 6;
@@ -4177,7 +4177,7 @@ extern "C" f32 lbl_805438F8;
 extern "C" f32 lbl_805438FC;
 extern "C" f32 lbl_80543898;
 extern "C" f32 lbl_80543900;
-extern "C" void fn_8013CB44(void*, f32*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, f32*, s32, s32, s32);
 extern "C" f32 lbl_805438D8;
 extern "C" f32 lbl_805438DC;
 extern "C" f32 lbl_80543904;

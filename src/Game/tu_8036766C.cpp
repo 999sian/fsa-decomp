@@ -10,7 +10,7 @@
 extern "C" char lbl_804ADFE8[];
 extern "C" u8 sincosTable___5JMath[];
 extern "C" u8* sManager__8JUTVideo;
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_8022FE80(s32 a, s32 b, void* c, s32 d, s32 e);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
@@ -102,10 +102,10 @@ extern "C" void fn_80367888(u8* p) {
  JGeometry::TVec3<f32> screen;
  JGeometry::TVec3<f32> orbit;
     if (*(u8**)(p + 0x270) != 0) {
-        fn_8013CB44(*(void**)(p + 0x270), p + 0xc, 0, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x270), p + 0xc, 0, -1, 1);
     }
     if (*(u8**)(p + 0x274) != 0) {
-        fn_8013CB44(*(void**)(p + 0x274), p + 0xc, 0, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, 0, -1, 1);
     }
     switch (*(s32*)(p + 0x238)) {
     case 0:

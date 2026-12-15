@@ -14,7 +14,7 @@ extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801EE434(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
-extern "C" void fn_8013CB44(void* h, void* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" void fn_8013CAA4(void* h, f32 angle);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_801CCC78(void* pos, s32 room);
@@ -109,7 +109,7 @@ extern "C" void fn_801BEF40(u8* this_) {
         if (*(s32*)(this_ + 0x24c) < 2) {
             n = *(u16*)(this_ + 0x94);
         }
-        fn_8013CB44(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
+        UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
         f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
         s16 ang = r * lbl_8053ED04;
         fn_8013CAA4(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
@@ -190,7 +190,7 @@ extern "C" void* fn_801BF5A8(void* this_) {
     return this_;
 }
 
-extern "C" void fn_8013CB44(void* h, void* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, u32 a, u32 b, u32 c);
 extern "C" void fn_8013CAA4(void* h, f32 angle);
 extern const f32 lbl_8053ED04;
 extern const f32 lbl_8053ED08;
@@ -203,7 +203,7 @@ extern "C" void fn_801BF380(u8* this_) {
         if (*(s32*)(this_ + 0x24c) < 2) {
             n = *(u16*)(this_ + 0x94);
         }
-        fn_8013CB44(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
+        UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
         f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
         s16 ang = r * lbl_8053ED04;
         fn_8013CAA4(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));

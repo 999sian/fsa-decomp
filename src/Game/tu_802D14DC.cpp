@@ -62,7 +62,7 @@ extern "C" const f32 lbl_80540ECC;
 extern "C" const f32 lbl_80540EE0;
 extern "C" u32 lbl_8053AB10;
 extern "C" int SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" f32* fn_8023E7B0(s32);
@@ -273,7 +273,7 @@ extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(void*, s32);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
-extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(s32, void*, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
 extern "C" u32 fn_80226850(void*, s32);
@@ -398,7 +398,7 @@ extern "C" void fn_802D1FEC(void* this_) {
             setYasiEmitter(p, 0, 0x1a8);
         }
         if (*(void**)(p + 0x230) != NULL) {
-            fn_8013CB44(*(s32*)(p + 0x230), p + 0xc, 0, 1, 1);
+            UpdateEmitterPosition(*(s32*)(p + 0x230), p + 0xc, 0, 1, 1);
             *(u8*)(*(s32*)(p + 0x230) + 0xbb) = *(u8*)(p + 0x254);
         }
     }

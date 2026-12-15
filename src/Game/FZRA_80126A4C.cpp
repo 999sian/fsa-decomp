@@ -226,7 +226,7 @@ static inline s32 fzraTryTalk(u8* p, s32 msg) {
 
 extern "C" s32 fn_800FDEA0(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
-extern "C" void fn_8013CB44(void* e, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* e, void* pos, s32 a, s32 b, s32 c);
 extern const f32 lbl_8053CAAC;
 extern const f32 lbl_8053CAB0;
 
@@ -312,8 +312,8 @@ static inline void fzraBob(u8* p) {
     if (*(u8*)(p + 0x258) != 0) {
         v = *(JGeometry::TVec3f*)(p + 0xc);
         v.x += lbl_8053CAA0;
-        fn_8013CB44(*(void**)(p + 0x37c), &v, 0, -1, 1);
-        fn_8013CB44(*(void**)(p + 0x380), &v, 0, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x37c), &v, 0, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x380), &v, 0, -1, 1);
     }
 }
 
@@ -375,7 +375,7 @@ extern "C" void fn_8022FF8C(s32 a, void* box, s32 room, s32 h, s32 b, s32 c);
 extern "C" u8 fn_80388CAC(s32 a, s32 h);
 extern "C" s32 fn_800FDEA0(void* ring, void* pos, f32* vel, s32* id, s16* ang, s16 maxTurn, f32 speed);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
-extern "C" void fn_8013CB44(void* e, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* e, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80239914(void* box, s32 room, s32 h);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8030C210(void* a, void* pos);

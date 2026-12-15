@@ -143,7 +143,7 @@ extern "C" void fn_8030C210(void* a, void* b);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
@@ -227,7 +227,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
         }
         *(void**)(t + 0x2b8) = SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
     }
-    fn_8013CB44(*(void**)(t + 0x2b8), t + 0xc, 0, 0, 1);
+    UpdateEmitterPosition(*(void**)(t + 0x2b8), t + 0xc, 0, 0, 1);
 
     switch (*(s32*)(t + 0x250)) {
     case 4:

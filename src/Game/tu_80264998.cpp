@@ -13,7 +13,7 @@ extern "C" unsigned char fn_8025F448(char* p);
 extern "C" int fn_8023DE58(int idx);
 extern "C" u16 fn_8022461C(void*, s32);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 type, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern const f32 lbl_805401F0;
 extern const f32 lbl_805401F4;
 extern const f32 lbl_80540200;
@@ -267,7 +267,7 @@ show:
                                           lbl_805401F4);
     } else {
         unsigned int em = *(unsigned int*)(p + 0x1384);
-        fn_8013CB44((void*)em, p + 8, 0, 0, 1);
+        UpdateEmitterPosition((void*)em, p + 8, 0, 0, 1);
     }
     goto end;
 hide:

@@ -6,7 +6,7 @@
 
 extern "C" void fn_801EE434(void*);
 extern "C" void __dl__FPv(void*);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern const f32 lbl_8053FC38;
 
 extern "C" int __float_epsilon[];
@@ -36,8 +36,8 @@ extern "C" void fn_8021775C(void** p, f32 t) {
     } else {
         cur.z = cur.z + (tz - cur.z) * (1.0f / t);
     }
-    fn_8013CB44(p[4], &cur, 1, 1, 1);
-    fn_8013CB44(p[5], &cur, 1, 1, 1);
+    UpdateEmitterPosition(p[4], &cur, 1, 1, 1);
+    UpdateEmitterPosition(p[5], &cur, 1, 1, 1);
 }
 
 extern "C" void fn_80217874(char* this_, f32 t) {
@@ -62,13 +62,13 @@ extern "C" void fn_80217874(char* this_, f32 t) {
     } else {
         a.z = (1.0f / t) * (bz - a.z) + a.z;
     }
-    fn_8013CB44(*(void**)(this_ + 8), &a, 1, 1, 1);
-    fn_8013CB44(*(void**)(this_ + 0xc), &a, 1, 1, 1);
+    UpdateEmitterPosition(*(void**)(this_ + 8), &a, 1, 1, 1);
+    UpdateEmitterPosition(*(void**)(this_ + 0xc), &a, 1, 1, 1);
 }
 
 extern "C" void fn_8021798C(void** p) {
-    fn_8013CB44(p[0], (u8*)p[6] + 0xc, 1, 1, 1);
-    fn_8013CB44(p[1], (u8*)p[6] + 0xc, 1, 1, 1);
+    UpdateEmitterPosition(p[0], (u8*)p[6] + 0xc, 1, 1, 1);
+    UpdateEmitterPosition(p[1], (u8*)p[6] + 0xc, 1, 1, 1);
 }
 
 extern "C" void fn_802179EC(void** p) {

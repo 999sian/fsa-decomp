@@ -607,7 +607,7 @@ s32 Player_GetLinkTargetIndex(char*);
 s32 fn_80237774(s32);
 void fn_80272160(char*, s32, char*, s32);
 void fn_8027EDDC(char*);
-void fn_8013CB44(void*, void*, s32, s32, s32);
+void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern s32 lbl_8046C228[];
 extern const f32 lbl_80540604;
 extern const f32 lbl_80540608;
@@ -752,10 +752,10 @@ void fn_80290FC0(char* p) {
             case 0:
             case 1:
             case 3:
-                fn_8013CB44(PTR(p, 0x135c), p + 0x8, 0, 0, 1);
+                UpdateEmitterPosition(PTR(p, 0x135c), p + 0x8, 0, 0, 1);
                 break;
             case 2:
-                fn_8013CB44(PTR(p, 0x135c), p + 0x8, 0, -1, 1);
+                UpdateEmitterPosition(PTR(p, 0x135c), p + 0x8, 0, -1, 1);
                 break;
             }
             ((JPABaseEmitter*)PTR(p, 0x135c))->setGlobalRotation(JGeometry::TVec3<s16>((s16)0, (s16)lbl_8046C228[S32(p, 0x3dc)], (s16)0));

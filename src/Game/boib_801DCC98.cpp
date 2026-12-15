@@ -11,7 +11,7 @@ extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void* fn_801D0F40(void* this_);
 
-extern "C" void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
+extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801D0ED0(void* this_);
@@ -60,8 +60,8 @@ struct BoibActor {
 extern "C" void fn_801DCC98(BoibActor* this_) {
     JGeometry::TVec3<f32>* pos = &this_->mPos;
     pos->add(this_->mVel);
-    fn_8013CB44(this_->mEmitterA, pos, 0, 0, 1);
-    fn_8013CB44(this_->mEmitterB, &this_->mPos, 0, 0, 1);
+    UpdateEmitterPosition(this_->mEmitterA, pos, 0, 0, 1);
+    UpdateEmitterPosition(this_->mEmitterB, &this_->mPos, 0, 0, 1);
     s32 idx = this_->mRoomId;
     u8* mgr = fn_802D6A9C();
     f32* r;

@@ -3,7 +3,7 @@
 #include "types.h"
 
 extern "C" void fn_801CE0A4(void* this_);
-extern "C" void fn_8013CB44(s32 handle, void* posPtr, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(s32 handle, void* posPtr, s32 a, s32 b, s32 c);
 extern "C" void fn_801CE4BC(void* this_);
 extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -177,7 +177,7 @@ extern "C" void fn_801DB3F0(char* p) {
 #pragma opt_propagation reset
 extern "C" void fn_801DB51C(void* this_) {
     fn_801CE0A4(this_);
-    fn_8013CB44(*(s32*)((char*)this_ + 0x2e4), (char*)this_ + 0xc, 1, 0, 1);
+    UpdateEmitterPosition(*(s32*)((char*)this_ + 0x2e4), (char*)this_ + 0xc, 1, 0, 1);
 }
 
 extern "C" void fn_801DB560(void* this_) {

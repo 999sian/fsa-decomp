@@ -57,7 +57,7 @@ extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_803865B8(s32 a);
 extern "C" void fn_80388EEC(s32 a);
-extern "C" void fn_8013CB44(void* p, void* a, s32 b, s32 c, s32 d);
+extern "C" void UpdateEmitterPosition(void* p, void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801EB418(void* a, void* b);
 extern "C" u8 fn_801EB648(void* a);
 extern "C" void fn_801CD950(void* p, f32 a, f32 b);
@@ -498,10 +498,10 @@ extern "C" void fn_8011661C(u8* this_) {
         *(f32*)(this_ + 0x14) = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
         lbl_8053AA88 += 0x1f4;
         if (*(void**)(this_ + 0x314) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
         }
         if (*(void**)(this_ + 0x318) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
         }
         break;
     case 7:
@@ -512,10 +512,10 @@ extern "C" void fn_8011661C(u8* this_) {
         *(f32*)(this_ + 0x14) = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
         lbl_8053AA88 += 0x1f4;
         if (*(void**)(this_ + 0x314) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
         }
         if (*(void**)(this_ + 0x318) != 0) {
-            fn_8013CB44(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
+            UpdateEmitterPosition(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
         }
         break;
     case 8:

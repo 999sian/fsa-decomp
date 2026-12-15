@@ -398,7 +398,7 @@ extern "C" f32 lbl_8053CBE0;
 extern "C" f32 lbl_8053CBE4;
 extern "C" f32 lbl_8053CBE8;
 extern "C" f32 lbl_8053CB8C;
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8012B0D8__4DMTWFv(char* this_) {
     u8 result = fn_8012A5EC(this_);
@@ -550,11 +550,11 @@ extern "C" void fn_8012B218__4DMTWFv(char* p) {
     char* positions=p;
     for (s32 player=0;player<4;player++,records+=4,positions+=12) {
         if (*(void**)(records+0x328))
-            fn_8013CB44(*(void**)(records+0x328),positions+0x2C8,0,0,1);
+            UpdateEmitterPosition(*(void**)(records+0x328),positions+0x2C8,0,0,1);
         if (*(void**)(records+0x338))
-            fn_8013CB44(*(void**)(records+0x338),positions+0x2C8,0,0,1);
+            UpdateEmitterPosition(*(void**)(records+0x338),positions+0x2C8,0,0,1);
         if (*(void**)(records+0x348))
-            fn_8013CB44(*(void**)(records+0x348),positions+0x2C8,0,0,1);
+            UpdateEmitterPosition(*(void**)(records+0x348),positions+0x2C8,0,0,1);
     }
 }
 #pragma opt_common_subs reset

@@ -126,7 +126,7 @@ extern "C" u8 fn_802E7DB8(char* p) {
 }
 #pragma opt_propagation reset
 // ---- fn_802E80A0: point sparkle effects at the nearest opened key block ----
-extern "C" void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
 extern "C" JGeometry::TVec3<f32>* fn_8023E7B0(s32 holder);
 extern const f32 lbl_80541288;
 
@@ -183,10 +183,10 @@ extern "C" void fn_802E80A0(char* p) {
             pos.x = hp->x;
             pos.y = hp->y;
             pos.z = hp->z;
-            fn_8013CB44(*(void**)(p + 0x238), &pos, -1, 3, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x238), &pos, -1, 3, 1);
         } else {
             pos.z += lbl_80541288;
-            fn_8013CB44(*(void**)(p + 0x238), &pos, 0, 0, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x238), &pos, 0, 0, 1);
         }
         *(u8*)(*(char**)(p + 0x238) + 0xbb) = alpha;
     }

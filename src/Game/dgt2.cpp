@@ -250,7 +250,7 @@ extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(void* a, s32 hit, s32 b, s32 c);
 extern "C" void fn_801F0E34(void* a, s32 flags, s32 b);
 extern "C" s32 SpawnParticleEffect(s32 room, void* v, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
-extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_801EEC98(void* a, void* h, u16* out, s32 x6, s32 x7, s32 x8, s32 x9, s32 x10);
 extern s32 lbl_80539FE0[2];
 extern s32 lbl_80539FD8[2];
@@ -371,7 +371,7 @@ extern "C" void fn_8018F2DC(void* this_) {
         if (*(void**)(p + 0x3c4) == 0) {
             *(s32*)(p + 0x3c4) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0x294, lbl_8053E1E4, 0x11c, 0, -1, 0, 0, 1);
         } else {
-            fn_8013CB44(*(void**)(p + 0x3c4), p + 0x294, 0, -1, 1);
+            UpdateEmitterPosition(*(void**)(p + 0x3c4), p + 0x294, 0, -1, 1);
         }
 
         if (*(s32*)(p + 0x23c) == 0 && found == 0) {

@@ -122,7 +122,7 @@ extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restric
 
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
+extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 extern const float lbl_8053F690;
 extern const float lbl_8053F694;
@@ -197,7 +197,7 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, slot[13]);
                 slot[13] = 0;
             } else {
-                fn_8013CB44(slot[13], &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
+                UpdateEmitterPosition(slot[13], &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
                 *(u8*)((char*)slot[13] + 0xbb) = flag;
             }
         }
@@ -207,7 +207,7 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(m->mgr, *(void**)(p + 0x50));
                 *(void**)(p + 0x50) = 0;
             } else {
-                fn_8013CB44(*(void**)(p + 0x50), &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
+                UpdateEmitterPosition(*(void**)(p + 0x50), &v, *(s32*)(p + 0xc), *(s32*)(p + 0x10), 1);
                 *(u8*)((char*)*(void**)(p + 0x50) + 0xbb) = flag;
             }
         }

@@ -493,7 +493,7 @@ u8 fn_802DEA34(void);
 u8 fn_802DEABC(void);
 s8 fn_8024EE0C(char* p);
 s8 fn_8024EE14(char* p);
-void fn_8013CB44(void* effect, void* pos, s32 a, s32 b, s32 c);
+void UpdateEmitterPosition(void* effect, void* pos, s32 a, s32 b, s32 c);
 u8 fn_802518AC(char* p, s32 a);
 u8 fn_802255F4(const JGeometry::TVec3f& pos, s32 room);
 void fn_80226850(char* pos, s32 room);
@@ -1185,7 +1185,7 @@ extern "C" void fn_802870C8(char* p) {
                 break;
             }
         } else {
-            fn_8013CB44(*(void**)(p + 0x138c), p + 8, fn_8024EE14(p), fn_8024EE0C(p), 1);
+            UpdateEmitterPosition(*(void**)(p + 0x138c), p + 8, fn_8024EE14(p), fn_8024EE0C(p), 1);
         }
     }
     if (fn_802DEABC()) {
@@ -1197,7 +1197,7 @@ extern "C" void fn_802870C8(char* p) {
         } else if (*(char**)(p + 0x1390) == 0) {
             *(void**)(p + 0x1390) = playerStartEffect(p, 0xd7);
         } else {
-            fn_8013CB44(*(void**)(p + 0x1390), p + 8, fn_8024EE14(p), fn_8024EE0C(p), 0);
+            UpdateEmitterPosition(*(void**)(p + 0x1390), p + 8, fn_8024EE14(p), fn_8024EE0C(p), 0);
         }
     }
     fn_80226850(p + 8, *(s32*)(p + 0x3b4));
@@ -1209,7 +1209,7 @@ extern "C" void fn_802870C8(char* p) {
         *(void**)(p + 0x1394) = ((void* (*)(s32, void*, f32, s32, s32, s32, s32, s32, s32))SpawnParticleEffect)(
             *(s32*)(p + 0x3b4), p + 8, 1.0f, 0x1b1, 0, -1, 0, 0, 1);
     } else {
-        fn_8013CB44(*(void**)(p + 0x1394), p + 8, 0, -1, 1);
+        UpdateEmitterPosition(*(void**)(p + 0x1394), p + 8, 0, -1, 1);
     }
     if (*(u8*)(p + 0xce9) == 0) {
         if ((*(JGeometry::TVec3f*)(p + 0xcbc) - pos).length() > 10.0f && Player_IsLinked(p) &&

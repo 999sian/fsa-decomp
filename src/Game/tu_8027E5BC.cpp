@@ -83,7 +83,7 @@ u8 fn_80241284(char*);
 u8 fn_8022E438(s32, s32);
 void fn_8022B860(s32, s32);
 void fn_8024EFF8(char*, s32);
-void fn_8013CB44(void*, void*, s32, s32, s32, s32);
+void UpdateEmitterPosition(void*, void*, s32, s32, s32, s32);
 s32 fn_80230CFC(s32);
 s32 fn_80230B70(s32);
 extern u32 lbl_8046C0B8[];
@@ -493,7 +493,7 @@ void fn_8027F1C8(char* p) {
             if (U8(p, 0x121d) == 0) {
                 if (U8(lbl_8053AAF8, 0x7e) == 0) {
                     if (PTR(p, 0x1388)) {
-                        ((void (*)(void*, void*, s32, s32, s32))fn_8013CB44)(PTR(p, 0x1388), &pos, 0, -1, 1);
+                        ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1388), &pos, 0, -1, 1);
                     } else {
                         switch (fn_802486A0(p)) {
                         case 0:
@@ -1049,7 +1049,7 @@ void fn_80280DD8(char* p) {
 }
 
 s32 fn_80246D1C(char*, s32);
-void fn_8013CB44(void*, void*, s32, s32, s32, s32);
+void UpdateEmitterPosition(void*, void*, s32, s32, s32, s32);
 void fn_80280E44(char* p) {
  if(U8(p,0x484)!=0) {
  S32(p,0x46c)=0;
@@ -1081,7 +1081,7 @@ void fn_80280E44(char* p) {
  }
  }
  fn_80268B3C(p);
- if(PTR(p,0x1350)) ((void(*)(void*,void*,s32,s32,s32))fn_8013CB44)(PTR(p,0x1350),p+8,0,1,1);
+ if(PTR(p,0x1350)) ((void(*)(void*,void*,s32,s32,s32))UpdateEmitterPosition)(PTR(p,0x1350),p+8,0,1,1);
 }
 
 void fn_802810E4(char* p) {
@@ -1223,10 +1223,10 @@ void fn_8028126C(char* p) {
         case 0:
         case 1:
         case 3:
-            ((void (*)(void*, void*, s32, s32, s32))fn_8013CB44)(PTR(p, 0x135c), p + 8, 0, 0, 1);
+            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x135c), p + 8, 0, 0, 1);
             break;
         case 2:
-            ((void (*)(void*, void*, s32, s32, s32))fn_8013CB44)(PTR(p, 0x135c), p + 8, 0, -1, 1);
+            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x135c), p + 8, 0, -1, 1);
             break;
         }
     }
@@ -1360,7 +1360,7 @@ void fn_80281A90(char* p) {
             if (PTR(p, 0x1358) == 0) {
                 PTR(p, 0x1358) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x3d4, 0, -1, (s32)(p + 0x13a8), 0, 1, lbl_8054036C);
             } else {
-                ((void (*)(void*, void*, s32, s32, s32))fn_8013CB44)(PTR(p, 0x1358), p + 8, 0, -1, 1);
+                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1358), p + 8, 0, -1, 1);
             }
             char* e = (char*)PTR(p, 0x1354);
             if (e != 0) {
@@ -1372,7 +1372,7 @@ void fn_80281A90(char* p) {
             if (PTR(p, 0x1354) == 0) {
                 PTR(p, 0x1354) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x3d3, 0, -1, (s32)(p + 0x1398), 0, 1, lbl_8054036C);
             } else {
-                ((void (*)(void*, void*, s32, s32, s32))fn_8013CB44)(PTR(p, 0x1354), p + 8, 0, -1, 1);
+                ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x1354), p + 8, 0, -1, 1);
             }
             char* e = (char*)PTR(p, 0x1358);
             if (e != 0) {

@@ -7,7 +7,7 @@ extern "C" const float lbl_8053FDDC;
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern int __float_epsilon[];
-extern "C" void fn_8013CB44(void*, void*, void*, void*, int);
+extern "C" void UpdateEmitterPosition(void*, void*, void*, void*, int);
 
 static inline void approachTimed(float* value, float target, float frames) {
     if (frames < *(float*)__float_epsilon) {
@@ -21,7 +21,7 @@ static inline void updateEmitters(char* self) {
     int i = 0;
     void** p = (void**)self;
     do {
-        if (p[13]) fn_8013CB44(p[13], self + 8, 0, 0, 1);
+        if (p[13]) UpdateEmitterPosition(p[13], self + 8, 0, 0, 1);
         i++;
         p++;
     } while (i < 3);
@@ -42,7 +42,7 @@ static inline void setEmitterScale(void* emitter, float scale) {
 struct EmitterTrio {
     inline void setPositions() {
         for (int i = 0; i < 3; i++) {
-            if (mEmitters[i]) fn_8013CB44(mEmitters[i], &mPos, 0, 0, 1);
+            if (mEmitters[i]) UpdateEmitterPosition(mEmitters[i], &mPos, 0, 0, 1);
         }
     }
     inline void setScales(float scale) {

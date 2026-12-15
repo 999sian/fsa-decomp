@@ -11,7 +11,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801CD2F8(void* p);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
-extern "C" void fn_8013CB44(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
+extern "C" void UpdateEmitterPosition(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053FBBC;
 extern const f32 lbl_8053FBC0;
 extern char* lbl_8053AB10;
@@ -87,7 +87,7 @@ extern "C" void fn_80214994(void* this_)
 			*(f32*)(p + 0x20) = x;
 			*(f32*)(p + 0x24) = y;
 			*(f32*)(p + 0x28) = z;
-			fn_8013CB44(*(void**)(p + 0x18), &v, 0, 1, 1);
+			UpdateEmitterPosition(*(void**)(p + 0x18), &v, 0, 1, 1);
 		}
 	}
 }
@@ -159,7 +159,7 @@ extern "C" void fn_80214CE4(u8* this_) {
         *(f32*)(this_ + 0xc) = y;
         z += d;
         *(f32*)(this_ + 0x10) = z;
-        fn_8013CB44(*(void**)(this_ + 0), &pos, 0, 1, 1);
+        UpdateEmitterPosition(*(void**)(this_ + 0), &pos, 0, 1, 1);
         u8* e = *(u8**)(this_ + 0);
         bool del = (*(u32*)(e + 0xf4) & 0x8) != 0 && *(s32*)(e + 0xd0) + *(s32*)(e + 0xdc) == 0;
         if (del && e != 0) {

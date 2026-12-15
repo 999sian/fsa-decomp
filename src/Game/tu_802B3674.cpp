@@ -173,7 +173,7 @@ extern "C" char* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" s32 fn_801CD664(s32);
 extern "C" void* SpawnParticleEffect(u32, void*, u32, u32, u32, u32, u32, u32, f32);
-extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
+extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6BE0(void*, s32);
 extern "C" u8 fn_802D800C(void*, s32);
 extern "C" void fn_801F34DC(void*);
@@ -266,9 +266,9 @@ static inline void TU2B3_setPos(f32 x, f32 y, f32 z) {
 
 static inline void TU2B3_updateEmitters(char* p) {
     *(f32*)(*(char**)(p + 0x234) + 0x28) = *(f32*)(p + 0x2c0);
-    fn_8013CB44(*(void**)(p + 0x234), p + 0x254, 1, 1, 1);
+    UpdateEmitterPosition(*(void**)(p + 0x234), p + 0x254, 1, 1, 1);
     *(f32*)(*(char**)(p + 0x238) + 0x28) = *(f32*)(p + 0x2c4);
-    fn_8013CB44(*(void**)(p + 0x238), p + 0x254, 1, 1, 1);
+    UpdateEmitterPosition(*(void**)(p + 0x238), p + 0x254, 1, 1, 1);
 }
 extern "C" void fn_802B3AB8(char* this_) {
     u8 flag = 0;
@@ -848,7 +848,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         if (*(s32*)(this_ + 0x294) != 0 && *(s32*)(lbl_8053AAF8 + 0x4c) != 0xb) {
             TU2B3_startSound(this_, 0x30032);
         }
-        fn_8013CB44(*(void**)(this_ + 0x23c), this_ + 0x254, 1, 1, 1);
+        UpdateEmitterPosition(*(void**)(this_ + 0x23c), this_ + 0x254, 1, 1, 1);
     }
 
     if (*(s32*)(this_ + 0x310) != 0xff) {

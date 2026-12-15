@@ -433,7 +433,7 @@ extern "C" void fn_8020E438(char* this_) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_8013CB44(void* a, char* b, s32 c, s32 d, s32 e);
+extern "C" void UpdateEmitterPosition(void* a, char* b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
 extern "C" void fn_801CD8E4(f32* out, f32 v, f32 lo, f32 hi);
 extern "C" void* fn_8023E724(s32 i);
@@ -461,7 +461,7 @@ extern "C" void fn_8020EB08(char* this_) {
     f32 z;
     f32 x;
     s32 r;
-    fn_8013CB44(*(void**)(this_ + 0x2b0), this_ + 0xc, 0, 0, 1);
+    UpdateEmitterPosition(*(void**)(this_ + 0x2b0), this_ + 0xc, 0, 0, 1);
     switch (*(s32*)(this_ + 0x248)) {
     case 1:
     case 2:

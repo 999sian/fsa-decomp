@@ -20,7 +20,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" f32* fn_8023E724(s32);
 extern "C" void fn_8023DFF4(s32,void*);
 extern "C" void fn_80239914(void*,s32,u32);
-extern "C" void fn_8013CB44(s32,void*,s32,s32,s32);
+extern "C" void UpdateEmitterPosition(s32,void*,s32,s32,s32);
 extern const u8 lbl_80466110[];
 extern u8 lbl_804A0310[];
 #pragma push
@@ -184,7 +184,7 @@ extern "C" void fn_8015DF7C(char* p) {
  *(u32*)(p+0x264)=0;
  if(*(u32*)(p+0x268)!=0){
  rot=0;if(*(s32*)(p+0x98)==2)rot=0x4000;
- fn_8013CB44(*(u32*)(p+0x268),&pos,1,1,1);
+ UpdateEmitterPosition(*(u32*)(p+0x268),&pos,1,1,1);
  (*(JPABaseEmitter**)(p+0x268))->setGlobalRotation(JGeometry::TVec3<s16>((s16)rot,(s16)sFlmeRotZ[*(s32*)(p+0x98)],(s16)-0x8000));
  }
  }else{
@@ -196,7 +196,7 @@ extern "C" void fn_8015DF7C(char* p) {
  }
  if(*(u32*)(p+0x264)!=0){
  rot=0;if(*(s32*)(p+0x98)==2)rot=0x4000;
- fn_8013CB44(*(u32*)(p+0x264),&pos,1,1,1);
+ UpdateEmitterPosition(*(u32*)(p+0x264),&pos,1,1,1);
  (*(JPABaseEmitter**)(p+0x264))->setGlobalRotation(JGeometry::TVec3<s16>((s16)rot,(s16)sFlmeRotZ[*(s32*)(p+0x98)],(s16)-0x8000));
  if(lbl_8053D59C!=*(f32*)(p+0x60)&&lbl_8053D5FC!=*(f32*)(p+0x68)){
  room=*(s32*)(p+0x198);u8* g=fn_8020D58C();fn_8020D7D0(g+4+g[0]*0x784,room);
