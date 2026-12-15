@@ -3566,10 +3566,7 @@ void fn_8024D134(char* p) {
     s32 n;
     JGeometry::TVec3<f32> v;
     if (U8(lbl_8053AAF8, 0x7e) == 0 && S32(p, 0xd60) < 0) {
-    st = getModeB(p);
-    if (st == 5) return;
-    st = getModeB(p);
-    if (st == 4) return;
+    if (getModeB(p) == 5 || getModeB(p) == 4) return;
     {
     U8(p, 0x121d) = 0;
     if (PTR(p, 0x1388) != 0) {
