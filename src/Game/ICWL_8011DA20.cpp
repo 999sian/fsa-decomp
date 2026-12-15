@@ -101,80 +101,81 @@ static inline void icwlDrawSprite(void* pos, const char* name, s32 id, DrawRec* 
 }
 
 extern int __float_epsilon[];
-extern "C" void fn_8011DA20(u8* this_) {
-    v06__5ActorFv(this_);
-    DrawRec a;
-    DrawRec b;
-    f32 m[3][4];
-    JGeometry::TVec3<f32> pos;
-    if (!(((JGeometry::TVec3<f32>*)(this_ + 0x54))->squared() <= lbl_8053C8C4 * (*(f32*)__float_epsilon))) {
-        m[0][3] = lbl_8053C8B8;
-        m[1][3] = lbl_8053C8B8;
-        m[2][3] = lbl_8053C8B8;
-        f32 sy = *(f32*)(this_ + 0x58);
-        f32 sx = *(f32*)(this_ + 0x54);
-        f32 sz = *(f32*)(this_ + 0x5c);
-        m[0][0] = sx;
-        m[0][1] = lbl_8053C8B8;
-        m[0][2] = lbl_8053C8B8;
-        m[1][0] = lbl_8053C8B8;
-        m[1][1] = sy;
-        m[1][2] = lbl_8053C8B8;
-        m[2][0] = lbl_8053C8B8;
-        m[2][1] = lbl_8053C8B8;
-        m[2][2] = sz;
-        a.w18 = m;
+// Draw the wall's two sprite layers and its type-specific overlay.
+extern "C" void fn_8011DA20(u8* wall) {
+    v06__5ActorFv(wall);
+    DrawRec wallDraw;
+    DrawRec overlayDraw;
+    f32 scaleMatrix[3][4];
+    JGeometry::TVec3<f32> overlayPosition;
+    if (!(((JGeometry::TVec3<f32>*)(wall + 0x54))->squared() <= lbl_8053C8C4 * (*(f32*)__float_epsilon))) {
+        scaleMatrix[0][3] = lbl_8053C8B8;
+        scaleMatrix[1][3] = lbl_8053C8B8;
+        scaleMatrix[2][3] = lbl_8053C8B8;
+        f32 scaleY = *(f32*)(wall + 0x58);
+        f32 scaleX = *(f32*)(wall + 0x54);
+        f32 scaleZ = *(f32*)(wall + 0x5c);
+        scaleMatrix[0][0] = scaleX;
+        scaleMatrix[0][1] = lbl_8053C8B8;
+        scaleMatrix[0][2] = lbl_8053C8B8;
+        scaleMatrix[1][0] = lbl_8053C8B8;
+        scaleMatrix[1][1] = scaleY;
+        scaleMatrix[1][2] = lbl_8053C8B8;
+        scaleMatrix[2][0] = lbl_8053C8B8;
+        scaleMatrix[2][1] = lbl_8053C8B8;
+        scaleMatrix[2][2] = scaleZ;
+        wallDraw.w18 = scaleMatrix;
     }
-    if ((*(s32*)(this_ + 0x230) == 0 && *(f32*)(this_ + 0x54) >= lbl_8053C8C8) || (*(s32*)(this_ + 0x230) == 1 && *(f32*)(this_ + 0x54) >= lbl_8053C8CC)) {
-            JGeometry::TVec3<f32>* drawPos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
-            pos = *drawPos;
-            switch (*(s32*)(this_ + 0x23c)) {
-            case 0: case 7: break;
-            case 1:
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(drawPos, lbl_80464C30, 0xe9, 0);
-                }
-                break;
-            case 2:
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(drawPos, lbl_80464C44, 0x11, 0);
-                }
-                break;
-            case 3:
-                b.ids[2] = 4;
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(drawPos, lbl_80464C44, 0x200, &b);
-                }
-                break;
-            case 4:
-                b.b1d = -1;
-                pos.y += lbl_8053C8D0;
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(&pos, lbl_80464C30, 0x14c, &b);
-                }
-                break;
-            case 5:
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(&pos, lbl_80464C44, 0x5e, &b);
-                }
-                break;
-            case 6:
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(&pos, lbl_80464C44, 0x31, &b);
-                }
-                break;
-            case 8:
-                if (*(s32*)(this_ + 0x4) < 8) {
-                    icwlDrawSprite(&pos, lbl_80464C44, 0x2c, &b);
-                }
-                break;
+    if ((*(s32*)(wall + 0x230) == 0 && *(f32*)(wall + 0x54) >= lbl_8053C8C8) || (*(s32*)(wall + 0x230) == 1 && *(f32*)(wall + 0x54) >= lbl_8053C8CC)) {
+        JGeometry::TVec3<f32>* worldPosition = (JGeometry::TVec3<f32>*)(wall + 0xc);
+        overlayPosition = *worldPosition;
+        switch (*(s32*)(wall + 0x23c)) {
+        case 0: case 7: break;
+        case 1:
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(worldPosition, lbl_80464C30, 0xe9, 0);
             }
+            break;
+        case 2:
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(worldPosition, lbl_80464C44, 0x11, 0);
+            }
+            break;
+        case 3:
+            overlayDraw.ids[2] = 4;
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(worldPosition, lbl_80464C44, 0x200, &overlayDraw);
+            }
+            break;
+        case 4:
+            overlayDraw.b1d = -1;
+            overlayPosition.y += lbl_8053C8D0;
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(&overlayPosition, lbl_80464C30, 0x14c, &overlayDraw);
+            }
+            break;
+        case 5:
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(&overlayPosition, lbl_80464C44, 0x5e, &overlayDraw);
+            }
+            break;
+        case 6:
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(&overlayPosition, lbl_80464C44, 0x31, &overlayDraw);
+            }
+            break;
+        case 8:
+            if (*(s32*)(wall + 0x4) < 8) {
+                icwlDrawSprite(&overlayPosition, lbl_80464C44, 0x2c, &overlayDraw);
+            }
+            break;
         }
-    fn_801F02BC(this_, lbl_80464C44, *(s32*)(this_ + 0x254) + 0x1ca, &a, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
-    if (*(s32*)(this_ + 0x230) == 0) {
-        a.b1c = 1;
+        }
+    fn_801F02BC(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1ca, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
+    if (*(s32*)(wall + 0x230) == 0) {
+        wallDraw.b1c = 1;
     }
-    fn_801F02BC(this_, lbl_80464C44, *(s32*)(this_ + 0x254) + 0x1cb, &a, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
+    fn_801F02BC(wall, lbl_80464C44, *(s32*)(wall + 0x254) + 0x1cb, &wallDraw, 7, 0, 0, lbl_8053C8BC, lbl_8053C8BC);
 }
 
 static inline void icwlGetBox(u8* this_, ICWLBox* box) {
