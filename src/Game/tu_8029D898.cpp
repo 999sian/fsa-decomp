@@ -759,11 +759,11 @@ extern "C" u32 fn_8029E888(char* self, const volatile JGeometry::TVec2<f32>* pos
     return *(u16*)(self + 0x24) == 0x30;
 }
 #pragma opt_propagation reset
-extern "C" void fn_8029E928(void* self, JGeometry::TVec2<f32>* pos, u32 room, u32 value) {
+extern "C" void fn_8029E928(void* self, JGeometry::TVec2<f32> const* pos, u32 room, u32 value) {
     JGeometry::TVec2<f32> p;
     p.y = pos->y;
-    p.x = pos->x;
     void* mgr = lbl_8053AC98;
+    p.x = pos->x;
     s32 r = fn_80226BC4(&p, room & 0xfe);
     *(s32*)((char*)mgr + 0x20) = r;
     s32 idx = *(s32*)((char*)mgr + 0x20);
@@ -1169,16 +1169,17 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f effectPos;
     s32 player=(s32)p3;
+    u8 layer;
+    u32 tile;
     s32 roomIndex=(s32)room;
     void* linkedPlayer=p3;
     s32 root=(s32)linkedPlayer;
     if(IsPlayerLinked((void*)linkedPlayer))root=GetPlayerLinkTargetIndex((void*)linkedPlayer);
     pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)linkedPlayer);
-    u8 layer=8;
+    layer=8;
     if(roomIndex<8)layer=1;
     s32 kind=fn_802373EC(root);
-    s32 tileRoom=roomIndex+layer;
-    u32 tile=fn_802F9908(*(void**)(lbl_8053AB10+0x20),tileRoom,*(s32*)(self+0x20));
+    tile=fn_802F9908(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,*(s32*)(self+0x20));
     if(tile==14)return 0;
     if(player!=fn_8022EA0C((void*)linkedPlayer))return 0;
     if(tile!=0 || kind!=0) {
@@ -1192,10 +1193,10 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     if(kind!=0) {
         if(kind>=0 && kind<14) {
         s32 idx=*(s32*)(self+0x20);
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),tileRoom,idx,14);
+        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,14);
         s32 next=idx-16;
         if((idx&0x100)!=(next&0x100))next=idx-0x110;
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),tileRoom,next,14);
+        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,14);
         s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
         if(tile==0) {
@@ -1207,10 +1208,10 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         }
     } else {
         s32 idx=*(s32*)(self+0x20);
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),tileRoom,idx,0);
+        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,idx,0);
         s32 next=idx-16;
         if((idx&0x100)!=(next&0x100))next=idx-0x110;
-        fn_802F9974(*(void**)(lbl_8053AB10+0x20),tileRoom,next,0);
+        fn_802F9974(*(void**)(lbl_8053AB10+0x20),roomIndex+layer,next,0);
         s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
 
@@ -1234,7 +1235,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     case 0xb2:item=11;power=0x1000a;break;
     case 0xb3:item=12;power=0x1000b;break;
     case 0x100f:item=13;power=0x1000c;break;
-    case 0x30:case 0xb4:default:item=0;break;
+    case 0:default:item=0;break;
     }
     if(item==0) {
         if(kind!=0) {
@@ -1262,9 +1263,9 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         return 0;
     }
     if(*((u8*)lbl_8053AAF8+0x7e)==1) {
-        s32 spawnBits=0;
+        
         s32 playerBits=player<<26;
-        for(s32 i=0;i<4;i++,spawnBits+=0x1000000) {
+        for(s32 i=0;i<4;i++) {
             pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)i);
             effectPos.x=1.0f+pos.x;
     effectPos.y=pos.y-12.0f;
@@ -1272,37 +1273,37 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
             if(IsPlayerLinked((void*)i)==1 && root==GetPlayerLinkTargetIndex((void*)i)) {
                 if(i==player) {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x10000000+power),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(playerBits+(i<<24))+(0x10000000+power),-1,-1);
                 } else {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x30000000+power),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(playerBits+(i<<24))+(0x30000000+power),-1,-1);
                 }
                 fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
             } else if(i==root) {
                 if(i==player) {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(playerBits+(i<<24)+0x10000000),-1,-1);
                 } else {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(playerBits+(i<<24)+0x30000000),-1,-1);
                 }
                 fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
             }
         }
     } else {
-        s32 spawnBits=0;
+        
         s32 playerBits=player<<26;
-        for(s32 i=0;i<4;i++,spawnBits+=0x1000000) {
+        for(s32 i=0;i<4;i++) {
             pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)i);
             effectPos.x=1.0f+pos.x;
     effectPos.y=pos.y-12.0f;
     effectPos.z=pos.z;
             if(i==player) {
                 s32 r=fn_8023DE58((void*)i);
-                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
+                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(playerBits+(i<<24)+0x10000000),-1,-1);
             } else {
                 s32 r=fn_8023DE58((void*)i);
-                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
+                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(playerBits+(i<<24)+0x30000000),-1,-1);
             }
             fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
         }
