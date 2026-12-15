@@ -1566,15 +1566,16 @@ extern "C" void fn_80333078(char* this_) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_80333148(char* this_) {
+extern "C" void fn_80333148(char* actor) {
+    // Initialize the enemy from its spawn flags and aim variant 1 toward a player or the center of the bounds.
     extern unsigned char* lbl_8053AAF8;
     extern char* fn_802D6A9C(void);
-    extern int fn_80138A30(unsigned char* a);
-    extern int fn_801EEC98(char* a, void* h, u16* p5, int p6, int p7, s32* p8, int p9, int p10);
-    extern void fn_8023061C(int a, int b);
-    extern unsigned char fn_8022F9E4(s32 idx, s32 a0, s32 a1, s32 a2);
+    extern int fn_80138A30(unsigned char*);
+    extern int fn_801EEC98(char*, void*, u16*, int, int, s32*, int, int);
+    extern void fn_8023061C(int, int);
+    extern unsigned char fn_8022F9E4(s32, s32, s32, s32);
 
-    struct VT14 {
+    struct EnemyVirtuals {
         virtual void s00();
         virtual void s01();
         virtual void s02();
@@ -1591,162 +1592,162 @@ extern "C" void fn_80333148(char* this_) {
         virtual void s13();
     };
 
-    s32 local_18;
-    u16 local_8 = 0;
-    char* obj = this_;
+    s32 targetPlayer;
+    u16 heading = 0;
+    char* enemy = actor;
 
-    *(float*)(this_ + 0x60) = -7.0f;
-    *(float*)(this_ + 0x64) = -7.0f;
-    *(float*)(this_ + 0x68) = 7.0f;
-    *(float*)(this_ + 0x6c) = 7.0f;
-    *(float*)(this_ + 0x80) = -7.0f;
-    *(float*)(this_ + 0x84) = -7.0f;
-    *(float*)(this_ + 0x88) = 7.0f;
-    *(float*)(this_ + 0x8c) = 7.0f;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x258) = 0;
-    *(s32*)(this_ + 0x25c) = 0;
-    *(s32*)(this_ + 0x260) = 0;
-    *(s32*)(this_ + 0x234) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
-    *(s32*)(this_ + 0x25c) = (*(u32*)(this_ + 0x90) >> 8) & 3;
-    this_[0x2a1] = (*(u32*)(this_ + 0x90) >> 12) & 1;
-    this_[0x2a2] = (*(u32*)(this_ + 0x90) >> 13) & 1;
-    this_[0x2a3] = (*(u32*)(this_ + 0x90) >> 15) & 1;
-    this_[0x2a7] = (*(u32*)(this_ + 0x90) >> 14) & 1;
-    this_[0x2a8] = 0;
-    if (((VT14*)this_)->s11() == 1) {
-        obj[0x2a7] = 0;
+    *(f32*)(actor + 0x60) = -7.0f;
+    *(f32*)(actor + 0x64) = -7.0f;
+    *(f32*)(actor + 0x68) = 7.0f;
+    *(f32*)(actor + 0x6c) = 7.0f;
+    *(f32*)(actor + 0x80) = -7.0f;
+    *(f32*)(actor + 0x84) = -7.0f;
+    *(f32*)(actor + 0x88) = 7.0f;
+    *(f32*)(actor + 0x8c) = 7.0f;
+    *(s32*)(actor + 0x254) = 0;
+    *(s32*)(actor + 0x258) = 0;
+    *(s32*)(actor + 0x25c) = 0;
+    *(s32*)(actor + 0x260) = 0;
+    *(s32*)(actor + 0x234) = 0;
+    *(s32*)(actor + 0x238) = 0;
+    *(s32*)(actor + 0x23c) = 0;
+    *(s32*)(actor + 0x240) = 0;
+    *(s32*)(actor + 0x244) = 0;
+    *(s32*)(actor + 0x248) = 0;
+    *(s32*)(actor + 0x24c) = 0;
+    *(s32*)(actor + 0x250) = 0;
+    *(u16*)(actor + 0x94) = (*(u32*)(actor + 0x90) >> 4) & 0xf;
+    *(s32*)(actor + 0x25c) = (*(u32*)(actor + 0x90) >> 8) & 3;
+    actor[0x2a1] = (*(u32*)(actor + 0x90) >> 12) & 1;
+    actor[0x2a2] = (*(u32*)(actor + 0x90) >> 13) & 1;
+    actor[0x2a3] = (*(u32*)(actor + 0x90) >> 15) & 1;
+    actor[0x2a7] = (*(u32*)(actor + 0x90) >> 14) & 1;
+    actor[0x2a8] = 0;
+    if (((EnemyVirtuals*)actor)->s11() == 1) {
+        enemy[0x2a7] = 0;
     }
-    obj[0x2a4] = 1;
-    obj[0x2a5] = 1;
-    *(s32*)(obj + 0x290) = *(u32*)(obj + 0x90) & 0xf;
-    *(float*)(obj + 0x2d0) = *(float*)(obj + 0xc);
-    *(float*)(obj + 0x2d4) = *(float*)(obj + 0x10);
-    *(float*)(obj + 0x2d8) = *(float*)(obj + 0x14);
-    *(s32*)(obj + 0x108) = 1000;
-    *(s32*)(obj + 0x264) = 0;
-    *(s32*)(obj + 0x26c) = 0;
+    enemy[0x2a4] = 1;
+    enemy[0x2a5] = 1;
+    *(s32*)(enemy + 0x290) = *(u32*)(enemy + 0x90) & 0xf;
+    *(f32*)(enemy + 0x2d0) = *(f32*)(enemy + 0xc);
+    *(f32*)(enemy + 0x2d4) = *(f32*)(enemy + 0x10);
+    *(f32*)(enemy + 0x2d8) = *(f32*)(enemy + 0x14);
+    *(s32*)(enemy + 0x108) = 1000;
+    *(s32*)(enemy + 0x264) = 0;
+    *(s32*)(enemy + 0x26c) = 0;
     {
-    unsigned char* rng = lbl_8053AAF8;
-    *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-    {
-        u32 a = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        *(s16*)(obj + 0x29c) = 65536.0f * (*(float*)&a - 1.0f);
-    }
-    }
-    *(s16*)(obj + 0x29e) = 0;
-    *(u8*)(obj + 0x288) = 0xff;
-    *(float*)(obj + 0x2b0) = 0.0f;
-    *(s32*)(obj + 0x2ac) = 0;
-    *(s32*)(obj + 0x298) = 0;
-    *(s32*)(obj + 0x270) = 0;
-    *(s32*)(obj + 0x274) = 0;
-    *(s32*)(obj + 0x278) = 0;
-    *(s32*)(obj + 0x27c) = 50;
-    *(s32*)(obj + 0x280) = 0;
-    *(JGeometry::TVec3<f32>*)(obj + 0x2dc) = *(JGeometry::TVec3<f32>*)(obj + 0xc);
-    *(s32*)(obj + 0x294) = *(s32*)(obj + 4);
-    *(s32*)(obj + 0x268) = 10;
-    *(s32*)(obj + 0x2f4) = 0;
-    *(s32*)(obj + 0x2f8) = 0;
-    *(s32*)(obj + 0x2fc) = 0;
-    *(s32*)(obj + 0x300) = 0;
-    obj[0x2a0] = 1;
-    obj[0x2a9] = 1;
-    *(float*)(obj + 0x2b4) = 0.3f;
-    *(s32*)(obj + 0x28c) = 1;
-    if (lbl_8053AAF8[0x7f] == 0) {
-        *(s32*)(obj + 0x28c) = 4;
-        s32 n = fn_80138A30(lbl_8053AAF8);
-        s32 shift = 0;
-        for (; n > 0; n--) {
-            if (((lbl_8053AAF8[0x83] >> shift) & 3U) == 2) {
-                obj[0x2a0] = 0;
-                break;
-            }
-            shift += 2;
+        unsigned char* game = lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        {
+            u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+            *(s16*)(enemy + 0x29c) = 65536.0f * (*(f32*)&randomBits - 1.0f);
         }
     }
-    *(u8*)(obj + 0x2a6) = 0;
-    *(float*)(obj + 0x2b8) = 0.0f;
-    *(float*)(obj + 0x2bc) = 0.0f;
-    *(float*)(obj + 0x2c0) = 0.0f;
-    *(float*)(obj + 0x3c) = 0.0f;
-    *(float*)(obj + 0x40) = 0.0f;
-    *(float*)(obj + 0x44) = 0.0f;
-    *(float*)(obj + 0x2cc) = 0.0f;
-    *(float*)(obj + 0x2c8) = 0.0f;
-    *(float*)(obj + 0x2c4) = 0.0f;
-    *(float*)(obj + 0x184) = 20.0f;
-    *(s32*)(obj + 0x284) = 0;
-    *(JGeometry::TVec3<f32>*)(obj + 0x2e8) = *(JGeometry::TVec3<f32>*)(obj + 0xc);
+    *(s16*)(enemy + 0x29e) = 0;
+    *(u8*)(enemy + 0x288) = 0xff;
+    *(f32*)(enemy + 0x2b0) = 0.0f;
+    *(s32*)(enemy + 0x2ac) = 0;
+    *(s32*)(enemy + 0x298) = 0;
+    *(s32*)(enemy + 0x270) = 0;
+    *(s32*)(enemy + 0x274) = 0;
+    *(s32*)(enemy + 0x278) = 0;
+    *(s32*)(enemy + 0x27c) = 50;
+    *(s32*)(enemy + 0x280) = 0;
+    *(JGeometry::TVec3<f32>*)(enemy + 0x2dc) = *(JGeometry::TVec3<f32>*)(enemy + 0xc);
+    *(s32*)(enemy + 0x294) = *(s32*)(enemy + 4);
+    *(s32*)(enemy + 0x268) = 10;
+    *(s32*)(enemy + 0x2f4) = 0;
+    *(s32*)(enemy + 0x2f8) = 0;
+    *(s32*)(enemy + 0x2fc) = 0;
+    *(s32*)(enemy + 0x300) = 0;
+    enemy[0x2a0] = 1;
+    enemy[0x2a9] = 1;
+    *(f32*)(enemy + 0x2b4) = 0.3f;
+    *(s32*)(enemy + 0x28c) = 1;
+    if (lbl_8053AAF8[0x7f] == 0) {
+        *(s32*)(enemy + 0x28c) = 4;
+        s32 playersLeft = fn_80138A30(lbl_8053AAF8);
+        s32 playerShift = 0;
+        for (; playersLeft > 0; playersLeft--) {
+            if (((lbl_8053AAF8[0x83] >> playerShift) & 3U) == 2) {
+                enemy[0x2a0] = 0;
+                break;
+            }
+            playerShift += 2;
+        }
+    }
+    *(u8*)(enemy + 0x2a6) = 0;
+    *(f32*)(enemy + 0x2b8) = 0.0f;
+    *(f32*)(enemy + 0x2bc) = 0.0f;
+    *(f32*)(enemy + 0x2c0) = 0.0f;
+    *(f32*)(enemy + 0x3c) = 0.0f;
+    *(f32*)(enemy + 0x40) = 0.0f;
+    *(f32*)(enemy + 0x44) = 0.0f;
+    *(f32*)(enemy + 0x2cc) = 0.0f;
+    *(f32*)(enemy + 0x2c8) = 0.0f;
+    *(f32*)(enemy + 0x2c4) = 0.0f;
+    *(f32*)(enemy + 0x184) = 20.0f;
+    *(s32*)(enemy + 0x284) = 0;
+    *(JGeometry::TVec3<f32>*)(enemy + 0x2e8) = *(JGeometry::TVec3<f32>*)(enemy + 0xc);
 
-    switch (*(s32*)(obj + 0x290)) {
+    switch (*(s32*)(enemy + 0x290)) {
     default:
-        *(s32*)(obj + 0x230) = 0;
-        *(s32*)(obj + 0xb8) = 2;
+        *(s32*)(enemy + 0x230) = 0;
+        *(s32*)(enemy + 0xb8) = 2;
         break;
     case 2:
     case 3:
     case 8:
-        *(s32*)(obj + 0x230) = 3;
+        *(s32*)(enemy + 0x230) = 3;
         break;
     case 1:
-        fn_801EEC98(obj, *(void**)(obj + 0x198), &local_8, 0, 0, &local_18, 0, *(s32*)(obj + 0x28c));
-        *(s32*)(obj + 0x240) = 10;
-        if (local_18 == -1) {
-            char* m = fn_802D6A9C();
-            float y = 0.5f * (*(float*)(m + 0xcc) - *(float*)(m + 0xd4)) + *(float*)(m + 0xd4) - *(float*)(obj + 0xc);
-            float x = 0.5f * (*(float*)(m + 0xd0) - *(float*)(m + 0xd8)) + *(float*)(m + 0xd8) - *(float*)(obj + 0x10);
-            local_8 = enemyAngle(y, x);
+        fn_801EEC98(enemy, *(void**)(enemy + 0x198), &heading, 0, 0, &targetPlayer, 0, *(s32*)(enemy + 0x28c));
+        *(s32*)(enemy + 0x240) = 10;
+        if (targetPlayer == -1) {
+            char* bounds = fn_802D6A9C();
+            f32 dx = 0.5f * (*(f32*)(bounds + 0xcc) - *(f32*)(bounds + 0xd4)) + *(f32*)(bounds + 0xd4) - *(f32*)(enemy + 0xc);
+            f32 dy = 0.5f * (*(f32*)(bounds + 0xd0) - *(f32*)(bounds + 0xd8)) + *(f32*)(bounds + 0xd8) - *(f32*)(enemy + 0x10);
+            heading = enemyAngle(dx, dy);
         }
-        *(float*)(obj + 0x2b8) = 3.0f * JMath::sincosTable_.sinShort(local_8);
-        *(float*)(obj + 0x2bc) = 3.0f * JMath::sincosTable_.cosShort(local_8);
-        if (*(float*)(obj + 0x2b8) >= 0.0f) *(s32*)(obj + 0x98) = 0;
-        else *(s32*)(obj + 0x98) = 1;
-        obj[0x2a6] = 1;
-        *(s32*)(obj + 0x230) = 7;
+        *(f32*)(enemy + 0x2b8) = 3.0f * JMath::sincosTable_.sinShort(heading);
+        *(f32*)(enemy + 0x2bc) = 3.0f * JMath::sincosTable_.cosShort(heading);
+        if (*(f32*)(enemy + 0x2b8) >= 0.0f) *(s32*)(enemy + 0x98) = 0;
+        else *(s32*)(enemy + 0x98) = 1;
+        enemy[0x2a6] = 1;
+        *(s32*)(enemy + 0x230) = 7;
         break;
     case 4:
-        *(s32*)(obj + 0x290) = 1;
-        *(s32*)(obj + 0x240) = 1000;
-        *(s32*)(obj + 0x230) = 6;
+        *(s32*)(enemy + 0x290) = 1;
+        *(s32*)(enemy + 0x240) = 1000;
+        *(s32*)(enemy + 0x230) = 6;
         break;
     case 5:
-        *(s32*)(obj + 0xb8) = 2;
-        *(s32*)(obj + 0x290) = 0;
-        fn_8023061C(*(s32*)(obj + 0x25c), 0);
-        if (fn_8022F9E4(*(s32*)(obj + 0x25c), *(s32*)(obj + 0x198), 0, 0) == 1) {
-            *(s32*)(obj + 0x230) = 3;
+        *(s32*)(enemy + 0xb8) = 2;
+        *(s32*)(enemy + 0x290) = 0;
+        fn_8023061C(*(s32*)(enemy + 0x25c), 0);
+        if (fn_8022F9E4(*(s32*)(enemy + 0x25c), *(s32*)(enemy + 0x198), 0, 0) == 1) {
+            *(s32*)(enemy + 0x230) = 3;
         } else {
-            *(s32*)(obj + 0x230) = 2;
+            *(s32*)(enemy + 0x230) = 2;
         }
         break;
     case 6:
     case 7:
-        *(s32*)(obj + 0x230) = 0;
-        *(s32*)(obj + 0xb8) = 2;
-        if (*(s32*)(obj + 0x290) == 7) {
-            *(s32*)(obj + 0x290) = 6;
-            *(s32*)(obj + 0x230) = 1;
-            if (*(u8*)(obj + 0x2a2) == 1) {
-                unsigned char* rng = lbl_8053AAF8;
-                *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 a = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-                *(s32*)(obj + 0x240) = (s32)(200.0f * (*(float*)&a - 1.0f)) + 0xc8;
+        *(s32*)(enemy + 0x230) = 0;
+        *(s32*)(enemy + 0xb8) = 2;
+        if (*(s32*)(enemy + 0x290) == 7) {
+            *(s32*)(enemy + 0x290) = 6;
+            *(s32*)(enemy + 0x230) = 1;
+            if (*(u8*)(enemy + 0x2a2) == 1) {
+                unsigned char* game = lbl_8053AAF8;
+                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+                u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                *(s32*)(enemy + 0x240) = (s32)(200.0f * (*(f32*)&randomBits - 1.0f)) + 0xc8;
             } else {
-                unsigned char* rng = lbl_8053AAF8;
-                *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-                u32 a = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-                *(s32*)(obj + 0x240) = (s32)(100.0f * (*(float*)&a - 1.0f)) + 0x64;
+                unsigned char* game = lbl_8053AAF8;
+                *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+                u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+                *(s32*)(enemy + 0x240) = (s32)(100.0f * (*(f32*)&randomBits - 1.0f)) + 0x64;
             }
         }
         break;
