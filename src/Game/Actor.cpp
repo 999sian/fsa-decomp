@@ -3083,73 +3083,74 @@ inline f32 v09Rand01() {
     return *(f32*)&bits - 1.0f;
 }
 
-extern "C" u32 v09__5ActorFv(Actor* a, f32 dx, f32 dy, f32 spread) {
-    if (a->field_188 == -1) {
+extern "C" u32 v09__5ActorFv(Actor* actor, f32 offsetX, f32 offsetY, f32 spread) {
+    // Play defeat effects until the timer expires, then scatter rewards and record the defeat.
+    if (actor->mDefeatTimer == -1) {
         return 0;
     }
-    a->field_188 = a->field_188 - 1;
-    if ((a->field_188 & 7) == 0) {
+    actor->mDefeatTimer = actor->mDefeatTimer - 1;
+    if ((actor->mDefeatTimer & 7) == 0) {
         Vec pos;
-        atu5SetVec3f((const f32*)&a->field_0C, (f32*)&pos);
-        f32 half = 0.5f * spread;
-        pos.x = pos.x + (dx + (spread * v09Rand01() - half));
-        pos.y = pos.y + (dy + (spread * v09Rand01() - half));
-        SpawnParticleEffect(a->field_04, &pos, 1.0f, 0x68, 2, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, &pos, 1.0f, 0x69, 2, 0, 0, 0, 1);
+        atu5SetVec3f((const f32*)&actor->mPos, (f32*)&pos);
+        f32 halfSpread = 0.5f * spread;
+        pos.x = pos.x + (offsetX + (spread * v09Rand01() - halfSpread));
+        pos.y = pos.y + (offsetY + (spread * v09Rand01() - halfSpread));
+        SpawnParticleEffect(actor->mRoom, &pos, 1.0f, 0x68, 2, 0, 0, 0, 1);
+        SpawnParticleEffect(actor->mRoom, &pos, 1.0f, 0x69, 2, 0, 0, 0, 1);
     }
-    if ((a->field_188 & 0x1F) == 0) {
-        fn_801F0E34(a, 0x30001, 0);
+    if ((actor->mDefeatTimer & 0x1F) == 0) {
+        fn_801F0E34(actor, 0x30001, 0);
     }
-    if (a->field_188 == 0) {
-        if ((s32)a->field_04 < 8) {
-            fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), (f32*)&a->field_0C, 1.0f, 1.0f, 2, 0);
+    if (actor->mDefeatTimer == 0) {
+        if ((s32)actor->mRoom < 8) {
+            fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), (f32*)&actor->mPos, 1.0f, 1.0f, 2, 0);
         }
-        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.3f, 0x59, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5A, 1, 0, 0, 0, 1);
-        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5B, 1, 0, 0, 0, 1);
-        fn_801F0E34(a, 0x30001, 0);
+        SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.3f, 0x59, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.375f, 0x5A, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(actor->mRoom, (f32*)&actor->mPos, 0.375f, 0x5B, 1, 0, 0, 0, 1);
+        fn_801F0E34(actor, 0x30001, 0);
         GetActorPool();
         fn_801F6884();
         Vec pos;
-        atu5SetVec3f((const f32*)&a->field_0C, (f32*)&pos);
-        Actor_CreateByID(GetActorPool(), (u32)0x474F4C44, a->field_04, (f32*)&a->field_0C, (u32)0x50, -1, -1);
-        s32 start = 0;
-        if (a->field_1A0 == 0x42575254) {
-            if (a->field_90 == 1) {
-                start = 2;
+        atu5SetVec3f((const f32*)&actor->mPos, (f32*)&pos);
+        Actor_CreateByID(GetActorPool(), (u32)'GOLD', actor->mRoom, (f32*)&actor->mPos, (u32)0x50, -1, -1);
+        s32 firstDrop = 0;
+        if (actor->mActorId == 'BWRT') {
+            if (actor->field_90 == 1) {
+                firstDrop = 2;
             }
         }
-        for (s32 i = start; i < 5; i++) {
-            pos.x = a->field_0C.x;
-            pos.y = a->field_0C.y;
-            pos.z = a->field_0C.z;
-            s32 n = (i < 1) ? 7 : 4;
-            s32 slot = fn_801F8544(GetActorPool(), 0x52555059, a->field_04, (f32*)&pos, n);
-            if (slot >= 0) {
-                u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
-                if (a->field_1A0 == 0x4647414E) {
-                    Vec v;
-                    v09Set(&v, 2.0f - 4.0f * v09Rand01(), 0.5f - v09Rand01(), 3.0f * v09Rand01() + 3.0f);
-                    atu5SetVec3f((const f32*)&v, (f32*)(e + 0x3c));
-                } else if (a->field_1A0 == 0x424F4943) {
-                    Vec v;
-                    v09Set(&v, 2.0f - 4.0f * v09Rand01(), -5.0f, 0.0f);
-                    atu5SetVec3f((const f32*)&v, (f32*)(e + 0x3c));
+        for (s32 i = firstDrop; i < 5; i++) {
+            pos.x = actor->mPos.x;
+            pos.y = actor->mPos.y;
+            pos.z = actor->mPos.z;
+            s32 dropParam = (i < 1) ? 7 : 4;
+            s32 handle = fn_801F8544(GetActorPool(), 'RUPY', actor->mRoom, (f32*)&pos, dropParam);
+            if (handle >= 0) {
+                Actor* drop = (Actor*)ActorPool_GetByHandle(GetActorPool(), handle);
+                if (actor->mActorId == 'FGAN') {
+                    Vec velocity;
+                    v09Set(&velocity, 2.0f - 4.0f * v09Rand01(), 0.5f - v09Rand01(), 3.0f * v09Rand01() + 3.0f);
+                    atu5SetVec3f((const f32*)&velocity, (f32*)&drop->mVel);
+                } else if (actor->mActorId == 'BOIC') {
+                    Vec velocity;
+                    v09Set(&velocity, 2.0f - 4.0f * v09Rand01(), -5.0f, 0.0f);
+                    atu5SetVec3f((const f32*)&velocity, (f32*)&drop->mVel);
                 } else {
-                    Vec v;
-                    v09Set(&v, 2.0f - 4.0f * v09Rand01(), 2.0f - 4.0f * v09Rand01(), 3.0f * v09Rand01() + 3.0f);
-                    atu5SetVec3f((const f32*)&v, (f32*)(e + 0x3c));
+                    Vec velocity;
+                    v09Set(&velocity, 2.0f - 4.0f * v09Rand01(), 2.0f - 4.0f * v09Rand01(), 3.0f * v09Rand01() + 3.0f);
+                    atu5SetVec3f((const f32*)&velocity, (f32*)&drop->mVel);
                 }
             }
         }
-        a->field_11C = 0;
-        s32 id = a->field_16C;
-        if (id != -1) {
-            fn_802D7704(fn_802D6A9C(), id, a->field_1A8, a->field_04);
+        actor->field_11C = 0;
+        s32 defeatBit = actor->field_16C;
+        if (defeatBit != -1) {
+            fn_802D7704(fn_802D6A9C(), defeatBit, actor->field_1A8, actor->mRoom);
         } else {
-            fn_802D766C(fn_802D6A9C(), a->field_1A8, a->field_04);
+            fn_802D766C(fn_802D6A9C(), actor->field_1A8, actor->mRoom);
         }
-        if ((a->field_1A0 == 0x42575254 && a->field_90 == 1) || a->field_1A0 == 0x47524F4B) {
+        if ((actor->mActorId == 'BWRT' && actor->field_90 == 1) || actor->mActorId == 'GROK') {
             fn_80138B7C(lbl_8053AAF8);
         } else {
             fn_80458F9C(lbl_8053AF80, 0x3C);
