@@ -1,7 +1,7 @@
 #ifndef GAME_CUCCO_H
 #define GAME_CUCCO_H
 
-#include "Game/Actor.h"
+#include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 
 enum CuccoHit { CUCCO_HIT_NONE, CUCCO_HIT_NORMAL, CUCCO_HIT_FLAME };
