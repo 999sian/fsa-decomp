@@ -1,6 +1,13 @@
 #ifndef GAME_ROOMENTRY_H
 #define GAME_ROOMENTRY_H
 
+enum RoomStep {
+    ROOM_STEP_POS_X = 1,
+    ROOM_STEP_NEG_X = 2,
+    ROOM_STEP_POS_Y = 4,
+    ROOM_STEP_NEG_Y = 8
+};
+
 enum {
     ROOM_LONG_TIMER = 36000,
     ROOM_SHORT_TIMER = 10800,
