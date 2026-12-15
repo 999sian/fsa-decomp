@@ -1831,96 +1831,98 @@ extern "C" void fn_80307B58(s32 unused, s32 player, u8 flag) {
 #pragma opt_strength_reduction reset
 #pragma opt_common_subs reset
 extern "C" u8 fn_8022F5B0(s32);
-extern "C" void fn_8030801C(s32 param_1, s32 i) {
-    u8* pf;
-    u8* pl;
-    u8* p;
-    u8* q;
-    u8* ent;
-    u8 lv;
-    s32 ret;
-    int cnt;
-    s32 n;
-    s32 done;
-    s32 sum;
-    s32 k;
+extern "C" void fn_8030801C(s32 context, s32 playerIndex)
+{
+    // Build the default per-player GBA control packet and checksum its payload.
+    u8* secondControl;
+    u8* fourthControl;
+    u8* packet;
+    u8* unusedPacket;
+    u8* unusedEntry;
+    u8 messageInProgress;
+    s32 linkedPlayer;
+    int unusedCount;
+    s32 unusedIndex;
+    s32 unusedDone;
+    s32 unusedSum;
+    s32 unusedSlot;
 
     if (*((u8*)lbl_8053AAF0 + 0x78) >= 4) {
-        s32 st = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
-        if ((tu80301_isState7(st) & 0xff) || st == 0xb || st == 0xc) {
-            ((Hi_80301CD0*)(lbl_80506DE8 + i * 0x68 + 3))->y = 9;
+        s32 gameState = *(s32*)((u8*)lbl_8053AAF8 + 0x4c);
+        if ((tu80301_isState7(gameState) & 0xff) || gameState == 0xb || gameState == 0xc) {
+            ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 9;
         } else {
-            ((Hi_80301CD0*)(lbl_80506DE8 + i * 0x68 + 3))->y = 13;
+            ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 13;
         }
     } else {
-        ((Hi_80301CD0*)(lbl_80506DE8 + i * 0x68 + 3))->y = 13;
+        ((Hi_80301CD0*)(lbl_80506DE8 + playerIndex * 0x68 + 3))->y = 13;
     }
-    fn_803085A4(param_1, i);
-    p = lbl_80506DE8 + i * 0x68;
-    pf = p + 0xf;
-    pl = p + 0x17;
-    ((Ctl4_80301CD0*)(p + 0xb))->flag = 1;
-    p[0xa] = 0x80;
-    p[0x9] = 0xe0;
-    ((Ctl4_80301CD0*)(p + 0xb))->mode = 0;
-    p[0x8] = 0;
-    ((Ctl4_80301CD0*)pf)->flag = 1;
-    p[0xe] = 0x80;
-    p[0xd] = 0xe0;
-    ((Ctl4_80301CD0*)pf)->mode = 0;
-    p[0xc] = 0;
-    ((Ctl4_80301CD0*)(p + 0x13))->flag = 1;
-    p[0x12] = 0x80;
-    p[0x11] = 0xe0;
-    ((Ctl4_80301CD0*)(p + 0x13))->mode = 0;
-    p[0x10] = 0;
-    ((Ctl4_80301CD0*)pl)->flag = 1;
-    p[0x16] = 0x80;
-    p[0x15] = 0xe0;
-    ((Ctl4_80301CD0*)pl)->mode = 0;
-    p[0x14] = 0;
-    ((Ctl4_80301CD0*)(p + 0xb))->y = 0;
-    ((Ctl4_80301CD0*)(p + 0xb))->x = 0;
-    ((Ctl4_80301CD0*)pf)->y = 0;
-    ((Ctl4_80301CD0*)(p + 0x13))->y = 0;
-    ((Ctl4_80301CD0*)(p + 0x13))->x = 0;
-    ((Ctl4_80301CD0*)pl)->y = 0;
+    fn_803085A4(context, playerIndex);
+    packet = lbl_80506DE8 + playerIndex * 0x68;
+    secondControl = packet + 0xf;
+    fourthControl = packet + 0x17;
+    ((Ctl4_80301CD0*)(packet + 0xb))->flag = 1;
+    packet[0xa] = 0x80;
+    packet[0x9] = 0xe0;
+    ((Ctl4_80301CD0*)(packet + 0xb))->mode = 0;
+    packet[0x8] = 0;
+    ((Ctl4_80301CD0*)secondControl)->flag = 1;
+    packet[0xe] = 0x80;
+    packet[0xd] = 0xe0;
+    ((Ctl4_80301CD0*)secondControl)->mode = 0;
+    packet[0xc] = 0;
+    ((Ctl4_80301CD0*)(packet + 0x13))->flag = 1;
+    packet[0x12] = 0x80;
+    packet[0x11] = 0xe0;
+    ((Ctl4_80301CD0*)(packet + 0x13))->mode = 0;
+    packet[0x10] = 0;
+    ((Ctl4_80301CD0*)fourthControl)->flag = 1;
+    packet[0x16] = 0x80;
+    packet[0x15] = 0xe0;
+    ((Ctl4_80301CD0*)fourthControl)->mode = 0;
+    packet[0x14] = 0;
+    ((Ctl4_80301CD0*)(packet + 0xb))->y = 0;
+    ((Ctl4_80301CD0*)(packet + 0xb))->x = 0;
+    ((Ctl4_80301CD0*)secondControl)->y = 0;
+    ((Ctl4_80301CD0*)(packet + 0x13))->y = 0;
+    ((Ctl4_80301CD0*)(packet + 0x13))->x = 0;
+    ((Ctl4_80301CD0*)fourthControl)->y = 0;
 
-    ret = fn_8022EA0C(i);
+    linkedPlayer = fn_8022EA0C(playerIndex);
     if (*((u8*)lbl_8053AAF0 + 0x78) >= 4) {
-        lv = 0;
-        if (fn_8037F1E4(i) >= 1 && fn_8037F1E4(i) <= 5) lv = 1;
-        ((Ctl4_80301CD0*)pf)->x = lv != 0;
-        if (lbl_8053ACD0 != 0 && (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << i))) {
-            ((Ctl4_80301CD0*)pl)->x = tu80301_roomVisible(ret) != 0;
+        messageInProgress = 0;
+        if (fn_8037F1E4(playerIndex) >= 1 && fn_8037F1E4(playerIndex) <= 5) messageInProgress = 1;
+        ((Ctl4_80301CD0*)secondControl)->x = messageInProgress != 0;
+        if (lbl_8053ACD0 != 0 && (*((u8*)lbl_8053AAF8 + 0x82) & (u8)(1 << playerIndex))) {
+            ((Ctl4_80301CD0*)fourthControl)->x = tu80301_roomVisible(linkedPlayer) != 0;
         } else {
-            ((Ctl4_80301CD0*)pl)->x = 0;
+            ((Ctl4_80301CD0*)fourthControl)->x = 0;
         }
     } else {
-        ((Ctl4_80301CD0*)pf)->x = 0;
-        ((Ctl4_80301CD0*)pl)->x = 0;
+        ((Ctl4_80301CD0*)secondControl)->x = 0;
+        ((Ctl4_80301CD0*)fourthControl)->x = 0;
     }
 
-    tu80301_clearCtl(p, lbl_80541618[lbl_8053AD08] - 7);
+    tu80301_clearCtl(packet, lbl_80541618[lbl_8053AD08] - 7);
 
-    MsgEntry_80301CD0* entry = &((MsgEntry_80301CD0*)(lbl_804FBC18 + i * 0x2380))[lbl_80504A18[i]];
-    u32 total = 0;
+    MsgEntry_80301CD0* entry = &((MsgEntry_80301CD0*)(lbl_804FBC18 + playerIndex * 0x2380))[lbl_80504A18[playerIndex]];
+    u32 checksum = 0;
     if (entry->f118 == 0) {
-        int j;
-        u8* bytes;
-        int limit;
-        bytes = p + 8;
-        limit = lbl_80541618[lbl_8053AD08] * 4;
-        for (j = 8; j < limit; j++) total += *bytes++;
+        int byteIndex;
+        u8* payload;
+        int packetEnd;
+        payload = packet + 8;
+        packetEnd = lbl_80541618[lbl_8053AD08] * 4;
+        for (byteIndex = 8; byteIndex < packetEnd; byteIndex++) checksum += *payload++;
     } else {
-        int j;
-        u8* bytes;
-        int limit;
-        bytes = p + 8;
-        limit = lbl_80541618[lbl_8053AD08] * 4;
-        for (j = 8; j < limit; j++) total += *bytes++;
+        int byteIndex;
+        u8* payload;
+        int packetEnd;
+        payload = packet + 8;
+        packetEnd = lbl_80541618[lbl_8053AD08] * 4;
+        for (byteIndex = 8; byteIndex < packetEnd; byteIndex++) checksum += *payload++;
     }
-    p[0] = total;
+    packet[0] = checksum;
 }
 
 #pragma opt_strength_reduction reset
