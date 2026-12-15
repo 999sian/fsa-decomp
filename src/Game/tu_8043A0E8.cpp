@@ -1447,138 +1447,139 @@ extern "C" void fn_8043EDF8(u8* param_1) {
     }
 }
 
-extern "C" void* fn_8043EED8(u8* this_, s16 how) {
-    if (this_ != 0) {
-        *(void**)this_ = lbl_804B1920;
-        Fn8043EED8_Obj* o;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x290);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x290) = 0;
+// Destroy the HUD's owned components, clear its global pointer, and optionally free the HUD.
+extern "C" void* fn_8043EED8(u8* hud, s16 deleteFlag) {
+    if (hud != 0) {
+        *(void**)hud = lbl_804B1920;
+        Fn8043EED8_Obj* component;
+        component = *(Fn8043EED8_Obj**)(hud + 0x290);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x290) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x294);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x294) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x294);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x294) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x298);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x298) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x298);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x298) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2b8);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2b8) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2b8);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2b8) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2b0);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2b0) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2b0);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2b0) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x29c);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x29c) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x29c);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x29c) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2a8);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2a8) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2a8);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2a8) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2b4);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2b4) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2b4);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2b4) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2ac);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2ac) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2ac);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2ac) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2a4);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2a4) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2a4);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2a4) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2a0);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2a0) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2a0);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2a0) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x2bc);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x2bc) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x2bc);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x2bc) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x4);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x4) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x8);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x8) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0xc);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0xc) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x4);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x4) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x8);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x8) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0xc);
+        if (component) component->v02(1);
+        *(void**)(hud + 0xc) = 0;
         for (s32 i = 0; i < 12; i++) {
-            o = *(Fn8043EED8_Obj**)(this_ + 0x40 + i * 4);
-            if (o) o->v02(1);
-            *(void**)(this_ + 0x40 + i * 4) = 0;
+            component = *(Fn8043EED8_Obj**)(hud + 0x40 + i * 4);
+            if (component) component->v02(1);
+            *(void**)(hud + 0x40 + i * 4) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x70);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x70) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x74);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x74) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x258);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x258) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x25c);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x25c) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x260);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x260) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x264);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x264) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x268);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x268) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x26c);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x26c) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x270);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x270) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x274);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x274) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x278);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x278) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x27c);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x27c) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x280);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x280) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x284);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x284) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x288);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x288) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x28c);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x28c) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x70);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x70) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x74);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x74) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x258);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x258) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x25c);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x25c) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x260);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x260) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x264);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x264) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x268);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x268) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x26c);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x26c) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x270);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x270) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x274);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x274) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x278);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x278) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x27c);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x27c) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x280);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x280) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x284);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x284) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x288);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x288) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x28c);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x28c) = 0;
         for (s32 i = 0; i < 4; i++) {
-            o = *(Fn8043EED8_Obj**)(this_ + 0x14 + i * 4);
-            if (o) o->v02(1);
-            *(void**)(this_ + 0x14 + i * 4) = 0;
+            component = *(Fn8043EED8_Obj**)(hud + 0x14 + i * 4);
+            if (component) component->v02(1);
+            *(void**)(hud + 0x14 + i * 4) = 0;
         }
-        o = *(Fn8043EED8_Obj**)(this_ + 0x24);
-        if (o) o->v02(1);
-        *(void**)(this_ + 0x24) = 0;
-        o = *(Fn8043EED8_Obj**)(this_ + 0x10);
-        if (o) { if (o) o->v02(1);
-            *(void**)(this_ + 0x10) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x24);
+        if (component) component->v02(1);
+        *(void**)(hud + 0x24) = 0;
+        component = *(Fn8043EED8_Obj**)(hud + 0x10);
+        if (component) { if (component) component->v02(1);
+            *(void**)(hud + 0x10) = 0;
         }
         lbl_8053AED0 = 0;
-        if (how > 0) {
-            delete this_;
+        if (deleteFlag > 0) {
+            delete hud;
         }
     }
-    return this_;
+    return hud;
 }
 
 extern "C" void* __nw__FUl(u32 size);
