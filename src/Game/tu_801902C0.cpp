@@ -506,93 +506,94 @@ extern "C" void __ct__14WaveControllerFlll(void* self, s32 a, s32 b, s32 c);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_8016A3BC(void* archive, const void* a, const void* b, const void* c, const void* d, const void* e, u32 f, void* heap, void* p0, void* p1, const void* g, void* p2, void* h);
 extern "C" const char lbl_80467508[];
-extern "C" void* fn_801917E0(u8* param_1, void* param_2) {
-    u8* arc;
-    u8* arc2;
-    const char* str;
-    char nameA[32];
-    char nameB[32];
-    char nameC[32];
+// Load the scene models and animations into a solid heap, then create the wave controllers.
+extern "C" void* fn_801917E0(u8* scene, void* parentHeap) {
+    u8* sceneArchives;
+    u8* effectArchives;
+    const char* resourceNames;
+    char modelName[32];
+    char textureAnimationName[32];
+    char colorAnimationName[32];
 
-    str = lbl_80467508;
-    __construct_array(param_1 + 0x8, (void*)fn_80191E10, 0, 0x60, 7);
-    __construct_array(param_1 + 0x340, (void*)fn_80191E0C, 0, 0x24, 10);
-    __construct_array(param_1 + 0x4ac, (void*)fn_80191E08, 0, 0x28, 8);
-    __construct_array(param_1 + 0x5f0, (void*)fn_80191E04, 0, 0x14, 2);
-    __construct_array(param_1 + 0x61c, (void*)fn_80191E00, 0, 0x18, 0x10);
-    *(void**)param_1 = create__12JKRSolidHeapFUlP7JKRHeapb(-1, param_2, false);
-    becomeCurrentHeap__7JKRHeapFv(*(void**)param_1);
+    resourceNames = lbl_80467508;
+    __construct_array(scene + 0x8, (void*)fn_80191E10, 0, 0x60, 7);
+    __construct_array(scene + 0x340, (void*)fn_80191E0C, 0, 0x24, 10);
+    __construct_array(scene + 0x4ac, (void*)fn_80191E08, 0, 0x28, 8);
+    __construct_array(scene + 0x5f0, (void*)fn_80191E04, 0, 0x14, 2);
+    __construct_array(scene + 0x61c, (void*)fn_80191E00, 0, 0x18, 0x10);
+    *(void**)scene = create__12JKRSolidHeapFUlP7JKRHeapb(-1, parentHeap, false);
+    becomeCurrentHeap__7JKRHeapFv(*(void**)scene);
 
-    arc = lbl_80529DEC;
+    sceneArchives = lbl_80529DEC;
     {
-        u8* elem = param_1;
+        u8* entryBase = scene;
         for (s32 i = 0; i < 7; i++) {
-            sprintf(nameA, str + 0x10, i + 1);
-            sprintf(nameB, str + 0x20, i + 1);
-            sprintf(nameC, str + 0x30, i + 1);
-            if (((JKRArchive*)*(void**)(arc + 0x10))->getResource(0x4a334420, nameA) == 0) {
-                sprintf(nameA, str + 0x40);
-                sprintf(nameB, str + 0x50);
-                sprintf(nameC, str + 0x60);
+            sprintf(modelName, resourceNames + 0x10, i + 1);
+            sprintf(textureAnimationName, resourceNames + 0x20, i + 1);
+            sprintf(colorAnimationName, resourceNames + 0x30, i + 1);
+            if (((JKRArchive*)*(void**)(sceneArchives + 0x10))->getResource('J3D ', modelName) == 0) {
+                sprintf(modelName, resourceNames + 0x40);
+                sprintf(textureAnimationName, resourceNames + 0x50);
+                sprintf(colorAnimationName, resourceNames + 0x60);
             }
-            fn_8016A3BC(*(void**)(arc + 0x10), nameA, nameB, 0, nameC, 0, 0x20240000, *(void**)param_1, elem + 0x44, elem + 0x48, 0, elem + 0x4c, 0);
-            elem += 0x60;
+            fn_8016A3BC(*(void**)(sceneArchives + 0x10), modelName, textureAnimationName, 0, colorAnimationName, 0, 0x20240000, *(void**)scene, entryBase + 0x44, entryBase + 0x48, 0, entryBase + 0x4c, 0);
+            entryBase += 0x60;
         }
     }
 
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x70, str + 0x7c, 0, 0, 0, 0x20240000, *(void**)param_1, param_1 + 0x2b4, param_1 + 0x2bc, 0, 0, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x88, 0, 0, 0, 0, 0x20240000, *(void**)param_1, param_1 + 0x2b8, 0, 0, 0, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x94, str + 0xa0, 0, 0, 0, 0x20240000, *(void**)param_1, param_1 + 0x2d0, param_1 + 0x2d8, 0, 0, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0xac, str + 0xbc, 0, 0, 0, 0x240000, *(void**)param_1, param_1 + 0x2ec, param_1 + 0x2f0, 0, 0, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0xcc, str + 0xe0, 0, 0, 0, 0x240000, *(void**)param_1, param_1 + 0x30c, param_1 + 0x310, 0, 0, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0xf4, str + 0x104, 0, 0, 0, 0x240000, *(void**)param_1, param_1 + 0x32c, param_1 + 0x330, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x70, resourceNames + 0x7c, 0, 0, 0, 0x20240000, *(void**)scene, scene + 0x2b4, scene + 0x2bc, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x88, 0, 0, 0, 0, 0x20240000, *(void**)scene, scene + 0x2b8, 0, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x94, resourceNames + 0xa0, 0, 0, 0, 0x20240000, *(void**)scene, scene + 0x2d0, scene + 0x2d8, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0xac, resourceNames + 0xbc, 0, 0, 0, 0x240000, *(void**)scene, scene + 0x2ec, scene + 0x2f0, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0xcc, resourceNames + 0xe0, 0, 0, 0, 0x240000, *(void**)scene, scene + 0x30c, scene + 0x310, 0, 0, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0xf4, resourceNames + 0x104, 0, 0, 0, 0x240000, *(void**)scene, scene + 0x32c, scene + 0x330, 0, 0, 0);
 
     {
         s32 i;
-        u8* elem = param_1;
+        u8* entryBase = scene;
         for (i = 0; i < 10; i++) {
-            fn_8016A3BC(*(void**)(arc + 0x10), str + 0x114, str + 0x120, 0, str + 0x12c, 0, 0x240000, *(void**)param_1, elem + 0x358, elem + 0x35c, 0, elem + 0x360, 0);
-            elem += 0x24;
+            fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x114, resourceNames + 0x120, 0, resourceNames + 0x12c, 0, 0x240000, *(void**)scene, entryBase + 0x358, entryBase + 0x35c, 0, entryBase + 0x360, 0);
+            entryBase += 0x24;
         }
     }
 
-    arc2=lbl_80529DEC;
+    effectArchives=lbl_80529DEC;
     {
         s32 i;
-        u8* elem = param_1;
+        u8* entryBase = scene;
         for (i = 0; i < 8; i++) {
-            fn_8016A3BC(*(void**)(arc2 + 0x14), str + 0x138, str + 0x14c, str + 0x160, str + 0x178, str + 0x18c, 0x20240000, *(void**)param_1, elem + 0x4c0, elem + 0x4c4, elem + 0x4c8, elem + 0x4cc, elem + 0x4d0);
-            elem += 0x28;
+            fn_8016A3BC(*(void**)(effectArchives + 0x14), resourceNames + 0x138, resourceNames + 0x14c, resourceNames + 0x160, resourceNames + 0x178, resourceNames + 0x18c, 0x20240000, *(void**)scene, entryBase + 0x4c0, entryBase + 0x4c4, entryBase + 0x4c8, entryBase + 0x4cc, entryBase + 0x4d0);
+            entryBase += 0x28;
         }
     }
 
     {
-        u8* elem = param_1;
+        u8* entryBase = scene;
         for (s32 i = 0; i < 2; i++) {
-            fn_8016A3BC(*(void**)(arc2 + 0x14), str + 0x1a4, str + 0x1b4, 0, 0, 0, 0x01240000, *(void**)param_1, elem + 0x5fc, elem + 0x600, 0, 0, 0);
-            elem += 0x14;
+            fn_8016A3BC(*(void**)(effectArchives + 0x14), resourceNames + 0x1a4, resourceNames + 0x1b4, 0, 0, 0, 0x01240000, *(void**)scene, entryBase + 0x5fc, entryBase + 0x600, 0, 0, 0);
+            entryBase += 0x14;
         }
     }
 
     {
         s32 i;
-        u8* elem = param_1;
+        u8* entryBase = scene;
         for (i = 0; i < 16; i++) {
-            fn_8016A3BC(*(void**)(arc + 0x10), str + 0x1c4, str + 0x1d4, 0, 0, 0, 0x240000, *(void**)param_1, elem + 0x62c, elem + 0x630, 0, 0, 0);
-            elem += 0x18;
+            fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x1c4, resourceNames + 0x1d4, 0, 0, 0, 0x240000, *(void**)scene, entryBase + 0x62c, entryBase + 0x630, 0, 0, 0);
+            entryBase += 0x18;
         }
     }
 
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x1e4, str + 0x1f8, 0, str + 0x20c, 0, 0x240000, *(void**)param_1, param_1 + 0x7ac, param_1 + 0x7b0, 0, param_1 + 0x7b4, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x220, 0, 0, str + 0x234, 0, 0x10220000, *(void**)param_1, param_1 + 0x7c4, 0, 0, param_1 + 0x7c8, 0);
-    fn_8016A3BC(*(void**)(arc + 0x10), str + 0x248, str + 0x258, 0, str + 0x268, 0, 0x10240000, *(void**)param_1, param_1 + 0x7e0, param_1 + 0x7e4, 0, param_1 + 0x7e8, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x1e4, resourceNames + 0x1f8, 0, resourceNames + 0x20c, 0, 0x240000, *(void**)scene, scene + 0x7ac, scene + 0x7b0, 0, scene + 0x7b4, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x220, 0, 0, resourceNames + 0x234, 0, 0x10220000, *(void**)scene, scene + 0x7c4, 0, 0, scene + 0x7c8, 0);
+    fn_8016A3BC(*(void**)(sceneArchives + 0x10), resourceNames + 0x248, resourceNames + 0x258, 0, resourceNames + 0x268, 0, 0x10240000, *(void**)scene, scene + 0x7e0, scene + 0x7e4, 0, scene + 0x7e8, 0);
 
-    adjustSize__12JKRSolidHeapFv(*(void**)param_1);
-    becomeCurrentHeap__7JKRHeapFv(param_2);
+    adjustSize__12JKRSolidHeapFv(*(void**)scene);
+    becomeCurrentHeap__7JKRHeapFv(parentHeap);
 
-    *(WaveController**)(param_1+0x7b8) = new WaveController(0,0,8);
-    *(WaveController**)(param_1+0x7cc) = new WaveController(0,0,8);
-    return param_1;
+    *(WaveController**)(scene+0x7b8) = new WaveController(0,0,8);
+    *(WaveController**)(scene+0x7cc) = new WaveController(0,0,8);
+    return scene;
 }
 
 extern "C" void fn_80191E00(void) {}
