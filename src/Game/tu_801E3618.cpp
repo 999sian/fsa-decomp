@@ -204,16 +204,17 @@ extern "C" s32 fn_8023B6CC(s32 i);
 extern "C" void fn_801D7638(void* p);
 extern "C" void fn_801D76B4(void* p);
 extern "C" void fn_801D6D08(void* p);
-extern "C" u8 fn_801E3B2C(char* this_) {
-    s32 k;
+extern "C" u8 fn_801E3B2C(char* item) {
+    // Check nearby players and apply damage from all GBA hits or the first qualifying TV hit.
+    s32 nearbyPlayer;
     s32 room;
-    s32 j;
-    s32 i;
-    u8 ret = 0;
-    s32 state = *(s32*)(this_ + 0x248);
-    u8 ok = 1;
-    s32 out;
-    f32 rect[4];
+    s32 gbaPlayer;
+    s32 tvPlayer;
+    u8 tookDamage = 0;
+    s32 state = *(s32*)(item + 0x248);
+    u8 canTakeHit = 1;
+    s32 hitType;
+    f32 proximityBox[4];
 
     switch (state) {
     case 0:
@@ -230,102 +231,102 @@ extern "C" u8 fn_801E3B2C(char* this_) {
     case 0x18:
     case 0x19:
     case 0x1a:
-        ok = 0;
+        canTakeHit = 0;
         break;
     }
-    if (ok && state != 0x13 && (*(u32*)(this_ + 0x230) & 0x2000) &&
-        *(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053F530 &&
-        *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053F530) {
-        if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !fn_801CD2F8(*(void**)(this_ + 4)) &&
-            *(s32*)(this_ + 0x248) != 0xb && *(u8*)(this_ + 0x5d1) == 0) {
-            fn_801F31C4(this_, rect);
-            rect[0] -= lbl_8053F540;
-            rect[1] -= lbl_8053F540;
-            rect[2] += lbl_8053F540;
-            rect[3] += lbl_8053F540;
-            for (k = 0; k < 4; k++) {
-                if (fn_8023F264(k) && !fn_80236B50(k) && !fn_80230188(k) && !fn_8022D75C(k)) {
-                    room = *(s32*)(this_ + 4);
-                    s32 pr = fn_8023DE58(k);
-                    if (pr == room && fn_80235448(k) &&
-                        GetPlayerPosition(k)->z <= lbl_8053F544 && GetPlayerPosition(k)->z < fn_8023E578(k)->z &&
-                        ItemBase_inArea(rect, &GetPlayerPosition(k)->x)) {
-                        JGeometry::TVec3f* pl = GetPlayerPosition(k);
-                        f32 dy = *(f32*)(this_ + 0x10) - pl->y;
-                        f32 dx = *(f32*)(this_ + 0xc) - pl->x;
-                        *(u8*)(this_ + 0x5d1) = lbl_8053F0C4;
-                        f32 a = JMath::atanTable_.atan2_(dx, dy);
-                        *(s16*)(this_ + 0x5d2) = (s16)(a * lbl_8053F548);
-                        fn_80217A74(this_ + 0x448);
-                        fn_801F0E34(this_, 0x40062, 0);
+    if (canTakeHit && state != 0x13 && (*(u32*)(item + 0x230) & 0x2000) &&
+        *(f32*)(item + 0x68) - *(f32*)(item + 0x60) > lbl_8053F530 &&
+        *(f32*)(item + 0x6c) - *(f32*)(item + 0x64) > lbl_8053F530) {
+        if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && !fn_801CD2F8(*(void**)(item + 4)) &&
+            *(s32*)(item + 0x248) != 0xb && *(u8*)(item + 0x5d1) == 0) {
+            fn_801F31C4(item, proximityBox);
+            proximityBox[0] -= lbl_8053F540;
+            proximityBox[1] -= lbl_8053F540;
+            proximityBox[2] += lbl_8053F540;
+            proximityBox[3] += lbl_8053F540;
+            for (nearbyPlayer = 0; nearbyPlayer < 4; nearbyPlayer++) {
+                if (fn_8023F264(nearbyPlayer) && !fn_80236B50(nearbyPlayer) && !fn_80230188(nearbyPlayer) && !fn_8022D75C(nearbyPlayer)) {
+                    room = *(s32*)(item + 4);
+                    s32 playerRoom = fn_8023DE58(nearbyPlayer);
+                    if (playerRoom == room && fn_80235448(nearbyPlayer) &&
+                        GetPlayerPosition(nearbyPlayer)->z <= lbl_8053F544 && GetPlayerPosition(nearbyPlayer)->z < fn_8023E578(nearbyPlayer)->z &&
+                        ItemBase_inArea(proximityBox, &GetPlayerPosition(nearbyPlayer)->x)) {
+                        JGeometry::TVec3f* playerPos = GetPlayerPosition(nearbyPlayer);
+                        f32 dy = *(f32*)(item + 0x10) - playerPos->y;
+                        f32 dx = *(f32*)(item + 0xc) - playerPos->x;
+                        *(u8*)(item + 0x5d1) = lbl_8053F0C4;
+                        f32 angle = JMath::atanTable_.atan2_(dx, dy);
+                        *(s16*)(item + 0x5d2) = (s16)(angle * lbl_8053F548);
+                        fn_80217A74(item + 0x448);
+                        fn_801F0E34(item, 0x40062, 0);
                         break;
                     }
                 }
             }
         }
-        if (fn_801CD2F8(*(void**)(this_ + 4))) {
-            for (j = 0; j < 4; j++) {
-                if (fn_801F285C(this_, 0, &out, 1, j) == j) {
-                    if (fn_801F37AC(this_, fn_8023B6CC(j), GetPlayerPosition(j), 2, out, j)) {
-                        ret = 1;
-                        if (fn_80235448(j)) {
-                            *(u32*)(this_ + 0x230) |= 0x10000;
-                            fn_801D63D0(this_);
+        if (fn_801CD2F8(*(void**)(item + 4))) {
+            for (gbaPlayer = 0; gbaPlayer < 4; gbaPlayer++) {
+                if (fn_801F285C(item, 0, &hitType, 1, gbaPlayer) == gbaPlayer) {
+                    if (fn_801F37AC(item, fn_8023B6CC(gbaPlayer), GetPlayerPosition(gbaPlayer), 2, hitType, gbaPlayer)) {
+                        tookDamage = 1;
+                        if (fn_80235448(gbaPlayer)) {
+                            *(u32*)(item + 0x230) |= 0x10000;
+                            fn_801D63D0(item);
                         }
                     }
                 }
             }
-            if (ret) {
-                *(s32*)(this_ + 0xf8) = 0;
-                fn_801F0E34(this_, 0x40005, 0);
-                if (*(s32*)(this_ + 0x508) != 4) {
-                    fn_801D7638(this_ + 0x4c4);
-                    fn_801D76B4(this_ + 0x4c4);
+            if (tookDamage) {
+                *(s32*)(item + 0xf8) = 0;
+                fn_801F0E34(item, 0x40005, 0);
+                if (*(s32*)(item + 0x508) != 4) {
+                    fn_801D7638(item + 0x4c4);
+                    fn_801D76B4(item + 0x4c4);
                 }
-                if (*(s32*)(this_ + 0x108) <= lbl_8053F0C0) {
-                    *(u32*)(this_ + 0x230) |= 0x8000;
-                    *(s32*)(this_ + 0x108) = 10;
+                if (*(s32*)(item + 0x108) <= lbl_8053F0C0) {
+                    *(u32*)(item + 0x230) |= 0x8000;
+                    *(s32*)(item + 0x108) = 10;
                 }
             }
         } else {
-            if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && *(s32*)(this_ + 0x248) != 0xb) {
+            if (*((u8*)lbl_8053AAF8 + 0x7e) != 0 && *(s32*)(item + 0x248) != 0xb) {
                 return 0;
             }
-            if (*(s32*)(this_ + 0x248) != 9) {
-                for (i = 0; i < 4; i++) {
-                    if (fn_801F285C(this_, 0, &out, 1, i) == i && fn_80235448(i)) {
-                        if (fn_801F37AC(this_, fn_8023B6CC(i), GetPlayerPosition(i), 2, out, i)) {
+            if (*(s32*)(item + 0x248) != 9) {
+                for (tvPlayer = 0; tvPlayer < 4; tvPlayer++) {
+                    if (fn_801F285C(item, 0, &hitType, 1, tvPlayer) == tvPlayer && fn_80235448(tvPlayer)) {
+                        if (fn_801F37AC(item, fn_8023B6CC(tvPlayer), GetPlayerPosition(tvPlayer), 2, hitType, tvPlayer)) {
                             f32 zero = lbl_8053F530;
-                            *(u32*)(this_ + 0x230) |= 0x10000;
-                            *(s32*)(this_ + 0xf8) = 0;
-                            *(f32*)(this_ + 0x3c) = zero;
-                            *(f32*)(this_ + 0x40) = zero;
-                            *(f32*)(this_ + 0x44) = zero;
-                            *(f32*)(this_ + 0x254) = zero;
-                            fn_801D6D08(this_ + 0x52c);
-                            fn_80217A74(this_ + 0x448);
-                            fn_801F0E34(this_, 0x40005, 0);
-                            if (*(s32*)(this_ + 0x108) <= 0) {
-                                *(s32*)(this_ + 0xd8) = 0x10;
-                                *(s32*)(this_ + 0xdc) = 0x10;
-                                fn_801D5D84(this_, 0x18);
-                                fn_801D7638(this_ + 0x4c4);
-                                fn_801D76B4(this_ + 0x4c4);
+                            *(u32*)(item + 0x230) |= 0x10000;
+                            *(s32*)(item + 0xf8) = 0;
+                            *(f32*)(item + 0x3c) = zero;
+                            *(f32*)(item + 0x40) = zero;
+                            *(f32*)(item + 0x44) = zero;
+                            *(f32*)(item + 0x254) = zero;
+                            fn_801D6D08(item + 0x52c);
+                            fn_80217A74(item + 0x448);
+                            fn_801F0E34(item, 0x40005, 0);
+                            if (*(s32*)(item + 0x108) <= 0) {
+                                *(s32*)(item + 0xd8) = 0x10;
+                                *(s32*)(item + 0xdc) = 0x10;
+                                fn_801D5D84(item, 0x18);
+                                fn_801D7638(item + 0x4c4);
+                                fn_801D76B4(item + 0x4c4);
                             } else {
-                                *(s32*)(this_ + 0xd8) = 0xb4;
-                                *(s32*)(this_ + 0xdc) = 0xb4;
-                                fn_801D63D0(this_);
-                                if (*(s32*)(this_ + 0x508) != 4) {
-                                    fn_801D7638(this_ + 0x4c4);
-                                    fn_801D76B4(this_ + 0x4c4);
+                                *(s32*)(item + 0xd8) = 0xb4;
+                                *(s32*)(item + 0xdc) = 0xb4;
+                                fn_801D63D0(item);
+                                if (*(s32*)(item + 0x508) != 4) {
+                                    fn_801D7638(item + 0x4c4);
+                                    fn_801D76B4(item + 0x4c4);
                                 }
-                                if (*(s32*)(this_ + 0x108) <= lbl_8053F0C0) {
-                                    fn_801D5D84(this_, 10);
+                                if (*(s32*)(item + 0x108) <= lbl_8053F0C0) {
+                                    fn_801D5D84(item, 10);
                                 } else {
-                                    *(u32*)(this_ + 0x230) |= 0x8000;
+                                    *(u32*)(item + 0x230) |= 0x8000;
                                 }
                             }
-                            ret = 1;
+                            tookDamage = 1;
                             break;
                         }
                     }
@@ -333,7 +334,7 @@ extern "C" u8 fn_801E3B2C(char* this_) {
             }
         }
     }
-    return ret;
+    return tookDamage;
 }
 
 #pragma opt_propagation off
