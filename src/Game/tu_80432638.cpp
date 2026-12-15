@@ -358,7 +358,7 @@ extern "C" void* fn_804337B0(void* this_, s16 how) {
 	return this_;
 }
 
-extern "C" void fn_80402F04(void* obj, void* pane);
+extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" const f32 lbl_80543BB8;
 extern "C" const f32 lbl_80543BA8;
 extern "C" void* lbl_804AF86C[];
@@ -393,19 +393,19 @@ extern "C" void* fn_8043395C(void* this_) {
 	((J2DScreen*)*(void**)(self + 0x4))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x10));
 
 	*(T80431_Res**)(self + 0x18) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x18), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703031ULL));
+	PaneState_Init(*(void**)(self + 0x18), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703031ULL));
 
 	*(T80431_Res**)(self + 0x1c) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x1c), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703032ULL));
+	PaneState_Init(*(void**)(self + 0x1c), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703032ULL));
 
 	*(T80431_Res**)(self + 0x20) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x20), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703033ULL));
+	PaneState_Init(*(void**)(self + 0x20), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703033ULL));
 
 	*(T80431_Res**)(self + 0x24) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x24), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703034ULL));
+	PaneState_Init(*(void**)(self + 0x24), ((J2DScreen*)*(void**)(self + 0x4))->search(0x0000005073703034ULL));
 
 	*(T80431_Res**)(self + 0x34) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x34), ((J2DScreen*)*(void**)(self + 0x4))->search(0x004E646174613032ULL));
+	PaneState_Init(*(void**)(self + 0x34), ((J2DScreen*)*(void**)(self + 0x4))->search(0x004E646174613032ULL));
 	*(u8*)(*(char**)(*(char**)(self + 0x34) + 4) + 0xb0) = 0;
 
 
@@ -438,13 +438,13 @@ extern "C" void* fn_8043395C(void* this_) {
 	((J2DScreen*)*(void**)(self + 0x8))->setAnimation((J2DAnmTextureSRTKey*)*(void**)(self + 0x14));
 
 	*(T80431_Res**)(self + 0x28) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x28), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703031ULL));
+	PaneState_Init(*(void**)(self + 0x28), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703031ULL));
 
 	*(T80431_Res**)(self + 0x2c) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x2c), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703033ULL));
+	PaneState_Init(*(void**)(self + 0x2c), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703033ULL));
 
 	*(T80431_Res**)(self + 0x30) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x30), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703034ULL));
+	PaneState_Init(*(void**)(self + 0x30), ((J2DScreen*)*(void**)(self + 0x8))->search(0x0000005073703034ULL));
 
 
 	f32 ox2c = *(f32*)(*(char**)(self + 0x2c) + 0x10);
@@ -470,7 +470,7 @@ extern "C" void* fn_8043395C(void* this_) {
 	*(J2DScreen**)(self + 0xc) = new J2DScreen;
 	((J2DScreen*)*(void**)(self + 0xc))->setPriority("main_diving.blo", 0x01100000, *(JKRArchive**)(mgr + 0x20));
 	*(T80431_Res**)(self + 0x3c) = new T80431_Res;
-	fn_80402F04(*(void**)(self + 0x3c), ((J2DScreen*)*(void**)(self + 0xc))->search(0x004E646174613030ULL));
+	PaneState_Init(*(void**)(self + 0x3c), ((J2DScreen*)*(void**)(self + 0xc))->search(0x004E646174613030ULL));
 
 
 	*(u32*)(self + 0x90) = 0;

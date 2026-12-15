@@ -812,7 +812,7 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
 
 extern "C" char lbl_804AF86C[];
 
-// Moves one pane of a screen (fn_80402F04 attaches the pane).
+// Moves one pane of a screen (PaneState_Init attaches the pane).
 struct TotalPaneMover {
     TotalPaneMover() { *(void**)this = lbl_804AF86C; }
     u8 mData[0x2c];
@@ -871,7 +871,7 @@ typedef void (*FsaSet2)(void*, void*, void*);
 extern "C" char lbl_804AF86C[];
 extern "C" void* lbl_8053AD78;
 extern "C" void* __nw__FUl(u32);
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" void* fn_80403144(u32, void*);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(void*);
 extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
@@ -902,24 +902,24 @@ TotalScreen::TotalScreen() {
     fn_803832BC(((J2DTextBox*)mScreen->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);
 
     mYes = new TotalPaneMover();
-    fn_80402F04(mYes, mScreen->search('Pyesb04'));
+    PaneState_Init(mYes, mScreen->search('Pyesb04'));
     mNo = new TotalPaneMover();
-    fn_80402F04(mNo, mScreen->search('Pnob04'));
+    PaneState_Init(mNo, mScreen->search('Pnob04'));
     mCursor = new TotalPaneMover();
-    fn_80402F04(mCursor, mScreen->search('Paccur02'));
+    PaneState_Init(mCursor, mScreen->search('Paccur02'));
     mTitle = new TotalPaneMover();
-    fn_80402F04(mTitle, mScreen->search('Pttlbk05'));
+    PaneState_Init(mTitle, mScreen->search('Pttlbk05'));
     mPlayers[0] = new TotalPaneMover();
-    fn_80402F04(mPlayers[0], mScreen->search('Ndata03'));
+    PaneState_Init(mPlayers[0], mScreen->search('Ndata03'));
     mPlayers[1] = new TotalPaneMover();
-    fn_80402F04(mPlayers[1], mScreen->search('Pblk03'));
+    PaneState_Init(mPlayers[1], mScreen->search('Pblk03'));
     mPlayers[2] = new TotalPaneMover();
-    fn_80402F04(mPlayers[2], mScreen->search('Pblk02'));
+    PaneState_Init(mPlayers[2], mScreen->search('Pblk02'));
     mPlayers[3] = new TotalPaneMover();
-    fn_80402F04(mPlayers[3], mScreen->search('Pblk01'));
+    PaneState_Init(mPlayers[3], mScreen->search('Pblk01'));
     mScreen->search('Ndata05')->hide();
     mStar = new TotalPaneMover();
-    fn_80402F04(mStar, mStarScreen->search('ROOT'));
+    PaneState_Init(mStar, mStarScreen->search('ROOT'));
     _48 = *(void**)((u8*)lbl_8053AED8 + 8);
 
     OSInitFastCast();

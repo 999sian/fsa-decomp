@@ -99,7 +99,7 @@ extern char lbl_80529DEC[];
 extern void* __nw__FUl(unsigned long size);
 extern void __ct__9J2DScreenFv();
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
-extern void fn_80402F04(void* a, void* b);
+extern void PaneState_Init(void* a, void* b);
 extern void* lbl_8053AED0;
 extern f32 fn_8043D514(void* a);
 extern f32 fn_8043D57C(void* a);
@@ -117,9 +117,12 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, cons
 #pragma opt_propagation off
 extern "C" void fn_80447618(Obj80447C30* self) {
     Obj80447C30* p;
-    const TagEntry* params;
-    s32 i;
-    for (i = 0, params = &lbl_80490410[0], p = self; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
+    const TagEntry* __restrict params;
+    int i;
+    params = lbl_80490410;
+    i = 0;
+    p = self;
+    for (; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
         if (i < 2) {
             fn_80402E08(p->a[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
             fn_80402E08(p->b[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
@@ -225,12 +228,12 @@ extern "C" Obj80447C30* fn_80447C30(Obj80447C30* self) {
         if (p) p->vt = &lbl_804AF86C;
         self->a[i] = p;
         u64 tag0 = lbl_80490410[i].tag0;
-        fn_80402F04(self->a[i], self->screen->search(tag0));
+        PaneState_Init(self->a[i], self->screen->search(tag0));
         p = (PaneCtrl*)operator new(0x2c);
         if (p) p->vt = &lbl_804AF86C;
         self->b[i] = p;
         u64 tag1 = lbl_80490410[i].tag1;
-        fn_80402F04(self->b[i], self->screen->search(tag1));
+        PaneState_Init(self->b[i], self->screen->search(tag1));
     }
     self->f28 = 0;
     self->f29 = 0;

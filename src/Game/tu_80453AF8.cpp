@@ -335,7 +335,7 @@ struct T80454DEC_Entry {
     u8 fields[0x28];
     T80454DEC_Entry() { vtable = lbl_804AF86C; }
 };
-extern "C" void fn_80402F04(void* a, void* b);
+extern "C" void PaneState_Init(void* a, void* b);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void* getBounds__7J2DPaneFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 pri, void* archive);
@@ -372,15 +372,15 @@ extern "C" u8* fn_80454DEC(u8* p) {
     s = __nw__FUl(0x2c);
     if (s) *(void**)s = lbl_804AF86C;
     *(void**)(p+8) = s;
-    fn_80402F04(*(void**)(p+8), self->screen->search(0x50626c61636bULL));
+    PaneState_Init(*(void**)(p+8), self->screen->search(0x50626c61636bULL));
     s = __nw__FUl(0x2c);
     if (s) *(void**)s = lbl_804AF86C;
     *(void**)(p+12) = s;
-    fn_80402F04(*(void**)(p+12), self->screen->search(0x4e646174613031ULL));
+    PaneState_Init(*(void**)(p+12), self->screen->search(0x4e646174613031ULL));
     for (i=0; i<3; i++) {
         s = new T80454DEC_Entry;
         self->entries[i] = s;
-        fn_80402F04(self->entries[i], self->screen->search(((u64*)lbl_80491470)[i]));
+        PaneState_Init(self->entries[i], self->screen->search(((u64*)lbl_80491470)[i]));
     }
     *(s16*)(p+0x1c) = 0;
     *(s16*)(p+0x1e) = 2;

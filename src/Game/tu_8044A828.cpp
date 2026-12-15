@@ -70,19 +70,19 @@ SetHudDigit(self,lbl_80490E00,20,b%10);
 #pragma opt_propagation off
 extern "C" void fn_8044A828(void* self_) {
     u16 v;
-    int tens;
-    int rem;
+    void* handle;
+    int i;
     int a;
     void* obj;
-    u8* p;
-    int i;
-    void* handle;
+    void** p;
+    int rem;
+    int tens;
     u8* self = (u8*)self_;
-    p = self;
+    p = (void**)self;
 
     for (i = 0; i < 2; i++) {
-        fn_80402E08(*(void**)(p + 8), lbl_80543DB8, fn_8043D514(lbl_8053AED0));
-        p += 4;
+        fn_80402E08(p[2], lbl_80543DB8, fn_8043D514(lbl_8053AED0));
+        p++;
     }
     if (self[0x14] & 1) {
         obj = ((J2DPane*)*(void**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16));
@@ -246,7 +246,7 @@ extern "C" void* fn_8044B3FC(VObj** param_1, short param_2) {
 extern "C" void __ct__9J2DScreenFv(J2DScreen* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(J2DScreen* self, const char* name, u32 flags, void* archive);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void fn_80402F04(void* self, u32 value);
+extern "C" void PaneState_Init(void* self, u32 value);
 extern "C" void* lbl_804AF86C[];
 extern "C" char lbl_80490F30[];
 extern "C" u8 lbl_80529DEC[];
@@ -264,13 +264,13 @@ extern "C" void* fn_8044B4B8(VObj** param_1) {
         *(void**)a = lbl_804AF86C;
     }
     param_1[2] = a;
-    fn_80402F04(param_1[2], (u32)((J2DPane*)param_1[1])->search(0x4e646174613030LL));
+    PaneState_Init(param_1[2], (u32)((J2DPane*)param_1[1])->search(0x4e646174613030LL));
     VObj* b = (VObj*)__nw__FUl(0x2c);
     if (b != 0) {
         *(void**)b = lbl_804AF86C;
     }
     param_1[3] = b;
-    fn_80402F04(param_1[3], (u32)((J2DPane*)param_1[1])->search(0x4e646174613031LL));
+    PaneState_Init(param_1[3], (u32)((J2DPane*)param_1[1])->search(0x4e646174613031LL));
     *(u16*)(param_1 + 4) = 0;
     *(u8*)((u8*)param_1 + 0x12) = 0;
     *(u8*)((u8*)param_1 + 0x13) = 0;

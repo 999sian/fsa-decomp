@@ -2779,7 +2779,7 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void __ct__Q28JUtility6TColorFv(void*);
 extern "C" void OSReport(const char*, ...);
 extern "C" char lbl_804AF86C[];
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" void fn_80444B68(void*);
 extern "C" void MemCardMenu_Init(void*, void*, s32);
 extern "C" void fn_8045B46C(void*, s8, void*, s32, s32);
@@ -2978,7 +2978,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			row = rows;
 			for (s32 j = 0; j < 3; j++, q += 4, row++) {
 				*(PaneRef**)(q + 0x28) = menuNewRef();
-				fn_80402F04(*(void**)(q + 0x28), menuSearch(*(J2DPane**)(self + 0x10), *row));
+				PaneState_Init(*(void**)(q + 0x28), menuSearch(*(J2DPane**)(self + 0x10), *row));
 			}
 		}
 	}
@@ -2987,7 +2987,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		const u64* row = (const u64*)(base + 0x520);
 		for (s32 i = 0; i < 0xf; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0x278) = menuNewRef();
-			fn_80402F04(*(void**)(p + 0x278), menuSearch(*(J2DPane**)(self + 0x10), *row));
+			PaneState_Init(*(void**)(p + 0x278), menuSearch(*(J2DPane**)(self + 0x10), *row));
 			for (s32 j = 0; j < 0x14; j++) {
 				fn_80402628(*(PaneRef**)(p + 0x278), 0x14, (*(PaneRef**)(p + 0x278))->alpha, 0);
 			}
@@ -2995,26 +2995,26 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	}
 
 	*(PaneRef**)(self + 0xc8) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0xc8), (*(J2DPane**)(self + 0xc))->search(0x50746573746d6170ULL));
+	PaneState_Init(*(void**)(self + 0xc8), (*(J2DPane**)(self + 0xc))->search(0x50746573746d6170ULL));
 	*(PaneRef**)(self + 0xcc) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0xcc), (*(J2DPane**)(self + 0xc))->search(0x50746f776572ULL));
+	PaneState_Init(*(void**)(self + 0xcc), (*(J2DPane**)(self + 0xc))->search(0x50746f776572ULL));
 	(*(PaneRef**)(self + 0xcc))->pane->hide();
 	*(PaneRef**)(self + 0xd0) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0xd0), (*(J2DPane**)(self + 0xc))->search(0x004e646174613038ULL));
+	PaneState_Init(*(void**)(self + 0xd0), (*(J2DPane**)(self + 0xc))->search(0x004e646174613038ULL));
 	{
 		u8* p = self;
 		const u64* row = (const u64*)(base + 0x8d0);
 		for (s32 i = 0; i < 0x12; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0xd4) = menuNewRef();
-			fn_80402F04(*(void**)(p + 0xd4), menuSearch(*(J2DPane**)(self + 0xc), *row));
+			PaneState_Init(*(void**)(p + 0xd4), menuSearch(*(J2DPane**)(self + 0xc), *row));
 		}
 	}
 	*(PaneRef**)(self + 0x11c) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x11c), (*(J2DPane**)(self + 0x10))->search(0x004e646174613037ULL));
+	PaneState_Init(*(void**)(self + 0x11c), (*(J2DPane**)(self + 0x10))->search(0x004e646174613037ULL));
 	*(PaneRef**)(self + 0x120) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x120), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL));
+	PaneState_Init(*(void**)(self + 0x120), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL));
 	*(PaneRef**)(self + 0x124) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x124), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL));
+	PaneState_Init(*(void**)(self + 0x124), (*(J2DPane**)(self + 0x10))->search(0x0050706c616e3031ULL));
 
 	pairs = (const u64*)(base + 0x100);
 	{
@@ -3022,7 +3022,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		const u64* row = pairs;
 		for (s32 i = 0; i < 0x20; i++, p += 4, row += 2) {
 			*(PaneRef**)(p + 0x128) = menuNewRef();
-			fn_80402F04(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
+			PaneState_Init(*(void**)(p + 0x128), menuSearch(*(J2DPane**)(self + 0x10), row[0]));
 			if (i != 2 && i != 6 && i != 0xa && i != 0xe && i != 0x12 && i != 0x16 && i != 0x1a && i != 0x1d) {
 				((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[0]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
 				((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(row[1]))->setBlackWhite(JUtility::TColor(255, 255, 120, 0), JUtility::TColor(255, 255, 120, 255));
@@ -3033,7 +3033,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		u8* p = self;
 		for (s32 i = 0; i < 0x18; i++, p += 4) {
 			*(PaneRef**)(p + 0x1a8) = menuNewRef();
-			fn_80402F04(*(void**)(p + 0x1a8), menuSearch(*(J2DPane**)(self + 0x10), ((const u64(*)[3])(base + 0x598))[i / 3][i % 3]));
+			PaneState_Init(*(void**)(p + 0x1a8), menuSearch(*(J2DPane**)(self + 0x10), ((const u64(*)[3])(base + 0x598))[i / 3][i % 3]));
 		}
 	}
 	{
@@ -3041,22 +3041,22 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		const u64* row = (const u64*)(base + 0x340);
 		for (s32 i = 0; i < 8; i++, p += 4, row++) {
 			*(PaneRef**)(p + 0x208) = menuNewRef();
-			fn_80402F04(*(void**)(p + 0x208), menuSearch(*(J2DPane**)(self + 0x10), *row));
+			PaneState_Init(*(void**)(p + 0x208), menuSearch(*(J2DPane**)(self + 0x10), *row));
 		}
 	}
 
 	*(PaneRef**)(self + 0x228) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x228), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753031ULL));
+	PaneState_Init(*(void**)(self + 0x228), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753031ULL));
 	*(PaneRef**)(self + 0x22c) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x22c), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753032ULL));
+	PaneState_Init(*(void**)(self + 0x22c), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753032ULL));
 	*(PaneRef**)(self + 0x230) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x230), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753033ULL));
+	PaneState_Init(*(void**)(self + 0x230), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753033ULL));
 	*(PaneRef**)(self + 0x234) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x234), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753034ULL));
+	PaneState_Init(*(void**)(self + 0x234), (*(J2DPane**)(self + 0x10))->search(0x00506c7663753034ULL));
 	*(PaneRef**)(self + 0x238) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x238), (*(J2DPane**)(self + 0x10))->search(0x506c767365ULL));
+	PaneState_Init(*(void**)(self + 0x238), (*(J2DPane**)(self + 0x10))->search(0x506c767365ULL));
 	*(PaneRef**)(self + 0x23c) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x23c), (*(J2DPane**)(self + 0x10))->search(0x506d733031ULL));
+	PaneState_Init(*(void**)(self + 0x23c), (*(J2DPane**)(self + 0x10))->search(0x506d733031ULL));
 
 	{
 		u8* p = self;
@@ -3064,23 +3064,23 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 			*(PaneRef**)(p + 0x240) = menuNewRef();
 		}
 	}
-	fn_80402F04(*(void**)(self + 0x240), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3032ULL));
-	fn_80402F04(*(void**)(self + 0x244), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3031ULL));
-	fn_80402F04(*(void**)(self + 0x248), (*(J2DPane**)(self + 0x18))->search(0x506d6d773039ULL));
-	fn_80402F04(*(void**)(self + 0x24c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773038ULL));
-	fn_80402F04(*(void**)(self + 0x250), (*(J2DPane**)(self + 0x18))->search(0x506d6d773037ULL));
-	fn_80402F04(*(void**)(self + 0x254), (*(J2DPane**)(self + 0x18))->search(0x506d6d773036ULL));
-	fn_80402F04(*(void**)(self + 0x258), (*(J2DPane**)(self + 0x18))->search(0x506d6d773035ULL));
-	fn_80402F04(*(void**)(self + 0x25c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773034ULL));
-	fn_80402F04(*(void**)(self + 0x260), (*(J2DPane**)(self + 0x18))->search(0x506d6d773033ULL));
-	fn_80402F04(*(void**)(self + 0x264), (*(J2DPane**)(self + 0x18))->search(0x506d6d773032ULL));
-	fn_80402F04(*(void**)(self + 0x268), (*(J2DPane**)(self + 0x18))->search(0x506d6d773031ULL));
-	fn_80402F04(*(void**)(self + 0x26c), (*(J2DPane**)(self + 0x18))->search(0x506d6d7470ULL));
+	PaneState_Init(*(void**)(self + 0x240), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3032ULL));
+	PaneState_Init(*(void**)(self + 0x244), (*(J2DPane**)(self + 0x18))->search(0x00506d6d776b3031ULL));
+	PaneState_Init(*(void**)(self + 0x248), (*(J2DPane**)(self + 0x18))->search(0x506d6d773039ULL));
+	PaneState_Init(*(void**)(self + 0x24c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773038ULL));
+	PaneState_Init(*(void**)(self + 0x250), (*(J2DPane**)(self + 0x18))->search(0x506d6d773037ULL));
+	PaneState_Init(*(void**)(self + 0x254), (*(J2DPane**)(self + 0x18))->search(0x506d6d773036ULL));
+	PaneState_Init(*(void**)(self + 0x258), (*(J2DPane**)(self + 0x18))->search(0x506d6d773035ULL));
+	PaneState_Init(*(void**)(self + 0x25c), (*(J2DPane**)(self + 0x18))->search(0x506d6d773034ULL));
+	PaneState_Init(*(void**)(self + 0x260), (*(J2DPane**)(self + 0x18))->search(0x506d6d773033ULL));
+	PaneState_Init(*(void**)(self + 0x264), (*(J2DPane**)(self + 0x18))->search(0x506d6d773032ULL));
+	PaneState_Init(*(void**)(self + 0x268), (*(J2DPane**)(self + 0x18))->search(0x506d6d773031ULL));
+	PaneState_Init(*(void**)(self + 0x26c), (*(J2DPane**)(self + 0x18))->search(0x506d6d7470ULL));
 	((J2DPicture*)(*(PaneRef**)(self + 0x26c))->pane)->setBlackWhite(JUtility::TColor(0), JUtility::TColor(0));
 	*(PaneRef**)(self + 0x270) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x270), (*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL));
+	PaneState_Init(*(void**)(self + 0x270), (*(J2DPane**)(self + 0x18))->search(0x546d6d743031ULL));
 	*(PaneRef**)(self + 0x274) = menuNewRef();
-	fn_80402F04(*(void**)(self + 0x274), (*(J2DPane**)(self + 0x18))->search(0x546d6d743032ULL));
+	PaneState_Init(*(void**)(self + 0x274), (*(J2DPane**)(self + 0x18))->search(0x546d6d743032ULL));
 
 	{
 		u8* p = self;

@@ -1312,7 +1312,7 @@ extern "C" void* fn_803D5710(void* this_, s16 how) {
 }
 
 extern "C" void* fn_804030C4(u32 type, const char* name);
-extern "C" void fn_80402F04(void* obj, void* pane);
+extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" void fn_80402E08(void* a, f32 x, f32 y);
 extern "C" void fn_80440BF4(void* a, s32 b);
 extern "C" void fn_80440C6C(void* a, s32 b);
@@ -1380,21 +1380,21 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive,
 	fn_803832BC(((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr(), 0x11f, 0, 0, 0);
 
 	self->f14 = new MCAlpha;
-	fn_80402F04(self->f14, self->screen->search('Psaback'));
+	PaneState_Init(self->f14, self->screen->search('Psaback'));
 	self->f18 = (MCAnim*)new MCAlpha;
-	fn_80402F04(self->f18, self->screen->search('Psabbk03'));
+	PaneState_Init(self->f18, self->screen->search('Psabbk03'));
 	self->f1c[0] = (MCAnim*)new MCAlpha;
-	fn_80402F04(self->f1c[0], self->screen->search('Pyesb04'));
+	PaneState_Init(self->f1c[0], self->screen->search('Pyesb04'));
 	self->f1c[1] = (MCAnim*)new MCAlpha;
-	fn_80402F04(self->f1c[1], self->screen->search('Pnob04'));
+	PaneState_Init(self->f1c[1], self->screen->search('Pnob04'));
 	self->f24 = (MCAnim*)new MCAlpha;
-	fn_80402F04(self->f24, self->screen->search('Ptopbb07'));
+	PaneState_Init(self->f24, self->screen->search('Ptopbb07'));
 	self->f28 = (MCPaneHolder*)new MCAlpha;
-	fn_80402F04(self->f28, self->screen->search('Paccur02'));
+	PaneState_Init(self->f28, self->screen->search('Paccur02'));
 
 	for (int i = 0; i < 8; i++) {
 		self->f2c[i] = new MCAlpha;
-		fn_80402F04(self->f2c[i], self->screen->search(sSlotTags[i]));
+		PaneState_Init(self->f2c[i], self->screen->search(sSlotTags[i]));
 	}
 
 	self->f4c = (MCAnim*)*(void**)((u8*)lbl_8053AED8 + 8);

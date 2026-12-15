@@ -608,7 +608,7 @@ extern "C" char lbl_80529DEC[];
 extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 a, void* archive);
-extern "C" void fn_80402F04(void* obj, void* pane);
+extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" void* fn_804030C4(u32 tag, const char* name);
 extern "C" void fn_80440D78(void* p, void* r);
 extern "C" void fn_80440CE4(void* p, void* r);
@@ -652,34 +652,34 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
         self->screen->setPriority("rule_bat.blo", 0x1100000, *(JKRArchive**)(lbl_80529DEC + 0x28));
     }
     self->title = new RulePane;
-    fn_80402F04(self->title, self->screen->search('Popbbk03'));
+    PaneState_Init(self->title, self->screen->search('Popbbk03'));
     self->arrows[0] = new RulePane;
-    fn_80402F04(self->arrows[0], self->screen->search('Par01'));
+    PaneState_Init(self->arrows[0], self->screen->search('Par01'));
     self->arrows[1] = new RulePane;
-    fn_80402F04(self->arrows[1], self->screen->search('Par02'));
+    PaneState_Init(self->arrows[1], self->screen->search('Par02'));
     self->data[0] = new RulePane;
-    fn_80402F04(self->data[0], self->screen->search('Ndata03'));
+    PaneState_Init(self->data[0], self->screen->search('Ndata03'));
     self->data[1] = new RulePane;
-    fn_80402F04(self->data[1], self->screen->search('Ndata02'));
+    PaneState_Init(self->data[1], self->screen->search('Ndata02'));
     self->bars[0] = new RulePane;
-    fn_80402F04(self->bars[0], self->screen->search('Prba01'));
+    PaneState_Init(self->bars[0], self->screen->search('Prba01'));
     self->bars[1] = new RulePane;
-    fn_80402F04(self->bars[1], self->screen->search('Prba02'));
+    PaneState_Init(self->bars[1], self->screen->search('Prba02'));
     self->bars[2] = new RulePane;
-    fn_80402F04(self->bars[2], self->screen->search('Prba03'));
+    PaneState_Init(self->bars[2], self->screen->search('Prba03'));
     self->bars[3] = new RulePane;
-    fn_80402F04(self->bars[3], self->screen->search('Prba04'));
+    PaneState_Init(self->bars[3], self->screen->search('Prba04'));
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 1) {
         self->bars[5] = NULL;
         self->bars[4] = NULL;
     } else {
         self->bars[4] = new RulePane;
-        fn_80402F04(self->bars[4], self->screen->search('Prba05'));
+        PaneState_Init(self->bars[4], self->screen->search('Prba05'));
         self->bars[5] = new RulePane;
-        fn_80402F04(self->bars[5], self->screen->search('Prba06'));
+        PaneState_Init(self->bars[5], self->screen->search('Prba06'));
     }
     self->top = new RulePane;
-    fn_80402F04(self->top, self->screen->search('Ptopbb07'));
+    PaneState_Init(self->top, self->screen->search('Ptopbb07'));
     self->buttons = *(void**)((u8*)lbl_8053AED8 + 0x8);
     void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);

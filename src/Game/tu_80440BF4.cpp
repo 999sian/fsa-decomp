@@ -112,7 +112,7 @@ extern "C" fn_80440F30_Self* fn_80440F30(fn_80440F30_Self* self, s16 flag)
 extern u8 lbl_804AF86C[];
 extern u8 lbl_80529DEC[];
 extern char lbl_8048FAE0[];
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" u8* fn_80440FDC(u8* self)
 {
     *(u8**)self = lbl_804B1988;
@@ -125,7 +125,7 @@ extern "C" u8* fn_80440FDC(u8* self)
         *obj = lbl_804AF86C;
     }
     *(void***)(self + 8) = obj;
-    fn_80402F04(*(void**)(self + 8), (*(fn_80440C6C_Obj**)(self + 4))->find(0x4E646174613031ULL));
+    PaneState_Init(*(void**)(self + 8), (*(fn_80440C6C_Obj**)(self + 4))->find(0x4E646174613031ULL));
     for (int i = 0; i < 7; i++) {
         self[0xc + i] = (*(fn_80440C6C_Obj**)(self + 4))->find(lbl_8048FAA8[i])[0xb2];
     }

@@ -1834,7 +1834,7 @@ extern "C" void __ct__9J2DScreenFv(void* this_);
 extern "C" void __ct__13J2DOrthoGraphFffffff(void* this_, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 extern "C" void fn_80441778(void);
 extern void* lbl_804AF86C[];
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void*, const char*, u32, void*);
 static inline u8* hudCtorScreen() {
     u8* screen = (u8*)__nw__FUl(0x118);
@@ -1847,7 +1847,7 @@ static inline void hudCtorChild(u8* owner, u32 offset, u8** screen, const u64* t
     if (child) *(void**)child = lbl_804AF86C;
     *(u8**)(owner + offset) = child;
     u8* pane = hudCtorFind(*screen, tag);
-    fn_80402F04(*(void**)(owner + offset), pane);
+    PaneState_Init(*(void**)(owner + offset), pane);
 }
 static inline JUtility::TColor hudCtorColor(u8* pane, u32 slot) {
     JUtility::TColor color;

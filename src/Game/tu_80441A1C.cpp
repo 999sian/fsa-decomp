@@ -117,7 +117,7 @@ extern "C" void* lbl_8053AD78;
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
-extern "C" void fn_80402F04(void* a, void* b);
+extern "C" void PaneState_Init(void* a, void* b);
 extern "C" void fn_80402E08(void* a, f32 b, f32 c);
 struct J2DScreenVt {
     virtual void m0();
@@ -244,8 +244,9 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 2: {
         menu->timer++;
-        int t = sAnimParams.appearFrames + 2;
-        if (menu->movePane->alphaFrame < t) {
+        s32 frame = menu->movePane->alphaFrame;
+        s32 t = sAnimParams.appearFrames + 2;
+        if (frame < t) {
             menu->movePane->alphaFrame++;
             fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
@@ -256,11 +257,12 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     }
     case 3: {
         menu->timer++;
-        int t = sAnimParams.appearFrames + sAnimParams.slideFrames;
+        s32 frame = menu->movePane->alphaFrame;
+        s32 t = sAnimParams.appearFrames + sAnimParams.slideFrames;
         t += 2;
-        if (menu->movePane->alphaFrame < t) {
+        if (frame < t) {
             menu->movePane->alphaFrame++;
-            int d = t - menu->movePane->alphaFrame;
+            s32 d = t - menu->movePane->alphaFrame;
             fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
@@ -446,14 +448,14 @@ extern "C" void* fn_8044243C(void* this_) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 8) = obj;
-    fn_80402F04(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5077626c6b3031LL));
+    PaneState_Init(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x5077626c6b3031LL));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 12) = obj;
-    fn_80402F04(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x4e64617461673031LL));
+    PaneState_Init(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x4e64617461673031LL));
 
     ((Unk80442254Vt*)*(void**)(*(char**)(self + 8) + 4))->m7(0);
     *(u16*)(*(char**)(self + 8) + 0x26) = 0;

@@ -296,7 +296,7 @@ extern "C" void* fn_80447190(void* param_1, short param_2)
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
-extern "C" void fn_80402F04(void* a, void* b);
+extern "C" void PaneState_Init(void* a, void* b);
 extern "C" u8 lbl_804AF86C[];
 extern "C" char lbl_80490400[];
 extern "C" u8 lbl_80529DEC[];
@@ -321,7 +321,7 @@ extern "C" Obj804465B8* fn_8044728C(Obj804465B8* param_1) {
         }
         object->a[i] = obj;
         u64 tag0 = ((const ScreenTagEntry*)lbl_80490038)[i].tag0;
-        fn_80402F04(object->a[i], object->screen->search(tag0));
+        PaneState_Init(object->a[i], object->screen->search(tag0));
 
         obj = __nw__FUl(0x2c);
         if (obj != 0) {
@@ -329,7 +329,7 @@ extern "C" Obj804465B8* fn_8044728C(Obj804465B8* param_1) {
         }
         object->b[i] = obj;
         u64 tag1 = ((const ScreenTagEntry*)lbl_80490038)[i].tag1;
-        fn_80402F04(object->b[i], object->screen->search(tag1));
+        PaneState_Init(object->b[i], object->screen->search(tag1));
     }
 
     self[0x28] = 0;

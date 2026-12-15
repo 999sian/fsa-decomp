@@ -310,7 +310,7 @@ extern "C" void* fn_80444A24(T80444A24* this_, s16 flag) {
 }
 
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void fn_80402F04(void* a, void* b);
+extern "C" void PaneState_Init(void* a, void* b);
 extern u8 lbl_80529DEC[];
 extern "C" const char lbl_8048FBEC[];
 extern "C" void* lbl_804AF86C[];
@@ -321,7 +321,7 @@ struct MenuPane80444B68 {
     MenuPane80444B68(MenuPane80444B68** slot, J2DScreen** screen, u64 tag, bool move) {
         vtable = lbl_804AF86C;
         *slot = this;
-        fn_80402F04(*slot, (*screen)->search(tag));
+        PaneState_Init(*slot, (*screen)->search(tag));
         if (move) fn_80402E08(*slot, lbl_80543D78, lbl_80543D84);
     }
     void init() { vtable = lbl_804AF86C; }
@@ -360,41 +360,41 @@ extern "C" void* fn_80444B68(void* this_) {
 
     p = new MenuPane80444B68;
     menu->panes[0] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[0], menu->screen->search(0x004e646174613031ULL));
+    PaneState_Init(menu->panes[0], menu->screen->search(0x004e646174613031ULL));
     fn_80402E08(*(void**)(self + 8), lbl_80543D78, lbl_80543D84);
     *(u16*)(*(u8**)(self + 8) + 0x22) = 0;
 
     p = new MenuPane80444B68;
     menu->panes[1] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[1], menu->screen->search(0x000050626c61636bULL));
+    PaneState_Init(menu->panes[1], menu->screen->search(0x000050626c61636bULL));
     tb = *(void**)(*(u8**)(self + 0xc) + 4);
     ((J2DPane*)tb)->setAlpha(0);
     *(u16*)(*(u8**)(self + 0xc) + 0x26) = 0;
 
     p = new MenuPane80444B68;
     menu->panes[2] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[2], menu->screen->search(0x00506f6375723031ULL));
+    PaneState_Init(menu->panes[2], menu->screen->search(0x00506f6375723031ULL));
     p = new MenuPane80444B68;
     menu->panes[3] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[3], menu->screen->search(0x00506f6375723032ULL));
+    PaneState_Init(menu->panes[3], menu->screen->search(0x00506f6375723032ULL));
     p = new MenuPane80444B68;
     menu->panes[4] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[4], menu->screen->search(0x00506f6375723033ULL));
+    PaneState_Init(menu->panes[4], menu->screen->search(0x00506f6375723033ULL));
     p = new MenuPane80444B68;
     menu->panes[5] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[5], menu->screen->search(0x00506f6375723034ULL));
+    PaneState_Init(menu->panes[5], menu->screen->search(0x00506f6375723034ULL));
     p = new MenuPane80444B68;
     menu->panes[6] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[6], menu->screen->search(0x00506f6375723035ULL));
+    PaneState_Init(menu->panes[6], menu->screen->search(0x00506f6375723035ULL));
     p = new MenuPane80444B68;
     menu->panes[7] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[7], menu->screen->search(0x00506f6375723036ULL));
+    PaneState_Init(menu->panes[7], menu->screen->search(0x00506f6375723036ULL));
     p = new MenuPane80444B68;
     menu->panes[8] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[8], menu->screen->search(0x0050746375723032ULL));
+    PaneState_Init(menu->panes[8], menu->screen->search(0x0050746375723032ULL));
     p = new MenuPane80444B68;
     menu->panes[9] = (MenuPane80444B68*)p;
-    fn_80402F04(menu->panes[9], menu->screen->search(0x0050746375723034ULL));
+    PaneState_Init(menu->panes[9], menu->screen->search(0x0050746375723034ULL));
 
     *(u8*)(*(u8**)(*(u8**)(self + 0x10) + 4) + 0xb0) = 0;
     *(u8*)(*(u8**)(*(u8**)(self + 0x14) + 4) + 0xb0) = 0;

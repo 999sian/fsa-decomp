@@ -2787,7 +2787,7 @@ extern "C" void* fn_803FC904(u8* param_1, s16 param_2) {
 extern "C" u8* lbl_8053AD78;
 extern "C" u8 lbl_804AF86C[];
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
-extern "C" void fn_80402F04(void* self, void* pane);
+extern "C" void PaneState_Init(void* self, void* pane);
 extern "C" void fn_804372C4(void* self);
 extern "C" void fn_8045B46C(void* self, s32 a, void* b, s32 c, s32 d);
 extern "C" void fn_80440D78(void* p, void* r);
@@ -3098,31 +3098,31 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
         *(void**)mover = lbl_804AF86C;
     }
     *(void**)(self + 0x60) = mover;
-    fn_80402F04(*(void**)(self + 0x60), MENU_PANE_803FC(0x10, 0x5074686162623037ULL));
+    PaneState_Init(*(void**)(self + 0x60), MENU_PANE_803FC(0x10, 0x5074686162623037ULL));
     mover = operator new(0x2c);
     if (mover != 0) {
         *(void**)mover = lbl_804AF86C;
     }
     *(void**)(self + 0x64) = mover;
-    fn_80402F04(*(void**)(self + 0x64), MENU_PANE_803FC(0x10, 0x0050737472623134ULL));
+    PaneState_Init(*(void**)(self + 0x64), MENU_PANE_803FC(0x10, 0x0050737472623134ULL));
     mover = operator new(0x2c);
     if (mover != 0) {
         *(void**)mover = lbl_804AF86C;
     }
     *(void**)(self + 0x68) = mover;
-    fn_80402F04(*(void**)(self + 0x68), MENU_PANE_803FC(0x10, 0x0050737472623234ULL));
+    PaneState_Init(*(void**)(self + 0x68), MENU_PANE_803FC(0x10, 0x0050737472623234ULL));
     mover = operator new(0x2c);
     if (mover != 0) {
         *(void**)mover = lbl_804AF86C;
     }
     *(void**)(self + 0x6c) = mover;
-    fn_80402F04(*(void**)(self + 0x6c), MENU_PANE_803FC(0x10, 0x0050737472623334ULL));
+    PaneState_Init(*(void**)(self + 0x6c), MENU_PANE_803FC(0x10, 0x0050737472623334ULL));
     mover = operator new(0x2c);
     if (mover != 0) {
         *(void**)mover = lbl_804AF86C;
     }
     *(void**)(self + 0x70) = mover;
-    fn_80402F04(*(void**)(self + 0x70), MENU_PANE_803FC(0x10, 0x0050737472623434ULL));
+    PaneState_Init(*(void**)(self + 0x70), MENU_PANE_803FC(0x10, 0x0050737472623434ULL));
 
     *(void**)(self + 0x74) = *(void**)((u8*)lbl_8053AED8 + 8);
     void* image = fn_804030C4('TIMG', (char*)base + 0x1024);

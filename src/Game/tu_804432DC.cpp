@@ -213,7 +213,7 @@ extern "C" void* fn_8044368C(void* this_, s16 flag) {
 extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
-extern "C" void fn_80402F04(void* a, void* b);
+extern "C" void PaneState_Init(void* a, void* b);
 extern "C" u8 lbl_804AF86C[];
 extern "C" u8 lbl_8048FBC4[];
 extern "C" u8 lbl_80529DEC[];
@@ -236,14 +236,14 @@ extern "C" void* fn_80443760(void* this_) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 8) = obj;
-    fn_80402F04(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x50746573746d6170LL));
+    PaneState_Init(*(void**)(self + 8), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x50746573746d6170LL));
 
     obj = __nw__FUl(0x2c);
     if (obj != 0) {
         *(void**)obj = (void*)lbl_804AF86C;
     }
     *(void**)(self + 12) = obj;
-    fn_80402F04(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x506d617074656eLL));
+    PaneState_Init(*(void**)(self + 12), ((J2DScreenSearchVt*)*(void**)(self + 4))->search(0x506d617074656eLL));
 
     self[0x14] = 0;
     *(s16*)(self + 0x10) = 0;

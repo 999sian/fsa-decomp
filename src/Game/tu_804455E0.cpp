@@ -18,7 +18,7 @@ extern "C" const u64 lbl_8048FC08[];
 extern "C" char lbl_80490020[];
 extern "C" u8 lbl_80529DEC[];
 extern "C" u8 lbl_804AF86C[];
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 
 
 extern "C" void fn_8013B490(void*);
@@ -199,19 +199,19 @@ extern "C" void* fn_804461D0(fn_804461D0_Self* self) {
             *(void**)obj = lbl_804AF86C;
         }
         q->a[0] = obj;
-        fn_80402F04(q->a[0], self->screen->search(row[1]));
+        PaneState_Init(q->a[0], self->screen->search(row[1]));
         obj = operator new(0x2c);
         if (obj != 0) {
             *(void**)obj = lbl_804AF86C;
         }
         q->b[0] = obj;
-        fn_80402F04(q->b[0], self->screen->search(row[8]));
+        PaneState_Init(q->b[0], self->screen->search(row[8]));
         obj = operator new(0x2c);
         if (obj != 0) {
             *(void**)obj = lbl_804AF86C;
         }
         q->c[0] = obj;
-        fn_80402F04(q->c[0], self->screen->search(row[23]));
+        PaneState_Init(q->c[0], self->screen->search(row[23]));
         q = (fn_804461D0_Self*)((u8*)q + 4);
     }
     self->d[0] = 0;

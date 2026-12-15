@@ -181,7 +181,7 @@ extern "C" void* fn_80449494(void* param_1, short param_2) {
 }
 
 extern "C" void* __nw__FUl(unsigned long);
-extern "C" void fn_80402F04(void* obj, J2DPane* pane);
+extern "C" void PaneState_Init(void* obj, J2DPane* pane);
 extern "C" u8 lbl_804AF86C[];
 extern "C" const char lbl_80490C30[];
 extern "C" u8 lbl_80529DEC[];
@@ -201,7 +201,7 @@ extern "C" void* fn_804495B8(void* param_1) {
         *(void**)obj = lbl_804AF86C;
     }
     result[2] = obj;
-    fn_80402F04(result[2], ((J2DScreen*)result[1])->search(0x004E646174613030ULL));
+    PaneState_Init(result[2], ((J2DScreen*)result[1])->search(0x004E646174613030ULL));
 
     for (int i = 0; i < 4; i++) {
         void* p3 = __nw__FUl(0x2c);
@@ -210,7 +210,7 @@ extern "C" void* fn_804495B8(void* param_1) {
         }
         result[3 + i] = p3;
         u64 name1 = *(u64*)((u8*)lbl_80490940 + i * 0x70 + 0x30);
-        fn_80402F04(result[3 + i], ((J2DScreen*)result[1])->search(name1));
+        PaneState_Init(result[3 + i], ((J2DScreen*)result[1])->search(name1));
 
         void* p7 = __nw__FUl(0x2c);
         if (p7 != 0) {
@@ -218,7 +218,7 @@ extern "C" void* fn_804495B8(void* param_1) {
         }
         result[7 + i] = p7;
         u64 name2 = *(u64*)((u8*)lbl_80490940 + i * 0x70 + 0x68);
-        fn_80402F04(result[7 + i], ((J2DScreen*)result[1])->search(name2));
+        PaneState_Init(result[7 + i], ((J2DScreen*)result[1])->search(name2));
     }
 
     ((u8*)result)[0x2c] = 0;

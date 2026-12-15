@@ -79,7 +79,7 @@ extern "C" {
 extern char lbl_80490DA8[];
 extern void* lbl_80529DEC[];
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(J2DScreen*, const char*, u32, void*);
-extern void fn_80402F04(void*, u32);
+extern void PaneState_Init(void*, u32);
 }
 
 extern "C" void fn_8013B490(void*);
@@ -360,9 +360,9 @@ extern "C" void* fn_8044A4D4(void** param_1) {
     param_1[1] = new J2DScreen();
     setPriority__9J2DScreenFPCcUlP10JKRArchive((J2DScreen*)param_1[1], lbl_80490DA8, 0x1100000, lbl_80529DEC[4]);
     param_1[2] = new VObj2();
-    fn_80402F04(param_1[2], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613030LL));
+    PaneState_Init(param_1[2], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613030LL));
     param_1[3] = new VObj2();
-    fn_80402F04(param_1[3], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613031LL));
+    PaneState_Init(param_1[3], (u32)((J2DScreenSearch*)param_1[1])->search(0x4e646174613031LL));
     ((u8*)param_1)[0x10] = 0;
     ((u8*)param_1)[0x11] = 0;
     ((u8*)param_1)[0x12] = 0;

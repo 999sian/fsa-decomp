@@ -1654,7 +1654,7 @@ struct MenuAnm8044 {
     virtual void v08();
     virtual void searchUpdateMaterialID(J2DScreen*);
 };
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" MenuAnm8044* load__20J2DAnmLoaderDataBaseFPCv(const void* p);
 #pragma opt_loop_invariants off
 extern "C" u8* fn_80452A80(u8* self) {
@@ -1737,18 +1737,18 @@ extern "C" u8* fn_80452A80(u8* self) {
     ((JUtility::TColor*)(self + 0x180))->set(0xa9, 0x80, 0x46, self[0x183]);
     (*(J2DScreen**)(self + 4))->search(sMenuWindowTags[1])->setAlpha(0xff);
     *(MenuRes8044**)(self + 8) = new MenuRes8044;
-    fn_80402F04(*(void**)(self + 8), (*(J2DScreen**)(self + 4))->search('Pblack'));
+    PaneState_Init(*(void**)(self + 8), (*(J2DScreen**)(self + 4))->search('Pblack'));
     for (int i = 0; i < 15; i++) {
         *(MenuRes8044**)(self + 0xc + i * 4) = new MenuRes8044;
-        fn_80402F04(*(MenuRes8044**)(self + 0xc + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuHideTags[i]));
+        PaneState_Init(*(MenuRes8044**)(self + 0xc + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuHideTags[i]));
     }
     for (int i = 0; i < 3; i++) {
         *(MenuRes8044**)(self + 0x48 + i * 4) = new MenuRes8044;
-        fn_80402F04(*(MenuRes8044**)(self + 0x48 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuPictureTags[i]));
+        PaneState_Init(*(MenuRes8044**)(self + 0x48 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuPictureTags[i]));
         *(MenuRes8044**)(self + 0x54 + i * 4) = new MenuRes8044;
-        fn_80402F04(*(MenuRes8044**)(self + 0x54 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuWindowTags[i]));
+        PaneState_Init(*(MenuRes8044**)(self + 0x54 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuWindowTags[i]));
         *(MenuRes8044**)(self + 0x60 + i * 4) = new MenuRes8044;
-        fn_80402F04(*(MenuRes8044**)(self + 0x60 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuShadowTags[i]));
+        PaneState_Init(*(MenuRes8044**)(self + 0x60 + i * 4), (*(J2DScreen**)(self + 4))->search(sMenuShadowTags[i]));
     }
     *(s16*)(self + 0xf8) = 0;
     *(s16*)(self + 0xfe) = 0;

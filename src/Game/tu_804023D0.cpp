@@ -200,7 +200,7 @@ extern "C" void fn_80402E70(PaneState* state) {
     state->centerY = lbl_80543868 * state->height + state->y;
 }
 
-extern "C" void fn_80402F04(PaneState* state, J2DPane* pane) {
+extern "C" void PaneState_Init(PaneState* state, J2DPane* pane) {
     state->pane = pane;
     state->x = pane->getBounds()->i.x;
     state->y = pane->getBounds()->i.y;

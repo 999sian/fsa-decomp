@@ -1027,16 +1027,16 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
             n = 9999;
         }
         if (n < 0) {
-            const u64* tags = &hudTimerTagsA8041[idx][0];
+            const HudTimerRow8041* row = (const HudTimerRow8041*)hudTimerTagsA8041 + idx;
             for (i = 0; i < 5; i++) {
-                GetPicture(self, hudTimerTagsA8041[idx][i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
+                GetPicture(self, row->tags[i])->setBlackWhite(JUtility::TColor(0, 0, 0, 0), JUtility::TColor(255, 85, 65, 255));
             }
             if (n < -5000) {
                 n = -5000;
             }
             n *= -1;
             tex = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
-            GetPicture(self, *tags)->changeTexture((ResTIMG*)tex, 0);
+            GetPicture(self, row->tags[0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsB8041[idx][0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsA8041[idx][4])->show();
             GetPicture(self, hudTimerTagsB8041[idx][4])->show();
@@ -2161,7 +2161,7 @@ extern "C" void* fn_804201E0(void* this_, s16 how) {
 
 extern "C" void* __nw__FUl(u32);
 extern "C" void fn_80441778(void*);
-extern "C" void fn_80402F04(void*, J2DPane*);
+extern "C" void PaneState_Init(void*, J2DPane*);
 extern u8 lbl_804AF86C[];
 static inline u8* HudNewPaneState8041() {
     u8* p = (u8*)__nw__FUl(0x2c);
@@ -2253,15 +2253,15 @@ extern "C" u8* fn_80420574(u8* self) {
     ((JUtility::TColor*)(self+0x248))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(names->a338[0]))->getBlack());
     ((JUtility::TColor*)(self+0x244))->setRGBA(((J2DPicture*)(*(J2DScreen**)(self+4))->search(names->a338[0]))->getWhite());
     *(u8**)(self+0x54) = HudNewPaneState8041();
-    fn_80402F04(*(u8**)(self+0x54), (*(J2DScreen**)(self+4))->search(0x004e646174613133ULL));
+    PaneState_Init(*(u8**)(self+0x54), (*(J2DScreen**)(self+4))->search(0x004e646174613133ULL));
     *(u8**)(self+0x58) = HudNewPaneState8041();
-    fn_80402F04(*(u8**)(self+0x58), (*(J2DScreen**)(self+4))->search(0x506870316e693032ULL));
+    PaneState_Init(*(u8**)(self+0x58), (*(J2DScreen**)(self+4))->search(0x506870316e693032ULL));
     *(u8**)(self+0x5c) = HudNewPaneState8041();
-    fn_80402F04(*(u8**)(self+0x5c), (*(J2DScreen**)(self+4))->search(0x5068317069696233ULL));
+    PaneState_Init(*(u8**)(self+0x5c), (*(J2DScreen**)(self+4))->search(0x5068317069696233ULL));
     *(u8**)(self+0x6c) = HudNewPaneState8041();
-    fn_80402F04(*(u8**)(self+0x6c), (*(J2DScreen**)(self+4))->search(0x004e646174613136ULL));
+    PaneState_Init(*(u8**)(self+0x6c), (*(J2DScreen**)(self+4))->search(0x004e646174613136ULL));
     *(u8**)(self+0x70) = HudNewPaneState8041();
-    fn_80402F04(*(u8**)(self+0x70), (*(J2DScreen**)(self+4))->search(0x004e646174613032ULL));
+    PaneState_Init(*(u8**)(self+0x70), (*(J2DScreen**)(self+4))->search(0x004e646174613032ULL));
     const u64* playerNames=names->ae0;
     const u64* q0=playerNames;
     const u64* q1=names->b20;
@@ -2273,21 +2273,21 @@ extern "C" u8* fn_80420574(u8* self) {
     const u64* q7=names->c00;
     for (s32 i=0;i<4;i++,q0++,q1++,q2++,q3++,q4++,q5++,q6++,q7++) {
         *(u8**)(self+0x74+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0x74+i*4), (*(J2DScreen**)(self+0x18))->search(q0[0]));
+        PaneState_Init(*(u8**)(self+0x74+i*4), (*(J2DScreen**)(self+0x18))->search(q0[0]));
         *(u8**)(self+0x84+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0x84+i*4), (*(J2DScreen**)(self+0x18))->search(q1[0]));
+        PaneState_Init(*(u8**)(self+0x84+i*4), (*(J2DScreen**)(self+0x18))->search(q1[0]));
         *(u8**)(self+0x94+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0x94+i*4), (*(J2DScreen**)(self+0x4))->search(q2[0]));
+        PaneState_Init(*(u8**)(self+0x94+i*4), (*(J2DScreen**)(self+0x4))->search(q2[0]));
         *(u8**)(self+0xa4+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0xa4+i*4), (*(J2DScreen**)(self+0x4))->search(q3[0]));
+        PaneState_Init(*(u8**)(self+0xa4+i*4), (*(J2DScreen**)(self+0x4))->search(q3[0]));
         *(u8**)(self+0xb4+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0xb4+i*4), (*(J2DScreen**)(self+0x4))->search(q4[0]));
+        PaneState_Init(*(u8**)(self+0xb4+i*4), (*(J2DScreen**)(self+0x4))->search(q4[0]));
         *(u8**)(self+0xc4+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0xc4+i*4), (*(J2DScreen**)(self+0x4))->search(q5[0]));
+        PaneState_Init(*(u8**)(self+0xc4+i*4), (*(J2DScreen**)(self+0x4))->search(q5[0]));
         *(u8**)(self+0xd4+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0xd4+i*4), (*(J2DScreen**)(self+0x4))->search(q6[0]));
+        PaneState_Init(*(u8**)(self+0xd4+i*4), (*(J2DScreen**)(self+0x4))->search(q6[0]));
         *(u8**)(self+0xe4+i*4) = HudNewPaneState8041();
-        fn_80402F04(*(u8**)(self+0xe4+i*4), (*(J2DScreen**)(self+0x4))->search(q7[0]));
+        PaneState_Init(*(u8**)(self+0xe4+i*4), (*(J2DScreen**)(self+0x4))->search(q7[0]));
     }
     if (!lbl_8053AAF8[0x7e]) {
         a=names->a148; b=names->a188;

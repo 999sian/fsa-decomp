@@ -794,7 +794,7 @@ extern "C" void* fn_8041769C(void* this_, s16 how) {
 extern void* lbl_804AF86C[];
 extern u8* lbl_8053AD78;
 extern "C" void* __nw__FUl(u32);
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 extern "C" void* fn_804030C4(u32, const char*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440CE4(void*, void*);
@@ -803,7 +803,7 @@ static inline void dataSelectChild(u8* p, s32 offset, u64 key) {
     void* child = __nw__FUl(0x2c);
     if (child) *(void**)child = lbl_804AF86C;
     *(void**)(p + offset) = child;
-    fn_80402F04(*(void**)(p + offset), (*(J2DScreen**)(p + 0x24))->search(key));
+    PaneState_Init(*(void**)(p + offset), (*(J2DScreen**)(p + 0x24))->search(key));
 }
 static inline void dataSelectFont(J2DScreen* screen, u64 key, JUTFont* font) {
     ((J2DTextBox*)screen->search(key))->setFont(font);
@@ -867,7 +867,7 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
         void* child = __nw__FUl(0x2c);
         if (child) *(void**)child = lbl_804AF86C;
         menu->fa4[i] = (u8*)child;
-        fn_80402F04(menu->fa4[i], ((J2DScreen*)menu->f24)->search(sWindowTags[i]));
+        PaneState_Init(menu->fa4[i], ((J2DScreen*)menu->f24)->search(sWindowTags[i]));
         (*(T80416BD0_Child**)(menu->fa4[i] + 4))->slot9(0);
     }
     menu->fa0 = *(void**)((u8*)lbl_8053AED8 + 8);

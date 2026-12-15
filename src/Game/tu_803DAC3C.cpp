@@ -781,54 +781,50 @@ static const u64 sUnusedPaneTags[16] = { 0 };
 static const u64 sStartPaneTags[5] = { 0 };
 static const u64 sBackPaneTags[5] = { 0 };
 
-extern "C" void fn_803DE58C(u8* this_)
+#pragma opt_lifetimes off
+extern "C" void fn_803DE58C(u8* self)
 {
-    u8* self=this_;
-    s32 start;
-    u8* cur;
-    u8* const data=(u8*)lbl_804774C8;
-    s32 sel[2];
-    s32* q = sel;
-    s32 k;
-    s32 c;
-    s32 e;
-    u8 ok1 = 0;
-    u8 ok2 = 0;
-    f32 f30;
-    f32 f1;
-    u32* p;
+    u8 ok1;
+    u8 ok2;
     s32 i;
+    s32 sel[2];
 
-    *(s16*)(self + 0x9c) = *(s16*)(self + 0x9c) + 1;
-    for (s32 n=0;n<2;n++) {
-        if(self[0x9e]!=n)*q++=n;
+    s16 frame = *(s16*)(self + 0x9c);
+    s32* q = sel;
+    *(s16*)(self + 0x9c) = frame + 1;
+    ok1 = 0;
+    ok2 = 0;
+    for (s32 n = 0; n < 2; n++) {
+        if (self[0x9e] != n) *q++ = n;
     }
-    for (s32 n=0;n<1;n++) if (*(s16*)(self + 0x9c) > n) {
-        fn_80402B10(*(void**)(self + 0x34 + sel[0] * 4), 8, lbl_80543604, 0, lbl_80543614);
-        fn_80402B10(*(void**)(self + 0x44 + sel[0] * 4), 8, lbl_80543604, 0, lbl_80543614);
-        c = *(s16*)(self + 0x9c);
-        if (c > 8) {
-            c = 8;
-        }
-        f1 = (f32)(c * c);
-        f1 *= lbl_80543628;
-        switch (sel[0]) {
-        case 0:
-            f30 = 1.0f - f1;
-            p = (u32*)(data + 0x1c0);
-            for (i = 0; i < 0x11; i++) {
-                (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0xdb + i]));
-                p += 2;
+    for (s32 n = 0; n < 1; n++) {
+        if (*(s16*)(self + 0x9c) > n) {
+            fn_80402B10(*(void**)(self + 0x34 + sel[n] * 4), 8, lbl_80543604, 0, lbl_80543614);
+            fn_80402B10(*(void**)(self + 0x44 + sel[n] * 4), 8, lbl_80543604, 0, lbl_80543614);
+            s32 c = *(s16*)(self + 0x9c);
+            if (c > 8) {
+                c = 8;
             }
-            break;
-        case 1:
-            f30 = lbl_805435E8 - f1;
-            p = (u32*)(data + 0x248);
-            for (i = 0; i < 0x14; i++) {
-                (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0xec + i]));
-                p += 2;
+            f32 rate = (f32)(c * c);
+            rate *= lbl_80543628;
+            switch (sel[n]) {
+            case 0: {
+                f32 fade = lbl_805435E8 - rate;
+                const u64* tag = sAdventurePaneTags;
+                for (i = 0; i < 17; i++, tag++) {
+                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xdb + i]));
+                }
+                break;
             }
-            break;
+            case 1: {
+                f32 fade = lbl_805435E8 - rate;
+                const u64* tag = sBattlePaneTags;
+                for (i = 0; i < 20; i++, tag++) {
+                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xec + i]));
+                }
+                break;
+            }
+            }
         }
     }
     if (*(s16*)(self + 0x9c) > 0) {
@@ -837,61 +833,52 @@ extern "C" void fn_803DE58C(u8* this_)
     }
     if (*(s16*)(self + 0x9c) > 0) {
         fn_80402940(*(void**)(self + 0x30), 0xf, lbl_80543604, 0, lbl_8054361C);
-    c = *(s16*)(self + 0x9c);
-    if (c > 0xf) {
-        c = 0xf;
-    }
-    f1 = (f32)(c * c);
-    f32 fade=f1 / lbl_80543624;
-    f30 = 1.0f - fade;
-    p = (u32*)(data + 0x190);
-    for (i = 0; i < 6; i++) {
-        (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0xd5 + i]));
-        p += 2;
-    }
+        s32 c = *(s16*)(self + 0x9c);
+        if (c > 15) {
+            c = 15;
+        }
+        f32 fade = lbl_805435E8 - (f32)(c * c) / lbl_80543624;
+        const u64* tag = sModePaneTags;
+        for (i = 0; i < 6; i++, tag++) {
+            (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xd5 + i]));
+        }
     }
     if (*(s16*)(self + 0x9c) > 0) {
         ok1 = fn_80402B10(*(void**)(self + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
-        u8* cur=self+4;
-        for (s32 n = 1; n < 7; n++,cur+=4) {
-            fn_80402B10(*(void**)(cur + 0x14), 0x14, lbl_80543614, 0, lbl_80543604);
+        for (s32 n = 1; n < 7; n++) {
+            fn_80402B10(*(void**)(self + 0x14 + n * 4), 0x14, lbl_80543614, 0, lbl_80543604);
         }
-    c = *(s16*)(self + 0x9c);
-    if (c > 0x14) {
-        c = 0x14;
-    }
-    f30 = (f32)(c * c) / lbl_80543618;
-    p = (u32*)data;
-    for (k = 0; k < 0x32; k++) {
-        if(k==0) {
-            (*(J2DScreen**)(self+8))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0xa3+k]));
-        }else{
-            (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0xa3+k]));
+        s32 c = *(s16*)(self + 0x9c);
+        if (c > 20) {
+            c = 20;
         }
-        p += 2;
-    }
-    }
-    cur=self;
-    start=0;
-    for (i = 0; i < 2; i++,cur+=4,start+=5) {
-        if (*(s16*)(self + 0x9c) > start) {
-            ok2 = fn_80402940(*(void**)(cur + 0x50), 0x14, lbl_8054361C, 0, lbl_80543604);
-            c = *(s16*)(self + 0x9c) - start;
-            if (c > 0x14) {
-                c = 0x14;
+        f32 fade = (f32)(c * c) / lbl_80543618;
+        const u64* tag = sWindowPaneTags;
+        for (s32 j = 0; j < 50; j++, tag++) {
+            if (j == 0) {
+                (*(J2DScreen**)(self + 8))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
+            } else {
+                (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0xa3 + j]));
             }
-            f30 = (f32)(c * c) / lbl_80543618;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (*(s16*)(self + 0x9c) > i * 5) {
+            ok2 = fn_80402940(*(void**)(self + 0x50 + i * 4), 0x14, lbl_8054361C, 0, lbl_80543604);
+            s32 c = *(s16*)(self + 0x9c) - i * 5;
+            if (c > 20) {
+                c = 20;
+            }
+            f32 fade = (f32)(c * c) / lbl_80543618;
             if (i == 0) {
-                p = (u32*)(data + 0x368);
-                for (s32 idx = 0; idx < 5; idx++) {
-                    (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0x110 + idx]));
-                    p += 2;
+                s32 j = 0;
+                const u64* tag = sStartPaneTags;
+                for (; j < 5; j++, tag++) {
+                    (*(J2DScreen**)(self + 4))->search(*tag)->setAlpha((u8)(fade * (f32)self[0x110 + j]));
                 }
             } else {
-                p = (u32*)(data + 0x390);
-                for (s32 idx = 0; idx < 5; idx++) {
-                    (*(J2DScreen**)(self+4))->search(*(u64*)p)->setAlpha((u8)(f30*(f32)self[0x115 + idx]));
-                    p += 2;
+                for (s32 j = 0; j < 5; j++) {
+                    (*(J2DScreen**)(self + 4))->search(sBackPaneTags[j])->setAlpha((u8)(fade * (f32)self[0x115 + j]));
                 }
             }
         }
@@ -908,7 +895,7 @@ extern "C" void fn_803DE58C(u8* this_)
         *(s32*)(self + 0x84) = 3;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_803832BC(char* a, char* b, s32 c, s32 d, s32 e);
 extern "C" char* lbl_8047788C[];
 extern "C" char* lbl_80477880[];
@@ -1314,7 +1301,7 @@ extern "C" void fn_803DF9E8(u8* self) {
 extern "C" u8 lbl_804B0688[];
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
 extern "C" char lbl_804AF86C[];
-extern "C" void fn_80402F04(void*, void*);
+extern "C" void PaneState_Init(void*, void*);
 struct FsaPaneKeys {
     u64 keys[50];
 };
@@ -1324,7 +1311,7 @@ static inline void fn_803DFF40_child(u8* self, s32 off, s32 scrOff, u64 key) {
         *(void**)obj = lbl_804AF86C;
     }
     *(void**)(self + off) = obj;
-    fn_80402F04(*(void**)(self + off), (*(J2DScreen**)(self + scrOff))->search(key));
+    PaneState_Init(*(void**)(self + off), (*(J2DScreen**)(self + scrOff))->search(key));
 }
 void __dl__FPv(void*);
 extern "C" void* fn_803DFC6C(u8* self, s16 param_2) {
