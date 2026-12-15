@@ -1756,11 +1756,15 @@ extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
 #pragma opt_propagation off
 extern "C" void fn_8041EDB0(u8* self) {
     const u64* tags = lbl_8048D320;
-    int i;
+    s32 x;
+    s32 y;
+    u8 mask;
     const u64* a;
     const u64* b;
     const u64* c;
+    u32 bit;
     const u64* paneTag;
+    int i;
     if (lbl_8053AAF8[0x7e] == 0) {
         fn_8041E3B4(self,0);
         fn_8041E8B4(self,0);
@@ -1783,12 +1787,13 @@ extern "C" void fn_8041EDB0(u8* self) {
         c = tags+0x16c;
         for (i=0;i<4;i++,a++,b++,c++) {
             fn_8041E3B4(self,i);
-            u8 mask = 1<<i;
-            if (HudPlayerActive8041(i)==1) {
+            bit = 1<<i;
+            mask = bit;
+            if (HudPlayerActive8041(i)!=0) {
                 fn_8041E8B4(self,i);
                 if ((*(u8**)(lbl_8053AB10+0x20))[0x14c+i]) {
                     if (!(self[0x28c]&mask)) {
-                        self[0x28c] |= mask;
+                        self[0x28c] |= (u8)bit;
                         (*(J2DPane**)(self+0x18))->search(*a)->show();
                         (*(J2DPane**)(self+4))->search(*b)->show();
                         (*(J2DPane**)(self+4))->search(*c)->hide();
@@ -1812,8 +1817,8 @@ extern "C" void fn_8041EDB0(u8* self) {
                 u8* state=*(u8**)(lbl_8053AB10+0x20);
                 if (state[0x214] && i==*(s32*)(state+0x230)) state[0x217+i]=1;
                 if ((*(u8**)(lbl_8053AB10+0x20))[0x14c+i]) {
-                    s32 x = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.x;
-                    s32 y = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.y;
+                    x = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.x;
+                    y = (*(J2DPane**)(self+4))->search(*paneTag)->getBounds()->i.y;
                     f32 width = (*(J2DPane**)(self+4))->search(*paneTag)->getWidth();
                     f32 height = (*(J2DPane**)(self+4))->search(*paneTag)->getHeight();
                     u8* box = *(u8**)(lbl_8053AB10+0x20) + offset;
@@ -1989,137 +1994,138 @@ extern "C" void fn_8043A608(u8* x);
 extern "C" void fn_8044172C(u8* x);
 extern const u64 lbl_8048D6B8[];
 #pragma auto_inline off
-extern "C" void fn_8041FC2C(u8* self_) {
-    int k;
-    u8* self = self_;
-    u32* lbl;
-    u8* p;
-    u8* q;
-    const u64* st02;
-    const u64* ra02;
-    const u64* ra01;
-    const u64* data01;
-    const u64* mark;
-    const u64* iib;
-    const u64* data20;
-    int j;
-    const u64* data03;
-    int i;
+// Reset the HUD, snapshot player values, and set up the panes for the current stage.
+extern "C" void fn_8041FC2C(u8* hudInstance) {
+    int activePlayer;
+    u8* hud = hudInstance;
+    u32* savedPlayerFields;
+    u8* playerWords;
+    u8* playerHalfwords;
+    const u64* statusTag;
+    const u64* secondaryRankTag;
+    const u64* rankTag;
+    const u64* data01Tag;
+    const u64* markTag;
+    const u64* iibTag;
+    const u64* data20Tag;
+    int paneSlot;
+    const u64* data03Tag;
+    int player;
 
-    p = self;
-    q = self;
-    for (i = 0; i < 4; i++, p += 4, q += 2) {
-        lbl = (u32*)lbl_80529DEC + i;
-        fn_8041E3B4(self, i);
-        lbl[0x36] = fn_80237774(i);
-        lbl[0x3a] = fn_80236100(i);
-        lbl[0x42] = fn_802375B0(i);
+    playerWords = hud;
+    playerHalfwords = hud;
+    for (player = 0; player < 4; player++, playerWords += 4, playerHalfwords += 2) {
+        savedPlayerFields = (u32*)lbl_80529DEC + player;
+        fn_8041E3B4(hud, player);
+        savedPlayerFields[0x36] = fn_80237774(player);
+        savedPlayerFields[0x3a] = fn_80236100(player);
+        savedPlayerFields[0x42] = fn_802375B0(player);
 
-        *(u32*)(p + 0x188) = 0x180;
-        *(u32*)(p + 0x198) = 0;
-        *(u32*)(p + 0x1a8) = 0;
-        *(u32*)(p + 0x1b8) = 0;
-        *(f32*)(p + 0xf8) = 0.0f;
-        *(f32*)(p + 0x108) = 0.0f;
-        *(f32*)(p + 0x118) = 0.0f;
-        *(f32*)(p + 0x128) = 0.0f;
-        *(f32*)(p + 0x138) = 0.0f;
-        *(f32*)(p + 0x148) = 0.0f;
-        *(f32*)(p + 0x158) = 0.0f;
-        *(f32*)(p + 0x168) = 0.0f;
-        self[0x285 + i] = i;
-        self[0x281 + i] = 0xff;
-        *(u16*)(q + 0x23c) = 0;
-        *(u32*)(p + 0x1c8) = 0;
-        *(u32*)(p + 0x1d8) = 0;
-        *(u32*)(p + 0x1e8) = 0;
-        *(u32*)(p + 0x1f8) = 0;
-        *(u16*)(q + 0x21a) = 0;
-        *(u16*)(q + 0x224) = 0;
-        *(u16*)(q + 0x22c) = 0;
-        *(u32*)(p + 0x208) = 0;
-        *(u16*)(q + 0x234) = 0;
+        *(u32*)(playerWords + 0x188) = 0x180;
+        *(u32*)(playerWords + 0x198) = 0;
+        *(u32*)(playerWords + 0x1a8) = 0;
+        *(u32*)(playerWords + 0x1b8) = 0;
+        *(f32*)(playerWords + 0xf8) = 0.0f;
+        *(f32*)(playerWords + 0x108) = 0.0f;
+        *(f32*)(playerWords + 0x118) = 0.0f;
+        *(f32*)(playerWords + 0x128) = 0.0f;
+        *(f32*)(playerWords + 0x138) = 0.0f;
+        *(f32*)(playerWords + 0x148) = 0.0f;
+        *(f32*)(playerWords + 0x158) = 0.0f;
+        *(f32*)(playerWords + 0x168) = 0.0f;
+        hud[0x285 + player] = player;
+        hud[0x281 + player] = 0xff;
+        *(u16*)(playerHalfwords + 0x23c) = 0;
+        *(u32*)(playerWords + 0x1c8) = 0;
+        *(u32*)(playerWords + 0x1d8) = 0;
+        *(u32*)(playerWords + 0x1e8) = 0;
+        *(u32*)(playerWords + 0x1f8) = 0;
+        *(u16*)(playerHalfwords + 0x21a) = 0;
+        *(u16*)(playerHalfwords + 0x224) = 0;
+        *(u16*)(playerHalfwords + 0x22c) = 0;
+        *(u32*)(playerWords + 0x208) = 0;
+        *(u16*)(playerHalfwords + 0x234) = 0;
     }
-    *(s16*)(self + 0x222) = -1;
+    *(s16*)(hud + 0x222) = -1;
 
     if (lbl_8053AAF8[0x7e] == 0) {
-        (*(J2DPane**)(self + 4))->search(0x004E646174613133ULL)->show();
-        (*(J2DPane**)(self + 4))->search(0x506870316E693032ULL)->hide();
-        (*(J2DPane**)(self + 4))->search(0x5068317069696233ULL)->show();
-        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[0])->hide();
-        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[1])->hide();
-        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[2])->hide();
-        (*(J2DPane**)(self + 4))->search(hudBracketTags8041[3])->hide();
+        (*(J2DPane**)(hud + 4))->search(0x004E646174613133ULL)->show();
+        (*(J2DPane**)(hud + 4))->search(0x506870316E693032ULL)->hide();
+        (*(J2DPane**)(hud + 4))->search(0x5068317069696233ULL)->show();
+        (*(J2DPane**)(hud + 4))->search(hudBracketTags8041[0])->hide();
+        (*(J2DPane**)(hud + 4))->search(hudBracketTags8041[1])->hide();
+        (*(J2DPane**)(hud + 4))->search(hudBracketTags8041[2])->hide();
+        (*(J2DPane**)(hud + 4))->search(hudBracketTags8041[3])->hide();
         if ((lbl_8053AAF8[0x83] & 3U) == 2) {
-            (*(J2DPane**)(self + 4))->search(0x004E646174613136ULL)->show();
+            (*(J2DPane**)(hud + 4))->search(0x004E646174613136ULL)->show();
         } else {
-            (*(J2DPane**)(self + 4))->search(0x004E646174613136ULL)->hide();
+            (*(J2DPane**)(hud + 4))->search(0x004E646174613136ULL)->hide();
         }
 
-        st02 = hudSt02Tags8041;
-        ra02 = hudRa02Tags8041;
-        ra01 = hudRa01Tags8041;
-        data01 = hudDataTags01_8041;
-        mark = hudMarkTags8041;
-        iib = hudIibTags8041;
-        data20 = hudDataTags20_8041;
-        data03 = hudDataTags03_8041;
-        for (j = 0; j < 4; j++, st02++, ra02++, ra01++, data01++, mark++, iib++, data20++, data03++) {
-            (*(J2DPane**)(self + 0x18))->search(*st02)->hide();
-            (*(J2DPane**)(self + 0x18))->search(*ra02)->hide();
-            (*(J2DPane**)(self + 4))->search(*ra01)->hide();
-            (*(J2DPane**)(self + 4))->search(*data01)->hide();
-            (*(J2DPane**)(self + 4))->search(*mark)->hide();
-            (*(J2DPane**)(self + 4))->search(*iib)->hide();
-            (*(J2DPane**)(self + 4))->search(*data20)->hide();
-            (*(J2DPane**)(self + 4))->search(*data03)->hide();
+        statusTag = hudSt02Tags8041;
+        secondaryRankTag = hudRa02Tags8041;
+        rankTag = hudRa01Tags8041;
+        data01Tag = hudDataTags01_8041;
+        markTag = hudMarkTags8041;
+        iibTag = hudIibTags8041;
+        data20Tag = hudDataTags20_8041;
+        data03Tag = hudDataTags03_8041;
+        for (paneSlot = 0; paneSlot < 4; paneSlot++, statusTag++, secondaryRankTag++, rankTag++, data01Tag++, markTag++, iibTag++, data20Tag++, data03Tag++) {
+            (*(J2DPane**)(hud + 0x18))->search(*statusTag)->hide();
+            (*(J2DPane**)(hud + 0x18))->search(*secondaryRankTag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*rankTag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*data01Tag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*markTag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*iibTag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*data20Tag)->hide();
+            (*(J2DPane**)(hud + 4))->search(*data03Tag)->hide();
         }
-        fn_8041A868(self, 1);
+        fn_8041A868(hud, 1);
     } else {
-        fn_8041C67C(self);
+        fn_8041C67C(hud);
     }
 
-    if (self[0x291] != 0) {
-        for (k = 0; k < 4; k++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << k)) {
-                fn_80418D08(self, k, 1);
+    if (hud[0x291] != 0) {
+        for (activePlayer = 0; activePlayer < 4; activePlayer++) {
+            if (lbl_8053AAF8[0x82] & (u8)(1 << activePlayer)) {
+                fn_80418D08(hud, activePlayer, 1);
             }
         }
     }
-    self[0x28a] = 0xf;
-    self[0x28b] = 0xf;
-    self[0x289] = 0xf;
-    self[0x28c] = 0;
-    self[0x28d] = 0;
-    self[0x28e] = 0;
-    *(s32*)(self + 0x178) = -2;
-    *(s32*)(self + 0x17c) = -2;
-    *(s32*)(self + 0x180) = -2;
-    *(s32*)(self + 0x184) = -2;
+    hud[0x28a] = 0xf;
+    hud[0x28b] = 0xf;
+    hud[0x289] = 0xf;
+    hud[0x28c] = 0;
+    hud[0x28d] = 0;
+    hud[0x28e] = 0;
+    *(s32*)(hud + 0x178) = -2;
+    *(s32*)(hud + 0x17c) = -2;
+    *(s32*)(hud + 0x180) = -2;
+    *(s32*)(hud + 0x184) = -2;
     {
-        s32 a = *(s32*)((u8*)lbl_80529DEC + 0x118);
-        if (a < 8) {
-            s32 b = *(s32*)((u8*)lbl_80529DEC + 0x11c);
-            if (b >= 4) goto done;
-            if (a == 0 && b == 0) {
-                u8* e = (u8*)lbl_8050EC80 + 0xc8 * *(s32*)((u8*)lbl_8050EC80 + 0x10);
-                if (!(*(s32*)(e + 0x28) & 1)) goto done;
+        s32 world = *(s32*)((u8*)lbl_80529DEC + 0x118);
+        if (world < 8) {
+            s32 stage = *(s32*)((u8*)lbl_80529DEC + 0x11c);
+            if (stage >= 4) goto resetOverlay;
+            if (world == 0 && stage == 0) {
+                u8* stageConfig = (u8*)lbl_8050EC80 + 0xc8 * *(s32*)((u8*)lbl_8050EC80 + 0x10);
+                if (!(*(s32*)(stageConfig + 0x28) & 1)) goto resetOverlay;
             }
-            if (a == 0 && b == 1) goto done;
-            if (a == 1 && b == 3) goto done;
-            if (a == 2 && b == 3) goto done;
-            if (a == 4 && b == 3) goto done;
-            if (a == 5 && b == 1) goto done;
-            if (a == 5 && b == 3) goto done;
-            if (a == 6 && b == 1) goto done;
-            if (a == 6 && b == 3) goto done;
-            if (a == 7 && b == 3) goto done;
+            if (world == 0 && stage == 1) goto resetOverlay;
+            if (world == 1 && stage == 3) goto resetOverlay;
+            if (world == 2 && stage == 3) goto resetOverlay;
+            if (world == 4 && stage == 3) goto resetOverlay;
+            if (world == 5 && stage == 1) goto resetOverlay;
+            if (world == 5 && stage == 3) goto resetOverlay;
+            if (world == 6 && stage == 1) goto resetOverlay;
+            if (world == 6 && stage == 3) goto resetOverlay;
+            if (world == 7 && stage == 3) goto resetOverlay;
             fn_8043A608(lbl_8053AED0);
         }
     }
-done:
-    if (*(u8**)(self + 0x50) != 0) {
-        fn_8044172C(*(u8**)(self + 0x50));
+resetOverlay:
+    if (*(u8**)(hud + 0x50) != 0) {
+        fn_8044172C(*(u8**)(hud + 0x50));
     }
 }
 extern "C" void* fn_804201E0(void* this_, s16 how) {
