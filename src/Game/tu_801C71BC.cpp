@@ -212,6 +212,7 @@ static inline bool isTargetAhead(char* this_) {
 #pragma opt_lifetimes reset
 
 #pragma opt_lifetimes off
+#include "Game/Slk2Rail.h"
 extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     // Follow the rail and switch states as players enter or leave range.
     JMARandFast* rnd;
@@ -219,14 +220,14 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
     s16 targetAngle;
     u8 stateChangeBlocked;
 
-    if (!(*(u32*)(slk2 + 0x230) & 0x2000000)) {
+    if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE)) {
         if (fn_801C5340()) {
-            *(u32*)(slk2 + 0x230) |= 0x2000000;
+            *(u32*)(slk2 + 0x230) |= SLK2_IGNORE_PLAYER_RANGE;
             fn_801C3B7C(slk2, 0x1e);
             return;
         }
-        if (*(volatile u32*)(slk2 + 0x230) & 0x400000) {
-            *(u32*)(slk2 + 0x230) &= 0xffbfffff;
+        if (*(volatile u32*)(slk2 + 0x230) & SLK2_REQUEST_STATE_18) {
+            *(u32*)(slk2 + 0x230) &= ~SLK2_REQUEST_STATE_18;
             fn_801C3B7C(slk2, 0x12);
             return;
         }
@@ -238,19 +239,19 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         }
     }
     stateChangeBlocked = fn_801C53C4(slk2);
-    if (!(*(u32*)(slk2 + 0x230) & 0x2000000) && !stateChangeBlocked && *(u8*)(slk2 + 0x55d) == 0 &&
+    if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x55d) == 0 &&
         fn_801D05F8(slk2, slk2 + 0xc, *(f32*)(slk2 + 0x5a8)) < 0) {
         fn_801C3B7C(slk2, 0xf);
         return;
     }
-    if (!(*(u32*)(slk2 + 0x230) & 0x2000000) && !stateChangeBlocked && *(u8*)(slk2 + 0x598) == 0 &&
+    if (!(*(u32*)(slk2 + 0x230) & SLK2_IGNORE_PLAYER_RANGE) && !stateChangeBlocked && *(u8*)(slk2 + 0x598) == 0 &&
         fn_801D05F8(slk2, slk2 + 0xc, lbl_8053EED0) >= 0) {
         fn_801C3B7C(slk2, 0x1b);
         return;
     }
     reachedTarget = fn_801C7BD0(slk2);
     if (*(u32*)(slk2 + 0x524) & 0x1000) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), 0xff) &&
+        if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE) &&
             !fn_8029E248(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
             checkAbove(slk2);
         }
@@ -263,11 +264,11 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         if (*(u8*)(slk2 + 0x55d) != 0) {
             *(u8*)(slk2 + 0x55d) -= 1;
         }
-        if ((u8)fn_800FD548(GetCurrentSlotPtr(slk2 + 0x358), 0xff)) {
+        if ((u8)fn_800FD548(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE)) {
             fn_801C3B7C(slk2, 0x12);
             return;
         }
-        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(slk2 + 0x358), 0xff).x, *(s32*)(slk2 + 0x4))) {
+        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(slk2 + 0x358), SLK2_CURRENT_NODE).x, *(s32*)(slk2 + 0x4))) {
             fn_801C8B50(slk2);
             if (!fn_801D0DD4(slk2)) {
                 return;
@@ -289,8 +290,8 @@ extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
         }
     }
     targetAngle = fn_801D02E0(slk2, slk2 + 0x32c);
-    if (*(u32*)(slk2 + 0x230) & 0x20000) {
-        fn_801CD930(slk2 + 0x33c, targetAngle, 0x500);
+    if (*(u32*)(slk2 + 0x230) & SLK2_TURN_GRADUALLY) {
+        fn_801CD930(slk2 + 0x33c, targetAngle, SLK2_TURN_STEP);
     } else {
         *(s16*)(slk2 + 0x33c) = targetAngle;
     }
