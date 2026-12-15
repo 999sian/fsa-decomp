@@ -6,6 +6,7 @@
 #include "JSystem/JKernel/JKRArchive.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/RoomEntry.h"
 
 #pragma auto_inline off
 
@@ -2294,21 +2295,22 @@ static inline void placeRoomPlayers(char* p) {
     }
 }
 
-extern "C" void fn_802DA010(char* p) {
+extern "C" void fn_802DA010(char* room) {
+    // Reset room history, place the players and initialize tracking from player zero.
     extern const f32 lbl_80541158;
     extern const f32 lbl_8054115C;
     extern void* lbl_8053AD70;
-    JGeometry::TVec3<f32> w;
-    *(s32*)(p + 0x14) = *(s32*)(p + 0x24);
-    *(s32*)(p + 0x18) = *(s32*)(p + 0x28);
+    JGeometry::TVec3<f32> roomOrigin;
+    *(s32*)(room + 0x14) = *(s32*)(room + 0x24);
+    *(s32*)(room + 0x18) = *(s32*)(room + 0x28);
     fn_801F7E88(GetActorPool());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-    u8 flag = *(u8*)(lbl_8053AAF8 + 0x7F);
-    u8 ok = (flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
-    if (ok == 1) {
-        if ((flag ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
+    u8 useLongTimer = *(u8*)(lbl_8053AAF8 + 0x7F);
+    u8 entryEnabled = (useLongTimer ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) == 1;
+    if (entryEnabled == 1) {
+        if ((useLongTimer ? *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C) : *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D)) != 1) {
             *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
-        } else if (flag != 0) {
+        } else if (useLongTimer != 0) {
             if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
                 *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 1;
             } else {
@@ -2320,49 +2322,49 @@ extern "C" void fn_802DA010(char* p) {
     } else {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
     }
-    RoomArrays* base = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    base->flags178[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)] &= 0xFFFF0000;
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    rooms->flags178[*(s32*)(room + 0x18)][*(s32*)(room + 0x14)] &= ROOM_FLAGS_KEEP_ON_ENTRY;
     clearRoomHistory();
     fn_8038D454();
-    fn_802D8D50(p, 0);
+    fn_802D8D50(room, 0);
     GetActorPool();
     fn_801F7B18();
     fn_801F6204(GetActorPool(), 0);
     fn_80308D0C();
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
-        *(s32*)(p + 0xC4) = 36000;
+        *(s32*)(room + 0xC4) = ROOM_LONG_TIMER;
     } else {
-        *(s32*)(p + 0xC4) = 0x2A30;
+        *(s32*)(room + 0xC4) = ROOM_SHORT_TIMER;
     }
     fn_8013C8CC(GetParticleSystem());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
-    placeRoomPlayers(p);
+    placeRoomPlayers(room);
     fn_8022BD70();
     fn_8037AE30(lbl_8053AD70);
-    fn_802D8328(p, 0, 0);
+    fn_802D8328(room, 0, 0);
     {
-        char* a = *(char**)(lbl_8053AB10 + 0x24);
-        *(f32*)(a + 0x154) = *(f32*)(p + 0xCC);
-        *(f32*)(a + 0x158) = *(f32*)(p + 0xD0);
-        *(f32*)(a + 0x15C) = *(f32*)(p + 0xD4);
-        *(f32*)(a + 0x160) = *(f32*)(p + 0xD8);
+        char* tracking = *(char**)(lbl_8053AB10 + 0x24);
+        *(f32*)(tracking + 0x154) = *(f32*)(room + 0xCC);
+        *(f32*)(tracking + 0x158) = *(f32*)(room + 0xD0);
+        *(f32*)(tracking + 0x15C) = *(f32*)(room + 0xD4);
+        *(f32*)(tracking + 0x160) = *(f32*)(room + 0xD8);
     }
-    w.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
-    JGeometry::setTVec3f(&w.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
-    f32* pos = (f32*)GetPlayerPosition(0);
-    u8* a = *(u8**)(lbl_8053AB10 + 0x24);
-    if (a[0x840] == 0) {
-        a[0x840] = 1;
-        *(f32*)(a + 0x844) = *(f32*)(a + 0x84C) = pos[0];
-        *(f32*)(a + 0x848) = *(f32*)(a + 0x850) = pos[1];
-        *(f32*)(a + 0x854) = lbl_80541158;
-        *(f32*)(a + 0x1D4) = lbl_8054115C;
-        *(f32*)(a + 0x1D8) = lbl_8054115C;
+    roomOrigin.set(*(f32*)(room + 0xCC), *(f32*)(room + 0xD0), lbl_8054111C);
+    JGeometry::setTVec3f(&roomOrigin.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
+    f32* firstPlayerPos = (f32*)GetPlayerPosition(0);
+    u8* tracking = *(u8**)(lbl_8053AB10 + 0x24);
+    if (tracking[0x840] == 0) {
+        tracking[0x840] = 1;
+        *(f32*)(tracking + 0x844) = *(f32*)(tracking + 0x84C) = firstPlayerPos[0];
+        *(f32*)(tracking + 0x848) = *(f32*)(tracking + 0x850) = firstPlayerPos[1];
+        *(f32*)(tracking + 0x854) = lbl_80541158;
+        *(f32*)(tracking + 0x1D4) = lbl_8054115C;
+        *(f32*)(tracking + 0x1D8) = lbl_8054115C;
     }
     if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
-        *(s32*)(p + 0xC4) = 36000;
+        *(s32*)(room + 0xC4) = ROOM_LONG_TIMER;
     } else {
-        *(s32*)(p + 0xC4) = 0x2A30;
+        *(s32*)(room + 0xC4) = ROOM_SHORT_TIMER;
     }
 }
 #pragma opt_lifetimes reset
