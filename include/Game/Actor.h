@@ -70,13 +70,15 @@ public:
      * placeholder. */
     void detach();
 
-    /* 0x004 */ u32 field_04;
+    enum { HIT_COOLDOWN = 24, RAPID_HIT_FRAMES = 5, HEAVY_HIT_THRESHOLD = 4 };
+
+    /* 0x004 */ union { u32 field_04; u32 mRoom; };
     /* 0x008 */ u32 field_08;
-    /* 0x00C */ Vec field_0C;              /* copied to field_18 by v05 */
+    /* 0x00C */ union { Vec field_0C; Vec mPos; };              /* copied to field_18 by v05 */
     /* 0x018 */ Vec field_18;
     /* 0x024 */ Vec field_24;
     /* 0x030 */ Vec field_30;
-    /* 0x03C */ Vec field_3C;
+    /* 0x03C */ union { Vec field_3C; Vec mVel; };
     /* 0x048 */ Vec field_48;
     /* 0x054 */ Vec field_54;
     /* 0x060 */ f32 field_60;
@@ -95,7 +97,7 @@ public:
     /* 0x0A4 */ u32 field_A4;
     /* 0x0A8 */ u32 field_A8;
     /* 0x0AC */ u32 field_AC;
-    /* 0x0B0 */ u32 field_B0;
+    /* 0x0B0 */ union { u32 field_B0; u32 mFlagsB0; };
     /* 0x0B4 */ u32 field_B4;
     /* 0x0B8 */ u32 field_B8;
     /* 0x0BC */ u32 field_BC;
@@ -105,19 +107,19 @@ public:
     /* 0x0CC */ u8 field_CC;
     /* 0x0D0 */ s32 field_D0;
     /* 0x0D4 */ u8 field_D4;
-    /* 0x0D5 */ u8 field_D5;
-    /* 0x0D8 */ u32 field_D8;
-    /* 0x0DC */ u32 field_DC;
+    /* 0x0D5 */ union { u8 field_D5; u8 mHitPlayerMask; };
+    /* 0x0D8 */ union { u32 field_D8; u32 mHitTimer; };
+    /* 0x0DC */ union { u32 field_DC; u32 mHitDuration; };
     /* 0x0E0 */ u32 field_E0;
-    /* 0x0E4 */ u32 field_E4;
-    /* 0x0E8 */ u32 field_E8;
-    /* 0x0EC */ Vec field_EC;
-    /* 0x0F8 */ u32 field_F8;
-    /* 0x0FC */ u32 field_FC;
-    /* 0x100 */ void* field_100;            /* pointer released by ~Actor */
-    /* 0x104 */ void* field_104;            /* pointer released by ~Actor */
-    /* 0x108 */ u32 field_108;
-    /* 0x10C */ s32 field_10C;
+    /* 0x0E4 */ union { u32 field_E4; u32 mRapidHitTimer; };
+    /* 0x0E8 */ union { u32 field_E8; u32 mRapidHitCount; };
+    /* 0x0EC */ union { Vec field_EC; Vec mHitDirection; };
+    /* 0x0F8 */ union { u32 field_F8; u32 mKnockbackMode; };
+    /* 0x0FC */ union { u32 field_FC; u32 mHitType; };
+    /* 0x100 */ union { void* field_100; void* mHitEmitterA; };            /* pointer released by ~Actor */
+    /* 0x104 */ union { void* field_104; void* mHitEmitterB; };            /* pointer released by ~Actor */
+    /* 0x108 */ union { u32 field_108; u32 mHealth; };
+    /* 0x10C */ union { s32 field_10C; s32 mLastAttacker; };
     /* 0x110 */ s32 field_110;
     /* 0x114 */ u32 field_114;
     /* 0x118 */ u32 field_118;
@@ -162,13 +164,13 @@ public:
     /* 0x184 */ f32 field_184;
     /* 0x188 */ s32 field_188;
     /* 0x18C */ u32 field_18C;
-    /* 0x190 */ u32 field_190;
+    /* 0x190 */ union { u32 field_190; u32 mSoundSet; };
     /* 0x194 */ u8 field_194;
     /* 0x195 */ u8 field_195;
     /* 0x196 */ u8 field_196;
     /* 0x198 */ s32 field_198;              /* read by v17 */
     /* 0x19C */ u32 field_19C;
-    /* 0x1A0 */ u32 field_1A0;             /* initialised to 'NULL' (0x4E554C4C) */
+    /* 0x1A0 */ union { u32 field_1A0; u32 mActorId; };             /* initialised to 'NULL' (0x4E554C4C) */
     /* 0x1A4 */ u32 field_1A4;
     /* 0x1A8 */ u8 field_1A8;
     /* 0x1AC */ Vec field_1AC[4];          /* each element zeroed by the ctor */
