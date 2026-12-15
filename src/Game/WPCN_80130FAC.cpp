@@ -1,6 +1,7 @@
 // WPCN_80130FAC: .text 0x80130FAC-0x80131D98 (actor WPCN)
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
+#include "Game/Wpcn.h"
 
 // ---- from Game/fn_80131A70_dtor.cpp
 
