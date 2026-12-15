@@ -2,6 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/MemCardMenu.h"
 
 #include <string.h>
 #include "JSystem/J2D/J2DScreen.h"
