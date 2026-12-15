@@ -1,34 +1,46 @@
 # The Legend of Zelda: Four Swords Adventures
 
 [![Build Status](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml/badge.svg)](https://github.com/999sian/fsa-decomp/actions/workflows/build.yml)
-[![Matched Code](https://img.shields.io/badge/Code-59.03%25-green.svg)](https://github.com/999sian/fsa-decomp)
-[![Matched Functions](https://img.shields.io/badge/Functions-88.13%25-green.svg)](https://github.com/999sian/fsa-decomp)
-[![Linked Objects](https://img.shields.io/badge/Linked_Files-455%20%2F%201007-blue.svg)](https://github.com/999sian/fsa-decomp)
-[![Navi Trackers](https://img.shields.io/badge/Navi_Trackers-15.47%25-orange.svg)](https://github.com/999sian/fsa-decomp)
 
-A matching decompilation of **The Legend of Zelda: Four Swords Adventures** (GameCube), targeting **G4SE01 — USA, Rev 0**. The repository also covers the Japan-only **Navi Trackers** executable — later known as **Tetra's Trackers** — as a separate target.
+This project targets **all three regional releases** of *The Legend of Zelda: Four Swords Adventures* for GameCube and **Navi Trackers**, a separate executable on the Japanese disc. The goal is readable C/C++ that compiles with the original Metrowerks compiler and matches each retail executable byte for byte.
 
-The goal of this project is to produce readable, idiomatic C/C++ source code that compiles with the original Metrowerks compiler and links to binaries that are **byte-for-byte identical** to the retail releases.
+## Progress Tracker
 
-> **Note**: This repository contains **no copyrighted game assets or retail binaries**. An existing, legally acquired copy of the game is required to extract original files and build the target executable.
+| Release | Target | Matched code | Matched functions | Snapshot |
+| --- | --- | --- | --- | --- |
+| USA (Rev 0) | `G4SE01` | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558) | 2026-12-15 |
+| Japan | `G4SJ01` | **44.96%** (1,998,516 / 4,444,796 B) | **74.38%** (8,598 / 11,560) | 2026-10-30 |
+| Europe | `G4SP01` | **40.68%** (1,850,864 / 4,550,164 B) | **75.24%** (8,717 / 11,586) | 2026-10-30 |
+| Navi Trackers (Japan) | `G4SJ01_NT` | **15.47%** (312,136 / 2,018,048 B) | **51.45%** (4,178 / 8,121) | 2026-10-30 |
 
----
+Each row uses its own executable as the baseline. Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
+
+### USA breakdown (`G4SE01`)
+
+<!-- PROGRESS_START -->
+| Category | Matched Code | Matched Functions | Linked Files | Progress |
+| :--- | :--- | :--- | :--- | :--- |
+| **Overall** | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558 fns) | **455 / 1007** | `███████████░░░░` |
+| **Game Code** | **69.10%** (2,467,244 / 3,570,768 B) | **91.32%** (6,186 / 6,774 fns) | **105 / 610** | `██████████░░░░░` |
+| **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 179** | `███████████████` |
+| **JSystem Code** | **96.54%** (611,956 / 633,868 B) | **98.87%** (3,675 / 3,717 fns) | **176 / 218** | `██████████████░` |
+
+*Fuzzy code matching stands at **98.19%** (includes near-matches).*
+<!-- PROGRESS_END -->
 
 ## Target Releases
 
-| ID | Region | Disc SHA-1 | `main.dol` SHA-1 | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **G4SE01** | USA (Rev 0) | `4bd926835dfbeaae72d01abe5fb581b527154a30` | `d86b3d9f785566e34264035e140ef3daf3cc19f0` | **Primary Target** (59.03% code matched) |
-| **G4SJ01** | Japan | `520d86a7b82c45aaa26cb6dd29300ccfb671cd95` | `56097356bceafde9a64abeab8501b909746ac03c` | **Supported** (44.96% code matched, retail verified) |
-| **G4SP01** | Europe | `e9842565f6f39a321f28f56e621a0b6de58bc960` | `66dbc77f258a64d8bc8d7b0041c619ed70d0c00b` | **Supported** (40.68% code matched, retail verified) |
+Each regional release has its own `main.dol`. The US release is the default when no version is specified.
+
+| ID | Region | Disc SHA-1 | `main.dol` SHA-1 |
+| --- | --- | --- | --- |
+| **G4SE01** | USA (Rev 0) | `4bd926835dfbeaae72d01abe5fb581b527154a30` | `d86b3d9f785566e34264035e140ef3daf3cc19f0` |
+| **G4SJ01** | Japan | `520d86a7b82c45aaa26cb6dd29300ccfb671cd95` | `56097356bceafde9a64abeab8501b909746ac03c` |
+| **G4SP01** | Europe | `e9842565f6f39a321f28f56e621a0b6de58bc960` | `66dbc77f258a64d8bc8d7b0041c619ed70d0c00b` |
 
 ### Navi Trackers / Tetra's Trackers (JP)
 
-The Japanese disc ships a second executable, `files/DOL/framework.dol` — **Navi Trackers**, the mode later localised as **Tetra's Trackers**. It is not an FSA regional `main.dol`: it has its own configuration, symbols, splits and progress, and is built as the separate **`G4SJ01_NT`** target.
-
-| ID | Executable | `framework.dol` SHA-1 | Status |
-| :--- | :--- | :--- | :--- |
-| **G4SJ01_NT** | `files/DOL/framework.dol` | `ab5f67bcf0687923d8dc1caf5afeb3bb9fe69011` | **In progress** (15.47% code matched, 4,178 / 8,121 functions) |
+The Japanese disc also includes `files/DOL/framework.dol` (SHA-1 `ab5f67bcf0687923d8dc1caf5afeb3bb9fe69011`). This executable has its own symbols, configuration and progress under `G4SJ01_NT`.
 
 ```sh
 python3 configure.py --version G4SJ01_NT
@@ -38,36 +50,9 @@ sha1sum -c config/G4SJ01_NT/build.sha1
 
 See [`docs/versions/README.md`](docs/versions/README.md#navi-trackers-g4sj01_nt) for details.
 
----
-
-## Progress Tracker
-
-Current FSA progress is automatically tracked against compiler-verified metadata from `main.dol` (Navi Trackers is tracked separately with `tools/progress.py --version G4SJ01_NT`):
-
-<!-- PROGRESS_START -->
-| Category | Matched Code | Matched Functions | Linked Files | Progress |
-| :--- | :--- | :--- | :--- | :--- |
-| **Overall** | **59.03%** (2,622,048 / 4,442,032 B) | **88.13%** (10,186 / 11,558 fns) | **455 / 1007** | `█████████░░░░░░` |
-| **Game Code** | **50.26%** (1,794,716 / 3,570,768 B) | **80.85%** (5,477 / 6,774 fns) | **105 / 610** | `████████░░░░░░░` |
-| **SDK Code** | **99.94%** (237,244 / 237,392 B) | **99.91%** (1,065 / 1,066 fns) | **174 / 179** | `███████████████` |
-| **JSystem Code** | **93.09%** (590,088 / 633,868 B) | **98.04%** (3,644 / 3,717 fns) | **176 / 218** | `██████████████░` |
-
-*Fuzzy code matching stands at **89.93%** (includes near-matches).*
-<!-- PROGRESS_END -->
-
-### Navi Trackers (`G4SJ01_NT`)
-
-| Metric | Progress | Count |
-| :--- | :--- | :--- |
-| **Matched Code** | **15.47%** | 312,136 / 2,018,048 B |
-| **Matched Functions** | **51.45%** | 4,178 / 8,121 fns |
-| **Fuzzy Code** | **17.97%** | includes near-matches |
-
-*NT figures are measured by decompdecomp from the Japanese `framework.dol`; use `python3 tools/progress.py --version G4SJ01_NT` after a build.*
-
----
-
 ## Building
+
+This repository contains no game assets or retail binaries. You need a legally acquired copy of the corresponding release.
 
 ### Prerequisites
 
@@ -75,7 +60,7 @@ Current FSA progress is automatically tracked against compiler-verified metadata
 - **Ninja**: Build execution system (`ninja-build` or via `pip install ninja`)
 - On Linux, [wibo](https://github.com/decompals/wibo) is automatically downloaded to run original Metrowerks 32-bit executables.
 
-### Quickstart
+### Quickstart (USA example)
 
 1. **Clone the repository**:
    ```sh
@@ -103,18 +88,21 @@ Current FSA progress is automatically tracked against compiler-verified metadata
    ```text
    build/G4SE01/main.dol: OK
    ```
+
 ### Multi-Version Builds
 
-All three retail releases configure and build cleanly to verified retail executables:
+The three regional targets use the same build process. Each expects its corresponding disc in `orig/<VERSION>/`.
 
-- **USA (`G4SE01`)**: `python3 configure.py --version G4SE01 && ninja` (default, links compiled C++ source files)
-- **Japan (`G4SJ01`)**: `python3 configure.py --version G4SJ01 && ninja` (links assembly baseline slices)
-- **Europe (`G4SP01`)**: `python3 configure.py --version G4SP01 && ninja` (links assembly baseline slices)
+| Release | Configure and build |
+| --- | --- |
+| USA | `python3 configure.py --version G4SE01 && ninja` |
+| Japan | `python3 configure.py --version G4SJ01 && ninja` |
+| Europe | `python3 configure.py --version G4SP01 && ninja` |
 
-Each version expects its retail game disc in `orig/<VERSION>/` (e.g. `orig/G4SJ01/` or `orig/G4SP01/`).
-All versions link to byte-identical retail executables (`build/<VERSION>/main.dol: OK`).
+A successful retail checksum can include assembly for unmatched functions. The [progress table](#progress-tracker) measures how much code matches from source.
 
-*Cross-version function correspondence and source split propagation are actively developed by the `versions` workflow (see [`docs/versions/README.md`](docs/versions/README.md)).*
+See the [cross-version notes](docs/versions/README.md) for how functions and source files correspond across regions.
+
 ---
 
 ## Diffing with objdiff
