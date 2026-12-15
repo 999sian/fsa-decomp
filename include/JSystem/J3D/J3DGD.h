@@ -203,22 +203,23 @@ inline void J3DGDLoadTexMtxImm(Mtx matrix, u32 matrixIndex, GXTexMtxType matrixT
 	}
 }
 
-inline void J3DGDLoadPostTexMtxImm(f32 (*mtx)[4], u32 mtxNo)
+// Writes a 3x4 post-texture matrix into XF memory through the display list.
+inline void J3DGDLoadPostTexMtxImm(f32 (*matrix)[4], u32 matrixIndex)
 {
-	u16 addr = (mtxNo - 0x40) * 4 + 0x500;
-	J3DGDWriteXFCmdHdr(addr, 12);
-	J3DGDWrite_f32(mtx[0][0]);
-	J3DGDWrite_f32(mtx[0][1]);
-	J3DGDWrite_f32(mtx[0][2]);
-	J3DGDWrite_f32(mtx[0][3]);
-	J3DGDWrite_f32(mtx[1][0]);
-	J3DGDWrite_f32(mtx[1][1]);
-	J3DGDWrite_f32(mtx[1][2]);
-	J3DGDWrite_f32(mtx[1][3]);
-	J3DGDWrite_f32(mtx[2][0]);
-	J3DGDWrite_f32(mtx[2][1]);
-	J3DGDWrite_f32(mtx[2][2]);
-	J3DGDWrite_f32(mtx[2][3]);
+	u16 xfAddress = (matrixIndex - 0x40) * 4 + 0x500;
+	J3DGDWriteXFCmdHdr(xfAddress, 12);
+	J3DGDWrite_f32(matrix[0][0]);
+	J3DGDWrite_f32(matrix[0][1]);
+	J3DGDWrite_f32(matrix[0][2]);
+	J3DGDWrite_f32(matrix[0][3]);
+	J3DGDWrite_f32(matrix[1][0]);
+	J3DGDWrite_f32(matrix[1][1]);
+	J3DGDWrite_f32(matrix[1][2]);
+	J3DGDWrite_f32(matrix[1][3]);
+	J3DGDWrite_f32(matrix[2][0]);
+	J3DGDWrite_f32(matrix[2][1]);
+	J3DGDWrite_f32(matrix[2][2]);
+	J3DGDWrite_f32(matrix[2][3]);
 }
 
 #endif
