@@ -1328,86 +1328,87 @@ extern void* lbl_8053AD78;
 extern void* lbl_804AF86C[];
 typedef void* (*VtSearch)(void*, u32, u32, u32);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive, u8 flag) {
-	*(void**)self = gMemCardMenuVtable;
+extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* menu, JKRArchive* archive, u8 resetSharedPane) {
+	// Load the save screen and cache the text bounds and pane states used by its animations.
+	*(void**)menu = gMemCardMenuVtable;
 	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-	gMemCardMenu = self;
-	self->f2176 = flag;
-	self->f54 = 0;
-	self->f50 = 0;
-	self->f216e = 0;
-	self->f78 = 0;
-	self->f216d = 2;
-	self->f216c = 2;
-	self->f88[0] = 0;
-	self->f2170 = 0;
-	self->f2171 = 0;
-	memset(self->entries, 0, 0x258);
-	memset(self->work, 0, 0x1d4c);
-	self->f7c = -1;
-	self->f84 = 0;
-	self->f216f = 0;
-	self->f2174 = 0;
-	self->f2173 = 0;
-	self->f2177 = 0;
-	self->f2175 = 0;
-	self->f1b4 = 0;
+	gMemCardMenu = menu;
+	menu->f2176 = resetSharedPane;
+	menu->f54 = 0;
+	menu->f50 = 0;
+	menu->f216e = 0;
+	menu->f78 = 0;
+	menu->f216d = 2;
+	menu->f216c = 2;
+	menu->f88[0] = 0;
+	menu->f2170 = 0;
+	menu->f2171 = 0;
+	memset(menu->entries, 0, sizeof(menu->entries));
+	memset(menu->work, 0, sizeof(menu->work));
+	menu->f7c = -1;
+	menu->f84 = 0;
+	menu->f216f = 0;
+	menu->f2174 = 0;
+	menu->f2173 = 0;
+	menu->f2177 = 0;
+	menu->f2175 = 0;
+	menu->f1b4 = 0;
 
-	self->screen = new J2DScreen();
-	self->screen->setPriority("save.blo", 0x1100000, archive);
-	((J2DPane*)self->screen->search('Paccur02'))->setAlpha(0x9c);
-	void* res = GetSharedArchiveResource('TIMG', "kk_black.bti");
-	self->f08 = new J2DPicture((const ResTIMG*)res);
-	self->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
-	self->f0c = (J2DTextBox*)self->screen->search('Tsave01');
-	self->f10 = (J2DTextBox*)self->screen->search('Tsave02');
-	*(f32*)((u8*)self + 0x58) = self->f0c->getBounds()->i.x;
-	*(f32*)((u8*)self + 0x5c) = self->f10->getBounds()->i.x;
-	*(f32*)((u8*)self + 0x60) = self->f0c->getBounds()->i.y;
-	*(f32*)((u8*)self + 0x64) = self->f10->getBounds()->i.y;
-	*(f32*)((u8*)self + 0x68) = ((MCBounds*)self->f0c)->x1 - ((MCBounds*)self->f0c)->x0;
-	*(f32*)((u8*)self + 0x6c) = ((MCBounds*)self->f10)->x1 - ((MCBounds*)self->f10)->x0;
-	*(f32*)((u8*)self + 0x74) = lbl_805434C0;
-	*(f32*)((u8*)self + 0x70) = lbl_805434C0;
-	self->f0c->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
-	self->f10->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
+	menu->screen = new J2DScreen();
+	menu->screen->setPriority("save.blo", 0x1100000, archive);
+	((J2DPane*)menu->screen->search('Paccur02'))->setAlpha(0x9c);
+	void* blackTexture = GetSharedArchiveResource('TIMG', "kk_black.bti");
+	menu->f08 = new J2DPicture((const ResTIMG*)blackTexture);
+	menu->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+	menu->f0c = (J2DTextBox*)menu->screen->search('Tsave01');
+	menu->f10 = (J2DTextBox*)menu->screen->search('Tsave02');
+	menu->saveText.x[0] = menu->f0c->getBounds()->i.x;
+	menu->saveText.x[1] = menu->f10->getBounds()->i.x;
+	menu->saveText.y[0] = menu->f0c->getBounds()->i.y;
+	menu->saveText.y[1] = menu->f10->getBounds()->i.y;
+	menu->saveText.width[0] = ((MCBounds*)menu->f0c)->x1 - ((MCBounds*)menu->f0c)->x0;
+	menu->saveText.width[1] = ((MCBounds*)menu->f10)->x1 - ((MCBounds*)menu->f10)->x0;
+	menu->saveText.unk_70[1] = lbl_805434C0;
+	menu->saveText.unk_70[0] = lbl_805434C0;
+	menu->f0c->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
+	menu->f10->setFont(*(JUTFont**)((u8*)lbl_8053AD78 + 0x154));
 
 	JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-	((J2DTextBox*)self->screen->search('Tno01'))->setFont(font);
+	((J2DTextBox*)menu->screen->search('Tno01'))->setFont(font);
 	font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
-	((J2DTextBox*)self->screen->search('Tyes01'))->setFont(font);
-	FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr(), 0x11e, 0, 0, 0);
-	FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr(), 0x11f, 0, 0, 0);
+	((J2DTextBox*)menu->screen->search('Tyes01'))->setFont(font);
+	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tyes01'))->getStringPtr(), MC_MESSAGE_YES, 0, 0, 0);
+	FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search('Tno01'))->getStringPtr(), MC_MESSAGE_NO, 0, 0, 0);
 
-	self->f14 = new MCAlpha;
-	PaneState_Init(self->f14, self->screen->search('Psaback'));
-	self->f18 = (MCAnim*)new MCAlpha;
-	PaneState_Init(self->f18, self->screen->search('Psabbk03'));
-	self->f1c[0] = (MCAnim*)new MCAlpha;
-	PaneState_Init(self->f1c[0], self->screen->search('Pyesb04'));
-	self->f1c[1] = (MCAnim*)new MCAlpha;
-	PaneState_Init(self->f1c[1], self->screen->search('Pnob04'));
-	self->f24 = (MCAnim*)new MCAlpha;
-	PaneState_Init(self->f24, self->screen->search('Ptopbb07'));
-	self->f28 = (MCPaneHolder*)new MCAlpha;
-	PaneState_Init(self->f28, self->screen->search('Paccur02'));
+	menu->f14 = new MCAlpha;
+	PaneState_Init(menu->f14, menu->screen->search('Psaback'));
+	menu->f18 = (MCAnim*)new MCAlpha;
+	PaneState_Init(menu->f18, menu->screen->search('Psabbk03'));
+	menu->f1c[0] = (MCAnim*)new MCAlpha;
+	PaneState_Init(menu->f1c[0], menu->screen->search('Pyesb04'));
+	menu->f1c[1] = (MCAnim*)new MCAlpha;
+	PaneState_Init(menu->f1c[1], menu->screen->search('Pnob04'));
+	menu->f24 = (MCAnim*)new MCAlpha;
+	PaneState_Init(menu->f24, menu->screen->search('Ptopbb07'));
+	menu->f28 = (MCPaneHolder*)new MCAlpha;
+	PaneState_Init(menu->f28, menu->screen->search('Paccur02'));
 
-	for (int i = 0; i < 8; i++) {
-		self->slotPanes[i] = new MCAlpha;
-		PaneState_Init(self->slotPanes[i], self->screen->search(sSlotTags[i]));
+	for (int slot = 0; slot < MC_SLOT_PANE_COUNT; slot++) {
+		menu->slotPanes[slot] = new MCAlpha;
+		PaneState_Init(menu->slotPanes[slot], menu->screen->search(sSlotTags[slot]));
 	}
 
-	self->f4c = (MCAnim*)*(void**)((u8*)lbl_8053AED8 + 8);
-	if (self->f2176 != 0) {
+	menu->f4c = (MCAnim*)*(void**)((u8*)lbl_8053AED8 + 8);
+	if (menu->f2176 != 0) {
 		fn_80440C6C(lbl_8053AED8, 0);
 		fn_80440BF4(lbl_8053AED8, 0);
-		PaneState_MoveFromCenter(self->f4c, lbl_805434C0, lbl_805434C8);
-		self->f4c->f22 = 0;
+		PaneState_MoveFromCenter(menu->f4c, lbl_805434C0, lbl_805434C8);
+		menu->f4c->f22 = 0;
 	}
-	self->f80 = 0;
-	self->f82 = 0;
-	self->f86 = 0;
-	return self;
+	menu->f80 = 0;
+	menu->f82 = 0;
+	menu->f86 = 0;
+	return menu;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
