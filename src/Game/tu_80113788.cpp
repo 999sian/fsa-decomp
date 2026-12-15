@@ -436,6 +436,9 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     JGeometry::TVec3f finalPos;
     const int* baseWords=lbl_804647C8;
     char* base=(char*)baseWords;
+    const u16* effects170=(const u16*)(base+0x170);
+    const u16* effects180=(const u16*)(base+0x180);
+    const u16* effects190=(const u16*)(base+0x190);
     switch(state) {
     case 2:
         self[0x234]=0;
@@ -444,7 +447,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
 {u8* emitter=*(u8**)(self+0x2d8); *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2d8)=0; }
 {u8* emitter=*(u8**)(self+0x2dc); *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2dc)=0; }
 {u8* emitter=*(u8**)(self+0x2e0); *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2e0)=0; }
-        ((u8*)fn_8011921C())[2]=1;
+        { u8* ctx=(u8*)fn_8011921C(); ctx[2]=1; }
         for(s32 i=0;i<4;i++) {
             playerPos=*(JGeometry::TVec3f*)GetPlayerPosition(i);
             u16 angle=((u32(*)(s32))fn_8023CBC0)(i);
@@ -456,9 +459,9 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         *(s32*)(self+0x240)=1;
         *(s32*)(self+0x24c)=baseWords[0xf0/4];
         *(s32*)(self+0x2c4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,0x2ae,0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2c8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x170))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2cc)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x180))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
-        *(s32*)(self+0x2a4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x190))[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
+        *(s32*)(self+0x2c8)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects170[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x2cc)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects180[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
+        *(s32*)(self+0x2a4)=SpawnParticleEffect(*(void**)(self+4),self+0xc,effects190[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
         s32 id=fn_801F7A08(GetActorPool(),0x53574556);
         void* actor=ActorPool_GetByHandle(GetActorPool(),id);
         if(actor) fn_802B3A3C(actor);
@@ -494,7 +497,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         *(s32*)(self+0x29c)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x150))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
         *(s32*)(self+0x2a0)=SpawnParticleEffect(*(void**)(self+4),self+0xc,((u16*)(base+0x160))[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
         fn_801F0E34(self,0x30082,0);
-        ((u8*)fn_8011921C())[2]=0;
+        { u8* ctx=(u8*)fn_8011921C(); ctx[2]=0; }
         break;
     }
     case 7: self[0x230]=0;self[0x232]=1;break;
@@ -511,7 +514,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
             fn_80230498(i,&dropPos,63,255,-128,-128,1);
             fn_80230BF4(i,3);
         }
-        if(*(s32*)(self+0x238)==0) ((u8*)fn_8011921C())[2]=1;
+        if(*(s32*)(self+0x238)==0) { u8* ctx=(u8*)fn_8011921C(); ctx[2]=1; }
         else self[0x232]=0;
         if(*(void**)(self+0x2a0)) {fn_801EE434(*(void**)(self+0x2a0));*(void**)(self+0x2a0)=0;}
         if(*(void**)(self+0x29c)) {fn_801EE434(*(void**)(self+0x29c));*(void**)(self+0x29c)=0;}
@@ -572,7 +575,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         ((void(*)(char*,f32))fn_801D1F14)(self+0x264,0.0f);
         break;
     case 17: {
-        ((u8*)fn_8011921C())[2]=0;
+        { u8* ctx=(u8*)fn_8011921C(); ctx[2]=0; }
         fn_8037AD00(lbl_8053AD70,*(s32*)(self+0x238));
         *(s32*)(self+0x248)=0;
         {u8* emitter=*(u8**)(self+0x2e8);if(emitter) { *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2e8)=0; }}
@@ -674,19 +677,22 @@ extern "C" void fn_80114C1C(char* self) {
     }
 }
 
-extern "C" void fn_80114C98(char* self) {
-    JGeometry::TVec3f player;
-    JGeometry::TVec3f second;
-    JGeometry::TVec3f first;
-    s32 st;
-    s32 r27;
-    char* q;
-    s32 i;
+// Advance the actor's scripted states, dialogue, animation, and particle effects.
+extern "C" void fn_80114C98(char* actor) {
+    JGeometry::TVec3f playerPosition;
+    JGeometry::TVec3f heightAdjustedPosition;
+    JGeometry::TVec3f offsetPosition;
+    s32 state;
+    s32 playerAlpha;
+    s32 emitterIndex;
+    char* emitterSlot;
+    s32 playerIndex;
     s32 k;
-    char* o;
-    fn_8010DF78(self);
-    st = *(s32*)(self + 0x23c);
-    switch (st) {
+    char* positionQueue;
+    char* emitter;
+    fn_8010DF78(actor);
+    state = *(s32*)(actor + 0x23c);
+    switch (state) {
     case 0:
     case 1:
     case 10:
@@ -698,92 +704,92 @@ extern "C" void fn_80114C98(char* self) {
     case 14:
     case 15:
     case 16: {
-        first = *(JGeometry::TVec3f*)(self + 0xc);
-        first.y = first.y + lbl_8053C67C;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &first);
-        o = *(char**)((char*)lbl_8053AB10 + 0x24);
-        if (*(u8*)(o + 0x7f5) == 0) {
-            o[0x7f4] = 1;
-            *(s32*)(o + 0x7f8) = 4;
-            *(f32*)(o + 0x7fc) = first.x;
-            *(f32*)(o + 0x800) = first.y;
-            *(f32*)(o + 0x804) = first.z;
-            o[0x7f6] = 0;
+        offsetPosition = *(JGeometry::TVec3f*)(actor + 0xc);
+        offsetPosition.y = offsetPosition.y + lbl_8053C67C;
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &offsetPosition);
+        emitter = *(char**)((char*)lbl_8053AB10 + 0x24);
+        if (*(u8*)(emitter + 0x7f5) == 0) {
+            emitter[0x7f4] = 1;
+            *(s32*)(emitter + 0x7f8) = 4;
+            *(f32*)(emitter + 0x7fc) = offsetPosition.x;
+            *(f32*)(emitter + 0x800) = offsetPosition.y;
+            *(f32*)(emitter + 0x804) = offsetPosition.z;
+            emitter[0x7f6] = 0;
         }
         break;
     }
     default: {
-        second = *(JGeometry::TVec3f*)(self + 0xc);
-        second.y = second.y + (lbl_8053C680 + ((*(f32*)(self + 0x28) - *(f32*)(self + 0x10)) - lbl_8053C67C));
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &second);
-        o = *(char**)((char*)lbl_8053AB10 + 0x24);
-        if (*(u8*)(o + 0x7f5) == 0) {
-            o[0x7f4] = 1;
-            *(s32*)(o + 0x7f8) = 4;
-            *(f32*)(o + 0x7fc) = second.x;
-            *(f32*)(o + 0x800) = second.y;
-            *(f32*)(o + 0x804) = second.z;
-            o[0x7f6] = 0;
+        heightAdjustedPosition = *(JGeometry::TVec3f*)(actor + 0xc);
+        heightAdjustedPosition.y = heightAdjustedPosition.y + (lbl_8053C680 + ((*(f32*)(actor + 0x28) - *(f32*)(actor + 0x10)) - lbl_8053C67C));
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &heightAdjustedPosition);
+        emitter = *(char**)((char*)lbl_8053AB10 + 0x24);
+        if (*(u8*)(emitter + 0x7f5) == 0) {
+            emitter[0x7f4] = 1;
+            *(s32*)(emitter + 0x7f8) = 4;
+            *(f32*)(emitter + 0x7fc) = heightAdjustedPosition.x;
+            *(f32*)(emitter + 0x800) = heightAdjustedPosition.y;
+            *(f32*)(emitter + 0x804) = heightAdjustedPosition.z;
+            emitter[0x7f6] = 0;
         }
         break;
     }
     }
-    switch (*(s32*)(self + 0x23c)) {
+    switch (*(s32*)(actor + 0x23c)) {
     case 0: {
         fn_80458FF0((void*)lbl_8053AF80, 0x100001b, 0, 0);
-        ((StateActor80113788*)self)->setState(1);
+        ((StateActor80113788*)actor)->setState(1);
         break;
     }
     case 1:
     case 2:
         break;
     case 3: {
-        for (i = 0; i < 4; i++) {
-            r27 = (u8)fn_8023BCD4(i) - 2;
-            if (r27 <= 0x1e) {
-                r27 = 0;
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            emitterIndex = (u8)fn_8023BCD4(playerIndex) - 2;
+            if (emitterIndex <= 0x1e) {
+                emitterIndex = 0;
             }
-            player = *(JGeometry::TVec3f*)GetPlayerPosition(i);
-            fn_80230498(i, &player, (u16)fn_8023CBC0(i), (u8)r27, -0x80, -0x80, 1);
+            playerPosition = *(JGeometry::TVec3f*)GetPlayerPosition(playerIndex);
+            fn_80230498(playerIndex, &playerPosition, (u16)fn_8023CBC0(playerIndex), (u8)emitterIndex, -0x80, -0x80, 1);
         }
         if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) {
             fn_80458F9C(lbl_8053AF80, 0x3c);
         }
-        o = (char*)fn_8016A3AC();
-        if (*(u8*)(o + 0x1ef) == 0 && *(u32*)(self + 0x2e4) == 0) {
-            *(s32*)(self + 0x2e4) = SpawnParticleEffect(*(void**)(self + 4), self + 0xc, 0x54c, 0, lbl_8053C690, 0, 0, 0, 1);
+        emitter = (char*)fn_8016A3AC();
+        if (*(u8*)(emitter + 0x1ef) == 0 && *(u32*)(actor + 0x2e4) == 0) {
+            *(s32*)(actor + 0x2e4) = SpawnParticleEffect(*(void**)(actor + 4), actor + 0xc, 0x54c, 0, lbl_8053C690, 0, 0, 0, 1);
         }
         break;
     }
     case 4: {
-        fn_801CD950(self + 0x25c, lbl_8053C6B8, lbl_8053C6BC);
-        fn_801CD950(self + 0x254, lbl_8053C6C0, lbl_8053C6C4);
-        *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - *(f32*)(self + 0x254);
-        if (*(f32*)(self + 0x10) <= *(f32*)(self + 0x28) - lbl_8053C684) {
-            *(f32*)(self + 0x10) = *(f32*)(self + 0x28) - lbl_8053C684;
+        fn_801CD950(actor + 0x25c, lbl_8053C6B8, lbl_8053C6BC);
+        fn_801CD950(actor + 0x254, lbl_8053C6C0, lbl_8053C6C4);
+        *(f32*)(actor + 0x10) = *(f32*)(actor + 0x10) - *(f32*)(actor + 0x254);
+        if (*(f32*)(actor + 0x10) <= *(f32*)(actor + 0x28) - lbl_8053C684) {
+            *(f32*)(actor + 0x10) = *(f32*)(actor + 0x28) - lbl_8053C684;
         }
-        *(s32*)(self + 0x248) = *(s32*)(self + 0x248) + 2;
-        if (*(s32*)(self + 0x248) >= 0xe1) {
-            *(s32*)(self + 0x248) = 0xe1;
+        *(s32*)(actor + 0x248) = *(s32*)(actor + 0x248) + 2;
+        if (*(s32*)(actor + 0x248) >= 0xe1) {
+            *(s32*)(actor + 0x248) = 0xe1;
         }
         break;
     }
     case 5: {
-        if (stateEventFlag(*(s32*)(self + 0x238))) {
+        if (stateEventFlag(*(s32*)(actor + 0x238))) {
             *(u8*)((char*)lbl_8053AAF8 + 0x85) = 2;
         }
-        *(s32*)(self + 0x248) = 0xe1;
+        *(s32*)(actor + 0x248) = 0xe1;
         if (((u8*)fn_8011921C())[1] == 0) {
-            fn_801CD950(self + 0x25c, lbl_8053C69C, lbl_8053C6C8);
+            fn_801CD950(actor + 0x25c, lbl_8053C69C, lbl_8053C6C8);
         }
-        fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
+        fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
             fn_801183BC();
             break;
         }
-        if (stateRequestFlag(*(s32*)(self + 0x238))) {
+        if (stateRequestFlag(*(s32*)(actor + 0x238))) {
             fn_80387494(0);
             fn_8011921C();
             fn_801183BC();
@@ -791,14 +797,14 @@ extern "C" void fn_80114C98(char* self) {
         break;
     }
     case 6: {
-        s32 id = *(s32*)((char*)fn_8011921C() + 8);
-        switch (id) {
+        s32 messageId = *(s32*)((char*)fn_8011921C() + 8);
+        switch (messageId) {
         case 0x43d:
-            fn_801F0E34(self, 0x30082, 0);
+            fn_801F0E34(actor, 0x30082, 0);
             break;
         case 0x46a:
-            fn_801F0E34(self, 0x30082, 0);
-            fn_801F0E34(self, 0x30083, 0);
+            fn_801F0E34(actor, 0x30082, 0);
+            fn_801F0E34(actor, 0x30083, 0);
             break;
         }
         break;
@@ -809,12 +815,12 @@ extern "C" void fn_80114C98(char* self) {
     case 10:
         break;
     case 11:
-        fn_801CD950(self + 0x10, *(f32*)(self + 0x28), lbl_8053C6CC);
+        fn_801CD950(actor + 0x10, *(f32*)(actor + 0x28), lbl_8053C6CC);
         break;
     case 12:
         break;
     case 13: {
-        fn_8022FE80(0, *(u32*)(self + 4), *(void**)(self + 0x198), 1, 0);
+        fn_8022FE80(0, *(u32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -826,29 +832,29 @@ extern "C" void fn_80114C98(char* self) {
     case 15:
         break;
     case 16: {
-        q = self;
-        for (r27 = 0; r27 < 2; r27++) {
-            o = *(char**)(q + 0x2e8);
-            if (o != 0) {
-                UpdateEmitterPosition(o, self + 0xc, 0, 0, 1);
-                o = *(char**)(q + 0x2e8);
-                o[0xbc] = 0x2d;
-                o[0xbd] = 0x78;
-                *(u8*)(o + 0xbe) = 0xff;
+        emitterSlot = actor;
+        for (emitterIndex = 0; emitterIndex < 2; emitterIndex++) {
+            emitter = *(char**)(emitterSlot + 0x2e8);
+            if (emitter != 0) {
+                UpdateEmitterPosition(emitter, actor + 0xc, 0, 0, 1);
+                emitter = *(char**)(emitterSlot + 0x2e8);
+                emitter[0xbc] = 0x2d;
+                emitter[0xbd] = 0x78;
+                *(u8*)(emitter + 0xbe) = 0xff;
             }
-            q += 4;
+            emitterSlot += 4;
         }
         break;
     }
     case 17:
         break;
     }
-    if (*(u8*)(self + 0x233) != 0) {
-        *(f32*)(self + 0x258) = *(f32*)(self + 0x258) + *(f32*)(self + 0x25c);
+    if (*(u8*)(actor + 0x233) != 0) {
+        *(f32*)(actor + 0x258) = *(f32*)(actor + 0x258) + *(f32*)(actor + 0x25c);
     }
-    fn_801D1C18(self + 0x264);
-    if (*(u8*)(self + 0x230) != 0) {
-        fn_8011395C(self);
+    fn_801D1C18(actor + 0x264);
+    if (*(u8*)(actor + 0x230) != 0) {
+        fn_8011395C(actor);
     }
 }
 
