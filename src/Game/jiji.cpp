@@ -6,6 +6,8 @@
 struct JijiBlock {
     u8 raw[0x288];
 };
+extern "C" u8 lbl_804AE9C0[];
+
 // ---- from src/Game/Jiji_ctor_8037CE00.cpp ----
 // fn_8037CE00 - "JIJI" real constructor. Identical shape to FTGL/TWTG -
 // see Ftgl_ctor_80317C38.cpp for the full technique writeup. Base Actor
@@ -44,27 +46,69 @@ Jiji::Jiji() : Actor() {
 }
 
 typedef void (Jiji::*JijiAction)();
-extern "C" const JijiAction lbl_804AE9C0[];
-JijiAction lbl_804AEC48[54] = {
-    lbl_804AE9C0[0], lbl_804AE9C0[1], lbl_804AE9C0[2],
-    lbl_804AE9C0[3], lbl_804AE9C0[4], lbl_804AE9C0[5],
-    lbl_804AE9C0[6], lbl_804AE9C0[7], lbl_804AE9C0[8],
-    lbl_804AE9C0[9], lbl_804AE9C0[10], lbl_804AE9C0[11],
-    lbl_804AE9C0[12], lbl_804AE9C0[13], lbl_804AE9C0[14],
-    lbl_804AE9C0[15], lbl_804AE9C0[16], lbl_804AE9C0[17],
-    lbl_804AE9C0[18], lbl_804AE9C0[19], lbl_804AE9C0[20],
-    lbl_804AE9C0[21], lbl_804AE9C0[22], lbl_804AE9C0[23],
-    lbl_804AE9C0[24], lbl_804AE9C0[25], lbl_804AE9C0[26],
-    lbl_804AE9C0[27], lbl_804AE9C0[28], lbl_804AE9C0[29],
-    lbl_804AE9C0[30], lbl_804AE9C0[31], lbl_804AE9C0[32],
-    lbl_804AE9C0[33], lbl_804AE9C0[34], lbl_804AE9C0[35],
-    lbl_804AE9C0[36], lbl_804AE9C0[37], lbl_804AE9C0[38],
-    lbl_804AE9C0[39], lbl_804AE9C0[40], lbl_804AE9C0[41],
-    lbl_804AE9C0[42], lbl_804AE9C0[43], lbl_804AE9C0[44],
-    lbl_804AE9C0[45], lbl_804AE9C0[46], lbl_804AE9C0[47],
-    lbl_804AE9C0[48], lbl_804AE9C0[49], lbl_804AE9C0[50],
-    lbl_804AE9C0[51], lbl_804AE9C0[52], lbl_804AE9C0[53],
-};
+extern JijiAction lbl_804AEC48[];
+extern "C" void __sinit_jiji_cpp(void);
+#pragma opt_lifetimes on
+extern "C" void fn_8037CE5C(void) {
+    const JijiAction* src = (JijiAction*)lbl_804AE9C0;
+    JijiAction* dst = (JijiAction*)(lbl_804AE9C0+0x288);
+    *(dst+0) = *(src+0);
+    *(dst+1) = *(src+1);
+    *(dst+2) = *(src+2);
+    *(dst+3) = *(src+3);
+    *(dst+4) = *(src+4);
+    *(dst+5) = *(src+5);
+    *(dst+6) = *(src+6);
+    *(dst+7) = *(src+7);
+    *(dst+8) = *(src+8);
+    *(dst+9) = *(src+9);
+    *(dst+10) = *(src+10);
+    *(dst+11) = *(src+11);
+    *(dst+12) = *(src+12);
+    *(dst+13) = *(src+13);
+    *(dst+14) = *(src+14);
+    *(dst+15) = *(src+15);
+    *(dst+16) = *(src+16);
+    *(dst+17) = *(src+17);
+    *(dst+18) = *(src+18);
+    *(dst+19) = *(src+19);
+    *(dst+20) = *(src+20);
+    *(dst+21) = *(src+21);
+    *(dst+22) = *(src+22);
+    *(dst+23) = *(src+23);
+    *(dst+24) = *(src+24);
+    *(dst+25) = *(src+25);
+    *(dst+26) = *(src+26);
+    *(dst+27) = *(src+27);
+    *(dst+28) = *(src+28);
+    *(dst+29) = *(src+29);
+    *(dst+30) = *(src+30);
+    *(dst+31) = *(src+31);
+    *(dst+32) = *(src+32);
+    *(dst+33) = *(src+33);
+    *(dst+34) = *(src+34);
+    *(dst+35) = *(src+35);
+    *(dst+36) = *(src+36);
+    *(dst+37) = *(src+37);
+    *(dst+38) = *(src+38);
+    *(dst+39) = *(src+39);
+    *(dst+40) = *(src+40);
+    *(dst+41) = *(src+41);
+    *(dst+42) = *(src+42);
+    *(dst+43) = *(src+43);
+    *(dst+44) = *(src+44);
+    *(dst+45) = *(src+45);
+    *(dst+46) = *(src+46);
+    *(dst+47) = *(src+47);
+    *(dst+48) = *(src+48);
+    *(dst+49) = *(src+49);
+    *(dst+50) = *(src+50);
+    *(dst+51) = *(src+51);
+    *(dst+52) = *(src+52);
+    *(dst+53) = *(src+53);
+    __sinit_jiji_cpp();
+}
+#pragma opt_lifetimes reset
 // ---- JIJI small state helpers (0x8037B374-0x8037B7EC) ----
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
