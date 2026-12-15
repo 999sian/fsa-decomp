@@ -2422,6 +2422,7 @@ extern "C" s32 fn_80237774(u32 i);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" f32 lbl_8053F754;
 extern "C" f32 lbl_8053F770;
+#pragma opt_propagation off
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode) {
     struct FnBox16 { u32 w[4]; };
     s32 bestPri1;
@@ -2490,11 +2491,13 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
         if (mode == 0 || mode == 2) {
             if (lbl_8053F754 == bestDist) {
                 bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
-                ang = (u16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053F770);
+                f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+                ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
             } else if (bestDist > fn_801EEC98_sqrt(dx * dx + dy * dy)) {
                 bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
-                ang = (u16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053F770);
+                f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+                ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
             }
         }
@@ -2502,7 +2505,8 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
             if (!(mode == 3 && i == sel) && bestPri1 < fn_80236228(i)) {
                 bestPri1 = fn_80236228(i);
                 bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
-                ang = (u16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053F770);
+                f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+                ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
             }
         }
@@ -2510,7 +2514,8 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
             if (!(mode == 5 && i == sel) && bestPri2 < fn_80237774(i)) {
                 bestPri2 = fn_80237774(i);
                 bestDist = fn_801EEC98_sqrt(dx * dx + dy * dy);
-                ang = (u16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * lbl_8053F770);
+                f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+                ang = (u16)(s32)(angle * lbl_8053F770);
                 bestIdx = i;
             }
         }
@@ -2541,7 +2546,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
         }
     }
 }
-
+#pragma opt_propagation reset
 /* --- 0x801F52A4 ----------------------------------------------------------
  * Slot-8 prize spawner: rolls the shared LCG twice, uses the configured table
  * entry for a->field_18C to pick a name/count, then spawns local[0+i] actors
@@ -3246,103 +3251,104 @@ public:
     virtual u32 v4(u32 fourcc, void* p);
 };
 
-extern "C" void fn_801F06F0(Actor* __restrict a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7) {
-    if (static_cast<s32>(a->field_04) > 8) {
+// Draw an actor sprite with its transform and flash tint, with separate handling for room 8.
+extern "C" void fn_801F06F0(Actor* __restrict actor, void* spriteKey, void* frame, const void* drawOptions, void* shadowOptions, f32 scaleX, f32 scaleY) {
+    if (static_cast<s32>(actor->field_04) > 8) {
         return;
     }
-    if (a->field_138 == 0) {
-        fn_801EF830(a->field_04, (f32*)&a->field_0C, (u8*)const_cast<void*>(p4), (u32)p5, (u8*)p2,
-                        (u32)p3, (u8*)0);
+    if (actor->field_138 == 0) {
+        fn_801EF830(actor->field_04, (f32*)&actor->field_0C, (u8*)const_cast<void*>(drawOptions), (u32)shadowOptions, (u8*)spriteKey,
+                        (u32)frame, (u8*)0);
     }
 
-    UnkDrawRec local;
-    *reinterpret_cast<u32*>(&local.field_10) = -1;
-    *reinterpret_cast<u32*>(&local.field_14) = -1;
+    UnkDrawRec drawParams;
+    *reinterpret_cast<u32*>(&drawParams.field_10) = -1;
+    *reinterpret_cast<u32*>(&drawParams.field_14) = -1;
     for (u8 i = 0; i < 0x10; i++) {
-        local.field_00[i] = i;
+        drawParams.field_00[i] = i;
     }
-    *reinterpret_cast<u32*>(&local.field_10) = -1;
-    *reinterpret_cast<u32*>(&local.field_14) = 0;
-    local.field_18 = 0;
-    local.field_1C = 0;
-    local.field_1D = 0;
-    local.field_1E = 0;
-    local.field_1F = 1;
-    local.field_20 = 1;
-    local.field_21 = 0;
-    local.field_22 = 0;
-    local.field_23 = 0;
-    local.field_24 = 0;
-    local.field_25 = 0;
-    local.field_26 = 1;
-    local.field_28 = 3;
-    local.field_2C = 1;
-    local.field_2D = 0;
-    local.field_2E = 0;
-    local.field_30 = -1;
-    local.field_34 = 0;
-    local.field_38 = 2;
+    *reinterpret_cast<u32*>(&drawParams.field_10) = -1;
+    *reinterpret_cast<u32*>(&drawParams.field_14) = 0;
+    drawParams.field_18 = 0;
+    drawParams.field_1C = 0;
+    drawParams.field_1D = 0;
+    drawParams.field_1E = 0;
+    drawParams.field_1F = 1;
+    drawParams.field_20 = 1;
+    drawParams.field_21 = 0;
+    drawParams.field_22 = 0;
+    drawParams.field_23 = 0;
+    drawParams.field_24 = 0;
+    drawParams.field_25 = 0;
+    drawParams.field_26 = 1;
+    drawParams.field_28 = 3;
+    drawParams.field_2C = 1;
+    drawParams.field_2D = 0;
+    drawParams.field_2E = 0;
+    drawParams.field_30 = -1;
+    drawParams.field_34 = 0;
+    drawParams.field_38 = 2;
 
-    if (static_cast<s32>(a->field_D8) > 0) {
-        if (p4 != 0) {
-            local = *reinterpret_cast<const UnkDrawRec*>(p4);
+    if (static_cast<s32>(actor->field_D8) > 0) {
+        if (drawOptions != 0) {
+            drawParams = *reinterpret_cast<const UnkDrawRec*>(drawOptions);
         }
-        if (static_cast<s32>(a->field_D8) > static_cast<s32>(a->field_DC) - 25 ||
-            static_cast<s32>(a->field_DC) < 25) {
+        if (static_cast<s32>(actor->field_D8) > static_cast<s32>(actor->field_DC) - 25 ||
+            static_cast<s32>(actor->field_DC) < 25) {
             s32 amount;
-            if (static_cast<s32>(a->field_DC) < 25) {
-                amount = (static_cast<s32>(a->field_D8) * 0xff) / static_cast<s32>(a->field_DC);
+            if (static_cast<s32>(actor->field_DC) < 25) {
+                amount = (static_cast<s32>(actor->field_D8) * 0xff) / static_cast<s32>(actor->field_DC);
             } else {
-                amount = ((static_cast<s32>(a->field_D8) - (static_cast<s32>(a->field_DC) - 25)) * 0xff) / 25;
+                amount = ((static_cast<s32>(actor->field_D8) - (static_cast<s32>(actor->field_DC) - 25)) * 0xff) / 25;
             }
-            if (static_cast<s32>(a->field_F8) == 2) {
-                amount = static_cast<s32>(static_cast<f32>(amount) - 6.0f * a->field_0C.z);
+            if (static_cast<s32>(actor->field_F8) == 2) {
+                amount = static_cast<s32>(static_cast<f32>(amount) - 6.0f * actor->field_0C.z);
                 amount = amount <= 0 ? 0 : amount;
             }
-            if (static_cast<s32>(a->field_FC) == 5) {
-                local.field_14 += amount;
-                local.field_15 += amount >> 1;
+            if (static_cast<s32>(actor->field_FC) == 5) {
+                drawParams.field_14 += amount;
+                drawParams.field_15 += amount >> 1;
             } else {
-                local.field_14 += amount;
-                local.field_15 += amount;
-                local.field_16 += amount;
+                drawParams.field_14 += amount;
+                drawParams.field_15 += amount;
+                drawParams.field_16 += amount;
             }
         }
     } else {
-        if (p4) {
-            local = *reinterpret_cast<const UnkDrawRec*>(p4);
+        if (drawOptions) {
+            drawParams = *reinterpret_cast<const UnkDrawRec*>(drawOptions);
         } else {
-            local.field_30 = a->field_150;
+            drawParams.field_30 = actor->field_150;
         }
-        if (a->field_138 != 0) {
-            if (local.field_18 != 0) {
-                UnkMtx30 m;
-                PSMTXIdentity(&m);
-                u32 f138 = a->field_138;
-                m = *reinterpret_cast<UnkMtx30*>(local.field_18);
-                PSMTXConcat(&m, (void*)f138, &m);
-                local.field_18 = reinterpret_cast<u32>(&m);
+        if (actor->field_138 != 0) {
+            if (drawParams.field_18 != 0) {
+                UnkMtx30 transform;
+                PSMTXIdentity(&transform);
+                u32 actorTransform = actor->field_138;
+                transform = *reinterpret_cast<UnkMtx30*>(drawParams.field_18);
+                PSMTXConcat(&transform, (void*)actorTransform, &transform);
+                drawParams.field_18 = reinterpret_cast<u32>(&transform);
             } else {
-                local.field_18 = a->field_138;
+                drawParams.field_18 = actor->field_138;
             }
         }
     }
 
-    if (static_cast<s32>(a->field_04) < 8) {
+    if (static_cast<s32>(actor->field_04) < 8) {
         /* The inner test duplicates the outer one; retail emits the (dead but
          * present) extra `bge` this produces, so it is kept deliberately. */
-        if (static_cast<s32>(a->field_04) < 8) {
-            UnkDrawObj* draw =
+        if (static_cast<s32>(actor->field_04) < 8) {
+            UnkDrawObj* resources =
                 *reinterpret_cast<UnkDrawObj**>(static_cast<u8*>(lbl_8053AAF8) + 0xA4);
-            u32 res = draw->v4(0x534F4220, p2);
+            u32 spriteData = resources->v4('SOB ', spriteKey);
             fn_802F86CC(*reinterpret_cast<void**>(static_cast<u8*>(lbl_8053AB10) + 0x20),
-                        &a->field_0C, (void*)res, (u32)p3, &local, f6, f7);
+                        &actor->field_0C, (void*)spriteData, (u32)frame, &drawParams, scaleX, scaleY);
         }
-    } else if (static_cast<s32>(a->field_04) == 8 && static_cast<u8*>(p2)[6] != 'g') {
-        u8* mgr = static_cast<u8*>(fn_802D6A9C());
-        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)&a->field_0C);
-        pos.x += *reinterpret_cast<f32*>(mgr + 0xCC);
-        pos.y += *reinterpret_cast<f32*>(mgr + 0xD0);
-        fn_801EF574(p2, p3, reinterpret_cast<f32*>(&pos), &local);
+    } else if (static_cast<s32>(actor->field_04) == 8 && static_cast<u8*>(spriteKey)[6] != 'g') {
+        u8* roomManager = static_cast<u8*>(fn_802D6A9C());
+        JGeometry::TVec3<f32> position(*(JGeometry::TVec3<f32>*)&actor->field_0C);
+        position.x += *reinterpret_cast<f32*>(roomManager + 0xCC);
+        position.y += *reinterpret_cast<f32*>(roomManager + 0xD0);
+        fn_801EF574(spriteKey, frame, reinterpret_cast<f32*>(&position), &drawParams);
     }
 }
