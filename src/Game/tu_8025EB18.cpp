@@ -533,80 +533,81 @@ extern "C" int fn_8025F684(char* p) {
 }
 
 #pragma opt_common_subs off
-extern "C" void fn_8025F698(char* p, u8 check) {
-    u8 flag = U8(p, 0xd64);
-    if (flag == 0)
+// Release a carried player or actor and propagate the release to eligible linked players.
+extern "C" void fn_8025F698(char* player, u8 checkCanRelease) {
+    u8 carryState = U8(player, 0xd64);
+    if (carryState == 0)
         return;
-    if (check && !canReleaseCarried(p, flag))
+    if (checkCanRelease && !canReleaseCarried(player, carryState))
         return;
-    u8 notify = 1;
-    if (U32(p, 0xd6c) == 'NULL')
-        notify = 0;
-    if (isCarriedByPlayer(p, flag)) {
-        JGeometry::TVec3<f32> vel;
-        JGeometry::TVec3<f32> dir;
-        dir.set(lbl_8046B8FC[S32(p, 0x3dc)]);
-        dir.scale(lbl_80540154);
-        s32 st = S32(p, 0x1244);
-        if (st == 0x1e || st == 0x32 || fn_8024189C(p) <= 0) {
-            vel.x = lbl_80540150;
-            vel.y = lbl_80540150;
-            vel.z = lbl_80540150;
+    u8 notifyLinkedPlayers = 1;
+    if (U32(player, 0xd6c) == 'NULL')
+        notifyLinkedPlayers = 0;
+    if (isCarriedByPlayer(player, carryState)) {
+        JGeometry::TVec3<f32> releaseVelocity;
+        JGeometry::TVec3<f32> probeStep;
+        probeStep.set(lbl_8046B8FC[S32(player, 0x3dc)]);
+        probeStep.scale(lbl_80540154);
+        s32 playerState = S32(player, 0x1244);
+        if (playerState == 0x1e || playerState == 0x32 || fn_8024189C(player) <= 0) {
+            releaseVelocity.x = lbl_80540150;
+            releaseVelocity.y = lbl_80540150;
+            releaseVelocity.z = lbl_80540150;
         } else {
-            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd70));
-            s32 count = 0;
+            JGeometry::TVec3<f32> probePosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(player, 0xd70));
+            s32 matchingTiles = 0;
             for (s32 i = 0; i < 3; i++) {
-                pos += dir;
-                u16 t = fn_8022461C(&pos, fn_8023DE58(S32(p, 0xd70)));
-                if (t == 3 || t == 0xe || t == 0x3a)
-                    count++;
+                probePosition += probeStep;
+                u16 tileKind = fn_8022461C(&probePosition, fn_8023DE58(S32(player, 0xd70)));
+                if (tileKind == 3 || tileKind == 0xe || tileKind == 0x3a)
+                    matchingTiles++;
             }
-            vel.set(lbl_8046B8FC[S32(p, 0x3dc)]);
-            if (count >= 2) {
-                s32 d = S32(p, 0x3dc);
-                if (d == 0 || d == 1) {
-                    pos.x = (s32)pos.x / 16 * 16 + 8;
+            releaseVelocity.set(lbl_8046B8FC[S32(player, 0x3dc)]);
+            if (matchingTiles >= 2) {
+                s32 facing = S32(player, 0x3dc);
+                if (facing == 0 || facing == 1) {
+                    probePosition.x = (s32)probePosition.x / 16 * 16 + 8;
                 } else {
-                    pos.y = (s32)pos.y / 16 * 16 + 8;
+                    probePosition.y = (s32)probePosition.y / 16 * 16 + 8;
                 }
-                JGeometry::TVec3<f32> diff = pos - *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd70));
-                vel.set(diff);
-                vel.scale(lbl_80540158);
+                JGeometry::TVec3<f32> displacement = probePosition - *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(player, 0xd70));
+                releaseVelocity.set(displacement);
+                releaseVelocity.scale(lbl_80540158);
             } else {
-                vel.scale(lbl_8054015C);
+                releaseVelocity.scale(lbl_8054015C);
             }
         }
-        fn_80230D80(S32(p, 0xd70), &vel);
-        S32(p, 0xd70) = -1;
-        fn_8024F0E8(p, 0x20014);
+        fn_80230D80(S32(player, 0xd70), &releaseVelocity);
+        S32(player, 0xd70) = -1;
+        fn_8024F0E8(player, 0x20014);
     } else {
-        char* actor = ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
+        char* actor = ActorPool_GetByHandle(GetActorPool(), S32(player, 0xd68));
         if (actor) {
-            JGeometry::TVec3<f32> v;
-            v.set(lbl_8046B92C[S32(p, 0x3dc)]);
-            u32 kind = U32(actor, 0x1a0);
-            if (kind == 'CRTL' || kind == 'BMTY') {
-                v *= lbl_80540160;
-            } else if (kind == 'GRAS') {
-                v *= lbl_80540164;
+            JGeometry::TVec3<f32> throwVelocity;
+            throwVelocity.set(lbl_8046B92C[S32(player, 0x3dc)]);
+            u32 actorId = U32(actor, 0x1a0);
+            if (actorId == 'CRTL' || actorId == 'BMTY') {
+                throwVelocity *= lbl_80540160;
+            } else if (actorId == 'GRAS') {
+                throwVelocity *= lbl_80540164;
             } else if (S32(actor, 0x1a4) == 0) {
-                v *= lbl_80540168;
+                throwVelocity *= lbl_80540168;
             } else {
-                v *= lbl_80540164;
+                throwVelocity *= lbl_80540164;
             }
-            fn_801F3708(actor, &v);
-            fn_8024F0E8(p, 0x20014);
+            fn_801F3708(actor, &throwVelocity);
+            fn_8024F0E8(player, 0x20014);
         }
-        S32(p, 0xd68) = -1;
+        S32(player, 0xd68) = -1;
     }
-    p[0xd64] = 0;
-    U32(p, 0xd6c) = 'NULL';
-    S32(p, 0xd74) = 3;
-    if (notify == 1 && fn_802486A0(p) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4)))) {
+    player[0xd64] = 0;
+    U32(player, 0xd6c) = 'NULL';
+    S32(player, 0xd74) = 3;
+    if (notifyLinkedPlayers == 1 && fn_802486A0(player) != 4 && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4)))) {
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8022E438(S32(p, 4), i) && i != S32(p, 4)) {
-                char* a = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
-                if (a && S32(a, 0x1a4) <= 0)
+            if (fn_8022E438(S32(player, 4), i) && i != S32(player, 4)) {
+                char* linkedCarriedActor = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
+                if (linkedCarriedActor && S32(linkedCarriedActor, 0x1a4) <= 0)
                     fn_80230C6C(i);
             }
         }
