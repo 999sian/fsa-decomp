@@ -105,106 +105,107 @@ extern "C" u8 fn_802684A4(HitRectTable* t, const Vec2f* p, s32 type) {
 
 inline s32 tableRoom(const HitRectTable* t) { return t->room; }
 
-extern "C" void fn_802685D4(u8* p) {
-    u16 k;
-    p[0x3c1] = 0;
-    p[0x3c2] = 0;
-    if (Player_GetField_0xce8(p)) {
-        goto move;
+// Corrects the player's position against terrain, then applies directional floor drift while grounded.
+extern "C" void fn_802685D4(u8* player) {
+    u16 floorTile;
+    player[0x3c1] = 0;
+    player[0x3c2] = 0;
+    if (Player_GetField_0xce8(player)) {
+        goto applyFloorDrift;
     }
-    if (fn_8025F418(p) && p[0x1216] == 0 && *(s32*)(p + 0x1228) == 0 && fn_8022D75C(*(s32*)(p + 0xd70))) {
-        goto move;
+    if (fn_8025F418(player) && player[0x1216] == 0 && *(s32*)(player + 0x1228) == 0 && fn_8022D75C(*(s32*)(player + 0xd70))) {
+        goto applyFloorDrift;
     }
-    if (Player_GetField_0x454(p)) {
-        goto move;
+    if (Player_GetField_0x454(player)) {
+        goto applyFloorDrift;
     }
-    if (!fn_80241E28(p, *(s32*)(p + 0x3bc), p + 0x2c)) {
-        goto move;
+    if (!fn_80241E28(player, *(s32*)(player + 0x3bc), player + 0x2c)) {
+        goto applyFloorDrift;
     }
     {
-        JGeometry::TVec2<f32> a(*(f32*)(p + 8), *(f32*)(p + 0x30));
-        if (fn_802265FC((Vec2f*)&a, *(s32*)(p + 0x3b4)) == 1) {
-            JGeometry::TVec2<f32> b(*(f32*)(p + 0x2c), *(f32*)(p + 0xc));
-            if (fn_802265FC((Vec2f*)&b, *(s32*)(p + 0x3b4)) == 1) {
-                JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
-                if (d.squared() >= 25.0f) {
-                    d.normalize();
-                    d.scale(lbl_80540234);
+        JGeometry::TVec2<f32> currentXPreviousY(*(f32*)(player + 8), *(f32*)(player + 0x30));
+        if (fn_802265FC((Vec2f*)&currentXPreviousY, *(s32*)(player + 0x3b4)) == 1) {
+            JGeometry::TVec2<f32> previousXCurrentY(*(f32*)(player + 0x2c), *(f32*)(player + 0xc));
+            if (fn_802265FC((Vec2f*)&previousXCurrentY, *(s32*)(player + 0x3b4)) == 1) {
+                JGeometry::TVec2<f32> offsetFromPrevious = playerDifferenceXY(*(f32*)(player + 8), *(f32*)(player + 0xc), *(JGeometry::TVec2<f32>*)(player + 0x2c));
+                if (offsetFromPrevious.squared() >= 25.0f) {
+                    offsetFromPrevious.normalize();
+                    offsetFromPrevious.scale(lbl_80540234);
                 }
-                *(f32*)(p + 8) = *(f32*)(p + 0x2c) + d.x;
-                *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + d.y;
-                goto move;
+                *(f32*)(player + 8) = *(f32*)(player + 0x2c) + offsetFromPrevious.x;
+                *(f32*)(player + 0xc) = *(f32*)(player + 0x30) + offsetFromPrevious.y;
+                goto applyFloorDrift;
             }
         }
-        JGeometry::TVec2<f32> c(*(f32*)(p + 8), *(f32*)(p + 0xc));
-        if (fn_802265FC((Vec2f*)&c, *(s32*)(p + 0x3b4)) == 1) {
-            JGeometry::TVec2<f32> d = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
-            if (d.squared() >= 25.0f) {
-                d.normalize();
-                d.scale(lbl_80540234);
+        JGeometry::TVec2<f32> currentXY(*(f32*)(player + 8), *(f32*)(player + 0xc));
+        if (fn_802265FC((Vec2f*)&currentXY, *(s32*)(player + 0x3b4)) == 1) {
+            JGeometry::TVec2<f32> offsetFromPrevious = playerDifferenceXY(*(f32*)(player + 8), *(f32*)(player + 0xc), *(JGeometry::TVec2<f32>*)(player + 0x2c));
+            if (offsetFromPrevious.squared() >= 25.0f) {
+                offsetFromPrevious.normalize();
+                offsetFromPrevious.scale(lbl_80540234);
             }
-            *(f32*)(p + 8) = *(f32*)(p + 0x2c) + d.x;
-            *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + d.y;
-            goto move;
+            *(f32*)(player + 8) = *(f32*)(player + 0x2c) + offsetFromPrevious.x;
+            *(f32*)(player + 0xc) = *(f32*)(player + 0x30) + offsetFromPrevious.y;
+            goto applyFloorDrift;
         }
-        JGeometry::TVec2<f32> e = playerDifferenceXY(*(f32*)(p + 8), *(f32*)(p + 0xc), *(JGeometry::TVec2<f32>*)(p + 0x2c));
-        f32 sq = e.squared();
-        if (sq >= lbl_80540238 && sq <= lbl_8054023C && !p[0xce8] && !fn_80240D64(p)) {
-            e.normalize();
-            e.scale(lbl_80540240);
-            *(f32*)(p + 8) = *(f32*)(p + 0x2c) + e.x;
-            *(f32*)(p + 0xc) = *(f32*)(p + 0x30) + e.y;
+        JGeometry::TVec2<f32> offsetFromPrevious = playerDifferenceXY(*(f32*)(player + 8), *(f32*)(player + 0xc), *(JGeometry::TVec2<f32>*)(player + 0x2c));
+        f32 distanceSquared = offsetFromPrevious.squared();
+        if (distanceSquared >= lbl_80540238 && distanceSquared <= lbl_8054023C && !player[0xce8] && !fn_80240D64(player)) {
+            offsetFromPrevious.normalize();
+            offsetFromPrevious.scale(lbl_80540240);
+            *(f32*)(player + 8) = *(f32*)(player + 0x2c) + offsetFromPrevious.x;
+            *(f32*)(player + 0xc) = *(f32*)(player + 0x30) + offsetFromPrevious.y;
         }
     }
-move:
-    fn_80268BC4((u8*)*(void**)(p + 0xbf0));
-    *(f32*)(p + 0x2c) = *(f32*)(p + 8);
-    *(f32*)(p + 0x30) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x34) = *(f32*)(p + 0x10);
-    *(s32*)(p + 0x3bc) = *(s32*)(p + 0x3b4);
-    p[0x3c0] = 1;
-    k = fn_80226850((Vec2f*)(p + 8), *(s32*)(p + 0x3b4));
-    if (*(f32*)(p + 0x10) > 0.0f) {
-        *(f32*)(p + 0x420) = 0.0f;
-        *(f32*)(p + 0x424) = 0.0f;
-        *(f32*)(p + 0x428) = 0.0f;
+applyFloorDrift:
+    fn_80268BC4((u8*)*(void**)(player + 0xbf0));
+    *(f32*)(player + 0x2c) = *(f32*)(player + 8);
+    *(f32*)(player + 0x30) = *(f32*)(player + 0xc);
+    *(f32*)(player + 0x34) = *(f32*)(player + 0x10);
+    *(s32*)(player + 0x3bc) = *(s32*)(player + 0x3b4);
+    player[0x3c0] = 1;
+    floorTile = fn_80226850((Vec2f*)(player + 8), *(s32*)(player + 0x3b4));
+    if (*(f32*)(player + 0x10) > 0.0f) {
+        *(f32*)(player + 0x420) = 0.0f;
+        *(f32*)(player + 0x424) = 0.0f;
+        *(f32*)(player + 0x428) = 0.0f;
     } else {
-        if (k == 0xa4) {
-            *(f32*)(p + 0x424) = *(f32*)(p + 0x424) - lbl_80540244;
-            if (*(f32*)(p + 0x424) < -0.5f) {
-                *(f32*)(p + 0x424) = -0.5f;
+        if (floorTile == 0xa4) {
+            *(f32*)(player + 0x424) = *(f32*)(player + 0x424) - lbl_80540244;
+            if (*(f32*)(player + 0x424) < -0.5f) {
+                *(f32*)(player + 0x424) = -0.5f;
             }
-        } else if (k == 0xa5) {
-            *(f32*)(p + 0x424) = *(f32*)(p + 0x424) + lbl_80540244;
-            if (*(f32*)(p + 0x424) > 0.5f) {
-                *(f32*)(p + 0x424) = 0.5f;
+        } else if (floorTile == 0xa5) {
+            *(f32*)(player + 0x424) = *(f32*)(player + 0x424) + lbl_80540244;
+            if (*(f32*)(player + 0x424) > 0.5f) {
+                *(f32*)(player + 0x424) = 0.5f;
             }
-        } else if (*(f32*)(p + 0x424) > 0.025f) {
-            *(f32*)(p + 0x424) -= 0.025f;
-        } else if (*(f32*)(p + 0x424) < -0.025f) {
-            *(f32*)(p + 0x424) += 0.025f;
+        } else if (*(f32*)(player + 0x424) > 0.025f) {
+            *(f32*)(player + 0x424) -= 0.025f;
+        } else if (*(f32*)(player + 0x424) < -0.025f) {
+            *(f32*)(player + 0x424) += 0.025f;
         } else {
-            *(f32*)(p + 0x424) = 0.0f;
+            *(f32*)(player + 0x424) = 0.0f;
         }
-        if (k == 0xa7) {
-            *(f32*)(p + 0x420) = *(f32*)(p + 0x420) + lbl_80540244;
-            if (*(f32*)(p + 0x420) > 0.5f) {
-                *(f32*)(p + 0x420) = 0.5f;
+        if (floorTile == 0xa7) {
+            *(f32*)(player + 0x420) = *(f32*)(player + 0x420) + lbl_80540244;
+            if (*(f32*)(player + 0x420) > 0.5f) {
+                *(f32*)(player + 0x420) = 0.5f;
             }
-        } else if (k == 0xa6) {
-            *(f32*)(p + 0x420) = *(f32*)(p + 0x420) - lbl_80540244;
-            if (*(f32*)(p + 0x420) < -0.5f) {
-                *(f32*)(p + 0x420) = -0.5f;
+        } else if (floorTile == 0xa6) {
+            *(f32*)(player + 0x420) = *(f32*)(player + 0x420) - lbl_80540244;
+            if (*(f32*)(player + 0x420) < -0.5f) {
+                *(f32*)(player + 0x420) = -0.5f;
             }
-        } else if (*(f32*)(p + 0x420) > 0.025f) {
-            *(f32*)(p + 0x420) -= 0.025f;
-        } else if (*(f32*)(p + 0x420) < -0.025f) {
-            *(f32*)(p + 0x420) += 0.025f;
+        } else if (*(f32*)(player + 0x420) > 0.025f) {
+            *(f32*)(player + 0x420) -= 0.025f;
+        } else if (*(f32*)(player + 0x420) < -0.025f) {
+            *(f32*)(player + 0x420) += 0.025f;
         } else {
-            *(f32*)(p + 0x420) = 0.0f;
+            *(f32*)(player + 0x420) = 0.0f;
         }
     }
-    ((JGeometry::TVec3<f32>*)(p + 8))->add(*(JGeometry::TVec3<f32>*)(p + 0x420));
+    ((JGeometry::TVec3<f32>*)(player + 8))->add(*(JGeometry::TVec3<f32>*)(player + 0x420));
 }
 #pragma opt_dead_code reset
 extern "C" void fn_80268B3C(u8* p) {
