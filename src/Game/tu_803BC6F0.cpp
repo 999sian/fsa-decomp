@@ -1392,144 +1392,145 @@ extern "C" void fn_803C05D8(u8* p) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_803C0A34(char* pc) {
-    u8* p = (u8*)pc;
-    u8* kp;
+// Set up the selected file slot, refresh controller panes and text, and start the menu transition.
+extern "C" void fn_803C0A34(char* menuObject) {
+    u8* menu = (u8*)menuObject;
+    u8* controllerPaneKey;
     int i;
     int j;
-    u8* keys;
-    u8* base;
-    u8* selected;
-    s32 idx;
-    f32 d;
-    u8* o;
+    u8* paneKeys;
+    u8* paneKeyTable;
+    u8* selectedSlotBase;
+    s32 slotIndex;
+    f32 slotYOffset;
+    u8* pane;
 
-    base = (u8*)lbl_804765D0;
-    for (i = 0, kp = base + 0x3b0; i < 8; i++, kp += 8) {
-        if (fn_803B90E4(*(u32*)(p + 0xa0), i)) {
-            o = (u8*)keyObj(*(void**)(p + 4), *(u64*)(kp + 0x10));
-            o[0xb0] = 0;
+    paneKeyTable = (u8*)lbl_804765D0;
+    for (i = 0, controllerPaneKey = paneKeyTable + 0x3b0; i < 8; i++, controllerPaneKey += 8) {
+        if (fn_803B90E4(*(u32*)(menu + 0xa0), i)) {
+            pane = (u8*)keyObj(*(void**)(menu + 4), *(u64*)(controllerPaneKey + 0x10));
+            pane[0xb0] = 0;
         } else {
-            o = (u8*)keyObj(*(void**)(p + 4), *(u64*)(kp + 0x10));
-            o[0xb0] = 1;
+            pane = (u8*)keyObj(*(void**)(menu + 4), *(u64*)(controllerPaneKey + 0x10));
+            pane[0xb0] = 1;
         }
     }
 
-    *(u32*)(p + 0xa8) = *(u32*)(p + 0xa0);
+    *(u32*)(menu + 0xa8) = *(u32*)(menu + 0xa0);
     { u8* q;
     int k;
-    q = p;
+    q = menu;
     for (k = 0; k < 8; k++, q += 4) {
-        *(u32*)(q + 0xb8) = fn_803B8CAC(*(u32*)(p + 0xa0), k);
+        *(u32*)(q + 0xb8) = fn_803B8CAC(*(u32*)(menu + 0xa0), k);
     }
     }
 
-    *(s32*)(p + 0x84) = 100;
-    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(keyObj(*(void**)(p + 8), 0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
-    if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 100) {
-        *(s32*)(p + 0xb0) = 0x5a;
+    *(s32*)(menu + 0x84) = 100;
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(keyObj(*(void**)(menu + 8), 0x5466743031ULL)), *(s32*)(menu + 0x84), 0, 0, 0);
+    if (*(u32*)(menu + 0x84) == 0x60 || *(u32*)(menu + 0x84) == 100) {
+        *(s32*)(menu + 0xb0) = 0x5a;
     }
 
-    fn_803CE4CC((char*)p);
+    fn_803CE4CC((char*)menu);
     {
         f32 zero = lbl_80543458;
-        *(s32*)(p + 0x80) = 0;
-        PaneState_MoveFromCenter(*(void**)(p + 0x14), zero, zero);
+        *(s32*)(menu + 0x80) = 0;
+        PaneState_MoveFromCenter(*(void**)(menu + 0x14), zero, zero);
     }
-    *(s16*)(*(u8**)(p + 0x14) + 0x22) = 0;
-    stopPane(*(void**)(*(u8**)(p + 0x14) + 4));
-    PaneState_MoveFromCenter(*(void**)(p + 0x18), lbl_80543458, lbl_80543458);
-    *(s16*)(*(u8**)(p + 0x18) + 0x22) = 0;
-    stopPane(*(void**)(*(u8**)(p + 0x18) + 4));
-    PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, lbl_80543458);
-    *(s16*)(*(u8**)(p + 0x1c) + 0x22) = 0;
-    stopPane(*(void**)(*(u8**)(p + 0x1c) + 4));
+    *(s16*)(*(u8**)(menu + 0x14) + 0x22) = 0;
+    stopPane(*(void**)(*(u8**)(menu + 0x14) + 4));
+    PaneState_MoveFromCenter(*(void**)(menu + 0x18), lbl_80543458, lbl_80543458);
+    *(s16*)(*(u8**)(menu + 0x18) + 0x22) = 0;
+    stopPane(*(void**)(*(u8**)(menu + 0x18) + 4));
+    PaneState_MoveFromCenter(*(void**)(menu + 0x1c), lbl_80543458, lbl_80543458);
+    *(s16*)(*(u8**)(menu + 0x1c) + 0x22) = 0;
+    stopPane(*(void**)(*(u8**)(menu + 0x1c) + 4));
 
-    for (j = 0, keys = base + 0x48; j < 0x51; j++, keys += 8) {
-        fn_804023D0(*(void**)(p + 0x14), keyObj(*(void**)(p + 4), *(u64*)keys), p[0x132 + j]);
+    for (j = 0, paneKeys = paneKeyTable + 0x48; j < 0x51; j++, paneKeys += 8) {
+        fn_804023D0(*(void**)(menu + 0x14), keyObj(*(void**)(menu + 4), *(u64*)paneKeys), menu[0x132 + j]);
     }
     { int k;
  u8* key;
- for (k = 0, key = base + 0x2d0; k < 0x13; k++, key += 8) {
-        fn_804023D0(*(void**)(p + 0x14), keyObj(*(void**)(p + 8), *(u64*)key), p[0x183 + k]);
+ for (k = 0, key = paneKeyTable + 0x2d0; k < 0x13; k++, key += 8) {
+        fn_804023D0(*(void**)(menu + 0x14), keyObj(*(void**)(menu + 8), *(u64*)key), menu[0x183 + k]);
     }
 }
 
     {
-        u8* firstPane = *(u8**)(p + 0x14);
+        u8* firstPane = *(u8**)(menu + 0x14);
         *(s16*)(firstPane + 0x26) = 0;
-        f32 one = 0.0f;
-        *(s16*)(*(u8**)(p + 0x18) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
-        *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+        f32 zero = 0.0f;
+        *(s16*)(*(u8**)(menu + 0x18) + 0x26) = 0;
+        *(s16*)(*(u8**)(menu + 0x1c) + 0x26) = 0;
+        *(s16*)(*(u8**)(menu + 0x20) + 0x20) = 0;
+        *(s16*)(*(u8**)(menu + 0x20) + 0x26) = 0;
 
-        idx = *(s32*)(p + 0xa0);
-        f32 first = *(f32*)(*(u8**)(p + 0x38) + 0xc);
-        f32 second = *(f32*)(menuSlot((char*)p, idx) + 0xc);
-        d = first - second;
-        PaneState_MoveFromCenter((void*)menuSlot((char*)p, idx), one, d);
+        slotIndex = *(s32*)(menu + 0xa0);
+        f32 firstSlotY = *(f32*)(*(u8**)(menu + 0x38) + 0xc);
+        f32 selectedSlotY = *(f32*)(menuSlot((char*)menu, slotIndex) + 0xc);
+        slotYOffset = firstSlotY - selectedSlotY;
+        PaneState_MoveFromCenter((void*)menuSlot((char*)menu, slotIndex), zero, slotYOffset);
     }
     {
-        u8* q = p;
-        q += *(s32*)(p + 0xa0) * 4;
+        u8* q = menu;
+        q += *(s32*)(menu + 0xa0) * 4;
         *(s16*)(*(u8**)(q + 0x38) + 0x22) = 0;
-        q = p;
-        q += *(s32*)(p + 0xa0) * 4;
+        q = menu;
+        q += *(s32*)(menu + 0xa0) * 4;
         *(s16*)(*(u8**)(q + 0x38) + 0x26) = 0;
     }
-    o = menuSlot((char*)p, *(s32*)(p + 0xa0));
+    pane = menuSlot((char*)menu, *(s32*)(menu + 0xa0));
     {
-        void* sub = *(void**)(o + 4);
-        ((PaneVirtVt*)sub)->v9(o[0x28]);
+        void* sub = *(void**)(pane + 4);
+        ((PaneVirtVt*)sub)->v9(pane[0x28]);
     }
 
-    idx = *(s32*)(p + 0xa0);
+    slotIndex = *(s32*)(menu + 0xa0);
     {
- const u64* key = (const u64*)(base + 0x780);
- fn_804023D0(*(void**)((selected = p + idx * 4) + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x125]);
+ const u64* key = (const u64*)(paneKeyTable + 0x780);
+ fn_804023D0(*(void**)((selectedSlotBase = menu + slotIndex * 4) + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x125]);
  }
-    { const u64* key = (const u64*)(base + 0x768);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x126]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x768);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x126]);
  }
-    { const u64* key = (const u64*)(base + 0x750);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x127]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x750);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x127]);
  }
-    { const u64* key = (const u64*)(base + 0x6c8);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x128]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x6c8);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x128]);
  }
-    { const u64* key = (const u64*)(base + 0x6b0);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x129]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x6b0);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x129]);
  }
-    { const u64* key = (const u64*)(base + 0x698);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12a]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x698);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12a]);
  }
-    { const u64* key = (const u64*)(base + 0x680);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12b]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x680);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12b]);
  }
-    { const u64* key = (const u64*)(base + 0x668);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12c]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x668);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12c]);
  }
-    { const u64* key = (const u64*)(base + 0x650);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12d]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x650);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12d]);
  }
-    { const u64* key = (const u64*)(base + 0x638);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12e]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x638);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12e]);
  }
-    { const u64* key = (const u64*)(base + 0x620);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12f]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x620);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x12f]);
  }
-    { const u64* key = (const u64*)(base + 0x608);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x130]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x608);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x130]);
  }
-    { const u64* key = (const u64*)(base + 0x5f0);
- fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x131]);
+    { const u64* key = (const u64*)(paneKeyTable + 0x5f0);
+ fn_804023D0(*(void**)(selectedSlotBase + 0x38), ((J2DPane*)*(void**)(menu + 8))->search(key[slotIndex]), menu[0x131]);
  }
 
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
-    p[0x112] = p[0x110];
-    p[0x110] = 0x17;
+    *(s16*)(menu + 0xd8) = 0;
+    *(s16*)(menu + 0xda) = 0;
+    menu[0x112] = menu[0x110];
+    menu[0x110] = 0x17;
     fn_80458880(lbl_8053AF80, 0x5b, -1);
 }
 #pragma opt_propagation reset
