@@ -111,7 +111,7 @@ extern "C" s32 GetActorPool(void);
 extern "C" void fn_801F71A4(f32* v, f32 cur, f32 target, f32 step);
 extern "C" void Actor_CreateByID(s32 mgr, s32 name, s32 room, f32* pos, s32 a, s32 b, s32 c);
 extern "C" void detach__5ActorFv(Actor* p);
-extern "C" void fn_803471A0(u8* this_) {
+extern "C" void Carrot_Update(u8* this_) {
     s32 i;
     u8* p = this_;
     u8 flag;
