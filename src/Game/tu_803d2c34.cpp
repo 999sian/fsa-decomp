@@ -124,7 +124,7 @@ struct MemCardMenu {
     MCAnim* f4c;
     u32 f50;
     u32 f54;
-    u8 pad58[0x78 - 0x58];
+    SaveTextLayout saveText;
     s32 f78;
     s32 f7c;
     s16 f80;
