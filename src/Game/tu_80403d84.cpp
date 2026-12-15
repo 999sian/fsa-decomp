@@ -2781,7 +2781,7 @@ extern "C" void OSReport(const char*, ...);
 extern "C" char lbl_804AF86C[];
 extern "C" void fn_80402F04(void*, void*);
 extern "C" void fn_80444B68(void*);
-extern "C" void fn_803D58E0(void*, void*, s32);
+extern "C" void MemCardMenu_Init(void*, void*, s32);
 extern "C" void fn_8045B46C(void*, s8, void*, s32, s32);
 extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
 extern "C" void* fn_804030C4(u32, const char*);
@@ -2851,7 +2851,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	*(void**)(self + 4) = m;
 	m = __nw__FUl(0x2180);
 	if (m != 0) {
-		fn_803D58E0(m, *(void**)((u8*)lbl_80529DEC + 0x34), 0);
+		MemCardMenu_Init(m, *(void**)((u8*)lbl_80529DEC + 0x34), 0);
 	}
 	*(void**)(self + 8) = m;
 

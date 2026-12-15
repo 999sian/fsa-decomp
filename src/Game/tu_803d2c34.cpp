@@ -1328,7 +1328,7 @@ extern void* lbl_8053AD78;
 extern void* lbl_804AF86C[];
 typedef void* (*VtSearch)(void*, u32, u32, u32);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" MemCardMenu* fn_803D58E0(MemCardMenu* self, JKRArchive* archive, u8 flag) {
+extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive, u8 flag) {
 	*(void**)self = lbl_804B0288;
 	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
 	lbl_8053ADB8 = self;

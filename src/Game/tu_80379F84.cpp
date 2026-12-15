@@ -251,7 +251,7 @@ extern "C" void fn_80158B3C(void* p);
 extern "C" void __ct__11TotalScreenFv(void* p);
 extern "C" void fn_803B8414(void* p);
 extern "C" void fn_803B6FD8(void* p);
-extern "C" void fn_803D58E0(void* a, void* b, s32 c);
+extern "C" void MemCardMenu_Init(void* a, void* b, s32 c);
 #pragma opt_propagation off
 extern "C" void* fn_8037A8D4(void* this_) {
     u8* p = (u8*)this_;
@@ -298,7 +298,7 @@ extern "C" void* fn_8037A8D4(void* this_) {
     getTotalFreeSize__7JKRHeapFv(*(void* const*)(g + 8));
     void* obj4 = __nw__FUl(0x2180);
     if (obj4 != 0) {
-        fn_803D58E0(obj4, *(void**)((u8*)lbl_8053AD68 + 0x14), 1);
+        MemCardMenu_Init(obj4, *(void**)((u8*)lbl_8053AD68 + 0x14), 1);
     }
     *(void**)(p + 0x10) = obj4;
     p[0x1c] = 0;
