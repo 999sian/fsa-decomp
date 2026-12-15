@@ -1067,52 +1067,53 @@ extern const char* lbl_804B13C4[];
 extern u8 lbl_8050EC80[];
 extern "C" void fn_80419C38(u8* self, s32 i, s32 v);
 #pragma opt_lifetimes off
-extern "C" void fn_8041C67C(u8* this_) {
-    HudHidePane8041(this_, 0x004E646174613133ULL);
-    HudHidePane8041(this_, 0x506870316E693032ULL);
-    HudHidePane8041(this_, 0x5068317069696233ULL);
-    HudHidePane8041(this_, 0x004E646174613136ULL);
-    HudHidePane8041(this_, 0x004E646174613032ULL);
+// Initialize multiplayer HUD panes and reset each player's status textures.
+extern "C" void fn_8041C67C(u8* hud) {
+    HudHidePane8041(hud, 0x004E646174613133ULL);
+    HudHidePane8041(hud, 0x506870316E693032ULL);
+    HudHidePane8041(hud, 0x5068317069696233ULL);
+    HudHidePane8041(hud, 0x004E646174613136ULL);
+    HudHidePane8041(hud, 0x004E646174613032ULL);
 
-    for (int i = 0; i < 4; i++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudRa02Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRa01Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags01_8041[i]))->show();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudMarkTags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudIibTags8041[i]))->show();
+    for (int player = 0; player < 4; player++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << player)) {
+            (*(J2DPane**)(hud + 0x18))->search(hudSt02Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 0x18))->search(hudRa02Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudRa01Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudDataTags01_8041[player])->show();
+            (*(J2DPane**)(hud + 4))->search(hudMarkTags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudIibTags8041[player])->show();
             if (lbl_8050EC80[*(u32*)(lbl_8050EC80 + 0x10) * 0xc8 + 0x88]) {
-                ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->show();
+                (*(J2DPane**)(hud + 4))->search(hudDataTags20_8041[player])->show();
             } else {
-                ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->hide();
+                (*(J2DPane**)(hud + 4))->search(hudDataTags20_8041[player])->hide();
             }
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags03_8041[i]))->show();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][0]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][1]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][2]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRowTags8041[i][3]))->hide();
+            (*(J2DPane**)(hud + 4))->search(hudDataTags03_8041[player])->show();
+            (*(J2DPane**)(hud + 4))->search(hudRowTags8041[player][0])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudRowTags8041[player][1])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudRowTags8041[player][2])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudRowTags8041[player][3])->hide();
         } else {
-            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 0x18))->w13(hudRa02Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudRa01Tags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags01_8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudMarkTags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudIibTags8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags20_8041[i]))->hide();
-            ((J2DPane*)(*(SubObj**)(this_ + 4))->w13(hudDataTags03_8041[i]))->hide();
+            (*(J2DPane**)(hud + 0x18))->search(hudSt02Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 0x18))->search(hudRa02Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudRa01Tags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudDataTags01_8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudMarkTags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudIibTags8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudDataTags20_8041[player])->hide();
+            (*(J2DPane**)(hud + 4))->search(hudDataTags03_8041[player])->hide();
         }
     }
 
-    for (int i = 0; i < 4; i++) {
-        u32 texture = GetSharedArchiveResource(0x54494d47, (u32)lbl_804B13C4[0]);
-        ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
-        ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt01Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
+    for (int player = 0; player < 4; player++) {
+        u32 texture = GetSharedArchiveResource('TIMG', (u32)lbl_804B13C4[0]);
+        ((J2DPicture*)(*(J2DPane**)(hud + 0x18))->search(hudSt02Tags8041[player]))->changeTexture((const ResTIMG*)texture, 0);
+        ((J2DPicture*)(*(J2DPane**)(hud + 0x18))->search(hudSt01Tags8041[player]))->changeTexture((const ResTIMG*)texture, 0);
     }
 
-    for (int i = 0; i < 4; i++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            fn_80419C38(this_, i, 1);
+    for (int player = 0; player < 4; player++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << player)) {
+            fn_80419C38(hud, player, 1);
         }
     }
 }
