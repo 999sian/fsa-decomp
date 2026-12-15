@@ -1568,7 +1568,7 @@ f32 savedZ = F32(p,0x34c);
  {
      s32 room = S32(p,0x3b4);
      u8* rooms = (u8*)fn_802D6A9C();
-     if (U8(rooms,0x131df + room)) {
+     if ((rooms + room)[0x131df]) {
          F32(p,8) += F32(p,0x344);
          F32(p,0xc) -= F32(p,0x34c);
          F32(p,0x10) = lbl_80540178;
@@ -1595,7 +1595,13 @@ f32 savedZ = F32(p,0x34c);
      else if (U8(p,0x3fc)<21) U8(p,0x3fd)=3;
      else if (U8(p,0x3fc)<25) U8(p,0x3fd)=4;
      else U8(p,0x3fd)=2;
-     VEC(p,0x2f4).set(lbl_8046B670[S32(p,0x3dc)*5+U8(p,0x3fd)]);
+     const f32* src = &lbl_8046B670[S32(p,0x3dc)*5+U8(p,0x3fd)].x;
+     f32 x = *src++;
+     f32 y = *src++;
+     F32(p,0x2f4) = x;
+     f32 z = *src;
+     F32(p,0x2f8) = y;
+     F32(p,0x2fc) = z;
      VEC(p,0x2f4).add(VEC(p,8));
      fn_80268B3C(p);
  }
@@ -1609,7 +1615,7 @@ f32 savedZ = F32(p,0x34c);
  if(U8(p,0x3fa)>=8) {
      s32 room=S32(p,0x3b4);
      u8* rooms=(u8*)fn_802D6A9C();
-     if(U8(rooms,0x131df+room) && F32(p,0x34c)<lbl_80540150 && F32(p,0x10)<=lbl_80540188) {
+     if((rooms + room)[0x131df] && F32(p,0x34c)<lbl_80540150 && F32(p,0x10)<=lbl_80540188) {
          JGeometry::TVec3<f32> pos;
          fn_8024B298(p,2,&pos);
          pos.y+=lbl_80540180;
