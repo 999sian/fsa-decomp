@@ -1332,77 +1332,80 @@ extern const f32 lbl_80543D18;
 extern const f32 lbl_80543D1C;
 extern const f32 lbl_80543D20;
 extern const f32 lbl_80543D24;
-extern "C" void fn_8043E80C(u8* param_1, s32 param_2, u8 param_3, u32 param_4, u32 param_5, f32 param_6, f32 param_7, f32 param_8) {
+extern "C" void fn_8043E80C(u8* display, s32 digit, u8 alpha, u32 black, u32 white,
+                         f32 cellX, f32 cellY, f32 scale) {
+    // Center the tinted digit in its 24-pixel cell, including the oversized countdown frames.
+    J2DPicture** digits = (J2DPicture**)(display + 0x258);
     f32 x;
     f32 y;
-    f32 sx;
-    f32 sy;
-    if ((lbl_80543CD4 == param_8) | (lbl_80543CE0 == param_8) | (lbl_80543CE4 == param_8)) {
-        sx = lbl_80543D14;
-        sy = sx;
-    } else if (param_8 > lbl_80543CCC) {
-        f32 t = lbl_80543D18 * param_8;
-        sx = t;
-        sy = t;
-    } else if (lbl_80543CCC == param_8) {
-        sx = lbl_80543D1C;
-        sy = sx;
+    f32 width;
+    f32 height;
+    if ((lbl_80543CD4 == scale) | (lbl_80543CE0 == scale) | (lbl_80543CE4 == scale)) {
+        width = lbl_80543D14;
+        height = width;
+    } else if (scale > lbl_80543CCC) {
+        f32 size = lbl_80543D18 * scale;
+        width = size;
+        height = size;
+    } else if (lbl_80543CCC == scale) {
+        width = lbl_80543D1C;
+        height = width;
     } else {
-        sx = lbl_80543D20;
-        sy = sx;
+        width = lbl_80543D20;
+        height = width;
     }
-    x = (lbl_80543D24 + param_6) - sx * lbl_80543CB8;
-    y = (lbl_80543D24 + param_7) - sy * lbl_80543CB8;
-    switch ((u32)param_2) {
+    x = (lbl_80543D24 + cellX) - width * lbl_80543CB8;
+    y = (lbl_80543D24 + cellY) - height * lbl_80543CB8;
+    switch ((u32)digit) {
     case 0:
-        (*(J2DPicture**)(param_1 + 0x258))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x258))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x258))->draw(x, y, sx, sy, false, false, false);
+        digits[0]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[0]->setAlpha(alpha);
+        digits[0]->draw(x, y, width, height, false, false, false);
         break;
     case 1:
-        (*(J2DPicture**)(param_1 + 0x25c))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x25c))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x25c))->draw(x, y, sx, sy, false, false, false);
+        digits[1]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[1]->setAlpha(alpha);
+        digits[1]->draw(x, y, width, height, false, false, false);
         break;
     case 2:
-        (*(J2DPicture**)(param_1 + 0x260))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x260))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x260))->draw(x, y, sx, sy, false, false, false);
+        digits[2]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[2]->setAlpha(alpha);
+        digits[2]->draw(x, y, width, height, false, false, false);
         break;
     case 3:
-        (*(J2DPicture**)(param_1 + 0x264))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x264))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x264))->draw(x, y, sx, sy, false, false, false);
+        digits[3]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[3]->setAlpha(alpha);
+        digits[3]->draw(x, y, width, height, false, false, false);
         break;
     case 4:
-        (*(J2DPicture**)(param_1 + 0x268))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x268))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x268))->draw(x, y, sx, sy, false, false, false);
+        digits[4]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[4]->setAlpha(alpha);
+        digits[4]->draw(x, y, width, height, false, false, false);
         break;
     case 5:
-        (*(J2DPicture**)(param_1 + 0x26c))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x26c))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x26c))->draw(x, y, sx, sy, false, false, false);
+        digits[5]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[5]->setAlpha(alpha);
+        digits[5]->draw(x, y, width, height, false, false, false);
         break;
     case 6:
-        (*(J2DPicture**)(param_1 + 0x270))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x270))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x270))->draw(x, y, sx, sy, false, false, false);
+        digits[6]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[6]->setAlpha(alpha);
+        digits[6]->draw(x, y, width, height, false, false, false);
         break;
     case 7:
-        (*(J2DPicture**)(param_1 + 0x274))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x274))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x274))->draw(x, y, sx, sy, false, false, false);
+        digits[7]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[7]->setAlpha(alpha);
+        digits[7]->draw(x, y, width, height, false, false, false);
         break;
     case 8:
-        (*(J2DPicture**)(param_1 + 0x278))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x278))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x278))->draw(x, y, sx, sy, false, false, false);
+        digits[8]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[8]->setAlpha(alpha);
+        digits[8]->draw(x, y, width, height, false, false, false);
         break;
     case 9:
-        (*(J2DPicture**)(param_1 + 0x27c))->setBlackWhite(JUtility::TColor(param_4), JUtility::TColor(param_5));
-        (*(J2DPicture**)(param_1 + 0x27c))->setAlpha(param_3);
-        (*(J2DPicture**)(param_1 + 0x27c))->draw(x, y, sx, sy, false, false, false);
+        digits[9]->setBlackWhite(JUtility::TColor(black), JUtility::TColor(white));
+        digits[9]->setAlpha(alpha);
+        digits[9]->draw(x, y, width, height, false, false, false);
         break;
     }
 }
