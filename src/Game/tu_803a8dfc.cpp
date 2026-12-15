@@ -2537,46 +2537,47 @@ extern "C" u8 fn_80389BF0(s32 idx, s32 id);
 
 extern const u8 lbl_80476208[];
 
-extern "C" void fn_803B03E8(Menu_Intro* p) {
-    s32 t0 = *(s16*)(lbl_8050DB0C + 0x260);
-    s32 t1 = *(s16*)(lbl_8050DB0C + 0x262);
-    s32 start = *(s16*)(lbl_8050DB0C + 0x264);
-    s32 dur = *(s16*)(lbl_8050DB0C + 0x266);
-    s32 gap = *(s16*)(lbl_8050DB0C + 0x268);
-    s32 total = dur + start + gap * (p->count - 1);
-    if (total < t1 + t0) {
-        total = t1 + t0;
+// Slide the title up and stagger the player panels downward as the intro fades out.
+extern "C" void fn_803B03E8(Menu_Intro* intro) {
+    s32 titleStart = *(s16*)(lbl_8050DB0C + 0x260);
+    s32 titleDuration = *(s16*)(lbl_8050DB0C + 0x262);
+    s32 panelStart = *(s16*)(lbl_8050DB0C + 0x264);
+    s32 panelDuration = *(s16*)(lbl_8050DB0C + 0x266);
+    s32 panelDelay = *(s16*)(lbl_8050DB0C + 0x268);
+    s32 endFrame = panelDuration + panelStart + panelDelay * (intro->count - 1);
+    if (endFrame < titleDuration + titleStart) {
+        endFrame = titleDuration + titleStart;
     }
-    p->timer++;
-    if (p->timer > t0 && p->timer <= t1 + t0) {
-        s32 d = p->timer - t0;
-        f32 x = p->screens[p->cur]->search('Pmmwk02')->getBounds()->i.x;
-        f32 y = 200.0f * ((f32)(d * d) / (f32)(t1 * t1));
-        p->screens[p->cur]->search('Pmmwk02')->move(x, p->y41c - y);
-        if (p->cur < 2) {
-            for (s32 k = 0; k < 13; k++) {
-                p->screens[p->cur]->search(sIntroTitleTags[k])->setAlpha((u8)(p->alphaTitle[k] * (1.0f - (f32)d / (f32)t1)));
+    intro->timer++;
+    if (intro->timer > titleStart && intro->timer <= titleDuration + titleStart) {
+        s32 elapsed = intro->timer - titleStart;
+        f32 x = intro->screens[intro->cur]->search('Pmmwk02')->getBounds()->i.x;
+        f32 offsetY = 200.0f * ((f32)(elapsed * elapsed) / (f32)(titleDuration * titleDuration));
+        intro->screens[intro->cur]->search('Pmmwk02')->move(x, intro->y41c - offsetY);
+        if (intro->cur < 2) {
+            for (s32 part = 0; part < 13; part++) {
+                intro->screens[intro->cur]->search(sIntroTitleTags[part])->setAlpha((u8)(intro->alphaTitle[part] * (1.0f - (f32)elapsed / (f32)titleDuration)));
             }
         }
     }
-    if (p->timer > start && p->timer <= dur + start + gap * (p->count - 1)) {
-        for (s32 i = 0; i < p->count; i++) {
-            if (p->timer >= start + gap * i) {
-                s32 d = p->timer - (start + gap * i);
-                f32 y = 200.0f * ((f32)(d * d) / (f32)(dur * dur));
-                f32 x = p->screens[p->cur]->search(sIntroPanelTags[i][2])->getBounds()->i.x;
-                p->screens[p->cur]->search(sIntroPanelTags[i][2])->move(x, p->y420 + y);
-                x = p->screens[p->cur]->search(sIntroOkTags[i][1])->getBounds()->i.x;
-                p->screens[p->cur]->search(sIntroOkTags[i][1])->move(x, p->y424 + y);
-                IntroFade(p, sIntroPanelTags[i], 3, d, dur, 0x4d6);
-                IntroFade(p, sIntroOkTags[i], 2, d, dur, 0x4d9);
+    if (intro->timer > panelStart && intro->timer <= panelDuration + panelStart + panelDelay * (intro->count - 1)) {
+        for (s32 player = 0; player < intro->count; player++) {
+            if (intro->timer >= panelStart + panelDelay * player) {
+                s32 elapsed = intro->timer - (panelStart + panelDelay * player);
+                f32 offsetY = 200.0f * ((f32)(elapsed * elapsed) / (f32)(panelDuration * panelDuration));
+                f32 x = intro->screens[intro->cur]->search(sIntroPanelTags[player][2])->getBounds()->i.x;
+                intro->screens[intro->cur]->search(sIntroPanelTags[player][2])->move(x, intro->y420 + offsetY);
+                x = intro->screens[intro->cur]->search(sIntroOkTags[player][1])->getBounds()->i.x;
+                intro->screens[intro->cur]->search(sIntroOkTags[player][1])->move(x, intro->y424 + offsetY);
+                IntroFade(intro, sIntroPanelTags[player], 3, elapsed, panelDuration, 0x4d6);
+                IntroFade(intro, sIntroOkTags[player], 2, elapsed, panelDuration, 0x4d9);
             }
         }
     }
-    if (total <= p->timer) {
-        p->m4c2 = 0;
-        p->timer = 0x96;
-        p->m4c1 = 8;
+    if (endFrame <= intro->timer) {
+        intro->m4c2 = 0;
+        intro->timer = 0x96;
+        intro->m4c1 = 8;
     }
 }
 
