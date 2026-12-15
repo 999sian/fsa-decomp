@@ -635,8 +635,9 @@ extern "C" void fn_8008B508(JUTException* this_, s32 param_2, u16 param_3, OSCon
     }
 }
 
-extern "C" BOOL fn_8008B8B4(JUTException* this_, u32* param_1, u32* param_2)
+extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
 {
+    // Poll the exception screen controls and time the reset combination on each port.
     BOOL result = FALSE;
     s64 start = OSGetTime();
     s64 ms;
@@ -644,7 +645,7 @@ extern "C" BOOL fn_8008B8B4(JUTException* this_, u32* param_1, u32* param_2)
         ms = (OSGetTime() - start) / ((*(u32*)0x800000F8 / 4) / 1000);
     } while (ms < 50);
 
-    if (*(u32*)((u8*)this_ + 0x84) == 0xFFFFFFFF) {
+    if ((u32)exception->mGamePad == 0xFFFFFFFF) {
         FSAPad pad0;
         FSAPad pad1;
         FSAPad pad2;
@@ -655,83 +656,83 @@ extern "C" BOOL fn_8008B8B4(JUTException* this_, u32* param_1, u32* param_2)
         fn_8008CF54(&pad3, 3);
         fn_8008D15C();
 
-        bool active = false;
-        if (pad0._7c != -1 && pad0._98 != 0) {
-            active = true;
+        bool resetHeld = false;
+        if (pad0._7c != JUTGamePad::Port_Invalid && pad0._98 != 0) {
+            resetHeld = true;
         }
-        s64 t0 = active ? (lbl_804993B0[0] != 0 ? lbl_804993B0[0] : OSGetTime()) : 0;
-        lbl_804993B0[0] = t0;
+        s64 resetStart0 = resetHeld ? (lbl_804993B0[0] != 0 ? lbl_804993B0[0] : OSGetTime()) : 0;
+        lbl_804993B0[0] = resetStart0;
 
-        active = false;
-        if (pad1._7c != -1 && pad1._98 != 0) {
-            active = true;
+        resetHeld = false;
+        if (pad1._7c != JUTGamePad::Port_Invalid && pad1._98 != 0) {
+            resetHeld = true;
         }
-        s64 t1 = active ? (lbl_804993B0[1] != 0 ? lbl_804993B0[1] : OSGetTime()) : 0;
-        lbl_804993B0[1] = t1;
+        s64 resetStart1 = resetHeld ? (lbl_804993B0[1] != 0 ? lbl_804993B0[1] : OSGetTime()) : 0;
+        lbl_804993B0[1] = resetStart1;
 
-        active = false;
-        if (pad2._7c != -1 && pad2._98 != 0) {
-            active = true;
+        resetHeld = false;
+        if (pad2._7c != JUTGamePad::Port_Invalid && pad2._98 != 0) {
+            resetHeld = true;
         }
-        s64 t2 = active ? (lbl_804993B0[2] != 0 ? lbl_804993B0[2] : OSGetTime()) : 0;
-        lbl_804993B0[2] = t2;
+        s64 resetStart2 = resetHeld ? (lbl_804993B0[2] != 0 ? lbl_804993B0[2] : OSGetTime()) : 0;
+        lbl_804993B0[2] = resetStart2;
 
-        active = false;
-        if (pad3._7c != -1 && pad3._98 != 0) {
-            active = true;
+        resetHeld = false;
+        if (pad3._7c != JUTGamePad::Port_Invalid && pad3._98 != 0) {
+            resetHeld = true;
         }
-        s64 t3 = active ? (lbl_804993B0[3] != 0 ? lbl_804993B0[3] : OSGetTime()) : 0;
-        lbl_804993B0[3] = t3;
+        s64 resetStart3 = resetHeld ? (lbl_804993B0[3] != 0 ? lbl_804993B0[3] : OSGetTime()) : 0;
+        lbl_804993B0[3] = resetStart3;
 
-        s64 e0 = lbl_804993B0[0] != 0 ? OSGetTime() - lbl_804993B0[0] : 0;
-        s64 e1 = lbl_804993B0[1] != 0 ? OSGetTime() - lbl_804993B0[1] : 0;
-        s64 e2 = lbl_804993B0[2] != 0 ? OSGetTime() - lbl_804993B0[2] : 0;
-        s64 e3 = lbl_804993B0[3] != 0 ? OSGetTime() - lbl_804993B0[3] : 0;
-        fn_8008D4CC(&pad0, e0);
-        fn_8008D4CC(&pad1, e1);
-        fn_8008D4CC(&pad2, e2);
-        fn_8008D4CC(&pad3, e3);
+        s64 heldTicks0 = lbl_804993B0[0] != 0 ? OSGetTime() - lbl_804993B0[0] : 0;
+        s64 heldTicks1 = lbl_804993B0[1] != 0 ? OSGetTime() - lbl_804993B0[1] : 0;
+        s64 heldTicks2 = lbl_804993B0[2] != 0 ? OSGetTime() - lbl_804993B0[2] : 0;
+        s64 heldTicks3 = lbl_804993B0[3] != 0 ? OSGetTime() - lbl_804993B0[3] : 0;
+        fn_8008D4CC(&pad0, heldTicks0);
+        fn_8008D4CC(&pad1, heldTicks1);
+        fn_8008D4CC(&pad2, heldTicks2);
+        fn_8008D4CC(&pad3, heldTicks3);
 
-        if (param_1 != nullptr) {
-            *param_1 = pad0._1c | pad1._1c | pad2._1c | pad3._1c;
+        if (trigger != nullptr) {
+            *trigger = pad0._1c | pad1._1c | pad2._1c | pad3._1c;
         }
-        if (param_2 != nullptr) {
-            *param_2 = pad0._18 | pad1._18 | pad2._18 | pad3._18;
+        if (held != nullptr) {
+            *held = pad0._18 | pad1._18 | pad2._18 | pad3._18;
         }
         result = TRUE;
         dtor_8008D028(&pad3, -1);
         dtor_8008D028(&pad2, -1);
         dtor_8008D028(&pad1, -1);
         dtor_8008D028(&pad0, -1);
-    } else if (*(s32*)((u8*)this_ + 0x88) >= 0) {
+    } else if (exception->mPadPort >= 0) {
         FSAPad pad;
-        fn_8008CF54(&pad, *(s32*)((u8*)this_ + 0x88));
-        s64* times = lbl_804993B0;
-        bool active = false;
-        if (pad._7c != -1 && pad._98 != 0) {
-            active = true;
+        fn_8008CF54(&pad, exception->mPadPort);
+        s64* resetStartTimes = lbl_804993B0;
+        bool resetHeld = false;
+        if (pad._7c != JUTGamePad::Port_Invalid && pad._98 != 0) {
+            resetHeld = true;
         }
-        s64 t0 = active ? (times[0] != 0 ? times[0] : OSGetTime()) : 0;
-        times[0] = t0;
-        s64 e0 = times[0] != 0 ? OSGetTime() - times[0] : 0;
-        fn_8008D4CC(&pad, e0);
+        s64 resetStart0 = resetHeld ? (resetStartTimes[0] != 0 ? resetStartTimes[0] : OSGetTime()) : 0;
+        resetStartTimes[0] = resetStart0;
+        s64 heldTicks0 = resetStartTimes[0] != 0 ? OSGetTime() - resetStartTimes[0] : 0;
+        fn_8008D4CC(&pad, heldTicks0);
         fn_8008D15C();
-        if (param_1 != nullptr) {
-            *param_1 = pad._1c;
+        if (trigger != nullptr) {
+            *trigger = pad._1c;
         }
-        if (param_2 != nullptr) {
-            *param_2 = pad._18;
+        if (held != nullptr) {
+            *held = pad._18;
         }
         result = TRUE;
         dtor_8008D028(&pad, -1);
     } else {
-        if (*(u32*)((u8*)this_ + 0x84) != 0) {
+        if ((u32)exception->mGamePad != 0) {
             fn_8008D15C();
-            if (param_1 != nullptr) {
-                *param_1 = ((FSAPad*)*(u32*)((u8*)this_ + 0x84))->_1c;
+            if (trigger != nullptr) {
+                *trigger = exception->mGamePad->mButtons.mTrigger;
             }
-            if (param_2 != nullptr) {
-                *param_2 = ((FSAPad*)*(u32*)((u8*)this_ + 0x84))->_18;
+            if (held != nullptr) {
+                *held = exception->mGamePad->mButtons.mButton;
             }
             result = TRUE;
         }
