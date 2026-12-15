@@ -39,7 +39,7 @@ void fn_802C59D4(void)
 }
 
 void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z);
-void fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+void SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 void* GetActorPool(void);
 char* ActorPool_GetByHandle(void* mgr, s32 handle);
 void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
@@ -207,7 +207,7 @@ static inline void doorTiles6(s32 room, s32 tile, u32 dir, u16 a, u16 b, u16 c, 
 
 #define DOOR_POS(x, y, z) Actor_SetVec3_0x0(DoorPos().ptr(), x, y, z)
 // Spawns effect `id` at (x, y) in the door's room.
-#define DOOR_EFFECT(id, x, y, b) fn_8013CC50(d->room, DOOR_POS(x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08)
+#define DOOR_EFFECT(id, x, y, b) SpawnParticleEffect(d->room, DOOR_POS(x, y, lbl_80540D04), id, 0, b, 0, 0, 1, lbl_80540D08)
 
 
 extern "C" void fn_802C59D8(char* p) {
@@ -342,8 +342,8 @@ extern "C" void fn_802C59D8(char* p) {
                     at.z = lbl_80540D04;
                     Actor_CreateByID(GetActorPool(), 'KMRI', d->room, &at, 0, -1, -1);
                 } else {
-                    fn_8013CC50(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
-                    fn_8013CC50(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
+                    SpawnParticleEffect(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
+                    SpawnParticleEffect(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
                 }
                 fn_801F0E34(p, 0x30075, 0);
                 d->state = 5;
@@ -354,8 +354,8 @@ extern "C" void fn_802C59D8(char* p) {
                     at.z = lbl_80540D04;
                     Actor_CreateByID(GetActorPool(), 'KMRI', d->room, &at, 0, -1, -1);
                 } else {
-                    fn_8013CC50(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
-                    fn_8013CC50(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
+                    SpawnParticleEffect(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
+                    SpawnParticleEffect(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
                 }
                 fn_801F0E34(p, 0x30075, 0);
                 d->state = 5;

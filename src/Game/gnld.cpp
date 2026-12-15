@@ -201,7 +201,7 @@ extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
 extern "C" void fn_8032A4FC(s32,s32,u8);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_80458880(void*,s32,s32);
-extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F71A4(f32*,f32,f32,f32);
 extern "C" s32 fn_801F3D94(void*,s32);
 extern "C" u8 fn_801F305C(void*);
@@ -304,9 +304,9 @@ extern "C" void fn_80329640(u8* this_) {
    if(((GnldVBase*)p)->v11() && (*(s32*)(p+0x234))==0){
      fx1=(*(JGeometry::TVec3<f32>*)(p+0xc));fx1.x+=lbl_80541D14;fx1.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
      fn_80458880(lbl_8053AF80,0x1d,-1);
-     *(void**)(p+588)=fn_8013CC50((*(s32*)(p+4)),&fx1,981,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+592)=fn_8013CC50((*(s32*)(p+4)),&fx1,982,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+596)=fn_8013CC50((*(s32*)(p+4)),&fx1,983,1,1,0,0,1,lbl_80541D18);
+     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,981,1,1,0,0,1,lbl_80541D18);
+*(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,982,1,1,0,0,1,lbl_80541D18);
+*(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx1,983,1,1,0,0,1,lbl_80541D18);
    }
    if((*(s32*)(p+0x234))>0 && ((*(s32*)(p+0x234))&7)==0)fn_8032A4FC((*(s32*)(p+0x198)),0,0);
    if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=lbl_80541D48;(*(s32*)(p+0x230))=2;}}
@@ -350,9 +350,9 @@ extern "C" void fn_80329640(u8* this_) {
    if((*(s32*)(p+0x234))==0){
      fx4=(*(JGeometry::TVec3<f32>*)(p+0xc));fx4.x+=lbl_80541D14;fx4.y+=lbl_80541D44;(*(s32*)(p+0x234))=200;
      fn_80458880(lbl_8053AF80,0x1d,-1);
-     *(void**)(p+588)=fn_8013CC50((*(s32*)(p+4)),&fx4,981,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+592)=fn_8013CC50((*(s32*)(p+4)),&fx4,982,1,1,0,0,1,lbl_80541D18);
-*(void**)(p+596)=fn_8013CC50((*(s32*)(p+4)),&fx4,983,1,1,0,0,1,lbl_80541D18);
+     *(void**)(p+588)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,981,1,1,0,0,1,lbl_80541D18);
+*(void**)(p+592)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,982,1,1,0,0,1,lbl_80541D18);
+*(void**)(p+596)=SpawnParticleEffect((*(s32*)(p+4)),&fx4,983,1,1,0,0,1,lbl_80541D18);
    }
    if((*(s32*)(p+0x234))>0 && ((*(s32*)(p+0x234))&7)==0)fn_8032A4FC((*(s32*)(p+0x198)),0,0);
    if((*(s32*)(p+0x234))!=0){(*(s32*)(p+0x234))--;if((*(s32*)(p+0x234))<=0){(*(f32*)(p+0x244))=lbl_80541D48;(*(s32*)(p+0x230))=2;}}

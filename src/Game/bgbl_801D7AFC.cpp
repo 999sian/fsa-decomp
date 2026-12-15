@@ -122,7 +122,7 @@ extern "C" void fn_801D7DB4(u8* this_, f32 s) {
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern char lbl_8053A140[8];
 
 extern "C" void fn_801D7E6C(u8* this_) {
@@ -148,8 +148,8 @@ extern "C" void fn_801D7E6C(u8* this_) {
         fn_801D2608(this_ + 0x270, lbl_8053A140, 1);
         fn_801D22DC(this_ + 0x270, 0, 2, 0);
     } else {
-        *(void**)(this_ + 0x2A8) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xC, 0x226, 1, 2, 0, 0, 1, 1.0f);
-        *(void**)(this_ + 0x2AC) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xC, 0x227, 1, 2, 0, 0, 1, 1.0f);
+        *(void**)(this_ + 0x2A8) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x226, 1, 2, 0, 0, 1, 1.0f);
+        *(void**)(this_ + 0x2AC) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x227, 1, 2, 0, 0, 1, 1.0f);
     }
     if (fn_801CD2F8(*(s32*)(this_ + 4))) {
         BGBL_setScale(this_, 1.0f);

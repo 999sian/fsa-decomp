@@ -4,7 +4,7 @@
 
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801EE434(void*);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
@@ -87,7 +87,7 @@ static inline void BTBZ_setState(u8* this_, s32 s) {
         v.y = -*(f32*)(q + 0x20);
         v.z = zero;
         fn_801F0E34(this_, 0x30036, 0);
-        fn_8013CC50(*(s32*)(this_ + 4), &v, 0x1BC, 2, 2, 0, 0, 1, lbl_8053CC24);
+        SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x1BC, 2, 2, 0, 0, 1, lbl_8053CC24);
         *(s32*)(this_ + 0x238) = 0;
         break;
     }
@@ -173,7 +173,7 @@ static inline void spawnBTBZInner(u8* this_) {
     pos[0] = x;
     pos[1] = y;
     pos[2] = lbl_8053CC20;
-    *(void**)(this_ + 0x23C) = fn_8013CC50(*(s32*)(this_ + 4), pos, 0x58, 1, 0, 0, 0, 1, lbl_8053CC24);
+    *(void**)(this_ + 0x23C) = SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x58, 1, 0, 0, 0, 1, lbl_8053CC24);
 }
 
 extern "C" void fn_8012D6E8(u8* this_) {

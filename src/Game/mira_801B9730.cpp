@@ -69,7 +69,7 @@ struct MiraEmitter {
 };
 extern "C" void v07__5ActorFv(void* this_);
 extern "C" void fn_801B9DD4(char* p, s32 state);
-extern "C" void* fn_8013CC50(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
 
 extern const f32 lbl_8053EB70;
@@ -79,7 +79,7 @@ extern "C" void fn_801B99C0(void* this_) {
     char* p = (char*)this_;
     if (*(u32*)(p + 0x230) & 0x4000) {
         v07__5ActorFv(this_);
-        char* e = (char*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32b, 1, 1, 0, 0, 1, lbl_8053EB70);
+        char* e = (char*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32b, 1, 1, 0, 0, 1, lbl_8053EB70);
         if (e != 0) {
             MiraRGB c = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
             e[0xb8] = c.r;
@@ -298,11 +298,11 @@ extern "C" void fn_801B9DD4(char* p, s32 state) {
         *(u32*)(p + 0x108) = 1;
         MiraRGB c = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
         MiraEmitter* e[3];
-        fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[0] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[1] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[2] = (MiraEmitter*)fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
-        fn_8013CC50(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x54f, 0, 0, 0, 0, 1, lbl_8053EB70);
+        SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[0] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[1] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
+        e[2] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
+        SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x54f, 0, 0, 0, 0, 1, lbl_8053EB70);
         MiraEmitter** it = e;
         for (int i = 0; i < 3; i++, it++) {
             if (*it != 0) {

@@ -256,6 +256,8 @@ extern "C" void fn_8011C308(u8* this_) {
     JGeometry::TVec3f v11;
     s32 j;
     int d;
+    f32 height;
+    s32* timeline;
     f32 fx;
 
     fn_8010DF78(this_);
@@ -268,15 +270,15 @@ extern "C" void fn_8011C308(u8* this_) {
         this_[0x11d] = 0;
         break;
     case 4:
-        if (dmlkSink(this_, dmlkTime(4), lbl_8053C800, lbl_8053C824, lbl_8053C7D8)) {
+        if (dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[4]), lbl_8053C800, lbl_8053C824, lbl_8053C7D8)) {
             fn_8011B878(this_, 5);
         }
         break;
     case 9:
-        d = dmlkTime(9);
+        d = (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[9]);
         *(f32*)(this_ + 0x44) = lbl_8053C800 - lbl_8053C804 * d;
         *(f32*)(this_ + 0x40) = lbl_8053C808;
-        if (d > 1 && *(f32*)(this_ + 0x14) <= lbl_8053C7D8) {
+        if (d > 1 && (height = *(f32*)(this_ + 0x14)) <= lbl_8053C7D8) {
             *(f32*)(this_ + 0x44) = lbl_8053C7D8;
             *(f32*)(this_ + 0x40) = lbl_8053C7D8;
             *(f32*)(this_ + 0x3c) = lbl_8053C7D8;
@@ -300,7 +302,7 @@ extern "C" void fn_8011C308(u8* this_) {
         }
         break;
     case 19:
-        dmlkSink(this_, dmlkTime(19), lbl_8053C82C, lbl_8053C7D8, lbl_8053C7D8);
+        dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[19]), lbl_8053C82C, lbl_8053C7D8, lbl_8053C7D8);
         break;
     case 20:
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
@@ -312,13 +314,16 @@ extern "C" void fn_8011C308(u8* this_) {
         if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x52d) {
             v20 = *(JGeometry::TVec3f*)fn_8023E724(0);
             v20.y -= lbl_8053C838;
-            dmlkSetAll(&v20.x);
+            for (int i = 0; i < 4; i++) {
+                fn_802303FC(i, &v20.x, 0xff);
+            }
         }
         break;
     case 22:
         if (*(u8*)fn_8011921C() == 0) {
             fn_801186B0(fn_8011921C(), 0x12);
-            *((u8*)fn_8011921C() + 2) = 1;
+            u8* state = (u8*)fn_8011921C();
+            state[2] = true;
         }
         *(f32*)(this_ + 0x10) -= lbl_8053C830;
         if (*(f32*)(this_ + 0x10) <= *(f32*)(this_ + 0x28)) {
@@ -327,7 +332,9 @@ extern "C" void fn_8011C308(u8* this_) {
         } else {
             v22 = *(JGeometry::TVec3f*)(this_ + 0xc);
             v22.y += lbl_8053C7E8;
-            dmlkSetAll(&v22.x);
+            for (int i = 0; i < 4; i++) {
+                fn_802303FC(i, &v22.x, 0xff);
+            }
         }
         break;
     case 23:
@@ -378,7 +385,7 @@ extern "C" void fn_8011C308(u8* this_) {
         if (this_[0x231] == 0) {
             fx = lbl_8053C84C;
         }
-        if (dmlkSink(this_, dmlkTime(29), lbl_8053C800, lbl_8053C850, fx)) {
+        if (dmlkSink(this_, (timeline = (s32*)fn_8011921C(), timeline[2] - lbl_80464AF8[29]), lbl_8053C800, lbl_8053C850, fx)) {
             fn_8011B878(this_, 0x1e);
         }
         break;
@@ -554,7 +561,7 @@ extern "C" void fn_8011B3F0(u8* p) {
 #if !defined(VERSION_G4SP01)
 extern "C" void* fn_801902C0(void);
 extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
-extern "C" void fn_8013CC50(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
 extern "C" const f32 lbl_8053C81C;
@@ -567,10 +574,10 @@ static inline JGeometry::TVec3f dmlkDivide(const JGeometry::TVec3f& value, const
 static inline void dmlkEmitBurstImpl(u8* this_) {
         JGeometry::TVec3f tmp12;
         tmp12 = *(JGeometry::TVec3f*)(this_ + 0xc);
-        fn_8013CC50(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41d, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41d, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp12, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
         fn_801F0E34(this_, 0x30091, 0);
 }
 static inline void dmlkEmitPuffImpl(u8* this_) {
@@ -580,7 +587,7 @@ static inline void dmlkEmitPuffImpl(u8* this_) {
         *(u8*)(this_ + 0x284) = 2;
         tmp16 = *(JGeometry::TVec3f*)(this_ + 0xc);
         tmp16.y = tmp16.y + lbl_8053C818;
-        fn_8013CC50(*(u32*)(this_ + 4), (Vec*)&tmp16, 1.0f, 0x33b, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), (Vec*)&tmp16, 1.0f, 0x33b, 0, 0, 0, 0, 1);
 }
 static inline void dmlkEmitBurst(u8* this_) { dmlkEmitBurstImpl(this_); }
 static inline void dmlkEmitPuff(u8* this_) { dmlkEmitPuffImpl(this_); }
@@ -743,7 +750,7 @@ extern "C" Actor* fn_8011B390(Actor* param_1, s16 param_2) {
 
 extern "C" void* fn_801902C0(void);
 extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
-extern "C" void fn_8013CC50(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(u32 room, Vec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230498(s32 i, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 n);
 extern "C" f32 lbl_8053C81C;
@@ -808,10 +815,10 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
     case 12: {
         Vec tmp;
         tmp = *(Vec*)(this_ + 0xc);
-        fn_8013CC50(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41d, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41d, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41e, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x41f, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x420, 0, 0, 0, 0, 1);
         fn_801F0E34(this_, 0x30091, 0);
         break;
     }
@@ -835,7 +842,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         *(u8*)(this_ + 0x284) = 2;
         tmp = *(Vec*)(this_ + 0xc);
         tmp.y = tmp.y + lbl_8053C818;
-        fn_8013CC50(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x33b, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &tmp, lbl_8053C7F8, 0x33b, 0, 0, 0, 0, 1);
         break;
     }
     case 17:

@@ -15,7 +15,7 @@ extern "C" f32 lbl_8054218C;
 extern "C" f32 lbl_80542190;
 extern "C" f32 lbl_80542194;
 extern "C" f32 lbl_80542198;
-extern "C" void* fn_8013CC50(u32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" void* SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" char lbl_80471E10[];
 extern "C" void fn_801F06F0(void* this_, void* p, s32 n, void* ids, s32 flag, f32 fa, f32 fb);
 extern "C" void fn_803075AC(void* a, void* b, void* c, s32 d, s32 e, s32 f, s32 g, s32 h, s32 i, s32 j);
@@ -115,8 +115,8 @@ extern "C" void fn_8033C968(u8* this_) {
     *(u32*)(this_ + 0x238) = 0xb4;
     *(u16*)(this_ + 0x244) = 0;
     *(u32*)(this_ + 0x230) = 0;
-    *(void**)(this_ + 0x254) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x183, 0, 0, 0, 0, 1, 1.0f);
-    *(void**)(this_ + 0x258) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x184, 0, 0, 0, 0, 1, 1.0f);
+    *(void**)(this_ + 0x254) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x183, 0, 0, 0, 0, 1, 1.0f);
+    *(void**)(this_ + 0x258) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x184, 0, 0, 0, 0, 1, 1.0f);
 }
 
 extern "C" Actor* fn_8033CA4C(Actor* param_1, s16 param_2)

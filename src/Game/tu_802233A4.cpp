@@ -339,7 +339,7 @@ void fn_802238CC(void* this_) {
 }
 
 extern "C" void fn_801D22A0(void* anim, s32 idx, s32 a);
-extern "C" s32 fn_8013CC50(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" s32 SpawnParticleEffect(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 fn_801CD2F8(s32 room);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 kind, s32 room);
@@ -363,8 +363,8 @@ extern "C" void fn_80223AD8(void* this_, s32 state) {
     case 5:
         *(f32*)(p + 0x258) = 2.5f;
         fn_801D22A0(p + 0x270, *(s32*)(p + 0x98) + 0x14, 2);
-        *(s32*)(p + 0x2bc) = fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x116, 0, 0, 0, 0, 1, 1.0f);
-        *(s32*)(p + 0x2c0) = fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x115, 0, 0, 0, 0, 1, 1.0f);
+        *(s32*)(p + 0x2bc) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x116, 0, 0, 0, 0, 1, 1.0f);
+        *(s32*)(p + 0x2c0) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x115, 0, 0, 0, 0, 1, 1.0f);
         break;
     case 6: {
         *(f32*)(p + 0x258) = 0.0f;
@@ -416,7 +416,7 @@ extern "C" void fn_80223AD8(void* this_, s32 state) {
         fn_801D22A0(p + 0x270, *(s32*)(p + 0x98), 0);
         if (state == 7) {
             pos7 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            *(s32*)(p + 0x2b8) = fn_8013CC50(*(s32*)(p + 0x4), &pos7, 0x565, 0, 1, 0, 0, 1, 0.5f);
+            *(s32*)(p + 0x2b8) = SpawnParticleEffect(*(s32*)(p + 0x4), &pos7, 0x565, 0, 1, 0, 0, 1, 0.5f);
             fn_801F0E34(this_, 0x4000e, 0);
         }
         break;

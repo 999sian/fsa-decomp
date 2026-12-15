@@ -76,7 +76,7 @@ extern s32 lbl_80464328[];
 extern "C" void fn_801EEC98(void* this_, void* p, u16* a, s32* b, f32* c, s32* d, s32 e, s32 f);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
@@ -154,8 +154,8 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
         *(s32*)(this_ + 0xd8) = 0;
         fn_801D22DC(this_ + 0x274, 1, 0, 0);
         if (*(s32*)(this_ + 4) == 0) {
-            *(void**)(this_ + 0x378) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x93, 0, -1, 0, 0, 1, *(f32*)(this_ + 0x260));
-            *(void**)(this_ + 0x37c) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x94, 1, 0, 0, 0, 1, *(f32*)(this_ + 0x260));
+            *(void**)(this_ + 0x378) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x93, 0, -1, 0, 0, 1, *(f32*)(this_ + 0x260));
+            *(void**)(this_ + 0x37c) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x94, 1, 0, 0, 0, 1, *(f32*)(this_ + 0x260));
         }
         break;
     case 12: {
@@ -173,9 +173,9 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
         }
         JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
         p.y -= 16.0f * *(f32*)(this_ + 0x260);
-        fn_8013CC50(*(s32*)(this_ + 4), &p, 0x44a, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
-        fn_8013CC50(*(s32*)(this_ + 4), &p, 0x44b, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
-        fn_8013CC50(*(s32*)(this_ + 4), &p, 0x44c, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
+        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44a, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
+        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44b, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
+        SpawnParticleEffect(*(s32*)(this_ + 4), &p, 0x44c, 0, 1, 0, 0, 1, *(f32*)(this_ + 0x260));
         fn_801F0E34(this_, 0x50077, 0);
         *(f32*)(this_ + 0x270) = *(f32*)(this_ + 0x260);
         break;
@@ -288,7 +288,7 @@ extern "C" void fn_801D1C18(void*);
 static inline void SHBL_updateTrail(u8* p) {
     if(I(p,4)==0) {
         if(P(p,0x374)==0)
-            P(p,0x374)=(u8*)fn_8013CC50(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
+            P(p,0x374)=(u8*)SpawnParticleEffect(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
         JGeometry::TVec3<f32> pos(V(p,0xc));
         pos.y=lbl_8053C498*F(p,0x260)+F(p,0x10);
         fn_8013CB44(P(p,0x374),&pos,0,0,1);
@@ -443,7 +443,7 @@ extern "C" void fn_8010CA44(u8* p) {
 
     if(I(p,4)==0) {
         if(P(p,0x374)==0)
-            P(p,0x374)=(u8*)fn_8013CC50(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
+            P(p,0x374)=(u8*)SpawnParticleEffect(I(p,4),p+0xc,0x3d3,0,0,0,0,1,lbl_8053C494);
         JGeometry::TVec3<f32> pos(V(p,0xc));
         pos.y=lbl_8053C498*F(p,0x260)+F(p,0x10);
         fn_8013CB44(P(p,0x374),&pos,0,0,1);

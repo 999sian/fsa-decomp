@@ -17,7 +17,7 @@ extern "C" const f32 lbl_8053CC5C;
 extern "C" const f32 lbl_8053CC60;
 extern "C" const char* lbl_80539F40;
 extern "C" void* fn_804032E8(u32 type, const char* name);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" u8* lbl_8053AB10;
 extern "C" void fn_802F745C(void* a, void* b, s32 c, void* d);
@@ -130,8 +130,8 @@ extern "C" void fn_8012E230(Actor* this_) {
             if (*(s32*)(p + 0x234) == 0) {
                 vec = *(JGeometry::TVec3f*)(p + 0xc);
                 vec.y = vec.y + lbl_8053CC38;
-                fn_8013CC50(*(s32*)(p + 0x4), &vec, 0x28d, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
-                fn_8013CC50(*(s32*)(p + 0x4), &vec, 0x28e, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
+                SpawnParticleEffect(*(s32*)(p + 0x4), &vec, 0x28d, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
+                SpawnParticleEffect(*(s32*)(p + 0x4), &vec, 0x28e, 0, 0, 0, 0, 1, *(f32*)(p + 0x238));
                 fn_801F0E34(this_, 0x30061, 0);
             }
             *(s32*)(p + 0x234) = *(s32*)(p + 0x234) + 1;
@@ -139,9 +139,9 @@ extern "C" void fn_8012E230(Actor* this_) {
                 *(s32*)(p + 0x230) = 1;
                 fn_801EE434(*(void**)(p + 0x240));
                 fn_801EE434(*(void**)(p + 0x244));
-                fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
-                fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
-                fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
+                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x44f, 0, 0, 0, 0, 1, lbl_8053CC3C);
+                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x450, 0, 0, 0, 0, 1, lbl_8053CC3C);
+                SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x451, 0, 0, 0, 0, 1, lbl_8053CC3C);
                 fn_801F0E34(this_, 0x5006a, 0);
             }
         }
@@ -202,10 +202,10 @@ extern "C" void fn_8012E5A0(Actor* p) {
         *(void**)((char*)p + 0x23c) = fn_804032E8('TIMG', lbl_80539F40);
     }
     if (*(void**)((char*)p + 0x240) == 0) {
-        *(void**)((char*)p + 0x240) = fn_8013CC50(p->field_04, (char*)p + 0xc, 0x452, 0, 0, 0, 0, 1, lbl_8053CC3C);
+        *(void**)((char*)p + 0x240) = SpawnParticleEffect(p->field_04, (char*)p + 0xc, 0x452, 0, 0, 0, 0, 1, lbl_8053CC3C);
     }
     if (*(void**)((char*)p + 0x244) == 0) {
-        *(void**)((char*)p + 0x244) = fn_8013CC50(p->field_04, (char*)p + 0xc, 0x453, 0, 0, 0, 0, 1, lbl_8053CC3C);
+        *(void**)((char*)p + 0x244) = SpawnParticleEffect(p->field_04, (char*)p + 0xc, 0x453, 0, 0, 0, 0, 1, lbl_8053CC3C);
     }
 }
 #pragma opt_propagation reset

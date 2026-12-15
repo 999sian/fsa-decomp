@@ -175,7 +175,7 @@ extern "C" s32 fn_80106EB0(s32 a, void* ptr) {
 
 // ---- fn_80106EE0: init (spawns the wind effect at the room centre)
 extern "C" void v01__5ActorFv(void* this_);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
 struct WIND_Box {
     f32 x0, y0, x1, y1;
@@ -207,10 +207,10 @@ static inline void spawnWINDInner(u8* this_, s32 state) {
     pos[2] = lbl_8053C2A0;
     switch (state) {
     case 0:
-        *(void**)(this_ + 0x240) = fn_8013CC50(*(s32*)(this_ + 4), pos, 0x505, 0, 0, 0, 0, 1, lbl_8053C2A4);
+        *(void**)(this_ + 0x240) = SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x505, 0, 0, 0, 0, 1, lbl_8053C2A4);
         break;
     case 1:
-        *(void**)(this_ + 0x240) = fn_8013CC50(*(s32*)(this_ + 4), pos, 0x504, 0, 0, 0, 0, 1, lbl_8053C2A4);
+        *(void**)(this_ + 0x240) = SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x504, 0, 0, 0, 0, 1, lbl_8053C2A4);
         break;
     }
 }

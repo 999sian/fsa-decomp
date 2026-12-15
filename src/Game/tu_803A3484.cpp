@@ -15,7 +15,7 @@ extern "C" void* lbl_8053ACA8;
 extern "C" void OSSetProgressiveMode(u32);
 extern "C" void fn_80458880(void*,s32,s32);
 extern "C" void fn_80458F9C(void*,s32);
-extern "C" void* fn_8013CC50(s32,Vec*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void* SpawnParticleEffect(s32,Vec*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" f32 lbl_805432E4,lbl_805432F0,lbl_805432F4,lbl_805432DC,lbl_805432F8;
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u8 fn_8030A308(void*, s32);
@@ -81,7 +81,7 @@ if(*(s16*)(p+0x6c)!=0) {
             if(*(u32*)(lbl_8053AF80+0x58)!=0x1000006){fn_80458FF0(lbl_8053AF80,0x1000006,0,0);++*(s16*)(p+0x80);}
             if(lbl_80529DEC[0x250]==1)done=1;
         }
-        if(elapsed>=200 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){if(!*(void**)(p+0x44)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x44)=fn_8013CC50(0,&v,0x48e,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x44)+0xf4)|=0x40;}
+        if(elapsed>=200 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){if(!*(void**)(p+0x44)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x44)=SpawnParticleEffect(0,&v,0x48e,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x44)+0xf4)|=0x40;}
 }
         if(elapsed>=201 && ((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x18))()>(u32)elapsed){lbl_80529DEC[0x249]=1;done=1;*(s16*)(p+0x80)=0;}
     }else if(((u32(*)())*(void**)((u8*)*(void**)(p+0x48)+0x10))()==0)done=1;
@@ -179,9 +179,9 @@ if(*(s16*)(p+0x6e)!=3 && *(u32*)(lbl_8053AF80+0x58)!=0x1000006)fn_80458FF0(lbl_8
 }
 if(lbl_80529DEC[0x238]==255) {
     ++*(s32*)(p+0x5c);
-    if(*(s32*)(p+0x5c)==1){if(!*(void**)(p+0x28)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x28)=fn_8013CC50(0,&v,0x493,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x28)+0xf4)|=0x40;}
-if(!*(void**)(p+0x2c)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x2c)=fn_8013CC50(0,&v,0x494,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x2c)+0xf4)|=0x40;}
-if(!*(void**)(p+0x30)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x30)=fn_8013CC50(0,&v,0x495,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x30)+0xf4)|=0x40;}
+    if(*(s32*)(p+0x5c)==1){if(!*(void**)(p+0x28)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x28)=SpawnParticleEffect(0,&v,0x493,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x28)+0xf4)|=0x40;}
+if(!*(void**)(p+0x2c)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x2c)=SpawnParticleEffect(0,&v,0x494,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x2c)+0xf4)|=0x40;}
+if(!*(void**)(p+0x30)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x30)=SpawnParticleEffect(0,&v,0x495,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x30)+0xf4)|=0x40;}
 }
     if(*(s16*)(p+0x6c)!=0){
 for(s32 i=0;i<3;i++){if(*(void**)(p+0x28+i*4)){{void* manager=*(void**)((u8*)GetParticleSystem()+0xc);forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager,*(void**)(p+0x28+i*4));}*(void**)(p+0x28+i*4)=0;}}
@@ -189,10 +189,10 @@ for(s32 i=0;i<4;i++){if(*(void**)(p+0x34+i*4)){{void* manager=*(void**)((u8*)Get
     }else{
         if(*(s32*)(p+0x5c)>=55){
             s32 t=*(s32*)(p+0x5c)-55;
-            if(t==0){if(!*(void**)(p+0x34)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x34)=fn_8013CC50(0,&v,0x490,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x34)+0xf4)|=0x40;}
-if(!*(void**)(p+0x38)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x38)=fn_8013CC50(0,&v,0x48f,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x38)+0xf4)|=0x40;}
-if(!*(void**)(p+0x3c)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x3c)=fn_8013CC50(0,&v,0x492,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x3c)+0xf4)|=0x40;}
-if(!*(void**)(p+0x40)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x40)=fn_8013CC50(0,&v,0x491,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x40)+0xf4)|=0x40;}
+            if(t==0){if(!*(void**)(p+0x34)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x34)=SpawnParticleEffect(0,&v,0x490,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x34)+0xf4)|=0x40;}
+if(!*(void**)(p+0x38)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x38)=SpawnParticleEffect(0,&v,0x48f,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x38)+0xf4)|=0x40;}
+if(!*(void**)(p+0x3c)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x3c)=SpawnParticleEffect(0,&v,0x492,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x3c)+0xf4)|=0x40;}
+if(!*(void**)(p+0x40)){Vec v;v.x=lbl_805432E0;v.y=lbl_805432E0;v.z=lbl_805432E0;*(void**)(p+0x40)=SpawnParticleEffect(0,&v,0x491,0,0,0,0,1,lbl_805432E4);*(u32*)((u8*)*(void**)(p+0x40)+0xf4)|=0x40;}
 }
             if(t<*(s16*)((u8*)*(void**)(p+0x24)+6))*(f32*)((u8*)*(void**)(p+0x24)+8)=(f32)t;
             else {

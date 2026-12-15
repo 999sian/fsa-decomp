@@ -135,7 +135,7 @@ static inline s32 tlwpAnimIndex(char* p) {
     return row + *(s32*)(p + 0x240);
 }
 extern "C" char* fn_802D6A9C(void);
-extern "C" s32 fn_8013CC50(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" s32 SpawnParticleEffect(s32 room, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 
 static inline void tlwpSet(TlwpVec* v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -215,7 +215,7 @@ extern "C" void fn_801B6170(char* p) {
         v.x += lbl_8053EA8C;
         v.y += lbl_8053EA90;
         for (s32 i = 0; i < 20; i++) {
-            *(s32*)(p + i * 4 + 0x2a0) = fn_8013CC50(*(s32*)(p + 0x4), &v, lbl_804A37E0.ids[i], 0, 0, 0, 0, 1, lbl_8053EA10);
+            *(s32*)(p + i * 4 + 0x2a0) = SpawnParticleEffect(*(s32*)(p + 0x4), &v, lbl_804A37E0.ids[i], 0, 0, 0, 0, 1, lbl_8053EA10);
         }
     }
     *(s32*)(p + 0x24c) = 0;
@@ -463,8 +463,8 @@ extern "C" void fn_801B56A0(char* p) {
     fn_801EEC98(p, *(s32*)(p + 0x198), 0, &collisionFlags, &collisionFloat, &extra, 0, 0);
     switch (*(s32*)(p + 0x230)) {
     case 0:
-        *(s32*)(p + 0x294) = fn_8013CC50(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48b, 0, 0, 0, 0, 1, lbl_8053EA10);
-        *(s32*)(p + 0x298) = fn_8013CC50(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48c, 0, 0, 0, 0, 1, lbl_8053EA10);
+        *(s32*)(p + 0x294) = SpawnParticleEffect(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48b, 0, 0, 0, 0, 1, lbl_8053EA10);
+        *(s32*)(p + 0x298) = SpawnParticleEffect(*(s32*)(p + 4), (TlwpVec*)(p + 0xc), 0x48c, 0, 0, 0, 0, 1, lbl_8053EA10);
         *(s32*)(p + 0x230) = 1;
     case 1:
         fn_8022FEB8(&box, *(s32*)(p + 4), *(s32*)(p + 0x198), 0, 0);

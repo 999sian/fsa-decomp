@@ -51,7 +51,7 @@ extern "C" void fn_802D8050(s32, s32, s32, s32);
 extern "C" void fn_80458FF0(void*, s32, s32, s32);
 extern "C" void* lbl_8053AF80;
 extern "C" void* lbl_8053AB10;
-extern "C" void* fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801F0E34(void* self, s32 id, s32 flag);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
@@ -112,9 +112,9 @@ extern "C" void fn_803410DC(u8* p) {
         if (*(s32*)(p + 0x234) <= 0) {
             *(s32*)(p + 0x230) = 3;
             *(s32*)(p + 0x234) = 0x73;
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x418, 0, 1, 0, 0, 1);
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x419, 0, 1, 0, 0, 1);
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x41a, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x418, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x419, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_805422C4, 0x41a, 0, 1, 0, 0, 1);
             fn_801F0E34(p, 0x4004e, 0);
         }
         break;

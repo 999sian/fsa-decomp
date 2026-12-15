@@ -15,7 +15,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_800FE3EC(void* a, s32 b, void* c, s32 d);
 extern "C" s32 fn_800FD894(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_800FDC70(void* out, void* a, void* pos, s32 b, u8 c);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8012824C(void);
 extern "C" void fn_80128228(void);
 extern "C" void fn_80128074(void);
@@ -104,8 +104,8 @@ extern "C" void fn_80126A4C(void* this_, s32 state) {
         if (*(u8*)(p + 0x258) != 0) {
             pos8 = *(JGeometry::TVec3f*)(p + 0xc);
             pos8.x = pos8.x + q3;
-            *(void**)(p + 0x37c) = fn_8013CC50(*(s32*)(p + 4), &pos8, 0x183, 0, -1, 0, 0, 1, lbl_8053CAA4);
-            *(void**)(p + 0x380) = fn_8013CC50(*(s32*)(p + 4), &pos8, 0x184, 0, -1, 0, 0, 1, lbl_8053CAA4);
+            *(void**)(p + 0x37c) = SpawnParticleEffect(*(s32*)(p + 4), &pos8, 0x183, 0, -1, 0, 0, 1, lbl_8053CAA4);
+            *(void**)(p + 0x380) = SpawnParticleEffect(*(s32*)(p + 4), &pos8, 0x184, 0, -1, 0, 0, 1, lbl_8053CAA4);
         }
         s32 kind = ((ItemBase*)this_)->v13();
         void* mgr = fn_802D6A9C();

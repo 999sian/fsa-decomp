@@ -85,7 +85,7 @@ extern "C" void fn_80217A30(void** p) {
     p[3] = 0;
 }
 
-extern "C" void* fn_8013CC50(u32, void*, u16, s32, f32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern "C" const f32 lbl_8053F0BC;
 // Retail initialises this in __sinit before the JASPoolAllocObject pools (see the include at the end).
 struct Vec3fArr {
@@ -120,7 +120,7 @@ extern "C" void fn_80217AB8(u8* p) {
 
     if (*(void**)(p + 0x10) == NULL) {
         sub = *(u8**)(p + 0x18);
-        *(void**)(p + 0x10) = fn_8013CC50(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x224, 1, 1.0f, 1, 0, 0, 1);
+        *(void**)(p + 0x10) = SpawnParticleEffect(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x224, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x10);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -134,7 +134,7 @@ extern "C" void fn_80217AB8(u8* p) {
     }
     if (*(void**)(p + 0x14) == NULL) {
         sub = *(u8**)(p + 0x18);
-        *(void**)(p + 0x14) = fn_8013CC50(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x225, 1, 1.0f, 1, 0, 0, 1);
+        *(void**)(p + 0x14) = SpawnParticleEffect(*(u32*)(sub + 0x5fc), sub + 0x60c, 0x225, 1, 1.0f, 1, 0, 0, 1);
         obj = *(void**)(p + 0x14);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -155,7 +155,7 @@ extern "C" void fn_80217BC8(u8* p) {
 
     if (*(void**)(p + 0x8) == NULL) {
         u32* a = *(u32**)(p + 0x18);
-        *(void**)(p + 0x8) = fn_8013CC50(a[1], &a[3], 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
+        *(void**)(p + 0x8) = SpawnParticleEffect(a[1], &a[3], 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0x8);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -169,7 +169,7 @@ extern "C" void fn_80217BC8(u8* p) {
     }
     if (*(void**)(p + 0xc) == NULL) {
         u32* a = *(u32**)(p + 0x18);
-        *(void**)(p + 0xc) = fn_8013CC50(a[1], &a[3], 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
+        *(void**)(p + 0xc) = SpawnParticleEffect(a[1], &a[3], 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0xc);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -186,7 +186,7 @@ extern "C" void fn_80217BC8(u8* p) {
 extern "C" void fn_80217CD8(void** p) {
     if (p[0] == 0) {
         u32* sub = (u32*)p[6];
-        p[0] = fn_8013CC50(sub[1], sub + 3, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
+        p[0] = SpawnParticleEffect(sub[1], sub + 3, 0x228, 1, lbl_8053FC38, 1, 0, 0, 1);
         u8* r = (u8*)p[0];
         if (r != 0) {
             *(f32*)(r + 0x98) = lbl_804CD838[0];
@@ -199,7 +199,7 @@ extern "C" void fn_80217CD8(void** p) {
     }
     if (p[1] == 0) {
         u32* sub = (u32*)p[6];
-        p[1] = fn_8013CC50(sub[1], sub + 3, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
+        p[1] = SpawnParticleEffect(sub[1], sub + 3, 0x229, 1, lbl_8053FC38, 1, 0, 0, 1);
         u8* r = (u8*)p[1];
         if (r != 0) {
             *(f32*)(r + 0x98) = lbl_804CD838[0];
@@ -214,9 +214,9 @@ extern "C" void fn_80217CD8(void** p) {
 
 extern "C" void fn_80217DE8(const u8* p) {
     u8* sub = *(u8* const*)(p + 0x18) + 0xc;
-    u8* r = (u8*)fn_8013CC50(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x231, 1, lbl_8053FC38, 1, 0, 0, 1);
+    u8* r = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x231, 1, lbl_8053FC38, 1, 0, 0, 1);
     sub = *(u8* const*)(p + 0x18) + 0xc;
-    u8* r2 = (u8*)fn_8013CC50(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x232, 1, lbl_8053FC38, 1, 0, 0, 1);
+    u8* r2 = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x232, 1, lbl_8053FC38, 1, 0, 0, 1);
     if (r != 0) {
         *(f32*)(r + 0x98) = lbl_804CD838[0];
         *(f32*)(r + 0x9c) = lbl_804CD838[1];
@@ -235,7 +235,7 @@ extern "C" void fn_80217DE8(const u8* p) {
     }
 }
 
-extern "C" void* fn_8013CC50(u32, void*, u16, s32, f32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern u16 lbl_8046A5A0[];
 extern const f32 lbl_8053FC38;
 #pragma opt_loop_invariants on
@@ -253,7 +253,7 @@ extern "C" void fn_80217ED4(u8* self) {
     tbl = lbl_804CD838;
     do {
         s32 id = *ids;
-        u8* r = (u8*)((void* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))fn_8013CC50)(*(u32*)(obj + 4), pos, id, 1, 1, 0, 0, 1, lbl_8053FC38);
+        u8* r = (u8*)((void* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(obj + 4), pos, id, 1, 1, 0, 0, 1, lbl_8053FC38);
         if (r != 0) {
             *(f32*)(r + 0x98) = lbl_804CD838[0];
             *(f32*)(r + 0x9c) = tbl[1];

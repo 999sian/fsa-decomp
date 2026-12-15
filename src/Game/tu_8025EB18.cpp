@@ -1201,7 +1201,7 @@ extern "C" {
 u8 fn_8022D75C(s32);
 u8 fn_80234ECC(s32);
 u8 fn_80234BC0(s32);
-void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 u8 fn_80241E28(char*, s32, void*);
 void fn_80248004(char*, s32, s32);
 void* fn_8023E2A0(s32);
@@ -1314,7 +1314,7 @@ extern "C" void fn_80261750(Actor* this_) {
                 F32(p, 0x10) += lbl_80540180;
                 if (U8(p, 0x121c) == 0 && !(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) &&
                     !fn_80234BC0(S32(p, 0xd70)) && S32(p, 0xd60) < 0 && F32(p, 0x10) >= lbl_80540184) {
-                    fn_8013CC50(S32(p, 0x3b4), p + 8, lbl_80540188, 0x28f, 1, 1, 0, 0, 1);
+                    SpawnParticleEffect(S32(p, 0x3b4), p + 8, lbl_80540188, 0x28f, 1, 1, 0, 0, 1);
                     U8(p, 0x121c) = 1;
                 }
                 if (fn_8022D75C(S32(p, 0xd70)) && !fn_80234ECC(S32(p, 0xd70))) {

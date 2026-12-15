@@ -35,7 +35,7 @@ void fn_80238E08(s32);
 void* fn_802D6A9C(void);
 void fn_802D7584(void*, s32, u8);
 void fn_801F0E34(void*, s32, s32);
-s32 fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
 f32* fn_8023E724(s32);
@@ -233,10 +233,7 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
     s32 h;
     bool result = false;
     JGeometry::TVec3f saved = self->mPos;
-    const JGeometry::TVec3f& off = lbl_80471E28[dir];
-    self->mOffset.x = off.x;
-    self->mOffset.y = off.y;
-    self->mOffset.z = off.z;
+    self->mOffset = lbl_80471E28[dir];
     self->mPos.add(self->mOffset);
     JGeometry::TVec3f out(lbl_805421B0, lbl_805421B0, lbl_805421B0);
     if (fn_801F2618(self, &out, 0)) {
@@ -272,7 +269,7 @@ extern "C" bool fn_8033D264(UnkObj8033D264* self, u8 dir) {
             if (fn_8023B0F4(i, rect, self->unk4, lbl_805421B0, 0)) {
                 if (fn_8022CAF8(i) != 5 || !fn_8022F478(i)) {
                     h = self->unk198;
-                    if (fn_80238CB4(i) != h) result = false;
+                    if (h != fn_80238CB4(i)) result = false;
                 }
             }
         }
@@ -305,7 +302,7 @@ void fn_80238E08(s32);
 void* fn_802D6A9C(void);
 void fn_802D7584(void*, s32, u8);
 void fn_801F0E34(void*, s32, s32);
-s32 fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
 f32* fn_8023E724(s32);
@@ -384,13 +381,13 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* self) {
             }
             if (self->m25c == 4) {
                 if (idx == 0) {
-                    self->m230 = fn_8013CC50(self->room, &self->mPos, lbl_805421A0, 0x31a, 1, 1, 0, 0, 1);
+                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31a, 1, 1, 0, 0, 1);
                 } else if (idx == 1) {
-                    self->m230 = fn_8013CC50(self->room, &self->mPos, lbl_805421A0, 0x31b, 1, 1, 0, 0, 1);
+                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31b, 1, 1, 0, 0, 1);
                 } else if (idx == 2) {
-                    self->m230 = fn_8013CC50(self->room, &self->mPos, lbl_805421A0, 0x31c, 1, 1, 0, 0, 1);
+                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31c, 1, 1, 0, 0, 1);
                 } else {
-                    self->m230 = fn_8013CC50(self->room, &self->mPos, lbl_805421A0, 0x319, 1, 1, 0, 0, 1);
+                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x319, 1, 1, 0, 0, 1);
                 }
             }
         }

@@ -183,7 +183,7 @@ extern "C" u16 fn_8022461C(void* pos, s32 room);
 extern "C" u8 fn_802DE9A0(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 flag);
-extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern void* lbl_8053AAF8;
 extern const f32 lbl_80541DA8;
 extern const f32 lbl_80541DAC;
@@ -435,14 +435,14 @@ extern "C" s32 fn_8032B0A4(void* this_) {
                 }
             }
             if (*(s32*)(p + 0x268) < 4) {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id1, -1, 1, 0, 0, 1);
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id1, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, id2, 0, 0, 0, 0, 1);
             } else if (*(s32*)(p + 0x268) < 8) {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id1, -1, 1, 0, 0, 1);
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id1, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, id2, 0, 0, 0, 0, 1);
             } else {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id1, -1, 1, 0, 0, 1);
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id1, -1, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, id2, 0, 0, 0, 0, 1);
             }
         }
         return 1;
@@ -456,11 +456,11 @@ extern "C" s32 fn_8032B0A4(void* this_) {
         if (*(s32*)(p + 0x230) != 6) {
             *(s32*)(p + 0x24c) = 0x1e;
             if (*(s32*)(p + 0x268) < 4) {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, 0x3d0, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D9C, 0x3d0, 0, 1, 0, 0, 1);
             } else if (*(s32*)(p + 0x268) < 8) {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, 0x3d0, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541D90, 0x3d0, 0, 1, 0, 0, 1);
             } else {
-                fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, 0x3d0, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, lbl_80541DA0, 0x3d0, 0, 1, 0, 0, 1);
             }
             fn_801F0E34(this_, 0x30022, 0);
         }
@@ -894,7 +894,7 @@ extern "C" void fn_8032C664(u8* p) {
     case 0:
         if (((JGeometry::TVec3f*)(p + 0x3c))->squared() > lbl_80541DE4) {
  const u16* sounds=lbl_80471978;
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_80541DE8, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541DE8, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         if (*(u16*)(p + 0x94) == 0x22) {
             f32 margin=lbl_80541DEC; void* pos=p+0xc; s32 room=*(s32*)(p+4);
@@ -947,13 +947,13 @@ extern "C" void fn_8032C664(u8* p) {
     case 0xf:
         fn_801F0E34(p, 0x5006d, 0);
         {const u16* sounds=lbl_80471990;
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         {const u16* sounds=lbl_804719A8;
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         {const u16* sounds=lbl_804719C0;
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, sounds[*(s32*)(p + 0x268)], 0, 0, 0, 0, 1);
         }
         *(s32*)(p + 0x230) = 0x10;
     case 0x10: {

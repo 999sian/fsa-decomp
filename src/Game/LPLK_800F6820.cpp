@@ -114,7 +114,7 @@ extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
 extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void v07__5ActorFv(void* this_);
 
 union LplkRandomFloat { f32 f; u32 u; };
@@ -219,7 +219,7 @@ extern "C" void fn_800F6820(char* this_) {
             }
         }
     }
-    fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, lbl_80539E70[*(u8*)(this_ + 0x234)], 0, 0, 0, 0, 1, lbl_8053BF30);
+    SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, lbl_80539E70[*(u8*)(this_ + 0x234)], 0, 0, 0, 0, 1, lbl_8053BF30);
     *(s32*)(this_ + 0x18c) = 0;
     v07__5ActorFv(this_);
 }
@@ -343,8 +343,8 @@ self[0x23c]=1;
 if((*(s32*)(self+0x240))<=0){++self[0x235];self[0x235]&=3;if(self[0x235]==0){(*(s32*)(self+0x240))=(s32)(lbl_8053BF5C*LplkRand())+60;}else (*(s32*)(self+0x240))=2;}
 if(target!=-1 && dist<lbl_8053BF60 && grounded==true){
 (*(s32*)(self+0x230))=1;(*(s32*)(self+0x240))=0;
-fn_8013CC50((*(s32*)(self+0x4)),self+0xc,0x3dc,0,0,0,0,1,lbl_8053BF30);
-fn_8013CC50((*(s32*)(self+0x4)),self+0xc,lbl_80539E70[self[0x234]],0,0,0,0,1,lbl_8053BF30);
+SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,0x3dc,0,0,0,0,1,lbl_8053BF30);
+SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80539E70[self[0x234]],0,0,0,0,1,lbl_8053BF30);
 fn_801F0E34(self,0x50023,0);}break;
 case 1:
 *(u32*)(self+0xb0)=0x11101;

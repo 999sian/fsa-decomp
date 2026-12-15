@@ -425,27 +425,27 @@ extern "C" int fn_801CD754(f32* a, const f32* b, f32 t, f32 maxStep, f32 limit) 
     return eq == false;
 }
 
-extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 extern "C" void fn_801CB4A4(void* actor, void* pos, s32 c, s32 d) {
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x473, c, d + 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x474, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x473, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x474, c, d + 1, 0, 0, 1);
 }
 
 extern "C" void fn_801CB538(void* actor, void* pos, s32 c, s32 d) {
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x117, c, d + 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x118, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x117, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x118, c, d + 1, 0, 0, 1);
 }
 
 extern "C" void fn_801CB5CC(void* actor, void* pos, s32 c, s32 d) {
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0xff, c, d + 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x100, c, d + 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x101, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0xff, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x100, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x101, c, d + 1, 0, 0, 1);
 }
 
 extern "C" void fn_801CB688(void* actor, void* pos, s32 c, s32 d) {
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x24a, c, d + 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053EF60, (u32)actor, pos, 0x24b, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x24a, c, d + 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053EF60, (u32)actor, pos, 0x24b, c, d + 1, 0, 0, 1);
 }
 
 

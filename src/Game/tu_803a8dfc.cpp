@@ -257,7 +257,7 @@ extern "C" u32 fn_80309C4C(void*, s32, s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" void fn_803B236C(void*);
 extern "C" void* GetParticleSystem(void);
-extern "C" void* fn_8013CC50(u32, FVec3*, u32, u32, u32, u32, u32, u32, f32);
+extern "C" void* SpawnParticleEffect(u32, FVec3*, u32, u32, u32, u32, u32, u32, f32);
 
 // Maps another player's index to a compact slot excluding `self`.
 extern "C" s32 fn_803A8DFC(void* this_, s32 self) {
@@ -684,7 +684,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
                     if (p->handles[i] == 0) {
                         J2DPane* pane = p->bars[i];
                         FVec3 pos((pane->mBounds.f.x - pane->mBounds.i.x) / 2.0f + pane->mGlobalBounds.i.x, 0.0f, 0.0f);
-                        p->handles[i] = (EffHandle*)fn_8013CC50(0, &pos, 0x241, 0, 0, 0, 0, 1, 1.0f);
+                        p->handles[i] = (EffHandle*)SpawnParticleEffect(0, &pos, 0x241, 0, 0, 0, 0, 1, 1.0f);
                     }
                     if (p->m4c8 > n) {
                         n++;
@@ -909,13 +909,13 @@ extern "C" void fn_803AB494(void* this_) {
             for(i=0;i<*(s32*)(p+0x454);i++) {
                 if(i==*(u8*)(p+0x4ac+k)) {
                     FVec3 a(7.0f+*(f32*)(p+0x2f0+i*12),*(f32*)(p+0x2f4+i*12)-27.0f,*(f32*)(p+0x2f8+i*12));
-                    fn_8013CC50(0,&a,0xcb,1,0,0,0,1,1.0f);
+                    SpawnParticleEffect(0,&a,0xcb,1,0,0,0,1,1.0f);
                     FVec3 b(7.0f+*(f32*)(p+0x2f0+i*12),*(f32*)(p+0x2f4+i*12)-27.0f,*(f32*)(p+0x2f8+i*12));
-                    fn_8013CC50(0,&b,0xcc,1,0,0,0,1,1.0f);
+                    SpawnParticleEffect(0,&b,0xcc,1,0,0,0,1,1.0f);
                     if(!*(void**)(p+0x1b8+i*4)) {
                         J2DPane* pane=*(J2DPane**)(p+0x158+i*4);
                         FVec3 a((pane->mBounds.f.x-pane->mBounds.i.x)*lbl_805433E8+pane->mGlobalBounds.i.x,0.0f,0.0f);
-                        *(void**)(p+0x1b8+i*4)=fn_8013CC50(0,&a,0x241,0,0,0,0,1,1.0f);
+                        *(void**)(p+0x1b8+i*4)=SpawnParticleEffect(0,&a,0x241,0,0,0,0,1,1.0f);
                     }
                     if(*(u8*)(p+0x4c8)>k)k++;
                 }
@@ -956,7 +956,7 @@ extern "C" u32 fn_80309C4C(void* p, s32 a, s32 b);
 
 extern s32 lbl_804AF888[];
 extern s32 lbl_804AF8CC[];
-extern "C" void* fn_8013CC50(u32 id, FVec3* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, FVec3* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
 static inline BOOL updateJoin(Menu_Join* p) {
     for (s32 i = 0; i < p->m4c8 + 1; i++) {
@@ -970,9 +970,9 @@ static inline BOOL updateJoin(Menu_Join* p) {
     if (lbl_804AF8CC[p->m4c4] == -1) {
         for (s32 k = 0; k < p->m4c8 + 1; k++) {
             FVec3 a(7.0f + p->icons[p->ids[k]].x, p->icons[p->ids[k]].y - 27.0f, p->icons[p->ids[k]].z);
-            fn_8013CC50(0, &a, 0xcb, 1, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(0, &a, 0xcb, 1, 0, 0, 0, 1, 1.0f);
             FVec3 b(7.0f + p->icons[p->ids[k]].x, p->icons[p->ids[k]].y - 27.0f, p->icons[p->ids[k]].z);
-            fn_8013CC50(0, &b, 0xcc, 1, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(0, &b, 0xcc, 1, 0, 0, 0, 1, 1.0f);
             p->pos = p->icons[p->ids[k]];
             u32 msg = 0x2000e;
             p->sinks[p->ids[k]]->send(&msg);
@@ -1213,7 +1213,7 @@ extern "C" void fn_803AC6FC(Menu_Score* p) {
         if (p->disp[i] < ((GameInfo*)lbl_80529DEC)->score[i]) {
             if (p->effs[i] == 0) {
                 FVec3 v(p->rects[i]->mGlobalBounds.i.x + p->rects[i]->mBounds.getWidth() / 2, 0.0f, 0.0f);
-                p->effs[i] = (EffHandle*)fn_8013CC50(0, &v, 0x3dd, 0, 0, 0, 0, 1, 1.0f);
+                p->effs[i] = (EffHandle*)SpawnParticleEffect(0, &v, 0x3dd, 0, 0, 0, 0, 1, 1.0f);
             }
             p->disp[i] += 2;
             if (p->disp[i] >= ((GameInfo*)lbl_80529DEC)->score[i]) {
@@ -2894,7 +2894,7 @@ static inline void spawnMenuEmitter(void* self,u32 kind,f32 scale) {
     s32 slot=findMenuEmitter((const Menu_Main*)self);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+((Menu_Main*)self)->position.x,lbl_8054343C+((Menu_Main*)self)->position.y,lbl_805433C8);
-        ((Menu_Main*)self)->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,kind,0,0,0,0,1,scale);
+        ((Menu_Main*)self)->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,kind,0,0,0,0,1,scale);
         ((Menu_Main*)self)->emitters[slot]->flags |= 0x40;
     }
 }
@@ -2927,7 +2927,7 @@ extern "C" void fn_803B236C(void* this_) {
         { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x56c,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x56c,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }
@@ -2935,35 +2935,35 @@ extern "C" void fn_803B236C(void* this_) {
         case 0: { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x56e,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x56e,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }break;
         case 1: { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x570,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x570,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }break;
         case 2: { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x56d,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x56d,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }break;
         case 3: { s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x56f,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x56f,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }break;
         default:{ s32 slot=findMenuEmitter(menu);
     if(slot!=-1) {
         FVec3 pos(lbl_8054343C+menu->position.x,lbl_8054343C+menu->position.y,lbl_805433C8);
-        menu->emitters[slot]=(EffHandle*)fn_8013CC50(0,&pos,0x571,0,0,0,0,1,scale);
+        menu->emitters[slot]=(EffHandle*)SpawnParticleEffect(0,&pos,0x571,0,0,0,0,1,scale);
         menu->emitters[slot]->flags|=0x40;
     }
 }break;
@@ -4030,7 +4030,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
                     if (p->handles[i] == 0) {
                         J2DPane* pane = p->bars[i];
                         FVec3 pos((pane->mBounds.f.x - pane->mBounds.i.x) / 2.0f + pane->mGlobalBounds.i.x, 0.0f, 0.0f);
-                        p->handles[i] = (EffHandle*)fn_8013CC50(0, &pos, 0x241, 0, 0, 0, 0, 1, 1.0f);
+                        p->handles[i] = (EffHandle*)SpawnParticleEffect(0, &pos, 0x241, 0, 0, 0, 0, 1, 1.0f);
                     }
                     if (p->m4c8 > n) {
                         n++;
@@ -4198,10 +4198,10 @@ static inline void IntroFadeOut(Menu_Intro* p) {
         for (s32 i = 0; i < p->count; i++) {
             if (p->m4db & (u8)(1 << (i + 4))) {
                 if (p->eff188[i] == 0) {
-                    p->eff188[i] = (EffHandle*)fn_8013CC50(0, &p->barPos[i], lbl_80543390[i], 0, -1, 0, 0, 1, 1.0f);
+                    p->eff188[i] = (EffHandle*)SpawnParticleEffect(0, &p->barPos[i], lbl_80543390[i], 0, -1, 0, 0, 1, 1.0f);
                 }
                 if (p->eff198[i] == 0) {
-                    p->eff198[i] = (EffHandle*)fn_8013CC50(0, &p->barPos[i], 0x475, 0, -1, 0, 0, 1, 1.0f);
+                    p->eff198[i] = (EffHandle*)SpawnParticleEffect(0, &p->barPos[i], 0x475, 0, -1, 0, 0, 1, 1.0f);
                 }
             }
         }

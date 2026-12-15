@@ -77,7 +77,7 @@ extern "C" void* GetActorPool();
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
-extern "C" void* fn_8013CC50(s32,void*,u32,f32,s32,s32,s32,s32,s32);
+extern "C" void* SpawnParticleEffect(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D9FF4(void*,s32,s32);
@@ -143,7 +143,7 @@ extern "C" void fn_80179388(Actor* this_) {
        s16 angle=(i+1)*0xc30;
        pos.x+=lbl_8053DC58*JMath::sincosTable_.mTable[(u16)angle>>5].first;
        pos.y+=lbl_8053DC58*JMath::sincosTable_.mTable[(u16)angle>>5].second;
-       if(Actor_CreateByID(GetActorPool(),'POOH',(*(s32*)(p+0x4)),&pos,0,-1,-1)>=0)fn_8013CC50((*(s32*)(p+0x4)),&pos,0x1fd,lbl_8053DC20,1,1,0,0,1);
+       if(Actor_CreateByID(GetActorPool(),'POOH',(*(s32*)(p+0x4)),&pos,0,-1,-1)>=0)SpawnParticleEffect((*(s32*)(p+0x4)),&pos,0x1fd,lbl_8053DC20,1,1,0,0,1);
       }
       fn_801F0E34(this_,0x50067,0);
      } else {

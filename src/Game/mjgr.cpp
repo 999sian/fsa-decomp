@@ -38,7 +38,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 id, s32 start);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_801EE434(void* handle);
-extern "C" void* fn_8013CC50(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void* p, u32 se, s32 b);
 extern "C" void fn_802C5284(char* p);
 extern "C" void fn_801F34DC(char* p);
@@ -115,9 +115,9 @@ extern "C" u8 fn_802E7DB8(char* p) {
     *(s32*)(p + 0x238) = 0;
     *(s32*)(p + 0x23c) = 0;
     *(s32*)(p + 0x240) = 0;
-    fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
-    fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
-    fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
+    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
+    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
+    SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
     fn_801F0E34(p, 0x30069, 0);
     fn_802C5284(key);
     *(u8*)(key + 0x11c) = 0;
@@ -169,13 +169,13 @@ extern "C" void fn_802E80A0(char* p) {
     s32 alpha = (0x40 - bestDist) * 4;
     pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
     if (*(void**)(p + 0x238) == 0) {
-        *(void**)(p + 0x238) = fn_8013CC50(*(u32*)(p + 0x4), &pos, 0x314, 0, 2, 0, 0, 1, lbl_8054126C);
+        *(void**)(p + 0x238) = SpawnParticleEffect(*(u32*)(p + 0x4), &pos, 0x314, 0, 2, 0, 0, 1, lbl_8054126C);
     }
     if (*(void**)(p + 0x23c) == 0) {
-        *(void**)(p + 0x23c) = fn_8013CC50(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x312, 0, 0, 0, 0, 1, lbl_8054126C);
+        *(void**)(p + 0x23c) = SpawnParticleEffect(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x312, 0, 0, 0, 0, 1, lbl_8054126C);
     }
     if (*(void**)(p + 0x240) == 0) {
-        *(void**)(p + 0x240) = fn_8013CC50(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x313, 0, 0, 0, 0, 1, lbl_8054126C);
+        *(void**)(p + 0x240) = SpawnParticleEffect(*(u32*)(p + 0x4), (JGeometry::TVec3<f32>*)(p + 0xc), 0x313, 0, 0, 0, 0, 1, lbl_8054126C);
     }
     if (*(void**)(p + 0x238) != 0) {
         if (*(u8*)(key + 0xc4) != 0) {
@@ -259,7 +259,7 @@ extern "C" void fn_802E83DC(char* p) {
         if (*(s32*)(p + 0x250) >= 0) {
             if (*(void**)(p + 0x234) == 0) {
                 pos.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14));
-                *(void**)(p + 0x234) = fn_8013CC50(*(u32*)(p + 0x4), &pos, 0x2a7, 1, 0, 0, 0, 1, lbl_8054126C);
+                *(void**)(p + 0x234) = SpawnParticleEffect(*(u32*)(p + 0x4), &pos, 0x2a7, 1, 0, 0, 0, 1, lbl_8054126C);
                 fn_80134DE4(lbl_8053AAF8, 9, 0);
                 if (*(s32*)((char*)fn_802D6A9C() + 0x4) == 1 && *(s32*)((char*)fn_802D6A9C() + 0x8) == 1
                     && !fn_802D46D8(fn_802D6A9C(), *(s32*)(p + 0x250), 0x24e, 0)) {
@@ -315,9 +315,9 @@ extern "C" void fn_802E83DC(char* p) {
                             *(s32*)(p + 0x238) = 0;
                             *(s32*)(p + 0x23c) = 0;
                             *(s32*)(p + 0x240) = 0;
-                            fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
-                            fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
-                            fn_8013CC50(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
+                            SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x85, 0, 0, 0, 0, 1, lbl_8054126C);
+                            SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x86, 0, 0, 0, 0, 1, lbl_8054126C);
+                            SpawnParticleEffect(*(u32*)(p + 0x4), &fx, 0x87, 0, 0, 0, 0, 1, lbl_8054126C);
                             fn_801F0E34(p, 0x30069, 0);
                         }
                         fn_802C5284(key);

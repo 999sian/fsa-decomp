@@ -18,7 +18,7 @@ extern "C" void __dt__5ActorFv(void*, int);
 extern "C" char* lbl_8053AB10;
 extern "C" void* lbl_8053AC98;
 extern "C" void fn_802A3948(void* mgr, void* pos, int player, unsigned long room, int id);
-extern "C" unsigned long fn_8013CC50(unsigned long id, void* pos, unsigned long seId, int a, int b, int c, int d, int e, float f);
+extern "C" unsigned long SpawnParticleEffect(unsigned long id, void* pos, unsigned long seId, int a, int b, int c, int d, int e, float f);
 extern "C" char* fn_802D6A9C(void);
 
 struct Vec3CC {
@@ -48,7 +48,7 @@ static inline JGeometry::TVec2<f32> ccPosition(const Actor* actor) {
 
 static inline unsigned long ccEffect(char* p, unsigned long id) {
     JGeometry::TVec3<f32> pos(8.0f + *(f32*)(p + 0xc), 8.0f + *(f32*)(p + 0x10), *(f32*)(p + 0x14));
-    return fn_8013CC50(*(unsigned long*)(p + 4), &pos, id, 1, 0, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(*(unsigned long*)(p + 4), &pos, id, 1, 0, 0, 0, 1, 1.0f);
 }
 static inline void ccStop(JPABaseEmitter*& emitter) {
     if (emitter) {
@@ -182,15 +182,15 @@ extern "C" void fn_802CCAB4(void* this_) {
         fn_802A3948(lbl_8053AC98, p + 0xc, 0, *(unsigned long*)(p + 4), 0xaf);
         *(unsigned long*)(p + 0x240) = 2;
         V a(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x230) = fn_8013CC50(*(unsigned long*)(p + 4), &a, 0x426, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x230) = SpawnParticleEffect(*(unsigned long*)(p + 4), &a, 0x426, 1, 0, 0, 0, 1, lbl_80540DD8);
         V b(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x234) = fn_8013CC50(*(unsigned long*)(p + 4), &b, 0x427, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x234) = SpawnParticleEffect(*(unsigned long*)(p + 4), &b, 0x427, 1, 0, 0, 0, 1, lbl_80540DD8);
     } else {
         *(unsigned long*)(p + 0x240) = 0;
         V c(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x238) = fn_8013CC50(*(unsigned long*)(p + 4), &c, 0x42d, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x238) = SpawnParticleEffect(*(unsigned long*)(p + 4), &c, 0x42d, 1, 0, 0, 0, 1, lbl_80540DD8);
         V d(lbl_80540DD4 + *(float*)(p + 0xc), lbl_80540DD4 + *(float*)(p + 0x10), *(float*)(p + 0x14));
-        *(unsigned long*)(p + 0x23c) = fn_8013CC50(*(unsigned long*)(p + 4), &d, 0x42e, 1, 0, 0, 0, 1, lbl_80540DD8);
+        *(unsigned long*)(p + 0x23c) = SpawnParticleEffect(*(unsigned long*)(p + 4), &d, 0x42e, 1, 0, 0, 0, 1, lbl_80540DD8);
     }
     *(unsigned long*)(p + 0x244) = 0xf;
 }

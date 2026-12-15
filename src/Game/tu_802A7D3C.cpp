@@ -25,7 +25,7 @@ struct ActorV {
 };
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" u8* fn_8013CC50(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" u8* SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
@@ -65,7 +65,7 @@ extern "C" void fn_802A7D40(u8* this_) {
                 v.x = x;
                 v.y = y;
                 v.z = z;
-                *(u8**)(this_ + 0x238) = fn_8013CC50(*(u32*)(this_ + 4), &v, 0x173, 1, 0, 0, 0, 1, 1.0f);
+                *(u8**)(this_ + 0x238) = SpawnParticleEffect(*(u32*)(this_ + 4), &v, 0x173, 1, 0, 0, 0, 1, 1.0f);
                 *(s32*)(this_ + 0x230) = 3;
                 *(f32*)(this_ + 0xc) += 16.0f;
                 *(f32*)(this_ + 0x10) += 24.0f;

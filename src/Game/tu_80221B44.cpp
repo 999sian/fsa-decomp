@@ -176,7 +176,7 @@ void fn_8022149C(void* this_, s32 a);
 void fn_802217C8(void* this_);
 void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
-s32 fn_8013CC50(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
+s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 void fn_801F0E34(void* this_, s32 p1, s32 p2);
 void* fn_802D6A9C(void);
 void fn_802D79E8(void* mgr, u32 a, void* b, f32 x, f32 y);
@@ -228,8 +228,8 @@ void fn_80221C4C(void* this_) {
             fn_801D22DC(&p->mAnimSub, 0x19, 0, 0);
             pos5 = p->mPos;
             pos5.y -= 22.0f;
-            fn_8013CC50(p->mRoomId, &pos5, 0xcb, 1.0f, 0, 1, 0, 0, 1);
-            fn_8013CC50(p->mRoomId, &pos5, 0xcc, 1.0f, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos5, 0xcb, 1.0f, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos5, 0xcc, 1.0f, 0, 1, 0, 0, 1);
             fn_801F0E34(this_, 0x400c4, 0);
             p->mStateTimer = 0;
             p->mState = 6;
@@ -274,15 +274,15 @@ void fn_80221C4C(void* this_) {
             u32 id = p->mRoomId;
             tmp = pos;
             fn_800F8210(p->mShockwaveSub, id, &tmp, 2);
-            fn_8013CC50(p->mRoomId, &pos, 0x23b, 1.0f, 0, 0, 0, 0, 1);
-            fn_8013CC50(p->mRoomId, &pos, 0x23c, 1.0f, 0, 0, 0, 0, 1);
-            fn_8013CC50(p->mRoomId, &pos, 0x23d, 5.0f, 0, 0, 0, 0, 1);
-            fn_8013CC50(p->mRoomId, &pos, 0x23e, 2.0f, 0, 0, 0, 0, 1);
-            fn_8013CC50(p->mRoomId, &pos, 0x23f, 2.0f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos, 0x23b, 1.0f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos, 0x23c, 1.0f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos, 0x23d, 5.0f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos, 0x23e, 2.0f, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(p->mRoomId, &pos, 0x23f, 2.0f, 0, 0, 0, 0, 1);
             if (fn_802258D4(&pos, p->mRoomId) || fn_80225614(&pos, p->mRoomId)) {
-                fn_8013CC50(p->mRoomId, &pos, 0x3d0, 2.0f, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(p->mRoomId, &pos, 0x3d0, 2.0f, 0, 0, 0, 0, 1);
             } else {
-                fn_8013CC50(p->mRoomId, &pos, 0x3cf, 2.0f, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(p->mRoomId, &pos, 0x3cf, 2.0f, 0, 0, 0, 0, 1);
             }
             fn_801F0E34(this_, 0x400e6, 0);
             fn_802D79E8(fn_802D6A9C(), p->mRoomId, 0, 4.0f, 0.0f);

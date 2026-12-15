@@ -224,7 +224,7 @@ extern "C" void fn_80367888(u8* p) {
 }
 
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_80367E24(u8* p) {
@@ -244,8 +244,8 @@ extern "C" void fn_80367E24(u8* p) {
     *(f32*)(p + 0x23c) = 0.0f;
     *(s16*)(p + 0x240) = 0;
     *(s32*)(p + 0x264) = 0x1ee;
-    *(void**)(p + 0x270) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x32c, 0, -1, 0, 0, 1);
-    *(void**)(p + 0x274) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, 1.0f, 0x184, 0, -1, 0, 0, 1);
+    *(void**)(p + 0x270) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x32c, 0, -1, 0, 0, 1);
+    *(void**)(p + 0x274) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 1.0f, 0x184, 0, -1, 0, 0, 1);
     u8* e = *(u8**)(p + 0x270);
     if (e != 0) {
         e[0xbc] = 0x1e;

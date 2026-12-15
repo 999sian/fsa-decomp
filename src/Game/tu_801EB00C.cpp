@@ -18,7 +18,7 @@ extern "C" char sincosTable___5JMath[];
 struct JPABaseEmitter;
 struct JPAEmitterCallBack;
 struct JPAParticleCallBack;
-extern "C" JPABaseEmitter* fn_8013CC50(void* mgr, const JGeometry::TVec3<f32>* pos, f32 scale, u16 id, s32 a, s32 b, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap);
+extern "C" JPABaseEmitter* SpawnParticleEffect(void* mgr, const JGeometry::TVec3<f32>* pos, f32 scale, u16 id, s32 a, s32 b, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap);
 extern "C" void fn_801EB1F4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out);
 extern "C" void fn_801CD950(f32* value, f32 target, f32 step);
 
@@ -315,13 +315,13 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
         v.y = vy;
         v.x = vx;
         if (ring->emitters[i] == 0) {
-            ring->emitters[i] = fn_8013CC50(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
+            ring->emitters[i] = SpawnParticleEffect(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->emitters[i] != 0) {
                 *((u8*)ring->emitters[i] + 0xbb) = (u8)(s32)alpha;
             }
         }
         if (i == 0 && ring->extraEmitter == 0) {
-            ring->extraEmitter = fn_8013CC50(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
+            ring->extraEmitter = SpawnParticleEffect(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
             if (ring->extraEmitter != 0) {
                 *((u8*)ring->extraEmitter + 0xbb) = (u8)(s32)alpha;
             }

@@ -52,7 +52,7 @@ extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F35AC(void* a);
-extern "C" s32 fn_8013CC50(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" s32 SpawnParticleEffect(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern char* lbl_8053AB10;
 extern char* lbl_8053AAF8;
@@ -193,7 +193,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                     } else {
                         JGeometry::TVec3<f32> pos;
                         pos.set(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
-                        fn_8013CC50(*(u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
+                        SpawnParticleEffect(*(u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
                     }
                     if (actor->kind == 4)
                         fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);

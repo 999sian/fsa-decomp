@@ -62,7 +62,7 @@ extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* 
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, u32 handle);
 extern "C" s32 fn_801CD950(void* value, f32 target, f32 step);
-extern "C" s32 fn_8013CC50(u32 room, void* pos, f32 scale, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+extern "C" s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void v06__5ActorFv(void* this_);
 struct ICWLVec2 {
@@ -282,8 +282,8 @@ extern "C" void fn_8011E030(u8* this_) {
                 if (*(s32*)(this_ + 0x230) == 1) {
                     scale = lbl_8053C8C0;
                 }
-                *(void**)(this_ + 0x27C) = (void*)fn_8013CC50(room, this_ + 0xc, scale, 0x28D, 1, 0, 0, 0, 1);
-                fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, scale, 0x28E, 1, 0, 0, 0, 1);
+                *(void**)(this_ + 0x27C) = (void*)SpawnParticleEffect(room, this_ + 0xc, scale, 0x28D, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, scale, 0x28E, 1, 0, 0, 0, 1);
             }
             fn_801F0E34(this_, 0x30061, 0);
             *(s32*)(this_ + 0x234) = 1;

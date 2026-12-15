@@ -36,7 +36,7 @@ extern "C" void fn_801F71A4(void*,f32,f32,f32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D9FF4(void*,s32,s32);
 extern "C" void fn_80136798(void*,s32,s32);
-extern "C" u32 fn_8013CC50(u32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 inline void stopWarpEmitter(JPABaseEmitter*& e) {
     if (e != 0) { e->becomeInvalidEmitter(); e = 0; }
 }
@@ -115,7 +115,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
                     S32(actor,0x234)++;
                     if(actor->emitters[i]==0) {
                         emitterPos.set(F32(actor,0xc),16.0f+F32(actor,0x10),F32(actor,0x14));
-                        actor->emitters[i]=(JPABaseEmitter*)fn_8013CC50(S32(actor,4),&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
+                        actor->emitters[i]=(JPABaseEmitter*)SpawnParticleEffect(S32(actor,4),&emitterPos,lbl_805420A0[i],1,2,0,0,1,1.0f);
                     }
                 } else stopWarpEmitter(actor->emitters[i]);
             }
@@ -193,8 +193,8 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     }
 }
 
-extern "C" u32 fn_8013CC50(u32 a, void* pos, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, f32 h);
-extern "C" u32 fn_8013CC50(u32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" u32 SpawnParticleEffect(u32 a, void* pos, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, f32 h);
+extern "C" u32 SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void fn_80339374(u8* p) {
     *(u16*)(p + 0x94) = *(u32*)(p + 0x90) & 0xf;
     *(u32*)(p + 0x108) = 10000;
@@ -232,7 +232,7 @@ extern "C" void fn_80339374(u8* p) {
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
-        *(u32*)(p + 0x264) = fn_8013CC50(*(u32*)(p + 4), pos, 0x4e0, 1, 2, 0, 0, 1, 1.0f);
+        *(u32*)(p + 0x264) = SpawnParticleEffect(*(u32*)(p + 4), pos, 0x4e0, 1, 2, 0, 0, 1, 1.0f);
     }
     if (*(u32*)(p + 0x268) == 0) {
         f32 pos[3];
@@ -242,7 +242,7 @@ extern "C" void fn_80339374(u8* p) {
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
-        *(u32*)(p + 0x268) = fn_8013CC50(*(u32*)(p + 4), pos, 0x4e1, 1, 2, 0, 0, 1, 1.0f);
+        *(u32*)(p + 0x268) = SpawnParticleEffect(*(u32*)(p + 4), pos, 0x4e1, 1, 2, 0, 0, 1, 1.0f);
     }
     *(f32*)(p + 0x60) = -47.0f;
     *(f32*)(p + 0x64) = -47.0f;

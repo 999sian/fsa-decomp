@@ -19,7 +19,7 @@ extern const f32 lbl_8053EC98;
 extern const f32 lbl_8053EC9C;
 extern const u16 lbl_8053EC88[2];
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
-extern "C" JPABaseEmitter* fn_8013CC50(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" JPABaseEmitter* SpawnParticleEffect(u32 id, f32* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801EE434(void* handle);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
@@ -80,7 +80,7 @@ extern "C" void fn_801BD978(EZOB* this_) {
 extern "C" void fn_801BD9D0(EZOB* this_) {
     this_->mHitResult = fn_801F2B7C(this_, this_->mHitType, -1, 1);
     if (this_->mSpawnParam == 0) {
-        fn_8013CC50(this_->mId, &this_->mPos.x, 0x54d, 1, 1, 0, 0, 1, lbl_8053EC90);
+        SpawnParticleEffect(this_->mId, &this_->mPos.x, 0x54d, 1, 1, 0, 0, 1, lbl_8053EC90);
     }
 }
 
@@ -108,7 +108,7 @@ extern "C" void fn_801BDA40(EZOB* this_) {
     this_->mHitType = 2;
     for (s32 i = 0; i < 2; i++) {
         u16 kind = lbl_8053EC88[i];
-        this_->mEmitters[i] = fn_8013CC50(this_->mId, &this_->mPos.x, kind, 0, 0, 0, 0, 1, lbl_8053EC90);
+        this_->mEmitters[i] = SpawnParticleEffect(this_->mId, &this_->mPos.x, kind, 0, 0, 0, 0, 1, lbl_8053EC90);
     }
 }
 

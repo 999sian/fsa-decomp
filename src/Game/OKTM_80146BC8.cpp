@@ -34,7 +34,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F6874(s32 angle);
 extern "C" void fn_801F8544(void* mgr, u32 id, s32 room, void* pos, s32 flag);
-extern "C" void fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 ClassifyBamAngleToQuadrant(s32 angle);
 extern "C" s32 lbl_8049F548[];
 extern "C" s32 lbl_8049F558[];
@@ -163,10 +163,10 @@ extern "C" void fn_80146F58(char* this_) {
             if (r29 != 0) goto bounce;
         }
         if (r29 == 0) {
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x24a, 0, 1, 0, 0, 1);
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x24b, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x24a, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x24b, 0, 1, 0, 0, 1);
         } else {
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
         }
         *(u8*)(this_ + 0x11c) = 0;
         break;
@@ -206,8 +206,8 @@ bounce:
             *(f32*)(this_ + 0x44) = 3.0f;
         }
         *(s32*)(this_ + 0x108) = 0;
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
         *(s32*)(this_ + 0x230) = 2;
         break;
     case 2:

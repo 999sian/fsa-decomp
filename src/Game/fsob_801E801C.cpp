@@ -23,7 +23,7 @@ extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801E9B58(void* this_);
 extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void* fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" void fn_801D0F40(char* p);
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
@@ -305,7 +305,7 @@ extern "C" s32 fn_801E8FE8(char* p) {
             void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x3c0));
         }
-        *(void**)(p + 0x3c0) = fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, 0x260, 0, -2, 0, 0, 1, 1.0f);
+        *(void**)(p + 0x3c0) = SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, 0x260, 0, -2, 0, 0, 1, 1.0f);
         *(s32*)(p + 0x24c) = 0;
         *(s32*)(p + 0x248) = 1;
     }
@@ -371,7 +371,7 @@ extern "C" void fn_801E90C4(char* p) {
                     void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x3c0));
                 }
-                *(void**)(p + 0x3c0) = fn_8013CC50(*(u32*)(p + 0x4), p + 0xc, 0x260, 0, -2, 0, 0, 1, lbl_8053F600);
+                *(void**)(p + 0x3c0) = SpawnParticleEffect(*(u32*)(p + 0x4), p + 0xc, 0x260, 0, -2, 0, 0, 1, lbl_8053F600);
                 *(s32*)(p + 0x24c) = 0;
                 *(s32*)(p + 0x248) = 1;
             }

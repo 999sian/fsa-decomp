@@ -35,7 +35,7 @@ extern "C" void fn_8036E5E4(void) {
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JUtility/JUTVideo.h"
-extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -45,7 +45,7 @@ extern "C" const f32 lbl_80542D58;
 extern u8 lbl_8050C700[0x40];
 
 static inline void spawnBubble(char* p, const s32& slot, JGeometry::TVec3f& pos, s32 id) {
-    void* em = fn_8013CC50(0, &pos, lbl_80542D58, id, 0, 0, 0, 0, 1);
+    void* em = SpawnParticleEffect(0, &pos, lbl_80542D58, id, 0, 0, 0, 0, 1);
     char* e = p + slot * 4;
     *(void**)(e + 0x258) = em;
     if (*(void**)(e + 0x258)) {
@@ -300,7 +300,7 @@ extern "C" void fn_8036E5E8(void* this_) {
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8023077C(void);
 extern "C" void* GetActorPool(void);
-extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 #pragma opt_loop_invariants off
 #pragma opt_common_subs off
 #pragma opt_propagation on
@@ -383,7 +383,7 @@ extern "C" void fn_8036F5BC(void* this_) {
 
     JGeometry::TVec3f center;
     getScreenCenter(center, *(JGeometry::TVec3f*)((char*)this_ + 0xc));
-    *(void**)((char*)this_ + 0x2a8) = fn_8013CC50(*(s32*)((char*)this_ + 4), &center, 1.0f, 0x274, 0, 0, 0, 0, 1);
+    *(void**)((char*)this_ + 0x2a8) = SpawnParticleEffect(*(s32*)((char*)this_ + 4), &center, 1.0f, 0x274, 0, 0, 0, 0, 1);
 
     findActiveActor((void**)((char*)this_ + 0x250), 'EOWL');
     findEndm((void**)((char*)this_ + 0x254));

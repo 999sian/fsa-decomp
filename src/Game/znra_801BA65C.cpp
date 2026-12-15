@@ -276,7 +276,7 @@ struct ZnraCell {
     ZnraCell() {}
     s32 x, y;
 };
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801D22A0(void* obj, u32 a, u32 b);
 
 extern "C" void fn_801BACE8(ZNRA* this_, s32 state) {
@@ -339,15 +339,15 @@ extern "C" void fn_801BACE8(ZNRA* this_, s32 state) {
         *(f32*)(p + 0x54) = 0.0f;
         *(f32*)(p + 0x58) = 0.0f;
         *(f32*)(p + 0x5c) = 0.0f;
-        *(void**)(p + 0x2a8) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x555, -1, 0, 0, 0, 1, 1.0f);
+        *(void**)(p + 0x2a8) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x555, -1, 0, 0, 0, 1, 1.0f);
         break;
     case 2:
         this_->m250 = (u32)-1;
         fn_801D22DC(p + 0x270, 1, 0, 0);
         fn_801EE434(*(void**)(p + 0x2a8));
         *(void**)(p + 0x2a8) = 0;
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
         fn_801F0E34(this_, 0x40050, 0);
         break;
     case 3:
@@ -366,8 +366,8 @@ extern "C" void fn_801BACE8(ZNRA* this_, s32 state) {
         this_->m230 |= 0x100;
         this_->m250 = (u32)-1;
         fn_801D22DC(p + 0x270, 4, 0, 0);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
         fn_801F0E34(this_, 0x50032, 0);
         break;
     }

@@ -104,7 +104,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room);
 extern void* lbl_8053AAF8;
 extern u16 lbl_8046CB88[];
 extern "C" u16 fn_8022461C(JGeometry::TVec2<f32>* pos, s32 flag);
-extern "C" void fn_8013CC50(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
+extern "C" void SpawnParticleEffect(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
 extern f32 lbl_80540790;
 extern "C" void fn_80230FD0(s32 h, s32 id);
@@ -904,22 +904,22 @@ if(tile>=0x40&&tile<=0x44) {
 } else if(tile==0x81) {
  WaveLiftRetile(&p, room, 0x9d, 1);fn_80230FD0(h,0x20025);
  if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(GetActorPool(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
- else{fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0xf9,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0xfa,1,0,0,0,1,lbl_80540790);}
+ else{SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0xf9,1,0,0,0,1,lbl_80540790);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0xfa,1,0,0,0,1,lbl_80540790);}
 } else if(tile==0x90) {
- WaveLiftRetile(&p, room, 0x91, 1);fn_80230FD0(h,0x20025);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
+ WaveLiftRetile(&p, room, 0x91, 1);fn_80230FD0(h,0x20025);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
 } else if(tile==0x91||tile==0x22e) {
- WaveLiftRetile(&p, room, 0x92, 1);fn_80230FD0(h,0x20025);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
+ WaveLiftRetile(&p, room, 0x92, 1);fn_80230FD0(h,0x20025);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
 } else if(tile==1) {
  WaveLiftRetile(&p, room, 0x3e0, 1);fn_80230FD0(h,0x20025);
  if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(GetActorPool(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
- else{fn_8013CC50(room,(JGeometry::TVec2<f32>*)&center,0xf9,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)&center,0xfa,1,0,0,0,1,lbl_80540790);}
+ else{SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)&center,0xf9,1,0,0,0,1,lbl_80540790);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)&center,0xfa,1,0,0,0,1,lbl_80540790);}
 } else if(tile==0x9b||tile==0x9c) {
 fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
  if(tile==0x9b)lifted.y-=lbl_80540780;
  else if(tile==0x9c){lifted.x-=lbl_80540780;lifted.y-=lbl_80540780;}
  fn_8029E050(self,(JGeometry::TVec2<f32>*)&lifted,idx,0x6e,0x6f,0x7e,0x7f);
  JGeometry::TVec3<f32> effect;effect.x=lbl_80540780+lifted.x;effect.y=lbl_80540794+lifted.y;effect.z=lbl_80540784;
- fn_8013CC50(room,(JGeometry::TVec2<f32>*)&effect,0x60,0,0,0,0,1,lbl_80540790);
+ SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)&effect,0x60,0,0,0,0,1,lbl_80540790);
  s32 next=idx<8?1:8;
  s32 c=*(s32*)(self+0x20);
  fn_802D782C(fn_802D6A9C(),1);
@@ -933,7 +933,7 @@ fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
  n=fn_802D4C10(fn_802D6A9C(),next,(u16)c);
  if(n!=-1)fn_802D7D00(fn_802D6A9C(),next,n,1);
  Actor_CreateByID(GetActorPool(),0x53454e32,room,(JGeometry::TVec2<f32>*)&lifted,0x3c00,-1,-1);
- fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
+ SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);SpawnParticleEffect(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
 }
 p.x+=half;
 }
@@ -1348,8 +1348,8 @@ extern "C" void fn_802A1050(char* self, const JGeometry::TVec2<f32>* pos) {
         }
         case 0xe5: {
             WaveSetTile2(pos, 0, 0x9d);
-            fn_8013CC50(0, (JGeometry::TVec2<f32>*)pos, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
-            fn_8013CC50(0, (JGeometry::TVec2<f32>*)pos, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
+            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)pos, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
+            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)pos, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
             u32 msg = 0x50045;
             ((WaveMsgSink*)((WaveOwner*)self)->mpSub)->post(&msg);
             break;
@@ -1402,7 +1402,7 @@ extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos
     return 0;
 }
 
-extern "C" void fn_8013CC50(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
+extern "C" void SpawnParticleEffect(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802A3164(char* self, const volatile JGeometry::TVec2<f32>* pos, s32 a, u32 room);
@@ -1423,8 +1423,8 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
             if (r >= 8) {
                 Actor_CreateByID(GetActorPool(), 0x4b4d5249, r, at, 0, -1, -1);
             } else {
-                fn_8013CC50(r, at, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
-                fn_8013CC50(r, at, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
+                SpawnParticleEffect(r, at, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
+                SpawnParticleEffect(r, at, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
             }
         }
         u32 msg = 0x50045;
@@ -1769,8 +1769,8 @@ if(fn_802353AC(who)==1){WaveCutTile(pos,r,123);
 id=Actor_CreateByID(GetActorPool(),0x424f5244,room,pos,0,-1,-1);
 ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 
-fn_8013CC50(room,pos,0x24a,1,0,0,0,1,lbl_80540790);
-fn_8013CC50(room,pos,0x24b,1,0,0,0,1,lbl_80540790);
+SpawnParticleEffect(room,pos,0x24a,1,0,0,0,1,lbl_80540790);
+SpawnParticleEffect(room,pos,0x24b,1,0,0,0,1,lbl_80540790);
 }
 fn_802A3164(self,pos,who,r);
 if(extra){

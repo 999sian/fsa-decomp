@@ -47,7 +47,7 @@ extern "C" void fn_802D8050(void* mgr, s32 kind, s32 a, s32 b);
 extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_8046C238[];
-extern "C" s32 fn_8013CC50(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
+extern "C" s32 SpawnParticleEffect(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_801F0E34(void* a, s32 code, s32 z);
 extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -432,13 +432,13 @@ extern "C" void fn_80295C40(void* p) {
 
     fn_802D6A9C();
     pc = (char*)fn_802D9C4C();
-    fn_8013CC50(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x82, 1, 0, 0, 0, 1);
-    fn_8013CC50(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x83, 1, 0, 0, 0, 1);
-    fn_8013CC50(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x84, 1, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x82, 1, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x83, 1, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x84, 1, 0, 0, 0, 1);
     if (*pc == 'r' || *pc == 's') {
-        fn_8013CC50(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x80, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x80, 1, 0, 0, 0, 1);
     } else {
-        fn_8013CC50(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x81, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)((char*)p + 4), (char*)p + 0xc, 1.0f, 0x81, 1, 0, 0, 0, 1);
     }
     fn_801F0E34(p, 0x30092, 0);
 
@@ -579,7 +579,7 @@ extern "C" void fn_802961AC(void* p) {
                         v = *(JGeometry::TVec3f*)(self + 0xc);
                         v.x += ox;
                         v.y += (f32)j * 50.0f - 25.0f;
-                        *(s32*)(col + 0x2fc) = fn_8013CC50(*(s32*)(self + 4), &v, 3.0f, 0x3d3, 0, -1, 0, 0, 1);
+                        *(s32*)(col + 0x2fc) = SpawnParticleEffect(*(s32*)(self + 4), &v, 3.0f, 0x3d3, 0, -1, 0, 0, 1);
                     }
                 }
             }
@@ -1138,7 +1138,7 @@ extern "C" void fn_80296A84(u8* this_) {
                                 snd = 0x315;
                             }
                         }
-                        *(s32*)(self + 0x310) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                        *(s32*)(self + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                     } else {
                         fn_8013CB44(*(void**)(self + 0x310), self + 0xc, 0, 0, 1);
                     }
@@ -1154,7 +1154,7 @@ extern "C" void fn_80296A84(u8* this_) {
                             if ((u8)flag == 1) {
                                 snd = idsB[i];
                             }
-                            *(s32*)(q + 0x310) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
+                            *(s32*)(q + 0x310) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, snd, 0, 0, 0, 0, 1);
                         } else {
                             fn_8013CB44(*(void**)(q + 0x310), self + 0xc, 0, 0, 1);
                         }
@@ -1204,7 +1204,7 @@ extern "C" void fn_80296A84(u8* this_) {
             unstampHouseGrid(self);
             s32 dest = HouseRoom(self);
             fn_802D79E8(fn_802D6A9C(), dest, 8.0f, 0.0f, 1);
-            fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x263, 0, 0, 0, 0, 1);
             *(s32*)(self + 0x230) = 0;
             *(s32*)(self + 0x234) = 0x3c;
         }
@@ -1214,7 +1214,7 @@ extern "C" void fn_80296A84(u8* this_) {
         if (*(s32*)(self + 0x234) == 0) {
             if (*(void**)(self + 0x30c) == 0) {
                 JGeometry::TVec3f p = *(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8));
-                *(s32*)(self + 0x30c) = fn_8013CC50(*(s32*)(self + 4), &p, 1.0f, 0x27e, 0, 0, 0, 0, 1);
+                *(s32*)(self + 0x30c) = SpawnParticleEffect(*(s32*)(self + 4), &p, 1.0f, 0x27e, 0, 0, 0, 0, 1);
             }
             stampHouseGrid(self);
             *(s32*)(self + 0x234) = 0x3c;

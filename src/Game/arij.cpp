@@ -362,13 +362,13 @@ extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801D21F0(void* obj);
 extern "C" u8 fn_801CECF4(void* this_, u32 type, f32 a, f32 b);
 extern "C" void fn_801D22A0(void* obj, s32 a, s32 b);
-extern "C" char* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" char* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053FB64;
 extern const f32 lbl_8053FB68;
 class J3DFrameCtrl { public: BOOL checkPass(f32); };
 
 static inline void arijSpawnDust(char* p) {
-    char* e = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053FB48, 0x1da, 0, 0, 0, 0, 1);
+    char* e = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FB48, 0x1da, 0, 0, 0, 0, 1);
     if (e != NULL) {
         *(f32*)(e + 0x98) = AF32(0x54);
         *(f32*)(e + 0x9c) = AF32(0x58);

@@ -16,7 +16,7 @@ extern "C" char lbl_804A886C[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void fn_802D6A9C(void);
 extern "C" void fn_802D9FBC(void);
-extern "C" void* fn_8013CC50(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" f64 fabs(f64 x);
 extern "C" void* fn_8023E724(s32 id);
@@ -170,7 +170,7 @@ extern "C" void fn_802B8078(char* this_) {
             v.z = *(f32*)(this_+0x14);
             v.y += 32.0f;
             v.z += 16.0f;
-            fn_8013CC50(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+            SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
             fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
             *(s32*)(this_ + 0x244) = 0x32;
             *(s32*)(this_ + 0x24c) = 0;
@@ -194,7 +194,7 @@ extern "C" void fn_802B8078(char* this_) {
             v.z = *(f32*)(this_+0x14);
                 v.y += 32.0f;
                 v.z += 16.0f;
-                fn_8013CC50(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+                SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
                 fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
                 *(s32*)(this_ + 0x244) = 0x32;
                 *(s32*)(this_ + 0x24c) = 0;
@@ -207,7 +207,7 @@ extern "C" void fn_802B8078(char* this_) {
             v.z = *(f32*)(this_+0x14);
             v.y += 32.0f;
             v.z += 16.0f;
-            fn_8013CC50(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
+            SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
             fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
             *(JGeometry::TVec3f*)(this_ + 0x28c) = *(JGeometry::TVec3f*)(this_ + 0xc);
             JGeometry::TVec3f* src = (JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x298));
@@ -240,7 +240,7 @@ extern "C" void fn_802B8078(char* this_) {
 #pragma opt_propagation on
 #pragma opt_common_subs on
 extern "C" void fn_802B8420(char* this_) {
-    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x173, 1, 0, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x173, 1, 0, 0, 0, 1, 1.0f);
     *(u8*)(this_ + 0x11c) = 0;
     fn_801F0E34(this_, 0x40041, 0);
 }
@@ -301,9 +301,9 @@ extern "C" void fn_802B85EC(char* this_) {
     }
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x54e, 1, 0, 0, 0, 1, lbl_80540ACC);
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x172, 1, 0, 0, 0, 1, lbl_80540ACC);
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x59, 1, 0, 0, 0, 1, lbl_80540ACC);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x54e, 1, 0, 0, 0, 1, lbl_80540ACC);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x172, 1, 0, 0, 0, 1, lbl_80540ACC);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x59, 1, 0, 0, 0, 1, lbl_80540ACC);
         *(s32*)(this_ + 0x230) = 1;
         break;
     case 1:

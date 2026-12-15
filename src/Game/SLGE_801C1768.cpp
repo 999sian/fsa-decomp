@@ -49,11 +49,11 @@ extern "C" void fn_8010F9F0(void);
 extern "C" void fn_8022ADCC(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" f32 lbl_8053EDC0;
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
 inline void* spawnEffect(u8* actor, s32 kind) {
     Actor* a = (Actor*)actor;
-    return fn_8013CC50(a->field_04, &a->field_0C, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
+    return SpawnParticleEffect(a->field_04, &a->field_0C, kind, 0, 0, 0, 0, 1, lbl_8053EDC0);
 }
 
 extern "C" void fn_801C1768(u8* this_) {
@@ -105,7 +105,7 @@ static inline void SLGESetPosition(u8* self, const f32 yOffset) {
     fn_8021F9AC(self+0x3f8,(f32*)&vec);
 }
 static inline void SLGEEffect(u8* self, const u16 kind) {
-    fn_8013CC50(*(u32*)(self+4),self+0xc,kind,0,0,0,0,1,lbl_8053EDC0);
+    SpawnParticleEffect(*(u32*)(self+4),self+0xc,kind,0,0,0,0,1,lbl_8053EDC0);
 }
 static inline void SLGEClearEmitter(void*& emitter) {
     if (emitter) {
@@ -347,9 +347,9 @@ extern "C" void fn_801C2150(u8* this_) {
     if (((ItemBaseVT*)this_)->v11()) {
         *(s32*)(this_ + 0x248) = 0xb;
     } else {
-        *(void**)(this_ + 0x2b0) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x4f, 0, 0, 0, 0, 1, lbl_8053EDC0);
+        *(void**)(this_ + 0x2b0) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x4f, 0, 0, 0, 0, 1, lbl_8053EDC0);
         for (s32 i = 0; i < 3; i++) {
-            *(void**)(this_ + 0x2b4 + i * 4) = fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053EDA8[i], 0, 0, 0, 0, 1, lbl_8053EDC0);
+            *(void**)(this_ + 0x2b4 + i * 4) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053EDA8[i], 0, 0, 0, 0, 1, lbl_8053EDC0);
         }
     }
     void* p = *(void**)(this_ + 0x198);

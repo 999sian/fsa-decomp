@@ -316,7 +316,7 @@ extern "C" u32 fn_8023EEB4(s32 i);
 extern "C" s32 fn_8023EF50(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
-extern "C" void fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" void SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
 extern "C" const f32 lbl_80542888;
 extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
@@ -541,10 +541,10 @@ done:
         }
     }
     if (ang0 == 0 && *(s16*)(self + 0x230) != 0) {
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
         idx = lbl_80542868[1];
         JGeometry::TVec3f offset(*(f32*)(self + 0x60), *(f32*)(self + 0x64), lbl_8054286C);
@@ -698,10 +698,10 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         }
     }
     if (old == 0 && *(s16*)(self + 0x230) != 0) {
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3de, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3df, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e0, 0, 0, 0, 0, 1, lbl_80542878);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 0x3e1, 0, 0, 0, 0, 1, lbl_80542878);
         self[0x245] = 1;
         fillPanelTiles(self, 1);
     }

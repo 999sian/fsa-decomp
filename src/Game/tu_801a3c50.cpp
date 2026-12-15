@@ -15,7 +15,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" void* fn_8023E724(s32);
 extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
-extern "C" void* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 
 extern "C" s32 fn_8023AD54(void* box, s32 room, void* out);
 extern "C" s32 fn_8023B358(s32 id);
@@ -286,8 +286,8 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
         default:
             result=0xff; break;
         case 7:
-            fn_8013CC50(*(s32*)(other+4),other+0xc,0x24a,0,1,0,0,1,1.0f);
-            fn_8013CC50(*(s32*)(other+4),other+0xc,0x24b,0,1,0,0,1,1.0f);
+            SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24a,0,1,0,0,1,1.0f);
+            SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24b,0,1,0,0,1,1.0f);
             *(u8*)(other+0x11c)=0;
             *(u8*)((u8*)this_+0x11c)=0;
             result=0xff; break;
@@ -686,7 +686,7 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
   case 16:
    {s32 hp=*(s32*)(self+0x108); *(s32*)(self+0x108)=hp-fn_8023B5B4(id);}
    if(*(s32*)(self+0x108)<1000) {
-    switch(*(s32*)(other+0x98)) {case 0:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);fn_8013CC50(r,self+0xc,375,1,1,0,0,1,scale);break;}case 1:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);fn_8013CC50(r,self+0xc,374,1,1,0,0,1,scale);break;}case 2:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);fn_8013CC50(r,self+0xc,373,1,1,0,0,1,scale);break;}case 3:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);fn_8013CC50(r,self+0xc,376,1,1,0,0,1,scale);break;}}
+    switch(*(s32*)(other+0x98)) {case 0:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);SpawnParticleEffect(r,self+0xc,375,1,1,0,0,1,scale);break;}case 1:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);SpawnParticleEffect(r,self+0xc,374,1,1,0,0,1,scale);break;}case 2:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);SpawnParticleEffect(r,self+0xc,373,1,1,0,0,1,scale);break;}case 3:{s32 r=*(s32*)(other+4);f32 scale=((f32(*)(void*))fn_801EE4F0)(self);SpawnParticleEffect(r,self+0xc,376,1,1,0,0,1,scale);break;}}
    }
   case 2:
    if(self[0xc4]) {result=255;break;}
@@ -726,8 +726,8 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
   case 10:result=255;break;
   case 17:result=10;break;
   case 6:
-   fn_8013CC50(*(s32*)(other+4),other+0xc,0x117,0,1,0,0,1,1.0f);
-   fn_8013CC50(*(s32*)(other+4),other+0xc,0x118,0,1,0,0,1,1.0f);
+   SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x117,0,1,0,0,1,1.0f);
+   SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x118,0,1,0,0,1,1.0f);
    *(s32*)(self+0x230)=1;
   case 4:
    for(s32 i=0;i<4;i++) {
@@ -740,8 +740,8 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
    self[0x11c]=0;
   case 14:
    *(s32*)(self+0xa0)=-1;
-   fn_8013CC50(*(s32*)(other+4),other+0xc,0x24a,0,1,0,0,1,1.0f);
-   fn_8013CC50(*(s32*)(other+4),other+0xc,0x24b,0,1,0,0,1,1.0f);
+   SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24a,0,1,0,0,1,1.0f);
+   SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24b,0,1,0,0,1,1.0f);
    other[0x11c]=0;result=255;break;
   case 12:
    if(status==1) *(u16*)(other+0x94)=2;
@@ -825,7 +825,7 @@ extern "C" s32 fn_801A6108(void* this_, void* a4, void* a5) {
 static u8 lbl_804C6640[0x30];
 
 extern "C" f32 fn_801EE4F0(void);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 fn_802242F4(void* this_);
 extern "C" u8 fn_801F305C(void* this_);
 extern "C" void fn_801F2618(void* this_, s32 a, s32 b);
@@ -863,7 +863,7 @@ extern "C" s32 fn_801A6160(u8* this_) {
             if (sc < 1.0f) {
                 sc = 1.0f;
             }
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xC, 0x17C, 0, 1, 0, 0, 1, sc);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xC, 0x17C, 0, 1, 0, 0, 1, sc);
         }
         if (cnt - 1 <= 0) {
             ((SayaActor*)this_)->v24();

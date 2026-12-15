@@ -15,7 +15,7 @@ extern "C" void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" void fn_801D0ED0(void* this_);
-extern "C" void* fn_8013CC50(u32 id, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern const f32 lbl_8053F378;
 extern const f32 lbl_8053F37C;
 extern const f32 lbl_8053F380;
@@ -102,8 +102,8 @@ extern "C" void fn_801DCDB4(BoibActor* this_) {
     this_->mItemFlags |= 0x300;
     this_->mHitType = 2;
     this_->mFlag194 = 1;
-    this_->mEmitterA = fn_8013CC50(this_->mRoomId, &this_->mPos, 0x256, 0, 0, 0, 0, 1, lbl_8053F380);
-    this_->mEmitterB = fn_8013CC50(this_->mRoomId, &this_->mPos, 0x257, 0, 0, 0, 0, 1, lbl_8053F380);
+    this_->mEmitterA = SpawnParticleEffect(this_->mRoomId, &this_->mPos, 0x256, 0, 0, 0, 0, 1, lbl_8053F380);
+    this_->mEmitterB = SpawnParticleEffect(this_->mRoomId, &this_->mPos, 0x257, 0, 0, 0, 0, 1, lbl_8053F380);
 }
 
 extern "C" void* fn_801DCE9C(BoibActor* this_, s16 freeFlag) {

@@ -72,7 +72,7 @@ void fn_801EEC98(void*, s32, s32, s32*, f32*, s32, s32, s32);
 void fn_801F2618(void*, void*, s32);
 s32 fn_801F2718(void*, u32);
 void fn_801F0E34(void*, s32, s32);
-void* fn_8013CC50(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
+void* SpawnParticleEffect(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
 u8 fn_800FE3EC(void*, s32, void*, s32);
 s32 fn_8023DE58(s32);
 s32 fn_8022EA0C(s32);
@@ -206,7 +206,7 @@ extern "C" void fn_801B29EC(u8* p) {
                                     q.y = *(f32*)(p + 0x10);
                                     q.z = *(f32*)(p + 0x14);
                                     q.y -= lbl_8053E964;
-                                    fn_8013CC50((void*)*(s32*)(p + 0x4), &q, 0x33b, 0, 1, 0, 0, 1, lbl_8053E930);
+                                    SpawnParticleEffect((void*)*(s32*)(p + 0x4), &q, 0x33b, 0, 1, 0, 0, 1, lbl_8053E930);
                                 }
                                 hit = *(s32*)(p + 0x98);
                                 *(f32*)(p + 0x334) = lbl_8053E934;

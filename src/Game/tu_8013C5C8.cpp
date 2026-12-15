@@ -785,7 +785,7 @@ extern f32 lbl_8053CE20;
 extern "C" u8 fn_802DEABC(void);
 extern "C" u8 fn_802DEB58(void);
 extern "C" u8 fn_802DE9A0(void);
-extern "C" u8* fn_8013CC50(s32 mode, f32* pos, f32 scale, u16 effect, s32 dy, s32 dz, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap) {
+extern "C" u8* SpawnParticleEffect(s32 mode, f32* pos, f32 scale, u16 effect, s32 dy, s32 dz, JPAEmitterCallBack* cb, JPAParticleCallBack* pcb, u8 snap) {
     u8* em = 0;
     if (scale > lbl_8053CE00) {
         if (mode == 0) {

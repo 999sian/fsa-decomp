@@ -170,7 +170,7 @@ void fn_8013CB44(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
 void fn_801D0ED0(void* this_);
 void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 void fn_801F0E34(void* this_, s32 p1, s32 p2);
-s32 fn_8013CC50(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
+s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 // IBBM draw (vtable slot 6)
 void fn_8020FE50(void* this_) {
@@ -283,7 +283,7 @@ void fn_802101C0(void* this_) {
     f32 y = p->mScale.y * fn_80210AF8(p->mDirection) + p->mPosY;
     f32 x = p->mScale.x * fn_80210B34(p->mDirection) + p->mPosX;
     JGeometry::TVec3<f32> pos(x, y, 0.0f);
-    p->mEmitterHandle = (void*)fn_8013CC50(p->mRoomId, &pos, 0x260, 1.0f, 0, 2, 0, 0, 1);
+    p->mEmitterHandle = (void*)SpawnParticleEffect(p->mRoomId, &pos, 0x260, 1.0f, 0, 2, 0, 0, 1);
 }
 }
 

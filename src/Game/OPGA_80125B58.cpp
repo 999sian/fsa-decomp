@@ -5,7 +5,7 @@ struct OPGA_Vec {
 };
 
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
-extern "C" void* fn_8013CC50(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
 class Actor {
@@ -77,7 +77,7 @@ extern "C" void* fn_80125B58(u8* this_, s16 freeFlag) {
 extern "C" void fn_80125BF4(u8* this_) {
     JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(this_ + 0xc));
     pos.y += lbl_8053CA78;
-    fn_8013CC50(*(u32*)(this_ + 4), &pos, 0x33a, 0, 0, 0, 0, 1, lbl_8053CA7C);
+    SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x33a, 0, 0, 0, 0, 1, lbl_8053CA7C);
 }
 
 extern "C" void fn_80125C58(u8* this_, u8 flag) {

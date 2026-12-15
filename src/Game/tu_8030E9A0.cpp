@@ -153,7 +153,7 @@ extern "C" s32 fn_801F78F4(void*,u32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_803513C0(void*);
 extern "C" void fn_803511F0(void*);
-extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F0E34(void*,u32,s32);
 extern "C" u16 fn_802265FC(void*,s32);
 extern "C" s32 fn_801F2618(void*,s32,s32);
@@ -233,8 +233,8 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  }}}}}
  switch(p->state){
  case 0:
- fn_8013CC50(p->field_04,&p->field_0C,0x457,0,0,0,0,1,lbl_80541744);
- fn_8013CC50(p->field_04,&p->field_0C,0x458,0,0,0,0,1,lbl_80541744);
+ SpawnParticleEffect(p->field_04,&p->field_0C,0x457,0,0,0,0,1,lbl_80541744);
+ SpawnParticleEffect(p->field_04,&p->field_0C,0x458,0,0,0,0,1,lbl_80541744);
  p->state=1;p->timer=20;fn_801F0E34(p,0x30064,0);break;
  case 1: p->timer--; if(p->timer<=0)p->state=2;break;
  case 2:{
@@ -297,8 +297,8 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  }else p->field_3C.z-=lbl_80541764;break;
  case 8:
  for(u32 i=0;i<4;i++){s32 param=p->field_110;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,(i*16|0x1000)|(param&3),-1,param);}
- fn_8013CC50(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
- fn_8013CC50(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
+ SpawnParticleEffect(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
+ SpawnParticleEffect(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
  p->field_11C=0;break;
  case 9:{Actor* actor=ActorPool_GetByHandle(GetActorPool(),p->handle);if(actor)fn_803511F0(actor);p->field_11C=0;break;}
  }

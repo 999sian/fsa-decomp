@@ -187,7 +187,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 par
 extern "C" s32 fn_801F8544(void* mgr, u32 id, s32 owner, void* pos, u32 param);
 extern "C" void fn_802D79E8(void* cfg, s32 id, s32 a, f32 x, f32 y);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
-extern "C" u32 fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
+extern "C" u32 SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, u32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 
 static inline u32 ipotRandomBits(IpotGame* game, int multiplier) {
     u32* seed = (u32*)&game->rnd;
@@ -241,12 +241,12 @@ extern "C" void fn_801E728C(char* p, s32 type) {
         }
         fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, 8.0f, 0.0f);
         fn_80134DE4(lbl_8053AAF8, 2, 0);
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x5b, 0, 0, 0, 0, 1, 2.0f);
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x59, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5a, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5b, 0, 0, 0, 0, 1, 2.0f);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x5c, 0, 0, 0, 0, 1, 1.0f);
         if (*(u32*)(p + 0x230) & 0x2000) {
-            fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x262, 0, 0, 0, 0, 1, 1.0f);
             s32 n;
             s32 i;
             s32 j;
@@ -284,7 +284,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
                 drop++;
             }
         } else {
-            fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, 0x261, 0, 0, 0, 0, 1, 1.0f);
         }
         {
             s32 id = *(s32*)(p + 0x2b4);

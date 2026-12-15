@@ -132,7 +132,7 @@ extern "C" void state2__11Unk8035E8CCFv(void* this_) {
     }
 }
 
-extern "C" void fn_8013CC50(void* this_, f32* pos, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
+extern "C" void SpawnParticleEffect(void* this_, f32* pos, u16 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern const f32 lbl_805429C0;
 extern const f32 lbl_805429C4;
 extern const f32 lbl_805429C8;
@@ -143,7 +143,7 @@ static const u16 lbl_80472820[] = {
 static inline void spawnEffects(char* p, const JGeometry::TVec3<f32>& pos) {
     for (int i = 0; i < 0x11; i++) {
         s32 id = lbl_80472820[i];
-        fn_8013CC50(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
+        SpawnParticleEffect(*(void**)(p + 4), (f32*)&pos, id, 1, 1, 0, 0, 1, lbl_805429C8);
     }
 }
 extern "C" void state1__11Unk8035E8CCFv(void* this_) {

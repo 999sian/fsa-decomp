@@ -4,7 +4,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, u32 id, u32 c);
 extern "C" u32 fn_8022461C(void* p);
 extern "C" u8 fn_802265DC(void* a, void* b, u32 c);
@@ -37,8 +37,8 @@ extern void* lbl_804A4188[];
 
 extern "C" void fn_801BEDBC(u8* this_) {
     if (this_[0x11c] != 0 && !(*(u32*)(this_ + 0x230) & 0x2000)) {
-        fn_8013CC50(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
-        fn_8013CC50(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
         fn_801F0E34(this_, 0x30061, 0);
         *(u32*)(this_ + 0x230) |= 0x2000;
     }
@@ -125,8 +125,8 @@ extern "C" void fn_801BEF40(u8* this_) {
         (p2.set(pos->x + box[0], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p2.x)) ||
         (p3.set(pos->x + box[2], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p3.x))) {
         lnbmHitTiles(this_);
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
         fn_801F0E34(this_, 0x30061, 0);
         *(u32*)(this_ + 0x230) |= 0x2000;
         return;
@@ -197,7 +197,7 @@ extern const f32 lbl_8053ED08;
 extern const f32 lbl_8053ED0C;
 
 extern "C" void fn_801BF380(u8* this_) {
-    *(void**)(this_ + 0x2a8) = fn_8013CC50(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1b, 0, *(u16*)(this_ + 0x94), 0, 0, 1, lbl_8053ED00);
+    *(void**)(this_ + 0x2a8) = SpawnParticleEffect(*(u32*)(this_ + 0x4), this_ + 0xc, 0x1b, 0, *(u16*)(this_ + 0x94), 0, 0, 1, lbl_8053ED00);
     if (*(void**)(this_ + 0x2a8) != 0) {
         u32 n = 1;
         if (*(s32*)(this_ + 0x24c) < 2) {

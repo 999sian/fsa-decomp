@@ -17,7 +17,7 @@ static inline void stopEmitter(JPABaseEmitter* e) {
     }
 }
 
-extern "C" JPABaseEmitter* fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
+extern "C" JPABaseEmitter* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void fn_8013CAA4(JPABaseEmitter* e, f32 angle);
 
 struct Bari {
@@ -67,7 +67,7 @@ struct BVec {
 };
 
 static inline JPABaseEmitter* createRow(Bari* p, s32 i) {
-    return fn_8013CC50(p->mRoomId, &BVec(p->mPos.x, 16.0f * (i - 1) + p->mPos.y, 0.0f), 0x125, 0, 0, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(p->mRoomId, &BVec(p->mPos.x, 16.0f * (i - 1) + p->mPos.y, 0.0f), 0x125, 0, 0, 0, 0, 1, 1.0f);
 }
 
 static inline JPABaseEmitter* createA(Bari* p, s32 id) {
@@ -80,7 +80,7 @@ static inline JPABaseEmitter* createA(Bari* p, s32 id) {
         pos = &BVec(p->mPos.x - 32.0f, p->mPos.y, p->mPos.z);
         break;
     }
-    return fn_8013CC50(p->mRoomId, pos, id, 0, 0, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(p->mRoomId, pos, id, 0, 0, 0, 0, 1, 1.0f);
 }
 
 static inline JPABaseEmitter* createB(Bari* p, s32 id) {
@@ -93,7 +93,7 @@ static inline JPABaseEmitter* createB(Bari* p, s32 id) {
         pos = &BVec(32.0f + p->mPos.x, p->mPos.y, p->mPos.z);
         break;
     }
-    return fn_8013CC50(p->mRoomId, pos, id, 0, 0, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(p->mRoomId, pos, id, 0, 0, 0, 0, 1, 1.0f);
 }
 
 struct BariVt {
@@ -144,10 +144,10 @@ extern "C" void fn_8011EEEC(Bari* p) {
 extern "C" void fn_8011F314(Bari* p) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        p->mEmitters[i] = fn_8013CC50(p->mRoomId, &p->mPos, 200, 0, 0, 0, 0, 1, 1.0f);
+        p->mEmitters[i] = SpawnParticleEffect(p->mRoomId, &p->mPos, 200, 0, 0, 0, 0, 1, 1.0f);
     }
-    p->mPostEmitterA = fn_8013CC50(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
-    p->mPostEmitterB = fn_8013CC50(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
+    p->mPostEmitterA = SpawnParticleEffect(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
+    p->mPostEmitterB = SpawnParticleEffect(p->mRoomId, &p->mPos, 201, 0, 0, 0, 0, 1, 1.0f);
     JGeometry::TVec3<f32> a(p->mPos);
     JGeometry::TVec3<f32> b(p->mPos);
     switch (p->mOrientation) {

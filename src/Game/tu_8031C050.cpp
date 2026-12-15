@@ -134,7 +134,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" void* GetActorPool();
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" void fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void fn_801F0E34(Actor*, s32, s32);
@@ -567,11 +567,11 @@ extern "C" void fn_8031C598(Actor* p) {
                     }
                     if (done == true) {
                         *(f32*)(self + 0x238) = lbl_805419B8;
-                        fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect1, -1, 1, 0, 0, 1);
-                        fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect2, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect1, -1, 1, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, effect2, 0, 0, 0, 0, 1);
                     }
                 } else if (*(s32*)(self + 0x230) == 6) {
-                    fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_805419BC, 0x3d0, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_805419BC, 0x3d0, 0, 0, 0, 0, 1);
                     fn_801F0E34(p, 0x30022, 0);
                 }
             }
@@ -615,7 +615,7 @@ extern "C" void fn_8031C598(Actor* p) {
     }
 
     if ((*(JGeometry::TVec3<f32>*)(self + 0x3c)).squared() > lbl_805419C0) {
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, lbl_80541A0C, 0x345, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, lbl_80541A0C, 0x345, 0, 0, 0, 0, 1);
     }
     if (*(s32*)(self + 0x230) != 8 && *(s32*)(self + 0x230) != 9 && *(s32*)(self + 4) < 8) {
         actorSetLightPos(*(void**)(lbl_8053AB10 + 0x24),

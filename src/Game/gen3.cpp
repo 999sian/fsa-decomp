@@ -53,7 +53,7 @@ extern char* lbl_8053AAF8;
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F78F4(void* reg, u32 fourCC, s32 prev);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
-extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80458FF0(void* obj, u32 id, s32 a, s32 b);
 extern "C" void fn_801F35AC(void* this_);
 
@@ -90,7 +90,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
             if (i >= 8) {
                 Actor_CreateByID(GetActorPool(), 'KMRI', i, p->mPos, 3, -1, -1);
             } else {
-                fn_8013CC50(lbl_805413F0, i, p->mPos, 0x35c, 1, 1, 0, 0, 1);
+                SpawnParticleEffect(lbl_805413F0, i, p->mPos, 0x35c, 1, 1, 0, 0, 1);
             }
         }
         p->mState = 2;

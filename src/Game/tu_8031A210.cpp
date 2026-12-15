@@ -82,7 +82,7 @@ extern "C" void fn_8031A270(Actor* p) {
 
 #include "JSystem/JGeometry/Box.h"
 extern "C" void* GetActorPool();
-extern "C" void fn_8013CC50(s32=0,void* =0,f32=1,s32=0,s32=0,s32=0,s32=0,s32=0,s32=1);
+extern "C" void SpawnParticleEffect(s32=0,void* =0,f32=1,s32=0,s32=0,s32=0,s32=0,s32=0,s32=1);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void fn_801F0E34(void*,s32,s32);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
@@ -151,7 +151,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         if((u8)((Actor*)self)->v11()==1) {
             s32 room=(*(s32*)(self+0x4));
             if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,self+0xc,3,-1,-1);
-            else fn_8013CC50(room,self+0xc,1.0f,0x503,1,0,0,0,1);
+            else SpawnParticleEffect(room,self+0xc,1.0f,0x503,1,0,0,0,1);
             fn_801F0D20((Actor*)self,0x42);
             (*(u8*)(self+0x281))=0;
         }
@@ -314,9 +314,9 @@ extern "C" void fn_8031A6A4(u8* self) {
         break;
     case 1:
         fn_801F0E34((Actor*)self,0x5006d,0);
-        fn_8013CC50((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0))[(*(s32*)(self+0x270))],0,0,0,0,1);
-        fn_8013CC50((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x10))[(*(s32*)(self+0x270))],0,0,0,0,1);
-        fn_8013CC50((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x20))[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0))[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x10))[(*(s32*)(self+0x270))],0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,1.0f,((u16*)(tables+0x20))[(*(s32*)(self+0x270))],0,0,0,0,1);
         (*(s32*)(self+0x258))=10; (*(s32*)(self+0x230))=2;
     case 2:
         if((*(s32*)(self+0x258))<=0) (*(s32*)(self+0x230))=(*(s32*)(self+0x234));
@@ -373,7 +373,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         if((*(s32*)(self+0x270))==7) effect=0x347;
         else if((*(s32*)(self+0x270))==5 || (*(s32*)(self+0x270))==6) effect=0x346;
         else effect=0x345;
-        fn_8013CC50((*(s32*)(self+0x4)),self+0xc,lbl_80541984,effect,0,0,0,0,1);
+        SpawnParticleEffect((*(s32*)(self+0x4)),self+0xc,lbl_80541984,effect,0,0,0,0,1);
     }
     ++(*(s32*)(self+0x24c));
     if((*(s32*)(self+0x230))==6) {

@@ -37,7 +37,7 @@ extern f32 lbl_80540B60;
 extern f32 lbl_80540B64;
 extern f32 lbl_80540B68;
 extern "C" u32 __cvt_fp2unsigned(f64);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern s32 lbl_8046D388[];
 void JPAGetXYZRotateMtx(s16 x, s16 y, s16 z, float (*m)[4]);
 
@@ -372,7 +372,7 @@ extern "C" void fn_802BAE78(char* p) {
             }
             if (*(s32*)(p + 0x264) == 0) {
                 if (*(s32*)(p + 4) < 8) {
-                    fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, lbl_80540B68);
+                    SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, lbl_80540B68);
                 }
                 if (*(s32*)(p + 4) < 8) {
                     *(u8*)(p + 0x11c) = 0;
@@ -398,7 +398,7 @@ extern "C" void fn_802BAE78(char* p) {
         if (*(s32*)(p + 0x264) == 5 && *(u8*)(p + 0x291) == 0) {
             r30 = *(s32*)(p + 4);
             if (r30 < 8) {
-                fn_8013CC50(r30, p + 0xc, 0x19d, 0, 0, 0, 0, 1, lbl_80540B68);
+                SpawnParticleEffect(r30, p + 0xc, 0x19d, 0, 0, 0, 0, 1, lbl_80540B68);
             } else {
                 Actor_CreateByID(GetActorPool(), 'KMRI', r30, p + 0xc, 6, -1, -1);
             }
@@ -556,11 +556,11 @@ extern "C" void fn_802BB468(char* p) {
                         pos.y -= lbl_80540B50;
                         break;
                     }
-                    *(void**)(p + 0x230) = fn_8013CC50(*(s32*)(p + 4), &pos, 0x19b, 0, 0, 0, 0, 1, lbl_80540B68);
+                    *(void**)(p + 0x230) = SpawnParticleEffect(*(s32*)(p + 4), &pos, 0x19b, 0, 0, 0, 0, 1, lbl_80540B68);
                     if (*(void**)(p + 0x230) != NULL) {
                         JPAGetXYZRotateMtx(0, lbl_8046D388[*(s32*)(p + 0x98)], 0, (float (*)[4])((char*)*(void**)(p + 0x230) + 0x68));
                     }
-                    *(void**)(p + 0x234) = fn_8013CC50(*(s32*)(p + 4), &pos, 0x19c, 0, 0, 0, 0, 1, lbl_80540B68);
+                    *(void**)(p + 0x234) = SpawnParticleEffect(*(s32*)(p + 4), &pos, 0x19c, 0, 0, 0, 0, 1, lbl_80540B68);
                     if (*(void**)(p + 0x234) != NULL) {
                         JPAGetXYZRotateMtx(0, lbl_8046D388[*(s32*)(p + 0x98)], 0, (float (*)[4])((char*)*(void**)(p + 0x234) + 0x68));
                     }
@@ -717,7 +717,7 @@ extern "C" void fn_802BB468(char* p) {
             }
             t = *(s32*)(p + 0x264);
             if ((t == 3 || t == 4) && r30 >= 0) {
-                fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
+                SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
                 fn_80230FD0(r30, 0x20050);
                 *(s32*)(p + 0x25c) = 5;
                 *(s32*)(p + 0x238) = 5;
@@ -726,7 +726,7 @@ extern "C" void fn_802BB468(char* p) {
             }
             if (fn_801F2618(p, 0, 0)) {
                 if (*(s32*)(p + 0x264) == 3 || *(s32*)(p + 0x264) == 4) {
-                    fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
+                    SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x19d, 0, 0, 0, 0, 1, *(f32*)(p + 0x28c));
                     fn_801F0E34(p, 0x3002e, 0);
                     ((Actor*)p)->v07();
                 } else {
@@ -1028,11 +1028,11 @@ extern "C" void fn_802BBE80(char* p) {
                     }
                 }
                 if (*(s32*)(p + 0x264) != 5) {
-                    *(void**)(p + 0x230) = fn_8013CC50(*(s32*)(p + 4), &pos, 0x19b, 0, 0, 0, 0, 1, scale);
+                    *(void**)(p + 0x230) = SpawnParticleEffect(*(s32*)(p + 4), &pos, 0x19b, 0, 0, 0, 0, 1, scale);
                     if (*(void**)(p + 0x230) != NULL) {
                         JPAGetXYZRotateMtx(0, lbl_8046D388[*(s32*)(p + 0x98)], 0, (float (*)[4])((char*)*(void**)(p + 0x230) + 0x68));
                     }
-                    *(void**)(p + 0x234) = fn_8013CC50(*(s32*)(p + 4), &pos, 0x19c, 0, 0, 0, 0, 1, scale);
+                    *(void**)(p + 0x234) = SpawnParticleEffect(*(s32*)(p + 4), &pos, 0x19c, 0, 0, 0, 0, 1, scale);
                     if (*(void**)(p + 0x234) != NULL) {
                         JPAGetXYZRotateMtx(0, lbl_8046D388[*(s32*)(p + 0x98)], 0, (float (*)[4])((char*)*(void**)(p + 0x234) + 0x68));
                     }

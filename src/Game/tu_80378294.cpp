@@ -39,7 +39,7 @@ extern const f32 lbl_80543004;
 extern "C" void fn_80239914(void* box, int room, int handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* pos, int handle);
-extern "C" int fn_8013CC50(int room, void* pos, f32 scale, int a, int b, int c, int d, int e, int f);
+extern "C" int SpawnParticleEffect(int room, void* pos, f32 scale, int a, int b, int c, int d, int e, int f);
 extern "C" void fn_801F0E34(void* this_, int id, int arg);
 extern "C" void* fn_801902C0(void);
 
@@ -293,7 +293,7 @@ extern "C" void fn_80378A24(void* param_1) {
             *(f32*)(p + 0x6c) = lbl_80542FDC;
             if ((unsigned char)fn_80378880(p) == 1) {
                 if (*(void**)(p + 0x230) == 0) {
-                    *(int*)(p + 0x230) = fn_8013CC50(*(int*)(p + 0x4), p + 0xc, lbl_80542FD8, 0x456, 0, 1, 0, 0, 1);
+                    *(int*)(p + 0x230) = SpawnParticleEffect(*(int*)(p + 0x4), p + 0xc, lbl_80542FD8, 0x456, 0, 1, 0, 0, 1);
                 }
                 *(f32*)(p + 0x238) -= lbl_80542FEC;
                 if (*(f32*)(p + 0x238) < lbl_80542FF0) {

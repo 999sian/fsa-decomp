@@ -14,7 +14,7 @@ extern void* lbl_8049CC34[];
 
 extern "C" void* __ct__5ActorFv(void* this_);
 extern "C" void fn_801D267C(void*);
-extern "C" void fn_8013CC50(s32 id, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
+extern "C" void SpawnParticleEffect(s32 id, JGeometry::TVec3f* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_801D2608(void*, void*, s32);
@@ -108,7 +108,7 @@ extern "C" int fn_80107360(CNON* this_) {
     JGeometry::TVec3f pos = this_->mPos;
     pos.y -= lbl_8053C308;
     if (this_->m04 == 0) {
-        fn_8013CC50(this_->m04, &pos, 0x5a, 0, 1, 0, 0, 1, lbl_8053C2D4);
+        SpawnParticleEffect(this_->m04, &pos, 0x5a, 0, 1, 0, 0, 1, lbl_8053C2D4);
     }
     fn_80230FD0(this_->m26C, 0x20036);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
@@ -357,7 +357,7 @@ extern "C" void fn_80107660(CNON* this_) {
             return;
         }
         if (!this_->m269) {
-            fn_8013CC50(this_->m04, &this_->mPos, 0x503, 0, 0, 0, 0, 1, lbl_8053C2F4);
+            SpawnParticleEffect(this_->m04, &this_->mPos, 0x503, 0, 0, 0, 0, 1, lbl_8053C2F4);
             fn_801F0E34(this_, 0x30003, 0);
             fn_801F0D20(this_, 0x42);
         }

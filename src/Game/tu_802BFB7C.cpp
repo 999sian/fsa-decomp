@@ -360,7 +360,7 @@ extern "C" BOOL fn_8023061C(s32 a, s32 b);
 extern "C" BOOL fn_80230534(s32 a);
 extern "C" void fn_801F35AC(char* p);
 extern "C" void fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
-extern "C" void fn_8013CC50(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(char* p, s32 id, s32 zero);
 extern "C" BOOL fn_802DE9A0(void);
 extern "C" BOOL fn_802DEB58(void);
@@ -484,16 +484,16 @@ extern "C" void fn_802C07DC(char* p) {
             if ((u16)type == 3 || (u16)type == 14 || (u16)type == 13) {
                 if ((u16)type == 14) {
                     if ((u8)fn_802DE9A0()) {
-                        fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x2a9, -1, 1, 0, 0, 1);
-                        fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x2aa, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x2a9, -1, 1, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x2aa, 0, 0, 0, 0, 1);
                         fn_801F0E34(p, 0x5005f, 0);
                     } else if ((u8)fn_802DEB58()) {
-                        fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x45e, -1, 1, 0, 0, 1);
-                        fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x45f, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x45e, -1, 1, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x45f, 0, 0, 0, 0, 1);
                         fn_801F0E34(p, 0x5003f, 0);
                     }
                 } else if ((u16)type == 13) {
-                    fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x3d0, 0, 1, 0, 0, 1);
+                    SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, lbl_80540C38, 0x3d0, 0, 1, 0, 0, 1);
                     fn_801F0E34(p, 0x30022, 0);
                 }
                 *(u8*)(p + 0x11c) = 0;

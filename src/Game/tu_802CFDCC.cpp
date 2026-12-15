@@ -126,7 +126,7 @@ extern "C" void fn_801F71A4(void* a, f32 b, f32 c, f32 d);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
-extern "C" s32 fn_8013CC50(u32 id, void* p, u32 f, u32 a, u32 b, u32 c, u32 d, u32 e, f32 g);
+extern "C" s32 SpawnParticleEffect(u32 id, void* p, u32 f, u32 a, u32 b, u32 c, u32 d, u32 e, f32 g);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" const f32 lbl_80540E88;
 extern "C" const f32 lbl_80540E8C;
@@ -272,9 +272,9 @@ extern "C" void fn_802D010C(Actor* p) {
                 }
                 s32 type = self->field_234[self->field_254];
                 if (!(type == 10 || (u32)(type - 11) <= 4 || type == 17 || type == 19 || type == 16) || bomb >= 0) {
-                    fn_8013CC50(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
-                    fn_8013CC50(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
-                    fn_8013CC50(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
                 }
             }
         } else if (self->field_230 == 1) {

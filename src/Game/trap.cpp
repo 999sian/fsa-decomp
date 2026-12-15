@@ -106,7 +106,7 @@ extern "C" void fn_80164640(char* this_) {
 
 extern "C" s32 fn_801F285C(char* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_80237948(s32 r, f32* p);
-extern "C" void fn_8013CC50(void* snd, void* pos, f32 vol, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void SpawnParticleEffect(void* snd, void* pos, f32 vol, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801F0E34(char* this_, s32 anim, s32 flag);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
@@ -166,8 +166,8 @@ extern "C" void fn_80164834(char* this_) {
         box.addPos(pos.x, pos.y);
         trapGetCenter(&box, &point, lbl_8053D77C);
         if (fn_80237948(hit, &point.x)) {
-            fn_8013CC50((void*)p->field_04, &p->field_0C, 1.0f, 0x117, 0, 1, 0, 0, 1);
-            fn_8013CC50((void*)p->field_04, &p->field_0C, 1.0f, 0x118, 0, 1, 0, 0, 1);
+            SpawnParticleEffect((void*)p->field_04, &p->field_0C, 1.0f, 0x117, 0, 1, 0, 0, 1);
+            SpawnParticleEffect((void*)p->field_04, &p->field_0C, 1.0f, 0x118, 0, 1, 0, 0, 1);
             fn_801F0E34(this_, 0x400d1, 0);
         }
         p->field_3C.x = vel.x;
@@ -194,7 +194,7 @@ extern "C" void fn_80164834(char* this_) {
         pos.x += lbl_80466288[p->field_98].x;
         pos.y += lbl_80466288[p->field_98].y;
         if (p->timers[2] == 0) {
-            fn_8013CC50((void*)p->field_04, &pos, 1.0f, 0x4a1, 0, 1, 0, 0, 1);
+            SpawnParticleEffect((void*)p->field_04, &pos, 1.0f, 0x4a1, 0, 1, 0, 0, 1);
             fn_801F0E34(this_, 0x30014, 0);
             p->timers[2] = 4;
         }
@@ -250,7 +250,7 @@ extern "C" void fn_80164834(char* this_) {
             pos.x += lbl_80466288[p->field_98].x;
             pos.y += lbl_80466288[p->field_98].y;
             if (p->timers[2] == 0) {
-                fn_8013CC50((void*)p->field_04, &pos, 1.0f, 0x4a1, 0, 1, 0, 0, 1);
+                SpawnParticleEffect((void*)p->field_04, &pos, 1.0f, 0x4a1, 0, 1, 0, 0, 1);
                 fn_801F0E34(this_, 0x30014, 0);
                 p->timers[2] = 4;
             }

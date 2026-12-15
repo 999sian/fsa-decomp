@@ -199,7 +199,7 @@ static inline bool bpohInView(void* cam, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
@@ -539,7 +539,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             v.z = this_->mPos.z;
             v.x += lbl_8053D6FC - lbl_8053D700 * bpohRand();
             v.y += lbl_8053D6FC - lbl_8053D700 * bpohRand();
-            fn_8013CC50(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
+            SpawnParticleEffect(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
         }
         if (this_->mField188 == 1) {
             Actor_CreateByID(GetActorPool(), 'BPOH', this_->mRoom, &this_->mPos, 2, -1, -1);
@@ -847,7 +847,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
         break;
     case 12:
         if (this_->mEmitter == 0) {
-            this_->mEmitter = (char*)fn_8013CC50(this_->mRoom, &this_->mHome, 0x53, 1, 1, 0, 0, 1, this_->mField288);
+            this_->mEmitter = (char*)SpawnParticleEffect(this_->mRoom, &this_->mHome, 0x53, 1, 1, 0, 0, 1, this_->mField288);
         }
         this_->mState = 13;
     case 13:

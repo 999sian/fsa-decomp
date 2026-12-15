@@ -41,7 +41,7 @@ extern const f32 lbl_805428DC;
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern u32 lbl_804AD48C[];
-extern "C" s32 fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_805428E0;
 extern const f32 lbl_805428E4;
 extern const f32 lbl_805428F0;
@@ -237,17 +237,17 @@ extern "C" void state3__4ENPCFv(u8* p) {
     if (*(f32*)(p + 0x254) < lbl_805428E8) {
         *(f32*)(p + 0x254) = *(f32*)(p + 0x254) + lbl_805428EC;
     } else {
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x405, 0, -1, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x406, 0, -1, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x407, 0, -1, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x408, 0, -1, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x409, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40a, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40b, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40c, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x298) = fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a2, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x29c) = fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a3, 0, 0, 0, 0, 1);
-        *(s32*)(p + 0x2a0) = fn_8013CC50(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x46d, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x405, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x406, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x407, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x408, 0, -1, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x409, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40a, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40b, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x40c, 0, 0, 0, 0, 1);
+        *(s32*)(p + 0x298) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a2, 0, 0, 0, 0, 1);
+        *(s32*)(p + 0x29c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x4a3, 0, 0, 0, 0, 1);
+        *(s32*)(p + 0x2a0) = SpawnParticleEffect(*(u32*)(p + 4), p + 0x248, lbl_805428EC, 0x46d, 0, 0, 0, 0, 1);
         *(s32*)(p + 0x270) = 0x258;
         void* obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x278));
         if (obj != 0) {

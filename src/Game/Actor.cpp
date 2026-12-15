@@ -125,7 +125,7 @@ s32 fn_801F82CC(void* mgr, Actor* a, u8 c, f32 f);
 Actor* ActorPool_GetByHandle(void* mgr, s32 idx);
 void fn_801CB538(u32 id, void* p, u32 a, u32 b);
 u8 fn_801EAC54(void* sub, s32 v);
-s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern const f32 lbl_8053F774;
 void fn_801F0E34(Actor* a, u32 code, u32 z);
 s32 fn_801F285C(Actor* a, f32* b, u32* c, u32 e, s32 d);
@@ -844,7 +844,7 @@ u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
 
     if ((s32)(a->field_DC - a->field_D8) > 5) {
         if ((s32)buf == 5) {
-            fn_8013CC50(a->field_04, &a->field_0C, lbl_8053F774, 0x19D, dd, e, 0, 0, 1);
+            SpawnParticleEffect(a->field_04, &a->field_0C, lbl_8053F774, 0x19D, dd, e, 0, 0, 1);
         } else if ((s32)x > 4 && (s32)buf == 1) {
             fn_801CB5CC(a->field_04, &a->field_0C, dd, e);
         } else {
@@ -901,8 +901,8 @@ u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
                     a->field_104 = 0;
                 }
                 f32 sc = lbl_8046A00C[a->field_C0];
-                a->field_100 = (void*)fn_8013CC50(a->field_04, &a->field_0C, sc, 0xBB, 0, -1, 0, 0, 1);
-                a->field_104 = (void*)fn_8013CC50(a->field_04, &a->field_0C, sc, 0xBC, 0, 1, 0, 0, 1);
+                a->field_100 = (void*)SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0xBB, 0, -1, 0, 0, 1);
+                a->field_104 = (void*)SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0xBC, 0, 1, 0, 0, 1);
             } else {
                 fn_801CB5CC(a->field_04, &a->field_0C, dd, e);
             }
@@ -942,7 +942,7 @@ inline void ActorMotionTrail(Actor* a, const JGeometry::TVec3<f32>& old,
         pos=direction;
         pos.scale(t);
         pos.add(old);
-        u8* e=(u8*)fn_8013CC50(a->field_04,&pos,1.0f,id,0,0,0,0,1);
+        u8* e=(u8*)SpawnParticleEffect(a->field_04,&pos,1.0f,id,0,0,0,0,1);
         if(e) {
             *(s32*)(e+0x24)=1;
             *(f32*)(e+0x28)=2.0f;
@@ -989,7 +989,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 						a->field_3C.z *= -.6f;
 						a->field_3C.x *= .8f;
 						a->field_3C.y *= .8f;
-						fn_8013CC50(a->field_04, &a->field_0C, 1.0f, 0x3cf, 0, 0, 0, 0, 1);
+						SpawnParticleEffect(a->field_04, &a->field_0C, 1.0f, 0x3cf, 0, 0, 0, 0, 1);
 					} else {
 						a->field_3C.x = a->field_3C.y = a->field_3C.z = 0.0f;
 					}
@@ -1057,8 +1057,8 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 			case 1:
 			case 2:
 				if (a->field_10C >= 0 && a->field_10C < 4 && fn_80237060(a->field_10C) >= 2) {
-					fn_8013CC50(a->field_04, &a->field_0C, sc, 0x17a, 1, 1, 0, 0, 1);
-					fn_8013CC50(a->field_04, &a->field_0C, sc, 0x17b, 1, 1, 0, 0, 1);
+					SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0x17a, 1, 1, 0, 0, 1);
+					SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0x17b, 1, 1, 0, 0, 1);
 					fn_801F0E34(a, 0x5006b, 0);
 					goto done;
 				}
@@ -1091,7 +1091,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 
 			}
 			if ((u16)effect != 0xffff) {
-				fn_8013CC50(a->field_04, &a->field_0C, sc, effect, 1, 1, 0, 0, 1);
+				SpawnParticleEffect(a->field_04, &a->field_0C, sc, effect, 1, 1, 0, 0, 1);
 			}
 		}
 	done:
@@ -1113,10 +1113,10 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
                 8.0f*(2.0f*ActorRand37AC((unsigned int*)lbl_8053AAF8,0x19660d,1.0f)-1.0f)+a->field_0C.y,
                 a->field_0C.z);
 			if ((s32)a->field_FC == 5) {
-				fn_8013CC50(a->field_04, &randomPos, 1.0f, 0x19d, 0, 2, 0, 0, 1);
+				SpawnParticleEffect(a->field_04, &randomPos, 1.0f, 0x19d, 0, 2, 0, 0, 1);
 			} else {
-				fn_8013CC50(a->field_04, &randomPos, 1.0f, 0x24a, 0, 2, 0, 0, 1);
-				fn_8013CC50(a->field_04, &randomPos, 1.0f, 0x24b, 0, 2, 0, 0, 1);
+				SpawnParticleEffect(a->field_04, &randomPos, 1.0f, 0x24a, 0, 2, 0, 0, 1);
+				SpawnParticleEffect(a->field_04, &randomPos, 1.0f, 0x24b, 0, 2, 0, 0, 1);
 				fn_801F0E34(a, 0x40002, 0);
 			}
 			a->field_E8--;
@@ -1292,7 +1292,7 @@ extern "C" u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf) {
                 case 0x46495245:
                     if (fn_801EAC54(&a->field_1DC, p->field_198) != 0) {
                         fn_801CB538(a->field_04, &p->field_0C, 0, 0);
-                        fn_8013CC50(a->field_04, &p->field_0C, lbl_8053F774, 0x19D, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(a->field_04, &p->field_0C, lbl_8053F774, 0x19D, 0, 0, 0, 0, 1);
                     }
                     break;
                 }
@@ -1796,8 +1796,8 @@ void Actor::v07() {
     }
 
     s32 idx;
-    s32 handle = fn_8013CC50(field_04, &field_0C, lbl_8046A00C[field_C0], 0x172, 1, 1, 0, 0, 1);
-    fn_8013CC50(field_04, &field_0C, lbl_8046A00C[field_C0], 0x173, 1, 1, 0, 0, 1);
+    s32 handle = SpawnParticleEffect(field_04, &field_0C, lbl_8046A00C[field_C0], 0x172, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(field_04, &field_0C, lbl_8046A00C[field_C0], 0x173, 1, 1, 0, 0, 1);
     idx = field_10C;
     if (idx >= 0 && idx < 4) {
         fn_8013C830(GetParticleSystem(), idx, handle);
@@ -1832,10 +1832,10 @@ extern "C" void v08__5ActorFv(Actor* a, void* p, f32 dx, f32 dy) {
     JGeometry::TVec3<f32> v(*(JGeometry::TVec3<f32>*)&a->field_0C);
     v.x += dx;
     v.y += dy;
-    fn_8013CC50(a->field_04, &v, lbl_8053F774, 0x6d, (u32)p, 0, 0, 0, 1);
-    fn_8013CC50(a->field_04, &v, lbl_8053F774, 0x6a, (u32)p, 0, 0, 0, 1);
-    fn_8013CC50(a->field_04, &v, lbl_8053F774, 0x6b, (u32)p, 0, 0, 0, 1);
-    fn_8013CC50(a->field_04, &v, lbl_8053F774, 0x6c, (u32)p, 0, 0, 0, 1);
+    SpawnParticleEffect(a->field_04, &v, lbl_8053F774, 0x6d, (u32)p, 0, 0, 0, 1);
+    SpawnParticleEffect(a->field_04, &v, lbl_8053F774, 0x6a, (u32)p, 0, 0, 0, 1);
+    SpawnParticleEffect(a->field_04, &v, lbl_8053F774, 0x6b, (u32)p, 0, 0, 0, 1);
+    SpawnParticleEffect(a->field_04, &v, lbl_8053F774, 0x6c, (u32)p, 0, 0, 0, 1);
     fn_80134DE4(lbl_8053AAF8, 0x12c, 0);
 }
 
@@ -3089,8 +3089,8 @@ extern "C" u32 v09__5ActorFv(Actor* a, f32 dx, f32 dy, f32 spread) {
         f32 half = 0.5f * spread;
         pos.x = pos.x + (dx + (spread * v09Rand01() - half));
         pos.y = pos.y + (dy + (spread * v09Rand01() - half));
-        fn_8013CC50(a->field_04, &pos, 1.0f, 0x68, 2, 0, 0, 0, 1);
-        fn_8013CC50(a->field_04, &pos, 1.0f, 0x69, 2, 0, 0, 0, 1);
+        SpawnParticleEffect(a->field_04, &pos, 1.0f, 0x68, 2, 0, 0, 0, 1);
+        SpawnParticleEffect(a->field_04, &pos, 1.0f, 0x69, 2, 0, 0, 0, 1);
     }
     if ((a->field_188 & 0x1F) == 0) {
         fn_801F0E34(a, 0x30001, 0);
@@ -3099,9 +3099,9 @@ extern "C" u32 v09__5ActorFv(Actor* a, f32 dx, f32 dy, f32 spread) {
         if ((s32)a->field_04 < 8) {
             fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), (f32*)&a->field_0C, 1.0f, 1.0f, 2, 0);
         }
-        fn_8013CC50(a->field_04, (f32*)&a->field_0C, 0.3f, 0x59, 0, 0, 0, 0, 1);
-        fn_8013CC50(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5A, 1, 0, 0, 0, 1);
-        fn_8013CC50(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5B, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.3f, 0x59, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5A, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5B, 1, 0, 0, 0, 1);
         fn_801F0E34(a, 0x30001, 0);
         GetActorPool();
         fn_801F6884();

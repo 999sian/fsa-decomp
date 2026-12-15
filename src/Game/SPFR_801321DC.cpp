@@ -29,7 +29,7 @@ extern "C" void fn_80239914(void* box, u32 a, u32 b);
 extern "C" void fn_801D1C18(void* p);
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" void fn_8013CB44(void* a, void* b, s32 c, s32 d, s32 e);
-extern "C" s32 fn_8013CC50(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
+extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern u8* lbl_8053AAF8;
 extern void* lbl_8053AD70;
@@ -340,21 +340,21 @@ extern "C" void fn_80132454(char* p, s32 state) {
     case 26:
         break;
     case 1:
-        fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
-        fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
+        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
+        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
         fn_801F0E34(p, 0x400d9, 0);
         break;
     case 2:
         *(s32*)(p + 0x23c) = -1;
         break;
     case 4:
-        fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
-        fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
+        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
+        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
         fn_801F0E34(p, 0x400d9, 0);
         break;
     case 5: {
         tmp5 = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        *(s32*)(p + 0x288) = fn_8013CC50(*(void**)(p + 4), &tmp5, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+        *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 4), &tmp5, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
         *(u8*)(p + 0x11d) = 1;
         fn_801F0E34(p, 0x40090, 0);
         break;
@@ -483,8 +483,8 @@ extern "C" void fn_80132454(char* p, s32 state) {
             *(u32*)(obj + 0xf4) = *(u32*)(obj + 0xf4) | 1;
             *(s32*)(obj + 0x24) = 1;
         }
-        fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
+        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x31, 0, 0, 0, 0, 1, lbl_8053CD00);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 0x32, 0, 0, 0, 0, 1, lbl_8053CD00);
             fn_801F0E34(p, 0x400d9, 0);
         *(u8*)(p + 0x11d) = 0;
         fn_801F0E34(p, 0x40090, 0);
@@ -640,7 +640,7 @@ extern "C" void fn_80132F60(char* p) {
         *(s32*)(p + 0x244) += 1;
         if (*(s32*)(p + 0x244) >= 0x28) {
             v = *(JGeometry::TVec3f*)(p + 0xc);
-            *(s32*)(p + 0x288) = fn_8013CC50(*(void**)(p + 4), &v, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+            *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 4), &v, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
             *(u8*)(p + 0x11d) = 1;
             fn_801F0E34(p, 0x40090, 0);
             fn_80132454(p, 2);
@@ -754,7 +754,7 @@ extern "C" void fn_8010DF98(void);
 extern "C" void fn_801D2608(void* a, void* b, s32 c);
 extern "C" void fn_801D22DC(void* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(void* a, f32 b);
-extern "C" s32 fn_8013CC50(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
+extern "C" s32 SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 i);
 extern "C" void fn_80132454(char* a, s32 b);
 extern char lbl_8049EB80[];
 extern const f32 lbl_8053CD28;
@@ -787,7 +787,7 @@ extern "C" void fn_801334CC(char* p) {
         if ((u8)((Actor*)p)->v11()) {
             *(u8*)(p + 0x11d) = 1;
             pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            *(s32*)(p + 0x288) = fn_8013CC50(*(void**)(p + 0x4), &pos, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+            *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 0x4), &pos, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
             fn_80132454(p, 2);
         }
     }

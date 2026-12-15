@@ -113,7 +113,7 @@ struct Blz2Globals {
     void* m2c;
 };
 extern Blz2Globals* lbl_8053AB10;
-extern "C" void* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80158B5C(void* mgr, s32 room, void* pos, Blz2Color color, f32 size);
 
 extern "C" void fn_802E4E6C(u8* self) {
@@ -121,9 +121,9 @@ extern "C" void fn_802E4E6C(u8* self) {
     if (*(s32*)(self + 0x2f0) >= 1) {
         for (s32 j = 0; j < *(s32*)(self + 0x2f4); j++) {
             for (s32 k = 0; k < *(s32*)(self + 0x2f8); k++) {
-                fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                 s32 tex = *(s32*)(self + 4);
                 Blz2Color c(0, 0, 0, 0x80);
                 fn_80158B5C(lbl_8053AB10->m2c, tex, &pos, c, 32.0f);
@@ -196,9 +196,9 @@ extern "C" void fn_802E4FD8(u8* self) {
             for (j = 0; j < *(s32*)(self + 0x2f4); j++) {
                 q = p;
                 for (i = 0; i < *(s32*)(self + 0x2f8); ) {
-                    *(void**)(q + 0x230) = fn_8013CC50(*(s32*)(self + 4), &grid, 1.0f, 0x34c, 0, 0, 0, 0, 1);
-                    *(void**)(q + 0x270) = fn_8013CC50(*(s32*)(self + 4), &grid, 1.0f, 0x34d, 0, 0, 0, 0, 1);
-                    *(void**)(q + 0x2b0) = fn_8013CC50(*(s32*)(self + 4), &grid, 1.0f, 0x54d, 1, 0, 0, 0, 1);
+                    *(void**)(q + 0x230) = SpawnParticleEffect(*(s32*)(self + 4), &grid, 1.0f, 0x34c, 0, 0, 0, 0, 1);
+                    *(void**)(q + 0x270) = SpawnParticleEffect(*(s32*)(self + 4), &grid, 1.0f, 0x34d, 0, 0, 0, 0, 1);
+                    *(void**)(q + 0x2b0) = SpawnParticleEffect(*(s32*)(self + 4), &grid, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                     q += 4;
                     p += 4;
                     i++;
@@ -236,7 +236,7 @@ extern "C" void fn_802E4FD8(u8* self) {
             for (j = 0; j < *(s32*)(self + 0x2f4); j++) {
                 p = q;
                 for (i = 0; i < *(s32*)(self + 0x2f8); ) {
-                    *(void**)(p + 0x230) = fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x4f2, 1, 0, 0, 0, 1);
+                    *(void**)(p + 0x230) = SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x4f2, 1, 0, 0, 0, 1);
                     p += 4;
                     q += 4;
                     i++;
@@ -388,9 +388,9 @@ extern "C" void fn_802E57E0(u8* self) {
         n = 0;
         for (i = 0; (s32)i < *(s32*)(self + 0x2f4); i++) {
             for (j = 0; j < *(s32*)(self + 0x2f8); j++) {
-                fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
-                ((Blz2Obj*)self)->mC[n] = (Blz2Child*)fn_8013CC50(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34c, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x34d, 0, 0, 0, 0, 1);
+                ((Blz2Obj*)self)->mC[n] = (Blz2Child*)SpawnParticleEffect(*(s32*)(self + 4), &pos, 1.0f, 0x54d, 1, 0, 0, 0, 1);
                 pos.y += 16.0f;
                 n++;
             }

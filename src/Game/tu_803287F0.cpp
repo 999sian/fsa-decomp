@@ -44,7 +44,7 @@ struct ActorV {
 };
 
 extern "C" void fn_801F06F0(void* actor, const char* file, s32 idx, s32 a, s32 b, f32 sx, f32 sy);
-extern "C" void fn_8013CC50(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_80239914(Box* box, u32 room, u32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
@@ -63,7 +63,7 @@ extern "C" void fn_80328850(u8* this_) {
 // differs (retail adds a.y0 first); control flow and calls match.
 extern "C" void fn_803288A0(u8* this_) {
     if ((*(u32*)(this_ + 0x90) & 1) == 1 && ((ActorV*)this_)->s11() == 1) {
-        fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x503, 1, 0, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x503, 1, 0, 0, 0, 1, 1.0f);
         this_[0x11c] = 0;
         return;
     }

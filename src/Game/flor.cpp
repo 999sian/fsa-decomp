@@ -97,7 +97,7 @@ extern "C" u8 fn_8022DD74(s32 player);
 extern "C" u8 fn_8022DCD8(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern const f32 lbl_8053FA58;
 #define FLT_EPSILON_FLOR (*(f32*)__float_epsilon)
 extern const f32 lbl_8053FA68;
@@ -380,8 +380,8 @@ extern "C" void fn_8020E438(char* this_) {
                 *(u32*)(this_ + 0x230) |= 0x4000;
                 *(s32*)(this_ + 0x2c0) = *(s32*)(this_ + 0x2b8);
             }
-            fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, 0x1b0, 0, 0, 0, 0, 1, lbl_8053FA28);
-            fn_8013CC50(*(s32*)(this_ + 0x4), this_ + 0xc, 0x548, 0, -1, 0, 0, 1, lbl_8053FA28);
+            SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 0x1b0, 0, 0, 0, 0, 1, lbl_8053FA28);
+            SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 0x548, 0, -1, 0, 0, 1, lbl_8053FA28);
             fn_8020ED5C(this_, 0xa);
         }
         break;
@@ -448,7 +448,7 @@ extern const f32 lbl_8053FA60;
 extern const f32 lbl_8053FA64;
 extern const f32 lbl_8053FA70;
 extern const f32 lbl_8053FA84;
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 fn_8022DCD8(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
@@ -556,7 +556,7 @@ extern "C" void fn_8020ED5C(char* this_, s32 st) {
         *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
         *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
         *(f32*)(this_ + 0x258) = lbl_8053FA28;
-        *(void**)(this_ + 0x2b0) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 0x1af, 0, 0, 0, 0, 1, lbl_8053FA28);
+        *(void**)(this_ + 0x2b0) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1af, 0, 0, 0, 0, 1, lbl_8053FA28);
         if (*(void**)(this_ + 0x2b0) != 0) {
             char* obj = *(char**)(this_ + 0x2b0);
             u8 c = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);

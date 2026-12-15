@@ -143,7 +143,7 @@ extern const f32 lbl_8053D33C;
 extern const f32 lbl_8053D348;
 extern const f32 lbl_8053D34C;
 extern const f32 lbl_8053D354;
-extern "C" void fn_8013CC50(u32 room, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
+extern "C" void SpawnParticleEffect(u32 room, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 #include "JSystem/JGeometry/Vec.h"
 
 extern "C" void fn_80154C30(void* this_) {
@@ -239,7 +239,7 @@ extern "C" void fn_80154C30(void* this_) {
             JGeometry::TVec3<f32> v;
             v.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
             v.y += lbl_8053D354;
-            fn_8013CC50(*(u32*)(p + 4), &v, 0x3cf, 0, 0, 0, 0, 1, lbl_8053D334);
+            SpawnParticleEffect(*(u32*)(p + 4), &v, 0x3cf, 0, 0, 0, 0, 1, lbl_8053D334);
             *(s32*)(p + 0x234) = 16;
             *(s32*)(p + 0x250) = 1;
             *(f32*)(p + 0x258) = lbl_8053D330;

@@ -91,7 +91,7 @@ extern "C" void fn_801F0D20(u8* this_, s32 id);
 extern "C" void fn_801F0E34(u8* this_, u32 id, s32 flag);
 extern "C" u8* fn_801902C0(void);
 extern "C" void fn_8043D67C(void* p, s32 a, s32 b, s32 c);
-extern "C" void* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
@@ -177,7 +177,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
             }
             fn_801F0E34(this_, 0x3002d, 0);
             if (*(u8**)(this_ + 0x274) == 0) {
-                *(void**)(this_ + 0x274) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2a6, 0, 0, 0, 0, 1);
+                *(void**)(this_ + 0x274) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2a6, 0, 0, 0, 0, 1);
                 obj = *(u8**)(this_ + 0x274);
                 if (obj != 0) {
                     n = *(s32*)(this_ + 0x25c);
@@ -225,7 +225,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
                 }
             }
             if (*(u8**)(this_ + 0x278) == 0) {
-                *(void**)(this_ + 0x278) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2a7, 0, 0, 0, 0, 1);
+                *(void**)(this_ + 0x278) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x2a7, 0, 0, 0, 0, 1);
                 obj = *(u8**)(this_ + 0x278);
                 if (obj != 0) {
                     n = *(s32*)(this_ + 0x25c);

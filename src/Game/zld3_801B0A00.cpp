@@ -99,7 +99,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_801F6884(void* p);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_80458FF0(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_8022FE80(s32 a, s32 room, s32 handle, s32 b, s32 c);
@@ -177,7 +177,7 @@ extern "C" void fn_801B0A68(u8* this_) {
             pos.set(*mPos);
             pos.y -= 16.0f;
             fn_801F0E34(this_, 0x400B5, 0);
-            fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
             fn_80458FF0(lbl_8053AF80, 0x100000F, 0, 0);
             *(s32*)(this_ + 0x250) = 3;
         }
@@ -236,7 +236,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         }
         *(s32*)(this_ + 0x244) = 0;
         fn_801F0E34(this_, 0x400B5, 0);
-        fn_8013CC50(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(s32*)(this_ + 4), &pos, 0x33B, 0, 1, 0, 0, 1, 1.0f);
         fn_802D8050(fn_802D6A9C(), 1, 1, 0xFF);
         *(s32*)(this_ + 0x230) = 6;
     case 6:
@@ -408,10 +408,10 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(f32*)(this_ + 0x280) += 24.0f;
         *(f32*)(this_ + 0x25C) = 1.0f;
         if (*(void**)(this_ + 0x2B8) == 0) {
-            *(void**)(this_ + 0x2B8) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0x27C, 0x224, 0, 0, 0, 0, 1, 0.1f);
+            *(void**)(this_ + 0x2B8) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0x27C, 0x224, 0, 0, 0, 0, 1, 0.1f);
         }
         if (*(void**)(this_ + 0x2BC) == 0) {
-            *(void**)(this_ + 0x2BC) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0x27C, 0x225, 0, 0, 0, 0, 1, 0.1f);
+            *(void**)(this_ + 0x2BC) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0x27C, 0x225, 0, 0, 0, 0, 1, 0.1f);
         }
         if (*(void**)(this_ + 0x2B8) == 0 || *(void**)(this_ + 0x2BC) == 0) {
             break;

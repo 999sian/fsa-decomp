@@ -13,7 +13,7 @@ extern "C" void fn_8020D7D0(u8* p, u32 handle);
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
 extern "C" f32 fn_8033D4AC(f32 cur, f32 target, f32 speed);
 extern "C" void fn_801EE434(u32 p);
-extern "C" u32 fn_8013CC50(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" u32 SpawnParticleEffect(u32 room, Vec* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8013CB44(u32 h, Vec* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_801F0E34(u8* self, u32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
@@ -169,23 +169,23 @@ extern "C" void fn_803771AC(u8* this_) {
                 *(s32*)(this_ + 0x25c) = 50;
                 *(s32*)(this_ + 0x260) = 0;
                 if (*(u32*)(this_ + 0x230) == 0) {
-                    *(u32*)(this_ + 0x230) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x542, 0, 0, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x542, 0, 0, 0, 0, 1, 1.0f);
                     fn_8013CB44(*(u32*)(this_ + 0x230), ((Vec*)(this_ + 0xc)), -1, -1, 1);
                 }
                 if (*(u32*)(this_ + 0x234) == 0) {
-                    *(u32*)(this_ + 0x234) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb7, 0, 0, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x234) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb7, 0, 0, 0, 0, 1, 1.0f);
                     fn_8013CB44(*(u32*)(this_ + 0x234), ((Vec*)(this_ + 0xc)), -1, -1, 1);
                 }
                 if (*(u32*)(this_ + 0x238) == 0) {
-                    *(u32*)(this_ + 0x238) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb8, 0, 0, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x238) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb8, 0, 0, 0, 0, 1, 1.0f);
                     fn_8013CB44(*(u32*)(this_ + 0x238), ((Vec*)(this_ + 0xc)), 0, 0, 1);
                 }
                 if (*(u32*)(this_ + 0x23c) == 0) {
-                    *(u32*)(this_ + 0x23c) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb9, 0, 0, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x23c) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xb9, 0, 0, 0, 0, 1, 1.0f);
                     fn_8013CB44(*(u32*)(this_ + 0x23c), ((Vec*)(this_ + 0xc)), 0, 0, 1);
                 }
                 if (*(u32*)(this_ + 0x240) == 0) {
-                    *(u32*)(this_ + 0x240) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xba, 0, 0, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x240) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0xba, 0, 0, 0, 0, 1, 1.0f);
                     fn_8013CB44(*(u32*)(this_ + 0x240), ((Vec*)(this_ + 0xc)), 0, 0, 1);
                 }
                 fn_801F0E34(this_, 0x50065, 0);
@@ -235,13 +235,13 @@ extern "C" void fn_803771AC(u8* this_) {
                 fn_801F0E34(this_, 0x30004, 0);
                 JMathInlineVEC::PSVECAdd(((Vec*)(this_ + 0xc)), ((Vec*)(this_ + 0x3c)), ((Vec*)(this_ + 0xc)));
                 if (idx == 0) {
-                    *(u32*)(this_ + 0x230) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31a, 1, 1, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31a, 1, 1, 0, 0, 1, 1.0f);
                 } else if (idx == 1) {
-                    *(u32*)(this_ + 0x230) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31b, 1, 1, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31b, 1, 1, 0, 0, 1, 1.0f);
                 } else if (idx == 2) {
-                    *(u32*)(this_ + 0x230) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31c, 1, 1, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x31c, 1, 1, 0, 0, 1, 1.0f);
                 } else {
-                    *(u32*)(this_ + 0x230) = fn_8013CC50(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x319, 1, 1, 0, 0, 1, 1.0f);
+                    *(u32*)(this_ + 0x230) = SpawnParticleEffect(*(u32*)(this_ + 4), ((Vec*)(this_ + 0xc)), 0x319, 1, 1, 0, 0, 1, 1.0f);
                 }
             }
         } else if (*(u32*)(this_ + 0x230) != 0) {

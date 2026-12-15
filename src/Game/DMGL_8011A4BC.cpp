@@ -114,7 +114,7 @@ extern "C" void* fn_8011921C();
 extern "C" void fn_801184F0(void* p, s32 a);
 extern "C" void fn_802D9FF4(void* p, s32 a, s32 b);
 extern "C" void fn_802DA8DC();
-extern "C" void* fn_8013CC50(void* p, void* q, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(void* p, void* q, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern f32 lbl_8053C7B8;
 extern "C" void fn_8011AAD0(void* self)
 {
@@ -134,18 +134,18 @@ extern "C" void fn_8011AAD0(void* self)
         break;
     case 0:
         if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x47e) {
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d7, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d8, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d9, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4da, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4db, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dc, 0, 0, 0, 0, 1);
-            fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dd, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d7, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d8, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4d9, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4da, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4db, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dc, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4dd, 0, 0, 0, 0, 1);
             if (*(void**)(p + 0x24c) == 0) {
-                *(void**)(p + 0x24c) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4de, 0, 0, 0, 0, 1);
+                *(void**)(p + 0x24c) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4de, 0, 0, 0, 0, 1);
             }
             if (*(void**)(p + 0x250) == 0) {
-                *(void**)(p + 0x250) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4df, 0, 0, 0, 0, 1);
+                *(void**)(p + 0x250) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x4df, 0, 0, 0, 0, 1);
             }
             *(s32*)(p + 0x240) = 0xb4;
             *(s32*)(p + 0x234) = 1;
@@ -200,10 +200,10 @@ extern "C" void fn_8011AD50(void* param_1) {
     case 2:
         if (((DMGLActor*)param_1)->v11() != 0) {
             if (*(void**)(p + 0x254) == 0) {
-                *(void**)(p + 0x254) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
+                *(void**)(p + 0x254) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x111, 0, 0, 0, 0, 1);
             }
             if (*(void**)(p + 0x258) == 0) {
-                *(void**)(p + 0x258) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x112, 0, 0, 0, 0, 1);
+                *(void**)(p + 0x258) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8053C7B8, 0x112, 0, 0, 0, 0, 1);
             }
         } else {
             obj = *(void**)(p + 0x254);

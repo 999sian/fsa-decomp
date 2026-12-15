@@ -42,7 +42,7 @@ extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec,
 extern "C" u8 fn_80233E40(s32);
 extern "C" f32* fn_8023E724(s32);
 extern "C" void fn_8023DFF4(s32, f32*);
-extern "C" void* fn_8013CC50(void*, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 
 extern "C" void* fn_8033F9A0(void* this_, s16 flag) {
     if (this_ != 0) {
@@ -266,8 +266,8 @@ extern "C" void fn_8033FE04(char* p) {
                 if (!(fn_8022F478(i) && fn_8022CAF8(i) == 5)) {
                     if (*(s32*)(p + 0x248) != 5) {
                         fn_801F0E34(p, 0x50032, 0);
-                        fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15b, 0, -2, 0, 0, 1);
-                        fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15c, -1, 0, 0, 0, 1);
+                        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15b, 0, -2, 0, 0, 1);
+                        SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054227C, 0x15c, -1, 0, 0, 0, 1);
                     }
                     fn_801BACE8(p, 0);
                 }
@@ -374,7 +374,7 @@ extern "C" u8 fn_80340734(void* this_) {
         }
         if (found) {
             if (*(void**)(p + 0x2b8) == 0) {
-                *(void**)(p + 0x2b8) = fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_805422B4, 0x553, -1, -2, 0, 0, 1);
+                *(void**)(p + 0x2b8) = SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_805422B4, 0x553, -1, -2, 0, 0, 1);
             }
         } else {
             char* obj = *(char**)(p + 0x2b8);
@@ -449,7 +449,7 @@ extern "C" void fn_803408BC(char* p) {
             }
             if (fn_8023E724(i)[2] > *(f32*)(p + 0x14)) hit = 0;
             if (hit != *(u8*)(p + 0x2ac + i)) {
-                fn_8013CC50(*(void**)(p + 4), p + 0xc, lbl_8054229C, 0x54e, -1, -2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054229C, 0x54e, -1, -2, 0, 0, 1);
                 *(u8*)(p + 0x2b0) = 1;
             }
             *(u8*)(p + 0x2ac + i) = hit;

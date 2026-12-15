@@ -500,7 +500,7 @@ L_1030:
 
 extern "C" {
 u8 fn_802308E0(s32);
-void* fn_8013CC50(s32 room, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+void* SpawnParticleEffect(s32 room, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
 u32 fn_8022C5EC(s32, s32);
 s32 fn_8030AAF4(s32);
@@ -639,7 +639,7 @@ static inline void tennShakePlayer(Tenn* p, s32 player) {
         u8 step;
         if (p->emitters[player] == 0) {
             s32 room = TENN(0x4);
-            p->emitters[player] = fn_8013CC50(room, fn_8023E724(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
+            p->emitters[player] = SpawnParticleEffect(room, fn_8023E724(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
             fn_80230FD0(player, 0x2002a);
         }
         p->counts[player]++;
@@ -694,7 +694,7 @@ static inline void tennServeBall(Tenn* p) {
     TENN(0x328) = lbl_8053E580;
     TENN(0x32c) = lbl_8053E584;
     if (TENN(0x254) != 0) {
-        fn_8013CC50(TENN(0x4), &TENN(0xc), 300, 0, 1, 0, 0, 1, TENN(0x324));
+        SpawnParticleEffect(TENN(0x4), &TENN(0xc), 300, 0, 1, 0, 0, 1, TENN(0x324));
     }
 }
 
@@ -1114,7 +1114,7 @@ extern "C" void fn_801A17B8(void* this_) {
             pos2.y -= lbl_8053E500;
             TENN(0x23c) = 0x50;
             fn_801F0E34(p, 0x4000e, 0);
-            p->emitters[0] = fn_8013CC50(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
+            p->emitters[0] = SpawnParticleEffect(TENN(0x4), &pos2, 0x565, 0, 1, 0, 0, 1, lbl_8053E58C);
         }
         fn_801F6884(GetActorPool());
         j = 0;

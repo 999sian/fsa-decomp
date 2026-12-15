@@ -243,7 +243,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void* fn_8011921C(void);
     extern void fn_80118454(void);
     extern void fn_80230FD0(s32, s32);
-    extern s32 fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+    extern s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
     extern void fn_801F0E34(void*, s32, s32);
     extern void fn_801EE434(void*);
     extern s32 getInstance__10ScreenFadeFv(void);
@@ -278,8 +278,8 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         break;
     case 4:
         *(u8*)(this_ + 0x11d) = 1;
-        *(s32*)(this_ + 0x314) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x228, 1, 1, 0, 0, 1);
-        *(s32*)(this_ + 0x318) = fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x229, 1, 1, 0, 0, 1);
+        *(s32*)(this_ + 0x314) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x228, 1, 1, 0, 0, 1);
+        *(s32*)(this_ + 0x318) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x229, 1, 1, 0, 0, 1);
         fn_801F0E34(this_, 0x40089, 0);
         break;
     case 5:

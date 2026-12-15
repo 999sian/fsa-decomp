@@ -86,7 +86,7 @@ extern "C" void fn_802A3948(void* mgr, f32* pos, s32 idx, u32 room, s32 n);
 static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
     fn_802A3948(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
 }
-extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32 arg);
 extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* fn_802D6A9C(void);
@@ -126,7 +126,7 @@ extern "C" void fn_80226FC8(void* this_, s32 idx) {
                     gateEffect(JGeometry::TVec3f(*(f32*)(actor + 0xc) - lbl_8053FF70, lbl_8053FF70 + *(f32*)(actor + 0x10), lbl_8053FF74), idx, *(u32*)(actor + 4));
                     gateEffect(JGeometry::TVec3f(lbl_8053FF70 + *(f32*)(actor + 0xc), lbl_8053FF70 + *(f32*)(actor + 0x10), lbl_8053FF74), idx, *(u32*)(actor + 4));
                     if (*(actor + 0x255) == 0) {
-                        fn_8013CC50(*(u32*)(actor + 4), actor + 0xc, lbl_8053FF78, 0x3e3, 0, -2, 0, 0, 1);
+                        SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, lbl_8053FF78, 0x3e3, 0, -2, 0, 0, 1);
                         *(actor + 0x255) = 1;
                     }
                 }
@@ -226,7 +226,7 @@ extern "C" void fn_80227530(u8* p, GateBox box) {
                 gateEffect(JGeometry::TVec3f(*(f32*)(p+0xc)-8.0f,8.0f+*(f32*)(p+0x10),lbl_8053FF74),i,*(u32*)(p+4));
                 gateEffect(JGeometry::TVec3f(8.0f+*(f32*)(p+0xc),8.0f+*(f32*)(p+0x10),lbl_8053FF74),i,*(u32*)(p+4));
                 if (p[0x255] == 0) {
-                    fn_8013CC50(*(u32*)(p+4),p+0xc,lbl_8053FF78,0x3e3,0,-2,0,0,1);
+                    SpawnParticleEffect(*(u32*)(p+4),p+0xc,lbl_8053FF78,0x3e3,0,-2,0,0,1);
                     p[0x255] = 1;
                 }
             }
@@ -413,7 +413,7 @@ extern "C" void fn_80227F50(void* this_) {
 { u32 room=(*(u32*)(p+0x4)); e2.set((*(f32*)(p+0xc))-8.0f,8.0f+(*(f32*)(p+0x10)),0.0f); gateEffect(e2,i,room); }
 { u32 room=(*(u32*)(p+0x4)); e3.set(8.0f+(*(f32*)(p+0xc)),8.0f+(*(f32*)(p+0x10)),0.0f); gateEffect(e3,i,room); }
                     if(p[0x255]==0) {
-                        fn_8013CC50((*(u32*)(p+0x4)),p+0xc,lbl_8053FF78,0x3e3,0,-2,0,0,1);
+                        SpawnParticleEffect((*(u32*)(p+0x4)),p+0xc,lbl_8053FF78,0x3e3,0,-2,0,0,1);
                         p[0x255]=1;
                     }
                     break;
@@ -776,12 +776,12 @@ extern "C" void fn_80228B60(void* this_) {
     *(s32*)(p + 0x250) = 0;
 
     if ((*(s32*)(p + 0x90) & 0x7f) == 0xe) {
-        *(void**)(p + 0x24c) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x553, 0, -1, 0, 0, 1);
-        *(void**)(p + 0x250) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x4ee, 0, 0, 0, 0, 1);
+        *(void**)(p + 0x24c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x553, 0, -1, 0, 0, 1);
+        *(void**)(p + 0x250) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x4ee, 0, 0, 0, 0, 1);
     }
     if ((*(s32*)(p + 0x90) & 0x7f) == 0x25) {
-        *(void**)(p + 0x24c) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x553, -1, -1, 0, 0, 1);
-        *(void**)(p + 0x250) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x4ee, 0, 0, 0, 0, 1);
+        *(void**)(p + 0x24c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x553, -1, -1, 0, 0, 1);
+        *(void**)(p + 0x250) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053FF78, 0x4ee, 0, 0, 0, 0, 1);
     }
 
     *(s32*)(p + 0x244) = *(s32*)((u8*)fn_802D6A9C() + 0x14);

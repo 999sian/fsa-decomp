@@ -32,7 +32,7 @@ extern "C" char lbl_804A87A8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void fn_801EE434(void*);
 extern "C" void* GetActorPool(void);
-extern "C" s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" Actor* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -52,17 +52,17 @@ extern "C" void fn_802B6A70(Actor* p) {
     s32 c = **(char**)((char*)p + 0x248);
 
     if ((s16)c == 'r' || c == 's' || c == 'y') {
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xb1, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xb2, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb1, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb2, 1, 0, 0, 0, 1);
     } else if (c == 'u') {
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xae, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xb3, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xb4, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xae, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb3, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb4, 1, 0, 0, 0, 1);
     } else {
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xaf, 1, 0, 0, 0, 1);
-        fn_8013CC50(p->field_04, &p->field_0C, 1.0f, 0xb0, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xad, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xaf, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(p->field_04, &p->field_0C, 1.0f, 0xb0, 1, 0, 0, 0, 1);
     }
     fn_801F0E34(p, 0x30003, 0);
     if (*(s32*)((char*)p + 0x238) == 0) {
@@ -194,9 +194,9 @@ extern "C" void fn_802B7044(Actor* p) {
             fn_8029D8F0(lbl_8053AC98, Vec3f(p->field_0C.x - 8.0f, p->field_0C.y, p->field_0C.z), room, n, 0);
             *(s32*)(b + 0x234) = 3;
             if (**(u8**)(b + 0x248) == 'u') {
-                *(s32*)(b + 0x230) = fn_8013CC50(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x280, 0, 0, 0, 0, 1);
+                *(s32*)(b + 0x230) = SpawnParticleEffect(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x280, 0, 0, 0, 0, 1);
             } else {
-                *(s32*)(b + 0x230) = fn_8013CC50(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x27f, 0, 0, 0, 0, 1);
+                *(s32*)(b + 0x230) = SpawnParticleEffect(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x27f, 0, 0, 0, 0, 1);
             }
             *(s32*)(b + 0x240) = 50;
         }

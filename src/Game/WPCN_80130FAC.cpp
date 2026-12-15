@@ -177,7 +177,7 @@ extern "C" u8 fn_80230360(s32 i);
 extern "C" void fn_80230498(s32 i, const WpcnVec& pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_802F601C(void* mgr, WpcnVec* pos, s32 a, s32 b, f32 c, f32 d);
-extern "C" s32 fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230534(s32 i);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* mgr, s32 a, s32 b);
@@ -227,7 +227,7 @@ extern "C" void fn_80130FAC(char* p, s32 state) {
         }
         *(f32*)(p + 0x27c) = lbl_8053CCB4;
         fn_802F601C(*(void**)(lbl_8053AB10 + 0x20), (WpcnVec*)(p + 0x290), 1, 0, lbl_8053CCA8, lbl_8053CCE0);
-        fn_8013CC50(0, p + 0x290, lbl_8053CCA8, 0x17d, 1, 0, 0, 0, 1);
+        SpawnParticleEffect(0, p + 0x290, lbl_8053CCA8, 0x17d, 1, 0, 0, 0, 1);
         break;
     case 6:
         fn_80230534(0);

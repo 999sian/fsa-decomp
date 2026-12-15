@@ -407,7 +407,7 @@ extern "C" void fn_80230EB8(s32,s32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" u8 fn_8022E438(s32,s32);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" void* fn_8013CC50(s32,void*,f32,s32,s32,s32,s32,s32,s32);
+extern "C" void* SpawnParticleEffect(s32,void*,f32,s32,s32,s32,s32,s32,s32);
 extern "C" void fn_80230F44(s32,s32);
 extern "C" u8 fn_8038BD08(s32,s32,s32,void*,s32);
 extern "C" void fn_80236ED8(s32,s32);
@@ -574,7 +574,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 if (this_->mStart.z <= lbl_80543114) {
                     this_->mStart.z = lbl_80543114; this_->m264 = 0;
                     s32 room = this_->mRoom;
-                    if (room < 8) fn_8013CC50(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
+                    if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
                     else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
                     fn_801F0E34(this_, 0x30022, 0);
                     this_->mStart.x = this_->mPos.x; this_->mStart.y = this_->mPos.y; this_->mStart.z = this_->mPos.z;
@@ -591,7 +591,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 this_->m264 = 0;
                 if (this_->mKind != 11) {
                     s32 room = this_->mRoom;
-                    if (room < 8) fn_8013CC50(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
+                    if (room < 8) SpawnParticleEffect(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
                     else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
                     this_->mState = 10;
                 } else { this_->m264 = 3; this_->m268 = 7; this_->m26C = 3; this_->mState = 10; }
@@ -629,8 +629,8 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 this_->mStart.x = lbl_80543138 + playerPos.x;
                 this_->mStart.y = playerPos.y - lbl_8054313C;
                 this_->mStart.z = playerPos.z;
-                if (!this_->m2A0) this_->m2A0 = (s32)fn_8013CC50(this_->mRoom, &this_->mStart, lbl_80543140, 0x562, 0, 1, 0, 0, 1);
-                if (!this_->m2A0) this_->m2A4 = (s32)fn_8013CC50(this_->mRoom, &this_->mStart, lbl_80543144, 0x563, 0, 1, 0, 0, 1);
+                if (!this_->m2A0) this_->m2A0 = (s32)SpawnParticleEffect(this_->mRoom, &this_->mStart, lbl_80543140, 0x562, 0, 1, 0, 0, 1);
+                if (!this_->m2A0) this_->m2A4 = (s32)SpawnParticleEffect(this_->mRoom, &this_->mStart, lbl_80543144, 0x563, 0, 1, 0, 0, 1);
                 if (this_->m264 >= 100) {
                     s32 room = this_->mRoom;
                     JGeometry::TVec3f vec = *(JGeometry::TVec3f*)((u8*)this_ + 0x24);

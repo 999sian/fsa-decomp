@@ -126,7 +126,7 @@ extern "C" void fn_80142684(Actor* this_) {
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" u8 fn_801F37AC(Actor*,s32,void*,s32,s32,s32);
 extern "C" s32 fn_801F3D94(Actor*,s32);
-extern "C" void fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*,u32,u32,void*,s32,s32,s32);
 extern "C" u8 fn_801F305C(Actor*);
@@ -176,7 +176,7 @@ extern "C" void fn_8014292C(Actor* p) {
     }
     if(fn_801F3D94(p,1)!=0) {
         if((s32)p->field_E0==0x1d) {
-            fn_8013CC50(p->field_04,&p->field_0C,0x1ff,1,1,0,0,1,lbl_8053CF30);
+            SpawnParticleEffect(p->field_04,&p->field_0C,0x1ff,1,1,0,0,1,lbl_8053CF30);
             if(p->field_94==9) {
                 if(poohRand01()<lbl_8053CF3C) Actor_CreateByID(GetActorPool(),0x4d54424f,p->field_04,&p->field_0C,1,-1,-1);
                 else Actor_CreateByID(GetActorPool(),0x48415254,p->field_04,&p->field_0C,0,-1,-1);
@@ -272,7 +272,7 @@ extern "C" void fn_8014292C(Actor* p) {
         fn_801EE8F4(p,0,&distance,0);
         if(distance<lbl_8053CF90) {
             POOH_F32(p,0x270)=lbl_8053CF5C;
-            fn_8013CC50(p->field_04,&p->field_0C,0x1fd,1,1,0,0,1,lbl_8053CF30);
+            SpawnParticleEffect(p->field_04,&p->field_0C,0x1fd,1,1,0,0,1,lbl_8053CF30);
             fn_801F0E34(p,0x4001d,0);
             POOH_S32(p,0x230)=1;
         }

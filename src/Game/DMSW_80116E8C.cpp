@@ -93,7 +93,7 @@ extern "C" void fn_80118454(void*);
 extern "C" void fn_801183BC(void*);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
 extern "C" void fn_801D1F14(void*, f32);
-extern "C" void* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const u16 lbl_8053C740[4];
 extern "C" f32 lbl_8053C788;
 extern "C" f32 lbl_8053C790;
@@ -231,8 +231,8 @@ extern "C" void fn_80117074(char* p, s32 n) {
         out = &pos5;
         for (i = 0, ids = lbl_8053C740, fx = (void**)p; i < 4; i++, ids++, fx++) {
             *out = *fn_8023E724(i);
-            fx[0x288 / 4] = fn_8013CC50(*(s32*)(p + 4), out, *ids, 0, -1, 0, 0, 1, 1.0f);
-            fx[0x298 / 4] = fn_8013CC50(*(s32*)(p + 4), &pos5, 0x475, 0, -1, 0, 0, 1, 1.0f);
+            fx[0x288 / 4] = SpawnParticleEffect(*(s32*)(p + 4), out, *ids, 0, -1, 0, 0, 1, 1.0f);
+            fx[0x298 / 4] = SpawnParticleEffect(*(s32*)(p + 4), &pos5, 0x475, 0, -1, 0, 0, 1, 1.0f);
         }
         for (j = 0; j < 4; j++) {
             fn_80230FD0(j, 0x20048);
@@ -252,8 +252,8 @@ extern "C" void fn_80117074(char* p, s32 n) {
             *out7 = *fn_8023E724(k);
             pos7.x += dx7;
             pos7.y += dy7;
-            fn_8013CC50(*(s32*)(p + 4), out7, 0xcb, 0, 0, 0, 0, 1, 1.0f);
-            fn_8013CC50(*(s32*)(p + 4), &pos7, 0xcc, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(p + 4), out7, 0xcb, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(p + 4), &pos7, 0xcc, 0, 0, 0, 0, 1, 1.0f);
         }
         dmswKillEmitters(p);
         break;
@@ -275,7 +275,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
             pos11.y = v->y;
             pos11.z = v->z;
             pos11.y += dy7;
-            fn_8013CC50(*(s32*)(p + 4), &pos11, 0x33a, 0, 0, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(*(s32*)(p + 4), &pos11, 0x33a, 0, 0, 0, 0, 1, 1.0f);
         }
         for (i = 0; i < 4; i++) {
             fn_80230BF4(i, 3);
@@ -454,9 +454,9 @@ static inline void dmswSpawnFlash(char* this_) {
     pos[0] = x;
     pos[1] = y;
     pos[2] = lbl_8053C75C;
-    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
-    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
-    fn_8013CC50(*(s32*)(this_ + 4), pos, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
+    SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x102, 0, 0, 0, 0, 1, lbl_8053C754);
+    SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x103, 0, 0, 0, 0, 1, lbl_8053C754);
+    SpawnParticleEffect(*(s32*)(this_ + 4), pos, 0x104, 0, 0, 0, 0, 1, lbl_8053C754);
 }
 
 static inline u8 dmswDropPlayers(char* this_) {
@@ -614,7 +614,7 @@ static inline void spawnDMSWInner(char* p) {
     pos[0] = x;
     pos[1] = y;
     pos[2] = lbl_8053C75C;
-    *(void**)(p + 0x2a8) = fn_8013CC50(*(s32*)(p + 4), pos, 0x33e, 0, 0, 0, 0, 1, lbl_8053C754);
+    *(void**)(p + 0x2a8) = SpawnParticleEffect(*(s32*)(p + 4), pos, 0x33e, 0, 0, 0, 0, 1, lbl_8053C754);
 }
 extern "C" void fn_80117F34(char* p) {
     fn_8010DF98(p);

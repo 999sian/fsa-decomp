@@ -152,7 +152,7 @@ extern "C" const float lbl_8053FDE8;
 extern "C" const float lbl_8053FDEC;
 extern "C" const float lbl_8053FDF0;
 extern "C" const float lbl_8053FDF4;
-extern "C" void* fn_8013CC50(int room, void* pos, int id, int a, int b, int c, int d, int e, float scale);
+extern "C" void* SpawnParticleEffect(int room, void* pos, int id, int a, int b, int c, int d, int e, float scale);
 extern "C" unsigned short lbl_8053FDD0[3];
 extern "C" void fn_8021F9AC(char* this_, const volatile float* src) {
     void** p;
@@ -172,7 +172,7 @@ extern "C" void fn_8021F9AC(char* this_, const volatile float* src) {
     p = (void**)this_;
     for (i = 0; i < 3; i++, p++) {
         unsigned short kind = lbl_8053FDD0[i];
-        p[0xd] = fn_8013CC50(0, this_ + 0x8, kind, 0, 0, 0, 0, 1, *(float*)(this_ + 0x30));
+        p[0xd] = SpawnParticleEffect(0, this_ + 0x8, kind, 0, 0, 0, 0, 1, *(float*)(this_ + 0x30));
     }
 }
 

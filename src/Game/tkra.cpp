@@ -42,7 +42,7 @@ extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_802A3948(void*, void*, s32, s32, s32);
 extern "C" s32 fn_802D4C10(TkraG*, s32, u16);
 extern "C" void fn_802D7D00(TkraG*, s32, s32, s32);
-extern "C" void* fn_8013CC50(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern u8* lbl_8053AAF8;
 extern void* lbl_8053AD70;
 extern void* lbl_8053AC98;
@@ -211,9 +211,9 @@ extern "C" u8 fn_802EB314(char* p) {
                 fn_802D7D00(fn_802D6A9C(), *(s32*)(p + 4), r, 1);
             }
             JGeometry::TVec3f a(lbl_805413B8 + *(f32*)(p + 0x25c), lbl_805413B8 + *(f32*)(p + 0x260), lbl_805413BC);
-            fn_8013CC50(*(s32*)(p + 4), &a, 0xd0, 0, 0, 0, 0, 1, lbl_805413B0);
+            SpawnParticleEffect(*(s32*)(p + 4), &a, 0xd0, 0, 0, 0, 0, 1, lbl_805413B0);
             JGeometry::TVec3f b(lbl_805413B8 + *(f32*)(p + 0x25c), lbl_805413B8 + *(f32*)(p + 0x260), lbl_805413BC);
-            fn_8013CC50(*(s32*)(p + 4), &b, 0xd1, 0, 1, 0, 0, 1, lbl_805413B0);
+            SpawnParticleEffect(*(s32*)(p + 4), &b, 0xd1, 0, 1, 0, 0, 1, lbl_805413B0);
         }
         ret = 1;
     }

@@ -48,7 +48,7 @@ extern "C" void fn_803D9944(u8* this_) {
     }
 }
 
-extern "C" void* fn_8013CC50(u32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_80237774(s32 i);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
@@ -100,10 +100,10 @@ extern "C" void fn_803D9AA4(u8* this_) {
             if (fn_8023DE58(i) < 8) {
                 id = 0x3ae;
                 if (fn_80237060(0) == 2) id = 0x3af;
-                fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                SpawnParticleEffect(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
                 id = 0x3ac;
                 if (fn_80237060(0) == 2) id = 0x3ad;
-                *(void**)(q + 0x290) = fn_8013CC50(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                *(void**)(q + 0x290) = SpawnParticleEffect(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
             }
         }
         *(s32*)(this_ + 0x238) = 0x3c;

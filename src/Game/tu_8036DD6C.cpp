@@ -24,7 +24,7 @@ extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" void* fn_8023E724(s32 i);
-extern "C" void fn_8013CC50(s32 id, void* pos, f32 scale, u16 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(s32 id, void* pos, f32 scale, u16 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
 extern u8* lbl_8053AB10;
 extern const u16 lbl_80542D38[4];
@@ -51,7 +51,7 @@ extern "C" void fn_8036DDD0(u8* this_) {
                 goto check;
             }
         spawn:
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
             if (*(u32*)(this_ + 0x23c) != 0xffffffff) {
                 fn_801F0E34(this_, *(s32*)(this_ + 0x23c), 0);
             }
@@ -65,7 +65,7 @@ extern "C" void fn_8036DDD0(u8* this_) {
                     continue;
                 }
             }
-            fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
+            SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
             if (*(u32*)(this_ + 0x23c) != 0xffffffff) {
                 fn_801F0E34(this_, *(s32*)(this_ + 0x23c), 0);
             }
@@ -75,7 +75,7 @@ extern "C" void fn_8036DDD0(u8* this_) {
 tail:
     if (this_[0x230] == 1) {
         this_[0x230] = 0;
-        fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_80542D40, lbl_80542D38[*(s32*)(this_ + 0x234)], 0, 2, 0, 0, 1);
         if (*(u32*)(this_ + 0x23c) != 0xffffffff) {
             fn_801F0E34(this_, *(s32*)(this_ + 0x23c), 0);
         }

@@ -78,13 +78,13 @@ extern "C" void* fn_801BEB44(void* this_) {
     return this_;
 }
 
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void v07__5ActorFv(void* this_);
 
 extern "C" void fn_801BE0F4(char* this_) {
-    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x70, 0, 0, 0, 0, 1, 1.0f);
-    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x71, 0, 0, 0, 0, 1, 1.0f);
-    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x72, 0, 0, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x70, 0, 0, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x71, 0, 0, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x72, 0, 0, 0, 0, 1, 1.0f);
     v07__5ActorFv(this_);
 }
 
@@ -256,8 +256,8 @@ extern "C" void fn_801BE6C4(char* this_, s32 state) {
         if (pos.y >= -15.0f + *(f32*)(this_ + 0x10)) {
             flag = 1;
         }
-        fn_8013CC50(*(u32*)(this_ + 4), &pos, 0x1c, 0, flag, 0, 0, 1, 1.0f);
-        fn_8013CC50(*(u32*)(this_ + 4), &pos, 0x1d, 0, flag, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x1c, 0, flag, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x1d, 0, flag, 0, 0, 1, 1.0f);
         fn_801F0E34(this_, 0x30062, 0);
         *(u16*)(this_ + 0x2aa) = 60;
         break;

@@ -28,7 +28,7 @@ void fn_80158B5C(void* mgr, u32 id, void* pos, GXColor_FBAL color, f32 size);
 void fn_801D2E70(void* this_);
 void fn_801D2FEC(void* this_);
 void fn_8013CB44(s32 handle, void* pos, s32 a, s32 b, s32 c);
-s32 fn_8013CC50(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
+s32 SpawnParticleEffect(u32 id, void* pos, s32 kind, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e);
 void fn_801EE434(s32 handle);
 void __dt__5ActorFv(void* this_, int flag);
 }
@@ -56,7 +56,7 @@ extern "C" void fn_80220230(FbalActor* this_) {
 // FBAL init (vtable slot 1)
 extern "C" void fn_80220274(FbalActor* this_) {
     fn_801D2FEC(this_);
-    this_->mEmitterHandle = fn_8013CC50(this_->mRoomId, this_->mPos, 0x290, 1.0f, 0, 0, 0, 0, 1);
+    this_->mEmitterHandle = SpawnParticleEffect(this_->mRoomId, this_->mPos, 0x290, 1.0f, 0, 0, 0, 0, 1);
 }
 
 extern "C" void* fn_802202CC(FbalActor* this_, s16 freeFlag) {

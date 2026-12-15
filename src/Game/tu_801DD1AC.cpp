@@ -275,7 +275,7 @@ extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void fn_801E62D4(void*);
 extern "C" u8 fn_801EAC54(void*, s32);
 extern "C" void fn_801CB538(s32, void*, s32, s32);
-extern "C" void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern f32 lbl_8053F3CC;
 extern f32 lbl_8053F3C4;
 extern f64 lbl_8053F3D0;
@@ -364,7 +364,7 @@ extern "C" u8 fn_801DDBE4(u8* p) {
                 case 'SWBM': fn_801CB538(*(s32*)(p + 4), other + 0xc, 0, 0); break;
                 case 'FIRE':
                     fn_801CB538(*(s32*)(p + 4), other + 0xc, 0, 0);
-                    fn_8013CC50(*(s32*)(p + 4), other + 0xc, lbl_8053F388, 0x19d, 0, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(s32*)(p + 4), other + 0xc, lbl_8053F388, 0x19d, 0, 0, 0, 0, 1);
                     break;
                 }
             }

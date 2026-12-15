@@ -138,7 +138,7 @@ extern "C" bool fn_8010B284(char* p) {
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
 extern "C" char* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
-extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053C474;
 
 extern "C" BOOL fn_8010B40C(char* p, s32 state) {
@@ -161,15 +161,15 @@ extern "C" BOOL fn_8010B40C(char* p, s32 state) {
             *(void**)(p + 0x104) = NULL;
         }
         if (*(s32*)(p + 4) == 0) {
-            fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28d, 0, 0, 0, 0, 1);
-            *(void**)(p + 0x27c) = fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28e, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28d, 0, 0, 0, 0, 1);
+            *(void**)(p + 0x27c) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C474, 0x28e, 0, 0, 0, 0, 1);
         }
         *(f32*)(p + 0x23c) = lbl_8053C470;
         fn_801F0E34(p, 0x30061, 0);
         break;
     case 3:
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28b, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28c, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28b, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C478, 0x28c, 0, 0, 0, 0, 1);
         fn_801D22DC(p + 0x244, 1, 0, 0);
         *(f32*)(p + 0x23c) = lbl_8053C470;
         fn_801F0E34(p, 0x3007d, 0);

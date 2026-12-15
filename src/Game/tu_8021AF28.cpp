@@ -5,7 +5,7 @@
 
 
 extern "C" void* GetParticleSystem(void);
-extern "C" void* fn_8013CC50(void* a, void* pos, u32 id, u32 b, s32 c, u32 d, u32 e, u32 f, f32 scale);
+extern "C" void* SpawnParticleEffect(void* a, void* pos, u32 id, u32 b, s32 c, u32 d, u32 e, u32 f, f32 scale);
 extern "C" void fn_801CB71C(void** pe, void* pos, u32 a, u32 b);
 extern "C" void fn_801CB7A0(void* obj);
 extern "C" bool fn_80219E04(void* thisObj);
@@ -149,7 +149,7 @@ extern "C" void fn_8021B5C4(void* this_) {
     if (fn_80219E04(this_)) {
         cVar4 = -6;
     }
-    *(void**)(p + 0x2c4) = fn_8013CC50(uVar2, p + 0xc, 0x344, 0, cVar4, 0, 0, 1, lbl_8053FCD4);
+    *(void**)(p + 0x2c4) = SpawnParticleEffect(uVar2, p + 0xc, 0x344, 0, cVar4, 0, 0, 1, lbl_8053FCD4);
 }
 
 extern "C" void fn_8021B668(const Actor* this_) {
@@ -157,7 +157,7 @@ extern "C" void fn_8021B668(const Actor* this_) {
     u32 room = actor->field_04;
     char layer = 0;
     if (fn_80219E04((void*)actor)) layer = -6;
-    fn_8013CC50((void*)room, (void*)&actor->field_0C, 0x343, 0, layer, 0, 0, 1, lbl_8053FCD4);
+    SpawnParticleEffect((void*)room, (void*)&actor->field_0C, 0x343, 0, layer, 0, 0, 1, lbl_8053FCD4);
 }
 
 

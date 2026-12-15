@@ -116,7 +116,7 @@ extern "C" void fn_801EEC98(void* this_, void* room, u16* a, s32* dir, f32* dist
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801F714C(void* shortPtr, s32 target, s32 divisor, s32 maxStep);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
-extern "C" JPABaseEmitter* fn_8013CC50(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" JPABaseEmitter* SpawnParticleEffect(u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern u8* lbl_8053AAF8;
 
 static inline f32 gdmnSin(s16 v) {
@@ -137,7 +137,7 @@ static inline void gdmnFollow(GdmnActor* this_) {
 }
 
 static inline JPABaseEmitter* gdmnSpawn(GdmnActor* this_, s32 id) {
-    return fn_8013CC50(this_->mRoomId, &this_->mPos, id, 0, 1, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(this_->mRoomId, &this_->mPos, id, 0, 1, 0, 0, 1, 1.0f);
 }
 
 static inline void gdmnStop(GdmnActor* this_) {

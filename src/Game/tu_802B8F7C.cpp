@@ -12,7 +12,7 @@ extern "C" u8 fn_8023A51C(s32);
 extern "C" JGeometry::TVec3f* fn_8023A478(s32);
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
-extern "C" void fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" char* lbl_8053AAF8;
 extern "C" char* lbl_8053AB10;
 extern const f32 lbl_80540AF4;
@@ -144,8 +144,8 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                             interactionVelocity(otherVelocity,0.5f-interactionRand(),0.5f-interactionRand(),2.0f*interactionRand()+5.0f);
                                             *(JGeometry::TVec3f*)((char*)item+0x3c)=otherVelocity;
                                         }
-                                        fn_8013CC50(*(s32*)(p+4),p+0xc,0x291,0,0,0,0,1,0.4f);
-                                        fn_8013CC50(*(s32*)(p+4),p+0xc,0x5c,0,0,0,0,1,0.5f);
+                                        SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x291,0,0,0,0,1,0.4f);
+                                        SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x5c,0,0,0,0,1,0.5f);
                                     }
                                 }
                                 if (((s32*)fn_802D6A9C())[1]==2 && ((s32*)fn_802D6A9C())[2]==1) {
@@ -159,7 +159,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                 if (*(s32*)(p+0x234)==0) value=4;
                                 else if (*(s32*)(p+0x234)==9) value=5;
                                 Actor_CreateByID(GetActorPool(),'TKTA',*(s32*)(p+4),p+0xc,value,-1,-1);
-                                fn_8013CC50(*(s32*)(p+4),p+0xc,0x240,0,0,0,0,1,1.0f);
+                                SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x240,0,0,0,0,1,1.0f);
                             }
                             if (*(u8*)(p+0x24d)==1) self->detach();
                             else {

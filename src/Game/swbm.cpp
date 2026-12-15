@@ -166,7 +166,7 @@ extern "C" void fn_8017A4AC(char* this_) {
                 -1, 0, 0, 0);
 }
 
-extern "C" void fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801F6874(s32 id);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
@@ -210,7 +210,7 @@ extern "C" void fn_8017A68C(char* this_) {
             }
             room = *(s32*)(this_ + 4);
             if (room < 8) {
-                fn_8013CC50(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
                 Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
             }
@@ -261,7 +261,7 @@ extern "C" void fn_8017A68C(char* this_) {
         if (fn_801F2A10(this_, *(s32*)(this_ + 0x258), *(s32*)(this_ + 0x98), 1, 1)) {
             room = *(s32*)(this_ + 4);
             if (room < 8) {
-                fn_8013CC50(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
                 Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
             }

@@ -58,7 +58,7 @@ extern "C" void* fn_8021ED04(void* this_, s16 freeFlag) {
 
 extern "C" void fn_8021DFAC(char* p, s32 state);
 typedef u16 EffectId;
-extern "C" void* fn_8013CC50(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void* fn_8023E724(s32 i);
 extern "C" void fn_80230534(s32 a);
@@ -99,7 +99,7 @@ static inline void navi_setColor(s32 i, s32 c) {
 }
 static inline void* navi_effect(s32 room, const NaviVec& pos, const u16& id) {
     u16 kind = id;
-    return fn_8013CC50(room, (void*)&pos, kind, 0, 0, 0, 0, 1, 1.0f);
+    return SpawnParticleEffect(room, (void*)&pos, kind, 0, 0, 0, 0, 1, 1.0f);
 }
 static inline void navi_startEffect(char* p, s32 i) {
     NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
@@ -623,14 +623,14 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
         switch (st) {
         case 9: f = 1; break;
         }
-        *(void**)(p + 0x2d0) = fn_8013CC50(rm, p + 0xc, 0x32c, 0, -1, 0, 0, f, 1.0f);
+        *(void**)(p + 0x2d0) = SpawnParticleEffect(rm, p + 0xc, 0x32c, 0, -1, 0, 0, f, 1.0f);
         f = 0;
         st = *(s32*)(p + 0x248);
         rm = *(s32*)(p + 4);
         switch (st) {
         case 9: f = 1; break;
         }
-        *(void**)(p + 0x2d4) = fn_8013CC50(rm, p + 0xc, 0x184, 0, -1, 0, 0, f, 1.0f);
+        *(void**)(p + 0x2d4) = SpawnParticleEffect(rm, p + 0xc, 0x184, 0, -1, 0, 0, f, 1.0f);
         void* e = *(void**)(p + 0x2d0);
         if (e) {
             int k = *(u8*)(p + 0x2ac) * 3;
@@ -928,7 +928,7 @@ extern "C" void fn_8021E8D0(char* p) {
             switch (state) {
             case 9: f = 1; break;
             }
-            e = fn_8013CC50(room, p + 0xc, 0x32c, 0, -1, 0, 0, f, lbl_8053FD5C);
+            e = SpawnParticleEffect(room, p + 0xc, 0x32c, 0, -1, 0, 0, f, lbl_8053FD5C);
             *(void**)(p + 0x2d0) = e;
             f = 0;
             state = *(s32*)(p + 0x248);
@@ -936,7 +936,7 @@ extern "C" void fn_8021E8D0(char* p) {
             switch (state) {
             case 9: f = 1; break;
             }
-            e = fn_8013CC50(room, p + 0xc, 0x184, 0, -1, 0, 0, f, lbl_8053FD5C);
+            e = SpawnParticleEffect(room, p + 0xc, 0x184, 0, -1, 0, 0, f, lbl_8053FD5C);
             *(void**)(p + 0x2d4) = e;
             e = *(void**)(p + 0x2d0);
             if (e != 0) {

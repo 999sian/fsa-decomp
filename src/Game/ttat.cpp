@@ -142,7 +142,7 @@ extern "C" void fn_801A961C(char* this_) {
 extern "C" void fn_8030C210(void* a, void* b);
 extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
-extern "C" void* fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -225,7 +225,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(t + 0x2b8));
             *(s32*)(t + 0x2b8) = 0;
         }
-        *(void**)(t + 0x2b8) = fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
+        *(void**)(t + 0x2b8) = SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
     }
     fn_8013CB44(*(void**)(t + 0x2b8), t + 0xc, 0, 0, 1);
 
@@ -422,15 +422,15 @@ extern "C" void fn_801A9CF4(void* this_) {
                         *(f32*)(t + 0x68) = lbl_8053E6E8;
                         *(f32*)(t + 0x6c) = lbl_8053E718;
                         fn_801F0E34(this_, 0x5002d, 0);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx + 1], 0, 0, 0, 0, 1, lbl_8053E700);
+                        SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx], 0, 0, 0, 0, 1, lbl_8053E700);
+                        SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, lbl_804A2F18[0][idx + 1], 0, 0, 0, 0, 1, lbl_8053E700);
                         *(s32*)(t + 0x250) = 0;
                         *(s32*)(c + 0x250) -= 1;
                     } else {
                         fn_80458880(lbl_8053AF80, 6, -1);
                         *(s32*)(t + 0x244) = 1;
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
-                        fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);
+                        SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x482, 0, 0, 0, 0, 1, lbl_8053E700);
+                        SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, 0x483, 0, 0, 0, 0, 1, lbl_8053E700);
                         *(u8*)(c + 0x26c) = 1;
                     }
                     fn_8023B6CC(r);
@@ -681,7 +681,7 @@ extern "C" void fn_801AA508(TtatWork* p) {
         p->life = 4;
         p->frame = p->life;
         p->moveBox.set(-16.0f, 16.0f);
-        p->emitter = fn_8013CC50(p->room, &p->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
+        p->emitter = SpawnParticleEffect(p->room, &p->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
         for (int i = 0; i < 4; i++) {
             p->handles[i] = Actor_CreateByID(GetActorPool(), 'TTAT', p->room, &p->childPos[i], i + 1, -1, -1);
             id = p->handles[i];

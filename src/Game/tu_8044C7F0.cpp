@@ -221,7 +221,7 @@ extern "C" void fn_8044C968(u8* self) {
 extern "C" void fn_80134D20(u8*, s32);
 extern u8* lbl_8053AAF8;
 extern "C" MenuTables8044 lbl_80490FC8;
-extern "C" void* fn_8013CC50(void*, f32*, u16, s32, s32, s32, s32, s32, f32);
+extern "C" void* SpawnParticleEffect(void*, f32*, u16, s32, s32, s32, s32, s32, f32);
 extern f32 lbl_80543E00;
 extern f32 lbl_80543E04;
 extern "C" u8 fn_8044CB00(u8* p) { return p[0x140]; }
@@ -272,7 +272,7 @@ extern "C" void fn_8044CB08(u8* self, s32 index) {
                  width * lbl_80543E00;
         pos[1] = y;
         pos[2] = lbl_80543DFC;
-        ((void**)(self + 0x6c))[self[0x138]] = fn_8013CC50(0, pos, sItemParticlesA[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
+        ((void**)(self + 0x6c))[self[0x138]] = SpawnParticleEffect(0, pos, sItemParticlesA[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
     if (((void**)(self + 0x88))[self[0x138]] == NULL) {
         f32 height;
@@ -291,7 +291,7 @@ extern "C" void fn_8044CB08(u8* self, s32 index) {
                  width * lbl_80543E00;
         pos[1] = y;
         pos[2] = lbl_80543DFC;
-        ((void**)(self + 0x88))[self[0x138]] = fn_8013CC50(0, pos, sItemParticlesB[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
+        ((void**)(self + 0x88))[self[0x138]] = SpawnParticleEffect(0, pos, sItemParticlesB[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
     *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) |= 1;
     *(u32*)(((u8**)(self + 0x6c))[self[0x138]] + 0xf4) |= 2;
@@ -307,7 +307,7 @@ extern "C" u8 fn_8044D290(u8* p) { return p[0x140]; }
 extern "C" void fn_80134D20(u8*, s32);
 extern u8* lbl_8053AAF8;
 extern "C" MenuTables8044 lbl_80490FC8;
-extern "C" void* fn_8013CC50(void*, f32*, u16, s32, s32, s32, s32, s32, f32);
+extern "C" void* SpawnParticleEffect(void*, f32*, u16, s32, s32, s32, s32, s32, f32);
 extern f32 lbl_80543E00;
 extern f32 lbl_80543E04;
 extern "C" const u16 lbl_80543DD8[4];
@@ -361,7 +361,7 @@ extern "C" void fn_8044D298(u8* self, int index) {
                  width * lbl_80543E00;
         pos[1] = height;
         pos[2] = lbl_80543DFC;
-        ((void**)(self + 0xb0))[self[0x138]] = fn_8013CC50(0, pos, lbl_80543DD8[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
+        ((void**)(self + 0xb0))[self[0x138]] = SpawnParticleEffect(0, pos, lbl_80543DD8[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
     *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) |= 1;
     *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) |= 2;
@@ -498,7 +498,7 @@ extern "C" void fn_8044D894(u8* self) {
                      (*(J2DPane**)(self + 4))->search(sPhuTags[sel])->getBounds()->i.x + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[0] = (JPABaseEmitter*)fn_8013CC50(0, pos, sSelectParticlesA[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[0] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, sSelectParticlesA[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[0] + 0xf4) |= 2;
@@ -519,7 +519,7 @@ extern "C" void fn_8044D894(u8* self) {
                      (*(J2DPane**)(self + 4))->search(sPhuTags[sel])->getBounds()->i.x + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[1] = (JPABaseEmitter*)fn_8013CC50(0, pos, sSelectParticlesB[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[1] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, sSelectParticlesB[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[1] + 0xf4) |= 2;
@@ -540,7 +540,7 @@ extern "C" void fn_8044D894(u8* self) {
                      (*(J2DPane**)(self + 4))->search(sPhuTags[sel])->getBounds()->i.x + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->c[2] = (JPABaseEmitter*)fn_8013CC50(0, pos, sSelectParticlesC[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->c[2] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, sSelectParticlesC[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->c[2] + 0xf4) |= 2;
@@ -581,7 +581,7 @@ extern "C" void fn_8044D894(u8* self) {
                       (*(J2DPane**)(self + 4))->search(sPj2Tags[sel])->getBounds()->i.x) + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->e[0] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DE0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->e[0] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, lbl_80543DE0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[0] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[0] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[0] + 0xf4) |= 2;
@@ -604,7 +604,7 @@ extern "C" void fn_8044D894(u8* self) {
                       (*(J2DPane**)(self + 4))->search(sPj2Tags[sel])->getBounds()->i.x) + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->e[1] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DE8[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->e[1] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, lbl_80543DE8[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[1] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[1] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[1] + 0xf4) |= 2;
@@ -627,7 +627,7 @@ extern "C" void fn_8044D894(u8* self) {
                       (*(J2DPane**)(self + 4))->search(sPj2Tags[sel])->getBounds()->i.x) + width * lbl_80543E00;
             pos[1] = y;
             pos[2] = lbl_80543DFC;
-            ((MenuEmitters8044*)self)->e[2] = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DF0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
+            ((MenuEmitters8044*)self)->e[2] = (JPABaseEmitter*)SpawnParticleEffect(0, pos, lbl_80543DF0[sel], 0, 0, 0, 0, 1, lbl_80543E04);
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[2] + 0xf4) |= 0x40;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[2] + 0xf4) |= 1;
             *(u32*)((u8*)((MenuEmitters8044*)self)->e[2] + 0xf4) |= 2;
@@ -654,7 +654,7 @@ extern "C" void fn_8044D894(u8* self) {
                          (*(J2DPane**)(self + 4))->search(sPhuTags[i])->getBounds()->i.x + width * lbl_80543E00;
                 pos[1] = y;
                 pos[2] = lbl_80543DFC;
-                *(JPABaseEmitter**)(self + 0x6c + i * 4) = (JPABaseEmitter*)fn_8013CC50(0, pos, sItemParticlesA[i], 0, 0, 0, 0, 1, lbl_80543E04);
+                *(JPABaseEmitter**)(self + 0x6c + i * 4) = (JPABaseEmitter*)SpawnParticleEffect(0, pos, sItemParticlesA[i], 0, 0, 0, 0, 1, lbl_80543E04);
             }
             if (*(JPABaseEmitter**)(self + 0x88 + i * 4) == NULL) {
                 f32 height;
@@ -671,7 +671,7 @@ extern "C" void fn_8044D894(u8* self) {
                          (*(J2DPane**)(self + 4))->search(sPhuTags[i])->getBounds()->i.x + width * lbl_80543E00;
                 pos[1] = y;
                 pos[2] = lbl_80543DFC;
-                *(JPABaseEmitter**)(self + 0x88 + i * 4) = (JPABaseEmitter*)fn_8013CC50(0, pos, sItemParticlesB[i], 0, 0, 0, 0, 1, lbl_80543E04);
+                *(JPABaseEmitter**)(self + 0x88 + i * 4) = (JPABaseEmitter*)SpawnParticleEffect(0, pos, sItemParticlesB[i], 0, 0, 0, 0, 1, lbl_80543E04);
             }
         } else {
             (*(J2DPane**)(self + 4))->search(sPadhuTags[i])->show();
@@ -700,7 +700,7 @@ extern "C" void fn_8044D894(u8* self) {
                           (*(J2DPane**)(self + 4))->search(sPj2Tags[i])->getBounds()->i.x) + width * lbl_80543E00;
                 pos[1] = y;
                 pos[2] = lbl_80543DFC;
-                *(JPABaseEmitter**)(self + 0xb0 + i * 4) = (JPABaseEmitter*)fn_8013CC50(0, pos, lbl_80543DD8[i], 0, 0, 0, 0, 1, lbl_80543E04);
+                *(JPABaseEmitter**)(self + 0xb0 + i * 4) = (JPABaseEmitter*)SpawnParticleEffect(0, pos, lbl_80543DD8[i], 0, 0, 0, 0, 1, lbl_80543E04);
             }
         } else {
             (*(J2DPane**)(self + 4))->search(sPj2Tags[i])->hide();

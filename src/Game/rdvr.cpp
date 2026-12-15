@@ -22,7 +22,7 @@ extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
 extern "C" void fn_801EEC98(void* this_, void*, u16*, s32, f32*, s32*, s32, s32);
 extern "C" void fn_801F2B7C(void* this_, s32, s32, s32);
 extern "C" void fn_801F714C(u16* a, u16 target, s32 b, s32 step);
-extern "C" JPABaseEmitter* fn_8013CC50(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 
 class RDVR {
 public:
@@ -83,7 +83,7 @@ public:
         }
     }
     JPABaseEmitter* spawn(s32 id) {
-        JPABaseEmitter* e = fn_8013CC50(mRoomId, &mPos, id, 0, 1, 0, 0, 1, 1.0f);
+        JPABaseEmitter* e = SpawnParticleEffect(mRoomId, &mPos, id, 0, 1, 0, 0, 1, 1.0f);
         if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
             e->setGlobalPrmColor(mColorR, mColorG, mColorB);
         }
@@ -189,7 +189,7 @@ extern "C" void fn_8018299C(RDVR* this_) {
         this_->mFieldB8 = 1;
         if (this_->mSandEmitter == 0) {
             this_->spawn(0x1da);
-            this_->mSandEmitter = fn_8013CC50(this_->mRoomId, &this_->mPos, 0x1db, 0, 1, 0, 0, 1, 1.0f);
+            this_->mSandEmitter = SpawnParticleEffect(this_->mRoomId, &this_->mPos, 0x1db, 0, 1, 0, 0, 1, 1.0f);
             if (*((u8*)fn_802D6A9C() + 0x131f2) == 1) {
                 this_->syncColor();
             }

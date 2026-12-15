@@ -7,7 +7,7 @@ extern TblEnt lbl_8046A238[];
 extern "C" void fn_8020F80C(void* self, char* p);
 extern "C" u16 fn_8022461C(void* pos, u32 room);
 extern "C" void fn_801F0E34(void* self, u32 id, s32 flag);
-extern "C" void* fn_8013CC50(u32 id, void* pos, u16 kind, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u16 kind, s32 a, f32 scale, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801CB7A0(void* obj);
 extern "C" void fn_801CB71C(void* a, void* b, s32 c, s32 d);
 extern "C" u8 fn_8023BCD4(s32 holder);
@@ -106,7 +106,7 @@ extern "C" void fn_8020FADC(char* self)
         if (bVar1) {
             fn_801F0E34(self, 0x4007f, 0);
             if (*(void**)(self + 0x358) == 0) {
-                *(void**)(self + 0x358) = fn_8013CC50(*(u32*)(self + 4), self + 0xc, 0x4d2, 0, 1.0f, 0, 0, 0, 1);
+                *(void**)(self + 0x358) = SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 0x4d2, 0, 1.0f, 0, 0, 0, 1);
             }
         } else {
             bVar2 = true;

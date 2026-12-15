@@ -48,7 +48,7 @@ f32 m25C;
 extern "C" void fn_8013CB44(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8035C15C(char* p, s32 x);
 extern "C" void fn_8035C1C4(char* p, s32 x, u32 y);
-extern "C" s32 fn_8013CC50(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 arg);
 extern const f32 lbl_80542968;
 extern const f32 lbl_8054296C;
@@ -289,10 +289,10 @@ extern "C" void fn_8035D1CC(char* p) {
         *(s32*)(p + 0x240) = 3;
         JGeometry::TVec3<f32> saved = *(JGeometry::TVec3<f32>*)(p + 0xc);
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_80542968;
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, first[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, first[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
         const u16* __restrict second = ((T35Tables*)base)->second;
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_8054296C;
-        fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, second[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, second[*(u32*)(p + 0x90) & 7], 0, 0, 0, 0, 1);
         *(JGeometry::TVec3<f32>*)(p + 0xc) = saved;
         fn_801F0E34(p, 0x400d9, 0);
         return;
@@ -313,8 +313,8 @@ extern "C" void fn_8035D1CC(char* p) {
         fn_8035C1C4(p, 10, frames[*(u32*)(p + 0x90) & 7]);
         }
         *(f32*)(p + 0x14) = lbl_80542970;
-        *(s32*)(p + 0x274) = fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x32c, -1, -1, 0, 0, 1);
-        *(s32*)(p + 0x278) = fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x184, -1, -1, 0, 0, 1);
+        *(s32*)(p + 0x274) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x32c, -1, -1, 0, 0, 1);
+        *(s32*)(p + 0x278) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_80542954, 0x184, -1, -1, 0, 0, 1);
         const u8* t;
         char* obj = *(char**)(p + 0x274);
         if (obj != 0) {

@@ -12,7 +12,7 @@ static inline u8** copyActorPointers(u8** first, u8** last, u8** result) {
 
 
 extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size);
-extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void GetActorPool(void);
 extern "C" void fn_801F6884(void);
 extern "C" void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
@@ -617,10 +617,10 @@ process:
                         pos[0] = lbl_8053C798;
                         pos[1] = lbl_8053C798;
                         pos[2] = lbl_8053C798;
-                        fn_8013CC50(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        fn_8013CC50(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        fn_8013CC50(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
-                        fn_8013CC50(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
+                        SpawnParticleEffect(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
                     }
                     if (*(s32*)(self + 0x4) >= *(s32*)(self + 0x8) / 2 + 1) {
                         if (self[2] != 0 && *(s32*)(self + 0x10) > 0) {
@@ -732,10 +732,10 @@ extern "C" void fn_80119998(u8* self, u32 frames, u32 b, s32 mode, u32 d, u32 e,
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            fn_8013CC50(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
         *(f32*)(self + 0x14) = lbl_8053C7B0;
         *(f32*)(self + 0x18) = lbl_8053C7B0 / (f32)(*(s32*)(self + 0x8) - 1);
@@ -746,10 +746,10 @@ extern "C" void fn_80119998(u8* self, u32 frames, u32 b, s32 mode, u32 d, u32 e,
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            fn_8013CC50(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
         *(f32*)(self + 0x14) = lbl_8053C798;
         *(f32*)(self + 0x18) = lbl_8053C7B0 / (f32)(*(s32*)(self + 0x8) - 1);
@@ -760,10 +760,10 @@ extern "C" void fn_80119998(u8* self, u32 frames, u32 b, s32 mode, u32 d, u32 e,
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            fn_8013CC50(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            fn_8013CC50(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
         *(f32*)(self + 0x14) = lbl_8053C798;
         *(f32*)(self + 0x18) = lbl_8053C7B4 / (f32)(*(s32*)(self + 0x8) - 1);

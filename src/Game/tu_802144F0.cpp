@@ -19,7 +19,7 @@ extern "C" void* GetParticleSystem();
 extern "C" void fn_800EC240(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
 extern const f32 lbl_8053FBD0;
-extern "C" u8* fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u8* SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 event, s32 arg);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
@@ -133,7 +133,7 @@ extern "C" void fn_80214AF8(void* this_)
 		*(f32*)(p + 0x20) = x;
 		*(f32*)(p + 0x24) = y;
 		*(f32*)(p + 0x28) = z;
-		*(u8**)(p + 0x18) = fn_8013CC50(lbl_8053FBD0, *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0x565, 0, 1, 0, (s32)(p + 0x1c), 1);
+		*(u8**)(p + 0x18) = SpawnParticleEffect(lbl_8053FBD0, *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0x565, 0, 1, 0, (s32)(p + 0x1c), 1);
 	}
 	fn_801F0E34(*(void**)(p + 0x34), 0x4000E, 0);
 }
@@ -211,7 +211,7 @@ extern "C" void __dt__19JPAParticleCallBackFv(void* this_, s16 flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
-extern "C" u8* fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" u8* SpawnParticleEffect(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
 extern char* lbl_8053AB10;
 class JPABaseEmitter;
@@ -223,16 +223,16 @@ extern const f32 lbl_8053FBA0;
 extern const f32 lbl_8053FBA4;
 
 static inline void spawn(u8* o, s32 id, s32 f) {
-    fn_8013CC50(lbl_8053FBA4, *(u32*)(o + 4), o + 0xc, id, 0, f, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, *(u32*)(o + 4), o + 0xc, id, 0, f, 0, 0, 1);
 }
 
 static inline void spawn2(u8* self, s32 id, s32 f) {
     u8* o = *(u8**)(self + 0x34);
-    fn_8013CC50(lbl_8053FBA4, *(u32*)(o + 4), o + 0xc, id, 0, f, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, *(u32*)(o + 4), o + 0xc, id, 0, f, 0, 0, 1);
 }
 
 static inline void spawn3(void* pos, u32 owner, s32 id, s32 f) {
-    fn_8013CC50(lbl_8053FBA4, owner, pos, id, 0, f, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, owner, pos, id, 0, f, 0, 0, 1);
 }
 
 struct CbActor {
@@ -286,7 +286,7 @@ void fn_802144F0(u8* this_) {
     u8* o = *(u8**)(this_ + 0x34);
     JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(o + 0xc));
     pos.y += lbl_8053FBA0;
-    fn_8013CC50(lbl_8053FBA4, *(u32*)(o + 4), &pos, 0x3cf, 0, 0, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, *(u32*)(o + 4), &pos, 0x3cf, 0, 0, 0, 0, 1);
 }
 
 void fn_80214578(u8* this_) {
@@ -308,8 +308,8 @@ void fn_80214578(u8* this_) {
         pos.y += 18.0f;
         break;
     }
-    fn_8013CC50(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0xcb, 0, 1, 0, 0, 1);
-    fn_8013CC50(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0xcc, 0, 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0xcb, 0, 1, 0, 0, 1);
+    SpawnParticleEffect(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0xcc, 0, 1, 0, 0, 1);
 }
 
 #pragma push
@@ -321,11 +321,11 @@ void fn_802146A4(const u8* this_) {
     if (*(u32*)(o + 0x524) & 0x400) {
         f = 1;
     }
-    ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))fn_8013CC50)(*(u32*)(o + 4), o + 0xc, 0x416, 0, f - 1, 0, 0, 1, lbl_8053FBA4);
+    ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(o + 4), o + 0xc, 0x416, 0, f - 1, 0, 0, 1, lbl_8053FBA4);
     const Actor* actor = *(const Actor* const*)(self + 0x34);
     const Vec* pos = &actor->field_0C;
     u32 owner = actor->field_04;
-    ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))fn_8013CC50)(owner, (void*)pos, 0x417, 0, f, 0, 0, 1, lbl_8053FBA4);
+    ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(owner, (void*)pos, 0x417, 0, f, 0, 0, 1, lbl_8053FBA4);
 }
 #pragma pop
 extern "C" u8* fn_801C0D70(void* o);
@@ -339,19 +339,19 @@ extern "C" void fn_80214740(u8* this_, u32 owner, void* pos, u8 flag) {
         f = 1;
     }
     if (*(s32*)(fn_801C0D70(*(u8**)(this_ + 0x34)) + 0x50) >= 0) {
-        ((SpawnFn)fn_8013CC50)(owner, pos, 0x1d6, 0, f, 0, 0, 1, lbl_8053FBA4);
-        ((SpawnFn)fn_8013CC50)(owner, pos, 0x1d7, 0, f, 0, 0, 1, lbl_8053FBA4);
-        ((SpawnFn)fn_8013CC50)(owner, pos, 0x1d8, 0, f, 0, 0, 1, lbl_8053FBA4);
-        ((SpawnFn)fn_8013CC50)(owner, pos, 0x1d9, 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d6, 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d7, 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d8, 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, 0x1d9, 0, f, 0, 0, 1, lbl_8053FBA4);
         fn_801F0E34(*(void**)(this_ + 0x34), 0x400d6, 0);
     } else {
         const u16* ids = lbl_8053FB90;
         if (flag) {
             ids = lbl_8053FB98;
         }
-        ((SpawnFn)fn_8013CC50)(owner, pos, ids[0], 0, f - 1, 0, 0, 1, lbl_8053FBA4);
-        ((SpawnFn)fn_8013CC50)(owner, pos, ids[1], 0, f, 0, 0, 1, lbl_8053FBA4);
-        ((SpawnFn)fn_8013CC50)(owner, pos, ids[2], 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, ids[0], 0, f - 1, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, ids[1], 0, f, 0, 0, 1, lbl_8053FBA4);
+        ((SpawnFn)SpawnParticleEffect)(owner, pos, ids[2], 0, f, 0, 0, 1, lbl_8053FBA4);
         s32 id = 0x40048;
         if (flag) {
             id = 0x4004e;
@@ -380,7 +380,7 @@ extern "C" void fn_80214E50(u8* this_) {
         *(f32*)(this_ + 0xc) = y;
         z += d;
         *(f32*)(this_ + 0x10) = z;
-        *(u8**)(this_ + 0) = fn_8013CC50(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0x33b, 0, 1, 0, (s32)(this_ + 4), 1);
+        *(u8**)(this_ + 0) = SpawnParticleEffect(lbl_8053FBA4, *(u32*)(*(u8**)(this_ + 0x34) + 4), &pos, 0x33b, 0, 1, 0, (s32)(this_ + 4), 1);
         u8* e = *(u8**)(this_ + 0);
         if (e != 0) *(u32*)(e + 0xf4) |= 0x40;
     }

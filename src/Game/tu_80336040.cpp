@@ -89,7 +89,7 @@ extern "C" s32 fn_80336040(Actor* self) {
 extern "C" void fn_80336294(void) {
 }
 
-extern "C" JPABaseEmitter* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8013CB44(JPABaseEmitter* e, void* pos, s32 a, s32 b, s32 c);
 extern "C" void fn_8038BD08(s32 a, s32 b, s32 c, void* d, s32 e);
 extern "C" u8 fn_80230224(s32 i, s32 b);
@@ -139,21 +139,21 @@ extern "C" void fn_80336298(Actor* self) {
                     if (*(JPABaseEmitter**)(p + 0x2a0 + i * 4) == 0) {
                         switch (i) {
                         case 0:
-                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x477, 0, -1, 0, 0, 1, 1.0f);
+                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x477, 0, -1, 0, 0, 1, 1.0f);
                             break;
                         case 1:
-                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x479, 0, -1, 0, 0, 1, 1.0f);
+                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x479, 0, -1, 0, 0, 1, 1.0f);
                             break;
                         case 2:
-                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x476, 0, -1, 0, 0, 1, 1.0f);
+                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x476, 0, -1, 0, 0, 1, 1.0f);
                             break;
                         case 3:
-                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x478, 0, -1, 0, 0, 1, 1.0f);
+                            *(JPABaseEmitter**)(p + 0x2a0 + i * 4) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x478, 0, -1, 0, 0, 1, 1.0f);
                             break;
                         }
                     }
                     if (*(JPABaseEmitter**)(p + 0x2b0 + i * 4) == 0) {
-                        *(JPABaseEmitter**)(p + 0x2b0 + i * 4) = fn_8013CC50(*(s32*)(p + 4), p + 0xc, 0x475, 0, -1, 0, 0, 1, 1.0f);
+                        *(JPABaseEmitter**)(p + 0x2b0 + i * 4) = SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, 0x475, 0, -1, 0, 0, 1, 1.0f);
                     }
                     p[0x281 + i] = 0;
                 }
@@ -221,9 +221,9 @@ extern "C" void fn_80336298(Actor* self) {
                     *(f32*)(p + 0x27c) += 0.5f;
                 } else if ((*(s32*)(p + 0x258) >= 2 || p[0x280] == 1) && p[0x281 + k] == 0) {
                     JGeometry::TVec3<f32> a(6.0f + pos.x, pos.y - 29.0f, pos.z);
-                    fn_8013CC50(*(s32*)(p + 4), &a, 0xcb, 0, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(s32*)(p + 4), &a, 0xcb, 0, 1, 0, 0, 1, 1.0f);
                     JGeometry::TVec3<f32> b(6.0f + pos.x, pos.y - 29.0f, pos.z);
-                    fn_8013CC50(*(s32*)(p + 4), &b, 0xcc, 0, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(*(s32*)(p + 4), &b, 0xcc, 0, 1, 0, 0, 1, 1.0f);
                     p[0x281 + k] = 1;
                 }
                 j++;

@@ -18,7 +18,7 @@ extern "C" s32 fn_801F7A08(void*, s32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" void Actor_CreateByID(void*, s32, s32, void*, s32, s32, s32);
-extern "C" void fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" u8 fn_8038BD08(s32, s32, u32, JGeometry::TVec3<f32>*, s32);
 inline u8 requestMessage(s32 player, s32 id, u32 room, const JGeometry::TVec3<f32>& pos, s32 flags) {
     JGeometry::TVec3<f32> copy(pos);
@@ -48,8 +48,8 @@ static inline void spawnCase4Inner(void* p) {
     pos[0] = x;
     pos[1] = y;
     pos[2] = lbl_8053CAE4;
-    fn_8013CC50(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33c, 1, 2, 0, 0, 1);
-    fn_8013CC50(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33d, 1, 2, 0, 0, 1);
+    SpawnParticleEffect(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33c, 1, 2, 0, 0, 1);
+    SpawnParticleEffect(*(s32*)((u8*)p + 4), pos, lbl_8053CAE8, 0x33d, 1, 2, 0, 0, 1);
 }
 static inline void spawnCase4(void* p) {
     fn_80458F9C(lbl_8053AF80, 0x3c);

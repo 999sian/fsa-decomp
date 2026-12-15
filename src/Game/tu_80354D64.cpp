@@ -32,7 +32,7 @@ struct MrtaResMgr {
 extern "C" char __vt__4MRTA[];
 extern "C" void fn_801EE434(void* p);
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void* fn_8013CC50(u32, void*, u16, s32, f32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, u32);
 extern "C" void detach__5ActorFv(void*);
 extern "C" u16 fn_8022461C(f32* pos);
@@ -176,7 +176,7 @@ extern "C" void fn_80354FE8(Mrta* this_) {
                 break;
             }
             if (this_->mEmitter == 0) {
-                this_->mEmitter = fn_8013CC50(this_->field_04, &this_->field_0C, effect, 0, 1.0f, -2, 0, 0, 1);
+                this_->mEmitter = SpawnParticleEffect(this_->field_04, &this_->field_0C, effect, 0, 1.0f, -2, 0, 0, 1);
             }
         }
     }
@@ -249,9 +249,9 @@ extern "C" void fn_803554B8(void* this_)
         }
         break;
     }
-    fn_8013CC50(*(u32*)(p + 4), p + 0xc, id0, 1, 1.0f, 0, 0, 0, 1);
-    fn_8013CC50(*(u32*)(p + 4), p + 0xc, id1, 1, 1.0f, 0, 0, 0, 1);
-    fn_8013CC50(*(u32*)(p + 4), p + 0xc, id2, 1, 1.0f, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id0, 1, 1.0f, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id1, 1, 1.0f, 0, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, id2, 1, 1.0f, 0, 0, 0, 1);
     fn_801F0E34(this_, 0x30003, 0);
     detach__5ActorFv(this_);
 }

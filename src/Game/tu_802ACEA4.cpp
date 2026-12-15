@@ -234,7 +234,7 @@ void fn_8023A89C(void* box, s32 room, void* out);
 u8 fn_8023A97C(s32 idx, void* box, s32 room, void* out);
 u8 fn_802D800C(void* mgr, s32 idx);
 u16 fn_802F9908(void* mgr, s32 room, u32 key);
-void fn_8013CC50(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
+void SpawnParticleEffect(s32 room, Vec* vec, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 void fn_801F0E34(Actor* a, u32 id, s32 n);
 void fn_802D79E8(void* mgr, s32 room, s32 n, f32 a, f32 b);
 char* fn_802D9C4C(void* mgr);
@@ -378,13 +378,13 @@ extern "C" void fn_802ADC18(Actor* a) {
                 if (!(u8)a->v11()) break;
             }
             JGeometry::TVec3<f32> v0(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v0, 0x381, 0, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v0, 0x381, 0, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v1(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v1, 0x382, 0, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v1, 0x382, 0, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v2(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v2, 0x383, 0, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v2, 0x383, 0, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v3(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v3, 0x384, 0, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v3, 0x384, 0, 0, 0, 0, 1, lbl_805408CC);
             if (hit >= 0) {
                 a->v10(0xff, 1);
                 fn_801F0E34(a, 0x30009, 0);
@@ -516,13 +516,13 @@ extern "C" void fn_802ADC18(Actor* a) {
             }
             *(s32*)(p + 0x230) = 2;
             JGeometry::TVec3<f32> v0(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v0, 0x381, 1, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v1(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v1, 0x382, 1, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v1, 0x382, 1, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v2(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v2, 0x383, 1, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v2, 0x383, 1, 0, 0, 0, 1, lbl_805408CC);
             JGeometry::TVec3<f32> v3(lbl_805408DC + a->field_0C.x, lbl_805408DC + a->field_0C.y, lbl_805408C8);
-            fn_8013CC50(a->field_04, &v3, 0x384, 1, 0, 0, 0, 1, lbl_805408CC);
+            SpawnParticleEffect(a->field_04, &v3, 0x384, 1, 0, 0, 0, 1, lbl_805408CC);
         }
         break;
     case 6: {
@@ -548,16 +548,16 @@ extern "C" void fn_802ADC18(Actor* a) {
                 v4.x = lbl_805408EC + (lbl_805408F0 + a->field_0C.x);
                 v4.y = lbl_805408EC + a->field_0C.y;
                 v4.z = lbl_805408C8;
-                fn_8013CC50(a->field_04, &v4, 0x263, 0, 0, 0, 0, 1, lbl_805408CC);
+                SpawnParticleEffect(a->field_04, &v4, 0x263, 0, 0, 0, 0, 1, lbl_805408CC);
                 if (*(s32*)(p + 0x234) == 4) {
                     char* name = fn_802D9C4C(fn_802D6A9C());
-                    fn_8013CC50(a->field_04, &v4, 0x82, 1, 0, 0, 0, 1, lbl_805408CC);
-                    fn_8013CC50(a->field_04, &v4, 0x83, 1, 0, 0, 0, 1, lbl_805408CC);
-                    fn_8013CC50(a->field_04, &v4, 0x84, 1, 0, 0, 0, 1, lbl_805408CC);
+                    SpawnParticleEffect(a->field_04, &v4, 0x82, 1, 0, 0, 0, 1, lbl_805408CC);
+                    SpawnParticleEffect(a->field_04, &v4, 0x83, 1, 0, 0, 0, 1, lbl_805408CC);
+                    SpawnParticleEffect(a->field_04, &v4, 0x84, 1, 0, 0, 0, 1, lbl_805408CC);
                     if (name[0] == 'r' || name[0] == 's' || name[0] == 'y') {
-                        fn_8013CC50(a->field_04, &v4, 0x80, 1, 0, 0, 0, 1, lbl_805408CC);
+                        SpawnParticleEffect(a->field_04, &v4, 0x80, 1, 0, 0, 0, 1, lbl_805408CC);
                     } else {
-                        fn_8013CC50(a->field_04, &v4, 0x81, 1, 0, 0, 0, 1, lbl_805408CC);
+                        SpawnParticleEffect(a->field_04, &v4, 0x81, 1, 0, 0, 0, 1, lbl_805408CC);
                     }
                     fn_801F0E34(a, 0x30001, 0);
                 } else {

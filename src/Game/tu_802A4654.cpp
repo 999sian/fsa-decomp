@@ -212,7 +212,7 @@ struct Goal {
 };
 
 extern "C" u8* GetActorPool(void);
-extern "C" JPABaseEmitter* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -260,10 +260,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
                     setGoalPos(this_, pos, i);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
                     this_->mIdleDelay = 60;
                     this_->mIdleOn = 0;
                 }
@@ -276,10 +276,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
                     setGoalPos(this_, pos, i);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                    fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                    SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
                     this_->mIdleDelay = 60;
                     this_->mIdleOn = 0;
                 }
@@ -291,10 +291,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
             pos.z = this_->mPos.z;
             for (i = 0; i < 4; i++) {
                 setGoalPos(this_, pos, i);
-                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
-                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
-                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
-                fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x202, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x203, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x204, 0, -4, 0, 0, 1);
+                SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x205, 1, 0, 0, 0, 1);
                 this_->mIdleDelay = 60;
                 this_->mIdleOn = 0;
             }
@@ -410,9 +410,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                         this_->mIdleEmitB[i] = NULL;
                     }
                     setGoalPos(this_, pos, i);
-                    this_->mRingEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
-                    this_->mRingEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
-                    this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
+                    this_->mRingEmitA[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
+                    this_->mRingEmitB[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
+                    this_->mRingEmitC[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
                     fn_8023EE28(i);
                 }
                 s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
@@ -476,9 +476,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                                 this_->mIdleEmitB[j] = NULL;
                             }
                             setGoalPos(this_, pos, j);
-                            this_->mRingEmitA[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][0], 1, -1, 0, 0, 1);
-                            this_->mRingEmitB[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][1], 1, -1, 0, 0, 1);
-                            this_->mRingEmitC[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
+                            this_->mRingEmitA[j] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][0], 1, -1, 0, 0, 1);
+                            this_->mRingEmitB[j] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][1], 1, -1, 0, 0, 1);
+                            this_->mRingEmitC[j] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
                             fn_8023EE28(j);
                         }
                         s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
@@ -550,10 +550,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     if (this_->mPlayer[i] >= 0) {
                         JGeometry::TVec3f effPosA(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
                                                   this_->mPlayerPos[i].z);
-                        fn_8013CC50(this_->mRoom, &effPosA, 1.0f, 0xcb, 1, 0, 0, 0, 1);
+                        SpawnParticleEffect(this_->mRoom, &effPosA, 1.0f, 0xcb, 1, 0, 0, 0, 1);
                         JGeometry::TVec3f effPosB(7.0f + this_->mPlayerPos[i].x, this_->mPlayerPos[i].y - 27.0f,
                                                   this_->mPlayerPos[i].z);
-                        fn_8013CC50(this_->mRoom, &effPosB, 1.0f, 0xcc, 1, 0, 0, 0, 1);
+                        SpawnParticleEffect(this_->mRoom, &effPosB, 1.0f, 0xcc, 1, 0, 0, 0, 1);
                         fn_80230FD0(this_->mPlayer[i], 0x2000e);
                     }
                 }
@@ -586,10 +586,10 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         pos.z = this_->mPos.z;
         for (i = 0; i < 4; i++) {
             setGoalPos(this_, pos, i);
-            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
-            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
-            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
-            fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][3], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][0], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][1], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
+            SpawnParticleEffect(this_->mRoom, &pos, 1.0f, sGoalClearEffects[this_->mPlayer[i]][3], 1, 0, 0, 0, 1);
         }
         this_->mFadeDelay = 30;
         fn_80230FD0(0, 0x20023);
@@ -661,8 +661,8 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         pos.z = this_->mPos.z;
         for (i = 0; i < 4; i++) {
             setGoalPos(this_, pos, i);
-            this_->mIdleEmitA[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
-            this_->mIdleEmitB[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
+            this_->mIdleEmitA[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x200, 1, 0, 0, 0, 1);
+            this_->mIdleEmitB[i] = SpawnParticleEffect(this_->mRoom, &pos, 1.0f, 0x201, 1, 0, 0, 0, 1);
         }
         this_->mIdleOn = 1;
     } else {

@@ -310,7 +310,7 @@ extern char lbl_8053A148[8];
 extern "C" void fn_801D0ED0(void* this_);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" void fn_801D1D60(void* this_);
-extern "C" s32 fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" s32 SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801DAF14(void* singleton, s32 id);
 extern "C" void fn_801D2608(void*, const char*, int);
 extern "C" void fn_801D22DC(void*, int, int, int);
@@ -355,7 +355,7 @@ extern "C" void fn_801DBCEC(char* p) {
     fn_801D22DC(p + 0x270, 0, 2, 0);
     *(f32*)(p + 0x2a0) = lbl_8053F338;
     fn_801D1D60(p + 0x270);
-    *(s32*)(p + 0x2e4) = fn_8013CC50(*(s32*)(p + 0x4), p + 0xc, lbl_8053F2E0, 0x258, 1, 0, 0, 0, 1);
+    *(s32*)(p + 0x2e4) = SpawnParticleEffect(*(s32*)(p + 0x4), p + 0xc, lbl_8053F2E0, 0x258, 1, 0, 0, 0, 1);
     if (*(s32*)(p + 0x16c) == -1) {
         fn_801DAF14(fn_801DAC6C(), *(s32*)(p + 0x198));
     }

@@ -120,7 +120,7 @@ static inline u32 menuBootText(u32* table, const int index) { return table[index
 extern "C" void fn_804446F0(void*, s32);
 extern "C" void fn_80402E70(void*);
 extern u8* sManager__8JUTVideo;
-extern "C" void* fn_8013CC50(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 struct Tu80406ResMgr {
 	virtual void v0();
@@ -3791,14 +3791,14 @@ extern "C" void fn_80405FC0(u8* self) {
 						p2[0] = 7.0f + pos[0];
 						p2[1] = pos[1] - 27.0f;
 						p2[2] = pos[2];
-						*(void**)(q + 0x2cc) = fn_8013CC50(0, 1.0f, p2, 0xcb, 1, 0, 0, 0, 1);
+						*(void**)(q + 0x2cc) = SpawnParticleEffect(0, 1.0f, p2, 0xcb, 1, 0, 0, 0, 1);
 						*(u32*)((u8*)*(void**)(q + 0x2cc) + 0xf4) |= 0x40;
 					}
 					if (*(void**)(q + 0x2dc) == 0) {
 						p3[0] = 7.0f + pos[0];
 						p3[1] = pos[1] - 27.0f;
 						p3[2] = pos[2];
-						*(void**)(q + 0x2dc) = fn_8013CC50(0, 1.0f, p3, 0xcc, 1, 0, 0, 0, 1);
+						*(void**)(q + 0x2dc) = SpawnParticleEffect(0, 1.0f, p3, 0xcc, 1, 0, 0, 0, 1);
 						*(u32*)((u8*)*(void**)(q + 0x2dc) + 0xf4) |= 0x40;
 					}
 				}
@@ -3845,7 +3845,7 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
     rec.b1c = 1;
     ((u8*)&rec.w10)[3] = (s32)(lbl_805438DC * *(f32*)(self + 0x400));
     if (*(void**)(self + 0x308) == 0) {
-        *(void**)(self + 0x308) = fn_8013CC50(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
+        *(void**)(self + 0x308) = SpawnParticleEffect(0, lbl_805438BC, pos, 0x32c, 1, 0, 0, 0, 1);
         const u8* colors = tbl->colorTable()[0];
         u32 color = *(s32*)(self + 0x340) * 3;
         u8* emitter = *(u8**)(self + 0x308);
@@ -3860,7 +3860,7 @@ extern "C" void fn_80406634(u8* self, s32 style, s32 enabled) {
         fn_8013CB44(*(void**)(self + 0x308), pos, 1, 0, 1);
     }
     if (*(void**)(self + 0x30c) == 0) {
-        *(void**)(self + 0x30c) = fn_8013CC50(0, lbl_805438BC, pos, 0x184, 1, 0, 0, 0, 1);
+        *(void**)(self + 0x30c) = SpawnParticleEffect(0, lbl_805438BC, pos, 0x184, 1, 0, 0, 0, 1);
     } else {
         fn_8013CB44(*(void**)(self + 0x30c), pos, 1, 0, 1);
     }
@@ -3906,7 +3906,7 @@ extern "C" BOOL fn_80404074(u8* self, s32 p, s32 a, s32* out) {
 	return FALSE;
 }
 #pragma opt_loop_invariants reset
-extern "C" void* fn_8013CC50(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void* SpawnParticleEffect(void* mgr, f32 scale, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 lbl_8048CC40[];
 static inline void menuMarkerEulerMtx(f32 m[3][4], const f32 s, const f32 ax, const f32 ay, const f32 az) {
     f32 sz, cy, cx, cz, sy, sx;
@@ -3967,15 +3967,15 @@ extern "C" void fn_804069E8(u8* self) {
 			if (i == out) {
 				if (*(s32*)(self + 0x35c) == 10) {
 					if (*(void**)(self + 0x2ec) == 0) {
-						*(void**)(self + 0x2ec) = fn_8013CC50(0, 1.0f, pos, 0x7b, 1, 0, 0, 0, 1);
+						*(void**)(self + 0x2ec) = SpawnParticleEffect(0, 1.0f, pos, 0x7b, 1, 0, 0, 0, 1);
 						(*(JPABaseEmitter**)(self + 0x2ec))->flags |= 0x40;
 					}
 					if (*(void**)(self + 0x2f0) == 0) {
-						*(void**)(self + 0x2f0) = fn_8013CC50(0, 1.0f, pos, 0x7c, 1, 0, 0, 0, 1);
+						*(void**)(self + 0x2f0) = SpawnParticleEffect(0, 1.0f, pos, 0x7c, 1, 0, 0, 0, 1);
 						(*(JPABaseEmitter**)(self + 0x2f0))->flags |= 0x40;
 					}
 					if (*(void**)(self + 0x2f4) == 0) {
-						*(void**)(self + 0x2f4) = fn_8013CC50(0, 1.0f, pos, 0x7d, 1, 0, 0, 0, 1);
+						*(void**)(self + 0x2f4) = SpawnParticleEffect(0, 1.0f, pos, 0x7d, 1, 0, 0, 0, 1);
 						(*(JPABaseEmitter**)(self + 0x2f4))->flags |= 0x40;
 					}
 					if (*(void**)(q + 0x2f8)) {

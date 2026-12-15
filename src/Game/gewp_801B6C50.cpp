@@ -64,7 +64,7 @@ extern "C" void fn_80128C58(s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* reg);
 extern "C" void* fn_801F6884(void* reg);
-extern "C" JPABaseEmitter* fn_8013CC50(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" JPABaseEmitter* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" s32 fn_8022EA0C(s32 p);
 extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
 extern "C" void fn_8022FE80(s32 a, u32 room, void* b, s32 c, s32 d);
@@ -144,8 +144,8 @@ extern "C" void fn_801B6C54(Gewp* p) {
         }
         q = p;
         for (index = 0; index < 4; index++, q = (Gewp*)((u8*)q + 4)) {
-            fn_8013CC50(p->room, fn_8023E724(index), 0x3ae, 1, 1, 0, 0, 1, 1.0f);
-            q->eff[0] = fn_8013CC50(p->room, fn_8023E724(index), 0x3ac, 1, 1, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(p->room, fn_8023E724(index), 0x3ae, 1, 1, 0, 0, 1, 1.0f);
+            q->eff[0] = SpawnParticleEffect(p->room, fn_8023E724(index), 0x3ac, 1, 1, 0, 0, 1, 1.0f);
         }
         p->timers[1] = 120;
         p->state = 1;
@@ -193,15 +193,15 @@ extern "C" void fn_801B6C54(Gewp* p) {
                 p->timers[0] = 8;
                 p->x244 = 0x3f;
                 for (s32 i = 0; i < 4; i++) {
-                    fn_8013CC50(p->room, fn_8023E724(i), 0x489, 0, 0, 0, 0, 1, 1.0f);
-                    fn_8013CC50(p->room, fn_8023E724(i), 0x551, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x489, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x551, 0, 0, 0, 0, 1, 1.0f);
                 }
                 p->timers[1] = 240;
                 p->state = 4;
                 break;
             case 1:
                 for (s32 i = 0; i < 4; i++) {
-                    fn_8013CC50(p->room, fn_8023E724(i), 0x48a, 1, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x48a, 1, 1, 0, 0, 1, 1.0f);
                 }
                 p->timers[1] = 100;
                 p->state = 3;

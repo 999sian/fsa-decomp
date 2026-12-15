@@ -92,7 +92,7 @@ extern "C" f32 lbl_80542B64;
 extern "C" f32 lbl_80542B68;
 extern "C" f32 lbl_80542B6C;
 extern "C" f32 lbl_80542B70;
-extern "C" void* fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119958(void);
 extern "C" s32 fn_8030AAF4(s32);
@@ -127,7 +127,7 @@ typedef void* (*CreateEffectFunc)(u32 room, void* pos, u32 id, s32 a, s32 b, s32
 // Replaces each of the room's four looping emitters with its ending effect.
 static inline void fn_80362C44_endRoomEmitters(EtcEmitters* self, void* pos) {
     for (int i = 0; i < 4; i++) {
-        ((CreateEffectFunc)fn_8013CC50)(0, pos, lbl_80542AF0[i], 0, 0, 0, 0, 1, 1.0f);
+        ((CreateEffectFunc)SpawnParticleEffect)(0, pos, lbl_80542AF0[i], 0, 0, 0, 0, 1, 1.0f);
         fn_80362C44_deleteEmitter(self->mRoomEmitters[i]);
     }
 }
@@ -494,13 +494,13 @@ extern "C" void fn_80362C44(char* self) {
             v.z = 0.0f;
             v.y = 0.0f;
             v.x = 0.0f;
-            fn_8013CC50(0, &v, 1.0f, 0x55a, 0, 0, 0, 0, 1);
-            fn_8013CC50(0, &v, 1.0f, 0x55b, 0, 0, 0, 0, 1);
-            fn_8013CC50(0, &v, 1.0f, 0x55c, 0, 0, 0, 0, 1);
-            fn_8013CC50(0, &v, 1.0f, 0x55d, 0, 0, 0, 0, 1);
-            fn_8013CC50(0, &v, 1.0f, 0x55e, 0, 0, 0, 0, 1);
-            *(void**)(self + 0x304) = fn_8013CC50(0, &v, 1.0f, 0x558, 0, 0, 0, 0, 1);
-            *(void**)(self + 0x308) = fn_8013CC50(0, &v, 1.0f, 0x559, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(0, &v, 1.0f, 0x55a, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(0, &v, 1.0f, 0x55b, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(0, &v, 1.0f, 0x55c, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(0, &v, 1.0f, 0x55d, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(0, &v, 1.0f, 0x55e, 0, 0, 0, 0, 1);
+            *(void**)(self + 0x304) = SpawnParticleEffect(0, &v, 1.0f, 0x558, 0, 0, 0, 0, 1);
+            *(void**)(self + 0x308) = SpawnParticleEffect(0, &v, 1.0f, 0x559, 0, 0, 0, 0, 1);
             (*(s32*)(self + 0x238))++;
         }
         break;
@@ -1191,7 +1191,7 @@ extern "C" void fn_80364F60(char* this_) {
   }
 }
 
-extern "C" void* fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 extern "C" void fn_8036509C(char* self) {
     if (*(s32*)(self + 0x248) != 0) {
@@ -1205,8 +1205,8 @@ extern "C" void fn_8036509C(char* self) {
                 }
                 *(s32*)(self + 0x258) = 0;
                 *(s32*)(self + 0x264) = 0xb;
-                fn_8013CC50(*(u32*)(self + 4), self + 0xc, 1.0f, 0x15b, 0, 1, 0, 0, 1);
-                fn_8013CC50(*(u32*)(self + 4), self + 0xc, 1.0f, 0x15c, -1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 1.0f, 0x15b, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(*(u32*)(self + 4), self + 0xc, 1.0f, 0x15c, -1, 0, 0, 0, 1);
             } else if (*(s32*)(self + 0x248) == 0xa) {
                 *(s32*)(self + 0x264) = 0xa;
             } else if (*(s32*)(self + 0x248) == 8) {
@@ -1485,7 +1485,7 @@ char* p=self;char* ids=self;for(i=0;i<3;i++){
 *(s32*)(ids+0x2e8)=0x38b;p+=12;ids+=4;
 }break;
 case 1:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=2;*(s32*)(self+0x26c)=0x3ad;*(s32*)(self+0x260)=8;*(s32*)(self+0x25c)=8;*(s32*)(self+0x248)=100;*(f32*)(self+0x40)=0.25f;break;
-case 3:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x26c)=0xd5;*(s32*)(self+0x248)=0x86;*(s32*)(self+0x260)=8;*(char**)(self+0x300)=(char*)fn_8013CC50(((Actor*)self)->field_04,self+0xc,1.0f,0x555,-1,0,0,0,1);break;
+case 3:*(s32*)(self+0x238)=0;*(s32*)(self+0x258)=3;*(s32*)(self+0x26c)=0xd5;*(s32*)(self+0x248)=0x86;*(s32*)(self+0x260)=8;*(char**)(self+0x300)=(char*)SpawnParticleEffect(((Actor*)self)->field_04,self+0xc,1.0f,0x555,-1,0,0,0,1);break;
 case 4:case 17:
 if(*(s32*)(self+0x234)==4){
 *(s32*)(self+0x26c)=((const s32*)(tables+0x298))[*(s32*)(self+0x238)];
@@ -1601,7 +1601,7 @@ case 16:{
 *(f32*)(self+0xc)-=48.0f;*(s32*)(self+0x238)=0;*(f32*)(self+0x44)=0.0f;*(f32*)(self+0x40)=0.0f;*(f32*)(self+0x3c)=0.0f;
 *(s32*)(self+0x26c)=0xa3;*(s32*)(self+0x248)=240;*(s32*)(self+0x260)=7;*(s32*)(self+0x258)=2;
 JGeometry::TVec3<f32> pos;pos.y=lbl_80542AFC*(s32)(*(f32*)(self+0x10)/lbl_80542AFC)+lbl_80542AF8;pos.x=512.0f*(s32)(*(f32*)(self+0xc)*0.001953125f)+256.0f;pos.z=0.0f;
-for(i=0;i<4;i++) ((void**)(self+0x30c))[i]=fn_8013CC50(((Actor*)self)->field_04,&pos,1.0f,lbl_80542AE8[i],0,0,0,0,1);
+for(i=0;i<4;i++) ((void**)(self+0x30c))[i]=SpawnParticleEffect(((Actor*)self)->field_04,&pos,1.0f,lbl_80542AE8[i],0,0,0,0,1);
 s32 count=((ActorList80362634*)GetActorPool())->count;
 for(i=0;i<count;i++){char* obj=((ActorList80362634*)GetActorPool())->actors[i];if(obj && *(u32*)(obj+0x1a0)==0x454f574c && *(u8*)(obj+0x11c)==1){*(char**)(self+0x2fc)=obj;break;}}break;}
 }

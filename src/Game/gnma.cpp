@@ -300,7 +300,7 @@ extern "C" void fn_801AAF44(char* p) {
 #pragma opt_propagation reset
 #pragma fp_contract reset
 extern "C" u8 fn_802379E4(s32, void*);
-extern "C" JPABaseEmitter* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void fn_8013CB44(void*, void*, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
@@ -348,8 +348,8 @@ extern "C" void fn_801AB6A8(char* p) {
                 JGeometry::TVec2<f32> pos;
                 pos.set(box.i.x,box.f.y);
                 if(fn_802379E4(player,&pos)) {
-                    fn_8013CC50(*(s32*)(p+4),p+0xc,0x117,0,1,0,0,1,1.0f);
-                    fn_8013CC50(*(s32*)(p+4),p+0xc,0x118,0,1,0,0,1,1.0f);
+                    SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x117,0,1,0,0,1,1.0f);
+                    SpawnParticleEffect(*(s32*)(p+4),p+0xc,0x118,0,1,0,0,1,1.0f);
                     fn_801F0E34(p,0x400d1,0);
                 }
                 *(s32*)(p+0x230)=5;
@@ -362,8 +362,8 @@ extern "C" void fn_801AB6A8(char* p) {
             s32 fire = fn_801F2718(p,'FIRE');
             if(fire<0) fire=fn_801F2718(p,'BLZE');
             if(fire>=0) {
-            *(void**)(p+0x27c)=fn_8013CC50(*(s32*)(p+4),p+0xc,0xbb,0,-1,0,0,1,1.0f);
-            *(void**)(p+0x280)=fn_8013CC50(*(s32*)(p+4),p+0xc,0xbc,0,1,0,0,1,1.0f);
+            *(void**)(p+0x27c)=SpawnParticleEffect(*(s32*)(p+4),p+0xc,0xbb,0,-1,0,0,1,1.0f);
+            *(void**)(p+0x280)=SpawnParticleEffect(*(s32*)(p+4),p+0xc,0xbc,0,1,0,0,1,1.0f);
             *(s32*)(p+0x23c)=200;
             }
         }

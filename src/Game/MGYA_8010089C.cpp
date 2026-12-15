@@ -33,7 +33,7 @@ extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
-extern "C" s32 fn_8013CC50(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
+extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" u8 fn_8022F514(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" void fn_80238548(s32, s32, void*, s32);
@@ -126,9 +126,9 @@ extern "C" void fn_801008FC(MGYA* this_) {
     if (this_->m244 == 1) {
         JGeometry::TVec3f pos = this_->mPos;
         pos.x += lbl_8053C144;
-        fn_8013CC50(this_->m04, &pos, 0x59, 1, 1, 0, 0, 1, lbl_8053C140);
-        fn_8013CC50(this_->m04, &pos, 0x5a, 1, 1, 0, 0, 1, lbl_8053C140);
-        fn_8013CC50(this_->m04, &pos, 0x5b, 1, 1, 0, 0, 1, lbl_8053C140);
+        SpawnParticleEffect(this_->m04, &pos, 0x59, 1, 1, 0, 0, 1, lbl_8053C140);
+        SpawnParticleEffect(this_->m04, &pos, 0x5a, 1, 1, 0, 0, 1, lbl_8053C140);
+        SpawnParticleEffect(this_->m04, &pos, 0x5b, 1, 1, 0, 0, 1, lbl_8053C140);
         fn_801F0E34(this_, 0x30001, 0);
         f32 xy[2];
         xy[0] = pos.x;
@@ -228,7 +228,7 @@ extern "C" void fn_80100A90(MGYA* this_) {
             this_->m244 = 5;
         }
     }
-    fn_8013CC50(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
+    SpawnParticleEffect(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
 }
 
 extern "C" void fn_80239914(void*, s32, s32);
@@ -629,13 +629,13 @@ extern "C" void fn_80101DF0(MGYA* this_) {
         this_->m234++;
         if (this_->m234 < 0x28) {
             if ((this_->m234 & 3) == 0) {
-                fn_8013CC50(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
+                SpawnParticleEffect(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
             }
         } else {
             this_->m240 = 1;
             this_->mB0 = 0x1100;
             if (this_->m234 == 0xa0) {
-                fn_8013CC50(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
+                SpawnParticleEffect(this_->m04, &this_->mPos, 0x1da, 0, 1, 0, 0, 1, lbl_8053C140);
                 detach__5ActorFv(this_);
             }
             fn_801F3D94(this_, 1);

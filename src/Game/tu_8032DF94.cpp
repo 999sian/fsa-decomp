@@ -36,7 +36,7 @@ extern "C" void* fn_8023E724(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
 extern "C" void fn_802362C4(s32 i, void* f);
 extern "C" u8 fn_8023F264(s32 i);
-extern "C" s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+extern "C" s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
 extern "C" void* lbl_804AB830[];
 extern "C" void fn_8032DF94(Actor* p) {
@@ -279,7 +279,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
         break;
     case 6:
     if (*(s32*)((char*)p + 0x248) <= 0 && *(u32*)((char*)p + 0x284) == 0) {
-        *(u32*)((char*)p + 0x284) = fn_8013CC50(*(u32*)((char*)p + 0x4), &p->field_0C, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
+        *(u32*)((char*)p + 0x284) = SpawnParticleEffect(*(u32*)((char*)p + 0x4), &p->field_0C, 1.0f, 0x3d0, 0, 1, 0, 0, 1);
         fn_801F0E34(p, 0x30022, 0);
     }
     /* fallthrough */

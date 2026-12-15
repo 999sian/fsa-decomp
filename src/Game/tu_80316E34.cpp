@@ -23,7 +23,7 @@ extern const s32 lbl_804715A8[4];
 extern AnimFrame* lbl_804AADB8[4];
 extern f32 lbl_805418B8;
 extern "C" s32 fn_8037E9F4(s32 arg);
-extern "C" void fn_8013CC50(s32 player, JGeometry::TVec3<f32>* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void SpawnParticleEffect(s32 player, JGeometry::TVec3<f32>* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 extern "C" s32 fn_80316E34(AnimEffectRec* r) {
     if (r->mode >= 0) {
@@ -50,8 +50,8 @@ extern "C" s32 fn_80316E74(AnimEffectRec* r, s32 arg) {
             ret = lbl_804715A8[mode];
         }
         if (mode == 3 && r->player < 8) {
-            fn_8013CC50(r->player, &r->pos, lbl_805418B8, 0x275, 0, 0, 0, 0, 1);
-            fn_8013CC50(r->player, &r->pos, lbl_805418B8, 0x276, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(r->player, &r->pos, lbl_805418B8, 0x275, 0, 0, 0, 0, 1);
+            SpawnParticleEffect(r->player, &r->pos, lbl_805418B8, 0x276, 0, 0, 0, 0, 1);
         }
     }
     if (r->mode >= 0) {
@@ -67,9 +67,9 @@ extern "C" s32 fn_80316E74(AnimEffectRec* r, s32 arg) {
                     r->index = 0;
                 } else if ((s16)next == -1 && r->player < 8) {
                     if (mode == 0) {
-                        fn_8013CC50(r->player, &r->pos, lbl_805418B8, 0x275, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(r->player, &r->pos, lbl_805418B8, 0x275, 0, 0, 0, 0, 1);
                     } else if (mode == 1) {
-                        fn_8013CC50(r->player, &r->pos, lbl_805418B8, 0x276, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(r->player, &r->pos, lbl_805418B8, 0x276, 0, 0, 0, 0, 1);
                     }
                 }
                 r->timer = 0;

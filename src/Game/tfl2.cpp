@@ -38,7 +38,7 @@ extern "C" u8 fn_8023A97C(s32,void*,s32,void*);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" u8 fn_80234F68(s32);
 extern "C" u16 fn_802F9908(void*,u32,u32);
-extern "C" void fn_8013CC50(u32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void SpawnParticleEffect(u32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F0E34(void*,u32,u32);
 extern "C" void fn_802D79E8(void*,s32,s32,f32,f32);
 extern "C" const char* fn_802D9C4C(void*);
@@ -81,7 +81,7 @@ extern const f64 lbl_805414A0,lbl_805414B0;
 static inline void tfl2Effect(u8* p,s32 id,s32 mode) {
  JGeometry::TVec3<f32> v(lbl_80541454+*(f32*)(p+0xc),
                          lbl_80541454+*(f32*)(p+0x10),lbl_80541440);
- fn_8013CC50(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
+ SpawnParticleEffect(*(u32*)(p+4),&v,id,mode,0,0,0,1,lbl_80541444);
 }
 #pragma opt_common_subs off
 #pragma opt_propagation on
@@ -275,14 +275,14 @@ if(*(f32*)(p+0x248)<=lbl_805414B8){
 fn_802D79E8(fn_802D6A9C(),*(s32*)(p+4),1,lbl_805414BC,lbl_80541440);
 JGeometry::TVec3<f32> v;
 v.x=lbl_80541464+(lbl_80541468+*(f32*)(p+0xc));v.y=lbl_80541464+*(f32*)(p+0x10);v.z=lbl_80541440;
-fn_8013CC50(*(u32*)(p+4),&v,0x263,0,0,0,0,1,lbl_80541444);
+SpawnParticleEffect(*(u32*)(p+4),&v,0x263,0,0,0,0,1,lbl_80541444);
 if(*(s32*)(p+0x234)==4){
 const char* name=fn_802D9C4C(fn_802D6A9C());
-fn_8013CC50(*(u32*)(p+4),&v,130,1,0,0,0,1,lbl_80541444);
-fn_8013CC50(*(u32*)(p+4),&v,131,1,0,0,0,1,lbl_80541444);
-fn_8013CC50(*(u32*)(p+4),&v,132,1,0,0,0,1,lbl_80541444);
-if(*name=='r'||*name=='s'||*name=='y')fn_8013CC50(*(u32*)(p+4),&v,0x80,1,0,0,0,1,lbl_80541444);
-else fn_8013CC50(*(u32*)(p+4),&v,0x81,1,0,0,0,1,lbl_80541444);
+SpawnParticleEffect(*(u32*)(p+4),&v,130,1,0,0,0,1,lbl_80541444);
+SpawnParticleEffect(*(u32*)(p+4),&v,131,1,0,0,0,1,lbl_80541444);
+SpawnParticleEffect(*(u32*)(p+4),&v,132,1,0,0,0,1,lbl_80541444);
+if(*name=='r'||*name=='s'||*name=='y')SpawnParticleEffect(*(u32*)(p+4),&v,0x80,1,0,0,0,1,lbl_80541444);
+else SpawnParticleEffect(*(u32*)(p+4),&v,0x81,1,0,0,0,1,lbl_80541444);
 fn_801F0E34(p,0x30001,0);
 }else {
 x=lbl_80541468+*(f32*)(p+0xc);

@@ -82,7 +82,7 @@ extern "C" void fn_80327724(u8* this_) {
     }
 }
 
-extern "C" void fn_8013CC50(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 scale = 1.0f);
+extern "C" void SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 scale = 1.0f);
 extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
 extern "C" u8 fn_80230188(s32);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
@@ -127,7 +127,7 @@ extern "C" void fn_803279D0(Osin* p) {
     s32 offset;
     if(p->scale<1.0f) {
         if((u8)p->v11()==1 && p->hidden==1) {
-            fn_8013CC50((void*)p->field_04,&p->field_0C,0x503,1,0,0,0,1,(f32)(p->size+1));
+            SpawnParticleEffect((void*)p->field_04,&p->field_0C,0x503,1,0,0,0,1,(f32)(p->size+1));
             fn_801F0E34(p,0x30003,0);
             p->hidden=0;
         }

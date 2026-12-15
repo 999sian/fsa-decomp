@@ -31,7 +31,7 @@ extern "C" void fn_80230C6C(s32);
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
-extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
+extern "C" void* SpawnParticleEffect(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F71A4(void*,f32,f32,f32);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" int fn_8022EA0C(int);
@@ -198,7 +198,7 @@ s32 index=*(s32*)(p+0x26c);
 if(index>=0){char* obj=ActorPool_GetByHandle(GetActorPool(),index);if(obj) {
 f32 dy=*(f32*)(obj+0x10)-*(f32*)(p+0x10);f32 dx=*(f32*)(obj+0xc)-*(f32*)(p+0xc);f32 distance=std::sqrtf(dx*dx+dy*dy);
 if(distance<lbl_8053E680){
-ryyaSetCycle(p,5);fn_801F0E34(p,0x4005c,0);fn_8013CC50(*(s32*)(p+0x4),p+0xc,0x54e,0,0,0,0,1,lbl_8053E628);
+ryyaSetCycle(p,5);fn_801F0E34(p,0x4005c,0);SpawnParticleEffect(*(s32*)(p+0x4),p+0xc,0x54e,0,0,0,0,1,lbl_8053E628);
 *(s32*)(p+0x25c)+=1;*(u8*)(obj+0x11c)=0;*(s32*)(p+0x26c)=-1;
 }else{
 ryyaStop(obj,zero2);

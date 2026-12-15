@@ -44,7 +44,7 @@ extern s32 lbl_8053AB48;
 extern s32 lbl_80539F68;
 }
 
-extern "C" void fn_8013CC50(u32, const Vec*, s32, s32, s32, s32, s32, s32, f32);
+extern "C" void SpawnParticleEffect(u32, const Vec*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" void __dt__5ActorFv(Actor*, s16);
 extern "C" void __dl__FPv(void*);
 extern u8 lbl_8049FCA0[];
@@ -290,10 +290,10 @@ extern "C" Actor* fn_801537A0(Actor* actor, s16 del)
             if (mode == 1 || mode == 3) {
                 if (mode == 1) {
                     fn_801F8544(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30004);
-                    fn_8013CC50(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D25C);
+                    SpawnParticleEffect(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D25C);
                 } else {
                     fn_801F8544(GetActorPool(), 0x52555059, *(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x30008);
-                    fn_8013CC50(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D268);
+                    SpawnParticleEffect(*(u32*)((u8*)actor + 0x4), (Vec*)((u8*)actor + 0xC), 0x3D9, 0, 1, 0, 0, 1, lbl_8053D268);
                 }
             }
         }

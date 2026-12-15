@@ -63,7 +63,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void* rec, u32 a, u32 b);
 extern "C" void fn_80136798(void* obj, int id, int arg);
 extern "C" void fn_8013CB44(void* handle, f32* pos, s32 a, s32 b, s32 c);
-extern "C" JPABaseEmitter* fn_8013CC50(s32 player, f32* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
+extern "C" JPABaseEmitter* SpawnParticleEffect(s32 player, f32* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8023077C();
 extern "C" u8 fn_80230534(s32 a);
 
@@ -77,13 +77,13 @@ static inline void sdsmSetPos(SdsmActor* p) {
 static inline void sdsmSpawn(SdsmActor* p, s32 a, s32 b, s32 c, s32 d) {
     u32 f = p->mVariantFlags;
     if (f & 1) {
-        p->mEmitter = fn_8013CC50(p->mRoomId, p->mEffectPos, lbl_805413FC, a, 1, 1, 0, 0, 1);
+        p->mEmitter = SpawnParticleEffect(p->mRoomId, p->mEffectPos, lbl_805413FC, a, 1, 1, 0, 0, 1);
     } else if (f & 2) {
-        p->mEmitter = fn_8013CC50(p->mRoomId, p->mEffectPos, lbl_805413FC, b, 1, 1, 0, 0, 1);
+        p->mEmitter = SpawnParticleEffect(p->mRoomId, p->mEffectPos, lbl_805413FC, b, 1, 1, 0, 0, 1);
     } else if (f & 4) {
-        p->mEmitter = fn_8013CC50(p->mRoomId, p->mEffectPos, lbl_805413FC, c, 1, 1, 0, 0, 1);
+        p->mEmitter = SpawnParticleEffect(p->mRoomId, p->mEffectPos, lbl_805413FC, c, 1, 1, 0, 0, 1);
     } else {
-        p->mEmitter = fn_8013CC50(p->mRoomId, p->mEffectPos, lbl_805413FC, d, 1, 1, 0, 0, 1);
+        p->mEmitter = SpawnParticleEffect(p->mRoomId, p->mEffectPos, lbl_805413FC, d, 1, 1, 0, 0, 1);
     }
 }
 

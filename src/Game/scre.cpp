@@ -24,7 +24,7 @@ static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::T
     add__7RupyNumFUcifQ28JUtility6TColor(lbl_8053AF50, n, (int)&pos, lbl_8054318C, color);
 }
 
-extern "C" void fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+extern "C" void SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
 extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
@@ -234,8 +234,8 @@ extern "C" void fn_80393514(void* this_) {
     u8* p = (u8*)this_;
     if (*(s32*)(p + 0x230) == 0x5a) {
         f32 scale[12] = {0.3f, 0.3f, 0.3f, 0.35f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f, 0.6f};
-        fn_8013CC50(*(s32*)(p + 4), p + 0xc, scale[0], 0xcb, 0, 0, 0, 0, 1);
-        fn_8013CC50(*(s32*)(p + 4), p + 0xc, scale[0], 0xcc, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, scale[0], 0xcb, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, scale[0], 0xcc, 0, 0, 0, 0, 1);
         s32 n = *(s32*)(p + 0x23c);
         s32 idx = 9;
         if (n < 10) {

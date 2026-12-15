@@ -223,7 +223,7 @@ extern const f32 lbl_8053DDE8;
 extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
-extern "C" void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801EEC98(void*, s32, s32, s32*, f32*, s32*, s32, s32);
 extern "C" f32 fn_80154744(void);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
@@ -343,7 +343,7 @@ extern "C" void fn_8017FB10(u8* self) {
             fn_8017EAB4(*(void**)(self + 0x318));
             *(void**)(self + 0x318) = 0;
         }
-        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x164, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x164, 0, 0, 0, 0, 1);
         fn_801F0E34(self, 0x40033, 0);
         *(s32*)(self + 0x238) = 0;
         if (lbl_80539F98 <= 0) {
@@ -365,7 +365,7 @@ extern "C" void fn_8017FB10(u8* self) {
         s32 state = *(s32*)(self + 0x230);
         if (state == 0 || (u32)(state - 1) <= 5 || state == 7) {
             if (*(void**)(self + 0x318) == 0) {
-                *(void**)(self + 0x318) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x165, 0, 0, 0, 0, 1);
+                *(void**)(self + 0x318) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x165, 0, 0, 0, 0, 1);
             } else {
                 fn_80178EB8(*(void**)(self + 0x318), self + 0xc);
             }
@@ -599,7 +599,7 @@ extern "C" void fn_8017FB10(u8* self) {
         if ((f32)fabs(*(f32*)(self + 0x308) - *(f32*)(self + 0x14)) < 1.0f) {
             fn_801546BC(self + 0x27c);
             if (*(void**)(self + 0x31c) == 0) {
-                *(void**)(self + 0x31c) = fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15d, 0, 0, 0, 0, 1);
+                *(void**)(self + 0x31c) = SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15d, 0, 0, 0, 0, 1);
             }
             *(s32*)(self + 0x230) = 6;
         } else {
@@ -759,7 +759,7 @@ extern "C" void fn_8017FB10(u8* self) {
                             fn_8017EAB4(*(void**)(self + 0x318));
                             *(void**)(self + 0x318) = 0;
                         }
-                        fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x164, 0, 0, 0, 0, 1);
+                        SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x164, 0, 0, 0, 0, 1);
                         fn_801F0E34(self, 0x40033, 0);
                         *(s32*)(self + 0x230) = 8;
                     } else {
@@ -828,15 +828,15 @@ extern "C" void fn_8017FB10(u8* self) {
             }
             if (*(u32*)(a + 0x90) == 2) {
                 lbl_8053AB70 = 4;
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15e, 1, 2, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15f, 1, 2, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x160, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15e, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x15f, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x160, 1, 2, 0, 0, 1);
             }
             if (*(u32*)(a + 0x90) == 3) {
                 lbl_8053AB70 = 5;
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x161, 1, 2, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x162, 1, 2, 0, 0, 1);
-                fn_8013CC50(*(s32*)(self + 4), self + 0xc, 1.0f, 0x163, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x161, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x162, 1, 2, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(self + 4), self + 0xc, 1.0f, 0x163, 1, 2, 0, 0, 1);
             }
             *(s32*)(self + 0x258) = lbl_80539F98;
             fn_801F0E34(self, 0x30001, 0);

@@ -88,7 +88,7 @@ extern "C" s32 fn_8022F3DC(s32 i);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230FD0(s32 i, s32 a);
-extern "C" void* fn_8013CC50(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" u8 fn_80236B50(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
@@ -216,12 +216,12 @@ void Bfin::state3() {
                         a.x = 7.0f + v.x;
                         a.y = v.y - 27.0f;
                         a.z = v.z;
-                        fn_8013CC50(room, &a, 0xcb, 1, 0, 0, 0, 1, 1.0f);
+                        SpawnParticleEffect(room, &a, 0xcb, 1, 0, 0, 0, 1, 1.0f);
                         JGeometry::TVec3<f32> b;
                         b.x = 7.0f + v.x;
                         b.y = v.y - 27.0f;
                         b.z = v.z;
-                        fn_8013CC50(room, &b, 0xcc, 1, 0, 0, 0, 1, 1.0f);
+                        SpawnParticleEffect(room, &b, 0xcc, 1, 0, 0, 0, 1, 1.0f);
                         fn_80230FD0(player, 0x2000e);
                     }
                 }

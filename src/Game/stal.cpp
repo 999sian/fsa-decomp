@@ -76,7 +76,7 @@ extern "C" s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, void*, s32, s32, s32);
 extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801EE4F0(void*);
-extern "C" void fn_8013CC50(u32, void*, s32, s32, s32, s32, s32, s32);
+extern "C" void SpawnParticleEffect(u32, void*, s32, s32, s32, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32);
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
@@ -300,7 +300,7 @@ case 6:
 switch(*(s32*)(this_ + 0x250)) {
 case 0:
 fn_801EE4F0(this_);
-fn_8013CC50(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
+SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x248)=690;*(s32*)(this_ + 0x250)=1;break;
 case 1:
 *(s32*)(this_ + 0x258)=*(s32*)(this_ + 0x98)+28;
@@ -315,7 +315,7 @@ if(*(s32*)(this_ + 0x244)==0) {
 *(f32*)(this_ + 0x40)=0.0f;
 *(f32*)(this_ + 0x3c)=0.0f;
 fn_801EE4F0(this_);
-fn_8013CC50(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
+SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x250)=0;*(s32*)(this_ + 0x230)=0;
 } else {
 s32 angle=(s32)(65536.0f*lbl_8053AAF8->rnd.get_ufloat_1());
@@ -334,7 +334,7 @@ case 7:
 *(f32*)(this_ + 0x270)=0.0f;
 *(f32*)(this_ + 0x26c)=0.0f;
 fn_801EE4F0(this_);
-fn_8013CC50(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
+SpawnParticleEffect(*(u32*)(this_ + 0x4),this_+0xc,0x35c,1,1,0,0,1);
 *(s32*)(this_ + 0x98)=2;*(u32*)(this_ + 0xb0)=0;*(s32*)(this_ + 0x230)=8;
 case 8:
 *(s32*)(this_ + 0x258)=*(s32*)(this_ + 0x98)+28;

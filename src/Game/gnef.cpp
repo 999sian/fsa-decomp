@@ -159,7 +159,7 @@ struct GnefSlot {
 };
 extern void* lbl_804AA330[];
 extern "C" void* fn_804032E8(u32 type, void* name);
-extern "C" s32 fn_8013CC50(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
+extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 
 class GnefSelf {
 public:
@@ -316,10 +316,10 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         if (self->m250 <= 0) {
             gnefStop(self->mHandles[0]);
             u32 index = self->m254 * 4;
-self->mHandles[0] = fn_8013CC50(self->m04,&self->x,data->wind[index+0],0,-1,0,0,1,lbl_80541418);
-self->mHandles[1] = fn_8013CC50(self->m04,&self->x,data->wind[index+1],0,-1,0,0,1,lbl_80541418);
-self->mHandles[2] = fn_8013CC50(self->m04,&self->x,data->wind[index+2],0,-1,0,0,1,lbl_80541418);
-self->mHandles[3] = fn_8013CC50(self->m04,&self->x,data->wind[index+3],0,-1,0,0,1,lbl_80541418);
+self->mHandles[0] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+0],0,-1,0,0,1,lbl_80541418);
+self->mHandles[1] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+1],0,-1,0,0,1,lbl_80541418);
+self->mHandles[2] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+2],0,-1,0,0,1,lbl_80541418);
+self->mHandles[3] = SpawnParticleEffect(self->m04,&self->x,data->wind[index+3],0,-1,0,0,1,lbl_80541418);
             self->m250 = 180; self->m24C++;
             fn_801F0E34(self, 0x5005a, 0);
         }
@@ -364,9 +364,9 @@ self->mHandles[3] = fn_8013CC50(self->m04,&self->x,data->wind[index+3],0,-1,0,0,
     case 9:
         if(self->m277) {
             u32 index=self->m254 * 3;
-            fn_8013CC50(self->m04,&self->x,data->burst[index+0],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->burst[index+1],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->burst[index+2],0,0,0,0,1,lbl_80541418);
+            SpawnParticleEffect(self->m04,&self->x,data->burst[index+0],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->burst[index+1],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->burst[index+2],0,0,0,0,1,lbl_80541418);
             fn_801F0E34(self,0x50058,0);
             self->m250=120; self->m24C=10;
         }
@@ -375,8 +375,8 @@ fn_8013CC50(self->m04,&self->x,data->burst[index+2],0,0,0,0,1,lbl_80541418);
         self->m250--;
         if(self->m250<=0) {
             u32 index=self->m254 * 3;
-            self->mHandles[4] = fn_8013CC50(self->m04,&self->m268,data->travel[index+0],0,0,0,0,1,lbl_80541418);
-self->mHandles[5] = fn_8013CC50(self->m04,&self->m268,data->travel[index+1],0,0,0,0,1,lbl_80541418);
+            self->mHandles[4] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index+0],0,0,0,0,1,lbl_80541418);
+self->mHandles[5] = SpawnParticleEffect(self->m04,&self->m268,data->travel[index+1],0,0,0,0,1,lbl_80541418);
             self->m2CC=fn_804032E8('TIMG',lbl_804AA340[self->m254]);
             *(f32*)((u8*)self+0x44)=lbl_80541420;
             self->m24C++;
@@ -395,11 +395,11 @@ self->mHandles[5] = fn_8013CC50(self->m04,&self->m268,data->travel[index+1],0,0,
     case 12:
         if(self->m278) {
             u32 index=self->m254 * 5;
-            fn_8013CC50(self->m04,&self->x,data->finish[index+0],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->finish[index+1],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->finish[index+2],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->finish[index+3],0,0,0,0,1,lbl_80541418);
-fn_8013CC50(self->m04,&self->x,data->finish[index+4],0,0,0,0,1,lbl_80541418);
+            SpawnParticleEffect(self->m04,&self->x,data->finish[index+0],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->finish[index+1],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->finish[index+2],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->finish[index+3],0,0,0,0,1,lbl_80541418);
+SpawnParticleEffect(self->m04,&self->x,data->finish[index+4],0,0,0,0,1,lbl_80541418);
             fn_801F0E34(self,0x5006f,0);
             self->m24C=13; self->m250=180;
         }
@@ -599,7 +599,7 @@ extern "C" void fn_802EE830(GnefSelf* this_) {
         this_->m24C = 0x10;
     } else {
         this_->m2CC = fn_804032E8('TIMG', lbl_804AA330[this_->m254]);
-        this_->mHandles[0] = fn_8013CC50(this_->m04, &this_->x, 0x4e, 0, 0, 0, 0, 1, lbl_80541418);
+        this_->mHandles[0] = SpawnParticleEffect(this_->m04, &this_->x, 0x4e, 0, 0, 0, 0, 1, lbl_80541418);
     }
     for (int i = 0; i < 4; i++) {
         this_->mSlots[i].a = lbl_80541400;

@@ -66,7 +66,7 @@ extern "C" u8 fn_8022B7C4(s32 i);
 extern "C" u8 fn_802349EC(s32 i);
 extern "C" void fn_80238548(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_802F601C(void* obj, f32* pos, f32 a, f32 b, s32 c, s32 d);
-extern "C" void* fn_8013CC50(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
+extern "C" void* SpawnParticleEffect(s32 room, f32* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
 extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
 extern "C" void fn_801EE434(void* obj);
 extern "C" void fn_8043E398(void* mgr, Vec* lo, Vec* hi);
@@ -335,7 +335,7 @@ extern "C" void fn_80342850(Actor* a) {
             fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 4), 0, lbl_8054231C, 0.0f);
             JGeometry::TVec3f v = *(JGeometry::TVec3f*)(p + 0xc);
             v.y += lbl_80542320;
-            fn_8013CC50(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
+            SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3cf, 0, -1, 0, 0, 1, lbl_80542324);
             fn_801F0E34(a, 0x3000f, 0);
             if (*(u8*)(p + 0x261) == 1) {
                 fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
@@ -362,10 +362,10 @@ extern "C" void fn_80342850(Actor* a) {
             JGeometry::TVec3f v = *(JGeometry::TVec3f*)(p + 0xc);
             v.y -= lbl_8054232C;
             if (*(void**)(p + 0x264) == NULL) {
-                *(void**)(p + 0x264) = fn_8013CC50(*(s32*)(p + 4), (f32*)&v, 0x39, 1, 1, 0, 0, 1, lbl_805422E8);
+                *(void**)(p + 0x264) = SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x39, 1, 1, 0, 0, 1, lbl_805422E8);
             }
             if (*(void**)(p + 0x268) == NULL) {
-                *(void**)(p + 0x268) = fn_8013CC50(*(s32*)(p + 4), (f32*)&v, 0x3a, 1, 1, 0, 0, 1, lbl_805422E8);
+                *(void**)(p + 0x268) = SpawnParticleEffect(*(s32*)(p + 4), (f32*)&v, 0x3a, 1, 1, 0, 0, 1, lbl_805422E8);
             }
             *(f32*)(p + 0x254) = lbl_805422F8;
             *(f32*)(p + 0x258) = lbl_805422F8;
@@ -479,12 +479,12 @@ extern "C" void fn_8034335C(Actor* p, s32 room, f32* pos) {
     if (room < 8) {
         fn_802F601C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, 1.0f, 1.0f, 6, 0);
     }
-    fn_8013CC50(room, pos, 0x33, 1, 1, 0, 0, 1, 1.0f);
-    fn_8013CC50(room, pos, 0x34, 1, 1, 0, 0, 1, 1.0f);
-    fn_8013CC50(room, pos, 0x35, 1, 1, 0, 0, 1, 1.0f);
-    fn_8013CC50(room, pos, 0x36, 1, 1, 0, 0, 1, 1.0f);
-    fn_8013CC50(room, pos, 0x37, 1, 1, 0, 0, 1, 1.0f);
-    fn_8013CC50(room, pos, 0x38, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x33, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x34, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x35, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x36, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x37, 1, 1, 0, 0, 1, 1.0f);
+    SpawnParticleEffect(room, pos, 0x38, 1, 1, 0, 0, 1, 1.0f);
     fn_801F0E34(p, 0x30001, 0);
 }
 

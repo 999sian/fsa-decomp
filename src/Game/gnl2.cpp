@@ -111,7 +111,7 @@ extern "C" void fn_802E2998(u8* this_) {
 }
 
 #include "JSystem/JGeometry/Box.h"
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" s32 fn_8023B8E4(JGeometry::TBox2<f32>* box, s32 room, JGeometry::TVec2<f32>* pos, s32 n);
 extern "C" s32 fn_80237060(void);
 extern "C" void fn_801F0E34(void* p, s32 a, s32 b);
@@ -208,8 +208,8 @@ extern "C" void fn_802E2C28(u8* this_) {
             s32 st = *(s32*)(this_ + 0x288 + i * 4);
             if (st == 1) {
                 if (player >= 0 && fn_80237060() == 2) {
-                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
-                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
                     *(s32*)(this_ + 0x288 + i * 4) = 2;
                     *(s32*)(this_ + 0x298 + i * 4) = 20;
                     *(s32*)(this_ + 0x2a8 + i * 4) = 0;
@@ -222,7 +222,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                         (*(u8**)(this_ + 0x2c8 + i * 4))[0xbb] = this_[0x2c0 + i];
                     }
                 } else if (player >= 0) {
-                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
                     JGeometry::TVec2<f32> at(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
                     fn_80238548(player, 0, &at, 10);
                     fn_801F0E34(this_, 0x3008b, 0);
@@ -251,8 +251,8 @@ extern "C" void fn_802E2C28(u8* this_) {
                     (*(s32*)(this_ + 0x2a8 + i * 4))--;
                 }
                 if (*(s32*)(this_ + 0x2a8 + i * 4) == 0 && player >= 0) {
-                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
-                    fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x113, 1, 1, 0, 0, 1, lbl_805411C8);
+                    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x114, 1, 1, 0, 0, 1, lbl_805411C8);
                     *(s32*)(this_ + 0x2a8 + i * 4) = 20;
                 }
             }
@@ -344,9 +344,9 @@ extern "C" void fn_802E2C28(u8* this_) {
             JGeometry::TVec3<f32>& cur = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
             for (s32 k = 0; k < 4; k++) {
                 cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
-                fn_8013CC50(*(u32*)(this_ + 4), &cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
-                fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
-                fn_8013CC50(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
+                SpawnParticleEffect(*(u32*)(this_ + 4), &cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
+                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
+                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
                 u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
                 if (emt != 0) {
                     *(u32*)(emt + 0xf4) |= 1;
@@ -440,7 +440,7 @@ extern const Gnl2Layout lbl_8046EA10;
 extern "C" s32 fn_80138A30(void* game);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void* mgr, s32 id);
-extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
+extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 
 struct Gnl2Actor {
     u8 pad_0[4];
@@ -516,7 +516,7 @@ extern "C" void fn_802E3B2C(Gnl2Actor* this_) {
             this_->mPointTimer[i] = 0;
             this_->mPointWait[i] = 0;
             this_->mPointState[i] = 1;
-            this_->mPointEmitter[i] = fn_8013CC50(this_->mRoom, &this_->mPointPos[i], 0x10a, 0, 0, 0, 0, 1, 1.0f);
+            this_->mPointEmitter[i] = SpawnParticleEffect(this_->mRoom, &this_->mPointPos[i], 0x10a, 0, 0, 0, 0, 1, 1.0f);
         }
         if (this_->mLayout != 5) {
             for (i = 0; i < 4; i++) {
@@ -525,7 +525,7 @@ extern "C" void fn_802E3B2C(Gnl2Actor* this_) {
                     JGeometry::TVec3<f32> pos(this_->mPointPos[i].x + sLinkX[this_->mLayout][i],
                                               this_->mPointPos[i].y + sLinkY[this_->mLayout][i],
                                               this_->mPointPos[i].z);
-                    this_->mLinkEmitter[i] = fn_8013CC50(this_->mRoom, &pos, sLinkEffect[this_->mLayout][i], 1, 1, 0, 0, 1, 1.0f);
+                    this_->mLinkEmitter[i] = SpawnParticleEffect(this_->mRoom, &pos, sLinkEffect[this_->mLayout][i], 1, 1, 0, 0, 1, 1.0f);
                 }
             }
         }
@@ -538,9 +538,9 @@ extern "C" void fn_802E3B2C(Gnl2Actor* this_) {
     }
     if (this_->mLayout == 5) {
         JGeometry::TVec3<f32> a(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
-        this_->unk_2E8 = fn_8013CC50(this_->mRoom, &a, 0xc6, 0, 0, 0, 0, 1, 1.0f);
+        this_->unk_2E8 = SpawnParticleEffect(this_->mRoom, &a, 0xc6, 0, 0, 0, 0, 1, 1.0f);
         JGeometry::TVec3<f32> b(80.0f + this_->mPos.x, 48.0f + this_->mPos.y, this_->mPos.z);
-        this_->unk_2EC = fn_8013CC50(this_->mRoom, &b, 0xc7, 0, 0, 0, 0, 1, 1.0f);
+        this_->unk_2EC = SpawnParticleEffect(this_->mRoom, &b, 0xc7, 0, 0, 0, 0, 1, 1.0f);
     }
     this_->mElapsed = 0;
     if (this_->mLayout != 5) {
