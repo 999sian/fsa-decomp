@@ -2,7 +2,7 @@
 // TU 801A908C-801AAC8C (TTAT). Remaining functions are not yet decompiled.
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
-#include "Game/Actor.h"
+#include "Game/Ttat.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Box.h"
 
