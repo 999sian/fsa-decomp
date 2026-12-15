@@ -150,53 +150,63 @@ extern "C" void detach__5ActorFv(void* this_);
 extern const u16 lbl_80464028[8];
 extern const u32 lbl_8046403C[4];
 
-// SHTM update (vtable slot 3): shop purchase state machine (spawns 'IMUP' item get on purchase)
-extern "C" void fn_80108C34(ShtmActor* this_) {
-    v03__5ActorFv(this_);
-    SHTM_Box b;
-    b.x0 = this_->mBounds60.x0;
-    b.y0 = this_->mBounds60.y0;
-    b.x1 = this_->mBounds60.x1;
-    b.y1 = this_->mBounds60.y1;
-    b.x0 += this_->mPos.x;
-    b.y0 += this_->mPos.y;
-    b.x1 += this_->mPos.x;
-    b.y1 += this_->mPos.y;
-    switch (this_->mState) {
-    case 0: {
-        fn_80239914(&b, this_->mRoomId, this_->mRoomHandle);
-        fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 0, 0);
-        s32 pad;
-        s32 slot = fn_8022FD8C(this_->mRoomHandle);
-        if (slot >= 0 && fn_802300EC()) {
-            pad = slot;
-            if (IsPlayerLinked(slot)) {
-                pad = GetPlayerLinkTargetIndex(slot);
+// Run the shop purchase sequence from the offer prompt through payment and item delivery.
+extern "C" void fn_80108C34(ShtmActor* shopItem) {
+    enum {
+        SHOP_WAIT_FOR_BUYER,
+        SHOP_OFFER_OPEN,
+        SHOP_GRANT_ITEM,
+        SHOP_WAIT_FOR_ITEM_GET,
+        SHOP_DECLINED,
+        SHOP_CANNOT_AFFORD,
+        SHOP_REMOVE_ITEM
+    };
+
+    v03__5ActorFv(shopItem);
+    SHTM_Box worldBounds;
+    worldBounds.x0 = shopItem->mBounds60.x0;
+    worldBounds.y0 = shopItem->mBounds60.y0;
+    worldBounds.x1 = shopItem->mBounds60.x1;
+    worldBounds.y1 = shopItem->mBounds60.y1;
+    worldBounds.x0 += shopItem->mPos.x;
+    worldBounds.y0 += shopItem->mPos.y;
+    worldBounds.x1 += shopItem->mPos.x;
+    worldBounds.y1 += shopItem->mPos.y;
+    switch (shopItem->mState) {
+    case SHOP_WAIT_FOR_BUYER: {
+        fn_80239914(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle);
+        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 0, 0);
+        s32 controllerPlayer;
+        s32 nearbyPlayer = fn_8022FD8C(shopItem->mRoomHandle);
+        if (nearbyPlayer >= 0 && fn_802300EC()) {
+            controllerPlayer = nearbyPlayer;
+            if (IsPlayerLinked(nearbyPlayer)) {
+                controllerPlayer = GetPlayerLinkTargetIndex(nearbyPlayer);
             }
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(pad), 0x120)) {
-                void* room = this_->mRoomHandle;
-                s32 player = this_->mRoomId;
-                if (fn_8038AD24(slot, lbl_8046403C[0], room, player, this_->mPromptPos, 0x28)) {
-                    this_->mBuyerPlayer = slot;
-                    this_->mState = 1;
+            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(controllerPlayer), 0x120)) {
+                void* roomHandle = shopItem->mRoomHandle;
+                s32 roomId = shopItem->mRoomId;
+                if (fn_8038AD24(nearbyPlayer, lbl_8046403C[0], roomHandle, roomId, shopItem->mPromptPos, 0x28)) {
+                    shopItem->mBuyerPlayer = nearbyPlayer;
+                    shopItem->mState = SHOP_OFFER_OPEN;
                 }
             }
         }
         break;
     }
-    case 1:
-        fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
-        if (fn_803865B8(this_->mBuyerPlayer)) {
-            switch (fn_8037EFB4(this_->mBuyerPlayer)) {
+    case SHOP_OFFER_OPEN:
+        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        if (fn_803865B8(shopItem->mBuyerPlayer)) {
+            switch (fn_8037EFB4(shopItem->mBuyerPlayer)) {
             case 0: {
-                u8 ok;
-                s32 p = this_->mBuyerPlayer;
-                switch (this_->mItemIndex) {
+                u8 canAfford;
+                s32 buyer = shopItem->mBuyerPlayer;
+                switch (shopItem->mItemIndex) {
                 case 2:
-                    if (fn_80237774(p) > lbl_80464028[this_->mItemIndex]) {
-                        ok = 1;
+                    if (fn_80237774(buyer) > lbl_80464028[shopItem->mItemIndex]) {
+                        canAfford = 1;
                     } else {
-                        ok = 0;
+                        canAfford = 0;
                     }
                     break;
                 case 0:
@@ -206,133 +216,133 @@ extern "C" void fn_80108C34(ShtmActor* this_) {
                 case 5:
                 case 6:
                 case 7:
-                    if (fn_80236228(p) >= lbl_80464028[this_->mItemIndex]) {
-                        ok = 1;
+                    if (fn_80236228(buyer) >= lbl_80464028[shopItem->mItemIndex]) {
+                        canAfford = 1;
                     } else {
-                        ok = 0;
+                        canAfford = 0;
                     }
                     break;
                 default:
-                    ok = 0;
+                    canAfford = 0;
                     break;
                 }
-                if (ok) {
-                    fn_80388CAC(this_->mBuyerPlayer, this_->mRoomHandle);
-                    fn_802308E0(this_->mBuyerPlayer);
-                    this_->mState = 2;
+                if (canAfford) {
+                    fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle);
+                    fn_802308E0(shopItem->mBuyerPlayer);
+                    shopItem->mState = SHOP_GRANT_ITEM;
                 } else {
-                    fn_8038470C(this_->mBuyerPlayer, lbl_8046403C[2]);
-                    this_->mState = 5;
+                    fn_8038470C(shopItem->mBuyerPlayer, lbl_8046403C[2]);
+                    shopItem->mState = SHOP_CANNOT_AFFORD;
                 }
                 break;
             }
             case 1:
             default:
-                fn_8038470C(this_->mBuyerPlayer, lbl_8046403C[3]);
-                this_->mState = 4;
+                fn_8038470C(shopItem->mBuyerPlayer, lbl_8046403C[3]);
+                shopItem->mState = SHOP_DECLINED;
                 break;
             }
         }
         break;
-    case 2: {
-        s32 p = this_->mBuyerPlayer;
-        if (p >= 0) {
-            this_->mFlag11D = 0;
-            switch (this_->mItemIndex) {
+    case SHOP_GRANT_ITEM: {
+        s32 buyer = shopItem->mBuyerPlayer;
+        if (buyer >= 0) {
+            shopItem->mFlag11D = 0;
+            switch (shopItem->mItemIndex) {
             case 0:
-                fn_802362C4(p, -lbl_80464028[0]);
+                fn_802362C4(buyer, -lbl_80464028[0]);
                 break;
             case 1:
-                fn_802362C4(p, -lbl_80464028[1]);
+                fn_802362C4(buyer, -lbl_80464028[1]);
                 break;
             case 2:
-                fn_8023764C(p, fn_80237774(p) - lbl_80464028[2]);
+                fn_8023764C(buyer, fn_80237774(buyer) - lbl_80464028[2]);
                 break;
             case 3:
-                fn_802362C4(p, -lbl_80464028[3]);
+                fn_802362C4(buyer, -lbl_80464028[3]);
                 break;
             case 4:
-                fn_802362C4(p, -lbl_80464028[4]);
-                fn_80235FE8(p);
-                fn_802372F8(p, 9, 1);
+                fn_802362C4(buyer, -lbl_80464028[4]);
+                fn_80235FE8(buyer);
+                fn_802372F8(buyer, 9, 1);
                 break;
             case 5:
-                fn_802362C4(p, -lbl_80464028[5]);
-                fn_80235FE8(p);
-                fn_802372F8(p, 4, 1);
+                fn_802362C4(buyer, -lbl_80464028[5]);
+                fn_80235FE8(buyer);
+                fn_802372F8(buyer, 4, 1);
                 break;
             case 6:
-                fn_802362C4(p, -lbl_80464028[6]);
-                fn_80235FE8(p);
-                fn_802372F8(p, 3, 1);
+                fn_802362C4(buyer, -lbl_80464028[6]);
+                fn_80235FE8(buyer);
+                fn_802372F8(buyer, 3, 1);
                 break;
             case 7:
-                fn_802362C4(p, -lbl_80464028[7]);
-                fn_80235FE8(p);
-                fn_802372F8(p, 6, 1);
+                fn_802362C4(buyer, -lbl_80464028[7]);
+                fn_80235FE8(buyer);
+                fn_802372F8(buyer, 6, 1);
                 break;
             }
         }
-        u32 param = 0;
-        this_->mState = 3;
-        switch (this_->mItemIndex) {
+        u32 spawnParam = 0;
+        shopItem->mState = SHOP_WAIT_FOR_ITEM_GET;
+        switch (shopItem->mItemIndex) {
         case 2:
-            param |= 0x4;
+            spawnParam |= 0x4;
             break;
         case 0:
-            param |= 0x40020;
+            spawnParam |= 0x40020;
             break;
         case 1:
-            param |= 0x50000;
+            spawnParam |= 0x50000;
             break;
         case 3:
-            param |= 0x40014;
+            spawnParam |= 0x40014;
             break;
         case 4:
-            param |= 0x10008;
+            spawnParam |= 0x10008;
             break;
         case 5:
-            param |= 0x10003;
+            spawnParam |= 0x10003;
             break;
         case 6:
-            param |= 0x10002;
+            spawnParam |= 0x10002;
             break;
         case 7:
-            param |= 0x10005;
+            spawnParam |= 0x10005;
             break;
         }
-        s32 who = this_->mBuyerPlayer;
-        param |= who << 24;
-        param |= who << 26;
-        Actor_CreateByID(GetActorPool(), 'IMUP', this_->mRoomId, GetPlayerPosition(who), param, -1, -1);
+        s32 recipient = shopItem->mBuyerPlayer;
+        spawnParam |= recipient << 24;
+        spawnParam |= recipient << 26;
+        Actor_CreateByID(GetActorPool(), 'IMUP', shopItem->mRoomId, GetPlayerPosition(recipient), spawnParam, -1, -1);
         break;
     }
-    case 3:
-        if (!fn_80230188(this_->mBuyerPlayer)) {
-            fn_8023061C(this_->mBuyerPlayer, 0);
-            this_->mState = 6;
+    case SHOP_WAIT_FOR_ITEM_GET:
+        if (!fn_80230188(shopItem->mBuyerPlayer)) {
+            fn_8023061C(shopItem->mBuyerPlayer, 0);
+            shopItem->mState = SHOP_REMOVE_ITEM;
         }
         break;
-    case 4:
-        fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
-        if (fn_80388CAC(this_->mBuyerPlayer, this_->mRoomHandle)) {
-            this_->mState = 0;
-            this_->mBuyerPlayer = -1;
+    case SHOP_DECLINED:
+        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        if (fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
+            shopItem->mState = SHOP_WAIT_FOR_BUYER;
+            shopItem->mBuyerPlayer = -1;
         }
         break;
-    case 5:
-        fn_8022FEB8(&b, this_->mRoomId, this_->mRoomHandle, 1, 0);
-        if (fn_80388CAC(this_->mBuyerPlayer, this_->mRoomHandle)) {
-            this_->mState = 0;
-            this_->mBuyerPlayer = -1;
+    case SHOP_CANNOT_AFFORD:
+        fn_8022FEB8(&worldBounds, shopItem->mRoomId, shopItem->mRoomHandle, 1, 0);
+        if (fn_80388CAC(shopItem->mBuyerPlayer, shopItem->mRoomHandle)) {
+            shopItem->mState = SHOP_WAIT_FOR_BUYER;
+            shopItem->mBuyerPlayer = -1;
         }
         break;
-    case 6:
-        this_->mBuyerPlayer = -1;
-        detach__5ActorFv(this_);
+    case SHOP_REMOVE_ITEM:
+        shopItem->mBuyerPlayer = -1;
+        detach__5ActorFv(shopItem);
         break;
     }
-    fn_801D1C18(&this_->mAnimSub);
+    fn_801D1C18(&shopItem->mAnimSub);
 }
 
 extern "C" void v01__5ActorFv(void* this_);
