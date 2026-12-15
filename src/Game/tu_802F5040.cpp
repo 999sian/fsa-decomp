@@ -464,62 +464,68 @@ extern "C" void fn_802F5570(u8* this_, f32* __restrict src, u8* ent, f32* outPos
     }
 }
 #pragma pop
-extern "C" u8 fn_802F58A8(u8* this_, f32* src, MtxPtr mtx) {
+// Interpolate the warp grid position and orientation for a point inside the sprite area.
+extern "C" u8 fn_802F58A8(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
     typedef JGeometry::TVec3<f32> V3;
-    bool ret = false;
-    if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 loX; f32 x;
-        x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < lbl_80541510 * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            f32 loY; f32 y;
-            y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < lbl_80541510 * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                f32 dx = x - loX;
-                f32 dy = y - loY;
-                int ix; int iy;
-                ix = (s32)(0.125f * dx);
-                iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
-                f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                V3* cell = &(*(V3(**)[65])(table + 0x100))[iy][ix];
-                f32 oneX = 1.0f - fx;
-                f32 oneY = 1.0f - fy;
-                V3 temp, left, pos, n1, n2;
-                temp.set(cell[0]);
-                temp.scale(oneX);
-                left.set(cell[1]);
-                left.scale(fx);
-                left.add(temp);
-                left.scale(oneY);
-                temp.set(cell[65]);
-                temp.scale(oneX);
-                pos.set(cell[66]);
-                pos.scale(fx);
-                pos.add(temp);
-                pos.scale(fy);
-                pos.add(left);
-                temp.sub(cell[1], cell[0]);
-                n1.cross(temp, V3(0.0f, 1.0f, 0.0f));
-                n1.normalize();
-                n1.scale(oneY);
-                temp.sub(cell[66], cell[65]);
-                n2.cross(temp, V3(0.0f, 1.0f, 0.0f));
-                n2.normalize();
-                n2.scale(fy);
-                n2.add(n1);
-                n2.y = 0.0f;
-                n2.normalize();
-                n1.cross(V3(0.0f, 1.0f, 0.0f), n2);
-                WarpMatrixSet802F(mtx, n1.x, 0.0f, n2.x, pos.x - dx,
-                                  n1.y, 1.0f, n2.y, pos.y - dy,
-                                  n1.z, 0.0f, n2.z, pos.z);
-                ret = true;
+    bool inBounds = false;
+    if (*(s32*)(spriteSystem + 0xc21c) > 0) {
+        f32 originX;
+                f32 x;
+        x = point[0];
+                originX = *(f32*)(spriteSystem + 0x2368);
+        if (x >= originX && x < lbl_80541510 * (f32)*(s32*)(spriteSystem + 0x2380) + originX) {
+            f32 originY;
+                f32 y;
+            y = point[1];
+                originY = *(f32*)(spriteSystem + 0x236c);
+            if (y >= originY && y < lbl_80541510 * (f32)*(s32*)(spriteSystem + 0x2384) + originY) {
+                f32 dx = x - originX;
+                f32 dy = y - originY;
+                int column;
+                int row;
+                column = (s32)(0.125f * dx);
+                row = (s32)(0.125f * dy);
+                f32 weightX = 0.125f * (dx - lbl_80541510 * (f32)column);
+                f32 weightY = 0.125f * (dy - lbl_80541510 * (f32)row);
+                u8* gridSlot = spriteSystem;
+                gridSlot += *(s32*)(spriteSystem + 0x2388) * 4;
+                V3* cell = &(*(V3(**)[65])(gridSlot + 0x100))[row][column];
+                f32 invWeightX = 1.0f - weightX;
+                f32 invWeightY = 1.0f - weightY;
+                V3 scratch, topRow, warpedPos, axisX, normal;
+                scratch.set(cell[0]);
+                scratch.scale(invWeightX);
+                topRow.set(cell[1]);
+                topRow.scale(weightX);
+                topRow.add(scratch);
+                topRow.scale(invWeightY);
+                scratch.set(cell[65]);
+                scratch.scale(invWeightX);
+                warpedPos.set(cell[66]);
+                warpedPos.scale(weightX);
+                warpedPos.add(scratch);
+                warpedPos.scale(weightY);
+                warpedPos.add(topRow);
+                scratch.sub(cell[1], cell[0]);
+                axisX.cross(scratch, V3(0.0f, 1.0f, 0.0f));
+                axisX.normalize();
+                axisX.scale(invWeightY);
+                scratch.sub(cell[66], cell[65]);
+                normal.cross(scratch, V3(0.0f, 1.0f, 0.0f));
+                normal.normalize();
+                normal.scale(weightY);
+                normal.add(axisX);
+                normal.y = 0.0f;
+                normal.normalize();
+                axisX.cross(V3(0.0f, 1.0f, 0.0f), normal);
+                WarpMatrixSet802F(outMatrix, axisX.x, 0.0f, normal.x, warpedPos.x - dx,
+                                  axisX.y, 1.0f, normal.y, warpedPos.y - dy,
+                                  axisX.z, 0.0f, normal.z, warpedPos.z);
+                inBounds = true;
             }
         }
     }
-    return (u8)ret;
+    return (u8)inBounds;
 }
 
 #pragma push
@@ -1314,30 +1320,26 @@ if(ent&&*(s32*)(ent+0x30)!=-1)fn_802F6800(this_,pos,0,0,(s32)timg,0,ent);
 }
 
 extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, void* ptr, f32 scaleX, f32 scaleY) {
-    u8* data=(u8*)a;
-    u8* ent=(u8*)ptr;
-    u8* self=(u8*)base;
-    f32* pos=(f32*)elem;
     Mtx matrix;
     f32 origin[3];
     u8* resolved;
     SpriteOam802F object;
     u8 transformed;
     SpriteTables802F* tables = (SpriteTables802F*)lbl_8046F940;
-    if (!self[0x2364]) return;
-    if (ent && ent[0x21]) {
-        if (fn_802F654C(self,pos,(s32)data,frame,0,0,ent)) return;
+    if (!((u8*)base)[0x2364]) return;
+    if (((u8*)ptr) && ((u8*)ptr)[0x21]) {
+        if (fn_802F654C(((u8*)base),((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr))) return;
     }
-    if (ent && ent[0x22]) {
-        if (fn_802F6298(self,(Vec*)pos,(s32)data,frame,0,0,ent)) return;
+    if (((u8*)ptr) && ((u8*)ptr)[0x22]) {
+        if (fn_802F6298(((u8*)base),(Vec*)((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr))) return;
     }
-    u8* header = data + frame*2;
+    u8* header = ((u8*)a) + frame*2;
     s32 start = header[2] | (header[3]<<8);
     s32 count = ((header[4] | (header[5]<<8))-start)/6;
     DrawRec record;
     s32 lastPriority = -1;
     s32 lastPalette = -1;
-    fn_802F5570(self,pos,ent,origin,&resolved,matrix,(u8*)&record);
+    fn_802F5570(((u8*)base),((f32*)elem),((u8*)ptr),origin,&resolved,matrix,(u8*)&record);
     f32 depth;
     if (resolved) {
         u8 adjust;
@@ -1347,12 +1349,12 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         if (adjust && layer<1) { layer++; sub--; }
         depth=(layer<<10)+(sub<<7);
     } else depth=lbl_805414F8;
-    fn_802F91AC(self,origin,resolved,&transformed,depth);
-    fn_802F8F0C(self,resolved);
+    fn_802F91AC(((u8*)base),origin,resolved,&transformed,depth);
+    fn_802F8F0C(((u8*)base),resolved);
     s32 offsetY=lbl_80541548*(lbl_80541518-scaleY);
     s32 offsetX=lbl_80541548*(lbl_80541518-scaleX);
     s32 (*sizes)[4][2] = tables->sizes;
-    u8* source = data + start + (count-1)*6;
+    u8* source = ((u8*)a) + start + (count-1)*6;
     for (s32 index=count-1;index>=0;index--,source-=6) {
         object.y=source[0];
         object.affine=source[1]&3;
@@ -1381,10 +1383,10 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
             s32 bank=0;
             if (resolved) bank=resolved[0x1e];
             u32* tluts = tables->tluts;
-            GXLoadTlut((GXTlutObj*)(self+0x25c+bank*0x300+priority*0xc0+lastPalette*0xc), (GXTlut)tluts[lastPalette]);
+            GXLoadTlut((GXTlutObj*)(((u8*)base)+0x25c+bank*0x300+priority*0xc0+lastPalette*0xc), (GXTlut)tluts[lastPalette]);
             u32* maps = tables->maps;
             u32 map=(((lastPalette&1)<<2)|priority);
-            GXLoadTexObj((GXTexObj*)(self+0xb5c+(bank<<11)+(priority<<9)+(lastPalette<<5)), (GXTexMapID)maps[map]);
+            GXLoadTexObj((GXTexObj*)(((u8*)base)+0xb5c+(bank<<11)+(priority<<9)+(lastPalette<<5)), (GXTexMapID)maps[map]);
             GXSetTevOrder(GX_TEVSTAGE0,GX_TEXCOORD0,(GXTexMapID)maps[map],GX_COLOR_NULL);
         }
         f32 x, z, y, u, v, u2, v2, width, height;
@@ -1412,7 +1414,7 @@ extern "C" void fn_802F86CC(Tu802F5040Tbl* base, void* elem, s32 a, s32 frame, v
         GXWGFifo.f32=x+width*scaleX; GXWGFifo.f32=z; GXWGFifo.f32=y-height*scaleY; GXWGFifo.f32=u2; GXWGFifo.f32=v2;
         GXWGFifo.f32=x; GXWGFifo.f32=z; GXWGFifo.f32=y-height*scaleY; GXWGFifo.f32=u; GXWGFifo.f32=v2;
     }
-    if (ent && *(s32*)(ent+0x30)!=-1) fn_802F6800(self,pos,(s32)data,frame,0,0,ent);
+    if (((u8*)ptr) && *(s32*)(((u8*)ptr)+0x30)!=-1) fn_802F6800(((u8*)base),((f32*)elem),(s32)((u8*)a),frame,0,0,((u8*)ptr));
 }
 
 extern GXColor lbl_805414F4;
@@ -1836,8 +1838,9 @@ extern "C" f32 lbl_80541578;
 extern "C" GXColor lbl_80543F54;
 extern "C" GXColor lbl_80543F58;
 extern "C" GXColor lbl_80543F5C;
+#pragma opt_lifetimes off
 extern "C" void fn_802FA3FC(void* mgr) {
-    f32 k;
+    f32 k, tileSize, offset;
     u8* cur;
     s32 cnt;
     s32 c;
@@ -1902,6 +1905,8 @@ extern "C" void fn_802FA3FC(void* mgr) {
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
     load__10JUTTextureF11_GXTexMapID(tex, GX_TEXMAP0);
+    tileSize = 16.0f;
+    offset = 614.4f;
     for (n = 0; n < 2; n++) {
         if (n == 0) {
             ox = *(f32*)(p + 0x2368);
@@ -1916,10 +1921,10 @@ extern "C" void fn_802FA3FC(void* mgr) {
             for (a = 0; a < 2; a++) {
                 for (b = 0; b < 2; b++) {
                     for (row = 0; row < 16 && a * 16 + row < *(s32*)(p + 0x2384) / 2; row++) {
-                        py = 614.4f + (16.0f * (f32)(a * 16 + row) + oy);
+                        py = offset + (tileSize * (f32)(a * 16 + row) + oy);
                         for (col = 0; col < 16 && b * 16 + col < *(s32*)(p + 0x2380) / 2; col++) {
                             key = map[((a * 2 + b) * 16 + row) * 16 + col];
-                            px = 16.0f * (f32)(b * 16 + col) + ox;
+                            px = tileSize * (f32)(b * 16 + col) + ox;
                             ent = cur;
                             for (j = 0; j < cnt; j++, ent += 0x28) {
                                 if (*(u16*)ent != key) {
@@ -2033,8 +2038,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     }
     __dt__10JUTTextureFv(tex, -1);
 }
-
-#pragma opt_loop_invariants off
+#pragma opt_lifetimes reset
 extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 paletteFlag, u8 shade, u8 alpha, s32* wave) {
     GXTexObj texture;
     s32 counts[16];
