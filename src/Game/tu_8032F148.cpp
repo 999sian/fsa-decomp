@@ -1330,7 +1330,8 @@ extern "C" unsigned char fn_80332378(char* this_) {
     return r;
 }
 #pragma opt_propagation reset
-extern "C" void fn_803324A8(char* this_) {
+// Start fleeing near a player and pick a new direction if the Cucco stops moving.
+extern "C" void fn_803324A8(char* actor) {
     extern unsigned char* lbl_8053AAF8;
     extern const float lbl_80541EBC;
     extern const float lbl_80541ED0;
@@ -1342,97 +1343,98 @@ extern "C" void fn_803324A8(char* this_) {
     extern float lbl_80541F1C;
     extern float lbl_80541F20;
     extern const float lbl_80541F24;
-    extern int fn_801EEC98(char* a, void* b, void* c, int* d, float* e, int f, int g, int h);
-    extern void fn_801F0E34(char* a, u32 b, u32 c);
-    extern s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
+    extern int fn_801EEC98(char* actor, s32 handle, u16* angle, int* quadrant, f32* distance, int, int, int);
+    extern void fn_801F0E34(char* actor, u32 code, u32 c);
+    extern s32 SpawnParticleEffect(u32 room, void* pos, f32 scale, u32 effect, u32, u32, u32, u32, u32);
     extern unsigned char* fn_802D6A9C(void);
-    extern float sincosTable___5JMath[];
 
-    float b = 0.0f;
-    int a = -1;
-    u16 ang = 0;
+    Cucco* cucco = (Cucco*)actor;
+    f32 distance = 0.0f;
+    int quadrant = -1;
+    u16 angle = 0;
 
-    if (*(s32*)(this_ + 0x290) == 6 && *(s32*)(this_ + 0x230) == 0 && *(f32*)(this_ + 0x14) < lbl_80541EFC &&
-        *(s32*)(this_ + 0x284) <= 0) {
-        fn_801EEC98(this_, *(void**)(this_ + 0x198), 0, &a, &b, 0, 0, 0);
-        if (b < lbl_80541ED8 && a >= 0) {
-            if (*(u8*)(this_ + 0x2a2) == 1) {
-                *(s32*)(this_ + 0x240) = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
+    if (*(s32*)(actor + 0x290) == 6 && cucco->state == 0 && cucco->position.z < lbl_80541EFC &&
+    cucco->hitCooldown <= 0) {
+        fn_801EEC98(actor, cucco->handle, 0, &quadrant, &distance, 0, 0, 0);
+        if (distance < lbl_80541ED8 && quadrant >= 0) {
+            if (cucco->longFlee == 1) {
+                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
             } else {
-                *(s32*)(this_ + 0x240) = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
+                cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
             }
-            if (*(u8*)(this_ + 0x2a1) == 0) {
-                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
+            if (cucco->variant == 0) {
+                SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
             } else {
-                SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
             }
-            fn_801F0E34(this_, 0x40001, 0);
-            *(s32*)(this_ + 0x238) = 0;
-            *(s32*)(this_ + 0x258) = 0;
-            *(f32*)(this_ + 0x14) = lbl_80541E9C;
-            *(f32*)(this_ + 0x44) = lbl_80541E9C;
-            *(JGeometry::TVec3<f32>*)(this_ + 0x2dc) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-            *(s32*)(this_ + 0x294) = *(s32*)(this_ + 4);
-            *(s32*)(this_ + 0x230) = 1;
+            fn_801F0E34(actor, 0x40001, 0);
+            cucco->turnTimer = 0;
+            cucco->turnPhase = 0;
+            cucco->position.z = lbl_80541E9C;
+            cucco->velocity.z = lbl_80541E9C;
+            *(JGeometry::TVec3<f32>*)(actor + 0x2dc) = cucco->position;
+            *(s32*)(actor + 0x294) = cucco->room;
+            cucco->state = 1;
         } else {
-            *(s32*)(this_ + 0x280) = 0;
+            *(s32*)(actor + 0x280) = 0;
         }
     }
 
-    if (*(s32*)(this_ + 0x290) == 6 && *(s32*)(this_ + 0x230) == 1) {
-        *(s32*)(this_ + 0x280) += 1;
-        if (*(s32*)(this_ + 0x240) % 4 == 0) {
-            if (*(s32*)(this_ + 0x290) == 6) {
+    if (*(s32*)(actor + 0x290) == 6 && cucco->state == 1) {
+        *(s32*)(actor + 0x280) += 1;
+        if (cucco->fleeTimer % 4 == 0) {
+            if (*(s32*)(actor + 0x290) == 6) {
                 f32 dx2;
                 f32 dy2;
-                f32 dx = *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x2dc);
-                f32 dy = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x2e0);
+                f32 dx = cucco->position.x - *(f32*)(actor + 0x2dc);
+                f32 dy = cucco->position.y - *(f32*)(actor + 0x2e0);
                 dx2 = dx * dx;
                 dy2 = dy * dy;
-                f32 dist = dx2 + dy2;
-                *(s32*)(this_ + 0x294) = *(s32*)(this_ + 4);
-                *(JGeometry::TVec3<f32>*)(this_ + 0x2dc) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-                if (*(s32*)(this_ + 0x294) != *(s32*)(this_ + 4) || !(dist < lbl_80541F1C)) {
-                    *(s32*)(this_ + 0x280) = 0;
+                f32 distanceSq = dx2 + dy2;
+                *(s32*)(actor + 0x294) = cucco->room;
+                *(JGeometry::TVec3<f32>*)(actor + 0x2dc) = cucco->position;
+                if (*(s32*)(actor + 0x294) != cucco->room || !(distanceSq < lbl_80541F1C)) {
+                    *(s32*)(actor + 0x280) = 0;
                     return;
                 }
             }
         }
-        if ((*(u8*)(this_ + 0x2a3) == 1 && *(s32*)(this_ + 0x280) >= 10) || (*(u8*)(this_ + 0x2a3) == 0 && *(s32*)(this_ + 0x280) >= 45)) {
-    fn_801EEC98(this_, *(void**)(this_ + 0x198), &ang, &a, &b, 0, 0, 0);
-    if (a >= 0 && ((*(u8*)(this_ + 0x2a3) == 0 && b < lbl_80541EE0) ||
-                   (*(u8*)(this_ + 0x2a3) == 1 && b < lbl_80541F20))) {
-        *(s32*)(this_ + 0x238) = 0x32;
-        if (*(u8*)(this_ + 0x2a2) == 1) {
-            *(s32*)(this_ + 0x240) = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
-        } else {
-            *(s32*)(this_ + 0x240) = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
-        }
-        if (*(u8*)(this_ + 0x2a1) == 0) {
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
-        } else {
-            SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
-        }
-        fn_801F0E34(this_, 0x40001, 0);
+        if ((cucco->fast == 1 && *(s32*)(actor + 0x280) >= 10) || (cucco->fast == 0 && *(s32*)(actor + 0x280) >= 45)) {
+            fn_801EEC98(actor, cucco->handle, &angle, &quadrant, &distance, 0, 0, 0);
+            if (quadrant >= 0 && ((cucco->fast == 0 && distance < lbl_80541EE0) ||
+            (cucco->fast == 1 && distance < lbl_80541F20))) {
+                cucco->turnTimer = 0x32;
+                if (cucco->longFlee == 1) {
+                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F14) + 0xc8;
+                } else {
+                    cucco->fleeTimer = (s32)(enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) * lbl_80541F18) + 0x64;
+                }
+                if (cucco->variant == 0) {
+                    SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
+                } else {
+                    SpawnParticleEffect(cucco->room, &cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
+                }
+                fn_801F0E34(actor, 0x40001, 0);
 
-        f32 f31 = lbl_80541ED0;
-        if (*(u8*)(this_ + 0x2a3) == 1) {
-            f31 = lbl_80541EE8;
-        }
-        s32 room = *(s32*)(this_ + 4);
-        if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0 || *(f32*)(this_ + 0x2b4) == 0.0f) {
-            f32 k = lbl_80541EBC;
-            f32 scale = lbl_80541ED0;
-            f32 spread = lbl_80541F24;
-            ang = (u16)(ang + (s32)(spread * (scale * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) - k)));
-            *(f32*)(this_ + 0x2b8) = f31 * JMath::sincosTable_.sinShort(ang);
-            *(f32*)(this_ + 0x2bc) = f31 * JMath::sincosTable_.cosShort(ang);        } else {
-            *(f32*)(this_ + 0x2b8) = f31 * JMath::sincosTable_.sinShort(ang);
+                f32 speed = lbl_80541ED0;
+                if (cucco->fast == 1) {
+                    speed = lbl_80541EE8;
+                }
+                s32 room = cucco->room;
+                if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 0 || *(f32*)(actor + 0x2b4) == 0.0f) {
+                    f32 bias = lbl_80541EBC;
+                    f32 scale = lbl_80541ED0;
+                    f32 spread = lbl_80541F24;
+                    angle = (u16)(angle + (s32)(spread * (scale * enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4)) - bias)));
+                    cucco->fleeVelocity.x = speed * JMath::sincosTable_.sinShort(angle);
+                    cucco->fleeVelocity.y = speed * JMath::sincosTable_.cosShort(angle);
+                } else {
+                    cucco->fleeVelocity.x = speed * JMath::sincosTable_.sinShort(angle);
 
+                }
+            }
+            *(s32*)(actor + 0x280) = 0;
         }
-    }
-    *(s32*)(this_ + 0x280) = 0;
-    }
     }
 }
 
