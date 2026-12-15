@@ -852,138 +852,141 @@ static inline u8 tndrFlagAt(TndrG* mgr, s32 room) {
 
 #pragma opt_lifetimes off
 #pragma opt_propagation off
-extern "C" void fn_801C8C84(char* this_, s32 a2, s32 a3) {
-    u8* s;
-    u8 a;
-    u8 done;
+// Set the tender's target from its rail node or advance it while recording motion points.
+extern "C" void fn_801C8C84(char* tender, s32 advance, s32 skipJitter) {
+    enum { CURRENT_RAIL_NODE = 0xff, MAX_MOTION_POINTS = 16 };
+
+    u8* railSlot;
+    u8 currentNode;
+    u8 keepRailPosition;
     s32 room;
     u8 canMove;
-    u8 b;
-    u8 c;
-    s32 room2;
-    u8 a1;
-    u8 b1;
-    u8 stop;
-    u8 c1;
-    u8* g;
-    f32 two;
-    f32 range;
-    JGeometry::TVec3<f32> old;
-    f32 v[2];
-    u8 nextEnd;
-    u8 prevEnd;
-    u8 next;
-    u8 cur;
-    u8 prev;
+    u8 nextNode;
+    u8 previousNode;
+    s32 currentRoom;
+    u8 currentNodeIndex;
+    u8 nextNodeIndex;
+    u8 stoppedAtRail;
+    u8 previousNodeIndex;
+    u8* gameState;
+    f32 randomScale;
+    f32 jitterRange;
+    JGeometry::TVec3<f32> railPosition;
+    f32 nextPosition[2];
+    u8 nextEndpoint;
+    u8 previousEndpoint;
+    u8 nextNeighbor;
+    u8 currentNeighbor;
+    u8 previousNeighbor;
 
-    if (!(u8)a2) {
-        const JGeometry::TVec3<f32>& q = fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff);
-        *(f32*)(this_ + 0x32c) = q.x;
-        *(f32*)(this_ + 0x330) = q.y;
-        *(f32*)(this_ + 0x334) = q.z;
-        room = *(s32*)(this_ + 0x4);
+    if (!(u8)advance) {
+        const JGeometry::TVec3<f32>& nodePosition = fn_800FE294(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE);
+        *(f32*)(tender + 0x32c) = nodePosition.x;
+        *(f32*)(tender + 0x330) = nodePosition.y;
+        *(f32*)(tender + 0x334) = nodePosition.z;
+        room = *(s32*)(tender + 0x4);
         TndrG* mgr = fn_802D6A9C();
         if (mgr->arr[room]) {
-            room = *(s32*)(this_ + 0x4);
-            if (room == fn_800FE25C(GetCurrentSlotPtr(this_ + 0x358), 0xff) &&
-                !(u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
-                tndrUpdateTarget(this_);
+            room = *(s32*)(tender + 0x4);
+            if (room == fn_800FE25C(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE) &&
+                !(u8)fn_800FD548(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE)) {
+                tndrUpdateTarget(tender);
             }
             return;
         }
-        if ((u8)a3) {
+        if ((u8)skipJitter) {
             return;
         }
-        done = 0;
-        if ((*(u32*)(this_ + 0x230) & 0x200000) ||
-            (s = (u8*)GetCurrentSlotPtr(this_ + 0x358), fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), s[3]))) {
-            done = 1;
-        } else if (*(u32*)(this_ + 0x524) & 0x100) {
-            a = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-            fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-            b = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-            u8* slot = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-            if (a < slot[2]) slot[3] = a;
-            fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-            c = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-            slot = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-            if ((u8)(s8)a < slot[2]) slot[3] = a;
-            if (&prevEnd != 0) prevEnd = c;
-            if (&nextEnd != 0) nextEnd = b;
-            if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), prevEnd) ||
-                fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), nextEnd)) {
-                done = 1;
+        keepRailPosition = 0;
+        if ((*(u32*)(tender + 0x230) & 0x200000) ||
+            (railSlot = (u8*)GetCurrentSlotPtr(tender + 0x358), fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), railSlot[3]))) {
+            keepRailPosition = 1;
+        } else if (*(u32*)(tender + 0x524) & 0x100) {
+            currentNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+            fn_800FD818(GetCurrentSlotPtr(tender + 0x358), 1);
+            nextNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+            u8* slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
+            if (currentNode < slot[2]) slot[3] = currentNode;
+            fn_800FD818(GetCurrentSlotPtr(tender + 0x358), -1);
+            previousNode = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+            slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
+            if ((u8)(s8)currentNode < slot[2]) slot[3] = currentNode;
+            if (&previousEndpoint != 0) previousEndpoint = previousNode;
+            if (&nextEndpoint != 0) nextEndpoint = nextNode;
+            if (fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), previousEndpoint) ||
+                fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), nextEndpoint)) {
+                keepRailPosition = 1;
             }
         }
-        if (done) {
+        if (keepRailPosition) {
             return;
         }
-        old = *(JGeometry::TVec3<f32>*)(this_ + 0x32c);
-        two = 2.0f;
-        range = 16.0f;
-        g = (u8*)lbl_8053AAF8;
-        *(f32*)(this_ + 0x32c) += (two * ((JMARandFast*)(g + 0xb4))->get_ufloat_1() - 1.0f) * range;
-        g = (u8*)lbl_8053AAF8;
-        *(f32*)(this_ + 0x330) += (two * ((JMARandFast*)(g + 0xb4))->get_ufloat_1() - 1.0f) * range;
-        if (fn_801CAEF4(this_, this_ + 0x32c, *(s32*)(this_ + 4))) {
-            *(f32*)(this_ + 0x32c) = old.x;
-            *(f32*)(this_ + 0x330) = old.y;
-            *(f32*)(this_ + 0x334) = old.z;
+        railPosition = *(JGeometry::TVec3<f32>*)(tender + 0x32c);
+        randomScale = 2.0f;
+        jitterRange = 16.0f;
+        gameState = (u8*)lbl_8053AAF8;
+        *(f32*)(tender + 0x32c) += (randomScale * ((JMARandFast*)(gameState + 0xb4))->get_ufloat_1() - 1.0f) * jitterRange;
+        gameState = (u8*)lbl_8053AAF8;
+        *(f32*)(tender + 0x330) += (randomScale * ((JMARandFast*)(gameState + 0xb4))->get_ufloat_1() - 1.0f) * jitterRange;
+        if (fn_801CAEF4(tender, tender + 0x32c, *(s32*)(tender + 4))) {
+            *(f32*)(tender + 0x32c) = railPosition.x;
+            *(f32*)(tender + 0x330) = railPosition.y;
+            *(f32*)(tender + 0x334) = railPosition.z;
         }
         return;
     }
 
     canMove = 1;
-    if (*(u8*)(this_ + 0x59b) != 0 ||
-        (room2 = *(s32*)(this_ + 4), tndrFlagAt(fn_802D6A9C(), room2)) ||
-        ((*(u32*)(this_ + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), 0xff))) {
+    if (*(u8*)(tender + 0x59b) != 0 ||
+        (currentRoom = *(s32*)(tender + 4), tndrFlagAt(fn_802D6A9C(), currentRoom)) ||
+        ((*(u32*)(tender + 0x524) & 0x100) && fn_800FD5E8(GetCurrentSlotPtr(tender + 0x358), CURRENT_RAIL_NODE))) {
         canMove = 0;
     }
     if (!canMove) {
         return;
     }
-    fn_801C9234(this_, v);
-    if ((*(u32*)(this_ + 0x524) & 0x800) && !(*(u32*)(this_ + 0x230) & 0x2000000) && !(*(u32*)(this_ + 0x230) & 0x100000) && fn_801CF888(this_, v, this_ + 0x32c, *(s32*)(this_ + 4))) {
-        stop = 0;
-        a1 = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), 1);
-        b1 = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        u8* slot = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-        if (a1 < slot[2]) slot[3] = a1;
-        fn_800FD818(GetCurrentSlotPtr(this_ + 0x358), -1);
-        c1 = ((u8*)GetCurrentSlotPtr(this_ + 0x358))[3];
-        slot = (u8*)GetCurrentSlotPtr(this_ + 0x358);
-        if ((u8)(s8)a1 < slot[2]) slot[3] = a1;
-        if (&prev != 0) prev = c1;
-        if (&cur != 0) cur = a1;
-        if (&next != 0) next = b1;
-        if (fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, prev) ||
-            fn_800FD4C0(GetCurrentSlotPtr(this_ + 0x358), cur, next)) {
-            tndrStopAtRail(this_);
-            stop = 1;
+    fn_801C9234(tender, nextPosition);
+    if ((*(u32*)(tender + 0x524) & 0x800) && !(*(u32*)(tender + 0x230) & 0x2000000) && !(*(u32*)(tender + 0x230) & 0x100000) && fn_801CF888(tender, nextPosition, tender + 0x32c, *(s32*)(tender + 4))) {
+        stoppedAtRail = 0;
+        currentNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+        fn_800FD818(GetCurrentSlotPtr(tender + 0x358), 1);
+        nextNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+        u8* slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
+        if (currentNodeIndex < slot[2]) slot[3] = currentNodeIndex;
+        fn_800FD818(GetCurrentSlotPtr(tender + 0x358), -1);
+        previousNodeIndex = ((u8*)GetCurrentSlotPtr(tender + 0x358))[3];
+        slot = (u8*)GetCurrentSlotPtr(tender + 0x358);
+        if ((u8)(s8)currentNodeIndex < slot[2]) slot[3] = currentNodeIndex;
+        if (&previousNeighbor != 0) previousNeighbor = previousNodeIndex;
+        if (&currentNeighbor != 0) currentNeighbor = currentNodeIndex;
+        if (&nextNeighbor != 0) nextNeighbor = nextNodeIndex;
+        if (fn_800FD4C0(GetCurrentSlotPtr(tender + 0x358), currentNeighbor, previousNeighbor) ||
+            fn_800FD4C0(GetCurrentSlotPtr(tender + 0x358), currentNeighbor, nextNeighbor)) {
+            tndrStopAtRail(tender);
+            stoppedAtRail = 1;
         }
-        if (stop) return;
+        if (stoppedAtRail) return;
     }
-    if (*(s32*)(this_ + 0x2a8) < 0x10) {
-        TndrMotion* slot = (TndrMotion*)(this_ + *(s32*)(this_ + 0x2a8) * 8);
-        slot->points[0].x = v[0];
-        slot->points[0].y = v[1];
-        *(s32*)(this_ + 0x2a8) += 1;
+    if (*(s32*)(tender + 0x2a8) < MAX_MOTION_POINTS) {
+        TndrMotion* slot = (TndrMotion*)(tender + *(s32*)(tender + 0x2a8) * 8);
+        slot->points[0].x = nextPosition[0];
+        slot->points[0].y = nextPosition[1];
+        *(s32*)(tender + 0x2a8) += 1;
     }
-    if (*(s32*)(this_ + 0x2a8) < 0x10) {
-        TndrMotion* slot = (TndrMotion*)(this_ + *(s32*)(this_ + 0x2a8) * 8);
-        slot->points[0].x = *(f32*)(this_ + 0x32c);
-        slot->points[0].y = *(f32*)(this_ + 0x330);
-        *(s32*)(this_ + 0x2a8) += 1;
+    if (*(s32*)(tender + 0x2a8) < MAX_MOTION_POINTS) {
+        TndrMotion* slot = (TndrMotion*)(tender + *(s32*)(tender + 0x2a8) * 8);
+        slot->points[0].x = *(f32*)(tender + 0x32c);
+        slot->points[0].y = *(f32*)(tender + 0x330);
+        *(s32*)(tender + 0x2a8) += 1;
     }
     f32 x;
     f32 y;
-    y = v[1];
-    x = v[0];
-    ((JGeometry::TVec3f*)(this_ + 0x32c))->set(x, y, lbl_8053EEF4);
-    *(s16*)(this_ + 0x33c) = fn_801D02E0(this_, this_ + 0x32c);
-    *(u32*)(this_ + 0x230) &= 0xfffdffff;
-    *(u32*)(this_ + 0x230) |= 0x1000;
+    y = nextPosition[1];
+    x = nextPosition[0];
+    ((JGeometry::TVec3f*)(tender + 0x32c))->set(x, y, lbl_8053EEF4);
+    *(s16*)(tender + 0x33c) = fn_801D02E0(tender, tender + 0x32c);
+    *(u32*)(tender + 0x230) &= 0xfffdffff;
+    *(u32*)(tender + 0x230) |= 0x1000;
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
