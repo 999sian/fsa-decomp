@@ -1087,121 +1087,123 @@ extern "C" void fn_8045A0E4(int count);
 extern "C" void __ct__12JAISoundInfoFb(void*, bool);
 extern "C" void __ct__14WaveControllerFlll(void*, s32, void*, s32);
 #pragma opt_lifetimes on
-extern "C" void fn_80459AE4(u8* this_, s32 heap, u32 size, void* data, JKRArchive* arc) {
-    JAUSoundInfo* info;
-    JASDsp::FxlineConfig_* cfg;
-    u8 i;
-    JAU_JASInitializer jas;
-    jas.mChannelPoolCount = lbl_8053A228;
-    jas.mAudioMemSize = size;
-    jas.mDSPLevel = lbl_8053A240;
-    jas.initJASystem((JKRSolidHeap*)heap);
-    JAU_JAIInitializer jai;
-    jai.mSeCount = lbl_8053A220;
-    jai.mSeqCount = lbl_8053A224;
-    jai.initJAInterface();
-    *(JASAudioReseter**)(this_ + 0x2c) = new ((JKRHeap*)heap, 0) JASAudioReseter();
-    *(JAUSoundMgr**)(this_ + 0x30) = new ((JKRHeap*)heap, 0) JAUSoundMgr();
-    *(u8**)(this_ + 0x34) = *(u8**)(this_ + 0x30) + 4;
-    *(u8**)(this_ + 0x38) = *(u8**)(this_ + 0x30) + 0x728;
-    *(FsaAudience**)(this_ + 0x3c) = new ((JKRHeap*)heap, 0) FsaAudience();
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0x4) = lbl_8053A22C;
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0x8) = lbl_8053A230;
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0xc) = lbl_8053AF78;
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0x10) = lbl_8053A238;
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0x14) = lbl_8053A23C;
-    *(f32*)(*(u8**)(this_ + 0x3c) + 0x1c) = lbl_8053A234;
-    fn_8045A0E4(jai.mSeCount);
-    fn_8003C8D8(*(void**)(this_ + 0x3c));
-    (*(JAISeMgr**)(this_ + 0x34))->setAudience(*(JAIAudience**)(this_ + 0x3c));
-    JAISeCategoryArrangement cat;
-    cat.mItems[0].mMaxActiveSe = 4;
-    cat.mItems[0].mMaxInactiveSe = 4;
-    cat.mItems[1].mMaxActiveSe = 4;
-    cat.mItems[1].mMaxInactiveSe = 4;
-    cat.mItems[2].mMaxActiveSe = 12;
-    cat.mItems[2].mMaxInactiveSe = 12;
-    cat.mItems[3].mMaxActiveSe = 12;
-    cat.mItems[3].mMaxInactiveSe = 12;
-    cat.mItems[4].mMaxActiveSe = 12;
-    cat.mItems[4].mMaxInactiveSe = 12;
-    cat.mItems[5].mMaxActiveSe = 8;
-    cat.mItems[5].mMaxInactiveSe = 8;
-    cat.mItems[6].mMaxActiveSe = 8;
-    cat.mItems[6].mMaxInactiveSe = 8;
-    (*(JAISeMgr**)(this_ + 0x34))->setCategoryArrangement(cat);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x1c))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x88))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0xf4))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x160))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x1cc))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x238))->moveVolume(lbl_80543EB4, 0);
-    ((JAISoundParamsMove*)(*(u8**)(this_ + 0x34) + 0x2a4))->moveVolume(lbl_80543EB4, 0);
-    struct FxSet { JASDsp::FxlineConfig_ c[4]; };
-    FxSet fx = *(FxSet*)lbl_80491600;
-    for (i = 0; i < 4; i++) {
-        s16* buf;
-        cfg = &fx.c[i];
-        buf = new ((JKRHeap*)heap, 0x20) s16[(cfg->mBufCount * 0xa0) / sizeof(s16)];
-        JASDsp::setFXLine(i, buf, cfg);
+extern "C" void fn_80459AE4(u8* audio, s32 audioHeap, u32 audioMemSize, void* audioArchiveData, JKRArchive* sequenceArchive)
+{
+    // Initialize the audio engine, sound managers, effect lines, and sequence archives.
+    JAUSoundInfo* soundInfo;
+    JASDsp::FxlineConfig_* lineConfig;
+    u8 line;
+    JAU_JASInitializer jasInitializer;
+    jasInitializer.mChannelPoolCount = lbl_8053A228;
+    jasInitializer.mAudioMemSize = audioMemSize;
+    jasInitializer.mDSPLevel = lbl_8053A240;
+    jasInitializer.initJASystem((JKRSolidHeap*)audioHeap);
+    JAU_JAIInitializer jaiInitializer;
+    jaiInitializer.mSeCount = lbl_8053A220;
+    jaiInitializer.mSeqCount = lbl_8053A224;
+    jaiInitializer.initJAInterface();
+    *(JASAudioReseter**)(audio + 0x2c) = new ((JKRHeap*)audioHeap, 0) JASAudioReseter();
+    *(JAUSoundMgr**)(audio + 0x30) = new ((JKRHeap*)audioHeap, 0) JAUSoundMgr();
+    *(u8**)(audio + 0x34) = *(u8**)(audio + 0x30) + 4;
+    *(u8**)(audio + 0x38) = *(u8**)(audio + 0x30) + 0x728;
+    *(FsaAudience**)(audio + 0x3c) = new ((JKRHeap*)audioHeap, 0) FsaAudience();
+    *(f32*)(*(u8**)(audio + 0x3c) + 0x4) = lbl_8053A22C;
+    *(f32*)(*(u8**)(audio + 0x3c) + 0x8) = lbl_8053A230;
+    *(f32*)(*(u8**)(audio + 0x3c) + 0xc) = lbl_8053AF78;
+    *(f32*)(*(u8**)(audio + 0x3c) + 0x10) = lbl_8053A238;
+    *(f32*)(*(u8**)(audio + 0x3c) + 0x14) = lbl_8053A23C;
+    *(f32*)(*(u8**)(audio + 0x3c) + 0x1c) = lbl_8053A234;
+    fn_8045A0E4(jaiInitializer.mSeCount);
+    fn_8003C8D8(*(void**)(audio + 0x3c));
+    (*(JAISeMgr**)(audio + 0x34))->setAudience(*(JAIAudience**)(audio + 0x3c));
+    JAISeCategoryArrangement categories;
+    categories.mItems[0].mMaxActiveSe = 4;
+    categories.mItems[0].mMaxInactiveSe = 4;
+    categories.mItems[1].mMaxActiveSe = 4;
+    categories.mItems[1].mMaxInactiveSe = 4;
+    categories.mItems[2].mMaxActiveSe = 12;
+    categories.mItems[2].mMaxInactiveSe = 12;
+    categories.mItems[3].mMaxActiveSe = 12;
+    categories.mItems[3].mMaxInactiveSe = 12;
+    categories.mItems[4].mMaxActiveSe = 12;
+    categories.mItems[4].mMaxInactiveSe = 12;
+    categories.mItems[5].mMaxActiveSe = 8;
+    categories.mItems[5].mMaxInactiveSe = 8;
+    categories.mItems[6].mMaxActiveSe = 8;
+    categories.mItems[6].mMaxInactiveSe = 8;
+    (*(JAISeMgr**)(audio + 0x34))->setCategoryArrangement(categories);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x1c))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x88))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0xf4))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x160))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x1cc))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x238))->moveVolume(lbl_80543EB4, 0);
+    ((JAISoundParamsMove*)(*(u8**)(audio + 0x34) + 0x2a4))->moveVolume(lbl_80543EB4, 0);
+    struct FxSet { JASDsp::FxlineConfig_ lines[4]; };
+    FxSet effectLines = *(FxSet*)lbl_80491600;
+    for (line = 0; line < 4; line++) {
+        s16* delayBuffer;
+        lineConfig = &effectLines.lines[line];
+        delayBuffer = new ((JKRHeap*)audioHeap, 0x20) s16[(lineConfig->mBufCount * 0xa0) / sizeof(s16)];
+        JASDsp::setFXLine(line, delayBuffer, lineConfig);
     }
-    *(WaveController**)(this_ + 0x14) = new WaveController(0, heap, 4);
-    for (int k = 0; k < 4; k++) {
-        *(WaveController**)(this_ + k * 4 + 0x18) = new WaveController(0, heap, 4);
+    *(WaveController**)(audio + 0x14) = new WaveController(0, audioHeap, 4);
+    for (int player = 0; player < 4; player++) {
+        *(WaveController**)(audio + player * 4 + 0x18) = new WaveController(0, audioHeap, 4);
     }
-    *(WaveController**)(this_ + 0x28) = new WaveController(0, heap, 1);
-    u8* si = (u8*)operator new(0x10, (JKRHeap*)heap, 0);
-    if (si) {
-        __ct__12JAISoundInfoFb(si, true);
-        info = (JAUSoundInfo*)(si + 4);
-        JASGlobalInstance<JAUSoundInfo>::sInstance = info;
-        *(void**)info = lbl_80495470;
-        *(void**)(si + 8) = __vt__16JAIStreamDataMgr;
-        *(void**)si = lbl_804B2098;
-        *(void**)(si + 4) = lbl_804B2098 + 0x24;
-        *(void**)(si + 8) = lbl_804B2098 + 0x34;
-        *(u32*)(si + 0xc) = 0;
+    *(WaveController**)(audio + 0x28) = new WaveController(0, audioHeap, 1);
+    u8* soundData = (u8*)operator new(0x10, (JKRHeap*)audioHeap, 0);
+    if (soundData) {
+        __ct__12JAISoundInfoFb(soundData, true);
+        soundInfo = (JAUSoundInfo*)(soundData + 4);
+        JASGlobalInstance<JAUSoundInfo>::sInstance = soundInfo;
+        *(void**)soundInfo = lbl_80495470;
+        *(void**)(soundData + 8) = __vt__16JAIStreamDataMgr;
+        *(void**)soundData = lbl_804B2098;
+        *(void**)(soundData + 4) = lbl_804B2098 + 0x24;
+        *(void**)(soundData + 8) = lbl_804B2098 + 0x34;
+        *(u32*)(soundData + 0xc) = 0;
     }
-    *(u8**)(this_ + 0x40) = si;
-    if (arc == 0) {
-        arc = JKRArchive::mount(lbl_8053A24C, JKRArchive::MOUNT_DVD, (JKRHeap*)heap, JKRArchive::MOUNT_DIRECTION_HEAD);
+    *(u8**)(audio + 0x40) = soundData;
+    if (sequenceArchive == 0) {
+        sequenceArchive = JKRArchive::mount(lbl_8053A24C, JKRArchive::MOUNT_DVD, (JKRHeap*)audioHeap, JKRArchive::MOUNT_DIRECTION_HEAD);
     }
     JASWaveArcLoader::setCurrentDir(lbl_8053A248);
-    *(JAUSectionHeap**)(this_ + 0x44) = JAUNewSectionHeap(true);
-    (*(JAUSectionHeap**)(this_ + 0x44))->setSeqDataArchive(arc);
-    (*(JAUSectionHeap**)(this_ + 0x44))->newDynamicSeqBlock(0x16000);
-    (*(JAUSectionHeap**)(this_ + 0x44))->newDynamicSeqBlock(0x16000);
-    (*(JAUSectionHeap**)(this_ + 0x44))->newDynamicSeqBlock(0xb000);
-    JAUAudioArcLoader loader(*(JAUSectionHeap**)(this_ + 0x44));
-    if (data) {
-        loader.load(data);
+    *(JAUSectionHeap**)(audio + 0x44) = JAUNewSectionHeap(true);
+    (*(JAUSectionHeap**)(audio + 0x44))->setSeqDataArchive(sequenceArchive);
+    (*(JAUSectionHeap**)(audio + 0x44))->newDynamicSeqBlock(0x16000);
+    (*(JAUSectionHeap**)(audio + 0x44))->newDynamicSeqBlock(0x16000);
+    (*(JAUSectionHeap**)(audio + 0x44))->newDynamicSeqBlock(0xb000);
+    JAUAudioArcLoader loader(*(JAUSectionHeap**)(audio + 0x44));
+    if (audioArchiveData) {
+        loader.load(audioArchiveData);
     } else {
         loader.load(lbl_8053A244);
     }
-    (*(JAISeMgr**)(this_ + 0x34))->setSeqDataMgr((*(JAUSectionHeap**)(this_ + 0x44))->sectionHeapData_.seSeqDataMgr_);
-    (*(JAISeqMgr**)(this_ + 0x38))->setSeqDataMgr((JAISeqDataMgr*)*(JAUSectionHeap**)(this_ + 0x44));
-    *(JAUSoundTable**)(*(u8**)(this_ + 0x40) + 0xc) = (*(JAUSectionHeap**)(this_ + 0x44))->getSoundTable();
-    *(f32*)(this_ + 0x4c) = lbl_80543EB4;
-    *(f32*)(this_ + 0x50) = lbl_80543EB4;
-    *(f32*)(this_ + 0x54) = lbl_80543EB4;
-    *(u32*)(this_ + 0x58) = 0;
-    *(u32*)(this_ + 0x5c) = 0;
-    *(u32*)(this_ + 0x60) = 0;
-    *(s32*)(this_ + 0x64) = -1;
-    this_[0x68] = 0;
-    this_[0x89] = 0;
-    this_[0x69] = 0;
-    this_[0x7c] = 0;
-    this_[0x6a] = 0;
-    this_[0x88] = 0;
-    this_[0x8a] = 0;
-    this_[0x8b] = 0;
-    this_[0x8c] = 0;
-    this_[0x8d] = 0;
-    this_[0x8e] = 0;
-    this_[0x75] = 0;
-    *(u32*)(this_ + 0x78) = 0;
-    fn_80458744(this_, 0);
+    (*(JAISeMgr**)(audio + 0x34))->setSeqDataMgr((*(JAUSectionHeap**)(audio + 0x44))->sectionHeapData_.seSeqDataMgr_);
+    (*(JAISeqMgr**)(audio + 0x38))->setSeqDataMgr((JAISeqDataMgr*)*(JAUSectionHeap**)(audio + 0x44));
+    *(JAUSoundTable**)(*(u8**)(audio + 0x40) + 0xc) = (*(JAUSectionHeap**)(audio + 0x44))->getSoundTable();
+    *(f32*)(audio + 0x4c) = lbl_80543EB4;
+    *(f32*)(audio + 0x50) = lbl_80543EB4;
+    *(f32*)(audio + 0x54) = lbl_80543EB4;
+    *(u32*)(audio + 0x58) = 0;
+    *(u32*)(audio + 0x5c) = 0;
+    *(u32*)(audio + 0x60) = 0;
+    *(s32*)(audio + 0x64) = -1;
+    audio[0x68] = 0;
+    audio[0x89] = 0;
+    audio[0x69] = 0;
+    audio[0x7c] = 0;
+    audio[0x6a] = 0;
+    audio[0x88] = 0;
+    audio[0x8a] = 0;
+    audio[0x8b] = 0;
+    audio[0x8c] = 0;
+    audio[0x8d] = 0;
+    audio[0x8e] = 0;
+    audio[0x75] = 0;
+    *(u32*)(audio + 0x78) = 0;
+    fn_80458744(audio, 0);
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_8045A080(char* self)
