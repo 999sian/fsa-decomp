@@ -12,7 +12,8 @@
     ],
     "date": "2026-12-15",
     "executable": "main.dol",
-    "partial": false
+    "partial": false,
+    "verification": "unknown"
   },
   {
     "name": "Japan",
@@ -32,7 +33,8 @@
       "code": 4568,
       "functions": 43
     },
-    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4"
+    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4",
+    "verification": "unknown"
   },
   {
     "name": "Europe",
@@ -52,7 +54,8 @@
       "code": 4568,
       "functions": 43
     },
-    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4"
+    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4",
+    "verification": "unknown"
   },
   {
     "name": "Navi Trackers (Japan)",
@@ -67,6 +70,7 @@
     ],
     "date": "2026-10-30",
     "executable": "framework.dol",
-    "partial": false
+    "partial": false,
+    "verification": "unknown"
   }
 ]

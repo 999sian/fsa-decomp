@@ -8,20 +8,26 @@ This project targets **all three regional releases** of *The Legend of Zelda: Fo
 
 The US, Japanese and European builds share one source tree. A change can improve several releases, but each build earns progress only when its own compiled code matches. Navi Trackers has a separate executable and its own totals.
 
-[Download the same four-target snapshot used by the decompdecomp dashboard](docs/target-progress.json).
+[Dashboard data](docs/target-progress.json) · [How to refresh the reports](docs/progress-reporting.md)
 
-| Release | Target | Matched code | Matched functions | Snapshot |
-| --- | --- | --- | --- | --- |
-| [USA (Rev 0)](docs/versions/G4SE01.md) | `G4SE01` | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558) | 2026-12-15 |
-| [Japan](docs/versions/G4SJ01.md) | `G4SJ01` | **≥53.71%** (2,387,420 / 4,444,796 B) | **≥77.45%** (8,953 / 11,560) | 2026-12-15 |
-| [Europe](docs/versions/G4SP01.md) | `G4SP01` | **≥45.78%** (2,083,068 / 4,550,164 B) | **≥77.53%** (8,983 / 11,586) | 2026-12-15 |
-| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | `G4SJ01_NT` | **15.47%** (312,136 / 2,018,048 B) | **51.45%** (4,178 / 8,121) | 2026-10-30 |
+<!-- TARGETS_START -->
+**0 of 4 targets complete.** Each target needs 100% of code bytes and functions matched, a full comparison and a verified retail build.
 
-Japan and Europe are lower bounds. One file (`SLR1_8014FD5C.cpp`) failed to compile in both comparisons because of a duplicate constructor definition. Its 4,568 bytes and 43 functions count toward each total and receive no match credit.
+| Release | Code | Functions | Bytes left | Functions left | Build | Snapshot |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | **74.66%** | 94.53% | 1,125,588 | 632 | Unverified | 2026-12-15 |
+| [Japan](docs/versions/G4SJ01.md) | **≥53.71%** | ≥77.45% | ≤2,057,376 | ≤2,607 | Partial | 2026-12-15 |
+| [Europe](docs/versions/G4SP01.md) | **≥45.78%** | ≥77.53% | ≤2,467,096 | ≤2,603 | Partial | 2026-12-15 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | **15.47%** | 51.45% | 1,705,912 | 3,943 | Unverified | 2026-10-30 |
+
+≥ marks a lower bound and ≤ an upper bound. Partial comparisons include unmeasured functions in the totals. Unverified means the snapshot has no recorded build verification.
+<!-- TARGETS_END -->
 
 Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
 
 ### USA breakdown (`G4SE01`)
+
+Category snapshot from December 15, 2026.
 
 <!-- PROGRESS_START -->
 | Category | Matched Code | Matched Functions | Linked Files | Progress |
