@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/Prtc.h"
 
 extern "C" u8 fn_802DEBA0(void);
 
