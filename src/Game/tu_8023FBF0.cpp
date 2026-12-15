@@ -2376,75 +2376,76 @@ inline bool resetState476(char* p) {
  return true;
 }
 
-void fn_8024762C(char* p) {
+// Updates the player's timed state and resumes stage music after all players' timers expire.
+void fn_8024762C(char* player) {
     if (fn_8022AF5C()) {
-        if (U8(p, 0xce8) == 0 && S32(p, 0x1240) != 0xb) {
-            if (changeState(p, 0xb, 1)) {
-                U8(p, 0xbd4) = 1;
+        if (U8(player, 0xce8) == 0 && S32(player, 0x1240) != 0xb) {
+            if (changeState(player, 0xb, 1)) {
+                U8(player, 0xbd4) = 1;
             }
         }
-        if (S32(p, 0xd60) >= 0) {
+        if (S32(player, 0xd60) >= 0) {
             return;
         }
-        if (S32(p, 0xbc0) > 0) {
-            S32(p, 0xbc0) -= 1;
+        if (S32(player, 0xbc0) > 0) {
+            S32(player, 0xbc0) -= 1;
         }
         return;
     }
-    if (U8(p, 0x454) != 0) {
+    if (U8(player, 0x454) != 0) {
         return;
     }
-    bool cv;
-    if (!(u8)owner476(p)) {
-        cv = S32(p, 0x1240) == 0x1b || S32(p, 0x1244) == 0x1b;
+    bool stateBlocked;
+    if (!(u8)owner476(player)) {
+        stateBlocked = S32(player, 0x1240) == 0x1b || S32(player, 0x1244) == 0x1b;
     } else {
-        cv = ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 0x4)));
+        stateBlocked = ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(player, 0x4)));
     }
-    if (cv) {
+    if (stateBlocked) {
         return;
     }
-    if (U8(p, 0xce8) != 0) {
+    if (U8(player, 0xce8) != 0) {
         return;
     }
-    if (S32(p, 0xd60) < 0) {
-        if (S32(p, 0x48c) > 0) {
-            S32(p, 0x48c) -= 1;
-            if (U8(p, 0x491) == 1) {
-                S32(p, 0x48c) = 1;
+    if (S32(player, 0xd60) < 0) {
+        if (S32(player, 0x48c) > 0) {
+            S32(player, 0x48c) -= 1;
+            if (U8(player, 0x491) == 1) {
+                S32(player, 0x48c) = 1;
             }
         }
-        if (S32(p, 0x48c) == 0) {
-            S32(p, 0xbc0) = 0;
-        } else if (S32(p, 0xbc0) > 0) {
-            S32(p, 0xbc0) -= 1;
+        if (S32(player, 0x48c) == 0) {
+            S32(player, 0xbc0) = 0;
+        } else if (S32(player, 0xbc0) > 0) {
+            S32(player, 0xbc0) -= 1;
         }
     } else {
-        s32 t = timer476(p);
-        if (t > 0 && S32(p, 0x48c) == 0) {
-            U8(p, 0x490) = 1;
+        s32 linkedTimer = timer476(player);
+        if (linkedTimer > 0 && S32(player, 0x48c) == 0) {
+            U8(player, 0x490) = 1;
         }
-        S32(p, 0x48c) = timer476(p);
-        S32(p, 0xbc0) = counter476(p);
+        S32(player, 0x48c) = timer476(player);
+        S32(player, 0xbc0) = counter476(player);
     }
-    s32 iv = timer476(p);
-    if (iv > 0 && S32(p, 0x1240) != 0xb) {
-        if (fn_80251BFC(p, 0xb)) {
-            S32(p, 0x1244) = 0xb;
-            U8(p, 0x124c) = 1;
-            U8(p, 0x124d) = 1;
-            if (S32(p, 0xd60) < 0 && U8(p, 0xcfe) == 1 && S32(p, 0x1244) != 0) {
-                U8(p, 0xcfe) = 0;
+    s32 remainingFrames = timer476(player);
+    if (remainingFrames > 0 && S32(player, 0x1240) != 0xb) {
+        if (fn_80251BFC(player, 0xb)) {
+            S32(player, 0x1244) = 0xb;
+            U8(player, 0x124c) = 1;
+            U8(player, 0x124d) = 1;
+            if (S32(player, 0xd60) < 0 && U8(player, 0xcfe) == 1 && S32(player, 0x1244) != 0) {
+                U8(player, 0xcfe) = 0;
             }
         }
-    } else if (timer476(p) == 0 && S32(p, 0x1240) == 0xb) {
-        if (resetState476(p) && U8(p, 0xbd4) == 0) {
-            SpawnParticleEffect(S32(p, 0x3b4), p + 8, lbl_80540030, 0x503, 1, 1, 0, 0, 1);
+    } else if (timer476(player) == 0 && S32(player, 0x1240) == 0xb) {
+        if (resetState476(player) && U8(player, 0xbd4) == 0) {
+            SpawnParticleEffect(S32(player, 0x3b4), player + 8, lbl_80540030, 0x503, 1, 1, 0, 0, 1);
         }
     }
-    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && S32(lbl_8053AF80, 0x58) == 0x1000019) {
-        s32 i;
-        for (i = 0; i < 4; i++) {
-            if (fn_8023C36C(i) > 0) {
+    if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 0x4))) && S32(lbl_8053AF80, 0x58) == 0x1000019) {
+        s32 playerIndex;
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            if (fn_8023C36C(playerIndex) > 0) {
                 return;
             }
         }
