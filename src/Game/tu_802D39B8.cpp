@@ -2905,25 +2905,26 @@ extern "C" void fn_802DCDF4(char* p) {
     *(u8*)(p + 0xC9) = 0;
 }
 
-extern "C" u8 fn_802DCE5C(char* p, s32 value) {
-    u32 ret = 0;
+extern "C" u8 fn_802DCE5C(char* room, s32 stepAddress) {
+    // When no transition is active, clear the old room history and start a one-cell move.
+    u32 started = 0;
     if (*(u8*)(*(char**)(lbl_8053AB10 + 0x24) + 0x1E8) == 0) {
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131EF) = 0;
-        u8 v;
+        u8 profileMode;
         if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+            profileMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
         } else {
-            v = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+            profileMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
         }
-        u32 t = v == 1;
-        if (t == 1) {
-            u8 v2;
+        u32 modeEnabled = profileMode == 1;
+        if (modeEnabled == 1) {
+            u8 currentMode;
             if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
+                currentMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7C);
             } else {
-                v2 = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
+                currentMode = *(u8*)(lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xC8 + 0x7D);
             }
-            if (v2 != 1) {
+            if (currentMode != 1) {
                 *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
             } else if (*(u8*)(lbl_8053AAF8 + 0x7F) != 0) {
                 if (*(u8*)(lbl_8053AAF8 + 0x7E) == 1) {
@@ -2937,39 +2938,39 @@ extern "C" u8 fn_802DCE5C(char* p, s32 value) {
         } else {
             *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F0) = 0;
         }
-        char* e = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + *(s32*)(p + 0x18) * 0x28;
-        e += *(s32*)(p + 0x14) * 4;
-        *(u32*)(e + 0x178) &= 0xFFFF0000;
+        char* roomEntry = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + *(s32*)(room + 0x18) * 0x28;
+        roomEntry += *(s32*)(room + 0x14) * 4;
+        *(u32*)(roomEntry + 0x178) &= ROOM_FLAGS_KEEP_ON_ENTRY;
         clearRoomHistory();
-        if (((s32*)value)[0] > 0) {
-            *(s32*)(p + 0x14) += 1;
-            *(u8*)(p + 0xC8) = 1;
-        } else if (((s32*)value)[0] < 0) {
-            *(s32*)(p + 0x14) -= 1;
-            *(u8*)(p + 0xC8) = 2;
-        } else if (((s32*)value)[1] > 0) {
-            *(s32*)(p + 0x18) += 1;
-            *(u8*)(p + 0xC8) = 4;
+        if (((s32*)stepAddress)[0] > 0) {
+            *(s32*)(room + 0x14) += 1;
+            *(u8*)(room + 0xC8) = ROOM_STEP_POS_X;
+        } else if (((s32*)stepAddress)[0] < 0) {
+            *(s32*)(room + 0x14) -= 1;
+            *(u8*)(room + 0xC8) = ROOM_STEP_NEG_X;
+        } else if (((s32*)stepAddress)[1] > 0) {
+            *(s32*)(room + 0x18) += 1;
+            *(u8*)(room + 0xC8) = ROOM_STEP_POS_Y;
         } else {
-            *(s32*)(p + 0x18) -= 1;
-            *(u8*)(p + 0xC8) = 8;
+            *(s32*)(room + 0x18) -= 1;
+            *(u8*)(room + 0xC8) = ROOM_STEP_NEG_Y;
         }
         if (*(u8*)(lbl_8053AAF8 + 0x7F) == 1) {
-            *(s32*)(p + 0xC4) = 36000;
+            *(s32*)(room + 0xC4) = ROOM_LONG_TIMER;
         } else {
-            *(s32*)(p + 0xC4) = 0x2A30;
+            *(s32*)(room + 0xC4) = ROOM_SHORT_TIMER;
         }
         fn_80231424();
         fn_801F7E88(GetActorPool());
-        fn_802D8D50(p, 1);
+        fn_802D8D50(room, 1);
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F3) = 0;
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F4) = 0;
-        fn_802D8328(p, 0, 0);
+        fn_802D8328(room, 0, 0);
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131F2) = 0;
-        fn_8030C9E4(*(char**)(lbl_8053AB10 + 0x24), p + 0xCC);
-        ret = 1;
+        fn_8030C9E4(*(char**)(lbl_8053AB10 + 0x24), room + 0xCC);
+        started = 1;
     }
-    return (u8)ret;
+    return (u8)started;
 }
 
 #pragma opt_propagation off
