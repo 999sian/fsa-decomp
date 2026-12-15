@@ -119,34 +119,51 @@ extern "C" void* fn_8035F360(void* param_1, s16 param_2) {
   return param_1;
 }
 
-extern "C" u8 fn_8035F3C0(u8* p) {
-    if(!p[0x294] || !*(FsaCurEntry**)(p+0x298)) return 0;
-    JGeometry::TVec3f pos=*(JGeometry::TVec3f*)(p+0xc);
-    pos.z=0.0f;
-    JGeometry::TVec3f target;
-    FsaCurEntry* entry=*(FsaCurEntry**)(p+0x298);
-    if(entry->key==-1) {
-        if(lbl_80542A04==entry->radius || lbl_80542A08==entry->radius) {
-            target.x=entry->pos.z;
-            target.y=0.0f;
-            target.z=0.0f;
-        } else if(lbl_80542A0C==entry->radius || lbl_80542A10==entry->radius) {
-            target.y=entry->pos.z;
-            target.x=0.0f;
-            target.z=0.0f;
-        } else return advanceCurEntry(p);
-    } else target.set(entry->pos.x,entry->pos.y,entry->pos.z);
-    entry=*(FsaCurEntry**)(p+0x298);
-    if(entry->radius>0.0f) {
-        if(PSVECDistance(&pos,&target)<(*(FsaCurEntry**)(p+0x298))->radius) return triggerCurEntry(p);
-    } else if(lbl_80542A04==entry->radius) {
-        if(pos.x<target.x) return triggerCurEntry(p);
-    } else if(lbl_80542A08==entry->radius) {
-        if(pos.x>target.x) return triggerCurEntry(p);
-    } else if(lbl_80542A0C==entry->radius) {
-        if(pos.y<target.y) return triggerCurEntry(p);
+// Advance the owl's event sequence when it enters a radius or crosses an axis threshold.
+extern "C" u8 fn_8035F3C0(u8* owl) {
+    if (!owl[0x294] || !*(FsaCurEntry**)(owl + 0x298)) {
+        return 0;
+    }
+    JGeometry::TVec3f owlPosition = *(JGeometry::TVec3f*)(owl + 0xc);
+    owlPosition.z = 0.0f;
+    JGeometry::TVec3f triggerPosition;
+    FsaCurEntry* entry = *(FsaCurEntry**)(owl + 0x298);
+    if (entry->key == -1) {
+        if (lbl_80542A04 == entry->radius || lbl_80542A08 == entry->radius) {
+            triggerPosition.x = entry->pos.z;
+            triggerPosition.y = 0.0f;
+            triggerPosition.z = 0.0f;
+        } else if (lbl_80542A0C == entry->radius || lbl_80542A10 == entry->radius) {
+            triggerPosition.y = entry->pos.z;
+            triggerPosition.x = 0.0f;
+            triggerPosition.z = 0.0f;
+        } else {
+            return advanceCurEntry(owl);
+        }
     } else {
-        if(pos.y>target.y) return triggerCurEntry(p);
+        triggerPosition.set(entry->pos.x, entry->pos.y, entry->pos.z);
+    }
+    entry = *(FsaCurEntry**)(owl + 0x298);
+    if (entry->radius > 0.0f) {
+        if (PSVECDistance(&owlPosition, &triggerPosition) < (*(FsaCurEntry**)(owl + 0x298))->radius) {
+            return triggerCurEntry(owl);
+        }
+    } else if (lbl_80542A04 == entry->radius) {
+        if (owlPosition.x < triggerPosition.x) {
+            return triggerCurEntry(owl);
+        }
+    } else if (lbl_80542A08 == entry->radius) {
+        if (owlPosition.x > triggerPosition.x) {
+            return triggerCurEntry(owl);
+        }
+    } else if (lbl_80542A0C == entry->radius) {
+        if (owlPosition.y < triggerPosition.y) {
+            return triggerCurEntry(owl);
+        }
+    } else {
+        if (owlPosition.y > triggerPosition.y) {
+            return triggerCurEntry(owl);
+        }
     }
     return 0;
 }
