@@ -2446,172 +2446,173 @@ extern "C" void fn_8025D090(u8* p) {
     S32(p, 0x40c) = 0;
 }
 
-extern "C" void fn_8025D0B0(u8* p) {
-    f32 savedY = F32(p, 0xc);
-    if (S32(p, 0xbac) >= 1) {
-        switch (S32(p, 0x3dc)) {
-        case 0:
-            F32(p, 8) = F32(p, 8) + lbl_805400FC;
+// Advance forced movement and steer toward a perpendicular direction after sustained input.
+extern "C" void fn_8025D0B0(u8* player) {
+    f32 previousY = F32(player, FORCED_MOVE_Y);
+    if (S32(player, FORCED_MOVE_AUTO_STEP) >= 1) {
+        switch (S32(player, FORCED_MOVE_DIRECTION)) {
+        case FORCED_MOVE_POSITIVE_X:
+            F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_805400FC;
             break;
-        case 1:
-            F32(p, 8) = F32(p, 8) - lbl_805400FC;
+        case FORCED_MOVE_NEGATIVE_X:
+            F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_805400FC;
             break;
-        case 2:
-            F32(p, 0xc) = savedY + lbl_805400FC;
+        case FORCED_MOVE_POSITIVE_Y:
+            F32(player, FORCED_MOVE_Y) = previousY + lbl_805400FC;
             break;
-        case 3:
-            F32(p, 0xc) = savedY - lbl_805400FC;
+        case FORCED_MOVE_NEGATIVE_Y:
+            F32(player, FORCED_MOVE_Y) = previousY - lbl_805400FC;
             break;
         }
     } else {
-        switch (S32(p, 0x3dc)) {
-        case 0:
-            if (fn_8022C82C(PTR(p, 4)) < lbl_805400C4) {
-                S32(p, 0xba8) = 1;
+        switch (S32(player, FORCED_MOVE_DIRECTION)) {
+        case FORCED_MOVE_POSITIVE_X:
+            if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (fn_8022C76C(PTR(p, 4)) > lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) + lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) - lbl_80540148;
-                if (fn_8022C82C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-                            S32(p, 0xba8) = 1;
+            if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
+                if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
+                            S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                         } else {
-                            S32(p, 0x3dc) = 3;
-                            S32(p, 0x3e8) = 3;
-                            U8(p, 0x3fc) = 0;
+                            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_Y;
+                            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_Y;
+                            U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                         }
                     }
                 }
-            } else if (fn_8022C76C(PTR(p, 4)) < lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) + lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) + lbl_80540148;
-                if (fn_8022C82C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-                            S32(p, 0xba8) = 1;
+            } else if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
+                if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
+                            S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                         } else {
-                            S32(p, 0x3dc) = 2;
-                            S32(p, 0x3e8) = 2;
-                            U8(p, 0x3fc) = 0;
+                            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_Y;
+                            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_Y;
+                            U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                         }
                     }
                 }
             } else {
-                F32(p, 8) = F32(p, 8) + lbl_805400FC;
-                U8(p, 0x3fc) = 0;
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_805400FC;
+                U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
             }
             break;
-        case 1:
-            if (fn_8022C82C(PTR(p, 4)) > lbl_805400C4) {
-                S32(p, 0xba8) = 1;
+        case FORCED_MOVE_NEGATIVE_X:
+            if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (fn_8022C76C(PTR(p, 4)) > lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) - lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) - lbl_80540148;
-                if (fn_8022C82C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-                            S32(p, 0xba8) = 1;
+            if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
+                if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
+                            S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                         } else {
-                            S32(p, 0x3dc) = 3;
-                            S32(p, 0x3e8) = 3;
-                            U8(p, 0x3fc) = 0;
+                            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_Y;
+                            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_Y;
+                            U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                         }
                     }
                 }
-            } else if (fn_8022C76C(PTR(p, 4)) < lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) - lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) + lbl_80540148;
-                if (fn_8022C82C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-                            S32(p, 0xba8) = 1;
+            } else if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
+                if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
+                            S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                         } else {
-                            S32(p, 0x3dc) = 2;
-                            S32(p, 0x3e8) = 2;
-                            U8(p, 0x3fc) = 0;
+                            S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_Y;
+                            S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_Y;
+                            U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                         }
                     }
                 }
             } else {
-                F32(p, 8) = F32(p, 8) - lbl_805400FC;
-                U8(p, 0x3fc) = 0;
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_805400FC;
+                U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
             }
             break;
-        case 2:
-            if (fn_8022C76C(PTR(p, 4)) > lbl_805400C4) {
-                S32(p, 0xba8) = 1;
+        case FORCED_MOVE_POSITIVE_Y:
+            if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (fn_8022C82C(PTR(p, 4)) > lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) + lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) + lbl_80540148;
-                if (fn_8022C76C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        S32(p, 0x3dc) = 0;
-                        S32(p, 0x3e8) = 0;
-                        U8(p, 0x3fc) = 0;
+            if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
+                if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X;
+                        S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_X;
+                        U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
-            } else if (fn_8022C82C(PTR(p, 4)) < lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) - lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) + lbl_80540148;
-                if (fn_8022C76C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        S32(p, 0x3dc) = 1;
-                        S32(p, 0x3e8) = 1;
-                        U8(p, 0x3fc) = 0;
+            } else if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_80540148;
+                if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X;
+                        S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_X;
+                        U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
             } else {
-                F32(p, 0xc) = F32(p, 0xc) + lbl_805400FC;
-                U8(p, 0x3fc) = 0;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) + lbl_805400FC;
+                U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
             }
             break;
-        case 3:
-            if (fn_8022C76C(PTR(p, 4)) < lbl_805400C4) {
-                S32(p, 0xba8) = 1;
+        case FORCED_MOVE_NEGATIVE_Y:
+            if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                S32(player, FORCED_MOVE_EXIT_TIMER) = 1;
                 break;
             }
-            if (fn_8022C82C(PTR(p, 4)) > lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) + lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) - lbl_80540148;
-                if (fn_8022C76C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        S32(p, 0x3dc) = 0;
-                        S32(p, 0x3e8) = 0;
-                        U8(p, 0x3fc) = 0;
+            if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) > lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) + lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
+                if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_POSITIVE_X;
+                        S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_POSITIVE_X;
+                        U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
-            } else if (fn_8022C82C(PTR(p, 4)) < lbl_805400C4) {
-                F32(p, 8) = F32(p, 8) - lbl_80540148;
-                F32(p, 0xc) = F32(p, 0xc) - lbl_80540148;
-                if (fn_8022C76C(PTR(p, 4)) == lbl_805400C4) {
-                    U8(p, 0x3fc)++;
-                    if (U8(p, 0x3fc) > 8) {
-                        S32(p, 0x3dc) = 1;
-                        S32(p, 0x3e8) = 1;
-                        U8(p, 0x3fc) = 0;
+            } else if (fn_8022C82C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) < lbl_805400C4) {
+                F32(player, FORCED_MOVE_X) = F32(player, FORCED_MOVE_X) - lbl_80540148;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_80540148;
+                if (fn_8022C76C(PTR(player, FORCED_MOVE_PLAYER_INDEX)) == lbl_805400C4) {
+                    U8(player, FORCED_MOVE_TURN_FRAMES)++;
+                    if (U8(player, FORCED_MOVE_TURN_FRAMES) > 8) {
+                        S32(player, FORCED_MOVE_DIRECTION) = FORCED_MOVE_NEGATIVE_X;
+                        S32(player, FORCED_MOVE_FACING) = FORCED_MOVE_NEGATIVE_X;
+                        U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
                     }
                 }
             } else {
-                F32(p, 0xc) = F32(p, 0xc) - lbl_805400FC;
-                U8(p, 0x3fc) = 0;
+                F32(player, FORCED_MOVE_Y) = F32(player, FORCED_MOVE_Y) - lbl_805400FC;
+                U8(player, FORCED_MOVE_TURN_FRAMES) = 0;
             }
             break;
         }
-        if (U8(PTR(p, 0xbf0), 0xb4) != 0) {
-            F32(p, 0xc) = savedY;
+        if (U8(PTR(player, FORCED_MOVE_CONTACT), FORCED_MOVE_CONTACT_LOCK_Y) != 0) {
+            F32(player, FORCED_MOVE_Y) = previousY;
         }
     }
 }
