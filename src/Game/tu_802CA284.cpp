@@ -179,168 +179,169 @@ extern "C" u8 fn_8022D75C(s32 i);
 extern "C" u8 fn_8023BCD4(s32 i);
 extern "C" u8 fn_802D46D8(u8* a, s32 i, s32 b, s32 c = 0);
 extern "C" s32 SpawnParticleEffect(s32 a, Vec* b, s32 id, s32 c, s32 d, s32 e, s32 f, s32 g, f32 h);
-extern "C" void fn_802CA7F4(u8* this_) {
-    u8* p;
-    s32 i;
-    u8* q;
-    u8* o;
-    u8* ent;
-    s32 k;
-    s32 cnt;
-    s32 j;
-    s32 v;
-    s32 w;
-    s32 arr1[5];
-    s32 arr2[4];
-    u8 mode;
-    u32 hit;
+// Recalculate player ranks and update the timed rank-change indicators and particles.
+extern "C" void fn_802CA7F4(u8* indicator) {
+    u8* playerFields;
+    s32 player;
+    u8* effectFields;
+    u8* emitter;
+    s32 otherPlayer;
+    s32 higherScores;
+    s32 rankedPlayer;
+    s32 alternateScore;
+    s32 score;
+    s32 alternateScores[5];
+    s32 scores[4];
+    u8 rankingMode;
+    u32 active;
 
-    *(Vec*)(this_ + 0xc) = *GetPlayerPosition(0);
+    *(Vec*)(indicator + 0xc) = *GetPlayerPosition(0);
 
     if (lbl_8053AAF8[0x7e] == 1) {
         if (lbl_8053AAF8[0x7f] == 1) {
-            for (i = 0; i < fn_80138A30(lbl_8053AAF8); i++) {
-                arr1[i] = fn_80236100(i);
+            for (player = 0; player < fn_80138A30(lbl_8053AAF8); player++) {
+                alternateScores[player] = fn_80236100(player);
             }
-            for (j = 0; j < fn_80138A30(lbl_8053AAF8); j++) {
-                v = arr1[j];
-                cnt = 0;
-                for (k = 0; k < fn_80138A30(lbl_8053AAF8); k++) {
-                    if (j != k && v < arr1[k]) {
-                        cnt++;
+            for (rankedPlayer = 0; rankedPlayer < fn_80138A30(lbl_8053AAF8); rankedPlayer++) {
+                alternateScore = alternateScores[rankedPlayer];
+                higherScores = 0;
+                for (otherPlayer = 0; otherPlayer < fn_80138A30(lbl_8053AAF8); otherPlayer++) {
+                    if (rankedPlayer != otherPlayer && alternateScore < alternateScores[otherPlayer]) {
+                        higherScores++;
                     }
                 }
-                *(s32*)(this_ + 0x244 + j * 4) = cnt;
+                *(s32*)(indicator + 0x244 + rankedPlayer * 4) = higherScores;
             }
         } else {
-            for (i = 0; i < 4; i++) {
-                hit = (lbl_8053AAF8[0x82] & (u8)((u32)1 << i)) != 0;
-                if (hit == 1) {
-                    arr2[i] = fn_80237774(i);
+            for (player = 0; player < 4; player++) {
+                active = (lbl_8053AAF8[0x82] & (u8)((u32)1 << player)) != 0;
+                if (active == 1) {
+                    scores[player] = fn_80237774(player);
                 } else {
-                    arr2[i] = 0;
+                    scores[player] = 0;
                 }
             }
-            for (j = 0; j < 4; j++) {
-                w = arr2[j];
-                cnt = 0;
-                for (k = 0; k < 4; k++) {
-                    if (j != k && w < arr2[k]) {
-                        cnt++;
+            for (rankedPlayer = 0; rankedPlayer < 4; rankedPlayer++) {
+                score = scores[rankedPlayer];
+                higherScores = 0;
+                for (otherPlayer = 0; otherPlayer < 4; otherPlayer++) {
+                    if (rankedPlayer != otherPlayer && score < scores[otherPlayer]) {
+                        higherScores++;
                     }
                 }
-                *(s32*)(this_ + 0x244 + j * 4) = cnt;
+                *(s32*)(indicator + 0x244 + rankedPlayer * 4) = higherScores;
             }
         }
     }
 
     {
-    u8* p;
-    s32 i;
-    s32 k;
-    u8* q;
-    p = this_;
-    for (i = 0; i < 4; i++) {
-        if (*(s32*)(p + 0x244) != *(s32*)(p + 0x254)) {
-            if (this_[0x278] != 0 && !fn_8022AF5C()) {
-                for (k = 0; k < 4; k++) {
-                    q = this_ + k * 4;
-                    hit = (lbl_8053AAF8[0x82] & (u8)((u32)1 << k)) != 0;
-                    if (hit) {
-                        mode = lbl_8053AAF8[0x7f];
-                        if ((mode == 1 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x88] != 0) ||
-                            (mode == 0 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x89] != 0)) {
-                            if (fn_8023DE58(k) < 8) {
-                                    *(s32*)(q + 0x27c) = 0xb4;
-                                    *(s32*)(q + 0x28c) = 1;
-                                    if (*(s32*)(q + 0x244) < *(s32*)(q + 0x254)) {
-                                        if (*(u32*)(q + 0x234) != 0) {
-                                            o = (u8*)*(u32*)(q + 0x234);
-                                            *(s32*)(o + 0xf4) |= 1;
-                                            *(s32*)(o + 0x24) = 1;
-                                            *(s32*)(q + 0x234) = 0;
+        u8* playerFields;
+        s32 player;
+        s32 otherPlayer;
+        u8* effectFields;
+        playerFields = indicator;
+        for (player = 0; player < 4; player++) {
+            if (*(s32*)(playerFields + 0x244) != *(s32*)(playerFields + 0x254)) {
+                if (indicator[0x278] != 0 && !fn_8022AF5C()) {
+                    for (otherPlayer = 0; otherPlayer < 4; otherPlayer++) {
+                        effectFields = indicator + otherPlayer * 4;
+                        active = (lbl_8053AAF8[0x82] & (u8)((u32)1 << otherPlayer)) != 0;
+                        if (active) {
+                            rankingMode = lbl_8053AAF8[0x7f];
+                            if ((rankingMode == 1 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x88] != 0) ||
+                            (rankingMode == 0 && (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10)*0xc8)[0x89] != 0)) {
+                                if (fn_8023DE58(otherPlayer) < 8) {
+                                    *(s32*)(effectFields + 0x27c) = 0xb4;
+                                    *(s32*)(effectFields + 0x28c) = 1;
+                                    if (*(s32*)(effectFields + 0x244) < *(s32*)(effectFields + 0x254)) {
+                                        if (*(u32*)(effectFields + 0x234) != 0) {
+                                            emitter = (u8*)*(u32*)(effectFields + 0x234);
+                                            *(s32*)(emitter + 0xf4) |= 1;
+                                            *(s32*)(emitter + 0x24) = 1;
+                                            *(s32*)(effectFields + 0x234) = 0;
                                         }
-                                        if (*(u32*)(q + 0x234) == 0) {
-                                            Vec tmp;
-                                            f32 yy;
+                                        if (*(u32*)(effectFields + 0x234) == 0) {
+                                            Vec effectPosition;
+                                            f32 effectY;
                                             f32 z;
-                                            z = GetPlayerPosition(k)->z;
-                                            yy = GetPlayerPosition(k)->y - lbl_80540D9C;
-                                            tmp.x = GetPlayerPosition(k)->x;
-                                            tmp.y = yy;
-                                            tmp.z = z;
-                                            *(s32*)(q + 0x234) = SpawnParticleEffect(0, &tmp, 0x3a6, 0, 0, 0, 0, 1, lbl_80540D98);
+                                            z = GetPlayerPosition(otherPlayer)->z;
+                                            effectY = GetPlayerPosition(otherPlayer)->y - lbl_80540D9C;
+                                            effectPosition.x = GetPlayerPosition(otherPlayer)->x;
+                                            effectPosition.y = effectY;
+                                            effectPosition.z = z;
+                                            *(s32*)(effectFields + 0x234) = SpawnParticleEffect(0, &effectPosition, 0x3a6, 0, 0, 0, 0, 1, lbl_80540D98);
                                         }
-                                    } else if (*(s32*)(q + 0x244) > *(s32*)(q + 0x254)) {
-                                        if (*(u32*)(q + 0x234) != 0) {
-                                            o = (u8*)*(u32*)(q + 0x234);
-                                            *(s32*)(o + 0xf4) |= 1;
-                                            *(s32*)(o + 0x24) = 1;
-                                            *(s32*)(q + 0x234) = 0;
+                                    } else if (*(s32*)(effectFields + 0x244) > *(s32*)(effectFields + 0x254)) {
+                                        if (*(u32*)(effectFields + 0x234) != 0) {
+                                            emitter = (u8*)*(u32*)(effectFields + 0x234);
+                                            *(s32*)(emitter + 0xf4) |= 1;
+                                            *(s32*)(emitter + 0x24) = 1;
+                                            *(s32*)(effectFields + 0x234) = 0;
                                         }
-                                        if (*(u32*)(q + 0x234) == 0) {
-                                            Vec tmp;
-                                            f32 yy;
+                                        if (*(u32*)(effectFields + 0x234) == 0) {
+                                            Vec effectPosition;
+                                            f32 effectY;
                                             f32 z;
-                                            z = GetPlayerPosition(k)->z;
-                                            yy = GetPlayerPosition(k)->y - lbl_80540D9C;
-                                            tmp.x = GetPlayerPosition(k)->x;
-                                            tmp.y = yy;
-                                            tmp.z = z;
-                                            *(s32*)(q + 0x234) = SpawnParticleEffect(0, &tmp, 0x3a5, 0, 0, 0, 0, 1, lbl_80540D98);
+                                            z = GetPlayerPosition(otherPlayer)->z;
+                                            effectY = GetPlayerPosition(otherPlayer)->y - lbl_80540D9C;
+                                            effectPosition.x = GetPlayerPosition(otherPlayer)->x;
+                                            effectPosition.y = effectY;
+                                            effectPosition.z = z;
+                                            *(s32*)(effectFields + 0x234) = SpawnParticleEffect(0, &effectPosition, 0x3a5, 0, 0, 0, 0, 1, lbl_80540D98);
                                         }
                                     }
+                                }
                             }
                         }
                     }
                 }
+                *(s32*)(playerFields + 0x254) = *(s32*)(playerFields + 0x244);
             }
-            *(s32*)(p + 0x254) = *(s32*)(p + 0x244);
-        }
-        if (fn_8023BE0C(i)) {
-            if (fn_8023DE58(i) < 8) {
-                if (fn_802D46D8(fn_802D6A9C(), i, 0xeb, 0) == 1) {
-                    *(s32*)(p + 0x27c) = 0x1e;
-                    *(s32*)(p + 0x28c) = 2;
+            if (fn_8023BE0C(player)) {
+                if (fn_8023DE58(player) < 8) {
+                    if (fn_802D46D8(fn_802D6A9C(), player, 0xeb, 0) == 1) {
+                        *(s32*)(playerFields + 0x27c) = 0x1e;
+                        *(s32*)(playerFields + 0x28c) = 2;
+                    }
                 }
             }
+            playerFields += 4;
         }
-        p += 4;
-    }
 
     }
     {
-    for (i = 0; i < 4; i++) {
-        p = this_ + i*4;
-        this_[0x274 + i] = 0xff;
-        if (fn_8022D75C(i)) {
-            this_[0x274 + i] = fn_8023BCD4(i);
-        }
-        if (*(s32*)(p + 0x27c) != 0) {
-            *(s32*)(p + 0x27c) = *(s32*)(p + 0x27c) - 1;
-        } else {
-            *(s32*)(p + 0x28c) = 0;
-        }
-        if (*(s32*)(p + 0x28c) == 1) {
-            if (*(u32*)(p + 0x234) != 0) {
-                f32 yy;
-                f32 z;
-                f32 x;
-                z = GetPlayerPosition(i)->z;
-                yy = GetPlayerPosition(i)->y - lbl_80540D9C;
-                x = GetPlayerPosition(i)->x;
-                (*(JPABaseEmitter**)(p + 0x234))->setGlobalTranslation(x, yy, z);
-                (*(JPABaseEmitter**)(p + 0x234))->setScale(lbl_80540D98, lbl_80540D98);
+        for (player = 0; player < 4; player++) {
+            playerFields = indicator + player*4;
+            indicator[0x274 + player] = 0xff;
+            if (fn_8022D75C(player)) {
+                indicator[0x274 + player] = fn_8023BCD4(player);
             }
-        } else {
-            if (*(u32*)(p + 0x234) != 0) {
-                o = (u8*)*(u32*)(p + 0x234);
-                *(s32*)(o + 0xf4) |= 1;
-                *(s32*)(o + 0x24) = 1;
-                *(s32*)(p + 0x234) = 0;
+            if (*(s32*)(playerFields + 0x27c) != 0) {
+                *(s32*)(playerFields + 0x27c) = *(s32*)(playerFields + 0x27c) - 1;
+            } else {
+                *(s32*)(playerFields + 0x28c) = 0;
+            }
+            if (*(s32*)(playerFields + 0x28c) == 1) {
+                if (*(u32*)(playerFields + 0x234) != 0) {
+                    f32 effectY;
+                    f32 z;
+                    f32 x;
+                    z = GetPlayerPosition(player)->z;
+                    effectY = GetPlayerPosition(player)->y - lbl_80540D9C;
+                    x = GetPlayerPosition(player)->x;
+                    (*(JPABaseEmitter**)(playerFields + 0x234))->setGlobalTranslation(x, effectY, z);
+                    (*(JPABaseEmitter**)(playerFields + 0x234))->setScale(lbl_80540D98, lbl_80540D98);
+                }
+            } else {
+                if (*(u32*)(playerFields + 0x234) != 0) {
+                    emitter = (u8*)*(u32*)(playerFields + 0x234);
+                    *(s32*)(emitter + 0xf4) |= 1;
+                    *(s32*)(emitter + 0x24) = 1;
+                    *(s32*)(playerFields + 0x234) = 0;
+                }
             }
         }
-    }    }
+    }
 }
 
 extern "C" void fn_802CADB0(u8* this_) {
