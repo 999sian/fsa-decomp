@@ -300,7 +300,6 @@ extern "C" void fn_803A8F5C(char* p) {
     char* pos;
     s32 i;
     s32 a;
-    s32 id;
     u8 shown;
     u8 neg;
     s32 d;
@@ -405,9 +404,9 @@ extern "C" void fn_803A8F5C(char* p) {
             rec.b1d = 0xff;
             rec.b1c = 0xff;
         }
-        id = *(s32*)(q + 0x3c0);
+        d = *(s32*)(pos + 0x3c0);
         res = ((SprMgr_803A8F5C*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->v18(0x534f4220, lbl_8047641C);
-        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos + 0x2f0, res, id, &rec, 1.0f, 1.0f);
+        fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), q + 0x2f0, res, d, &rec, 1.0f, 1.0f);
         if (*(u8*)(p + 0x4db) & ((1 << j) & 0xff)) {
             DrawRec rec2;
             if (*(u8*)(p + 0x4db) & ((1 << (j + 4)) & 0xff)) {
@@ -421,12 +420,12 @@ extern "C" void fn_803A8F5C(char* p) {
                 rec2.b1d = 0xff;
                 rec2.b1c = 0xff;
             }
-            id = *(s32*)(q + 0x3c0);
+            d = *(s32*)(pos + 0x3c0);
             res = ((SprMgr_803A8F5C*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->v18(0x534f4220, lbl_8047641C);
-            fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), pos + 0x2f0, res, id, &rec2, 1.0f, 1.0f);
+            fn_802F86CC(*(void**)((char*)lbl_8053AB10 + 0x20), q + 0x2f0, res, d, &rec2, 1.0f, 1.0f);
         }
-        q += 4;
-        pos += 12;
+        pos += 4;
+        q += 12;
     }
     fn_8013B490(lbl_8053AB10);
     ((J2DScreen**)(p + 0x10))[*(s32*)(p + 0x450)]->draw(lbl_805433C8, lbl_805433C8, *(const J2DGrafContext**)((char*)lbl_8053AB10 + 0x10));
