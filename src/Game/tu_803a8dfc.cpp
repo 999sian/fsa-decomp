@@ -815,6 +815,7 @@ extern "C" void fn_803AB494(void* this_) {
     s32 mx;
     s32 n;
     s32 r;
+    f32 x, y;
 
     if (lbl_804AF888[0x30 + *(u8*)(p + 0x4c3)] != -1) {
         if (*(u8*)(p + 0x4c5) >= lbl_804AF888[0x30 + *(u8*)(p + 0x4c3)]) {
@@ -887,9 +888,9 @@ extern "C" void fn_803AB494(void* this_) {
                 if(rank[i]==0)(*(J2DPane**)(p+0x50+i*4))->show();
                 else (*(J2DPane**)(p+0x60+i*4))->show();
                 (*(J2DPane**)(p+0x30+i*4))->show();
-                f32 y = (f32)*(s16*)(lbl_8050DB0C+0x2ae)+(365.0f+getBounds__7J2DPaneFv(*(void**)(p+0x158+i*4))[1]);
+                y = (f32)*(s16*)(lbl_8050DB0C+0x2ae)+(365.0f+getBounds__7J2DPaneFv(*(void**)(p+0x158+i*4))[1]);
                 if(rank[i]!=0)y+=15.0f;
-                f32 x=getBounds__7J2DPaneFv(*(void**)(p+0x30+i*4))[0];
+                x=getBounds__7J2DPaneFv(*(void**)(p+0x30+i*4))[0];
                 (*(J2DPane**)(p+0x30+i*4))->move(x,y);
                 J2DScreen* screen=*(J2DScreen**)(p+0x10+*(s32*)(p+0x450)*4);
                 x=getBounds__7J2DPaneFv(screen->search(lbl_80476310[i][0]))[0];
@@ -981,42 +982,44 @@ static inline BOOL updateJoin(Menu_Join* p) {
     return FALSE;
 }
 
-// NONMATCHING (99.9%): r5/r6 swap in the ranking loop.
-extern "C" void fn_803AC154(Menu_Join* p) {
-    BOOL done = FALSE;
-    if (p->m4c8 != 0xff) {
-        s32 lim = lbl_804AF8CC[p->m4c4];
-        if (lim != -1) {
-            if (p->m4c6 >= lim) {
-                p->m4c4++;
+// Advance the results animation, then collect every player tied for the highest positive score.
+extern "C" void fn_803AC154(Menu_Join* menu) {
+    enum { NO_WINNER = 0xff, RESULTS_DELAY_FRAMES = 150 };
+
+    BOOL animationFinished = FALSE;
+    if (menu->m4c8 != NO_WINNER) {
+        s32 frameLimit = lbl_804AF8CC[menu->m4c4];
+        if (frameLimit != -1) {
+            if (menu->m4c6 >= frameLimit) {
+                menu->m4c4++;
             }
-            p->m4c6++;
+            menu->m4c6++;
         }
-        if (updateJoin(p)) {
-            done = TRUE;
+        if (updateJoin(menu)) {
+            animationFinished = TRUE;
         }
     }
-    if (p->m4c8 == 0xff || done) {
-        s32 best = 0;
-        s32 tot[4];
-        s32 t;
-        p->m4c8 = 0xff;
-        for (s32 i = 0; i < p->count; i++) {
-            tot[i] = p->a320[i] + p->a340[i] + p->a350[i] + p->a360[i] + p->a370[i] - p->a380[i] + p->a3a0[i] + p->a3b0[i];
+    if (menu->m4c8 == NO_WINNER || animationFinished) {
+        s32 highestScore = 0;
+        s32 totalScores[4];
+        s32 score;
+        menu->m4c8 = NO_WINNER;
+        for (s32 player = 0; player < menu->count; player++) {
+            totalScores[player] = menu->a320[player] + menu->a340[player] + menu->a350[player] + menu->a360[player] + menu->a370[player] - menu->a380[player] + menu->a3a0[player] + menu->a3b0[player];
         }
-        for (s32 j = 0; j < p->count; j++) {
-            t = tot[j];
-            if (best < t) {
-                p->m4c8 = 0;
-                best = t;
-                p->ids[p->m4c8] = j;
-            } else if (best > 0 && best == t) {
-                p->m4c8++;
-                p->ids[p->m4c8] = j;
+        for (s32 candidate = 0; candidate < menu->count; candidate++) {
+            score = totalScores[candidate];
+            if (highestScore < score) {
+                menu->m4c8 = 0;
+                highestScore = score;
+                menu->ids[menu->m4c8] = candidate;
+            } else if (highestScore > 0 && highestScore == score) {
+                menu->m4c8++;
+                menu->ids[menu->m4c8] = candidate;
             }
         }
-        p->timer = 0x96;
-        p->m4c1 = 0x1f;
+        menu->timer = RESULTS_DELAY_FRAMES;
+        menu->m4c1 = 0x1f;
     }
 }
 
