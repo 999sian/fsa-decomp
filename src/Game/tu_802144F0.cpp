@@ -7,7 +7,7 @@
 
 // ---- fn_80214900.cpp ----
 extern "C" void* SpatialRegistry_GetBase();
-extern "C" void* fn_801F666C(void* base, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* fn_801F856C(void);
 extern "C" u8 fn_801CD2F8(void* p);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
@@ -29,7 +29,7 @@ extern "C" void fn_80214900(void* this_) {
     s32 id = *(s32*)(p + 0x30);
     if (id >= 0) {
         void* base = SpatialRegistry_GetBase();
-        void* found = fn_801F666C(base, id);
+        void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             *(u8*)((char*)found + 0x11c) = 0;
         }
@@ -56,6 +56,8 @@ extern "C" void fn_80214994(void* this_)
 {
 	char* p = (char*)this_;
 	JGeometry::TVec3f v;
+	s32 b;
+	s32 a;
 	char* q = *(char**)(p + 0x34);
 
 	v = *(JGeometry::TVec3f*)(q + 0xc);
@@ -63,21 +65,20 @@ extern "C" void fn_80214994(void* this_)
 	if (fn_801CD2F8(*(void**)(q + 0x4))) {
 		s32 id = *(s32*)(p + 0x30);
 		if (id >= 0) {
-			char* found = (char*)fn_801F666C(fn_801F856C(), id);
+			char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
 			if (found != 0) {
 				*(JGeometry::TVec3f*)(found + 0xc) = v;
 			}
 		}
 	} else {
 		if (*(void**)(p + 0x18) != 0) {
-			s32 b = 1;
-			s32 a = 0;
+			a = 0;
+			b = 1;
 			if (v.z > lbl_8053FBC0) {
-				a = 1;
+				a = b;
 				b = 0;
 			}
-			s32 lim = (a << 10) + (b << 7);
-			f32 limf = lim;
+			f32 limf = (a << 10) + (b << 7);
 			f32 x = v.x;
 			f32 y = v.y + limf;
 			f32 z = v.z + limf;
@@ -96,7 +97,7 @@ extern "C" void fn_80214AF8(void* this_)
 	char* p = (char*)this_;
 	register s32 id = *(s32*)(p + 0x30);
 	if (0 <= id) {
-		char* found = (char*)fn_801F666C(fn_801F856C(), id);
+		char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
 		if (found) {
 			*(u8*)(found + 0x11c) = 0;
 		}
@@ -146,7 +147,8 @@ extern "C" void fn_80214CE4(u8* this_) {
         s32 hi = 0;
         lo = 1;
         if (pos.z > 0.0f) {
-            hi = lo--;
+            hi = lo;
+            lo = 0;
         }
         f32 off = (hi << 10) + (lo << 7);
         f32 x = pos.x;
@@ -255,7 +257,7 @@ static inline void killEmitter(JPABaseEmitter** pe) {
 static inline void releaseId(u8* p) {
     s32 id = *(s32*)(p + 0x30);
     if (id >= 0) {
-        u8* a = (u8*)fn_801F666C(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != 0) {
             a[0x11c] = 0;
         }

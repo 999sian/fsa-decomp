@@ -129,7 +129,7 @@ extern "C" s32 fn_801F26CC(Actor* a, const char* name);
 extern "C" void* fn_801F856C();
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
 extern "C" void fn_8031E640(Actor* p) {
@@ -177,7 +177,7 @@ extern "C" void fn_8031E640(Actor* p) {
                 fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
             }
             if (idx >= 0) {
-                Actor* q = (Actor*)fn_801F666C(fn_801F856C(), idx);
+                Actor* q = (Actor*)ActorPool_GetByHandle(fn_801F856C(), idx);
                 if (q != 0) {
                     *(JGeometry::TVec3<f32>*)&q->field_3C = JGeometry::TVec3<f32>(lbl_80541A20, lbl_80541A20, lbl_80541A2C);
                 }

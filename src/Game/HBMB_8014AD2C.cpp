@@ -69,7 +69,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801EE434(void* p);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* a, s32 b);
+extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_8013CB44(void* a, void* b, s8 c, s32 d, s32 e);
 extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
     int roomLater = room;
@@ -809,7 +809,7 @@ extern "C" void fn_8014B49C(u8* this_) {
             }
             *(s32*)(this_ + 0x250) = 1;
         } else {
-            u8* actor = (u8*)fn_801F666C(fn_801F856C(), child);
+            u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), child);
             if (actor == 0 || actor[0xc4] != 0) {
                 *(s32*)(this_ + 0x234) = 360;
                 *(s32*)(this_ + 0x268) = -1;
@@ -877,7 +877,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                     s32 id = fn_801F2718(this_, 0x48424d42);
                     if (!HBMB_IsSideView(*(s32*)(this_ + 4))) {
                         if (id >= 0) {
-                            u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
+                            u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
                             if (actor != 0) {
                                 if (*(u16*)(actor + 0x94) != 0 ||
                                     (*(u32*)(actor + 0x90) != 1 && *(f32*)(actor + 0x14) == zero && *(f32*)(this_ + 0x14) != zero)) {
@@ -898,7 +898,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                         }
                     } else {
                         if (id >= 0) {
-                            u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
+                            u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
                             if (actor != 0) {
                                 if (*(u16*)(actor + 0x94) != 0 || fn_801F2DB4(this_, 0x4e554c4c, 0x48424d42, 0)) {
                                     hit = 2;
@@ -1294,7 +1294,7 @@ extern "C" void fn_8014D868(u8* this_, f32* pos) {
 extern "C" void fn_8014DA20(u8* this_) {
     s32 idx = *(s32*)(this_ + 0xa0);
     if (idx >= 0) {
-        void* p = fn_801F666C(fn_801F856C(), idx);
+        void* p = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (p != 0 && *(u32*)((u8*)p + 0x1a0) == 0x41525257) {
             fn_8013CB44(*(void**)(this_ + 0x294), this_ + 0xc, 0, 0, 0);
             fn_8013CB44(*(void**)(this_ + 0x298), this_ + 0xc, 0, 0, 0);

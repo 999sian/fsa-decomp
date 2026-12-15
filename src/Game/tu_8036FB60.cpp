@@ -12,7 +12,7 @@ extern const TAtanTable<1024, f32> atanTable_;
 extern "C" char lbl_8050C8D0[];
 extern "C" s8 lbl_8053AD63;
 extern "C" s32 lbl_80474F5C[];
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_80542DC0;
 extern "C" void fn_80371D50(void*, s32);
 extern "C" void fn_80458880(void*, s32, s32);
@@ -99,7 +99,7 @@ extern "C" void* fn_801F856C(void);
 extern "C" int Actor_CreateByID(void* mgr, unsigned int name, unsigned int id, void* pos, unsigned int arg5, int arg6, int arg7);
 
 static inline void* getActorByID(s32 id) {
-	return fn_801F666C(fn_801F856C(), id);
+	return ActorPool_GetByHandle(fn_801F856C(), id);
 }
 void operator delete(void* p);
 extern void* lbl_8053AB10;

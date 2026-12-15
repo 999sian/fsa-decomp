@@ -470,9 +470,9 @@ extern "C" void fn_80112FC8(u8* this_) {
 #pragma opt_propagation reset
 extern "C" void* fn_801F856C(void);
 extern "C" void* fn_801F7A08(void* a, u32 b);
-extern "C" void* fn_801F666C(void* a, void* b);
+extern "C" void* ActorPool_GetByHandle(void* a, void* b);
 extern "C" void fn_80113358(u8* self) {
-    void* p = fn_801F666C(fn_801F856C(), fn_801F7A08(fn_801F856C(), 0x444d474c));
+    void* p = ActorPool_GetByHandle(fn_801F856C(), fn_801F7A08(fn_801F856C(), 0x444d474c));
     if (p != 0) {
         JGeometry::setTVec3f((f32*)((u8*)p + 0xc), (f32*)(self + 0x254));
     }

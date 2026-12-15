@@ -293,7 +293,7 @@ extern "C" void fn_802BABEC(char* p, void* pos, u8 flag) {
 }
 
 extern "C" s32 fn_801F78F4(void*, u32, s32);
-extern "C" char* fn_801F666C(void*, s32);
+extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" BOOL fn_802BACE4(char* p) {
     if (*(s32*)(p + 0x264) != 0) {
         return FALSE;
@@ -314,7 +314,7 @@ extern "C" BOOL fn_802BACE4(char* p) {
         if (idx < 0) {
             return FALSE;
         }
-        char* o = fn_801F666C(fn_801F856C(), idx);
+        char* o = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (o == NULL || *(s32*)(p + 4) != *(s32*)(o + 4)) {
             continue;
         }

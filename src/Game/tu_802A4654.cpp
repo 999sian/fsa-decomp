@@ -215,7 +215,7 @@ extern "C" u8* fn_801F856C(void);
 extern "C" JPABaseEmitter* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
-extern "C" u8* fn_801F666C(void* mgr, s32 id);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802D8050(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void fn_802D7970(void* mgr, s32 a);
 extern "C" s32 fn_80138A30(void* game);
@@ -322,7 +322,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                                           this_->mPos.y + sGoalDropY[this_->mType], 300.0f + this_->mPos.z);
                 s32 id = fn_801F8544(fn_801F856C(), tag, this_->mRoom, &dropPos, param);
                 if (tag == 'HBMB') {
-                    u8* bomb = fn_801F666C(fn_801F856C(), id);
+                    u8* bomb = ActorPool_GetByHandle(fn_801F856C(), id);
                     if (bomb != NULL) {
                         JGeometry::TVec3f vel(0.0f, 0.0f, -0.1f);
                         *(JGeometry::TVec3f*)(bomb + 0x3c) = vel;

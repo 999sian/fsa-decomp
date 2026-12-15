@@ -81,7 +81,7 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 type, s32 room, void* pos, u32 pa
 extern "C" u8 fn_8023EFEC(s32 idx);
 extern "C" u32 fn_8023EEB4(s32 idx);
 extern "C" s32 fn_8023EF50(s32 idx);
-extern "C" char* fn_801F666C(void* mgr, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802A3948(void* mgr, f32* pos, s32 idx, u32 room, s32 n);
 static inline void gateEffect(const JGeometry::TVec3f& pos, s32 idx, u32 room) {
     fn_802A3948(lbl_8053AC98, (f32*)&pos, idx, room, 0xc);
@@ -101,7 +101,7 @@ extern "C" void fn_80226FC8(void* this_, s32 idx) {
             if (fn_8023EFEC(idx) && fn_8023EEB4(idx) == 0x59415349) {
                 s32 id = fn_8023EF50(idx);
                 void* mgr = fn_801F856C();
-                *(void**)(p + 0x27c) = fn_801F666C(mgr, id);
+                *(void**)(p + 0x27c) = ActorPool_GetByHandle(mgr, id);
             }
         } else if (*((u8*)a + 0x11c) == 0) {
             *(void**)(p + 0x27c) = 0;
@@ -471,7 +471,7 @@ extern "C" void fn_80227F50(void* this_) {
     else if(kind==6 || kind==11 || kind==20) id=fn_801F26CC(p,gateCarryTypes);
     else id=fn_80227290(p,lbl_8053FF60,lbl_8046ABE8,-1);
     if(id<0) return;
-    u8* actor=(u8*)fn_801F666C(fn_801F856C(),id);
+    u8* actor=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
     if(!actor) return;
     kind=(*(u32*)(p+0x90))&0x7f;
     if((kind==0 || kind==3 || kind==0x15 || kind==0x23) && (*(f32*)(actor+0x40))>=0.0f) return;

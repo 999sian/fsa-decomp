@@ -28,7 +28,7 @@ extern u8* lbl_8053AB10;
 extern u8* lbl_8053AD78;
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
-extern "C" void* fn_801F666C(void* reg, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" char* fn_802D6A9C(void);
 extern "C" bool fn_802D800C(char* p, s32 bit);
 extern "C" void fn_8030C058(void* a, void* b);
@@ -59,7 +59,7 @@ extern "C" void fn_80351F28(char* p) {
             if (id < 0) {
                 goto done;
             }
-            actor = (char*)fn_801F666C(fn_801F856C(), id);
+            actor = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         } while (actor == NULL);
         if (*(s32*)(p + 4) == *(s32*)(actor + 4) &&
             (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0 &&
@@ -97,17 +97,23 @@ extern "C" void fn_80352160(void* this_) {
     f32 x;
     f32 y;
     f32 zero;
+    f32 scale;
     *(u32*)(p + 0x234) = *(u32*)(p + 0x90) & 0xff;
     *(u32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 22) & 31;
     *(u32*)(p + 0x238) = 0;
-    *(f32*)(p + 0xc) = 16.0f * (f32)((int)*(f32*)(p + 0xc) / 16);
-    *(f32*)(p + 0x10) = 16.0f * (f32)((int)*(f32*)(p + 0x10) / 16);
-    zero = 0.0f;
+    scale = 16.0f;
+    *(f32*)(p + 0xc) = scale * (f32)((s32)*(f32*)(p + 0xc) / 16);
+    *(f32*)(p + 0x10) = scale * (f32)((s32)*(f32*)(p + 0x10) / 16);
     u32 w = *(u32*)(p + 0x90);
     y = (f32)((w >> 13) & 0x1f8);
     x = (f32)((w >> 5) & 0x1f8);
-    ((JGeometry::TBox2f*)(p + 0x60))->set(zero, zero, x, y);
-    *(JGeometry::TBox2f*)(p + 0x240) = *(JGeometry::TBox2f*)(p + 0x60);
+    zero = 0.0f;
+    JGeometry::TBox2f* box = (JGeometry::TBox2f*)(p + 0x60);
+    box->i.x = zero;
+    box->i.y = zero;
+    box->f.x = x;
+    box->f.y = y;
+    *(JGeometry::TBox2f*)(p + 0x240) = *box;
     ((JGeometry::TBox2f*)(p + 0x240))->addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
 }
 #pragma opt_propagation reset

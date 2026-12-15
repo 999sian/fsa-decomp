@@ -470,7 +470,7 @@ void fn_80251AEC(char* p, s32 state);
 void* fn_8023E32C(s32 h);
 void fn_8030BD3C(void* a, s32 h);
 s32 fn_80230CFC(s32 h);
-void* fn_801F666C(void* mgr, s32 handle);
+void* ActorPool_GetByHandle(void* mgr, s32 handle);
 u8 fn_8025EFFC(char* p, s32 handle, s32 a, s32 b);
 void fn_8025F698(char* p, s32 a);
 void* fn_80131F0C(void);
@@ -642,7 +642,7 @@ extern "C" void fn_802870C8(char* p) {
         if (*(u8*)(p + 0xcee) == 0) {
             s32 carried = *(s32*)(p + 0xd88);
             if (carried >= 0) {
-                if (fn_801F666C(fn_801F856C(), carried) != 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), carried) != 0) {
                     if (fn_8025EFFC(p, *(s32*)(p + 0xd88), 1, 0)) {
                         *(s32*)(p + 0xd88) = -1;
                     }
@@ -1078,7 +1078,8 @@ extern "C" void fn_802870C8(char* p) {
         }
         if (*(s32*)(p + 0xd9c) >= 0) {
             s32 self = *(s32*)(p + 4);
-            if (self == fn_80239040(*(s32*)(p + 0xd9c))) {
+            s32 owner = fn_80239040(*(s32*)(p + 0xd9c));
+            if (owner == self) {
                 *(s32*)(p + 0xd9c) = -1;
                 *(s32*)(p + 0xd98) = 0;
             }
@@ -1092,7 +1093,8 @@ extern "C" void fn_802870C8(char* p) {
         }
         if (*(s32*)(p + 0xdac) >= 0) {
             s32 self = *(s32*)(p + 4);
-            if (self == fn_80238F78(*(s32*)(p + 0xdac))) {
+            s32 owner = fn_80238F78(*(s32*)(p + 0xdac));
+            if (owner == self) {
                 *(s32*)(p + 0xdac) = -1;
                 *(s32*)(p + 0xda8) = 0;
             }
@@ -1188,8 +1190,7 @@ extern "C" void fn_802870C8(char* p) {
     }
     if (fn_802DEABC()) {
         if (Player_GetField_0x454(p) || fn_80270A8C(p) || fn_802412A4(p) || !playerCanAct(p) ||
-            (playerRoomFlag(p) &&
-             (!fn_802518AC(p, 1) || !fn_802255F4(JGeometry::TVec3f(pos.x, 8.0f + pos.y, pos.z), *(s32*)(p + 0x3b4)))) ||
+            (playerRoomFlag(p) && (!fn_802518AC(p, 1) || !playerGroundAt(p, 8.0f + pos.y))) ||
             (!playerRoomFlag(p) && (pos.z > 0.0f || !fn_802255F4(pos, *(s32*)(p + 0x3b4)))) ||
             linkedDistanceXY(pos - prev) < 1.0f) {
             playerStopEffect((char**)(p + 0x1390));

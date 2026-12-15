@@ -207,7 +207,7 @@ extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F778C(void* mgr, u32 type, void* pos, s32 a);
 
 extern const f32 lbl_8053BE94;
@@ -302,7 +302,7 @@ extern "C" void fn_800F5E08(char* this_) {
     fn_801F2B7C(this_, 2, -1, 6);
     id = fn_801F2718(this_, 'OIWA');
     if (id != -1) {
-        char* other = (char*)fn_801F666C(fn_801F856C(), id);
+        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         d.sub(OIWA_POS(this_), OIWA_POS(other));
         if (d.x > 0.0f) {
             *(f32*)(this_ + 0x3c) = 0.5f;
@@ -340,7 +340,7 @@ extern "C" void fn_800F5E08(char* this_) {
                     ((OiwaActor*)this_)->v10(0xff, 1);
                     fn_801F0E34(this_, 0x4002c, 0);
                     bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
-                    char* b = (char*)fn_801F666C(fn_801F856C(), bid);
+                    char* b = (char*)ActorPool_GetByHandle(fn_801F856C(), bid);
                     OIWA_POS(this_) = OIWA_POS(b);
                     *(f32*)(this_ + 0x14) = lbl_8053BE94;
                     *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053BF00;

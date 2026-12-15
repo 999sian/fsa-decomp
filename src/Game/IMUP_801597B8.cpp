@@ -105,7 +105,7 @@ extern "C" void fn_801597EC(char* this_) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" const f32 lbl_8053D4AC;
 extern "C" f32 lbl_8053D480;
 extern "C" u8* lbl_8053AED0;
@@ -141,7 +141,7 @@ extern "C" void fn_80159AA0(char* this_) {
     }
     s32 id = *(s32*)(this_ + 0x260);
     if (id != 0) {
-        char* b = (char*)fn_801F666C(fn_801F856C(), id);
+        char* b = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (b != NULL) {
             fn_802ED140(b);
         }
@@ -149,7 +149,7 @@ extern "C" void fn_80159AA0(char* this_) {
     this_[0x11c] = 0;
     id = *(s32*)(this_ + 0x278);
     if (id >= 0) {
-        char* b = (char*)fn_801F666C(fn_801F856C(), id);
+        char* b = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (b != NULL) {
             b[0x11c] = 0;
         }
@@ -359,7 +359,7 @@ extern "C" void fn_8015A374(char* this_) {
                 if (*(s32*)(this_ + 0x26c) != 0) {
                     s32 h = *(s32*)(this_ + 0x260);
                     if (h != 0) {
-                        void* o = fn_801F666C(fn_801F856C(), h);
+                        void* o = ActorPool_GetByHandle(fn_801F856C(), h);
                         if (o != NULL) {
                             fn_802ED140(o);
                         }
@@ -401,7 +401,7 @@ extern "C" void fn_8015A374(char* this_) {
                         } else if (*(s32*)(this_ + 0x288) == 2) {
                             *(f32*)(this_ + 0x14) = lbl_8053D488 + *(f32*)(this_ + 0x284);
                         }
-                        char* o = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x290));
+                        char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x290));
                         if (o != NULL) {
                             *(JGeometry::TVec3f*)(o + 0xc) = JGeometry::TVec3f(*(JGeometry::TVec3f*)(this_ + 0xc));
                         }
@@ -527,7 +527,7 @@ extern "C" void fn_8015A374(char* this_) {
                 if (fn_80388EEC(*(s32*)(this_ + 0x250))) {
                     *(s32*)(this_ + 0x230) = 2;
                     *(s32*)(this_ + 0x238) = 0x14;
-                    char* o = (char*)fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x290));
+                    char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x290));
                     if (o != NULL) {
                         *(s32*)(o + 0x250) = *(s32*)(lbl_8053AF80 + 0x58);
                         *(s32*)(o + 0x230) = 4;

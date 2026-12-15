@@ -50,7 +50,7 @@ struct MGYA_Random {
 struct MGYA_Game { u8 pad[0xb4]; MGYA_Random rnd; };
 extern MGYA_Game* lbl_8053AAF8;
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern const f32 lbl_8053C148;
 extern const f32 lbl_8053C14C;
 extern const f32 lbl_8053C150;
@@ -153,7 +153,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
 }
 
 extern "C" void fn_80100A90(MGYA* this_) {
-    this_->m290 = (MGYA*)fn_801F666C(fn_801F856C(), this_->m90 & 0xffff);
+    this_->m290 = (MGYA*)ActorPool_GetByHandle(fn_801F856C(), this_->m90 & 0xffff);
     this_->m60 = lbl_8053C148;
     this_->m64 = lbl_8053C148;
     this_->m68 = lbl_8053C14C;

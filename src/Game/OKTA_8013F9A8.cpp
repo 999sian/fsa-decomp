@@ -167,7 +167,7 @@ extern "C" void fn_801F0E34(void*,s32,s32);
 extern "C" void* fn_801F856C();
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
-extern "C" void* fn_801F666C(void*,s32);
+extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" float __fabsf(float);
 extern const f32 lbl_8053CE38,lbl_8053CE40,lbl_8053CE44,lbl_8053CE48,lbl_8053CE4C,lbl_8053CE58,lbl_8053CE5C,lbl_8053CE60,lbl_8053CE70,lbl_8053CE74;
 extern const f64 lbl_8053CE68;
@@ -328,7 +328,7 @@ case 3: { f32 speed=-(*(f32*)(p+0x25c)); (*(f32*)(p+0x27c))=lbl_8053CE28; (*(f32
                 default:id=Actor_CreateByID(fn_801F856C(),0x4f4b544d,(*(s32*)(p+0x4)),&pos,0,-1,-1);break;
                 }
                 if(id>=0) {
-                    u8* actor=(u8*)fn_801F666C(fn_801F856C(),id);
+                    u8* actor=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
                     if(actor) {
                         *(JGeometry::TVec3<f32>*)(actor+0x3c)=velocity;
                         *(s32*)(actor+0x98)=(*(s32*)(p+0x98));

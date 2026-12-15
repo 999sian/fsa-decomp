@@ -98,7 +98,7 @@ extern "C" void fn_80207F00(char* this_) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_80209CA4(void* obj, s32 a, s32 b, void* c, s32 d);
 extern "C" void fn_80209D44(void* obj);
 extern "C" u16 fn_8022461C(void* pos, s32 room);
@@ -130,7 +130,7 @@ extern "C" void fn_80208834(char* this_) {
         fn_80208244(this_, 7);
     }
     for (s32 i = 0; i < 4; i++) {
-        void* a = fn_801F666C(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
+        void* a = ActorPool_GetByHandle(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
         if (a != 0) {
             fn_80209CA4(a, ((Slmn*)this_)->parts[i].a, ((Slmn*)this_)->parts[i].b, ((Slmn*)this_)->parts[i].c, ((Slmn*)this_)->parts[i].d);
         }
@@ -142,7 +142,7 @@ extern "C" void fn_802088B4(char* this_) {
         fn_80208244(this_, 5);
     }
     for (s32 i = 0; i < 4; i++) {
-        void* a = fn_801F666C(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
+        void* a = ActorPool_GetByHandle(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
         if (a != 0) {
             fn_80209D44(a);
         }
@@ -186,7 +186,7 @@ static inline void slmnSpawn(char* this_) {
             at = &pos;
         }
         ((Slmn*)this_)->parts[i].id = Actor_CreateByID(fn_801F856C(), 0x464f534c, *(s32*)(this_ + 0x4), at, param, -1, -1);
-        char* a = (char*)fn_801F666C(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
+        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), ((Slmn*)this_)->parts[i].id);
         if (a != 0) {
             *(s16*)(a + 0x94) = i;
             if (*(s32*)(this_ + 0x340) == 3) {
@@ -355,7 +355,7 @@ static inline void slmnCenter(Slmn* this_, f32* out) {
         if (!walker->parts[0].inactive && !walker->parts[0].dead) {
             id = walker->parts[0].id;
             if (id >= 0) {
-                a = (char*)fn_801F666C(fn_801F856C(), id);
+                a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (a != 0) {
                     n++;
                     sx += *(f32*)(a + 0xc);
@@ -397,7 +397,7 @@ static inline void slmnAimCenter(Slmn* this_, f32* out) {
         if (!walker->parts[0].inactive && !walker->parts[0].dead) {
             id = walker->parts[0].id;
             if (id >= 0) {
-                a = (char*)fn_801F666C(fn_801F856C(), id);
+                a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (a != 0) {
                     n++;
                     sx += *(f32*)(a + 0xc);
@@ -491,7 +491,7 @@ extern "C" void fn_80208244(char* this_, s32 state) {
         s = (Slmn*)this_;
         for (; i < 4; i++, s = (Slmn*)((u8*)s + 0x24)) {
             if (!s->parts[0].inactive && !s->parts[0].dead) {
-                void* a = fn_801F666C(fn_801F856C(), s->parts[0].id);
+                void* a = ActorPool_GetByHandle(fn_801F856C(), s->parts[0].id);
                 if (a != 0) {
                     fn_80209D20(a, dir, n);
                 }
@@ -507,7 +507,7 @@ extern "C" void fn_80208244(char* this_, s32 state) {
         s = (Slmn*)this_;
         for (; i < 4; i++, s = (Slmn*)((u8*)s + 0x24)) {
             if (!s->parts[0].inactive && !s->parts[0].dead) {
-                void* a = fn_801F666C(fn_801F856C(), s->parts[0].id);
+                void* a = ActorPool_GetByHandle(fn_801F856C(), s->parts[0].id);
                 if (a != 0) {
                     fn_80209CF4(a, at);
                 }

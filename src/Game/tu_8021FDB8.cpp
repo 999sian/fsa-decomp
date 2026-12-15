@@ -8,15 +8,16 @@ extern "C" void __dt__5ActorFv(void* this_, int how);
 typedef JGeometry::TVec3<f32> Vec3f;
 
 extern "C" void* fn_801F856C(void);
-extern "C" u8* fn_801F666C(void* mgr, s32 handle);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" bool fn_801E1D9C(void* this_);
 
 // NonMatching: retail schedules "lwz r31, 0x2bc(r3)" before the r30 save.
 #pragma opt_propagation off
-extern "C" void fn_8021FDB8(u8* this_) {
+extern "C" void fn_8021FDB8(Vec3f* obj) {
+    u8* this_ = (u8*)obj;
     s32 handle = *(s32*)(this_ + 0x2bc);
     u8* child;
-    if (handle >= 0 && (child = fn_801F666C(fn_801F856C(), handle)) != NULL) {
+    if (handle >= 0 && (child = ActorPool_GetByHandle(fn_801F856C(), handle)) != NULL) {
     f32 dz = 0.0f;
     switch (*(u32*)(this_ + 0x280)) {
     case 0:

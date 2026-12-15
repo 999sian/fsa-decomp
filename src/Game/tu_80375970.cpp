@@ -48,7 +48,7 @@ extern void* lbl_8053AC98;
 extern "C" void fn_80239914(void* box, s32 room, s32 handle);
 extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, s32 handle);
-extern "C" u8* fn_801F666C(void* mgr, s32 id);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_8023BA68(void* box, s32 room, void* pos, s32 a);
 extern "C" s32 fn_801F8108(void* actor, u32 type, s32 handle, f32 radius);
 extern "C" void fn_802D78B4(void* mgr, s32 bit, u8 set);
@@ -81,7 +81,7 @@ extern "C" void fn_803759C4(u8* p) {
     }
     s32 arrowId = *(s32*)(p + 0x250);
     if (arrowId != -1) {
-        u8* arrow = fn_801F666C(fn_801F856C(), arrowId);
+        u8* arrow = ActorPool_GetByHandle(fn_801F856C(), arrowId);
         if (arrow != 0 && *(u32*)(arrow + 0x1a0) == 'ARRW') {
             return;
         }
@@ -95,7 +95,7 @@ extern "C" void fn_803759C4(u8* p) {
             fn_8023BA68(&box, *(s32*)(p + 4), &pos, 1);
             s32 hit = fn_801F8108(p, 'ARRW', -1, lbl_80542F24);
             if (hit >= 0) {
-                u8* arrow = fn_801F666C(fn_801F856C(), hit);
+                u8* arrow = ActorPool_GetByHandle(fn_801F856C(), hit);
                 if (arrow != 0 && *(u32*)(arrow + 0x1a0) == 'ARRW') {
                     p[0x244] ^= 1;
                     *(s32*)(p + 0x250) = hit;

@@ -54,7 +54,7 @@ extern "C" void* fn_801E31C0(TinbActor* this_, s16 freeFlag) {
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 tag, s32 id);
-extern "C" TinbActor* fn_801F666C(void* mgr, s32 idx);
+extern "C" TinbActor* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern u8* lbl_8053AAF8;
 extern "C" void fn_801D0ED0(void* this_);
 extern const f32 lbl_8053F508;
@@ -65,7 +65,7 @@ extern "C" BOOL fn_801E3250(u32 id, u8 useHigh) {
     BOOL result = FALSE;
     idx = fn_801F7884(fn_801F856C(), 'TINB', id);
     if (idx >= 0) {
-        TinbActor* actor = fn_801F666C(fn_801F856C(), idx);
+        TinbActor* actor = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (actor != 0) {
             u32 state;
             if (useHigh) {

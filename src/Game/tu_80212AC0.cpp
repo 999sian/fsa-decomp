@@ -11,7 +11,7 @@ struct RusaRegistry {
 
 extern "C" {
 void* fn_801F856C();
-void* fn_801F666C(void* mgr, s32 id);
+void* ActorPool_GetByHandle(void* mgr, s32 id);
 bool fn_80211000(void* actor, JGeometry::TVec3<f32>* pos);
 void fn_80210E90(void* actor, JGeometry::TVec3<f32>* pos, JGeometry::TVec3<f32>* out);
 
@@ -31,7 +31,7 @@ extern "C" void fn_80212AF0(const RusaRegistry* reg, JGeometry::TVec3<f32>* pos)
     i = (s32)found;
     void* actor;
     for (const s32* ids = reg->mIds; i < n; ids++, i++) {
-        actor = fn_801F666C(fn_801F856C(), *ids);
+        actor = ActorPool_GetByHandle(fn_801F856C(), *ids);
         if (actor != NULL && fn_80211000(actor, pos)) {
             found = actor;
             break;

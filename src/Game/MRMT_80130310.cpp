@@ -6,7 +6,7 @@
 #include "Game/SinitPoolChain.h"
 
 extern "C" void* fn_801F856C(void);
-extern "C" u8* fn_801F666C(void* mgr, s32 idx);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void v03__5ActorFv(void* this_);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80230534(s32 idx);
@@ -81,7 +81,7 @@ extern "C" s32 fn_80130370(u8* p) {
     bool b;
     s32 i;
     s32 quad;
-    u8* actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x238));
+    u8* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x238));
     if (actor == NULL) {
         return 0;
     }
@@ -172,7 +172,7 @@ extern "C" void fn_801306BC(u8* p) {
     case 1:
         *(s32*)(p + 0x24c) += 1;
         if (*(s32*)(p + 0x24c) >= 0x78) {
-            u8* h = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x238));
+            u8* h = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x238));
             if (h != NULL && *(s32*)(h + 0x98) != 1) {
                 *(s32*)(h + 0x98) = 1;
                 fn_80125BF4();
@@ -244,7 +244,7 @@ extern "C" void fn_801306BC(u8* p) {
                 which = *(s32*)(p + 0x238);
                 break;
             }
-            u8* h = fn_801F666C(fn_801F856C(), which);
+            u8* h = ActorPool_GetByHandle(fn_801F856C(), which);
             if (h != NULL) {
                 fn_80125C58(h, 0);
             }
@@ -263,20 +263,20 @@ extern "C" void fn_801306BC(u8* p) {
 #pragma optimization_level reset
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 tag, s32 id);
-extern "C" u8* fn_801F666C(void* mgr, s32 idx);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F78F4(void* mgr, u32 tag, s32 idx);
 extern const f32 lbl_8053CC90;
 extern "C" void fn_80130C18(char* p) {
  s32 idx=fn_801F7884(fn_801F856C(),0x4f504741,*(s32*)(p+4));
  while(idx!=-1) {
-  u8* actor=fn_801F666C(fn_801F856C(),idx);
+  u8* actor=ActorPool_GetByHandle(fn_801F856C(),idx);
   if(actor!=0) {
    if(*(s32*)(actor+0x238)==1) *(s32*)(p+0x238)=*(s32*)(actor+0x198);
    else *(s32*)(p+0x234)=*(s32*)(actor+0x198);
    idx=fn_801F78F4(fn_801F856C(),0x4f504741,idx);
   }
  }
- u8* actor=fn_801F666C(fn_801F856C(),*(s32*)(p+0x238));
+ u8* actor=ActorPool_GetByHandle(fn_801F856C(),*(s32*)(p+0x238));
  *(JGeometry::TVec3<f32>*)(p+0xc)=*(JGeometry::TVec3<f32>*)(actor+0xc);
  *(f32*)(p+0x10)+=lbl_8053CC90;
 }
@@ -314,25 +314,25 @@ extern "C" s32 fn_8013056C(char* p, s32 id, s32 mode, s32 val) {
     if (fn_8038BD08(0, (u16)id, room, &pos, 0x22) != 0) {
         switch (mode) {
         case 0:
-            actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x234));
+            actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x234));
             if (actor != 0) {
                 *(s32*)(actor + 0x98) = val;
                 fn_80125C58(actor, 1);
             }
             break;
         case 1:
-            actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x238));
+            actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x238));
             if (actor != 0) {
                 *(s32*)(actor + 0x98) = val;
                 fn_80125C58(actor, 1);
             }
             break;
         case 2:
-            actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x238));
+            actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x238));
             if (actor != 0) {
                 *(s32*)(actor + 0x98) = val;
                 fn_80125C58(actor, 1);
-                actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x234));
+                actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x234));
                 if (actor != 0) {
                     *(s32*)(actor + 0x98) = val;
                 }

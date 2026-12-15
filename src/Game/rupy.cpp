@@ -561,7 +561,7 @@ extern "C" u8 fn_8030C2A8(void* a, void* b);
 extern "C" s32 fn_8023A240(void);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F8544(void* table, s32 kind, s32 room, void* pos, s32 flags);
-extern "C" void* fn_801F666C(void* table, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* table, s32 idx);
 extern "C" void detach__5ActorFv(void* this_);
 extern const f32 lbl_80541DB8;
 extern const f32 lbl_80541DBC;
@@ -696,7 +696,7 @@ do {
         }
         s32 index = fn_801F8544(fn_801F856C(), kind, *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x268));
         if (index >= 0) {
-            char* spawned = (char*)fn_801F666C(fn_801F856C(), index);
+            char* spawned = (char*)ActorPool_GetByHandle(fn_801F856C(), index);
             switch (dir) {
 case 0: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC); break;
 case 1: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC); break;
@@ -1021,7 +1021,7 @@ extern "C" void fn_8032C664(u8* p) {
         } else {
             s32 idx = *(s32*)(p + 0x264);
             if (idx >= 0) {
-                u8* o = (u8*)fn_801F666C(fn_801F856C(), idx);
+                u8* o = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
                 if (o != 0) {
                     *(f32*)(p + 0xc) = *(f32*)(o + 0xc);
                     *(f32*)(p + 0x10) = *(f32*)(o + 0x10) - lbl_80541DF8;
@@ -1148,7 +1148,7 @@ extern "C" void fn_8032C664(u8* p) {
     case 0xd: {
         s32 idx = *(s32*)(p + 0x26c);
         if (idx >= 0) {
-            u8* o = (u8*)fn_801F666C(fn_801F856C(), idx);
+            u8* o = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
             if (o == 0 || o[0x11c] == 0) {
                 *(s32*)(p + 0x26c) = -1;
                 break;
@@ -1158,7 +1158,7 @@ extern "C" void fn_8032C664(u8* p) {
             if (std::sqrtf(dx * dx + dy * dy) < lbl_80541D98) {
                 s32 j = *(s32*)(o + 0x26c);
                 if (j >= 0) {
-                    u8* o2 = (u8*)fn_801F666C(fn_801F856C(), j);
+                    u8* o2 = (u8*)ActorPool_GetByHandle(fn_801F856C(), j);
                     if (o2 != 0) {
                         (*(s32*)(o2 + 0x2c0))++;
                     }

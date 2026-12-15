@@ -36,7 +36,7 @@ extern "C" void* fn_802D6A9C(void);
 // ---- fn_802E7DB8: look for an opened key block (KEY0) overlapping us ----
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 id, s32 start);
-extern "C" char* fn_801F666C(void* mgr, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_801EE434(void* handle);
 extern "C" void* fn_8013CC50(u32 room, JGeometry::TVec3<f32>* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void* p, u32 se, s32 b);
@@ -65,7 +65,7 @@ extern "C" u8 fn_802E7DB8(char* p) {
         if (found < 0) {
             return 0;
         }
-        key = fn_801F666C(fn_801F856C(), found);
+        key = ActorPool_GetByHandle(fn_801F856C(), found);
         if (key == 0 || *(s32*)(key + 0x280) != 6) {
             continue;
         }
@@ -143,7 +143,7 @@ extern "C" void fn_802E80A0(char* p) {
         if (id < 0) {
             break;
         }
-        char* key = fn_801F666C(fn_801F856C(), id);
+        char* key = ActorPool_GetByHandle(fn_801F856C(), id);
         if (key == 0 || *(s32*)(key + 0x280) != 6 || *(s32*)(key + 0x240) == 0) {
             continue;
         }
@@ -165,7 +165,7 @@ extern "C" void fn_802E80A0(char* p) {
     if (best < 0) {
         return;
     }
-    char* key = fn_801F666C(fn_801F856C(), best);
+    char* key = ActorPool_GetByHandle(fn_801F856C(), best);
     s32 alpha = (0x40 - bestDist) * 4;
     pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
     if (*(void**)(p + 0x238) == 0) {
@@ -285,7 +285,7 @@ extern "C" void fn_802E83DC(char* p) {
             b.addPos(px, py);
             for (i = 0; i < 4; i++) {
                 if (fn_8023B0F4(i, &b, *(u32*)(p + 0x4), lbl_80541268, 0) == 1 && fn_8023EEB4(i) == 'KEY0') {
-                    key = fn_801F666C(fn_801F856C(), fn_8023EF50(i));
+                    key = ActorPool_GetByHandle(fn_801F856C(), fn_8023EF50(i));
                     if (key != 0 && *(s32*)(key + 0x280) == 6) {
                         kp = *(JGeometry::TVec3<f32>*)(key + 0xc);
                         *(s32*)(p + 0x244) = 1;

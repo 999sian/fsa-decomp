@@ -145,7 +145,7 @@ extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 extern "C" u8 fn_801D21F0(void* anim);
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern const f32 lbl_8053EB74;
 extern const f32 lbl_8053EB78;
@@ -409,7 +409,7 @@ extern "C" void fn_801B9A5C(char* p, u8 arg) {
             fn_801CD150(p + 0xc, pos);
             s32 id = Actor_CreateByID(fn_801F856C(), 'STAL', 8, pos, 3, *(s32*)(p + 0x16c), -1);
             if (id >= 0) {
-                char* a = (char*)fn_801F666C(fn_801F856C(), id);
+                char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (a != 0) {
                     *(s32*)(a + 0x98) = 2;
                 }

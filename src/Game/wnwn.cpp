@@ -280,7 +280,7 @@ extern "C" s32 fn_80138A30(void* game);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
-extern "C" char* fn_801F666C(void* list, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* list, s32 id);
 extern "C" s32 fn_802265FC(void* pos, s32 room);
 extern "C" u8 fn_801F6758(void* pos, f32 range, s32 room);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
@@ -556,7 +556,7 @@ extern "C" void fn_80184FC0(char* this_) {
             WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
             s32 id = wnwnTargetId(this_);
             if (id >= 0) {
-                char* a = fn_801F666C(fn_801F856C(), id);
+                char* a = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (WN_S32(4) == *(s32*)(a + 4)) {
                     WN_S32(0x258) = 1;
                     WN_S32(0x25c) = 0;
@@ -614,7 +614,7 @@ extern "C" void fn_80184FC0(char* this_) {
             if (WN_S32(0x258) == 0) {
                 fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x254), 2);
             } else {
-                char* a = fn_801F666C(fn_801F856C(), WN_S32(0x254));
+                char* a = ActorPool_GetByHandle(fn_801F856C(), WN_S32(0x254));
                 if (a != 0 && *(s32*)(a + 0x108) > 0) {
                     f32 dx = WN_F32(0xc) - *(f32*)(a + 0xc);
                     f32 dy = WN_F32(0x10) - *(f32*)(a + 0x10);

@@ -110,7 +110,7 @@ extern "C" u8 fn_802300EC(s32 h);
 extern "C" void fn_802308E0(s32 h);
 extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* a, s32 b);
+extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_8030FDC0(void* a, s32 b);
 extern "C" void* fn_8023E724(s32 h);
 extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -140,7 +140,7 @@ extern "C" void fn_80311214(u8* this_) {
                     fn_802308E0(*(s32*)(this_ + 0x234));
                     fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), 0x10);
                     fn_80230FD0(*(s32*)(this_ + 0x234), 0x20013);
-                    void* obj = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x23c));
+                    void* obj = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x23c));
                     if (obj != 0 && *(s32*)((u8*)obj + 0x1a0) == 0x474d424c) {
                         fn_8030FDC0(obj, *(s32*)(this_ + 0x238));
                     }

@@ -93,7 +93,7 @@ extern "C" s32 fn_80239470(void*, s32, s32);
 extern "C" u8 fn_800FE3EC(void*, s32, void*, s32);
 extern "C" void fn_800FDEA0(void*, void*, void*, void*, void*, s32, f32);
 extern "C" void* fn_801F8108(void*, u32, s32, f32);
-extern "C" void* fn_801F666C(void*, void*);
+extern "C" void* ActorPool_GetByHandle(void*, void*);
 extern "C" void fn_801BEDBC(void*);
 extern f32 lbl_8053CEC4, lbl_8053CECC, lbl_8053CEE8;
 extern const JGeometry::TVec3f lbl_80465A98[4];
@@ -378,7 +378,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
         fn_801F2618(this_,0,0);
         void* obj = fn_801F8108(this_,0x4c4e424d,-1,lbl_8053CEC4);
         if(obj) {
-            obj = fn_801F666C(fn_801F856C(),obj);
+            obj = ActorPool_GetByHandle(fn_801F856C(),obj);
             if(obj) fn_801BEDBC(obj);
         }
         break;

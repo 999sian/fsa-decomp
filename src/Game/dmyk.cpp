@@ -69,13 +69,13 @@ extern "C" void fn_802F3BD8(DmykActor* this_) {
 }
 
 extern "C" void* fn_801F856C();
-extern "C" DmykActor* fn_801F666C(void* base, s32 id);
+extern "C" DmykActor* ActorPool_GetByHandle(void* base, s32 id);
 
 extern "C" void fn_802F3C24(DmykActor* p) {
     s32 id = p->mPeffHandle;
     if (id >= 0) {
         void* base = fn_801F856C();
-        DmykActor* found = fn_801F666C(base, id);
+        DmykActor* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             found->mActiveFlag = 0;
         }

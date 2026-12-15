@@ -101,7 +101,7 @@ void fn_80248604(char*);
 void fn_8024D134(char*);
 void fn_8027EB04(char*);
 void* fn_801F856C();
-void* fn_801F666C(void*, s32);
+void* ActorPool_GetByHandle(void*, s32);
 f32 fn_801080B8(void*);
 void fn_80107360(void*);
 void* fn_802D6A9C();
@@ -1114,7 +1114,7 @@ void fn_802811C0(char* p) {
     }
     s32 actorId = S32(p, 0xb28);
     if (actorId >= 0) {
-        void* actor = fn_801F666C(fn_801F856C(), actorId);
+        void* actor = ActorPool_GetByHandle(fn_801F856C(), actorId);
         if (actor != NULL) fn_802BAA00(actor);
         S32(p, 0xb28) = -1;
     }
@@ -1162,7 +1162,7 @@ void fn_8028126C(char* p) {
     }
     actorId = S32(p, 0xb28);
     if (actorId >= 0) {
-        void* actor = fn_801F666C(fn_801F856C(), actorId);
+        void* actor = ActorPool_GetByHandle(fn_801F856C(), actorId);
         if (actor != NULL) {
             fn_802BAA0C(actor, p + 0x4c0);
         }
@@ -1657,7 +1657,7 @@ void fn_8028286C(char* p) {
 
 void fn_802828A8(char* p) {
     u32 area;
-    void* actor = fn_801F666C(fn_801F856C(), S32(p, 0xd8c));
+    void* actor = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd8c));
     if (actor != NULL) {
         area = S32(p, 0x3b4);
         u8* base = (u8*)fn_802D6A9C();
@@ -1678,7 +1678,7 @@ void fn_802828A8(char* p) {
 }
 
 void fn_80282958(char* p) {
-    void* actor = fn_801F666C(fn_801F856C(), S32(p, 0xd8c));
+    void* actor = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd8c));
     if (actor != NULL) {
         F32(p, 8) = F32(actor, 0xc);
         F32(p, 0xc) = F32(actor, 0x10);
@@ -1699,7 +1699,7 @@ void fn_80282958(char* p) {
 void fn_80282A24(char* p) {
     U8(p, 0x124d) = 1;
     U8(p, 0x458) = 0;
-    void* actor = fn_801F666C(fn_801F856C(), S32(p, 0xd8c));
+    void* actor = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd8c));
     if (actor != NULL) {
         F32(p, 8) = F32(actor, 0xc);
         F32(p, 0xc) = F32(actor, 0x10);
@@ -2503,7 +2503,7 @@ void fn_80284978(char* p) {
         goto tail;
     }
     if (fn_8024FF84(p) >= 0) {
-        char* actor = (char*)fn_801F666C(fn_801F856C(), fn_8024FF84(p));
+        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), fn_8024FF84(p));
         if (actor != 0) {
             a = VEC(actor, 0xc);
             a.sub(VEC(actor, 0x18));
@@ -2516,7 +2516,7 @@ void fn_80284978(char* p) {
     }
     moved = false;
     if (S32(p, 0xda4) >= 0) {
-        char* actor = (char*)fn_801F666C(fn_801F856C(), fn_8024FF6C(p));
+        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), fn_8024FF6C(p));
         if (actor != 0) {
             a2 = VEC(actor, 0xc);
             a2.sub(VEC(actor, 0x18));
@@ -2607,7 +2607,7 @@ void fn_80284E04(char* p) {
     }
     {
         s32 id = fn_8024FF84(p);
-        char* actor = (char*)fn_801F666C(fn_801F856C(),id);
+        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(),id);
         if (actor) {
             a = VEC(actor,0xc);
             a.sub(VEC(actor,0x18));
@@ -2652,7 +2652,7 @@ extern u8 lbl_8046C098[];
 extern const f32 lbl_805403B8, lbl_80540378;
 u8 fn_802265DC(f32* b, int a, int c);
 void* fn_801F856C();
-void* fn_801F666C(void*, s32);
+void* ActorPool_GetByHandle(void*, s32);
 s32 fn_8024FF84(char*);
 s32 fn_802684A4(char*, f32*, s32);
 bool fn_80250090(char*);
@@ -2682,7 +2682,7 @@ void fn_80285098(char* p) {
     }
     {
         s32 id = fn_8024FF84(p);
-        char* actor = (char*)fn_801F666C(fn_801F856C(), id);
+        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (actor != 0) {
             a = VEC(actor, 0xc);
             a.sub(VEC(actor, 0x18));

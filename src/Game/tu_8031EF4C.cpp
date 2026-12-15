@@ -135,7 +135,7 @@ extern "C" void fn_8023A654(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void* fn_801F856C();
 extern "C" s32 fn_801F8544(void*, u32, u32, const void*, s32);
-extern "C" Actor* fn_801F666C(void*, s32);
+extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void fn_801F0E34(Actor*, u32, s32);
 extern "C" u8 fn_8022F478(s32);
@@ -186,7 +186,7 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             handle = fn_801F8544(fn_801F856C(), 'ESRY', this_->field_04, &pos, this_->mVariant + 0x10000);
         }
         if (handle >= 0) {
-            Actor* item = fn_801F666C(fn_801F856C(), handle);
+            Actor* item = ActorPool_GetByHandle(fn_801F856C(), handle);
             if (item != 0) *(JGeometry::TVec3<f32>*)&item->field_3C = vel;
         }
         this_->detach();

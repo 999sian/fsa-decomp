@@ -234,7 +234,7 @@ extern "C" void fn_800F89FC(void* this_) {
 
 // fn_800F8A30: the "rupee container" class's main per-frame update
 // dispatcher. On the first call (this->0x230==0), looks up an owner
-// registry entry via SpatialRegistry_GetBase + fn_801F666C (ID = low
+// registry entry via SpatialRegistry_GetBase + ActorPool_GetByHandle (ID = low
 // 16 bits of this->0x90) and caches the pointer in this->0x240.
 // If this->0x248==1, dispatches on the phase field this->0x234:
 // phase 1 -> fn_800F953C; phase 2 -> fn_800F9170; phase 0 -> waits
@@ -249,7 +249,7 @@ extern "C" void fn_800F89FC(void* this_) {
 // [[reference_fsa_virtual_dispatch_codegen_trick]] for why this calls
 // through a real `virtual` member rather than a manual cast.
 extern "C" void* SpatialRegistry_GetBase(void);
-extern "C" void* fn_801F666C(void* base, u32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" void fn_800F953C(void* this_);
 extern "C" void fn_800F9170(void* this_);
 extern "C" void fn_800F8BAC(void* this_);
@@ -270,7 +270,7 @@ extern "C" void fn_800F8A30(void* this_) {
     if (*(s32*)((char*)this_ + 0x230) == 0) {
         void* base = SpatialRegistry_GetBase();
         u32 id = *(u32*)((char*)this_ + 0x90) & 0xFFFF;
-        void* target = fn_801F666C(base, id);
+        void* target = ActorPool_GetByHandle(base, id);
         *(void**)((char*)this_ + 0x240) = target;
     }
     *(s32*)((char*)this_ + 0x230) = *(s32*)((char*)this_ + 0x230) + 1;
@@ -354,8 +354,6 @@ extern "C" void fn_800F8BAC(void* this_) {
         u8 m24a;
     };
     struct H {
-        static inline f32 sinShort(const JMath::TSinCosTable<11, f32>& table, s16 v) { return table.mTable[(u32)(u16)v >> 5].first; }
-        static inline f32 cosShort(const JMath::TSinCosTable<11, f32>& table, s16 v) { return table.mTable[(u32)(u16)v >> 5].second; }
         static inline JGeometry::TVec3<f32> calcPos(WrtcOwner* owner, u8 idx) {
             s16 ang;
             f32 k;
@@ -367,9 +365,8 @@ extern "C" void fn_800F8BAC(void* this_) {
                 ang = owner->m2b4;
             }
             JGeometry::TVec3<f32> res;
-            const JMath::TSinCosTable<11, f32>& table = JMath::sincosTable_;
-            res.x = k * sinShort(table, ang) + owner->x;
-            res.y = k * cosShort(table, ang) + owner->y;
+            res.x = k * WRTC_sinShort(ang) + owner->x;
+            res.y = k * WRTC_cosShort(ang) + owner->y;
             res.z = 10.0f + owner->z;
             return res;
         }
@@ -480,7 +477,7 @@ extern "C" void fn_800F9170(void* this_) {
     const JGeometry::TVec3<f32>& pos = WRTC_circlePosition(*(u8**)((u8*)this_ + 0x240));
     s32 id = *(s32*)((u8*)this_ + 0xa0);
     if (id != -1) {
-        void* target = fn_801F666C(fn_801F856C(), id);
+        void* target = ActorPool_GetByHandle(fn_801F856C(), id);
         if (target != 0 && *(u32*)((u8*)target + 0x1a0) == 'BOME') {
             *(u16*)((u8*)this_ + 0x244) = 0x4000;
             *(u16*)((u8*)this_ + 0x24e) = 0;
@@ -683,8 +680,8 @@ extern "C" void fn_800F9F54(u8* self) {
 extern "C" void fn_800FA1A4(void* this_) {
     char* self = (char*)this_;
     if (*(u32*)(self + 0x238) & 8) {
-        char* pa = (char*)fn_801F666C(fn_801F856C(), *(s32*)(self + 0x288));
-        char* pb = (char*)fn_801F666C(fn_801F856C(), *(s32*)(self + 0x28c));
+        char* pa = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(self + 0x288));
+        char* pb = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(self + 0x28c));
         JGeometry::TVec3<f32> posA(*(Vec*)(pa + 0xc));
         JGeometry::TVec3<f32> posB(*(Vec*)(pb + 0xc));
         JGeometry::TVec3<f32> d(posA);
@@ -1262,8 +1259,8 @@ extern "C" void fn_800FB6E0(void* this_, s32 mode) {
         if ((*(u32*)(p + 0x238) & 8) == 0) {
             distance = lbl_8053BFD4;
         } else {
-            u8* first = (u8*)fn_801F666C(fn_801F856C(), *(u32*)(p + 0x288));
-            u8* second = (u8*)fn_801F666C(fn_801F856C(), *(u32*)(p + 0x28c));
+            u8* first = (u8*)ActorPool_GetByHandle(fn_801F856C(), *(u32*)(p + 0x288));
+            u8* second = (u8*)ActorPool_GetByHandle(fn_801F856C(), *(u32*)(p + 0x28c));
             JGeometry::TVec3f b;
             JGeometry::TVec3f a;
             a = *(JGeometry::TVec3f*)(p + 0xc);
@@ -1518,8 +1515,8 @@ extern "C" void fn_800FC128(void* this_) {
         *(s16*)(self + 0x284) = 0;
         *(s16*)(self + 0x286) = 0;
         JGeometry::TVec3<f32> zero(0.0f, 0.0f, 0.0f);
-        char* a = (char*)fn_801F666C(fn_801F856C(), *(u32*)(self + 0x288));
-        char* b = (char*)fn_801F666C(fn_801F856C(), *(u32*)(self + 0x28c));
+        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), *(u32*)(self + 0x288));
+        char* b = (char*)ActorPool_GetByHandle(fn_801F856C(), *(u32*)(self + 0x28c));
         *(JGeometry::TVec3<f32>*)(a + 0x3c) = zero;
         *(JGeometry::TVec3<f32>*)(b + 0x3c) = zero;
         return;
@@ -2068,7 +2065,7 @@ extern "C" void fn_800F87E4(void* this_) {
     id = fn_801F8544(fn_801F856C(), 0x52555059, *(u32*)(self + 4), (f32*)(self + 0xc), id);
     union { u32 u; f32 f; } last;
     if (id >= 0) {
-        u8* actor = (u8*)fn_801F666C(fn_801F856C(), id);
+        u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
         f32 z;
         f32 random;
         f32 base;

@@ -143,7 +143,7 @@ extern "C" void* fn_801F856C();
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" u16 fn_8022461C(void*, s32);
 extern "C" s32 fn_801F2718(void*, u32);
-extern "C" char* fn_801F666C(void*, s32);
+extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_801EEC98(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
@@ -189,7 +189,7 @@ extern "C" void fn_8015CCF8(char* this_) {
     }
     room = fn_801F2718(this_, 'BMTY');
     if (room >= 0) {
-        char* other = fn_801F666C(fn_801F856C(), room);
+        char* other = ActorPool_GetByHandle(fn_801F856C(), room);
         if (other && *(u32*)(other + 0x1a0) == 'BMTY' && (u8)(*(s32*)(other + 0x230) == 3) == 1)
             room = -1;
     }

@@ -3,7 +3,7 @@
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7A08(void* mgr, u32 id);
-extern "C" u8* fn_801F666C(void* mgr, s32 handle);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 
 class OpglActor {
 public:
@@ -39,7 +39,7 @@ extern "C" BOOL fn_80131D98(void) {
     if (h < 0) {
         return FALSE;
     }
-    OpglActor* obj = (OpglActor*)fn_801F666C(fn_801F856C(), h);
+    OpglActor* obj = (OpglActor*)ActorPool_GetByHandle(fn_801F856C(), h);
     if (obj == 0) {
         return FALSE;
     }
@@ -53,7 +53,7 @@ extern "C" OpglActor* fn_80131E30(GateRegistry* reg, s32 idx) {
     if (idx < 0 || idx >= reg->mCount) {
         return 0;
     }
-    OpglActor* obj = (OpglActor*)fn_801F666C(fn_801F856C(), reg->mIds[idx]);
+    OpglActor* obj = (OpglActor*)ActorPool_GetByHandle(fn_801F856C(), reg->mIds[idx]);
     if (obj == 0) {
         return 0;
     }

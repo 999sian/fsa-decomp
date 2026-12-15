@@ -120,9 +120,9 @@ struct SceneRooms {
 
 extern "C" bool fn_80251BFC(char*, s32);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 
-inline char* getActor(s32 id) { return (char*)fn_801F666C(fn_801F856C(), id); }
+inline char* getActor(s32 id) { return (char*)ActorPool_GetByHandle(fn_801F856C(), id); }
 
 inline bool changeState(char* p, s32 st, u8 flag) {
     if (!fn_80251BFC(p, st)) {
@@ -704,7 +704,7 @@ u8 fn_8024FEBC(char*);
 s32 fn_8024FF6C(char*);
 u8 fn_8024FE78(char*);
 u8 fn_8024FEFC(char*);
-void* fn_801F666C(void*, s32);
+void* ActorPool_GetByHandle(void*, s32);
 void fn_8026942C(void*, s32, void*);
 s32 fn_8026947C(void*);
 
@@ -1583,7 +1583,7 @@ positioned:
         }
     }
     if (fn_8025F500(p) && S32(p, 0xd6c) == 'KEY0') {
-        void* a = fn_801F666C(fn_801F856C(), S32(p, 0xd68));
+        void* a = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd68));
         if (a != NULL) {
             TrailPos pos = V3(p, 8);
             fn_802C1D30(a, &pos, S32(p, 0x3b4));
@@ -1603,7 +1603,7 @@ positioned:
 
 void fn_80242560(char* p) {
     if (fn_8025F500(p) && S32(p, 0xd6c) == 'KEY0') {
-        void* a = fn_801F666C(fn_801F856C(), S32(p, 0xd68));
+        void* a = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd68));
         if (a != NULL) {
             fn_802C1778(a);
         }
@@ -3093,7 +3093,7 @@ void fn_80248E94(char* p, u8 on) {
 }
 void fn_80248FF0(char* p) {
     void* base = fn_801F856C();
-    char* found = (char*)fn_801F666C(base, S32(p, 0x1230));
+    char* found = (char*)ActorPool_GetByHandle(base, S32(p, 0x1230));
     if (found != 0) {
         U8(found, 0x11c) = 0;
         S32(p, 0x1230) = -1;

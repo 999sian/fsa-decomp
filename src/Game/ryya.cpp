@@ -29,7 +29,7 @@ extern "C" s32 fn_801F7818(void*,u32,s32,void*,s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
 extern "C" s32 fn_801F2718(void*,u32);
-extern "C" char* fn_801F666C(void*,s32);
+extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
 extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" void fn_801F71A4(void*,f32,f32,f32);
@@ -189,13 +189,13 @@ if(*(s32*)(p+0x26c)<0&&*(s32*)(p+0x250)==4) {
 *(s32*)(p+0x26c)=fn_801F2718(p,0x46495348);
 *(f32*)(p+0x60)=lbl_8053E660;*(f32*)(p+0x64)=lbl_8053E660;*(f32*)(p+0x68)=lbl_8053E664;*(f32*)(p+0x6c)=lbl_8053E664;
 s32 index=*(s32*)(p+0x26c);
-if(index>=0){char* obj=fn_801F666C(fn_801F856C(),index);if(obj){
+if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj){
 f32 dy=*(f32*)(obj+0x10)-*(f32*)(p+0x10);f32 dx=*(f32*)(obj+0xc)-*(f32*)(p+0xc);f32 distance=std::sqrtf(dx*dx+dy*dy);
 if(distance>lbl_8053E658) *(s32*)(p+0x26c)=-1;
 else ryyaStop(obj,zero1);
 }}}
 s32 index=*(s32*)(p+0x26c);
-if(index>=0){char* obj=fn_801F666C(fn_801F856C(),index);if(obj) {
+if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj) {
 f32 dy=*(f32*)(obj+0x10)-*(f32*)(p+0x10);f32 dx=*(f32*)(obj+0xc)-*(f32*)(p+0xc);f32 distance=std::sqrtf(dx*dx+dy*dy);
 if(distance<lbl_8053E680){
 ryyaSetCycle(p,5);fn_801F0E34(p,0x4005c,0);fn_8013CC50(*(s32*)(p+0x4),p+0xc,0x54e,0,0,0,0,1,lbl_8053E628);
@@ -241,7 +241,7 @@ s32 index=(s32)(found*random);fishPos.x=positions[index].x;fishPos.y=positions[i
 }
 u32 kind=0x80000;if(*(s32*)(p+0x25c)>40)kind+=3;else if(*(s32*)(p+0x25c)>30)kind+=2;else if(*(s32*)(p+0x25c)>20)kind+=1;
 s32 index;index=Actor_CreateByID(fn_801F856C(),0x484e5259,*(s32*)(p+0x4),(f32*)(p+0xc),kind,-1,-1);
-if(index>=0){char* obj=fn_801F666C(fn_801F856C(),index);if(obj) *(JGeometry::TVec3f*)(obj+0x2a4)=fishPos;}
+if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj) *(JGeometry::TVec3f*)(obj+0x2a4)=fishPos;}
 *(s32*)(p+0x244)=0;ryyaSetCycle(p,4);
 }
 *(s32*)(p+0x230)=8;break;}

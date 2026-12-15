@@ -31,7 +31,7 @@ public:
 extern "C" void* fn_802D6A9C(void);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 tag, s32 idx);
-extern "C" u8* fn_801F666C(void* mgr, s32 idx);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" u8 fn_802C1970(u8* p, s32 room, void* pos);
 extern "C" void fn_802C2B64(u8* p);
 extern const f32 lbl_80540D58;
@@ -68,7 +68,7 @@ extern "C" s32 fn_802C8530(u8* p) {
                 return 0;
             }
         } while (idx == *(s32*)(p + 0x198));
-        u8* e = fn_801F666C(fn_801F856C(), idx);
+        u8* e = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (e != NULL) {
             JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)(e + 0xc);
             if (*(s32*)(p + 4) == *(s32*)(e + 4) &&

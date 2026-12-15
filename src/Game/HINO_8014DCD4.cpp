@@ -11,7 +11,7 @@ extern "C" void fn_8014DCD4(u8* this_) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* reg, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801F0E34(void* a, u32 code, u32 z);
 extern "C" f32 lbl_8053D1EC;
 extern "C" const f32 lbl_8053D1DC;
@@ -311,7 +311,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
     vel.y = self->mVel.y;
     vel.z = self->mVel.z;
     if (id >= 0) {
-        u8* other = (u8*)fn_801F666C(fn_801F856C(), id);
+        u8* other = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (other != 0) {
             touched = 1;
             if (*(u32*)(other + 0x1a0) == 'BOYO') {
@@ -342,7 +342,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
         if (self->mState == 7) {
             id = self->mChildId;
             if (id >= 0) {
-                u8* p = (u8*)fn_801F666C(fn_801F856C(), id);
+                u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (p != 0) {
                     vel.y = 0.0f;
                     vel.x = 0.0f;
@@ -561,7 +561,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
             }
             self->mStep++;
             if (self->mStep == 8) {
-                u8* rock = (u8*)fn_801F666C(fn_801F856C(), self->mChildId);
+                u8* rock = (u8*)ActorPool_GetByHandle(fn_801F856C(), self->mChildId);
                 if (rock != 0) {
                     s32 ang = fn_801F6874(self->mDir);
                     f32 speed;
@@ -667,7 +667,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
                     if (self->mGrabId >= 0 && fn_80236228(self->mGrabId) >= sRupeeValues[n]) {
                         id = fn_801F8544(fn_801F856C(), 'RUPY', self->mRoom, &pos, n);
                         if (id >= 0) {
-                            u8* rupee = (u8*)fn_801F666C(fn_801F856C(), id);
+                            u8* rupee = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
                             if (rupee != 0) {
                                 if (self->mThrow.x == lbl_8053D1D4 && self->mThrow.y == lbl_8053D1D4) {
                                     vel.x *= JMath::sincosTable_.sinShort(ang);
@@ -788,7 +788,7 @@ extern "C" void fn_8014DD14(HinoActor* self) {
 extern "C" void fn_8014F76C(u8* this_) {
     s32 id = *(s32*)(this_ + 0x250);
     if (id >= 0) {
-        u8* p = (u8*)fn_801F666C(fn_801F856C(), id);
+        u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (p != 0) {
             JGeometry::TVec3f v;
             v.y = 0.0f;
@@ -851,7 +851,7 @@ extern "C" void* fn_8014F7FC(u8* this_, int flag) {
         }
         id = *(s32*)(self + 0x250);
         if (id >= 0) {
-            u8* p = (u8*)fn_801F666C(fn_801F856C(), id);
+            u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (p != 0) {
                 w.y = 0.0f;
                 w.x = 0.0f;

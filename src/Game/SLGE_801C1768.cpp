@@ -4,6 +4,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "JSystem/JGeometry/Box.h"
 
 extern "C" char lbl_804A4310[];
 extern "C" char lbl_804A4808[];
@@ -19,7 +20,7 @@ extern "C" s32 fn_801CD664(s32 n);
 extern "C" u32 fn_801C5660(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801C26D8(void);
 extern "C" u16 lbl_80469424[];
 extern "C" u16 lbl_8053EDB8;
@@ -61,10 +62,10 @@ extern "C" void fn_801C1768(u8* this_) {
         ((void**)this_)[0xb0 + i] = spawnEffect(this_, lbl_80469424[i]);
     }
     for (i = 0; i < 4; i++) {
-        spawnEffect(this_, (&lbl_8053EDB8)[i]);
+        spawnEffect(this_, ((u16*)&lbl_8053EDB8)[i]);
     }
-    fn_801EE434(*(void**)(this_ + 0x2b0));
-    *(void**)(this_ + 0x2b0) = 0;
+    fn_801EE434(((void**)this_)[0xac]);
+    ((void**)this_)[0xac] = 0;
     fn_801F0E34(this_, 0x50049, 0);
     *(s32*)(this_ + 0x24c) = 0;
     *(s32*)(this_ + 0x248) = 4;
@@ -84,7 +85,7 @@ for(i=0;i<4;i++) {
  n=(s32)(lo+n);
  mgr=fn_801C5660(8,0,n,0,0);
  s32 id=Actor_CreateByID(fn_801F856C(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
- if(id>=0 && fn_801F666C(fn_801F856C(),id)) fn_801C26D8();
+ if(id>=0 && ActorPool_GetByHandle(fn_801F856C(),id)) fn_801C26D8();
 }
 }
 #pragma scheduling reset
@@ -149,7 +150,7 @@ extern "C" void fn_801C1A58(u8* this_) {
                     u32 r = fn_801C5660(8,0,n,0,0);
                     s32 id = Actor_CreateByID(fn_801F856C(), 0x534c4b32, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), r, -1, -1);
                     if (id >= 0) {
-                        if (fn_801F666C(fn_801F856C(), id) != 0) {
+                        if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                             fn_801C26D8();
                         }
                     }
@@ -216,7 +217,7 @@ extern "C" void fn_801C1A58(u8* this_) {
                 }
             }
             s32 id=fn_801F7884(fn_801F856C(),0x444d5a4c,*(u32*)(this_+4));
-            if(id>=0 && fn_801F666C(fn_801F856C(),id)) fn_8010F9F0();
+            if(id>=0 && ActorPool_GetByHandle(fn_801F856C(),id)) fn_8010F9F0();
             *(u16*)fn_801C0D70() |= 0x1000;
             *(s32*)(this_+0x24c)=0; *(s32*)(this_+0x248)=8;
             break;

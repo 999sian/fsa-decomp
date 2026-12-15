@@ -13,11 +13,11 @@ extern "C" void fn_801EE434(void* p);
 extern char lbl_804AE888[];
 extern "C" void* fn_801F856C(void);
 extern "C" int fn_801F78F4(void* mgr, unsigned int type, int idx);
-extern "C" void* fn_801F666C(void* mgr, int idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
 extern "C" int fn_802BA9F8(void* obj);
 extern "C" int fn_802BA9F0(void* obj);
 extern "C" int fn_801F78F4(void* pool, unsigned int type, int afterId);
-extern "C" void* fn_801F666C(void* reg, int id);
+extern "C" void* ActorPool_GetByHandle(void* reg, int id);
 extern "C" void* fn_8023E724(int i);
 extern "C" unsigned char fn_8023077C(void);
 extern "C" void fn_80230498(int i, void* p, int a, int b, int c, int d, int e);
@@ -146,7 +146,7 @@ extern "C" int fn_80378680(char* p) {
         if (idx < 0) {
             break;
         }
-        char* obj = (char*)fn_801F666C(fn_801F856C(), idx);
+        char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj != 0 && *(int*)(p + 4) == *(int*)(obj + 4)) {
             float ox0 = *(float*)(obj + 0x60);
             float oy0 = *(float*)(obj + 0x64);
@@ -209,7 +209,7 @@ extern "C" unsigned char fn_80378880(void* param_1) {
         if (idx < 0) {
             break;
         }
-        char* obj = (char*)fn_801F666C(fn_801F856C(), idx);
+        char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj != 0 && *(int*)(p + 4) == *(int*)(obj + 4)) {
             float ox0 = *(float*)(obj + 0x60);
             float oy0 = *(float*)(obj + 0x64);

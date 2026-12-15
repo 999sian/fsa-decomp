@@ -193,9 +193,9 @@ extern "C" void fn_801826E4(f32* dst, f32 a, f32 b);
 extern "C" u8* fn_801826A4(s32 idx);
 extern "C" void fn_8017ECC0(void);
 extern "C" void* fn_801F856C(void);
-extern "C" u8* fn_801F666C(void*, s32);
+extern "C" u8* ActorPool_GetByHandle(void*, s32);
 static inline u8* GrokGetActor(s32 id) {
-    return fn_801F666C(fn_801F856C(), id);
+    return ActorPool_GetByHandle(fn_801F856C(), id);
 }
 struct GrokMarkers;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
@@ -221,7 +221,7 @@ extern "C" u8 lbl_8053AB74;
 extern "C" u8 lbl_8053AB75;
 extern const f32 lbl_8053DDE8;
 extern "C" void* fn_801F856C(void);
-extern "C" u8* fn_801F666C(void*, s32);
+extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801EEC98(void*, s32, s32, s32*, f32*, s32*, s32, s32);

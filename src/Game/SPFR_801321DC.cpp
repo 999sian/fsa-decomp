@@ -152,7 +152,7 @@ extern "C" s32 fn_801321DC(char* p) {
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7A08(void* mgr, u32 type);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern u8* lbl_8053AB10;
 extern const f32 lbl_8053CD18;
 extern const f32 lbl_8053CD1C;
@@ -198,7 +198,7 @@ extern "C" void fn_801321E4(char* p) {
         *(u8*)(g + 0x179) = 1;
         id = fn_801F7A08(fn_801F856C(), 0x42415249);
         if (id >= 0) {
-            obj = (char*)fn_801F666C(fn_801F856C(), id);
+            obj = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (obj != 0) {
                 pos = *(JGeometry::TVec3<f32>*)(obj + 0xc);
             }
@@ -416,7 +416,7 @@ extern "C" void fn_80132454(char* p, s32 state) {
         v.z = lbl_8053CCF0;
         id = fn_801F7A08(fn_801F856C(), 0x42415249);
         if (id >= 0) {
-            obj = (char*)fn_801F666C(fn_801F856C(), id);
+            obj = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (obj != 0) {
                 v = *(JGeometry::TVec3<f32>*)(obj + 0xc);
             }
@@ -684,7 +684,7 @@ extern "C" void fn_80132F60(char* p) {
             pos.set(0.0f, 0.0f, 0.0f);
             id = fn_801F7A08(fn_801F856C(), 0x42415249);
             if (id >= 0) {
-                obj = fn_801F666C(fn_801F856C(), id);
+                obj = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (obj != 0) {
                     pos = *(JGeometry::TVec3f*)((char*)obj + 0xc);
                 }

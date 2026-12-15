@@ -1119,7 +1119,7 @@ inline void addCollisionPosition(JGeometry::TBox2<f32>& box, const u8* actor) {
     box.addPos(x, y);
 }
 
-// fn_801F666C, inlined
+// ActorPool_GetByHandle, inlined
 inline void* findPoolActor(ActorPool* pool, s32 id) {
     void* r = 0;
     PoolActor* a;

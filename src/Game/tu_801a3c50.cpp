@@ -156,7 +156,7 @@ extern "C" void fn_801A3CFC(u8* this_) {
 
 // from src/Game/Saya_ForceState1_801A46FC.cpp
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, u32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 struct SayaRandom {
     u32 seed;
     f32 get_ufloat_1() {
@@ -188,7 +188,7 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
     u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
     if (mgr[1][room+0x31df] == 0 && *(f32*)((u8*)this_+0x14)>32.0f) return 0;
     handle = fn_8023B358(id);
-    other = (u8*)fn_801F666C(fn_801F856C(), handle);
+    other = (u8*)ActorPool_GetByHandle(fn_801F856C(), handle);
     if (!other || *(s32*)(other+0x108)==0) return 0;
     mode = 0;
     if (*(u16*)(other+0x94)) kind = (*(u32*)((u8*)this_+0xb0)>>16)&0xff;
@@ -215,7 +215,7 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
             for (s32 i=0;i<4;i++) {
                 s32 h=fn_8023B358(i);
                 if (h>=0) {
-                    u8* a=(u8*)fn_801F666C(fn_801F856C(),h);
+                    u8* a=(u8*)ActorPool_GetByHandle(fn_801F856C(),h);
                     if (a) *(s32*)(a+0x108)=0;
                 }
             }
@@ -278,7 +278,7 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
             for (s32 i=0;i<4;i++) {
                 s32 h=fn_8023B358(i);
                 if (h>=0) {
-                    u8* a=(u8*)fn_801F666C(fn_801F856C(),h);
+                    u8* a=(u8*)ActorPool_GetByHandle(fn_801F856C(),h);
                     other=a;
                     if (a) *(s32*)(a+0x108)=0;
                 }
@@ -310,13 +310,13 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
 // that check it (e.g. extab_80145f60.s).
 extern "C" s32 fn_801A46FC(void* this_, void* a4, void* a5) {
     void* base = fn_801F856C();
-    void* target = fn_801F666C(base, (u32)this_);
+    void* target = ActorPool_GetByHandle(base, (u32)this_);
     return fn_801A41D8(target, a4, a5);
 }
 
 // from src/Game/Saya_ForceState2_801A4D1C.cpp
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, u32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5);
 extern "C" s32 fn_8023AC74(void*, s32, void*);
 extern "C" s32 fn_8023B22C(s32);
@@ -339,7 +339,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
         u8* target;
         handle = *(s32*)(this_ + 0xA0);
         if (handle >= 0) {
-            target = (u8*)fn_801F666C(fn_801F856C(), handle);
+            target = (u8*)ActorPool_GetByHandle(fn_801F856C(), handle);
             if (target) {
                 JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(target + 0xC));
                 id = fn_8023AC74((void*)id, *(s32*)(this_ + 4), (void*)out);
@@ -377,7 +377,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
     if (id < 0) return 0;
     result = 0;
     other = (u8*)fn_8023B22C(id);
-    other = (u8*)fn_801F666C(fn_801F856C(), (u32)other);
+    other = (u8*)ActorPool_GetByHandle(fn_801F856C(), (u32)other);
     if (!other) return 0;
     if (kind == 6) {
         f32 x = *(f32*)(this_ + 0xC) - *(f32*)(other + 0xC);
@@ -472,7 +472,7 @@ extern "C" s32 fn_801A4754(u8* this_, void* a4, void* a5) {
 // fn_801A46FC). Return value is passed through to callers that check it.
 extern "C" s32 fn_801A4D1C(void* this_, void* a4, void* a5) {
     void* base = fn_801F856C();
-    void* target = fn_801F666C(base, (u32)this_);
+    void* target = ActorPool_GetByHandle(base, (u32)this_);
     return fn_801A4754((u8*)target, a4, a5);
 }
 
@@ -534,7 +534,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
 
 // from src/Game/Saya_ForceState3_801A4F5C.cpp
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, u32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5);
 
 // SAYA cluster, part 8/18 (88B). Vtable-slot wrapper directly invoking
@@ -543,7 +543,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5);
 #pragma dont_inline on
 extern "C" s32 fn_801A4F5C(void* this_, void* a4, void* a5) {
     void* base = fn_801F856C();
-    void* target = fn_801F666C(base, (u32)this_);
+    void* target = ActorPool_GetByHandle(base, (u32)this_);
     return fn_801A4D74((u8*)target, a4, a5);
 }
 #pragma dont_inline reset
@@ -644,8 +644,8 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
   kind=*(u32*)(self+0xb0)&255;
   if(kind!=3) {
    *(s32*)(self+0xa0)=fn_8023B2B0(id);
-   other=(u8*)fn_801F666C(fn_801F856C(),*(u32*)(self+0xa0));
-  } else {s32 h=fn_8023B2B0(id);other=(u8*)fn_801F666C(fn_801F856C(),h);}
+   other=(u8*)ActorPool_GetByHandle(fn_801F856C(),*(u32*)(self+0xa0));
+  } else {s32 h=fn_8023B2B0(id);other=(u8*)ActorPool_GetByHandle(fn_801F856C(),h);}
   if(!other) {*(s32*)(self+0xa0)=-1;return 0;}
   if(*(s32*)(other+0x108)==0) {*(s32*)(self+0xa0)=-1;return 0;}
   *(s32*)(self+0x10c)=id;
@@ -702,7 +702,7 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
    if(kind==5||kind==16||kind==11||kind==18||kind==15) {
     s32 h=Actor_CreateByID(fn_801F856C(),0x4f4b544d,*(s32*)(other+4),other+0xc,1,-1,-1);
     if(h>=0) {
-     u8* spawned=(u8*)fn_801F666C(fn_801F856C(),h);
+     u8* spawned=(u8*)ActorPool_GetByHandle(fn_801F856C(),h);
      if(spawned&&*(s32*)(spawned+0x230)!=4) {
       s32 heading=fn_801F6874(*(s32*)(self+0x98));
       f32 x=0.8f*(*(f32*)(self+0xc)-*(f32*)(spawned+0xc));
@@ -732,7 +732,7 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
   case 4:
    for(s32 i=0;i<4;i++) {
     s32 h=fn_8023B2B0(i);
-    if(h>=0) {other=(u8*)fn_801F666C(fn_801F856C(),h);if(other) *(s32*)(other+0x108)=0;}
+    if(h>=0) {other=(u8*)ActorPool_GetByHandle(fn_801F856C(),h);if(other) *(s32*)(other+0x108)=0;}
    }
    *(s32*)(self+0xa0)=-1;
   case 3:result=255;break;
@@ -765,7 +765,7 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
  }
  s32 handle=*(s32*)(self+0xa0);
  if(handle>=0) {
-  u8* target=(u8*)fn_801F666C(fn_801F856C(),handle);
+  u8* target=(u8*)ActorPool_GetByHandle(fn_801F856C(),handle);
   if(target) {
    if(*(u32*)(target+0x1a0)==0x41525257) {
     result=10;
@@ -810,7 +810,7 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
 
 // from src/Game/Saya_ForceState4_801A6108.cpp
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, u32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 
 
 // SAYA cluster, part 11/18 (88B). Vtable-slot wrapper directly invoking
@@ -818,7 +818,7 @@ extern "C" void* fn_801F666C(void* base, u32 id);
 // value is passed through to callers that check it.
 extern "C" s32 fn_801A6108(void* this_, void* a4, void* a5) {
     void* base = fn_801F856C();
-    void* target = fn_801F666C(base, (u32)this_);
+    void* target = ActorPool_GetByHandle(base, (u32)this_);
     return fn_801A5400(target, a4, a5);
 }
 

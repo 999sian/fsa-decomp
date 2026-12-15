@@ -364,7 +364,7 @@ extern "C" u16 fn_80226850(f32*,s32);
 extern "C" void fn_802A381C(void*,f32*,s32,s32);
 extern "C" void fn_8029D8F0(void*,f32*,s32,s32,s32);
 extern "C" s32 fn_801F2718(void*,u32);
-extern "C" u8* fn_801F666C(void*,s32);
+extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
 extern "C" void fn_801EEC98(void*,s32,u16*,s32*,f32*,s32*,s32,s32);
 extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
@@ -435,7 +435,7 @@ case 9: {
 {s32 room=*(s32*)(self+4); f32 y=lbl_8054211C+*(f32*)(self + 0x10); JGeometry::TVec3f pos; pos.set(lbl_8054211C+*(f32*)(self + 0xc),y,lbl_805420E8);fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x361);}
 break;}
 case 5: *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4)); if(*(s32*)(self + 0x260)<0x40 || *(s32*)(self + 0x260)>0x49){*(u8*)(self + 0x11c)=0;break;} fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x11); break;
-case 7: {s32 idx=fn_801F2718(self,0x544b5241);if(idx>=0){u8* obj=fn_801F666C(fn_801F856C(),idx);if(obj) *(u8*)(obj + 0x11c)=0;}
+case 7: {s32 idx=fn_801F2718(self,0x544b5241);if(idx>=0){u8* obj=ActorPool_GetByHandle(fn_801F856C(),idx);if(obj) *(u8*)(obj + 0x11c)=0;}
 if(fn_80226850((f32*)(self+0xc),*(s32*)(self + 0x4))==0x10) *(u8*)(self + 0x258)=1;
 fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x9e); break;}
 }
@@ -496,7 +496,7 @@ case 6:case 9:fn_8013CC50(*(s32*)(self + 0x4), self+0xc, 0x99, 1, 0, 0, 0, 1, lb
 case 7:fn_8013CC50(*(s32*)(self + 0x4), self+0xc, 0x78, 1, 0, 0, 0, 1, lbl_805420EC);fn_8013CC50(*(s32*)(self + 0x4), self+0xc, 0x79, 1, 0, 0, 0, 1, lbl_805420EC);fn_801F0E34(self, 0x30018, 0);break;
 }
 if(*(s32*)(self + 0x254)==1){s32 idx=fn_801F8544(fn_801F856C(),0x52555059,*(s32*)(self + 0x4),self+0xc,4);if(idx>=0){
-u8* obj=fn_801F666C(fn_801F856C(),idx);
+u8* obj=ActorPool_GetByHandle(fn_801F856C(),idx);
 if(obj){JGeometry::TVec3f vel(lbl_805420E8,lbl_805420E8,lbl_8054212C);*(JGeometry::TVec3f*)(obj+0x3c)=vel;}
 }}
 *(u8*)(self + 0x11c)=0;break;
@@ -579,7 +579,7 @@ extern "C" BOOL fn_8033B7FC(Actor* self, s32 a, f32* b) {
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
-extern "C" u8* fn_801F666C(void* mgr, s32 idx);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_8033B9D8(u8* self) {
     s32 idx = -1;
     s32 best = 0;
@@ -591,7 +591,7 @@ extern "C" void fn_8033B9D8(u8* self) {
         if (idx < 0) {
             break;
         }
-        obj = fn_801F666C(fn_801F856C(), idx);
+        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0) {
             continue;
         }

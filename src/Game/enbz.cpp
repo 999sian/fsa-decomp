@@ -76,7 +76,7 @@ extern u32 lbl_804A2C80[];
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, EnbzVec* pos, u32 arg2, s32 a, s32 b);
-extern "C" void* fn_801F666C(void* mgr, s32 handle);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 
 extern "C" void fn_801A3610(ENBZ* this_) {
     switch (this_->state) {
@@ -120,7 +120,7 @@ extern "C" void fn_801A3610(ENBZ* this_) {
             int i;
             int dead;
             for (i = 0, dead = 0; i < this_->count; i++) {
-                if (fn_801F666C(fn_801F856C(), this_->handles[i]) == 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), this_->handles[i]) == 0) {
                     this_->handles[i] = -1;
                     if (this_->respawn == 0) {
                         this_->state = 0;

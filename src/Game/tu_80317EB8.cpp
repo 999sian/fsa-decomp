@@ -31,7 +31,7 @@ StateMethodConstant80317 stateMethod80317_7 = {{0, -1, (void*)fn_80317F18}};
 StateMethodConstant80317 stateMethod80317_8 = {{0, -1, (void*)fn_803193B4}};
 StateMethod80317 lbl_804AAED4[9] = {lbl_804AAE68.method, stateMethod80317_1.method, stateMethod80317_2.method, stateMethod80317_3.method, stateMethod80317_4.method, stateMethod80317_5.method, stateMethod80317_6.method, stateMethod80317_7.method, stateMethod80317_8.method};
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, char*, u32, s32, s32);
 extern "C" char lbl_804AAFB8[];
 extern "C" void (Actor::*lbl_804AAED4[])();
@@ -93,7 +93,7 @@ static inline u8 activate803193B4(u8* self, s32 actor) {
 }
 static inline void setSnpcState(s32 idx, s32 state) {
     if (idx >= 0) {
-        u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
+        u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (p != 0 && *(u32*)(p + 0x1a0) == 'SNPC') {
             if (*(u32*)(p + 0x238) == 6 || *(u32*)(p + 0x238) == 7 || *(u32*)(p + 0x238) == 0 || *(u32*)(p + 0x238) == 8) {
                 *(s32*)(p + 0x264) = state;
@@ -151,7 +151,7 @@ extern "C" void fn_80317F18(Actor* this_)
                     if (fn_802D800C(fn_802D6A9C(), 0x1e) == 0) {
                         idx = *(s32*)(self + 0x258);
                         if (idx >= 0) {
-                            u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
+                            u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
                             if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
                                 u32 k = *(u32*)(p + 0x238);
                                 if (k == 6) goto activate1;
@@ -174,7 +174,7 @@ extern "C" void fn_80317F18(Actor* this_)
                 if (fn_802D800C(fn_802D6A9C(), 0x1f) == 0) {
                     idx = *(s32*)(self + 0x258);
                     if (idx >= 0) {
-                        u8* p = (u8*)fn_801F666C(fn_801F856C(), idx);
+                        u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
                         if (p != 0 && *(u32*)(p + 0x1a0) == 0x534e5043) {
                             u32 k = *(u32*)(p + 0x238);
                             if (k == 6) goto activate2;
@@ -644,7 +644,7 @@ extern "C" void fn_803193B4(Actor* this_)
         if (idx < 0) {
             goto tail;
         }
-        obj = (u8*)fn_801F666C(fn_801F856C(), idx);
+        obj = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0) {
             goto tail;
         }
@@ -671,7 +671,7 @@ extern "C" void fn_803193B4(Actor* this_)
         if (idx < 0) {
             goto tail;
         }
-        obj = (u8*)fn_801F666C(fn_801F856C(), idx);
+        obj = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0) {
             goto tail;
         }
@@ -798,7 +798,7 @@ extern "C" void fn_80319A58(char* param_1) {
                         *(s32*)(param_1 + 0x258) = Actor_CreateByID(fn_801F856C(), 0x534e5043, owner, actor + 0xc, (flags & 0xfff) | 0x90000, -1, -1);
                         id = *(s32*)(param_1 + 0x258);
                         if (id < 0) return;
-                        char* obj = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                         *(s32*)(obj + 0x258) = *(s32*)(param_1 + 0x198);
                         actor[0x11c] = 0;
                         return;
@@ -884,7 +884,7 @@ extern "C" void fn_80319B4C(Actor* this_)
         *(s32*)(self + 0x258) = Actor_CreateByID(fn_801F856C(), 0x534e5043, *(s32*)(self + 4), (char*)&vec, 0x80000, -1, -1);
         idx = *(s32*)(self + 0x258);
         if (idx >= 0) {
-            p = (u8*)fn_801F666C(fn_801F856C(), idx);
+            p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
             *(s32*)(p + 0x258) = *(s32*)(self + 0x198);
         }
         *(s32*)(self + 0x238) = 6;

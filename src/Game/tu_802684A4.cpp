@@ -23,7 +23,7 @@ extern "C" s32 fn_8024FF84();
 extern "C" u16 fn_8022461C(JGeometry::TVec3<f32>*, s32);
 extern "C" void* fn_801F856C();
 extern "C" void* Actor_CreateByID(void*, u32, s32, JGeometry::TVec3<f32>*, s32, s32, s32);
-extern "C" void* fn_801F666C(void*, void*);
+extern "C" void* ActorPool_GetByHandle(void*, void*);
 extern JGeometry::TVec3<f32> lbl_8046B998[];
 extern void* lbl_804A71A8[];
 extern const JGeometry::TVec3<f32> lbl_8046BAE8[];
@@ -604,7 +604,7 @@ warpScan:
             s32 r = fn_801F78F4(fn_801F856C(), 0x57415250, idx);
             idx = r;
             if (r < 0) break;
-            u8* e = (u8*)fn_801F666C(fn_801F856C(), (void*)r);
+            u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), (void*)r);
             if (e == NULL) continue;
             u8* pl = owner_69574(self);
             if (*(s32*)(pl + 0x3b4) != *(s32*)(e + 4)) continue;
@@ -1562,7 +1562,7 @@ extern "C" void fn_8026EC88(u8* p, s32 param) {
         id = (void*)*(s32*)(a + 0x3dc);
         id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, (((s32)id & 3) << 2) | (((param + 1) & 7) << 4), -1, -1);
         if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-            if (fn_801F666C(fn_801F856C(), id) != 0) {
+            if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
         }
@@ -1600,7 +1600,7 @@ extern "C" void fn_8026EE60(u8* p) {
         id = (void*)*(s32*)(a + 0x3dc);
         id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
         if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-            if (fn_801F666C(fn_801F856C(), id) != 0) {
+            if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                 *(void**)(*(u8**)(p + 4) + 0xd94) = id;
             }
         }
@@ -1639,7 +1639,7 @@ extern "C" void fn_8026F000(u8* p) {
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
             if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), id) != 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
             }
@@ -1682,7 +1682,7 @@ extern "C" void fn_8026F1C4(u8* p) {
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
             if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), id) != 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
             }
@@ -1725,7 +1725,7 @@ extern "C" void fn_8026F388(u8* p) {
             id = (void*)*(s32*)(a + 0x3dc);
             id = Actor_CreateByID(fn_801F856C(), 0x424c434b, *(s32*)(a + 0x3b4), &pos, ((s32)id & 3) << 2, -1, -1);
             if (fn_8022461C(&pos, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), id) != 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = id;
                 }
             }
@@ -1772,7 +1772,7 @@ extern "C" void fn_8026F54C(u8* p) {
             void* mgr = fn_801F856C();
             act = Actor_CreateByID(mgr, 0x424c434b, *(s32*)(a + 0x3b4), &cp, (idx & 3) << 2, -1, -1);
             if (fn_8022461C(&cp, *(s32*)(*(u8**)(p + 4) + 0x3b4)) != 0x50) {
-                if (fn_801F666C(fn_801F856C(), act)) {
+                if (ActorPool_GetByHandle(fn_801F856C(), act)) {
                     *(void**)(*(u8**)(p + 4) + 0xd94) = act;
                 }
             }

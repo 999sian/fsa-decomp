@@ -33,7 +33,7 @@ extern "C" void fn_802110A8(char* p);
 extern const f32 lbl_8053FB20;
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F76F0(void* mgr, u32 id, void* owner, void* pos, s32 arg);
-extern "C" char* fn_801F666C(void* mgr, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void* cr, s32 id, s32 on, s32 v);
 extern "C" void fn_801F3604(char* p);
@@ -87,7 +87,7 @@ static inline void Rusa_Finish(char* p) {
     case 1: {
         s32 id = *(s32*)(p + 0x388);
         if (id >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
             if (a != 0) {
                 fn_80212ECC(a);
             }
@@ -108,7 +108,7 @@ static inline void Rusa_Finish(char* p) {
     }
     s32 id = *(s32*)(p + 0x388);
     if (id >= 0) {
-        char* a = fn_801F666C(fn_801F856C(), id);
+        char* a = ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != 0) {
             *(u32*)(a + 0x230) |= 0x4000;
         }
@@ -197,7 +197,7 @@ static inline void Rusa_Exit(char* p) {
     case 1:
         v = *(s32*)(p + 0x388);
         if (v >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), v);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), v);
             if (a != 0) {
                 fn_80212ECC(a);
             }
@@ -261,7 +261,7 @@ extern "C" void fn_80210D90(char* p) {
     case 1: {
         s32 id = *(s32*)(p + 0x388);
         if (id >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
             if (a != 0) {
                 fn_80212ECC(a);
             }
@@ -282,7 +282,7 @@ extern "C" void fn_80210D90(char* p) {
     }
     s32 id = *(s32*)(p + 0x388);
     if (id >= 0) {
-        char* a = fn_801F666C(fn_801F856C(), id);
+        char* a = ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != 0) {
             *(u32*)(a + 0x230) |= 0x4000;
         }
@@ -364,7 +364,7 @@ extern "C" void fn_802110A8(char* p) {
         }
     }
     if (*(s32*)(p + 0x38c) >= 0 && ((JGeometry::TVec3f*)(p + 0x3c))->isZero() == false) {
-        char* a = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x38c));
+        char* a = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x38c));
         if (a != 0) {
             *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + *(JGeometry::TVec3f*)(p + 0x3c);
         }
@@ -416,7 +416,7 @@ extern "C" void fn_8021148C(char* p) {
             }
             s32 id = *(s32*)(p + 0x388);
             if (id >= 0) {
-                char* a = fn_801F666C(fn_801F856C(), id);
+                char* a = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (a != 0) {
                     fn_80212F14(a);
                 }
@@ -573,7 +573,7 @@ extern "C" void fn_802121C8(char* p) {
         *(s32*)(p + 0x38c) = fn_801F76F0(fn_801F856C(), 'WARP', *(void**)(p + 0x4), p + 0xc, -1);
         s32 id = *(s32*)(p + 0x38c);
         if (id >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
             if (a == 0) {
                 *(s32*)(p + 0x38c) = -1;
             } else {
@@ -687,13 +687,13 @@ extern "C" void fn_80212288(char* p) {
     *(f32*)(p + 0x258) = 0.0f;
     if (*(u32*)(p + 0x230) & 0x2000) {
         *(s32*)(p + 0x388) = Actor_CreateByID(fn_801F856C(), 'ARIJ', *(s32*)(p + 0x4), p + 0xc, *(s32*)(p + 0x198), -1, -1);
-        char* a = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x388));
+        char* a = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x388));
         if (a != 0) {
             switch (*(s32*)(p + 0x2ac)) {
             case 0: {
                 s32 id = *(s32*)(p + 0x388);
                 if (id >= 0) {
-                    char* b = fn_801F666C(fn_801F856C(), id);
+                    char* b = ActorPool_GetByHandle(fn_801F856C(), id);
                     if (b != 0) {
                         fn_80212ECC(b);
                     }

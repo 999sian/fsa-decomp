@@ -128,7 +128,7 @@ struct DdgoHostActor {
 
 extern "C" void fn_80221184(void* this_);
 extern "C" void* fn_801F856C();
-extern "C" DdgoChildActor* fn_801F666C(void* base, s32 id);
+extern "C" DdgoChildActor* ActorPool_GetByHandle(void* base, s32 id);
 
 extern "C" void fn_80222CC4(void* this_) {
     fn_80221184(this_);
@@ -136,7 +136,7 @@ extern "C" void fn_80222CC4(void* this_) {
     s32 id = p->mChildDdgoId;
     if (id >= 0) {
         void* base = fn_801F856C();
-        DdgoChildActor* found = fn_801F666C(base, id);
+        DdgoChildActor* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             found->mSortPriority = 0;
         }
@@ -226,7 +226,7 @@ void fn_80222D5C(void* this_) {
             p->mChildDdgoId = Actor_CreateByID(fn_801F856C(), 'DDGO', p->mRoomId, &pos, 1, -1, -1);
             s32 id = p->mChildDdgoId;
             if (id >= 0) {
-                DdgoChildActor* found = fn_801F666C(fn_801F856C(), id);
+                DdgoChildActor* found = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (found != 0) {
                     found->mFacingDir = p->mFacingDir;
                 }
@@ -239,7 +239,7 @@ void fn_80222D5C(void* this_) {
         if (p->mStateTimer >= 0xb4) {
             s32 id = p->mChildDdgoId;
             if (id >= 0) {
-                DdgoChildActor* found = fn_801F666C(fn_801F856C(), id);
+                DdgoChildActor* found = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (found != 0) {
                     found->mSortPriority = 0;
                 }
@@ -287,7 +287,7 @@ extern "C" void* fn_80223060(void* this_, s16 freeFlag) {
         s32 id = p->mChildDdgoId;
         if (id >= 0) {
             void* base = fn_801F856C();
-            DdgoChildActor* found = fn_801F666C(base, id);
+            DdgoChildActor* found = ActorPool_GetByHandle(base, id);
             if (found != 0) {
                 found->mSortPriority = 0;
             }

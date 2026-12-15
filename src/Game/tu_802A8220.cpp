@@ -45,7 +45,7 @@ extern "C" void fn_80458880(void*,s32,s32);
 extern "C" s32 fn_80138A30(void*);
 extern "C" void* fn_801F856C();
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
-extern "C" Actor* fn_801F666C(void*,s32);
+extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" s32 fn_801F8544(void*,u32,u32,void*,u32);
 extern "C" void fn_802D8050(void*,u32,u8,u8);
 extern "C" const f32 sincosTable___5JMath[];
@@ -128,7 +128,7 @@ pos.y=y;pos.z=z;pos.x=x;}
 if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
                 s32 handle=Actor_CreateByID(fn_801F856C(),id,a->field_04,&pos,param,-1,-1);
                 if(handle>=0) {
-                    Actor* spawned=fn_801F666C(fn_801F856C(),handle);
+                    Actor* spawned=ActorPool_GetByHandle(fn_801F856C(),handle);
                     if(spawned){Vec velocity;velocity.x=lbl_80540854;velocity.y=lbl_80540854;velocity.z=lbl_8054086C;
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }
@@ -215,7 +215,7 @@ if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=lbl_80540
             if(a->m244==1){
                 s32 handle=Actor_CreateByID(fn_801F856C(),0x48424d42,a->field_04,&pos,3,-1,-1);
                 if(handle>=0){
-                    Actor* spawned=fn_801F666C(fn_801F856C(),handle);
+                    Actor* spawned=ActorPool_GetByHandle(fn_801F856C(),handle);
                     if(spawned){Vec velocity;velocity.x=lbl_80540854;velocity.y=lbl_80540854;velocity.z=lbl_80540858;
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }

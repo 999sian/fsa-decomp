@@ -53,7 +53,7 @@ extern "C" void fn_801F0E34(void* this_, s32 id, s32 arg);
 extern const f32 lbl_80542968;
 extern const f32 lbl_8054296C;
 extern "C" void* fn_801F856C(void);
-extern "C" char* fn_801F666C(void* a, u32 b);
+extern "C" char* ActorPool_GetByHandle(void* a, u32 b);
 extern const u32 lbl_80472730[];
 extern const f32 lbl_80542910;
 extern const f32 lbl_80542914;
@@ -77,7 +77,7 @@ extern "C" void fn_8035C940(char* p) {
         *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + lbl_80542910;
         if (*(f32*)(p + 0x14) >= lbl_80542914) {
             if ((*(u32*)(p + 0x90) & 7) == 0) {
-                char* b = fn_801F666C(fn_801F856C(), *(u32*)(p + 0x23c));
+                char* b = ActorPool_GetByHandle(fn_801F856C(), *(u32*)(p + 0x23c));
                 if (b != 0) {
                     *(s32*)(b + 0x230) = 5;
                     if (*(s32*)(b + 0x230) == 5) {

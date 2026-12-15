@@ -10,7 +10,7 @@
 extern "C" void fn_8030C210(void*, void*);
 extern "C" Vec* fn_8023E724(s32);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 
@@ -200,7 +200,7 @@ extern "C" void fn_801A0BE4(void* this_) {
             *(s32*)(p+0x230) = 0x13;
             break;
         }
-        char* found = (char*)fn_801F666C(fn_801F856C(),id);
+        char* found = (char*)ActorPool_GetByHandle(fn_801F856C(),id);
         if (!found) {
             *(s32*)(p+0x23c) = 50;
             *(f32*)(p+0x3c) = lbl_8053E4F0;
@@ -266,7 +266,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" void fn_801EEC98(void*, s32, s16*, s32, s32, s32, s32, s32);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" Vec* fn_8023E724(s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_8030C210(void*, void*);
@@ -399,7 +399,7 @@ L_A8C:
     *(s32*)(p + 0x23c) = 0x1e;
     r29 = *(s32*)(p + 0x320);
     if (r29 < 0) goto L_E30;
-    o = (char*)fn_801F666C(fn_801F856C(), r29);
+    o = (char*)ActorPool_GetByHandle(fn_801F856C(), r29);
     if (o == 0) goto L_E30;
     *(s32*)(o + 0x254) += 1;
     if (*(s32*)(o + 0x254) > 0x3e7) *(s32*)(o + 0x254) = 0x3e7;
@@ -410,7 +410,7 @@ L_A8C:
 L_D14:
     r29 = *(s32*)(p + 0x320);
     if (r29 < 0) goto L_E30;
-    o = (char*)fn_801F666C(fn_801F856C(), r29);
+    o = (char*)ActorPool_GetByHandle(fn_801F856C(), r29);
     if (o == 0) goto L_E30;
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x264) = 4;
@@ -449,7 +449,7 @@ L_E38:
     }
     if (lbl_8053ABC4 != 1) goto L_F58;
     if (r29 < 0) goto L_F58;
-    o = (char*)fn_801F666C(fn_801F856C(), r29);
+    o = (char*)ActorPool_GetByHandle(fn_801F856C(), r29);
     if (o == 0) goto L_F58;
     *(s32*)(o + 0x258) = 1;
     *(s32*)(p + 0x230) = 0xe;
@@ -477,7 +477,7 @@ L_F94:
     if (*(s32*)(p + 0x108) == 0) goto L_FE8;
     r29 = *(s32*)(p + 0x320);
     if (r29 < 0) goto L_FE8;
-    o = (char*)fn_801F666C(fn_801F856C(), r29);
+    o = (char*)ActorPool_GetByHandle(fn_801F856C(), r29);
     if (o == 0) goto L_FE8;
     *(s32*)(o + 0x268) = *(s32*)(p + 0x264);
     char* score = o + *(s32*)(p + 0x264) * 4;
@@ -681,7 +681,7 @@ static inline u8 tennShowMessage(s32 player, s32 msg, JGeometry::TVec3<f32> pos,
 static inline void tennServeBall(Tenn* p) {
     s32 id = TENN(0x320);
     if (id >= 0) {
-        Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+        Tenn* o = (Tenn*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (o != 0) {
             tennLaunchBall(p, o);
         }
@@ -870,7 +870,7 @@ extern "C" void fn_801A17B8(void* this_) {
         TENN(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN(0x4), &pos2, 1, -1, -1);
         s32 id = TENN(0x320);
         if (id < 0) break;
-        Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+        Tenn* o = (Tenn*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (o == 0) break;
         o->field_0x320 = TENN(0x198);
         o->field_0x264 = TENN(0x268);
@@ -904,7 +904,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 fn_80458508(lbl_8053AF80, 0);
                 s32 id = TENN(0x320);
                 if (id >= 0) {
-                    char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (o != 0) {
                         *(s32*)(o + 0x108) = 0;
                     }
@@ -936,7 +936,7 @@ extern "C" void fn_801A17B8(void* this_) {
             f32 len;
             s32 id = TENN(0x320);
             if (id < 0) break;
-            Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+            Tenn* o = (Tenn*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (o == 0) break;
             dx = o->field_0xc - o->field_0xc;
             dy = o->field_0xc - o->field_0x10;
@@ -959,7 +959,7 @@ extern "C" void fn_801A17B8(void* this_) {
             if (TENN(0x254) >= 999 || TENN(0x26c) >= 999) {
                 s32 id = TENN(0x320);
                 if (id >= 0) {
-                    char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (o != 0) {
                         *(s32*)(o + 0x108) = 0;
                         TENN(0x2c4) = 0;
@@ -1068,7 +1068,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 TENN(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN(0x4), &pos2, 2, -1, -1);
                 id = TENN(0x320);
                 if (id >= 0) {
-                    Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+                    Tenn* o = (Tenn*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (o != 0) {
                         tennBounce(p);
                         o->field_0x264 = 4;
@@ -1080,7 +1080,7 @@ extern "C" void fn_801A17B8(void* this_) {
                         TENN(0x320) = Actor_CreateByID(fn_801F856C(), 'TENN', TENN(0x4), &pos2, 2, -1, -1);
                         id = TENN(0x320);
                         if (id >= 0) {
-                            Tenn* o = (Tenn*)fn_801F666C(fn_801F856C(), id);
+                            Tenn* o = (Tenn*)ActorPool_GetByHandle(fn_801F856C(), id);
                             if (o != 0) {
                                 tennBounce(p);
                                 o->field_0x264 = n;
@@ -1128,7 +1128,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 i -= lbl_804A2BD0[id];
                 rupy = fn_801F8544(fn_801F856C(), 'RUPY', TENN(0x4), &TENN(0xc), id | 0x220000);
                 if (rupy >= 0) {
-                    char* o = (char*)fn_801F666C(fn_801F856C(), rupy);
+                    char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), rupy);
                     if (o != 0) {
                         JGeometry::TVec3<f32> vel;
                         vel.x = lbl_8053E4F8 - lbl_8053E51C * tennRandom();

@@ -358,7 +358,7 @@ extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void* a, u16 b);
 extern "C" void* fn_801F856C(void);
-extern "C" s32 fn_801F666C(void* a, s32 b);
+extern "C" s32 ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_801E90C4(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 0: {
@@ -386,7 +386,7 @@ extern "C" void fn_801E90C4(char* p) {
             s32 idx = *(s32*)(p + 0x3b8);
             if (idx >= 0) {
                 void* a = fn_801F856C();
-                if ((u32)fn_801F666C(a, idx) != 0) {
+                if ((u32)ActorPool_GetByHandle(a, idx) != 0) {
                     fn_801E6EAC();
                 }
             }

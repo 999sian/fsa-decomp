@@ -62,7 +62,7 @@ extern "C" void* fn_80207548(void* this_, s16 freeFlag) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* fn_8023E724(s32 i);
@@ -77,7 +77,7 @@ static inline bool isPlayerInActorArea(const Actor* actor, s32 player) {
 }
 
 static inline Actor* getActor(s32 id) {
-    return (Actor*)fn_801F666C(fn_801F856C(), id);
+    return (Actor*)ActorPool_GetByHandle(fn_801F856C(), id);
 }
 
 static inline s32 findActorAt(s32 area, JGeometry::TVec3f* pos) {
@@ -96,23 +96,28 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
     if (this_->m2A8 != 0 && (this_->m2A9 & (1 << idx))) {
         JGeometry::TVec3f vel;
         JGeometry::TVec3f v(this_->field_0C);
-        Actor* obj = (Actor*)fn_801F666C(fn_801F856C(), this_->entries[idx].m00);
+        s32 id;
+        s32 area;
+        s32 kind;
+        Actor* obj = (Actor*)ActorPool_GetByHandle(fn_801F856C(), this_->entries[idx].m00);
         if (obj != 0) {
             v.x = obj->field_0C.x;
             v.y = obj->field_0C.y;
             v.z = obj->field_0C.z;
         }
-        s32 id = findActorAt(this_->field_04, &v);
-        s32 kind = this_->entries[idx].m08;
-        if (kind >= 0 && kind < 4 && isPlayerInActorArea(this_, kind)
-            && (u8)this_->v17(this_->field_04, (f32*)&v)) {
-            Actor* a = getActor(id);
-            if (a != 0) {
-                JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
-                dir.normalize();
-                dir.scale(2.0f);
-                vel.set(dir.x, dir.y, a->field_3C.z);
-                *(JGeometry::TVec3f*)&a->field_3C = vel;
+        id = fn_801CB434(this_->field_04, (f32*)&v, 1);
+        kind = this_->entries[idx].m08;
+        if (kind >= 0 && kind < 4) {
+            area = this_->field_04;
+            if (area == fn_8023DE58(kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
+                Actor* a = (Actor*)ActorPool_GetByHandle(fn_801F856C(), id);
+                if (a != 0) {
+                    JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
+                    dir.normalize();
+                    dir.scale(2.0f);
+                    vel.set(dir.x, dir.y, a->field_3C.z);
+                    *(JGeometry::TVec3f*)&a->field_3C = vel;
+                }
             }
         }
     }

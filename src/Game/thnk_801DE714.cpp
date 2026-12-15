@@ -43,7 +43,7 @@ extern "C" const f32 lbl_8053F488;
 extern "C" const f32 lbl_8053F4AC;
 extern "C" s32 fn_801F750C(void* mgr, void* a, s32 b);
 extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" u8 fn_801CD2F8(s32 owner);
 extern "C" void* fn_8023E724(s32 idx);
@@ -98,7 +98,7 @@ extern void* lbl_804A51E4[];
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern u8 lbl_8050EC80[];
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
@@ -203,18 +203,18 @@ static inline void* thnkFindTarget(void* this_) {
     void* found = 0;
     s32 idx = *(s32*)(p + 0x2ac);
     if (idx >= 0) {
-        found = fn_801F666C(fn_801F856C(), idx);
+        found = ActorPool_GetByHandle(fn_801F856C(), idx);
     }
     if (found == 0) {
         idx = *(s32*)(p + 0x2b0);
         if (idx >= 0) {
-            found = fn_801F666C(fn_801F856C(), idx);
+            found = ActorPool_GetByHandle(fn_801F856C(), idx);
         }
     }
     if (found == 0) {
         idx = *(s32*)(p + 0x2b4);
         if (idx >= 0) {
-            found = fn_801F666C(fn_801F856C(), idx);
+            found = ActorPool_GetByHandle(fn_801F856C(), idx);
         }
     }
     return found;
@@ -332,9 +332,9 @@ extern "C" void fn_801DEA70(void* this_) {
     if (*(u16*)(p+0x2cc)==0) fn_801E0CF4(p);
     const s32 pause=fn_801CCF7C();
     s32 idx=*(s32*)(p+0x2ac); found=0;
-    if(idx>=0)found=fn_801F666C(fn_801F856C(),idx);
-    if(!found){idx=*(s32*)(p+0x2b0);if(idx>=0)found=fn_801F666C(fn_801F856C(),idx);}
-    if(!found){idx=*(s32*)(p+0x2b4);if(idx>=0)found=fn_801F666C(fn_801F856C(),idx);}
+    if(idx>=0)found=ActorPool_GetByHandle(fn_801F856C(),idx);
+    if(!found){idx=*(s32*)(p+0x2b0);if(idx>=0)found=ActorPool_GetByHandle(fn_801F856C(),idx);}
+    if(!found){idx=*(s32*)(p+0x2b4);if(idx>=0)found=ActorPool_GetByHandle(fn_801F856C(),idx);}
     state=*(s32*)(p+0x248);
     switch(state) {
     case 0:
@@ -343,9 +343,9 @@ extern "C" void fn_801DEA70(void* this_) {
         if(*(s32*)(p+0x2a8)>=0){*(u32*)(p+0x230)|=0x120000;fn_801E1594(this_,1);break;}
         if(*(u32*)(p+0x230)&0x40000)break;
         idx=*(s32*)(p+0x2ac);
-        if(idx<0 || !fn_801F666C(fn_801F856C(),idx)) {
+        if(idx<0 || !ActorPool_GetByHandle(fn_801F856C(),idx)) {
             idx=*(s32*)(p+0x2b0);
-            if(idx<0 || !fn_801F666C(fn_801F856C(),idx))break;
+            if(idx<0 || !ActorPool_GetByHandle(fn_801F856C(),idx))break;
         }
         if(!fn_801E3250(*(s32*)(p+4),0))fn_801E1594(this_,1);
         break;
@@ -384,8 +384,8 @@ extern "C" void fn_801DEA70(void* this_) {
         if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
         else {
             s32 i=*(s32*)(p+0x2ac);
-            if(i>=0 && fn_801F666C(fn_801F856C(),i))height=lbl_8053F4A0;
-            else {i=*(s32*)(p+0x2b0);if(i>=0 && fn_801F666C(fn_801F856C(),i))height=lbl_8053F4A0;}
+            if(i>=0 && ActorPool_GetByHandle(fn_801F856C(),i))height=lbl_8053F4A0;
+            else {i=*(s32*)(p+0x2b0);if(i>=0 && ActorPool_GetByHandle(fn_801F856C(),i))height=lbl_8053F4A0;}
         }
         if(*(f32*)(p+0x14)<=height){*(f32*)(p+0x14)=height;fn_801E1594(this_,3);}
         break;
@@ -624,8 +624,8 @@ extern "C" void fn_801DEA70(void* this_) {
         if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
         else {
             s32 i=*(s32*)(p+0x2ac);
-            if(i>=0 && fn_801F666C(fn_801F856C(),i))height=lbl_8053F4A0;
-            else {i=*(s32*)(p+0x2b0);if(i>=0 && fn_801F666C(fn_801F856C(),i))height=lbl_8053F4A0;}
+            if(i>=0 && ActorPool_GetByHandle(fn_801F856C(),i))height=lbl_8053F4A0;
+            else {i=*(s32*)(p+0x2b0);if(i>=0 && ActorPool_GetByHandle(fn_801F856C(),i))height=lbl_8053F4A0;}
         }
         if(*(f32*)(p+0x14)<=height) {
             *(f32*)(p+0x14)=height;
@@ -997,14 +997,14 @@ extern "C" void fn_801E002C(void* this_, void* obj) {
                 }
                 found = 0;
 idx=*(s32*)(p+0x2ac);
-if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 if(!found) {
  idx=*(s32*)(p+0x2b0);
- if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+ if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 }
 if(!found) {
  idx=*(s32*)(p+0x2b4);
- if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+ if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 }
                 if(found) {
                     *(u32*)(p+0x230)|=0x2000;
@@ -1201,14 +1201,14 @@ if(!found) {
         flag=0;
         found = (void*)flag;
 idx=*(s32*)(p+0x2ac);
-if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 if(!found) {
  idx=*(s32*)(p+0x2b0);
- if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+ if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 }
 if(!found) {
  idx=*(s32*)(p+0x2b4);
- if(idx>=0) found=fn_801F666C(fn_801F856C(),idx);
+ if(idx>=0) found=ActorPool_GetByHandle(fn_801F856C(),idx);
 }
         if(*(s32*)(p+0x248)==3 && found && *(s32*)(p+0x2ac)==-1 &&
            __fabsf(*(f32*)((char*)found+0xc)-*(f32*)(p+0xc))<lbl_8053F4B8 &&
@@ -1217,10 +1217,10 @@ if(!found) {
             if(*(u32*)(p+0x230)&0x20000)height=lbl_8053F4A0;
             else {
                 idx=*(s32*)(p+0x2ac);
-                if(idx>=0 && fn_801F666C(fn_801F856C(),idx))height=lbl_8053F4A0;
+                if(idx>=0 && ActorPool_GetByHandle(fn_801F856C(),idx))height=lbl_8053F4A0;
                 else {
                     idx=*(s32*)(p+0x2b0);
-                    if(idx>=0 && fn_801F666C(fn_801F856C(),idx))height=lbl_8053F4A0;
+                    if(idx>=0 && ActorPool_GetByHandle(fn_801F856C(),idx))height=lbl_8053F4A0;
                 }
             }
             if(__fabsf(height-*(f32*)(p+0x14))<lbl_8053F488)flag=1;
@@ -1552,15 +1552,15 @@ extern "C" void fn_801E0CF4(char* this_) {
                 idx = *(s32*)(p + 0x2ac);
                 obj = 0;
                 if (idx >= 0) {
-                    obj = (char*)fn_801F666C(fn_801F856C(), idx);
+                    obj = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                 }
                 if (obj == 0) {
                     idx=*(s32*)(p+0x2b0);
-                    if(idx>=0) obj=(char*)fn_801F666C(fn_801F856C(),idx);
+                    if(idx>=0) obj=(char*)ActorPool_GetByHandle(fn_801F856C(),idx);
                 }
                 if (obj == 0) {
                     idx=*(s32*)(p+0x2b4);
-                    if(idx>=0) obj=(char*)fn_801F666C(fn_801F856C(),idx);
+                    if(idx>=0) obj=(char*)ActorPool_GetByHandle(fn_801F856C(),idx);
                 }
                 if (obj != 0) {
                     thnkStoreTurn(p,*(f32*)(obj+0xc),b3);
@@ -1604,17 +1604,17 @@ extern "C" void fn_801E1300(void* this_) {
 
     idx = *(s32*)(p + 0x2ac);
     if (idx >= 0) {
-        obj = fn_801F666C(fn_801F856C(), idx);
+        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0 || fn_801CC910(obj) == 0) {
             flag = 1;
         }
     } else if ((idx = *(s32*)(p + 0x2b0)) >= 0) {
-        obj = fn_801F666C(fn_801F856C(), idx);
+        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0 || fn_801CC960(obj) == 0) {
             flag = 1;
         }
     } else if ((idx = *(s32*)(p + 0x2b4)) >= 0) {
-        obj = fn_801F666C(fn_801F856C(), idx);
+        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (obj == 0 || fn_801CC9B0(obj) == 0) {
             flag = 1;
         }
@@ -1674,18 +1674,18 @@ extern "C" void fn_801E1594(void* this_, s32 state) {
                 obj = 0;
                 idx = *(s32*)(p + 0x2ac);
                 if (idx >= 0) {
-                    obj = fn_801F666C(fn_801F856C(), idx);
+                    obj = ActorPool_GetByHandle(fn_801F856C(), idx);
                 }
                 if (obj == 0) {
                     idx = *(s32*)(p + 0x2b0);
                     if (idx >= 0) {
-                        obj = fn_801F666C(fn_801F856C(), idx);
+                        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
                     }
                 }
                 if (obj == 0) {
                     idx = *(s32*)(p + 0x2b4);
                     if (idx >= 0) {
-                        obj = fn_801F666C(fn_801F856C(), idx);
+                        obj = ActorPool_GetByHandle(fn_801F856C(), idx);
                     }
                 }
                 x = *(f32*)((char*)obj + 0xc);
@@ -1820,19 +1820,19 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_8032D564(void* obj, u32 arg);
 extern "C" void fn_8021FDB8(void* this_);
+#pragma opt_propagation off
 extern "C" void fn_801E1AB4(void* this_, u8 flag) {
-#define self ((ThnkWork*)this_)
+    u8 create = 0;
     f32 pos[3];
     u32 param;
-    u8 create = 0;
     if (flag) {
-        pos[0] = self->mPosX;
-        pos[1] = self->mPosY;
-        pos[2] = self->mPosZ;
+        pos[0] = ((ThnkWork*)this_)->mPosX;
+        pos[1] = ((ThnkWork*)this_)->mPosY;
+        pos[2] = ((ThnkWork*)this_)->mPosZ;
         param = 2;
         create = 1;
     } else {
-        ThnkWork* target = (ThnkWork*)thnkFindTarget(self);
+        ThnkWork* target = (ThnkWork*)thnkFindTarget(this_);
         pos[0] = target->mPosX;
         pos[1] = target->mPosY;
         pos[2] = target->mPosZ;
@@ -1846,30 +1846,29 @@ extern "C" void fn_801E1AB4(void* this_, u8 flag) {
         }
     }
     if (create) {
-        self->mFlags &= ~0x8000;
-        self->mRupeeId = Actor_CreateByID(fn_801F856C(), 0x52555059, self->mRoom, pos, (u16)param | 0x10000, -1, -1);
-        if (self->mRupeeId >= 0) {
-            if (!flag && self->mTargetIds[1] >= 0) {
-                self->mFlags |= 0x8000;
+        ((ThnkWork*)this_)->mFlags &= ~0x8000;
+        ((ThnkWork*)this_)->mRupeeId = Actor_CreateByID(fn_801F856C(), 0x52555059, ((ThnkWork*)this_)->mRoom, pos, (u16)param | 0x10000, -1, -1);
+        if (((ThnkWork*)this_)->mRupeeId >= 0) {
+            if (!flag && ((ThnkWork*)this_)->mTargetIds[1] >= 0) {
+                ((ThnkWork*)this_)->mFlags |= 0x8000;
             }
-            ThnkWork* obj = (ThnkWork*)fn_801F666C(fn_801F856C(), self->mRupeeId);
+            ThnkWork* obj = (ThnkWork*)ActorPool_GetByHandle(fn_801F856C(), ((ThnkWork*)this_)->mRupeeId);
             if (obj != 0) {
                 obj->field_194 = 1;
-                self->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
+                ((ThnkWork*)this_)->mRupeeValue = fn_8032D564((u8*)obj, (u8)obj->mSpawnParam);
                 if (flag) {
-                    fn_8021FDB8(self);
+                    fn_8021FDB8(this_);
                     obj->mBox60 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
                     obj->mBox70 = JGeometry::TBox2f(1.0f, 1.0f, -1.0f, -1.0f);
                 }
             }
         }
-        self->mTargetIds[0] = -1;
-        self->mTargetIds[1] = -1;
-        self->mTargetIds[2] = -1;
+        ((ThnkWork*)this_)->mTargetIds[0] = -1;
+        ((ThnkWork*)this_)->mTargetIds[1] = -1;
+        ((ThnkWork*)this_)->mTargetIds[2] = -1;
     }
-#undef self
 }
-
+#pragma opt_propagation reset
 extern "C" bool fn_801E1D7C(void* thisObj) {
 	s32 v = *(s32*)((char*)thisObj + 0x248);
 	return v < 0xd && v >= 0xb;
@@ -1932,7 +1931,7 @@ extern "C" void fn_801E1E08(void* this_) {
                 *(s32*)(p + 0x2c0) = 0;
             }
             void* tmp = fn_801F856C();
-            void* obj = fn_801F666C(tmp, *(s32*)(p + 0x2bc));
+            void* obj = ActorPool_GetByHandle(tmp, *(s32*)(p + 0x2bc));
             if (obj != 0) {
                 *(u8*)((char*)obj + 0x11c) = 0;
             }
@@ -2054,7 +2053,7 @@ extern "C" void* fn_801E2180(void* this_, s16 freeFlag) {
                 *(s32*)(p + 0x2c0) = 0;
             }
             void* tmp = fn_801F856C();
-            void* obj = fn_801F666C(tmp, *(s32*)(p + 0x2bc));
+            void* obj = ActorPool_GetByHandle(tmp, *(s32*)(p + 0x2bc));
             if (obj != 0) {
                 *(u8*)((char*)obj + 0x11c) = 0;
             }

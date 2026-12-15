@@ -11,7 +11,7 @@ extern "C" u8 fn_8023A5B8(s32);
 extern "C" u8 fn_8023A51C(s32);
 extern "C" JGeometry::TVec3f* fn_8023A478(s32);
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,s32);
-extern "C" Actor* fn_801F666C(void*,s32);
+extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
 extern "C" char* lbl_8053AAF8;
 extern "C" char* lbl_8053AB10;
@@ -130,7 +130,7 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                     id=Actor_CreateByID(fn_801F856C(),'BHRT',*(s32*)(p+4),&spawn,0,-1,-1);
                                 }
                                 if (id>=0) {
-                                    Actor* item=fn_801F666C(fn_801F856C(),id);
+                                    Actor* item=ActorPool_GetByHandle(fn_801F856C(),id);
                                     if (item!=0) {
                                         if (item->field_1A0=='KEY0') {
                                             interactionVelocity(keyVelocity,0.35f-0.7f*interactionRand(),0.35f-0.7f*interactionRand(),2.0f*interactionRand()+5.0f);

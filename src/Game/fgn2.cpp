@@ -1194,7 +1194,7 @@ extern "C" void fn_801EE434(void* handle);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_8022ADCC(void);
-extern "C" char* fn_801F666C(void* mgr, s32 handle);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern void* lbl_804A1A98[];
 struct Handles_fgn2 { u8 pad[0x2f4]; void* a[4]; void* b[4]; void* c; };
 
@@ -1215,7 +1215,7 @@ extern "C" void* fn_80189F74(char* this_, s16 freeFlag) {
         if (*(u32*)(this_ + 0x90) == 10) {
             h = *(s32*)(this_ + 0x274);
             if (h >= 0) {
-                char* c = fn_801F666C(fn_801F856C(), h);
+                char* c = ActorPool_GetByHandle(fn_801F856C(), h);
                 if (c != 0) {
                     *(f32*)(c + 0x28c) = 3.0f;
                     *(s32*)(this_ + 0x274) = -1;
@@ -1262,7 +1262,7 @@ struct Fgn2Color {
 #pragma opt_strength_reduction off
 extern "C" void fn_8018A070(char* this_) {
     *(u16*)(this_ + 0x94) = (*(u32*)(this_ + 0x90) >> 4) & 0xf;
-    *(u32*)(this_ + 0x90) = *(u32*)(this_ + 0x90) & 0xf;
+    *(u32*)(this_ + 0x90) &= 0xf;
     *(u32*)(this_ + 0x24c) = 0;
     *(u32*)(this_ + 0x250) = 0;
     *(u32*)(this_ + 0x254) = 0;
@@ -1286,15 +1286,11 @@ extern "C" void fn_8018A070(char* this_) {
     *(f32*)(this_ + 0x44) = 0.0f;
     *(f32*)(this_ + 0x40) = 0.0f;
     *(f32*)(this_ + 0x3c) = 0.0f;
-    *(u32*)(this_ + 0x2f4) = 0;
-    *(u32*)(this_ + 0x304) = 0;
-    *(u32*)(this_ + 0x2f8) = 0;
-    *(u32*)(this_ + 0x308) = 0;
-    *(u32*)(this_ + 0x2fc) = 0;
-    *(u32*)(this_ + 0x30c) = 0;
-    *(u32*)(this_ + 0x300) = 0;
-    *(u32*)(this_ + 0x310) = 0;
-    *(u32*)(this_ + 0x314) = 0;
+    for (s32 n = 0; n < 4; n++) {
+        ((Handles_fgn2*)this_)->a[n] = 0;
+        ((Handles_fgn2*)this_)->b[n] = 0;
+    }
+    ((Handles_fgn2*)this_)->c = 0;
     *(f32*)(this_ + 0x14) = 1.0f;
     *(f32*)(this_ + 0x280) = 2.0f;
     *(f32*)(this_ + 0x28c) = 0.0f;
@@ -1304,23 +1300,17 @@ extern "C" void fn_8018A070(char* this_) {
     *(u16*)(this_ + 0x2ec) = 0;
     for (s32 j = 0; j < 3; j++) {
         ((Fgn2Color*)this_)->color[j] = 255.0f;
-        ((Fgn2Color*)this_)->colorTo[j] = ((const f32(*)[3])lbl_804A1960)[fn_8018A590(this_)][j];
+        ((Fgn2Color*)this_)->colorTo[j] = ((const f32(*)[3])lbl_804A1960)[((Fgn2Color*)this_)->player][j];
     }
-    *(s32*)(this_ + 0x108) = 10000;
+    fn_8018A588(this_, 10000);
     *(u8*)(this_ + 0x2f0) = 0;
     *(f32*)(this_ + 0x290) = 255.0f;
     *(f32*)(this_ + 0x284) = 0.0f;
     *(f32*)(this_ + 0x288) = 0.0f;
-    *(f32*)(this_ + 0x2c8) = 1.0f;
-    *(f32*)(this_ + 0x2cc) = 1.0f;
-    *(f32*)(this_ + 0x2d0) = 1.0f;
-    *(f32*)(this_ + 0x2bc) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2c0) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2c4) = *(f32*)(this_ + 0x14);
+    fn_8018A5B8((f32*)(this_ + 0x2c8), 1.0f, 1.0f, 1.0f);
+    fn_8018A684((f32*)(this_ + 0x2bc), (f32*)(this_ + 0xc));
     *(f32*)(this_ + 0x2c0) += 8.0f;
-    *(f32*)(this_ + 0x2d4) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x2d8) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x2dc) = *(f32*)(this_ + 0x14);
+    fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
 
     switch (*(s32*)(this_ + 0x90)) {
     case 0:
@@ -1335,12 +1325,8 @@ extern "C" void fn_8018A070(char* this_) {
         *(f32*)(this_ + 0x8c) = 8.0f;
         *(f32*)(this_ + 0x290) = 0.0f;
         *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0xc) - 80.0f;
-        *(f32*)(this_ + 0x2e0) = *(f32*)(this_ + 0xc);
-        *(f32*)(this_ + 0x2e4) = *(f32*)(this_ + 0x10);
-        *(f32*)(this_ + 0x2e8) = *(f32*)(this_ + 0x14);
-        *(f32*)(this_ + 0x2d4) = *(f32*)(this_ + 0xc);
-        *(f32*)(this_ + 0x2d8) = *(f32*)(this_ + 0x10);
-        *(f32*)(this_ + 0x2dc) = *(f32*)(this_ + 0x14);
+        fn_8018A684((f32*)(this_ + 0x2e0), (f32*)(this_ + 0xc));
+        fn_8018A684((f32*)(this_ + 0x2d4), (f32*)(this_ + 0xc));
         fn_802D7440(fn_802D6A9C(), 0);
         lbl_80539FB8 = 100;
         lbl_8053AB78 = 0;

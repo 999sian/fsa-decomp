@@ -1756,7 +1756,7 @@ extern "C" void* fn_8012FF9C();
 extern "C" void fn_801300D8(void*);
 extern "C" void* fn_80131F0C();
 extern "C" void fn_80131EF8(void*);
-extern "C" char* fn_801F666C(void*, s32);
+extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" u32 fn_801F620C(void*, u32, u32);
 extern "C" void fn_801EA594(char*);
 extern "C" u8 lbl_8053AC30;
@@ -1851,7 +1851,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         for (s32 i=0;i<count;i++,next++) {
             actorId=*next;
             if (actorId>=0) {
-                Actor* actor=(Actor*)fn_801F666C(fn_801F856C(),actorId);
+                Actor* actor=(Actor*)ActorPool_GetByHandle(fn_801F856C(),actorId);
                 if (actor) actor->v02();
             }
         }
@@ -1909,7 +1909,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
             JGeometry::TVec3<f32> pos;
             pos.set(*(f32*)(posBase+0x130e8),*(f32*)(posBase+0x130ec),0.0f);
             createdId=Actor_CreateByID(fn_801F856C(),0x4b455930,info&255,(f32*)&pos,((info>>24)&63)|0x980,-1,-1);
-            char* actor=fn_801F666C(fn_801F856C(),createdId);
+            char* actor=ActorPool_GetByHandle(fn_801F856C(),createdId);
             *(f32*)(actor+0x230)=*(f32*)(posBase+0x13148);
             *(f32*)(actor+0x234)=*(f32*)(posBase+0x1314c);
             *(u32*)(actor+0x238)=*(u32*)(infoBase+0x13188);

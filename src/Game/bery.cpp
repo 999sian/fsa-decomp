@@ -404,7 +404,7 @@ extern "C" u8 fn_80236E3C(s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230EB8(s32,s32);
-extern "C" void* fn_801F666C(void*,s32);
+extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" u8 fn_8022E438(s32,s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" void* fn_8013CC50(s32,void*,f32,s32,s32,s32,s32,s32,s32);
@@ -536,7 +536,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (this_->m240-- == 0) this_->m248 = 1;
             break;
         case 5:
-            if (!fn_801F666C(fn_801F856C(), this_->mChildId)) {
+            if (!ActorPool_GetByHandle(fn_801F856C(), this_->mChildId)) {
                 if (this_->mParam == 2) { this_->m240 = 180; this_->mState = 4; }
                 else { this_->mKind = 0; this_->mState = 6; }
             }

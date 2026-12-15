@@ -196,7 +196,7 @@ struct GnldRandom {
 
 
 extern "C" void* fn_801F856C(void);
-extern "C" char* fn_801F666C(void*,s32);
+extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" s32 fn_801F8544(void*,u32,s32,void*,u32);
 extern "C" void fn_8032A4FC(s32,s32,u8);
 extern "C" void* fn_802D6A9C();
@@ -256,7 +256,7 @@ extern "C" void fn_80329640(u8* this_) {
      *(s32*)(p+0x238)-=cost;
      id=fn_801F8544(fn_801F856C(),0x52555059,(*(s32*)(p+4)),p+0xc,kind);
      if(id<0)continue;
-     obj=(u8*)fn_801F666C(fn_801F856C(),id);
+     obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
      if(!obj)continue;
      mode=((*(u32*)(p+0x90))>>16)&15;
      if(mode==0){
@@ -361,7 +361,7 @@ extern "C" void fn_80329640(u8* this_) {
    (*(s32*)(p+0x238))%=12;
    id=fn_801F8544(fn_801F856C(),0x52555059,(*(s32*)(p+4)),p+0xc,(*(s32*)(p+0x238)));
    if(id>=0){
-     obj=(u8*)fn_801F666C(fn_801F856C(),id);
+     obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
      if(obj){
        v5.set(lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1(),lbl_80541D18-lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1(),lbl_80541D20*((GnldRandom*)(lbl_8053AAF8+0xb4))->get_ufloat_1()+lbl_80541D20);
        *(JGeometry::TVec3<f32>*)(obj+0x3c)=v5;
@@ -372,7 +372,7 @@ extern "C" void fn_80329640(u8* this_) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" char* fn_801F666C(void* mgr, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F8544(void* mgr, u32 type, s32 room, void* pos, u32 param);
 extern const f32 lbl_80541D20;
 extern const f32 lbl_80541D3C;
@@ -488,7 +488,7 @@ static inline void GnldThrow(JGeometry::TVec3<f32>& vel, s32& ang) {
 #pragma opt_common_subs off
 extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
     char* a; char* b; f32 r;
-    a = fn_801F666C(fn_801F856C(), id);
+    a = ActorPool_GetByHandle(fn_801F856C(), id);
     if (a != 0) {
         JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(a + 0xc);
         r = GNLD_RND;
@@ -497,7 +497,7 @@ extern "C" void fn_8032A4FC(s32 id, s32 ang, u8 mode) {
         pos.y += lbl_80541D44;
         id = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(a + 0x4), &pos, (u32)(lbl_80541D68 * r));
         if (id >= 0) {
-            b = fn_801F666C(fn_801F856C(), id);
+            b = ActorPool_GetByHandle(fn_801F856C(), id);
             if (b != 0) {
                 if (mode) {
                     JGeometry::TVec3<f32> v;

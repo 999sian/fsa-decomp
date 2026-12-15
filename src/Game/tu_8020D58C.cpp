@@ -7,7 +7,7 @@
 #include "Game/HitRect.h"
 
 extern "C" void* fn_801F856C(void);
-extern "C" u8* fn_801F666C(void* mgr, s32 id);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 
 extern "C" HitRectMgr* fn_8020D58C() {
     static HitRectMgr sMgr;
@@ -50,7 +50,7 @@ extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVe
             if (id != exclude && hitContains(cur->rects[0].box, pos)) {
                 hit = true;
                 if (names != 0) {
-                    u8* a = fn_801F666C(fn_801F856C(), id);
+                    u8* a = ActorPool_GetByHandle(fn_801F856C(), id);
                     if (a == 0) {
                         hit = false;
                     } else {
@@ -72,7 +72,7 @@ extern "C" bool fn_8020D6AC(const HitRectList* l, s32 kind, const JGeometry::TVe
 }
 #pragma opt_propagation reset
 extern "C" void fn_8020D7D0(HitRectList* l, s32 actorId) {
-    u8* a = fn_801F666C(fn_801F856C(), actorId);
+    u8* a = ActorPool_GetByHandle(fn_801F856C(), actorId);
     if (a != 0 && a[0x11c] != 0) {
         f32* pos = (f32*)(a + 0xc);
         f32* box = (f32*)(a + 0x80);

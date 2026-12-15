@@ -1305,7 +1305,7 @@ extern "C" u8 fn_8036B018(u8* this_) {
 extern "C" void* fn_801F856C(void);
 extern "C" void fn_802B3A3C(void*);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,s32,s32,s32);
-extern "C" void* fn_801F666C(void*,s32);
+extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void*,s32,s32,s32,s32,s32,s32,s32);
 extern "C" void* fn_802D6A9C(void);
@@ -1350,7 +1350,7 @@ for (i=0;i<n;i++) { u8* a=*(u8**)((u8*)fn_801F856C()+8+i*4);
 if(a && *(u32*)(a+0x1a0)==0x53574556){ fn_802B3A3C(a); break; } } }
  break; }
 case 4: { switch(*(s32*)(self + 0x23c)){case 6: fn_80458FF0(lbl_8053AF80,0x100000f,0,0);break; default: fn_80458FF0(lbl_8053AF80,0x100001c,0,0);break;} self[0x237]=1; break; }
-case 5: { {JGeometry::TVec3<f32> v;v=*(JGeometry::TVec3<f32>*)(self+0xc)+JGeometry::TVec3<f32>(lbl_80542C6C,lbl_80542CCC,lbl_80542C78);*(s32*)(self + 0x25c)=Actor_CreateByID(fn_801F856C(),0x444e4156,*(s32*)(self + 4),&v,0,-1,-1);*(u8**)(self + 0x230)=(u8*)fn_801F666C(fn_801F856C(),*(s32*)(self + 0x25c));*(s32*)(self + 0x258)=60;} break; }
+case 5: { {JGeometry::TVec3<f32> v;v=*(JGeometry::TVec3<f32>*)(self+0xc)+JGeometry::TVec3<f32>(lbl_80542C6C,lbl_80542CCC,lbl_80542C78);*(s32*)(self + 0x25c)=Actor_CreateByID(fn_801F856C(),0x444e4156,*(s32*)(self + 4),&v,0,-1,-1);*(u8**)(self + 0x230)=(u8*)ActorPool_GetByHandle(fn_801F856C(),*(s32*)(self + 0x25c));*(s32*)(self + 0x258)=60;} break; }
 case 6: {  break; }
 case 7: { { u8* mode=*(u8**)((u8*)sManager__8JUTVideo+4);
 const s32 height=*(u16*)(mode+6);

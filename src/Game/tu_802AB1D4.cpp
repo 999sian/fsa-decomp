@@ -64,14 +64,14 @@ extern f32 lbl_805408A0;
 extern f32 lbl_805408A4;
 extern f32 lbl_805408A8;
 extern f32 lbl_805408AC;
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 #pragma opt_propagation off
 #pragma opt_common_subs off
 extern "C" void fn_802AB238(TileSwitchActor* actor) {
     char* self = (char*)actor;
     JGeometry::TBox2<f32> rect;
     JGeometry::TVec2<f32> offset;
-    offset.set(4.0f + *(f32*)(self + 0xc), 4.0f + actor->field_0C.y);
+    offset.set(4.0f + actor->field_0C.x, 4.0f + actor->field_0C.y);
     rect.set(*(JGeometry::TBox2<f32>*)(self + 0x60));
     rect.addPos(offset);
     int r = fn_8023AF14((f32*)&rect, actor->field_04, 0, lbl_80540894);
@@ -125,7 +125,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                 bool spawned = false;
                 if (abRandom(lbl_8053AAF8, 0x19660d) < 0.8f) {
                     s32 id = Actor_CreateByID(fn_801F856C(), 0x52555059, actor->field_04, self + 0xc, 0, -1, -1);
-                    char* child = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* child = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (child) {
                         JGeometry::TVec3<f32> vel(0.0f, 0.0f, 3.0f);
                         *(JGeometry::TVec3<f32>*)(child + 0x3c) = vel;
@@ -186,12 +186,14 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             actor->timer -= 1;
             if (actor->timer == 0) {
                 if (r < 0) {
-                    if (*(s32*)(self + 4) >= 8) {
+                    s32 room = actor->field_04;
+                    if (room >= 8) {
                         JGeometry::TVec3<f32> pos(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
                         Actor_CreateByID(fn_801F856C(), 0x4b4d5249, actor->field_04, &pos, 3, -1, -1);
                     } else {
-                        JGeometry::TVec3<f32> pos(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
-                        fn_8013CC50(actor->field_04, &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
+                        JGeometry::TVec3<f32> pos;
+                        pos.set(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
+                        fn_8013CC50(*(u32*)(self + 4), &pos, 0x503, 1, 0, 0, 0, 1, 1.0f);
                     }
                     if (actor->kind == 4)
                         fn_802A3884(lbl_8053AC98, (f32*)(self + 0xc), 0, actor->field_04, 0x4f);

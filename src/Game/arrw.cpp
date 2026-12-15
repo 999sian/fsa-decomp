@@ -218,7 +218,7 @@ extern const f32 lbl_8053D7E8;
 extern void* lbl_8053AC98;
 extern "C" s32 fn_801F2718(void*,u32);
 extern "C" void* fn_801F856C();
-extern "C" char* fn_801F666C(void*,s32);
+extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void* fn_8013CC50(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void fn_8013CB44(void*,void*,s32,s32,s32);
 extern "C" void fn_801F0E34(void*,u32,s32);
@@ -246,7 +246,7 @@ extern "C" void fn_80165730(char* p) {
    index=fn_801F2718(p,'FLME');
    if(index<0) {
      index=fn_801F2718(p,'BLZ2');
-     if(index>=0) {char* a=fn_801F666C(fn_801F856C(),index); if(!a) index=-1; else if(*(u16*)(a+0x94)==0) index=-1;}
+     if(index>=0) {char* a=ActorPool_GetByHandle(fn_801F856C(),index); if(!a) index=-1; else if(*(u16*)(a+0x94)==0) index=-1;}
    }
    if(index>=0) {
      (*(f32*)(p+0x3c))=(*(f32*)(p+0x40))=(*(f32*)(p+0x44))=lbl_8053D7C8;

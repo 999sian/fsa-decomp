@@ -41,7 +41,7 @@ void fn_802C59D4(void)
 void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z);
 void fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 void* fn_801F856C(void);
-char* fn_801F666C(void* mgr, s32 handle);
+char* ActorPool_GetByHandle(void* mgr, s32 handle);
 void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
 void fn_801F0E34(char* p, u32 id, s32 a);
 void fn_801F0D20(char* p, s32 a);
@@ -389,7 +389,7 @@ extern "C" void fn_802C59D8(char* p) {
                 if (fn_8022CAF8(d->player) == 4) {
                     if (!fn_8022F478(d->player) && fn_8023EEB4(d->player) == 'KEY0') {
                         s32 handle = fn_8023EF50(d->player);
-                        char* key = fn_801F666C(fn_801F856C(), handle);
+                        char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
                         if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
                             fn_8023EE28(d->player);
                             fn_802C1D90(key);
@@ -401,7 +401,7 @@ extern "C" void fn_802C59D8(char* p) {
                         if (i == d->player || (fn_8022F514(i) == 1 && d->player == fn_8022F3DC(i))) {
                             if (fn_8023EEB4(i) == 'KEY0') {
                                 s32 handle = fn_8023EF50(i);
-                                char* key = fn_801F666C(fn_801F856C(), handle);
+                                char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
                                 if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
                                     fn_8023EE28(i);
                                     fn_802C1D90(key);
@@ -419,7 +419,7 @@ extern "C" void fn_802C59D8(char* p) {
             if (d->locked == 0) {
                 s32 handle = fn_801F2718(p, 'HBMB');
                 if (handle >= 0) {
-                    char* bomb = fn_801F666C(fn_801F856C(), handle);
+                    char* bomb = ActorPool_GetByHandle(fn_801F856C(), handle);
                     if (*(u16*)(bomb + 0x94) != 0) {
                         d->state = 3;
                         Actor_CreateByID(fn_801F856C(), 'SEN2', d->room, &d->pos, 0x3c00, -1, -1);
@@ -442,7 +442,7 @@ extern "C" void fn_802C59D8(char* p) {
                         if (*(u32*)(bomb + 0x90) != 0xc) {
                             s32 warpHandle = fn_801F2718(p, 'WARP');
                             if (warpHandle >= 0) {
-                                char* warp = fn_801F666C(fn_801F856C(), warpHandle);
+                                char* warp = ActorPool_GetByHandle(fn_801F856C(), warpHandle);
                                 if (warp != 0) {
                                     s32 n = (*(u32*)(warp + 0x90) >> 24) & 7;
                                     char* warpPos = warp + 0x238;
@@ -464,7 +464,7 @@ extern "C" void fn_802C59D8(char* p) {
             d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0 && fn_8023EEB4(d->player) == 'KEY0') {
                 s32 handle = fn_8023EF50(d->player);
-                char* key = fn_801F666C(fn_801F856C(), handle);
+                char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
                 if (key != 0 && (*(u32*)(key + 0x90) & 0xf) == 1) {
                     u8 done;
                     fn_8023EE28(d->player);

@@ -6,7 +6,7 @@
 #include "std/math.h"
 
 extern "C" void* fn_801F856C();
-extern "C" void* fn_801F666C(void* base, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void fn_80138B7C();
 extern "C" void fn_801EE434(void*);
 extern "C" void __dt__5ActorFv(void*, s32);
@@ -170,11 +170,6 @@ extern "C" void fn_80170450(char* self)
     struct Box4 {
         f32 v[4];
     };
-    struct RoomFlags {
-        u8 pad[0x131df];
-        u8 flag[16];
-    };
-    void* map;
     u16 ang = 0;
     f32 dist = 0.0f;
     s32 idx = 0;
@@ -266,7 +261,7 @@ extern "C" void fn_80170450(char* self)
     {
         s32 id = *(s32*)(self + 0x26c);
         if (id != 0) {
-            char* p = (char*)fn_801F666C(fn_801F856C(), id);
+            char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (p != 0) {
                 *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x314);
             }
@@ -309,7 +304,7 @@ extern "C" void fn_80170450(char* self)
             fn_801F71A4((f32*)(self + 0x318), *(f32*)(self + 0x324), 0.1f, 0.1f * ady);
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
-                char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (p != 0) {
                     *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x314);
                 }
@@ -319,7 +314,7 @@ extern "C" void fn_80170450(char* self)
         if (*(s32*)(self + 0x108) <= 0) {
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
-                char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (p != 0) {
                     p[0x11c] = 0;
                     *(s32*)(self + 0x26c) = 0;
@@ -335,14 +330,11 @@ extern "C" void fn_80170450(char* self)
         *(f32*)(self + 0x330) = v->y;
         *(f32*)(self + 0x334) = v->z;
     }
-    {
-        s32 room = *(s32*)(self + 0x4);
-        if (((RoomFlags*)fn_802D6A9C())->flag[room] != 0) {
-            *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
-            *(f32*)(self + 0x14) = 0.0f;
-            *(f32*)(self + 0x44) = 0.0f;
-            *(f32*)(self + 0x294) = 3.0f;
-        }
+    if (Slr3_RoomFlag(*(s32*)(self + 0x4)) != 0) {
+        *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - *(f32*)(self + 0x14);
+        *(f32*)(self + 0x14) = 0.0f;
+        *(f32*)(self + 0x44) = 0.0f;
+        *(f32*)(self + 0x294) = 3.0f;
     }
     fn_801F71A4((f32*)(self + 0x3c), *(f32*)(self + 0x290), 0.3f, 1.0f);
     fn_801F71A4((f32*)(self + 0x40), *(f32*)(self + 0x294), 0.3f, 1.0f);
@@ -378,7 +370,7 @@ extern "C" void fn_80170450(char* self)
             if (*(s32*)(self + 0x108) <= 0) {
                 s32 id = *(s32*)(self + 0x26c);
                 if (id != 0) {
-                    char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (p != 0) {
                         p[0x11c] = 0;
                         *(s32*)(self + 0x26c) = 0;
@@ -473,25 +465,16 @@ extern "C" void fn_80170450(char* self)
                 *(s32*)(self + 0x250) = 3000;
             }
             if (*(s32*)(self + 0x23c) == 0) {
-                map = *(void**)(lbl_8053AB10 + 0x24);
                 x0 += x;
                 y0 += y;
                 x1 += x;
                 y1 += y;
-                u8 ok = 0;
-                a.set(x0, y0, 0.0f);
-                if (fn_8030C2A8(map, &a)) {
-                    b.set(x1, y1, 0.0f);
-                    if (fn_8030C2A8(map, &b)) {
-                        ok = 1;
-                    }
-                }
-                if (ok) {
+                if (Slr3_BothOnMap(*(void**)(lbl_8053AB10 + 0x24), a, b, x0, y0, x1, y1)) {
                     if (idx >= 0) {
                         *(JGeometry::TVec3<f32>*)(self + 0x320) = *fn_8023E724(idx);
                         s32 id = *(s32*)(self + 0x26c);
                         if (id != 0) {
-                            char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                            char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                             if (p != 0) {
                                 bigBox.v[0] = -12.0f;
                                 bigBox.v[1] = -12.0f;
@@ -557,7 +540,7 @@ extern "C" void fn_80170450(char* self)
                     *(s32*)(self + 0x25c) = 0;
                     s32 id = *(s32*)(self + 0x26c);
                     if (id != 0) {
-                        char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                        char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                         if (p != 0) {
                             smallBox.v[0] = -8.0f;
                             smallBox.v[1] = -8.0f;
@@ -655,7 +638,7 @@ extern "C" void fn_801719C0(void* this_) {
     s32 id = *(s32*)(p + 0x26c);
     if (id != 0) {
         void* base = fn_801F856C();
-        void* found = fn_801F666C(base, id);
+        void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             *(u8*)((char*)found + 0x11c) = 0;
             *(s32*)(p + 0x26c) = 0;
@@ -673,7 +656,7 @@ extern "C" void* fn_80171A28(char* self, s16 flag) {
             }
             s32 id = *(s32*)(self + 0x26c);
             if (id != 0) {
-                char* p = (char*)fn_801F666C(fn_801F856C(), id);
+                char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (p != 0) {
                     p[0x11c] = 0;
                 }

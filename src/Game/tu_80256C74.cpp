@@ -64,7 +64,7 @@ static inline f32 playerVelocitySquared(const JGeometry::TVec3<f32>& velocity) {
 
 extern "C" {
 void* fn_801F856C();
-u8* fn_801F666C(void*, s32);
+u8* ActorPool_GetByHandle(void*, s32);
 u8 fn_8030EA0C(void*);
 u8 fn_80270A8C(void*);
 u8 fn_80270C88(void*);
@@ -509,7 +509,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* p) {
                 }
             } else if (fn_802416C4(p) == 7) {
                 if (fn_8025F500(p)) {
-                    u8* actor = fn_801F666C(fn_801F856C(), S32(p, 0xd68));
+                    u8* actor = ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd68));
                     if (actor != NULL && S32(actor, 0x1a4) != 0) {
                         goto end;
                     }
@@ -554,7 +554,7 @@ extern "C" void fn_8025785C(PlayerArrowPosition* p) {
                         } else {
                             id = Actor_CreateByID(fn_801F856C(), 0x48424d42, S32(p, 0x3b4), &v, 0, -1, S32(p, 0x4));
                         }
-                        if (fn_801F666C(fn_801F856C(), id) != NULL) {
+                        if (ActorPool_GetByHandle(fn_801F856C(), id) != NULL) {
                             p->bombs[i] = id;
                             fn_8024F0E8(p, 0x20006);
                             goto end;
@@ -649,7 +649,7 @@ extern "C" void fn_80257FF4(u8* p) {
     for (s32 i = 0; i < 2; i++) {
         id = S32(q, 0xb30);
         if (id >= 0) {
-            if (!fn_801F666C(fn_801F856C(), id)) {
+            if (!ActorPool_GetByHandle(fn_801F856C(), id)) {
                 S32(q, 0xb30) = -1;
             }
         }
@@ -660,7 +660,7 @@ extern "C" void fn_80257FF4(u8* p) {
 extern "C" void fn_80258070(u8* p) {
     s32 id = S32(p, 0xb2c);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (!actor) {
             S32(p, 0xb2c) = -1;
         } else if (!fn_8030EA0C(actor)) {
@@ -698,7 +698,7 @@ extern "C" void fn_802580E0(u8* p) {
 extern "C" void fn_8025819C(u8* p) {
     s32 id = S32(p, 0xb3c);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (!actor) {
             S32(p, 0xb3c) = -1;
             S32(p, 0xb70) = -1;
@@ -716,7 +716,7 @@ extern "C" void fn_8025825C(u8* p) {
     if (id < 0) {
         U8(p, 0xb68) = 0;
     } else {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (!actor) {
             U8(p, 0xb68) = 0;
             S32(p, 0xb38) = -1;
@@ -743,7 +743,7 @@ extern "C" void fn_80258384(u8* p) {
     while (i < 3) {
         id = S32(ids, 0xb1c);
         if (id >= 0) {
-            u8* actor = fn_801F666C(fn_801F856C(), id);
+            u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
             if (!actor) {
                 S32(ids, 0xb1c) = -1;
                 S32(ids, 0xb5c) = -1;
@@ -762,7 +762,7 @@ extern "C" void fn_80258384(u8* p) {
 
 extern "C" void fn_80258470(u8* p) {
     void* manager = fn_801F856C();
-    u8* actor = fn_801F666C(manager, S32(p, 0xb18));
+    u8* actor = ActorPool_GetByHandle(manager, S32(p, 0xb18));
     if (!actor) {
         S32(p, 0xb18) = -1;
         S32(p, 0xb58) = -1;
@@ -779,7 +779,7 @@ extern "C" void fn_8025851C(u8* p) {
     u8* boxes = p;
     for (s32 i = 0; i < 3; i++, ids += 4, boxes += 0x10) {
         void* manager = fn_801F856C();
-        u8* actor = fn_801F666C(manager, S32(ids, 0xb0c));
+        u8* actor = ActorPool_GetByHandle(manager, S32(ids, 0xb0c));
         if (!actor) {
             S32(ids, 0xb0c) = -1;
             S32(ids, 0xb4c) = -1;
@@ -797,7 +797,7 @@ extern "C" void fn_802585F4(u8* p) {
     u8* boxes = p;
     for (s32 i = 0; i < 3; i++, ids += 4, boxes += 0x10) {
         void* manager = fn_801F856C();
-        u8* actor = fn_801F666C(manager, S32(ids, 0xb00));
+        u8* actor = ActorPool_GetByHandle(manager, S32(ids, 0xb00));
         if (!actor) {
             S32(ids, 0xb00) = -1;
             S32(ids, 0xb40) = -1;
@@ -847,7 +847,7 @@ extern "C" void fn_802586D0(u8* p) {
         s32 owner = S32(p, 0x4);
         flags = (fn_802415CC(p) << 12) | ((S32(p, 0x3dc) & 3) << 4) | (owner & 3) | 0x140;
         flags = Actor_CreateByID(fn_801F856C(), 0x46495245, S32(p, 0x3b4), &pos, flags, -1, owner);
-        if (fn_801F666C(fn_801F856C(), flags) != 0) {
+        if (ActorPool_GetByHandle(fn_801F856C(), flags) != 0) {
             S32(p, 0xb3c) = flags;
             state = U8(p, 0x3fa);
             U8(p, 0x3fa) = state + 1;
@@ -1153,7 +1153,7 @@ extern "C" void fn_80259784(u8* p) {
     }
     s32 id = S32(p, 0xb28);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (actor) {
             fn_802BAA00(actor);
         }
@@ -1220,7 +1220,7 @@ extern "C" void fn_80259830(u8* p0) {
             fn_8043D67C(lbl_8053AED0, 0xe8, U32(p, 4), 0);
             U8(p, 0xbb8) = 1;
         }
-        if (fn_801F666C(fn_801F856C(), S32(p, 0xb2c)) == 0) {
+        if (ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xb2c)) == 0) {
             if (fn_80247594(p, 0)) {
                 JGeometry::TVec3<f32> pos = V3(p, 8);
                 switch (S32(p, 0x3dc)) {
@@ -1301,7 +1301,7 @@ extern "C" void fn_80259830(u8* p0) {
             }
             s32 id=S32(p,0xb28);
             if (id >= 0) {
-                u8* ret = fn_801F666C(fn_801F856C(), id);
+                u8* ret = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (ret != 0) {
                     fn_802BAA0C(ret, &box);
                 } else {
@@ -1370,7 +1370,7 @@ extern "C" void fn_8025A0B0(u8* p) {
     }
     s32 id = S32(p, 0xb28);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (actor) {
             fn_802BAA00(actor);
         }
@@ -1524,7 +1524,7 @@ extern "C" void fn_8025A15C(u8* p) {
             }
                 actorID = S32(p, 0xb28);
                 if (actorID >= 0) {
-                    u8* a = fn_801F666C(fn_801F856C(), actorID);
+                    u8* a = ActorPool_GetByHandle(fn_801F856C(), actorID);
                     if (a) {
                         fn_802BAA0C(a, &box);
                     } else {
@@ -1647,7 +1647,7 @@ extern "C" void fn_8025AB00(u8* p) {
     else U8(p,0x3fd)=2;
     fn_80268B3C(p);
     if (U8(p,0xafc)!=1 && !playerListBusy(PTR(p,0xbf0))) {
-        u8* obj=fn_801F666C(fn_801F856C(),S32(p,0x11f8));
+        u8* obj=ActorPool_GetByHandle(fn_801F856C(),S32(p,0x11f8));
         if (obj && S32(obj,0x230)==0) {
             JGeometry::TVec3<f32> v(V3(obj,0xc)-V3(p,8));
             speed=v.length();
@@ -1698,7 +1698,7 @@ extern "C" void fn_8025AED0(u8* p) {
     fn_80268B3C(p);
     if (U8(p, 0xafc) != 1) {
         if (!playerListBusy(PTR(p,0xbf0))) {
-            u8* obj=fn_801F666C(fn_801F856C(),S32(p,0x11f8));
+            u8* obj=ActorPool_GetByHandle(fn_801F856C(),S32(p,0x11f8));
             if (obj && S32(obj,4)==S32(p,0x3b4)) {
                 JGeometry::TVec3<f32> v(V3(obj,0xc)-V3(p,8));
                 v.z=0.0f;
@@ -2008,7 +2008,7 @@ extern "C" void fn_8025BDD8(u8* p) {
     }
     s32 id = S32(p, 0x12c0);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (actor) {
             U8(actor, 0x11c) = 0;
         }
@@ -2102,7 +2102,7 @@ extern "C" void fn_8025BEB0(u8* p) {
             }
             i = S32(p, 0x12c0);
             if (i >= 0) {
-                u8* actor = fn_801F666C(fn_801F856C(), i);
+                u8* actor = ActorPool_GetByHandle(fn_801F856C(), i);
                 if (actor) {
                     V3(actor, 0xc) = arrow->pos;
                 } else {
@@ -2253,7 +2253,7 @@ extern "C" void fn_8025C7BC(u8* p) {
     }
     s32 id = S32(p, 0x12c0);
     if (id >= 0) {
-        u8* actor = fn_801F666C(fn_801F856C(), id);
+        u8* actor = ActorPool_GetByHandle(fn_801F856C(), id);
         if (actor) {
             U8(actor, 0x11c) = 0;
         }
@@ -2337,7 +2337,7 @@ extern "C" void fn_8025C894(u8* p) {
             }
             actorID = S32(p, 0x12c0);
             if (actorID >= 0) {
-                u8* actor = fn_801F666C(fn_801F856C(), actorID);
+                u8* actor = ActorPool_GetByHandle(fn_801F856C(), actorID);
                 if (actor) {
                     V3(actor, 0xc) = arrow->pos;
                 }
@@ -2855,7 +2855,7 @@ else if(S32(p,0x3dc)==3){if(U8(PTR(p,0xbf0),0x4b))fn_80251AEC(p,0x41);}
 }
 for(s32 i=0;i<4;i++){if(fn_8022E438(S32(p,4),i)&&fn_802350A0(i))fn_80251AEC(p,0x41);}
 if(Player_IsLinked(p)&&fn_802350A0(Player_GetLinkTargetIndex(p)))fn_80251AEC(p,0x41);
-u8* actor=fn_801F666C(fn_801F856C(),S32(p,0xbb4));
+u8* actor=ActorPool_GetByHandle(fn_801F856C(),S32(p,0xbb4));
 if(actor){attached.set(table->attached[S32(p,0x3dc)]);attached.add(V3(p,8));V3(actor,0xc)=attached;}
 }
 #pragma opt_common_subs reset

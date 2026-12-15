@@ -51,7 +51,7 @@ struct Box4 {
 };
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 room, void* list, s32 max);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 room, f32* pos, u32 param, s32 a, s32 b);
 extern "C" void detach__5ActorFv(void* actor);
@@ -80,7 +80,7 @@ void fn_802E20D8(u8* this_)
             for (s32 i = 0; i < 80; i++) {
                 entry = &((s32*)lbl_804D4768)[i];
                 id = *entry;
-                if (id >= 0 && fn_801F666C(fn_801F856C(), id) == 0) {
+                if (id >= 0 && ActorPool_GetByHandle(fn_801F856C(), id) == 0) {
                     *entry = -1;
                     if (--lbl_8053ACB0 == 0) {
                         u8* list[1024];

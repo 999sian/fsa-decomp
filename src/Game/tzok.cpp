@@ -16,7 +16,7 @@ extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 lbl_8053EFC0;
 extern "C" u32 fn_801CD664(s32 id);
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* reg, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801F8544(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 fn_801F6874(void* a);
 extern "C" void* fn_80204638(void);
@@ -524,12 +524,11 @@ extern "C" u8 fn_801D2918(void*);
 extern "C" void fn_801CD930(void*,s16,s32);
 extern "C" u32 lbl_8046A288[];
 extern "C" s32 ClassifyBamAngleToQuadrant(u32);
-extern "C" void fn_802055A4(u8* this_, u8 flag) {
+extern "C" void fn_802055A4(u8* p, u8 flag) {
     u8* obj;
     s32 id;
-    bool replace;
-    s32 work;
-    u8* p=this_;
+    s32 replace;
+    u32 work;
     if (flag) fn_801F11B4();
     else switch (*(s32*)(p+0x248)) { case 1:case 2:
         if ((*(u8 (**)(u8*,s32,void*))(*(u8**)p+0x4c))(p,*(s32*)(p+4),p+0xc)) {
@@ -547,7 +546,7 @@ extern "C" void fn_802055A4(u8* this_, u8 flag) {
             id=*(s32*)(p+0x340);
             replace=true;
             if(id>=0) {
-                obj=(u8*)fn_801F666C(fn_801F856C(),id);
+                obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
                 if(obj && fn_801CC9B0(obj) && !fn_801CF888(p,p+0xc,obj+0xc,*(s32*)(p+4))) replace=false;
             }
             if(replace) *(s32*)(p+0x340)=fn_802063FC(p);
@@ -586,7 +585,7 @@ extern "C" void fn_802055A4(u8* this_, u8 flag) {
     case 1: {
         s32 actorID=*(s32*)(p+0x340);
         if(actorID<0) {fn_80205E0C(p,0);break;}
-        u8* actor=(u8*)fn_801F666C(fn_801F856C(),actorID);
+        u8* actor=(u8*)ActorPool_GetByHandle(fn_801F856C(),actorID);
         *(TzokVec3*)(p+0x32c)=*(TzokVec3*)(actor+0xc);
         f32 dx=*(f32*)(p+0x32c)-*(f32*)(p+0xc);
         f32 dy=*(f32*)(p+0x330)-*(f32*)(p+0x10);
@@ -630,10 +629,10 @@ extern "C" void fn_802055A4(u8* this_, u8 flag) {
                 pos.set(*(f32*)(p+0xc),*(f32*)(p+0x10),24.0f+*(f32*)(p+0x14));
                 s32 id=fn_801F8544(fn_801F856C(),0x52555059,*(s32*)(p+4),&pos,kind);
                 if(id>=0) {
-                    obj=(u8*)fn_801F666C(fn_801F856C(),id);
+                    obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
                     if(obj) {
                         f32 one=1.0f; f32 two=2.0f; f32 scale=1.2f; f32 six=6.0f; f32 three=3.0f;
-                        v.set((tzokRand01()*two-one)*scale,(tzokRand01()*two-one)*scale,tzokRand01()*three+six);
+                        v.set(scale*(two*tzokRand01()-one),scale*(two*tzokRand01()-one),three*tzokRand01()+six);
                         *(JGeometry::TVec3f*)(obj+0x3c)=v;
                     }
                 }
@@ -952,7 +951,7 @@ extern "C" void fn_80206168(char* p) {
             if (r < 0) {
                 continue;
             }
-            char* obj = (char*)fn_801F666C(fn_801F856C(), r);
+            char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), r);
             if (obj == 0) {
                 continue;
             }

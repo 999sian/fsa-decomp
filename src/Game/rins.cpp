@@ -69,7 +69,7 @@ extern "C" void fn_80357938(void) {}
 
 extern "C" s32 fn_801F2718(void* actor, u32 type);
 extern "C" void* fn_801F856C(void);
-extern "C" MrtaLogActor* fn_801F666C(void* mgr, s32 id);
+extern "C" MrtaLogActor* ActorPool_GetByHandle(void* mgr, s32 id);
 
 static inline bool rinsIsStill(MrtaLogActor* a) {
     if (a->mState == 0 && a->mMoveVec.isZero() == true) {
@@ -91,7 +91,7 @@ extern "C" void fn_8035793C(RinsActorV* p) {
     s32 id;
     id = fn_801F2718(p, 'MRTA');
     if (id >= 0) {
-        MrtaLogActor* a = fn_801F666C(fn_801F856C(), id);
+        MrtaLogActor* a = ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != NULL) {
             if (rinsIsStill(a) == true) {
                 RinsBox2 box;

@@ -1115,7 +1115,7 @@ extern const f32 lbl_80542650;
 extern const f32 lbl_80542654;
 extern const f32 lbl_80542658;
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
-extern "C" u8* fn_801F666C(void* mgr, s32 idx);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern void* lbl_8053AAF8;
 extern "C" void fn_8035151C(u8* self) {
     s32 st;
@@ -1223,7 +1223,7 @@ extern "C" void fn_8035151C(u8* self) {
                 break;
             }
             if (i != *(s32*)(self + 0x198)) {
-                u8* e = fn_801F666C(fn_801F856C(), i);
+                u8* e = ActorPool_GetByHandle(fn_801F856C(), i);
                 if (e != 0) {
                     st = *(s32*)(e + 0x258);
                     if (*(s32*)(self+4) != *(s32*)(e+4)) continue;

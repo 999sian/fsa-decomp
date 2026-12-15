@@ -233,7 +233,7 @@ struct ActorReg {
 	s32 cur; // 0x2014
 };
 
-extern "C" void* fn_801F666C(ActorReg* reg, s32 id) {
+extern "C" void* ActorPool_GetByHandle(ActorReg* reg, s32 id) {
 	void* r = 0;
 	char* a;
 	s32 i;

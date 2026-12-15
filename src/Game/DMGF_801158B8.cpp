@@ -250,7 +250,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
     extern void* fn_801F856C(void);
     extern u32 fn_801F7A08(void*, u32);
-    extern u32 fn_801F666C(void*, u32);
+    extern u32 ActorPool_GetByHandle(void*, u32);
     extern void fn_802B3A3C(void);
     extern u8 fn_8038BD08(s32, s32, s32, void*, s32);
     extern void fn_80136798(void*, s32, s32);
@@ -298,7 +298,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     case 7:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
         t = fn_801F7A08(fn_801F856C(), 0x53574556);
-        if (fn_801F666C(fn_801F856C(), t)) {
+        if (ActorPool_GetByHandle(fn_801F856C(), t)) {
             fn_802B3A3C();
         }
         break;
@@ -319,15 +319,13 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         }
         break;
     }
-    case 9: {
-        u8* entry = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
-        entry[0x85] |= 1;
+    case 9:
+        (lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8)[0x85] |= 1;
         *(s32*)(lbl_80529DEC + 0x118) = 0;
         lbl_80529DEC[0x237] = 6;
         *(s32*)(lbl_80529DEC + 0x11c) = 0;
         fn_80136798(lbl_8053AAF8, 6, 0);
         break;
-    }
     case 10:
     case 11:
         break;

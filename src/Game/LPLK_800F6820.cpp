@@ -113,7 +113,7 @@ extern const u16 lbl_80539E70[4];
 extern "C" void fn_801CD150(void* src, void* dst);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F8544(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
-extern "C" char* fn_801F666C(void* base, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void v07__5ActorFv(void* this_);
 
@@ -211,7 +211,7 @@ extern "C" void fn_800F6820(char* this_) {
         }
         s32 id = fn_801F8544(fn_801F856C(), 'RUPY', room, &pos, kind);
         if (id >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
             if (a != 0) {
                 JGeometry::TVec3<f32> v;
                 LplkScatter(v);
@@ -359,14 +359,14 @@ if(absX<lbl_8053BF68 && absY<lbl_8053BF68 && (u8)fn_8022DE10(target,1)==1){
 }else{
 id=fn_801F778C(fn_801F856C(),'RUPY',self+0xc,&rupeeDist);
 if(id!=-1){
-pos=*(JGeometry::TVec3<f32>*)(fn_801F666C(fn_801F856C(),id)+0xc);
+pos=*(JGeometry::TVec3<f32>*)(ActorPool_GetByHandle(fn_801F856C(),id)+0xc);
 f32 ang=JMAAtan2Radian(pos.x-(*(f32*)(self+0xc)),pos.y-(*(f32*)(self+0x10)));ang*=lbl_8053BF6C;*(s16*)(self+0x23e)=ang;
 if(rupeeDist<lbl_8053BF70){
-u8* item=(u8*)fn_801F666C(fn_801F856C(),id);
+u8* item=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
 kind=LplkRupeeKind(item);
 if(kind!=-1){
 (*(s32*)(self+0x244))+=lbl_8049C558[kind];
-item=(u8*)fn_801F666C(fn_801F856C(),id);
+item=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
 s32 st=*(s32*)(item+0x230);
 if(st==0 || (u32)(st-15)<=1 || (u32)(st-1)<=1 || st==9 || st==13)detach__5ActorFv(item);
 }}}else if(((*(s32*)(self+0x24c))&15)==0){*(s16*)(self+0x23e)+=(s32)(lbl_8053BF74*LplkRand())-0x4000;}}

@@ -53,7 +53,7 @@ extern "C" u8* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* slot, u32 id);
 extern "C" s32 fn_801F8108(void* actor, u32 type, s32 p3, f32 range);
 extern "C" void* fn_801F856C(void);
-extern "C" Key0Actor* fn_801F666C(void* mgr, s32 id);
+extern "C" Key0Actor* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_802C2BD0(void* actor);
 
 // TOMI update (vtable slot 3)
@@ -69,7 +69,7 @@ extern "C" void fn_803763F4(SsmiActorV* p) {
     case 1: {
         s32 n = fn_801F8108(p, 'KEY0', -1, 32.0f);
         if (n >= 0) {
-            Key0Actor* a = fn_801F666C(fn_801F856C(), n);
+            Key0Actor* a = ActorPool_GetByHandle(fn_801F856C(), n);
             if (a != NULL && a->mCarryState == 4 && a->mVelY < 0.0f) {
                 fn_802C2BD0(a);
             }

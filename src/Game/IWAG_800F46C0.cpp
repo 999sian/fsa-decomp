@@ -60,7 +60,7 @@ extern IWAG_Game* lbl_8053AAF8;
 
 extern "C" void* fn_801F856C(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
-extern "C" OiwaRockActor* fn_801F666C(void* mgr, s32 id);
+extern "C" OiwaRockActor* ActorPool_GetByHandle(void* mgr, s32 id);
 
 // IWAG update (vtable slot 3): periodically spawns 'OIWA' boulders
 extern "C" void fn_800F4724(IWAG_Actor* this_) {
@@ -81,7 +81,7 @@ extern "C" void fn_800F4724(IWAG_Actor* this_) {
             pos = this_->mPos;
             pos.z += 200.0f;
             s32 id = Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &pos, 1, -1, -1);
-            OiwaRockActor* rock = fn_801F666C(fn_801F856C(), id);
+            OiwaRockActor* rock = ActorPool_GetByHandle(fn_801F856C(), id);
             rock->mVel = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
             this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;

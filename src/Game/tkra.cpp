@@ -21,7 +21,7 @@ extern "C" void* fn_802EB21C(void* this_, short how) {
 // fn_802EB27C - TKRA: releases every linked actor that is in state 3;
 // returns whether any was found.
 extern "C" void* fn_801F856C();
-extern "C" void* fn_801F666C(void* reg, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801597B8(void* a);
 extern "C" void fn_801597C0(void* a);
 #include "JSystem/JGeometry/Vec.h"
@@ -74,7 +74,7 @@ extern "C" u8 fn_802EB27C(TkraObj* p) {
     for (s32 i = 0; i < 4; i++) {
         s32 v = p->ids[i];
         if (v >= 0) {
-            void* a = fn_801F666C(fn_801F856C(), v);
+            void* a = ActorPool_GetByHandle(fn_801F856C(), v);
             v = (s32)a;
             if (v != 0 && fn_801597B8((void*)v) == 3) {
                 fn_801597C0((void*)v);

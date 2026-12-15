@@ -56,7 +56,7 @@ extern "C" void fn_801F2B7C(void* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801EEC98(void* p, void* h, u16* out, s32* a, void* b, void* c, s32 d, s32 e);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 a);
 extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
 
@@ -218,7 +218,7 @@ extern "C" void fn_801AAF44(char* p) {
             for (s32 i = 0; i < n; i++) {
                 s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(p + 0x4), p + 0xc, 4, -1, -1);
                 if (id >= 0) {
-                    char* rock = (char*)fn_801F666C(fn_801F856C(), id);
+                    char* rock = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                     if (rock != 0) {
                         JGeometry::TVec3f velocity;
                         const std::pair<f32, f32>* sinCos = &JMath::sincosTable_.mTable[(u16)(s16)angle >> 5];

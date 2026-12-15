@@ -128,7 +128,7 @@ extern "C" s32 fn_8012285C(void*);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F7A08(void*, u32);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_801F78F4(void*, u32, s32);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D8050(void*, s32, s32, s32);
@@ -139,6 +139,7 @@ extern "C" void fn_80127E20(void*, void*);
 extern "C" s32 fn_80123E80(u8*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, u32, f32*, u32, s32, s32);
 extern s32 lbl_80539F30;
+#pragma opt_propagation off
 extern "C" void fn_80120174(EZZR* p, s32 param) {
     *((u8*)p + 0x330) = 0;
     switch (param) {
@@ -195,7 +196,7 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
         b = *(JGeometry::TVec3f*)&p->field_0C;
         s32 id = fn_801F7A08(fn_801F856C(), 0x5241494c);
         while (id != -1) {
-            void* other = fn_801F666C(fn_801F856C(), id);
+            void* other = ActorPool_GetByHandle(fn_801F856C(), id);
             if (other == 0) {
                 break;
             }
@@ -216,8 +217,7 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
         dy = p->field_0C.y - b.y;
         dx2 = dx * dx;
         dy2 = dy * dy;
-        dx = dx2 + dy2;
-        if (distA > JGeometry::TUtilf::sqrt(dx)) {
+        if (distA > JGeometry::TUtilf::sqrt(dx2 + dy2)) {
             if (*((u8*)p + 0x3c4) != 0) {
                 fn_80127ED8(fn_801283E8(), &b);
             } else {
@@ -251,6 +251,7 @@ extern "C" void fn_80120174(EZZR* p, s32 param) {
     fn_801D1F14((u8*)p + 0x230, lbl_8053C964);
     fn_80123E80((u8*)p, param);
 }
+#pragma opt_propagation reset
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_802300EC(s32);
@@ -464,7 +465,7 @@ extern "C" void fn_80120570(EZZR* p) {
             } else if (dist > lbl_8053C984) {
                 near = false;
             } else {
-                Actor* a = (Actor*)fn_801F666C(fn_801F856C(), i);
+                Actor* a = (Actor*)ActorPool_GetByHandle(fn_801F856C(), i);
                 if (a == 0) {
                     near = false;
                 } else if (*((u8*)a + 0x11c) == 0) {

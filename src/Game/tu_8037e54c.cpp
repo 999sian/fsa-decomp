@@ -14,7 +14,7 @@ extern "C" void fn_8023EE28(s32);
 extern "C" s32 fn_8023ECF0(s32);
 extern "C" u8 fn_8023EFEC(s32);
 extern "C" void* fn_801F856C();
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_80236100(s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" u8 fn_802D7E5C(void*, u8, s32);
@@ -994,7 +994,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
     s32 result;
     s32 shift;
     s32 yes, no;
-    original = fn_8022EA0C(p);
+    original = originalTag80383EB0(p);
     player = resolvePlayer(p);
     p = q;
     shift = player * 2;
@@ -1031,7 +1031,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             case 0: case 1: case 2: case 16:
                 if (fn_8023EEB4(original) == 'KEY0') {
                     s32 handle = fn_8023EF50(original);
-                    s32 k = *(s32*)((u8*)fn_801F666C(fn_801F856C(), handle) + 0x280);
+                    s32 k = *(s32*)((u8*)ActorPool_GetByHandle(fn_801F856C(), handle) + 0x280);
                     if ((k == 0 && kind == 0) || (k == 1 && kind == 1) || (k == 2 && kind == 2) || (k == 9 && kind == 16)) {
                         no = yes; if (consume) fn_8023EE28(original);
                     }
@@ -1044,7 +1044,7 @@ extern "C" u32 fn_80383EB0(s32 p, s32 q) {
             case 8: case 9: case 10:
                 if (fn_8023EEB4(original) == 'TUBO') {
                     s32 handle = fn_8023EF50(original);
-                    u32 k = (*(u32*)((u8*)fn_801F666C(fn_801F856C(), handle) + 0x90) >> 7) & 31;
+                    u32 k = (*(u32*)((u8*)ActorPool_GetByHandle(fn_801F856C(), handle) + 0x90) >> 7) & 31;
                     if ((k == 0 && kind == 10) || (k == 1 && kind == 8) || (k == 2 && kind == 9)) {
                         no = yes; if (consume) fn_8023EE28(original);
                     }

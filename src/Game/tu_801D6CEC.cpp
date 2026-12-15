@@ -83,7 +83,7 @@ extern "C" void fn_801D789C(void* child) {
 }
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* base, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" u8 fn_801CD2F8(s32 id);
 extern "C" void __dl__FPv(void* p);
@@ -101,7 +101,7 @@ static inline void tu6cec_set(f32* d, f32 x, f32 y, f32 z) { d[0] = x; d[1] = y;
 
 static inline void tu6cec_kill(s32 id) {
     if (id >= 0) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != 0) {
             a[0x11c] = 0;
         }
@@ -313,7 +313,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
     case 1: {
         off = g->ids[0];
         if (off >= 0) {
-            char* a = (char*)fn_801F666C(fn_801F856C(), off);
+            char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), off);
             if (a != 0) {
                 *(JGeometry::TVec3<f32>*)(a + 0xc) = *(JGeometry::TVec3<f32>*)g->pos;
             }
@@ -345,7 +345,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
         for (i = 0; i < 16; i++) {
             id = g->ids[i];
             if (id >= 0) {
-                char* a = (char*)fn_801F666C(fn_801F856C(), id);
+                char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
                 if (a != 0) {
                     u16 ang = -(s16)(g->m54 + i * 0xfff);
                     f32 center;
@@ -401,7 +401,7 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
     }
     s32 id = g->ids[0];
     if (id >= 0) {
-        char* a = (char*)fn_801F666C(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (a != 0) {
             f32 vx, vy;
             if (player >= 0 && player < 4) {
@@ -453,7 +453,7 @@ extern "C" void fn_801D72C0(Tu6CECGroup* g, Tu6CECVec p) {
     for (; i < 16; i++, off += 0xfff) {
         id = g->ids[i];
         if (id >= 0) {
-            char* a = (char*)fn_801F666C(fn_801F856C(), id);
+            char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (a != 0) {
                 s16 ang = -(s16)(g->m54 + off);
                 JGeometry::TVec3<f32> d;

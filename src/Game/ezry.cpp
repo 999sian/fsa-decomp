@@ -157,7 +157,7 @@ extern "C" s32 fn_8023AF14(f32* box, s32 room, u8 flag, f32 r);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
 extern "C" void* fn_801F856C(void);
-extern "C" char* fn_801F666C(void* mgr, s32 h);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 h);
 extern "C" s32 fn_801F2718(void* p, u32 name);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_80230FD0(s32 i, s32 v);
@@ -257,13 +257,13 @@ extern "C" void fn_8016088C(char* p) {
         } else {
             *(s32*)(p + 0x254) = fn_801F2718(p, 'ZLD2');
             h = *(s32*)(p + 0x254);
-            if (h >= 0 && fn_801F666C(fn_801F856C(), h) != 0) {
+            if (h >= 0 && ActorPool_GetByHandle(fn_801F856C(), h) != 0) {
                 lbl_8053AB9C = 0x20;
                 *(s32*)(p + 0x230) = 2;
             } else {
                 *(s32*)(p + 0x254) = fn_801F2718(p, 'ZLD4');
                 h = *(s32*)(p + 0x254);
-                if (h >= 0 && fn_801F666C(fn_801F856C(), h) != 0) {
+                if (h >= 0 && ActorPool_GetByHandle(fn_801F856C(), h) != 0) {
                     lbl_8053ABEC = 0x20;
                     *(s32*)(p + 0x230) = 2;
                 }
@@ -313,7 +313,7 @@ extern "C" void fn_8016088C(char* p) {
                 ty = *(f32*)(p + 0x288);
             }
         } else {
-            char* a = fn_801F666C(fn_801F856C(), h);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), h);
             if (a != 0) {
                 if (*(s32*)(p + 0x264) == *(s32*)(a + 4)) {
                     tx = *(f32*)(a + 0xc);
@@ -510,11 +510,10 @@ extern "C" void fn_80161290(char* p) {
     if (st == 0 || st == 5) {
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
             u8* e = lbl_8050EC80 + *(s32*)(lbl_8050EC80 + 0x10) * 0xc8;
-            u8 flags = e[0x87];
-            if (!(flags & 1)) {
+            if (!(e[0x87] & 1)) {
+                e[0x87] |= 1;
                 u8* g = lbl_80529DEC;
-                e[0x87] = flags | 1;
-                fn_8043D67C(lbl_8053AED0, 0x339, 0, g[0x24f]);
+                fn_8043D67C(lbl_8053AED0, 0x339, 0, lbl_80529DEC[0x24f]);
             }
         }
     }

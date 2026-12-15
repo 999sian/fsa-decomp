@@ -155,7 +155,7 @@ void fn_80210A30(void* this_, IbbmRect* out);
 void fn_8030C058(void* dl, IbbmRect* r);
 void* fn_801F856C();
 s32 fn_801F82CC(void* mgr, void* actor, u8 layer, f32 radius);
-void* fn_801F666C(void* base, s32 id);
+void* ActorPool_GetByHandle(void* base, s32 id);
 void fn_801CB538(u32 id, void* pos, u32 a, u32 b);
 s32 fn_801CD950(f32* value, f32 target, f32 step);
 void fn_80210990(void* this_, s32 dir, IbbmRect* out);
@@ -200,7 +200,7 @@ s32 fn_8020FF4C(void* this_) {
     if (p->mBounds60.x1 - p->mBounds60.x0 > 0.0f && p->mBounds60.y1 - p->mBounds60.y0 > 0.0f) {
         s32 id = fn_801F82CC(fn_801F856C(), this_, p->mLayerFlag, 32.0f);
         if (id >= 0 && id != p->mActorHandle) {
-            IbbmOtherActor* other = (IbbmOtherActor*)fn_801F666C(fn_801F856C(), id);
+            IbbmOtherActor* other = (IbbmOtherActor*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (other != 0) {
                 if (other->mActorFourCC == 'SWBM') {
                     fn_801CB538(p->mRoomId, other->mPos, 0, 0);

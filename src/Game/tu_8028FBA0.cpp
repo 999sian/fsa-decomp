@@ -66,7 +66,7 @@ extern const f64 lbl_80540638;
 
 void* fn_8013CC50(s32, void*, s32, s32, s32, s32, void*, s32, f32);
 void fn_801F349C(Actor*, u32, f32*);
-Actor* fn_801F666C(void*, s32);
+Actor* ActorPool_GetByHandle(void*, s32);
 void* fn_801F856C(void);
 void fn_80238244(s32);
 BOOL fn_80240670(char*);
@@ -1222,7 +1222,7 @@ void fn_80292944(char* p) {
     if ((u8)fn_8025F684(p)) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
-            Actor* actor = fn_801F666C(fn_801F856C(), actorId);
+            Actor* actor = ActorPool_GetByHandle(fn_801F856C(), actorId);
             fn_802D6A9C();
             if (actor != NULL) {
                 fn_801F349C(actor, U32(p, 0x3b4), (f32*)(p + 0x2f4));
@@ -1378,7 +1378,7 @@ void fn_802932BC(char* p) {
     if ((u8)fn_8025F684(p)) {
         s32 actorId = S32(p, 0xd68);
         if (actorId >= 0) {
-            Actor* actor = fn_801F666C(fn_801F856C(), actorId);
+            Actor* actor = ActorPool_GetByHandle(fn_801F856C(), actorId);
             fn_802D6A9C();
             if (actor != NULL) {
                 fn_801F349C(actor, U32(p, 0x3b4), (f32*)(p + 0x2f4));

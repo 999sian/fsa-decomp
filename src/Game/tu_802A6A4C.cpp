@@ -79,7 +79,7 @@ extern "C" u8 fn_80235004(s32);
 extern "C" s32 fn_802D7E1C(void*, u32);
 extern "C" u8 fn_8022E39C(s32, s32);
 extern "C" void fn_801F0E34(void*, u32, void*);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_802302C4(s32, s32, s32);
 extern "C" u8 fn_80230188(s32);
 extern void* lbl_8053AAF8;
@@ -174,7 +174,7 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             } else { self->v10((u8)player, 1); self->field_230 = 6; }
         } else {
             if (actor < 0) break;
-            u8* other = (u8*)fn_801F666C(fn_801F856C(), actor);
+            u8* other = (u8*)ActorPool_GetByHandle(fn_801F856C(), actor);
             if (!other) break;
             if (lbl_8046C838[kind] != *(u32*)(other + 0x1a0)) break;
             self->field_250 = -1; self->field_254 = kind;
@@ -289,9 +289,28 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
         for (; i < count; off += 4, i++) {
             u8* obj = *(u8**)((u8*)fn_801F856C() + off + 8);
             if (obj != 0 && (*(s32*)(obj + 0x1a0) == 0x53575434 || *(s32*)(obj + 0x1a0) == 0x4c4f5357) &&
-                *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170) &&
-                ((*(u32*)(obj + 0x90) & 0x1f) == 1 || (*(u32*)(obj + 0x90) & 0x1f) == 2)) {
-                checkLinkedSwitch(p, lbl_8046C828, *(u32*)(obj + 0x90));
+                *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
+                u32 v = *(u32*)(obj + 0x90);
+                if ((v & 0x1f) == 1 || (v & 0x1f) == 2) {
+                    for (s32 k = 0; k < 4; k++) {
+                        if (*(u32*)((u8*)p + 0x25c) == ((v >> lbl_8046C828[k]) & 0x1f)) {
+                            *(u32*)((u8*)p + 0x260) = v >> 27;
+                            if (fn_802D800C(fn_802D6A9C(), *(s32*)((u8*)p + 0x260))) {
+                                p->v19(-1);
+                                *((u8*)p + 0x11c) = 0;
+                            } else if (*(u16*)((u8*)p + 0x258) == 0x13 || *(u16*)((u8*)p + 0x258) == 0x51) {
+                                if (*(u16*)((u8*)p + 0x258) == 0x13) {
+                                    *(u16*)((u8*)p + 0x258) = 0x12;
+                                } else {
+                                    *(u16*)((u8*)p + 0x258) = 0x51;
+                                }
+                                p->v10(0xff, 0);
+                                fn_802A3884(lbl_8053AC98, &p->field_0C, -1, p->field_04, *(u16*)((u8*)p + 0x258));
+                            }
+                            break;
+                        }
+                    }
+                }
             }
         }
         if (*(u16*)((u8*)p + 0x258) == 0x43 || *(u16*)((u8*)p + 0x258) == 0x68 ||

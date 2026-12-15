@@ -435,7 +435,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
-extern "C" u8* fn_801F666C(void*,s32);
+extern "C" u8* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
 extern "C" u8 fn_80384C58(s32,s32);
 extern "C" void fn_801F6884(void*);
@@ -582,20 +582,20 @@ extern "C" void fn_8019F3AC(u8* p) {
      else{spawn.x=lbl_8053E490;direction=0;}
      spawn.y=lbl_8053E4D0;
      id=Actor_CreateByID(fn_801F856C(),0x53594B59,0,&spawn,1,-1,-1);
-     if(id>=0){u8* obj=fn_801F666C(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=direction;}
+     if(id>=0){u8* obj=ActorPool_GetByHandle(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=direction;}
      (*(s32*)(p+0x23c))=120;
    }
    if((*(s32*)(p+0x240))==0){
      spawn.x=lbl_8053E48C;spawn.y=lbl_8053E4D4;
      id=Actor_CreateByID(fn_801F856C(),0x53594B59,0,&spawn,2,-1,-1);
-     if(id>=0){u8* obj=fn_801F666C(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=1;}
+     if(id>=0){u8* obj=ActorPool_GetByHandle(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=1;}
      (*(s32*)(p+0x240))=60;(*(s32*)(p+0x250))++;
      if((*(s32*)(p+0x250))>=3){(*(s32*)(p+0x250))=0;(*(s32*)(p+0x240))=(s32)(lbl_8053E4D8*sykyRand01())+90;}
    }
    if((*(s32*)(p+0x244))==0){
      spawn.x=lbl_8053E490;spawn.y=lbl_8053E4DC;
      id=Actor_CreateByID(fn_801F856C(),0x53594B59,0,&spawn,3,-1,-1);
-     if(id>=0){u8* obj=fn_801F666C(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=0;}
+     if(id>=0){u8* obj=ActorPool_GetByHandle(fn_801F856C(),id);if(obj)*(s32*)(obj+0x98)=0;}
      (*(s32*)(p+0x244))=100;(*(s32*)(p+0x254))++;
      if((*(s32*)(p+0x254))>=3)(*(s32*)(p+0x254))=0;
    }

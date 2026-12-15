@@ -308,7 +308,7 @@ extern "C" void fn_803279D0(Osin* p) {
 }
 #pragma opt_propagation reset
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
 extern "C" u8 fn_801F6758(f32* pos, s32 room, f32 r);
 extern "C" void fn_803283FC(u8* this_) {
@@ -326,7 +326,7 @@ extern "C" void fn_803283FC(u8* this_) {
         if (idx == *(s32*)(this_ + 0x198)) {
             continue;
         }
-        p = (u8*)fn_801F666C(fn_801F856C(), idx);
+        p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (p == 0) {
             continue;
         }

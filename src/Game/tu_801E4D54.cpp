@@ -16,7 +16,7 @@ extern "C" void fn_801E4D74(u8* this_) {
 
 extern "C" u8* fn_801F856C();
 extern "C" s32 fn_801F7818(u8* this_, u32 fourcc, s32 room, u8** list, s32 max);
-extern "C" s32 fn_801F666C(u8* a, s32 id);
+extern "C" s32 ActorPool_GetByHandle(u8* a, s32 id);
 extern "C" void fn_801D7874(u8* p);
 extern "C" void fn_801D7830(u8* p);
 extern "C" void fn_801EB00C(u8*, f32*, f32*);
@@ -65,7 +65,7 @@ extern "C" void fn_801E4D88(u8* this_) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;
         }
-        u8* e = (u8*)fn_801F666C(fn_801F856C(), id);
+        u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
         if (e == 0) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;
@@ -281,8 +281,9 @@ extern "C" s32 fn_801D05F8(u8* this_, u8* pos, f32 range);
 extern "C" u32 fn_801D0280(u8* this_);
 extern "C" f32 sincosTable___5JMath[];
 extern "C" void fn_801E5BA8(u8* this_, u8* actor, f32* dir, u8 flag) {
-    u8* p = this_;
+    u8* p;
     s32 id = *(s32*)(actor + 0x198);
+    p = this_;
     for (int i = 0; i < 16; i++, p += 0x14) {
         if (*(u8*)(p + 0x30c) == 0 || *(s32*)(p + 0x308) != id) {
             continue;
@@ -296,8 +297,8 @@ extern "C" void fn_801E5BA8(u8* this_, u8* actor, f32* dir, u8 flag) {
             *(u8*)(this_ + i * 0x14 + 0x30d) = 1;
             return;
         } else {
-            JGeometry::TVec2<f32> v;
             s32 idx = fn_801D05F8(this_, this_ + 0xc, lbl_8053F594);
+            JGeometry::TVec2<f32> v;
             if (idx >= 0 && this_[idx * 0x18 + 0x2a8] == 0) {
                 u32 ang = fn_801D0280(this_);
                 v.set(JMath::sincosTable_.mTable[(u16)ang >> 5].first, JMath::sincosTable_.mTable[(u16)ang >> 5].second);

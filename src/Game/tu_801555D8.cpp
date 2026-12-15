@@ -17,7 +17,7 @@ public:
 };
 
 extern "C" void* fn_801F856C(void);
-extern "C" void* fn_801F666C(void*, s32);
+extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern void* lbl_804A00C8[];
 extern f32 lbl_8053D378;
 extern f32 lbl_8053D39C;
@@ -242,18 +242,32 @@ extern "C" void fn_80155B44(char* self) {
     s32 dir = 0;
     u8 hit = 0;
     u8 flag = 1;
+    char* o;
+    s32 idx;
+    s32 i;
+    s32 n;
 
     if (*(u16*)(self + 0x94) == 2) {
         if (*(u16*)(self + 0x2aa) == 0xffff) {
             fn_802D6A9C();
             if (!fn_802DCD0C()) {
-                JGeometry::TVec2<f32> xy(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
-                *(u16*)(self + 0x2aa) = fn_80226998(&xy, *(s32*)(self + 0x4));
+                f32 xy[2];
+                s32 room = *(s32*)(self + 0x4);
+                f32 y = *(f32*)(self + 0x10);
+                f32 x = *(f32*)(self + 0xc);
+                xy[0] = x;
+                xy[1] = y;
+                *(u16*)(self + 0x2aa) = fn_80226998(xy, room);
             }
             return;
         } else {
-            JGeometry::TVec2<f32> xy(*(f32*)(self + 0xc), *(f32*)(self + 0x10));
-            if (*(u16*)(self + 0x2aa) == (u16)fn_80226998(&xy, *(s32*)(self + 0x4))) {
+            f32 xy[2];
+            s32 room = *(s32*)(self + 0x4);
+            f32 y = *(f32*)(self + 0x10);
+            f32 x = *(f32*)(self + 0xc);
+            xy[0] = x;
+            xy[1] = y;
+            if (*(u16*)(self + 0x2aa) == (u16)fn_80226998(xy, room)) {
                 return;
             }
             *(s32*)(self + 0x254) = 0x28;
@@ -299,9 +313,9 @@ extern "C" void fn_80155B44(char* self) {
                 fn_80154590(self + 0x60, -12.0f, -12.0f, 12.0f, 12.0f);
                 *(s32*)(self + 0x284) = fn_801F2718(self, 'HBMB');
                 fn_80154590(self + 0x60, -8.0f, -8.0f, 8.0f, 8.0f);
-                s32 id = *(s32*)(self + 0x284);
-                if (id >= 0) {
-                    char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                idx = *(s32*)(self + 0x284);
+                if (idx >= 0) {
+                    o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                     if (o != 0) {
                         if (*(s32*)(o + 0x238) != 0 && *(u16*)(o + 0x94) == 0) {
                             *(s32*)(self + 0x98) = ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(o + 0xc) - *(f32*)(self + 0xc), *(f32*)(o + 0x10) - *(f32*)(self + 0x10)) * 10430.378f));
@@ -345,9 +359,9 @@ extern "C" void fn_80155B44(char* self) {
                         *(s32*)(self + 0x230) != 4 && *(u32*)(self + 0x90) != 2) {
                         *(s32*)(self + 0x230) = 3;
                     }
-                    s32 id = *(s32*)(self + 0x284);
-                    if (id >= 0) {
-                        char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                    idx = *(s32*)(self + 0x284);
+                    if (idx >= 0) {
+                        o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                         if (o != 0) {
                             fn_801583D4(&dropVel, 0.0f, 0.0f, 5.0f);
                             *(JGeometry::TVec3<f32>*)(o + 0x3c) = dropVel;
@@ -564,9 +578,9 @@ extern "C" void fn_80155B44(char* self) {
             if (dir != -1) {
                 *(s32*)(self + 0x98) = dir;
             }
-            s32 id = *(s32*)(self + 0x280);
-            if (id >= 0 && *(s32*)(self + 0x288) == 1) {
-                char* o = (char*)fn_801F666C(fn_801F856C(), id);
+            idx = *(s32*)(self + 0x280);
+            if (idx >= 0 && *(s32*)(self + 0x288) == 1) {
+                o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                 if (o != 0) {
                     f32 ex = *(f32*)(o + 0xc) - *(f32*)(self + 0xc);
                     f32 ey = *(f32*)(o + 0x10) - *(f32*)(self + 0x10);
@@ -619,21 +633,20 @@ extern "C" void fn_80155B44(char* self) {
             *(s32*)(self + 0x230) = 0;
         }
         break;
-    case 9: {
+    case 9:
         if (dir >= 0) {
             *(s32*)(self + 0x98) = dir;
         }
-        s32 id = *(s32*)(self + 0x280);
-        if ((id < 0 && (dist > 100.0f || dir < 0)) || (id >= 0 && *(s32*)(self + 0x288) == 1)) {
+        idx = *(s32*)(self + 0x280);
+        if ((idx < 0 && (dist > 100.0f || dir < 0)) || (idx >= 0 && *(s32*)(self + 0x288) == 1)) {
             *(s32*)(self + 0x230) = 0xb;
             break;
         }
-        if (id == -2) {
+        if (idx == -2) {
             ((Actor*)self)->v07();
             break;
         }
         *(s32*)(self + 0x23c) = 10;
-    }
     case 6:
         if (*(s32*)(self + 0x238) != 0) {
             *(s32*)(self + 0x274) = lbl_8049FF98[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x25c)];
@@ -668,7 +681,7 @@ extern "C" void fn_80155B44(char* self) {
                 }
             }
             break;
-        case 2: {
+        case 2:
             fn_801583E4(&pos.x, (f32*)(self + 0xc));
             switch (*(s32*)(self + 0x98)) {
             case 0:
@@ -695,24 +708,32 @@ extern "C" void fn_80155B44(char* self) {
                 pos.y -= 10.0f;
                 break;
             }
-            s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(self + 0x4), &pos, 1, -1, -1);
-            if (id >= 0) {
-                char* o = (char*)fn_801F666C(fn_801F856C(), id);
+            idx = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(self + 0x4), &pos, 1, -1, -1);
+            if (idx >= 0) {
+                o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                 fn_801F0E34(self, 0x40085, 0);
                 fn_801F0E34(self, 0x4000d, 0);
                 if (o != 0) {
                     switch (*(s32*)(self + 0x98)) {
                     case 0:
-                        shotVel.set(3.0f, 0.0f, 0.0f);
+                        shotVel.x = 3.0f;
+                        shotVel.y = 0.0f;
+                        shotVel.z = 0.0f;
                         break;
                     case 1:
-                        shotVel.set(-3.0f, 0.0f, 0.0f);
+                        shotVel.x = -3.0f;
+                        shotVel.y = 0.0f;
+                        shotVel.z = 0.0f;
                         break;
                     case 2:
-                        shotVel.set(0.0f, 3.0f, 0.0f);
+                        shotVel.x = 0.0f;
+                        shotVel.y = 3.0f;
+                        shotVel.z = 0.0f;
                         break;
                     case 3:
-                        shotVel.set(0.0f, -3.0f, 0.0f);
+                        shotVel.x = 0.0f;
+                        shotVel.y = -3.0f;
+                        shotVel.z = 0.0f;
                         break;
                     }
                     *(s32*)(o + 0x98) = *(s32*)(self + 0x98);
@@ -721,7 +742,6 @@ extern "C" void fn_80155B44(char* self) {
                 }
             }
             break;
-        }
         case 3:
             if (*(s32*)(self + 0x230) == 9) {
                 *(s32*)(self + 0x270) += 1;
@@ -739,19 +759,19 @@ extern "C" void fn_80155B44(char* self) {
             *(s32*)(self + 0x230) = 3;
         }
         break;
-    case 8: {
+    case 8:
         if (*(s32*)(self + 0x248) == 1) {
             *(s32*)(self + 0x278) = 1;
         }
-        s32 id = *(s32*)(self + 0x280);
-        if (id == -2) {
+        idx = *(s32*)(self + 0x280);
+        if (idx == -2) {
             ((Actor*)self)->v07();
             break;
         }
         if (dir < 0) {
             break;
         }
-        if ((*(s32*)(self + 0x248) == 0 && dist < 80.0f && id < 0) || (id >= 0 && *(s32*)(self + 0x288) == 0)) {
+        if ((*(s32*)(self + 0x248) == 0 && dist < 80.0f && idx < 0) || (idx >= 0 && *(s32*)(self + 0x288) == 0)) {
             fn_8013CC50(*(s32*)(self + 0x4), self + 0xc, 0x358, 0, 1, 0, 0, 1, 0.15f);
             *(s32*)(self + 0x278) = 0;
             *(u32*)(self + 0xb0) = 0x12202;
@@ -759,7 +779,6 @@ extern "C" void fn_80155B44(char* self) {
             *(s32*)(self + 0x230) = 0xa;
         }
         break;
-    }
     case 0xa:
         fn_801F71A4((f32*)(self + 0x298), 1.0f, 0.3f, 1.0f);
         if (*(f32*)(self + 0x298) > 0.9f) {
@@ -835,11 +854,11 @@ extern "C" void fn_80155B44(char* self) {
         }
         break;
     }
-    case 0xe: {
+    case 0xe:
         *(s32*)(self + 0x230) = 0;
-        s32 n = fn_801F7818(fn_801F856C(), 'SLR4', *(s32*)(self + 0x4), list, -1);
-        for (s32 i = 0; i < n; i++) {
-            char* o = list[i];
+        n = fn_801F7818(fn_801F856C(), 'SLR4', *(s32*)(self + 0x4), list, -1);
+        for (i = 0; i < n; i++) {
+            o = list[i];
             if (o != 0 && *(s32*)(self + 0x280) == *(s32*)(o + 0x28c)) {
                 *(s32*)(self + 0x280) = *(s32*)(o + 0x198);
                 *(s32*)(o + 0x290) += 1;
@@ -861,7 +880,6 @@ extern "C" void fn_80155B44(char* self) {
             *(s32*)(self + 0x230) = 8;
         }
         break;
-    }
     case 0xf:
         if (*(s32*)(self + 0x260) == 0) {
             if (*(s32*)(self + 0x23c) == 0 && dir == lbl_8049FE78[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x25c)] &&
@@ -892,9 +910,9 @@ extern "C" void fn_80155B44(char* self) {
                 pos.z += lbl_8049FDA8[*(s32*)(self + 0x98) * 2 + 1];
                 if (*(s32*)(self + 0x284) < 0) {
                     *(s32*)(self + 0x284) = Actor_CreateByID(fn_801F856C(), 'HBMB', *(s32*)(self + 0x4), &pos, 6, -1, -1);
-                    s32 id = *(s32*)(self + 0x284);
-                    if (id >= 0) {
-                        char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                    idx = *(s32*)(self + 0x284);
+                    if (idx >= 0) {
+                        o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                         if (o != 0) {
                             *(s32*)(o + 0x98) = *(s32*)(self + 0x98);
                         }
@@ -903,11 +921,11 @@ extern "C" void fn_80155B44(char* self) {
                 *(s32*)(self + 0x238) += 10;
             }
             if (*(s32*)(self + 0x25c) == 2) {
-                s32 id = *(s32*)(self + 0x284);
-                if (id >= 0) {
-                    char* o = (char*)fn_801F666C(fn_801F856C(), id);
+                idx = *(s32*)(self + 0x284);
+                if (idx >= 0) {
+                    char* bomb = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
                     f32 spd = 1.4f + fn_80154744();
-                    if (o != 0) {
+                    if (bomb != 0) {
                         if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
                             s32 row = *(s32*)(self + 0x290) * 4;
                             bombVel.x = lbl_804A0008[row + *(s32*)(self + 0x98)][0];
@@ -919,24 +937,24 @@ extern "C" void fn_80155B44(char* self) {
                             }
                             bombVel.y = lbl_804A0008[row + *(s32*)(self + 0x98)][1];
                             bombVel.z = 3.0f;
-                            *(JGeometry::TVec3<f32>*)(o + 0x3c) = bombVel;
+                            *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = bombVel;
                         } else {
                             switch (*(s32*)(self + 0x98)) {
                             case 0:
                                 fn_801583D4(&vel0, spd, 0.0f, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel0;
+                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel0;
                                 break;
                             case 1:
                                 fn_801583D4(&vel1, -spd, 0.0f, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel1;
+                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel1;
                                 break;
                             case 2:
                                 fn_801583D4(&vel2, 0.0f, spd, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel2;
+                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel2;
                                 break;
                             case 3:
                                 fn_801583D4(&vel3, 0.0f, -spd, 3.0f);
-                                *(JGeometry::TVec3<f32>*)(o + 0x3c) = vel3;
+                                *(JGeometry::TVec3<f32>*)(bomb + 0x3c) = vel3;
                                 break;
                             }
                         }
@@ -996,9 +1014,9 @@ extern "C" void fn_80155B44(char* self) {
             *(s32*)(self + 0x274) = lbl_8049FEB8[*(s32*)(self + 0x98) * 4 + *(s32*)(self + 0x25c)];
         }
     }
-    s32 id = *(s32*)(self + 0x280);
-    if (id >= 0) {
-        char* o = (char*)fn_801F666C(fn_801F856C(), id);
+    idx = *(s32*)(self + 0x280);
+    if (idx >= 0) {
+        o = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
         if (o != 0) {
             if (*(s32*)(o + 0x288) == 0) {
                 *(s32*)(self + 0x288) = 0;
@@ -1058,7 +1076,7 @@ extern "C" s32 fn_80157C68(char* self) {
 extern "C" void fn_80157E20(char* self) {
     s32 idx = *(s32*)(self + 0x284);
     if (idx >= 0) {
-        void* p = fn_801F666C(fn_801F856C(), idx);
+        void* p = ActorPool_GetByHandle(fn_801F856C(), idx);
         if (p != NULL) {
             JGeometry::TVec3f v;
             v.x = 0.0f;
@@ -1071,7 +1089,7 @@ extern "C" void fn_80157E20(char* self) {
     if (*(s32*)(self + 0x108) <= 0) {
         s32 idx2 = *(s32*)(self + 0x280);
         if (idx2 >= 0) {
-            void* p = fn_801F666C(fn_801F856C(), idx2);
+            void* p = ActorPool_GetByHandle(fn_801F856C(), idx2);
             if (p != NULL) *(s32*)((char*)p + 0x290) -= 1;
         }
     }
@@ -1083,12 +1101,12 @@ extern "C" void* fn_80157ED0(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         s32 idx = *(s32*)(p + 0x280);
         if (idx >= 0) {
-            void* found = fn_801F666C(fn_801F856C(), idx);
+            void* found = ActorPool_GetByHandle(fn_801F856C(), idx);
             if (found != 0) *(s32*)((char*)found + 0x290) -= 1;
         }
         idx = *(s32*)(p + 0x284);
         if (idx >= 0) {
-            void* found = fn_801F666C(fn_801F856C(), idx);
+            void* found = ActorPool_GetByHandle(fn_801F856C(), idx);
             if (found != 0) {
                 JGeometry::TVec3f v;
                 v.x = 0.0f;

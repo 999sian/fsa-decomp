@@ -66,7 +66,7 @@ extern "C" s32 fn_8023BA68(void* box, s32 room, void* pos, s32 a);
 extern "C" s32 fn_8023A6CC(void* box, s32 room);
 extern "C" s32 fn_801F8108(void* actor, u32 type, s32 handle, f32 radius);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
-extern "C" u8* fn_801F666C(void* mgr, s32 id);
+extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801BEDBC(void* actor);
 extern "C" void fn_801F0E34(void* actor, u32 a, s32 b);
 
@@ -126,12 +126,12 @@ extern "C" void fn_802CB230(void* this_) {
     case 0:
         if (*(s32*)(p + 0x254) == 0 && (r31 >= 0 || r27 >= 0 || r30 >= 0 || r28 >= 0 || r26 >= 0)) {
             if (r30 >= 0) {
-                u8* a = fn_801F666C(fn_801F856C(), r30);
+                u8* a = ActorPool_GetByHandle(fn_801F856C(), r30);
                 if (a != 0 && *(u32*)(a + 0x1a0) == 0x4c4e424d) {
-                    fn_801BEDBC(fn_801F666C(fn_801F856C(), r30));
+                    fn_801BEDBC(ActorPool_GetByHandle(fn_801F856C(), r30));
                 }
             } else if (r26 >= 0) {
-                u8* a = fn_801F666C(fn_801F856C(), r26);
+                u8* a = ActorPool_GetByHandle(fn_801F856C(), r26);
                 if (a != 0 && *(u16*)(a + 0x94) == 0) {
                     return;
                 }
@@ -184,12 +184,12 @@ extern "C" void fn_802CB230(void* this_) {
             if (r31 >= 0 || r27 >= 0 || r30 >= 0 || r28 >= 0 || r26 >= 0) {
                 *(s32*)(p + 0x254) = 1;
                 if (r30 >= 0) {
-                    u8* a = fn_801F666C(fn_801F856C(), r30);
+                    u8* a = ActorPool_GetByHandle(fn_801F856C(), r30);
                     if (a != 0 && *(u32*)(a + 0x1a0) == 0x4c4e424d) {
-                        fn_801BEDBC(fn_801F666C(fn_801F856C(), r30));
+                        fn_801BEDBC(ActorPool_GetByHandle(fn_801F856C(), r30));
                     }
                 } else if (r26 >= 0) {
-                    u8* a = fn_801F666C(fn_801F856C(), r26);
+                    u8* a = ActorPool_GetByHandle(fn_801F856C(), r26);
                     if (a != 0 && *(u16*)(a + 0x94) == 0) {
                         return;
                     }

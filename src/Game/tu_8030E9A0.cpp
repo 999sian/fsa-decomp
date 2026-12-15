@@ -150,7 +150,7 @@ extern "C" const f32 lbl_80541738, lbl_80541740, lbl_80541748, lbl_8054174C, lbl
 extern "C" f32 lbl_80471368[];
 extern "C" s32 lbl_80471398[];
 extern "C" s32 fn_801F78F4(void*,u32,s32);
-extern "C" Actor* fn_801F666C(void*,s32);
+extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_803513C0(void*);
 extern "C" void fn_803511F0(void*);
 extern "C" void* fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
@@ -224,7 +224,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  s32 index=-1;
  for(;;){
  s32 found=fn_801F78F4(fn_801F856C(),'SMRI',index); index=found; if(found<0)break;
- SmriActor* actor=(SmriActor*)fn_801F666C(fn_801F856C(),found);
+ SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(fn_801F856C(),found);
  if(actor->state!=8)continue;
  if(actor->field_110!=p->field_110)continue;
  actor->state=9; break;
@@ -300,7 +300,7 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  fn_8013CC50(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
  fn_8013CC50(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
  p->field_11C=0;break;
- case 9:{Actor* actor=fn_801F666C(fn_801F856C(),p->handle);if(actor)fn_803511F0(actor);p->field_11C=0;break;}
+ case 9:{Actor* actor=ActorPool_GetByHandle(fn_801F856C(),p->handle);if(actor)fn_803511F0(actor);p->field_11C=0;break;}
  }
 }
 

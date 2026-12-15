@@ -28,7 +28,7 @@ extern "C" void fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, 
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5, s32 a6, s32 a7);
 extern "C" JGeometry::TVec3f* fn_8023E724(s32);
 extern "C" void* lbl_8053AF80;
@@ -208,8 +208,11 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 0x23c) < 100) {
         if (*(s32*)(p + 4) < 8) {
+            u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+            u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+            u8 r = lbl_80543170[*(s32*)(p + 0x238)];
             screScore(*(s32*)(p + 0x23c) / 10, JGeometry::TVec3f(*(f32*)(p + 0xc) - lbl_805431B4, *(f32*)(p + 0x10), *(f32*)(p + 0x14)),
-                      JUtility::TColor(lbl_80543170[*(s32*)(p + 0x238)], lbl_80543174[*(s32*)(p + 0x238)], lbl_80543178[*(s32*)(p + 0x238)], (u8)alpha));
+                      JUtility::TColor(r, g, b, (u8)alpha));
         }
         alpha = lbl_80543194 * (*(s32*)(p + 0x230) / lbl_80543198);
         if (*(s32*)(p + 4) < 8) {
@@ -221,8 +224,9 @@ extern "C" void fn_80393228(void* this_) {
         }
     } else if (*(s32*)(p + 4) < 8) {
         u8 r = lbl_80543170[*(s32*)(p + 0x238)];
-        screScore(10, *(JGeometry::TVec3f*)(p + 0xc),
-                  JUtility::TColor(r, lbl_80543174[*(s32*)(p + 0x238)], lbl_80543178[*(s32*)(p + 0x238)], (u8)alpha));
+        u8 b = lbl_80543178[*(s32*)(p + 0x238)];
+        u8 g = lbl_80543174[*(s32*)(p + 0x238)];
+        screScore(10, *(JGeometry::TVec3f*)(p + 0xc), JUtility::TColor(r, g, b, (u8)alpha));
     }
 }
 #pragma opt_propagation reset
@@ -290,7 +294,7 @@ extern "C" void fn_80393514(void* this_) {
                 }
                 }
                 if (slot >= 0) {
-                    u8* c = (u8*)fn_801F666C(fn_801F856C(), slot);
+                    u8* c = (u8*)ActorPool_GetByHandle(fn_801F856C(), slot);
                     if (c != 0) {
                         JGeometry::TVec3f v;
                         v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
@@ -306,7 +310,7 @@ extern "C" void fn_80393514(void* this_) {
             pos.set(x, y, lbl_805431B8);
             slot = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
             if (slot >= 0) {
-                u8* c = (u8*)fn_801F666C(fn_801F856C(), slot);
+                u8* c = (u8*)ActorPool_GetByHandle(fn_801F856C(), slot);
                 if (c != 0) {
                     JGeometry::TVec3f v;
                     v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);

@@ -14,7 +14,7 @@ struct ActorGroup_8021F064 {
 
 extern "C" {
 void* fn_801F856C();
-void* fn_801F666C(void* mgr, s32 id);
+void* ActorPool_GetByHandle(void* mgr, s32 id);
 u8 fn_8021D794(void* actor);
 void fn_8021D764(void* actor);
 void fn_8021D734(void* actor);
@@ -32,7 +32,7 @@ extern "C" bool fn_8021F094(const ActorGroup_8021F064* g) {
     bool result = true;
     s32 i = 0;
     while (i < n) {
-        void* actor = fn_801F666C(fn_801F856C(), p->mIds[0]);
+        void* actor = ActorPool_GetByHandle(fn_801F856C(), p->mIds[0]);
         if (actor != NULL && !fn_8021D794(actor)) {
             result = false;
             break;
@@ -48,7 +48,7 @@ void fn_8021F130(ActorGroup_8021F064* g) {
     int i;
     if (g->mCount > 0 && (g->mFlags & 3)) {
         for (i = 0; (s32)i < g->mCount; i++) {
-            s32 tmp = (s32)fn_801F666C(fn_801F856C(), g->mIds[i]);
+            s32 tmp = (s32)ActorPool_GetByHandle(fn_801F856C(), g->mIds[i]);
             actor = (void*)tmp;
             if (actor != NULL) {
                 if (g->mFlags & 1) {

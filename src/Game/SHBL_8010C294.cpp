@@ -11,12 +11,12 @@ static inline JGeometry::TVec3<f32> SHBL_neg(const JGeometry::TVec3<f32>& v) {
 
 extern "C" void* fn_801F856C();
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 
 static inline void SHBL_spawn(u8* this_, u32 tag, const s32& n) {
     s32 id = fn_801F8544(fn_801F856C(), tag, *(s32*)(this_ + 4), this_ + 0xc, n);
     if (id >= 0) {
-        fn_801F666C(fn_801F856C(), id);
+        ActorPool_GetByHandle(fn_801F856C(), id);
     }
 }
 
@@ -84,7 +84,7 @@ extern "C" void fn_801F0D20(void* this_, s32 a);
 extern "C" void* fn_801F856C();
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
     switch (mode) {
@@ -204,7 +204,7 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
             for (s32 i = 0; i < 1; i++) {
                 s32 id = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, lbl_80464328[idx]);
                 if (id >= 0) {
-                    fn_801F666C(fn_801F856C(), id);
+                    ActorPool_GetByHandle(fn_801F856C(), id);
                 }
             }
             break;

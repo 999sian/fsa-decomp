@@ -39,7 +39,7 @@ extern char lbl_8046A384[];
 extern void* lbl_8053AB10;
 extern "C" void* fn_801F856C();
 extern "C" s32 fn_801F82CC(void* mgr, u8* this_, u8 kind, f32 radius);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801CC8E4(void* actor);
 extern "C" const f32 lbl_8053F9D4;
 extern "C" const f32 lbl_8053F9D8;
@@ -189,11 +189,11 @@ extern "C" void fn_8020B558(u8* this_) {
 }
 
 extern "C" void* fn_801F856C();
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_802075D8(void*, u16);
 extern "C" void v07__5ActorFv(void*);
 extern "C" void fn_8020B74C(u8* this_) {
-    void* actor = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+    void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
     if (actor != 0) {
         fn_802075D8(actor, *(u16*)(this_ + 0x94));
     }
@@ -239,7 +239,7 @@ extern "C" s32 fn_8020B848(u8* this_) {
         *(f32*)(this_ + 0x6C) - *(f32*)(this_ + 0x64) > 0.0f) {
         s32 player = fn_801F285C(this_, 0, &out, 1, -1);
         if (player >= 0) {
-            void* actor = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+            void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
             if (actor != 0) {
                 fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), fn_8023E724(player), out);
             }
@@ -254,14 +254,14 @@ extern "C" s32 fn_8020B918(u8* this_) {
         s32 room;
         s32 id = fn_801F82CC(fn_801F856C(), this_, *(u8*)(this_ + 0x195), lbl_8053F9D4);
         if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
-            void* actor = fn_801F666C(fn_801F856C(), id);
+            void* actor = ActorPool_GetByHandle(fn_801F856C(), id);
             if (actor != 0) {
                 room = *(s32*)(this_ + 0x4);
                 u8* base = (u8*)fn_802D6A9C() + 0x10000;
                 if ((base + room)[0x31df] == 0 && *(f32*)(this_ + 0x14) > lbl_8053F9D8 &&
                     fn_801CC8E4(actor)) {
                 } else {
-                    void* target = fn_801F666C(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+                    void* target = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
                     if (target != 0) {
                         JGeometry::TVec3<f32> d(*(JGeometry::TVec3<f32>*)(this_ + 0xc));
                         d -= *(JGeometry::TVec3<f32>*)((u8*)actor + 0x3c);
@@ -307,7 +307,7 @@ extern "C" s32 fn_8020BA58(u8* p) {
     s32 r = 0;
     if (idx >= 0) {
         r = 1;
-        void* actor = fn_801F666C(fn_801F856C(), *(s32*)(p + 0x2A8));
+        void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x2A8));
         if (actor != 0) {
             JGeometry::TVec3f d(*(JGeometry::TVec3f*)fn_8023E724(idx));
             u32 mode = 0;

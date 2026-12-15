@@ -9,7 +9,7 @@ struct IfckActorObj {
 };
 
 extern "C" void* fn_801F856C(void);
-extern "C" IfckActorObj* fn_801F666C(void* mgr, s32 handle);
+extern "C" IfckActorObj* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" u8 fn_8012F008(IfckActorObj* ifck);
 
 class IfckRegistry {
@@ -38,7 +38,7 @@ extern "C" BOOL fn_8012F3E4(const IfckRegistry& reg) {
     }
     const s32* ids = &reg.mCount;
     for (int i = 0; i < n; ids++, i++) {
-        IfckActorObj* obj = fn_801F666C(fn_801F856C(), ids[1]);
+        IfckActorObj* obj = ActorPool_GetByHandle(fn_801F856C(), ids[1]);
         if (obj == 0) {
             return FALSE;
         }

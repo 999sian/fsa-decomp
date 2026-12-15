@@ -765,7 +765,7 @@ extern "C" u8 fn_801CC820(s32 id, void* pos);
 extern "C" u8 fn_801CC538(s32 id, void* a, void* pos, s32* out);
 extern "C" void fn_801CC640(s32 id, s32* a, void* pos);
 extern "C" void* fn_801F856C(void);
-extern "C" char* fn_801F666C(void* base, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" u8 fn_801EAC54(void* list, u32 v);
 
 extern "C" u8 fn_8020E030(char* this_) {
@@ -815,7 +815,7 @@ extern "C" u8 fn_8020E030(char* this_) {
     } else {
         id = n;
         if (id >= 0) {
-            char* a = fn_801F666C(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
             if (a != 0 && fn_801EAC54(this_ + 0x1dc, *(u32*)(a + 0x198))) {
                 r = 1;
             }

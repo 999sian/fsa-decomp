@@ -8,7 +8,7 @@
 
 extern "C" char lbl_804AC810[];
 extern "C" u32 fn_801F856C(void);
-extern "C" int fn_801F666C(u32 a, u32 b);
+extern "C" int ActorPool_GetByHandle(u32 a, u32 b);
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void* fn_8023E724(s32 i);
 extern "C" s32 fn_8022E970(s32 i);
@@ -89,7 +89,7 @@ extern "C" f32 lbl_805424E0;
 extern "C" const f32 lbl_805424E8;
 extern "C" const f32 lbl_805424EC;
 static inline u8* fobeChild(u8* p, s32 i) {
-	return (u8*)fn_801F666C(fn_801F856C(), *(u32*)(p + i * 4 + 0x240));
+	return (u8*)ActorPool_GetByHandle(fn_801F856C(), *(u32*)(p + i * 4 + 0x240));
 }
 static inline u32 fobeSpawnRupee(u8* p, f32* pos, u8 type) {
 	return Actor_CreateByID(fn_801F856C(), 0x52555059, *(u32*)(p + 4), pos, type | 0x1000000, -1, -1);
@@ -298,7 +298,7 @@ extern "C" void fn_80349B18(u8* this_) {
 			s16 ang = (s32)(lbl_805424F8 * fobeRandom(lbl_8053AAF8, 0x19660d));
 			for (s32 k = 0; k < 14; k++) {
 				u32 id = fobeSpawnRupee(this_, pos, (k & 1) + 1);
-				h = (u8*)fn_801F666C(fn_801F856C(), id);
+				h = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
 				if (h != 0) {
 					JGeometry::TVec3f vel;
 					s16 a = ang + (k * 0x10000) / 14;
@@ -360,7 +360,7 @@ extern "C" Actor* fn_8034A3E8(Actor* param_1, s16 param_2)
         *(void**)param_1 = lbl_804AC810;
         do {
             u32 r = fn_801F856C();
-            u32 h = fn_801F666C(r, slot[0x90]);
+            u32 h = ActorPool_GetByHandle(r, slot[0x90]);
             if (h != 0) {
                 ((Actor*)h)->detach();
             }

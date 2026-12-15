@@ -28,7 +28,7 @@ extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
 extern "C" void* fn_801F856C(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
-extern "C" char* fn_801F666C(void* mgr, s32 id);
+extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
 extern "C" void fn_801D63D0(char* p);
 extern "C" void fn_801E4D54(char* p);
@@ -51,6 +51,7 @@ static inline f32 tu801E3618_invSqrt(f32 x) {
     return y;
 }
 
+#pragma opt_propagation off
 extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     u8 flag;
     s32 idx;
@@ -65,8 +66,10 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     if (inRoom) {
         x1 = *(f32*)(p + 0x5e0);
         y1 = *(f32*)(p + 0x5e4);
-        x2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e8) + x1;
-        y2 = lbl_8053F510 * (f32)*(u8*)(p + 0x5e9) + y1;
+        x2 = x1;
+        y2 = y1;
+        x2 += lbl_8053F510 * (f32)*(u8*)(p + 0x5e8);
+        y2 += lbl_8053F510 * (f32)*(u8*)(p + 0x5e9);
     } else {
         idx = *(s32*)(p + 0x5d8);
         u8* base = (u8*)fn_802D6A9C();
@@ -98,8 +101,7 @@ extern "C" u8 fn_801E3618(u8* p, void* obj, f32* pos) {
     }
     return ret;
 }
-
-#pragma opt_propagation off
+#pragma opt_propagation reset
 extern "C" u8 fn_801E376C(char* this_) {
     u8 ret = 0;
     s32 state = *(s32*)(this_ + 0x248);
@@ -367,7 +369,7 @@ extern "C" u8 fn_801E4094(char* this_) {
                 *(f32*)(this_ + 0x68) = x2;
                 *(f32*)(this_ + 0x6c) = y2;
                 if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
-                    char* obj = fn_801F666C(fn_801F856C(), id);
+                    char* obj = ActorPool_GetByHandle(fn_801F856C(), id);
                     if (obj != 0 && *(u32*)(obj + 0x1a0) == 0x48424D42 && *(u16*)(obj + 0x94) == 1) {
                         JGeometry::TVec3f d(*(JGeometry::TVec3f*)(this_ + 0xc));
                         d.sub(*(JGeometry::TVec3f*)(obj + 0x3c));
@@ -490,17 +492,15 @@ extern "C" f32 lbl_8053F538;
 extern "C" f32 lbl_8053F53C;
 extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" u8 fn_801E44CC(u8* p, const f32* a, f32* b, f32* n) {
-    JGeometry::TBox2<f32> box = *(JGeometry::TBox2<f32>*)(p + 0x80);
     JGeometry::TVec2<f32> d;
+    JGeometry::TBox2<f32> box(*(JGeometry::TBox2<f32>*)(p + 0x80));
     box.addPos(*(JGeometry::TVec2<f32>*)b);
     s32 ret = fn_801CC29C(a, (f32*)&box, (f32*)&d);
     b[0] += d.x;
     b[1] += d.y;
     if (n != NULL) {
         d.normalize();
-        n[0] = d.x;
-        n[1] = d.y;
-        n[2] = 0.0f;
+        ((JGeometry::TVec3<f32>*)n)->set(d.x, d.y, 0.0f);
     }
     return ret;
 }

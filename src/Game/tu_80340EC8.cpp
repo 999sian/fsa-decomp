@@ -54,7 +54,7 @@ extern "C" void* lbl_8053AB10;
 extern "C" void* fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801F0E34(void* self, s32 id, s32 flag);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" void* fn_801F666C(void* mgr, s32 handle);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void fn_801F6884(void* mgr);
 extern "C" void fn_8030C210(void* cam, void* pos);
 extern "C" u8 lbl_804AC4B8[];
@@ -162,7 +162,7 @@ extern "C" void fn_803410DC(u8* p) {
             *(s32*)(p + 0x234) = 0xa;
         }
         if (*(u8*)(p + 0x255) == 1) {
-            u8* obj = (u8*)fn_801F666C(fn_801F856C(), *(s32*)(p + 0x244));
+            u8* obj = (u8*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x244));
             if (obj != NULL && *(f32*)(obj + 0x14) <= lbl_805422C0) {
                 fn_801F6884(fn_801F856C());
                 *(u8*)(p + 0x255) = 0;
@@ -177,7 +177,7 @@ extern "C" void fn_803410DC(u8* p) {
         }
         break;
     case 9:
-        if (fn_801F666C(fn_801F856C(), *(s32*)(p + 0x244)) == NULL) {
+        if (ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x244)) == NULL) {
             if (*(u8*)(p + 0x254) == 0 && *(s32*)(p + 0x240) <= 0) {
                 if (((u8*)lbl_8053AAF8)[0x7f] == 1) {
                     fn_80138B7C(lbl_8053AAF8);

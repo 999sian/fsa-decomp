@@ -210,7 +210,7 @@ extern "C" void fn_802D7E34(void* mgr, u32 id);
 extern "C" u8 fn_801F2FAC(void* a);
 extern "C" void fn_8022ADE4(void);
 extern "C" void fn_801F6204(void* mgr, s32 a);
-extern "C" void* fn_801F666C(void* mgr, s32 id);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" s32 fn_80138A30(void* p);
 extern "C" void fn_802F601C(void* handle, void* pos, f32 a, f32 b, s32 c, s32 d);
@@ -707,7 +707,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 3: {
         s32 id = this_->mChildId;
         if (id >= 0) {
-            BpohActor* other = (BpohActor*)fn_801F666C(fn_801F856C(), id);
+            BpohActor* other = (BpohActor*)ActorPool_GetByHandle(fn_801F856C(), id);
             if (other != 0) {
                 other->mHome = this_->mPos;
                 other->mAngle = this_->mAngle + 0x8000;

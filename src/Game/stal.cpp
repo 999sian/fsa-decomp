@@ -74,7 +74,7 @@ extern "C" s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
 
 #include "JSystem/JMath/JMath.h"
 extern "C" s32 Actor_CreateByID(void*, u32, u32, void*, s32, s32, s32);
-extern "C" char* fn_801F666C(void*, s32);
+extern "C" char* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801EE4F0(void*);
 extern "C" void fn_8013CC50(u32, void*, s32, s32, s32, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32);
@@ -277,7 +277,7 @@ landed:
 {
 if(*(u32*)(this_ + 0x90)==2) {
 handle=Actor_CreateByID(fn_801F856C(),'OKTM',*(u32*)(this_ + 0x4),this_+0xc,2,-1,-1);
-char* actor=fn_801F666C(fn_801F856C(),handle);
+char* actor=ActorPool_GetByHandle(fn_801F856C(),handle);
 if(actor!=0) {
 JGeometry::TVec3<f32> velocity;
 velocity.x=1.8f*JMASinShort(ang);

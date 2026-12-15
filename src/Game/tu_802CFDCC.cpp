@@ -119,7 +119,7 @@ static inline void drawSobCF(Actor* actor, const JGeometry::TVec3f& pos, s32 spr
     }
 }
 extern "C" void* fn_801F856C();
-extern "C" void* fn_801F666C(void* mgr, s32 idx);
+extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void fn_801F35AC(Actor* a);
 extern "C" void fn_801F71A4(void* a, f32 b, f32 c, f32 d);
@@ -296,7 +296,7 @@ extern "C" void fn_802D010C(Actor* p) {
         for (i = 0; i < self->field_244 + 1; i++) {
             handle = self->field_274[i];
             if (handle >= 0) {
-                if (fn_801F666C(fn_801F856C(), handle) == 0) {
+                if (ActorPool_GetByHandle(fn_801F856C(), handle) == 0) {
                     self->field_274[i] = -1;
                     self->field_674++;
                 }

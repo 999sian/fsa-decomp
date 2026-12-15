@@ -17,7 +17,7 @@ s32 fn_801F8544(void* pool, u32 type, u32 owner, const Vec* position, u32 parame
 s32 fn_801F7818(void* pool, u32 type, s32 owner, Actor** output, s32 excludedID);
 s32 Actor_CreateByID(void* pool, u32 type, u32 owner, const Vec* position,
                      u32 parameter, s32 arg6, s32 arg7);
-Actor* fn_801F666C(void* pool, s32 id);
+Actor* ActorPool_GetByHandle(void* pool, s32 id);
 u8 fn_801F2618(Actor* actor, f32* output, u32 flags);
 void* fn_802D6A9C();
 s16 fn_801F6874(u32 dir);
@@ -300,7 +300,7 @@ extern "C" Actor* fn_801537A0(Actor* actor, s16 del)
         {
             s32 id = *(s32*)((u8*)actor + 0x2A4);
             if (id >= 0) {
-                Actor* target = fn_801F666C(fn_801F856C(), id);
+                Actor* target = ActorPool_GetByHandle(fn_801F856C(), id);
                 if (target != NULL) {
                     *(s32*)((u8*)target + 0x290) = -1;
                 }
@@ -332,7 +332,7 @@ extern "C" void fn_8015394C(Actor* actor)
     if (*(s32*)((u8*)actor + 0x108) <= 0) {
         s32 id = *(s32*)((u8*)actor + 0x2A4);
         if (id >= 0) {
-            Actor* target = fn_801F666C(fn_801F856C(), id);
+            Actor* target = ActorPool_GetByHandle(fn_801F856C(), id);
             if (target != NULL) {
                 *(s32*)((u8*)target + 0x290) = -1;
             }
@@ -342,7 +342,7 @@ extern "C" void fn_8015394C(Actor* actor)
     if (state >= 6 && state <= 9) {
         s32 id = *(s32*)((u8*)actor + 0x2A4);
         if (id >= 0) {
-            Actor* target = fn_801F666C(fn_801F856C(), id);
+            Actor* target = ActorPool_GetByHandle(fn_801F856C(), id);
             if (target != NULL) {
                 *(s32*)((u8*)target + 0x290) = -1;
             }
@@ -714,7 +714,7 @@ extern "C" f32 fn_80154378(f32 value)
 
 extern "C" Actor* fn_8015445C(s32 id)
 {
-    return fn_801F666C(fn_801F856C(), id);
+    return ActorPool_GetByHandle(fn_801F856C(), id);
 }
 
 extern "C" void fn_80154490(Actor* actor)
