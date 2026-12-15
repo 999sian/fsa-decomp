@@ -37,97 +37,98 @@ static inline u32 Tu802CA284_isActive(s32 i) {
 }
 
 #pragma opt_common_subs off
-extern "C" void fn_802CA284(u8* this_) {
-    u8* p;
-    s32 i;
-    u8* self;
+// Draws each active player's item or magic feedback icon above their on-screen position.
+extern "C" void fn_802CA284(u8* actor) {
+    u8* playerSlot;
+    s32 playerIndex;
+    u8* iconActor;
 
-    self = this_;
-    p = self;
-    for (i = 0; i < 4; i++) {
-        if (fn_802D6A9C()[0x131ef] == 0 && *(s32*)(p + 0x27c) != 0) {
-            DrawRec rec;
-            f32 mtx[3][4];
-            u8* tag = (u8*)&rec.w10;
-            u32 hit = (lbl_8053AAF8[0x82] & (u8)((u32)1 << i)) != 0;
+    iconActor = actor;
+    playerSlot = iconActor;
+    for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+        if (fn_802D6A9C()[0x131ef] == 0 && *(s32*)(playerSlot + 0x27c) != 0) {
+            DrawRec draw;
+            f32 transform[3][4];
+            u8* tintBytes = (u8*)&draw.w10;
+            u32 isActive = (lbl_8053AAF8[0x82] & (u8)((u32)1 << playerIndex)) != 0;
 
-            if (hit == 1) {
-                switch (*(s32*)(p + 0x28c)) {
+            if (isActive == 1) {
+                switch (*(s32*)(playerSlot + 0x28c)) {
                 case 1: {
-                    JGeometry::TVec3<f32> pos;
-                    void* tex;
+                    JGeometry::TVec3<f32> iconPosition;
+                    void* texture;
 
-                    mtx[0][3] = lbl_80540D94;
-                    mtx[1][3] = lbl_80540D94;
-                    mtx[2][3] = lbl_80540D94;
-                    rec.b1c = 1;
-                    rec.b1d = 1;
-                    rec.b2d = 1;
-                    tag[0] = lbl_80540D88[*(s32*)(p + 0x244)];
-                    tag[1] = lbl_80540D8C[*(s32*)(p + 0x244)];
-                    tag[2] = lbl_80540D90[*(s32*)(p + 0x244)];
-                    tag[3] = self[0x274 + i];
-                    mtx[0][0] = lbl_80540D98; mtx[0][1] = lbl_80540D94; mtx[0][2] = lbl_80540D94;
-                    mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
-                    mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
-                    rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
-                    tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(p + 0x244)]);
-                    pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
-                    if (*(s32*)(self + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
+                    transform[0][3] = lbl_80540D94;
+                    transform[1][3] = lbl_80540D94;
+                    transform[2][3] = lbl_80540D94;
+                    draw.b1c = 1;
+                    draw.b1d = 1;
+                    draw.b2d = 1;
+                    tintBytes[0] = lbl_80540D88[*(s32*)(playerSlot + 0x244)];
+                    tintBytes[1] = lbl_80540D8C[*(s32*)(playerSlot + 0x244)];
+                    tintBytes[2] = lbl_80540D90[*(s32*)(playerSlot + 0x244)];
+                    tintBytes[3] = iconActor[0x274 + playerIndex];
+                    transform[0][0] = lbl_80540D98; transform[0][1] = lbl_80540D94; transform[0][2] = lbl_80540D94;
+                    transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
+                    transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
+                    draw.w18 = transform;
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(playerSlot + 0x244)]);
+                    iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
+                    if (*(s32*)(iconActor + 4) < 8) {
+                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
                 case 2: {
-                    JGeometry::TVec3<f32> pos;
-                    void* tex;
+                    JGeometry::TVec3<f32> iconPosition;
+                    void* texture;
 
-                    mtx[0][3] = lbl_80540D94;
-                    mtx[1][3] = lbl_80540D94;
-                    mtx[2][3] = lbl_80540D94;
-                    rec.b1c = 1;
-                    rec.b1d = 1;
-                    rec.b2d = 1;
-                    tag[0] = 0xf2;
-                    tag[1] = 0x49;
-                    tag[2] = 0x12;
-                    tag[3] = self[0x274 + i];
-                    mtx[0][0] = lbl_80540D98; mtx[0][1] = lbl_80540D94; mtx[0][2] = lbl_80540D94;
-                    mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
-                    mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
-                    rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
-                    tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
-                    pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
-                    if (*(s32*)(self + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
+                    transform[0][3] = lbl_80540D94;
+                    transform[1][3] = lbl_80540D94;
+                    transform[2][3] = lbl_80540D94;
+                    draw.b1c = 1;
+                    draw.b1d = 1;
+                    draw.b2d = 1;
+                    tintBytes[0] = 0xf2;
+                    tintBytes[1] = 0x49;
+                    tintBytes[2] = 0x12;
+                    tintBytes[3] = iconActor[0x274 + playerIndex];
+                    transform[0][0] = lbl_80540D98; transform[0][1] = lbl_80540D94; transform[0][2] = lbl_80540D94;
+                    transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
+                    transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
+                    draw.w18 = transform;
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
+                    iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
+                    if (*(s32*)(iconActor + 4) < 8) {
+                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
                 case 3: {
-                    JGeometry::TVec3<f32> pos;
-                    void* tex;
+                    JGeometry::TVec3<f32> iconPosition;
+                    void* texture;
 
-                    mtx[0][3] = lbl_80540D94;
-                    mtx[1][3] = lbl_80540D94;
-                    mtx[2][3] = lbl_80540D94;
-                    rec.b1c = 1;
-                    rec.b1d = 1;
-                    rec.b2d = 1;
-                    tag[0] = 0xf2;
-                    tag[1] = 0x49;
-                    tag[2] = 0x12;
-                    tag[3] = self[0x274 + i];
-                    mtx[0][0] = lbl_80540D98; mtx[0][1] = lbl_80540D94; mtx[0][2] = lbl_80540D94;
-                    mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
-                    mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
-                    rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
-                    tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
-                    pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
-                    if (*(s32*)(self + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
+                    transform[0][3] = lbl_80540D94;
+                    transform[1][3] = lbl_80540D94;
+                    transform[2][3] = lbl_80540D94;
+                    draw.b1c = 1;
+                    draw.b1d = 1;
+                    draw.b2d = 1;
+                    tintBytes[0] = 0xf2;
+                    tintBytes[1] = 0x49;
+                    tintBytes[2] = 0x12;
+                    tintBytes[3] = iconActor[0x274 + playerIndex];
+                    transform[0][0] = lbl_80540D98; transform[0][1] = lbl_80540D94; transform[0][2] = lbl_80540D94;
+                    transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540D98; transform[1][2] = lbl_80540D94;
+                    transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540D98;
+                    draw.w18 = transform;
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    texture = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
+                    iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
+                    if (*(s32*)(iconActor + 4) < 8) {
+                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
@@ -136,35 +137,35 @@ extern "C" void fn_802CA284(u8* this_) {
                 case 6:
                 case 7:
                 case 8: {
-                    JGeometry::TVec3<f32> pos;
-                    void* tex;
+                    JGeometry::TVec3<f32> iconPosition;
+                    void* texture;
 
-                    mtx[0][3] = lbl_80540D94;
-                    mtx[1][3] = lbl_80540D94;
-                    mtx[2][3] = lbl_80540D94;
-                    rec.b1c = 1;
-                    rec.b1d = 1;
-                    rec.b2d = 1;
-                    tag[0] = 0xff;
-                    tag[1] = 0xff;
-                    tag[2] = 0xff;
-                    tag[3] = self[0x274 + i];
-                    mtx[0][0] = lbl_80540DA0; mtx[0][1] = lbl_80540D94; mtx[0][2] = lbl_80540D94;
-                    mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540DA0; mtx[1][2] = lbl_80540D94;
-                    mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540DA0;
-                    rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
-                    tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(p + 0x28c) - 4]);
-                    pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
-                    if (*(s32*)(self + 4) < 8) {
-                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
+                    transform[0][3] = lbl_80540D94;
+                    transform[1][3] = lbl_80540D94;
+                    transform[2][3] = lbl_80540D94;
+                    draw.b1c = 1;
+                    draw.b1d = 1;
+                    draw.b2d = 1;
+                    tintBytes[0] = 0xff;
+                    tintBytes[1] = 0xff;
+                    tintBytes[2] = 0xff;
+                    tintBytes[3] = iconActor[0x274 + playerIndex];
+                    transform[0][0] = lbl_80540DA0; transform[0][1] = lbl_80540D94; transform[0][2] = lbl_80540D94;
+                    transform[1][0] = lbl_80540D94; transform[1][1] = lbl_80540DA0; transform[1][2] = lbl_80540D94;
+                    transform[2][0] = lbl_80540D94; transform[2][1] = lbl_80540D94; transform[2][2] = lbl_80540DA0;
+                    draw.w18 = transform;
+                    *(JGeometry::TVec3<f32>*)(iconActor + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(playerIndex, transform));
+                    texture = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(playerSlot + 0x28c) - 4]);
+                    iconPosition.set(*(f32*)(iconActor + 0xc), *(f32*)(iconActor + 0x10) - lbl_80540D9C, *(f32*)(iconActor + 0x14));
+                    if (*(s32*)(iconActor + 4) < 8) {
+                        fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &iconPosition, texture, (u8*)&draw);
                     }
                     break;
                 }
                 }
             }
         }
-        p += 4;
+        playerSlot += 4;
     }
 }
 #pragma opt_common_subs on
