@@ -3569,7 +3569,8 @@ void fn_8024D134(char* p) {
     st = getModeB(p);
     if (st == 5) return;
     st = getModeB(p);
-    if (st == 4) { return; } else {
+    if (st == 4) return;
+    {
     U8(p, 0x121d) = 0;
     if (PTR(p, 0x1388) != 0) {
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), (void*)S32(p, 0x1388));
@@ -3938,115 +3939,116 @@ static inline void adjustRupees(char* p, s32 n) {
 }
 
 #pragma opt_lifetimes off
-void fn_8024E694(char* p, s32 a0, s32 flag0) {
-    s32 a = a0;
-    JGeometry::TVec3<f32> pos = V3(p, 0x8);
-    s32 kind = S32(p, 0x3b4);
-    u8 f2;
-    s32 flag = flag0;
-    s32 lim, idx;
+// Drop rupees at the active player's position and deduct their value from the balance.
+void fn_8024E694(char* player, s32 requestedRupees, s32 useDenomination) {
+    s32 amount = requestedRupees;
+    JGeometry::TVec3<f32> dropPosition = V3(player, 0x8);
+    s32 room = S32(player, 0x3b4);
+    u8 specialDrop;
+    s32 useDenominationIndex = useDenomination;
+    s32 balance, denominationIndex;
 
-    getTurnOwnerPlace(p, pos, kind);
-    f2 = 0;
-    if (S32(p, 0x1240) == 0x51) {
-        f2 = 1;
+    getTurnOwnerPlace(player, dropPosition, room);
+    specialDrop = 0;
+    if (S32(player, 0x1240) == 0x51) {
+        specialDrop = 1;
     }
 
-    lim = availableRupees(p);
-    if (a > lim) {
-        a = availableRupees(p);
+    balance = availableRupees(player);
+    if (amount > balance) {
+        amount = availableRupees(player);
     }
-    if (S32(p, 0x3b4) >= 8) {
-        if (a < 1) {
+    if (S32(player, 0x3b4) >= 8) {
+        if (amount < 1) {
             return;
         }
-        if (a < 5) {
-            a = 1;
-        } else if (a < 0x14) {
-            a = 5;
-        } else if (a < 0x32) {
-            a = 0x14;
-        } else if (a < 0x64) {
-            a = 0x32;
-        } else if (a < 0x96) {
-            a = 0x64;
-        } else if (a < 0xc8) {
-            a = 0x96;
-        } else if (a < 0x12c) {
-            a = 0xc8;
-        } else if (a < 0x3e8) {
-            a = 0x12c;
-        } else if (a < 0x5dc) {
-            a = 0x3e8;
-        } else if (a < 0x7d0) {
-            a = 0x5dc;
-        } else if (a < 0xbb8) {
-            a = 0x7d0;
+        if (amount < 5) {
+            amount = 1;
+        } else if (amount < 0x14) {
+            amount = 5;
+        } else if (amount < 0x32) {
+            amount = 0x14;
+        } else if (amount < 0x64) {
+            amount = 0x32;
+        } else if (amount < 0x96) {
+            amount = 0x64;
+        } else if (amount < 0xc8) {
+            amount = 0x96;
+        } else if (amount < 0x12c) {
+            amount = 0xc8;
+        } else if (amount < 0x3e8) {
+            amount = 0x12c;
+        } else if (amount < 0x5dc) {
+            amount = 0x3e8;
+        } else if (amount < 0x7d0) {
+            amount = 0x5dc;
+        } else if (amount < 0xbb8) {
+            amount = 0x7d0;
         } else {
-            a = 0xbb8;
+            amount = 0xbb8;
         }
-        flag = 1;
+        useDenominationIndex = 1;
     }
 
-    if ((u8)flag) {
-        switch (a) {
+    if ((u8)useDenominationIndex) {
+        switch (amount) {
         case 1:
-            idx = 0;
+            denominationIndex = 0;
             break;
         case 5:
-            idx = 1;
+            denominationIndex = 1;
             break;
         case 0x14:
-            idx = 2;
+            denominationIndex = 2;
             break;
         case 0x32:
-            idx = 3;
+            denominationIndex = 3;
             break;
         case 0x64:
-            idx = 4;
+            denominationIndex = 4;
             break;
         case 0x96:
-            idx = 5;
+            denominationIndex = 5;
             break;
         case 0xc8:
-            idx = 6;
+            denominationIndex = 6;
             break;
         case 0x12c:
-            idx = 7;
+            denominationIndex = 7;
             break;
         case 0x3e8:
-            idx = 8;
+            denominationIndex = 8;
             break;
         case 0x5dc:
-            idx = 9;
+            denominationIndex = 9;
             break;
         case 0x7d0:
-            idx = 10;
+            denominationIndex = 10;
             break;
         case 0xbb8:
-            idx = 11;
+            denominationIndex = 11;
             break;
         default:
             return;
         }
-        if (f2) {
-            Actor_CreateByID(GetActorPool(), 0x474f4c44, (void*)kind, &pos, idx | 0x70000, -1, -1);
+        if (specialDrop) {
+            Actor_CreateByID(GetActorPool(), 'GOLD', (void*)room, &dropPosition, denominationIndex | 0x70000, -1, -1);
         } else {
-            Actor_CreateByID(GetActorPool(), 0x474f4c44, (void*)kind, &pos, idx | 0x40000, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'GOLD', (void*)room, &dropPosition, denominationIndex | 0x40000, -1, -1);
         }
-        adjustRupees(p, -a);
+        adjustRupees(player, -amount);
     } else {
-        lim = availableRupees(p);
-        if (a > lim) {
-            a = availableRupees(p);
+        balance = availableRupees(player);
+        if (amount > balance) {
+            amount = availableRupees(player);
         }
-        if (a > 0) {
-            if (f2) {
-                Actor_CreateByID(GetActorPool(), 0x474f4c44, (void*)kind, &pos, a | 0x60000, -1, -1);
+        if (amount > 0) {
+            if (specialDrop) {
+                Actor_CreateByID(GetActorPool(), 'GOLD', (void*)room, &dropPosition, amount | 0x60000, -1, -1);
             } else {
-                Actor_CreateByID(GetActorPool(), 0x474f4c44, (void*)kind, &pos, a, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'GOLD', (void*)room, &dropPosition, amount, -1, -1);
             }
-            adjustRupees(p, -a);
+            adjustRupees(player, -amount);
         }
     }
 }
