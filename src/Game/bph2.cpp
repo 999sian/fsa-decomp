@@ -307,7 +307,7 @@ extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
 extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
-extern "C" s32 fn_8022F3DC(s32 idx);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_8022D75C(s32 idx);
 extern "C" void fn_802303FC(s32 idx, f32* pos, s32 a);
 extern "C" void fn_80230498(s32 idx, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -761,7 +761,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 *(f32*)(this_ + 0x40) = lbl_8053E0C8;
                 if (idx >= 0) {
                     if (IsPlayerLinked(idx)) {
-                        *(s32*)(this_ + 0x254) = fn_8022F3DC(idx);
+                        *(s32*)(this_ + 0x254) = GetPlayerLinkTargetIndex(idx);
                     } else {
                         *(s32*)(this_ + 0x254) = idx;
                     }
@@ -999,7 +999,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 fn_80230498(*(s32*)(this_ + 0x254), this_ + 0x2c4, *(s32*)(this_ + 0x258) + 0xaf, 0xff, -0x80, -0x80, 1);
                 for (i = 0; i < 4; i++) {
                     if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i) && IsPlayerLinked(i) &&
-                        *(s32*)(this_ + 0x254) == fn_8022F3DC(i)) {
+                        *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
                         fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
                         fn_801F71A4(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         fn_801F71A4(&sp38.y, sp44.y, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
@@ -1051,7 +1051,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (i != *(s32*)(this_ + 0x254) && fn_8023F264(i) && IsPlayerLinked(i) &&
-                *(s32*)(this_ + 0x254) == fn_8022F3DC(i)) {
+                *(s32*)(this_ + 0x254) == GetPlayerLinkTargetIndex(i)) {
                 fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
                 fn_801F71A4(&sp38.x, *(f32*)(this_ + 0x2c4), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 fn_801F71A4(&sp38.y, *(f32*)(this_ + 0x2c8), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));

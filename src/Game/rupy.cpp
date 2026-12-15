@@ -219,7 +219,7 @@ extern "C" u8 fn_8023B848(s32 d, void* rect, u32 room, void* out8);
 extern "C" u8 fn_80234C5C(s32 idx);
 extern "C" u8 fn_8022B7C4(s32 idx);
 extern "C" u8 IsPlayerLinked(s32 idx);
-extern "C" s32 fn_8022F3DC(s32 idx);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_802D7F40(void* rec, u32 sw);
 extern "C" void fn_802D7F84(void* rec, u32 sw, s32 on);
 extern "C" void fn_8043D67C(void* mgr, s32 id, s32 arg, s32 flag);
@@ -347,7 +347,7 @@ extern "C" void fn_8032ABE0(void* this_) {
             *(f32*)(p + 0x238) = lbl_80541D90;
             i = idx;
             if (IsPlayerLinked(idx) == 1) {
-                i = fn_8022F3DC(idx);
+                i = GetPlayerLinkTargetIndex(idx);
             }
             if (*(s32*)((u8*)fn_802D6A9C() + 4) == 0 && *(s32*)((u8*)fn_802D6A9C() + 8) == 0 &&
                 fn_802D7F40(fn_802D6A9C(), 0) == 0) {

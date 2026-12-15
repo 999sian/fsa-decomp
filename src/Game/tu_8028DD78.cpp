@@ -24,7 +24,7 @@ extern "C" s32 fn_80138A30(s32 value);
 extern "C" s32 fn_8022E970(s32 value);
 extern "C" u8 IsPlayerLinked(s32 index);
 extern "C" s32 fn_8022F340(s32 index);
-extern "C" s32 fn_8022F3DC(s32 value);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 value);
 extern "C" s32 lbl_8053AAF8;
 extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
     f32 local[4];
@@ -96,7 +96,7 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
                 i = -1;
             }
         }
-        t = fn_8022F3DC(3);
+        t = GetPlayerLinkTargetIndex(3);
         for (j = 0; j < 3; j++) {
             if (t == param_2[j]) {
                 if (j == 2) {

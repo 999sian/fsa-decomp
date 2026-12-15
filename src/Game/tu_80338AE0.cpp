@@ -29,7 +29,7 @@ extern "C" s32 fn_8022E970(s32);
 extern "C" u8 fn_80234A88(s32);
 extern "C" void fn_8022CA6C(s32,s32,s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_8022E8D4(s32);
 extern "C" void fn_80230498(s32,void*,s32,u8,s8,s8,s32);
 extern "C" void fn_801F71A4(void*,f32,f32,f32);
@@ -151,7 +151,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         } else {
             for(s32 i=0;i<4;i++) {
                 s32 owner;
-                if(IsPlayerLinked(i)==0) owner=i; else owner=fn_8022F3DC(i);
+                if(IsPlayerLinked(i)==0) owner=i; else owner=GetPlayerLinkTargetIndex(i);
                 movePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 if(actor->linked[owner]) {
                     otherPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(owner);

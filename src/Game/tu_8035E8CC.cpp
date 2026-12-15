@@ -201,7 +201,7 @@ static Unk8035E8CCFunc lbl_804AD7F8[] = {
 };
 extern u8 lbl_80529DEC[];
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_8035EE34(void* this_) {
     f32* v;
     s32 i;
@@ -234,7 +234,7 @@ extern "C" void fn_8035EE34(void* this_) {
             n = 0;
         }
         if (IsPlayerLinked(n)) {
-            n = fn_8022F3DC(n);
+            n = GetPlayerLinkTargetIndex(n);
         }
         fn_80230498(n, (char*)this_ + 0xc, *(s32*)((char*)this_ + 0x250) + *(s32*)((char*)this_ + 0x248), 0xff, -0x80, -0x80, 1);
     }

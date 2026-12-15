@@ -60,7 +60,7 @@ s32 fn_8023B8E4(void* box, s32 room, JGeometry::TVec2<f32>* pos, s32 a);
 s32 fn_8022CAF8(s32 player);
 u8 fn_8022F478(s32 player);
 u8 IsPlayerLinked(s32 player);
-s32 fn_8022F3DC(s32 player);
+s32 GetPlayerLinkTargetIndex(s32 player);
 u32 fn_8023EEB4(s32 player);
 s32 fn_8023EF50(s32 player);
 void fn_8023EE28(s32 player);
@@ -398,7 +398,7 @@ extern "C" void fn_802C59D8(char* p) {
                     }
                 } else {
                     for (s32 i = 0; i < 4; i++) {
-                        if (i == d->player || (IsPlayerLinked(i) == 1 && d->player == fn_8022F3DC(i))) {
+                        if (i == d->player || (IsPlayerLinked(i) == 1 && d->player == GetPlayerLinkTargetIndex(i))) {
                             if (fn_8023EEB4(i) == 'KEY0') {
                                 s32 handle = fn_8023EF50(i);
                                 char* key = ActorPool_GetByHandle(GetActorPool(), handle);
@@ -569,7 +569,7 @@ extern "C" void fn_802C59D8(char* p) {
             if (fn_802308E0(d->player) == 1) {
                 s32 owner = d->player;
                 if (IsPlayerLinked(d->player)) {
-                    owner = fn_8022F3DC(d->player);
+                    owner = GetPlayerLinkTargetIndex(d->player);
                 }
                 for (s32 i = 0; i < 4; i++) {
                     JGeometry::TVec3<f32> from = *GetPlayerPosition(i);
@@ -577,7 +577,7 @@ extern "C" void fn_802C59D8(char* p) {
                     at.x = lbl_80540D08 + from.x;
                     at.y = from.y - lbl_80540D30;
                     at.z = from.z;
-                    if (IsPlayerLinked(i) == 1 && owner == fn_8022F3DC(i)) {
+                    if (IsPlayerLinked(i) == 1 && owner == GetPlayerLinkTargetIndex(i)) {
                         s32 player = d->player;
                         if (i == player) {
                             Actor_CreateByID(GetActorPool(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);

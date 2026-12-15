@@ -55,7 +55,7 @@ extern u8 lbl_8050EC80[];
 extern u8* lbl_8053AAF8;
 
 extern "C" u8 IsPlayerLinked(s32 idx);
-extern "C" s32 fn_8022F3DC(s32 idx);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u16 fn_8023CBC0(s32 v);
 extern "C" u8 fn_8022E438(s32 idx, s32 other);
 extern "C" void* GetPlayerPosition(s32 idx);
@@ -76,7 +76,7 @@ static inline void Hrmn_stepSub(u8* p, s32 a2, s32 a3) {
     u16 cnt;
     s32 idx = a2;
     if (IsPlayerLinked(a2)) {
-        idx = fn_8022F3DC(a2);
+        idx = GetPlayerLinkTargetIndex(a2);
     }
     cnt = fn_8023CBC0(idx);
     f32 f31 = 16.0f * (17.5f + (f32)a3);

@@ -35,7 +35,7 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_80238548(s32, s32, void*, s32);
 extern "C" void* fn_80138A30(void*);
 struct MGYA_Random {
@@ -121,7 +121,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
     }
     fn_801F0E34(this_, 0x40099, 0);
     if (IsPlayerLinked(pl)) {
-        pl = fn_8022F3DC(pl);
+        pl = GetPlayerLinkTargetIndex(pl);
     }
     if (this_->m244 == 1) {
         JGeometry::TVec3f pos = this_->mPos;

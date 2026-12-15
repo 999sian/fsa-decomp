@@ -28,7 +28,7 @@ extern "C" void fn_801597C0(void* a);
 struct TkraG;
 extern "C" TkraG* fn_802D6A9C(void);
 extern "C" bool IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
@@ -156,7 +156,7 @@ extern "C" u8 fn_802EB314(char* p) {
             if (k >= 0x30) {
                 if (lbl_8053AAF8[0x7e] == 1) {
                     if ((u8)IsPlayerLinked(i) == 1) {
-                        if (*(s32*)(p + 0x248) == fn_8022F3DC(i)) {
+                        if (*(s32*)(p + 0x248) == GetPlayerLinkTargetIndex(i)) {
                             if (i == *(s32*)(p + 0x240)) {
                                 param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
                                 room = fn_8023DE58(i);
@@ -190,7 +190,7 @@ extern "C" u8 fn_802EB314(char* p) {
                     }
                 }
             } else {
-                if ((u8)IsPlayerLinked(i) == 1 && *(s32*)(p + 0x248) == fn_8022F3DC(i)) {
+                if ((u8)IsPlayerLinked(i) == 1 && *(s32*)(p + 0x248) == GetPlayerLinkTargetIndex(i)) {
                     if (i == *(s32*)(p + 0x240)) {
                         param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                         room = fn_8023DE58(i);
@@ -251,7 +251,7 @@ extern "C" u16 fn_802F9908(void*, s32, u32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_8022FEB8(void*, s32, s32, s32, s32);
 extern "C" bool IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" bool fn_8023EFEC(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8030AAF4(s32);
@@ -332,7 +332,7 @@ extern "C" void fn_802EB90C(char* this_) {
             fn_8022FEB8(&box,*(s32*)(p + 4),*(s32*)(p + 0x198),1,1);
         }
         *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=fn_8022F3DC(*(s32*)(p + 0x240));
+        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
         if (allowed == 1 && !fn_8023EFEC(*(s32*)(p + 0x240)) && *(s32*)(p + 0x240)==fn_8022EA0C(*(s32*)(p + 0x240)) &&
             fn_80309D6C(lbl_8053AD30,fn_8030AAF4(*(s32*)(p + 0x248)),0x100) != 0 &&
             ((TKRA*)p)->open()) p[0x11c]=0;
@@ -341,7 +341,7 @@ extern "C" void fn_802EB90C(char* this_) {
     case 2: {
         *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
         *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=fn_8022F3DC(*(s32*)(p + 0x240));
+        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
         dx = lbl_805413B0;
         dy = lbl_805413B4;
         for (i = 0, bits = 0, out = p; i < 4; i++, bits += 0x1000000, out += 4) {
@@ -371,7 +371,7 @@ extern "C" void fn_802EB90C(char* this_) {
     case 3:
         *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
         *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=fn_8022F3DC(*(s32*)(p + 0x240));
+        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
         if (((TKRA*)p)->open()) p[0x11c]=0;
         break;
     case 4: break;

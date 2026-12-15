@@ -140,7 +140,7 @@ inline bool changeState(char* p, s32 st, u8 flag) {
 }
 
 extern "C" bool IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" f32 fn_80309FCC(void*, s32);
 extern "C" f32 fn_80309F20(void*, s32);
 
@@ -156,12 +156,12 @@ inline s32 countSharing(const char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -182,12 +182,12 @@ c = 0;
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -208,12 +208,12 @@ inline s32 countSharingT(const char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -259,12 +259,12 @@ inline bool padCheck(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -287,7 +287,7 @@ inline bool padCheck(char* p) {
             cnt = 0;
             for (i = 0; i < S32(p, 0x4); i++) {
                 linked = S32(p, 0xd60);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     cnt++;
                 }
             }
@@ -391,12 +391,12 @@ inline s32 countSharingD134(const char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -596,7 +596,7 @@ void fn_80456154(void*);
 s32 fn_8030AF10(void*, s32, f32*);
 void fn_8030B084(void*, s32, JGeometry::TVec3<f32>);
 s32 fn_8023697C(s32);
-s32 fn_8022F3DC(s32);
+s32 GetPlayerLinkTargetIndex(s32);
 void fn_8023619C(s32);
 void fn_802702C4(char*);
 extern void* lbl_8053AD30;
@@ -665,7 +665,7 @@ inline bool actionReady(char* p) {
             own = 0;
             for (i = 0; i < S32(p, 0x4); i++) {
                 linked = S32(p, 0xd60);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     own++;
                 }
             }
@@ -742,7 +742,7 @@ inline s32 linkRank(char* p) {
     c = 0;
     n = S32(p, 0x4);
     for (int i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
             c++;
         }
     }
@@ -793,7 +793,7 @@ inline BOOL linkRankOwner(char* p) {
         c = 0;
         s32 n = S32(p, 0x4);
         for (i = 0; i < n; i++) {
-            if (linked == fn_8022F3DC(i)) {
+            if (linked == GetPlayerLinkTargetIndex(i)) {
                 c++;
             }
         }
@@ -804,10 +804,10 @@ inline BOOL linkRankOwner(char* p) {
 inline void countIfLinked(const char* p, s32 i, s32& c) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
-        if (linked == fn_8022F3DC(i)) c++;
+        if (linked == GetPlayerLinkTargetIndex(i)) c++;
     } else {
         linked = S32(p, 4);
-        if (linked == fn_8022F3DC(i)) c++;
+        if (linked == GetPlayerLinkTargetIndex(i)) c++;
     }
 }
 inline s32 countSharingCached(const char* p) {
@@ -841,10 +841,10 @@ inline s32 countSharingOwnerCached(const char* p) {
         else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) c++;
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
             } else {
                 linked = S32(p, 4);
-                if (linked == fn_8022F3DC(i)) c++;
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
             }
         } else if (i == S32(p, 0xd60)) c++;
     }
@@ -911,12 +911,12 @@ inline s32 countSharing2(char* p) {
         } else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -942,12 +942,12 @@ inline s32 countSharing3(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -987,7 +987,7 @@ inline s32 linkRank2(char* p) {
     c = 0;
     for (i = 0; i < S32(p, 0x4); i++) {
         l = S32(p, 0xd60);
-        if (l == fn_8022F3DC(i)) {
+        if (l == GetPlayerLinkTargetIndex(i)) {
             c++;
         }
     }
@@ -1013,12 +1013,12 @@ inline s32 countSharingLO(char* p, s32& me) {
         } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -1100,12 +1100,12 @@ inline s32 cnt2(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -1781,12 +1781,12 @@ inline s32 countSharing6(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                   }
               }
@@ -1814,7 +1814,7 @@ inline s32 linkRank6(char* p) {
     c = 0;
     for (i = 0; i < S32(p, 4); i++) {
         l = S32(p, 0xd60);
-        if (l == fn_8022F3DC(i)) c++;
+        if (l == GetPlayerLinkTargetIndex(i)) c++;
     }
     return c + 1;
 }
@@ -2010,12 +2010,12 @@ inline s32 countSharingB(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -2058,8 +2058,8 @@ inline bool padActive3(char* p) {
     }
     return true;
 }
-  inline s32 countSharingC(char* p) { s32 c; s32 i; c = 0; for (i = 0; i < 4; i++) { if (i == S32(p, 0x4)) { c++; } else if (IsPlayerLinked(i)) { s32 linked = S32(p, 0xd60); if (linked >= 0) { if (linked == fn_8022F3DC(i)) { c++; } } else { s32 me = S32(p, 0x4);
-                        if (me == fn_8022F3DC(i)) {
+  inline s32 countSharingC(char* p) { s32 c; s32 i; c = 0; for (i = 0; i < 4; i++) { if (i == S32(p, 0x4)) { c++; } else if (IsPlayerLinked(i)) { s32 linked = S32(p, 0xd60); if (linked >= 0) { if (linked == GetPlayerLinkTargetIndex(i)) { c++; } } else { s32 me = S32(p, 0x4);
+                        if (me == GetPlayerLinkTargetIndex(i)) {
                       c++;
                   }
               }
@@ -2141,12 +2141,12 @@ inline s32 countSharing4(char* p) {
         } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 s32 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -2199,12 +2199,12 @@ inline s32 countSharing5(char* p, s32& me) {
         } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -2843,12 +2843,12 @@ inline s32 countSharing2R(char* p, s32& me) {
         } else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -2908,7 +2908,7 @@ s32 fn_80248778(const char* p) {
     n = *(const s32*)(p + 0x4);
     s32 c = 0;
     for (int i = 0; i < n; i++) {
-        if (linked == fn_8022F3DC(i)) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
             c++;
         }
     }
@@ -2938,12 +2938,12 @@ s32 fn_802487FC(const char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -2963,12 +2963,12 @@ s32 fn_80248970(const char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 linked = S32(p, 0x4);
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -3176,10 +3176,10 @@ inline s32 getLinkedPlayer(const char* p) { return S32(p, 0xd60); }
 inline void countIfLinkedTo(const char* p, s32 i, s32& c) {
     s32 linked = getLinkedPlayer(p);
     if (linked >= 0) {
-        if (linked == fn_8022F3DC(i)) c++;
+        if (linked == GetPlayerLinkTargetIndex(i)) c++;
     } else {
         s32 me = S32(p, 0x4);
-        if (me == fn_8022F3DC(i)) c++;
+        if (me == GetPlayerLinkTargetIndex(i)) c++;
     }
 }
 inline void setTrailPos(PlayerTrail* t, int i, const TrailPos& v) {
@@ -3345,10 +3345,10 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
         if (i == S32(p, 4)) c++;
         else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) c++;
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
             } else {
                 me = S32(p, 4);
-                if (me == fn_8022F3DC(i)) c++;
+                if (me == GetPlayerLinkTargetIndex(i)) c++;
             }
         } else if (i == S32(p,0xd60)) c++;
     }
@@ -4275,12 +4275,12 @@ inline s32 countGrabSharing(char* p) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 me = S32(p, 0x4);
-                if (me == fn_8022F3DC(i)) {
+                if (me == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -4309,12 +4309,12 @@ inline s32 countGrabSharingRef(char* p, s32& target) {
             c++;
         } else if (IsPlayerLinked(i)) {
             if ((target = S32(p, 0xd60)) >= 0) {
-                if (target == fn_8022F3DC(i)) {
+                if (target == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             } else {
                 target = S32(p, 0x4);
-                if (target == fn_8022F3DC(i)) {
+                if (target == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
@@ -4343,7 +4343,7 @@ inline s32 grabLinkRank(char* p) {
     c = 0;
     for (i = 0; i < S32(p, 4); i++) {
         l = S32(p, 0xd60);
-        if (l == fn_8022F3DC(i)) c++;
+        if (l == GetPlayerLinkTargetIndex(i)) c++;
     }
     return c + 1;
 }
@@ -4552,10 +4552,10 @@ inline s32 countSharing50090Q(const char* p, s32& linked, s32& me) {
         if (i == S32(p, 4)) c++;
         else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
-                if (linked == fn_8022F3DC(i)) c++;
+                if (linked == GetPlayerLinkTargetIndex(i)) c++;
             } else {
                 me = S32(p, 4);
-                if (me == fn_8022F3DC(i)) c++;
+                if (me == GetPlayerLinkTargetIndex(i)) c++;
             }
         } else if (i == S32(p,0xd60)) c++;
     }
@@ -5149,7 +5149,7 @@ inline s32 linkRankLive(char* p) {
     s32 c = 0;
     for (s32 i = 0; i < S32(p, 0x4); i++) {
         linked = S32(p, 0xd60);
-        if (linked == fn_8022F3DC(i)) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
             c++;
         }
     }

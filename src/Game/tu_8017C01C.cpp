@@ -167,7 +167,7 @@ extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F6758(void* pos, f32 r, s32 room);
 extern "C" s32 fn_801F285C(void*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
-extern "C" s32 fn_8022F3DC(void);
+extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" u8 fn_8023F264(s32);
@@ -851,7 +851,7 @@ extern "C" void fn_8017C40C(char* this_) {
         }
         fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &idx, &dist, 0, *(s32*)(this_ + 0x24c), 2);
         hit = fn_801F285C(this_, 0, 0, 1, -1);
-        if (hit >= 0 && (*(s32*)(this_ + 0x24c) == hit || *(s32*)(this_ + 0x24c) == fn_8022F3DC())) {
+        if (hit >= 0 && (*(s32*)(this_ + 0x24c) == hit || *(s32*)(this_ + 0x24c) == GetPlayerLinkTargetIndex())) {
             char* b = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x274));
             if (b != 0) {
                 (*(s32*)(this_ + 0x24c))++;

@@ -350,7 +350,7 @@ extern "C" void fn_8021923C(u8* self) {
     u8 fn_8023077C(void);
     u8 fn_801D0B44(u8* self, s32 i);
     u8 IsPlayerLinked(u32 i);
-    int fn_8022F3DC(u32 i);
+    int GetPlayerLinkTargetIndex(u32 i);
     int fn_8030AAF4(s32 i);
     u32 fn_80309D6C(void* w, s32 h, s32 flags);
     s32 fn_80230CFC(s32 i);
@@ -460,7 +460,7 @@ extern "C" void fn_8021923C(u8* self) {
         do {
             if (!fn_801D0B44(self, i)) continue;
             int room;
-            if (IsPlayerLinked(i)) room = fn_8022F3DC(i);
+            if (IsPlayerLinked(i)) room = GetPlayerLinkTargetIndex(i);
             else room = fn_8030AAF4(i);
             if (fn_80309D6C(lbl_8053AD30,room,0x100)==0) continue;
             ay = ((f32*)lbl_8046A640)[fn_80230CFC(i) * 2 + 1];

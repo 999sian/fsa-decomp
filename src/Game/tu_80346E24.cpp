@@ -101,7 +101,7 @@ static inline void OffsetBox(f32* box, f32 x, f32 y) {
 }
 extern "C" BOOL fn_80235580(s32 id);
 extern "C" BOOL fn_8023EA28(s32 id);
-extern "C" s32 fn_8022F3DC(s32 id);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 id);
 extern "C" BOOL fn_8023EBB8(s32 id);
 extern "C" void fn_80230C6C(s32 id);
 extern "C" BOOL fn_8023C830(s32 id);
@@ -188,7 +188,7 @@ extern "C" void Carrot_Update(u8* this_) {
         if (hit == 1 && !(u8)fn_80235580(*(s32*)(p + 0x250)) && !(u8)fn_8023EA28(*(s32*)(p + 0x250))) {
             *(s32*)(p + 0x24c) = 0x2d0;
             if (!flag && (u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                *(s32*)(p + 0x250) = fn_8022F3DC(*(s32*)(p + 0x250));
+                *(s32*)(p + 0x250) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
             }
             if ((u8)fn_8023EBB8(*(s32*)(p + 0x250)) == 1) {
                 fn_80230C6C(*(s32*)(p + 0x250));

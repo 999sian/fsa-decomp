@@ -246,7 +246,7 @@ static inline int getGroupId(int idx) {
 }
 
 extern "C" u8 IsPlayerLinked(int idx);
-extern "C" int fn_8022F3DC(int idx);
+extern "C" int GetPlayerLinkTargetIndex(int idx);
 static inline u8 isEnabled2(int i) {
     if (lbl_8053AC90 == NULL) return 0;
     if (i < 0) return 0;
@@ -427,13 +427,13 @@ void fn_80235B68(int idx, int a) {
             if ((u8)fn_8023F98C(fn_8023F9B0(), idx)) {
                 fn_80270360(lbl_8053AC90->players[idx], a);
             } else if (isLinked3(idx)) {
-                idx = fn_8022F3DC(idx);
+                idx = GetPlayerLinkTargetIndex(idx);
                 if (lbl_8053AC90 == NULL) return;
                 if (!fn_8023F264(idx)) return;
                 if (fn_8018A614(idx)) {
                     fn_80270360(lbl_8053AC90->players[idx], a);
                 } else if (IsPlayerLinked(idx)) {
-                    fn_80235B68(fn_8022F3DC(idx), a);
+                    fn_80235B68(GetPlayerLinkTargetIndex(idx), a);
                 }
             }
         }
@@ -1359,7 +1359,7 @@ int fn_8023BE0C(int idx) {
 int fn_80247C0C(Player*);
 // The retail body is a self-recursive "follow the link chain" helper that
 // MWCC inlined three levels deep; the deeper levels call the out-of-line
-// copies (Player_GetCapabilityFlag, fn_8023F264, IsPlayerLinked/fn_8022F3DC).
+// copies (Player_GetCapabilityFlag, fn_8023F264, IsPlayerLinked/GetPlayerLinkTargetIndex).
 // Written out here level by level.
 int fn_80247B9C(Player*);
 int fn_8023BEA8(int idx) {
@@ -1377,7 +1377,7 @@ int fn_8023BEA8(int idx) {
                 idx = linkTarget3(idx);
                 if (lbl_8053AC90 == NULL) return 0;
                 if (!fn_8023F264(idx)) return 0;
-                if (IsPlayerLinked(idx)) return fn_8023BEA8(fn_8022F3DC(idx));
+                if (IsPlayerLinked(idx)) return fn_8023BEA8(GetPlayerLinkTargetIndex(idx));
                 return fn_80247B9C(lbl_8053AC90->players[idx]);
             }
             return fn_80247B9C(lbl_8053AC90->players[idx]);
@@ -1402,7 +1402,7 @@ int fn_8023C36C(int idx) {
                 idx = linkTarget3(idx);
                 if (lbl_8053AC90 == NULL) return 0;
                 if (!fn_8023F264(idx)) return 0;
-                if (IsPlayerLinked(idx)) return fn_8023C36C(fn_8022F3DC(idx));
+                if (IsPlayerLinked(idx)) return fn_8023C36C(GetPlayerLinkTargetIndex(idx));
                 return fn_80247BD4(lbl_8053AC90->players[idx]);
             }
             return fn_80247BD4(lbl_8053AC90->players[idx]);

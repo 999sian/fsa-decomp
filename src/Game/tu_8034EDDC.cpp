@@ -10,7 +10,7 @@ extern "C" void fn_801F0E34(void* self, u32 id, s32 b);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" void* GetPlayerPosition(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern const f32 lbl_80542618;
 extern const f32 lbl_80542604;
 static JGeometry::TBox2f lbl_8050ADF8[4] = {
@@ -698,7 +698,7 @@ extern "C" s32 fn_80350530(u8* self) {
                     *(s32*)(self + 0x27c) = 0;
                     *(s32*)(self + 0x274) = i;
                     if (IsPlayerLinked(i) == 1) {
-                        *(s32*)(self + 0x274) = fn_8022F3DC(i);
+                        *(s32*)(self + 0x274) = GetPlayerLinkTargetIndex(i);
                     }
                 }
                 *(s32*)(self + 0x270) = 1;
@@ -811,7 +811,7 @@ extern "C" s32 fn_80351020(u8* this_, s32 player);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" s32 fn_8022CCAC(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
-extern "C" s32 fn_8022F3DC(s32 i);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_80235580(s32 i);
 extern "C" s32 fn_8023DE58(s32);
@@ -966,7 +966,7 @@ extern "C" s32 fn_80350974(u8* self) {
         if (self[player + 0x283] == 1 && *(f32*)((u8*)GetPlayerPosition(player) + 8) <= lbl_805425D8 && self[0x288] == 0 &&
             (tmp.squared() <= lbl_80542614 * *(f32*)__float_epsilon) != true) {
             if ((u8)fn_8022F478(player) != 0) {
-                if (self[fn_8022F3DC(player) + 0x283] != 1 || (fn_8022CAF8(player) != 5 && fn_8022CAF8(player) != 4)) {
+                if (self[GetPlayerLinkTargetIndex(player) + 0x283] != 1 || (fn_8022CAF8(player) != 5 && fn_8022CAF8(player) != 4)) {
                     if (fn_80235580(player) != 1) continue;
                 }
             }

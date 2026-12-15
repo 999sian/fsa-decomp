@@ -4,7 +4,7 @@
 #include "types.h"
 #include "JSystem/ResTIMG.h"
 #include "JSystem/JGeometry.h"
-extern "C" void* fn_8022F3DC(void* p);
+extern "C" void* GetPlayerLinkTargetIndex(void* p);
 extern "C" s32 fn_80236228(void* p);
 extern "C" u32 fn_80226998(void* p, s32 layer);
 extern "C" s32 fn_80138A30(void* p);
@@ -125,7 +125,7 @@ extern "C" void fn_801CCD34(const f32* src, f32* dst) {
 
 extern "C" void fn_801CCF34(void* p) {
     if (IsPlayerLinked(p)) {
-        p = fn_8022F3DC(p);
+        p = GetPlayerLinkTargetIndex(p);
     }
     fn_80236228(p);
 }

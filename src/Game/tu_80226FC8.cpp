@@ -194,7 +194,7 @@ extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
     s32 kind = param & 0x7f;
     s32 room = (param >> 24) & 7;
@@ -217,7 +217,7 @@ extern "C" void fn_80227530(u8* p, GateBox box) {
             p[i + 0x234] = 1;
             if (fn_802373EC(i) == 1 && fn_8023725C(i) >= 2 && fn_8023513C(i)) continue;
             if (IsPlayerLinked(i) && fn_8022CAF8(i) != 4) {
-                s32 player = fn_8022F3DC(i);
+                s32 player = GetPlayerLinkTargetIndex(i);
                 if (fn_802373EC(player) == 1 && fn_8023725C(player) >= 2 && fn_8023513C(player)) continue;
             }
             if (gateTransition(i, *(u32*)(p + 0x90), p + 0xc, p + 0x238) && p[0x254] == 1) {
@@ -258,7 +258,7 @@ extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 GetPlayerPosition(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" u8 fn_8022BC38(s32,s32,s32);
 extern "C" void fn_802348C4(s32,s32,s32);
 extern "C" void fn_802278A8(u8* p, GateBox box) {
@@ -303,9 +303,9 @@ extern "C" void fn_802278A8(u8* p, GateBox box) {
                 (*(s32*)(p + 0x90) & 0x7f) == 4 && IsPlayerLinked(i)) {
                 s32 a = fn_8023DE58(i);
                 if (((GateRoomFlags*)fn_802D6A9C())->flag(a) || fn_8022CAF8(i) == 4 || fn_8022CAF8(i) == 5) continue;
-                if (fn_8022BC38(fn_8022F3DC(i), fn_8023DE58(i), GetPlayerPosition(i))) {
-                    fn_802381B8(fn_8022F3DC(i));
-                    fn_802348C4(fn_8022F3DC(i), fn_8023DE58(i), GetPlayerPosition(i));
+                if (fn_8022BC38(GetPlayerLinkTargetIndex(i), fn_8023DE58(i), GetPlayerPosition(i))) {
+                    fn_802381B8(GetPlayerLinkTargetIndex(i));
+                    fn_802348C4(GetPlayerLinkTargetIndex(i), fn_8023DE58(i), GetPlayerPosition(i));
                 }
             }
         } else {

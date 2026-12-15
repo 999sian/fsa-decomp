@@ -70,7 +70,7 @@ extern "C" void fn_80230534(s32 a);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D7844(u8* cfg, s32 a, s32 i);
 extern "C" u8 IsPlayerLinked(s32 i);
-extern "C" s32 fn_8022F3DC(s32 i);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0D20(void* p, s32 id);
@@ -363,7 +363,7 @@ extern "C" void fn_801EBE7C(char* p) {
             if (*(u32*)(p + 0x230) & 0x2000) {
                 i = *(s32*)(p + 0x2b0);
                 if (IsPlayerLinked(i)) {
-                    i = fn_8022F3DC(*(s32*)(p + 0x2b0));
+                    i = GetPlayerLinkTargetIndex(*(s32*)(p + 0x2b0));
                 }
                 fn_80215BCC(p + 0x2b8, i);
             }
@@ -555,7 +555,7 @@ extern "C" void fn_8022B064(void);
 extern "C" void fn_8022AF78(void);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" u8 IsPlayerLinked(s32 i);
-extern "C" s32 fn_8022F3DC(s32 i);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 i, s32 a);
 extern "C" void fn_802160F4(void* p);
@@ -636,7 +636,7 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
         for (rem = 0; rem < 4; rem++) {
             s32 id;
             if (IsPlayerLinked(rem)) {
-                id = fn_8022F3DC(rem);
+                id = GetPlayerLinkTargetIndex(rem);
             } else {
                 id = rem;
             }
@@ -680,7 +680,7 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
         for (rem = 0; rem < 4; rem++) {
             s32 id;
             if (IsPlayerLinked(rem)) {
-                id = fn_8022F3DC(rem);
+                id = GetPlayerLinkTargetIndex(rem);
             } else {
                 id = rem;
             }

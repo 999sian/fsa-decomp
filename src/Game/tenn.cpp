@@ -253,7 +253,7 @@ extern "C" void fn_801A0BE4(void* this_) {
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" u8 fn_801F2740(void*, s32);
-extern "C" s32 fn_8022F3DC(void);
+extern "C" s32 GetPlayerLinkTargetIndex(void);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" s32 fn_801F285C(void*, f32*, u32*, u32, s32);
 extern "C" u16 fn_8023CBC0(s32);
@@ -334,7 +334,7 @@ L_974:
         idx -= 1;
         if (idx < 0) idx = 0;
         if (*(s32*)(p + 0x264) != idx) {
-            idx = fn_8022F3DC();
+            idx = GetPlayerLinkTargetIndex();
             if (*(s32*)(p + 0x264) != idx) goto L_A8C;
         }
         if (fn_801F2B7C(this_, 0, -1, 1) & 0xff) {
@@ -352,7 +352,7 @@ L_A8C:
     *(s32*)(p + 0x278) = fn_801F285C(this_, 0, 0, 1, -1);
     if (*(s32*)(p + 0x278) < 0) goto L_F58;
     if (*(s32*)(p + 0x264) != *(s32*)(p + 0x278)) {
-        s32 t = fn_8022F3DC();
+        s32 t = GetPlayerLinkTargetIndex();
         if (*(s32*)(p + 0x264) != t) goto L_F58;
     }
     {
@@ -758,7 +758,7 @@ extern "C" void fn_801A17B8(void* this_) {
                     if (fn_802308E0(p->ids[i]) != 1) continue;
                     p->flags[i] = 1;
                     for (j = 0; j < 4; j++) {
-                        if (i == ((s32 (*)(s32))fn_8022F3DC)(j)) {
+                        if (i == ((s32 (*)(s32))GetPlayerLinkTargetIndex)(j)) {
                             p->ids[j] = j;
                             p->counts[j] = 1;
                             p->flags[j] = 1;
@@ -774,7 +774,7 @@ extern "C" void fn_801A17B8(void* this_) {
                 }
                 if (p->counts[i] >= 0x168) {
                     for (j = 0; j < 4; j++) {
-                        if (i == ((s32 (*)(s32))fn_8022F3DC)(j)) {
+                        if (i == ((s32 (*)(s32))GetPlayerLinkTargetIndex)(j)) {
                             if (p->emitters[j] != 0) {
                                 void* manager = *(void**)(GetParticleSystem() + 0xc);
                                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, p->emitters[j]);

@@ -210,7 +210,7 @@ extern "C" s32 fn_80154310(u32, s32, void*, s32, s32, s32);
 extern "C" char* fn_8015445C(s32);
 extern "C" void fn_801546D0(void*, void*);
 extern "C" f32* fn_801544DC(char*);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" void fn_8017EAF8(char*, void*);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void fn_8017EAB4(void*);
@@ -628,8 +628,8 @@ extern "C" void fn_80187530(char* this_) {
                 fn_801546BC(&v54);
                 fn_8018A684((f32*)(this_ + 0xc), fn_801544DC(o));
                 if (*(s32*)(this_ + 0x27c) != *(u16*)(this_ + 0x94) &&
-                    *(s32*)(this_ + 0x27c) != fn_8022F3DC(*(u16*)(this_ + 0x94)) &&
-                    *(u16*)(this_ + 0x94) != fn_8022F3DC(*(s32*)(this_ + 0x27c))) {
+                    *(s32*)(this_ + 0x27c) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94)) &&
+                    *(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x27c))) {
                     *(u16*)(this_ + 0x94) = *(s32*)(this_ + 0x27c);
                 }
                 if (*(s32*)(this_ + 0x258) >= 0) {
@@ -921,7 +921,7 @@ extern "C" void fn_80187530(char* this_) {
         if (!hit) {
             k = fn_801F285C(this_, 0, 0, 1, -1);
             if (k >= 0 &&
-                (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == fn_8022F3DC(k) || k == fn_8022F3DC(*(u16*)(this_ + 0x94))) &&
+                (*(u16*)(this_ + 0x94) == k || *(u16*)(this_ + 0x94) == GetPlayerLinkTargetIndex(k) || k == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) &&
                 *(u32*)(this_ + 0x90) == 10) {
                 o = fn_8015445C(*(s32*)(this_ + 0x274));
                 if (o != 0) {
@@ -1089,8 +1089,8 @@ extern "C" void fn_80187530(char* this_) {
         o = fn_8015445C(h);
         if (o == 0) return;
         if (*(u16*)(this_ + 0x94) != fn_8018A590(o)) {
-            if (*(u16*)(this_ + 0x94) != fn_8022F3DC(fn_8018A590(o))) {
-                s32 t = fn_8022F3DC(*(u16*)(this_ + 0x94));
+            if (*(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o))) {
+                s32 t = GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94));
                 if (t != fn_8018A590(o)) return;
             }
         }

@@ -79,7 +79,7 @@ extern "C" void fn_80349B14(void)
 
 extern "C" s32 fn_8023DE58(s32 x);
 extern "C" u8 IsPlayerLinked(s32 a);
-extern "C" s32 fn_8022F3DC(s32 a);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 a);
 extern "C" void fn_801F0E34(void* a, s32 code, s32 z);
 extern "C" void fn_801EEC98(void* a, u32 b, u32 c, u32 d, u32 e, void* f, u32 g, u32 h);
 extern "C" u8 fn_8023A51C(s32 i);
@@ -124,7 +124,7 @@ extern "C" void fn_80349B18(u8* this_) {
 				h = fobeChild(this_, i);
 				if (h != 0) {
 					if (*(s32*)(this_ + 0x238) >= 0 && IsPlayerLinked(*(s32*)(this_ + 0x238)) == 1) {
-						*(s32*)(this_ + 0x238) = fn_8022F3DC(*(s32*)(this_ + 0x238));
+						*(s32*)(this_ + 0x238) = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x238));
 					}
 					*(s32*)(h + 0x244) = *(s32*)(this_ + 0x238);
 					if (*(s32*)(h + 0x230) != 4) {

@@ -391,7 +391,7 @@ void fn_80230534(s32);
 s32 fn_80138A30(void*);
 void* GetActorPool();
 s32 fn_801F68E0(void*);
-s32 fn_8022F3DC(s32);
+s32 GetPlayerLinkTargetIndex(s32);
 void fn_8022CA6C(s32, s32, s32);
 u8 fn_80236B50(s32);
 void fn_8023764C(s32, s32);
@@ -513,7 +513,7 @@ extern "C" void fn_801B56A0(char* p) {
                 if (room == fn_8023DE58(i)) {
                     *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
                     *(f32*)(q + 0x26c) = lbl_8053EA18;
-                    if (fn_8022F3DC(i) < 0) fn_8022CA6C(i, 5, 0);
+                    if (GetPlayerLinkTargetIndex(i) < 0) fn_8022CA6C(i, 5, 0);
                     if (fn_80236B50(i)) fn_8023764C(i, 1);
                 }
             }

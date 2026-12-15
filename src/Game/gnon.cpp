@@ -690,7 +690,7 @@ extern "C" void fn_801968C8(char* p) {
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void* GetPlayerPosition(s32 i);
-extern "C" s32 fn_8022F3DC(s32 i);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 i);
 extern "C" void fn_8022CA6C(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
 extern "C" u8 fn_8023F264(s32 i);
@@ -839,8 +839,8 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
         *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(idx), 0x2a6, 0, 0, 0, 0, 1, lbl_8053E298);
         *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(idx), 0x2a7, 0, 0, 0, 0, 1, lbl_8053E298);
     }
-    if (fn_8022F3DC(idx) >= 0) {
-        idx = fn_8022F3DC(idx);
+    if (GetPlayerLinkTargetIndex(idx) >= 0) {
+        idx = GetPlayerLinkTargetIndex(idx);
     }
     fn_8022CA6C(idx, 5, 0);
     if (fn_802317F0(idx, sPlayerRooms[idx], GetPlayerPosition(idx), &sPlayerTargets[idx], 6)) {

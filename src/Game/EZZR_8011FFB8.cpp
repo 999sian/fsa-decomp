@@ -257,7 +257,7 @@ extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 IsPlayerLinked(s32);
-extern "C" s32 fn_8022F3DC(s32);
+extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" s32 fn_80122898(void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
 extern "C" u8 fn_80388CAC(s32, s32);
@@ -374,7 +374,7 @@ extern "C" void fn_80120570(EZZR* p) {
             if (fn_802308E0(idx)) {
                 *(s32*)((u8*)p + 0x3cc) = idx;
                 if (IsPlayerLinked(idx)) {
-                    fn_8022F3DC(idx);
+                    GetPlayerLinkTargetIndex(idx);
                 }
                 *(s32*)((u8*)p + 0x344) = idx;
                 p->v25(2);
@@ -390,7 +390,7 @@ extern "C" void fn_80120570(EZZR* p) {
             return;
         }
         if (IsPlayerLinked(idx)) {
-            idx = fn_8022F3DC(idx);
+            idx = GetPlayerLinkTargetIndex(idx);
         }
         *(s32*)((u8*)p + 0x344) = idx;
         p->v25(1);

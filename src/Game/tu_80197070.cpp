@@ -399,7 +399,7 @@ extern "C" const f32 lbl_8053E3D4;
 extern "C" const f32 lbl_8053E3D8;
 extern "C" void lbl_80529DEC();
 extern "C" int IsPlayerLinked(int);
-extern "C" int fn_8022F3DC(int);
+extern "C" int GetPlayerLinkTargetIndex(int);
 static inline void orbitSqrt(f32& squared)
 {
 if (squared > 0.0f) {
@@ -427,7 +427,7 @@ static inline void captureOrbitTarget(u8* p) {
                 --*(s32*)(p + 0x250);
                 if (*(s32*)(p + 0x250) < 0) *(s32*)(p + 0x250) = 0;
                 if ((u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                    *(s32*)((u8*)lbl_80529DEC + 0x1a4) = fn_8022F3DC(*(s32*)(p + 0x250));
+                    *(s32*)((u8*)lbl_80529DEC + 0x1a4) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
                 } else {
                     *(s32*)((u8*)lbl_80529DEC + 0x1a4) = *(s32*)(p + 0x250);
                 }

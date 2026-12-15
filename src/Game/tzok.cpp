@@ -218,7 +218,7 @@ extern "C" s16 fn_801F6874(void* a);
 extern "C" f32* fn_8023E7B0(void* a);
 extern "C" s32 fn_8023DE58(void* a);
 extern "C" u8 IsPlayerLinked(void* a);
-extern "C" void* fn_8022F3DC(void* a);
+extern "C" void* GetPlayerLinkTargetIndex(void* a);
 extern "C" f32* GetPlayerPosition(void* a);
 extern "C" void fn_801CE32C(void);
 extern f32 lbl_8053F860;
@@ -240,7 +240,7 @@ extern "C" void fn_80204DAC(void* this_) {
                 *(s32*)(p + 0x2a8) = 0;
                 void* obj = *(void**)(p + 0xc8);
                 if (IsPlayerLinked(obj)) {
-                    obj = fn_8022F3DC(obj);
+                    obj = GetPlayerLinkTargetIndex(obj);
                 }
                 TzokVec3* pos = (TzokVec3*)GetPlayerPosition(obj);
                 *(TzokVec3*)(p + 0x32c) = *pos;

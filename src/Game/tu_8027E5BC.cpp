@@ -110,7 +110,7 @@ void fn_802BAA00(void*);
 void fn_802D79E8(void*, s32, s32, f32, f32);
 void fn_802F601C(void*, void*, s32, s32, f32, f32);
 s32 fn_802486A0(char*);
-s32 fn_8022F3DC(s32);
+s32 GetPlayerLinkTargetIndex(s32);
 void fn_802384BC(s32);
 u32 fn_8022461C(char*, s32);
 bool fn_8022B244();
@@ -2186,7 +2186,7 @@ void fn_80283D2C(char* p) {
                 s32 i = 0;
                 do {
                     id = S32(p, 0x4);
-                    s32 found = fn_8022F3DC(i);
+                    s32 found = GetPlayerLinkTargetIndex(i);
                     if (found == id) {
                         fn_802384BC(i);
                     }

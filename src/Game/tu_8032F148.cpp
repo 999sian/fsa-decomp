@@ -276,7 +276,7 @@ extern "C" void fn_8032F96C(char* this_) {
     extern void fn_8043D874(void* mgr, s32 player, s32 n, s32 flag);
     extern void* Actor_CreateByID(void* mgr, u32 name, s32 room, void* pos, u32 arg, s32 a, s32 b);
     extern u8 IsPlayerLinked(s32 i);
-    extern s32 fn_8022F3DC(s32 i);
+    extern s32 GetPlayerLinkTargetIndex(s32 i);
     extern s32 fn_8022F340(s32 i);
     extern s32 fn_80230CFC(s32 i);
     extern u16 fn_801F6874(u16 dir);
@@ -603,7 +603,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     vel->z = lbl_80541E9C;
                 }
                 if (IsPlayerLinked(*(s32*)(this_ + 0x25c)) == 1) {
-                    *(s32*)(this_ + 0x25c) = fn_8022F3DC(*(s32*)(this_ + 0x25c));
+                    *(s32*)(this_ + 0x25c) = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x25c));
                 }
                 *(s32*)(this_ + 0x230) = 0;
                 break;
@@ -667,7 +667,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
             }
             if (*(u16*)(this_ + 0x94) <= 3) {
-                if (*(s32*)(this_ + 0x25c) != fn_8022F3DC(*(u16*)(this_ + 0x94))) {
+                if (*(s32*)(this_ + 0x25c) != GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94))) {
                     fn_8032F148(this_, *(s32*)(this_ + 0x198), (u16*)(this_ + 0x29e), &quad, &dist, &who,
                                 *(u16*)(this_ + 0x94));
                 }
@@ -701,7 +701,7 @@ extern "C" void fn_8032F96C(char* this_) {
             }
             *(s32*)(this_ + 0x298) = 100;
             if (who != *(u16*)(this_ + 0x94)) {
-                if (*(s32*)(this_ + 0x25c) == fn_8022F3DC(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
+                if (*(s32*)(this_ + 0x25c) == GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94)) || *(s32*)(this_ + 8) < 8 ||
                     (fn_8023DE58(*(u16*)(this_ + 0x94)) >= 8 &&
                      !enemyPlayerInRoom(*(s32*)(this_ + 8), *(u16*)(this_ + 0x94)))) {
                     quad = -1;
@@ -759,7 +759,7 @@ extern "C" void fn_8032F96C(char* this_) {
                     if (mask & (1 << i)) {
                         s32 k = i;
                         if (IsPlayerLinked(i) == 1) {
-                            k = fn_8022F3DC(i);
+                            k = GetPlayerLinkTargetIndex(i);
                         }
                         if (*(u16*)(this_ + 0x94) == k) {
                             if (*(s32*)(this_ + 0x290) == 2 || *(s32*)(this_ + 0x290) == 8) {
@@ -940,7 +940,7 @@ extern "C" void fn_8032F96C(char* this_) {
         } else {
             s32 k = *(s32*)(this_ + 0xc8);
             if (IsPlayerLinked(*(s32*)(this_ + 0xc8)) == 1) {
-                k = fn_8022F3DC(*(s32*)(this_ + 0xc8));
+                k = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0xc8));
             }
             if (!fn_8022D75C(k)) {
                 ok = 1;

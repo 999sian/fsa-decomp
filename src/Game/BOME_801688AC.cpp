@@ -264,7 +264,7 @@ extern "C" void fn_80168E78(char* this_) {
 
 extern "C" u8 fn_8022F478(s32 idx);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
-extern "C" s32 fn_8022F3DC(s32 idx);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 idx);
 extern "C" u8 fn_8022BC38(s32, s32, void*);
 static inline u8 bomePathCheck(JGeometry::TVec3<f32>* point, s32 room, s32 index) { return fn_8022BC38(index, room, point); }
 extern "C" u8 fn_8022C274(s32);
@@ -286,7 +286,7 @@ static inline u8 bomeOutside(const Vec* point, const f32 margin, const f32* box)
 extern "C" void fn_80169030(u8* p) {
 BomeMovement* a=(BomeMovement*)p;
 u32 idx=*(u32*)(p+0x90);
-if(fn_8022F478(idx)==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=fn_8022F3DC(*(s32*)(p+0x90));
+if(fn_8022F478(idx)==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=GetPlayerLinkTargetIndex(*(s32*)(p+0x90));
 if(*(s32*)(p+0x23c)==0){
 if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>0.01f)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),0.1f,0.2f);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
 if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>0.01f)fn_801F71A4(p+0x40,*(f32*)(p+0x368),0.1f,0.2f);else *(f32*)(p+0x368)=*(f32*)(p+0x40);

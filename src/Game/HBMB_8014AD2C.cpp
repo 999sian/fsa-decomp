@@ -258,7 +258,7 @@ extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" s32 fn_8023AF14(void* box, s32 room, f32 range, s32 a);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
 extern "C" u8 IsPlayerLinked(s32 player);
-extern "C" s32 fn_8022F3DC(s32 player);
+extern "C" s32 GetPlayerLinkTargetIndex(s32 player);
 extern "C" void fn_801F3128(void* this_, void* pos);
 extern "C" void fn_80238548(s32 player, s32 type, void* pos, s32 a);
 extern "C" u8 fn_801F2DB4(void* this_, u32 a, u32 b, void* c);
@@ -846,12 +846,12 @@ extern "C" void fn_8014B49C(u8* this_) {
                 if (owner >= 0) {
                     if (i != owner) {
                         if (!IsPlayerLinked(owner)) {
-                            if (*(s32*)(this_ + 0x260) != fn_8022F3DC(i)) {
+                            if (*(s32*)(this_ + 0x260) != GetPlayerLinkTargetIndex(i)) {
                                 other = 1;
                             }
-                        } else if (i != fn_8022F3DC(*(s32*)(this_ + 0x260))) {
-                            s32 teamA = fn_8022F3DC(i);
-                            s32 teamB = fn_8022F3DC(*(s32*)(this_ + 0x260));
+                        } else if (i != GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x260))) {
+                            s32 teamA = GetPlayerLinkTargetIndex(i);
+                            s32 teamB = GetPlayerLinkTargetIndex(*(s32*)(this_ + 0x260));
                             if (teamB != teamA) {
                                 other = 1;
                             }
