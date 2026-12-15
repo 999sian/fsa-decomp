@@ -377,105 +377,113 @@ static inline void oiwaScaleMtx(f32 (*m)[4], f32 s) {
     m[2][2] = s;
 }
 
-extern "C" void fn_800F4C70(char* this_) {
-    DrawRec rec;
-    f32 mtx[3][4];
-    s32 mode;
-    rec.b1c = 1;
-    rec.b1f = 0;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    switch (*(u8*)(this_ + 0x230)) {
+extern "C" void fn_800F4C70(char* rock) {
+    // Draw the rock as an offset sprite or a rotating texture for variant 5.
+    DrawRec draw;
+    f32 transform[3][4];
+    s32 shadowMode;
+    draw.b1c = 1;
+    draw.b1f = 0;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
+    switch (*(u8*)(rock + 0x230)) {
     case 0:
     case 4:
-        oiwaScaleMtx(mtx, 1.0f);
-        mode = 3;
-        if (*(s32*)(this_ + 0x240) == 1) {
-            rec.b1c = 0;
-            *(s8*)&rec.b1d = -1;
-            mode = -1;
-            ((u8*)&rec.w10)[0] = 200;
-            ((u8*)&rec.w10)[1] = 200;
-            ((u8*)&rec.w10)[2] = 200;
-        } else if (*(s32*)(this_ + 0x240) == 2) {
-            rec.b1c = 0;
-            *(s8*)&rec.b1d = -1;
-            mode = -1;
-            oiwaScaleMtx(mtx, (f32)(60 - *(s32*)(this_ + 0x248)) / 60.0f);
-            ((u8*)&rec.w10)[0] = 200 - *(s32*)(this_ + 0x248) * 2;
-            ((u8*)&rec.w10)[1] = 200 - *(s32*)(this_ + 0x248) * 2;
-            ((u8*)&rec.w10)[2] = 200 - *(s32*)(this_ + 0x248) * 2;
+        oiwaScaleMtx(transform, 1.0f);
+        shadowMode = 3;
+        if (*(s32*)(rock + 0x240) == 1) {
+            draw.b1c = 0;
+            *(s8*)&draw.b1d = -1;
+            shadowMode = -1;
+            ((u8*)&draw.w10)[0] = 200;
+            ((u8*)&draw.w10)[1] = 200;
+            ((u8*)&draw.w10)[2] = 200;
+        } else if (*(s32*)(rock + 0x240) == 2) {
+            draw.b1c = 0;
+            *(s8*)&draw.b1d = -1;
+            shadowMode = -1;
+            oiwaScaleMtx(transform, (f32)(60 - *(s32*)(rock + 0x248)) / 60.0f);
+            ((u8*)&draw.w10)[0] = 200 - *(s32*)(rock + 0x248) * 2;
+            ((u8*)&draw.w10)[1] = 200 - *(s32*)(rock + 0x248) * 2;
+            ((u8*)&draw.w10)[2] = 200 - *(s32*)(rock + 0x248) * 2;
         }
         break;
     case 1:
-        oiwaScaleMtx(mtx, 0.8f);
+        oiwaScaleMtx(transform, 0.8f);
         {
-            f32 z = 0.0f;
-            if (*(f32*)(this_ + 0x3c) != z || *(f32*)(this_ + 0x40) != z || *(f32*)(this_ + 0x44) != z) {
-                mode = 3;
+            f32 zero = 0.0f;
+            if (*(f32*)(rock + 0x3c) != zero || *(f32*)(rock + 0x40) != zero || *(f32*)(rock + 0x44) != zero) {
+                shadowMode = 3;
             } else {
-                mode = -1;
+                shadowMode = -1;
             }
         }
         break;
     case 2:
-        oiwaScaleMtx(mtx, 0.2f);
-        mode = 7;
-        rec.w30 = 0x11;
+        oiwaScaleMtx(transform, 0.2f);
+        shadowMode = 7;
+        draw.w30 = 0x11;
         break;
     case 3:
-        oiwaScaleMtx(mtx, 1.0f);
-        mode = 3;
-        if (*(s32*)(this_ + 0x240) == 2) {
-            *(s8*)&rec.b1d = -1;
-            *(s8*)&rec.b1c = -1;
+        oiwaScaleMtx(transform, 1.0f);
+        shadowMode = 3;
+        if (*(s32*)(rock + 0x240) == 2) {
+            *(s8*)&draw.b1d = -1;
+            *(s8*)&draw.b1c = -1;
         }
         break;
     case 5: {
-        f32 cx; f32 ang; f32 sx; f32 sy; f32 sz; f32 cy; f32 sxsy; f32 cz;
-        mtx[0][3] = 0.0f;
-        mtx[1][3] = 0.0f;
-        mtx[2][3] = 0.0f;
-        ang = (f32)*(s32*)(this_ + 0x244) / -10430.228f;
-        f32 rx = 0.0f;
-        sx = sin(rx);
-        sy = sin(ang);
-        sz = sin(rx);
-        cx = cos(rx);
-        cy = cos(ang);
-        cz = cos(rx);
-        f32 s = 1.0f;
-        sxsy = sx * sy;
-        f32 cxsz;
-        f32 cxcz;
-        cxcz = cx * cz;
-        cxsz = cx * sz;
-        f32 sxsz = sx * sz;
-        f32 sxcz = sx * cz;
-        mtx[0][0] = s * (cy * cz);
-        mtx[1][0] = s * (cy * sz);
-        mtx[2][0] = s * -sy;
-        mtx[0][1] = s * (sxsy * cz - cxsz);
-        mtx[1][1] = s * (sxsy * sz + cxcz);
-        mtx[2][1] = s * (sx * cy);
-        mtx[0][2] = s * (cxcz * sy + sxsz);
-        mtx[1][2] = s * (cxsz * sy - sxcz);
-        mtx[2][2] = s * (cx * cy);
-        rec.w18 = mtx;
-        fn_801EFD34(this_, fn_804032E8('TIMG', lbl_8049C458[*(s32*)(this_ + 0x240)]), &rec, -1, 0.0f, 0.0f, 0.0f);
+        f32 cosX;
+        f32 angleY;
+        f32 sinX;
+        f32 sinY;
+        f32 sinZ;
+        f32 cosY;
+        f32 sinXSinY;
+        f32 cosZ;
+        transform[0][3] = 0.0f;
+        transform[1][3] = 0.0f;
+        transform[2][3] = 0.0f;
+        angleY = (f32)*(s32*)(rock + 0x244) / -10430.228f;
+        f32 zeroAngle = 0.0f;
+        sinX = sin(zeroAngle);
+        sinY = sin(angleY);
+        sinZ = sin(zeroAngle);
+        cosX = cos(zeroAngle);
+        cosY = cos(angleY);
+        cosZ = cos(zeroAngle);
+        f32 scale = 1.0f;
+        sinXSinY = sinX * sinY;
+        f32 cosXSinZ;
+        f32 cosXCosZ;
+        cosXCosZ = cosX * cosZ;
+        cosXSinZ = cosX * sinZ;
+        f32 sinXSinZ = sinX * sinZ;
+        f32 sinXCosZ = sinX * cosZ;
+        transform[0][0] = scale * (cosY * cosZ);
+        transform[1][0] = scale * (cosY * sinZ);
+        transform[2][0] = scale * -sinY;
+        transform[0][1] = scale * (sinXSinY * cosZ - cosXSinZ);
+        transform[1][1] = scale * (sinXSinY * sinZ + cosXCosZ);
+        transform[2][1] = scale * (sinX * cosY);
+        transform[0][2] = scale * (cosXCosZ * sinY + sinXSinZ);
+        transform[1][2] = scale * (cosXSinZ * sinY - sinXCosZ);
+        transform[2][2] = scale * (cosX * cosY);
+        draw.w18 = transform;
+        fn_801EFD34(rock, fn_804032E8('TIMG', lbl_8049C458[*(s32*)(rock + 0x240)]), &draw, -1, 0.0f, 0.0f, 0.0f);
         return;
     }
     }
-    rec.w18 = mtx;
-    JGeometry::TVec3<f32> save(OIWA_POS(this_));
-    OIWA_POS(this_) += *(JGeometry::TVec3<f32>*)(this_ + 0x254);
-    if (*(s32*)(this_ + 4) <= 8) {
-        fn_801F06F0(this_, lbl_804636E8, *(s32*)(this_ + 0x23c) + 0xb1, &rec, mode, 1.0f, 1.0f);
+    draw.w18 = transform;
+    JGeometry::TVec3<f32> savedPos(OIWA_POS(rock));
+    OIWA_POS(rock) += *(JGeometry::TVec3<f32>*)(rock + 0x254);
+    if (*(s32*)(rock + 4) <= 8) {
+        fn_801F06F0(rock, lbl_804636E8, *(s32*)(rock + 0x23c) + 0xb1, &draw, shadowMode, 1.0f, 1.0f);
     } else {
-        fn_801F02BC(this_, lbl_804636FC, *(s32*)(this_ + 0x23c), &rec, mode, 0, 0, 1.0f, 1.0f);
+        fn_801F02BC(rock, lbl_804636FC, *(s32*)(rock + 0x23c), &draw, shadowMode, 0, 0, 1.0f, 1.0f);
     }
-    *(Vec*)(this_ + 0xc) = save;
+    *(Vec*)(rock + 0xc) = savedPos;
 }
 
 struct OiwaV3 { f32 x, y, z; };
@@ -612,7 +620,7 @@ extern "C" void fn_800F555C(char* this_) {
                 break;
             }
             fn_80238E08(*(u32*)(this_ + 0x198));
-            s32 id = *(s32*)(this_ + 0x198);
+            const s32 id = *(const s32*)(this_ + 0x198);
             for (s32 i = 0; i < 4; i++) {
                 s32 r = fn_80238CB4(i);
                 if (r == id) {
