@@ -197,193 +197,194 @@ static inline void ttatSetMode(char* p, s32 mode) {
 }
 
 #pragma opt_propagation off
-extern "C" void Ttat_UpdateParent(void* this_) {
-    f32 s = lbl_8053E6E0;
+extern "C" void Ttat_UpdateParent(void* actor) {
+    // Move the TTAT formation and remove its orbiting children in sequence when depleted.
+    f32 speed = lbl_8053E6E0;
     char* handles;
     char* positions;
     int phase;
     s32 i;
-    char* t = (char*)this_;
-    s32 id;
-    s32 id2;
-    f32* v;
-    int ang;
+    Ttat* parent = (Ttat*)actor;
+    s32 handle;
+    s32 removalHandle;
+    f32* childPos;
+    int angle;
 
-    void* pos = t+0xc;
+    void* pos = &parent->field_0C;
     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), pos);
-    *(f32*)(t + 0x80) = lbl_8053E6EC;
-    *(f32*)(t + 0x84) = lbl_8053E6EC;
-    *(f32*)(t + 0x88) = lbl_8053E6F0;
-    *(f32*)(t + 0x8c) = lbl_8053E6F0;
+    parent->field_7C.y = lbl_8053E6EC;
+    parent->field_7C.z = lbl_8053E6EC;
+    parent->field_88 = lbl_8053E6F0;
+    parent->field_8C = lbl_8053E6F0;
 
-    s32 old = *(s32*)(t+0x240);
-    s32 current = *(s32*)(t+0x250);
-    if (old != current && current > 0) {
-        *(s32*)(t + 0x238) = 50;
-        *(s32*)(t + 0x240) = *(s32*)(t + 0x250);
-        if (*(u32*)(t + 0x2b8) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(t + 0x2b8));
-            *(s32*)(t + 0x2b8) = 0;
+    s32 previousCount = parent->previousCount;
+    s32 remaining = parent->remaining;
+    if (previousCount != remaining && remaining > 0) {
+        parent->pauseTimer = TTAT_PAUSE_FRAMES;
+        parent->previousCount = parent->remaining;
+        if (*(u32*)&parent->emitter != 0) {
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), parent->emitter);
+            *(s32*)&parent->emitter = 0;
         }
-        *(void**)(t + 0x2b8) = SpawnParticleEffect(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
+        parent->emitter = SpawnParticleEffect((s32)parent->field_04, &parent->field_0C, sTtatEffectIds[4 - parent->remaining], 0, 0, 0, 0, 1, lbl_8053E6E8);
     }
-    UpdateEmitterPosition(*(void**)(t + 0x2b8), t + 0xc, 0, 0, 1);
+    UpdateEmitterPosition(parent->emitter, &parent->field_0C, 0, 0, 1);
 
-    switch (*(s32*)(t + 0x250)) {
+    switch (parent->remaining) {
     case 4:
-        *(s32*)(t + 0x248) = 0x100;
+        parent->orbitStep = 0x100;
         break;
     case 3:
-        *(s32*)(t + 0x248) = 0x200;
+        parent->orbitStep = 0x200;
         break;
     case 2:
-        *(s32*)(t + 0x248) = 0x300;
+        parent->orbitStep = 0x300;
         break;
     case 1:
-        *(s32*)(t + 0x248) = 0x400;
+        parent->orbitStep = 0x400;
         break;
     case 0:
-        if (*(s32*)(t + 0x230) != 4) {
-            if (*(u32*)(t + 0x2b8) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(t + 0x2b8));
-                *(s32*)(t + 0x2b8) = 0;
+        if (parent->state != TTAT_REMOVE_CHILDREN) {
+            if (*(u32*)&parent->emitter != 0) {
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), parent->emitter);
+                *(s32*)&parent->emitter = 0;
             }
-            *(s32*)(t + 0x230) = 3;
+            parent->state = TTAT_BEGIN_REMOVAL;
         }
         break;
     }
 
-    if (*(s32*)(t + 0x230) != 4 && *(s32*)(t + 0x230) != 3 ) {
-    if (*(s32*)(t + 0x238) == 0) {
-        if (*(s32*)(t + 0x244) == 0) {
-            *(f32*)(t + 0x2b4) = *(f32*)(t + 0x2b4) - *(s32*)(t + 0x248);
-        } else {
-            *(f32*)(t + 0x2b4) = *(f32*)(t + 0x2b4) + *(s32*)(t + 0x248);
-        }
-    }
-
-    handles=t;
-    positions=t;
-    i=0;
-    for (phase = 0; i < 4; i++,handles+=4,positions+=12,phase+=0x4000) {
-        void* c;
-        id = *(s32*)(handles + 0x270);
-        if (id != 0) {
-            c = ActorPool_GetByHandle(GetActorPool(), id);
-            if (c != 0) {
-                v = (f32*)(positions + 0x280);
-                if (*(u8*)(t + 0x26c) == 1) {
-                    *(u8*)((char*)c + 0x26c) = 1;
-                    *(s32*)(t + 0x238) = 50;
-                }
-                ang = (int)*(f32*)(t + 0x2b4);
-                v[0] = *(f32*)(t+0xc);
-                ang += (u16)phase;
-                v[1] = *(f32*)(t + 0x10);
-                v[2] = *(f32*)(t + 0x14);
-                s32 reverse = (u16)ang + 0x8000;
-                f32 childAngle = (f32)reverse;
-                *(f32*)((char*)c + 0x2b4) = childAngle;
-                v[0] = v[0] + lbl_8053E6F4 * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8));
-                v[1] = v[1] + lbl_8053E6F4 * *(f32*)(sincosTable___5JMath + (((u16)ang >> 2) & 0x3ff8) + 4);
-                *(JGeometry::TVec3<f32>*)((char*)c+0xc) = *(JGeometry::TVec3<f32>*)v;
+    if (parent->state != TTAT_REMOVE_CHILDREN && parent->state != TTAT_BEGIN_REMOVAL) {
+        if (parent->pauseTimer == 0) {
+            if (parent->clockwise == 0) {
+                parent->orbitAngle = parent->orbitAngle - parent->orbitStep;
+            } else {
+                parent->orbitAngle = parent->orbitAngle + parent->orbitStep;
             }
         }
 
-        switch (*(s32*)(t + 0x250)) {
-        case 4:
-            s = lbl_8053E6F8;
-            break;
-        case 3:
-            s = lbl_8053E6E8;
-            break;
-        case 2:
-            s = lbl_8053E6FC;
-            break;
-        case 1:
-            s = lbl_8053E700;
-            break;
+        handles = (char*)parent;
+        positions = (char*)parent;
+        i = 0;
+        for (phase = 0; i < TTAT_CHILD_COUNT; i++, handles += 4, positions += 12, phase += TTAT_QUARTER_TURN) {
+            void* child;
+            handle = *(s32*)(handles + 0x270);
+            if (handle != 0) {
+                child = ActorPool_GetByHandle(GetActorPool(), handle);
+                if (child != 0) {
+                    childPos = (f32*)(positions + 0x280);
+                    if (parent->pauseRequested == 1) {
+                        ((Ttat*)child)->pauseRequested = 1;
+                        parent->pauseTimer = TTAT_PAUSE_FRAMES;
+                    }
+                    angle = (int)parent->orbitAngle;
+                    childPos[0] = parent->field_0C.x;
+                    angle += (u16)phase;
+                    childPos[1] = parent->field_0C.y;
+                    childPos[2] = parent->field_0C.z;
+                    s32 inwardAngle = (u16)angle + 0x8000;
+                    f32 childAngle = (f32)inwardAngle;
+                    ((Ttat*)child)->orbitAngle = childAngle;
+                    childPos[0] = childPos[0] + lbl_8053E6F4 * *(f32*)(sincosTable___5JMath + (((u16)angle >> 2) & 0x3ff8));
+                    childPos[1] = childPos[1] + lbl_8053E6F4 * *(f32*)(sincosTable___5JMath + (((u16)angle >> 2) & 0x3ff8) + 4);
+                    *(JGeometry::TVec3<f32>*)&((Ttat*)child)->field_0C = *(JGeometry::TVec3<f32>*)childPos;
+                }
+            }
+
+            switch (parent->remaining) {
+            case 4:
+                speed = lbl_8053E6F8;
+                break;
+            case 3:
+                speed = lbl_8053E6E8;
+                break;
+            case 2:
+                speed = lbl_8053E6FC;
+                break;
+            case 1:
+                speed = lbl_8053E700;
+                break;
+            }
+            if (parent->pauseTimer == 0) {
+                parent->field_3C.x = speed * *(f32*)(sincosTable___5JMath + ((parent->heading >> 2) & 0x3ff8));
+                parent->field_3C.y = speed * *(f32*)(sincosTable___5JMath + ((parent->heading >> 2) & 0x3ff8) + 4);
+            }
         }
-        if (*(s32*)(t + 0x238) == 0) {
-            *(f32*)(t + 0x3c) = s * *(f32*)(sincosTable___5JMath + ((*(u16*)(t + 0x2b2) >> 2) & 0x3ff8));
-            *(f32*)(t + 0x40) = s * *(f32*)(sincosTable___5JMath + ((*(u16*)(t + 0x2b2) >> 2) & 0x3ff8) + 4);
-        }
+
+        parent->pauseRequested = 0;
+        *(JGeometry::TVec3<f32>*)(&parent->field_0C) += *(JGeometry::TVec3<f32>*)(&parent->field_3C);
+        fn_801F2B7C(parent, -100, -1, 1);
     }
 
-    *(u8*)(t + 0x26c) = 0;
-    *(JGeometry::TVec3<f32>*)(t+0xc) += *(JGeometry::TVec3<f32>*)(t+0x3c);
-    fn_801F2B7C(t, -100, -1, 1);
-    }
-
-    if (*(s32*)(t + 0x254) == 1 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-        if (*(s32*)(t + 0x258) != 5 && lbl_8053ABD0 == 0) {
+    if (parent->soundTimer == 1 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
+        if (parent->part != 5 && lbl_8053ABD0 == 0) {
             fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
         } else {
             fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
         }
     } else {
-        *(s32*)(t + 0x254) = *(s32*)(t + 0x254) + 1;
-        if (*(s32*)(t + 0x254) == 3) {
-            *(s32*)(t + 0x254) = 2;
+        parent->soundTimer = parent->soundTimer + 1;
+        if (parent->soundTimer == 3) {
+            parent->soundTimer = 2;
         }
     }
 
-    switch (*(s32*)(t + 0x230)) {
-    case 0:
-        *(s32*)(t + 0x230) = 1;
+    switch (parent->state) {
+    case TTAT_INIT:
+        parent->state = TTAT_PICK_DIRECTION;
         /* fall through */
-    case 1:
+    case TTAT_PICK_DIRECTION:
         {
             u32* seed=(u32*)(lbl_8053AAF8+0xb4);
             union { u32 bits; f32 f; } random;
             *seed = *seed * 0x19660d + 0x3c6ef35f;
             random.bits = (*seed >> 9) | 0x3f800000;
-            *(s32*)(t+0x244) = (s32)((random.f-lbl_8053E6E8)*lbl_8053E700);
-            *(s32*)(t+0x244) &= 1;
+            parent->clockwise = (s32)((random.f-lbl_8053E6E8)*lbl_8053E700);
+            parent->clockwise &= 1;
         }
-        *(s32*)(t + 0x230) = 2;
+        parent->state = TTAT_MOVE;
         /* fall through */
-    case 2:
-        if (fn_801F2618(t, 0, 0)) {
-            *(f32*)(t + 0x44) = lbl_8053E6E0;
-            *(f32*)(t + 0x40) = lbl_8053E6E0;
-            *(f32*)(t + 0x3c) = lbl_8053E6E0;
-            if (*(s32*)(t + 0x244) == 0) {
-                *(u16*)(t + 0x2b2) -= 0x4000;
+    case TTAT_MOVE:
+        if (fn_801F2618(parent, 0, 0)) {
+            parent->field_3C.z = lbl_8053E6E0;
+            parent->field_3C.y = lbl_8053E6E0;
+            parent->field_3C.x = lbl_8053E6E0;
+            if (parent->clockwise == 0) {
+                parent->heading -= TTAT_QUARTER_TURN;
             } else {
-                *(u16*)(t + 0x2b2) += 0x4000;
+                parent->heading += TTAT_QUARTER_TURN;
             }
-            *(s32*)(t + 0x230) = 1;
+            parent->state = TTAT_PICK_DIRECTION;
         }
-        if (*(s32*)(t + 0x238) != 0) {
-            *(f32*)(t + 0x44) = lbl_8053E6E0;
-            *(f32*)(t + 0x40) = lbl_8053E6E0;
-            *(f32*)(t + 0x3c) = lbl_8053E6E0;
-            if (*(s32*)(t + 0x238) == 1) {
-                *(s32*)(t + 0x230) = 1;
+        if (parent->pauseTimer != 0) {
+            parent->field_3C.z = lbl_8053E6E0;
+            parent->field_3C.y = lbl_8053E6E0;
+            parent->field_3C.x = lbl_8053E6E0;
+            if (parent->pauseTimer == 1) {
+                parent->state = TTAT_PICK_DIRECTION;
             }
         }
         break;
-    case 3:
-        *(s32*)(t + 0x234) = 0;
-        *(s32*)(t + 0x244) = 0;
-        *(f32*)(t + 0x44) = lbl_8053E6E0;
-        *(f32*)(t + 0x40) = lbl_8053E6E0;
-        *(f32*)(t + 0x3c) = lbl_8053E6E0;
-        *(s32*)(t + 0x230) = 4;
+    case TTAT_BEGIN_REMOVAL:
+        parent->removalTimer = 0;
+        parent->removalIndex = 0;
+        parent->field_3C.z = lbl_8053E6E0;
+        parent->field_3C.y = lbl_8053E6E0;
+        parent->field_3C.x = lbl_8053E6E0;
+        parent->state = TTAT_REMOVE_CHILDREN;
         /* fall through */
-    case 4:
-        if (*(s32*)(t + 0x234) == 0) {
-            if (*(s32*)(t + 0x244) > 3) {
-                ((Actor*)t)->v07();
+    case TTAT_REMOVE_CHILDREN:
+        if (parent->removalTimer == 0) {
+            if (parent->removalIndex > 3) {
+                ((Actor*)parent)->v07();
             } else {
-                id2 = ttatChildHandle(t, *(s32*)(t+0x244));
-                if (id2 >= 0) {
-                    void* c2 = ActorPool_GetByHandle(GetActorPool(), id2);
-                    if (c2 != 0) {
-                        ((Actor*)c2)->v07();
-                        *(s32*)(t + 0x234) = 10;
-                        *(s32*)(t + 0x244) = *(s32*)(t + 0x244) + 1;
+                removalHandle = ttatChildHandle((char*)parent, parent->removalIndex);
+                if (removalHandle >= 0) {
+                    void* childToRemove = ActorPool_GetByHandle(GetActorPool(), removalHandle);
+                    if (childToRemove != 0) {
+                        ((Actor*)childToRemove)->v07();
+                        parent->removalTimer = TTAT_REMOVE_INTERVAL;
+                        parent->removalIndex = parent->removalIndex + 1;
                     }
                 }
             }
