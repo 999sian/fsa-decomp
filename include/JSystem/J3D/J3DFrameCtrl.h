@@ -9,6 +9,14 @@
 
 struct J3DFrameCtrl
 {
+    enum Attribute {
+        PlayOnce,
+        PlayOnceReset,
+        Repeat,
+        MirrorOnce,
+        MirrorRepeat
+    };
+
     J3DFrameCtrl() { init(0); }
 
     virtual ~J3DFrameCtrl() {} // _08 (weak)
