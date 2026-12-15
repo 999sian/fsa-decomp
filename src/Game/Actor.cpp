@@ -2900,72 +2900,73 @@ extern "C" void fn_801EF830(s32 idx, const f32* pos, const u8* p3, u32 mask, u8*
 }
 
 #pragma opt_lifetimes on
-extern "C" void fn_801EFD34(Actor* __restrict this_, void* res, const void* rec, u32 mask, f32 dx, f32 dy, f32 dz) {
-    if ((s32)this_->field_04 >= 8) return;
-    if (this_->field_138 == 0) fn_801EF830(this_->field_04, (f32*)&this_->field_0C, (u8*)rec, mask, 0, 0, (u8*)res);
-    UnkDrawRec args;
-    *reinterpret_cast<u32*>(&args.field_10) = -1;
-    *reinterpret_cast<u32*>(&args.field_14) = -1;
-    for (u8 i = 0; i < 0x10; ++i) args.field_00[i] = i;
-    *reinterpret_cast<u32*>(&args.field_10) = -1;
-    *reinterpret_cast<u32*>(&args.field_14) = 0;
-    args.field_18 = 0;
-    args.field_1C = 0;
-    args.field_1D = 0;
-    args.field_1E = 0;
-    args.field_1F = 1;
-    args.field_20 = 1;
-    args.field_21 = 0;
-    args.field_22 = 0;
-    args.field_23 = 0;
-    args.field_24 = 0;
-    args.field_25 = 0;
-    args.field_26 = 1;
-    args.field_28 = 3;
-    args.field_2C = 1;
-    args.field_2D = 0;
-    args.field_2E = 0;
-    args.field_30 = -1;
-    args.field_34 = 0;
-    args.field_38 = 2;
-    if ((s32)this_->field_D8 > 0) {
-        if (rec) args = *reinterpret_cast<const UnkDrawRec*>(rec);
-        s32 b = this_->field_DC;
-        s32 a = this_->field_D8;
-        s32 end = b - 25;
-        if (a > end || b < 25) {
-            s32 q;
-            if (b < 25) q = a * 255 / b;
-            else q = (a - end) * 255 / 25;
-            if ((s32)this_->field_F8 == 2) {
-                q = (s32)((f32)q - lbl_8053F790 * this_->field_0C.z);
-                q = q <= 0 ? 0 : q;
+extern "C" void fn_801EFD34(Actor* __restrict actor, void* texture, const void* drawSettings, u32 mask, f32 dx, f32 dy, f32 dz) {
+    // Draw the TV texture at an offset with the current hit flash or defeat tint.
+    if ((s32)actor->mRoom >= ACTOR_TV_ROOM_COUNT) return;
+    if (actor->field_138 == 0) fn_801EF830(actor->mRoom, (f32*)&actor->mPos, (u8*)drawSettings, mask, 0, 0, (u8*)texture);
+    UnkDrawRec draw;
+    *reinterpret_cast<u32*>(&draw.field_10) = -1;
+    *reinterpret_cast<u32*>(&draw.field_14) = -1;
+    for (u8 i = 0; i < 0x10; ++i) draw.field_00[i] = i;
+    *reinterpret_cast<u32*>(&draw.field_10) = -1;
+    *reinterpret_cast<u32*>(&draw.field_14) = 0;
+    draw.field_18 = 0;
+    draw.field_1C = 0;
+    draw.field_1D = 0;
+    draw.field_1E = 0;
+    draw.field_1F = 1;
+    draw.field_20 = 1;
+    draw.field_21 = 0;
+    draw.field_22 = 0;
+    draw.field_23 = 0;
+    draw.field_24 = 0;
+    draw.field_25 = 0;
+    draw.field_26 = 1;
+    draw.field_28 = 3;
+    draw.field_2C = 1;
+    draw.field_2D = 0;
+    draw.field_2E = 0;
+    draw.field_30 = -1;
+    draw.field_34 = 0;
+    draw.field_38 = 2;
+    if ((s32)actor->mHitTimer > 0) {
+        if (drawSettings) draw = *reinterpret_cast<const UnkDrawRec*>(drawSettings);
+        s32 duration = actor->mHitDuration;
+        s32 remaining = actor->mHitTimer;
+        s32 flashEnd = duration - ACTOR_HIT_FLASH_FRAMES;
+        if (remaining > flashEnd || duration < ACTOR_HIT_FLASH_FRAMES) {
+            s32 brightness;
+            if (duration < ACTOR_HIT_FLASH_FRAMES) brightness = remaining * 255 / duration;
+            else brightness = (remaining - flashEnd) * 255 / ACTOR_HIT_FLASH_FRAMES;
+            if ((s32)actor->mKnockbackMode == 2) {
+                brightness = (s32)((f32)brightness - lbl_8053F790 * actor->mPos.z);
+                brightness = brightness <= 0 ? 0 : brightness;
             }
-            if ((s32)this_->field_FC == 5) {
-                args.field_14 += q;
-                args.field_15 += q >> 1;
+            if ((s32)actor->mHitType == 5) {
+                draw.field_14 += brightness;
+                draw.field_15 += brightness >> 1;
             } else {
-                args.field_14 += q;
-                args.field_15 += q;
-                args.field_16 += q;
+                draw.field_14 += brightness;
+                draw.field_15 += brightness;
+                draw.field_16 += brightness;
             }
         }
-        if (((JGeometry::TVec3<f32>*)&this_->field_3C)->squared() > lbl_8053F774) args.field_30 = 8;
+        if (((JGeometry::TVec3<f32>*)&actor->mVel)->squared() > lbl_8053F774) draw.field_30 = 8;
     } else {
-        if (rec) args = *reinterpret_cast<const UnkDrawRec*>(rec);
-        else args.field_30 = this_->field_150;
-        if (this_->field_138) args.field_18 = this_->field_138;
-        if (this_->field_188 > 0) {
-            args.field_14 = 200;
-            args.field_15 = 65;
+        if (drawSettings) draw = *reinterpret_cast<const UnkDrawRec*>(drawSettings);
+        else draw.field_30 = actor->field_150;
+        if (actor->field_138) draw.field_18 = actor->field_138;
+        if (actor->mDefeatTimer > 0) {
+            draw.field_14 = 200;
+            draw.field_15 = 65;
         }
     }
     JGeometry::TVec3<f32> pos;
-    pos = *(JGeometry::TVec3<f32>*)&this_->field_0C;
+    pos = *(JGeometry::TVec3<f32>*)&actor->mPos;
     pos.x += dx;
     pos.y += dy;
     pos.z += dz;
-    if ((s32)this_->field_04 < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, res, &args);
+    if ((s32)actor->mRoom < ACTOR_TV_ROOM_COUNT) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, texture, &draw);
 }
 #pragma opt_lifetimes reset
 /* --- 0x801F02BC: build the actor's hit/query record and submit it ----------
