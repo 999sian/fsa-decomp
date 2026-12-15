@@ -10,33 +10,49 @@
       10926,
       11558
     ],
-    "date": "2026-12-15"
+    "date": "2026-12-15",
+    "executable": "main.dol",
+    "partial": false
   },
   {
     "name": "Japan",
     "id": "G4SJ01",
     "code": [
-      1998516,
+      2387420,
       4444796
     ],
     "functions": [
-      8598,
+      8953,
       11560
     ],
-    "date": "2026-10-30"
+    "date": "2026-12-15",
+    "executable": "main.dol",
+    "partial": true,
+    "unmeasured": {
+      "code": 4568,
+      "functions": 43
+    },
+    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4"
   },
   {
     "name": "Europe",
     "id": "G4SP01",
     "code": [
-      1850864,
+      2083068,
       4550164
     ],
     "functions": [
-      8717,
+      8983,
       11586
     ],
-    "date": "2026-10-30"
+    "date": "2026-12-15",
+    "executable": "main.dol",
+    "partial": true,
+    "unmeasured": {
+      "code": 4568,
+      "functions": 43
+    },
+    "local_revision": "04127f2c7b7897400f6715c6696bbe15f06e06d4"
   },
   {
     "name": "Navi Trackers (Japan)",
@@ -49,6 +65,8 @@
       4178,
       8121
     ],
-    "date": "2026-10-30"
+    "date": "2026-10-30",
+    "executable": "framework.dol",
+    "partial": false
   }
 ]

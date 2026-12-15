@@ -12,10 +12,12 @@ The US, Japanese and European builds share one source tree. A change can improve
 
 | Release | Target | Matched code | Matched functions | Snapshot |
 | --- | --- | --- | --- | --- |
-| USA (Rev 0) | `G4SE01` | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558) | 2026-12-15 |
-| Japan | `G4SJ01` | **44.96%** (1,998,516 / 4,444,796 B) | **74.38%** (8,598 / 11,560) | 2026-10-30 |
-| Europe | `G4SP01` | **40.68%** (1,850,864 / 4,550,164 B) | **75.24%** (8,717 / 11,586) | 2026-10-30 |
-| Navi Trackers (Japan) | `G4SJ01_NT` | **15.47%** (312,136 / 2,018,048 B) | **51.45%** (4,178 / 8,121) | 2026-10-30 |
+| [USA (Rev 0)](docs/versions/G4SE01.md) | `G4SE01` | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558) | 2026-12-15 |
+| [Japan](docs/versions/G4SJ01.md) | `G4SJ01` | **≥53.71%** (2,387,420 / 4,444,796 B) | **≥77.45%** (8,953 / 11,560) | 2026-12-15 |
+| [Europe](docs/versions/G4SP01.md) | `G4SP01` | **≥45.78%** (2,083,068 / 4,550,164 B) | **≥77.53%** (8,983 / 11,586) | 2026-12-15 |
+| [Navi Trackers (Japan)](docs/versions/G4SJ01_NT.md) | `G4SJ01_NT` | **15.47%** (312,136 / 2,018,048 B) | **51.45%** (4,178 / 8,121) | 2026-10-30 |
+
+Japan and Europe are lower bounds. One file (`SLR1_8014FD5C.cpp`) failed to compile in both comparisons because of a duplicate constructor definition. Its 4,568 bytes and 43 functions count toward each total and receive no match credit.
 
 Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
 
