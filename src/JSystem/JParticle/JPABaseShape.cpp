@@ -1032,7 +1032,6 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 
     JGeometry::TVec3f position1(particle->mPosition);
     JGeometry::TVec3f position2;
-    f32 zero = 0.0f;
 
     particle->getVelVec(&position2);
     if (position2.isZero())
@@ -1045,9 +1044,11 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 
     GXBegin(GX_LINES, GX_VTXFMT1, 2);
     GXPosition3f32(position1.x, position1.y, position1.z);
-    GXTexCoord2f32(zero, zero);
-    GXPosition3f32(position2.x, position2.y, position2.z);
-    GXTexCoord2f32(zero, 1.0f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    f32 x = position2.x, y = position2.y, z = position2.z;
+    f32 v = 1.0f;
+    GXPosition3f32(x, y, z);
+    GXTexCoord2f32(0.0f, v);
     GXEnd();
 
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
@@ -1058,58 +1059,59 @@ static JPANode<JPABaseParticle> *getNext(JPANode<JPABaseParticle> *node) { retur
 
 static JPANode<JPABaseParticle> *getPrev(JPANode<JPABaseParticle> *node) { return node->getPrev(); }
 
+// Join the two rotated edges of each particle into a continuous textured ribbon.
 void JPADrawStripe(JPAEmitterWorkData *work)
 {
     JPABaseShape *shape = work->mResource->getBsp();
-    u32 ptcl_num = work->mpAlivePtcl->getNum();
-    if (ptcl_num < 2)
+    u32 particleCount = work->mpAlivePtcl->getNum();
+    if (particleCount < 2)
     {
         return;
     }
 
-    f32 coord = 0.0f;
-    f32 step = 1.0f / (ptcl_num - 1.0f);
-    f32 dVar14 = (1.0f + work->mPivot.x) * (25.0f * work->mGlobalPtclScl.x);
-    f32 dVar13 = (1.0f - work->mPivot.x) * (25.0f * work->mGlobalPtclScl.x);
-    Mtx matrix;
+    f32 texCoordV = 0.0f;
+    f32 texStep = 1.0f / (particleCount - 1.0f);
+    f32 leftWidth = (1.0f + work->mPivot.x) * (25.0f * work->mGlobalPtclScl.x);
+    f32 rightWidth = (1.0f - work->mPivot.x) * (25.0f * work->mGlobalPtclScl.x);
+    Mtx basis;
     f32 sin;
     f32 cos;
-    JGeometry::TVec3f local_ec;
-    JGeometry::TVec3f local_e0[2];
+    JGeometry::TVec3f center;
+    JGeometry::TVec3f edgeOffsets[2];
     JGeometry::TVec3f direction;
-    JGeometry::TVec3f local_104;
+    JGeometry::TVec3f sideAxis;
     JPANode<JPABaseParticle> *startNode = nullptr;
-    getNodeFunc node_func = nullptr;    
+    getNodeFunc advanceNode = nullptr;
     if (shape->isDrawFwdAhead())
     {
         startNode = work->mpAlivePtcl->getLast();
-        node_func = getPrev;
-        coord = 1.0f;
-        step = -step;
+        advanceNode = getPrev;
+        texCoordV = 1.0f;
+        texStep = -texStep;
     }
     else
     {
         startNode = work->mpAlivePtcl->getFirst();
-        node_func = getNext;
+        advanceNode = getNext;
     }
 
     GXLoadPosMtxImm(work->mPosCamMtx, 0);
     p_prj[work->mProjectionType](work, work->mPosCamMtx);
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT1, ptcl_num << 1);
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT1, particleCount << 1);
 
-    for (JPANode<JPABaseParticle> *node = startNode; node != work->mpAlivePtcl->getEnd(); node = node_func(node), coord += step)
+    for (JPANode<JPABaseParticle> *node = startNode; node != work->mpAlivePtcl->getEnd(); node = advanceNode(node), texCoordV += texStep)
     {
         work->mpCurNode = node;
         JPABaseParticle *particle = node->getObject();
-        local_ec.set(particle->mPosition);
+        center.set(particle->mPosition);
         sin = JMASSin(particle->mRotateAngle);
         cos = JMASCos(particle->mRotateAngle);
-        local_e0[0].set(-particle->mParticleScaleX * dVar14, 0.0f, 0.0f);
-        local_e0[0].set(local_e0[0].x * cos, 0.0f, local_e0[0].x * sin);
-        local_e0[1].set(particle->mParticleScaleX * dVar13, 0.0f, 0.0f);
-        local_e0[1].set(local_e0[1].x * cos, 0.0f, local_e0[1].x * sin);
+        edgeOffsets[0].set(-particle->mParticleScaleX * leftWidth, 0.0f, 0.0f);
+        edgeOffsets[0].set(edgeOffsets[0].x * cos, 0.0f, edgeOffsets[0].x * sin);
+        edgeOffsets[1].set(particle->mParticleScaleX * rightWidth, 0.0f, 0.0f);
+        edgeOffsets[1].set(edgeOffsets[1].x * cos, 0.0f, edgeOffsets[1].x * sin);
         p_direction[work->mDirType](work, particle, &direction);
         if (direction.isZero())
         {
@@ -1119,40 +1121,39 @@ void JPADrawStripe(JPAEmitterWorkData *work)
         {
             direction.normalize();
         }
-        local_104.cross(particle->mBaseAxis, direction);
-        if (local_104.isZero())
+        sideAxis.cross(particle->mBaseAxis, direction);
+        if (sideAxis.isZero())
         {
-            local_104.set(1.0f, 0.0f, 0.0f);
+            sideAxis.set(1.0f, 0.0f, 0.0f);
         }
         else
         {
-            local_104.normalize();
+            sideAxis.normalize();
         }
-        particle->mBaseAxis.cross(direction, local_104);
+        particle->mBaseAxis.cross(direction, sideAxis);
         particle->mBaseAxis.normalize();
 
-        matrix[0][0] = local_104.x;
-        matrix[0][1] = direction.x;
-        matrix[0][2] = particle->mBaseAxis.x;
-        matrix[0][3] = 0.0f;
+        basis[0][0] = sideAxis.x;
+        basis[0][1] = direction.x;
+        basis[0][2] = particle->mBaseAxis.x;
+        basis[0][3] = 0.0f;
 
-        matrix[1][0] = local_104.y;
-        matrix[1][1] = direction.y;
-        matrix[1][2] = particle->mBaseAxis.y;
-        matrix[1][3] = 0.0f;
+        basis[1][0] = sideAxis.y;
+        basis[1][1] = direction.y;
+        basis[1][2] = particle->mBaseAxis.y;
+        basis[1][3] = 0.0f;
 
-        matrix[2][0] = local_104.z;
-        matrix[2][1] = direction.z;
-        matrix[2][2] = particle->mBaseAxis.z;
-        matrix[2][3] = 0.0f;
+        basis[2][0] = sideAxis.z;
+        basis[2][1] = direction.z;
+        basis[2][2] = particle->mBaseAxis.z;
+        basis[2][3] = 0.0f;
 
-        PSMTXMultVecArraySR(matrix, local_e0, local_e0, 2); // ???
-        GXPosition3f32(local_e0[0].x + local_ec.x, local_e0[0].y + local_ec.y, local_e0[0].z + local_ec.z);
+        PSMTXMultVecArraySR(basis, edgeOffsets, edgeOffsets, 2);
+        GXPosition3f32(edgeOffsets[0].x + center.x, edgeOffsets[0].y + center.y, edgeOffsets[0].z + center.z);
 
-
-        GXTexCoord2f32(0.0f, coord);
-        GXPosition3f32(local_e0[1].x + local_ec.x, local_e0[1].y + local_ec.y, local_e0[1].z + local_ec.z);
-        GXTexCoord2f32(1.0f, coord);        
+        GXTexCoord2f32(0.0f, texCoordV);
+        GXPosition3f32(edgeOffsets[1].x + center.x, edgeOffsets[1].y + center.y, edgeOffsets[1].z + center.z);
+        GXTexCoord2f32(1.0f, texCoordV);
     }
     GXEnd();
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
