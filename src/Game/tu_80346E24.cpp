@@ -1,5 +1,6 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/Carrot.h"
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "Game/ItemBase.h"
