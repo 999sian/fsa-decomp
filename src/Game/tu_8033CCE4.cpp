@@ -311,154 +311,155 @@ bool fn_8038C678(s32, s32, s32, s32, void*, s32);
 s32 fn_80230CFC(s32);
 extern f32 lbl_805421A0;
 bool fn_8033D264(void*, u8);
-extern "C" void fn_8033D4CC(UnkObj8033D4CC* self) {
-    JGeometry::TVec3f off;
-    JGeometry::TVec3f saved;
-    JGeometry::TVec3f tmp;
-    JGeometry::TBox2<f32> rect;
-    f32 f31;
-    if (fn_80239108(self->mHandle) >= self->m260) {
-        if (PSVECDistance(&self->mPos, &self->mAnchor) < (f32)(self->m260 << 4) - lbl_805421C8) {
-            s32 idx = fn_80238BC4(self->mHandle);
-            saved = self->mPos;
-            off.x = lbl_804A79E0[idx].x;
-            off.y = lbl_804A79E0[idx].y;
-            off.z = lbl_804A79E0[idx].z;
-            self->mPos.add(off);
-            bool hit = fn_801F2618(self, NULL, 0);
-            if (hit) {
-                self->mPos = saved;
+// Handle a coordinated push, return the object toward its anchor, or open its interaction prompt.
+extern "C" void fn_8033D4CC(UnkObj8033D4CC* object) {
+    JGeometry::TVec3f probeOffset;
+    JGeometry::TVec3f originalPosition;
+    JGeometry::TVec3f promptPosition;
+    JGeometry::TBox2<f32> promptBounds;
+    f32 speed;
+    if (fn_80239108(object->mHandle) >= object->m260) {
+        if (PSVECDistance(&object->mPos, &object->mAnchor) < (f32)(object->m260 << 4) - lbl_805421C8) {
+            s32 pushDirection = fn_80238BC4(object->mHandle);
+            originalPosition = object->mPos;
+            probeOffset.x = lbl_804A79E0[pushDirection].x;
+            probeOffset.y = lbl_804A79E0[pushDirection].y;
+            probeOffset.z = lbl_804A79E0[pushDirection].z;
+            object->mPos.add(probeOffset);
+            bool blocked = fn_801F2618(object, NULL, 0);
+            if (blocked) {
+                object->mPos = originalPosition;
                 return;
             }
-            self->mPos = saved;
-            if (self->m270 == 1) {
-                if (self->m26c == 0) {
-                    self->m26c = idx + 1;
-                } else if (idx + 1 != self->m26c) {
+            object->mPos = originalPosition;
+            if (object->m270 == 1) {
+                if (object->m26c == 0) {
+                    object->m26c = pushDirection + 1;
+                } else if (pushDirection + 1 != object->m26c) {
                     return;
                 }
             }
-            if (self->m260 == 2) {
-                if (!fn_8033D264((UnkObj8033D264*)self, (u8)idx)) {
+            if (object->m260 == 2) {
+                if (!fn_8033D264((UnkObj8033D264*)object, (u8)pushDirection)) {
                     return;
                 }
             }
-            if (self->m264 == 0) {
-                fn_802D7584(fn_802D6A9C(), self->m16c, (u8)(idx + 1));
+            if (object->m264 == 0) {
+                fn_802D7584(fn_802D6A9C(), object->m16c, (u8)(pushDirection + 1));
             }
-            if (idx >= 0 && idx < 4) {
-                fn_80238E08(self->mHandle);
-                switch (self->m25c) {
+            if (pushDirection >= 0 && pushDirection < 4) {
+                fn_80238E08(object->mHandle);
+                switch (object->m25c) {
                 case 0:
                 case 1:
                 case 5:
-                    f31 = lbl_805421CC;
-                    self->mVel.x = lbl_804AC2A8[idx].x;
-                    self->mVel.y = lbl_804AC2A8[idx].y;
-                    self->mVel.z = lbl_804AC2A8[idx].z;
-                    self->mVel.scale(f31);
+                    speed = lbl_805421CC;
+                    object->mVel.x = lbl_804AC2A8[pushDirection].x;
+                    object->mVel.y = lbl_804AC2A8[pushDirection].y;
+                    object->mVel.z = lbl_804AC2A8[pushDirection].z;
+                    object->mVel.scale(speed);
                     break;
                 case 2:
                 case 3:
                 case 4:
                 case 6:
-                    f31 = lbl_805421D0;
-                    self->mVel.x = lbl_804AC2A8[idx].x;
-                    self->mVel.y = lbl_804AC2A8[idx].y;
-                    self->mVel.z = lbl_804AC2A8[idx].z;
-                    self->mVel.scale(f31);
+                    speed = lbl_805421D0;
+                    object->mVel.x = lbl_804AC2A8[pushDirection].x;
+                    object->mVel.y = lbl_804AC2A8[pushDirection].y;
+                    object->mVel.z = lbl_804AC2A8[pushDirection].z;
+                    object->mVel.scale(speed);
                     break;
                 }
-            if (self->m271 == 1) {
-                self->m271 = 0;
-            } else {
-                self->mPrev.x = self->mPos.x;
-                self->mPrev.y = self->mPos.y;
-                self->mPrev.z = self->mPos.z;
-            }
-            fn_801F0E34(self, 0x30004, 0);
-            self->m272 = 1;
-            }
-            if (self->m25c == 4) {
-                if (idx == 0) {
-                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31a, 1, 1, 0, 0, 1);
-                } else if (idx == 1) {
-                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31b, 1, 1, 0, 0, 1);
-                } else if (idx == 2) {
-                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x31c, 1, 1, 0, 0, 1);
+                if (object->m271 == 1) {
+                    object->m271 = 0;
                 } else {
-                    self->m230 = SpawnParticleEffect(self->room, &self->mPos, lbl_805421A0, 0x319, 1, 1, 0, 0, 1);
+                    object->mPrev.x = object->mPos.x;
+                    object->mPrev.y = object->mPos.y;
+                    object->mPrev.z = object->mPos.z;
+                }
+                fn_801F0E34(object, 0x30004, 0);
+                object->m272 = 1;
+            }
+            if (object->m25c == 4) {
+                if (pushDirection == 0) {
+                    object->m230 = SpawnParticleEffect(object->room, &object->mPos, lbl_805421A0, 0x31a, 1, 1, 0, 0, 1);
+                } else if (pushDirection == 1) {
+                    object->m230 = SpawnParticleEffect(object->room, &object->mPos, lbl_805421A0, 0x31b, 1, 1, 0, 0, 1);
+                } else if (pushDirection == 2) {
+                    object->m230 = SpawnParticleEffect(object->room, &object->mPos, lbl_805421A0, 0x31c, 1, 1, 0, 0, 1);
+                } else {
+                    object->m230 = SpawnParticleEffect(object->room, &object->mPos, lbl_805421A0, 0x319, 1, 1, 0, 0, 1);
                 }
             }
         }
     } else {
-        if ((self->mSpawnParam >> 16) & 1) {
-            if (PSVECDistance(&self->mPos, &self->mAnchor) > lbl_805421A0) {
-                if (self->m248 == 0) {
+        if ((object->mSpawnParam >> 16) & 1) {
+            if (PSVECDistance(&object->mPos, &object->mAnchor) > lbl_805421A0) {
+                if (object->m248 == 0) {
                     f32 zero = lbl_805421B0;
-                    self->mVel.x = zero;
-                    self->mVel.y = zero;
-                    self->mVel.z = zero;
-                    switch (self->m25c) {
+                    object->mVel.x = zero;
+                    object->mVel.y = zero;
+                    object->mVel.z = zero;
+                    switch (object->m25c) {
                     case 0:
                     case 1:
                     case 5:
-                        f31 = lbl_805421D4;
+                        speed = lbl_805421D4;
                         break;
                     case 2:
                     case 3:
                     case 4:
                     case 6:
-                        f31 = lbl_805421D8;
+                        speed = lbl_805421D8;
                         break;
                     }
-                    if (self->mPos.x > self->mAnchor.x) {
-                        self->mVel.x = -f31;
-                    } else if (self->mPos.x < self->mAnchor.x) {
-                        self->mVel.x = f31;
-                    } else if (self->mPos.y > self->mAnchor.y) {
-                        self->mVel.y = -f31;
-                    } else if (self->mPos.y < self->mAnchor.y) {
-                        self->mVel.y = f31;
+                    if (object->mPos.x > object->mAnchor.x) {
+                        object->mVel.x = -speed;
+                    } else if (object->mPos.x < object->mAnchor.x) {
+                        object->mVel.x = speed;
+                    } else if (object->mPos.y > object->mAnchor.y) {
+                        object->mVel.y = -speed;
+                    } else if (object->mPos.y < object->mAnchor.y) {
+                        object->mVel.y = speed;
                     }
-                    self->mPrev.x = self->mPos.x;
-                    self->mPrev.y = self->mPos.y;
-                    self->mPrev.z = self->mPos.z;
-                    fn_801F0E34(self, 0x30004, 0);
+                    object->mPrev.x = object->mPos.x;
+                    object->mPrev.y = object->mPos.y;
+                    object->mPrev.z = object->mPos.z;
+                    fn_801F0E34(object, 0x30004, 0);
                 } else {
-                    self->m248--;
+                    object->m248--;
                 }
                 return;
             }
         }
 
-        rect.set(*(JGeometry::TBox2<f32>*)self->mRect);
-        rect.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
-        if (self->m25c != 0) {
-            if (self->m25c != 2) {
+        promptBounds.set(*(JGeometry::TBox2<f32>*)object->mRect);
+        promptBounds.addPos(*(JGeometry::TVec2<f32>*)&object->mPos);
+        if (object->m25c != 0) {
+            if (object->m25c != 2) {
                 return;
             }
         }
-        fn_8022FEB8((f32*)&rect, self->room, self->mHandle, 1, 0);
-        self->m258 = fn_8022FD8C(self->mHandle);
-        if (self->m258 < 0) {
+        fn_8022FEB8((f32*)&promptBounds, object->room, object->mHandle, 1, 0);
+        object->m258 = fn_8022FD8C(object->mHandle);
+        if (object->m258 < 0) {
             return;
         }
-        if (lbl_805421B0 != GetPlayerPosition(self->m258)[2]) {
+        if (lbl_805421B0 != GetPlayerPosition(object->m258)[2]) {
             return;
         }
-        if (!fn_802300EC(self->m258)) {
+        if (!fn_802300EC(object->m258)) {
             return;
         }
-        s32 handle = self->mHandle;
-        s32 room = self->room;
-        tmp = self->mPos;
-        if (!fn_8038C678(self->m258, self->m268, handle, room, &tmp, 0)) {
+        s32 roomHandle = object->mHandle;
+        s32 room = object->room;
+        promptPosition = object->mPos;
+        if (!fn_8038C678(object->m258, object->m268, roomHandle, room, &promptPosition, 0)) {
             return;
         }
-        self->m234 = 1;
-        self->m254 = fn_80230CFC(self->m258);
-        self->m254 ^= 1;
+        object->m234 = 1;
+        object->m254 = fn_80230CFC(object->m258);
+        object->m254 ^= 1;
     }
 }
 
