@@ -1451,140 +1451,139 @@ static inline u8 thnkResetCached(char* p, s32 state, u32 flags, u32 active) {
     }
     return hit;
 }
-extern "C" void fn_801E0CF4(char* this_) {
-    s32 id;
-    s32 i;
-    char* p = this_;
-    s32 n;
-    s32 found[4];
+// Pick a room on entry, then update the target and turn toward it when idle.
+extern "C" void fn_801E0CF4(char* actor) {
+    char* self = actor;
+    ThnkWork* work = (ThnkWork*)self;
+    s32 roomCount;
+    s32 rooms[4];
     s32* piVar;
-    s32 st;
-    s32 st98;
-    s32 st278;
+    s32 state;
+    s32 animation;
     u32 flags;
-    u8 b2;
-    u8 b3;
-    s32 idx;
-    char* obj;
-    f32* pf;
+    u8 idle;
+    u8 changeState;
+    s32 targetId;
+    char* target;
+    f32* playerPos;
 
-    if (*(s32*)(p + 0x248) == 0) {
-        *(s32*)(p + 0x2a8) = -1;
-        if (*(s32*)(p + 0x2a8) >= 0) {
-            *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0x2a8));
+    if (work->mState == 0) {
+        work->mPlayer = -1;
+        if (work->mPlayer >= 0) {
+            work->mRoom = fn_8023DE58(work->mPlayer);
         } else {
-            n=thnkCollectRooms(found);
-            if (n == 0) {
-                *(s32*)(p + 4) = 0;
+            roomCount = thnkCollectRooms(rooms);
+            if (roomCount == 0) {
+                work->mRoom = 0;
             } else {
-                *(s32*)(p + 4) = found[fn_801CD664(n)];
+                work->mRoom = rooms[fn_801CD664(roomCount)];
             }
         }
     } else {
-        if ((*(u32*)(p + 0x230) & 0x4000) != 0 &&
-            __fabsf(*(f32*)(p + 0x2c4) - *(f32*)(p + 0xc)) < lbl_8053F488 &&
-            __fabsf(*(f32*)(p + 0x2c8) - *(f32*)(p + 0x10)) < lbl_8053F488) {
-            fn_801E1594(p, 0);
+        if ((work->mFlags & 0x4000) != 0 &&
+            __fabsf(work->mGoal[0] - work->mPosX) < lbl_8053F488 &&
+            __fabsf(work->mGoal[1] - work->mPosY) < lbl_8053F488) {
+            fn_801E1594(self, 0);
             return;
         }
-        if (fn_801CD2F8(*(s32*)(p + 4)) && fn_801CD290(*(s32*)(p + 4)) == 0) {
-            fn_801E1594(p, 0);
+        if (fn_801CD2F8(work->mRoom) && fn_801CD290(work->mRoom) == 0) {
+            fn_801E1594(self, 0);
             return;
         }
-        if ((*(volatile u32*)(p + 0x230) & 0x10000) != 0) {
-            *(u32*)(p + 0x230) &= 0xfffeffff;
-            st = *(s32*)(p + 0x248);
-            switch (st) {
+        if ((*(volatile u32*)(self + 0x230) & 0x10000) != 0) {
+            work->mFlags &= 0xfffeffff;
+            state = work->mState;
+            switch (state) {
             case 5: case 6: {
-                *(s32*)(p + 0x98) = fn_801CD354(*(s32*)(p + 0x98));
-                *(s32*)(p + 0x2d0) = -1;
+                *(s32*)(self + 0x98) = fn_801CD354(*(s32*)(self + 0x98));
+                *(s32*)(self + 0x2d0) = -1;
             } }
-            fn_801E1594(p, 8);
+            fn_801E1594(self, 8);
         } else {
-            st278 = *(s32*)(p + 0x278);
-            switch(st278) {case 0xd: case 0xe:
-            if (*(s32*)(p + 0x24c) > 1 && fn_801D21F0(p + 0x270)) {
-                fn_801D22DC(p + 0x270, *(s32*)(p + 0x98), 2, 0);
+            animation = *(s32*)(self + 0x278);
+            switch (animation) {case 0xd: case 0xe:
+            if (*(s32*)(self + 0x24c) > 1 && fn_801D21F0(self + 0x270)) {
+                fn_801D22DC(self + 0x270, *(s32*)(self + 0x98), 2, 0);
             } }
         }
 
-        flags=*(u32*)(p+0x230);
-        u32 active=flags&0x20000;
-        if (active) {
-            st=*(s32*)(p+0x248);
-            switch(st) {
+        flags = work->mFlags;
+        u32 playerFlag = flags & 0x20000;
+        if (playerFlag) {
+            state = work->mState;
+            switch (state) {
             case 1: case 6:
-                if(*(s32*)(p+0x2a8)>=0 && *(s32*)(p+0x2a8)!=-1) {
-                    if(thnkResetCached(p,st,flags,active)) {
-                        *(s32*)(p+0x2a8)=-1;
-                        fn_801E1594(p,7);
+                if (work->mPlayer>=0 && work->mPlayer!=-1) {
+                    if (thnkResetCached(self, state, flags, playerFlag)) {
+                        work->mPlayer = -1;
+                        fn_801E1594(self, 7);
                     }
                 }
                 break;
             case 0xf: case 0x10: case 0x11:
-                fn_8022FE80(*(s32*)(p+0x2a8),*(s32*)(p+4),*(s32*)(p+0x198),0,0);
+                fn_8022FE80(work->mPlayer, work->mRoom, *(s32*)(self+0x198), 0, 0);
                 break;
             }
         }
 
-        fn_8021FDB8(p);
-        b3=0;
-        switch(*(s32*)(p+0x248)) {
+        fn_8021FDB8(self);
+        changeState = 0;
+        switch (work->mState) {
         case 0: case 5: case 6: case 7:
         case 0xf: case 0x10: case 0x11: case 0x12:
-            goto after_B;
+            goto checkInteraction;
         }
-        st278=*(s32*)(p+0x278);
-        b2=thnk_isIdleSub(p);
-        if(!b2) goto after_B;
-        u8 isTwo=0;
-        switch(st278) { case 2: isTwo=1; }
-        if(!isTwo) {
-            flags = *(u32*)(p + 0x230);
+        animation = *(s32*)(self+0x278);
+        idle = thnk_isIdleSub(self);
+        if (!idle) goto checkInteraction;
+        u8 inAnimation2 = 0;
+        switch (animation) { case 2: inAnimation2 = 1; }
+        if (!inAnimation2) {
+            flags = work->mFlags;
             if ((flags & 0x4000) != 0) {
-                thnkStoreTurn(p,*(f32*)(p+0x2c4),b3);
+                thnkStoreTurn(self, work->mGoal[0], changeState);
             } else if ((flags & 0x20000) != 0) {
-                if (*(s32*)(p + 0x2a8) >= 0 && *(s32*)(p + 0x2a8) == -1) {
-                    pf = (f32*)GetPlayerPosition(*(s32*)(p + 0x2a8));
-                    thnkStoreTurn(p,*pf,b3);
+                if (work->mPlayer >= 0 && work->mPlayer == -1) {
+                    playerPos = (f32*)GetPlayerPosition(work->mPlayer);
+                    thnkStoreTurn(self, *playerPos, changeState);
                 }
             } else {
-                idx = *(s32*)(p + 0x2ac);
-                obj = 0;
-                if (idx >= 0) {
-                    obj = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
+                targetId = work->mTargetIds[0];
+                target = 0;
+                if (targetId >= 0) {
+                    target = (char*)ActorPool_GetByHandle(GetActorPool(), targetId);
                 }
-                if (obj == 0) {
-                    idx=*(s32*)(p+0x2b0);
-                    if(idx>=0) obj=(char*)ActorPool_GetByHandle(GetActorPool(),idx);
+                if (target == 0) {
+                    targetId = work->mTargetIds[1];
+                    if (targetId>=0) target = (char*)ActorPool_GetByHandle(GetActorPool(), targetId);
                 }
-                if (obj == 0) {
-                    idx=*(s32*)(p+0x2b4);
-                    if(idx>=0) obj=(char*)ActorPool_GetByHandle(GetActorPool(),idx);
+                if (target == 0) {
+                    targetId = work->mTargetIds[2];
+                    if (targetId>=0) target = (char*)ActorPool_GetByHandle(GetActorPool(), targetId);
                 }
-                if (obj != 0) {
-                    thnkStoreTurn(p,*(f32*)(obj+0xc),b3);
+                if (target != 0) {
+                    thnkStoreTurn(self, *(f32*)(target+0xc), changeState);
                 }
             }
-            if (b3) {
-                *(s32*)(p + 0x2d0) = *(s32*)(p + 0x248);
-                fn_801E1594(p, 6);
+            if (changeState) {
+                *(s32*)(self + 0x2d0) = work->mState;
+                fn_801E1594(self, 6);
             }
         }
-after_B:
-        b3=0;
-        switch(*(s32*)(p+0x248)) { case 0xb: case 0xc: b3=1; }
-        if (b3) {
-            if (fn_801E2F40(p)) {
-                fn_801E1594(p, 0xe);
+checkInteraction:
+        changeState = 0;
+        switch (work->mState) { case 0xb: case 0xc: changeState = 1; }
+        if (changeState) {
+            if (fn_801E2F40(self)) {
+                fn_801E1594(self, 0xe);
             } else {
-                fn_801E2EE4(p);
+                fn_801E2EE4(self);
             }
         }
     }
 
-    if (*(s32*)(p + 0x2a8) == -1 && (*(u32*)(p + 0x230) & 0x20000) == 0) {
-        fn_801E1300(p);
+    if (work->mPlayer == -1 && (work->mFlags & 0x20000) == 0) {
+        fn_801E1300(self);
     }
 }
 
