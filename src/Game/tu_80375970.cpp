@@ -38,7 +38,7 @@ extern "C" void fn_801EE434(void);
 extern "C" void* fn_8013C824(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(int a, int b);
 extern char lbl_804AE678[];
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
 extern "C" unsigned char fn_802D800C(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
@@ -81,7 +81,7 @@ extern "C" void fn_803759C4(u8* p) {
     }
     s32 arrowId = *(s32*)(p + 0x250);
     if (arrowId != -1) {
-        u8* arrow = ActorPool_GetByHandle(fn_801F856C(), arrowId);
+        u8* arrow = ActorPool_GetByHandle(GetActorPool(), arrowId);
         if (arrow != 0 && *(u32*)(arrow + 0x1a0) == 'ARRW') {
             return;
         }
@@ -95,7 +95,7 @@ extern "C" void fn_803759C4(u8* p) {
             fn_8023BA68(&box, *(s32*)(p + 4), &pos, 1);
             s32 hit = fn_801F8108(p, 'ARRW', -1, lbl_80542F24);
             if (hit >= 0) {
-                u8* arrow = ActorPool_GetByHandle(fn_801F856C(), hit);
+                u8* arrow = ActorPool_GetByHandle(GetActorPool(), hit);
                 if (arrow != 0 && *(u32*)(arrow + 0x1a0) == 'ARRW') {
                     p[0x244] ^= 1;
                     *(s32*)(p + 0x250) = hit;
@@ -175,7 +175,7 @@ extern "C" void* fn_80375DBC(void* param_1, short param_2) {
     return param_1;
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
 extern "C" unsigned char fn_802D800C(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
@@ -184,11 +184,11 @@ extern void* lbl_8053AC98;
 extern "C" void fn_80375E38(char* param_1) {
     int i;
     int off;
-    int count = *(int*)((char*)fn_801F856C() + 0x1008);
+    int count = *(int*)((char*)GetActorPool() + 0x1008);
     i = 0;
     off = 0;
     for (; i < count; off += 4, i++) {
-        unsigned int p = *(unsigned int*)((char*)fn_801F856C() + off + 8);
+        unsigned int p = *(unsigned int*)((char*)GetActorPool() + off + 8);
         if (p == 0) {
             continue;
         }

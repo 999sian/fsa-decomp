@@ -98,7 +98,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_8023B0F4(s32 i, f32* p, u32 room, s32 flag, f32 r);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* p, void* q, u32 b);
 extern "C" void* fn_801F26CC(u8* this_, const void* p);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* a, void* b);
 extern "C" void fn_801F349C(u8* obj, u32 n, f32* v);
 static inline void publishPlatformPos(u8* actor, u32 room, const JGeometry::TVec3<f32>& pos) {
@@ -379,7 +379,7 @@ extern "C" void fn_8028AE2C(u8* this_) {
         {
             s32 o = (s32)fn_801F26CC(this_, lbl_8046C100);
             if (o < 0) return;
-            tgt = ActorPool_GetByHandle(fn_801F856C(), (void*)o);
+            tgt = ActorPool_GetByHandle(GetActorPool(), (void*)o);
             f32 f2;
             f32 f3;
             u32 sp;

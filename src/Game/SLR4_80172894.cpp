@@ -29,7 +29,7 @@ extern "C" void* fn_802D6A9C(void);
 extern Box4 lbl_804A0A58[];
 extern const f32 lbl_8053DB48;
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 static inline void slr4PlayEffect(void* actor, s32 effect) {
@@ -37,7 +37,7 @@ static inline void slr4PlayEffect(void* actor, s32 effect) {
     fn_8013CC50(*(u32*)(p + 4), p + 0xc, effect, 0, 1, 0, 0, 1, lbl_8053DAC0);
 }
 static inline void* slr4FindActor(s32 id) {
-    return ActorPool_GetByHandle(fn_801F856C(), id);
+    return ActorPool_GetByHandle(GetActorPool(), id);
 }
 extern "C" s32 fn_8023DE58(s32 a);
 extern u8 lbl_80529DEC[];
@@ -92,7 +92,7 @@ extern "C" void fn_80172894(void* this_) {
     char* p = (char*)this_;
     if ((s32)(*(u32*)(p + 0x90) & 0xff) == 6) {
         *(s32*)(p + 0x18c) = 0;
-        Actor_CreateByID(fn_801F856C(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
     }
     v07__5ActorFv(this_);
 }
@@ -307,7 +307,7 @@ extern "C" void fn_80172DC4(void* this_) {
                         for(index=0,entry=p;index<4;index++,entry+=4) {
                             s32 id=(*(s32*)(entry+0x2c0));
                             if(id>=0) {
-                                obj=(Actor*)ActorPool_GetByHandle(fn_801F856C(),id);
+                                obj=(Actor*)ActorPool_GetByHandle(GetActorPool(),id);
                                 fn_801F0E34(p,0x4008d,0);
                                 if(obj) obj->v07();
                                 (*(s32*)(entry+0x2c0))=-1;
@@ -485,7 +485,7 @@ extern "C" void fn_80172DC4(void* this_) {
                 pos.set(*(JGeometry::TVec3f*)(p+0xc));
                 pos.x+=lbl_8053DB08-lbl_8053DB0C*slr4Random();
                 pos.y+=lbl_8053DB08-lbl_8053DB0C*slr4Random();
-                Actor_CreateByID(fn_801F856C(),0x48424d42,(*(u32*)(p+0x4)),&pos,7,-1,-1);
+                Actor_CreateByID(GetActorPool(),0x48424d42,(*(u32*)(p+0x4)),&pos,7,-1,-1);
             }
         } else v07__5ActorFv(p);
         break;
@@ -524,7 +524,7 @@ extern "C" void fn_80174220(void* this_) {
     if (*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 2) {
         id = *(s32*)(p + 0x238);
         if (id >= 0) {
-            void* obj = ActorPool_GetByHandle(fn_801F856C(), id);
+            void* obj = ActorPool_GetByHandle(GetActorPool(), id);
             if (obj != 0 && *(s32*)((char*)obj + 0xd8) == 0) {
                 if (*(u16*)(p + 0x94) == 0) {
                     fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 1);
@@ -560,7 +560,7 @@ extern "C" void fn_80174220(void* this_) {
             id = *(s32*)(p + 0x238);
             if (id < 0) continue;
             {
-                void* obj = ActorPool_GetByHandle(fn_801F856C(), id);
+                void* obj = ActorPool_GetByHandle(GetActorPool(), id);
                 if (obj == 0) continue;
                 *(s16*)((char*)obj + 0x94) = (s16)(slot + 1);
             }
@@ -608,7 +608,7 @@ extern "C" void fn_801744E4(void* this_) {
     if (state != 7 && state != 8 && *(s32*)(p + 0x108) <= 0) {
         s32 idx = *(s32*)(p + 0x238);
         if (idx >= 0) {
-            void* obj = ActorPool_GetByHandle(fn_801F856C(), idx);
+            void* obj = ActorPool_GetByHandle(GetActorPool(), idx);
             if (obj != 0) {
                 *(u8*)((char*)obj + 0x11c) = 0;
             }
@@ -636,7 +636,7 @@ extern "C" void* fn_80174600(void* this_, s16 flag) {
             }
             s32 id = *(s32*)(p + 0x238);
             if (id >= 0) {
-                void* obj = ActorPool_GetByHandle(fn_801F856C(), id);
+                void* obj = ActorPool_GetByHandle(GetActorPool(), id);
                 if (obj != 0) {
                     *(u8*)((char*)obj + 0x11c) = 0;
                 }
@@ -857,10 +857,10 @@ extern "C" void fn_80174B44(void* this_) {
             a = 8;
             room = 0;
         }
-        *(s32*)(p + 0x238) = Actor_CreateByID(fn_801F856C(), 0x534c5234, room, p + 0xc, a, -1, -1);
+        *(s32*)(p + 0x238) = Actor_CreateByID(GetActorPool(), 0x534c5234, room, p + 0xc, a, -1, -1);
         mode = *(s32*)(p + 0x238);
         if (mode >= 0) {
-            obj = ActorPool_GetByHandle(fn_801F856C(), mode);
+            obj = ActorPool_GetByHandle(GetActorPool(), mode);
             if (obj != 0) {
                 *(s32*)((char*)obj + 0x114) = *(s32*)(p + 0x114);
                 *(s32*)((char*)obj + 0x238) = *(s32*)(p + 0x198);
@@ -955,7 +955,7 @@ extern "C" void fn_80175024(void* this_) {
                     a = 8;
                     id = 0;
                 }
-                *(s32*)(p + 0x238) = Actor_CreateByID(fn_801F856C(), 0x534c5234, id, p + 0xc, a, -1, -1);
+                *(s32*)(p + 0x238) = Actor_CreateByID(GetActorPool(), 0x534c5234, id, p + 0xc, a, -1, -1);
                 id = *(s32*)(p + 0x238);
                 if (id >= 0) {
                     obj = slr4FindActor(id);
@@ -1042,7 +1042,7 @@ extern "C" void fn_801752D8(void* this_) {
             if (id < 0) {
                 cnt++;
             } else {
-                void* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                void* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (a == 0) {
                     *(s32*)(p + 0x2c0 + i * 4) = -1;
                     cnt++;
@@ -1060,10 +1060,10 @@ extern "C" void fn_801752D8(void* this_) {
                 n = 0;
                 for (i = 0; i < 4; i++) {
                     s32 id;
-                    *(s32*)(p + 0x2c0 + i * 4) = Actor_CreateByID(fn_801F856C(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
+                    *(s32*)(p + 0x2c0 + i * 4) = Actor_CreateByID(GetActorPool(), 0x4b455448, *(u32*)(p + 0x4), p + 0xc, 4, -1, -1);
                     id = *(s32*)(p + 0x2c0 + i * 4);
                     if (id >= 0) {
-                        void* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                        void* a = ActorPool_GetByHandle(GetActorPool(), id);
                         if (a != 0) {
                             *(s16*)((char*)a + 0x268) = i * 0x4000;
                             *(f32*)((char*)a + 0x270) = lbl_8053DB4C;

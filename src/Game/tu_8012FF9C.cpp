@@ -1,7 +1,7 @@
 // tu_8012FF9C: .text 0x8012FF9C-0x80130310 (OGST gate registry singleton)
 #include "types.h"
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" s32 fn_8012FC2C(u8* ogst, s32* counts);
 
@@ -25,7 +25,7 @@ extern "C" s32 fn_80130030(OgstRegistry* reg, s32* counts) {
     if (reg->mCount <= 0) {
         return 1;
     }
-    u8* obj = ActorPool_GetByHandle(fn_801F856C(), reg->mIds[0]);
+    u8* obj = ActorPool_GetByHandle(GetActorPool(), reg->mIds[0]);
     if (obj == 0) {
         return 1;
     }

@@ -37,13 +37,13 @@ struct LfgnMgr {
     int getNum() { return mCount; }
     LeafActor* get(int i) { return mActors[i]; }
 };
-extern "C" LfgnMgr* fn_801F856C(void);
+extern "C" LfgnMgr* GetActorPool(void);
 
 extern "C" void fn_8036D858(void* thisPtr, Vec* pos) {
     LeafActor* a;
-    int n = fn_801F856C()->getNum();
+    int n = GetActorPool()->getNum();
     for (int i = 0; i < n; i++) {
-        a = fn_801F856C()->get(i);
+        a = GetActorPool()->get(i);
         if (a != NULL && a->mActorFourCC == 'LEAF' && a->mActiveFlag == 1
             && PSVECDistance(pos, &a->mPos) <= 57.0f
             && __fabsf(a->mPos.x - pos->x) <= 42.0f) {
@@ -87,7 +87,7 @@ extern "C" void fn_8036D924(LeafActor* p) {
                 pos.x = x;
                 pos.y = y;
                 pos.z = 0.0f;
-                Actor_CreateByID(fn_801F856C(), 'LEAF', p->mRoomId, &pos, kind, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'LEAF', p->mRoomId, &pos, kind, -1, -1);
             }
         }
     }

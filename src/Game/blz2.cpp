@@ -138,7 +138,7 @@ extern "C" void fn_802E4E6C(u8* self) {
 extern "C" void fn_8020D7D0(void* a, u32 b);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_801F2718(void* self, u32 kind);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801F2B7C(void* self, u32 a, s32 b, s32 c);
 extern "C" void fn_80239914(void* box, u32 room, u32 handle);
 extern "C" u8 fn_80234CF8(s32 a);
@@ -150,7 +150,7 @@ static inline void blz2CreateGrid(u8* self, JGeometry::TVec3<f32>& pos, s32& i, 
     ((ActorSlot21*)self)->slot21();
     for (i = 0; i < *(s32*)(self + 0x2f4); i++) {
         for (j = 0; j < *(s32*)(self + 0x2f8); j++) {
-            Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(u32*)(self + 4), &pos, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(self + 4), &pos, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
             *(u32*)(self + 0x1a0) = 0x424c5a45;
             pos.y += 16.0f;
         }
@@ -219,7 +219,7 @@ extern "C" void fn_802E4FD8(u8* self) {
             probe.y = *(f32*)(self + 0x10) + lbl_8046F108[j];
             probe.z = *(f32*)(self + 0x14);
             if (fn_801EE3C0((u16)fn_80226850(&probe, *(u32*)(self + 4))) == 1) {
-                Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(u32*)(self + 4), &probe, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(self + 4), &probe, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
                 *(u32*)(self + 0x1a0) = 0x424c5a45;
                 *(s32*)(self + 0x2f0) = 4;
                 *(s32*)(self + 0x304) = 40;
@@ -280,7 +280,7 @@ extern "C" void fn_802E4FD8(u8* self) {
         ((ActorSlot21*)self)->slot21();
         for (j = 0; j < *(s32*)(self + 0x2f4); j++) {
             for (i = 0; i < *(s32*)(self + 0x2f8); ) {
-                Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(u32*)(self + 4), &pos, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(self + 4), &pos, (*(u32*)(self + 0x98) << 4) | 15, -1, -1);
                 *(u32*)(self + 0x1a0) = 0x424c5a45;
                 i++;
                 pos.y += 16.0f;

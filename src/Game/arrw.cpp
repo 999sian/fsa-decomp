@@ -217,7 +217,7 @@ extern const f32 lbl_8053D7E4;
 extern const f32 lbl_8053D7E8;
 extern void* lbl_8053AC98;
 extern "C" s32 fn_801F2718(void*,u32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" char* ActorPool_GetByHandle(void*,s32);
 extern "C" void* fn_8013CC50(s32,void*,u32,f32,s32,s32,s32,s32,s32);
 extern "C" void fn_8013CB44(void*,void*,s32,s32,s32);
@@ -246,7 +246,7 @@ extern "C" void fn_80165730(char* p) {
    index=fn_801F2718(p,'FLME');
    if(index<0) {
      index=fn_801F2718(p,'BLZ2');
-     if(index>=0) {char* a=ActorPool_GetByHandle(fn_801F856C(),index); if(!a) index=-1; else if(*(u16*)(a+0x94)==0) index=-1;}
+     if(index>=0) {char* a=ActorPool_GetByHandle(GetActorPool(),index); if(!a) index=-1; else if(*(u16*)(a+0x94)==0) index=-1;}
    }
    if(index>=0) {
      (*(f32*)(p+0x3c))=(*(f32*)(p+0x40))=(*(f32*)(p+0x44))=lbl_8053D7C8;
@@ -316,7 +316,7 @@ extern "C" void fn_80165730(char* p) {
        }
      }
      if(fn_801F2618(p,0,0)) {
-       if((*(u16*)(p+0x94))==2 || (*(u16*)(p+0x94))==4) Actor_CreateByID(fn_801F856C(),'BLZE',(*(s32*)(p+0x4)),p+0xc,(*(s32*)(p+0x90))&3,-1,-1);
+       if((*(u16*)(p+0x94))==2 || (*(u16*)(p+0x94))==4) Actor_CreateByID(GetActorPool(),'BLZE',(*(s32*)(p+0x4)),p+0xc,(*(s32*)(p+0x90))&3,-1,-1);
        s32 one=1; s32 zero=0;
        (*(s32*)(p+0x26c))=one;(*(s32*)(p+0x108))=zero;
        if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}

@@ -341,7 +341,7 @@ void fn_802238CC(void* this_) {
 extern "C" void fn_801D22A0(void* anim, s32 idx, s32 a);
 extern "C" s32 fn_8013CC50(u32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" u8 fn_801CD2F8(s32 room);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 kind, s32 room);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_8036D858(void* actor, JGeometry::TVec3<f32>* pos);
@@ -375,9 +375,9 @@ extern "C" void fn_80223AD8(void* this_, s32 state) {
         *(f32*)(p + 0x44) = 4.0f;
         fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 0xc, 0, 0);
         if (!fn_801CD2F8(*(s32*)(p + 0x4))) {
-            s32 id = fn_801F7884(fn_801F856C(), 'LFGN', *(s32*)(p + 0x4));
+            s32 id = fn_801F7884(GetActorPool(), 'LFGN', *(s32*)(p + 0x4));
             if (id >= 0) {
-                void* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                void* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0) {
                     pos6 = *(JGeometry::TVec3<f32>*)(p + 0xc);
                     fn_8036D858(a, &pos6);

@@ -16,7 +16,7 @@ extern "C" const f32 lbl_80540A38;
 extern "C" char lbl_8046CAB8[];
 extern "C" char lbl_804A8750[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void* fn_801F856C(Actor*);
+extern "C" void* GetActorPool(Actor*);
 extern "C" void* Actor_CreateByID(void*, u32, s32, Vec*, s32, s32, s32);
 extern "C" u16 fn_8022461C(Vec*);
 extern "C" void* fn_8013CC50(u32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -57,7 +57,7 @@ extern "C" void fn_802B6228(char* p) {
     if (room >= 8) {
         JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
         pos.z = lbl_80540A38;
-        Actor_CreateByID(((void* (*)(Actor*, s32))fn_801F856C)((Actor*)p, room), 0x4b4d5249, *(s32*)(p + 4), &pos, 0, -1, -1);
+        Actor_CreateByID(((void* (*)(Actor*, s32))GetActorPool)((Actor*)p, room), 0x4b4d5249, *(s32*)(p + 4), &pos, 0, -1, -1);
     } else if (*(f32*)(p + 0x14) < lbl_80540A38 && fn_8022461C((Vec*)(p + 0xc)) == 0xd) {
         fn_8013CC50(*(s32*)(p + 4), p + 0xc, lbl_80540A3C, 0x3d0, 0, 1, 0, 0, 1);
     } else {

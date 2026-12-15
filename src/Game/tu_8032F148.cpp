@@ -12,7 +12,7 @@ extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_804AB8C0[];
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" int fn_801F78F4(void* mgr, unsigned int code, int idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, int idx);
 extern "C" unsigned char fn_801F6758(void* pos, int idx, float margin);
@@ -93,7 +93,7 @@ static inline bool enemyPlayerInRoom(s32 room, s32 player) {
 
 extern "C" void fn_8032F148(void* p1, s32 idx, u16* outAng, s32* outQuad, f32* outDist, s32* outFlag, s32 slot) {
     s32 room;
-    char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
+    char* a = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
     f32 dist = lbl_80541E98;
     u32 ang = 0;
     s32 result = -1;
@@ -565,7 +565,7 @@ extern "C" void fn_8032F96C(char* this_) {
                           enemyRandUnit((u32*)(lbl_8053AAF8 + 0xb4));
                     break;
                 }
-                Actor_CreateByID(fn_801F856C(), 'NIWA', 0, &p, (*(u8*)(this_ + 0x2a1) << 12) | 1, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'NIWA', 0, &p, (*(u8*)(this_ + 0x2a1) << 12) | 1, -1, -1);
             }
             s32 room = *(s32*)(this_ + 4);
             if (((RoomMgr131DF*)fn_802D6A9C())->flag(room) == 1) {
@@ -626,7 +626,7 @@ extern "C" void fn_8032F96C(char* this_) {
                             if (*(u16*)(this_ + 0x94) == 0xffff) {
                                 *(u16*)(this_ + 0x94) = i;
                             } else {
-                                Actor_CreateByID(fn_801F856C(), 'NIWA', *(s32*)(this_ + 4), this_ + 0xc,
+                                Actor_CreateByID(GetActorPool(), 'NIWA', *(s32*)(this_ + 4), this_ + 0xc,
                                                  (*(s32*)(this_ + 0x25c) << 8) | (i << 4) | 4, -1, -1);
                             }
                         }
@@ -1170,9 +1170,9 @@ extern "C" void fn_80331E6C(char* this_) {
         if (*(s32*)(this_ + 0x230) == 3) {
             return;
         }
-        n = ((ActorPool80331*)fn_801F856C())->mCount;
+        n = ((ActorPool80331*)GetActorPool())->mCount;
         for (i = 0, off = 0; i < n; off += 4, i++) {
-            o = *(char**)((char*)fn_801F856C() + off + 8);
+            o = *(char**)((char*)GetActorPool() + off + 8);
             if (o != 0 && (*(u32*)(o + 0x1a0) == 'WARP' || *(u32*)(o + 0x1a0) == 'CIRC') &&
                 *(s32*)(this_ + 4) == *(s32*)(o + 4) &&
                 enemyDistance((f32*)(o + 0xc), (f32*)(this_ + 0xc)) < lbl_80541F10) {
@@ -1195,7 +1195,7 @@ extern "C" void fn_80331E6C(char* this_) {
         s32 kind = 0;
         pos.zero();
         if (warp >= 0) {
-            o = (char*)ActorPool_GetByHandle(fn_801F856C(), warp);
+            o = (char*)ActorPool_GetByHandle(GetActorPool(), warp);
             if (o == 0) {
                 return;
             }
@@ -1206,7 +1206,7 @@ extern "C" void fn_80331E6C(char* this_) {
             room = enemyWarpRoom(o);
             kind = *(s32*)(o + 0x90) & 0x7f;
         } else if (circle > 0) {
-            o = (char*)ActorPool_GetByHandle(fn_801F856C(), circle);
+            o = (char*)ActorPool_GetByHandle(GetActorPool(), circle);
             if (o == 0) {
                 return;
             }
@@ -1453,9 +1453,9 @@ static inline u8 enemyHitByFlame(char* p) {
     char* flame;
     s32 idx;
     u8 hit = 0;
-    idx = fn_801F82CC(fn_801F856C(), p, *(u8*)(p + 0x195), lbl_80541F28);
+    idx = fn_801F82CC(GetActorPool(), p, *(u8*)(p + 0x195), lbl_80541F28);
     if (idx >= 0 && idx != *(s32*)(p + 0x198)) {
-        flame = (char*)ActorPool_GetByHandle(fn_801F856C(), idx);
+        flame = (char*)ActorPool_GetByHandle(GetActorPool(), idx);
         u8 isFlame = 0;
         if (flame == 0) return isFlame;
         if (*(u32*)(flame + 0x1a0) == 'FLME') isFlame = 1;
@@ -1544,10 +1544,10 @@ extern "C" void fn_80333078(char* this_) {
     int idx = -1;
     if (*(int*)(this_ + 0x16c) != -1) {
         for (;;) {
-            h = fn_801F78F4(fn_801F856C(), 0x4e495741, idx);
+            h = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
             idx = h;
             if (h < 0) break;
-            char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), h);
+            char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), h);
             if (obj == 0) continue;
             if (*(int*)(obj + 0x198) == *(int*)(this_ + 0x198)) continue;
             if (*(int*)(obj + 0x16c) != *(int*)(this_ + 0x16c)) continue;

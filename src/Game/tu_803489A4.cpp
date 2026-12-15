@@ -33,7 +33,7 @@ extern "C" void fn_80348A04(u8* this_) {
     fn_801F06F0(this_, lbl_804720B8, pos + 0x2c5, &rec, 1, lbl_80542480, lbl_80542480);
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" s32 fn_801F285C(void*, void*, void*, s32, s32);
@@ -68,7 +68,7 @@ extern "C" u8 fn_801F6758(void*, f32, s32);
 #pragma opt_common_subs off
 #pragma opt_propagation on
 extern "C" void fn_80348B40(u8* p) {
-    u8* owner=ActorPool_GetByHandle(fn_801F856C(),I(p,0x250));
+    u8* owner=ActorPool_GetByHandle(GetActorPool(),I(p,0x250));
     if (B(p,0x262)==1) return;
     if (fn_801F3D94(p,0)!=0) return;
     if (I(p,0x230)!=0 && B(p,0x264)==0) {
@@ -86,7 +86,7 @@ extern "C" void fn_80348B40(u8* p) {
         fn_801F37AC(p,fn_8023B6CC(I(p,0x24c)),pos,0,1,-1);
         s32 idx=I(p,0x250);
         if (idx>=0) {
-            u8* actor=ActorPool_GetByHandle(fn_801F856C(),idx);
+            u8* actor=ActorPool_GetByHandle(GetActorPool(),idx);
             if (actor) {
                 s32 player=I(p,0x24c);
                 if (player>=0 && fn_8022F514(player)==1) I(actor,0x27c)=fn_8022F3DC(player);

@@ -248,7 +248,7 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
     extern void fn_801EE434(void*);
     extern s32 getInstance__10ScreenFadeFv(void);
     extern void fn_80119998(s32, s32, s32, s32, s32, s32, s32, s32);
-    extern void* fn_801F856C(void);
+    extern void* GetActorPool(void);
     extern u32 fn_801F7A08(void*, u32);
     extern u32 ActorPool_GetByHandle(void*, u32);
     extern void fn_802B3A3C(void);
@@ -297,8 +297,8 @@ extern "C" void fn_80115F9C(u8* this_, s32 state) {
         break;
     case 7:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 1, 0, 0, 0x46, 0);
-        t = fn_801F7A08(fn_801F856C(), 0x53574556);
-        if (ActorPool_GetByHandle(fn_801F856C(), t)) {
+        t = fn_801F7A08(GetActorPool(), 0x53574556);
+        if (ActorPool_GetByHandle(GetActorPool(), t)) {
             fn_802B3A3C();
         }
         break;

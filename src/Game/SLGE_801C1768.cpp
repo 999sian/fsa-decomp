@@ -18,7 +18,7 @@ extern "C" u32 lbl_8053AB10;
 
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" u32 fn_801C5660(s32 a, s32 b, s32 c, s32 d, s32 e);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801C26D8(void);
@@ -84,8 +84,8 @@ for(i=0;i<4;i++) {
  s32 n=fn_801CD664(diff+1);
  n=(s32)(lo+n);
  mgr=fn_801C5660(8,0,n,0,0);
- s32 id=Actor_CreateByID(fn_801F856C(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
- if(id>=0 && ActorPool_GetByHandle(fn_801F856C(),id)) fn_801C26D8();
+ s32 id=Actor_CreateByID(GetActorPool(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
+ if(id>=0 && ActorPool_GetByHandle(GetActorPool(),id)) fn_801C26D8();
 }
 }
 #pragma scheduling reset
@@ -148,9 +148,9 @@ extern "C" void fn_801C1A58(u8* this_) {
                     s32 n = fn_801CD664(hi-lo+1);
                     n = lo + n;
                     u32 r = fn_801C5660(8,0,n,0,0);
-                    s32 id = Actor_CreateByID(fn_801F856C(), 0x534c4b32, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), r, -1, -1);
+                    s32 id = Actor_CreateByID(GetActorPool(), 0x534c4b32, *(u32*)(this_ + 4), (f32*)(this_ + 0xc), r, -1, -1);
                     if (id >= 0) {
-                        if (ActorPool_GetByHandle(fn_801F856C(), id) != 0) {
+                        if (ActorPool_GetByHandle(GetActorPool(), id) != 0) {
                             fn_801C26D8();
                         }
                     }
@@ -216,8 +216,8 @@ extern "C" void fn_801C1A58(u8* this_) {
                     *(void**)(p+0x2c0)=0;
                 }
             }
-            s32 id=fn_801F7884(fn_801F856C(),0x444d5a4c,*(u32*)(this_+4));
-            if(id>=0 && ActorPool_GetByHandle(fn_801F856C(),id)) fn_8010F9F0();
+            s32 id=fn_801F7884(GetActorPool(),0x444d5a4c,*(u32*)(this_+4));
+            if(id>=0 && ActorPool_GetByHandle(GetActorPool(),id)) fn_8010F9F0();
             *(u16*)fn_801C0D70() |= 0x1000;
             *(s32*)(this_+0x24c)=0; *(s32*)(this_+0x248)=8;
             break;

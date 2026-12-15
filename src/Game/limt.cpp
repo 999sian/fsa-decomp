@@ -126,7 +126,7 @@ extern "C" void fn_804385A0(LimtActor* this_) {
     }
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" LimtActor* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_8023F264(s32 id);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 id);
@@ -149,7 +149,7 @@ extern "C" void fn_8043875C(LimtActor* this_) {
         this_->mState = 1;
     case 1:
         if ((this_->mSpawnParam & 0xF) == 0) {
-            LimtActor* t = ActorPool_GetByHandle(fn_801F856C(), this_->mTargetId);
+            LimtActor* t = ActorPool_GetByHandle(GetActorPool(), this_->mTargetId);
             target = t;
             if (t == NULL || this_->mCountStep < 0) {
                 limtKill(this_);

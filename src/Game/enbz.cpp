@@ -74,7 +74,7 @@ struct ENBZ {
 extern EnbzGame* lbl_8053AAF8;
 extern u32 lbl_804A2C80[];
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, EnbzVec* pos, u32 arg2, s32 a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 handle);
 
@@ -107,9 +107,9 @@ extern "C" void fn_801A3610(ENBZ* this_) {
                     pos.x += 8.0f - 16.0f * lbl_8053AAF8->rnd.get_ufloat_1();
                     EnbzGame* g = lbl_8053AAF8;
                     pos.y += 8.0f - 16.0f * g->rnd.get_ufloat_1();
-                    this_->handles[i] = Actor_CreateByID(fn_801F856C(), id, this_->m_4, &pos, arg, -1, -1);
+                    this_->handles[i] = Actor_CreateByID(GetActorPool(), id, this_->m_4, &pos, arg, -1, -1);
                     if (this_->handles[i] != 0) {
-                        Actor_CreateByID(fn_801F856C(), 'HBMB', this_->m_4, &pos, 0xb, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'HBMB', this_->m_4, &pos, 0xb, -1, -1);
                     }
                 }
             }
@@ -120,7 +120,7 @@ extern "C" void fn_801A3610(ENBZ* this_) {
             int i;
             int dead;
             for (i = 0, dead = 0; i < this_->count; i++) {
-                if (ActorPool_GetByHandle(fn_801F856C(), this_->handles[i]) == 0) {
+                if (ActorPool_GetByHandle(GetActorPool(), this_->handles[i]) == 0) {
                     this_->handles[i] = -1;
                     if (this_->respawn == 0) {
                         this_->state = 0;

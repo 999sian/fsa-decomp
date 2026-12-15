@@ -133,7 +133,7 @@ extern "C" s32 fn_8023A89C(void*, s32, void*);
 extern "C" const JGeometry::TVec3<f32>* fn_8023E724(s32);
 extern "C" void fn_8023A654(s32);
 extern "C" s32 fn_80230CFC(s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F8544(void*, u32, u32, const void*, s32);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0D20(Actor*, s32);
@@ -181,12 +181,12 @@ extern "C" void fn_8031F190(BrryActor* this_) {
             vel.set(0.0f, -1.0f, 3.0f);
         }
         if ((s32)this_->mSwitchId == 0) {
-            handle = fn_801F8544(fn_801F856C(), 'RUPY', this_->field_04, &pos, this_->mVariant + 4);
+            handle = fn_801F8544(GetActorPool(), 'RUPY', this_->field_04, &pos, this_->mVariant + 4);
         } else if ((s32)this_->mSwitchId == 1) {
-            handle = fn_801F8544(fn_801F856C(), 'ESRY', this_->field_04, &pos, this_->mVariant + 0x10000);
+            handle = fn_801F8544(GetActorPool(), 'ESRY', this_->field_04, &pos, this_->mVariant + 0x10000);
         }
         if (handle >= 0) {
-            Actor* item = ActorPool_GetByHandle(fn_801F856C(), handle);
+            Actor* item = ActorPool_GetByHandle(GetActorPool(), handle);
             if (item != 0) *(JGeometry::TVec3<f32>*)&item->field_3C = vel;
         }
         this_->detach();

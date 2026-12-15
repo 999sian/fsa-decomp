@@ -39,7 +39,7 @@ extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 
 extern "C" u16 fn_80226850(const Vec* pos, s32 room);
 extern "C" void fn_802A3948(void* mgr, Vec* pos, s32 flag, s32 room, s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_80239108(s32 handle);
 extern "C" s32 fn_80238BC4(s32 handle);
@@ -97,13 +97,13 @@ extern "C" void fn_8029BDC0(PushBlock* this_) {
     if (fn_80226850(&this_->field_0C, this_->field_04) != 0x159) {
         switch ((u8)this_->field_90) {
         case 1:
-            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 2, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 2, -1, -1);
             break;
         case 2:
-            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 4, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 4, -1, -1);
             break;
         case 3:
-            Actor_CreateByID(fn_801F856C(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 7, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 7, -1, -1);
             break;
         }
         this_->field_11C = 0;

@@ -43,7 +43,7 @@ extern const f32 lbl_80540AE4;
 extern const f32 lbl_80540AE8;
 extern const f32 lbl_80540AEC;
 extern void* lbl_8053AED0;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6058(void*, s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
 extern "C" void fn_8015F8FC(void* p, s32 room, void* pos, s32 flag);
@@ -220,19 +220,19 @@ extern "C" void fn_802B8078(char* this_) {
             t.x = *(f32*)(this_ + 0xc) - 16.0f;
             t.y = *(f32*)(this_ + 0x10) - 16.0f;
             t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(fn_801F856C(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
             t.x = 16.0f + *(f32*)(this_ + 0xc);
             t.y = *(f32*)(this_ + 0x10) - 16.0f;
             t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(fn_801F856C(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
             t.x = *(f32*)(this_ + 0xc) - 16.0f;
             t.y = 16.0f + *(f32*)(this_ + 0x10);
             t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(fn_801F856C(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
             t.x = 16.0f + *(f32*)(this_ + 0xc);
             t.y = 16.0f + *(f32*)(this_ + 0x10);
             t.z = *(f32*)(this_ + 0x14);
-            Actor_CreateByID(fn_801F856C(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4B4D5249, *(s32*)(this_ + 4), &t, 0x81, -1, -1);
         }
     }
 }
@@ -453,7 +453,7 @@ extern "C" void fn_802B8C44(u8* this_) {
     *(s32*)(this_ + 0x298) = 4;
     *(s32*)(this_ + 0x280) = 0;
     for (s32 i = 0; i < 4; i++) {
-        *(void**)(this_ + 0x2a0 + i * 4) = fn_801F6058(fn_801F856C(), i);
+        *(void**)(this_ + 0x2a0 + i * 4) = fn_801F6058(GetActorPool(), i);
     }
     *(s32*)(this_ + 0x27c) = 0;
     this_[0x196] = 1;

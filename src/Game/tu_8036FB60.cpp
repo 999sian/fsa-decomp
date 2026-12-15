@@ -95,11 +95,11 @@ extern const float lbl_80542E04;
 extern const float lbl_80542E08;
 extern const float lbl_80542DC4;
 extern const float lbl_80542DCC;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" int Actor_CreateByID(void* mgr, unsigned int name, unsigned int id, void* pos, unsigned int arg5, int arg6, int arg7);
 
 static inline void* getActorByID(s32 id) {
-	return ActorPool_GetByHandle(fn_801F856C(), id);
+	return ActorPool_GetByHandle(GetActorPool(), id);
 }
 void operator delete(void* p);
 extern void* lbl_8053AB10;
@@ -180,7 +180,7 @@ extern "C" void fn_8036FDAC(char* self)
 		*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
 		*(JGeometry::TVec3<f32>*)(self + 0x294 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc);
 		((JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc))->zero();
-		*(void**)(self + 0x3b0 + i * 4) = getActorByID(Actor_CreateByID(fn_801F856C(), 0x4a494a49, *(u32*)(self + 4), self + 0x294 + i * 0xc, lbl_80474F5C[i], -1, -1));
+		*(void**)(self + 0x3b0 + i * 4) = getActorByID(Actor_CreateByID(GetActorPool(), 0x4a494a49, *(u32*)(self + 4), self + 0x294 + i * 0xc, lbl_80474F5C[i], -1, -1));
 		*(s32*)(self + 0x340 + i * 4) = 1;
 	}
 	*(JGeometry::TVec3<f32>*)(self + 0x3c) = *(JGeometry::TVec3<f32>*)(self + 0x2f4);
@@ -385,7 +385,7 @@ extern "C" void fn_803705A0(char* self)
             off.y = lbl_80542DCC;
             pos -= off;
             v = pos;
-            Actor_CreateByID(fn_801F856C(), 0x52555059, *(unsigned int*)(self + 4), &v, 0x30000 | (unsigned char)n, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x52555059, *(unsigned int*)(self + 4), &v, 0x30000 | (unsigned char)n, -1, -1);
             *(int*)(self + 0x240) = 30;
             *(int*)(self + 0x230) = 10;
             *(int*)(self + 0x368) = 0x108;

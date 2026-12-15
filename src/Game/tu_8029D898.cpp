@@ -87,7 +87,7 @@ class Actor {
 public:
     void detach();
 };
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, void*);
 extern "C" void fn_802D782C(void* mgr, s32 v);
 extern "C" s32 fn_802D4C10(void* mgr, u32 room, u16 v);
@@ -862,13 +862,13 @@ fn_80226CA8(cell,room,&center);
 if(tile>=0x40&&tile<=0x44) {
  if(tile==0x41) {
  WaveLiftRetile(&p, room, 0x12, 0);
- created=*(s32*)((u8*)fn_801F856C()+0x1008);
+ created=*(s32*)((u8*)GetActorPool()+0x1008);
  u8* a;
  s32 offset;
  s32 i;
  i=0;offset=0;
  for(;i<created;offset+=4,i++) {
- a=*(u8**)((u8*)fn_801F856C()+8+offset);
+ a=*(u8**)((u8*)GetActorPool()+8+offset);
  if(a&&*(u32*)(a+0x1a0)==0x54424f32&&idx==*(s32*)(a+4)){
  actorPos=*(JGeometry::TVec3<f32>*)(a+0xc);
  JGeometry::TVec2<f32> q;q.x=actorPos.x;q.y=actorPos.y;
@@ -876,34 +876,34 @@ if(tile>=0x40&&tile<=0x44) {
  }
  }
  } else if(tile==0x43) {WaveLiftRetile(&p, room, 0x50, 0);}else{WaveLiftRetile(&p, room, 0x11, 1);}
- { void* handle=Actor_CreateByID(fn_801F856C(),0x5455424f,room,(JGeometry::TVec2<f32>*)&p,tile-0x40,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }
- fn_80230FD0(h,0x20025);Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ { void* handle=Actor_CreateByID(GetActorPool(),0x5455424f,room,(JGeometry::TVec2<f32>*)&p,tile-0x40,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }
+ fn_80230FD0(h,0x20025);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile>=0x45&&tile<=0x49) {
  if(tile==0x46){WaveLiftRetile(&p, room, 0x14, 1);}else if(tile==0x48){WaveLiftRetile(&p, room, 0x52, 1);}else{WaveLiftRetile(&p, room, 0x15, 1);}
- { void* handle=Actor_CreateByID(fn_801F856C(),0x5455424f,room,(JGeometry::TVec2<f32>*)&p,*(u16*)(self+0x24)-0x45,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }
- fn_80230FD0(h,0x20025);Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ { void* handle=Actor_CreateByID(GetActorPool(),0x5455424f,room,(JGeometry::TVec2<f32>*)&p,*(u16*)(self+0x24)-0x45,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }
+ fn_80230FD0(h,0x20025);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x69) {
- WaveLiftRetile(&p, room, 0x7a, 1);{ void* handle=Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }
- fn_80458880(lbl_8053AF80,3,-1);Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
-} else if(tile==0x68) {WaveLiftRetile(&p, room, 0x12, 1);{ void* handle=Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
-} else if(tile==0x6a) {WaveLiftRetile(&p, room, 0x50, 1);{ void* handle=Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ WaveLiftRetile(&p, room, 0x7a, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }
+ fn_80458880(lbl_8053AF80,3,-1);Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+} else if(tile==0x68) {WaveLiftRetile(&p, room, 0x12, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+} else if(tile==0x6a) {WaveLiftRetile(&p, room, 0x50, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x70||tile==0x75||tile==0x6b) {
  WaveLiftRetile(&p, room, 0x79, 1);
- if(tile==0x70)created=(s32)Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1);
- else if(tile==0x75)created=(s32)Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,1,-1,-1);
+ if(tile==0x70)created=(s32)Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1);
+ else if(tile==0x75)created=(s32)Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,1,-1,-1);
  else if(tile==0x6b) {
- if(fn_802D6AC4(fn_802D6A9C(),*(s32*)(self+0x20)))created=(s32)Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,2,-1,-1);
- else {created=(s32)Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,3,-1,-1);fn_802D6B24(fn_802D6A9C(),*(s32*)(self+0x20),1);}
+ if(fn_802D6AC4(fn_802D6A9C(),*(s32*)(self+0x20)))created=(s32)Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,2,-1,-1);
+ else {created=(s32)Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,3,-1,-1);fn_802D6B24(fn_802D6A9C(),*(s32*)(self+0x20),1);}
  }
- {ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),(void*)created);if(actor)actor->activate();}
- Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ {ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),(void*)created);if(actor)actor->activate();}
+ Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x74||tile==0x146) {
- WaveLiftRetile(&p, room, 0x7d, 1);{ void* handle=Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0x100000,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ WaveLiftRetile(&p, room, 0x7d, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&p,0x100000,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x71) {
- WaveLiftRetile(&p, room, 0x7b, 1);{ void* handle=Actor_CreateByID(fn_801F856C(),0x424f5244,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),handle); if(actor)actor->activate(); }Actor_CreateByID(fn_801F856C(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
+ WaveLiftRetile(&p, room, 0x7b, 1);{ void* handle=Actor_CreateByID(GetActorPool(),0x424f5244,room,(JGeometry::TVec2<f32>*)&p,0,-1,-1); created=(s32)handle; ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),handle); if(actor)actor->activate(); }Actor_CreateByID(GetActorPool(),0x424c5a45,room,(JGeometry::TVec2<f32>*)&p,15,-1,-1);
 } else if(tile==0x81) {
  WaveLiftRetile(&p, room, 0x9d, 1);fn_80230FD0(h,0x20025);
- if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(fn_801F856C(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
+ if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(GetActorPool(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
  else{fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0xf9,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0xfa,1,0,0,0,1,lbl_80540790);}
 } else if(tile==0x90) {
  WaveLiftRetile(&p, room, 0x91, 1);fn_80230FD0(h,0x20025);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
@@ -911,7 +911,7 @@ if(tile>=0x40&&tile<=0x44) {
  WaveLiftRetile(&p, room, 0x92, 1);fn_80230FD0(h,0x20025);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
 } else if(tile==1) {
  WaveLiftRetile(&p, room, 0x3e0, 1);fn_80230FD0(h,0x20025);
- if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(fn_801F856C(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
+ if(idx>=8){JGeometry::TVec3<f32> v;v.x=lbl_8054078C+center.x;v.y=lbl_8054078C+center.y;v.z=lbl_80540784;Actor_CreateByID(GetActorPool(),0x4b4d5249,room,(JGeometry::TVec2<f32>*)&v,0,-1,-1);}
  else{fn_8013CC50(room,(JGeometry::TVec2<f32>*)&center,0xf9,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)&center,0xfa,1,0,0,0,1,lbl_80540790);}
 } else if(tile==0x9b||tile==0x9c) {
 fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
@@ -932,7 +932,7 @@ fn_80226CA8(cellCopy,room,&lifted);*out=lifted;result=1;
  fn_802F9974(*(void**)(lbl_8053AB10+0x20),next,c,0x6d);
  n=fn_802D4C10(fn_802D6A9C(),next,(u16)c);
  if(n!=-1)fn_802D7D00(fn_802D6A9C(),next,n,1);
- Actor_CreateByID(fn_801F856C(),0x53454e32,room,(JGeometry::TVec2<f32>*)&lifted,0x3c00,-1,-1);
+ Actor_CreateByID(GetActorPool(),0x53454e32,room,(JGeometry::TVec2<f32>*)&lifted,0x3c00,-1,-1);
  fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24a,1,0,0,0,1,lbl_80540790);fn_8013CC50(room,(JGeometry::TVec2<f32>*)pos,0x24b,1,0,0,0,1,lbl_80540790);
 }
 p.x+=half;
@@ -1130,9 +1130,9 @@ extern "C" s32 fn_802A02A8(char* self, const volatile JGeometry::TVec2<f32>* pos
             fn_80230FD0((s32)p3, 0x20007);
 
             // Remove the 'TBO2' actor standing on this tile.
-            n = *(s32*)((char*)fn_801F856C() + 0x1008);
+            n = *(s32*)((char*)GetActorPool() + 0x1008);
             for (i = 0, off = 0; i < n; off += 4, i++) {
-                work = *(u32*)((char*)fn_801F856C() + off + 8);
+                work = *(u32*)((char*)GetActorPool() + off + 8);
                 if (work != 0 && *(u32*)(work + 0x1a0) == 'TBO2' && room == *(s32*)(work + 4)) {
                     JGeometry::TVec3<f32> ap = *(JGeometry::TVec3<f32>*)(work + 0xc);
                     p.x = ap.x;
@@ -1199,9 +1199,9 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         s32 bits=*(u32*)((u8*)lbl_8046C4C8+(fn_802D4C10(fn_802D6A9C(),roomIndex,(u16)idx)&~3));
         fn_802D7BE8(fn_802D6A9C(),roomIndex,bits,1);
         if(tile==0) {
-            Actor_CreateByID(fn_801F856C(),0x49544d53,roomIndex,(JGeometry::TVec2f*)&pos,((*(s32*)(self+0x20)<<16)+((((player<<12)+(layer<<8))+kind)+16)),-1,-1);
+            Actor_CreateByID(GetActorPool(),0x49544d53,roomIndex,(JGeometry::TVec2f*)&pos,((*(s32*)(self+0x20)<<16)+((((player<<12)+(layer<<8))+kind)+16)),-1,-1);
         } else {
-            Actor_CreateByID(fn_801F856C(),0x49544d53,roomIndex,(JGeometry::TVec2f*)&pos,((*(s32*)(self+0x20)<<16)+((player<<12)+(layer<<8)+kind)),-1,-1);
+            Actor_CreateByID(GetActorPool(),0x49544d53,roomIndex,(JGeometry::TVec2f*)&pos,((*(s32*)(self+0x20)<<16)+((player<<12)+(layer<<8)+kind)),-1,-1);
         }
 
         }
@@ -1245,17 +1245,17 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
                 for(s32 i=0;i<4;i++,spawnBits+=0x1000) {
                     if(fn_8022F514((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
                         s32 r=fn_8023DE58((void*)i);
-                        Actor_CreateByID(fn_801F856C(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
+                        Actor_CreateByID(GetActorPool(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
                     } else if(i==root) {
                         s32 r=fn_8023DE58((void*)i);
-                        Actor_CreateByID(fn_801F856C(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
+                        Actor_CreateByID(GetActorPool(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
                     }
                 }
             } else {
                 s32 spawnBits=player<<16;
                 for(s32 i=0;i<4;i++,spawnBits+=0x1000) {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(fn_801F856C(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
                 }
             }
         } else fn_80458880(lbl_8053AF80,6,-1);
@@ -1272,19 +1272,19 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
             if(fn_8022F514((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
                 if(i==player) {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x10000000+power),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x10000000+power),-1,-1);
                 } else {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x30000000+power),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x30000000+power),-1,-1);
                 }
                 fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
             } else if(i==root) {
                 if(i==player) {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
                 } else {
                     s32 r=fn_8023DE58((void*)i);
-                    Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
+                    Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
                 }
                 fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
             }
@@ -1299,10 +1299,10 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     effectPos.z=pos.z;
             if(i==player) {
                 s32 r=fn_8023DE58((void*)i);
-                Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
+                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x10000000),-1,-1);
             } else {
                 s32 r=fn_8023DE58((void*)i);
-                Actor_CreateByID(fn_801F856C(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
+                Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,power+(spawnBits+playerBits+0x30000000),-1,-1);
             }
             fn_80230498((void*)i,&pos,0xe9,255,-128,-128,1);
         }
@@ -1330,8 +1330,8 @@ extern "C" void fn_802A1050(char* self, const JGeometry::TVec2<f32>* pos) {
             } else {
                 WaveSetTile(pos, 0, 0x83);
             }
-            void* id = Actor_CreateByID(fn_801F856C(), 0x53544f4e, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
-            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+            void* id = Actor_CreateByID(GetActorPool(), 0x53544f4e, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
+            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
             if (actor != 0) {
                 actor->activate();
             }
@@ -1339,8 +1339,8 @@ extern "C" void fn_802A1050(char* self, const JGeometry::TVec2<f32>* pos) {
         }
         case 0x5f: {
             WaveSetTile(pos, 0, 0x83);
-            void* id = Actor_CreateByID(fn_801F856C(), 0x59415349, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
-            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+            void* id = Actor_CreateByID(GetActorPool(), 0x59415349, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
+            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
             if (actor != 0) {
                 actor->activate();
             }
@@ -1403,7 +1403,7 @@ extern "C" u32 fn_802A1554(char* self, const volatile JGeometry::TVec2<f32>* pos
 }
 
 extern "C" void fn_8013CC50(u32 room, JGeometry::TVec2<f32>* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, u32 room, JGeometry::TVec2<f32>* pos, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802A3164(char* self, const volatile JGeometry::TVec2<f32>* pos, s32 a, u32 room);
 extern f32 lbl_80540790;
@@ -1421,7 +1421,7 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
         if (kind != 0x5342414c) {
             WaveRetileAt(at, r, 0x9d);
             if (r >= 8) {
-                Actor_CreateByID(fn_801F856C(), 0x4b4d5249, r, at, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x4b4d5249, r, at, 0, -1, -1);
             } else {
                 fn_8013CC50(r, at, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
                 fn_8013CC50(r, at, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
@@ -1497,7 +1497,7 @@ extern "C" s32 fn_802A1844(char* self, const JGeometry::TVec2<f32>* pos, s32 par
         u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
         f32 f = *(f32*)&bits - 1.0f;
         if (f < 0.2f) {
-            Actor_CreateByID(fn_801F856C(), 0x48415254, r, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x48415254, r, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
         }
         if (*(s32*)((char*)fn_802D6A9C() + 0x40) == 0x14) {
             return 3;
@@ -1672,43 +1672,43 @@ extern "C" void fn_802A20F0(char* self, const volatile JGeometry::TVec2<f32>* po
     *(u16*)(self+0x24)=fn_802F9908(*(void**)(lbl_8053AB10+0x20),r,*(s32*)(self+0x20));
     s32 handle=fn_80226AE0(pos,r);
 if(*(u16*)(self+0x24)==105){void* id;WaveCutTile(pos,r,122);
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 fn_80458880(lbl_8053AF80,3,-1);}
 else if(*(u16*)(self+0x24)==104){void* id;WaveCutTile(pos,r,18);
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 }
 else if(*(u16*)(self+0x24)==106){void* id;WaveCutTile(pos,r,80);
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 }
 else if(*(u16*)(self+0x24)==0x70||*(u16*)(self+0x24)==0x75||*(u16*)(self+0x24)==0x6b){void* id;
 if(param==0x10000){
 WaveCutTile(pos,r,90);
 
 if(!fn_802D6AC4(fn_802D6A9C(),handle)){
-if(*(u16*)(self+0x24)==0x6b){id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+3,-1,-1);
-}else{id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param,-1,-1);
+if(*(u16*)(self+0x24)==0x6b){id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+3,-1,-1);
+}else{id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
 }
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)fn_802CEC10(actor);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
 
 fn_802D6B24(fn_802D6A9C(),handle,1);
 }
 }else{
 WaveCutTile(pos,r,121);
 
-if(*(u16*)(self+0x24)==0x70){id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param,-1,-1);
+if(*(u16*)(self+0x24)==0x70){id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param,-1,-1);
 }
-else if(*(u16*)(self+0x24)==0x75){id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+1,-1,-1);
+else if(*(u16*)(self+0x24)==0x75){id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1,-1,-1);
 }
 else if(*(u16*)(self+0x24)==0x6b){
-if(fn_802D6AC4(fn_802D6A9C(),handle)){id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+4,-1,-1);
+if(fn_802D6AC4(fn_802D6A9C(),handle)){id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+4,-1,-1);
 }
-else{id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+3,-1,-1);
+else{id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+3,-1,-1);
 fn_802D6B24(fn_802D6A9C(),handle,1);}
 }
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 
 }
 }
@@ -1717,38 +1717,38 @@ if(param==0x10000){
 WaveCutTile(pos,r,90);
 
 if(!fn_802D6AC4(fn_802D6A9C(),handle)){
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)fn_802CEC10(actor);
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
 
 fn_802D6B24(fn_802D6A9C(),handle,1);
 }
 }else{
 WaveCutTile(pos,r,125);
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 }}
 else if(*(u16*)(self+0x24)==326){void* id;
 if(param==0x10000){
 WaveCutTile(pos,r,327);
 
 if(!fn_802D6AC4(fn_802D6A9C(),handle)){
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)fn_802CEC10(actor);
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
 
 fn_802D6B24(fn_802D6A9C(),handle,1);
 }
 }else{
 WaveCutTile(pos,r,125);
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+1048576,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+1048576,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 }}
 else if(*(u16*)(self+0x24)==250){void* id;
 if(param==0x10000){
 WaveCutTile(pos,r,90);
 
 if(!fn_802D6AC4(fn_802D6A9C(),handle)){
-id=Actor_CreateByID(fn_801F856C(),0x47524153,room,pos,param+2097152,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)fn_802CEC10(actor);
+id=Actor_CreateByID(GetActorPool(),0x47524153,room,pos,param+2097152,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)fn_802CEC10(actor);
 
 fn_802D6B24(fn_802D6A9C(),handle,1);
 }
@@ -1757,7 +1757,7 @@ if(!fn_802D72BC(fn_802D6A9C(),handle)){
 fn_802D7310(fn_802D6A9C(),handle,1);
 fn_80226CA8(handle,room,&center);
 center.x+=lbl_8054078C;center.y+=lbl_8054078C;
-Actor_CreateByID(fn_801F856C(),0x47524153,room,(JGeometry::TVec2<f32>*)&center,param+0x200000,-1,-1);
+Actor_CreateByID(GetActorPool(),0x47524153,room,(JGeometry::TVec2<f32>*)&center,param+0x200000,-1,-1);
 }}}
 else if(*(u16*)(self+0x24)==0x71){void* id;
 if(param==0){
@@ -1766,8 +1766,8 @@ if(fn_802353AC(who)==1){WaveCutTile(pos,r,123);
 }
 }else{WaveCutTile(pos,r,90);
 }
-id=Actor_CreateByID(fn_801F856C(),0x424f5244,room,pos,0,-1,-1);
-ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(fn_801F856C(),id);if(actor)actor->activate();
+id=Actor_CreateByID(GetActorPool(),0x424f5244,room,pos,0,-1,-1);
+ActorVt* actor=(ActorVt*)ActorPool_GetByHandle(GetActorPool(),id);if(actor)actor->activate();
 
 fn_8013CC50(room,pos,0x24a,1,0,0,0,1,lbl_80540790);
 fn_8013CC50(room,pos,0x24b,1,0,0,0,1,lbl_80540790);
@@ -1805,11 +1805,11 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
     if (*(u16*)(this_ + 0x24) >= 0x40 && *(u16*)(this_ + 0x24) <= 0x44) {
         if (*(u16*)(this_ + 0x24) == 0x41) {
             fn_802A3164_clear(pos, room, 0x12);
-            s32 count = *(s32*)((char*)fn_801F856C() + 0x1008);
+            s32 count = *(s32*)((char*)GetActorPool() + 0x1008);
             Actor* a;
             s32 off, i;
             for (i = 0, off = 0; i < count; off += 4, i++) {
-                a = *(Actor**)((char*)fn_801F856C() + off + 8);
+                a = *(Actor**)((char*)GetActorPool() + off + 8);
                 if (a != 0 && *(s32*)((char*)a + 0x1a0) == 0x54424f32 && room == *(s32*)((char*)a + 4)) {
                     ap = *(JGeometry::TVec3<f32>*)((char*)a + 0xc);
                     r.x = ap.x;
@@ -1825,8 +1825,8 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
         } else {
             fn_802A3164_sub(pos, room, 0x11, 1);
         }
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x40, -1, -1);
-        actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+        id = Actor_CreateByID(GetActorPool(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x40, -1, -1);
+        actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             actor->activate();
         }
@@ -1838,22 +1838,22 @@ extern "C" u8 fn_802A3164(char* this_, const volatile JGeometry::TVec2<f32>* pos
         } else {
             fn_802A3164_sub(pos, room, 0x15, 1);
         }
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x45, -1, -1);
-        actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+        id = Actor_CreateByID(GetActorPool(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, *(u16*)(this_ + 0x24) - 0x45, -1, -1);
+        actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             actor->activate();
         }
     } else if (*(u16*)(this_ + 0x24) == 0x4e) {
         fn_802A3164_sub(pos, room, 0x11, 1);
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x80, -1, -1);
-        actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+        id = Actor_CreateByID(GetActorPool(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x80, -1, -1);
+        actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             actor->activate();
         }
     } else if (*(u16*)(this_ + 0x24) == 0x4f) {
         fn_802A3164_sub(pos, room, 0x11, 1);
-        id = Actor_CreateByID(fn_801F856C(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x100, -1, -1);
-        actor = (ActorVt*)ActorPool_GetByHandle(fn_801F856C(), id);
+        id = Actor_CreateByID(GetActorPool(), 0x5455424f, room, (JGeometry::TVec2<f32>*)pos, 0x100, -1, -1);
+        actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             actor->activate();
         }

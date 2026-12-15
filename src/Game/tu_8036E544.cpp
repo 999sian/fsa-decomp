@@ -37,7 +37,7 @@ extern "C" void fn_8036E5E4(void) {
 #include "JSystem/JUtility/JUTVideo.h"
 extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32 n);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8* sManager__8JUTVideo;
 extern "C" const u16 lbl_80474EC0[];
@@ -193,12 +193,12 @@ extern "C" void fn_8036E5E8(void* this_) {
             s32 n;
             s32 k;
             s32 j;
-            void* mgr = fn_801F856C();
+            void* mgr = GetActorPool();
             j = 0;
             n = *(s32*)((char*)mgr + 0x1008);
             k = j;
             for (; j < n; k += 4, j++) {
-                char* a = *(char**)((char*)fn_801F856C() + k + 8);
+                char* a = *(char**)((char*)GetActorPool() + k + 8);
                 if (a && *(s32*)(a + 0x1a0) == 'EETC' && *(s32*)(a + 0x234) == 4) {
                     s32 s = *(s32*)(a + 0x238);
                     if (s == 0x26 || (u32)(s - 0x27) <= 1 || s == 0x29) {
@@ -210,7 +210,7 @@ extern "C" void fn_8036E5E8(void* this_) {
         }
         s32 idx = *(s32*)(p + 0x238);
         if (idx >= 0) {
-            char* a = ((char**)((char*)fn_801F856C() + 8))[idx];
+            char* a = ((char**)((char*)GetActorPool() + 8))[idx];
             if (*(f32*)(p + 0x10) - *(f32*)(a + 0x10) < lbl_80542D64) {
                 *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
                 *(s32*)(p + 0x234) = 0x32;
@@ -299,7 +299,7 @@ extern "C" void fn_8036E5E8(void* this_) {
 #pragma opt_common_subs reset
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_8023077C(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_8013CC50(s32 room, void* p, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 #pragma opt_loop_invariants off
 #pragma opt_common_subs off
@@ -310,9 +310,9 @@ static inline void getScreenCenter(JGeometry::TVec3f& out, const JGeometry::TVec
     out.set(512.0f * col + 256.0f, 384.0f * row + 192.0f, 0.0f);
 }
 static inline void findActiveActor(void** slot, s32 id) {
-    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    s32 n = *(s32*)((char*)GetActorPool() + 0x1008);
     for (s32 i = 0; i < n; i++) {
-        char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        char* a = *(char**)((char*)GetActorPool() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == id && *(u8*)(a + 0x11c) == 1) {
             *slot = a;
             break;
@@ -321,9 +321,9 @@ static inline void findActiveActor(void** slot, s32 id) {
 }
 static inline void findEndm(void** slot) {
     s32 i;
-    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    s32 n = *(s32*)((char*)GetActorPool() + 0x1008);
     for (i = 0; i < n; i++) {
-        char* a = *(char**)((char*)fn_801F856C() + i * 4 + 8);
+        char* a = *(char**)((char*)GetActorPool() + i * 4 + 8);
         if (a && *(s32*)(a + 0x1a0) == 'ENDM' && *(u8*)(a + 0x11c) == 1) {
             *slot = a;
             break;

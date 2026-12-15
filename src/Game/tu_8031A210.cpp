@@ -81,7 +81,7 @@ extern "C" void fn_8031A270(Actor* p) {
 }
 
 #include "JSystem/JGeometry/Box.h"
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void fn_8013CC50(s32=0,void* =0,f32=1,s32=0,s32=0,s32=0,s32=0,s32=0,s32=1);
 extern "C" void fn_801F0D20(Actor*, s32);
 extern "C" void fn_801F0E34(void*,s32,s32);
@@ -150,7 +150,7 @@ extern "C" void fn_8031A6A4(u8* self) {
     if ((*(u8*)(self+0x281))==1) {
         if((u8)((Actor*)self)->v11()==1) {
             s32 room=(*(s32*)(self+0x4));
-            if(room>=8) Actor_CreateByID(fn_801F856C(),0x4b4d5249,room,self+0xc,3,-1,-1);
+            if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,self+0xc,3,-1,-1);
             else fn_8013CC50(room,self+0xc,1.0f,0x503,1,0,0,0,1);
             fn_801F0D20((Actor*)self,0x42);
             (*(u8*)(self+0x281))=0;
@@ -211,7 +211,7 @@ extern "C" void fn_8031A6A4(u8* self) {
                     fn_8043D67C(lbl_8053AED0,0x13f,i,0);
                     fn_802D7F84(fn_802D6A9C(),0,1);
                 }
-                Actor_CreateByID(fn_801F856C(),0x494d5550,(*(s32*)(self+0x4)),&spawn,(*(s32*)(self+0x270))+0xa00000+(player<<24)+(player<<26)+4,-1,-1);
+                Actor_CreateByID(GetActorPool(),0x494d5550,(*(s32*)(self+0x4)),&spawn,(*(s32*)(self+0x270))+0xa00000+(player<<24)+(player<<26)+4,-1,-1);
                 ((Actor*)self)->detach();
                 return;
             }
@@ -241,9 +241,9 @@ extern "C" void fn_8031A6A4(u8* self) {
             s32 id=-1;
             bool near=false;
             for(;;) {
-                id=fn_801F78F4(fn_801F856C(),0x424f4d45,id);
+                id=fn_801F78F4(GetActorPool(),0x424f4d45,id);
                 if(id<0) break;
-                u8* other=ActorPool_GetByHandle(fn_801F856C(),id);
+                u8* other=ActorPool_GetByHandle(GetActorPool(),id);
                 if(!other) continue;
                 f32 dy=(*(f32*)(self+0x10))-(*(f32*)(self+0x14))-*(f32*)(other+0x10);
                 f32 dx=(*(f32*)(self+0xc))-*(f32*)(other+0xc);

@@ -26,7 +26,7 @@ struct BgmnVt {
 };
 
 extern "C" u8 fn_80230188(s32);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" void fn_80458F04(void*, u32);
 extern "C" void fn_80458FF0(void*, u32, s32, s32);
@@ -147,11 +147,11 @@ extern "C" void fn_802E5CA8(char* p) {
             if (*(s32*)(p + 0x25c) >= 0 && fn_80230188(*(s32*)(p + 0x25c))) {
                 *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
             } else {
-                char* mgr = (char*)fn_801F856C();
+                char* mgr = (char*)GetActorPool();
                 j = 0;
                 n = *(s32*)(mgr + 0x1008);
                 for (; j < n; j++) {
-                    char* o = *(char**)((char*)fn_801F856C() + j * 4 + 8);
+                    char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
                     if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN') {
                         u32 v = *(u32*)(o + 0x90);
                         s32 room = *(s32*)(o + 4);
@@ -192,9 +192,9 @@ extern "C" void fn_802E5CA8(char* p) {
         }
     } else if (*(s32*)(p + 0x254) != *(s32*)(p + 4)) {
         s32 free = 1;
-        n = *(s32*)((char*)fn_801F856C() + 0x1008);
+        n = *(s32*)((char*)GetActorPool() + 0x1008);
         for (j = 0; j < n; j++) {
-            char* o = *(char**)((char*)fn_801F856C() + j * 4 + 8);
+            char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
             if (o != 0 && j != *(s32*)(p + 0x198) && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
                 if (*(u16*)(o + 0x94) != 0xffff) {
                     free = 0;
@@ -211,9 +211,9 @@ extern "C" void fn_802E5CA8(char* p) {
             *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
         } else {
             JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(p + 0x25c)));
-            n = *(s32*)((char*)fn_801F856C() + 0x1008);
+            n = *(s32*)((char*)GetActorPool() + 0x1008);
             for (j = 0; j < n; j++) {
-                char* o = *(char**)((char*)fn_801F856C() + j * 4 + 8);
+                char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);
                 if (o != 0 && *(u32*)(o + 0x1a0) == 'BGMN' && *(s32*)(p + 0x254) == *(s32*)(o + 4)) {
                     u32 v = *(u32*)(o + 0x90);
                     if (((v >> 12) & 0x1f) == 2) {

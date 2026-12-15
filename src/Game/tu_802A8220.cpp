@@ -43,7 +43,7 @@ extern "C" u8* fn_802D6A9C();
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void fn_80458880(void*,s32,s32);
 extern "C" s32 fn_80138A30(void*);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" Actor* ActorPool_GetByHandle(void*,s32);
 extern "C" s32 fn_801F8544(void*,u32,u32,void*,u32);
@@ -126,9 +126,9 @@ pos.y=y;pos.z=z;pos.x=x;}
                 }
                 s32 room=a->field_04;
 if(*(u8*)((u32)fn_802D6A9C()+room+0x131df)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
-                s32 handle=Actor_CreateByID(fn_801F856C(),id,a->field_04,&pos,param,-1,-1);
+                s32 handle=Actor_CreateByID(GetActorPool(),id,a->field_04,&pos,param,-1,-1);
                 if(handle>=0) {
-                    Actor* spawned=ActorPool_GetByHandle(fn_801F856C(),handle);
+                    Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
                     if(spawned){Vec velocity;velocity.x=lbl_80540854;velocity.y=lbl_80540854;velocity.z=lbl_8054086C;
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }
@@ -178,7 +178,7 @@ pos.y=y;pos.z=z;pos.x=x;}
             s32 pick=lbl_80540870*SpawnRandom();
             s32 type;
             if(pick<5)type=2;else if(pick<20)type=1;else type=0;
-            fn_801F8544(fn_801F856C(),0x52555059,a->field_04,&pos,type);
+            fn_801F8544(GetActorPool(),0x52555059,a->field_04,&pos,type);
             ++a->m23C;
             if((s32)a->m23C>=a->m240)break;
         }
@@ -197,8 +197,8 @@ pos.y=y;pos.z=z;pos.x=x;}
 f32 y=box[1]+(box[3]-box[1])*SpawnRandom();
 f32 x=box[0]+(box[2]-box[0])*SpawnRandom();
 pos.y=y;pos.z=z;pos.x=x;}
-                if(a->m244==7){Actor_CreateByID(fn_801F856C(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
-                fn_801F8544(fn_801F856C(),0x52555059,a->field_04,&pos,4);
+                if(a->m244==7){Actor_CreateByID(GetActorPool(),0x4c504c4b,a->field_04,&a->field_0C,0x400,-1,-1);break;}
+                fn_801F8544(GetActorPool(),0x52555059,a->field_04,&pos,4);
             }
         }
         break;
@@ -213,14 +213,14 @@ pos.y=y;pos.z=z;pos.x=x;
 if(*(u8*)((u32)fn_802D6A9C()+0x131df+room)) {pos.y=a->field_0C.y;pos.z=lbl_80540854;}
         if((s32)a->m248==0){
             if(a->m244==1){
-                s32 handle=Actor_CreateByID(fn_801F856C(),0x48424d42,a->field_04,&pos,3,-1,-1);
+                s32 handle=Actor_CreateByID(GetActorPool(),0x48424d42,a->field_04,&pos,3,-1,-1);
                 if(handle>=0){
-                    Actor* spawned=ActorPool_GetByHandle(fn_801F856C(),handle);
+                    Actor* spawned=ActorPool_GetByHandle(GetActorPool(),handle);
                     if(spawned){Vec velocity;velocity.x=lbl_80540854;velocity.y=lbl_80540854;velocity.z=lbl_80540858;
                     JGeometry::setTVec3f((f32*)&velocity,(f32*)&spawned->field_3C);}
                 }
                 a->m248=30;
-            }else Actor_CreateByID(fn_801F856C(),0x504f504f,a->field_04,&pos,1,-1,-1);
+            }else Actor_CreateByID(GetActorPool(),0x504f504f,a->field_04,&pos,1,-1,-1);
             ++a->m23C;
         }
         break;

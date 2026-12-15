@@ -320,7 +320,7 @@ extern "C" void fn_801BEA08(char* this_) {
     }
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 p6, s32 p7);
 
@@ -332,9 +332,9 @@ extern "C" void fn_801BE86C(char* this_) {
     pos.set(10.0f * JMASSin(a) + *(f32*)(this_ + 0xc),
             -15.0f + (6.0f * c + *(f32*)(this_ + 0x10)),
             *(f32*)(this_ + 0x14));
-    s32 id = Actor_CreateByID(fn_801F856C(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
+    s32 id = Actor_CreateByID(GetActorPool(), 'LNBM', *(u32*)(this_ + 4), &pos, *(u32*)(this_ + 0x198), -1, -1);
     if (id >= 0) {
-        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             s16 b;
             BOOL flag = FALSE;

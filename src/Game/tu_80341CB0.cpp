@@ -47,7 +47,7 @@ extern "C" double cos(double);
 extern "C" void* fn_804030C4(u32 type, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* lbl_8053AAF8;
 extern "C" void fn_8034335C(Actor* a, s32 room, f32* pos);
@@ -88,7 +88,7 @@ static inline void bombNotifyCamera(void* cam, const JGeometry::TVec3f& pos) {
 extern "C" void* lbl_8053AB10;
 
 extern "C" void fn_80341CB0(s32 id, f32* pos) {
-    Actor_CreateByID(fn_801F856C(), 0x42424D42, id, pos, 0x30000, -1, -1);
+    Actor_CreateByID(GetActorPool(), 0x42424D42, id, pos, 0x30000, -1, -1);
 }
 
 extern "C" void fn_801EF830(s32 idx, f32* pos, DrawRec* p3, u32 mask, void* p5, u32 p6, s32 p7);

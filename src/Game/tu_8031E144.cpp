@@ -126,7 +126,7 @@ extern "C" void fn_8020D8C0(void* a, void* box, s32 room, void* handle);
 extern "C" void* fn_8020D58C();
 extern "C" s32 fn_8023AB94(void* box, s32 room, void* pos);
 extern "C" s32 fn_801F26CC(Actor* a, const char* name);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -149,7 +149,7 @@ extern "C" void fn_8031E640(Actor* p) {
         if (fn_8023AB94(&box, *(s32*)(c + 4), &pos) >= 0 || fn_801F26CC(p, lbl_80471708) >= 0) {
             if (*(s32*)(c + 0x248) == 0) {
                 fn_801F0E34(p, 0x30005, 0);
-                Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(u32*)(c + 4), (f32*)(c + 0xc), 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(c + 4), (f32*)(c + 0xc), 0, -1, -1);
             } else {
                 fn_8013CC50(*(void**)(c + 4), c + 0xc, lbl_80541A28 * *(f32*)(c + 0x240), 0x28d, 0, 0, 0, 0, 1);
                 fn_8013CC50(*(void**)(c + 4), c + 0xc, lbl_80541A28 * *(f32*)(c + 0x240), 0x28e, 0, 0, 0, 0, 1);
@@ -171,13 +171,13 @@ extern "C" void fn_8031E640(Actor* p) {
             } else {
                 k = mode + 4;
             }
-            s32 idx = fn_801F8544(fn_801F856C(), 0x52555059, *(u32*)(c + 4), (f32*)(c + 0xc), k);
+            s32 idx = fn_801F8544(GetActorPool(), 0x52555059, *(u32*)(c + 4), (f32*)(c + 0xc), k);
             s32 n = *(s32*)(c + 0x260);
             if (n > 0) {
                 fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
             }
             if (idx >= 0) {
-                Actor* q = (Actor*)ActorPool_GetByHandle(fn_801F856C(), idx);
+                Actor* q = (Actor*)ActorPool_GetByHandle(GetActorPool(), idx);
                 if (q != 0) {
                     *(JGeometry::TVec3<f32>*)&q->field_3C = JGeometry::TVec3<f32>(lbl_80541A20, lbl_80541A20, lbl_80541A2C);
                 }

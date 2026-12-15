@@ -24,7 +24,7 @@ extern "C" void fn_80230534(s32);
 extern "C" void fn_801F0D20(void*,s32);
 extern "C" void fn_80458FF0(void*,u32,s32,s32);
 extern "C" void fn_8022B1E0(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void*,u32,s32,void*,s32);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_80230C6C(s32);
@@ -178,9 +178,9 @@ ryyaSetCycle(p,4);*(s32*)(p+0x230)=4;}break;
 case 4: {
 char* fishes[1024];
 *(s32*)(p+0x258)-=1;*(s32*)(p+0x270)=-1;
-if((*(s32*)(p+0x258)&15)==0) *(s32*)(p+0x270)=fn_801F7818(fn_801F856C(),0x46495348,*(s32*)(p+0x4),fishes,-1);
+if((*(s32*)(p+0x258)&15)==0) *(s32*)(p+0x270)=fn_801F7818(GetActorPool(),0x46495348,*(s32*)(p+0x4),fishes,-1);
 if(*(s32*)(p+0x258)<0 || *(s32*)(p+0x270)==0) {
-if(fn_801F68E0(fn_801F856C())==0)break;
+if(fn_801F68E0(GetActorPool())==0)break;
 for(s32 i=0;i<4;i++)fn_80230C6C(i);
 fn_801F0D20(p,0x3b);fn_80458508(lbl_8053AF80,0);ryyaSetCycle(p,0);*(s32*)(p+0x244)=0;*(s32*)(p+0x248)=0;*(s32*)(p+0x230)=5;break;
 }
@@ -189,13 +189,13 @@ if(*(s32*)(p+0x26c)<0&&*(s32*)(p+0x250)==4) {
 *(s32*)(p+0x26c)=fn_801F2718(p,0x46495348);
 *(f32*)(p+0x60)=lbl_8053E660;*(f32*)(p+0x64)=lbl_8053E660;*(f32*)(p+0x68)=lbl_8053E664;*(f32*)(p+0x6c)=lbl_8053E664;
 s32 index=*(s32*)(p+0x26c);
-if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj){
+if(index>=0){char* obj=ActorPool_GetByHandle(GetActorPool(),index);if(obj){
 f32 dy=*(f32*)(obj+0x10)-*(f32*)(p+0x10);f32 dx=*(f32*)(obj+0xc)-*(f32*)(p+0xc);f32 distance=std::sqrtf(dx*dx+dy*dy);
 if(distance>lbl_8053E658) *(s32*)(p+0x26c)=-1;
 else ryyaStop(obj,zero1);
 }}}
 s32 index=*(s32*)(p+0x26c);
-if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj) {
+if(index>=0){char* obj=ActorPool_GetByHandle(GetActorPool(),index);if(obj) {
 f32 dy=*(f32*)(obj+0x10)-*(f32*)(p+0x10);f32 dx=*(f32*)(obj+0xc)-*(f32*)(p+0xc);f32 distance=std::sqrtf(dx*dx+dy*dy);
 if(distance<lbl_8053E680){
 ryyaSetCycle(p,5);fn_801F0E34(p,0x4005c,0);fn_8013CC50(*(s32*)(p+0x4),p+0xc,0x54e,0,0,0,0,1,lbl_8053E628);
@@ -231,7 +231,7 @@ ryyaFocus(cameraPos);fn_8022FE80(fn_8022EA0C(0),fn_8023DE58(0),*(s32*)(p+0x198),
 if(!fn_803865B8(fn_8022EA0C(0)))break;
 *(s32*)(p+0x244)=50;
 if(*(s32*)(p+0x25c)>=10){
-s32 count=fn_801F7818(fn_801F856C(),0x53415941,*(s32*)(p+0x4),sayas,-1);
+s32 count=fn_801F7818(GetActorPool(),0x53415941,*(s32*)(p+0x4),sayas,-1);
 char* obj;s32 i;s32 found;i=0;found=0;for(;i<count && found<7;i++){obj=sayas[i];if(obj && *(u32*)(obj+0x90)==2){
 positions[found].x=*(f32*)(obj+0xc);positions[found].y=*(f32*)(obj+0x10);positions[found].z=*(f32*)(obj+0x14);found++;
 }}
@@ -240,8 +240,8 @@ f32 random=ryyaRandom();
 s32 index=(s32)(found*random);fishPos.x=positions[index].x;fishPos.y=positions[index].y;fishPos.z=positions[index].z;
 }
 u32 kind=0x80000;if(*(s32*)(p+0x25c)>40)kind+=3;else if(*(s32*)(p+0x25c)>30)kind+=2;else if(*(s32*)(p+0x25c)>20)kind+=1;
-s32 index;index=Actor_CreateByID(fn_801F856C(),0x484e5259,*(s32*)(p+0x4),(f32*)(p+0xc),kind,-1,-1);
-if(index>=0){char* obj=ActorPool_GetByHandle(fn_801F856C(),index);if(obj) *(JGeometry::TVec3f*)(obj+0x2a4)=fishPos;}
+s32 index;index=Actor_CreateByID(GetActorPool(),0x484e5259,*(s32*)(p+0x4),(f32*)(p+0xc),kind,-1,-1);
+if(index>=0){char* obj=ActorPool_GetByHandle(GetActorPool(),index);if(obj) *(JGeometry::TVec3f*)(obj+0x2a4)=fishPos;}
 *(s32*)(p+0x244)=0;ryyaSetCycle(p,4);
 }
 *(s32*)(p+0x230)=8;break;}
@@ -253,10 +253,10 @@ case 9:{
 ryyaFocus(cameraPos);fn_8022FE80(fn_8022EA0C(0),fn_8023DE58(0),*(s32*)(p+0x198),0,0);
 if(!fn_803865B8(fn_8022EA0C(0)))break;
 if(!fn_80384C58(fn_8022EA0C(0),*(s32*)(p+0x198)))break;
-fn_801F6884(fn_801F856C());
+fn_801F6884(GetActorPool());
 ((Actor*)p)->v10(255,1);fn_8022B1C8();
 if(*(s32*)(p+0x250)!=3&&*(s32*)(p+0x250)!=1){*(s32*)(p+0x250)=3;*(s32*)(p+0x234)=0;*(s32*)(p+0x240)=0;}
-if(*(s32*)(p+0x270)==0)fn_801F8544(fn_801F856C(),0x52555059,*(s32*)(p+0x4),p+0xc,0x230007);
+if(*(s32*)(p+0x270)==0)fn_801F8544(GetActorPool(),0x52555059,*(s32*)(p+0x4),p+0xc,0x230007);
 *(s32*)(p+0x258)=-1;*(s32*)(p+0x230)=10;break;}
 case 10:
 if(*(s32*)(p+0x250)==3||*(s32*)(p+0x250)==1)break;

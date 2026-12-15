@@ -93,7 +93,7 @@ extern const f32 lbl_80540424;
 extern "C" u8 fn_80224B88(char*, s32);
 extern "C" u8 fn_8022517C(char*, s32);
 extern "C" u8 fn_80224E88(char*, s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void Actor_CreateByID(void*, u32, s32, void*, u32, s32, s32);
 extern "C" void fn_80285F44(char* p) {
     if (!fn_802413F0() || !fn_80241E28(p, *(s32*)(p + 0x3b8), p + 0x14) ||
@@ -138,7 +138,7 @@ extern "C" void fn_80285F44(char* p) {
                                 fn_8013CC50(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f5, 0, 0, 0, 0, 1);
                                 fn_8013CC50(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x4f6, 0, 0, 0, 0, 1);
                                 s32 index = *(s32*)(p + 4);
-                                Actor_CreateByID(fn_801F856C(), 'PEFF', *(s32*)(p + 0x3b4), p + 8, (index & 3) | 0x2c, -1, index);
+                                Actor_CreateByID(GetActorPool(), 'PEFF', *(s32*)(p + 0x3b4), p + 8, (index & 3) | 0x2c, -1, index);
                             } else {
                                 fn_8013CC50(*(s32*)(p + 0x3b4), &pos, lbl_80540418, 0x3d0, 0, 0, 0, 0, 1);
                             }
@@ -642,7 +642,7 @@ extern "C" void fn_802870C8(char* p) {
         if (*(u8*)(p + 0xcee) == 0) {
             s32 carried = *(s32*)(p + 0xd88);
             if (carried >= 0) {
-                if (ActorPool_GetByHandle(fn_801F856C(), carried) != 0) {
+                if (ActorPool_GetByHandle(GetActorPool(), carried) != 0) {
                     if (fn_8025EFFC(p, *(s32*)(p + 0xd88), 1, 0)) {
                         *(s32*)(p + 0xd88) = -1;
                     }

@@ -90,7 +90,7 @@ extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 
 extern "C" s32 fn_801CD664(s32 arg);
 extern "C" void fn_802F6CF4(void* obj, void* pos, void* res, void* rec);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 #pragma opt_common_subs off
 extern "C" void fn_80226FC8(void* this_, s32 idx) {
     u8* actor = (u8*)this_;
@@ -100,7 +100,7 @@ extern "C" void fn_80226FC8(void* this_, s32 idx) {
         if (a == 0) {
             if (fn_8023EFEC(idx) && fn_8023EEB4(idx) == 0x59415349) {
                 s32 id = fn_8023EF50(idx);
-                void* mgr = fn_801F856C();
+                void* mgr = GetActorPool();
                 *(void**)(p + 0x27c) = ActorPool_GetByHandle(mgr, id);
             }
         } else if (*((u8*)a + 0x11c) == 0) {
@@ -144,9 +144,9 @@ extern "C" s32 fn_80227290(void* this_, f32 eps, const u32* types, s32 handle) {
     s32 room = *(s32*)((u8*)this_ + 4);
     found = -1;
     flag = ((GateRoomFlags*)fn_802D6A9C())->flag(room);
-    count = *(s32*)((u8*)fn_801F856C() + 0x1008);
+    count = *(s32*)((u8*)GetActorPool() + 0x1008);
     for (i = 0, offset = 0; i < count; offset += 4, i++) {
-        u8* a = *(u8**)((u8*)fn_801F856C() + offset + 8);
+        u8* a = *(u8**)((u8*)GetActorPool() + offset + 8);
         if (a == 0 || a[0x11c] == 0 || *(s32*)(a + 4) != *(s32*)((u8*)this_ + 4) || handle == *(s32*)(a + 0x198)) continue;
         if (flag == 0 && __fabs(*(f32*)((u8*)this_ + 0x14) - *(f32*)(a + 0x14)) > eps) continue;
         for (const u32* t = types; *t != 'NULL'; t++) {
@@ -471,7 +471,7 @@ extern "C" void fn_80227F50(void* this_) {
     else if(kind==6 || kind==11 || kind==20) id=fn_801F26CC(p,gateCarryTypes);
     else id=fn_80227290(p,lbl_8053FF60,lbl_8046ABE8,-1);
     if(id<0) return;
-    u8* actor=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
+    u8* actor=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
     if(!actor) return;
     kind=(*(u32*)(p+0x90))&0x7f;
     if((kind==0 || kind==3 || kind==0x15 || kind==0x23) && (*(f32*)(actor+0x40))>=0.0f) return;
@@ -607,28 +607,28 @@ extern "C" void fn_80228B60(void* this_) {
         s32 ty = (s32)(*(f32*)(p + 0x10) - srcY) / 8;
         w = ((r & 7) << 24) | (prm & ~0x07ffffff) | ((tx & 0xff) << 16) | ((ty & 0xff) << 8) | (((prm >> 7) & 1) << 7) | 1;
         s32 rm = gateRoom(prm);
-        Actor_CreateByID(fn_801F856C(), 0x57415250, rm, p + 0x238, w, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x57415250, rm, p + 0x238, w, -1, -1);
         *(s32*)(p + 0x90) &= ~0xff;
     } else if (tp == 0x1a) {
         s32 tx = (s32)(*(f32*)(p + 0xc) - srcX) / 8;
         s32 ty = (s32)(*(f32*)(p + 0x10) - srcY) / 8;
         w = ((r & 7) << 24) | (prm & ~0x07ffffff) | ((tx & 0xff) << 16) | ((ty & 0xff) << 8) | (((prm >> 7) & 1) << 7) | 3;
         s32 rm = gateRoom(prm);
-        Actor_CreateByID(fn_801F856C(), 0x57415250, rm, p + 0x238, w, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x57415250, rm, p + 0x238, w, -1, -1);
         *(s32*)(p + 0x90) = (*(s32*)(p + 0x90) & ~0xff) | 2;
     } else if (tp == 0x1b) {
         s32 tx = (s32)(*(f32*)(p + 0xc) - srcX) / 8;
         s32 ty = (s32)(*(f32*)(p + 0x10) - srcY) / 8;
         w = ((r & 7) << 24) | (prm & ~0x07ffffff) | ((tx & 0xff) << 16) | ((ty & 0xff) << 8) | (((prm >> 7) & 1) << 7) | 0x18;
         s32 rm = gateRoom(prm);
-        Actor_CreateByID(fn_801F856C(), 0x57415250, rm, p + 0x238, w, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x57415250, rm, p + 0x238, w, -1, -1);
         *(s32*)(p + 0x90) = (*(s32*)(p + 0x90) & ~0xff) | 0x17;
     } else if (tp == 0x1c) {
         s32 tx = (s32)(*(f32*)(p + 0xc) - srcX) / 8;
         s32 ty = (s32)(*(f32*)(p + 0x10) - srcY) / 8;
         w = ((r & 7) << 24) | (prm & ~0x07ffffff) | ((tx & 0xff) << 16) | ((ty & 0xff) << 8) | (((prm >> 7) & 1) << 7) | 0x17;
         s32 rm = gateRoom(prm);
-        Actor_CreateByID(fn_801F856C(), 0x57415250, rm, p + 0x238, w, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x57415250, rm, p + 0x238, w, -1, -1);
         *(s32*)(p + 0x90) = (*(s32*)(p + 0x90) & ~0xff) | 0x18;
     }
 

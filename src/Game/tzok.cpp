@@ -15,7 +15,7 @@ extern "C" u8 fn_802046FC(void* base, void* a, void* b);
 extern "C" u8 fn_801F2618(u8* p, u8* q, u8 c);
 extern "C" u8 lbl_8053EFC0;
 extern "C" u32 fn_801CD664(s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801F8544(void* reg, u32 id, s32 room, void* pos, s32 kind);
 extern "C" s16 fn_801F6874(void* a);
@@ -546,7 +546,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
             id=*(s32*)(p+0x340);
             replace=true;
             if(id>=0) {
-                obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
+                obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(obj && fn_801CC9B0(obj) && !fn_801CF888(p,p+0xc,obj+0xc,*(s32*)(p+4))) replace=false;
             }
             if(replace) *(s32*)(p+0x340)=fn_802063FC(p);
@@ -585,7 +585,7 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
     case 1: {
         s32 actorID=*(s32*)(p+0x340);
         if(actorID<0) {fn_80205E0C(p,0);break;}
-        u8* actor=(u8*)ActorPool_GetByHandle(fn_801F856C(),actorID);
+        u8* actor=(u8*)ActorPool_GetByHandle(GetActorPool(),actorID);
         *(TzokVec3*)(p+0x32c)=*(TzokVec3*)(actor+0xc);
         f32 dx=*(f32*)(p+0x32c)-*(f32*)(p+0xc);
         f32 dy=*(f32*)(p+0x330)-*(f32*)(p+0x10);
@@ -627,9 +627,9 @@ extern "C" void fn_802055A4(u8* p, u8 flag) {
                     }
                 }
                 pos.set(*(f32*)(p+0xc),*(f32*)(p+0x10),24.0f+*(f32*)(p+0x14));
-                s32 id=fn_801F8544(fn_801F856C(),0x52555059,*(s32*)(p+4),&pos,kind);
+                s32 id=fn_801F8544(GetActorPool(),0x52555059,*(s32*)(p+4),&pos,kind);
                 if(id>=0) {
-                    obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
+                    obj=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj) {
                         f32 one=1.0f; f32 two=2.0f; f32 scale=1.2f; f32 six=6.0f; f32 three=3.0f;
                         v.set(scale*(two*tzokRand01()-one),scale*(two*tzokRand01()-one),three*tzokRand01()+six);
@@ -947,11 +947,11 @@ extern "C" void fn_80206168(char* p) {
                 kind = 0;
                 n -= 1;
             }
-            s32 r = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
+            s32 r = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(p + 4), p + 0xc, kind);
             if (r < 0) {
                 continue;
             }
-            char* obj = (char*)ActorPool_GetByHandle(fn_801F856C(), r);
+            char* obj = (char*)ActorPool_GetByHandle(GetActorPool(), r);
             if (obj == 0) {
                 continue;
             }
@@ -962,7 +962,7 @@ extern "C" void fn_80206168(char* p) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7274(void* pool, s32 param, void* out, s32 exceptId);
 extern "C" u8 fn_801CF888(void* this_, void* a, void* b, s32 c);
 extern "C" void qsort(void* base, size_t nmemb, size_t size, s32 (*compar)(void*, void*));
@@ -977,7 +977,7 @@ extern "C" s32 fn_802063FC(u8* this_) {
 
     pt.x = *(f32*)(this_ + 0xc);
     pt.y = *(f32*)(this_ + 0x10);
-    count = fn_801F7274(fn_801F856C(), *(s32*)(this_ + 4), list, -1);
+    count = fn_801F7274(GetActorPool(), *(s32*)(this_ + 4), list, -1);
     if (count >= 2) {
         lbl_8053AC60 = pt;
         qsort(list, count, 4, (s32 (*)(void*, void*))fn_802068A0);

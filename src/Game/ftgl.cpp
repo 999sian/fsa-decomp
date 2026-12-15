@@ -49,7 +49,7 @@ extern "C" u8 fn_8023EFEC(s32 i);
 extern "C" void fn_80230C6C(s32 i);
 extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
 extern "C" void* lbl_8053AF80;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" u8 fn_80233E40(s32 i);
 extern "C" u8 fn_8023EA28(s32 i);
@@ -175,7 +175,7 @@ extern "C" void fn_80317378(char* p) {
         }
         break;
     case 1:
-        if (fn_801F68E0(fn_801F856C()) != 0) {
+        if (fn_801F68E0(GetActorPool()) != 0) {
             *(s32*)(p + 0x234) = ftglPickTarget(p);
             *(s32*)(p + 0x238) = 0x3c;
             *(s32*)(p + 0x230) = 2;
@@ -228,7 +228,7 @@ extern "C" void fn_80317378(char* p) {
             *(f32*)(p + 0x3c) = lbl_805418C8;
             *(f32*)(p + 0x44) = lbl_805418CC;
             *(s32*)(p + 0x230) = 10;
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
         }
     case 10:
         if (*(f32*)(p + 0x14) >= lbl_805418D0) {

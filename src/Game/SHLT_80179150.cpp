@@ -73,7 +73,7 @@ extern "C" void fn_801EEC98(void*,s32,void*,void*,f32*,s32*,s32,s32);
 extern "C" void fn_80458880(void*,s32,s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" Vec* fn_8023E724(s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
 extern "C" s32 Actor_CreateByID(void*,u32,s32,void*,u32,s32,s32);
@@ -136,14 +136,14 @@ extern "C" void fn_80179388(Actor* this_) {
     (*(f32*)(p+0xc))=v->x;(*(f32*)(p+0x10))=v->y;(*(f32*)(p+0x14))=v->z;
     (*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(f32*)(p+0x44))=lbl_8053DC28;(*(f32*)(p+0x40))=lbl_8053DC28;(*(f32*)(p+0x3c))=lbl_8053DC28;
     if((*(s32*)(p+0x300))==0 && (*(s32*)(p+0x310))!=0) {
-     fn_801F6884(fn_801F856C());
+     fn_801F6884(GetActorPool());
      if((*(s32*)(p+0x328))==0) {
       for(s32 i=0;i<20;i++) {
        JGeometry::TVec3<f32> pos; pos.set(*(JGeometry::TVec3<f32>*)(p+0xc));
        s16 angle=(i+1)*0xc30;
        pos.x+=lbl_8053DC58*JMath::sincosTable_.mTable[(u16)angle>>5].first;
        pos.y+=lbl_8053DC58*JMath::sincosTable_.mTable[(u16)angle>>5].second;
-       if(Actor_CreateByID(fn_801F856C(),'POOH',(*(s32*)(p+0x4)),&pos,0,-1,-1)>=0)fn_8013CC50((*(s32*)(p+0x4)),&pos,0x1fd,lbl_8053DC20,1,1,0,0,1);
+       if(Actor_CreateByID(GetActorPool(),'POOH',(*(s32*)(p+0x4)),&pos,0,-1,-1)>=0)fn_8013CC50((*(s32*)(p+0x4)),&pos,0x1fd,lbl_8053DC20,1,1,0,0,1);
       }
       fn_801F0E34(this_,0x50067,0);
      } else {
@@ -155,7 +155,7 @@ extern "C" void fn_80179388(Actor* this_) {
   }
   break;
  releasePlayer:
-  fn_801F6884(fn_801F856C());break;
+  fn_801F6884(GetActorPool());break;
  case 7:
   if(lbl_80539F84>=0 && lbl_8053AB68==(*(s32*)(p+0x4))) {
    f32 dx=(*(f32*)(p+0xc))-lbl_804C0EA0.x;
@@ -182,13 +182,13 @@ extern "C" void fn_80179388(Actor* this_) {
  if((*(s32*)(p+0x2f8))==0 || (*(s32*)(p+0x2f8))==1 || (*(s32*)(p+0x2f8))==3 || (*(s32*)(p+0x2f8))==7 || (*(s32*)(p+0x2f8))==8) {
   ((void (*)(Actor*,s32,void*,void*,f32*,s32*,s32,s32))fn_801EEC98)(this_,(*(s32*)(p+0x198)),0,0,&distance,&player,0,0);
   if((*(s32*)(p+0x320))!=0) {
-   if(!fn_801F68E0(fn_801F856C()))return;
+   if(!fn_801F68E0(GetActorPool()))return;
    (*(s32*)(p+0x310))=1;(*(s32*)(p+0x320))=0;
   }
   if((lbl_80539F80>=0 && (*(s32*)(p+0x320))==0) || (player>=0 && distance<(*(f32*)(p+0x344))-lbl_8053DC60 && !fn_8022B7C4(player))) {
    if(lbl_80539F80==-1) {
     lbl_80539F80=player;
-    if(!fn_801F68E0(fn_801F856C())) {(*(s32*)(p+0x320))=1;return;}
+    if(!fn_801F68E0(GetActorPool())) {(*(s32*)(p+0x320))=1;return;}
     (*(s32*)(p+0x320))=0;(*(s32*)(p+0x310))=1;
    }
    if((*(s32*)(p+0x328))!=0){fn_80458F9C(lbl_8053AF80,60);(*(s32*)(p+0x300))=0x104;}else (*(s32*)(p+0x300))=100;

@@ -49,7 +49,7 @@ struct MGYA_Random {
 };
 struct MGYA_Game { u8 pad[0xb4]; MGYA_Random rnd; };
 extern MGYA_Game* lbl_8053AAF8;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern const f32 lbl_8053C148;
 extern const f32 lbl_8053C14C;
@@ -153,7 +153,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
 }
 
 extern "C" void fn_80100A90(MGYA* this_) {
-    this_->m290 = (MGYA*)ActorPool_GetByHandle(fn_801F856C(), this_->m90 & 0xffff);
+    this_->m290 = (MGYA*)ActorPool_GetByHandle(GetActorPool(), this_->m90 & 0xffff);
     this_->m60 = lbl_8053C148;
     this_->m64 = lbl_8053C148;
     this_->m68 = lbl_8053C14C;
@@ -449,11 +449,11 @@ extern "C" void fn_80100D28(MGYA* this_) {
             spawn[0] = lbl_8053C17C + this_->m24C.x + lbl_8053C180 * (n % 3) + (lbl_8053C184 * lbl_8053AAF8->rnd.get() - lbl_8053C188);
             spawn[1] = this_->m24C.y - lbl_8053C18C + lbl_8053C180 * (n / 3) + (lbl_8053C184 * lbl_8053AAF8->rnd.get() - lbl_8053C188);
             spawn[2] = lbl_8053C190;
-            Actor_CreateByID(fn_801F856C(), 'MGYA', this_->m04, spawn, this_->m198 + 0x10000, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'MGYA', this_->m04, spawn, this_->m198 + 0x10000, -1, -1);
             this_->m234 = 0;
         }
         if (this_->m23C == 0) {
-            fn_801F68E0(fn_801F856C());
+            fn_801F68E0(GetActorPool());
             this_->m230 = 6;
             this_->m234 = 0;
             fn_801F0D20(this_, 0x3b);
@@ -466,7 +466,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         {
         fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &this_->mPos);
         this_->m234++;
-        s32 st = fn_801F68E0(fn_801F856C());
+        s32 st = fn_801F68E0(GetActorPool());
         if (this_->m234 > 50 && st == 1) {
             this_->m238 = fn_8022EA0C(this_->m238);
             fn_8022FE80(this_->m238, fn_8023DE58(this_->m238), this_->m198, 0, 0);
@@ -520,7 +520,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
         if (fn_803865B8(this_->m238) && fn_80384C58(this_->m238, this_->m198)) {
             this_->m230 = 9;
             this_->m234 = 0;
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
             for (int i = 0; i < 4; i++) {
                 if (!fn_8022F514(i)) {
                     fn_802372F8(i, this_->m270[i], this_->m280[i]);

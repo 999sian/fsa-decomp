@@ -144,7 +144,7 @@ extern "C" void* fn_8013C824(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
@@ -269,7 +269,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
         void* c;
         id = *(s32*)(handles + 0x270);
         if (id != 0) {
-            c = ActorPool_GetByHandle(fn_801F856C(), id);
+            c = ActorPool_GetByHandle(GetActorPool(), id);
             if (c != 0) {
                 v = (f32*)(positions + 0x280);
                 if (*(u8*)(t + 0x26c) == 1) {
@@ -379,7 +379,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
             } else {
                 id2 = ttatChildHandle(t, *(s32*)(t+0x244));
                 if (id2 >= 0) {
-                    void* c2 = ActorPool_GetByHandle(fn_801F856C(), id2);
+                    void* c2 = ActorPool_GetByHandle(GetActorPool(), id2);
                     if (c2 != 0) {
                         ((Actor*)c2)->v07();
                         *(s32*)(t + 0x234) = 10;
@@ -406,7 +406,7 @@ extern "C" void fn_801A9CF4(void* this_) {
     if (*(s32*)(t + 0x250) > 0 && *(u8*)(t + 0x26c) == 0) {
         id = *(int*)(t + 0x268);
         if (id >= 0) {
-            c = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+            c = (char*)ActorPool_GetByHandle(GetActorPool(), id);
             if (c != 0 && *(s32*)(c + 0x250) > 0) {
                 *(f32*)(t + 0x60) = lbl_8053E710;
                 *(f32*)(t + 0x64) = lbl_8053E710;
@@ -450,7 +450,7 @@ extern "C" void fn_801A9CF4(void* this_) {
     case 6:
         target = *(s32*)(t + 0x268);
         if (target >= 0) {
-            c = (char*)ActorPool_GetByHandle(fn_801F856C(), target);
+            c = (char*)ActorPool_GetByHandle(GetActorPool(), target);
             if (c != 0 && *(s32*)(c + 0x250) <= 0) {
                 break;
             }
@@ -469,7 +469,7 @@ extern "C" void fn_801A9CF4(void* this_) {
         if (*(s32*)(t + 0x250) == 0) {
             target = *(s32*)(t + 0x268);
             if (target >= 0) {
-                c = (char*)ActorPool_GetByHandle(fn_801F856C(), target);
+                c = (char*)ActorPool_GetByHandle(GetActorPool(), target);
                 if (c != 0) {
                     *(s32*)(c + 0x250) += 1;
                 }
@@ -490,9 +490,9 @@ extern "C" void fn_801A9CF4(void* this_) {
         }
         if (*(s32*)(t + 0x244) == 0) {
             fn_801F0E34(this_, 0x5002e, 0);
-            id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), 'OKTM', *(s32*)(t + 0x4), t + 0xc, 4, -1, -1);
             if (id >= 0) {
-                c = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+                c = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (c != 0) {
                     JGeometry::TVec3<f32> v;
                     v.x = lbl_8053E71C * ttatSinShort(lbl_8053E720 + *(f32*)(t + 0x2b4));
@@ -683,10 +683,10 @@ extern "C" void fn_801AA508(TtatWork* p) {
         p->moveBox.set(-16.0f, 16.0f);
         p->emitter = fn_8013CC50(p->room, &p->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
         for (int i = 0; i < 4; i++) {
-            p->handles[i] = Actor_CreateByID(fn_801F856C(), 'TTAT', p->room, &p->childPos[i], i + 1, -1, -1);
+            p->handles[i] = Actor_CreateByID(GetActorPool(), 'TTAT', p->room, &p->childPos[i], i + 1, -1, -1);
             id = p->handles[i];
             if (id >= 0) {
-                TtatWork* child = (TtatWork*)ActorPool_GetByHandle(fn_801F856C(), id);
+                TtatWork* child = (TtatWork*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (child != 0) {
                     child->parentId = p->actorId;
                 }

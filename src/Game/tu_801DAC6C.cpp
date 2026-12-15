@@ -6,7 +6,7 @@
 
 extern "C" {
 }
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void fn_801D8400(void* target);
 extern "C" void fn_801F0E34(void* target, s32 soundId, s32 flag);
@@ -43,7 +43,7 @@ extern "C" BOOL fn_801DACAC(const LinkMgr* mgr, Vec* out) {
     out->y = lbl_8053F2D8;
     out->z = lbl_8053F2D8;
     if (id >= 0) {
-        u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             *out = *(Vec*)(actor + 0xc);
         }
@@ -56,7 +56,7 @@ extern "C" u8 fn_801DAD2C(const LinkMgr* mgr) {
     s32 id = mgr->mId1;
     u8 result = 0;
     if (id >= 0) {
-        void* actor = ActorPool_GetByHandle(fn_801F856C(), id);
+        void* actor = ActorPool_GetByHandle(GetActorPool(), id);
         if (actor != 0) {
             result = fn_801DC264(actor);
         }
@@ -67,7 +67,7 @@ extern "C" u8 fn_801DAD2C(const LinkMgr* mgr) {
 extern "C" void fn_801DAD88(void* record) {
     s32 id = *(s32*)record;
     if (id >= 0) {
-        void* base = fn_801F856C();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             fn_801D8400(found);
@@ -78,7 +78,7 @@ extern "C" void fn_801DAD88(void* record) {
 extern "C" void fn_801DADD0(void* record) {
     s32 id = *(s32*)record;
     if (id >= 0) {
-        void* base = fn_801F856C();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             fn_801F0E34(found, 0x40005, 0);
@@ -95,7 +95,7 @@ extern "C" void fn_801DAE24(const LinkMgr* mgr) {
     s32 none = -1;
     s32 n = mgr->mCount;
     for (i = 0; i < n; i++) {
-        ItemBase* actor = (ItemBase*)ActorPool_GetByHandle(fn_801F856C(), ids[2]);
+        ItemBase* actor = (ItemBase*)ActorPool_GetByHandle(GetActorPool(), ids[2]);
         if (actor != 0) {
             *(s32*)((u8*)actor + 0x10c) = none;
             actor->v07();

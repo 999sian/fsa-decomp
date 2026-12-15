@@ -26,7 +26,7 @@ static inline void screAdd(int n, const JGeometry::TVec3f pos, const JUtility::T
 
 extern "C" void fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5, s32 a6, s32 a7);
@@ -274,7 +274,7 @@ extern "C" void fn_80393514(void* this_) {
                     f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
                     JGeometry::TVec3f pos;
                     pos.set(x, y, lbl_805431B8);
-                    slot = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
+                    slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
                     break;
                 }
                 case 3:
@@ -284,17 +284,17 @@ extern "C" void fn_80393514(void* this_) {
                     f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
                     JGeometry::TVec3f pos;
                     pos.set(x, y, lbl_805431B8);
-                    slot = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 3);
+                    slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 3);
                     break;
                 }
                 default: {
                     player = fn_8023E724(*(s32*)(p + 0x238));
-                    Actor_CreateByID(fn_801F856C(), 0x46415259, *(s32*)(p + 4), player, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 0x46415259, *(s32*)(p + 4), player, 0, -1, -1);
                     break;
                 }
                 }
                 if (slot >= 0) {
-                    u8* c = (u8*)ActorPool_GetByHandle(fn_801F856C(), slot);
+                    u8* c = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
                     if (c != 0) {
                         JGeometry::TVec3f v;
                         v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
@@ -308,9 +308,9 @@ extern "C" void fn_80393514(void* this_) {
             f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
             JGeometry::TVec3f pos;
             pos.set(x, y, lbl_805431B8);
-            slot = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
+            slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
             if (slot >= 0) {
-                u8* c = (u8*)ActorPool_GetByHandle(fn_801F856C(), slot);
+                u8* c = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
                 if (c != 0) {
                     JGeometry::TVec3f v;
                     v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);

@@ -85,7 +85,7 @@ extern "C" void fn_801D47D8(void)
 }
 
 extern "C" u8 fn_801CD228(s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void);
 extern "C" void fn_801F6884(void* p);
 extern "C" u8 fn_801D0B44(u8* this_, s32 i);
@@ -232,7 +232,7 @@ extern "C" void fn_801D5390(u8* this_) {
     switch (*(u32*)(this_ + 0x248)) {
     case 0:
         if (fn_801CD228(*(s32*)(this_ + 0x4))) {
-            fn_801F856C();
+            GetActorPool();
             if (fn_801F68E0() != 0) {
                 fn_801D5D84(this_, 1);
             }
@@ -251,7 +251,7 @@ extern "C" void fn_801D5390(u8* this_) {
         break;
     case 3:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
             fn_80458FF0(lbl_8053AF80, 0x1000004, 1, 0);
             fn_801D5D84(this_, 4);
         }
@@ -413,7 +413,7 @@ extern "C" void fn_801D5390(u8* this_) {
         }
         break;
     case 24:
-        fn_801F856C();
+        GetActorPool();
         if (fn_801F68E0() != 0) {
             fn_80134DE4(lbl_8053AAF8, 3, 0);
             fn_801D5D84(this_, 0x19);
@@ -727,15 +727,15 @@ struct BogfRupy {
     JGeometry::TVec3<f32> mVel;
 };
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 
 extern "C" void fn_801D63D0(u8* this_) {
     for (s32 i = 0; i < 5; i++) {
-        s32 id = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(this_ + 0x4), this_ + 0xc, 2);
+        s32 id = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 0x4), this_ + 0xc, 2);
         if (id >= 0) {
-            BogfRupy* rupy = (BogfRupy*)ActorPool_GetByHandle(fn_801F856C(), id);
+            BogfRupy* rupy = (BogfRupy*)ActorPool_GetByHandle(GetActorPool(), id);
             if (rupy != NULL) {
                 f32 z;
                 f32 random;

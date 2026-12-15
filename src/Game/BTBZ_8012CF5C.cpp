@@ -10,7 +10,7 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern void* lbl_8049E7F0[];
 extern "C" void v03__5ActorFv(void* this_);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_802B39E8(void);
@@ -56,8 +56,8 @@ struct BTBZ_Vec {
     f32 x, y, z;
 };
 
-static inline s32 BTBZ_findActorId(u32 fourcc) { return fn_801F7A08(fn_801F856C(), fourcc); }
-static inline void* BTBZ_getActor(s32 id) { return ActorPool_GetByHandle(fn_801F856C(), id); }
+static inline s32 BTBZ_findActorId(u32 fourcc) { return fn_801F7A08(GetActorPool(), fourcc); }
+static inline void* BTBZ_getActor(s32 id) { return ActorPool_GetByHandle(GetActorPool(), id); }
 
 // Inlined state setter: writes the state at +0x234, then runs that state's entry code.
 static inline void BTBZ_setState(u8* this_, s32 s) {

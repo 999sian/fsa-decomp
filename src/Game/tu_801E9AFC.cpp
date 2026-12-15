@@ -95,7 +95,7 @@ extern u8 lbl_80469C78[];
 extern const char* lbl_804A5610[];
 extern f32 sincosTable___5JMath[];
 
-void* fn_801F856C(void);
+void* GetActorPool(void);
 s32 fn_801F7F58(void* a, void* b, void* c, s32 d, f32 e);
 void* ActorPool_GetByHandle(void* a, s32 b);
 u8 fn_801CC8E4(void);
@@ -126,9 +126,9 @@ extern "C" s32 fn_801E9B58(u8* param_1) {
     long iVar2;
     void* iVar3;
 
-    iVar2 = fn_801F7F58(fn_801F856C(), param_1, lbl_80469C78, *(s32*)(param_1 + 0x198), lbl_8053F65C);
+    iVar2 = fn_801F7F58(GetActorPool(), param_1, lbl_80469C78, *(s32*)(param_1 + 0x198), lbl_8053F65C);
     if (iVar2 >= 0 && iVar2 != *(s32*)(param_1 + 0x198)) {
-        iVar3 = ActorPool_GetByHandle(fn_801F856C(), iVar2);
+        iVar3 = ActorPool_GetByHandle(GetActorPool(), iVar2);
         if ((unsigned short)iVar3 != NULL) {
             if (fn_801CC8E4() != 0) {
                 iVar2 = -1;
@@ -186,7 +186,7 @@ static inline void fsaDrawActors(FsaSlot* slots, const s32 index) {
     for (i = 0; i < n; i++) {
         s32 id = slots[index].unk64[i];
         if (id >= 0) {
-            void* actor = ActorPool_GetByHandle(fn_801F856C(), id);
+            void* actor = ActorPool_GetByHandle(GetActorPool(), id);
             if (actor) fn_801E6DE8(actor);
         }
     }
@@ -275,7 +275,7 @@ extern "C" void fn_801E9C74(u8* param) {
             for (i = 0; i < s->unk74; i++) {
                 s32 id = s->unk64[i];
                 if (id >= 0) {
-                    void* actor = ActorPool_GetByHandle(fn_801F856C(), id);
+                    void* actor = ActorPool_GetByHandle(GetActorPool(), id);
                     if (actor != NULL) {
                         fn_801E6DE8(actor);
                     }
@@ -454,9 +454,9 @@ extern "C" void fn_801EA75C(FSOBEntry* self, u8 idx, u16 flag, s32 p4, s32 p5, f
         pos[0] = x;
         pos[1] = y;
         pos[2] = lbl_8053F660;
-        id = Actor_CreateByID(fn_801F856C(), 0x46534f42, p5, pos, idx, -1, -1);
+        id = Actor_CreateByID(GetActorPool(), 0x46534f42, p5, pos, idx, -1, -1);
         if (id >= 0) {
-            self[*(s32*)((u8*)self + 0x60)].actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+            self[*(s32*)((u8*)self + 0x60)].actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
             if (self[*(s32*)((u8*)self + 0x60)].actor != NULL) {
                 if (flag & 0xff) {
                     *(u16*)(self[i].actor + 0x94) = flag & 0xff;

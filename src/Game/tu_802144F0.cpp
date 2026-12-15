@@ -8,7 +8,7 @@
 // ---- fn_80214900.cpp ----
 extern "C" void* SpatialRegistry_GetBase();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801CD2F8(void* p);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
 extern "C" void fn_8013CB44(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
@@ -65,7 +65,7 @@ extern "C" void fn_80214994(void* this_)
 	if (fn_801CD2F8(*(void**)(q + 0x4))) {
 		s32 id = *(s32*)(p + 0x30);
 		if (id >= 0) {
-			char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+			char* found = (char*)ActorPool_GetByHandle(GetActorPool(), id);
 			if (found != 0) {
 				*(JGeometry::TVec3f*)(found + 0xc) = v;
 			}
@@ -97,7 +97,7 @@ extern "C" void fn_80214AF8(void* this_)
 	char* p = (char*)this_;
 	register s32 id = *(s32*)(p + 0x30);
 	if (0 <= id) {
-		char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+		char* found = (char*)ActorPool_GetByHandle(GetActorPool(), id);
 		if (found) {
 			*(u8*)(found + 0x11c) = 0;
 		}
@@ -116,7 +116,7 @@ extern "C" void fn_80214AF8(void* this_)
 	v = *(JGeometry::TVec3f*)(q + 0xc);
 	v.y += lbl_8053FBBC;
 	if (fn_801CD2F8(*(void**)(q + 0x4))) {
-		*(s32*)(p + 0x30) = Actor_CreateByID(fn_801F856C(), 'SLEF', *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0, -1, -1);
+		*(s32*)(p + 0x30) = Actor_CreateByID(GetActorPool(), 'SLEF', *(u32*)(*(char**)(p + 0x34) + 0x4), &v, 0, -1, -1);
 	} else {
 		s32 b = 1;
 		s32 a = 0;
@@ -209,7 +209,7 @@ void Slk2_InitVtablePairRecord(void* thisPtr) {
 
 extern "C" void __dt__19JPAParticleCallBackFv(void* this_, s16 flag);
 extern "C" void __dl__FPv(void* p);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
 extern "C" u8* fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f32 fn_802F5E9C(void*, const f32*);
@@ -257,7 +257,7 @@ static inline void killEmitter(JPABaseEmitter** pe) {
 static inline void releaseId(u8* p) {
     s32 id = *(s32*)(p + 0x30);
     if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0) {
             a[0x11c] = 0;
         }

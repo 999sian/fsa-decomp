@@ -26,7 +26,7 @@ extern "C" void fn_80351F24(void) {}
 
 extern u8* lbl_8053AB10;
 extern u8* lbl_8053AD78;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" char* fn_802D6A9C(void);
@@ -55,11 +55,11 @@ extern "C" void fn_80351F28(char* p) {
     id = -1;
     do {
         do {
-            id = fn_801F78F4(fn_801F856C(), 0x545a4f4b, id);
+            id = fn_801F78F4(GetActorPool(), 0x545a4f4b, id);
             if (id < 0) {
                 goto done;
             }
-            actor = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+            actor = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         } while (actor == NULL);
         if (*(s32*)(p + 4) == *(s32*)(actor + 4) &&
             (*(f32*)(actor + 0x14) < lbl_80542680 || *(s32*)(actor + 0xd8) > 0) && *(u8*)(actor + 0xc4) == 0 &&

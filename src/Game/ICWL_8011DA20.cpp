@@ -52,7 +52,7 @@ extern "C" s32 fn_801F285C(void* this_, void* a, void* b, u32 c, s32 d);
 extern "C" void fn_801F0E34(void* this_, u32 code, u32 z);
 extern "C" void fn_801F0D20(void* this_, s32 p);
 extern "C" s32 fn_801F2718(void* this_, u32 code);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 room, void* pos, u32 arg, s32 a, s32 b);
 extern "C" void fn_801CC820(s32 idx, s32 a);
 extern "C" void fn_801CC538(s32 idx, void* a, void* b, s32 c);
@@ -316,7 +316,7 @@ extern "C" void fn_8011E030(u8* this_) {
             if (*(s32*)(this_ + 0x23C) != 0) {
                 arg = lbl_80464C0C[*(s32*)(this_ + 0x23C)];
                 name = lbl_80464BE8[*(s32*)(this_ + 0x23C)];
-                Actor_CreateByID(fn_801F856C(), name, *(s32*)(this_ + 0x4), this_ + 0xc, arg, -1, -1);
+                Actor_CreateByID(GetActorPool(), name, *(s32*)(this_ + 0x4), this_ + 0xc, arg, -1, -1);
             }
             detach__5ActorFv(this_);
             *(s32*)(this_ + 0x234) = 2;

@@ -19,7 +19,7 @@ extern "C" void* lbl_8053AED0;
 extern "C" void* lbl_8053AF80;
 extern "C" void fn_8043D67C(void* snd, s32 a, s32 b, s32 c = 0);
 extern "C" void fn_80458508(void* obj, s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" void fn_801F06F0(void*, const char*, s32, f32, f32, s32, s32);
@@ -69,11 +69,11 @@ extern "C" s32 fn_8034AAA0(u8* self) {
     *(s32*)(self + 0x280) = 0;
 
     while (1) {
-        idx = fn_801F78F4(fn_801F856C(), 0x4e495741, idx);
+        idx = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
         if (idx < 0) {
             break;
         }
-        u8* p = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
+        u8* p = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
         if (p != NULL && *(s32*)(self + 4) == *(s32*)(p + 4) && *(f32*)(p + 0x14) < lbl_8054252C) {
             u8 inside = 0;
             if (*(f32*)(p + 0xc) >= box.i.x && *(f32*)(p + 0x10) >= box.i.y && *(f32*)(p + 0xc) < box.f.x && *(f32*)(p + 0x10) < box.f.y) {
@@ -249,8 +249,8 @@ static inline bool nwokHasChicken(u8* self,JGeometry::TBox2f& tmp,JGeometry::TBo
 tmp.i.x=lbl_80542528;tmp.i.y=lbl_8054252C;tmp.f.x=lbl_80542530;tmp.f.y=lbl_80542534;
 box=tmp;box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
 s32 index=-1;
-for(;;){index=fn_801F78F4(fn_801F856C(),0x4e495741,index);if(index<0)break;
-u8* obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),index);
+for(;;){index=fn_801F78F4(GetActorPool(),0x4e495741,index);if(index<0)break;
+u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),index);
 if(obj&&*(s32*)(self+0x4)==*(s32*)(obj+0x4)&&*(f32*)(obj+0x14)<lbl_8054252C){u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(obj+0xc)<box.f.x&&*(f32*)(obj+0x10)<box.f.y)inside=1;if(inside==1&&obj[0xc4]==0)return true;}
 }return false;
 }
@@ -258,8 +258,8 @@ static inline void nwokTally(u8* self,JGeometry::TBox2f& tmp,JGeometry::TBox2f& 
 tmp.i.x=lbl_80542528;tmp.i.y=lbl_8054252C;tmp.f.x=lbl_80542530;tmp.f.y=lbl_80542534;
 box=tmp;box.addPos(*(JGeometry::TVec2<f32>*)(self+0xc));
 *(s32*)(self+0x274)=0;*(s32*)(self+0x278)=0;*(s32*)(self+0x27c)=0;*(s32*)(self+0x280)=0;s32 index=-1;
-for(;;){index=fn_801F78F4(fn_801F856C(),0x4e495741,index);if(index<0)break;
-u8* obj=(u8*)ActorPool_GetByHandle(fn_801F856C(),index);
+for(;;){index=fn_801F78F4(GetActorPool(),0x4e495741,index);if(index<0)break;
+u8* obj=(u8*)ActorPool_GetByHandle(GetActorPool(),index);
 if(obj){s32 owner=*(s32*)(obj+0x25c);if(owner>=0&&*(s32*)(self+0x4)==*(s32*)(obj+0x4)&&*(f32*)(obj+0x14)<lbl_8054252C){
 u8 inside=0;if(*(f32*)(obj+0xc)>=box.i.x&&*(f32*)(obj+0x10)>=box.i.y&&*(f32*)(obj+0xc)<box.f.x&&*(f32*)(obj+0x10)<box.f.y)inside=1;if(inside==1){if(obj[0x2a3]==1)self[0x284+owner]=1;*(s32*)(self+0x274);(*(s32*)(self+0x274+*(s32*)(obj+0x25c)*4))+=1;}
 }}}
@@ -338,21 +338,21 @@ case 1:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x424;break;case 1
 }}break;
 case 2:case 3:case 5:case 12:{
 if(state==5){s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;}
-fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(fn_801F856C());
+fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
 switch(*(s32*)(self+0x230)){
 case 3:case 5:fn_801F0D20(self,0x3a);fn_80458FF0(lbl_8053AF80,0x1000007,1,0);fn_8022ADE4();*(s32*)(self+0x230)=6;break;
 case 2:switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x423;break;case 1:*(s32*)(self+0x2c0)=0x427;break;}*(s32*)(self+0x230)=0;break;
-case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(fn_801F856C());*(s32*)(self+0x230)=11;}break;
+case 12:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;}break;
 }break;}
 case 4:{
-if(fn_801F68E0(fn_801F856C())!=1)break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);
+if(fn_801F68E0(GetActorPool())!=1)break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);
 *(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));if(*(s32*)(self+0x240)<0)break;fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c));
 s32 roomHandle=*(s32*)(self+0x198);s32 room=*(s32*)(self+0x4); if(fn_8038AD24(*(s32*)(self+0x240),0x42f,roomHandle,room,(msg4=*(JGeometry::TVec3f*)(self+0xc),msg4),0x112))*(s32*)(self+0x230)=5;break;}
 case 6:
 if(count>=*(s32*)(self+0x24c)){
 fn_801F0D20(self,0x3b);fn_80458508(lbl_8053AF80,0);fn_80138B7C(lbl_8053AAF8);nwokTally(self,tallyTmp,tallyBox);
 for(s32 i=0;i<4;i++)fn_802D7844(fn_802D6A9C(),self[0x284+i],i);
-*(s32*)(self+0x254)=nwokWinner(self,choices);fn_8022ADCC();*(bool*)(self+0x28f)=fn_801F68E0(fn_801F856C())!=0;*(s32*)(self+0x230)=9;
+*(s32*)(self+0x254)=nwokWinner(self,choices);fn_8022ADCC();*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;*(s32*)(self+0x230)=9;
 }else{
 *(s32*)(self+0x270)=count;*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);*(s32*)(self+0x240)=fn_8022FD8C(*(s32*)(self+0x198));
 if(*(s32*)(self+0x240)>=0&&fn_802300EC(*(s32*)(self+0x240))){
@@ -363,10 +363,10 @@ case 7:case 8:
 if(count<*(s32*)(self+0x24c))*(s32*)(self+0x248)+=1;fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),1,0);if(fn_803865B8(*(s32*)(self+0x240))){
 switch(*(s32*)(self+0x230)){
 case 7:fn_8038938C(*(s32*)(self+0x240),*(s32*)(self+0x24c)-*(s32*)(self+0x270));switch(*(s32*)(self+0x244)){case 0:*(s32*)(self+0x2c0)=0x42e;break;case 1:*(s32*)(self+0x2c0)=0x42d;break;}if(fn_8038470C(*(s32*)(self+0x240),*(s32*)(self+0x2c0)))*(s32*)(self+0x230)=8;break;
-case 8:if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(fn_801F856C());*(s32*)(self+0x230)=6;}break;
+case 8:if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=6;}break;
 }}break;
 case 9:{
-if(self[0x28f]==0)*(bool*)(self+0x28f)=fn_801F68E0(fn_801F856C())!=0;
+if(self[0x28f]==0)*(bool*)(self+0x28f)=fn_801F68E0(GetActorPool())!=0;
 if(*(s32*)(self+0x250)>0){*(s32*)(self+0x250)-=1;break;}
 if(!self[0x28f])break;s32 boxRoom=*(s32*)(self+0x4);u8* manager=(u8*)fn_802D6A9C();JGeometry::TBox2f* bounds;if(boxRoom<8)bounds=(JGeometry::TBox2f*)(manager+0xcc);else bounds=(JGeometry::TBox2f*)(manager+0xdc);box=*bounds;
 switch(*(s32*)(self+0x244)){case 0:fn_8022FEB8(&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;case 1:fn_8022FF8C(*(s32*)(self+0x254),&box,*(s32*)(self+0x4),*(s32*)(self+0x198),0,0);break;}
@@ -389,17 +389,17 @@ if(fn_8038470C(*(s32*)(self+0x240),0x427)==1){fn_8043D874(lbl_8053AED0,*(s32*)(s
 }else{if(fn_8038470C(*(s32*)(self+0x240),0x428)==1)*(s32*)(self+0x258)+=1;}
 }else if(*(s32*)(self+0x258)==fn_80138A30(lbl_8053AAF8)){
 if(fn_8038470C(*(s32*)(self+0x240),0x429)==1)*(s32*)(self+0x258)+=1;
-}else if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(fn_801F856C());*(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);}
+}else if(fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198))){fn_801F6884(GetActorPool());*(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);}
 break;
 case 1:
-if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(fn_801F856C());
+if(!fn_80388CAC(*(s32*)(self+0x240),*(s32*)(self+0x198)))break;fn_801F6884(GetActorPool());
 if(fn_802308E0(*(s32*)(self+0x254))!=1)break;
 s32 winner;void* position;s32 i;u32 shift=0;
 for(i=0;i<4;i++,shift+=0x1000000){
 winner=*(s32*)(self+0x254);
-if(winner==i){position=fn_8023E724(winner);Actor_CreateByID(fn_801F856C(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
+if(winner==i){position=fn_8023E724(winner);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
 else if(!fn_80236B50(i)&&fn_8022F514(i)==1&&*(s32*)(self+0x254)==fn_8022F3DC(i)){
-winner=*(s32*)(self+0x254);position=fn_8023E724(i);Actor_CreateByID(fn_801F856C(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
+winner=*(s32*)(self+0x254);position=fn_8023E724(i);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
 }
 *(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);break;
 }break;}
@@ -421,7 +421,7 @@ if(*(s32*)(self+0x230)>=6&&*(s32*)(self+0x230)<=10){
 f32 x;f32 y;y=*(f32*)(self+0x10);y-=*(f32*)(self+0x14);x=*(f32*)(self+0xc);camera.set(x,y,lbl_8054254C);fn_8030C210(((void**)lbl_8053AB10)[9],&camera);}
 }
 #pragma opt_propagation reset
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 code, s32 idx);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" u8* lbl_8053AAF8;
@@ -430,7 +430,7 @@ extern "C" void fn_8034C358(void) {
     s32 idx = -1;
     s32 count = 0;
     while (1) {
-        s32 v = fn_801F78F4(fn_801F856C(), 0x4e495741, idx);
+        s32 v = fn_801F78F4(GetActorPool(), 0x4e495741, idx);
         idx = v;
         if (v < 0) break;
         if (count < 30) {
@@ -441,7 +441,7 @@ extern "C" void fn_8034C358(void) {
     u8* g = lbl_8053AAF8;
     *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
     u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    void* mgr = fn_801F856C();
+    void* mgr = GetActorPool();
     f32 r = *(f32*)&bits;
     s32 n = (s32)((f32)count * (r - lbl_80542518));
     u8* p = (u8*)ActorPool_GetByHandle(mgr, list[n]);

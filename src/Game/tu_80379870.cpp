@@ -6,7 +6,7 @@
 
 
 extern void* lbl_804AE948[];
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 extern "C" void* fn_80379870(void* this_, s16 freeFlag) {
@@ -61,7 +61,7 @@ extern "C" u8 fn_803798D0(void* this_) {
     y0 += py;
     x1 += px;
     y1 += py;
-    long count = *(s32*)((u8*)fn_801F856C() + 0x1008);
+    long count = *(s32*)((u8*)GetActorPool() + 0x1008);
     unsigned off;
     s32 i;
     i = 0;
@@ -70,7 +70,7 @@ extern "C" u8 fn_803798D0(void* this_) {
         if (i == *(s32*)(self + 0x198)) {
             continue;
         }
-        u8* other = *(u8**)((u8*)fn_801F856C() + off + 8);
+        u8* other = *(u8**)((u8*)GetActorPool() + off + 8);
         bool ok;
         if (other == NULL) {
             ok = false;
@@ -126,7 +126,9 @@ extern "C" void fn_80379A90(Actor* this_) {
         {
             u8 idx = (this_->field_90 & 3) + *(s32*)((u8*)this_ + 0x230) * 4;
             const JGeometry::TBox2<f32>* table = (const JGeometry::TBox2<f32>*)lbl_80475340;
-            rect.set(table[idx]);
+            rect.i.set(table[idx].i);
+            rect.f.y = table[idx].f.y;
+            rect.f.x = table[idx].f.x;
             rect.i.x += this_->field_0C.x;
             f32 y = this_->field_0C.y;
             rect.f.x += this_->field_0C.x;

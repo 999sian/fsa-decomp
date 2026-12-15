@@ -118,7 +118,7 @@ static inline void drawSobCF(Actor* actor, const JGeometry::TVec3f& pos, s32 spr
                     lbl_8053AAF8->mResMgr->getResource(FOURCC_SOB, lbl_8046E040), spriteId, 1.0f, 1.0f, &drawParams);
     }
 }
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7A08(void* a, u32 b);
 extern "C" void fn_801F35AC(Actor* a);
@@ -210,7 +210,7 @@ extern "C" void fn_802D010C(Actor* p) {
                     s32 type = self->field_234[self->field_254];
                     switch (type) {
                     case 0:
-                        self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'HINO', self->field_04, &self->field_258.x, 0, -1, -1);
+                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'HINO', self->field_04, &self->field_258.x, 0, -1, -1);
                         break;
                     case 1:
                     case 2:
@@ -223,28 +223,28 @@ extern "C" void fn_802D010C(Actor* p) {
                     case 14:
                     case 18:
                         param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'SLR1', self->field_04, &self->field_258.x, param, -1, -1);
+                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'SLR1', self->field_04, &self->field_258.x, param, -1, -1);
                         break;
                     case 6:
                     case 7:
                     case 8:
                     case 9:
                         param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'RUPY', self->field_04, &self->field_258.x, param, -1, -1);
+                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'RUPY', self->field_04, &self->field_258.x, param, -1, -1);
                         break;
                     case 12:
                     case 15:
                     case 17:
                         param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'BMTY', self->field_04, &self->field_258.x, param, -1, -1);
+                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', self->field_04, &self->field_258.x, param, -1, -1);
                         break;
                     case 19:
                         param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'HNRY', self->field_04, &self->field_258.x, param, -1, -1);
+                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'HNRY', self->field_04, &self->field_258.x, param, -1, -1);
                         break;
                     case 16:
-                        if (fn_801F7A08(fn_801F856C(), 'BMTY') < 0) {
-                            self->field_274[self->field_240] = Actor_CreateByID(fn_801F856C(), 'BMTY', self->field_04, &self->field_258.x, 0x14, -1, -1);
+                        if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
+                            self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', self->field_04, &self->field_258.x, 0x14, -1, -1);
                         }
                         break;
                     }
@@ -266,7 +266,7 @@ extern "C" void fn_802D010C(Actor* p) {
                     self->field_254 = 0;
                 }
                 if (self->field_234[self->field_254] == 16) {
-                    if (fn_801F7A08(fn_801F856C(), 'BMTY') < 0) {
+                    if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
                         bomb = 1;
                     }
                 }
@@ -296,7 +296,7 @@ extern "C" void fn_802D010C(Actor* p) {
         for (i = 0; i < self->field_244 + 1; i++) {
             handle = self->field_274[i];
             if (handle >= 0) {
-                if (ActorPool_GetByHandle(fn_801F856C(), handle) == 0) {
+                if (ActorPool_GetByHandle(GetActorPool(), handle) == 0) {
                     self->field_274[i] = -1;
                     self->field_674++;
                 }

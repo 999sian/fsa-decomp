@@ -11,7 +11,7 @@ extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 limit);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 f, s32 flag);
 extern "C" f32* fn_8023E724(s32 i);
 extern "C" void fn_8023C830(s32 i);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 
 
@@ -131,7 +131,7 @@ extern "C" void fn_80326C5C(char* thisPtr) {
 		*(s32*)(p + 0x244) = hit;
 		room = *(s32*)(p + 4);
 		if (room >= 8) {
-			Actor_CreateByID(fn_801F856C(), 'PEFF', room, (f32*)(p + 0xc), (hit & 3) | 4, -1, -1);
+			Actor_CreateByID(GetActorPool(), 'PEFF', room, (f32*)(p + 0xc), (hit & 3) | 4, -1, -1);
 		}
 		*(s32*)(p + 0x23c) = 0;
 			*(s16*)(p + 0x254) = 0;

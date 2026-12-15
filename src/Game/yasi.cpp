@@ -76,7 +76,7 @@ extern "C" s32 Yasi_CanBeActiveHere(YasiActor* this_, u32 param2, u32 param3) {
 extern const f32 lbl_80541168;
 extern const f32 lbl_8054116C;
 extern const f32 lbl_80541170;
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" u16 fn_8022461C(YasiVec* pos, u32 room);
 extern "C" void fn_8013CC50(u32 room, YasiVec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -89,7 +89,7 @@ extern "C" void fn_802DF508(YasiActor* p) {
     if (p->mRoomId >= 8) {
         YasiVec pos(p->mPos);
         pos.z = lbl_80541168;
-        Actor_CreateByID(fn_801F856C(), 'KMRI', p->mRoomId, &pos, 0, -1, -1);
+        Actor_CreateByID(GetActorPool(), 'KMRI', p->mRoomId, &pos, 0, -1, -1);
     }
     if (fn_8022461C(&p->mPos, p->mRoomId) == 0xd || fn_8022461C(&p->mPos, p->mRoomId) == 0x39) {
         fn_8013CC50(p->mRoomId, &p->mPos, lbl_8054116C, 0x3d0, 0, 1, 0, 0, 1);

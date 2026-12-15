@@ -60,14 +60,14 @@ extern "C" s32 fn_802D7948(void*);
 extern "C" u8 lbl_8047182C[];
 extern "C" void fn_801F06F0(void*, void*, s32, void*, s32, f32, f32);
 extern "C" void fn_803075AC(s32, s32, void*, s32, s32, s32, s32, s32, s32, s32);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" const f32 lbl_80541AF0;
 extern "C" const f32 lbl_80541AF4;
 extern "C" const f32 lbl_80541AF8;
 static inline u8 dropRoomFlag320374(s32 room) { return ((u8*)fn_802D6A9C())[room+0x131df]; }
-static inline char* droppedActor320374(s32 id) { return (char*)ActorPool_GetByHandle(fn_801F856C(),id); }
+static inline char* droppedActor320374(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(),id); }
 static inline void dropDiagonal320374(JGeometry::TVec3f& velocity, const f32 y, const f32 z) {
     const f32 factor = lbl_80541AF8;
     velocity.set(factor * -y, factor * y, z);
@@ -143,7 +143,7 @@ extern "C" void fn_80320374(char* p) {
     if (*(s32*)(p + 4) >= 8) {
         smoke=V6(p,0xc);
         smoke.z=lbl_80541AE0;
-        Actor_CreateByID(fn_801F856C(), 'KMRI', *(s32*)(p+4), &smoke.x, 0, -1, -1);
+        Actor_CreateByID(GetActorPool(), 'KMRI', *(s32*)(p+4), &smoke.x, 0, -1, -1);
     } else {
         fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_80541AE8, 0x564, 2, 0, 0, 0, 1);
         fn_8013CC50(*(u32*)(p + 4), p + 0xc, lbl_80541AEC, 0x503, 1, 0, 0, 0, 1);
@@ -180,9 +180,9 @@ extern "C" void fn_80320374(char* p) {
     default:
         break;
     case 2:
-        id=Actor_CreateByID(fn_801F856C(),'NNJN',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
+        id=Actor_CreateByID(GetActorPool(),'NNJN',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         if (id>=0) {
-            item=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+            item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if (item!=0) {
                 seedVelocity.set(lbl_80541AE0,lbl_80541AE0,lbl_80541AE4*deathRandom320374());
                 V6(item,0x3c)=seedVelocity;
@@ -192,18 +192,18 @@ extern "C" void fn_80320374(char* p) {
     case 4: {
         id=((I6(p,0x23c)&3)<<8)+3;
         chickenPos.set(F6(p,0xc),F6(p,0x10)-F6(p,0x14),lbl_80541AE0);
-        Actor_CreateByID(fn_801F856C(),'NIWA',*(s32*)(p+4),&chickenPos.x,id,-1,-1);
+        Actor_CreateByID(GetActorPool(),'NIWA',*(s32*)(p+4),&chickenPos.x,id,-1,-1);
         break;
     }
     case 6:
-        Actor_CreateByID(fn_801F856C(),'RUPY',*(s32*)(p+4),(f32*)(p+0xc),0x260002,-1,-1);
+        Actor_CreateByID(GetActorPool(),'RUPY',*(s32*)(p+4),(f32*)(p+0xc),0x260002,-1,-1);
         break;
     case 5:
-        id=Actor_CreateByID(fn_801F856C(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
+        id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         kind=*(s32*)(p+4);
         if (*((u8*)fn_802D6A9C()+kind+0x131df)) {
             if (id>=0) {
-                item=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
                     if (lbl_80541AE0 == F6(p,0x3c)) {
                         if (deathRandom320374()>lbl_80541AE8) {
@@ -218,41 +218,41 @@ extern "C" void fn_80320374(char* p) {
             }
         } else {
             if (id>=0) {
-                item=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) V6(item,0x3c)=V6(p,0x3c);
             }
             if (lbl_80541AE0 == F6(p,0x3c)) {
                 bombPos.set(F6(p,0xc),F6(p,0x10),lbl_80541AE0);
-                kind=Actor_CreateByID(fn_801F856C(),'BMTY',*(s32*)(p+4),&bombPos.x,2,-1,-1);
+                kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),&bombPos.x,2,-1,-1);
                 if (kind>=0) {
-                    item=(char*)ActorPool_GetByHandle(fn_801F856C(),kind);
+                    item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
                         f32 x=lbl_80541AF8*F6(p,0x40);
                         bombVel1.set(x,x,F6(p,0x44));
                         V6(item,0x3c)=bombVel1;
                     }
                 }
-                kind=Actor_CreateByID(fn_801F856C(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
+                kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
                 if (kind>=0) {
-                    item=(char*)ActorPool_GetByHandle(fn_801F856C(),kind);
+                    item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
                         bombVel2.set(lbl_80541AF8*-F6(p,0x40),lbl_80541AF8*F6(p,0x40),F6(p,0x44));
                         V6(item,0x3c)=bombVel2;
                     }
                 }
             } else if (lbl_80541AE0 == F6(p,0x40)) {
-                kind=Actor_CreateByID(fn_801F856C(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
+                kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
                 if (kind>=0) {
-                    item=(char*)ActorPool_GetByHandle(fn_801F856C(),kind);
+                    item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
                         f32 x=lbl_80541AF8*F6(p,0x3c);
                         bombVel3.set(x,x,F6(p,0x44));
                         V6(item,0x3c)=bombVel3;
                     }
                 }
-                kind=Actor_CreateByID(fn_801F856C(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
+                kind=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),2,-1,-1);
                 if (kind>=0) {
-                    item=(char*)ActorPool_GetByHandle(fn_801F856C(),kind);
+                    item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
                         bombVel4.set(lbl_80541AF8*F6(p,0x3c),lbl_80541AF8*-F6(p,0x3c),F6(p,0x44));
                         V6(item,0x3c)=bombVel4;
@@ -262,16 +262,16 @@ extern "C" void fn_80320374(char* p) {
         }
         break;
     case 7:
-        Actor_CreateByID(fn_801F856C(),'BHRT',*(s32*)(p+4),(f32*)(p+0xc),0,-1,-1);
+        Actor_CreateByID(GetActorPool(),'BHRT',*(s32*)(p+4),(f32*)(p+0xc),0,-1,-1);
         break;
     case 3:
     case 8:
         if (kind==3) kind=((I6(p,0x23c)&3)<<8)+0x32;
         else kind=((I6(p,0x23c)&3)<<8)+0x38;
         specialPos.set(F6(p,0xc),F6(p,0x10)-F6(p,0x14),lbl_80541AE0);
-        kind=Actor_CreateByID(fn_801F856C(),'NIWA',*(s32*)(p+4),&specialPos.x,kind,-1,-1);
+        kind=Actor_CreateByID(GetActorPool(),'NIWA',*(s32*)(p+4),&specialPos.x,kind,-1,-1);
         if (kind>=0) {
-            item=(char*)ActorPool_GetByHandle(fn_801F856C(),kind);
+            item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
             if (item!=0) {
                 savedVelocity=V6(p,0x3c);
                 F6(p,0x44)=lbl_80541AE0;
@@ -283,7 +283,7 @@ extern "C" void fn_80320374(char* p) {
     break;
     case 2:
         F6(p,0x14)=lbl_80541AE0;
-        Actor_CreateByID(fn_801F856C(),'LSTI',*(s32*)(p+4),(f32*)(p+0xc),I6(p,0x294)|0x180|((I6(p,0x298)&3)<<22),-1,-1);
+        Actor_CreateByID(GetActorPool(),'LSTI',*(s32*)(p+4),(f32*)(p+0xc),I6(p,0x294)|0x180|((I6(p,0x298)&3)<<22),-1,-1);
         break;
     default:
         break;
@@ -637,7 +637,7 @@ extern "C" void fn_80321200(char* p) {
         if(fn_80388EEC(I6(p,0x29c))) {
             s32 id=I6(p,0x2a0);
             if(id>=0) {
-                char* obj=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* obj=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(obj) B6(obj,0x11c)=0;
                 I6(p,0x2a0)=-1;
             }
@@ -652,7 +652,7 @@ extern "C" void fn_80321200(char* p) {
                 else if(H6(p,0x94)==2) fn_80322BC4(p);
             }
         } else if(I6(p,0x2a0)<0) {
-            I6(p,0x2a0)=Actor_CreateByID(fn_801F856C(),0x50454646,I6(p,4),(f32*)(p+0xc),(I6(p,0x29c)&3)|0x24,-1,-1);
+            I6(p,0x2a0)=Actor_CreateByID(GetActorPool(),0x50454646,I6(p,4),(f32*)(p+0xc),(I6(p,0x29c)&3)|0x24,-1,-1);
         }
         break;
     }

@@ -103,7 +103,7 @@ extern "C" void fn_801E6F80(void* this_) {
 
 extern "C" void fn_801E9C00(s32 a, f32* out);
 extern "C" s32 fn_801E9B58(void* this_);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void* mgr, void* actor, u8 a, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_802BA9F8(char* actor, u32 id);
@@ -142,9 +142,9 @@ extern "C" s32 fn_801E6FAC(char* p) {
         *(f32*)(p + 0x6c) = y1;
     }
     if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > 0.0f && *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > 0.0f) {
-        id = fn_801F82CC(fn_801F856C(), p, *(u8*)(p + 0x195), 32.0f);
+        id = fn_801F82CC(GetActorPool(), p, *(u8*)(p + 0x195), 32.0f);
         if (id >= 0 && id != *(s32*)(p + 0x198) && id != hit) {
-            char* other = ActorPool_GetByHandle(fn_801F856C(), id);
+            char* other = ActorPool_GetByHandle(GetActorPool(), id);
             if (other != 0) {
                 if (*(u32*)(other + 0x1a0) == 'FIRE' && fn_802BA9F8(other, *(u32*)(other + 0x1a0)) == 1) {
                     if (*(s32*)(p + 0x248) == 0) {
@@ -200,7 +200,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
     switch (type) {
     case 1:
         if ((*(u32*)(p + 0x230) & 0x4000) && !(*(u32*)(p + 0x230) & 0x10000)) {
-            Actor_CreateByID(fn_801F856C(), 'IBBM', *(s32*)(p + 0x4), p + 0xc, *(u32*)(p + 0x90),
+            Actor_CreateByID(GetActorPool(), 'IBBM', *(s32*)(p + 0x4), p + 0xc, *(u32*)(p + 0x90),
                              *(s32*)(p + 0x16c), -1);
             p[0x11c] = 0;
             break;
@@ -228,7 +228,7 @@ extern "C" void fn_801E728C(char* p, s32 type) {
                         spawn.x = pos.x;
                         spawn.y = pos.y;
                         spawn.z = 0.0f;
-                        Actor_CreateByID(fn_801F856C(), 'BLZE', *(s32*)(p + 0x4), &spawn, 0xf, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 0x4), &spawn, 0xf, -1, -1);
                     }
                     pos.x += 16.0f;
                 }
@@ -254,9 +254,9 @@ extern "C" void fn_801E728C(char* p, s32 type) {
             for (i = 0; i < 4; i++) {
                 n = drop->count;
                 for (j = 0; j < n; j++) {
-                    s32 idx = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
+                    s32 idx = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(p + 0x4), p + 0xc, drop->param);
                     if (idx >= 0) {
-                        char* rupy = ActorPool_GetByHandle(fn_801F856C(), idx);
+                        char* rupy = ActorPool_GetByHandle(GetActorPool(), idx);
                         if (rupy != 0) {
                             f32 z;
                             f32 random;

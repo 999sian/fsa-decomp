@@ -40,7 +40,7 @@ void fn_802C59D4(void)
 
 void* Actor_SetVec3_0x0(void* thisObj, f32 x, f32 y, f32 z);
 void fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-void* fn_801F856C(void);
+void* GetActorPool(void);
 char* ActorPool_GetByHandle(void* mgr, s32 handle);
 void Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 param, s32 a, s32 b);
 void fn_801F0E34(char* p, u32 id, s32 a);
@@ -314,13 +314,13 @@ extern "C" void fn_802C59D8(char* p) {
                     JGeometry::TVec3<f32> from = d->base;
                     const DoorPos& at = DoorPos();
                     Actor_SetVec3_0x0((void*)&at, lbl_80540D14 + from.x, lbl_80540D18 + from.y, lbl_80540D04);
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, (void*)&at, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'KMRI', d->room, (void*)&at, 0, -1, -1);
                 }
             } else if (d->type == 8) {
                 fn_801F0D20(p, 3);
             }
             if (d->state == 3 && d->type == 0 && d->locked == 0) {
-                Actor_CreateByID(fn_801F856C(), 'SEN2', d->room, &d->pos, 0x2800, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'SEN2', d->room, &d->pos, 0x2800, -1, -1);
             }
             if (d->state == 0) {
                 d->state = 1;
@@ -340,7 +340,7 @@ extern "C" void fn_802C59D8(char* p) {
                 if (d->room >= 8) {
                     JGeometry::TVec3<f32> at = d->base;
                     at.z = lbl_80540D04;
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, &at, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'KMRI', d->room, &at, 0, -1, -1);
                 } else {
                     fn_8013CC50(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
                     fn_8013CC50(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
@@ -352,7 +352,7 @@ extern "C" void fn_802C59D8(char* p) {
                 if (d->room >= 8) {
                     JGeometry::TVec3<f32> at = d->base;
                     at.z = lbl_80540D04;
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', d->room, &at, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'KMRI', d->room, &at, 0, -1, -1);
                 } else {
                     fn_8013CC50(d->room, &d->base, 0x564, 0, 0, 0, 0, 1, lbl_80540D1C);
                     fn_8013CC50(d->room, &d->base, 0x503, 1, 0, 0, 0, 1, lbl_80540D08);
@@ -389,7 +389,7 @@ extern "C" void fn_802C59D8(char* p) {
                 if (fn_8022CAF8(d->player) == 4) {
                     if (!fn_8022F478(d->player) && fn_8023EEB4(d->player) == 'KEY0') {
                         s32 handle = fn_8023EF50(d->player);
-                        char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
+                        char* key = ActorPool_GetByHandle(GetActorPool(), handle);
                         if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
                             fn_8023EE28(d->player);
                             fn_802C1D90(key);
@@ -401,7 +401,7 @@ extern "C" void fn_802C59D8(char* p) {
                         if (i == d->player || (fn_8022F514(i) == 1 && d->player == fn_8022F3DC(i))) {
                             if (fn_8023EEB4(i) == 'KEY0') {
                                 s32 handle = fn_8023EF50(i);
-                                char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
+                                char* key = ActorPool_GetByHandle(GetActorPool(), handle);
                                 if (key != 0 && (*(u32*)(key + 0x90) & 0x1f) == 0) {
                                     fn_8023EE28(i);
                                     fn_802C1D90(key);
@@ -419,10 +419,10 @@ extern "C" void fn_802C59D8(char* p) {
             if (d->locked == 0) {
                 s32 handle = fn_801F2718(p, 'HBMB');
                 if (handle >= 0) {
-                    char* bomb = ActorPool_GetByHandle(fn_801F856C(), handle);
+                    char* bomb = ActorPool_GetByHandle(GetActorPool(), handle);
                     if (*(u16*)(bomb + 0x94) != 0) {
                         d->state = 3;
-                        Actor_CreateByID(fn_801F856C(), 'SEN2', d->room, &d->pos, 0x3c00, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'SEN2', d->room, &d->pos, 0x3c00, -1, -1);
                         if (d->dir == 0) {
                             DOOR_EFFECT(0x5d, lbl_80540D00 + d->base.x, d->base.y, 0);
                         } else if (d->dir == 1) {
@@ -442,7 +442,7 @@ extern "C" void fn_802C59D8(char* p) {
                         if (*(u32*)(bomb + 0x90) != 0xc) {
                             s32 warpHandle = fn_801F2718(p, 'WARP');
                             if (warpHandle >= 0) {
-                                char* warp = ActorPool_GetByHandle(fn_801F856C(), warpHandle);
+                                char* warp = ActorPool_GetByHandle(GetActorPool(), warpHandle);
                                 if (warp != 0) {
                                     s32 n = (*(u32*)(warp + 0x90) >> 24) & 7;
                                     char* warpPos = warp + 0x238;
@@ -450,7 +450,7 @@ extern "C" void fn_802C59D8(char* p) {
                                     if (n == 0) {
                                         room = n;
                                     }
-                                    Actor_CreateByID(fn_801F856C(), 'HBMB', room, warpPos, 0xc, -1, -1);
+                                    Actor_CreateByID(GetActorPool(), 'HBMB', room, warpPos, 0xc, -1, -1);
                                 }
                             }
                         }
@@ -464,7 +464,7 @@ extern "C" void fn_802C59D8(char* p) {
             d->player = fn_8023AF14(&d->box, d->room, 0, lbl_80540D04);
             if (d->player >= 0 && fn_8023EEB4(d->player) == 'KEY0') {
                 s32 handle = fn_8023EF50(d->player);
-                char* key = ActorPool_GetByHandle(fn_801F856C(), handle);
+                char* key = ActorPool_GetByHandle(GetActorPool(), handle);
                 if (key != 0 && (*(u32*)(key + 0x90) & 0xf) == 1) {
                     u8 done;
                     fn_8023EE28(d->player);
@@ -580,12 +580,12 @@ extern "C" void fn_802C59D8(char* p) {
                     if (fn_8022F514(i) == 1 && owner == fn_8022F3DC(i)) {
                         s32 player = d->player;
                         if (i == player) {
-                            Actor_CreateByID(fn_801F856C(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
                         }
                     } else if (i == owner) {
                         s32 player = d->player;
                         if (i == player) {
-                            Actor_CreateByID(fn_801F856C(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', d->room, &at, 0x800004 + (i << 24) + (player << 26), -1, -1);
                         }
                     }
                 }
@@ -711,7 +711,7 @@ extern "C" void fn_802C59D8(char* p) {
                 done = 1;
             }
             if (done == 1) {
-                Actor_CreateByID(fn_801F856C(), 'TKRA', d->room, &d->pos, (d->player << 12) + 0x208, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'TKRA', d->room, &d->pos, (d->player << 12) + 0x208, -1, -1);
                 d->state = 5;
             }
         } else {

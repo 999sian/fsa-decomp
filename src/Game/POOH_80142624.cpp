@@ -127,7 +127,7 @@ extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" u8 fn_801F37AC(Actor*,s32,void*,s32,s32,s32);
 extern "C" s32 fn_801F3D94(Actor*,s32);
 extern "C" void fn_8013CC50(s32,void*,s32,s32,s32,s32,s32,s32,f32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* Actor_CreateByID(void*,u32,u32,void*,s32,s32,s32);
 extern "C" u8 fn_801F305C(Actor*);
 extern "C" s32 fn_801F2718(Actor*,u32);
@@ -178,8 +178,8 @@ extern "C" void fn_8014292C(Actor* p) {
         if((s32)p->field_E0==0x1d) {
             fn_8013CC50(p->field_04,&p->field_0C,0x1ff,1,1,0,0,1,lbl_8053CF30);
             if(p->field_94==9) {
-                if(poohRand01()<lbl_8053CF3C) Actor_CreateByID(fn_801F856C(),0x4d54424f,p->field_04,&p->field_0C,1,-1,-1);
-                else Actor_CreateByID(fn_801F856C(),0x48415254,p->field_04,&p->field_0C,0,-1,-1);
+                if(poohRand01()<lbl_8053CF3C) Actor_CreateByID(GetActorPool(),0x4d54424f,p->field_04,&p->field_0C,1,-1,-1);
+                else Actor_CreateByID(GetActorPool(),0x48415254,p->field_04,&p->field_0C,0,-1,-1);
             }
         }
         return;
@@ -298,7 +298,6 @@ extern "C" void fn_8014292C(Actor* p) {
 #pragma opt_lifetimes off
 extern "C" void fn_80143330(Actor* this_) {
     u8* p = (u8*)this_;
-    s32 n;
 
     *(f32*)(p + 0x60) = lbl_8053CF38;
     *(f32*)(p + 0x64) = lbl_8053CF38;
@@ -348,8 +347,7 @@ extern "C" void fn_80143330(Actor* this_) {
         *(u32*)(g + 0xb4) = seed;
         u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
         f32 random = *(f32*)&bits - lbl_8053CF30;
-        n = (s32)(lbl_8053CF58 * random);
-        *(s32*)(p + 0x238) = n + 150;
+        *(s32*)(p + 0x238) = (s32)(lbl_8053CF58 * random) + 150;
     }
         if (*(u16*)(p + 0x94) == 2) {
             *(s32*)(p + 0xb0) = 0x201;
@@ -395,11 +393,11 @@ extern "C" void fn_80143330(Actor* this_) {
         break;
     }
 
-    n = 0;
+    s32 idx = 0;
     if (*(f32*)(p + 0x3c) < lbl_8053CF34) {
-        n = 1;
+        idx = 1;
     }
-    *(s32*)(p + 0x25c) = lbl_8049F2B8[n * 8 + *(s32*)(p + 0x258)];
+    *(s32*)(p + 0x25c) = lbl_8049F2B8[idx * 8 + *(s32*)(p + 0x258)];
 }
 #pragma opt_lifetimes on
 void __sinit_POOH_80142624_cpp(void) {}

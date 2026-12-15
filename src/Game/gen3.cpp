@@ -50,7 +50,7 @@ extern const u32 lbl_8046F450[];
 extern const f32 lbl_805413F0;
 extern char* lbl_8053AF80;
 extern char* lbl_8053AAF8;
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F78F4(void* reg, u32 fourCC, s32 prev);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_8013CC50(f32 scale, u32 owner, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -75,7 +75,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
             if (p->mRepeatMode == 1) {
                 id = -1;
                 for (; i < 30; i++) {
-                    s32 r = fn_801F78F4(fn_801F856C(), p->mTargetFourCC, id);
+                    s32 r = fn_801F78F4(GetActorPool(), p->mTargetFourCC, id);
                     id = r;
                     if (r < 0) {
                         goto spawn;
@@ -88,7 +88,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
         spawn:
             i = p->mRoomId;
             if (i >= 8) {
-                Actor_CreateByID(fn_801F856C(), 'KMRI', i, p->mPos, 3, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'KMRI', i, p->mPos, 3, -1, -1);
             } else {
                 fn_8013CC50(lbl_805413F0, i, p->mPos, 0x35c, 1, 1, 0, 0, 1);
             }
@@ -100,7 +100,7 @@ extern "C" void fn_802EC238(Gen3Actor* p) {
         p->mTimer = p->mTimer - 1;
         if (p->mTimer == 0) {
             i = lbl_8046F450[p->mTypeIndex];
-            Actor_CreateByID(fn_801F856C(), p->mTargetFourCC, p->mRoomId, p->mPos, i, -1, -1);
+            Actor_CreateByID(GetActorPool(), p->mTargetFourCC, p->mRoomId, p->mPos, i, -1, -1);
             if (*(u32*)(lbl_8053AF80 + 0x58) != 0x1000021 && *(u8*)(lbl_8053AAF8 + 0x7f) == 1 &&
                 p->mSuppressBgm == 0) {
                 fn_80458FF0(lbl_8053AF80, 0x1000021, 1, 0);

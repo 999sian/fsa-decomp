@@ -9,14 +9,14 @@ static inline JGeometry::TVec3<f32> SHBL_neg(const JGeometry::TVec3<f32>& v) {
     return r;
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 
 static inline void SHBL_spawn(u8* this_, u32 tag, const s32& n) {
-    s32 id = fn_801F8544(fn_801F856C(), tag, *(s32*)(this_ + 4), this_ + 0xc, n);
+    s32 id = fn_801F8544(GetActorPool(), tag, *(s32*)(this_ + 4), this_ + 0xc, n);
     if (id >= 0) {
-        ActorPool_GetByHandle(fn_801F856C(), id);
+        ActorPool_GetByHandle(GetActorPool(), id);
     }
 }
 
@@ -81,7 +81,7 @@ extern "C" void* fn_8013C824();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -188,7 +188,7 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
         switch (*(s32*)(this_ + 0x234)) {
         case 1:
             fn_801F0D20(this_, 3);
-            Actor_CreateByID(fn_801F856C(), 0x4b455930, *(s32*)(this_ + 4), this_ + 0xc, 0x60000000, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4b455930, *(s32*)(this_ + 4), this_ + 0xc, 0x60000000, -1, -1);
             break;
         case 0:
         default: {
@@ -202,9 +202,9 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
                 idx = 1;
             }
             for (s32 i = 0; i < 1; i++) {
-                s32 id = fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, lbl_80464328[idx]);
+                s32 id = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, lbl_80464328[idx]);
                 if (id >= 0) {
-                    ActorPool_GetByHandle(fn_801F856C(), id);
+                    ActorPool_GetByHandle(GetActorPool(), id);
                 }
             }
             break;

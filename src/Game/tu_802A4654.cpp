@@ -211,7 +211,7 @@ struct Goal {
     s32 mFairyTimer;                 // 0x31c
 };
 
-extern "C" u8* fn_801F856C(void);
+extern "C" u8* GetActorPool(void);
 extern "C" JPABaseEmitter* fn_8013CC50(s32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801CD664(s32);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, s32 room, void* pos, s32 param);
@@ -256,7 +256,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
     case 0:
         switch (this_->mMode) {
         case 0:
-            if (fn_801F856C()[0x305c] == 1) {
+            if (GetActorPool()[0x305c] == 1) {
                 pos.z = this_->mPos.z;
                 for (i = 0; i < 4; i++) {
                     setGoalPos(this_, pos, i);
@@ -320,9 +320,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                 }
                 JGeometry::TVec3f dropPos(this_->mPos.x + sGoalDropX[this_->mType],
                                           this_->mPos.y + sGoalDropY[this_->mType], 300.0f + this_->mPos.z);
-                s32 id = fn_801F8544(fn_801F856C(), tag, this_->mRoom, &dropPos, param);
+                s32 id = fn_801F8544(GetActorPool(), tag, this_->mRoom, &dropPos, param);
                 if (tag == 'HBMB') {
-                    u8* bomb = ActorPool_GetByHandle(fn_801F856C(), id);
+                    u8* bomb = ActorPool_GetByHandle(GetActorPool(), id);
                     if (bomb != NULL) {
                         JGeometry::TVec3f vel(0.0f, 0.0f, -0.1f);
                         *(JGeometry::TVec3f*)(bomb + 0x3c) = vel;
@@ -415,9 +415,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                     this_->mRingEmitC[i] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[i]][2], 1, 0, 0, 0, 1);
                     fn_8023EE28(i);
                 }
-                s32 n = ((GoalActorMgr*)fn_801F856C())->getCount();
+                s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
                 for (i = 0; i < n; i++) {
-                    u8* actor = ((GoalActorMgr*)fn_801F856C())->getActor(i);
+                    u8* actor = ((GoalActorMgr*)GetActorPool())->getActor(i);
                     if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                         actor[0x11c] = 0;
                     }
@@ -481,9 +481,9 @@ extern "C" void fn_802A4A4C(Goal* this_) {
                             this_->mRingEmitC[j] = fn_8013CC50(this_->mRoom, &pos, 1.0f, sGoalRingEffects[this_->mPlayer[j]][2], 1, 1, 0, 0, 1);
                             fn_8023EE28(j);
                         }
-                        s32 n = ((GoalActorMgr*)fn_801F856C())->getCount();
+                        s32 n = ((GoalActorMgr*)GetActorPool())->getCount();
                         for (i = 0; i < n; i++) {
-                            u8* actor = ((GoalActorMgr*)fn_801F856C())->getActor(i);
+                            u8* actor = ((GoalActorMgr*)GetActorPool())->getActor(i);
                             if (actor != NULL && (*(u32*)(actor + 0x1a0) == 'BOME' || *(u32*)(actor + 0x1a0) == 'SMRI')) {
                                 actor[0x11c] = 0;
                             }
@@ -623,7 +623,7 @@ extern "C" void fn_802A4A4C(Goal* this_) {
         if (this_->mFairyTimer == 0) {
             JGeometry::TVec3f fairyPos(this_->mPos.x + (f32)sGoalOffsX[this_->mType][this_->mFairySlot],
                                        this_->mPos.y + (f32)sGoalOffsY[this_->mType][this_->mFairySlot], 0.0f);
-            fn_801F8544(fn_801F856C(), 'FARY', this_->mRoom, &fairyPos, 0x30);
+            fn_801F8544(GetActorPool(), 'FARY', this_->mRoom, &fairyPos, 0x30);
             this_->mFairyCount--;
             if (this_->mFairyCount == 0) {
                 fn_8043D67C(lbl_8053AED0, 0x33a, 0, lbl_80529DEC[0x24f]);

@@ -235,7 +235,7 @@ extern "C" u8 fn_80233E40(s32 idx);
 extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 room, void* pos, u32 param, s32 a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 struct RupyVec3 : JGeometry::TVec3f {
     RupyVec3(const f32& x_, const f32& y_, const f32& z_) {
         y = y_;
@@ -366,7 +366,7 @@ extern "C" void fn_8032ABE0(void* this_) {
                         } else {
                             fn_80230498(idx, &v, 0xed, 0xff, -0x80, -0x80, 1);
                         }
-                        Actor_CreateByID(fn_801F856C(), 0x494d5550, *(u32*)(p + 4), &w,
+                        Actor_CreateByID(GetActorPool(), 0x494d5550, *(u32*)(p + 4), &w,
                                          *(s32*)(p + 0x268) + (idx << 24) + (idx << 26) + 0xa00000, -1, -1);
                         detach__5ActorFv(this_);
                     }
@@ -559,7 +559,7 @@ extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" void* fn_8023A478(s32 idx);
 extern "C" u8 fn_8030C2A8(void* a, void* b);
 extern "C" s32 fn_8023A240(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* table, s32 kind, s32 room, void* pos, s32 flags);
 extern "C" void* ActorPool_GetByHandle(void* table, s32 idx);
 extern "C" void detach__5ActorFv(void* this_);
@@ -694,9 +694,9 @@ do {
             else if (subtype >= 4 && subtype <= 7) dir = subtype - 4;
             else dir = subtype - 8;
         }
-        s32 index = fn_801F8544(fn_801F856C(), kind, *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x268));
+        s32 index = fn_801F8544(GetActorPool(), kind, *(s32*)(this_ + 4), this_ + 0xc, *(s32*)(this_ + 0x268));
         if (index >= 0) {
-            char* spawned = (char*)ActorPool_GetByHandle(fn_801F856C(), index);
+            char* spawned = (char*)ActorPool_GetByHandle(GetActorPool(), index);
             switch (dir) {
 case 0: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, lbl_80541DBC); break;
 case 1: *(JGeometry::TVec3f*)(spawned + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, lbl_80541DBC); break;
@@ -1021,7 +1021,7 @@ extern "C" void fn_8032C664(u8* p) {
         } else {
             s32 idx = *(s32*)(p + 0x264);
             if (idx >= 0) {
-                u8* o = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
+                u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
                 if (o != 0) {
                     *(f32*)(p + 0xc) = *(f32*)(o + 0xc);
                     *(f32*)(p + 0x10) = *(f32*)(o + 0x10) - lbl_80541DF8;
@@ -1108,7 +1108,7 @@ extern "C" void fn_8032C664(u8* p) {
             if (*(s32*)(p + 0x268) >= 4) {
                 room = *(s32*)(p + 4);
                 if (room >= 8) {
-                    Actor_CreateByID(fn_801F856C(), 0x52534e50, room, p + 0xc, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 0x52534e50, room, p + 0xc, 0, -1, -1);
                 }
             }
 { RupyRandomBits bits3; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
@@ -1148,7 +1148,7 @@ extern "C" void fn_8032C664(u8* p) {
     case 0xd: {
         s32 idx = *(s32*)(p + 0x26c);
         if (idx >= 0) {
-            u8* o = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
+            u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
             if (o == 0 || o[0x11c] == 0) {
                 *(s32*)(p + 0x26c) = -1;
                 break;
@@ -1158,7 +1158,7 @@ extern "C" void fn_8032C664(u8* p) {
             if (std::sqrtf(dx * dx + dy * dy) < lbl_80541D98) {
                 s32 j = *(s32*)(o + 0x26c);
                 if (j >= 0) {
-                    u8* o2 = (u8*)ActorPool_GetByHandle(fn_801F856C(), j);
+                    u8* o2 = (u8*)ActorPool_GetByHandle(GetActorPool(), j);
                     if (o2 != 0) {
                         (*(s32*)(o2 + 0x2c0))++;
                     }
@@ -1519,7 +1519,7 @@ extern "C" void fn_8032D6C0(void* this_) {
         if (*(s32*)(p + 0x268) >= 4) {
             room = *(s32*)(p + 0x4);
             if (room >= 8) {
-                Actor_CreateByID(fn_801F856C(), 0x52534e50, room, p + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x52534e50, room, p + 0xc, 0, -1, -1);
             }
         }
         break;

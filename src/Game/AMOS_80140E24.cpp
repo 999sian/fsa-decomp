@@ -86,7 +86,7 @@ extern "C" u8* fn_8020D58C();
 extern "C" void fn_8020D7D0(void*, s32);
 extern "C" u8 fn_802265DC(void*, s32, s32);
 extern "C" u16 fn_80226850(void*, s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F7818(void*, u32, s32, void*, s32);
 extern "C" s32 fn_80239558(void*, s32, s32);
 extern "C" s32 fn_80239470(void*, s32, s32);
@@ -291,7 +291,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
                 (*(JGeometry::TVec3f*)(this_+0x3c)).zero();
             } else if ((*(f32*)(this_+0x3c)) != lbl_8053CEA0 || (*(f32*)(this_+0x40)) != lbl_8053CEA0) {
                 u8* actors[1024];
-                s32 count = fn_801F7818(fn_801F856C(), 0x414d4f53, (*(s32*)(this_+0x4)), actors, -1);
+                s32 count = fn_801F7818(GetActorPool(), 0x414d4f53, (*(s32*)(this_+0x4)), actors, -1);
                 for (s32 i=0; i<count; i++) {
                     u8* other=actors[i];
                     if (other && other) {
@@ -378,7 +378,7 @@ b.set(*(JGeometry::TBox2f*)(this_+0x60));
         fn_801F2618(this_,0,0);
         void* obj = fn_801F8108(this_,0x4c4e424d,-1,lbl_8053CEC4);
         if(obj) {
-            obj = ActorPool_GetByHandle(fn_801F856C(),obj);
+            obj = ActorPool_GetByHandle(GetActorPool(),obj);
             if(obj) fn_801BEDBC(obj);
         }
         break;

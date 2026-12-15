@@ -360,7 +360,7 @@ extern "C" u8 fn_800FE2E4(RailRing* ring, const RailVec* pos, s32 id) {
 }
 
 extern "C" u8 fn_801F71E8(void* pool, u8 type, void** out, s32* count, s32 max);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 type, RailVec* pos, s32 id) {
     s32 count;
     void* found[0x31];
@@ -375,7 +375,7 @@ extern "C" BOOL fn_800FE3EC(RailRing* ring, s32 type, RailVec* pos, s32 id) {
         ring->mNodes[j] = NULL;
     }
 
-    u8 ok = fn_801F71E8(fn_801F856C(), ring->m0, found, &count, 0x31);
+    u8 ok = fn_801F71E8(GetActorPool(), ring->m0, found, &count, 0x31);
     ring->mSize = count;
     if (!ok || ring->mSize == 0) {
         return FALSE;

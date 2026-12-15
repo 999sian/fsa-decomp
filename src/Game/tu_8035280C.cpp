@@ -26,7 +26,7 @@ extern "C" void fn_8035286C(void)
 
 extern "C" char* lbl_8053AB10;
 extern "C" char* lbl_8053AAF8;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 #include "JSystem/JMath/JMath.h"
@@ -92,9 +92,9 @@ extern "C" void fn_80352870(Actor* self)
         if(I(p,0x234)<=0) {
             JGeometry::TVec3<f32> pos;
             pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+32.0f,32.0f);
-            id=Actor_CreateByID(fn_801F856C(),0x5455544c,0,(f32*)&pos,0x40,-1,-1);
+            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,0x40,-1,-1);
             if(id>=0) {
-                char* actor=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.0f,0.0f,0.0f);
                     V(actor,0x3c)=velocity;
@@ -118,9 +118,9 @@ extern "C" void fn_80352870(Actor* self)
             param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|1;
             JGeometry::TVec3<f32> pos;
             pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+54.0f,32.0f);
-            id=Actor_CreateByID(fn_801F856C(),0x5455544c,0,(f32*)&pos,param,-1,-1);
+            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
-                char* actor=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.2f,-0.2f,0.0f);
                     V(actor,0x3c)=velocity;
@@ -137,9 +137,9 @@ extern "C" void fn_80352870(Actor* self)
             param=(__cvt_fp2unsigned(8.0f*turtleRand())<<4)|2;
             JGeometry::TVec3<f32> pos;
             pos.set(32.0f+F(p,0x288),(F(p,0x280)+F(p,0x28c))*0.5f+8.0f,32.0f);
-            id=Actor_CreateByID(fn_801F856C(),0x5455544c,0,(f32*)&pos,param,-1,-1);
+            id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param,-1,-1);
             if(id>=0) {
-                char* actor=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(actor) {
                     JGeometry::TVec3<f32> velocity(-2.3f,0.3f,0.0f);
                     V(actor,0x3c)=velocity;
@@ -154,11 +154,11 @@ extern "C" void fn_80352870(Actor* self)
     case 2:
         if(I(p,0x234)<=0) {
             I(p,0x234)=150;I(p,0x230)=5;
-            count=I(fn_801F856C(),0x1008);
+            count=I(GetActorPool(),0x1008);
             i=0;
             offset=i;
             for(;i<count;offset+=4,i++) {
-                Actor* actor=*(Actor**)((char*)fn_801F856C()+offset+8);
+                Actor* actor=*(Actor**)((char*)GetActorPool()+offset+8);
                 if(actor) {
                     u32 kind=actor->field_1A0;
                     if(kind==0x52555059) {
@@ -183,10 +183,10 @@ extern "C" void fn_80352870(Actor* self)
         f32 rnd=turtleRand();
         JGeometry::TVec3<f32> pos;
         pos.set(32.0f+F(p,0x288),64.0f+F(p,0x270)+(s32)((F(p,0x278)-F(p,0x270)-48.0f)*rnd),32.0f);
-        id=Actor_CreateByID(fn_801F856C(),0x5455544c,0,(f32*)&pos,param|0x100,-1,-1);
+        id=Actor_CreateByID(GetActorPool(),0x5455544c,0,(f32*)&pos,param|0x100,-1,-1);
         I(p,0x238)++;
         if(id>=0) {
-            char* actor=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+            char* actor=(char*)ActorPool_GetByHandle(GetActorPool(),id);
             if(actor) {
                 JGeometry::TVec3<f32> velocity;
                 velocity.set(-2.5f-turtleRand(),0.5f*turtleRand()-0.25f,0.0f);
@@ -198,7 +198,7 @@ extern "C" void fn_80352870(Actor* self)
         break;
     }
     case 6:
-        if(fn_801F7A08(fn_801F856C(),0x5455544c)<0) {
+        if(fn_801F7A08(GetActorPool(),0x5455544c)<0) {
             fn_801F0E34(p,0x5001b,0);
             fn_80134FC4(lbl_8053AAF8,0);
             fn_8037AE30(lbl_8053AD70);

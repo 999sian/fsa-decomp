@@ -172,7 +172,7 @@ extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_802A20F0(void* a, void* pos, s32 b, s32 room, s32 c, s32 d);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void fn_8030C210(void* a, void* pos);
@@ -212,7 +212,7 @@ extern "C" void fn_8017A68C(char* this_) {
             if (room < 8) {
                 fn_8013CC50(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
-                Actor_CreateByID(fn_801F856C(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
             }
             *(s32*)(this_ + 0x240) = 0;
             *(s32*)(this_ + 0x244) = 0x24;
@@ -263,7 +263,7 @@ extern "C" void fn_8017A68C(char* this_) {
             if (room < 8) {
                 fn_8013CC50(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
-                Actor_CreateByID(fn_801F856C(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
             }
             *(u8*)(this_ + 0x11c) = 0;
             return;

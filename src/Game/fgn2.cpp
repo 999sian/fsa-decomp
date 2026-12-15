@@ -22,7 +22,7 @@ extern "C" void* fn_8018A6AC(void) {
 // Small (inline-style) accessors.
 extern char* lbl_8053AAF8;
 extern "C" void* fn_8013C824(void* a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6884(void* mgr);
 extern "C" void* fn_801F68E0(void* mgr);
 
@@ -38,8 +38,8 @@ extern "C" void fn_8018A5D0(char* p) { *(u32*)(p + 0xf4) &= ~4; }
 extern "C" void fn_8018A5E0(char* p) { *(u32*)(p + 0xf4) |= 4; }
 extern "C" void* fn_8018A5F0(void* a) { return *(void**)((char*)fn_8013C824(a) + 0xc); }
 extern "C" BOOL fn_8018A614(s32 bit) { return (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << bit)) != 0; }
-extern "C" void* fn_8018A63C(void) { return fn_801F6884(fn_801F856C()); }
-extern "C" void* fn_8018A660(void) { return fn_801F68E0(fn_801F856C()); }
+extern "C" void* fn_8018A63C(void) { return fn_801F6884(GetActorPool()); }
+extern "C" void* fn_8018A660(void) { return fn_801F68E0(GetActorPool()); }
 extern "C" void fn_8018A684(f32* dst, const f32* src) { dst[0] = src[0]; dst[1] = src[1]; dst[2] = src[2]; }
 
 struct ActorVt_fgn2 {
@@ -1215,7 +1215,7 @@ extern "C" void* fn_80189F74(char* this_, s16 freeFlag) {
         if (*(u32*)(this_ + 0x90) == 10) {
             h = *(s32*)(this_ + 0x274);
             if (h >= 0) {
-                char* c = ActorPool_GetByHandle(fn_801F856C(), h);
+                char* c = ActorPool_GetByHandle(GetActorPool(), h);
                 if (c != 0) {
                     *(f32*)(c + 0x28c) = 3.0f;
                     *(s32*)(this_ + 0x274) = -1;

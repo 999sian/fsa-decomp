@@ -112,7 +112,7 @@ void fn_801CB71C(void* a, void* b, int c, int d);
 extern void* lbl_8053AAF8;
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
 void* fn_8013C824();
-void* fn_801F856C();
+void* GetActorPool();
 void fn_801F8448(void* mgr, Actor* a);
 extern "C" void __construct_array(void* node, void (*cb)(), int c, int d, int e);
 void fn_8003B2CC();
@@ -620,7 +620,7 @@ extern "C" void fn_801EE434(void* obj) {
 Actor::~Actor() {
     fn_801EE434(field_100);
     fn_801EE434(field_104);
-    fn_801F8448(fn_801F856C(), this);
+    fn_801F8448(GetActorPool(), this);
 }
 
 /* --- Actor::Actor (0x801F5AE0): default-initialise every member.  MWCC emits
@@ -1039,7 +1039,7 @@ extern "C" s32 fn_801F3D94(Actor* a, u8 flag) {
 				if (idx >= 0 && idx < 4) {
 					n = idx;
 				}
-				Actor_CreateByID(fn_801F856C(), 0x424c5a45, a->field_04, (f32*)&a->field_0C, n, -1, idx);
+				Actor_CreateByID(GetActorPool(), 0x424c5a45, a->field_04, (f32*)&a->field_0C, n, -1, idx);
 			}
 		} else if ((s32)a->field_D8 == 0) {
 			result = 1;
@@ -1233,7 +1233,7 @@ extern "C" u32 fn_801F329C(Actor* a, u32 x) {
 
 /* --- 0x801F26CC: forward the actor to the model helper with field_198 ------ */
 extern "C" void fn_801F26CC(Actor* a, u32 b) {
-    fn_801F7F58(fn_801F856C(), a, b, a->field_198, lbl_8053F748);
+    fn_801F7F58(GetActorPool(), a, b, a->field_198, lbl_8053F748);
 }
 
 /* --- 0x801F3128: midpoint of the two derived edge points ------------------- */
@@ -1260,9 +1260,9 @@ extern "C" void fn_801F31C4(const Actor* a, f32* out) {
 /* --- 0x801F2DB4: submit/refresh a record code against the actor ------------ */
 extern "C" u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf) {
     u32 ok = 0;
-    s32 i = fn_801F82CC(fn_801F856C(), a, a->field_195, lbl_8053F748);
+    s32 i = fn_801F82CC(GetActorPool(), a, a->field_195, lbl_8053F748);
     if (i >= 0 && i != a->field_198) {
-        Actor* p = ActorPool_GetByHandle(fn_801F856C(), i);
+        Actor* p = ActorPool_GetByHandle(GetActorPool(), i);
         u8 sel = 0;
         if ((b == 0x4E554C4C || b == p->field_1A0)
             && (c == 0x4E554C4C || c != p->field_1A0)) {
@@ -1311,7 +1311,7 @@ extern "C" u32 fn_801F2DB4(Actor* a, u32 b, u32 c, void* buf) {
 extern "C" u8 fn_801F2B20(Actor* a, u32 v) {
     u8 prev = a->field_164;
     a->field_168 = v;
-    fn_801F84C4(fn_801F856C(), a);
+    fn_801F84C4(GetActorPool(), a);
     if (a->field_164 != 0) {
         a->field_164 = 0;
     }
@@ -1783,14 +1783,14 @@ static inline s32 v07FlagTest() {
  * order, and retail has the index in r30 and the handle in r29. */
 void Actor::v07() {
     if (((u8*)lbl_8053AAF8)[0x7e] != 0 && field_1A8 == 1 &&
-        fn_801F7A6C(fn_801F856C()) == 1) {
+        fn_801F7A6C(GetActorPool()) == 1) {
         fn_801CB434(field_04, &field_0C, 0);
     } else if ((s32)field_18C != 0 && ((u8*)lbl_8053AAF8)[0x7e] != 0 &&
                ((u8*)lbl_8053AAF8)[0x7f] != 0 && (u8)fn_802DE814() == 0 &&
                v07FlagTest() != 0 && v07Rand01() < 0.2f && field_10C >= 0 &&
                field_10C < 4 && fn_8022F340(field_10C) == fn_801CCDA4() &&
-               fn_801F7A08(fn_801F856C(), 0x4352544c) < 0) {
-        Actor_CreateByID(fn_801F856C(), (u32)0x4352544c, field_04, (f32*)&field_0C, (u32)0, -1, -1);
+               fn_801F7A08(GetActorPool(), 0x4352544c) < 0) {
+        Actor_CreateByID(GetActorPool(), (u32)0x4352544c, field_04, (f32*)&field_0C, (u32)0, -1, -1);
     } else if ((s32)field_18C != 0) {
         fn_801F52A4(this);
     }
@@ -1807,7 +1807,7 @@ void Actor::v07() {
         if ((s32)field_FC == 1) {
             fn_802359A4(field_10C, fn_802357E0(field_10C));
             s32 d = fn_802357E0(field_10C);
-            fn_801F6718(fn_801F856C(), field_10C, field_04, &field_0C, d, 0);
+            fn_801F6718(GetActorPool(), field_10C, field_04, &field_0C, d, 0);
         }
         fn_80235B68(field_10C, field_198);
     }
@@ -1929,11 +1929,11 @@ extern "C" u32 fn_801EE24C(Actor* a) {
     s32 i = -1;
     u32 st;
     for (;;) {
-        i = fn_801F78F4(fn_801F856C(), code, i);
+        i = fn_801F78F4(GetActorPool(), code, i);
         if (i < 0) {
             goto fail;
         }
-        u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), i);
+        u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), i);
         if (e == 0) {
             continue;
         }
@@ -2426,7 +2426,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
     struct FnBox16 { u32 w[4]; };
     s32 bestPri1;
     s32 bestPri2;
-    Actor* a = ActorPool_GetByHandle(fn_801F856C(), idx);
+    Actor* a = ActorPool_GetByHandle(GetActorPool(), idx);
     f32 bestDist = lbl_8053F754;
     u16 ang = 0;
     s32 bestIdx = -1;
@@ -2652,9 +2652,9 @@ extern "C" void fn_801F52A4(Actor* a) {
         f32 spread = scale * (f32)i;
         for (j = 0; j < n; j++) {
             p1.set(x, dy, 0.0f);
-            id = Actor_CreateByID(fn_801F856C(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), *np, a->field_04, (f32*)&p1, *pp, -1, -1);
             if (id >= 0 && *cp > 1) {
-                void* child = ActorPool_GetByHandle(fn_801F856C(), id);
+                void* child = ActorPool_GetByHandle(GetActorPool(), id);
                 if (child != 0) {
                     JGeometry::setTVec3f(&p1.x, &p2.x);
                     f32 step = spread / (f32)*cp;
@@ -3103,11 +3103,11 @@ extern "C" u32 v09__5ActorFv(Actor* a, f32 dx, f32 dy, f32 spread) {
         fn_8013CC50(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5A, 1, 0, 0, 0, 1);
         fn_8013CC50(a->field_04, (f32*)&a->field_0C, 0.375f, 0x5B, 1, 0, 0, 0, 1);
         fn_801F0E34(a, 0x30001, 0);
-        fn_801F856C();
+        GetActorPool();
         fn_801F6884();
         Vec pos;
         atu5SetVec3f((const f32*)&a->field_0C, (f32*)&pos);
-        Actor_CreateByID(fn_801F856C(), (u32)0x474F4C44, a->field_04, (f32*)&a->field_0C, (u32)0x50, -1, -1);
+        Actor_CreateByID(GetActorPool(), (u32)0x474F4C44, a->field_04, (f32*)&a->field_0C, (u32)0x50, -1, -1);
         s32 start = 0;
         if (a->field_1A0 == 0x42575254) {
             if (a->field_90 == 1) {
@@ -3119,9 +3119,9 @@ extern "C" u32 v09__5ActorFv(Actor* a, f32 dx, f32 dy, f32 spread) {
             pos.y = a->field_0C.y;
             pos.z = a->field_0C.z;
             s32 n = (i < 1) ? 7 : 4;
-            s32 slot = fn_801F8544(fn_801F856C(), 0x52555059, a->field_04, (f32*)&pos, n);
+            s32 slot = fn_801F8544(GetActorPool(), 0x52555059, a->field_04, (f32*)&pos, n);
             if (slot >= 0) {
-                u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), slot);
+                u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
                 if (a->field_1A0 == 0x4647414E) {
                     Vec v;
                     v09Set(&v, 2.0f - 4.0f * v09Rand01(), 0.5f - v09Rand01(), 3.0f * v09Rand01() + 3.0f);

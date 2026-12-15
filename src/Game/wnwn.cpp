@@ -278,7 +278,7 @@ extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
 extern "C" void fn_801EEC98(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" s32 fn_80138A30(void* game);
 extern "C" u8 fn_8022F478(s32 i);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7664(void* list, void* pos, s32 a);
 extern "C" char* ActorPool_GetByHandle(void* list, s32 id);
 extern "C" s32 fn_802265FC(void* pos, s32 room);
@@ -288,7 +288,7 @@ static inline s32 wnwnTargetId(char* this_) {
     return WN_S32(0x254);
 }
 static inline s32 wnwnActorCount() {
-    return ((WnwnActorList*)fn_801F856C())->count;
+    return ((WnwnActorList*)GetActorPool())->count;
 }
 extern "C" void fn_80184FC0(char* this_) {
     Wnwn* w = (Wnwn*)this_;
@@ -553,10 +553,10 @@ extern "C" void fn_80184FC0(char* this_) {
             }
         }
         if (WN_S32(0x240) == 0 && WN_S32(0x25c) == 0) {
-            WN_S32(0x254) = fn_801F7664(fn_801F856C(), this_ + 0xc, 0);
+            WN_S32(0x254) = fn_801F7664(GetActorPool(), this_ + 0xc, 0);
             s32 id = wnwnTargetId(this_);
             if (id >= 0) {
-                char* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                char* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (WN_S32(4) == *(s32*)(a + 4)) {
                     WN_S32(0x258) = 1;
                     WN_S32(0x25c) = 0;
@@ -571,7 +571,7 @@ extern "C" void fn_80184FC0(char* this_) {
             int i = 0;
             s32 found = 0;
             for (; i < count; i++) {
-                char* a = ((WnwnActorList*)fn_801F856C())->actors[i];
+                char* a = ((WnwnActorList*)GetActorPool())->actors[i];
                 if (a != 0 && *(s32*)(a + 4) == WN_S32(4) && (u8)a[0x1a8] == 1) {
                     found = 1;
                     break;
@@ -614,7 +614,7 @@ extern "C" void fn_80184FC0(char* this_) {
             if (WN_S32(0x258) == 0) {
                 fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), &dir, &dist, 0, WN_S32(0x254), 2);
             } else {
-                char* a = ActorPool_GetByHandle(fn_801F856C(), WN_S32(0x254));
+                char* a = ActorPool_GetByHandle(GetActorPool(), WN_S32(0x254));
                 if (a != 0 && *(s32*)(a + 0x108) > 0) {
                     f32 dx = WN_F32(0xc) - *(f32*)(a + 0xc);
                     f32 dy = WN_F32(0x10) - *(f32*)(a + 0x10);

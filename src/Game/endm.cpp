@@ -253,7 +253,7 @@ extern "C" u8 fn_8044B80C(void*, u8);
 extern "C" void fn_804432DC(void*, u8, int, int);
 extern "C" void fn_8043A268(void*, int, int, s16, f32, f32);
 extern "C" void fn_802D9CD8(void*);
-extern "C" char* fn_801F856C();
+extern "C" char* GetActorPool();
 extern "C" void fn_802DCD1C(void*, s32*);
 extern "C" void fn_803613D0(void*);
 extern "C" void fn_80362634(void*);
@@ -395,9 +395,9 @@ extern "C" void fn_802E9B6C(char* p) {
             s32 offset;
             s32 i;
             s32 count;
-            count=*(s32*)(fn_801F856C()+0x1008);
+            count=*(s32*)(GetActorPool()+0x1008);
             for (i=0,offset=0;i<count;offset+=4,++i) {
-                *(char**)(p+0x240)=*(char**)(fn_801F856C()+8+offset);
+                *(char**)(p+0x240)=*(char**)(GetActorPool()+8+offset);
                 char* actor=*(char**)(p+0x240);
                 if (!actor || *(u32*)(actor+0x1a0)!=0x454f574c || *(u8*)(actor+0x11c)!=1 || (*(u32*)(actor+0x90)&0x100)) continue;
                 if (*(u8*)(p+0x230)>=4 && *(u8*)(p+0x230)<=6 && !(*(u32*)(actor+0x90)&7)) continue;
@@ -531,9 +531,9 @@ extern "C" void fn_802E9B6C(char* p) {
             char* a;
             s32 i;
             s32 count;
-            count=*(s32*)(fn_801F856C()+0x1008);
+            count=*(s32*)(GetActorPool()+0x1008);
             for(i=0,offset=0;i<count;++i,offset+=4) {
-                a=*(char**)(fn_801F856C()+8+i*4);
+                a=*(char**)(GetActorPool()+8+i*4);
                 if(!a || *(u8*)(a+0x11c)!=1) continue;
                 u32 id=*(u32*)(a+0x1a0);
                 if(id==0x454f574c) { fn_803613D0(a); *(u8*)(a+0x11c)=0; }

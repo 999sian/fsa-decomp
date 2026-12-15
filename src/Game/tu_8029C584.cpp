@@ -403,10 +403,9 @@ extern "C" float* fn_8023E724(int i);
 extern "C" int fn_8022CAF8(int a);
 extern "C" void fn_801F0D20(void* this_, int a);
 extern "C" unsigned char* fn_802D6A9C(void);
-extern "C" int* fn_801F856C(void);
+extern "C" int* GetActorPool(void);
 extern "C" void fn_8029CFF8(void* this_) {
     float* p;
-    int j;
     int count;
     int n;
     int i;
@@ -462,15 +461,12 @@ extern "C" void fn_8029CFF8(void* this_) {
     }
     *(int*)((char*)this_ + 0x250) = 0;
     *(int*)((char*)this_ + 0x254) = 0;
-    i = 0;
-    count = *(int*)((char*)fn_801F856C() + 0x1008);
-    j = i;
-    for (; i < count; i++) {
-        a = *(void**)((char*)fn_801F856C() + j + 8);
+    count = *(int*)((char*)GetActorPool() + 0x1008);
+    for (i = 0; i < count; i++) {
+        a = ((void**)GetActorPool())[i + 2];
         if (a != 0 && *(int*)((char*)a + 0x1a0) == 0x4647414c && *(unsigned char*)((char*)a + 0x11c) == 1) {
             *(void**)((char*)this_ + 0x254) = a;
         }
-        j += 4;
     }
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

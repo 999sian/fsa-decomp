@@ -54,7 +54,7 @@ extern "C" void fn_802D2B04(void* this_, s32 b, s32 c) {
 extern "C" u16 fn_8022461C(YasiVec* pos, u32 room);
 extern "C" void fn_8013CC50(u32 room, YasiVec* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_802D2B28(char* p) {
     s32 c = fn_8022461C((YasiVec*)(p + 0xc), *(u32*)(p + 0x4));
@@ -74,7 +74,7 @@ extern "C" void fn_802D2B28(char* p) {
             if (*(s32*)(p + 0x4) >= 8) {
                 YasiVec pos(*(YasiVec*)(p + 0xc));
                 pos.z = lbl_80540F18;
-                Actor_CreateByID(fn_801F856C(), 0x4b4d5249, *(u32*)(p + 0x4), &pos, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(u32*)(p + 0x4), &pos, 0, -1, -1);
             } else {
                 fn_8013CC50(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x8a, 1, 0, 0, 0, 1);
                 fn_8013CC50(*(u32*)(p + 0x4), (YasiVec*)(p + 0xc), lbl_80540F1C, 0x8b, 1, 0, 0, 0, 1);

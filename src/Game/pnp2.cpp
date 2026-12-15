@@ -48,7 +48,7 @@ extern f32 lbl_80541258;
 extern "C" u16 fn_802F9908(void* mgr, u32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, u32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, u32 room, Pnp2Vec* out);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_8013CC50(f32 scale, u32 owner, Pnp2Vec* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
@@ -69,7 +69,7 @@ extern "C" void fn_802E79B0(Pnp2Actor* this_) {
                     fn_80226CA8(i, this_->mRoomId, &pos);
                     room = this_->mRoomId;
                     if ((s32)room >= 8) {
-                        Actor_CreateByID(fn_801F856C(), 'KMRI', room, &pos, 0, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'KMRI', room, &pos, 0, -1, -1);
                     } else {
                         fn_8013CC50(lbl_80541258, room, &pos, 0x35c, 1, 0, 0, 0, 1);
                     }

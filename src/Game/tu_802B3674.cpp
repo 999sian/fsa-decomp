@@ -169,7 +169,7 @@ extern "C" void fn_802B3AB4(void) {
 }
 
 extern "C" u8 fn_80236B50(s32);
-extern "C" char* fn_801F856C(void);
+extern "C" char* GetActorPool(void);
 extern "C" void fn_80138B7C(void*);
 extern "C" s32 fn_801CD664(s32);
 extern "C" void* fn_8013CC50(u32, void*, u32, u32, u32, u32, u32, u32, f32);
@@ -227,7 +227,7 @@ static inline bool TU2B3_isDemo(char* game) {
 }
 
 static inline s32 TU2B3_getActorNum() {
-    char* mgr = fn_801F856C();
+    char* mgr = GetActorPool();
     return *(s32*)(mgr + 0x1008);
 }
 
@@ -413,7 +413,7 @@ extern "C" void fn_802B3AB8(char* this_) {
         TU2B3_startSound(this_, 0x3001e);
         switch (*(s32*)(this_ + 0x240)) {
         case 0:
-            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+            if (*(u8*)(GetActorPool() + 0x305c) == 1) {
                 *(s32*)(this_ + 0x248) = 20;
                 *(s32*)(this_ + 0x240) = 1;
             }
@@ -444,7 +444,7 @@ extern "C" void fn_802B3AB8(char* this_) {
             }
             break;
         case 12:
-            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+            if (*(u8*)(GetActorPool() + 0x305c) == 1) {
                 *(s32*)(this_ + 0x248) = 20;
                 *(s32*)(this_ + 0x240) = 1;
             }
@@ -481,12 +481,12 @@ extern "C" void fn_802B3AB8(char* this_) {
             }
             break;
         case 4:
-            if (*(u8*)(fn_801F856C() + 0x305c) == 0) {
+            if (*(u8*)(GetActorPool() + 0x305c) == 0) {
                 *(s32*)(this_ + 0x240) = 5;
             }
             break;
         case 5:
-            if (*(u8*)(fn_801F856C() + 0x305c) == 1) {
+            if (*(u8*)(GetActorPool() + 0x305c) == 1) {
                 *(s32*)(this_ + 0x248) = 30;
                 *(s32*)(this_ + 0x240) = 7;
             }
@@ -527,7 +527,7 @@ extern "C" void fn_802B3AB8(char* this_) {
             s32 found = 0;
             n = TU2B3_getActorNum();
             for (s32 i = 0; i < n; i++) {
-                char* obj = *(char**)(fn_801F856C() + 8 + i * 4);
+                char* obj = *(char**)(GetActorPool() + 8 + i * 4);
                 if (obj != NULL && *(u32*)(obj + 0x1a0) == 0x42504832) {
                     u32 bits = *(u32*)(obj + 0x90);
                     found = 1;

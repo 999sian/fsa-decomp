@@ -124,7 +124,7 @@ extern "C" void fn_8043D67C(void* mgr, s32 id, s32 a, s32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D75BC(void* mgr, s32 id);
 extern "C" void fn_801F34DC(u8* p);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_801F0D20(void* p, s32 a);
 extern "C" void fn_8030C210(void* view, JGeometry::TVec3<f32>* pos);
@@ -398,7 +398,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                     bonus = 0;
                 }
                 if (*(s32*)((u8*)fn_802D6A9C() + 4) != 7 || *(s32*)((u8*)fn_802D6A9C() + 8) != 3) {
-                    Actor_CreateByID(fn_801F856C(), 0x474f414c, *(u32*)(this_ + 4), this_ + 0xc,
+                    Actor_CreateByID(GetActorPool(), 0x474f414c, *(u32*)(this_ + 4), this_ + 0xc,
                                      (((*(s32*)(this_ + 0x238) + 1) << 12) + 2) + (bonus << 17), -1, -1);
                 }
                 this_[0x11c] = 0;

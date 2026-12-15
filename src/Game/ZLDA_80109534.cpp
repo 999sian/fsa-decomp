@@ -32,7 +32,7 @@ static inline u8 zeldaGroundTile(u16 tile) {
     return 0;
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern const f32 lbl_8053C3E4;
 extern "C" void fn_801D22DC(u8*, s32, s32, s32);
 extern "C" void fn_801D1F14(u8*, f32);
@@ -112,13 +112,13 @@ struct ZldaDrawParam {
 };
 extern "C" void fn_80109534(u8* this_) {
     if (*(s32*)(this_ + 0x310) < 0) {
-        s32 id = Actor_CreateByID(fn_801F856C(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
+        s32 id = Actor_CreateByID(GetActorPool(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
         *(s32*)(this_ + 0x310) = id;
         if (*(s32*)(this_ + 0x310) < 0) {
             return;
         }
     }
-    u8* o = (u8*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x310));
+    u8* o = (u8*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x310));
     if (o == 0) {
         *(s32*)(this_ + 0x310) = -1;
     } else {
@@ -226,7 +226,7 @@ extern "C" s32 fn_801096C8(u8* self, u32 state) {
         }
         actorId = *(s32*)(self + 0x310);
         if (actorId >= 0) {
-            u8* obj = (u8*)ActorPool_GetByHandle(fn_801F856C(), actorId);
+            u8* obj = (u8*)ActorPool_GetByHandle(GetActorPool(), actorId);
             if (obj && *(u32*)(obj + 0x1a0) == 0x4c494d54) obj[0x11c] = 0;
         }
         *(s32*)(self + 0x308) = 0;
@@ -239,7 +239,7 @@ extern "C" s32 fn_801096C8(u8* self, u32 state) {
         *(s32*)(self + 0x108) = 4;
         self[0x2f8] = 1;
         *(s32*)(self + 0x30c) = 0;
-        *(s32*)(self + 0x310) = Actor_CreateByID(fn_801F856C(), 0x4c494d54, *(u32*)(self + 4), self + 0xc, 0, -1, -1);
+        *(s32*)(self + 0x310) = Actor_CreateByID(GetActorPool(), 0x4c494d54, *(u32*)(self + 4), self + 0xc, 0, -1, -1);
         break;
     case 15: {
         if (*(s32*)(self + 0x2fc) > 0 && *(s32*)(self + 0x320) == 0) {
@@ -271,9 +271,9 @@ extern "C" s32 fn_80109AE0(char* self, f32* out) {
     out[2] = 0.0f;
     out[1] = 0.0f;
     out[0] = 0.0f;
-    s32 id = fn_801F7A08(fn_801F856C(), 0x43495243);
+    s32 id = fn_801F7A08(GetActorPool(), 0x43495243);
     if (id < 0) return 0;
-    char* o = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+    char* o = (char*)ActorPool_GetByHandle(GetActorPool(), id);
     if (o == 0) return 0;
     if (*(u8*)(o + 0x11c) == 0) return 0;
     if (*(s32*)(self + 4) != *(s32*)(o + 4)) return 0;
@@ -545,7 +545,7 @@ extern "C" void fn_801D22DC(u8* a, s32 b, s32 c, s32 d);
 extern "C" void fn_801D1F14(u8* a, f32 b);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" const char lbl_8049CEA8[];
 extern "C" const char lbl_8049CE70[];
@@ -580,7 +580,7 @@ extern "C" void fn_8010AE10(u8* this_) {
     fn_801D22DC(this_ + 0x33C, 2, 2, 0);
     fn_801D1F14(this_ + 0x33C, lbl_8053C3E0);
     fn_802D7440(fn_802D6A9C(), 0);
-    s32 id = Actor_CreateByID(fn_801F856C(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
+    s32 id = Actor_CreateByID(GetActorPool(), 0x4C494D54, *(u32*)(this_ + 4), this_ + 0xC, 0, -1, -1);
     *(s32*)(this_ + 0x310) = id;
 }
 

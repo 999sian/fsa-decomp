@@ -446,16 +446,16 @@ extern "C" s32 fn_801CE9F8(u8* this_) {
 
 extern "C" s32 fn_801F82CC(void* a, u8* b, u8 c, f32 d);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8 fn_801CC8E4(void);
 extern "C" u8 fn_801F37AC(u8* a, u32 b, f32* c, u32 d, u32 e, u32 f);
 extern "C" u8 fn_801CEA60(u8* this_) {
     u8 result = 0;
     if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > lbl_8053EFC4 &&
         *(f32*)(this_ + 0x6c) - *(f32*)(this_ + 0x64) > lbl_8053EFC4) {
-        s32 idx = fn_801F82CC(fn_801F856C(), this_, this_[0x195], lbl_8053EFE0);
+        s32 idx = fn_801F82CC(GetActorPool(), this_, this_[0x195], lbl_8053EFE0);
         if (idx >= 0 && idx != *(s32*)(this_ + 0x198)) {
-            u8* obj = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
+            u8* obj = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
             if (obj != 0) {
                 if (fn_801CC8E4()) {
                     result = 0;
@@ -595,9 +595,9 @@ extern "C" s32 fn_801CECF4(u8* this_, u32 name, f32 radius, f32 limit) {
         return 0;
     }
     result = 0;
-    index = Actor_CreateByID(fn_801F856C(), name, *(u32*)(this_ + 0x4), (f32*)(this_ + 0xc), 0, -1, -1);
+    index = Actor_CreateByID(GetActorPool(), name, *(u32*)(this_ + 0x4), (f32*)(this_ + 0xc), 0, -1, -1);
     if (index >= 0) {
-        void* obj = ActorPool_GetByHandle(fn_801F856C(), index);
+        void* obj = ActorPool_GetByHandle(GetActorPool(), index);
         if (obj != 0) {
             f32* target = (f32*)(this_ + 0x1ac + best * 0xc);
             f32 dx = target[0] - *(f32*)(this_ + 0xc);

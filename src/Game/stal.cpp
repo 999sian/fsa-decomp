@@ -69,7 +69,7 @@ struct StalGame { u8 pad[0xb4]; StalRandom rnd; };
 extern StalGame* lbl_8053AAF8;
 struct StalMgr { u8 flag(u32 i) { return mFlags[i]; } u8 pad[0x131df]; u8 mFlags[1]; };
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void* mgr, u32 id, u32 owner, void** out, s32 max);
 
 #include "JSystem/JMath/JMath.h"
@@ -227,7 +227,7 @@ extern "C" void fn_801757D4(char* this_) {
 switch(*(s32*)(this_ + 0x230)) {
 case 0: {
 void* list[0x400];
-if(*(u32*)(this_ + 0x90)==5 && fn_801F7818(fn_801F856C(),'WIZR',*(u32*)(this_ + 0x4),list,-1)==0) {*(s32*)(this_ + 0x230)=7;break;}
+if(*(u32*)(this_ + 0x90)==5 && fn_801F7818(GetActorPool(),'WIZR',*(u32*)(this_ + 0x4),list,-1)==0) {*(s32*)(this_ + 0x230)=7;break;}
 if(*(s32*)(this_ + 0x23c)==0) *(s32*)(this_ + 0x23c)=(s32)(30.0f*lbl_8053AAF8->rnd.get_ufloat_1())+30;
 { if(stalRoomFlag(this_) && hit && probe[1] != lbl_8053DB58)hit=0;}
 if(hit || lbl_8053AAF8->rnd.get_ufloat_1()<0.3f || quad<0) {
@@ -276,8 +276,8 @@ if(*(s32*)(this_ + 0x24c)<4){if(*(s32*)(this_ + 0x238)==0) {
 landed:
 {
 if(*(u32*)(this_ + 0x90)==2) {
-handle=Actor_CreateByID(fn_801F856C(),'OKTM',*(u32*)(this_ + 0x4),this_+0xc,2,-1,-1);
-char* actor=ActorPool_GetByHandle(fn_801F856C(),handle);
+handle=Actor_CreateByID(GetActorPool(),'OKTM',*(u32*)(this_ + 0x4),this_+0xc,2,-1,-1);
+char* actor=ActorPool_GetByHandle(GetActorPool(),handle);
 if(actor!=0) {
 JGeometry::TVec3<f32> velocity;
 velocity.x=1.8f*JMASinShort(ang);
@@ -411,7 +411,7 @@ extern "C" void fn_80176538(char* this_) {
         *(s32*)(this_ + 0x190) = 0;
         *(s32*)(this_ + 0x108) = 1000;
         void* list[0x400];
-        s32 n = fn_801F7818(fn_801F856C(), 'WIZR', *(u32*)(this_ + 4), list, -1);
+        s32 n = fn_801F7818(GetActorPool(), 'WIZR', *(u32*)(this_ + 4), list, -1);
         for (s32 i = 0; i < n; i++) {
             char* w = (char*)list[i];
             if (w != 0 && w != 0 && *(u32*)(w + 0x90) == 1) {

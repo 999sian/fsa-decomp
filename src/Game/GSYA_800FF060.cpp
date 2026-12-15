@@ -65,10 +65,8 @@ extern "C" void fn_800FF0C0(Actor* this_) {
             minutes = value / 60;
             value -= minutes * 60;
             value = (s32)((f32)value / lbl_8053C110);
-            s32 secondsIndex = i + 0x2c;
-            s32 restIndex = i + 0x28;
-            lbl_8053AF00[secondsIndex] = minutes;
-            lbl_8053AF00[restIndex] = value;
+            lbl_8053AF00[0x2c + i] = minutes;
+            lbl_8053AF00[0x28 + i] = value;
         }
         lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
         if (*(s32*)((u8*)this_ + 0x230) == 4) {
@@ -142,7 +140,7 @@ extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_8022F514(s32);
 extern "C" u8 fn_8023A3DC(s32);
 extern "C" void fn_80458508(void*,s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_8030C210(void*,void*);
 extern "C" s32 fn_8022EA0C(s32);
@@ -312,7 +310,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         }
         for(int i=0;i<4;i++)if(p->scores[i]==3600)p->finished=1;
         if(p->time==0 || p->finished){
-            fn_801F68E0(fn_801F856C());
+            fn_801F68E0(GetActorPool());
             p->state=5;p->timer=0;
             fn_801F0D20(p,0x3b);p->direction=2;fn_80458508(lbl_8053AF80,0);
         }
@@ -320,7 +318,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
     case 5:{
         fn_8030C210(*(void**)(lbl_8053AB10+0x24),&p->field_0C);
         p->timer++;
-        s32 status=fn_801F68E0(fn_801F856C());
+        s32 status=fn_801F68E0(GetActorPool());
         if(p->timer>50 && status==1){
             p->player=fn_8022EA0C(p->player);
             fn_8022FE80(p->player,fn_8023DE58(p->player),p->field_198,0,0);
@@ -364,7 +362,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
         if(fn_803865B8(p->player) && fn_80384C58(p->player,p->field_198)){
             p->v10(0xff,1);
             p->state=8;p->timer=0;
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
             for(chosen=0,walker=p;chosen<4;chosen++,walker=(GSYA*)((u8*)walker+4))if(!fn_8022F514(chosen))fn_802372F8(chosen,walker->savedMode[0],walker->savedFlag[0]);
         }
         break;

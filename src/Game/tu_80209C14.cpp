@@ -1,7 +1,7 @@
 #include "Game/ItemBase.h"
 
 extern "C" void* fn_801D0F40(void* this_);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_802075D8(void*, u16);
 extern "C" void v07__5ActorFv(void*);
@@ -168,14 +168,14 @@ extern "C" void fn_80209D54(u8* this_) {
 }
 
 extern "C" void fn_80209FBC(u8* this_) {
-    void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+    void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
     if (actor != 0) {
         fn_802075D8(actor, *(u16*)(this_ + 0x94));
     }
     v07__5ActorFv(this_);
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void fn_802075D8(void*, u16);
 extern "C" void v07__5ActorFv(void*);
@@ -194,7 +194,7 @@ extern "C" s32 fn_8020A018(u8* this_) {
         *(f32*)(this_ + 0x6C) - *(f32*)(this_ + 0x64) > 0.0f) {
         s32 player = fn_801F285C(this_, 0, &out, 1, -1);
         if (player >= 0) {
-            void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+            void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
             if (actor != 0) {
                 fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), fn_8023E724(player), out);
             }
@@ -386,7 +386,7 @@ extern "C" void fn_8020A384(u8* this_) {
         break;
     case 2:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2a8));
+            void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
             if (actor != 0) {
                 fn_80207ECC(actor);
             }
@@ -422,7 +422,7 @@ extern "C" void fn_8020A384(u8* this_) {
                     *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
                 }
                 {
-                    void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2a8));
+                    void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
                     if (actor != 0) {
                         fn_80207ECC(actor);
                     }
@@ -457,7 +457,7 @@ extern "C" void fn_8020A384(u8* this_) {
             case 4:
                 *(u8*)(this_ + 0x2b1) = *(u8*)(this_ + 0x2b1) - 1;
                 if (*(u8*)(this_ + 0x2b1) == 0) {
-                    void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2a8));
+                    void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
                     if (actor != 0) {
                         if (fn_80207E58(actor)) {
                             fn_8020AA78(this_, 0xb);
@@ -516,7 +516,7 @@ extern "C" void fn_8020A384(u8* this_) {
         break;
     case 10:
         if (*(s32*)(this_ + 0x24c) > 1 && fn_801D21F0(this_ + 0x270)) {
-            void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2a8));
+            void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
             if (actor != 0) {
                 fn_80207E24(actor);
             }
@@ -530,7 +530,7 @@ extern "C" void fn_8020A384(u8* this_) {
         break;
     case 12:
         if (*(s32*)(this_ + 0x24c) >= 0xc) {
-            void* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2a8));
+            void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2a8));
             if (actor != 0) {
                 *(u8*)((u8*)actor + 0x11c) = 0;
             }
@@ -744,7 +744,7 @@ extern "C" void fn_8020AE50(u8* this_) {
     *(u32*)(this_ + 0x230) |= 0x80;
     *(u8*)(this_ + 0x194) = 1;
     *(s32*)(this_ + 0x2A8) = *(s32*)(this_ + 0x90);
-    actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2A8));
+    actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
     fn_801D2608(this_ + 0x270, lbl_804A5D38, 10);
     switch (*(s32*)((u8*)actor + 0x340)) {
     case 0:

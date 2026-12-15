@@ -83,7 +83,7 @@ extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8022D534(s32);
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
 extern "C" s32 fn_80138A30(void*);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
 extern "C" void fn_80230C6C(s32);
@@ -196,7 +196,7 @@ activate:
         *(s32*)(p + 0x230) = 5;
     case 5: {
         s32 i;
-        if (!fn_801F68E0(fn_801F856C())) break;
+        if (!fn_801F68E0(GetActorPool())) break;
         for (i = 0; i < 4; i++) fn_80230C6C(i);
         *(s32*)(p + 0x230) = 6;
     }
@@ -274,7 +274,7 @@ activate:
         if (fn_80388CAC(*(s32*)(p + 0x248), *(s32*)(p + 0x198))) {
             if (*(s32*)(p + 0x250) == 3) {
                 int n;
-                fn_801F6884(fn_801F856C());
+                fn_801F6884(GetActorPool());
                 n = *(s32*)(p + 0x254);
                 if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
                 p[0x11c] = 0;
@@ -297,7 +297,7 @@ activate:
             int n;
             fn_802D79E8(fn_802D6A9C(), *(s32*)(p + 0x4), 0, lbl_8053EA04, 0.0f);
             fn_801F0D20(p, 0x50);
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
             n = *(s32*)(p + 0x254);
             if (n != 0) fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
             fn_80119998(getInstance__10ScreenFadeFv(), 0xc8, 0, 2, 0, 0, 0x64, 0);

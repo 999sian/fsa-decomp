@@ -355,7 +355,7 @@ extern "C" void fn_8021923C(u8* self) {
     u32 fn_80309D6C(void* w, s32 h, s32 flags);
     s32 fn_80230CFC(s32 i);
     u8 fn_801D21F0(void* anim);
-    void* fn_801F856C(void);
+    void* GetActorPool(void);
     s32 fn_801D0020(u8* self, f32* pos, s32 i, u8 c);
     void fn_80230534(s32);
     u8 fn_8021A570(void*, bool);
@@ -512,7 +512,7 @@ extern "C" void fn_8021923C(u8* self) {
         }
         break;
     case 6:
-        if (((u8*)fn_801F856C())[0x3041] == 0) {
+        if (((u8*)GetActorPool())[0x3041] == 0) {
             fn_8022FEB8(box, *(s32*)(self + 4), *(s32*)(self + 0x198), 1, 0);
             *(s32*)(self + 0x2b8) = fn_8022FD8C(*(s32*)(self + 0x198));
             if (*(s32*)(self + 0x2b8) >= 0) {

@@ -3,9 +3,9 @@
 
 
 extern "C" void fn_801F0E34(void* this_, u32 a, u32 b);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void __dt__5ActorFv(void* this_, s32 flag);
 extern "C" void __dl__FPv(void* p);
 extern const f32 lbl_805429A8;
@@ -48,7 +48,7 @@ extern "C" void state7__11Unk8035E8CCFv(void* this_) {
 
 extern "C" void state6__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
-    void* base = fn_801F856C();
+    void* base = GetActorPool();
     void* found = ActorPool_GetByHandle(base, *(s32*)(p + 0x90));
     if (found != 0) {
         if (*(f32*)((char*)found + 0x10) >= lbl_805429B0) {
@@ -70,7 +70,7 @@ extern "C" void state5__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
         *(s32*)(p + 0x230) = *(s32*)(p + 0x230) + 1;
-        void* base = fn_801F856C();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, *(s32*)(p + 0x23c));
         if (found != 0) {
             *(s32*)((char*)found + 0x230) = 3;
@@ -82,7 +82,7 @@ extern "C" void state4__11Unk8035E8CCFv(void* this_) {
     char* p = (char*)this_;
     if (*(s32*)(p + 0x234) == 0) {
         fn_801F0E34(this_, 0x30085, 0);
-        void* base = fn_801F856C();
+        void* base = GetActorPool();
         void* found = ActorPool_GetByHandle(base, *(s32*)(p + 0x23c));
         if (found != 0) {
             *(s32*)((char*)found + 0x238) = 1;
@@ -172,7 +172,7 @@ extern "C" void state0__11Unk8035E8CCFv(char* self) {
         *(s32*)(self + 0x268) = 0;
         *(s32*)(self + 0x248) = 0;
         *(s32*)(self + 0x244) = 0;
-        char* p = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(self + 0x23c));
+        char* p = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + 0x23c));
         if (p != 0) {
             *(s32*)(p + 0x230) = 2;
         }

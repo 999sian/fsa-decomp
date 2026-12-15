@@ -54,7 +54,7 @@ extern "C" void fn_801339EC(u8* this_) {
     } while (i < 2);
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* pool, s32 type);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801F78F4(void* pool, s32 type, s32 afterId);
@@ -92,9 +92,9 @@ static inline bool changeState(u8* self, s32 state) {
 
 extern "C" s32 fn_80133B58(void) {
     s32 ret = 1;
-    s32 id = fn_801F7A08(fn_801F856C(), 0x43524e56);
+    s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
     while (id != -1) {
-        u8* actor = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor == NULL) {
             break;
         }
@@ -102,7 +102,7 @@ extern "C" s32 fn_80133B58(void) {
         if (!ok) {
             ret = 0;
         }
-        id = fn_801F78F4(fn_801F856C(), 0x43524e56, id);
+        id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
     }
     return ret;
 }

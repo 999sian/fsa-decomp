@@ -81,7 +81,7 @@ extern "C" u8 lbl_804A28C4[];
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* mgr, s32 a);
 extern "C" void fn_80458F9C(void* p, s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" const u16 lbl_804A28FC[];
@@ -375,9 +375,9 @@ extern "C" void fn_801979C4(u8* p) {
             }
         }
         if (*(s32*)(p + 0x248) == 330) {
-            id = Actor_CreateByID(fn_801F856C(), 0x5a4c4432, *(s32*)(p + 4), p + 0xc, (*(u16*)(p + 0x94) << 4) | 3, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), 0x5a4c4432, *(s32*)(p + 4), p + 0xc, (*(u16*)(p + 0x94) << 4) | 3, -1, -1);
             if (id >= 0) {
-                u8* child = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+                u8* child = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (child) {
                     *(f32*)(child + 0x280) = *(f32*)(p + 0x280);
                     *(f32*)(child + 0x284) = *(f32*)(p + 0x284);
@@ -417,7 +417,7 @@ if (squared > 0.0f) {
 static inline void captureOrbitTarget(u8* p) {
     s32 id = *(s32*)(p + 0x25c);
     if (id >= 0) {
-        u8* target = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* target = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (target && *(s32*)(p + 0x250) != 0) {
             f32 x = *(f32*)(target + 0xc) - *(f32*)(p + 0xc);
             f32 y = *(f32*)(target + 0x10) - *(f32*)(p + 0x10);
@@ -472,7 +472,7 @@ extern "C" void fn_80197EB0(u8* p)
             break;
         }
         id = *(s32*)(p + 0x25c);
-        if (id >= 0 && (target = (u8*)ActorPool_GetByHandle(fn_801F856C(), id)) != 0) {
+        if (id >= 0 && (target = (u8*)ActorPool_GetByHandle(GetActorPool(), id)) != 0) {
             f32 x = *(f32*)(target + 0xc) - *(f32*)(p + 0xc);
             f32 y = *(f32*)(target + 0x10) - *(f32*)(p + 0x10);
             f32 squared = x*x + y*y;
@@ -510,7 +510,7 @@ extern "C" void fn_80197EB0(u8* p)
     case 0x48:
         fn_801F0E34(p, 0x30056, 0);
         id = *(s32*)(p + 0x25c);
-        if (id >= 0 && (target = (u8*)ActorPool_GetByHandle(fn_801F856C(), id)) != 0) {
+        if (id >= 0 && (target = (u8*)ActorPool_GetByHandle(GetActorPool(), id)) != 0) {
             if ((*(u32*)(target + 0xb0) & 0xff) != 0xe) {
                 *(s32*)(p + 0x258) = 0;
                 break;
@@ -2124,11 +2124,11 @@ extern "C" void fn_8019C8A4(u8* arg) {
         fn_802D7440(fn_802D6A9C(), 0);
         fn_80458F9C(lbl_8053AF80, 0x3c);
         {
-            s32 id = Actor_CreateByID(fn_801F856C(), 0x4c494d54, *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
+            s32 id = Actor_CreateByID(GetActorPool(), 0x4c494d54, *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
             *(s32*)(this_ + 0x260) = id;
             id = *(s32*)(this_ + 0x260);
             if (id >= 0) {
-                u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+                u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0) {
                     s32 count = *(s32*)(this_ + 0x258);
                     *(s32*)(a + 0x250) = *(s32*)(this_ + 0x198);
@@ -2243,7 +2243,7 @@ extern "C" void fn_8019C500(Pos_8019* this_, int flag) {
 }
 #endif
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* fn_8013C824(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
@@ -2256,11 +2256,11 @@ extern "C" const f32 lbl_8053E388;
 extern "C" void fn_8019C5B8(u8* this_) {
     u8* p;
     if (*(s32*)(this_ + 0x90) == 1 && *(s32*)(this_ + 0x230) != 0x49) {
-        u8* src = (u8*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x25c));
+        u8* src = (u8*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x25c));
         if (src != 0) {
             s32 idx = *(s32*)(this_ + 0xa0);
             if (idx >= 0) {
-                src = (u8*)ActorPool_GetByHandle(fn_801F856C(), idx);
+                src = (u8*)ActorPool_GetByHandle(GetActorPool(), idx);
                 if (src != 0 && *(u32*)(src + 0x1a0) == 0x41525257) {
                     *(f32*)(this_ + 0xc) = *(f32*)(src + 0xc);
                     *(f32*)(this_ + 0x10) = *(f32*)(src + 0x10);

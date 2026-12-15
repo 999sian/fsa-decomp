@@ -667,7 +667,7 @@ extern "C" void fn_801BC554(char* this_, s32 state) {
 }
 
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 fn_801D21F0(void* p);
 extern "C" u8 fn_801CD2F8(s32 room);
@@ -854,14 +854,14 @@ extern "C" void fn_801BBA0C(char* this_) {
         break;
     case 9:
         if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            Actor_CreateByID(fn_801F856C(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
             fn_801BC554(this_, 10);
         }
         break;
     case 10: {
         u8 done = fallAdvanceRoute(this_);
         if (done) {
-            Actor_CreateByID(fn_801F856C(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(this_ + 0x4), this_ + 0xc, 3, -1, -1);
             fn_801BC554(this_, 9);
         } else {
             *(s32*)(this_ + 0x98) = *(s32*)(this_ + 0x2e8);

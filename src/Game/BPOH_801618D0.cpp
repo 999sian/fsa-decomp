@@ -201,7 +201,7 @@ extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_8030C2A8(void*, void*);
 extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_8013CB44(void* h, void* pos, s32 a, s32 b, s32 c);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 param, s32 a, s32 b);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* a, s32 b);
@@ -542,7 +542,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
             fn_8013CC50(this_->mRoom, &v, 0x1ff, 1, 4, 0, 0, 1, lbl_8053D6C4);
         }
         if (this_->mField188 == 1) {
-            Actor_CreateByID(fn_801F856C(), 'BPOH', this_->mRoom, &this_->mPos, 2, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'BPOH', this_->mRoom, &this_->mPos, 2, -1, -1);
         }
         return;
     }
@@ -640,7 +640,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 break;
             case 3:
                 this_->mField1A8 = 1;
-                fn_801F6204(fn_801F856C(), 0);
+                fn_801F6204(GetActorPool(), 0);
             case 2:
                 this_->mTimers[0] = 30;
                 this_->mTimers[1] = 30;
@@ -680,7 +680,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                     v.x = this_->mPos.x;
                     v.y = this_->mPos.y;
                     v.z = this_->mPos.z;
-                    this_->mChildId = Actor_CreateByID(fn_801F856C(), 'BPOH', this_->mRoom, &v, 1, -1, -1);
+                    this_->mChildId = Actor_CreateByID(GetActorPool(), 'BPOH', this_->mRoom, &v, 1, -1, -1);
                     if (this_->mChildId >= 0) {
                         this_->mColorIdx = 5;
                         this_->mTimers[0] = 10;
@@ -707,7 +707,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 3: {
         s32 id = this_->mChildId;
         if (id >= 0) {
-            BpohActor* other = (BpohActor*)ActorPool_GetByHandle(fn_801F856C(), id);
+            BpohActor* other = (BpohActor*)ActorPool_GetByHandle(GetActorPool(), id);
             if (other != 0) {
                 other->mHome = this_->mPos;
                 other->mAngle = this_->mAngle + 0x8000;
@@ -797,7 +797,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
                 v.x = this_->mPos.x;
                 v.y = this_->mPos.y;
                 v.z = this_->mPos.z;
-                Actor_CreateByID(fn_801F856C(), 'POOH', this_->mRoom, &v, param | 10, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'POOH', this_->mRoom, &v, param | 10, -1, -1);
             }
             this_->mScale = lbl_8053D740 * (lbl_8053D704 * (f32)this_->mLife);
             this_->mTimers[2] = 20;
@@ -835,7 +835,7 @@ extern "C" void fn_80162628(BpohActor* this_) {
     case 10:
         fn_801F71A4(&this_->mScale, this_->mScaleTarget, lbl_8053D72C, this_->mScaleStep);
         if ((f32)__fabs(this_->mScale - this_->mScaleTarget) < lbl_8053D72C) {
-            s32 count = fn_801F7818(fn_801F856C(), 'POOH', this_->mRoom, list, -1);
+            s32 count = fn_801F7818(GetActorPool(), 'POOH', this_->mRoom, list, -1);
             for (int i = 0; i < count; i++) {
                 BpohActor* o = list[i];
                 if (o != 0 && o != 0) {

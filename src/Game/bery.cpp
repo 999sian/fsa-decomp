@@ -42,7 +42,7 @@ extern "C" s32 fn_802373EC(s32 player);
 extern "C" s32 fn_8023725C(s32 player);
 extern "C" void fn_8038470C(s32 player, s32 msg);
 extern "C" u8 fn_80388CAC(s32 player, void* p);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern void* lbl_8053AAF8;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 kind, s32 room, void* pos, u32 param, s32 a, s32 b);
 
@@ -279,7 +279,7 @@ extern "C" void fn_8038DE74(Bery* this_) {
         fn_8038470C(this_->mPlayer, this_->mMsg);
         this_->mState = 2;
     } else if (fn_80388CAC(this_->mPlayer, this_->m198) == 1) {
-        this_->mChildId = Actor_CreateByID(fn_801F856C(), 'BFRY', this_->mRoom, this_->mPos,
+        this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, this_->mPos,
                                            ((this_->mKind & 0xf) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
         if (this_->mChildId >= 0) {
             this_->mState = 5;
@@ -484,7 +484,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 n = fn_80237810(fn_8022F340(this_->mPlayer));
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(fn_801F856C(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
                 fn_801F0E34(this_, 0x40090, 0);
                 this_->mState = 3;
                     }
@@ -496,7 +496,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                         fn_8038470C(this_->mPlayer, this_->mMsg);
                         this_->mState = 2;
                     } else if (fn_80388CAC(this_->mPlayer, this_->m198)) {
-                        this_->mChildId = Actor_CreateByID(fn_801F856C(), 'BFRY', this_->mRoom, &this_->mPos, ((this_->mKind & 15) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
+                        this_->mChildId = Actor_CreateByID(GetActorPool(), 'BFRY', this_->mRoom, &this_->mPos, ((this_->mKind & 15) << 4) | 3 | ((this_->mPlayer & 3) << 8), -1, -1);
                         if (this_->mChildId >= 0) {
                             this_->mKind = 11; this_->mState = 5;
                             if (this_->mSw[fn_8022F340(this_->mPlayer)] != 0) {
@@ -516,7 +516,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 n = fn_80237810(fn_8022F340(this_->mPlayer));
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(fn_801F856C(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
                 fn_801F0E34(this_, 0x40090, 0);
                 this_->mState = 3;
             }
@@ -536,7 +536,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             if (this_->m240-- == 0) this_->m248 = 1;
             break;
         case 5:
-            if (!ActorPool_GetByHandle(fn_801F856C(), this_->mChildId)) {
+            if (!ActorPool_GetByHandle(GetActorPool(), this_->mChildId)) {
                 if (this_->mParam == 2) { this_->m240 = 180; this_->mState = 4; }
                 else { this_->mKind = 0; this_->mState = 6; }
             }
@@ -575,7 +575,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     this_->mStart.z = lbl_80543114; this_->m264 = 0;
                     s32 room = this_->mRoom;
                     if (room < 8) fn_8013CC50(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
-                    else Actor_CreateByID(fn_801F856C(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
+                    else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
                     fn_801F0E34(this_, 0x30022, 0);
                     this_->mStart.x = this_->mPos.x; this_->mStart.y = this_->mPos.y; this_->mStart.z = this_->mPos.z;
                     this_->mStart.x = fn_8023E724(this_->mPlayer)->x;
@@ -592,7 +592,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 if (this_->mKind != 11) {
                     s32 room = this_->mRoom;
                     if (room < 8) fn_8013CC50(room, &this_->mStart, lbl_80543100, 0x3d0, 0, 0, 0, 0, 1);
-                    else Actor_CreateByID(fn_801F856C(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
+                    else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
                     this_->mState = 10;
                 } else { this_->m264 = 3; this_->m268 = 7; this_->m26C = 3; this_->mState = 10; }
             } else this_->m264++;
@@ -664,7 +664,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 n = fn_80237810(fn_8022F340(this_->mPlayer));
                 fn_80236554(fn_8022F340(this_->mPlayer), n, 0);
                 s32 room = this_->mRoom;
-                if (room >= 8) Actor_CreateByID(fn_801F856C(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
+                if (room >= 8) Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mPos, (this_->mPlayer & 3) | 4, -1, -1);
                 
                     }
                 }

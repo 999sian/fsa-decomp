@@ -391,7 +391,7 @@ extern "C" int fn_80113E98(char* self) {
     return 0;
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F7A08(void*,u32);
 extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_802B3A3C(void*);
@@ -459,11 +459,11 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         *(s32*)(self+0x2c8)=fn_8013CC50(*(void**)(self+4),self+0xc,((u16*)(base+0x170))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
         *(s32*)(self+0x2cc)=fn_8013CC50(*(void**)(self+4),self+0xc,((u16*)(base+0x180))[*(s32*)(self+0x238)],0,0.5f,2,0,0,1);
         *(s32*)(self+0x2a4)=fn_8013CC50(*(void**)(self+4),self+0xc,((u16*)(base+0x190))[*(s32*)(self+0x238)],0,1.0f,2,0,0,1);
-        s32 id=fn_801F7A08(fn_801F856C(),0x53574556);
-        void* actor=ActorPool_GetByHandle(fn_801F856C(),id);
+        s32 id=fn_801F7A08(GetActorPool(),0x53574556);
+        void* actor=ActorPool_GetByHandle(GetActorPool(),id);
         if(actor) fn_802B3A3C(actor);
-        id=fn_801F7A08(fn_801F856C(),0x53455632);
-        actor=ActorPool_GetByHandle(fn_801F856C(),id);
+        id=fn_801F7A08(GetActorPool(),0x53455632);
+        actor=ActorPool_GetByHandle(GetActorPool(),id);
         if(actor) Sev2_ClearField_0x280(actor);
         fn_801F0E34(self,0x400d5,0);
         break;
@@ -528,7 +528,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
         if(kind!=0 && kind<6) {
             spawnPos=*(JGeometry::TVec3f*)(self+0x24);
             spawnPos.z=20.0f;
-            Actor_CreateByID(fn_801F856C(),0x43524e56,*(s32*)(self+4),&spawnPos,kind,-1,-1);
+            Actor_CreateByID(GetActorPool(),0x43524e56,*(s32*)(self+4),&spawnPos,kind,-1,-1);
         }
         break;
     }
@@ -585,7 +585,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
             if(kind<6) {
                 finalPos=*(JGeometry::TVec3f*)(self+0x24);
                 finalPos.z=20.0f;
-                Actor_CreateByID(fn_801F856C(),0x43524e56,*(s32*)(self+4),&finalPos,kind,-1,-1);
+                Actor_CreateByID(GetActorPool(),0x43524e56,*(s32*)(self+4),&finalPos,kind,-1,-1);
             }
         }
         break;

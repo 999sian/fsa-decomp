@@ -34,7 +34,7 @@ extern "C" void* fn_801BD108(void* this_, s16 freeFlag) {
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void* mgr, s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801BD8C0(void* obj, const JGeometry::TVec3<f32>& pos, s32 angle);
 extern const f32 lbl_8053EC70;
@@ -76,7 +76,7 @@ extern "C" void fn_801BD198(u8* this_) {
     pos.y += (f32)*(s32*)(this_ + 0x2f4) * dy;
     u8* p = this_;
     for (s32 i = 0; i < *(s32*)(this_ + 0x2a8); i++) {
-        fn_801BD8C0(ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x2ac)), pos, *(s16*)(this_ + 0x2fc));
+        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x2ac)), pos, *(s16*)(this_ + 0x2fc));
         pos.x += dx;
         pos.y += dy;
         p += 4;
@@ -208,8 +208,8 @@ extern "C" void fn_801BD348(u8* this_) {
     p = this_;
     for (i = 0; i < self->mNumBalls; i++) {
         flag = self->mKeepBalls ? 0 : 1;
-        *(s32*)(p + 0x2ac) = Actor_CreateByID(fn_801F856C(), 'FBOB', self->mRoom, &pos, flag, -1, -1);
-        fn_801BD8C0(ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x2ac)), pos, self->mBallAngle);
+        *(s32*)(p + 0x2ac) = Actor_CreateByID(GetActorPool(), 'FBOB', self->mRoom, &pos, flag, -1, -1);
+        fn_801BD8C0(ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x2ac)), pos, self->mBallAngle);
         pos.x += dx;
         pos.y += dy;
         p += 4;

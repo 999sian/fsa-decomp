@@ -1343,7 +1343,7 @@ extern "C" void fn_8023061C(s32 idx, s32 p);
 extern "C" f32* fn_8023E724(s32 idx);
 extern "C" void fn_8023DFF4(s32 idx, f32* pos);
 extern "C" bool fn_80236BEC(s32 idx);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 id, void* list, s32 max);
 extern const f32 lbl_8053E0EC;
 extern const f32 lbl_8053E0CC;
@@ -1526,7 +1526,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             break;
         }
         if (mode == 0 || mode == 1) {
-            count = fn_801F7818(fn_801F856C(), 0x46495245, *(u32*)(this_ + 4), list, -1);
+            count = fn_801F7818(GetActorPool(), 0x46495245, *(u32*)(this_ + 4), list, -1);
             cur = list;
             for (j = 0; j < count; cur++, j++) {
                 p = (char*)*cur;

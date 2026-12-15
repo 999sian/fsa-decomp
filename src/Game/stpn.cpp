@@ -10,7 +10,7 @@ struct StpnActorList {
     void* actors[(0x1008 - 8) / 4];
     s32 count; // 0x1008
 };
-extern "C" StpnActorList* fn_801F856C();
+extern "C" StpnActorList* GetActorPool();
 extern "C" void fn_802AC09C(void* actor);
 extern "C" void fn_80134FBC(void* obj, s32 on);
 extern "C" void fn_80458658(void* obj, s32 on);
@@ -20,9 +20,9 @@ extern void* lbl_8053AF80;
 extern void* lbl_804AA2D8[];
 
 static inline void stpnRelease() {
-    s32 n = fn_801F856C()->count;
+    s32 n = GetActorPool()->count;
     for (s32 i = 0; i < n; i++) {
-        void* a = fn_801F856C()->actors[i];
+        void* a = GetActorPool()->actors[i];
         if (a != 0 && *(u32*)((char*)a + 0x1a0) == 0x49544d53) {
             fn_802AC09C(a);
         }
@@ -33,11 +33,11 @@ static inline void stpnRelease() {
 
 // NONMATCHING (99.3%): retail puts n in r31 and the byte offset in r30.
 extern "C" void fn_802ED140(void* this_) {
-    s32 n = fn_801F856C()->count;
+    s32 n = GetActorPool()->count;
     s32 off;
     s32 i;
     for (i = 0, off = 0; i < n; i++) {
-        void* a = *(void**)((char*)fn_801F856C() + 8 + off);
+        void* a = *(void**)((char*)GetActorPool() + 8 + off);
         if (a != 0 && *(u32*)((char*)a + 0x1a0) == 0x49544d53) {
             fn_802AC09C(a);
         }

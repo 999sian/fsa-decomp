@@ -77,7 +77,7 @@ extern "C" void fn_803239A0(char* this_) {
 #include "JSystem/JParticle/JPAEmitter.h"
 extern "C" void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" s32 fn_801F26CC(void*, void*);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F2618(void*, void*, u32);
 extern "C" u8 fn_801F2A10(void*, u32, u32, u32, u32);
@@ -172,7 +172,7 @@ extern "C" void fn_80323B68(char* this_) {
         }
         s32 index = fn_801F26CC(this_, lbl_80471840);
         if (index >= 0) {
-            u8* other = (u8*)ActorPool_GetByHandle(fn_801F856C(), index);
+            u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), index);
             if (other && (*(u32*)(other + 0x1a0) == 'FLME' || (*(u32*)(other + 0x1a0) == 'BLZ2' && *(u16*)(other + 0x94) == 1))) ((Actor*)this_)->detach();
         }
         if (*(u8*)(this_ + 0x268) == 1) --*(s32*)(this_ + 0x260);
@@ -185,7 +185,7 @@ extern "C" void fn_80323B68(char* this_) {
             {
                 s32 room = *(s32*)(this_ + 4);
                 if (room < 8) fn_8013CC50(room, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-                else Actor_CreateByID(fn_801F856C(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
+                else Actor_CreateByID(GetActorPool(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
             }
             if (hit) {
                 if (lbl_80541B78 != collision.x) {
@@ -238,7 +238,7 @@ extern "C" void fn_80323B68(char* this_) {
             else fn_801F0E34(this_, 0x50075, 0);
             s32 room = *(s32*)(this_ + 4);
             if (room < 8) fn_8013CC50(room, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-            else Actor_CreateByID(fn_801F856C(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
+            else Actor_CreateByID(GetActorPool(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
             *(s32*)(this_ + 0x230) = 1;
             break;
         }

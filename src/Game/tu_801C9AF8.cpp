@@ -28,7 +28,7 @@ extern "C" BOOL fn_801CAEF4(void* this_, const f32* pos, s32 room) {
 extern const f32 lbl_8053EF20;
 extern const f32 lbl_8053EF2C;
 extern "C" u8 fn_801C53C4(void* p);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
@@ -41,9 +41,9 @@ extern "C" u8 fn_801CA0F8(char* p) {
         return 0;
     }
     u8 r = 0;
-    s32 id = fn_801F82CC(fn_801F856C(), p, *(u8*)(p + 0x195), lbl_8053EF2C);
+    s32 id = fn_801F82CC(GetActorPool(), p, *(u8*)(p + 0x195), lbl_8053EF2C);
     if (id >= 0 && id != *(s32*)(p + 0x198)) {
-        char* a = ActorPool_GetByHandle(fn_801F856C(), id);
+        char* a = ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0) {
             switch (*(s32*)(a + 0x1a0)) {
             case 'SWBM':

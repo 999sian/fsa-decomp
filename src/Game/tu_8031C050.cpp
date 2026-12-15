@@ -131,7 +131,7 @@ extern "C" const s32 lbl_804716E0[];
 extern "C" s32 lbl_804AB160[];
 extern "C" void* lbl_8053AED0;
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void detach__5ActorFv(Actor* p);
 extern "C" void* Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -365,7 +365,7 @@ extern "C" void fn_8031C598(Actor* p) {
                     } else {
                         fn_80230498(hit, &playerPos, 0xed, 255, -128, -128, 1);
                     }
-                    Actor_CreateByID(fn_801F856C(), 0x494d5550, *(s32*)(self + 4), &spawn,
+                    Actor_CreateByID(GetActorPool(), 0x494d5550, *(s32*)(self + 4), &spawn,
                         (*(u32*)(self + 0x90) & 3) + 0xa00000 + (hit << 24) + (hit << 26) + 4, -1, -1);
                     detach__5ActorFv(p);
                     return;

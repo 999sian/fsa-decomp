@@ -13,7 +13,7 @@ extern "C" void fn_8022FE80(s32, void*, void*, s32, s32);
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D9FF4(void*, s32, s32);
 extern "C" void fn_802DA8DC(void*);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, s32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void detach__5ActorFv(void*);
@@ -117,7 +117,7 @@ extern "C" void fn_80128728(void* p, s32 x) {
     }
     case 6:
         fn_80458FF0(lbl_8053AF80, 0x100001d, 0, 0);
-        Actor_CreateByID(fn_801F856C(), 0x53455632, *(s32*)((u8*)p + 4), (u8*)p + 0xc, 0x2000, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x53455632, *(s32*)((u8*)p + 4), (u8*)p + 0xc, 0x2000, -1, -1);
         break;
     case 7: {
         JGeometry::TVec3<f32> pos((f32)(s32)JUTVideo::getManager()->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::getManager()->getEfbHeight() / 2.0f - lbl_8053CAEC, lbl_8053CAE4);
@@ -132,9 +132,9 @@ extern "C" void fn_80128728(void* p, s32 x) {
         fn_80458F9C(lbl_8053AF80, 0x96);
         break;
     case 9: {
-        s32 id = fn_801F7A08(fn_801F856C(), 0x53455632);
+        s32 id = fn_801F7A08(GetActorPool(), 0x53455632);
         if (id >= 0) {
-            void* a = ActorPool_GetByHandle(fn_801F856C(), id);
+            void* a = ActorPool_GetByHandle(GetActorPool(), id);
             if (a != 0) {
                 detach__5ActorFv(a);
             }

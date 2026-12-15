@@ -57,7 +57,7 @@ struct Swt4ActorList {
     Actor* actors[1024];
     s32 count;
 };
-extern "C" u8* fn_801F856C();
+extern "C" u8* GetActorPool();
 extern u8* lbl_8053AAF8;
 extern u8* lbl_8053AB10;
 #define SWT4_S32(p, o) (*(s32*)((u8*)(p) + (o)))
@@ -134,10 +134,10 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 2:
         if(fn_8023077C()) {
-            s32 count = ((Swt4ActorList*)fn_801F856C())->count;
+            s32 count = ((Swt4ActorList*)GetActorPool())->count;
             for(i=0;i<4;i++) {
                 for(j=0;j<count;j++) {
-                    u8* actor = (u8*)((Swt4ActorList*)fn_801F856C())->actors[j];
+                    u8* actor = (u8*)((Swt4ActorList*)GetActorPool())->actors[j];
                     if(actor && SWT4_U32(actor,0x1a0)==0x53575448 && p->switchId[i]==(SWT4_U32(actor,0x90)>>27)) {
                         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
                         pos.x=((s32)pos.x/16)*16+8;

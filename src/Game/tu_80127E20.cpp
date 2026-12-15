@@ -17,7 +17,7 @@ struct FzraActor {
     /* 0x258 */ u8 mGroupSide;
 };
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" FzraActor* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void fn_80126A4C(FzraActor* fzra, s32 mode);
 extern "C" u8 fn_80126EF8(FzraActor* fzra);
@@ -46,7 +46,7 @@ public:
 };
 
 static inline FzraActor* getActor(s32 id) {
-    return ActorPool_GetByHandle(fn_801F856C(), id);
+    return ActorPool_GetByHandle(GetActorPool(), id);
 }
 
 extern "C" void fn_80127E20(FzraRegistry* reg, const JGeometry::TVec3<f32>& pos) {

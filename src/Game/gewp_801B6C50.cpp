@@ -61,7 +61,7 @@ public:
 struct GewpEffMgr { u8 pad[0xc]; JPAEmitterManager* mgr; };
 
 extern "C" void fn_80128C58(s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* reg);
 extern "C" void* fn_801F6884(void* reg);
 extern "C" JPABaseEmitter* fn_8013CC50(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -131,7 +131,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
         }
         p->x25c = fn_801B7550();
         p->x260 = p->x25c;
-        if (fn_801F68E0(fn_801F856C()) == 0) {
+        if (fn_801F68E0(GetActorPool()) == 0) {
             break;
         }
         {
@@ -216,7 +216,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
             fn_801F71A4(&p->x260, p->x25c, 0.5f, 5.0f);
             if ((f32)__fabs(p->x260 - p->x25c) < 1.0f) {
                 p->x260 = p->x25c;
-                fn_801F6884(fn_801F856C());
+                fn_801F6884(GetActorPool());
                 lbl_8053AC00 = 0;
                 p->timers[2] = 40;
                 p->state = 0;
@@ -253,7 +253,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
     case 7:
         GEWP_ROOT->x20->b216 = 1;
         p->state = 8;
-        fn_801F6884(fn_801F856C());
+        fn_801F6884(GetActorPool());
         p->b11c = 0;
         break;
     case 8:

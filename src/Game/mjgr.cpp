@@ -34,7 +34,7 @@ void EmptyHook_802E7DB4(void) {}
 extern "C" void* fn_802D6A9C(void);
 
 // ---- fn_802E7DB8: look for an opened key block (KEY0) overlapping us ----
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* mgr, u32 id, s32 start);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void* fn_801EE434(void* handle);
@@ -60,12 +60,12 @@ extern "C" u8 fn_802E7DB8(char* p) {
     me.addPos(org);
     JGeometry::TVec3<f32> pos;
     while (true) {
-        found = fn_801F78F4(fn_801F856C(), 'KEY0', id);
+        found = fn_801F78F4(GetActorPool(), 'KEY0', id);
         id = found;
         if (found < 0) {
             return 0;
         }
-        key = ActorPool_GetByHandle(fn_801F856C(), found);
+        key = ActorPool_GetByHandle(GetActorPool(), found);
         if (key == 0 || *(s32*)(key + 0x280) != 6) {
             continue;
         }
@@ -139,11 +139,11 @@ extern "C" void fn_802E80A0(char* p) {
     id = -1;
     JGeometry::TVec3<f32> pos;
     while (true) {
-        id = fn_801F78F4(fn_801F856C(), 'KEY0', id);
+        id = fn_801F78F4(GetActorPool(), 'KEY0', id);
         if (id < 0) {
             break;
         }
-        char* key = ActorPool_GetByHandle(fn_801F856C(), id);
+        char* key = ActorPool_GetByHandle(GetActorPool(), id);
         if (key == 0 || *(s32*)(key + 0x280) != 6 || *(s32*)(key + 0x240) == 0) {
             continue;
         }
@@ -165,7 +165,7 @@ extern "C" void fn_802E80A0(char* p) {
     if (best < 0) {
         return;
     }
-    char* key = ActorPool_GetByHandle(fn_801F856C(), best);
+    char* key = ActorPool_GetByHandle(GetActorPool(), best);
     s32 alpha = (0x40 - bestDist) * 4;
     pos = *(JGeometry::TVec3<f32>*)(key + 0xc);
     if (*(void**)(p + 0x238) == 0) {
@@ -285,14 +285,14 @@ extern "C" void fn_802E83DC(char* p) {
             b.addPos(px, py);
             for (i = 0; i < 4; i++) {
                 if (fn_8023B0F4(i, &b, *(u32*)(p + 0x4), lbl_80541268, 0) == 1 && fn_8023EEB4(i) == 'KEY0') {
-                    key = ActorPool_GetByHandle(fn_801F856C(), fn_8023EF50(i));
+                    key = ActorPool_GetByHandle(GetActorPool(), fn_8023EF50(i));
                     if (key != 0 && *(s32*)(key + 0x280) == 6) {
                         kp = *(JGeometry::TVec3<f32>*)(key + 0xc);
                         *(s32*)(p + 0x244) = 1;
                         *(s32*)(p + 0x24c) = 20;
                         room = *(s32*)(p + 0x4);
                         if (room >= 8) {
-                            Actor_CreateByID(fn_801F856C(), 'KMRI', room, &kp, 0, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'KMRI', room, &kp, 0, -1, -1);
                         } else {
                             JGeometry::TVec3<f32> fx(kp);
                             if (*(void**)(p + 0x230) != 0) {
@@ -344,7 +344,7 @@ extern "C" void fn_802E83DC(char* p) {
         (*(s32*)(p + 0x24c))--;
         if (*(s32*)(p + 0x24c) == 0) {
             param = (*(u32*)(p + 0x90) & ~0xff) | lbl_8046F270[*(s32*)(p + 0x248)];
-            Actor_CreateByID(fn_801F856C(), 'CIRC', *(s32*)(p + 0x4), p + 0xc, param, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'CIRC', *(s32*)(p + 0x4), p + 0xc, param, -1, -1);
             *(s32*)(p + 0x244) = 3;
             *(s32*)(p + 0x24c) = 60;
         }

@@ -149,7 +149,7 @@ struct GnefActorMgr {
     GnefActor* mActors[0x400]; // 0x08
     s32 mCount; // 0x1008
 };
-extern "C" GnefActorMgr* fn_801F856C(void);
+extern "C" GnefActorMgr* GetActorPool(void);
 extern const f32 lbl_80541404;
 extern "C" void fn_802EEA24(u8 v);
 struct GnefSlot {
@@ -246,7 +246,7 @@ static inline void gnefView() {
 }
 static inline void gnefSetLink(s32 index, u8 flag) {
     if (index >= 0) {
-        GnefActor* actor = ((GnefActorMgr*)((u8*)fn_801F856C() + index * 4))->mActors[0];
+        GnefActor* actor = ((GnefActorMgr*)((u8*)GetActorPool() + index * 4))->mActors[0];
         if (actor && actor->mName == 'SLR4') fn_802EEA24(flag);
     }
 }
@@ -271,7 +271,7 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         fn_802D6A9C();
         if (!fn_802DCD0C()) {
             gnefCamera(self);
-            fn_801F856C();
+            GetActorPool();
             if (fn_801F68E0()) {
                 self->m250 = 20; self->m24C++;
                 fn_80458FF0(lbl_8053AF80, 0x0100000d, 0, 0);
@@ -296,14 +296,14 @@ extern "C" void fn_802ED984(GnefSelf* self) {
         gnefCamera(self); gnefView();
         self->m250--;
         if (self->m250 <= 0) {
-            fn_801F856C(); fn_801F6884();
+            GetActorPool(); fn_801F6884();
             gnefSetLink(self->m260, 0); gnefSetLink(self->m264, 0);
             self->m24C++;
         }
         break;
     case 4:
         if (fn_802D800C(fn_802D6A9C(), self->m258)) {
-            fn_801F856C();
+            GetActorPool();
             if (fn_801F68E0()) {
                 gnefSetLink(self->m260, 1); gnefSetLink(self->m264, 1);
                 self->m250 = 60; self->m24C = 5;
@@ -329,7 +329,7 @@ self->mHandles[3] = fn_8013CC50(self->m04,&self->x,data->wind[index+3],0,-1,0,0,
         self->m250--;
         if (self->m250 <= 0) {
             fn_802D8050(fn_802D6A9C(), self->m25C, 1, 255);
-            fn_801F856C(); fn_801F6884();
+            GetActorPool(); fn_801F6884();
             for (s32 i=0;i<4;i++) fn_8022CA6C(i,5,0);
             gnefSetLink(self->m260, 0); gnefSetLink(self->m264, 0);
             self->m24C++;
@@ -442,12 +442,12 @@ struct GnefObj {
 #pragma opt_propagation off
 extern "C" void fn_802EE704(GnefObj* this_) {
     s32 offset;
-    s32 count = fn_801F856C()->mCount;
+    s32 count = GetActorPool()->mCount;
     s32 n = 0;
     s32 i = 0;
     offset = 0;
     for (; i < count; offset += 4, i++) {
-        GnefActor* a = *(GnefActor**)((u8*)fn_801F856C() + offset + 8);
+        GnefActor* a = *(GnefActor**)((u8*)GetActorPool() + offset + 8);
         if (a != 0 && a->mName == 'WARP' && this_->m25C == a->v3C()) {
             JGeometry::TVec3f pos = a->mPos;
             pos.x = this_->x;
@@ -458,7 +458,7 @@ extern "C" void fn_802EE704(GnefObj* this_) {
     n = 0;
     offset = 0;
     for (s32 j = 0; j < count; offset += 4, j++) {
-        GnefActor* a = *(GnefActor**)((u8*)fn_801F856C() + offset + 8);
+        GnefActor* a = *(GnefActor**)((u8*)GetActorPool() + offset + 8);
         if (a != 0 && a->mName == 'SLR4') {
             this_->m260[n++] = j;
             fn_802EEA24(1);

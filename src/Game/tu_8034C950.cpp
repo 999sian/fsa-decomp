@@ -53,7 +53,7 @@ extern "C" u16 fn_8022461C(void* pos, s32 room);
 extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
 extern "C" void fn_8013CC50(s32 room, void* pos, f32 f, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802DEB58(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" s32 fn_8023CB24(s32 holder);
 extern "C" s32 fn_8023CA88(s32 holder);
@@ -110,7 +110,7 @@ extern "C" void fn_8034C9D4(Actor* a) {
             Vec pos;
             *(JGeometry::TVec3<f32>*)&pos = *(JGeometry::TVec3<f32>*)&a->field_0C;
             pos.z = 0.0f;
-            Actor_CreateByID(fn_801F856C(), 0x4b4d5249u, a->field_04, (f32*)&pos, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4b4d5249u, a->field_04, (f32*)&pos, 0, -1, -1);
         } else {
             fn_8013CC50(a->field_04, &a->field_0C, 1.0f, 0x8a, 1, 0, 0, 0, 1);
             fn_8013CC50(a->field_04, &a->field_0C, 1.0f, 0x8b, 1, 0, 0, 0, 1);
@@ -372,7 +372,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
         p->timer--;
         if(p->timer<=0 && p->field_384==1 && p->field_370==1) {
             for(s32 i=0;i<p->storedCount;i++) {
-                Actor_CreateByID(fn_801F856C(),p->stored[i].id,a->field_04,(f32*)&p->stored[i].position,
+                Actor_CreateByID(GetActorPool(),p->stored[i].id,a->field_04,(f32*)&p->stored[i].position,
                     p->stored[i].param,p->stored[i].slot,-1);
             }
             p->field_384=0;
@@ -383,7 +383,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
         }
     }
 }
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u16 fn_80226850(void* p, s32 q);
 extern "C" void fn_8034D99C(Actor* a) {
     u8* p = (u8*)a;
@@ -401,12 +401,12 @@ extern "C" void fn_8034D99C(Actor* a) {
         maxX += a->field_0C.x;
         minY += a->field_0C.y;
         maxY += a->field_0C.y;
-        s32 count = *(s32*)((u8*)fn_801F856C() + 0x1008);
+        s32 count = *(s32*)((u8*)GetActorPool() + 0x1008);
         s32 j;
         s32 i = 0;
         j = 0;
         for (; i < count; j += 4, i++) {
-            Actor* e = *(Actor**)((u8*)fn_801F856C() + j + 8);
+            Actor* e = *(Actor**)((u8*)GetActorPool() + j + 8);
             if (e != 0 && a->field_198 != e->field_198 && e->field_11C == 1 && (s32)a->field_04 == (s32)e->field_04) {
                 u8 ok = (e->field_24.x >= minX && e->field_24.y >= minY && e->field_24.x < maxX && e->field_24.y < maxY);
                 if (ok == 1) {

@@ -30,7 +30,7 @@ extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" u8 fn_801F2A10(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F6874(s32 angle);
 extern "C" void fn_801F8544(void* mgr, u32 id, s32 room, void* pos, s32 flag);
@@ -243,7 +243,7 @@ bounce:
         *(s32*)(this_ + 0xb0) = 0;
         r30 = *(s32*)(this_ + 0x258);
         if (r30 >= 0) {
-            tgt = (char*)ActorPool_GetByHandle(fn_801F856C(), r30);
+            tgt = (char*)ActorPool_GetByHandle(GetActorPool(), r30);
             if (tgt != 0) {
                 s32 i = ((u16)(fn_801F6874(*(s32*)(tgt + 0x98)) - *(u16*)(this_ + 0x25c)) >> 5) * 2;
                 f32 dx;
@@ -271,7 +271,7 @@ bounce:
             }
         }
         if (*(s32*)(this_ + 0x230) == 4) {
-            fn_801F8544(fn_801F856C(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 1);
+            fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(this_ + 4), this_ + 0xc, 1);
         }
         *(u8*)(this_ + 0x11c) = 0;
         break;

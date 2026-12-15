@@ -133,7 +133,7 @@ extern "C" void fn_8030EC18(Actor* p) {
     }
 }
 
-extern "C" u8* fn_801F856C(void);
+extern "C" u8* GetActorPool(void);
 extern "C" void fn_801F31C4(void* a, f32* box);
 #include "JSystem/JGeometry.h"
 struct SmriActor : Actor {
@@ -211,9 +211,9 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  JGeometry::TBox2f pb;
  pb.set(*(JGeometry::TBox2f*)&p->field_60); pb.addPos(*(JGeometry::TVec2<f32>*)&p->field_0C);
  if(p->state<=6 && p->field_C4==0 && p->field_0C.z<=lbl_8054173C){
- n=*(s32*)(fn_801F856C()+0x1008);
+ n=*(s32*)(GetActorPool()+0x1008);
  for(i=0;i<n;i++){
- Actor* other=*(Actor**)(fn_801F856C()+8+i*4);
+ Actor* other=*(Actor**)(GetActorPool()+8+i*4);
  if(other && other->field_11C && (s32)other->field_04==(s32)p->field_04 && other->field_1A0=='OBLF'){
  JGeometry::TBox2f box;
  fn_801F31C4(other,(f32*)&box);
@@ -223,8 +223,8 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  if(overlap.intersect(box)){
  s32 index=-1;
  for(;;){
- s32 found=fn_801F78F4(fn_801F856C(),'SMRI',index); index=found; if(found<0)break;
- SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(fn_801F856C(),found);
+ s32 found=fn_801F78F4(GetActorPool(),'SMRI',index); index=found; if(found<0)break;
+ SmriActor* actor=(SmriActor*)ActorPool_GetByHandle(GetActorPool(),found);
  if(actor->state!=8)continue;
  if(actor->field_110!=p->field_110)continue;
  actor->state=9; break;
@@ -296,11 +296,11 @@ extern "C" void fn_8030EDBC(SmriActor* p) {
  p->field_11C=0;
  }else p->field_3C.z-=lbl_80541764;break;
  case 8:
- for(u32 i=0;i<4;i++){s32 param=p->field_110;Actor_CreateByID(fn_801F856C(),'FIRE',p->field_04,&p->field_0C,(i*16|0x1000)|(param&3),-1,param);}
+ for(u32 i=0;i<4;i++){s32 param=p->field_110;Actor_CreateByID(GetActorPool(),'FIRE',p->field_04,&p->field_0C,(i*16|0x1000)|(param&3),-1,param);}
  fn_8013CC50(p->field_04,&p->field_0C,0x95,0,0,0,0,1,lbl_80541744);
  fn_8013CC50(p->field_04,&p->field_0C,0x96,0,0,0,0,1,lbl_80541744);
  p->field_11C=0;break;
- case 9:{Actor* actor=ActorPool_GetByHandle(fn_801F856C(),p->handle);if(actor)fn_803511F0(actor);p->field_11C=0;break;}
+ case 9:{Actor* actor=ActorPool_GetByHandle(GetActorPool(),p->handle);if(actor)fn_803511F0(actor);p->field_11C=0;break;}
  }
 }
 

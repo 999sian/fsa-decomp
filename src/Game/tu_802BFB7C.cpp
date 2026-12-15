@@ -147,7 +147,7 @@ extern "C" const f32 lbl_80540C3C;
 extern "C" void fn_8037AE30(void* a);
 extern "C" void* fn_8023E724(s32 a);
 extern "C" s32 fn_8023DE58(s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* a, u32 id, void* rec, void* d, s32 e, s32 f, s32 g);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D6F38(void* a, void* b, void* c, s32 d, s32 e);
@@ -199,7 +199,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                         original = baseValue + roomBits;
                         original = offset + original;
                         ownDestination = fn_8023DE58(i);
-                        void* manager = fn_801F856C();
+                        void* manager = GetActorPool();
                         Actor_CreateByID(manager, 0x494D5550, (void*)ownDestination, &pos, original, -1, -1);
                     } else {
                         u32 baseValue = *(const u32*)(table + tableOffset);
@@ -208,7 +208,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                         u32 param = sum + 0x30000000;
                         param = offset + param;
                         destination = fn_8023DE58(i);
-                        void* manager = fn_801F856C();
+                        void* manager = GetActorPool();
                         Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
                     }
                 }
@@ -219,7 +219,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                     u32 param = baseValue + roomBits;
                     param = offset + param;
                     destination = fn_8023DE58(i);
-                    void* manager = fn_801F856C();
+                    void* manager = GetActorPool();
                     Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
                 } else {
                     u32 baseValue = *(const u32*)(table + tableOffset);
@@ -228,7 +228,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                     u32 param = sum + 0x30000000;
                     param = offset + param;
                     destination = fn_8023DE58(i);
-                    void* manager = fn_801F856C();
+                    void* manager = GetActorPool();
                     Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
                 }
             }
@@ -239,7 +239,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                 u32 param = baseValue + roomBits;
                 param = offset + param;
                 destination = fn_8023DE58(i);
-                void* manager = fn_801F856C();
+                void* manager = GetActorPool();
                 Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
             } else {
                 u32 baseValue = *(const u32*)(table + tableOffset);
@@ -248,7 +248,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
                 u32 param = sum + 0x30000000;
                 param = offset + param;
                 destination = fn_8023DE58(i);
-                void* manager = fn_801F856C();
+                void* manager = GetActorPool();
                 Actor_CreateByID(manager, 0x494D5550, (void*)destination, &pos, param, -1, -1);
             }
         }

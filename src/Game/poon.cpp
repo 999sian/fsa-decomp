@@ -139,7 +139,7 @@ extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801EEC98(char* this_, s32 h, s16* a, s32* b, f32* c, s32 d, s32 e, s32 f);
 extern "C" u8 fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_80237948(s32 a, void* v);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
 extern "C" void fn_8013CC50(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
@@ -250,7 +250,7 @@ extern "C" void fn_80167C94(char* this_) {
         }
         r29 = *(s32*)(this_ + 0x9c);
         void* o;
-        if (r29 >= 0 && (o = ActorPool_GetByHandle(fn_801F856C(), r29)) != 0) {
+        if (r29 >= 0 && (o = ActorPool_GetByHandle(GetActorPool(), r29)) != 0) {
             f32 angle = JMath::atanTable_.atan2_(*(f32*)((char*)o + 0xc) - *(f32*)(this_ + 0xc), *(f32*)((char*)o + 0x10) - *(f32*)(this_ + 0x10));
             angle *= 10430.4f;
             ang = angle;

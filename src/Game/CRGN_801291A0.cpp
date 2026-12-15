@@ -14,7 +14,7 @@ extern const f32 lbl_8053CB28;
 extern "C" char lbl_8049E5B8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" s32 fn_80129200(Actor*);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 struct CRGNState {
     u8 pad00[0x90];
@@ -74,7 +74,7 @@ extern "C" s32 fn_80129200(Actor* self)
     }
     switch (index) {
     case 0:
-        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(fn_801F856C(), 0x4352544c, self->field_04, &pos.x, p->flags280, -1, -1);
+        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 0x4352544c, self->field_04, &pos.x, p->flags280, -1, -1);
         break;
     case 2: {
         f32 random = crgnRandomFrom(lbl_8053AAF8, 0x19660d);
@@ -89,15 +89,15 @@ extern "C" s32 fn_80129200(Actor* self)
         } else {
             param = item | 0x400180;
         }
-        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(fn_801F856C(), 0x4c535449, self->field_04, &pos.x, param, -1, -1);
+        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 0x4c535449, self->field_04, &pos.x, param, -1, -1);
         fn_801F0E34(self, 0x3004a, 0);
         break;
     }
     case 3:
-        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(fn_801F856C(), 0x4e4e4a4e, self->field_04, &pos.x, 1, -1, -1);
+        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 0x4e4e4a4e, self->field_04, &pos.x, 1, -1, -1);
         break;
     default:
-        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(fn_801F856C(), 0x4352544c, self->field_04, &pos.x, 0, -1, -1);
+        *(s32*)((u8*)self + 0x23c) = Actor_CreateByID(GetActorPool(), 0x4352544c, self->field_04, &pos.x, 0, -1, -1);
         break;
     }
     *(s32*)((u8*)self + 0x238) = 0;
@@ -135,7 +135,7 @@ extern "C" void fn_80129598(Actor* p) {
         if (id < 0) {
             flag = 1;
         } else {
-            obj = ActorPool_GetByHandle(fn_801F856C(), id);
+            obj = ActorPool_GetByHandle(GetActorPool(), id);
             if (obj == 0) {
                 flag = 1;
             } else {

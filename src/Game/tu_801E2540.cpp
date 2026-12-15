@@ -27,7 +27,7 @@ extern "C" s32 fn_801CC640(s32 h, s32 c, void* pos);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void fn_801E1594(u8* this_, s32 id);
 extern "C" u8 fn_801E1CF8(u8* this_);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* p, s32 idx);
 extern "C" void* fn_8023E724(s32 h);
 extern "C" s32 fn_801F37AC(u8* this_, s32 a, void* v, s32 b, s32 mode, s32 h);
@@ -81,7 +81,7 @@ extern "C" void fn_801CB688(s32 a, void* b, s32 c, s32 d);
 extern "C" u8 fn_801E1DE8(u8* this_);
 extern "C" void fn_801E1594(u8* this_, s32 a);
 extern "C" void fn_801F0E34(u8* this_, s32 a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" u8 fn_801E1D7C(u8* this_);
 extern "C" void fn_8023B6CC(s32 id);
@@ -109,7 +109,7 @@ extern "C" s32 fn_801E2610(u8* this_) {
                 if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                     void* p;
                     fn_801F0E34(this_, 0x5001a, 0);
-                    p = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2bc));
+                    p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                     if (p != 0) {
                         *(u16*)((u8*)p + 0x94) = 0;
                         *(u8*)((u8*)p + 0x194) = 0;
@@ -147,9 +147,9 @@ extern "C" s32 fn_801E284C(u8* this_) {
     u8* p;
     s32 ok;
 
-    id = fn_801F82CC(fn_801F856C(), this_, this_[0x195], lbl_8053F4E4);
+    id = fn_801F82CC(GetActorPool(), this_, this_[0x195], lbl_8053F4E4);
     if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
-        p = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        p = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (p != 0) {
             room = *(s32*)(this_ + 4);
             if (*(u8*)((u32)fn_802D6A9C() + 0x131df + room) == 0 && *(f32*)(this_ + 0x14) > lbl_8053F4E8 && fn_801CC8E4(p)) {
@@ -179,7 +179,7 @@ extern "C" s32 fn_801E284C(u8* this_) {
                     if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                         void* q;
                         fn_801F0E34(this_, 0x5001a, 0);
-                        q = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2bc));
+                        q = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                         if (q != 0) {
                             *(u16*)((u8*)q + 0x94) = 0;
                             *(u8*)((u8*)q + 0x194) = 0;
@@ -236,7 +236,7 @@ extern "C" s32 fn_801E2A98(u8* this_) {
             if ((*(u32*)(this_ + 0x230) & 0x80000) == 0 && *(s32*)(this_ + 0x2bc) >= 0) {
                 void* p;
                 fn_801F0E34(this_, 0x5001a, 0);
-                p = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x2bc));
+                p = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2bc));
                 if (p != 0) {
                     *(u16*)((u8*)p + 0x94) = 0;
                     *(u8*)((u8*)p + 0x194) = 0;

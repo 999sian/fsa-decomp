@@ -27,7 +27,7 @@ extern "C" void fn_802A20F0(void* a, void* b, s32 c, s32 d, u32 e, s32 f);
 extern "C" void fn_802A381C(void* a, void* b, s32 c, s32 d);
 extern "C" void fn_802A3948(void* a, void* b, s32 c, s32 d, s32 e);
 extern "C" void fn_8030C210(void* a, void* b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, u32 flags, s32 a, s32 b);
 
 
@@ -171,9 +171,9 @@ extern "C" void fn_802BC9F8(u8* p) {
                 if (!fn_802D7384(map, packed)) {
                     s32 spawn=*(s32*)(p+0x258);
                     if (spawn == -1) {
-                        Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(s32*)(p+4), tmpA, (*(u32*)(p + 0x98) << 4) | 0xf, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 0x424c5a45, *(s32*)(p+4), tmpA, (*(u32*)(p + 0x98) << 4) | 0xf, -1, -1);
                     } else {
-                        Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(s32*)(p+4), tmpA, spawn | (*(u32*)(p + 0x98) << 4), -1, *(u32*)(p + 0x110));
+                        Actor_CreateByID(GetActorPool(), 0x424c5a45, *(s32*)(p+4), tmpA, spawn | (*(u32*)(p + 0x98) << 4), -1, *(u32*)(p + 0x110));
                     }
                 }
             }
@@ -210,7 +210,7 @@ extern "C" void fn_802BC9F8(u8* p) {
             if(*(f32*)(p+0x10)!=*(f32*)(p+0x288)) continue;
             fn_802A381C(lbl_8053AC98,p+0xc,*(s32*)(p+4),0x3eb);
             room=*(s32*)(p+4);
-            if(room>=8) Actor_CreateByID(fn_801F856C(),0x4b4d5249,room,p+0xc,0,-1,-1);
+            if(room>=8) Actor_CreateByID(GetActorPool(),0x4b4d5249,room,p+0xc,0,-1,-1);
             *(f32*)(p+0x288)-=lbl_80540BBC;
             *(f32*)(p+0x10)-=lbl_80540BCC;
             if(fn_80226850(p+0xc,*(s32*)(p+4))!=0x3eb) {

@@ -50,7 +50,7 @@ struct Box4 {
     f32 x0, y0, x1, y1;
 };
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801F7818(void* mgr, u32 name, u32 room, void* list, s32 max);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 room, f32* pos, u32 param, s32 a, s32 b);
@@ -80,11 +80,11 @@ void fn_802E20D8(u8* this_)
             for (s32 i = 0; i < 80; i++) {
                 entry = &((s32*)lbl_804D4768)[i];
                 id = *entry;
-                if (id >= 0 && ActorPool_GetByHandle(fn_801F856C(), id) == 0) {
+                if (id >= 0 && ActorPool_GetByHandle(GetActorPool(), id) == 0) {
                     *entry = -1;
                     if (--lbl_8053ACB0 == 0) {
                         u8* list[1024];
-                        s32 count = fn_801F7818(fn_801F856C(), 0x47454e32, *(u32*)(this_ + 4), list, -1);
+                        s32 count = fn_801F7818(GetActorPool(), 0x47454e32, *(u32*)(this_ + 4), list, -1);
                         for (s32 j = 0; j < count; j++) {
                             u8* actor = list[j];
                             if (actor != 0) {
@@ -148,11 +148,11 @@ void fn_802E20D8(u8* this_)
                 if (direction < 2) {
                     JGeometry::TVec3<f32> pos;
                     pos.set(lbl_805411BC*(u16)x+baseX, lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(this_+0x240)]+baseY, lbl_805411B8);
-                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(fn_801F856C(), name, room, (f32*)&pos, param, 0, -1);
+                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), name, room, (f32*)&pos, param, 0, -1);
                 } else {
                     JGeometry::TVec3<f32> pos;
                     pos.set(lbl_805411BC*lbl_8046E9D8[direction][*(s32*)(this_+0x240)]+baseX, lbl_805411BC*(u16)y+baseY, lbl_805411B8);
-                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(fn_801F856C(), name, room, (f32*)&pos, param, 0, -1);
+                    ((s32*)lbl_804D4768)[lbl_8053ACB0] = Actor_CreateByID(GetActorPool(), name, room, (f32*)&pos, param, 0, -1);
                 }
                 if (((s32*)lbl_804D4768)[lbl_8053ACB0] >= 0) {
                     if ((s32)++lbl_8053ACB0 >= 80) { detach__5ActorFv(this_); break; }

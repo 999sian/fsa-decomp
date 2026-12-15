@@ -359,7 +359,7 @@ extern "C" void fn_801C71BC(u8* this_);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 ang);
 extern "C" u8 fn_801C0FEC(void* rec, void* pos, f32* out);
 extern "C" u8 fn_801CD228(void* room);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_80458F9C(void* p, s32 x);
 extern void* lbl_8053AF80;
@@ -466,7 +466,7 @@ extern "C" void fn_801C2ED4(u8* this_, u8 flag) {
         }
         break;
     case 1:
-        if (fn_801F68E0(fn_801F856C()) != 0) {
+        if (fn_801F68E0(GetActorPool()) != 0) {
             fn_80458F9C(lbl_8053AF80, 0x3c);
             *(u16*)fn_801C0D70() |= 8;
         }
@@ -967,7 +967,7 @@ extern "C" void fn_801C3B7C(void* this_, s32 state) {
                 if (*(s32*)((u8*)fn_801C0D70() + 0x50) >= 0) {
                     *(u16*)fn_801C0D70() |= 0x40;
                 }
-                fn_801F6884(fn_801F856C());
+                fn_801F6884(GetActorPool());
                 fn_8022ADE4();
             }
             *(u8*)(p + 0x11d) = 1;

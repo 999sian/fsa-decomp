@@ -23,7 +23,7 @@ public:
 
 extern "C" s32 fn_80226AE0(void*, u32);
 extern "C" u16 fn_802F9908(void*, u32, s32);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void*, s32);
 extern "C" void fn_802A3884(void*, void*, s32, u32, u16);
@@ -150,11 +150,11 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             if (!fn_802D800C(fn_802D6A9C(), kind)) {
                 if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
                     found = false;
-                    kind = *(s32*)((u8*)fn_801F856C() + 0x1008);
+                    kind = *(s32*)((u8*)GetActorPool() + 0x1008);
                     i = 0;
                     actor = 0;
                     for (; i < kind; actor += 4, i++) {
-                        u8* other = *(u8**)((u8*)fn_801F856C() + actor + 8);
+                        u8* other = *(u8**)((u8*)GetActorPool() + actor + 8);
                         if (other && *(u32*)(other + 0x1a0) == 'SWTH' && *(s32*)(other + 0x198) != *(s32*)(p + 0x198)) {
                             flags = *(u32*)(other + 0x90);
                             if (player == fn_802D7E1C(fn_802D6A9C(), flags >> 27) && ((flags & 0x3f) == 0 || (flags & 0x3f) == 5)) found = true;
@@ -174,7 +174,7 @@ self->field_258 = fn_802F9908(*(void**)((u8*)lbl_8053AB10 + 0x20), *(s32*)(p + 4
             } else { self->v10((u8)player, 1); self->field_230 = 6; }
         } else {
             if (actor < 0) break;
-            u8* other = (u8*)ActorPool_GetByHandle(fn_801F856C(), actor);
+            u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), actor);
             if (!other) break;
             if (lbl_8046C838[kind] != *(u32*)(other + 0x1a0)) break;
             self->field_250 = -1; self->field_254 = kind;
@@ -281,13 +281,13 @@ extern "C" void fn_802A75F4(Tu2A6A4CActor* p) {
     }
     s32 sw = *(s32*)((u8*)p + 0x264);
     if (sw < 0) {
-        s32 count = *(s32*)((u8*)fn_801F856C() + 0x1008);
+        s32 count = *(s32*)((u8*)GetActorPool() + 0x1008);
         s32 off;
         s32 i;
         i = 0;
         off = 0;
         for (; i < count; off += 4, i++) {
-            u8* obj = *(u8**)((u8*)fn_801F856C() + off + 8);
+            u8* obj = *(u8**)((u8*)GetActorPool() + off + 8);
             if (obj != 0 && (*(s32*)(obj + 0x1a0) == 0x53575434 || *(s32*)(obj + 0x1a0) == 0x4c4f5357) &&
                 *(s32*)((u8*)p + 0x170) == *(s32*)(obj + 0x170)) {
                 u32 v = *(u32*)(obj + 0x90);

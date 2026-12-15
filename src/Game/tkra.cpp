@@ -20,7 +20,7 @@ extern "C" void* fn_802EB21C(void* this_, short how) {
 
 // fn_802EB27C - TKRA: releases every linked actor that is in state 3;
 // returns whether any was found.
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" s32 fn_801597B8(void* a);
 extern "C" void fn_801597C0(void* a);
@@ -52,7 +52,7 @@ extern const f32 lbl_805413B0;
 extern const f32 lbl_805413B4;
 extern const f32 lbl_805413B8;
 extern const f32 lbl_805413BC;
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 static inline u8 tkraCanOpen(char* p) {
     u8 ok = 0;
     if (lbl_8053AAF8[0x7e] == 1) {
@@ -74,7 +74,7 @@ extern "C" u8 fn_802EB27C(TkraObj* p) {
     for (s32 i = 0; i < 4; i++) {
         s32 v = p->ids[i];
         if (v >= 0) {
-            void* a = ActorPool_GetByHandle(fn_801F856C(), v);
+            void* a = ActorPool_GetByHandle(GetActorPool(), v);
             v = (s32)a;
             if (v != 0 && fn_801597B8((void*)v) == 3) {
                 fn_801597C0((void*)v);
@@ -128,7 +128,7 @@ extern "C" u8 fn_802EB314(char* p) {
                 k = *(s32*)(p + 0x234);
                 if (k <= 2 || k == 0x2f) {
                     s32 n = fn_80138A30(lbl_8053AAF8);
-                    if (*(s32*)(p + 0x240) == fn_801F6058(fn_801F856C(), n - 1)) {
+                    if (*(s32*)(p + 0x240) == fn_801F6058(GetActorPool(), n - 1)) {
                         chance = 20;
                         if (fn_80138A30(lbl_8053AAF8) == 3) {
                             chance = 30;
@@ -160,33 +160,33 @@ extern "C" u8 fn_802EB314(char* p) {
                             if (i == *(s32*)(p + 0x240)) {
                                 param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
                                 room = fn_8023DE58(i);
-                                Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                                Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                             } else {
                                 param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                                 room = fn_8023DE58(i);
-                                Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                                Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                             }
                         }
                     } else if (i == *(s32*)(p + 0x248)) {
                         if (i == *(s32*)(p + 0x240)) {
                             param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
                             room = fn_8023DE58(i);
-                            Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                         } else {
                             param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                             room = fn_8023DE58(i);
-                            Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                         }
                     }
                 } else {
                     pl = *(s32*)(p + 0x240);
                     if (i == pl) {
                         room = fn_8023DE58(i);
-                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, ((u32)pl << 26) + (k + bits), -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, ((u32)pl << 26) + (k + bits), -1, -1);
                     } else {
                         room = fn_8023DE58(i);
                         param = 0x10000000 + (param = ((u32)pl << 26) + (k + bits));
-                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                     }
                 }
             } else {
@@ -194,12 +194,12 @@ extern "C" u8 fn_802EB314(char* p) {
                     if (i == *(s32*)(p + 0x240)) {
                         param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                         room = fn_8023DE58(i);
-                        Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                     }
                 } else if (i == *(s32*)(p + 0x248) && i == *(s32*)(p + 0x240)) {
                     param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
                     room = fn_8023DE58(i);
-                    Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
                 }
             }
         }
@@ -296,7 +296,7 @@ inline s32 tkraSpawnItem(char* p, s32 player, u32 bits, JGeometry::TVec3f* pos) 
     s32 room;
     param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
     room = fn_8023DE58(player);
-    return Actor_CreateByID(fn_801F856C(), 'IMUP', room, pos, param, -1, -1);
+    return Actor_CreateByID(GetActorPool(), 'IMUP', room, pos, param, -1, -1);
 }
 
 extern "C" void fn_802EB90C(char* this_) {
@@ -361,7 +361,7 @@ extern "C" void fn_802EB90C(char* this_) {
                 u32 param;
                 param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
                 room = fn_8023DE58(i);
-                *(s32*)(out + 0x24c) = Actor_CreateByID(fn_801F856C(), 'IMUP', room, &pos, param, -1, -1);
+                *(s32*)(out + 0x24c) = Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
             }
         }
         if (*(s32*)(p + 0x238)!=1) p[0x11c]=0;

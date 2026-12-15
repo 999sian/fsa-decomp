@@ -35,7 +35,7 @@ struct Tu80343Vec3 {
 
 extern "C" char __vt__4BEEE[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void v07__5ActorFv(void* this_);
 extern "C" Actor* fn_80343A70(Actor* p, s16 n) {
@@ -55,7 +55,7 @@ extern "C" void fn_80343AD0(char* this_) {
     } else if (t == 2) {
         n = 1;
     }
-    fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, n | 0x261e00);
+    fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, n | 0x261e00);
     v07__5ActorFv(this_);
 }
 
@@ -117,7 +117,7 @@ extern "C" void fn_80343D90(char* p) {
             bool hit=false;
             s32 id=fn_801F2718(p,0x48424d42);
             if(id>=0) {
-                char* obj=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* obj=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(obj && H7(obj,0x94)!=0) {
                     JGeometry::TVec3<f32> pos=V7(p,0xc);
                     pos-=V7(obj,0x3c);
@@ -126,9 +126,9 @@ extern "C" void fn_80343D90(char* p) {
                 }
             }
             if(!hit) {
-                id=fn_801F82CC(fn_801F856C(),p,B7(p,0x195),lbl_8054235C);
+                id=fn_801F82CC(GetActorPool(),p,B7(p,0x195),lbl_8054235C);
                 if(id>=0) {
-                    char* obj=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                    char* obj=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                     if(obj && I7(obj,0x168)==5) {
                         JGeometry::TVec3<f32> pos=V7(p,0xc);
                         pos-=V7(obj,0x3c);
@@ -246,9 +246,9 @@ states:
             s32 count;
             char* obj;
             s32 offset;
-            count=I7(fn_801F856C(),0x1008);
+            count=I7(GetActorPool(),0x1008);
             for(offset=0,i=offset;i<count;offset+=4,i++) {
-                obj=*(char**)((char*)fn_801F856C()+8+offset);
+                obj=*(char**)((char*)GetActorPool()+8+offset);
                 if(obj && (u32)I7(obj,0x1a0)==0x48424d42 && B7(obj,0x11c)==1 && (u32)I7(obj,0x90)!=1 && (u32)I7(obj,0x90)!=2 && (u32)I7(obj,0x90)!=4) {
                     f32 distance=PSVECDistance((Vec*)(p+0xc),(Vec*)(obj+0xc));
                     if(distance<closest) {id=I7(obj,0x198);closest=distance;}
@@ -257,7 +257,7 @@ states:
             I7(p,0x248)=id;
             id=I7(p,0x248);
             if(id>=0) {
-                char* obj=(char*)ActorPool_GetByHandle(fn_801F856C(),id);
+                char* obj=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if(obj) {
                     JGeometry::TVec3<f32> pos=V7(obj,0xc);
                     delta.x=pos.x-F7(p,0xc);

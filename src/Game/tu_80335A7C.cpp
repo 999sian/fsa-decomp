@@ -20,7 +20,7 @@ struct Vec3_FSA {
 
 extern "C" void* lbl_8053AAF8;
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 
 static inline f32 rand01(void) {
     u32* s = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
@@ -77,7 +77,7 @@ extern "C" void fn_80335ADC(void* this_) {
                 }
             }
         }
-        Actor_CreateByID(fn_801F856C(), 0x42414C4C, *(u32*)(p + 0x4), (f32*)&pos, *(u32*)(p + 0x90) & 0xf80000ffu, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x42414C4C, *(u32*)(p + 0x4), (f32*)&pos, *(u32*)(p + 0x90) & 0xf80000ffu, -1, -1);
     }
     if (*(s32*)(p + 0x240) <= 0) {
         *(s32*)(p + 0x240) = p[0x244] + (s32)(p[0x245] * rand01());

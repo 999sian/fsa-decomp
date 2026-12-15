@@ -80,7 +80,7 @@ extern "C" void* lbl_8053AEC8;
 extern "C" void __dl__FPv(void* p);
 extern "C" f32 lbl_80543C40;
 extern "C" f32 lbl_80543C44;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u32 fn_8022EA0C(u32 a);
 extern "C" void* fn_8023E724(u32 i);
 extern "C" s32 fn_8023DE58(u32 i);
@@ -121,7 +121,7 @@ extern "C" void fn_80438C68(u8* p) {
             u32 a5 = *(u32*)(p + 0x48);
             pos = (u32)fn_8023E724(fn_8022EA0C(0));
             id = fn_8023DE58(0);
-            *(s32*)(p + 0x44) = Actor_CreateByID(fn_801F856C(), 0x544e474c, id, (void*)pos, a5, -1, -1);
+            *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, id, (void*)pos, a5, -1, -1);
             p[0x5f] = fn_8022ADB0();
             if (p[0x5f] == 0) {
                 fn_8022ADE4();
@@ -147,10 +147,10 @@ extern "C" void fn_80438C68(u8* p) {
             p[0x58] = 3;
             p[0x40] = 5;
             fn_80458F9C(lbl_8053AF80, 0x14);
-            n = *(s32*)((u8*)fn_801F856C() + 0x1008);
+            n = *(s32*)((u8*)GetActorPool() + 0x1008);
             i = 0;
             for (off = 0; i < n; off += 4, i++) {
-                void* a = *(void**)((u8*)fn_801F856C() + off + 8);
+                void* a = *(void**)((u8*)GetActorPool() + off + 8);
                 if (a != 0 && *(u32*)((u8*)a + 0x1a0) == 0x44455448 && a != 0) {
                     fn_802B7CD8(a);
                 }
@@ -203,7 +203,7 @@ extern "C" u32 fn_80438E94(u8* p) {
     f32 pos[3];
     id = *(s32*)(p + 0x44);
     if (id > 0) {
-        if ((u32)ActorPool_GetByHandle(fn_801F856C(), id) == 0) {
+        if ((u32)ActorPool_GetByHandle(GetActorPool(), id) == 0) {
             *(s32*)(p + 0x44) = -2;
         }
     }

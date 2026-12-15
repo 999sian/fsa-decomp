@@ -21,7 +21,7 @@ extern "C" void fn_80128228(void);
 extern "C" void fn_80128074(void);
 extern "C" void* fn_80127F90(void);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* a, s32 b);
 extern "C" void Actor_CreateByID(void* a, s32 id, s32 room, void* pos, s32 flags, s32 c, s32 d);
 extern "C" void* fn_80237810(s32 i);
@@ -159,9 +159,9 @@ extern "C" void fn_80126A4C(void* this_, s32 state) {
         *(s32*)(p + 0x250) = 0;
         break;
     case 15:
-        if (fn_801F7A08(fn_801F856C(), 0x53504652) < 0) {
+        if (fn_801F7A08(GetActorPool(), 0x53504652) < 0) {
             s32 kind = ((ItemBase*)this_)->v13() << 27;
-            Actor_CreateByID(fn_801F856C(), 0x53504652, *(s32*)(p + 4), p + 0x270, kind, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x53504652, *(s32*)(p + 4), p + 0x270, kind, -1, -1);
             fn_801283E8();
             fn_80128074();
         }

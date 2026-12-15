@@ -9,7 +9,7 @@ extern "C" s32 fn_80236228(void* p);
 extern "C" u32 fn_80226998(void* p, s32 layer);
 extern "C" s32 fn_80138A30(void* p);
 extern "C" u8 fn_80230188(s32 idx);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F8544(void* mgr, u32 tag, u32 a, u32 b, u32 flags);
 extern u8* lbl_8053AAF8;
 extern const f32 lbl_8053EF60;
@@ -34,7 +34,7 @@ extern "C" void C_VECReflect(const JGeometry::TVec3f* src, const JGeometry::TVec
 extern "C" void fn_801CB434(u32 a, u32 b, u8 flag) {
     s32 kind = 4;
     kind += (flag != 0);
-    fn_801F8544(fn_801F856C(), 'RUPY', a, b, kind | 0x261e00);
+    fn_801F8544(GetActorPool(), 'RUPY', a, b, kind | 0x261e00);
 }
 
 extern "C" void fn_801CB7A0(u8* obj) {
@@ -785,7 +785,7 @@ extern "C" s32 fn_801CC820(s32 player, f32* outPos) {
     }
     id = fn_8023B2B0(player);
     if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && a[0x11c] != 0 && *(u32*)(a + 0x1a0) == 'ARRW' && *(s32*)(a + 0x108) > 0) {
             result = 1;
             if (outPos != 0) {
@@ -852,7 +852,7 @@ extern "C" s32 fn_801CC640(s32 player, s32* outId, f32* outPos) {
     }
     id = fn_8023B358(player);
     if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && a[0x11c] != 0 && *(u32*)(a + 0x1a0) == 'PCDM' && *(s32*)(a + 0x108) > 0) {
             result = 1;
             if (outId != 0) {
@@ -882,7 +882,7 @@ extern "C" s32 fn_801CC730(s32 player, s32* outId, f32* outPos) {
     }
     id = fn_8023B2B0(player);
     if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && a[0x11c] != 0 && *(u32*)(a + 0x1a0) == 'ARRW' && *(s32*)(a + 0x108) > 0) {
             result = 1;
             if (outId != 0) {
@@ -928,7 +928,7 @@ extern "C" s32 fn_801CC538(s32 player, const f32* in, JGeometry::TVec3<f32>* out
     }
     s32 id = fn_8023B22C(player);
     if (id >= 0) {
-        u8* a = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && a[0x11c] != 0 && *(u32*)(a + 0x1a0) == 'BOME') {
             result = 1;
             if (outId != 0) {

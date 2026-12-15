@@ -13,7 +13,7 @@ static inline u8** copyActorPointers(u8** first, u8** last, u8** result) {
 
 extern "C" void* __dt__10ScreenFadeFv(u8* self, s16 size);
 extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void fn_801F856C(void);
+extern "C" void GetActorPool(void);
 extern "C" void fn_801F6884(void);
 extern "C" void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
@@ -71,9 +71,9 @@ extern "C" void __register_global_object(void* obj, void (*dtor)(void*), void* h
 
 extern "C" void fn_80118384(u8* self)
 {
-    void fn_801F856C(void);
+    void GetActorPool(void);
     void fn_801F6884(void);
-    fn_801F856C();
+    GetActorPool();
     fn_801F6884();
     self[0] = 0;
 }
@@ -147,7 +147,7 @@ extern "C" BOOL fn_801184F0(u8* self, u8 arg)
     u8** dst;
     u8** it;
 
-    fn_801F856C();
+    GetActorPool();
     fn_801F6884();
     self[0] = 0;
     if (arg != 0) {
@@ -167,9 +167,9 @@ extern "C" BOOL fn_801184F0(u8* self, u8 arg)
 
 extern "C" BOOL fn_801186B0(u8* self, u32 param)
 {
-    void fn_801F856C(void);
+    void GetActorPool(void);
     int fn_801F68E0(void);
-    fn_801F856C();
+    GetActorPool();
     if (fn_801F68E0() != 0) {
         self[0] = 1;
         self[1] = 0;
@@ -431,7 +431,7 @@ extern "C" void fn_80118E20(u8* self)
                 }
             }
             if (ok && *(s32*)(self + 4) < 0xe) {
-                fn_801F856C();
+                GetActorPool();
                 fn_801F6884();
                 self[0] = 0;
                 ScreenFade::getInstance()->reset();

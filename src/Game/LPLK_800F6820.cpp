@@ -111,7 +111,7 @@ extern const f32 lbl_8053BF34;
 extern const f32 lbl_8053BF38;
 extern const u16 lbl_80539E70[4];
 extern "C" void fn_801CD150(void* src, void* dst);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* base, u32 fourCC, s32 room, void* pos, s32 kind);
 extern "C" char* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void* fn_8013CC50(u32 id, void* pos, u32 kind, u32 a, s32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -209,9 +209,9 @@ extern "C" void fn_800F6820(char* this_) {
                 *(s32*)(this_ + 0x244) -= 20;
             }
         }
-        s32 id = fn_801F8544(fn_801F856C(), 'RUPY', room, &pos, kind);
+        s32 id = fn_801F8544(GetActorPool(), 'RUPY', room, &pos, kind);
         if (id >= 0) {
-            char* a = ActorPool_GetByHandle(fn_801F856C(), id);
+            char* a = ActorPool_GetByHandle(GetActorPool(), id);
             if (a != 0) {
                 JGeometry::TVec3<f32> v;
                 LplkScatter(v);
@@ -357,16 +357,16 @@ dy=fn_8023E724(target)->y;absY=(*(f32*)(self+0x10));absY-=dy;absY=__fabsf(absY);
 if(absX<lbl_8053BF68 && absY<lbl_8053BF68 && (u8)fn_8022DE10(target,1)==1){
 (*(s32*)(self+0x230))=2;(*(s32*)(self+0x238))=target;(*(s32*)(self+0x250))=0;(*(s32*)(self+0x248))=0;(*(s32*)(self+0x240))=0;self[0x235]=0;}
 }else{
-id=fn_801F778C(fn_801F856C(),'RUPY',self+0xc,&rupeeDist);
+id=fn_801F778C(GetActorPool(),'RUPY',self+0xc,&rupeeDist);
 if(id!=-1){
-pos=*(JGeometry::TVec3<f32>*)(ActorPool_GetByHandle(fn_801F856C(),id)+0xc);
+pos=*(JGeometry::TVec3<f32>*)(ActorPool_GetByHandle(GetActorPool(),id)+0xc);
 f32 ang=JMAAtan2Radian(pos.x-(*(f32*)(self+0xc)),pos.y-(*(f32*)(self+0x10)));ang*=lbl_8053BF6C;*(s16*)(self+0x23e)=ang;
 if(rupeeDist<lbl_8053BF70){
-u8* item=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
+u8* item=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
 kind=LplkRupeeKind(item);
 if(kind!=-1){
 (*(s32*)(self+0x244))+=lbl_8049C558[kind];
-item=(u8*)ActorPool_GetByHandle(fn_801F856C(),id);
+item=(u8*)ActorPool_GetByHandle(GetActorPool(),id);
 s32 st=*(s32*)(item+0x230);
 if(st==0 || (u32)(st-15)<=1 || (u32)(st-1)<=1 || st==9 || st==13)detach__5ActorFv(item);
 }}}else if(((*(s32*)(self+0x24c))&15)==0){*(s16*)(self+0x23e)+=(s32)(lbl_8053BF74*LplkRand())-0x4000;}}
@@ -377,7 +377,7 @@ player=(*(s32*)(self+0x238));if(fn_8022F514((*(s32*)(self+0x238))))player=fn_802
 priority=(*(s32*)(self+0x108));
 if(fn_801F305C(self)){
 (*(s32*)(self+0x248))+=priority-(*(s32*)(self+0x108));(*(s32*)(self+0x108))=priority;
-if(fn_80236228(player)>20){fn_802362C4(player,-20);Actor_CreateByID(fn_801F856C(),'GOLD',(*(s32*)(self+0x4)),self+0xc,20,-1,-1);}
+if(fn_80236228(player)>20){fn_802362C4(player,-20);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,20,-1,-1);}
 if((*(s32*)(self+0x248))>20)fn_8022DD74((*(s32*)(self+0x238)));}
 fn_801F3D94(self,1);
 ++(*(s32*)(self+0x240));if((*(s32*)(self+0x230))==2){self[0x235]=lbl_80539E78[(*(s32*)(self+0x240))/2];if(self[0x235]==255){self[0x235]=0;(*(s32*)(self+0x240))=0;}}else if((*(s32*)(self+0x230))==3){if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)--self[0x235];(*(s32*)(self+0x240))=0;}}else{if((*(s32*)(self+0x240))==6){++self[0x235];if(self[0x235]==7)self[0x235]=0;(*(s32*)(self+0x240))=0;}}
@@ -390,7 +390,7 @@ if(!(u8)fn_8022DCD8((*(s32*)(self+0x238)))){
 if(target!=-1){(*(f32*)(self+0x254))=(*(f32*)(self+0xc))-fn_8023E724(target)->x;(*(f32*)(self+0x258))=(*(f32*)(self+0x10))-fn_8023E724(target)->y;(*(f32*)(self+0x25c))=(*(f32*)(self+0x14))-fn_8023E724(target)->z;((JGeometry::TVec3<f32>*)(self+0x254))->normalize();}
 speed=lbl_8053BF7C;px=(*(f32*)(self+0x254));px=speed*px+(*(f32*)(self+0xc));(*(f32*)(self+0xc))=px;py=(*(f32*)(self+0x258));py=speed*py+(*(f32*)(self+0x10));(*(f32*)(self+0x10))=py;
 zero=0.0f;vertical=(*(f32*)(self+0x44))-lbl_8053BF80;(*(f32*)(self+0x44))=vertical;height=(*(f32*)(self+0x14))+(*(f32*)(self+0x44));(*(f32*)(self+0x14))=height;
-if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;fn_801F0E34(self,0x50024,0);if(fn_80236228(player)>5){fn_802362C4(player,-5);Actor_CreateByID(fn_801F856C(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
+if((*(f32*)(self+0x14))<=0.0f){(*(f32*)(self+0x14))=0.0f;(*(f32*)(self+0x44))=lbl_8053BF58;fn_801F0E34(self,0x50024,0);if(fn_80236228(player)>5){fn_802362C4(player,-5);Actor_CreateByID(GetActorPool(),'GOLD',(*(s32*)(self+0x4)),self+0xc,5,-1,-1);}}
 (*(f32*)(self+0x264))=0.0f;(*(f32*)(self+0x260))=0.0f;
 if(fn_8022C5EC((*(s32*)(self+0x238)),8))(*(f32*)(self+0x264))=lbl_8053BF84;
 else if(fn_8022C5EC((*(s32*)(self+0x238)),4))(*(f32*)(self+0x264))=lbl_8053BF88;

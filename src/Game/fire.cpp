@@ -271,7 +271,7 @@ extern "C" void fn_802BAB80(char* p) {
 }
 
 // ---- fn_802BBDFC_dtor.cpp ----
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 
 extern "C" void fn_802BABEC(char* p, void* pos, u8 flag) {
@@ -279,15 +279,15 @@ extern "C" void fn_802BABEC(char* p, void* pos, u8 flag) {
         if (*(s32*)(p + 0x264) == 0 || *(s32*)(p + 0x264) == 1 || *(s32*)(p + 0x264) == 5) {
             s32 n = *(s32*)(p + 0x260);
             if (n < 0) {
-                Actor_CreateByID(fn_801F856C(), 'BLZE', *(u32*)(p + 0x4), pos,
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(p + 0x4), pos,
                                  (*(s32*)(p + 0x98) << 4) | 0xf, -1, -1);
             } else {
-                Actor_CreateByID(fn_801F856C(), 'BLZE', *(u32*)(p + 0x4), pos,
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(p + 0x4), pos,
                                  (*(s32*)(p + 0x98) << 4) | n, -1, *(s32*)(p + 0x110));
             }
         }
     } else {
-        Actor_CreateByID(fn_801F856C(), 'BLZE', *(u32*)(p + 0x4), pos,
+        Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(p + 0x4), pos,
                          (*(s32*)(p + 0x98) << 4) | 0x18f, -1, -1);
     }
 }
@@ -310,11 +310,11 @@ extern "C" BOOL fn_802BACE4(char* p) {
     y1 += py;
     s32 idx = -1;
     for (;;) {
-        idx = fn_801F78F4(fn_801F856C(), 'ICEB', idx);
+        idx = fn_801F78F4(GetActorPool(), 'ICEB', idx);
         if (idx < 0) {
             return FALSE;
         }
-        char* o = ActorPool_GetByHandle(fn_801F856C(), idx);
+        char* o = ActorPool_GetByHandle(GetActorPool(), idx);
         if (o == NULL || *(s32*)(p + 4) != *(s32*)(o + 4)) {
             continue;
         }
@@ -400,15 +400,15 @@ extern "C" void fn_802BAE78(char* p) {
             if (r30 < 8) {
                 fn_8013CC50(r30, p + 0xc, 0x19d, 0, 0, 0, 0, 1, lbl_80540B68);
             } else {
-                Actor_CreateByID(fn_801F856C(), 'KMRI', r30, p + 0xc, 6, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'KMRI', r30, p + 0xc, 6, -1, -1);
             }
         } else {
             r30 = *(s32*)(p + 0x260);
             if (r30 < 0) {
-                Actor_CreateByID(fn_801F856C(), 'BLZE', *(s32*)(p + 4), p + 0xc,
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 4), p + 0xc,
                                  (*(s32*)(p + 0x98) << 4) | (kind << 6) | 0xf, -1, -1);
             } else {
-                Actor_CreateByID(fn_801F856C(), 'BLZE', *(s32*)(p + 4), p + 0xc,
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(p + 4), p + 0xc,
                                  r30 | ((*(s32*)(p + 0x98) << 4) | (kind << 6)), -1, *(s32*)(p + 0x110));
             }
         }

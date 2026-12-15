@@ -223,16 +223,16 @@ extern "C" void fn_80367888(u8* p) {
     }
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void fn_80367E24(u8* p) {
-    s32 n = *(s32*)((u8*)fn_801F856C() + 0x1008);
+    s32 n = *(s32*)((u8*)GetActorPool() + 0x1008);
     s32 off;
     s32 i;
     for (i = 0, off = 0; i < n; off += 4, i++) {
-        u8* actor = *(u8**)((u8*)fn_801F856C() + off + 8);
+        u8* actor = *(u8**)((u8*)GetActorPool() + off + 8);
         if (actor != 0 && *(u32*)(actor + 0x1a0) == 'DCR2') {
             *(s32*)(p + 0x250) = i;
             *(u8**)(p + 0x254) = actor;

@@ -30,7 +30,7 @@ static JGeometry::TVec3<f32> sPositions[1024];
 static u32 sWords[1024];
 static u8 sFlags[1024];
 extern u8 lbl_804C1E30[];
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" f32 fn_801EE4F0(void*);
 extern "C" void* fn_8013CC50(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* fn_8013C824(void);
@@ -206,7 +206,7 @@ extern "C" void fn_8019D2AC(char* p) {
             if (*(s32*)(p + 0x258) < *(s32*)(p + 0x250)) {
                 for (int i = 0; i < *(s32*)(p + 0x254); i++) {
                     if (sFlags[i] == 1) {
-                        char* actor = ((AlceActorList*)fn_801F856C())->getActor(i);
+                        char* actor = ((AlceActorList*)GetActorPool())->getActor(i);
                         if (actor != 0) {
                             if ((s32)sWords[i] == 4) {
                                 pos[0] = sPositions[i].x;
@@ -343,9 +343,9 @@ extern "C" void fn_8019D958(char* this_) {
 extern "C" void fn_8019DC5C(char* this_) {
     char* actor;
     s32 room;
-    s32 n = ((AlceActorList*)fn_801F856C())->getCount();
+    s32 n = ((AlceActorList*)GetActorPool())->getCount();
     for (int i = 0; i < n; i++) {
-        actor = ((AlceActorList*)fn_801F856C())->getActor(i);
+        actor = ((AlceActorList*)GetActorPool())->getActor(i);
         if (actor != 0 && *(s32*)(actor + 4) == *(s32*)(this_ + 4) && *(u8*)(actor + 0x1a8) == 1 && *(u8*)(actor + 0x196) == 0) {
             sWords[i] = *(u32*)(actor + 0x16c);
             sFlags[i] = 1;
@@ -379,10 +379,10 @@ extern "C" void fn_8019DC5C(char* this_) {
         if (sFlags[j] == 1) {
             switch (*(s32*)(this_ + 0x238)) {
             case 0:
-                fn_801F8544(fn_801F856C(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
+                fn_801F8544(GetActorPool(), 0x52555059, *(void**)(this_ + 4), &sPositions[j], 2);
                 break;
             case 1:
-                Actor_CreateByID(fn_801F856C(), 0x5a41534c, *(void**)(this_ + 4), &sPositions[j], 0, sWords[j], -1);
+                Actor_CreateByID(GetActorPool(), 0x5a41534c, *(void**)(this_ + 4), &sPositions[j], 0, sWords[j], -1);
                 break;
             }
         }

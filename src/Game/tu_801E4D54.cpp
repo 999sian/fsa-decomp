@@ -14,7 +14,7 @@ extern "C" void fn_801E4D74(u8* this_) {
     *(f32*)(this_ + 0x4bc) = 255.0f;
 }
 
-extern "C" u8* fn_801F856C();
+extern "C" u8* GetActorPool();
 extern "C" s32 fn_801F7818(u8* this_, u32 fourcc, s32 room, u8** list, s32 max);
 extern "C" s32 ActorPool_GetByHandle(u8* a, s32 id);
 extern "C" void fn_801D7874(u8* p);
@@ -57,7 +57,7 @@ extern "C" void fn_801E4D88(u8* this_) {
     JGeometry::TVec3<f32> zero;
     JGeometry::TVec3<f32> zero2;
     JGeometry::TVec3<f32> movePos;
-    count = fn_801F7818(fn_801F856C(), 0x48424D42, *(s32*)(this_ + 4), list, -1);
+    count = fn_801F7818(GetActorPool(), 0x48424D42, *(s32*)(this_ + 4), list, -1);
     for (cleanupIndex = 0, p = this_; cleanupIndex < 16; cleanupIndex++, p += 0x14) {
         if (p[0x30c] == 0) continue;
         id = *(s32*)(p+0x308);
@@ -65,7 +65,7 @@ extern "C" void fn_801E4D88(u8* this_) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;
         }
-        u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (e == 0) {
             u8* slot=p+0x308;
             fn_801D7874(slot); slot[4]=0; continue;

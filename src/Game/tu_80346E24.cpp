@@ -107,7 +107,7 @@ extern "C" void fn_80230C6C(s32 id);
 extern "C" BOOL fn_8023C830(s32 id);
 extern "C" void fn_80230FD0(s32 id, s32 v);
 extern "C" BOOL fn_8023F264(s32 id);
-extern "C" s32 fn_801F856C(void);
+extern "C" s32 GetActorPool(void);
 extern "C" void fn_801F71A4(f32* v, f32 cur, f32 target, f32 step);
 extern "C" void Actor_CreateByID(s32 mgr, s32 name, s32 room, f32* pos, s32 a, s32 b, s32 c);
 extern "C" void detach__5ActorFv(Actor* p);
@@ -250,12 +250,12 @@ extern "C" void fn_803471A0(u8* this_) {
         if (*(s32*)(p + 0x25c) != 0) {
             *(s32*)(p + 0x25c) -= 1;
             if (*(s32*)(p + 0x25c) == 0) {
-                Actor_CreateByID(fn_801F856C(), 0x4e4e4a4e, *(s32*)(p + 4), (f32*)(p + 0x240), *(s32*)(p + 0x90), *(s32*)(p + 0x16c), -1);
+                Actor_CreateByID(GetActorPool(), 0x4e4e4a4e, *(s32*)(p + 4), (f32*)(p + 0x240), *(s32*)(p + 0x90), *(s32*)(p + 0x16c), -1);
             } else if (*(s32*)(p + 0x25c) == 4) {
                 if (*(s32*)(p + 4) >= 8) {
                     JGeometry::setTVec3f((f32*)(p + 0x240), (f32*)&tmp);
                     tmp.z = lbl_80542438;
-                    Actor_CreateByID(fn_801F856C(), 0x4b4d5249, *(s32*)(p + 4), (f32*)&tmp, 3, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(p + 4), (f32*)&tmp, 3, -1, -1);
                 } else {
                     fn_8013CC50(*(s32*)(p + 4), p + 0x240, lbl_8054243C, 0x503, 1, 0, 0, 0, 1);
                 }

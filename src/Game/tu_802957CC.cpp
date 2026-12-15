@@ -49,13 +49,13 @@ extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_8046C238[];
 extern "C" s32 fn_8013CC50(s32 id, void* p, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_801F0E34(void* a, s32 code, s32 z);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 static inline void clearHouseActors(char* self, s32 countOffset, s32 handleOffset) {
     char* entry;
     s32 index;
     for (index = 0, entry = self; index < *(s32*)(self + countOffset); entry += 4, index++) {
-        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(entry + handleOffset));
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(entry + handleOffset));
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
@@ -63,7 +63,7 @@ static inline void clearHouseFollowers(char* self, s32 countOffset, s32 handleOf
     s32 index;
     char* entry;
     for (index = 0, entry = self; index < *(s32*)(self + countOffset); entry += 4, index++) {
-        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(entry + handleOffset));
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(entry + handleOffset));
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
@@ -76,7 +76,7 @@ static inline void resetHouse(char* self) {
     if (n == 0) mode = 0; else mode = n + 7;
     fn_802D79E8(fn_802D6A9C(), mode, 16.0f, 0.0f, 1);
     for (index = 0, entry = self; index < *(s32*)(self + 0x2a0); entry += 4, index++) {
-        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(entry + 0x26c));
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(entry + 0x26c));
         if (actor) *(u8*)(actor + 0x11c) = 0;
     }
 }
@@ -455,7 +455,7 @@ extern "C" void fn_80295C40(void* p) {
     }
 
     for (j = 0, q = (char*)p; j < *(s32*)((char*)p + 0x2a4); q += 4, j++) {
-        char* actor = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x27c));
+        char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x27c));
         if (actor != 0) {
             *(u8*)(actor + 0x11c) = 0;
         }
@@ -563,7 +563,7 @@ extern "C" void fn_802961AC(void* p) {
     if (id < 0) {
         return;
     }
-    other = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+    other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
     if (other) {
         if (*(u16*)(other + 0x94) == 5) {
             dir = (JGeometry::TVec3f*)(self + 0x2d0);
@@ -913,7 +913,7 @@ static inline void housePushIncoming(char* self) {
     s32 i;
     char* q;
     for (i = 0, q = self; i < *(s32*)(self + 0x2a0); q += 4, i++) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x26c));
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x26c));
         if (a) {
             u8 zero = ((JGeometry::TVec3f*)(self + 0x250))->isZero();
             if (zero != 0) {
@@ -940,7 +940,7 @@ static inline void houseMoveActors(char* self, s32 countOffset, s32 handleOffset
     char* q;
     s32 i;
     for (i = 0, q = self; i < *(s32*)(self + countOffset); q += 4, i++) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + handleOffset));
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + handleOffset));
         if (a) {
             houseMoveActor(a, posOffset, d);
         }
@@ -948,7 +948,7 @@ static inline void houseMoveActors(char* self, s32 countOffset, s32 handleOffset
 }
 
 static inline void houseMoveLinked(s32 handle, s32 offset, JGeometry::TVec3f d) {
-    char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), handle);
+    char* a = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
     if (a) {
         houseAddVec((JGeometry::TVec3f*)(a + offset), d);
     }
@@ -969,7 +969,7 @@ static inline void houseMoveFlames(char* self, JGeometry::TVec3f d) {
     s32 i;
     char* q;
     for (i = 0, q = self; i < *(s32*)(self + 0x2a4); q += 4, i++) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x27c));
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x27c));
         if (a) {
             *(JGeometry::TVec3f*)(a + 0xc) = *(JGeometry::TVec3f*)(a + 0xc) + d;
         }
@@ -1043,9 +1043,9 @@ extern "C" void fn_80296A84(u8* this_) {
         }
         if (*(s32*)(self + 0x234) == 0) {
             u32 tag = 'NULL';
-            s32 id = fn_801F82CC(fn_801F856C(), self, 0, 32.0f);
+            s32 id = fn_801F82CC(GetActorPool(), self, 0, 32.0f);
             if (id >= 0) {
-                a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+                a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (a) {
                     tag = *(u32*)(a + 0x1a0);
                 }
@@ -1352,7 +1352,7 @@ extern "C" void fn_802984B0(void* p) {
     }
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_80239914(void*, s32, void*);
 #pragma opt_lifetimes off
@@ -1371,7 +1371,7 @@ extern "C" void fn_80298978(void* p) {
     JGeometry::TVec3f* v;
 
     for (i = 0; i < *(s32*)((char*)p + 0x29c); ids += 4, centers += 8, i++) {
-        obj = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(ids + 0x25c));
+        obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(ids + 0x25c));
         flag = 0;
         if (obj != 0) {
             v = (JGeometry::TVec3f*)((char*)p + 0x250);
@@ -1470,7 +1470,7 @@ extern "C" void fn_80298C18(char* self) {
             vec.set(lbl_8054067C,lbl_80540674,lbl_80540674);
             q = self;
             for (i = 0; i < *(s32*)(self + 0x2a8); i++) {
-                obj = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x28c));
+                obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
                     *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + vec;
                     fn_802C59B0(obj, &vec.x);
@@ -1589,7 +1589,7 @@ extern "C" void fn_80298FC4(char* self) {
             vec.set(lbl_805406E4,lbl_80540674,lbl_80540674);
             q = self;
             for (i = 0; i < *(s32*)(self + 0x2a8); i++) {
-                obj = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x28c));
+                obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
                     *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + vec;
                     fn_802C59B0(obj, &vec.x);
@@ -1698,7 +1698,7 @@ extern "C" void fn_80299374(char* self) {
             v.z = lbl_80540674;
             q = self;
             for (k = 0; k < *(s32*)(self + 0x2a8); k++) {
-                obj = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x28c));
+                obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
                     *(JGeometry::TVec3f*)(obj + 0xc) = *(JGeometry::TVec3f*)(obj + 0xc) + v;
                     fn_802C59B0(obj, &v.x);
@@ -1803,7 +1803,7 @@ extern "C" void fn_80299720(char* self) {
             v.z = lbl_80540674;
             q = self;
             for (k = 0; k < *(s32*)(self + 0x2a8); k++) {
-                obj = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x28c));
+                obj = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x28c));
                 if (obj != 0) {
                     *(JGeometry::TVec3f*)(obj + 0xc) = *(JGeometry::TVec3f*)(obj + 0xc) + v;
                     fn_802C59B0(obj, &v.x);
@@ -2409,9 +2409,9 @@ extern "C" void fn_8029AE58(char* p) {
     top += *(f32*)(p + 0x10);
     bottom += *(f32*)(p + 0x10);
     for (;;) {
-        warp = fn_801F78F4(fn_801F856C(), 0x57415250, warp);
+        warp = fn_801F78F4(GetActorPool(), 0x57415250, warp);
         if (warp < 0) break;
-        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), warp);
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), warp);
         if (!other) continue;
         s32 room = *(s32*)((char*)fn_802D6A9C() + 0x14);
         if (room != *(s32*)(other + 0x244)) continue;
@@ -2440,25 +2440,25 @@ extern "C" void fn_8029AE58(char* p) {
         }
     }
     for (s32 i = 0; i < *(s32*)(p + 0x29c); i++) {
-        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + i * 4 + 0x25c));
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + i * 4 + 0x25c));
         if (other) {
             *(f32*)(p + 0x2dc + i * 8) = *(f32*)(other + 0xc);
             *(f32*)(p + 0x2e0 + i * 8) = *(f32*)(other + 0x10);
         }
     }
     for (;;) {
-        flame = fn_801F78F4(fn_801F856C(), 0x464c4d45, flame);
+        flame = fn_801F78F4(GetActorPool(), 0x464c4d45, flame);
         if (flame < 0) break;
-        if (ActorPool_GetByHandle(fn_801F856C(), flame)) {
+        if (ActorPool_GetByHandle(GetActorPool(), flame)) {
             if (*(s32*)(p + 0x2a4) >= 4) break;
             ((HOUSLinks*)p)->flames[((HOUSLinks*)p)->flameCount] = flame;
             *(s32*)(p + 0x2a4) += 1;
         }
     }
     for (;;) {
-        door = fn_801F78F4(fn_801F856C(), 0x444f4f52, door);
+        door = fn_801F78F4(GetActorPool(), 0x444f4f52, door);
         if (door < 0) break;
-        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), door);
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), door);
         if (other) {
             bool inside = false;
             f32 y;

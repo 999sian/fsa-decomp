@@ -58,7 +58,7 @@ struct IWAG_Random {
 struct IWAG_Game { u8 pad[0xb4]; IWAG_Random rnd; };
 extern IWAG_Game* lbl_8053AAF8;
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" OiwaRockActor* ActorPool_GetByHandle(void* mgr, s32 id);
 
@@ -71,7 +71,7 @@ extern "C" void fn_800F4724(IWAG_Actor* this_) {
             if ((this_->mSpawnParam & 0xF8000000) && !this_->vf34()) {
                 return;
             }
-            Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &this_->mPos, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, 0, -1, -1);
             this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         case 1: {
@@ -80,18 +80,18 @@ extern "C" void fn_800F4724(IWAG_Actor* this_) {
             }
             pos = this_->mPos;
             pos.z += 200.0f;
-            s32 id = Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &pos, 1, -1, -1);
-            OiwaRockActor* rock = ActorPool_GetByHandle(fn_801F856C(), id);
+            s32 id = Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &pos, 1, -1, -1);
+            OiwaRockActor* rock = ActorPool_GetByHandle(GetActorPool(), id);
             rock->mVel = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
             this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         }
         case 2:
-            Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &this_->mPos, 3, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, 3, -1, -1);
             this_->mActiveFlag = 0;
             return;
         case 3:
-            Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &this_->mPos, (this_->mSpawnParam & ~0xFF) + 4, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, (this_->mSpawnParam & ~0xFF) + 4, -1, -1);
             this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         case 4: {
@@ -105,7 +105,7 @@ extern "C" void fn_800F4724(IWAG_Actor* this_) {
             pos.x += 0x28 - (s32)(20.0f * lbl_8053AAF8->rnd.get());
             IWAG_Game* g = lbl_8053AAF8;
             pos.y += 0x14 - (s32)(10.0f * g->rnd.get());
-            Actor_CreateByID(fn_801F856C(), 'OIWA', this_->mRoomId, &pos, 5, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &pos, 5, -1, -1);
             this_->mSpawnTimer = (s32)(150.0f * lbl_8053AAF8->rnd.get()) + 0x50;
             break;
         }

@@ -25,7 +25,7 @@ extern "C" void fn_8030FDC0(char* p, s32 v) {
     *(s32*)(p + 0x230) = 6;
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern char* lbl_8053AAF8;
 extern f32 lbl_8054178C;
 extern "C" char lbl_80471420[];
@@ -240,7 +240,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         q = self;
         for (k = 0; k < *(s32*)(self + 0x24c); q += 4, tb++, k++) {
             id = *(s32*)(q + 0x250);
-            u8* a = *(u8**)((u8*)fn_801F856C() + id * 4 + 8);
+            u8* a = *(u8**)((u8*)GetActorPool() + id * 4 + 8);
             if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                 fn_80310F50(a, *(s32*)(self + 0x248), *tb, *(s32*)(self + 0x198));
             }
@@ -260,7 +260,7 @@ extern "C" void fn_8030FEB8(u8* self) {
             q = self;
             for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
                 n = *(s32*)(q + 0x250);
-                u8* a = *(u8**)((u8*)fn_801F856C() + n * 4 + 8);
+                u8* a = *(u8**)((u8*)GetActorPool() + n * 4 + 8);
                 if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                     fn_80310E48(a);
                 }
@@ -324,7 +324,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         q = self;
         for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
             n = *(s32*)(q + 0x250);
-            u8* a = *(u8**)((u8*)fn_801F856C() + n * 4 + 8);
+            u8* a = *(u8**)((u8*)GetActorPool() + n * 4 + 8);
             if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                 fn_80310E98(a);
             }
@@ -347,7 +347,7 @@ extern "C" void fn_8030FEB8(u8* self) {
         q = self;
         for (k = 0; k < *(s32*)(self + 0x24c); q += 4, k++) {
             n = *(s32*)(q + 0x250);
-            u8* a = *(u8**)((u8*)fn_801F856C() + n * 4 + 8);
+            u8* a = *(u8**)((u8*)GetActorPool() + n * 4 + 8);
             if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
                 fn_80310E98(a);
             }
@@ -405,13 +405,13 @@ extern "C" void fn_80310904(char* p) {
             return *(f32*)&bits - 1.0f;
         }
     };
-    s32 n = *(s32*)((char*)fn_801F856C() + 0x1008);
+    s32 n = *(s32*)((char*)GetActorPool() + 0x1008);
     s32 off;
     char* q = p;
     s32 cnt = 0;
     s32 i = 0;
     for (off = 0; i < n; off += 4, i++) {
-        char* a = *(char**)((char*)fn_801F856C() + off + 8);
+        char* a = *(char**)((char*)GetActorPool() + off + 8);
         if (a != 0 && *(s32*)(a + 0x1a0) == 0x474d5442) {
             cnt++;
             *(s32*)(q + 0x250) = i;

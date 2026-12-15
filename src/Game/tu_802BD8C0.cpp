@@ -6,7 +6,7 @@
 
 extern "C" u16 fn_80226850(void* a, s32 b);
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_80138B7C(void*);
 extern "C" f32* fn_8023E724(s32);
@@ -58,7 +58,7 @@ extern "C" void fn_802BD924(u8* this_) {
         switch (*(s32*)(this_ + 0x234)) {
         case 0:
         case 1:
-            if (((u8*)fn_801F856C())[0x305c] == 1) {
+            if (((u8*)GetActorPool())[0x305c] == 1) {
                 if (*(s32*)(this_ + 0x238) == 0 || (*(s32*)(this_ + 0x238) == 1 && !(u8)((Actor*)this_)->v11())) {
                     ((Actor*)this_)->v10(0xff, 1);
                     if (*(s32*)(this_ + 0x234) == 0) {
@@ -101,7 +101,7 @@ extern "C" void fn_802BD924(u8* this_) {
         case 7:
         case 8:
         case 9:
-            if (fn_801F75B4(fn_801F856C(), *(s32*)(this_ + 4), (f32*)(this_ + 0x23c)) == 1) {
+            if (fn_801F75B4(GetActorPool(), *(s32*)(this_ + 4), (f32*)(this_ + 0x23c)) == 1) {
                 if (*(s32*)(this_ + 0x238) == 0 || (*(s32*)(this_ + 0x238) == 1 && !(u8)((Actor*)this_)->v11())) {
                     ((Actor*)this_)->v10(0xff, 1);
                     if (*(s32*)(this_ + 0x234) == 2 || *(s32*)(this_ + 0x234) == 4 || *(s32*)(this_ + 0x234) == 6 || *(s32*)(this_ + 0x234) == 8) {

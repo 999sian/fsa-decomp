@@ -50,7 +50,7 @@ extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 word, u16 val);
 extern "C" u8 fn_80234F68(void);
 extern "C" void fn_802A3884(void* a, f32* pos, s32 zero, s32 room, s32 id);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F35AC(void* a);
 extern "C" s32 fn_8013CC50(u32 room, void* pos, u32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -100,7 +100,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             ((Actor*)self)->v10(0xff, 1);
         case 0:
         case 10:
-            Actor_CreateByID(fn_801F856C(), 0x474f4c44, actor->field_04, self + 0xc, 0x30000, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x474f4c44, actor->field_04, self + 0xc, 0x30000, -1, -1);
             if (actor->kind == 10) self[0x11c] = 0;
             else fn_801F35AC(self);
             break;
@@ -124,22 +124,22 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             if (abRandom(lbl_8053AAF8, 0x19660d) < 0.2f) {
                 bool spawned = false;
                 if (abRandom(lbl_8053AAF8, 0x19660d) < 0.8f) {
-                    s32 id = Actor_CreateByID(fn_801F856C(), 0x52555059, actor->field_04, self + 0xc, 0, -1, -1);
-                    char* child = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+                    s32 id = Actor_CreateByID(GetActorPool(), 0x52555059, actor->field_04, self + 0xc, 0, -1, -1);
+                    char* child = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                     if (child) {
                         JGeometry::TVec3<f32> vel(0.0f, 0.0f, 3.0f);
                         *(JGeometry::TVec3<f32>*)(child + 0x3c) = vel;
                     }
                 } else {
                     if (abRandom(lbl_8053AAF8, 0x19660d) < 0.5f) {
-                        Actor_CreateByID(fn_801F856C(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
                         spawned = true;
                     }
                     if (!spawned) {
                         if (abRandom(lbl_8053AAF8, 0x19660d) < 0.2f)
-                            Actor_CreateByID(fn_801F856C(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
                         else
-                            Actor_CreateByID(fn_801F856C(), 0x48415254, actor->field_04, self + 0xc, 0, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 0x48415254, actor->field_04, self + 0xc, 0, -1, -1);
                     }
                 }
             }
@@ -147,15 +147,15 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
             break;
         }
         case 7:
-            Actor_CreateByID(fn_801F856C(), 0x48415254, actor->field_04, self + 0xc, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x48415254, actor->field_04, self + 0xc, 0, -1, -1);
             self[0x11c] = 0;
             break;
         case 8:
-            Actor_CreateByID(fn_801F856C(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4d54424f, actor->field_04, self + 0xc, 0, -1, -1);
             fn_801F35AC(self);
             break;
         case 9:
-            Actor_CreateByID(fn_801F856C(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x46415259, actor->field_04, self + 0xc, 0, -1, -1);
             fn_801F35AC(self);
             break;
         default:
@@ -189,7 +189,7 @@ extern "C" void fn_802AB238(TileSwitchActor* actor) {
                     s32 room = actor->field_04;
                     if (room >= 8) {
                         JGeometry::TVec3<f32> pos(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);
-                        Actor_CreateByID(fn_801F856C(), 0x4b4d5249, actor->field_04, &pos, 3, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 0x4b4d5249, actor->field_04, &pos, 3, -1, -1);
                     } else {
                         JGeometry::TVec3<f32> pos;
                         pos.set(8.0f + actor->field_0C.x, 8.0f + actor->field_0C.y, 0.0f);

@@ -5,7 +5,7 @@
 
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_802ED7F0(char* p, f32 v);
-extern "C" u8* fn_801F856C(void);
+extern "C" u8* GetActorPool(void);
 extern "C" u8 lbl_804714C0[];
 extern const f32 lbl_805417E8;
 extern const f32 lbl_805417EC;
@@ -62,7 +62,7 @@ extern "C" void fn_803126C8(Actor* p) {
             }
             idx = *(s32*)((u8*)p + 0x278);
             if (idx >= 0) {
-                u8* mgr = fn_801F856C();
+                u8* mgr = GetActorPool();
                 u8** slots = (u8**)mgr;
                 u8* other = (slots + idx)[2];
                 if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -206,7 +206,7 @@ extern "C" void fn_803129AC(Actor* p) {
         if (self[0x27e] == 0 && flag == 1) {
             idx = *(s32*)(self + 0x278);
             if (idx >= 0) {
-                mgr = fn_801F856C();
+                mgr = GetActorPool();
                 slots = (u8**)mgr;
                 other = (slots + idx)[2];
                 if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -330,7 +330,7 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -355,7 +355,7 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -375,7 +375,7 @@ extern "C" void fn_803129AC(Actor* p) {
         }
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -412,7 +412,7 @@ extern "C" void fn_803129AC(Actor* p) {
         *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -430,7 +430,7 @@ extern "C" void fn_803129AC(Actor* p) {
         *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -444,7 +444,7 @@ extern "C" void fn_803129AC(Actor* p) {
         } else if (z <= lbl_80541838 && self[0x27d] == 0) {
             idx = *(s32*)(self + 0x278);
             if (idx >= 0) {
-                mgr = fn_801F856C();
+                mgr = GetActorPool();
                 slots = (u8**)mgr;
                 other = (slots + idx)[2];
                 if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -528,7 +528,7 @@ extern "C" void fn_803129AC(Actor* p) {
         *(f32*)(self + 0x14) += *(f32*)(self + 0x44);
         idx = *(s32*)(self + 0x278);
         if (idx >= 0) {
-            mgr = fn_801F856C();
+            mgr = GetActorPool();
             slots = (u8**)mgr;
             other = (slots + idx)[2];
             if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
@@ -621,7 +621,7 @@ extern "C" void fn_803129AC(Actor* p) {
     }
 }
 #pragma opt_propagation reset
-extern "C" u8* fn_801F856C(void);
+extern "C" u8* GetActorPool(void);
 extern f32 lbl_80541800;
 extern f32 lbl_80541804;
 extern const f32 lbl_8054185C;
@@ -631,14 +631,14 @@ extern const f32 lbl_80541868;
 extern f32 lbl_8054186C;
 extern const f32 lbl_80541810;
 extern "C" void fn_803137D0(Actor* p) {
-    u8* base = (u8*)fn_801F856C();
+    u8* base = (u8*)GetActorPool();
     long count = *(s32*)(base + 0x1008);
     s32 off;
     s32 i;
     i = 0;
     off = 0;
     while (count > i) {
-        u8* other = *(u8**)((u8*)fn_801F856C() + off + 8);
+        u8* other = *(u8**)((u8*)GetActorPool() + off + 8);
         if (other != 0 && *(u32*)(other + 0x1a0) == 0x474e4546) {
             *(s32*)((u8*)p + 0x278) = i;
             *(f32*)((u8*)p + 0xc) = *(f32*)(other + 0xc);

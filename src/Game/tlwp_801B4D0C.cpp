@@ -389,7 +389,7 @@ void fn_80384C58(s32, s32);
 s32 fn_8037EFB4(s32);
 void fn_80230534(s32);
 s32 fn_80138A30(void*);
-void* fn_801F856C();
+void* GetActorPool();
 s32 fn_801F68E0(void*);
 s32 fn_8022F3DC(s32);
 void fn_8022CA6C(s32, s32, s32);
@@ -433,7 +433,6 @@ static inline u8 tlwpSendPosition(char* p, const s32* table, const JGeometry::TV
 
 
 #pragma opt_dead_assignments off
-#pragma opt_propagation off
 extern "C" void fn_801B56A0(char* p) {
     TlwpVec target;
     JGeometry::TBox2f box;
@@ -505,7 +504,7 @@ extern "C" void fn_801B56A0(char* p) {
         s32 room;
         char* q;
         s32 i;
-        if (!fn_801F68E0(fn_801F856C())) break;
+        if (!fn_801F68E0(GetActorPool())) break;
         i = 0;
         q = p;
         for (; i < 4; i++, q += 0xc) {
@@ -527,10 +526,7 @@ extern "C" void fn_801B56A0(char* p) {
         s32 i;
         s32 count;
         target = *(TlwpVec*)(p + 0xc);
-        i = 0;
-        count = i;
-        q = p;
-        for (; i < 4; i++, q += 0xc) {
+        for (i = 0, count = i, q = p; i < 4; i++, q += 0xc) {
             if (fn_8023F264(i)) {
                 if (i != 0) target.y -= lbl_8053EA6C;
                 fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
@@ -566,8 +562,10 @@ extern "C" void fn_801B56A0(char* p) {
                     if (i != 0) target.y -= lbl_8053EA6C;
                     fn_801F71A4((f32*)(q + 0x264), target.x, lbl_8053EA28, lbl_8053EA10);
                     fn_801F71A4((f32*)(q + 0x268), target.y, lbl_8053EA28, lbl_8053EA10);
-                    f32 dx = std::fabsf(*(f32*)(q + 0x264) - target.x);
-                    f32 dy = std::fabsf(*(f32*)(q + 0x268) - target.y);
+                    f64 absX = fabs(*(f32*)(q + 0x264) - target.x);
+                    f32 dx = absX;
+                    f64 absY = fabs(*(f32*)(q + 0x268) - target.y);
+                    f32 dy = absY;
                     if (std::sqrtf(dx * dx + dy * dy) < lbl_8053EA60) {
                         arrived = true;
                     }
@@ -587,7 +585,7 @@ extern "C" void fn_801B56A0(char* p) {
                 target = *(TlwpVec*)(p + 0xc);
                 target.x += offset;
                 offset += lbl_8053EA78;
-                Actor_CreateByID(fn_801F856C(), 'TLWP', *(s32*)(p + 4), &target, (i + 1) << 4, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'TLWP', *(s32*)(p + 4), &target, (i + 1) << 4, -1, -1);
             }
             *(s32*)(p + 0x230) = 7;
         }
@@ -601,6 +599,5 @@ extern "C" void fn_801B56A0(char* p) {
         break;
     }
 }
-#pragma opt_propagation reset
 #pragma opt_dead_assignments reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"

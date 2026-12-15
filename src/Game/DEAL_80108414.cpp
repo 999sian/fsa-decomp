@@ -66,7 +66,7 @@ extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32
 extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
 extern "C" s32 fn_8022FD8C(void*);
 extern "C" u8 fn_802300EC(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void*, u32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_8038AD24(s32, u16, void*, s32, JGeometry::TVec3f, s32);
@@ -106,11 +106,11 @@ extern "C" void fn_80108494(DealActor* this_) {
 }
 
 static inline u8 DEAL_HasItem() {
-    s32 idx = fn_801F7A08(fn_801F856C(), 'SITM');
+    s32 idx = fn_801F7A08(GetActorPool(), 'SITM');
     if (idx < 0) {
         return 0;
     }
-    if (ActorPool_GetByHandle(fn_801F856C(), idx) == 0) {
+    if (ActorPool_GetByHandle(GetActorPool(), idx) == 0) {
         return 0;
     }
     return 1;

@@ -100,7 +100,7 @@ struct BfinReg {
     s32 getCount() const { return count; }
     u8* getActor(s32 index) const { return list[index]; }
 };
-extern "C" BfinReg* fn_801F856C();
+extern "C" BfinReg* GetActorPool();
 extern "C" void fn_802B3A48(void* p);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D7440(void* p, s32 a);
@@ -305,9 +305,9 @@ void Bfin::state0() {
         } else {
             lbl_80529DEC.x1a8 = 4;
         }
-        s32 n = fn_801F856C()->getCount();
+        s32 n = GetActorPool()->getCount();
         for (s32 j = 0; j < n; j++) {
-            u8* obj = fn_801F856C()->getActor(j);
+            u8* obj = GetActorPool()->getActor(j);
             if (obj && *(u32*)(obj + 0x1a0) == 'SWEV') {
                 fn_802B3A48(obj);
             }

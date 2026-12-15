@@ -52,7 +52,7 @@ extern "C" void __dt__5ActorFv(Actor*, s32);
 extern int* lbl_8053AAF8;
 extern int* lbl_8053AB10;
 extern char lbl_8046C878[];
-extern "C" u8* fn_801F856C(void);
+extern "C" u8* GetActorPool(void);
 extern "C" void fn_802FA160(int, int, int, int, int, int);
 extern "C" int fn_802D6A9C(void);
 extern "C" void fn_802D7920(int, int);
@@ -104,7 +104,7 @@ extern "C" void fn_802AAC60(int* param_1)
             break;
         case 1:
         default:
-            if (((u8*)fn_801F856C())[0x305c] == 1) {
+            if (((u8*)GetActorPool())[0x305c] == 1) {
                 fn_801F0D20(param_1, 3);
                 param_1[0x8e] = 8;
                 param_1[0x8c] = 2;
@@ -142,7 +142,7 @@ extern "C" void fn_802AAC60(int* param_1)
 extern int* lbl_8053AAF8;
 extern int* lbl_8053AB10;
 extern char lbl_8046C878[];
-u8* fn_801F856C(void);
+u8* GetActorPool(void);
 void fn_802FA160(int, int, int, int, int, int);
 int fn_802D6A9C(void);
 void fn_802D7920(int, int);
@@ -151,7 +151,7 @@ extern "C" void fn_802AAEC0(int* param_1)
 {
     param_1[0x8d] = param_1[0x24] & 0xff;
     if ((param_1[0x8d] == 0 && (u8)((Actor*)param_1)->v11()) ||
-        (param_1[0x8d] != 0 && fn_801F856C()[0x305c] == 1)) {
+        (param_1[0x8d] != 0 && GetActorPool()[0x305c] == 1)) {
         JKRFileLoader* obj = *(JKRFileLoader**)((u8*)lbl_8053AAF8 + 0xa4);
         int ret = (int)obj->getResource(0x53434820, lbl_8046C878);
         fn_802FA160(*(int*)((u8*)lbl_8053AB10 + 0x20), ret, 0x180, 0, 0x40, 0xc0);

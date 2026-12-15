@@ -32,7 +32,7 @@ extern "C" const f32 lbl_80540B40;
 extern "C" const f32 lbl_80540B10;
 extern "C" const f32 lbl_80540AF0;
 extern "C" void* fn_802D6A9C(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 fourCC, u32 owner, void* pos, u32 param, s32 a, s32 b);
 
 struct Unk802B9974Src {
@@ -123,14 +123,14 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                 if (kind<5 || kind==8) {
                                     s32 value=3;
                                     if (kind<5) value=kind+3;
-                                    id=fn_801F8544(fn_801F856C(),'RUPY',*(s32*)(p+4),&spawn,value);
+                                    id=fn_801F8544(GetActorPool(),'RUPY',*(s32*)(p+4),&spawn,value);
                                 } else if (kind==5 || kind==6) {
-                                    id=Actor_CreateByID(fn_801F856C(),'KEY0',*(s32*)(p+4),&spawn,((kind-5)*6)|0x300,-1,-1);
+                                    id=Actor_CreateByID(GetActorPool(),'KEY0',*(s32*)(p+4),&spawn,((kind-5)*6)|0x300,-1,-1);
                                 } else {
-                                    id=Actor_CreateByID(fn_801F856C(),'BHRT',*(s32*)(p+4),&spawn,0,-1,-1);
+                                    id=Actor_CreateByID(GetActorPool(),'BHRT',*(s32*)(p+4),&spawn,0,-1,-1);
                                 }
                                 if (id>=0) {
-                                    Actor* item=ActorPool_GetByHandle(fn_801F856C(),id);
+                                    Actor* item=ActorPool_GetByHandle(GetActorPool(),id);
                                     if (item!=0) {
                                         if (item->field_1A0=='KEY0') {
                                             interactionVelocity(keyVelocity,0.35f-0.7f*interactionRand(),0.35f-0.7f*interactionRand(),2.0f*interactionRand()+5.0f);
@@ -152,13 +152,13 @@ extern "C" void fn_802B8FE0(Actor* self) {
                                     spawn.x+=16.0f;
                                     s32 value=0x388;
                                     if (*(s32*)(p+0x234)!=5) value=0x389;
-                                    Actor_CreateByID(fn_801F856C(),'JIJI',*(s32*)(p+4),&spawn,(value-0x12b)|0x2110000,-1,-1);
+                                    Actor_CreateByID(GetActorPool(),'JIJI',*(s32*)(p+4),&spawn,(value-0x12b)|0x2110000,-1,-1);
                                 }
                             } else {
                                 s32 value;
                                 if (*(s32*)(p+0x234)==0) value=4;
                                 else if (*(s32*)(p+0x234)==9) value=5;
-                                Actor_CreateByID(fn_801F856C(),'TKTA',*(s32*)(p+4),p+0xc,value,-1,-1);
+                                Actor_CreateByID(GetActorPool(),'TKTA',*(s32*)(p+4),p+0xc,value,-1,-1);
                                 fn_8013CC50(*(s32*)(p+4),p+0xc,0x240,0,0,0,0,1,1.0f);
                             }
                             if (*(u8*)(p+0x24d)==1) self->detach();
@@ -229,7 +229,7 @@ extern "C" void fn_802B9974(Unk802B9974Src* this_) {
             if (*(s32*)(p + 0x234) != 5) {
                 id = 0x389;
             }
-            Actor_CreateByID(fn_801F856C(), 0x4a494a49, *(u32*)(p + 4), p + 0xc, (id - 0x12b) | 0x110000, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x4a494a49, *(u32*)(p + 4), p + 0xc, (id - 0x12b) | 0x110000, -1, -1);
         }
         *(u8*)(p + 0x11c) = 0;
     }

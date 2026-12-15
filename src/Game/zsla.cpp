@@ -166,7 +166,7 @@ void fn_801D22DC(void* anim, s32 idx, s32 a, s32 b);
 u8 fn_801D21F0(void* anim);
 void fn_801F0E34(void* this_, s32 p1, s32 p2);
 char* fn_802D6A9C(void);
-void* fn_801F856C();
+void* GetActorPool();
 void* ActorPool_GetByHandle(void* base, s32 id);
 s32 Actor_CreateByID(void* mgr, u32 id, u32 arg, JGeometry::TVec3<f32>* pos, u32 arg2, s32 a, s32 b);
 void fn_80222668(void* this_, s32 state);
@@ -309,9 +309,9 @@ void fn_80222730(void* this_) {
         ux.s = (gx->rnd.seed >> 9) | 0x3f800000;
         f32 dx = spreadX * (two * (ux.f - one) - one);
         JGeometry::TVec3<f32> pos(x + dx, baseY + dy, zero);
-        s32 id = Actor_CreateByID(fn_801F856C(), 'OKTM', *(u32*)(p + 0x4), &pos, 5, -1, -1);
+        s32 id = Actor_CreateByID(GetActorPool(), 'OKTM', *(u32*)(p + 0x4), &pos, 5, -1, -1);
         if (id >= 0) {
-            char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+            char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
             if (a != 0) {
                 *(s32*)(a + 0x98) = 2;
                 ZslaLaunchUp(a, height);

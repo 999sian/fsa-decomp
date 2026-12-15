@@ -95,7 +95,7 @@ static inline void ZLD3_setCamLock(const JGeometry::TVec3f& pos) {
 }
 
 extern "C" void fn_802D79E8(void* mgr, s32 room, s32 a, f32 x, f32 y);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F68E0(void* p);
 extern "C" void fn_801F6884(void* p);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
@@ -136,7 +136,7 @@ extern "C" void fn_801B0A68(u8* this_) {
 
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        if (fn_801F68E0(fn_801F856C()) == 0) {
+        if (fn_801F68E0(GetActorPool()) == 0) {
             break;
         }
         for (i = 0; i < 4; i++) {
@@ -341,7 +341,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(u8*)(this_ + 0x11C) = 0;
         break;
     case 15:
-        if (fn_801F68E0(fn_801F856C()) == 0) {
+        if (fn_801F68E0(GetActorPool()) == 0) {
             break;
         }
         *(s32*)(this_ + 0x230) = 16;
@@ -392,7 +392,7 @@ extern "C" void fn_801B0A68(u8* this_) {
         *(u8*)(this_ + 0x11C) = 0;
         break;
     case 20:
-        if (fn_801F68E0(fn_801F856C()) == 0) {
+        if (fn_801F68E0(GetActorPool()) == 0) {
             break;
         }
         *(f32*)(this_ + 0x268) = ((JGeometry::TVec3f*)fn_8023E724(0))->y;
@@ -455,7 +455,7 @@ extern "C" void fn_801B0A68(u8* this_) {
     }
     case 23:
         if (*(s32*)(this_ + 0x238) == 0) {
-            fn_801F6884(fn_801F856C());
+            fn_801F6884(GetActorPool());
             fn_80458FF0(lbl_8053AF80, 0x1000022, 0, 0);
             fn_802D9FF4(fn_802D6A9C(), 9, 2);
             fn_802DBD60(fn_802D6A9C());

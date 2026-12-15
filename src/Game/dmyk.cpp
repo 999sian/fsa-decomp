@@ -68,13 +68,13 @@ extern "C" void fn_802F3BD8(DmykActor* this_) {
     }
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" DmykActor* ActorPool_GetByHandle(void* base, s32 id);
 
 extern "C" void fn_802F3C24(DmykActor* p) {
     s32 id = p->mPeffHandle;
     if (id >= 0) {
-        void* base = fn_801F856C();
+        void* base = GetActorPool();
         DmykActor* found = ActorPool_GetByHandle(base, id);
         if (found != 0) {
             found->mActiveFlag = 0;
@@ -95,7 +95,7 @@ extern "C" void fn_802F3C8C(DmykActor* p) {
     p->mPeffHandle = -1;
     s32 a = p->mNibbleA;
     if (a == p->mNibbleB) {
-        p->mPeffHandle = Actor_CreateByID(fn_801F856C(), 'PEFF', p->mRoomId, &p->mPos,
+        p->mPeffHandle = Actor_CreateByID(GetActorPool(), 'PEFF', p->mRoomId, &p->mPos,
                                           (a & 3) | 0x24, -1, -1);
         u32 owner = p->mRoomId;
         JGeometry::TVec3<f32> pos(p->mPos);

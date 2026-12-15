@@ -27,7 +27,7 @@ extern f32 lbl_80541A9C;
 extern f32 lbl_80541AB0;
 extern f32 lbl_80541AB4;
 extern f32 lbl_80541AB8;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* manager, s32 procName, u32 param, Vec* pos, u32 flags, s32 r8, s32 r9);
 extern "C" void fn_8031FDC0(void* this_) {
     u8* obj = (u8*)this_;
@@ -72,7 +72,7 @@ extern "C" void fn_8031FDC0(void* this_) {
                 }
             }
         }
-        Actor_CreateByID(fn_801F856C(), 0x46495245, *(u32*)(obj + 4), &pos, *(u32*)(obj + 0x24c) & 0xF80101FF, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x46495245, *(u32*)(obj + 4), &pos, *(u32*)(obj + 0x24c) & 0xF80101FF, -1, -1);
     }
     if (*(s32*)(obj + 0x240) <= 0) {
         u8* rng = lbl_8053AAF8;
@@ -97,8 +97,10 @@ extern "C" void fn_80320024(void* this_) {
     *(f32*)(obj + 0x23c) = probability;
     *(u8*)(obj + 0x244) = (*(u32*)(obj + 0x90) >> 8) & 0xff;
     *(u8*)(obj + 0x245) = (*(u32*)(obj + 0x90) >> 16) & 0xff;
-    *(s32*)(obj + 0x240) = (s32)((f32)*(u8*)(obj + 0x245) *
-        ((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1());
+    f32 n;
+    f32 r = ((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
+    n = *(u8*)(obj + 0x245);
+    *(s32*)(obj + 0x240) = n * r;
     *(u8*)(obj + 0x254) = (*(u32*)(obj + 0x90) >> 24) & 1;
     *(u8*)(obj + 0x255) = (*(u32*)(obj + 0x90) >> 25) & 1;
     u32 v = *(u32*)(obj + 0x90);

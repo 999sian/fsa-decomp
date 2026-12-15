@@ -206,7 +206,7 @@ extern "C" s32 fn_801F285C(void* this_, s32 a, s32* out, s32 b, s32 player);
 extern "C" void fn_8023B6CC(s32 player);
 extern "C" void* fn_8023E724(s32 player);
 extern "C" bool fn_801F37AC(void* this_, s32 a, void* pos, s32 b, s32 v, s32 player);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 kind, s32 room, void* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" void fn_801DADD0(void* mgr);
@@ -312,9 +312,9 @@ extern "C" bool fn_801DC3C4(u8* this_) {
                     s32 room = *(s32*)(this_ + 0x4);
                     u8 flag = *(u8*)((u8*)fn_802D6A9C() + 0x131df + room);
                     u32 kind = 'RUPY' & 0xffff0000;
-                    id = fn_801F8544(fn_801F856C(), kind + 0x5059, *(s32*)(this_ + 0x4), this_ + 0xc, 2);
+                    id = fn_801F8544(GetActorPool(), kind + 0x5059, *(s32*)(this_ + 0x4), this_ + 0xc, 2);
                     if (id >= 0) {
-                        BoitRupy* rupy = (BoitRupy*)ActorPool_GetByHandle(fn_801F856C(), id);
+                        BoitRupy* rupy = (BoitRupy*)ActorPool_GetByHandle(GetActorPool(), id);
                         if (rupy != NULL) {
                             JGeometry::TVec3<f32> v2;
                             JGeometry::TVec3<f32> v1;

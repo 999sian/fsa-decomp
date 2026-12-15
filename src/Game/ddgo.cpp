@@ -249,7 +249,7 @@ extern "C" void fn_801AC930(void* this_) {
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void fn_801EE434(void* handle);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern s32 lbl_8053ABE0;
 
@@ -265,7 +265,7 @@ extern "C" void* fn_801ACC14(char* this_, s16 freeFlag) {
         }
         h = *(s32*)(this_ + 0x260);
         if (h >= 0) {
-            char* c = ActorPool_GetByHandle(fn_801F856C(), h);
+            char* c = ActorPool_GetByHandle(GetActorPool(), h);
             if (c != 0) {
                 *(s32*)(this_ + 0x260) = -1;
                 *(s32*)(c + 0x108) = 0;
@@ -351,7 +351,7 @@ extern "C" void fn_801ACCF0(char* t) {
                     p[1] = *(f32*)(t + 0x10) + *(f32*)(t + 0x64);
                     for (j = 0; j < 8; j++) {
                         if ((s32)fn_8022461C(p, *(s32*)(t + 4)) == 0x21 || fn_8022517C(p, *(s32*)(t + 4)) == 1) {
-                            Actor_CreateByID(fn_801F856C(), 0x424c5a45, *(u32*)(t + 4), p, 0xE0C0, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(t + 4), p, 0xE0C0, -1, -1);
                         }
                         p[1] += stepY;
                     }
@@ -499,10 +499,10 @@ extern "C" void fn_801ACFF4(void* this_) {
                     f32* offset=table+*(s32*)(t+0x98)*2;
                     p[0]+=offset[0];p[1]+=offset[1];
                 }
-                *(s32*)(t+0x260)=Actor_CreateByID(fn_801F856C(),0x4444474f,*(u32*)(t+4),p,(*(s32*)(t+0x294)<<4)|1,-1,-1);
+                *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),0x4444474f,*(u32*)(t+4),p,(*(s32*)(t+0x294)<<4)|1,-1,-1);
                 handle=*(s32*)(t+0x260);
                 if(handle<0) break;
-                other=ActorPool_GetByHandle(fn_801F856C(),handle);
+                other=ActorPool_GetByHandle(GetActorPool(),handle);
                 if(!other) {*(s32*)(t+0x260)=-1;break;}
                 *(s32*)(t+0x240)=120;
                 *(s32*)(other+0x98)=*(s32*)(t+0x98);
@@ -514,7 +514,7 @@ extern "C" void fn_801ACFF4(void* this_) {
             *(s32*)(t+0x264)=fn_801F2718(t,0x48424d42);
             handle=*(s32*)(t+0x264);
             if(handle<0)break;
-            other=ActorPool_GetByHandle(fn_801F856C(),handle);
+            other=ActorPool_GetByHandle(GetActorPool(),handle);
             if(!other || *(u16*)(other+0x94))break;
             if(*(s32*)(t+0x294)==1 && *(u32*)(other+0x90)!=8 && *(u32*)(other+0x90)!=9)break;
             if(*(s32*)(t+0x98)==ClassifyBamAngleToQuadrant((u16)(s32)(JMath::atanTable_.atan2_(*(f32*)(other+0xc)-*(f32*)(t+0xc),*(f32*)(other+0x10)-*(f32*)(t+0x10))*lbl_8053E814))) {
@@ -525,7 +525,7 @@ extern "C" void fn_801ACFF4(void* this_) {
         if(*(s32*)(t+0x240)==10) {
             handle=*(s32*)(t+0x260);
             if(handle>=0) {
-                other=ActorPool_GetByHandle(fn_801F856C(),handle);
+                other=ActorPool_GetByHandle(GetActorPool(),handle);
                 if(other){*(s32*)(t+0x260)=-1;*(s32*)(other+0x108)=0;}
             }
         }
@@ -535,7 +535,7 @@ extern "C" void fn_801ACFF4(void* this_) {
         DdgoChangeState(t,2);
         handle=*(s32*)(t+0x264);
         if(handle>=0) {
-            other=ActorPool_GetByHandle(fn_801F856C(),handle);
+            other=ActorPool_GetByHandle(GetActorPool(),handle);
             if(other && !*(u16*)(other+0x94)) {
                 f32 size=*(f32*)(other+0x274);
                 q[0]=*(f32*)(other+0xc);q[1]=*(f32*)(other+0x10);q[2]=*(f32*)(other+0x14);
@@ -555,7 +555,7 @@ extern "C" void fn_801ACFF4(void* this_) {
         if(!*(u8*)(t+0x298))break;
         handle=*(s32*)(t+0x264);
         if(handle>=0) {
-            other=ActorPool_GetByHandle(fn_801F856C(),handle);
+            other=ActorPool_GetByHandle(GetActorPool(),handle);
             if(other && !*(u16*)(other+0x94))*(u8*)(other+0x11c)=0;
         }
         fn_801F0E34(t,0x5002b,0);
@@ -568,9 +568,9 @@ extern "C" void fn_801ACFF4(void* this_) {
             if(*(s32*)(t+0x25c)<=0) {
                 s32 param=7;
                 if(*(s32*)(t+0x294)==1)param=13;
-                handle=Actor_CreateByID(fn_801F856C(),0x48424d42,*(u32*)(t+4),(f32*)(t+0xc),param,-1,-1);
+                handle=Actor_CreateByID(GetActorPool(),0x48424d42,*(u32*)(t+4),(f32*)(t+0xc),param,-1,-1);
                 if(handle>=0) {
-                    other=ActorPool_GetByHandle(fn_801F856C(),handle);
+                    other=ActorPool_GetByHandle(GetActorPool(),handle);
                     if(other) {
                         if(*(s32*)(t+0x294)!=1) *(f32*)(other+0x27c)=lbl_8053E7E0;
                         else *(f32*)(other+0x27c)=lbl_8053E820;

@@ -206,7 +206,7 @@ extern "C" s32 fn_8023DE58(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 idx, JGeometry::TVec3<f32>* out);
 extern "C" void fn_8022DF48(s32 player);
 extern "C" s32 fn_801F2718(void* actor, u32 type);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801F778C(void* mgr, u32 type, void* pos, s32 a);
 
@@ -302,7 +302,7 @@ extern "C" void fn_800F5E08(char* this_) {
     fn_801F2B7C(this_, 2, -1, 6);
     id = fn_801F2718(this_, 'OIWA');
     if (id != -1) {
-        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         d.sub(OIWA_POS(this_), OIWA_POS(other));
         if (d.x > 0.0f) {
             *(f32*)(this_ + 0x3c) = 0.5f;
@@ -339,8 +339,8 @@ extern "C" void fn_800F5E08(char* this_) {
                     *(s32*)(this_ + 0x240) = 1;
                     ((OiwaActor*)this_)->v10(0xff, 1);
                     fn_801F0E34(this_, 0x4002c, 0);
-                    bid = fn_801F778C(fn_801F856C(), 'BTIN', this_ + 0xc, 0);
-                    char* b = (char*)ActorPool_GetByHandle(fn_801F856C(), bid);
+                    bid = fn_801F778C(GetActorPool(), 'BTIN', this_ + 0xc, 0);
+                    char* b = (char*)ActorPool_GetByHandle(GetActorPool(), bid);
                     OIWA_POS(this_) = OIWA_POS(b);
                     *(f32*)(this_ + 0x14) = lbl_8053BE94;
                     *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x10) + lbl_8053BF00;
@@ -661,7 +661,7 @@ extern "C" void fn_800F555C(char* this_) {
                     pos.z = *(f32*)(this_ + 0x14);
                     pos.x = pos.x + (f32)(18 - (s32)(36.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
                     pos.y = pos.y + (f32)(18 - (s32)(36.0f * lbl_8053AAF8->rnd.get_ufloat_1()));
-                    Actor_CreateByID(fn_801F856C(), 'KMRI', *(u32*)(this_ + 4), &pos, 3, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'KMRI', *(u32*)(this_ + 4), &pos, 3, -1, -1);
                 }
             }
         }

@@ -153,7 +153,7 @@ extern "C" void fn_80124C4C(u8* p) {
     fn_801D1F14(p + 0x230, lbl_8053CA40);
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F3604(void*);
 extern "C" void fn_8012202C(void*);
 extern "C" void fn_80121FA8(void*);
@@ -234,7 +234,7 @@ extern "C" void fn_80124CA8(u8* p, u32 param) {
         fn_801F0E34(p, 0x40072, 0);
         break;
     case 11:
-        fn_801F6884(fn_801F856C());
+        fn_801F6884(GetActorPool());
         fn_80121764(p);
         break;
     case 12:
@@ -411,7 +411,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         if (r30 < 0) {
             break;
         }
-        u8* e = (u8*)ActorPool_GetByHandle(fn_801F856C(), r30);
+        u8* e = (u8*)ActorPool_GetByHandle(GetActorPool(), r30);
         if (e == 0) {
             break;
         }
@@ -473,7 +473,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         }
         break;
     case 10:
-        if (fn_801F68E0(fn_801F856C()) && fn_801D208C(this_ + 0x230) && fn_801227D4(this_)) {
+        if (fn_801F68E0(GetActorPool()) && fn_801D208C(this_ + 0x230) && fn_801227D4(this_)) {
             self->v1b(0xb);
         }
         break;
@@ -491,7 +491,7 @@ extern "C" void fn_80124EA4(u8* this_) {
         self->v1b(4);
         break;
     case 14:
-        if (fn_801F68E0(fn_801F856C())) {
+        if (fn_801F68E0(GetActorPool())) {
             self->v1b(0xf);
         }
         break;

@@ -178,12 +178,12 @@ static inline bool Tu80390818_isShared() {
     }
 }
 
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_802EB27C(u8* actor);
 
 static inline u8* Tu80390818_getActor(s32 id) {
-    return ActorPool_GetByHandle(fn_801F856C(), id);
+    return ActorPool_GetByHandle(GetActorPool(), id);
 }
 
 static inline bool Tu80390818_isSharedMode() {
@@ -195,7 +195,7 @@ static inline bool Tu80390818_isSharedMode() {
 
 static inline void Tu80390818_releaseActor(s32 id) {
     if (Tu80390818_isSharedMode() == true) {
-        u8* a = ActorPool_GetByHandle(fn_801F856C(), id);
+        u8* a = ActorPool_GetByHandle(GetActorPool(), id);
         if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
             fn_802EB27C(a);
         }
@@ -479,7 +479,7 @@ extern "C" void fn_80390EBC(Tu80390818* t) {
         {
             s32 id = t->m30;
             if (id != -1) {
-                u8* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0) v = *(Tu80390818_Vec*)(a + 0xc);
                 else v = *(Tu80390818_Vec*)&t->m50;
                 Tu80390818_setMessage(t->m48, t->m20, *(JGeometry::TVec3<f32>*)&t->m50, *(JGeometry::TVec3<f32>*)&v);
@@ -539,7 +539,7 @@ extern "C" void fn_803913E0(Tu80390818* t) {
         s32 id = t->m48->m180[i];
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
-                u8* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
                     fn_802EB27C(a);
                 }
@@ -549,7 +549,7 @@ extern "C" void fn_803913E0(Tu80390818* t) {
         id = t->m4C->m180[i];
         if (id >= 0) {
             if (Tu80390818_isShared() == true) {
-                u8* a = ActorPool_GetByHandle(fn_801F856C(), id);
+                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0 && *(u32*)(a + 0x1A0) == 'TKRA') {
                     fn_802EB27C(a);
                 }

@@ -192,10 +192,10 @@ extern "C" void fn_801546F4(void* a, void* b);
 extern "C" void fn_801826E4(f32* dst, f32 a, f32 b);
 extern "C" u8* fn_801826A4(s32 idx);
 extern "C" void fn_8017ECC0(void);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 static inline u8* GrokGetActor(s32 id) {
-    return ActorPool_GetByHandle(fn_801F856C(), id);
+    return ActorPool_GetByHandle(GetActorPool(), id);
 }
 struct GrokMarkers;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
@@ -220,7 +220,7 @@ extern "C" s32 lbl_80539FB0;
 extern "C" u8 lbl_8053AB74;
 extern "C" u8 lbl_8053AB75;
 extern const f32 lbl_8053DDE8;
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" void* fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
@@ -419,7 +419,7 @@ extern "C" void fn_8017FB10(u8* self) {
     }
     switch (*(s32*)(self + 0x230)) {
     case 0:
-        *(s32*)(self + 0x270) = Actor_CreateByID(fn_801F856C(), 'GROK', *(s32*)(self + 4), self + 0xc, 1, -1, -1);
+        *(s32*)(self + 0x270) = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), self + 0xc, 1, -1, -1);
         if (*(s32*)(self + 0x270) < 0) {
             break;
         }
@@ -462,7 +462,7 @@ extern "C" void fn_8017FB10(u8* self) {
             }
         }
         if (*(s32*)(self + 0x260) == 1) {
-            if (fn_801F68E0(fn_801F856C()) != 0) {
+            if (fn_801F68E0(GetActorPool()) != 0) {
                 for (i = 0; i < 4; i++) {
                     fn_80230C6C(i);
                     fn_8023B6CC(i);
@@ -515,7 +515,7 @@ extern "C" void fn_8017FB10(u8* self) {
             if (*(s32*)(self + 0x98) == 0) {
                 v50[1] += 16.0f;
             }
-            id = Actor_CreateByID(fn_801F856C(), 'OIWA', *(s32*)(self + 4), v50, 1, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), 'OIWA', *(s32*)(self + 4), v50, 1, -1, -1);
             if (id >= 0) {
                 u8* a = GrokGetActor(id);
                 if (a != 0) {
@@ -674,7 +674,7 @@ extern "C" void fn_8017FB10(u8* self) {
             if (*(s32*)(self + 0x260) == 1) {
                 fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
                 *(s32*)(self + 0x260) = 2;
-                fn_801F6884(fn_801F856C());
+                fn_801F6884(GetActorPool());
                 lbl_8053AB75 = 1;
             }
             *(s32*)(self + 0x230) = 2;
@@ -810,7 +810,7 @@ extern "C" void fn_8017FB10(u8* self) {
             fn_80182674(v50, (f32*)(a + 0xc));
             fn_802D79E8(fn_802D6A9C(), *(s32*)(self + 4), 0, 4.0f, 0.0f);
             for (i = 0; i < 30; i++) {
-                s32 id2 = Actor_CreateByID(fn_801F856C(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
+                s32 id2 = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 6, -1, -1);
                 if (id2 >= 0) {
                     u8* b = GrokGetActor(id2);
                     if (b != 0) {
@@ -997,7 +997,7 @@ extern "C" void fn_8017FB10(u8* self) {
             v50[0] += 4.0f - 8.0f * fn_80154744();
             v50[1] += offs[*(s32*)(self + 0x98) * 2 + 1];
             v50[1] += 4.0f - 8.0f * fn_80154744();
-            id = Actor_CreateByID(fn_801F856C(), 'GROK', *(s32*)(self + 4), v50, 10, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 10, -1, -1);
             if (id >= 0) {
                 u8* b = GrokGetActor(id);
                 if (b != 0) {
@@ -1035,7 +1035,7 @@ extern "C" void fn_8017FB10(u8* self) {
         if (lbl_80539F98 <= 0) {
             s32 id;
             *(s32*)(self + 0x234) = 100;
-            id = Actor_CreateByID(fn_801F856C(), 'GROK', *(s32*)(self + 4), self + 0xc, 9, -1, -1);
+            id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), self + 0xc, 9, -1, -1);
             if (id >= 0) {
                 u8* a = GrokGetActor(id);
                 if (a != 0) {
@@ -1062,7 +1062,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 v50[0] += 4.0f - 8.0f * fn_80154744();
                 v50[1] += offs[*(s32*)(self + 0x98) * 2 + 1];
                 v50[1] += 16.0f - 32.0f * fn_80154744();
-                id = Actor_CreateByID(fn_801F856C(), 'GROK', *(s32*)(self + 4), v50, 8, -1, -1);
+                id = Actor_CreateByID(GetActorPool(), 'GROK', *(s32*)(self + 4), v50, 8, -1, -1);
                 if (id >= 0) {
                     u8* b = GrokGetActor(id);
                     if (b != 0) {

@@ -15,7 +15,7 @@ struct OgstActor {
 
 extern "C" void v01__5ActorFv(void* this_);
 extern "C" void __dt__5ActorFv(void* this_, s16 freeFlag);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F7A08(void* mgr, u32 id);
 extern "C" OgstActor* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern "C" void* fn_8012FF9C(void);
@@ -35,11 +35,11 @@ extern "C" void* fn_8012FBCC(OgstActor* this_, s16 freeFlag) {
 }
 
 extern "C" s32 fn_8012FC2C(OgstActor* this_, s32* counts) {
-    s32 h = fn_801F7A08(fn_801F856C(), 'OPGL');
+    s32 h = fn_801F7A08(GetActorPool(), 'OPGL');
     if (h < 0) {
         return 1;
     }
-    OgstActor* obj = ActorPool_GetByHandle(fn_801F856C(), h);
+    OgstActor* obj = ActorPool_GetByHandle(GetActorPool(), h);
     if (obj == 0) {
         return 1;
     }

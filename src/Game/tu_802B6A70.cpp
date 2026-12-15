@@ -31,7 +31,7 @@ extern "C" void fn_801EFD34(Actor* p, void* obj, f32 x, f32 y, f32 z, void* buf,
 extern "C" char lbl_804A87A8[];
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" void fn_801EE434(void*);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_8013CC50(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 e, u32 g);
 extern "C" void fn_801F0E34(Actor* a, u32 code, u32 z);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
@@ -68,9 +68,9 @@ extern "C" void fn_802B6A70(Actor* p) {
     if (*(s32*)((char*)p + 0x238) == 0) {
         i = 0;
         do {
-            s32 slot = fn_801F8544(fn_801F856C(), 0x52555059, p->field_04, (f32*)&p->field_0C, lbl_8046CAF0[i]);
+            s32 slot = fn_801F8544(GetActorPool(), 0x52555059, p->field_04, (f32*)&p->field_0C, lbl_8046CAF0[i]);
             if (slot >= 0) {
-                Actor* e = ActorPool_GetByHandle(fn_801F856C(), slot);
+                Actor* e = ActorPool_GetByHandle(GetActorPool(), slot);
                 if (e) {
                     JGeometry::TVec3f v(2.0f - 4.0f * rand01(), 2.0f - 4.0f * rand01(), 3.0f * rand01() + 3.0f);
                     *(JGeometry::TVec3f*)&e->field_3C = v;
@@ -79,7 +79,7 @@ extern "C" void fn_802B6A70(Actor* p) {
             i++;
         } while (i < 4);
     } else if (*(s32*)((char*)p + 0x238) == 2) {
-        Actor_CreateByID(fn_801F856C(), 0x46415259, p->field_04, &p->field_0C, 0, -1, -1);
+        Actor_CreateByID(GetActorPool(), 0x46415259, p->field_04, &p->field_0C, 0, -1, -1);
     }
     p->field_11C = 0;
 }

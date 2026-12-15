@@ -368,7 +368,7 @@ extern const f32 lbl_80542428;
 extern "C" void fn_801F6758(void* pos, s32 room);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_802265FC(f32* pos, s32 room);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, u32 room, void* pos, u32 arg, s32 a, s32 b);
 
 static inline f32 tuRandF() {
@@ -408,7 +408,7 @@ static inline void tuSpawnFish(u8* self, f32 fx, f32 fy) {
     pos.y = lbl_805423D0 * ry + fy;
     pos.x = lbl_805423D0 * rx + fx;
     pos.z = lbl_805423A0;
-    Actor_CreateByID(fn_801F856C(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
+    Actor_CreateByID(GetActorPool(), 0x46495348, *(s32*)(self + 0x4), &pos, 0, -1, -1);
 }
 
 extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
@@ -422,9 +422,9 @@ extern "C" s32 fn_803466C0(s32 param_1, s32 param_2, s32 param_3) {
 extern "C" void fn_80346704(Actor* this_) {
     s32 v;
     u16* cur;
-    u32 spawn = *(u32*)((u8*)this_ + 0x90);
+    u32 spawn;
     u16 tiles[713];
-    u8* self;
+    u8* self = (u8*)this_;
     s32 col;
     u32 count;
     s32 extra;
@@ -436,7 +436,9 @@ extern "C" void fn_80346704(Actor* this_) {
     s32 h;
     s32 x;
 
-    self = (u8*)this_;
+    do {
+        spawn = *(u32*)(self + 0x90);
+    } while (0);
     *(u32*)(self + 0x90) = spawn & 0xfff;
     extra = (spawn >> 12) & 0xff;
     range = (spawn >> 20) & 0xff;

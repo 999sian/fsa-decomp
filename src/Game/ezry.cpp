@@ -156,7 +156,7 @@ extern "C" void fn_801F3604(void* p);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, u8 flag, f32 r);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 a);
 extern "C" void fn_80236554(s32 i, s32 a, s32 b);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 h);
 extern "C" s32 fn_801F2718(void* p, u32 name);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
@@ -251,19 +251,19 @@ extern "C" void fn_8016088C(char* p) {
             fn_80236554(*(s32*)(p + 0x244), 0x20, 0);
             h = *(s32*)(p + 4);
             if (h >= 8) {
-                Actor_CreateByID(fn_801F856C(), 'PEFF', h, p + 0xc, (*(s32*)(p + 0x244) & 3) | 4, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'PEFF', h, p + 0xc, (*(s32*)(p + 0x244) & 3) | 4, -1, -1);
             }
             *(s32*)(p + 0x230) = 2;
         } else {
             *(s32*)(p + 0x254) = fn_801F2718(p, 'ZLD2');
             h = *(s32*)(p + 0x254);
-            if (h >= 0 && ActorPool_GetByHandle(fn_801F856C(), h) != 0) {
+            if (h >= 0 && ActorPool_GetByHandle(GetActorPool(), h) != 0) {
                 lbl_8053AB9C = 0x20;
                 *(s32*)(p + 0x230) = 2;
             } else {
                 *(s32*)(p + 0x254) = fn_801F2718(p, 'ZLD4');
                 h = *(s32*)(p + 0x254);
-                if (h >= 0 && ActorPool_GetByHandle(fn_801F856C(), h) != 0) {
+                if (h >= 0 && ActorPool_GetByHandle(GetActorPool(), h) != 0) {
                     lbl_8053ABEC = 0x20;
                     *(s32*)(p + 0x230) = 2;
                 }
@@ -313,7 +313,7 @@ extern "C" void fn_8016088C(char* p) {
                 ty = *(f32*)(p + 0x288);
             }
         } else {
-            char* a = ActorPool_GetByHandle(fn_801F856C(), h);
+            char* a = ActorPool_GetByHandle(GetActorPool(), h);
             if (a != 0) {
                 if (*(s32*)(p + 0x264) == *(s32*)(a + 4)) {
                     tx = *(f32*)(a + 0xc);

@@ -267,7 +267,7 @@ extern "C" u8 fn_801DD410(u8* p) {
     return hit;
 }
 
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 fn_801F82CC(void*, void*, u8, f32);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" u8 fn_801F37AC(void*, s32, void*, s32, s32, s32);
@@ -318,7 +318,7 @@ extern "C" u8 fn_801DDBE4(u8* p) {
         *(f32*)(p + 0x64) = -16.0f;
         *(f32*)(p + 0x68) = 40.0f;
         *(f32*)(p + 0x6c) = 50.0f;
-        s32 found = fn_801F82CC(fn_801F856C(), p, p[0x195], lbl_8053F3CC);
+        s32 found = fn_801F82CC(GetActorPool(), p, p[0x195], lbl_8053F3CC);
         if (found >= 0 && found != *(s32*)(p + 0x198)) fn_801D9C58(p, 5);
         *(f32*)(p + 0x60) = x0;
         *(f32*)(p + 0x64) = y0;
@@ -327,9 +327,9 @@ extern "C" u8 fn_801DDBE4(u8* p) {
     }
     if (*(f32*)(p + 0x68) - *(f32*)(p + 0x60) > lbl_8053F38C &&
         *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
-        s32 found = fn_801F82CC(fn_801F856C(), p, p[0x195], lbl_8053F3CC);
+        s32 found = fn_801F82CC(GetActorPool(), p, p[0x195], lbl_8053F3CC);
         if (found >= 0 && found != *(s32*)(p + 0x198)) {
-            u8* other = (u8*)ActorPool_GetByHandle(fn_801F856C(), found);
+            u8* other = (u8*)ActorPool_GetByHandle(GetActorPool(), found);
             if ((u8)canHitFire(p, other)) {
                 s32 oldPriority = *(s32*)(p + 0x108);
                 JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(p + 0xc);

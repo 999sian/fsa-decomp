@@ -35,7 +35,7 @@ extern char* lbl_8053AB10;
 extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
 extern "C" void fn_80226CA8(s32 idx, s32 room, TbgnVec* out);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, s32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D76A8(void* rec, u32 id);
@@ -54,7 +54,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
             if (tile == 0x41) {
                 if (!fn_802D76A8(fn_802D6A9C(), sw)) {
                     fn_80226CA8(p->mTileScanIndex, 0, &pos);
-                    Actor_CreateByID(fn_801F856C(), 'TBO2', 0, &pos, tile, sw, -1);
+                    Actor_CreateByID(GetActorPool(), 'TBO2', 0, &pos, tile, sw, -1);
                 } else {
                     fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), 0, p->mTileScanIndex, 0x12);
                 }
@@ -72,7 +72,7 @@ extern "C" void fn_802F3FE4(TbgnActor* p) {
                 if (tile == 0x41) {
                     if (!fn_802D76A8(fn_802D6A9C(), sw)) {
                         fn_80226CA8(p->mTileScanIndex, room, &pos);
-                        Actor_CreateByID(fn_801F856C(), 'TBO2', room, &pos, tile, sw, -1);
+                        Actor_CreateByID(GetActorPool(), 'TBO2', room, &pos, tile, sw, -1);
                     } else {
                         fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, p->mTileScanIndex, 0x12);
                     }

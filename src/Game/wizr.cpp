@@ -9,7 +9,7 @@
 #include "JSystem/JParticle/JPAMath.h"
 
 // from src/Game/fn_80178D24.cpp
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 
 extern "C" void fn_80178D24(void* this_) {
@@ -18,7 +18,7 @@ extern "C" void fn_80178D24(void* this_) {
     if (kind == 0 || (u16)(kind - 4) <= 1 || (u16)(kind - 1) <= 1 || kind == 3) {
         s32 id = *(s32*)(p + 0x268);
         if (id >= 0) {
-            void* base = fn_801F856C();
+            void* base = GetActorPool();
             void* found = ActorPool_GetByHandle(base, id);
             if (found != 0) {
                 *(s32*)(p + 0x268) = -1;
@@ -36,7 +36,7 @@ extern "C" void fn_80178D24(void* this_) {
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* this_);
 extern "C" void fn_801EE434(void* handle);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* table, s32 index);
 extern void* lbl_804A0EDC[];
 
@@ -51,7 +51,7 @@ extern "C" void* fn_80178DD0(void* this_, s16 freeFlag) {
         if (state == 0 || (u16)(state - 4) <= 1 || (u16)(state - 1) <= 1 || state == 3) {
             s32 idx = *(s32*)(p + 0x268);
             if (idx >= 0) {
-                void* table = fn_801F856C();
+                void* table = GetActorPool();
                 void* found = ActorPool_GetByHandle(table, idx);
                 if (found != 0) {
                     *(s32*)(p + 0x268) = -1;
@@ -200,7 +200,7 @@ static inline u8 wizrIsOutside(char* this_, void* pos, f32 margin) {
 
 static inline bool wizrPlayerInRoom(s32 room, s32 player) { return room == fn_8023DE58(player); }
 
-static inline char* wizrFindActor(s32 id) { return (char*)ActorPool_GetByHandle(fn_801F856C(), id); }
+static inline char* wizrFindActor(s32 id) { return (char*)ActorPool_GetByHandle(GetActorPool(), id); }
 
 extern "C" void fn_80176B88(char* this_) {
     s32 quad = 0;
@@ -253,7 +253,7 @@ extern "C" void fn_80176B88(char* this_) {
             fn_801F2618(this_, 0, 0);
             partner = *(s32*)(this_ + 0x268);
             if (partner >= 0) {
-                char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), partner);
+                char* other = (char*)ActorPool_GetByHandle(GetActorPool(), partner);
                 if (other != 0) {
                     *(s32*)(other + 0x108) = 0;
                 }
@@ -267,7 +267,7 @@ extern "C" void fn_80176B88(char* this_) {
                 for (i = 0; i < 0x14; i++) {
                     id = *(s32*)(this_ + 0x270 + i * 4);
                     if (id >= 0) {
-                        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+                        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                         if (other != 0) {
                             *(s32*)(this_ + 0x270 + i * 4) = -1;
                             *(u16*)(other + 0x94) = 1;
@@ -286,9 +286,9 @@ extern "C" void fn_80176B88(char* this_) {
                 while ((left = *(s32*)(this_ + 0x2c4)) > 0 && n < 100 && type >= 0) {
                     if (left >= wizrRupeeValues[type]) {
                         *(s32*)(this_ + 0x2c4) -= wizrRupeeValues[type];
-                        newId = fn_801F8544(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
+                        newId = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), this_ + 0xc, type | 0x220000);
                         if (newId >= 0) {
-                            char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), newId);
+                            char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                             if (other != 0) {
                                 JGeometry::TVec3<f32> v;
                                 v.x = lbl_8053DBB8 - fn_80154744() * lbl_8053DBBC;
@@ -415,7 +415,7 @@ extern "C" void fn_80176B88(char* this_) {
                     for (i = 0; i < 0x14; i++) {
                         id = *(s32*)(this_ + 0x270 + i * 4);
                         if (id >= 0) {
-                            if (ActorPool_GetByHandle(fn_801F856C(), id) == 0) {
+                            if (ActorPool_GetByHandle(GetActorPool(), id) == 0) {
                                 *(s32*)(this_ + 0x270 + i * 4) = -1;
                                 if (*(s32*)(this_ + 0x264) > 0) {
                                     (*(s32*)(this_ + 0x264))--;
@@ -465,7 +465,7 @@ extern "C" void fn_80176B88(char* this_) {
                         if (*(s32*)(this_ + 0x254) > 0x1e) {
                             id = *(s32*)(this_ + 0x268);
                             if (id >= 0) {
-                                char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+                                char* other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
                                 if (other != 0) {
                                     *(s32*)(this_ + 0x268) = -1;
                                     *(s32*)(other + 0x108) = 0;
@@ -479,7 +479,7 @@ extern "C" void fn_80176B88(char* this_) {
                 } else {
                     (*(s32*)(this_ + 0x258))++;
                     if (*(s32*)(this_ + 0x258) > 0x78) {
-                        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x268));
+                        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x268));
                         if (other != 0) {
                             *(s32*)(this_ + 0x268) = -1;
                             *(s32*)(other + 0x108) = 0;
@@ -506,7 +506,7 @@ extern "C" void fn_80176B88(char* this_) {
                     for (i = 0; i < 0x14; i++) {
                         id = *(s32*)(this_ + 0x270 + i * 4);
                         if (id >= 0) {
-                            if (ActorPool_GetByHandle(fn_801F856C(), id) == 0) {
+                            if (ActorPool_GetByHandle(GetActorPool(), id) == 0) {
                                 *(s32*)(this_ + 0x270 + i * 4) = -1;
                                 if (*(s32*)(this_ + 0x264) > 0) {
                                     (*(s32*)(this_ + 0x264))--;
@@ -520,9 +520,9 @@ extern "C" void fn_80176B88(char* this_) {
                 }
                 switch (k) {
                 case 5:
-                    newId = Actor_CreateByID(fn_801F856C(), 'BOIB', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
+                    newId = Actor_CreateByID(GetActorPool(), 'BOIB', *(s32*)(this_ + 4), this_ + 0xc, 0, -1, -1);
                     if (newId >= 0) {
-                        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), newId);
+                        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                         fn_801F0E34(this_, 0x30035, 0);
                         if (other != 0) {
                             vel.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
@@ -538,9 +538,9 @@ extern "C" void fn_80176B88(char* this_) {
                 case 4:
                     param = 0xb;
                 case 0:
-                    newId = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, param, -1, -1);
+                    newId = Actor_CreateByID(GetActorPool(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, param, -1, -1);
                     if (newId >= 0) {
-                        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), newId);
+                        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                         if (other != 0) {
                             vel.x = lbl_8053DBFC * JMASSin(fn_801F6874(*(s32*)(this_ + 0x98)));
                             vel.y = lbl_8053DBFC * JMASCos(fn_801F6874(*(s32*)(this_ + 0x98)));
@@ -568,13 +568,13 @@ extern "C" void fn_80176B88(char* this_) {
                     } else {
                         *(s32*)(this_ + 0x238) += 10;
                     }
-                    *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), &pos, param2, -1, -1);
+                    *(s32*)(this_ + 0x268) = Actor_CreateByID(GetActorPool(), 'WIZR', *(s32*)(this_ + 4), &pos, param2, -1, -1);
                     if (*(s32*)(this_ + 0x268) >= 0) {
                         char* other;
                         if (*(s32*)(this_ + 0x270) < 0) {
                             *(s32*)(this_ + 0x270) = *(s32*)(this_ + 0x268);
                         }
-                        other = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x268));
+                        other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x268));
                         if (other != 0) {
                             *(s32*)(other + 0x238) = *(s32*)(this_ + 0x238);
                             *(s32*)(other + 0x26c) = *(s32*)(this_ + 0x198);
@@ -588,7 +588,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             if (*(s32*)(this_ + 0x24c) > 4) {
                 if (*(u16*)(this_ + 0x94) == 3) {
-                    char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x268));
+                    char* other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x268));
                     if (other != 0) {
                         *(s32*)(this_ + 0x268) = -1;
                         *(s32*)(other + 0x108) = 0;
@@ -699,7 +699,7 @@ extern "C" void fn_80176B88(char* this_) {
                     if ((*(s32*)(this_ + 0x98) & 2) == 0) {
                         pos.y += lbl_8053DBEC;
                     }
-                    Actor_CreateByID(fn_801F856C(), 'BLZE', *(s32*)(this_ + 4), &pos, 0xe0c0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'BLZE', *(s32*)(this_ + 4), &pos, 0xe0c0, -1, -1);
                     *(s32*)(this_ + 0x238) = 5;
                 }
             }
@@ -774,7 +774,7 @@ extern "C" void fn_80176B88(char* this_) {
                 count = 0x14;
             }
             for (i = 0; i < count; i++) {
-                *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, type, -1, -1);
+                *(s32*)(this_ + 0x268) = Actor_CreateByID(GetActorPool(), 'WIZR', *(s32*)(this_ + 4), this_ + 0xc, type, -1, -1);
                 id = *(s32*)(this_ + 0x268);
                 if (id >= 0) {
                     char* other = wizrFindActor(id);
@@ -826,12 +826,12 @@ extern "C" void fn_80176B88(char* this_) {
                     tag = 'POOH';
                     param = 0;
                 }
-                *(s32*)(this_ + 0x268) = Actor_CreateByID(fn_801F856C(), tag, *(s32*)(this_ + 4), &pos, param, -1, -1);
+                *(s32*)(this_ + 0x268) = Actor_CreateByID(GetActorPool(), tag, *(s32*)(this_ + 4), &pos, param, -1, -1);
                 if (*(s32*)(this_ + 0x268) >= 0) {
                     wizrKillEmitters(this_);
                     fn_8013CC50(*(s32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x2dc), 0x509, 0, 1, 0, 0, 1);
                     if (*(u16*)(this_ + 0x94) == 0x16) {
-                        char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), *(s32*)(this_ + 0x268));
+                        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x268));
                         if (other != 0) {
                             drop.x = drop.y = drop.z = lbl_8053DBB4;
                             drop.z = lbl_8053DC08;
@@ -906,9 +906,9 @@ extern "C" void fn_80176B88(char* this_) {
             }
             if (who >= 0 && fn_80236228(who) > 0) {
                 fn_802362C4(who, -1);
-                newId = Actor_CreateByID(fn_801F856C(), 'RUPY', *(s32*)(this_ + 4), fn_8023E724(nearest), 0x1b0000, -1, -1);
+                newId = Actor_CreateByID(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), fn_8023E724(nearest), 0x1b0000, -1, -1);
                 if (newId >= 0) {
-                    char* other = (char*)ActorPool_GetByHandle(fn_801F856C(), newId);
+                    char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                     if (other != 0) {
                         *(s32*)(other + 0x26c) = *(s32*)(this_ + 0x198);
                     }

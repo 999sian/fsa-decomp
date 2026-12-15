@@ -22,7 +22,7 @@ extern "C" u8 fn_8023ED8C(s32 idx = 0);
 extern "C" u8 fn_8023EBB8(s32 a);
 extern "C" void* fn_8023E724(s32 a);
 extern "C" u8 fn_802308E0(s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, s32 id, s32 a, void* pos, s32 b, s32 c, s32 d);
 extern "C" void fn_8030C210(void* a, void* b);
 extern void* lbl_8053AB10;
@@ -57,13 +57,14 @@ extern "C" void fn_802A4190(u8* this_) {
     switch (state) {
     case 0:
         if (lbl_805407A4 != *(f32*)(this_ + 0x14) || lbl_805407A4 != *(f32*)(this_ + 0x44)) {
-            *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
-            *(f32*)(this_ + 0x44) -= lbl_805407A8;
+            JGeometry::TVec3f* vel = (JGeometry::TVec3f*)(this_ + 0x3c);
+            *(JGeometry::TVec3f*)(this_ + 0xc) += *vel;
+            vel->z -= lbl_805407A8;
             if (*(f32*)(this_ + 0x14) <= lbl_805407A4) {
                 *(f32*)(this_ + 0x14) = lbl_805407A4;
-                *(f32*)(this_ + 0x44) = lbl_805407A4;
-                *(f32*)(this_ + 0x40) = lbl_805407A4;
-                *(f32*)(this_ + 0x3c) = lbl_805407A4;
+                vel->z = lbl_805407A4;
+                vel->y = lbl_805407A4;
+                vel->x = lbl_805407A4;
             }
         }
 
@@ -74,13 +75,12 @@ extern "C" void fn_802A4190(u8* this_) {
         vec.fy = vec.fy + py;
         *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1, lbl_805407A4);
 
-        if (*(s32*)(this_ + 0x238) < 0) break;
-        if (!fn_8023ED8C() && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
+        if (*(s32*)(this_ + 0x238) >= 0 && !fn_8023ED8C(*(s32*)(this_ + 0x238)) && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
             tmp = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x238));
             *(f32*)(this_ + 0xc) = lbl_805407AC + tmp.x;
             *(f32*)(this_ + 0x10) = tmp.y - lbl_805407B0;
             if (fn_802308E0(*(s32*)(this_ + 0x238)) == 1) {
-                void* mgr = fn_801F856C();
+                void* mgr = GetActorPool();
                 Actor_CreateByID(mgr, 0x494d5550, *(s32*)(this_ + 4), this_ + 0xc, ((*(s32*)(this_ + 0x238) << 24) + 0x800000 + (*(s32*)(this_ + 0x238) << 26)) + 0x14, -1, -1);
                 this_[0x11c] = 0;
             }
@@ -98,8 +98,9 @@ extern "C" void fn_802A4190(u8* this_) {
     }
 
     if (*(s32*)(this_ + 4) < 8) {
+        f32 y = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14);
         pos[0] = *(f32*)(this_ + 0xc);
-        pos[1] = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14);
+        pos[1] = y;
         pos[2] = lbl_805407A4;
         fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), pos);
     }

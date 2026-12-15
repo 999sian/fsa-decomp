@@ -314,7 +314,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i);
 extern "C" bool fn_8023EFEC(s32 i);
 extern "C" u32 fn_8023EEB4(s32 i);
 extern "C" s32 fn_8023EF50(s32 i);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" Actor* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
 extern "C" const f32 lbl_80542878;
@@ -391,7 +391,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         if (h == 0) {
             if (fn_8023EFEC(i) && fn_8023EEB4(i) == 'YASI') {
                 x = fn_8023EF50(i);
-                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(fn_801F856C(), x);
+                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), x);
             }
         } else if (h->field_11C == 0) {
             *(Actor**)(self + 0x25c + i * 4) = 0;

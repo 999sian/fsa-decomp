@@ -202,7 +202,7 @@ struct PoolHolder {
 
 extern PoolHolder* lbl_8053AAF8;
 
-extern "C" void* fn_801F856C(void) {
+extern "C" void* GetActorPool(void) {
     return lbl_8053AAF8->m4->m8;
 }
 
@@ -950,7 +950,7 @@ extern "C" s32 fn_801F7F58(ActorPool* pool, PoolActor* a, u32* types, s32 exclud
 
 static inline s32 findOverlapInPool3(PoolActor* a, u32* types, s32 excludeId, f32 f) {
     u8 kind;
-    ActorPool* pool = (ActorPool*)fn_801F856C();
+    ActorPool* pool = (ActorPool*)GetActorPool();
     s32 result;
     s32 param = a->mParam;
     result = -1;
@@ -1147,7 +1147,7 @@ inline bool isActorId(s32 id) {
     return id != -1;
 }
 inline u8* findActorById(s32 id) {
-    return (u8*)findPoolActor((ActorPool*)fn_801F856C(), id);
+    return (u8*)findPoolActor((ActorPool*)GetActorPool(), id);
 }
 
 inline f32 collisionSine(f32 dx, f32 dy) {

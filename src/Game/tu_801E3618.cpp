@@ -26,7 +26,7 @@ extern "C" s32 fn_801CC29C(const f32* a, const f32* b, f32* out);
 extern "C" s32 fn_801F2B7C(u8* p, s32 a, s32 b, s32 c);
 extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
 extern "C" void fn_801D5D84(char* this_, s32 a);
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F82CC(void* mgr, void* self, u8 room, f32 r);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" u8 fn_801F37AC(void* p, s32 a, JGeometry::TVec3f* d, s32 b, s32 c, s32 e);
@@ -363,13 +363,13 @@ extern "C" u8 fn_801E4094(char* this_) {
                 *(f32*)(this_ + 0x64) *= 1.5f;
                 *(f32*)(this_ + 0x68) *= 1.5f;
                 *(f32*)(this_ + 0x6c) *= 1.5f;
-                s32 id = fn_801F82CC(fn_801F856C(), this_, *(u8*)(this_ + 0x195), lbl_8053F550);
+                s32 id = fn_801F82CC(GetActorPool(), this_, *(u8*)(this_ + 0x195), lbl_8053F550);
                 *(f32*)(this_ + 0x60) = x1;
                 *(f32*)(this_ + 0x64) = y1;
                 *(f32*)(this_ + 0x68) = x2;
                 *(f32*)(this_ + 0x6c) = y2;
                 if (id >= 0 && id != *(s32*)(this_ + 0x198)) {
-                    char* obj = ActorPool_GetByHandle(fn_801F856C(), id);
+                    char* obj = ActorPool_GetByHandle(GetActorPool(), id);
                     if (obj != 0 && *(u32*)(obj + 0x1a0) == 0x48424D42 && *(u16*)(obj + 0x94) == 1) {
                         JGeometry::TVec3f d(*(JGeometry::TVec3f*)(this_ + 0xc));
                         d.sub(*(JGeometry::TVec3f*)(obj + 0x3c));

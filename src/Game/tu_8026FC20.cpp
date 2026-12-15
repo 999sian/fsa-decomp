@@ -51,7 +51,7 @@ void* fn_8013C824(void);
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void* fn_8013CC50(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
 s32 Actor_CreateByID(void* mgr, u32 id, void* owner, void* pos, u32 param, s32 a, s32 b);
-void* fn_801F856C(void);
+void* GetActorPool(void);
 void* ActorPool_GetByHandle(void* mgr, s32 id);
 bool fn_8025F418(char*);
 void fn_80231194(s32);
@@ -472,7 +472,7 @@ void fn_80270360(char* p, s32 id) {
     if (S32(p, 0xc50) < 9999999) {
         S32(p, 0xc50) += 1;
     }
-    char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+    char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
     if (a == NULL) {
         return;
     }
@@ -712,7 +712,7 @@ void fn_8027057C(char* p) {
             !fn_80239D38() && S32(p, 0x494) > 0) {
             S32(p, 0x494)--;
             if (S32(p, 0x494) == 0) {
-                if (fn_801F7A08(fn_801F856C(), 'TNGL') >= 0) {
+                if (fn_801F7A08(GetActorPool(), 'TNGL') >= 0) {
                     S32(p, 0x494) = 1;
                 } else {
                     U8(p, 0xcfc) = 0;
@@ -1149,7 +1149,7 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
         s32 room = S32(p, 0x3b4);
         if (room >= 8) {
             s32 no = S32(p, 0x4);
-            Actor_CreateByID(fn_801F856C(), 'PEFF', (void*)room, p + 0x8, (no & 3) | 0x28, -1, no);
+            Actor_CreateByID(GetActorPool(), 'PEFF', (void*)room, p + 0x8, (no & 3) | 0x28, -1, no);
         }
     }
     return true;
@@ -1443,7 +1443,7 @@ bool fn_80273518(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out) 
                 return 1;
             }
         } else {
-            obj = (char*)ActorPool_GetByHandle(fn_801F856C(), S32(p, 0xd68));
+            obj = (char*)ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
             if (obj != NULL) {
                 sx0 = F32(obj,0x60); sy0 = F32(obj,0x64); sx1 = F32(obj,0x68); sy1 = F32(obj,0x6c);
                 area = S32(p, 0x3b4);
@@ -2140,7 +2140,7 @@ void fn_80274CB8(char* p) {
 
     id = S32(self, 0x12c0);
     if (id >= 0) {
-        a = ActorPool_GetByHandle(fn_801F856C(), id);
+        a = ActorPool_GetByHandle(GetActorPool(), id);
         if (a != NULL) {
             *(JGeometry::TVec3<f32>*)((char*)a + 0xc) = *(JGeometry::TVec3<f32>*)(self + 0x12a4);
         } else S32(self,0x12c0)=-1;
@@ -2170,7 +2170,7 @@ void fn_80274CB8(char* p) {
                     else PTR(self,0x12b4)=fn_8013CC50(PTR(self,0x3b4),self+0x12a4,0x272,0,-1,0,0,1,1.0f);
                 }
             }
-            S32(self,0x12c0)=Actor_CreateByID(fn_801F856C(),'PEFF',PTR(self,0x3b4),self+0x12a4,(S32(self,4)&3)|8,-1,-1);
+            S32(self,0x12c0)=Actor_CreateByID(GetActorPool(),'PEFF',PTR(self,0x3b4),self+0x12a4,(S32(self,4)&3)|8,-1,-1);
             fn_8024F0E8(self,0x2000d);
         } else if(U8(self,0x403)==0xa8) {
             if(S32(self,0x3b4)<8) {
@@ -2183,7 +2183,7 @@ void fn_80274CB8(char* p) {
                     if(PTR(self,0x128c)) ((JPABaseEmitter*)PTR(self,0x128c))->mFlags|=0x40;
                 }
             }
-            S32(self,0x12c0)=Actor_CreateByID(fn_801F856C(),'PEFF',PTR(self,0x3b4),self+0x12a4,(S32(self,4)&3)|8,-1,-1);
+            S32(self,0x12c0)=Actor_CreateByID(GetActorPool(),'PEFF',PTR(self,0x3b4),self+0x12a4,(S32(self,4)&3)|8,-1,-1);
             fn_8024F0E8(self,0x20027);
         }
     } else if(!PTR(self,0x12b8)) {
@@ -2421,7 +2421,7 @@ void fn_80277EBC(char* p) {
     U8(p, 0xba4) = 0;
     s32 id = S32(p, 0x49c);
     if (id >= 0) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != NULL) {
             U8(a, 0x11c) = 0;
         }
@@ -2574,31 +2574,31 @@ void fn_80277F98(char* p) {
                     S32(p, 0x494) = 0xb4;
                     break;
                 }
-                if (!Player_IsLinked(p) && S32(p, 0x49c) < 0 && fn_801F7A08(fn_801F856C(), 'BLZD') < 0) {
+                if (!Player_IsLinked(p) && S32(p, 0x49c) < 0 && fn_801F7A08(GetActorPool(), 'BLZD') < 0) {
                     switch (cnt) {
                     case 1:
-                        S32(p, 0x49c) = fn_801F6718(fn_801F856C(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 3);
+                        S32(p, 0x49c) = fn_801F6718(GetActorPool(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 3);
                         break;
                     case 2:
-                        S32(p, 0x49c) = fn_801F6718(fn_801F856C(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 5);
+                        S32(p, 0x49c) = fn_801F6718(GetActorPool(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 5);
                         break;
                     case 3:
-                        S32(p, 0x49c) = fn_801F6718(fn_801F856C(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 6);
+                        S32(p, 0x49c) = fn_801F6718(GetActorPool(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 6);
                         break;
                     case 4:
-                        S32(p, 0x49c) = fn_801F6718(fn_801F856C(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 7);
+                        S32(p, 0x49c) = fn_801F6718(GetActorPool(), S32(p, 0x4), S32(p, 0x3b4), p + 0x8, 0, 7);
                         break;
                     }
                 }
                 if (PTR(p, 0x1308) == NULL && !fn_80239D38()) {
                     PTR(p, 0x1308) = fn_8013CC50(PTR(p, 0x3b4), p + 0x8, 0x565, 0, -1, 0, p + 0x130c, 1, lbl_8054029C);
                 }
-                Actor_CreateByID(fn_801F856C(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x38, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x38, -1, -1);
             }
         }
         h = S32(p, 0x49c);
         if (h >= 0) {
-            char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), h);
+            char* a = (char*)ActorPool_GetByHandle(GetActorPool(), h);
             if (a != NULL && ((u8(*)(char*))fn_8025F448)(p)) {
                 U8(a, 0x11c) = 0;
             }
@@ -2886,7 +2886,7 @@ void fn_8027A0D4(char* p) {
     if (PTR(p, 0x1308) == NULL) {
         PTR(p, 0x1308) = fn_8013CC50(PTR(p, 0x3b4), p + 0x8, 0x565, 0, -1, 0, p + 0x130c, 1, 0.5f);
     }
-    Actor_CreateByID(fn_801F856C(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x10, -1, -1);
+    Actor_CreateByID(GetActorPool(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x10, -1, -1);
     fn_8024F0E8(p, 0x2002a);
 }
 void fn_8027A178(char* p) {
@@ -3614,10 +3614,10 @@ void fn_8027B648(char* p) {
             w.y += lbl_8046BD88[dir].y;
             if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                 long no = S32(p, 0x4);
-                S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
             } else {
                 register s32 no = S32(p, 0x4);
-                S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
             }
             if (S32(p, 0xb38) >= 0) {
                 S32(p, 0xb6c) = S32(p, 0x3b4);
@@ -3640,7 +3640,7 @@ void fn_8027BC90(char* p) {
     killEmitter(p, 0x12b8);
     s32 id = S32(p, 0x12c0);
     if (id >= 0) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != NULL) {
             U8(a, 0x11c) = 0;
         }
@@ -4232,11 +4232,11 @@ void fn_8027CC90(char* p) {
                 if (g == 0x39 || g == 13) {
                     fn_8013CC50(PTR(p, 0x3b4), p + 8, 0x3d0, 0, 0, 0, NULL, 1, 1.0f);
                     s32 no = S32(p, 0x4);
-                    Actor_CreateByID(fn_801F856C(), 'PEFF', PTR(p, 0x3b4), p + 0x5c0, (no & 3) | 0x2c, -1, no);
+                    Actor_CreateByID(GetActorPool(), 'PEFF', PTR(p, 0x3b4), p + 0x5c0, (no & 3) | 0x2c, -1, no);
                 } else {
                     fn_8013CC50(PTR(p, 0x3b4), p + 8, 0x3cf, 0, 0, 0, NULL, 1, 1.0f);
                 }
-                Actor_CreateByID(fn_801F856C(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x14, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'PEFF', PTR(p, 0x3b4), p + 0x8, (S32(p, 0x4) & 3) | 0x14, -1, -1);
                 U8(p, 0x3fa)++;
             }
         }
@@ -4268,7 +4268,7 @@ void fn_8027CC90(char* p) {
     }
     s32 id = S32(p, 0x12c0);
     if (id >= 0) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != NULL) {
             *(JGeometry::TVec3<f32>*)(a + 0xc) = ((PlayerOfs*)p)->ofs;
         }
@@ -4292,7 +4292,7 @@ inline void spawnDeathFx(char* p) {
     fn_8013CC50(PTR(p, 0x3b4), p + 8, 0x3a9, 1, 1, 0, NULL, 1, 1.0f);
     fn_8013CC50(PTR(p, 0x3b4), p + 8, 0x3aa, 1, 1, 0, NULL, 1, 1.0f);
     fn_8013CC50(PTR(p, 0x3b4), p + 8, 0x3ab, 1, 1, 0, NULL, 1, 1.0f);
-    Actor_CreateByID(fn_801F856C(), 'TNGL', PTR(p, 0x3b4), p + 8, 1, -1, S32(p, 0x4));
+    Actor_CreateByID(GetActorPool(), 'TNGL', PTR(p, 0x3b4), p + 8, 1, -1, S32(p, 0x4));
 }
 inline void reviveLife(char* p) {
     if (S32(p, 0xd30) == 420) {
@@ -4304,7 +4304,7 @@ inline void reviveLife(char* p) {
 }
 void fn_8027776C(char* p) {
     if (U8(lbl_8053AAF8, 0x7e) == 0) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), fn_801F7A08(fn_801F856C(), 'TNGL'));
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), fn_801F7A08(GetActorPool(), 'TNGL'));
         if (a != NULL) {
             if (a == NULL) {
                 return;
@@ -4637,7 +4637,7 @@ void fn_8027CBB0(char* p) {
     stopEmitter(p, 0x128c);
     s32 id = S32(p, 0x12c0);
     if (id >= 0) {
-        char* a = (char*)ActorPool_GetByHandle(fn_801F856C(), id);
+        char* a = (char*)ActorPool_GetByHandle(GetActorPool(), id);
         if (a != NULL) {
             U8(a, 0x11c) = 0;
         }
@@ -4688,7 +4688,7 @@ void fn_8027D320(char* p) {
             ((EmitterObj*)PTR(p, 0x128c))->mF4 |= 0x40;
         }
     }
-    S32(p, 0x12c0) = Actor_CreateByID(fn_801F856C(), 'PEFF', PTR(p, 0x3b4), p + 0x12a4, (S32(p, 0x4) & 3) | 8, -1, -1);
+    S32(p, 0x12c0) = Actor_CreateByID(GetActorPool(), 'PEFF', PTR(p, 0x3b4), p + 0x12a4, (S32(p, 0x4) & 3) | 8, -1, -1);
 }
 void fn_8027D4F4(char* p) {
     if (comboFreeSlot(p) >= 4) {
@@ -4738,10 +4738,10 @@ void fn_8027D5F0(char* p) {
                 w.y += lbl_8046BD88[dir].y;
                 if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                     long no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
                 } else {
                     register s32 no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
                 }
             check0:
                 if (S32(p, 0xb38) >= 0) {
@@ -4776,10 +4776,10 @@ void fn_8027D5F0(char* p) {
                 w.y += lbl_8046BD88[dir].y;
                 if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                     long no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
                 } else {
                     register s32 no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
                 }
             check1:
                 if (S32(p, 0xb38) >= 0) {
@@ -4814,10 +4814,10 @@ void fn_8027D5F0(char* p) {
                 w.y += lbl_8046BD88[dir].y;
                 if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                     long no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
                 } else {
                     register s32 no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
                 }
             check2:
                 if (S32(p, 0xb38) >= 0) {
@@ -4852,10 +4852,10 @@ void fn_8027D5F0(char* p) {
                 w.y += lbl_8046BD88[dir].y;
                 if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                     long no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
                 } else {
                     register s32 no = S32(p, 0x4);
-                    S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                    S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
                 }
             check3:
                 if (S32(p, 0xb38) >= 0) {
@@ -4896,10 +4896,10 @@ void fn_8027D5F0(char* p) {
                     w.y += lbl_8046BD88[dir].y;
                     if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
                         long no = S32(p, 0x4);
-                        S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+                        S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
                     } else {
                         register s32 no = S32(p, 0x4);
-                        S32(p, 0xb38) = Actor_CreateByID(fn_801F856C(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                        S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
                     }
                 check4:
                     if (S32(p, 0xb38) >= 0) {

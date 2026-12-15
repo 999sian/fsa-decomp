@@ -15,7 +15,7 @@ static Unk8035DA78Func lbl_804AD6A8[] = {
     &Unk8035DA78::state0, &Unk8035DA78::state1, &Unk8035DA78::state2,
     &Unk8035DA78::state3, &Unk8035DA78::state4, &Unk8035DA78::state5,
 };
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* base, int id);
 extern "C" void fn_8035C1C4(void* self, int a, int b);
 extern "C" char lbl_804AD6F0[];
@@ -44,7 +44,7 @@ extern "C" void state5__11Unk8035DA78Fv(Actor* a) {
         }
         *(f32*)(p + 0x10) += lbl_8054298C;
     } else {
-        char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), *(int*)(p + 0x23c));
+        char* found = (char*)ActorPool_GetByHandle(GetActorPool(), *(int*)(p + 0x23c));
         if (found != 0) {
             *(int*)(found + 0x230) = 7;
             *(int*)(found + 0x234) = 0;
@@ -57,7 +57,7 @@ extern "C" void state4__11Unk8035DA78Fv(int param_1) {
     char* p = (char*)param_1;
     if (*(int*)(p + 0x234) == 0) {
         if (*(int*)(p + 0x238) == 0) {
-            char* found = (char*)ActorPool_GetByHandle(fn_801F856C(), *(int*)(p + 0x23c));
+            char* found = (char*)ActorPool_GetByHandle(GetActorPool(), *(int*)(p + 0x23c));
             if (found != 0) {
                 *(int*)(found + 0x234) = 1;
             }

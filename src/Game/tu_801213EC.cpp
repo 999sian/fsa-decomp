@@ -135,7 +135,7 @@ u8 fn_8022D75C(s32);
 s32 fn_800FDEA0(void*, f32*, GameLowVec*, s32*, s16*, s32);
 u8 fn_800FD894(void*, s32, s32, s32);
 s32 ClassifyBamAngleToQuadrant(u16);
-void* fn_801F856C();
+void* GetActorPool();
 u8* ActorPool_GetByHandle(void*, s32);
 s32 Actor_CreateByID(void*, u32, u32, const GameLowVec*, s32, s32, s32);
 void fn_800FE3EC(void*, s32, const GameLowVec*, u32);
@@ -260,9 +260,9 @@ extern "C" u8 fn_80121438(u8* self, GameLowVec* vel) {
     vel->z = 0.0f;
     vel->y = 0.0f;
     vel->x = 0.0f;
-    s32 id = fn_801F7A08(fn_801F856C(), 'CIRC');
+    s32 id = fn_801F7A08(GetActorPool(), 'CIRC');
     if (id < 0) return 0;
-    u8* other = ActorPool_GetByHandle(fn_801F856C(), id);
+    u8* other = ActorPool_GetByHandle(GetActorPool(), id);
     if (other == 0) return 0;
     if (*(other + 0x11c) == 0) return 0;
     if (*(s32*)(self + 4) != *(s32*)(other + 4)) return 0;
@@ -303,7 +303,7 @@ extern "C" s32 fn_801216D0(void*, s32 player) {
 extern "C" void fn_80121764(u8* self) {
     if (self[0x332]) {
         for (s32 i = 0; i < ((CompanionSlots*)self)->count; ++i) {
-            u8* actor = ActorPool_GetByHandle(fn_801F856C(), ((CompanionSlots*)self)->handles[i]);
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), ((CompanionSlots*)self)->handles[i]);
             if (actor && *(u32*)(actor + 0x1A0) == 'LIMT') {
                 actor[0x11C] = 0;
                 ((CompanionSlots*)self)->handles[i] = -1;
@@ -322,10 +322,10 @@ extern "C" void fn_801217EC(u8* self, s32 flag) {
             if (*(s32*)(p + 0x364) < 0 && self[0x332] && i < *(s32*)(self + 0x360) && i >= 0) {
                 GameLowVec pos(*(GameLowVec*)(self + 0xC));
                 pos.x -= lbl_8053C9B0 * (f32)i + lbl_8053C9BC;
-                *(s32*)(p + 0x364) = Actor_CreateByID(fn_801F856C(), 'LIMT', *(u32*)(self + 4), &pos, 0, -1, -1);
+                *(s32*)(p + 0x364) = Actor_CreateByID(GetActorPool(), 'LIMT', *(u32*)(self + 4), &pos, 0, -1, -1);
                 s32 handle = *(s32*)(p + 0x364);
                 if (handle >= 0) {
-                    u8* actor = ActorPool_GetByHandle(fn_801F856C(), handle);
+                    u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
                     if (actor) {
                         actor[0x11D] = 0;
                     }
@@ -341,7 +341,7 @@ extern "C" void fn_801217EC(u8* self, s32 flag) {
         i = 0;
         off = 0;
         for (; i < *(s32*)(self + 0x360); i++) {
-            u8* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(q + 0x364));
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x364));
             if (!actor) {
                 *(s32*)(q + 0x364) = -1;
             } else {
@@ -424,13 +424,13 @@ extern "C" void fn_80121ABC(u8* self) {
         u8* p = self;
         for (; i < slots->count; i++) {
             position.x += lbl_8053C9B0;
-            *(s32*)(p + 0x364) = Actor_CreateByID(fn_801F856C(), 'LIMT',
+            *(s32*)(p + 0x364) = Actor_CreateByID(GetActorPool(), 'LIMT',
                 *(u32*)(self + 4), &position, 0, -1, -1);
             s32 handle = *(s32*)(p + 0x364);
             if (handle < 0) {
                 break;
             }
-            u8* actor = ActorPool_GetByHandle(fn_801F856C(), handle);
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
             if (actor) {
                 actor[0x11D] = 0;
             }
@@ -1164,7 +1164,7 @@ extern "C" s32 fn_80123B94(u8* self) {
     if (handle < 0) {
         return 0;
     }
-    u8* actor = ActorPool_GetByHandle(fn_801F856C(), handle);
+    u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
     if (actor != 0) {
         switch (*(s32*)(actor + 0x1a0)) {
         case 0x46495245: {
@@ -1184,7 +1184,7 @@ extern "C" s32 fn_80123B94(u8* self) {
     *(s32*)(self + 0x108) -= 2;
     if (*(s32*)(self + 0x108) > 0) {
         if (handle >= 0) {
-            u8* a = ActorPool_GetByHandle(fn_801F856C(), handle);
+            u8* a = ActorPool_GetByHandle(GetActorPool(), handle);
             if (a != 0) {
                 GameLowVec pos = *(GameLowVec*)(a + 0xc);
                 f32 ang = JMath::atanTable_.atan2_(pos.x - *(f32*)(self + 0xc),
@@ -1278,7 +1278,7 @@ extern "C" void fn_80123F9C(u8* self) {
         u8* p = self;
         s32 i = 0;
         for (; i < *(s32*)(self + 0x360); ++i) {
-            u8* actor = ActorPool_GetByHandle(fn_801F856C(), *(s32*)(p + 0x364));
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x364));
             if (!actor) {
                 *(s32*)(p + 0x364) = -1;
             } else {
@@ -1386,13 +1386,13 @@ extern "C" void fn_80124448(u8* self) {
             CompanionSlots* slots = (CompanionSlots*)self;
             for (; i < slots->count; i++) {
                 position.x += lbl_8053C9B0;
-                *(s32*)(p + 0x364) = Actor_CreateByID(fn_801F856C(), 'LIMT',
+                *(s32*)(p + 0x364) = Actor_CreateByID(GetActorPool(), 'LIMT',
                     *(u32*)(self + 4), &position, 0, -1, -1);
                 s32 handle = *(s32*)(p + 0x364);
                 if (handle < 0) {
                     break;
                 }
-                u8* actor = ActorPool_GetByHandle(fn_801F856C(), handle);
+                u8* actor = ActorPool_GetByHandle(GetActorPool(), handle);
                 if (actor) {
                     actor[0x11D] = 0;
                 }
@@ -1404,7 +1404,7 @@ extern "C" void fn_80124448(u8* self) {
 
 extern "C" void* fn_80131F0C(void);
 extern "C" u8* fn_80131E30(void*, s32);
-extern "C" void* fn_801F856C();
+extern "C" void* GetActorPool();
 extern "C" u8* ActorPool_GetByHandle(void*, s32);
 extern "C" s32 lbl_80539F30;
 extern "C" s32 fn_80124600(u8* self) {
@@ -1420,7 +1420,7 @@ extern "C" s32 fn_80124600(u8* self) {
             return 3;
         }
         {
-            u8* actor = ActorPool_GetByHandle(fn_801F856C(), count);
+            u8* actor = ActorPool_GetByHandle(GetActorPool(), count);
             if (actor == 0) {
                 return 3;
             }

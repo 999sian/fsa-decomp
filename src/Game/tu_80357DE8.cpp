@@ -7,7 +7,7 @@
 extern "C" void __dt__5ActorFv(void* self, s32 del);
 extern "C" void __dl__FPv(void* p);
 extern char lbl_804AD278[];
-extern "C" void* fn_801F856C(void);
+extern "C" void* GetActorPool(void);
 extern "C" void fn_801F31C4(const Actor* a, f32* out);
 extern "C" void fn_801F0D20(Actor* a, u32 p);
 extern f32 lbl_80542854;
@@ -45,14 +45,14 @@ extern "C" void fn_80357E48(void)
 {
 }
 
-// The actor pool fn_801F856C() returns.
+// The actor pool GetActorPool() returns.
 struct LogActorPool {
     u8 pad0[0x8];
     Actor* mActors[0x400];
     s32 mCount;
 };
 
-static inline LogActorPool* getActorPool() { return (LogActorPool*)fn_801F856C(); }
+static inline LogActorPool* getActorPool() { return (LogActorPool*)GetActorPool(); }
 
 static inline bool boxesOverlap(const JGeometry::TBox2<f32>& a, const JGeometry::TBox2<f32>& b)
 {
