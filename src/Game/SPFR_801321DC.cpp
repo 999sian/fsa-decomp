@@ -599,76 +599,77 @@ extern "C" void fn_80132E18(void* param_1) {
     fn_801F02BC(param_1, lbl_80465270, *(s32*)((char*)param_1 + 0x260) + 0x2fb, &param, 0x407, 0, 0, lbl_8053CD00, lbl_8053CD00);
 }
 
-extern "C" void fn_80132F60(char* p) {
-    JGeometry::TBox2f box;
-    JGeometry::TVec3f v;
-    JGeometry::TVec3f spawnV;
-    JGeometry::TVec3f spawnPos;
-    JGeometry::TBox2f spawnBox;
-    JGeometry::TVec3f pos;
-    s32 id;
-    f32 height, one, width;
-    int multiplier;
-    u8* random;
+// Updates the SPFR event, including its player prompts, actor spawns, and attached effects.
+extern "C" void fn_80132F60(char* event) {
+    JGeometry::TBox2f worldBounds;
+    JGeometry::TVec3f effectPosition;
+    JGeometry::TVec3f promptPositionCopy;
+    JGeometry::TVec3f promptPosition;
+    JGeometry::TBox2f promptBounds;
+    JGeometry::TVec3f spawnPosition;
+    s32 handle;
+    f32 spawnHeight, unitFloat, spawnWidth;
+    int rngMultiplier;
+    u8* rngOwner;
 
     fn_8010DF78();
-    box.i.x = *(f32*)(p + 0x60);
-    box.i.y = *(f32*)(p + 0x64);
-    box.f.x = *(f32*)(p + 0x68);
-    box.f.y = *(f32*)(p + 0x6c);
-    box.i.x += *(f32*)(p + 0xc);
-    box.i.y += *(f32*)(p + 0x10);
-    box.f.x += *(f32*)(p + 0xc);
-    box.f.y += *(f32*)(p + 0x10);
-    fn_801321E4(p);
-    switch (*(s32*)(p + 0x234)) {
+    worldBounds.i.x = ((Actor*)event)->field_60;
+    worldBounds.i.y = ((Actor*)event)->field_64;
+    worldBounds.f.x = ((Actor*)event)->field_68;
+    worldBounds.f.y = ((Actor*)event)->field_6C;
+    worldBounds.i.x += ((Actor*)event)->mPos.x;
+    worldBounds.i.y += ((Actor*)event)->mPos.y;
+    worldBounds.f.x += ((Actor*)event)->mPos.x;
+    worldBounds.f.y += ((Actor*)event)->mPos.y;
+    fn_801321E4(event);
+    switch (*(s32*)(event + 0x234)) {
     case 0:
-        switch (*(s32*)(p + 0x238)) {
+        switch (*(s32*)(event + 0x238)) {
         case 0:
             fn_8011921C();
             fn_801183BC();
-            fn_80132454(p, 4);
+            fn_80132454(event, 4);
             break;
         case 1:
-            if ((u8)((Actor*)p)->v11()) {
+            if ((u8)((Actor*)event)->v11()) {
                 fn_801186B0(fn_8011921C(), 0xe);
             }
             break;
         }
         break;
     case 1:
-        *(s32*)(p + 0x244) += 1;
-        if (*(s32*)(p + 0x244) >= 0x28) {
-            v = *(JGeometry::TVec3f*)(p + 0xc);
-            *(s32*)(p + 0x288) = SpawnParticleEffect(*(void**)(p + 4), &v, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
-            *(u8*)(p + 0x11d) = 1;
-            fn_801F0E34(p, 0x40090, 0);
-            fn_80132454(p, 2);
+        *(s32*)(event + 0x244) += 1;
+        if (*(s32*)(event + 0x244) >= 0x28) {
+            effectPosition = *(JGeometry::TVec3f*)(event + 0xc);
+            *(s32*)(event + 0x288) = SpawnParticleEffect(*(void**)(event + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CD00);
+            *(u8*)(event + 0x11d) = 1;
+            fn_801F0E34(event, 0x40090, 0);
+            fn_80132454(event, 2);
         }
         break;
     case 2:
-        switch (*(s32*)(p + 0x238)) {
+        switch (*(s32*)(event + 0x238)) {
         case 0:
         default:
             break;
         case 1: {
-            id = spfrTrySpawn(p, spawnBox, spawnPos, spawnV);
-            if (id >= 0) {
-                *(s32*)(p + 0x23c) = id;
-                fn_80132454(p, 3);
+            handle = spfrTrySpawn(event, promptBounds, promptPosition, promptPositionCopy);
+            if (handle >= 0) {
+                *(s32*)(event + 0x23c) = handle;
+                fn_80132454(event, 3);
             }
             break;
         }
         }
         break;
     case 3:
-        fn_8022FF8C(*(s32*)(p + 0x23c), &box, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(void**)(p + 0x198))) {
-            fn_80132454(p, 2);
+        fn_8022FF8C(*(s32*)(event + 0x23c), &worldBounds, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
+        if (fn_80388CAC(*(s32*)(event + 0x23c), *(void**)(event + 0x198))) {
+            fn_80132454(event, 2);
         }
         break;
     case 6:
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -676,42 +677,42 @@ extern "C" void fn_80132F60(char* p) {
         }
         break;
     case 8:
-        *(s32*)(p + 0x24c) += 1;
-        if (*(s32*)(p + 0x24c) >= 0xf) {
-            void* obj;
+        *(s32*)(event + 0x24c) += 1;
+        if (*(s32*)(event + 0x24c) >= 0xf) {
+            void* anchorActor;
 
-            *(s32*)(p + 0x24c) = 0;
-            pos.set(0.0f, 0.0f, 0.0f);
-            id = fn_801F7A08(GetActorPool(), 0x42415249);
-            if (id >= 0) {
-                obj = ActorPool_GetByHandle(GetActorPool(), id);
-                if (obj != 0) {
-                    pos = *(JGeometry::TVec3f*)((char*)obj + 0xc);
+            *(s32*)(event + 0x24c) = 0;
+            spawnPosition.set(0.0f, 0.0f, 0.0f);
+            handle = fn_801F7A08(GetActorPool(), 0x42415249);
+            if (handle >= 0) {
+                anchorActor = ActorPool_GetByHandle(GetActorPool(), handle);
+                if (anchorActor != 0) {
+                    spawnPosition = *(JGeometry::TVec3f*)((char*)anchorActor + 0xc);
                 }
             }
-            pos.x -= lbl_8053CCF4;
-            pos.y += lbl_8053CCF8;
-            one = lbl_8053CD00;
-            width = lbl_8053CCFC;
-            height = lbl_8053CD04;
-            multiplier = 0x19660d;
+            spawnPosition.x -= lbl_8053CCF4;
+            spawnPosition.y += lbl_8053CCF8;
+            unitFloat = lbl_8053CD00;
+            spawnWidth = lbl_8053CCFC;
+            spawnHeight = lbl_8053CD04;
+            rngMultiplier = 0x19660d;
             {
-                random = lbl_8053AAF8;
-                *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * multiplier + 0x3c6ef35f;
-                u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                pos.x += (*(f32*)&bits - one) * width;
+                rngOwner = lbl_8053AAF8;
+                *(u32*)(rngOwner + 0xb4) = *(u32*)(rngOwner + 0xb4) * rngMultiplier + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rngOwner + 0xb4) >> 9) | 0x3f800000;
+                spawnPosition.x += (*(f32*)&bits - unitFloat) * spawnWidth;
             }
             {
-                random = lbl_8053AAF8;
-                *(u32*)(random + 0xb4) = *(u32*)(random + 0xb4) * multiplier + 0x3c6ef35f;
-                u32 bits = (*(u32*)(random + 0xb4) >> 9) | 0x3f800000;
-                pos.y += (*(f32*)&bits - one) * height;
+                rngOwner = lbl_8053AAF8;
+                *(u32*)(rngOwner + 0xb4) = *(u32*)(rngOwner + 0xb4) * rngMultiplier + 0x3c6ef35f;
+                u32 bits = (*(u32*)(rngOwner + 0xb4) >> 9) | 0x3f800000;
+                spawnPosition.y += (*(f32*)&bits - unitFloat) * spawnHeight;
             }
-            Actor_CreateByID(GetActorPool(), 0x534c5231, *(u32*)(p + 4), (f32*)&pos, 0x102, -1, -1);
+            Actor_CreateByID(GetActorPool(), 0x534c5231, *(u32*)(event + 4), (f32*)&spawnPosition, 0x102, -1, -1);
         }
         break;
     case 9:
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -722,7 +723,7 @@ extern "C" void fn_80132F60(char* p) {
         fn_8037AE00(lbl_8053AD70);
         break;
     case 15:
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -730,7 +731,7 @@ extern "C" void fn_80132F60(char* p) {
         }
         break;
     case 19:
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        fn_8022FE80(0, *(s32*)(event + 4), *(void**)(event + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -740,13 +741,13 @@ extern "C" void fn_80132F60(char* p) {
     case 26:
         break;
     }
-    UpdateEmitterPosition(*(void**)(p + 0x288), p + 0xc, 0, -1, 1);
-    if (*(u8*)(p + 0x230) != 0) {
-        fn_80239914(&box, *(u32*)(p + 4), *(u32*)(p + 0x198));
+    UpdateEmitterPosition(*(void**)(event + 0x288), event + 0xc, 0, -1, 1);
+    if (*(u8*)(event + 0x230) != 0) {
+        fn_80239914(&worldBounds, *(u32*)(event + 4), *(u32*)(event + 0x198));
     }
-    fn_801D1C18(p + 0x250);
-    if (*(u8*)(p + 0x11d) != 0) {
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
+    fn_801D1C18(event + 0x250);
+    if (*(u8*)(event + 0x11d) != 0) {
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), event + 0xc);
     }
 }
 
