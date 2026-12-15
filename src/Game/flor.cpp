@@ -90,7 +90,7 @@ extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_801CD1D0(s32 id);
 extern "C" void fn_802316C8(s32 id, s32 room, void* v);
 extern "C" void fn_801CD150(void* src, void* dst);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
 extern "C" u8 fn_8022DD74(s32 player);
@@ -398,7 +398,7 @@ extern "C" void fn_8020E438(char* this_) {
     case 10:
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             if (*(void**)(this_ + 0x2b0) != 0) {
-                void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2b0));
                 *(s32*)(this_ + 0x2b0) = 0;
             }

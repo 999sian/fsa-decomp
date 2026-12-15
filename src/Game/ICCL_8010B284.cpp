@@ -136,7 +136,7 @@ extern "C" bool fn_8010B284(char* p) {
 #pragma auto_inline reset
 
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 c);
-extern "C" char* fn_8013C824();
+extern "C" char* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 extern "C" void* fn_8013CC50(u32 room, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053C474;
@@ -151,12 +151,12 @@ extern "C" BOOL fn_8010B40C(char* p, s32 state) {
         break;
     case 2:
         if (*(void**)(p + 0x100) != NULL) {
-            void* mgr = *(void**)(fn_8013C824() + 0xc);
+            void* mgr = *(void**)(GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x100));
             *(void**)(p + 0x100) = NULL;
         }
         if (*(void**)(p + 0x104) != NULL) {
-            void* mgr = *(void**)(fn_8013C824() + 0xc);
+            void* mgr = *(void**)(GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x104));
             *(void**)(p + 0x104) = NULL;
         }

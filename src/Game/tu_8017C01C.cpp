@@ -175,7 +175,7 @@ extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, void*, s32, s32, s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
@@ -810,12 +810,12 @@ extern "C" void fn_8017C40C(char* this_) {
             u16 a = 0;
             for (i = 0; i < 4; i++) {
                 if (*(void**)(this_ + 0x2bc + i * 4) != 0) {
-                    void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                    void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2bc + i * 4));
                     *(void**)(this_ + 0x2bc + i * 4) = 0;
                 }
                 if (*(void**)(this_ + 0x2cc + i * 4) != 0) {
-                    void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                    void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2cc + i * 4));
                     *(void**)(this_ + 0x2cc + i * 4) = 0;
                 }
@@ -909,12 +909,12 @@ extern "C" void fn_8017C40C(char* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (*(void**)(this_ + 0x2bc + i * 4) != 0) {
-                void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2bc + i * 4));
                 *(void**)(this_ + 0x2bc + i * 4) = 0;
             }
             if (*(void**)(this_ + 0x2cc + i * 4) != 0) {
-                void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2cc + i * 4));
                 *(void**)(this_ + 0x2cc + i * 4) = 0;
             }
@@ -945,12 +945,12 @@ extern "C" void fn_8017C40C(char* this_) {
         }
         if (fn_801F2B7C(this_, -100, -1, 1)) {
             if (*(void**)(this_ + 0x2bc) != 0) {
-                void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2bc));
                 *(void**)(this_ + 0x2bc) = 0;
             }
             if (*(void**)(this_ + 0x2cc) != 0) {
-                void* mgr = *(void**)((u8*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2cc));
                 *(void**)(this_ + 0x2cc) = 0;
             }

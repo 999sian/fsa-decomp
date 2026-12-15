@@ -256,7 +256,7 @@ extern "C" u32 fn_80309D6C(void*, s32, s32);
 extern "C" u32 fn_80309C4C(void*, s32, s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" void fn_803B236C(void*);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void* fn_8013CC50(u32, FVec3*, u32, u32, u32, u32, u32, u32, f32);
 
 // Maps another player's index to a compact slot excluding `self`.
@@ -751,7 +751,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
         fn_80458880(lbl_8053AF80, 0xb, -1);
         for (s32 i = 0; i < 30; i++) {
             if (p->emitters[i] != 0) {
-                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
                 mgr->forceDeleteEmitter(p->emitters[i]);
                 p->emitters[i] = 0;
             }
@@ -760,7 +760,7 @@ extern "C" void fn_803A9AB8(Menu_Intro* p) {
         for (s32 i = 0; i < 30; i++) {
             JPABaseEmitter* e = p->emitters[i];
             if (e != 0 && e->isEnableDeleteEmitter()) {
-                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+                JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
                 mgr->forceDeleteEmitter(p->emitters[i]);
                 p->emitters[i] = 0;
             }
@@ -3776,11 +3776,11 @@ struct Menu_Dtor {
 
 extern void* lbl_804AF9A0[];
 extern void* lbl_8053ADA0;
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 
 static inline void killEmitter(JPABaseEmitter*& e) {
     if (e != 0) {
-        JPAEmitterManager* m = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc); m->forceDeleteEmitter(e);
+        JPAEmitterManager* m = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc); m->forceDeleteEmitter(e);
         e = 0;
     }
 }
@@ -4099,7 +4099,7 @@ extern "C" void fn_803AA1F8(Menu_Intro* p) {
     for (s32 i = 0; i < 30; i++) {
         JPABaseEmitter* e = p->emitters[i];
         if (e != 0 && e->isEnableDeleteEmitter()) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(p->emitters[i]);
             p->emitters[i] = 0;
         }

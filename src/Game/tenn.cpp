@@ -505,7 +505,7 @@ void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
 u32 fn_8022C5EC(s32, s32);
 s32 fn_8030AAF4(s32);
 u32 fn_80309D6C(void*, s32, s32);
-char* fn_8013C824(void);
+char* GetParticleSystem(void);
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void fn_8023061C(s32, s32);
 void fn_80239914(void* box, s32 room, s32 handle);
@@ -775,7 +775,7 @@ extern "C" void fn_801A17B8(void* this_) {
                     for (j = 0; j < 4; j++) {
                         if (i == ((s32 (*)(s32))fn_8022F3DC)(j)) {
                             if (p->emitters[j] != 0) {
-                                void* manager = *(void**)(fn_8013C824() + 0xc);
+                                void* manager = *(void**)(GetParticleSystem() + 0xc);
                                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, p->emitters[j]);
                                 p->emitters[j] = 0;
                             }
@@ -783,7 +783,7 @@ extern "C" void fn_801A17B8(void* this_) {
                         }
                     }
                     if (p->emitters[i] != 0) {
-                        void* manager = *(void**)(fn_8013C824() + 0xc);
+                        void* manager = *(void**)(GetParticleSystem() + 0xc);
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, p->emitters[i]);
                         p->emitters[i] = 0;
                     }
@@ -1145,7 +1145,7 @@ extern "C" void fn_801A17B8(void* this_) {
         break;
     case 0xb:
         if (TENN(0x258) != 0 && TENN(0x23c) == 0 && p->emitters[0] != 0) {
-            void* manager = *(void**)(fn_8013C824() + 0xc);
+            void* manager = *(void**)(GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, p->emitters[j]);
             p->emitters[0] = 0;
             TENN(0x258) = 0;

@@ -57,7 +57,7 @@ extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 room, void* pos, u32 a
 extern "C" void fn_801CC820(s32 idx, s32 a);
 extern "C" void fn_801CC538(s32 idx, void* a, void* b, s32 c);
 extern "C" void fn_801CC640(s32 idx, s32 a, s32 b);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* fn_8020D58C(void);
 extern "C" void fn_8020D7D0(void* entry, u32 handle);
@@ -195,7 +195,7 @@ static inline void icwlGetBox2(u8* this_, ICWLBox* box, f32 x, f32 y) {
 
 static inline void icwlKillEmitter(void** emitter) {
     if (*(u32*)emitter != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824() + 0xc), *emitter);
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *emitter);
         *emitter = 0;
     }
 }

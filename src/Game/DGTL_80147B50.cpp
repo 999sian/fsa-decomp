@@ -66,7 +66,7 @@ extern "C" void __dt__5ActorFv(void* this_, s32 p);
 extern "C" void __dl__FPv(void* p);
 extern s32 lbl_80539F58;
 extern s32 lbl_80539F5C;
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
@@ -307,7 +307,7 @@ extern "C" void fn_8014821C(char* this_) {
             q = this_;
             do {
                 if (*(JPABaseEmitter**)(q + 0x7c0) != 0) {
-                    DgtlEffMgr* m = (DgtlEffMgr*)fn_8013C824();
+                    DgtlEffMgr* m = (DgtlEffMgr*)GetParticleSystem();
                     m->mgr->forceDeleteEmitter(*(JPABaseEmitter**)(q + 0x7c0));
                     *(JPABaseEmitter**)(q + 0x7c0) = 0;
                 }
@@ -787,7 +787,7 @@ extern "C" s32 fn_80149AEC(char* p) {
     q = p;
     for (count = 0; count < 2; ++count, q += 4) {
         if (*(void* volatile*)(q + 0x7c0)) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *(void* volatile*)(q + 0x7c0));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void* volatile*)(q + 0x7c0));
             *(void* volatile*)(q + 0x7c0) = 0;
         }
     }
@@ -840,7 +840,7 @@ extern "C" s32 fn_80149AEC(char* p) {
 static inline void dgtlDeleteEffects(DgtlObj* obj) {
     for (s32 i = 0; i < 2; i++) {
         if (obj->eff[i] != 0) {
-            DgtlEffMgr* m = (DgtlEffMgr*)fn_8013C824();
+            DgtlEffMgr* m = (DgtlEffMgr*)GetParticleSystem();
             m->mgr->forceDeleteEmitter(obj->eff[i]);
             obj->eff[i] = 0;
         }

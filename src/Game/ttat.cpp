@@ -140,7 +140,7 @@ extern "C" void fn_801A961C(char* this_) {
 }
 
 extern "C" void fn_8030C210(void* a, void* b);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void* fn_8013CC50(u32 id, void* pos, s32 type, s32 p4, s32 p5, u32 p6, u32 p7, u32 p8, f32 f);
 extern "C" void fn_8013CB44(void* obj, void* p, s32 a, s32 b, s32 c);
@@ -222,7 +222,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
         *(s32*)(t + 0x238) = 50;
         *(s32*)(t + 0x240) = *(s32*)(t + 0x250);
         if (*(u32*)(t + 0x2b8) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *(void**)(t + 0x2b8));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(t + 0x2b8));
             *(s32*)(t + 0x2b8) = 0;
         }
         *(void**)(t + 0x2b8) = fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
@@ -245,7 +245,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
     case 0:
         if (*(s32*)(t + 0x230) != 4) {
             if (*(u32*)(t + 0x2b8) != 0) {
-                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *(void**)(t + 0x2b8));
+                forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(t + 0x2b8));
                 *(s32*)(t + 0x2b8) = 0;
             }
             *(s32*)(t + 0x230) = 3;

@@ -157,7 +157,7 @@ extern f32 lbl_8053A1A8;
 extern "C" {
 int sprintf(char*, const char*, ...);
 void __dl__FPv(void*);
-void* fn_8013C824();
+void* GetParticleSystem();
 void fn_8013C8CC(void*);
 void* GetActorPool();
 void fn_801F7CAC(void*);
@@ -2334,7 +2334,7 @@ extern "C" void fn_802DA010(char* p) {
     } else {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
-    fn_8013C8CC(fn_8013C824());
+    fn_8013C8CC(GetParticleSystem());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
     placeRoomPlayers(p);
     fn_8022BD70();
@@ -2431,7 +2431,7 @@ extern "C" void fn_802DA788(char* p) {
         fn_801F6204(GetActorPool(), 0);
         fn_80308D0C();
         *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
-        fn_8013C8CC(fn_8013C824());
+        fn_8013C8CC(GetParticleSystem());
         L::place(p);
         fn_8022BD70();
         fn_8037AE30(lbl_8053AD70);
@@ -2497,7 +2497,7 @@ extern "C" void fn_802DA8DC(char* p) {
     } else {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
-    fn_8013C8CC(fn_8013C824());
+    fn_8013C8CC(GetParticleSystem());
     ((u8*)roomArrays())[0x131DE] = 0;
     fn_8023F78C();
     fn_8023F728();
@@ -2573,7 +2573,7 @@ extern "C" void fn_802DB6F0(char* p) {
     } else {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
-    fn_8013C8CC(fn_8013C824());
+    fn_8013C8CC(GetParticleSystem());
     *(u8*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C) + 0x131DE) = 0;
     placeRoomPlayers(p);
     fn_8022BD70();
@@ -2809,7 +2809,7 @@ extern "C" void fn_802DBD60(char* p) {
     } else {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
-    fn_8013C8CC(fn_8013C824());
+    fn_8013C8CC(GetParticleSystem());
     const f32* pf = lbl_8046E148;
     f32 pos[3];
     ((u8*)roomArrays())[0x131DE] = 0;
@@ -2899,7 +2899,7 @@ extern "C" void fn_802DCDF4(char* p) {
     fn_80308D0C();
     char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
     *(u8*)(base + 0x131DE) = 0;
-    fn_8013C8CC(fn_8013C824());
+    fn_8013C8CC(GetParticleSystem());
     *(u8*)(p + 0xC9) = 0;
 }
 

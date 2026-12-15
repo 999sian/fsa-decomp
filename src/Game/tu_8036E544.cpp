@@ -2,7 +2,7 @@
 
 #include "types.h"
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* em);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
@@ -13,7 +13,7 @@ extern "C" void fn_8036E544(void* this_) {
     int i = 0;
     do {
         if (*(void**)(p + 0x258)) {
-            void* base = fn_8013C824();
+            void* base = GetParticleSystem();
             void* mgr = *(void**)((char*)base + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x258));
             *(void**)(p + 0x258) = 0;
@@ -22,7 +22,7 @@ extern "C" void fn_8036E544(void* this_) {
         p += 4;
     } while (i < 0x14);
     if (*(void**)((char*)this_ + 0x2a8)) {
-        void* base = fn_8013C824();
+        void* base = GetParticleSystem();
         void* mgr = *(void**)((char*)base + 0xc);
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)((char*)this_ + 0x2a8));
         *(void**)((char*)this_ + 0x2a8) = 0;
@@ -62,7 +62,7 @@ static inline bool canDeleteEmitter(char* em) {
 }
 
 static inline void killEmitter(void** slot) {
-    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *slot);
+    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *slot);
     *slot = 0;
 }
 
@@ -398,7 +398,7 @@ extern "C" void* fn_8036F880(void* this_, short how) {
         int i = 0;
         do {
             if (*(void**)(p + 0x258)) {
-                void* base = fn_8013C824();
+                void* base = GetParticleSystem();
                 void* mgr = *(void**)((char*)base + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x258));
                 *(void**)(p + 0x258) = 0;
@@ -407,7 +407,7 @@ extern "C" void* fn_8036F880(void* this_, short how) {
             p += 4;
         } while (i < 0x14);
         if (*(void**)((char*)this_ + 0x2a8)) {
-            void* base = fn_8013C824();
+            void* base = GetParticleSystem();
             void* mgr = *(void**)((char*)base + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)((char*)this_ + 0x2a8));
             *(void**)((char*)this_ + 0x2a8) = 0;

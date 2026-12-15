@@ -4,7 +4,7 @@
 
 // ---- fn_80223534.cpp ----
 extern "C" void fn_80221184(void* this_);
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
 extern "C" void* fn_801EE434(void* handle);
@@ -13,7 +13,7 @@ extern "C" void fn_80223534(void* this_) {
     fn_80221184(this_);
     char* p = (char*)this_;
     if (*(u32*)(p + 0x2b8) != 0) {
-        void* base = fn_8013C824();
+        void* base = GetParticleSystem();
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)base + 0xc), *(s32*)(p + 0x2b8));
         *(s32*)(p + 0x2b8) = 0;
     }
@@ -25,7 +25,7 @@ extern "C" void fn_80223534(void* this_) {
 }
 
 // ---- fn_80223F90_dtor.cpp ----
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
 extern "C" void* fn_801EE434(void* handle);
@@ -43,7 +43,7 @@ extern "C" void* fn_80223F90(void* this_, s16 freeFlag) {
         char* p = (char*)this_;
         *(void**)p = lbl_804A6D00;
         if (*(u32*)(p + 0x2b8) != 0) {
-            void* base = fn_8013C824();
+            void* base = GetParticleSystem();
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)base + 0xc), *(s32*)(p + 0x2b8));
             *(s32*)(p + 0x2b8) = 0;
         }
@@ -260,7 +260,7 @@ void fn_80223664(void* this_, u8 flag) {
     case 7:
         if (*(s32*)(p + 0x24c) >= 0x7b) {
             if (*(u32*)(p + 0x2b8) != 0) {
-                void* base = fn_8013C824();
+                void* base = GetParticleSystem();
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)base + 0xc), *(s32*)(p + 0x2b8));
                 *(s32*)(p + 0x2b8) = 0;
             }

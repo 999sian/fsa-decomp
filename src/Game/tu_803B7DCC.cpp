@@ -280,7 +280,7 @@ struct FsaSubObj {
 };
 
 extern "C" void __dl__FPv(void* this_);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* p);
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" char lbl_804AFAB0[];
@@ -309,7 +309,7 @@ extern "C" void* fn_803B82FC(void* this_, s16 flag) {
         *(void**)this_ = lbl_804AFAB0;
         for (i = 0; i < 50; i++) {
             if (p[9] != 0) {
-                void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, p[9]);
                 p[9] = 0;
             }

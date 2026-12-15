@@ -222,7 +222,7 @@ extern "C" void fn_8022CA6C(s32, s32, s32);
 extern "C" u8 fn_802ED538(u8*);
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void fn_8045815C(void*, s32);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
 
@@ -259,7 +259,7 @@ static inline void gnefStop(s32& handle) {
     }
 }
 static inline void gnefDelete(s32& handle) {
-    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824()+0xc), (void*)handle);
+    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem()+0xc), (void*)handle);
     handle = 0;
 }
 

@@ -5,7 +5,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void fn_800EC240(void* a, void* b);
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* this_);
@@ -18,7 +18,7 @@ extern "C" void* fn_801B609C(void* this_, short how) {
         int i = 0;
         do {
             if (*(void**)(p + 0x294)) {
-                void* base = fn_8013C824();
+                void* base = GetParticleSystem();
                 void* a = *(void**)((char*)base + 0xc);
                 fn_800EC240(a, *(void**)(p + 0x294));
                 *(void**)(p + 0x294) = 0;
@@ -30,7 +30,7 @@ extern "C" void* fn_801B609C(void* this_, short how) {
         int j = 0;
         do {
             if (*(void**)(p + 0x2a0)) {
-                void* base = fn_8013C824();
+                void* base = GetParticleSystem();
                 void* a = *(void**)((char*)base + 0xc);
                 fn_800EC240(a, *(void**)(p + 0x2a0));
                 *(void**)(p + 0x2a0) = 0;

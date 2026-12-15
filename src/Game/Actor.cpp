@@ -111,7 +111,7 @@ u8 fn_8020D6AC(void* entry, int a, f32* b, s32 d, int e);
 void fn_801CB71C(void* a, void* b, int c, int d);
 extern void* lbl_8053AAF8;
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
-void* fn_8013C824();
+void* GetParticleSystem();
 void* GetActorPool();
 void fn_801F8448(void* mgr, Actor* a);
 extern "C" void __construct_array(void* node, void (*cb)(), int c, int d, int e);
@@ -608,7 +608,7 @@ extern "C" void fn_801EE434(void* obj) {
             *reinterpret_cast<u32*>(c + 0xf4) = *reinterpret_cast<u32*>(c + 0xf4) | 1;
             *reinterpret_cast<u32*>(c + 0x24) = 1;
         } else {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*reinterpret_cast<void**>(static_cast<u8*>(fn_8013C824()) + 0xc), obj);
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*reinterpret_cast<void**>(static_cast<u8*>(GetParticleSystem()) + 0xc), obj);
         }
     }
 }
@@ -891,12 +891,12 @@ u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
         default:
             if (id == 0x54494E4B || (s32)(a->field_108 - x) <= 0) {
                 if (a->field_100 != 0) {
-                    void* manager = fn_8013C824();
+                    void* manager = GetParticleSystem();
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), a->field_100);
                     a->field_100 = 0;
                 }
                 if (a->field_104 != 0) {
-                    void* manager = fn_8013C824();
+                    void* manager = GetParticleSystem();
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), a->field_104);
                     a->field_104 = 0;
                 }
@@ -1800,7 +1800,7 @@ void Actor::v07() {
     fn_8013CC50(field_04, &field_0C, lbl_8046A00C[field_C0], 0x173, 1, 1, 0, 0, 1);
     idx = field_10C;
     if (idx >= 0 && idx < 4) {
-        fn_8013C830(fn_8013C824(), idx, handle);
+        fn_8013C830(GetParticleSystem(), idx, handle);
         if ((u8)fn_8022F514(field_10C) != 0) {
             field_10C = fn_8022F3DC(field_10C);
         }

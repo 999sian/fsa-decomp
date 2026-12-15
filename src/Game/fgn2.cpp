@@ -21,7 +21,7 @@ extern "C" void* fn_8018A6AC(void) {
 
 // Small (inline-style) accessors.
 extern char* lbl_8053AAF8;
-extern "C" void* fn_8013C824(void* a);
+extern "C" void* GetParticleSystem(void* a);
 extern "C" void* GetActorPool(void);
 extern "C" void* fn_801F6884(void* mgr);
 extern "C" void* fn_801F68E0(void* mgr);
@@ -36,7 +36,7 @@ extern "C" f32* fn_8018A5B8(f32* v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v
 extern "C" void fn_8018A5C8(char* p, u8 v) { *(u8*)(p + 0xbb) = v; }
 extern "C" void fn_8018A5D0(char* p) { *(u32*)(p + 0xf4) &= ~4; }
 extern "C" void fn_8018A5E0(char* p) { *(u32*)(p + 0xf4) |= 4; }
-extern "C" void* fn_8018A5F0(void* a) { return *(void**)((char*)fn_8013C824(a) + 0xc); }
+extern "C" void* fn_8018A5F0(void* a) { return *(void**)((char*)GetParticleSystem(a) + 0xc); }
 extern "C" BOOL fn_8018A614(s32 bit) { return (*(u8*)(lbl_8053AAF8 + 0x82) & (u8)(1 << bit)) != 0; }
 extern "C" void* fn_8018A63C(void) { return fn_801F6884(GetActorPool()); }
 extern "C" void* fn_8018A660(void) { return fn_801F68E0(GetActorPool()); }

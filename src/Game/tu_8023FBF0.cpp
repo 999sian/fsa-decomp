@@ -359,12 +359,12 @@ struct PlayerSoundHandle {
     virtual void play(u32*);
 };
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 
 #define DELETE_JPA(p, off) \
     if (PTR(p, off) != NULL) { \
-        void* mgr = PTR((char*)fn_8013C824(), 0xc); \
+        void* mgr = PTR((char*)GetParticleSystem(), 0xc); \
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, PTR(p, off)); \
         PTR(p, off) = NULL; \
     }
@@ -3572,7 +3572,7 @@ void fn_8024D134(char* p) {
     if (st == 4) { return; } else {
     U8(p, 0x121d) = 0;
     if (PTR(p, 0x1388) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), (void*)S32(p, 0x1388));
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), (void*)S32(p, 0x1388));
         PTR(p, 0x1388) = 0;
     }
     v.set(V3(p, 0x8));

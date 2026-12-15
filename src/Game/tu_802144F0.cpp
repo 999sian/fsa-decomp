@@ -15,7 +15,7 @@ extern "C" void fn_8013CB44(void* a, JGeometry::TVec3f* b, s32 c, s32 d, s32 e);
 extern const f32 lbl_8053FBBC;
 extern const f32 lbl_8053FBC0;
 extern char* lbl_8053AB10;
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void fn_800EC240(void* table, s32 id);
 extern "C" void fn_801CDC8C(void* this_, s32 event);
 extern const f32 lbl_8053FBD0;
@@ -36,7 +36,7 @@ extern "C" void fn_80214900(void* this_) {
         *(s32*)(p + 0x30) = -1;
     }
     if (*(u32*)(p + 0x18) != 0) {
-        void* table = fn_8013C824();
+        void* table = GetParticleSystem();
         fn_800EC240(*(void**)((char*)table + 0xc), *(s32*)(p + 0x18));
         *(s32*)(p + 0x18) = 0;
     }
@@ -104,7 +104,7 @@ extern "C" void fn_80214AF8(void* this_)
 		*(s32*)(p + 0x30) = -1;
 	}
 	if (*(void**)(p + 0x18) != 0) {
-		void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+		void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
 		forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p + 0x18));
 		*(void**)(p + 0x18) = 0;
 	}
@@ -163,7 +163,7 @@ extern "C" void fn_80214CE4(u8* this_) {
         u8* e = *(u8**)(this_ + 0);
         bool del = (*(u32*)(e + 0xf4) & 0x8) != 0 && *(s32*)(e + 0xd0) + *(s32*)(e + 0xdc) == 0;
         if (del && e != 0) {
-            void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+            void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0));
             *(u8**)(this_ + 0) = 0;
         }
@@ -248,7 +248,7 @@ static inline f32* cbPosR(u8* o) { return &((CbActor*)o)->mPos[0]; }
 
 static inline void killEmitter(JPABaseEmitter** pe) {
     if (*pe != 0) {
-        JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)fn_8013C824() + 0xc);
+        JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc);
         mgr->forceDeleteEmitter(*pe);
         *pe = 0;
     }

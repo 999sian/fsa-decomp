@@ -299,7 +299,7 @@ extern "C" BOOL fn_801CD9F0(f32* value, f32 target, f32 step) {
 
 extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_8013CB44(void* h, void* pos, u32 a, u32 b, u32 c);
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 class JPABaseEmitter;
 class JPAEmitterManager {
 public:
@@ -326,7 +326,7 @@ extern "C" void fn_801CB71C(JPABaseEmitter** pe, void* pos, u32 a, u32 b) {
         return;
     }
     if (emitterDone((u8*)e)) {
-        JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)fn_8013C824() + 0xc);
+        JPAEmitterManager* mgr = *(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc);
         mgr->forceDeleteEmitter(*pe);
         *pe = 0;
         return;

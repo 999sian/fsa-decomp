@@ -2364,7 +2364,7 @@ struct JPABaseEmitter {
 struct JPAEmitterManager {
 	void forceDeleteEmitter(JPABaseEmitter*);
 };
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 
 static inline bool emitterDone(JPABaseEmitter* e) {
 	bool r = false;
@@ -2373,12 +2373,12 @@ static inline bool emitterDone(JPABaseEmitter* e) {
 }
 
 static inline void killEmitter(JPABaseEmitter** e) {
-	(*(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc))->forceDeleteEmitter(*e);
+	(*(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc))->forceDeleteEmitter(*e);
 	*e = 0;
 }
 
 static inline void forceDelSlot(JPABaseEmitter** e) {
-	(*(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc))->forceDeleteEmitter(*e);
+	(*(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc))->forceDeleteEmitter(*e);
 }
 
 static inline void stopEmitter(void* e) {
@@ -2425,7 +2425,7 @@ extern "C" void fn_8040E720(E720* self) {
 					JPABaseEmitter* e = emitters[i];
 					if (e) {
 						if (e->isEnd()) {
-							JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+							JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
 							mgr->forceDeleteEmitter(emitters[i]);
 							emitters[i] = 0;
 							n++;
@@ -2653,7 +2653,7 @@ struct MenuOwner {
 };
 static inline void menuKillEmitter(JPABaseEmitter*& e) {
 	if (e != 0) {
-		JPAEmitterManager* m = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+		JPAEmitterManager* m = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
 		m->forceDeleteEmitter(e);
 		e = 0;
 	}

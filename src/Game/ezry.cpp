@@ -165,7 +165,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" f32* fn_8023E724(s32 i);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* p);
-extern "C" char* fn_8013C824(void);
+extern "C" char* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* e);
 extern "C" void fn_8016088C(char* p) {
     s32 h;
@@ -338,11 +338,11 @@ extern "C" void fn_8016088C(char* p) {
         *(f32*)(p + 0x27c) = *(f32*)(p + 0x26c) * JMath::sincosTable_.cosShort(*(u16*)(p + 0x274));
         if (*(s32*)(p + 0x248) > 100 || fn_802DCD0C(fn_802D6A9C())) {
             if (*(void**)(p + 0x290) != 0) {
-                void* manager = *(void**)(fn_8013C824() + 0xc);
+                void* manager = *(void**)(GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x290));
             }
             if (*(void**)(p + 0x294) != 0) {
-                void* manager = *(void**)(fn_8013C824() + 0xc);
+                void* manager = *(void**)(GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x294));
             }
             if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
@@ -401,11 +401,11 @@ extern "C" void fn_8016088C(char* p) {
             if (*(s32*)(p + 0x258) == 0) {
                 if (*(s32*)(p + 0x234) <= 0) {
                     if (*(void**)(p + 0x290) != 0) {
-                        void* manager = *(void**)(fn_8013C824() + 0xc);
+                        void* manager = *(void**)(GetParticleSystem() + 0xc);
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x290));
                     }
                     if (*(void**)(p + 0x294) != 0) {
-                        void* manager = *(void**)(fn_8013C824() + 0xc);
+                        void* manager = *(void**)(GetParticleSystem() + 0xc);
                         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x294));
                     }
                     *(u8*)(p + 0x11c) = 0;

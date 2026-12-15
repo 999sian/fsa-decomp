@@ -63,7 +63,7 @@ extern "C" const f32 lbl_80540EE0;
 extern "C" u32 lbl_8053AB10;
 extern "C" int fn_8013CC50(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" f32* fn_8023E7B0(s32);
 extern "C" s32 fn_8023DE58(s32);
@@ -271,7 +271,7 @@ extern "C" u8 fn_8023BCD4(s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" u8 fn_801F2B7C(void*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(void*, s32);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void fn_8013CB44(s32, void*, s32, s32, s32);
 extern "C" void* GetActorPool(void);
@@ -290,7 +290,7 @@ extern "C" const f32 lbl_80540F04;
 inline void setYasiEmitter(char* p, s32 direction, s32 effect) {
     if (*(s32*)(p + 0x244) != direction) {
         if (*(void**)(p + 0x230) != NULL) {
-            void* manager = *(void**)((char*)fn_8013C824() + 0xc);
+            void* manager = *(void**)((char*)GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x230));
             *(void**)(p + 0x230) = NULL;
         }

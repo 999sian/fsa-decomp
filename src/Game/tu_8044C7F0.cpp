@@ -110,7 +110,7 @@ struct Deletable {
     virtual void del(s32 flag);
 };
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 struct MenuEmitters8044 {
     u8 pad[0x6c];
@@ -141,12 +141,12 @@ static inline void MenuClearEmitters8044(u8* self) {
     }
     for (int i = 0; i < 3; i++) {
         if (*(JPABaseEmitter**)(self + 0xa4 + i * 4) != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xa4 + i * 4));
             *(JPABaseEmitter**)(self + 0xa4 + i * 4) = NULL;
         }
         if (*(JPABaseEmitter**)(self + 0xc0 + i * 4) != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xc0 + i * 4));
             *(JPABaseEmitter**)(self + 0xc0 + i * 4) = NULL;
         }
@@ -181,12 +181,12 @@ extern "C" void fn_8044C7F0(u8* self) {
     }
     for (int i = 0; i < 3; i++) {
         if (t->c[i] != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(t->c[i]);
             t->c[i] = NULL;
         }
         if (t->e[i] != NULL) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(t->e[i]);
             t->e[i] = NULL;
         }
@@ -849,7 +849,7 @@ extern "C" u32 fn_8044F680(u8* self)
                             f32 x = (*(J2DPane**)(*(u8**)(self + 0x48 + i * 4) + 4))->getBounds()->i.x;
                             (*(UlPane**)(self + 4))->find('Pcul01')
                                 ->move(*(f32*)(self + 0x114) + (x - *(f32*)(*(u8**)(self + 0x48 + i * 4) + 8)),
-                                       *(f32*)(self + 0x118) + ((MenuLines8044*)self)->y[*(s16*)(self + 0xf8)]);
+                                       *(f32*)(self + 0x118) + *(f32*)(self + (*(s16*)(self + 0xf8) * 4 + 0x108)));
                         }
                     }
                 }
@@ -1483,12 +1483,12 @@ extern "C" u32 fn_8044F680(u8* self)
 
     for (int i = 0; i < 3; i++) {
         if (*(u8**)(self + 0xa4 + i * 4) != NULL && fn_80453848(*(u8**)(self + 0xa4 + i * 4))) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xa4 + i * 4));
             *(void**)(self + 0xa4 + i * 4) = NULL;
         }
         if (*(u8**)(self + 0xc0 + i * 4) != NULL && fn_80453848(*(u8**)(self + 0xc0 + i * 4))) {
-            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)fn_8013C824() + 0xc);
+            JPAEmitterManager* mgr = *(JPAEmitterManager**)((u8*)GetParticleSystem() + 0xc);
             mgr->forceDeleteEmitter(*(JPABaseEmitter**)(self + 0xc0 + i * 4));
             *(void**)(self + 0xc0 + i * 4) = NULL;
         }

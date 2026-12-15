@@ -77,7 +77,7 @@ extern "C" void fn_801EEC98(void* this_, void* p, u16* a, s32* b, f32* c, s32* d
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 extern "C" void* fn_8013CC50(s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" void fn_801F0E34(void* this_, s32 a, s32 b);
 extern "C" void fn_801F0D20(void* this_, s32 a);
@@ -160,11 +160,11 @@ extern "C" s32 fn_8010C294(u8* this_, s32 mode) {
         break;
     case 12: {
         if (*(void* volatile*)(this_ + 0x100) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824() + 0xc), *(void* volatile*)(this_ + 0x100));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(this_ + 0x100));
             *(void**)(this_ + 0x100) = 0;
         }
         if (*(void* volatile*)(this_ + 0x104) != 0) {
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824() + 0xc), *(void* volatile*)(this_ + 0x104));
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem() + 0xc), *(void* volatile*)(this_ + 0x104));
             *(void**)(this_ + 0x104) = 0;
         }
         u8* e = *(u8**)(this_ + 0x374);

@@ -490,7 +490,7 @@ extern "C" void fn_80135494(char* this_, s32 cmd) {
     }
 }
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void* mgr);
 extern "C" char* strcpy(char* d, const char* s);
 extern "C" char* strcat(char* d, const char* s);
@@ -532,7 +532,7 @@ extern "C" void fn_80135A04(char* this_, u32 which) {
         }
         break;
     case 12:
-        forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)fn_8013C824() + 0xc));
+        forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)GetParticleSystem() + 0xc));
         fn_801352F4(this_, 1);
         fn_801352F4(this_, 2);
         fn_801352F4(this_, 3);
@@ -1110,7 +1110,7 @@ s32 fn_8013997C(s32);
 void fn_80139994(s32, s32);
 void fn_80139BE8(void*);
 void* fn_803A59E0(void*);
-void* fn_8013C824(void);
+void* GetParticleSystem(void);
 void fn_80458658(void*, s32);
 void fn_802AC8AC(void*, s32);
 void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
@@ -1660,7 +1660,7 @@ extern "C" void fn_80137300(char* this_) {
                 *(s32*)(this_ + 0x60) = 0;
                 *(s32*)(this_ + 0x64) = 0;
                 *(s32*)(this_ + 0x58) = 2;
-                forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)fn_8013C824() + 0xc));
+                forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)GetParticleSystem() + 0xc));
                 fn_802B1DE8(lbl_8053ACA8);
                 lbl_8053A951 = 0;
                 lbl_8053A93C = fn_80139994;

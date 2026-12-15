@@ -4,7 +4,7 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
 
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void* fn_8013CC50(void* a, void* pos, u32 id, u32 b, s32 c, u32 d, u32 e, u32 f, f32 scale);
 extern "C" void fn_801CB71C(void** pe, void* pos, u32 a, u32 b);
 extern "C" void fn_801CB7A0(void* obj);
@@ -140,7 +140,7 @@ extern "C" void fn_8021B5A0(void* this_) {
 extern "C" void fn_8021B5C4(void* this_) {
     char* p = (char*)this_;
     if (*(void**)(p + 0x2c4) != 0) {
-        void* mgr = fn_8013C824();
+        void* mgr = GetParticleSystem();
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), *(void**)(p + 0x2c4));
         *(void**)(p + 0x2c4) = 0;
     }

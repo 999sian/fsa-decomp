@@ -33,7 +33,7 @@ extern u8 lbl_804C1E30[];
 extern "C" void* GetActorPool(void);
 extern "C" f32 fn_801EE4F0(void*);
 extern "C" void* fn_8013CC50(u32, void*, f32, s32, s32, s32, s32, s32, s32);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void fn_8013C830(void*, s32, void*);
 extern "C" void fn_801F4694(void*);
 extern "C" void detach__5ActorFv(void*);
@@ -217,7 +217,7 @@ extern "C" void fn_8019D2AC(char* p) {
                                 void* r = fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x19, 1, 7, 0, 0, 1);
                                 fn_801F0E34(p, 0x3005e, 0);
                                 if (r != 0) {
-                                    fn_8013C830(fn_8013C824(), *(s32*)(p + 0x234), r);
+                                    fn_8013C830(GetParticleSystem(), *(s32*)(p + 0x234), r);
                                 }
                                 scale = fn_801EE4F0(actor);
                                 fn_8013CC50(*(u32*)(p + 4), pos, scale, 0x1a, 1, 7, 0, 0, 1);

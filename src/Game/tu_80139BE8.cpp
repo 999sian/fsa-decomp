@@ -284,7 +284,7 @@ extern void* lbl_8053AB00;
 extern s32 lbl_8053AB04;
 extern s8 lbl_8053AB08;
 extern "C" void fn_8013A884(const unsigned char* src);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteAllEmitter__17JPAEmitterManagerFv(void*);
 extern "C" void fn_8016EE84(void*, int);
 extern "C" void fn_80191744(void*, int);
@@ -317,7 +317,7 @@ extern "C" void* fn_8013A27C(unsigned char* this_, s16 how) {
 		s32 buf = -0x100;
 		fn_8013A884((const unsigned char*)&buf);
 
-		void* mgr = fn_8013C824();
+		void* mgr = GetParticleSystem();
 		forceDeleteAllEmitter__17JPAEmitterManagerFv(*(void**)((char*)mgr + 0xc));
 
 		if (((u8*)lbl_80529DEC)[0x24b] != 0) {

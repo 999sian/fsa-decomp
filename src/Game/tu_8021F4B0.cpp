@@ -4,7 +4,7 @@
 
 extern "C" const float lbl_8053FDD8;
 extern "C" const float lbl_8053FDDC;
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern int __float_epsilon[];
 extern "C" void fn_8013CB44(void*, void*, void*, void*, int);
@@ -51,7 +51,7 @@ struct EmitterTrio {
     inline void clear() {
         for (int i = 0; i < 3; i++) {
             if (mEmitters[i]) {
-                void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+                void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, mEmitters[i]);
                 mEmitters[i] = 0;
             }
@@ -132,13 +132,13 @@ extern "C" void fn_8021F914(int* p, int v) {
     p[0] = v;
 }
 
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void fn_8021F924(int* this_) {
     void** p = (void**)this_;
     for (int i = 0; i < 3; i++) {
         if (p[0xd]) {
-            void* mgr = *(void**)((char*)fn_8013C824() + 0xc);
+            void* mgr = *(void**)((char*)GetParticleSystem() + 0xc);
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, p[0xd]);
             p[0xd] = 0;
         }

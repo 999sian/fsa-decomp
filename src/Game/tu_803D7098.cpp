@@ -333,7 +333,7 @@ extern "C" s32 fn_804317AC(void*);
 extern "C" s32 fn_80431740(void*);
 extern "C" void fn_804310BC(void*);
 extern "C" void* fn_8013CC50(s32, void*, s32, s32, s32, s32, s32, s32, f32);
-extern "C" void* fn_8013C824();
+extern "C" void* GetParticleSystem();
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*,void*);
 extern "C" void fn_80431174(void*, u8);
 extern "C" u32 fn_80309C4C(void*, s32, s32);
@@ -459,7 +459,7 @@ extern "C" void fn_803D75B0(u8* self) {
    u8 valid=0;
    if((*(u32*)(e+0xf4)&8)!=0&&*(s32*)(e+0xd0)+*(s32*)(e+0xdc)==0) valid=1;
    if(valid) {
-    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)fn_8013C824()+0xc),*(void**)(self+0x4c+i*4));
+    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)GetParticleSystem()+0xc),*(void**)(self+0x4c+i*4));
     *(void**)(self+0x4c+i*4)=0;
    }
   }
@@ -717,7 +717,7 @@ extern "C" char __vt__11TotalScreen[];
 extern "C" char lbl_80529DEC[];
 extern "C" void* lbl_8053ADC0;
 extern "C" void getTotalFreeSize__7JKRHeapFv(void*);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 extern "C" void __dl__FPv(void*);
 extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
@@ -736,7 +736,7 @@ extern "C" u8* __dt__11TotalScreenFv(u8* param_1, s16 param_2) {
         slot = (void**)(param_1 + 4);
         for (int i = 1; i < 3; i++, slot++) {
             if (slot[0x13] != 0) {
-                void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, slot[0x13]);
                 slot[0x13] = 0;
             }

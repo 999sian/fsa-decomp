@@ -264,7 +264,7 @@ extern "C" void PSMTXCopy(const void*, void*);
 extern void* lbl_8049F178[];
 extern void* lbl_8049F184[];
 
-extern "C" void* fn_8013C824(void) {
+extern "C" void* GetParticleSystem(void) {
     return *(void**)(lbl_8053AB10 + 0x28);
 }
 

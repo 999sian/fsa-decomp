@@ -114,7 +114,7 @@ s32 fn_8022F3DC(s32);
 void fn_802384BC(s32);
 u32 fn_8022461C(char*, s32);
 bool fn_8022B244();
-void* fn_8013C824();
+void* GetParticleSystem();
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void fn_802BAA0C(void*, void*);
 f32 fn_8022C82C(s32);
@@ -447,7 +447,7 @@ void fn_8027F1C8(char* p) {
     if ((U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 0x4))) && !Player_GetField_0x454(p)) {
         if (!fn_802341D0(S32(p, 0x4)) || Player_GetField_0xce8(p)) {
             if (PTR(p, 0x1388)) {
-                void* mgr = fn_8013C824();
+                void* mgr = GetParticleSystem();
                 forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x1388));
                 PTR(p, 0x1388) = 0;
             }
@@ -511,13 +511,13 @@ void fn_8027F1C8(char* p) {
                         }
                     }
                 } else if (PTR(p, 0x1388)) {
-                    void* mgr = fn_8013C824();
+                    void* mgr = GetParticleSystem();
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x1388));
                     PTR(p, 0x1388) = 0;
                 }
             } else {
                 if (PTR(p, 0x1388)) {
-                    void* mgr = fn_8013C824();
+                    void* mgr = GetParticleSystem();
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x1388));
                     PTR(p, 0x1388) = 0;
                 }
@@ -1197,7 +1197,7 @@ void fn_8028126C(char* p) {
             }
         }
         if (PTR(p, 0x132c) != NULL) {
-            void* mgr = fn_8013C824();
+            void* mgr = GetParticleSystem();
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x132c));
             PTR(p, 0x132c) = NULL;
         }

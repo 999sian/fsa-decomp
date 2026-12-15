@@ -16,7 +16,7 @@ struct Unk802A4780ResMgr {
 
 extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" char __vt__4GOAL[];
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* a, void* p);
 extern "C" void fn_801F0E34(void* this_, u32 id, s32 c);
@@ -677,19 +677,19 @@ extern "C" void* fn_802A64E8(void* this_, short how) {
         *(void**)this_ = __vt__4GOAL;
         do {
             if (slot[0xad] != 0) {
-                (*(JPAEmitterManager**)((char*)fn_8013C824() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xad]);
+                (*(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xad]);
             }
             if (slot[0xb1] != 0) {
-                (*(JPAEmitterManager**)((char*)fn_8013C824() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb1]);
+                (*(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb1]);
             }
             if (slot[0xb5] != 0) {
-                (*(JPAEmitterManager**)((char*)fn_8013C824() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb5]);
+                (*(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb5]);
             }
             if (slot[0xb9] != 0) {
-                (*(JPAEmitterManager**)((char*)fn_8013C824() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb9]);
+                (*(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xb9]);
             }
             if (slot[0xbd] != 0) {
-                (*(JPAEmitterManager**)((char*)fn_8013C824() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xbd]);
+                (*(JPAEmitterManager**)((char*)GetParticleSystem() + 0xc))->forceDeleteEmitter((JPABaseEmitter*)slot[0xbd]);
             }
             i++;
             slot++;

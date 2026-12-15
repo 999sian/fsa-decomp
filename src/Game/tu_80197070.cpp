@@ -85,7 +85,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 room, void* pos, s32 a, s32 b, s32 c);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" const u16 lbl_804A28FC[];
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" char* lbl_8053AB10;
@@ -261,7 +261,7 @@ extern "C" void fn_801976E8(u8* this_) {
             *(f32*)(this_ + 0x14) = lbl_8053E388;
             for (i = 0; i < 6; i++) {
                 if (*(u32*)(this_ + 0x304 + i * 4) != 0) {
-                    void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                    void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(this_ + 0x304 + i * 4));
                     *(s32*)(this_ + 0x304 + i * 4) = 0;
                 }
@@ -434,12 +434,12 @@ static inline void captureOrbitTarget(u8* p) {
                 *(s32*)(p + 0x238) = 50;
                 *(s32*)(p + 0x230) = 0x49;
                 if (*(void**)(p + 0x304)) {
-                    void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                    void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x304));
                     *(void**)(p + 0x304) = 0;
                 }
                 if (*(void**)(p + 0x308)) {
-                    void* manager = *(void**)((u8*)fn_8013C824() + 0xc);
+                    void* manager = *(void**)((u8*)GetParticleSystem() + 0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(manager, *(void**)(p + 0x308));
                     *(void**)(p + 0x308) = 0;
                 }
@@ -2245,7 +2245,7 @@ extern "C" void fn_8019C500(Pos_8019* this_, int flag) {
 
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void* mgr, void* emitter);
 extern "C" s32 fn_8013CC50(u32 id, void* pos, f32 scale, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_8013CB44(void* obj, void* pos, s32 a, s32 b, s32 c);
@@ -2274,7 +2274,7 @@ extern "C" void fn_8019C5B8(u8* this_) {
                             *(s32*)(this_ + 0x250) += 1;
                             for (i = 0, p = this_; i < 3; i++, p += 4) {
                                 if (*(void**)(p + 0x304) != 0) {
-                                    void* mgr = fn_8013C824();
+                                    void* mgr = GetParticleSystem();
                                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)mgr + 0xc), *(void**)(p + 0x304));
                                     *(void**)(p + 0x304) = 0;
                                 }

@@ -35,7 +35,7 @@ struct SwtcBox2 {
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801EE434(void);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(int a, int b);
 extern char lbl_804AE678[];
 extern "C" void* GetActorPool(void);
@@ -59,7 +59,7 @@ extern const f32 lbl_80542F24;
 extern "C" void __dt__5ActorFv(void* p, int how);
 extern "C" void fn_80375970(int param_1) {
     if (*(unsigned int*)(param_1 + 0x230) != 0) {
-        void* emitter_mgr = fn_8013C824();
+        void* emitter_mgr = GetParticleSystem();
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(
             *(int*)((char*)emitter_mgr + 0xc),
             *(unsigned int*)(param_1 + 0x230)
@@ -152,7 +152,7 @@ extern "C" void fn_803759C4(u8* p) {
         }
     } else {
         if (*(u32*)(p + 0x230) != 0) {
-            void* mgr = fn_8013C824();
+            void* mgr = GetParticleSystem();
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(int*)((char*)mgr + 0xc), *(u32*)(p + 0x230));
             *(u32*)(p + 0x230) = 0;
         }

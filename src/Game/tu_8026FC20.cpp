@@ -47,7 +47,7 @@ s32 Player_GetLinkTargetIndex(char* p);
 s32 fn_8023A1A4(s32);
 s32 fn_80237774(s32);
 void fn_80238548(s32, s32, s32, s32);
-void* fn_8013C824(void);
+void* GetParticleSystem(void);
 void forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(void*, void*);
 void* fn_8013CC50(void* a, void* pos, s32 kind, s32 b, s32 c, s32 d, void* e, s32 f, f32 scale);
 s32 Actor_CreateByID(void* mgr, u32 id, void* owner, void* pos, u32 param, s32 a, s32 b);
@@ -136,7 +136,7 @@ inline void stopEmitter(char* p, s32 off) {
 
 #define DELETE_JPA(p, off) \
     if (PTR(p, off) != NULL) { \
-        void* mgr = PTR((char*)fn_8013C824(), 0xc); \
+        void* mgr = PTR((char*)GetParticleSystem(), 0xc); \
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, PTR(p, off)); \
         PTR(p, off) = NULL; \
     }
@@ -2197,7 +2197,7 @@ void fn_80274CB8(char* p) {
     if(PTR(self,0x1274)) {
         fn_8013CB44(PTR(self,0x1274),self+0x12a4,0,-1,1);
         if(((JPABaseEmitter*)PTR(self,0x1274))->isEnableDeleteEmitter()) {
-            void* manager=fn_8013C824();
+            void* manager=GetParticleSystem();
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(PTR(manager,0xc),PTR(self,0x1274));
             PTR(self,0x1274)=0;
         }
@@ -2205,7 +2205,7 @@ void fn_80274CB8(char* p) {
     if(PTR(self,0x128c)) {
         fn_8013CB44(PTR(self,0x128c),self+0x12a4,0,-1,1);
         if(((JPABaseEmitter*)PTR(self,0x128c))->isEnableDeleteEmitter()) {
-            void* manager=fn_8013C824();
+            void* manager=GetParticleSystem();
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(PTR(manager,0xc),PTR(self,0x128c));
             PTR(self,0x128c)=0;
         }

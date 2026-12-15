@@ -70,7 +70,7 @@ extern "C" void fn_801F71A4(f32* p, f32 target, f32 a, f32 b);
 extern "C" void fn_8022FE80(s32 a, u32 room, void* b, s32 c, s32 d);
 extern "C" u8 fn_8038AD24(s32 a, u32 b, void* c, u32 d, JGeometry::TVec3<f32> pos, s32 flags);
 extern "C" u8 fn_803865B8(s32 p);
-extern "C" GewpEffMgr* fn_8013C824(void);
+extern "C" GewpEffMgr* GetParticleSystem(void);
 extern "C" s32 fn_8037EFB4(s32 p);
 extern "C" void fn_80237524(s32 a, s32 b);
 extern "C" void fn_80384C58(s32 a, void* b);
@@ -172,7 +172,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
         if (fn_803865B8(fn_8022EA0C(0))) {
             for (s32 i = 0; i < 4; i++) {
                 if (p->eff[i] != 0) {
-                    GewpEffMgr* m = fn_8013C824();
+                    GewpEffMgr* m = GetParticleSystem();
                     m->mgr->forceDeleteEmitter(p->eff[i]);
                     p->eff[i] = 0;
                 }

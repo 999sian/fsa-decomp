@@ -43,7 +43,7 @@ extern "C" f64 lbl_8053EDE0;
 extern "C" void fn_8021F914(void* p, s32 n);
 extern "C" void fn_8021F924(void* p);
 extern "C" void fn_8021F9AC(void* p, f32* v);
-extern "C" void* fn_8013C824(void);
+extern "C" void* GetParticleSystem(void);
 extern "C" s32 fn_801F7884(void* mgr, u32 name, u32 room);
 extern "C" void fn_8010F9F0(void);
 extern "C" void fn_8022ADCC(void);
@@ -109,7 +109,7 @@ static inline void SLGEEffect(u8* self, const u16 kind) {
 }
 static inline void SLGEClearEmitter(void*& emitter) {
     if (emitter) {
-        void* mgr=*(void**)((u8*)fn_8013C824()+0xc);
+        void* mgr=*(void**)((u8*)GetParticleSystem()+0xc);
         forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr,emitter);
     }
     emitter=0;
@@ -167,7 +167,7 @@ extern "C" void fn_801C1A58(u8* this_) {
         if (*(s32*)(this_ + 0x24c) >= 0x3c) {
             for (i = 0; i < 3; i++) {
                 if (*(void**)(this_ + 0x2b4 + i * 4)) {
-                    void* mgr = *(void**)((u8*)fn_8013C824()+0xc);
+                    void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(this_ + 0x2b4 + i * 4));
                     *(void**)(this_ + 0x2b4 + i * 4) = 0;
                 }
@@ -211,7 +211,7 @@ extern "C" void fn_801C1A58(u8* this_) {
             p=this_;
             for (i=0;i<5;i++,p+=4) {
                 if(*(void**)(p+0x2c0)) {
-                    void* mgr = *(void**)((u8*)fn_8013C824()+0xc);
+                    void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+0x2c0));
                     *(void**)(p+0x2c0)=0;
                 }
@@ -228,7 +228,7 @@ extern "C" void fn_801C1A58(u8* this_) {
                 p=this_;
             for (i=0;i<5;i++,p+=4) {
                     if(*(void**)(p+0x2c0)) {
-                        void* mgr = *(void**)((u8*)fn_8013C824()+0xc);
+                        void* mgr = *(void**)((u8*)GetParticleSystem()+0xc);
                     forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(mgr, *(void**)(p+0x2c0));
                     *(void**)(p+0x2c0)=0;
                 }
