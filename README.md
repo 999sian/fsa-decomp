@@ -6,6 +6,10 @@ This project targets **all three regional releases** of *The Legend of Zelda: Fo
 
 ## Progress Tracker
 
+The US, Japanese and European builds share one source tree. A change can improve several releases, but each build earns progress only when its own compiled code matches. Navi Trackers has a separate executable and its own totals.
+
+[Download the same four-target snapshot used by the decompdecomp dashboard](docs/target-progress.json).
+
 | Release | Target | Matched code | Matched functions | Snapshot |
 | --- | --- | --- | --- | --- |
 | USA (Rev 0) | `G4SE01` | **74.66%** (3,316,444 / 4,442,032 B) | **94.53%** (10,926 / 11,558) | 2026-12-15 |
@@ -13,7 +17,7 @@ This project targets **all three regional releases** of *The Legend of Zelda: Fo
 | Europe | `G4SP01` | **40.68%** (1,850,864 / 4,550,164 B) | **75.24%** (8,717 / 11,586) | 2026-10-30 |
 | Navi Trackers (Japan) | `G4SJ01_NT` | **15.47%** (312,136 / 2,018,048 B) | **51.45%** (4,178 / 8,121) | 2026-10-30 |
 
-Each row uses its own executable as the baseline. Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
+Code progress counts matched bytes, so matching a large function contributes more than matching a small one. The figures come from local reports for the regional builds and the [published Navi Trackers results](https://github.com/999sian/fsa-decomp/commit/5466fea06c5f05ea49c8d055987622d57159a6e9).
 
 ### USA breakdown (`G4SE01`)
 
