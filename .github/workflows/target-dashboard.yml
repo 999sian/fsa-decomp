@@ -1,0 +1,29 @@
+name: Target dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/target-progress.json
+      - tools/target_dashboard.py
+      - .github/workflows/target-dashboard.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: target-dashboard
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Render progress views
+        run: |
+          python3 tools/target_dashboard.py
+          git add README.md docs/versions/G4{SE01,SJ01,SP01,SJ01_NT}.md
+          if ! git diff --cached --quiet; then
+            git -c user.name=999sian -c user.email=71638559+999sian@users.noreply.github.com commit -m 'Refresh regional progress views'
+            git push origin HEAD:main
+          fi
