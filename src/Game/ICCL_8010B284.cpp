@@ -349,76 +349,77 @@ static inline bool icclTouchPlayer(char* p) {
     return r;
 }
 
-extern "C" void fn_8010B8B0(char* p) {
-    v03__5ActorFv(p);
-    switch (*(s32*)(p + 0x230)) {
+// Update the icicle as it falls, breaks, and regrows, then advance its animation.
+extern "C" void fn_8010B8B0(char* icicle) {
+    v03__5ActorFv(icicle);
+    switch (*(s32*)(icicle + 0x230)) {
     case 0:
-        if (fn_8010B284(p)) {
-            fn_8010B40C(p, 1);
-        } else if (fn_801F285C(p, 0, 0, 1, -1) >= 0) {
-            fn_8010B40C(p, 1);
-        } else if (icclHitPlayer(p)) {
-            fn_8010B40C(p, 1);
-        } else if (icclTouchPlayer(p)) {
-            fn_8010B40C(p, 2);
+        if (fn_8010B284(icicle)) {
+            fn_8010B40C(icicle, 1);
+        } else if (fn_801F285C(icicle, 0, 0, 1, -1) >= 0) {
+            fn_8010B40C(icicle, 1);
+        } else if (icclHitPlayer(icicle)) {
+            fn_8010B40C(icicle, 1);
+        } else if (icclTouchPlayer(icicle)) {
+            fn_8010B40C(icicle, 2);
         }
         break;
     case 1: {
-        *(f32*)(p + 0x23c) = *(f32*)(p + 0x23c) + lbl_8053C450;
-        f32 t = *(f32*)(p + 0x23c);
-        *(f32*)(p + 0x10) = lbl_8053C454 * (lbl_8053C458 * (t * t)) + *(f32*)(p + 0x28);
-        u8 buf[0xc];
-        if (fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 0x18)) {
-            fn_8010B40C(p, 3);
-        } else if (fn_801F2618(p, buf, 0)) {
-            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-            pos.y = pos.y + lbl_8053C460;
-            u16 attr = fn_80226850(&pos, *(s32*)(p + 4));
-            if (attr >= 0x3f0 || (attr >= 0x250 && attr <= 0x26f) || attr == 0x3ed) {
-                fn_802A381C(lbl_8053AC98, &pos, *(s32*)(p + 4), 0x34);
+        *(f32*)(icicle + 0x23c) = *(f32*)(icicle + 0x23c) + lbl_8053C450;
+        f32 fallTime = *(f32*)(icicle + 0x23c);
+        *(f32*)(icicle + 0x10) = lbl_8053C454 * (lbl_8053C458 * (fallTime * fallTime)) + *(f32*)(icicle + 0x28);
+        u8 collisionNormal[0xc];
+        if (fn_801F2B7C(icicle, *(s32*)(icicle + 0x114), -1, 0x18)) {
+            fn_8010B40C(icicle, 3);
+        } else if (fn_801F2618(icicle, collisionNormal, 0)) {
+            JGeometry::TVec3<f32> impactPosition = *(JGeometry::TVec3<f32>*)(icicle + 0xc);
+            impactPosition.y = impactPosition.y + lbl_8053C460;
+            u16 tileAttribute = fn_80226850(&impactPosition, *(s32*)(icicle + 4));
+            if (tileAttribute >= 0x3f0 || (tileAttribute >= 0x250 && tileAttribute <= 0x26f) || tileAttribute == 0x3ed) {
+                fn_802A381C(lbl_8053AC98, &impactPosition, *(s32*)(icicle + 4), 0x34);
             }
-            fn_8010B40C(p, 3);
-        } else if ((*(s32*)(p + 0x234))++, *(s32*)(p + 0x234) >= 0x1e) {
-            if (fn_801F285C(p, 0, 0, 1, -1) >= 0) {
-                fn_8010B40C(p, 3);
-            } else if (icclHitPlayer(p)) {
-                fn_8010B40C(p, 3);
-            } else if (icclTouchPlayer(p)) {
-                fn_8010B40C(p, 2);
+            fn_8010B40C(icicle, 3);
+        } else if ((*(s32*)(icicle + 0x234))++, *(s32*)(icicle + 0x234) >= 0x1e) {
+            if (fn_801F285C(icicle, 0, 0, 1, -1) >= 0) {
+                fn_8010B40C(icicle, 3);
+            } else if (icclHitPlayer(icicle)) {
+                fn_8010B40C(icicle, 3);
+            } else if (icclTouchPlayer(icicle)) {
+                fn_8010B40C(icicle, 2);
             }
         }
         break;
     }
     case 2:
-        fn_8010B40C(p, 4);
+        fn_8010B40C(icicle, 4);
         break;
     case 3:
-        if (fn_801D21F0(p + 0x244)) {
-            fn_8010B40C(p, 4);
+        if (fn_801D21F0(icicle + 0x244)) {
+            fn_8010B40C(icicle, 4);
         }
         break;
     case 4:
-        (*(s32*)(p + 0x238))++;
-        if (*(s32*)(p + 0x238) > 300) {
-            fn_8010B40C(p, 5);
+        (*(s32*)(icicle + 0x238))++;
+        if (*(s32*)(icicle + 0x238) > 300) {
+            fn_8010B40C(icicle, 5);
         }
         break;
     case 5:
-        if (((IcclVT2*)p)->v13() <= 0 || ((IcclVT2*)p)->v11()) {
-            *(u8*)(p + 0x11d) = 1;
-            fn_801CD950((f32*)(p + 0x240), lbl_8053C478, lbl_8053C484);
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x28) - lbl_8053C47C * (lbl_8053C478 - *(f32*)(p + 0x240));
-            if (*(f32*)(p + 0x240) >= lbl_8053C478) {
-                fn_8010B40C(p, 0);
+        if (((IcclVT2*)icicle)->v13() <= 0 || ((IcclVT2*)icicle)->v11()) {
+            *(u8*)(icicle + 0x11d) = 1;
+            fn_801CD950((f32*)(icicle + 0x240), lbl_8053C478, lbl_8053C484);
+            *(f32*)(icicle + 0x10) = *(f32*)(icicle + 0x28) - lbl_8053C47C * (lbl_8053C478 - *(f32*)(icicle + 0x240));
+            if (*(f32*)(icicle + 0x240) >= lbl_8053C478) {
+                fn_8010B40C(icicle, 0);
             }
         }
         break;
     }
-    f32 sc = *(f32*)(p + 0x240);
-    *(f32*)(p + 0x54) = sc;
-    *(f32*)(p + 0x58) = sc;
-    *(f32*)(p + 0x5c) = sc;
-    fn_801D1C18(p + 0x244);
+    f32 scale = *(f32*)(icicle + 0x240);
+    *(f32*)(icicle + 0x54) = scale;
+    *(f32*)(icicle + 0x58) = scale;
+    *(f32*)(icicle + 0x5c) = scale;
+    fn_801D1C18(icicle + 0x244);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
