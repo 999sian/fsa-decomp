@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/DMGL.h"
 
 // Actor vtable view: slot 11 (vtable +0x34) is the "ready" query.
 struct DMGLActor {
@@ -48,41 +49,42 @@ extern void* lbl_8049DB30[];
 extern void* lbl_8049CC34[];
 
 extern f32 lbl_8053C7D0;
-extern "C" void fn_8011A4BC(void* self)
+// Advance the lighting fade and apply its color and shadow intensity.
+extern "C" void fn_8011A4BC(void* actor)
 {
-    u8* p = (u8*)self;
-    s32 state = *(s32*)(p + 0x234);
+    DMGLFadeFields* fade = (DMGLFadeFields*)actor;
+    s32 state = fade->fadeState;
     switch (state) {
-    case 1:
-        *(s32*)(p + 0x240) = *(s32*)(p + 0x240) - 1;
-        if (*(s32*)(p + 0x240) <= 0) {
-            *(s32*)(p + 0x240) = 0;
+    case DMGL_FADE_TO_WHITE:
+        fade->fadeFrames = fade->fadeFrames - 1;
+        if (fade->fadeFrames <= 0) {
+            fade->fadeFrames = 0;
         }
-        fadeChannel(p + 0x244, *(s32*)(p + 0x240), 0xff);
-        fadeChannel(p + 0x245, *(s32*)(p + 0x240), 0xff);
-        fadeChannel(p + 0x246, *(s32*)(p + 0x240), 0xff);
-        fadeChannel(p + 0x247, *(s32*)(p + 0x240), 0);
-        fadeChannel(p + 0x248, *(s32*)(p + 0x240), 0xff);
+        fadeChannel(&fade->red, fade->fadeFrames, 0xff);
+        fadeChannel(&fade->green, fade->fadeFrames, 0xff);
+        fadeChannel(&fade->blue, fade->fadeFrames, 0xff);
+        fadeChannel(&fade->alpha, fade->fadeFrames, 0);
+        fadeChannel(&fade->shadowIntensity, fade->fadeFrames, 0xff);
         break;
-    case 2:
-        *(s32*)(p + 0x240) = *(s32*)(p + 0x240) - 1;
-        if (*(s32*)(p + 0x240) <= 0) {
-            *(s32*)(p + 0x240) = 0;
+    case DMGL_FADE_TO_PALE_BLUE:
+        fade->fadeFrames = fade->fadeFrames - 1;
+        if (fade->fadeFrames <= 0) {
+            fade->fadeFrames = 0;
         }
-        fadeChannel(p + 0x244, *(s32*)(p + 0x240), 0x9f);
-        fadeChannel(p + 0x245, *(s32*)(p + 0x240), 0xaf);
-        fadeChannel(p + 0x246, *(s32*)(p + 0x240), 0xff);
-        fadeChannel(p + 0x247, *(s32*)(p + 0x240), 0);
-        fadeChannel(p + 0x248, *(s32*)(p + 0x240), 0xff);
+        fadeChannel(&fade->red, fade->fadeFrames, 0x9f);
+        fadeChannel(&fade->green, fade->fadeFrames, 0xaf);
+        fadeChannel(&fade->blue, fade->fadeFrames, 0xff);
+        fadeChannel(&fade->alpha, fade->fadeFrames, 0);
+        fadeChannel(&fade->shadowIntensity, fade->fadeFrames, 0xff);
         break;
     }
-    u8* obj = *(u8**)((u8*)lbl_8053AB10 + 0x2c);
-    obj[4] = p[0x244];
-    obj[5] = p[0x245];
-    obj[6] = p[0x246];
-    obj[7] = p[0x247];
-    obj = *(u8**)((u8*)lbl_8053AB10 + 0x2c);
-    obj[0xc] = p[0x248];
+    DMGLLighting* lighting = *(DMGLLighting**)((u8*)lbl_8053AB10 + 0x2c);
+    lighting->red = fade->red;
+    lighting->green = fade->green;
+    lighting->blue = fade->blue;
+    lighting->alpha = fade->alpha;
+    lighting = *(DMGLLighting**)((u8*)lbl_8053AB10 + 0x2c);
+    lighting->shadowIntensity = fade->shadowIntensity;
 }
 
 extern "C" u32 fn_8011AAB0(void* param_1) {
