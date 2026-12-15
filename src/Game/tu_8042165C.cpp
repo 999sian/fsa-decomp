@@ -847,67 +847,70 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
 }
 #pragma opt_lifetimes reset
 #pragma opt_lifetimes off
-extern "C" void fn_80423804(u8* this_, u32 idx) {
-    s32 n;
-    s32 j;
-    s32 k;
-    if (this_[0x256] & (u8)(1 << idx)) {
-        n = fn_80237810(idx);
-        s32 cnt = ((s32*)(lbl_80529DEC + 0xd8))[idx];
-        k = cnt;
-        if (n > 0x20) {
-            n = 0x20;
+// Update a player's HUD heart fills and show empty containers up to their health capacity.
+extern "C" void fn_80423804(u8* hud, u32 playerIndex) {
+    enum { MAX_HEARTS = 8, QUARTERS_PER_HEART = 4, MAX_HEALTH = MAX_HEARTS * QUARTERS_PER_HEART };
+    enum { ACTIVE_PLAYERS = 0x256, DISPLAYED_HEALTH = 0xd8, PANE_VISIBLE = 0xb0 };
+    s32 remainingCapacity;
+    s32 heartIndex;
+    s32 remainingHealth;
+    if (hud[ACTIVE_PLAYERS] & (u8)(1 << playerIndex)) {
+        remainingCapacity = fn_80237810(playerIndex);
+        s32 displayedHealth = ((s32*)(lbl_80529DEC + DISPLAYED_HEALTH))[playerIndex];
+        remainingHealth = displayedHealth;
+        if (remainingCapacity > MAX_HEALTH) {
+            remainingCapacity = MAX_HEALTH;
         }
-        if (n < 0) {
-            n = 0;
+        if (remainingCapacity < 0) {
+            remainingCapacity = 0;
         }
-        if (n < k) {
-            k = n;
+        if (remainingCapacity < remainingHealth) {
+            remainingHealth = remainingCapacity;
         }
-        if (k < 0) {
-            k = 0;
+        if (remainingHealth < 0) {
+            remainingHealth = 0;
         }
 
-        for (j = 0; j < 8; j++) {
-            if (k >= 4) {
-                SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
-                FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
-                k -= 4;
-                n -= 4;
+        for (heartIndex = 0; heartIndex < MAX_HEARTS; heartIndex++) {
+            if (remainingHealth >= QUARTERS_PER_HEART) {
+                SetHeart(FindHudPane(hud, &hudHeartTagsA[playerIndex][heartIndex]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                SetHeart(FindHudPane(hud, &hudHeartTagsB[playerIndex][heartIndex]), 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                remainingHealth -= QUARTERS_PER_HEART;
+                remainingCapacity -= QUARTERS_PER_HEART;
             } else {
-                if (k == 0) {
-                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    if (n > 0) {
-                        FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 1;
-                        FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 1;
-                        n -= 4;
+                if (remainingHealth == 0) {
+                    SetHeart(FindHudPane(hud, &hudHeartTagsA[playerIndex][heartIndex]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(hud, &hudHeartTagsB[playerIndex][heartIndex]), 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    if (remainingCapacity > 0) {
+                        FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 1;
+                        FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 1;
+                        remainingCapacity -= QUARTERS_PER_HEART;
                     } else {
-                        FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
-                        FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
+                        FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                        FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
                     }
-                } else if (k == 1) {
-                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
-                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
-                    n -= 4;
-                } else if (k == 2) {
-                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
-                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
-                    n -= 4;
-                } else if (k == 3) {
-                    SetHeart(FindHudPane(this_, &hudHeartTagsA[idx][j]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    SetHeart(FindHudPane(this_, &hudHeartTagsB[idx][j]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-                    FindHudPane(this_, &hudHeartTagsC[idx][j])[0xb0] = 0;
-                    FindHudPane(this_, &hudHeartTagsD[idx][j])[0xb0] = 0;
-                    n -= 4;
+                } else if (remainingHealth == 1) {
+                    SetHeart(FindHudPane(hud, &hudHeartTagsA[playerIndex][heartIndex]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(hud, &hudHeartTagsB[playerIndex][heartIndex]), 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    remainingCapacity -= QUARTERS_PER_HEART;
+                } else if (remainingHealth == 2) {
+                    SetHeart(FindHudPane(hud, &hudHeartTagsA[playerIndex][heartIndex]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(hud, &hudHeartTagsB[playerIndex][heartIndex]), 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    remainingCapacity -= QUARTERS_PER_HEART;
+                } else if (remainingHealth == 3) {
+                    SetHeart(FindHudPane(hud, &hudHeartTagsA[playerIndex][heartIndex]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    SetHeart(FindHudPane(hud, &hudHeartTagsB[playerIndex][heartIndex]), 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+                    FindHudPane(hud, &hudHeartTagsC[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    FindHudPane(hud, &hudHeartTagsD[playerIndex][heartIndex])[PANE_VISIBLE] = 0;
+                    remainingCapacity -= QUARTERS_PER_HEART;
                 }
-                k = 0;
+                remainingHealth = 0;
             }
         }
     }
