@@ -797,142 +797,142 @@ static inline f32 ActorRand37AC(unsigned int* base, int multiplier, const f32 on
     out.bits = (base[0xB4 / 4] >> 9) | 0x3F800000;
     return out.value - one;
 }
-u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i)
+u32 fn_801F37AC(Actor* actor, u32 damage, void* sourcePos, u32 effectOffset, u32 hitType, u32 playerIndex)
 {
-    s32 dd;
-    s32 e;
-    u8 ret;
-    u8 proceed;
-    JGeometry::TVec3<f32> v;
+    // Apply damage and knockback once per attacker during the hit cooldown.
+    s32 offsetY;
+    s32 offsetZ;
+    u8 handled;
+    u8 blocked;
+    JGeometry::TVec3<f32> impulse;
 
-    ret = 0;
-    dd = d;
-    proceed = 1;
-    e = 0;
-    if (dd > 2) {
-        dd = 2;
-        e = 2;
+    handled = 0;
+    offsetY = effectOffset;
+    blocked = 1;
+    offsetZ = 0;
+    if (offsetY > 2) {
+        offsetY = 2;
+        offsetZ = 2;
     }
-    if ((s32)a->field_D8 == 0 || ((s32)i >= 0 && !(a->field_D5 & (1 << i)))) {
-        proceed = 0;
-        if ((s32)buf == 5) {
-            if (a->field_B0 & 0x01000000) {
-                proceed = 1;
-            } else if (a->field_B0 & 0x02000000) {
+    if ((s32)actor->mHitTimer == 0 || ((s32)playerIndex >= 0 && !(actor->mHitPlayerMask & (1 << playerIndex)))) {
+        blocked = 0;
+        if ((s32)hitType == 5) {
+            if (actor->mFlagsB0 & 0x01000000) {
+                blocked = 1;
+            } else if (actor->mFlagsB0 & 0x02000000) {
                 return 1;
             }
         }
-        if ((s32)buf == 2) {
-            if (a->field_B0 & 0x04000000) {
-                proceed = 1;
-            } else if (a->field_B0 & 0x08000000) {
+        if ((s32)hitType == 2) {
+            if (actor->mFlagsB0 & 0x04000000) {
+                blocked = 1;
+            } else if (actor->mFlagsB0 & 0x08000000) {
                 return 1;
             }
         }
     }
-    if (!proceed) {
-
-    {
-        Vec* pv = (Vec*)p;
-        v.set(a->field_0C.x - pv->x, (a->field_0C.y - a->field_0C.z) - (pv->y - pv->z), 0.0f);
-        v.normalize();
-        a->field_EC.x = v.x;
-        a->field_EC.y = v.y;
-        a->field_EC.z = v.z;
-        a->field_A4 = 0;
-    }
-
-    if ((s32)(a->field_DC - a->field_D8) > 5) {
-        if ((s32)buf == 5) {
-            SpawnParticleEffect(a->field_04, &a->field_0C, lbl_8053F774, 0x19D, dd, e, 0, 0, 1);
-        } else if ((s32)x > 4 && (s32)buf == 1) {
-            fn_801CB5CC(a->field_04, &a->field_0C, dd, e);
-        } else {
-            fn_801CB688(a->field_04, &a->field_0C, dd, e);
+    if (!blocked) {
+        {
+            Vec* origin = (Vec*)sourcePos;
+            impulse.set(actor->mPos.x - origin->x, (actor->mPos.y - actor->mPos.z) - (origin->y - origin->z), 0.0f);
+            impulse.normalize();
+            actor->mHitDirection.x = impulse.x;
+            actor->mHitDirection.y = impulse.y;
+            actor->mHitDirection.z = impulse.z;
+            actor->field_A4 = 0;
         }
 
-        if ((s32)x > 4 && ((s32)buf == 0 || (s32)buf == 1)) {
-            f32 half;
-            f32 one;
-            if (lbl_8053F740 != a->field_0C.z ||
-                ((one = lbl_8053F774, half = lbl_8053F74C,
-                  ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, one)) < half)) {
-                v.scale(lbl_8053F7B0);
-                a->field_F8 = 1;
+        if ((s32)(actor->mHitDuration - actor->mHitTimer) > Actor::RAPID_HIT_FRAMES) {
+            if ((s32)hitType == 5) {
+                SpawnParticleEffect(actor->mRoom, &actor->mPos, lbl_8053F774, 0x19D, offsetY, offsetZ, 0, 0, 1);
+            } else if ((s32)damage > Actor::HEAVY_HIT_THRESHOLD && (s32)hitType == 1) {
+                fn_801CB5CC(actor->mRoom, &actor->mPos, offsetY, offsetZ);
             } else {
-                a->field_F8 = 2;
-                f32 scale = lbl_8053F7A4;
-                f32 r = ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, one);
-                v.z += half + r;
-                v.scale(scale);
+                fn_801CB688(actor->mRoom, &actor->mPos, offsetY, offsetZ);
+            }
+
+            if ((s32)damage > Actor::HEAVY_HIT_THRESHOLD && ((s32)hitType == 0 || (s32)hitType == 1)) {
+                f32 half;
+                f32 one;
+                if (lbl_8053F740 != actor->mPos.z ||
+                    ((one = lbl_8053F774, half = lbl_8053F74C,
+                      ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, one)) < half)) {
+                    impulse.scale(lbl_8053F7B0);
+                    actor->mKnockbackMode = 1;
+                } else {
+                    actor->mKnockbackMode = 2;
+                    f32 scale = lbl_8053F7A4;
+                    f32 lift = ActorRand37AC((unsigned int*)lbl_8053AAF8, 0x19660D, one);
+                    impulse.z += half + lift;
+                    impulse.scale(scale);
+                }
+            } else {
+                impulse.scale(lbl_8053F7B0);
+                actor->mKnockbackMode = 0;
+            }
+            if ((s32)actor->mHitType != 6) {
+                ((JGeometry::TVec3<f32>*)&actor->mVel)->add(impulse);
             }
         } else {
-            v.scale(lbl_8053F7B0);
-            a->field_F8 = 0;
+            if ((s32)actor->mRapidHitCount == 0) {
+                actor->mRapidHitTimer = Actor::RAPID_HIT_FRAMES;
+            }
+            actor->mRapidHitCount = actor->mRapidHitCount + 1;
         }
-        if ((s32)a->field_FC != 6) {
-            ((JGeometry::TVec3<f32>*)&a->field_3C)->add(v);
+        if ((s32)playerIndex >= 0) {
+            actor->mHitPlayerMask |= (1 << playerIndex);
         }
-    } else {
-        if ((s32)a->field_E8 == 0) {
-            a->field_E4 = 5;
-        }
-        a->field_E8 = a->field_E8 + 1;
-    }
-    if ((s32)i >= 0) {
-        a->field_D5 |= (1 << i);
-    }
-    a->field_FC = buf;
-    if ((s32)a->field_FC == 5) {
-        s32 id = a->field_1A0;
-        switch (id) {
-        case 0x545A4F4B:
-        case 0x534C4B32: break;
-        default:
-            if (id == 0x54494E4B || (s32)(a->field_108 - x) <= 0) {
-                if (a->field_100 != 0) {
-                    void* manager = GetParticleSystem();
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), a->field_100);
-                    a->field_100 = 0;
+        actor->mHitType = hitType;
+        if ((s32)actor->mHitType == 5) {
+            s32 actorId = actor->mActorId;
+            switch (actorId) {
+            case 'TZOK':
+            case 'SLK2': break;
+            default:
+                if (actorId == 'TINK' || (s32)(actor->mHealth - damage) <= 0) {
+                    if (actor->mHitEmitterA != 0) {
+                        void* manager = GetParticleSystem();
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), actor->mHitEmitterA);
+                        actor->mHitEmitterA = 0;
+                    }
+                    if (actor->mHitEmitterB != 0) {
+                        void* manager = GetParticleSystem();
+                        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), actor->mHitEmitterB);
+                        actor->mHitEmitterB = 0;
+                    }
+                    f32 effectScale = lbl_8046A00C[actor->field_C0];
+                    actor->mHitEmitterA = (void*)SpawnParticleEffect(actor->mRoom, &actor->mPos, effectScale, 0xBB, 0, -1, 0, 0, 1);
+                    actor->mHitEmitterB = (void*)SpawnParticleEffect(actor->mRoom, &actor->mPos, effectScale, 0xBC, 0, 1, 0, 0, 1);
+                } else {
+                    fn_801CB5CC(actor->mRoom, &actor->mPos, offsetY, offsetZ);
                 }
-                if (a->field_104 != 0) {
-                    void* manager = GetParticleSystem();
-                    forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((u8*)manager + 0xC), a->field_104);
-                    a->field_104 = 0;
-                }
-                f32 sc = lbl_8046A00C[a->field_C0];
-                a->field_100 = (void*)SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0xBB, 0, -1, 0, 0, 1);
-                a->field_104 = (void*)SpawnParticleEffect(a->field_04, &a->field_0C, sc, 0xBC, 0, 1, 0, 0, 1);
-            } else {
-                fn_801CB5CC(a->field_04, &a->field_0C, dd, e);
             }
         }
-    }
-    if ((s32)a->field_FC == 6) {
-        a->field_E0 = 1;
-    } else {
-        a->field_D8 = 0x18;
-        a->field_DC = 0x18;
-    }
-    if ((s32)x > 0) {
-        a->field_10C = i;
-    }
-    a->field_108 = a->field_108 - x;
-    if ((s32)a->field_108 <= 0) {
-        a->field_108 = 0;
-        if ((s32)a->field_190 > 0) {
-            fn_801F0E34(a, lbl_80469F38[a->field_190 - 1], 0);
+        if ((s32)actor->mHitType == 6) {
+            actor->field_E0 = 1;
+        } else {
+            actor->mHitTimer = Actor::HIT_COOLDOWN;
+            actor->mHitDuration = Actor::HIT_COOLDOWN;
         }
-        if ((s32)a->field_E8 == 0) fn_801F0E34(a, 0x40002, 0);
-    } else {
-        if ((s32)a->field_190 > 0) {
-            fn_801F0E34(a, lbl_80469EF8[a->field_190 - 1], 0);
+        if ((s32)damage > 0) {
+            actor->mLastAttacker = playerIndex;
         }
-        if ((s32)a->field_E8 == 0) fn_801F0E34(a, 0x40002, 0);
+        actor->mHealth = actor->mHealth - damage;
+        if ((s32)actor->mHealth <= 0) {
+            actor->mHealth = 0;
+            if ((s32)actor->mSoundSet > 0) {
+                fn_801F0E34(actor, lbl_80469F38[actor->mSoundSet - 1], 0);
+            }
+            if ((s32)actor->mRapidHitCount == 0) fn_801F0E34(actor, 0x40002, 0);
+        } else {
+            if ((s32)actor->mSoundSet > 0) {
+                fn_801F0E34(actor, lbl_80469EF8[actor->mSoundSet - 1], 0);
+            }
+            if ((s32)actor->mRapidHitCount == 0) fn_801F0E34(actor, 0x40002, 0);
+        }
+        handled = 1;
     }
-    ret = 1;
-    }
-    return ret;
+    return handled;
 }
 
 inline void ActorMotionTrail(Actor* a, const JGeometry::TVec3<f32>& old,
