@@ -343,65 +343,66 @@ extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" char lbl_8049149C[];
 extern "C" const f32 lbl_80543E44;
 extern "C" const f32 lbl_80543E40;
-extern "C" u8* fn_80454DEC(u8* p) {
+// Load the pause menu, initialize its panes, and highlight the default selection.
+extern "C" u8* fn_80454DEC(u8* menuStorage) {
     typedef void* (*Search)(void*, u64);
     typedef void (*SetColor)(void*, void*);
     typedef void (*SetAlpha)(void*, u8);
-    int j;
-    int i;
-    void* s;
-    T80454DEC* self = (T80454DEC*)p;
-    *(void**)p = lbl_804B1DA8;
-    lbl_8053AF48 = p;
-    self->screen = new J2DScreen;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(p+4), lbl_8049149C, 0x1100000, *(void**)(lbl_80529DEC+0x4c));
-    self->left[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(0x506b656e633031ULL)) + 0);
-    self->top[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(0x506b656e633031ULL)) + 4);
-    self->right[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(0x506b656e633032ULL)) + 0);
-    self->bottom[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(0x506b656e633032ULL)) + 4);
-    f32 left = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(*(u64*)lbl_80491470)) + 0) - self->left[0];
-    f32 right = self->right[0] - *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(*(u64*)lbl_80491470)) + 8);
-    self->left[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[1])) + 0) - left;
-    self->top[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[1])) + 4);
-    self->right[1] = right + *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[1])) + 8);
-    self->bottom[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[1])) + 4);
-    self->left[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[2])) + 0) - left;
-    self->top[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[2])) + 4);
-    self->right[2] = right + *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[2])) + 8);
-    self->bottom[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(self->screen->search(((u64*)lbl_80491470)[2])) + 4);
-    s = __nw__FUl(0x2c);
-    if (s) *(void**)s = lbl_804AF86C;
-    *(void**)(p+8) = s;
-    PaneState_Init(*(void**)(p+8), self->screen->search(0x50626c61636bULL));
-    s = __nw__FUl(0x2c);
-    if (s) *(void**)s = lbl_804AF86C;
-    *(void**)(p+12) = s;
-    PaneState_Init(*(void**)(p+12), self->screen->search(0x4e646174613031ULL));
-    for (i=0; i<3; i++) {
-        s = new T80454DEC_Entry;
-        self->entries[i] = s;
-        PaneState_Init(self->entries[i], self->screen->search(((u64*)lbl_80491470)[i]));
+    int colorIndex;
+    int entryIndex;
+    void* paneState;
+    T80454DEC* menu = (T80454DEC*)menuStorage;
+    *(void**)menuStorage = lbl_804B1DA8;
+    lbl_8053AF48 = menuStorage;
+    menu->screen = new J2DScreen;
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(menu->screen, lbl_8049149C, 0x1100000, *(void**)(lbl_80529DEC+0x4c));
+    menu->left[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 0);
+    menu->top[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633031ULL)) + 4);
+    menu->right[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633032ULL)) + 0);
+    menu->bottom[0] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(0x506b656e633032ULL)) + 4);
+    f32 leftInset = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(*(u64*)lbl_80491470)) + 0) - menu->left[0];
+    f32 rightInset = menu->right[0] - *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(*(u64*)lbl_80491470)) + 8);
+    menu->left[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[1])) + 0) - leftInset;
+    menu->top[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[1])) + 4);
+    menu->right[1] = rightInset + *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[1])) + 8);
+    menu->bottom[1] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[1])) + 4);
+    menu->left[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[2])) + 0) - leftInset;
+    menu->top[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[2])) + 4);
+    menu->right[2] = rightInset + *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[2])) + 8);
+    menu->bottom[2] = *(f32*)((u8*)getBounds__7J2DPaneFv(menu->screen->search(((u64*)lbl_80491470)[2])) + 4);
+    paneState = __nw__FUl(0x2c);
+    if (paneState) *(void**)paneState = lbl_804AF86C;
+    menu->backdrop = paneState;
+    PaneState_Init(menu->backdrop, menu->screen->search(0x50626c61636bULL));
+    paneState = __nw__FUl(0x2c);
+    if (paneState) *(void**)paneState = lbl_804AF86C;
+    menu->panel = paneState;
+    PaneState_Init(menu->panel, menu->screen->search(0x4e646174613031ULL));
+    for (entryIndex = 0; entryIndex < 3; entryIndex++) {
+        paneState = new T80454DEC_Entry;
+        menu->entries[entryIndex] = paneState;
+        PaneState_Init(menu->entries[entryIndex], menu->screen->search(((u64*)lbl_80491470)[entryIndex]));
     }
-    *(s16*)(p+0x1c) = 0;
-    *(s16*)(p+0x1e) = 2;
-    *(s16*)(p+0x20) = 0;
-    void* pane = *(void**)((u8*)*(void**)(p+8)+4);
-    ((J2DPane*)pane)->setAlpha(0);
-    *(s16*)((u8*)*(void**)(p+8)+0x26) = 0;
-    PaneState_MoveFromCenter(*(void**)(p+0xc), lbl_80543E44, lbl_80543E40);
-    *(s16*)((u8*)*(void**)(p+0xc)+0x22) = 0;
-    for (j=0; j<3; j++) {
-        if (j == *(s16*)(p+0x1c)) {
-            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[j]))->setWhite(JUtility::TColor(255,237,160,255));
-            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[j]))->setBlack(JUtility::TColor(39,16,0,0));
+    menu->selected = 0;
+    menu->state = 2;
+    menu->field20 = 0;
+    void* backdropPane = *(void**)((u8*)menu->backdrop+4);
+    ((J2DPane*)backdropPane)->setAlpha(0);
+    *(s16*)((u8*)menu->backdrop+0x26) = 0;
+    PaneState_MoveFromCenter(menu->panel, lbl_80543E44, lbl_80543E40);
+    *(s16*)((u8*)menu->panel+0x22) = 0;
+    for (colorIndex = 0; colorIndex < 3; colorIndex++) {
+        if (colorIndex == menu->selected) {
+            ((J2DPicture*)menu->screen->search(((u64*)lbl_80491470)[colorIndex]))->setWhite(JUtility::TColor(255, 237, 160, 255));
+            ((J2DPicture*)menu->screen->search(((u64*)lbl_80491470)[colorIndex]))->setBlack(JUtility::TColor(39, 16, 0, 0));
         } else {
-            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[j]))->setWhite(JUtility::TColor(167,76,42,255));
-            ((J2DPicture*)self->screen->search(((u64*)lbl_80491470)[j]))->setBlack(JUtility::TColor(0,0,0,0));
+            ((J2DPicture*)menu->screen->search(((u64*)lbl_80491470)[colorIndex]))->setWhite(JUtility::TColor(167, 76, 42, 255));
+            ((J2DPicture*)menu->screen->search(((u64*)lbl_80491470)[colorIndex]))->setBlack(JUtility::TColor(0, 0, 0, 0));
         }
     }
-    p[0x55] = 0;
-    p[0x54] = 1;
-    return p;
+    menu->field55 = 0;
+    menu->field54 = 1;
+    return menuStorage;
 }
 
 
