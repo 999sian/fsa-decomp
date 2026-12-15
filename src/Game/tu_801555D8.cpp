@@ -64,121 +64,122 @@ extern const char lbl_80465E00[];
 extern const char lbl_80465E14[];
 extern u8* lbl_8053AB10;
 extern const f32 lbl_8053D384;
-extern "C" void fn_801555D8(char* self) {
-    if (*(u16*)(self + 0x94) == 2) {
+extern "C" void fn_801555D8(char* enemy) {
+    // Draw the enemy sprite with its current rotation and scale, adding a second sprite for variant 3.
+    if (*(u16*)(enemy + 0x94) == 2) {
         return;
     }
-    if (*(s32*)(self + 0x278) != 0) {
+    if (*(s32*)(enemy + 0x278) != 0) {
         return;
     }
-    DrawRec rec;
-    f32 mtx[3][4];
-    f32 ss;
-    f32 cz;
-    f32 cs,a0,a1,a2,a3,a4,a5,a6,a7,a8;
-    f32 cc;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    f32 cx;
-    f32 cy;
-    f32 ay;
-    f32 s;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3 && *(u32*)(self + 0x90) == 2) {
-        rec.ids[2] = 4;
+    DrawRec draw;
+    f32 transform[3][4];
+    f32 sinXSinY;
+    f32 cosZ;
+    f32 cosXSinZ, rot00, rot10, rot20, rot01, rot11, rot21, rot02, rot12, rot22;
+    f32 cosXCosZ;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosX;
+    f32 cosY;
+    f32 angleY;
+    f32 scale;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
+    if (*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3 && *(u32*)(enemy + 0x90) == 2) {
+        draw.ids[2] = 4;
     }
-    if (*(s32*)(self + 0x230) == 0xd) {
-        ay = *(f32*)(self + 0x29c);
-        s = *(f32*)(self + 0x2a0);
-        sx = (f32)sin(lbl_8053D378);
-        sy = (f32)sin(ay);
-        sz = (f32)sin(lbl_8053D378);
-        cx = (f32)cos(lbl_8053D378);
-        cy = (f32)cos(ay);
-        cz = (f32)cos(lbl_8053D378);
-        rec.w18 = mtx;
-        cc = cx * cz;
-        ss = sx * sy;
-        cs = cx * sz;
-        a0 = cy * cz;
-        a1 = cy * sz;
-        a2 = -sy;
-        a3 = ss * cz - cs;
-        a4 = ss * sz + cc;
-        a5 = sx * cy;
-        a6 = cc * sy + sx * sz;
-        a7 = cs * sy - sx * cz;
-        a8 = cx * cy;
-        mtx[0][0] = s * a0;
-        mtx[1][0] = s * a1;
-        mtx[2][0] = s * a2;
-        mtx[0][1] = s * a3;
-        mtx[1][1] = s * a4;
-        mtx[2][1] = s * a5;
-        mtx[0][2] = s * a6;
-        mtx[1][2] = s * a7;
-        mtx[2][2] = s * a8;
-        if (*(u32*)(self + 0x90) == 2) {
-            fn_801F06F0(self, lbl_80465E00, *(s32*)(self + 0x274) + 0x114, &rec, 0, lbl_8053D37C, lbl_8053D37C);
+    if (*(s32*)(enemy + 0x230) == 0xd) {
+        angleY = *(f32*)(enemy + 0x29c);
+        scale = *(f32*)(enemy + 0x2a0);
+        sinX = (f32)sin(lbl_8053D378);
+        sinY = (f32)sin(angleY);
+        sinZ = (f32)sin(lbl_8053D378);
+        cosX = (f32)cos(lbl_8053D378);
+        cosY = (f32)cos(angleY);
+        cosZ = (f32)cos(lbl_8053D378);
+        draw.w18 = transform;
+        cosXCosZ = cosX * cosZ;
+        sinXSinY = sinX * sinY;
+        cosXSinZ = cosX * sinZ;
+        rot00 = cosY * cosZ;
+        rot10 = cosY * sinZ;
+        rot20 = -sinY;
+        rot01 = sinXSinY * cosZ - cosXSinZ;
+        rot11 = sinXSinY * sinZ + cosXCosZ;
+        rot21 = sinX * cosY;
+        rot02 = cosXCosZ * sinY + sinX * sinZ;
+        rot12 = cosXSinZ * sinY - sinX * cosZ;
+        rot22 = cosX * cosY;
+        transform[0][0] = scale * rot00;
+        transform[1][0] = scale * rot10;
+        transform[2][0] = scale * rot20;
+        transform[0][1] = scale * rot01;
+        transform[1][1] = scale * rot11;
+        transform[2][1] = scale * rot21;
+        transform[0][2] = scale * rot02;
+        transform[1][2] = scale * rot12;
+        transform[2][2] = scale * rot22;
+        if (*(u32*)(enemy + 0x90) == 2) {
+            fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
             return;
         }
-        if (*(f32*)(self + 0x29c) == lbl_8053D378) {
-            s32 id = *(s32*)(self + 0x274) + 0x4f;
-            if (*(s32*)(self + 0x4) < 8) {
-                void* res = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), self + 0xc, res, id, lbl_8053D37C, lbl_8053D37C, &rec);
+        if (*(f32*)(enemy + 0x29c) == lbl_8053D378) {
+            s32 frame = *(s32*)(enemy + 0x274) + 0x4f;
+            if (*(s32*)(enemy + 0x4) < 8) {
+                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, frame, lbl_8053D37C, lbl_8053D37C, &draw);
             }
         } else {
-            s32 id = *(s32*)(self + 0x274) + 0x8f;
-            if (*(s32*)(self + 0x4) < 8) {
-                void* res = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E14);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), self + 0xc, res, id, lbl_8053D37C, lbl_8053D37C, &rec);
+            s32 frame = *(s32*)(enemy + 0x274) + 0x8f;
+            if (*(s32*)(enemy + 0x4) < 8) {
+                void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E14);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, frame, lbl_8053D37C, lbl_8053D37C, &draw);
             }
         }
         return;
     }
-    if (*(u32*)(self + 0x90) == 3) {
-        f32 s = *(f32*)(self + 0x298);
-        mtx[0][0] = s;
-        mtx[0][1] = lbl_8053D378;
-        mtx[0][2] = lbl_8053D378;
-        mtx[1][0] = lbl_8053D378;
-        mtx[1][1] = s;
-        mtx[1][2] = lbl_8053D378;
-        mtx[2][0] = lbl_8053D378;
-        mtx[2][1] = lbl_8053D378;
-        mtx[2][2] = s;
-        rec.w18 = mtx;
+    if (*(u32*)(enemy + 0x90) == 3) {
+        f32 scale = *(f32*)(enemy + 0x298);
+        transform[0][0] = scale;
+        transform[0][1] = lbl_8053D378;
+        transform[0][2] = lbl_8053D378;
+        transform[1][0] = lbl_8053D378;
+        transform[1][1] = scale;
+        transform[1][2] = lbl_8053D378;
+        transform[2][0] = lbl_8053D378;
+        transform[2][1] = lbl_8053D378;
+        transform[2][2] = scale;
+        draw.w18 = transform;
     }
-    if (*(u32*)(self + 0x90) == 2) {
-        fn_801F06F0(self, lbl_80465E00, *(s32*)(self + 0x274) + 0x114, &rec, 0, lbl_8053D37C, lbl_8053D37C);
-    } else if (*(u32*)(self + 0x90) != 3) {
-        fn_801F06F0(self, lbl_80465E00, *(s32*)(self + 0x274) + 0x4f, &rec, 0, lbl_8053D37C, lbl_8053D37C);
+    if (*(u32*)(enemy + 0x90) == 2) {
+        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x114, &draw, 0, lbl_8053D37C, lbl_8053D37C);
+    } else if (*(u32*)(enemy + 0x90) != 3) {
+        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, 0, lbl_8053D37C, lbl_8053D37C);
     }
-    if (*(u32*)(self + 0x90) == 3) {
-        const JGeometry::TVec3f saved = *(JGeometry::TVec3f*)(self + 0xc);
-        ((Vec*)(self + 0xc))->y = ((Vec*)(self + 0xc))->y - lbl_8053D380;
-        fn_801F06F0(self, lbl_80465E00, *(s32*)(self + 0x274) + 0x4f, &rec, -1, 1.0f, 1.0f);
-        ((Vec*)(self + 0xc))->x = saved.x;
-        ((Vec*)(self + 0xc))->y = saved.y;
-        ((Vec*)(self + 0xc))->z = saved.z;
-        f32 s = lbl_8053D384;
-        mtx[0][0] = s;
-        mtx[0][1] = lbl_8053D378;
-        mtx[0][2] = lbl_8053D378;
-        mtx[1][0] = lbl_8053D378;
-        mtx[1][1] = s;
-        mtx[1][2] = lbl_8053D378;
-        mtx[2][0] = lbl_8053D378;
-        mtx[2][1] = lbl_8053D378;
-        mtx[2][2] = s;
-        rec.w18 = mtx;
-        if (*(s32*)(self + 0x4) < 8) {
-            void* res = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), self + 0xc, res, 0x6f, lbl_8053D37C, lbl_8053D37C, &rec);
+    if (*(u32*)(enemy + 0x90) == 3) {
+        const JGeometry::TVec3f savedPos = *(JGeometry::TVec3f*)(enemy + 0xc);
+        ((Vec*)(enemy + 0xc))->y = ((Vec*)(enemy + 0xc))->y - lbl_8053D380;
+        fn_801F06F0(enemy, lbl_80465E00, *(s32*)(enemy + 0x274) + 0x4f, &draw, -1, 1.0f, 1.0f);
+        ((Vec*)(enemy + 0xc))->x = savedPos.x;
+        ((Vec*)(enemy + 0xc))->y = savedPos.y;
+        ((Vec*)(enemy + 0xc))->z = savedPos.z;
+        f32 scale = lbl_8053D384;
+        transform[0][0] = scale;
+        transform[0][1] = lbl_8053D378;
+        transform[0][2] = lbl_8053D378;
+        transform[1][0] = lbl_8053D378;
+        transform[1][1] = scale;
+        transform[1][2] = lbl_8053D378;
+        transform[2][0] = lbl_8053D378;
+        transform[2][1] = lbl_8053D378;
+        transform[2][2] = scale;
+        draw.w18 = transform;
+        if (*(s32*)(enemy + 0x4) < 8) {
+            void* sprites = (*(ActorResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->vf18('SOB ', lbl_80465E00);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, sprites, 0x6f, lbl_8053D37C, lbl_8053D37C, &draw);
         }
     }
 }
