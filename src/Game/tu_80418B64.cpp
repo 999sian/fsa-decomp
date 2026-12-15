@@ -544,7 +544,7 @@ struct HudFade8041 {
 
 extern "C" f32 fn_8043D57C(u8* obj);
 extern "C" f32 fn_8043D514(u8* obj);
-extern "C" void fn_80402E08(u8* obj, f32 a, f32 b);
+extern "C" void PaneState_MoveFromCenter(u8* obj, f32 a, f32 b);
 extern "C" void fn_8037EB4C(void);
 
 // Sets a pane's alpha to base alpha scaled by a fade factor.
@@ -572,24 +572,24 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
     const u64* one;
     if (idx >= 2) {
         u8* q = self + idx * 4;
-        fn_80402E08(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
     } else {
         u8* q = self + idx * 4;
-        fn_80402E08(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        fn_80402E08(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
     }
     fn_8037EB4C();
     u8 mask = (u8)(1 << idx);
@@ -781,31 +781,31 @@ extern "C" void fn_8041A868(u8* self, s32 arg) {
         y = y + fn_8043D57C(lbl_8053AED0);
     }
     const u8* d98 = base + 0xd98 + off;
-    fn_80402E08(*(u8**)(self + 0x54),
+    PaneState_MoveFromCenter(*(u8**)(self + 0x54),
                 (f32)(x + (*(const s16*)(d98 + *(s16*)(self + 0x222) * 2) + *(s16*)(lbl_8050DB0C + 0x2d2) +
                            *(const s16*)(base + 0xde8 + (off + *(s16*)(self + 0x222) * 2)))),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2d4) +
                     ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
     const u8* e10 = base + 0xe10 + off;
-    fn_80402E08(*(u8**)(self + 0x58),
+    PaneState_MoveFromCenter(*(u8**)(self + 0x58),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2d6) +
                     ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
                     (f32)*(const s16*)(e10 + *(s16*)(self + 0x222) * 2),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2d8) +
                     ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    fn_80402E08(*(u8**)(self + 0x5c),
+    PaneState_MoveFromCenter(*(u8**)(self + 0x5c),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2d6) +
                     ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
                     (f32)*(const s16*)(e10 + *(s16*)(self + 0x222) * 2),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2d8) +
                     ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    fn_80402E08(*(u8**)(self + 0x6c),
+    PaneState_MoveFromCenter(*(u8**)(self + 0x6c),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2da) +
                     ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
                     (f32)*(const s16*)(base + 0xdfc + (off + *(s16*)(self + 0x222) * 2)),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2dc) +
                     ((f32)y + (*(f32*)(self + 0x108) + (f32)*(const s16*)(dac + *(s16*)(self + 0x222) * 2))));
-    fn_80402E08(*(u8**)(self + 0x70),
+    PaneState_MoveFromCenter(*(u8**)(self + 0x70),
                 (f32)*(s16*)(lbl_8050DB0C + 0x2de) +
                     ((f32)x + (*(f32*)(self + 0xf8) + (f32)*(const s16*)(d98 + *(s16*)(self + 0x222) * 2))) +
                     (f32)*(const s16*)(base + 0xe24 + (off + *(s16*)(self + 0x222) * 2)),

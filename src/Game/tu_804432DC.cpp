@@ -60,7 +60,7 @@ extern void* lbl_804B1AE8[];
 extern s32 lbl_8053AEF0;
 extern u8 lbl_8048FB88[];
 extern "C" const f32 lbl_80543D64;
-extern "C" void fn_80402E08(void* this_, f32 a, f32 b);
+extern "C" void PaneState_MoveFromCenter(void* this_, f32 a, f32 b);
 extern "C" void fn_80402CE0(void* this_, f32 a, f32 b);
 extern "C" void* lbl_8053AB10;
 extern "C" const f32 lbl_80543D60;
@@ -84,7 +84,7 @@ extern "C" s32 fn_804432DC(void* this_, u8 cmd, s16 a, s16 b) {
             *(s16*)((char*)p->pane + 0x20) = 0;
             *(s16*)((char*)p->pane + 0x22) = 0;
             *(s16*)((char*)p->pane + 0x24) = 0;
-            fn_80402E08(p->pane, 0.0f, 0.0f);
+            PaneState_MoveFromCenter(p->pane, 0.0f, 0.0f);
             fn_80402CE0(p->pane, 1.0f, 1.0f);
             *(u8*)(*(char**)((char*)p->pane + 0x4) + 0xb0) = 1;
             *(u8*)(*(char**)((char*)p->other + 0x4) + 0xb0) = 0;
@@ -97,7 +97,7 @@ extern "C" s32 fn_804432DC(void* this_, u8 cmd, s16 a, s16 b) {
             *(s16*)((char*)p->pane + 0x20) = 0;
             *(s16*)((char*)p->pane + 0x22) = 0;
             *(s16*)((char*)p->pane + 0x24) = 0;
-            fn_80402E08(p->pane, sX[p->index], sY[p->index]);
+            PaneState_MoveFromCenter(p->pane, sX[p->index], sY[p->index]);
             f32 height = p->pane[6];
             f32 scale = sScale[p->index];
             fn_80402CE0(p->pane, scale / height, scale / height);

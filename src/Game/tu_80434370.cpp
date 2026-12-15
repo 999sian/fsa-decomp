@@ -7,7 +7,7 @@ extern "C" const f32 lbl_80543BEC;
 extern "C" const f32 lbl_80543BDC;
 extern "C" const f32 lbl_80543BE0;
 extern "C" void rotate__7J2DPaneFff13J2DRotateAxisf(void*,f32,f32,u32,f32);
-extern "C" void fn_80402E08(void*,f32,f32);
+extern "C" void PaneState_MoveFromCenter(void*,f32,f32);
 extern "C" char lbl_80529DEC[];
 
 struct DtorSlot2 {
@@ -219,8 +219,8 @@ extern "C" void fn_80434724(char* this_) {
         }
         break;
     }
-    fn_80402E08(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
-    fn_80402E08(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+    PaneState_MoveFromCenter(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+    PaneState_MoveFromCenter(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
     *(s16*)(this_ + 0x60) = 0;
 }
 
@@ -281,8 +281,8 @@ extern "C" void fn_80435E20(char* this_) {
                     *(s16*)(this_ + 0x60) = 0;
                 }
             }
-            fn_80402E08(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40) + lbl_80543BE4 * (f32)(n * n) / lbl_80543BE8, *(f32*)(this_ + 0x44));
-            fn_80402E08(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40) + lbl_80543BE4 * (f32)(n * n) / lbl_80543BE8, *(f32*)(this_ + 0x44));
+            PaneState_MoveFromCenter(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
             if (*(s16*)(this_ + 0x60) != 0) {
                 --*(s16*)(this_ + 0x60);
             }
@@ -295,8 +295,8 @@ extern "C" void fn_80435E20(char* this_) {
                     *(s16*)(this_ + 0x60) = 0;
                 }
             }
-            fn_80402E08(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
-            fn_80402E08(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40) + lbl_80543BEC * (f32)(n * n) / lbl_80543BE8, *(f32*)(this_ + 0x44));
+            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44));
+            PaneState_MoveFromCenter(*(void**)(this_ + 0x10), -*(f32*)(this_ + 0x40) + lbl_80543BEC * (f32)(n * n) / lbl_80543BE8, *(f32*)(this_ + 0x44));
             if (*(s16*)(this_ + 0x60) != 0) {
                 ++*(s16*)(this_ + 0x60);
             }
@@ -416,7 +416,7 @@ extern "C" const float lbl_80543BDC;
 extern "C" const float lbl_80543BE0;
 extern "C" const float lbl_80543BF8;
 extern "C" void rotate__7J2DPaneFff13J2DRotateAxisf(void*,f32,f32,u32,f32);
-extern "C" void fn_80402E08(void*,f32,f32);
+extern "C" void PaneState_MoveFromCenter(void*,f32,f32);
 extern "C" const f32 lbl_80543BF0;
 extern "C" const f32 lbl_80543BF4;
 extern "C" void fn_8043670C(char* this_, s32 flag) {
@@ -555,19 +555,19 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         else *(f32*)(this_+0x50)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfd,0,0,0);
     }
     fn_80434724(this_);
-    fn_80402E08(*(void**)(this_+8),lbl_80543BD8,lbl_80543BF0);
+    PaneState_MoveFromCenter(*(void**)(this_+8),lbl_80543BD8,lbl_80543BF0);
     *(s16*)(*(char**)(this_+8)+0x22)=0;
-    fn_80402E08(*(void**)(this_+0xc),*(f32*)(this_+0x40),lbl_80543BF0+*(f32*)(this_+0x44));
-    fn_80402E08(*(void**)(this_+0x10),-*(f32*)(this_+0x40),lbl_80543BF0+*(f32*)(this_+0x44));
+    PaneState_MoveFromCenter(*(void**)(this_+0xc),*(f32*)(this_+0x40),lbl_80543BF0+*(f32*)(this_+0x44));
+    PaneState_MoveFromCenter(*(void**)(this_+0x10),-*(f32*)(this_+0x40),lbl_80543BF0+*(f32*)(this_+0x44));
     *(s16*)(*(char**)(this_+0xc)+0x22)=0;
     *(s16*)(*(char**)(this_+0x10)+0x22)=0;
-    fn_80402E08(*(void**)(this_+0x14),lbl_80543BD8,lbl_80543BF0);
+    PaneState_MoveFromCenter(*(void**)(this_+0x14),lbl_80543BD8,lbl_80543BF0);
     *(s16*)(*(char**)(this_+0x14)+0x22)=0;
-    fn_80402E08(*(void**)(this_+0x18),lbl_80543BD8,lbl_80543BF0);
+    PaneState_MoveFromCenter(*(void**)(this_+0x18),lbl_80543BD8,lbl_80543BF0);
     *(s16*)(*(char**)(this_+0x18)+0x22)=0;
-    fn_80402E08(*(void**)(this_+0x34),lbl_80543BD8,lbl_80543BF4);
+    PaneState_MoveFromCenter(*(void**)(this_+0x34),lbl_80543BD8,lbl_80543BF4);
     *(s16*)(*(char**)(this_+0x34)+0x22)=0;
-    fn_80402E08(*(void**)(this_+0x38),lbl_80543BD8,lbl_80543BF4);
+    PaneState_MoveFromCenter(*(void**)(this_+0x38),lbl_80543BD8,lbl_80543BF4);
     *(s16*)(*(char**)(this_+0x38)+0x22)=0;
     if(*((u8*)lbl_8053AAF8+0x7f)) *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[0x23c]+1;
     else *(s32*)(this_+0x54)=((u8*)lbl_80529DEC)[0x23d]+2;

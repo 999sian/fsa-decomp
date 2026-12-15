@@ -200,7 +200,7 @@ static inline void SetTime(u8* self, void** tbl, int idx, int a, int b) {
 }
 
 extern "C" f32 fn_8043D514(void*);
-extern "C" void fn_80402E08(void*, f32, f32);
+extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern void* lbl_8053AED0;
 #pragma opt_propagation off
 extern "C" void fn_8044998C(void* self_) {
@@ -216,7 +216,7 @@ extern "C" void fn_8044998C(void* self_) {
     p = (void**)self;
 
     for (i = 0; i < 2; i++) {
-        fn_80402E08(p[2], lbl_80543DB0, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(p[2], lbl_80543DB0, fn_8043D514(lbl_8053AED0));
         p++;
     }
     if (self[0x13] & 1) {

@@ -185,7 +185,7 @@ extern "C" void fn_80402CE0(PaneState* state, f32 sx, f32 sy) {
     state->pane->move(lbl_80543868 * width + x - lbl_80543868 * newWidth, lbl_80543868 * height + y - lbl_80543868 * newHeight);
 }
 
-extern "C" void fn_80402E08(PaneState* state, f32 x, f32 y) {
+extern "C" void PaneState_MoveFromCenter(PaneState* state, f32 x, f32 y) {
     J2DPane* pane = state->pane;
     pane->move((state->centerX + x) - lbl_80543868 * (pane->mBounds.f.x - pane->mBounds.i.x),
                (state->centerY + y) - lbl_80543868 * (pane->mBounds.f.y - pane->mBounds.i.y));

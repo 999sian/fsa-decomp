@@ -232,7 +232,7 @@ extern "C" void fn_804023D0(void* a, void* b, u8 c);
 extern "C" void fn_803B9D54(void* a, void* b, u32 c, void* d, u32 e, s32 f);
 extern "C" s32 CARDGetSerialNo(s32 chan, u64* serial);
 extern "C" void fn_803CE4CC(char* p);
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" f32 lbl_80543494;
 extern "C" void fn_803832BC(char* a, s32 b, int c, int d, int e);
@@ -356,7 +356,7 @@ static inline s32 getFileIcon(u32 slot, const u8* base = lbl_804765D0) {
 
 static inline void startObj(char* this_, s32 off) {
     f32 d = *(f32*)(*(char**)(this_ + 0x3c) + 0xc) - *(f32*)(*(char**)(this_ + 0x38) + 0xc);
-    fn_80402E08(*(void**)(this_ + off), lbl_80543458, d);
+    PaneState_MoveFromCenter(*(void**)(this_ + off), lbl_80543458, d);
     setFade(*(void**)(this_ + off), *(s16*)(lbl_8050DB0C + 0x1ba), 0, lbl_80543458, lbl_80543498);
     fn_80402628(*(void**)(this_ + off), *(s16*)(lbl_8050DB0C + 0x1ba), *(u8*)(*(char**)(this_ + off) + 0x28), 0);
 }
@@ -597,11 +597,11 @@ static inline void tu803C_max(s32* m, s32 v) {
 }
 
 static inline void initPane(void* obj) {
-    fn_80402E08(obj, lbl_80543458, lbl_80543458);
+    PaneState_MoveFromCenter(obj, lbl_80543458, lbl_80543458);
     *(s16*)((u8*)obj + 0x22) = 0;
     stopPane(*(void**)((u8*)obj + 4));
 }
-extern "C" void fn_80402E08(void* state, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
 
 static inline void setCopDelColors(u8* p) {
     ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x50636f70623031ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
@@ -880,7 +880,7 @@ extern "C" void fn_803BF004(char* pc) {
         f32 first = *(f32*)(*(u8**)(p + 0x38) + 0xc);
         f32 second = *(f32*)(menuSlot((char*)p, idx) + 0xc);
         d = first - second;
-        fn_80402E08((void*)menuSlot((char*)p, idx), zero, d);
+        PaneState_MoveFromCenter((void*)menuSlot((char*)p, idx), zero, d);
     }
     {
         u8* q = p;
@@ -961,7 +961,7 @@ extern "C" void fn_803BF004(char* pc) {
 #pragma opt_propagation reset
 extern "C" void fn_803BF3BC(u8* this_) {
     *(u8*)(*(u8**)(*(u8**)(this_ + 0x20) + 4) + 0xb0) = 1;
-    fn_80402E08(*(void**)(this_ + 0x50), -300.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(this_ + 0x50), -300.0f, 0.0f);
     *(s16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
     fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
@@ -979,7 +979,7 @@ extern "C" void fn_803BF3BC(u8* this_) {
         *(s16*)(*(u8**)(this_ + 0x18) + 0x26) = 0;
         *(s16*)(*(u8**)(this_ + 0x1c) + 0x20) = 0;
         *(s16*)(*(u8**)(this_ + 0x1c) + 0x26) = 0;
-        fn_80402E08(*(void**)(this_ + 0x20), 600.0f, 0.0f);
+        PaneState_MoveFromCenter(*(void**)(this_ + 0x20), 600.0f, 0.0f);
         *(s16*)(*(u8**)(this_ + 0x20) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(this_ + 0x20) + 4))->setAlpha(0);
         setKeyedAt(this_, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
@@ -1011,7 +1011,7 @@ extern "C" void fn_803BF698(u8* this_) {
     if (*(u32*)(this_ + 0x84) == 0x60 || *(u32*)(this_ + 0x84) == 0x64) {
         *(s32*)(this_ + 0xb0) = 0x5a;
     }
-    fn_80402E08(*(void**)(this_ + 0x50), lbl_80543494, lbl_80543458);
+    PaneState_MoveFromCenter(*(void**)(this_ + 0x50), lbl_80543494, lbl_80543458);
     *(u16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
     fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
@@ -1138,7 +1138,7 @@ extern "C" void fn_803BF9C4(u8* p) {
     *(s16*)(*(u8**)(p + 0x4c) + 0x22) = 0;
     *(s16*)(*(u8**)(p + 0x4c) + 0x26) = 0;
 
-    fn_80402E08(*(void**)(p + 0x20), 1.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x20), 1.0f, 0.0f);
     *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
     obj = *(void**)(*(u8**)(p + 0x20) + 4);
     ((Obj9*)obj)->v9(*(u8*)(*(u8**)(p + 0x20) + 0x28));
@@ -1153,7 +1153,7 @@ extern "C" void fn_803BF9C4(u8* p) {
     q = p;
     for (i = 0; i < 4; i++) {
         *(u8*)(*(u8**)(*(u8**)(q + 0x24) + 4) + 0xb0) = 1;
-        fn_80402E08(*(void**)(q + 0x24), 0.0f, 100.0f);
+        PaneState_MoveFromCenter(*(void**)(q + 0x24), 0.0f, 100.0f);
         *(s16*)(*(u8**)(q + 0x24) + 0x22) = 0;
         obj = *(void**)(*(u8**)(q + 0x24) + 4);
         ((Obj9*)obj)->v9(0);
@@ -1362,7 +1362,7 @@ extern "C" void fn_803C05D8(u8* p) {
     *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0;
     if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
         ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->show();
-        fn_80402E08(*(void**)(p + 0x20), 600.0f, 0.0f);
+        PaneState_MoveFromCenter(*(void**)(p + 0x20), 600.0f, 0.0f);
         *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->setAlpha(0);
         q = (u32*)lbl_80476938;
@@ -1434,14 +1434,14 @@ extern "C" void fn_803C0A34(char* pc) {
     {
         f32 zero = lbl_80543458;
         *(s32*)(p + 0x80) = 0;
-        fn_80402E08(*(void**)(p + 0x14), zero, zero);
+        PaneState_MoveFromCenter(*(void**)(p + 0x14), zero, zero);
     }
     *(s16*)(*(u8**)(p + 0x14) + 0x22) = 0;
     stopPane(*(void**)(*(u8**)(p + 0x14) + 4));
-    fn_80402E08(*(void**)(p + 0x18), lbl_80543458, lbl_80543458);
+    PaneState_MoveFromCenter(*(void**)(p + 0x18), lbl_80543458, lbl_80543458);
     *(s16*)(*(u8**)(p + 0x18) + 0x22) = 0;
     stopPane(*(void**)(*(u8**)(p + 0x18) + 4));
-    fn_80402E08(*(void**)(p + 0x1c), lbl_80543458, lbl_80543458);
+    PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, lbl_80543458);
     *(s16*)(*(u8**)(p + 0x1c) + 0x22) = 0;
     stopPane(*(void**)(*(u8**)(p + 0x1c) + 4));
 
@@ -1468,7 +1468,7 @@ extern "C" void fn_803C0A34(char* pc) {
         f32 first = *(f32*)(*(u8**)(p + 0x38) + 0xc);
         f32 second = *(f32*)(menuSlot((char*)p, idx) + 0xc);
         d = first - second;
-        fn_80402E08((void*)menuSlot((char*)p, idx), one, d);
+        PaneState_MoveFromCenter((void*)menuSlot((char*)p, idx), one, d);
     }
     {
         u8* q = p;
@@ -1535,7 +1535,7 @@ extern "C" void fn_803C0A34(char* pc) {
 #pragma opt_propagation reset
 extern "C" void fn_803C1054(u8* p) {
     *(u8*)(*(u8**)(*(u8**)(p + 0x20) + 4) + 0xb0) = 1;
-    fn_80402E08(*(void**)(p + 0x50), -300.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
     *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
     fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -1553,7 +1553,7 @@ extern "C" void fn_803C1054(u8* p) {
         *(s16*)(*(u8**)(p + 0x18) + 0x26) = 0;
         *(s16*)(*(u8**)(p + 0x1c) + 0x20) = 0;
         *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
-        fn_80402E08(*(void**)(p + 0x20), 600.0f, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x20), 600.0f, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(p + 0x20) + 4))->setAlpha(0);
         setKeyedAt(p, 4, 0x20, (u8*)lbl_80476938, 9, 0x196);
@@ -1575,7 +1575,7 @@ extern "C" void fn_803C1054(u8* p) {
 extern "C" void fn_803C1340(u8* p) {
     void* o;
 
-    fn_80402E08(*(void**)(p + 0x50), -300.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
     *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(p+0x50)+4))->setAlpha(0);
     fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p+8))->search(0x0050666375723031ULL), (*(u8**)(p + 0x50))[0x28]);
@@ -1696,13 +1696,13 @@ fn_804023D0(*(void**)(p+0x50),((J2DPane*)*(void**)(p+8))->search(0x5066637572303
 *(s16*)(*(u8**)(p+0x4c)+0x20)=0;
 *(s16*)(*(u8**)(p+0x4c)+0x22)=0;
 *(s16*)(*(u8**)(p+0x4c)+0x26)=0;
-fn_80402E08(*(void**)(p+0x14),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x14),0.0f,1.0f);
 *(s16*)(*(u8**)(p+0x14)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x14)+4));
-fn_80402E08(*(void**)(p+0x18),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x18),0.0f,1.0f);
 *(s16*)(*(u8**)(p+0x18)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x18)+4));
-fn_80402E08(*(void**)(p+0x1c),0.0f,1.0f);
+PaneState_MoveFromCenter(*(void**)(p+0x1c),0.0f,1.0f);
 *(s16*)(*(u8**)(p+0x1c)+0x20)=0;
 stopPane(*(void**)(*(u8**)(p+0x1c)+4));
 {textIndex=0;kp=base+0x48;for(;textIndex<81;textIndex++,kp+=8){fn_804023D0(*(void**)(p+0x14),((J2DPane*)*(void**)(p+4))->search(*(u64*)kp),p[textIndex+0x132]);}}
@@ -1714,7 +1714,7 @@ stopPane(*(void**)(*(u8**)(p+0x34)+4));
 fn_804023D0(*(void**)(p+0x34),((J2DPane*)*(void**)(p+8))->search(0x5061636375723031ULL),(*(u8**)(p+0x34))[0x28]);
 *(s16*)(*(u8**)(p+0x34)+0x26)=0;
 {u8* q;s32 i;q=p;for(i=0;i<4;i++,q+=4){
-fn_80402E08(*(void**)(q+0x24),1.0f,lbl_8054349C);
+PaneState_MoveFromCenter(*(void**)(q+0x24),1.0f,lbl_8054349C);
 *(s16*)(*(u8**)(q+0x24)+0x22)=0;
 stopPane(*(void**)(*(u8**)(q+0x24)+4));
 switch(i){
@@ -1743,7 +1743,7 @@ extern "C" void fn_803C21A8(u8* this_) {
     if (*(u32*)(this_ + 0x84) == 0x60 || *(u32*)(this_ + 0x84) == 0x64) {
         *(s32*)(this_ + 0xb0) = 0x5a;
     }
-    fn_80402E08(*(void**)(this_ + 0x50), lbl_80543494, lbl_80543458);
+    PaneState_MoveFromCenter(*(void**)(this_ + 0x50), lbl_80543494, lbl_80543458);
     *(u16*)(*(u8**)(this_ + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(this_ + 0x50) + 4))->setAlpha(0);
     fn_804023D0(*(void**)(this_ + 0x50), ((J2DPane*)*(void**)(this_ + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(this_ + 0x50) + 0x28));
@@ -1877,7 +1877,7 @@ void fn_803C24BC(char* this_) {
     o = *(u8**)(p + 0x4c);
     *(u8*)(*(u8**)(o + 4) + 0xb0) = 1;
 
-    fn_80402E08(*(void**)(p + 0x50), fa, fb);
+    PaneState_MoveFromCenter(*(void**)(p + 0x50), fa, fb);
     *(u16*)(*(u8**)(p + 0x50) + 0x20) = 0;
     sub = *(u8**)(*(u8**)(p + 0x50) + 4);
     ((J2DPane*)sub)->setAlpha(0);
@@ -1918,7 +1918,7 @@ void fn_803C24BC(char* this_) {
     for (n = 0; n < 3; n++) {
         ob = p + n * 4;
 
-        fn_80402E08(*(void**)(ob + 0x38), lbl_80543458, lbl_805434A0);
+        PaneState_MoveFromCenter(*(void**)(ob + 0x38), lbl_80543458, lbl_805434A0);
         *(u16*)(*(u8**)(ob + 0x38) + 0x22) = 0;
         sub = *(u8**)(*(u8**)(ob + 0x38) + 4);
         ((J2DPane*)sub)->setAlpha(0);
@@ -1964,7 +1964,7 @@ void fn_803C24BC(char* this_) {
         fn_804023D0(*(void**)(ob + 0x38), r, p[0x131]);
         *(u16*)(*(u8**)(ob + 0x38) + 0x26) = 0;
 
-        fn_80402E08(*(void**)(ob + 0x44), lbl_80543494, lbl_80543458);
+        PaneState_MoveFromCenter(*(void**)(ob + 0x44), lbl_80543494, lbl_80543458);
         *(u16*)(*(u8**)(ob + 0x44) + 0x20) = 0;
         sub = *(u8**)(*(u8**)(ob + 0x44) + 4);
         ((J2DPane*)sub)->setAlpha(0);
@@ -2016,7 +2016,7 @@ void fn_803C24BC(char* this_) {
         j7 += 2; j8 += 2; j9 += 2; j10 += 2; j11 += 2; j12 += 2;
     }
 
-    fn_80402E08(*(void**)(p + 0x54), lbl_80543494, lbl_80543458);
+    PaneState_MoveFromCenter(*(void**)(p + 0x54), lbl_80543494, lbl_80543458);
     *(u16*)(*(u8**)(p + 0x54) + 0x22) = 0;
     sub = *(u8**)(*(u8**)(p + 0x54) + 4);
     ((J2DPane*)sub)->setAlpha(0);
@@ -2409,7 +2409,7 @@ extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
 extern "C" void fn_803BF3BC(u8* p);
 extern "C" void fn_803BF698(u8* p);
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f64 lbl_80543468;
 static inline f32 cursorPulse(u8* p) {
@@ -2479,12 +2479,12 @@ extern "C" void fn_803C4054(u8* p) {
         zero = lbl_80543458;
         for (i = 0; i < 2; i++) {
             if (zero != v && i == p[0x114]) {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), zero, v);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
             }
         }
-        fn_80402E08(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[p[0x114]] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
+        PaneState_MoveFromCenter(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[p[0x114]] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
         fn_8040245C(*(void**)(p + 0x34), 0x3c, 0, (*(u8**)(p + 0x34))[0x28], 1);
         fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
     }
@@ -2507,7 +2507,7 @@ extern "C" void fn_803C4330(char* p) {
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
-        fn_80402E08(*(void**)(p + 0x50), lbl_80543494, lbl_80543458);
+        PaneState_MoveFromCenter(*(void**)(p + 0x50), lbl_80543494, lbl_80543458);
         *(s16*)(*(char**)(p + 0x50) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(char**)(p + 0x50) + 0x28));
@@ -2577,7 +2577,7 @@ extern "C" void fn_803C4628(u8* this_) {
 {u64* keys=(u64*)(tbl+0x608); pane=((J2DPane*)*(void**)(this_+8))->search(keys[cur]); fn_804023D0(*(void**)(selected+0x38),pane,this_[0x130]);}
 {u64* keys=(u64*)(tbl+0x5f0); pane=((J2DPane*)*(void**)(this_+8))->search(keys[cur]); fn_804023D0(*(void**)(selected+0x38),pane,this_[0x131]);}}
         if(*(s16*)(this_+0xd8)==end) {
-            fn_80402E08(menuSlot((char*)this_,*(s32*)(this_+0xa4)),lbl_80543498,*(f32*)(*(u8**)(this_+0x38)+0xc)-*(f32*)(menuSlot((char*)this_,*(s32*)(this_+0xa4))+0xc));
+            PaneState_MoveFromCenter(menuSlot((char*)this_,*(s32*)(this_+0xa4)),lbl_80543498,*(f32*)(*(u8**)(this_+0x38)+0xc)-*(f32*)(menuSlot((char*)this_,*(s32*)(this_+0xa4))+0xc));
             *(s16*)(menuSlot((char*)this_,*(s32*)(this_+0xa4))+0x20)=0;
             ((J2DPane*)*(void**)(menuSlot((char*)this_,*(s32*)(this_+0xa4))+4))->setAlpha(0);
             {s32 cur=*(s32*)(this_+0xa4); u8* selected; {u64* keys=(u64*)(tbl+0x780); pane=((J2DPane*)*(void**)(this_+8))->search(keys[cur]); selected=this_+cur*4; fn_804023D0(*(void**)(selected+0x38),pane,this_[0x125]);}
@@ -2674,7 +2674,7 @@ extern "C" void fn_803C5190(u8* p) {
                 fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*name), p[0x196 + i]);
             }
             if (*(s16*)(p + 0xd8) == sum) {
-                fn_80402E08(*(void**)(p + 0x20), lbl_80543498, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + 0x20), lbl_80543498, lbl_80543458);
                 *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
                 ((PaneObjVt*)*(void**)(*(u8**)(p + 0x20) + 4))->v9(0);
                 for (i = 0; i < 9; i++, names++) {
@@ -3088,13 +3088,13 @@ extern "C" void fn_803C6798(u8* p) {
     if (*(s16*)(p + 0xd8) > t1b8) {
         s32 j;
         u8* kq;
-        fn_80402E08(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x14), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x14), t1ba, (*(u8**)(p + 0x14))[0x28], 0);
-        fn_80402E08(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x18), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x18), t1ba, (*(u8**)(p + 0x18))[0x28], 0);
-        fn_80402E08(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x1c), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x1c), t1ba, (*(u8**)(p + 0x1c))[0x28], 0);
         for (j = 0, kq = base + 0x48; j < 0x51; j++, kq += 8) {
@@ -3108,8 +3108,8 @@ extern "C" void fn_803C6798(u8* p) {
         s32 i;
         for (i = 0; i < 3; i++) {
             if (i != *(s32*)(p + 0xa4) && i != *(s32*)(p + 0xa0)) {
-                fn_80402E08(*(void**)(p + i * 4 + 0x38), lbl_80543458, lbl_80543458);
-                fn_80402E08(*(void**)(p + i * 4 + 0x44), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x38), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x44), lbl_80543458, lbl_80543458);
                 setFade(*(void**)(p + i * 4 + 0x38), t1c4, 0, lbl_80543498, lbl_80543458);
                 fn_80402628(*(void**)(p + i * 4 + 0x38), t1c4, 0, (*(u8**)(p + i * 4 + 0x38))[0x28]);
                 tu803C_setCell2(p, base, 0x38, i, 0x780, 0x125);
@@ -3172,18 +3172,18 @@ extern "C" void fn_803C70B8(u8* p) {
         s32 j;
         u8* kq;
         if (p[0x115] & (u8)(1 << *(u32*)(p + 0xa0))) {
-            fn_80402E08(*(void**)(p+0x20),lbl_80543458,*(f32*)(*(u8**)(p+0x3c)+0xc)-*(f32*)(*(u8**)(p+0x38)+0xc));
+            PaneState_MoveFromCenter(*(void**)(p+0x20),lbl_80543458,*(f32*)(*(u8**)(p+0x3c)+0xc)-*(f32*)(*(u8**)(p+0x38)+0xc));
             setFade(*(void**)(p+0x20),t1ba,0,lbl_80543458,lbl_80543498);
             fn_80402628(*(void**)(p+0x20),t1ba,(*(u8**)(p+0x20))[0x28],0);
             for(j=0,kq=base+0x368;j<9;j++,kq+=8) fn_804023D0(*(void**)(p+0x20),keyObj(*(void**)(p+4),*(u64*)kq),p[0x196+j]);
         } else {
-        fn_80402E08(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x14), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x14), t1ba, (*(u8**)(p + 0x14))[0x28], 0);
-        fn_80402E08(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x18), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x18), t1ba, (*(u8**)(p + 0x18))[0x28], 0);
-        fn_80402E08(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
         setFade(*(void**)(p + 0x1c), t1ba, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x1c), t1ba, (*(u8**)(p + 0x1c))[0x28], 0);
         for (j = 0, kq = base + 0x48; j < 0x51; j++, kq += 8) {
@@ -3224,8 +3224,8 @@ extern "C" void fn_803C70B8(u8* p) {
         s32 i;
         for (i = 0; i < 3; i++) {
             if (i != *(s32*)(p + 0xa4) && i != *(s32*)(p + 0xa0)) {
-                fn_80402E08(*(void**)(p + i * 4 + 0x38), lbl_80543458, lbl_80543458);
-                fn_80402E08(*(void**)(p + i * 4 + 0x44), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x38), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x44), lbl_80543458, lbl_80543458);
                 setFade(*(void**)(p + i * 4 + 0x38), t1c4, 0, lbl_80543498, lbl_80543458);
                 fn_80402628(*(void**)(p + i * 4 + 0x38), t1c4, 0, (*(u8**)(p + i * 4 + 0x38))[0x28]);
                 tu803C_setCell2(p, base, 0x38, i, 0x780, 0x125);
@@ -3271,7 +3271,7 @@ extern "C" void fn_803C70B8(u8* p) {
 #pragma optimization_level 4
 extern "C" void fn_803C1054(u8* p);
 extern "C" void fn_803C02CC(u8* p);
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_8040245C(void* a, s32 b, s32 c, u8 d, s32 e);
 extern "C" f32 lbl_805434A4;
 extern "C" f32 lbl_805434A8;
@@ -3325,12 +3325,12 @@ extern "C" void fn_803C7CA0(u8* p) {
         zero = lbl_80543458;
         for (i = 0; i < 2; i++) {
             if (zero != v && i == p[0x114]) {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), zero, v);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), lbl_80543458, lbl_80543458);
             }
         }
-        fn_80402E08(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[p[0x114]] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
+        PaneState_MoveFromCenter(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[p[0x114]] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
         fn_8040245C(*(void**)(p + 0x34), 0x3c, 0, (*(u8**)(p + 0x34))[0x28], 1);
         fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
     }
@@ -3357,20 +3357,20 @@ extern "C" void fn_803C7F7C(u8* p) {
         s32 j;
         u8* kq;
         if ((u8)(1 << *(u32*)(p + 0xa0)) & p[0x115]) {
-            fn_80402E08(*(void**)(p + 0x20), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+            PaneState_MoveFromCenter(*(void**)(p + 0x20), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
             setFade(*(void**)(p + 0x20), t1a6, 0, lbl_80543498, lbl_80543458);
             fn_80402628(*(void**)(p + 0x20), t1a6, 0, (*(u8**)(p + 0x20))[0x28]);
             for (j = 0, kq = base + 0x368; j < 9; j++, kq += 8) {
                 fn_804023D0(*(void**)(p + 0x20), keyObj(*(void**)(p + 4), *(u64*)kq), p[0x196 + j]);
             }
         } else {
-            fn_80402E08(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+            PaneState_MoveFromCenter(*(void**)(p + 0x14), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
             setFade(*(void**)(p + 0x14), t1a6, 0, lbl_80543498, lbl_80543458);
             fn_80402628(*(void**)(p + 0x14), t1a6, 0, (*(u8**)(p + 0x14))[0x28]);
-            fn_80402E08(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+            PaneState_MoveFromCenter(*(void**)(p + 0x18), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
             setFade(*(void**)(p + 0x18), t1a6, 0, lbl_80543498, lbl_80543458);
             fn_80402628(*(void**)(p + 0x18), t1a6, 0, (*(u8**)(p + 0x18))[0x28]);
-            fn_80402E08(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
+            PaneState_MoveFromCenter(*(void**)(p + 0x1c), lbl_80543458, *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
             setFade(*(void**)(p + 0x1c), t1a6, 0, lbl_80543498, lbl_80543458);
             fn_80402628(*(void**)(p + 0x1c), t1a6, 0, (*(u8**)(p + 0x1c))[0x28]);
             for (j = 0, kq = base + 0x48; j < 0x51; j++, kq += 8) {
@@ -3419,8 +3419,8 @@ extern "C" void fn_803C7F7C(u8* p) {
         if (i != *(s32*)(p + 0xa4)) {
             if (i != *(s32*)(p + 0xa0)) {
                 if (*(s16*)(p + 0xd8) > t1ae) {
-                    fn_80402E08(*(void**)(p + i * 4 + 0x38), lbl_80543458, *(f32*)(p + i * 4 + 0x70));
-                    fn_80402E08(*(void**)(p + i * 4 + 0x44), lbl_80543458, *(f32*)(p + i * 4 + 0x64));
+                    PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x38), lbl_80543458, *(f32*)(p + i * 4 + 0x70));
+                    PaneState_MoveFromCenter(*(void**)(p + i * 4 + 0x44), lbl_80543458, *(f32*)(p + i * 4 + 0x64));
                     setFade(*(void**)(p + i * 4 + 0x38), t1b0, 0, lbl_80543458, lbl_80543498);
                     fn_80402628(*(void**)(p + i * 4 + 0x38), t1b0, (*(u8**)(p + i * 4 + 0x38))[0x28], 0);
                     tu803C_setCell2(p, base, 0x38, i, 0x780, 0x125);
@@ -3539,7 +3539,7 @@ extern "C" void fn_803C8B80(u8* p) {
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
-        fn_80402E08(*(void**)(p + 0x50), -300.0f, 0.0f);
+        PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
         *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
         ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -3586,13 +3586,13 @@ extern "C" void fn_803C8B80(u8* p) {
         zero = 0.0f;
         for (i = 0; i < 3; i++) {
             if (zero != v && i == *(s32*)(p + 0xa0)) {
-                fn_80402E08(*(void**)(p + 0x44 + i * 4), zero, *(f32*)(p + 0x64 + i * 4) + v);
+                PaneState_MoveFromCenter(*(void**)(p + 0x44 + i * 4), zero, *(f32*)(p + 0x64 + i * 4) + v);
             } else {
-                fn_80402E08(*(void**)(p + 0x44 + i * 4), 0.0f, *(f32*)(p + 0x64 + i * 4));
+                PaneState_MoveFromCenter(*(void**)(p + 0x44 + i * 4), 0.0f, *(f32*)(p + 0x64 + i * 4));
             }
         }
         f32* bounds = getBounds__7J2DPaneFv(*(void**)(((u8**)(p + 0x44))[*(s32*)(p + 0xa0)] + 4));
-        fn_80402E08(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
         fn_8040245C(*(void**)(p + 0x50), 0x3c, 0, *(u8*)(*(u8**)(p + 0x50) + 0x28), 1);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -3753,7 +3753,7 @@ extern "C" void fn_803C9898(u8* p) {
             fn_80402628(*(void**)(p + 0x20), b, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
             bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
             if (*(s16*)(p + 0xd8) == sum) {
-                fn_80402E08(*(void**)(p + 0x20), lbl_80543498,
+                PaneState_MoveFromCenter(*(void**)(p + 0x20), lbl_80543498,
                             *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + 0x38) + 0xc));
                 *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
                 ((PaneObjVt*)*(void**)(*(u8**)(p + 0x20) + 0x4))->v9(0);
@@ -3922,18 +3922,18 @@ extern "C" void fn_803C9F80(char* this_) {
             if (*(s32*)ordWalker == 0) {
                 *(f32*)(p+0x70)=top-*(f32*)(*(u8**)(p+0x38)+0xc);
                 *(f32*)(p+0x64)=bottom-*(f32*)(*(u8**)(p+0x44)+0xc);
-                fn_80402E08(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x70));
-                fn_80402E08(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x64));
+                PaneState_MoveFromCenter(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x70));
+                PaneState_MoveFromCenter(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x64));
             } else if (*(s32*)ordWalker == 1) {
                 *(f32*)(p+0x74)=top-*(f32*)(*(u8**)(p+0x3c)+0xc)+(f32)k*(*(f32*)(*(u8**)(p+0x40)+0xc)-*(f32*)(*(u8**)(p+0x3c)+0xc));
                 *(f32*)(p+0x68)=bottom-*(f32*)(*(u8**)(p+0x48)+0xc)+(f32)k*(*(f32*)(*(u8**)(p+0x4c)+0xc)-*(f32*)(*(u8**)(p+0x48)+0xc));
-                fn_80402E08(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x74));
-                fn_80402E08(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x68));
+                PaneState_MoveFromCenter(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x74));
+                PaneState_MoveFromCenter(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x68));
             } else {
                 *(f32*)(p+0x78)=top-*(f32*)(*(u8**)(p+0x3c)+0xc);
                 *(f32*)(p+0x6c)=bottom-*(f32*)(*(u8**)(p+0x48)+0xc);
-                fn_80402E08(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x78));
-                fn_80402E08(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x6c));
+                PaneState_MoveFromCenter(*(void**)(p+0x38+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x78));
+                PaneState_MoveFromCenter(*(void**)(p+0x44+*(s32*)ordWalker*4),0.0f,*(f32*)(p+0x6c));
             }
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x38 + *(s32*)ordWalker * 4), t19c, 0, lbl_80543498, 0.0f);
             fn_80402628(*(void**)(p + 0x38 + *(s32*)ordWalker * 4), t19c, 0, *(u8*)(*(u8**)(p + 0x38 + *(s32*)ordWalker * 4) + 0x28));
@@ -4119,12 +4119,12 @@ extern "C" void fn_803CABAC(u8* p) {
         zero = 0.0f;
         for (i = 0; i < 4; i++) {
             if (zero != v && i == *(s32*)(p + 0xa0)) {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), zero, v);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(p + 0x24 + i * 4), 0.0f, 0.0f);
+                PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), 0.0f, 0.0f);
             }
         }
-        fn_80402E08(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[*(s32*)(p + 0xa0)] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
+        PaneState_MoveFromCenter(*(void**)(p + 0x34), *(f32*)(((u8**)(p + 0x24))[*(s32*)(p + 0xa0)] + 8) - *(f32*)(*(u8**)(p + 0x24) + 8), v);
         fn_8040245C(*(void**)(p + 0x34), 0x3c, 0, (*(u8**)(p + 0x34))[0x28], 1);
         fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
     }
@@ -4672,13 +4672,13 @@ extern "C" void fn_803CD2DC(u8* p) {
         zero = 0.0f;
         for (i = 0; i < 3; i++) {
             if (zero != v && i == *(s32*)(p + 0xa4)) {
-                fn_80402E08(*(void**)(p + 0x44 + i * 4), zero, v);
+                PaneState_MoveFromCenter(*(void**)(p + 0x44 + i * 4), zero, v);
             } else {
-                fn_80402E08(*(void**)(p + 0x44 + i * 4), 0.0f, 0.0f);
+                PaneState_MoveFromCenter(*(void**)(p + 0x44 + i * 4), 0.0f, 0.0f);
             }
         }
         f32* bounds = getBounds__7J2DPaneFv(*(void**)(((u8**)(p + 0x44))[*(s32*)(p + 0xa4)] + 4));
-        fn_80402E08(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
+        PaneState_MoveFromCenter(*(void**)(p + 0x50), 0.0f, bounds[1] - *(f32*)(*(u8**)(p + 0x44) + 0xc));
         fn_8040245C(*(void**)(p + 0x50), 0x3c, 0, *(u8*)(*(u8**)(p + 0x50) + 0x28), 1);
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
         fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723032ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -5080,12 +5080,12 @@ extern "C" void fn_803CE9EC(u8* p) {
             ++*(s16*)(p + 0xde);
             if (*(s16*)(p + 0xde) < lim) {
                 t = (f32)(*(s16*)(p + 0xde) * *(s16*)(p + 0xde)) / (f32)(lim * lim);
-                fn_80402E08(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
+                PaneState_MoveFromCenter(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
                 u8* obj = *(u8**)(p + 0x58);
                 (*(J2DTextBoxVt**)(obj + 4))->v9((s32)(t * (f32)obj[0x28]));
             } else {
                 *(s16*)(p + 0xde) = lim;
-                fn_80402E08(*(void**)(p + 0x58), 0.0f, 0.0f);
+                PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, 0.0f);
                 u8* obj = *(u8**)(p + 0x58);
                 (*(J2DTextBoxVt**)(obj + 4))->v9(obj[0x28]);
                 p[0x1a4] = 0;
@@ -5096,12 +5096,12 @@ extern "C" void fn_803CE9EC(u8* p) {
             --*(s16*)(p + 0xde);
             if ((s16)*(s16*)(p + 0xde) > 0) {
                 t = (f32)(*(s16*)(p + 0xde) * *(s16*)(p + 0xde)) / (f32)(lim * lim);
-                fn_80402E08(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
+                PaneState_MoveFromCenter(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
                 u8* obj = *(u8**)(p + 0x58);
                 (*(J2DTextBoxVt**)(obj + 4))->v9((s32)(t * (f32)obj[0x28]));
             } else {
                 *(s16*)(p + 0xde) = 0;
-                fn_80402E08(*(void**)(p + 0x58), 0.0f, -200.0f);
+                PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, -200.0f);
                 (*(J2DTextBoxVt**)(*(u8**)(p + 0x58) + 4))->v9(0);
                 p[0x1a6] = p[0x1a5];
                 if (p[0x1a5] == 0) fn_80440BF4(lbl_8053AED8, 1);
@@ -5302,7 +5302,7 @@ extern "C" void fn_803CF504(u8* p) {
             k17++;
         }
     }
-    fn_80402E08(*(void**)(p + 0x50), -300.0f, 0.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
     *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
     ((J2DPane*)*(void**)(*(u8**)(p + 0x50) + 4))->setAlpha(0);
     fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p + 8))->search(0x50666375723031ULL), *(u8*)(*(u8**)(p + 0x50) + 0x28));
@@ -5341,7 +5341,7 @@ extern "C" void fn_803CF504(u8* p) {
         *(s16*)(*(u8**)(p + 0x50) + 0x26) = 0;
         q = p;
         for (j = 0; j < 3; j++) {
-            fn_80402E08(*(void**)(q + 0x38), 0.0f, 300.0f);
+            PaneState_MoveFromCenter(*(void**)(q + 0x38), 0.0f, 300.0f);
             *(s16*)(*(u8**)(q + 0x38) + 0x22) = 0;
             ((J2DPane*)*(void**)(*(u8**)(q + 0x38) + 4))->setAlpha(0);
             fn_804023D0(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k780), p[0x125]);
@@ -5358,7 +5358,7 @@ extern "C" void fn_803CF504(u8* p) {
             fn_804023D0(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k608), p[0x130]);
             fn_804023D0(*(void**)(q + 0x38), ((J2DPane*)*(void**)(p + 8))->search(*k5f0), p[0x131]);
             *(s16*)(*(u8**)(q + 0x38) + 0x26) = 0;
-            fn_80402E08(*(void**)(q + 0x44), -300.0f, 0.0f);
+            PaneState_MoveFromCenter(*(void**)(q + 0x44), -300.0f, 0.0f);
             *(s16*)(*(u8**)(q + 0x44) + 0x20) = 0;
             ((J2DPane*)*(void**)(*(u8**)(q + 0x44) + 4))->setAlpha(0);
             fn_804023D0(*(void**)(q + 0x44), ((J2DPane*)*(void**)(p + 8))->search(*k5d8), p[0x118]);
@@ -5381,7 +5381,7 @@ extern "C" void fn_803CF504(u8* p) {
             k530++; k518++; k500++; k4e8++; k4d0++; k4b8++;
         }
     }
-    fn_80402E08(*(void**)(p + 0x54), 0.0f, -200.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x54), 0.0f, -200.0f);
     *(s16*)(*(u8**)(p + 0x54) + 0x22) = 0;
     ((J2DPane*)*(void**)(*(u8**)(p + 0x54) + 4))->setAlpha(0);
     *(s16*)(*(u8**)(p + 0x54) + 0x26) = 0;
@@ -5389,7 +5389,7 @@ extern "C" void fn_803CF504(u8* p) {
     p[0x1a4] = 0;
     p[0x1a5] = 0;
     p[0x1a6] = 0;
-    fn_80402E08(*(void**)(p + 0x58), 0.0f, -200.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, -200.0f);
     ((J2DPane*)*(void**)(*(u8**)(p + 0x58) + 4))->setAlpha(0);
     *(s16*)(p + 0xd8) = 0;
     *(s16*)(p + 0xda) = 0;

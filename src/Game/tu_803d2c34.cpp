@@ -224,7 +224,7 @@ BOOL fn_80431A9C(void*, s32, s32, u8*);
 void fn_80382B48(char* dst, u32 id, s32 a, char* yes, char* no);
 void fn_8037EB0C(f32* a, f32* b, f32* c, f32* d, u8* e);
 void fn_804310CC(void*);
-void fn_80402E08(void* p, f32 x, f32 y);
+void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 void fn_80402CE0(void* p, f32 x, f32 y);
 void fn_80431174(void*, u8);
 BOOL fn_804317AC(void*);
@@ -550,31 +550,31 @@ extern const f32 lbl_805434F4;
 void fn_803D49A4(MemCardMenu* self) {
     f32 w0 = mcW(self->f2c[0]);
     f32 b0 = self->f2c[0]->f18;
-    fn_80402E08(self->f2c[0], -(0.5f * (w0 - b0)), -(0.5f * (mcH(self->f2c[0]) - self->f2c[0]->f1c)));
+    PaneState_MoveFromCenter(self->f2c[0], -(0.5f * (w0 - b0)), -(0.5f * (mcH(self->f2c[0]) - self->f2c[0]->f1c)));
     {
         MCAlpha* a=self->f2c[1];
         f32 bx=a->f18;
         f32 w=mcMutableWidth(a)-bx;
         f32 h=mcH(a)-a->f1c;
         h=lbl_805434F4*h; w=lbl_805434F4*w;
-        fn_80402E08(a,w,-h);
+        PaneState_MoveFromCenter(a,w,-h);
     }
-    fn_80402E08(self->f2c[2], -(lbl_805434F4 * (mcMutableWidth(self->f2c[2]) - self->f2c[2]->f18)), lbl_805434F4 * (mcH(self->f2c[2]) - self->f2c[2]->f1c));
-    fn_80402E08(self->f2c[3], 0.5f * (mcW(self->f2c[3]) - self->f2c[3]->f18), 0.5f * (mcH(self->f2c[3]) - self->f2c[3]->f1c));
+    PaneState_MoveFromCenter(self->f2c[2], -(lbl_805434F4 * (mcMutableWidth(self->f2c[2]) - self->f2c[2]->f18)), lbl_805434F4 * (mcH(self->f2c[2]) - self->f2c[2]->f1c));
+    PaneState_MoveFromCenter(self->f2c[3], 0.5f * (mcW(self->f2c[3]) - self->f2c[3]->f18), 0.5f * (mcH(self->f2c[3]) - self->f2c[3]->f1c));
     if (w0 / b0 < 1.0f) {
         fn_80402CE0(self->f3c[0], (2.0f * (self->f2c[0]->f18 - mcW(self->f2c[0])) + self->f3c[0]->f18) / self->f3c[0]->f18, self->f3c[0]->f1c);
-        fn_80402E08(self->f3c[0], 0.0f, 0.0f);
+        PaneState_MoveFromCenter(self->f3c[0], 0.0f, 0.0f);
         fn_80402CE0(self->f3c[1], (2.0f * (self->f2c[1]->f18 - mcW(self->f2c[1])) + self->f3c[1]->f18) / self->f3c[1]->f18, self->f3c[1]->f1c);
-        fn_80402E08(self->f3c[1], 0.0f, 0.0f);
+        PaneState_MoveFromCenter(self->f3c[1], 0.0f, 0.0f);
         fn_80402CE0(self->f3c[2], (mcW(self->f2c[0]) + mcW(self->f2c[1])) / self->f3c[2]->f18, (2.0f * (self->f2c[2]->f1c - mcH(self->f2c[2])) + self->f3c[2]->f1c) / self->f3c[2]->f1c);
-        fn_80402E08(self->f3c[2], 0.0f, 0.0f);
+        PaneState_MoveFromCenter(self->f3c[2], 0.0f, 0.0f);
         fn_80402CE0(self->f3c[3], (mcW(self->f2c[2]) + mcW(self->f2c[3])) / self->f3c[3]->f18, (2.0f * (self->f2c[3]->f1c - mcH(self->f2c[3])) + self->f3c[3]->f1c) / self->f3c[3]->f1c);
-        fn_80402E08(self->f3c[3], 0.0f, 0.0f);
+        PaneState_MoveFromCenter(self->f3c[3], 0.0f, 0.0f);
     } else {
-        fn_80402E08(self->f3c[0], -(f32)(0.5f * (mcW(self->f3c[0]) - self->f3c[0]->f18) + (mcW(self->f2c[0]) - self->f2c[0]->f18)), 0.0f);
-        fn_80402E08(self->f3c[1], 0.5f * (mcW(self->f3c[1]) - self->f3c[1]->f18) + (mcW(self->f2c[1]) - self->f2c[1]->f18), 0.0f);
-        fn_80402E08(self->f3c[2], 0.0f, -(f32)(0.5f * (mcH(self->f3c[2]) - self->f3c[2]->f1c) + (mcH(self->f2c[2]) - self->f2c[2]->f1c)));
-        fn_80402E08(self->f3c[3], 0.0f, 0.5f * (mcH(self->f3c[3]) - self->f3c[3]->f1c) + (mcH(self->f2c[3]) - self->f2c[3]->f1c));
+        PaneState_MoveFromCenter(self->f3c[0], -(f32)(0.5f * (mcW(self->f3c[0]) - self->f3c[0]->f18) + (mcW(self->f2c[0]) - self->f2c[0]->f18)), 0.0f);
+        PaneState_MoveFromCenter(self->f3c[1], 0.5f * (mcW(self->f3c[1]) - self->f3c[1]->f18) + (mcW(self->f2c[1]) - self->f2c[1]->f18), 0.0f);
+        PaneState_MoveFromCenter(self->f3c[2], 0.0f, -(f32)(0.5f * (mcH(self->f3c[2]) - self->f3c[2]->f1c) + (mcH(self->f2c[2]) - self->f2c[2]->f1c)));
+        PaneState_MoveFromCenter(self->f3c[3], 0.0f, 0.5f * (mcH(self->f3c[3]) - self->f3c[3]->f1c) + (mcH(self->f2c[3]) - self->f2c[3]->f1c));
     }
 }
 
@@ -707,13 +707,13 @@ void fn_803D521C(MemCardMenu* self) {
         ((J2DPane*)self->f28->pane)->setAlpha((u8)alpha);
         self->screen->search('Paccur01')->setAlpha((u8)alpha);
         if (self->f2171 == 0) {
-            fn_80402E08(self->f28, 0.0f, off);
-            fn_80402E08(self->f1c[0], 0.0f, off);
-            fn_80402E08(self->f1c[1], 0.0f, 0.0f);
+            PaneState_MoveFromCenter(self->f28, 0.0f, off);
+            PaneState_MoveFromCenter(self->f1c[0], 0.0f, off);
+            PaneState_MoveFromCenter(self->f1c[1], 0.0f, 0.0f);
         } else {
-            fn_80402E08(self->f28, self->f1c[1]->f8 - self->f1c[0]->f8, off);
-            fn_80402E08(self->f1c[0], 0.0f, 0.0f);
-            fn_80402E08(self->f1c[1], 0.0f, off);
+            PaneState_MoveFromCenter(self->f28, self->f1c[1]->f8 - self->f1c[0]->f8, off);
+            PaneState_MoveFromCenter(self->f1c[0], 0.0f, 0.0f);
+            PaneState_MoveFromCenter(self->f1c[1], 0.0f, off);
         }
         if (0.0f == off && self->f2171 != self->f2170) self->f2171 = self->f2170;
     }
@@ -752,13 +752,13 @@ void fn_803D5554(MemCardMenu* self) {
     self->f216c = 2;
     self->f14->vis->set(0);
     self->f14->f26 = 0;
-    fn_80402E08(self->f18, 0.0f, -480.0f);
+    PaneState_MoveFromCenter(self->f18, 0.0f, -480.0f);
     self->f18->f22 = 0;
     for (s32 i = 0; i < 2; i++) {
-        fn_80402E08(self->f1c[i], 0.0f, 200.0f);
+        PaneState_MoveFromCenter(self->f1c[i], 0.0f, 200.0f);
         self->f1c[i]->f22 = 0;
     }
-    fn_80402E08(self->f24, 0.0f, -250.0f);
+    PaneState_MoveFromCenter(self->f24, 0.0f, -250.0f);
     self->f24->f22 = 0;
     self->f28->pane->visible = 0;
     for (s32 i = 0; i < 8; i++) {
@@ -1314,7 +1314,7 @@ extern "C" void* fn_803D5710(void* this_, s16 how) {
 
 extern "C" void* fn_804030C4(u32 type, const char* name);
 extern "C" void PaneState_Init(void* obj, void* pane);
-extern "C" void fn_80402E08(void* a, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 x, f32 y);
 extern "C" void fn_80440BF4(void* a, s32 b);
 extern "C" void fn_80440C6C(void* a, s32 b);
 extern "C" void fn_803832BC(char* a, s32 b, s32 c, s32 d, s32 e);
@@ -1402,7 +1402,7 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive,
 	if (self->f2176 != 0) {
 		fn_80440C6C(lbl_8053AED8, 0);
 		fn_80440BF4(lbl_8053AED8, 0);
-		fn_80402E08(self->f4c, lbl_805434C0, lbl_805434C8);
+		PaneState_MoveFromCenter(self->f4c, lbl_805434C0, lbl_805434C8);
 		self->f4c->f22 = 0;
 	}
 	self->f80 = 0;

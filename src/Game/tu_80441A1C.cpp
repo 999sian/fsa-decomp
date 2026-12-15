@@ -118,7 +118,7 @@ extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
 extern "C" void PaneState_Init(void* a, void* b);
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 struct J2DScreenVt {
     virtual void m0();
     virtual void m1();
@@ -248,7 +248,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         s32 t = sAnimParams.appearFrames + 2;
         if (frame < t) {
             menu->movePane->alphaFrame++;
-            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(t * t)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 3;
@@ -263,7 +263,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         if (frame < t) {
             menu->movePane->alphaFrame++;
             s32 d = t - menu->movePane->alphaFrame;
-            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.slideFrames * sAnimParams.slideFrames)));
         }
         if (menu->movePane->alphaFrame >= t) {
             menu->state = 4;
@@ -334,11 +334,11 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
         }
         if (menu->movePane->alphaFrame > sAnimParams.fadeFrames) {
             s32 d = sum - menu->movePane->alphaFrame;
-            fn_80402E08(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.leaveFrames * sAnimParams.leaveFrames)));
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, (f32)sAnimParams.slideDistance * ((f32)(d * d) / (f32)(sAnimParams.leaveFrames * sAnimParams.leaveFrames)));
         } else if (menu->movePane->alphaFrame > 0) {
-            fn_80402E08(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(sAnimParams.fadeFrames * sAnimParams.fadeFrames)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, ((f32)(menu->movePane->alphaFrame * menu->movePane->alphaFrame) / (f32)(sAnimParams.fadeFrames * sAnimParams.fadeFrames)) * (480.0f + (f32)sAnimParams.slideDistance) + -480.0f);
         } else {
-            fn_80402E08(menu->movePane, 0.0f, -480.0f);
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, -480.0f);
         }
         if (menu->alphaPane->alphaFrame > 0) {
             break;
@@ -351,7 +351,7 @@ extern "C" s32 fn_80441A1C(Menu80441A1C* menu) {
     case 13: {
         if ((s16)menu->movePane->alphaFrame > 0) {
             menu->movePane->alphaFrame -= 1;
-            fn_80402E08(menu->movePane, 0.0f, 480.0f * ((f32)((10 - (s32)menu->movePane->alphaFrame) * (10 - (int)menu->movePane->alphaFrame)) / 100.0f));
+            PaneState_MoveFromCenter(menu->movePane, 0.0f, 480.0f * ((f32)((10 - (s32)menu->movePane->alphaFrame) * (10 - (int)menu->movePane->alphaFrame)) / 100.0f));
         }
         if (menu->movePane->alphaFrame > 0) {
             break;
@@ -371,7 +371,7 @@ extern "C" void fn_80442200(void* this_) {
     }
 }
 
-extern "C" void fn_80402E08(void*, f32, f32);
+extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" void fn_803832BC(const char*, u32, u32, u32, u32);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
@@ -381,7 +381,7 @@ extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
     f32 a = lbl_80543D40;
     *p = 0;
     f32 b = lbl_80543D44;
-    fn_80402E08(*(void**)(this_ + 0xc), a, b);
+    PaneState_MoveFromCenter(*(void**)(this_ + 0xc), a, b);
     s32 n = param_3 - 1;
     s32 z = 0;
     *(u16*)(*(char**)(this_ + 0xc) + 0x22) = z;
@@ -459,7 +459,7 @@ extern "C" void* fn_8044243C(void* this_) {
 
     ((Unk80442254Vt*)*(void**)(*(char**)(self + 8) + 4))->m7(0);
     *(u16*)(*(char**)(self + 8) + 0x26) = 0;
-    fn_80402E08(*(void**)(self + 12), 0.0f, -480.0f);
+    PaneState_MoveFromCenter(*(void**)(self + 12), 0.0f, -480.0f);
     *(u16*)(*(char**)(self + 12) + 0x22) = 0;
     *(s32*)(self + 0x10) = 0x16;
     *(s32*)(self + 0x14) = 0;

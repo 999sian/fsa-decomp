@@ -40,7 +40,7 @@ static inline f32 Tu80443B0C_randf() {
 extern void* lbl_8053AD78;
 extern char lbl_8048FBD0[];
 extern "C" s8* getStringPtr__10J2DTextBoxCFv(void* self);
-extern "C" void fn_80402E08(void* state, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* state, f32 x, f32 y);
 extern "C" u32 fn_80309C4C(void* pad, s32 mask, s32 a);
 extern "C" void fn_80458880(void* mgr, u32 p, s32 v);
 extern void* lbl_8053AF80;
@@ -116,10 +116,10 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
             for (i = 0; i < 6; i++) {
-                fn_80402E08(*(void**)(this_ + 0x10 + i * 4), 0.0f, 0.0f);
+                PaneState_MoveFromCenter(*(void**)(this_ + 0x10 + i * 4), 0.0f, 0.0f);
             }
             for (i = 0; i < 2; i++) {
-                fn_80402E08(*(void**)(this_ + 0x28 + i * 4), 0.0f, 0.0f);
+                PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), 0.0f, 0.0f);
             }
             fn_80458880(lbl_8053AF80, 0, -1);
         }
@@ -129,10 +129,10 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
             ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
             for (i = 0; i < 6; i++) {
-                fn_80402E08(*(void**)(this_ + 0x10 + i * 4), 0.0f, *(f32*)(this_ + 0x40));
+                PaneState_MoveFromCenter(*(void**)(this_ + 0x10 + i * 4), 0.0f, *(f32*)(this_ + 0x40));
             }
             for (i = 0; i < 2; i++) {
-                fn_80402E08(*(void**)(this_ + 0x28 + i * 4), 0.0f, *(f32*)(this_ + 0x40));
+                PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), 0.0f, *(f32*)(this_ + 0x40));
             }
             fn_80458880(lbl_8053AF80, 0, -1);
         }
@@ -149,10 +149,10 @@ extern "C" void fn_80443DAC__9T804446A4Fv(u8* this_) {
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
         ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035ULL))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
         for (i = 0; i < 6; i++) {
-            fn_80402E08(*(void**)(this_ + 0x10 + i * 4), 0.0f, 0.0f);
+            PaneState_MoveFromCenter(*(void**)(this_ + 0x10 + i * 4), 0.0f, 0.0f);
         }
         for (i = 0; i < 2; i++) {
-            fn_80402E08(*(void**)(this_ + 0x28 + i * 4), 0.0f, 0.0f);
+            PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), 0.0f, 0.0f);
         }
         *(u16*)(*(u8**)(this_ + 0x8) + 0x22) = 0;
         this_[0x4d] = 3;
@@ -251,7 +251,7 @@ extern "C" void fn_804446F0(u8* this_, s32 num)
     fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->getStringPtr(), 0x243, num);
     fn_80443B0C(this_, (s8*)((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3036))->getStringPtr(), 0x243, num);
 
-    fn_80402E08(*(void**)(this_ + 8), lbl_80543D78, lbl_80543D84);
+    PaneState_MoveFromCenter(*(void**)(this_ + 8), lbl_80543D78, lbl_80543D84);
     *(u16*)(*(u8**)(this_ + 8) + 0x22) = 0;
     (*(J2DPane**)(*(u8**)(this_ + 0xc) + 4))->setAlpha(0);
     *(u16*)(*(u8**)(this_ + 0xc) + 0x26) = 0;
@@ -264,10 +264,10 @@ extern "C" void fn_804446F0(u8* this_, s32 num)
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3033))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x30), *(JUtility::TColor*)(this_ + 0x34));
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 4))->search(0x546d6d3035))->setBlackWhite(*(JUtility::TColor*)(this_ + 0x38), *(JUtility::TColor*)(this_ + 0x3c));
     for (i = 0; i < 6; i++) {
-        fn_80402E08(*(void**)(this_ + 0x10 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
+        PaneState_MoveFromCenter(*(void**)(this_ + 0x10 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
     }
     for (i = 0; i < 2; i++) {
-        fn_80402E08(*(void**)(this_ + 0x28 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
+        PaneState_MoveFromCenter(*(void**)(this_ + 0x28 + i * 4), lbl_80543D78, *(f32*)(this_ + 0x40));
     }
     this_[0x4d] = 0;
 }
@@ -322,7 +322,7 @@ struct MenuPane80444B68 {
         vtable = lbl_804AF86C;
         *slot = this;
         PaneState_Init(*slot, (*screen)->search(tag));
-        if (move) fn_80402E08(*slot, lbl_80543D78, lbl_80543D84);
+        if (move) PaneState_MoveFromCenter(*slot, lbl_80543D78, lbl_80543D84);
     }
     void init() { vtable = lbl_804AF86C; }
     void* vtable;
@@ -361,7 +361,7 @@ extern "C" void* fn_80444B68(void* this_) {
     p = new MenuPane80444B68;
     menu->panes[0] = (MenuPane80444B68*)p;
     PaneState_Init(menu->panes[0], menu->screen->search(0x004e646174613031ULL));
-    fn_80402E08(*(void**)(self + 8), lbl_80543D78, lbl_80543D84);
+    PaneState_MoveFromCenter(*(void**)(self + 8), lbl_80543D78, lbl_80543D84);
     *(u16*)(*(u8**)(self + 8) + 0x22) = 0;
 
     p = new MenuPane80444B68;

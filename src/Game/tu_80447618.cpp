@@ -103,7 +103,7 @@ extern void PaneState_Init(void* a, void* b);
 extern void* lbl_8053AED0;
 extern f32 fn_8043D514(void* a);
 extern f32 fn_8043D57C(void* a);
-extern void fn_80402E08(void* a, f32 b, f32 c);
+extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 }
 
 extern "C" void* fn_804030C4(u32 type, const char* name);
@@ -124,11 +124,11 @@ extern "C" void fn_80447618(Obj80447C30* self) {
     p = self;
     for (; i < 4; i++, p = (Obj80447C30*)((u8*)p + 4), params++) {
         if (i < 2) {
-            fn_80402E08(p->a[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
-            fn_80402E08(p->b[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(p->a[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
+            PaneState_MoveFromCenter(p->b[0], lbl_80543D98, fn_8043D514(lbl_8053AED0));
         } else {
-            fn_80402E08(p->a[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
-            fn_80402E08(p->b[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(p->a[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
+            PaneState_MoveFromCenter(p->b[0], lbl_80543D98, fn_8043D57C(lbl_8053AED0));
         }
         if (self->f2c & (u8)(1 << i)) {
             if (!self->screen->search(params->tag0)->isVisible()) {

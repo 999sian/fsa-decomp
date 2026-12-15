@@ -116,7 +116,7 @@ struct T80416BD0_Child {
 };
 
 extern "C" void fn_8042EB24(void* a);
-extern "C" void fn_80402E08(void* p, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 
 struct T80414F6C_Obj {
     u8 pad0[0xe0];
@@ -579,25 +579,25 @@ extern "C" void fn_80416BD0(u8* p) {
     }
 
     for (int i = 0; i < 3; i++) {
-        fn_80402E08(*(void**)(p + 0x28 + i * 4), lbl_805439CC, lbl_805439C8);
+        PaneState_MoveFromCenter(*(void**)(p + 0x28 + i * 4), lbl_805439CC, lbl_805439C8);
         *(u16*)((u8*)*(void**)(p + 0x28 + i * 4) + 0x22) = 0;
     }
 
-    fn_80402E08(*(void**)(p + 0x34), lbl_805439CC, lbl_805439D4);
+    PaneState_MoveFromCenter(*(void**)(p + 0x34), lbl_805439CC, lbl_805439D4);
     *(u16*)((u8*)*(void**)(p + 0x34) + 0x22) = 0;
-    fn_80402E08(*(void**)(p + 0x38), lbl_805439CC, lbl_805439DC);
+    PaneState_MoveFromCenter(*(void**)(p + 0x38), lbl_805439CC, lbl_805439DC);
     *(u16*)((u8*)*(void**)(p + 0x38) + 0x22) = 0;
 
     for (int i = 0; i < 0xa; i++) {
-        fn_80402E08(*(void**)(p + 0x3c + i * 4), lbl_805439CC, lbl_805439C8);
+        PaneState_MoveFromCenter(*(void**)(p + 0x3c + i * 4), lbl_805439CC, lbl_805439C8);
         *(u16*)((u8*)*(void**)(p + 0x3c + i * 4) + 0x22) = 0;
-        fn_80402E08(*(void**)(p + 0x6c + i * 4), lbl_805439CC, lbl_805439C8);
+        PaneState_MoveFromCenter(*(void**)(p + 0x6c + i * 4), lbl_805439CC, lbl_805439C8);
         *(u16*)((u8*)*(void**)(p + 0x6c + i * 4) + 0x22) = 0;
     }
 
-    fn_80402E08(*(void**)(p + 0x9c), lbl_805439CC, lbl_805439C8);
+    PaneState_MoveFromCenter(*(void**)(p + 0x9c), lbl_805439CC, lbl_805439C8);
     *(u16*)((u8*)*(void**)(p + 0x9c) + 0x22) = 0;
-    fn_80402E08(*(void**)(p + 0xa0), lbl_805439CC, lbl_805439DC);
+    PaneState_MoveFromCenter(*(void**)(p + 0xa0), lbl_805439CC, lbl_805439DC);
     *(u16*)((u8*)*(void**)(p + 0xa0) + 0x22) = 0;
 
     T80416BD0_Child* c;

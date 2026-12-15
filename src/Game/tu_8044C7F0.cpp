@@ -89,7 +89,7 @@ extern "C" void fn_80459274(void* a);
 extern "C" void __dl__FPv(void* p);
 extern f32 lbl_80543DF8;
 extern f32 lbl_80543DFC;
-extern "C" void fn_80402E08(void*, f32, f32);
+extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 struct UlPane {
     virtual void v08();
     virtual void v0c();
@@ -197,8 +197,8 @@ extern "C" void fn_8044C968(u8* self) {
     u8* p = self;
     s32 i;
     for (i = 0; i < 3; i++) {
-        fn_80402E08(*(void**)(p + 0x48), lbl_80543DF8, lbl_80543DFC);
-        fn_80402E08(*(void**)(p + 0x60), lbl_80543DF8, lbl_80543DFC);
+        PaneState_MoveFromCenter(*(void**)(p + 0x48), lbl_80543DF8, lbl_80543DFC);
+        PaneState_MoveFromCenter(*(void**)(p + 0x60), lbl_80543DF8, lbl_80543DFC);
         *(s16*)(*(u8**)(p + 0x48) + 0x20) = 0;
         *(s16*)(*(u8**)(p + 0x60) + 0x20) = 0;
         (*(UlPane**)(*(u8**)(p + 0x48) + 4))->setAlpha(0);
@@ -830,7 +830,7 @@ extern "C" u32 fn_8044F680(u8* self)
     if (*(s16*)(self + 0xfa) == 2 || *(s16*)(self + 0xfa) == 3) {
         if (self[0x137] == 0) {
             if (*(s16*)(self + 0xfe) == 0) {
-                fn_80402E08(*(void**)(self + 0x44), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x44), lbl_80543DFC, lbl_80543DFC);
             }
             (*(s16*)(self + 0xfe))++;
             if (*(s16*)(self + 0xfe) >= delay) {
@@ -856,8 +856,8 @@ extern "C" u32 fn_8044F680(u8* self)
             }
         } else {
             for (int i = 0; i < 3; i++) {
-                fn_80402E08(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
-                fn_80402E08(*(void**)(self + 0x60 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x60 + i * 4), lbl_80543DFC, lbl_80543DFC);
                 (*(UlPane**)(*(u8**)(self + 0x48 + i * 4) + 4))->setAlpha(*(u8*)(*(u8**)(self + 0x48 + i * 4) + 0x28));
                 (*(UlPane**)(*(u8**)(self + 0x54 + i * 4) + 4))->setAlpha(*(u8*)(*(u8**)(self + 0x54 + i * 4) + 0x28));
                 (*(UlPane**)(*(u8**)(self + 0x60 + i * 4) + 4))->setAlpha(*(u8*)(*(u8**)(self + 0x60 + i * 4) + 0x28));
@@ -1030,11 +1030,11 @@ extern "C" u32 fn_8044F680(u8* self)
             ->move(*(f32*)(self + 0x114), f + (*(f32*)(self + 0x118) + ((f32*)(self + 0x108))[*(s16*)(self + 0xf8)]));
         for (int i = 0; i < 3; i++) {
             if (i == *(s16*)(self + 0xf8)) {
-                fn_80402E08(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, f);
-                fn_80402E08(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, f);
+                PaneState_MoveFromCenter(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, f);
+                PaneState_MoveFromCenter(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, f);
             } else {
-                fn_80402E08(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
-                fn_80402E08(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, lbl_80543DFC);
             }
         }
         break;
@@ -1147,11 +1147,11 @@ extern "C" u32 fn_8044F680(u8* self)
             ->move(*(f32*)(self + 0x114), f + (*(f32*)(self + 0x118) + ((f32*)(self + 0x108))[*(s16*)(self + 0xf8)]));
         for (int i = 0; i < 3; i++) {
             if (i == *(s16*)(self + 0xf8)) {
-                fn_80402E08(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, f);
-                fn_80402E08(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, f);
+                PaneState_MoveFromCenter(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, f);
+                PaneState_MoveFromCenter(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, f);
             } else {
-                fn_80402E08(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
-                fn_80402E08(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x48 + i * 4), lbl_80543DFC, lbl_80543DFC);
+                PaneState_MoveFromCenter(*(void**)(self + 0x54 + i * 4), lbl_80543DFC, lbl_80543DFC);
             }
         }
         if (*(s16*)(self + 0xfc) >= 15) {
@@ -1225,7 +1225,7 @@ extern "C" u32 fn_8044F680(u8* self)
             fn_8044C7F0(self);
             fn_8044C968(self);
             for (int i = 0; i < 15; i++) {
-                fn_80402E08(*(void**)(self + 0xc + i * 4), lbl_80543DFC, lbl_80543E18);
+                PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DFC, lbl_80543E18);
                 *(s16*)(*(u8**)(self + 0xc + i * 4) + 0x22) = 0;
             }
             *(s32*)(self + 0x184) = 7;
@@ -1531,8 +1531,8 @@ extern "C" void fn_80452350(u8* self) {
 	*(s16*)(self + 0xfe) = *(s16*)(self + 0xf8) = i = 0;
 	p = self;
 	do {
-		fn_80402E08(*(void**)(p + 0x48), lbl_80543DF8, lbl_80543DFC);
-		fn_80402E08(*(void**)(p + 0x60), lbl_80543DF8, lbl_80543DFC);
+		PaneState_MoveFromCenter(*(void**)(p + 0x48), lbl_80543DF8, lbl_80543DFC);
+		PaneState_MoveFromCenter(*(void**)(p + 0x60), lbl_80543DF8, lbl_80543DFC);
 		*(s16*)(*(u8**)(p + 0x48) + 0x20) = 0;
 		*(s16*)(*(u8**)(p + 0x60) + 0x20) = 0;
 		(*(UlPane**)(*(u8**)(p + 0x48) + 4))->setAlpha(0);
@@ -1556,7 +1556,7 @@ extern "C" void fn_80452350(u8* self) {
 	*(s16*)(*(u8**)(self + 8) + 0x26) = 0;
 	p = self;
 	for (int j = 0; j < 0xf; j++) {
-		fn_80402E08(*(void**)(p + 0xc), lbl_80543DFC, lbl_80543E18);
+		PaneState_MoveFromCenter(*(void**)(p + 0xc), lbl_80543DFC, lbl_80543E18);
 		*(s16*)(*(u8**)(p + 0xc) + 0x22) = 0;
 		p += 4;
 	}
@@ -1757,7 +1757,7 @@ extern "C" u8* fn_80452A80(u8* self) {
     (*(UlPane**)(*(u8**)(self + 8) + 4))->setAlpha(0);
     *(s16*)(*(u8**)(self + 8) + 0x26) = 0;
     for (int i = 0; i < 15; i++) {
-        fn_80402E08(*(void**)(self + 0xc + i * 4), lbl_80543DFC, lbl_80543E18);
+        PaneState_MoveFromCenter(*(void**)(self + 0xc + i * 4), lbl_80543DFC, lbl_80543E18);
         *(s16*)(*(u8**)(self + 0xc + i * 4) + 0x22) = 0;
     }
     for (int i = 0; i < 3; i++) {

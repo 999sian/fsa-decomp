@@ -49,7 +49,7 @@ struct T8042EB14 {
 };
 
 extern "C" {
-void fn_80402E08(void* p, f32 x, f32 y);
+void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
 void fn_80402628(void* p, int a, int b, int c);
 void fn_8013B490(void* p);
@@ -79,7 +79,7 @@ void fn_8042EB14(T8042EB14* self) {
 }
 
 void fn_8042EB24(T8042EB14* self) {
-    fn_80402E08(self->anim, 0.0f, -480.0f);
+    PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
     self->anim->f22 = 0;
     self->alpha->vis->set(0);
     self->alpha->f26 = 0;
@@ -112,11 +112,11 @@ BOOL fn_8042EC7C(T8042EB14* self) {
         self->timer++;
         if (self->timer < 8) {
             int t = 8 - self->timer;
-            fn_80402E08(self->anim, 0.0f, -500.0f * (f32)(t * t) / 64.0f + 26.0f);
+            PaneState_MoveFromCenter(self->anim, 0.0f, -500.0f * (f32)(t * t) / 64.0f + 26.0f);
             fn_80402628(self->alpha, 8, 0, self->alpha->f28);
         } else {
             int t = 11 - self->timer;
-            fn_80402E08(self->anim, 0.0f, 26.0f * (f32)(t * t) / 9.0f);
+            PaneState_MoveFromCenter(self->anim, 0.0f, 26.0f * (f32)(t * t) / 9.0f);
             self->alpha->vis->set(self->alpha->f28);
             if (self->timer >= 11) {
                 self->anim->f22 = 0;
@@ -132,7 +132,7 @@ BOOL fn_8042EDAC(T8042EB14* self, s32 a, u8 b) {
     if (!self->active) {
         fn_803832BC(((J2DTextBox*)self->screen->search('Tmmt01'))->getStringPtr(), a, b, 0, 0);
         fn_803832BC(((J2DTextBox*)self->screen->search('Tmmt02'))->getStringPtr(), a, b, 0, 0);
-        fn_80402E08(self->anim, 0.0f, -480.0f);
+        PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
         self->anim->f22 = 0;
         self->alpha->vis->set(0);
         self->alpha->f26 = 0;
@@ -470,7 +470,7 @@ void fn_804310BC(T80431_Owner* self) {
 void fn_804310CC(T80431_Owner* self) {
     self->screen->search('Pwcur01')->hide();
     self->screen->search('Pwcur02')->hide();
-    fn_80402E08(self->anim, 0.0f, -480.0f);
+    PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
     self->anim->f22 = 0;
     self->timer = 0;
     self->feb = 0;
@@ -569,10 +569,10 @@ BOOL fn_804317AC(T80431_Owner* self) {
         self->timer++;
         if (self->timer < 10) {
             int t = 10 - self->timer;
-            fn_80402E08(self->anim, 0.0f, 20.0f + -500.0f * (f32)(t * t) / 100.0f);
+            PaneState_MoveFromCenter(self->anim, 0.0f, 20.0f + -500.0f * (f32)(t * t) / 100.0f);
         } else {
             int t = 13 - self->timer;
-            fn_80402E08(self->anim, 0.0f, 20.0f * (f32)(t * t) / 9.0f);
+            PaneState_MoveFromCenter(self->anim, 0.0f, 20.0f * (f32)(t * t) / 9.0f);
             if (self->timer >= 13) {
                 T8042_Game* g = lbl_8053AAF8;
                 self->timer = (s32)(11.0f * g->rnd.get_ufloat_1()) + 10;
@@ -597,7 +597,7 @@ BOOL fn_80431900(T80431_Owner* self, s32 a, s32 b, u8* out) {
             self->screen->search('Pwcur01')->hide();
             self->screen->search('Pwcur02')->hide();
         }
-        fn_80402E08(self->anim, 0.0f, -480.0f);
+        PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
         self->anim->f22 = 0;
         self->timer = 0;
         self->feb = 0;
@@ -621,7 +621,7 @@ BOOL fn_80431A9C(T80431_Owner* self, s32 a, s32 b, u8* out) {
             self->screen->search('Pwcur01')->hide();
             self->screen->search('Pwcur02')->hide();
         }
-        fn_80402E08(self->anim, 0.0f, -480.0f);
+        PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
         self->anim->f22 = 0;
         self->timer = 0;
         self->feb = 0;
@@ -984,17 +984,17 @@ void fn_8042F6DC(T80431_Owner* self) {
     fn_80402CE0(*(u8**)(p+0x1c),lbl_80543B28,height);
     fn_80402CE0(*(u8**)(p+0x20),(width+(outerWidth-innerWidth))/outerWidth,height);
     scaleX=*(f32*)(*(u8**)(p+0x34)+0x8)-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->getBounds()->i.x;
-    fn_80402E08(*(u8**)(p+0x24),scaleX,lbl_80543AF8);
-    fn_80402E08(*(u8**)(p+0x28),scaleX,((*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.f.y-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.i.y)-*(f32*)(*(u8**)(p+0x34)+0x1c));
+    PaneState_MoveFromCenter(*(u8**)(p+0x24),scaleX,lbl_80543AF8);
+    PaneState_MoveFromCenter(*(u8**)(p+0x28),scaleX,((*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.f.y-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.i.y)-*(f32*)(*(u8**)(p+0x34)+0x1c));
     scaleX=*(f32*)(*(u8**)(p+0x34)+0xc)-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->getBounds()->i.y;
-    fn_80402E08(*(u8**)(p+0x2c),lbl_80543AF8,scaleX);
-    fn_80402E08(*(u8**)(p+0x30),((*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.f.x-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.i.x)-*(f32*)(*(u8**)(p+0x34)+0x18),scaleX);
+    PaneState_MoveFromCenter(*(u8**)(p+0x2c),lbl_80543AF8,scaleX);
+    PaneState_MoveFromCenter(*(u8**)(p+0x30),((*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.f.x-(*(J2DPicture**)(*(u8**)(p+0x34)+4))->mBounds.i.x)-*(f32*)(*(u8**)(p+0x34)+0x18),scaleX);
     scaleX=*(f32*)(*(u8**)(p+0x20)+0x8)-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->getBounds()->i.x;
-    fn_80402E08(*(u8**)(p+0x10),scaleX,lbl_80543AF8);
-    fn_80402E08(*(u8**)(p+0x14),scaleX,((*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.f.y-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.i.y)-*(f32*)(*(u8**)(p+0x20)+0x1c));
+    PaneState_MoveFromCenter(*(u8**)(p+0x10),scaleX,lbl_80543AF8);
+    PaneState_MoveFromCenter(*(u8**)(p+0x14),scaleX,((*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.f.y-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.i.y)-*(f32*)(*(u8**)(p+0x20)+0x1c));
     scaleX=*(f32*)(*(u8**)(p+0x20)+0xc)-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->getBounds()->i.y;
-    fn_80402E08(*(u8**)(p+0x18),lbl_80543AF8,scaleX);
-    fn_80402E08(*(u8**)(p+0x1c),((*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.f.x-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.i.x)-*(f32*)(*(u8**)(p+0x20)+0x18),scaleX);
+    PaneState_MoveFromCenter(*(u8**)(p+0x18),lbl_80543AF8,scaleX);
+    PaneState_MoveFromCenter(*(u8**)(p+0x1c),((*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.f.x-(*(J2DPicture**)(*(u8**)(p+0x20)+4))->mBounds.i.x)-*(f32*)(*(u8**)(p+0x20)+0x18),scaleX);
     JGeometry::TVec2<s16> a[4];
     JGeometry::TVec2<s16> b[4];
     a[0].x=((T80431D84*)p)->c[0].x; a[0].y=((T80431D84*)p)->c[0].y;

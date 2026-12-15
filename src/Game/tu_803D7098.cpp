@@ -132,7 +132,7 @@ extern "C" void fn_8013B490(void*);
 extern "C" void fn_803D75B0(u8*);
 extern "C" s32 fn_80138A30(void*);
 extern "C" void fn_804310CC(void*);
-extern "C" void fn_80402E08(void*, f32, f32);
+extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
 extern "C" u8* fn_804030C4(u32, void*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440BF4(void*, s32);
@@ -320,7 +320,7 @@ extern "C" void fn_803D7098(u8* param_1) {
                     + (PANE(0x4, lbl_80477408[*(s16*)(param_1 + 0x68)])[1] + PANE(0x4, lbl_80477180[*(s16*)(param_1 + 0x68)][*(s16*)(param_1 + 0x6a)])[1])
                     - (PANE(0x4, lbl_80477408[0])[1] + PANE(0x4, lbl_80477180[0][0])[1]);
 #undef PANE
-                fn_80402E08(*(void**)(param_1 + 0x44), *(f32*)(param_1 + 0x58), *(f32*)(param_1 + 0x5c));
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x44), *(f32*)(param_1 + 0x58), *(f32*)(param_1 + 0x5c));
             }
         }
     }
@@ -527,13 +527,13 @@ extern "C" void fn_803D8364(u8* param_1) {
                 f30 = lbl_80543584 * (lbl_80543548 - (f32)(k * k) / lbl_80543588);
             }
             if (param_1[0x79] == 0) {
-                fn_80402E08(*(void**)(param_1 + 0x2c), lbl_80543534, f31);
-                fn_80402E08(*(void**)(param_1 + 0x24), lbl_80543534, f31);
-                fn_80402E08(*(void**)(param_1 + 0x28), lbl_80543534, lbl_80543534);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x2c), lbl_80543534, f31);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x24), lbl_80543534, f31);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x28), lbl_80543534, lbl_80543534);
             } else {
-                fn_80402E08(*(void**)(param_1 + 0x2c), *(f32*)(*(u8**)(param_1 + 0x28) + 8) - *(f32*)(*(u8**)(param_1 + 0x24) + 8), f31);
-                fn_80402E08(*(void**)(param_1 + 0x24), lbl_80543534, lbl_80543534);
-                fn_80402E08(*(void**)(param_1 + 0x28), lbl_80543534, f31);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x2c), *(f32*)(*(u8**)(param_1 + 0x28) + 8) - *(f32*)(*(u8**)(param_1 + 0x24) + 8), f31);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x24), lbl_80543534, lbl_80543534);
+                PaneState_MoveFromCenter(*(void**)(param_1 + 0x28), lbl_80543534, f31);
             }
             if (lbl_80543534 == f31 && param_1[0x79] != param_1[0x78]) {
                 param_1[0x79] = param_1[0x78];
@@ -688,12 +688,12 @@ extern "C" void fn_803D87C0(u8* param_1) {
     p->setAlpha(0);
     p = (*(J2DPane**)(param_1 + 8))->search('Pstarli');
     p->setAlpha(0);
-    fn_80402E08(*(u8**)(param_1 + 0x30), lbl_80543534, lbl_80543530);
+    PaneState_MoveFromCenter(*(u8**)(param_1 + 0x30), lbl_80543534, lbl_80543530);
     *(u16*)(*(u8**)(param_1 + 0x30) + 0x22) = 0;
-    fn_80402E08(*(u8**)(param_1 + 0x48), lbl_80543534, lbl_80543530);
+    PaneState_MoveFromCenter(*(u8**)(param_1 + 0x48), lbl_80543534, lbl_80543530);
     *(u16*)(*(u8**)(param_1 + 0x48) + 0x22) = 0;
     for (s32 i = 0; i < 4; i++) {
-        fn_80402E08(*(u8**)(param_1 + 0x34 + i * 4), lbl_80543534, lbl_80543538);
+        PaneState_MoveFromCenter(*(u8**)(param_1 + 0x34 + i * 4), lbl_80543534, lbl_80543538);
         *(u16*)(*(u8**)(param_1 + 0x34 + i * 4) + 0x22) = 0;
     }
     void* resource = fn_804030C4('TIMG', (void*)"kk_kettei_01.bti");
@@ -706,7 +706,7 @@ extern "C" void fn_803D87C0(u8* param_1) {
     p = (*(J2DPane**)(param_1 + 4))->search('Paccur01');
     p->setAlpha(0);
     for (s32 i = 0; i < 2; i++) {
-        fn_80402E08(*(u8**)(param_1 + 0x24 + i * 4), lbl_80543534, lbl_8054353C);
+        PaneState_MoveFromCenter(*(u8**)(param_1 + 0x24 + i * 4), lbl_80543534, lbl_8054353C);
         *(u16*)(*(u8**)(param_1 + 0x24 + i * 4) + 0x22) = 0;
     }
     lbl[0x243] = 0;

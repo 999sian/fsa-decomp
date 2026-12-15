@@ -74,7 +74,7 @@ extern "C" void* fn_804030C4(u32 type, const char* name);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_803837A4(void* dst, u32 a, f32 b, f32 c, u32 d, u32 e);
 extern "C" void fn_8030C5F0(void* a, void* b, u32 c, u32 d, void* out);
-extern "C" void fn_80402E08(void* p, f32 a, f32 b);
+extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
 extern void* lbl_8053AB10;
 extern void* sManager__8JUTVideo;
 extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
@@ -808,7 +808,7 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 			f30 = lbl_80543CC8 - *(f32*)(*(u8**)(self + 0x64) + 0xc) - lbl_80543CC4;
 		}
 		for (i = 0; i < 12; i++) {
-			fn_80402E08(*(void**)(self + 0x40 + i * 4), lbl_80543C88, f30);
+			PaneState_MoveFromCenter(*(void**)(self + 0x40 + i * 4), lbl_80543C88, f30);
 		}
 		self[0x10b] = 1;
 	}
@@ -1779,7 +1779,7 @@ extern "C" void* fn_8043F504(u8* self) {
     PaneState_Init(*(void**)(self + 0x74), (*(J2DScreen**)(self + 0x4))->search(0x546d6d743032ULL));
     *(u16*)(self + 0x104) = 0; self[0x10b] = 0; self[0x10c] = 0; self[0x78] = 0;
     slot = self;
-    for (i = 0; i < 12; i++, slot += 4) fn_80402E08(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
+    for (i = 0; i < 12; i++, slot += 4) PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
     image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x26c));
     *(J2DPicture**)(self + 0x258) = new J2DPicture(image);
     image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x280));

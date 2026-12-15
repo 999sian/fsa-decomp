@@ -37,7 +37,7 @@ extern "C" s32 fn_802366CC(void);
 extern "C" u32 fn_804030C4(u32 tag, const char* name);
 extern "C" void fn_802D7870(void*, u16);
 extern "C" void fn_8013B490(void* p);
-extern "C" void fn_80402E08(void* p, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 extern "C" char* lbl_8053AB10;
 extern "C" char lbl_8050DB0C[];
 extern "C" void* lbl_804B1668[];
@@ -64,7 +64,7 @@ extern "C" void fn_80432638(char* this_) {
         fn_8013B490(lbl_8053AB10);
         f32 x = x0 - x1;
         f32 y = y0 - y1;
-        fn_80402E08(*(void**)(this_ + 0x3c),
+        PaneState_MoveFromCenter(*(void**)(this_ + 0x3c),
                     x + (f32)*(s16*)(lbl_8050DB0C + 0x23e),
                     y + (f32)*(s16*)(lbl_8050DB0C + 0x240));
         ((J2DScreen*)*(void**)(this_ + 0xc))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
@@ -88,7 +88,7 @@ extern "C" void fn_80432750(char* this_, u8 flag, f32 a, f32 b, f32 c, f32 d) {
         f32 resultY = (b + d * lbl_80543BB8) - (y + ((J2DScreen*)*(void**)(this_ + 4))->search(0x004E646174613031ULL)->getBounds()->i.y);
         char* p = this_;
         for (s32 i = 0; i < 4; ++i, p += 4) {
-            fn_80402E08(*(void**)(p + 0x18), a, resultY);
+            PaneState_MoveFromCenter(*(void**)(p + 0x18), a, resultY);
             fn_80402CE0(*(void**)(p + 0x18), sx, sy);
         }
         if (flag != 0 && sx == 1.0f) {
@@ -98,7 +98,7 @@ extern "C" void fn_80432750(char* this_, u8 flag, f32 a, f32 b, f32 c, f32 d) {
                 J2DPane* pane = *(J2DPane**)(*(char**)(this_ + 0x34) + 4);
                 if (!((u8*)pane)[0xb0]) pane->show();
                 if (*(u8*)(this_ + 0xa2) == 1) resultY += 290.0f;
-                fn_80402E08(*(void**)(this_ + 0x34), a, resultY);
+                PaneState_MoveFromCenter(*(void**)(this_ + 0x34), a, resultY);
             } else {
                 J2DPane* pane = *(J2DPane**)(*(char**)(this_ + 0x34) + 4);
                 if (((u8*)pane)[0xb0]) pane->hide();
@@ -124,7 +124,7 @@ extern "C" void fn_80432750(char* this_, u8 flag, f32 a, f32 b, f32 c, f32 d) {
         s32 i;
         char* p = this_;
         for (i = 0; i < 3; ++i, p += 4) {
-            fn_80402E08(*(void**)(p + 0x28), a, resultY);
+            PaneState_MoveFromCenter(*(void**)(p + 0x28), a, resultY);
             fn_80402CE0(*(void**)(p + 0x28), sx, sy);
         }
         ((J2DScreen*)*(void**)(this_ + 8))->draw(0.0f, 0.0f, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));

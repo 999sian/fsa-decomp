@@ -6,7 +6,7 @@
 #include "JSystem/J2D/J2DScreen.h"
 
 extern void* lbl_8053AAF8;
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern f32 lbl_8054335C;
 extern f32 lbl_80543360;
 extern f32 lbl_80543364;
@@ -218,7 +218,7 @@ extern "C" void fn_803A60E4(char* p) {
                     *(s16*)(p + 0x6e) = 0;
                 }
             }
-            fn_80402E08(*(void**)(p + 0x24), lbl_8054335C * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
+            PaneState_MoveFromCenter(*(void**)(p + 0x24), lbl_8054335C * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
             if (*(s16*)(p + 0x6e) != 0) {
                 --*(s16*)(p + 0x6e);
             }
@@ -232,7 +232,7 @@ extern "C" void fn_803A60E4(char* p) {
                     *(s16*)(p + 0x6e) = 0;
                 }
             }
-            fn_80402E08(*(void**)(p + 0x28), lbl_80543364 * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
+            PaneState_MoveFromCenter(*(void**)(p + 0x28), lbl_80543364 * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
             if (*(s16*)(p + 0x6e) != 0) {
                 ++*(s16*)(p + 0x6e);
             }
@@ -263,11 +263,11 @@ extern void* lbl_8053AF80;
 static inline void optionMoveCursors(char* p) {
     s32 i;
     for (i = 0; i < 6; i++) {
-        fn_80402E08(*(void**)(p + 0xc + i * 4), lbl_80543370, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
+        PaneState_MoveFromCenter(*(void**)(p + 0xc + i * 4), lbl_80543370, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
     }
     *(s16*)(p + 0x6e) = 0;
     for (i = 0; i < 2; i++) {
-        fn_80402E08(*(void**)(p + 0x24 + i * 4), lbl_80543370, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
+        PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), lbl_80543370, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
     }
 }
 extern "C" void fn_803A6608(char* p) {
@@ -423,7 +423,7 @@ extern "C" void fn_803A6608(char* p) {
     fn_803A60E4(p);
 }
 
-extern "C" void fn_80402E08(void* a, f32 b, f32 c);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" void fn_803832BC(char* a, s32 b, int c, int d, int e);
 extern void* lbl_8053AAF8;
 static inline f32 tuRandFloat() {
@@ -449,21 +449,21 @@ extern "C" void fn_803A7280(char* p) {
     *(u32*)(p + 0x64) = 0;
     *(u16*)(p + 0x68) = 0;
     *(u8*)(p + 0x76) = 0;
-    fn_80402E08(*(void**)(p + 0x8), 0.0f, -448.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x8), 0.0f, -448.0f);
     *(u16*)(*(char**)(p + 0x8) + 0x22) = 0;
     for (s32 i = 0; i < 6; i++) {
-        fn_80402E08(*(void**)(p + 0xc + i * 4), 0.0f, -448.0f);
+        PaneState_MoveFromCenter(*(void**)(p + 0xc + i * 4), 0.0f, -448.0f);
         *(u16*)(*(char**)(p + 0xc + i * 4) + 0x22) = 0;
     }
     for (s32 i = 0; i < 2; i++) {
-        fn_80402E08(*(void**)(p + 0x24 + i * 4), 0.0f, -448.0f);
+        PaneState_MoveFromCenter(*(void**)(p + 0x24 + i * 4), 0.0f, -448.0f);
         *(u16*)(*(char**)(p + 0x24 + i * 4) + 0x22) = 0;
     }
-    fn_80402E08(*(void**)(p + 0x2c), 0.0f, -448.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x2c), 0.0f, -448.0f);
     *(u16*)(*(char**)(p + 0x2c) + 0x22) = 0;
-    fn_80402E08(*(void**)(p + 0x30), 0.0f, -448.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x30), 0.0f, -448.0f);
     *(u16*)(*(char**)(p + 0x30) + 0x22) = 0;
-    fn_80402E08(*(void**)(p + 0x34), 0.0f, -448.0f);
+    PaneState_MoveFromCenter(*(void**)(p + 0x34), 0.0f, -448.0f);
     *(u16*)(*(char**)(p + 0x34) + 0x22) = 0;
 
     *(u8*)(p + 0x77) = lbl_80529DEC[0x245];

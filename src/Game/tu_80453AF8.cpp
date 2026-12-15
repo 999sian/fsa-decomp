@@ -50,7 +50,7 @@ extern "C" s32 fn_80453AF8(void) {
 extern "C" const f32 lbl_80543E44;
 extern "C" const f32 lbl_80543E40;
 extern "C" const u32 lbl_80491470[];
-extern "C" void fn_80402E08(void* p, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 extern "C" u8 lbl_8050DB0C[];
 extern "C" void* lbl_8053AD30;
 extern "C" const f32 lbl_80543E48;
@@ -83,9 +83,9 @@ static inline void MenuLayout8045(T80454DEC* self, f32 off) {
     self->screen->search(0x506b656e633032ULL)->move(self->right[self->selected], self->bottom[self->selected] + off);
     for (int i = 0; i < 3; i++) {
         if (i == self->selected) {
-            fn_80402E08(self->entries[i], lbl_80543E44, off);
+            PaneState_MoveFromCenter(self->entries[i], lbl_80543E44, off);
         } else {
-            fn_80402E08(self->entries[i], lbl_80543E44, lbl_80543E44);
+            PaneState_MoveFromCenter(self->entries[i], lbl_80543E44, lbl_80543E44);
         }
     }
 }
@@ -181,7 +181,7 @@ extern "C" s32 fn_80453B14(u8* this_) {
         fn_80402628(*(void**)(this_ + 8), *(s16*)(lbl_8050DB0C + 0x94), *(u8*)(*(u8**)(this_ + 8) + 0x28), 0);
         if (fn_80402940(*(void**)(this_ + 0xc), *(s16*)(lbl_8050DB0C + 0x94), 0, (f32)*(s16*)(lbl_8050DB0C + 0x90), lbl_80543E40)) {
             *(s16*)(this_ + 0x1e) = 2;
-            fn_80402E08(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
+            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
             *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
             *(s32*)(this_ + 0x58) = 7;
             fn_80458880(lbl_8053AF80, 2, -1);
@@ -243,7 +243,7 @@ extern "C" s32 fn_80453B14(u8* this_) {
         } else {
             *(s16*)(this_ + 0x1e) = 2;
             *(s16*)(this_ + 0x20) = 0;
-            fn_80402E08(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
+            PaneState_MoveFromCenter(*(void**)(this_ + 0xc), lbl_80543E44, lbl_80543E40);
             *(s16*)(*(u8**)(this_ + 0xc) + 0x22) = 0;
             *(s16*)(this_ + 0x1c) = 0;
             MenuUpdateColors8045(self);
@@ -265,11 +265,11 @@ extern "C" void fn_80454A00(u8* p) {
 }
 
 extern "C" void fn_804310CC(void* a);
-extern "C" void fn_80402E08(void* a, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* a, f32 x, f32 y);
 extern "C" u32 fn_80403084(u32 a, void* b);
 extern "C" u8 lbl_80491488[];
 extern "C" const u32 lbl_80491470[];
-extern "C" void fn_80402E08(void* p, f32 x, f32 y);
+extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 extern "C" void fn_80454A6C(void* this_) {
     T80454DEC* self = (T80454DEC*)this_;
     fn_804310CC(lbl_8053AEC0);
@@ -278,7 +278,7 @@ extern "C" void fn_80454A6C(void* this_) {
     self->field20 = 0;
     (*(J2DPane**)((u8*)self->backdrop + 0x4))->setAlpha(0);
     *(s16*)((u8*)self->backdrop + 0x26) = 0;
-    fn_80402E08(self->panel, lbl_80543E44, lbl_80543E40);
+    PaneState_MoveFromCenter(self->panel, lbl_80543E44, lbl_80543E40);
     *(s16*)((u8*)self->panel + 0x22) = 0;
     const ResTIMG* img = (const ResTIMG*)fn_80403084('TIMG', lbl_80491488);
     ((J2DPicture*)self->screen->search('Psc01'))->changeTexture(img, 0);
@@ -388,7 +388,7 @@ extern "C" u8* fn_80454DEC(u8* p) {
     void* pane = *(void**)((u8*)*(void**)(p+8)+4);
     ((J2DPane*)pane)->setAlpha(0);
     *(s16*)((u8*)*(void**)(p+8)+0x26) = 0;
-    fn_80402E08(*(void**)(p+0xc), lbl_80543E44, lbl_80543E40);
+    PaneState_MoveFromCenter(*(void**)(p+0xc), lbl_80543E44, lbl_80543E40);
     *(s16*)((u8*)*(void**)(p+0xc)+0x22) = 0;
     for (j=0; j<3; j++) {
         if (j == *(s16*)(p+0x1c)) {
