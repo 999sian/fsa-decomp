@@ -413,12 +413,13 @@ bool J2DPictureEx::isRemove(u8 index) const
     return true;
 }
 
-void J2DPictureEx::draw(f32 p1, f32 p2, u8 index, bool p4, bool p5, bool p6)
+// Draw the picture at the selected texture's native dimensions.
+void J2DPictureEx::draw(f32 x, f32 y, u8 textureIndex, bool flipX, bool flipY, bool rotate90)
 {
-    if (mMaterial && mMaterial->mTevBlock && mIsVisible && index < mMaterial->mTexGenBlock.mTexGenNum) {
-        JUTTexture* texture = mMaterial->mTevBlock->getTexture(index);
+    if (mMaterial && mMaterial->mTevBlock && mIsVisible && textureIndex < mMaterial->mTexGenBlock.mTexGenNum) {
+        JUTTexture* texture = mMaterial->mTevBlock->getTexture(textureIndex);
         if (texture) {
-            draw(p1, p2, texture->getWidth(), texture->getHeight(), p4, p5, p6);
+            draw(x, y, texture->getWidth(), texture->getHeight(), flipX, flipY, rotate90);
         }
     }
 }
