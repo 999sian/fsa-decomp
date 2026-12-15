@@ -212,89 +212,90 @@ static inline bool isTargetAhead(char* this_) {
 #pragma opt_lifetimes reset
 
 #pragma opt_lifetimes off
-extern "C" void fn_801C7370(char* this_, u8 param_2) {
+extern "C" void fn_801C7370(char* slk2, u8 refreshTarget) {
+    // Follow the rail and switch states as players enter or leave range.
     JMARandFast* rnd;
-    BOOL r28;
-    s16 s14;
-    u8 busy;
+    BOOL reachedTarget;
+    s16 targetAngle;
+    u8 stateChangeBlocked;
 
-    if (!(*(u32*)(this_ + 0x230) & 0x2000000)) {
+    if (!(*(u32*)(slk2 + 0x230) & 0x2000000)) {
         if (fn_801C5340()) {
-            *(u32*)(this_ + 0x230) |= 0x2000000;
-            fn_801C3B7C(this_, 0x1e);
+            *(u32*)(slk2 + 0x230) |= 0x2000000;
+            fn_801C3B7C(slk2, 0x1e);
             return;
         }
-        if (*(volatile u32*)(this_ + 0x230) & 0x400000) {
-            *(u32*)(this_ + 0x230) &= 0xffbfffff;
-            fn_801C3B7C(this_, 0x12);
+        if (*(volatile u32*)(slk2 + 0x230) & 0x400000) {
+            *(u32*)(slk2 + 0x230) &= 0xffbfffff;
+            fn_801C3B7C(slk2, 0x12);
             return;
         }
-        if (*(u8*)(this_ + 0x55c) >= 0x1e && *(u8*)(this_ + 0x55d) == 1) {
+        if (*(u8*)(slk2 + 0x55c) >= 0x1e && *(u8*)(slk2 + 0x55d) == 1) {
             rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
             if (rnd->get_ufloat_1() < 0.5f) {
-                *(u8*)(this_ + 0x55d) = 0;
+                *(u8*)(slk2 + 0x55d) = 0;
             }
         }
     }
-    busy = fn_801C53C4(this_);
-    if (!(*(u32*)(this_ + 0x230) & 0x2000000) && !busy && *(u8*)(this_ + 0x55d) == 0 &&
-        fn_801D05F8(this_, this_ + 0xc, *(f32*)(this_ + 0x5a8)) < 0) {
-        fn_801C3B7C(this_, 0xf);
+    stateChangeBlocked = fn_801C53C4(slk2);
+    if (!(*(u32*)(slk2 + 0x230) & 0x2000000) && !stateChangeBlocked && *(u8*)(slk2 + 0x55d) == 0 &&
+        fn_801D05F8(slk2, slk2 + 0xc, *(f32*)(slk2 + 0x5a8)) < 0) {
+        fn_801C3B7C(slk2, 0xf);
         return;
     }
-    if (!(*(u32*)(this_ + 0x230) & 0x2000000) && !busy && *(u8*)(this_ + 0x598) == 0 &&
-        fn_801D05F8(this_, this_ + 0xc, lbl_8053EED0) >= 0) {
-        fn_801C3B7C(this_, 0x1b);
+    if (!(*(u32*)(slk2 + 0x230) & 0x2000000) && !stateChangeBlocked && *(u8*)(slk2 + 0x598) == 0 &&
+        fn_801D05F8(slk2, slk2 + 0xc, lbl_8053EED0) >= 0) {
+        fn_801C3B7C(slk2, 0x1b);
         return;
     }
-    r28 = fn_801C7BD0(this_);
-    if (*(u32*)(this_ + 0x524) & 0x1000) {
-        if (fn_800FD5E8(GetCurrentSlotPtr(this_ + 0x358), 0xff) &&
-            !fn_8029E248(lbl_8053AC98, this_ + 0xc, *(s32*)(this_ + 0x4))) {
-            checkAbove(this_);
+    reachedTarget = fn_801C7BD0(slk2);
+    if (*(u32*)(slk2 + 0x524) & 0x1000) {
+        if (fn_800FD5E8(GetCurrentSlotPtr(slk2 + 0x358), 0xff) &&
+            !fn_8029E248(lbl_8053AC98, slk2 + 0xc, *(s32*)(slk2 + 0x4))) {
+            checkAbove(slk2);
         }
     }
-    if (!isCurrentSlotInRoom(this_)) {
-        fn_801C79A0(this_);
+    if (!isCurrentSlotInRoom(slk2)) {
+        fn_801C79A0(slk2);
         return;
     }
-    if ((u8)r28) {
-        if (*(u8*)(this_ + 0x55d) != 0) {
-            *(u8*)(this_ + 0x55d) -= 1;
+    if ((u8)reachedTarget) {
+        if (*(u8*)(slk2 + 0x55d) != 0) {
+            *(u8*)(slk2 + 0x55d) -= 1;
         }
-        if ((u8)fn_800FD548(GetCurrentSlotPtr(this_ + 0x358), 0xff)) {
-            fn_801C3B7C(this_, 0x12);
+        if ((u8)fn_800FD548(GetCurrentSlotPtr(slk2 + 0x358), 0xff)) {
+            fn_801C3B7C(slk2, 0x12);
             return;
         }
-        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(this_ + 0x358), 0xff).x, *(s32*)(this_ + 0x4))) {
-            fn_801C8B50(this_);
-            if (!fn_801D0DD4(this_)) {
+        if (fn_801CCB1C((void*)&fn_800FE294(GetCurrentSlotPtr(slk2 + 0x358), 0xff).x, *(s32*)(slk2 + 0x4))) {
+            fn_801C8B50(slk2);
+            if (!fn_801D0DD4(slk2)) {
                 return;
             }
-            if (*(u32*)(this_ + 0x524) & 0x40) {
+            if (*(u32*)(slk2 + 0x524) & 0x40) {
                 return;
             }
             rnd = (JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4);
             if (!(rnd->get_ufloat_1() < lbl_8053EED8)) {
                 return;
             }
-            turnToNeighbourSlot(this_);
-            fn_801C3B7C(this_, 0x1c);
+            turnToNeighbourSlot(slk2);
+            fn_801C3B7C(slk2, 0x1c);
             return;
         }
     } else {
-        if (param_2) {
-            fn_801C8C84(this_, 1, 0);
+        if (refreshTarget) {
+            fn_801C8C84(slk2, 1, 0);
         }
     }
-    s14 = fn_801D02E0(this_, this_ + 0x32c);
-    if (*(u32*)(this_ + 0x230) & 0x20000) {
-        fn_801CD930(this_ + 0x33c, s14, 0x500);
+    targetAngle = fn_801D02E0(slk2, slk2 + 0x32c);
+    if (*(u32*)(slk2 + 0x230) & 0x20000) {
+        fn_801CD930(slk2 + 0x33c, targetAngle, 0x500);
     } else {
-        *(s16*)(this_ + 0x33c) = s14;
+        *(s16*)(slk2 + 0x33c) = targetAngle;
     }
-    if (*(s32*)(this_ + 0x24c) % 30 == 0 && !busy && isTargetAhead(this_)) {
-        fn_801C8B50(this_);
+    if (*(s32*)(slk2 + 0x24c) % 30 == 0 && !stateChangeBlocked && isTargetAhead(slk2)) {
+        fn_801C8B50(slk2);
     }
 }
 #pragma opt_lifetimes reset
