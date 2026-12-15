@@ -112,166 +112,167 @@ extern "C" s32 GetActorPool(void);
 extern "C" void fn_801F71A4(f32* v, f32 cur, f32 target, f32 step);
 extern "C" void Actor_CreateByID(s32 mgr, s32 name, s32 room, f32* pos, s32 a, s32 b, s32 c);
 extern "C" void detach__5ActorFv(Actor* p);
-extern "C" void Carrot_Update(u8* this_) {
+extern "C" void Carrot_Update(Carrot* self) {
+    // Move the carrot, handle pickup and respawn launched carrots at their original position.
     s32 i;
-    u8* p = this_;
-    u8 flag;
-    f32 box[4];
-    Vec tmp;
-    bool hit;
+    Carrot* carrot = self;
+    u8 skipLinkTarget;
+    f32 pickupBox[4];
+    Vec smokePos;
+    bool canCollect;
 
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
-        i = *(s32*)(p + 4);
+    switch (carrot->state) {
+    case Carrot::Available:
+        i = *(s32*)((u8*)carrot + 4);
         if (*(u8*)(fn_802D6A9C() + 0x131df + i) != 0) {
-            *(f32*)(p + 0x14) = lbl_80542438;
-            *(f32*)(p + 0x44) = lbl_80542438;
-            *(f32*)(p + 0x40) += lbl_80542440;
-            JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
-            if ((u8)fn_801F2618(p, 0, 0) == 1) {
-                *(f32*)(p + 0x3c) = -*(f32*)(p + 0x3c);
-                if (*(f32*)(p + 0x40) <= lbl_8054243C) {
-                    *(f32*)(p + 0x44) = lbl_80542438;
-                    *(f32*)(p + 0x40) = lbl_80542438;
-                    *(f32*)(p + 0x3c) = lbl_80542438;
+            carrot->field_0C.z = lbl_80542438;
+            carrot->field_3C.z = lbl_80542438;
+            carrot->field_3C.y += lbl_80542440;
+            JMathInlineVEC::PSVECAdd(&carrot->field_0C, &carrot->field_3C, &carrot->field_0C);
+            if ((u8)fn_801F2618(carrot, 0, 0) == 1) {
+                carrot->field_3C.x = -carrot->field_3C.x;
+                if (carrot->field_3C.y <= lbl_8054243C) {
+                    carrot->field_3C.z = lbl_80542438;
+                    carrot->field_3C.y = lbl_80542438;
+                    carrot->field_3C.x = lbl_80542438;
                 } else {
-                    *(f32*)(p + 0x40) = -(*(f32*)(p + 0x40) * lbl_80542444);
+                    carrot->field_3C.y = -(carrot->field_3C.y * lbl_80542444);
                 }
             }
         } else {
-            if (0.0f != *(f32*)(p + 0x14) || 0.0f != *(f32*)(p + 0x44)) {
-                *(f32*)(p + 0x44) -= lbl_80542440;
-                if (*(f32*)(p + 0x14) <= 0.0f) {
-                    *(f32*)(p + 0x14) = 0.0f;
-                    *(f32*)(p + 0x44) = 0.0f;
-                    *(f32*)(p + 0x40) = 0.0f;
-                    *(f32*)(p + 0x3c) = 0.0f;
+            if (0.0f != carrot->field_0C.z || 0.0f != carrot->field_3C.z) {
+                carrot->field_3C.z -= lbl_80542440;
+                if (carrot->field_0C.z <= 0.0f) {
+                    carrot->field_0C.z = 0.0f;
+                    carrot->field_3C.z = 0.0f;
+                    carrot->field_3C.y = 0.0f;
+                    carrot->field_3C.x = 0.0f;
                 }
             }
-            JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
-            if ((u8)fn_801F2618(p, 0, 0) == 1) {
-                *(f32*)(p + 0x3c) = -*(f32*)(p + 0x3c);
-                *(f32*)(p + 0x40) = -*(f32*)(p + 0x40);
+            JMathInlineVEC::PSVECAdd(&carrot->field_0C, &carrot->field_3C, &carrot->field_0C);
+            if ((u8)fn_801F2618(carrot, 0, 0) == 1) {
+                carrot->field_3C.x = -carrot->field_3C.x;
+                carrot->field_3C.y = -carrot->field_3C.y;
             }
         }
         for (i = 0; i < 4; i++) {
-            box[0] = *(f32*)(p + 0x60);
-            box[1] = *(f32*)(p + 0x64);
-            box[2] = *(f32*)(p + 0x68);
-            box[3] = *(f32*)(p + 0x6c);
-            OffsetBox(box, *(f32*)(p + 0xc), *(f32*)(p + 0x10));
+            pickupBox[0] = carrot->field_60;
+            pickupBox[1] = carrot->field_64;
+            pickupBox[2] = carrot->field_68;
+            pickupBox[3] = carrot->field_6C;
+            OffsetBox(pickupBox, carrot->field_0C.x, carrot->field_0C.y);
             if ((u8)fn_80233DA4(i) == 1) {
-                box[3] += lbl_80542448;
+                pickupBox[3] += lbl_80542448;
             }
-            s32 room = *(volatile s32*)(p+4);
-            if ((u8)fn_8023B0F4(i, lbl_80542438, box, room, 0) == 1) {
+            s32 room = *(volatile s32*)((u8*)carrot + 4);
+            if ((u8)fn_8023B0F4(i, lbl_80542438, pickupBox, room, 0) == 1) {
                 if (GetPlayerPosition(i)->z <= lbl_80542438) {
-                    *(s32*)(p + 0x250) = i;
+                    carrot->player = i;
                     break;
                 }
             }
         }
-        hit = 0;
-        flag = 0;
-        if (*(s32*)(p + 0x250) >= 0) {
-            if (fn_8022CAF8(*(s32*)(p + 0x250)) == 4) {
-                if (!(u8)fn_8022F478(*(s32*)(p + 0x250))) {
-                    hit = 1;
-                    flag = 1;
+        canCollect = 0;
+        skipLinkTarget = 0;
+        if (carrot->player >= 0) {
+            if (fn_8022CAF8(carrot->player) == 4) {
+                if (!(u8)fn_8022F478(carrot->player)) {
+                    canCollect = 1;
+                    skipLinkTarget = 1;
                 }
-            } else if ((u8)IsPlayerBitSet(*(s32*)(p + 0x250)) || (u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                hit = 1;
+            } else if ((u8)IsPlayerBitSet(carrot->player) || (u8)IsPlayerLinked(carrot->player)) {
+                canCollect = 1;
             }
-            if (!hit) {
-                *(s32*)(p + 0x250) = -1;
+            if (!canCollect) {
+                carrot->player = -1;
             }
         }
-        if (hit == 1 && !(u8)fn_80235580(*(s32*)(p + 0x250)) && !(u8)fn_8023EA28(*(s32*)(p + 0x250))) {
-            *(s32*)(p + 0x24c) = 0x2d0;
-            if (!flag && (u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
-                *(s32*)(p + 0x250) = GetPlayerLinkTargetIndex(*(s32*)(p + 0x250));
+        if (canCollect == 1 && !(u8)fn_80235580(carrot->player) && !(u8)fn_8023EA28(carrot->player)) {
+            carrot->lifetime = 720;
+            if (!skipLinkTarget && (u8)IsPlayerLinked(carrot->player)) {
+                carrot->player = GetPlayerLinkTargetIndex(carrot->player);
             }
-            if ((u8)fn_8023EBB8(*(s32*)(p + 0x250)) == 1) {
-                fn_80230C6C(*(s32*)(p + 0x250));
+            if ((u8)fn_8023EBB8(carrot->player) == 1) {
+                fn_80230C6C(carrot->player);
             }
-            u8 postHit = 0;
-            if ((u8)fn_80233DA4(*(s32*)(p + 0x250)) == 1) {
-                postHit = 1;
+            u8 extendedPickup = 0;
+            if ((u8)fn_80233DA4(carrot->player) == 1) {
+                extendedPickup = 1;
             }
-            if ((u8)fn_8023C830(*(s32*)(p + 0x250)) == 1) {
-                *(s32*)(p + 0xb0) = 0;
-                if (postHit == 1) {
-                    fn_80230FD0(*(s32*)(p + 0x250), 0x20049);
+            if ((u8)fn_8023C830(carrot->player) == 1) {
+                carrot->field_B0 = 0;
+                if (extendedPickup == 1) {
+                    fn_80230FD0(carrot->player, 0x20049);
                 }
-                if (*(s32*)(p + 0x254) != 0) {
-                    *(s32*)(p + 0x230) = 4;
-                    *(s32*)(p + 0x25c) = 0x19;
-                    *(s32*)(p + 0x260) = 0x3c;
-                    *(f32*)(p + 0x60) = lbl_80542438;
-                    *(f32*)(p + 0x64) = lbl_80542438;
-                    *(f32*)(p + 0x68) = lbl_80542438;
-                    *(f32*)(p + 0x6c) = lbl_80542438;
-                    *(f32*)(p + 0x80) = lbl_80542438;
-                    *(f32*)(p + 0x84) = lbl_80542438;
-                    *(f32*)(p + 0x88) = lbl_80542438;
-                    *(f32*)(p + 0x8c) = lbl_80542438;
-                    JGeometry::setTVec3f((f32*)(p + 0xc), (f32*)(p + 0x240));
-                } else if (*(u8*)(p + 0x270) == 0) {
-                    detach__5ActorFv((Actor*)p);
+                if (carrot->launchMode != 0) {
+                    carrot->state = Carrot::Collected;
+                    carrot->respawnTimer = Carrot::RespawnDelay;
+                    carrot->displayTimer = Carrot::DisplayTime;
+                    carrot->field_60 = lbl_80542438;
+                    carrot->field_64 = lbl_80542438;
+                    carrot->field_68 = lbl_80542438;
+                    carrot->field_6C = lbl_80542438;
+                    carrot->field_7C.y = lbl_80542438;
+                    carrot->field_7C.z = lbl_80542438;
+                    carrot->field_88 = lbl_80542438;
+                    carrot->field_8C = lbl_80542438;
+                    JGeometry::setTVec3f((f32*)&carrot->field_0C, (f32*)&carrot->respawnPos);
+                } else if (carrot->keepAttached == 0) {
+                    detach__5ActorFv((Actor*)carrot);
                 } else {
-                    *(u8*)(p + 0x11c) = 0;
+                    carrot->field_11C = 0;
                 }
                 break;
             }
         }
-        if (*(u8*)(p + 0x271) == 1) {
-            *(s32*)(p + 0x24c) -= 1;
+        if (carrot->expires == 1) {
+            carrot->lifetime -= 1;
         }
         break;
-    case 1:
-        if (*(u16*)(p + 0x264) != fn_80226850(p + 0xc, *(s32*)(p + 4))) {
-            *(s32*)(p + 0x230) = 0;
-            *(f32*)(p + 0x44) = lbl_8054244C;
+    case Carrot::WaitingForTile:
+        if (carrot->initialTile != fn_80226850(&carrot->field_0C, *(s32*)((u8*)carrot + 4))) {
+            carrot->state = Carrot::Available;
+            carrot->field_3C.z = lbl_8054244C;
         }
         break;
-    case 3:
-        fn_801F71A4((f32*)(p + 0xc), *(f32*)(p + 0x234), lbl_80542450, lbl_8054243C);
-        fn_801F71A4((f32*)(p + 0x10), *(f32*)(p + 0x238), lbl_80542450, lbl_8054243C);
-        *(f32*)(p + 0x268) += lbl_80542450;
-        *(f32*)(p + 0x26c) -= lbl_80542454;
-        if (*(f32*)(p + 0x26c) < lbl_80542450) {
-            detach__5ActorFv((Actor*)p);
+    case Carrot::Shrinking:
+        fn_801F71A4((f32*)&carrot->field_0C, carrot->shrinkTarget.x, lbl_80542450, lbl_8054243C);
+        fn_801F71A4(&carrot->field_0C.y, carrot->shrinkTarget.y, lbl_80542450, lbl_8054243C);
+        carrot->angle += lbl_80542450;
+        carrot->scale -= lbl_80542454;
+        if (carrot->scale < lbl_80542450) {
+            detach__5ActorFv((Actor*)carrot);
         }
         break;
-    case 4:
-        if ((u8)fn_8023F264(*(s32*)(p + 0x250))) {
-            JGeometry::setTVec3f((f32*)GetPlayerPosition(*(s32*)(p + 0x250)), (f32*)(p + 0xc));
-            *(f32*)(p + 0x10) -= lbl_80542458;
+    case Carrot::Collected:
+        if ((u8)fn_8023F264(carrot->player)) {
+            JGeometry::setTVec3f((f32*)GetPlayerPosition(carrot->player), (f32*)&carrot->field_0C);
+            carrot->field_0C.y -= lbl_80542458;
         }
-        if (*(s32*)(p + 0x25c) != 0) {
-            *(s32*)(p + 0x25c) -= 1;
-            if (*(s32*)(p + 0x25c) == 0) {
-                Actor_CreateByID(GetActorPool(), 0x4e4e4a4e, *(s32*)(p + 4), (f32*)(p + 0x240), *(s32*)(p + 0x90), *(s32*)(p + 0x16c), -1);
-            } else if (*(s32*)(p + 0x25c) == 4) {
-                if (*(s32*)(p + 4) >= 8) {
-                    JGeometry::setTVec3f((f32*)(p + 0x240), (f32*)&tmp);
-                    tmp.z = lbl_80542438;
-                    Actor_CreateByID(GetActorPool(), 0x4b4d5249, *(s32*)(p + 4), (f32*)&tmp, 3, -1, -1);
+        if (carrot->respawnTimer != 0) {
+            carrot->respawnTimer -= 1;
+            if (carrot->respawnTimer == 0) {
+                Actor_CreateByID(GetActorPool(), Carrot::ActorID, *(s32*)((u8*)carrot + 4), (f32*)&carrot->respawnPos, carrot->field_90, carrot->field_16C, -1);
+            } else if (carrot->respawnTimer == 4) {
+                if (*(s32*)((u8*)carrot + 4) >= 8) {
+                    JGeometry::setTVec3f((f32*)&carrot->respawnPos, (f32*)&smokePos);
+                    smokePos.z = lbl_80542438;
+                    Actor_CreateByID(GetActorPool(), Carrot::SmokeID, *(s32*)((u8*)carrot + 4), (f32*)&smokePos, 3, -1, -1);
                 } else {
-                    SpawnParticleEffect(*(s32*)(p + 4), p + 0x240, lbl_8054243C, 0x503, 1, 0, 0, 0, 1);
+                    SpawnParticleEffect(*(s32*)((u8*)carrot + 4), &carrot->respawnPos, lbl_8054243C, 0x503, 1, 0, 0, 0, 1);
                 }
             }
         }
-        if (*(s32*)(p + 0x260) != 0) {
-            *(s32*)(p + 0x260) -= 1;
-            if (*(s32*)(p + 0x260) == 0) {
-                *(u8*)(p + 0x11c) = 0;
+        if (carrot->displayTimer != 0) {
+            carrot->displayTimer -= 1;
+            if (carrot->displayTimer == 0) {
+                carrot->field_11C = 0;
             }
         }
         break;
     }
-    if (*(s32*)(p + 0x24c) <= 0) {
-        *(u8*)(p + 0x11c) = 0;
+    if (carrot->lifetime <= 0) {
+        carrot->field_11C = 0;
     }
 }
 
