@@ -168,6 +168,25 @@ void DVDDumpWaitingQueue();
 // Minimum transfer size.
 #define DVD_MIN_TRANSFER_SIZE 32
 
+enum DVDInterrupt {
+    DVD_INT_COMPLETE = 1,
+    DVD_INT_ERROR = 2,
+    DVD_INT_BREAK = 8,
+    DVD_INT_TIMEOUT = 16
+};
+
+enum DVDCommandCode {
+    DVD_CMD_READ = 1,
+    DVD_CMD_CHANGE_DISK = 3,
+    DVD_CMD_READ_BS = 4,
+    DVD_CMD_READ_DISK_ID = 5,
+    DVD_CMD_PREPARE_STREAM = 6,
+    DVD_CMD_GET_PLAY_ADDR = 10,
+    DVD_CMD_GET_START_ADDR = 11,
+    DVD_CMD_INQUIRY = 14,
+    DVD_CMD_CHANGE_DISK_BS = 15
+};
+
 // DVD states.
 #define DVD_STATE_FATAL_ERROR   -1
 #define DVD_STATE_END           0
