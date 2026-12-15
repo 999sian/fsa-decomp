@@ -7,9 +7,7 @@
 #include "JSystem/JKernel/JKRHeap.h"
 #include "types.h"
 
-#define JKRARCHIVE_ATTR_FILE 0x01
 #define JKRARCHIVE_ATTR_COMPRESSION 0x04
-#define JKRARCHIVE_ATTR_MAIN_RAM 0x10
 #define JKRARCHIVE_ATTR_YAY0 0x80
 
 inline u32 read_big_endian_u32(void *ptr)
