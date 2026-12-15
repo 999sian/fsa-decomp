@@ -192,186 +192,188 @@ extern "C" void fn_8029C584(void* this_) {
     }
 }
 
-extern "C" void fn_8029C9AC(void* this_) {
-    static const int leftA[6] = {3,0,1,2,4,5};
-    static const int leftB[6] = {1,0,2,3,4,5};
-    static const int rightA[6] = {1,2,3,0,4,5};
-    static const int rightB[6] = {1,0,2,3,4,5};
-    static const int animA[6] = {0x3a,0x3b,0x3c,0x39,0x3e,0x3e};
-    static const int animB[6] = {0x41,0x42,0x39,0x39,0x39,0x40};
-    unsigned char flag;
-    int dir;
-    char* p = (char*)this_;
-    this_ = *(void**)((char*)this_ + 0x254);
-    char* obj = (char*)this_;
-    if (obj != 0) {
-        int state = *(int*)(obj + 0x230);
+extern "C" void fn_8029C9AC(void* actorOrCamera)
+{
+    // Follow the player and update the selection animation in response to controller input.
+    static const int leftFull[6] = {3,0,1,2,4,5};
+    static const int leftLimited[6] = {1,0,2,3,4,5};
+    static const int rightFull[6] = {1,2,3,0,4,5};
+    static const int rightLimited[6] = {1,0,2,3,4,5};
+    static const int fullAnimations[6] = {0x3a,0x3b,0x3c,0x39,0x3e,0x3e};
+    static const int limitedAnimations[6] = {0x41,0x42,0x39,0x39,0x39,0x40};
+    unsigned char directionSelected;
+    int direction;
+    char* actor = (char*)actorOrCamera;
+    actorOrCamera = *(void**)((char*)actorOrCamera + 0x254);
+    char* cameraActor = (char*)actorOrCamera;
+    if (cameraActor != 0) {
+        int state = *(int*)(cameraActor + 0x230);
         if (state >= 1 && state <= 10) {
             fn_803703C8();
         }
     }
-    if (*(int*)(p + 0x250) != 0) {
-        *(int*)(p + 0x250) -= 1;
-        if (*(int*)(p + 0x250) == 0) {
-            *(unsigned char*)(p + 0x11c) = 0;
+    if (*(int*)(actor + 0x250) != 0) {
+        *(int*)(actor + 0x250) -= 1;
+        if (*(int*)(actor + 0x250) == 0) {
+            *(unsigned char*)(actor + 0x11c) = 0;
             return;
         }
-        *(int*)(p + 0x238) = 0;
+        *(int*)(actor + 0x238) = 0;
     } else {
-        float* src = GetPlayerPosition(*(int*)(p + 0x90) & 3);
-        JGeometry::setTVec3f(src, (float*)(p + 0xc));
-        *(float*)(p + 0x14) += lbl_8054075C;
-        if (*(int*)(p + 0x234) > 0) {
-            char* base;
-            *(int*)(p + 0x234) -= 1;
-            base = *(char**)(p + 4);
-            if (*(unsigned char*)(base + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
-                if (*(unsigned char*)(p + 0x24c) != 0) {
-                    *(int*)(p + 0x230) = 0x3f;
+        float* playerPosition = GetPlayerPosition(*(int*)(actor + 0x90) & 3);
+        JGeometry::setTVec3f(playerPosition, (float*)(actor + 0xc));
+        *(float*)(actor + 0x14) += lbl_8054075C;
+        if (*(int*)(actor + 0x234) > 0) {
+            char* roomOffset;
+            *(int*)(actor + 0x234) -= 1;
+            roomOffset = *(char**)(actor + 4);
+            if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+                if (*(unsigned char*)(actor + 0x24c) != 0) {
+                    *(int*)(actor + 0x230) = 0x3f;
                 } else {
-                    *(int*)(p + 0x230) = 0x44;
+                    *(int*)(actor + 0x230) = 0x44;
                 }
             } else {
-                if (*(unsigned char*)(p + 0x24c) != 0) {
-                    *(int*)(p + 0x230) = 0x3d;
+                if (*(unsigned char*)(actor + 0x24c) != 0) {
+                    *(int*)(actor + 0x230) = 0x3d;
                 } else {
-                    *(int*)(p + 0x230) = 0x43;
+                    *(int*)(actor + 0x230) = 0x43;
                 }
             }
         } else {
-            char* pad;
-            flag = 0;
-            dir = -1;
-            fn_8030AAF4(*(int*)(p + 0x90) & 3);
-            pad = fn_8008E328();
-            if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 0x100)) {
-                *(unsigned char*)(p + 0x244) = 0;
-                *(unsigned char*)(p + 0x11c) = 0;
-                if (*(int*)(p + 0x240) == *(int*)(p + 0x23c)) {
-                    fn_80230EB8(*(int*)(p + 0x90) & 3, 0x58);
+            char* padState;
+            directionSelected = 0;
+            direction = -1;
+            fn_8030AAF4(*(int*)(actor + 0x90) & 3);
+            padState = fn_8008E328();
+            if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 0x100)) {
+                *(unsigned char*)(actor + 0x244) = 0;
+                *(unsigned char*)(actor + 0x11c) = 0;
+                if (*(int*)(actor + 0x240) == *(int*)(actor + 0x23c)) {
+                    fn_80230EB8(*(int*)(actor + 0x90) & 3, 0x58);
                 }
-                goto setAnim;
+                goto setAnimation;
             }
-            if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 0x200) || fn_8022C5EC(*(int*)(p + 0x90) & 3, 0x40)) {
-                *(unsigned char*)(p + 0x244) = 1;
-                *(unsigned char*)(p + 0x11c) = 0;
-                fn_80230EB8(*(int*)(p + 0x90) & 3, 0x58);
-                goto setAnim;
+            if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 0x200) || fn_8022C5EC(*(int*)(actor + 0x90) & 3, 0x40)) {
+                *(unsigned char*)(actor + 0x244) = 1;
+                *(unsigned char*)(actor + 0x11c) = 0;
+                fn_80230EB8(*(int*)(actor + 0x90) & 3, 0x58);
+                goto setAnimation;
             }
             {
-                char* base = *(char**)(p + 4);
-                if (*(unsigned char*)(base + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
-                    *(int*)(p + 0x23c) = 5;
-                    goto setAnim;
+                char* roomOffset = *(char**)(actor + 4);
+                if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+                    *(int*)(actor + 0x23c) = 5;
+                    goto setAnimation;
                 }
             }
-            if (fn_8022C52C(*(int*)(p + 0x90) & 3, 0x40)) {
-                if (fn_8022C9AC(*(int*)(p + 0x90) & 3)) {
-                    if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 8)) {
-                        dir = 0;
-                    } else if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 4)) {
-                        dir = 1;
-                    } else if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 1)) {
-                        dir = 2;
-                    } else if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 2)) {
-                        dir = 3;
+            if (fn_8022C52C(*(int*)(actor + 0x90) & 3, 0x40)) {
+                if (fn_8022C9AC(*(int*)(actor + 0x90) & 3)) {
+                    if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 8)) {
+                        direction = 0;
+                    } else if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 4)) {
+                        direction = 1;
+                    } else if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 1)) {
+                        direction = 2;
+                    } else if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 2)) {
+                        direction = 3;
                     }
                 } else {
-                    goto flagTest;
+                    goto commitDirection;
                 }
             } else {
-                goto eBlock;
+                goto checkStick;
             }
-dirTest:
-            if (dir >= 0) {
-                if (dir == 0) {
-                    if (*(unsigned char*)(p + 0x24c) == 0) {
-                        *(int*)(p + 0x23c) = 1;
+applyDirection:
+            if (direction >= 0) {
+                if (direction == 0) {
+                    if (*(unsigned char*)(actor + 0x24c) == 0) {
+                        *(int*)(actor + 0x23c) = 1;
                     } else {
-                        *(int*)(p + 0x23c) = 2;
+                        *(int*)(actor + 0x23c) = 2;
                     }
-                } else if (dir == 1) {
-                    *(int*)(p + 0x23c) = 1;
-                } else if (dir == 2) {
-                    if (*(unsigned char*)(p + 0x24c) == 0) {
-                        *(int*)(p + 0x23c) = 0;
+                } else if (direction == 1) {
+                    *(int*)(actor + 0x23c) = 1;
+                } else if (direction == 2) {
+                    if (*(unsigned char*)(actor + 0x24c) == 0) {
+                        *(int*)(actor + 0x23c) = 0;
                     } else {
-                        *(int*)(p + 0x23c) = 3;
+                        *(int*)(actor + 0x23c) = 3;
                     }
                 } else {
-                    *(int*)(p + 0x23c) = 0;
+                    *(int*)(actor + 0x23c) = 0;
                 }
-                flag = 1;
+                directionSelected = 1;
             }
-flagTest:
-            if (flag == 1) {
-                *(unsigned char*)(p + 0x244) = 0;
-                if (*(int*)(p + 0x240) == *(int*)(p + 0x23c)) {
-                    fn_80230EB8(*(int*)(p + 0x90) & 3, 0x58);
+commitDirection:
+            if (directionSelected == 1) {
+                *(unsigned char*)(actor + 0x244) = 0;
+                if (*(int*)(actor + 0x240) == *(int*)(actor + 0x23c)) {
+                    fn_80230EB8(*(int*)(actor + 0x90) & 3, 0x58);
                 }
-                *(int*)(p + 0x250) = 6;
-                *(int*)(p + 0x238) = 0;
+                *(int*)(actor + 0x250) = 6;
+                *(int*)(actor + 0x238) = 0;
             }
-            goto setAnim;
-eBlock:
-            if (pad != 0 && *(unsigned char*)(p + 0x244) == 1 && fn_8022C9AC(*(int*)(p + 0x90) & 3) &&
-                *(float*)(pad + 0x60) > lbl_80540760) {
-                short a = *(short*)(pad + 0x64);
-                if (a < -0x7000 || a >= 0x7000) {
-                    dir = 0;
-                } else if (a >= -0x5000 && a < -0x3000) {
-                    dir = 2;
-                } else if (a >= -0x1000 && a < 0x1000) {
-                    dir = 1;
-                } else if (a >= 0x3000 && a < 0x5000) {
-                    dir = 3;
+            goto setAnimation;
+checkStick:
+            if (padState != 0 && *(unsigned char*)(actor + 0x244) == 1 && fn_8022C9AC(*(int*)(actor + 0x90) & 3) &&
+                *(float*)(padState + 0x60) > lbl_80540760) {
+                short stickAngle = *(short*)(padState + 0x64);
+                if (stickAngle < -0x7000 || stickAngle >= 0x7000) {
+                    direction = 0;
+                } else if (stickAngle >= -0x5000 && stickAngle < -0x3000) {
+                    direction = 2;
+                } else if (stickAngle >= -0x1000 && stickAngle < 0x1000) {
+                    direction = 1;
+                } else if (stickAngle >= 0x3000 && stickAngle < 0x5000) {
+                    direction = 3;
                 }
-                goto dirTest;
+                goto applyDirection;
             }
-            if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 1)) {
-                fn_801F0D20(p, 0x46);
-                if (*(unsigned char*)(p + 0x24c) != 0) {
-                    const int* row = leftA;
-                    *(int*)(p + 0x23c) = row[*(int*)(p + 0x23c)];
+            if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 1)) {
+                fn_801F0D20(actor, 0x46);
+                if (*(unsigned char*)(actor + 0x24c) != 0) {
+                    const int* selectionMap = leftFull;
+                    *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
                 } else {
-                    const int* row = leftB;
-                    *(int*)(p + 0x23c) = row[*(int*)(p + 0x23c)];
+                    const int* selectionMap = leftLimited;
+                    *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
                 }
-            } else if (fn_8022C5EC(*(int*)(p + 0x90) & 3, 2)) {
-                fn_801F0D20(p, 0x46);
-                if (*(unsigned char*)(p + 0x24c) != 0) {
-                    const int* row = rightA;
-                    *(int*)(p + 0x23c) = row[*(int*)(p + 0x23c)];
+            } else if (fn_8022C5EC(*(int*)(actor + 0x90) & 3, 2)) {
+                fn_801F0D20(actor, 0x46);
+                if (*(unsigned char*)(actor + 0x24c) != 0) {
+                    const int* selectionMap = rightFull;
+                    *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
                 } else {
-                    const int* row = rightB;
-                    *(int*)(p + 0x23c) = row[*(int*)(p + 0x23c)];
+                    const int* selectionMap = rightLimited;
+                    *(int*)(actor + 0x23c) = selectionMap[*(int*)(actor + 0x23c)];
                 }
             }
-setAnim:
-            if (*(unsigned char*)(p + 0x24c) != 0) {
-                *(int*)(p + 0x230) = animA[*(int*)(p + 0x23c)];
+setAnimation:
+            if (*(unsigned char*)(actor + 0x24c) != 0) {
+                *(int*)(actor + 0x230) = fullAnimations[*(int*)(actor + 0x23c)];
             } else {
-                *(int*)(p + 0x230) = animB[*(int*)(p + 0x23c)];
+                *(int*)(actor + 0x230) = limitedAnimations[*(int*)(actor + 0x23c)];
             }
         }
     }
-    *(int*)(p + 0x238) += 1;
-    if (*(int*)(p + 0x238) >= 12) {
-        *(int*)(p + 0x238) = 0;
+    *(int*)(actor + 0x238) += 1;
+    if (*(int*)(actor + 0x238) >= 12) {
+        *(int*)(actor + 0x238) = 0;
     }
     {
-        char* base = *(char**)(p + 4);
-        if (*(unsigned char*)(base + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
-            if (*(unsigned char*)(p + 0x24c) != 0) {
-                *(int*)(p + 0x230) = 0x3f;
+        char* roomOffset = *(char**)(actor + 4);
+        if (*(unsigned char*)(roomOffset + ((int)fn_802D6A9C() + 0x10000) + 0x31df) != 0) {
+            if (*(unsigned char*)(actor + 0x24c) != 0) {
+                *(int*)(actor + 0x230) = 0x3f;
             } else {
-                *(int*)(p + 0x230) = 0x44;
+                *(int*)(actor + 0x230) = 0x44;
             }
-        } else if (*(int*)(p + 0x238) >= 6) {
-            if (*(unsigned char*)(p + 0x24c) != 0) {
-                *(int*)(p + 0x230) = 0x3d;
+        } else if (*(int*)(actor + 0x238) >= 6) {
+            if (*(unsigned char*)(actor + 0x24c) != 0) {
+                *(int*)(actor + 0x230) = 0x3d;
             } else {
-                *(int*)(p + 0x230) = 0x43;
+                *(int*)(actor + 0x230) = 0x43;
             }
         }
     }
