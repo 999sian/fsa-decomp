@@ -150,7 +150,7 @@ extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" void fn_80458FF0(void* obj, s32 a, s32 b, s32 c);
 extern u8 sincosTable___5JMath[];
-extern u16 lbl_8053A108[4];
+extern u16 sTtatEffectIds[4];
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F37AC(void* this_, s32 kind, void* pos, s32 a, s32 b, s32 id);
@@ -225,7 +225,7 @@ extern "C" void Ttat_UpdateParent(void* this_) {
             forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)fn_8013C824() + 0xc), *(void**)(t + 0x2b8));
             *(s32*)(t + 0x2b8) = 0;
         }
-        *(void**)(t + 0x2b8) = fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, lbl_8053A108[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
+        *(void**)(t + 0x2b8) = fn_8013CC50(*(s32*)(t + 0x4), t + 0xc, sTtatEffectIds[4 - *(s32*)(t + 0x250)], 0, 0, 0, 0, 1, lbl_8053E6E8);
     }
     fn_8013CB44(*(void**)(t + 0x2b8), t + 0xc, 0, 0, 1);
 
@@ -681,7 +681,7 @@ extern "C" void fn_801AA508(TtatWork* p) {
         p->life = 4;
         p->frame = p->life;
         p->moveBox.set(-16.0f, 16.0f);
-        p->emitter = fn_8013CC50(p->room, &p->pos, lbl_8053A108[0], 0, 0, 0, 0, 1, 1.0f);
+        p->emitter = fn_8013CC50(p->room, &p->pos, sTtatEffectIds[0], 0, 0, 0, 0, 1, 1.0f);
         for (int i = 0; i < 4; i++) {
             p->handles[i] = Actor_CreateByID(fn_801F856C(), 'TTAT', p->room, &p->childPos[i], i + 1, -1, -1);
             id = p->handles[i];
