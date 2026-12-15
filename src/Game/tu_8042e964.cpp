@@ -479,69 +479,70 @@ void fn_804310CC(T80431_Owner* self) {
 
 extern "C" s16 lbl_80543AE8[3];
 extern "C" s16 lbl_80543AF0[3];
-BOOL fn_80431174(T80431_Owner* self, u8 flag) {
-    if (self->screen->search('Pwcur01')->isVisible()) {
+BOOL fn_80431174(T80431_Owner* message, u8 choice) {
+    // Center both cursor panes on the selected choice and cycle their tilt at random intervals.
+    if (message->screen->search('Pwcur01')->isVisible()) {
         f32 y;
         f32 x;
-        self->timer -= 1;
-        if (self->timer <= 0) {
-            T8042_Game* g = lbl_8053AAF8;
-            self->timer = (s32)(lbl_80543B94 * g->rnd.get_ufloat_1()) + 10;
-            if (self->feb < 2) {
-                self->feb++;
+        message->timer -= 1;
+        if (message->timer <= 0) {
+            T8042_Game* game = lbl_8053AAF8;
+            message->timer = (s32)(lbl_80543B94 * game->rnd.get_ufloat_1()) + 10;
+            if (message->feb < 2) {
+                message->feb++;
             } else {
-                self->feb = 0;
+                message->feb = 0;
             }
         }
-        T80431_Pane* tb = (T80431_Pane*)self->screen->search('Twt01');
+        T80431_Pane* textPane = (T80431_Pane*)message->screen->search('Twt01');
         f32 width;
-        f32 bx = self->screen->search('Twt01')->getBounds()->i.x;
-        width = tb->sw;
-        width -= tb->w;
-        x = width * lbl_80543B18 + bx;
-        tb = (T80431_Pane*)self->screen->search('Twt01');
+        f32 left = message->screen->search('Twt01')->getBounds()->i.x;
+        width = textPane->sw;
+        width -= textPane->w;
+        x = width * lbl_80543B18 + left;
+        textPane = (T80431_Pane*)message->screen->search('Twt01');
         f32 height;
-        f32 by = self->screen->search('Twt01')->getBounds()->i.y;
-        height = tb->sh;
-        height -= tb->h;
-        y = height * lbl_80543B18 + by;
-        if (flag == 0) {
-            T80431_Pane* cur = (T80431_Pane*)self->screen->search('Pwcur01');
-            f32 cw;
-            f32 space;
-            space = self->choiceWidth[0];
-            space -= self->choiceWidth[3];
-            cw = cur->sw - cur->w;
-            cw = space - cw;
-            x += cw * lbl_80543B18;
+        f32 top = message->screen->search('Twt01')->getBounds()->i.y;
+        height = textPane->sh;
+        height -= textPane->h;
+        y = height * lbl_80543B18 + top;
+        if (choice == 0) {
+            T80431_Pane* cursor = (T80431_Pane*)message->screen->search('Pwcur01');
+            f32 cursorWidth;
+            f32 availableWidth;
+            availableWidth = message->choiceWidth[0];
+            availableWidth -= message->choiceWidth[3];
+            cursorWidth = cursor->sw - cursor->w;
+            cursorWidth = availableWidth - cursorWidth;
+            x += cursorWidth * lbl_80543B18;
         } else {
-            T80431_Pane* cur = (T80431_Pane*)self->screen->search('Pwcur01');
-            f32 space = self->choiceWidth[1] - self->choiceWidth[3];
-            f32 cw = cur->sw - cur->w;
-            f32 offset = self->choiceX[1] - self->choiceX[0];
+            T80431_Pane* cursor = (T80431_Pane*)message->screen->search('Pwcur01');
+            f32 availableWidth = message->choiceWidth[1] - message->choiceWidth[3];
+            f32 cursorWidth = cursor->sw - cursor->w;
+            f32 offset = message->choiceX[1] - message->choiceX[0];
             f32 half = 0.5f;
-            x += centerOffset80431(space, cw, offset);
+            x += centerOffset80431(availableWidth, cursorWidth, offset);
         }
-        T80431_Pane* pcur = (T80431_Pane*)self->screen->search('Pwcur01');
-        f32 hdiff = pcur->sh - pcur->h;
-        f32 fa = ((T80431_Pane*)self->screen->search('Twt01'))->f118;
-        tb = (T80431_Pane*)self->screen->search('Twt01');
-        f32 sizeOffset = (fa - hdiff) / 2.0f;
-        f32 lines = (f32)self->lineCount;
-        f32 lineOffset = ((f32*)((char*)self + 0xd8))[flag] - lines / 2.0f - lbl_80543B28;
-        y += lineOffset * tb->f118 + sizeOffset;
-        self->screen->search('Pwcur01')->move(x, y);
-        self->screen->search('Pwcur02')->move(x, y);
-        T80431_Pane* pa = (T80431_Pane*)self->screen->search('Pwcur01');
-        f32 hh = pa->sh - pa->h;
-        T80431_Pane* pb = (T80431_Pane*)self->screen->search('Pwcur01');
-        J2DPane* rotate1 = self->screen->search('Pwcur01');
-        rotate1->rotate(lbl_80543B18 * (pb->sw - pb->w), lbl_80543B18 * hh, J2DROTATE_Z, (f32)lbl_80543AE8[self->feb]);
-        T80431_Pane* pa2 = (T80431_Pane*)self->screen->search('Pwcur02');
-        f32 hh2 = pa2->sh - pa2->h;
-        T80431_Pane* pb2 = (T80431_Pane*)self->screen->search('Pwcur02');
-        J2DPane* rotate2 = self->screen->search('Pwcur02');
-        rotate2->rotate(lbl_80543B18 * (pb2->sw - pb2->w), lbl_80543B18 * hh2, J2DROTATE_Z, (f32)lbl_80543AF0[self->feb]);
+        T80431_Pane* cursorPane = (T80431_Pane*)message->screen->search('Pwcur01');
+        f32 cursorHeight = cursorPane->sh - cursorPane->h;
+        f32 lineHeight = ((T80431_Pane*)message->screen->search('Twt01'))->f118;
+        textPane = (T80431_Pane*)message->screen->search('Twt01');
+        f32 sizeOffset = (lineHeight - cursorHeight) / 2.0f;
+        f32 lines = (f32)message->lineCount;
+        f32 lineOffset = message->choiceLine[choice] - lines / 2.0f - lbl_80543B28;
+        y += lineOffset * textPane->f118 + sizeOffset;
+        message->screen->search('Pwcur01')->move(x, y);
+        message->screen->search('Pwcur02')->move(x, y);
+        T80431_Pane* firstBounds = (T80431_Pane*)message->screen->search('Pwcur01');
+        f32 firstHeight = firstBounds->sh - firstBounds->h;
+        T80431_Pane* firstPane = (T80431_Pane*)message->screen->search('Pwcur01');
+        J2DPane* firstCursor = message->screen->search('Pwcur01');
+        firstCursor->rotate(lbl_80543B18 * (firstPane->sw - firstPane->w), lbl_80543B18 * firstHeight, J2DROTATE_Z, (f32)lbl_80543AE8[message->feb]);
+        T80431_Pane* secondBounds = (T80431_Pane*)message->screen->search('Pwcur02');
+        f32 secondHeight = secondBounds->sh - secondBounds->h;
+        T80431_Pane* secondPane = (T80431_Pane*)message->screen->search('Pwcur02');
+        J2DPane* secondCursor = message->screen->search('Pwcur02');
+        secondCursor->rotate(lbl_80543B18 * (secondPane->sw - secondPane->w), lbl_80543B18 * secondHeight, J2DROTATE_Z, (f32)lbl_80543AF0[message->feb]);
     }
     return FALSE;
 }
