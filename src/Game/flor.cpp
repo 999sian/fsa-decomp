@@ -1,6 +1,7 @@
 // TU 0x8020db74-0x8020f798 (actor FLOR).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
+#include "Game/Flor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
