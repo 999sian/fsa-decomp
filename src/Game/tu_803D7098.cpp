@@ -584,132 +584,133 @@ extern "C" void fn_803D8718(u8* param_1) {
     }
 }
 
-extern "C" void fn_803D87C0(u8* param_1) {
-    u8 mask;
-    u8* lbl;
-    s32 j;
-    s32 count;
-    const u64* k26;
-    const u64* k25;
-    s32* cnt;
-    const u64* k23;
-    const u64* k22;
-    const u64* k19;
-    const u64* k20;
-    const u64* k21;
-    const u64* k26o;
-    const u64* k25o;
-    s32 n;
-    J2DPane* p;
+// Set up the player and stage panes, then reset the selection screen controls.
+extern "C" void fn_803D87C0(u8* screen) {
+    u8 playerBit;
+    u8* selection;
+    s32 stage;
+    s32 stageCount;
+    const u64* stageTag;
+    const u64* shadowTag;
+    s32* playerStageCounts;
+    const u64* iconTag;
+    const u64* cursorTag;
+    const u64* blackTag;
+    const u64* dataTag;
+    const u64* nameTag;
+    const u64* firstStageTag;
+    const u64* firstShadowTag;
+    s32 row;
+    J2DPane* pane;
 
     fn_804310CC(lbl_8053AEC0);
-    k19 = sPlayerBlackTags;
-    k20 = sPlayerDataTags;
-    k21 = sPlayerNameTags;
-    for (n = 0; n < 3; n++) {
-        if (n >= fn_80138A30(lbl_8053AAF8) - 1) {
-            p = (*(J2DPane**)(param_1 + 4))->search(*k19);
-            p->show();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k20);
-            p->hide();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k21);
-            p->hide();
+    blackTag = sPlayerBlackTags;
+    dataTag = sPlayerDataTags;
+    nameTag = sPlayerNameTags;
+    for (row = 0; row < 3; row++) {
+        if (row >= fn_80138A30(lbl_8053AAF8) - 1) {
+            pane = (*(J2DPane**)(screen + 4))->search(*blackTag);
+            pane->show();
+            pane = (*(J2DPane**)(screen + 4))->search(*dataTag);
+            pane->hide();
+            pane = (*(J2DPane**)(screen + 4))->search(*nameTag);
+            pane->hide();
         } else {
-            p = (*(J2DPane**)(param_1 + 4))->search(*k19);
-            p->hide();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k20);
-            p->show();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k21);
-            p->show();
+            pane = (*(J2DPane**)(screen + 4))->search(*blackTag);
+            pane->hide();
+            pane = (*(J2DPane**)(screen + 4))->search(*dataTag);
+            pane->show();
+            pane = (*(J2DPane**)(screen + 4))->search(*nameTag);
+            pane->show();
         }
-        k19++;
-        k20++;
-        k21++;
+        blackTag++;
+        dataTag++;
+        nameTag++;
     }
 
-    lbl = (u8*)lbl_80529DEC;
-    k23 = sPlayerIconTags;
-    k22 = sPlayerCursorTags;
-    cnt = (s32*)lbl;
-    k26o = sStageTags[0];
-    k25o = sStageShadowTags[0];
-    for (s32 i = 0; i < 4; i++) {
-        mask = (u8)(1 << i);
-        count = *(s32*)((u8*)cnt + 0x140);
-        if (fsaSelectionFlag(lbl, mask) & 1) {
-            *(s16*)(param_1 + 0x68) = i;
-            p = (*(J2DPane**)(param_1 + 4))->search(*k23);
-            p->show();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k22);
-            p->show();
+    selection = (u8*)lbl_80529DEC;
+    iconTag = sPlayerIconTags;
+    cursorTag = sPlayerCursorTags;
+    playerStageCounts = (s32*)selection;
+    firstStageTag = sStageTags[0];
+    firstShadowTag = sStageShadowTags[0];
+    for (s32 player = 0; player < 4; player++) {
+        playerBit = (u8)(1 << player);
+        stageCount = *(s32*)((u8*)playerStageCounts + 0x140);
+        if (fsaSelectionFlag(selection, playerBit) & 1) {
+            *(s16*)(screen + 0x68) = player;
+            pane = (*(J2DPane**)(screen + 4))->search(*iconTag);
+            pane->show();
+            pane = (*(J2DPane**)(screen + 4))->search(*cursorTag);
+            pane->show();
         } else {
-            p = (*(J2DPane**)(param_1 + 4))->search(*k23);
-            p->hide();
-            p = (*(J2DPane**)(param_1 + 4))->search(*k22);
-            p->hide();
+            pane = (*(J2DPane**)(screen + 4))->search(*iconTag);
+            pane->hide();
+            pane = (*(J2DPane**)(screen + 4))->search(*cursorTag);
+            pane->hide();
         }
-        k26 = k26o;
-        k25 = k25o;
-        for (j = 0; j < 16; j++) {
-            if (j < count && (((u8*)lbl_8053AAF8)[0x82] & mask)) {
-                if ((lbl[0x243] & mask) && j == count - 1) {
-                    *(s16*)(param_1 + 0x6a) = j;
-                    p = (*(J2DPane**)(param_1 + 4))->search(*k26);
-                    p->hide();
-                    p = (*(J2DPane**)(param_1 + 4))->search(*k25);
-                    p->hide();
+        stageTag = firstStageTag;
+        shadowTag = firstShadowTag;
+        for (stage = 0; stage < 16; stage++) {
+            if (stage < stageCount && (((u8*)lbl_8053AAF8)[0x82] & playerBit)) {
+                if ((selection[0x243] & playerBit) && stage == stageCount - 1) {
+                    *(s16*)(screen + 0x6a) = stage;
+                    pane = (*(J2DPane**)(screen + 4))->search(*stageTag);
+                    pane->hide();
+                    pane = (*(J2DPane**)(screen + 4))->search(*shadowTag);
+                    pane->hide();
                 } else {
-                    p = (*(J2DPane**)(param_1 + 4))->search(*k26);
-                    p->show();
-                    p = (*(J2DPane**)(param_1 + 4))->search(*k25);
-                    p->show();
-                    p = (*(J2DPane**)(param_1 + 4))->search(*k25);
-                    p->setAlpha(0);
+                    pane = (*(J2DPane**)(screen + 4))->search(*stageTag);
+                    pane->show();
+                    pane = (*(J2DPane**)(screen + 4))->search(*shadowTag);
+                    pane->show();
+                    pane = (*(J2DPane**)(screen + 4))->search(*shadowTag);
+                    pane->setAlpha(0);
                 }
             } else {
-                p = (*(J2DPane**)(param_1 + 4))->search(*k26);
-                p->hide();
-                p = (*(J2DPane**)(param_1 + 4))->search(*k25);
-                p->hide();
+                pane = (*(J2DPane**)(screen + 4))->search(*stageTag);
+                pane->hide();
+                pane = (*(J2DPane**)(screen + 4))->search(*shadowTag);
+                pane->hide();
             }
-            k26++;
-            k25++;
+            stageTag++;
+            shadowTag++;
         }
-        cnt++;
-        k23++;
-        k22++;
-        k26o += 0x10;
-        k25o += 0x10;
+        playerStageCounts++;
+        iconTag++;
+        cursorTag++;
+        firstStageTag += 0x10;
+        firstShadowTag += 0x10;
     }
 
-    p = (*(J2DPane**)(param_1 + 8))->search('P0kak00');
-    p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 8))->search('P0ka00');
-    p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 8))->search('Pstarli');
-    p->setAlpha(0);
-    PaneState_MoveFromCenter(*(u8**)(param_1 + 0x30), lbl_80543534, lbl_80543530);
-    *(u16*)(*(u8**)(param_1 + 0x30) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(u8**)(param_1 + 0x48), lbl_80543534, lbl_80543530);
-    *(u16*)(*(u8**)(param_1 + 0x48) + 0x22) = 0;
-    for (s32 i = 0; i < 4; i++) {
-        PaneState_MoveFromCenter(*(u8**)(param_1 + 0x34 + i * 4), lbl_80543534, lbl_80543538);
-        *(u16*)(*(u8**)(param_1 + 0x34 + i * 4) + 0x22) = 0;
+    pane = (*(J2DPane**)(screen + 8))->search('P0kak00');
+    pane->setAlpha(0);
+    pane = (*(J2DPane**)(screen + 8))->search('P0ka00');
+    pane->setAlpha(0);
+    pane = (*(J2DPane**)(screen + 8))->search('Pstarli');
+    pane->setAlpha(0);
+    PaneState_MoveFromCenter(*(u8**)(screen + 0x30), lbl_80543534, lbl_80543530);
+    *(u16*)(*(u8**)(screen + 0x30) + 0x22) = 0;
+    PaneState_MoveFromCenter(*(u8**)(screen + 0x48), lbl_80543534, lbl_80543530);
+    *(u16*)(*(u8**)(screen + 0x48) + 0x22) = 0;
+    for (s32 paneIndex = 0; paneIndex < 4; paneIndex++) {
+        PaneState_MoveFromCenter(*(u8**)(screen + 0x34 + paneIndex * 4), lbl_80543534, lbl_80543538);
+        *(u16*)(*(u8**)(screen + 0x34 + paneIndex * 4) + 0x22) = 0;
     }
-    void* resource = GetSharedArchiveResource('TIMG', (void*)"kk_kettei_01.bti");
-    fn_80440D78(lbl_8053AED8, resource);
+    void* confirmTexture = GetSharedArchiveResource('TIMG', (void*)"kk_kettei_01.bti");
+    fn_80440D78(lbl_8053AED8, confirmTexture);
     GetSharedArchiveResource('TIMG', (void*)"kk_modoru_01.bti");
     fn_80440BF4(lbl_8053AED8, 0);
-    (*(u8**)(*(u8**)(param_1 + 0x2c) + 4))[0xb0] = 0;
-    p = (J2DPane*)*(u8**)(*(u8**)(param_1 + 0x2c) + 4);
-    p->setAlpha(0);
-    p = (*(J2DPane**)(param_1 + 4))->search('Paccur01');
-    p->setAlpha(0);
-    for (s32 i = 0; i < 2; i++) {
-        PaneState_MoveFromCenter(*(u8**)(param_1 + 0x24 + i * 4), lbl_80543534, lbl_8054353C);
-        *(u16*)(*(u8**)(param_1 + 0x24 + i * 4) + 0x22) = 0;
+    (*(u8**)(*(u8**)(screen + 0x2c) + 4))[0xb0] = 0;
+    pane = (J2DPane*)*(u8**)(*(u8**)(screen + 0x2c) + 4);
+    pane->setAlpha(0);
+    pane = (*(J2DPane**)(screen + 4))->search('Paccur01');
+    pane->setAlpha(0);
+    for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
+        PaneState_MoveFromCenter(*(u8**)(screen + 0x24 + paneIndex * 4), lbl_80543534, lbl_8054353C);
+        *(u16*)(*(u8**)(screen + 0x24 + paneIndex * 4) + 0x22) = 0;
     }
-    lbl[0x243] = 0;
+    selection[0x243] = 0;
     fn_80458FF0(lbl_8053AF80, 0x1000005, 1, 0);
 }
 
