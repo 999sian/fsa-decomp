@@ -3356,46 +3356,47 @@ inline void faceDown(char* p, s32 d) {
     setOfs30c(p, 0.0f, 16.0f);
     S32(p, 0x3f0) = d;
 }
-void fn_802765C0(char* p) {
-    s16 a = S16(p, 0x11c0);
-    if (a < -0x7000) {
-        faceLeft(p, 1);
-    } else if (a < -0x5000) {
-        setBox(p, 0x4b0, po_->pos.x - 24.0f, po_->pos.y - 24.0f, po_->pos.x - 8.0f, po_->pos.y - 8.0f);
-        setBox(p, 0x4a0, po_->pos.x - 16.0f, po_->pos.y - 16.0f, po_->pos.x, po_->pos.y);
-        setOfs30c(p, -16.0f, -16.0f);
-        if (S32(p, 0x3f0) != 3 || S32(p, 0x3f0) != 1) {
-            S32(p, 0x3f0) = 3;
+// Set the player's forward boxes and interaction point from the facing angle.
+void fn_802765C0(char* player) {
+    s16 facingAngle = S16(player, 0x11c0);
+    if (facingAngle < -0x7000) {
+        faceLeft(player, 1);
+    } else if (facingAngle < -0x5000) {
+        setBox(player, 0x4b0, po_->pos.x - 24.0f, po_->pos.y - 24.0f, po_->pos.x - 8.0f, po_->pos.y - 8.0f);
+        setBox(player, 0x4a0, po_->pos.x - 16.0f, po_->pos.y - 16.0f, po_->pos.x, po_->pos.y);
+        setOfs30c(player, -16.0f, -16.0f);
+        if (S32(player, 0x3f0) != 3 || S32(player, 0x3f0) != 1) {
+            S32(player, 0x3f0) = 3;
         }
-    } else if (a < -0x3000) {
-        faceUp(p, 3);
-    } else if (a < -0x1000) {
-        setBox(p, 0x4b0, 8.0f + po_->pos.x, po_->pos.y - 24.0f, 24.0f + po_->pos.x, po_->pos.y - 8.0f);
-        setBox(p, 0x4a0, po_->pos.x, po_->pos.y - 16.0f, 16.0f + po_->pos.x, po_->pos.y);
-        setOfs30c(p, 16.0f, -16.0f);
-        if (S32(p, 0x3f0) != 3 || S32(p, 0x3f0) != 0) {
-            S32(p, 0x3f0) = 3;
+    } else if (facingAngle < -0x3000) {
+        faceUp(player, 3);
+    } else if (facingAngle < -0x1000) {
+        setBox(player, 0x4b0, 8.0f + po_->pos.x, po_->pos.y - 24.0f, 24.0f + po_->pos.x, po_->pos.y - 8.0f);
+        setBox(player, 0x4a0, po_->pos.x, po_->pos.y - 16.0f, 16.0f + po_->pos.x, po_->pos.y);
+        setOfs30c(player, 16.0f, -16.0f);
+        if (S32(player, 0x3f0) != 3 || S32(player, 0x3f0) != 0) {
+            S32(player, 0x3f0) = 3;
         }
-    } else if (a < 0x1000) {
-        faceRight(p, 0);
-    } else if (a < 0x3000) {
-        setBox(p, 0x4b0, 8.0f + po_->pos.x, 8.0f + po_->pos.y, 24.0f + po_->pos.x, 24.0f + po_->pos.y);
-        setBox(p, 0x4a0, po_->pos.x, po_->pos.y, 16.0f + po_->pos.x, 16.0f + po_->pos.y);
-        setOfs30c(p, 16.0f, 16.0f);
-        if (S32(p, 0x3f0) != 2 || S32(p, 0x3f0) != 0) {
-            S32(p, 0x3f0) = 2;
+    } else if (facingAngle < 0x1000) {
+        faceRight(player, 0);
+    } else if (facingAngle < 0x3000) {
+        setBox(player, 0x4b0, 8.0f + po_->pos.x, 8.0f + po_->pos.y, 24.0f + po_->pos.x, 24.0f + po_->pos.y);
+        setBox(player, 0x4a0, po_->pos.x, po_->pos.y, 16.0f + po_->pos.x, 16.0f + po_->pos.y);
+        setOfs30c(player, 16.0f, 16.0f);
+        if (S32(player, 0x3f0) != 2 || S32(player, 0x3f0) != 0) {
+            S32(player, 0x3f0) = 2;
         }
-    } else if (a < 0x5000) {
-        faceDown(p, 2);
-    } else if (a < 0x7000) {
-        setBox(p, 0x4b0, po_->pos.x - 24.0f, 8.0f + po_->pos.y, po_->pos.x - 8.0f, 24.0f + po_->pos.y);
-        setBox(p, 0x4a0, po_->pos.x - 16.0f, po_->pos.y, po_->pos.x, 16.0f + po_->pos.y);
-        setOfs30c(p, -16.0f, 16.0f);
-        if (S32(p, 0x3f0) != 2 || S32(p, 0x3f0) != 1) {
-            S32(p, 0x3f0) = 2;
+    } else if (facingAngle < 0x5000) {
+        faceDown(player, 2);
+    } else if (facingAngle < 0x7000) {
+        setBox(player, 0x4b0, po_->pos.x - 24.0f, 8.0f + po_->pos.y, po_->pos.x - 8.0f, 24.0f + po_->pos.y);
+        setBox(player, 0x4a0, po_->pos.x - 16.0f, po_->pos.y, po_->pos.x, 16.0f + po_->pos.y);
+        setOfs30c(player, -16.0f, 16.0f);
+        if (S32(player, 0x3f0) != 2 || S32(player, 0x3f0) != 1) {
+            S32(player, 0x3f0) = 2;
         }
     } else {
-        faceLeft(p, 1);
+        faceLeft(player, 1);
     }
 }
 void fn_80276BB8(char* p) {
