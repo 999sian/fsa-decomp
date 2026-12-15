@@ -1,7 +1,7 @@
 // TU 0x802c5950-0x802c8500 (actor DOOR).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
-#include "JSystem/JGeometry/Box.h"
+#include "Game/Door.h"
 
 extern "C" s32 fn_80226BC4(JGeometry::TVec2<f32>* pos, s32 room);
 
