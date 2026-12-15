@@ -1261,7 +1261,7 @@ struct DtorSlot2 {
 
 extern "C" void getTotalFreeSize__7JKRHeapFv(void* p);
 extern "C" void __dl__FPv(void* this_);
-extern void* lbl_804B0288[];
+extern void* gMemCardMenuVtable[];
 extern u8 lbl_80529DEC[];
 
 static inline void DispatchSlot2(char* slot) {
@@ -1272,7 +1272,7 @@ static inline void DispatchSlot2(char* slot) {
 	*(void**)slot = 0;
 }
 
-// fn_803D5710 - actor@lbl_804B0288: destructor (0x1D0). Standard
+// fn_803D5710 - actor@gMemCardMenuVtable: destructor (0x1D0). Standard
 // DESTROYBASE template: manager-notify (getTotalFreeSize__7JKRHeapFv on
 // lbl_80529DEC->0x8) first, then owned-sub-object teardown: singles at
 // 0x4/0x8/0x14, a single+2-element-array pair (0x18 then 0x1c-0x20), a
@@ -1281,7 +1281,7 @@ static inline void DispatchSlot2(char* slot) {
 // conditional chain to __dl__FPv.
 extern "C" void* fn_803D5710(void* this_, s16 how) {
 	if (this_ != 0) {
-		*(void**)this_ = lbl_804B0288;
+		*(void**)this_ = gMemCardMenuVtable;
 		void* mgr = *(void**)(lbl_80529DEC + 0x8);
 		getTotalFreeSize__7JKRHeapFv(mgr);
 
@@ -1329,7 +1329,7 @@ extern void* lbl_804AF86C[];
 typedef void* (*VtSearch)(void*, u32, u32, u32);
 extern "C" void* __nw__FUl(u32 size);
 extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive, u8 flag) {
-	*(void**)self = lbl_804B0288;
+	*(void**)self = gMemCardMenuVtable;
 	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
 	gMemCardMenu = self;
 	self->f2176 = flag;
