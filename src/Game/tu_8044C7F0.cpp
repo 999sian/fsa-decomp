@@ -315,58 +315,67 @@ extern "C" const u16 lbl_80543DD8[4];
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 #pragma peephole reset
-extern "C" void fn_8044D298(u8* self, int index) {
-    const u64* picture;
-    const u64* window;
-    s32 i;
-    J2DPane* pane;
+// Prepare the player pane transition and create its particle emitter if needed.
+extern "C" void fn_8044D298(u8* menu, int playerIndex) {
+    const u64* pictureTag;
+    const u64* windowTag;
+    s32 panelIndex;
+    J2DPane* playerPane;
     f32 height;
     f32 width;
-    if (index < 0) {
+    if (playerIndex < 0) {
         return;
     }
-    if (index > 3) {
+    if (playerIndex > 3) {
         return;
     }
     fn_80134D20(lbl_8053AAF8, 0);
-    self[0x140] = 1;
-    self[0x137] = 1;
-    *(s16*)(self + 0x134) = 0;
-    self[0x138] = index;
-    picture = sMenuPictureTags;
-    window = sMenuWindowTags;
-    for (i = 0; i < 3; i++, picture++, window++) {
-        ((J2DPicture*)(*(J2DPane**)(self + 4))->search(*picture))->setBlackWhite(JUtility::TColor(0, 0, 0, self[0x157]), JUtility::TColor(100, 100, 100, self[0x15f]));
-        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setBlackWhite(JUtility::TColor(80, 80, 80, self[0x147]), JUtility::TColor(80, 80, 80, self[0x14f]));
-        ((J2DWindow*)(*(J2DPane**)(self + 4))->search(*window))->setContentsColor(JUtility::TColor(150, 150, 150, self[0x167]), JUtility::TColor(150, 150, 150, self[0x16b]), JUtility::TColor(150, 150, 150, self[0x16f]), JUtility::TColor(150, 150, 150, self[0x173]));
-        (*(J2DPane**)(self + 4))->search(*window)->setAlpha(200);
+    menu[0x140] = 1;
+    menu[0x137] = 1;
+    *(s16*)(menu + 0x134) = 0;
+    menu[0x138] = playerIndex;
+    pictureTag = sMenuPictureTags;
+    windowTag = sMenuWindowTags;
+    for (panelIndex = 0; panelIndex < 3; panelIndex++, pictureTag++, windowTag++) {
+        ((J2DPicture*)(*(J2DPane**)(menu + 4))->search(*pictureTag))->setBlackWhite(
+            JUtility::TColor(0, 0, 0, menu[0x157]),
+            JUtility::TColor(100, 100, 100, menu[0x15f]));
+        ((J2DWindow*)(*(J2DPane**)(menu + 4))->search(*windowTag))->setBlackWhite(
+            JUtility::TColor(80, 80, 80, menu[0x147]),
+            JUtility::TColor(80, 80, 80, menu[0x14f]));
+        ((J2DWindow*)(*(J2DPane**)(menu + 4))->search(*windowTag))->setContentsColor(
+            JUtility::TColor(150, 150, 150, menu[0x167]),
+            JUtility::TColor(150, 150, 150, menu[0x16b]),
+            JUtility::TColor(150, 150, 150, menu[0x16f]),
+            JUtility::TColor(150, 150, 150, menu[0x173]));
+        (*(J2DPane**)(menu + 4))->search(*windowTag)->setAlpha(200);
     }
-    (*(J2DPane**)(self + 4))->search(sPj2Tags[self[0x138]])->show();
-    (*(J2DPane**)(self + 4))->search(sPj2Tags[self[0x138]])->setAlpha(0);
-    (*(J2DPane**)(self + 4))->search(sPj1Tags[self[0x138]])->setAlpha(0);
-    (*(J2DPane**)(self + 4))->search(sPj3Tags[self[0x138]])->setAlpha(0);
-    if (((void**)(self + 0xb0))[self[0x138]] == NULL) {
-        f32 pos[3];
-        pane = (*(J2DPane**)(self + 4))->search(sPj1Tags[self[0x138]]);
-        height = pane->mBounds.f.y - pane->mBounds.i.y;
-        height = (*(J2DPane**)(self + 4))->search(sPj1Tags[self[0x138]])->getBounds()->i.y +
-                 ((*(J2DPane**)(self + 4))->search('Ndataj01')->getBounds()->i.y +
-                  (*(J2DPane**)(self + 4))->search(sPj2Tags[self[0x138]])->getBounds()->i.y) +
+    (*(J2DPane**)(menu + 4))->search(sPj2Tags[menu[0x138]])->show();
+    (*(J2DPane**)(menu + 4))->search(sPj2Tags[menu[0x138]])->setAlpha(0);
+    (*(J2DPane**)(menu + 4))->search(sPj1Tags[menu[0x138]])->setAlpha(0);
+    (*(J2DPane**)(menu + 4))->search(sPj3Tags[menu[0x138]])->setAlpha(0);
+    if (((void**)(menu + 0xb0))[menu[0x138]] == NULL) {
+        f32 effectPosition[3];
+        playerPane = (*(J2DPane**)(menu + 4))->search(sPj1Tags[menu[0x138]]);
+        height = playerPane->mBounds.f.y - playerPane->mBounds.i.y;
+        height = (*(J2DPane**)(menu + 4))->search(sPj1Tags[menu[0x138]])->getBounds()->i.y +
+                 ((*(J2DPane**)(menu + 4))->search('Ndataj01')->getBounds()->i.y +
+                  (*(J2DPane**)(menu + 4))->search(sPj2Tags[menu[0x138]])->getBounds()->i.y) +
                  height * lbl_80543E00;
-        pane = (*(J2DPane**)(self + 4))->search(sPj1Tags[self[0x138]]);
-        width = pane->mBounds.f.x - pane->mBounds.i.x;
-        pos[0] = (*(J2DPane**)(self + 4))->search(sPj1Tags[self[0x138]])->getBounds()->i.x +
-                 ((*(J2DPane**)(self + 4))->search('Ndataj01')->getBounds()->i.x +
-                  (*(J2DPane**)(self + 4))->search(sPj2Tags[self[0x138]])->getBounds()->i.x) +
+        playerPane = (*(J2DPane**)(menu + 4))->search(sPj1Tags[menu[0x138]]);
+        width = playerPane->mBounds.f.x - playerPane->mBounds.i.x;
+        effectPosition[0] = (*(J2DPane**)(menu + 4))->search(sPj1Tags[menu[0x138]])->getBounds()->i.x +
+                 ((*(J2DPane**)(menu + 4))->search('Ndataj01')->getBounds()->i.x +
+                  (*(J2DPane**)(menu + 4))->search(sPj2Tags[menu[0x138]])->getBounds()->i.x) +
                  width * lbl_80543E00;
-        pos[1] = height;
-        pos[2] = lbl_80543DFC;
-        ((void**)(self + 0xb0))[self[0x138]] = SpawnParticleEffect(0, pos, lbl_80543DD8[self[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
+        effectPosition[1] = height;
+        effectPosition[2] = lbl_80543DFC;
+        ((void**)(menu + 0xb0))[menu[0x138]] = SpawnParticleEffect(0, effectPosition, lbl_80543DD8[menu[0x138]], 0, 0, 0, 0, 1, lbl_80543E04);
     }
-    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) |= 1;
-    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) |= 2;
-    *(u32*)(((u8**)(self + 0xb0))[self[0x138]] + 0xf4) |= 4;
-    (*(J2DPane**)(self + 4))->search('Pcul01')->hide();
+    ((JPABaseEmitter**)(menu + 0xb0))[menu[0x138]]->mFlags |= JPAEMIT_StopEmitting;
+    ((JPABaseEmitter**)(menu + 0xb0))[menu[0x138]]->mFlags |= JPAEMIT_StopCalc;
+    ((JPABaseEmitter**)(menu + 0xb0))[menu[0x138]]->mFlags |= JPAEMIT_StopDraw;
+    (*(J2DPane**)(menu + 4))->search('Pcul01')->hide();
 }
 
 #pragma opt_strength_reduction reset
