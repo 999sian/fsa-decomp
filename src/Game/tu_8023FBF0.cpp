@@ -2550,124 +2550,134 @@ extern "C" u8 fn_802DCD0C(void*);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" void fn_80238244(s32);
 extern "C" s32 fn_80138A30(void*);
-void fn_80248004(char* p, s32 param2, s32 param3) {
-    s32 i;
-    s32 cnt = countSharing3(p);
-    if (cnt > 1 && U8(p, 0x1216) != 1 && U8(p, 0xcfe) != 1 &&
-        (U8(lbl_8053AAF8, 0x7e) == 0 || U8(p, 0xcfe) != 1)) {
-        s32 r28 = fn_8023DE58(fn_8022EA0C(S32(p, 4)));
-        u8 (*map)[0x10000]=(u8(*)[0x10000])fn_802D6A9C();
-        if (map[1][r28+0x31df] != 0 && param2 != 4) {
-            param2 = 5;
+// Change the shared player formation and resync positions and trail history when leaving a linked formation.
+void fn_80248004(char* player, s32 formation, s32 playFeedback) {
+    s32 index;
+    s32 sharingCount = countSharing3(player);
+    if (sharingCount > 1 && U8(player, 0x1216) != 1 && U8(player, 0xcfe) != 1 &&
+        (U8(lbl_8053AAF8, 0x7e) == 0 || U8(player, 0xcfe) != 1)) {
+        s32 leaderRoom = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+        u8 (*roomData)[0x10000] = (u8(*)[0x10000])fn_802D6A9C();
+        if (roomData[1][leaderRoom + 0x31df] != 0 && formation != 4) {
+            formation = 5;
         }
         if (fn_80138A30(lbl_8053AAF8) == 2 || fn_80138A30(lbl_8053AAF8) == 3) {
-            if (param2 == 2) {
-                param2 = 1;
-            } else if (param2 == 3) {
-                param2 = 0;
+            if (formation == 2) {
+                formation = 1;
+            } else if (formation == 3) {
+                formation = 0;
             }
         }
-        if ((u8)param3 == 1 && (u8)fn_8025F448(p)) {
-            if (S32(p,0x120c) != 4) return;
-            switch (param2) { case 5: break; default: return; }
+        if ((u8)playFeedback == 1 && (u8)fn_8025F448(player)) {
+            if (S32(player, 0x120c) != 4) {
+                return;
+            }
+            switch (formation) {
+            case 5:
+                break;
+            default:
+                return;
+            }
         }
-        if (U8(p,0x1214)==0 && S32(p,0x120c)==param2) return;
+        if (U8(player, 0x1214) == 0 && S32(player, 0x120c) == formation) {
+            return;
+        }
         {
-            if (playerSelected(p) && param2 != 4 &&
-                S32(p, 0x120c) == 4) {
-                s32 t = linkIdx(p);
-                if (t != 0) {
-                    f32* s = GetPlayerPosition(fn_8022EA0C(S32(p, 4)));
-                    s32 idx = fn_8023DE58(fn_8022EA0C(S32(p, 4)));
-                    if (!(u8)fn_8030B110(PTR(p, 0xbec), idx, *(JGeometry::TVec3<f32>*)s)) {
-                        s32 old = S32(p, 0x3b4);
-                        S32(p, 0x3b4) = fn_8023DE58(fn_8022EA0C(S32(p, 4)));
-                        S32(p, 0xce0) = old;
-                        S32(p, 0xce4) = S32(p, 0x3b4);
-                        if (S32(p, 0x3b4) >= 8 && old < 8) {
-                            f32* q = fn_8023E32C(fn_8022EA0C(S32(p, 4)));
-                            F32(p, 0xcb0) = q[0];
-                            F32(p, 0xcb4) = q[1];
-                            F32(p, 0xcb8) = q[2];
+            if (playerSelected(player) && formation != 4 &&
+                S32(player, 0x120c) == 4) {
+                s32 linkIndex = linkIdx(player);
+                if (linkIndex != 0) {
+                    f32* leaderPosition = GetPlayerPosition(fn_8022EA0C(S32(player, 4)));
+                    s32 targetRoom = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+                    if (!(u8)fn_8030B110(PTR(player, 0xbec), targetRoom, *(JGeometry::TVec3<f32>*)leaderPosition)) {
+                        s32 previousRoom = S32(player, 0x3b4);
+                        S32(player, 0x3b4) = fn_8023DE58(fn_8022EA0C(S32(player, 4)));
+                        S32(player, 0xce0) = previousRoom;
+                        S32(player, 0xce4) = S32(player, 0x3b4);
+                        if (S32(player, 0x3b4) >= 8 && previousRoom < 8) {
+                            f32* leaderEntryPosition = fn_8023E32C(fn_8022EA0C(S32(player, 4)));
+                            F32(player, 0xcb0) = leaderEntryPosition[0];
+                            F32(player, 0xcb4) = leaderEntryPosition[1];
+                            F32(player, 0xcb8) = leaderEntryPosition[2];
                         }
-                        f32* s2 = GetPlayerPosition(fn_8022EA0C(S32(p, 4)));
-                        F32(p, 0x8) = s2[0];
-                        F32(p, 0xc) = s2[1];
-                        F32(p, 0x10) = s2[2];
-                        F32(p, 0x2c) = F32(p, 0x8);
-                        F32(p, 0x30) = F32(p, 0xc);
-                        F32(p, 0x34) = F32(p, 0x10);
-                        V3(p, 0xcbc) = V3(p, 0x8);
-                        V3(p, 0xd1c) = V3(p, 0xcbc);
+                        f32* targetPosition = GetPlayerPosition(fn_8022EA0C(S32(player, 4)));
+                        F32(player, 0x8) = targetPosition[0];
+                        F32(player, 0xc) = targetPosition[1];
+                        F32(player, 0x10) = targetPosition[2];
+                        F32(player, 0x2c) = F32(player, 0x8);
+                        F32(player, 0x30) = F32(player, 0xc);
+                        F32(player, 0x34) = F32(player, 0x10);
+                        V3(player, 0xcbc) = V3(player, 0x8);
+                        V3(player, 0xd1c) = V3(player, 0xcbc);
                     }
-                    PlayerTrail* tr = (PlayerTrail*)p;
-                    for (i = 0; i < 0x31; i++) {
-                        f32* s3 = fn_8023E4E4(fn_8022EA0C(S32(p, 4)), 0);
-                        tr->pos[i].x = s3[0];
-                        tr->pos[i].y = s3[1];
-                        tr->pos[i].z = s3[2];
-                        tr->onGround[i] = fn_8023E45C(fn_8022EA0C(S32(p, 4)), 0);
+                    PlayerTrail* trail = (PlayerTrail*)player;
+                    for (index = 0; index < 0x31; index++) {
+                        f32* trailPosition = fn_8023E4E4(fn_8022EA0C(S32(player, 4)), 0);
+                        trail->pos[index].x = trailPosition[0];
+                        trail->pos[index].y = trailPosition[1];
+                        trail->pos[index].z = trailPosition[2];
+                        trail->onGround[index] = fn_8023E45C(fn_8022EA0C(S32(player, 4)), 0);
                     }
                     if (!fn_802DCD0C(fn_802D6A9C())) {
-                        U8(p, 0x1216) = 1;
+                        U8(player, 0x1216) = 1;
                     }
                 }
             }
-            for (i = 0; i < 4; i++) {
-                if (fn_8022E438(S32(p, 4), i) && fn_8023ED8C(i) &&
-                    (fn_8022F478(i) || (S32(p, 0x120c) == 4 && param2 != 4))) {
-                    fn_8023ECF0(i);
+            for (index = 0; index < 4; index++) {
+                if (fn_8022E438(S32(player, 4), index) && fn_8023ED8C(index) &&
+                    (fn_8022F478(index) || (S32(player, 0x120c) == 4 && formation != 4))) {
+                    fn_8023ECF0(index);
                     fn_8023105C();
-                    fn_802310F8(i);
+                    fn_802310F8(index);
                 }
             }
-            S32(p, 0x1210) = S32(p, 0x120c);
-            S32(p, 0x120c) = param2;
-            S32(p, 0x1224) = 0;
-            if (S32(p, 0x120c) != 4) {
-                fn_802382D0(S32(p, 4), 0);
+            S32(player, 0x1210) = S32(player, 0x120c);
+            S32(player, 0x120c) = formation;
+            S32(player, 0x1224) = 0;
+            if (S32(player, 0x120c) != 4) {
+                fn_802382D0(S32(player, 4), 0);
             }
-            if (playerSelected(p) && (u8)param3 == 1) {
-                U8(p, 0x121d) = 1;
+            if (playerSelected(player) && (u8)playFeedback == 1) {
+                U8(player, 0x121d) = 1;
             }
-            if (S32(p, 0xd60) < 0) {
-                if (param2 == 4) {
-                    if ((u8)param3 == 1) {
-                        fn_8024F0E8(p, 0x10010);
+            if (S32(player, 0xd60) < 0) {
+                if (formation == 4) {
+                    if ((u8)playFeedback == 1) {
+                        fn_8024F0E8(player, 0x10010);
                     }
-                    S32(p, 0x123c) = 1;
+                    S32(player, 0x123c) = 1;
                 } else {
-                    if (U8(p, 0x1216) == 0) {
-                        if (U8(p, 0x454) != 0) {
-                            fn_8024B2E0(p);
+                    if (U8(player, 0x1216) == 0) {
+                        if (U8(player, 0x454) != 0) {
+                            fn_8024B2E0(player);
                         } else {
-                            resetTrail(p);
+                            resetTrail(player);
                         }
                     }
-                    if (S32(p, 0x1210) == 4) {
-                        for (i = 0; i < 4; i++) {
-                            if (fn_8022E438(S32(p, 4), i)) {
-                                if ((u8)param3 == 1) {
-                                    fn_80230FD0(i, 0x10011);
+                    if (S32(player, 0x1210) == 4) {
+                        for (index = 0; index < 4; index++) {
+                            if (fn_8022E438(S32(player, 4), index)) {
+                                if ((u8)playFeedback == 1) {
+                                    fn_80230FD0(index, 0x10011);
                                 }
-                                if (IsPlayerLinked(i)) {
-                                    fn_80238244(i);
+                                if (IsPlayerLinked(index)) {
+                                    fn_80238244(index);
                                 }
                             }
                         }
-                    } else if ((u8)param3 == 1) {
-                        if (param2 != 5) {
-                            fn_8024F0E8(p, 0x20037);
+                    } else if ((u8)playFeedback == 1) {
+                        if (formation != 5) {
+                            fn_8024F0E8(player, 0x20037);
                         }
-                        for (i = 0; i < 4; i++) {
-                            if (param2 == 0) {
-                                fn_80230FD0(i, 0x10018);
-                            } else if (param2 == 1) {
-                                fn_80230FD0(i, 0x10019);
-                            } else if (param2 == 2) {
-                                fn_80230FD0(i, 0x10017);
-                            } else if (param2 == 3) {
-                                fn_80230FD0(i, 0x1001a);
+                        for (index = 0; index < 4; index++) {
+                            if (formation == 0) {
+                                fn_80230FD0(index, 0x10018);
+                            } else if (formation == 1) {
+                                fn_80230FD0(index, 0x10019);
+                            } else if (formation == 2) {
+                                fn_80230FD0(index, 0x10017);
+                            } else if (formation == 3) {
+                                fn_80230FD0(index, 0x1001a);
                             }
                         }
                     }
