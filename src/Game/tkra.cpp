@@ -86,139 +86,140 @@ extern "C" u8 fn_802EB27C(TkraObj* p) {
     return found;
 }
 
-extern "C" u8 fn_802EB314(char* p) {
-    u32 param;
-    s32 room;
-    s32 r;
-    s32 k;
-    s32 pl;
-    int chance;
-    u8 ret;
-    u8 ok;
-    u32 bits;
-    int i;
-    f32 dy;
-    f32 dx;
-    ret = 0;
-    ok = 0;
+// Spawn chest rewards for eligible players and record the opening for tile chests.
+extern "C" u8 fn_802EB314(char* chest) {
+    u32 spawnParam;
+    s32 playerRoom;
+    s32 tileFlagIndex;
+    s32 rewardId;
+    s32 openingPlayer;
+    int upgradeChance;
+    u8 opened;
+    u8 canOpen;
+    u32 recipientBits;
+    int playerIndex;
+    f32 spawnOffsetY;
+    f32 spawnOffsetX;
+    opened = 0;
+    canOpen = 0;
     if (lbl_8053AAF8[0x7e] == 1) {
-        if (fn_802308E0(*(s32*)(p + 0x240)) == 1) {
-            ok = 1;
+        if (fn_802308E0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) == 1) {
+            canOpen = 1;
         }
     } else if (fn_8023077C() == 1) {
         fn_8037AE30(lbl_8053AD70);
-        ok = 1;
+        canOpen = 1;
     }
-    if (ok == 1) {
+    if (canOpen == 1) {
         if (lbl_8053AAF8[0x7e] == 1) {
-            s32 bit;
-            s32 x = *(s32*)(lbl_80529DEC + 0x118);
-            s32 y = *(s32*)(lbl_80529DEC + 0x11c);
-            if (x < 0 || x > 7) {
-                bit = 0;
-            } else if (y < 0 || y > 3) {
-                bit = 0;
+            s32 upgradeEnabled;
+            s32 stageGroup = *(s32*)(lbl_80529DEC + 0x118);
+            s32 stageIndex = *(s32*)(lbl_80529DEC + 0x11c);
+            if (stageGroup < 0 || stageGroup > 7) {
+                upgradeEnabled = 0;
+            } else if (stageIndex < 0 || stageIndex > 3) {
+                upgradeEnabled = 0;
             } else {
                 u8* saves = lbl_8050EC80;
-                u32 mask = 1u << (y + x * 4);
+                u32 mask = 1u << (stageIndex + stageGroup * 4);
                 s32 slot = *(s32*)(saves + 0x10);
-                bit = mask & *(u32*)(saves + 0x28 + 0xc8 * slot);
-                bit = bit != 0;
+                upgradeEnabled = mask & *(u32*)(saves + 0x28 + 0xc8 * slot);
+                upgradeEnabled = upgradeEnabled != 0;
             }
-            if (bit != 0) {
-                k = *(s32*)(p + 0x234);
-                if (k <= 2 || k == 0x2f) {
-                    s32 n = fn_80138A30(lbl_8053AAF8);
-                    if (*(s32*)(p + 0x240) == fn_801F6058(GetActorPool(), n - 1)) {
-                        chance = 20;
+            if (upgradeEnabled != 0) {
+                rewardId = *(s32*)(chest + TKRARewardFields::REWARD_ID);
+                if (rewardId <= 2 || rewardId == 0x2f) {
+                    s32 playerCount = fn_80138A30(lbl_8053AAF8);
+                    if (*(s32*)(chest + TKRARewardFields::OPENING_PLAYER) == fn_801F6058(GetActorPool(), playerCount - 1)) {
+                        upgradeChance = 20;
                         if (fn_80138A30(lbl_8053AAF8) == 3) {
-                            chance = 30;
+                            upgradeChance = 30;
                         } else if (fn_80138A30(lbl_8053AAF8) == 4) {
-                            chance = 50;
+                            upgradeChance = 50;
                         }
-                        if (fn_801CD664(100) <= chance) {
-                            *(s32*)(p + 0x234) = 0x20;
+                        if (fn_801CD664(100) <= upgradeChance) {
+                            *(s32*)(chest + TKRARewardFields::REWARD_ID) = 0x20;
                         }
                     }
                 }
             }
         }
-        dx = lbl_805413B0;
-        dy = lbl_805413B4;
-        for (i = 0, bits = 0; i < 4; i++, bits += 0x1000000) {
-            JGeometry::TVec3f v;
-            JGeometry::TVec3f pos;
-            v = *GetPlayerPosition(i);
-            pos = v;
-            pos.x = dx + v.x;
-            pos.y = v.y - dy;
-            pos.z = v.z;
-            k = *(s32*)(p + 0x234);
-            if (k >= 0x30) {
+        spawnOffsetX = lbl_805413B0;
+        spawnOffsetY = lbl_805413B4;
+        for (playerIndex = 0, recipientBits = 0; playerIndex < 4; playerIndex++, recipientBits += 0x1000000) {
+            JGeometry::TVec3f playerPos;
+            JGeometry::TVec3f spawnPos;
+            playerPos = *GetPlayerPosition(playerIndex);
+            spawnPos = playerPos;
+            spawnPos.x = spawnOffsetX + playerPos.x;
+            spawnPos.y = playerPos.y - spawnOffsetY;
+            spawnPos.z = playerPos.z;
+            rewardId = *(s32*)(chest + TKRARewardFields::REWARD_ID);
+            if (rewardId >= TKRARewardFields::GROUP_REWARD_MIN) {
                 if (lbl_8053AAF8[0x7e] == 1) {
-                    if ((u8)IsPlayerLinked(i) == 1) {
-                        if (*(s32*)(p + 0x248) == GetPlayerLinkTargetIndex(i)) {
-                            if (i == *(s32*)(p + 0x240)) {
-                                param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
-                                room = fn_8023DE58(i);
-                                Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                    if ((u8)IsPlayerLinked(playerIndex) == 1) {
+                        if (*(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) == GetPlayerLinkTargetIndex(playerIndex)) {
+                            if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
+                                spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (spawnParam = *(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits);
+                                playerRoom = fn_8023DE58(playerIndex);
+                                Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                             } else {
-                                param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
-                                room = fn_8023DE58(i);
-                                Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                                spawnParam = 0x10000000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
+                                playerRoom = fn_8023DE58(playerIndex);
+                                Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                             }
                         }
-                    } else if (i == *(s32*)(p + 0x248)) {
-                        if (i == *(s32*)(p + 0x240)) {
-                            param = (*(u32*)(p + 0x240) << 26) + (param = *(u32*)(p + 0x234) + bits);
-                            room = fn_8023DE58(i);
-                            Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                    } else if (playerIndex == *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER)) {
+                        if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
+                            spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (spawnParam = *(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits);
+                            playerRoom = fn_8023DE58(playerIndex);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                         } else {
-                            param = 0x10000000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
-                            room = fn_8023DE58(i);
-                            Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                            spawnParam = 0x10000000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
+                            playerRoom = fn_8023DE58(playerIndex);
+                            Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                         }
                     }
                 } else {
-                    pl = *(s32*)(p + 0x240);
-                    if (i == pl) {
-                        room = fn_8023DE58(i);
-                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, ((u32)pl << 26) + (k + bits), -1, -1);
+                    openingPlayer = *(s32*)(chest + TKRARewardFields::OPENING_PLAYER);
+                    if (playerIndex == openingPlayer) {
+                        playerRoom = fn_8023DE58(playerIndex);
+                        Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, ((u32)openingPlayer << 26) + (rewardId + recipientBits), -1, -1);
                     } else {
-                        room = fn_8023DE58(i);
-                        param = 0x10000000 + (param = ((u32)pl << 26) + (k + bits));
-                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                        playerRoom = fn_8023DE58(playerIndex);
+                        spawnParam = 0x10000000 + (spawnParam = ((u32)openingPlayer << 26) + (rewardId + recipientBits));
+                        Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                     }
                 }
             } else {
-                if ((u8)IsPlayerLinked(i) == 1 && *(s32*)(p + 0x248) == GetPlayerLinkTargetIndex(i)) {
-                    if (i == *(s32*)(p + 0x240)) {
-                        param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
-                        room = fn_8023DE58(i);
-                        Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                if ((u8)IsPlayerLinked(playerIndex) == 1 && *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) == GetPlayerLinkTargetIndex(playerIndex)) {
+                    if (playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
+                        spawnParam = 0x800000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
+                        playerRoom = fn_8023DE58(playerIndex);
+                        Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                     }
-                } else if (i == *(s32*)(p + 0x248) && i == *(s32*)(p + 0x240)) {
-                    param = 0x800000 + (param = (*(u32*)(p + 0x240) << 26) + (*(u32*)(p + 0x234) + bits));
-                    room = fn_8023DE58(i);
-                    Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                } else if (playerIndex == *(s32*)(chest + TKRARewardFields::LINK_TARGET_PLAYER) && playerIndex == *(s32*)(chest + TKRARewardFields::OPENING_PLAYER)) {
+                    spawnParam = 0x800000 + (spawnParam = (*(u32*)(chest + TKRARewardFields::OPENING_PLAYER) << 26) + (*(u32*)(chest + TKRARewardFields::REWARD_ID) + recipientBits));
+                    playerRoom = fn_8023DE58(playerIndex);
+                    Actor_CreateByID(GetActorPool(), 'IMUP', playerRoom, &spawnPos, spawnParam, -1, -1);
                 }
             }
         }
-        if (*(s32*)(p + 0x238) == 0) {
-            fn_80230FD0(*(s32*)(p + 0x240), 0x20013);
-            fn_802A3948(lbl_8053AC98, p + 0x25c, 0, *(s32*)(p + 4), 0x10);
-            r = fn_802D4C10(fn_802D6A9C(), *(s32*)(p + 4), *(u32*)(p + 0x23c));
-            if (r != -1) {
-                fn_802D7D00(fn_802D6A9C(), *(s32*)(p + 4), r, 1);
+        if (*(s32*)(chest + TKRARewardFields::OPEN_MODE) == TKRARewardFields::TILE_CHEST) {
+            fn_80230FD0(*(s32*)(chest + TKRARewardFields::OPENING_PLAYER), 0x20013);
+            fn_802A3948(lbl_8053AC98, chest + TKRARewardFields::TILE_POSITION_X, 0, *(s32*)(chest + TKRARewardFields::ROOM), 0x10);
+            tileFlagIndex = fn_802D4C10(fn_802D6A9C(), *(s32*)(chest + TKRARewardFields::ROOM), *(u32*)(chest + TKRARewardFields::TILE_ID));
+            if (tileFlagIndex != -1) {
+                fn_802D7D00(fn_802D6A9C(), *(s32*)(chest + TKRARewardFields::ROOM), tileFlagIndex, 1);
             }
-            JGeometry::TVec3f a(lbl_805413B8 + *(f32*)(p + 0x25c), lbl_805413B8 + *(f32*)(p + 0x260), lbl_805413BC);
-            SpawnParticleEffect(*(s32*)(p + 4), &a, 0xd0, 0, 0, 0, 0, 1, lbl_805413B0);
-            JGeometry::TVec3f b(lbl_805413B8 + *(f32*)(p + 0x25c), lbl_805413B8 + *(f32*)(p + 0x260), lbl_805413BC);
-            SpawnParticleEffect(*(s32*)(p + 4), &b, 0xd1, 0, 1, 0, 0, 1, lbl_805413B0);
+            JGeometry::TVec3f firstEffectPos(lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_X), lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_Y), lbl_805413BC);
+            SpawnParticleEffect(*(s32*)(chest + TKRARewardFields::ROOM), &firstEffectPos, 0xd0, 0, 0, 0, 0, 1, lbl_805413B0);
+            JGeometry::TVec3f secondEffectPos(lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_X), lbl_805413B8 + *(f32*)(chest + TKRARewardFields::TILE_POSITION_Y), lbl_805413BC);
+            SpawnParticleEffect(*(s32*)(chest + TKRARewardFields::ROOM), &secondEffectPos, 0xd1, 0, 1, 0, 0, 1, lbl_805413B0);
         }
-        ret = 1;
+        opened = 1;
     }
-    return ret;
+    return opened;
 }
 
 // ---- Tkra_EmptyHook.cpp ----
