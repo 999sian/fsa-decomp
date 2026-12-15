@@ -68,89 +68,90 @@ struct AnmFullLoader {
     void* mAnm;
 };
 #pragma opt_lifetimes reset
-extern "C" void* fn_800CECCC(unsigned char* data, u32 flags) {
-    if (data == 0) {
+// Load a J3D1 animation with the loader and animation class selected by its file tag.
+extern "C" void* fn_800CECCC(unsigned char* resource, u32 flags) {
+    if (resource == 0) {
         return 0;
     }
-    if (*(u32*)data == 0x4a334431) {
-        switch (*(u32*)(data + 4)) {
-        case 0x62636b31: {
+    if (*(u32*)resource == 'J3D1') {
+        switch (*(u32*)(resource + 4)) {
+        case 'bck1': {
             AnmKeyLoader loader;
             loader.mAnm = new J3DAnmTransformKey();
-            return loader.load(data);
+            return loader.load(resource);
         }
-        case 0x62706b31: {
+        case 'bpk1': {
             AnmKeyLoader loader;
-            J3DAnmColorKey* value = (J3DAnmColorKey*)operator new(sizeof(J3DAnmColorKey));
-            if (value != 0) value = __ct__14J3DAnmColorKeyFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmColorKey* animation = (J3DAnmColorKey*)operator new(sizeof(J3DAnmColorKey));
+            if (animation != 0) animation = __ct__14J3DAnmColorKeyFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x626c6b31: {
+        case 'blk1': {
             AnmKeyLoader loader;
             loader.mAnm = new J3DAnmClusterKey();
-            return loader.load(data);
+            return loader.load(resource);
         }
-        case 0x62746b31: {
+        case 'btk1': {
             AnmKeyLoader loader;
-            J3DAnmTextureSRTKey* value = (J3DAnmTextureSRTKey*)operator new(sizeof(J3DAnmTextureSRTKey));
-            if (value != 0) value = __ct__19J3DAnmTextureSRTKeyFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmTextureSRTKey* animation = (J3DAnmTextureSRTKey*)operator new(sizeof(J3DAnmTextureSRTKey));
+            if (animation != 0) animation = __ct__19J3DAnmTextureSRTKeyFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x62726b31: {
+        case 'brk1': {
             AnmKeyLoader loader;
-            J3DAnmTevRegKey* value = (J3DAnmTevRegKey*)operator new(sizeof(J3DAnmTevRegKey));
-            if (value != 0) value = __ct__15J3DAnmTevRegKeyFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmTevRegKey* animation = (J3DAnmTevRegKey*)operator new(sizeof(J3DAnmTevRegKey));
+            if (animation != 0) animation = __ct__15J3DAnmTevRegKeyFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x62786b31: {
+        case 'bxk1': {
             AnmKeyLoader loader;
-            J3DAnmVtxColorKey* value = (J3DAnmVtxColorKey*)operator new(sizeof(J3DAnmVtxColorKey));
-            if (value != 0) value = __ct__17J3DAnmVtxColorKeyFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmVtxColorKey* animation = (J3DAnmVtxColorKey*)operator new(sizeof(J3DAnmVtxColorKey));
+            if (animation != 0) animation = __ct__17J3DAnmVtxColorKeyFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x62636131: {
+        case 'bca1': {
             AnmFullLoader loader;
-            if (flags & 1) {
+            if (flags & J3DLOADER_UNK_FLAG1) {
                 loader.mAnm = new J3DAnmTransformFullWithLerp();
             } else {
                 loader.mAnm = new J3DAnmTransformFull();
             }
-            return loader.load(data);
+            return loader.load(resource);
         }
-        case 0x62706131: {
+        case 'bpa1': {
             AnmFullLoader loader;
-            J3DAnmColorFull* value = (J3DAnmColorFull*)operator new(sizeof(J3DAnmColorFull));
-            if (value != 0) value = __ct__15J3DAnmColorFullFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmColorFull* animation = (J3DAnmColorFull*)operator new(sizeof(J3DAnmColorFull));
+            if (animation != 0) animation = __ct__15J3DAnmColorFullFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x62747031: {
+        case 'btp1': {
             AnmFullLoader loader;
-            J3DAnmTexPattern* value = (J3DAnmTexPattern*)operator new(sizeof(J3DAnmTexPattern));
-            if (value != 0) value = __ct__16J3DAnmTexPatternFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmTexPattern* animation = (J3DAnmTexPattern*)operator new(sizeof(J3DAnmTexPattern));
+            if (animation != 0) animation = __ct__16J3DAnmTexPatternFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
-        case 0x62766131: {
+        case 'bva1': {
             AnmFullLoader loader;
             loader.mAnm = new J3DAnmVisibilityFull();
-            return loader.load(data);
+            return loader.load(resource);
         }
-        case 0x626c6131: {
+        case 'bla1': {
             AnmFullLoader loader;
             loader.mAnm = new J3DAnmClusterFull();
-            return loader.load(data);
+            return loader.load(resource);
         }
-        case 0x62786131: {
+        case 'bxa1': {
             AnmFullLoader loader;
-            J3DAnmVtxColorFull* value = (J3DAnmVtxColorFull*)operator new(sizeof(J3DAnmVtxColorFull));
-            if (value != 0) value = __ct__18J3DAnmVtxColorFullFv(value);
-            loader.mAnm = value;
-            return loader.load(data);
+            J3DAnmVtxColorFull* animation = (J3DAnmVtxColorFull*)operator new(sizeof(J3DAnmVtxColorFull));
+            if (animation != 0) animation = __ct__18J3DAnmVtxColorFullFv(animation);
+            loader.mAnm = animation;
+            return loader.load(resource);
         }
         default:
             return 0;
@@ -158,18 +159,13 @@ extern "C" void* fn_800CECCC(unsigned char* data, u32 flags) {
     }
     return 0;
 }
+#pragma peephole off
 extern "C" void** fn_800CF2B0(void** p) {
-    struct Base {
-        void* vt;
-        void initBase() { vt = lbl_8049AE38; }
-    };
-    struct Derived : Base {
-        void init() { initBase(); vt = lbl_8049AE24; }
-    };
-    ((Derived*)p)->init();
+    *p = lbl_8049AE38;
+    *p = lbl_8049AE24;
     return p;
 }
-#pragma opt_propagation reset
+#pragma peephole reset
 extern "C" void** fn_800CF2CC(void** p, short del) {
     if (p != 0) {
         *p = &lbl_8049AE38;
@@ -195,9 +191,10 @@ extern "C" void** fn_800CF314(void** p, short del) {
 
 #pragma peephole off
 extern "C" void fn_800CF370(void** p) {
-    void** q = p;
-    *q = lbl_8049AE38;
-    *p = lbl_8049AE10;
+    void* derived = lbl_8049AE10;
+    void* base = lbl_8049AE38;
+    *p = base;
+    *p = derived;
 }
 #pragma peephole reset
 extern "C" void** fn_800CF38C(void** p, short del) {
@@ -325,11 +322,11 @@ extern "C" void fn_800CF800(void** self, void* data)
 
 #pragma opt_propagation off
 extern "C" void fn_800CF828(void*, void* anm_, void* data_) {
-    f32 zero = lbl_8053BC80;
-    int attr = *(volatile u8*)((u8*)data_+8);
-    const J3DAnmTexPatternFullData* data = (const J3DAnmTexPatternFullData*)data_;
     J3DAnmTexPattern* anm = (J3DAnmTexPattern*)anm_;
-    int frame = data->mTotalFrameCount;
+    const J3DAnmTexPatternFullData* data = (const J3DAnmTexPatternFullData*)data_;
+    f32 zero = lbl_8053BC80;
+    u32 attr = data->mAttribute;
+    s32 frame = data->mTotalFrameCount;
     anm->mMaxFrame = frame;
     u32 count = data->mExtraInfo1;
     anm->mAttribute = attr;
@@ -485,12 +482,12 @@ extern "C" void fn_800CFE04(void** self, void* data)
 
 #pragma optimization_level 3
 extern "C" void fn_800CFE2C(void* self, void* anm, void* src) {
-    u8* a = (u8*)anm;
-    u8* s = (u8*)src;
     f32 f = lbl_8053BC80;
     int h;
     int w;
-    h = *(s16*)(s + 0xa);
+    h = *(const s16*)((const u8*)src + 10);
+    u8* a = (u8*)anm;
+    u8* s = (u8*)src;
     w = *(u16*)(s + 0xc);
     *(u16*)(a + 0x1e) = w;
     w = s[8];
