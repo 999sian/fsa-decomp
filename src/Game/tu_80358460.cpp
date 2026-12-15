@@ -714,23 +714,24 @@ extern "C" bool IsPlayerLinked(void*);
 extern "C" void fn_8023DF68(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
-extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
+// Update the platform's rotation from player contacts and stop it at the next horizontal position.
+extern "C" void state1__11Unk8035A1D4Fv(u8* actor) {
     u8* self;
-    u8* q;
-    s32 flags;
+    u8* playerSlot;
+    s32 playerFlags;
     s32 i;
-    s32 a;
-    s32 b;
-    s16 vel;
-    s16 ang;
-    f32 cv[3];
-    f32 box[4];
-    f32 d;
-    f32 py;
-    f32 v8[2];
+    s32 contactPlayer;
+    s32 otherPlayer;
+    s16 angularVelocity;
+    s16 angle;
+    f32 impulse[3];
+    f32 collisionBox[4];
+    f32 contactOffsetY;
+    f32 pivotY;
+    f32 contactPosition[2];
 
-    self = object;
-    flags = 0;
+    self = actor;
+    playerFlags = 0;
     *(f32*)(self + 0x240) = lbl_8054286C;
     *(u8*)(self + 0x24e) = 0;
     if (*(s32*)(self + 0x254) != 0) {
@@ -740,38 +741,38 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
         }
     }
     for (i = 0; i < 4; i++) {
-        q = self + i;
-        q[0x246] = 0;
-        q[0x24a] = 0;
+        playerSlot = self + i;
+        playerSlot[0x246] = 0;
+        playerSlot[0x24a] = 0;
         if (fn_8023F264(i)) {
-            q[0x246] = fn_8035AE9C(self, (void*)i);
-            if (fn_80235448(i) && (s8)q[0x246] != 0) {
+            playerSlot[0x246] = fn_8035AE9C(self, (void*)i);
+            if (fn_80235448(i) && (s8)playerSlot[0x246] != 0) {
                 *(u8*)(self + 0x24e) |= 1 << i;
             }
         }
-        fn_801F317C(self, box);
-        ang = *(s16*)(self + 0x230);
-        py = *(f32*)(self + 0x10);
-        f32 cs = JMath::sincosTable_.mTable[(u16)ang >> 5].second;
-        box[1] = (box[1] - py) * __fabsf(cs) + py;
-        box[3] = (box[3] - py) * __fabsf(cs) + py;
-        s32 hit;
-        if (fn_8023AAF8(i, box, *(s32*)(self + 4), (Vec8035A860*)v8)) {
-            d = py - v8[1];
-            if (self[0x24e] != 0 && lbl_8054286C == d) d = lbl_8054287C;
-            if (self[0x24e] == 0 && __fabs(d) <= lbl_80542880) d = lbl_8054286C;
-            *(f32*)(self + 0x240) += lbl_80542884 * d;
-            hit = d >= lbl_8054286C ? 1 : -1;
+        fn_801F317C(self, collisionBox);
+        angle = *(s16*)(self + 0x230);
+        pivotY = *(f32*)(self + 0x10);
+        f32 cosAngle = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
+        collisionBox[1] = (collisionBox[1] - pivotY) * __fabsf(cosAngle) + pivotY;
+        collisionBox[3] = (collisionBox[3] - pivotY) * __fabsf(cosAngle) + pivotY;
+        s32 contactSide;
+        if (fn_8023AAF8(i, collisionBox, *(s32*)(self + 4), (Vec8035A860*)contactPosition)) {
+            contactOffsetY = pivotY - contactPosition[1];
+            if (self[0x24e] != 0 && lbl_8054286C == contactOffsetY) contactOffsetY = lbl_8054287C;
+            if (self[0x24e] == 0 && __fabs(contactOffsetY) <= lbl_80542880) contactOffsetY = lbl_8054286C;
+            *(f32*)(self + 0x240) += lbl_80542884 * contactOffsetY;
+            contactSide = contactOffsetY >= lbl_8054286C ? 1 : -1;
         } else {
-            hit = 0;
+            contactSide = 0;
         }
-        q[0x24a] = hit;
-        flags |= *(u8*)(self + 0x24e);
-        flags |= (s8)q[0x24a] << i;
+        playerSlot[0x24a] = contactSide;
+        playerFlags |= *(u8*)(self + 0x24e);
+        playerFlags |= (s8)playerSlot[0x24a] << i;
     }
-    if (flags != 0) {
+    if (playerFlags != 0) {
         if (*(s16*)(self + 0x238) == 0 && lbl_8054286C != *(f32*)(self + 0x240)) {
-            spawnGridTimed(self, lbl_80542868[1], 1, 30, flags);
+            spawnGridTimed(self, lbl_80542868[1], 1, 30, playerFlags);
         }
         if (*(f32*)(self + 0x240) > lbl_8054286C) {
             *(s16*)(self + 0x238) = 0x200;
@@ -779,34 +780,34 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
             *(s16*)(self + 0x238) = -0x200;
         }
     }
-    applyRotationCounter803597EC(self, a);
-    for (a = 0; a < 4; a++) {
-        if ((s8)self[0x24a + a] != 0) {
-            for (b = 0; b < 4; b++) {
-                u8 t;
-                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
-                    areOpposed(self[0x24a + a], t)) {
-                    cv[0] = lbl_8054286C;
-                    cv[1] = lbl_8054286C;
-                    cv[2] = lbl_80542898;
-                    fn_802314D8(b, cv);
+    applyRotationCounter803597EC(self, contactPlayer);
+    for (contactPlayer = 0; contactPlayer < 4; contactPlayer++) {
+        if ((s8)self[0x24a + contactPlayer] != 0) {
+            for (otherPlayer = 0; otherPlayer < 4; otherPlayer++) {
+                u8 otherSide;
+                if (!IsPlayerLinked((void*)otherPlayer) && (s8)self[0x24a + otherPlayer] == 0 && (s8)(otherSide = self[0x246 + otherPlayer]) != 0 &&
+                    areOpposed(self[0x24a + contactPlayer], otherSide)) {
+                    impulse[0] = lbl_8054286C;
+                    impulse[1] = lbl_8054286C;
+                    impulse[2] = lbl_80542898;
+                    fn_802314D8(otherPlayer, impulse);
                 }
             }
         }
     }
-    ang = *(s16*)(self + 0x230);
-    *(s16*)(self + 0x230) = ang + *(s16*)(self + 0x238);
-    vel = *(s16*)(self + 0x238);
-    if (vel < 0) {
-        if ((ang > 0x4000 && *(s16*)(self + 0x230) <= 0x4000) ||
-            (ang >= -0x4000 && *(s16*)(self + 0x230) < -0x4000)) self[0x244] ^= 1;
-    } else if (vel > 0) {
-        if ((ang <= 0x4000 && *(s16*)(self + 0x230) > 0x4000) ||
-            (ang < -0x4000 && *(s16*)(self + 0x230) >= -0x4000)) self[0x244] ^= 1;
+    angle = *(s16*)(self + 0x230);
+    *(s16*)(self + 0x230) = angle + *(s16*)(self + 0x238);
+    angularVelocity = *(s16*)(self + 0x238);
+    if (angularVelocity < 0) {
+        if ((angle > 0x4000 && *(s16*)(self + 0x230) <= 0x4000) ||
+            (angle >= -0x4000 && *(s16*)(self + 0x230) < -0x4000)) self[0x244] ^= 1;
+    } else if (angularVelocity > 0) {
+        if ((angle <= 0x4000 && *(s16*)(self + 0x230) > 0x4000) ||
+            (angle < -0x4000 && *(s16*)(self + 0x230) >= -0x4000)) self[0x244] ^= 1;
     }
     if (*(s16*)(self + 0x230) == 0 || *(s16*)(self + 0x230) == -0x8000) {
         if (*(s16*)(self + 0x238) != 0) {
-            spawnGridWithCooldown(self, 0, flags);
+            spawnGridWithCooldown(self, 0, playerFlags);
         }
         *(s16*)(self + 0x238) = 0;
     }
