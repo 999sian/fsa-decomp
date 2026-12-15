@@ -5165,70 +5165,71 @@ extern "C" void fn_804316EC(void* a);
 extern "C" void fn_80440EE8(void* a);
 
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void* a, f32 x, f32 y, void* ctx);
-extern "C" void fn_803CEED4(u8* p) {
-    f32 f31;
-    f32 f30;
+// Position the controller cursor on the first open slot and draw the menu and overlays.
+extern "C" void fn_803CEED4(u8* menu) {
+    f32 cursorY;
+    f32 cursorXOffset;
 
     for (int i = 0; i < 8; ++i) {
-        if (((s32*)(p + 0xb8))[i] == 0) {
-            *(s32*)(p + 0xb4) = i;
+        if (((s32*)(menu + 0xb8))[i] == 0) {
+            *(s32*)(menu + 0xb4) = i;
             break;
         }
     }
 
-    if (*(s32*)(p + 0xb4) < 7) {
-        f31 = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(p + 4))->search(lbl_804769D0[4]))[0];
-        f30 = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(p + 4))->search(lbl_804769D0[*(s32*)(p + 0xb4)]))[0] - f31;
-        f31 = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(p + 4))->search(lbl_804769D0[4]))[1];
-        f31 = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(p + 4))->search(lbl_804769D0[*(s32*)(p + 0xb4)]))[1] - f31;
+    if (*(s32*)(menu + 0xb4) < 7) {
+        cursorY = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(menu + 4))->search(lbl_804769D0[4]))[0];
+        cursorXOffset = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(menu + 4))->search(lbl_804769D0[*(s32*)(menu + 0xb4)]))[0] - cursorY;
+        cursorY = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(menu + 4))->search(lbl_804769D0[4]))[1];
+        cursorY = getBounds__7J2DPaneFv(((J2DPane*)*(void**)(menu + 4))->search(lbl_804769D0[*(s32*)(menu + 0xb4)]))[1] - cursorY;
 
         {
-            J2DPane* o = ((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL);
-            o->move(*(f32*)(p + 0x88) + f30, *(f32*)(p + 0x94) + f31);
+            J2DPane* cursorPane = ((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL);
+            cursorPane->move(*(f32*)(menu + 0x88) + cursorXOffset, *(f32*)(menu + 0x94) + cursorY);
         }
         {
-            J2DPane* o = ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753032ULL);
-            o->move(*(f32*)(p + 0x8c) + f30, *(f32*)(p + 0x98) + f31);
+            J2DPane* cursorPane = ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753032ULL);
+            cursorPane->move(*(f32*)(menu + 0x8c) + cursorXOffset, *(f32*)(menu + 0x98) + cursorY);
         }
         {
-            J2DPane* o = ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753033ULL);
-            o->move(*(f32*)(p + 0x90) + f30, *(f32*)(p + 0x9c) + f31);
+            J2DPane* cursorPane = ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753033ULL);
+            cursorPane->move(*(f32*)(menu + 0x90) + cursorXOffset, *(f32*)(menu + 0x9c) + cursorY);
         }
     }
 
     fn_8013B490(lbl_8053AB10);
-    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 4), lbl_80543458, lbl_80543458, *(void**)((u8*)lbl_8053AB10 + 0x10));
+    draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 4), lbl_80543458, lbl_80543458, *(void**)((u8*)lbl_8053AB10 + 0x10));
 
     {
-        u8* q = *(u8**)(*(u8**)(p + 0x14) + 4);
-        if (q[0xb0] != 0 && (*(u32*)(lbl_8050EC80 + *(u32*)(p + 0xa8) * 0xc8 + 0x28) & 1)) {
-            if (fn_803B8CAC(*(u32*)(p + 0xa8), 0) && fn_803B8CAC(*(u32*)(p + 0xa8), 1) && fn_803B8CAC(*(u32*)(p + 0xa8), 2) && fn_803B8CAC(*(u32*)(p + 0xa8), 3) && fn_803B8CAC(*(u32*)(p + 0xa8), 4) && fn_803B8CAC(*(u32*)(p + 0xa8), 5) && fn_803B8CAC(*(u32*)(p + 0xa8), 6)) {
-                if (((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL))[0xb0] != 0) {
-                    ((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL)->hide();
-                    ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753032ULL)->hide();
-                    ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753033ULL)->hide();
+        u8* controllerViewPane = *(u8**)(*(u8**)(menu + 0x14) + 4);
+        if (controllerViewPane[0xb0] != 0 && (*(u32*)(lbl_8050EC80 + *(u32*)(menu + 0xa8) * 0xc8 + 0x28) & 1)) {
+            if (fn_803B8CAC(*(u32*)(menu + 0xa8), 0) && fn_803B8CAC(*(u32*)(menu + 0xa8), 1) && fn_803B8CAC(*(u32*)(menu + 0xa8), 2) && fn_803B8CAC(*(u32*)(menu + 0xa8), 3) && fn_803B8CAC(*(u32*)(menu + 0xa8), 4) && fn_803B8CAC(*(u32*)(menu + 0xa8), 5) && fn_803B8CAC(*(u32*)(menu + 0xa8), 6)) {
+                if (((u8*)((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL))[0xb0] != 0) {
+                    ((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL)->hide();
+                    ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753032ULL)->hide();
+                    ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753033ULL)->hide();
                 }
-            } else if (((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL))[0xb0] == 0) {
-                ((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL)->show();
-                ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753032ULL)->show();
-                ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753033ULL)->show();
+            } else if (((u8*)((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL))[0xb0] == 0) {
+                ((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL)->show();
+                ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753032ULL)->show();
+                ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753033ULL)->show();
             }
-            fn_803BE3D8(p);
+            fn_803BE3D8(menu);
         } else {
-            if (((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL))[0xb0] == 0) {
+            if (((u8*)((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL))[0xb0] == 0) {
                 goto drawCursor;
             }
-            ((J2DPane*)*(void**)(p + 8))->search(0x0050616468753031ULL)->hide();
-            ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753032ULL)->hide();
-            ((J2DPane*)*(void**)(p + 4))->search(0x0050616468753033ULL)->hide();
+            ((J2DPane*)*(void**)(menu + 8))->search(0x0050616468753031ULL)->hide();
+            ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753032ULL)->hide();
+            ((J2DPane*)*(void**)(menu + 4))->search(0x0050616468753033ULL)->hide();
         }
 drawCursor:
-        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(p + 8), lbl_80543458, lbl_80543458, *(void**)((u8*)lbl_8053AB10 + 0x10));
+        draw__9J2DScreenFffPC14J2DGrafContext(*(void**)(menu + 8), lbl_80543458, lbl_80543458, *(void**)((u8*)lbl_8053AB10 + 0x10));
     }
 
-    if (*(u8*)(p + 0x116) != 0) {
-        (*(J2DPicture**)(p + 0x10))->setAlpha(p[0x1a3]);
-        (*(J2DPicture**)(p + 0x10))->draw(lbl_805434B0, lbl_805434B0, lbl_805434B4, lbl_805434B8, false, false, false);
+    if (*(u8*)(menu + 0x116) != 0) {
+        (*(J2DPicture**)(menu + 0x10))->setAlpha(menu[0x1a3]);
+        (*(J2DPicture**)(menu + 0x10))->draw(lbl_805434B0, lbl_805434B0, lbl_805434B4, lbl_805434B8, false, false, false);
         fn_804316EC(lbl_8053AEC0);
     }
     fn_80440EE8(lbl_8053AED8);
