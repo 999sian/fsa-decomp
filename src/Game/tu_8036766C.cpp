@@ -98,126 +98,128 @@ struct Tu80367888Owner : Actor {
  s32 mState;
 };
 
-extern "C" void fn_80367888(u8* p) {
- JGeometry::TVec3<f32> screen;
- JGeometry::TVec3<f32> orbit;
-    if (*(u8**)(p + 0x270) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x270), p + 0xc, 0, -1, 1);
+extern "C" void fn_80367888(u8* actor)
+{
+    // Move the actor and its emitters through the cutscene, then detach at the end of the orbit.
+    JGeometry::TVec3<f32> messagePosition;
+    JGeometry::TVec3<f32> orbitDisplacement;
+    if (*(u8**)(actor + 0x270) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x270), actor + 0xc, 0, -1, 1);
     }
-    if (*(u8**)(p + 0x274) != 0) {
-        UpdateEmitterPosition(*(void**)(p + 0x274), p + 0xc, 0, -1, 1);
+    if (*(u8**)(actor + 0x274) != 0) {
+        UpdateEmitterPosition(*(void**)(actor + 0x274), actor + 0xc, 0, -1, 1);
     }
-    switch (*(s32*)(p + 0x238)) {
+    switch (*(s32*)(actor + 0x238)) {
     case 0:
-        if (*(f32*)(p + 0x10) > lbl_80542C0C + *(f32*)(p + 0x25c)) {
-            *(f32*)(p + 0x10) -= lbl_80542C10;
+        if (*(f32*)(actor + 0x10) > lbl_80542C0C + *(f32*)(actor + 0x25c)) {
+            *(f32*)(actor + 0x10) -= lbl_80542C10;
             break;
         }
-        *(f32*)(p + 0x10) = lbl_80542C0C + *(f32*)(p + 0x25c);
+        *(f32*)(actor + 0x10) = lbl_80542C0C + *(f32*)(actor + 0x25c);
         {
- s16 zero = 0;
-        *(f32*)(p + 0x244) = *(f32*)(p + 0xc);
-        *(f32*)(p + 0x248) = *(f32*)(p + 0x10);
-        *(f32*)(p + 0x24c) = *(f32*)(p + 0x14);
-        (*(int*)(p + 0x238))++;
-        *(s16*)(p + 0x240) = zero;
+    s16 zero = 0;
+        *(f32*)(actor + 0x244) = *(f32*)(actor + 0xc);
+        *(f32*)(actor + 0x248) = *(f32*)(actor + 0x10);
+        *(f32*)(actor + 0x24c) = *(f32*)(actor + 0x14);
+        (*(int*)(actor + 0x238))++;
+        *(s16*)(actor + 0x240) = zero;
         break;
- }
+    }
     case 1:
-        if (*(u8*)(p + 0x230) == 0) {
-            if (*(s16*)(p + 0x240) >= 0) {
-                *(f32*)(p + 0x10) -= lbl_80542C14;
-                if (*(f32*)(p + 0x10) <= *(f32*)(p + 0x248) - lbl_80542C18) {
-                    *(s16*)(p + 0x240) = -0x8000;
+        if (*(u8*)(actor + 0x230) == 0) {
+            if (*(s16*)(actor + 0x240) >= 0) {
+                *(f32*)(actor + 0x10) -= lbl_80542C14;
+                if (*(f32*)(actor + 0x10) <= *(f32*)(actor + 0x248) - lbl_80542C18) {
+                    *(s16*)(actor + 0x240) = -0x8000;
                 }
             } else {
-                *(f32*)(p + 0x10) += lbl_80542C14;
-                if (*(f32*)(p + 0x10) >= lbl_80542C18 + *(f32*)(p + 0x248)) {
-                    *(s16*)(p + 0x240) = 0;
+                *(f32*)(actor + 0x10) += lbl_80542C14;
+                if (*(f32*)(actor + 0x10) >= lbl_80542C18 + *(f32*)(actor + 0x248)) {
+                    *(s16*)(actor + 0x240) = 0;
                 }
             }
         } else {
-            if (*(f32*)(p + 0x10) > *(f32*)(p + 0x248)) {
-                *(f32*)(p + 0x10) -= lbl_80542C14;
-            } else if (*(f32*)(p + 0x10) < *(f32*)(p + 0x248)) {
-                *(f32*)(p + 0x10) += lbl_80542C14;
+            if (*(f32*)(actor + 0x10) > *(f32*)(actor + 0x248)) {
+                *(f32*)(actor + 0x10) -= lbl_80542C14;
+            } else if (*(f32*)(actor + 0x10) < *(f32*)(actor + 0x248)) {
+                *(f32*)(actor + 0x10) += lbl_80542C14;
             }
         }
         break;
     case 2: {
- s16 ang = *(s16*)(p + 0x240);
-        s16 b;
-        *(s16*)(p + 0x240) = ang + 0x200;
-        b = *(s16*)(p + 0x240);
-        *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(p + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(p + 0x240)), lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(p + 0x240) * 2), lbl_80542C24);
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+    s16 previousAngle = *(s16*)(actor + 0x240);
+        s16 updatedAngle;
+        *(s16*)(actor + 0x240) = previousAngle + 0x200;
+        updatedAngle = *(s16*)(actor + 0x240);
+        *(JGeometry::TVec3<f32>*)(actor + 0xc) = *(JGeometry::TVec3<f32>*)(actor + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240)), lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240) * 2), lbl_80542C24);
+        fn_8022FE80(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
+            *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }
         break;
     }
     case 3: {
-        s16 ang = *(s16*)(p + 0x240);
-        s16 b;
-        if (ang != 0 && (u16)ang != 0x8000) {
-            *(s16*)(p + 0x240) = ang + 0x200;
-            f32 y = lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(p + 0x240) * 2);
- *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(p + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(p + 0x240)), y, lbl_80542C24);
+        s16 previousAngle = *(s16*)(actor + 0x240);
+        s16 updatedAngle;
+        if (previousAngle != 0 && (u16)previousAngle != 0x8000) {
+            *(s16*)(actor + 0x240) = previousAngle + 0x200;
+            f32 verticalOffset = lbl_80542C20 * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240) * 2);
+ *(JGeometry::TVec3<f32>*)(actor + 0xc) = *(JGeometry::TVec3<f32>*)(actor + 0x244) + JGeometry::TVec3<f32>(lbl_80542C1C * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240)), verticalOffset, lbl_80542C24);
             break;
         }
         {
-            u8* vid = *(u8**)((u8*)sManager__8JUTVideo + 4);
-            orbitScreenCenter(screen, *(u16*)(vid + 4), *(u16*)(vid + 6));
- screen.y -= lbl_80542C2C;
-            fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            s32 player = *(s32*)(p + 4);
- ((u8 (*)(s32, s32, s32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x83a, player, screen, 0x62);
-            *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
+            u8* renderMode = *(u8**)((u8*)sManager__8JUTVideo + 4);
+            orbitScreenCenter(messagePosition, *(u16*)(renderMode + 4), *(u16*)(renderMode + 6));
+    messagePosition.y -= lbl_80542C2C;
+            fn_8022FE80(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
+            s32 room = *(s32*)(actor + 4);
+    ((u8 (*)(s32, s32, s32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x83a, room, messagePosition, 0x62);
+            *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }
         break;
     }
     case 4:
-        fn_8022FE80(0, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
+        fn_8022FE80(0, *(s32*)(actor + 4), *(void**)(actor + 0x198), 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
-            (*(Tu80367888Owner**)(p + 0x254))->setState(10);
-            *(s32*)(p + 0x238) = *(s32*)(p + 0x238) + 1;
+            (*(Tu80367888Owner**)(actor + 0x254))->setState(10);
+            *(s32*)(actor + 0x238) = *(s32*)(actor + 0x238) + 1;
         }
         break;
     case 5:
- break;
+    break;
     case 6: {
-        f32 t;
-        s16 a;
-        f32 d;
-        *(f32*)(p + 0x23c) += lbl_80542C28;
-        *(s16*)(p + 0x240) = *(s16*)(p + 0x240) + 0x800;
-        if (*(f32*)(p + 0x23c) < lbl_80542C30) {
-            orbit.x = *(f32*)(p + 0x23c) * JMath::sincosTable_.cosShort(*(s16*)(p + 0x240));
-            orbit.y = *(f32*)(p + 0x23c) * JMath::sincosTable_.sinShort(*(s16*)(p + 0x240));
-            orbit.z = lbl_80542C24;
+        f32 unkFloat1;
+        s16 unkAngle;
+        f32 unkFloat2;
+        *(f32*)(actor + 0x23c) += lbl_80542C28;
+        *(s16*)(actor + 0x240) = *(s16*)(actor + 0x240) + 0x800;
+        if (*(f32*)(actor + 0x23c) < lbl_80542C30) {
+            orbitDisplacement.x = *(f32*)(actor + 0x23c) * JMath::sincosTable_.cosShort(*(s16*)(actor + 0x240));
+            orbitDisplacement.y = *(f32*)(actor + 0x23c) * JMath::sincosTable_.sinShort(*(s16*)(actor + 0x240));
+            orbitDisplacement.z = lbl_80542C24;
         } else {
-        *(f32*)(p + 0x14) -= lbl_80542C34;
-        f32 radius = *(f32*)(p + 0x23c);
- f32 bound = lbl_80542C38;
- orbitOffset(orbit, *(s16*)(p + 0x240), __fabsf(bound - radius));
-        if (radius >= bound) {
-            u8* q = *(u8**)(p + 0x254);
-            ((Tu80367888Owner*)q)->setState(0xc);
-            if (*(u8**)(p + 0x270) != 0) {
-                *(u32*)(*(u8**)(p + 0x270) + 0xf4) |= 0x100;
-                *(u8**)(p + 0x270) = 0;
+        *(f32*)(actor + 0x14) -= lbl_80542C34;
+        f32 radius = *(f32*)(actor + 0x23c);
+    f32 endRadius = lbl_80542C38;
+    orbitOffset(orbitDisplacement, *(s16*)(actor + 0x240), __fabsf(endRadius - radius));
+        if (radius >= endRadius) {
+            u8* owner = *(u8**)(actor + 0x254);
+            ((Tu80367888Owner*)owner)->setState(0xc);
+            if (*(u8**)(actor + 0x270) != 0) {
+                *(u32*)(*(u8**)(actor + 0x270) + 0xf4) |= 0x100;
+                *(u8**)(actor + 0x270) = 0;
             }
-            if (*(u8**)(p + 0x274) != 0) {
-                *(u32*)(*(u8**)(p + 0x274) + 0xf4) |= 0x100;
-                *(u8**)(p + 0x274) = 0;
+            if (*(u8**)(actor + 0x274) != 0) {
+                *(u32*)(*(u8**)(actor + 0x274) + 0xf4) |= 0x100;
+                *(u8**)(actor + 0x274) = 0;
             }
-            *(s32*)(q + 0x230) = 0;
-            detach__5ActorFv(p);
+            *(s32*)(owner + 0x230) = 0;
+            detach__5ActorFv(actor);
         }
         }
-        *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)(p + 0x244) + orbit;
+        *(JGeometry::TVec3<f32>*)(actor + 0xc) = *(JGeometry::TVec3<f32>*)(actor + 0x244) + orbitDisplacement;
         break;
     }
     }
