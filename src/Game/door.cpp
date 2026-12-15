@@ -777,132 +777,133 @@ static inline void doorShiftDir(char* p, f32 d) {
     }
 }
 
-extern "C" void fn_802C7CC8(char* p) {
-    *(JGeometry::TVec3<f32>*)(p + 0x258) = *(JGeometry::TVec3<f32>*)(p + 0xc);
-    *(s32*)(p + 0x234) = *(u32*)(p + 0x90) & 0x7f;
-    *(s32*)(p + 0x238) = (*(u32*)(p + 0x90) >> 7) & 0x1f;
-    *(s32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 12) & 0x1f;
-    *(s32*)(p + 0x240) = (*(u32*)(p + 0x90) >> 17) & 1;
-    *(s32*)(p + 0x24c) = (*(u32*)(p + 0x90) >> 18) & 1;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x248) = -1;
-    if (*(s32*)(p + 0x234) == 0) {
-        *(s32*)(p + 0x230) = 0;
+// Set up the door bounds and restore its open state from the room flags.
+extern "C" void fn_802C7CC8(DoorActor* door) {
+    door->spawnPosition = door->position;
+    door->type = door->spawnParam & 0x7f;
+    door->placement = (door->spawnParam >> 7) & 0x1f;
+    door->sizeVariant = (door->spawnParam >> 12) & 0x1f;
+    door->unk_240 = (door->spawnParam >> 17) & 1;
+    door->unk_24C = (door->spawnParam >> 18) & 1;
+    door->unk_250 = 0;
+    door->unk_248 = -1;
+    if (door->type == 0) {
+        door->state = 0;
     } else {
-        *(s32*)(p + 0x230) = 1;
+        door->state = 1;
     }
-    ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80540D40, lbl_80540D40, lbl_80540D14, lbl_80540D14);
-    switch (*(s32*)(p + 0x234)) {
+    door->localBounds.set(lbl_80540D40, lbl_80540D40, lbl_80540D14, lbl_80540D14);
+    switch (door->type) {
     case 0:
     case 1:
     case 2:
     case 3:
     case 4:
     case 8:
-        switch (*(s32*)(p + 0x23c)) {
+        switch (door->sizeVariant) {
         case 0:
-            switch (*(s32*)(p + 0x238)) {
+            switch (door->placement) {
             case 0:
-                doorShift(p, lbl_80540D30, lbl_80540D34);
+                doorShift((char*)door, lbl_80540D30, lbl_80540D34);
                 break;
             case 1:
-                doorShift(p, lbl_80540D30, lbl_80540D30);
+                doorShift((char*)door, lbl_80540D30, lbl_80540D30);
                 break;
             case 2:
-                doorShift(p, lbl_80540D30, lbl_80540D30);
+                doorShift((char*)door, lbl_80540D30, lbl_80540D30);
                 break;
             case 3:
-                doorShift(p, lbl_80540D34, lbl_80540D30);
+                doorShift((char*)door, lbl_80540D34, lbl_80540D30);
                 break;
             }
             break;
         case 1:
-            switch (*(s32*)(p + 0x238)) {
+            switch (door->placement) {
             case 0:
-                doorShift(p, lbl_80540D44, lbl_80540D34);
+                doorShift((char*)door, lbl_80540D44, lbl_80540D34);
                 break;
             case 1:
-                doorShift(p, lbl_80540D44, lbl_80540D30);
+                doorShift((char*)door, lbl_80540D44, lbl_80540D30);
                 break;
             case 2:
-                doorShift(p, lbl_80540D30, lbl_80540D44);
+                doorShift((char*)door, lbl_80540D30, lbl_80540D44);
                 break;
             case 3:
-                doorShift(p, lbl_80540D34, lbl_80540D44);
+                doorShift((char*)door, lbl_80540D34, lbl_80540D44);
                 break;
             }
             break;
         case 2:
-            switch (*(s32*)(p + 0x238)) {
+            switch (door->placement) {
             case 0:
-                doorShift(p, lbl_80540D48, lbl_80540D34);
+                doorShift((char*)door, lbl_80540D48, lbl_80540D34);
                 break;
             case 1:
-                doorShift(p, lbl_80540D48, lbl_80540D30);
+                doorShift((char*)door, lbl_80540D48, lbl_80540D30);
                 break;
             case 2:
-                doorShift(p, lbl_80540D30, lbl_80540D48);
+                doorShift((char*)door, lbl_80540D30, lbl_80540D48);
                 break;
             case 3:
-                doorShift(p, lbl_80540D34, lbl_80540D48);
+                doorShift((char*)door, lbl_80540D34, lbl_80540D48);
                 break;
             }
             break;
         }
         break;
     case 5:
-        ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80540D4C, lbl_80540D4C, lbl_80540D50, lbl_80540D50);
-        doorShift(p, lbl_80540D14, lbl_80540D14);
-        *(s32*)(p + 0x230) = 2;
+        door->localBounds.set(lbl_80540D4C, lbl_80540D4C, lbl_80540D50, lbl_80540D50);
+        doorShift((char*)door, lbl_80540D14, lbl_80540D14);
+        door->state = 2;
         break;
     case 6:
-        ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80540D54, lbl_80540D54, lbl_80540D30, lbl_80540D30);
-        doorShift(p, lbl_80540D00, lbl_80540D00);
-        *(s32*)(p + 0x230) = 2;
+        door->localBounds.set(lbl_80540D54, lbl_80540D54, lbl_80540D30, lbl_80540D30);
+        doorShift((char*)door, lbl_80540D00, lbl_80540D00);
+        door->state = 2;
         break;
     case 7:
-        ((JGeometry::TBox2<f32>*)(p + 0x60))->set(lbl_80540D4C, lbl_80540D4C, lbl_80540D50, lbl_80540D50);
-        doorShift(p, lbl_80540D00, lbl_80540D14);
-        *(s32*)(p + 0x230) = 2;
+        door->localBounds.set(lbl_80540D4C, lbl_80540D4C, lbl_80540D50, lbl_80540D50);
+        doorShift((char*)door, lbl_80540D00, lbl_80540D14);
+        door->state = 2;
         break;
     }
-    JGeometry::TVec2<f32>* org = (JGeometry::TVec2<f32>*)(p + 0x264);
-    org->set(((JGeometry::TVec2<f32>*)(p + 0xc))->x, ((JGeometry::TVec2<f32>*)(p + 0xc))->y);
-    JGeometry::TBox2<f32>* box = (JGeometry::TBox2<f32>*)(p + 0x26c);
-    box->set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-    box->addPos(*org);
-    if (*(s32*)(p + 0x23c) == 0 || (*(s32*)(p + 0x23c) == 2 && *(s32*)(p + 0x234) == 0)) {
-        JGeometry::TVec2<f32> pos(*(f32*)(p + 0x258), *(f32*)(p + 0x25c));
-        *(s32*)(p + 0x244) = fn_80226BC4(&pos, *(s32*)(p + 0x4));
-    } else if (*(s32*)(p + 0x238) < 2) {
-        JGeometry::TVec2<f32> pos(lbl_80540D00 + *(f32*)(p + 0x258), *(f32*)(p + 0x25c));
-        *(s32*)(p + 0x244) = fn_80226BC4(&pos, *(s32*)(p + 0x4));
+    JGeometry::TVec2<f32>* boundsOrigin = &door->boundsOrigin;
+    boundsOrigin->set(door->position.x, door->position.y);
+    JGeometry::TBox2<f32>* worldBounds = &door->worldBounds;
+    worldBounds->set(door->localBounds);
+    worldBounds->addPos(*boundsOrigin);
+    if (door->sizeVariant == 0 || (door->sizeVariant == 2 && door->type == 0)) {
+        JGeometry::TVec2<f32> tilePosition(door->spawnPosition.x, door->spawnPosition.y);
+        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
+    } else if (door->placement < 2) {
+        JGeometry::TVec2<f32> tilePosition(lbl_80540D00 + door->spawnPosition.x, door->spawnPosition.y);
+        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
     } else {
-        JGeometry::TVec2<f32> pos(*(f32*)(p + 0x258), lbl_80540D00 + *(f32*)(p + 0x25c));
-        *(s32*)(p + 0x244) = fn_80226BC4(&pos, *(s32*)(p + 0x4));
+        JGeometry::TVec2<f32> tilePosition(door->spawnPosition.x, lbl_80540D00 + door->spawnPosition.y);
+        door->tileIndex = fn_80226BC4(&tilePosition, door->room);
     }
-    s32 type = *(s32*)(p + 0x234);
+    s32 type = door->type;
     if ((type >= 1 && type <= 4) || type == 8) {
-        s32 room = *(s32*)(p + 0x4);
+        s32 room = door->room;
         if (room < 8) {
-            if (fn_802D49A8(fn_802D6A9C(), room, *(s32*)(p + 0x244)) == 1) {
-                *(s32*)(p + 0x230) = 3;
-                ((DoorVT*)p)->open();
-                *(s32*)(p + 0x230) = 5;
+            if (fn_802D49A8(fn_802D6A9C(), room, door->tileIndex) == 1) {
+                door->state = 3;
+                ((DoorVT*)door)->open();
+                door->state = 5;
             }
         } else {
-            if (fn_802D4ADC(fn_802D6A9C(), room, *(s32*)(p + 0x244)) == 1) {
-                *(s32*)(p + 0x230) = 3;
-                ((DoorVT*)p)->open();
-                *(s32*)(p + 0x230) = 5;
+            if (fn_802D4ADC(fn_802D6A9C(), room, door->tileIndex) == 1) {
+                door->state = 3;
+                ((DoorVT*)door)->open();
+                door->state = 5;
             }
         }
     } else if (type >= 5) {
-        if (fn_802D4ADC(fn_802D6A9C(), *(s32*)(p + 0x4), *(s32*)(p + 0x244)) == 1) {
-            *(s32*)(p + 0x230) = 5;
+        if (fn_802D4ADC(fn_802D6A9C(), door->room, door->tileIndex) == 1) {
+            door->state = 5;
         }
     } else {
-        ((DoorVT*)p)->open();
+        ((DoorVT*)door)->open();
     }
 }
 
