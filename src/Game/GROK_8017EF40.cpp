@@ -71,14 +71,14 @@ static inline void grokRotation(f32 m[3][4],f32 scaleX,f32 scaleY,f32 scaleZ) {
 #pragma peephole off
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
-extern "C" void fn_8017EF98(u8* const p) {
+extern "C" void fn_8017EF98(u8* p) {
     GrokDrawTable* t=&lbl_804A13E0;
     DrawRec rec;
     f32 m[3][4];
     JGeometry::TVec3<f32> pos=*(JGeometry::TVec3<f32>*)(p+0xc);
     m[0][3]=0.0f;m[1][3]=0.0f;m[2][3]=0.0f;
     if(*(s32*)(p+0x230)!=0 && *(s32*)(p+0x230)!=1 && *(s32*)(p+0x230)!=23) {
-    if(*(u32*)(p+0x90)==1) {return;} else {
+    if(*(u32*)(p+0x90)==1) {goto done;} else {
     
     f32 offset;
     if(*(u32*)(p+0x90)==2 || *(u32*)(p+0x90)==3) {
@@ -138,13 +138,13 @@ extern "C" void fn_8017EF98(u8* const p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        int byteIndex=index*4;
+        s32 byteIndex=index*4;
         const char* const* names=t->normal;
         texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));
         const f32* offsets=t->normalY;
         offset=*(const f32*)((u32)offsets+byteIndex);
     } else {
-        int byteIndex=index*4;
+        s32 byteIndex=index*4;
         const char* const* names=t->special;
         texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));
         const f32* offsets=t->specialY;
@@ -167,11 +167,11 @@ extern "C" void fn_8017EF98(u8* const p) {
             if(frame==12) index=28;
             else if(frame==13) index=29;
         }
-        int byteIndex=index*4;
+        s32 byteIndex=index*4;
         const char* const* names=t->normal;
         texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->normalY;
         offset=*(const f32*)((u32)offsets+byteIndex);
-    } else { int byteIndex=index*4;
+    } else { s32 byteIndex=index*4;
         const char* const* names=t->special;
         texture=fn_804032E8(0x47524f43,*(const char**)((u32)names+byteIndex));const f32* offsets=t->specialY;
         offset=*(const f32*)((u32)offsets+byteIndex); }
@@ -183,6 +183,7 @@ extern "C" void fn_8017EF98(u8* const p) {
     if(lbl_80539F98<=0) rec.w30=17;
     fn_801EFD34(p,texture,&rec,-1,0.0f,-8.0f+offset,0.0f);
 }}
+done: return;
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset
@@ -1331,75 +1332,76 @@ struct GrokResources {
 };
 #pragma push
 #pragma opt_propagation on
-extern "C" void fn_801820B4(void* this_) {
-    u8* self = (u8*)this_;
-    u8* vec = (u8*)this_;
-    u8* cnt = (u8*)this_;
-    s32 idx = 0;
-    u32 mode;
+// Initialize GROK's per-player positions, collision bounds and starting state from the spawn mode.
+extern "C" void fn_801820B4(void* actor) {
+    u8* grok = (u8*)actor;
+    u8* playerPositions = (u8*)actor;
+    u8* playerCounters = (u8*)actor;
+    s32 playerIndex = 0;
+    u32 spawnMode;
 
-    *(u32*)(self + 0x90) &= 0xf;
-    *(u16*)(self + 0x94) = 0;
-    *(f32*)(self + 0x80) = -1.0f;
-    *(f32*)(self + 0x84) = -1.0f;
-    *(f32*)(self + 0x88) = 1.0f;
-    *(f32*)(self + 0x8c) = 1.0f;
-    *(u32*)(self + 0x24c) = 0;
-    *(u32*)(self + 0x250) = 0;
-    *(u32*)(self + 0x254) = 0;
-    *(u32*)(self + 0x258) = 0;
-    *(u32*)(self + 0x25c) = 0;
-    *(u32*)(self + 0x260) = 0;
-    *(u32*)(self + 0x264) = 0;
-    *(u32*)(self + 0x268) = 0;
-    *(u32*)(self + 0x234) = 0;
-    *(u32*)(self + 0x238) = 0;
-    *(u32*)(self + 0x23c) = 0;
-    *(u32*)(self + 0x240) = 0;
-    *(u32*)(self + 0x244) = 0;
-    *(u32*)(self + 0x248) = 0;
-    *(u8*)(self + 0x196) = 1;
-    *(u16*)(self + 0x278) = 0;
-    *(s32*)(self + 0x274) = -1;
+    *(u32*)(grok + 0x90) &= 0xf;
+    *(u16*)(grok + 0x94) = 0;
+    *(f32*)(grok + 0x80) = -1.0f;
+    *(f32*)(grok + 0x84) = -1.0f;
+    *(f32*)(grok + 0x88) = 1.0f;
+    *(f32*)(grok + 0x8c) = 1.0f;
+    *(u32*)(grok + 0x24c) = 0;
+    *(u32*)(grok + 0x250) = 0;
+    *(u32*)(grok + 0x254) = 0;
+    *(u32*)(grok + 0x258) = 0;
+    *(u32*)(grok + 0x25c) = 0;
+    *(u32*)(grok + 0x260) = 0;
+    *(u32*)(grok + 0x264) = 0;
+    *(u32*)(grok + 0x268) = 0;
+    *(u32*)(grok + 0x234) = 0;
+    *(u32*)(grok + 0x238) = 0;
+    *(u32*)(grok + 0x23c) = 0;
+    *(u32*)(grok + 0x240) = 0;
+    *(u32*)(grok + 0x244) = 0;
+    *(u32*)(grok + 0x248) = 0;
+    *(u8*)(grok + 0x196) = 1;
+    *(u16*)(grok + 0x278) = 0;
+    *(s32*)(grok + 0x274) = -1;
 
-    for (s32 i = 0; i < 4; i++, vec += 0xc, cnt += 4, idx += 1) {
-        *(f32*)(vec + 0x294) = *(f32*)(self + 0xc);
-        *(f32*)(vec + 0x298) = *(f32*)(self + 0x10);
-        *(f32*)(vec + 0x29c) = *(f32*)(self + 0x14);
-        *(f32*)(vec + 0x2c4) = *(f32*)(self + 0xc);
-        *(f32*)(vec + 0x2c8) = *(f32*)(self + 0x10);
-        *(f32*)(vec + 0x2cc) = *(f32*)(self + 0x14);
-        *(u32*)(cnt + 0x2f4) = 0;
-        self[idx + 0x304] = 0;
+    for (s32 player = 0; player < 4; player++, playerPositions += 0xc, playerCounters += 4, playerIndex += 1) {
+        *(f32*)(playerPositions + 0x294) = *(f32*)(grok + 0xc);
+        *(f32*)(playerPositions + 0x298) = *(f32*)(grok + 0x10);
+        *(f32*)(playerPositions + 0x29c) = *(f32*)(grok + 0x14);
+        *(f32*)(playerPositions + 0x2c4) = *(f32*)(grok + 0xc);
+        *(f32*)(playerPositions + 0x2c8) = *(f32*)(grok + 0x10);
+        *(f32*)(playerPositions + 0x2cc) = *(f32*)(grok + 0x14);
+        *(u32*)(playerCounters + 0x2f4) = 0;
+        grok[playerIndex + 0x304] = 0;
     }
 
-    *(u32*)(self + 0x98) = 0;
-    *(u32*)(self + 0x26c) = 0;
-    *(f32*)(self + 0x314) = 0.0f;
-    *(u32*)(self + 0x318) = 0;
-    *(u32*)(self + 0x31c) = 0;
-    *(s32*)(self + 0x270) = -1;
-    *(f32*)(self + 0x288) = *(f32*)(self + 0xc);
-    *(f32*)(self + 0x28c) = *(f32*)(self + 0x10);
-    *(f32*)(self + 0x290) = *(f32*)(self + 0x14);
-    *(f32*)(self + 0x30c) = 1.0f;
-    *(f32*)(self + 0x310) = 255.0f;
-    *(f32*)(self + 0x284) = 0.0f;
-    *(f32*)(self + 0x280) = 0.0f;
-    *(f32*)(self + 0x27c) = 0.0f;
-    *(f32*)(self + 0x308) = 0.0f;
+    *(u32*)(grok + 0x98) = 0;
+    *(u32*)(grok + 0x26c) = 0;
+    *(f32*)(grok + 0x314) = 0.0f;
+    *(u32*)(grok + 0x318) = 0;
+    *(u32*)(grok + 0x31c) = 0;
+    *(s32*)(grok + 0x270) = -1;
+    *(f32*)(grok + 0x288) = *(f32*)(grok + 0xc);
+    *(f32*)(grok + 0x28c) = *(f32*)(grok + 0x10);
+    *(f32*)(grok + 0x290) = *(f32*)(grok + 0x14);
+    *(f32*)(grok + 0x30c) = 1.0f;
+    *(f32*)(grok + 0x310) = 255.0f;
+    *(f32*)(grok + 0x284) = 0.0f;
+    *(f32*)(grok + 0x280) = 0.0f;
+    *(f32*)(grok + 0x27c) = 0.0f;
+    *(f32*)(grok + 0x308) = 0.0f;
 
-    mode = *(u32*)(self + 0x90);
-    switch (mode) {
+    spawnMode = *(u32*)(grok + 0x90);
+    switch (spawnMode) {
     case 0:
-        *(f32*)(self + 0x60) = -16.0f;
-        *(f32*)(self + 0x64) = -16.0f;
-        *(f32*)(self + 0x68) = 16.0f;
-        *(f32*)(self + 0x6c) = 16.0f;
-        *(f32*)(self + 0x70) = -16.0f;
-        *(f32*)(self + 0x74) = -16.0f;
-        *(f32*)(self + 0x78) = 16.0f;
-        *(f32*)(self + 0x7c) = 16.0f;
+        *(f32*)(grok + 0x60) = -16.0f;
+        *(f32*)(grok + 0x64) = -16.0f;
+        *(f32*)(grok + 0x68) = 16.0f;
+        *(f32*)(grok + 0x6c) = 16.0f;
+        *(f32*)(grok + 0x70) = -16.0f;
+        *(f32*)(grok + 0x74) = -16.0f;
+        *(f32*)(grok + 0x78) = 16.0f;
+        *(f32*)(grok + 0x7c) = 16.0f;
         fn_802D7440(fn_802D6A9C(), 0);
         fn_80458F9C(lbl_8053AF80, 0x3c);
         lbl_8053AB70 = 0;
@@ -1410,66 +1412,66 @@ extern "C" void fn_801820B4(void* this_) {
         }
         lbl_8053AB74 = 0;
         lbl_8053AB75 = 0;
-        *(s32*)(self + 0x268) = -1;
-        for (s32 i = 0; i < 4; i++) {
-            fn_80304C10(i, lbl_80466E74, 0x6017000, 1, 0);
+        *(s32*)(grok + 0x268) = -1;
+        for (s32 player = 0; player < 4; player++) {
+            fn_80304C10(player, lbl_80466E74, 0x6017000, 1, 0);
         }
         {
-            void* obj = *(void**)(lbl_8053AAF8 + 0xa4);
-            void* res = ((GrokResources*)obj)->getResource(0x53434820, lbl_80466E74);
-            fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), res, 0, 0, 0x7000, 0);
+            void* archive = *(void**)(lbl_8053AAF8 + 0xa4);
+            void* tileData = ((GrokResources*)archive)->getResource(0x53434820, lbl_80466E74);
+            fn_802F9714(*(void**)(lbl_8053AB10 + 0x20), tileData, 0, 0, 0x7000, 0);
         }
-        *(u32*)(self + 0xb0) = 0x9040004;
-        *(s32*)(self + 0x98) = 1;
-        *(f32*)(self + 0x14) = 500.0f;
-        *(f32*)(self + 0x308) = 500.0f;
-        *(s32*)(self + 0x230) = 0;
+        *(u32*)(grok + 0xb0) = 0x9040004;
+        *(s32*)(grok + 0x98) = 1;
+        *(f32*)(grok + 0x14) = 500.0f;
+        *(f32*)(grok + 0x308) = 500.0f;
+        *(s32*)(grok + 0x230) = 0;
         break;
     case 1:
-        *(u32*)(self + 0xb0) = 0x9040004;
-        *(u8*)(self + 0x1a8) = 0;
-        *(f32*)(self + 0x60) = -16.0f;
-        *(f32*)(self + 0x64) = -16.0f;
-        *(f32*)(self + 0x68) = 16.0f;
-        *(f32*)(self + 0x6c) = 16.0f;
-        *(f32*)(self + 0x70) = -16.0f;
-        *(f32*)(self + 0x74) = -16.0f;
-        *(f32*)(self + 0x78) = 16.0f;
-        *(f32*)(self + 0x7c) = 16.0f;
-        *(s32*)(self + 0x230) = 0x10;
+        *(u32*)(grok + 0xb0) = 0x9040004;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(f32*)(grok + 0x60) = -16.0f;
+        *(f32*)(grok + 0x64) = -16.0f;
+        *(f32*)(grok + 0x68) = 16.0f;
+        *(f32*)(grok + 0x6c) = 16.0f;
+        *(f32*)(grok + 0x70) = -16.0f;
+        *(f32*)(grok + 0x74) = -16.0f;
+        *(f32*)(grok + 0x78) = 16.0f;
+        *(f32*)(grok + 0x7c) = 16.0f;
+        *(s32*)(grok + 0x230) = 0x10;
         break;
     case 4:
-        *(s32*)(self + 0x98) = 1;
+        *(s32*)(grok + 0x98) = 1;
     case 5:
-        *(u32*)(self + 0xb0) = 0x5000000;
-        *(u8*)(self + 0x1a8) = 0;
-        *(f32*)(self + 0x60) = -32.0f;
-        *(f32*)(self + 0x64) = -32.0f;
-        *(f32*)(self + 0x68) = 32.0f;
-        *(f32*)(self + 0x6c) = 32.0f;
-        *(f32*)(self + 0x70) = -48.0f;
-        *(f32*)(self + 0x74) = -48.0f;
-        *(f32*)(self + 0x78) = 48.0f;
-        *(f32*)(self + 0x7c) = 48.0f;
-        *(s32*)(self + 0x230) = 0x11;
+        *(u32*)(grok + 0xb0) = 0x5000000;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(f32*)(grok + 0x60) = -32.0f;
+        *(f32*)(grok + 0x64) = -32.0f;
+        *(f32*)(grok + 0x68) = 32.0f;
+        *(f32*)(grok + 0x6c) = 32.0f;
+        *(f32*)(grok + 0x70) = -48.0f;
+        *(f32*)(grok + 0x74) = -48.0f;
+        *(f32*)(grok + 0x78) = 48.0f;
+        *(f32*)(grok + 0x7c) = 48.0f;
+        *(s32*)(grok + 0x230) = 0x11;
         break;
     case 6: {
         u32 bits;
         f32 r;
-        *(u8*)(self + 0x1a8) = 0;
+        *(u8*)(grok + 0x1a8) = 0;
         u8* mgr = lbl_8053AAF8;
         *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
-        *(f32*)(self + 0x30c) = 0.1f + 0.2f * r;
-        *(s32*)(self + 0x230) = 0x15;
+        *(f32*)(grok + 0x30c) = 0.1f + 0.2f * r;
+        *(s32*)(grok + 0x230) = 0x15;
         break;
     }
     case 7:
-        *(f32*)(self + 0x308) = 500.0f;
-        *(u8*)(self + 0x1a8) = 0;
-        *(u32*)(self + 0xb0) = 0x4000000;
-        *(s32*)(self + 0x230) = 0x17;
+        *(f32*)(grok + 0x308) = 500.0f;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(u32*)(grok + 0xb0) = 0x4000000;
+        *(s32*)(grok + 0x230) = 0x17;
         break;
     case 8: {
         u8* mgr = lbl_8053AAF8;
@@ -1478,22 +1480,22 @@ extern "C" void fn_801820B4(void* this_) {
         *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
-        *(s32*)(self + 0x26c) = (s32)(2.99f * r) + 0x13;
-        *(u8*)(self + 0x1a8) = 0;
-        *(s32*)(self + 0x230) = 0x19;
+        *(s32*)(grok + 0x26c) = (s32)(2.99f * r) + 0x13;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(s32*)(grok + 0x230) = 0x19;
         break;
     }
     case 9:
-        *(u8*)(self + 0x1a8) = 0;
-        *(s32*)(self + 0x234) = 0x14;
-        *(s32*)(self + 0x24c) = 1;
-        if (*(s32*)(self + 0x98) == 0) {
-            *(s32*)(self + 0x26c) = 0x16;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(s32*)(grok + 0x234) = 0x14;
+        *(s32*)(grok + 0x24c) = 1;
+        if (*(s32*)(grok + 0x98) == 0) {
+            *(s32*)(grok + 0x26c) = 0x16;
         } else {
-            *(s32*)(self + 0x26c) = 0x17;
+            *(s32*)(grok + 0x26c) = 0x17;
         }
-        *(f32*)(self + 0x10) = *(f32*)(self + 0x10) - 22.0f;
-        *(s32*)(self + 0x230) = 0x19;
+        *(f32*)(grok + 0x10) = *(f32*)(grok + 0x10) - 22.0f;
+        *(s32*)(grok + 0x230) = 0x19;
         break;
     case 10: {
         u8* mgr = lbl_8053AAF8;
@@ -1502,28 +1504,28 @@ extern "C" void fn_801820B4(void* this_) {
         *(u32*)(mgr + 0xb4) = *(u32*)(mgr + 0xb4) * 0x19660d + 0x3c6ef35f;
         bits = (*(u32*)(mgr + 0xb4) >> 9) | 0x3f800000;
         r = *(f32*)&bits - 1.0f;
-        *(s32*)(self + 0x26c) = (s32)(2.99f * r) + 0x10;
-        *(u8*)(self + 0x1a8) = 0;
-        *(s32*)(self + 0x230) = 0x19;
+        *(s32*)(grok + 0x26c) = (s32)(2.99f * r) + 0x10;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(s32*)(grok + 0x230) = 0x19;
         break;
     }
     default:
-        if (mode == 2) {
-            lbl_80539FA0 = *(s32*)(self + 0x198);
-        } else if (mode == 3) {
-            lbl_80539FA4 = *(s32*)(self + 0x198);
+        if (spawnMode == 2) {
+            lbl_80539FA0 = *(s32*)(grok + 0x198);
+        } else if (spawnMode == 3) {
+            lbl_80539FA4 = *(s32*)(grok + 0x198);
         }
-        *(u8*)(self + 0x1a8) = 0;
-        *(u32*)(self + 0xb0) = 0x4000000;
-        *(f32*)(self + 0x60) = -16.0f;
-        *(f32*)(self + 0x64) = -16.0f;
-        *(f32*)(self + 0x68) = 16.0f;
-        *(f32*)(self + 0x6c) = 16.0f;
-        *(f32*)(self + 0x70) = -16.0f;
-        *(f32*)(self + 0x74) = -16.0f;
-        *(f32*)(self + 0x78) = 16.0f;
-        *(f32*)(self + 0x7c) = 16.0f;
-        *(s32*)(self + 0x230) = 0x16;
+        *(u8*)(grok + 0x1a8) = 0;
+        *(u32*)(grok + 0xb0) = 0x4000000;
+        *(f32*)(grok + 0x60) = -16.0f;
+        *(f32*)(grok + 0x64) = -16.0f;
+        *(f32*)(grok + 0x68) = 16.0f;
+        *(f32*)(grok + 0x6c) = 16.0f;
+        *(f32*)(grok + 0x70) = -16.0f;
+        *(f32*)(grok + 0x74) = -16.0f;
+        *(f32*)(grok + 0x78) = 16.0f;
+        *(f32*)(grok + 0x7c) = 16.0f;
+        *(s32*)(grok + 0x230) = 0x16;
         break;
     }
 }
