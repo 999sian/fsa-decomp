@@ -1289,13 +1289,13 @@ extern "C" u8 fn_80388EEC(s32 p) {
 
 
 extern f32 lbl_805430D0;
-extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3);
+extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, char* out3);
 extern "C" u8 fn_8037F2FC(u32 id, s32 lines, u8 flag, const JUtility::TColor* __restrict color, f32 x, f32 y, f32 w, f32 h) {
     if (!lbl_8053AD78->be4) {
         if (lbl_8053AD78->w3c != id) {
             lbl_8053AD78->w3c = id;
             char* str = ((J2DTextBox*)lbl_8053AD78->p4)->getStringPtr();
-            lbl_8053AD78->f6c = fn_803832BC(str, lbl_8053AD78->w3c, 0, 0, 0);
+            lbl_8053AD78->f6c = FormatMessageAndMeasure(str, lbl_8053AD78->w3c, 0, 0, 0);
         }
         f32 scale = w / 20.0f;
         f32 len = lbl_8053AD78->f6c * scale;
@@ -3004,7 +3004,7 @@ static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154
 static inline int charCode(const s8 c) { return (u8)c; }
 #pragma optimization_level 3
 #pragma opt_loop_invariants off
-extern "C" f32 fn_803832BC(char* out, u32 id, int num, char* out2, char* out3) {
+extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, char* out3) {
     s8* p;
     f32 width = lbl_805430C8;
     Inf1* inf = &lbl_8053AD78->p8->inf;

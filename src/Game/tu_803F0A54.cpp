@@ -519,7 +519,7 @@ extern "C" void fn_803F2660(u8* p) {
 }
 
 extern "C" void* getStringPtr__10J2DTextBoxCFv(void* p);
-extern "C" void fn_803832BC(void* p, s32 a, s32 b, s32 c, s32 d);
+extern "C" void FormatMessageAndMeasure(void* p, s32 a, s32 b, s32 c, s32 d);
 extern "C" void* fn_804031C4(s32 a, void* b);
 extern "C" const u8 lbl_80478A60[];
 extern const f32 lbl_80543754;
@@ -545,9 +545,9 @@ extern "C" void fn_803F267C(u8* p) {
         void* o = *(void**)(p + 0xc);
         s3 = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 0xc))->search(0x5472756c653031ULL));
     }
-    fn_803832BC(s2, 0x11b, 0, 0, 0);
-    fn_803832BC(s1, 0xac, 0, 0, 0);
-    fn_803832BC(s3, 0xf7, 0, 0, 0);
+    FormatMessageAndMeasure(s2, 0x11b, 0, 0, 0);
+    FormatMessageAndMeasure(s1, 0xac, 0, 0, 0);
+    FormatMessageAndMeasure(s3, 0xf7, 0, 0, 0);
 
     if (*(s32*)(p + 0x1ac) == 0) {
         const ResTIMG* image = (const ResTIMG*)fn_804031C4(0x54494d47, base + 0xf30);
@@ -679,8 +679,8 @@ extern "C" void fn_803F2B78(u8* p) {
     {
         char* s1 = (char*)getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 8))->search(0x54746b673031ULL));
         char* s2 = (char*)getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + 8))->search(0x54746b673032ULL));
-        fn_803832BC(s1, 0x3f, 0, 0, 0);
-        fn_803832BC(s2, 0x3f, 0, 0, 0);
+        FormatMessageAndMeasure(s1, 0x3f, 0, 0, 0);
+        FormatMessageAndMeasure(s2, 0x3f, 0, 0, 0);
     }
     *(f32*)(p + 0x9c) = lbl_80543764;
     (*(J2DPane**)(p + 8))->search(0x4e646174613033ULL)->move(*(f32*)(p + 0x94), *(f32*)(p + 0x98) + *(f32*)(p + 0x9c));
@@ -2987,8 +2987,8 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x5474656e3031ULL))->setFont(MenuFont803F());
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x54746b673032ULL))->setFont(MenuFont803F());
     ((J2DTextBox*)MENU_PANE_803FC(8, 0x54746b673031ULL))->setFont(MenuFont803F());
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3032ULL)), 0xa6, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3031ULL)), 0xa6, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3032ULL)), 0xa6, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(8, 0x5474656e3031ULL)), 0xa6, 0, 0, 0);
     *(f32*)(self + 0x94) = MENU_BOUNDS_803FC(8, 0x004e646174613033ULL)[0];
     *(f32*)(self + 0x98) = MENU_BOUNDS_803FC(8, 0x004e646174613033ULL)[1];
     *(f32*)(self + 0x9c) = lbl_8054372C;
@@ -3084,10 +3084,10 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723032ULL))->setFont(MenuFont803F());
     ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723033ULL))->setFont(MenuFont803F());
     ((J2DTextBox*)MENU_PANE_803FC(0x10, 0x547374723034ULL))->setFont(MenuFont803F());
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723031ULL)), 0xf5, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723032ULL)), 0xf5, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723033ULL)), 0xf5, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723034ULL)), 0xf5, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723031ULL)), 0xf5, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723032ULL)), 0xf5, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723033ULL)), 0xf5, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(MENU_PANE_803FC(0x10, 0x547374723034ULL)), 0xf5, 0, 0, 0);
     *(u8*)(self + 0x25a) = 0x9c;
     *(f32*)(self + 0x19c) = MENU_BOUNDS_803FC(0x10, 0x5061636375723032ULL)[0];
     *(f32*)(self + 0x1a0) = MENU_BOUNDS_803FC(0x10, 0x5061636375723032ULL)[1];

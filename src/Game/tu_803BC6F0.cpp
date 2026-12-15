@@ -235,7 +235,7 @@ extern "C" void fn_803CE4CC(char* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" f32 lbl_80543494;
-extern "C" void fn_803832BC(char* a, s32 b, int c, int d, int e);
+extern "C" void FormatMessageAndMeasure(char* a, s32 b, int c, int d, int e);
 extern "C" const u8 lbl_804765D0[];
 extern "C" u8 lbl_8050DB0C[];
 extern "C" f32 lbl_8054349C;
@@ -1007,7 +1007,7 @@ extern "C" void fn_803BF698(u8* this_) {
         state = 0x116;
     }
     *(u32*)(this_ + 0x84) = state;
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_ + 8))->search(0x5466743031ULL)), *(s32*)(this_ + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_ + 8))->search(0x5466743031ULL)), *(s32*)(this_ + 0x84), 0, 0, 0);
     if (*(u32*)(this_ + 0x84) == 0x60 || *(u32*)(this_ + 0x84) == 0x64) {
         *(s32*)(this_ + 0xb0) = 0x5a;
     }
@@ -1195,8 +1195,8 @@ extern "C" void fn_803BF9C4(u8* p) {
         q += 4;
     }
 
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
 
     {
         const s16* widths = (const s16*)(lbl_8050DB0C + 0x1e0);
@@ -1217,7 +1217,7 @@ extern "C" void fn_803C0018(char* p) {
         state = 0x116;
     }
     *(s32*)(p + 0x84) = state;
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
         *(s32*)(p + 0xb0) = 0x5a;
     }
@@ -1264,7 +1264,7 @@ extern "C" void fn_803C02CC(u8* p) {
         state = 0x116;
     }
     *(s32*)(p + 0x84) = state;
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
         *(s32*)(p + 0xb0) = 0x5a;
     }
@@ -1379,8 +1379,8 @@ extern "C" void fn_803C05D8(u8* p) {
         *(s16*)(*(u8**)(p + 0x1c) + 0x20) = 0;
         *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
     }
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
     *(s16*)(*(u8**)(p + 0x24) + 0x22) = 0;
     *(s16*)(*(u8**)(p + 0x24) + 0x26) = 0;
     *(s16*)(*(u8**)(p + 0x28) + 0x22) = 0;
@@ -1425,7 +1425,7 @@ extern "C" void fn_803C0A34(char* pc) {
     }
 
     *(s32*)(p + 0x84) = 100;
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(keyObj(*(void**)(p + 8), 0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(keyObj(*(void**)(p + 8), 0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 100) {
         *(s32*)(p + 0xb0) = 0x5a;
     }
@@ -1724,10 +1724,10 @@ case 2:{u8* kp;s32 j;j=0;kp=base+0x7b8;for(;j<4;j++,kp+=8){fn_804023D0(*(void**)
 case 3:{u8* kp;s32 j;j=0;kp=base+0x798;for(;j<4;j++,kp+=8){fn_804023D0(*(void**)(q+0x24),((J2DPane*)*(void**)(p+8))->search(*(u64*)kp),p[j+0x19f]);}break;}
 }
 *(s16*)(*(u8**)(q+0x24)+0x26)=0;}}
-fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)),280,0,0,0);
-fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)),281,0,0,0);
-fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x5464656c3031ULL)),282,0,0,0);
-fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x546261633031ULL)),283,0,0,0);
+FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x547374723031ULL)),280,0,0,0);
+FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x54636f703031ULL)),281,0,0,0);
+FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x5464656c3031ULL)),282,0,0,0);
+FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p+8))->search(0x546261633031ULL)),283,0,0,0);
 *(s16*)(p+0xd8)=0;*(s16*)(p+0xda)=0;p[0x112]=p[0x110];p[0x110]=0x12;}
 #pragma opt_lifetimes reset
 extern "C" void fn_803C21A8(u8* this_) {
@@ -1739,7 +1739,7 @@ extern "C" void fn_803C21A8(u8* this_) {
         state = 0x116;
     }
     *(u32*)(this_ + 0x84) = state;
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_ + 8))->search(0x5466743031ULL)), *(s32*)(this_ + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_ + 8))->search(0x5466743031ULL)), *(s32*)(this_ + 0x84), 0, 0, 0);
     if (*(u32*)(this_ + 0x84) == 0x60 || *(u32*)(this_ + 0x84) == 0x64) {
         *(s32*)(this_ + 0xb0) = 0x5a;
     }
@@ -1840,7 +1840,7 @@ void fn_803C24BC(char* this_) {
     sub = *(u8**)(p + 8);
     r = ((J2DPane*)sub)->search(0x5466743031ULL);
     s = getStringPtr__10J2DTextBoxCFv(r);
-    fn_803832BC(s, *(u32*)(p + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(s, *(u32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
         *(u32*)(p + 0xb0) = 0x5a;
     }
@@ -2503,7 +2503,7 @@ extern "C" void fn_803C4330(char* p) {
             state = 0x116;
         }
         *(s32*)(p + 0x84) = state;
-        fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
@@ -2595,7 +2595,7 @@ extern "C" void fn_803C4628(u8* this_) {
 {u64* keys=(u64*)(tbl+0x5f0); pane=((J2DPane*)*(void**)(this_+8))->search(keys[cur]); fn_804023D0(*(void**)(selected+0x38),pane,this_[0x131]);}}
             *(s16*)(menuSlot((char*)this_,*(s32*)(this_+0xa4))+0x26)=0;
             *(s32*)(this_+0x84)=0x60;
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_+8))->search(0x5466743031ULL)),*(s32*)(this_+0x84),0,0,0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(this_+8))->search(0x5466743031ULL)),*(s32*)(this_+0x84),0,0,0);
             if(*(u32*)(this_+0x84)==0x60 || *(u32*)(this_+0x84)==0x64) *(s32*)(this_+0xb0)=0x5a;
             fn_803CE4CC((char*)this_);
             *(s32*)(this_+0x80)=0;
@@ -2700,13 +2700,13 @@ extern "C" void fn_803C5190(u8* p) {
             *(s32*)(p + 0x84) = 0x5f;
             void* s = ((J2DPane*)*(void**)(p+8))->search(0x5466743031ULL);
             char* str = getStringPtr__10J2DTextBoxCFv(s);
-            fn_803832BC(str, *(s32*)(p + 0x84), 0, 0, 0);
+            FormatMessageAndMeasure(str, *(s32*)(p + 0x84), 0, 0, 0);
             if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                 *(s32*)(p + 0xb0) = 0x5a;
             }
             s = ((J2DPane*)*(void**)(p+4))->search(0x5464623031ULL);
             str = getStringPtr__10J2DTextBoxCFv(s);
-            fn_803832BC(str, 0x67, 0, 0, 0);
+            FormatMessageAndMeasure(str, 0x67, 0, 0, 0);
         }
     }
 
@@ -2975,12 +2975,12 @@ extern "C" void fn_803C61C4(u8* p) {
                 if (*(s16*)(p + 0xd8) == hi) {
                     if (i == 0) {
                         char* s = getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 0x8))->search( 0x547374723031ULL));
-                        fn_803832BC(s, 0x11e, 0, 0, 0);
+                        FormatMessageAndMeasure(s, 0x11e, 0, 0, 0);
                         *(s16*)(*(u8**)(q + 0x24) + 0x22) = 0;
                         *(s16*)(*(u8**)(q + 0x24) + 0x26) = 0;
                     } else if (i == 1) {
                         char* s = getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 0x8))->search( 0x54636F703031ULL));
-                        fn_803832BC(s, 0x11f, 0, 0, 0);
+                        FormatMessageAndMeasure(s, 0x11f, 0, 0, 0);
                         *(s16*)(*(u8**)(q + 0x24) + 0x22) = 0;
                         *(s16*)(*(u8**)(q + 0x24) + 0x26) = 0;
                     }
@@ -3517,12 +3517,12 @@ extern "C" void fn_803C8B80(u8* p) {
     } else if (fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
         p[0x114] = 1;
         *(s32*)(p + 0x84) = 0x62;
-        fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
         if (p[0x115] & (u8)(1 << *(s32*)(p + 0xa0))) {
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x66, 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x66, 0, 0, 0);
         } else {
             *(s32*)(p + 0x80) = 0;
         }
@@ -3535,7 +3535,7 @@ extern "C" void fn_803C8B80(u8* p) {
             state = 0x116;
         }
         *(s32*)(p + 0x84) = state;
-        fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
@@ -3773,11 +3773,11 @@ extern "C" void fn_803C9898(u8* p) {
         fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
         if (*(s16*)(p + 0xd8) == sum) {
             *(s32*)(p + 0x84) = 0x63;
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
             if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                 *(s32*)(p + 0xb0) = 0x5a;
             }
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x67, 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x67, 0, 0, 0);
         }
     }
     for (s32 row = 0; row < 2; row++) {
@@ -4022,7 +4022,7 @@ extern "C" void fn_803CABAC(u8* p) {
                     }
                 }
                 *(s32*)(p + 0x84) = 0x61;
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
                 if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                     *(s32*)(p + 0xb0) = 0x5a;
                 }
@@ -4034,7 +4034,7 @@ extern "C" void fn_803CABAC(u8* p) {
             if ((s32)lbl_8053AAF8[0xff] != 0 && *(u64*)(lbl_8050EC80 + *(s32*)(p + 0xa4) * 200 + 0x20) != 0) {
                 p[0x114] = 1;
                 *(s32*)(p + 0x84) = 0x5e;
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
                 if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                     *(s32*)(p + 0xb0) = 0x5a;
                 }
@@ -4621,11 +4621,11 @@ extern "C" void fn_803CD2DC(u8* p) {
         if (flags & (u8)(1 << *(s32*)(p + 0xa4))) {
             p[0x114] = 1;
             *(s32*)(p + 0x84) = 0x5e;
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
             if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
                 *(s32*)(p + 0xb0) = 0x5a;
             }
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x65, 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x65, 0, 0, 0);
             fn_803BF9C4(p);
         } else {
             *(s32*)(p + 0xa0) = 0;
@@ -4918,7 +4918,7 @@ extern "C" void fn_803CE11C(u8* p) {
 }
 #pragma opt_strength_reduction reset
 #pragma opt_propagation reset
-extern "C" void fn_803832BC(char* a, s32 b, int c, int d, int e);
+extern "C" void FormatMessageAndMeasure(char* a, s32 b, int c, int d, int e);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" f32* getBounds__7J2DPaneFv(void* this_);
 extern "C" f32 lbl_80543498;
@@ -4936,7 +4936,7 @@ extern "C" void fn_803CE370(char* p) {
         }
         *(s32*)(p + 0x84) = r;
         void* tb = ((KeyLookupVt*)*(void**)(p + 8))->v15(0x5466743031ULL);
-        fn_803832BC(getStringPtr__10J2DTextBoxCFv(tb), *(s32*)(p + 0x84), 0, 0, 0);
+        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(tb), *(s32*)(p + 0x84), 0, 0, 0);
         if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
             *(s32*)(p + 0xb0) = 0x5a;
         }
@@ -4985,20 +4985,20 @@ extern "C" void fn_803CE4CC(char* p) {
                     ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->show();
                     s32 icon;
                     icon = getFileIcon(0);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466316c76ULL)), icon, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466316c76ULL)), icon, 0, 0, 0);
                     icon = getFileIcon(1);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466326c76ULL)), icon, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466326c76ULL)), icon, 0, 0, 0);
                     icon = getFileIcon(2);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466336c76ULL)), icon, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466336c76ULL)), icon, 0, 0, 0);
                 } else {
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
                     ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
                     ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
                     ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
                 }
                 fn_803BDD44((u8*)p, i);
             } else {
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x11d, 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x11d, 0, 0, 0);
                 ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
                 ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
                 ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
@@ -5006,7 +5006,7 @@ extern "C" void fn_803CE4CC(char* p) {
                 fn_803BD5E0((u8*)p, i);
             }
         } else {
-            fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])), 0x6a, 0, 0, 0);
             ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x0))[i])->hide();
             ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x18))[i])->show();
             ((J2DPane*)*(void**)(p + 8))->search(((const u64*)(base + 0x30))[i])->hide();
@@ -5260,7 +5260,7 @@ extern "C" void fn_803CF504(u8* p) {
     if (*(u32*)(p + 0x84) == 0x117 && lbl_8053AAF8[0x7f] != 0) {
         *(u32*)(p + 0x84) = 0x116;
     }
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(u32*)(p + 0x84), 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(u32*)(p + 0x84), 0, 0, 0);
     if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
         *(s32*)(p + 0xb0) = 0x5a;
     }
@@ -5678,12 +5678,12 @@ extern "C" u8* fn_803D0264(u8* p) {
     p[0x1a2] = *((u8*)((J2DPane*)*(void**)(p + 8))->search(0x0050626163623034ULL) + 0xb2);
     p[0x1a3] = 0;
 
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546164763031ULL)), 0xa4, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x0000546261743031ULL)), 0xa5, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000547374723031ULL)), 0x118, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x000054636f703031ULL)), 0x119, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x00005464656c3031ULL)), 0x11a, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546261633031ULL)), 0x11b, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546164763031ULL)), 0xa4, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x0000546261743031ULL)), 0xa5, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000547374723031ULL)), 0x118, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x000054636f703031ULL)), 0x119, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x00005464656c3031ULL)), 0x11a, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x0000546261633031ULL)), 0x11b, 0, 0, 0);
 
     *(f32*)(p + 0x6c) = *(f32*)(p + 0x78) = *(f32*)(p + 0x68) = *(f32*)(p + 0x74) = *(f32*)(p + 0x64) = *(f32*)(p + 0x70) = lbl_80543458;
 

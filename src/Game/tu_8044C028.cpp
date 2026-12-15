@@ -66,7 +66,7 @@ extern "C" char lbl_80529DEC[];
 extern "C" u8* lbl_8053AD78;
 extern "C" f32 lbl_80543DCC;
 extern "C" f32 lbl_80543DD0;
-extern "C" f32 fn_803832BC(char*, s32, s32, s32, s32);
+extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* this_);
 extern "C" void* fn_8044C260(u8* this_) {
     *(void**)this_ = lbl_804B1D20;
@@ -79,8 +79,8 @@ extern "C" void* fn_8044C260(u8* this_) {
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703031ULL))->setFont(font);
     font = *(JUTFont**)(lbl_8053AD78 + 0x154);
     ((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703032ULL))->setFont(font);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703031ULL))->getStringPtr(), 0x14a, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703032ULL))->getStringPtr(), 0x14a, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703031ULL))->getStringPtr(), 0x14a, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(this_ + 8))->search(0x54703032ULL))->getStringPtr(), 0x14a, 0, 0, 0);
     *(f32*)(this_ + 0xc) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL)->getBounds()->i.y;
     *(f32*)(this_ + 0x10) = lbl_80543DCC + (*(J2DScreen**)(this_ + 8))->search(0x54703032ULL)->getBounds()->i.y;
     f32 h = (*(J2DScreen**)(this_ + 8))->search(0x54703031ULL)->getHeight();

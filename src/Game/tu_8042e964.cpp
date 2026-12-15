@@ -53,7 +53,7 @@ void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
 u8 fn_80402940(void* p, int a, f32 x, f32 y, int b);
 void fn_80402628(void* p, int a, int b, int c);
 void fn_8013B490(void* p);
-f32 fn_803832BC(char* s, s32 a, s32 b, s32 c, s32 d);
+f32 FormatMessageAndMeasure(char* s, s32 a, s32 b, s32 c, s32 d);
 extern T8042_Grc* lbl_8053AB10;
 extern char lbl_8048F390[];
 extern "C" char lbl_80543B3C;
@@ -130,8 +130,8 @@ BOOL fn_8042EC7C(T8042EB14* self) {
 
 BOOL fn_8042EDAC(T8042EB14* self, s32 a, u8 b) {
     if (!self->active) {
-        fn_803832BC(((J2DTextBox*)self->screen->search('Tmmt01'))->getStringPtr(), a, b, 0, 0);
-        fn_803832BC(((J2DTextBox*)self->screen->search('Tmmt02'))->getStringPtr(), a, b, 0, 0);
+        FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tmmt01'))->getStringPtr(), a, b, 0, 0);
+        FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tmmt02'))->getStringPtr(), a, b, 0, 0);
         PaneState_MoveFromCenter(self->anim, 0.0f, -480.0f);
         self->anim->f22 = 0;
         self->alpha->vis->set(0);

@@ -744,7 +744,7 @@ extern "C" void fn_801194C4(void);
 extern "C" void fn_80442200(void*);
 extern "C" void fn_802ACA64(void*);
 extern "C" char* strcpy(char*, const char*);
-extern "C" f32 fn_803832BC(char*, s32, s32, s32, s32);
+extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 extern void* lbl_8053AD68;
 extern void* lbl_8053AD70;
 extern void* lbl_8053ADC8;
@@ -843,9 +843,9 @@ extern "C" void fn_80136828(void* this_) {
                     (*(J2DTextBox**)(t + 0xc0))->setFontSize(size);
                     (*(J2DTextBox**)(t + 0xc4))->setFontSize(size);
                     if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0) {
-                        *(f32*)(t + 0xf4) = fn_803832BC(t + 0xc8, 0x42, 0, 0, 0);
+                        *(f32*)(t + 0xf4) = FormatMessageAndMeasure(t + 0xc8, 0x42, 0, 0, 0);
                     } else {
-                        *(f32*)(t + 0xf4) = fn_803832BC(t + 0xc8, 0x41, 0, 0, 0);
+                        *(f32*)(t + 0xf4) = FormatMessageAndMeasure(t + 0xc8, 0x41, 0, 0, 0);
                     }
                     f32 y = size.y * lbl_8053CD6C + lbl_8053CD80;
                     strcpy((*(J2DTextBox**)(t + 0xc4))->getStringPtr(), t + 0xc8);
@@ -1840,7 +1840,7 @@ extern "C" void getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119D48(void);
 extern "C" void fn_8011921C(void);
 extern "C" void fn_801190E4(void);
-extern "C" f32 fn_803832BC(char*, s32, s32, s32, s32);
+extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 struct BootCfgB { u8 pad[0x21a]; u8 m21A, m21B; u8 pad2[0x249 - 0x21c]; u8 m249; };
 
@@ -1892,7 +1892,7 @@ extern "C" void fn_80138C9C(char* this_) {
     this_[0xff] = 0;
     *(f32*)(this_ + 0xf0) = 0.0f;
     this_[0x86] = (s32)(randF_80138C9C() * 2.0f) & 1;
-    *(f32*)(this_ + 0xf4) = fn_803832BC(this_ + 0xc8, 0x42, 0, 0, 0);
+    *(f32*)(this_ + 0xf4) = FormatMessageAndMeasure(this_ + 0xc8, 0x42, 0, 0, 0);
     strcpy((*(J2DTextBox**)(this_ + 0xc4))->getStringPtr(), this_ + 0xc8);
     strcpy((*(J2DTextBox**)(this_ + 0xc0))->getStringPtr(), this_ + 0xc8);
 }

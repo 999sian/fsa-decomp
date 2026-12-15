@@ -874,7 +874,7 @@ extern "C" void* __nw__FUl(u32);
 extern "C" void PaneState_Init(void*, void*);
 extern "C" void* fn_80403144(u32, void*);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(void*);
-extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
+extern "C" void FormatMessageAndMeasure(void*, u32, s32, s32, s32);
 extern "C" void __ct__9J2DScreenFv(void*);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void*, void*);
 TotalScreen::TotalScreen() {
@@ -898,8 +898,8 @@ TotalScreen::TotalScreen() {
     ((J2DTextBox*)mScreen->search('Tno01'))->setFont(font);
     font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
     ((J2DTextBox*)mScreen->search('Tyes01'))->setFont(font);
-    fn_803832BC(((J2DTextBox*)mScreen->search('Tyes01'))->getStringPtr(), 0x10c, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)mScreen->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tyes01'))->getStringPtr(), 0x10c, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)mScreen->search('Tno01'))->getStringPtr(), 0x10d, 0, 0, 0);
 
     mYes = new TotalPaneMover();
     PaneState_Init(mYes, mScreen->search('Pyesb04'));

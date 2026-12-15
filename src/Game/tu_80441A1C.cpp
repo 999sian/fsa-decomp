@@ -372,7 +372,7 @@ extern "C" void fn_80442200(void* this_) {
 }
 
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-extern "C" void fn_803832BC(const char*, u32, u32, u32, u32);
+extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 extern "C" void* lbl_8053AAF8;
 extern "C" f32 lbl_80543D44;
 extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
@@ -394,9 +394,9 @@ extern "C" void fn_80442254(char* this_, s32 param_2, s32 param_3) {
     s32 idx = *(s32*)(this_ + 0x14);
     u32 f = ((s32)((u8*)lbl_8053AAF8)[0x83] >> (idx << 1)) & 3;
     if (f == 1) {
-        fn_803832BC(text, 0x3b, idx + 1, 0, 0);
+        FormatMessageAndMeasure(text, 0x3b, idx + 1, 0, 0);
     } else if (f == 2) {
-        fn_803832BC(text, 0x3a, idx + 1, 0, 0);
+        FormatMessageAndMeasure(text, 0x3a, idx + 1, 0, 0);
     }
 }
 

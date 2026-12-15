@@ -50,7 +50,7 @@ static const u64 sWindowTags[15] = {
 static const s32 lbl_8048D2B0[12] = {
     0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b,
 };
-extern "C" void fn_803832BC(void*,s32,s32,s32,s32);
+extern "C" void FormatMessageAndMeasure(void*,s32,s32,s32,s32);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void*);
 extern "C" JGeometry::TBox2f* getBounds__7J2DPaneFv(void*);
 extern "C" char* strcpy(char*,const char*);
@@ -159,7 +159,7 @@ public:
         if (selected >= 10) {
             f14 = 30;
             f18 = 1;
-            fn_803832BC(fe4, 0x109, 0, 0, 0);
+            FormatMessageAndMeasure(fe4, 0x109, 0, 0, 0);
             setText('Tsn01', (char*)fe4);
             setText('Tsn02', (char*)fe4);
         } else {
@@ -167,7 +167,7 @@ public:
                 f14 = 0;
             }
             if (f106 & (u16)(1 << selected)) {
-                fn_803832BC(fe4, lbl_8048D2B0[selected], 0, 0, 0);
+                FormatMessageAndMeasure(fe4, lbl_8048D2B0[selected], 0, 0, 0);
             } else {
                 fe4[0] = 0;
             }
@@ -287,13 +287,13 @@ void TU80414F6C::fn_80415028() {
             *(s32*)(p+0x10)=choice%5;*(s32*)(p+0xc)=choice/5;
             s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
 if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;fn_803832BC(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))fn_803832BC(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -342,13 +342,13 @@ lbl_80529DEC[0x242]=0;lbl_80529DEC[0x252]=0;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10 && oldCol+*(s32*)(p+0xc)*5>=10)return;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;fn_803832BC(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))fn_803832BC(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -365,13 +365,13 @@ fn_80458880(lbl_8053AF80,38,-1);return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10 && oldCol+*(s32*)(p+0xc)*5>=10)return;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;fn_803832BC(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))fn_803832BC(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -387,13 +387,13 @@ fn_80458880(lbl_8053AF80,38,-1);return;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;fn_803832BC(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))fn_803832BC(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -409,13 +409,13 @@ fn_80458880(lbl_8053AF80,38,-1);return;
         if(*(s32*)(p+0xc)==oldRow)return;
         s32 selected=*(s32*)(p+0x10)+*(s32*)(p+0xc)*5;
         if(selected>=10){
-*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;fn_803832BC(p+0xe4,0x109,0,0,0);
+*(s32*)(p+0x14)=30;*(s32*)(p+0x18)=1;FormatMessageAndMeasure(p+0xe4,0x109,0,0,0);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
 }else{
 if(*(s32*)(p+0x14)>30)*(s32*)(p+0x14)=0;
-if(*(u16*)(p+0x106)&(u16)(1<<selected))fn_803832BC(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
+if(*(u16*)(p+0x106)&(u16)(1<<selected))FormatMessageAndMeasure(p+0xe4,lbl_8048D2B0[selected],0,0,0);else p[0xe4]=0;
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3031ULL)),(char*)p+0xe4);
 strcpy(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p+0x24))->search(0x54736e3032ULL)),(char*)p+0xe4);
 
@@ -820,8 +820,8 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
     dataSelectFont((J2DScreen*)menu->f24, 'Tom02', *(JUTFont**)(lbl_8053AD78 + 0x154));
     dataSelectFont((J2DScreen*)menu->f24, 'Tsn01', *(JUTFont**)(lbl_8053AD78 + 0x154));
     dataSelectFont((J2DScreen*)menu->f24, 'Tsn02', *(JUTFont**)(lbl_8053AD78 + 0x154));
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01')), 0x100, 0, 0, 0);
-    fn_803832BC(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02')), 0x100, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom01')), 0x100, 0, 0, 0);
+    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DScreen*)menu->f24)->search('Tom02')), 0x100, 0, 0, 0);
 
     for (int i = 0; i < 11; i++) {
         menu->alphas[i] = ((u8*)((J2DScreen*)menu->f24)->search(sStageTags[i]))[0xb2];

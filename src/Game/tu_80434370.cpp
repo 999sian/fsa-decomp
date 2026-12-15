@@ -61,7 +61,7 @@ extern "C" char* lbl_8053AB10;
 extern "C" const float lbl_80543BC8;
 extern "C" const double lbl_80543BD0;
 extern "C" void* lbl_8053AD78;
-extern "C" f32 fn_803832BC(char*, s32, s32, s32, s32);
+extern "C" f32 FormatMessageAndMeasure(char*, s32, s32, s32, s32);
 
 extern "C" void* lbl_8053AED8;
 extern "C" const float lbl_80543BD8;
@@ -98,28 +98,28 @@ extern "C" void fn_80434370(char* this_) {
     if (idx == 0) {
         if (*(u8*)(this_ + 0x68) == 1) {
             *(u8*)(this_ + 0x68) = 0;
-            *(f32*)(this_ + 0x48) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfd, 0, 0, 0);
+            *(f32*)(this_ + 0x48) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfd, 0, 0, 0);
         } else {
             *(u8*)(this_ + 0x68) = 1;
-            *(f32*)(this_ + 0x48) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfc, 0, 0, 0);
+            *(f32*)(this_ + 0x48) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfc, 0, 0, 0);
         }
         *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613031)->getWidth() - *(f32*)(this_ + 0x48) * f31) / 2.0f;
     } else if (idx == 1) {
         if (*(u8*)(this_ + 0x6c) == 0) {
             if (*(u8*)(this_ + 0x69) == 1) {
                 *(u8*)(this_ + 0x69) = 0;
-                *(f32*)(this_ + 0x4c) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfd, 0, 0, 0);
+                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfd, 0, 0, 0);
             } else {
                 *(u8*)(this_ + 0x69) = 1;
-                *(f32*)(this_ + 0x4c) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfc, 0, 0, 0);
+                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfc, 0, 0, 0);
             }
         } else {
             if (*(u8*)(this_ + 0x69) == 1) {
                 *(u8*)(this_ + 0x69) = 0;
-                *(f32*)(this_ + 0x4c) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xff, 0, 0, 0);
+                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xff, 0, 0, 0);
             } else {
                 *(u8*)(this_ + 0x69) = 1;
-                *(f32*)(this_ + 0x4c) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfe, 0, 0, 0);
+                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfe, 0, 0, 0);
             }
         }
         *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getWidth() - *(f32*)(this_ + 0x4c) * f31) / 2.0f;
@@ -127,10 +127,10 @@ extern "C" void fn_80434370(char* this_) {
         if (*(u8*)(this_ + 0x6c) == 1) {
             if (*(u8*)(this_ + 0x6a) == 1) {
                 *(u8*)(this_ + 0x6a) = 0;
-                *(f32*)(this_ + 0x50) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfd, 0, 0, 0);
+                *(f32*)(this_ + 0x50) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfd, 0, 0, 0);
             } else {
                 *(u8*)(this_ + 0x6a) = 1;
-                *(f32*)(this_ + 0x50) = fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfc, 0, 0, 0);
+                *(f32*)(this_ + 0x50) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfc, 0, 0, 0);
             }
         }
     }
@@ -454,7 +454,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rotate__7J2DPaneFff13J2DRotateAxisf(pane,lbl_80543BC8*(*(f32*)(pane+0x28)-*(f32*)(pane+0x20)),lbl_80543BC8*(*(f32*)(pane+0x2c)-*(f32*)(pane+0x24)),0x7a,*(s16*)(this_+0x64)+*(s16*)(this_+0x66));
     }
     if (*(u8*)(this_+0x6c)==0) {
-        f29=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0x129,0,0,0);
+        f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0x129,0,0,0);
         f30=f31/lbl_80543BF8;
         *(u8*)(this_+0x68)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7C;
         width1=f29*f30;
@@ -472,7 +472,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec=*(PaneState**)(this_+0x20);
         rec->pane->resize(width1,rec->height);
     }
-        f29=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0x24d,0,0,0);
+        f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0x24d,0,0,0);
         *(u8*)(this_+0x69)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_88;
         width2=f29*f30;
         width2+=lbl_80543BF8;
@@ -490,7 +490,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec->pane->resize(width2,rec->height);
     }
     } else {
-        f29=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0xf8,0,0,0);
+        f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713031ULL))->getStringPtr(),0xf8,0,0,0);
         f31/=lbl_80543BF8;
         *(u8*)(this_+0x68)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7D;
         width1=f29*f31;
@@ -508,7 +508,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec=*(PaneState**)(this_+0x20);
         rec->pane->resize(width1,rec->height);
     }
-        f29=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0xf9,0,0,0);
+        f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713032ULL))->getStringPtr(),0xf9,0,0,0);
         *(u8*)(this_+0x69)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_7F;
         width2=f29*f31;
         width2+=lbl_80543BF8;
@@ -525,7 +525,7 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec=*(PaneState**)(this_+0x28);
         rec->pane->resize(width2,rec->height);
     }
-        f29=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713033ULL))->getStringPtr(),0x24d,0,0,0);
+        f29=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54713033ULL))->getStringPtr(),0x24d,0,0,0);
         *(u8*)(this_+0x6a)=((MenuOptionRecord*)lbl_8050EC80)[*(s32*)(lbl_8050EC80+0x10)].flag_89;
         f31=f29*f31;
         f31+=lbl_80543BF8;
@@ -543,16 +543,16 @@ extern "C" void fn_8043670C(char* this_, s32 flag) {
         rec->pane->resize(f31,rec->height);
     }
     }
-    if(*(u8*)(this_+0x68)) *(f32*)(this_+0x48)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613031ULL))->getStringPtr(),0xfc,0,0,0);
-    else *(f32*)(this_+0x48)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613031ULL))->getStringPtr(),0xfd,0,0,0);
+    if(*(u8*)(this_+0x68)) *(f32*)(this_+0x48)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613031ULL))->getStringPtr(),0xfc,0,0,0);
+    else *(f32*)(this_+0x48)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613031ULL))->getStringPtr(),0xfd,0,0,0);
     if(*(u8*)(this_+0x6c)==0) {
-        if(*(u8*)(this_+0x69)) *(f32*)(this_+0x4c)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfc,0,0,0);
-        else *(f32*)(this_+0x4c)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfd,0,0,0);
+        if(*(u8*)(this_+0x69)) *(f32*)(this_+0x4c)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfc,0,0,0);
+        else *(f32*)(this_+0x4c)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfd,0,0,0);
     } else {
-        if(*(u8*)(this_+0x69)) *(f32*)(this_+0x4c)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfe,0,0,0);
-        else *(f32*)(this_+0x4c)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xff,0,0,0);
-        if(*(u8*)(this_+0x6a)) *(f32*)(this_+0x50)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfc,0,0,0);
-        else *(f32*)(this_+0x50)=fn_803832BC(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfd,0,0,0);
+        if(*(u8*)(this_+0x69)) *(f32*)(this_+0x4c)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xfe,0,0,0);
+        else *(f32*)(this_+0x4c)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613032ULL))->getStringPtr(),0xff,0,0,0);
+        if(*(u8*)(this_+0x6a)) *(f32*)(this_+0x50)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfc,0,0,0);
+        else *(f32*)(this_+0x50)=FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_+4))->s13(0x54613033ULL))->getStringPtr(),0xfd,0,0,0);
     }
     fn_80434724(this_);
     PaneState_MoveFromCenter(*(void**)(this_+8),lbl_80543BD8,lbl_80543BF0);

@@ -3299,7 +3299,7 @@ extern "C" void fn_803B38E8(u8* p) {
     }
 }
 
-extern "C" void fn_803832BC(char* a, s32 b, int c, int d, int e);
+extern "C" void FormatMessageAndMeasure(char* a, s32 b, int c, int d, int e);
 
 extern "C" void fn_803B42C0(u8* p) {
     Menu_Intro* m;
@@ -3415,8 +3415,8 @@ extern "C" void fn_803B42C0(u8* p) {
         s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->v9C(font);
     }
-    fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->getStringPtr(), 0xdd, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->getStringPtr(), 0xdd, 0, 0, 0);
     m = (Menu_Intro*)p;
     for (i = 0; i < 13; i++) {
         m->alphaTitle[i] = m->screens[m->cur]->search(sIntroTitleTags[i])->getAlpha();
@@ -3566,8 +3566,8 @@ extern "C" void fn_803B5378(u8* p) {
         s32 font = *(s32*)((u8*)lbl_8053AD78 + 0x154);
         ((PaneVt_803B38E8*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->v9C(font);
     }
-    fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->getStringPtr(), 0xdd, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743032ULL))->getStringPtr(), 0xdd, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)((Scr_803B1B60**)(p + 0x10))[*(s32*)(p + 0x450)]->v3C(0x0000546d6d743031ULL))->getStringPtr(), 0xdd, 0, 0, 0);
     m = (Menu_Intro*)p;
     for (i = 0; i < 13; i++) {
         m->alphaTitle[i] = m->screens[m->cur]->search(sIntroTitleTags[i])->getAlpha();

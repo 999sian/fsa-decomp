@@ -896,7 +896,7 @@ extern "C" void fn_803DE58C(u8* self)
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_803832BC(char* a, char* b, s32 c, s32 d, s32 e);
+extern "C" void FormatMessageAndMeasure(char* a, char* b, s32 c, s32 d, s32 e);
 extern "C" char* lbl_8047788C[];
 extern "C" char* lbl_80477880[];
 
@@ -976,9 +976,9 @@ extern "C" void fn_803DEC44(u8* self)
                 (*(J2DScreen**)(self + 4))->search(0x576762636f3032ULL)->hide();
                 break;
             }
-            fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546e6f703031ULL))->getStringPtr(), lbl_8047788C[self[0x9e]], 0, 0, 0);
-            fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546e6f703032ULL))->getStringPtr(), lbl_8047788C[self[0x9e]], 0, 0, 0);
-            fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546578703031ULL))->getStringPtr(), lbl_80477880[self[0x9e]], 0, 0, 0);
+            FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546e6f703031ULL))->getStringPtr(), lbl_8047788C[self[0x9e]], 0, 0, 0);
+            FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546e6f703032ULL))->getStringPtr(), lbl_8047788C[self[0x9e]], 0, 0, 0);
+            FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 4))->search(0x546578703031ULL))->getStringPtr(), lbl_80477880[self[0x9e]], 0, 0, 0);
             FsaMenuPanes* panes = (FsaMenuPanes*)self;
             panes->cursor[panes->selected]->pane->hide();
             *(s32*)(self + 0x84) = 2;
@@ -1503,12 +1503,12 @@ extern "C" void* fn_803DFF40(u8* self) {
     { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546578703031ULL))->setFont(f); }
     { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->setFont(f); }
     { JUTFont* f = *(JUTFont**)(lbl_8053AD78 + 0x154); ((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->setFont(f); }
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->getStringPtr(), (char*)0x118, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->getStringPtr(), (char*)0x11b, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->getStringPtr(), (char*)0xf4, 0, 0, 0);
-    fn_803832BC(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->getStringPtr(), (char*)0xf4, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x547374723031ULL))->getStringPtr(), (char*)0x118, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546261633031ULL))->getStringPtr(), (char*)0x11b, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703033ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703034ULL))->getStringPtr(), (char*)0x93, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703035ULL))->getStringPtr(), (char*)0xf4, 0, 0, 0);
+    FormatMessageAndMeasure(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546e6f703036ULL))->getStringPtr(), (char*)0xf4, 0, 0, 0);
     strcpy(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623031ULL))->getStringPtr(), lbl_8054363C);
     strcpy(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623032ULL))->getStringPtr(), lbl_8054363C);
     strcpy(((J2DTextBox*)(*(J2DScreen**)(self + 0x4))->search(0x546167623033ULL))->getStringPtr(), lbl_8054363C);

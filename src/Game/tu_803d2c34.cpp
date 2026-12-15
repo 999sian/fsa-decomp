@@ -1317,7 +1317,7 @@ extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 x, f32 y);
 extern "C" void fn_80440BF4(void* a, s32 b);
 extern "C" void fn_80440C6C(void* a, s32 b);
-extern "C" void fn_803832BC(char* a, s32 b, s32 c, s32 d, s32 e);
+extern "C" void FormatMessageAndMeasure(char* a, s32 b, s32 c, s32 d, s32 e);
 extern void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 flags, void* archive);
 extern const f32 lbl_805434C0;
 extern f32 lbl_805434C8;
@@ -1377,8 +1377,8 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive,
 	((J2DTextBox*)self->screen->search('Tno01'))->setFont(font);
 	font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
 	((J2DTextBox*)self->screen->search('Tyes01'))->setFont(font);
-	fn_803832BC(((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr(), 0x11e, 0, 0, 0);
-	fn_803832BC(((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr(), 0x11f, 0, 0, 0);
+	FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tyes01'))->getStringPtr(), 0x11e, 0, 0, 0);
+	FormatMessageAndMeasure(((J2DTextBox*)self->screen->search('Tno01'))->getStringPtr(), 0x11f, 0, 0, 0);
 
 	self->f14 = new MCAlpha;
 	PaneState_Init(self->f14, self->screen->search('Psaback'));

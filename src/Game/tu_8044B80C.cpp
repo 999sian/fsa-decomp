@@ -72,7 +72,7 @@ extern "C" void* __nw__FUl(unsigned long size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* pane, const char* name, unsigned long id, void* archive);
 extern "C" const char* getStringPtr__10J2DTextBoxCFv(void* self);
-extern "C" void fn_803832BC(const char*, u32, u32, u32, u32);
+extern "C" void FormatMessageAndMeasure(const char*, u32, u32, u32, u32);
 #pragma peephole on
 #pragma opt_strength_reduction off
 extern "C" void fn_8044B960(u8* p)
@@ -95,13 +95,13 @@ extern "C" void fn_8044B960(u8* p)
                 (*(J2DScreen**)(p + 8))->setPriority(screenName, 0x1100000, *(JKRArchive**)((u8*)*(void**)(p + 0xc) + 0x14));
                 ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663031ULL))->setFont(getMenuFont());
                 ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663032ULL))->setFont(getMenuFont());
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663031ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
-                fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663032ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663031ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
+                FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663032ULL)), staffMessageIds[p[0x15]], 0, 0, 0);
                 if (p[0x15] == 5) {
                     ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663033ULL))->setFont(getMenuFont());
                     ((J2DTextBox*)(*(J2DScreen**)(p + 8))->search(0x547374663034ULL))->setFont(getMenuFont());
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663033ULL)), 0x861, 0, 0, 0);
-                    fn_803832BC(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663034ULL)), 0x861, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663033ULL)), 0x861, 0, 0, 0);
+                    FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv((*(J2DScreen**)(p + 8))->search(0x547374663034ULL)), 0x861, 0, 0, 0);
                 }
                 if (*(void**)(p + 0xc) != NULL) {
                     (*(MenuArchive**)(p + 0xc))->release(1);
