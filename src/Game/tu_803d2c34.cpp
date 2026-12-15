@@ -89,7 +89,7 @@ struct MCPaneHolder {
 
 struct MemCardMenu;
 typedef void (MemCardMenu::*MCStateFn)();
-extern MemCardMenu* lbl_8053ADB8;
+extern MemCardMenu* gMemCardMenu;
 
 static inline f32 mcW(MCAlpha* a) {
     MCBounds* b = (MCBounds*)a->vis;
@@ -650,7 +650,7 @@ void fn_803D5090(MemCardMenu* self) {
         }
     }
     if (self->f216c < 0x18) {
-        (lbl_8053ADB8->*lbl_804B0168[self->f216c])();
+        (gMemCardMenu->*lbl_804B0168[self->f216c])();
     }
     fn_803D4DB0(self);
     lbl_8051C1A0.state = 2;
@@ -1303,7 +1303,7 @@ extern "C" void* fn_803D5710(void* this_, s16 how) {
 			DispatchSlot2(t + 0x2c + j * 4);
 		}
 
-		lbl_8053ADB8 = 0;
+		gMemCardMenu = 0;
 		if (how > 0) {
 			__dl__FPv(this_);
 		}
@@ -1331,7 +1331,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive, u8 flag) {
 	*(void**)self = lbl_804B0288;
 	getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-	lbl_8053ADB8 = self;
+	gMemCardMenu = self;
 	self->f2176 = flag;
 	self->f54 = 0;
 	self->f50 = 0;

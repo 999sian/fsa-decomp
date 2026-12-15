@@ -15,7 +15,7 @@ extern "C" u32 getTotalFreeSize__7JKRHeapFv(void* heap);
 extern "C" void __dl__FPv(void* p);
 
 
-extern void* lbl_8053ADB8;
+extern void* gMemCardMenu;
 extern "C" void* fn_803D5090(void* game);
 extern void* lbl_8053AD68;
 extern void* lbl_8053ADA0;
@@ -306,17 +306,17 @@ extern "C" void* fn_8037A8D4(void* this_) {
 }
 #pragma opt_propagation reset
 extern "C" u8 fn_8037AA28(void) {
-    return *((u8*)lbl_8053ADB8 + 0x216c);
+    return *((u8*)gMemCardMenu + 0x216c);
 }
 
-extern "C" void* fn_8037AA34(void) { return fn_803D5090(lbl_8053ADB8); }
+extern "C" void* fn_8037AA34(void) { return fn_803D5090(gMemCardMenu); }
 
-extern void* lbl_8053ADB8;
+extern void* gMemCardMenu;
 extern "C" void* fn_803D5554(void* game);
-extern "C" void* fn_8037AA58(void) { return fn_803D5554(lbl_8053ADB8); }
+extern "C" void* fn_8037AA58(void) { return fn_803D5554(gMemCardMenu); }
 
 extern "C" void* fn_803D521C(void* game);
-extern "C" void* fn_8037AA7C(void) { return fn_803D521C(lbl_8053ADB8); }
+extern "C" void* fn_8037AA7C(void) { return fn_803D521C(gMemCardMenu); }
 
 extern "C" void __ct__17JASGenericMemPoolFv(void*);
 extern "C" void __register_global_object(void*, void (*)(void*), void*);
