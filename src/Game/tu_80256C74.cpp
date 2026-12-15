@@ -1,5 +1,6 @@
 // Player collision-cache and state helpers, retail 0x80256C74-0x8025EB18.
 #include "types.h"
+#include "Game/PlayerForcedMovement.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -2032,8 +2033,9 @@ struct PlayerPcdmParam {
 };
 extern const PlayerPcdmParam lbl_8046B070[];
 
+#pragma opt_lifetimes off
 extern "C" void fn_8025BEB0(u8* p) {
-    s32 spread;
+    u8 spread;
     s32 i;
     PlayerPcdmPosition* arrow = (PlayerPcdmPosition*)p;
     s32 actorID;
@@ -2181,11 +2183,11 @@ extern "C" void fn_8025BEB0(u8* p) {
                     arrow->rooms[i] = S32(p,0x3b4);
                     fn_8024F0E8(p, 0x20004);
                 }
-                if ((u8)spread == 1) {
+                if (spread == 1) {
                     if (arrow->ids[1] < 0) {
                         actorID = S32(p,4);
-                        i = ((lbl_8046B070[S32(p,0x3dc)].left & 7) << 4) | (actorID & 3);
-                        arrow->ids[1] = Actor_CreateByID(GetActorPool(), 'PCDM', S32(p,0x3b4), &pos, i, -1, actorID);
+                        register u32 param = ((lbl_8046B070[S32(p,0x3dc)].left & 7) << 4) | (actorID & 3);
+                        arrow->ids[1] = Actor_CreateByID(GetActorPool(), 'PCDM', S32(p,0x3b4), &pos, param, -1, actorID);
                         if (arrow->ids[1] >= 0) {
                             arrow->rooms[1] = S32(p,0x3b4);
                         }
@@ -2225,7 +2227,7 @@ extern "C" void fn_8025BEB0(u8* p) {
         U8(PTR(lbl_8053AB10,0x24),0x7f5) = 1;
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_8025C79C(u8* p) {
     U8(p, 0x458) = 0;
     F32(p, 0x344) = lbl_805400C4;
