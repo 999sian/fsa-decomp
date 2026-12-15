@@ -177,40 +177,43 @@ extern "C" void fn_802CFE2C(Actor* p) {
 }
 #pragma opt_propagation on
 #pragma opt_strength_reduction on
-extern "C" void fn_802D010C(Actor* p) {
-    CFActor* self = (CFActor*)p;
-    u32 param;
-    s32 handle;
-    s32 bomb;
-    s32 i;
+// Spawn actors at intervals, then track their removal before deactivating the spawner.
+extern "C" void fn_802D010C(Actor* actor) {
+    enum { SPAWNER_WAITING, SPAWNER_SPAWNING, SPAWNER_TRACKING };
 
-    switch (self->field_230) {
-    case 0:
-    case 1:
-        if (self->field_250 == 0 || (u8)self->v11()) {
-            if (self->field_230 == 0) {
-                self->field_230 = 1;
-                self->field_268 = 12;
-                self->field_264 = 0;
+    CFActor* spawner = (CFActor*)actor;
+    u32 spawnParam;
+    s32 spawnedHandle;
+    s32 uniqueBombAllowed;
+    s32 spawnIndex;
+
+    switch (spawner->field_230) {
+    case SPAWNER_WAITING:
+    case SPAWNER_SPAWNING:
+        if (spawner->field_250 == 0 || (u8)spawner->v11()) {
+            if (spawner->field_230 == SPAWNER_WAITING) {
+                spawner->field_230 = SPAWNER_SPAWNING;
+                spawner->field_268 = 12;
+                spawner->field_264 = 0;
                 if (fn_802DE764(0, 3, 10)) {
                     fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
                 }
             }
-            self->field_248--;
-            if (self->field_248 == 0) {
+            spawner->field_248--;
+            if (spawner->field_248 == 0) {
                 if (fn_802DE764(0, 3, 6)) {
-                    if (self->field_240 == 0) {
-                        self->field_254 = 1;
+                    if (spawner->field_240 == 0) {
+                        spawner->field_254 = 1;
                     } else {
-                        self->field_254 = 0;
+                        spawner->field_254 = 0;
                     }
                 }
-                self->field_248 = self->field_24c;
-                if (self->field_240 < self->field_244) {
-                    s32 type = self->field_234[self->field_254];
-                    switch (type) {
+                spawner->field_248 = spawner->field_24c;
+                if (spawner->field_240 < spawner->field_244) {
+                    s32 spawnType = spawner->field_234[spawner->field_254];
+                    switch (spawnType) {
                     case 0:
-                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'HINO', self->field_04, &self->field_258.x, 0, -1, -1);
+                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'HINO', spawner->field_04, &spawner->field_258.x, 0, -1, -1);
                         break;
                     case 1:
                     case 2:
@@ -222,88 +225,88 @@ extern "C" void fn_802D010C(Actor* p) {
                     case 13:
                     case 14:
                     case 18:
-                        param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'SLR1', self->field_04, &self->field_258.x, param, -1, -1);
+                        spawnParam = sSpawnParams[spawnType];
+                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'SLR1', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
                         break;
                     case 6:
                     case 7:
                     case 8:
                     case 9:
-                        param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'RUPY', self->field_04, &self->field_258.x, param, -1, -1);
+                        spawnParam = sSpawnParams[spawnType];
+                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'RUPY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
                         break;
                     case 12:
                     case 15:
                     case 17:
-                        param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', self->field_04, &self->field_258.x, param, -1, -1);
+                        spawnParam = sSpawnParams[spawnType];
+                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
                         break;
                     case 19:
-                        param = sSpawnParams[type];
-                        self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'HNRY', self->field_04, &self->field_258.x, param, -1, -1);
+                        spawnParam = sSpawnParams[spawnType];
+                        spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'HNRY', spawner->field_04, &spawner->field_258.x, spawnParam, -1, -1);
                         break;
                     case 16:
                         if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
-                            self->field_274[self->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', self->field_04, &self->field_258.x, 0x14, -1, -1);
+                            spawner->field_274[spawner->field_240] = Actor_CreateByID(GetActorPool(), 'BMTY', spawner->field_04, &spawner->field_258.x, 0x14, -1, -1);
                         }
                         break;
                     }
-                    self->field_240++;
-                    if (self->field_240 >= self->field_244) {
-                        self->field_230 = 2;
+                    spawner->field_240++;
+                    if (spawner->field_240 >= spawner->field_244) {
+                        spawner->field_230 = SPAWNER_TRACKING;
                     }
                 } else {
-                    self->field_230 = 2;
+                    spawner->field_230 = SPAWNER_TRACKING;
                 }
-            } else if (self->field_248 == 29) {
-                bomb = -1;
-                s32 r = fn_801CD664(100);
-                if (r < 10) {
-                    self->field_254 = 2;
-                } else if (r < 40) {
-                    self->field_254 = 1;
+            } else if (spawner->field_248 == 29) {
+                uniqueBombAllowed = -1;
+                s32 roll = fn_801CD664(100);
+                if (roll < 10) {
+                    spawner->field_254 = 2;
+                } else if (roll < 40) {
+                    spawner->field_254 = 1;
                 } else {
-                    self->field_254 = 0;
+                    spawner->field_254 = 0;
                 }
-                if (self->field_234[self->field_254] == 16) {
+                if (spawner->field_234[spawner->field_254] == 16) {
                     if (fn_801F7A08(GetActorPool(), 'BMTY') < 0) {
-                        bomb = 1;
+                        uniqueBombAllowed = 1;
                     }
                 }
-                s32 type = self->field_234[self->field_254];
-                if (!(type == 10 || (u32)(type - 11) <= 4 || type == 17 || type == 19 || type == 16) || bomb >= 0) {
-                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
-                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
-                    SpawnParticleEffect(self->field_04, &JGeometry::TVec3f(self->field_258.x, self->field_258.y - 2.0f, self->field_258.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
+                s32 spawnType = spawner->field_234[spawner->field_254];
+                if (!(spawnType == 10 || (u32)(spawnType - 11) <= 4 || spawnType == 17 || spawnType == 19 || spawnType == 16) || uniqueBombAllowed >= 0) {
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d3, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d4, 0, -1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(spawner->field_04, &JGeometry::TVec3f(spawner->field_258.x, spawner->field_258.y - 2.0f, spawner->field_258.z), 0x1d5, 0, 0, 0, 0, 1, 1.0f);
                 }
             }
-        } else if (self->field_230 == 1) {
-            self->field_230 = 0;
-            self->field_264 = 3;
+        } else if (spawner->field_230 == SPAWNER_SPAWNING) {
+            spawner->field_230 = SPAWNER_WAITING;
+            spawner->field_264 = 3;
         }
-        if (self->field_230 == 1) {
-            if (self->field_268 == 0) {
-                self->field_268 = sFrameTime[self->field_264];
-                self->field_264 = sNextFrame[self->field_264];
-                self->field_270 = 0.0f;
+        if (spawner->field_230 == SPAWNER_SPAWNING) {
+            if (spawner->field_268 == 0) {
+                spawner->field_268 = sFrameTime[spawner->field_264];
+                spawner->field_264 = sNextFrame[spawner->field_264];
+                spawner->field_270 = 0.0f;
             } else {
-                self->field_268--;
+                spawner->field_268--;
             }
         }
-        fn_801F71A4(&self->field_270, 255.0f, 0.9f, 20.0f);
+        fn_801F71A4(&spawner->field_270, 255.0f, 0.9f, 20.0f);
         break;
-    case 2:
-        for (i = 0; i < self->field_244 + 1; i++) {
-            handle = self->field_274[i];
-            if (handle >= 0) {
-                if (ActorPool_GetByHandle(GetActorPool(), handle) == 0) {
-                    self->field_274[i] = -1;
-                    self->field_674++;
+    case SPAWNER_TRACKING:
+        for (spawnIndex = 0; spawnIndex < spawner->field_244 + 1; spawnIndex++) {
+            spawnedHandle = spawner->field_274[spawnIndex];
+            if (spawnedHandle >= 0) {
+                if (ActorPool_GetByHandle(GetActorPool(), spawnedHandle) == 0) {
+                    spawner->field_274[spawnIndex] = -1;
+                    spawner->field_674++;
                 }
             }
         }
-        if (self->field_674 >= self->field_244 - 1) {
-            fn_801F35AC(self);
+        if (spawner->field_674 >= spawner->field_244 - 1) {
+            fn_801F35AC(spawner);
         }
         break;
     }
