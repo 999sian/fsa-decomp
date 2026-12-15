@@ -1,6 +1,7 @@
 // TU 0x802eb21c-0x802ec1d4 (actor TKRA).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/TKRA.h"
 
 // ---- Tkra_dtor_802EB21C.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
