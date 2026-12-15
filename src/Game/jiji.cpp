@@ -48,67 +48,67 @@ Jiji::Jiji() : Actor() {
 typedef void (Jiji::*JijiAction)();
 extern JijiAction lbl_804AEC48[];
 extern "C" void __sinit_jiji_cpp(void);
-#pragma opt_lifetimes on
+#pragma opt_propagation off
 extern "C" void fn_8037CE5C(void) {
     const JijiAction* src = (JijiAction*)lbl_804AE9C0;
-    JijiAction* dst = (JijiAction*)(lbl_804AE9C0+0x288);
-    *(dst+0) = *(src+0);
-    *(dst+1) = *(src+1);
-    *(dst+2) = *(src+2);
-    *(dst+3) = *(src+3);
-    *(dst+4) = *(src+4);
-    *(dst+5) = *(src+5);
-    *(dst+6) = *(src+6);
-    *(dst+7) = *(src+7);
-    *(dst+8) = *(src+8);
-    *(dst+9) = *(src+9);
-    *(dst+10) = *(src+10);
-    *(dst+11) = *(src+11);
-    *(dst+12) = *(src+12);
-    *(dst+13) = *(src+13);
-    *(dst+14) = *(src+14);
-    *(dst+15) = *(src+15);
-    *(dst+16) = *(src+16);
-    *(dst+17) = *(src+17);
-    *(dst+18) = *(src+18);
-    *(dst+19) = *(src+19);
-    *(dst+20) = *(src+20);
-    *(dst+21) = *(src+21);
-    *(dst+22) = *(src+22);
-    *(dst+23) = *(src+23);
-    *(dst+24) = *(src+24);
-    *(dst+25) = *(src+25);
-    *(dst+26) = *(src+26);
-    *(dst+27) = *(src+27);
-    *(dst+28) = *(src+28);
-    *(dst+29) = *(src+29);
-    *(dst+30) = *(src+30);
-    *(dst+31) = *(src+31);
-    *(dst+32) = *(src+32);
-    *(dst+33) = *(src+33);
-    *(dst+34) = *(src+34);
-    *(dst+35) = *(src+35);
-    *(dst+36) = *(src+36);
-    *(dst+37) = *(src+37);
-    *(dst+38) = *(src+38);
-    *(dst+39) = *(src+39);
-    *(dst+40) = *(src+40);
-    *(dst+41) = *(src+41);
-    *(dst+42) = *(src+42);
-    *(dst+43) = *(src+43);
-    *(dst+44) = *(src+44);
-    *(dst+45) = *(src+45);
-    *(dst+46) = *(src+46);
-    *(dst+47) = *(src+47);
-    *(dst+48) = *(src+48);
-    *(dst+49) = *(src+49);
-    *(dst+50) = *(src+50);
-    *(dst+51) = *(src+51);
-    *(dst+52) = *(src+52);
-    *(dst+53) = *(src+53);
+    JijiAction* dst = lbl_804AEC48;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    dst[8] = src[8];
+    dst[9] = src[9];
+    dst[10] = src[10];
+    dst[11] = src[11];
+    dst[12] = src[12];
+    dst[13] = src[13];
+    dst[14] = src[14];
+    dst[15] = src[15];
+    dst[16] = src[16];
+    dst[17] = src[17];
+    dst[18] = src[18];
+    dst[19] = src[19];
+    dst[20] = src[20];
+    dst[21] = src[21];
+    dst[22] = src[22];
+    dst[23] = src[23];
+    dst[24] = src[24];
+    dst[25] = src[25];
+    dst[26] = src[26];
+    dst[27] = src[27];
+    dst[28] = src[28];
+    dst[29] = src[29];
+    dst[30] = src[30];
+    dst[31] = src[31];
+    dst[32] = src[32];
+    dst[33] = src[33];
+    dst[34] = src[34];
+    dst[35] = src[35];
+    dst[36] = src[36];
+    dst[37] = src[37];
+    dst[38] = src[38];
+    dst[39] = src[39];
+    dst[40] = src[40];
+    dst[41] = src[41];
+    dst[42] = src[42];
+    dst[43] = src[43];
+    dst[44] = src[44];
+    dst[45] = src[45];
+    dst[46] = src[46];
+    dst[47] = src[47];
+    dst[48] = src[48];
+    dst[49] = src[49];
+    dst[50] = src[50];
+    dst[51] = src[51];
+    dst[52] = src[52];
+    dst[53] = src[53];
     __sinit_jiji_cpp();
 }
-#pragma opt_lifetimes reset
+#pragma opt_propagation reset
 // ---- JIJI small state helpers (0x8037B374-0x8037B7EC) ----
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
@@ -603,224 +603,231 @@ extern "C" void fn_801EE558(void* this_, JGeometry::TVec3<f32>* dir, f32* dist, 
 extern f32 lbl_8054304C;
 
 
-extern "C" void fn_8037C788(u8* this_) {
-    f32 dist;
-    JGeometry::TVec3<f32> pos;
-    JGeometry::TVec3<f32> dir;
-    *(s32*)(this_ + 0x230) = 0;
-    *(u32*)(this_ + 0x250) = (*(u32*)(this_ + 0x90) & 0xfff) + 0x12b;
-    *(u32*)(this_ + 0x254) = (*(u32*)(this_ + 0x90) >> 24) & 1;
-    *(u32*)(this_ + 0x258) = (*(u32*)(this_ + 0x90) >> 16) & 0xff;
-    *(u8*)(this_ + 0x271) = (*(u32*)(this_ + 0x90) >> 25) & 1;
-    *(u32*)(this_ + 0x268) = (*(u32*)(this_ + 0x90) >> 12) & 3;
-    *(u8*)(this_ + 0x272) = 1;
-    *(s32*)(this_ + 0x26c) = 0;
-    *(u8*)(this_ + 0x270) = 0;
-    if (*(u8*)(this_ + 0x271) == 1) {
-        *(s32*)(this_ + 0x230) = 2;
+// Set Jiji actor bounds and animation from the spawn parameters and face a nearby player.
+extern "C" void fn_8037C788(u8* jiji) {
+    s32& frameInterval = *(s32*)(jiji + 0x234);
+    s32& frameIndex = *(s32*)(jiji + 0x238);
+    s32& facing = *(s32*)(jiji + 0x248);
+    s32& frameSet = *(s32*)(jiji + 0x264);
+    s32& frameTimer = *(s32*)(jiji + 0x23c);
+    s32& turnTimer = *(s32*)(jiji + 0x24c);
+    f32 playerDistance;
+    JGeometry::TVec3<f32> spawnPos;
+    JGeometry::TVec3<f32> playerDirection;
+    *(s32*)(jiji + 0x230) = 0;
+    *(u32*)(jiji + 0x250) = (*(u32*)(jiji + 0x90) & 0xfff) + 0x12b;
+    *(u32*)(jiji + 0x254) = (*(u32*)(jiji + 0x90) >> 24) & 1;
+    *(u32*)(jiji + 0x258) = (*(u32*)(jiji + 0x90) >> 16) & 0xff;
+    *(u8*)(jiji + 0x271) = (*(u32*)(jiji + 0x90) >> 25) & 1;
+    *(u32*)(jiji + 0x268) = (*(u32*)(jiji + 0x90) >> 12) & 3;
+    *(u8*)(jiji + 0x272) = 1;
+    *(s32*)(jiji + 0x26c) = 0;
+    *(u8*)(jiji + 0x270) = 0;
+    if (*(u8*)(jiji + 0x271) == 1) {
+        *(s32*)(jiji + 0x230) = 2;
     }
-    if (*(s32*)(this_ + 0x258) > 54) {
-        *(s32*)(this_ + 0x258) = 0;
+    if (*(s32*)(jiji + 0x258) > 54) {
+        *(s32*)(jiji + 0x258) = 0;
     }
-    s32 k = *(s32*)(this_ + 0x258);
-    if (k == 6 || k == 11 || k == 16 || k == 25) {
-        *(f32*)(this_ + 0x60) = -16.0f;
-        *(f32*)(this_ + 0x64) = -16.0f;
-        *(f32*)(this_ + 0x68) = 16.0f;
-        *(f32*)(this_ + 0x6c) = 8.0f;
+    s32 variant = *(s32*)(jiji + 0x258);
+    if (variant == 6 || variant == 11 || variant == 16 || variant == 25) {
+        *(f32*)(jiji + 0x60) = -16.0f;
+        *(f32*)(jiji + 0x64) = -16.0f;
+        *(f32*)(jiji + 0x68) = 16.0f;
+        *(f32*)(jiji + 0x6c) = 8.0f;
     } else {
-        *(f32*)(this_ + 0x60) = -8.0f;
-        *(f32*)(this_ + 0x64) = -8.0f;
-        *(f32*)(this_ + 0x68) = 8.0f;
-        *(f32*)(this_ + 0x6c) = 8.0f;
+        *(f32*)(jiji + 0x60) = -8.0f;
+        *(f32*)(jiji + 0x64) = -8.0f;
+        *(f32*)(jiji + 0x68) = 8.0f;
+        *(f32*)(jiji + 0x6c) = 8.0f;
     }
-    *(f32*)(this_ + 0x3c) = 0.0f;
-    *(f32*)(this_ + 0x40) = 0.0f;
-    *(f32*)(this_ + 0x44) = 0.0f;
-    if (*(u8*)(this_ + 0x271) == 1) {
-        *(f32*)(this_ + 0x44) = 4.0f;
+    *(f32*)(jiji + 0x3c) = 0.0f;
+    *(f32*)(jiji + 0x40) = 0.0f;
+    *(f32*)(jiji + 0x44) = 0.0f;
+    if (*(u8*)(jiji + 0x271) == 1) {
+        *(f32*)(jiji + 0x44) = 4.0f;
     }
-    *(s32*)(this_ + 0x108) = 1;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x248) = 2;
-    *(s32*)(this_ + 0x24c) = 0;
-    if (*(s32*)(this_ + 0x24c) != 0) {
-        *(s32*)(this_ + 0x24c) = *(s32*)(this_ + 0x24c) - 1;
+    *(s32*)(jiji + 0x108) = 1;
+    frameIndex = 0;
+    *(s32*)(jiji + 0x240) = 0;
+    facing = 2;
+    turnTimer = 0;
+    if (turnTimer != 0) {
+        turnTimer = turnTimer - 1;
     } else {
-        *(s32*)(this_ + 0x24c) = 20;
-        fn_801EE558(this_, &dir, &dist, 0);
-        if (dist < 100.0f) {
-            f32 rad = JMAAtan2Radian(-dir.x, -dir.y);
-            u16 ang = (u16)(s32)(rad * lbl_8054304C);
-            if (ang < 0x2000 || ang >= 0xe000) {
-                *(s32*)(this_ + 0x248) = 3;
-            } else if (ang >= 0x2000 && ang < 0x6000) {
-                *(s32*)(this_ + 0x248) = 1;
-            } else if (ang >= 0x6000 && ang <= 0xa000) {
-                *(s32*)(this_ + 0x248) = 2;
+        turnTimer = 20;
+        fn_801EE558(jiji, &playerDirection, &playerDistance, 0);
+        if (playerDistance < 100.0f) {
+            f32 radians = JMAAtan2Radian(-playerDirection.x, -playerDirection.y);
+            u16 facingAngle = (u16)(s32)(radians * lbl_8054304C);
+            if (facingAngle < 0x2000 || facingAngle >= 0xe000) {
+                facing = 3;
+            } else if (facingAngle >= 0x2000 && facingAngle < 0x6000) {
+                facing = 1;
+            } else if (facingAngle >= 0x6000 && facingAngle <= 0xa000) {
+                facing = 2;
             } else {
-                *(s32*)(this_ + 0x248) = 0;
+                facing = 0;
             }
         } else {
-            *(s32*)(this_ + 0x248) = 2;
+            facing = 2;
         }
     }
-    *(s32*)(this_ + 0x244) = -1;
-    *(u32*)(this_ + 0x25c) = ((const JijiAnimEntry*)&lbl_804753C0)[*(s32*)(this_ + 0x258)].a;
-    *(u32*)(this_ + 0x260) = ((const JijiAnimEntry*)&lbl_804753C0)[*(s32*)(this_ + 0x258)].b;
-    *(u8*)(this_ + 0x273) = 0;
-    switch (*(u32*)(this_ + 0x258)) {
+    *(s32*)(jiji + 0x244) = -1;
+    *(u32*)(jiji + 0x25c) = ((const JijiAnimEntry*)&lbl_804753C0)[*(s32*)(jiji + 0x258)].a;
+    *(u32*)(jiji + 0x260) = ((const JijiAnimEntry*)&lbl_804753C0)[*(s32*)(jiji + 0x258)].b;
+    *(u8*)(jiji + 0x273) = 0;
+    switch (*(u32*)(jiji + 0x258)) {
     case 1:
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        frameInterval = 20;
+        frameTimer = 0;
+        frameSet = 0;
         break;
     case 2:
-        *(s32*)(this_ + 0x23c) = 3;
-        *(s32*)(this_ + 0x234) = 3;
-        *(s32*)(this_ + 0x264) = 6;
+        frameTimer = 3;
+        frameInterval = 3;
+        frameSet = 6;
         break;
     case 3:
     case 22:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 4;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 4;
         break;
     case 4:
     case 23:
-        *(s32*)(this_ + 0x234) = 10;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 3;
+        frameInterval = 10;
+        frameTimer = 0;
+        frameSet = 3;
         break;
     case 5:
     case 24:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 4;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 4;
         break;
     case 6:
     case 25:
-        *(s32*)(this_ + 0x234) = 12;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 5;
+        frameInterval = 12;
+        frameTimer = 0;
+        frameSet = 5;
         break;
     case 7:
-        *(s32*)(this_ + 0x23c) = 6;
-        *(s32*)(this_ + 0x234) = 6;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 6;
+        frameInterval = 6;
+        frameSet = 0;
         break;
     case 8:
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        frameInterval = 15;
+        frameTimer = 0;
+        frameSet = 0;
         break;
     case 9:
-        *(s32*)(this_ + 0x23c) = 10;
-        *(s32*)(this_ + 0x234) = 10;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 10;
+        frameInterval = 10;
+        frameSet = 0;
         break;
     case 10:
-        *(s32*)(this_ + 0x234) = 10;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 3;
+        frameInterval = 10;
+        frameTimer = 0;
+        frameSet = 3;
         break;
     case 11:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 7;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 7;
         break;
     case 12:
-        *(s32*)(this_ + 0x234) = 7;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 3;
+        frameInterval = 7;
+        frameTimer = 0;
+        frameSet = 3;
         break;
     case 13:
-        *(s32*)(this_ + 0x234) = 12;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 8;
+        frameInterval = 12;
+        frameTimer = 0;
+        frameSet = 8;
         break;
     case 14:
-        *(s32*)(this_ + 0x234) = 0;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 6;
+        frameInterval = 0;
+        frameTimer = 0;
+        frameSet = 6;
         break;
     case 15:
-        *(s32*)(this_ + 0x234) = 7;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 3;
+        frameInterval = 7;
+        frameTimer = 0;
+        frameSet = 3;
         break;
     case 16:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 0;
         break;
     case 17:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 1;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 1;
         break;
     case 18:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 0;
         break;
     case 19:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 0;
         break;
     case 20:
-        *(s32*)(this_ + 0x23c) = 15;
-        *(s32*)(this_ + 0x234) = 15;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 15;
+        frameInterval = 15;
+        frameSet = 0;
         break;
     case 21:
-        *(s32*)(this_ + 0x234) = 0;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        frameInterval = 0;
+        frameTimer = 0;
+        frameSet = 0;
         break;
     case 26:
-        *(s32*)(this_ + 0x234) = 55;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        frameInterval = 55;
+        frameTimer = 0;
+        frameSet = 0;
         break;
     case 27:
-        *(s32*)(this_ + 0x234) = 40;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 0;
+        frameInterval = 40;
+        frameTimer = 0;
+        frameSet = 0;
         break;
     case 28:
-        *(s32*)(this_ + 0x234) = 90;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 2;
+        frameInterval = 90;
+        frameTimer = 0;
+        frameSet = 2;
         break;
     case 29:
     case 30:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 2;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 2;
         break;
     case 31:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 2;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 2;
         break;
     case 32:
     case 33:
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 2;
+        frameInterval = 20;
+        frameTimer = 0;
+        frameSet = 2;
         break;
     case 34:
-        *(s32*)(this_ + 0x264) = 2;
-        *(s32*)(this_ + 0x234) = 60;
-        *(s32*)(this_ + 0x23c) = 0;
+        frameSet = 2;
+        frameInterval = 60;
+        frameTimer = 0;
         break;
     case 35:
-        *(s32*)(this_ + 0x234) = 0;
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x264) = 9;
+        frameInterval = 0;
+        frameTimer = 0;
+        frameSet = 9;
         break;
     case 36:
     case 37:
@@ -828,58 +835,58 @@ extern "C" void fn_8037C788(u8* this_) {
     case 39:
     case 40:
     case 41:
-        *(s32*)(this_ + 0x23c) = 0;
-        *(s32*)(this_ + 0x234) = 0;
-        *(s32*)(this_ + 0x264) = 10;
+        frameTimer = 0;
+        frameInterval = 0;
+        frameSet = 10;
         break;
     case 42:
-        *(s32*)(this_ + 0x23c) = 40;
-        *(s32*)(this_ + 0x234) = 40;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 40;
+        frameInterval = 40;
+        frameSet = 0;
         break;
     case 43:
-        *(s32*)(this_ + 0x23c) = 18;
-        *(s32*)(this_ + 0x234) = 18;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 18;
+        frameInterval = 18;
+        frameSet = 0;
         break;
     case 44:
     case 45:
     case 46:
     case 47:
-        *(s32*)(this_ + 0x23c) = 16;
-        *(s32*)(this_ + 0x234) = 16;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 16;
+        frameInterval = 16;
+        frameSet = 0;
         break;
     case 48:
-        *(s32*)(this_ + 0x23c) = 10;
-        *(s32*)(this_ + 0x234) = 10;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 10;
+        frameInterval = 10;
+        frameSet = 0;
         break;
     case 49:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 0;
         break;
     case 50:
     case 51:
     case 52:
     case 53:
-        *(s32*)(this_ + 0x23c) = 16;
-        *(s32*)(this_ + 0x234) = 16;
-        *(s32*)(this_ + 0x264) = 2;
+        frameTimer = 16;
+        frameInterval = 16;
+        frameSet = 2;
         break;
     default:
-        *(s32*)(this_ + 0x23c) = 20;
-        *(s32*)(this_ + 0x234) = 20;
-        *(s32*)(this_ + 0x264) = 0;
+        frameTimer = 20;
+        frameInterval = 20;
+        frameSet = 0;
         break;
     }
-    if (*(AnimEffectRec**)(this_ + 0x274) != 0) {
-        s32 room = *(s32*)(this_ + 4);
-        pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        fn_80316E50(*(AnimEffectRec**)(this_ + 0x274), room, pos);
+    if (*(AnimEffectRec**)(jiji + 0x274) != 0) {
+        s32 room = *(s32*)(jiji + 4);
+        spawnPos = *(JGeometry::TVec3<f32>*)(jiji + 0xc);
+        fn_80316E50(*(AnimEffectRec**)(jiji + 0x274), room, spawnPos);
     }
-    *(s32*)(this_ + 0x278) = 0;
+    *(s32*)(jiji + 0x278) = 0;
 }
 
 
