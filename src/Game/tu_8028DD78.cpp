@@ -22,7 +22,7 @@ extern "C" void* fn_8028DD78(void* this_, s16 freeFlag) {
 extern "C" f32* GetPlayerPosition(s32 index);
 extern "C" s32 fn_80138A30(s32 value);
 extern "C" s32 fn_8022E970(s32 value);
-extern "C" u8 fn_8022F514(s32 index);
+extern "C" u8 IsPlayerLinked(s32 index);
 extern "C" s32 fn_8022F340(s32 index);
 extern "C" s32 fn_8022F3DC(s32 value);
 extern "C" s32 lbl_8053AAF8;
@@ -51,7 +51,7 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
             param_2[0] = 0;
             if (fn_8022E970(0) > 1) {
                 for (i = 0; i < 4; i++) {
-                    if (fn_8022F514(i) && fn_8022F340(i) == 0) {
+                    if (IsPlayerLinked(i) && fn_8022F340(i) == 0) {
                         param_2[k++] = i;
                     }
                 }
@@ -59,7 +59,7 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
             param_2[k++] = 1;
             if (fn_8022E970(1) > 1) {
                 for (i = 0; i < 4; i++) {
-                    if (fn_8022F514(i) && fn_8022F340(i) == 1) {
+                    if (IsPlayerLinked(i) && fn_8022F340(i) == 1) {
                         param_2[k++] = i;
                     }
                 }
@@ -68,7 +68,7 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
             param_2[0] = 1;
             if (fn_8022E970(1) > 1) {
                 for (i = 0; i < 4; i++) {
-                    if (fn_8022F514(i) && fn_8022F340(i) == 1) {
+                    if (IsPlayerLinked(i) && fn_8022F340(i) == 1) {
                         param_2[k++] = i;
                     }
                 }
@@ -76,7 +76,7 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
             param_2[k++] = 0;
             if (fn_8022E970(0) > 1) {
                 for (i = 0; i < 4; i++) {
-                    if (fn_8022F514(i) && fn_8022F340(i) == 0) {
+                    if (IsPlayerLinked(i) && fn_8022F340(i) == 0) {
                         param_2[k++] = i;
                     }
                 }

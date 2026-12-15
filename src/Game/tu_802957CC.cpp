@@ -29,7 +29,7 @@ extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void __dt__5ActorFv(void*, s32);
 extern "C" void __dl__FPv(void*);
 extern "C" u8 fn_8023F264(s32 i);
-extern "C" u8 fn_8022F514(s32 a);
+extern "C" u8 IsPlayerLinked(s32 a);
 extern "C" u8 fn_80235274(s32 a);
 extern "C" u8 fn_80238548(s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
@@ -415,7 +415,7 @@ extern "C" void fn_80295C40(void* p) {
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) != 0 && fn_8022F514(i) == 0) {
+        if (fn_8023F264(i) != 0 && IsPlayerLinked(i) == 0) {
             n = (*(u32*)((char*)p + 0x90) >> 7) & 0x1f;
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
@@ -1006,7 +1006,7 @@ extern "C" void fn_80296A84(u8* this_) {
     if (*(u8*)(self + 0x2bb) == 1) {
         u8 done = 1;
         for (s32 i = 0; i < 4; i++) {
-            if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !fn_8022F514(i)) {
+            if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !IsPlayerLinked(i)) {
                 if (!fn_8022D75C(i) && fn_80238548(i, 1, GetPlayerPosition(i), 0) == 1) {
                     *(u8*)(self + i + 0x2bc) = 0;
                 } else {
@@ -1232,7 +1232,7 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->set(*(JGeometry::TVec3f*)fn_8023E7B0(*(s32*)(self + 0xc8)));
             if (!houseSamePos(*pos, *(JGeometry::TVec3f*)(self + 0x238), JGeometry::TUtil<f32>::epsilon())) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (!fn_8022F514(i) && fn_8023DE58(i) == HouseRoom(self)) {
+                    if (!IsPlayerLinked(i) && fn_8023DE58(i) == HouseRoom(self)) {
                         fn_802D79A4(fn_802D6A9C(), i, 0.8f, 0.08f, 1.0f);
                     }
                 }
@@ -1261,14 +1261,14 @@ extern "C" void fn_80296A84(u8* this_) {
             pos->add(*vel);
             if (pos->z < 0.0f) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
+                    if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
                         fn_80238548(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();
             } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
+                    if (fn_8023DE58(i) == HouseRoom(self) && !IsPlayerLinked(i)) {
                         fn_80238548(i, 1, GetPlayerPosition(i), 0);
                     }
                 }

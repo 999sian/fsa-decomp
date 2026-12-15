@@ -322,7 +322,7 @@ extern "C" u32 fn_8022C5EC(s32,u32);
 extern "C" u8 fn_8038AD24(s32,s32,s32,s32,void*,s32);
 extern "C" void fn_8022FE80(s32,s32,s32,s32,s32);
 extern "C" void fn_801EEC98(void*,s32,void*,s32*,f32*,s32*,s32,s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
 extern "C" u8 fn_80388CAC(s32,s32);
 extern "C" void fn_8030C210(void*,void*);
@@ -420,7 +420,7 @@ extern "C" void fn_80109FA4(u8* p) {
      case 0:
        fn_8022FEB8(&rect,(*(s32*)(p+4)),(*(s32*)(p+0x198)),1,0);
        player=fn_8022FD8C((*(s32*)(p+0x198)));
-       if(player>=0 && !fn_8022F514(player)){
+       if(player>=0 && !IsPlayerLinked(player)){
          s32 handleinteract=*(s32*)(p+0x198); s32 roominteract=*(s32*)(p+4);interact=(*(JGeometry::TVec3<f32>*)(p+0xc));
          if(fn_8038AD24(player,0x230,handleinteract,roominteract,&interact,0x28)){(*(s32*)(p+0x300))=player;fn_801096C8(p,2);}
        }break;

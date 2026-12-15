@@ -22,7 +22,7 @@ extern const f32 lbl_8053EF78;
 extern const f32 lbl_8053EF94;
 extern int __float_epsilon[];
 
-extern "C" u8 fn_8022F514(void* this_);
+extern "C" u8 IsPlayerLinked(void* this_);
 extern "C" BOOL fn_801CD9F0(f32* value, f32 target, f32 step);
 extern "C" u8 fn_80303750(void* this_);
 extern "C" s32 fn_801CD970(s16* value, s16 target, s16 step);
@@ -124,7 +124,7 @@ extern "C" void fn_801CCD34(const f32* src, f32* dst) {
 }
 
 extern "C" void fn_801CCF34(void* p) {
-    if (fn_8022F514(p)) {
+    if (IsPlayerLinked(p)) {
         p = fn_8022F3DC(p);
     }
     fn_80236228(p);
@@ -142,7 +142,7 @@ extern "C" BOOL fn_801CCF7C(void) {
 
 extern "C" s32 fn_801CD1D0(void* this_) {
     s32 result = 0;
-    if (!fn_8022F514(this_)) {
+    if (!IsPlayerLinked(this_)) {
         if (fn_80303750(this_)) {
             result = 1;
         }
@@ -806,7 +806,7 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
     f32 best = *(f32*)__float_max;
     s32 bestIdx = -1;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && group == fn_8023DE58(i) && !fn_8022F514((void*)i)) {
+        if (fn_8023F264(i) && group == fn_8023DE58(i) && !IsPlayerLinked((void*)i)) {
             dy = GetPlayerPosition(i)[1] - pos[1];
             f32 d = sq(GetPlayerPosition(i)[0] - pos[0]) + sq(dy);
             if (d < best) {

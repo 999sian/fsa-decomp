@@ -41,7 +41,7 @@ extern "C" u8 fn_80388EEC(s32 p);
 extern "C" void fn_8029EC84(void* mgr, u32 a, s32 room, u32 b, s32 c, s32 d);
 extern "C" u8 fn_8023061C(s32 p, s32 a);
 extern "C" u8 fn_80230534(s32 a);
-extern "C" u8 fn_8022F514(s32 p);
+extern "C" u8 IsPlayerLinked(s32 p);
 extern "C" s32 fn_8022F3DC(s32 p);
 extern void* lbl_8053AC98;
 extern u8* lbl_8053AAF8;
@@ -125,7 +125,7 @@ extern "C" void fn_802AC2F4(EventTriggerActor* this_) {
     this_->mState = 0;
     this_->mDelayTimer = 40;
     this_->mMappedPlayer = this_->mTriggerId;
-    if (fn_8022F514(this_->mTriggerId)) {
+    if (IsPlayerLinked(this_->mTriggerId)) {
         this_->mMappedPlayer = fn_8022F3DC(this_->mTriggerId);
     }
 }

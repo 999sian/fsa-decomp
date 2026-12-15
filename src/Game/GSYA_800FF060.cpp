@@ -137,7 +137,7 @@ extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void*,s32,s32,s32);
 extern "C" u8 fn_8023061C(s32,s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" u8 fn_8023A3DC(s32);
 extern "C" void fn_80458508(void*,s32);
 extern "C" void* GetActorPool();
@@ -297,7 +297,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             if(p->time%60==59)fn_801F0D20(p,0x3f);
         }else if(p->nextPlayer==-1){
             for(int i=0;i<4;i++){
-                if(!fn_8022F514(i) && fn_8023A3DC(i) && p->player!=i){
+                if(!IsPlayerLinked(i) && fn_8023A3DC(i) && p->player!=i){
                     p->nextPlayer=i;p->swapTimer=0;
                 }
             }
@@ -363,7 +363,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
             p->v10(0xff,1);
             p->state=8;p->timer=0;
             fn_801F6884(GetActorPool());
-            for(chosen=0,walker=p;chosen<4;chosen++,walker=(GSYA*)((u8*)walker+4))if(!fn_8022F514(chosen))fn_802372F8(chosen,walker->savedMode[0],walker->savedFlag[0]);
+            for(chosen=0,walker=p;chosen<4;chosen++,walker=(GSYA*)((u8*)walker+4))if(!IsPlayerLinked(chosen))fn_802372F8(chosen,walker->savedMode[0],walker->savedFlag[0]);
         }
         break;
     case 8:

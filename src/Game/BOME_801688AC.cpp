@@ -48,7 +48,7 @@ u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
 s32 fn_8022CAF8(s32 idx);
 s32 fn_8022E23C(s32 idx, void* p);
 void fn_8022CC20(s32 idx);
-u8 fn_8022F514(s32 idx);
+u8 IsPlayerLinked(s32 idx);
 void fn_8023DFF4(s32 idx, Vec* pos = 0);
 }
 
@@ -232,7 +232,7 @@ extern "C" s32 fn_80168C38(char* this_) {
             *(u8*)(this_ + 0x261) = 1;
             fn_8022E23C(i, *(void**)(this_ + 0x198));
             fn_8022CC20(i);
-            if (fn_8022F514(i) == 1) {
+            if (IsPlayerLinked(i) == 1) {
                 JGeometry::TVec3<f32> d(*(Vec*)(this_ + 0xc));
                 ptr = (Vec*)GetPlayerPosition(i);
                 d.sub(*(JGeometry::TVec3<f32>*)ptr);
@@ -286,7 +286,7 @@ static inline u8 bomeOutside(const Vec* point, const f32 margin, const f32* box)
 extern "C" void fn_80169030(u8* p) {
 BomeMovement* a=(BomeMovement*)p;
 u32 idx=*(u32*)(p+0x90);
-if(fn_8022F478(idx)==1&&fn_8022F514(*(s32*)(p+0x90))==1)idx=fn_8022F3DC(*(s32*)(p+0x90));
+if(fn_8022F478(idx)==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=fn_8022F3DC(*(s32*)(p+0x90));
 if(*(s32*)(p+0x23c)==0){
 if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>0.01f)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),0.1f,0.2f);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
 if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>0.01f)fn_801F71A4(p+0x40,*(f32*)(p+0x368),0.1f,0.2f);else *(f32*)(p+0x368)=*(f32*)(p+0x40);

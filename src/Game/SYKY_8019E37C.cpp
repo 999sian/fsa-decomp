@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/Inline.h"
 #include "Game/TlwpDrawParam.h"
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_802372F8(s32,s32,s32);
 extern "C" void fn_80458508(void*,s32);
 extern "C" void fn_80138B7C(void*);
@@ -560,7 +560,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    count=0;
    for(int i=0;i<4;i++){
      if(gShotCounts[fn_8022F340(i)]>=10)lbl_8053ABB8[i]=1;
-     if(lbl_8053ABB8[i]==1 || fn_8022F514(i))count++;
+     if(lbl_8053ABB8[i]==1 || IsPlayerLinked(i))count++;
    }
    if(count>=4){
      (*(s32*)(p+0x25c))++;
@@ -574,7 +574,7 @@ extern "C" void fn_8019F3AC(u8* p) {
      }
    }
    if((*(s32*)(p+0x258))==0){
-     count=0;for(int i=0;i<4;i++)if(gShotCounts[i]>=5||fn_8022F514(i))count++;
+     count=0;for(int i=0;i<4;i++)if(gShotCounts[i]>=5||IsPlayerLinked(i))count++;
      if(count>=4){fn_801F0D20(p,0x3f);fn_80458508(lbl_8053AF80,1);(*(s32*)(p+0x258))=1;}
    }
    if((*(s32*)(p+0x23c))==0){
@@ -615,7 +615,7 @@ extern "C" void fn_8019F3AC(u8* p) {
    fn_8022FE80((*(s32*)(p+0x2ac)),fn_8023DE58((*(s32*)(p+0x2ac))),(*(s32*)(p+0x198)),0,0);
    if(fn_803865B8((*(s32*)(p+0x2ac))) && fn_80384C58((*(s32*)(p+0x2ac)),(*(s32*)(p+0x198)))){
      fn_801F6884(GetActorPool());
-     for(int i=0;i<4;i++)if(!fn_8022F514(i))fn_802372F8(i,((SykySavedPlayers*)p)->movement[i],((SykySavedPlayers*)p)->mode[i]);
+     for(int i=0;i<4;i++)if(!IsPlayerLinked(i))fn_802372F8(i,((SykySavedPlayers*)p)->movement[i],((SykySavedPlayers*)p)->mode[i]);
      fn_80138B7C(lbl_8053AAF8);((Actor*)p)->v10(0xff,1);fn_8022B17C();(*(s32*)(p+0x230))=6;
    }break;
  case 6:{
@@ -652,7 +652,7 @@ extern "C" void __dl__FPv(void* p);
 extern "C" void fn_8022B17C(void);
 extern "C" void fn_80138B7C(void* p);
 extern "C" void fn_80458508(void* p, s32 x);
-extern "C" u8 fn_8022F514(s32 i);
+extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" void fn_802372F8(s32 i, s32 a, s32 b);
 extern void* lbl_804A2B18[];
 extern void* lbl_8053AAF8;
@@ -670,7 +670,7 @@ extern "C" void* fn_801A024C(u8* this_, s16 freeFlag) {
                     fn_80458508(lbl_8053AF80, 0);
                 }
                 for (i = 0, cur = this_; i < 4; i++, cur += 4) {
-                    if (fn_8022F514(i) == 0) {
+                    if (IsPlayerLinked(i) == 0) {
                         fn_802372F8(i, *(s32*)(cur + 0x26c), *(s32*)(cur + 0x27c));
                     }
                 }

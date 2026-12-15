@@ -257,7 +257,7 @@ extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern "C" u8 fn_801F2B20(void* this_, s32 a);
 extern "C" s32 fn_8023AF14(void* box, s32 room, f32 range, s32 a);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
-extern "C" u8 fn_8022F514(s32 player);
+extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 fn_8022F3DC(s32 player);
 extern "C" void fn_801F3128(void* this_, void* pos);
 extern "C" void fn_80238548(s32 player, s32 type, void* pos, s32 a);
@@ -845,7 +845,7 @@ extern "C" void fn_8014B49C(u8* this_) {
                 s32 owner = *(s32*)(this_ + 0x260);
                 if (owner >= 0) {
                     if (i != owner) {
-                        if (!fn_8022F514(owner)) {
+                        if (!IsPlayerLinked(owner)) {
                             if (*(s32*)(this_ + 0x260) != fn_8022F3DC(i)) {
                                 other = 1;
                             }

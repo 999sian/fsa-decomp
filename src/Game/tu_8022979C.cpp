@@ -450,7 +450,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
     }
 }
 
-extern "C" u8 fn_8022F514(u32 idx);
+extern "C" u8 IsPlayerLinked(u32 idx);
 extern "C" f32* GetPlayerPosition(u32 idx);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
@@ -472,7 +472,7 @@ extern "C" void fn_8022A83C(u8* p) {
     f32* src;
     if (mode != 5) {
         if (mode == 1) {
-            if (fn_8022F514(flags & 3)) {
+            if (IsPlayerLinked(flags & 3)) {
                 *(u8*)(p + 0x11c) = 0;
                 return;
             }

@@ -46,7 +46,7 @@ extern "C" void fn_801F0E34(void*,s32,s32);
 extern "C" s32 fn_801F7A08(void*,u32);
 extern "C" void fn_8043D67C(void*,s32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_8013A884(u32*);
 #pragma auto_inline off
@@ -205,7 +205,7 @@ extern "C" void fn_80352870(Actor* self)
             fn_8043D67C(lbl_8053AED0,0x148,0,0);
             for(i=0;i<4;i++) {
                 u8 enabled=(B(lbl_8053AAF8,0x82)&(u8)(1<<i))!=0;
-                if(enabled==1 && !fn_8022F514(i))
+                if(enabled==1 && !IsPlayerLinked(i))
                     fn_8043D874(lbl_8053AED0,i,-300,1);
             }
             fn_80134FBC(lbl_8053AAF8,0);

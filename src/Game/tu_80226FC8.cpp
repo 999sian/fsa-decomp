@@ -192,7 +192,7 @@ extern "C" s32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" s32 fn_8022F3DC(s32);
 static inline u8 gateTransition(s32 idx, u32 param, void* from, void* to) {
@@ -216,7 +216,7 @@ extern "C" void fn_80227530(u8* p, GateBox box) {
             if (p[i + 0x234] == 1) continue;
             p[i + 0x234] = 1;
             if (fn_802373EC(i) == 1 && fn_8023725C(i) >= 2 && fn_8023513C(i)) continue;
-            if (fn_8022F514(i) && fn_8022CAF8(i) != 4) {
+            if (IsPlayerLinked(i) && fn_8022CAF8(i) != 4) {
                 s32 player = fn_8022F3DC(i);
                 if (fn_802373EC(player) == 1 && fn_8023725C(player) >= 2 && fn_8023513C(player)) continue;
             }
@@ -242,7 +242,7 @@ extern "C" void fn_80227530(u8* p, GateBox box) {
 #pragma opt_propagation reset
 extern "C" u8 fn_8022D75C(s32);
 extern "C" u8 fn_8022D534(s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" u8 fn_8023B0F4(s32, f32*, u32, s32, f32);
 extern "C" void fn_802381B8(s32);
 extern "C" u8 fn_80234E30(s32);
@@ -270,7 +270,7 @@ extern "C" void fn_802278A8(u8* p, GateBox box) {
             continue;
         }
         if ((*(s32*)(p + 0x90) & 0x7f) == 0x10) return;
-        if (fn_8022F514(i)) {
+        if (IsPlayerLinked(i)) {
             s32 type = *(s32*)(p + 0x90) & 0x7f;
             if ((type == 0 || (u32)(type - 1) <= 2 || type == 0x17 || type == 0x18) &&
                 fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 8.0f)) {
@@ -300,7 +300,7 @@ extern "C" void fn_802278A8(u8* p, GateBox box) {
             if (((*(s32*)(p + 0x90) & 0x7f) == 4 || (*(s32*)(p + 0x90) & 0x7f) == 0x20 || (*(s32*)(p + 0x90) & 0x7f) == 0x24) &&
                 fn_802373EC(i) == 1 && fn_8023725C(i) >= 2 && fn_8023513C(i)) continue;
             if (gateTransition(i, *(u32*)(p + 0x90), p + 0xc, p + 0x238) &&
-                (*(s32*)(p + 0x90) & 0x7f) == 4 && fn_8022F514(i)) {
+                (*(s32*)(p + 0x90) & 0x7f) == 4 && IsPlayerLinked(i)) {
                 s32 a = fn_8023DE58(i);
                 if (((GateRoomFlags*)fn_802D6A9C())->flag(a) || fn_8022CAF8(i) == 4 || fn_8022CAF8(i) == 5) continue;
                 if (fn_8022BC38(fn_8022F3DC(i), fn_8023DE58(i), GetPlayerPosition(i))) {

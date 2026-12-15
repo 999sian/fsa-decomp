@@ -101,7 +101,7 @@ extern "C" void fn_8035AA54(u8* self);
 extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
-extern "C" bool fn_8022F514(void*);
+extern "C" bool IsPlayerLinked(void*);
 extern "C" void fn_8023DF68(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
@@ -184,7 +184,7 @@ static inline void applyRotationCounter803597EC(u8* self, s32& i) {
     f32 d;
     f32 cs;
     for (i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !fn_8022F514((void*)i)) {
+        if (fn_8023F264(i) && (s8)self[0x246 + i] != 0 && !fn_8022D75C((void*)i) && !fn_80230188((void*)i) && !IsPlayerLinked((void*)i)) {
             ang = *(s16*)(self + 0x230);
             f32 an;
             f32 sn = JMath::sincosTable_.mTable[(u16)ang >> 5].first;
@@ -290,7 +290,7 @@ static inline void pushOpposedCounter80358F98(u8* self, s32& a, s32& b) {
         if ((s8)self[0x24a + a] != 0) {
             for (b = 0; b < 4; b++) {
                 u8 t;
-                if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
+                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
                     (s8)self[0x24a + a] * (s8)t < 0) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
@@ -441,7 +441,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         if ((s8)self[0x246 + i] == 0) continue;
         if (fn_8022D75C((void*)i)) continue;
         if (fn_80230188((void*)i)) continue;
-        if (fn_8022F514((void*)i)) continue;
+        if (IsPlayerLinked((void*)i)) continue;
         f32 sn = *(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8);
         f32 kk = lbl_8054288C * (sn * __fabsf(sn));
         if (lbl_8053AAF8[0x7e] != 0 && (s32)((*(u32*)(self + 0x90) >> 7) & 0x1f) >= 2) {
@@ -466,7 +466,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     for (j = 0; j < 4; j++) {
         if ((s8)self[0x24a + j] != 0) {
             for (i = 0; i < 4; i++) {
-                if (fn_8022F514((void*)i)) continue;
+                if (IsPlayerLinked((void*)i)) continue;
                 if ((s8)self[0x24a + i] != 0) continue;
                 u8 t = self[0x246 + i];
                 if ((s8)t == 0) continue;
@@ -641,7 +641,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
         if ((s8)self[0x24a + a] != 0) {
             for (s32 b = 0; b < 4; b++) {
                 u8 t;
-                if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
+                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
                     areOpposed(self[0x24a + a], t)) {
                     cv.x = lbl_8054286C;
                     cv.y = lbl_8054286C;
@@ -710,7 +710,7 @@ extern "C" void state2__11Unk8035A1D4Fv(u8* self) {
 extern "C" void fn_801F0D20(u8* self, s32 i);
 extern "C" bool fn_8022D75C(void*);
 extern "C" bool fn_80230188(void*);
-extern "C" bool fn_8022F514(void*);
+extern "C" bool IsPlayerLinked(void*);
 extern "C" void fn_8023DF68(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" u8 fn_80235448(s32 i);
@@ -784,7 +784,7 @@ extern "C" void state1__11Unk8035A1D4Fv(u8* object) {
         if ((s8)self[0x24a + a] != 0) {
             for (b = 0; b < 4; b++) {
                 u8 t;
-                if (!fn_8022F514((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
+                if (!IsPlayerLinked((void*)b) && (s8)self[0x24a + b] == 0 && (s8)(t = self[0x246 + b]) != 0 &&
                     areOpposed(self[0x24a + a], t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
@@ -918,7 +918,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
         if ((s8)p[0x24a + m] != 0) {
             for (s32 n = 0; n < 4; n++) {
                 u8 t;
-                if (!fn_8022F514((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 &&
+                if (!IsPlayerLinked((void*)n) && (s8)p[0x24a + n] == 0 && (s8)(t = p[0x246 + n]) != 0 &&
                     areOpposed(p[0x24a + m], t)) {
                     cv[0] = lbl_8054286C;
                     cv[1] = lbl_8054286C;
@@ -1099,7 +1099,7 @@ extern "C" bool fn_80230188(void*);
 extern "C" s32 fn_8023DE58(void*);
 extern "C" void fn_8022DF48(void*);
 extern "C" void fn_8022E088(void*, s32, Vec8035A860*);
-extern "C" bool fn_8022F514(void*);
+extern "C" bool IsPlayerLinked(void*);
 extern "C" void fn_8023DF68(s32, Vec8035A860*);
 extern "C" void fn_802314D8(s32, f32*);
 extern "C" s32 fn_8035AE9C(u8* self, void* obj) {

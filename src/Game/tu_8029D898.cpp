@@ -1151,7 +1151,7 @@ extern "C" s32 fn_802A02A8(char* self, const volatile JGeometry::TVec2<f32>* pos
     return result;
 }
 #pragma opt_lifetimes reset
-extern "C" u8 fn_8022F514(void* a);
+extern "C" u8 IsPlayerLinked(void* a);
 extern "C" s32 fn_8022F3DC(void* a);
 extern "C" s32 fn_802373EC(s32 a);
 extern "C" s32 fn_8022EA0C(void* a);
@@ -1172,7 +1172,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     s32 roomIndex=(s32)room;
     void* linkedPlayer=p3;
     s32 root=(s32)linkedPlayer;
-    if(fn_8022F514((void*)linkedPlayer))root=fn_8022F3DC((void*)linkedPlayer);
+    if(IsPlayerLinked((void*)linkedPlayer))root=fn_8022F3DC((void*)linkedPlayer);
     pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)linkedPlayer);
     u8 layer=8;
     if(roomIndex<8)layer=1;
@@ -1243,7 +1243,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
             if(*((u8*)lbl_8053AAF8+0x7e)==1) {
                 s32 spawnBits=player<<16;
                 for(s32 i=0;i<4;i++,spawnBits+=0x1000) {
-                    if(fn_8022F514((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
+                    if(IsPlayerLinked((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
                         s32 r=fn_8023DE58((void*)i);
                         Actor_CreateByID(GetActorPool(),0x444d594b,r,(JGeometry::TVec2f*)&effectPos,spawnBits+0xd5,-1,-1);
                     } else if(i==root) {
@@ -1269,7 +1269,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
             effectPos.x=1.0f+pos.x;
     effectPos.y=pos.y-12.0f;
     effectPos.z=pos.z;
-            if(fn_8022F514((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
+            if(IsPlayerLinked((void*)i)==1 && root==fn_8022F3DC((void*)i)) {
                 if(i==player) {
                     s32 r=fn_8023DE58((void*)i);
                     Actor_CreateByID(GetActorPool(),0x494d5550,r,(JGeometry::TVec2f*)&effectPos,(spawnBits+playerBits)+(0x10000000+power),-1,-1);

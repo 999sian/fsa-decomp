@@ -70,7 +70,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
 extern "C" s32 fn_80230CFC(s32 i);
 extern "C" void fn_80230498(s32 a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g);
-extern "C" u8 fn_8022F514(s32 i);
+extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 fn_8022F3DC(s32 i);
 extern "C" s32 fn_801D0020(void* p, void* pos, s32 i, s32 d);
 extern "C" s32 fn_801CD354(s32 a);
@@ -129,7 +129,7 @@ static inline void navi_assignColors(char* p) {
             s32 c;
             if (*(u32*)(p + 0x230) & 0x4000) {
                 c = 3;
-            } else if (fn_8022F514(i)) {
+            } else if (IsPlayerLinked(i)) {
                 c = fn_80230CFC(fn_8022F3DC(i));
             } else {
                 c = fn_801CD354(fn_801D0020(p, p + 0xc, i, 0));

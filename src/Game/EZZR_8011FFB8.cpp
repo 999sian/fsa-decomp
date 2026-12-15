@@ -256,7 +256,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_802308E0(s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" s32 fn_80122898(void*, s32);
 extern "C" void fn_8022FF8C(s32, void*, s32, s32, s32, s32);
@@ -373,7 +373,7 @@ extern "C" void fn_80120570(EZZR* p) {
             }
             if (fn_802308E0(idx)) {
                 *(s32*)((u8*)p + 0x3cc) = idx;
-                if (fn_8022F514(idx)) {
+                if (IsPlayerLinked(idx)) {
                     fn_8022F3DC(idx);
                 }
                 *(s32*)((u8*)p + 0x344) = idx;
@@ -389,7 +389,7 @@ extern "C" void fn_80120570(EZZR* p) {
         if (idx < 0) {
             return;
         }
-        if (fn_8022F514(idx)) {
+        if (IsPlayerLinked(idx)) {
             idx = fn_8022F3DC(idx);
         }
         *(s32*)((u8*)p + 0x344) = idx;

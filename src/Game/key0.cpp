@@ -434,7 +434,7 @@ extern "C" BOOL fn_802C2154(u8* p) {
 
 extern "C" u8 fn_802DE7CC(void);
 extern "C" s32 fn_8022CAF8(s32 player);
-extern "C" u8 fn_8022F514(s32 player);
+extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" s32 fn_8022F3DC(s32 player);
 extern "C" u8 fn_802D46D8(void* mgr, s32 a, s32 b, s32 c);
 extern "C" u8 fn_802308E0(s32 a);
@@ -465,12 +465,12 @@ extern "C" s32 fn_802C2300(char* p, u32 flags) {
             return 0;
         }
         *(s32*)(p + 0x2a4) = kind;
-        if (fn_8022F514(kind)) {
+        if (IsPlayerLinked(kind)) {
             slot = fn_8022F3DC(kind);
         }
         *(s32*)(p + 0x2a0) = slot;
     } else {
-        if (fn_8022F514(kind)) {
+        if (IsPlayerLinked(kind)) {
             slot = fn_8022F3DC(kind);
         }
         *(s32*)(p + 0x2a4) = slot;
@@ -1591,7 +1591,7 @@ extern "C" void fn_802C4498(char* p) {
             *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0xd0));
             *(u8*)(p + 0x2ad) = fn_8023BCD4(*(s32*)(p + 0xd0));
             if (fn_80138A30(lbl_8053AAF8) == 1 && *(s32*)(p + 0x29c) >= 1 &&
-                fn_8022F514(*(s32*)(p + 0x29c)) == 1) {
+                IsPlayerLinked(*(s32*)(p + 0x29c)) == 1) {
                 u16 kind = fn_8022461C(p + 0xc, *(s32*)(p + 4));
                 if (kind != 0xd && kind != 0x3b &&
                     fn_8022F9E4(*(s32*)(p + 0x29c), *(void**)(p + 0x198), 0, 0)) {

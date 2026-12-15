@@ -41,7 +41,7 @@ extern "C" u8 fn_802353AC(s32);
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_801F37AC(void*, s32, const JGeometry::TVec3<f32>*, s32, s32, s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" s32 fn_8023DE58(s32);
@@ -89,7 +89,7 @@ extern "C" void fn_80348B40(u8* p) {
             u8* actor=ActorPool_GetByHandle(GetActorPool(),idx);
             if (actor) {
                 s32 player=I(p,0x24c);
-                if (player>=0 && fn_8022F514(player)==1) I(actor,0x27c)=fn_8022F3DC(player);
+                if (player>=0 && IsPlayerLinked(player)==1) I(actor,0x27c)=fn_8022F3DC(player);
                 else I(actor,0x27c)=player;
             }
         }

@@ -34,7 +34,7 @@ extern "C" void fn_8030C210(void*, void*);
 extern "C" void detach__5ActorFv(void* this_);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
 extern "C" s32 SpawnParticleEffect(s32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" void fn_80238548(s32, s32, void*, s32);
 extern "C" void* fn_80138A30(void*);
@@ -120,7 +120,7 @@ extern "C" void fn_801008FC(MGYA* this_) {
         return;
     }
     fn_801F0E34(this_, 0x40099, 0);
-    if (fn_8022F514(pl)) {
+    if (IsPlayerLinked(pl)) {
         pl = fn_8022F3DC(pl);
     }
     if (this_->m244 == 1) {
@@ -522,7 +522,7 @@ extern "C" void fn_80100D28(MGYA* this_) {
             this_->m234 = 0;
             fn_801F6884(GetActorPool());
             for (int i = 0; i < 4; i++) {
-                if (!fn_8022F514(i)) {
+                if (!IsPlayerLinked(i)) {
                     fn_802372F8(i, this_->m270[i], this_->m280[i]);
                 }
             }

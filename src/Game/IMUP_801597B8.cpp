@@ -110,7 +110,7 @@ extern "C" const f32 lbl_8053D4AC;
 extern "C" f32 lbl_8053D480;
 extern "C" u8* lbl_8053AED0;
 extern "C" void* lbl_804A0170[];
-extern "C" u8 fn_8022F514(s32 i);
+extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" void* fn_8022F3DC(s32 i);
 extern "C" void fn_802362C4(void* p, void* v);
 extern "C" void fn_8043D874(u8* p, void* q, void* r, s32 s);
@@ -699,7 +699,7 @@ extern "C" void fn_8015B49C(char* this_) {
     *(s32*)(this_ + 0x288) = 0;
     JGeometry::setTVec3f((const f32*)GetPlayerPosition(*(void**)(this_ + 0x250)), (f32*)(this_ + 0x27c));
     *(s32*)(this_ + 0x274) = *(s32*)(this_ + 0x250);
-    if (fn_8022F514(*(s32*)(this_ + 0x250))) {
+    if (IsPlayerLinked(*(s32*)(this_ + 0x250))) {
         *(void**)(this_ + 0x274) = fn_8022F3DC(*(s32*)(this_ + 0x250));
     }
     *(s32*)(this_ + 0x28c) = 0xa;

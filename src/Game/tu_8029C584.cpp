@@ -397,7 +397,7 @@ extern "C" void* fn_8029CF44(void* this_, short how) {
     return this_;
 }
 
-extern "C" unsigned char fn_8022F514(int a);
+extern "C" unsigned char IsPlayerLinked(int a);
 extern "C" void fn_8022CF08(int a);
 extern "C" float* GetPlayerPosition(int i);
 extern "C" int fn_8022CAF8(int a);
@@ -410,7 +410,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     int n;
     int i;
     void* a;
-    if (fn_8022F514(*(int*)((char*)this_ + 0x90) & 3)) {
+    if (IsPlayerLinked(*(int*)((char*)this_ + 0x90) & 3)) {
         *(unsigned char*)((char*)this_ + 0x11c) = 0;
         return;
     }
@@ -430,7 +430,7 @@ extern "C" void fn_8029CFF8(void* this_) {
     *(int*)((char*)this_ + 0x248) = *(int*)((char*)this_ + 0x90) & 3;
     n = 3;
     for (i = 0; i < 4; i++) {
-        if (fn_8022F514(i)) {
+        if (IsPlayerLinked(i)) {
             n--;
         }
     }

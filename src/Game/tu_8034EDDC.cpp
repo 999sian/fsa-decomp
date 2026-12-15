@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" void fn_801F0E34(void* self, u32 id, s32 b);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022CAF8(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8022F3DC(s32);
@@ -676,7 +676,7 @@ extern "C" s32 fn_80350530(u8* self) {
         f32 dy;
         f32 dx2;
         f32 dy2;
-        if (fn_8022F514(i) == 1 && fn_8022CAF8(i) == 5) {
+        if (IsPlayerLinked(i) == 1 && fn_8022CAF8(i) == 5) {
             continue;
         }
         x = *(f32*)(self + 0xc);
@@ -697,7 +697,7 @@ extern "C" s32 fn_80350530(u8* self) {
                     fn_801F0E34(self, 0x30009, 0);
                     *(s32*)(self + 0x27c) = 0;
                     *(s32*)(self + 0x274) = i;
-                    if (fn_8022F514(i) == 1) {
+                    if (IsPlayerLinked(i) == 1) {
                         *(s32*)(self + 0x274) = fn_8022F3DC(i);
                     }
                 }
@@ -749,7 +749,7 @@ extern "C" s32 fn_803506E0(u8* self) {
     flags = *(s32*)(self + 0x270);
     *(s32*)(self + 0x270) = 0;
     for (i = 0; i < 4; i++) {
-        if (fn_8022F514(i) == 1 && fn_8022CAF8(i) == 5) {
+        if (IsPlayerLinked(i) == 1 && fn_8022CAF8(i) == 5) {
             continue;
         }
         for (j = 0; j < 4; j++) {

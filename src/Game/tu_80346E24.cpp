@@ -87,7 +87,7 @@ extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
 extern "C" Vec* GetPlayerPosition(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" BOOL fn_8022F478(s32 id);
-extern "C" BOOL fn_8022F514(s32 id);
+extern "C" BOOL IsPlayerLinked(s32 id);
 
 static inline BOOL IsPlayerBitSet(s32 id) {
     return (lbl_8053AAF8[0x82] & (u8)(1 << id)) != 0;
@@ -178,7 +178,7 @@ extern "C" void Carrot_Update(u8* this_) {
                     hit = 1;
                     flag = 1;
                 }
-            } else if ((u8)IsPlayerBitSet(*(s32*)(p + 0x250)) || (u8)fn_8022F514(*(s32*)(p + 0x250))) {
+            } else if ((u8)IsPlayerBitSet(*(s32*)(p + 0x250)) || (u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
                 hit = 1;
             }
             if (!hit) {
@@ -187,7 +187,7 @@ extern "C" void Carrot_Update(u8* this_) {
         }
         if (hit == 1 && !(u8)fn_80235580(*(s32*)(p + 0x250)) && !(u8)fn_8023EA28(*(s32*)(p + 0x250))) {
             *(s32*)(p + 0x24c) = 0x2d0;
-            if (!flag && (u8)fn_8022F514(*(s32*)(p + 0x250))) {
+            if (!flag && (u8)IsPlayerLinked(*(s32*)(p + 0x250))) {
                 *(s32*)(p + 0x250) = fn_8022F3DC(*(s32*)(p + 0x250));
             }
             if ((u8)fn_8023EBB8(*(s32*)(p + 0x250)) == 1) {

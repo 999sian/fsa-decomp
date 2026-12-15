@@ -139,7 +139,7 @@ inline bool changeState(char* p, s32 st, u8 flag) {
     return true;
 }
 
-extern "C" bool fn_8022F514(s32);
+extern "C" bool IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" f32 fn_80309FCC(void*, s32);
 extern "C" f32 fn_80309F20(void*, s32);
@@ -154,7 +154,7 @@ inline s32 countSharing(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == me) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -180,7 +180,7 @@ c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -206,7 +206,7 @@ inline s32 countSharingT(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -257,7 +257,7 @@ inline bool padCheck(char* p) {
     for (i = c; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -389,7 +389,7 @@ inline s32 countSharingD134(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -516,7 +516,7 @@ bool fn_80236B50(s32);
 bool fn_80251BFC(char*, s32);
 void fn_80272160(char*, s32, void*, s32);
 bool fn_80239D38(void);
-bool fn_8022F514(s32);
+bool IsPlayerLinked(s32);
 bool fn_8022C1D8(s32);
 void fn_80237524(s32);
 bool fn_80270A8C(char*);
@@ -818,7 +818,7 @@ inline s32 countSharingCached(const char* p) {
     me = S32(p, 4);
     for (i = 0; i < 4; i++) {
         if (i == me) c++;
-        else if (fn_8022F514(i)) countIfLinked(p, i, c);
+        else if (IsPlayerLinked(i)) countIfLinked(p, i, c);
         else if (i == S32(p, 0xd60)) c++;
     }
     return c;
@@ -838,7 +838,7 @@ inline s32 countSharingOwnerCached(const char* p) {
     me = S32(p, 4);
     for (i = 0; i < 4; i++) {
         if (i == me) c++;
-        else if (fn_8022F514(i)) {
+        else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
@@ -908,7 +908,7 @@ inline s32 countSharing2(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) {
@@ -940,7 +940,7 @@ inline s32 countSharing3(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -1010,7 +1010,7 @@ inline s32 countSharingLO(char* p, s32& me) {
     for (s32 i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) {
@@ -1098,7 +1098,7 @@ inline s32 cnt2(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -1779,7 +1779,7 @@ inline s32 countSharing6(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -2008,7 +2008,7 @@ inline s32 countSharingB(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -2058,7 +2058,7 @@ inline bool padActive3(char* p) {
     }
     return true;
 }
-  inline s32 countSharingC(char* p) { s32 c; s32 i; c = 0; for (i = 0; i < 4; i++) { if (i == S32(p, 0x4)) { c++; } else if (fn_8022F514(i)) { s32 linked = S32(p, 0xd60); if (linked >= 0) { if (linked == fn_8022F3DC(i)) { c++; } } else { s32 me = S32(p, 0x4);
+  inline s32 countSharingC(char* p) { s32 c; s32 i; c = 0; for (i = 0; i < 4; i++) { if (i == S32(p, 0x4)) { c++; } else if (IsPlayerLinked(i)) { s32 linked = S32(p, 0xd60); if (linked >= 0) { if (linked == fn_8022F3DC(i)) { c++; } } else { s32 me = S32(p, 0x4);
                         if (me == fn_8022F3DC(i)) {
                       c++;
                   }
@@ -2138,7 +2138,7 @@ inline s32 countSharing4(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) {
@@ -2196,7 +2196,7 @@ inline s32 countSharing5(char* p, s32& me) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             s32 linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) {
@@ -2650,7 +2650,7 @@ void fn_80248004(char* p, s32 param2, s32 param3) {
                                 if ((u8)param3 == 1) {
                                     fn_80230FD0(i, 0x10011);
                                 }
-                                if (fn_8022F514(i)) {
+                                if (IsPlayerLinked(i)) {
                                     fn_80238244(i);
                                 }
                             }
@@ -2840,7 +2840,7 @@ inline s32 countSharing2R(char* p, s32& me) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             linked = S32(p, 0xd60);
             if (linked >= 0) {
                 if (linked == fn_8022F3DC(i)) {
@@ -2936,7 +2936,7 @@ s32 fn_802487FC(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -2961,7 +2961,7 @@ s32 fn_80248970(const char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -3193,7 +3193,7 @@ inline s32 countSharingNested(const char* p) {
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) c++;
-        else if (fn_8022F514(i)) countIfLinkedTo(p, i, c);
+        else if (IsPlayerLinked(i)) countIfLinkedTo(p, i, c);
         else if (i == S32(p, 0xd60)) c++;
     }
     return c;
@@ -3343,7 +3343,7 @@ inline s32 countSharing50090R(const char* p, s32& linked, s32& me) {
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
-        else if (fn_8022F514(i)) {
+        else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {
@@ -4273,7 +4273,7 @@ inline s32 countGrabSharing(char* p) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) {
                     c++;
@@ -4307,7 +4307,7 @@ inline s32 countGrabSharingRef(char* p, s32& target) {
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 0x4)) {
             c++;
-        } else if (fn_8022F514(i)) {
+        } else if (IsPlayerLinked(i)) {
             if ((target = S32(p, 0xd60)) >= 0) {
                 if (target == fn_8022F3DC(i)) {
                     c++;
@@ -4550,7 +4550,7 @@ inline s32 countSharing50090Q(const char* p, s32& linked, s32& me) {
     c = 0;
     for (i = 0; i < 4; i++) {
         if (i == S32(p, 4)) c++;
-        else if (fn_8022F514(i)) {
+        else if (IsPlayerLinked(i)) {
             if ((linked = S32(p, 0xd60)) >= 0) {
                 if (linked == fn_8022F3DC(i)) c++;
             } else {

@@ -124,7 +124,7 @@ extern "C" void fn_80239914(void*, s32, void*);
 extern "C" void fn_8022FEB8(void*, s32, void*, s32, s32);
 extern "C" s32 fn_8022FD8C(void*);
 extern "C" u8 fn_802300EC(void);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u32 fn_80309D6C(void*, s32, u32);
@@ -170,7 +170,7 @@ extern "C" void fn_80108C34(ShtmActor* this_) {
         s32 slot = fn_8022FD8C(this_->mRoomHandle);
         if (slot >= 0 && fn_802300EC()) {
             pad = slot;
-            if (fn_8022F514(slot)) {
+            if (IsPlayerLinked(slot)) {
                 pad = fn_8022F3DC(slot);
             }
             if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(pad), 0x120)) {

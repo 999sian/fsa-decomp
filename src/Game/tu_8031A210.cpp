@@ -103,7 +103,7 @@ extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_80233E40(s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" u8 fn_802D7F40(void*,s32);
 extern "C" void fn_802D7F84(void*,s32,s32);
@@ -206,7 +206,7 @@ extern "C" void fn_8031A6A4(u8* self) {
                 if(fn_80233E40(player)) fn_80230498(player,&playerPos,0x336,255,-128,-128,1);
                 else fn_80230498(player,&playerPos,0xed,255,-128,-128,1);
                 i=player;
-                if(fn_8022F514(player)==1) i=fn_8022F3DC(player);
+                if(IsPlayerLinked(player)==1) i=fn_8022F3DC(player);
                 if(*(s32*)((u8*)fn_802D6A9C()+4)==0 && *(s32*)((u8*)fn_802D6A9C()+8)==0 && !fn_802D7F40(fn_802D6A9C(),0)) {
                     fn_8043D67C(lbl_8053AED0,0x13f,i,0);
                     fn_802D7F84(fn_802D6A9C(),0,1);
@@ -346,7 +346,7 @@ extern "C" void fn_8031A6A4(u8* self) {
         if((*(s32*)(self+0x270))==4 && (*(s32*)(self+0x278))<3) (*(s32*)(self+0x270))=0;
         else if((*(s32*)(self+0x270))==4 && (*(s32*)(self+0x278))==3) (*(s32*)(self+0x270))=3;
         s32 player=(*(s32*)(self+0x26c));
-        if(fn_8022F514((*(s32*)(self+0x26c)))==1) player=fn_8022F3DC((*(s32*)(self+0x26c)));
+        if(IsPlayerLinked((*(s32*)(self+0x26c)))==1) player=fn_8022F3DC((*(s32*)(self+0x26c)));
         if(*(s32*)((u8*)fn_802D6A9C()+4)==0 && *(s32*)((u8*)fn_802D6A9C()+8)==0 && !fn_802D7F40(fn_802D6A9C(),0)) {
             fn_8043D67C(lbl_8053AED0,0x13f,player,0);
             fn_802D7F84(fn_802D6A9C(),0,1);

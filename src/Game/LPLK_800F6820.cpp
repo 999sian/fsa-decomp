@@ -281,7 +281,7 @@ extern "C" u8 fn_801F305C(void*);
 extern "C" Vec* GetPlayerPosition(s32);
 extern "C" u8 fn_8022DE10(s32,s32);
 extern "C" s32 fn_801F778C(void*,u32,void*,f32*);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" s32 fn_80236228(s32);
 extern "C" void fn_802362C4(s32,s32);
@@ -373,7 +373,7 @@ if(st==0 || (u32)(st-15)<=1 || (u32)(st-1)<=1 || st==9 || st==13)detach__5ActorF
 (*(f32*)(self+0xc))+=lbl_8053BF3C*JMASSin(*(s16*)(self+0x23e));
 (*(f32*)(self+0x10))+=lbl_8053BF3C*JMASCos(*(s16*)(self+0x23e));break;
 case 2:
-player=(*(s32*)(self+0x238));if(fn_8022F514((*(s32*)(self+0x238))))player=fn_8022F3DC((*(s32*)(self+0x238)));
+player=(*(s32*)(self+0x238));if(IsPlayerLinked((*(s32*)(self+0x238))))player=fn_8022F3DC((*(s32*)(self+0x238)));
 priority=(*(s32*)(self+0x108));
 if(fn_801F305C(self)){
 (*(s32*)(self+0x248))+=priority-(*(s32*)(self+0x108));(*(s32*)(self+0x108))=priority;

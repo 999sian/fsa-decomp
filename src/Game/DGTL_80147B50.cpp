@@ -216,7 +216,7 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
 extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" u8 fn_8023F264(s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
@@ -497,7 +497,7 @@ extern "C" void fn_8014821C(char* this_) {
                     for (k = 0; k < 4; k++) {
                         if (k == *(s32*)(this_ + 0x280)) continue;
                         if (!fn_8023F264(k)) continue;
-                        if (fn_8022F514(k)) continue;
+                        if (IsPlayerLinked(k)) continue;
                         rm = *(s32*)(this_ + 4);
                         if (rm != fn_8023DE58(k)) continue;
                         if (fn_80230188(k)) continue;

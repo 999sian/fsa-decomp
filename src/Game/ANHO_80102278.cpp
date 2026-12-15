@@ -61,7 +61,7 @@ extern "C" void fn_8038470C(int,int);
 extern "C" int fn_802373EC(int);
 extern "C" int fn_8023725C(int);
 extern "C" void fn_802372F8(int,int,int);
-extern "C" u8 fn_8022F514(int);
+extern "C" u8 IsPlayerLinked(int);
 extern "C" void fn_8023619C(int,int);
 extern "C" int fn_80236100(int);
 extern "C" u8 fn_80388CAC(int,int);
@@ -171,7 +171,7 @@ extern "C" void fn_80102398(char* p) {
                     iA=0;
                     q=p;
                     for (;iA<4;iA++,q+=4) {
-                        if (!fn_8022F514(iA)) {
+                        if (!IsPlayerLinked(iA)) {
                             fn_8023619C(iA,-100);
                             *(s32*)(q+0x274) = fn_80236100(iA);
                         }
@@ -259,14 +259,14 @@ extern "C" void fn_80102398(char* p) {
             int zero = iC;
             for (;iC<4;iC++,delta++,scoreActor+=4) {
                 *delta=zero;
-                if (!fn_8022F514(iC)) {
+                if (!IsPlayerLinked(iC)) {
                     *delta=fn_80236100(iC)-*(s32*)(scoreActor+0x274);
                     if (*delta>best) best=*delta;
                 }
             }
             scoreActor=p;
             for (iB=0;iB<4;iB++,deltaBase++,scoreActor+=4) {
-                if (!fn_8022F514(iB) && best != *deltaBase)
+                if (!IsPlayerLinked(iB) && best != *deltaBase)
                     fn_802372F8(iB, *(s32*)(scoreActor+0x254), *(s32*)(scoreActor+0x264));
             }
             fn_80458FF0(lbl_8053AF80,*(s32*)(p+0x248),1,0);

@@ -767,7 +767,7 @@ int fn_8022D498(int index)
     return 0;
 }
 
-int fn_8022F514(int);
+int IsPlayerLinked(int);
 int fn_8022F3DC(int);
 int fn_80234004(int);
 
@@ -795,12 +795,12 @@ static inline bool sameLinkDeep(int a, int b) {
     if (!fn_8023F264(a)) return 0;
     if (!fn_8023F264(b)) return 0;
     if (a == b) return 1;
-    if ((u8)fn_8022F514(a)) {
+    if ((u8)IsPlayerLinked(a)) {
         if (b == fn_8022F3DC(a)) return 1;
         if (fn_8022F3DC(a) == fn_8022F3DC(b)) return 1;
         else return 0;
     }
-    if ((u8)fn_8022F514(b)) return fn_8022F3DC(b) == a;
+    if ((u8)IsPlayerLinked(b)) return fn_8022F3DC(b) == a;
     return 0;
 }
 static inline bool sameLinkOuter(int a, int b) {
@@ -831,7 +831,7 @@ static inline int lastLinkedPlayer(int target)
         target = linkTarget3(target);
         if (lbl_8053AC90 == NULL) return -1;
         if (!fn_8023F264(target)) return target;
-        if ((u8)fn_8022F514(target)) target = fn_8022EA0C(fn_8022F3DC(target));
+        if ((u8)IsPlayerLinked(target)) target = fn_8022EA0C(fn_8022F3DC(target));
         else switch (fn_8022CAF8(target)) {
         case 4: {
             int count;
@@ -1106,7 +1106,7 @@ int fn_8022F478(int index)
     return 1;
 }
 
-int fn_8022F514(int index)
+int IsPlayerLinked(int index)
 {
     if (lbl_8053AC90 == NULL) return 0;
     if (isPlayerEnabled(index)) return Player_IsLinked(lbl_8053AC90->players[index]);
@@ -1817,7 +1817,7 @@ void fn_80232A0C(void)
         if (GetPlayerPosition(i)->z >= lbl_80540010) continue;
         if ((u8)fn_80236AB4(i)) continue;
         int room = fn_8023DE58(i);
-        if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)fn_8022F514(i)) continue;
+        if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(i)) continue;
         if (!(u8)fn_8023188C(i)) continue;
         if (PF(a, 0xd58, s32) > 0) continue;
         if (PF(a, 0xd08, s32) >= 0) continue;
@@ -1846,7 +1846,7 @@ void fn_80232A0C(void)
             if (GetPlayerPosition(j)->z >= lbl_80540010) continue;
             if ((u8)fn_80236AB4(j)) continue;
             room = fn_8023DE58(j);
-            if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)fn_8022F514(j)) continue;
+            if (((RoomFlags8022*)fn_802D6A9C())->flag(room) && (u8)IsPlayerLinked(j)) continue;
             if (!(u8)fn_8023188C(j)) continue;
             if (PF(b, 0xd58, s32) > 0) continue;
             if (PF(b, 0xd08, s32) >= 0) continue;
@@ -1865,8 +1865,8 @@ void fn_80232A0C(void)
                 if (PF(a, 0xd70, s32) == j) break;
                 if (PF(b, 0xd70, s32) == i) break;
                 if (fn_8022CAF8(i) != 4) {
-                    if ((u8)fn_8022F514(j) && PF(a, 0xd70, s32) == fn_8022F3DC(j)) break;
-                    if ((u8)fn_8022F514(i) && PF(b, 0xd70, s32) == fn_8022F3DC(i)) break;
+                    if ((u8)IsPlayerLinked(j) && PF(a, 0xd70, s32) == fn_8022F3DC(j)) break;
+                    if ((u8)IsPlayerLinked(i) && PF(b, 0xd70, s32) == fn_8022F3DC(i)) break;
                 }
                 JGeometry::TVec3<f32> push;
                 push.x = (boxA.f.x + lbl_80540014 * (boxA.i.x - boxA.f.x)) - (boxB.f.x + lbl_80540014 * (boxB.i.x - boxB.f.x));
@@ -2131,7 +2131,7 @@ int fn_8023434C(int idx) {
                 idx = linkTarget3(idx);
                 if (lbl_8053AC90 == NULL) return 0;
                 if (!fn_8023F264(idx)) return 0;
-                if ((u8)fn_8022F514(idx)) return fn_8023434C(fn_8022F3DC(idx));
+                if ((u8)IsPlayerLinked(idx)) return fn_8023434C(fn_8022F3DC(idx));
                 return fn_80241964(lbl_8053AC90->players[idx]);
             }
             return fn_80241964(lbl_8053AC90->players[idx]);

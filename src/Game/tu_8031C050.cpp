@@ -160,7 +160,7 @@ extern "C" u8 fn_80233DA4(s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_80233E40(s32);
 extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" void fn_8043D67C(void*, s32, s32, s32);
@@ -351,7 +351,7 @@ extern "C" void fn_8031C598(Actor* p) {
         }
         if (hit >= 0 && !fn_80234C5C(hit) && !fn_8022B7C4(hit) && !fn_80230188(hit) && !fn_80234ECC(hit) &&
             !fn_8023EA28(hit)) {
-            if (fn_8022F514(hit) == 1) {
+            if (IsPlayerLinked(hit) == 1) {
                 fn_8022F3DC(hit);
             }
             if (*(s32*)(self + 0x230) == 3 || *(s32*)(self + 0x230) == 4) {
@@ -404,7 +404,7 @@ extern "C" void fn_8031C598(Actor* p) {
             *(s32*)(self + 0x230) = 2;
         case 2: {
             s32 player = *(s32*)(self + 0x264);
-            if (fn_8022F514(*(s32*)(self + 0x264)) == 1) {
+            if (IsPlayerLinked(*(s32*)(self + 0x264)) == 1) {
                 player = fn_8022F3DC(*(s32*)(self + 0x264));
             }
             fn_8043D874(lbl_8053AED0, player, lbl_804AB160[*(s32*)(self + 0x268)], 0);

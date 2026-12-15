@@ -8,7 +8,7 @@ extern "C" u8 fn_801CCFE4(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
-extern "C" u8 fn_8022F514(s32 id);
+extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern "C" u8* fn_802D6A9C();
 extern const f32 lbl_8053EFC4;
@@ -572,7 +572,7 @@ extern "C" s32 fn_801CECF4(u8* this_, u32 name, f32 radius, f32 limit) {
                 case 0x545a4f4b:
                     if (fn_8022CAF8(i) == 4) {
                         found = 1;
-                    } else if (!fn_8022F514(i)) {
+                    } else if (!IsPlayerLinked(i)) {
                         found = 1;
                     }
                     break;
@@ -702,7 +702,7 @@ extern "C" s32 fn_801CF1B0(u8* this_, u8 flag, f32 a, f32 b) {
             case 0x545A4F4B:
                 if (fn_8022CAF8(i) == 4) {
                     found = 1;
-                } else if (!fn_8022F514(i)) {
+                } else if (!IsPlayerLinked(i)) {
                     found = 1;
                 }
                 break;
@@ -1118,7 +1118,7 @@ extern "C" s32 fn_801D0338(u8* this_, f32* pos, s16 ang) {
                 case 'TZOK':
                     if (fn_8022CAF8(i) == 4) {
                         ok = true;
-                    } else if (!fn_8022F514(i)) {
+                    } else if (!IsPlayerLinked(i)) {
                         ok = true;
                     }
                     break;
@@ -1193,7 +1193,7 @@ extern "C" s32 fn_801D05F8(u8* this_, JGeometry::TVec2<f32>* pos, f32 radius) {
                 case 'TZOK':
                     if (fn_8022CAF8(i) == 4) {
                         ok = true;
-                    } else if (!fn_8022F514(i)) {
+                    } else if (!IsPlayerLinked(i)) {
                         ok = true;
                     }
                     break;
@@ -1267,7 +1267,7 @@ extern "C" s32 fn_801D08B4(u8* this_, u32 id, f32 radius, f32* point) {
                 case 0x545a4f4b:
                     if (fn_8022CAF8(id) == 4) {
                         flag = 1;
-                    } else if (!fn_8022F514(id)) {
+                    } else if (!IsPlayerLinked(id)) {
                         flag = 1;
                     }
                     break;
@@ -1300,10 +1300,10 @@ extern "C" u8 fn_801CCFE4(u32 id);
 extern "C" u32 fn_801F320C(u8* this_, u32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
-extern "C" u8 fn_8022F514(s32 id);
+extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
-extern "C" u8 fn_8022F514(s32 id);
+extern "C" u8 IsPlayerLinked(s32 id);
 extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
     s32 result = 0;
     if (fn_801CCFE4(id)) {
@@ -1341,7 +1341,7 @@ extern "C" s32 fn_801D0B44(u8* this_, u32 id) {
             case 0x545a4f4b:
                 if (fn_8022CAF8(id) == 4) {
                     result = 1;
-                } else if (!fn_8022F514(id)) {
+                } else if (!IsPlayerLinked(id)) {
                     result = 1;
                 }
                 break;

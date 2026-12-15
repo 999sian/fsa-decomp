@@ -137,7 +137,7 @@ extern "C" s32 fn_802BFBDC(char* p, s32 a, s32 b) {
     return 0;
 }
 
-extern "C" u32 fn_8022F514(s32 a);
+extern "C" u32 IsPlayerLinked(s32 a);
 extern "C" s32 fn_8022F3DC(s32 a);
 extern "C" BOOL fn_802308E0(s32 a);
 extern "C" u8 fn_8023077C(void);
@@ -167,7 +167,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
     s32 index;
     original = room;
     selected = original;
-    if ((u8)fn_8022F514(original)) selected = fn_8022F3DC(original);
+    if ((u8)IsPlayerLinked(original)) selected = fn_8022F3DC(original);
     if (lbl_8053AAF8[0x7e] == 1) {
         if (!(u8)fn_802308E0(selected)) return 0;
     } else {
@@ -192,7 +192,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
         pos.y = source.y - yOffset;
         pos.z = source.z;
         if (lbl_8053AAF8[0x7e] == 1) {
-            if ((u8)fn_8022F514(i) == 1) {
+            if ((u8)IsPlayerLinked(i) == 1) {
                 if (selected == fn_8022F3DC(i)) {
                     if (i == room) {
                         u32 baseValue = *(const u32*)(table + tableOffset);
@@ -455,7 +455,7 @@ extern "C" void fn_802C07DC(char* p) {
                 }
             } else {                if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1 && (fn_8022CAF8(hit) != 4 || !(u8)fn_8022F478(hit))) {
                     *(s32*)(p + 0x260) = hit;
-                    if ((u8)fn_8022F514(hit)) {
+                    if ((u8)IsPlayerLinked(hit)) {
                         *(s32*)(p + 0x260) = fn_8022F3DC(hit);
                     }
                     if (!(u8)fn_802D46D8(fn_802D6A9C(), *(s32*)(p + 0x260), 0x151, 0) && (u8)fn_802DE7CC()) {

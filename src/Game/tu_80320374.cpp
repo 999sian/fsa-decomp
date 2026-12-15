@@ -993,7 +993,7 @@ extern "C" void fn_80322BC4(char* p) {
 }
 
 extern "C" s32 fn_80236228(s32 i);
-extern "C" u8 fn_8022F514(s32 i);
+extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" void fn_80322F44(char* p) {
     s32 hi;
     s32 lo;
@@ -1008,7 +1008,7 @@ extern "C" void fn_80322F44(char* p) {
         } else if (*(u8*)(rng + 0x7f) == 1) {
             v = hi = lo = fn_80236228(*(s32*)(p + 0x23c));
             for (i = 0; i < 4; i++) {
-                if (fn_8022F514(i) == 0) {
+                if (IsPlayerLinked(i) == 0) {
                     if (hi < fn_80236228(i)) {
                         hi = fn_80236228(i);
                     }

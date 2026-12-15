@@ -167,7 +167,7 @@ s32 fn_801F7A08(void* a, u32 b);
 s32 fn_801CCDA4();
 s32 fn_8022F340(u32 a);
 void fn_8013C830(void* a, s32 b, s32 c);
-u32 fn_8022F514(u32 a);
+u32 IsPlayerLinked(u32 a);
 s32 fn_8022F3DC(u32 a);
 s32 fn_802357E0(u32 a);
 void fn_802359A4(u32 a, s32 b);
@@ -1801,7 +1801,7 @@ void Actor::v07() {
     idx = field_10C;
     if (idx >= 0 && idx < 4) {
         fn_8013C830(GetParticleSystem(), idx, handle);
-        if ((u8)fn_8022F514(field_10C) != 0) {
+        if ((u8)IsPlayerLinked(field_10C) != 0) {
             field_10C = fn_8022F3DC(field_10C);
         }
         if ((s32)field_FC == 1) {

@@ -125,7 +125,7 @@ extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D75C(s32);
 extern "C" void fn_8022CA6C(s32, s32, s32);
 extern "C" void fn_80230C6C(s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_802317F0(s32, s32, void*, f32*, s32);
 extern "C" u8 fn_8023188C(s32);
@@ -190,7 +190,7 @@ extern "C" void fn_803129AC(Actor* p) {
                 if (fn_8023DE58(i) != 0) {
                     fn_8022CA6C(i, 5, 0);
                     fn_80230C6C(i);
-                    if (!fn_8022F514(i)) {
+                    if (!IsPlayerLinked(i)) {
                         fn_802317F0(i, 0, GetPlayerPosition(i), vec, 0x1f);
                     }
                 } else if (fn_8023188C(i)) {

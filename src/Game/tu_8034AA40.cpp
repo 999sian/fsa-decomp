@@ -235,7 +235,7 @@ extern "C" s32 fn_80138A30(void*);
 extern "C" void fn_802D7844(void*,s32,s32);
 extern "C" u8 fn_802308E0(s32);
 extern "C" u8 fn_80236B50(s32);
-extern "C" u8 fn_8022F514(s32);
+extern "C" u8 IsPlayerLinked(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" s32 Actor_CreateByID(void*,u32,u32,void*,u32,s32,s32);
 extern "C" void fn_8043D874(void*,s32,s32,s32);
@@ -398,7 +398,7 @@ s32 winner;void* position;s32 i;u32 shift=0;
 for(i=0;i<4;i++,shift+=0x1000000){
 winner=*(s32*)(self+0x254);
 if(winner==i){position=GetPlayerPosition(winner);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
-else if(!fn_80236B50(i)&&fn_8022F514(i)==1&&*(s32*)(self+0x254)==fn_8022F3DC(i)){
+else if(!fn_80236B50(i)&&IsPlayerLinked(i)==1&&*(s32*)(self+0x254)==fn_8022F3DC(i)){
 winner=*(s32*)(self+0x254);position=GetPlayerPosition(i);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
 }
 *(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);break;

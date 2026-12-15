@@ -393,7 +393,7 @@ extern "C" void fn_802381B8(void*);
 extern "C" void fn_802348C4(s32, s32, void*);
 extern "C" s32 fn_80240888(void*);
 extern "C" u8 fn_80290070(void*, s32, void*, void*, s32);
-extern "C" u8 fn_8022F514(void*);
+extern "C" u8 IsPlayerLinked(void*);
 extern "C" s32 fn_8022CAF8(void*);
 extern "C" s32 fn_80234004(void*);
 extern "C" u8 fn_80247534(void*);
@@ -611,8 +611,8 @@ warpScan:
             u32 w = *(u32*)(e + 0x90);
             u8 type = w;
             if (type == 4) {
-                if (fn_8022F514(*(void**)(pl + 4))) continue;
-                if (!fn_8022F514(*(void**)(owner_69574(self) + 4)) && fn_8022CAF8(*(void**)(owner_69574(self) + 4)) == 4) {
+                if (IsPlayerLinked(*(void**)(pl + 4))) continue;
+                if (!IsPlayerLinked(*(void**)(owner_69574(self) + 4)) && fn_8022CAF8(*(void**)(owner_69574(self) + 4)) == 4) {
                     void* t = *(void**)(owner_69574(self) + 4);
                     s32 n = fn_80248778(owner_69574(self));
                     s32 m = fn_80234004(t);

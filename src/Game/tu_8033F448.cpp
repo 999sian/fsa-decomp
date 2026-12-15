@@ -43,7 +43,7 @@ extern "C" Vec3* GetPlayerPosition(s32 player);
 extern "C" void fn_80238548(s32 player, s32 a, Vec2* pos, s32 b);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
-extern "C" u8 fn_8022F514(s32 player);
+extern "C" u8 IsPlayerLinked(s32 player);
 extern "C" u8 fn_80236A18(s32 player);
 extern void* lbl_8053AAF8;
 extern u8 lbl_80529DEC[];
@@ -91,7 +91,7 @@ extern "C" void fn_8033F4AC(u8* this_) {
         SpawnParticleEffect(*(u32*)(this_ + 4), &pos, 0x1bc, 2, 2, 0, 0, 1, 1.0f);
     }
     for (i = 0; i < 4; i++) {
-        if (!fn_8022F514(i) && fn_80236A18(i) && fn_8023F264(i)) {
+        if (!IsPlayerLinked(i) && fn_80236A18(i) && fn_8023F264(i)) {
             this_[0x23c] = 1;
         }
     }

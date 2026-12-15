@@ -41,7 +41,7 @@ extern u8* lbl_8053AAF8;
 extern u8 lbl_8050EC80[];
 extern u8 lbl_80529DEC[];
 extern "C" u32 fn_80237774(s32 i);
-extern "C" u8 fn_8022F514(s32 i);
+extern "C" u8 IsPlayerLinked(s32 i);
 extern "C" s32 fn_8022F3DC(s32 i);
 extern "C" u32 fn_80236100(s32 i);
 extern "C" u32 fn_802375B0(s32 i);
@@ -1552,7 +1552,7 @@ extern "C" void fn_8041E58C(u8* this_) {
         if (flag != 0) {
             ((u32*)lbl_80529DEC)[0x36 + i] = fn_80237774(i);
             for (j = 0; j < 4; j++) {
-                if (j != i && fn_8022F514(j) && fn_8022F3DC(j) == i) {
+                if (j != i && IsPlayerLinked(j) && fn_8022F3DC(j) == i) {
                     ((u32*)lbl_80529DEC)[0x36 + j] = ((u32*)lbl_80529DEC)[0x36 + i];
                 }
             }
@@ -1563,7 +1563,7 @@ extern "C" void fn_8041E58C(u8* this_) {
             *(u32*)(this_ + 0x1a8 + i * 4) = 0;
             ((u32*)lbl_80529DEC)[0x42 + i] = fn_802375B0(i);
             for (j = 0; j < 4; j++) {
-                if (j != i && fn_8022F514(j) && fn_8022F3DC(j) == i) {
+                if (j != i && IsPlayerLinked(j) && fn_8022F3DC(j) == i) {
                     ((u32*)lbl_80529DEC)[0x42 + j] = ((u32*)lbl_80529DEC)[0x42 + i];
                 }
             }
@@ -1582,7 +1582,7 @@ extern "C" void fn_8041E708(u8* this_, s32 i, s32 val, u8 flag) {
     s32 sum;
     u32* table;
 
-    if (fn_8022F514(i)) {
+    if (IsPlayerLinked(i)) {
         k = fn_8022F3DC(i);
     } else {
         k = i;
@@ -1681,7 +1681,7 @@ extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
         ((s32*)(lbl_80529DEC + 0xd8))[idx] = fn_80237774(idx);
         table0 = lbl_80529DEC;
         for (j0 = 0; j0 < 4; j0++) {
-            if (j0 != idx && fn_8022F514(j0) && fn_8022F3DC(j0) == idx) {
+            if (j0 != idx && IsPlayerLinked(j0) && fn_8022F3DC(j0) == idx) {
                 *(s32*)(table0 + j0 * 4 + 0xd8) = *(s32*)(table0 + idx * 4 + 0xd8);
             }
         }
@@ -1698,7 +1698,7 @@ extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
             ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] + 1;
             table1 = lbl_80529DEC;
             for (j1 = 0; j1 < 4; j1++) {
-                if (j1 != idx && fn_8022F514(j1) && fn_8022F3DC(j1) == idx) {
+                if (j1 != idx && IsPlayerLinked(j1) && fn_8022F3DC(j1) == idx) {
                     *(s32*)(table1 + j1 * 4 + 0xd8) = *(s32*)(table1 + idx * 4 + 0xd8);
                 }
             }
@@ -1719,7 +1719,7 @@ extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
             ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] - 1;
             table2 = lbl_80529DEC;
             for (j2 = 0; j2 < 4; j2++) {
-                if (j2 != idx && fn_8022F514(j2) && fn_8022F3DC(j2) == idx) {
+                if (j2 != idx && IsPlayerLinked(j2) && fn_8022F3DC(j2) == idx) {
                     *(s32*)(table2 + j2 * 4 + 0xd8) = *(s32*)(table2 + idx * 4 + 0xd8);
                 }
             }

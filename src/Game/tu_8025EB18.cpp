@@ -82,7 +82,7 @@ u8 fn_80236AB4(s32);
 u8 fn_802354E4(s32);
 u8 fn_8022D894(s32);
 s32 fn_8022CAF8(s32);
-u8 fn_8022F514(s32);
+u8 IsPlayerLinked(s32);
 u8 fn_80236B50(s32);
 u8 fn_80239C9C(s32, JGeometry::TVec3<f32>*, s32);
 u8 fn_802260DC(JGeometry::TVec3<f32>*, s32, s32);
@@ -826,7 +826,7 @@ extern "C" u8 fn_802604CC(char* p) {
         for (s32 i = 0; i < 4; i++) {
             if (i == S32(p, 4) || !fn_8023F264(i) || fn_8023EFEC(i) || fn_8023EA28(i) ||
                 fn_80233DA4(i) || fn_80230188(i) || fn_80236AB4(i) || fn_802354E4(i) || fn_8022D894(i)) continue;
-            if (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8 && fn_8022CAF8(i) != 4 && fn_8022F514(i)) continue;
+            if (S32(p, 0x3b4) == 8 && fn_8023DE58(i) < 8 && fn_8022CAF8(i) != 4 && IsPlayerLinked(i)) continue;
             if (fn_802486A0(p) != 4 && fn_8022E438(S32(p, 4), i) && fn_80246F28(p) > lbl_80540150) continue;
             char* a = carryRoomOrigin(fn_8023DE58(i));
             char* b = carryRoomOrigin(S32(p, 0x3b4));
