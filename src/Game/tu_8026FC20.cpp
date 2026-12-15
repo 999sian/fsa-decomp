@@ -4514,6 +4514,10 @@ inline void moveToward(char* p) {
         pos.set(t);
     }
 }
+static inline void getDisplacement(JGeometry::TVec3<f32>& d, JGeometry::TVec3<f32>& t, JGeometry::TVec3<f32>& pos) {
+    d = t - pos;
+}
+
 void fn_8027AAD0(char* p) {
     fn_80274728(p);
     fn_8027EB04(p);
