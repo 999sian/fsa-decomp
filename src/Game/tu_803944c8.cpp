@@ -2399,109 +2399,117 @@ static inline u16 msgToWideScan(u16 c) {
     return 0x1420;
 }
 #pragma opt_propagation off
-extern "C" void fn_8039F540(MsgProc* p, s32 ch) {
-    MsgLayout* l;
-    char* src;
-    l = p->layout;
-    l->m3ab = 0;
-    src = (char*)&l->m3ab;
-    if (p->layout->m1aa == 0) {
-        char nl[2];
-        nl[1] = 0;
-        if (ch == 10) {
-            p->cur++;
-            if (p->cur <= p->lineTab[p->layout->m15c] + 1) {
+// Append a character to the displayed message, encoding line breaks and padding for the active text mode.
+extern "C" void fn_8039F540(MsgProc* message, s32 character) {
+    enum {
+        FONT_USE_EXTENDED_SPACING = 0x40,
+        WIDE_CONTROL_PREFIX = -1,
+        WIDE_NEWLINE = -16,
+        WIDE_PADDING_BASE = 0xd0,
+        WIDE_PADDING_LIMIT = 0x1c,
+    };
+    MsgLayout* layout;
+    char* encodedChar;
+    layout = message->layout;
+    layout->m3ab = 0;
+    encodedChar = (char*)&layout->m3ab;
+    if (message->layout->m1aa == 0) {
+        char newline[2];
+        newline[1] = 0;
+        if (character == '\n') {
+            message->cur++;
+            if (message->cur <= message->lineTab[message->layout->m15c] + 1) {
                 return;
             }
-            p->m2d6 = 1;
-            nl[0] = (char)ch;
-            strcat(p->str2c0, nl);
-            strcat(p->str2c4, nl);
-            p->m2d0++;
+            message->m2d6 = 1;
+            newline[0] = (char)character;
+            strcat(message->str2c0, newline);
+            strcat(message->str2c4, newline);
+            message->m2d0++;
         }
-        if (p->cur <= p->lineTab[p->layout->m15c]) {
+        if (message->cur <= message->lineTab[message->layout->m15c]) {
             return;
         }
-        if (p->m2d6 != 0) {
-            if (!p->testBit(p->cur)) {
-                if (!(p->layout->m16c != 0 && p->testBit(p->cur))) {
+        if (message->m2d6 != 0) {
+            if (!message->testBit(message->cur)) {
+                if (!(message->layout->m16c != 0 && message->testBit(message->cur))) {
                     f32 half;
                     f32 difference;
                     f32 spacing;
-                    f32 fa;
-                    f32 fb;
-                    if ((p->layout->font->flags & 0x40) == 0) {
-                        fa = p->layout->baseE8;
-                        fb = p->posA[p->cur];
+                    f32 lineOrigin;
+                    f32 glyphPosition;
+                    if ((message->layout->font->flags & FONT_USE_EXTENDED_SPACING) == 0) {
+                        lineOrigin = message->layout->baseE8;
+                        glyphPosition = message->posA[message->cur];
                     } else {
-                        fa = p->layout->baseF0;
-                        spacing = p->posB[p->cur] - lbl_805431E8;
-                        fb = p->posA[p->cur] + spacing;
+                        lineOrigin = message->layout->baseF0;
+                        spacing = message->posB[message->cur] - lbl_805431E8;
+                        glyphPosition = message->posA[message->cur] + spacing;
                     }
-                    difference = fa - fb;
+                    difference = lineOrigin - glyphPosition;
                     half = lbl_805431E4;
-                    s32 w = (s32)(difference * half + half);
-                    if (w > 0) {
-                        snprintf(lbl_8050E518, 0xf, lbl_80543298, w);
-                        strcat(p->str2c0, lbl_8050E518);
-                        strcat(p->str2c4, lbl_8050E518);
-                        p->m2d0 += strlen(lbl_8050E518);
+                    s32 paddingWidth = (s32)(difference * half + half);
+                    if (paddingWidth > 0) {
+                        snprintf(lbl_8050E518, 0xf, lbl_80543298, paddingWidth);
+                        strcat(message->str2c0, lbl_8050E518);
+                        strcat(message->str2c4, lbl_8050E518);
+                        message->m2d0 += strlen(lbl_8050E518);
                     }
                 }
-                p->m2d6 = 0;
+                message->m2d6 = 0;
             }
-            if (ch == 10) {
+            if (character == '\n') {
                 return;
             }
         }
-        char c1 = (char)(((u32)ch >> 8) & 0xff);
-        s32 has2 = 0;
-        if (c1 != 0) {
-            has2 = 1;
-            ch &= 0xff;
-            p->m2d0++;
-            src[0] = c1;
+        char leadByte = (char)(((u32)character >> 8) & 0xff);
+        s32 hasLeadByte = 0;
+        if (leadByte != 0) {
+            hasLeadByte = 1;
+            character &= 0xff;
+            message->m2d0++;
+            encodedChar[0] = leadByte;
         }
-        p->m2d0++;
-        src[has2] = (char)ch;
-        l = p->layout;
-        s32 n = p->m2d0 - (has2 + 1);
-        s32 oldLength = l->m170;
-        if (n != oldLength) {
-            l->m170 = n;
+        message->m2d0++;
+        encodedChar[hasLeadByte] = (char)character;
+        layout = message->layout;
+        s32 characterStart = message->m2d0 - (hasLeadByte + 1);
+        s32 oldLength = layout->m170;
+        if (characterStart != oldLength) {
+            layout->m170 = characterStart;
         }
-        strcat(p->str2c0, src);
-        strcat(p->str2c4, src);
+        strcat(message->str2c0, encodedChar);
+        strcat(message->str2c4, encodedChar);
         return;
     }
-    if (ch == 10) {
-        p->cur++;
-        if (p->cur <= p->lineTab[p->layout->m15c] + 1) {
+    if (character == '\n') {
+        message->cur++;
+        if (message->cur <= message->lineTab[message->layout->m15c] + 1) {
             return;
         }
-        p->str2c0[p->m2d0++] = -1;
-        p->str2c0[p->m2d0++] = -16;
-        p->m2d6 = 1;
+        message->str2c0[message->m2d0++] = WIDE_CONTROL_PREFIX;
+        message->str2c0[message->m2d0++] = WIDE_NEWLINE;
+        message->m2d6 = 1;
         return;
     }
-    if (p->cur <= p->lineTab[p->layout->m15c]) {
+    if (message->cur <= message->lineTab[message->layout->m15c]) {
         return;
     }
-    if (p->m2d6 != 0) {
-        if (!p->testBit(p->cur)) {
-            if (!(p->layout->m16c != 0 && p->testBit(p->cur))) {
-                s32 i = 0x1c - p->lineTab[p->cur + 0x2b];
-                if (i > 0 && i < 0x1c) {
-                    p->str2c0[p->m2d0++] = -1;
-                    p->str2c0[p->m2d0++] = (char)(i + 0xd0);
+    if (message->m2d6 != 0) {
+        if (!message->testBit(message->cur)) {
+            if (!(message->layout->m16c != 0 && message->testBit(message->cur))) {
+                s32 padding = WIDE_PADDING_LIMIT - message->lineTab[message->cur + 0x2b];
+                if (padding > 0 && padding < WIDE_PADDING_LIMIT) {
+                    message->str2c0[message->m2d0++] = WIDE_CONTROL_PREFIX;
+                    message->str2c0[message->m2d0++] = (char)(padding + WIDE_PADDING_BASE);
                 }
             }
         }
-        p->m2d6 = 0;
+        message->m2d6 = 0;
     }
-    u16 wide = msgToWideScan((u16)ch);
-    p->str2c0[p->m2d0++] = wide >> 8;
-    p->str2c0[p->m2d0++] = wide;
+    u16 wideChar = msgToWideScan((u16)character);
+    message->str2c0[message->m2d0++] = wideChar >> 8;
+    message->str2c0[message->m2d0++] = wideChar;
 }
 
 #pragma opt_propagation reset
