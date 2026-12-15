@@ -617,98 +617,99 @@ void TU80414F6C::fn_804170B0() {
     (((TU80414F6C*)lbl_8053AE00)->*lbl_804B1354[f109])();
 }
 
-extern "C" void fn_804170EC(u8* this_) {
-    u8* p = this_;
-    f32 f31;
-    f32 f30;
-    s32 idx;
+// Draw stage select with a three-frame cursor or a pulsing random choice and a selection bounce.
+extern "C" void fn_804170EC(u8* stageSelect) {
+    u8* menu = stageSelect;
+    f32 value;
+    f32 bounceOffset;
+    s32 selectionOrAlpha;
     s32 row;
-    s32 col;
-    u8* pane;
+    s32 column;
+    J2DPane* pane;
 
-    row = *(s32*)(p + 0xc);
-    col = *(s32*)(p + 0x10);
-    idx = col + row * 5;
+    row = *(s32*)(menu + 0xc);
+    column = *(s32*)(menu + 0x10);
+    selectionOrAlpha = column + row * 5;
     JFWDisplay::getManager()->setClearColor(JUtility::TColor(0, 0, 0, 0));
     fn_8013B490(lbl_8053AB10);
 
-    if (*(u8*)(p + 0x109) != 0) {
-        if (idx < 0xa) {
-            *(s32*)(p + 0x14) += 1;
-            if (*(s32*)(p + 0x14) >= 0x1e) {
-                *(s32*)(p + 0x14) = 0;
+    if (*(u8*)(menu + 0x109) != 0) {
+        if (selectionOrAlpha < 10) {
+            *(s32*)(menu + 0x14) += 1;
+            if (*(s32*)(menu + 0x14) >= 30) {
+                *(s32*)(menu + 0x14) = 0;
             }
-            if (*(s32*)(p + 0x14) < 0xa) {
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723031ULL);
-                pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723032ULL);
-                pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723033ULL);
-                pane[0xb0] = 0;
-            } else if (*(s32*)(p + 0x14) < 0x14) {
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723031ULL);
-                pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723032ULL);
-                pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723033ULL);
-                pane[0xb0] = 0;
+            if (*(s32*)(menu + 0x14) < 10) {
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur01');
+                pane->show();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur02');
+                pane->hide();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur03');
+                pane->hide();
+            } else if (*(s32*)(menu + 0x14) < 0x14) {
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur01');
+                pane->hide();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur02');
+                pane->show();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur03');
+                pane->hide();
             } else {
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723031ULL);
-                pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723032ULL);
-                pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723033ULL);
-                pane[0xb0] = 1;
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur01');
+                pane->hide();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur02');
+                pane->hide();
+                pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur03');
+                pane->show();
             }
-            idx = 0;
+            selectionOrAlpha = 0;
         } else {
-            s32 sq;
-            *(s32*)(p + 0x14) += 1;
-            if (*(s32*)(p + 0x14) >= 0x3c) {
-                *(s32*)(p + 0x14) = 0;
+            s32 frameSquared;
+            *(s32*)(menu + 0x14) += 1;
+            if (*(s32*)(menu + 0x14) >= 60) {
+                *(s32*)(menu + 0x14) = 0;
             }
-            if (*(s32*)(p + 0x14) < 0x1e) {
-                sq = *(s32*)(p + 0x14) * *(s32*)(p + 0x14);
-                f31 = (f32)sq / lbl_805439E8;
+            if (*(s32*)(menu + 0x14) < 30) {
+                frameSquared = *(s32*)(menu + 0x14) * *(s32*)(menu + 0x14);
+                value = (f32)frameSquared / lbl_805439E8;
             } else {
-                sq = (*(s32*)(p + 0x14) - 0x1e) * (*(s32*)(p + 0x14) - 0x1e);
-                f31 = lbl_805439B8 - (f32)sq / lbl_805439E8;
+                frameSquared = (*(s32*)(menu + 0x14) - 30) * (*(s32*)(menu + 0x14) - 30);
+                value = lbl_805439B8 - (f32)frameSquared / lbl_805439E8;
             }
-            pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723031ULL);
-            pane[0xb0] = 0;
-            pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723032ULL);
-            pane[0xb0] = 0;
-            pane = (u8*)(*(J2DScreen**)(p + 0x24))->search(0x0050736375723033ULL);
-            pane[0xb0] = 0;
-            idx = (s32)(f31 * (f32)*(u8*)(p + 0x108));
+            pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur01');
+            pane->hide();
+            pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur02');
+            pane->hide();
+            pane = (*(J2DScreen**)(menu + 0x24))->search('Pscur03');
+            pane->hide();
+            selectionOrAlpha = (s32)(value * (f32)*(u8*)(menu + 0x108));
         }
 
-        if (*(s32*)(p + 0x18) > 0) {
-            s32 t = 10 - *(s32*)(p + 0x18);
-            if (*(s32*)(p + 0x18) < 5) {
-                t = *(s32*)(p + 0x18);
+        if (*(s32*)(menu + 0x18) > 0) {
+            s32 bounceFrame = 10 - *(s32*)(menu + 0x18);
+            if (*(s32*)(menu + 0x18) < 5) {
+                bounceFrame = *(s32*)(menu + 0x18);
             }
-            if (*(s32*)(p + 0x18) >= 10) {
-                *(s32*)(p + 0x18) = 0;
+            if (*(s32*)(menu + 0x18) >= 10) {
+                *(s32*)(menu + 0x18) = 0;
             } else {
-                *(s32*)(p + 0x18) += 1;
+                *(s32*)(menu + 0x18) += 1;
             }
-            f30 = lbl_805439EC * (f32)(t * t) / lbl_805439D8;
-            f31 = (*(J2DScreen**)(p + 0x24))->search(0x004E646174613035ULL)->getBounds()->i.x;
-            (*(J2DScreen**)(p + 0x24))->search(0x004E646174613035ULL)->move(f31, *(f32*)(p + 0x4) + f30);
-            f31 = (*(J2DScreen**)(p + 0x24))->search(0x00506F6375723032ULL)->getBounds()->i.x;
-            (*(J2DScreen**)(p + 0x24))->search(0x00506F6375723032ULL)->move(f31, *(f32*)(p + 0x8) + f30);
+            bounceOffset = lbl_805439EC * (f32)(bounceFrame * bounceFrame) / lbl_805439D8;
+            value = (*(J2DScreen**)(menu + 0x24))->search('Ndata05')->getBounds()->i.x;
+            (*(J2DScreen**)(menu + 0x24))->search('Ndata05')->move(value, *(f32*)(menu + 0x4) + bounceOffset);
+            value = (*(J2DScreen**)(menu + 0x24))->search('Pocur02')->getBounds()->i.x;
+            (*(J2DScreen**)(menu + 0x24))->search('Pocur02')->move(value, *(f32*)(menu + 0x8) + bounceOffset);
         }
-            ((T80416BD0_Child*)(*(J2DScreen**)(p + 0x24))->search(0x00506F6375723031ULL))->slot9(idx);
-            ((T80416BD0_Child*)(*(J2DScreen**)(p + 0x24))->search(0x00506F6375723032ULL))->slot9(idx);
+        ((T80416BD0_Child*)(*(J2DScreen**)(menu + 0x24))->search('Pocur01'))->slot9(selectionOrAlpha);
+        ((T80416BD0_Child*)(*(J2DScreen**)(menu + 0x24))->search('Pocur02'))->slot9(selectionOrAlpha);
 
     }
-        (*(J2DScreen**)(p + 0x24))->draw(lbl_805439CC, lbl_805439CC, lbl_8053AB10->ctx);
+    (*(J2DScreen**)(menu + 0x24))->draw(lbl_805439CC, lbl_805439CC, lbl_8053AB10->ctx);
 
-    if (*(u8*)(p + 0x109) == 2) {
+    if (*(u8*)(menu + 0x109) == 2) {
         fn_8042EB98(lbl_8053AEC4);
     }
-        fn_80440EE8(lbl_8053AED8);
+    fn_80440EE8(lbl_8053AED8);
 }
 
 // actor@lbl_804B1378: destructor (0x1E0). Resets the vtable pointer, then
