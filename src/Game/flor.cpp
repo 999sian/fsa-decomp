@@ -525,191 +525,197 @@ extern "C" void fn_8020EB08(char* this_) {
     }
 }
 #pragma opt_propagation off
-extern "C" void fn_8020ED5C(char* this_, s32 st) {
-    switch (st) {
+extern "C" void fn_8020ED5C(char* flor, s32 nextState) {
+    // Set FLOR's bounds and animation on state entry and face the targeted player.
+    FlorBounds& bounds = *(FlorBounds*)(flor + 0x60);
+    FlorBounds& secondaryBounds = *(FlorBounds*)(flor + 0x70);
+    FlorState& state = *(FlorState*)(flor + 0x248);
+    FlorTarget& target = *(FlorTarget*)(flor + 0x2b4);
+
+    switch (nextState) {
     case 0:
-        *(f32*)(this_ + 0x2b4) = lbl_8053FA2C;
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(s32*)(this_ + 0x2bc) = 0;
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(s32*)(this_ + 0x250) = fn_801CD664(0x3d) + 0x3c;
-        *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x24);
-        *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x28);
-        *(f32*)(this_ + 0x14) = *(f32*)(this_ + 0x2c);
-        *(f32*)(this_ + 0x254) = lbl_8053FA2C;
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
+        target.colorBlend = lbl_8053FA2C;
+        target.player = -1;
+        target.unk_2bc = 0;
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.delay = fn_801CD664(0x3d) + 0x3c;
+        *(f32*)(flor + 0xc) = *(f32*)(flor + 0x24);
+        *(f32*)(flor + 0x10) = *(f32*)(flor + 0x28);
+        *(f32*)(flor + 0x14) = *(f32*)(flor + 0x2c);
+        state.unk_254 = lbl_8053FA2C;
+        state.unk_258 = lbl_8053FA2C;
         break;
     case 1:
-        *(f32*)(this_ + 0x2b4) = lbl_8053FA2C;
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA28;
-        *(void**)(this_ + 0x2b0) = SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1af, 0, 0, 0, 0, 1, lbl_8053FA28);
-        if (*(void**)(this_ + 0x2b0) != 0) {
-            char* obj = *(char**)(this_ + 0x2b0);
-            u8 c = (u8)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
-            obj[0xb8] = c;
-            obj[0xb9] = c;
-            obj[0xba] = c;
-            s32 blue = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA2C + lbl_8053FA5C);
-            s32 red = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA64 + lbl_8053FA5C);
-            c = (s32)(*(f32*)(this_ + 0x2b4) * lbl_8053FA60 + lbl_8053FA5C);
-            JPABaseEmitter* emitter = *(JPABaseEmitter**)(this_ + 0x2b0);
-            emitter->setGlobalEnvColor(red, c, blue);
+        target.colorBlend = lbl_8053FA2C;
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA28;
+        *(void**)(flor + 0x2b0) = SpawnParticleEffect(*(s32*)(flor + 4), flor + 0xc, 0x1af, 0, 0, 0, 0, 1, lbl_8053FA28);
+        if (*(void**)(flor + 0x2b0) != 0) {
+            char* emitterBytes = *(char**)(flor + 0x2b0);
+            u8 intensity = (u8)(target.colorBlend * lbl_8053FA60 + lbl_8053FA5C);
+            emitterBytes[0xb8] = intensity;
+            emitterBytes[0xb9] = intensity;
+            emitterBytes[0xba] = intensity;
+            s32 blue = (s32)(target.colorBlend * lbl_8053FA2C + lbl_8053FA5C);
+            s32 red = (s32)(target.colorBlend * lbl_8053FA64 + lbl_8053FA5C);
+            intensity = (s32)(target.colorBlend * lbl_8053FA60 + lbl_8053FA5C);
+            JPABaseEmitter* emitter = *(JPABaseEmitter**)(flor + 0x2b0);
+            emitter->setGlobalEnvColor(red, intensity, blue);
         }
         break;
     case 2:
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 0, 0, 0);
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 0, 0, 0);
         break;
     case 3:
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 1, 0, 0);
+        bounds.left = lbl_8053FA70;
+        bounds.top = lbl_8053FA54;
+        bounds.right = lbl_8053FA40;
+        bounds.bottom = lbl_8053FA40;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 1, 0, 0);
         break;
     case 4:
-        if (*(s32*)(this_ + 0x2b8) >= 0) {
-            if (fn_8022DCD8(*(s32*)(this_ + 0x2b8))) {
-                if (fn_8022DD74(*(s32*)(this_ + 0x2b8))) {
-                    *(u32*)(this_ + 0x230) &= ~0x4000;
-                    *(s32*)(this_ + 0x2c0) = -1;
+        if (target.player >= 0) {
+            if (fn_8022DCD8(target.player)) {
+                if (fn_8022DD74(target.player)) {
+                    *(u32*)(flor + 0x230) &= ~0x4000;
+                    target.linkedPlayer = -1;
                 } else {
-                    *(u32*)(this_ + 0x230) |= 0x4000;
-                    *(s32*)(this_ + 0x2c0) = *(s32*)(this_ + 0x2b8);
+                    *(u32*)(flor + 0x230) |= 0x4000;
+                    target.linkedPlayer = target.player;
                 }
-            } else if (fn_80230188(*(s32*)(this_ + 0x2b8))) {
-                fn_80230224(*(s32*)(this_ + 0x2b8), 0);
+            } else if (fn_80230188(target.player)) {
+                fn_80230224(target.player, 0);
 
             }
         }
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
+        bounds.left = lbl_8053FA70;
+        bounds.top = lbl_8053FA54;
+        bounds.right = lbl_8053FA40;
+        bounds.bottom = lbl_8053FA40;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
         break;
     case 5:
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 2, 0, 0);
+        bounds.left = lbl_8053FA70;
+        bounds.top = lbl_8053FA54;
+        bounds.right = lbl_8053FA40;
+        bounds.bottom = lbl_8053FA40;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 2, 0, 0);
         break;
     case 6:
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 3, 0, 0);
+        bounds.left = lbl_8053FA70;
+        bounds.top = lbl_8053FA54;
+        bounds.right = lbl_8053FA40;
+        bounds.bottom = lbl_8053FA40;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 3, 0, 0);
         break;
     case 7:
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 4, 0, 0);
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 4, 0, 0);
         break;
     case 8:
-        *(f32*)(this_ + 0x60) = lbl_8053FA70;
-        *(f32*)(this_ + 0x64) = lbl_8053FA54;
-        *(f32*)(this_ + 0x68) = lbl_8053FA40;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA40;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 5, 0, 0);
+        bounds.left = lbl_8053FA70;
+        bounds.top = lbl_8053FA54;
+        bounds.right = lbl_8053FA40;
+        bounds.bottom = lbl_8053FA40;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 5, 0, 0);
         break;
     case 9:
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
-        fn_801D22DC(this_ + 0x270, 6, 0, 0);
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
+        fn_801D22DC(flor + 0x270, 6, 0, 0);
         break;
     case 10:
-        *(s32*)(this_ + 0x2b8) = -1;
-        *(f32*)(this_ + 0x60) = lbl_8053FA28;
-        *(f32*)(this_ + 0x64) = lbl_8053FA28;
-        *(f32*)(this_ + 0x68) = lbl_8053FA30;
-        *(f32*)(this_ + 0x6c) = lbl_8053FA30;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        *(f32*)(this_ + 0x258) = lbl_8053FA2C;
+        target.player = -1;
+        bounds.left = lbl_8053FA28;
+        bounds.top = lbl_8053FA28;
+        bounds.right = lbl_8053FA30;
+        bounds.bottom = lbl_8053FA30;
+        secondaryBounds.left = bounds.left;
+        secondaryBounds.top = bounds.top;
+        secondaryBounds.right = bounds.right;
+        secondaryBounds.bottom = bounds.bottom;
+        state.unk_258 = lbl_8053FA2C;
         break;
     }
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x248) = st;
-    if (*(s32*)(this_ + 0x2b8) >= 0) {
-        switch (*(s32*)(this_ + 0x248)) {
+    state.frames = 0;
+    state.current = nextState;
+    if (target.player >= 0) {
+        switch (state.current) {
         case 2:
         case 3:
-            f32* p = (f32*)GetPlayerPosition(*(s32*)(this_ + 0x2b8));
-            if (*(f32*)(this_ + 0xc) < p[0] - lbl_8053FA84) {
-                *(u32*)(this_ + 0x230) &= ~0x8000;
+            f32* playerPos = (f32*)GetPlayerPosition(target.player);
+            if (*(f32*)(flor + 0xc) < playerPos[0] - lbl_8053FA84) {
+                *(u32*)(flor + 0x230) &= ~0x8000;
             } else {
-                f32 upper = lbl_8053FA84;
-                upper += p[0];
-                if (upper < *(f32*)(this_ + 0xc)) {
-                    *(u32*)(this_ + 0x230) |= 0x8000;
+                f32 rightLimit = lbl_8053FA84;
+                rightLimit += playerPos[0];
+                if (rightLimit < *(f32*)(flor + 0xc)) {
+                    *(u32*)(flor + 0x230) |= 0x8000;
                 }
             }
-        break;
+            break;
         }
     }
 }
