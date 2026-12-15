@@ -373,7 +373,7 @@ extern "C" void fn_8044D298(u8* self, int index) {
 #pragma opt_common_subs reset
 #pragma opt_propagation reset
 #pragma peephole reset
-extern "C" u32 fn_804030C4(u32, void*);
+extern "C" u32 GetSharedArchiveResource(u32, void*);
 extern "C" char lbl_80529DEC[];
 static inline void MenuSetContentsColor8044(J2DWindow* window, const J2DWindow::TContentsColor& color) {
     window->setContentsColor(color.mColorA, color.mColorB, color.mColorC, color.mColorD);
@@ -396,7 +396,7 @@ static inline void MenuSetRupyNum8044(u8* self, s32 value) {
         if (first) {
             first = false;
         }
-        u32 img = fn_804030C4('TIMG', (void*)sRupyNumNames[digit]);
+        u32 img = GetSharedArchiveResource('TIMG', (void*)sRupyNumNames[digit]);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sPrsTags[i]))->changeTexture((const ResTIMG*)img, 0);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search(sPrskTags[i]))->changeTexture((const ResTIMG*)img, 0);
         (*(J2DPane**)(self + 4))->search(sPrsTags[i])->show();
@@ -460,10 +460,10 @@ extern "C" void fn_8044D894(u8* self) {
         (*(J2DPane**)(*(u8**)(self + 0x30) + 4))->show();
         tens = *(u8*)(lbl_80529DEC + 0x24f) / 10;
         ones = *(u8*)(lbl_80529DEC + 0x24f) % 10;
-        img = (const ResTIMG*)fn_804030C4('TIMG', (void*)sRupyNumNames[tens]);
+        img = (const ResTIMG*)GetSharedArchiveResource('TIMG', (void*)sRupyNumNames[tens]);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search('Pfsk01'))->changeTexture(img, 0);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search('Pfs01'))->changeTexture(img, 0);
-        img = (const ResTIMG*)fn_804030C4('TIMG', (void*)sRupyNumNames[ones]);
+        img = (const ResTIMG*)GetSharedArchiveResource('TIMG', (void*)sRupyNumNames[ones]);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search('Pfsk02'))->changeTexture(img, 0);
         ((J2DPicture*)(*(J2DPane**)(self + 4))->search('Pfs02'))->changeTexture(img, 0);
     } else {
@@ -1515,7 +1515,7 @@ extern "C" void fn_80452308(void* self_) {
 }
 
 extern "C" void fn_804310CC(void*);
-extern "C" u32 fn_804030C4(u32, void*);
+extern "C" u32 GetSharedArchiveResource(u32, void*);
 extern "C" u32 fn_80403084(u32, const void*);
 extern "C" void fn_8044D894(u8*);
 extern "C" char lbl_80529DEC[];
@@ -1569,7 +1569,7 @@ extern "C" void fn_80452350(u8* self) {
 		(*(s32*)(lbl_80529DEC + 0x118) == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 1))) {
-		u32 h = fn_804030C4(0x54494d47, (void*)"kk_pYback_01.bti");
+		u32 h = GetSharedArchiveResource(0x54494d47, (void*)"kk_pYback_01.bti");
 		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
 	} else {
 		u32 h = fn_80403084(0x54494d47, "kk_pCselect_01.bti");

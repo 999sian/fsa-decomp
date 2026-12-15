@@ -87,7 +87,7 @@ extern char lbl_804A8390[];
 extern "C" void __dl__FPv(void*);
 extern void* lbl_8053ACA0;
 extern char lbl_8046C8A0[];
-extern "C" void* fn_804030C4(u32, void*);
+extern "C" void* GetSharedArchiveResource(u32, void*);
 extern "C" void* __nw__FUl(u32);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void*, void*);
 extern "C" void* fn_802ACB68(void* this_, short param_2) {
@@ -105,7 +105,7 @@ extern "C" void* fn_802ACB68(void* this_, short param_2) {
 extern "C" void* fn_802ACBE8(void* this_) {
     *(void**)this_ = (void*)lbl_804A8390;
     lbl_8053ACA0 = this_;
-    const ResTIMG* res = (const ResTIMG*)fn_804030C4(0x54494d47, (void*)lbl_8046C8A0);
+    const ResTIMG* res = (const ResTIMG*)GetSharedArchiveResource(0x54494d47, (void*)lbl_8046C8A0);
     *(J2DPicture**)((u8*)this_ + 4) = new J2DPicture(res);
     *(u32*)((u8*)this_ + 0xc) = 0;
     *(u32*)((u8*)this_ + 0x10) = 0;

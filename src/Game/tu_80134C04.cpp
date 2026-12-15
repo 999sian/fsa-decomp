@@ -2022,7 +2022,7 @@ extern "C" void* fn_803DA8FC(void*);
 extern "C" void* fn_8044243C(void*);
 extern "C" void* fn_80440FDC(void*);
 extern "C" void* fn_80431D84(void*);
-extern "C" void* fn_804030C4(u32, void*);
+extern "C" void* GetSharedArchiveResource(u32, void*);
 extern "C" void fn_8008C494(void*);
 extern "C" void fn_8008C484(void*);
 extern "C" void __ct__Q25JMath13TRandom_fast_FUl(void*, u32);
@@ -2118,7 +2118,7 @@ extern "C" void* fn_80139300(char* this_) {
     (*(JKRHeap**)(this_ + 0x98))->changeGroupID(group);
     *(u8*)(this_ + 0x87) = 0;
 
-    void* tex = fn_804030C4(0x54494d47, base + 0x5e8);
+    void* tex = GetSharedArchiveResource(0x54494d47, base + 0x5e8);
     p = operator new(0x168, *(JKRHeap**)(this_ + 0x98), 0);
     if (p != 0) {
         p = __ct__10J2DPictureFPC7ResTIMG(p, tex);

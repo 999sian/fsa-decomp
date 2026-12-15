@@ -70,7 +70,7 @@ const char* lbl_804B1900[8] = {
     "d04f.bti", "d05f.bti", "d06f.bti", "d07f.bti",
 };
 }
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void* fn_804032E8(u32 type, const char* name);
 extern "C" void fn_803837A4(void* dst, u32 a, f32 b, f32 c, u32 d, u32 e);
 extern "C" void fn_8030C5F0(void* a, void* b, u32 c, u32 d, void* out);
@@ -300,7 +300,7 @@ extern "C" void fn_8043A268(u8* param_1, s32 param_2, s32 param_3, s16 param_4, 
         if (idx != 0) {
             uVar1 = fn_804032E8(0x54494D47, lbl_804B1820[idx]);
         } else {
-            uVar1 = fn_804030C4(0x54494D47, lbl_804B1820[idx]);
+            uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1820[idx]);
         }
         (*(VScreen**)(self + 8))->search(0x507730313031ULL)->v68(uVar1, 0);
         u8* p = (u8*)(*(VScreen**)(self + 8))->search(0x507730313031ULL);
@@ -346,7 +346,7 @@ extern "C" void fn_8043A450(void* param_1, s32 param_2, s32 param_3) {
     if (idx != 0) {
         uVar1 = fn_804032E8(0x54494D47, lbl_804B1820[idx]);
     } else {
-        uVar1 = fn_804030C4(0x54494D47, lbl_804B1820[idx]);
+        uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1820[idx]);
     }
     (*(VScreen**)(self + 8))->search(0x507730313031ULL)->v68(uVar1, 0);
     u8* p = (u8*)(*(VScreen**)(self + 8))->search(0x507730313031ULL);
@@ -460,7 +460,7 @@ extern "C" void fn_8043ABCC(u8* param_1, s32 param_2) {
     if (idx != 1) {
         uVar1 = fn_804032E8(0x54494D47, lbl_804B1900[idx]);
     } else {
-        uVar1 = fn_804030C4(0x54494D47, lbl_804B1900[idx]);
+        uVar1 = GetSharedArchiveResource(0x54494D47, lbl_804B1900[idx]);
     }
     (*(VScreen**)(param_1 + 8))->search(0x5064663031ULL)->v68(uVar1, 0);
     u8* p = (u8*)(*(VScreen**)(param_1 + 8))->search(0x5064663031ULL);
@@ -1780,70 +1780,70 @@ extern "C" void* fn_8043F504(u8* self) {
     *(u16*)(self + 0x104) = 0; self[0x10b] = 0; self[0x10c] = 0; self[0x78] = 0;
     slot = self;
     for (i = 0; i < 12; i++, slot += 4) PaneState_MoveFromCenter(*(void**)(slot + 0x40), lbl_80543C88, lbl_80543CC4);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x26c));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x26c));
     *(J2DPicture**)(self + 0x258) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x280));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x280));
     *(J2DPicture**)(self + 0x25c) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x294));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x294));
     *(J2DPicture**)(self + 0x260) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x2a8));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x2a8));
     *(J2DPicture**)(self + 0x264) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x2bc));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x2bc));
     *(J2DPicture**)(self + 0x268) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x2d0));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x2d0));
     *(J2DPicture**)(self + 0x26c) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x2e4));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x2e4));
     *(J2DPicture**)(self + 0x270) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x2f8));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x2f8));
     *(J2DPicture**)(self + 0x274) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x30c));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x30c));
     *(J2DPicture**)(self + 0x278) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x320));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x320));
     *(J2DPicture**)(self + 0x27c) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', ((const char**)lbl_804B1810)[0]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[0]);
     *(J2DPicture**)(self + 0x280) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', ((const char**)lbl_804B1810)[1]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[1]);
     *(J2DPicture**)(self + 0x284) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', ((const char**)lbl_804B1810)[2]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[2]);
     *(J2DPicture**)(self + 0x288) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', ((const char**)lbl_804B1810)[3]);
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', ((const char**)lbl_804B1810)[3]);
     *(J2DPicture**)(self + 0x28c) = new J2DPicture(image);
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x334));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x334));
     *(J2DPicture**)(self + 0x14) = new J2DPicture(image);
     picture = *(J2DPicture**)(self + 0x14);
     menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
     menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x344));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x344));
     *(J2DPicture**)(self + 0x18) = new J2DPicture(image);
     picture = *(J2DPicture**)(self + 0x18);
     menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
     menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x354));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x354));
     *(J2DPicture**)(self + 0x1c) = new J2DPicture(image);
     picture = *(J2DPicture**)(self + 0x1c);
     menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
     menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x364));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x364));
     *(J2DPicture**)(self + 0x20) = new J2DPicture(image);
     picture = *(J2DPicture**)(self + 0x20);
     menuCorner(picture, 0, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 1, JUtility::TColor(255,210,0,255));
     menuCorner(picture, 2, JUtility::TColor(212,34,0,255));
     menuCorner(picture, 3, JUtility::TColor(212,34,0,255));
-    image = (const ResTIMG*)fn_804030C4('TIMG', (names + 0x374));
+    image = (const ResTIMG*)GetSharedArchiveResource('TIMG', (names + 0x374));
     *(J2DPicture**)(self + 0x24) = new J2DPicture(image);
     picture = *(J2DPicture**)(self + 0x24);
     menuCorner(picture, 0, JUtility::TColor(255,170,210,255));
     menuCorner(picture, 1, JUtility::TColor(255,170,210,255));
     menuCorner(picture, 2, JUtility::TColor(4,36,130,255));
     menuCorner(picture, 3, JUtility::TColor(4,36,130,255));
-    fn_804030C4('TIMG', (names + 0x280));
+    GetSharedArchiveResource('TIMG', (names + 0x280));
     u8 zero = 0;
     u8* cursor = self;
     for (s32 k = 0; k < 10; k++, cursor += 4) {

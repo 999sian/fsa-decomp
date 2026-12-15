@@ -398,7 +398,7 @@ struct HudBitFlag {
 extern const u64 lbl_8048F158[];
 extern u32 lbl_804B1434[];
 extern "C" s32 fn_802366CC(void);
-extern "C" u32 fn_804030C4(u32 tag, u32 id);
+extern "C" u32 GetSharedArchiveResource(u32 tag, u32 id);
 
 typedef void (*Slot68Fn)(u8* self, u32 a, u32 b);
 
@@ -632,7 +632,7 @@ extern "C" void fn_80421D78(u8* this_, s32 idx) {
                     n = 0;
                 }
                 if (n < 10) {
-                    s = fn_804030C4(0x54494d47, lbl_804B1434[n]);
+                    s = GetSharedArchiveResource(0x54494d47, lbl_804B1434[n]);
                     u8* p = this_ + idx * 4;
                     ((TimerPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[0]))->changeTexture(s, 0);
                     ((TimerPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[1]))->changeTexture(s, 0);
@@ -643,11 +643,11 @@ extern "C" void fn_80421D78(u8* this_, s32 idx) {
                         pane[0xb0] = 0;
                     }
                 } else {
-                    void* image = (void*)fn_804030C4(0x54494d47, lbl_804B1434[n / 10]);
+                    void* image = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[n / 10]);
                     p2 = this_ + idx * 4;
                     ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[0]))->changeTexture((u32)image, 0);
                     ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[1]))->changeTexture((u32)image, 0);
-                    s = fn_804030C4(0x54494d47, lbl_804B1434[n % 10]);
+                    s = GetSharedArchiveResource(0x54494d47, lbl_804B1434[n % 10]);
                     ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[2]))->changeTexture(s, 0);
                     ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[3]))->changeTexture(s, 0);
                     if (((u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 0) {
@@ -818,7 +818,7 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
                 t = -5000;
             }
             t *= -1;
-            u32 s = fn_804030C4(0x54494d47, (u32)hudMinusName);
+            u32 s = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName);
             GetPicture(this_, hudTimerTagsA[idx][0])->changeTexture(s, 0);
             GetPicture(this_, hudTimerTagsB[idx][0])->changeTexture(s, 0);
             ((u8*)GetPicture(this_, hudTimerTagsA[idx][4]))[0xb0] = 1;
@@ -835,14 +835,14 @@ extern "C" void fn_80423248(u8* this_, u32 idx) {
         }
         digit = t / 1000;
         t %= 1000;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
         digit = t / 100;
         t %= 100;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 1, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
         digit = t / 10;
         t %= 10;
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2, fn_804030C4(0x54494d47, lbl_804B1434[digit]));
-        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3, fn_804030C4(0x54494d47, lbl_804B1434[t]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 2, GetSharedArchiveResource(0x54494d47, lbl_804B1434[digit]));
+        SetTimerDigitAt(this_, hudTimerTagsA[idx], hudTimerTagsB[idx], sel + 3, GetSharedArchiveResource(0x54494d47, lbl_804B1434[t]));
     }
 }
 #pragma opt_lifetimes reset
@@ -1778,7 +1778,7 @@ extern "C" void fn_804263A8(u8* this_) {
     }
 
     for (s32 j = 0; j < 4; j++) {
-        u32 image = fn_804030C4(0x54494D47, lbl_804B145C[0]);
+        u32 image = GetSharedArchiveResource(0x54494D47, lbl_804B145C[0]);
         ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt02Tags[j]))->changeTexture(image, 0);
         ((TimerPicture*)GetHeart(*(u8**)(this_ + 0x18), hudSt01Tags[j]))->changeTexture(image, 0);
     }
@@ -1945,17 +1945,17 @@ p[0x23a]=hudCtorFind(*(u8**)(p+0x4),(const u64*)(base+0xf08))[0xb2];
 p[0x23b]=hudCtorFind(*(u8**)(p+0x4),(const u64*)(base+0xf28))[0xb2];
 for(s32 i=0;i<6;i++)p[0x247+i]=hudCtorFind(*(u8**)(p+0x2c),(const u64*)(base+0xfa0)+i)[0xb2];
 for(s32 i=0;i<4;i++) for(s32 j=0;j<8;j++) for(s32 k=0;k<3;k++) {
-u32 resource=fn_804030C4('TIMG',((const u32*)data)[k]);
+u32 resource=GetSharedArchiveResource('TIMG',((const u32*)data)[k]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+4),(const u64*)(base+0x228)+i*8+j))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(p+4),(const u64*)(base+0x328)+i*8+j))->append(resource,lbl_80543A4C);
 }
 for(s32 i=0;i<4;i++)for(s32 j=1;j<4;j++) {
-u32 resource=fn_804030C4('TIMG',((const u32*)(data+0x34))[j]);
+u32 resource=GetSharedArchiveResource('TIMG',((const u32*)(data+0x34))[j]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+0x18),firstTags+i))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(p+0x18),(const u64*)(base+0xd88)+i))->append(resource,lbl_80543A4C);
 }
 for(s32 i=0;i<4;i++)for(s32 j=0;j<8;j++)for(s32 k=0;k<3;k++) {
-u32 resource=fn_804030C4('TIMG',((const u32*)data)[k]);
+u32 resource=GetSharedArchiveResource('TIMG',((const u32*)data)[k]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+8+i*4),(const u64*)(base+0xc68)+j))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(screens+8),(const u64*)(base+0xce8)+j))->append(resource,lbl_80543A4C);
 }

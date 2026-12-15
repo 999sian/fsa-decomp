@@ -34,7 +34,7 @@ extern "C" void fn_8022EA0C(s32 idx);
 extern "C" s32 fn_80236768(void);
 extern "C" s32 fn_80236630(void);
 extern "C" s32 fn_802366CC(void);
-extern "C" u32 fn_804030C4(u32 tag, const char* name);
+extern "C" u32 GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_802D7870(void*, u16);
 extern "C" void fn_8013B490(void* p);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 x, f32 y);
@@ -165,7 +165,7 @@ extern "C" void fn_80432AF8(char* this_) {
 						if (idx > 99) idx = 99;
 						if (idx < 0) idx = 0;
 						if (idx < 10) {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
@@ -178,12 +178,12 @@ extern "C" void fn_80432AF8(char* this_) {
 								r->hide();
 							}
 						} else {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx / 10]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx / 10]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
-							u = fn_804030C4(0x54494d47, lbl_804B1640[idx % 10]);
+							u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx % 10]);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[2]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[3]);
@@ -216,7 +216,7 @@ extern "C" void fn_80432AF8(char* this_) {
 						if (idx > 99) idx = 99;
 						if (idx < 0) idx = 0;
 						if (idx < 10) {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
@@ -229,12 +229,12 @@ extern "C" void fn_80432AF8(char* this_) {
 								r->hide();
 							}
 						} else {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx / 10]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx / 10]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
-							u = fn_804030C4(0x54494d47, lbl_804B1640[idx % 10]);
+							u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx % 10]);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[2]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[3]);
@@ -267,7 +267,7 @@ extern "C" void fn_80432AF8(char* this_) {
 						if (idx > 99) idx = 99;
 						if (idx < 0) idx = 0;
 						if (idx < 10) {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
@@ -280,12 +280,12 @@ extern "C" void fn_80432AF8(char* this_) {
 								r->hide();
 							}
 						} else {
-							u32 u = fn_804030C4(0x54494d47, lbl_804B1640[idx / 10]);
+							u32 u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx / 10]);
 							J2DPane* r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[0]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[1]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
-							u = fn_804030C4(0x54494d47, lbl_804B1640[idx % 10]);
+							u = GetSharedArchiveResource(0x54494d47, lbl_804B1640[idx % 10]);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[2]);
 							((J2DPicture*)r)->changeTexture((const ResTIMG*)u, 0);
 							r = ((J2DScreen*)*(void**)(this_ + 0xc))->search(lbl_8048F438[3]);

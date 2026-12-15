@@ -40,7 +40,7 @@ struct J2DScreen {
 
 
 extern "C" void __dl__FPv(void*);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" const char* lbl_804B1BC0[];
 struct Obj804465B8 {
     void* vt;
@@ -200,19 +200,19 @@ extern "C" void fn_804465B8(Obj804465B8* self) {
             secsOnes = self->flags[i + 4] % 60 % 10;
             csTens = self->flags[i] / 10;
             csOnes = self->flags[i] % 10;
-            tex = fn_804030C4('TIMG', lbl_804B1BC0[minutes]);
+            tex = GetSharedArchiveResource('TIMG', lbl_804B1BC0[minutes]);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x30))->changeTexture(tex, 0);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->changeTexture(tex, 0);
-            tex = fn_804030C4('TIMG', lbl_804B1BC0[secsTens]);
+            tex = GetSharedArchiveResource('TIMG', lbl_804B1BC0[secsTens]);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x40))->changeTexture(tex, 0);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->changeTexture(tex, 0);
-            tex = fn_804030C4('TIMG', lbl_804B1BC0[secsOnes]);
+            tex = GetSharedArchiveResource('TIMG', lbl_804B1BC0[secsOnes]);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x50))->changeTexture(tex, 0);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->changeTexture(tex, 0);
-            tex = fn_804030C4('TIMG', lbl_804B1BC0[csTens]);
+            tex = GetSharedArchiveResource('TIMG', lbl_804B1BC0[csTens]);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x60))->changeTexture(tex, 0);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->changeTexture(tex, 0);
-            tex = fn_804030C4('TIMG', lbl_804B1BC0[csOnes]);
+            tex = GetSharedArchiveResource('TIMG', lbl_804B1BC0[csOnes]);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x70))->changeTexture(tex, 0);
             self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->changeTexture(tex, 0);
         }
@@ -233,7 +233,7 @@ extern "C" void fn_80446DB0(Obj804465B8* self)
     for (int i = 0; i < 4; i++) {
         self->flags[8] &= ~(u8)(1 << i);
         self->flags[8] &= ~(u8)(1 << (i + 4));
-        res = fn_804030C4('TIMG', lbl_804B1BC0[0]);
+        res = GetSharedArchiveResource('TIMG', lbl_804B1BC0[0]);
         self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x30))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x40))->changeTexture(res, 0);

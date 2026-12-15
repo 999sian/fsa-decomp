@@ -590,7 +590,7 @@ extern "C" void* getGlbResource__13JKRFileLoaderFPCcP13JKRFileLoader(const char*
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* res);
 extern "C" void* fn_80403204(u32 type, const char* name);
 extern "C" void* fn_80403244(u32 type, const char* name);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void* create__12JKRSolidHeapFUlP7JKRHeapb(u32 size, void* parent, s32 align);
 extern "C" void becomeCurrentHeap__7JKRHeapFv(void* heap);
 extern "C" void adjustSize__12JKRSolidHeapFv(void* heap);
@@ -633,7 +633,7 @@ extern "C" u8* fn_803A59E0(u8* self) {
     *(J2DPicture**)(self + 0x18) = new J2DPicture((const ResTIMG*)tmp);
     tmp = fn_80403244(0x54494d47, names + 0x1e8);
     *(J2DPicture**)(self + 0x1c) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = fn_804030C4(0x54494d47, names + 0x1fc);
+    tmp = GetSharedArchiveResource(0x54494d47, names + 0x1fc);
     *(J2DPicture**)(self + 0x20) = new J2DPicture((const ResTIMG*)tmp);
     (*(J2DPicture**)(self + 0x20))->setBlackWhite(JUtility::TColor(0x08, 0x18, 0x28, 0xff), JUtility::TColor(0, 0, 0, 0));
 

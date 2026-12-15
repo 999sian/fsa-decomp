@@ -133,7 +133,7 @@ extern "C" void fn_803D75B0(u8*);
 extern "C" s32 fn_80138A30(void*);
 extern "C" void fn_804310CC(void*);
 extern "C" void PaneState_MoveFromCenter(void*, f32, f32);
-extern "C" u8* fn_804030C4(u32, void*);
+extern "C" u8* GetSharedArchiveResource(u32, void*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440BF4(void*, s32);
 extern "C" void fn_80458FF0(void*, u32, s32, s32);
@@ -696,9 +696,9 @@ extern "C" void fn_803D87C0(u8* param_1) {
         PaneState_MoveFromCenter(*(u8**)(param_1 + 0x34 + i * 4), lbl_80543534, lbl_80543538);
         *(u16*)(*(u8**)(param_1 + 0x34 + i * 4) + 0x22) = 0;
     }
-    void* resource = fn_804030C4('TIMG', (void*)"kk_kettei_01.bti");
+    void* resource = GetSharedArchiveResource('TIMG', (void*)"kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, resource);
-    fn_804030C4('TIMG', (void*)"kk_modoru_01.bti");
+    GetSharedArchiveResource('TIMG', (void*)"kk_modoru_01.bti");
     fn_80440BF4(lbl_8053AED8, 0);
     (*(u8**)(*(u8**)(param_1 + 0x2c) + 4))[0xb0] = 0;
     p = (J2DPane*)*(u8**)(*(u8**)(param_1 + 0x2c) + 4);
@@ -888,7 +888,7 @@ TotalScreen::TotalScreen() {
     mStarScreen = new J2DScreen();
     mStarScreen->setPriority("total_star.blo", 0x1100000, (JKRArchive*)*(void**)((u8*)lbl_8053AD68 + 0x14));
 
-    const ResTIMG* tex = (const ResTIMG*)fn_804030C4('TIMG', (void*)"kk_black.bti");
+    const ResTIMG* tex = (const ResTIMG*)GetSharedArchiveResource('TIMG', (void*)"kk_black.bti");
     mFade = new J2DPicture(tex);
     mFade->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
     mSaveFade = new J2DPicture(tex);

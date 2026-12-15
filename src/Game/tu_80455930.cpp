@@ -6,7 +6,7 @@
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JUtility/TColor.h"
 
-extern "C" ResTIMG* fn_804030C4(u32 type, const char* name);
+extern "C" ResTIMG* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void fn_8013B490(void* obj);
 extern "C" void fn_8030C5F0(void* obj, int p2, int p3, int p4, f32* outPos);
 extern "C" void* lbl_8053AB10;
@@ -95,7 +95,7 @@ RupyNum::~RupyNum() {
 RupyNum::RupyNum() {
 	const ResTIMG* img;
 	for (int i = 0; i < 11; i++) {
-		img = fn_804030C4('TIMG', sTexNames[i]);
+		img = GetSharedArchiveResource('TIMG', sTexNames[i]);
 		mPics[i] = new J2DPicture(img);
 	}
 	reset();

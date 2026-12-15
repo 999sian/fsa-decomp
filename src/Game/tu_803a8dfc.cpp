@@ -3871,7 +3871,7 @@ extern void fn_803B7B90(void* thisPtr);
 extern "C" void __mtspr(u32,u32);
 extern "C" void OSReport(const char*,...);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void*);
-extern "C" void* fn_804030C4(u32,const char*);
+extern "C" void* GetSharedArchiveResource(u32,const char*);
 extern "C" void fn_8045B46C(void*,s8,s32,s32,s32);
 extern "C" void __ct__14WaveControllerFlll(void*,s32,s32,s32);
 #pragma opt_propagation off
@@ -3951,7 +3951,7 @@ OSInitFastCast();
 *(void**)(p+0x24)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2d4)); (*(J2DScreen**)(p+4))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x24));
 *(void**)(p+0x28)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2e4)); (*(J2DScreen**)(p+8))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x28));
 *(void**)(p+0x2c)=load__20J2DAnmLoaderDataBaseFPCv(fn_80403104('SCRN',base+0x2f4)); (*(J2DScreen**)(p+12))->setAnimation(*(J2DAnmTextureSRTKey**)(p+0x2c));
-ResTIMG* image=(ResTIMG*)fn_804030C4('TIMG',base+0x304);
+ResTIMG* image=(ResTIMG*)GetSharedArchiveResource('TIMG',base+0x304);
 picture=new J2DPicture(image); *(J2DPicture**)(p+0x170)=picture;
 (*(J2DPicture**)(p+0x170))->setBlackWhite(JUtility::TColor(0xffU),JUtility::TColor(0U));
 obj=(*(J2DScreen**)(p+4))->search(0x00506c7465737434ULL);height=*(f32*)((u8*)obj+0x2c)-*(f32*)((u8*)obj+0x24);

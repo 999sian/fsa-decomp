@@ -18,7 +18,7 @@ typedef f32 Mtx[3][4];
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_8022EA0C(s32 i, void* m);
 extern "C" Vec* fn_8023E724(s32 i = 0);
-extern "C" void* fn_804030C4(u32 tag, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_802F745C(void* obj, Vec* pos, void* tex, u8* idx);
 extern u8* lbl_8053AB10;
 extern "C" u8 lbl_80540D88[4];
@@ -72,7 +72,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
                     *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
-                    tex = fn_804030C4(0x54494D47, lbl_804A8F50[*(s32*)(p + 0x244)]);
+                    tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(p + 0x244)]);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
                         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
@@ -98,7 +98,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
                     *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
-                    tex = fn_804030C4(0x54494D47, lbl_8046D8CC);
+                    tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
                         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
@@ -124,7 +124,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
                     *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
-                    tex = fn_804030C4(0x54494D47, lbl_8046D8E0);
+                    tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
                         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);
@@ -154,7 +154,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540DA0;
                     rec.w18 = mtx;
                     *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
-                    tex = fn_804030C4(0x54494D47, lbl_804A8F60[*(s32*)(p + 0x28c) - 4]);
+                    tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(p + 0x28c) - 4]);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
                         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &pos, tex, (u8*)&rec);

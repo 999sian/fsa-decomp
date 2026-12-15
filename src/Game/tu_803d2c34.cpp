@@ -1312,7 +1312,7 @@ extern "C" void* fn_803D5710(void* this_, s16 how) {
 	return this_;
 }
 
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void PaneState_Init(void* obj, void* pane);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 x, f32 y);
 extern "C" void fn_80440BF4(void* a, s32 b);
@@ -1357,7 +1357,7 @@ extern "C" MemCardMenu* MemCardMenu_Init(MemCardMenu* self, JKRArchive* archive,
 	self->screen = new J2DScreen();
 	self->screen->setPriority("save.blo", 0x1100000, archive);
 	((J2DPane*)self->screen->search('Paccur02'))->setAlpha(0x9c);
-	void* res = fn_804030C4('TIMG', "kk_black.bti");
+	void* res = GetSharedArchiveResource('TIMG', "kk_black.bti");
 	self->f08 = new J2DPicture((const ResTIMG*)res);
 	self->f08->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
 	self->f0c = (J2DTextBox*)self->screen->search('Tsave01');

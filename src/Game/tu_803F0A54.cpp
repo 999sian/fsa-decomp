@@ -349,7 +349,7 @@ extern "C" void fn_803F1C5C(u8* p) {
 
 extern "C" s32 fn_80403070(s32 a);
 extern "C" s32 fn_8040305C(s32 a);
-extern "C" ResTIMG* fn_804030C4(u32, const void*);
+extern "C" ResTIMG* GetSharedArchiveResource(u32, const void*);
 extern const char* lbl_804B0EE8[];
 extern const s16 lbl_80543710[4];
 extern const f32 lbl_80543754;
@@ -375,13 +375,13 @@ extern "C" void fn_803F1C70(u8* p) {
         *(s32*)(p + 0x1f0 + i*4) = fn_804033D4(i);
         *(s32*)(p + 0x200 + i*4) = fn_8040336C(i);
         n = fn_80403070(*(s32*)(p + 0x1e0 + i*4));
-        img = fn_804030C4(0x54494d47, lbl_804B0EE8[n / 100]);
+        img = GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[n / 100]);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0xa58))[i]))->changeTexture(img, 0);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0xa78))[i]))->changeTexture(img, 0);
-        img = fn_804030C4(0x54494d47, lbl_804B0EE8[(n % 100) / 10]);
+        img = GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[(n % 100) / 10]);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0xa18))[i]))->changeTexture(img, 0);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0xa38))[i]))->changeTexture(img, 0);
-        img = fn_804030C4(0x54494d47, lbl_804B0EE8[n % 10]);
+        img = GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[n % 10]);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0x9d8))[i]))->changeTexture(img, 0);
         ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(((const u64*)(base+0x9f8))[i]))->changeTexture(img, 0);
         rank = fn_8040305C(*(s32*)(p+0x1f0+i*4)) - 1;
@@ -1387,9 +1387,9 @@ extern "C" void fn_803F5A0C(u8* this_) {
                             *(s32*)(q + 0x1e0) = 0;
                         }
                         n = fn_80403070(*(s32*)(q + 0x1e0));
-                        MenuDigit803F(p, x58, x78, fn_804030C4(0x54494d47, lbl_804B0EE8[n / 100]));
-                        MenuDigit803F(p, x18, x38, fn_804030C4(0x54494d47, lbl_804B0EE8[(n % 100) / 10]));
-                        MenuDigit803F(p, d8, f8, fn_804030C4(0x54494d47, lbl_804B0EE8[n % 10]));
+                        MenuDigit803F(p, x58, x78, GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[n / 100]));
+                        MenuDigit803F(p, x18, x38, GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[(n % 100) / 10]));
+                        MenuDigit803F(p, d8, f8, GetSharedArchiveResource(0x54494d47, lbl_804B0EE8[n % 10]));
                         fn_80458880(lbl_8053AF80, 0x26, -1);
                         break;
                     case 1:
@@ -3125,12 +3125,12 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     PaneState_Init(*(void**)(self + 0x70), MENU_PANE_803FC(0x10, 0x0050737472623434ULL));
 
     *(void**)(self + 0x74) = *(void**)((u8*)lbl_8053AED8 + 8);
-    void* image = fn_804030C4('TIMG', (char*)base + 0x1024);
+    void* image = GetSharedArchiveResource('TIMG', (char*)base + 0x1024);
     fn_80440D78(lbl_8053AED8, image);
-    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', (char*)base + 0x1038));
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', (char*)base + 0x1038));
 
     *(MenuAction803FC**)(self + 0x58) = new MenuAction803FC;
-    resource = fn_804030C4('TIMG', (char*)base + 0x104c);
+    resource = GetSharedArchiveResource('TIMG', (char*)base + 0x104c);
     *(J2DPicture**)(self + 0x5c) = new J2DPicture((ResTIMG*)resource);
     (*(J2DPicture**)(self + 0x5c))->setBlackWhite(JUtility::TColor(0x000000ff), JUtility::TColor(0x00000000));
     *(f32*)(self + 0x88) = lbl_8054372C;

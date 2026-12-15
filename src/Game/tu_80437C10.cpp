@@ -28,7 +28,7 @@ extern "C" f32 lbl_80543C14;
 extern "C" const char* lbl_804B16C0[];
 extern "C" const char* lbl_804B16D0[];
 extern "C" const f32 lbl_80543C08;
-extern "C" void* fn_804030C4(u32, const char*);
+extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_802F745C(void*, void*, void*, TlwpDrawParam*);
 static inline f32 markerSin(f32 x) { return sin(x); }
 static inline f32 markerCos(f32 x) { return cos(x); }
@@ -73,12 +73,12 @@ extern "C" void fn_80437C10(u8* self) {
             markerRotMtx(mtx, lbl_80543C08, lbl_80543C08, lbl_80543C08, scale);
             rec.c = mtx;
             if (self[0x240 + i] == 0) {
-                void* res = fn_804030C4('TIMG', lbl_804B16C0[i]);
+                void* res = GetSharedArchiveResource('TIMG', lbl_804B16C0[i]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);
             } else if (self[0x240 + i] == 1) {
-                void* res = fn_804030C4('TIMG', lbl_804B16D0[i]);
+                void* res = GetSharedArchiveResource('TIMG', lbl_804B16D0[i]);
                 s32 room = *(s32*)(self + 4);
                 void* pos = lbl_80529DEC + i * 12 + 0x1c4;
                 if (room < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, &rec);

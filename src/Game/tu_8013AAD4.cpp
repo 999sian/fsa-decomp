@@ -530,9 +530,8 @@ extern "C" void fn_8013BBE0(u8* this_) {
     (*(J2DGrafContext**)(this_ + 0x14))->place(box);
     (*(J2DGrafContext**)(this_ + 0x14))->scissor(box);
     s32 mode;
-    bool z;
     u8 b7f = lbl_8053AAF8->b7f;
-    if (!b7f || (z = (mode = lbl_8053AAF8->mode) == 12)) {
+    if (!b7f || isM12(mode = lbl_8053AAF8->mode)) {
         this_[0x39] = 0;
         return;
     }
@@ -644,7 +643,7 @@ extern "C" void* fn_8030E718(void* p);
 extern "C" void* fn_8013F3E4(void* p, JKRHeap* heap);
 extern "C" void* fn_801594E8(void* p, JKRHeap* heap);
 extern "C" void* fn_801602E8(void* p, JKRHeap* heap);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern char lbl_80465970[];
 extern "C" void* fn_8013BFEC(u8* this_, JKRHeap* heap) {
     *(void**)this_ = lbl_8049F108;
@@ -686,7 +685,7 @@ extern "C" void* fn_8013BFEC(u8* this_, JKRHeap* heap) {
         p = fn_801602E8(p, heap);
     }
     *(void**)(this_ + 0x30) = p;
-    void* img = fn_804030C4('TIMG', lbl_80465970);
+    void* img = GetSharedArchiveResource('TIMG', lbl_80465970);
     *(J2DPicture**)(this_ + 0x1c) = new (heap, 0) J2DPicture((const ResTIMG*)img);
     (*(J2DPicture**)(this_ + 0x1c))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
     return this_;

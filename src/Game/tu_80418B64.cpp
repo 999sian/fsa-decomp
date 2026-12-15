@@ -61,7 +61,7 @@ extern "C" u8* sManager__8JUTVideo;
 extern const u64 lbl_8048DDD0[];
 extern u32 lbl_804B139C[];
 extern "C" s32 fn_802366CC(void);
-extern "C" u32 fn_804030C4(u32 tag, u32 id);
+extern "C" u32 GetSharedArchiveResource(u32 tag, u32 id);
 extern "C" void fn_80230EB8(s32 i, s32 id);
 extern "C" void fn_80230FD0(s32 i, s32 id);
 extern "C" u32 fn_80237810(s32 i);
@@ -397,7 +397,7 @@ extern "C" void fn_8041918C(u8* this_, s32 idx) {
                     n = 0;
                 }
                 if (n < 10) {
-                    s = fn_804030C4(0x54494d47, lbl_804B139C[n]);
+                    s = GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]);
                     u8* p = this_ + idx * 4;
                     ((J2DPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[0]))->changeTexture((const ResTIMG*)s, 0);
                     ((J2DPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[1]))->changeTexture((const ResTIMG*)s, 0);
@@ -408,11 +408,11 @@ extern "C" void fn_8041918C(u8* this_, s32 idx) {
                         pane[0xb0] = 0;
                     }
                 } else {
-                    void* image = (void*)fn_804030C4(0x54494d47, lbl_804B139C[n / 10]);
+                    void* image = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B139C[n / 10]);
                     p2 = this_ + idx * 4;
                     ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[0]))->changeTexture((const ResTIMG*)image, 0);
                     ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[1]))->changeTexture((const ResTIMG*)image, 0);
-                    s = fn_804030C4(0x54494d47, lbl_804B139C[n % 10]);
+                    s = GetSharedArchiveResource(0x54494d47, lbl_804B139C[n % 10]);
                     ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[2]))->changeTexture((const ResTIMG*)s, 0);
                     ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[3]))->changeTexture((const ResTIMG*)s, 0);
                     if (((u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[2]))[0xb0] == 0) {
@@ -1035,7 +1035,7 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
                 n = -5000;
             }
             n *= -1;
-            tex = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
+            tex = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
             GetPicture(self, row->tags[0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsB8041[idx][0])->changeTexture((ResTIMG*)tex, 0);
             GetPicture(self, hudTimerTagsA8041[idx][4])->show();
@@ -1050,15 +1050,15 @@ extern "C" void fn_8041C0C0(u8* self, s32 idx) {
         }
         digit = n / 1000;
         n %= 1000;
-        tex = fn_804030C4(0x54494d47, lbl_804B139C[digit]);
+        tex = GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]);
         SetTimerDigit8041(self, tex, idx, which);
         digit = n / 100;
         n %= 100;
-        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[digit]), idx, which + 1);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]), idx, which + 1);
         digit = n / 10;
         n %= 10;
-        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[digit]), idx, which + 2);
-        SetTimerDigit8041(self, fn_804030C4(0x54494d47, lbl_804B139C[n]), idx, which + 3);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]), idx, which + 2);
+        SetTimerDigit8041(self, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]), idx, which + 3);
     }
 }
 #pragma opt_lifetimes reset
@@ -1105,7 +1105,7 @@ extern "C" void fn_8041C67C(u8* this_) {
     }
 
     for (int i = 0; i < 4; i++) {
-        u32 texture = fn_804030C4(0x54494d47, (u32)lbl_804B13C4[0]);
+        u32 texture = GetSharedArchiveResource(0x54494d47, (u32)lbl_804B13C4[0]);
         ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt02Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
         ((J2DPicture*)(*(SubObj**)(this_ + 0x18))->w13(hudSt01Tags8041[i]))->changeTexture((const ResTIMG*)texture, 0);
     }
@@ -1137,7 +1137,7 @@ extern "C" void fn_8041CC04(u8* self) {
                 n = -5000;
             }
             n *= -1;
-            u32 tag = fn_804030C4(0x54494d47, (u32)hudMinusName8041);
+            u32 tag = GetSharedArchiveResource(0x54494d47, (u32)hudMinusName8041);
             GetPicture(self, tags[0])->changeTexture((ResTIMG*)tag, 0);
             GetPicture(self, hudCounterTagsB8041[0])->changeTexture((ResTIMG*)tag, 0);
             GetPicture(self, hudCounterTagsA8041[4])->show();
@@ -1152,14 +1152,14 @@ extern "C" void fn_8041CC04(u8* self) {
         }
         digit = n / 1000;
         n %= 1000;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
         digit = n / 100;
         n %= 100;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 1, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 1, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
         digit = n / 10;
         n %= 10;
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 2, fn_804030C4(0x54494d47, lbl_804B139C[digit]));
-        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 3, fn_804030C4(0x54494d47, lbl_804B139C[n]));
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 2, GetSharedArchiveResource(0x54494d47, lbl_804B139C[digit]));
+        SetCounterDigit8041(self, hudCounterTagsA8041, hudCounterTagsB8041, which + 3, GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]));
     }
 }
 #pragma opt_strength_reduction reset
@@ -2294,7 +2294,7 @@ extern "C" u8* fn_80420574(u8* self) {
         for(s32 i=0;i<8;i++,a++,b++) {
           const u32* resource=(const u32*)ids;
           for(s32 j=0;j<3;j++,resource++) {
-            const ResTIMG* img=(const ResTIMG*)fn_804030C4(0x54494d47, *resource);
+            const ResTIMG* img=(const ResTIMG*)GetSharedArchiveResource(0x54494d47, *resource);
             ((J2DPicture*)(*(J2DScreen**)(self+4))->search(a[0]))->append(img,lbl_80543A0C);
             ((J2DPicture*)(*(J2DScreen**)(self+4))->search(b[0]))->append(img,lbl_80543A0C);
         }
@@ -2305,7 +2305,7 @@ extern "C" u8* fn_80420574(u8* self) {
           const u32* resource=(const u32*)(ids+0x34);
           resource++;
           for(s32 j=1;j<4;j++,resource++) {
-            const ResTIMG* img=(const ResTIMG*)fn_804030C4(0x54494d47, *resource);
+            const ResTIMG* img=(const ResTIMG*)GetSharedArchiveResource(0x54494d47, *resource);
             ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(a[0]))->append(img,lbl_80543A0C);
             ((J2DPicture*)(*(J2DScreen**)(self+0x18))->search(b[0]))->append(img,lbl_80543A0C);
         }
@@ -2317,7 +2317,7 @@ extern "C" u8* fn_80420574(u8* self) {
           for(s32 j=0;j<8;j++,a++,b++) {
             const u32* resource=(const u32*)ids;
             for(s32 k=0;k<3;k++,resource++) {
-            const ResTIMG* img=(const ResTIMG*)fn_804030C4(0x54494d47, *resource);
+            const ResTIMG* img=(const ResTIMG*)GetSharedArchiveResource(0x54494d47, *resource);
             ((J2DPicture*)(*(J2DScreen**)(self+8+i*4))->search(a[0]))->append(img,lbl_80543A0C);
             ((J2DPicture*)(*(J2DScreen**)(self+8+i*4))->search(b[0]))->append(img,lbl_80543A0C);
         }

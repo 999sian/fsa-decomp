@@ -597,7 +597,7 @@ extern "C" void** fn_80439B28(void** this_, s16 flag) {
 
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 flags, void* archive);
 extern "C" void* fn_80403084(u32 id, const char* name);
-extern "C" void* fn_804030C4(u32 id, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 id, const char* name);
 extern "C" void* load__20J2DAnmLoaderDataBaseFPCv(const void* data);
 extern "C" char lbl_8048F6D0[];
 extern "C" void* fn_80439C78(void** this_) {
@@ -622,7 +622,7 @@ extern "C" void* fn_80439C78(void** this_) {
     *(s32*)(p + 0x28) = 0;
     *(s32*)(p + 0x2c) = 0;
     *(s32*)(p + 0x30) = 0;
-    const ResTIMG* img = (const ResTIMG*)fn_804030C4('TIMG', names + 0x2c);
+    const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', names + 0x2c);
     *(J2DPicture**)(p + 0x34) = new J2DPicture(img);
     (*(J2DPicture**)(p + 0x34))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
     *(f32*)(p + 0x4c) = 255.0f;

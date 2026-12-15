@@ -106,7 +106,7 @@ extern f32 fn_8043D57C(void* a);
 extern void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
 }
 
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" const char* lbl_804B1BF8[];
 typedef void (*PaneSetFn)(J2DPane*, void*, int);
 extern "C" void fn_8013B490(void*);
@@ -147,10 +147,10 @@ extern "C" void fn_80447618(Obj80447C30* self) {
             void* t;
             int val = *value;
             int mod = val % 10;
-            t = fn_804030C4('TIMG', lbl_804B1BF8[val / 10]);
+            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[val / 10]);
             self->screen->search(*(u64*)((u8*)params + 0x48))->changeTexture(t, 0);
             self->screen->search(*(u64*)((u8*)params + 0x50))->changeTexture(t, 0);
-            t = fn_804030C4('TIMG', lbl_804B1BF8[mod]);
+            t = GetSharedArchiveResource('TIMG', lbl_804B1BF8[mod]);
             self->screen->search(*(u64*)((u8*)params + 0x58))->changeTexture(t, 0);
             self->screen->search(*(u64*)((u8*)params + 0x60))->changeTexture(t, 0);
         }
@@ -170,7 +170,7 @@ extern "C" void fn_804479A0(Obj80447C30* self)
     void* res;
     for (int i = 0; i < 4; i++) {
         self->f2c &= ~(u8)(1 << i);
-        res = fn_804030C4('TIMG', lbl_804B1BF8[0]);
+        res = GetSharedArchiveResource('TIMG', lbl_804B1BF8[0]);
         self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x10))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x18))->changeTexture(res, 0);
         self->screen->search(*(u64*)(lbl_80490410[i].pad2 + 0x20))->changeTexture(res, 0);

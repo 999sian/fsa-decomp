@@ -26,7 +26,7 @@ extern u8* lbl_8053AB10;
 extern f32 lbl_80543D88;
 struct J2DGrafContext;
 typedef void (*fn_80445D24_VFn)(void*, void*, int);
-extern "C" void* fn_804030C4(u32, u32);
+extern "C" void* GetSharedArchiveResource(u32, u32);
 extern "C" u32 lbl_804B1B78[];
 extern "C" u32 lbl_804B1BA0[];
 static inline void SetAnimation(J2DPane* pane, void* anm) {
@@ -76,19 +76,19 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
             sec = self->e[i] % 60;
             numTex = self->d[i] / 10;
             num = self->d[i];
-            const ResTIMG* anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[self->e[i] / 60]);
+            const ResTIMG* anm = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1B78[self->e[i] / 60]);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 13]))->changeTexture(anm, 0);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 14]))->changeTexture(anm, 0);
-            secTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[secTex]);
+            secTex = (u32)GetSharedArchiveResource('TIMG', lbl_804B1B78[secTex]);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 15]))->changeTexture((const ResTIMG*)secTex, 0);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 16]))->changeTexture((const ResTIMG*)secTex, 0);
-            secTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[sec % 10]);
+            secTex = (u32)GetSharedArchiveResource('TIMG', lbl_804B1B78[sec % 10]);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 17]))->changeTexture((const ResTIMG*)secTex, 0);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 18]))->changeTexture((const ResTIMG*)secTex, 0);
-            numTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[numTex]);
+            numTex = (u32)GetSharedArchiveResource('TIMG', lbl_804B1B78[numTex]);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 19]))->changeTexture((const ResTIMG*)numTex, 0);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 20]))->changeTexture((const ResTIMG*)numTex, 0);
-            numTex = (u32)fn_804030C4('TIMG', lbl_804B1B78[num % 10]);
+            numTex = (u32)GetSharedArchiveResource('TIMG', lbl_804B1B78[num % 10]);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 21]))->changeTexture((const ResTIMG*)numTex, 0);
             ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 22]))->changeTexture((const ResTIMG*)numTex, 0);
         }
@@ -103,7 +103,7 @@ extern "C" void fn_804455E0(fn_804461D0_Self* self) {
         }
         if (self->screen->search(lbl_8048FC08[i * 24 + 1])->isVisible()) {
             if (self->f[i] >= 1 && self->f[i] <= 4) {
-                numTex = (u32)fn_804030C4('TIMG', lbl_804B1BA0[self->f[i] - 1]);
+                numTex = (u32)GetSharedArchiveResource('TIMG', lbl_804B1BA0[self->f[i] - 1]);
                 ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 0]))->changeTexture((const ResTIMG*)numTex, 0);
                 ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 1]))->changeTexture((const ResTIMG*)numTex, 0);
             }
@@ -123,7 +123,7 @@ extern "C" void fn_80445D24(fn_804461D0_Self* self) {
     for (int i = 0; i < 4; i++) {
         self->g &= ~(u8)(1 << i);
         self->g &= ~(u8)(1 << (i + 4));
-        anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1B78[0]);
+        anm = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1B78[0]);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 13]))->changeTexture(anm, 0);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 14]))->changeTexture(anm, 0);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 15]))->changeTexture(anm, 0);
@@ -134,7 +134,7 @@ extern "C" void fn_80445D24(fn_804461D0_Self* self) {
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 20]))->changeTexture(anm, 0);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 21]))->changeTexture(anm, 0);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 22]))->changeTexture(anm, 0);
-        anm = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1BA0[0]);
+        anm = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1BA0[0]);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 0]))->changeTexture(anm, 0);
         ((J2DPicture*)self->screen->search(lbl_8048FC08[i * 24 + 1]))->changeTexture(anm, 0);
         self->screen->search(lbl_8048FC08[i * 24 + 8])->hide();

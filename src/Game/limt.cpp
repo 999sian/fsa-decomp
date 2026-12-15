@@ -91,7 +91,7 @@ extern "C" void* fn_80438540(LimtActor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* tex, LimtDrawParam* prm);
 extern "C" char* lbl_8053AB10;
 extern const char* lbl_804B1738[];
@@ -120,7 +120,7 @@ extern "C" void fn_804385A0(LimtActor* this_) {
     mtx[2][1] = 0.0f;
     mtx[2][2] = sy;
     prm.mMtx = mtx;
-    void* tex = fn_804030C4('TIMG', lbl_804B1738[this_->mCountStep]);
+    void* tex = GetSharedArchiveResource('TIMG', lbl_804B1738[this_->mCountStep]);
     if (this_->mRoomId < 8) {
         fn_802F745C(*(void**)(lbl_8053AB10 + 0x20), &this_->mPos, tex, &prm);
     }

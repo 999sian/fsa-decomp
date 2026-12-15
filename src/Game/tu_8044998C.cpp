@@ -87,7 +87,7 @@ extern u8* lbl_8053AB10;
 extern f32 lbl_80543DB0;
 struct J2DGrafContext;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, f32, f32, const J2DGrafContext*);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern const char* lbl_804B1CA0[];
 extern void* lbl_80490C40[];
 extern void* lbl_80490C78[];
@@ -178,7 +178,7 @@ static inline u8* Search(void* screen, void** tbl, int i) {
 }
 
 static inline void SetDigit(u8* self, void** tbl, int idx, int digit) {
-    void* h = fn_804030C4(0x54494D47, lbl_804B1CA0[digit]);
+    void* h = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[digit]);
     Attach(Search(*(void**)(self + 4), tbl, idx), h);
     Attach(Search(*(void**)(self + 4), tbl, idx + 2), h);
 }
@@ -240,12 +240,12 @@ extern "C" void fn_8044998C(void* self_) {
         }
         b = self[0x10];
         tens = b % 10;
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[b / 10]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[b / 10]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C40[4]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C40[6]);
         ((TblVObj*)obj)->s68(handle, 0);
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[tens]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[tens]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C40[8]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C40[10]);
@@ -279,22 +279,22 @@ extern "C" void fn_8044998C(void* self_) {
         b = self[0x12];
         rem = a % 10;
         tens = b / 10;
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[a / 10]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[a / 10]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[8]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[10]);
         ((TblVObj*)obj)->s68(handle, 0);
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[rem]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[rem]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[12]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[14]);
         ((TblVObj*)obj)->s68(handle, 0);
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[tens]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[tens]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[16]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[18]);
         ((TblVObj*)obj)->s68(handle, 0);
-        handle = fn_804030C4(0x54494D47, lbl_804B1CA0[b % 10]);
+        handle = GetSharedArchiveResource(0x54494D47, lbl_804B1CA0[b % 10]);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[20]);
         ((TblVObj*)obj)->s68(handle, 0);
         obj = ((J2DScreenSearch*)*(void**)(self + 4))->search(*(u64*)&lbl_80490C78[22]);
@@ -315,13 +315,13 @@ extern "C" void fn_8044A06C(void* self_) {
     void* handle;
 
     self[0x13] &= ~1;
-    handle = fn_804030C4(0x54494D47, *(const char**)lbl_804B1CA0);
+    handle = GetSharedArchiveResource(0x54494D47, *(const char**)lbl_804B1CA0);
     Attach(Create(*(void**)(self + 4), lbl_80490C40, 4), handle);
     Attach(Create(*(void**)(self + 4), lbl_80490C40, 6), handle);
     Attach(Create(*(void**)(self + 4), lbl_80490C40, 8), handle);
     Attach(Create(*(void**)(self + 4), lbl_80490C40, 10), handle);
     self[0x13] &= ~2;
-    handle = fn_804030C4(0x54494D47, *(const char**)lbl_804B1CA0);
+    handle = GetSharedArchiveResource(0x54494D47, *(const char**)lbl_804B1CA0);
     Attach(Create(*(void**)(self + 4), lbl_80490C78, 8), handle);
     Attach(Create(*(void**)(self + 4), lbl_80490C78, 10), handle);
     Attach(Create(*(void**)(self + 4), lbl_80490C78, 12), handle);

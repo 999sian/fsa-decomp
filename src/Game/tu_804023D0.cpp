@@ -236,7 +236,7 @@ extern "C" void* fn_80403084(u32 type, const char* name) {
     return lbl_80529DEC.archive4C->getResource(type, name);
 }
 
-extern "C" void* fn_804030C4(u32 type, const char* name) {
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name) {
     return lbl_80529DEC.archive20->getResource(type, name);
 }
 

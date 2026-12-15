@@ -342,7 +342,7 @@ extern "C" void* fn_803B82FC(void* this_, s16 flag) {
 extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 extern "C" void __ct__Q29JGeometry8TVec3_f_Fv(void);
 extern "C" void* __nw__FUl(u32 size);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void __ct__10J2DPictureFPC7ResTIMG(void* self, const void* res);
 extern "C" void fn_8045B46C(void* self, s32 a, s32 b, s32 c, s32 d);
 extern "C" void __ct__14WaveControllerFlll(void* self, void* a, s32 b, s32 c);
@@ -382,7 +382,7 @@ extern "C" void* fn_803B8414(u8* this_) {
     for (i = 0; i < 0x32; i++) {
         *(s32*)(this_ + i * 4 + 0x24) = 0;
     }
-    res = fn_804030C4(0x54494d47, (const char*)lbl_80476534);
+    res = GetSharedArchiveResource(0x54494d47, (const char*)lbl_80476534);
     pic = new J2DPicture((const ResTIMG*)res);
     *(void**)(this_ + 0x4) = pic;
     ((J2DPicture*)*(void**)(this_ + 4))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));

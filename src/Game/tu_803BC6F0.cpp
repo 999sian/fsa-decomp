@@ -5469,7 +5469,7 @@ static inline void* newMenuCell() {
     return cell;
 }
 extern "C" u8* lbl_8053AD78;
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void PaneState_Init(void* a, void* b);
 extern "C" void fn_802F9714(void* a, void* res, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802F93F4(void* a, void* res, s32 b, s32 c, s32 d, s32 e, s32 f);
@@ -5539,7 +5539,7 @@ extern "C" u8* fn_803D0264(u8* p) {
     ((J2DPane*)*(void**)(p + 8))->search(0x5061636375723032ULL)->setAlpha(0x9c);
     ((J2DPane*)*(void**)(p + 8))->search(0x0050666375723035ULL)->setAlpha(0x9c);
     {
-        const ResTIMG* timg = (const ResTIMG*)fn_804030C4('TIMG', (const char*)base + 0x918);
+        const ResTIMG* timg = (const ResTIMG*)GetSharedArchiveResource('TIMG', (const char*)base + 0x918);
         *(J2DPicture**)(p + 0x10) = new J2DPicture(timg);
     }
     (*(J2DPicture**)(p + 0x10))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
@@ -5581,8 +5581,8 @@ extern "C" u8* fn_803D0264(u8* p) {
     PaneState_Init(*(void**)(p + 0x54), ((J2DPane*)*(void**)(p + 8))->search(0x50667462626b3033ULL));
 
     *(void**)(p + 0x58) = *(void**)((u8*)lbl_8053AED8 + 8);
-    fn_80440D78(lbl_8053AED8, fn_804030C4('TIMG', (const char*)base + 0x928));
-    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', (const char*)base + 0x93c));
+    fn_80440D78(lbl_8053AED8, GetSharedArchiveResource('TIMG', (const char*)base + 0x928));
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', (const char*)base + 0x93c));
 
     if (lbl_8053AAF8[0x7f] != 0) {
         ((J2DPane*)*(void**)(p + 8))->search(0x000050626c693034ULL)->hide();

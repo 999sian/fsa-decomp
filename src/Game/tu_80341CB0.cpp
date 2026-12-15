@@ -44,7 +44,7 @@ extern const f32 lbl_80542300;
 extern const f32 lbl_80542304;
 extern "C" double sin(double);
 extern "C" double cos(double);
-extern "C" void* fn_804030C4(u32 type, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern "C" void fn_802F745C(void* mgr, void* pos, void* res, DrawRec* rec);
 
 extern "C" void* GetActorPool(void);
@@ -203,7 +203,7 @@ extern "C" void fn_80342368(Actor* actor) {
         mtx[2][2] = lbl_80542304 * (cx * cy);
         rec.w18 = mtx;
         rec.b2c = 0;
-        void* res = fn_804030C4('TIMG', lbl_804AC558[n]);
+        void* res = GetSharedArchiveResource('TIMG', lbl_804AC558[n]);
         if (*(s32*)(p + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, res, &rec);
     }
 }

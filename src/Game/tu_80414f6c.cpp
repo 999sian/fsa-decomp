@@ -795,7 +795,7 @@ extern void* lbl_804AF86C[];
 extern u8* lbl_8053AD78;
 extern "C" void* __nw__FUl(u32);
 extern "C" void PaneState_Init(void*, void*);
-extern "C" void* fn_804030C4(u32, const char*);
+extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440CE4(void*, void*);
 extern "C" u8 fn_803B9120(s32);
@@ -871,9 +871,9 @@ extern "C" void* __ct__13Menu_8041787CFv(TU80414F6C* menu) {
         (*(T80416BD0_Child**)(menu->fa4[i] + 4))->slot9(0);
     }
     menu->fa0 = *(void**)((u8*)lbl_8053AED8 + 8);
-    void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
+    void* image = GetSharedArchiveResource('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);
-    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', "kk_modoru_01.bti"));
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', "kk_modoru_01.bti"));
 
     // the first two stages are always open
     menu->f106 = 3;

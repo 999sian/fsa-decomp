@@ -22,7 +22,7 @@ static inline void optionSetFont(J2DScreen* screen,u64 key,JUTFont* font) {
     ((J2DTextBox*)screen->search(key))->setFont(font);
 }
 extern void* lbl_8053AED8;
-extern "C" void* fn_804030C4(u32 a, char* b);
+extern "C" void* GetSharedArchiveResource(u32 a, char* b);
 extern "C" void fn_80440D78(void* a, void* b);
 extern "C" void fn_80440CE4(void* a, void* b);
 extern "C" void PaneState_Init(void* a, void* b);
@@ -113,9 +113,9 @@ extern "C" char* fn_803A7898(char* p) {
     fn_803A7898_child(p, 0x2c, 0x4e646174613033ULL);
     fn_803A7898_child(p, 0x30, 0x50746f7062623037ULL);
     *(void**)(p + 0x34) = *(void**)((u8*)lbl_8053AED8 + 0x8);
-    void* confirmTexture=fn_804030C4(0x54494d47, (char*)optionConfirmTexture);
+    void* confirmTexture=GetSharedArchiveResource(0x54494d47, (char*)optionConfirmTexture);
     fn_80440D78(lbl_8053AED8,confirmTexture);
-    fn_80440CE4(lbl_8053AED8, fn_804030C4(0x54494d47, (char*)optionBackTexture));
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource(0x54494d47, (char*)optionBackTexture));
     optionSetFont(*(J2DScreen**)(p+4),0x5473693031ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
     optionSetFont(*(J2DScreen**)(p+4),0x5473693032ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));
     optionSetFont(*(J2DScreen**)(p+4),0x54736f3031ULL,*(JUTFont**)((u8*)lbl_8053AD78+0x154));

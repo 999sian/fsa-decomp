@@ -609,7 +609,7 @@ extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__9J2DScreenFv(void* self);
 extern "C" void setPriority__9J2DScreenFPCcUlP10JKRArchive(void* self, const char* name, u32 a, void* archive);
 extern "C" void PaneState_Init(void* obj, void* pane);
-extern "C" void* fn_804030C4(u32 tag, const char* name);
+extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_80440D78(void* p, void* r);
 extern "C" void fn_80440CE4(void* p, void* r);
 extern "C" f32 getRotate__7J2DPaneCFv(void* pane);
@@ -681,9 +681,9 @@ extern "C" RuleMenu* fn_804372C4(RuleMenu* self) {
     self->top = new RulePane;
     PaneState_Init(self->top, self->screen->search('Ptopbb07'));
     self->buttons = *(void**)((u8*)lbl_8053AED8 + 0x8);
-    void* image = fn_804030C4('TIMG', "kk_kettei_01.bti");
+    void* image = GetSharedArchiveResource('TIMG', "kk_kettei_01.bti");
     fn_80440D78(lbl_8053AED8, image);
-    fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', "kk_modoru_01.bti"));
+    fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', "kk_modoru_01.bti"));
 
     JUTFont* font = *(JUTFont**)((u8*)lbl_8053AD78 + 0x154);
     ((J2DTextBox*)self->screen->search('Ta02'))->setFont(font);

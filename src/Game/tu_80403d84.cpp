@@ -2784,7 +2784,7 @@ extern "C" void fn_80444B68(void*);
 extern "C" void MemCardMenu_Init(void*, void*, s32);
 extern "C" void fn_8045B46C(void*, s8, void*, s32, s32);
 extern "C" void __ct__14WaveControllerFlll(void*, s32, s32, s32);
-extern "C" void* fn_804030C4(u32, const char*);
+extern "C" void* GetSharedArchiveResource(u32, const char*);
 extern "C" void fn_80440D78(void*, void*);
 extern "C" void fn_80440CE4(void*, void*);
 extern "C" BOOL fn_8019CE40(s32, s32);
@@ -2890,12 +2890,12 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 		tens = fn_803B8C90() / 10;
 		ones = fn_803B8C90() % 10;
 		{
-			const ResTIMG* img = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1260[tens]);
+			const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[tens]);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3031ULL))->changeTexture(img, 0);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733031ULL))->changeTexture(img, 0);
 		}
 		{
-			const ResTIMG* img = (const ResTIMG*)fn_804030C4('TIMG', lbl_804B1260[ones]);
+			const ResTIMG* img = (const ResTIMG*)GetSharedArchiveResource('TIMG', lbl_804B1260[ones]);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066736b3032ULL))->changeTexture(img, 0);
 			((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x5066733032ULL))->changeTexture(img, 0);
 		}
@@ -3123,8 +3123,8 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->append((const ResTIMG*)fn_80403184('TIMG', base + 0xaec), 1.0f);
 	((J2DPicture*)(*(PaneRef**)(self + 0x23c))->pane)->setBlendRatio(1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
 	*(void**)(self + 0x2b4) = *(void**)((u8*)lbl_8053AED8 + 8);
-	fn_80440D78(lbl_8053AED8, fn_804030C4('TIMG', base + 0xb00));
-	fn_80440CE4(lbl_8053AED8, fn_804030C4('TIMG', base + 0xb14));
+	fn_80440D78(lbl_8053AED8, GetSharedArchiveResource('TIMG', base + 0xb00));
+	fn_80440CE4(lbl_8053AED8, GetSharedArchiveResource('TIMG', base + 0xb14));
 
 	{
 		s32 j;

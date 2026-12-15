@@ -13,7 +13,7 @@ extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(J2DScreen*, float, float, 
 extern "C" const u64 lbl_80490940[];
 extern "C" const u8 lbl_80490B00[];
 extern "C" u8 lbl_804B1C68[];
-extern "C" void* fn_804030C4(u32, u32);
+extern "C" void* GetSharedArchiveResource(u32, u32);
 struct fn_80449494_Obj {
     virtual void Release(int);
 };
@@ -49,12 +49,12 @@ extern "C" void fn_80448940(u8* self) {
         if (((u8*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 6]))[0xb0] != 0) {
             if (self[0x2c + i] >= 100) self[0x2c + i] = 99;
             int ones = self[0x2c + i] % 10;
-            handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[self[0x2c + i] / 10]);
+            handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[self[0x2c + i] / 10]);
             pane = (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 9]);
             ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
             pane = (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 10]);
             ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-            handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[ones]);
+            handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[ones]);
             pane = (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 11]);
             ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
             pane = (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 12]);
@@ -74,22 +74,22 @@ extern "C" void fn_80448940(u8* self) {
         int ones = self[0x30] % 10;
         int tens = self[0x31] / 10;
         int second = self[0x31];
-        handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[self[0x30] / 10]);
+        handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[self[0x30] / 10]);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x20));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x28));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[ones]);
+        handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[ones]);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x30));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x38));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[tens]);
+        handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[tens]);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x40));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x48));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
-        handle = fn_804030C4(0x54494d47, ((u32*)lbl_804B1C68)[second % 10]);
+        handle = GetSharedArchiveResource(0x54494d47, ((u32*)lbl_804B1C68)[second % 10]);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x50));
         ((J2DPicture*)pane)->changeTexture((ResTIMG*)handle, 0);
         pane = (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x58));
@@ -111,7 +111,7 @@ extern "C" void fn_804490B8(void* self_) {
 
     for (int i = 0; i < 4; i++) {
         self[0x32] &= ~(u8)(1 << i);
-        handle = (ResTIMG*)fn_804030C4(0x54494D47, ((u32*)lbl_804B1C68)[0]);
+        handle = (ResTIMG*)GetSharedArchiveResource(0x54494D47, ((u32*)lbl_804B1C68)[0]);
         ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 9]))->changeTexture(handle, 0);
         ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 10]))->changeTexture(handle, 0);
         ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 11]))->changeTexture(handle, 0);
@@ -119,7 +119,7 @@ extern "C" void fn_804490B8(void* self_) {
     }
 
     self[0x32] &= ~0x10;
-    handle = (ResTIMG*)fn_804030C4(0x54494D47, ((u32*)lbl_804B1C68)[0]);
+    handle = (ResTIMG*)GetSharedArchiveResource(0x54494D47, ((u32*)lbl_804B1C68)[0]);
     ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x20)))->changeTexture(handle, 0);
     ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x28)))->changeTexture(handle, 0);
     ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x30)))->changeTexture(handle, 0);
