@@ -105,11 +105,12 @@ extern "C" void fn_80311C58(void* p) {
 }
 
 #pragma opt_lifetimes off
+// Handle the tile-search encounter, from the initial player interaction to the result dialogue.
 extern "C" void fn_80311CD0(Actor* actor) {
     JGeometry::TBox2<f32> bounds;
-    JGeometry::TVec3<f32> dialog58, dialog4c, dialog40, dialog34, copy28, pos, saved10;
-    f32 step, zero, fy2, fx2, fx, fy, fx1, fy1;
-    s32 r30, r29, r28;
+    JGeometry::TVec3<f32> completedDialogPosition, noTileDialogPosition, introDialogPosition, followupDialogPosition, tilePositionCopy, tilePosition, savedTilePosition;
+    f32 tileSize, zero, searchY, searchX, searchMinX, searchMinY, searchEndX, searchEndY;
+    s32 row, interactingPlayer, column;
     s32 state;
     bool found;
     bounds.i.x = *(f32*)(((u8*)actor) + 0x60);
@@ -123,89 +124,89 @@ extern "C" void fn_80311CD0(Actor* actor) {
     switch (state) {
     case 0:
         fn_8022FEB8(&bounds.i.x, *(s32*)(((u8*)actor) + 4), *(void**)(((u8*)actor) + 0x198), 1, 0);
-        r29 = fn_8022FD8C(*(void**)(((u8*)actor) + 0x198));
-        if (r29 < 0) {
+        interactingPlayer = fn_8022FD8C(*(void**)(((u8*)actor) + 0x198));
+        if (interactingPlayer < 0) {
             break;
         }
         if (!fn_802300EC()) {
             break;
         }
         if ((u8)fn_802D800C(fn_802D6A9C(), 0x14)) {
-            void* handledialog58=*(void**)(((u8*)actor)+0x198);
-            s32 roomdialog58=*(s32*)(((u8*)actor)+4);
-            dialog58=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(r29, 0x834,handledialog58,roomdialog58,&dialog58, 0x28)) {
-                *(s32*)(((u8*)actor) + 0x254) = r29;
+            void* completedDialogHandle=*(void**)(((u8*)actor)+0x198);
+            s32 completedDialogRoom=*(s32*)(((u8*)actor)+4);
+            completedDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
+            if (fn_8038C678(interactingPlayer, 0x834,completedDialogHandle,completedDialogRoom,&completedDialogPosition, 0x28)) {
+                *(s32*)(((u8*)actor) + 0x254) = interactingPlayer;
                 *(s32*)(((u8*)actor) + 0x24c) = 3;
             }
             break;
         }
-        fx=*(f32*)(((u8*)actor)+0x230);
-        fy=*(f32*)(((u8*)actor)+0x234);
-        fx1=*(f32*)(((u8*)actor)+0x238);
-        fy1=*(f32*)(((u8*)actor)+0x23c);
+        searchMinX=*(f32*)(((u8*)actor)+0x230);
+        searchMinY=*(f32*)(((u8*)actor)+0x234);
+        searchEndX=*(f32*)(((u8*)actor)+0x238);
+        searchEndY=*(f32*)(((u8*)actor)+0x23c);
         f32 offsetY, offsetX, rangeY, rangeX;
         offsetX=64.0f;
         offsetY=32.0f;
         rangeX=416.0f;
         rangeY=320.0f;
-        fx+=offsetX;
-        fy+=offsetY;
-        fx1-=offsetY;
-        fy1-=offsetY;
+        searchMinX+=offsetX;
+        searchMinY+=offsetY;
+        searchEndX-=offsetY;
+        searchEndY-=offsetY;
         zero=lbl_805417CC;
-        step=lbl_805417D0;
+        tileSize=lbl_805417D0;
         u32 multiplier=0x19660d;
         u8* game1=(u8*)lbl_8053AAF8;
-        fx2=rangeX*tuRandom(game1,multiplier)+fx;
+        searchX=rangeX*tuRandom(game1,multiplier)+searchMinX;
         u8* game2=(u8*)lbl_8053AAF8;
-        fy2=rangeY*tuRandom(game2,multiplier)+fy;
-        for (r30 = 0; r30 < 0x14; r30++) {
-            for (r28 = 0; r28 < 0x1a; r28++) {
-                pos.x = fx2;
-                pos.y = fy2;
-                pos.z = zero;
-                if (fn_80226850(&pos.x, 0) == 0x1b0) {
-                    pos.x = (f32)(__cvt_fp2unsigned(pos.x) & ~0xf);
-                    pos.y = (f32)(__cvt_fp2unsigned(pos.y) & ~0xf);
-                    *(f32*)(((u8*)actor) + 0x240) = pos.x;
-                    *(f32*)(((u8*)actor) + 0x244) = pos.y;
-                    *(f32*)(((u8*)actor) + 0x248) = pos.z;
-                    copy28 = pos;
-                    saved10 = copy28;
+        searchY=rangeY*tuRandom(game2,multiplier)+searchMinY;
+        for (row = 0; row < 0x14; row++) {
+            for (column = 0; column < 0x1a; column++) {
+                tilePosition.x = searchX;
+                tilePosition.y = searchY;
+                tilePosition.z = zero;
+                if (fn_80226850(&tilePosition.x, 0) == 0x1b0) {
+                    tilePosition.x = (f32)(__cvt_fp2unsigned(tilePosition.x) & ~0xf);
+                    tilePosition.y = (f32)(__cvt_fp2unsigned(tilePosition.y) & ~0xf);
+                    *(f32*)(((u8*)actor) + 0x240) = tilePosition.x;
+                    *(f32*)(((u8*)actor) + 0x244) = tilePosition.y;
+                    *(f32*)(((u8*)actor) + 0x248) = tilePosition.z;
+                    tilePositionCopy = tilePosition;
+                    savedTilePosition = tilePositionCopy;
                     u8* manager = (u8*)fn_802D6A9C()+0x10000;
-                    *(f32*)(manager+0x3280)=saved10.x;
-                    *(f32*)(manager+0x3284)=saved10.y;
-                    *(f32*)(manager+0x3288)=saved10.z;
+                    *(f32*)(manager+0x3280)=savedTilePosition.x;
+                    *(f32*)(manager+0x3284)=savedTilePosition.y;
+                    *(f32*)(manager+0x3288)=savedTilePosition.z;
                     found = true;
                     goto searchDone;
                 }
-                fx2 = fx2 + step;
-                if (fx2 >= fx1) {
-                    fx2 = fx;
+                searchX = searchX + tileSize;
+                if (searchX >= searchEndX) {
+                    searchX = searchMinX;
                 }
             }
-            fy2 = fy2 + step;
-            if (fy2 >= fy1) {
-                fy2 = fy;
+            searchY = searchY + tileSize;
+            if (searchY >= searchEndY) {
+                searchY = searchMinY;
             }
         }
         found=false;
 searchDone:
         if (!found) {
-            void* handledialog4c=*(void**)(((u8*)actor)+0x198);
-            s32 roomdialog4c=*(s32*)(((u8*)actor)+4);
-            dialog4c=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(r29,0x84f,handledialog4c,roomdialog4c,&dialog4c,0x28)) {
-                *(s32*)(((u8*)actor)+0x254)=r29;
+            void* noTileDialogHandle=*(void**)(((u8*)actor)+0x198);
+            s32 noTileDialogRoom=*(s32*)(((u8*)actor)+4);
+            noTileDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
+            if (fn_8038C678(interactingPlayer,0x84f,noTileDialogHandle,noTileDialogRoom,&noTileDialogPosition,0x28)) {
+                *(s32*)(((u8*)actor)+0x254)=interactingPlayer;
                 *(s32*)(((u8*)actor)+0x24c)=3;
             }
         } else {
-            void* handledialog40=*(void**)(((u8*)actor)+0x198);
-            s32 roomdialog40=*(s32*)(((u8*)actor)+4);
-            dialog40=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(r29,0x835,handledialog40,roomdialog40,&dialog40,8)) {
-                *(s32*)(((u8*)actor)+0x250)=r29;
+            void* introDialogHandle=*(void**)(((u8*)actor)+0x198);
+            s32 introDialogRoom=*(s32*)(((u8*)actor)+4);
+            introDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
+            if (fn_8038C678(interactingPlayer,0x835,introDialogHandle,introDialogRoom,&introDialogPosition,8)) {
+                *(s32*)(((u8*)actor)+0x250)=interactingPlayer;
                 *(s32*)(((u8*)actor)+0x24c)=1;
             }
         }
@@ -242,10 +243,10 @@ searchDone:
                 if ((u8)fn_802D800C(fn_802D6A9C(),0x14)) message=0x834;
                 else message=0x832;
             } else message=0x833;
-            void* handledialog34=*(void**)(((u8*)actor)+0x198);
-            s32 roomdialog34=*(s32*)(((u8*)actor)+4);
-            dialog34=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
-            if (fn_8038C678(player,message,handledialog34,roomdialog34,&dialog34,8)) {
+            void* followupDialogHandle=*(void**)(((u8*)actor)+0x198);
+            s32 followupDialogRoom=*(s32*)(((u8*)actor)+4);
+            followupDialogPosition=*(JGeometry::TVec3<f32>*)(((u8*)actor)+0xc);
+            if (fn_8038C678(player,message,followupDialogHandle,followupDialogRoom,&followupDialogPosition,8)) {
                 *(s32*)(((u8*)actor)+0x254)=player;
                 ((u8*)actor)[0x258]=1;
             }
