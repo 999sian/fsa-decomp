@@ -46,159 +46,171 @@ extern "C" void fn_80326A90(void* this_) {
 	}
 }
 
-extern "C" void fn_80326C5C(char* thisPtr) {
-	char* p = thisPtr;
-	JGeometry::TBox2<f32> box;
-	f32 xA, xB, xC;
-	f32 dx;
-	f32 dy;
-	u32 seed;
-	u32 bitsA, bitsB, bitsC;
-	s32 hit;
-	char* q;
-	char* e;
-	int i;
-	s32 room;
-	u32* rng;
+extern "C" void fn_80326C5C(char* self) {
+    // Bob until a player enters the box, then follow that player until the chase expires.
+    struct Motion {
+        s32 state, lifeTimer, frameTimer, steerTimer, wanderTimer;
+        union { s32 bobPhase; s32 player; };
+        union { s32 turnAngle; s32 chaseFrames; };
+        s32 paused, frame;
+        s16 heading;
+        f32 targetVX, targetVY, targetZ;
+        JPABaseEmitter* primary;
+        JPABaseEmitter* secondary;
+    };
+    char* actor = self;
+    Motion* motion = (Motion*)(actor + 0x230);
+    JGeometry::TBox2<f32> box;
+    f32 pauseRoll, turnRoll, moveRoll;
+    f32 dx;
+    f32 dy;
+    u32 seed;
+    u32 pauseBits, turnBits, moveBits;
+    s32 playerIndex;
+    char* timerBase;
+    char* emitter;
+    int i;
+    s32 room;
+    u32* rng;
 
-	fn_801F71A4((f32*)(p + 0x3c), *(f32*)(p + 0x258), lbl_80541C34, lbl_80541C38);
-	fn_801F71A4((f32*)(p + 0x40), *(f32*)(p + 0x25c), lbl_80541C34, lbl_80541C38);
-	fn_801F71A4((f32*)(p + 0x14), *(f32*)(p + 0x260), lbl_80541C3C, lbl_80541C38);
-	*(JGeometry::TVec3<f32>*)(p + 0xc) += *(JGeometry::TVec3<f32>*)(p + 0x3c);
+    fn_801F71A4((f32*)(actor + 0x3c), motion->targetVX, lbl_80541C34, lbl_80541C38);
+    fn_801F71A4((f32*)(actor + 0x40), motion->targetVY, lbl_80541C34, lbl_80541C38);
+    fn_801F71A4((f32*)(actor + 0x14), motion->targetZ, lbl_80541C3C, lbl_80541C38);
+    *(JGeometry::TVec3<f32>*)(actor + 0xc) += *(JGeometry::TVec3<f32>*)(actor + 0x3c);
 
-	e = *(char**)(p + 0x264);
-	if (e != NULL) {
-		*(f32*)(e + 0xa4) = *(f32*)(p + 0xc);
-		*(f32*)(e + 0xa8) = *(f32*)(p + 0x10);
-		*(f32*)(e + 0xac) = *(f32*)(p + 0x14);
-	}
-	e = *(char**)(p + 0x268);
-	if (e != NULL) {
-		*(f32*)(e + 0xa4) = *(f32*)(p + 0xc);
-		*(f32*)(e + 0xa8) = *(f32*)(p + 0x10);
-		*(f32*)(e + 0xac) = *(f32*)(p + 0x14);
-	}
+    emitter = *(char**)(actor + 0x264);
+    if (emitter != NULL) {
+        *(f32*)(emitter + 0xa4) = *(f32*)(actor + 0xc);
+        *(f32*)(emitter + 0xa8) = *(f32*)(actor + 0x10);
+        *(f32*)(emitter + 0xac) = *(f32*)(actor + 0x14);
+    }
+    emitter = *(char**)(actor + 0x268);
+    if (emitter != NULL) {
+        *(f32*)(emitter + 0xa4) = *(f32*)(actor + 0xc);
+        *(f32*)(emitter + 0xa8) = *(f32*)(actor + 0x10);
+        *(f32*)(emitter + 0xac) = *(f32*)(actor + 0x14);
+    }
 
-	switch (*(s32*)(p + 0x230)) {
-	case 0: {
-		if (*(s32*)(p + 0x23c) != 0) {
-			goto tail;
-		}
-		*(s32*)(p + 0x244) += 0x300;
-		*(f32*)(p + 0x260) = lbl_80541C44 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x244) >> 5].first + lbl_80541C40;
-		if (*(s32*)(p + 0x24c) == 0) {
-			if (*(s32*)(p + 0x240) != 0) {
-				*(s32*)(p + 0x248) += 0x100;
-			} else {
-				rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
-				seed = *rng * 0x19660d + 0x3c6ef35f;
-				*rng = seed;
-				bitsA = (*rng >> 9) | 0x3f800000;
-				xA = *(f32*)&bitsA - lbl_80541C30;
-				*(s32*)(p + 0x240) = (s32)(lbl_80541C48 * xA) + 30;
-				*(s32*)(p + 0x24c) = 1;
-				*(f32*)(p + 0x258) = lbl_80541C28;
-				*(f32*)(p + 0x25c) = lbl_80541C28;
-			}
-		} else if (*(s32*)(p + 0x240) == 0) {
-			rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
-			seed = *rng * 0x19660d + 0x3c6ef35f;
-			*rng = seed;
-			bitsB = (*rng >> 9) | 0x3f800000;
-			xB = *(f32*)&bitsB - lbl_80541C30;
-			*(s32*)(p + 0x248) += (s32)(lbl_80541C4C * xB);
-			rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
-			seed = *rng * 0x19660d + 0x3c6ef35f;
-			*rng = seed;
-			bitsC = (*rng >> 9) | 0x3f800000;
-			xC = *(f32*)&bitsC - lbl_80541C30;
-			*(s32*)(p + 0x240) = (s32)(lbl_80541C50 * xC) + 40;
-			*(s32*)(p + 0x24c) = 0;
-		}
-		box.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-		JGeometry::TVec2<f32> pos;
-		pos.set(*(f32*)(p+0xc), *(f32*)(p+0x10));
-		box.addPos(pos);
-		room = *(s32*)(p + 0x4);
-		hit = fn_8023AF14((f32*)&box, *(s32*)(p+4), lbl_80541C28, 1);
-		if (hit < 0) {
-			goto tail;
-		}
-		*(s32*)(p + 0x244) = 0;
-		*(s32*)(p + 0x248) = 0;
-		*(s32*)(p + 0x24c) = 0;
-		*(s32*)(p + 0x234) = 500;
-		*(s32*)(p + 0x244) = hit;
-		room = *(s32*)(p + 4);
-		if (room >= 8) {
-			Actor_CreateByID(GetActorPool(), 'PEFF', room, (f32*)(p + 0xc), (hit & 3) | 4, -1, -1);
-		}
-		*(s32*)(p + 0x23c) = 0;
-			*(s16*)(p + 0x254) = 0;
-			*(s32*)(p + 0x248) = 0;
-			*(s32*)(p + 0xb0) = 0;
-			*(s32*)(p + 0x230) = 1;
-			*(u8*)(p + 0x11e) = 1;
-		goto tail;
-	}
-	case 1:
-		fn_8023C830(*(s32*)(p + 0x244));
-		*(s32*)(p + 0x234) = 1000;
-		*(s32*)(p + 0x248) += 1;
-		goto chase;
-	default:
-		goto tail;
-	}
+    switch (motion->state) {
+    case 0: {
+        if (motion->steerTimer != 0) {
+            goto tail;
+        }
+        motion->bobPhase += 0x300;
+        motion->targetZ = lbl_80541C44 * JMath::sincosTable_.mTable[(u16)motion->bobPhase >> 5].first + lbl_80541C40;
+        if (motion->paused == 0) {
+            if (motion->wanderTimer != 0) {
+                motion->turnAngle += 0x100;
+            } else {
+                rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+                seed = *rng * 0x19660d + 0x3c6ef35f;
+                *rng = seed;
+                pauseBits = (*rng >> 9) | 0x3f800000;
+                pauseRoll = *(f32*)&pauseBits - lbl_80541C30;
+                motion->wanderTimer = (s32)(lbl_80541C48 * pauseRoll) + 30;
+                motion->paused = 1;
+                motion->targetVX = lbl_80541C28;
+                motion->targetVY = lbl_80541C28;
+            }
+        } else if (motion->wanderTimer == 0) {
+            rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+            seed = *rng * 0x19660d + 0x3c6ef35f;
+            *rng = seed;
+            turnBits = (*rng >> 9) | 0x3f800000;
+            turnRoll = *(f32*)&turnBits - lbl_80541C30;
+            motion->turnAngle += (s32)(lbl_80541C4C * turnRoll);
+            rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+            seed = *rng * 0x19660d + 0x3c6ef35f;
+            *rng = seed;
+            moveBits = (*rng >> 9) | 0x3f800000;
+            moveRoll = *(f32*)&moveBits - lbl_80541C30;
+            motion->wanderTimer = (s32)(lbl_80541C50 * moveRoll) + 40;
+            motion->paused = 0;
+        }
+        box.set(*(JGeometry::TBox2<f32>*)(actor + 0x60));
+        JGeometry::TVec2<f32> pos;
+        pos.set(*(f32*)(actor+0xc), *(f32*)(actor+0x10));
+        box.addPos(pos);
+        room = *(s32*)(actor + 0x4);
+        playerIndex = fn_8023AF14((f32*)&box, *(s32*)(actor+4), lbl_80541C28, 1);
+        if (playerIndex < 0) {
+            goto tail;
+        }
+        motion->bobPhase = 0;
+        motion->turnAngle = 0;
+        motion->paused = 0;
+        motion->lifeTimer = 500;
+        motion->player = playerIndex;
+        room = *(s32*)(actor + 4);
+        if (room >= 8) {
+            Actor_CreateByID(GetActorPool(), 'PEFF', room, (f32*)(actor + 0xc), (playerIndex & 3) | 4, -1, -1);
+        }
+        motion->steerTimer = 0;
+            motion->heading = 0;
+            motion->turnAngle = 0;
+            *(s32*)(actor + 0xb0) = 0;
+            motion->state = 1;
+            *(u8*)(actor + 0x11e) = 1;
+        goto tail;
+    }
+    case 1:
+        fn_8023C830(motion->player);
+        motion->lifeTimer = 1000;
+        motion->chaseFrames += 1;
+        goto chase;
+    default:
+        goto tail;
+    }
 
 chase:
-	if (*(s32*)(p + 0x23c) == 0) {
-		dx = *(f32*)(p + 0xc) - GetPlayerPosition(*(s32*)(p + 0x244))[0];
-		dy = *(f32*)(p + 0x10) - GetPlayerPosition(*(s32*)(p + 0x244))[1];
-		f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
-		*(s16*)(p + 0x254) = (s16)(angle * lbl_80541C54);
-		*(s32*)(p + 0x23c) = 5;
+    if (motion->steerTimer == 0) {
+        dx = *(f32*)(actor + 0xc) - GetPlayerPosition(motion->player)[0];
+        dy = *(f32*)(actor + 0x10) - GetPlayerPosition(motion->player)[1];
+        f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
+        motion->heading = (s16)(angle * lbl_80541C54);
+        motion->steerTimer = 5;
 
-	}
+    }
 
-	*(f32*)(p + 0x258) = lbl_80541C58 * JMath::sincosTable_.sinShort(*(s16*)(p + 0x254));
-	*(f32*)(p + 0x25c) = lbl_80541C58 * JMath::sincosTable_.cosShort(*(s16*)(p + 0x254));
-	if (*(s32*)(p + 0x248) > 720) {
-		if (*(JPABaseEmitter**)(p + 0x264)) {
-			(*(JPABaseEmitter**)(p + 0x264))->becomeInvalidEmitter();
-			*(JPABaseEmitter**)(p + 0x264) = NULL;
-		}
-		if (*(JPABaseEmitter**)(p + 0x268)) {
-			(*(JPABaseEmitter**)(p + 0x268))->becomeInvalidEmitter();
-			*(JPABaseEmitter**)(p + 0x268) = NULL;
-		}
-		*(u8*)(p + 0x11c) = 0;
-	}
+    motion->targetVX = lbl_80541C58 * JMath::sincosTable_.sinShort(motion->heading);
+    motion->targetVY = lbl_80541C58 * JMath::sincosTable_.cosShort(motion->heading);
+    if (motion->chaseFrames > 720) {
+        if (motion->primary) {
+            (motion->primary)->becomeInvalidEmitter();
+            motion->primary = NULL;
+        }
+        if (motion->secondary) {
+            (motion->secondary)->becomeInvalidEmitter();
+            motion->secondary = NULL;
+        }
+        *(u8*)(actor + 0x11c) = 0;
+    }
 tail:
-	if (*(s32*)(p + 0x238) == 0) {
-		*(s32*)(p + 0x238) = 4;
-		*(s32*)(p + 0x250) += 1;
-		if (*(s32*)(p + 0x250) > 2) {
-			*(s32*)(p + 0x250) = 0;
-		}
-	}
-	for (i = 0; i < 4; i++) {
-		q = p + i*4;
-		if (*(s32*)(q + 0x234) > 0) {
-			*(s32*)(q + 0x234) -= 1;
-		}
-		if (*(s32*)(p + 0x234) <= 0) {
-			if (*(JPABaseEmitter**)(p + 0x264)) {
-				(*(JPABaseEmitter**)(p + 0x264))->becomeInvalidEmitter();
-				*(JPABaseEmitter**)(p + 0x264) = NULL;
-			}
-			if (*(JPABaseEmitter**)(p + 0x268)) {
-				(*(JPABaseEmitter**)(p + 0x268))->becomeInvalidEmitter();
-				*(JPABaseEmitter**)(p + 0x268) = NULL;
-			}
-			*(u8*)(p + 0x11c) = 0;
-		}
+    if (motion->frameTimer == 0) {
+        motion->frameTimer = 4;
+        motion->frame += 1;
+        if (motion->frame > 2) {
+            motion->frame = 0;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        timerBase = actor + i*4;
+        if (*(s32*)(timerBase + 0x234) > 0) {
+            *(s32*)(timerBase + 0x234) -= 1;
+        }
+        if (motion->lifeTimer <= 0) {
+            if (motion->primary) {
+                (motion->primary)->becomeInvalidEmitter();
+                motion->primary = NULL;
+            }
+            if (motion->secondary) {
+                (motion->secondary)->becomeInvalidEmitter();
+                motion->secondary = NULL;
+            }
+            *(u8*)(actor + 0x11c) = 0;
+        }
 
-	}
+    }
 }
 
 extern "C" void fn_8032722C(void* thisPtr) {
