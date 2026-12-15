@@ -4,6 +4,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/Cucco.h"
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" s32 fn_8023DE58(s32 idx);
@@ -1471,70 +1472,71 @@ static inline u8 enemyHitByFlame(char* p) {
     return hit;
 }
 
-extern "C" void fn_80332A60(char* this_) {
+// Count hits toward a Cucco swarm and choose how the bird flees after contact.
+extern "C" void fn_80332A60(char* actor) {
     extern unsigned char* lbl_8053AAF8;
     extern const f32 lbl_80541ED0;
     extern float lbl_80541F14, lbl_80541F18, lbl_80541EE8;
-    s32 kind;
-    char* p=this_;
-    JGeometry::TVec2<f32> offset;
-    JGeometry::TBox2<f32> box;
-    if (fn_801F3D94(p,1)==0 && *(s32*)(p+0x284)<=0 && *(u8*)(p+0xc4)==0) {
-    *(u32*)(p+0xb0)=0x41302;
-    if (*(s32*)(p+0x268)>0) {
-        kind=0;
-        box.i.x=*(f32*)(p+0x60);
-        box.i.y=*(f32*)(p+0x64);
-        box.f.x=*(f32*)(p+0x68);
-        box.f.y=*(f32*)(p+0x6c);
-        offset.x=*(f32*)(p+0xc);
-        offset.y=*(f32*)(p+0x10);
-        box.addPos(offset);
+    CuccoHit hit;
+    Cucco* cucco = (Cucco*)actor;
+    JGeometry::TVec2<f32> position;
+    JGeometry::TBox2<f32> hitBox;
+    if (fn_801F3D94(actor, 1) == 0 && cucco->hitCooldown <= 0 && cucco->field_C4 == 0) {
+        cucco->hitMask = 0x41302;
+        if (cucco->hitsUntilSwarm > 0) {
+            hit = CUCCO_HIT_NONE;
+            hitBox.i.x = cucco->left;
+            hitBox.i.y = cucco->top;
+            hitBox.f.x = cucco->right;
+            hitBox.f.y = cucco->bottom;
+            position.x = cucco->position.x;
+            position.y = cucco->position.y;
+            hitBox.addPos(position);
 
-        if(enemyHitByFlame(p)) kind=2;
-        else if ((u8)fn_801F2DB4(p,'NULL','FLME',0) || fn_801F2FAC(p) ||
-                 fn_801A4D1C(*(s32*)(p+0x198),&box,&offset)!=0 ||
-                 fn_801A6108(*(s32*)(p+0x198),&box,&offset)!=0 ||
-                 fn_801A4F5C(*(s32*)(p+0x198),&box,&offset)!=0 ||
-                 fn_801A46FC(*(s32*)(p+0x198),&box,&offset)!=0) kind=1;
-        if(kind>0) {
-            if(*(u8*)(p+0x2a2)==1)
-                *(s32*)(p+0x240)=(s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
-            else
-                *(s32*)(p+0x240)=(s32)(100.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+100;
-            if(*(s32*)((char*)fn_802D6A9C()+4)!=1 || *(s32*)((char*)fn_802D6A9C()+8)!=2)
-                *(s32*)(p+0x268)-=1;
-            if(*(u8*)(p+0x2a1)==0)
-                SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80541EBC,0x348,0,0,0,0,1);
-            else
-                SpawnParticleEffect(*(s32*)(p+4),p+0xc,lbl_80541EBC,0xd2,0,0,0,0,1);
-            fn_801F0E34(p,0x40001,0);
-            if(*(s32*)(p+0x268)==0)
-                *(s32*)(p+0x240)=(s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
-            if(kind==1 || *(s32*)(p+0x268)==0) {
-                *(s32*)(p+0x238)=0;
-                *(s32*)(p+0x258)=0;
-                *(f32*)(p+0x14)=0.0f;
-                *(f32*)(p+0x44)=0.0f;
-                if(((JGeometry::TVec3<f32>*)(p+0x3c))->length()>4.0f) {
-                    ((JGeometry::TVec3<f32>*)(p+0x3c))->normalize();
-                    ((JGeometry::TVec3<f32>*)(p+0x3c))->scale(4.0f);
+            if (enemyHitByFlame(actor)) hit = CUCCO_HIT_FLAME;
+            else if ((u8)fn_801F2DB4(actor, 'NULL', 'FLME', 0) || fn_801F2FAC(actor) ||
+                     fn_801A4D1C(cucco->handle, &hitBox, &position) != 0 ||
+                     fn_801A6108(cucco->handle, &hitBox, &position) != 0 ||
+                     fn_801A4F5C(cucco->handle, &hitBox, &position) != 0 ||
+                     fn_801A46FC(cucco->handle, &hitBox, &position) != 0) hit = CUCCO_HIT_NORMAL;
+            if (hit > CUCCO_HIT_NONE) {
+                if (cucco->longFlee == 1)
+                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
+                else
+                    cucco->fleeTimer = (s32)(100.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+100;
+                if (*(s32*)((char*)fn_802D6A9C()+4) != 1 || *(s32*)((char*)fn_802D6A9C()+8) != 2)
+                    cucco->hitsUntilSwarm -= 1;
+                if (cucco->variant == 0)
+                    SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0x348, 0, 0, 0, 0, 1);
+                else
+                    SpawnParticleEffect(cucco->room, (char*)&cucco->position, lbl_80541EBC, 0xd2, 0, 0, 0, 0, 1);
+                fn_801F0E34(actor, 0x40001, 0);
+                if (cucco->hitsUntilSwarm == 0)
+                    cucco->fleeTimer = (s32)(200.0f*enemyRandUnit((u32*)(lbl_8053AAF8+0xb4)))+200;
+                if (hit == CUCCO_HIT_NORMAL || cucco->hitsUntilSwarm == 0) {
+                    cucco->turnTimer = 0;
+                    cucco->turnPhase = 0;
+                    cucco->position.z = 0.0f;
+                    cucco->velocity.z = 0.0f;
+                    if (cucco->velocity.length() > 4.0f) {
+                        cucco->velocity.normalize();
+                        cucco->velocity.scale(4.0f);
+                    }
+                } else {
+                    cucco->turnTimer = cucco->fleeTimer;
+                    cucco->turnPhase = 0;
+                    cucco->position.z = 0.0f;
+                    cucco->velocity.z = 0.0f;
+                    cucco->fleeVelocity = cucco->velocity;
+                    cucco->fleeVelocity.normalize();
+                    f32 speed = lbl_80541ED0;
+                    if (cucco->fast == 1) speed = lbl_80541EE8;
+                    cucco->fleeVelocity.scale(speed);
                 }
-            } else {
-                *(s32*)(p+0x238)=*(s32*)(p+0x240);
-                *(s32*)(p+0x258)=0;
-                *(f32*)(p+0x14)=0.0f;
-                *(f32*)(p+0x44)=0.0f;
-                *(JGeometry::TVec3<f32>*)(p+0x2b8)=*(JGeometry::TVec3<f32>*)(p+0x3c);
-                ((JGeometry::TVec3<f32>*)(p+0x2b8))->normalize();
-                f32 speed=lbl_80541ED0;
-                if(*(u8*)(p+0x2a3)==1) speed=lbl_80541EE8;
-                ((JGeometry::TVec3<f32>*)(p+0x2b8))->scale(speed);
+                cucco->state = 1;
             }
-            *(s32*)(p+0x230)=1;
         }
-    }
-    *(u32*)(p+0xb0)=0x1000;
+        cucco->hitMask = 0x1000;
     }
 }
 
