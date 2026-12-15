@@ -225,7 +225,7 @@ extern "C" u32 fn_802373EC(s32 i);
 extern "C" s32 fn_8023725C(s32 i);
 extern "C" u8 fn_8022C8EC(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_8043DF24(u8* obj, f32 x, f32 y, f32 px, f32 py, f32 r);
 extern "C" void fn_8030C5F0(void* a, void* b, s32 c, s32 d, f32* out);
 
@@ -503,7 +503,7 @@ extern "C" void fn_8042165C(HudSpotState* this_) {
                 if (k != i) this_->blocked[k] |= (u16)mask;
             }
             if (fn_8023DE58(i) < 8) {
-                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(i), 0, 0, pos);
+                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(i), 0, 0, pos);
                 for (s32 j = 0; j < 10; j++) {
                     if (!fn_8043DF24(lbl_8053AED0, hudSpotX[j], hudSpotY[j], pos[0], pos[1], lbl_80543A40)) {
                         for (s32 k = 0; k < 4; k++) {
@@ -1597,7 +1597,7 @@ extern "C" void fn_80425F6C(u8* self) {
             u8* screens = self + 4 * i;
             if (fn_8023DE58(fn_8022EA0C(i)) < 8) {
                 if (*(s16*)(timers + 0x1e8) > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x89] != 0) {
-                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, pos);
+                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(i)), 0, 0, pos);
                     video = *(u8**)(sManager__8JUTVideo + 4);
                     s32 fbWidth = *(u16*)(video + 4);
                     s32 efbHeight = *(u16*)(video + 6);
@@ -1615,7 +1615,7 @@ extern "C" void fn_80425F6C(u8* self) {
                 } else if (!HudHideTimer()) {
                     if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) > 0) {
                         if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) < 300) {
-                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(fn_8022EA0C(i)), 0, 0, pos);
+                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(i)), 0, 0, pos);
                             video = *(u8**)(sManager__8JUTVideo + 4);
                             s32 fbWidth = *(u16*)(video + 4);
                             s32 efbHeight = *(u16*)(video + 6);

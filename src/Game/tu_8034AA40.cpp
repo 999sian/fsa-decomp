@@ -23,7 +23,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F78F4(void* pool, u32 type, s32 afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, s32 id);
 extern "C" void fn_801F06F0(void*, const char*, s32, f32, f32, s32, s32);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_801EE558(void* this_, void* p, f32* len, s32 p4);
 extern "C" f32 lbl_8054254C;
 extern "C" f32 lbl_80542558;
@@ -121,9 +121,9 @@ extern "C" void fn_8034ACF4(u8* self) {
     for (i = 0; i < 4; i++) {
         if ((u8)fn_8023EA28(i) == 1) {
             self[0x288 + i] = 1;
-            *(JGeometry::TVec3f*)(self + 0x290 + i * 0xc) = *(JGeometry::TVec3f*)fn_8023E724(i);
+            *(JGeometry::TVec3f*)(self + 0x290 + i * 0xc) = *(JGeometry::TVec3f*)GetPlayerPosition(i);
         } else if (self[0x288 + i] == 1) {
-            p = *(JGeometry::TVec3f*)fn_8023E724(i);
+            p = *(JGeometry::TVec3f*)GetPlayerPosition(i);
             JGeometry::TVec3f* vec = (JGeometry::TVec3f*)(self + 0x290 + i * 0xc);
             if (p.x > vec->x) {
                 *(s32*)(self + 0x260 + i * 4) = 0;
@@ -137,7 +137,7 @@ extern "C" void fn_8034ACF4(u8* self) {
             self[0x288 + i] = 0;
         }
 
-        w = *(JGeometry::TVec3f*)fn_8023E724(i);
+        w = *(JGeometry::TVec3f*)GetPlayerPosition(i);
         if (w.z <= 0.0f) {
             u8 inside = 0;
             if (w.x >= box.i.x && w.y >= box.i.y && w.x < box.f.x && w.y < box.f.y) {
@@ -397,9 +397,9 @@ if(fn_802308E0(*(s32*)(self+0x254))!=1)break;
 s32 winner;void* position;s32 i;u32 shift=0;
 for(i=0;i<4;i++,shift+=0x1000000){
 winner=*(s32*)(self+0x254);
-if(winner==i){position=fn_8023E724(winner);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
+if(winner==i){position=GetPlayerPosition(winner);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,(winner<<26)|(winner<<24)|0x1000a,-1,-1);}
 else if(!fn_80236B50(i)&&fn_8022F514(i)==1&&*(s32*)(self+0x254)==fn_8022F3DC(i)){
-winner=*(s32*)(self+0x254);position=fn_8023E724(i);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
+winner=*(s32*)(self+0x254);position=GetPlayerPosition(i);Actor_CreateByID(GetActorPool(),0x494d5550,*(s32*)(self+0x4),position,((winner<<26)|0x10000000)|shift|0x1000a,-1,-1);}
 }
 *(s32*)(self+0x230)=11;((Actor*)self)->v10(255,1);break;
 }break;}
@@ -477,7 +477,7 @@ extern "C" void fn_8034C464(NwokActor* self) {
         self->field_284[i] = 0;
         self->mPushDir[i] = -1;
         self->field_288[i] = 0;
-        self->mPlayerPos[i] = *(JGeometry::TVec3f*)fn_8023E724(i);
+        self->mPlayerPos[i] = *(JGeometry::TVec3f*)GetPlayerPosition(i);
     }
     self->field_0C.x = (f32)((s32)self->field_0C.x / 16) * 16.0f + 8.0f;
     self->field_0C.y = (f32)((s32)self->field_0C.y / 16) * 16.0f + 8.0f;

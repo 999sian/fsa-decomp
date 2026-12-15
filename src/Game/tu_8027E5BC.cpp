@@ -125,7 +125,7 @@ void* fn_80246B10(char*, s32);
 u8 fn_80235580(s32);
 s32 fn_80240888(char*);
 s32 fn_80248778(char*);
-JGeometry::TVec3<f32>* fn_8023E724(s32);
+JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern const f32 lbl_80540350, lbl_80540354, lbl_80540358;
 
 extern const f32 lbl_80540348, lbl_8054034C;
@@ -207,7 +207,7 @@ void fn_8027E7E0(char* p) {
             area = S32(p, 0x3b4);
             s32 room = fn_8023DE58(S32(p, 0x11fc));
             if (room == area) {
-                if (!((*fn_8023E724(S32(p, 0x11fc)) - VEC(p, 0x8)).length() > lbl_80540350)) {
+                if (!((*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8)).length() > lbl_80540350)) {
                     goto join;
                 }
             }
@@ -216,7 +216,7 @@ void fn_8027E7E0(char* p) {
     }
 join:
     if (S32(p, 0x11fc) >= 0) {
-        minDist = (*fn_8023E724(S32(p, 0x11fc)) - VEC(p, 0x8)).length();
+        minDist = (*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8)).length();
     } else {
         minDist = lbl_80540350;
     }
@@ -229,9 +229,9 @@ join:
             s32 current = fn_80240888(p);
             if (current != state) continue;
         }
-        if ((*fn_8023E724(i) - VEC(p, 0x8)).length() < minDist - lbl_80540354) {
+        if ((*GetPlayerPosition(i) - VEC(p, 0x8)).length() < minDist - lbl_80540354) {
             S32(p, 0x11fc) = i;
-            minDist = (*fn_8023E724(i) - VEC(p, 0x8)).length();
+            minDist = (*GetPlayerPosition(i) - VEC(p, 0x8)).length();
         }
     }
     if (S32(p, 0x11fc) < 0) {
@@ -239,7 +239,7 @@ join:
         S32(p, 0x3e8) = 2;
         return;
     }
-    JGeometry::TVec3<f32> d(*fn_8023E724(S32(p, 0x11fc)) - VEC(p, 0x8));
+    JGeometry::TVec3<f32> d(*GetPlayerPosition(S32(p, 0x11fc)) - VEC(p, 0x8));
     f32 angle = JMath::atanTable_.atan2_(d.y, d.x);
     angle *= lbl_80540358;
     s16 ang = (s16)angle;
@@ -559,13 +559,13 @@ void fn_8027F1C8(char* p) {
     }
 }
 
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022E8D4(s32 i);
 extern "C" s32 fn_80248778(char* p);
 extern const f32 lbl_8046BF98[][4][2];
 extern const f32 lbl_8046C018[][4][2];
 void fn_8027F854(char* p, JGeometry::TVec3<f32>* out, s32 i) {
-    JGeometry::TVec3<f32>* v = fn_8023E724(i);
+    JGeometry::TVec3<f32>* v = GetPlayerPosition(i);
     out->x = v->x;
     out->y = v->y;
     out->z = v->z;
@@ -611,7 +611,7 @@ void fn_8027FA08(char* p, f32* outp) {
             out = VEC(p, 0x8);
             return;
         }
-        out = *fn_8023E724(Player_GetLinkTargetIndex(p));
+        out = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         if (fn_802486A0(p) == 5) {
             out.z = F32(p, 0x10);
         }
@@ -727,7 +727,7 @@ void fn_8027FA08(char* p, f32* outp) {
             out.y = q->y;
             out.z = q->z;
         } else {
-            out = *fn_8023E724(S32(p, 0x4));
+            out = *GetPlayerPosition(S32(p, 0x4));
         }
         break;
     case 4:
@@ -1728,7 +1728,7 @@ extern "C" void fn_80282ACC(char* p) {
     if (fn_8024189C(p) <= 0 && fn_80251AEC(p, 0x33)) return;
     if (Player_IsLinked(p) && U8(p,0x1215)) {
         S32(p,0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
-        VEC(p,8) = *fn_8023E724(Player_GetLinkTargetIndex(p));
+        VEC(p,8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         s32 area = S32(p,0x3b4);
         u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
         if (manager[1][area+0x31df]==0) fn_80251AEC(p,0x4a);
@@ -1862,7 +1862,7 @@ void fn_80282FE0(char* this_) {
     }
     if (Player_IsLinked(p) && U8(p, 0x1215) != 0) {
         S32(p, 0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
-        VEC(p, 0x8) = *fn_8023E724(Player_GetLinkTargetIndex(p));
+        VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         area = S32(p, 0x3b4);
         u8* table=(u8*)fn_802D6A9C()+0x10000;
         if (table[area+0x31df] != 0) {
@@ -2405,7 +2405,7 @@ void fn_802844F8(char* p) {
     f32 bottom = box.f.y;
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_80233EDC(i)) {
-            JGeometry::TVec3<f32>* pos = fn_8023E724(i);
+            JGeometry::TVec3<f32>* pos = GetPlayerPosition(i);
             bool inside = pos->x >= box.i.x && pos->y >= top && pos->x < right && pos->y < bottom;
             if (!inside) { all = false; break; }
         }
@@ -2743,7 +2743,7 @@ void fn_8028538C(char* p) {
     }
     if (Player_IsLinked(p) && U8(p, 0x1215) != 0) {
         S32(p, 0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
-        VEC(p, 0x8) = *fn_8023E724(Player_GetLinkTargetIndex(p));
+        VEC(p, 0x8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
         return;
     }
     fn_80275D9C(p);

@@ -8,7 +8,7 @@
 extern "C" s32 fn_80237060(s32 arg);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" s32 fn_8022EA0C(s32 arg);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_803075AC(void*, s32, void*, s32, s32, s32, s32, s32, s32, s32);
 
 // TNGL sound/effect update
@@ -100,10 +100,10 @@ extern "C" void fn_803D9AA4(u8* this_) {
             if (fn_8023DE58(i) < 8) {
                 id = 0x3ae;
                 if (fn_80237060(0) == 2) id = 0x3af;
-                SpawnParticleEffect(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                SpawnParticleEffect(fn_8023DE58(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
                 id = 0x3ac;
                 if (fn_80237060(0) == 2) id = 0x3ad;
-                *(void**)(q + 0x290) = SpawnParticleEffect(fn_8023DE58(i), fn_8023E724(i), lbl_80543590, id, 1, 1, 0, 0, 1);
+                *(void**)(q + 0x290) = SpawnParticleEffect(fn_8023DE58(i), GetPlayerPosition(i), lbl_80543590, id, 1, 1, 0, 0, 1);
             }
         }
         *(s32*)(this_ + 0x238) = 0x3c;
@@ -117,7 +117,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
             int i;
             for (i = 0; i < 4; i++) {
                 for (i = 0, q = this_; i < 4; i++, q += 0xc) {
-                    fn_801F71A4(q + 0x264, fn_8023E724(i)->y, lbl_80543594, lbl_80543590);
+                    fn_801F71A4(q + 0x264, GetPlayerPosition(i)->y, lbl_80543594, lbl_80543590);
                 }
             }
         }
@@ -127,7 +127,7 @@ extern "C" void fn_803D9AA4(u8* this_) {
             int i;
             for (i = 0, q = this_; i < 4; i++, q += 0xc) {
                 if (fn_8023DE58(i) >= 8) {
-                    JGeometry::TVec3<f32>* pos = fn_8023E724(i);
+                    JGeometry::TVec3<f32>* pos = GetPlayerPosition(i);
                     *(f32*)(q + 0x260) = pos->x;
                     *(f32*)(q + 0x264) = pos->y;
                     *(f32*)(q + 0x268) = pos->z;
@@ -318,7 +318,7 @@ extern "C" void fn_803DA2F4(u8* this_) {
         s32 p = fn_8022EA0C(0);
         if (p >= 0) {
             fn_8023DE58(p);
-            JGeometry::TVec3<f32>* v = fn_8023E724(p);
+            JGeometry::TVec3<f32>* v = GetPlayerPosition(p);
             *(f32*)(this_ + 0xC) = v->x;
             *(f32*)(this_ + 0x10) = v->y;
             *(f32*)(this_ + 0x14) = v->z;
@@ -328,7 +328,7 @@ extern "C" void fn_803DA2F4(u8* this_) {
     }
     u8* q = this_;
     for (s32 i = 0; i < 4; i++) {
-        JGeometry::TVec3<f32>* v = fn_8023E724(i);
+        JGeometry::TVec3<f32>* v = GetPlayerPosition(i);
         *(f32*)(q + 0x260) = v->x;
         *(f32*)(q + 0x264) = v->y;
         *(f32*)(q + 0x268) = v->z;

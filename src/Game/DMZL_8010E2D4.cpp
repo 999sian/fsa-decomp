@@ -354,7 +354,7 @@ extern "C" void fn_80110198(u8* this_) {
 
 extern "C" void fn_8030C210(void* p, void* q);
 extern "C" u8* lbl_8053AB10;
-extern "C" Vec* fn_8023E724(s32);
+extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 fn_801CD950(f32*, f32, f32);
 extern const f32 lbl_8053C598;
 extern const f32 lbl_8053C5D8;
@@ -443,7 +443,7 @@ extern "C" void fn_80110454(u8* p) {
     case 3: case 4: case 5: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *fn_8023E724(0);
+        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
         tmp.y = DMZLShiftY(tmp.y, lbl_8053C5D8);
         DMZLSetBox(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
         break;
@@ -451,7 +451,7 @@ extern "C" void fn_80110454(u8* p) {
     case 6: case 7: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *fn_8023E724(0);
+        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
         tmp.y = DMZLShiftY(tmp.y, *(f32*)(p + 0x278));
         DMZLSetBoxAlt(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
         break;
@@ -459,7 +459,7 @@ extern "C" void fn_80110454(u8* p) {
     case 8: case 9: case 10: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *fn_8023E724(0);
+        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
         fn_801CD950((f32*)(p + 0x278), lbl_8053C5D8, lbl_8053C550);
         tmp.y = DMZLShiftY(tmp.y, *(f32*)(p + 0x278));
         DMZLSetBoxAlt(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
@@ -725,17 +725,17 @@ case 1:break;
 default:switch (*(s32*)(p+0x234)) {case 0: case 1: fn_8010E7E8(p,1);break;case 2:fn_8010E2D4(p,1);break;case 3:break;} *(s32*)(p+0x238)=1;break;
 }}break;
 case 4:*(f32*)(p+0x324)=lbl_8053C550;
-if(fn_801CD950((f32*)(p+0x10),fn_8023E724(0)->y-lbl_8053C554,lbl_8053C558)==0){fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;}break;
+if(fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C554,lbl_8053C558)==0){fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;}break;
 case 5:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
 case 7:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
 case 9:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
-case 11:fn_801CD950((f32*)(p+0x10),fn_8023E724(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 12:fn_801CD950((f32*)(p+0x10),fn_8023E724(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
-case 14:if(*(s32*)((u8*)fn_8011921C()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);}break;
-case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);break;
-case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
+case 11:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&a;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
+case 12:fn_801CD950((f32*)(p+0x10),GetPlayerPosition(0)->y-lbl_8053C5B0,lbl_8053C558);j=0;v=&b;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
+case 14:if(*(s32*)((u8*)fn_8011921C()+8)>=30){j=0;v=&c;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);}break;
+case 15:j=0;v=&d;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);break;
+case 16:j=0;v=&e;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y <= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}*(JGeometry::TVec3<f32>*)(p+0xc)+=*(JGeometry::TVec3<f32>*)(p+0x2e8);if(*(f32*)(p+0x10)<=*(f32*)(p+0x28)){*(f32*)(p+0x10)=*(f32*)(p+0x28);fn_801D22DC(p+0x2f4,2,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
 case 17:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
-case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)fn_8023E724(j);if(v->y >= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
+case 18:j=0;v=&f;for(;j<4;j++){*v=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);if(v->y >= *(f32*)(p+0x2e0)){v->y=*(f32*)(p+0x2e0);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,0x3f,255,-128,-128,1);}else{*v+=*(JGeometry::TVec3<f32>*)(p+0x2e8);((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,v,*(s32*)(p+0x33c),255,-128,-128,1);}}break;
 case 21:if(fn_801D208C(p+0x2f4)){fn_801D22DC(p+0x2f4,19,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
 case 26:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();fn_80458FF0(lbl_8053AF80,0x100001f,1,0);}break;
 case 31:fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);if(fn_803865B8(0)){fn_80388EEC(0);fn_8011921C();fn_801183BC();}break;
@@ -744,7 +744,7 @@ switch(*(s32*)(p+0x2fc)){case 9:case 11:case 13:fn_801D22DC(p+0x2f4,10,0,0);brea
 fn_801D1F14(p+0x2f4,lbl_8053C55C);break;}
 ++*(s32*)(p+0x260);break;
 case 33:s32 elapsed=DMZLElapsed(fn_8011921C(),lbl_80464550);f32 t=elapsed;dz=lbl_8053C560-lbl_8053C564*t;zero=lbl_8053C55C;
-for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)fn_8023E724(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,&g,0x3f,255,-128,-128,1);}break;
+for(s32 j=0;j<4;j++){g=*(JGeometry::TVec3<f32>*)GetPlayerPosition(j);g.z+=dz;if(g.z<=zero)g.z=zero;else g.y+=lbl_8053C560;((void(*)(s32,void*,s32,s32,s32,s32,s32))fn_80230498)(j,&g,0x3f,255,-128,-128,1);}break;
 case 35:
 *(f32*)(p+0x268)+=lbl_8053C578;
 fn_801CD950((f32*)(p+0x26c),lbl_8053C560,lbl_8053C57C);
@@ -1156,13 +1156,13 @@ case 7:{fn_801D22DC(p+0x2f4,14,0,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+
 case 8:{fn_801D22DC(p+0x2f4,12,0,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C58C;*(f32*)(p+0x278)=lbl_8053C5A8;}break;
 case 9:{fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);fn_8022FD8C(*(void**)(p+0x198));{v2.set(lbl_8053C55C,lbl_8053C570,lbl_8053C55C);fn_8038BD08(0,0x234,*(s32*)(p+4),&v2,0x4022);}fn_8011921C();fn_80118454();}break;
 case 10:{fn_801D22DC(p+0x2f4,13,0,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C58C;}break;
-case 11:{fn_801D22DC(p+0x2f4,3,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);((JGeometry::TVec3<f32>*)(p+0x2e8))->set(lbl_8053C55C,lbl_8053C5AC,lbl_8053C55C);{Vec* v=fn_8023E724(0);*(f32*)(p+0x2dc)=v->x;*(f32*)(p+0x2e0)=v->y;*(f32*)(p+0x2e4)=v->z;}*(f32*)(p+0x2e0)-=lbl_8053C5B0;}break;
+case 11:{fn_801D22DC(p+0x2f4,3,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);((JGeometry::TVec3<f32>*)(p+0x2e8))->set(lbl_8053C55C,lbl_8053C5AC,lbl_8053C55C);{Vec* v=GetPlayerPosition(0);*(f32*)(p+0x2dc)=v->x;*(f32*)(p+0x2e0)=v->y;*(f32*)(p+0x2e4)=v->z;}*(f32*)(p+0x2e0)-=lbl_8053C5B0;}break;
 case 12:{fn_80119998(getInstance__10ScreenFadeFv(),90,0,2,0,0,60,0);}break;
 case 13:{fn_802D9FF4(fn_802D6A9C(),*(s32*)(p+0x244),*(s32*)(p+0x248));fn_802DA8DC(fn_802D6A9C());}break;
-case 14:{{u8* mgr=(u8*)fn_8011921C();mgr[2]=1;}{JGeometry::setTVec3f((f32*)((Vec*)(p+0x24)),&dest3.x);JGeometry::setTVec3f((f32*)(fn_8023E724(0)),&from4.x);from4.y+=lbl_8053C5B4;dest3.y+=lbl_8053C588;for(s32 i=0;i<4;i++){u16 a=fn_8023CBC0(i);fn_80230498(i,&from4,a,255,-128,-128,1);}{pos5=from4;pos5.y-=lbl_8053C588;((JGeometry::TVec3<f32>*)(p+0xc))->set(pos5);} fn_801D22DC(p+0x2f4,3,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C); *(f32*)(p+0x324)=lbl_8053C58C;*(JGeometry::TVec3<f32>*)(p+0x2dc)=dest3;*(JGeometry::TVec3<f32>*)(p+0x2e8)=DMZLDivide(dest3-from4,lbl_8053C5B8); fn_801D22DC(p+0x32c,0,2,0);fn_801D1F14(p+0x32c,lbl_8053C55C);}}break;
+case 14:{{u8* mgr=(u8*)fn_8011921C();mgr[2]=1;}{JGeometry::setTVec3f((f32*)((Vec*)(p+0x24)),&dest3.x);JGeometry::setTVec3f((f32*)(GetPlayerPosition(0)),&from4.x);from4.y+=lbl_8053C5B4;dest3.y+=lbl_8053C588;for(s32 i=0;i<4;i++){u16 a=fn_8023CBC0(i);fn_80230498(i,&from4,a,255,-128,-128,1);}{pos5=from4;pos5.y-=lbl_8053C588;((JGeometry::TVec3<f32>*)(p+0xc))->set(pos5);} fn_801D22DC(p+0x2f4,3,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C); *(f32*)(p+0x324)=lbl_8053C58C;*(JGeometry::TVec3<f32>*)(p+0x2dc)=dest3;*(JGeometry::TVec3<f32>*)(p+0x2e8)=DMZLDivide(dest3-from4,lbl_8053C5B8); fn_801D22DC(p+0x32c,0,2,0);fn_801D1F14(p+0x32c,lbl_8053C55C);}}break;
 case 16:{{JGeometry::setTVec3f((f32*)(fn_8023E604(0)),&pos6.x);pos6.y-=lbl_8053C5B4;((JGeometry::TVec3<f32>*)(p+0xc))->set(pos6);}fn_801D22DC(p+0x2f4,3,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C58C;{JGeometry::setTVec3f((f32*)((Vec*)(p+0x24)),&dest7.x);JGeometry::setTVec3f((f32*)(fn_8023E604(0)),&from8.x);dest7.y+=lbl_8053C588;from8.y-=lbl_8053C588;for(s32 i=0;i<4;i++){u16 a=fn_8023CBC0(i);fn_80230498(i,&from8,a,255,-128,-128,1);}*(JGeometry::TVec3<f32>*)(p+0x2dc)=dest7;*(JGeometry::TVec3<f32>*)(p+0x2e8)=DMZLDivide(dest7-from8,lbl_8053C5BC);fn_801D22DC(p+0x32c,0,2,0);fn_801D1F14(p+0x32c,lbl_8053C55C);}}break;
 case 17:{fn_801D22DC(p+0x2f4,8,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);*(f32*)(p+0x324)=lbl_8053C550;fn_8022FE80(0,*(s32*)(p+4),*(s32*)(p+0x198),1,0);fn_8022FD8C(*(void**)(p+0x198));{v9.set(lbl_8053C55C,lbl_8053C570,lbl_8053C55C);fn_8038BD08(0,0x4b0,*(s32*)(p+4),&v9,0x4022);}fn_8011921C();fn_80118454();}break;
-case 18:{{JGeometry::setTVec3f((f32*)((Vec*)(p+0xc)),&dest10.x);dest10.y+=lbl_8053C5C0;JGeometry::TVec3<f32>* from=(JGeometry::TVec3<f32>*)fn_8023E724(0);*(JGeometry::TVec3<f32>*)(p+0x2dc)=dest10;*(JGeometry::TVec3<f32>*)(p+0x2e8)=DMZLDivide(dest10-*from,lbl_8053C5C4);fn_801D22DC(p+0x32c,0,2,0);fn_801D1F14(p+0x32c,lbl_8053C55C);}}break;
+case 18:{{JGeometry::setTVec3f((f32*)((Vec*)(p+0xc)),&dest10.x);dest10.y+=lbl_8053C5C0;JGeometry::TVec3<f32>* from=(JGeometry::TVec3<f32>*)GetPlayerPosition(0);*(JGeometry::TVec3<f32>*)(p+0x2dc)=dest10;*(JGeometry::TVec3<f32>*)(p+0x2e8)=DMZLDivide(dest10-*from,lbl_8053C5C4);fn_801D22DC(p+0x32c,0,2,0);fn_801D1F14(p+0x32c,lbl_8053C55C);}}break;
 case 19:{fn_8011921C();fn_801183BC();fn_801D22DC(p+0x2f4,15,0,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);{u8* mgr=(u8*)fn_8011921C();mgr[2]=1;}fn_80458FF0(lbl_8053AF80,0x100001b,0,0);}break;
 case 21:{*(void**)(p+0x364)=((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x309,0,0,0,0,1);*(void**)(p+0x368)=((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x30a,0,0,0,0,1);((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x2e1,0,0,0,0,1);((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x2e2,0,0,0,0,1);((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x2e3,0,0,0,0,1);*(void**)(p+0x36c)=((void*(*)(u32,void*,f32,s32,s32,s32,s32,s32,s32))SpawnParticleEffect)(*(u32*)(p+4),p+0xc,lbl_8053C550,0x2ea,0,0,0,0,1);fn_801D22DC(p+0x2f4,21,0,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;
 case 22:{fn_801D22DC(p+0x2f4,20,2,0);fn_801D1F14(p+0x2f4,lbl_8053C55C);}break;

@@ -45,7 +45,7 @@ static inline void TuBoxSetQuad(TuBox* box, f32 bx, f32 by, f32 ax, f32 ay, int 
 }
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" f32* fn_8023E724(int i);
+extern "C" f32* GetPlayerPosition(int i);
 extern "C" u8 fn_80239B64(int i, f32* rect, int a, int b, int c, int d);
 
 extern "C" u8 fn_8021693C(TuBox* box, u32 param2) {
@@ -72,7 +72,7 @@ extern "C" u8 fn_8021693C(TuBox* box, u32 param2) {
             u8* base = fn_802D6A9C();
             if (base[field4 + 0x131df] == 0) {
                 current = (TuObj*)box->mData;
-                if (__fabsf(current->mField14 - fn_8023E724(i)[2]) > lbl_8053FC04) continue;
+                if (__fabsf(current->mField14 - GetPlayerPosition(i)[2]) > lbl_8053FC04) continue;
             }
             int bit = 1 << i;
             if (mask & bit) {

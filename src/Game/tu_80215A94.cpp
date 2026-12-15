@@ -58,7 +58,7 @@ extern "C" u8 fn_8022F514(s32 idx);
 extern "C" s32 fn_8022F3DC(s32 idx);
 extern "C" u16 fn_8023CBC0(s32 v);
 extern "C" u8 fn_8022E438(s32 idx, s32 other);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_802308E0(s32 idx);
 extern "C" void fn_8021BFA8(void* p);
@@ -82,7 +82,7 @@ static inline void Hrmn_stepSub(u8* p, s32 a2, s32 a3) {
     f32 f31 = 16.0f * (17.5f + (f32)a3);
     for (i = 0; i < 4; i++) {
         if (fn_8022E438(i, a2)) {
-            JGeometry::TVec3<f32> tmp(*(JGeometry::TVec3<f32>*)fn_8023E724(a2));
+            JGeometry::TVec3<f32> tmp(*(JGeometry::TVec3<f32>*)GetPlayerPosition(a2));
             if (a3 < 0) {
                 fn_80230498(i, &tmp, cnt, 0xff, -0x80, -0x80, 1);
             } else if (p[2] == 30) {

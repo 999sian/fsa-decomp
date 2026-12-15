@@ -18,7 +18,7 @@ extern "C" int fn_802BA9F8(void* obj);
 extern "C" int fn_802BA9F0(void* obj);
 extern "C" int fn_801F78F4(void* pool, unsigned int type, int afterId);
 extern "C" void* ActorPool_GetByHandle(void* reg, int id);
-extern "C" void* fn_8023E724(int i);
+extern "C" void* GetPlayerPosition(int i);
 extern "C" unsigned char fn_8023077C(void);
 extern "C" void fn_80230498(int i, void* p, int a, int b, int c, int d, int e);
 extern "C" void fn_80230FD0(int i, int a);
@@ -95,14 +95,14 @@ extern "C" int fn_8037845C(void* param_1) {
             p[0x91] = 0x32;
             p[0x93] = 0;
             for (i = 0; i < 4; i++) {
-                fn_80230498(i, fn_8023E724(i), 0xe8, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
             }
         }
         return 1;
     }
     if (p[0x93] == 0 && p[0x91] > 0x1e) {
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, fn_8023E724(i), 0xe8, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
         }
         return 1;
     }
@@ -112,7 +112,7 @@ extern "C" int fn_8037845C(void* param_1) {
             p[0x93]++;
             p[0x91] = lbl_804751A8[p[0x93]];
             do {
-                fn_80230498(i, fn_8023E724(i), p[0x93] + 0xdb, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, GetPlayerPosition(i), p[0x93] + 0xdb, 0xff, -0x80, -0x80, 1);
                 if (p[0x93] == 1) {
                     fn_80230FD0(i, 0x10001);
                 }
@@ -254,7 +254,7 @@ static inline void startShake(char* p) {
     *(int*)(p + 0x248) = 4;
     *(int*)(p + 0x24c) = 0;
     for (int i = 0; i < 4; i++) {
-        fn_80230498(i, fn_8023E724(i), 0xe8, 0xff, -0x80, -0x80, 1);
+        fn_80230498(i, GetPlayerPosition(i), 0xe8, 0xff, -0x80, -0x80, 1);
     }
 }
 

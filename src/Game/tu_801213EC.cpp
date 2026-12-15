@@ -139,7 +139,7 @@ void* GetActorPool();
 u8* ActorPool_GetByHandle(void*, s32);
 s32 Actor_CreateByID(void*, u32, u32, const GameLowVec*, s32, s32, s32);
 void fn_800FE3EC(void*, s32, const GameLowVec*, u32);
-const GameLowVec* fn_8023E724(s32);
+const GameLowVec* GetPlayerPosition(s32);
 void fn_801CD950(f32*, f32, f32);
 void SpawnParticleEffect(u32, const GameLowVec*, s32, s32, s32, s32, s32, s32, f32);
 void fn_801F0E34(void*, u32, s32);
@@ -497,7 +497,7 @@ extern "C" s32 fn_80121DB0(u8* self) {
 static inline f32 gameLowRootEstimate(const f32 value) { return __frsqrte(value); }
 extern "C" f32 fn_80121DC8(u8* self, s32 player) {
     GameLowVec pos;
-    pos = *fn_8023E724(player);
+    pos = *GetPlayerPosition(player);
     f32 x = pos.x - *(f32*)(self + 0xC);
     f32 y = pos.y - *(f32*)(self + 0x10);
     f32 distance = x * x + y * y;
@@ -610,10 +610,10 @@ extern "C" void fn_80122148(u8* self) {
         self[0x11d] = 1;
     }
     self[0x331] = 0;
-    GameLowVec pos = *fn_8023E724(CompanionPlayerIndex(self));
+    GameLowVec pos = *GetPlayerPosition(CompanionPlayerIndex(self));
     s32 k = FindActivePlayerSlot(CompanionPlayerIndex(self));
     if (k >= 0 && k != CompanionPlayerIndex(self)) {
-        pos.z = fn_8023E724(k)->z;
+        pos.z = GetPlayerPosition(k)->z;
     }
     *(s32*)(self + 0x98) = fn_80230CFC(CompanionPlayerIndex(self));
     switch (*(s32*)(self + 0x98)) {
@@ -675,7 +675,7 @@ extern "C" void fn_80122548(u8* self) {
         } else {
             idx = fn_8022EA0C(player);
         }
-        GameLowVec pos = *fn_8023E724(idx);
+        GameLowVec pos = *GetPlayerPosition(idx);
         player = *(s32*)(self + 0x344);
         if (player < 0 || player >= 4) {
             idx = -1;
@@ -979,9 +979,9 @@ extern "C" void fn_8012309C(u8* self, u16* ang, s32* quad, f32* z, s32* outIdx, 
         ((CompanionCalls*)self)->v44(&ox, &oy, &idx);
         break;
     }
-    f32 dx = *(f32*)(self + 0xC) - (ox + fn_8023E724(idx)->x);
+    f32 dx = *(f32*)(self + 0xC) - (ox + GetPlayerPosition(idx)->x);
     f32 len;
-    f32 dy = *(f32*)(self + 0x10) - (oy + fn_8023E724(idx)->y);
+    f32 dy = *(f32*)(self + 0x10) - (oy + GetPlayerPosition(idx)->y);
     len = dx * dx + dy * dy;
     if (len > 0.0f) {
         double guess = __frsqrte((double)len);
@@ -1070,8 +1070,8 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         } else {
             *pos = *(GameLowVec*)fn_8023E4E4(arg, r29);
         }
-        dParam = pos->x - fn_8023E724(arg)->x;
-        f32 dy = pos->y - fn_8023E724(arg)->y;
+        dParam = pos->x - GetPlayerPosition(arg)->x;
+        f32 dy = pos->y - GetPlayerPosition(arg)->y;
         f32 ang2 = JMath::atanTable_.atan2_(-dParam, -dy);
         quad = ClassifyBamAngleToQuadrant((u16)(s32)(ang2 * lbl_8053C9F0));
         const GameLowVec& diff = *pos - *(GameLowVec*)(self + 0x18);
@@ -1081,7 +1081,7 @@ extern "C" void fn_80123394(u8* self, s32 arg, f32 a, f32 b, const f32 c, f32 un
         }
     }
     if (PlayerIsHidden(CompanionPlayerIndex(self))) {
-        *pos = *(GameLowVec*)fn_8023E724(CompanionPlayerIndex(self));
+        *pos = *(GameLowVec*)GetPlayerPosition(CompanionPlayerIndex(self));
     }
     if (*(f32*)(self + 0x380) <= lbl_8053C9B4) {
         s32 direction = quad;

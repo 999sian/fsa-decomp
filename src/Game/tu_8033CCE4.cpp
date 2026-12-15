@@ -38,7 +38,7 @@ void fn_801F0E34(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
-f32* fn_8023E724(s32);
+f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
 s32 fn_80230CFC(s32);
@@ -305,7 +305,7 @@ void fn_801F0E34(void*, s32, s32);
 s32 SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s32);
 void fn_8022FEB8(f32*, s32, s32, s32, s32);
 s32 fn_8022FD8C(s32);
-f32* fn_8023E724(s32);
+f32* GetPlayerPosition(s32);
 bool fn_802300EC(s32);
 bool fn_8038C678(s32, s32, s32, s32, void*, s32);
 s32 fn_80230CFC(s32);
@@ -444,7 +444,7 @@ extern "C" void fn_8033D4CC(UnkObj8033D4CC* self) {
         if (self->m258 < 0) {
             return;
         }
-        if (lbl_805421B0 != fn_8023E724(self->m258)[2]) {
+        if (lbl_805421B0 != GetPlayerPosition(self->m258)[2]) {
             return;
         }
         if (!fn_802300EC(self->m258)) {
@@ -537,7 +537,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                 fn_8022FEB8((f32*)&box2, this_->room, this_->mHandle, 1, 0);
                 this_->m258 = fn_8022FD8C(this_->mHandle);
                 if (this_->m258 >= 0) {
-                    if (lbl_805421B0 == fn_8023E724(this_->m258)[2] && fn_802300EC(this_->m258)) {
+                    if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                         s32 handle = this_->mHandle;
                         s32 room = this_->room;
                         tmp2 = this_->mPos;
@@ -577,7 +577,7 @@ extern "C" void fn_8033DA78(UnkObj8033D4CC* this_) {
                     fn_8022FEB8((f32*)&box3, this_->room, this_->mHandle, 1, 0);
                     this_->m258 = fn_8022FD8C(this_->mHandle);
                     if (this_->m258 >= 0) {
-                        if (lbl_805421B0 == fn_8023E724(this_->m258)[2] && fn_802300EC(this_->m258)) {
+                        if (lbl_805421B0 == GetPlayerPosition(this_->m258)[2] && fn_802300EC(this_->m258)) {
                             s32 handle = this_->mHandle;
                             s32 room = this_->room;
                             tmp3 = this_->mPos;

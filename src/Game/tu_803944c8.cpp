@@ -3020,7 +3020,7 @@ extern "C" void fn_802372F8(s32,s32,s32);
 extern "C" s32 fn_802373EC(s32);
 extern "C" void fn_80237524(s32,s32);
 extern "C" s32 fn_80237810(s32);
-extern "C" Vec* fn_8023E724(s32);
+extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u32 fn_8023EEB4(s32);
 extern "C" s32 fn_8023ECF0(s32);
@@ -3501,7 +3501,7 @@ for(i =0;i<4;i++){
     if(fn_8018A614(i)){
         if((u32)i==(u32)args[0] || byte0==5){
             param =(fn_8022EA0C(i)<<12)|0x100|kind;
-            Vec& pos = *fn_8023E724(fn_8022EA0C(i));
+            Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
             room =fn_8023DE58(fn_8022EA0C(i));
             obj =fn_80154310('TKRA',room,&pos,param,-1,-1);
             fn_803A3084(p->m60,i,obj);
@@ -3601,7 +3601,7 @@ s32 room;
 if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))!=0){
     a =fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
     param =(fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60)))<<22)|a;
-    Vec& pos = *fn_8023E724(fn_8022EA0C(fn_803A30BC(p->m60)));
+    Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
     room =fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
     fn_80154310('LSTI',room,&pos,param,-1,-1);
     fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)),0,1);
@@ -4137,7 +4137,7 @@ for(i =0;i<4;i++){
     if(fn_8018A614(i)){
         if((u32)i==(u32)args[0] || byte0==5){
             param =(fn_8022EA0C(i)<<12)|0x100|kind;
-            Vec& pos = *fn_8023E724(fn_8022EA0C(i));
+            Vec& pos = *GetPlayerPosition(fn_8022EA0C(i));
             room =fn_8023DE58(fn_8022EA0C(i));
             obj =fn_80154310('TKRA',room,&pos,param,-1,-1);
             fn_803A3084(p->m60,i,obj);
@@ -4237,7 +4237,7 @@ s32 room;
 if(fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)))!=0){
     a =fn_802373EC(fn_8022EA0C(fn_803A30BC(p->m60)));
     param =(fn_8023725C(fn_8022EA0C(fn_803A30BC(p->m60)))<<22)|a;
-    Vec& pos = *fn_8023E724(fn_8022EA0C(fn_803A30BC(p->m60)));
+    Vec& pos = *GetPlayerPosition(fn_8022EA0C(fn_803A30BC(p->m60)));
     room =fn_8023DE58(fn_8022EA0C(fn_803A30BC(p->m60)));
     fn_80154310('LSTI',room,&pos,param,-1,-1);
     fn_802372F8(fn_8022EA0C(fn_803A30BC(p->m60)),0,1);

@@ -171,7 +171,7 @@ extern "C" void fn_801A81F4(Hbb2Actor* this_) {
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* mgr);
 extern "C" void fn_801EEC98(void* self, s32 room, u16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" Hbb2Vec* fn_8023E724(s32 idx);
+extern "C" Hbb2Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
 extern "C" s32 fn_801F3D94(void* self, s32 a);
@@ -234,9 +234,9 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         this_->mBounds60[3] = 2.0f;
         for (i = 39; i > 0; i--) {
             if (player >= 0) {
-                f32 dx = fn_8023E724(player)->x - h->trail[i].x;
-                f32 dy = fn_8023E724(player)->y - (h->trail[i].y - h->trail[i].z);
-                Hbb2Vec* pp = fn_8023E724(player);
+                f32 dx = GetPlayerPosition(player)->x - h->trail[i].x;
+                f32 dy = GetPlayerPosition(player)->y - (h->trail[i].y - h->trail[i].z);
+                Hbb2Vec* pp = GetPlayerPosition(player);
                 h->prev2.x = pp->x;
                 h->prev2.y = pp->y;
                 h->prev2.z = pp->z;
@@ -303,8 +303,8 @@ extern "C" void fn_801A8554(Hbb2Actor* this_) {
         // fallthrough
     case 1:
         if (player >= 0) {
-            h->prev.x = this_->mOrbitRadius * hbbSin(this_->mOrbitAngle) + fn_8023E724(player)->x;
-            f32 py = fn_8023E724(player)->y;
+            h->prev.x = this_->mOrbitRadius * hbbSin(this_->mOrbitAngle) + GetPlayerPosition(player)->x;
+            f32 py = GetPlayerPosition(player)->y;
             h->prev.y = this_->mOrbitRadius * hbbCos(this_->mOrbitAngle) + py;
         } else {
             h->prev.x = this_->mOrbitRadius * hbbSin(this_->mOrbitAngle) + h->prev2.x;

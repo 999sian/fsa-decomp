@@ -11,7 +11,7 @@
 extern "C" void fn_80458FF0(void*,u32,s32,s32);
 extern "C" void fn_80458F9C(void*,int);
 extern void* lbl_8053AF80;
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s16 fn_8023CBC0(s32);
 extern "C" void fn_80230498(s32,void*,u16,s32,s32,s32,s32);
 extern "C" void fn_801CD950(f32*,f32,f32);
@@ -599,7 +599,7 @@ void Unk8036C300::state1() {
             break;
         case 0x16:
             for (s32 i = 0; i < 4; i++) {
-                *(JGeometry::TVec3f*)&v = *fn_8023E724(i);
+                *(JGeometry::TVec3f*)&v = *GetPlayerPosition(i);
                 u16 angle = fn_8023CBC0(i);
                 fn_80230498(i, &v, angle, 0, -128, -128, 1);
             }
@@ -934,7 +934,7 @@ void Unk8036C300::state0() {
         break;
     case 3:
         for(s32 i=0;i<4;i++) {
-            loopPos=*fn_8023E724(i);
+            loopPos=*GetPlayerPosition(i);
             u16 angle=fn_8023CBC0(i);
             fn_80230498(i,&loopPos,angle,0,-128,-128,1);
         }
@@ -1042,7 +1042,8 @@ void Unk8036C300::state0() {
     }
     if(*((u8*)self+0x237)) {
         *(f32*)(self+0x280)+=*(f32*)(self+0x284);
-        fn_801D1C18(self+0x318);
+        char* obj = self + 0x318;
+        fn_801D1C18(obj);
     }
     if(*((u8*)self+0x234))fn_8036AA60(self);
 }
@@ -1395,7 +1396,7 @@ case 14: { self[0x237]=0;
 *(s32*)(self + 0x26c)=400; break; }
 case 15: { self[0x234]=0;self[0x236]=1; break; }
 case 16: { self[0x236]=0;fn_80119998(getInstance__10ScreenFadeFv(),180,0,0,0,1,0,0);*(s32*)(self + 0x24c)=1;
-for(i=0;i<4;i++){v=*fn_8023E724(i);fn_80230498(i,&v,(u16)fn_8023CBC0(i),255,-128,-128,1);}
+for(i=0;i<4;i++){v=*GetPlayerPosition(i);fn_80230498(i,&v,(u16)fn_8023CBC0(i),255,-128,-128,1);}
 fn_8036A65C(self);v.set(*(f32*)(self + 0x24),*(f32*)(self + 0x28),*(f32*)(self + 0x2c));v.z+=lbl_80542C78;
 Actor_CreateByID(GetActorPool(),0x43524e56,*(s32*)(self + 4),&v,*(s32*)(self + 0x23c),-1,-1); break; }
 case 17: { *(s32*)(self + 0x24c)=0;detach__5ActorFv(self);{s32 v=*(s32*)(self + 0x248);if(v>0){fn_802D8050(fn_802D6A9C(),v,1,255);fn_8037AD00(lbl_8053AD70,4);}} break; }

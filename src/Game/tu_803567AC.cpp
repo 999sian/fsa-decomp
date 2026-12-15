@@ -149,7 +149,7 @@ extern "C" void fn_80239914(void* box, u32 room, u32 h);
 extern "C" int fn_8023A30C(void);
 extern "C" void fn_8022FEB8(void* box, u32 room, u32 h, s32 a, s32 b);
 extern "C" s32 fn_8022FD8C(u32 h);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_8038C678(s32 id, s32 kind, u32 h, u32 room, void* pos, s32 c);
 extern "C" int fn_802DCD0C(void);
@@ -200,7 +200,7 @@ extern "C" void fn_80356B60(char* this_) {
         }
         fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
         *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(u32*)(this_ + 0x198));
-        if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == *(f32*)((char*)fn_8023E724(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c))) {
+        if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == *(f32*)((char*)GetPlayerPosition(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c))) {
             u32 handle = *(u32*)(this_ + 0x198);
             u32 room = *(u32*)(this_ + 4);
             tmp = *(JGeometry::TVec3f*)(this_ + 0xc);
@@ -213,7 +213,7 @@ extern "C" void fn_80356B60(char* this_) {
         fn_8022FEB8(&box, *(u32*)(this_ + 4), *(u32*)(this_ + 0x198), 1, 0);
         *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(u32*)(this_ + 0x198));
         if (*(s32*)(this_ + 0x24c) >= 0) {
-            if (!(0.0f == *(f32*)((char*)fn_8023E724(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c)))) {
+            if (!(0.0f == *(f32*)((char*)GetPlayerPosition(*(s32*)(this_ + 0x24c)) + 8) && fn_802300EC(*(s32*)(this_ + 0x24c)))) {
                 break;
             }
             u32 handle = *(u32*)(this_ + 0x198);

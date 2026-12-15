@@ -17,7 +17,7 @@ extern "C" s32 fn_80237774(s32);
 typedef f32 Mtx[3][4];
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_8022EA0C(s32 i, void* m);
-extern "C" Vec* fn_8023E724(s32 i = 0);
+extern "C" Vec* GetPlayerPosition(s32 i = 0);
 extern "C" void* GetSharedArchiveResource(u32 tag, const char* name);
 extern "C" void fn_802F745C(void* obj, Vec* pos, void* tex, u8* idx);
 extern u8* lbl_8053AB10;
@@ -71,7 +71,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
+                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
                     tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F50[*(s32*)(p + 0x244)]);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
@@ -97,7 +97,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
+                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
                     tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8CC);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
@@ -123,7 +123,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540D98; mtx[1][2] = lbl_80540D94;
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540D98;
                     rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
+                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
                     tex = GetSharedArchiveResource(0x54494D47, lbl_8046D8E0);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
@@ -153,7 +153,7 @@ extern "C" void fn_802CA284(u8* this_) {
                     mtx[1][0] = lbl_80540D94; mtx[1][1] = lbl_80540DA0; mtx[1][2] = lbl_80540D94;
                     mtx[2][0] = lbl_80540D94; mtx[2][1] = lbl_80540D94; mtx[2][2] = lbl_80540DA0;
                     rec.w18 = mtx;
-                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(i, mtx));
+                    *(JGeometry::TVec3<f32>*)(self + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(i, mtx));
                     tex = GetSharedArchiveResource(0x54494D47, lbl_804A8F60[*(s32*)(p + 0x28c) - 4]);
                     pos.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_80540D9C, *(f32*)(self + 0x14));
                     if (*(s32*)(self + 4) < 8) {
@@ -195,7 +195,7 @@ extern "C" void fn_802CA7F4(u8* this_) {
     u8 mode;
     u32 hit;
 
-    *(Vec*)(this_ + 0xc) = *fn_8023E724(0);
+    *(Vec*)(this_ + 0xc) = *GetPlayerPosition(0);
 
     if (lbl_8053AAF8[0x7e] == 1) {
         if (lbl_8053AAF8[0x7f] == 1) {
@@ -264,9 +264,9 @@ extern "C" void fn_802CA7F4(u8* this_) {
                                             Vec tmp;
                                             f32 yy;
                                             f32 z;
-                                            z = fn_8023E724(k)->z;
-                                            yy = fn_8023E724(k)->y - lbl_80540D9C;
-                                            tmp.x = fn_8023E724(k)->x;
+                                            z = GetPlayerPosition(k)->z;
+                                            yy = GetPlayerPosition(k)->y - lbl_80540D9C;
+                                            tmp.x = GetPlayerPosition(k)->x;
                                             tmp.y = yy;
                                             tmp.z = z;
                                             *(s32*)(q + 0x234) = SpawnParticleEffect(0, &tmp, 0x3a6, 0, 0, 0, 0, 1, lbl_80540D98);
@@ -282,9 +282,9 @@ extern "C" void fn_802CA7F4(u8* this_) {
                                             Vec tmp;
                                             f32 yy;
                                             f32 z;
-                                            z = fn_8023E724(k)->z;
-                                            yy = fn_8023E724(k)->y - lbl_80540D9C;
-                                            tmp.x = fn_8023E724(k)->x;
+                                            z = GetPlayerPosition(k)->z;
+                                            yy = GetPlayerPosition(k)->y - lbl_80540D9C;
+                                            tmp.x = GetPlayerPosition(k)->x;
                                             tmp.y = yy;
                                             tmp.z = z;
                                             *(s32*)(q + 0x234) = SpawnParticleEffect(0, &tmp, 0x3a5, 0, 0, 0, 0, 1, lbl_80540D98);
@@ -326,9 +326,9 @@ extern "C" void fn_802CA7F4(u8* this_) {
                 f32 yy;
                 f32 z;
                 f32 x;
-                z = fn_8023E724(i)->z;
-                yy = fn_8023E724(i)->y - lbl_80540D9C;
-                x = fn_8023E724(i)->x;
+                z = GetPlayerPosition(i)->z;
+                yy = GetPlayerPosition(i)->y - lbl_80540D9C;
+                x = GetPlayerPosition(i)->x;
                 (*(JPABaseEmitter**)(p + 0x234))->setGlobalTranslation(x, yy, z);
                 (*(JPABaseEmitter**)(p + 0x234))->setScale(lbl_80540D98, lbl_80540D98);
             }

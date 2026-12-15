@@ -40,7 +40,7 @@ extern "C" s32 v17__5ActorFiPf(void* this_, s32 room, f32* pos);
 extern "C" s32 fn_801F132C(void* this_, s32 a, s32 b, void* state);
 extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
 extern "C" u8 fn_8023B0F4(s32 idx, void* box, s32 a2, s32 a3, f32 f);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" const Vec lbl_804722F0[];
 #pragma opt_propagation off
 extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
@@ -75,7 +75,7 @@ extern "C" s32 fn_80354D64(Actor* this_, u8 arg2) {
         hit = true;
         for (i = 0; i < 4; i++) {
             if (fn_8023B0F4(i, &box, this_->field_04, 0, 0.0f)) {
-                pos = *(JGeometry::TVec3f*)fn_8023E724(i);
+                pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                 offset.set(lbl_80472320[arg2]);
                 pos += offset;
                 if ((u8)this_->v17(this_->field_04, &pos.x) == 1) {
@@ -396,7 +396,7 @@ extern "C" void fn_803558A4(void* this_) {
         player=p;
         for(scanIndex=0;scanIndex<4;scanIndex++,player+=4) {
             if(fn_8023F264(scanIndex)) {
-                f32* loc=(f32*)fn_8023E724(scanIndex);
+                f32* loc=(f32*)GetPlayerPosition(scanIndex);
                 f32 x=loc[0],y=loc[1];
                 s32 direction=fn_80230CFC(scanIndex);
                 f32* offset=(f32*)((char*)lbl_804722B0+direction*8);
@@ -433,7 +433,7 @@ extern "C" void fn_803558A4(void* this_) {
             player=p;
             order=p;
             for(loopIndex=0;loopIndex<4;loopIndex++,player+=4,record+=0x14) {
-                *(JGeometry::TVec3f*)(record+0x26c)=*(JGeometry::TVec3f*)fn_8023E724(loopIndex);
+                *(JGeometry::TVec3f*)(record+0x26c)=*(JGeometry::TVec3f*)GetPlayerPosition(loopIndex);
                 *(s32*)(record+0x278)=fn_8022CAF8(loopIndex);
                 if(*(s32*)(player+0x234)==*(s32*)(p+0x2d0) && accepted<4) {
                     if(fn_8022F9E4(loopIndex,*(s32*)(p+0x198),1,0)) {
@@ -469,7 +469,7 @@ extern "C" void fn_803558A4(void* this_) {
                     s32 state=fn_8022CAF8(loopIndex);
                     if(*(s32*)(record+0x278)!=state) {fn_80230C6C(loopIndex);return;}
                 }
-                current=*(JGeometry::TVec3f*)fn_8023E724(loopIndex);
+                current=*(JGeometry::TVec3f*)GetPlayerPosition(loopIndex);
                 saved=*(JGeometry::TVec3f*)(record+0x26c);
                 if(!record[0x268]) {
                     f32 x=current.x-saved.x,y=current.y-saved.y;

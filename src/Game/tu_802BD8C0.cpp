@@ -9,7 +9,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void* GetActorPool(void);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" void fn_80138B7C(void*);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_801F75B4(void*, s32, f32*);
 extern void* lbl_8053AF80;
@@ -89,7 +89,7 @@ extern "C" void fn_802BD924(u8* this_) {
         case 5: {
             bool found = false;
             for (s32 i = 0; i < 4; i++) {
-                if (rectContains((Rect4*)(this_ + 0x23c), fn_8023E724(i)) == 1 && *(s32*)(this_ + 4) == fn_8023DE58(i)) {
+                if (rectContains((Rect4*)(this_ + 0x23c), GetPlayerPosition(i)) == 1 && *(s32*)(this_ + 4) == fn_8023DE58(i)) {
                     found = true;
                 }
             }

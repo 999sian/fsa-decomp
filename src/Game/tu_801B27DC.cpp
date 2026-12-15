@@ -80,7 +80,7 @@ u8 fn_80230188(s32);
 u8 fn_8022DCD8(s32);
 u8 fn_80236B50(s32);
 u8 fn_8022D534(s32);
-Vec* fn_8023E724(s32);
+Vec* GetPlayerPosition(s32);
 s32 fn_80138A30(void*);
 void fn_80458FF0(void*, s32, s32, s32);
 void fn_8022ADCC(void);
@@ -454,8 +454,8 @@ extern "C" void fn_801B29EC(u8* p) {
                 s32 who = *(s32*)(p + 0x4);
                 if (who == fn_8023DE58(i) && i == fn_8022EA0C(i) && !fn_80230188(i) && !fn_8022DCD8(i) && !fn_80236B50(i) &&
                     !fn_8022D534(i)) {
-                    f32 dx = fn_8023E724(i)->x - *(f32*)(p + 0xc);
-                    f32 dy = fn_8023E724(i)->y - *(f32*)(p + 0x10);
+                    f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
+                    f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
                     if (limtSqrt(dx * dx + dy * dy) < lbl_8053E9A8) {
                         cnt++;
                     }

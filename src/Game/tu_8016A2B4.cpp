@@ -73,7 +73,7 @@ extern "C" void fn_802D6A9C();
 extern "C" u8 fn_802DCD0C();
 extern "C" u8 fn_80239D38();
 extern "C" u8 fn_8023F264(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern const f32 lbl_8053D9FC;
 extern u8 lbl_80529DEC[];
 extern u8* lbl_8053AEC8;
@@ -1632,7 +1632,7 @@ LAB:
             uVar18 = 100 - ((s32) * (u8*)(*(u8**)(lbl_8053AAF8 + 0x2C) + 0xC) * 100) / 0xFF;
             do {
                 if (fn_8023F264(i) != 0) {
-                    f32* pf = (f32*)fn_8023E724(i);
+                    f32* pf = (f32*)GetPlayerPosition(i);
                     s32 u14 = (s32)*pf & 0x1FF;
                     if (uVar15 > u14) uVar15 = u14;
                 }

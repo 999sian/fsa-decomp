@@ -34,7 +34,7 @@ extern const f32 lbl_80540D70;
 extern const f32 lbl_80540D74;
 extern "C" void fn_802F745C(void* a, void* b, u32 c, u8* d);
 extern "C" void* fn_8022EA0C(s32 i);
-extern "C" void* fn_8023E724(void* p);
+extern "C" void* GetPlayerPosition(void* p);
 extern "C" void SpawnParticleEffect(void* obj, void* pos, f32 f, s32 a, s32 b, s32 c, s32 d, s32 e, s32 g);
 extern "C" void fn_801F0E34(void* obj, s32 a, s32 b);
 extern const f32 lbl_80540D80;
@@ -108,14 +108,14 @@ extern "C" void fn_802C9BCC(u8* this_) {
         for (i = 0; i < 4; i++) {
             u8 on = (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) != 0;
             if (on == 1) {
-                JGeometry::TVec3f pt(*(Vec*)fn_8023E724(fn_8022EA0C(i)));
+                JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(i)));
                 bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
                 if (inside) {
                     hit = 1;
                     break;
                 }
             } else {
-                JGeometry::TVec3f pt(*(Vec*)fn_8023E724(fn_8022EA0C(i)));
+                JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(i)));
                 bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
                 if (inside) {
                     hit = 1;
@@ -124,7 +124,7 @@ extern "C" void fn_802C9BCC(u8* this_) {
             }
         }
     } else {
-        JGeometry::TVec3f pt(*(Vec*)fn_8023E724(fn_8022EA0C(0)));
+        JGeometry::TVec3f pt(*(Vec*)GetPlayerPosition(fn_8022EA0C(0)));
         bool inside = pt.x >= x0 && pt.y >= y0 && pt.x < x1 && pt.y < y1;
                 if (inside) {
             hit = 1;

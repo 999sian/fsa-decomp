@@ -96,7 +96,7 @@ extern "C" void fn_80255FAC(Actor* param_1) {
 extern "C" void fn_80256410(Actor* param_1);
 extern "C" s32 fn_802565BC(Actor* a, s32 arg);
 extern "C" void fn_8023DF68(s32 player, const JGeometry::TVec3<f32>& v);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" void fn_8023DFF4(s32 player, const JGeometry::TVec3<f32>& v);
 extern "C" f32 lbl_805400A8;
 // Carries along the players standing on the object: its movement, and its turn for the round kinds.
@@ -109,7 +109,7 @@ static inline void movePlayers(Actor* a, int count) {
                 if ((*(s32*)(p + 0x90) & 0x7f) < 6) {
                     JGeometry::TVec3<f32> v;
                     JGeometry::TVec3<f32> v2;
-                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *fn_8023E724(i);
+                    v = *(JGeometry::TVec3<f32>*)(p + 0xc) - *GetPlayerPosition(i);
                     v.z = 0.0f;
                     f32 angle = JMath::atanTable_.atan2_(v.y, v.x);
                     angle *= 10430.378f;

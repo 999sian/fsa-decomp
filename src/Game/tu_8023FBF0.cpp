@@ -510,7 +510,7 @@ void* GetActorPool(void);
 s32 fn_801F78F4(void*, u32, s32);
 void fn_802C1778(void*);
 void fn_802C1674(void*);
-f32* fn_8023E724(s32);
+f32* GetPlayerPosition(s32);
 void fn_802362C4(s32);
 bool fn_80236B50(s32);
 bool fn_80251BFC(char*, s32);
@@ -1544,7 +1544,7 @@ char* fn_802422C4(char* p) { return (char*)PTR(p, 0xbf0) + 0x14; }
 
 void fn_802422D0(char* p) {
     if (fn_80270A8C(p) && !fn_8025F448(p)) {
-        fn_80270948(p, (const TrailPos*)fn_8023E724(lbl_8053A190));
+        fn_80270948(p, (const TrailPos*)GetPlayerPosition(lbl_8053A190));
     } else {
         JGeometry::TBox2<f32> box;
         box = *(JGeometry::TBox2<f32>*)(fn_802D6A9C() + 0xcc);
@@ -1559,8 +1559,8 @@ void fn_802422D0(char* p) {
             if (inside) goto positioned;
         }
         {
-            F32(p, 8) = fn_8023E724(lbl_8053A190)[0];
-            F32(p, 0xc) = fn_8023E724(lbl_8053A190)[1];
+            F32(p, 8) = GetPlayerPosition(lbl_8053A190)[0];
+            F32(p, 0xc) = GetPlayerPosition(lbl_8053A190)[1];
             S32(p, 0x3b4) = 0;
         }
     }
@@ -2252,7 +2252,7 @@ inline bool padActive5(char* p) {
 inline void getTurnOwnerPlace(char* p, JGeometry::TVec3<f32>& pos, s32& room) {
     s32 v;
     if (getMode5(p, v) == 4 && (v = linkIdx(p)) != linkRank2(p)) {
-        JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(fn_8022EA0C(S32(p, 0x4)));
+        JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)GetPlayerPosition(fn_8022EA0C(S32(p, 0x4)));
         pos.x = src->x;
         pos.y = src->y;
         pos.z = src->z;
@@ -2577,7 +2577,7 @@ void fn_80248004(char* p, s32 param2, s32 param3) {
                 S32(p, 0x120c) == 4) {
                 s32 t = linkIdx(p);
                 if (t != 0) {
-                    f32* s = fn_8023E724(fn_8022EA0C(S32(p, 4)));
+                    f32* s = GetPlayerPosition(fn_8022EA0C(S32(p, 4)));
                     s32 idx = fn_8023DE58(fn_8022EA0C(S32(p, 4)));
                     if (!(u8)fn_8030B110(PTR(p, 0xbec), idx, *(JGeometry::TVec3<f32>*)s)) {
                         s32 old = S32(p, 0x3b4);
@@ -2590,7 +2590,7 @@ void fn_80248004(char* p, s32 param2, s32 param3) {
                             F32(p, 0xcb4) = q[1];
                             F32(p, 0xcb8) = q[2];
                         }
-                        f32* s2 = fn_8023E724(fn_8022EA0C(S32(p, 4)));
+                        f32* s2 = GetPlayerPosition(fn_8022EA0C(S32(p, 4)));
                         F32(p, 0x8) = s2[0];
                         F32(p, 0xc) = s2[1];
                         F32(p, 0x10) = s2[2];
@@ -2681,7 +2681,7 @@ void fn_802520C0(char* p, s32* dir) {
  if (fn_8025F448(p)) return;
  if ((u8)playerSelected(p)) {
   if ((u8)isLinkOwnerTransition(p)) {
-   f32* pos = fn_8023E724(fn_8022EA0C(S32(p,4)));
+   f32* pos = GetPlayerPosition(fn_8022EA0C(S32(p,4)));
    F32(p,8)=pos[0]; F32(p,0xc)=pos[1]; F32(p,0x10)=pos[2];
    S32(p,0x3b4)=fn_8023DE58(fn_8022EA0C(S32(p,4)));
    F32(p,0x2c)=F32(p,8); F32(p,0x30)=F32(p,0xc); F32(p,0x34)=F32(p,0x10);
@@ -2694,7 +2694,7 @@ void fn_802520C0(char* p, s32* dir) {
    else resetTrail(p);
   }
  } else {
-  f32* pos=fn_8023E724(S32(p,0xd60));
+  f32* pos=GetPlayerPosition(S32(p,0xd60));
   F32(p,8)=pos[0]; F32(p,0xc)=pos[1]; F32(p,0x10)=pos[2];
   S32(p,0x3b4)=fn_8023DE58(S32(p,0xd60));
   F32(p,0x2c)=F32(p,8); F32(p,0x30)=F32(p,0xc); F32(p,0x34)=F32(p,0x10);
@@ -3059,7 +3059,7 @@ void fn_80248DD8(char* p) {
     U8(p, 0x1214) = 1;
     if (S32(p, 0xd60) >= 0) {
         U8(p, 0x1215) = 1;
-        f32* v = fn_8023E724(S32(p, 0xd60));
+        f32* v = GetPlayerPosition(S32(p, 0xd60));
         F32(p, 0x8) = v[0];
         F32(p, 0xc) = v[1];
         F32(p, 0x10) = v[2];
@@ -3238,7 +3238,7 @@ void fn_8024B2E0(char* p) {
                 break;
             }
             {
-                TrailPos* nxt = (TrailPos*)fn_8023E724(j);
+                TrailPos* nxt = (TrailPos*)GetPlayerPosition(j);
                 f32 nx = nxt->x;
                 f32 ny = nxt->y;
                 f32 nz = nxt->z;
@@ -5265,7 +5265,7 @@ void fn_80254744(char* p) {
     }
 
     if (S32(p, 0xd60) >= 0 && U8(p, 0xcfe) == 0) {
-        V3(p, 0x2c4) = *(JGeometry::TVec3<f32>*)fn_8023E724(S32(p, 0xd60));
+        V3(p, 0x2c4) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd60));
         if (U8(p, 0xd04) != 0) {
             F32(p, 0x2c8) += lbl_80540070 * linkRankLive(p);
         } else {
@@ -5653,7 +5653,7 @@ void fn_80254744(char* p) {
         U8(p, 0x1214) = 1;
         if (S32(p, 0xd60) >= 0) {
             U8(p, 0x1215) = 1;
-            f32* v = fn_8023E724(S32(p, 0xd60));
+            f32* v = GetPlayerPosition(S32(p, 0xd60));
             F32(p, 0x8) = v[0];
             F32(p, 0xc) = v[1];
             F32(p, 0x10) = v[2];

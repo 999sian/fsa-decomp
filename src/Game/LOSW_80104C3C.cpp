@@ -161,7 +161,7 @@ dispatchDone:;
 // ---- fn_80104EB0 / fn_80105068
 extern "C" u8 fn_8023077C(void);
 extern "C" u8 fn_8023F264(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_8030C210(void* p, void* q);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230FD0(s32 i, s32 a);
@@ -183,7 +183,7 @@ extern "C" u8 fn_80104EB0(void* this_) {
     case 1:
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
-                fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), fn_8023E724(i));
+                fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(i));
             }
         }
         (*(u16*)(t + 0x248))--;
@@ -191,7 +191,7 @@ extern "C" u8 fn_80104EB0(void* this_) {
             (*(u16*)(t + 0x24A))++;
             for (i = 0; i < 4; i++) {
                 if (fn_8023F264(i)) {
-                    fn_80230498(i, fn_8023E724(i), *(u16*)(t + 0x24A) + 0xDB, 0xFF, -0x80, -0x80, 1);
+                    fn_80230498(i, GetPlayerPosition(i), *(u16*)(t + 0x24A) + 0xDB, 0xFF, -0x80, -0x80, 1);
                     if (*(u16*)(t + 0x24A) == 1) {
                         fn_80230FD0(i, 0x10001);
                     }

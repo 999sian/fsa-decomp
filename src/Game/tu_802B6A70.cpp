@@ -122,7 +122,7 @@ extern "C" void fn_802B6DAC(Actor* p) {
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u8 fn_80239C00(s32, void*, u32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" u8 fn_8022F9E4(s32, s32, s32, s32);
 extern "C" void fn_802D7584(void*, s32, s32);
@@ -158,7 +158,7 @@ extern "C" void fn_802B7044(Actor* p) {
         box[3] += y;
         for (; i < 4; i++) {
             if (fn_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, box, p->field_04)) {
-                f32* pos = fn_8023E724(i);
+                f32* pos = GetPlayerPosition(i);
                 f32 px = pos[0];
                 f32 py = pos[1];
                 s32 dir = fn_80230CFC(i);

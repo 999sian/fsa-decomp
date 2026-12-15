@@ -78,7 +78,7 @@ struct ROPE_Game { u8 pad[0xb4]; ROPE_Random rnd; };
 extern ROPE_Game* lbl_8053AAF8;
 extern int __float_max[];
 extern "C" u8 fn_801D0B44(void* actor, s32 idx);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" f32 fn_801D0DA0(void* actor, s32 idx, void* pos);
 extern "C" u8 fn_801CFD68(void* actor, s32 dir, f32 d);
 extern "C" s32 fn_801CF720(void* actor, s32 dir);
@@ -115,12 +115,12 @@ static inline void rope_searchTarget(u8* this_) {
             f32 distX;
             f32 dy;
             f32 dx;
-            dx = __fabsf(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
-            dy = __fabsf(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
+            dx = __fabsf(*(f32*)(this_ + 0xc) - GetPlayerPosition(i)[0]);
+            dy = __fabsf(*(f32*)(this_ + 0x10) - GetPlayerPosition(i)[1]);
             if (dx <= 10.0f) {
                 distY = fn_801D0DA0(this_, i, this_ + 0xc);
                 if (100.0f < distY && distY < 14400.0f && distY < best) {
-                    if (*(f32*)(this_ + 0x10) < fn_8023E724(i)[1]) {
+                    if (*(f32*)(this_ + 0x10) < GetPlayerPosition(i)[1]) {
                         if (!fn_801CFD68(this_, 2, dy)) {
                             best = distY;
                             dir = 2;
@@ -137,7 +137,7 @@ static inline void rope_searchTarget(u8* this_) {
             } else if (dy <= 10.0f) {
                 distX = fn_801D0DA0(this_, i, this_ + 0xc);
                 if (100.0f < distX && distX < 14400.0f && distX < best) {
-                    if (*(f32*)(this_ + 0xc) < fn_8023E724(i)[0]) {
+                    if (*(f32*)(this_ + 0xc) < GetPlayerPosition(i)[0]) {
                         if (!fn_801CFD68(this_, 0, dx)) {
                             best = distX;
                             dir = 0;

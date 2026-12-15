@@ -20,7 +20,7 @@ extern "C" u8 fn_80388EEC(void* p);
 extern "C" void fn_80230224(s32 a, s32 b);
 extern "C" u8 fn_8023ED8C(s32 idx = 0);
 extern "C" u8 fn_8023EBB8(s32 a);
-extern "C" void* fn_8023E724(s32 a);
+extern "C" void* GetPlayerPosition(s32 a);
 extern "C" u8 fn_802308E0(s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* mgr, s32 id, s32 a, void* pos, s32 b, s32 c, s32 d);
@@ -76,7 +76,7 @@ extern "C" void fn_802A4190(u8* this_) {
         *(s32*)(this_ + 0x238) = fn_8023AF14((f32*)&vec, *(s32*)(this_ + 4), 1, lbl_805407A4);
 
         if (*(s32*)(this_ + 0x238) >= 0 && !fn_8023ED8C(*(s32*)(this_ + 0x238)) && !fn_8023EBB8(*(s32*)(this_ + 0x238)) && *(f32*)(this_ + 0x14) <= lbl_805407A4) {
-            tmp = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x238));
+            tmp = *(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x238));
             *(f32*)(this_ + 0xc) = lbl_805407AC + tmp.x;
             *(f32*)(this_ + 0x10) = tmp.y - lbl_805407B0;
             if (fn_802308E0(*(s32*)(this_ + 0x238)) == 1) {

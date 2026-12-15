@@ -167,7 +167,7 @@ extern "C" void fn_801D789C(u8* p);
 extern "C" s32 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 extern "C" s32 fn_801D08B4(u8* this_, s32 i, u8* pos, f32 range);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_80236074(s32 i, s32 a, s32 b);
 extern "C" void fn_801EB00C(u8* a, f32* b, f32* c);
 extern "C" s32 fn_802300EC(s32 i);
@@ -217,7 +217,7 @@ clear_slot:
         if (!p[0x2a8] && !(u8)fn_801D08B4(this_, j, this_ + 0xc, *(f32*)(this_ + 0x47c))) continue;
         dy = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x1c);
         dx = *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x18);
-        f32* v = fn_8023E724(j);
+        f32* v = GetPlayerPosition(j);
         pv.x = v[0]; pv.y = v[1]; pv.z = v[2];
         if (p[0x2a8]) {
             pv.x += dx; pv.y += dy;
@@ -262,7 +262,7 @@ clear_slot:
                     else *(s32*)(p + 0x2ac) = 30;
                 }
             }
-        } else if ((*(u32*)(this_ + 0x230) & 0x4000) && !(fn_8023E724(j)[2] >= *(f32*)(this_ + 0x478)) &&
+        } else if ((*(u32*)(this_ + 0x230) & 0x4000) && !(GetPlayerPosition(j)[2] >= *(f32*)(this_ + 0x478)) &&
                    !(u8)fn_80236BEC(j)) {
             fn_8023DFF4(j, &out.x); fn_8022CD48(j);
         }

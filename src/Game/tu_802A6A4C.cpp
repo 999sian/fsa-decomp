@@ -71,7 +71,7 @@ extern "C" void fn_802A6BC0(void) {}
 #include "JSystem/JGeometry/Box.h"
 extern "C" s32 fn_801F8108(void* p, u32 id, s32 n, f32 range = 32.0f);
 extern "C" s32 fn_8023AF14(void* box, u32 room, s32 flag, f32 offset = 0.0f);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802353AC(s32);
 extern "C" u8 fn_80233DA4(s32);
@@ -125,7 +125,7 @@ extern "C" void fn_802A6BC4(Tu2A6A4CActor* self) {
         }
     }
     if (player >= 0 && (self->field_234 == 2 || self->field_234 == 3)) {
-        pos = *(JGeometry::TVec3<f32>*)fn_8023E724(player);
+        pos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(player);
         f32 dx = *(f32*)(p + 0xc) - pos.x;
         if (!(dx > lbl_805407FC && dx < lbl_80540800)) player = -1;
     }

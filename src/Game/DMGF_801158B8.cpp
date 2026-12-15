@@ -36,7 +36,7 @@ extern "C" char lbl_8049D940[];
 extern f32 lbl_8053C6D0;
 extern const f32 lbl_8053C6DC;
 extern f32 lbl_8053C6E0;
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80115BC4(char* p, JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* b);
 extern "C" void fn_8023DFF4(s32 i, JGeometry::TVec3<f32>* pos);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -131,7 +131,7 @@ extern "C" s32 fn_80115A7C(char* p) {
     JGeometry::TVec3<f32> b;
     JGeometry::TVec3<f32> a;
     for (s32 i = 0; i < 4; i++) {
-        a = *fn_8023E724(i);
+        a = *GetPlayerPosition(i);
         fn_80115BC4(p, &a, &b);
         a += b;
         f32 dx = a.x - *(f32*)(p + 0xc);

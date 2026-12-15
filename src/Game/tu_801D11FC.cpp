@@ -106,7 +106,7 @@ extern const f32 lbl_8053F030;
 extern "C" u8 fn_801D0B44(void* this_);
 extern "C" u16 fn_802265FC(JGeometry::TVec3<f32>* a, s32 room);
 extern "C" const JGeometry::TVec3<f32>* fn_8023E578(s32 idx);
-extern "C" const JGeometry::TVec3<f32>* fn_8023E724(s32 idx);
+extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32 idx);
 typedef u8 (*VirtFn)(void*, s32, void*);
 #pragma opt_propagation off
 extern "C" void fn_801D11FC(u8* this_)
@@ -140,9 +140,6 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
     u8 far_;
     s32 i;
     s32 n;
-    PointTrail* to;
-    s32 j;
-    fn_801D1974_obj* from;
     JGeometry::TVec3<f32> v;
     JGeometry::TVec3<f32> p;
     JGeometry::TVec3<f32> tmp;
@@ -188,11 +185,10 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     if (object->m2a8 >= 1) {
                         n = object->m2a8 - 1;
                         for (i = 0; i < n; i++) {
-                            to = (PointTrail*)((u8*)&object->trail() + i * 8);
-                            j = i + 1;
-                            from = (fn_801D1974_obj*)((u8*)object + j * 8);
-                            to->pts[0].x = from->m2ac[0].x;
-                            to->pts[0].y = from->m2ac[0].y;
+                            s32 j = i + 1;
+                            fn_801D1974_obj* from = (fn_801D1974_obj*)((u8*)object + j * 8);
+                            object->trail().pts[i].x = from->m2ac[0].x;
+                            object->trail().pts[i].y = from->m2ac[0].y;
                         }
                         object->m2a8 = n;
                     }
@@ -235,8 +231,8 @@ extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
                     return 0;
                 }
                 if ((u8)lost && *(s32*)((u8*)object + 0x24c) > 2) {
-                    f32 y = v.y - (fn_8023E724(object->m338)->y - fn_8023E578(object->m338)->y);
-                    f32 x = v.x - (fn_8023E724(object->m338)->x - fn_8023E578(object->m338)->x);
+                    f32 y = v.y - (GetPlayerPosition(object->m338)->y - fn_8023E578(object->m338)->y);
+                    f32 x = v.x - (GetPlayerPosition(object->m338)->x - fn_8023E578(object->m338)->x);
                     object->pushPoint(JGeometry::TVec2<f32>(x, y));
                 } else {
                     if (idx < 16) {

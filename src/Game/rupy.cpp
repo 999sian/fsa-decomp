@@ -230,7 +230,7 @@ extern "C" u8 fn_8023ED8C(s32 idx);
 extern "C" u8 fn_8023EBB8(s32 idx);
 extern "C" u8 fn_80233DA4(s32 idx);
 extern "C" u8 fn_802308E0(s32 idx);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_80233E40(s32 idx);
 extern "C" void fn_80230498(s32 idx, void* vec, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void detach__5ActorFv(void* this_);
@@ -357,7 +357,7 @@ extern "C" void fn_8032ABE0(void* this_) {
             if (*(s32*)(p + 0x268) >= 4) {
                 if (fn_8023ED8C(idx) == 0 && fn_8023EBB8(idx) == 0 && fn_80233DA4(idx) == 0) {
                     if (fn_802308E0(idx) == 1) {
-                        v = *(JGeometry::TVec3f*)fn_8023E724(idx);
+                        v = *(JGeometry::TVec3f*)GetPlayerPosition(idx);
                         w.x = v.x;
                         w.y = v.y - lbl_80541D94;
                         w.z = v.z;
@@ -1014,9 +1014,9 @@ extern "C" void fn_8032C664(u8* p) {
         }
         if (p[0x282] == 0 && *(s32*)(p + 0x264) >= 0) {
             if (fn_8023F264(*(s32*)(p + 0x264))) {
-                *(f32*)(p + 0xc) = ((f32*)fn_8023E724(*(s32*)(p + 0x264)))[0];
-                *(f32*)(p + 0x10) = ((f32*)fn_8023E724(*(s32*)(p + 0x264)))[1] - lbl_80541DF8;
-                *(f32*)(p + 0x14) = ((f32*)fn_8023E724(*(s32*)(p + 0x264)))[2];
+                *(f32*)(p + 0xc) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[0];
+                *(f32*)(p + 0x10) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[1] - lbl_80541DF8;
+                *(f32*)(p + 0x14) = ((f32*)GetPlayerPosition(*(s32*)(p + 0x264)))[2];
             }
         } else {
             s32 idx = *(s32*)(p + 0x264);

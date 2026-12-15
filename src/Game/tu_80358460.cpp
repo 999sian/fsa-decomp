@@ -953,7 +953,7 @@ extern "C" void state0__11Unk8035A1D4Fv(u8* self) {
     }
 }
 #pragma peephole reset
-extern "C" Vec8035A860* fn_8023E724(void*);
+extern "C" Vec8035A860* GetPlayerPosition(void*);
 extern "C" void fn_8022BE24(void*, Vec8035A860*);
 extern "C" unsigned char sincosTable___5JMath[];
 static inline bool boxContains8035A860(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
@@ -970,7 +970,7 @@ static inline bool hitsTiltedBox(u8* self, const JGeometry::TVec3f& p) {
 extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
     Vec8035A860 sc;
     JGeometry::TVec3f d;
-    d = *(JGeometry::TVec3f*)fn_8023E724(obj);
+    d = *(JGeometry::TVec3f*)GetPlayerPosition(obj);
     JGeometry::TBox2f box = *(JGeometry::TBox2f*)(self + 0x60);
     box.i.x += 10.0f;
     box.f.x -= 10.0f;
@@ -1071,7 +1071,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
     s32 room = *(s32*)(self + 0x4);
     s32 playerRoom = fn_8023DE58((void*)i);
     if (playerRoom != room) return 0;
-    if (fn_8023E724((void*)i)->z > 0.0f) {
+    if (GetPlayerPosition((void*)i)->z > 0.0f) {
         fn_8022DF48((void*)i);
         return 0;
     }
@@ -1083,7 +1083,7 @@ extern "C" s8 fn_8035AC84(u8* self, s32 i) {
         pos.z = 0.0f;
         if (hitsTiltedBox(self, pos)) {
             fn_8022DF48((void*)i);
-            f32 dy = *(f32*)(self + 0x10) - fn_8023E724((void*)i)->y;
+            f32 dy = *(f32*)(self + 0x10) - GetPlayerPosition((void*)i)->y;
             if (0.0f == dy) dy = lbl_8054287C;
             *(f32*)(self + 0x240) += dy;
             fn_8035A860(self, (void*)i, dy);
@@ -1108,7 +1108,7 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
     s32 room = *(s32*)(self + 0x4);
     s32 playerRoom = fn_8023DE58(obj);
     if (playerRoom != room) return 0;
-    if (fn_8023E724(obj)->z > 0.0f) {
+    if (GetPlayerPosition(obj)->z > 0.0f) {
         fn_8022DF48(obj);
         return 0;
     }
@@ -1120,7 +1120,7 @@ extern "C" s32 fn_8035AE9C(u8* self, void* obj) {
         pos.z = 0.0f;
         if (hitsTiltedBox(self, pos)) {
             fn_8022DF48(obj);
-            f32 dy = *(f32*)(self + 0x10) - fn_8023E724(obj)->y;
+            f32 dy = *(f32*)(self + 0x10) - GetPlayerPosition(obj)->y;
             if (self[0x24e] != 0 && 0.0f == dy) dy = lbl_8054287C;
             if (self[0x24e] == 0 && __fabsf(dy) <= lbl_80542880) dy = 0.0f;
             *(f32*)(self + 0x240) += dy;

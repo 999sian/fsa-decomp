@@ -456,7 +456,7 @@ extern "C" FallSound* fn_801F1184(void* this_);
 extern "C" void fn_801F0E34(void* this_, s32 p1, s32 p2);
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 r);
 
-extern "C" f32* fn_8023E724(s32 id);
+extern "C" f32* GetPlayerPosition(s32 id);
 extern "C" void fn_8023DFF4(s32 id, void* v);
 extern "C" s32 fn_80236228(s32 id);
 extern "C" void fn_80236074(s32 id, s32 n, s32 f);
@@ -519,9 +519,9 @@ extern "C" void fn_801BC244(char* this_) {
             f32 z;
             f32 scale;
             f32 playerX;
-            z = *(f32*)(this_ + 0x14) - fn_8023E724(*(s32*)(this_ + 0x2b8))[2] - lbl_8053EC30;
-            y = *(f32*)(this_ + 0x10) - fn_8023E724(*(s32*)(this_ + 0x2b8))[1];
-            playerX = fn_8023E724(*(s32*)(this_ + 0x2b8))[0];
+            z = *(f32*)(this_ + 0x14) - GetPlayerPosition(*(s32*)(this_ + 0x2b8))[2] - lbl_8053EC30;
+            y = *(f32*)(this_ + 0x10) - GetPlayerPosition(*(s32*)(this_ + 0x2b8))[1];
+            playerX = GetPlayerPosition(*(s32*)(this_ + 0x2b8))[0];
             scale = lbl_8053EC58;
             FallVec v(*(f32*)(this_ + 0xc) - playerX, y, z);
             v.x *= scale;

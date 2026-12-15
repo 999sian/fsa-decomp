@@ -33,7 +33,7 @@ extern "C" u8 Player_IsLinked(char* p);
 extern "C" s32 fn_802486A0(char* p);
 extern "C" s32 fn_8022EA0C(s32 h);
 extern "C" u8 fn_80230188(s32 h);
-extern "C" void* fn_8023E724(s32 h);
+extern "C" void* GetPlayerPosition(s32 h);
 extern "C" u8 fn_8023EA28(s32 h);
 extern "C" u8 fn_80234ECC(s32 h);
 extern "C" u8 fn_80235274(s32 h);
@@ -229,7 +229,7 @@ extern "C" void fn_8028676C(char* p) {
         *(f32*)(p + 0x10) <= lbl_80540410 &&
         fn_8022BC38(Player_GetLinkTargetIndex(p), *(s32*)(p + 0x3b4), p + 8)) {
         if (!fn_80234ECC(Player_GetLinkTargetIndex(p))) {
-            const JGeometry::TVec3f& a = *(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p)) - saved;
+            const JGeometry::TVec3f& a = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p)) - saved;
             f32 alen = ((const JGeometry::TVec2f&)a).length();
             const JGeometry::TVec3f& b = *(JGeometry::TVec3f*)(p + 8) - saved;
             f32 blen = ((const JGeometry::TVec2f&)b).length();
@@ -239,7 +239,7 @@ extern "C" void fn_8028676C(char* p) {
                 if ((!fn_80240DAC(p) && !fn_80240D8C(p) && !*(u8*)(p + 0x43e) &&
                     fn_8025197C(p, 1)) || (fn_802486A0(p) == 5 && fn_80240B84(p)) ||
                     *(s32*)(p + 0x1228) > 180) {
-                    f32* pos = (f32*)fn_8023E724(Player_GetLinkTargetIndex(p));
+                    f32* pos = (f32*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                     *(f32*)(p + 8) = pos[0];
                     *(f32*)(p + 0xc) = pos[1];
                     *(f32*)(p + 0x10) = pos[2];
@@ -319,7 +319,7 @@ extern "C" void fn_80286E10(u8* p) {
     if (fn_80230188(h)) {
         return;
     }
-    if (!(*(f32*)((u8*)fn_8023E724(h) + 0x8) <= lbl_80540410)) {
+    if (!(*(f32*)((u8*)GetPlayerPosition(h) + 0x8) <= lbl_80540410)) {
         return;
     }
     if (fn_8023EA28(h)) {
@@ -373,7 +373,7 @@ extern "C" void fn_80286E10(u8* p) {
             if (fn_80234134() || fn_8023EA28(h29)) {
                 continue;
             }
-            if (fn_8022BC38(h29, fn_8023DE58((void*)h28), fn_8023E724(h28))) {
+            if (fn_8022BC38(h29, fn_8023DE58((void*)h28), GetPlayerPosition(h28))) {
                 break;
             }
         } while (start != *(s32*)(p + 0x1224));
@@ -611,7 +611,7 @@ extern "C" void fn_802870C8(char* p) {
                         }
                         *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
                         *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
-                        pos = *(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p));
+                        pos = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                         *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
                         if (wasLower) {
                             *(JGeometry::TVec3f*)(p + 0xcb0) = *(JGeometry::TVec3f*)fn_8023E32C(Player_GetLinkTargetIndex(p));
@@ -629,7 +629,7 @@ extern "C" void fn_802870C8(char* p) {
                 *(u8*)(p + 0xcef) = 0;
                 *(s32*)(p + 0x3b4) = fn_8023DE58((void*)Player_GetLinkTargetIndex(p));
                 *(s32*)(p + 0xce4) = *(s32*)(p + 0x3b4);
-                pos = *(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p));
+                pos = *(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p));
                 *(JGeometry::TVec3f*)(p + 0xd1c) = *(JGeometry::TVec3f*)(p + 0xcbc) = pos;
                 if (wasLower) {
                     *(JGeometry::TVec3f*)(p + 0xcb0) = *(JGeometry::TVec3f*)fn_8023E32C(Player_GetLinkTargetIndex(p));
@@ -1007,7 +1007,7 @@ extern "C" void fn_802870C8(char* p) {
         if (*(s32*)(p + 0x1240) != 3) {
             fn_80251AEC(p, 3);
         }
-        pos.set(*(JGeometry::TVec3f*)fn_8023E724(Player_GetLinkTargetIndex(p)));
+        pos.set(*(JGeometry::TVec3f*)GetPlayerPosition(Player_GetLinkTargetIndex(p)));
         pos.z = 0.0f;
     }
     fn_80242BC0(p);

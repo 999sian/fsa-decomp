@@ -37,7 +37,7 @@ extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" u8 fn_801F23BC(void*, s32, void*, void*, void*, f32*, f32*, s32);
 extern "C" void fn_80143914(u8* p) {
     if (fn_801F3D94(p, 1) != 0 || fn_801F305C(p)) {
@@ -87,13 +87,13 @@ extern "C" void fn_80143914(u8* p) {
             if (room != fn_8023DE58(i)) continue;
             if (fn_80230188(i)) continue;
             if (fn_8022DCD8(i)) continue;
-            if (!((f32)__fabs(fn_8023E724(i)->x - *(f32*)(p + 0xc)) < 200.0f)) continue;
-            if (!((f32)__fabs(fn_8023E724(i)->y - *(f32*)(p + 0x10)) < 40.0f)) continue;
+            if (!((f32)__fabs(GetPlayerPosition(i)->x - *(f32*)(p + 0xc)) < 200.0f)) continue;
+            if (!((f32)__fabs(GetPlayerPosition(i)->y - *(f32*)(p + 0x10)) < 40.0f)) continue;
             f32 out1[3], out2[3];
-            if (!fn_801F23BC(p, *(s32*)(p + 4), p + 0xc, fn_8023E724(i), p + 0x80, out1, out2, 0)) {
+            if (!fn_801F23BC(p, *(s32*)(p + 4), p + 0xc, GetPlayerPosition(i), p + 0x80, out1, out2, 0)) {
                 *(s32*)(p + 0x234) = 0;
                 *(f32*)(p + 0x3c) = 2.0f;
-                if (fn_8023E724(i)->x < *(f32*)(p + 0xc)) *(f32*)(p + 0x3c) = -2.0f;
+                if (GetPlayerPosition(i)->x < *(f32*)(p + 0xc)) *(f32*)(p + 0x3c) = -2.0f;
                 PopoGame* game = lbl_8053AAF8;
                 *(s32*)(p + 0x238) = 50 + (s32)(100.0f * game->rnd.get_ufloat_1());
                 *(s32*)(p + 0x230) = 2;

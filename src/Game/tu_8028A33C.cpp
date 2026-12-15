@@ -72,7 +72,7 @@ extern "C" void fn_8028A39C(Actor* this_) {
 
 extern "C" s32 fn_80239470(void* box, s32 room, s32 handle);
 extern "C" void fn_80239914(void* box, s32 room, s32 handle);
-extern "C" Vec* fn_8023E724(s32 idx);
+extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" void fn_8023DFF4(s32 idx, Vec* v);
 extern "C" u8 fn_80230224(s32 idx, s32 b);
 extern "C" u8 fn_802300EC(s32 idx);
@@ -124,7 +124,7 @@ extern "C" void fn_8028A460(Actor* this_) {
     idx = fn_80239470(box, *(s32*)((u8*)p + 4), *(s32*)((u8*)p + 0x198));
     if (idx >= 0) {
         fn_80239914(box, *(s32*)((u8*)p + 4), *(s32*)((u8*)p + 0x198));
-        pos = fn_8023E724(idx);
+        pos = GetPlayerPosition(idx);
         d = pos->x;
         d = p->field_0C.x - d;
         if (__fabsf(d) >= 2.0f) {
@@ -163,7 +163,7 @@ extern "C" void fn_8028A460(Actor* this_) {
                 if (t <= 0.0f) {
                 *(JGeometry::TVec3f*)((u8*)p + 0x230) = *(JGeometry::TVec3f*)&p->field_0C;
                 *(f32*)((u8*)p + 0x234) += 16.0f;
-                other = *(JGeometry::TVec3f*)fn_8023E724(idx);
+                other = *(JGeometry::TVec3f*)GetPlayerPosition(idx);
                 fn_8023DFF4(idx, (Vec*)&(*(JGeometry::TVec3f*)((u8*)p+0x230) - other));
                 }
                 *(f32*)((u8*)p + 0x244) += 0.25f;

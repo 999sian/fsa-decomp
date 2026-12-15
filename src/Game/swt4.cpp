@@ -46,7 +46,7 @@ extern "C" void fn_802D8050(void*, u32, s32, s32);
 extern "C" void fn_8022E2D8(s32);
 extern "C" void fn_801F0D20(void*, s32);
 extern "C" u8 fn_8023077C();
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_80230498(s32, void*, s32, s32, s32, s32, s32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void fn_80230FD0(s32, s32);
@@ -117,7 +117,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         }
         if(fn_8023077C()) {
             for(i=0;i<4;i++) {
-                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 pos.x = ((s32)pos.x / 16)*16+8;
                 pos.y = ((s32)pos.y / 16)*16+8;
                 fn_80230498(i,&pos,0xe8,0xff,-128,-128,1);
@@ -139,7 +139,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
                 for(j=0;j<count;j++) {
                     u8* actor = (u8*)((Swt4ActorList*)GetActorPool())->actors[j];
                     if(actor && SWT4_U32(actor,0x1a0)==0x53575448 && p->switchId[i]==(SWT4_U32(actor,0x90)>>27)) {
-                        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                        JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                         pos.x=((s32)pos.x/16)*16+8;
                         pos.y=((s32)pos.y/16)*16+8;
                         fn_80230498(i,&pos,0xe8,0xff,-128,-128,1);
@@ -153,14 +153,14 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 3:
         for(i=0;i<4;i++) {
-            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
             fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
         }
         p->timer--;
         if(p->timer==0) {
             p->frame++;
             for(i=0;i<4;i++) {
-                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 fn_80230498(i,&pos,p->frame+0xdb,0xff,-128,-128,1);
                 if(p->frame==1) fn_80230FD0(i,0x10001);
             }
@@ -182,7 +182,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
             if(p->timer==p->delay) p->v10(0xff,1);
         } else {
             for(i=0;i<4;i++) {
-                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
             }
         }
@@ -195,7 +195,7 @@ extern "C" void fn_802A96B0(Swt4* p) {
         break;
     case 5:
         for(i=0;i<4;i++) {
-            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
             fn_8030C210(SWT4_PTR(lbl_8053AB10,0x24),&pos);
         }
         if(p->timer==0) {

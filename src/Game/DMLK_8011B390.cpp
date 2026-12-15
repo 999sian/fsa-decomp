@@ -194,7 +194,7 @@ extern "C" void fn_8010DF78(u8* this_);
 extern "C" void fn_8030C210(u8* view, u8* pos);
 extern "C" void fn_8011B3F0(u8* this_);
 extern "C" void fn_802303FC(s32 idx, f32* v, s32 flag);
-extern "C" Vec* fn_8023E724(s32 i);
+extern "C" Vec* GetPlayerPosition(s32 i);
 extern "C" void fn_801186B0(void* r, s32 v);
 extern "C" void fn_801F0E34(u8* this_, s32 id, s32 flag);
 extern "C" u8 fn_801F2B7C(u8* this_, s32 a, s32 b, s32 c);
@@ -289,7 +289,7 @@ extern "C" void fn_8011C308(u8* this_) {
         j = 0;
         JGeometry::TVec3f* pv = &v11;
         for (; j < 4; j++) {
-            *pv = *(JGeometry::TVec3f*)fn_8023E724(j);
+            *pv = *(JGeometry::TVec3f*)GetPlayerPosition(j);
             *pv += *(JGeometry::TVec3f*)(this_ + 0x26c);
             fn_802303FC(j, &pv->x, 0xff);
         }
@@ -312,7 +312,7 @@ extern "C" void fn_8011C308(u8* this_) {
             break;
         }
         if (*(s32*)((u8*)fn_8011921C() + 8) >= 0x52d) {
-            v20 = *(JGeometry::TVec3f*)fn_8023E724(0);
+            v20 = *(JGeometry::TVec3f*)GetPlayerPosition(0);
             v20.y -= lbl_8053C838;
             for (int i = 0; i < 4; i++) {
                 fn_802303FC(i, &v20.x, 0xff);
@@ -636,7 +636,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
             fn_80230BF4(i, 3);
         }
         *(JGeometry::TVec3f*)(this_ + 0x260) = *(JGeometry::TVec3f*)(this_ + 0x24);
-        p = (Vec*)fn_8023E724(0);
+        p = (Vec*)GetPlayerPosition(0);
         *(JGeometry::TVec3f*)(this_ + 0x26c) = dmlkDivide(*(JGeometry::TVec3f*)(this_ + 0x24) - *(JGeometry::TVec3f*)p, lbl_8053C820);
         break;
     }
@@ -681,7 +681,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         fn_800FEB78(this_ + 0x278, 4);
         *(s32*)(this_ + 0x23c) = 0;
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, (Vec*)fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, (Vec*)GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
@@ -801,7 +801,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
             fn_80230BF4(i, 3);
         }
         *(Vec*)(this_ + 0x260) = *(Vec*)(this_ + 0x24);
-        p = fn_8023E724(0);
+        p = GetPlayerPosition(0);
         pos = (Vec*)(this_ + 0x24);
         k = lbl_8053C820;
         *(f32*)(this_ + 0x26c) = (pos->x - p->x) / k;
@@ -864,7 +864,7 @@ extern "C" void fn_8011B878(u8* this_, s32 id) {
         fn_800FEB78(this_ + 0x278, 4);
         *(s32*)(this_ + 0x23c) = 0;
         for (i = 0; i < 4; i++) {
-            fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         }
         break;
     }

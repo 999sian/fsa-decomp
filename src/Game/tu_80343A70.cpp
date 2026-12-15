@@ -94,7 +94,7 @@ extern "C" void* ActorPool_GetByHandle(void*,s32);
 extern "C" void fn_801F37AC(void*,u32,void*,s32,s32,s32);
 extern "C" s32 fn_801F82CC(void*,void*,u8,f32);
 extern "C" s32 fn_801F285C(void*,s32,s32,s32,s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_801F0E34(void*,u32,s32);
 extern "C" void fn_801F71A4(f32*,f32,f32,f32);
 extern "C" void fn_801F714C(u16*,u16,s32,s32);
@@ -141,8 +141,8 @@ extern "C" void fn_80343D90(char* p) {
                 s32 player=fn_801F285C(p,0,0,1,-1);
                 if(player>=0) {
                     I7(p,0x24c)=player;I7(p,0x238)=10;I7(p,0x108)=1;
-                    delta.x=F7(p,0x2a4)-F7(fn_8023E724(I7(p,0x24c)),0);
-                    delta.y=F7(p,0x2a8)-F7(fn_8023E724(I7(p,0x24c)),4);
+                    delta.x=F7(p,0x2a4)-F7(GetPlayerPosition(I7(p,0x24c)),0);
+                    delta.y=F7(p,0x2a8)-F7(GetPlayerPosition(I7(p,0x24c)),4);
                     {f32 angle=JMath::atanTable_.atan2_(delta.x,delta.y);H7(p,0x2a2)=(s16)(angle*lbl_80542360);}
                     H7(p,0x294)=H7(p,0x2a2);
                     F7(p,0x34c)=lbl_80542364*JMath::sincosTable_.sinShort(H7(p,0x294));
@@ -192,8 +192,8 @@ states:
         case 0:
             for(s32 i=0;i<4;i++) {
                 if(fn_8023A51C(i)) {
-                    delta.x=F7(fn_8023E724(i),0)-F7(p,0xc);
-                    delta.y=F7(fn_8023E724(i),4)-F7(p,0x10);
+                    delta.x=F7(GetPlayerPosition(i),0)-F7(p,0xc);
+                    delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
                     f32 xx=delta.x*delta.x,yy=delta.y*delta.y;
                     if(!(xx+yy>lbl_8054236C)) {
                         I7(p,0x238)=60;
@@ -214,8 +214,8 @@ states:
             } break;
         case 1:
             for(s32 i=0;i<4;i++) {
-                delta.x=F7(fn_8023E724(i),0)-F7(p,0xc);
-                delta.y=F7(fn_8023E724(i),4)-F7(p,0x10);
+                delta.x=F7(GetPlayerPosition(i),0)-F7(p,0xc);
+                delta.y=F7(GetPlayerPosition(i),4)-F7(p,0x10);
                 f32 xx=delta.x*delta.x,yy=delta.y*delta.y;
                 if(!(xx+yy>lbl_80542374)) {
                     I7(p,0x238)=120;
@@ -309,8 +309,8 @@ states:
                 if(I7(p,0x230)==2) fn_801EEC98(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),0,0);
                 else fn_801EEC98(p,I7(p,0x198),0,0,0,(s32*)(p+0x244),I7(p,0x24c),2);
                 if(I7(p,0x244)>=0) {
-                    delta.x=F7(fn_8023E724(I7(p,0x244)),0)-F7(p,0xc);
-                    delta.y=F7(fn_8023E724(I7(p,0x244)),4)-F7(p,0x10);
+                    delta.x=F7(GetPlayerPosition(I7(p,0x244)),0)-F7(p,0xc);
+                    delta.y=F7(GetPlayerPosition(I7(p,0x244)),4)-F7(p,0x10);
                     {f32 angle=JMath::atanTable_.atan2_(delta.x,delta.y);H7(p,0x2a2)=(s16)(angle*lbl_80542360);}
                 }
         {
@@ -344,10 +344,10 @@ states:
             if(I7(p,0x244)>=0) {
                 F7(p,0x34c)=lbl_80542364*JMath::sincosTable_.sinShort(H7(p,0x294));
                 F7(p,0x350)=lbl_80542364*JMath::sincosTable_.cosShort(H7(p,0x294));
-                if(F7(fn_8023E724(I7(p,0x244)),0)>F7(p,0x2a4)) I7(p,0x254)=0;else I7(p,0x254)=2;
+                if(F7(GetPlayerPosition(I7(p,0x244)),0)>F7(p,0x2a4)) I7(p,0x254)=0;else I7(p,0x254)=2;
                 char* segment=p+12;char* frames=p+4;
                 for(s32 i=1;i<7;i++) {
-                    if(F7(fn_8023E724(I7(p,0x244)),0)>F7(segment,0x2a4)) I7(frames,0x254)=0;else I7(frames,0x254)=2;
+                    if(F7(GetPlayerPosition(I7(p,0x244)),0)>F7(segment,0x2a4)) I7(frames,0x254)=0;else I7(frames,0x254)=2;
                     segment+=12;frames+=4;
                 }
             } else {F7(p,0x34c)=lbl_80542350;F7(p,0x350)=lbl_80542350;}

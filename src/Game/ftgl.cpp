@@ -54,7 +54,7 @@ extern "C" s32 fn_801F68E0(void* p);
 extern "C" u8 fn_80233E40(s32 i);
 extern "C" u8 fn_8023EA28(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void* lbl_8053AAF8;
@@ -98,8 +98,8 @@ static inline s32 ftglPickTarget(char* p) {
         s32 room = room0;
         s32 r = fn_8023DE58(i);
         if (r == room && !fn_80233E40(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
-            side = fn_8023E724(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
-            fn_80230498(i, fn_8023E724(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
+            side = GetPlayerPosition(i)->x > *(f32*)(p + 0xc) ? 1 : 0;
+            fn_80230498(i, GetPlayerPosition(i), side + 0x3c, 0xff, -0x80, -0x80, 1);
             fn_80230BF4(i, side);
         }
     }
@@ -111,7 +111,7 @@ static inline s32 ftglPickTarget(char* p) {
         room = *(s32*)(p + 0x4);
         s32 r = fn_8023DE58(id);
         if (r == room) {
-            f32 d = PSVECSquareDistance((Vec*)(p + 0xc), fn_8023E724(id));
+            f32 d = PSVECSquareDistance((Vec*)(p + 0xc), GetPlayerPosition(id));
             if (d < bestD) {
                 bestD = d;
                 best = id;
@@ -133,7 +133,7 @@ static inline s32 ftglNearestPlayer(char* p) {
         room = *(s32*)(p + 0x4);
         s32 r = fn_8023DE58(id);
         if (r == room) {
-            f32 d = PSVECSquareDistance((Vec*)(p + 0xc), fn_8023E724(id));
+            f32 d = PSVECSquareDistance((Vec*)(p + 0xc), GetPlayerPosition(id));
             if (d < bestD) {
                 bestD = d;
                 best = id;

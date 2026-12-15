@@ -51,7 +51,7 @@ extern "C" void fn_8029D498(ThclActor* this_) {
 
 extern "C" void fn_8029D4A4(void) {}
 
-extern "C" Vec3* fn_8023E724(s32 player);
+extern "C" Vec3* GetPlayerPosition(s32 player);
 extern "C" u8 fn_80236BEC(s32 player);
 extern "C" u8 fn_8022E438(s32 p, s32 q);
 extern "C" u8 fn_8023B0F4(s32 player, Box* box, s32 room, s32 a, f32 f);
@@ -61,7 +61,7 @@ extern u8* lbl_8053AAF8;
 
 // THCL update (vtable slot 3)
 extern "C" void fn_8029D4A8(ThclActor* this_) {
-    Vec3* src = fn_8023E724(this_->mTrackedPlayer);
+    Vec3* src = GetPlayerPosition(this_->mTrackedPlayer);
     this_->mPos.x = src->x;
     this_->mPos.y = src->y;
     this_->mPos.z = src->z;

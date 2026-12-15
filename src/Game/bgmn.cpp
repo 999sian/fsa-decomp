@@ -58,7 +58,7 @@ extern "C" {
 void Bgmn_EmptyHook(void) {}
 
 extern "C" s32 fn_8023DE58(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern void* lbl_8053AAF8;
 extern "C" void fn_802E5CA8(char* p) {
@@ -91,7 +91,7 @@ extern "C" void fn_802E5CA8(char* p) {
             for (i = 0; i < 4; i++) {
                 u8 on = bgmnPlayerOn(i);
                 if (on == 1 && *(s32*)(p + 4) == fn_8023DE58(i)) {
-                    JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                         *(s32*)(p + 0x258) = i;
                         *(u16*)(p + 0x94) = i;
@@ -105,7 +105,7 @@ extern "C" void fn_802E5CA8(char* p) {
         } else {
             *(s32*)(p + 0x25c) = fn_8022EA0C(0);
             if (*(s32*)(p + 4) == fn_8023DE58(*(s32*)(p + 0x25c))) {
-                JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(p + 0x25c)));
+                JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
                 if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                     *(s32*)(p + 0x258) = *(s32*)(p + 0x25c);
                     *(u16*)(p + 0x94) = *(s32*)(p + 0x25c);
@@ -115,7 +115,7 @@ extern "C" void fn_802E5CA8(char* p) {
     } else if (((u8*)lbl_8053AAF8)[0x7e] == 1) {
         for (i = 0; i < 4; i++) {
             if (*(s32*)(p + 4) == fn_8023DE58(i)) {
-                JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 if (bgmnInArea(pt, minX, minY, maxX, maxY)) {
                     *(s32*)(p + 0x258) = i;
                     *(u16*)(p + 0x94) = i;
@@ -173,7 +173,7 @@ extern "C" void fn_802E5CA8(char* p) {
                                     if (mode == 2) {
                                         return;
                                     }
-                                    JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(k));
+                                    JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(k));
                                     if (bgmnInArea(pt, x0, y0, x1, y1)) {
                                         return;
                                     }
@@ -210,7 +210,7 @@ extern "C" void fn_802E5CA8(char* p) {
         if (fn_80230188(*(s32*)(p + 0x25c))) {
             *(s32*)(p + 0x258) = *(s32*)(p + 0x24c);
         } else {
-            JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(p + 0x25c)));
+            JGeometry::TVec3<f32> pt(*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x25c)));
             n = *(s32*)((char*)GetActorPool() + 0x1008);
             for (j = 0; j < n; j++) {
                 char* o = *(char**)((char*)GetActorPool() + j * 4 + 8);

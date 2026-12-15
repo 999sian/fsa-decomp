@@ -352,7 +352,7 @@ extern "C" void fn_8022FEB8(void*,s32,s32,s32,s32);
 extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
 extern "C" s32 fn_8022FD8C(s32);
 extern "C" s32 fn_8037E54C(s32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" u8 fn_802300EC(s32);
 extern "C" u8 fn_8038C678(s32,s32,s32,s32,const JGeometry::TVec3<f32>&,s32);
 extern "C" void fn_8022FF8C(s32,void*,s32,s32,s32,s32);
@@ -517,7 +517,7 @@ extern "C" void fn_8037BC30(u8* p) {
             *(s32*)(p+0x250)=fn_8037E54C(*(s32*)(p+0x244));
         else if(*(u8*)(lbl_8050DB0C+4)) *(s32*)(p+0x250)=*(s16*)(lbl_8050DB0C+6);
         if(*(s32*)(p+0x244)<0) break;
-        if(fn_8023E724(*(s32*)(p+0x244))[2]!=0.0f) break;
+        if(GetPlayerPosition(*(s32*)(p+0x244))[2]!=0.0f) break;
         if(!fn_802300EC(*(s32*)(p+0x244))) break;
         {s32 handle=*(s32*)(p+0x198);s32 room=*(s32*)(p+4);posCall=*(JGeometry::TVec3<f32>*)(p+0xc);
         if(!fn_8038C678(*(s32*)(p+0x244),*(s32*)(p+0x250),handle,room,posCall,16)) break;}

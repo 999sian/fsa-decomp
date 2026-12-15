@@ -18,7 +18,7 @@ extern f32 lbl_8053BFB8;
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u32 fn_8022EA0C(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" const f32 sincosTable___5JMath[];
 extern const f32 lbl_8053BFF4;
 extern f32 lbl_8053BFF8;
@@ -206,8 +206,8 @@ extern "C" void fn_800F802C(void* this_) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023F264(i) && (s32)fn_8022EA0C(i) == i && !(self[0x16] & (1 << i)) && fn_8023DE58(i) == 0) {
                 JGeometry::TVec2<f32> d;
-                d.x = fn_8023E724(i)[0] - *(f32*)self;
-                d.y = fn_8023E724(i)[1] - *(f32*)(self + 4);
+                d.x = GetPlayerPosition(i)[0] - *(f32*)self;
+                d.y = GetPlayerPosition(i)[1] - *(f32*)(self + 4);
                 if (d.length() < *(f32*)(self + 0x10)) {
                     d.x = *(f32*)self;
                     d.y = *(f32*)(self + 4);
@@ -438,8 +438,8 @@ extern "C" void fn_800F8BAC(void* this_) {
         s32 hit = fn_801F285C(this_, 0, 0, 1, -1);
         if (hit >= 0) {
             JGeometry::TVec3<f32> dir(0.0f, 0.0f, 0.0f);
-            dir.x = fn_8023E724(hit)[0] - self->mPos.x;
-            dir.y = fn_8023E724(hit)[1] - self->mPos.y;
+            dir.x = GetPlayerPosition(hit)[0] - self->mPos.x;
+            dir.y = GetPlayerPosition(hit)[1] - self->mPos.y;
             dir.normalize();
             dir.scale(-1.0f);
             self->mVel.x = 1.5f * dir.x;
@@ -1723,7 +1723,7 @@ extern "C" void fn_800FCCCC(void* this_) {
         *(f32*)(p + 0x25c) = 0.0f;
         fn_801EEC98(this_, *(void**)(p + 0x198), &a, &b, &c, &idx, 0, 0);
         if (idx >= 0) {
-            f32* q = fn_8023E724(idx);
+            f32* q = GetPlayerPosition(idx);
             if (q[1] - *(f32*)(p + 0x10) < lbl_8053C0A8) {
                 p[0x254]++;
                 *(s32*)(p + 0x234) = 0;

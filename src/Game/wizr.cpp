@@ -156,7 +156,7 @@ extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" u8 fn_801F2B7C(char* a, s32 b, s32 c, s32 d);
 extern "C" int fn_801EEC98(char* a, void* h, u16* ang, s32* quad, f32* dist, s32* who, int g, int i);
 extern "C" void fn_80154590(void* box, f32 a, f32 b, f32 c, f32 d);
-extern "C" void* fn_8023E724(s32 player);
+extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void fn_801F0E34(char* a, u32 b, u32 c);
 extern char* lbl_8053AB10;
 extern s32 lbl_80466838[7];
@@ -359,7 +359,7 @@ extern "C" void fn_80176B88(char* this_) {
                 for (i = 0; i < 4; i++) {
                     f32 s;
                     f32 r;
-                    fn_80178F10((f32*)(this_ + 0xc), (f32*)fn_8023E724(who));
+                    fn_80178F10((f32*)(this_ + 0xc), (f32*)GetPlayerPosition(who));
                     s = JMASSin(*(s32*)(this_ + 0x250) << 14);
                     r = fn_80154744() * 64.0f + 64.0f;
                     *(f32*)(this_ + 0xc) += r * s;
@@ -885,8 +885,8 @@ extern "C" void fn_80176B88(char* this_) {
             for (p = 0; p < 4; p++) {
                 if (fn_8023F264(p) && !fn_80230188(p) && !fn_8022DCD8(p) && wizrPlayerInRoom(*(s32*)(this_ + 4), p) &&
                     !fn_80236B50(p) && !fn_8022D534(p)) {
-                    f32 dx = *(f32*)(this_ + 0xc) - ((f32*)fn_8023E724(p))[0];
-                    f32 dy = *(f32*)(this_ + 0x10) - ((f32*)fn_8023E724(p))[1];
+                    f32 dx = *(f32*)(this_ + 0xc) - ((f32*)GetPlayerPosition(p))[0];
+                    f32 dy = *(f32*)(this_ + 0x10) - ((f32*)GetPlayerPosition(p))[1];
                     if (lbl_8053DC04 == dist || dist > fn_80154378(dx * dx + dy * dy)) {
                         f32 angle;
                         dist = fn_80154378(dx * dx + dy * dy);
@@ -906,7 +906,7 @@ extern "C" void fn_80176B88(char* this_) {
             }
             if (who >= 0 && fn_80236228(who) > 0) {
                 fn_802362C4(who, -1);
-                newId = Actor_CreateByID(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), fn_8023E724(nearest), 0x1b0000, -1, -1);
+                newId = Actor_CreateByID(GetActorPool(), 'RUPY', *(s32*)(this_ + 4), GetPlayerPosition(nearest), 0x1b0000, -1, -1);
                 if (newId >= 0) {
                     char* other = (char*)ActorPool_GetByHandle(GetActorPool(), newId);
                     if (other != 0) {

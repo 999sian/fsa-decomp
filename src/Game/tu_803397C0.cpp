@@ -379,7 +379,7 @@ extern "C" void* fn_8022F340(s32);
 extern "C" s32 fn_802357E0(void*);
 extern "C" void fn_802359A4(void*,s32);
 extern "C" void fn_801F6718(void*,void*,s32,void*,s32,s32);
-extern "C" s32 fn_8023E724(s32);
+extern "C" s32 GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_801F37AC(void*,s32,s32,s32,s32,s32);
 extern const f32 lbl_80542114;
@@ -524,7 +524,7 @@ s32 room=*(s32*)(self + 0x4);
 void* obj=fn_8022F340(i);
 fn_801F6718(GetActorPool(),obj,room,self+0xc,n,0);
 }
-s32 value=fn_8023E724(i);s32 other=fn_8023B6CC(i);
+s32 value=GetPlayerPosition(i);s32 other=fn_8023B6CC(i);
 fn_801F37AC(self,other,value,0,hit,i);
 *(s32*)(self + 0x230)=3;break;
 }}

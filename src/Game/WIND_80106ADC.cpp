@@ -30,7 +30,7 @@ extern "C" u8 fn_8022D75C(s32 player);
 extern "C" u8 fn_80230188(s32 player);
 extern "C" s32 fn_8022CAF8(s32 player);
 extern "C" u8 fn_8022F478(s32 player);
-extern "C" void* fn_8023E724(s32 player);
+extern "C" void* GetPlayerPosition(s32 player);
 extern "C" u16 fn_80226850(void* pos, s32 room);
 extern "C" void fn_8023DFF4(s32 player, void* vel);
 
@@ -76,7 +76,7 @@ extern "C" void fn_80106ADC(u8* this_, s32 mode) {
         if (fn_8022D75C(i)) continue;
         if (fn_80230188(i)) continue;
         if (fn_8022CAF8(i) == 4 && fn_8022F478(i)) continue;
-        if ((u16)(fn_80226850(fn_8023E724(i), room = fn_8023DE58(i)) - 0x3EE) <= 1) continue;
+        if ((u16)(fn_80226850(GetPlayerPosition(i), room = fn_8023DE58(i)) - 0x3EE) <= 1) continue;
         fn_8023DFF4(i, &v);
     }
 }

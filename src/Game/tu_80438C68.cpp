@@ -82,7 +82,7 @@ extern "C" f32 lbl_80543C40;
 extern "C" f32 lbl_80543C44;
 extern "C" void* GetActorPool(void);
 extern "C" u32 fn_8022EA0C(u32 a);
-extern "C" void* fn_8023E724(u32 i);
+extern "C" void* GetPlayerPosition(u32 i);
 extern "C" s32 fn_8023DE58(u32 i);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, s32 id, void* pos, u32 arg5, s32 arg6, s32 arg7);
 extern "C" u8 fn_8022ADB0(void);
@@ -119,7 +119,7 @@ extern "C" void fn_80438C68(u8* p) {
             s32 id;
             u32 pos;
             u32 a5 = *(u32*)(p + 0x48);
-            pos = (u32)fn_8023E724(fn_8022EA0C(0));
+            pos = (u32)GetPlayerPosition(fn_8022EA0C(0));
             id = fn_8023DE58(0);
             *(s32*)(p + 0x44) = Actor_CreateByID(GetActorPool(), 0x544e474c, id, (void*)pos, a5, -1, -1);
             p[0x5f] = fn_8022ADB0();

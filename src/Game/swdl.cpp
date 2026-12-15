@@ -10,7 +10,7 @@ extern "C" {
 
 void Swdl_EmptyHook(void) {}
 
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_8030C210(void* p, void* pos);
 extern "C" s32 fn_80236228(s32 i);
 extern "C" s32 fn_8023077C(void);
@@ -78,7 +78,7 @@ extern "C" void fn_802F0330(u8* p) {
     u8* q;
     if (*(s32*)(p+0x244)>=1) {
         for(i=0;i<4;++i) {
-            pos=*fn_8023E724(i);
+            pos=*GetPlayerPosition(i);
             fn_8030C210(*(void**)(lbl_8053AB10+0x24), &pos);
         }
     }
@@ -89,7 +89,7 @@ extern "C" void fn_802F0330(u8* p) {
         if(total<2000) break;
         if((u8)fn_8023077C()!=1) break;
         for(i=0;i<4;++i) {
-            pos=*fn_8023E724(i);
+            pos=*GetPlayerPosition(i);
             fn_80230498(i, &pos, 46, 255, 2, -128, 1);
         }
         *(s32*)(p+0x24c)=0;
@@ -121,7 +121,7 @@ extern "C" void fn_802F0330(u8* p) {
             ++*(s32*)(p+0x24c);
             *(s32*)(p+0x250)=((s32*)lbl_8046F628)[*(s32*)(p+0x24c)];
             for(i=0;i<4;++i) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if(*(s32*)(p+0x24c)<6) { fn_80230498(i, &pos, *(s32*)(p+0x24c)+0x2e, 255, 2, -128, 1); }
                 else if(*(s32*)(p+0x24c)==8) {
                     fn_80230498(i, &pos, 953, 255, 2, -128, 1);
@@ -144,7 +144,7 @@ extern "C" void fn_802F0330(u8* p) {
         --*(s32*)(p+0x250);
         if(*(s32*)(p+0x250)==0) { *(s32*)(p+0x250)=4; *(s32*)(p+0x244)=4; }
         for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 954, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 955, 255, 2, -128, 1); }
@@ -155,7 +155,7 @@ extern "C" void fn_802F0330(u8* p) {
         --*(s32*)(p+0x250);
         if(*(s32*)(p+0x250)==0) { *(s32*)(p+0x250)=100; *(s32*)(p+0x244)=5; }
         for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 956, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 957, 255, 2, -128, 1); }
@@ -166,7 +166,7 @@ extern "C" void fn_802F0330(u8* p) {
         --*(s32*)(p+0x250);
         if(*(s32*)(p+0x250)==0) { *(s32*)(p+0x244)=6; *(s32*)(p+0x250)=60; }
         for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
@@ -177,7 +177,7 @@ extern "C" void fn_802F0330(u8* p) {
             fn_80230F44(0,0x100002d);
             for(i=0,q=p;i<4;++i,q+=4) {
                 if(Swdl_isPlayer(i)==1) fn_80236ED8(i,2);
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 *(void**)(q+0x234)=SpawnParticleEffect(*(void**)(p+4),&pos,lbl_80541438,0x26a,1,3,0,0,1);
             }
         }
@@ -189,10 +189,10 @@ extern "C" void fn_802F0330(u8* p) {
             *(s32*)(p+0x24c)=0;
             *(s32*)(p+0x250)=2;
             *(s16*)(p+0x260)=0;
-            for(i=0;i<4;++i) { pos=*fn_8023E724(i); fn_80230498(i, &pos, 219, 255, 2, -128, 1); }
+            for(i=0;i<4;++i) { pos=*GetPlayerPosition(i); fn_80230498(i, &pos, 219, 255, 2, -128, 1); }
         } else {
             for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
@@ -205,10 +205,10 @@ extern "C" void fn_802F0330(u8* p) {
         if(*(s32*)(p+0x250)==0) {
             *(s16*)(p+0x260)+=0x1000;
             for(i=0,q=p;i<4;++i,q+=4) {
-                JGeometry::TVec3<f32> point=*fn_8023E724(i);
+                JGeometry::TVec3<f32> point=*GetPlayerPosition(i);
                 if(*(s32*)(p+0x24c)<11) {
                     if(*(void**)(q+0x234)) {
-                        JGeometry::TVec3<f32> ring=*fn_8023E724(i);
+                        JGeometry::TVec3<f32> ring=*GetPlayerPosition(i);
                         ring.x=lbl_8054143C*JMACosShort(*(s16*)(p+0x260))+ring.x;
                         ring.y=lbl_8054143C*JMASinShort(*(s16*)(p+0x260))+ring.y;
                         UpdateEmitterPosition(*(void**)(q+0x234),&ring,1,3,1);
@@ -249,7 +249,7 @@ extern "C" void fn_802F0330(u8* p) {
             }
             lbl_8053AEC8[0x5c]=255-*(s32*)(p+0x25c);
         } else --*(s32*)(p+0x250);
-        for(i=0;i<4;++i) { pos=*fn_8023E724(i); fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
+        for(i=0;i<4;++i) { pos=*GetPlayerPosition(i); fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
         break;
     case 9:
         if(fn_80230534(0)) {
@@ -257,7 +257,7 @@ extern "C" void fn_802F0330(u8* p) {
             fn_8045873C(lbl_8053AF80,0);
         }
         for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }
@@ -280,7 +280,7 @@ extern "C" void fn_802F0330(u8* p) {
             lbl_8053AEC8[0x5c]=255-*(s32*)(p+0x25c);
         } else --*(s32*)(p+0x250);
         for (i=0, q=p; i<4; ++i,q+=4) {
-                pos=*fn_8023E724(i);
+                pos=*GetPlayerPosition(i);
                 if (fn_8023DE58(i)>=8) {
                     if (*(s32*)(p+0x250) & *(s32*)(q+0x264)) { fn_80230498(i, &pos, 958, 255, 2, -128, 1); }
                     else { fn_80230498(i, &pos, 959, 255, 2, -128, 1); }

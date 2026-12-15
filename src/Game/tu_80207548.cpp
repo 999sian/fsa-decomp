@@ -65,7 +65,7 @@ extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 id);
 extern "C" s32 fn_801CB434(s32 a, f32* b, s32 c);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 
 static inline bool isPlayerInArea(s32 area, s32 player) {
     return area == fn_8023DE58(player);
@@ -112,7 +112,7 @@ extern "C" void fn_802075D8(Layout_80207548* this_, u16 idx) {
             if (area == fn_8023DE58(kind) && (u8)this_->v17(this_->field_04, (f32*)&v)) {
                 Actor* a = (Actor*)ActorPool_GetByHandle(GetActorPool(), id);
                 if (a != 0) {
-                    JGeometry::TVec2f dir(fn_8023E724(kind)[0] - v.x, fn_8023E724(kind)[1] - v.y);
+                    JGeometry::TVec2f dir(GetPlayerPosition(kind)[0] - v.x, GetPlayerPosition(kind)[1] - v.y);
                     dir.normalize();
                     dir.scale(2.0f);
                     vel.set(dir.x, dir.y, a->field_3C.z);

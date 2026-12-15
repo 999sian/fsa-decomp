@@ -129,7 +129,7 @@ s32 SpawnParticleEffect(u32 id, void* p, f32 f, u32 a, u32 b, u32 c, u32 d, u32 
 extern const f32 lbl_8053F774;
 void fn_801F0E34(Actor* a, u32 code, u32 z);
 s32 fn_801F285C(Actor* a, f32* b, u32* c, u32 e, s32 d);
-void* fn_8023E724(u32 i);
+void* GetPlayerPosition(u32 i);
 u32 fn_8023B6CC(u32 i);
 u32 fn_801F37AC(Actor* a, u32 x, void* p, u32 d, u32 buf, u32 i);
 void fn_801CD150(void* src, f32* dst);
@@ -1400,7 +1400,7 @@ extern "C" u8 fn_801F2FAC(Actor* a) {
     for (i = 0; (s32)i < 4; i++) {
         u32 buf[2];
         if ((s32)i == (s32)fn_801F285C(a, 0, buf, 1, i)) {
-            acc = (acc | fn_801F37AC(a, fn_8023B6CC(i), fn_8023E724(i), 0, buf[0], i)) & 0xff;
+            acc = (acc | fn_801F37AC(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i)) & 0xff;
         }
     }
     return acc;
@@ -1415,7 +1415,7 @@ extern "C" u32 fn_801F305C(Actor* a) {
     for (i = acc; (s32)i < 4; i++) {
         u32 buf[2];
         if ((s32)i == (s32)fn_801F285C(a, 0, buf, 1, i)) {
-            acc = (fn_801F37AC(a, fn_8023B6CC(i), fn_8023E724(i), 0, buf[0], i) | acc) & 0xff;
+            acc = (fn_801F37AC(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i) | acc) & 0xff;
         }
     }
     if ((u8)acc == 0) {
@@ -1438,12 +1438,12 @@ extern "C" void fn_801F32F4(Actor* a) {
         }
         if (ok != 0) {
             f32 v[3];
-            fn_801CD150(fn_8023E724(i), v);
+            fn_801CD150(GetPlayerPosition(i), v);
             p->field_1AC[0].x = v[0];
             p->field_1AC[0].y = v[1];
             p->field_1AC[0].z = v[2];
         } else {
-            f32* q = (f32*)fn_8023E724(i);
+            f32* q = (f32*)GetPlayerPosition(i);
             p->field_1AC[0].x = q[0];
             p->field_1AC[0].y = q[1];
             p->field_1AC[0].z = q[2];
@@ -1491,7 +1491,7 @@ extern "C" u8 fn_801F2740(const Actor* a, s32 b) {
         id = a->field_04;
         u8* mgr = (u8*)fn_802D6A9C();
         if (mgr[id + 0x131df] == 0) {
-            if (__fabs(a->field_0C.z - ((f32*)fn_8023E724(i))[2]) > lbl_8053F748) {
+            if (__fabs(a->field_0C.z - ((f32*)GetPlayerPosition(i))[2]) > lbl_8053F748) {
                 continue;
             }
         }
@@ -1560,7 +1560,7 @@ extern "C" u32 fn_801F2A10(Actor* a, s32 b, u32 p3, u32 p4, u32 p5) {
         id = a->field_04;
         buf = (u8*)fn_802D6A9C();
         if (buf[id + 0x131df] == 0) {
-            volatile f32* p = (f32*)fn_8023E724(i);
+            volatile f32* p = (f32*)GetPlayerPosition(i);
             f32 z = p[2];
             if (__fabs(a->field_0C.z - z) > lbl_8053F748) {
                 continue;
@@ -1593,7 +1593,7 @@ void Actor::v04() {
             if (id != (s32)fn_8023DE58(i)) {
                 continue;
             }
-            const f32* p = (const f32*)fn_8023E724(i);
+            const f32* p = (const f32*)GetPlayerPosition(i);
             JGeometry::TBox2<f32> box = rect;
             JGeometry::TBox2<f32> other(-12.0f + p[0], -28.0f + p[1] - p[2], 12.0f + p[0], 12.0f + p[1] - p[2]);
             if (box.intersect(other)) {
@@ -1677,7 +1677,7 @@ extern "C" s32 fn_801F285C(register Actor* a, register f32* b, register u32* c, 
         id = a->field_04;
         u8* manager = (u8*)fn_802D6A9C();
         if ((manager + 0x10000)[id + 0x31df] == 0) {
-            volatile f32* p = (f32*)fn_8023E724(r);
+            volatile f32* p = (f32*)GetPlayerPosition(r);
             f32 z = p[2];
             if (__fabs(a->field_0C.z - z) > lbl_8053F748) r = -1;
         }
@@ -2470,8 +2470,8 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
         if (fn_8022D534(i)) continue;
 
         if (cls == 1) {
-            dx = a->field_0C.x - ((f32*)fn_8023E724(i))[0];
-            dy = a->field_0C.y - ((f32*)fn_8023E724(i))[1];
+            dx = a->field_0C.x - ((f32*)GetPlayerPosition(i))[0];
+            dy = a->field_0C.y - ((f32*)GetPlayerPosition(i))[1];
         } else {
             FnBox16 box;
             u8* p;
@@ -2483,8 +2483,8 @@ extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f3
                 p += 0xdc;
             }
             box = *(FnBox16*)p;
-            dx = a->field_0C.x - (((f32*)fn_8023E724(i))[0] - ((f32*)&box)[0]);
-            dy = a->field_0C.y - (((f32*)fn_8023E724(i))[1] - ((f32*)&box)[1]);
+            dx = a->field_0C.x - (((f32*)GetPlayerPosition(i))[0] - ((f32*)&box)[0]);
+            dy = a->field_0C.y - (((f32*)GetPlayerPosition(i))[1] - ((f32*)&box)[1]);
         }
 
         if (mode == 0 || mode == 2) {

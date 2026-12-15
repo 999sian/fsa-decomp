@@ -112,7 +112,7 @@ extern "C" void fn_80230FD0(s32 h, s32 id);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void* a, s32 b);
 extern "C" void fn_8030FDC0(void* a, s32 b);
-extern "C" void* fn_8023E724(s32 h);
+extern "C" void* GetPlayerPosition(s32 h);
 extern "C" void fn_80230498(s32 h, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_802362C4(s32 h, s32 id);
 extern void* lbl_8053AD30;
@@ -144,7 +144,7 @@ extern "C" void fn_80311214(u8* this_) {
                     if (obj != 0 && *(s32*)((u8*)obj + 0x1a0) == 0x474d424c) {
                         fn_8030FDC0(obj, *(s32*)(this_ + 0x238));
                     }
-                    JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x234)));
+                    JGeometry::TVec3f tmp(*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x234)));
                     f32 y = tmp.y - lbl_805417A4;
                     f32 z = tmp.z;
                     *(f32*)(this_ + 0x248) = tmp.x;
@@ -180,7 +180,7 @@ extern "C" void fn_80311214(u8* this_) {
             *(f32*)(this_ + 0x24c) = *(f32*)(this_ + 0x24c) - lbl_805417A8;
             if (*(u8*)(this_ + 0x254) != 0) {
                 *(s32*)(this_ + 0x244) = *(s32*)(this_ + 0x244) + 1;
-                fn_80230498(*(s32*)(this_ + 0x234), fn_8023E724(*(s32*)(this_ + 0x234)), *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
+                fn_80230498(*(s32*)(this_ + 0x234), GetPlayerPosition(*(s32*)(this_ + 0x234)), *(s32*)(this_ + 0x244) + 0xed, 0xff, -0x80, -0x80, 1);
             }
             break;
         }

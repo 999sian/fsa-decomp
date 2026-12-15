@@ -19,7 +19,7 @@ extern "C" void fn_802D9FBC(void);
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, s32 kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" f64 fabs(f64 x);
-extern "C" void* fn_8023E724(s32 id);
+extern "C" void* GetPlayerPosition(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
 extern "C" s32 fn_80237774(s32 id);
 extern "C" u8 fn_8023F264(s32 id);
@@ -92,7 +92,7 @@ extern "C" void fn_802B7CD8(void* this_) {
 #pragma opt_dead_code off
 #pragma opt_propagation off
 extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
-    JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_+0x298));
+    JGeometry::TVec3f tgt=*(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_+0x298));
     s32 dxi=(s32)(f32)fabs(*(f32*)(this_+0xc)-tgt.x);
     if(dxi<40) *(s32*)(this_+0x250)=1;
     else if(*(f32*)(this_+0xc)<tgt.x) *(s32*)(this_+0x250)=2;
@@ -101,7 +101,7 @@ extern "C" void fn_802B7D1C(char* this_, s32 idx, s32 mode) {
     s32 room=*(s32*)(this_+4);
     s32 otherRoom=fn_8023DE58(*(s32*)(this_+0x298));
     if(otherRoom==room) {
-        JGeometry::TVec2f* source=(JGeometry::TVec2f*)fn_8023E724(*(s32*)(this_+0x298));
+        JGeometry::TVec2f* source=(JGeometry::TVec2f*)GetPlayerPosition(*(s32*)(this_+0x298));
         JGeometry::TVec2f delta(source->x,source->y);
         *(JGeometry::TVec2f*)(this_+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(this_+0xc));
         ((JGeometry::TVec2f*)(this_+0x284))->normalize();
@@ -210,7 +210,7 @@ extern "C" void fn_802B8078(char* this_) {
             SpawnParticleEffect(*(s32*)(this_ + 4), &v, 0x17d, 1, 0, 0, 0, 1, lbl_80540ACC);
             fn_8015F8FC(*(void**)((char*)lbl_8053AB10 + 0x30), *(s32*)(this_ + 4), this_ + 0xc, 3);
             *(JGeometry::TVec3f*)(this_ + 0x28c) = *(JGeometry::TVec3f*)(this_ + 0xc);
-            JGeometry::TVec3f* src = (JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x298));
+            JGeometry::TVec3f* src = (JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x298));
             *(JGeometry::TVec3f*)(this_ + 0xc) = *src;
             *(s32*)(this_ + 4) = *(s32*)(this_ + 0x29c);
             *(s32*)(this_ + 0x244) = 0xb4;
@@ -360,7 +360,7 @@ L156:
                 *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x238) + lbl_80540AD4 * sincosTable___5JMath[(u16)*(s32*)(this_+0x274) >> 5].second;
             }
         } else {
-            JGeometry::TVec3f p = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(this_ + 0x298));
+            JGeometry::TVec3f p = *(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(this_ + 0x298));
             p.y -= lbl_80540AD8;
             JGeometry::TVec2f delta(p.x,p.y);
             *(JGeometry::TVec2f*)(this_+0x284)=subtractVec(delta, *(JGeometry::TVec2f*)(this_+0xc));

@@ -172,7 +172,7 @@ extern "C" void fn_80134DE4(void* game, s32 a, s32 b);
 extern "C" void fn_8037AE00(void* p);
 extern "C" void fn_8037AE30(void* p);
 extern "C" WpcnVec* fn_8023E32C(s32 i);
-extern "C" WpcnVec* fn_8023E724(s32 i);
+extern "C" WpcnVec* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80230360(s32 i);
 extern "C" void fn_80230498(s32 i, const WpcnVec& pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" u16 fn_8023CBC0(s32 i);
@@ -220,7 +220,7 @@ extern "C" void fn_80130FAC(char* p, s32 state) {
     case 4:
         for (i = 0; i < 4; i++) {
             s32 id = fn_8023CBC0(i);
-            fn_80230498(i, *fn_8023E724(i), id, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, *GetPlayerPosition(i), id, 0xff, -0x80, -0x80, 1);
         }
         for (i = 0; i < 4; i++) {
             fn_80230FD0(i, 0x10003);
@@ -239,7 +239,7 @@ extern "C" void fn_80130FAC(char* p, s32 state) {
         fn_8023077C();
         *(s32*)(p + 0x278) = 0;
         for (i = 0; i < 4; i++) {
-            WpcnVec pos(*fn_8023E724(i));
+            WpcnVec pos(*GetPlayerPosition(i));
             pos.z = lbl_8053CCCC;
             fn_80230498(i, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
@@ -352,7 +352,7 @@ extern "C" void fn_801313BC(char* p) {
         s32 i = 0;
         WpcnVec* posPtr = &pos;
         for (; i < 4; i++) {
-            *posPtr = *fn_8023E724(i);
+            *posPtr = *GetPlayerPosition(i);
             posPtr->y -= *(f32*)(p + 0x27c);
             fn_80230498(i, *posPtr, 0xb0, 0xff, -0x80, -0x80, 1);
         }
@@ -408,11 +408,11 @@ extern "C" void fn_801313BC(char* p) {
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
-            pos = *fn_8023E724(player);
+            pos = *GetPlayerPosition(player);
             fn_801CD950(height, lbl_8053CCD4, *(f32*)(p + 0x27c));
             fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
-        if (fn_8023E724(0)->z >= lbl_8053CCCC) {
+        if (GetPlayerPosition(0)->z >= lbl_8053CCCC) {
             fn_80130FAC(p, 6);
         }
         break;
@@ -423,7 +423,7 @@ extern "C" void fn_801313BC(char* p) {
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
-            pos = *fn_8023E724(player);
+            pos = *GetPlayerPosition(player);
             fn_801CD950(height, lbl_8053CCD4, *(f32*)(p + 0x27c));
             fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
@@ -442,7 +442,7 @@ extern "C" void fn_801313BC(char* p) {
         s32 i = 0;
         f32* height = &pos.z;
         for (; i < 4; i++) {
-            pos = *fn_8023E724(i);
+            pos = *GetPlayerPosition(i);
             if (fn_801CD950(height, lbl_8053CCA0, *(f32*)(p + 0x27c)) == 0) {
                 done = 1;
             }

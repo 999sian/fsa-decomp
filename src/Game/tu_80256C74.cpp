@@ -1275,21 +1275,21 @@ extern "C" void fn_80259830(u8* p0) {
                 }
             }
                         if (U8(p, 0x3f8) < 4) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+0)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 0 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 6) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+1)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 1 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 10) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+2)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 2 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 14) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+3)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 3 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 18) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+4)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 4 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 20) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+5)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 5 + 8*S32(p,0x3dc));
             } else if (U8(p, 0x3f8) < 24) {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+6)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 6 + 8*S32(p,0x3dc));
             } else {
-                U8(p, 0x3f9) = (tables->frames290[S32(p,0x3dc)]+7)[0];
+                U8(p, 0x3f9) = *((u8*)tables->frames290 + 7 + 8*S32(p,0x3dc));
             }
             if (!fn_80247594(p, 1)) {
                 U8(p, 0xb84) = 0;
@@ -2733,7 +2733,7 @@ extern "C" void fn_8025D9FC(u8* p) {
 extern "C" void fn_80276E5C(void*);
 extern "C" void fn_802709C8(void*);
 extern "C" s32 fn_8023A1A4(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void fn_80248004(void*,s32,s32);
 extern "C" u8 fn_80224B88(void*,s32);
 extern "C" u8 fn_80224E88(void*,s32);
@@ -2776,7 +2776,7 @@ if(counter==0&&U8(p,0xce8)==0){U8(p,0xce8)=1;S32(p,0xbac)=value;}
 else if(counter>0){S32(p,0xbac)=value;}}
 if(fn_8026FC20(p)==4&&S32(p,0xba8)==0){
 S32(p,0xba8)=1;
-JGeometry::TVec3<f32>* v=fn_8023E724(Player_GetLinkTargetIndex(p));
+JGeometry::TVec3<f32>* v=GetPlayerPosition(Player_GetLinkTargetIndex(p));
 F32(p,8)=v->x;F32(p,0xc)=v->y;F32(p,0x10)=v->z;
 }
 }else{

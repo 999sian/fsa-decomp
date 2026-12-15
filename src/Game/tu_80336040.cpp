@@ -17,7 +17,7 @@ extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" void fn_80230AD4(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80388EEC(s32 i);
 extern "C" void fn_80230FD0(s32 i, void* p);
 extern "C" void fn_80230F44(s32 i, s32 v);
@@ -161,7 +161,7 @@ extern "C" void fn_80336298(Actor* self) {
             *(s32*)(p + 0x230) = 2;
             *(s32*)(p + 0x234) = 0x5a;
             *(s32*)(p + 0x25c) = 10;
-            *(JGeometry::TVec3<f32>*)(p + 0x294) = *(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(p + 0x24c));
+            *(JGeometry::TVec3<f32>*)(p + 0x294) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x24c));
         }
         break;
     case 2: {
@@ -316,7 +316,7 @@ extern "C" u8 fn_80336C44(Actor* a, s32 b, f32* c) {
     return L::tile(c, b);
 }
 #pragma opt_propagation reset
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_8022E438(s32 i, s32 b);
 extern "C" s32 fn_8022CAF8(s32 i);
@@ -330,7 +330,7 @@ extern "C" void fn_80336E08(Actor* self) {
     *(s32*)(p + 0x24c) = *(s32*)(p + 0x90) & 3;
     *(s32*)(p + 0x250) = (*(s32*)(p + 0x90) >> 2) & 3;
     *(s32*)(p + 0x254) = 1;
-    *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(p + 0x24c));
+    *(JGeometry::TVec3<f32>*)(p + 0xc) = *(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p + 0x24c));
     *(JGeometry::TVec3<f32>*)(p + 0x24) = *(JGeometry::TVec3<f32>*)(p + 0xc);
     *(s32*)(p + 4) = fn_8023DE58(*(s32*)(p + 0x24c));
     for (i = 0; i < 4; i++) {

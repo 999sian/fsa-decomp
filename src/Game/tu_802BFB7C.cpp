@@ -145,7 +145,7 @@ extern "C" void* lbl_8053AD70;
 extern "C" const u32 lbl_8046D4F0[];
 extern "C" const f32 lbl_80540C3C;
 extern "C" void fn_8037AE30(void* a);
-extern "C" void* fn_8023E724(s32 a);
+extern "C" void* GetPlayerPosition(s32 a);
 extern "C" s32 fn_8023DE58(s32 a);
 extern "C" void* GetActorPool(void);
 extern "C" void Actor_CreateByID(void* a, u32 id, void* rec, void* d, s32 e, s32 f, s32 g);
@@ -186,7 +186,7 @@ extern "C" BOOL fn_802BFF30(u8* this_, s32 room) {
     i = 0;
     offset = 0;
     for (; i < 4; i++, offset += 0x1000000) {
-        JGeometry::TVec3<f32> source(*(Vec*)fn_8023E724(i));
+        JGeometry::TVec3<f32> source(*(Vec*)GetPlayerPosition(i));
         Vec pos;
         pos.x = xOffset + source.x;
         pos.y = source.y - yOffset;
@@ -315,7 +315,7 @@ extern "C" void fn_802C0570(char* p) {
         u8 bit = 1;
         for (s32 i = 0; i < 4; i++, bit <<= 1) {
             if (flag & bit) {
-                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
                 s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
                 s32 mode = fn_80230CFC(i);

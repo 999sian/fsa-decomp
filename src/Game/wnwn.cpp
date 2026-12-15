@@ -274,7 +274,7 @@ extern "C" s32 fn_8023DE58(s32 i);
 static inline bool wnwnPlayerInRoom(int i, s32 room) {
     return room == fn_8023DE58(i);
 }
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_801EEC98(void* this_, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
 extern "C" s32 fn_80138A30(void* game);
 extern "C" u8 fn_8022F478(s32 i);
@@ -441,7 +441,7 @@ extern "C" void fn_80184FC0(char* this_) {
         if (WN_S32(0x240) == 0 && WN_S32(0x23c) != 0) {
             for (int i = 0; i < 4; i++) {
                 if (fn_8023F264(i) && wnwnPlayerInRoom(i, WN_S32(4))) {
-                    diff.sub(*fn_8023E724(i), WN_VEC(0xc));
+                    diff.sub(*GetPlayerPosition(i), WN_VEC(0xc));
                     if (diff.squared() < lbl_8053DF90) {
                         fn_801EEC98(this_, WN_S32(0x198), (u16*)(this_ + 0x272), 0, 0, 0, i, 2);
                         WN_S32(0x230) = 2;
@@ -538,7 +538,7 @@ extern "C" void fn_80184FC0(char* this_) {
             for (int i = 0; i < 4; i++) {
                 if (i != WN_S32(0x260) && fn_8023F264(i) && !fn_8022F478(i) &&
                     wnwnPlayerInRoom(i, WN_S32(4))) {
-                    diff.sub(*fn_8023E724(i), WN_VEC(0xc));
+                    diff.sub(*GetPlayerPosition(i), WN_VEC(0xc));
                     if (diff.squared() < lbl_8053DFB4) {
                         WN_S32(0x254) = i;
                         WN_S32(0x238) = 0;

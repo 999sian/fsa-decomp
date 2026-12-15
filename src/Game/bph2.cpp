@@ -305,7 +305,7 @@ extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8022F514(s32 idx);
 extern "C" s32 fn_8022F3DC(s32 idx);
 extern "C" u8 fn_8022D75C(s32 idx);
@@ -661,14 +661,14 @@ extern "C" void fn_8018AFFC(char* this_) {
         if (lbl_8053E0F8 != *(f32*)(this_ + 0x284) && *(s32*)(this_ + 0x244) == 0) {
             for (i = 0; i < 4; i++) {
                 if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i) && !fn_8022F478(i) && !fn_80230188(i)) {
-                    dx = *(f32*)(this_ + 0x2d0) - fn_8023E724(i)[0];
-                    dy = *(f32*)(this_ + 0x2d4) - fn_8023E724(i)[1];
+                    dx = *(f32*)(this_ + 0x2d0) - GetPlayerPosition(i)[0];
+                    dy = *(f32*)(this_ + 0x2d4) - GetPlayerPosition(i)[1];
                     if (fn_80154378(dx * dx + dy * dy) < lbl_8053E0FC) {
                         if (fn_802308E0(i) != 1) return;
                         *(u8*)(this_ + 0x29c) = 1;
                         fn_801F0E34(this_, 0x40024, 0);
                         *(s32*)(this_ + 0x27c) = i;
-                        fn_8018E8C0((f32*)(this_ + 0x2dc), fn_8023E724(i));
+                        fn_8018E8C0((f32*)(this_ + 0x2dc), GetPlayerPosition(i));
                         *(s32*)(this_ + 0x230) = 0xa;
                         return;
                     }
@@ -820,7 +820,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0xb:
         if (*(s32*)(this_ + 0x27c) >= 0) {
             if (fn_8023F264(*(s32*)(this_ + 0x27c)) && fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x27c))) {
-                fn_8018E8C0((f32*)(this_ + 0x2dc), fn_8023E724(*(s32*)(this_ + 0x27c)));
+                fn_8018E8C0((f32*)(this_ + 0x2dc), GetPlayerPosition(*(s32*)(this_ + 0x27c)));
             } else {
                 *(s32*)(this_ + 0x27c) = -1;
             }
@@ -940,8 +940,8 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x13:
         if (*(s32*)(this_ + 0x254) >= 0 && fn_8023F264(*(s32*)(this_ + 0x254)) &&
             fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
-            dx = fn_8023E724(*(s32*)(this_ + 0x254))[0] - *(f32*)(this_ + 0xc);
-            dy = (fn_8023E724(*(s32*)(this_ + 0x254))[1] - lbl_8053E120) - *(f32*)(this_ + 0x10);
+            dx = GetPlayerPosition(*(s32*)(this_ + 0x254))[0] - *(f32*)(this_ + 0xc);
+            dy = (GetPlayerPosition(*(s32*)(this_ + 0x254))[1] - lbl_8053E120) - *(f32*)(this_ + 0x10);
             if (fn_80154378(dx * dx + dy * dy) > lbl_8053E0CC) {
                 *(f32*)(this_ + 0x2ac) = lbl_8053E18C * fn_801544FC(fn_8015465C(dx, dy));
                 *(f32*)(this_ + 0x2b0) = lbl_8053E18C * fn_801544E4(fn_8015465C(dx, dy));
@@ -964,7 +964,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x14:
         if (*(s32*)(this_ + 0x254) >= 0 && fn_8023F264(*(s32*)(this_ + 0x254)) &&
             fn_8015461C(this_) == fn_8023DE58(*(s32*)(this_ + 0x254))) {
-            fn_8018E8C0((f32*)(this_ + 0x2c4), fn_8023E724(*(s32*)(this_ + 0x254)));
+            fn_8018E8C0((f32*)(this_ + 0x2c4), GetPlayerPosition(*(s32*)(this_ + 0x254)));
         }
         *(f32*)(this_ + 0x2ac) = lbl_8053E0C8;
         *(f32*)(this_ + 0x2b0) = lbl_8053E0C8;
@@ -978,7 +978,7 @@ extern "C" void fn_8018AFFC(char* this_) {
     case 0x15:
         if (*(s32*)(this_ + 0x25c) == 0) {
             if (*(u8*)(this_ + 0x27a) == 0) {
-                fn_802303FC(*(s32*)(this_ + 0x254), fn_8023E724(*(s32*)(this_ + 0x254)), 0xff);
+                fn_802303FC(*(s32*)(this_ + 0x254), GetPlayerPosition(*(s32*)(this_ + 0x254)), 0xff);
                 break;
             }
             if (*(s32*)(this_ + 0x254) >= 0 && lbl_80539FC8 > -1 &&
@@ -1000,7 +1000,7 @@ extern "C" void fn_8018AFFC(char* this_) {
                 for (i = 0; i < 4; i++) {
                     if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i) && fn_8022F514(i) &&
                         *(s32*)(this_ + 0x254) == fn_8022F3DC(i)) {
-                        fn_8018E8C0(&sp38.x, fn_8023E724(i));
+                        fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
                         fn_801F71A4(&sp38.x, sp44.x, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         fn_801F71A4(&sp38.y, sp44.y, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                         fn_801F71A4(&sp38.z, sp44.z, lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
@@ -1014,8 +1014,8 @@ extern "C" void fn_8018AFFC(char* this_) {
                     }
                     *(s32*)(this_ + 0x23c) = 4;
                 }
-                dx = fn_8023E724(*(s32*)(this_ + 0x254))[0] - sp44.x;
-                dy = fn_8023E724(*(s32*)(this_ + 0x254))[1] - sp44.y;
+                dx = GetPlayerPosition(*(s32*)(this_ + 0x254))[0] - sp44.x;
+                dy = GetPlayerPosition(*(s32*)(this_ + 0x254))[1] - sp44.y;
                 if (fn_80154378(dx * dx + dy * dy) > lbl_8053E0E4) break;
                 fn_801F0E34(this_, 0x4005c, 0);
                 fn_8018E30C(this_, 7);
@@ -1031,7 +1031,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         fn_8018E8C0(&sp44.x, (f32*)lbl_804C18B8);
         sp44.x -= lbl_8053E120;
         fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
-        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, fn_8023E724(*(s32*)(this_ + 0x254)), &sp44, 0x1d)) break;
+        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, GetPlayerPosition(*(s32*)(this_ + 0x254)), &sp44, 0x1d)) break;
         fn_8018E8C0(&sp44.x, (f32*)(this_ + 0xc));
         sp44.y += lbl_8053E11C;
         lbl_80539FC8 = fn_8015461C(this_);
@@ -1052,7 +1052,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         for (i = 0; i < 4; i++) {
             if (i != *(s32*)(this_ + 0x254) && fn_8023F264(i) && fn_8022F514(i) &&
                 *(s32*)(this_ + 0x254) == fn_8022F3DC(i)) {
-                fn_8018E8C0(&sp38.x, fn_8023E724(i));
+                fn_8018E8C0(&sp38.x, GetPlayerPosition(i));
                 fn_801F71A4(&sp38.x, *(f32*)(this_ + 0x2c4), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 fn_801F71A4(&sp38.y, *(f32*)(this_ + 0x2c8), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
                 fn_801F71A4(&sp38.z, *(f32*)(this_ + 0x2cc), lbl_8053E134, lbl_8053E130 * *(f32*)(this_ + 0x290));
@@ -1306,7 +1306,7 @@ extern "C" void fn_8018AFFC(char* this_) {
         }
         if (lbl_80539FCC == 0xa) break;
         fn_8022CA6C(*(s32*)(this_ + 0x254), 5, 0);
-        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, fn_8023E724(*(s32*)(this_ + 0x254)), lbl_804C18B8, 0x1e)) break;
+        if (!fn_802317F0(*(s32*)(this_ + 0x254), lbl_80539FC8, GetPlayerPosition(*(s32*)(this_ + 0x254)), lbl_804C18B8, 0x1e)) break;
         lbl_80539FC8 = fn_8015461C(this_);
         fn_8018E8C0((f32*)lbl_804C18B8, (f32*)(this_ + 0x2a0));
         lbl_80539FCC = -1;
@@ -1340,7 +1340,7 @@ extern "C" s32 fn_8023DE58(s32 idx);
 extern "C" bool fn_8022F478(s32 idx);
 extern "C" bool fn_80230188(s32 idx);
 extern "C" void fn_8023061C(s32 idx, s32 p);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" void fn_8023DFF4(s32 idx, f32* pos);
 extern "C" bool fn_80236BEC(s32 idx);
 extern "C" void* GetActorPool(void);
@@ -1491,7 +1491,7 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             continue;
         }
         if (mode != 3) {
-            obj = fn_8023E724(i);
+            obj = GetPlayerPosition(i);
             if (!(obj[1] > *(f32*)(this_ + 0x10))) {
                 continue;
             }
@@ -1499,9 +1499,9 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
         f30 = *(f32*)(this_ + 0x10);
         f31 = *(f32*)(this_ + 0xc);
         f30 = f30 - lbl_8053E11C;
-        obj = fn_8023E724(i);
+        obj = GetPlayerPosition(i);
         f29 = obj[0] - f31;
-        obj = fn_8023E724(i);
+        obj = GetPlayerPosition(i);
         f32 dy = obj[1] - f30;
         f32 angle = JMath::atanTable_.atan2_(f29, dy);
         ang = (s32)(angle * lbl_8053E1B0);
@@ -1551,11 +1551,11 @@ extern "C" void fn_8018DC70(char* this_, s32 mode) {
             }
         }
         if (mode != 1) {
-            vec[0] -= 0.03f * (f32)fabs(fn_8023E724(i)[0] - f31);
+            vec[0] -= 0.03f * (f32)fabs(GetPlayerPosition(i)[0] - f31);
             if (vec[0] < 0.2f) {
                 vec[0] = 0.2f;
             }
-            vec[1] -= 0.005f * (f32)fabs(fn_8023E724(i)[1] - f30);
+            vec[1] -= 0.005f * (f32)fabs(GetPlayerPosition(i)[1] - f30);
             if (vec[1] < 0.2f) {
                 vec[1] = 0.2f;
             }

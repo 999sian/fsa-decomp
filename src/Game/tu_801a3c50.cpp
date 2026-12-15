@@ -12,7 +12,7 @@ extern "C" void fn_801F714C(u16*, u16, s32, s32);
 extern "C" f32 fn_801EE4F0();
 
 extern "C" u8* fn_802D6A9C(void);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_801F37AC(void*, s32, void*, s32, s32, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" void* SpawnParticleEffect(s32, void*, s32, s32, s32, s32, s32, s32, f32);
@@ -253,8 +253,8 @@ extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
     } else {
         if (kind==9) {
             kind=4;
-            f32 x=*(f32*)((u8*)this_+0xc)-((f32*)fn_8023E724(id))[0];
-            f32 y=*(f32*)((u8*)this_+0x10)-((f32*)fn_8023E724(id))[1];
+            f32 x=*(f32*)((u8*)this_+0xc)-((f32*)GetPlayerPosition(id))[0];
+            f32 y=*(f32*)((u8*)this_+0x10)-((f32*)GetPlayerPosition(id))[1];
             f32 angle=JMath::atanTable_.atan2_(-x,-y);
             mode=*(s32*)((u8*)this_+0x98);
             if (mode!=ClassifyBamAngleToQuadrant((u16)(s32)(angle*lbl_8053E5E0))) kind=5;
@@ -484,7 +484,7 @@ extern "C" s32 fn_8022F3DC(void* a);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_8023AA18(void* a, s32 room, void* b);
 extern "C" s32 fn_8023B520(void);
-extern "C" void* fn_8023E724(s32 player);
+extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void fn_801F37AC(void* this_, s32 a, void* pos, s32 b, s32 c, s32 d);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 flag);
 
@@ -516,7 +516,7 @@ extern "C" s32 fn_801A4D74(u8* this_, void* a4, void* a5) {
                 }
             }
             *(s32*)(this_ + 0x108) = d;
-            fn_801F37AC(this_, 0, fn_8023E724(id), 0, 4, -1);
+            fn_801F37AC(this_, 0, GetPlayerPosition(id), 0, 4, -1);
             if (*(s32*)(this_ + 0xBC) == 3) {
                 *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f);
             }
@@ -651,16 +651,16 @@ extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
   *(s32*)(self+0x10c)=id;
   if(kind==9) {
    kind=4;
-   f32 x=*(f32*)(self+0xc)-((f32*)fn_8023E724(id))[0];
-   f32 y=*(f32*)(self+0x10)-((f32*)fn_8023E724(id))[1];
+   f32 x=*(f32*)(self+0xc)-((f32*)GetPlayerPosition(id))[0];
+   f32 y=*(f32*)(self+0x10)-((f32*)GetPlayerPosition(id))[1];
    f32 angle=JMath::atanTable_.atan2_(-x,-y);
    s32 dir=*(s32*)(self+0x98);
    if(dir!=ClassifyBamAngleToQuadrant((u16)(s32)(angle*lbl_8053E5E0))) kind=5;
    if(*(s32*)(self+0xa4)) kind=5;
   }
   if(kind==16) {
-   f32 x=*(f32*)(self+0xc)-((f32*)fn_8023E724(id))[0];
-   f32 y=*(f32*)(self+0x10)-((f32*)fn_8023E724(id))[1];
+   f32 x=*(f32*)(self+0xc)-((f32*)GetPlayerPosition(id))[0];
+   f32 y=*(f32*)(self+0x10)-((f32*)GetPlayerPosition(id))[1];
    f32 angle=JMath::atanTable_.atan2_(-x,-y);
    s32 dir=*(s32*)(self+0x98);
    if(dir!=ClassifyBamAngleToQuadrant((u16)(s32)(angle*lbl_8053E5E0))) kind=4;

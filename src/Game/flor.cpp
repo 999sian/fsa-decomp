@@ -436,7 +436,7 @@ extern "C" void fn_8020E438(char* this_) {
 extern "C" void UpdateEmitterPosition(void* a, char* b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_801D05F8(char* this_, char* pos, f32 f);
 extern "C" void fn_801CD8E4(f32* out, f32 v, f32 lo, f32 hi);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_8023DFF4(s32 i, void* pos);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 fn_8023CBC0(s32 i);
@@ -494,7 +494,7 @@ extern "C" void fn_8020EB08(char* this_) {
             break;
         }
         if (ok) {
-            a = *(JGeometry::TVec3<f32>*)fn_8023E724(*(s32*)(this_ + 0x2b8));
+            a = *(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(this_ + 0x2b8));
             b = a;
             if (*(s32*)(this_ + 0x248) == 6) {
                 x = *(f32*)(this_ + 0xc);
@@ -698,7 +698,7 @@ extern "C" void fn_8020ED5C(char* this_, s32 st) {
         switch (*(s32*)(this_ + 0x248)) {
         case 2:
         case 3:
-            f32* p = (f32*)fn_8023E724(*(s32*)(this_ + 0x2b8));
+            f32* p = (f32*)GetPlayerPosition(*(s32*)(this_ + 0x2b8));
             if (*(f32*)(this_ + 0xc) < p[0] - lbl_8053FA84) {
                 *(u32*)(this_ + 0x230) &= ~0x8000;
             } else {

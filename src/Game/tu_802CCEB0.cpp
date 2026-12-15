@@ -10,7 +10,7 @@ extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 r, s32 flag);
 extern "C" s32 fn_8023B8E4(f32* box, s32 room, f32* pos, s32 flag);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" u8 fn_8023AAF8(s32 i, f32* box, s32 room, void* out);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_802A381C(void* mgr, void* pos, s32 room, s32 id);
 extern "C" void fn_802A3948(void* mgr, void* pos, s32 a, s32 room, s32 id);
 extern "C" void fn_801F0E34(void* actor, u32 id, s32 a);
@@ -97,8 +97,8 @@ extern "C" void fn_802CCF14(u8* p) {
         }
         for (i = 0; i < 4; i++) {
             if (slotA[i] >= 0) {
-                f32 dx = *(f32*)(p + 0xc) - fn_8023E724(i)[0];
-                f32 dy = *(f32*)(p + 0x10) - fn_8023E724(i)[1];
+                f32 dx = *(f32*)(p + 0xc) - GetPlayerPosition(i)[0];
+                f32 dy = *(f32*)(p + 0x10) - GetPlayerPosition(i)[1];
                 f32 d = std::sqrtf(dx * dx + dy * dy);
                 if (d < 100.0f) {
                     *(s32*)(p + 0x23c) = (s32)d >> 3;
@@ -110,8 +110,8 @@ extern "C" void fn_802CCF14(u8* p) {
                     break;
                 }
             } else if (slotB[i] >= 0) {
-                f32 dx = *(f32*)(p + 0xc) - fn_8023E724(i)[0];
-                f32 dy = *(f32*)(p + 0x10) - fn_8023E724(i)[1];
+                f32 dx = *(f32*)(p + 0xc) - GetPlayerPosition(i)[0];
+                f32 dy = *(f32*)(p + 0x10) - GetPlayerPosition(i)[1];
                 f32 d = std::sqrtf(dx * dx + dy * dy);
                 if (d < 40.0f) {
                     *(s32*)(p + 0x23c) = (s32)d >> 3;
@@ -171,8 +171,8 @@ extern "C" void fn_802CCF14(u8* p) {
         for (i = 0; i < 4; i++) {
             if (slotA[i] >= 0) {
                 *(s32*)(p + 0x230) = 2;
-                f32 dx = *(f32*)(p + 0xc) - fn_8023E724(i)[0];
-                f32 dy = *(f32*)(p + 0x10) - fn_8023E724(i)[1];
+                f32 dx = *(f32*)(p + 0xc) - GetPlayerPosition(i)[0];
+                f32 dy = *(f32*)(p + 0x10) - GetPlayerPosition(i)[1];
                 f32 d = std::sqrtf(dx * dx + dy * dy);
                 *(s32*)(p + 0x23c) = (s32)d >> 3;
                 *(s32*)(p + 0x230) = 6;

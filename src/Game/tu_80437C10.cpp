@@ -15,7 +15,7 @@ extern "C" const u16 lbl_80543C00[4];
 extern "C" void* lbl_8053AB10;
 extern "C" void* lbl_8053AED0;
 extern "C" void* sManager__8JUTVideo;
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_8030C5F0(void*, void*, s32, s32, void*);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, s32, s32, s32, s32, f32);
@@ -91,7 +91,7 @@ extern "C" void fn_80437C10(u8* self) {
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_80437F78(u8* p) {
-    f32* v = (f32*)fn_8023E724(0);
+    f32* v = (f32*)GetPlayerPosition(0);
     *(f32*)(p + 0xc) = v[0];
     *(f32*)(p + 0x10) = v[1];
     *(f32*)(p + 0x14) = v[2];

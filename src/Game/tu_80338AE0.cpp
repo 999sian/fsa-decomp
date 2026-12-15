@@ -51,14 +51,14 @@ extern "C" void fn_80338AE0(void) {
 
 extern "C" void fn_801F0E34(void* obj, u32 a, u32 b);
 extern "C" u8 fn_80230188(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 inline void sortWarpPlayers(s32* order) {
     s32* start = &order[1];
     for(s32 n=4;n>0;n--) {
         s32* cur=start;
         for(s32 i=1;i<n;i++) {
-            JGeometry::TVec3<f32> a(*(JGeometry::TVec3<f32>*)fn_8023E724(cur[-1]));
-            JGeometry::TVec3<f32> b(*(JGeometry::TVec3<f32>*)fn_8023E724(cur[0]));
+            JGeometry::TVec3<f32> a(*(JGeometry::TVec3<f32>*)GetPlayerPosition(cur[-1]));
+            JGeometry::TVec3<f32> b(*(JGeometry::TVec3<f32>*)GetPlayerPosition(cur[0]));
             if(a.x>b.x) {
                 s32 prev=i-1;
                 order[4]=order[prev]; order[prev]=cur[0]; cur[0]=order[4];
@@ -93,7 +93,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     }
     for(s32 j=0;j<4;j++) {
         if(fn_80230188(j) && (S32(actor,0x230)==2 || S32(actor,0x230)==3)) {
-            firstPos = *(JGeometry::TVec3<f32>*)fn_8023E724(j);
+            firstPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(j);
             if(S32(actor,0x230)!=1) {
                 firstPos += V3(actor,0x3c);
                 fn_801F71A4(&firstPos,16.0f*(f32)actor->rank[j]+(F32(actor,0xc)-24.0f),0.02f,10.0f);
@@ -109,7 +109,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
     case 0:
         for(s32 i=0;i<4;i++) {
             if(fn_8023F264(i) && !fn_8023EA28(i) && fn_8023561C(i) && !fn_80236B50(i)) {
-                JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 actor->inside[i] = pos->x >= left && pos->y >= bottom && pos->x < right && pos->y < top;
                 if(actor->inside[i]) {
                     S32(actor,0x234)++;
@@ -122,7 +122,7 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         }
         if(S32(actor,0x234)>=4 && fn_8023077C()) {
             for(s32 i=0;i<4;i++) {
-                activatePos = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                activatePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 if(fn_8022E970(i)>1 && fn_80234A88(i)) {
                     fn_8022CA6C(i,5,1);
                     actor->linked[i]=1;
@@ -137,8 +137,8 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         S32(actor,0x240)--;
         if(S32(actor,0x240)<=0) {
             for(s32 i=0;i<4;i++) {
-                if(F32(actor,0x258) < ((JGeometry::TVec3<f32>*)fn_8023E724(i))->y)
-                    F32(actor,0x258)=((JGeometry::TVec3<f32>*)fn_8023E724(i))->y;
+                if(F32(actor,0x258) < ((JGeometry::TVec3<f32>*)GetPlayerPosition(i))->y)
+                    F32(actor,0x258)=((JGeometry::TVec3<f32>*)GetPlayerPosition(i))->y;
             }
             order[0]=0;order[1]=1;order[2]=2;order[3]=3;
             sortWarpPlayers(order);
@@ -152,9 +152,9 @@ extern "C" void fn_80338AE4(WarpActor* p) {
             for(s32 i=0;i<4;i++) {
                 s32 owner;
                 if(fn_8022F514(i)==0) owner=i; else owner=fn_8022F3DC(i);
-                movePos = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                movePos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 if(actor->linked[owner]) {
-                    otherPos = *(JGeometry::TVec3<f32>*)fn_8023E724(owner);
+                    otherPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(owner);
                     s32 n=fn_8022E8D4(i);
                     f32 dx=movePos.x-otherPos.x;
                     if(dx<16.0f*(f32)n && dx > -16.0f*(f32)n) {
@@ -172,8 +172,8 @@ extern "C" void fn_80338AE4(WarpActor* p) {
         fn_801F0E34(actor,0x5003a,0);
         f32 maxY=0.0f;
         for(s32 i=0;i<4;i++) {
-            if(maxY<((JGeometry::TVec3<f32>*)fn_8023E724(i))->y)
-                maxY=((JGeometry::TVec3<f32>*)fn_8023E724(i))->y;
+            if(maxY<((JGeometry::TVec3<f32>*)GetPlayerPosition(i))->y)
+                maxY=((JGeometry::TVec3<f32>*)GetPlayerPosition(i))->y;
         }
         if(F32(actor,0x258)-maxY>30.0f) {S32(actor,0x244)=50;S32(actor,0x230)=3;}
         break;

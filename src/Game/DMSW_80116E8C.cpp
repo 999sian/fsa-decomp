@@ -85,7 +85,7 @@ extern "C" void fn_80234810(void);
 extern "C" void fn_802382D0(s32, s32);
 extern "C" void fn_80458FF0(void* a, s32 b, s32 c, s32 d);
 extern "C" void* lbl_8053AF80;
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230FD0(s32 player, s32 id);
 extern "C" void fn_80230BF4(s32 a, s32 b);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -230,7 +230,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
     case 5: {
         out = &pos5;
         for (i = 0, ids = lbl_8053C740, fx = (void**)p; i < 4; i++, ids++, fx++) {
-            *out = *fn_8023E724(i);
+            *out = *GetPlayerPosition(i);
             fx[0x288 / 4] = SpawnParticleEffect(*(s32*)(p + 4), out, *ids, 0, -1, 0, 0, 1, 1.0f);
             fx[0x298 / 4] = SpawnParticleEffect(*(s32*)(p + 4), &pos5, 0x475, 0, -1, 0, 0, 1, 1.0f);
         }
@@ -249,7 +249,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
         dx7 = lbl_8053C78C;
         dy7 = lbl_8053C790;
         for (k = 0; k < 4; k++) {
-            *out7 = *fn_8023E724(k);
+            *out7 = *GetPlayerPosition(k);
             pos7.x += dx7;
             pos7.y += dy7;
             SpawnParticleEffect(*(s32*)(p + 4), out7, 0xcb, 0, 0, 0, 0, 1, 1.0f);
@@ -270,7 +270,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
         pos11 = *(JGeometry::TVec3<f32>*)(p + 0xc);
         dy7 = lbl_8053C788;
         for (i = 0; i < 4; i++) {
-            JGeometry::TVec3<f32>* v = fn_8023E724(i);
+            JGeometry::TVec3<f32>* v = GetPlayerPosition(i);
             pos11.x = v->x;
             pos11.y = v->y;
             pos11.z = v->z;
@@ -279,7 +279,7 @@ extern "C" void fn_80117074(char* p, s32 n) {
         }
         for (i = 0; i < 4; i++) {
             fn_80230BF4(i, 3);
-            fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
             fn_80230FD0(i, 0x10015);
         }
         break;
@@ -420,7 +420,7 @@ static inline void dmswStartLift(char* this_) {
 static inline u8 dmswSpreadPlayers(char* this_) {
     u8 done = 0;
     for (s32 i = 0; i < 4; i++) {
-        JGeometry::TVec3<f32> pos = *fn_8023E724(i);
+        JGeometry::TVec3<f32> pos = *GetPlayerPosition(i);
         fn_801CD950((f32*)(this_ + 0x23c), lbl_8053C770, lbl_8053C774);
         fn_801CD950(&pos.x, *(f32*)(this_ + 0x244) + lbl_8053C778 * ((s32*)lbl_80464AB0)[i], *(f32*)(this_ + 0x23c) * (f32)((int*)lbl_80464AB0)[i]);
         fn_80230BF4(i, 2);
@@ -462,7 +462,7 @@ static inline void dmswSpawnFlash(char* this_) {
 static inline u8 dmswDropPlayers(char* this_) {
     u8 done = 0;
     for (s32 i = 0; i < 4; i++) {
-        JGeometry::TVec3<f32> pos = *fn_8023E724(i);
+        JGeometry::TVec3<f32> pos = *GetPlayerPosition(i);
         pos.y += lbl_8053C768;
         f32 lim = lbl_8053C76C + *(f32*)(this_ + 0x10);
         if (pos.y >= lim) {
@@ -516,7 +516,7 @@ extern "C" void fn_801177C0(char* this_) {
                 fn_80388CAC(0, *(s32*)(this_ + 0x198));
                 for (s32 i = 0; i < 4; i++) {
                     fn_80230BF4(i, 3);
-                    fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+                    fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
                 }
                 fn_80230534(0);
                 fn_801186B0(fn_8011921C(), 2);
@@ -565,7 +565,7 @@ extern "C" void fn_801177C0(char* this_) {
         break;
     case 8: {
         for (s32 i = 0; i < 4; i++) {
-            fn_80230498(i, fn_8023E724(i), *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, GetPlayerPosition(i), *(s32*)(this_ + 0x260), 0xff, -0x80, -0x80, 1);
             if (*(s32*)(this_ + 0x260) == 0xdc) {
                 fn_80230FD0(i, 0x10001);
             }

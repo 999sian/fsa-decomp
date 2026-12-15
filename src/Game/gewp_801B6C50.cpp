@@ -3,7 +3,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" u8 fn_801B7550(void);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 idx);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 idx);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119468(void* p, u32 a, u32 b);
 extern "C" void fn_8023EE28(s32 idx);
@@ -144,8 +144,8 @@ extern "C" void fn_801B6C54(Gewp* p) {
         }
         q = p;
         for (index = 0; index < 4; index++, q = (Gewp*)((u8*)q + 4)) {
-            SpawnParticleEffect(p->room, fn_8023E724(index), 0x3ae, 1, 1, 0, 0, 1, 1.0f);
-            q->eff[0] = SpawnParticleEffect(p->room, fn_8023E724(index), 0x3ac, 1, 1, 0, 0, 1, 1.0f);
+            SpawnParticleEffect(p->room, GetPlayerPosition(index), 0x3ae, 1, 1, 0, 0, 1, 1.0f);
+            q->eff[0] = SpawnParticleEffect(p->room, GetPlayerPosition(index), 0x3ac, 1, 1, 0, 0, 1, 1.0f);
         }
         p->timers[1] = 120;
         p->state = 1;
@@ -185,7 +185,7 @@ extern "C" void fn_801B6C54(Gewp* p) {
                 lbl_8053AB98 = 1;
                 lbl_8053ABE8 = 1;
                 for (index = 0; index < 4; index++) {
-                    JGeometry::TVec3<f32>* src = fn_8023E724(index);
+                    JGeometry::TVec3<f32>* src = GetPlayerPosition(index);
                     p->ppos[index].x = src->x;
                     p->ppos[index].y = src->y;
                     p->ppos[index].z = src->z;
@@ -193,15 +193,15 @@ extern "C" void fn_801B6C54(Gewp* p) {
                 p->timers[0] = 8;
                 p->x244 = 0x3f;
                 for (s32 i = 0; i < 4; i++) {
-                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x489, 0, 0, 0, 0, 1, 1.0f);
-                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x551, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, GetPlayerPosition(i), 0x489, 0, 0, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, GetPlayerPosition(i), 0x551, 0, 0, 0, 0, 1, 1.0f);
                 }
                 p->timers[1] = 240;
                 p->state = 4;
                 break;
             case 1:
                 for (s32 i = 0; i < 4; i++) {
-                    SpawnParticleEffect(p->room, fn_8023E724(i), 0x48a, 1, 1, 0, 0, 1, 1.0f);
+                    SpawnParticleEffect(p->room, GetPlayerPosition(i), 0x48a, 1, 1, 0, 0, 1, 1.0f);
                 }
                 p->timers[1] = 100;
                 p->state = 3;
@@ -308,7 +308,7 @@ extern "C" void fn_801B73B8(u8* this_) {
     *(s32*)(this_ + 0x238) = 0;
     *(s32*)(this_ + 0x23c) = 0;
     for (i = 0; i < 4; i++) {
-        f32* p = (f32*)fn_8023E724(i);
+        f32* p = (f32*)GetPlayerPosition(i);
         f32* d = (f32*)(this_ + i * 0xc + 0x264);
         d[0] = p[0];
         d[1] = p[1];

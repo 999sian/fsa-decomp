@@ -161,7 +161,7 @@ extern "C" void* SpawnParticleEffect(s32, void*, f32, s32, s32, s32, s32, s32, s
 extern "C" s32 fn_801F3D94(void*, s32);
 extern "C" u8 fn_801F2618(void*, s32, s32);
 extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" void fn_802A1688(void*, void*, s32, u32);
@@ -325,7 +325,7 @@ extern "C" void fn_80170450(char* self)
     }
     fn_801EEC98(self, *(s32*)(self + 0x198), &ang, &quad, &dist, &idx, 0, 0);
     if (idx >= 0) {
-        JGeometry::TVec3<f32>* v = fn_8023E724(idx);
+        JGeometry::TVec3<f32>* v = GetPlayerPosition(idx);
         *(f32*)(self + 0x32c) = v->x;
         *(f32*)(self + 0x330) = v->y;
         *(f32*)(self + 0x334) = v->z;
@@ -471,7 +471,7 @@ extern "C" void fn_80170450(char* self)
                 y1 += y;
                 if (Slr3_BothOnMap(*(void**)(lbl_8053AB10 + 0x24), a, b, x0, y0, x1, y1)) {
                     if (idx >= 0) {
-                        *(JGeometry::TVec3<f32>*)(self + 0x320) = *fn_8023E724(idx);
+                        *(JGeometry::TVec3<f32>*)(self + 0x320) = *GetPlayerPosition(idx);
                         s32 id = *(s32*)(self + 0x26c);
                         if (id != 0) {
                             char* p = (char*)ActorPool_GetByHandle(GetActorPool(), id);

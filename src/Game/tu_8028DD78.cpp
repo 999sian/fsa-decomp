@@ -19,7 +19,7 @@ extern "C" void* fn_8028DD78(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" f32* fn_8023E724(s32 index);
+extern "C" f32* GetPlayerPosition(s32 index);
 extern "C" s32 fn_80138A30(s32 value);
 extern "C" s32 fn_8022E970(s32 value);
 extern "C" u8 fn_8022F514(s32 index);
@@ -38,9 +38,9 @@ extern "C" void fn_8028DDD8(u8* param_1, s32* param_2) {
     for (i = 0; i < 4; i++, pf++) {
         s32 kind = *(s32*)(param_1 + 0x90) & 0xf;
         if (kind == 6 || kind == 7) {
-            *pf = fn_8023E724(i)[1];
+            *pf = GetPlayerPosition(i)[1];
         } else {
-            *pf = fn_8023E724(i)[0];
+            *pf = GetPlayerPosition(i)[0];
         }
     }
 
@@ -302,13 +302,13 @@ extern "C" void fn_8028E1EC(u8* this_) {
         box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
         box.addPos(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x10));
         for (i = 0; i < 4; i++) {
-            if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
+            if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
                 return;
             }
             if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
                 return;
             }
-            if (rasnPosInBox(*(JGeometry::TVec3<f32>*)fn_8023E724(i), box)) {
+            if (rasnPosInBox(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i), box)) {
                 fn_802381B8(i);
             }
         }
@@ -324,13 +324,13 @@ extern "C" void fn_8028E1EC(u8* this_) {
                 if (fn_80236B50(i)) {
                     return;
                 }
-                if (fn_8023E724(i)[2] > 0.0f && !fn_8023EA28(i)) {
+                if (GetPlayerPosition(i)[2] > 0.0f && !fn_8023EA28(i)) {
                     return;
                 }
                 if (!rasnSameRoom(fn_8023DE58(i), *(s32*)(this_ + 4))) {
                     return;
                 }
-                if (rasnPosInBox(*(JGeometry::TVec3<f32>*)fn_8023E724(i), box) && !fn_8022F478(i)) {
+                if (rasnPosInBox(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i), box) && !fn_8022F478(i)) {
                     count++;
                 }
             }
@@ -398,7 +398,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
-                JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)fn_8023E724(i);
+                JGeometry::TVec3<f32>* src = (JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 JGeometry::TVec3<f32> cur(*src);
                 JGeometry::TVec3<f32> old(*src);
                 JGeometry::TVec3<f32> dir;
@@ -452,7 +452,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 0:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y -= 384.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
                     fn_80230BF4(i, 2);
@@ -463,7 +463,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 1:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.y += 384.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 255, -128, -128, 1);
                     fn_80230BF4(i, 2);
@@ -474,7 +474,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 4:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = 16.0f + (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y);
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
@@ -487,7 +487,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 5:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x;
                     p.y = (16.0f * (f32)rasnD4(this_) + rasnTarget(this_, i).y) - 16.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
@@ -500,7 +500,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 6:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x) - 16.0f;
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
@@ -513,7 +513,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         case 7:
             for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
-                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                     p.x = 16.0f + (16.0f * (f32)rasnF7(this_) + rasnTarget(this_, i).x);
                     p.y = 16.0f * (f32)rasnD16(*(u32*)(this_ + 0x90)) + rasnTarget(this_, i).y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -128, -128, 1);
@@ -541,7 +541,7 @@ extern "C" void fn_8028E1EC(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
-                JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> p(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 switch (rasnKind(this_)) {
                 case 0:
                 case 1:

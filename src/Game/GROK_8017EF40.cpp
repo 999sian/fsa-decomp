@@ -201,7 +201,7 @@ struct GrokMarkers;
 extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_80138A30(u8* p);
 extern "C" void fn_80182640(void* thisObj, f32 x, f32 y, f32 z);
@@ -389,7 +389,7 @@ extern "C" void fn_8017FB10(u8* self) {
                     fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), self + 0x288);
                     fn_8017EB44(self + 0x288);
                 } else {
-                    fn_8017EC70(fn_8023E724(*(s32*)(self + 0x268)), 1.0f);
+                    fn_8017EC70(GetPlayerPosition(*(s32*)(self + 0x268)), 1.0f);
                     fn_8017EB1C(0.05f);
                 }
             }
@@ -427,7 +427,7 @@ extern "C" void fn_8017FB10(u8* self) {
         {
             s32 room = *(s32*)(self + 4);
             if (room == fn_8023DE58(0)) {
-                *(f32*)(self + 0x10) = fn_8023E724(0)[1];
+                *(f32*)(self + 0x10) = GetPlayerPosition(0)[1];
             }
         }
         *(s32*)(self + 0x26c) = 0;
@@ -450,8 +450,8 @@ extern "C" void fn_8017FB10(u8* self) {
                 if (fn_8023F264(i)) {
                     s32 room = *(s32*)(self + 4);
                     if (room == fn_8023DE58(i)) {
-                        f32 dx = fn_8023E724(i)[0] - *(f32*)(self + 0x288);
-                        f32 dy = fn_8023E724(i)[1] - *(f32*)(self + 0x28c);
+                        f32 dx = GetPlayerPosition(i)[0] - *(f32*)(self + 0x288);
+                        f32 dy = GetPlayerPosition(i)[1] - *(f32*)(self + 0x28c);
                         if (fn_80154378(dx * dx + dy * dy) < 64.0f) {
                             *(s32*)(self + 0x260) = 1;
                             *(s32*)(self + 0x268) = i;
@@ -488,7 +488,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 if (*(s32*)(self + 0x268) < 0) {
                     *(s32*)(self + 0x268) = 0;
                 }
-                *(f32*)(self + 0x10) = fn_8023E724(*(s32*)(self + 0x268))[1];
+                *(f32*)(self + 0x10) = GetPlayerPosition(*(s32*)(self + 0x268))[1];
             }
             if (*(s32*)(self + 0x98) == 0) {
                 fn_80181BC8((GrokMarkers*)self, 1, 0);
@@ -500,7 +500,7 @@ extern "C" void fn_8017FB10(u8* self) {
                 *(s32*)(self + 0x24c) = (s32)(1.99f * fn_80154744());
             }
             if (idxA >= 0) {
-                *(f32*)(self + 0x10) = fn_8023E724(idxA)[1];
+                *(f32*)(self + 0x10) = GetPlayerPosition(idxA)[1];
             }
         }
         *(s32*)(self + 0x240) = 30;
@@ -562,7 +562,7 @@ extern "C" void fn_8017FB10(u8* self) {
             if (room != fn_8023DE58(*(s32*)(self + 0x268))) {
                 *(f32*)(self + 0x10) = *(f32*)(self + 0x28c);
             } else {
-                *(f32*)(self + 0x10) = fn_8023E724(*(s32*)(self + 0x268))[1];
+                *(f32*)(self + 0x10) = GetPlayerPosition(*(s32*)(self + 0x268))[1];
             }
         } else {
             if (*(s32*)(self + 0x98) == 0) {
@@ -578,7 +578,7 @@ extern "C" void fn_8017FB10(u8* self) {
             }
             if (lbl_80539F98 <= 0) {
                 if (idxA >= 0) {
-                    *(f32*)(self + 0x10) = fn_8023E724(idxA)[1];
+                    *(f32*)(self + 0x10) = GetPlayerPosition(idxA)[1];
                 }
             } else if (other != 0) {
                 *(f32*)(self + 0x10) = *(f32*)(other + 0x10);
@@ -1113,7 +1113,7 @@ extern "C" void fn_8017FB10(u8* self) {
     case 23:
         if (idxB >= 0 && dist <= 64.0f) {
             *(f32*)(self + 0xc) = bounds[0] - 64.0f;
-            *(f32*)(self + 0x10) = fn_8023E724(idxA)[1];
+            *(f32*)(self + 0x10) = GetPlayerPosition(idxA)[1];
             *(s32*)(self + 0x98) = 0;
             *(f32*)(self + 0x27c) = 4.0f;
             *(s32*)(self + 0x230) = 24;
@@ -1187,7 +1187,7 @@ extern "C" void fn_8017FB10(u8* self) {
 
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_80230498(s32 i, void* p, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" s32 lbl_804A1440[];
@@ -1220,17 +1220,17 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
             if (room == fn_8023DE58(i)) {
                 switch (mode) {
                 case 0: {
-                    if (fn_8023E724(i)[0] < self->x) {
+                    if (GetPlayerPosition(i)[0] < self->x) {
                         idx = 0;
                     } else {
                         idx = 1;
                     }
                     self->timer[i] = 0;
-                    f32* a = fn_8023E724(i);
+                    f32* a = GetPlayerPosition(i);
                     self->pos[i].x = a[0];
                     self->pos[i].y = a[1];
                     self->pos[i].z = a[2];
-                    f32* b = fn_8023E724(i);
+                    f32* b = GetPlayerPosition(i);
                     self->dest[i].x = b[0];
                     self->dest[i].y = b[1];
                     self->dest[i].z = b[2];
@@ -1262,11 +1262,11 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
                     }
                     fn_801F71A4(&self->pos[i].y, self->dest[i].y, 0.3f, 1.0f);
                     if (self->active[i] == 0) {
-                        f32 dx = fn_8023E724(i)[0] - self->x;
+                        f32 dx = GetPlayerPosition(i)[0] - self->x;
                         if (std::sqrtf(dx * dx) < 128.0f) {
-                            f32 dy = fn_8023E724(i)[1] - self->targetY;
+                            f32 dy = GetPlayerPosition(i)[1] - self->targetY;
                             if (std::sqrtf(dy * dy) < 80.0f) {
-                                self->dest[i].y = 30.0f + fn_8023E724(i)[1];
+                                self->dest[i].y = 30.0f + GetPlayerPosition(i)[1];
                                 self->active[i] = 1;
                             }
                         }

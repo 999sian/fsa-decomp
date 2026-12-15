@@ -60,7 +60,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state);
 typedef u16 EffectId;
 extern "C" void* SpawnParticleEffect(s32 id, void* pos, EffectId kind, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void detach__5ActorFv(void* this_);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80230534(s32 a);
 extern const u8 lbl_8046A7AC[];
 extern const f32 lbl_8053FDA0;
@@ -94,7 +94,7 @@ extern const f32 lbl_8053FD58;
 extern const f32 lbl_8053FD60;
 extern const f32 lbl_8053FD5C;
 static inline void navi_setColor(s32 i, s32 c) {
-    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+    NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
     fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
 }
 static inline void* navi_effect(s32 room, const NaviVec& pos, const u16& id) {
@@ -102,7 +102,7 @@ static inline void* navi_effect(s32 room, const NaviVec& pos, const u16& id) {
     return SpawnParticleEffect(room, (void*)&pos, kind, 0, 0, 0, 0, 1, 1.0f);
 }
 static inline void navi_startEffect(char* p, s32 i) {
-    NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+    NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
     for (s32 j = 0; j < 4; j++) {
         navi_effect(navi_room(p), v, lbl_8046A78C[i][j]);
     }
@@ -118,7 +118,7 @@ static inline void navi_startEffects(char* p) {
 static inline void navi_showColors(char* p) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_8023DE58(i) == navi_room(p)) {
-            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
             fn_80230498(i, &v, fn_80230CFC(i) + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
@@ -135,7 +135,7 @@ static inline void navi_assignColors(char* p) {
                 c = fn_801CD354(fn_801D0020(p, p + 0xc, i, 0));
             }
             fn_80230BF4(i, c);
-            NaviVec v(((f32*)fn_8023E724(i))[0], ((f32*)fn_8023E724(i))[1], lbl_8053FD58);
+            NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
             fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
         }
     }
@@ -387,7 +387,7 @@ extern "C" u8 fn_802D800C(void* mgr, s32 kind);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_80230534(s32 a);
 extern "C" void fn_8021E4F8(char* p);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_801CD8E4(void* p, f32 a, f32 b, f32 c);
 extern "C" void fn_801CD754(void* p, f32 a, f32 b, void* v, f32 c);
 extern int __float_epsilon[];
@@ -594,7 +594,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
             flag = 1;
         }
         if (flag) {
-            f32* q = (f32*)fn_8023E724(idx);
+            f32* q = (f32*)GetPlayerPosition(idx);
             *(f32*)(p + 0x2c8) = q[0];
             *(f32*)(p + 0x2cc) = q[1];
         } else {
@@ -656,7 +656,7 @@ extern "C" void fn_8021DFAC(char* p, s32 state) {
             flag = 1;
         }
         if (flag) {
-            f32* q = (f32*)fn_8023E724(idx);
+            f32* q = (f32*)GetPlayerPosition(idx);
             *(f32*)(p + 0x2c8) = q[0];
             *(f32*)(p + 0x2cc) = q[1];
         } else {
@@ -749,7 +749,7 @@ extern "C" void fn_8021E4F8(char* p) {
     f32 tx;
     f32 tz;
     if (flag) {
-        f32* q = (f32*)fn_8023E724(idx);
+        f32* q = (f32*)GetPlayerPosition(idx);
         tx = q[0];
         tz = q[1];
     } else {

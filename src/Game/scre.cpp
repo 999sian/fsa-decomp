@@ -30,7 +30,7 @@ extern "C" void* GetActorPool(void);
 extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void Actor_CreateByID(void* mgr, u32 name, u32 id, void* pos, u32 a5, s32 a6, s32 a7);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void* lbl_8053AF80;
 extern "C" s32 fn_8023BC38(s32);
 extern const u8 lbl_8054317C[4];
@@ -251,8 +251,8 @@ extern "C" void fn_80393514(void* this_) {
         *(f32*)(p + 0x248) += lbl_805431A8 * JMASinShort(ang);
         *(f32*)(p + 0x24c) -= lbl_805431A8;
         JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(p + 0xc);
-        pos->x = *(f32*)(p + 0x248) + fn_8023E724(*(s32*)(p + 0x238))->x;
-        pos->y = *(f32*)(p + 0x24c) + fn_8023E724(*(s32*)(p + 0x238))->y;
+        pos->x = *(f32*)(p + 0x248) + GetPlayerPosition(*(s32*)(p + 0x238))->x;
+        pos->y = *(f32*)(p + 0x24c) + GetPlayerPosition(*(s32*)(p + 0x238))->y;
     }
     if ((*(s32*)(p + 0x230))-- == 0) {
         JGeometry::TVec3f* player;
@@ -270,8 +270,8 @@ extern "C" void fn_80393514(void* this_) {
                 switch (i) {
                 case 1:
                 case 2: {
-                    f32 y = fn_8023E724(*(s32*)(p + 0x238))->y;
-                    f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
+                    f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
+                    f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
                     JGeometry::TVec3f pos;
                     pos.set(x, y, lbl_805431B8);
                     slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
@@ -280,15 +280,15 @@ extern "C" void fn_80393514(void* this_) {
                 case 3:
                 case 4:
                 case 5: {
-                    f32 y = fn_8023E724(*(s32*)(p + 0x238))->y;
-                    f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
+                    f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
+                    f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
                     JGeometry::TVec3f pos;
                     pos.set(x, y, lbl_805431B8);
                     slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 3);
                     break;
                 }
                 default: {
-                    player = fn_8023E724(*(s32*)(p + 0x238));
+                    player = GetPlayerPosition(*(s32*)(p + 0x238));
                     Actor_CreateByID(GetActorPool(), 0x46415259, *(s32*)(p + 4), player, 0, -1, -1);
                     break;
                 }
@@ -304,8 +304,8 @@ extern "C" void fn_80393514(void* this_) {
             }
         }
         if (*(s32*)(p + 0x240) >= 15 && *(s32*)(p + 0x244) < 15) {
-            f32 y = fn_8023E724(*(s32*)(p + 0x238))->y;
-            f32 x = fn_8023E724(*(s32*)(p + 0x238))->x;
+            f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
+            f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
             JGeometry::TVec3f pos;
             pos.set(x, y, lbl_805431B8);
             slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
@@ -350,7 +350,7 @@ extern "C" void fn_8039394C(void* this_) {
 // ---- fn_803939E0: update
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 fn_8023BC38(s32);
 extern "C" void fn_80393514(void* this_);
 extern const f32 lbl_805431A8;
@@ -392,9 +392,9 @@ extern "C" void fn_803939E0(SCRE* this_) {
         }
     } else if (mode == 3 || mode == 5 || mode == 6 || mode == 7) {
         f32 y, z;
-        z = fn_8023E724(this_->mPlayer)->z;
-        y = fn_8023E724(this_->mPlayer)->y - lbl_805431C4;
-        this_->mPos.set(fn_8023E724(this_->mPlayer)->x, y, z);
+        z = GetPlayerPosition(this_->mPlayer)->z;
+        y = GetPlayerPosition(this_->mPlayer)->y - lbl_805431C4;
+        this_->mPos.set(GetPlayerPosition(this_->mPlayer)->x, y, z);
         if (!fn_80230188(this_->mPlayer) && fn_8023BC38(this_->mPlayer) <= 0) {
             this_->m11C = 0;
         }
@@ -433,14 +433,14 @@ struct SCRE2 {
 
     void snapToPlayer() {
         f32 z, y;
-        z = fn_8023E724(mPlayer)->z;
-        y = fn_8023E724(mPlayer)->y - lbl_805431C4;
-        mPos.set(fn_8023E724(mPlayer)->x, y, z);
+        z = GetPlayerPosition(mPlayer)->z;
+        y = GetPlayerPosition(mPlayer)->y - lbl_805431C4;
+        mPos.set(GetPlayerPosition(mPlayer)->x, y, z);
     }
     void snapToPlayer2() {
-        f32 z = fn_8023E724(mPlayer)->z;
-        f32 y = fn_8023E724(mPlayer)->y - lbl_805431C4;
-        mPos.x = fn_8023E724(mPlayer)->x;
+        f32 z = GetPlayerPosition(mPlayer)->z;
+        f32 y = GetPlayerPosition(mPlayer)->y - lbl_805431C4;
+        mPos.x = GetPlayerPosition(mPlayer)->x;
         mPos.y = y;
         mPos.z = z;
     }
@@ -454,8 +454,8 @@ extern "C" void fn_80393BF4(SCRE2* arg) {
     arg->m23C = arg->m90 & 0xffff;
     arg->mPlayer = (arg->m90 >> 16) & 0xff;
     arg->mMode = arg->m90 >> 24;
-    this_->m248 = this_->mPos.x - fn_8023E724(this_->mPlayer)->x;
-    this_->m24C = this_->mPos.y - fn_8023E724(this_->mPlayer)->y - lbl_805431C8;
+    this_->m248 = this_->mPos.x - GetPlayerPosition(this_->mPlayer)->x;
+    this_->m24C = this_->mPos.y - GetPlayerPosition(this_->mPlayer)->y - lbl_805431C8;
     tbl = lbl_80529DEC.arr;
     this_->m240 = this_->m23C;
     this_->m244 = tbl[this_->mPlayer];

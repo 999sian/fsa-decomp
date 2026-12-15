@@ -764,7 +764,7 @@ extern "C" s32 fn_801CCDA4(void) {
 extern "C" s32 fn_8023B2B0(s32 player);
 extern "C" void* ActorPool_GetByHandle(void* base, s32 id);
 extern "C" void detach__5ActorFv(void* actor);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_80236B50(s32 idx);
 extern "C" u8 fn_8022DCD8(s32 idx);
 extern "C" u8 fn_80234C5C(s32 idx);
@@ -807,8 +807,8 @@ extern "C" s32 fn_801CCE3C(const f32* pos, s32 group) {
     s32 bestIdx = -1;
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && group == fn_8023DE58(i) && !fn_8022F514((void*)i)) {
-            dy = fn_8023E724(i)[1] - pos[1];
-            f32 d = sq(fn_8023E724(i)[0] - pos[0]) + sq(dy);
+            dy = GetPlayerPosition(i)[1] - pos[1];
+            f32 d = sq(GetPlayerPosition(i)[0] - pos[0]) + sq(dy);
             if (d < best) {
                 best = d;
                 bestIdx = i;

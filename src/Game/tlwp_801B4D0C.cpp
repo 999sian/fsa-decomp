@@ -274,7 +274,7 @@ extern const f32 lbl_8053EA60;
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 a, f32 b);
 extern "C" u8 fn_8023F264(s32 id);
 extern "C" s32 fn_8023DE58(s32 id);
-extern "C" TlwpVec* fn_8023E724(s32 id);
+extern "C" TlwpVec* GetPlayerPosition(s32 id);
 extern "C" void fn_80230498(s32 player, TlwpVec* pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_801F0E34(void* target, u32 effectId, s32 flag);
 
@@ -292,7 +292,7 @@ extern "C" void fn_801B5228(char* p) {
             if (fn_8023F264(i)) {
                 room = *(s32*)(p + 0x4);
                 if (room == fn_8023DE58(i)) {
-                    *(TlwpVec*)(q + 0x264) = *fn_8023E724(i);
+                    *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
                     if (i == 0) {
                         *(f32*)(q + 0x268) += lbl_8053EA2C;
                     }
@@ -304,7 +304,7 @@ extern "C" void fn_801B5228(char* p) {
         *(s32*)(p + 0x230) = 9;
     }
     case 9: {
-        TlwpVec* pos = fn_8023E724(0);
+        TlwpVec* pos = GetPlayerPosition(0);
         f32 x = pos->x;
         f32 y = pos->y;
         *(f32*)(p + 0x258) = lbl_8053EA34;
@@ -493,8 +493,8 @@ extern "C" void fn_801B56A0(char* p) {
         s32 i = 0;
         s32 count = 0;
         for (; i < fn_80138A30(lbl_8053AAF8); i++) {
-            f32 dx = fn_8023E724(i)->x - *(f32*)(p + 0xc);
-            f32 dy = fn_8023E724(i)->y - *(f32*)(p + 0x10);
+            f32 dx = GetPlayerPosition(i)->x - *(f32*)(p + 0xc);
+            f32 dy = GetPlayerPosition(i)->y - *(f32*)(p + 0x10);
             if (std::sqrtf(dx * dx + dy * dy) > lbl_8053EA68) count++;
         }
         if (count >= fn_80138A30(lbl_8053AAF8)) *(s32*)(p + 0x230) = 1;
@@ -511,7 +511,7 @@ extern "C" void fn_801B56A0(char* p) {
             if (fn_8023F264(i)) {
                 room = *(s32*)(p + 4);
                 if (room == fn_8023DE58(i)) {
-                    *(TlwpVec*)(q + 0x264) = *fn_8023E724(i);
+                    *(TlwpVec*)(q + 0x264) = *GetPlayerPosition(i);
                     *(f32*)(q + 0x26c) = lbl_8053EA18;
                     if (fn_8022F3DC(i) < 0) fn_8022CA6C(i, 5, 0);
                     if (fn_80236B50(i)) fn_8023764C(i, 1);

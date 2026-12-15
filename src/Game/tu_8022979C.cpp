@@ -11,7 +11,7 @@ extern "C" const f32 lbl_8053FFD8;
 extern "C" void fn_802F86CC(void* mgr, void* pos, void* res, s32 id, f32 sx, f32 sy, struct SobDrawParam* prm);
 extern "C" void fn_803075AC(void* p, s32 room, void* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
-extern "C" f32* fn_8023E724(u32 idx);
+extern "C" f32* GetPlayerPosition(u32 idx);
 
 struct SobResMgr {
     virtual void v0();
@@ -242,7 +242,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         }
         break;
     case 1: {
-        JGeometry::setTVec3f(fn_8023E724(flags & 3), (f32*)(p + 0xc));
+        JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         *(s32*)(p + 0x234) = ((*(u32*)(p + 0x230) >> 1) & 7) + 0x7d;
         u32 idx = *(u32*)(p + 0x90) & 3;
         s32 r = fn_80237774(idx);
@@ -284,7 +284,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
     }
     case 4:
     case 14:
-        JGeometry::setTVec3f(fn_8023E724(flags & 3), (f32*)(p + 0xc));
+        JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         *(f32*)(p + 0x14) += lbl_8053FFE8;
         if (*(u32*)(p + 0x230) >= 0xc) {
             *(u32*)(p + 0x230) = 0;
@@ -329,7 +329,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         break;
     case 6:
     case 8:
-        JGeometry::setTVec3f(fn_8023E724(flags & 3), (f32*)(p + 0xc));
+        JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         *(f32*)(p + 0xc) += lbl_8053FFF0;
         *(f32*)(p + 0x14) += lbl_8053FFF4;
         if (fn_8022FA80(*(u32*)(p + 0x90) & 3) == 1 || (s32)((*(u32*)(p + 0x90) >> 2) & 0x3f) == 8) {
@@ -361,7 +361,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         break;
     case 7:
     case 9:
-        JGeometry::setTVec3f(fn_8023E724(flags & 3), (f32*)(p + 0xc));
+        JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         *(f32*)(p + 0xc) -= lbl_8053FFF0;
         *(f32*)(p + 0x14) += lbl_8053FFF4;
         if (fn_8022FA80(*(u32*)(p + 0x90) & 3) == 1 || (s32)((*(u32*)(p + 0x90) >> 2) & 0x3f) == 9) {
@@ -392,7 +392,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
         }
         break;
     case 10:
-        JGeometry::setTVec3f(fn_8023E724(flags & 3), (f32*)(p + 0xc));
+        JGeometry::setTVec3f(GetPlayerPosition(flags & 3), (f32*)(p + 0xc));
         if (*(u32*)(p + 0x230) <= 2) {
             *(s32*)(p + 0x234) = 0x2f5;
         } else {
@@ -451,7 +451,7 @@ extern "C" void fn_80229F1C(Actor* this_) {
 }
 
 extern "C" u8 fn_8022F514(u32 idx);
-extern "C" f32* fn_8023E724(u32 idx);
+extern "C" f32* GetPlayerPosition(u32 idx);
 extern "C" u8* lbl_8053AAF8;
 extern "C" u8* lbl_8053AB10;
 extern "C" char lbl_8046ADF0[];
@@ -520,7 +520,7 @@ extern "C" void fn_8022A83C(u8* p) {
             break;
         case 6:
         case 8:
-            src = fn_8023E724(*(u32*)(p + 0x90) & 3);
+            src = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
             JGeometry::setTVec3f(src, (f32*)(p + 0xc));
             *(f32*)(p + 0xc) += lbl_8053FFF0;
             *(f32*)(p + 0x14) += lbl_8053FFF4;
@@ -528,7 +528,7 @@ extern "C" void fn_8022A83C(u8* p) {
             break;
         case 7:
         case 9:
-            src = fn_8023E724(*(u32*)(p + 0x90) & 3);
+            src = GetPlayerPosition(*(u32*)(p + 0x90) & 3);
             JGeometry::setTVec3f(src, (f32*)(p + 0xc));
             *(f32*)(p + 0xc) -= lbl_8053FFF0;
             *(f32*)(p + 0x14) += lbl_8053FFF4;

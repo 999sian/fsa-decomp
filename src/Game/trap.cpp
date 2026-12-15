@@ -147,7 +147,7 @@ static inline void trapStop(TrapActor* p) {
     p->field_3C.z = 0.0f;
 }
 extern "C" s32 fn_8023DE58(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern const JGeometry::TVec2<f32> lbl_80466288[];
 extern "C" void fn_80164834(char* this_) {
     s32 i;
@@ -210,11 +210,11 @@ extern "C" void fn_80164834(char* this_) {
                 s32 room = fn_8023DE58(player);
                 u8* mgr = fn_802D6A9C();
                 TrapRoomRect box = *(TrapRoomRect*)(room < 8 ? mgr + 0xcc : mgr + 0xdc);
-                dx = (f32)fabs(p->field_0C.x - (fn_8023E724(player)->x - box.x));
-                dy = (f32)fabs(p->field_0C.y - (fn_8023E724(player)->y - box.y));
+                dx = (f32)fabs(p->field_0C.x - (GetPlayerPosition(player)->x - box.x));
+                dy = (f32)fabs(p->field_0C.y - (GetPlayerPosition(player)->y - box.y));
             } else {
-                dx = (f32)fabs(p->field_0C.x - fn_8023E724(player)->x);
-                dy = (f32)fabs(p->field_0C.y - fn_8023E724(player)->y);
+                dx = (f32)fabs(p->field_0C.x - GetPlayerPosition(player)->x);
+                dy = (f32)fabs(p->field_0C.y - GetPlayerPosition(player)->y);
             }
             if (p->aim == 1) {
                 if (((dir & 2) == 0 && dy < 22.0f) || ((dir & 2) != 0 && dx < 22.0f))

@@ -32,7 +32,7 @@ extern "C" void* fn_80377E20(EndrActor* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" EndrVec* fn_8023E724(s32 player);
+extern "C" EndrVec* GetPlayerPosition(s32 player);
 extern "C" void fn_80230050(s32 player);
 
 // ENDR update (vtable slot 3)
@@ -46,7 +46,7 @@ extern "C" void fn_80377E80(EndrActor* p) {
     y0 += p->mPosY;
     y1 += p->mPosY;
     for (s32 i = 0; i < 4; i++) {
-        EndrVec* v = fn_8023E724(i);
+        EndrVec* v = GetPlayerPosition(i);
         f32 x = v->x;
         f32 y = v->y;
         u8 in = false;

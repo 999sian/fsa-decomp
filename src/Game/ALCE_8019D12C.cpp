@@ -13,7 +13,7 @@ extern "C" void fn_8022ADE4(void);
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_802D79E8(void*, s32, s32, f32, f32);
 
 struct AlceActorList {
@@ -312,7 +312,7 @@ extern "C" void fn_8019D958(char* this_) {
             if (fn_8023F264(i)) {
                 room = *(s32*)(this_ + 4);
                 if (room != fn_8023DE58(i)) continue;
-                SpawnParticleEffect(*(s32*)(this_ + 4), fn_8023E724(i), lbl_8053E444, 0x424, 1, 4, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(this_ + 4), GetPlayerPosition(i), lbl_8053E444, 0x424, 1, 4, 0, 0, 1);
             }
         }
         SpawnParticleEffect(*(s32*)(this_ + 4), pos, lbl_8053E444, 0x550, 1, 7, 0, 0, 1);

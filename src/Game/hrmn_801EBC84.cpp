@@ -71,7 +71,7 @@ extern "C" u8* fn_802D6A9C(void);
 extern "C" void fn_802D7844(u8* cfg, s32 a, s32 i);
 extern "C" u8 fn_8022F514(s32 i);
 extern "C" s32 fn_8022F3DC(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0D20(void* p, s32 id);
 extern "C" void fn_801EC7B8(char* p);
@@ -279,7 +279,7 @@ extern "C" void fn_801EBE7C(char* p) {
         } else if (*(s32*)(p + 0x24c) >= 0x78) {
             s32 base = fn_8021C024(p + 0x34c);
             for (i = 0; i < 4; i++) {
-                fn_80230498(i, fn_8023E724(i), base + 0x33a, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, GetPlayerPosition(i), base + 0x33a, 0xff, -0x80, -0x80, 1);
             }
         }
         break;
@@ -419,7 +419,7 @@ extern "C" void* fn_801ED144(char* p) {
 extern "C" u8* fn_802D6A9C(void);
 extern "C" s32 fn_80215E48(void* p, s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" f32* fn_8023E578(s32 i);
 extern "C" void fn_801F0D20(void* p, s32 id);
 extern "C" s32 fn_80215E98(void* p);
@@ -482,9 +482,9 @@ extern "C" void fn_801EC7B8(char* p) {
     f32 yLim = 0.5f * (r[1] + r[3]);
     for (i = 0; i < *(s32*)(p + 0x2a8); i++) {
         if (!((HrmnQueue*)(p + 0x2b8))->isEmpty(i)) {
-            if (Local::sameRoom(*(s32*)(p + 0x4), i) && fn_8023E724(i)[1] > yLim && fn_8023E724(i)[0] < xLim) {
+            if (Local::sameRoom(*(s32*)(p + 0x4), i) && GetPlayerPosition(i)[1] > yLim && GetPlayerPosition(i)[0] < xLim) {
                 flags[i] = 1;
-                px = fn_8023E724(i)[0];
+                px = GetPlayerPosition(i)[0];
                 f32 x = px - fn_8023E578(i)[0];
                 f32 step = lbl_8053F6D0;
                 f32 d = step * x;

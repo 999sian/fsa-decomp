@@ -590,7 +590,7 @@ extern "C" s32 fn_8022EA0C(s32 a);
 extern "C" void fn_8022FE80(s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" u8 fn_8038AD24(s32 a, s32 b, s32 c, s32 d, void* e, s32 f);
 extern "C" u8 fn_80388CAC(s32 a, s32 b);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_8023F264(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_80236B50(s32 i);
@@ -698,7 +698,7 @@ extern "C" void fn_80198828(u8* this_) {
         for (i = 0, p = this_; i < 4; i++, p += 0xc) {
             if (fn_8023F264(i)) {
                 if (i == 0) {
-                    fn_8019CECC((f32*)(p + 0x2a4), (f32*)fn_8023E724(i));
+                    fn_8019CECC((f32*)(p + 0x2a4), (f32*)GetPlayerPosition(i));
                     *(f32*)(p + 0x2a4) = *(f32*)(this_ + 0xc) - lbl_8053E3F4;
                 } else {
                     fn_8019CECC((f32*)(p + 0x2a4), (f32*)(this_ + 0x2a4));
@@ -805,7 +805,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
-                fn_80230498(i, (Vec_8019*)fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, (Vec_8019*)GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
             }
         }
         *(s32*)(this_ + 0x230) = 6;
@@ -1110,7 +1110,7 @@ extern "C" void fn_80198828(u8* this_) {
         *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053E370, 0x2a5, 0, 0, 0, 0, 1);
         for (i = 0, p = this_; i < 4; i++, p += 0xc) {
             if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
-                fn_8019CECC((f32*)(p + 0x2d4), (f32*)fn_8023E724(i));
+                fn_8019CECC((f32*)(p + 0x2d4), (f32*)GetPlayerPosition(i));
                 if (fn_80236B50(i)) fn_8023764C(i, 1);
             }
         }
@@ -1359,8 +1359,8 @@ extern "C" void fn_80198828(u8* this_) {
         }
         for (i = 0; i < 4; i++) {
             if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
-                dx = ((f32*)fn_8023E724(i))[0] - *(f32*)(this_ + 0xc);
-                dy = ((f32*)fn_8023E724(i))[1] - *(f32*)(this_ + 0x10);
+                dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
+                dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
                 if (fn_80154378(dx * dx + dy * dy) < lbl_8053E3F4) {
                     angle = fn_8015465C(dx, dy) + 0x8000;
                     quad = ClassifyBamAngleToQuadrant(fn_8015465C(dx, dy));
@@ -1725,10 +1725,10 @@ extern "C" void fn_80198828(u8* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         for (i = 1; i < 4; i++) {
             if (fn_8023F264(i) && fn_8015461C(this_) == fn_8023DE58(i)) {
-                fn_80230498(i, (Vec_8019*)fn_8023E724(i), 0x122, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, (Vec_8019*)GetPlayerPosition(i), 0x122, 0xff, -0x80, -0x80, 1);
             }
         }
-        fn_8019CECC((f32*)(this_ + 0x2d4), (f32*)fn_8023E724(0));
+        fn_8019CECC((f32*)(this_ + 0x2d4), (f32*)GetPlayerPosition(0));
         *(f32*)(this_ + 0x29c) = *(f32*)(this_ + 0x2d8) - lbl_8053E3EC;
         *(s32*)(this_ + 0x230) = 0x3c;
         break;
@@ -1744,11 +1744,11 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x3d:
         if (*(s32*)(this_ + 0x248) == 0) {
-            fn_80230498(0, (Vec_8019*)fn_8023E724(0), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), 0x3f, 0xff, -0x80, -0x80, 1);
         } else if (*(s32*)(this_ + 0x248) == 1) {
-            fn_80230498(0, (Vec_8019*)fn_8023E724(0), 0x3c, 0xff, -0x80, -0x80, 1);
+            fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), 0x3c, 0xff, -0x80, -0x80, 1);
         } else {
-            fn_80230498(0, (Vec_8019*)fn_8023E724(0), 0x3e, 0xff, -0x80, -0x80, 1);
+            fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), 0x3e, 0xff, -0x80, -0x80, 1);
         }
         if (*(s32*)(this_ + 0x238) != 0) break;
         *(s32*)(this_ + 0x238) = 8;
@@ -1763,7 +1763,7 @@ extern "C" void fn_80198828(u8* this_) {
         break;
     case 0x3e:
         if (*(s32*)(this_ + 0x238) != 0) break;
-        fn_80230498(0, (Vec_8019*)fn_8023E724(0), *(s32*)(this_ + 0x248) + 0x31a, 0xff, -0x80, -0x80, 1);
+        fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), *(s32*)(this_ + 0x248) + 0x31a, 0xff, -0x80, -0x80, 1);
         if (*(s32*)(this_ + 0x248) == 0) {
             *(s32*)(this_ + 0x238) = 8;
         } else if (*(s32*)(this_ + 0x248) == 1) {
@@ -1809,8 +1809,8 @@ extern "C" void fn_80198828(u8* this_) {
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x3f9, 0, 6, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x3fa, 0, 6, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x3fb, 0, 6, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(this_ + 4), fn_8023E724(0), lbl_8053E370, 0, 0, 6, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(this_ + 4), fn_8023E724(0), lbl_8053E370, 1, 0, 6, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(0), lbl_8053E370, 0, 0, 6, 0, 0, 1);
+        SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(0), lbl_8053E370, 1, 0, 6, 0, 0, 1);
         *(s32*)(this_ + 0x30c) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x12, 0, 6, 0, 0, 1);
         *(s32*)(this_ + 0x310) = SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x13, 0, 6, 0, 0, 1);
         SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0x280, lbl_8053E370, 0x40f, 0, 6, 0, 0, 1);
@@ -1854,7 +1854,7 @@ extern "C" void fn_80198828(u8* this_) {
         }
         if (*(s32*)(this_ + 0x248) < 0x5a0) break;
         fn_80119998(getInstance__10ScreenFadeFv(), 0x64, 0, 2, 0, 0, 0x64, 0);
-        fn_80230498(0, (Vec_8019*)fn_8023E724(0), 0x3f, 0xff, -0x80, -0x80, 1);
+        fn_80230498(0, (Vec_8019*)GetPlayerPosition(0), 0x3f, 0xff, -0x80, -0x80, 1);
         *(s32*)(this_ + 0x238) = 200;
         *(s32*)(this_ + 0x248) = 0;
         *(s32*)(this_ + 0x230) = 0x42;

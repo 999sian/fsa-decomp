@@ -15,7 +15,7 @@ extern "C" const f32 lbl_80541B3C;
 extern "C" const f32 lbl_80541B40;
 extern "C" const f32 lbl_80541B44;
 extern "C" u8 fn_801F2740(char* p, s32 mode);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80230CFC(s32 i);
 extern "C" u8 fn_801F2618(char* p, s32 a, s32 b);
 
@@ -492,7 +492,7 @@ extern "C" void fn_80321200(char* p) {
             if (I6(p,0x2a8)==0) {
                 fn_80322964(p);
                 for (s32 i=0;i<4;i++) {
-                    if (fn_80239C00(i,&box,I6(p,4))==1 && F6(fn_8023E724(i),8)<=lbl_80541AE0) {
+                    if (fn_80239C00(i,&box,I6(p,4))==1 && F6(GetPlayerPosition(i),8)<=lbl_80541AE0) {
                         I6(p,0x29c)=i;break;
                     }
                 }
@@ -503,7 +503,7 @@ extern "C" void fn_80321200(char* p) {
                 if (B6(lbl_8053AAF8,0x7f)==1) {
                     if (fn_802308E0(I6(p,0x29c))==1) {
                         I6(p,0x23c)=I6(p,0x29c);
-                        JGeometry::TVec3<f32> playerPos(*(Vec*)fn_8023E724(I6(p,0x29c)));
+                        JGeometry::TVec3<f32> playerPos(*(Vec*)GetPlayerPosition(I6(p,0x29c)));
                         JGeometry::TVec3<f32> target;
                         target.set(playerPos.x,playerPos.y-lbl_80541B18,playerPos.z);
                         fn_80230498(I6(p,0x29c),&playerPos,0xed,255,-128,-128,1);
@@ -600,7 +600,7 @@ extern "C" void fn_80321200(char* p) {
         break;
     }
     case 5: {
-        JGeometry::TVec3<f32> playerPos(*(Vec*)fn_8023E724(I6(p,0x29c)));
+        JGeometry::TVec3<f32> playerPos(*(Vec*)GetPlayerPosition(I6(p,0x29c)));
         I6(p,0x258)--;
         if(I6(p,0x258)<=0) {
             if(B6(lbl_8053AAF8,0x7e)==1) {
@@ -857,7 +857,7 @@ extern "C" void fn_80322964(char* p) {
         u8 bit = 1;
         for (s32 i = 0; i < 4; i++, bit <<= 1) {
             if (flag & bit) {
-                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> vec(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 s32 ix = (f32)__fabs(*(f32*)(p + 0xc) - vec.x);
                 s32 iy = (f32)__fabs(*(f32*)(p + 0x10) - vec.y);
                 s32 mode = fn_80230CFC(i);

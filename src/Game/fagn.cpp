@@ -59,7 +59,7 @@ extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 step);
 extern "C" u8 fn_801F2B7C(void* self, s32 a, s32 holder, s32 b);
 extern "C" void fn_801EEC98(void* self, s32 room, s16* ang, s32* dir, f32* dist, s32* player, s32 b, s32 c);
 extern "C" u16 fn_802265FC(JGeometry::TVec2<f32>* pos, s32 room);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32 idx);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_801F23BC(void* self, s32 room, void* pos, void* target, void* box, s32 a, s32 b, s32 c);
 extern "C" void fn_801F0E34(void* self, u32 se, s32 b);
 extern const s32 lbl_804A1808[];
@@ -152,9 +152,9 @@ extern "C" void fn_801840E0(char* this_) {
         // fallthrough
     case 1: {
         if (*(s32*)(this_ + 0x23c) == 0 && *(s32*)(this_ + 0x98) == dir
-            && ((!(*(s32*)(this_ + 0x98) & 2) && fagnAbs(fn_8023E724(player)->y - *(f32*)(this_ + 0x10)) < 24.0f)
-                || ((*(s32*)(this_ + 0x98) & 2) && fagnAbs(fn_8023E724(player)->x - *(f32*)(this_ + 0xc)) < 24.0f))) {
-            if (!fn_801F23BC(this_, *(s32*)(this_ + 0x4), this_ + 0xc, fn_8023E724(player), this_ + 0x80, 0, 0, 0)) {
+            && ((!(*(s32*)(this_ + 0x98) & 2) && fagnAbs(GetPlayerPosition(player)->y - *(f32*)(this_ + 0x10)) < 24.0f)
+                || ((*(s32*)(this_ + 0x98) & 2) && fagnAbs(GetPlayerPosition(player)->x - *(f32*)(this_ + 0xc)) < 24.0f))) {
+            if (!fn_801F23BC(this_, *(s32*)(this_ + 0x4), this_ + 0xc, GetPlayerPosition(player), this_ + 0x80, 0, 0, 0)) {
                 *(s32*)(this_ + 0x230) = 2;
                 break;
             }

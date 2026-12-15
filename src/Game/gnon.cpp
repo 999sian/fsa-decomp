@@ -7,7 +7,7 @@ extern u8 lbl_804C1BD0[];
 static inline f32 gnonRandom(JMARandFast* random) { return random->get_ufloat_1(); }
 extern u32 lbl_804C1BC0[];
 extern "C" u8 fn_8023F264(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 
 // from src/Game/GlobalMgr_GetByte_0x24f.cpp
 // fn_80196DF0 - reads a byte at lbl_80529DEC->0x24f.
@@ -628,7 +628,7 @@ extern "C" void fn_801968C8(char* p) {
         lbl_80539FE8 = *(u32*)(p + 4);
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023F264(i)) {
-                fn_80196D70(&sPlayerPositions[i].x, (f32*)fn_8023E724(i));
+                fn_80196D70(&sPlayerPositions[i].x, (f32*)GetPlayerPosition(i));
             }
         }
         lbl_8053AB90 = 0;
@@ -689,7 +689,7 @@ extern "C" void fn_801968C8(char* p) {
 
 extern "C" s32 SpawnParticleEffect(u32 id, void* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 extern "C" void fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022F3DC(s32 i);
 extern "C" void fn_8022CA6C(s32 a, s32 b, s32 c);
 extern "C" u8 fn_802317F0(s32 a, u32 b, void* c, void* d, s32 e);
@@ -836,14 +836,14 @@ extern "C" void fn_80196020(char* this_, s32 idx) {
                 *(u8**)(this_ + 0x328 + i * 4) = 0;
             }
         }
-        *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), fn_8023E724(idx), 0x2a6, 0, 0, 0, 0, 1, lbl_8053E298);
-        *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), fn_8023E724(idx), 0x2a7, 0, 0, 0, 0, 1, lbl_8053E298);
+        *(s32*)(this_ + 0x328) = SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(idx), 0x2a6, 0, 0, 0, 0, 1, lbl_8053E298);
+        *(s32*)(this_ + 0x32c) = SpawnParticleEffect(*(u32*)(this_ + 4), GetPlayerPosition(idx), 0x2a7, 0, 0, 0, 0, 1, lbl_8053E298);
     }
     if (fn_8022F3DC(idx) >= 0) {
         idx = fn_8022F3DC(idx);
     }
     fn_8022CA6C(idx, 5, 0);
-    if (fn_802317F0(idx, sPlayerRooms[idx], fn_8023E724(idx), &sPlayerTargets[idx], 6)) {
+    if (fn_802317F0(idx, sPlayerRooms[idx], GetPlayerPosition(idx), &sPlayerTargets[idx], 6)) {
         *(f32*)(this_ + 0x2a8) = lbl_8053E298;
         *(s32*)(this_ + 0x234) = 100;
         *(s32*)(this_ + 0x230) = 0x22;
@@ -874,8 +874,8 @@ extern "C" void fn_80196208(char* this_, s32 mode) {
             }
             if (mode == 0) best = fn_80237774(i);
             if (mode == 1) best = fn_80236228(i);
-            f32 dx = ((f32*)fn_8023E724(i))[0] - *(f32*)(this_ + 0xc);
-            f32 dy = ((f32*)fn_8023E724(i))[1] - *(f32*)(this_ + 0x10);
+            f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
+            f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
             *(f32*)(this_ + 0x2f4) = std::sqrtf(dx * dx + dy * dy);
             f32 angle = JMath::atanTable_.atan2_(dx, dy);
             angle *= 10430.3779296875f;

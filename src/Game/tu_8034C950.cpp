@@ -154,7 +154,7 @@ extern "C" void fn_80239914(f32* out, s32 room, s32 id);
 extern "C" void fn_8020D8C0(void* a, f32* box, s32 room, s32 id);
 extern "C" void* fn_8020D58C();
 extern "C" u8 fn_8023F264(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80230CFC(s32 i);
 extern "C" s32 fn_8022C004(s32 i);
 extern "C" u8 fn_8023E8F0(s32 i);
@@ -232,7 +232,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
         p->direction=-1;
         for(s32 i=0;i<4;i++) {
             if(fn_8023F264(i)) {
-                JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                JGeometry::TVec3<f32>* pos=(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 f32 x=pos->x;
                 f32 y=pos->y;
                 s32 dir=fn_80230CFC(i);
@@ -255,7 +255,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
             for(s32 i=0;i<4;i++) {
                 if(p->directions[i]==p->direction) {
                     if(fn_8023E8F0(i)==1)
-                        distance[i]=PSVECDistance((RckSdkVec*)&a->field_0C,(RckSdkVec*)fn_8023E724(i));
+                        distance[i]=PSVECDistance((RckSdkVec*)&a->field_0C,(RckSdkVec*)GetPlayerPosition(i));
                     else {
                         p->directions[i]=-1; distance[i]=0.0f;
                         p->counts[p->direction]--;
@@ -277,7 +277,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
         if(p->counts[p->direction]>=2) {
             u8* chosen=(u8*)p;
             for(s32 i=0;i<4;i++) {
-                p->playerStates[i].position=*(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                p->playerStates[i].position=*(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 p->playerStates[i].mode=fn_8022CAF8(i);
                 if(p->directions[i]==p->direction && count<2) {
                     if(fn_8022F9E4(i,a->field_198,1,0)) {
@@ -315,7 +315,7 @@ extern "C" void fn_8034CEB0(Actor* a) {
                         fn_80230C6C(i);return;
                     }
                 }
-                JGeometry::TVec3<f32> current(*(JGeometry::TVec3<f32>*)fn_8023E724(i));
+                JGeometry::TVec3<f32> current(*(JGeometry::TVec3<f32>*)GetPlayerPosition(i));
                 JGeometry::TVec3<f32> previous(p->playerStates[i].position);
                 if(p->playerStates[i].field_00==0) {
                     f32 dx=current.x-previous.x;

@@ -301,7 +301,7 @@ extern "C" u8 fn_801CD228(void* p);
 #define B(p,o) (*(u8*)((char*)(p)+(o)))
 #define F(p,o) (*(f32*)((char*)(p)+(o)))
 extern "C" s32 fn_801CD664(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void* GetActorPool();
 extern "C" s32 fn_801F68E0(void*);
 extern "C" void fn_801F6884(void*);
@@ -392,8 +392,8 @@ static inline s32 t84FindPlayer(char* p) {
     s16 ang = t84FaceAngle(p);
     pl = fn_801D0338(p, &v, ang);
     if (pl >= 0) {
-        f32 dy = fn_8023E724(pl)->y - v.y;
-        f32 a = JMAAtan2Radian(fn_8023E724(pl)->x - v.x, dy);
+        f32 dy = GetPlayerPosition(pl)->y - v.y;
+        f32 a = JMAAtan2Radian(GetPlayerPosition(pl)->x - v.x, dy);
         s16 d = ang - (s16)(a * lbl_8053F208);
         if (lbl_8053F20C * JGeometry::TUtilf::abs(d) <= lbl_8053F1F0) {
             found = pl;
@@ -413,8 +413,8 @@ static inline f32 t84RotY(const f32 x, const f32 y, s16 ang) {
 static inline s32 t84NearPlayer(char* p) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        if (JGeometry::TUtilf::abs(fn_8023E724(i)->x - F(p, 0xc)) <= lbl_8053F1F4) break;
-        if (JGeometry::TUtilf::abs(fn_8023E724(i)->y - F(p, 0x10)) <= lbl_8053F1F4) break;
+        if (JGeometry::TUtilf::abs(GetPlayerPosition(i)->x - F(p, 0xc)) <= lbl_8053F1F4) break;
+        if (JGeometry::TUtilf::abs(GetPlayerPosition(i)->y - F(p, 0x10)) <= lbl_8053F1F4) break;
     }
     return i;
 }
@@ -839,7 +839,7 @@ extern "C" void fn_801D9C58(char* p, s32 state) {
 
 #include "JSystem/JMath/JMath.h"
 extern "C" s32 fn_801D0338(void* this_, JGeometry::TVec3<f32>* pos, s16 ang);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" u8 fn_801DA894(void* p);
 extern "C" void* GetActorPool();
 extern "C" s32 Actor_CreateByID(void* mgr, u32 type, s32 room, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c);
@@ -888,7 +888,7 @@ extern "C" BOOL fn_801D95F4(char* p) {
     if (id >= 0 && (a = ActorPool_GetByHandle(GetActorPool(), id)) != NULL) {
         pl = t84FindPlayer(p);
         if (pl >= 0) {
-            dir.set(fn_8023E724(pl)->x - pos.x, fn_8023E724(pl)->y - pos.y);
+            dir.set(GetPlayerPosition(pl)->x - pos.x, GetPlayerPosition(pl)->y - pos.y);
             if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
                 dir.set(1.0f, 0.0f);
             } else {

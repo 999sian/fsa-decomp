@@ -35,7 +35,7 @@ extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BCD4(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_80230498(s32 i, void* v, u16 a, u8 b, s32 c, s32 d, s32 e);
 extern "C" void* fn_8016A3AC(void);
@@ -446,7 +446,7 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
 {u8* emitter=*(u8**)(self+0x2e0); *(u32*)(emitter+0xf4)|=1; *(s32*)(emitter+0x24)=1; *(void**)(self+0x2e0)=0; }
         ((u8*)fn_8011921C())[2]=1;
         for(s32 i=0;i<4;i++) {
-            playerPos=*(JGeometry::TVec3f*)fn_8023E724(i);
+            playerPos=*(JGeometry::TVec3f*)GetPlayerPosition(i);
             u16 angle=((u32(*)(s32))fn_8023CBC0)(i);
             fn_80230498(i,&playerPos,angle,255,0,0,1);
         }
@@ -743,7 +743,7 @@ extern "C" void fn_80114C98(char* self) {
             if (r27 <= 0x1e) {
                 r27 = 0;
             }
-            player = *(JGeometry::TVec3f*)fn_8023E724(i);
+            player = *(JGeometry::TVec3f*)GetPlayerPosition(i);
             fn_80230498(i, &player, (u16)fn_8023CBC0(i), (u8)r27, -0x80, -0x80, 1);
         }
         if (*(s32*)((char*)fn_8011921C() + 8) == 0x1b8) {
@@ -874,7 +874,7 @@ extern "C" void fn_8010DF78(void* p);
 extern "C" void fn_8030C210(void* p, void* v);
 extern "C" void fn_80458FF0(void* a, u32 b, s32 c, s32 d);
 extern "C" s32 fn_8023BCD4(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u16 fn_8023CBC0(s32 i);
 extern "C" void fn_80230498(s32 i, void* v, u16 a, u8 b, s32 c, s32 d, s32 e);
 extern "C" void* fn_8016A3AC(void);

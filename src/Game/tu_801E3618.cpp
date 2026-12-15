@@ -197,7 +197,7 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022D75C(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
 extern "C" u8 fn_80235448(s32 i);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 i);
 extern "C" JGeometry::TVec3f* fn_8023E578(s32 i);
 extern "C" s32 fn_801F285C(char* p, s32 a, s32* out, s32 b, s32 i);
 extern "C" s32 fn_8023B6CC(s32 i);
@@ -248,9 +248,9 @@ extern "C" u8 fn_801E3B2C(char* this_) {
                     room = *(s32*)(this_ + 4);
                     s32 pr = fn_8023DE58(k);
                     if (pr == room && fn_80235448(k) &&
-                        fn_8023E724(k)->z <= lbl_8053F544 && fn_8023E724(k)->z < fn_8023E578(k)->z &&
-                        ItemBase_inArea(rect, &fn_8023E724(k)->x)) {
-                        JGeometry::TVec3f* pl = fn_8023E724(k);
+                        GetPlayerPosition(k)->z <= lbl_8053F544 && GetPlayerPosition(k)->z < fn_8023E578(k)->z &&
+                        ItemBase_inArea(rect, &GetPlayerPosition(k)->x)) {
+                        JGeometry::TVec3f* pl = GetPlayerPosition(k);
                         f32 dy = *(f32*)(this_ + 0x10) - pl->y;
                         f32 dx = *(f32*)(this_ + 0xc) - pl->x;
                         *(u8*)(this_ + 0x5d1) = lbl_8053F0C4;
@@ -266,7 +266,7 @@ extern "C" u8 fn_801E3B2C(char* this_) {
         if (fn_801CD2F8(*(void**)(this_ + 4))) {
             for (j = 0; j < 4; j++) {
                 if (fn_801F285C(this_, 0, &out, 1, j) == j) {
-                    if (fn_801F37AC(this_, fn_8023B6CC(j), fn_8023E724(j), 2, out, j)) {
+                    if (fn_801F37AC(this_, fn_8023B6CC(j), GetPlayerPosition(j), 2, out, j)) {
                         ret = 1;
                         if (fn_80235448(j)) {
                             *(u32*)(this_ + 0x230) |= 0x10000;
@@ -294,7 +294,7 @@ extern "C" u8 fn_801E3B2C(char* this_) {
             if (*(s32*)(this_ + 0x248) != 9) {
                 for (i = 0; i < 4; i++) {
                     if (fn_801F285C(this_, 0, &out, 1, i) == i && fn_80235448(i)) {
-                        if (fn_801F37AC(this_, fn_8023B6CC(i), fn_8023E724(i), 2, out, i)) {
+                        if (fn_801F37AC(this_, fn_8023B6CC(i), GetPlayerPosition(i), 2, out, i)) {
                             f32 zero = lbl_8053F530;
                             *(u32*)(this_ + 0x230) |= 0x10000;
                             *(s32*)(this_ + 0xf8) = 0;

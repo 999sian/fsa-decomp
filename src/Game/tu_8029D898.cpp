@@ -99,7 +99,7 @@ extern "C" u8 fn_802D6AC4(void*, s32);
 extern "C" void fn_802D6B24(void*, s32, s32);
 extern f32 lbl_80540784, lbl_80540788, lbl_8054078C, lbl_80540794;
 extern "C" void fn_80138B7C(void* p);
-extern "C" void* fn_8023E724(void* p);
+extern "C" void* GetPlayerPosition(void* p);
 extern "C" u32 fn_802A0800(char* self, void* p3, u32 room);
 extern void* lbl_8053AAF8;
 extern u16 lbl_8046CB88[];
@@ -672,7 +672,7 @@ extern "C" BOOL fn_8029E508(char* self, const JGeometry::TVec2<f32>* pos, void* 
     p.x = pos->x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, area);
     *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), area, *(s32*)(self + 0x20));
-    JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)fn_8023E724(p3);
+    JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(p3);
     if (*(u16*)(self + 0x24) == 0x19c || *(u16*)(self + 0x24) == 0x19d) {
         found = FALSE;
         if (*((u8*)lbl_8053AAF8 + 0x7e) == 1) {
@@ -755,7 +755,7 @@ extern "C" u32 fn_8029E888(char* self, const volatile JGeometry::TVec2<f32>* pos
     p.x = x;
     *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
     *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)fn_8023E724(p3);
+    JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(p3);
     return *(u16*)(self + 0x24) == 0x30;
 }
 #pragma opt_propagation reset
@@ -1173,7 +1173,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     void* linkedPlayer=p3;
     s32 root=(s32)linkedPlayer;
     if(fn_8022F514((void*)linkedPlayer))root=fn_8022F3DC((void*)linkedPlayer);
-    pos=*(JGeometry::TVec3f*)fn_8023E724((void*)linkedPlayer);
+    pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)linkedPlayer);
     u8 layer=8;
     if(roomIndex<8)layer=1;
     s32 kind=fn_802373EC(root);
@@ -1265,7 +1265,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         s32 spawnBits=0;
         s32 playerBits=player<<26;
         for(s32 i=0;i<4;i++,spawnBits+=0x1000000) {
-            pos=*(JGeometry::TVec3f*)fn_8023E724((void*)i);
+            pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)i);
             effectPos.x=1.0f+pos.x;
     effectPos.y=pos.y-12.0f;
     effectPos.z=pos.z;
@@ -1293,7 +1293,7 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
         s32 spawnBits=0;
         s32 playerBits=player<<26;
         for(s32 i=0;i<4;i++,spawnBits+=0x1000000) {
-            pos=*(JGeometry::TVec3f*)fn_8023E724((void*)i);
+            pos=*(JGeometry::TVec3f*)GetPlayerPosition((void*)i);
             effectPos.x=1.0f+pos.x;
     effectPos.y=pos.y-12.0f;
     effectPos.z=pos.z;

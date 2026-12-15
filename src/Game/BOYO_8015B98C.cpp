@@ -184,7 +184,7 @@ extern "C" void fn_8015B9EC(char* this_) {
 }
 
 extern "C" s32 fn_8023DE58(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 static inline bool isPlayerInRoom(s32 player, s32 room) {
     s32 playerRoom = fn_8023DE58(player);
     return playerRoom == room;
@@ -263,8 +263,8 @@ extern "C" void fn_8015BC7C(char* this_) {
         dist[n] = -1.0f;
         idx[n] = -1;
         if (isPlayerInRoom(n, *(s32*)(this_ + 4))) {
-            f32 dx = *(f32*)fn_8023E724(n) - *(f32*)(this_ + 0xc);
-            f32 dy = ((f32*)fn_8023E724(n))[1] - *(f32*)(this_ + 0x10);
+            f32 dx = *(f32*)GetPlayerPosition(n) - *(f32*)(this_ + 0xc);
+            f32 dy = ((f32*)GetPlayerPosition(n))[1] - *(f32*)(this_ + 0x10);
             dist[n] = dolsqrtfull(dx * dx + dy * dy);
             idx[n] = n;
         }

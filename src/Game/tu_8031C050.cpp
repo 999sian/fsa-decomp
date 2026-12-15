@@ -146,7 +146,7 @@ extern "C" u8 fn_8023A51C(s32);
 extern "C" f32* fn_8023A478(s32);
 extern "C" s32 fn_8023A240(void);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8023EA28(s32);
 extern "C" u8 fn_8023B9CC(s32, void*, s32, void*, s32);
@@ -358,7 +358,7 @@ extern "C" void fn_8031C598(Actor* p) {
                 if (fn_8023ED8C(hit) || fn_8023EBB8(hit) || fn_80233DA4(hit)) {
                     goto pickup;
                 } else if (fn_802308E0(hit) == 1) {
-                    JGeometry::TVec3<f32> playerPos(*fn_8023E724(hit));
+                    JGeometry::TVec3<f32> playerPos(*GetPlayerPosition(hit));
                     JGeometry::TVec3<f32> spawn(playerPos.x, playerPos.y - lbl_805419D8, playerPos.z);
                     if (fn_80233E40(hit)) {
                         fn_80230498(hit, &playerPos, 0x336, 255, -128, -128, 1);
@@ -418,8 +418,8 @@ extern "C" void fn_8031C598(Actor* p) {
                 *(f32*)(self + 0x14) = 0.0f;
             }
             if (fn_8023F264(*(s32*)(self + 0x264))) {
-                *(f32*)(self + 0xc) = fn_8023E724(*(s32*)(self + 0x264))->x;
-                *(f32*)(self + 0x10) = fn_8023E724(*(s32*)(self + 0x264))->y - lbl_805419E4;
+                *(f32*)(self + 0xc) = GetPlayerPosition(*(s32*)(self + 0x264))->x;
+                *(f32*)(self + 0x10) = GetPlayerPosition(*(s32*)(self + 0x264))->y - lbl_805419E4;
             }
             if (*(s32*)(self + 0x244) == 0) {
                 p->v10(255, 1);

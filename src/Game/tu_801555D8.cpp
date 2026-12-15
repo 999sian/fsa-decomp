@@ -220,7 +220,7 @@ extern "C" void fn_801EEC98(void*, s32, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" u8 fn_801F2FAC(void*);
 extern "C" u8 fn_801F2DB4(void*, u32, u32, s32);
 extern "C" u8 fn_8023F264(s32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern f32 lbl_8049FDA8[];
 extern f32 lbl_8053D398, lbl_8053D3A0, lbl_8053D3A8, lbl_8053D3AC, lbl_8053D3B0, lbl_8053D3B4;
 extern f32 lbl_8053D3B8, lbl_8053D3BC, lbl_8053D3C8, lbl_8053D3CC, lbl_8053D3D0, lbl_8053D3D4;
@@ -570,7 +570,7 @@ extern "C" void fn_80155B44(char* self) {
                 *(s32*)(self + 0x98) = dir;
             }
             f32 s = JMath::sincosTable_.sinShort(*(s32*)(self + 0x264));
-            f32* p = fn_8023E724(*(s32*)(self + 0x268));
+            f32* p = GetPlayerPosition(*(s32*)(self + 0x268));
             f32 dx = *(f32*)(self + 0xc) - (70.0f * s + p[0]);
             f32 dy = *(f32*)(self + 0x10) - (70.0f * JMath::sincosTable_.cosShort(*(s32*)(self + 0x264)) + p[1]);
             dist = fn_80154378(dx * dx + dy * dy);

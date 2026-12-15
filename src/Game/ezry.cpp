@@ -162,7 +162,7 @@ extern "C" s32 fn_801F2718(void* p, u32 name);
 extern "C" s32 Actor_CreateByID(void* base, u32 fourCC, u32 owner, void* posPtr, u32 param, s32 p6, s32 p7);
 extern "C" void fn_80230FD0(s32 i, s32 v);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802DCD0C(void* p);
 extern "C" char* GetParticleSystem(void);
@@ -300,10 +300,10 @@ extern "C" void fn_8016088C(char* p) {
         ty = *(f32*)(p + 0x10);
         if (h < 0) {
             if (*(s32*)(p + 0x264) == fn_8023DE58(*(s32*)(p + 0x244))) {
-                f32* v = fn_8023E724(*(s32*)(p + 0x244));
+                f32* v = GetPlayerPosition(*(s32*)(p + 0x244));
                 tx = v[0];
                 ty = v[1];
-                v = fn_8023E724(*(s32*)(p + 0x244));
+                v = GetPlayerPosition(*(s32*)(p + 0x244));
                 *(f32*)(p + 0x284) = v[0];
                 *(f32*)(p + 0x288) = v[1];
                 *(f32*)(p + 0x28c) = v[2];
@@ -359,7 +359,7 @@ extern "C" void fn_8016088C(char* p) {
                     *(s32*)(p + 0x250) = 0;
                 }
                 if (*(s32*)(p + 0x25c) >= 0) {
-                    f32 y = fn_8023E724(*(s32*)(p + 0x25c))[1];
+                    f32 y = GetPlayerPosition(*(s32*)(p + 0x25c))[1];
                     fn_801F71A4(p + 0x10, y, lbl_8053D67C, lbl_8053D684);
                     if ((f32)__fabs(*(f32*)(p + 0x10) - y) < lbl_8053D670) {
                         *(s32*)(p + 0x250) = 0;

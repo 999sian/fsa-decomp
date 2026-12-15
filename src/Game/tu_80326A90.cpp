@@ -9,7 +9,7 @@ extern "C" f32 sincosTable___5JMath[];
 extern const f32 lbl_80541C28, lbl_80541C30, lbl_80541C34, lbl_80541C38, lbl_80541C3C, lbl_80541C40, lbl_80541C44, lbl_80541C48, lbl_80541C4C, lbl_80541C50, lbl_80541C54, lbl_80541C58;
 extern "C" void fn_801F71A4(f32* v, f32 target, f32 rate, f32 limit);
 extern "C" s32 fn_8023AF14(f32* box, s32 room, f32 f, s32 flag);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" void fn_8023C830(s32 i);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5, s32 arg6, s32 arg7);
@@ -152,8 +152,8 @@ extern "C" void fn_80326C5C(char* thisPtr) {
 
 chase:
 	if (*(s32*)(p + 0x23c) == 0) {
-		dx = *(f32*)(p + 0xc) - fn_8023E724(*(s32*)(p + 0x244))[0];
-		dy = *(f32*)(p + 0x10) - fn_8023E724(*(s32*)(p + 0x244))[1];
+		dx = *(f32*)(p + 0xc) - GetPlayerPosition(*(s32*)(p + 0x244))[0];
+		dy = *(f32*)(p + 0x10) - GetPlayerPosition(*(s32*)(p + 0x244))[1];
 		f32 angle = JMath::atanTable_.atan2_(-dx, -dy);
 		*(s16*)(p + 0x254) = (s16)(angle * lbl_80541C54);
 		*(s32*)(p + 0x23c) = 5;

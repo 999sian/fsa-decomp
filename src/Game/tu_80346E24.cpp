@@ -84,7 +84,7 @@ extern "C" s32 fn_802D6A9C(void);
 extern "C" BOOL fn_801F2618(void* p, s32 a, s32 b);
 extern "C" BOOL fn_80233DA4(s32 id);
 extern "C" BOOL fn_8023B0F4(s32 id, f32 t, f32* box, s32 room, s32 c);
-extern "C" Vec* fn_8023E724(s32 id);
+extern "C" Vec* GetPlayerPosition(s32 id);
 extern "C" s32 fn_8022CAF8(s32 id);
 extern "C" BOOL fn_8022F478(s32 id);
 extern "C" BOOL fn_8022F514(s32 id);
@@ -164,7 +164,7 @@ extern "C" void Carrot_Update(u8* this_) {
             }
             s32 room = *(volatile s32*)(p+4);
             if ((u8)fn_8023B0F4(i, lbl_80542438, box, room, 0) == 1) {
-                if (fn_8023E724(i)->z <= lbl_80542438) {
+                if (GetPlayerPosition(i)->z <= lbl_80542438) {
                     *(s32*)(p + 0x250) = i;
                     break;
                 }
@@ -244,7 +244,7 @@ extern "C" void Carrot_Update(u8* this_) {
         break;
     case 4:
         if ((u8)fn_8023F264(*(s32*)(p + 0x250))) {
-            JGeometry::setTVec3f((f32*)fn_8023E724(*(s32*)(p + 0x250)), (f32*)(p + 0xc));
+            JGeometry::setTVec3f((f32*)GetPlayerPosition(*(s32*)(p + 0x250)), (f32*)(p + 0xc));
             *(f32*)(p + 0x10) -= lbl_80542458;
         }
         if (*(s32*)(p + 0x25c) != 0) {

@@ -2448,7 +2448,7 @@ void fn_80230C6C(s32);
 u8 fn_8023E98C(s32);
 void* fn_80246B10(char*, s32);
 u8 fn_8022BC38(s32, s32, void*);
-Vec* fn_8023E724(s32);
+Vec* GetPlayerPosition(s32);
 u8 fn_80234D94(s32);
 u8 fn_8023B0F4(s32, void*, s32, s32, f32);
 extern u8* lbl_8053AB10;
@@ -2728,7 +2728,7 @@ void fn_80277F98(char* p) {
         } else if (S32(p, 0xd08) >= 0) {
             if ((fn_80246B10(p, 0x100) != NULL || fn_80246B10(p, 0x200) != NULL || fn_80246B10(p, 0x20) != NULL) &&
                 fn_8022BC38(S32(p, 0xd08), S32(p, 0x3b4), p + 0x8)) {
-                JGeometry::TVec3<f32> tgt(*fn_8023E724(S32(p, 0xd08)));
+                JGeometry::TVec3<f32> tgt(*GetPlayerPosition(S32(p, 0xd08)));
                 tgt.x += lbl_805402D8;
                 h = S32(p, 0x3b4);
                 if (!*(u8*)((u32)fn_802D6A9C() + 0x131df + h)) {
@@ -4519,6 +4519,7 @@ static inline void getDisplacement(JGeometry::TVec3<f32>& d, JGeometry::TVec3<f3
 }
 
 void fn_8027AAD0(char* p) {
+    s32 a;
     fn_80274728(p);
     fn_8027EB04(p);
     if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) {
@@ -4552,7 +4553,8 @@ void fn_8027AAD0(char* p) {
             JGeometry::TVec3<f32> t;
             fn_8027FA08(p, &t);
             JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
-            JGeometry::TVec3<f32> d = t - pos;
+            JGeometry::TVec3<f32> d;
+            getDisplacement(d, t, pos);
             d.z = 0.0f;
             if (PSVECMag((Vec*)&d) >= 6.0f) {
                 d.normalize();
@@ -4578,14 +4580,15 @@ void fn_8027AAD0(char* p) {
     }
     fn_8024F0E8(p, 0x20029);
     if (PTR(p, 0x12b8) != NULL) {
-        s32 a = fn_8024EE0C(p);
+        a = fn_8024EE0C(p);
         UpdateEmitterPosition(PTR(p, 0x12b8), p + 8, fn_8024EE14(p), a - 1, 0);
     }
     if (PTR(p, 0x12bc) != NULL) {
         JGeometry::TVec3<f32> w(*(JGeometry::TVec3<f32>*)(p + 8));
-        w.x += 20.0f * JMASCos(S16(p, 0x11c0));
-        w.y += 20.0f * JMASSin(S16(p, 0x11c0));
-        s32 a = fn_8024EE0C(p);
+        f32 r = 20.0f;
+        w.x += r * JMASCos(S16(p, 0x11c0));
+        w.y += r * JMASSin(S16(p, 0x11c0));
+        a = fn_8024EE0C(p);
         UpdateEmitterPosition(PTR(p, 0x12bc), &w, fn_8024EE14(p), a + 1, 0);
     }
     if (fn_8022461C(p + 8, PTR(p, 0x3b4)) == 0x39) {

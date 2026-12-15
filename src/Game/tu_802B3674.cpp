@@ -177,7 +177,7 @@ extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" void fn_802D6BE0(void*, s32);
 extern "C" u8 fn_802D800C(void*, s32);
 extern "C" void fn_801F34DC(void*);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern char* lbl_8053AAF8;
 extern char lbl_80529DEC[];
 extern char* lbl_8053AB10;
@@ -626,7 +626,7 @@ extern "C" void fn_802B3AB8(char* this_) {
     }
 
     if (*(s32*)(this_ + 0x288) != 0) {
-        JGeometry::TVec3f* pos = fn_8023E724(0);
+        JGeometry::TVec3f* pos = GetPlayerPosition(0);
         *(f32*)(this_ + 0xc) = pos->x;
         *(f32*)(this_ + 0x10) = pos->y;
         *(f32*)(this_ + 0x14) = pos->z;

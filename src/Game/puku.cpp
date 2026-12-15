@@ -82,7 +82,7 @@ extern "C" u8 fn_801F2618(void* this_, JGeometry::TVec3<f32>* out, s32 b);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, s32 c);
 extern "C" u8 fn_801F6758(JGeometry::TVec3<f32>* pos, f32 r, u32 room);
 extern "C" void fn_801EEC98(void* this_, void* room, s16* a, s32* dir, f32* dist, s32* player, s32 b, s32 c);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 struct Puku {
     u8 pad0[4];
@@ -197,11 +197,11 @@ extern "C" void fn_8017B3B4(Puku* p) {
             fn_801EEC98(p, p->x198, 0, &dir, &dist, &player, 0, 0);
             if (player >= 0 && p->dir == dir) {
                 if (p->big == 0) {
-                    if (dist < 96.0f && (f32)__fabs(fn_8023E724(player)->y - p->pos.y) < 32.0f) {
+                    if (dist < 96.0f && (f32)__fabs(GetPlayerPosition(player)->y - p->pos.y) < 32.0f) {
                         p->state = 2;
                     }
                 } else {
-                    if (dist < 128.0f && (f32)__fabs(fn_8023E724(player)->y - p->pos.y) < 32.0f) {
+                    if (dist < 128.0f && (f32)__fabs(GetPlayerPosition(player)->y - p->pos.y) < 32.0f) {
                         p->state = 2;
                     }
                 }

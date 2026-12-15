@@ -14,7 +14,7 @@ extern "C" const f32 lbl_80542E54;
 extern "C" s32 lbl_80475024[];
 extern "C" u8 fn_8023077C(void);
 extern "C" u8 fn_80230534(s32 i);
-extern "C" Vec* fn_8023E724(s32 i);
+extern "C" Vec* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230FD0(s32 i, s32 id);
 extern "C" Actor* fn_80373138(Actor* this_, s16 del) {
@@ -43,7 +43,7 @@ extern "C" void fn_80373198(Actor* this_) {
         *(s32*)(p + 0x248) = 0x32;
         *(s32*)(p + 0x250) = 0;
         for (i = 0; i < 4; i++) {
-            Vec* src = fn_8023E724(i);
+            Vec* src = GetPlayerPosition(i);
             JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)src;
             fn_80230498(i, (Vec*)&(pos + JGeometry::TVec3<f32>(lbl_80542E50, lbl_80542E54, lbl_80542E50)), 0x2e2, 0xff, -0x80, -0x80, 1);
         }
@@ -51,7 +51,7 @@ extern "C" void fn_80373198(Actor* this_) {
     }
     if (*(s32*)(p + 0x250) == 0 && *(s32*)(p + 0x248) > 0x1e) {
         for (i = 0; i < 4; i++) {
-            Vec* src = fn_8023E724(i);
+            Vec* src = GetPlayerPosition(i);
             JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)src;
             fn_80230498(i, (Vec*)&v, 0x2e2, 0xff, -0x80, -0x80, 1);
         }
@@ -62,7 +62,7 @@ extern "C" void fn_80373198(Actor* this_) {
     *(s32*)(p + 0x250) += 1;
     *(s32*)(p + 0x248) = lbl_80475024[*(s32*)(p + 0x250)];
     for (i = 0; i < 4; i++) {
-        Vec* src = fn_8023E724(i);
+        Vec* src = GetPlayerPosition(i);
         JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)src;
         fn_80230498(i, (Vec*)&v, *(s32*)(p + 0x250) + 0xdb, 0xff, -0x80, -0x80, 1);
         if (*(s32*)(p + 0x250) == 1) {
@@ -169,7 +169,7 @@ extern "C" void fn_803734B4(Actor* this_) {
                         *(s32*)(p + 0x24c) = 4;
                         *(s32*)(p + 0x250) = 0;
                         for (i = 0; i < 4; i++) {
-                            JGeometry::TVec3<f32> a = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                            JGeometry::TVec3<f32> a = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                             fn_80230498(i, (ActorVec*)&static_cast<const JGeometry::TVec3<f32>&>(a + JGeometry::TVec3<f32>(0.0f, 7.0f, 0.0f)), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else {

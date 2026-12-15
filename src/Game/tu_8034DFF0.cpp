@@ -13,7 +13,7 @@ extern const f32 lbl_805425AC;
 extern const f32 lbl_805425B0;
 extern const f32 lbl_804721C8[];
 extern "C" f32 PSVECDistance(const Vec* a, const Vec* b);
-extern "C" Vec* fn_8023E724(s32 idx);
+extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u8 fn_8023EA28(s32 idx);
 extern "C" u8 fn_8023B0F4(s32 idx, f32* rect, s32 room, f32 f, s32 zero);
@@ -172,7 +172,7 @@ extern "C" void fn_8034E050(YnswActor* this_) {
     f32 minDist, offX, offZ;
     for (n=0;n<4;n++) {
         used[n]=0;
-        pos[n]=*(JGeometry::TVec3f*)fn_8023E724(n);
+        pos[n]=*(JGeometry::TVec3f*)GetPlayerPosition(n);
     }
     for (j=0;j<2;j++) {
         offX = lbl_805425A4 * (f32)j + lbl_805425A0;
@@ -322,7 +322,7 @@ extern "C" void fn_8034E49C(YnswActor* this_) {
     case 2:
         if (this_->mSubTimer <= 0) {
             for (i = 0; i < 4; i++) {
-                v2c = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                v2c = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 fn_80230498(i, &v2c, 0xe8, 0xff, -0x80, -0x80, 1);
             }
             fn_801F0E34(this_, 0x30009, 0);
@@ -355,7 +355,7 @@ extern "C" void fn_8034E49C(YnswActor* this_) {
             }
             this_->mSubTimer = lbl_804721D4[this_->mUnused248];
             for (i = 0; i < 4; i++) {
-                v14 = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+                v14 = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
                 fn_80230498(i, &v14, this_->mUnused248 + 0xdb, 0xff, -0x80, -0x80, 1);
                 if (this_->mUnused248 == 1) {
                     fn_80230FD0(i, 0x10001);

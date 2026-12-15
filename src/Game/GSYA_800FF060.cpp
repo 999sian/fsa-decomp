@@ -23,7 +23,7 @@ extern const f32 lbl_8053C118;
 extern u8 lbl_80463B8C[];
 extern u8 lbl_80463B78[];
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern const f32 lbl_8053C114;
 extern "C" void fn_801F06F0(Actor* a, void* p2, void* p3, const void* p4, void* p5, f32 f6, f32 f7);
 extern "C" void fn_803075AC(u32 x, u32 y, void* v, void* p, int sign, int two, int minus1, u8 p7, u32 u, int zero);
@@ -71,7 +71,7 @@ extern "C" void fn_800FF0C0(Actor* this_) {
         lbl_8053AF00[0x30] |= (u8)(1 << (*(s32*)((u8*)this_ + 0x240) + 4));
         if (*(s32*)((u8*)this_ + 0x230) == 4) {
             saved = *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc);
-            Vec* q = (Vec*)fn_8023E724(*(s32*)((u8*)this_ + 0x240));
+            Vec* q = (Vec*)GetPlayerPosition(*(s32*)((u8*)this_ + 0x240));
             this_->field_0C.x = q->x;
             this_->field_0C.y = q->y;
             this_->field_0C.z = q->z;
@@ -291,7 +291,7 @@ extern "C" void fn_800FF6F8(Actor* this_) {
                 p->nextPlayer=-2;p->swapTimer=0;
             }
         }else if(p->nextPlayer==-2){
-            probe=*(JGeometry::TVec3f*)fn_8023E724(p->player);
+            probe=*(JGeometry::TVec3f*)GetPlayerPosition(p->player);
             if((p->time&7)==0)p->swapTimer++;
             fn_80230498(p->player,&probe,(p->swapTimer&3)+0xbd,0xff,-128,-128,1);
             if(p->time%60==59)fn_801F0D20(p,0x3f);

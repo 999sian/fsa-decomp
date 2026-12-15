@@ -29,7 +29,7 @@ struct TkraG;
 extern "C" TkraG* fn_802D6A9C(void);
 extern "C" bool fn_8022F514(s32);
 extern "C" s32 fn_8022F3DC(s32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
 extern "C" u8 fn_802308E0(s32);
@@ -147,7 +147,7 @@ extern "C" u8 fn_802EB314(char* p) {
         for (i = 0, bits = 0; i < 4; i++, bits += 0x1000000) {
             JGeometry::TVec3f v;
             JGeometry::TVec3f pos;
-            v = *fn_8023E724(i);
+            v = *GetPlayerPosition(i);
             pos = v;
             pos.x = dx + v.x;
             pos.y = v.y - dy;
@@ -256,7 +256,7 @@ extern "C" bool fn_8023EFEC(s32);
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" s32 fn_8030AAF4(s32);
 extern "C" u32 fn_80309D6C(void*, s32, u32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" s32 Actor_CreateByID(void*, u32, s32, JGeometry::TVec3f*, u32, s32, s32);
 extern char* lbl_8053AB10;
@@ -347,7 +347,7 @@ extern "C" void fn_802EB90C(char* this_) {
         for (i = 0, bits = 0, out = p; i < 4; i++, bits += 0x1000000, out += 4) {
             JGeometry::TVec3f v;
             JGeometry::TVec3f pos;
-            v = *fn_8023E724(i);
+            v = *GetPlayerPosition(i);
             pos = v;
             pos.x = dx + v.x;
             pos.y = v.y - dy;

@@ -1419,7 +1419,7 @@ extern "C" void fn_803068D0(Hdr_80301CD0* hdr) {
 extern "C" u32 fn_802340A0(s32);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_8023188C(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" u8 fn_8022BC38(s32,s32,void*);
 extern "C" u32 fn_8023D21C(s32,s32);
 extern "C" u8 fn_8023CEAC(s32,s32);
@@ -1473,7 +1473,7 @@ extern "C" void fn_80306A94(void* ctx,int player) {
         u32 slot=fn_802340A0(i);
         if(!fn_8023F264(i) || !fn_8023188C(i) || fn_8023DE58(owner)<8) goto empty;
         {
-            if(fn_8022BC38(owner,fn_8023DE58(i),fn_8023E724(i))) goto valid;
+            if(fn_8022BC38(owner,fn_8023DE58(i),GetPlayerPosition(i))) goto valid;
             if(fn_8023DE58(owner)<=8 && fn_8023DE58(i)<=8) goto valid;
         }
 empty:

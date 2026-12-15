@@ -185,7 +185,7 @@ extern "C" void fn_8020A008(ItemBase* this_) {
 }
 
 extern "C" s32 fn_801F285C(void*, u32, void*, u32, s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_80207830(void*, u16, s32, s32, void*, u32);
 extern "C" s32 fn_8020A018(u8* this_) {
@@ -196,7 +196,7 @@ extern "C" s32 fn_8020A018(u8* this_) {
         if (player >= 0) {
             void* actor = ActorPool_GetByHandle(GetActorPool(), *(s32*)(this_ + 0x2A8));
             if (actor != 0) {
-                fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), fn_8023E724(player), out);
+                fn_80207830(actor, *(u16*)(this_ + 0x94), player, fn_8023B6CC(player), GetPlayerPosition(player), out);
             }
         }
     }

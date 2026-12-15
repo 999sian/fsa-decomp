@@ -70,7 +70,7 @@ extern "C" void fn_8029B7BC(void) {
 
 extern "C" int fn_8023DE58(int);
 extern "C" int fn_80230CFC(int);
-extern "C" f32* fn_8023E724(int);
+extern "C" f32* GetPlayerPosition(int);
 extern "C" bool fn_8022DB04(int);
 extern "C" void fn_8029B7C0(void* this_) {
     s32 owner;
@@ -100,7 +100,7 @@ extern "C" void fn_8029B7C0(void* this_) {
         if (fn_8022DB04(i)) {
             s32 mode = (*(u32*)(self + 0x90) >> 17) & 3;
             if (fn_80230CFC(i) == mode) {
-                f32* pos = fn_8023E724(i);
+                f32* pos = GetPlayerPosition(i);
                 BOOL inside = pos[0] >= left && pos[1] >= top && pos[0] < right && pos[1] < bottom;
                 if (inside) {
                     count++;

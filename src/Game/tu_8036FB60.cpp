@@ -85,7 +85,7 @@ FSAStateUpdateFn lbl_804AE420[12] = {
 };
 typedef FSAStateUpdateFn FSAStateFn;
 extern "C" s32 fn_8022EA0C(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" void fn_80239914(JGeometry::TBox2<f32>* box, s32 room, s32 handle);
 extern "C" void fn_8036FB60(char* self);
 extern "C" unsigned char __vt__4FGAL[];
@@ -417,7 +417,7 @@ extern "C" void fn_803706AC(char* self)
 }
 
 static inline void move80370764ToTarget() {
-    JGeometry::TVec3<f32>* p = fn_8023E724(0);
+    JGeometry::TVec3<f32>* p = GetPlayerPosition(0);
     JGeometry::TVec3<f32> d = JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, lbl_80542DC4) - *p;
     if (PSVECMag((Vec*)&d) > lbl_80542DF0) fn_8023DFF4(0, &d);
 }
@@ -445,7 +445,7 @@ afterPlayerSetup:
 	fn_803721F4(self);
 	{
 		JGeometry::TVec3<f32> pos;
-        JGeometry::TVec3<f32>* p = fn_8023E724(0);
+        JGeometry::TVec3<f32>* p = GetPlayerPosition(0);
         pos = JGeometry::TVec3<f32>(lbl_80542DE8, lbl_80542DEC, lbl_80542DC4) - *p;
         if (PSVECMag((Vec*)&pos) > lbl_80542DF0) fn_8023DFF4(0, &pos);
 	if (!fn_802341D0(0)) {
@@ -1047,7 +1047,7 @@ extern "C" void fn_8037251C(char* self)
 	*(s32*)(self + 0x39c) = fn_8022EA0C(0);
 	dst = self;
 	for (i = 0; i < 4; i++) {
-		*(JGeometry::TVec3<f32>*)(dst + 0x264) = *fn_8023E724(i);
+		*(JGeometry::TVec3<f32>*)(dst + 0x264) = *GetPlayerPosition(i);
 		dst += 0xc;
 	}
 	if (*(u8*)((char*)lbl_8053AAF8 + 0x7e) != 0) {

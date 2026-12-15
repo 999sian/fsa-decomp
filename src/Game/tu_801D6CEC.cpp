@@ -375,7 +375,7 @@ extern "C" void fn_801D6E20(Tu6CECGroup* g, const f32* src) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern "C" s32 fn_801CD664(s32 n);
 extern const f32 lbl_8053F174;
 extern const f32 lbl_8053F188;
@@ -406,8 +406,8 @@ extern "C" void fn_801D70BC(Tu6CECGroup* g, Tu6CECVec p, s32 player) {
             f32 vx, vy;
             if (player >= 0 && player < 4) {
                 f32 dx, dy;
-                dy = fn_8023E724(player)[1] - *(f32*)(a + 0x10);
-                dx = fn_8023E724(player)[0] - *(f32*)(a + 0xc);
+                dy = GetPlayerPosition(player)[1] - *(f32*)(a + 0x10);
+                dx = GetPlayerPosition(player)[0] - *(f32*)(a + 0xc);
                 f32 sq = dx * dx + dy * dy;
                 if (sq <= lbl_8053F158 * *(f32*)__float_epsilon) {
                     dx = lbl_8053F174;

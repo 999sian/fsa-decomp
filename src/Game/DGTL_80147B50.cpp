@@ -213,7 +213,7 @@ extern "C" void fn_8022ADE4(void);
 extern "C" void fn_8022ADCC(void);
 extern "C" void fn_80458FF0(void*, s32, s32, s32);
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" u8 fn_8023F264(s32);
 extern "C" u8 fn_8022F514(s32);
@@ -488,7 +488,7 @@ extern "C" void fn_8014821C(char* this_) {
             who = -1;
             fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &who, 0, 0, *(s32*)(this_ + 0x280), 2);
             if (who >= 0 && *(s32*)(this_ + 0x280) >= 0 && *(s32*)(this_ + 0x280) < 4 &&
-                !fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, fn_8023E724(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
+                !fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(*(s32*)(this_ + 0x280)), this_ + 0x80, 0, 0, 0)) {
                 *(u16*)(this_ + 0x286) = ang;
             } else if (*(s32*)(this_ + 0x23c) == 0) {
                 if (fn_80138A30(lbl_8053AAF8) > 1) {

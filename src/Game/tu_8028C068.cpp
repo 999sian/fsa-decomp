@@ -102,7 +102,7 @@ extern "C" void fn_8028C190(u8* this_) {
 }
 
 extern "C" int fn_80238CB4(int idx);
-extern "C" void* fn_8023E724(int idx);
+extern "C" void* GetPlayerPosition(int idx);
 extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
     s32 n;
     int i;
@@ -127,33 +127,33 @@ extern "C" BOOL fn_8028C364(u8* this_, u8 mode) {
         h = fn_80238CB4(i);
         if (h == n) {
             if (mode <= 1) {
-                v = *(f32*)((u8*)fn_8023E724(i) + 0x4);
+                v = *(f32*)((u8*)GetPlayerPosition(i) + 0x4);
                 if (v < f30 && f31 < v) {
                     return FALSE;
                 }
                 if (!mode) {
-                    v = *(f32*)((u8*)fn_8023E724(i) + 0x0);
+                    v = *(f32*)((u8*)GetPlayerPosition(i) + 0x0);
                     if (v > f29) {
                         return FALSE;
                     }
                 } else {
-                    v = *(f32*)((u8*)fn_8023E724(i) + 0x0);
+                    v = *(f32*)((u8*)GetPlayerPosition(i) + 0x0);
                     if (v < f29) {
                         return FALSE;
                     }
                 }
             } else {
-                v = *(f32*)((u8*)fn_8023E724(i) + 0x0);
+                v = *(f32*)((u8*)GetPlayerPosition(i) + 0x0);
                 if (v < f30 && f31 < v) {
                     return FALSE;
                 }
                 if (mode == 2) {
-                    v = *(f32*)((u8*)fn_8023E724(i) + 0x4);
+                    v = *(f32*)((u8*)GetPlayerPosition(i) + 0x4);
                     if (v > f29) {
                         return FALSE;
                     }
                 } else {
-                    v = *(f32*)((u8*)fn_8023E724(i) + 0x4);
+                    v = *(f32*)((u8*)GetPlayerPosition(i) + 0x4);
                     if (v < f29) {
                         return FALSE;
                     }
@@ -339,7 +339,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
             n = fn_80239040(*(s32*)(this_ + 0x198));
             for (i = 0; i < 4; i++) {
                 if (n != i && !fn_8022E438(n, i) && fn_8023B190(i, &box2, *(s32*)(this_ + 0x4))) {
-                    const JGeometry::TVec3f& d = *(JGeometry::TVec3f*)fn_8023E724(i) - v;
+                    const JGeometry::TVec3f& d = *(JGeometry::TVec3f*)GetPlayerPosition(i) - v;
                     if (JGeometry::TUtilf::sqrt(d.x * d.x + d.y * d.y) < lbl_80540524) {
                         fn_80238548(i, 0, this_ + 0xc, 4);
                         return;

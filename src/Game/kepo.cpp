@@ -363,7 +363,7 @@ extern "C" void fn_8021923C(u8* self) {
     void fn_80138B7C(void* p);
     void fn_80458880(void* p, u32 a, s32 b);
     void fn_80230BF4(s32 player, s32 a);
-    void* fn_8023E724(s32 player);
+    void* GetPlayerPosition(s32 player);
     void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
     s32 fn_80138A30(void* game);
     extern f32 lbl_8053FC5C;
@@ -465,7 +465,7 @@ extern "C" void fn_8021923C(u8* self) {
             if (fn_80309D6C(lbl_8053AD30,room,0x100)==0) continue;
             ay = ((f32*)lbl_8046A640)[fn_80230CFC(i) * 2 + 1];
             ax = ((f32*)lbl_8046A640)[fn_80230CFC(i) * 2];
-            f32* playerPos = (f32*)fn_8023E724(i);
+            f32* playerPos = (f32*)GetPlayerPosition(i);
             f32 x = ax + playerPos[0];
             f32 y = ay + playerPos[1];
             bool inside = false;
@@ -549,7 +549,7 @@ extern "C" void fn_8021923C(u8* self) {
             for (player = 0; player < n; player++) {
                 obj = fn_801CD354(fn_801D0020(self, (f32*)(self + 0xc), player, 0));
                 fn_80230BF4(player, obj);
-                fn_80230498(player, fn_8023E724(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
+                fn_80230498(player, GetPlayerPosition(player), obj + 0x3c, 0xff, -0x80, -0x80, 1);
             }
         }
         fn_80219AFC(self, 9);
@@ -563,7 +563,7 @@ extern "C" void fn_8021923C(u8* self) {
             n = fn_80138A30(lbl_8053AAF8);
             for(s32 player=0;player<n;player++) {
                 fn_80230BF4(player,1);
-                fn_80230498(player,fn_8023E724(player),0x3d,0xff,-0x80,-0x80,1);
+                fn_80230498(player,GetPlayerPosition(player),0x3d,0xff,-0x80,-0x80,1);
             }
         }
         fn_80230534(0);
@@ -789,7 +789,7 @@ extern void* lbl_8053AAF8;
 extern "C" BOOL fn_801CD950(f32* v, f32 target, f32 step);
 extern "C" s32 fn_80138A30(void* game);
 extern "C" void fn_80230BF4(s32 player, s32 a);
-extern "C" void* fn_8023E724(s32 player);
+extern "C" void* GetPlayerPosition(s32 player);
 extern "C" void fn_80230498(s32 player, void* obj, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801CE0A4(void* self, void* arg);
 extern "C" void fn_8021B548(void* self);
@@ -809,7 +809,7 @@ extern "C" void fn_8021906C(u8* self, void* arg) {
                 s32 n = fn_80138A30(lbl_8053AAF8);
                 for (s32 i = 0; i < n; i++) {
                     fn_80230BF4(i, 1);
-                    fn_80230498(i, fn_8023E724(i), 0x3d, 0xff, -0x80, -0x80, 1);
+                    fn_80230498(i, GetPlayerPosition(i), 0x3d, 0xff, -0x80, -0x80, 1);
                 }
             }
             break;

@@ -289,7 +289,7 @@ extern "C" s32 fn_801CD354(s32 val);
 extern "C" void fn_801CEBD0(void* this_);
 extern "C" s32 fn_801F285C(void* this_, s32 a, s32 b, s32 c, s32 d);
 extern "C" s32 fn_801F2FAC(void* this_);
-extern "C" f32* fn_8023E724(s32 idx);
+extern "C" f32* GetPlayerPosition(s32 idx);
 extern int __float_epsilon[];
 
 extern "C" void fn_801B91A8(u8* this_, s32 mode) {
@@ -370,8 +370,8 @@ extern "C" s32 fn_801B8518(u8* this_) {
             if (pl >= 0) {
                 fn_801B91A8(this_, 5);
                 JGeometry::TVec2<f32> d;
-                d.y = *(f32*)(this_ + 0x10) - fn_8023E724(pl)[1];
-                d.x = *(f32*)(this_ + 0xc) - fn_8023E724(pl)[0];
+                d.y = *(f32*)(this_ + 0x10) - GetPlayerPosition(pl)[1];
+                d.x = *(f32*)(this_ + 0xc) - GetPlayerPosition(pl)[0];
                 if (d.squared() <= JGeometry::TUtil<f32>::epsilon()) {
                     *(f32*)(this_ + 0x3c) = 0.0f;
                     *(f32*)(this_ + 0x40) = *(f32*)(this_ + 0x254);
@@ -556,8 +556,8 @@ extern "C" void fn_801B8C98(u8* this_, u8 hitWall) {
             u8 mask = hit;
             if (hit != 0) {
                 pl = pameFirstPlayer(mask);
-                f32 ny = *(f32*)(this_ + 0x10) - fn_8023E724(pl)[1];
-                n.set(*(f32*)(this_ + 0xc) - fn_8023E724(pl)[0], ny, 0.0f);
+                f32 ny = *(f32*)(this_ + 0x10) - GetPlayerPosition(pl)[1];
+                n.set(*(f32*)(this_ + 0xc) - GetPlayerPosition(pl)[0], ny, 0.0f);
                 fn_801CC350(&n, this_ + 0x3c);
                 fn_801F0E34(this_, 0x4003c, 0);
             }

@@ -40,7 +40,7 @@ extern "C" u8 fn_8022DCD8(s32);
 extern "C" u8 fn_8022F478(s32);
 extern "C" u8 fn_80236B50(s32);
 extern "C" u8 fn_8022D534(s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16 angle);
 extern const f32 lbl_80541EB8;
 static inline s16 enemyAngle(f32 y, f32 x) {
@@ -118,8 +118,8 @@ extern "C" void fn_8032F148(void* p1, s32 idx, u16* outAng, s32* outQuad, f32* o
     }
     if (fn_8023F264(slot) && !fn_8022DCD8(slot) && mode != 0 && !fn_8022F478(slot) && !fn_80236B50(slot) && !fn_8022D534(slot)) {
         if (mode == 1) {
-            dx = *(f32*)(a + 0xc) - ((f32*)fn_8023E724(slot))[0];
-            dy = *(f32*)(a + 0x10) - ((f32*)fn_8023E724(slot))[1];
+            dx = *(f32*)(a + 0xc) - ((f32*)GetPlayerPosition(slot))[0];
+            dy = *(f32*)(a + 0x10) - ((f32*)GetPlayerPosition(slot))[1];
         } else {
             JGeometry::TBox2<f32> tmp;
             s32 q = fn_8023DE58(slot);
@@ -128,8 +128,8 @@ extern "C" void fn_8032F148(void* p1, s32 idx, u16* outAng, s32* outQuad, f32* o
             if (q < 8) box = (JGeometry::TBox2<f32>*)(m + 0xcc);
             else box = (JGeometry::TBox2<f32>*)(m + 0xdc);
             tmp = *box;
-            dx = *(f32*)(a + 0xc) - (((f32*)fn_8023E724(slot))[0] - ((f32*)&tmp)[0]);
-            dy = *(f32*)(a + 0x10) - (((f32*)fn_8023E724(slot))[1] - ((f32*)&tmp)[1]);
+            dx = *(f32*)(a + 0xc) - (((f32*)GetPlayerPosition(slot))[0] - ((f32*)&tmp)[0]);
+            dy = *(f32*)(a + 0x10) - (((f32*)GetPlayerPosition(slot))[1] - ((f32*)&tmp)[1]);
         }
         len = std::sqrtf(dx * dx + dy * dy);
         dist = len;
@@ -835,8 +835,8 @@ extern "C" void fn_8032F96C(char* this_) {
             if (enemyPlayerInRoom(*(s32*)(this_ + 4), *(s32*)(this_ + 0x25c)) && fn_8023F264(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022DCD8(*(s32*)(this_ + 0x25c)) && !fn_80236B50(*(s32*)(this_ + 0x25c)) &&
                 !fn_8022D534(*(s32*)(this_ + 0x25c))) {
-                f32 dx = pos->x - ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[0];
-                f32 dy = pos->y - ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[1];
+                f32 dx = pos->x - ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[0];
+                f32 dy = pos->y - ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[1];
                 dist = fn_80154378(dx * dx + dy * dy);
                 *(u16*)(this_ + 0x29e) = enemyAngle(-dx, -dy);
                 who = *(s32*)(this_ + 0x25c);
@@ -908,8 +908,8 @@ extern "C" void fn_8032F96C(char* this_) {
         vel->x = vel->y = vel->z = lbl_80541E9C;
         pos->z = lbl_80541E9C;
         if (fn_8023F264(*(s32*)(this_ + 0x25c))) {
-            pos->x = ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[0];
-            pos->y = ((f32*)fn_8023E724(*(s32*)(this_ + 0x25c)))[1] - lbl_80541F08;
+            pos->x = ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[0];
+            pos->y = ((f32*)GetPlayerPosition(*(s32*)(this_ + 0x25c)))[1] - lbl_80541F08;
         }
         if (*(s32*)(this_ + 0x248) == 0) {
             detach__5ActorFv(this_);

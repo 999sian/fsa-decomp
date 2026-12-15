@@ -77,7 +77,7 @@ extern "C" void fn_8030C5F0(void* a, void* b, u32 c, u32 d, void* out);
 extern "C" void PaneState_MoveFromCenter(void* p, f32 a, f32 b);
 extern void* lbl_8053AB10;
 extern void* sManager__8JUTVideo;
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" char* getStringPtr__10J2DTextBoxCFv(void* self);
 extern "C" char* strcpy(char* dst, const char* src);
 extern const f32 lbl_80543C88;
@@ -786,7 +786,7 @@ extern "C" void fn_8043D034__14Fn8043D644_ObjFv(u8* self) {
 		f30 = (outB.y - outA.y) + ((f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6) - *(f32*)(*(u8**)(self + 0x64) + 0xc));
 		self[0x10c] = 0;
 		for (j = 0; j < 4; j++) {
-			fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), fn_8023E724(j), 0, 0, &outLoop);
+			fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), GetPlayerPosition(j), 0, 0, &outLoop);
 			flags[j] = 0;
 			if (outLoop.x > lbl_80543C88 && outLoop.x < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4)) {
 				if (outLoop.y > lbl_80543C88 && outLoop.y < (f32)(s32)*(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6)) {
@@ -947,7 +947,7 @@ extern "C" void fn_8043D874(u8* param_1, s32 i, s32 val, u8 flag) {
 
 extern "C" s32 fn_8022EA0C(s32 i);
 extern "C" s32 fn_8023DE58(s32 i);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" s32 fn_80237810(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
 extern "C" u8 fn_8023F264(s32 i);
@@ -972,7 +972,7 @@ extern "C" void fn_8043D8B4(u8* self) {
             if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
                 s32 k = fn_8022EA0C(i);
                 if (fn_8023DE58(k) < 8) {
-                    JGeometry::TVec3<f32> tmp = *fn_8023E724(k);
+                    JGeometry::TVec3<f32> tmp = *GetPlayerPosition(k);
                     fn_804408F0(&tmp);
                 }
                 ((s32*)lbl_80529DEC)[50 + i] = fn_80237810(i);
@@ -982,7 +982,7 @@ extern "C" void fn_8043D8B4(u8* self) {
     } else {
         for (int i = 0; i < 4; i++) {
             if (fn_8023F264(i) && fn_8023DE58(i) < 8) {
-                JGeometry::TVec3<f32> tmp = *fn_8023E724(i);
+                JGeometry::TVec3<f32> tmp = *GetPlayerPosition(i);
                 fn_804408F0(&tmp);
             }
             if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {

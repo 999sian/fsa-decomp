@@ -106,13 +106,13 @@ extern "C" void fn_801BFCB8(char* this_) {
     fn_801CE4BC(this_);
 }
 
-extern "C" f32* fn_8023E724(s32 id);
+extern "C" f32* GetPlayerPosition(s32 id);
 
 extern "C" void fn_801BFC4C(char* this_) {
     *(f32*)(this_ + 0x2b8) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2bc) = *(f32*)(this_ + 0x10);
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        f32* v = fn_8023E724(*(s32*)(this_ + 0x2a8));
+        f32* v = GetPlayerPosition(*(s32*)(this_ + 0x2a8));
         *(f32*)(this_ + 0x2c0) = v[0];
         *(f32*)(this_ + 0x2c4) = v[1];
     } else {
@@ -220,7 +220,7 @@ static inline void tndrSetRoute(char* this_) {
     *(f32*)(this_ + 0x2b8) = *(f32*)(this_ + 0xc);
     *(f32*)(this_ + 0x2bc) = *(f32*)(this_ + 0x10);
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        f32* v = fn_8023E724(*(s32*)(this_ + 0x2a8));
+        f32* v = GetPlayerPosition(*(s32*)(this_ + 0x2a8));
         *(f32*)(this_ + 0x2c0) = v[0];
         *(f32*)(this_ + 0x2c4) = v[1];
     } else {
@@ -265,7 +265,7 @@ extern "C" void fn_801C0438(char* this_, s32 st) {
         fn_801D22A0(this_ + 0x270, 1, 2);
         *(f32*)(this_ + 0x2b8) = *(f32*)(this_ + 0xc);
         *(f32*)(this_ + 0x2bc) = *(f32*)(this_ + 0x10);
-        f32* v = fn_8023E724(*(s32*)(this_ + 0x2a8));
+        f32* v = GetPlayerPosition(*(s32*)(this_ + 0x2a8));
         *(f32*)(this_ + 0x2c0) = v[0];
         *(f32*)(this_ + 0x2c4) = v[1];
         *(f32*)(this_ + 0x2c8) = *(f32*)(this_ + 0x3c);
@@ -306,7 +306,7 @@ extern "C" void fn_801C0634(char* this_) {
     delta.scale(*(f32*)(this_ + 0x2ac));
 
     if (*(s32*)(this_ + 0x2a8) >= 0) {
-        target = *(Vec2*)fn_8023E724(*(s32*)(this_ + 0x2a8));
+        target = *(Vec2*)GetPlayerPosition(*(s32*)(this_ + 0x2a8));
     } else {
         target = *(Vec2*)(this_ + 0x24);
     }

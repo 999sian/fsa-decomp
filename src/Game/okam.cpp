@@ -370,7 +370,7 @@ extern "C" u8 fn_80235580(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022DCD8(s32 i);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(char* this_, s32 room, f32* pos, f32* other, f32* box, f32* a, f32* b, s32 c);
 extern "C" void fn_801AEB8C(char* this_) {
     f32 hitA[3];
@@ -415,23 +415,23 @@ extern "C" void fn_801AEB8C(char* this_) {
             if (fn_8023F264(i)) {
                 room = *(s32*)(this_ + 4);
                 if (room == fn_8023DE58(i) && !fn_80235580(i) && !fn_8022F478(i) && !fn_80230188(i) && !fn_8022DCD8(i)) {
-                    f32 dx = okamAbs(*(f32*)(this_ + 0xc) - fn_8023E724(i)[0]);
-                    f32 dy = okamAbs(*(f32*)(this_ + 0x10) - fn_8023E724(i)[1]);
+                    f32 dx = okamAbs(*(f32*)(this_ + 0xc) - GetPlayerPosition(i)[0]);
+                    f32 dy = okamAbs(*(f32*)(this_ + 0x10) - GetPlayerPosition(i)[1]);
                     s32 vert = *(u32*)(this_ + 0x98) & 2;
                     if (((!vert && dy < 16.0f) || (vert && dx < 16.0f)) &&
-                        !fn_801F23BC(this_, *(s32*)(this_ + 4), (f32*)(this_ + 0xc), fn_8023E724(i), (f32*)(this_ + 0x70), hitA, hitB, 0) &&
+                        !fn_801F23BC(this_, *(s32*)(this_ + 4), (f32*)(this_ + 0xc), GetPlayerPosition(i), (f32*)(this_ + 0x70), hitA, hitB, 0) &&
                         (*(s32*)(this_ + 0x244) < 0 || *(s32*)(this_ + 0x244) == i)) {
                         if (*(s32*)(this_ + 0x238) == 0) {
                             *(s32*)(this_ + 0x244) = i;
                             fn_801F0E34(this_, 0x400d3, 0);
                             if (*(s32*)(this_ + 0x250) == 0) {
-                                if (fn_8023E724(i)[0] > *(f32*)(this_ + 0xc)) {
+                                if (GetPlayerPosition(i)[0] > *(f32*)(this_ + 0xc)) {
                                     *(f32*)(this_ + 0x260) = 0.7f;
                                 } else {
                                     *(f32*)(this_ + 0x260) = -0.7f;
                                 }
                             } else {
-                                if (fn_8023E724(i)[1] > *(f32*)(this_ + 0x10)) {
+                                if (GetPlayerPosition(i)[1] > *(f32*)(this_ + 0x10)) {
                                     *(f32*)(this_ + 0x264) = 0.7f;
                                 } else {
                                     *(f32*)(this_ + 0x264) = -0.7f;

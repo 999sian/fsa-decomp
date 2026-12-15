@@ -17,7 +17,7 @@ extern "C" u8 fn_8023F264(s32 player);
 extern "C" u8 fn_8023EA28(s32 player);
 extern "C" u8 fn_8023561C(s32 player);
 extern "C" u8 fn_80230188(s32 player);
-extern "C" FdwpVec* fn_8023E724(s32 player);
+extern "C" FdwpVec* GetPlayerPosition(s32 player);
 extern "C" void fn_8023077C(void);
 extern "C" void* getInstance__10ScreenFadeFv(void);
 extern "C" void fn_80119998(void* mgr, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
@@ -101,7 +101,7 @@ extern "C" void fn_8012EA60(FDWP_Actor* this_) {
                     all = FALSE;
                     goto done;
                 }
-                FdwpVec* v = fn_8023E724(i);
+                FdwpVec* v = GetPlayerPosition(i);
                 f32 x = v->x;
                 u8 in = FALSE;
                 if (x >= x0 && v->y >= y0 && x < x1 && v->y < y1) {

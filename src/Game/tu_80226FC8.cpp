@@ -257,7 +257,7 @@ extern "C" s32 fn_8023725C(s32);
 extern "C" u8 fn_8023513C(s32);
 extern "C" u8 fn_802317F0(s32,s32,void*,void*,u32);
 extern "C" s32 fn_8022CAF8(s32);
-extern "C" s32 fn_8023E724(s32);
+extern "C" s32 GetPlayerPosition(s32);
 extern "C" s32 fn_8022F3DC(s32);
 extern "C" u8 fn_8022BC38(s32,s32,s32);
 extern "C" void fn_802348C4(s32,s32,s32);
@@ -303,9 +303,9 @@ extern "C" void fn_802278A8(u8* p, GateBox box) {
                 (*(s32*)(p + 0x90) & 0x7f) == 4 && fn_8022F514(i)) {
                 s32 a = fn_8023DE58(i);
                 if (((GateRoomFlags*)fn_802D6A9C())->flag(a) || fn_8022CAF8(i) == 4 || fn_8022CAF8(i) == 5) continue;
-                if (fn_8022BC38(fn_8022F3DC(i), fn_8023DE58(i), fn_8023E724(i))) {
+                if (fn_8022BC38(fn_8022F3DC(i), fn_8023DE58(i), GetPlayerPosition(i))) {
                     fn_802381B8(fn_8022F3DC(i));
-                    fn_802348C4(fn_8022F3DC(i), fn_8023DE58(i), fn_8023E724(i));
+                    fn_802348C4(fn_8022F3DC(i), fn_8023DE58(i), GetPlayerPosition(i));
                 }
             }
         } else {
@@ -392,7 +392,7 @@ extern "C" void fn_80227F50(void* this_) {
     }
     p[0x256]=0;
     for(i=0;i<4;i++) {
-        nearPos=*(JGeometry::TVec3f*)fn_8023E724(i);
+        nearPos=*(JGeometry::TVec3f*)GetPlayerPosition(i);
         if(__fabsf((*(f32*)(p+0xc))-nearPos.x)<lbl_8053FF60 && __fabsf((*(f32*)(p+0x10))-nearPos.y)<lbl_8053FF60) {
             p[0x256]=1; break;
         }
@@ -444,8 +444,8 @@ extern "C" void fn_80227F50(void* this_) {
                 if(fn_8023DE58(j)!=gateRoom((*(u32*)(p+0x90)))) continue;
             }
             playerBox.x0=x0; playerBox.y0=y0; playerBox.x1=x1; playerBox.y1=y1;
-            if(((f32*)fn_8023E724(j))[1]>(*(f32*)(p+0x10))) {
-                f32 dy=((f32*)fn_8023E724(j))[1]-(*(f32*)(p+0x10));
+            if(((f32*)GetPlayerPosition(j))[1]>(*(f32*)(p+0x10))) {
+                f32 dy=((f32*)GetPlayerPosition(j))[1]-(*(f32*)(p+0x10));
                 playerBox.translate(0.0f,dy);
             }
             if(fn_8023B0F4(j,(f32*)&playerBox,(*(u32*)(p+0x4)),0,8.0f))

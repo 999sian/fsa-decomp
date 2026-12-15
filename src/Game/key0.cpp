@@ -22,7 +22,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern "C" s32 fn_8023F264(s32 a);
-extern "C" void* fn_8023E724(s32 a);
+extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void fn_801F0E34(char* p, s32 a, s32 b);
 extern "C" u8 fn_801F2618(char* p, void* delta, s32 flags);
 extern "C" BOOL fn_801EE24C(char* p);
@@ -914,7 +914,7 @@ extern "C" void fn_802C2C30(char* p) {
                 u8 hit;
                 if (a == 0x16 || b == 0x16) {
                     vel.y = lbl_80540C8C;
-                    if (*(f32*)fn_8023E724(*(s32*)(p + 0x23c)) > *(f32*)(p + 0xc)) {
+                    if (*(f32*)GetPlayerPosition(*(s32*)(p + 0x23c)) > *(f32*)(p + 0xc)) {
                         vel.x = lbl_80540C7C;
                     } else {
                         vel.x = lbl_80540C90;
@@ -1144,7 +1144,7 @@ create:
         } else {
             for (i=0; i<4; i++,mask<<=1) {
                 if ((u8)hit&mask) {
-                    JGeometry::TVec3<f32> pos(*(Vec*)fn_8023E724(i));
+                    JGeometry::TVec3<f32> pos(*(Vec*)GetPlayerPosition(i));
                     s32 dx=(s32)(f32)__fabs(*(f32*)(p+0xc)-pos.x);
                     s32 dy=(s32)(f32)__fabs(*(f32*)(p+0x10)-pos.y);
                     s32 dir=fn_80230CFC(i);
@@ -1241,7 +1241,7 @@ extern "C" s32 fn_8022D75C(s32 a);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
 extern "C" u8 fn_802DE764(s32 a, s32 b, s32 c);
 extern "C" s32 fn_8023DE58(s32 a);
-extern "C" void* fn_8023E724(s32 a);
+extern "C" void* GetPlayerPosition(s32 a);
 extern "C" void* fn_8023E7B0(s32 a);
 extern "C" s32 fn_8023BCD4(s32 a);
 extern "C" void fn_801F0E34(char* p, s32 a, s32 b);
@@ -1320,7 +1320,7 @@ static inline bool key0Respawn(char* p) {
             return false;
         }
     }
-    f32* src = (f32*)fn_8023E724(*(s32*)(p + 0x23c));
+    f32* src = (f32*)GetPlayerPosition(*(s32*)(p + 0x23c));
     *(f32*)(p + 0xc) = src[0];
     *(f32*)(p + 0x10) = src[1];
     *(f32*)(p + 0x14) = src[2];
@@ -1583,7 +1583,7 @@ extern "C" void fn_802C4498(char* p) {
         *(s32*)(p + 0x294) = 0;
         if (*(u8*)(p + 0xcc) != 0) {
             {
-                f32* src = (f32*)fn_8023E724(*(s32*)(p + 0xd0));
+                f32* src = (f32*)GetPlayerPosition(*(s32*)(p + 0xd0));
                 *(f32*)(p + 0xc) = src[0];
                 *(f32*)(p + 0x10) = src[1];
                 *(f32*)(p + 0x14) = src[2];

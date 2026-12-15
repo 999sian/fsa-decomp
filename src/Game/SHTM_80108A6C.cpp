@@ -141,7 +141,7 @@ extern "C" void fn_802362C4(s32, s32);
 extern "C" void fn_8023764C(s32, s32);
 extern "C" void fn_80235FE8(s32);
 extern "C" void fn_802372F8(s32, s32, s32);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void* GetActorPool(void);
 extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 param, s32 a, s32 b);
 extern "C" u8 fn_80230188(s32);
@@ -304,7 +304,7 @@ extern "C" void fn_80108C34(ShtmActor* this_) {
         s32 who = this_->mBuyerPlayer;
         param |= who << 24;
         param |= who << 26;
-        Actor_CreateByID(GetActorPool(), 'IMUP', this_->mRoomId, fn_8023E724(who), param, -1, -1);
+        Actor_CreateByID(GetActorPool(), 'IMUP', this_->mRoomId, GetPlayerPosition(who), param, -1, -1);
         break;
     }
     case 3:

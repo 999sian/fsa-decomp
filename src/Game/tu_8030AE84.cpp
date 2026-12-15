@@ -30,7 +30,7 @@ extern "C" int fn_8023DE58(int);
 extern "C" u8 fn_80234950(int id);
 extern "C" u8 fn_80234ECC(int id);
 extern "C" u8* fn_802D6A9C(void);
-extern "C" f32* fn_8023E724(int);
+extern "C" f32* GetPlayerPosition(int);
 extern "C" void fn_8030B97C(u8*);
 
 
@@ -189,23 +189,23 @@ extern "C" int fn_8030B570(u8* p, int* outX, int* outY) {
         id = *(int*)(p + 0x288);
     }
     if (fn_8023DE58(id) >= 8) {
-        f32* pos = fn_8023E724(id);
+        f32* pos = GetPlayerPosition(id);
         x = (int)pos[0];
-        pos = fn_8023E724(id);
+        pos = GetPlayerPosition(id);
         y = (int)pos[1];
         if (fn_80234ECC(id)) {
-            pos = fn_8023E724(id);
+            pos = GetPlayerPosition(id);
             y -= (int)pos[2];
         }
     } else {
         u8* a = fn_802D6A9C();
         u8* b = fn_802D6A9C();
-        f32* pos = fn_8023E724(id);
+        f32* pos = GetPlayerPosition(id);
         f32 d = pos[0] - *(f32*)(a + 0xcc);
         x = (int)(*(f32*)(b + 0xdc) + d);
         a = fn_802D6A9C();
         b = fn_802D6A9C();
-        pos = fn_8023E724(id);
+        pos = GetPlayerPosition(id);
         d = pos[1] - *(f32*)(a + 0xd0);
         y = (int)(*(f32*)(b + 0xe0) + d);
     }
@@ -290,7 +290,7 @@ extern "C" void fn_8030B97C(u8* p) {
         room = 8;
     }
 
-    JGeometry::TVec3<f32> pos(*(Vec*)fn_8023E724(*(int*)(p + 0x288)));
+    JGeometry::TVec3<f32> pos(*(Vec*)GetPlayerPosition(*(int*)(p + 0x288)));
     ux = (u32)pos.x & ~7;
     uy = (u32)pos.y & ~7;
     pos.set((f32)ux, (f32)uy, 0.0f);

@@ -163,7 +163,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_801BE6C4(char* this_, s32 state);
 extern "C" u8 fn_802D800C(void* mgr, s32 id);
 extern "C" u8 fn_801D08B4(void* this_, s32 player, void* pos, f32 r);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 extern "C" void fn_801BE3BC(char* this_) {
     s16 base;
@@ -208,8 +208,8 @@ extern "C" void fn_801BE3BC(char* this_) {
             base = rad;
             for (i = 0; i < 4; i++) {
                 if (fn_801D08B4(this_, i, this_ + 0xc, 16.0f * *(u8*)(this_ + 0x2ac))) {
-                    f32 dy = fn_8023E724(i)->y - (-15.0f + *(f32*)(this_ + 0x10));
-                    f32 dx = fn_8023E724(i)->x - *(f32*)(this_ + 0xc);
+                    f32 dy = GetPlayerPosition(i)->y - (-15.0f + *(f32*)(this_ + 0x10));
+                    f32 dx = GetPlayerPosition(i)->x - *(f32*)(this_ + 0xc);
                     f32 arad = JMAAtan2Radian(dx, dy);
                     arad *= 10430.378f;
                     f32 d = __fabsf((f32)(s16)(base - (s16)arad));

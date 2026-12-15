@@ -64,7 +64,7 @@ s32 fn_8022F3DC(s32 player);
 u32 fn_8023EEB4(s32 player);
 s32 fn_8023EF50(s32 player);
 void fn_8023EE28(s32 player);
-JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 u8 fn_802308E0(s32 player);
 u8 fn_8023077C(void);
 u8 fn_8023061C(s32 player, s32 a);
@@ -572,7 +572,7 @@ extern "C" void fn_802C59D8(char* p) {
                     owner = fn_8022F3DC(d->player);
                 }
                 for (s32 i = 0; i < 4; i++) {
-                    JGeometry::TVec3<f32> from = *fn_8023E724(i);
+                    JGeometry::TVec3<f32> from = *GetPlayerPosition(i);
                     JGeometry::TVec3<f32> at = from;
                     at.x = lbl_80540D08 + from.x;
                     at.y = from.y - lbl_80540D30;

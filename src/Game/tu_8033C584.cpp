@@ -37,7 +37,7 @@ extern "C" f32 lbl_80542180;
 extern "C" f32 lbl_80542184;
 extern "C" f32 lbl_80542188;
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
-extern "C" f32* fn_8023E724(void* p);
+extern "C" f32* GetPlayerPosition(void* p);
 extern "C" void detach__5ActorFv(void* p);
 extern "C" void fn_8033C720(u8* this_) {
     f32 dx;
@@ -61,8 +61,8 @@ extern "C" void fn_8033C720(u8* this_) {
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         if (*(s32*)(this_ + 0x234) % 5 == 0) {
-            dx = *(f32*)(this_ + 0xc) - fn_8023E724(*(void**)(this_ + 0x240))[0];
-            dy = *(f32*)(this_ + 0x10) - fn_8023E724(*(void**)(this_ + 0x240))[1];
+            dx = *(f32*)(this_ + 0xc) - GetPlayerPosition(*(void**)(this_ + 0x240))[0];
+            dy = *(f32*)(this_ + 0x10) - GetPlayerPosition(*(void**)(this_ + 0x240))[1];
             f32 ang = JMath::atanTable_.atan2_(-dx, -dy);
             *(s16*)(this_ + 0x244) = (s16)(ang * lbl_80542188);
         }

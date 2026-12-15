@@ -149,7 +149,7 @@ extern "C" void fn_801EEC98(void*, void*, u16*, s32*, f32*, s32*, s32, s32);
 extern "C" void fn_801F71A4(f32*, f32, f32, f32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void fn_801F714C(u16*, u16, s32, s32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" double fabs(double);
 extern f32 sincosTable___5JMath[];
@@ -237,19 +237,19 @@ extern "C" void fn_8015CCF8(char* this_) {
         } else {
             fn_801F714C((u16*)(this_ + 0x25c), 0x8000, 1, 0x3000);
             if (*(s32*)(this_ + 0x238) == 0 && index >= 0 &&
-                (f32)fabs(*(f32*)(this_ + 0xc) - fn_8023E724(player)[0]) < 64.0f &&
-                *(f32*)(this_ + 0x10) < fn_8023E724(player)[1] &&
-                (f32)fabs(*(f32*)(this_ + 0x10) - fn_8023E724(player)[1]) < 128.0f) {
+                (f32)fabs(*(f32*)(this_ + 0xc) - GetPlayerPosition(player)[0]) < 64.0f &&
+                *(f32*)(this_ + 0x10) < GetPlayerPosition(player)[1] &&
+                (f32)fabs(*(f32*)(this_ + 0x10) - GetPlayerPosition(player)[1]) < 128.0f) {
                 changed = 1;
                 *(s32*)(this_ + 0x238) = (s32)(10.0f * kethRandFrom(lbl_8053AAF8)) + 10;
-                if (*(f32*)(this_ + 0xc) > fn_8023E724(player)[0]) {
+                if (*(f32*)(this_ + 0xc) > GetPlayerPosition(player)[0]) {
                     *(s32*)(this_ + 0x244) = (s32)(4096.0f * kethRandFrom(lbl_8053AAF8)) + 0x1000;
                     *(u16*)(this_ + 0x25c) = 0x8000;
                 } else {
                     *(s32*)(this_ + 0x244) = 0xf000 - (s32)(4096.0f * kethRandFrom(lbl_8053AAF8));
                     *(u16*)(this_ + 0x25c) = 0x8001;
                 }
-                *(f32*)(this_ + 0x26c) = fn_8023E724(player)[1] - 32.0f;
+                *(f32*)(this_ + 0x26c) = GetPlayerPosition(player)[1] - 32.0f;
                 *(s32*)(this_ + 0x23c) = (s32)(50.0f * kethRandFrom(lbl_8053AAF8)) + 50;
                 *(s32*)(this_ + 0x230) = 2;
             }

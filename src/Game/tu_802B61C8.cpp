@@ -21,7 +21,7 @@ extern "C" void* Actor_CreateByID(void*, u32, s32, Vec*, s32, s32, s32);
 extern "C" u16 fn_8022461C(Vec*);
 extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void fn_801F0E34(Actor*, u32, s32);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8023AF14(void* a, void* b, f32 c, s32 d);
 extern "C" void fn_801F71A4(void* p, f32 a, f32 b, f32 c);
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
@@ -84,7 +84,7 @@ extern "C" void fn_802B6394(char* p) {
             *(f32*)(p + 0x23c) = lbl_80540A38;
             *(f32*)(p + 0x238) = lbl_80540A38;
             *(f32*)(p + 0x234) = lbl_80540A38;
-            v = *(JGeometry::TVec3f*)fn_8023E724(*(s32*)(p + 0x24c));
+            v = *(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(p + 0x24c));
             if (__fabsf(v.x - *(f32*)(p + 0xc)) > __fabsf(v.y - *(f32*)(p + 0x10))) {
                 if (v.x < *(f32*)(p + 0xc)) {
                     *(f32*)(p + 0x234) = lbl_80540A40;
@@ -139,7 +139,7 @@ extern "C" void fn_802B6394(char* p) {
     case 3: {
         f32 values[2];
         JGeometry::TVec2<f32>& dir = *(JGeometry::TVec2<f32>*)values;
-        dir.set(*(JGeometry::TVec2<f32>*)fn_8023E724(*(s32*)(p + 0x24c)));
+        dir.set(*(JGeometry::TVec2<f32>*)GetPlayerPosition(*(s32*)(p + 0x24c)));
         f32 y = dir.y - *(f32*)(p + 0x10);
         f32 x = dir.x - *(f32*)(p + 0xc);
         dir.x = x;

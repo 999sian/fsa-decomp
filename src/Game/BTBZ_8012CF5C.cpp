@@ -21,7 +21,7 @@ extern "C" u8 fn_8023F264(s32 i);
 extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022F478(s32 i);
 extern "C" u8 fn_80236D14(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80238548(s32 i, s32 a, void* pos, s32 b);
 extern u8 lbl_80529DEC[];
 extern u8* lbl_8053AB10;
@@ -99,7 +99,7 @@ static inline void BTBZ_hitPlayers(u8* this_) {
     for (s32 i = 0; i < 4; i++) {
         if (*(s32*)(this_ + 4) == fn_8023DE58(i) && fn_8023F264(i) && !fn_80230188(i) &&
             !fn_8022F478(i) && !fn_80236D14(i)) {
-            f32* pf = (f32*)fn_8023E724(i);
+            f32* pf = (f32*)GetPlayerPosition(i);
             f32 pos[2];
             f32 y, x;
             x = pf[0];

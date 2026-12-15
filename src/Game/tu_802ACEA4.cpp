@@ -226,7 +226,7 @@ if((s32)self->field_04<8) fn_802F6CF4(*(void**)((u8*)lbl_8053AB10+0x20),&v7,(*(J
 #pragma opt_propagation reset
 extern "C" {
 void fn_80239914(void* box, s32 room, void* obj);
-Vec* fn_8023E724(s32 idx);
+Vec* GetPlayerPosition(s32 idx);
 u8 fn_8022F478(s32 idx);
 u8 fn_80234F68(s32 idx);
 s32 fn_801F2718(Actor* a, u32 fourcc);
@@ -316,7 +316,7 @@ extern "C" void fn_802ADC18(Actor* a) {
     box.set(*(JGeometry::TBox2f*)&a->field_60);
     box.addPos(pt);
     for (i = 0; i < 4; i++) {
-        JGeometry::TVec3<f32> v(*fn_8023E724(i));
+        JGeometry::TVec3<f32> v(*GetPlayerPosition(i));
         u8 inside = 0;
         if (v.x >= box.i.x && v.y >= box.i.y && v.x < box.f.x && v.y < box.f.y) inside = 1;
         if (inside) {

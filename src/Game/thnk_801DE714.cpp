@@ -46,7 +46,7 @@ extern "C" s32 fn_801F7464(void* mgr, void* a, s32 b);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" s32 fn_801CD664(s32 n);
 extern "C" u8 fn_801CD2F8(s32 owner);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 static inline u8 thnk_isIdleSub(void* this_) {
     u8 r = 0;
@@ -106,7 +106,7 @@ extern "C" void fn_801CE4BC(void* this_);
 extern "C" void fn_801D0F40(void* this_);
 extern "C" void fn_801E1E08(void* this_);
 extern "C" void fn_801D22A0(void* p, s32 a, s32 b);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" void fn_8020D2AC(void* this_);
 extern "C" u8 fn_80218538(void* this_);
 extern "C" void fn_801F0E34(void* this_, u32 a, s32 b);
@@ -362,8 +362,8 @@ extern "C" void fn_801DEA70(void* this_) {
             room=*(s32*)(p+4);
             s32 playerRoom=fn_8023DE58(*(s32*)(p+0x2a8));
             if(playerRoom!=room)break;
-            if(!(fabs(((f32*)fn_8023E724(*(s32*)(p+0x2a8)))[0]-*(f32*)(p+0xc))<lbl_8053F498))break;
-            if(!(fabs(((f32*)fn_8023E724(*(s32*)(p+0x2a8)))[1]-*(f32*)(p+0x10))<lbl_8053F498))break;
+            if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[0]-*(f32*)(p+0xc))<lbl_8053F498))break;
+            if(!(fabs(((f32*)GetPlayerPosition(*(s32*)(p+0x2a8)))[1]-*(f32*)(p+0x10))<lbl_8053F498))break;
             fn_8022FE80(*(s32*)(p+0x2a8),*(s32*)(p+4),*(s32*)(p+0x198),0,0);
             if(*(s32*)(p+0x2a8)!=fn_8022FD8C(*(s32*)(p+0x198)))break;
             if(!fn_802308E0(*(s32*)(p+0x2a8)))break;
@@ -741,7 +741,7 @@ extern "C" void fn_801DF9D8(void* this_, void* obj) {
         if (*(s32*)(p + 0x2a8) >= 0) {
             *(u32*)(p + 0x230) |= 0x2000;
             {
-                f32 v = ((f32*)fn_8023E724(*(s32*)(p + 0x2a8)))[0];
+                f32 v = ((f32*)GetPlayerPosition(*(s32*)(p + 0x2a8)))[0];
                 u8 hit = 0;
                 switch (*(s32*)(p + 0x98)) {
                 case 0:
@@ -1545,7 +1545,7 @@ extern "C" void fn_801E0CF4(char* this_) {
                 thnkStoreTurn(p,*(f32*)(p+0x2c4),b3);
             } else if ((flags & 0x20000) != 0) {
                 if (*(s32*)(p + 0x2a8) >= 0 && *(s32*)(p + 0x2a8) == -1) {
-                    pf = (f32*)fn_8023E724(*(s32*)(p + 0x2a8));
+                    pf = (f32*)GetPlayerPosition(*(s32*)(p + 0x2a8));
                     thnkStoreTurn(p,*pf,b3);
                 }
             } else {
@@ -1668,8 +1668,8 @@ extern "C" void fn_801E1594(void* this_, s32 state) {
             f32 y;
             f32 x;
             if (*(u32*)(p + 0x230) & 0x20000) {
-                x = ((f32*)fn_8023E724(*(s32*)(p + 0x2a8)))[0];
-                y = ((f32*)fn_8023E724(*(s32*)(p + 0x2a8)))[1];
+                x = ((f32*)GetPlayerPosition(*(s32*)(p + 0x2a8)))[0];
+                y = ((f32*)GetPlayerPosition(*(s32*)(p + 0x2a8)))[1];
             } else {
                 obj = 0;
                 idx = *(s32*)(p + 0x2ac);

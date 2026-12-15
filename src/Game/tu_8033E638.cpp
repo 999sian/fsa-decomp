@@ -72,7 +72,7 @@ extern "C" void fn_8033E698(Actor* self) {
 extern "C" void fn_8023DEDC(int, const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(int);
 extern "C" void fn_8022DF48(int);
-extern "C" void* fn_8023E724(int);
+extern "C" void* GetPlayerPosition(int);
 extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
 extern "C" int fn_8023DE58(int);
 extern "C" const f32 lbl_80542230, lbl_80542234;
@@ -236,11 +236,11 @@ stop:
     for (player = 0; player < 4; ++player) {
         room = *(s32*)(p + 4);
         hit = platformHasPlayer(p, player, room);
-        if (hit && ((JGeometry::TVec3<f32>*)fn_8023E724(player))->z <= lbl_80542210) {
+        if (hit && ((JGeometry::TVec3<f32>*)GetPlayerPosition(player))->z <= lbl_80542210) {
             movePlatformPlayer(player, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
             for (int j = 0; j < 3; ++j) fn_8022CB94(player);
         }
-        if (((JGeometry::TVec3<f32>*)fn_8023E724(player))->z > lbl_80542210) hit = 0;
+        if (((JGeometry::TVec3<f32>*)GetPlayerPosition(player))->z > lbl_80542210) hit = 0;
         if (hit != p[0x25e + player]) p[0x262] = 1;
         p[0x25e + player] = hit;
     }
@@ -265,7 +265,7 @@ extern "C" void PSVECAdd(const Vec* a, const Vec* b, Vec* c);
 extern "C" void fn_8023DEDC(int, const JGeometry::TVec3<f32>*);
 extern "C" void fn_8022CB94(int);
 extern "C" void fn_8022DF48(int);
-extern "C" void* fn_8023E724(int);
+extern "C" void* GetPlayerPosition(int);
 extern "C" void fn_8022E088(int, int, JGeometry::TVec2<f32>*);
 extern "C" int fn_8023DE58(int);
 

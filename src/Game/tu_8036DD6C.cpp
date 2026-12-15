@@ -23,7 +23,7 @@ extern "C" u32 fn_80226BC4(f32* pos, s32 room);
 extern "C" u16 fn_802F9908(void* mgr, s32 room, s32 idx);
 extern "C" u8 fn_8023A51C(s32 i);
 extern "C" s32 fn_802373EC(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void SpawnParticleEffect(s32 id, void* pos, f32 scale, u16 kind, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(void* this_, s32 id, s32 a);
 extern u8* lbl_8053AB10;
@@ -59,7 +59,7 @@ extern "C" void fn_8036DDD0(u8* this_) {
         check:
             {
                 Vec tmp;
-                const f32* src = (const f32*)fn_8023E724(i);
+                const f32* src = (const f32*)GetPlayerPosition(i);
                 JGeometry::setTVec3f(src, &tmp.x);
                 if (!(PSVECDistance((Vec*)(this_ + 0xc), &tmp) <= lbl_80542D44 && __fabsf(*(f32*)(this_ + 0xc) - tmp.x) <= lbl_80542D48)) {
                     continue;

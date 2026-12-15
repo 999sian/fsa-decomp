@@ -53,7 +53,7 @@ extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D7F40(void* rec, u32 sw);
 extern "C" void fn_802D7F84(void* rec, u32 sw, s32 on);
 extern "C" u8 fn_8023077C();
-extern "C" GsckVec* fn_8023E724(s32 player);
+extern "C" GsckVec* GetPlayerPosition(s32 player);
 extern "C" void fn_8030C210(void* obj, GsckVec pos);
 extern "C" void fn_80230498(s32 player, GsckVec pos, s32 id, s32 a, s32 b, s32 c, s32 d);
 extern "C" void fn_80230FD0(s32 player, s32 id);
@@ -100,13 +100,13 @@ extern "C" void fn_802F4B50(GsckActor* p) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *fn_8023E724(i));
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *GetPlayerPosition(i));
         }
         p->mStepTimer = p->mStepTimer - 1;
         if (p->mStepTimer == 0) {
             p->mCountStep = p->mCountStep + 1;
             for (i = 0; i < 4; i++) {
-                fn_80230498(i, *fn_8023E724(i), p->mCountStep + 0xdb, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, *GetPlayerPosition(i), p->mCountStep + 0xdb, 0xff, -0x80, -0x80, 1);
                 if (p->mCountStep == 1) {
                     fn_80230FD0(i, 0x10001);
                 }
@@ -120,7 +120,7 @@ extern "C" void fn_802F4B50(GsckActor* p) {
         break;
     case 3:
         for (i = 0; i < 4; i++) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *fn_8023E724(i));
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), *GetPlayerPosition(i));
         }
         if (p->mStepTimer == 0) {
             if (fn_80230534(0)) {

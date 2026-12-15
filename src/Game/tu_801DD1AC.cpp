@@ -4,7 +4,7 @@
 #include "JSystem/JGeometry/Box.h"
 extern "C" s32 fn_801F285C(void*, void*, s32*, s32, s32);
 extern "C" u8 fn_80235448(s32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" s32 fn_8023B6CC(s32);
 extern "C" void fn_80237948(s32, void*);
 extern "C" u8 fn_801EAC20(void*, s32);
@@ -28,17 +28,17 @@ static inline bool canHitPlayer(u8* p, s32 idx) {
     if (idx >= 0 && idx < 4 && !fn_80235448(idx)) {
         if (*(s32*)(p + 0x248) == 0x11) {
             result = true;
-        } else if (lbl_8053F3C8 + fn_8023E724(idx)[1] >= *(f32*)(p + 0x10) + *(f32*)(p + 0x64)) {
+        } else if (lbl_8053F3C8 + GetPlayerPosition(idx)[1] >= *(f32*)(p + 0x10) + *(f32*)(p + 0x64)) {
             switch (*(s32*)(p + 0x248)) {
             case 12:
                 result = true;
                 break;
             case 11: case 13: case 14:
-                if (fn_8023E724(idx)[1] - lbl_8053F3C8 > *(f32*)(p + 0x10) + *(f32*)(p + 0x6c)) {
+                if (GetPlayerPosition(idx)[1] - lbl_8053F3C8 > *(f32*)(p + 0x10) + *(f32*)(p + 0x6c)) {
                     result = true;
                 } else if (*(u32*)(p + 0x230) & 0x2000) {
-                    if (*(f32*)(p + 0xc) < fn_8023E724(idx)[0]) result = true;
-                } else if (fn_8023E724(idx)[0] < *(f32*)(p + 0xc)) {
+                    if (*(f32*)(p + 0xc) < GetPlayerPosition(idx)[0]) result = true;
+                } else if (GetPlayerPosition(idx)[0] < *(f32*)(p + 0xc)) {
                     result = true;
                 }
                 break;
@@ -210,7 +210,7 @@ extern "C" u8 fn_801DD410(u8* p) {
         }
         for (i = 0; i < 4; ++i) {
             if (i == fn_801F285C(p, 0, &hitType, 1, i) && fn_80235448(i) &&
-                fn_801F37AC(p, 0, fn_8023E724(i), 0, hitType, i)) {
+                fn_801F37AC(p, 0, GetPlayerPosition(i), 0, hitType, i)) {
                 hit = 1;
                 break;
             }
@@ -228,7 +228,7 @@ extern "C" u8 fn_801DD410(u8* p) {
             *(f32*)(p + 0x6c) - *(f32*)(p + 0x64) > lbl_8053F38C) {
             for (i = 0; i < 4; ++i) {
                 if (i == fn_801F285C(p, 0, &hitType, 1, i) && canHitPlayer(p, i)) {
-                    if (fn_801F37AC(p, fn_8023B6CC(i), fn_8023E724(i), 0, hitType, i)) hit = 1;
+                    if (fn_801F37AC(p, fn_8023B6CC(i), GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                 }
             }
             if (hit) {
@@ -246,7 +246,7 @@ extern "C" u8 fn_801DD410(u8* p) {
                 if (i == fn_801F285C(p, contact, &hitType, 1, i)) {
                     fn_8023B6CC(i);
                     if (canHitPlayer(p, i)) {
-                        if (fn_801F37AC(p, 0, fn_8023E724(i), 0, hitType, i)) hit = 1;
+                        if (fn_801F37AC(p, 0, GetPlayerPosition(i), 0, hitType, i)) hit = 1;
                     } else {
                         fn_80237948(i, p + 0xc);
                         if (hitType == 1 && fn_801EAC20(p + 0x1dc, i)) {

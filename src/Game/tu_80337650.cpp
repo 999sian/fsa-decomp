@@ -8,7 +8,7 @@ extern "C" void fn_80239914(f32* box, u32 room, s32 id);
 extern "C" u8 fn_8023A30C(void);
 extern "C" void fn_8022FEB8(f32* box, u32 room, s32 id, s32 a, s32 b);
 extern "C" s32 fn_8022FD8C(s32 id);
-extern "C" f32* fn_8023E724(s32 i);
+extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802300EC(s32 i);
 extern "C" u8 fn_8038C678(s32 i, s32 a, s32 id, u32 room, JGeometry::TVec3<f32>* pos, s32 b);
 static inline u8 TryLand(s32 i, s32 a, s32 id, u32 room, const JGeometry::TVec3<f32>& pos) {
@@ -375,7 +375,7 @@ extern "C" void fn_80337DEC(u8* this_) {
         } else {
             fn_8022FEB8((f32*)&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
             *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(s32*)(this_ + 0x198));
-            if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == fn_8023E724(*(s32*)(this_ + 0x24c))[2] &&
+            if (*(s32*)(this_ + 0x24c) >= 0 && 0.0f == GetPlayerPosition(*(s32*)(this_ + 0x24c))[2] &&
                 fn_802300EC(*(s32*)(this_ + 0x24c))) {
                 s32 id = *(s32*)(this_ + 0x198);
                 u32 room = *(u32*)(this_ + 4);
@@ -390,7 +390,7 @@ extern "C" void fn_80337DEC(u8* this_) {
         fn_8022FEB8((f32*)&box, *(u32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
         *(s32*)(this_ + 0x24c) = fn_8022FD8C(*(s32*)(this_ + 0x198));
         if (*(s32*)(this_ + 0x24c) >= 0) {
-            if (0.0f != fn_8023E724(*(s32*)(this_ + 0x24c))[2]) {
+            if (0.0f != GetPlayerPosition(*(s32*)(this_ + 0x24c))[2]) {
                 break;
             }
             if (!fn_802300EC(*(s32*)(this_ + 0x24c))) {

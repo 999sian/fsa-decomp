@@ -85,7 +85,7 @@ extern "C" void fn_80458880(void* obj, s32 id, s32 a);
 extern "C" void fn_80458FF0(void* obj, s32 id, s32 a, s32 b);
 extern "C" void fn_80458F9C(void* obj, s32 a);
 extern "C" s32 fn_8022F3DC(s32 i);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 i);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_80230FD0(s32 i, s32 a);
 extern "C" void* SpawnParticleEffect(u32 room, JGeometry::TVec3<f32>* pos, u32 kind, u32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
@@ -207,11 +207,11 @@ void Bfin::state3() {
         for (s32 i = 0; i < 4; i++) {
             if (active[i]) {
                 if (i == player || player == fn_8022F3DC(i)) {
-                    fn_80230498(i, fn_8023E724(i), step + 0xdb, 0xff, -0x80, -0x80, 1);
+                    fn_80230498(i, GetPlayerPosition(i), step + 0xdb, 0xff, -0x80, -0x80, 1);
                     if (step == 1) {
                         fn_80230FD0(player, 0x10001);
                     } else if (step == 0xd) {
-                        JGeometry::TVec3<f32> v = *fn_8023E724(i);
+                        JGeometry::TVec3<f32> v = *GetPlayerPosition(i);
                         JGeometry::TVec3<f32> a;
                         a.x = 7.0f + v.x;
                         a.y = v.y - 27.0f;
@@ -255,7 +255,7 @@ void Bfin::state2() {
             for (s32 i = 0; i < 4; i++) {
                 if (active[i]) {
                     if (i == player || player == fn_8022F3DC(i)) {
-                        fn_80230498(i, fn_8023E724(i), 0x3e, 0xff, -0x80, -0x80, 1);
+                        fn_80230498(i, GetPlayerPosition(i), 0x3e, 0xff, -0x80, -0x80, 1);
                     }
                 }
             }

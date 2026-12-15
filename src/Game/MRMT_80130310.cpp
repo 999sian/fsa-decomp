@@ -69,7 +69,7 @@ extern "C" void* fn_80130310(void* this_, short how) {
     return this_;
 }
 
-extern "C" Vec* fn_8023E724(s32 idx);
+extern "C" Vec* GetPlayerPosition(s32 idx);
 extern "C" s32 fn_801CD950(f32* p, f32 a, f32 b);
 extern "C" void fn_80230BF4(s32 idx, s32 quad);
 extern "C" void fn_80230498(s32 idx, Vec* v, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -91,7 +91,7 @@ extern "C" s32 fn_80130370(u8* p) {
     pos.y = pos.y + lbl_8053CC7C;
     for (i = 0; i < 4; i++) {
         pos.x = pos.x + lbl_8053CC80;
-        JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+        JGeometry::TVec3<f32> v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
         f32 rad = JMath::atanTable_.atan2_(pos.x - v.x, pos.y - v.y);
         u16 angle = (s32)(rad * lbl_8053CC84);
         quad = ClassifyBamAngleToQuadrant(angle);
@@ -112,7 +112,7 @@ extern "C" s32 fn_80130370(u8* p) {
         fn_80230BF4(i, quad);
         if (a && b) {
             fn_80230BF4(i, 3);
-            fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         } else {
             fn_802303FC(i, &v, 0xff);
         }
@@ -192,7 +192,7 @@ extern "C" void fn_801306BC(u8* p) {
             s32 i = 0;
             do {
                 fn_80230BF4(i, 3);
-                fn_80230498(i, fn_8023E724(i), 0x3f, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
                 i++;
             } while (i < 4);
             setState(p, 3);

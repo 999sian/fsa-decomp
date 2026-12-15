@@ -21,7 +21,7 @@ extern "C" void fn_8033C0E0(void) {}
 
 typedef JGeometry::TVec3<f32> Vec3f;
 
-extern "C" Vec3f* fn_8023E724(s32 player);
+extern "C" Vec3f* GetPlayerPosition(s32 player);
 extern "C" void fn_80230BF4(s32 player, s32 a);
 extern "C" void SpawnParticleEffect(u32 owner, Vec3f* pos, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);
 extern "C" void fn_80230498(s32 player, Vec3f* pos, s32 id, u8 alpha, s32 a, s32 b, s32 c);
@@ -48,7 +48,7 @@ extern "C" void fn_8033C0E4(Obj8033* this_) {
     u8 done = 0;
     this_->pos.z -= 0.1;
     for (s32 i = 0; i < 4; i++) {
-        Vec3f v(*fn_8023E724(i));
+        Vec3f v(*GetPlayerPosition(i));
         v += this_->pos;
         if (v.z <= 0.0f) {
             v.z = 0.0f;

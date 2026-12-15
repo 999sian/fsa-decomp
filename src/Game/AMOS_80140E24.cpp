@@ -77,7 +77,7 @@ extern "C" f32 lbl_8053CEB0;
 
 extern "C" u8 fn_8023F264(s32);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_801F2B7C(void*, s32, s32, s32);
 extern "C" void fn_801EEC98(void*, s32, s32, s32*, s32, s32*, s32, s32);
 extern "C" s32 fn_80230CFC(s32);
@@ -163,7 +163,7 @@ extern "C" void fn_80141064(u8* this_) {
                 if (!fn_8023F264(i)) continue;
                 room = (*(s32*)(this_+0x4));
                 if (room == fn_8023DE58(i)) {
-                    delta.sub(*fn_8023E724(i), (*(JGeometry::TVec3f*)(this_+0xc)));
+                    delta.sub(*GetPlayerPosition(i), (*(JGeometry::TVec3f*)(this_+0xc)));
                     f32 range = lbl_8053CEAC;
                     if ((*(u16*)(this_+0x94)) == 3) range = lbl_8053CEB0;
                     if (JMathInlineVEC::PSVECSquareMag(&delta) < range) {

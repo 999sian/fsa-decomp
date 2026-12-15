@@ -195,7 +195,7 @@ extern "C" s32 fn_8037EFB4(s32 slot);
 extern "C" void fn_80384C58(s32 slot, void* room);
 extern "C" u8 fn_8023EA28(s32 slot);
 extern "C" u8 fn_8022F478(s32 slot);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32 slot);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 slot);
 extern "C" void fn_80230BF4(s32 slot, s32 v);
 extern "C" void fn_80230498(s32 slot, JGeometry::TVec3f* v, s32 a, s32 b, s32 c, s32 d, s32 e);
 
@@ -347,7 +347,7 @@ extern "C" void fn_80315EE8(char* p) {
         b.max.y += *(f32*)(p + 0x10);
         for (i = 0; i < 4; i++) {
             if (fn_8023EA28(i) == 0 && fn_8022F478(i) == 0 && ((u8 (*)(s32))fn_802300EC)(i) != 0 && fn_80230CFC(i) == 2) {
-                JGeometry::TVec3f* pt = fn_8023E724(i);
+                JGeometry::TVec3f* pt = GetPlayerPosition(i);
                 f32 py;
                 f32 px = pt->x;
                 u8 ok = 0;
@@ -365,7 +365,7 @@ extern "C" void fn_80315EE8(char* p) {
             if (!twtgStartCapture(p, found, 0x47e, 0x110)) {
                 return;
             }
-            tmp = *fn_8023E724(found);
+            tmp = *GetPlayerPosition(found);
             tmp.y = b.min.y - lbl_80541888;
             fn_80230BF4(found, 3);
             fn_80230498(found, &tmp, 0x3e, 0xff, -0x80, -0x80, 1);

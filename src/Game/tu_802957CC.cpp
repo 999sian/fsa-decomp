@@ -34,7 +34,7 @@ extern "C" u8 fn_80235274(s32 a);
 extern "C" u8 fn_80238548(s32, s32, void*, s32);
 extern "C" void UpdateEmitterPosition(void*, void*, s32, s32, s32);
 extern "C" s32 fn_8023DE58(s32 x);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_802317F0(s32 i, s32 a, void* b, void* c, s32 d);
 extern "C" void* fn_802D6A9C();
 extern "C" void* fn_802D9C4C();
@@ -380,7 +380,7 @@ extern "C" u8 fn_802957CC(void* p, u8 mode) {
         box.addPos(*(JGeometry::TVec2f*)(self + 0xc));
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023B0F4(i, &box, *(s32*)(self + 4), 0, 0.0f)) {
-                JGeometry::TVec3f* v = (JGeometry::TVec3f*)fn_8023E724(i);
+                JGeometry::TVec3f* v = (JGeometry::TVec3f*)GetPlayerPosition(i);
                 JGeometry::TVec3f q;
                 JGeometry::TVec3f ofs;
                 ofs.set(((JGeometry::TVec3f*)lbl_8046C298)[mode]);
@@ -420,11 +420,11 @@ extern "C" void fn_80295C40(void* p) {
             n = n == 0 ? 0 : n + 7;
             if (n == fn_8023DE58(i)) {
                 n = *(s32*)((char*)p + 4);
-                if (fn_802317F0(i, n, fn_8023E724(i), (char*)p + 0xc, 0x1f) != 0) {
+                if (fn_802317F0(i, n, GetPlayerPosition(i), (char*)p + 0xc, 0x1f) != 0) {
                     *((char*)p + (i + 0x2bc)) = 1;
                 } else {
                     n = *(s32*)((char*)p + 4);
-                    *((char*)p + (i + 0x2bc)) = fn_802317F0(i, n, fn_8023E724(i), (char*)p + 0xc, 0x21);
+                    *((char*)p + (i + 0x2bc)) = fn_802317F0(i, n, GetPlayerPosition(i), (char*)p + 0xc, 0x21);
                 }
             }
         }
@@ -511,7 +511,7 @@ extern "C" void fn_80295EE8(char* this_) {
         n = n == 0 ? 0 : n + 7;
         s32 room = fn_8023DE58(k);
         if (room == n && !fn_80235274(k)) {
-            fn_80238548(k, 0, fn_8023E724(k), 12);
+            fn_80238548(k, 0, GetPlayerPosition(k), 12);
         }
     }
     --*(s32*)(self + 0x2c4);
@@ -847,7 +847,7 @@ static inline u8 houseIsClear(char* self) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
             if ((*(s32*)(self + 4) == fn_8023DE58(i) &&
-                 housePointInside((f32*)fn_8023E724(i), *(f32*)(self + 0x60) + *(f32*)(self + 0xc),
+                 housePointInside((f32*)GetPlayerPosition(i), *(f32*)(self + 0x60) + *(f32*)(self + 0xc),
                                   *(f32*)(self + 0x64) + *(f32*)(self + 0x10), *(f32*)(self + 0x68) + *(f32*)(self + 0xc),
                                   *(f32*)(self + 0x6c) + *(f32*)(self + 0x10)) == true) ||
                 houseLeadsTo(self, i)) {
@@ -865,7 +865,7 @@ static inline u8 houseIsClear(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     y1 += *(f32*)(self + 0x10);
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)fn_8023E724(i), x0, y0, x1, y1) == true) ||
+            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
                 fn_8023DE58(i) == HouseRoom(self)) {
                 return 0;
             }
@@ -877,7 +877,7 @@ static inline u8 houseIsClear(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
 static inline u8 houseIsClearIn(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
-            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)fn_8023E724(i), x0, y0, x1, y1) == true) ||
+            if ((*(s32*)(self + 4) == fn_8023DE58(i) && housePointInside((f32*)GetPlayerPosition(i), x0, y0, x1, y1) == true) ||
                 fn_8023DE58(i) == HouseRoom(self)) {
                 return 0;
             }
@@ -1007,7 +1007,7 @@ extern "C" void fn_80296A84(u8* this_) {
         u8 done = 1;
         for (s32 i = 0; i < 4; i++) {
             if (*(u8*)(self + i + 0x2bc) == 1 && fn_8023F264(i) == 1 && !fn_8022F514(i)) {
-                if (!fn_8022D75C(i) && fn_80238548(i, 1, fn_8023E724(i), 0) == 1) {
+                if (!fn_8022D75C(i) && fn_80238548(i, 1, GetPlayerPosition(i), 0) == 1) {
                     *(u8*)(self + i + 0x2bc) = 0;
                 } else {
                     done = 0;
@@ -1262,14 +1262,14 @@ extern "C" void fn_80296A84(u8* this_) {
             if (pos->z < 0.0f) {
                 for (s32 i = 0; i < 4; i++) {
                     if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
-                        fn_80238548(i, 1, fn_8023E724(i), 0);
+                        fn_80238548(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();
             } else if (fn_801F2B7C(self, 0, *(s32*)(self + 0xc8), 6) || fn_801F2B20(self, 0)) {
                 for (s32 i = 0; i < 4; i++) {
                     if (fn_8023DE58(i) == HouseRoom(self) && !fn_8022F514(i)) {
-                        fn_80238548(i, 1, fn_8023E724(i), 0);
+                        fn_80238548(i, 1, GetPlayerPosition(i), 0);
                     }
                 }
                 ((ItemBase*)self)->v07();

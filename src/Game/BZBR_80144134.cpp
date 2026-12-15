@@ -26,7 +26,7 @@ extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 extern const f32 lbl_8053CFDC;
@@ -272,9 +272,9 @@ extern "C" void fn_8014462C(u8* this_) {
             quad = -1;
             fn_801EEC98(this_, *(s32*)(this_ + 0x198), &ang, &quad, &dist, &idx, 0, 0);
             if (quad >= 0) {
-                if ((f32)__fabs(((f32*)fn_8023E724(idx))[1] - *(f32*)(this_ + 0x10)) < lbl_8053CFF0 ||
-                    (f32)__fabs(((f32*)fn_8023E724(idx))[0] - *(f32*)(this_ + 0xc)) < lbl_8053CFF0) {
-                    if (!fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, fn_8023E724(idx), this_ + 0x80, 0, 0, 0)) {
+                if ((f32)__fabs(((f32*)GetPlayerPosition(idx))[1] - *(f32*)(this_ + 0x10)) < lbl_8053CFF0 ||
+                    (f32)__fabs(((f32*)GetPlayerPosition(idx))[0] - *(f32*)(this_ + 0xc)) < lbl_8053CFF0) {
+                    if (!fn_801F23BC(this_, *(s32*)(this_ + 4), this_ + 0xc, GetPlayerPosition(idx), this_ + 0x80, 0, 0, 0)) {
                         *(s32*)(this_ + 0x98) = quad;
                         *(s32*)(this_ + 0x230) = 1;
                     }
@@ -411,7 +411,7 @@ extern "C" u8 fn_801F2FAC(void* a);
 extern "C" u32 fn_801F2DB4(void* a, u32 b, u32 c, void* buf);
 extern "C" void fn_801EE8F4(void* a, void* outDir, f32* outLen, s32 n);
 extern "C" void fn_801EEC98(void* unused, s32 idx, u16* angOut, s32* quadOut, f32* distOut, s32* idxOut, s32 sel, s32 mode);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(void* a, u32 id, void* f0C, void* f18, void* p80, f32* out1, f32* out2, u32 c);
 extern "C" void fn_801F71A4(f32* p, f32 a, f32 b, f32 c);
 

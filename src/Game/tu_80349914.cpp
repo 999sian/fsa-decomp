@@ -10,13 +10,13 @@ extern "C" char lbl_804AC810[];
 extern "C" u32 GetActorPool(void);
 extern "C" int ActorPool_GetByHandle(u32 a, u32 b);
 extern "C" void __dt__5ActorFv(Actor*, s32);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" s32 fn_8022E970(s32 i);
 extern "C" s32 fn_8022CAF8(s32 i);
 extern "C" f32 lbl_805424D0;
 extern "C" f32 lbl_805424D4;
 extern "C" void fn_80349914(u8* param_1, f32* param_2) {
-	f32* pfVar2 = (f32*)fn_8023E724(*(s32*)(param_1 + 0x27c));
+	f32* pfVar2 = (f32*)GetPlayerPosition(*(s32*)(param_1 + 0x27c));
 	param_2[0] = pfVar2[0];
 	param_2[1] = pfVar2[1];
 	param_2[2] = pfVar2[2];
@@ -186,8 +186,8 @@ extern "C" void fn_80349B18(u8* this_) {
 		} else {
 			for (i = 0; i < 4; i++) {
 				if (*(s32*)(this_ + 0x278) != 1 || fn_8023A51C(i)) {
-					f32 dx = ((f32*)fn_8023E724(i))[0] - *(f32*)(this_ + 0xc);
-					f32 dy = ((f32*)fn_8023E724(i))[1] - *(f32*)(this_ + 0x10);
+					f32 dx = ((f32*)GetPlayerPosition(i))[0] - *(f32*)(this_ + 0xc);
+					f32 dy = ((f32*)GetPlayerPosition(i))[1] - *(f32*)(this_ + 0x10);
 					if (dx * dx + dy * dy < lbl_805424E4) {
 						found = 1;
 						break;

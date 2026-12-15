@@ -8,7 +8,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 extern "C" void fn_8030C210(void*, void*);
-extern "C" Vec* fn_8023E724(s32);
+extern "C" Vec* GetPlayerPosition(s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
@@ -214,8 +214,8 @@ extern "C" void fn_801A0BE4(void* this_) {
         owner = found;
         for(i=0;i<4;i++,entry+=4,owner+=4) {
             if (*(s32*)(entry+0x27c) >= 0) {
-                f32 dx = *(f32*)(p+0xc)-fn_8023E724(i)->x;
-                f32 dy = *(f32*)(p+0x10)-fn_8023E724(i)->y;
+                f32 dx = *(f32*)(p+0xc)-GetPlayerPosition(i)->x;
+                f32 dy = *(f32*)(p+0x10)-GetPlayerPosition(i)->y;
                 f32 dist = std::sqrtf(dx*dx+dy*dy);
                 if (dist > lbl_8053E500) {
                     f32 angle = JMath::atanTable_.atan2_(-dx,-dy);
@@ -267,7 +267,7 @@ extern "C" u8 fn_80230188(s32);
 extern "C" void fn_801EEC98(void*, s32, s16*, s32, s32, s32, s32, s32);
 extern "C" void* GetActorPool(void);
 extern "C" void* ActorPool_GetByHandle(void*, s32);
-extern "C" Vec* fn_8023E724(s32);
+extern "C" Vec* GetPlayerPosition(s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" void fn_8030C210(void*, void*);
 extern "C" u8 fn_801F6758(void*, f32, s32);
@@ -420,8 +420,8 @@ L_D14:
         *(s32*)(o + 0x26c) += 1;
         if (*(s32*)(o + 0x26c) > 0x3e7) *(s32*)(o + 0x26c) = 0x3e7;
     }
-    fn_8023E724(0);
-    fn_8023E724(0);
+    GetPlayerPosition(0);
+    GetPlayerPosition(0);
     if (*(s32*)(p + 0x278) < 0) goto L_E30;
     {
         f32 dx = *(f32*)(o + 0xc) - *(f32*)(p + 0xc);
@@ -493,7 +493,8 @@ L_1030:
     if (*(s32*)(p + 0x238) > 0) *(s32*)(p + 0x238) -= 1;
     if (*(s32*)(p + 0x23c) > 0) *(s32*)(p + 0x23c) -= 1;
     char* tail = p + 8;
-    if (*(s32*)(tail + 0x238) > 0) *(s32*)(tail + 0x238) -= 1;
+    s32 remaining = *(s32*)(p + 0x240);
+    if (remaining > 0) *(s32*)(tail + 0x238) = remaining - 1;
     if (*(s32*)(tail + 0x23c) > 0) *(s32*)(tail + 0x23c) -= 1;
 }
 #pragma opt_propagation reset
@@ -639,7 +640,7 @@ static inline void tennShakePlayer(Tenn* p, s32 player) {
         u8 step;
         if (p->emitters[player] == 0) {
             s32 room = TENN(0x4);
-            p->emitters[player] = SpawnParticleEffect(room, fn_8023E724(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
+            p->emitters[player] = SpawnParticleEffect(room, GetPlayerPosition(player), 0x565, 0, -1, 0, 0, 1, lbl_8053E544);
             fn_80230FD0(player, 0x2002a);
         }
         p->counts[player]++;
@@ -652,7 +653,7 @@ static inline void tennShakePlayer(Tenn* p, s32 player) {
         } else if (step == 2) {
             anim = 0x3f;
         }
-        fn_80230498(player, fn_8023E724(player), anim, 0xff, -0x80, -0x80, 1);
+        fn_80230498(player, GetPlayerPosition(player), anim, 0xff, -0x80, -0x80, 1);
     }
 }
 

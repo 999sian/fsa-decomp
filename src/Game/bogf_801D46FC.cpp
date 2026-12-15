@@ -768,7 +768,7 @@ extern const f32 lbl_8053F120;
 extern const f32 lbl_8053F124;
 extern const f32 lbl_8053F128;
 extern "C" s32 fn_801D05F8(void* this_, void* pos, f32 range);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 static inline void bogfAim(u8* this_, JGeometry::TVec2<f32>* dst, f32 tx, f32 ty) {
     if (dst != NULL) {
@@ -799,7 +799,7 @@ extern "C" void fn_801D5B70(u8* this_) {
                 bool found = false;
                 s32 player = fn_801D05F8(this_, this_ + 0xc, lbl_8053F124);
                 if (player >= 0) {
-                    JGeometry::TVec3<f32>* target = fn_8023E724(player);
+                    JGeometry::TVec3<f32>* target = GetPlayerPosition(player);
                     f32 tx = target->x;
                     f32 ty = target->y;
                     found = true;
@@ -1071,7 +1071,7 @@ extern "C" void fn_801D4C70(u8* this_) {
         break;
     default:
         if (*(s32*)(this_ + 0x5b0) >= 0) {
-            JGeometry::TVec3<f32>* p = fn_8023E724(*(s32*)(this_ + 0x5b0));
+            JGeometry::TVec3<f32>* p = GetPlayerPosition(*(s32*)(this_ + 0x5b0));
             tx = p->x;
             ty = p->y;
         } else {

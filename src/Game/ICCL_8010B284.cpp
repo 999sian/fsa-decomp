@@ -40,7 +40,7 @@ extern "C" void fn_801D2608(void* obj, void* tbl, s32 n);
 extern "C" void fn_801D22DC(void* obj, s32 a, s32 b, s32 c);
 extern "C" void fn_801D1F14(void* obj, f32 f);
 extern "C" BOOL fn_8010B40C(char* this_, s32 state);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" void fn_801CD150(JGeometry::TVec3<f32>* in, JGeometry::TVec3<f32>* out);
 extern "C" u16 fn_80226850(JGeometry::TVec3<f32>* pos, s32 room);
@@ -109,7 +109,7 @@ extern "C" bool fn_8010B284(char* p) {
     JGeometry::TVec3<f32> pl;
     JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
     for (s32 i = 0; i < 4; i++) {
-        pl = *fn_8023E724(i);
+        pl = *GetPlayerPosition(i);
         if (*(s32*)(p + 4) == 8 && fn_8023DE58(i) == 0) {
             fn_801CD150(&pl, &pl);
         }

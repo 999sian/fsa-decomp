@@ -29,7 +29,7 @@ extern "C" void fn_801F31C4(u8* p, f32* out);
 extern "C" void fn_802397B4(f32* a, void* b, s32 c);
 extern "C" void fn_80238548(s32 i, s32 n, f32* v, s32 t);
 extern "C" void fn_801D2978(u8* p, f32* v, f32 f, void* q, s32 n);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 static inline void xformVec(f32* pos, f32* out) {
     f32 src[3];
     src[0] = pos[0];
@@ -112,7 +112,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
                         }
                         fn_80238548(i, 0, v8, *(s32*)(lbl_8046A238 + *(s32*)(p + 0x350) * 0x14 + 8));
                         if (*(s32*)(p + 0x248) != 5) {
-                            fn_801D2978(p + 0x35c, v8, lbl_8053F8A8, fn_8023E724(i), 0x18);
+                            fn_801D2978(p + 0x35c, v8, lbl_8053F8A8, GetPlayerPosition(i), 0x18);
                             fn_80205E0C(p, 5);
                         }
                     }
@@ -134,7 +134,7 @@ extern "C" u8 fn_80206CA8(u8* p) {
 extern "C" s32 fn_801F285C(u8* a, f32* b, u32* c, u32 e, s32 d);
 extern "C" u32 fn_801F37AC(u8* a, u32 x, void* p, u32 d, u32 buf, s32 i);
 extern "C" u32 fn_8023B6CC(s32 i);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" void fn_80205E0C(u8* p, s32 type);
 extern "C" u8 fn_80206EFC(u8* p) {
     u8 ret = 0;
@@ -147,7 +147,7 @@ extern "C" u8 fn_80206EFC(u8* p) {
         for (i = 0; i < 4; i++) {
             if (i == fn_801F285C(p, 0, &buf, 1, i)) {
                 fn_8023B6CC(i);
-                if ((u8)fn_801F37AC(p, 0, fn_8023E724(i), 0, buf, i)) {
+                if ((u8)fn_801F37AC(p, 0, GetPlayerPosition(i), 0, buf, i)) {
                     ret = 1;
                 }
             }
@@ -210,7 +210,7 @@ extern "C" s32 fn_802070B4(u8* p) {
     }
     s32 r = 0;
     if (idx >= 0) {
-        JGeometry::TVec3f d(*(JGeometry::TVec3f*)fn_8023E724(idx));
+        JGeometry::TVec3f d(*(JGeometry::TVec3f*)GetPlayerPosition(idx));
         s32 mode = 0;
         if (isB) {
             mode = 4;

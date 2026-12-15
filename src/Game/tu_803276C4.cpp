@@ -85,7 +85,7 @@ extern "C" void fn_80327724(u8* this_) {
 extern "C" void SpawnParticleEffect(void* a, void* b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h, f32 scale = 1.0f);
 extern "C" void fn_801F0E34(void* a, s32 b, s32 c);
 extern "C" u8 fn_80230188(s32);
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32);
 extern "C" s32 fn_80230CFC(s32);
 extern "C" void fn_80230498(s32,void*,s32,s32,s32,s32,s32);
 extern "C" u8 fn_801F6758(f32*,s32,f32);
@@ -152,7 +152,7 @@ extern "C" void fn_803279D0(Osin* p) {
     if(p->field_94==2 || p->field_94==3) {
         for(s32 i=3;i>=0;i--) {
             if(fn_80230188(i) && p->moving==1) {
-                JGeometry::TVec3<f32> pos(*fn_8023E724(i));
+                JGeometry::TVec3<f32> pos(*GetPlayerPosition(i));
                 pos+=*(JGeometry::TVec3<f32>*)&p->field_3C;
                 fn_80230498(i,&pos,fn_80230CFC(i)+60,0xff,-128,-128,1);
             }
@@ -173,7 +173,7 @@ extern "C" void fn_803279D0(Osin* p) {
         for(s32 i=0;i<4;i++) {
             if(fn_8023F264(i) && !fn_8023EA28(i) && (offset=i+0x254, OSIN_BYTE(p,offset)==0)) {
                 OSIN_BYTE(p,offset)=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
-                if(OSIN_BYTE(p,offset)!=0 && fn_8023E724(i)->y<p->field_0C.y) {
+                if(OSIN_BYTE(p,offset)!=0 && GetPlayerPosition(i)->y<p->field_0C.y) {
                     if(fn_8022CAF8(i)==4) p->weight++;
                     else p->weight+=fn_8022E970(i);
                     for(s32 j=0;j<4;j++) {
@@ -222,7 +222,7 @@ extern "C" void fn_803279D0(Osin* p) {
                     if(fn_80233EDC(i)==1) break;
                     if(fn_8023F264(i) && !fn_8023EA28(i)) {
                         p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
-                        if(p->players[i]!=0 && fn_8023E724(i)->y<=box.i.y) {
+                        if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                             p->weight++;
                             if(fn_8023ED8C(i)) p->weight++;
                         }
@@ -287,7 +287,7 @@ extern "C" void fn_803279D0(Osin* p) {
             for(s32 i=0;i<4;i++) {
                 if(fn_8023F264(i) && !fn_8023EA28(i)) {
                     p->players[i]=fn_8023B0F4(i,&inset,p->field_04,0,0.0f);
-                    if(p->players[i]!=0 && fn_8023E724(i)->y<=box.i.y) {
+                    if(p->players[i]!=0 && GetPlayerPosition(i)->y<=box.i.y) {
                         p->weight++;
                         if(fn_8023ED8C(i)) p->weight++;
                     }

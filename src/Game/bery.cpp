@@ -112,7 +112,7 @@ extern const f32 lbl_80543130;
 extern const f32 lbl_80543148;
 extern const f32 lbl_8054314C;
 extern const f32 lbl_80543150;
-extern "C" JGeometry::TVec3<f32>* fn_8023E724(s32 player);
+extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 player);
 
 static inline u32 beryLevel(s32 p) {
     return (((BeryGameState*)lbl_8053AAF8)->m83 >> (p * 2)) & 3;
@@ -152,7 +152,7 @@ extern "C" void fn_8038F464(BeryFull* this_) {
         this_->mPlayer = (this_->mParam >> 8) & 3;
         if (this_->mKind == 0xb) {
             f32 height;
-            JGeometry::TVec3<f32> dst(*fn_8023E724(this_->mPlayer));
+            JGeometry::TVec3<f32> dst(*GetPlayerPosition(this_->mPlayer));
             this_->mStart.x = this_->mPos.x;
             this_->mStart.y = this_->mPos.y;
             this_->mStart.z = this_->mPos.z;
@@ -451,7 +451,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
         switch (this_->mState) {
         case 0:
             for (i = 0; i < 4; i++) {
-                if (this_->m238 != i && lbl_80543114 == fn_8023E724(i)->z && !fn_8023EFEC(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
+                if (this_->m238 != i && lbl_80543114 == GetPlayerPosition(i)->z && !fn_8023EFEC(i) && !fn_8023EA28(i) && !fn_80236B50(i)) {
                     if (!((u8*)lbl_8053AAF8)[0x7f] && fn_80237060(fn_8022F340(i)) >= 2) {
                         if (fn_8023725C(fn_8022F340(i)) >= 2 || fn_8023725C(fn_8022F340(i)) == 0) continue;
                     }
@@ -461,7 +461,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 }
             }
             this_->mPlayer = fn_8022FD8C(this_->m198);
-            if (this_->mPlayer >= 0 && lbl_80543114 == fn_8023E724(this_->mPlayer)->z) {
+            if (this_->mPlayer >= 0 && lbl_80543114 == GetPlayerPosition(this_->mPlayer)->z) {
                 switch (this_->mParam) {
                 case 0: this_->mMsg = 0x25e; break;
                 default: this_->mMsg = 0x25f; break;
@@ -508,7 +508,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     break;
                 }
             }
-            fn_80230498(this_->mPlayer, fn_8023E724(this_->mPlayer), 0x3f, 255, -128, -128, 1);
+            fn_80230498(this_->mPlayer, GetPlayerPosition(this_->mPlayer), 0x3f, 255, -128, -128, 1);
             break;
         case 2:
             fn_8022FEB8(&nearBox, this_->mRoom, this_->m198, 0, 1);
@@ -552,7 +552,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             break;
         case 7:
             if (this_->m264 >= 60 && this_->mParam == 3) {
-                JGeometry::TVec3f* pos = fn_8023E724(this_->mPlayer);
+                JGeometry::TVec3f* pos = GetPlayerPosition(this_->mPlayer);
                 this_->mStart.x = pos->x; this_->mStart.y = pos->y; this_->mStart.z = pos->z;
                 this_->mStart.y += lbl_8054311C;
                 this_->mStart.z = lbl_80543120;
@@ -568,7 +568,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                 else if (this_->m264 < 18) anim = 0x334;
                 else anim = 0x3f;
             }
-            fn_80230498(this_->mPlayer, fn_8023E724(this_->mPlayer), anim, 255, -128, -128, 1);
+            fn_80230498(this_->mPlayer, GetPlayerPosition(this_->mPlayer), anim, 255, -128, -128, 1);
             if (this_->m264 >= 10) {
                 this_->mStart += this_->mStep;
                 if (this_->mStart.z <= lbl_80543114) {
@@ -578,7 +578,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
                     else Actor_CreateByID(GetActorPool(), 'PEFF', room, &this_->mStart, 0x2c, -1, -1);
                     fn_801F0E34(this_, 0x30022, 0);
                     this_->mStart.x = this_->mPos.x; this_->mStart.y = this_->mPos.y; this_->mStart.z = this_->mPos.z;
-                    this_->mStart.x = fn_8023E724(this_->mPlayer)->x;
+                    this_->mStart.x = GetPlayerPosition(this_->mPlayer)->x;
                     this_->mStep.x = lbl_80543114; this_->mStep.y = lbl_80543128; this_->mStep.z = lbl_80543128; this_->mState = 9;
                     goto state_done;
                 } else this_->mStep.z -= lbl_8054312C;
@@ -599,7 +599,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             break;
         case 10:
             this_->mStart += this_->mStep;
-            playerPos = *fn_8023E724(this_->mPlayer);
+            playerPos = *GetPlayerPosition(this_->mPlayer);
             if (playerPos.y - this_->mStart.y < lbl_80543130) { this_->m264 = 0; this_->mState = 11; }
             else if (this_->mKind != 11) this_->mStep.z -= lbl_80543134;
             else if (this_->m264 > 0) {
@@ -615,7 +615,7 @@ extern "C" void fn_8038E368(BeryFull* this_) {
             }
             break;
         case 11: {
-            JGeometry::TVec3f* pos = fn_8023E724(this_->mPlayer);
+            JGeometry::TVec3f* pos = GetPlayerPosition(this_->mPlayer);
             playerPos.x = pos->x; playerPos.y = pos->y; playerPos.z = pos->z;
             if (this_->m264 < 10) anim = 0;
             else if (this_->m264 < 14) {

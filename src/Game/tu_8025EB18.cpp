@@ -60,7 +60,7 @@ u8 Player_GetField_0xce8(char*);
 u8 Player_GetField_0x454(char*);
 u8 fn_80241230(char*);
 s32 Actor_CreateByID(void*, u32, u32, void*, u32, s32, s32);
-void* fn_8023E724(s32);
+void* GetPlayerPosition(s32);
 void fn_8028414C(char*);
 u16 fn_802265FC(void*, s32);
 s32 fn_8023DE58(s32);
@@ -553,7 +553,7 @@ extern "C" void fn_8025F698(char* p, u8 check) {
             vel.y = lbl_80540150;
             vel.z = lbl_80540150;
         } else {
-            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)fn_8023E724(S32(p, 0xd70));
+            JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd70));
             s32 count = 0;
             for (s32 i = 0; i < 3; i++) {
                 pos += dir;
@@ -569,7 +569,7 @@ extern "C" void fn_8025F698(char* p, u8 check) {
                 } else {
                     pos.y = (s32)pos.y / 16 * 16 + 8;
                 }
-                JGeometry::TVec3<f32> diff = pos - *(JGeometry::TVec3<f32>*)fn_8023E724(S32(p, 0xd70));
+                JGeometry::TVec3<f32> diff = pos - *(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xd70));
                 vel.set(diff);
                 vel.scale(lbl_80540158);
             } else {
@@ -835,7 +835,7 @@ extern "C" u8 fn_802604CC(char* p) {
                  fn_802684A4(p, (JGeometry::TVec3f*)&v, fn_8023DE58(i))) &&
                 fn_802265FC(&v, fn_8023DE58(i)) != 0x20) continue;
             a = carryRoomOrigin(fn_8023DE58(i));
-            char* target = (char*)fn_8023E724(i);
+            char* target = (char*)GetPlayerPosition(i);
             b = carryRoomOrigin(S32(p, 0x3b4));
             JGeometry::TVec2f mid = (*(JGeometry::TVec2f*)(p + 8) - *(JGeometry::TVec2f*)b + *(JGeometry::TVec2f*)target) - *(JGeometry::TVec2f*)a;
             mid.scale(0.5f);
@@ -2243,7 +2243,7 @@ extern "C" void fn_802636D4(char* p) {
                 s32 id;
                 param = U32(p, 0x4) & 0xffff;
                 id = S32(p, 0xd70);
-                pos = fn_8023E724(id);
+                pos = GetPlayerPosition(id);
                 Actor_CreateByID(GetActorPool(), 0x5448434c, S32(p, 0x3b4), pos, id, -1, param);
             }
         }
@@ -2286,7 +2286,7 @@ extern "C" void fn_802636D4(char* p) {
         if (carrying) {
             u32 param = U32(p, 0x4) & 0xffff;
             s32 id = S32(p, 0xd70);
-            void* pos = fn_8023E724(id);
+            void* pos = GetPlayerPosition(id);
             void* mgr = GetActorPool();
             Actor_CreateByID(mgr, 0x5448434c, S32(p, 0x3b4), pos, id, -1, param);
         }

@@ -21,7 +21,7 @@ extern "C" f32 lbl_80542D00;
 extern "C" void fn_8036CBBC(Actor*);
 extern "C" s32 fn_80239470(void*, u32, void*);
 extern "C" void fn_80239914(void*, u32, void*);
-extern "C" void* fn_8023E724(s32);
+extern "C" void* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32, const JGeometry::TVec3f&);
 extern "C" u8 fn_8023077C(void);
 extern "C" void fn_801F0E34(Actor*, s32, s32);
@@ -64,13 +64,13 @@ extern "C" void fn_8036CBBC(Actor* this_) {
                 *(s32*)(p+0x258) = 50;
                 *(s32*)(p+0x260) = 0;
                 for (i=0;i<4;i++) {
-                    pos = *(JGeometry::TVec3f*)fn_8023E724(i);
+                    pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                     fn_80230498(i,pos+JGeometry::TVec3f(0.0f,7.0f,0.0f),0x2e2,0xff,-0x80,-0x80,1);
                 }
             }
         } else if (*(s32*)(p+0x260)==0 && *(s32*)(p+0x258)>30) {
             for (i=0;i<4;i++) {
-                hold = *(JGeometry::TVec3f*)fn_8023E724(i);
+                hold = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                 fn_80230498(i,hold,0x2e2,0xff,-0x80,-0x80,1);
             }
         } else if (*(s32*)(p+0x260)<13) {
@@ -78,7 +78,7 @@ extern "C" void fn_8036CBBC(Actor* this_) {
                 ++*(s32*)(p+0x260);
                 *(s32*)(p+0x258) = lbl_80474E70[*(s32*)(p+0x260)];
                 for(i=0;i<4;i++) {
-                    next = *(JGeometry::TVec3f*)fn_8023E724(i);
+                    next = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                     fn_80230498(i,next,*(s32*)(p+0x260)+0xdb,0xff,-0x80,-0x80,1);
                     if (*(s32*)(p+0x260)==1) fn_80230FD0(i,0x10001);
                 }
@@ -140,7 +140,7 @@ extern "C" void fn_8036CF1C(Actor* this_) {
     s32 hit = fn_80239470(&box, this_->field_04, *(void**)(p + 0x198));
     if (hit >= 0) {
         fn_80239914(&box, this_->field_04, *(void**)(p + 0x198));
-        f32 dx = this_->field_0C.x - ((JGeometry::TVec3f*)fn_8023E724(hit))->x;
+        f32 dx = this_->field_0C.x - ((JGeometry::TVec3f*)GetPlayerPosition(hit))->x;
         if (__fabsf(dx) >= 2.0f) {
             JGeometry::TVec3f off(dx, 0.0f, 0.0f);
             fn_8023DFF4(hit, off);
@@ -164,7 +164,7 @@ extern "C" void fn_8036CF1C(Actor* this_) {
                         *(s32*)(p + 0x25c) = 4;
                         *(s32*)(p + 0x260) = 0;
                         for (s32 i = 0; i < 4; i++) {
-                            pos = *(JGeometry::TVec3f*)fn_8023E724(i);
+                            pos = *(JGeometry::TVec3f*)GetPlayerPosition(i);
                             fn_80230498(i, pos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else *(s32*)(p + 0x25c) = 0;
@@ -174,7 +174,7 @@ extern "C" void fn_8036CF1C(Actor* this_) {
             if (*(f32*)(p + 0x254) <= 0.0f) {
                 *(JGeometry::TVec3f*)(p + 0x240) = *(JGeometry::TVec3f*)(p + 0xc);
                 *(f32*)(p + 0x244) += 16.0f;
-                playerPos = *(JGeometry::TVec3f*)fn_8023E724(hit);
+                playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(hit);
                 fn_8023DFF4(hit, *(JGeometry::TVec3f*)(p + 0x240) - playerPos);
             }
             *(f32*)(p + 0x254) += 0.25f;

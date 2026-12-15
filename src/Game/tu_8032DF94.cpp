@@ -32,7 +32,7 @@ extern "C" void fn_801F71A4(void* v, f32 target, f32 a, f32 b);
 extern "C" s32 fn_8023AF14(f32* box, u32 room, f32 z, u32 c);
 extern "C" void fn_801EEC98(Actor* p, void* h, u16* a, s32* b, f32* c, s32* d, u32 e, u32 f);
 extern "C" u8 fn_801F2618(Actor* p, u32 a, u32 b);
-extern "C" void* fn_8023E724(s32 i);
+extern "C" void* GetPlayerPosition(s32 i);
 extern "C" u8 fn_80234ECC(s32 i);
 extern "C" void fn_802362C4(s32 i, void* f);
 extern "C" u8 fn_8023F264(s32 i);
@@ -163,7 +163,7 @@ extern "C" void fn_8032E3BC(Actor* p) {
             }
         }
         if (r29 >= 0) {
-            if (*(u16*)((char*)p + 0x94) == 5 || *(u16*)((char*)p + 0x94) == 6 || ((f32*)fn_8023E724(r29))[2] >= 20.0f || fn_80234ECC(r29)) {
+            if (*(u16*)((char*)p + 0x94) == 5 || *(u16*)((char*)p + 0x94) == 6 || ((f32*)GetPlayerPosition(r29))[2] >= 20.0f || fn_80234ECC(r29)) {
                     fn_802362C4(r29, lbl_804AB830[*(s32*)((char*)p + 0x264)]);
                     *(s32*)((char*)p + 0x260) = r29;
                     *(s32*)((char*)p + 0x230) = 1;
@@ -239,8 +239,8 @@ extern "C" void fn_8032E3BC(Actor* p) {
             *(f32*)((char*)p + 0x14) = 0.0f;
         }
         if (fn_8023F264(*(s32*)((char*)p + 0x260))) {
-                p->field_0C.x = *(f32*)fn_8023E724(*(s32*)((char*)p + 0x260));
-                p->field_0C.y = ((f32*)fn_8023E724(*(s32*)((char*)p + 0x260)))[1] - 24.0f;
+                p->field_0C.x = *(f32*)GetPlayerPosition(*(s32*)((char*)p + 0x260));
+                p->field_0C.y = ((f32*)GetPlayerPosition(*(s32*)((char*)p + 0x260)))[1] - 24.0f;
             }
             if (*(s32*)((char*)p + 0x244) == 0) {
                 p->v10(0xff, 1);

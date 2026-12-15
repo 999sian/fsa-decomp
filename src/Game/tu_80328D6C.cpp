@@ -54,7 +54,7 @@ extern "C" const f32 lbl_80541D00;
 extern "C" u8 fn_801F2618(Actor* a, f32* out, u32 c);
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" u8 fn_8023EA28(s32 idx);
-extern "C" void* fn_8023E724(s32 idx);
+extern "C" void* GetPlayerPosition(s32 idx);
 extern "C" u8 fn_8023B190(s32 idx, f32* rect, s32 room);
 extern "C" u8 fn_80238548(s32 idx, s32 hit, f32* dst, s32 a3);
 extern "C" void fn_802399D8(s32 idx, f32* rect, s32 room, s32 handle);
@@ -88,9 +88,9 @@ extern "C" void fn_80328E7C(Actor* this_) {
     blocked = fn_801F2618(this_, 0, 0);
     for (i=0;i<4;i++) {
         if (fn_8023F264(i) && !fn_8023EA28(i)) {
-            if (((f32*)fn_8023E724(i))[1] > pos->y &&
-                pos->x - lbl_80541CE4 < ((f32*)fn_8023E724(i))[0] &&
-                lbl_80541CE4 + pos->x > ((f32*)fn_8023E724(i))[0] &&
+            if (((f32*)GetPlayerPosition(i))[1] > pos->y &&
+                pos->x - lbl_80541CE4 < ((f32*)GetPlayerPosition(i))[0] &&
+                lbl_80541CE4 + pos->x > ((f32*)GetPlayerPosition(i))[0] &&
                 *(s32*)(p+0x230)==1 && !blocked &&
                 fn_8023B190(i,rect,*(s32*)(p+4))) {
                 f32 k = lbl_80541CE8;
@@ -105,8 +105,8 @@ extern "C" void fn_80328E7C(Actor* this_) {
             p[0x238+i]=fn_80239718(i,*(s32*)(p+0x198));
         }
         if (*(s32*)(p+0x230)==0) {
-            if (pos->x-lbl_80541CEC < ((f32*)fn_8023E724(i))[0] &&
-                lbl_80541CEC+pos->x > ((f32*)fn_8023E724(i))[0]) *(s32*)(p+0x230)=1;
+            if (pos->x-lbl_80541CEC < ((f32*)GetPlayerPosition(i))[0] &&
+                lbl_80541CEC+pos->x > ((f32*)GetPlayerPosition(i))[0]) *(s32*)(p+0x230)=1;
         }
     }
     switch (*(s32*)(p+0x230)) {

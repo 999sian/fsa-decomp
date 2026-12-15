@@ -10,7 +10,7 @@ extern "C" void fn_80230EB8(int a, int b);
 extern "C" const int lbl_8046C400[][6];
 extern float lbl_80540760;
 extern const float lbl_8054075C;
-extern "C" float* fn_8023E724(int i);
+extern "C" float* GetPlayerPosition(int i);
 extern "C" unsigned char* fn_802D6A9C(void);
 extern "C" void fn_801F0D20(void* this_, int a);
 
@@ -218,7 +218,7 @@ extern "C" void fn_8029C9AC(void* this_) {
         }
         *(int*)(p + 0x238) = 0;
     } else {
-        float* src = fn_8023E724(*(int*)(p + 0x90) & 3);
+        float* src = GetPlayerPosition(*(int*)(p + 0x90) & 3);
         JGeometry::setTVec3f(src, (float*)(p + 0xc));
         *(float*)(p + 0x14) += lbl_8054075C;
         if (*(int*)(p + 0x234) > 0) {
@@ -399,7 +399,7 @@ extern "C" void* fn_8029CF44(void* this_, short how) {
 
 extern "C" unsigned char fn_8022F514(int a);
 extern "C" void fn_8022CF08(int a);
-extern "C" float* fn_8023E724(int i);
+extern "C" float* GetPlayerPosition(int i);
 extern "C" int fn_8022CAF8(int a);
 extern "C" void fn_801F0D20(void* this_, int a);
 extern "C" unsigned char* fn_802D6A9C(void);
@@ -415,7 +415,7 @@ extern "C" void fn_8029CFF8(void* this_) {
         return;
     }
     fn_8022CF08(*(int*)((char*)this_ + 0x90) & 3);
-    p = fn_8023E724(*(int*)((char*)this_ + 0x90) & 3);
+    p = GetPlayerPosition(*(int*)((char*)this_ + 0x90) & 3);
     JGeometry::setTVec3f(p, (float*)((char*)this_ + 0xc));
     *(float*)((char*)this_ + 0x14) += lbl_8054075C;
     *(int*)((char*)this_ + 0x108) = 0;

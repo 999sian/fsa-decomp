@@ -264,7 +264,7 @@ extern "C" u8 fn_80388CAC(s32, s32);
 extern "C" void fn_8022FE80(s32, s32, s32, s32, s32);
 extern "C" s32 fn_8022FD8C(s32);
 extern "C" u8 fn_8038AD24(s32, u16, s32, s32, JGeometry::TVec3f*, s32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u32 ang);
 extern "C" s32 fn_801CD950(f32*, f32, f32);
 extern "C" void fn_80122730(void*, s32, s32, s32);
@@ -306,7 +306,7 @@ static inline u16 EZZR_AngleTo(const Vec& from, const JGeometry::TVec3f& to) {
 }
 
 static inline bool EZZR_MoveToGate(EZZR* p) {
-    JGeometry::TVec3f t = *fn_8023E724(*(s32*)((u8*)p + 0x3cc));
+    JGeometry::TVec3f t = *GetPlayerPosition(*(s32*)((u8*)p + 0x3cc));
     t.z = 0.0f;
     if (((EzzrMgr*)fn_802D6A9C())->flag(p->field_04) != 0) {
         t.x += 20.0f;

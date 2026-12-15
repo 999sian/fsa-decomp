@@ -121,7 +121,7 @@ static inline void Rusa_Finish(char* p) {
 extern const f32 lbl_8053FB08;
 extern "C" void fn_800FDEA0(char* a, JGeometry::TVec3f pos, f32 s, void* vel, s32 b, s32 c, s32 d);
 extern "C" u8 fn_801D0B44(char* p, s32 i);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32 idx);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32 idx);
 extern "C" void fn_801D00B4(char* p, s32 id, JGeometry::TVec2<f32>* out, f32 s);
 
 static inline u8 Rusa_Contains(char* p, const JGeometry::TVec3f* v) {
@@ -143,7 +143,7 @@ static inline u8 Rusa_Contains(char* p, const JGeometry::TVec3f* v) {
 static inline u8 Rusa_AnyPlayerContains(char* p) {
     u8 found = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_801D0B44(p, i) && Rusa_Contains(p, fn_8023E724(i))) {
+        if (fn_801D0B44(p, i) && Rusa_Contains(p, GetPlayerPosition(i))) {
             found = 1;
             break;
         }
@@ -526,11 +526,11 @@ extern "C" void fn_80211EB0(char* __restrict p) {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (fn_801D0B44(p, i) && Rusa_Contains(p, fn_8023E724(i))) {
+        if (fn_801D0B44(p, i) && Rusa_Contains(p, GetPlayerPosition(i))) {
             if (fn_802373EC(i) == 1 && fn_8023725C(i) == 2 && fn_8023513C(i)) {
                 continue;
             }
-            const JGeometry::TVec3f* v = fn_8023E724(i);
+            const JGeometry::TVec3f* v = GetPlayerPosition(i);
             JGeometry::TVec3f push;
             push.set(0.0f, 0.0f, 0.0f);
             if (v->z <= 0.0f && *(s32*)(p + 0x248) != 0) {

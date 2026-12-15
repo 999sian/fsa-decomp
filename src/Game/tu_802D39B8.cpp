@@ -180,9 +180,9 @@ void fn_8038D454();
 void fn_8022BD70();
 void fn_8037AE30(void*);
 void fn_8023F1D4(int, void*, int, int, u8);
-void* fn_8023E724(s32);
+void* GetPlayerPosition(s32);
 void fn_801F7B18();
-void* fn_8023E724(s32);
+void* GetPlayerPosition(s32);
 s32 fn_8023CBC0(s32);
 s32 fn_8023BCD4(s32);
 void* fn_8023E604(s32);
@@ -2349,7 +2349,7 @@ extern "C" void fn_802DA010(char* p) {
     }
     w.set(*(f32*)(p + 0xCC), *(f32*)(p + 0xD0), lbl_8054111C);
     JGeometry::setTVec3f(&w.x, (f32*)(*(char**)(lbl_8053AB10 + 0x20) + 0x2368));
-    f32* pos = (f32*)fn_8023E724(0);
+    f32* pos = (f32*)GetPlayerPosition(0);
     u8* a = *(u8**)(lbl_8053AB10 + 0x24);
     if (a[0x840] == 0) {
         a[0x840] = 1;
@@ -2377,7 +2377,7 @@ extern "C" u8 fn_802DA630(char* p) {
 
         offset = *(s32*)(p + 0x2C) > 0 ? lbl_80541160 : lbl_80541164;
         for (i = 0; i < 4; i++) {
-            v = *(JGeometry::TVec3<f32>*)fn_8023E724(i);
+            v = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
             v.x += offset;
             fn_80230498(i, &v, (u16)fn_8023CBC0(i), 0xff, -0x80, -0x80, 1);
         }
@@ -2521,7 +2521,7 @@ extern "C" void fn_802DA8DC(char* p) {
         *(s32*)(p + 0xC4) = 0x2A30;
     }
     fn_8023F78C();
-    f32* pos = (f32*)fn_8023E724(0);
+    f32* pos = (f32*)GetPlayerPosition(0);
     u8* a = *(u8**)(lbl_8053AB10 + 0x24);
     if (a[0x840] == 0) {
         a[0x840] = 1;
@@ -2824,7 +2824,7 @@ extern "C" void fn_802DBD60(char* p) {
     fn_802D8328(p, 0, 0);
     u8 cVar5 = ((u8*)roomArrays())[0x131F9];
     if (cVar5 == 2 || cVar5 == 3) {
-        f32* src = (f32*)fn_8023E724(0);
+        f32* src = (f32*)GetPlayerPosition(0);
         Vec vec;
         JGeometry::setTVec3f(src,(f32*)&vec);
         vec.z=lbl_8054111C;
@@ -2855,7 +2855,7 @@ extern "C" void fn_802DBD60(char* p) {
             s32 value=*(s32*)(p+0x131a8+i*4);
             if(value>=0)fn_8022F9E4(i,value,0,1);
         }
-        f32* player=(f32*)fn_8023E724(0);
+        f32* player=(f32*)GetPlayerPosition(0);
         u8* camera=*(u8**)(lbl_8053AB10+0x24);
         if(!camera[0x840]) {
             camera[0x840]=1;

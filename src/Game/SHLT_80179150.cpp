@@ -72,7 +72,7 @@ extern "C" JGeometry::TVec3<f32> fn_800FD998(void*,JGeometry::TVec3<f32>,s32,s32
 extern "C" void fn_801EEC98(void*,s32,void*,void*,f32*,s32*,s32,s32);
 extern "C" void fn_80458880(void*,s32,s32);
 extern "C" s32 fn_8023DE58(s32);
-extern "C" Vec* fn_8023E724(s32);
+extern "C" Vec* GetPlayerPosition(s32);
 extern "C" void* GetActorPool();
 extern "C" void fn_801F6884(void*);
 extern "C" s32 fn_801F68E0(void*);
@@ -126,13 +126,13 @@ extern "C" void fn_80179388(Actor* this_) {
   if(lbl_80539F80<0) goto releasePlayer;
   {s32 room=(*(s32*)(p+0x4));
    if(room!=fn_8023DE58(lbl_80539F80)) goto releasePlayer;
-   f32 dx=fn_8023E724(lbl_80539F80)->x-(*(f32*)(p+0xc));
-   f32 dy=fn_8023E724(lbl_80539F80)->y-(*(f32*)(p+0x10));
+   f32 dx=GetPlayerPosition(lbl_80539F80)->x-(*(f32*)(p+0xc));
+   f32 dy=GetPlayerPosition(lbl_80539F80)->y-(*(f32*)(p+0x10));
    if(std::sqrtf(dx*dx+dy*dy)>lbl_8053DC50) {
     (*(f32*)(p+0x370))=JMath::sincosTable_.sinShort((s16)(lbl_8053DC54*JMath::atanTable_.atan2_(dx,dy)))*lbl_8053DC50;
     (*(f32*)(p+0x374))=JMath::sincosTable_.cosShort((s16)(lbl_8053DC54*JMath::atanTable_.atan2_(dx,dy)))*lbl_8053DC50;
    } else {
-    Vec* v=fn_8023E724(lbl_80539F80);
+    Vec* v=GetPlayerPosition(lbl_80539F80);
     (*(f32*)(p+0xc))=v->x;(*(f32*)(p+0x10))=v->y;(*(f32*)(p+0x14))=v->z;
     (*(f32*)(p+0x378))=lbl_8053DC28;(*(f32*)(p+0x374))=lbl_8053DC28;(*(f32*)(p+0x370))=lbl_8053DC28;(*(f32*)(p+0x44))=lbl_8053DC28;(*(f32*)(p+0x40))=lbl_8053DC28;(*(f32*)(p+0x3c))=lbl_8053DC28;
     if((*(s32*)(p+0x300))==0 && (*(s32*)(p+0x310))!=0) {

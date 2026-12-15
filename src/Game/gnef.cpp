@@ -478,7 +478,7 @@ extern "C" u8 fn_8023EA28(s32);
 extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022D534(s32);
 extern "C" u8 fn_802300EC(s32);
-extern "C" JGeometry::TVec3f* fn_8023E724(s32);
+extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" void fn_80230AD4(s32);
 extern "C" void fn_8022CA6C(s32, s32, s32);
 extern "C" u8 fn_8022D75C(s32);
@@ -526,13 +526,13 @@ extern "C" u8 fn_802ED538(u8* this_) {
             && !fn_8023EA28(i) && !fn_80230188(i) && !fn_8022D534(i) && !pull->active
             && fn_802300EC(i))
         {
-            JGeometry::TVec3f* pp = fn_8023E724(i);
+            JGeometry::TVec3f* pp = GetPlayerPosition(i);
             f32 px = pp->x;
             f32 py = pp->y;
             if (lbl_80541400 == pp->z) {
                 f32 dx = *(f32*)(this_ + 0xc) - px;
                 f32 dy = (lbl_80541404 + *(f32*)(this_ + 0x10)) - py;
-                pull->pos = *fn_8023E724(i);
+                pull->pos = *GetPlayerPosition(i);
                 pull->dist = gnefSqrt(dx * dx + dy * dy);
                 f32 angle = JMAAtan2Radian(-dx, -dy);
                 angle *= lbl_80541410;

@@ -1622,7 +1622,7 @@ void fn_8023E690(int idx, const f32* v) {
     }
 }
 
-void* fn_8023E724(int idx) {
+void* GetPlayerPosition(int idx) {
     if (lbl_8053AC90 == NULL) return &lbl_804CF460;
     if (isPlayerEnabled(idx)) return (char*)lbl_8053AC90->players[idx] + 0x8;
     return &lbl_804CF460;

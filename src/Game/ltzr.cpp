@@ -40,7 +40,7 @@ extern "C" void fn_801BA670(void);
 extern "C" void fn_8033FC4C(Mtx m, f32* scale, f32* rot, f32* trans);
 extern "C" void fn_801F06F0(void* this_, const char* name, s32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" u8 fn_80233E40(s32);
-extern "C" f32* fn_8023E724(s32);
+extern "C" f32* GetPlayerPosition(s32);
 extern "C" void fn_8023DFF4(s32, f32*);
 extern "C" void* SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
 
@@ -247,6 +247,7 @@ static inline void ltzrTouch(char* p, s32 i) {
     }
 }
 
+#pragma opt_strength_reduction off
 extern "C" void fn_8033FE04(char* p) {
     switch (*(s32*)(p + 0x248)) {
     case 2:
@@ -328,7 +329,7 @@ extern "C" void fn_8033FE04(char* p) {
     }
     ((Ltzr*)p)->v41();
 }
-
+#pragma opt_strength_reduction reset
 extern "C" s32 fn_80340650(void) { return 0; }
 extern "C" s32 fn_80340658(void) { return 0; }
 extern "C" s32 fn_80340660(void) { return 0; }
@@ -358,8 +359,8 @@ extern "C" u8 fn_80340734(void* this_) {
     if (*(s32*)(p + 0x90) & 1) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_80233E40(i)) {
-                f32 dx = *(f32*)(p + 0xc) - fn_8023E724(i)[0];
-                f32 dy = *(f32*)(p + 0x10) - fn_8023E724(i)[1];
+                f32 dx = *(f32*)(p + 0xc) - GetPlayerPosition(i)[0];
+                f32 dy = *(f32*)(p + 0x10) - GetPlayerPosition(i)[1];
                 if (dx * dx + dy * dy < lbl_805422B0) {
                     f32 angle = JMath::atanTable_.atan2_(dx, dy);
                     u16 ang = (u16)(s32)(angle * lbl_8054228C);
@@ -447,7 +448,7 @@ extern "C" void fn_803408BC(char* p) {
             if (hit && *(f32*)(p + 0x14) <= lbl_80542268) {
                 fn_8023DF68(i, *(JGeometry::TVec3<f32>*)(p + 0xc) - *(JGeometry::TVec3<f32>*)(p + 0x18));
             }
-            if (fn_8023E724(i)[2] > *(f32*)(p + 0x14)) hit = 0;
+            if (GetPlayerPosition(i)[2] > *(f32*)(p + 0x14)) hit = 0;
             if (hit != *(u8*)(p + 0x2ac + i)) {
                 SpawnParticleEffect(*(void**)(p + 4), p + 0xc, lbl_8054229C, 0x54e, -1, -2, 0, 0, 1);
                 *(u8*)(p + 0x2b0) = 1;

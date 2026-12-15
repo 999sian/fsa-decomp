@@ -10,7 +10,7 @@ struct State_801E667C {
 extern "C" void fn_801E67C4(s32* this_, s32 flag);
 extern "C" void fn_801D1C18(s32* this_);
 extern "C" u8 fn_801D21F0(s32* this_);
-extern "C" s32 fn_8023E724(s32 idx);
+extern "C" s32 GetPlayerPosition(s32 idx);
 extern "C" void fn_80230498(s32 idx, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern "C" void fn_801D267C(void* this_);
 extern "C" void fn_801D2608(void* this_, void* tbl, s32 n);
@@ -39,7 +39,7 @@ extern "C" s32 fn_801E667C(s32* this_)
         p = (u8*)this_;
         for (i = 0; i < 4; i++) {
             if (p[i + 0xc] != 0) {
-                fn_80230498(i, fn_8023E724(i), val, 0xff, -0x80, -0x80, 1);
+                fn_80230498(i, GetPlayerPosition(i), val, 0xff, -0x80, -0x80, 1);
             }
         }
         if (fn_801D21F0(this_ + 4) != 0) {
@@ -104,7 +104,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
         }
         for (s32 k = 0; k < 4; k++) {
             if (((State_801E667C*)this_)->active[k] != 0) {
-                fn_80230498(k, (s32)fn_8023E724(k), 0x3e, 0xff, -0x80, -0x80, 1);
+                fn_80230498(k, (s32)GetPlayerPosition(k), 0x3e, 0xff, -0x80, -0x80, 1);
             }
         }
         fn_80458F9C(lbl_8053AF80, 0);
@@ -121,7 +121,7 @@ extern "C" void fn_801E67C4(s32* this_, s32 flag)
     case 3:
         for (s32 k = 0; k < 4; k++) {
             if (((State_801E667C*)this_)->active[k] != 0) {
-                f32* p = (f32*)fn_8023E724(k);
+                f32* p = (f32*)GetPlayerPosition(k);
                 f32 pos[3];
                 pos[0] = p[0];
                 pos[1] = p[1];

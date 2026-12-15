@@ -23,7 +23,7 @@ struct ProximityCheckActor {
 
 extern "C" void fn_801F31C4(void* this_, Box* box);
 extern "C" s32 fn_8023A7BC(Box* box, s32 id, void* out);
-extern "C" f32* fn_8023E724(s32 player);
+extern "C" f32* GetPlayerPosition(s32 player);
 struct Mgr {
     u8 flag(u32 i) { return mFlags[i]; }
     u8 pad[0x131df];
@@ -45,7 +45,7 @@ extern "C" BOOL fn_802242F4(ProximityCheckActor* this_) {
             if (player >= 0 && player < 4) {
                 id = this_->mRoomId;
                 if (fn_802D6A9C()->flag(id) != 0 ||
-                    !(__fabsf(this_->mPosZ - fn_8023E724(player)[2]) > 32.0f)) {
+                    !(__fabsf(this_->mPosZ - GetPlayerPosition(player)[2]) > 32.0f)) {
                     fn_801A3C50(this_, player);
                     ret = TRUE;
                 }

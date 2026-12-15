@@ -25,7 +25,7 @@ extern "C" void* fn_801D0F40(void* this_);
 extern "C" u8* fn_802D6A9C(void);
 extern "C" u8 fn_801F2B7C(void* this_, u32 a, s32 b, u32 c);
 extern "C" u8 fn_801F2740(void* this_, s32 a);
-extern "C" f32* fn_8023E724(s32 player);
+extern "C" f32* GetPlayerPosition(s32 player);
 extern "C" void fn_80238548(s32 player, u32 a, f32* vec, s32 mode);
 extern "C" void fn_801D1C18(void*);
 extern "C" void UpdateEmitterPosition(void* h, JGeometry::TVec3<f32>* pos, u32 a, u32 b, u32 c);
@@ -60,9 +60,9 @@ extern "C" void fn_801D7BA0(u8* this_) {
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
                 f32 v[2];
-                f32 z = fn_8023E724(i)[2];
-                f32 dy = fn_8023E724(i)[1] - z - *(f32*)(this_ + 0x40);
-                v[0] = fn_8023E724(i)[0] - *(f32*)(this_ + 0x3C);
+                f32 z = GetPlayerPosition(i)[2];
+                f32 dy = GetPlayerPosition(i)[1] - z - *(f32*)(this_ + 0x40);
+                v[0] = GetPlayerPosition(i)[0] - *(f32*)(this_ + 0x3C);
                 v[1] = dy;
                 fn_80238548(i, *(u32*)(this_ + 0x114), v, mode);
             }
