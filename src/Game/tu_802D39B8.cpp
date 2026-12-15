@@ -407,7 +407,7 @@ extern "C" void fn_802D3D48(char* p) {
     } else {
         fn_80134DC0();
         int count=0;
-        for (int i=0;i<4;i++) {
+        for (int i=count;i<4;++i) {
             u32 flag=(*(u8*)(lbl_8053AAF8+0x82) & (u8)(1<<i))!=0;
             if (flag==1) count++;
         }
@@ -1783,8 +1783,7 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
         if (*(u8*)(lbl_8053AAF8+0x7f)==1) data=(u8*)lbl_804A9530[row][col];
         else data=(u8*)lbl_80541128;
         s32 cellIndex=*(s32*)(p+0x18)*10;
-        cellIndex+=*(s32*)(p+0x14);
-        s32 roomNo=((u8*)p)[cellIndex+0x60];
+        s32 roomNo=(((u8*)p+cellIndex)+*(s32*)(p+0x14))[0x60];
         if (roomNo==255) roomNo=0;
         char buf[32];
         tag=0x42202020;
@@ -1819,8 +1818,8 @@ extern "C" void fn_802D8328(char* p, u8 reset, u8 flag) {
                 if (id==0x20202020) break;
                 param=(u32)rec->param[0]<<24|(u32)rec->param[1]<<16|(u32)rec->param[2]<<8|(u32)rec->param[3];
                 u8 layer=rec->layer;
-                u16 y;
-                u16 x;
+                s16 y;
+                s16 x;
                 x=rec->x;y=rec->y;
                 offset+=11;
                 bool first=false;
@@ -1946,98 +1945,99 @@ static inline char* RoomExtraPath802D(char* p, s32 index, const char* format, s3
     }
     return 0;
 }
-extern "C" void fn_802D8D50(char* this_, u8 flag) {
+// Load the room's base and extra map layers and set the visible bounds in pixels and tiles.
+extern "C" void fn_802D8D50(char* room, u8 backupLayers) {
     extern void fn_802D4CCC(char* p, s32 index);
-    extern void fn_802F6BBC(char* base, s32 src, s32 dst);
-    extern void fn_802F99DC(char* this_, char* src, u32 a, s32 idx, u32 dst, u32 size);
+    extern void fn_802F6BBC(char* renderer, s32 src, s32 dst);
+    extern void fn_802F99DC(char* room, char* src, u32 srcOffset, s32 layerIndex, u32 dst, u32 size);
     extern const char lbl_8046E148[];
     extern const char lbl_80540FDC[1];
 
-    char* tbl;
-    const char* fmt;
-    const char* name;
-    s32 number;
-    char buf104[32];
-    char buf32[32];
+    char* archives;
+    const char* formatBase;
+    const char* mapName;
+    s32 roomNumber;
+    char layer0Path[32];
+    char layer1Path[32];
 
-    fmt = lbl_8046E148;
-    name = lbl_80540FDC;
-    number = 0;
+    formatBase = lbl_8046E148;
+    mapName = lbl_80540FDC;
+    roomNumber = 0;
     *(s32*)(*(char**)(*(char**)(lbl_8053AAF8 + 4) + 0xc) + 0x5c) = 0;
     {
         s32 col;
         s32 row;
-        s32 x = *(s32*)(this_ + 0x14);
+        s32 x = *(s32*)(room + 0x14);
         if (x >= 0 && x < 10) {
-            s32 y = *(s32*)(this_ + 0x18);
+            s32 y = *(s32*)(room + 0x18);
             if (y >= 0 && y < 10) {
-                col = *(s32*)(this_ + 8);
-                row = *(s32*)(this_ + 4);
+                col = *(s32*)(room + 8);
+                row = *(s32*)(room + 4);
                 if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
-                    name = lbl_804A9530[row][col];
+                    mapName = lbl_804A9530[row][col];
                 } else {
-                    name = lbl_80541128;
+                    mapName = lbl_80541128;
                 }
-                char* cell = this_;
-                cell += y * 10;
-                char* cell2 = cell;
-                cell2 += x;
-                number = ((RoomArrays*)cell2)->roomNumbers[0][0];
-                if (number == 0xff) {
-                    number = 0;
+                char* roomRow = room;
+                roomRow += y * 10;
+                char* roomCell = roomRow;
+                roomCell += x;
+                roomNumber = ((RoomArrays*)roomCell)->roomNumbers[0][0];
+                if (roomNumber == 0xff) {
+                    roomNumber = 0;
                 }
             }
         }
     }
-    s32 key = 0x4d202020;
-    key += ((name[0] - 0x20) << 16) + ((name[1] - 0x20) << 8) + (name[2] - 0x20);
-    sprintf(buf104, fmt + 0x6f0, name, number / 10, number % 10);
-    sprintf(buf32, fmt + 0x70c, name, number / 10, number % 10);
-    if (flag != 0) {
+    s32 resourceType = 0x4d202020;
+    resourceType += ((mapName[0] - 0x20) << 16) + ((mapName[1] - 0x20) << 8) + (mapName[2] - 0x20);
+    sprintf(layer0Path, formatBase + 0x6f0, mapName, roomNumber / 10, roomNumber % 10);
+    sprintf(layer1Path, formatBase + 0x70c, mapName, roomNumber / 10, roomNumber % 10);
+    if (backupLayers != 0) {
         fn_802F6BBC(RoomMapRenderer802D(), 0, 4);
         fn_802F6BBC(RoomMapRenderer802D(), 1, 5);
     }
 
-    tbl = (char*)lbl_80529DEC;
-    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf104), 0, 0, 0, 0);
-    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, buf32), 0, 1, 0, 0);
+    archives = (char*)lbl_80529DEC;
+    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + 0x10))->getResource(resourceType, layer0Path), 0, 0, 0, 0);
+    fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + 0x10))->getResource(resourceType, layer1Path), 0, 1, 0, 0);
 
     *(u8*)(RoomMapRenderer802D() + 0x235c) = 1;
     *(u8*)(RoomMapRenderer802D() + 0x235d) = 1;
-    fn_802D4CCC(this_, 0);
+    fn_802D4CCC(room, 0);
 
-    bool skip;
+    bool skipExtraLayers;
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
-        skip = false;
+        skipExtraLayers = false;
     } else {
-        char* g4 = *(char**)(lbl_8053AAF8 + 4);
-        if ((*(s32*)(*(char**)(g4 + 0xc) + 4) == 9 && *(s32*)(*(char**)(g4 + 0xc) + 8) == 3) ||
+        char* gameState = *(char**)(lbl_8053AAF8 + 4);
+        if ((*(s32*)(*(char**)(gameState + 0xc) + 4) == 9 && *(s32*)(*(char**)(gameState + 0xc) + 8) == 3) ||
             *(s32*)((char*)roomArrays() + 4) >= 0xd) {
-            skip = true;
+            skipExtraLayers = true;
         } else {
-            skip = false;
+            skipExtraLayers = false;
         }
     }
-    if (!skip) {
+    if (!skipExtraLayers) {
         for (s32 i = 0; i < 7; i++) {
-            char* s1 = RoomExtraPath802D(this_, i, fmt + 0x6bc, 0x131fa);
-            char* s2 = RoomExtraPath802D(this_, i, fmt + 0x6a0, 0x1321a);
-            if (s1 != 0) {
-                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s1), 0, i + 8, 0, 0);
-                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(tbl + 0x10))->getResource(key, s2), 0, i + 0x10, 0, 0);
-                fn_802D4CCC(this_, i + 8);
+            char* extraPath = RoomExtraPath802D(room, i, formatBase + 0x6bc, 0x131fa);
+            char* pairedPath = RoomExtraPath802D(room, i, formatBase + 0x6a0, 0x1321a);
+            if (extraPath != 0) {
+                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + 0x10))->getResource(resourceType, extraPath), 0, i + 8, 0, 0);
+                fn_802F99DC(RoomMapRenderer802D(), (char*)((JKRArchive*)*(void**)(archives + 0x10))->getResource(resourceType, pairedPath), 0, i + 0x10, 0, 0);
+                fn_802D4CCC(room, i + 8);
             }
         }
     }
 
-    JGeometry::TBox2<f32>* rect = (JGeometry::TBox2<f32>*)(this_ + 0xcc);
-    rect->set(512.0f * (f32)*(s32*)(this_ + 0x14), 384.0f * (f32)*(s32*)(this_ + 0x18),
-              512.0f + 512.0f * (f32)*(s32*)(this_ + 0x14), 384.0f + 384.0f * (f32)*(s32*)(this_ + 0x18));
-    char* base = RoomMapRenderer802D();
-    s32 w = (s32)(0.125f * (rect->f.x - rect->i.x));
-    s32 h = (s32)(0.125f * (rect->f.y - rect->i.y));
-    *(s32*)(base + 0x2380) = w;
-    *(s32*)(base + 0x2384) = h;
+    JGeometry::TBox2<f32>* bounds = (JGeometry::TBox2<f32>*)(room + 0xcc);
+    bounds->set(512.0f * (f32)*(s32*)(room + 0x14), 384.0f * (f32)*(s32*)(room + 0x18),
+              512.0f + 512.0f * (f32)*(s32*)(room + 0x14), 384.0f + 384.0f * (f32)*(s32*)(room + 0x18));
+    char* renderer = RoomMapRenderer802D();
+    s32 tileWidth = (s32)(0.125f * (bounds->f.x - bounds->i.x));
+    s32 tileHeight = (s32)(0.125f * (bounds->f.y - bounds->i.y));
+    *(s32*)(renderer + 0x2380) = tileWidth;
+    *(s32*)(renderer + 0x2384) = tileHeight;
 }
 
 extern "C" void fn_802FA160(void*,void*,int,int,int,int);
