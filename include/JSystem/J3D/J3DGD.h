@@ -181,24 +181,25 @@ inline void J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID stage, GXTevKColor
 	                | (chan1 | chan2 << 2 | colorSel1 << 4 | alphaSel1 << 9 | colorSel2 << 14 | alphaSel2 << 19) & 0x00FFFFFF);
 }
 
-inline void J3DGDLoadTexMtxImm(Mtx mtx, u32 mtxNo, GXTexMtxType mtxType)
+// Write a GX texture matrix to the display list as an XF register load.
+inline void J3DGDLoadTexMtxImm(Mtx matrix, u32 matrixIndex, GXTexMtxType matrixType)
 {
-	u16 mtxReg = mtxNo << 2;
-	u8 len     = mtxType == GX_MTX2x4 ? 8 : 12;
-	J3DGDWriteXFCmdHdr(mtxReg, len);
-	J3DGDWrite_f32(mtx[0][0]);
-	J3DGDWrite_f32(mtx[0][1]);
-	J3DGDWrite_f32(mtx[0][2]);
-	J3DGDWrite_f32(mtx[0][3]);
-	J3DGDWrite_f32(mtx[1][0]);
-	J3DGDWrite_f32(mtx[1][1]);
-	J3DGDWrite_f32(mtx[1][2]);
-	J3DGDWrite_f32(mtx[1][3]);
-	if (mtxType == GX_MTX3x4) {
-		J3DGDWrite_f32(mtx[2][0]);
-		J3DGDWrite_f32(mtx[2][1]);
-		J3DGDWrite_f32(mtx[2][2]);
-		J3DGDWrite_f32(mtx[2][3]);
+	u16 xfAddress = matrixIndex << 2;
+	u8 valueCount = matrixType == GX_MTX2x4 ? 8 : 12;
+	J3DGDWriteXFCmdHdr(xfAddress, valueCount);
+	J3DGDWrite_f32(matrix[0][0]);
+	J3DGDWrite_f32(matrix[0][1]);
+	J3DGDWrite_f32(matrix[0][2]);
+	J3DGDWrite_f32(matrix[0][3]);
+	J3DGDWrite_f32(matrix[1][0]);
+	J3DGDWrite_f32(matrix[1][1]);
+	J3DGDWrite_f32(matrix[1][2]);
+	J3DGDWrite_f32(matrix[1][3]);
+	if (matrixType == GX_MTX3x4) {
+		J3DGDWrite_f32(matrix[2][0]);
+		J3DGDWrite_f32(matrix[2][1]);
+		J3DGDWrite_f32(matrix[2][2]);
+		J3DGDWrite_f32(matrix[2][3]);
 	}
 }
 
