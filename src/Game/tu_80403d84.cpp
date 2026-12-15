@@ -825,7 +825,7 @@ static inline bool Tu410PlayState(s32 st) {
 }
 
 extern "C" void fn_804108B4(u8* self) {
-	s32 i;
+	int i;
 	u8* p;
 	s16 lim;
 	s16 n;
@@ -895,22 +895,28 @@ extern "C" void fn_804108B4(u8* self) {
 			fn_80402628(*(u8**)(p + 0x278), 0x14, 0, (*(u8**)(p + 0x278))[0x28]);
 		}
 	} else {
-		for (i = 0, p = self; i < 0xf; i++, p += 4) {
-			fn_80402628(*(u8**)(p + 0x278), 0x14, (*(u8**)(p + 0x278))[0x28], 0);
+		s32 j;
+		u8* q;
+		for (j = 0, q = self; j < 0xf; j++, q += 4) {
+			fn_80402628(*(u8**)(q + 0x278), 0x14, (*(u8**)(q + 0x278))[0x28], 0);
 		}
 	}
 	if (self[0x65e]) {
 		fn_80402940(*(void**)(self + 0x120), 0x14, -200.0f, 0.0f, 0);
-		for (i = 0, p = self; i < 2; i++, p += 4) {
-			fn_80402628(*(u8**)(p + 0x120), 0x14, 0, (*(u8**)(p + 0x120))[0x28]);
+		s32 j;
+		u8* q;
+		for (j = 0, q = self; j < 2; j++, q += 4) {
+			fn_80402628(*(u8**)(q + 0x120), 0x14, 0, (*(u8**)(q + 0x120))[0x28]);
 		}
 	} else {
 		fn_80402940(*(void**)(self + 0x120), 0xf, 0.0f, -200.0f, 0);
-		for (i = 0, p = self; i < 2; i++, p += 4) {
-			fn_80402628(*(u8**)(p + 0x120), 0xf, (*(u8**)(p + 0x120))[0x28], 0);
+		s32 j;
+		u8* q;
+		for (j = 0, q = self; j < 2; j++, q += 4) {
+			fn_80402628(*(u8**)(q + 0x120), 0xf, (*(u8**)(q + 0x120))[0x28], 0);
 		}
 	}
-	i = *(s32*)(self + 0x340);
+	i = *(int*)(self + 0x340);
 	if (i < 8) {
 		y = ((f32*)getBounds__7J2DPaneFv(((Tu80403Pane*)*(void**)(self + 0x10))->search(*(u64*)(lbl_8048C658 + i * 0x18))))[1];
 		f30 = *(f32*)(self + 0x408) + y;
@@ -1590,7 +1596,7 @@ extern "C" void fn_804096E8(u8* self) {
     u8 delayDone=0;
     u8 rowsDone=0;
     u8 itemsDone=0;
-    s32 i,j;
+    int i; s32 j;
     ++*(s16*)(self+0x41e);
     if (*(s32*)(self+0x340)==7) {
         if (*(s16*)(self+0x41e)>=0) {
@@ -3930,73 +3936,73 @@ static inline void menuMarkerEulerMtx(f32 m[3][4], const f32 s, const f32 ax, co
     m[2][2] = s * (cx * cy);
 }
 
-extern "C" void fn_804069E8(u8* self) {
-	DrawRec rec;
-	s32 out = -1;
-	f32 mtx[3][4];
-	f32 pos[3];
-	f32 zero = 0.0f;
-	s32 idx0 = *(s32*)(self + 0x340);
-	u8* q;
- s32 idx;
-	if (idx0 == 10 && *(s32*)(self + 0x348) == 2) {
-		idx = *(s32*)(lbl_80529DEC + 0x120);
-	} else {
-		idx = idx0;
-	}
-	menuMarkerEulerMtx(mtx, *(f32*)(lbl_8050DB0C + 8), zero, zero, zero);
- rec.w18 = mtx;
-	q = self;
-	for (int i = 0; i < 4; i++, q += 4) {
-		if ((u8)fn_80404074(self, idx, i, &out))
-        {
-			_GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
-			f32 x = lbl_8048C95C[(idx * 4 + i) * 2];
- f32 y = lbl_8048C95C[(idx * 4 + i) * 2 + 1];
- pos[0] = x * (lbl_805438C4 / (s32)mode->fbWidth);
- pos[1] = y * (lbl_805438CC / (s32)mode->efbHeight);
-			pos[2] = 0.0f;
-			GXSetTevDirect(GX_TEVSTAGE0);
-			GXSetTevDirect(GX_TEVSTAGE1);
-			GXSetTevDirect(GX_TEVSTAGE2);
-			GXSetTevDirect(GX_TEVSTAGE3);
-			rec.b26 = 0;
-			rec.b1d = 1;
-			rec.b1c = 1;
-			((u8*)&rec.w10)[3] = (u8)(s32)(255.0f * *(f32*)(self + 0x400));
-			if (i == out) {
-				if (*(s32*)(self + 0x35c) == 10) {
-					if (*(void**)(self + 0x2ec) == 0) {
-						*(void**)(self + 0x2ec) = SpawnParticleEffect(0, 1.0f, pos, 0x7b, 1, 0, 0, 0, 1);
-						(*(JPABaseEmitter**)(self + 0x2ec))->flags |= 0x40;
-					}
-					if (*(void**)(self + 0x2f0) == 0) {
-						*(void**)(self + 0x2f0) = SpawnParticleEffect(0, 1.0f, pos, 0x7c, 1, 0, 0, 0, 1);
-						(*(JPABaseEmitter**)(self + 0x2f0))->flags |= 0x40;
-					}
-					if (*(void**)(self + 0x2f4) == 0) {
-						*(void**)(self + 0x2f4) = SpawnParticleEffect(0, 1.0f, pos, 0x7d, 1, 0, 0, 0, 1);
-						(*(JPABaseEmitter**)(self + 0x2f4))->flags |= 0x40;
-					}
-					if (*(void**)(q + 0x2f8)) {
-						JPABaseEmitter* e = *(JPABaseEmitter**)(q + 0x2f8);
-						e->flags |= 1;
-						*(s32*)((u8*)e + 0x24) = 1;
-						*(void**)(q + 0x2f8) = 0;
-					}
-				}
-				if (*(s32*)(self + 0x35c) <= 10) {
-					Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-					void* res = mgr->get('SOB ', (const char*)lbl_8048CC40);
- fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, 0x25b, &rec, 1.0f, 1.0f);
-				}
-			} else {
-				Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
-				void* res = mgr->get('SOB ', (const char*)lbl_8048CC40);
- fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, res, 0x25a, &rec, 1.0f, 1.0f);
-			}
-		}
-	}
+extern "C" void fn_804069E8(u8* menu) {
+    // Draw visible map markers and start the highlighted marker's particle effects on frame 10.
+    DrawRec draw;
+    s32 highlightedMarker = -1;
+    f32 matrix[3][4];
+    f32 pos[3];
+    f32 zero = 0.0f;
+    s32 currentRow = *(s32*)(menu + 0x340);
+    u8* slot;
+    s32 row;
+    if (currentRow == 10 && *(s32*)(menu + 0x348) == 2) {
+        row = *(s32*)(lbl_80529DEC + 0x120);
+    } else {
+        row = currentRow;
+    }
+    menuMarkerEulerMtx(matrix, *(f32*)(lbl_8050DB0C + 8), zero, zero, zero);
+    draw.w18 = matrix;
+    slot = menu;
+    for (int marker = 0; marker < 4; marker++, slot += 4) {
+        if ((u8)fn_80404074(menu, row, marker, &highlightedMarker)) {
+            _GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
+            f32 x = lbl_8048C95C[(row * 4 + marker) * 2];
+            f32 y = lbl_8048C95C[(row * 4 + marker) * 2 + 1];
+            pos[0] = x * (lbl_805438C4 / (s32)mode->fbWidth);
+            pos[1] = y * (lbl_805438CC / (s32)mode->efbHeight);
+            pos[2] = 0.0f;
+            GXSetTevDirect(GX_TEVSTAGE0);
+            GXSetTevDirect(GX_TEVSTAGE1);
+            GXSetTevDirect(GX_TEVSTAGE2);
+            GXSetTevDirect(GX_TEVSTAGE3);
+            draw.b26 = 0;
+            draw.b1d = 1;
+            draw.b1c = 1;
+            ((u8*)&draw.w10)[3] = (u8)(s32)(255.0f * *(f32*)(menu + 0x400));
+            if (marker == highlightedMarker) {
+                if (*(s32*)(menu + 0x35c) == 10) {
+                    if (*(void**)(menu + 0x2ec) == 0) {
+                        *(void**)(menu + 0x2ec) = SpawnParticleEffect(0, 1.0f, pos, 0x7b, 1, 0, 0, 0, 1);
+                        (*(JPABaseEmitter**)(menu + 0x2ec))->flags |= 0x40;
+                    }
+                    if (*(void**)(menu + 0x2f0) == 0) {
+                        *(void**)(menu + 0x2f0) = SpawnParticleEffect(0, 1.0f, pos, 0x7c, 1, 0, 0, 0, 1);
+                        (*(JPABaseEmitter**)(menu + 0x2f0))->flags |= 0x40;
+                    }
+                    if (*(void**)(menu + 0x2f4) == 0) {
+                        *(void**)(menu + 0x2f4) = SpawnParticleEffect(0, 1.0f, pos, 0x7d, 1, 0, 0, 0, 1);
+                        (*(JPABaseEmitter**)(menu + 0x2f4))->flags |= 0x40;
+                    }
+                    if (*(void**)(slot + 0x2f8)) {
+                        JPABaseEmitter* emitter = *(JPABaseEmitter**)(slot + 0x2f8);
+                        emitter->flags |= 1;
+                        *(s32*)((u8*)emitter + 0x24) = 1;
+                        *(void**)(slot + 0x2f8) = 0;
+                    }
+                }
+                if (*(s32*)(menu + 0x35c) <= 10) {
+                    Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
+                    void* sprite = mgr->get('SOB ', (const char*)lbl_8048CC40);
+                    fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, sprite, 0x25b, &draw, 1.0f, 1.0f);
+                }
+            } else {
+                Tu80406ResMgr* mgr = *(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4);
+                void* sprite = mgr->get('SOB ', (const char*)lbl_8048CC40);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), pos, sprite, 0x25a, &draw, 1.0f, 1.0f);
+            }
+        }
+    }
 }
 
 extern "C" void fn_8013B414(void* obj, f32* box, s32 flag);
