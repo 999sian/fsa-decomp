@@ -300,62 +300,64 @@ static inline bool wpcnAllReady() {
 }
 
 
-extern "C" void fn_801313BC(char* p) {
+extern "C" void fn_801313BC(char* cannon) {
+    // Bounce as players enter, then launch the group and lower them after the warp.
+    WpcnMotion& motion = *(WpcnMotion*)(cannon + 0x268);
     s32 player;
-    switch (*(s32*)(p + 0x268)) {
-    case 0: {
-        WpcnBox box = *(WpcnBox*)(p + 0x60);
-        box.addPos(*(f32*)(p + 0xc), *(f32*)(p + 0x10) - *(f32*)(p + 0x14));
-        s32 i = wpcnFindPlayer(p, box);
-        if (i >= 0) {
-            *(s32*)(p + 0x26c) = i;
-            fn_80130FAC(p, 1);
+    switch (motion.state) {
+    case WPCN_WAIT: {
+        WpcnBox box = *(WpcnBox*)(cannon + 0x60);
+        box.addPos(*(f32*)(cannon + 0xc), *(f32*)(cannon + 0x10) - *(f32*)(cannon + 0x14));
+        s32 playerIndex = wpcnFindPlayer(cannon, box);
+        if (playerIndex >= 0) {
+            motion.player = playerIndex;
+            fn_80130FAC(cannon, WPCN_BOUNCE);
         }
         if (wpcnAllReady()) {
-            fn_80130FAC(p, 2);
+            fn_80130FAC(cannon, WPCN_GROUP_BOUNCE);
         }
         break;
     }
-    case 1: {
-        fn_802308E0(*(s32*)(p + 0x26c));
-        bool up;
+    case WPCN_BOUNCE: {
+        fn_802308E0(motion.player);
+        bool bounceFinished;
         f32 zero;
         f32 step;
-        f32 rate;
+        f32 progress;
         f32 scale;
-        f32 base;
+        f32 midpoint;
         zero = 0.0f;
         step = 0.05f;
-        rate = *(f32*)(p + 0x280);
-        *(f32*)(p + 0x280) = rate + step;
-        base = lbl_8053CCB0;
+        progress = motion.bounceProgress;
+        motion.bounceProgress = progress + step;
+        midpoint = lbl_8053CCB0;
         scale = lbl_8053CCC0;
-        WpcnVec d(zero, scale * (base - *(f32*)(p + 0x280)), zero);
-        ((WpcnVec*)(p + 0xc))->add(d);
-        if (*(f32*)(p + 0x10) < *(f32*)(p + 0x288)) {
-            *(f32*)(p + 0x10) = *(f32*)(p + 0x288);
+        WpcnVec offset(zero, scale * (midpoint - motion.bounceProgress), zero);
+        ((WpcnVec*)(cannon + 0xc))->add(offset);
+        if (*(f32*)(cannon + 0x10) < motion.restY) {
+            *(f32*)(cannon + 0x10) = motion.restY;
         }
-        if (*(f32*)(p + 0x280) >= 1.0f) {
-            *(f32*)(p + 0x280) = 1.0f;
-            up = true;
+        if (motion.bounceProgress >= 1.0f) {
+            motion.bounceProgress = 1.0f;
+            bounceFinished = true;
         } else {
-            up = false;
+            bounceFinished = false;
         }
-        if (up) {
-            *(s32*)(p + 0x26c) = -1;
-            fn_80130FAC(p, 0);
+        if (bounceFinished) {
+            motion.player = -1;
+            fn_80130FAC(cannon, WPCN_WAIT);
         }
         break;
     }
-    case 2: {
-        fn_801CD950((f32*)(p + 0x27c), lbl_8053CCC4, lbl_8053CCC8);
+    case WPCN_GROUP_BOUNCE: {
+        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
         WpcnVec pos;
-        s32 i = 0;
+        s32 playerIndex = 0;
         WpcnVec* posPtr = &pos;
-        for (; i < 4; i++) {
-            *posPtr = *GetPlayerPosition(i);
-            posPtr->y -= *(f32*)(p + 0x27c);
-            fn_80230498(i, *posPtr, 0xb0, 0xff, -0x80, -0x80, 1);
+        for (; playerIndex < 4; playerIndex++) {
+            *posPtr = *GetPlayerPosition(playerIndex);
+            posPtr->y -= *&motion.playerStep;
+            fn_80230498(playerIndex, *posPtr, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         {
             bool bounced;
@@ -378,10 +380,10 @@ extern "C" void fn_801313BC(char* p) {
             } else {
                 dy = lbl_8053CCB4 * (lbl_8053CCB8 - lbl_8053AAD8);
             }
-            WpcnVec d(0.0f, dy, 0.0f);
-            ((WpcnVec*)(p + 0xc))->add(d);
-            if (*(f32*)(p + 0x10) < *(f32*)(p + 0x288)) {
-                *(f32*)(p + 0x10) = *(f32*)(p + 0x288);
+            WpcnVec offset(0.0f, dy, 0.0f);
+            ((WpcnVec*)(cannon + 0xc))->add(offset);
+            if (*(f32*)(cannon + 0x10) < motion.restY) {
+                *(f32*)(cannon + 0x10) = motion.restY;
             }
             if (lbl_8053AAD8 >= lbl_8053CCA8 && lbl_8053AAD0 >= 30) {
                 lbl_8053AAD0 = 0;
@@ -392,72 +394,72 @@ extern "C" void fn_801313BC(char* p) {
             }
 
             if (bounced) {
-                fn_80130FAC(p, 3);
+                fn_80130FAC(cannon, WPCN_GATHER);
             }
         }
         break;
     }
-    case 3:
-        (*(s32*)(p + 0x278))++;
-        if (*(s32*)(p + 0x278) >= 60) {
-            fn_80130FAC(p, 4);
+    case WPCN_GATHER:
+        (motion.waitFrames)++;
+        if (motion.waitFrames >= 60) {
+            fn_80130FAC(cannon, WPCN_LAUNCH);
         }
         break;
-    case 4: {
-        fn_801CD950((f32*)(p + 0x27c), lbl_8053CCC4, lbl_8053CCD0);
+    case WPCN_LAUNCH: {
+        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
         WpcnVec pos;
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
             pos = *GetPlayerPosition(player);
-            fn_801CD950(height, lbl_8053CCD4, *(f32*)(p + 0x27c));
+            fn_801CD950(height, lbl_8053CCD4, *&motion.playerStep);
             fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         if (GetPlayerPosition(0)->z >= lbl_8053CCCC) {
-            fn_80130FAC(p, 6);
+            fn_80130FAC(cannon, WPCN_WARP);
         }
         break;
     }
-    case 5: {
-        fn_801CD950((f32*)(p + 0x27c), lbl_8053CCC4, lbl_8053CCD0);
+    case WPCN_LAUNCH_FADE: {
+        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCD0);
         WpcnVec pos;
         player = 0;
         f32* height = &pos.z;
         for (; player < 4; player++) {
             pos = *GetPlayerPosition(player);
-            fn_801CD950(height, lbl_8053CCD4, *(f32*)(p + 0x27c));
+            fn_801CD950(height, lbl_8053CCD4, *&motion.playerStep);
             fn_80230498(player, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
         if (*(f32*)(getInstance__10ScreenFadeFv() + 0x14) >= lbl_8053CCE4) {
-            fn_80130FAC(p, 6);
+            fn_80130FAC(cannon, WPCN_WARP);
         }
         break;
     }
-    case 6:
-        fn_80130FAC(p, 7);
+    case WPCN_WARP:
+        fn_80130FAC(cannon, WPCN_DESCEND);
         break;
-    case 7: {
-        u8 done = 0;
-        fn_801CD950((f32*)(p + 0x27c), lbl_8053CCC4, lbl_8053CCC8);
+    case WPCN_DESCEND: {
+        u8 landed = 0;
+        fn_801CD950(&motion.playerStep, lbl_8053CCC4, lbl_8053CCC8);
         WpcnVec pos;
-        s32 i = 0;
+        s32 playerIndex = 0;
         f32* height = &pos.z;
-        for (; i < 4; i++) {
-            pos = *GetPlayerPosition(i);
-            if (fn_801CD950(height, lbl_8053CCA0, *(f32*)(p + 0x27c)) == 0) {
-                done = 1;
+        for (; playerIndex < 4; playerIndex++) {
+            pos = *GetPlayerPosition(playerIndex);
+            if (fn_801CD950(height, lbl_8053CCA0, *&motion.playerStep) == 0) {
+                landed = 1;
             }
-            fn_80230498(i, pos, 0xb0, 0xff, -0x80, -0x80, 1);
+            fn_80230498(playerIndex, pos, 0xb0, 0xff, -0x80, -0x80, 1);
         }
-        if (done) {
-            fn_80130FAC(p, 8);
+        if (landed) {
+            fn_80130FAC(cannon, WPCN_DONE);
         }
         break;
     }
-    case 8:
+    case WPCN_DONE:
         break;
     }
-    fn_801D1C18(p + 0x230);
+    fn_801D1C18(cannon + 0x230);
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
