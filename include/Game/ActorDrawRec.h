@@ -1,6 +1,8 @@
 #ifndef GAME_ACTORDRAWREC_H
 #define GAME_ACTORDRAWREC_H
 #include "types.h"
+enum { ACTOR_HIT_FLASH_FRAMES = 25, ACTOR_TV_ROOM_COUNT = 8 };
+
 struct UnkDrawRec {
     /* 0x00 */ u8  field_00[0x10];
     /* 0x10 */ u8  field_10;
