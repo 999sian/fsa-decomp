@@ -664,7 +664,7 @@ void fn_80290FC0(char* p) {
         if (fn_80251AEC(p, mode)) {
             S32(p, 0x3b4) = S32(p, 0xce4);
             VEC(p, 0x8) = VEC(p, 0xcd4);
-            F32(p, 0x10) = lbl_805405B4;
+            F32(p, 0x10) = 0.0f;
         }
         return;
     }
@@ -708,9 +708,7 @@ void fn_80290FC0(char* p) {
                 }
             }
             JGeometry::TVec3<f32> v = (VEC(p, 0xcd4) - VEC(p, 0x8)) * lbl_80540604;
-            F32(p, 0x344) = v.x;
-            F32(p, 0x348) = v.y;
-            F32(p, 0x34c) = lbl_80540608;
+            VEC(p, 0x344).set(v.x, v.y, lbl_80540608);
         }
         if (U8(p, 0x3fc) < 0x3e) {
             U8(p, 0x3fd) = 0;
@@ -724,8 +722,8 @@ void fn_80290FC0(char* p) {
         U8(p, 0x3fc)++;
         VEC(p, 0x8).add(VEC(p, 0x344));
         F32(p, 0x34c) -= lbl_8054060C;
-        if (F32(p, 0x34c) < lbl_805405B4 && F32(p, 0x10) <= lbl_805405B4) {
-            F32(p, 0x10) = lbl_805405B4;
+        if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
+            F32(p, 0x10) = 0.0f;
             if (!(u8)fn_80240670(p) && (S32(p, 0xcf4) == 0xc || S32(p, 0xcf4) == 0xd || S32(p, 0xcf4) == 0x26)) {
                 fn_80272160(p, 2, p + 8, 0x11);
             } else {
@@ -744,7 +742,7 @@ void fn_80290FC0(char* p) {
             if (fn_80251AEC(p, mode)) {
                 S32(p, 0x3b4) = S32(p, 0xce4);
                 VEC(p, 0x8) = VEC(p, 0xcd4);
-                F32(p, 0x10) = lbl_805405B4;
+                F32(p, 0x10) = 0.0f;
             }
         }
         if (PTR(p, 0x135c) != NULL) {
