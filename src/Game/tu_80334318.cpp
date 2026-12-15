@@ -97,97 +97,98 @@ done:
     return i;
 }
 
-extern "C" void fn_80334488(Actor* a) {
-    u8* p = (u8*)a;
-    if (*(s32*)(p + 0x230) == 5) {
+extern "C" void fn_80334488(Actor* actor) {
+    // Draw the enemy and its shadow on TV and send the sprite frame to the GBA.
+    u8* data = (u8*)actor;
+    if (*(s32*)(data + 0x230) == 5) {
         return;
     }
-    DrawRec rB;
-    DrawRec rA;
-    f32 vA[3];
-    f32 vB[3];
+    DrawRec shadowDraw;
+    DrawRec spriteDraw;
+    f32 shadowPos[3];
+    f32 wideShadowPos[3];
     f32 mtx[3][4];
-    f32 ss;
-    f32 cz;
-    f32 cs,a0,a1,a2,a3,a4,a5,a6,a7,a8;
-    f32 cc;
-    f32 sa;
-    f32 sb;
-    f32 sc;
-    f32 ca;
-    f32 cb;
-    f32 s;
+    f32 sinXsinY;
+    f32 cosZ;
+    f32 cosXsinZ, rot00, rot10, rot20, rot01, rot11, rot21, rot02, rot12, rot22;
+    f32 cosXcosZ;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosX;
+    f32 cosY;
+    f32 scale;
     PSMTXIdentity(mtx);
-    rB.b1d = -1;
-    if (*(s32*)(p + 0x230) == 7) {
-        s = *(f32*)(p + 0x240);
-        sa = sin(lbl_80541F70);
-        sb = sin(lbl_80541F70);
-        sc = sin(lbl_80541F70);
-        ca = cos(lbl_80541F70);
-        cb = cos(lbl_80541F70);
-        cz = cos(lbl_80541F70);
-        rA.w18 = mtx;
-        cc = ca * cz;
-        ss = sa * sb;
-        cs = ca * sc;
-        a0 = cb * cz;
-        a1 = cb * sc;
-        a2 = -sb;
-        a3 = ss * cz - cs;
-        a4 = ss * sc + cc;
-        a5 = sa * cb;
-        a6 = cc * sb + sa * sc;
-        a7 = cs * sb - sa * cz;
-        a8 = ca * cb;
-        mtx[0][0] = s * a0;
-        mtx[1][0] = s * a1;
-        mtx[2][0] = s * a2;
-        mtx[0][1] = s * a3;
-        mtx[1][1] = s * a4;
-        mtx[2][1] = s * a5;
-        mtx[0][2] = s * a6;
-        mtx[1][2] = s * a7;
-        mtx[2][2] = s * a8;
+    shadowDraw.b1d = -1;
+    if (*(s32*)(data + 0x230) == 7) {
+        scale = *(f32*)(data + 0x240);
+        sinX = sin(lbl_80541F70);
+        sinY = sin(lbl_80541F70);
+        sinZ = sin(lbl_80541F70);
+        cosX = cos(lbl_80541F70);
+        cosY = cos(lbl_80541F70);
+        cosZ = cos(lbl_80541F70);
+        spriteDraw.w18 = mtx;
+        cosXcosZ = cosX * cosZ;
+        sinXsinY = sinX * sinY;
+        cosXsinZ = cosX * sinZ;
+        rot00 = cosY * cosZ;
+        rot10 = cosY * sinZ;
+        rot20 = -sinY;
+        rot01 = sinXsinY * cosZ - cosXsinZ;
+        rot11 = sinXsinY * sinZ + cosXcosZ;
+        rot21 = sinX * cosY;
+        rot02 = cosXcosZ * sinY + sinX * sinZ;
+        rot12 = cosXsinZ * sinY - sinX * cosZ;
+        rot22 = cosX * cosY;
+        mtx[0][0] = scale * rot00;
+        mtx[1][0] = scale * rot10;
+        mtx[2][0] = scale * rot20;
+        mtx[0][1] = scale * rot01;
+        mtx[1][1] = scale * rot11;
+        mtx[2][1] = scale * rot21;
+        mtx[0][2] = scale * rot02;
+        mtx[1][2] = scale * rot12;
+        mtx[2][2] = scale * rot22;
     }
-    if (*(s32*)(p + 0x250) == 0) {
-        if (*(s32*)(p + 0x230) != 7) {
-            f32* pos = (f32*)(p + 0xc);
+    if (*(s32*)(data + 0x250) == 0) {
+        if (*(s32*)(data + 0x230) != 7) {
+            f32* pos = (f32*)(&actor->mPos);
             f32 y = lbl_80541F80 + pos[1];
             f32 x = pos[0];
-            vA[0] = x;
-            vA[1] = y;
-            vA[2] = lbl_80541F70;
-            if (*(s32*)(p + 4) < 8) {
-                void* obj = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), vA, obj, 0, &rB, lbl_80541F84, lbl_80541F84);
+            shadowPos[0] = x;
+            shadowPos[1] = y;
+            shadowPos[2] = lbl_80541F70;
+            if ((s32)actor->mRoom < 8) {
+                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), shadowPos, sprite, 0, &shadowDraw, lbl_80541F84, lbl_80541F84);
             }
         }
-        s32 id = *(s32*)(p + 0x24c) + 0x25;
-        if (*(s32*)(p + 4) < 8) {
-            void* obj = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, obj, id, &rA, lbl_80541F84, lbl_80541F84);
+        s32 frame = *(s32*)(data + 0x24c) + 0x25;
+        if ((s32)actor->mRoom < 8) {
+            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
-        fn_80307AC8(*(u32*)(p + 0x198), *(u32*)(p + 4), p + 0xc, *(s32*)(p + 0x24c) + 0x25, 0, 0, -1);
+        fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x25, 0, 0, -1);
     } else {
-        if (*(s32*)(p + 0x230) != 7) {
-            f32* pos = (f32*)(p + 0xc);
+        if (*(s32*)(data + 0x230) != 7) {
+            f32* pos = (f32*)(&actor->mPos);
             f32 y = lbl_80541F88 + pos[1];
             f32 x = pos[0];
-            vB[0] = x;
-            vB[1] = y;
-            vB[2] = lbl_80541F70;
-            if (*(s32*)(p + 4) < 8) {
-                void* obj = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
-                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), vB, obj, 3, &rB, lbl_80541F8C, lbl_80541F84);
+            wideShadowPos[0] = x;
+            wideShadowPos[1] = y;
+            wideShadowPos[2] = lbl_80541F70;
+            if ((s32)actor->mRoom < 8) {
+                void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AB8);
+                fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), wideShadowPos, sprite, 3, &shadowDraw, lbl_80541F8C, lbl_80541F84);
             }
         }
-        s32 id = *(s32*)(p + 0x24c) + 0x27;
-        if (*(s32*)(p + 4) < 8) {
-            void* obj = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), p + 0xc, obj, id, &rA, lbl_80541F84, lbl_80541F84);
+        s32 frame = *(s32*)(data + 0x24c) + 0x27;
+        if ((s32)actor->mRoom < 8) {
+            void* sprite = (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->v18('SOB ', lbl_80471AC8);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, sprite, frame, &spriteDraw, lbl_80541F84, lbl_80541F84);
         }
-        fn_80307AC8(*(u32*)(p + 0x198), *(u32*)(p + 4), p + 0xc, *(s32*)(p + 0x24c) + 0x27, 0, 0, -1);
+        fn_80307AC8(*(u32*)(data + 0x198), actor->mRoom, &actor->mPos, *(s32*)(data + 0x24c) + 0x27, 0, 0, -1);
     }
 }
 
