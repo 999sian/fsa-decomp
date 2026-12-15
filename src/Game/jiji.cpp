@@ -6,7 +6,8 @@
 struct JijiBlock {
     u8 raw[0x288];
 };
-extern "C" u8 lbl_804AE9C0[];
+class Jiji;
+extern "C" const void (Jiji::*lbl_804AE9C0[])();
 
 // ---- from src/Game/Jiji_ctor_8037CE00.cpp ----
 // fn_8037CE00 - "JIJI" real constructor. Identical shape to FTGL/TWTG -
