@@ -85,56 +85,57 @@ extern "C" {
 
 void Prtc_EmptyHook(void) {}
 
-extern "C" void fn_802E0AB8(void* this_) {
-    char* p = (char*)this_;
-    if (*(s32*)(p + 0x250) <= 1) {
-        fn_801F0E34(this_, 0x30033, 0);
+// Spawn the selected emitter group once, then notify the target for effects 6 and 8.
+extern "C" void fn_802E0AB8(void* actor) {
+    PrtcActor* effect = (PrtcActor*)actor;
+    if (effect->effectType <= 1) {
+        fn_801F0E34(actor, 0x30033, 0);
     }
-    switch (*(s32*)(p + 0x240)) {
-    case 0:
-        if ((u8)((Actor*)this_)->v11()) {
-        switch (*(s32*)(p + 0x250)) {
-        case 0:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x188);
-            *(void**)(p + 0x238) = PrtcSpawnA(p, 0x189);
-            *(void**)(p + 0x23c) = PrtcSpawnA(p, 0x18a);
-            break;
-        case 1:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x18b);
-            *(void**)(p + 0x238) = PrtcSpawnA(p, 0x18c);
-            *(void**)(p + 0x23c) = PrtcSpawnA(p, 0x18d);
-            break;
-        case 2:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x552);
-            break;
-        case 3:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x17e);
-            break;
-        case 4:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x17f);
-            break;
-        case 5:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x180);
-            break;
-        case 6:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x6e);
-            break;
-        case 7:
-            *(void**)(p + 0x234) = PrtcSpawn(p, 0xa9, -1);
-            *(void**)(p + 0x238) = PrtcSpawnA(p, 0xaa);
-            break;
-        case 8:
-            *(void**)(p + 0x234) = PrtcSpawnA(p, 0x6f);
-            break;
-        }
-            *(s32*)(p + 0x240) = 1;
+    switch (effect->state) {
+    case PRTC_WAIT:
+        if ((u8)((Actor*)actor)->v11()) {
+            switch (effect->effectType) {
+            case 0:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x188);
+                effect->emitters[1] = PrtcSpawnA((char*)effect, 0x189);
+                effect->emitters[2] = PrtcSpawnA((char*)effect, 0x18a);
+                break;
+            case 1:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x18b);
+                effect->emitters[1] = PrtcSpawnA((char*)effect, 0x18c);
+                effect->emitters[2] = PrtcSpawnA((char*)effect, 0x18d);
+                break;
+            case 2:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x552);
+                break;
+            case 3:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x17e);
+                break;
+            case 4:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x17f);
+                break;
+            case 5:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x180);
+                break;
+            case 6:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x6e);
+                break;
+            case 7:
+                effect->emitters[0] = PrtcSpawn((char*)effect, 0xa9, -1);
+                effect->emitters[1] = PrtcSpawnA((char*)effect, 0xaa);
+                break;
+            case 8:
+                effect->emitters[0] = PrtcSpawnA((char*)effect, 0x6f);
+                break;
+            }
+            effect->state = PRTC_ACTIVE;
         }
         break;
-    case 1:
-        switch (*(s32*)(p + 0x250)) {
+    case PRTC_ACTIVE:
+        switch (effect->effectType) {
         case 6:
         case 8:
-            PrtcNotify(p);
+            PrtcNotify((char*)effect);
             break;
         }
         break;
