@@ -91,132 +91,136 @@ static inline void enemyDrawRot(f32 m[3][4], f32 ax, f32 ay, f32 az, f32 s) {
     m[1][2] = s * (cs * sy - sx * cz);
     m[2][2] = s * (cx * cy);
 }
-extern "C" void fn_8034EE3C(u8* self) {
-    s32 mode = 0xff;
-    int t;
-    int v;
+// Draw the transformed enemy sprite, fading on TV and blinking on GBA.
+extern "C" void fn_8034EE3C(u8* enemy) {
+    f32& spriteScale = *(f32*)(enemy + 0x28c);
+    s32& variant = *(s32*)(enemy + 0x258);
+    s32& state = *(s32*)(enemy + 0x230);
+    s32 alpha = 0xff;
+    int blinkTimer;
+    int fadeTimer;
 
-    if (*(s32*)(self + 0x230) == 4) {
+    if (state == 4) {
         return;
     }
-    if (*(u8*)(self + 0x282) == 1) {
-        t = *(s32*)(self + 0x24c);
-        if (t % 40 < 20) {
+    if (*(u8*)(enemy + 0x282) == 1) {
+        blinkTimer = *(s32*)(enemy + 0x24c);
+        if (blinkTimer % 40 < 20) {
             return;
         }
     }
-        if (*(s32*)(self + 0x254) > 0) {
-            return;
-        }
-        if (*(f32*)(self + 0x28c) <= lbl_805425D8) {
-            return;
-        }
-    v = *(s32*)(self + 0x250);
-        if (v > 120) {
-            if (*(s32*)(self + 4) < 8) {
-                int q = v % 40;
-                if (q > 20) {
-                    f32 range;
-                    f32 center;
-                    f32 f = q;
-                    center = 20.0f;
-                    range = 255.0f;
-                    mode = (s32)(range * ((f - center) / center));
-                } else {
-                    f32 f = q;
-                    f32 center = 20.0f;
-                    f32 range = 255.0f;
-                    mode = (s32)(range * ((center - f) / center));
-                }
-            } else if (v % 40 < 20) {
-                return;
+    if (*(s32*)(enemy + 0x254) > 0) {
+        return;
+    }
+    if (spriteScale <= lbl_805425D8) {
+        return;
+    }
+    fadeTimer = *(s32*)(enemy + 0x250);
+    if (fadeTimer > 120) {
+        if (*(s32*)(enemy + 4) < 8) {
+            int phase = fadeTimer % 40;
+            if (phase > 20) {
+                f32 maxAlpha;
+                f32 halfPeriod;
+                f32 frame = phase;
+                halfPeriod = 20.0f;
+                maxAlpha = 255.0f;
+                alpha = (s32)(maxAlpha * ((frame - halfPeriod) / halfPeriod));
+            } else {
+                f32 frame = phase;
+                f32 halfPeriod = 20.0f;
+                f32 maxAlpha = 255.0f;
+                alpha = (s32)(maxAlpha * ((halfPeriod - frame) / halfPeriod));
             }
+        } else if (fadeTimer % 40 < 20) {
+            return;
         }
+    }
 
     DrawRec rec;
     f32 mtx[3][4];
     PSMTXIdentity(mtx);
-    ((u8*)&rec)[0x13] = (u8)mode;
+    ((u8*)&rec)[0x13] = (u8)alpha;
     rec.b20 = 0;
 
-    if (*(s32*)(self + 0x258) == 0xb) {
-        f32 d = lbl_805425E4 * *(f32*)(self + 0x28c);
-        mtx[0][0] = d;
+    if (variant == 0xb) {
+        f32 adjustedScale = lbl_805425E4 * spriteScale;
+        mtx[0][0] = adjustedScale;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
         mtx[1][0] = 0.0f;
-        mtx[1][1] = d;
+        mtx[1][1] = adjustedScale;
         mtx[1][2] = 0.0f;
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
-        mtx[2][2] = d;
-    } else if (*(s32*)(self + 0x258) == 0x11) {
-        mtx[0][0] = -*(f32*)(self + 0x28c);
+        mtx[2][2] = adjustedScale;
+    } else if (variant == 0x11) {
+        mtx[0][0] = -spriteScale;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
         mtx[1][0] = 0.0f;
-        mtx[1][1] = *(f32*)(self + 0x28c);
+        mtx[1][1] = spriteScale;
         mtx[1][2] = 0.0f;
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
-        mtx[2][2] = *(f32*)(self + 0x28c);
-    } else if (*(s32*)(self + 0x258) == 0x13) {
-        f32 ca;
-        f32 ab;
-        f32 cc;
-        f32 b;
-        f32 s;
-        f32 a = JMath::sincosTable_.mTable[0].first;
-        s = *(f32*)(self + 0x28c);
-        b = JMath::sincosTable_.mTable[1536].first;
-        f32 c = JMath::sincosTable_.mTable[0].second;
-        f32 d = JMath::sincosTable_.mTable[1536].second;
-        f32 aa = a * a;
-        cc = c * c;
-        ab = a * b;
-        ca = c * a;
-        mtx[0][0] = s * (d * c);
-        mtx[1][0] = s * (d * a);
-        mtx[2][0] = s * -b;
-        mtx[0][1] = s * (ab * c - ca);
-        mtx[1][1] = s * (ab * a + cc);
-        mtx[2][1] = s * (d * a);
-        mtx[0][2] = s * (cc * b + aa);
-        mtx[1][2] = s * (ca * b - ca);
-        mtx[2][2] = s * (d * c);
-    } else if (*(s32*)(self + 0x258) == 5) {
+        mtx[2][2] = spriteScale;
+    } else if (variant == 0x13) {
+        f32 cosSinXZ;
+        f32 sinXZSinY;
+        f32 cosSqXZ;
+        f32 sinY;
         f32 scale;
-        f32 ang = lbl_805425E8 * (lbl_805425EC * (lbl_805425F0 - (scale = *(f32*)(self + 0x28c))));
-        enemyDrawRot(mtx, lbl_805425D8, ang, lbl_805425D8, scale);
+        f32 sinXZ = JMath::sincosTable_.mTable[0].first;
+        scale = spriteScale;
+        sinY = JMath::sincosTable_.mTable[1536].first;
+        f32 cosXZ = JMath::sincosTable_.mTable[0].second;
+        f32 cosY = JMath::sincosTable_.mTable[1536].second;
+        f32 sinSqXZ = sinXZ * sinXZ;
+        cosSqXZ = cosXZ * cosXZ;
+        sinXZSinY = sinXZ * sinY;
+        cosSinXZ = cosXZ * sinXZ;
+        mtx[0][0] = scale * (cosY * cosXZ);
+        mtx[1][0] = scale * (cosY * sinXZ);
+        mtx[2][0] = scale * -sinY;
+        mtx[0][1] = scale * (sinXZSinY * cosXZ - cosSinXZ);
+        mtx[1][1] = scale * (sinXZSinY * sinXZ + cosSqXZ);
+        mtx[2][1] = scale * (cosY * sinXZ);
+        mtx[0][2] = scale * (cosSqXZ * sinY + sinSqXZ);
+        mtx[1][2] = scale * (cosSinXZ * sinY - cosSinXZ);
+        mtx[2][2] = scale * (cosY * cosXZ);
+    } else if (variant == 5) {
+        f32 scale;
+        f32 angle = lbl_805425E8 * (lbl_805425EC * (lbl_805425F0 - (scale = spriteScale)));
+        enemyDrawRot(mtx, lbl_805425D8, angle, lbl_805425D8, scale);
     } else {
-        mtx[0][0] = *(f32*)(self + 0x28c);
+        mtx[0][0] = spriteScale;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
         mtx[1][0] = 0.0f;
-        mtx[1][1] = *(f32*)(self + 0x28c);
+        mtx[1][1] = spriteScale;
         mtx[1][2] = 0.0f;
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
-        mtx[2][2] = *(f32*)(self + 0x28c);
+        mtx[2][2] = spriteScale;
     }
 
     rec.w18 = mtx;
     rec.b21 = 1;
-    if ((*(s32*)(self + 0x258) <= 4 && *(s32*)(self + 0x268) == 2 &&
-         (*(s32*)(self + 0x230) == 1 || *(s32*)(self + 0x230) == 3 || *(s32*)(self + 0x230) == 6)) ||
-        (*(s32*)(self + 0x268) == 3 && (((*(s32*)(self + 0x230) == 1 || *(s32*)(self + 0x230) == 3) &&
-         *(s32*)(self + 0x244) > 0) || *(s32*)(self + 0x230) == 5))) {
+    if ((variant <= 4 && *(s32*)(enemy + 0x268) == 2 &&
+         (state == 1 || state == 3 || state == 6)) ||
+        (*(s32*)(enemy + 0x268) == 3 && (((state == 1 || state == 3) &&
+         *(s32*)(enemy + 0x244) > 0) || state == 5))) {
         ((s8*)&rec)[0x1c] = -1;
     } else {
         ((s8*)&rec)[0x1c] = 0;
     }
     rec.b1d = -3;
-    if (*(s32*)(self + 0x258) == 0xb) {
+    if (variant == 0xb) {
         rec.b1d = -4;
     }
 
-    fn_801F06F0(self, lbl_80472228, *(s32*)(self + 0x240) + 0x14, &rec, -1, lbl_805425F0, lbl_805425F0);
-    fn_80307AC8(*(u32*)(self + 0x198), *(u32*)(self + 4), self + 0xc, *(s32*)(self + 0x240) + 0x14, 0, 0, -1);
+    fn_801F06F0(enemy, lbl_80472228, *(s32*)(enemy + 0x240) + 0x14, &rec, -1, lbl_805425F0, lbl_805425F0);
+    fn_80307AC8(*(u32*)(enemy + 0x198), *(u32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x240) + 0x14, 0, 0, -1);
 }
 
 extern "C" u32 SpawnParticleEffect(u32 owner, void* pos, u16 id, s32 a, f32 f, s32 b, s32 c, s32 d, s32 e);
