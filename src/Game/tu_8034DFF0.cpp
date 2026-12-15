@@ -199,184 +199,184 @@ extern "C" void fn_8034E050(YnswActor* this_) {
     }
 }
 
-extern "C" void fn_8034E49C(YnswActor* this_) {
-    f32 rect[4];
-    JGeometry::TVec3<f32> v44;
-    JGeometry::TVec3<f32> v38;
-    JGeometry::TVec3<f32> v2c;
-    JGeometry::TVec3<f32> v20;
-    JGeometry::TVec3<f32> v14;
-    JGeometry::TVec3<f32> v8;
-    s32 i;
-    s32 count = 0;
-    u8 flag;
+// Track player contact and run the floor switch's four-player activation sequence.
+extern "C" void fn_8034E49C(YnswActor* floorSwitch) {
+    f32 contactBounds[4];
+    JGeometry::TVec3<f32> initialOffset;
+    JGeometry::TVec3<f32> contactOffset;
+    JGeometry::TVec3<f32> holdPosition;
+    JGeometry::TVec3<f32> pressOffset;
+    JGeometry::TVec3<f32> sequencePosition;
+    JGeometry::TVec3<f32> clearOffset;
+    s32 playerIndex;
+    s32 playersOnSwitch = 0;
+    u8 advancePressTimer;
 
-    f32 shift, xmin, ymin, py, ymax, xmax, px;
-    shift = lbl_805425C4;
-    ymin = this_->field_64;
-    py = this_->field_0C.y;
-    ymax = this_->field_6C;
-    ymin += py;
-    xmin = this_->field_60;
-    ymax += py;
-    px = this_->field_0C.x;
-    xmax = this_->field_68;
-    xmin += px;
-    xmax += px;
-    ymin += shift;
-    ymax += shift;
-    rect[0]=xmin;
-    rect[1]=ymin;
-    rect[2]=xmax;
-    rect[3]=ymax;
+    f32 contactYOffset, minX, minY, switchY, maxY, maxX, switchX;
+    contactYOffset = lbl_805425C4;
+    minY = floorSwitch->field_64;
+    switchY = floorSwitch->field_0C.y;
+    maxY = floorSwitch->field_6C;
+    minY += switchY;
+    minX = floorSwitch->field_60;
+    maxY += switchY;
+    switchX = floorSwitch->field_0C.x;
+    maxX = floorSwitch->field_68;
+    minX += switchX;
+    maxX += switchX;
+    minY += contactYOffset;
+    maxY += contactYOffset;
+    contactBounds[0] = minX;
+    contactBounds[1] = minY;
+    contactBounds[2] = maxX;
+    contactBounds[3] = maxY;
 
-    switch (this_->mState) {
+    switch (floorSwitch->mState) {
     case 0:
-        for (i = 0; i < 4; i++) {
-            this_->mPlayerWasOn[i] = this_->mPlayerOn[i];
-            if (!fn_8023F264(i)) {
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            floorSwitch->mPlayerWasOn[playerIndex] = floorSwitch->mPlayerOn[playerIndex];
+            if (!fn_8023F264(playerIndex)) {
                 continue;
             }
-            if (fn_8023EA28(i)) {
+            if (fn_8023EA28(playerIndex)) {
                 continue;
             }
-            this_->mPlayerOn[i] = fn_8023B0F4(i, rect, this_->field_04, lbl_805425C8, 0);
-            if (this_->mPlayerOn[i] == 1) {
-                count++;
+            floorSwitch->mPlayerOn[playerIndex] = fn_8023B0F4(playerIndex, contactBounds, floorSwitch->field_04, lbl_805425C8, 0);
+            if (floorSwitch->mPlayerOn[playerIndex] == 1) {
+                playersOnSwitch++;
             }
         }
 
-        flag = 0;
+        advancePressTimer = 0;
         if (fn_80138A30(lbl_8053AAF8) != 1) {
-            flag = 1;
+            advancePressTimer = 1;
         } else if (fn_8022CAF8(0) == 2) {
-            flag = 1;
+            advancePressTimer = 1;
         }
 
-        switch (count) {
+        switch (playersOnSwitch) {
         case 0:
-            this_->mAnimFrame = 0;
-            this_->mSubTimer = 0;
+            floorSwitch->mAnimFrame = 0;
+            floorSwitch->mSubTimer = 0;
             break;
         case 1:
         case 2:
         case 3:
-            if (this_->mPrevAnimFrame == 0) {
-                fn_801F0E34(this_, 0x5006E, 0);
+            if (floorSwitch->mPrevAnimFrame == 0) {
+                fn_801F0E34(floorSwitch, 0x5006E, 0);
             }
-            this_->mAnimFrame = 1;
-            this_->mSubTimer = 0;
+            floorSwitch->mAnimFrame = 1;
+            floorSwitch->mSubTimer = 0;
             break;
         case 4:
-            if (this_->mTimer != count) {
-                if (this_->mPrevAnimFrame == 0) {
-                    fn_801F0E34(this_, 0x5006E, 0);
+            if (floorSwitch->mTimer != playersOnSwitch) {
+                if (floorSwitch->mPrevAnimFrame == 0) {
+                    fn_801F0E34(floorSwitch, 0x5006E, 0);
                 }
-                this_->mAnimFrame = 1;
-                this_->mSubTimer = 5;
-            } else if (this_->mSubTimer <= 0 && !((YnswVirtShort*)this_)->v13()) {
+                floorSwitch->mAnimFrame = 1;
+                floorSwitch->mSubTimer = 5;
+            } else if (floorSwitch->mSubTimer <= 0 && !((YnswVirtShort*)floorSwitch)->v13()) {
                 if (!fn_8023077C()) {
                     break;
                 }
-                v44.z = lbl_805425CC;
-                v44.y = lbl_805425CC;
-                v44.x = lbl_805425CC;
-                v44.y = lbl_804721C8[this_->mAnimFrame];
-                fn_8034E050(this_);
-                for (i = 0; i < 4; i++) {
-                    fn_80230498(i, &this_->mPlayerPos[i], 0xe8, 0xff, -0x80, -0x80, 1);
-                    fn_8022FFC4(i, &v44);
+                initialOffset.z = lbl_805425CC;
+                initialOffset.y = lbl_805425CC;
+                initialOffset.x = lbl_805425CC;
+                initialOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
+                fn_8034E050(floorSwitch);
+                for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+                    fn_80230498(playerIndex, &floorSwitch->mPlayerPos[playerIndex], 0xe8, 0xff, -0x80, -0x80, 1);
+                    fn_8022FFC4(playerIndex, &initialOffset);
                 }
-                this_->mState = 2;
-                this_->mSubTimer = 0xf;
+                floorSwitch->mState = 2;
+                floorSwitch->mSubTimer = 0xf;
                 break;
             }
-            if (flag == 1 && this_->mSubTimer > 0) {
-                this_->mSubTimer--;
+            if (advancePressTimer == 1 && floorSwitch->mSubTimer > 0) {
+                floorSwitch->mSubTimer--;
             }
             break;
         }
 
-        if (this_->mSwitchType == 0 && this_->mTimer == 4 && count < 4) {
-            ((YnswVirtShort*)this_)->v12(0xff, 0);
+        if (floorSwitch->mSwitchType == 0 && floorSwitch->mTimer == 4 && playersOnSwitch < 4) {
+            ((YnswVirtShort*)floorSwitch)->v12(0xff, 0);
         }
-        for (i = 0; i < 4; i++) {
-            if (!fn_8023F264(i)) {
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            if (!fn_8023F264(playerIndex)) {
                 continue;
             }
-            if (fn_8023EA28(i)) {
+            if (fn_8023EA28(playerIndex)) {
                 continue;
             }
-            v38.z = lbl_805425CC;
-            v38.y = lbl_805425CC;
-            v38.x = lbl_805425CC;
-            if (this_->mPlayerOn[i] == 1) {
-                v38.y = lbl_804721C8[this_->mAnimFrame];
+            contactOffset.z = lbl_805425CC;
+            contactOffset.y = lbl_805425CC;
+            contactOffset.x = lbl_805425CC;
+            if (floorSwitch->mPlayerOn[playerIndex] == 1) {
+                contactOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
             }
-            if (lbl_804721C8[this_->mAnimFrame] != lbl_805425CC || this_->mPlayerWasOn[i] != this_->mPlayerOn[i]) {
-                fn_8022FFC4(i, &v38);
+            if (lbl_804721C8[floorSwitch->mAnimFrame] != lbl_805425CC || floorSwitch->mPlayerWasOn[playerIndex] != floorSwitch->mPlayerOn[playerIndex]) {
+                fn_8022FFC4(playerIndex, &contactOffset);
             }
         }
-        this_->mTimer = count;
+        floorSwitch->mTimer = playersOnSwitch;
         break;
     case 2:
-        if (this_->mSubTimer <= 0) {
-            for (i = 0; i < 4; i++) {
-                v2c = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
-                fn_80230498(i, &v2c, 0xe8, 0xff, -0x80, -0x80, 1);
+        if (floorSwitch->mSubTimer <= 0) {
+            for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+                holdPosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(playerIndex);
+                fn_80230498(playerIndex, &holdPosition, 0xe8, 0xff, -0x80, -0x80, 1);
             }
-            fn_801F0E34(this_, 0x30009, 0);
-            this_->mAnimFrame = 2;
-            this_->mUnused248 = 0;
-            this_->mSubTimer = 0x1e;
-            this_->mState = 1;
+            fn_801F0E34(floorSwitch, 0x30009, 0);
+            floorSwitch->mAnimFrame = 2;
+            floorSwitch->mUnused248 = 0;
+            floorSwitch->mSubTimer = 0x1e;
+            floorSwitch->mState = 1;
         }
-        for (i = 0; i < 4; i++) {
-            v20.z = lbl_805425CC;
-            v20.y = lbl_805425CC;
-            v20.x = lbl_805425CC;
-            v20.y = lbl_804721C8[this_->mAnimFrame];
-            fn_8022FFC4(i, &v20);
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            pressOffset.z = lbl_805425CC;
+            pressOffset.y = lbl_805425CC;
+            pressOffset.x = lbl_805425CC;
+            pressOffset.y = lbl_804721C8[floorSwitch->mAnimFrame];
+            fn_8022FFC4(playerIndex, &pressOffset);
         }
-        this_->mSubTimer--;
+        floorSwitch->mSubTimer--;
         break;
     case 1:
-        this_->mSubTimer--;
-        if (this_->mSubTimer == 0) {
-            if (this_->mUnused248 < 0xd) {
-                this_->mUnused248++;
+        floorSwitch->mSubTimer--;
+        if (floorSwitch->mSubTimer == 0) {
+            if (floorSwitch->mUnused248 < 0xd) {
+                floorSwitch->mUnused248++;
             } else {
-                fn_801F0D20(this_, 3);
-                ((YnswVirtShort*)this_)->v12(0xff, 1);
-                this_->mSubTimer = 0xf;
-                this_->mState = 3;
+                fn_801F0D20(floorSwitch, 3);
+                ((YnswVirtShort*)floorSwitch)->v12(0xff, 1);
+                floorSwitch->mSubTimer = 0xf;
+                floorSwitch->mState = 3;
                 break;
-
             }
-            this_->mSubTimer = lbl_804721D4[this_->mUnused248];
-            for (i = 0; i < 4; i++) {
-                v14 = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
-                fn_80230498(i, &v14, this_->mUnused248 + 0xdb, 0xff, -0x80, -0x80, 1);
-                if (this_->mUnused248 == 1) {
-                    fn_80230FD0(i, 0x10001);
+            floorSwitch->mSubTimer = lbl_804721D4[floorSwitch->mUnused248];
+            for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+                sequencePosition = *(JGeometry::TVec3<f32>*)GetPlayerPosition(playerIndex);
+                fn_80230498(playerIndex, &sequencePosition, floorSwitch->mUnused248 + 0xdb, 0xff, -0x80, -0x80, 1);
+                if (floorSwitch->mUnused248 == 1) {
+                    fn_80230FD0(playerIndex, 0x10001);
                 }
             }
         }
         break;
     case 3:
-        this_->mSubTimer--;
-        if (this_->mSubTimer < 0 && fn_80230534(0)) {
-            this_->mSubTimer = 0;
-            for (int j = 0; j < 4; j++) {
-                v8.z = lbl_805425CC;
-                v8.y = lbl_805425CC;
-                v8.x = lbl_805425CC;
-                fn_8022FFC4(j, &v8);
+        floorSwitch->mSubTimer--;
+        if (floorSwitch->mSubTimer < 0 && fn_80230534(0)) {
+            floorSwitch->mSubTimer = 0;
+            for (int playerIndex = 0; playerIndex < 4; playerIndex++) {
+                clearOffset.z = lbl_805425CC;
+                clearOffset.y = lbl_805425CC;
+                clearOffset.x = lbl_805425CC;
+                fn_8022FFC4(playerIndex, &clearOffset);
             }
-            if (this_->mSwitchType == 1) {
-                this_->mState = 4;
+            if (floorSwitch->mSwitchType == 1) {
+                floorSwitch->mState = 4;
             } else {
-                this_->mState = 0;
+                floorSwitch->mState = 0;
             }
         }
         break;
@@ -384,7 +384,7 @@ extern "C" void fn_8034E49C(YnswActor* this_) {
         break;
     }
 
-    this_->mPrevAnimFrame = this_->mAnimFrame;
+    floorSwitch->mPrevAnimFrame = floorSwitch->mAnimFrame;
 }
 
 void __sinit_tu_8034DFF0_cpp(void) {
