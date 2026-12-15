@@ -3594,117 +3594,118 @@ extern "C" void fn_80458F9C(void* mgr, s32 handle);
 extern "C" void fn_80458FF0(void* mgr, u32 id, s32 a, s32 b);
 extern void* sManager__8JUTVideo;
 #pragma opt_propagation off
-extern "C" void fn_803B6768(u8* p) {
-    s32 count = 0;
+// Select the ranking layout for the active players and reset the results display.
+extern "C" void fn_803B6768(u8* screen) {
+    s32 playerCount = 0;
     for (s32 player = 0; player < 4; player++) {
-        if (lbl_8053AAF8->pad[0x82] & (u8)(1 << player)) count++;
+        if (lbl_8053AAF8->pad[0x82] & (u8)(1 << player)) playerCount++;
     }
-    switch (count) {
+    switch (playerCount) {
     case 2:
-        *(s32*)(p + 0x450) = 2;
-        *(s32*)(p + 0x454) = 2;
-        fn_803B38E8(p);
+        *(s32*)(screen + 0x450) = 2;
+        *(s32*)(screen + 0x454) = 2;
+        fn_803B38E8(screen);
         break;
     case 3:
-        *(s32*)(p + 0x450) = 1;
-        *(s32*)(p + 0x454) = 3;
-        fn_803B42C0(p);
+        *(s32*)(screen + 0x450) = 1;
+        *(s32*)(screen + 0x454) = 3;
+        fn_803B42C0(screen);
         break;
     default:
-        *(s32*)(p + 0x450) = 0;
-        *(s32*)(p + 0x454) = 4;
-        fn_803B5378(p);
+        *(s32*)(screen + 0x450) = 0;
+        *(s32*)(screen + 0x454) = 4;
+        fn_803B5378(screen);
         break;
     }
     {
-        f32 x = *(f32*)(*(J2DPane**)(p + 0x70))->getBounds();
-        (*(J2DPane**)(p + 0x70))->move(x, *(f32*)(p + 0x3f4));
+        f32 x = *(f32*)(*(J2DPane**)(screen + 0x70))->getBounds();
+        (*(J2DPane**)(screen + 0x70))->move(x, *(f32*)(screen + 0x3f4));
     }
     {
-        f32 x = *(f32*)(*(J2DPane**)(p + 0x8c))->getBounds();
-        (*(J2DPane**)(p + 0x8c))->move(x, *(f32*)(p + 0x3f8));
+        f32 x = *(f32*)(*(J2DPane**)(screen + 0x8c))->getBounds();
+        (*(J2DPane**)(screen + 0x8c))->move(x, *(f32*)(screen + 0x3f8));
     }
     {
-        f32 x = *(f32*)(*(J2DPane**)(p + 0x94))->getBounds();
-        (*(J2DPane**)(p + 0x94))->move(x, *(f32*)(p + 0x400));
+        f32 x = *(f32*)(*(J2DPane**)(screen + 0x94))->getBounds();
+        (*(J2DPane**)(screen + 0x94))->move(x, *(f32*)(screen + 0x400));
     }
     {
-        f32 x = *(f32*)(*(J2DPane**)(p + 0x90))->getBounds();
-        (*(J2DPane**)(p + 0x90))->move(x, *(f32*)(p + 0x3fc));
+        f32 x = *(f32*)(*(J2DPane**)(screen + 0x90))->getBounds();
+        (*(J2DPane**)(screen + 0x90))->move(x, *(f32*)(screen + 0x3fc));
     }
-    *(u8*)(p + 0x4c2) = 0;
-    *(s32*)(p + 0x440) = 1;
-    *(s32*)(p + 0x444) = 0;
-    *(s32*)(p + 0x448) = 0;
-    *(s32*)(p + 0x44c) = 0;
-    *(s32*)(p + 0x43c) = 0;
-    *(s32*)(p + 0x438) = 0;
-    *(s16*)(p + 0x458) = 0;
-    *(s16*)(p + 0x45a) = 0;
-    *(s16*)(p + 0x45c) = -1;
-    *(s16*)(p + 0x45e) = -1;
-    *(u8*)(p + 0x4db) = 0;
-    *(u8*)(p + 0x4dc) = 0;
-    *(u8*)(p + 0x4dd) = 0xff;
-    s32* c320 = (s32*)p;
-    s16* c460 = (s16*)p;
-    u8* c2f0 = p;
+    *(u8*)(screen + 0x4c2) = 0;
+    *(s32*)(screen + 0x440) = 1;
+    *(s32*)(screen + 0x444) = 0;
+    *(s32*)(screen + 0x448) = 0;
+    *(s32*)(screen + 0x44c) = 0;
+    *(s32*)(screen + 0x43c) = 0;
+    *(s32*)(screen + 0x438) = 0;
+    *(s16*)(screen + 0x458) = 0;
+    *(s16*)(screen + 0x45a) = 0;
+    *(s16*)(screen + 0x45c) = -1;
+    *(s16*)(screen + 0x45e) = -1;
+    *(u8*)(screen + 0x4db) = 0;
+    *(u8*)(screen + 0x4dc) = 0;
+    *(u8*)(screen + 0x4dd) = 0xff;
+    s32* playerWords = (s32*)screen;
+    s16* playerShorts = (s16*)screen;
+    u8* playerRecords = screen;
     s32 i = 0;
-    for (; i < 4; i++, c320++, c460++, c2f0 += 12) {
-        *(s32*)((u8*)c320 + 0x320) = 0;
-        *(s32*)((u8*)c320 + 0x350) = 0;
-        *(s32*)((u8*)c320 + 0x340) = 0;
-        *(s32*)((u8*)c320 + 0x350) = 0;
-        *(s32*)((u8*)c320 + 0x360) = 0;
-        *(s32*)((u8*)c320 + 0x370) = 0;
-        *(s32*)((u8*)c320 + 0x380) = 0;
-        *(s32*)((u8*)c320 + 0x390) = 0;
-        *(s32*)((u8*)c320 + 0x3a0) = 0;
-        *(s32*)((u8*)c320 + 0x3b0) = 0;
-        *(u8*)(p + 0x4ac + i) = 0;
-        *(s32*)((u8*)c320 + 0x3c0) = 0x3e;
-        *(s32*)((u8*)c320 + 0x3d0) = 0;
-        *(s32*)((u8*)c320 + 0x3e0) = 0;
-        *(u8*)(p + 0x4b0 + i) = 0;
-        *(u8*)(p + 0x4b4 + i) = 0xff;
-        *(u8*)(p + 0x4b8 + i) = 0xff;
-        *(u8*)(p + 0x4bc + i) = 0xff;
-        *(s16*)((u8*)c460 + 0x460) = 0;
+    for (; i < 4; i++, playerWords++, playerShorts++, playerRecords += 12) {
+        *(s32*)((u8*)playerWords + 0x320) = 0;
+        *(s32*)((u8*)playerWords + 0x350) = 0;
+        *(s32*)((u8*)playerWords + 0x340) = 0;
+        *(s32*)((u8*)playerWords + 0x350) = 0;
+        *(s32*)((u8*)playerWords + 0x360) = 0;
+        *(s32*)((u8*)playerWords + 0x370) = 0;
+        *(s32*)((u8*)playerWords + 0x380) = 0;
+        *(s32*)((u8*)playerWords + 0x390) = 0;
+        *(s32*)((u8*)playerWords + 0x3a0) = 0;
+        *(s32*)((u8*)playerWords + 0x3b0) = 0;
+        *(u8*)(screen + 0x4ac + i) = 0;
+        *(s32*)((u8*)playerWords + 0x3c0) = 0x3e;
+        *(s32*)((u8*)playerWords + 0x3d0) = 0;
+        *(s32*)((u8*)playerWords + 0x3e0) = 0;
+        *(u8*)(screen + 0x4b0 + i) = 0;
+        *(u8*)(screen + 0x4b4 + i) = 0xff;
+        *(u8*)(screen + 0x4b8 + i) = 0xff;
+        *(u8*)(screen + 0x4bc + i) = 0xff;
+        *(s16*)((u8*)playerShorts + 0x460) = 0;
         if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
-            J2DPane* pane = *(J2DPane**)((u8*)c320 + 0x158);
+            J2DPane* pane = *(J2DPane**)((u8*)playerWords + 0x158);
             f32 x0;
             f32 width = *(f32*)((u8*)pane + 0x28) - *(f32*)((u8*)pane + 0x20);
             s32 texW = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 4);
             x0 = *(f32*)pane->getBounds();
-            f32 cx = *(f32*)(*(J2DPane**)(p + 0x168))->getBounds();
+            f32 cx = *(f32*)(*(J2DPane**)(screen + 0x168))->getBounds();
             cx += x0;
             f32 scale = lbl_805433CC;
             f32 center = width * lbl_805433E8 + cx;
-            *(f32*)(c2f0 + 0x2f0) = scale * center / (f32)texW;
+            *(f32*)(playerRecords + 0x2f0) = scale * center / (f32)texW;
 
             s32 texH = *(u16*)(*(u8**)((u8*)sManager__8JUTVideo + 4) + 6);
-            pane = *(J2DPane**)((u8*)c320 + 0x158);
-            f32 by = ((f32*)(*(J2DPane**)(p + 0x168))->getBounds())[1];
+            pane = *(J2DPane**)((u8*)playerWords + 0x158);
+            f32 by = ((f32*)(*(J2DPane**)(screen + 0x168))->getBounds())[1];
             f32 h = *(f32*)((u8*)pane + 0x2c) - *(f32*)((u8*)pane + 0x24);
             const f32 scaleY = lbl_805433D0;
             const f32 b = lbl_80543400;
             const f32 a = lbl_805433FC;
             f32 total;
             f32 y = by + h;
-            total = *(f32*)(p + 0x3f0) + y;
+            total = *(f32*)(screen + 0x3f0) + y;
             f32 yy = total - a;
             total = yy - b;
-            *(f32*)(c2f0 + 0x2f4) = scaleY * total / (f32)texH;
-            *(f32*)(c2f0 + 0x2f8) = lbl_805433C8;
+            *(f32*)(playerRecords + 0x2f4) = scaleY * total / (f32)texH;
+            *(f32*)(playerRecords + 0x2f8) = lbl_805433C8;
         }
     }
-    *(u8*)(p + 0x4c3) = 0;
-    *(u8*)(p + 0x4c4) = 0;
-    *(u8*)(p + 0x4c5) = 0;
-    *(u8*)(p + 0x4c6) = 0;
-    *(u8*)(p + 0x4c8) = 0xff;
-    *(u8*)(p + 0x4c7) = 0;
-    *(s32*)(p + 0x434) = 0x4b0;
+    *(u8*)(screen + 0x4c3) = 0;
+    *(u8*)(screen + 0x4c4) = 0;
+    *(u8*)(screen + 0x4c5) = 0;
+    *(u8*)(screen + 0x4c6) = 0;
+    *(u8*)(screen + 0x4c8) = 0xff;
+    *(u8*)(screen + 0x4c7) = 0;
+    *(s32*)(screen + 0x434) = 0x4b0;
     s32 mode = *(s32*)(lbl_80529DEC + 0x118);
     if ((mode == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
         || (mode == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
@@ -3716,15 +3717,15 @@ extern "C" void fn_803B6768(u8* p) {
         || (mode == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 1)
         || (mode == 10 && *(s32*)(lbl_80529DEC + 0x11c) == 2)
         || *(u8*)(lbl_80529DEC + 0x237) == 8) {
-        *(u8*)(p + 0x4c0) = 5;
+        *(u8*)(screen + 0x4c0) = 5;
     } else {
-        *(u8*)(p + 0x4c0) = 2;
+        *(u8*)(screen + 0x4c0) = 2;
     }
-    *(u8*)(p + 0x4c1) = 1;
-    *(s32*)(p + 0x440) = 0x80;
+    *(u8*)(screen + 0x4c1) = 1;
+    *(s32*)(screen + 0x440) = 0x80;
     if (*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
-    } else if (*(u8*)(p + 0x4c0) == 5) {
+    } else if (*(u8*)(screen + 0x4c0) == 5) {
         fn_80458FF0(lbl_8053AF80, 0x100002f, 0, 0);
     } else {
         fn_80458FF0(lbl_8053AF80, 0x1000005, 1, 0);
@@ -3734,8 +3735,8 @@ extern "C" void fn_803B6768(u8* p) {
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235e) = 0;
     *(u8*)(*(u8**)((u8*)lbl_8053AB10 + 0x20) + 0x235f) = 0;
     fn_80128C58(0xff);
-    u32 color = -0x100;
-    fn_8013A884(&color);
+    u32 fadeColor = -0x100;
+    fn_8013A884(&fadeColor);
 }
 #pragma opt_propagation reset
 struct DelObj {
