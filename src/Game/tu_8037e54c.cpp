@@ -2493,6 +2493,25 @@ static inline void removeActive(s32 p) {
     }
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = -1;
 }
+static inline bool isPressed(s32 p) {
+    return fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) != 0;
+}
+// A player without a message of their own may press on p's shared message.
+static inline bool isPressedByOther(s32 p) {
+    bool pressed = false;
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_8053AAF8->b82 & (u8)(1 << i)) {
+            u8 state = *((u8*)lbl_8053AD78->sub[i] + 0x24);
+            if ((state == 0 || state == 9) && fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100)) {
+                pressed = true;
+            }
+        }
+    }
+    if (pressed && (SUBFLAGS(p) & 0x100)) {
+        return true;
+    }
+    return false;
+}
 // Marks message id as read by p.
 static inline void markRead(s32 p, u32 id) {
     fn_802D46D8(fn_802D6A9C(), p, id, 1);
