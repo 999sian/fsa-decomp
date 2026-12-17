@@ -215,7 +215,9 @@ struct MsgDraw {
     s32 m164;                   // 0x164
     u8 pad168[0x170 - 0x168];
     s32 len;                    // 0x170
-    u8 pad174[0x1aa - 0x174];
+    u8 pad174[0x1a5 - 0x174];
+    u8 choiceAlpha[4];          // 0x1a5
+    u8 pad1a9;
     u8 hidden;                  // 0x1aa
     char text1[0x100];          // 0x1ab
     char text2[0x100];          // 0x2ab
