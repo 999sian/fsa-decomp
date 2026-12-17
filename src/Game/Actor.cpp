@@ -2757,11 +2757,6 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const 
     return ret;
 }
 #pragma opt_lifetimes reset
-/* --- 0x801EF830: spawn the actor's effect / model ---------------------------
- * Guards on the actor slot, picks the effect id from the collision kind, then
- * fills an effect-argument block and hands it to one of three spawners:
- * the "enemy_both2" model path, the kind-7 model+matrix path and the generic
- * "kage" path. */
 
 
 
