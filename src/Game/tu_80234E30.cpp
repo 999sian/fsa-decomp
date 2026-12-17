@@ -1406,29 +1406,48 @@ int fn_8023BEA8(int playerIndex) {
     return fn_80247B9C(lbl_8053AC90->players[playerIndex]);
 }
 
-int fn_8023C36C(int idx) {
-    if (lbl_8053AC90 == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0;
-    if (pIsLinked(idx)) {
-        idx = pLinkTarget(idx);
-        if (lbl_8053AC90 == NULL) return 0;
-        if (!isPlayerEnabled(idx)) return 0;
-        if (isLinked2(idx)) {
-            idx = linkTarget2(idx);
-            if (lbl_8053AC90 == NULL) return 0;
-            if (!isEnabled2(idx)) return 0;
-            if (isLinked3(idx)) {
-                idx = linkTarget3(idx);
-                if (lbl_8053AC90 == NULL) return 0;
-                if (!fn_8023F264(idx)) return 0;
-                if (IsPlayerLinked(idx)) return fn_8023C36C(GetPlayerLinkTargetIndex(idx));
-                return fn_80247BD4(lbl_8053AC90->players[idx]);
-            }
-            return fn_80247BD4(lbl_8053AC90->players[idx]);
-        }
-        return fn_80247BD4(lbl_8053AC90->players[idx]);
+// Follows enabled players' links to read the timer from the player that owns it.
+int fn_8023C36C(int playerIndex) {
+    if (lbl_8053AC90 == NULL) {
+        return 0;
     }
-    return fn_80247BD4(lbl_8053AC90->players[idx]);
+    if (!isPlayerEnabled(playerIndex)) {
+        return 0;
+    }
+    if (pIsLinked(playerIndex)) {
+        playerIndex = pLinkTarget(playerIndex);
+        if (lbl_8053AC90 == NULL) {
+            return 0;
+        }
+        if (!isPlayerEnabled(playerIndex)) {
+            return 0;
+        }
+        if (isLinked2(playerIndex)) {
+            playerIndex = linkTarget2(playerIndex);
+            if (lbl_8053AC90 == NULL) {
+                return 0;
+            }
+            if (!isEnabled2(playerIndex)) {
+                return 0;
+            }
+            if (isLinked3(playerIndex)) {
+                playerIndex = linkTarget3(playerIndex);
+                if (lbl_8053AC90 == NULL) {
+                    return 0;
+                }
+                if (!fn_8023F264(playerIndex)) {
+                    return 0;
+                }
+                if (IsPlayerLinked(playerIndex)) {
+                    return fn_8023C36C(GetPlayerLinkTargetIndex(playerIndex));
+                }
+                return fn_80247BD4(lbl_8053AC90->players[playerIndex]);
+            }
+            return fn_80247BD4(lbl_8053AC90->players[playerIndex]);
+        }
+        return fn_80247BD4(lbl_8053AC90->players[playerIndex]);
+    }
+    return fn_80247BD4(lbl_8053AC90->players[playerIndex]);
 }
 
 int fn_8023C830(int idx) {
