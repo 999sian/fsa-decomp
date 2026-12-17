@@ -406,6 +406,12 @@ extern "C" void fn_80436668(char* param_1)
     fn_80440EE8(lbl_8053AED8);
 }
 
+#pragma bool off
+static inline int isSameState(unsigned char state, unsigned char wanted) {
+    return state == wanted;
+}
+#pragma bool reset
+
 extern "C" int fn_804366B8(Unk80434370* param_1)
 {
     (param_1->*lbl_804B1690[param_1->m_state])();
