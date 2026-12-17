@@ -318,101 +318,102 @@ extern "C" void fn_8019EE04(u8* p) {
     }
 }
 
-extern "C" void fn_8019EE74(u8* self) {
-    int multiplier;
-    u32 id;
-    u8* p = self;
-    s32 i;
-    JGeometry::TBox2<f32> box;
-    JGeometry::TVec2<f32> ofs;
-    box.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-    ofs.set(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-    box.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-    fn_801F71A4(p + 0x3c, *(f32*)(p + 0x2a0), lbl_8053E46C, lbl_8053E460);
-    fn_801F71A4(p + 0x40, *(f32*)(p + 0x2a4), lbl_8053E46C, lbl_8053E460);
-    JMathInlineVEC::PSVECAdd((Vec*)(p + 0xc), (Vec*)(p + 0x3c), (Vec*)(p + 0xc));
-    switch (*(s32*)(p + 0x230)) {
-    case 9:
-        *(s32*)(p + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + 0x3c;
-        *(s32*)(p + 0x23c) = (s32)(lbl_8053E4B0 * sykyRandFrom(lbl_8053AAF8)) + 0x50;
-        *(f32*)(p + 0x2a0) = lbl_8053E494;
-        if (*(s32*)(p + 0x98) != 0) {
-            *(f32*)(p + 0x2a0) = lbl_8053E498;
+// Move the flying arrow, award points on contact, and spawn extra arrows for a splitting hit.
+extern "C" void fn_8019EE74(u8* actor) {
+    int randomMultiplier;
+    u32 splitActorId;
+    u8* arrow = actor;
+    s32 splitIndex;
+    JGeometry::TBox2<f32> hitBox;
+    JGeometry::TVec2<f32> contactPosition;
+    hitBox.set(*(JGeometry::TBox2<f32>*)(arrow + 0x60));
+    contactPosition.set(*(f32*)(arrow + 0xc), *(f32*)(arrow + 0x10));
+    hitBox.addPos(*(JGeometry::TVec2<f32>*)(arrow + 0xc));
+    fn_801F71A4(arrow + 0x3c, *(f32*)(arrow + 0x2a0), lbl_8053E46C, lbl_8053E460);
+    fn_801F71A4(arrow + 0x40, *(f32*)(arrow + 0x2a4), lbl_8053E46C, lbl_8053E460);
+    JMathInlineVEC::PSVECAdd((Vec*)(arrow + 0xc), (Vec*)(arrow + 0x3c), (Vec*)(arrow + 0xc));
+    switch (*(s32*)(arrow + 0x230)) {
+    case SYKY_FLIGHT_START:
+        *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
+        *(s32*)(arrow + 0x23c) = (s32)(lbl_8053E4B0 * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_TURN_MIN_FRAMES;
+        *(f32*)(arrow + 0x2a0) = lbl_8053E494;
+        if (*(s32*)(arrow + 0x98) != 0) {
+            *(f32*)(arrow + 0x2a0) = lbl_8053E498;
         }
-        *(s32*)(p + 0x230) = 10;
+        *(s32*)(arrow + 0x230) = SYKY_FLIGHT_ACTIVE;
         /* fallthrough */
-    case 10:
-        *(s32*)(p + 0xb0) = 3;
-        if (*(s32*)(p + 0x240) == 1) {
-            *(u8*)(p + 0x11c) = 0;
+    case SYKY_FLIGHT_ACTIVE:
+        *(s32*)(arrow + 0xb0) = 3;
+        if (*(s32*)(arrow + 0x240) == 1) {
+            *(u8*)(arrow + 0x11c) = 0;
             break;
         }
-        if (*(s32*)(p + 0x240) == 0 && fn_801A6108(*(s32*)(p + 0x198), &box, &ofs)) {
-            *(s32*)(p + 0xb0) = 7;
-            *(s32*)(p + 0x248) = fn_8023AE34(&box, *(s32*)(p + 0x4), &ofs);
-            if (*(s32*)(p + 0x268) == 1) {
-                fn_8043D874(lbl_8053AED0, *(s32*)(p + 0x248), 0x12c, 0);
-                multiplier = 0x19660d;
-                id = 0x53594B59;
-                for (i = 0; i < 20; i++) {
-                    Vec pos;
-                    pos.x = *(f32*)(p + 0xc);
-                    pos.y = *(f32*)(p + 0x10);
-                    pos.z = *(f32*)(p + 0x14);
-                    pos.x = pos.x + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, multiplier));
-                    pos.y = pos.y + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, multiplier));
-                    Actor_CreateByID(GetActorPool(), id, *(s32*)(p + 0x4), &pos, 4, -1, -1);
+        if (*(s32*)(arrow + 0x240) == 0 && fn_801A6108(*(s32*)(arrow + 0x198), &hitBox, &contactPosition)) {
+            *(s32*)(arrow + 0xb0) = 7;
+            *(s32*)(arrow + 0x248) = fn_8023AE34(&hitBox, *(s32*)(arrow + 0x4), &contactPosition);
+            if (*(s32*)(arrow + 0x268) == 1) {
+                fn_8043D874(lbl_8053AED0, *(s32*)(arrow + 0x248), 0x12c, 0);
+                randomMultiplier = 0x19660d;
+                splitActorId = SYKY_ACTOR_ID;
+                for (splitIndex = 0; splitIndex < SYKY_SPLIT_ARROW_COUNT; splitIndex++) {
+                    Vec spawnPosition;
+                    spawnPosition.x = *(f32*)(arrow + 0xc);
+                    spawnPosition.y = *(f32*)(arrow + 0x10);
+                    spawnPosition.z = *(f32*)(arrow + 0x14);
+                    spawnPosition.x = spawnPosition.x + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, randomMultiplier));
+                    spawnPosition.y = spawnPosition.y + (lbl_8053E4B4 - lbl_8053E4A8 * sykyRandFrom(lbl_8053AAF8, randomMultiplier));
+                    Actor_CreateByID(GetActorPool(), splitActorId, *(s32*)(arrow + 0x4), &spawnPosition, 4, -1, -1);
                 }
             } else {
-                fn_8043D874(lbl_8053AED0, *(s32*)(p + 0x248), 0x14, 0);
+                fn_8043D874(lbl_8053AED0, *(s32*)(arrow + 0x248), 0x14, 0);
             }
-            *(s32*)(p + 0x240) = 2;
-            fn_801F0D20(p, 4);
+            *(s32*)(arrow + 0x240) = 2;
+            fn_801F0D20(arrow, 4);
             return;
         }
-        if (*(s32*)(p + 0x268) == 1 && *(s32*)(p + 0x23c) != 0) {
-            if (*(s32*)(p + 0x23c) == 1) {
+        if (*(s32*)(arrow + 0x268) == 1 && *(s32*)(arrow + 0x23c) != 0) {
+            if (*(s32*)(arrow + 0x23c) == 1) {
                 if (sykyRandFrom(lbl_8053AAF8) < lbl_8053E4B8) {
-                    *(s32*)(p + 0x98) ^= 1;
-                    *(f32*)(p + 0x2a0) = lbl_8053E494;
-                    if (*(s32*)(p + 0x98) != 0) {
-                        *(f32*)(p + 0x2a0) = lbl_8053E498;
+                    *(s32*)(arrow + 0x98) ^= 1;
+                    *(f32*)(arrow + 0x2a0) = lbl_8053E494;
+                    if (*(s32*)(arrow + 0x98) != 0) {
+                        *(f32*)(arrow + 0x2a0) = lbl_8053E498;
                     }
                 }
             }
         } else {
-            if (*(s32*)(p + 0x98) == 0) {
-                if (*(f32*)(p + 0xc) > lbl_8053E48C) {
-                    *(u8*)(p + 0x11c) = 0;
+            if (*(s32*)(arrow + 0x98) == 0) {
+                if (*(f32*)(arrow + 0xc) > lbl_8053E48C) {
+                    *(u8*)(arrow + 0x11c) = 0;
                 }
             } else {
-                if (*(f32*)(p + 0xc) < lbl_8053E490) {
-                    *(u8*)(p + 0x11c) = 0;
+                if (*(f32*)(arrow + 0xc) < lbl_8053E490) {
+                    *(u8*)(arrow + 0x11c) = 0;
                 }
             }
         }
         break;
     }
-    if (*(s32*)(p + 0x238) == 0) {
-        *(s32*)(p + 0x264) += 1;
-        *(s32*)(p + 0x264) &= 3;
-        if (*(s32*)(p + 0x264) == 0) {
-            *(s32*)(p + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + 0x3c;
+    if (*(s32*)(arrow + 0x238) == 0) {
+        *(s32*)(arrow + 0x264) += 1;
+        *(s32*)(arrow + 0x264) &= 3;
+        if (*(s32*)(arrow + 0x264) == 0) {
+            *(s32*)(arrow + 0x238) = (s32)(lbl_8053E4AC * sykyRandFrom(lbl_8053AAF8)) + SYKY_FLIGHT_CYCLE_MIN_FRAMES;
         } else {
-            *(s32*)(p + 0x238) = 2;
+            *(s32*)(arrow + 0x238) = 2;
         }
     }
-    if (*(s32*)(p + 0x238) > 0) {
-        *(s32*)(p + 0x238) -= 1;
+    if (*(s32*)(arrow + 0x238) > 0) {
+        *(s32*)(arrow + 0x238) -= 1;
     }
-    if (*(s32*)(p + 0x23c) > 0) {
-        *(s32*)(p + 0x23c) -= 1;
+    if (*(s32*)(arrow + 0x23c) > 0) {
+        *(s32*)(arrow + 0x23c) -= 1;
     }
-    if (*(s32*)(p + 0x240) > 0) {
-        *(s32*)(p + 0x240) -= 1;
+    if (*(s32*)(arrow + 0x240) > 0) {
+        *(s32*)(arrow + 0x240) -= 1;
     }
-    if (*(s32*)(p + 0x244) > 0) {
-        *(s32*)(p + 0x244) -= 1;
+    if (*(s32*)(arrow + 0x244) > 0) {
+        *(s32*)(arrow + 0x244) -= 1;
     }
 }
 
