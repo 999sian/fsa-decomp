@@ -2116,29 +2116,48 @@ u8 fn_802341D0(int idx)
     return 1;
 }
 
-int fn_8023434C(int idx) {
-    if (lbl_8053AC90 == NULL) return 0;
-    if (!isPlayerEnabled(idx)) return 0;
-    if ((u8)pIsLinked(idx)) {
-        idx = pLinkTarget(idx);
-        if (lbl_8053AC90 == NULL) return 0;
-        if (!isPlayerEnabled(idx)) return 0;
-        if ((u8)isLinked2(idx)) {
-            idx = linkTarget2(idx);
-            if (lbl_8053AC90 == NULL) return 0;
-            if (!isEnabled2(idx)) return 0;
-            if ((u8)isLinked3(idx)) {
-                idx = linkTarget3(idx);
-                if (lbl_8053AC90 == NULL) return 0;
-                if (!fn_8023F264(idx)) return 0;
-                if ((u8)IsPlayerLinked(idx)) return fn_8023434C(GetPlayerLinkTargetIndex(idx));
-                return fn_80241964(lbl_8053AC90->players[idx]);
-            }
-            return fn_80241964(lbl_8053AC90->players[idx]);
-        }
-        return fn_80241964(lbl_8053AC90->players[idx]);
+// Follows player links and checks whether the final player's group is ready.
+int fn_8023434C(int playerIndex) {
+    if (lbl_8053AC90 == NULL) {
+        return 0;
     }
-    return fn_80241964(lbl_8053AC90->players[idx]);
+    if (!isPlayerEnabled(playerIndex)) {
+        return 0;
+    }
+    if ((u8)pIsLinked(playerIndex)) {
+        playerIndex = pLinkTarget(playerIndex);
+        if (lbl_8053AC90 == NULL) {
+            return 0;
+        }
+        if (!isPlayerEnabled(playerIndex)) {
+            return 0;
+        }
+        if ((u8)isLinked2(playerIndex)) {
+            playerIndex = linkTarget2(playerIndex);
+            if (lbl_8053AC90 == NULL) {
+                return 0;
+            }
+            if (!isEnabled2(playerIndex)) {
+                return 0;
+            }
+            if ((u8)isLinked3(playerIndex)) {
+                playerIndex = linkTarget3(playerIndex);
+                if (lbl_8053AC90 == NULL) {
+                    return 0;
+                }
+                if (!fn_8023F264(playerIndex)) {
+                    return 0;
+                }
+                if ((u8)IsPlayerLinked(playerIndex)) {
+                    return fn_8023434C(GetPlayerLinkTargetIndex(playerIndex));
+                }
+                return fn_80241964(lbl_8053AC90->players[playerIndex]);
+            }
+            return fn_80241964(lbl_8053AC90->players[playerIndex]);
+        }
+        return fn_80241964(lbl_8053AC90->players[playerIndex]);
+    }
+    return fn_80241964(lbl_8053AC90->players[playerIndex]);
 }
 
 void fn_80234810()
