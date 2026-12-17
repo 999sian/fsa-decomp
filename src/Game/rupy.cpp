@@ -356,7 +356,7 @@ extern "C" void fn_8032ABE0(void* this_) {
             if (IsPlayerLinked(collector) == 1) {
                 i = GetPlayerLinkTargetIndex(collector);
             }
-            // The first rupee of the game (switch 0 remembers it) has its own message.
+            // Message 0x13f, once: when the room manager's words 4 and 8 are 0 and switch 0 is off.
             if (*(s32*)((u8*)fn_802D6A9C() + 4) == 0 && *(s32*)((u8*)fn_802D6A9C() + 8) == 0 &&
                 fn_802D7F40(fn_802D6A9C(), 0) == 0) {
                 fn_8043D67C(lbl_8053AED0, 0x13f, i, 0);
