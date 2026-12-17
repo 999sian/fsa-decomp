@@ -949,6 +949,11 @@ extern "C" void fn_8038D454() {
 static inline bool testBit(u8 bits, s32 n) {
     return (bits & (u8)(1 << n)) != 0;
 }
+static inline void updateWindow(s32 slot) {
+    if (slot != -1 && testBit(lbl_8053AAF8->b82, slot) == true) {
+        fn_80390E68(lbl_8053AD78->sub[slot]);
+    }
+}
 
 extern "C" void fn_8038D4A8() {
     s32 v;
