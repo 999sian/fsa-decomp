@@ -7,6 +7,7 @@
 #include "JSystem/JUtility/JUTExternalFB.h"
 #include "JSystem/JUtility/JUTDirectFile.h"
 #include "stdlib.h"
+#include "dolphin/pad.h"
 // Code of main that had no source file yet.
 // split_file divides it into the game's real files (file_status shows its range).
 
@@ -740,27 +741,28 @@ extern "C" BOOL fn_8008B8B4(JUTException* exception, u32* trigger, u32* held)
     return result;
 }
 
-extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2, u32 param_3, u32 param_4)
+// Displays the exception report, with controller scrolling when a pad is available.
+extern "C" void fn_8008BE24(JUTException* exception, u16 error, OSContext* context, u32 dsisr, u32 dar)
 {
-    char* base = lbl_8045E878;
-    bool pad_enabled;
-    if (this_->mGamePad == (JUTGamePad*)0xFFFFFFFF)
+    char* messageBase = lbl_8045E878;
+    bool padAvailable;
+    if (exception->mGamePad == (JUTGamePad*)0xFFFFFFFF)
     {
-        pad_enabled = true;
+        padAvailable = true;
     }
-    else if (this_->mPadPort >= JUTGamePad::Port1)
+    else if (exception->mPadPort >= JUTGamePad::Port1)
     {
-        pad_enabled = true;
+        padAvailable = true;
     }
-    else if (this_->mGamePad)
+    else if (exception->mGamePad)
     {
-        pad_enabled = true;
+        padAvailable = true;
     }
     else
     {
-        pad_enabled = false;
+        padAvailable = false;
     }
-    bool is_pad_enabled = pad_enabled ? false : true;
+    bool autoScroll = padAvailable ? false : true;
     if (!lbl_8053A900->mDirectPrint->isActive())
     {
         return;
@@ -775,65 +777,65 @@ extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2
         return;
     }
 
-    if (param_1 < OS_ERROR_MAX)
+    if (error < OS_ERROR_MAX)
     {
-        lbl_8053A914->print_f(base + 0x488, this_->getFrameMemory());
+        lbl_8053A914->print_f(messageBase + 0x488, exception->getFrameMemory());
     }
     else
     {
-        lbl_8053A914->print_f(base + 0x4c0, this_->getFrameMemory());
+        lbl_8053A914->print_f(messageBase + 0x4c0, exception->getFrameMemory());
     }
 
-    int post_callback_executed = false;
+    int postCallbackRan = false;
     while (true)
     {
-        ((void (*)(JUTException*, u16, OSContext*, u32, u32))fn_8008AD78)(this_, param_1, param_2, param_3, param_4);
+        ((void (*)(JUTException*, u16, OSContext*, u32, u32))fn_8008AD78)(exception, error, context, dsisr, dar);
         JUTConsoleManager::sManager->drawDirect(true);
-        fn_8008C308(this_->mPrintWaitTime0);
+        fn_8008C308(exception->mPrintWaitTime0);
 
-        if ((this_->mPrintFlags & EXPRINTFLAG_GPR) != 0)
+        if ((exception->mPrintFlags & EXPRINTFLAG_GPR) != 0)
         {
-            fn_8008B508(this_, JUTException::INFOPAGE_GPR, param_1, param_2, param_3, param_4);
+            fn_8008B508(exception, JUTException::INFOPAGE_GPR, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime0);
+            fn_8008C308(exception->mPrintWaitTime0);
         }
-        if ((this_->mPrintFlags & EXPRINTFLAG_SRR0Map) != 0)
+        if ((exception->mPrintFlags & EXPRINTFLAG_SRR0Map) != 0)
         {
-            fn_8008B508(this_, JUTException::INFOPAGE_SRR0Map, param_1, param_2, param_3, param_4);
+            fn_8008B508(exception, JUTException::INFOPAGE_SRR0Map, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime0);
+            fn_8008C308(exception->mPrintWaitTime0);
         }
-        if ((this_->mPrintFlags & EXPRINTFLAG_GPRMap) != 0)
+        if ((exception->mPrintFlags & EXPRINTFLAG_GPRMap) != 0)
         {
-            fn_8008B508(this_, JUTException::INFOPAGE_GPRMap, param_1, param_2, param_3, param_4);
+            fn_8008B508(exception, JUTException::INFOPAGE_GPRMap, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime0);
+            fn_8008C308(exception->mPrintWaitTime0);
         }
-        if ((this_->mPrintFlags & EXPRINTFLAG_Float) != 0)
+        if ((exception->mPrintFlags & EXPRINTFLAG_Float) != 0)
         {
-            fn_8008B508(this_, JUTException::INFOPAGE_Float, param_1, param_2, param_3, param_4);
+            fn_8008B508(exception, JUTException::INFOPAGE_Float, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime0);
+            fn_8008C308(exception->mPrintWaitTime0);
         }
-        if ((this_->mPrintFlags & EXPRINTFLAG_Stack) != 0)
+        if ((exception->mPrintFlags & EXPRINTFLAG_Stack) != 0)
         {
-            fn_8008B508(this_, JUTException::INFOPAGE_Stack, param_1, param_2, param_3, param_4);
+            fn_8008B508(exception, JUTException::INFOPAGE_Stack, error, context, dsisr, dar);
             JUTConsoleManager::sManager->drawDirect(true);
-            fn_8008C308(this_->mPrintWaitTime1);
+            fn_8008C308(exception->mPrintWaitTime1);
         }
 
-        lbl_8053A914->print(base + 0x4f0);
+        lbl_8053A914->print(messageBase + 0x4f0);
         JUTConsoleManager::sManager->drawDirect(true);
 
-        if (post_callback_executed == 0 && lbl_8053A908)
+        if (postCallbackRan == 0 && lbl_8053A908)
         {
-            BOOL enable = OSEnableInterrupts();
-            post_callback_executed = true;
-            ((JUTErrorHandler)lbl_8053A908)(param_1, param_2, param_3, param_4);
-            OSRestoreInterrupts(enable);
+            BOOL interruptsEnabled = OSEnableInterrupts();
+            postCallbackRan = true;
+            ((JUTErrorHandler)lbl_8053A908)(error, context, dsisr, dar);
+            OSRestoreInterrupts(interruptsEnabled);
         }
 
-        if (this_->_98 == 0 || !is_pad_enabled)
+        if (exception->_98 == 0 || !autoScroll)
         {
             break;
         }
@@ -841,62 +843,62 @@ extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2
         lbl_8053A914->setOutput(lbl_8053A914->getOutput() & 1);
     }
 
-    if (!is_pad_enabled)
+    if (!autoScroll)
     {
         OSEnableInterrupts();
 
-        u32 button;
-        u32 trigger;
+        u32 heldButtons;
+        u32 pressedButtons;
 
-        int down = 0;
-        int up = 0;
+        int upRepeat = 0;
+        int downRepeat = 0;
         do
         {
-            fn_8008B8B4(this_, &trigger, &button);
+            fn_8008B8B4(exception, &pressedButtons, &heldButtons);
 
-            bool draw = false;
-            if (trigger == 0x100)
+            bool redraw = false;
+            if (pressedButtons == PAD_BUTTON_A)
             {
                 lbl_8053A914->scrollToLastLine();
-                draw = true;
+                redraw = true;
             }
 
-            if (trigger == 0x200)
+            if (pressedButtons == PAD_BUTTON_B)
             {
                 lbl_8053A914->scrollToFirstLine();
-                draw = true;
+                redraw = true;
             }
 
-            if (button == 8)
+            if (heldButtons == PAD_BUTTON_UP)
             {
                 JUTConsole* console = lbl_8053A914;
-                up = (down < 3) ? -1 : ((down < 5) ? -2 : ((down < 7) ? -4 : -8));
+                downRepeat = (upRepeat < 3) ? -1 : ((upRepeat < 5) ? -2 : ((upRepeat < 7) ? -4 : -8));
 
-                console->scroll(up);
-                draw = true;
-                up = 0;
-                down++;
+                console->scroll(downRepeat);
+                redraw = true;
+                downRepeat = 0;
+                upRepeat++;
             }
-            else if (button == 4)
+            else if (heldButtons == PAD_BUTTON_DOWN)
             {
                 JUTConsole* console = lbl_8053A914;
-                down = (up < 3) ? 1 : ((up < 5) ? 2 : ((up < 7) ? 4 : 8));
+                upRepeat = (downRepeat < 3) ? 1 : ((downRepeat < 5) ? 2 : ((downRepeat < 7) ? 4 : 8));
 
-                console->scroll(down);
-                draw = true;
-                down = 0;
-                up++;
+                console->scroll(upRepeat);
+                redraw = true;
+                upRepeat = 0;
+                downRepeat++;
             }
             else
             {
-                down = 0;
-                up = 0;
+                upRepeat = 0;
+                downRepeat = 0;
             }
 
-            if (draw == true)
+            if (redraw == true)
             {
-                u32 start = VIGetRetraceCount();
-                while (start == VIGetRetraceCount())
+                u32 retrace = VIGetRetraceCount();
+                while (retrace == VIGetRetraceCount())
                     ;
                 JUTConsoleManager::sManager->drawDirect(true);
             }
@@ -911,10 +913,10 @@ extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2
         JUTConsoleManager::sManager->drawDirect(true);
         fn_8008C308(2000);
 
-        int line_offset;
-        int used_line;
+        int lineOffset;
+        int usedLines;
         u32 height;
-    next:
+    scrollPage:
         for (u32 i = lbl_8053A914->getHeight(); i > 0; i--)
         {
             lbl_8053A914->scroll(1);
@@ -922,9 +924,9 @@ extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2
 
             height = lbl_8053A914->getHeight();
             JUTConsole* console = lbl_8053A914;
-            line_offset = console->getLineOffset();
-            used_line = console->getUsedLine();
-            if ((used_line - height) + 1U <= line_offset)
+            lineOffset = console->getLineOffset();
+            usedLines = console->getUsedLine();
+            if ((usedLines - height) + 1U <= lineOffset)
                 break;
             fn_8008C308(0x14);
         }
@@ -932,13 +934,13 @@ extern "C" void fn_8008BE24(JUTException* this_, u16 param_1, OSContext* param_2
         fn_8008C308(3000);
         height = lbl_8053A914->getHeight();
         JUTConsole* console = lbl_8053A914;
-        line_offset = console->getLineOffset();
-        used_line = console->getUsedLine();
-        if ((used_line - height) + 1U <= line_offset)
+        lineOffset = console->getLineOffset();
+        usedLines = console->getUsedLine();
+        if ((usedLines - height) + 1U <= lineOffset)
         {
             continue;
         }
-        goto next;
+        goto scrollPage;
     }
 }
 
