@@ -35,8 +35,69 @@ extern "C" void fn_803747E8(Actor* this_) {
     }
     fn_80307AC8(*(void**)((char*)this_ + 0x198), this_->field_04, (char*)this_ + 0xc, idx + 0x45, 0, 0, -1);
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
+
+extern "C" f32 const lbl_80542EDC;
+extern "C" u8 fn_801F2618(Actor* actor, s32 delta, s32 flags);
+static inline void blockSetVelocity(Actor* actor, const JGeometry::TVec3f& velocity) {
+    f32 x = velocity.x;
+    f32 y = velocity.y;
+    actor->field_3C.x = x;
+    f32 z = velocity.z;
+    actor->field_3C.y = y;
+    actor->field_3C.z = z;
+}
+extern "C" const JGeometry::TVec3f lbl_804750F0[];
+extern "C" u8 fn_8023B0F4(s32, void*, u32, s32, f32);
+extern "C" s32 fn_8022CAF8(s32);
+extern "C" u8 fn_8022F478(s32);
+extern "C" s32 fn_80238CB4(s32);
+#pragma opt_lifetimes off
+extern "C" u8 fn_80374964(Actor* p, u8 dir) {
+    int i;
+    u8 ok = 0;
+    JGeometry::TVec3f& pos = *(JGeometry::TVec3f*)&p->field_0C;
+    JGeometry::TVec3f saved;
+    saved = pos;
+    const JGeometry::TVec3f& velocity = lbl_804750F0[dir];
+    f32 x = velocity.x;
+    f32 y = velocity.y;
+    p->field_3C.x = x;
+    f32 z = velocity.z;
+    p->field_3C.y = y;
+    p->field_3C.z = z;
+    pos.add(*(JGeometry::TVec3f*)&p->field_3C);
+    JGeometry::TVec3f delta;
+    delta.set(lbl_80542EDC, lbl_80542EDC, lbl_80542EDC);
+    if (fn_801F2618(p, (s32)&delta, 0)) {
+        switch (dir) {
+        case 0: if (delta.x >= lbl_80542EDC) ok = 1; break;
+        case 1: if (delta.x <= lbl_80542EDC) ok = 1; break;
+        case 2: if (delta.y >= lbl_80542EDC) ok = 1; break;
+        case 3: if (delta.y <= lbl_80542EDC) ok = 1; break;
+        }
+    } else {
+        ok = 1;
+    }
+    if (!ok) {
+        ok = 1;
+        JGeometry::TBox2f box;
+        box.set(*(JGeometry::TBox2f*)&p->field_60);
+        box.addPos(*(JGeometry::TVec2f*)&p->field_0C);
+        for (i = 0; i < 4; ++i) {
+            if (fn_8023B0F4(i, &box, p->field_04, 0, lbl_80542EDC) &&
+                (fn_8022CAF8(i) != 5 || !fn_8022F478(i))) {
+                s32 handle = p->field_198;
+                if (fn_80238CB4(i) != handle) ok = 0;
+            }
+        }
+    }
+    pos = saved;
+    p->field_3C.x = lbl_80542EDC;
+    p->field_3C.y = lbl_80542EDC;
+    p->field_3C.z = lbl_80542EDC;
+    return ok;
+}
+#pragma opt_lifetimes reset
 extern "C" f32 lbl_80542EE0;
 extern "C" f32 lbl_80542EE4;
 extern "C" f32 lbl_80542EE8;
@@ -60,14 +121,7 @@ extern "C" void fn_801F0E34(Actor*,s32,s32);
 extern "C" JGeometry::TVec3f lbl_804A79E0[];
 extern "C" const JGeometry::TVec3f lbl_804750C0[];
 static inline f32 blockVelocityY(const JGeometry::TVec3f* velocity) { return velocity->y; }
-static inline void blockSetVelocity(Actor* actor, const JGeometry::TVec3f& velocity) {
-    f32 x = velocity.x;
-    f32 y = velocity.y;
-    actor->field_3C.x = x;
-    f32 z = velocity.z;
-    actor->field_3C.y = y;
-    actor->field_3C.z = z;
-}
+
 extern "C" void fn_80374BAC(Actor* this_) {
     u8* p = (u8*)this_;
     JGeometry::TBox2f bounds;
