@@ -137,110 +137,111 @@ extern "C" u8 fn_801F2B7C(Actor*, s32, s32, s32);
 extern "C" u8 fn_801F2B20(Actor*, s32);
 extern "C" void* lbl_8053AB10;
 extern "C" void fn_8030C210(void*, void*);
-extern "C" void fn_802B7044(Actor* p) {
-    u8* b = (u8*)p;
-    switch (*(s32*)(b + 0x234)) {
-    case 0: {
-        f32 box[4];
-        s32 i = 0;
-        p->field_60 = -30.0f;
-        p->field_64 = -20.0f;
-        p->field_68 = 30.0f;
-        p->field_6C = 20.0f;
-        box[0] = p->field_60;
-        box[1] = p->field_64;
-        box[2] = p->field_68;
-        box[3] = p->field_6C;
+// Detect a pickup, remove the tile from the room, and update it while carried or thrown.
+extern "C" void fn_802B7044(Actor* tile) {
+    u8* tileBytes = (u8*)tile;
+    switch (*(s32*)(tileBytes + TILE_STATE)) {
+    case TILE_WAITING: {
+        f32 bounds[4];
+        s32 playerIndex = 0;
+        tile->field_60 = -30.0f;
+        tile->field_64 = -20.0f;
+        tile->field_68 = 30.0f;
+        tile->field_6C = 20.0f;
+        bounds[0] = tile->field_60;
+        bounds[1] = tile->field_64;
+        bounds[2] = tile->field_68;
+        bounds[3] = tile->field_6C;
         f32 x;
-        f32 y = p->field_0C.y;
-        x = p->field_0C.x;
-        box[0] += x;
-        box[1] += y;
-        box[2] += x;
-        box[3] += y;
-        for (; i < 4; i++) {
-            if (fn_8023F264(i) && fn_80236E3C(i) && fn_80239C00(i, box, p->field_04)) {
-                f32* pos = GetPlayerPosition(i);
-                f32 px = pos[0];
-                f32 py = pos[1];
-                s32 dir = fn_80230CFC(i);
-                f32* off = (f32*)(lbl_8046CAD0 + dir * 8);
-                px += off[0];
-                py += off[1];
-                u8 in = 0;
-                if (px >= box[0] && py >= box[1] && px < box[2] && py < box[3]) {
-                    in = 1;
+        f32 y = tile->mPos.y;
+        x = tile->mPos.x;
+        bounds[0] += x;
+        bounds[1] += y;
+        bounds[2] += x;
+        bounds[3] += y;
+        for (; playerIndex < 4; playerIndex++) {
+            if (fn_8023F264(playerIndex) && fn_80236E3C(playerIndex) && fn_80239C00(playerIndex, bounds, tile->mRoom)) {
+                f32* pos = GetPlayerPosition(playerIndex);
+                f32 reachX = pos[0];
+                f32 reachY = pos[1];
+                s32 facing = fn_80230CFC(playerIndex);
+                f32* reachOffset = (f32*)(lbl_8046CAD0 + facing * 8);
+                reachX += reachOffset[0];
+                reachY += reachOffset[1];
+                u8 inReach = 0;
+                if (reachX >= bounds[0] && reachY >= bounds[1] && reachX < bounds[2] && reachY < bounds[3]) {
+                    inReach = 1;
                 }
-                if (in == 1 && fn_8022F9E4(i, p->field_198, 1, 0)) {
-                    fn_802D7584(fn_802D6A9C(), p->field_16C, 1);
-                    *(s32*)(b + 0x23c) = 50;
-                    *(s32*)(b + 0x234) = 2;
+                if (inReach == 1 && fn_8022F9E4(playerIndex, tile->field_198, 1, 0)) {
+                    fn_802D7584(fn_802D6A9C(), tile->field_16C, 1);
+                    *(s32*)(tileBytes + TILE_LIFT_TIMER) = 50;
+                    *(s32*)(tileBytes + TILE_STATE) = TILE_LIFT_DELAY;
                     break;
                 }
             }
         }
-        if (*(s32*)(b + 0x234) == 0 && *(s32*)(b + 0x23c) != 0) {
-            *(s32*)(b + 0x23c) -= 1;
+        if (*(s32*)(tileBytes + TILE_STATE) == TILE_WAITING && *(s32*)(tileBytes + TILE_LIFT_TIMER) != 0) {
+            *(s32*)(tileBytes + TILE_LIFT_TIMER) -= 1;
         }
         break;
     }
-    case 1:
-        *(s32*)(b + 0x234) = 0;
-        *(s32*)(b + 0x23c) = 20;
+    case TILE_RESETTING:
+        *(s32*)(tileBytes + TILE_STATE) = TILE_WAITING;
+        *(s32*)(tileBytes + TILE_LIFT_TIMER) = 20;
         break;
-    case 2:
-        *(s32*)(b + 0x23c) -= 1;
-        if (*(s32*)(b + 0x23c) == 0) {
-            s32 n = *(s32*)(b + 0x244);
-            s32 room = p->field_04;
-            fn_8029D8F0(lbl_8053AC98, Vec3f(p->field_0C.x - 8.0f, p->field_0C.y, p->field_0C.z), room, n, 0);
-            *(s32*)(b + 0x234) = 3;
-            if (**(u8**)(b + 0x248) == 'u') {
-                *(s32*)(b + 0x230) = SpawnParticleEffect(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x280, 0, 0, 0, 0, 1);
+    case TILE_LIFT_DELAY:
+        *(s32*)(tileBytes + TILE_LIFT_TIMER) -= 1;
+        if (*(s32*)(tileBytes + TILE_LIFT_TIMER) == 0) {
+            s32 roomMask = *(s32*)(tileBytes + TILE_ROOM_MASK);
+            s32 room = tile->mRoom;
+            fn_8029D8F0(lbl_8053AC98, Vec3f(tile->mPos.x - 8.0f, tile->mPos.y, tile->mPos.z), room, roomMask, 0);
+            *(s32*)(tileBytes + TILE_STATE) = TILE_LIFTED;
+            if (**(u8**)(tileBytes + TILE_STAGE_NAME) == 'u') {
+                *(s32*)(tileBytes + TILE_EMITTER) = SpawnParticleEffect(tile->mRoom, Vec3f(tile->mPos.x, tile->mPos.y, tile->mPos.z), 1.0f, 0x280, 0, 0, 0, 0, 1);
             } else {
-                *(s32*)(b + 0x230) = SpawnParticleEffect(p->field_04, Vec3f(p->field_0C.x, p->field_0C.y, p->field_0C.z), 1.0f, 0x27f, 0, 0, 0, 0, 1);
+                *(s32*)(tileBytes + TILE_EMITTER) = SpawnParticleEffect(tile->mRoom, Vec3f(tile->mPos.x, tile->mPos.y, tile->mPos.z), 1.0f, 0x27f, 0, 0, 0, 0, 1);
             }
-            *(s32*)(b + 0x240) = 50;
+            *(s32*)(tileBytes + TILE_EMITTER_TIMER) = 50;
         }
         break;
-    case 3:
-        if (p->field_C4 != 0) {
-            if ((fn_8022CAF8(p->field_C8) == 4 || fn_8022CAF8(p->field_C8) == 5) && fn_8022F478(p->field_C8)) {
-                fn_80230C6C(p->field_C8);
-            } else if (fn_8023DE58(p->field_C8) < 8) {
-                f32* pos = fn_8023E7B0(p->field_C8);
-                p->field_0C.x = pos[0];
-                p->field_0C.y = pos[1];
-                p->field_0C.z = pos[2];
-                u8* emit = *(u8**)(b + 0x230);
-                if (emit != 0) {
-                    if (*(s32*)(b + 0x240) == 0) {
-                        *(u32*)(emit + 0xf4) |= 1;
-                        *(s32*)(emit + 0x24) = 1;
-                        *(void**)(b + 0x230) = 0;
+    case TILE_LIFTED:
+        if (tile->field_C4 != 0) {
+            if ((fn_8022CAF8(tile->field_C8) == 4 || fn_8022CAF8(tile->field_C8) == 5) && fn_8022F478(tile->field_C8)) {
+                fn_80230C6C(tile->field_C8);
+            } else if (fn_8023DE58(tile->field_C8) < 8) {
+                f32* pos = fn_8023E7B0(tile->field_C8);
+                tile->mPos.x = pos[0];
+                tile->mPos.y = pos[1];
+                tile->mPos.z = pos[2];
+                JPABaseEmitter* emitter = *(JPABaseEmitter**)(tileBytes + TILE_EMITTER);
+                if (emitter != 0) {
+                    if (*(s32*)(tileBytes + TILE_EMITTER_TIMER) == 0) {
+                        emitter->mFlags |= JPAEMIT_StopEmitting;
+                        emitter->mMaxFrame = 1;
+                        *(void**)(tileBytes + TILE_EMITTER) = 0;
                     } else {
-                        f32 x = p->field_0C.x;
-                        f32 y = p->field_0C.y;
-                        f32 z = p->field_0C.z;
-                        *(f32*)(emit + 0xa4) = x;
-                        *(f32*)(emit + 0xa8) = y;
-                        *(f32*)(emit + 0xac) = z;
-                        *(s32*)(b + 0x240) -= 1;
+                        f32 x = tile->mPos.x;
+                        f32 y = tile->mPos.y;
+                        f32 z = tile->mPos.z;
+                        emitter->mGlobalTrs.x = x;
+                        emitter->mGlobalTrs.y = y;
+                        emitter->mGlobalTrs.z = z;
+                        *(s32*)(tileBytes + TILE_EMITTER_TIMER) -= 1;
                     }
                 }
             } else {
-                fn_80230C6C(p->field_C8);
+                fn_80230C6C(tile->field_C8);
             }
         } else {
-            p->field_3C.z += -0.15f;
-            JMathInlineVEC::PSVECAdd(&p->field_0C, &p->field_3C, &p->field_0C);
-            if (p->field_0C.z < 0.0f) {
-                p->v07();
-            } else if (fn_801F2B7C(p, 0, p->field_C8, 6) || fn_801F2B20(p, 0)) {
-                p->v07();
+            tile->mVel.z += -0.15f;
+            JMathInlineVEC::PSVECAdd(&tile->mPos, &tile->mVel, &tile->mPos);
+            if (tile->mPos.z < 0.0f) {
+                tile->v07();
+            } else if (fn_801F2B7C(tile, 0, tile->field_C8, 6) || fn_801F2B20(tile, 0)) {
+                tile->v07();
             }
         }
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &p->field_0C);
+        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &tile->mPos);
         break;
     }
 }
