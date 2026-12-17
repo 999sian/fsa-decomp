@@ -65,101 +65,100 @@ struct Tu802AA364ResMgrB {
     virtual void* get(unsigned int type, const char* name);
 };
 
-extern "C" void fn_802AA3C8(void* self) {
-    unsigned char* s = (unsigned char*)self;
-    int* p = (int*)self;
-    switch (p[0x8c]) {
-    case 0:
-        if (((Tu802AA364Actor*)self)->isReady() == 1) {
-            float v[3];
-            fn_802A3948(lbl_8053AC98, s + 0xc, 0, p[1], 0x38);
-            float y = *(float*)(s + 0x10) - lbl_80540888;
-            int r = p[1] + 1;
-            v[0] = *(float*)(s + 0xc);
-            v[1] = y;
-            v[2] = lbl_8054088C;
-            fn_802A3948(lbl_8053AC98, v, 0, r, 0x39);
-            fn_801F0E34(self, 0x30016, 0);
-            if (p[1] < 8) {
-                p[0x8c] = 2;
-                p[0x90] = 2;
+// Updates the shutter tiles and screen animation as the shutter closes and opens.
+extern "C" void fn_802AA3C8(ShutterActor* shutter) {
+    switch (shutter->mState) {
+    case ShutterActor::WAIT_FOR_READY:
+        if (((Tu802AA364Actor*)shutter)->isReady() == 1) {
+            float lowerTilePos[3];
+            fn_802A3948(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, ShutterActor::CLOSED_UPPER_TILE);
+            float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
+            int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
+            lowerTilePos[0] = shutter->mActor.mPos.x;
+            lowerTilePos[1] = lowerTileY;
+            lowerTilePos[2] = lbl_8054088C;
+            fn_802A3948(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, ShutterActor::CLOSED_LOWER_TILE);
+            fn_801F0E34(shutter, ShutterActor::CLOSE_SOUND, 0);
+            if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
+                shutter->mState = ShutterActor::SHOW_CLOSED_INTERMEDIATE;
+                shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
-                void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0, 0, 0x40, 0xc0);
-                p[0x8c] = 1;
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                shutter->mState = ShutterActor::WAIT_FOR_EVENT;
             }
         }
         break;
-    case 1:
-        if (fn_802D800C(fn_802D6A9C(), p[0x8d])) {
-            fn_801F0D20(self, 3);
-            p[0x8c] = 4;
+    case ShutterActor::WAIT_FOR_EVENT:
+        if (fn_802D800C(fn_802D6A9C(), shutter->mEventBit)) {
+            fn_801F0D20(shutter, ShutterActor::OPEN_SEQUENCE);
+            shutter->mState = ShutterActor::BEGIN_OPENING;
         }
         break;
-    case 2:
-        p[0x90] = p[0x90] - 1;
-        if (p[0x90] == 0) {
-            void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0xc0, 0, 0x40, 0xc0);
-            fn_801F0E34(self, 0x30016, 0);
-            p[0x8c] = 3;
-            p[0x90] = 2;
+    case ShutterActor::SHOW_CLOSED_INTERMEDIATE:
+        shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
+        if (shutter->mTransitionTimer == 0) {
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            fn_801F0E34(shutter, ShutterActor::CLOSE_SOUND, 0);
+            shutter->mState = ShutterActor::SHOW_CLOSED;
+            shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
         }
         break;
-    case 3:
-        p[0x90] = p[0x90] - 1;
-        if (p[0x90] == 0) {
-            void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0, 0, 0x40, 0xc0);
-            p[0x8c] = 1;
-            p[0x90] = 2;
+    case ShutterActor::SHOW_CLOSED:
+        shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
+        if (shutter->mTransitionTimer == 0) {
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::CLOSED_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            shutter->mState = ShutterActor::WAIT_FOR_EVENT;
+            shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
         }
         break;
-    case 4:
-        p[0x90] = p[0x90] - 1;
-        if (p[0x90] == 0) {
-            if (p[1] < 8) {
-                void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0xc0, 0, 0x40, 0xc0);
-                p[0x8c] = 5;
-                p[0x90] = 2;
+    case ShutterActor::BEGIN_OPENING:
+        shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
+        if (shutter->mTransitionTimer == 0) {
+            if ((int)shutter->mActor.mRoom < ShutterActor::HANDHELD_ROOM_START) {
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::INTERMEDIATE_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                shutter->mState = ShutterActor::FINISH_OPENING;
+                shutter->mTransitionTimer = ShutterActor::TRANSITION_FRAMES;
             } else {
-                float v[3];
-                fn_802A3884(lbl_8053AC98, s + 0xc, 0, p[1], *(unsigned short*)(s + 0x244));
-                float y = *(float*)(s + 0x10) - lbl_80540888;
-                int r = p[1] + 1;
-                v[0] = *(float*)(s + 0xc);
-                v[1] = y;
-                v[2] = lbl_8054088C;
-                fn_802A3884(lbl_8053AC98, v, 0, r, 0);
-                void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
-                if (p[0x8f] == 0) {
-                    fn_801F35AC(self);
+                float lowerTilePos[3];
+                fn_802A3884(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
+                float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
+                int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
+                lowerTilePos[0] = shutter->mActor.mPos.x;
+                lowerTilePos[1] = lowerTileY;
+                lowerTilePos[2] = lbl_8054088C;
+                fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
+                void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+                fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+                if (shutter->mDeactivateOnly == 0) {
+                    fn_801F35AC(shutter);
                 } else {
-                    s[0x11c] = 0;
+                    shutter->mActor.field_11C = 0;
                 }
             }
-            fn_801F0E34(self, 0x30015, 0);
+            fn_801F0E34(shutter, ShutterActor::OPEN_SOUND, 0);
         }
         break;
-    case 5:
-        p[0x90] = p[0x90] - 1;
-        if (p[0x90] == 0) {
-            float v[3];
-            fn_802A3884(lbl_8053AC98, s + 0xc, 0, p[1], *(unsigned short*)(s + 0x244));
-            float y = *(float*)(s + 0x10) - lbl_80540888;
-            int r = p[1] + 1;
-            v[0] = *(float*)(s + 0xc);
-            v[1] = y;
-            v[2] = lbl_8054088C;
-            fn_802A3884(lbl_8053AC98, v, 0, r, 0);
-            void* res = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(0x53434820, lbl_8046C860);
-            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), res, 0x180, 0, 0x40, 0xc0);
-            if (p[0x8f] == 0) {
-                fn_801F35AC(self);
+    case ShutterActor::FINISH_OPENING:
+        shutter->mTransitionTimer = shutter->mTransitionTimer - 1;
+        if (shutter->mTransitionTimer == 0) {
+            float lowerTilePos[3];
+            fn_802A3884(lbl_8053AC98, &shutter->mActor.mPos, 0, (int)shutter->mActor.mRoom, shutter->mOriginalTile);
+            float lowerTileY = shutter->mActor.mPos.y - lbl_80540888;
+            int lowerTileRoom = (int)shutter->mActor.mRoom + 1;
+            lowerTilePos[0] = shutter->mActor.mPos.x;
+            lowerTilePos[1] = lowerTileY;
+            lowerTilePos[2] = lbl_8054088C;
+            fn_802A3884(lbl_8053AC98, lowerTilePos, 0, lowerTileRoom, 0);
+            void* screenResource = (*(Tu802AA364ResMgr**)((unsigned char*)lbl_8053AAF8 + 0xa4))->get(ShutterActor::SCREEN_RESOURCE_TYPE, lbl_8046C860);
+            fn_802FA160(*(void**)((unsigned char*)lbl_8053AB10 + 0x20), screenResource, ShutterActor::OPEN_SCREEN_OFFSET, 0, ShutterActor::SCREEN_DESTINATION_OFFSET, ShutterActor::SCREEN_FRAME_BYTES);
+            if (shutter->mDeactivateOnly == 0) {
+                fn_801F35AC(shutter);
             } else {
-                s[0x11c] = 0;
+                shutter->mActor.field_11C = 0;
             }
         }
         break;
