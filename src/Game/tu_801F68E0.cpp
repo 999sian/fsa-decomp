@@ -491,7 +491,6 @@ extern "C" BOOL fn_801F84C4(LinkPool* pool, LinkActor* actor) {
     return added;
 }
 
-#pragma optimization_level 3
 // Collects the pool's active RAIL actors with this key; FALSE once max are found.
 extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* count, s32 max) {
     s32 n = pool->mCount;
