@@ -289,12 +289,13 @@ extern "C" void fn_8016005C(ScreenEffects* self) {
     }
 }
 
-extern "C" void fn_801601E0(char* p) {
-    u32* w = (u32*)(p + 0x204);
-    for (int i = 0; i < 32; i++) w[i] = 0;
-    p[0x284] = 0;
-    *(float*)(p + 0x288) = lbl_8053D628;
-    *(float*)(p + 0x28c) = lbl_8053D628;
+// Stops every screen effect and takes the letterbox bars away at once.
+extern "C" void fn_801601E0(ScreenEffects* self) {
+    u32* timers = (u32*)self->timer;
+    for (int i = 0; i < 32; i++) timers[i] = 0;
+    self->letterbox = 0;
+    self->letterboxRate = 0.0f;
+    self->letterboxStep = 0.0f;
 }
 
 extern "C" void* fn_80160278(void* p, s16 flag) {
