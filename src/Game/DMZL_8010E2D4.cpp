@@ -181,6 +181,55 @@ struct SwbmDrawParam {
 };
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 idx, SwbmDrawParam* prm, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 
+/* Sprite animation player (AnmSeqCtrl in tu_801D1C18.cpp). */
+struct DmzlAnim {
+    /* 0x00 */ void* mSeqs;
+    /* 0x04 */ s32 mSeqNum;
+    /* 0x08 */ s32 mCurSeq;
+    /* 0x0C */ u8 _pad0C[0x30 - 0x0C];
+    /* 0x30 */ f32 mRate;
+    /* 0x34 */ f32 mFrame;
+};
+
+/* Sequences 6 + direction show Zelda standing and facing that way. */
+enum { DMZL_ANM_STAND = 6 };
+
+/* DmzlActor::mState. Most states are steps of a cutscene and are only numbered. */
+enum DmzlState {
+    DMZL_STATE_WAIT_TALK = 1,   /* turns to the nearest player until one talks to her */
+    DMZL_STATE_TALKING = 2,
+    DMZL_STATE_STEP_ASIDE = 41,
+    DMZL_STATE_ASIDE = 61,      /* stands beside her starting position */
+    DMZL_STATE_IDLE = 62
+};
+
+/* Actor 'DMZL': Zelda in the cutscenes. */
+struct DmzlActor {
+    /* 0x000 */ void* mVtable;
+    /* 0x004 */ s32 mRoomId;
+    /* 0x008 */ u32 field_08;
+    /* 0x00C */ JGeometry::TVec3<f32> mPos;
+    /* 0x018 */ u8 _pad18[0x24 - 0x18];
+    /* 0x024 */ JGeometry::TVec3<f32> mHomePos;
+    /* 0x030 */ u8 _pad30[0x60 - 0x30];
+    /* 0x060 */ JGeometry::TBox2<f32> mBounds;  /* relative to mPos */
+    /* 0x070 */ u8 _pad70[0x98 - 0x70];
+    /* 0x098 */ s32 mFacing;
+    /* 0x09C */ u8 _pad9C[0x198 - 0x9C];
+    /* 0x198 */ s32 mHandle;                    /* this actor's handle in the actor pool */
+    /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
+    /* 0x230 */ u8 field_230;
+    /* 0x231 */ u8 mCheckPlayers;               /* pass the bounds to fn_80239914 every frame */
+    /* 0x234 */ s32 mType;                      /* which cutscenes she plays in, 0-3 */
+    /* 0x238 */ s32 mState;                     /* DmzlState */
+    /* 0x23C */ s32 mTalkingPlayer;             /* -1 = none */
+    /* 0x240 */ u8 _pad240[0x274 - 0x240];
+    /* 0x274 */ f32 mViewHalfHeight;            /* of the area the camera shows */
+    /* 0x278 */ f32 mViewOffsetY;
+    /* 0x27C */ u8 _pad27C[0x2F4 - 0x27C];
+    /* 0x2F4 */ DmzlAnim mAnim;
+};
+
 extern "C" void* fn_8010FA84(u8* this_) {
 #if defined(VERSION_G4SP01)
     return *(void**)(this_ + 0x23c);
@@ -782,8 +831,7 @@ extern "C" void fn_80111CC0(u8* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_80111D44(void* param) {
-    u8* this_=(u8*)param;
+extern "C" void fn_80111D44(u8* this_) {
     u32 tag;
     u8* list;
     u8** it;
