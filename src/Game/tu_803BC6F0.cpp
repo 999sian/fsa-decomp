@@ -643,6 +643,13 @@ static inline f32 paneOffsetX(const void* to, const void* from) {
     return toX - fromX;
 }
 
+// Binds the four panes of button `row` to the panes called `names`
+static inline void bindRowPanes(u8* p, s32 row, const u64* names) {
+    for (s32 i = 0; i < 4; i++) {
+        fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(names[i]), p[0x19f + i]);
+    }
+}
+
 // Binds the panes of button `row`: start, copy, delete or back
 static inline void bindButtonPanes(u8* p, s32 row) {
     switch (row) {
