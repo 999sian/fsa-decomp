@@ -2592,13 +2592,11 @@ u8 fn_80385960(s32 p) {
     }
     if (isActive(slot) == 5 || isActive(slot) == 8) {
         if (((u8*)lbl_8053AD78->sub[resolvePlayer(slot)])[0x40] == 0) {
-            u8* sub = (u8*)lbl_8053AD78->sub[slot];
-            u16 flags = *(u16*)(sub + 0x28);
-            if (((flags >> 12) & 1) == 1) {
-                fn_80391678(sub);
+            if (((SUBFLAGS(slot) >> 12) & 1) == 1) {
+                fn_80391678(lbl_8053AD78->sub[slot]);
                 return 1;
             }
-            if (!(flags & 1)) {
+            if (!(SUBFLAGS(slot) & 1)) {
                 if (releasePlayers(p)) {
                     markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
                     if (isActive(slot) == 8) {
@@ -2611,7 +2609,7 @@ u8 fn_80385960(s32 p) {
                     return 1;
                 }
             } else {
-                fn_802D46D8(fn_802D6A9C(), slot, *(u32*)(sub + 0x20), 1);
+                markSubRead(slot, (u8*)lbl_8053AD78->sub[slot]);
                 if (isActive(slot) == 8) {
                     removeActive(slot);
                     if (!(SUBFLAGS(slot) & 0x40)) {
