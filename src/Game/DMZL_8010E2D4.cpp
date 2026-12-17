@@ -980,147 +980,151 @@ extern "C" void* fn_80112070(u8* this_) {
     return this_;
 }
 
-extern "C" void fn_8010E2D4(void* this_, s32 param) {
-    u8* p = (u8*)this_;
-    switch ((u32)param) {
+// Does what a type 2 DMZL (Zelda) has to do once on entering a state: changes her animation, opens the
+// state's message, shows an effect or sets up the camera. The caller stores the state itself. When a message
+// opens, fn_80118454 pauses the cutscene's clock; fn_801183BC starts it again and fn_80118384 ends the cutscene.
+extern "C" void fn_8010E2D4(void* this_, s32 state) {
+    DmzlActor* self = (DmzlActor*)this_;
+    switch ((u32)state) {
     case 0:
-    case 1:
-    case 2:
+    case DMZL_STATE_WAIT_TALK:
+    case DMZL_STATE_TALKING:
         fn_801C0D70();
         fn_801C11A4();
         break;
     case 3:
     case 4: {
-        u8* q = (u8*)fn_8011921C();
-        q[2] = 1;
-        *(f32*)(p + 0x274) = lbl_8053C594;
-        *(f32*)(p + 0x278) = lbl_8053C554;
+        u8* cutscene = (u8*)fn_8011921C();
+        cutscene[2] = 1;
+        self->mViewHalfHeight = 130.0f;
+        self->mViewOffsetY = 24.0f;
         break;
     }
+    // Entering one of 5-8 also shows the effects of the states after it.
     case 5:
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x4d3, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(self->mRoomId, &self->mPos, 1.0f, 0x4d3, 0, 0, 0, 0, 1);
     case 6:
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x4d4, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(self->mRoomId, &self->mPos, 1.0f, 0x4d4, 0, 0, 0, 0, 1);
     case 7:
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x4d5, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(self->mRoomId, &self->mPos, 1.0f, 0x4d5, 0, 0, 0, 0, 1);
     case 8:
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053C550, 0x4d6, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(self->mRoomId, &self->mPos, 1.0f, 0x4d6, 0, 0, 0, 0, 1);
     case 9:
     case 10:
-        fn_801F0E34(p, 0x30079, 0);
+        fn_801F0E34(self, 0x30079, 0);
         break;
     case 11:
-        p[0x11d] = 1;
+        ((u8*)self)[0x11d] = 1;
         *(u16*)fn_801C0D70() |= 0x800;
         break;
     case 12:
     case 13: {
-        Vec v;
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        v.x = lbl_8053C55C;
-        v.y = lbl_8053C570;
-        v.z = lbl_8053C55C;
-        if (fn_8038BD08(0, 0x2d4, *(s32*)(p + 4), &v, 0x4002)) {
+        Vec messageOffset;
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
+        messageOffset.x = 0.0f;
+        messageOffset.y = -10.0f;
+        messageOffset.z = 0.0f;
+        if (fn_8038BD08(0, 0x2d4, self->mRoomId, &messageOffset, 0x4002)) {
             fn_8011921C();
             fn_80118454();
         }
         break;
     }
     case 14:
-        fn_801D22DC(p + 0x2f4, 0xf, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 15, 0, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 15:
     case 16:
-        fn_801D22DC(p + 0x2f4, 0x15, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 21, 0, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 17:
-        fn_801D22DC(p + 0x2f4, 0x14, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 20, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         fn_801C0D70();
         fn_801C115C();
         break;
     case 18:
     case 19: {
-        Vec v;
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        v.x = lbl_8053C55C;
-        v.y = lbl_8053C570;
-        v.z = lbl_8053C55C;
-        if (fn_8038BD08(0, 0x2d3, *(s32*)(p + 4), &v, 0x4002)) {
+        Vec messageOffset;
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
+        messageOffset.x = 0.0f;
+        messageOffset.y = -10.0f;
+        messageOffset.z = 0.0f;
+        if (fn_8038BD08(0, 0x2d3, self->mRoomId, &messageOffset, 0x4002)) {
             fn_8011921C();
             fn_80118454();
         }
         break;
     }
     case 20:
-        fn_801D22DC(p + 0x2f4, 0x13, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 19, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x400;
         fn_8011921C();
         fn_80118384();
-        *(s32*)(p + 0x264) = 0;
+        self->field_264 = 0;
         break;
     case 21:
     case 22: {
-        u8* q;
-        *(f32*)(p + 0x274) = lbl_8053C598;
-        fn_802D8050(fn_802D6A9C(), *(s32*)(p + 0x254), 1, 0xff);
-        q = (u8*)fn_8011921C();
-        q[2] = 1;
+        u8* cutscene;
+        self->mViewHalfHeight = 96.0f;
+        fn_802D8050(fn_802D6A9C(), self->mSceneFlag, 1, 0xff);
+        cutscene = (u8*)fn_8011921C();
+        cutscene[2] = 1;
         fn_8011921C();
         fn_80118454();
         break;
     }
     case 23:
-        fn_801D22DC(p + 0x2f4, 0x14, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 20, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         fn_8011921C();
         fn_801183BC();
         break;
     case 24:
     case 25: {
-        Vec v;
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        fn_8022FD8C(*(void**)(p + 0x198));
-        v.x = lbl_8053C55C;
-        v.y = lbl_8053C55C;
-        v.z = lbl_8053C55C;
-        fn_8038BD08(0, 0x2d1, *(s32*)(p + 4), &v, 0x22);
+        Vec messageOffset;
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
+        fn_8022FD8C((void*)self->mHandle);
+        messageOffset.x = 0.0f;
+        messageOffset.y = 0.0f;
+        messageOffset.z = 0.0f;
+        fn_8038BD08(0, 0x2d1, self->mRoomId, &messageOffset, 0x22);
         fn_8011921C();
         fn_80118454();
         break;
     }
     case 26:
-        fn_801D22DC(p + 0x2f4, 0x13, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 19, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         *(u16*)fn_801C0D70() &= ~0x1000;
         break;
     case 27:
     case 28: {
-        Vec v;
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        v.x = lbl_8053C55C;
-        v.y = lbl_8053C570;
-        v.z = lbl_8053C55C;
-        if (fn_8038BD08(0, 0x2d5, *(s32*)(p + 4), &v, 0x4002)) {
+        Vec messageOffset;
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
+        messageOffset.x = 0.0f;
+        messageOffset.y = -10.0f;
+        messageOffset.z = 0.0f;
+        if (fn_8038BD08(0, 0x2d5, self->mRoomId, &messageOffset, 0x4002)) {
             fn_8011921C();
             fn_80118454();
         }
         break;
     }
     case 29:
-        *(s32*)(p + 0x24c) = 0;
-        *(f32*)(p + 0x274) = lbl_8053C598;
-        *(f32*)(p + 0x278) = lbl_8053C590;
-        fn_801D22DC(p + 0x2f4, 0xd, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        self->field_24C = 0;
+        self->mViewHalfHeight = 96.0f;
+        self->mViewOffsetY = -16.0f;
+        fn_801D22DC(&self->mAnim, 13, 0, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 30:
     case 31:
-        fn_801D22DC(p + 0x2f4, 0x12, 0, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 18, 0, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 32:
     case 33:
@@ -1128,23 +1132,23 @@ extern "C" void fn_8010E2D4(void* this_, s32 param) {
         ((Actor*)this_)->v10(0xff, 1);
         break;
     case 35:
-        fn_801D22DC(p + 0x2f4, 0x8, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801D22DC(&self->mAnim, 8, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
         break;
     case 36:
     case 37:
-        fn_801D22DC(p + 0x2f4, 0x0, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C58C;
+        fn_801D22DC(&self->mAnim, 0, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
+        self->mAnim.mRate = 0.5f;
         break;
     case 38:
     case 39:
     case 40:
-        fn_801D22DC(p + 0x2f4, 0x8, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
-        *(f32*)(p + 0x324) = lbl_8053C550;
+        fn_801D22DC(&self->mAnim, 8, 2, 0);
+        fn_801D1F14(&self->mAnim, 0.0f);
+        self->mAnim.mRate = 1.0f;
         break;
-    case 41:
+    case DMZL_STATE_STEP_ASIDE:
     case 42:
     case 43:
     case 44:
@@ -1164,11 +1168,11 @@ extern "C" void fn_8010E2D4(void* this_, s32 param) {
     case 58:
     case 59:
     case 60:
-    case 61:
-    case 62:
-        p[0x231] = 1;
-        fn_802D8050(fn_802D6A9C(), *(s32*)(p + 0x250), 1, 0xff);
-        *(f32*)(p + 0xc) = lbl_8053C59C + *(f32*)(p + 0x24);
+    case DMZL_STATE_ASIDE:
+    case DMZL_STATE_IDLE:
+        self->mCheckPlayers = 1;
+        fn_802D8050(fn_802D6A9C(), self->mAsideFlag, 1, 0xff);
+        self->mPos.x = 64.0f + self->mHomePos.x;
         break;
     }
 }
