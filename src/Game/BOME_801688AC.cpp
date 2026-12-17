@@ -1,5 +1,4 @@
 #include "types.h"
-#include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
@@ -493,4 +492,6 @@ extern "C" void fn_80169DCC(char* this_) {
     *(f32*)(this_ + 0x184) = 80.0f;
     *(s32*)(this_ + 0x230) = 0;
 }
+
+#include "Game/SinitPoolChain.h"
 
