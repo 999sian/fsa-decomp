@@ -361,7 +361,9 @@ struct J3DColorBlockLightOff {
     void* __vt;
     J3DGXColor mMaterialColors[2];
     u8 mColorChannelNum;
-    u8 _0d[0x18 - 0x0d];
+    u8 _0D;
+    J3DColorChan mColorChannels[4];
+    u8 mCullMode;
     u32 mMaterialColorOffset;
     u32 mColorChannelOffset;
 };
