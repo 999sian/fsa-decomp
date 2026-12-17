@@ -1372,17 +1372,18 @@ extern "C" u8 fn_802D7544(char* p, s32 index) {
     return 0;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_802D7584(char* p, s32 index, u8 value) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
         char* rowp = base + *(s32*)(p + 0x18) * 0xa00;
         u8* cell = (u8*)rowp;
-        cell = cell + *(s32*)(p + 0x14) * 0x100;
-        cell = cell + (u32)index;
+        u8* colp = cell + *(s32*)(p + 0x14) * 0x100;
+        cell = (u8*)((u32)colp + index);
         cell[-0x6698] = value;
     }
 }
-
+#pragma opt_propagation reset
 extern "C" bool fn_802D75BC(char* p, s32 bit) {
     u32 (*flags)[10][32] = (u32 (*)[10][32])(p + 0x6768);
     u32* w = &flags[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][bit / 32];
