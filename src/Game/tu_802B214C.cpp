@@ -41,6 +41,36 @@ struct VecOp : Vec {
     }
 };
 
+/* SkulActor::mMoveType */
+enum SkulMoveType {
+    SKUL_MOVE_CIRCLE = 0, /* circles around mHomePos */
+    SKUL_MOVE_BOUNCE = 1, /* flies diagonally and bounces off walls */
+    SKUL_MOVE_WALL = 2    /* flies to a wall, then follows it */
+};
+
+/* Actor 'SKUL': an enemy that circles, bounces or follows walls. */
+struct SkulActor {
+    /* 0x000 */ u8 _pad0[0xC];
+    /* 0x00C */ JGeometry::TVec3<f32> mPos;
+    /* 0x018 */ u8 _pad18[0x3C - 0x18];
+    /* 0x03C */ JGeometry::TVec3<f32> mVel;
+    /* 0x048 */ u8 _pad48[0x230 - 0x48];
+    /* 0x230 */ s32 mOnWall;                      /* SKUL_MOVE_WALL: 1 once it has reached a wall */
+    /* 0x234 */ JGeometry::TVec3<f32> mHomePos;
+    /* 0x240 */ s32 mMoveType;                    /* SkulMoveType */
+    /* 0x244 */ s32 mAngle;                       /* SKUL_MOVE_CIRCLE */
+    /* 0x248 */ s32 mDirection;                   /* from the actor's parameters, meaning depends on mMoveType */
+    /* 0x24C */ s32 mReverse;                     /* SKUL_MOVE_WALL: 1 = the other way along the wall */
+    /* 0x250 */ s32 mFrameTimer;
+    /* 0x254 */ s32 mTurnCooldown;
+    /* 0x258 */ s32 mFrame;                       /* 0-4 */
+    /* 0x25C */ s32 mVisible;
+    /* 0x260 */ JGeometry::TVec3<f32> mTargetVel;
+    /* 0x26C */ f32 mAcceleration;
+    /* 0x270 */ JGeometry::TVec3<f32> mWallDir;   /* unit vector towards the wall it follows */
+    /* 0x27C */ u8 mBoxedIn;                      /* cleared by fn_802B21AC when it finds a free spot */
+};
+
 extern "C" char lbl_804A8588[];
 extern "C" const f32 lbl_805409D8;
 extern "C" const f32 lbl_805409DC;
