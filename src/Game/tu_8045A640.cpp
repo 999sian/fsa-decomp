@@ -57,23 +57,6 @@ struct SoundInfo_8045A640 {
             }
         }
     }
-    void getSoundInfo(JAISoundID soundID, char* sound) const {
-        u8* data = (u8*)mSoundTable->getData(soundID);
-        u8 typeID = mSoundTable->getTypeID(soundID);
-        if (data != NULL) {
-            switch (typeID) {
-            case 0x10:
-                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
-                break;
-            case 0x12:
-                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
-                break;
-            case 0x11:
-                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
-                break;
-            }
-        }
-    }
 };
 
 extern "C" void* getData__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
