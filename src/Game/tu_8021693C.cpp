@@ -47,9 +47,7 @@ static inline void TuBoxSetQuad(TuBox* box, f32 bx, f32 by, f32 ax, f32 ay, int 
 static inline f32 boxWidthFrom(const JGeometry::TBox2f* box, f32 left) { return box->f.x - left; }
 
 static inline f32 getBoxWidth(const JGeometry::TBox2f* box, f32& left) {
-    f32 right = box->f.x;
-    left = box->i.x;
-    return right - left;
+    return box->f.x - (left = box->i.x);
 }
 
 extern "C" u8* fn_802D6A9C(void);
@@ -69,7 +67,7 @@ extern "C" u8 fn_8021693C(TuBox* box, u32 param2) {
     if (!mask) return 0;
     result = 0;
     JGeometry::TBox2f* bounds = (JGeometry::TBox2f*)&box->mMinX;
-    if (boxWidthFrom(bounds, minX = bounds->i.x) > lbl_8053FC00 && bounds->getHeight() > lbl_8053FC00) {
+    if (getBoxWidth(bounds, minX) > lbl_8053FC00 && bounds->getHeight() > lbl_8053FC00) {
         JGeometry::TBox2f rect;
         minY = box->mMinY;
         JGeometry::TVec2<f32> maximum(box->mMaxY, box->mMaxX);
