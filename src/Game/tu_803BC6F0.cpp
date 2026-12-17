@@ -2669,108 +2669,114 @@ extern "C" void fn_803C4628(u8* this_) {
 #pragma opt_strength_reduction on
 #pragma opt_propagation on
 #pragma opt_lifetimes on
+// State handler FILE_SELECT_ERASE_FILE: erases the selected save file. The file's panels (or its message box)
+// and the two buttons slide away and fade out, then the message box comes in; when the animation is over the
+// file is reset to its defaults and the writing of the save data to the memory card starts.
 extern "C" void fn_803C5190(u8* p) {
+    FileSelectMenu* menu = (FileSelectMenu*)p;
     const u8* timing = lbl_8050DB0C;
-    s16 a = *(s16*)(timing + 0x21c);
-    s16 b = *(s16*)(timing + 0x21e);
-    s16 c = *(s16*)(timing + 0x220);
-    s16 d = *(s16*)(timing + 0x222);
-    s16 e = *(s16*)(timing + 0x224);
-    s16 f = *(s16*)(timing + 0x226);
-    s16 g = *(s16*)(timing + 0x228);
-    s32 sum = a + b;
-    s32 lim = c + d + e;
+    s16 slideOutStart = *(s16*)(timing + 0x21c);
+    s16 slideOutFrames = *(s16*)(timing + 0x21e);
+    s16 buttonStart = *(s16*)(timing + 0x220);
+    s16 buttonFrames = *(s16*)(timing + 0x222);
+    s16 buttonDelay = *(s16*)(timing + 0x224);
+    s16 messageStart = *(s16*)(timing + 0x226);
+    s16 messageFrames = *(s16*)(timing + 0x228);
+    s32 slideOutEnd = slideOutStart + slideOutFrames;
+    s32 end = buttonStart + buttonFrames + buttonDelay;
     s32 i;
 
-    if (f < sum) {
-        f = sum;
+    if (messageStart < slideOutEnd) {
+        messageStart = slideOutEnd;
     }
-    if (lim < f + g) {
-        lim = f + g;
+    if (end < messageStart + messageFrames) {
+        end = messageStart + messageFrames;
     }
 
-    *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= sum) {
-        if ((p[0x115] & (u8)(1 << *(s32*)(p + 0xa4))) != 0) {
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + 0x20), b, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
+    menu->mFrame = menu->mFrame + 1;
+    if (menu->mFrame > slideOutStart && menu->mFrame <= slideOutEnd) {
+        if ((menu->mMessageFiles & (u8)(1 << menu->mSelectedFile)) != 0) {
+            ((Fn5Fn)fn_80402B10)(menu->mMessageBoxPane, slideOutFrames, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(menu->mMessageBoxPane, slideOutFrames, menu->mMessageBoxPane->alpha, 0);
             bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
-            if (*(s16*)(p + 0xd8) == sum) {
-                PaneState_MoveFromCenter(*(void**)(p + 0x20), lbl_80543498, lbl_80543458);
-                *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-                ((PaneObjVt*)*(void**)(*(u8**)(p + 0x20) + 0x4))->v9(0);
+            if (menu->mFrame == slideOutEnd) {
+                PaneState_MoveFromCenter(menu->mMessageBoxPane, lbl_80543498, lbl_80543458);
+                menu->mMessageBoxPane->field20 = 0;
+                menu->mMessageBoxPane->pane->setAlpha(0);
                 bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
-                *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+                menu->mMessageBoxPane->alphaFrame = 0;
             }
         } else {
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + 0x14), b, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + 0x18), b, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + 0x1c), b, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
+            ((Fn5Fn)fn_80402B10)(menu->mInfoPanes[0], slideOutFrames, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(menu->mInfoPanes[0], slideOutFrames, menu->mInfoPanes[0]->alpha, 0);
+            ((Fn5Fn)fn_80402B10)(menu->mInfoPanes[1], slideOutFrames, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(menu->mInfoPanes[1], slideOutFrames, menu->mInfoPanes[1]->alpha, 0);
+            ((Fn5Fn)fn_80402B10)(menu->mInfoPanes[2], slideOutFrames, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(menu->mInfoPanes[2], slideOutFrames, menu->mInfoPanes[2]->alpha, 0);
             bindPanes(p, 4, 0x14, 0, sPanelNames, 0x51, 0x132);
             bindPanes(p, 8, 0x14, 0, sPanelFrontNames, 0x13, 0x183);
         }
-        if (*(s16*)(p + 0xd8) == sum) {
-            *(s32*)(p + 0x84) = 0x5f;
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x5466743031ULL)), *(s32*)(p + 0x84), 0, 0, 0);
-            if (*(u32*)(p + 0x84) == 0x60 || *(u32*)(p + 0x84) == 0x64) {
-                *(s32*)(p + 0xb0) = 0x5a;
+        if (menu->mFrame == slideOutEnd) {
+            menu->mPromptId = 0x5f;
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mMainScreen->search(0x5466743031ULL)), menu->mPromptId, 0, 0, 0); // 'Tft01'
+            if ((u32)menu->mPromptId == 0x60 || (u32)menu->mPromptId == 0x64) {
+                menu->mPromptTimer = 90;
             }
-            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 4))->search(0x5464623031ULL)), 0x67, 0, 0, 0);
+            FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(menu->mPanelScreen->search(0x5464623031ULL)), 0x67, 0, 0, 0); // 'Tdb01'
         }
     }
     for (s32 row = 0; row < 2; row++) {
-        if (*(s16*)(p + 0xd8) > c + row * e) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_80543458, lbl_8054349C, 0);
-            fn_80402628(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
+        // p + row * 4 + 0x24 is mButtonPanes[row], p[0x19f + i] is mButtonAlphas[i]
+        if (menu->mFrame > buttonStart + row * buttonDelay) {
+            fn_80402940(*(void**)(p + row * 4 + 0x24), buttonFrames, lbl_80543458, lbl_8054349C, 0);
+            fn_80402628(*(void**)(p + row * 4 + 0x24), buttonFrames, (*(PaneState**)(p + row * 4 + 0x24))->alpha, 0);
             switch (row) {
             case 0: {
-                const u64* key;
-                for (i = 0, key = sStartButtonNames; i < 4; i++, key++) {
-                    fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
+                const u64* name;
+                for (i = 0, name = sStartButtonNames; i < 4; i++, name++) {
+                    fn_804023D0(*(void**)(p + row * 4 + 0x24), menu->mMainScreen->search(*name), p[0x19f + i]);
                 }
                 break;
             }
             case 1: {
-                const u64* key;
-                for (i = 0, key = sCopyButtonNames; i < 4; i++, key++) {
-                    fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
+                const u64* name;
+                for (i = 0, name = sCopyButtonNames; i < 4; i++, name++) {
+                    fn_804023D0(*(void**)(p + row * 4 + 0x24), menu->mMainScreen->search(*name), p[0x19f + i]);
                 }
                 break;
             }
             case 2: {
-                const u64* key;
-                for (i = 0, key = sDeleteButtonNames; i < 4; i++, key++) {
-                    fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
+                const u64* name;
+                for (i = 0, name = sDeleteButtonNames; i < 4; i++, name++) {
+                    fn_804023D0(*(void**)(p + row * 4 + 0x24), menu->mMainScreen->search(*name), p[0x19f + i]);
                 }
                 break;
             }
             case 3: {
-                const u64* key;
-                for (i = 0, key = sBackButtonNames; i < 4; i++, key++) {
-                    fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
+                const u64* name;
+                for (i = 0, name = sBackButtonNames; i < 4; i++, name++) {
+                    fn_804023D0(*(void**)(p + row * 4 + 0x24), menu->mMainScreen->search(*name), p[0x19f + i]);
                 }
                 break;
             }
             }
         }
     }
-    if (*(s16*)(p + 0xd8) > f) {
-        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), g, 0, lbl_80543498, lbl_80543458);
-        fn_80402628(*(void**)(p + 0x20), g, 0, *(u8*)(*(u8**)(p + 0x20) + 0x28));
-        const u64* key;
-        for (i = 0, key = sMessageBoxNames; i < 9; i++, key++) {
-            fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*key), p[0x196 + i]);
+    if (menu->mFrame > messageStart) {
+        ((Fn5Fn)fn_80402B10)(menu->mMessageBoxPane, messageFrames, 0, lbl_80543498, lbl_80543458);
+        fn_80402628(menu->mMessageBoxPane, messageFrames, 0, menu->mMessageBoxPane->alpha);
+        const u64* name;
+        for (i = 0, name = sMessageBoxNames; i < 9; i++, name++) {
+            fn_804023D0(menu->mMessageBoxPane, menu->mPanelScreen->search(*name), p[0x196 + i]);
         }
     }
-    if (*(s16*)(p + 0xd8) > lim) {
-        fn_803B933C(lbl_8050EC80, *(void**)(p + 0x5c), *(u32*)(p + 0xa4));
-        fn_803BACF8(*(void**)(p + 0x5c), (u8)*(u32*)(p + 0xa4));
-        fn_803B9CCC(lbl_8051C1A0, *(void**)(p + 0x5c), 0x258, 0);
-        p[0x112] = p[0x110];
-        p[0x110] = 0x21;
+    if (menu->mFrame > end) {
+        // Reset the file, update its checksum, and write all three files.
+        fn_803B933C(lbl_8050EC80, menu->mSaveFiles, menu->mSelectedFile);
+        fn_803BACF8(menu->mSaveFiles, (u8)(u32)menu->mSelectedFile);
+        fn_803B9CCC(lbl_8051C1A0, menu->mSaveFiles, FILE_SELECT_SAVE_SIZE, 0);
+        menu->mPreviousState = menu->mState;
+        menu->mState = FILE_SELECT_ERASE_WRITE;
     }
 }
 extern "C" void fn_803C579C(char* this_) {
