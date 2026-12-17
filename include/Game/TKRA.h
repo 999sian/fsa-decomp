@@ -38,8 +38,7 @@ enum TkraState {
 };
 
 enum {
-    TKRA_CHEST_TILE = 0x30,
-    TKRA_IMUP_AT_ONCE = 0x80000000   // IMUP spawn parameter's top bit
+    TKRA_CHEST_TILE = 0x30
 };
 
 struct TKRARewardFields {
