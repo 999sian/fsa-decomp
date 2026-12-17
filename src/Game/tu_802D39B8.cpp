@@ -529,8 +529,9 @@ extern "C" void fn_802D4874(u8* p, s32 x, u16 v, u32* out, u32* out2) {
     s32 base = (x < 8) ? 0 : x - 7;
     s32 idx;
     for (idx = 0; idx < 0x40; idx++) {
-        char* row = (char*)(roomArrays()->values2948) + idx * 2;
-        if (((u16*)row)[base * 64] == 0) {
+        const RoomArrays* rooms = roomArrays();
+        const u16* column = &rooms->values2948[0][idx];
+        if (column[base * 64] == 0) {
             roomArrays()->values2948[base][idx] = v;
             break;
         }
