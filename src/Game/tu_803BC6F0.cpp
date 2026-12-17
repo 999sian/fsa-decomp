@@ -654,18 +654,32 @@ static inline f32 paneOffsetX(const void* to, const void* from) {
 static inline void bindButtonPanes(u8* p, s32 row) {
     switch (row) {
     case 0:
-        bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sStartButtonNames[i]), p[0x19f + i]);
+        }
         break;
     case 1:
-        bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sCopyButtonNames[i]), p[0x19f + i]);
+        }
         break;
     case 2:
-        bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sDeleteButtonNames[i]), p[0x19f + i]);
+        }
         break;
     case 3:
-        bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sBackButtonNames[i]), p[0x19f + i]);
+        }
         break;
     }
+}
+
+// Shows message `id` in the text box called `name`
+static inline void setMenuText(u8* p, s32 layout, u64 name, s32 id) {
+    char* text = getStringPtr__10J2DTextBoxCFv((*(J2DPane**)(p + layout))->search(name));
+    FormatMessageAndMeasure(text, id, 0, 0, 0);
 }
 
 static inline void tu803C_max(s32* m, s32 v) {
