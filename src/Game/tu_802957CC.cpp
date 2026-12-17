@@ -266,7 +266,9 @@ struct HousObj {
     u8 tilesPlaced;            // 0x24C: its tiles are in the room map, so it's solid
     u8 pad24D[0x250 - 0x24d];
     JGeometry::TVec3f push;    // 0x250: what's left of the push
-    u8 pad25C[0x2b4 - 0x25c];
+    u8 pad25C[0x2ac - 0x25c];
+    s32 slideFade;             // 0x2AC: rises to 128 while it's pushed, then falls back to 0
+    u8 pad2B0[0x2b4 - 0x2b0];
     u8 areaClear;              // 0x2B4: from houseIsClearBox
     u8 pad2B5;
     u8 bottomDoorOpen;         // 0x2B6: set once the house stands against a door tile
