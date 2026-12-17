@@ -1,5 +1,6 @@
 // TU 0x802ef76c-0x802f032c — Actor 'LTEV' (Light / Fog Color Transition Controller, misdecoded as FOEV).
 #include "Game/esd/types.h"
+#include "Game/Ltev.h"
 
 extern "C" void fn_80128C58(u8 a);
 extern "C" void fn_8013A884(u32* color);
