@@ -1,4 +1,5 @@
 #include "Game/SinitPoolChain.h"
+#include "Game/TotalScreen.h"
 #include "types.h"
 #include "JSystem/J2D/J2DPane.h"
 #include "JSystem/J2D/J2DScreen.h"
@@ -271,14 +272,14 @@ extern "C" void fn_803D7098(u8* screen) {
     u8 playersReady = 0;
     u8 choicesReady = 0;
 
-    *(s32*)(screen + 0x60) += 1;
-    if (*(s32*)(screen + 0x60) > 4) {
+    ((TotalScreen*)screen)->mOpenTimer += 1;
+    if (((TotalScreen*)screen)->mOpenTimer > TOTAL_SCREEN_TITLE_DELAY) {
         titleReady = fn_80402940(*(void**)(screen + 0x30), 0x16, 0, lbl_80543530, lbl_80543534);
     }
-    if (*(s32*)(screen + 0x60) > 0x10) {
+    if (((TotalScreen*)screen)->mOpenTimer > TOTAL_SCREEN_PROMPT_DELAY) {
         promptReady = fn_80402940(*(void**)(screen + 0x48), 0x18, 0, lbl_80543530, lbl_80543534);
     }
-    if (*(s32*)(screen + 0x60) > 0) {
+    if (((TotalScreen*)screen)->mOpenTimer > 0) {
         playerIndex = 0;
         playerSlotBase = screen;
         for (; playerIndex < 4; playerIndex++) {
@@ -290,8 +291,8 @@ extern "C" void fn_803D7098(u8* screen) {
         choicesReady = 1;
     } else {
         choiceSlotBase = screen;
-        for (choiceIndex = 0, choiceDelay = 0; choiceIndex < 2; choiceDelay += 5, choiceSlotBase += 4, choiceIndex++) {
-            if (*(s32*)(screen + 0x60) > choiceDelay) {
+        for (choiceIndex = 0, choiceDelay = 0; choiceIndex < 2; choiceDelay += TOTAL_SCREEN_CHOICE_STAGGER, choiceSlotBase += 4, choiceIndex++) {
+            if (((TotalScreen*)screen)->mOpenTimer > choiceDelay) {
                 choicesReady = fn_80402940(*(void**)(choiceSlotBase + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
             }
         }
@@ -303,7 +304,7 @@ extern "C" void fn_803D7098(u8* screen) {
         screen[0x79] = screen[0x78];
         *(s16*)(screen + 0x6e) = 0;
         screen[0x7a] = 3;
-        screen[0x7f] = 1;
+        screen[0x7f] = TOTAL_SCREEN_CHOICES_READY;
         *(s16*)(screen + 0x70) = 1;
         selectedPlayer = *(s16*)(screen + 0x68);
         if (selectedPlayer >= 0 && selectedPlayer < 4) {
@@ -820,7 +821,7 @@ struct TotalPaneMover {
     u8 mData[0x2c];
 };
 
-#include "Game/TotalScreen.h"
+
 
 typedef void* (*FsaFind)(void*, u32, u32, u32);
 typedef void (*FsaSet1)(void*, void*);
