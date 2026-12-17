@@ -116,83 +116,85 @@ extern "C" void* fn_8018FB24(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_8018FBB8(void* this_) {
-    char* p = (char*)this_;
-    *(f32*)(p + 0x80) = -6.0f;
-    *(f32*)(p + 0x84) = -6.0f;
-    *(f32*)(p + 0x88) = 6.0f;
-    *(f32*)(p + 0x8c) = 6.0f;
-    *(f32*)(p + 0x60) = -6.0f;
-    *(f32*)(p + 0x64) = -6.0f;
-    *(f32*)(p + 0x68) = 6.0f;
-    *(f32*)(p + 0x6c) = 6.0f;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
+extern "C" void fn_8018FBB8(void* dgt2) {
+    // Initialize the actor's bounds, movement, and position history.
+    char* actorBytes = (char*)dgt2;
+    const f32 boundsHalfExtent = 6.0f;
+    *(f32*)(actorBytes + 0x80) = -boundsHalfExtent;
+    *(f32*)(actorBytes + 0x84) = -boundsHalfExtent;
+    *(f32*)(actorBytes + 0x88) = boundsHalfExtent;
+    *(f32*)(actorBytes + 0x8c) = boundsHalfExtent;
+    *(f32*)(actorBytes + 0x60) = -boundsHalfExtent;
+    *(f32*)(actorBytes + 0x64) = -boundsHalfExtent;
+    *(f32*)(actorBytes + 0x68) = boundsHalfExtent;
+    *(f32*)(actorBytes + 0x6c) = boundsHalfExtent;
+    *(s32*)(actorBytes + 0x248) = 0;
+    *(s32*)(actorBytes + 0x24c) = 0;
+    *(s32*)(actorBytes + 0x250) = 0;
+    *(s32*)(actorBytes + 0x234) = 0;
+    *(s32*)(actorBytes + 0x238) = 0;
+    *(s32*)(actorBytes + 0x23c) = 0;
+    *(s32*)(actorBytes + 0x240) = 0;
+    *(s32*)(actorBytes + 0x244) = 0;
 
-    dgt2CopyPos(p + 0x288, p);
-    dgt2CopyPos(p + 0x294, p);
-    dgt2CopyPos(p + 0x2a0, p);
-    dgt2CopyPos(p + 0x2ac, p);
-    dgt2CopyPos(p + 0x2b8, p);
-    dgt2CopyPos(p + 0x2c4, p);
+    dgt2CopyPos(actorBytes + 0x288, actorBytes);
+    dgt2CopyPos(actorBytes + 0x294, actorBytes);
+    dgt2CopyPos(actorBytes + 0x2a0, actorBytes);
+    dgt2CopyPos(actorBytes + 0x2ac, actorBytes);
+    dgt2CopyPos(actorBytes + 0x2b8, actorBytes);
+    dgt2CopyPos(actorBytes + 0x2c4, actorBytes);
 
-    char* q = p;
+    char* historyBank = actorBytes;
     for (s32 i = 0; i < 2; i++) {
-        dgt2CopyPos(q + 0x2d0, p);
-        dgt2CopyPos(q + 0x2dc, p);
-        dgt2CopyPos(q + 0x2e8, p);
-        dgt2CopyPos(q + 0x2f4, p);
-        dgt2CopyPos(q + 0x300, p);
-        dgt2CopyPos(q + 0x30c, p);
-        dgt2CopyPos(q + 0x318, p);
-        dgt2CopyPos(q + 0x324, p);
-        dgt2CopyPos(q + 0x330, p);
-        dgt2CopyPos(q + 0x33c, p);
-        q += 0x78;
+        dgt2CopyPos(historyBank + 0x2d0, actorBytes);
+        dgt2CopyPos(historyBank + 0x2dc, actorBytes);
+        dgt2CopyPos(historyBank + 0x2e8, actorBytes);
+        dgt2CopyPos(historyBank + 0x2f4, actorBytes);
+        dgt2CopyPos(historyBank + 0x300, actorBytes);
+        dgt2CopyPos(historyBank + 0x30c, actorBytes);
+        dgt2CopyPos(historyBank + 0x318, actorBytes);
+        dgt2CopyPos(historyBank + 0x324, actorBytes);
+        dgt2CopyPos(historyBank + 0x330, actorBytes);
+        dgt2CopyPos(historyBank + 0x33c, actorBytes);
+        historyBank += 0x78;
     }
 
-    *(s32*)(p + 0x3c0) = 0;
-    *(s32*)(p + 0x3c4) = 0;
-    *(s32*)(p + 0x3c8) = 0;
+    *(s32*)(actorBytes + 0x3c0) = 0;
+    *(s32*)(actorBytes + 0x3c4) = 0;
+    *(s32*)(actorBytes + 0x3c8) = 0;
 
-    u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
-    *seed = *seed * 0x19660du + 0x3c6ef35fu;
-    u32 bits = (*seed >> 9) | 0x3f800000u;
-    *(s32*)(p + 0x98) = (s32)(15.0f * (*(f32*)&bits - 1.0f));
-    *(s32*)(p + 0x25c) = *(s32*)(p + 0x98);
-    *(s32*)(p + 0x260) = *(s32*)(p + 0x98);
-    *(s32*)(p + 0x264) = -1;
-    dgt2SetVel(p);
-    *(f32*)(p + 0x284) = 0.0f;
-    *(s32*)(p + 0x23c) = 8;
-    *(f32*)(p + 0x44) = 0.0f;
-    *(f32*)(p + 0x40) = 0.0f;
-    *(f32*)(p + 0x3c) = 0.0f;
-    *(f32*)(p + 0x268) = 0.3f;
-    *(f32*)(p + 0x26c) = 1.0f;
-    *(f32*)(p + 0x270) = 1.0f;
-    *(f32*)(p + 0x274) = 0.0f;
-    *(f32*)(p + 0x278) = 1.3f;
+    u32* randomSeed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+    *randomSeed = *randomSeed * 0x19660du + 0x3c6ef35fu;
+    u32 randomFloatBits = (*randomSeed >> 9) | 0x3f800000u;
+    *(s32*)(actorBytes + 0x98) = (s32)(15.0f * (*(f32*)&randomFloatBits - 1.0f));
+    *(s32*)(actorBytes + 0x25c) = *(s32*)(actorBytes + 0x98);
+    *(s32*)(actorBytes + 0x260) = *(s32*)(actorBytes + 0x98);
+    *(s32*)(actorBytes + 0x264) = -1;
+    dgt2SetVel(actorBytes);
+    *(f32*)(actorBytes + 0x284) = 0.0f;
+    *(s32*)(actorBytes + 0x23c) = 8;
+    *(f32*)(actorBytes + 0x44) = 0.0f;
+    *(f32*)(actorBytes + 0x40) = 0.0f;
+    *(f32*)(actorBytes + 0x3c) = 0.0f;
+    *(f32*)(actorBytes + 0x268) = 0.3f;
+    *(f32*)(actorBytes + 0x26c) = 1.0f;
+    *(f32*)(actorBytes + 0x270) = 1.0f;
+    *(f32*)(actorBytes + 0x274) = 0.0f;
+    *(f32*)(actorBytes + 0x278) = 1.3f;
 
     if ((lbl_8053AB88 & 1) == 0) {
-        *(s32*)(p + 0x254) = 1;
+        *(s32*)(actorBytes + 0x254) = 1;
     } else {
-        *(s32*)(p + 0x254) = -1;
+        *(s32*)(actorBytes + 0x254) = -1;
     }
     lbl_8053AB88++;
     lbl_8053AB88 &= 1;
-    *(s32*)(p + 0xb0) = 0x12202;
-    *(s32*)(p + 0x230) = 0;
+    *(s32*)(actorBytes + 0xb0) = 0x12202;
+    *(s32*)(actorBytes + 0x230) = 0;
 
-    dgt2SetVel(p);
-    dgt2SetPoint(p + 0x2ac, p, -2);
-    dgt2SetPoint(p + 0x2b8, p, 2);
+    dgt2SetVel(actorBytes);
+    dgt2SetPoint(actorBytes + 0x2ac, actorBytes, -2);
+    dgt2SetPoint(actorBytes + 0x2b8, actorBytes, 2);
 }
 
 struct Dgt2Child { u8 pad[0x24]; s32 dead; u8 pad2[0xf4 - 0x28]; u32 flags; };
