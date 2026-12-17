@@ -93,8 +93,8 @@ public:
     /* 0x094 */ u16 field_94;
     /* 0x098 */ u32 field_98;
     /* 0x09C */ s32 field_9C;
-    /* 0x0A0 */ s32 field_A0;
-    /* 0x0A4 */ u32 field_A4;
+    /* 0x0A0 */ union { s32 field_A0; s32 mAttachedTo; };          /* actor handle it's stuck to, or the player who defeated it; -1 none */
+    /* 0x0A4 */ union { u32 field_A4; s32 mStunTimer; };           /* frames left; set by fn_801F3780 */
     /* 0x0A8 */ u32 field_A8;
     /* 0x0AC */ u32 field_AC;
     /* 0x0B0 */ union { u32 field_B0; u32 mFlagsB0; };
