@@ -528,24 +528,52 @@ extern "C" u8 fn_802F58A8(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
     return (u8)inBounds;
 }
 
-#pragma push
-#pragma opt_propagation off
-extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
-    f32 z = src[2];
+static inline void addWarpHeight(u8* this_, const f32* src, f32& z) {
     if (*(s32*)(this_ + 0xc21c) > 0) {
         f32 loX; f32 x;
         x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < lbl_80541510 * (f32)*(s32*)(this_ + 0x2380) + loX) {
+        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
             f32 loY; f32 y;
             y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < lbl_80541510 * (f32)*(s32*)(this_ + 0x2384) + loY) {
+            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
                 f32 dx = x - loX;
                 f32 dy = y - loY;
                 int ix; int iy;
                 ix = (s32)(0.125f * dx);
                 iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - lbl_80541510 * (f32)ix);
-                f32 fy = 0.125f * (dy - lbl_80541510 * (f32)iy);
+                f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
+                f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
+                u8* table = this_;
+                table += *(s32*)(this_ + 0x2388) * 4;
+                Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
+                f32 oneX = 1.0f - fx;
+                f32 oneY = 1.0f - fy;
+                z += oneY * (cell[0].z * oneX + cell[1].z * fx) + fy * (oneX * cell[65].z + fx * cell[66].z);
+            }
+        }
+    }
+}
+#pragma push
+#pragma opt_propagation off
+extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
+    f32 loX;
+    f32 x;
+    f32 loY;
+    f32 y;
+    f32 z = src[2];
+    if (*(s32*)(this_ + 0xc21c) > 0) {
+        x = src[0];
+        loX = *(f32*)(this_ + 0x2368);
+        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
+            y = src[1];
+            loY = *(f32*)(this_ + 0x236c);
+            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
+                x -= loX;
+                y -= loY;
+                int ix = (s32)(0.125f * x);
+                int iy = (s32)(0.125f * y);
+                f32 fx = 0.125f * (x - 8.0f * (f32)ix);
+                f32 fy = 0.125f * (y - 8.0f * (f32)iy);
                 u8* table = this_;
                 table += *(s32*)(this_ + 0x2388) * 4;
                 Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
@@ -2038,7 +2066,7 @@ extern "C" void fn_802FA3FC(void* mgr) {
     }
     __dt__10JUTTextureFv(tex, -1);
 }
-#pragma opt_lifetimes reset
+#pragma opt_loop_invariants off
 extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 paletteFlag, u8 shade, u8 alpha, s32* wave) {
     GXTexObj texture;
     s32 counts[16];
@@ -2082,7 +2110,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
     s32 palette;
     if ((plane&7)==0 || paletteFlag) palette=1;
     else palette=2;
-    int paletteOffset=palette*4+0x18;
+    s32 paletteOffset=palette*4+0x18;
     GXTlutObj* tlut=tluts;
     for (int i=0;i<16;i++,tlut++) {
         GXInitTlutObj(tlut,*(u8**)(self+paletteOffset)+i*0x20,GX_TL_RGB5A3,16);
@@ -2117,7 +2145,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                         if (tile) {
                             u16* list=*(u16**)(self+0x24);
                             for (int dy=0;dy<2;dy++) {
-                                for (int dx=0;dx<2;dx++) counts[(list[tile*4+dy*2+dx]>>12)&15]++;
+                                for (s32 dx=0;dx<2;dx++) counts[(list[tile*4+dy*2+dx]>>12)&15]++;
                             }
                         }
                     }
@@ -2160,7 +2188,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             s32 subY=ty;
                             for (int dy=0;dy<2;dy++,subY++) {
                                 f32 y=oy+(f32)(subY*8);
-                                for (int dx=0;dx<2;dx++) {
+                                for (s32 dx=0;dx<2;dx++) {
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
                                     if (((t>>12)&15)==pal) {
                                         WarpTileQuad802F(t,x+(f32)(dx*8),y,shifts[dy],shifts[dy+1]);
@@ -2179,7 +2207,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
                             for (int dy=0;dy<2;dy++,subY++) {
                                 f32 y=oy+(f32)(subY*8);
                                 s32 subX=tx;
-                                for (int dx=0;dx<2;dx++,subX++) {
+                                for (s32 dx=0;dx<2;dx++,subX++) {
                                     u16 t=(*(u16**)(self+0x24))[tile*4+dy*2+dx];
                                     if (((t>>12)&15)==pal) PlainTileQuad802F(t,ox+(f32)(subX*8),y);
                                 }
@@ -2191,7 +2219,7 @@ extern "C" void fn_802FAC10(u8* self, s32 plane, s32 scrollX, s32 scrollY, s32 p
         }
     }
 }
-
+#pragma opt_loop_invariants reset
 extern "C" void fn_8013B414(void*, void*, s32);
 extern "C" void fn_8013B004(void*, const GXColor*);
 extern "C" void* fn_8022BCD4(s32);
@@ -2206,11 +2234,10 @@ extern "C" const f32 lbl_80541588,lbl_8054158C,lbl_80541590,lbl_80541594;
 extern "C" void fn_8030DFE8(void*,s32);
 #pragma opt_common_subs on
 #pragma opt_strength_reduction off
-extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, u8 enabled, s32 effect, u8 opacity) {
+extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData, u8* viewportData, bool enabled, s32 effect, u8 opacity) {
     s32* rect=(s32*)rectData;
     s32* viewport=(s32*)viewportData;
-    JGeometry::TBox2<f32> box;
-    box.set((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
+    JGeometry::TBox2<f32> box((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
     fn_8013B414(lbl_8053AB10,&box,0);
     GXSetViewport(viewport[0],viewport[1],viewport[2],viewport[3],lbl_805414F8,lbl_80541518);
     GXSetScissor(viewport[0],viewport[1],viewport[2],viewport[3]);
@@ -2224,8 +2251,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         if (((((((u8*)registerPtr)[2]>>2)&7)-1)&7)==0 || self[0x134+player]!=0) special=1;
         u16 color=((u16*)(self+0x114))[special ? 1 : 2];
         fn_8013B3F0(lbl_8053AB10);
-        JGeometry::TBox2<f32> bg;
-        bg.set((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
+        JGeometry::TBox2<f32> bg((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
         GXColor rgb;
         s32 red=color&0x7c00;
         rgb.r=(red>>7)|(red>>12);
@@ -2237,7 +2263,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         fn_8013B004(&bg,&rgb);
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
-            if ((!RendererStage11_802F() && game[0x88]==0) || RendererFadeAlpha802F()<255) {
+            if ((!((u8)(__cntlzw((u32)(11 - *(s32*)(game + 0x4c))) >> 5)) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 s32 mode=(((u8*)registerPtr)[2]>>2)&7;
                 s32 selector=6;
                 if ((u32)mode<=1 || self[0x134+player]) selector=5;
@@ -2266,7 +2292,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         fn_8013B3F0(lbl_8053AB10);
         if ((((u8*)registerPtr)[0x17]>>3)&1) {
             u8* game=(u8*)lbl_8053AAF8;
-            if ((!RendererStage11_802F() && game[0x88]==0) || RendererFadeAlpha802F()<255) {
+            if ((!((u8)(__cntlzw((u32)(11 - *(s32*)(game + 0x4c))) >> 5)) && game[0x88]==0) || RendererFadeAlpha802F()<255) {
                 if (self[0x130+player]==1)
                     fn_802FAC10(self,((((u8*)registerPtr)[2]>>2)&7)+7,scrollX,scrollY,self[0x134+player],128,255,wave);
                 else if (self[0x130+player]==2)
@@ -2280,8 +2306,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
         else fade=game[0x88]==2;
         if (fade) {
             fn_8013B3F0(lbl_8053AB10);
-            JGeometry::TBox2<f32> overlay;
-            overlay.set((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
+            JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
             GXColor black;
             black.a=RendererFadeAlpha802F();
             black.r=0;black.g=0;black.b=0;
@@ -2329,8 +2354,7 @@ extern "C" void fn_802FB69C(u8* self, s32 player, s32 registerPtr, u8* rectData,
     }
     if (enabled && opacity<255) {
         fn_8013B3F0(lbl_8053AB10);
-        JGeometry::TBox2<f32> overlay;
-        overlay.set((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
+        JGeometry::TBox2<f32> overlay((f32)rect[0],(f32)rect[1],(f32)(rect[0]+rect[2]),(f32)(rect[1]+rect[3]));
         GXColor black={0,0,0,255-opacity};
         fn_8013B004(&overlay,&black);
     }
