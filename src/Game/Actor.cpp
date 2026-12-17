@@ -1392,23 +1392,15 @@ extern "C" u8 fn_801F2FAC(Actor* a) {
 }
 
 /* --- 0x801F305C: same sweep, but emit the default record when nothing hit --- */
-#pragma opt_strength_reduction off
+#pragma optimization_level 3
 extern "C" u32 fn_801F305C(Actor* a) {
-    u32 i;
-    u32 acc;
-    acc = 0;
-    for (i = acc; (s32)i < 4; i++) {
-        u32 buf[2];
-        if ((s32)i == (s32)fn_801F285C(a, 0, buf, 1, i)) {
-            acc = (fn_801F37AC(a, fn_8023B6CC(i), GetPlayerPosition(i), 0, buf[0], i) | acc) & 0xff;
-        }
-    }
-    if ((u8)acc == 0) {
+    u8 hit = fn_801F2FAC(a);
+    if (hit == 0) {
         return fn_801F2DB4(a, 0x4E554C4C, 0x4E554C4C, 0);
     }
-    return (u8)acc;
+    return hit;
 }
-#pragma opt_strength_reduction reset
+#pragma optimization_level reset
 /* --- 0x801F32F4: fill the four field_1AC bounds from the collision slots ---- */
 extern "C" void fn_801F32F4(Actor* a) {
     u8 ok = 0;
