@@ -3169,35 +3169,60 @@ inline void hitAll(char* p) {
     S32(p, 0x3ec) = -1;
     U8(p, 0xb98) = 1;
 }
-void fn_80276078(char* p) {
-    U8(p, 0xb98) = 0;
-    if (!fn_802413F0(p)) {
+// Updates the player hitbox from the current action and facing direction.
+void fn_80276078(char* player) {
+    U8(player, 0xb98) = 0;
+    if (!fn_802413F0(player)) {
         return;
     }
-    if (S32(p, 0x468) > 0) {
-        hitAll(p);
-    } else if (S32(p, 0x1240) == 0 || S32(p, 0x1240) == 2 || S32(p, 0x1240) == 3) {
-        switch (S32(p, 0x3dc)) {
-        case 0: hitR(p); break;
-        case 1: hitL(p); break;
-        case 2: hitD(p); break;
-        case 3: hitU(p); break;
+    if (S32(player, 0x468) > 0) {
+        hitAll(player);
+    } else if (S32(player, 0x1240) == 0 || S32(player, 0x1240) == 2 || S32(player, 0x1240) == 3) {
+        switch (S32(player, FORCED_MOVE_DIRECTION)) {
+        case FORCED_MOVE_POSITIVE_X:
+            hitR(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_X:
+            hitL(player);
+            break;
+        case FORCED_MOVE_POSITIVE_Y:
+            hitD(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_Y:
+            hitU(player);
+            break;
         }
-    } else if (fn_80241284(p) || fn_80241230(p)) {
-        hitAll(p);
-    } else if (fn_80241338(p)) {
-        switch (S32(p, 0x3dc)) {
-        case 0: hitU(p); break;
-        case 1: hitU(p); break;
-        case 2: hitL(p); break;
-        case 3: hitR(p); break;
+    } else if (fn_80241284(player) || fn_80241230(player)) {
+        hitAll(player);
+    } else if (fn_80241338(player)) {
+        switch (S32(player, FORCED_MOVE_DIRECTION)) {
+        case FORCED_MOVE_POSITIVE_X:
+            hitU(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_X:
+            hitU(player);
+            break;
+        case FORCED_MOVE_POSITIVE_Y:
+            hitL(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_Y:
+            hitR(player);
+            break;
         }
-    } else if (fn_802412E0(p)) {
-        switch (S32(p, 0x3dc)) {
-        case 0: hitL(p); break;
-        case 1: hitR(p); break;
-        case 2: hitU(p); break;
-        case 3: hitD(p); break;
+    } else if (fn_802412E0(player)) {
+        switch (S32(player, FORCED_MOVE_DIRECTION)) {
+        case FORCED_MOVE_POSITIVE_X:
+            hitL(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_X:
+            hitR(player);
+            break;
+        case FORCED_MOVE_POSITIVE_Y:
+            hitU(player);
+            break;
+        case FORCED_MOVE_NEGATIVE_Y:
+            hitD(player);
+            break;
         }
     }
 }
