@@ -176,131 +176,132 @@ extern SayaGame* lbl_8053AAF8;
 extern const f32 lbl_8053E5E0;
 #pragma opt_propagation off
 #pragma opt_lifetimes off
-extern "C" s32 fn_801A41D8(void* this_, void* a4, void* a5) {
-    u8* other;
-    s32 id;
-    s32 kind;
-    s32 result;
+// Resolve an overlapping player attack and apply the matching damage, deflection, or actor removal.
+extern "C" s32 fn_801A41D8(void* actor, void* hitBox, void* contactPosition) {
+    u8* attack;
+    s32 playerIndex;
+    s32 hitKind;
+    s32 hitResult;
     s32 room;
-    s32 handle;
-    s32 mode;
-    id = fn_8023AD54(a4, *(s32*)((u8*)this_+4), a5);
-    if (id < 0) return 0;
-    room = *(s32*)((u8*)this_+4);
-    u8 (*mgr)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-    if (mgr[1][room+0x31df] == 0 && *(f32*)((u8*)this_+0x14)>32.0f) return 0;
-    handle = fn_8023B358(id);
-    other = (u8*)ActorPool_GetByHandle(GetActorPool(), handle);
-    if (!other || *(s32*)(other+0x108)==0) return 0;
-    mode = 0;
-    if (*(u16*)(other+0x94)) kind = (*(u32*)((u8*)this_+0xb0)>>16)&0xff;
-    else { mode = 1; kind = *(u32*)((u8*)this_+0xb0)&0xff; }
-    if (kind==0) return 0;
-    result = 0;
-    if (id>=0) lbl_8053A100=id;
-    ((SayaActor*)this_)->v44();
-    if (mode==0) {
-        if (kind==6) {
-            f32 x = *(f32*)((u8*)this_+0xc)-*(f32*)(other+0xc);
-            f32 y = *(f32*)((u8*)this_+0x10)-*(f32*)(other+0x10);
-            s32 dir;
-            bool diff=false;
-            kind=4;
-            f32 angle=JMath::atanTable_.atan2_(-x,-y);
-            dir=*(s32*)((u8*)this_+0x98);
-            if ((dir^1)!=ClassifyBamAngleToQuadrant((u16)(s32)(angle*lbl_8053E5E0))) diff=true;
-            if (!diff) kind=1;
-            if (*(s32*)((u8*)this_+0xa4)) kind=1;
+    s32 attackHandle;
+    s32 hitMode;
+    playerIndex = fn_8023AD54(hitBox, *(s32*)((u8*)actor+4), contactPosition);
+    if (playerIndex < 0) return 0;
+    room = *(s32*)((u8*)actor+4);
+    u8 (*areaManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+    if (areaManager[1][room+0x31df] == 0 && *(f32*)((u8*)actor+0x14)>32.0f) return 0;
+    attackHandle = fn_8023B358(playerIndex);
+    attack = (u8*)ActorPool_GetByHandle(GetActorPool(), attackHandle);
+    if (!attack || (s32&)((Actor*)attack)->mHealth==0) return 0;
+    hitMode = 0;
+    if (*(u16*)(attack+0x94)) hitKind = (*(u32*)((u8*)actor+0xb0)>>16)&0xff;
+    else { hitMode = 1; hitKind = *(u32*)((u8*)actor+0xb0)&0xff; }
+    if (hitKind==0) return 0;
+    hitResult = 0;
+    if (playerIndex>=0) lbl_8053A100=playerIndex;
+    ((SayaActor*)actor)->v44();
+    if (hitMode==0) {
+        if (hitKind==6) {
+            f32 x = *(f32*)((u8*)actor+0xc)-*(f32*)(attack+0xc);
+            f32 y = *(f32*)((u8*)actor+0x10)-*(f32*)(attack+0x10);
+            s32 facing;
+            bool wrongSide=false;
+            hitKind=4;
+            f32 hitAngle=JMath::atanTable_.atan2_(-x,-y);
+            facing=*(s32*)((u8*)actor+0x98);
+            if ((facing^1)!=ClassifyBamAngleToQuadrant((u16)(s32)(hitAngle*lbl_8053E5E0))) wrongSide=true;
+            if (!wrongSide) hitKind=1;
+            if (*(s32*)((u8*)actor+0xa4)) hitKind=1;
         }
-        switch (kind) {
+        switch (hitKind) {
         default: case 0: case 4: case 6:
-            for (s32 i=0;i<4;i++) {
-                s32 h=fn_8023B358(i);
-                if (h>=0) {
-                    u8* a=(u8*)ActorPool_GetByHandle(GetActorPool(),h);
-                    if (a) *(s32*)(a+0x108)=0;
+            for (s32 slot=0;slot<4;slot++) {
+                s32 candidateHandle=fn_8023B358(slot);
+                if (candidateHandle>=0) {
+                    u8* candidate=(u8*)ActorPool_GetByHandle(GetActorPool(),candidateHandle);
+                    if (candidate) (s32&)((Actor*)candidate)->mHealth=0;
                 }
             }
-        case 2: case 5: result=0xff; break;
+        case 2: case 5: hitResult=0xff; break;
         case 1:
-            if (*(f32*)((u8*)this_+0x14)==lbl_8053E5D4) {
-                union { f32 f; u32 s; } out;
+            if (*(f32*)((u8*)actor+0x14)==lbl_8053E5D4) {
+                union { f32 f; u32 s; } randomBits;
                 f32 one = 1.0f;
-                SayaRandom* rnd = &lbl_8053AAF8->rnd;
-                rnd->seed = rnd->seed * 0x19660d + 0x3c6ef35f;
-                out.s = (rnd->seed >> 9) | 0x3f800000;
-                f32 r = out.f;
-                r -= one;
-                f32 vy = *(f32*)((u8*)this_+0x40);
-                *(JGeometry::TVec3<f32>*)((u8*)this_+0x3c)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0x3c),vy,4.0f+(one-2.0f*r));
-                *(JGeometry::TVec3<f32>*)((u8*)this_+0xc)=JGeometry::TVec3<f32>(*(f32*)((u8*)this_+0xc),*(f32*)((u8*)this_+0x10),*(f32*)((u8*)this_+0x14)+*(f32*)((u8*)this_+0x44));
+                SayaRandom* random = &lbl_8053AAF8->rnd;
+                random->seed = random->seed * 0x19660d + 0x3c6ef35f;
+                randomBits.s = (random->seed >> 9) | 0x3f800000;
+                f32 randomFraction = randomBits.f;
+                randomFraction -= one;
+                f32 velocityY = *(f32*)((u8*)actor+0x40);
+                *(JGeometry::TVec3<f32>*)((u8*)actor+0x3c)=JGeometry::TVec3<f32>(*(f32*)((u8*)actor+0x3c),velocityY,4.0f+(one-2.0f*randomFraction));
+                *(JGeometry::TVec3<f32>*)((u8*)actor+0xc)=JGeometry::TVec3<f32>(*(f32*)((u8*)actor+0xc),*(f32*)((u8*)actor+0x10),*(f32*)((u8*)actor+0x14)+*(f32*)((u8*)actor+0x44));
             }
-            *(s32*)((u8*)this_+0xd8)=0;
-            *(s32*)((u8*)this_+0xdc)=0;
-            *(s32*)(other+0x108)=0;
-            fn_801F3780(this_,0x12c);
-            fn_801F0E34(this_,0x30021,0);
-            result=0x32; break;
+            *(s32*)((u8*)actor+0xd8)=0;
+            *(s32*)((u8*)actor+0xdc)=0;
+            (s32&)((Actor*)attack)->mHealth=0;
+            fn_801F3780(actor,0x12c);
+            fn_801F0E34(actor,0x30021,0);
+            hitResult=0x32; break;
         case 7:
-            *(u8*)(other+0x11c)=0;
-            *(s32*)((u8*)this_+0x108)=0;
-            result=0xff; break;
+            ((Actor*)attack)->field_11C=0;
+            *(s32*)((u8*)actor+0x108)=0;
+            hitResult=0xff; break;
         case 3:
-            *(u8*)(other+0x11c)=0;
-            *(s32*)((u8*)this_+0x10c)=id;
-            fn_801F4694(this_);
-            ((SayaActor*)this_)->v24();
+            ((Actor*)attack)->field_11C=0;
+            *(s32*)((u8*)actor+0x10c)=playerIndex;
+            fn_801F4694(actor);
+            ((SayaActor*)actor)->v24();
             break;
         }
     } else {
-        if (kind==9) {
-            kind=4;
-            f32 x=*(f32*)((u8*)this_+0xc)-((f32*)GetPlayerPosition(id))[0];
-            f32 y=*(f32*)((u8*)this_+0x10)-((f32*)GetPlayerPosition(id))[1];
-            f32 angle=JMath::atanTable_.atan2_(-x,-y);
-            mode=*(s32*)((u8*)this_+0x98);
-            if (mode!=ClassifyBamAngleToQuadrant((u16)(s32)(angle*lbl_8053E5E0))) kind=5;
+        if (hitKind==9) {
+            hitKind=4;
+            f32 x=*(f32*)((u8*)actor+0xc)-((f32*)GetPlayerPosition(playerIndex))[0];
+            f32 y=*(f32*)((u8*)actor+0x10)-((f32*)GetPlayerPosition(playerIndex))[1];
+            f32 hitAngle=JMath::atanTable_.atan2_(-x,-y);
+            hitMode=*(s32*)((u8*)actor+0x98);
+            if (hitMode!=ClassifyBamAngleToQuadrant((u16)(s32)(hitAngle*lbl_8053E5E0))) hitKind=5;
         }
-        switch(kind) {
+        switch(hitKind) {
         case 8:
-            *(s32*)((u8*)this_+0x108)=0; result=0xff; break;
+            *(s32*)((u8*)actor+0x108)=0; hitResult=0xff; break;
         case 1: case 2: case 5: {
-            mode=*(s32*)((u8*)this_+0x108);
-            s32 health=mode-fn_8023B5B4(id);
-            *(u8*)(other+0x11c)=0;
+            hitMode=*(s32*)((u8*)actor+0x108);
+            s32 health=hitMode-fn_8023B5B4(playerIndex);
+            ((Actor*)attack)->field_11C=0;
             if (health<=0) {
-                *(s32*)((u8*)this_+0x108)=0;
-                fn_80235B68(id,*(s32*)((u8*)this_+0x198));
-                *(s32*)((u8*)this_+0x10c)=id;
-                result=0x14;
-            } else { *(s32*)((u8*)this_+0x108)=health; result=0xa; }
+                *(s32*)((u8*)actor+0x108)=0;
+                fn_80235B68(playerIndex,*(s32*)((u8*)actor+0x198));
+                *(s32*)((u8*)actor+0x10c)=playerIndex;
+                hitResult=0x14;
+            } else { *(s32*)((u8*)actor+0x108)=health; hitResult=0xa; }
             break;
         }
         case 4: case 6: case 11: case 16: case 17: case 18:
-            for (s32 i=0;i<4;i++) {
-                s32 h=fn_8023B358(i);
-                if (h>=0) {
-                    u8* a=(u8*)ActorPool_GetByHandle(GetActorPool(),h);
-                    other=a;
-                    if (a) *(s32*)(a+0x108)=0;
+            for (s32 slot=0;slot<4;slot++) {
+                s32 candidateHandle=fn_8023B358(slot);
+                if (candidateHandle>=0) {
+                    u8* candidate=(u8*)ActorPool_GetByHandle(GetActorPool(),candidateHandle);
+                    attack=candidate;
+                    if (candidate) (s32&)((Actor*)candidate)->mHealth=0;
                 }
             }
         default:
-            result=0xff; break;
+            hitResult=0xff; break;
         case 7:
-            SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24a,0,1,0,0,1,1.0f);
-            SpawnParticleEffect(*(s32*)(other+4),other+0xc,0x24b,0,1,0,0,1,1.0f);
-            *(u8*)(other+0x11c)=0;
-            *(u8*)((u8*)this_+0x11c)=0;
-            result=0xff; break;
+            SpawnParticleEffect(*(s32*)(attack+4),attack+0xc,0x24a,0,1,0,0,1,1.0f);
+            SpawnParticleEffect(*(s32*)(attack+4),attack+0xc,0x24b,0,1,0,0,1,1.0f);
+            ((Actor*)attack)->field_11C=0;
+            *(u8*)((u8*)actor+0x11c)=0;
+            hitResult=0xff; break;
         }
-        if (result && (kind==1 || kind==2 || kind==5)) {
-            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)((u8*)this_+0xc));
-            pos.sub(*(JGeometry::TVec3<f32>*)(other+0x3c));
-            fn_801F37AC(this_,0,&pos,3,0,-1);
+        if (hitResult && (hitKind==1 || hitKind==2 || hitKind==5)) {
+            JGeometry::TVec3<f32> impactPosition(*(JGeometry::TVec3<f32>*)((u8*)actor+0xc));
+            impactPosition.sub(*(JGeometry::TVec3<f32>*)(attack+0x3c));
+            fn_801F37AC(actor,0,&impactPosition,3,0,-1);
         }
     }
-    return result;
+    return hitResult;
 }
 #pragma opt_lifetimes reset
 #pragma opt_propagation reset
