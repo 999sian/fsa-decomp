@@ -3819,127 +3819,105 @@ extern "C" void fn_803C9F14(char* this_) {
 
 #pragma opt_propagation off
 #pragma opt_strength_reduction off
+#pragma opt_lifetimes off
 extern "C" void fn_803C9F80(u8* p) {
     const u8* base = lbl_804765D0;
-    const u8* tb = lbl_8050DB0C;
-    s32 m;
+    u8* tbl = lbl_8050DB0C;
     s32 order[2];
     u8* ord;
-    s32* out;
-    s32 h;
-    s32 g;
-    s32 f;
-    s32 e;
-    s32 d;
-    s32 c;
-    s32 b;
-    s32 a;
-    s32 sum;
     s32 off;
     s32 k;
-    s32 idx;
+    s32 rowOff;
+    u8* row;
+    s32 i;
+    s32 j;
     J2DPane* screen;
     const u64* keys;
-    e = *(s16*)(tb + 0x198);
-    d = *(s16*)(tb + 0x196);
-    a = *(s16*)(tb + 0x190);
-    b = *(s16*)(tb + 0x192);
-    c = *(s16*)(tb + 0x194);
-    f = *(s16*)(tb + 0x19a);
-    g = *(s16*)(tb + 0x19c);
-    h = *(s16*)(tb + 0x19e);
-    sum = a + b;
-    m = sum;
-    int total = e * 3;
-    total = d + total;
+    s16 step = *(s16*)(tbl + 0x198);
+    s16 rowTime = *(s16*)(tbl + 0x196);
+    s16 start = *(s16*)(tbl + 0x190);
+    s16 time = *(s16*)(tbl + 0x192);
+    s16 rowStart = *(s16*)(tbl + 0x194);
+    s16 c = *(s16*)(tbl + 0x19a);
+    s16 a = *(s16*)(tbl + 0x19c);
+    s16 b = *(s16*)(tbl + 0x19e);
+    rowOff = start + time;
+    int max = rowOff;
+    int total = step * 3;
+    total = rowTime + total;
+    total = rowStart + total;
+    if (max < total) {
+        max = total;
+    }
+    total = a + b;
     total = c + total;
-    if (m < total) m = total;
-    total = g + h;
-    total = f + total;
-    if (m < total) m = total;
+    if (max < total) {
+        max = total;
+    }
 
     ord = (u8*)order;
-    out = (s32*)ord;
-    for (s32 n = 0; n < 3; n++) {
+    s32* out = (s32*)ord;
+    for (s32 n = 0; n < 3; ++n) {
         if (n != *(s32*)(p + 0xa4)) {
             *out++ = n;
         }
     }
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    if (*(s16*)(p + 0xd8) > a) {
-        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), b, 0, 0.0f, lbl_80543498);
-        fn_80402628(*(void**)(p + 0x14), b, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
-        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), b, 0, 0.0f, lbl_80543498);
-        fn_80402628(*(void**)(p + 0x18), b, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
-        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), b, 0, 0.0f, lbl_80543498);
-        fn_80402628(*(void**)(p + 0x1c), b, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
-        {
-            s32 j = 0;
-            const u64* key = (const u64*)(base + 0x48);
-            for (; j < 0x51; j++, key++) {
-                screen = *(J2DPane**)(p + 4);
-                fn_804023D0(*(void**)(p + 0x14), screen->search(*key), p[0x132 + j]);
-            }
+    if (*(s16*)(p + 0xd8) > start) {
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, 0.0f, lbl_80543498);
+        fn_80402628(*(void**)(p + 0x14), time, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), time, 0, 0.0f, lbl_80543498);
+        fn_80402628(*(void**)(p + 0x18), time, *(u8*)(*(u8**)(p + 0x18) + 0x28), 0);
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x1c), time, 0, 0.0f, lbl_80543498);
+        fn_80402628(*(void**)(p + 0x1c), time, *(u8*)(*(u8**)(p + 0x1c) + 0x28), 0);
+        j = 0;
+        for (const u64* key = (const u64*)(base + 0x48); j < 0x51; j++, key++) {
+            screen = *(J2DPane**)(p + 4);
+            fn_804023D0(*(void**)(p + 0x14), screen->search(*key), p[0x132 + j]);
         }
-        {
-            const u64* key;
-            s32 j = 0;
-            key = (const u64*)(base + 0x2d0);
-            for (; j < 0x13; j++, key++) {
-                screen = *(J2DPane**)(p + 8);
-                fn_804023D0(*(void**)(p + 0x14), screen->search(*key), p[0x183 + j]);
-            }
+        j = 0;
+        for (const u64* key = (const u64*)(base + 0x2d0); j < 0x13; j++, key++) {
+            screen = *(J2DPane**)(p + 8);
+            fn_804023D0(*(void**)(p + 0x14), screen->search(*key), p[0x183 + j]);
         }
-        if (*(s16*)(p + 0xd8) <= sum) {
-            fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
+        if (*(s16*)(p + 0xd8) <= rowOff) {
+            fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), (f32)(*(s16*)(p + 0xd8) - start) / (f32)time);
         }
     }
 
-    u8* slots = p;
-    s32 row = 0;
-    s32 rowOff = 0;
-    for (; row < 4; row++, rowOff += e, slots += 4) {
-        if (*(s16*)(p + 0xd8) > c + rowOff) {
-            fn_80402940(*(void**)(slots + 0x24), d, 0.0f, lbl_8054349C, 0);
-            fn_80402628(*(void**)(slots + 0x24), d, *(u8*)(*(u8**)(slots + 0x24) + 0x28), 0);
-            switch (row) {
-            case 0: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x7f8);
-                for (; j < 4; j++, key++) {
-                    fn_804023D0(*(void**)(slots + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
+    row = p;
+    i = 0;
+    rowOff = 0;
+    for (; i < 4; i++, rowOff += step, row += 4) {
+        if (*(s16*)(p + 0xd8) > rowStart + rowOff) {
+            fn_80402940(*(void**)(row + 0x24), rowTime, 0.0f, lbl_8054349C, 0);
+            fn_80402628(*(void**)(row + 0x24), rowTime, *(u8*)(*(u8**)(row + 0x24) + 0x28), 0);
+            switch (i) {
+            case 0:
+                j = 0;
+                for (const u64* key = (const u64*)(base + 0x7f8); j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
-            }
-            case 1: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x7d8);
-                for (; j < 4; j++, key++) {
-                    fn_804023D0(*(void**)(slots + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
+            case 1:
+                j = 0;
+                for (const u64* key = (const u64*)(base + 0x7d8); j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
-            }
-            case 2: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x7b8);
-                for (; j < 4; j++, key++) {
-                    fn_804023D0(*(void**)(slots + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
+            case 2:
+                j = 0;
+                for (const u64* key = (const u64*)(base + 0x7b8); j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
-            }
-            case 3: {
-                const u64* key;
-                s32 j = 0;
-                key = (const u64*)(base + 0x798);
-                for (; j < 4; j++, key++) {
-                    fn_804023D0(*(void**)(slots + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
+            case 3:
+                j = 0;
+                for (const u64* key = (const u64*)(base + 0x798); j < 4; j++, key++) {
+                    fn_804023D0(*(void**)(row + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + j]);
                 }
                 break;
-            }
             }
         }
     }
@@ -3949,23 +3927,17 @@ extern "C" void fn_803C9F80(u8* p) {
     k = 0;
     off = 0;
     do {
-        if (*(s16*)(p + 0xd8) > f + off) {
+        if (*(s16*)(p + 0xd8) > c + off) {
             if (*(s32*)ord == 0) {
                 *(f32*)(p + 0x70) = fileX - *(f32*)(*(u8**)(p + 0x38) + 0xc);
                 *(f32*)(p + 0x64) = titleX - *(f32*)(*(u8**)(p + 0x44) + 0xc);
                 PaneState_MoveFromCenter(*(void**)(p + 0x38 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x70));
                 PaneState_MoveFromCenter(*(void**)(p + 0x44 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x64));
             } else if (*(s32*)ord == 1) {
-                {
-                    f32 from = *(f32*)(*(u8**)(p + 0x3c) + 0xc);
-                    f32 to = *(f32*)(*(u8**)(p + 0x40) + 0xc);
-                    *(f32*)(p + 0x74) = fileX - from + (f32)k * (to - from);
-                }
-                {
-                    f32 from = *(f32*)(*(u8**)(p + 0x48) + 0xc);
-                    f32 to = *(f32*)(*(u8**)(p + 0x4c) + 0xc);
-                    *(f32*)(p + 0x68) = titleX - from + (f32)k * (to - from);
-                }
+                f32 fileLeft = *(f32*)(*(u8**)(p + 0x3c) + 0xc);
+                *(f32*)(p + 0x74) = fileX - fileLeft + (f32)k * (*(f32*)(*(u8**)(p + 0x40) + 0xc) - fileLeft);
+                f32 titleLeft = *(f32*)(*(u8**)(p + 0x48) + 0xc);
+                *(f32*)(p + 0x68) = titleX - titleLeft + (f32)k * (*(f32*)(*(u8**)(p + 0x4c) + 0xc) - titleLeft);
                 PaneState_MoveFromCenter(*(void**)(p + 0x38 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x74));
                 PaneState_MoveFromCenter(*(void**)(p + 0x44 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x68));
             } else {
@@ -3974,100 +3946,100 @@ extern "C" void fn_803C9F80(u8* p) {
                 PaneState_MoveFromCenter(*(void**)(p + 0x38 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x78));
                 PaneState_MoveFromCenter(*(void**)(p + 0x44 + *(s32*)ord * 4), 0.0f, *(f32*)(p + 0x6c));
             }
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x38 + *(s32*)ord * 4), g, 0, lbl_80543498, 0.0f);
-            fn_80402628(*(void**)(p + 0x38 + *(s32*)ord * 4), g, 0, *(u8*)(*(u8**)(p + 0x38 + *(s32*)ord * 4) + 0x28));
-            idx = *(s32*)ord;
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x38 + *(s32*)ord * 4), a, 0, lbl_80543498, 0.0f);
+            fn_80402628(*(void**)(p + 0x38 + *(s32*)ord * 4), a, 0, *(u8*)(*(u8**)(p + 0x38 + *(s32*)ord * 4) + 0x28));
+            j = *(s32*)ord;
             keys = (const u64*)(base + 0x780);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x125]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x125]);
             keys = (const u64*)(base + 0x768);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x126]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x126]);
             keys = (const u64*)(base + 0x750);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x127]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x127]);
             keys = (const u64*)(base + 0x6c8);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x128]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x128]);
             keys = (const u64*)(base + 0x6b0);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x129]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x129]);
             keys = (const u64*)(base + 0x698);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12a]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12a]);
             keys = (const u64*)(base + 0x680);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12b]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12b]);
             keys = (const u64*)(base + 0x668);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12c]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12c]);
             keys = (const u64*)(base + 0x650);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12d]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12d]);
             keys = (const u64*)(base + 0x638);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12e]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12e]);
             keys = (const u64*)(base + 0x620);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x12f]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x12f]);
             keys = (const u64*)(base + 0x608);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x130]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x130]);
             keys = (const u64*)(base + 0x5f0);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x38 + idx * 4), screen->search(keys[idx]), p[0x131]);
+            fn_804023D0(*(void**)(p + 0x38 + j * 4), screen->search(keys[j]), p[0x131]);
 
-            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x44 + *(s32*)ord * 4), g, 0, lbl_80543498, 0.0f);
-            fn_80402628(*(void**)(p + 0x44 + *(s32*)ord * 4), g, 0, *(u8*)(*(u8**)(p + 0x44 + *(s32*)ord * 4) + 0x28));
-            idx = *(s32*)ord;
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x44 + *(s32*)ord * 4), a, 0, lbl_80543498, 0.0f);
+            fn_80402628(*(void**)(p + 0x44 + *(s32*)ord * 4), a, 0, *(u8*)(*(u8**)(p + 0x44 + *(s32*)ord * 4) + 0x28));
+            j = *(s32*)ord;
             keys = (const u64*)(base + 0x5d8);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x118]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x118]);
             keys = (const u64*)(base + 0x5c0);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x119]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x119]);
             keys = (const u64*)(base + 0x5a8);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11a]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11a]);
             keys = (const u64*)(base + 0x590);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11b]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11b]);
             keys = (const u64*)(base + 0x578);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11c]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11c]);
             keys = (const u64*)(base + 0x560);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11d]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11d]);
             keys = (const u64*)(base + 0x548);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11e]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11e]);
             keys = (const u64*)(base + 0x530);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x11f]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x11f]);
             keys = (const u64*)(base + 0x518);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x120]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x120]);
             keys = (const u64*)(base + 0x500);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x121]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x121]);
             keys = (const u64*)(base + 0x4e8);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x122]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x122]);
             keys = (const u64*)(base + 0x4d0);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x123]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x123]);
             keys = (const u64*)(base + 0x4b8);
             screen = *(J2DPane**)(p + 8);
-            fn_804023D0(*(void**)(p + 0x44 + idx * 4), screen->search(keys[idx]), p[0x124]);
+            fn_804023D0(*(void**)(p + 0x44 + j * 4), screen->search(keys[j]), p[0x124]);
         }
         k++;
-        off += h;
+        off += b;
         ord += 4;
     } while (k < 2);
 
     *(f32*)(p + *(s32*)(p + 0xa4) * 4 + 0x70) = paneOffsetX(*(void**)(p + 0x38), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x38));
     *(f32*)(p + *(s32*)(p + 0xa4) * 4 + 0x64) = paneOffsetX(*(void**)(p + 0x44), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x44));
-    if (*(s16*)(p + 0xd8) > m) {
+    if (*(s16*)(p + 0xd8) > max) {
         p[0x112] = p[0x110];
         p[0x110] = 0x19;
     }
