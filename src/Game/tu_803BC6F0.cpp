@@ -2679,7 +2679,6 @@ extern "C" void fn_803C5190(u8* p) {
     s16 g = *(s16*)(timing + 0x228);
     s32 sum = a + b;
     s32 lim = c + d + e;
-    const u64* key;
     s32 i;
 
     if (f < sum) {
@@ -2726,32 +2725,41 @@ extern "C" void fn_803C5190(u8* p) {
             fn_80402940(*(void**)(p + row * 4 + 0x24), d, lbl_80543458, lbl_8054349C, 0);
             fn_80402628(*(void**)(p + row * 4 + 0x24), d, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
             switch (row) {
-            case 0:
+            case 0: {
+                const u64* key;
                 for (i = 0, key = sStartButtonNames; i < 4; i++, key++) {
                     fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
                 }
                 break;
-            case 1:
+            }
+            case 1: {
+                const u64* key;
                 for (i = 0, key = sCopyButtonNames; i < 4; i++, key++) {
                     fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
                 }
                 break;
-            case 2:
+            }
+            case 2: {
+                const u64* key;
                 for (i = 0, key = sDeleteButtonNames; i < 4; i++, key++) {
                     fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
                 }
                 break;
-            case 3:
+            }
+            case 3: {
+                const u64* key;
                 for (i = 0, key = sBackButtonNames; i < 4; i++, key++) {
                     fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(*key), p[0x19f + i]);
                 }
                 break;
+            }
             }
         }
     }
     if (*(s16*)(p + 0xd8) > f) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), g, 0, lbl_80543498, lbl_80543458);
         fn_80402628(*(void**)(p + 0x20), g, 0, *(u8*)(*(u8**)(p + 0x20) + 0x28));
+        const u64* key;
         for (i = 0, key = sMessageBoxNames; i < 9; i++, key++) {
             fn_804023D0(*(void**)(p + 0x20), (*(J2DPane**)(p + 4))->search(*key), p[0x196 + i]);
         }
