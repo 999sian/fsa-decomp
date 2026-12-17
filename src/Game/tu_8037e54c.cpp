@@ -2872,7 +2872,7 @@ extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 mess
             u8* window = (u8*)lbl_8053AD78->sub[windowSlot];
             *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPosition;
             *(s32*)(window + 0x30) = actorHandle;
-            setActive(windowSlot, 6);
+            setActive(windowSlot, MESSAGE_WINDOW_START_POSITIONED);
             lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(windowSlot);
             lbl_8053AD78->wf8++;
             if (flags & 2) {
