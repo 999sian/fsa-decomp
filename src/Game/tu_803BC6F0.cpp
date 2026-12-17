@@ -622,7 +622,7 @@ static inline void bindFileSlot(u8* p, MenuSlots38* files, s32 slot) {
 
 // Whether file `slot`'s flag is set
 static inline bool isFileFlagged(const u8* p, s32 slot) {
-    return p[0x115] & (u8)(1 << slot);
+    return (p[0x115] & (u8)(1 << slot)) ? true : false;
 }
 
 // Binds the panes of file `slot`'s title
@@ -2673,7 +2673,7 @@ extern "C" void fn_803C4330(char* p) {
     }
 }
 
-#pragma opt_propagation on
+#pragma opt_propagation off
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
 extern "C" void fn_803C4628(u8* p) {
@@ -2697,14 +2697,14 @@ extern "C" void fn_803C4628(u8* p) {
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (*(s16*)(p + 0xd8) > a && *(s16*)(p + 0xd8) <= end) {
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], b, 0,
-                    paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]),
-                    paneOffsetX(files->slot[2], files->slot[*(s32*)(p + 0xa4)]));
+        fn_80402940(files->slot[*(s32*)(p + 0xa4)], b,
+                    *(f32*)(files->slot[0] + 0xc) - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc),
+                    *(f32*)(files->slot[2] + 0xc) - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc), 0);
         fn_80402628(files->slot[*(s32*)(p + 0xa4)], b, files->slot[*(s32*)(p + 0xa4)][0x28], 0);
         bindFileSlot(p, files, *(s32*)(p + 0xa4));
         if (*(s16*)(p + 0xd8) == end) {
             PaneState_MoveFromCenter(files->slot[*(s32*)(p + 0xa4)], lbl_80543498,
-                                     paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]));
+                                     paneCenterX(files->slot[0]) - paneCenterX(files->slot[*(s32*)(p + 0xa4)]));
             *(s16*)(files->slot[*(s32*)(p + 0xa4)] + 0x20) = 0;
             (*(J2DPane**)(files->slot[*(s32*)(p + 0xa4)] + 4))->setAlpha(0);
             bindFileSlot(p, files, *(s32*)(p + 0xa4));
@@ -2717,15 +2717,22 @@ extern "C" void fn_803C4628(u8* p) {
             fn_803CE4CC((char*)p);
             *(s32*)(p + 0x80) = 0;
         }
-        if (isFileFlagged(p, *(s32*)(p + 0xa4))) {
-            ((void (*)(char*, f32))fn_803BC6F0)((char*)p, lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
+        s32 slot = *(s32*)(p + 0xa4);
+        bool flagged = isFileFlagged(p, slot);
+        if (flagged) {
+            fn_803BC6F0((char*)p, slot, lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
         }
     }
 
     if (*(s16*)(p + 0xd8) > c) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), d, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x20), d, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
-        bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
+        const u64* name;
+        s32 i;
+        for (i = 0, name = sMessageBoxNames; i < 9; i++, name++) {
+            J2DPane* pane = (*(J2DPane**)(p + 4))->search(*name);
+            fn_804023D0(*(void**)(p + 0x20), pane, p[0x196 + i]);
+        }
     }
 
     if (*(s16*)(p + 0xd8) > e) {
@@ -2738,6 +2745,7 @@ extern "C" void fn_803C4628(u8* p) {
         p[0x110] = 0x24;
     }
 }
+#pragma opt_propagation on
 // State handler FILE_SELECT_ERASE_FILE: erases the selected save file. The file's panels (or its message box)
 // and the two buttons slide away and fade out, then the message box comes in; when the animation is over the
 // file is reset to its defaults and the writing of the save data to the memory card starts.
