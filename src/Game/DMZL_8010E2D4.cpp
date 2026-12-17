@@ -1192,8 +1192,8 @@ static inline void DMZLSpawnEffectAtCenter(u8* p) {
     *(u32*)&box.i.y = *(u32*)(camera + 0xd0);
     *(u32*)&box.f.x = *(u32*)(camera + 0xd4);
     *(u32*)&box.f.y = *(u32*)(camera + 0xd8);
-    f32 x = 0.5f * (box.i.x - box.f.x) + box.f.x;
     f32 y = 0.5f * (box.i.y - box.f.y) + box.f.y;
+    f32 x = 0.5f * (box.i.x - box.f.x) + box.f.x;
     pos.set(x, y, 0.0f);
     SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0xc5, 0, 0, 0, 0, 1);
 }
@@ -1316,8 +1316,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         fn_801D1F14(p + 0x2f4, lbl_8053C55C);
         *(f32*)(p + 0x324) = lbl_8053C58C;
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest3;
-        *(JGeometry::TVec3<f32>*)(p + 0x2e8) =
-            DMZLDivide(JGeometry::TVec3<f32>(dest3 - from4), lbl_8053C5B8);
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest3, from4, lbl_8053C5B8);
         fn_801D22DC(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
@@ -1338,8 +1337,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
             fn_80230498(i, &from8, a, 255, -128, -128, 1);
         }
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest7;
-        *(JGeometry::TVec3<f32>*)(p + 0x2e8) =
-            DMZLDivide(JGeometry::TVec3<f32>(dest7 - from8), lbl_8053C5BC);
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest7, from8, lbl_8053C5BC);
         fn_801D22DC(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
@@ -1360,8 +1358,7 @@ extern "C" void fn_8010E7E8(void* this_, s32 state) {
         dest10.y += lbl_8053C5C0;
         JGeometry::TVec3<f32>* from = (JGeometry::TVec3<f32>*)GetPlayerPosition(0);
         *(JGeometry::TVec3<f32>*)(p + 0x2dc) = dest10;
-        *(JGeometry::TVec3<f32>*)(p + 0x2e8) =
-            DMZLDivide(JGeometry::TVec3<f32>(dest10 - *from), lbl_8053C5C4);
+        DMZLSetVelocity((JGeometry::TVec3<f32>*)(p + 0x2e8), dest10, *from, lbl_8053C5C4);
         fn_801D22DC(p + 0x32c, 0, 2, 0);
         fn_801D1F14(p + 0x32c, lbl_8053C55C);
         break;
