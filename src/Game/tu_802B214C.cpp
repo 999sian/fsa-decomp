@@ -99,129 +99,131 @@ extern "C" u8 fn_802B21AC(Actor* param_1, int param_2, f32* param_3)
 }
 
 extern "C" u8 fn_801F2618(Actor* a, Vec* out, u32 c);
-extern "C" void fn_802B21EC(Actor* param_1)
+/* Moves a skull one step along the wall it follows. mWallDir always points at the wall: it turns at an inner
+   corner (wall ahead) and at an outer corner (the wall ended), and stays where it was if it is boxed in. */
+extern "C" void fn_802B21EC(Actor* actor)
 {
-    u8* p = (u8*)param_1;
-    JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(p + 0xc);
-    JGeometry::TVec3<f32>* vel = (JGeometry::TVec3<f32>*)(p + 0x3c);
-    JGeometry::TVec3<f32>* acc = (JGeometry::TVec3<f32>*)(p + 0x270);
-    JGeometry::TVec3<f32> hitE;
-    JGeometry::TVec3<f32> hitD;
-    u8 hit1, hit2, hit3;
-    hitE.zero();
-    hitD.zero();
-    f32 factor;
-    f32 sign = lbl_805409D8;
-    JGeometry::TVec3<f32> posBak(*pos);
-    JGeometry::TVec3<f32> velBak(*vel);
-    JGeometry::TVec3<f32> accBak(*acc);
+    SkulActor* self = (SkulActor*)actor;
+    JGeometry::TVec3<f32>* pos = &self->mPos;
+    JGeometry::TVec3<f32>* vel = &self->mVel;
+    JGeometry::TVec3<f32>* wallDir = &self->mWallDir;
+    JGeometry::TVec3<f32> aheadNormal;
+    JGeometry::TVec3<f32> wallNormal;
+    u8 hitAhead, hitWall, hitAround;
+    aheadNormal.zero();
+    wallNormal.zero();
+    f32 cornerSteps;
+    f32 turn = lbl_805409D8;
+    JGeometry::TVec3<f32> startPos(*pos);
+    JGeometry::TVec3<f32> startVel(*vel);
+    JGeometry::TVec3<f32> startWallDir(*wallDir);
 
-    *(u8*)(p + 0x27c) = 0;
+    self->mBoxedIn = 0;
     *pos += *vel;
-    hit1 = fn_801F2618(param_1, &hitE, 0);
-    if (lbl_805409DC != acc->x) {
-        *(u8*)(p + 0x27c) = 1;
-        *pos += *acc;
-        hit2 = fn_801F2618(param_1, &hitD, 0);
-        if (hit1 == 1 && lbl_805409DC != hitE.y) {
-            if (acc->x > lbl_805409DC) {
+    hitAhead = fn_801F2618(actor, &aheadNormal, 0);
+    if (lbl_805409DC != wallDir->x) {
+        self->mBoxedIn = 1;
+        *pos += *wallDir;
+        hitWall = fn_801F2618(actor, &wallNormal, 0);
+        if (hitAhead == 1 && lbl_805409DC != aheadNormal.y) {
+            if (wallDir->x > lbl_805409DC) {
                 if (!(vel->y > lbl_805409DC)) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             } else {
                 if (vel->y > lbl_805409DC) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             }
-            factor = lbl_805409E4;
-            vel->x = -vel->y * sign;
-            acc->y = acc->x * sign;
+            cornerSteps = lbl_805409E4;
+            vel->x = -vel->y * turn;
+            wallDir->y = wallDir->x * turn;
             vel->y = lbl_805409DC;
-            acc->x = lbl_805409DC;
-        } else if (!hit2 || lbl_805409DC == hitD.x) {
-            if (acc->x > lbl_805409DC) {
+            wallDir->x = lbl_805409DC;
+        } else if (!hitWall || lbl_805409DC == wallNormal.x) {
+            if (wallDir->x > lbl_805409DC) {
                 if (vel->y > lbl_805409DC) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             } else {
                 if (!(vel->y > lbl_805409DC)) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             }
-            factor = lbl_805409E4;
-            vel->x = -vel->y * sign;
-            acc->y = acc->x * sign;
+            cornerSteps = lbl_805409E4;
+            vel->x = -vel->y * turn;
+            wallDir->y = wallDir->x * turn;
             vel->y = lbl_805409DC;
-            acc->x = lbl_805409DC;
-            JGeometry::TVec3<f32> oldPos(*pos);
-            JGeometry::TVec3<f32> sum(*vel);
-            sum *= factor;
-            sum += *acc;
-            *pos += sum;
-            hit3 = fn_801F2618(param_1, 0, 0);
-            if (!hit3) {
-                *pos = posBak;
-                *vel = velBak;
-                *acc = accBak;
+            wallDir->x = lbl_805409DC;
+            JGeometry::TVec3<f32> cornerPos(*pos);
+            JGeometry::TVec3<f32> step(*vel);
+            step *= cornerSteps;
+            step += *wallDir;
+            *pos += step;
+            hitAround = fn_801F2618(actor, 0, 0);
+            if (!hitAround) {
+                *pos = startPos;
+                *vel = startVel;
+                *wallDir = startWallDir;
                 *pos += *vel;
             } else {
-                *pos = oldPos;
+                *pos = cornerPos;
             }
         }
-    } else if (lbl_805409DC != acc->y) {
-        *(u8*)(p + 0x27c) = 1;
-        *pos += *acc;
-        hit2 = fn_801F2618(param_1, &hitD, 0);
-        if (hit1 == 1 && lbl_805409DC != hitE.x) {
-            if (acc->y > lbl_805409DC) {
+    } else if (lbl_805409DC != wallDir->y) {
+        self->mBoxedIn = 1;
+        *pos += *wallDir;
+        hitWall = fn_801F2618(actor, &wallNormal, 0);
+        if (hitAhead == 1 && lbl_805409DC != aheadNormal.x) {
+            if (wallDir->y > lbl_805409DC) {
                 if (!(vel->x > lbl_805409DC)) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             } else {
                 if (vel->x > lbl_805409DC) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             }
-            factor = lbl_805409E4;
-            vel->y = -vel->x * sign;
-            acc->x = acc->y * sign;
+            cornerSteps = lbl_805409E4;
+            vel->y = -vel->x * turn;
+            wallDir->x = wallDir->y * turn;
             vel->x = lbl_805409DC;
-            acc->y = lbl_805409DC;
-        } else if (!hit2 || lbl_805409DC == hitD.y) {
-            if (acc->y > lbl_805409DC) {
+            wallDir->y = lbl_805409DC;
+        } else if (!hitWall || lbl_805409DC == wallNormal.y) {
+            if (wallDir->y > lbl_805409DC) {
                 if (vel->x > lbl_805409DC) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             } else {
                 if (!(vel->x > lbl_805409DC)) {
-                    sign = lbl_805409E0;
+                    turn = lbl_805409E0;
                 }
             }
-            factor = lbl_805409E4;
-            vel->y = -vel->x * sign;
-            acc->x = acc->y * sign;
+            cornerSteps = lbl_805409E4;
+            vel->y = -vel->x * turn;
+            wallDir->x = wallDir->y * turn;
             vel->x = lbl_805409DC;
-            acc->y = lbl_805409DC;
-            JGeometry::TVec3<f32> oldPos(*pos);
-            JGeometry::TVec3<f32> sum(*vel);
-            sum *= factor;
-            sum += *acc;
-            *pos += sum;
-            hit3 = fn_801F2618(param_1, 0, 0);
-            if (!hit3) {
-                *pos = posBak;
-                *vel = velBak;
-                *acc = accBak;
+            wallDir->y = lbl_805409DC;
+            JGeometry::TVec3<f32> cornerPos(*pos);
+            JGeometry::TVec3<f32> step(*vel);
+            step *= cornerSteps;
+            step += *wallDir;
+            *pos += step;
+            hitAround = fn_801F2618(actor, 0, 0);
+            if (!hitAround) {
+                *pos = startPos;
+                *vel = startVel;
+                *wallDir = startWallDir;
                 *pos += *vel;
             } else {
-                *pos = oldPos;
+                *pos = cornerPos;
             }
         }
     }
-    if (*(u8*)(p + 0x27c) == 1) {
-        *pos = posBak;
-        *vel = velBak;
-        *acc = accBak;
+    if (self->mBoxedIn == 1) {
+        *pos = startPos;
+        *vel = startVel;
+        *wallDir = startWallDir;
     }
 }
 
