@@ -44,8 +44,6 @@ static inline void TuBoxSetQuad(TuBox* box, f32 bx, f32 by, f32 ax, f32 ay, int 
     box->mField14 = state;
 }
 
-static inline f32 boxWidthFrom(const JGeometry::TBox2f* box, f32 left) { return box->f.x - left; }
-
 static inline f32 getBoxWidth(const JGeometry::TBox2f* box, f32& left) {
     return box->f.x - (left = box->i.x);
 }
