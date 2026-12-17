@@ -630,14 +630,6 @@ extern "C" s32 fn_801A4FB4(u8* this_) {
 
 static inline s32 getQuadrant(s32 angle) { return ClassifyBamAngleToQuadrant(angle); }
 
-static inline bool isFacingAwayFromPlayer(u8* actor, s32 player) {
-    f32 x = *(f32*)(actor + 0xC) - ((f32*)GetPlayerPosition(player))[0];
-    f32 y = *(f32*)(actor + 0x10) - ((f32*)GetPlayerPosition(player))[1];
-    f32 angle = JMath::atanTable_.atan2_(-x, -y);
-    s32 facing = *(s32*)(actor + 0x98);
-    return facing != ClassifyBamAngleToQuadrant((u16)(s32)(angle * lbl_8053E5E0));
-}
-
 static inline f32 getSway(u8* actor) { return 3.5f - (s32)(*(s32*)(actor + 0x198) & 7); }
 
 
