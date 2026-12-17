@@ -1,0 +1,21 @@
+#ifndef GAME_LTEV_H
+#define GAME_LTEV_H
+
+enum LtevTransitionState {
+    LTEV_LOWER_LEVEL = 0,
+    LTEV_RAISE_LEVEL = 1,
+    LTEV_RAISE_LEVEL_ONLY = 2,
+    LTEV_HOLD_LIGHT = 4,
+    LTEV_WAIT_FOR_VISIBILITY = 5
+};
+
+enum {
+    LTEV_PRESET_DISABLED = -1,
+    LTEV_PRESET_MASK = 0xFF,
+    LTEV_ROOM_FLAG_SHIFT = 22,
+    LTEV_ROOM_FLAG_MASK = 0x1F,
+    LTEV_VISIBILITY_PRESET = 16,
+    LTEV_VISIBLE_LEVEL = 200
+};
+
+#endif
