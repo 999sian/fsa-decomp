@@ -44,6 +44,10 @@ static inline f32 pushLerp(f32 t, f32 lo, f32 hi) {
     return t * (hi - lo) + lo;
 }
 
+static inline f32 pushLerp2(f32 lo, f32 hi, f32 t) {
+    return t * (hi - lo) + lo;
+}
+
 static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     f32 dx = x1 - x2;
     f32 dy = y1 - y2;
@@ -79,21 +83,19 @@ static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __r
 extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
-    f32 s;
-    f32 lo;
-    f32 d;
 
-    dir.x = dir.y = dir.z = 0.0f;
+    dir.set(0.0f, 0.0f, 0.0f);
     if (a->z <= p[5]) {
-        d = JMAFastSqrt(pushDistSq(a->x, p[0], a->y, p[1]));
+        f32 d = JMAFastSqrt(pushDistSq(a->x, p[0], a->y, p[1]));
         if (d <= p[6]) {
             f32 t = pushRatio(d, p[6], p[7]);
-            lo = p[8];
-            lo += t * (p[9] - lo);
+            t = pushLerp(t, p[8], p[9]);
             dir.sub(*(const JGeometry::TVec3<f32>*)p, *a);
             dir.z = 0.0f;
             dir.normalize();
-            dir.scale(d >= lo ? lo : d);
+            f32 s = d - t;
+            s = s >= 0.0f ? t : d;
+            dir.scale(s);
         }
     }
     fn_801EB1F4((char*)p, (JGeometry::TVec3<f32>*)a, &b);
