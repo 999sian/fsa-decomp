@@ -98,7 +98,7 @@ extern f32 sincosTable___5JMath[];
 void* GetActorPool(void);
 s32 fn_801F7F58(void* a, void* b, void* c, s32 d, f32 e);
 void* ActorPool_GetByHandle(void* a, s32 b);
-u8 fn_801CC8E4(void);
+s32 fn_801CC8E4(void* actor);
 void fn_802BAA00(void* p);
 void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u32 n);
 void __ct__7FsaSlotFv(void);
@@ -130,7 +130,7 @@ extern "C" s32 fn_801E9B58(u8* param_1) {
     if (iVar2 >= 0 && iVar2 != *(s32*)(param_1 + 0x198)) {
         iVar3 = ActorPool_GetByHandle(GetActorPool(), iVar2);
         if ((param_1 = (u8*)iVar3) != NULL) {
-            if (((u8 (*)(void*))fn_801CC8E4)(param_1) != 0) {
+            if ((u8)fn_801CC8E4(param_1) != 0) {
                 iVar2 = -1;
             } else if (*(u32*)(param_1 + 0x1a0) == 0x46495245) {
                 fn_802BAA00(param_1);
