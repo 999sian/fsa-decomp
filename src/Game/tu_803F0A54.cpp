@@ -2274,17 +2274,23 @@ extern "C" void fn_803F9EA8(u8* p) {
 
 static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const u8* alphas, s32 n, f32 rate) {
     for (s32 i = 0; i < n; i++) {
-        ((Tu803FVObj*)menu->screen->search(tags[i]))->v9((s32)(alphas[i] * rate));
+        J2DPane* pane = menu->screen->search(tags[i]);
+        f32 alpha = alphas[i];
+        alpha *= rate;
+        ((Tu803FVObj*)pane)->v9((s32)alpha);
     }
 }
 
-static inline f32 tu803F_clampRate(f32 rate) {
-    if (rate < 0.0f) {
-        rate = 0.0f;
-    } else if (rate > 1.0f) {
-        rate = 1.0f;
+static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, const u8* base, const f32 rate) {
+    const u64* tags = (const u64*)(base + 0x158);
+    tags += row * 6;
+    u8* alphas = (u8*)menu + row * 6;
+    for (s32 i = 0; i < 6; i++, alphas++, tags++) {
+        J2DPane* pane = menu->screen->search(*tags);
+        f32 alpha = alphas[0x273];
+        alpha *= rate;
+        ((Tu803FVObj*)pane)->v9((s32)alpha);
     }
-    return rate;
 }
 
 #pragma opt_common_subs off
