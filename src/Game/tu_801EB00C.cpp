@@ -61,10 +61,12 @@ static inline f32 pushDist(const f32* p, const JGeometry::TVec3<f32>* v) {
 }
 
 #pragma gen_fsel on
+static inline f32 pushSelect(f32 test, f32 a, f32 b) {
+    return test >= 0.0f ? a : b;
+}
+
 static inline f32 pushLimit(f32 a, f32 b) {
-    f32 d = a - b;
-    d = d >= 0.0f ? b : a;
-    return d;
+    return pushSelect(a - b, b, a);
 }
 #pragma gen_fsel off
 
@@ -98,16 +100,14 @@ extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeome
 
     dir.set(0.0f, 0.0f, 0.0f);
     if (a->z <= p[5]) {
-        f32 d = JMAFastSqrt(pushDistSq(a->x, p[0], a->y, p[1]));
+        f32 d = pushDist(p, a);
         if (d <= p[6]) {
             f32 t = pushRatio(d, p[6], p[7]);
             t = pushLerp(t, p[8], p[9]);
             dir.sub(*(const JGeometry::TVec3<f32>*)p, *a);
             dir.z = 0.0f;
             dir.normalize();
-            f32 s = d - t;
-            s = s >= 0.0f ? t : d;
-            dir.scale(s);
+            dir.scale(pushLimit(d, t));
         }
     }
     fn_801EB1F4((char*)p, (JGeometry::TVec3<f32>*)a, &b);
