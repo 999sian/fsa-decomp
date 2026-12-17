@@ -585,123 +585,130 @@ extern "C" void fn_802C0EE0(char* p) {
     *(s32*)(p + 0x250) = 1;
 }
 
-extern "C" void fn_802C0F20(char* p) {
-    s32 t;
-    s32 v;
-    s32 w;
-    u32 g;
+// LSTI init (vtable slot 1): decodes the spawn parameter, then makes the item pop out of
+// the ground unless it was placed in the room. Items dropped by a player are added to the
+// room manager's list, so that they're still there when the room is entered again.
+extern "C" void fn_802C0F20(Lsti* item) {
+    s32 value;
+    s32 random;
+    s32 temp;
+    u32 screenY;
 
-    *(s32*)(p + 0x238) = *(s32*)(p + 0x90) & 0x7f;
-    t = *(s32*)(p + 0x238);
-    if (t == 0xb || t == 0x16) {
-        *(s32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 22) & 0x1f;
-        *(s32*)(p + 0x234) = (*(u32*)(p + 0x90) >> 7) & 0x1f;
-        *(s32*)(p + 0x240) = (*(u32*)(p + 0x90) >> 12) & 0x1f;
-        *(s32*)(p + 0x244) = (*(u32*)(p + 0x90) >> 17) & 0x1f;
+    item->mItem = (s32)item->field_90 & 0x7f;
+    value = item->mItem;
+    if (value == 0xb || value == 0x16) {
+        item->mItemLevel = (item->field_90 >> 22) & 0x1f;
+        item->mOrigin = (item->field_90 >> 7) & 0x1f;
+        item->field_240 = (item->field_90 >> 12) & 0x1f;
+        item->mOwner = (item->field_90 >> 17) & 0x1f;
     } else {
-        *(s32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 22) & 0x1f;
-        *(s32*)(p + 0x234) = (*(u32*)(p + 0x90) >> 7) & 0x1f;
-        *(s32*)(p + 0x240) = (*(u32*)(p + 0x90) >> 12) & 0x1f;
-        *(s32*)(p + 0x244) = (*(u32*)(p + 0x90) >> 17) & 0x1f;
-        if (*(s32*)(p + 0x244) >= 4) {
-            *(s32*)(p + 0x244) = -1;
+        item->mItemLevel = (item->field_90 >> 22) & 0x1f;
+        item->mOrigin = (item->field_90 >> 7) & 0x1f;
+        item->field_240 = (item->field_90 >> 12) & 0x1f;
+        item->mOwner = (item->field_90 >> 17) & 0x1f;
+        if (item->mOwner >= 4) {
+            item->mOwner = -1;
         }
     }
-    *(s32*)(p + 0xb0) = 0x20000;
-    *(u32*)(p + 0x264) = *(u32*)(p + 0x90);
+    item->mFlagsB0 = 0x20000;
+    item->mDropKey = item->field_90;
     {
-        f32 x = *(f32*)(p + 0xc);
-        f32 y = *(f32*)(p + 0x10);
-        *(f32*)(p + 0x268) = x;
-        *(f32*)(p + 0x26c) = y;
+        f32 x = item->mPos.x;
+        f32 y = item->mPos.y;
+        item->mDropX = x;
+        item->mDropY = y;
     }
-    v = *(u32*)(fn_802D6A9C() + 0x18);
+    // The room manager has the current screen's x at 0x14 and its y at 0x18.
+    random = *(u32*)(fn_802D6A9C() + 0x18);
     {
-        u8* m = fn_802D6A9C();
-        *(u32*)(p + 0x270) = (*(u32*)(p + 0x244) << 24) | ((*(u32*)(m + 0x14) & 0xff) << 16) | ((v & 0xff) << 8) | (*(u32*)(p + 4) & 0xff);
+        u8* roomManager = fn_802D6A9C();
+        item->mDropPlace = ((u32)item->mOwner << 24) | ((*(u32*)(roomManager + 0x14) & 0xff) << 16) | ((random & 0xff) << 8) | (item->mRoom & 0xff);
     }
-    *(f32*)(p + 0x60) = -8.0f;
-    *(f32*)(p + 0x64) = -8.0f;
-    *(f32*)(p + 0x68) = 8.0f;
-    *(f32*)(p + 0x6c) = 8.0f;
-    *(f32*)(p + 0x80) = -6.0f;
-    *(f32*)(p + 0x84) = -6.0f;
-    *(f32*)(p + 0x88) = 6.0f;
-    *(f32*)(p + 0x8c) = 6.0f;
-    t = *(s32*)(p + 0x234);
-    if (t == 0 || t == 2 || t == 3) {
-        Vec3f d;
-        *(s32*)(p + 0x230) = 0;
-        if (*(s32*)(p + 0x234) == 2) {
-            *(s32*)(p + 0x234) = 0;
+    item->field_60 = -8.0f;
+    item->field_64 = -8.0f;
+    item->field_68 = 8.0f;
+    item->field_6C = 8.0f;
+    *(f32*)((char*)item + 0x80) = -6.0f;
+    *(f32*)((char*)item + 0x84) = -6.0f;
+    item->field_88 = 6.0f;
+    item->field_8C = 6.0f;
+    value = item->mOrigin;
+    if (value == LSTI_DROPPED || value == LSTI_DROPPED_ALT || value == LSTI_POPPED_OUT) {
+        Vec3f wallNormal;
+        item->mState = LSTI_WAIT;
+        if (item->mOrigin == LSTI_DROPPED_ALT) {
+            item->mOrigin = LSTI_DROPPED;
         }
-        if (*(s32*)(p + 0x234) == 3) {
-            w = *(s32*)(p + 4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + w) != 0) {
-                w = fn_801CD664(2) + 1;
-                JGeometry::TVec3<f32> vec(0.0f, -(f32)w, 0.0f);
-                *(JGeometry::TVec3<f32>*)(p + 0x3c) = vec;
+        // Byte 0x131df + room: the room is seen from the side.
+        if (item->mOrigin == LSTI_POPPED_OUT) {
+            temp = item->mRoom;
+            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
+                temp = fn_801CD664(2) + 1;
+                JGeometry::TVec3<f32> velocity(0.0f, -(f32)temp, 0.0f);
+                *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             } else {
-                w = fn_801CD664(3) + 1;
-                JGeometry::TVec3<f32> vec(0.0f, 0.0f, (f32)w);
-                *(JGeometry::TVec3<f32>*)(p + 0x3c) = vec;
+                temp = fn_801CD664(3) + 1;
+                JGeometry::TVec3<f32> velocity(0.0f, 0.0f, (f32)temp);
+                *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             }
         } else {
-            w = *(s32*)(p + 4);
-            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + w) != 0) {
-                w = fn_801CD664(3) + 1;
-                v = fn_801CD664(5) - 2;
-                JGeometry::TVec3<f32> vec(lbl_80540C6C * (f32)v, 0.0f, (f32)w);
-                *(JGeometry::TVec3<f32>*)(p + 0x3c) = vec;
+            temp = item->mRoom;
+            if (*(u8*)((u32)fn_802D6A9C() + 0x131df + temp) != 0) {
+                temp = fn_801CD664(3) + 1;
+                random = fn_801CD664(5) - 2;
+                JGeometry::TVec3<f32> velocity(lbl_80540C6C * (f32)random, 0.0f, (f32)temp);
+                *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             } else {
-                w = fn_801CD664(3) + 2;
-                v = fn_801CD664(5) - 2;
-                s32 b = fn_801CD664(5) - 2;
-                JGeometry::TVec3<f32> vec(lbl_80540C6C * (f32)b, lbl_80540C6C * (f32)v, (f32)w);
-                *(JGeometry::TVec3<f32>*)(p + 0x3c) = vec;
+                temp = fn_801CD664(3) + 2;
+                random = fn_801CD664(5) - 2;
+                s32 randomX = fn_801CD664(5) - 2;
+                JGeometry::TVec3<f32> velocity(lbl_80540C6C * (f32)randomX, lbl_80540C6C * (f32)random, (f32)temp);
+                *(JGeometry::TVec3<f32>*)&item->mVel = velocity;
             }
         }
-        if (fn_801F2618(p, &d, 0)) {
-            if (d.x != lbl_80540C40) {
-                *(f32*)(p + 0x3c) = *(f32*)(p + 0x3c) * lbl_80540C64;
+        // Started inside a wall: move away from it instead.
+        if (fn_801F2618((char*)item, &wallNormal, 0)) {
+            if (wallNormal.x != lbl_80540C40) {
+                item->mVel.x = item->mVel.x * lbl_80540C64;
             }
-            if (d.y != lbl_80540C40) {
-                *(f32*)(p + 0x40) = *(f32*)(p + 0x40) * lbl_80540C64;
+            if (wallNormal.y != lbl_80540C40) {
+                item->mVel.y = item->mVel.y * lbl_80540C64;
             }
         }
-        if (*(s32*)(p + 0x234) == 0) {
+        if (item->mOrigin == LSTI_DROPPED) {
             Vec2f pos;
-            g = *(u32*)(fn_802D6A9C() + 0x18);
-            u8* mgr = fn_802D6A9C();
-            pos.x = *(f32*)(p + 0xc);
-            pos.y = *(f32*)(p + 0x10);
-            w = (*(u32*)(p + 0x244) << 24) | ((*(u32*)(mgr + 0x14) & 0xff) << 16) | ((g & 0xff) << 8) | (*(u32*)(p + 4) & 0xff);
-            v = *(u32*)(p + 0x90);
-            Vec2f tmp = pos;
-            fn_802D6F38(fn_802D6A9C(), (void*)v, &tmp, w, 1);
+            screenY = *(u32*)(fn_802D6A9C() + 0x18);
+            u8* roomManager = fn_802D6A9C();
+            pos.x = item->mPos.x;
+            pos.y = item->mPos.y;
+            temp = ((u32)item->mOwner << 24) | ((*(u32*)(roomManager + 0x14) & 0xff) << 16) | ((screenY & 0xff) << 8) | (item->mRoom & 0xff);
+            random = item->field_90;
+            Vec2f dropPos = pos;
+            fn_802D6F38(fn_802D6A9C(), (void*)random, &dropPos, temp, 1);
         }
-        *(s32*)(p + 0x248) = 0x96;
+        item->mBlinkTimer = LSTI_BLINK_FRAMES;
     } else {
-        *(s32*)(p + 0x230) = 0;
-        *(s32*)(p + 0x248) = 0;
+        item->mState = LSTI_WAIT;
+        item->mBlinkTimer = 0;
     }
-    *(s32*)(p + 0x24c) = 0xff;
-    *(s32*)(p + 0x250) = 1;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x254) = 0xb4;
+    item->mAlpha = 0xff;
+    item->mFadingOut = 1;
+    item->mIgnoreWallTimer = 0;
+    item->mLifetime = LSTI_LIFETIME;
     if (*(u8*)(lbl_8053AAF8 + 0x7f) == 0) {
-        if (*(s32*)(p + 0x234) == 0) {
-            *(s32*)(p + 0x254) = 0xb4;
+        if (item->mOrigin == LSTI_DROPPED) {
+            item->mLifetime = LSTI_LIFETIME;
         } else {
-            *(s32*)(p + 0x254) = 0x258;
+            item->mLifetime = LSTI_LONG_LIFETIME;
         }
     }
-    g = *(s32*)(p + 4);
-    if (*(u8*)((u32)fn_802D6A9C() + 0x131df + g) == 1) {
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-        *(f32*)(p + 0x14) = 0.0f;
-        *(f32*)(p + 0x40) = *(f32*)(p + 0x40) - *(f32*)(p + 0x44);
-        *(f32*)(p + 0x44) = 0.0f;
+    // Seen from the side, height is part of y.
+    screenY = item->mRoom;
+    if (*(u8*)((u32)fn_802D6A9C() + 0x131df + screenY) == 1) {
+        item->mPos.y = item->mPos.y - item->mPos.z;
+        item->mPos.z = 0.0f;
+        item->mVel.y = item->mVel.y - item->mVel.z;
+        item->mVel.z = 0.0f;
     }
 }
 
