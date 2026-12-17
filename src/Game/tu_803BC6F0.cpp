@@ -604,8 +604,7 @@ static inline void bindFilePanes(u8* p, s32 slot) {
 
 // Binds the panes of file `slot`'s title
 static inline void bindTitlePanes(u8* p, s32 slot) {
-    J2DPane* title = (*(J2DPane**)(p + 8))->search(sTitle01[slot]);
-    fn_804023D0(*(void**)(p + slot * 4 + 0x44), title, p[0x118]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitle01[slot]), p[0x118]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame01[slot]), p[0x119]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame02[slot]), p[0x11a]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame03[slot]), p[0x11b]);
