@@ -3,7 +3,7 @@
 #include "Game/esd/types.h"
 #include "JSystem/JGeometry/Vec.h"
 #define Vec ActorVec
-#include "Game/Actor.h"
+#include "Game/Rupy.h"
 #undef Vec
 #include "Game/ItemBase.h"
 #include "std/math.h"
@@ -919,7 +919,7 @@ extern "C" void fn_8032C664(u8* p) {
             break;
         }
         fn_801F71A4(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
-{ RupyRandomBits bits1; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits1; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits1.word=(rng[45]>>9)|0x3f800000U;
         *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits1.value-1.0f)) + 0x200;
@@ -1084,7 +1084,7 @@ extern "C" void fn_8032C664(u8* p) {
         }
         if (*(u16*)(p + 0x94) != 0x23 && *(u16*)(p + 0x94) != 0x24) {
             fn_801F71A4(p + 0x298, lbl_80541DF0 * JMath::sincosTable_.mTable[(u16)*(s32*)(p + 0x270) >> 5].first + lbl_80541DB4, lbl_80541DE4, lbl_80541DE4);
-{ RupyRandomBits bits2; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits2; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits2.word=(rng[45]>>9)|0x3f800000U;
             *(s32*)(p + 0x270) += (s32)(lbl_80541DF4 * (bits2.value-1.0f)) + 0x200;
@@ -1111,7 +1111,7 @@ extern "C" void fn_8032C664(u8* p) {
                     Actor_CreateByID(GetActorPool(), 0x52534e50, room, p + 0xc, 0, -1, -1);
                 }
             }
-{ RupyRandomBits bits3; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits3; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits3.word=(rng[45]>>9)|0x3f800000U;
             *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits3.value-1.0f)) + 0x3c;
@@ -1129,7 +1129,7 @@ extern "C" void fn_8032C664(u8* p) {
         }
         break;
     case 0xe:
-{ RupyRandomBits bits4; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits4; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits4.word=(rng[45]>>9)|0x3f800000U;
         *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits4.value-1.0f)) + 0x3c;
@@ -1166,7 +1166,7 @@ extern "C" void fn_8032C664(u8* p) {
                 detach__5ActorFv(p);
                 break;
             }
-{ RupyRandomBits bits5; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits5; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits5.word=(rng[45]>>9)|0x3f800000U;
             *(s32*)(p + 0x258) += (s32)(lbl_80541DF4 * (bits5.value-1.0f)) + 0x200;
@@ -1213,7 +1213,7 @@ extern "C" void fn_8032C664(u8* p) {
             (*(s32*)(p + 0x254))++;
             *(s32*)(p + 0x254) &= 3;
             if (*(s32*)(p + 0x254) == 0) {
-{ RupyRandomBits bits6; unsigned int* rng=(unsigned int*)lbl_8053AAF8;
+{ RupyRandomBits bits6; u32* rng=(u32*)lbl_8053AAF8;
  rng[45]=rng[45]*0x19660dU+0x3c6ef35fU;
  bits6.word=(rng[45]>>9)|0x3f800000U;
                 *(s32*)(p + 0x250) = (s32)(lbl_80541DFC * (bits6.value-1.0f)) + 0x3c;
