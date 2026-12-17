@@ -628,6 +628,16 @@ extern "C" s32 fn_801A4FB4(u8* this_) {
     return *(u8*)(this_ + 0xD4);
 }
 
+static inline bool isSameQuadrant(u16 a, u16 b) {
+    return ClassifyBamAngleToQuadrant(a) == ClassifyBamAngleToQuadrant(b);
+}
+
+static inline void turnToQuadrant(u16* angle, u16 goal) {
+    while (ClassifyBamAngleToQuadrant(*angle) != ClassifyBamAngleToQuadrant(goal)) {
+        fn_801F714C(angle, goal, 1, 0x1000);
+    }
+}
+
 #pragma opt_common_subs off
 #pragma dont_inline reset
 extern "C" s32 fn_801A5400(void* this_, void* a4, void* a5) {
