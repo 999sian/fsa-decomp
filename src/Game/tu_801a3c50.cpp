@@ -822,7 +822,7 @@ extern "C" void* ActorPool_GetByHandle(void* base, u32 id);
 extern "C" s32 fn_801A6108(void* this_, void* a4, void* a5) {
     void* base = GetActorPool();
     void* target = ActorPool_GetByHandle(base, (u32)this_);
-    return fn_801A5400(target, a4, a5);
+    return fn_801A5400((u8*)target, a4, a5);
 }
 
 static u8 lbl_804C6640[0x30];
