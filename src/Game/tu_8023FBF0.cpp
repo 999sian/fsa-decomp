@@ -900,6 +900,17 @@ inline BOOL isLinkOwnerCached(char* p) {
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
 
+inline BOOL isLinkOwnerOrdered(char* p) {
+    s32 n;
+    s32 linked;
+    u8 bit = 1 << S32(p, 4);
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
+    if (getModeOwnerCached(p) == 4) {
+        return isOutOfOrder(p, linked, n);
+    }
+    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
+}
+
 inline BOOL isLinkOwnerCached(char*);
 inline s32 getModeCached(const char*);
 extern "C" u8 fn_8023FC5C(u8* __restrict self) {
