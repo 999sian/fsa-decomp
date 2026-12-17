@@ -3165,7 +3165,7 @@ extern "C" void fn_803C6798(u8* p) {
     }
 }
 
-#pragma optimization_level 3
+#pragma opt_lifetimes off
 extern "C" void fn_803C70B8(u8* p) {
     u8* base = (u8*)lbl_804765D0;
     s32 t1b8 = *(s16*)(lbl_8050DB0C + 0x1b8);
@@ -3281,7 +3281,7 @@ extern "C" void fn_803C70B8(u8* p) {
         p[0x110] = 5;
     }
 }
-#pragma optimization_level 4
+#pragma opt_lifetimes reset
 extern "C" void fn_803C1054(u8* p);
 extern "C" void fn_803C02CC(u8* p);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
@@ -3355,9 +3355,10 @@ extern "C" void fn_803C7F7C(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x1a4);
     s16 b = *(s16*)(timing + 0x1a6);
+    s32 e;
     s32 c = *(s16*)(timing + 0x1a8);
     s32 d = *(s16*)(timing + 0x1aa);
-    s32 e = *(s16*)(timing + 0x1ac);
+    e = *(s16*)(timing + 0x1ac);
     s16 f = *(s16*)(timing + 0x1ae);
     s32 g = *(s16*)(timing + 0x1b0);
     s32 m = a + b;
@@ -3445,15 +3446,15 @@ extern "C" void fn_803C7F7C(u8* p) {
                 }
             } else if (*(s16*)(p + 0xd8) > f) {
                 fn_80402940(*(void**)(p + i * 4 + 0x38), g, *(f32*)(p + i * 4 + 0x70),
-                            *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + i * 4 + 0x38) + 0xc), 0);
+                            paneOffsetX(*(void**)(p + 0x3c), *(void**)(p + i * 4 + 0x38)), 0);
                 fn_80402940(*(void**)(p + i * 4 + 0x44), g, *(f32*)(p + i * 4 + 0x64),
-                            *(f32*)(*(u8**)(p + 0x48) + 0xc) - *(f32*)(*(u8**)(p + i * 4 + 0x44) + 0xc), 0);
+                            paneOffsetX(*(void**)(p + 0x48), *(void**)(p + i * 4 + 0x44)), 0);
             }
         }
     }
     if (*(s16*)(p + 0xd8) > m) {
-        *(f32*)(p + *(s32*)(p + 0xa0) * 4 + 0x70) = *(f32*)(*(u8**)(p + 0x3c) + 0xc) - *(f32*)(*(u8**)(p + *(s32*)(p + 0xa0) * 4 + 0x38) + 0xc);
-        *(f32*)(p + *(s32*)(p + 0xa0) * 4 + 0x64) = *(f32*)(*(u8**)(p + 0x48) + 0xc) - *(f32*)(*(u8**)(p + *(s32*)(p + 0xa0) * 4 + 0x44) + 0xc);
+        *(f32*)(p + *(s32*)(p + 0xa0) * 4 + 0x70) = paneOffsetX(*(void**)(p + 0x3c), *(void**)(p + *(s32*)(p + 0xa0) * 4 + 0x38));
+        *(f32*)(p + *(s32*)(p + 0xa0) * 4 + 0x64) = paneOffsetX(*(void**)(p + 0x48), *(void**)(p + *(s32*)(p + 0xa0) * 4 + 0x44));
         p[0x112] = p[0x110];
         p[0x110] = 0x1b;
     }
