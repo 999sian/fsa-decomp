@@ -83,34 +83,13 @@ void fn_8021F130(ActorGroup_8021F064* g) {
     }
 }
 
-#pragma opt_lifetimes off
-void fn_8021F1F0(ActorGroup_8021F064* g, s32 id) {
-    bool found;
-    s32* ptr;
-    s32 i;
-    if (g->mCount <= 0) {
-        return;
-    }
-    ptr = g->mIds;
-    found = false;
-    if (g->mCount <= 0) {
-        return;
-    }
-    i = found;
-    for (; i < g->mCount; i++, ptr++) {
-        if (!found) {
-            if (id == *ptr) {
-                found = true;
-            }
-        } else {
-            *(ptr - 1) = *ptr;
-        }
-    }
-    if (found) {
-        g->mCount--;
-    }
-}
 #pragma opt_lifetimes reset
+void fn_8021F1F0(ActorGroup_8021F064* g, s32 id) {
+    if (g->mCount <= 0) {
+        return;
+    }
+    removeId(&g->mCount, g->mIds, id);
+}
 }
 
 // ---- GrowableArray_PushBack_8021F25C.cpp ----
