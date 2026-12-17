@@ -287,7 +287,7 @@ static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
 }
 
 // Starts one of the ring's emitters unless it's already running.
-static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void* mgr, const JGeometry::TVec3<f32>& pos, u16 id, u8 alpha) {
+static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void* mgr, const JGeometry::TVec3<f32>& pos, u16 id, int alpha) {
     if (emitter == 0) {
         emitter = SpawnParticleEffect(mgr, &pos, 1.0f, id, ring->_0C, ring->_10, 0, 0, 1);
         if (emitter != 0) {
@@ -324,17 +324,9 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
         v.z = z;
         v.y = vy;
         v.x = vx;
-        if (ring->emitters[i] == 0) {
-            ring->emitters[i] = SpawnParticleEffect(mgr, &v, lbl_8053F67C, i + 0x233, ring->_0C, ring->_10, 0, 0, 1);
-            if (ring->emitters[i] != 0) {
-                *((u8*)ring->emitters[i] + 0xbb) = (u8)(s32)alpha;
-            }
-        }
-        if (i == 0 && ring->extraEmitter == 0) {
-            ring->extraEmitter = SpawnParticleEffect(mgr, &v, lbl_8053F67C, 0x23a, ring->_0C, ring->_10, 0, 0, 1);
-            if (ring->extraEmitter != 0) {
-                *((u8*)ring->extraEmitter + 0xbb) = (u8)(s32)alpha;
-            }
+        startEmitter(ring, ring->emitters[i], mgr, v, i + 0x233, (u8)(s32)alpha);
+        if (i == 0) {
+            startEmitter(ring, ring->extraEmitter, mgr, v, 0x23a, (u8)(s32)alpha);
         }
     }
 }
