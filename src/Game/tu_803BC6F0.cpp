@@ -2796,7 +2796,6 @@ extern "C" void fn_803C579C(char* this_) {
     }
 }
 
-#pragma opt_loop_invariants off
 extern "C" void fn_803C5808(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x17c);
