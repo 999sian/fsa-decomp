@@ -78,113 +78,115 @@ static inline void slr1RotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     m[2][2] = s * (cx * cy);
 }
 
+// Draws SLR1 with the sprite bank, transform, and flash for its current state.
 extern "C" void fn_8014FD5C(Actor* actor)
 {
     u8* base = (u8*)actor;
-    DrawRec rec;
-    f32 mtx[3][4];
-    s32 flag = 0;
-    u8 kind;
-    u32 m90;
-    s32 m230;
-    u16 state;
+    Slr1DrawFields* draw = (Slr1DrawFields*)(base + 0x230);
+    DrawRec drawRecord;
+    f32 transform[3][4];
+    s32 drawMode = 0;
+    u8 flash;
+    u32 spawnParam;
+    s32 behaviorState;
+    u16 visibilityState;
 
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
+    transform[0][3] = 0.0f;
+    transform[1][3] = 0.0f;
+    transform[2][3] = 0.0f;
 
-    state = *(u16*)(base + 0x94);
-    if (state == 2) {
+    visibilityState = *(u16*)(base + 0x94);
+    if (visibilityState == SLR1_HIDDEN) {
         return;
     }
-    rec.ids[2] = *(u8*)(base + 0x234);
-    if (*(s32*)(base + 0x288) != 1 && *(s32*)(base + 0x288) != 3) {
+    drawRecord.ids[2] = draw->animationFrame;
+    if (draw->variant != 1 && draw->variant != 3) {
         if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
-            rec.ids[8] = *(u8*)(base + 0x234);
+            drawRecord.ids[8] = draw->animationFrame;
         }
         if (*(u16*)(base + 0x94) >= 6 && *(u16*)(base + 0x94) <= 9) {
-            rec.ids[2] = 0xb;
+            drawRecord.ids[2] = 0xb;
         }
-        if (*(s32*)(base + 0x230) == 0xe) {
-            f32 angle = *(f32*)(base + 0x294);
-            f32 scale = *(f32*)(base + 0x298);
+        if (draw->behaviorState == SLR1_ROTATING) {
+            f32 angle = draw->rotationY;
+            f32 scale = draw->uniformScale;
             f32 zero = 0.0f;
-            slr1RotMtx(mtx, zero, angle, zero, scale);
-            rec.w18 = mtx;
+            slr1RotMtx(transform, zero, angle, zero, scale);
+            drawRecord.w18 = transform;
             if (*(u32*)(base + 0x90) == 2 || *(u32*)(base + 0x90) == 3 || *(u32*)(base + 0x90) == 1) {
-                fn_801F02BC(actor, lbl_80465DBC, *(s32*)(base + 0x274) + 0x1f4, &rec, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
+                fn_801F02BC(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
                 return;
             }
-            fn_801F02BC(actor, lbl_80465DD0, *(s32*)(base + 0x274) + 0x8f, &rec, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
+            fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, 0, 0, 0, lbl_8053D25C, lbl_8053D25C);
             return;
         }
     }
 
-    m90 = *(u32*)(base + 0x90);
-    if (m90 == 6 || *(s32*)(base + 0x288) == 3) {
+    spawnParam = *(u32*)(base + 0x90);
+    if (spawnParam == 6 || draw->variant == 3) {
         f32 x, y, z;
         z = *(f32*)(base + 0x5c);
         y = *(f32*)(base + 0x58);
         x = *(f32*)(base + 0x54);
-        mtx[0][0] = x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = y;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = z;
-        rec.w18 = mtx;
-        flag = 3;
+        transform[0][0] = x;
+        transform[0][1] = 0.0f;
+        transform[0][2] = 0.0f;
+        transform[1][0] = 0.0f;
+        transform[1][1] = y;
+        transform[1][2] = 0.0f;
+        transform[2][0] = 0.0f;
+        transform[2][1] = 0.0f;
+        transform[2][2] = z;
+        drawRecord.w18 = transform;
+        drawMode = 3;
     }
 
-    m230 = *(s32*)(base + 0x230);
-    if (m230 == 8) {
-        s32 x = *(s32*)(base + 0x248);
-        kind = 0;
-        if (x < 100) {
-            if (x < 50) {
-                if ((x & 4) == 0) {
-                    kind = 1;
+    behaviorState = draw->behaviorState;
+    if (behaviorState == SLR1_FLASHING) {
+        s32 frame = draw->stateFrame;
+        flash = 0;
+        if (frame < 100) {
+            if (frame < 50) {
+                if ((frame & 4) == 0) {
+                    flash = 1;
                 }
             } else {
-                if ((x & 8) == 0) {
-                    kind = 1;
+                if ((frame & 8) == 0) {
+                    flash = 1;
                 }
             }
         }
-        if (kind == 1) {
-            *((u8*)&rec + 0x14) = 0x50;
+        if (flash == 1) {
+            *((u8*)&drawRecord + 0x14) = 0x50;
         }
     }
-    if (*(s32*)(base + 0x230) == 9) {
+    if (draw->behaviorState == SLR1_SCALED) {
         f32 x, y, z;
         z = *(f32*)(base + 0x5c);
         y = *(f32*)(base + 0x58);
         x = *(f32*)(base + 0x54);
-        mtx[0][0] = x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = y;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = z;
-        rec.w18 = mtx;
+        transform[0][0] = x;
+        transform[0][1] = 0.0f;
+        transform[0][2] = 0.0f;
+        transform[1][0] = 0.0f;
+        transform[1][1] = y;
+        transform[1][2] = 0.0f;
+        transform[2][0] = 0.0f;
+        transform[2][1] = 0.0f;
+        transform[2][2] = z;
+        drawRecord.w18 = transform;
     }
 
-    s32 gba = 0;
-    if (*(s32*)(base + 4) >= 8 && (*(u32*)(base + 0x90) == 6 || *(s32*)(base + 0x288) == 3)) {
-        gba = 1;
+    s32 gbaScaleMode = 0;
+    if (*(s32*)(base + 4) >= 8 && (*(u32*)(base + 0x90) == 6 || draw->variant == 3)) {
+        gbaScaleMode = 1;
     }
-    if (*(s32*)(base + 0x288) == 1 || *(s32*)(base + 0x288) == 3) {
-        fn_801F02BC(actor, lbl_80465DD0, *(s32*)(base + 0x274) + 0xa8, &rec, flag, gba, 0, lbl_8053D25C, lbl_8053D25C);
+    if (draw->variant == 1 || draw->variant == 3) {
+        fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_VARIANT_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     } else if (*(u32*)(base + 0x90) != 2 && *(u32*)(base + 0x90) != 3 && *(u32*)(base + 0x90) != 1) {
-        fn_801F02BC(actor, lbl_80465DD0, *(s32*)(base + 0x274) + 0x8f, &rec, flag, gba, 0, lbl_8053D25C, lbl_8053D25C);
+        fn_801F02BC(actor, lbl_80465DD0, draw->spriteOffset + SLR1_ENEMY_BOTH_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     } else {
-        fn_801F02BC(actor, lbl_80465DBC, *(s32*)(base + 0x274) + 0x1f4, &rec, flag, gba, 0, lbl_8053D25C, lbl_8053D25C);
+        fn_801F02BC(actor, lbl_80465DBC, draw->spriteOffset + SLR1_ENEMY_BOTH2_SPRITE_BASE, &drawRecord, drawMode, gbaScaleMode, 0, lbl_8053D25C, lbl_8053D25C);
     }
 }
 
