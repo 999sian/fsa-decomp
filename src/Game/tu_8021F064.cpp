@@ -12,6 +12,26 @@ struct ActorGroup_8021F064 {
     s32 mIds[6];
 };
 
+// Removes the first entry equal to id, moving the later ones down.
+static inline void removeId(s32* count, s32* ids, s32 id) {
+    s32 n;
+    s32* p = ids;
+    u8 found = 0;
+    if (*count <= 0) return;
+    for (s32 i = 0; i < (n = *count); i++, p++) {
+        if (!found) {
+            if (id == *p) {
+                found = 1;
+            }
+        } else {
+            p[-1] = *p;
+        }
+    }
+    if (found) {
+        *count = n - 1;
+    }
+}
+
 extern "C" {
 void* GetActorPool();
 void* ActorPool_GetByHandle(void* mgr, s32 id);
@@ -67,7 +87,7 @@ void fn_8021F130(ActorGroup_8021F064* g) {
 void fn_8021F1F0(ActorGroup_8021F064* g, s32 id) {
     bool found;
     s32* ptr;
-    register int i;
+    s32 i;
     if (g->mCount <= 0) {
         return;
     }
