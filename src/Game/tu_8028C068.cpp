@@ -484,6 +484,9 @@ extern "C" void fn_8028C7D0(u8* this_) {
                 if (!((*(u32*)(this_ + 0x90) >> 9) & 1)) {
                     fn_802D7584(fn_802D6A9C(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
                 }
+                *(f32*)(this_ + 0x3c) = lbl_8046C180[dir][0];
+                *(f32*)(this_ + 0x40) = lbl_8046C180[dir][1];
+                *(f32*)(this_ + 0x44) = lbl_8046C180[dir][2];
                 {
                     s32 k = *(u32*)(this_ + 0x90) & 3;
                     if (k == 3) {
