@@ -614,128 +614,131 @@ extern "C" void fn_8021DC44(char* p) {
     }
 }
 
-extern "C" void fn_8021DFAC(char* p, s32 state) {
+/* Puts Navi in a new state (NaviState) and does what has to happen once on entering it: effects, the orbit she
+   flies in on, turning the players to her, or letting go of them. (this_ + 0xc is mPos: the compiler keeps
+   &mPos in a register, which doesn't match.) */
+extern "C" void fn_8021DFAC(char* this_, s32 state) {
     switch (state) {
-    case 0:
+    case NAVI_STATE_OPENING_WAIT:
         break;
-    case 1:
-        fn_801F3604(p);
-        if (*(u32*)(p + 0x230) & 0x2000) {
-            navi_startEffects(p);
+    case NAVI_STATE_OPENING_FLASH:
+        fn_801F3604(this_);
+        if (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER) {
+            navi_startEffects(this_);
         }
         break;
-    case 2:
-        if (*(u32*)(p + 0x230) & 0x2000) {
-            navi_showColors(p);
+    case NAVI_STATE_OPENING_PLAYERS:
+        if (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER) {
+            navi_showColors(this_);
         }
         break;
-    case 3:
-        if (!(*(u32*)(p + 0x230) & 0x40000) && (*(u32*)(p + 0x230) & 0x2000)) {
+    case NAVI_STATE_HIDDEN:
+        if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
             fn_80230534(0);
-            *(u32*)(p + 0x230) |= 0x40000;
+            ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
-        detach__5ActorFv(p);
+        detach__5ActorFv(this_);
         break;
-    case 4: {
-        fn_801F3604(p);
-        *(f32*)(p + 0x2bc) = 1.0f;
-        u8 flag = 0;
-        s32 idx = *(s32*)(p + 0x2b4);
-        if (idx >= 0 && (*(u32*)(p + 0x230) & 0x30000)) {
-            flag = 1;
+    case NAVI_STATE_APPEAR: {
+        fn_801F3604(this_);
+        ((NaviActor*)this_)->mOrbitRadius = 1.0f;
+        u8 circlePlayer = 0;
+        s32 player = ((NaviActor*)this_)->mPlayer;
+        if (player >= 0 && (((NaviActor*)this_)->mFlags & (NAVI_FLAG_NEAR_PLAYER | NAVI_FLAG_OPENING))) {
+            circlePlayer = 1;
         }
-        if (flag) {
-            f32* q = (f32*)GetPlayerPosition(idx);
-            *(f32*)(p + 0x2c8) = q[0];
-            *(f32*)(p + 0x2cc) = q[1];
+        if (circlePlayer) {
+            f32* playerPos = (f32*)GetPlayerPosition(player);
+            ((NaviActor*)this_)->mCenterX = playerPos[0];
+            ((NaviActor*)this_)->mCenterY = playerPos[1];
         } else {
-            *(f32*)(p + 0x2c8) = *(f32*)(p + 0x24);
-            *(f32*)(p + 0x2cc) = *(f32*)(p + 0x28);
+            ((NaviActor*)this_)->mCenterX = ((NaviActor*)this_)->mHomePos.x;
+            ((NaviActor*)this_)->mCenterY = ((NaviActor*)this_)->mHomePos.y;
         }
-        f32 t[2];
-        f32* o = t;
-        o[0] = *(f32*)(p + 0x2c8);
-        o[1] = *(f32*)(p + 0x2cc);
+        f32 startBuffer[2];
+        f32* start = startBuffer;
+        start[0] = ((NaviActor*)this_)->mCenterX;
+        start[1] = ((NaviActor*)this_)->mCenterY;
         JGeometry::TVec2<f32> offset;
         offset.x = JMath::sincosTable_.mTable[0x600].first;
         offset.y = JMath::sincosTable_.mTable[0x600].second;
-        offset.scale(*(f32*)(p + 0x2bc));
-        ((JGeometry::TVec2<f32>*)o)->add(offset);
-        *(f32*)(p + 0x2c0) = o[0];
-        *(f32*)(p + 0x2c4) = o[1];
-        f32 py = *(f32*)(p + 0x2c4);
-        f32 px = *(f32*)(p + 0x2c0);
-        *(f32*)(p + 0xc) = px;
-        *(f32*)(p + 0x10) = py;
-        *(f32*)(p + 0x14) = lbl_8053FD58;
-        s32 st = *(s32*)(p + 0x248);
-        s32 f = 0;
-        s32 rm = *(s32*)(p + 4);
-        switch (st) {
-        case 9: f = 1; break;
+        offset.scale(((NaviActor*)this_)->mOrbitRadius);
+        ((JGeometry::TVec2<f32>*)start)->add(offset);
+        ((NaviActor*)this_)->mOrbitX = start[0];
+        ((NaviActor*)this_)->mOrbitY = start[1];
+        f32 y = ((NaviActor*)this_)->mOrbitY;
+        f32 x = ((NaviActor*)this_)->mOrbitX;
+        ((NaviActor*)this_)->mPos.x = x;
+        ((NaviActor*)this_)->mPos.y = y;
+        ((NaviActor*)this_)->mPos.z = lbl_8053FD58;
+        s32 oldState = ((NaviActor*)this_)->mState;
+        s32 rising = 0;
+        s32 room = ((NaviActor*)this_)->mRoomId;
+        switch (oldState) {
+        case NAVI_STATE_RISE: rising = 1; break;
         }
-        *(void**)(p + 0x2d0) = SpawnParticleEffect(rm, p + 0xc, 0x32c, 0, -1, 0, 0, f, 1.0f);
-        f = 0;
-        st = *(s32*)(p + 0x248);
-        rm = *(s32*)(p + 4);
-        switch (st) {
-        case 9: f = 1; break;
+        ((NaviActor*)this_)->mColorEmitter = SpawnParticleEffect(room, this_ + 0xc, 0x32c, 0, -1, 0, 0, rising, 1.0f);
+        rising = 0;
+        oldState = ((NaviActor*)this_)->mState;
+        room = ((NaviActor*)this_)->mRoomId;
+        switch (oldState) {
+        case NAVI_STATE_RISE: rising = 1; break;
         }
-        *(void**)(p + 0x2d4) = SpawnParticleEffect(rm, p + 0xc, 0x184, 0, -1, 0, 0, f, 1.0f);
-        void* e = *(void**)(p + 0x2d0);
-        if (e) {
-            int k = *(u8*)(p + 0x2ac) * 3;
-            ((JPABaseEmitter*)e)->setGlobalEnvColor(lbl_8046A7AC[k], lbl_8046A7AC[k + 1], lbl_8046A7AC[k + 2]);
+        ((NaviActor*)this_)->mEmitter = SpawnParticleEffect(room, this_ + 0xc, 0x184, 0, -1, 0, 0, rising, 1.0f);
+        void* emitter = ((NaviActor*)this_)->mColorEmitter;
+        if (emitter) {
+            int rgb = ((NaviActor*)this_)->mColor * 3;
+            ((JPABaseEmitter*)emitter)->setGlobalEnvColor(lbl_8046A7AC[rgb], lbl_8046A7AC[rgb + 1], lbl_8046A7AC[rgb + 2]);
         }
-        if (*(u32*)(p + 0x230) & 0x2000) {
-            fn_801F0E34(p, 0x40073, 0);
+        if (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER) {
+            fn_801F0E34(this_, 0x40073, 0);
         }
         break;
     }
-    case 5:
+    case NAVI_STATE_WAIT_TALK:
         break;
-    case 6:
-        if (*(u32*)(p + 0x230) & 0x2000) {
-            navi_assignColors(p);
+    case NAVI_STATE_TALK:
+        if (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER) {
+            navi_assignColors(this_);
         }
         break;
-    case 7: {
-        *(f32*)(p + 0x2bc) = lbl_8053FDA0;
-        u8 flag = 0;
-        s32 idx = *(s32*)(p + 0x2b4);
-        if (idx >= 0 && (*(u32*)(p + 0x230) & 0x30000)) {
-            flag = 1;
+    case NAVI_STATE_DISAPPEAR: {
+        ((NaviActor*)this_)->mOrbitRadius = lbl_8053FDA0;
+        u8 circlePlayer = 0;
+        s32 player = ((NaviActor*)this_)->mPlayer;
+        if (player >= 0 && (((NaviActor*)this_)->mFlags & (NAVI_FLAG_NEAR_PLAYER | NAVI_FLAG_OPENING))) {
+            circlePlayer = 1;
         }
-        if (flag) {
-            f32* q = (f32*)GetPlayerPosition(idx);
-            *(f32*)(p + 0x2c8) = q[0];
-            *(f32*)(p + 0x2cc) = q[1];
+        if (circlePlayer) {
+            f32* playerPos = (f32*)GetPlayerPosition(player);
+            ((NaviActor*)this_)->mCenterX = playerPos[0];
+            ((NaviActor*)this_)->mCenterY = playerPos[1];
         } else {
-            *(f32*)(p + 0x2c8) = *(f32*)(p + 0x24);
-            *(f32*)(p + 0x2cc) = *(f32*)(p + 0x28);
+            ((NaviActor*)this_)->mCenterX = ((NaviActor*)this_)->mHomePos.x;
+            ((NaviActor*)this_)->mCenterY = ((NaviActor*)this_)->mHomePos.y;
         }
-        *(f32*)(p + 0x2c0) = *(f32*)(p + 0xc);
-        *(f32*)(p + 0x2c4) = *(f32*)(p + 0x10);
-        if (!(*(u32*)(p + 0x230) & 0x40000) && (*(u32*)(p + 0x230) & 0x2000)) {
+        ((NaviActor*)this_)->mOrbitX = ((NaviActor*)this_)->mPos.x;
+        ((NaviActor*)this_)->mOrbitY = ((NaviActor*)this_)->mPos.y;
+        if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
             fn_80230534(0);
-            *(u32*)(p + 0x230) |= 0x40000;
+            ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;
     }
-    case 8:
-        *(s32*)(p + 0x250) = lbl_8053FD50[*(u8*)(p + 0x2ac)];
-        if (!(*(u32*)(p + 0x230) & 0x40000) && (*(u32*)(p + 0x230) & 0x2000)) {
+    case NAVI_STATE_RISE_WAIT:
+        ((NaviActor*)this_)->mRiseDelay = lbl_8053FD50[((NaviActor*)this_)->mColor];
+        if (!(((NaviActor*)this_)->mFlags & NAVI_FLAG_PLAYERS_RELEASED) && (((NaviActor*)this_)->mFlags & NAVI_FLAG_LEADER)) {
             fn_80230534(0);
-            *(u32*)(p + 0x230) |= 0x40000;
+            ((NaviActor*)this_)->mFlags |= NAVI_FLAG_PLAYERS_RELEASED;
         }
         break;
-    case 9:
+    case NAVI_STATE_RISE:
         break;
-    case 10:
+    case NAVI_STATE_FLY_AWAY:
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    ((NaviActor*)this_)->mStateTimer = 0;
+    ((NaviActor*)this_)->mState = state;
 }
 
 #pragma opt_deadcode off
