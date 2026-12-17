@@ -2285,28 +2285,18 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     u8* alphas = (u8*)menu + row * 6;
     u64* tags = (u64*)(base + 0x158);
     tags += row * 6;
-    for (int i = 0; i < 6; i++, alphas++, tags++) {
-        J2DPane* pane = menu->screen->search(*tags);
-        f32 alpha = alphas[0x273];
-        alpha *= rate;
-        ((Tu803FVObj*)pane)->v9((s32)alpha);
-    }
+    tu803F_setPaneAlphas(menu, tags, alphas + 0x273, 6, rate);
 }
 
 #pragma opt_common_subs on
 extern "C" void fn_803FAA88(T803FC46C* menu) {
-    s32 others[3];
-    s32 start;
-    s32 stop;
-    s32 offset;
-    s32* dest;
-    s32 i;
     u8* base = (u8*)lbl_80478A60;
+    s32 others[3];
     s32* other = others;
-    dest = other;
+    s32* dest = other;
     f32 rate;
 
-    for (int n = 0; n < 3; n++) {
+    for (s32 n = 0; n < 3; n++) {
         if (n != menu->selection) {
             *dest++ = n;
         }
@@ -2318,15 +2308,12 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         if (time < 28) {
             menu->titleMotion = lbl_80543770 * (MenuSquare803F(time - 20) / 64.0f);
             rate = (f32)(8 - (menu->timer - 20)) / 8.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0xb8), menu->titleAlpha, 20, rate);
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, rate);
         } else {
             menu->titleMotion = lbl_80543770;
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0xb8), menu->titleAlpha, 20, lbl_8054372C);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, lbl_8054372C);
         }
     }
 
@@ -2339,22 +2326,15 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         }
     }
 
-    start = 0;
-    i = 0;
-    offset = start;
-    stop = 8;
-    for (; i < 2; i++, stop += 5, offset += 5, other++, start += 5) {
+    for (s32 k = 0; k < 2; k++, other++) {
         time = menu->timer;
-        if (time > start) {
-            if (time < stop) {
+        if (time > (int)k * 5) {
+            if (time < k * 5 + 8) {
                 s32 row = *other;
-                menu->rowMotion[row] = lbl_80543774 * (MenuSquare803F(time - offset) / 64.0f);
-                rate = (f32)(8 - (menu->timer - offset)) / 8.0f;
-                if (rate < 0.0f) {
-                    rate = 0.0f;
-                } else if (rate > 1.0f) {
-                    rate = 1.0f;
-                }
+                menu->rowMotion[row] = lbl_80543774 * (MenuSquare803F(time - k * 5) / 64.0f);
+                rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
+                if (rate < 0.0f) rate = 0.0f;
+                else if (rate > 1.0f) rate = 1.0f;
                 tu803F_setRowAlphas(menu, row, base, rate);
             } else {
                 menu->rowMotion[*other] = lbl_80543774;
@@ -2369,11 +2349,8 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             menu->rowMotion[menu->selection] = lbl_80543774 * (MenuSquare803F(time - 15) / 64.0f);
             s32 row = menu->selection;
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
             tu803F_setRowAlphas(menu, row, base, rate);
         } else {
             menu->rowMotion[menu->selection] = lbl_80543774;
@@ -2386,17 +2363,14 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         if (time < 23) {
             menu->data2Motion = menu->data5Motion = lbl_80543778 * (MenuSquare803F(time - 15) / 64.0f);
             rate = (f32)(8 - (menu->timer - 15)) / 8.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0x1e8), menu->data2Alpha, 24, rate);
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0x2a8), menu->data5Alpha, 18, rate);
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, rate);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, rate);
         } else {
             menu->data2Motion = menu->data5Motion = lbl_80543778;
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0x1e8), menu->data2Alpha, 24, lbl_8054372C);
-            tu803F_setPaneAlphas(menu, (const u64*)(base + 0x2a8), menu->data5Alpha, 18, lbl_8054372C);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, lbl_8054372C);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, lbl_8054372C);
         }
     }
 
@@ -2442,7 +2416,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
     menu->screen->search(0x4e646174613032ULL)->move(menu->data2X + menu->data2Motion, menu->data2Y);
     menu->screen->search(0x4e646174613035ULL)->move(menu->data5X + menu->data5Motion, menu->data5Y);
     menu->screen->search(0x4e646174613037ULL)->move(menu->data7X + menu->data5Motion, menu->data7Y);
-    const f32 y = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    f32 y = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
     menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], y);
 }
 #pragma opt_common_subs off
