@@ -109,6 +109,7 @@ extern "C" void fn_8031FDC0(void* this_) {
 }
 
 #pragma opt_common_subs reset
+#pragma opt_lifetimes off
 extern "C" void fn_80320024(void* this_) {
     FireLauncher* self = (FireLauncher*)this_;
     self->mFireParam = 0;
@@ -119,9 +120,9 @@ extern "C" void fn_80320024(void* this_) {
     f32 probability = 0.5f;
     self->mSpawnPos = *(JGeometry::TVec3f*)&self->mPos;
     self->mProbability = probability;
-    self->mBaseInterval = (self->field_90 >> 8) & 0xff;
-    self->mRandomInterval = (self->field_90 >> 16) & 0xff;
-    self->mTimer = (s32)((f32)self->mRandomInterval * rand01());
+    self->mBaseInterval = self->field_90 >> 8;
+    self->mRandomInterval = self->field_90 >> 16;
+    self->mTimer = (s32)(rand01() * self->mRandomInterval);
     self->m254 = (self->field_90 >> 24) & 1;
     self->m255 = (self->field_90 >> 25) & 1;
     u32 v = self->field_90;
@@ -129,4 +130,5 @@ extern "C" void fn_80320024(void* this_) {
     self->mFireParam = (v & 0xF8000000) | (t | (self->mSpeed << 6)) | (self->m255 << 16);
     self->mDirection = ((self->field_90 >> 4) & 3) ^ 2;
 }
+#pragma opt_lifetimes reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
