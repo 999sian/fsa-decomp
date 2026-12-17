@@ -87,8 +87,8 @@ extern "C" void fn_8020CCA8(u8* o0) {
 }
 
 #pragma optimization_level 2
-extern "C" void fn_8020CF7C(Actor* o) {
-    SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x48d, 0, 0, 0, 0, 1);
+extern "C" void fn_8020CF7C(const Actor* o) {
+    SpawnParticleEffect(o->field_04, (void*)&o->field_0C, lbl_8053FA08, 0x48d, 0, 0, 0, 0, 1);
 }
 #pragma optimization_level 4
 extern "C" void fn_8020CFC4(u8* o) {
