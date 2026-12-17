@@ -125,19 +125,19 @@ extern "C" u8 fn_8022517C(void* p, u32 b);
 extern "C" u8 fn_80224E88(void* p, u32 b);
 extern "C" void fn_801F0E34(void* a, u32 code, u32 z);
 #pragma optimization_level 4
-extern "C" void fn_8020D16C(u8* a) {
-    if (getGroundType((u32)*(void**)(a + 4), a + 0xc) == 0x39) {
-        SpawnParticleEffect(*(u32*)(a + 4), a + 0xc, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(a + 4), a + 0xc, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
-        fn_801F0E34(a, 0x400e0, 0);
-    } else if (fn_80224B88(a + 0xc, *(u32*)(a + 4))) {
-        fn_801F0E34(a, 0x400e1, 0);
-    } else if (fn_8022517C(a + 0xc, *(u32*)(a + 4))) {
-        fn_801F0E34(a, 0x400df, 0);
-    } else if (fn_80224E88(a + 0xc, *(u32*)(a + 4))) {
-        fn_801F0E34(a, 0x50071, 0);
+extern "C" void fn_8020D16C(const Actor* o) {
+    if (fn_8022461C((void*)&o->field_0C, o->field_04) == 0x39) {
+        SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
+        fn_801F0E34((void*)o, 0x400e0, 0);
+    } else if (fn_80224B88((void*)&o->field_0C, o->field_04)) {
+        fn_801F0E34((void*)o, 0x400e1, 0);
+    } else if (fn_8022517C((void*)&o->field_0C, o->field_04)) {
+        fn_801F0E34((void*)o, 0x400df, 0);
+    } else if (fn_80224E88((void*)&o->field_0C, o->field_04)) {
+        fn_801F0E34((void*)o, 0x50071, 0);
     } else {
-        fn_801F0E34(a, 0x4004f, 0);
+        fn_801F0E34((void*)o, 0x4004f, 0);
     }
 }
 #pragma optimization_level reset
