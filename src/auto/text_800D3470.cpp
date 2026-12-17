@@ -808,9 +808,10 @@ extern "C" int fn_800D3E88(void) { return 0x1e; }
 extern "C" int fn_800D3E90(void) { return 0x55; }
 
 extern "C" u32 lbl_8053A9F8;
-extern "C" void fn_800D3E98(void* param) {
+// Writes material colors and channel controls to the GX display list and records their offsets.
+extern "C" void fn_800D3E98(void* colorBlock) {
     GDOverflowCheck(lbl_8053A9F8);
-    *(s32*)((char*)param + 0x18) = GDGetCurrOffset();
+    *(s32*)((char*)colorBlock + 0x18) = GDGetCurrOffset();
 
     __GDWrite(0x10);
     __GDWrite(0x00);
@@ -818,25 +819,25 @@ extern "C" void fn_800D3E98(void* param) {
     __GDWrite(0x10);
     __GDWrite(0x0c);
 
-    u32 val1 = *(u32*)((char*)param + 4);
-    __GDWrite((u8)(val1 >> 24));
-    __GDWrite((u8)(val1 >> 16));
-    __GDWrite((u8)(val1 >> 8));
-    __GDWrite((u8)val1);
+    u32 materialColor0 = *(u32*)((char*)colorBlock + 4);
+    __GDWrite((u8)(materialColor0 >> 24));
+    __GDWrite((u8)(materialColor0 >> 16));
+    __GDWrite((u8)(materialColor0 >> 8));
+    __GDWrite((u8)materialColor0);
 
-    u32 val2 = *(u32*)((char*)param + 8);
-    __GDWrite((u8)(val2 >> 24));
-    __GDWrite((u8)(val2 >> 16));
-    __GDWrite((u8)(val2 >> 8));
-    __GDWrite((u8)val2);
+    u32 materialColor1 = *(u32*)((char*)colorBlock + 8);
+    __GDWrite((u8)(materialColor1 >> 24));
+    __GDWrite((u8)(materialColor1 >> 16));
+    __GDWrite((u8)(materialColor1 >> 8));
+    __GDWrite((u8)materialColor1);
 
-    *(s32*)((char*)param + 0x1c) = GDGetCurrOffset();
+    *(s32*)((char*)colorBlock + 0x1c) = GDGetCurrOffset();
 
     J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)((char*)param + 0x0e))->load();
-    ((J3DColorChan*)((char*)param + 0x12))->load();
-    ((J3DColorChan*)((char*)param + 0x10))->load();
-    ((J3DColorChan*)((char*)param + 0x14))->load();
+    ((J3DColorChan*)((char*)colorBlock + 0x0e))->load();
+    ((J3DColorChan*)((char*)colorBlock + 0x12))->load();
+    ((J3DColorChan*)((char*)colorBlock + 0x10))->load();
+    ((J3DColorChan*)((char*)colorBlock + 0x14))->load();
 }
 
 extern "C" u32 lbl_8053A9FC;
