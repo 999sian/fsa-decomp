@@ -532,16 +532,27 @@ extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     if (outDist != NULL) *outDist = best;
     return id;
 }
+#pragma opt_propagation off
 extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
+    s32 count = pool->mCount;
+    PoolActor** cur = (PoolActor**)pool;
+    PoolActor* a;
     s32 id = -1;
+    s32 i;
+    f32 dy, dx, ay, ax, py, px;
     f32 best = 1000000.0f;
-    for (s32 i = 0; i < pool->mCount; i++) {
-        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && type == pool->mActors[i]->mType) {
-            f32 dx = pos[0] - pool->mActors[i]->mX;
-            f32 dy = pos[1] - pool->mActors[i]->mY;
+    for (i = 0; i < count; cur++, i++) {
+        a = cur[2];
+        if (a != NULL && a->mActive && type == a->mType) {
+            px = pos[0];
+            ax = a->mX;
+            py = pos[1];
+            ay = a->mY;
+            dx = px - ax;
+            dy = py - ay;
             f32 d = square(dx) + square(dy);
             if (d < best) {
-                id = pool->mActors[i]->mId;
+                id = a->mId;
                 best = d;
             }
         }
@@ -551,7 +562,7 @@ extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
     }
     return id;
 }
-#pragma optimization_level reset
+#pragma opt_propagation reset
 extern "C" s32 fn_801F76F0(ActorPool* pool, u32 type, s32 param, f32* pos, s32 exceptId) {
     f32 best = FLT_MAX;
     s32 id = -1;
