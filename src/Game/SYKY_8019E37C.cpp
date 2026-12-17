@@ -7,6 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/Inline.h"
 #include "Game/TlwpDrawParam.h"
+#include "Game/Syky.h"
 extern "C" u8 IsPlayerLinked(s32);
 extern "C" void fn_802372F8(s32,s32,s32);
 extern "C" void fn_80458508(void*,s32);
