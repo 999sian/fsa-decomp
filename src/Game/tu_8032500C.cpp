@@ -50,99 +50,100 @@ extern "C" Actor* fn_8032500C(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_8032506C(Actor* a) {
-    u8* p = (u8*)a;
-    f32 out[3];
-    JGeometry::TVec3f stepX;
-    JGeometry::TVec3f stepY;
-    JGeometry::TVec3f stepVertical;
-    JGeometry::TVec3f stepHorizontal;
-    s32 room = a->field_04;
-    u8* flags = (u8*)fn_802D6A9C() + 0x10000;
-    if (flags[room + 0x31df] == 0) {
-        *(JGeometry::TVec3f*)&a->field_0C += *(JGeometry::TVec3f*)&a->field_3C;
-        if (fn_801F2618(a, out, 0) != 1) return;
-        if (0.0f != out[0]) {
-            if (p[0x275] != 0) {
-                a->field_3C.x *= lbl_80541BD8;
-                a->field_3C.y = -a->field_3C.x;
-                p[0x275] = 0;
+// Advances the turtle and reflects or redirects its movement when it hits room geometry.
+extern "C" void fn_8032506C(Actor* turtle) {
+    u8* turtleBytes = (u8*)turtle;
+    f32 collisionDelta[3];
+    JGeometry::TVec3f primaryXStep;
+    JGeometry::TVec3f secondaryYStep;
+    JGeometry::TVec3f primaryYStep;
+    JGeometry::TVec3f secondaryXStep;
+    s32 room = turtle->mRoom;
+    u8* roomFlagsBase = (u8*)fn_802D6A9C() + 0x10000;
+    if (roomFlagsBase[room + 0x31df] == 0) {
+        *(JGeometry::TVec3f*)&turtle->mPos += *(JGeometry::TVec3f*)&turtle->mVel;
+        if (fn_801F2618(turtle, collisionDelta, 0) != 1) return;
+        if (0.0f != collisionDelta[0]) {
+            if (turtleBytes[0x275] != 0) {
+                turtle->mVel.x *= lbl_80541BD8;
+                turtle->mVel.y = -turtle->mVel.x;
+                turtleBytes[0x275] = 0;
             } else {
-                a->field_3C.x = -a->field_3C.x;
+                turtle->mVel.x = -turtle->mVel.x;
             }
         } else {
-            if (p[0x275] != 0) {
-                a->field_3C.y *= lbl_80541BD8;
-                a->field_3C.x = a->field_3C.y;
-                p[0x275] = 0;
+            if (turtleBytes[0x275] != 0) {
+                turtle->mVel.y *= lbl_80541BD8;
+                turtle->mVel.x = turtle->mVel.y;
+                turtleBytes[0x275] = 0;
             } else {
-                a->field_3C.y = -a->field_3C.y;
+                turtle->mVel.y = -turtle->mVel.y;
             }
         }
         return;
     }
-    if (p[0x276] == 1) {
-        if (*(s32*)(p + 0x260) != 1) return;
-        stepX.set(a->field_3C.x, 0.0f, 0.0f);
-        *(JGeometry::TVec3f*)&a->field_0C += stepX;
-        if (fn_801F2618(a, 0, 0)) {
-            turtleReflect(a);
-            a->field_3C.y = 0.0f;
-            p[0x276] = 0;
+    if (turtleBytes[0x276] == 1) {
+        if (*(s32*)(turtleBytes + 0x260) != 1) return;
+        primaryXStep.set(turtle->mVel.x, 0.0f, 0.0f);
+        *(JGeometry::TVec3f*)&turtle->mPos += primaryXStep;
+        if (fn_801F2618(turtle, 0, 0)) {
+            turtleReflect(turtle);
+            turtle->mVel.y = 0.0f;
+            turtleBytes[0x276] = 0;
         }
-        if (p[0x276] == 1) {
-            a->field_3C.y += *(f32*)(p + 0x234);
-            stepY.set(0.0f, a->field_3C.y, 0.0f);
-            *(JGeometry::TVec3f*)&a->field_0C += stepY;
-            if (fn_801F2618(a, 0, 0)) {
-                a->field_3C.y = 0.0f;
-                p[0x277] = 0;
+        if (turtleBytes[0x276] == 1) {
+            turtle->mVel.y += *(f32*)(turtleBytes + 0x234);
+            secondaryYStep.set(0.0f, turtle->mVel.y, 0.0f);
+            *(JGeometry::TVec3f*)&turtle->mPos += secondaryYStep;
+            if (fn_801F2618(turtle, 0, 0)) {
+                turtle->mVel.y = 0.0f;
+                turtleBytes[0x277] = 0;
                 return;
             }
-            if (*(s32*)(p + 0x24c) <= 0 && p[0x277] == 0) {
-                if (a->field_3C.x < 0.0f) {
-                    if (*(f32*)(p + 0x234) > 0.0f) a->field_3C.x = -a->field_3C.x;
-                    a->field_3C.y = lbl_80541BE0;
-                    if (*(s32*)(p + 0x270) == 1) *(f32*)(p + 0x234) = lbl_80541BE4;
-                    else *(f32*)(p + 0x234) = lbl_80541BE8;
+            if (*(s32*)(turtleBytes + 0x24c) <= 0 && turtleBytes[0x277] == 0) {
+                if (turtle->mVel.x < 0.0f) {
+                    if (*(f32*)(turtleBytes + 0x234) > 0.0f) turtle->mVel.x = -turtle->mVel.x;
+                    turtle->mVel.y = lbl_80541BE0;
+                    if (*(s32*)(turtleBytes + 0x270) == 1) *(f32*)(turtleBytes + 0x234) = lbl_80541BE4;
+                    else *(f32*)(turtleBytes + 0x234) = lbl_80541BE8;
                 } else {
-                    if (*(f32*)(p + 0x234) < 0.0f) a->field_3C.x = -a->field_3C.x;
-                    a->field_3C.y = 0.0f;
-                    if (*(s32*)(p + 0x270) == 1) *(f32*)(p + 0x234) = lbl_80541BEC;
-                    else *(f32*)(p + 0x234) = lbl_80541BF0;
+                    if (*(f32*)(turtleBytes + 0x234) < 0.0f) turtle->mVel.x = -turtle->mVel.x;
+                    turtle->mVel.y = 0.0f;
+                    if (*(s32*)(turtleBytes + 0x270) == 1) *(f32*)(turtleBytes + 0x234) = lbl_80541BEC;
+                    else *(f32*)(turtleBytes + 0x234) = lbl_80541BF0;
                 }
-                p[0x276] = 0;
+                turtleBytes[0x276] = 0;
             }
         }
     } else {
-        if (*(s32*)(p + 0x260) != 1) return;
-        stepVertical.set(0.0f, a->field_3C.x, 0.0f);
-        *(JGeometry::TVec3f*)&a->field_0C += stepVertical;
-        if (fn_801F2618(a, 0, 0)) {
-            turtleReflect(a);
-            a->field_3C.y = 0.0f;
-            p[0x276] = 1;
+        if (*(s32*)(turtleBytes + 0x260) != 1) return;
+        primaryYStep.set(0.0f, turtle->mVel.x, 0.0f);
+        *(JGeometry::TVec3f*)&turtle->mPos += primaryYStep;
+        if (fn_801F2618(turtle, 0, 0)) {
+            turtleReflect(turtle);
+            turtle->mVel.y = 0.0f;
+            turtleBytes[0x276] = 1;
         }
-        if (p[0x276] == 0) {
-            a->field_3C.y += *(f32*)(p + 0x234);
-            stepHorizontal.set(a->field_3C.y, 0.0f, 0.0f);
-            *(JGeometry::TVec3f*)&a->field_0C += stepHorizontal;
-            if (fn_801F2618(a, 0, 0)) {
-                a->field_3C.y = 0.0f;
+        if (turtleBytes[0x276] == 0) {
+            turtle->mVel.y += *(f32*)(turtleBytes + 0x234);
+            secondaryXStep.set(turtle->mVel.y, 0.0f, 0.0f);
+            *(JGeometry::TVec3f*)&turtle->mPos += secondaryXStep;
+            if (fn_801F2618(turtle, 0, 0)) {
+                turtle->mVel.y = 0.0f;
                 return;
             }
-            if (a->field_3C.x < 0.0f) {
-                if (*(f32*)(p + 0x234) > 0.0f) a->field_3C.x = -a->field_3C.x;
-                a->field_3C.y = 0.0f;
-                if (*(s32*)(p + 0x270) == 1) *(f32*)(p + 0x234) = lbl_80541BE4;
-                else *(f32*)(p + 0x234) = lbl_80541BE8;
+            if (turtle->mVel.x < 0.0f) {
+                if (*(f32*)(turtleBytes + 0x234) > 0.0f) turtle->mVel.x = -turtle->mVel.x;
+                turtle->mVel.y = 0.0f;
+                if (*(s32*)(turtleBytes + 0x270) == 1) *(f32*)(turtleBytes + 0x234) = lbl_80541BE4;
+                else *(f32*)(turtleBytes + 0x234) = lbl_80541BE8;
             } else {
-                if (*(f32*)(p + 0x234) < 0.0f) a->field_3C.x = -a->field_3C.x;
-                a->field_3C.y = 0.0f;
-                if (*(s32*)(p + 0x270) == 1) *(f32*)(p + 0x234) = lbl_80541BEC;
-                else *(f32*)(p + 0x234) = lbl_80541BF0;
+                if (*(f32*)(turtleBytes + 0x234) < 0.0f) turtle->mVel.x = -turtle->mVel.x;
+                turtle->mVel.y = 0.0f;
+                if (*(s32*)(turtleBytes + 0x270) == 1) *(f32*)(turtleBytes + 0x234) = lbl_80541BEC;
+                else *(f32*)(turtleBytes + 0x234) = lbl_80541BF0;
             }
-            p[0x276] = 1;
+            turtleBytes[0x276] = 1;
         }
     }
 }
