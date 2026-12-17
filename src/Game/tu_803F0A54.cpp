@@ -2298,13 +2298,11 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     s32 first = 0;
     first += row * 6;
     tags += row * 6;
-    s32 i = 0;
-    do {
-        f32 alpha = ((u8*)menu + first + i)[0x273];
-        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
-        i++;
-        tags++;
-    } while (i < 6);
+    for (s32 i = 0; i < 6; i++, tags++) {
+        J2DPane* pane = menu->screen->search(*tags);
+        u8 alpha = menu->rowAlpha[0][first + i];
+        pane->setAlpha((u8)(alpha * rate));
+    }
 }
 
 #pragma opt_common_subs on
