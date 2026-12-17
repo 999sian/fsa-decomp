@@ -91,6 +91,10 @@ done:
     }
 }
 
+static inline f32 snapToTile(f32 pos) {
+    return 16.0f * (f32)((s32)pos / 16);
+}
+
 #pragma opt_propagation off
 extern "C" void fn_80352160(void* this_) {
     u8* p = (u8*)this_;
