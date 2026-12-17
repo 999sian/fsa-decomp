@@ -1397,6 +1397,7 @@ static StateMenuFn sIntroFns[4] = {
 #include "dolphin/gx.h"
 #include "JSystem/JUtility/JUTVideo.h"
 #include "Game/TlwpDrawParam.h"
+#include "Game/StageSelectTitle.h"
 
 struct Pane408 {
 	virtual void v08(); virtual void v0c();
