@@ -120,8 +120,8 @@ extern "C" void fn_801E6234(char* this_) {
     *(void**)(this_ + 0x2cc) = SpawnParticleEffect(*(u32*)(this_ + 4), v, 1.0f, 0x25d, 0, 0, 0, 0, 1);
 }
 
-extern "C" void fn_801E62D4(Actor* this_) {
-    SpawnParticleEffect(this_->field_04, &this_->field_0C, 1.0f, 0x259, 0, 0, 0, 0, 1);
+extern "C" void fn_801E62D4(const Actor* this_) {
+    SpawnParticleEffect(this_->field_04, (void*)&this_->field_0C, lbl_8053F5A8, 0x259, 0, 0, 0, 0, 1);
 }
 extern "C" void fn_801E631C(const Actor* this_) {
     SpawnParticleEffect(this_->field_04, (void*)&this_->field_0C, lbl_8053F5A8, 0x25a, 0, 0, 0, 0, 1);
