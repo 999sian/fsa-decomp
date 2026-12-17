@@ -268,10 +268,14 @@ struct HousObj {
     JGeometry::TVec3f push;    // 0x250: what's left of the push
     u8 pad25C[0x2b4 - 0x25c];
     u8 areaClear;              // 0x2B4: from houseIsClearBox
-    u8 pad2B5[0x2b8 - 0x2b5];
+    u8 pad2B5;
+    u8 bottomDoorOpen;         // 0x2B6: set once the house stands against a door tile
+    u8 topDoorOpen;            // 0x2B7
     u8 pushed;                 // 0x2B8
     u8 field_2B9;
-    u8 pad2BA[0x2c0 - 0x2ba];
+    u8 isBlownAway;            // 0x2BA: see fn_80295EE8
+    u8 isDestroyed;            // 0x2BB: set by fn_80295C40
+    u8 pad2BC[0x2c0 - 0x2bc];
     u8 pushJustEnded;          // 0x2C0: no new push in the first frame after one
     u8 pad2C1[0x3b0 - 0x2c1];
     u16 tiles[6][6];           // 0x3B0: the house's own tiles, by column
