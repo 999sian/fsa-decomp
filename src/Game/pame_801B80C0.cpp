@@ -477,125 +477,126 @@ struct PameBox {
     f32 v[4];
 };
 
-extern "C" void fn_801B8C98(u8* this_, u8 hitWall) {
-    f32 pos[2];
-    JGeometry::TVec3<f32> n;
-    PameBox box;
-    s32 pl;
-    if (*(f32*)(this_ + 0x14) <= 0.0f) {
-        u8 near = 0;
-        pl = -1;
-        box.set(*(f32*)(this_ + 0xc) - 40.0f, *(f32*)(this_ + 0x10) - 40.0f,
-                40.0f + *(f32*)(this_ + 0xc), 40.0f + *(f32*)(this_ + 0x10));
-        if (*(u32*)(this_ + 0x230) & 0x4000) {
-            if (fn_8023AAF8(*(s32*)(this_ + 0x2a8), box.v, *(u32*)(this_ + 4), pos)) {
-                pl = *(s32*)(this_ + 0x2a8);
+// Update PAME movement and collision behavior in response to nearby players and walls.
+extern "C" void fn_801B8C98(Pame* pame, u8 hitWall) {
+    f32 playerCenter[2];
+    JGeometry::TVec3<f32> contactNormal;
+    PameBox playerBounds;
+    s32 player;
+    if (pame->mPos.z <= 0.0f) {
+        u8 playerInRange = 0;
+        player = -1;
+        playerBounds.set(pame->mPos.x - (f32)PAME_PLAYER_RANGE, pame->mPos.y - (f32)PAME_PLAYER_RANGE,
+                (f32)PAME_PLAYER_RANGE + pame->mPos.x, (f32)PAME_PLAYER_RANGE + pame->mPos.y);
+        if (pame->mBehaviorFlags & PAME_FLAG_TARGET_PLAYER) {
+            if (fn_8023AAF8(pame->mTargetPlayer, playerBounds.v, pame->mRoom, playerCenter)) {
+                player = pame->mTargetPlayer;
             }
         } else {
-            pl = fn_8023AA18(box.v, *(u32*)(this_ + 4), pos);
+            player = fn_8023AA18(playerBounds.v, pame->mRoom, playerCenter);
         }
-        if (pl >= 0) {
-            f32 dx = pos[0] - *(f32*)(this_ + 0xc);
-            f32 dy = pos[1] - *(f32*)(this_ + 0x10);
-            if (pameSq(dx) + pameSq(dy) <= 1600.0f) {
-                near = 1;
+        if (player >= 0) {
+            f32 dx = playerCenter[0] - pame->mPos.x;
+            f32 dy = playerCenter[1] - pame->mPos.y;
+            if (pameSq(dx) + pameSq(dy) <= (f32)(PAME_PLAYER_RANGE * PAME_PLAYER_RANGE)) {
+                playerInRange = 1;
             }
         }
-        if (near && *(f32*)(this_ + 0x14) <= 0.0f) {
-            switch (*(s32*)(this_ + 0x248)) {
-            case 0:
-                fn_801B91A8(this_, 1);
+        if (playerInRange && pame->mPos.z <= 0.0f) {
+            switch (pame->mState) {
+            case PAME_ROAM:
+                fn_801B91A8((u8*)pame, PAME_JUMP_IN);
                 break;
-            case 2:
-            case 3:
-            case 5:
-                fn_801B91A8(this_, 4);
+            case PAME_WAIT:
+            case PAME_PAUSE:
+            case PAME_BOUNCE:
+                fn_801B91A8((u8*)pame, PAME_JUMP_OUT);
                 break;
             }
         }
     }
-    s32 st2 = *(s32*)(this_ + 0x248);
-    switch (st2) {
-    case 0:
+    s32 state = pame->mState;
+    switch (state) {
+    case PAME_ROAM:
         if (hitWall) {
-            *(s32*)(this_ + 0x98) = fn_801CF720(this_, *(s32*)(this_ + 0x98));
-            *(s32*)(this_ + 0x250) += 10;
-        } else if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801B91A8(this_, 0);
+            pame->mMoveDirection = fn_801CF720(pame, pame->mMoveDirection);
+            pame->mStateDuration += PAME_WALL_TURN_DELAY;
+        } else if (pame->mStateTimer >= pame->mStateDuration) {
+            fn_801B91A8((u8*)pame, PAME_ROAM);
         }
         break;
-    case 1:
-        if (pameLanded(this_, st2)) {
-            *(f32*)(this_ + 0x44) = 0.0f;
-            *(f32*)(this_ + 0x14) = 0.0f;
-            fn_801B91A8(this_, 2);
+    case PAME_JUMP_IN:
+        if (pameLanded((u8*)pame, state)) {
+            pame->mVel.z = 0.0f;
+            pame->mPos.z = 0.0f;
+            fn_801B91A8((u8*)pame, PAME_WAIT);
         }
         break;
-    case 2:
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801B91A8(this_, 3);
+    case PAME_WAIT:
+        if (pame->mStateTimer >= pame->mStateDuration) {
+            fn_801B91A8((u8*)pame, PAME_PAUSE);
         }
         break;
-    case 3:
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            fn_801B91A8(this_, 4);
+    case PAME_PAUSE:
+        if (pame->mStateTimer >= pame->mStateDuration) {
+            fn_801B91A8((u8*)pame, PAME_JUMP_OUT);
         }
         break;
-    case 4:
-        if (pameLanded(this_, st2)) {
-            *(f32*)(this_ + 0x44) = 0.0f;
-            *(f32*)(this_ + 0x14) = 0.0f;
-            fn_801B91A8(this_, 0);
+    case PAME_JUMP_OUT:
+        if (pameLanded((u8*)pame, state)) {
+            pame->mVel.z = 0.0f;
+            pame->mPos.z = 0.0f;
+            fn_801B91A8((u8*)pame, PAME_ROAM);
         }
         break;
-    case 5:
+    case PAME_BOUNCE:
         if (hitWall) {
-            fn_801CC350(this_ + 0x264, this_ + 0x3c);
-            fn_801F0E34(this_, 0x4003c, 0);
+            fn_801CC350(&pame->mWallNormal, &pame->mVel);
+            fn_801F0E34(pame, PAME_BOUNCE_SOUND, 0);
         } else {
-            u8 hit = pameHitMask(this_);
-            u8 mask = hit;
-            if (hit != 0) {
-                pl = pameFirstPlayer(mask);
-                f32 ny = *(f32*)(this_ + 0x10) - GetPlayerPosition(pl)[1];
-                n.set(*(f32*)(this_ + 0xc) - GetPlayerPosition(pl)[0], ny, 0.0f);
-                fn_801CC350(&n, this_ + 0x3c);
-                fn_801F0E34(this_, 0x4003c, 0);
+            u8 hitPlayers = pameHitMask((u8*)pame);
+            u8 hitMask = hitPlayers;
+            if (hitPlayers != 0) {
+                player = pameFirstPlayer(hitMask);
+                f32 normalY = pame->mPos.y - GetPlayerPosition(player)[1];
+                contactNormal.set(pame->mPos.x - GetPlayerPosition(player)[0], normalY, 0.0f);
+                fn_801CC350(&contactNormal, &pame->mVel);
+                fn_801F0E34(pame, PAME_BOUNCE_SOUND, 0);
             }
         }
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            *(f32*)(this_ + 0x44) = 0.0f;
-            *(f32*)(this_ + 0x14) = 0.0f;
-            *(f32*)(this_ + 0x254) = 0.0f;
-            fn_801B91A8(this_, 2);
+        if (pame->mStateTimer >= pame->mStateDuration) {
+            pame->mVel.z = 0.0f;
+            pame->mPos.z = 0.0f;
+            pame->mBounceSpeed = 0.0f;
+            fn_801B91A8((u8*)pame, PAME_WAIT);
         }
         break;
     }
-    switch (*(s32*)(this_ + 0x248)) {
-    case 1:
-        *(u32*)(this_ + 0x230) |= 0x40;
+    switch (pame->mState) {
+    case PAME_JUMP_IN:
+        pame->mBehaviorFlags |= PAME_FLAG_JUMPING_IN;
         break;
     default:
-        *(u32*)(this_ + 0x230) &= ~0x40;
+        pame->mBehaviorFlags &= ~PAME_FLAG_JUMPING_IN;
         break;
     }
-    u8 use = 1;
-    s32 st = *(s32*)(this_ + 0x248);
-    if (pameIsActive(st)) {
-        use = 0;
-        if (*(s32*)(this_ + 0x24c) < 10) {
-            switch (st) {
-            case 1:
-            case 5:
-                use = 1;
+    u8 useIdleCollision = 1;
+    s32 updatedState = pame->mState;
+    if (pameIsActive(updatedState)) {
+        useIdleCollision = 0;
+        if (pame->mStateTimer < PAME_CONTACT_GRACE_FRAMES) {
+            switch (updatedState) {
+            case PAME_JUMP_IN:
+            case PAME_BOUNCE:
+                useIdleCollision = 1;
                 break;
             }
         }
     }
-    if (use) {
-        *(u32*)(this_ + 0xb0) = 0x4130b;
+    if (useIdleCollision) {
+        pame->mCollisionFlags = 0x4130b;
     } else {
-        *(u32*)(this_ + 0xb0) = 0x41101;
+        pame->mCollisionFlags = 0x41101;
     }
 }
 
