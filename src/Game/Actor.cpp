@@ -2160,17 +2160,17 @@ static s32 slotTail(Actor* a, u32 code, u32 z) {
 }
 
 /* Dispatch half: guards, then the four slot-sound blocks. */
-extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z) {
-    if ((int)a->field_04 >= 8) {
-        if (!fn_8022BB48(a->field_04, &a->field_0C)) {
+extern "C" s32 fn_801F0E34(const Actor* a, u32 code, u32 z) {
+    if ((s32)a->field_04 >= 8) {
+        if (!fn_8022BB48(a->field_04, (Vec*)&a->field_0C)) {
             return 0;
         }
     }
-    if ((int)a->field_04 >= 8) {
+    if ((s32)a->field_04 >= 8) {
         if (((u8*)lbl_8053AAF8)[0x7e] != 0 || ((((u32)((u8*)lbl_8053AAF8)[0x83]) & 3) != 2)) {
             if (code - 0x30000 == 9) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, &a->field_0C) == 0) {
+                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
                         continue;
                     }
                     if (fn_8030381C(i) == 0) {
@@ -2184,7 +2184,7 @@ extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z) {
                 return 0;
             } else if (code - 0x30000 == 4) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, &a->field_0C) == 0) {
+                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
                         continue;
                     }
                     if (fn_8030381C(i) == 0) {
@@ -2198,7 +2198,7 @@ extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z) {
                 return 0;
             } else if (code - 0x30000 == 0x22) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, &a->field_0C) == 0) {
+                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
                         continue;
                     }
                     if (fn_8030381C(i) == 0) {
@@ -2212,7 +2212,7 @@ extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z) {
                 return 0;
             } else if (code - 0x30000 == 0x4b) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8022BC38(i, a->field_04, &a->field_0C) == 0) {
+                    if (fn_8022BC38(i, a->field_04, (Vec*)&a->field_0C) == 0) {
                         continue;
                     }
                     if (fn_8030381C(i) == 0) {
@@ -2227,7 +2227,7 @@ extern "C" s32 fn_801F0E34(Actor* a, u32 code, u32 z) {
             }
         }
     }
-    return slotTail(a, code, z);
+    return slotTail((Actor*)a, code, z);
 }
 }  // namespace ATU3
 
