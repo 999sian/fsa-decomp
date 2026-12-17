@@ -178,14 +178,17 @@ extern "C" void fn_80323B68(char* this_) {
         if (*(u8*)(this_ + 0x268) == 1) --*(s32*)(this_ + 0x260);
         *(u8*)(this_ + 0x269) = *(u8*)(this_ + 0x268);
         *(u8*)(this_ + 0x268) = 0;
-        JGeometry::TVec3<f32> collision;
+        s32 hit;
+        s32 kind;
+        s32 impactRoom;
+    JGeometry::TVec3<f32> collision;
         collision.zero();
-        const s32 hit = (u8)fn_801F2618(this_, &collision, 0);
+        hit = (u8)fn_801F2618(this_, &collision, 0);
         if ((*(u8*)(this_ + 0x26a) == 0 && fn_801F2A10(this_, *(u32*)(this_ + 0x90), *(u32*)(this_ + 0x98), 0, 0)) || *(s32*)(this_ + 0x108) == 0 || hit) {
             {
-                s32 room = *(s32*)(this_ + 4);
-                if (room < 8) SpawnParticleEffect(room, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-                else Actor_CreateByID(GetActorPool(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
+            impactRoom = *(s32*)(this_ + 4);
+                if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
+                else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
             }
             if (hit) {
                 if (lbl_80541B78 != collision.x) {
@@ -205,7 +208,7 @@ extern "C" void fn_80323B68(char* this_) {
             break;
         }
         if (*(f32*)(this_ + 0x14) < lbl_80541B78) {
-            const s32 kind = (u16)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
+            kind = (u16)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
             fn_80226850(this_ + 0xc, *(s32*)(this_ + 4));
             if (kind == 12 || kind == 3) { *(u8*)(this_ + 0x11c) = 0; break; }
             if (kind == 14) {
@@ -236,9 +239,9 @@ extern "C" void fn_80323B68(char* this_) {
             else if (fn_80224D0C(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50072, 0);
             else if (fn_80224A04(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50073, 0);
             else fn_801F0E34(this_, 0x50075, 0);
-            s32 room = *(s32*)(this_ + 4);
-            if (room < 8) SpawnParticleEffect(room, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-            else Actor_CreateByID(GetActorPool(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
+            impactRoom = *(s32*)(this_ + 4);
+            if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
+            else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
             *(s32*)(this_ + 0x230) = 1;
             break;
         }
@@ -312,119 +315,120 @@ extern "C" void* fn_80324570(char* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" s32 fn_803245DC(char* this_, s32 room, void* pos) {
-    s32 tbl[2];
-    tbl[0] = lbl_80541B68;
-    tbl[1] = lbl_80541B6C;
-    s32 id = *(s32*)(this_ + 0x198);
-    u8* base = (u8*)fn_8020D58C();
-    int roomLater = room;
-    if (fn_8020D6AC(base + base[1] * 0x784 + 4, room, pos, id, tbl) == 1) {
+// Check the proposed position against actor hit rectangles and room tile collision rules.
+extern "C" s32 fn_803245DC(char* actor, s32 room, void* position) {
+    s32 excludedActorTypes[2];
+    excludedActorTypes[0] = lbl_80541B68;
+    excludedActorTypes[1] = lbl_80541B6C;
+    s32 actorHandle = *(s32*)(actor + 0x198);
+    u8* hitRectManager = (u8*)fn_8020D58C();
+    int tileRoom = room;
+    if (fn_8020D6AC(hitRectManager + hitRectManager[1] * 0x784 + 4, room, position, actorHandle, excludedActorTypes) == 1) {
         return 1;
     }
-    s32 kind = (u16)fn_8022461C(pos, room);
-    s32 attr = (u16)fn_80226850(pos, room);
-    if ((u32)(kind - 0x10) <= 7 || (attr >= 0x140 && attr <= 0x15f)) {
-        if (*(s32*)(this_ + 0x250) == 0) {
-            *(s32*)(this_ + 0x250) = 1;
-            *(s32*)(this_ + 0x260) = 6;
-            *(u8*)(this_ + 0x268) = 1;
-            *(u8*)(this_ + 0x269) = 1;
+    s32 tileKind = (u16)fn_8022461C(position, room);
+    s32 tileAttribute = (u16)fn_80226850(position, room);
+    if ((u32)(tileKind - 0x10) <= 7 || (tileAttribute >= 0x140 && tileAttribute <= 0x15f)) {
+        if (*(s32*)(actor + 0x250) == 0) {
+            *(s32*)(actor + 0x250) = 1;
+            *(s32*)(actor + 0x260) = 6;
+            *(u8*)(actor + 0x268) = 1;
+            *(u8*)(actor + 0x269) = 1;
             return 0;
         }
-        if (*(u16*)(this_ + 0x94) == 0) {
-            *(u8*)(this_ + 0x268) = 1;
-            if (*(u8*)(this_ + 0x268) != *(u8*)(this_ + 0x269)) {
+        if (*(u16*)(actor + 0x94) == 0) {
+            *(u8*)(actor + 0x268) = 1;
+            if (*(u8*)(actor + 0x268) != *(u8*)(actor + 0x269)) {
                 return 1;
             }
         }
     }
-    if (*(u16*)(this_ + 0x94) == 0 && *(s32*)(this_ + 0x250) == 1) {
+    if (*(u16*)(actor + 0x94) == 0 && *(s32*)(actor + 0x250) == 1) {
         return 0;
     }
-    if ((u32)(attr - 0x230) <= 1 || attr == 0x234) {
-        *(s32*)(this_ + 0x250) = 0;
+    if ((u32)(tileAttribute - 0x230) <= 1 || tileAttribute == 0x234) {
+        *(s32*)(actor + 0x250) = 0;
         return 0;
     }
-    if (kind != 0 && kind != 4 && kind != 5 && kind != 6 && kind != 7 && kind != 2 && kind != 3 && kind != 0x50 && kind != 0xe && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 && kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f && kind != 0x20 && kind != 0xd && kind != 0x23 && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c && kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
-        if ((u32)(kind - 7) <= 1 || kind == 10) {
-            if (*(s32*)(this_ + 0x98) == 1) {
+    if (tileKind != 0 && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 3 && tileKind != 0x50 && tileKind != 0xe && tileKind != 0xc && tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 && tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f && tileKind != 0x20 && tileKind != 0xd && tileKind != 0x23 && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x3b && tileKind != 0x4c && tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f && tileKind != 0x24) {
+        if ((u32)(tileKind - 7) <= 1 || tileKind == 10) {
+            if (*(s32*)(actor + 0x98) == 1) {
                 return 0;
             }
-            if (*(s32*)(this_ + 0x250) == 0) {
-                *(s32*)(this_ + 0x264) = *(s32*)(this_ + 0x264) + 1;
-                if (*(s32*)(this_ + 0x264) > 0x14) {
+            if (*(s32*)(actor + 0x250) == 0) {
+                *(s32*)(actor + 0x264) = *(s32*)(actor + 0x264) + 1;
+                if (*(s32*)(actor + 0x264) > 0x14) {
                     return 1;
                 }
             }
             return 0;
         }
-        if (kind == 6 || kind == 9 || kind == 0xb) {
-            if (*(s32*)(this_ + 0x98) == 0) {
+        if (tileKind == 6 || tileKind == 9 || tileKind == 0xb) {
+            if (*(s32*)(actor + 0x98) == 0) {
                 return 0;
             }
-            if (*(s32*)(this_ + 0x250) == 0) {
-                *(s32*)(this_ + 0x264) = *(s32*)(this_ + 0x264) + 1;
-                if (*(s32*)(this_ + 0x264) > 0x14) {
+            if (*(s32*)(actor + 0x250) == 0) {
+                *(s32*)(actor + 0x264) = *(s32*)(actor + 0x264) + 1;
+                if (*(s32*)(actor + 0x264) > 0x14) {
                     return 1;
                 }
             }
             return 0;
         }
-        if (kind == 4) {
-            if (*(s32*)(this_ + 0x98) == 2) {
+        if (tileKind == 4) {
+            if (*(s32*)(actor + 0x98) == 2) {
                 return 0;
             }
-            if (*(s32*)(this_ + 0x250) == 0) {
-                *(s32*)(this_ + 0x264) = *(s32*)(this_ + 0x264) + 1;
-                if (*(s32*)(this_ + 0x264) > 0x14) {
+            if (*(s32*)(actor + 0x250) == 0) {
+                *(s32*)(actor + 0x264) = *(s32*)(actor + 0x264) + 1;
+                if (*(s32*)(actor + 0x264) > 0x14) {
                     return 1;
                 }
             }
             return 0;
         }
-        if (kind == 5) {
-            if (*(s32*)(this_ + 0x98) == 3) {
+        if (tileKind == 5) {
+            if (*(s32*)(actor + 0x98) == 3) {
                 return 0;
             }
-            if (*(s32*)(this_ + 0x250) == 0) {
-                *(s32*)(this_ + 0x264) = *(s32*)(this_ + 0x264) + 1;
-                if (*(s32*)(this_ + 0x264) > 0x14) {
+            if (*(s32*)(actor + 0x250) == 0) {
+                *(s32*)(actor + 0x264) = *(s32*)(actor + 0x264) + 1;
+                if (*(s32*)(actor + 0x264) > 0x14) {
                     return 1;
                 }
             }
             return 0;
         }
-        if ((u16)fn_80226850(pos, roomLater) == 0x3a || (u16)fn_80226850(pos, roomLater) == 0x3d) {
-            *(s32*)(this_ + 0x250) = 0;
+        if ((u16)fn_80226850(position, tileRoom) == 0x3a || (u16)fn_80226850(position, tileRoom) == 0x3d) {
+            *(s32*)(actor + 0x250) = 0;
             return 0;
         }
-        if (kind == 0x25) {
-            if (*(s32*)(this_ + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
+        if (tileKind == 0x25) {
+            if (*(s32*)(actor + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 0) {
                 return 1;
             }
-            *(s32*)(this_ + 0x250) = 0;
+            *(s32*)(actor + 0x250) = 0;
             return 0;
         }
-        if (kind == 0x26) {
-            if (*(s32*)(this_ + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
+        if (tileKind == 0x26) {
+            if (*(s32*)(actor + 0x250) == 0 && ((u8*)fn_802D6A9C())[0x171] == 1) {
                 return 1;
             }
-            *(s32*)(this_ + 0x250) = 0;
+            *(s32*)(actor + 0x250) = 0;
             return 0;
         }
-        if (*(s32*)(this_ + 0x250) == 0 && (kind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
+        if (*(s32*)(actor + 0x250) == 0 && (tileKind != 0x22 || ((u8*)fn_802D6A9C())[0x170] == 1)) {
             return 1;
         }
-        if (*(s32*)(this_ + 0x250) != 0) {
+        if (*(s32*)(actor + 0x250) != 0) {
             return 0;
         }
     }
-    if (*(s32*)(this_ + 0x250) == 1) {
-        *(u8*)(this_ + 0x268) = 1;
-        if (*(s32*)(this_ + 0x260) < 0) {
-            *(s32*)(this_ + 0x260) = 0;
-            *(s32*)(this_ + 0x250) = 0;
+    if (*(s32*)(actor + 0x250) == 1) {
+        *(u8*)(actor + 0x268) = 1;
+        if (*(s32*)(actor + 0x260) < 0) {
+            *(s32*)(actor + 0x260) = 0;
+            *(s32*)(actor + 0x250) = 0;
         }
     }
     return 0;
