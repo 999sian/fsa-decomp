@@ -213,7 +213,7 @@ extern "C" u8 fn_8028C518(u8* this_, u8 mode) {
 }
 
 extern "C" void fn_80239914(f32* rect, s32 room, s32 handle);
-extern "C" void fn_8020D7D0(void* list, s32 handle, ...);
+extern "C" void fn_8020D7D0(void* list, s32 handle);
 extern "C" void* fn_8020D58C(void);
 extern "C" s16 fn_8022461C(f32* a, s32 b);
 extern "C" const f32 lbl_80540504;
