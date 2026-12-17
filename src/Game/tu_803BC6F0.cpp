@@ -2970,19 +2970,13 @@ extern "C" void fn_803C61C4(u8* p) {
                 fn_80402628(*(void**)(p + row * 4 + 0x24), b, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
                 switch (row) {
                 case 0:
-                    for (s32 i = 0; i < 4; i++) {
-                        fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sStartButtonNames[i]), p[0x19f + i]);
-                    }
+                    bindRowNames(p, row, sStartButtonNames);
                     break;
                 case 1:
-                    for (s32 i = 0; i < 4; i++) {
-                        fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sCopyButtonNames[i]), p[0x19f + i]);
-                    }
+                    bindRowNames(p, row, sCopyButtonNames);
                     break;
                 case 2:
-                    for (s32 i = 0; i < 4; i++) {
-                        fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sDeleteButtonNames[i]), p[0x19f + i]);
-                    }
+                    bindRowNames(p, row, sDeleteButtonNames);
                     break;
                 case 3:
                     bindRowPanes(p, row, sBackButtonNames);
