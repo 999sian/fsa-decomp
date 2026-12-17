@@ -197,7 +197,41 @@ extern const u64 hudDataTags20_8041[4] = {        // 0xbe0: Ndata20...23
 extern const u64 hudDataTags03_8041[4] = {        // 0xc00: Ndata03, 05, 06, 08
     0x004e646174613033ULL, 0x004e646174613035ULL, 0x004e646174613036ULL, 0x004e646174613038ULL,
 };
-extern const u8 hudTagsTail8041[0x218] = {1};     // 0xc20 PLACEHOLDER
+extern const u64 hudHeartTagsA8041[16] = {        // 0xc20: Pp1lf01...
+    0x005070316c663031ULL, 0x005070316c663032ULL, 0x005070316c663033ULL, 0x005070316c663034ULL,
+    0x005070316c663035ULL, 0x005070316c663036ULL, 0x005070316c663037ULL, 0x005070316c663038ULL,
+    0x005070316c663039ULL, 0x005070316c663130ULL, 0x005070316c663131ULL, 0x005070316c663132ULL,
+    0x005070316c663133ULL, 0x005070316c663134ULL, 0x005070316c663135ULL, 0x005070316c663136ULL,
+};
+extern const u64 hudHeartTagsB8041[16] = {        // 0xca0: Pp1lfk01...
+    0x5070316c666b3031ULL, 0x5070316c666b3032ULL, 0x5070316c666b3033ULL, 0x5070316c666b3034ULL,
+    0x5070316c666b3035ULL, 0x5070316c666b3036ULL, 0x5070316c666b3037ULL, 0x5070316c666b3038ULL,
+    0x5070316c666b3039ULL, 0x5070316c666b3130ULL, 0x5070316c666b3131ULL, 0x5070316c666b3132ULL,
+    0x5070316c666b3133ULL, 0x5070316c666b3134ULL, 0x5070316c666b3135ULL, 0x5070316c666b3136ULL,
+};
+extern const f32 hudPosX8041[2][5] = {            // 0xd20
+    { 102.5f, 502.5f, 102.5f, 502.5f, 302.5f },
+    { 302.5f, 102.5f, 102.5f, 502.5f, 502.5f },
+};
+extern const f32 hudPosY8041[2][5] = {            // 0xd48
+    { 60.0f, 60.0f, 420.0f, 420.0f, 60.0f },
+    { 420.0f, 180.0f, 300.0f, 180.0f, 300.0f },
+};
+extern const u8 hudOrder8041[4][10] = {           // 0xd70
+    { 0, 1, 2, 3, 4, 6, 7, 5, 8, 9 },
+    { 1, 3, 0, 2, 4, 8, 9, 5, 6, 7 },
+    { 2, 0, 3, 1, 5, 7, 6, 4, 9, 8 },
+    { 3, 2, 1, 0, 5, 9, 8, 4, 7, 6 },
+};
+// Offsets by screen mode and corner.
+extern const s16 hudOffsD98_8041[2][5] = { { 0, 0, 434, 434, 0 }, { 0, 0, 340, 340, 0 } };
+extern const s16 hudOffsDAC_8041[2][5] = { { 0, 301, 0, 301, 0 }, { 0, 295, 0, 295, 0 } };
+extern const s16 hudOffsDC0_8041[2][5] = { { 0, 0, 25, 25, 0 }, { 0, 0, 150, 150, 0 } };
+extern const s16 hudOffsDD4_8041[2][5] = { { 0, 10, 0, 10, 0 }, { 0, 10, 0, 10, 0 } };
+extern const s16 hudOffsDE8_8041[2][5] = { { 0, 0, 0, 0, 0 }, { 0, 0, -40, -40, 0 } };
+extern const s16 hudOffsDFC_8041[2][5] = { { 0, 0, 0, 0, 0 }, { 0, 0, -140, -140, 0 } };
+extern const s16 hudOffsE10_8041[2][5] = { { 0, 0, 40, 40, 0 }, { 0, 0, 0, 0, 0 } };
+extern const s16 hudOffsE24_8041[2][5] = { { 0, 0, 40, 40, 0 }, { 0, 0, 0, 0, 0 } };
 extern const char hudMinusName8041[20] = "kk_rupyNumMinus.bti"; // 0xe38
 
 static inline void HudIncreaseFade8041(f32* value, const f32 step) { *value += step; }
