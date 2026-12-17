@@ -35,6 +35,37 @@ struct SpriteDrawParam {
     /* 0x38 */ u32 field_38;
 };
 
+struct SpriteColorRGBA {
+    u8 r, g, b, a;
+};
+
+// The options each actor keeps for its own sprite (Actor + 0x120). Same as SpriteDrawParam,
+// but with byte colors: copying the struct copies them byte by byte, as the original does.
+struct ActorDrawParam {
+    /* 0x00 */ u8 mPalettes[0x10];
+    /* 0x10 */ SpriteColorRGBA mColor0;
+    /* 0x14 */ SpriteColorRGBA mColor1;
+    /* 0x18 */ f32 (*mMatrix)[4];
+    /* 0x1C */ u8 mLayer;
+    /* 0x1D */ u8 mSubLayer;
+    /* 0x1E */ u8 mPaletteBank;
+    /* 0x1F */ u8 field_1F;
+    /* 0x20 */ u8 field_20;
+    /* 0x21 */ u8 field_21;
+    /* 0x22 */ u8 field_22;
+    /* 0x23 */ u8 field_23;
+    /* 0x24 */ u8 field_24;
+    /* 0x25 */ u8 field_25;
+    /* 0x26 */ u8 mZCompare;
+    /* 0x28 */ u32 mZFunc; // GXCompare
+    /* 0x2C */ u8 mZUpdate;
+    /* 0x2D */ u8 mAlphaUpdate;
+    /* 0x2E */ u8 mAlphaRef;
+    /* 0x30 */ s32 field_30;
+    /* 0x34 */ u32 mBlendMode;
+    /* 0x38 */ u32 field_38;
+};
+
 // How an actor's shadow is drawn: a shadow type, plus flags.
 enum ActorShadow {
     ACTOR_SHADOW_NONE = -1,
