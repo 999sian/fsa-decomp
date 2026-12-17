@@ -15,20 +15,8 @@ static inline s32 DMZLElapsed(void* manager,const char* table) {
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
-static inline JGeometry::TVec3<f32> operator/(const JGeometry::TVec3<f32>& v, f32 divisor) {
-JGeometry::TVec3<f32> copy(v);
-return JGeometry::TVec3<f32>(copy.x/divisor,copy.y/divisor,copy.z/divisor);
-}
-static inline JGeometry::TVec3<f32> DMZLDivide(const JGeometry::TVec3<f32>& v, f32 divisor) {
-JGeometry::TVec3<f32> copy(v);
-return JGeometry::TVec3<f32>(copy.x/divisor,copy.y/divisor,copy.z/divisor);
-}
-static inline JGeometry::TVec3<f32> DMZLDelta(JGeometry::TVec3<f32>& dest,const JGeometry::TVec3<f32>& from,f32 divisor) {
-JGeometry::TVec3<f32> diff=dest-from;
-return DMZLDivide(diff,divisor);
-}
-static inline void DMZLVelocity(JGeometry::TVec3<f32>& out, JGeometry::TVec3<f32>& dest, const JGeometry::TVec3<f32>& from, f32 divisor) {
-out=DMZLDivide(dest-from,divisor);
+static inline JGeometry::TVec3<f32> DMZLDivide(JGeometry::TVec3<f32> v, f32 divisor) {
+    return JGeometry::TVec3<f32>(v.x / divisor, v.y / divisor, v.z / divisor);
 }
 extern "C" void* lbl_8053AED0;
 extern "C" void* lbl_8053AF80;
