@@ -343,7 +343,7 @@ void SetField_0x98(void* thisPtr) {
 }
 
 
-extern const JGeometry::TVec3<f32> lbl_8046BA88[];
+extern const f32 lbl_8046BA88[][3];
 extern Vec2f lbl_8046BA68[];
 extern "C" s32 fn_80248778(void*);
 
