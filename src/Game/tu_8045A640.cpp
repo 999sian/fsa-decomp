@@ -39,7 +39,24 @@ struct SoundInfo_8045A640 {
     /* 0x0 */ void* mVtables[3];
     /* 0xC */ JAUSoundTable* mSoundTable;
 
-    // Sets the sound's volume from its table entry. sound is the JAISound base.
+    // Sets the sound's volume from its table entry.
+    void getSoundInfo(JAISoundID soundID, JAISound* sound) const {
+        u8* data = (u8*)mSoundTable->getData(soundID);
+        u8 typeID = mSoundTable->getTypeID(soundID);
+        if (data != NULL) {
+            switch (typeID) {
+            case 0x10:
+                sound->params_.mProperty._0 = data[2] / lbl_80543ED8;
+                break;
+            case 0x12:
+                sound->params_.mProperty._0 = data[2] / lbl_80543ED8;
+                break;
+            case 0x11:
+                sound->params_.mProperty._0 = data[2] / lbl_80543ED8;
+                break;
+            }
+        }
+    }
     void getSoundInfo(JAISoundID soundID, char* sound) const {
         u8* data = (u8*)mSoundTable->getData(soundID);
         u8 typeID = mSoundTable->getTypeID(soundID);
