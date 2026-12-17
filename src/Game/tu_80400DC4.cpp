@@ -43,66 +43,67 @@ struct DvdMsgInfoBlock {
 };
 
 #pragma fp_contract off
-extern "C" void fn_80400DC4(s32 param_1, s32 param_2) {
+// Centers a disc error message in the framebuffer and draws it with a drop shadow.
+extern "C" void fn_80400DC4(s32 unused, s32 messageIndex) {
     DvdMsgInfoBlock* info = (DvdMsgInfoBlock*)(lbl_80479CA0 + 0x20);
-    char* str = (char*)info + info->size + info->offsets[param_2] + 8;
-    f32 width = (f32)(s32)JUTVideo::getManager()->getRenderMode()->fbWidth;
-    J2DTextBox::TFontSize size;
-    size.x = 27.0f;
-    size.y = 27.0f;
+    char* message = (char*)info + info->size + info->offsets[messageIndex] + 8;
+    f32 frameWidth = (f32)(s32)JUTVideo::getManager()->getRenderMode()->fbWidth;
+    J2DTextBox::TFontSize fontSize;
+    fontSize.x = 27.0f;
+    fontSize.y = 27.0f;
     f32 left = 0.0f;
-    J2DTextBox tb1(0x5445585431ULL, JGeometry::TBox2f(left, 0.0f, left + width, 200.0f), (ResFONT*)lbl_80479F00, (const char*)str, -1, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
-    J2DTextBox tb2(0x5445585432ULL, JGeometry::TBox2f(left, 0.0f, left + width, 200.0f), (ResFONT*)lbl_80479F00, (const char*)str, -1, (J2DTextBoxHBinding)0, (J2DTextBoxVBinding)0);
-    J2DPicture pic(0x5049435431ULL, JGeometry::TBox2f(0.0f, 0.0f, 665.0f, 530.0f), (ResTIMG*)lbl_80479C60, (ResTLUT*)0);
-    tb1.setFontSize(size);
-    setTextCharColor(tb1, JUtility::TColor(255, 200, 0, 255));
-    setTextGradColor(tb1, JUtility::TColor(255, 180, 0, 255));
-    tb1.setCharSpace(0.0f);
-    tb1.setLineSpace(27.0f);
-    tb1.setBlack(JUtility::TColor(255, 255, 255, 0));
-    tb2.setFontSize(size);
-    setTextCharColor(tb2, JUtility::TColor(0, 0, 0, 200));
-    setTextGradColor(tb2, JUtility::TColor(0, 0, 0, 200));
-    tb2.setCharSpace(0.0f);
-    tb2.setLineSpace(27.0f);
-    pic.setAlpha(130);
+    J2DTextBox foregroundText(0x5445585431ULL, JGeometry::TBox2f(left, 0.0f, left + frameWidth, 200.0f), (ResFONT*)lbl_80479F00, (const char*)message, -1, J2DHBIND_Center, J2DVBIND_Center);
+    J2DTextBox shadowText(0x5445585432ULL, JGeometry::TBox2f(left, 0.0f, left + frameWidth, 200.0f), (ResFONT*)lbl_80479F00, (const char*)message, -1, J2DHBIND_Center, J2DVBIND_Center);
+    J2DPicture backdrop(0x5049435431ULL, JGeometry::TBox2f(0.0f, 0.0f, 665.0f, 530.0f), (ResTIMG*)lbl_80479C60, (ResTLUT*)0);
+    foregroundText.setFontSize(fontSize);
+    setTextCharColor(foregroundText, JUtility::TColor(255, 200, 0, 255));
+    setTextGradColor(foregroundText, JUtility::TColor(255, 180, 0, 255));
+    foregroundText.setCharSpace(0.0f);
+    foregroundText.setLineSpace(27.0f);
+    foregroundText.setBlack(JUtility::TColor(255, 255, 255, 0));
+    shadowText.setFontSize(fontSize);
+    setTextCharColor(shadowText, JUtility::TColor(0, 0, 0, 200));
+    setTextGradColor(shadowText, JUtility::TColor(0, 0, 0, 200));
+    shadowText.setCharSpace(0.0f);
+    shadowText.setLineSpace(27.0f);
+    backdrop.setAlpha(130);
     JUTResFont font((ResFONT*)lbl_80479F00, (JKRHeap*)0);
-    JUTFont::TWidth tw;
-    f32 lines[6];
+    JUTFont::TWidth glyphWidth;
+    f32 lineWidths[6];
     JUTFont* fontPtr = &font;
-    s16 yy;
-    int line;
-    f32 maxW;
+    s16 textHeight;
+    int lineIndex;
+    f32 maxLineWidth;
     f32 y;
     f32 x;
 
-    maxW = 0.0f;
+    maxLineWidth = 0.0f;
     for (int i = 0; i < 6; i++) {
-        lines[i] = 0.0f;
+        lineWidths[i] = 0.0f;
     }
-    yy = 0x1b;
-    line = 0;
-    while (*str != 0) {
-        if (*str == '\n') {
-            yy += 0x1b;
-            line++;
+    textHeight = 0x1b;
+    lineIndex = 0;
+    while (*message != 0) {
+        if (*message == '\n') {
+            textHeight += 0x1b;
+            lineIndex++;
         } else {
-            fontPtr->getWidthEntry((u8)*str, &tw);
-            lines[line] += (f32)(s32)tw.w1;
+            fontPtr->getWidthEntry((u8)*message, &glyphWidth);
+            lineWidths[lineIndex] += (f32)(s32)glyphWidth.w1;
         }
-        str++;
+        message++;
     }
 
     for (int i = 0; i < 6; i++) {
-        if (maxW < lines[i]) {
-            maxW = lines[i];
+        if (maxLineWidth < lineWidths[i]) {
+            maxLineWidth = lineWidths[i];
         }
     }
     const GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
-    x = ((f32)(s32)mode->fbWidth - maxW) / 2.0f;
-    y = (f32)((s32)mode->efbHeight - yy) / 2.0f;
-    tb2.draw(2.0f + x, 2.0f + (10.0f + y), width, (J2DTextBoxHBinding)2);
-    tb1.draw(x, 10.0f + y, width, (J2DTextBoxHBinding)2);
+    x = ((f32)(s32)mode->fbWidth - maxLineWidth) / 2.0f;
+    y = (f32)((s32)mode->efbHeight - textHeight) / 2.0f;
+    shadowText.draw(2.0f + x, 2.0f + (10.0f + y), frameWidth, J2DHBIND_Left);
+    foregroundText.draw(x, 10.0f + y, frameWidth, J2DHBIND_Left);
 }
 #pragma fp_contract reset
 extern "C" void fn_80401318(s32 param_1, s32 param_2) {
