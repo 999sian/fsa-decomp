@@ -13,6 +13,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
 #include "Game/ActorDrawRec.h"
+#include "Game/SpriteDrawParam.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Util.h"
 #include "std/math.h"
@@ -386,15 +387,17 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     f32 q2[2];
     f32 q3[2];
     f32 q4[2];
+    s32 room = (s32)id;
+    f32 xl, yb, xr, yt;
     BOOL moved = FALSE;
     s32 i;
-    f32 r0 = ((f32*)lim)[0];
+    f32 r3, r2, r1, r0;
     f32 dL;
     f32 dR;
     f32 dB;
     f32 dT;
 
-    f32 r3, r2, r1;
+    r0 = ((f32*)lim)[0];
     {
     dL = 0.0f;
     v.x = p->x + r0;
@@ -408,14 +411,14 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cL[2] = lbl_80469F78[2];
     i = 0;
     for (v.y = p->y + r1; v.y < p->y + r3; v.y += 8.0f) {
-        if ((u8)a->v18((s32)id, (f32*)&v)) {
+        if ((u8)a->v18(room, (f32*)&v)) {
             cL[i != 0]++;
             dL = (f32)((s32)(0.125f * v.x + 1.0f) << 3) - v.x;
         }
         i++;
     }
     v.y = p->y + r3;
-    if ((u8)a->v18((s32)id, (f32*)&v)) {
+    if ((u8)a->v18(room, (f32*)&v)) {
         cL[2]++;
         dL = (f32)((s32)(0.125f * v.x + 1.0f) << 3) - v.x;
     }
@@ -431,14 +434,14 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cR[2] = lbl_80469F84[2];
     i = 0;
     for (v.y = p->y + r1; v.y < p->y + r3; v.y += 8.0f) {
-        if ((u8)a->v18((s32)id, (f32*)&v)) {
+        if ((u8)a->v18(room, (f32*)&v)) {
             cR[i != 0]++;
             dR = (p->x + ((f32*)lim)[2]) - (f32)((s32)(0.125f * v.x) << 3);
         }
         i++;
     }
     v.y = p->y + r3;
-    if ((u8)a->v18((s32)id, (f32*)&v)) {
+    if ((u8)a->v18(room, (f32*)&v)) {
         cR[2]++;
         v.x = p->x + ((f32*)lim)[2];
         dR = v.x - (f32)((s32)(0.125f * v.x) << 3);
@@ -455,14 +458,14 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cB[2] = lbl_80469F90[2];
     i = 0;
     for (v.x = p->x + r0; v.x < p->x + r2; v.x += 8.0f) {
-        if ((u8)a->v18((s32)id, (f32*)&v)) {
+        if ((u8)a->v18(room, (f32*)&v)) {
             cB[i != 0]++;
             dB = (f32)((s32)(0.125f * v.y + 1.0f) << 3) - v.y;
         }
         i++;
     }
     v.x = p->x + r2;
-    if ((u8)a->v18((s32)id, (f32*)&v)) {
+    if ((u8)a->v18(room, (f32*)&v)) {
         cB[2]++;
         dB = (f32)((s32)(0.125f * v.y + 1.0f) << 3) - v.y;
     }
@@ -478,14 +481,14 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
     cT[2] = lbl_80469F9C[2];
     i = 0;
     for (v.x = p->x + r0; v.x < p->x + r2; v.x += 8.0f) {
-        if ((u8)a->v18((s32)id, (f32*)&v)) {
+        if ((u8)a->v18(room, (f32*)&v)) {
             cT[i != 0]++;
             dT = (p->y + ((f32*)lim)[3]) - (f32)((s32)(0.125f * v.y) << 3);
         }
         i++;
     }
     v.x = p->x + r2;
-    if ((u8)a->v18((s32)id, (f32*)&v)) {
+    if ((u8)a->v18(room, (f32*)&v)) {
         cT[2]++;
         v.y = p->y + ((f32*)lim)[3];
         dT = v.y - (f32)((s32)(0.125f * v.y) << 3);
@@ -530,7 +533,7 @@ extern "C" u8 fn_801F172C(Actor* a, u32 id, Vec* p, void* lim, void* out2, u32 c
 
     if ((u8)moved && out2 != NULL) {
         if ((u8)c) {
-            f32 xl, yb, xr, yt;
+            
             yb = v.y + ((f32*)lim)[1];
             yt = v.y + ((f32*)lim)[3];
             xl = v.x + ((f32*)lim)[0];
