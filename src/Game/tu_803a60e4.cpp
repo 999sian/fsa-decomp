@@ -177,65 +177,70 @@ extern "C" char* fn_803A7898(char* p) {
     return p;
 }
 
-extern "C" void fn_803A60E4(char* p) {
-    s16 v = *(s16*)(p + 0x6e);
-    if (v == 0) {
-        if (--*(s16*)(p + 0x6c) > 0) {
+// Animates the left and right arrows of the options menu. While idle they tilt
+// back and forth at random intervals; after a left or right press they straighten
+// and the one on that side slides 5 units outwards and back over 10 frames.
+extern "C" void fn_803A60E4(char* this_) {
+    OptionMenu* menu = (OptionMenu*)this_;
+    s16 nudge = menu->mArrowNudge;
+    if (nudge == 0) {
+        if (--menu->mArrowTimer > 0) {
             return;
         }
-        u8* g = (u8*)lbl_8053AAF8;
-        *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-        *(s16*)(p + 0x6c) = (s32)(11.0f * (*(f32*)&bits - 1.0f)) + 10;
-        if (*(s16*)(p + 0x74) == -6) {
-            *(s16*)(p + 0x74) = 6;
+        // Next tilt in 10 to 20 frames.
+        u8* game = (u8*)lbl_8053AAF8;
+        *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+        u32 randomBits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+        menu->mArrowTimer = (s32)(11.0f * (*(f32*)&randomBits - 1.0f)) + 10;
+        if (menu->mArrowTilt == -6) {
+            menu->mArrowTilt = 6;
         } else {
-            *(s16*)(p + 0x74) = -6;
+            menu->mArrowTilt = -6;
         }
-        f32 h = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->getHeight();
-        J2DPane* w = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL);
-        (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x70) + *(s16*)(p + 0x74));
-        h = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->getHeight();
-        w = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL);
-        (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x72) + *(s16*)(p + 0x74));
+        f32 height = menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->getHeight();
+        J2DPane* arrow = menu->mScreen->search(OPTION_PANE_ARROW_LEFT);
+        menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->rotate(0.5f * arrow->getWidth(), 0.5f * height, J2DROTATE_Z, menu->mArrowLeftAngle + menu->mArrowTilt);
+        height = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->getHeight();
+        arrow = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT);
+        menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->rotate(0.5f * arrow->getWidth(), 0.5f * height, J2DROTATE_Z, menu->mArrowRightAngle + menu->mArrowTilt);
     } else {
-        if (v == 1 || v == -1) {
-            *(s16*)(p + 0x74) = 0;
-            f32 h = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->getHeight();
-            J2DPane* w = (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL);
-            (*(J2DScreen**)(p + 0x4))->search(0x5061723031ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x70) + *(s16*)(p + 0x74));
-            h = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->getHeight();
-            w = (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL);
-            (*(J2DScreen**)(p + 0x4))->search(0x5061723032ULL)->rotate(0.5f * w->getWidth(), 0.5f * h, J2DROTATE_Z, *(s16*)(p + 0x72) + *(s16*)(p + 0x74));
+        if (nudge == 1 || nudge == -1) {
+            menu->mArrowTilt = 0;
+            f32 height = menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->getHeight();
+            J2DPane* arrow = menu->mScreen->search(OPTION_PANE_ARROW_LEFT);
+            menu->mScreen->search(OPTION_PANE_ARROW_LEFT)->rotate(0.5f * arrow->getWidth(), 0.5f * height, J2DROTATE_Z, menu->mArrowLeftAngle + menu->mArrowTilt);
+            height = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->getHeight();
+            arrow = menu->mScreen->search(OPTION_PANE_ARROW_RIGHT);
+            menu->mScreen->search(OPTION_PANE_ARROW_RIGHT)->rotate(0.5f * arrow->getWidth(), 0.5f * height, J2DROTATE_Z, menu->mArrowRightAngle + menu->mArrowTilt);
         }
-        v = *(s16*)(p + 0x6e);
-        if (v < 0) {
-            s32 x;
-            if (v > -5) {
-                x = -v;
+        nudge = menu->mArrowNudge;
+        if (nudge < 0) {
+            s32 step;
+            if (nudge > -5) {
+                step = -nudge;
             } else {
-                x = v + 10;
-                if (v == -10) {
-                    *(s16*)(p + 0x6e) = 0;
+                step = nudge + 10;
+                if (nudge == -10) {
+                    menu->mArrowNudge = 0;
                 }
             }
-            PaneState_MoveFromCenter(*(void**)(p + 0x24), lbl_8054335C * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
-            if (*(s16*)(p + 0x6e) != 0) {
-                --*(s16*)(p + 0x6e);
+            PaneState_MoveFromCenter(menu->mArrowLeft, -5.0f * (f32)(step * step) / 25.0f, menu->mRowSpacing * (f32)menu->mSelectedRow);
+            if (menu->mArrowNudge != 0) {
+                --menu->mArrowNudge;
             }
-        } else if (v > 0) {
-            s32 x;
-            if (v < 5) {
-                x = v;
+        } else if (nudge > 0) {
+            s32 step;
+            if (nudge < 5) {
+                step = nudge;
             } else {
-                x = 10 - v;
-                if (v == 10) {
-                    *(s16*)(p + 0x6e) = 0;
+                step = 10 - nudge;
+                if (nudge == 10) {
+                    menu->mArrowNudge = 0;
                 }
             }
-            PaneState_MoveFromCenter(*(void**)(p + 0x28), lbl_80543364 * (f32)(x * x) / lbl_80543360, *(f32*)(p + 0x60) * (f32)*(s32*)(p + 0x64));
-            if (*(s16*)(p + 0x6e) != 0) {
-                ++*(s16*)(p + 0x6e);
+            PaneState_MoveFromCenter(menu->mArrowRight, 5.0f * (f32)(step * step) / 25.0f, menu->mRowSpacing * (f32)menu->mSelectedRow);
+            if (menu->mArrowNudge != 0) {
+                ++menu->mArrowNudge;
             }
         }
     }
