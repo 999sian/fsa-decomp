@@ -1167,6 +1167,39 @@ extern "C" void fn_8010E2D4(void* this_, s32 param) {
     }
 }
 
+// Shows effect 0x33B a little below her position.
+static inline void DMZLSpawnEffect33B(u8* p) {
+    JGeometry::TVec3<f32> pos;
+    JGeometry::setTVec3f((f32*)(p + 0xc), &pos.x);
+    pos.y += lbl_8053C590;
+    SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0x33b, 0, 0, 0, 0, 1);
+}
+
+// Shows effect 0xC5 in the middle of the camera's area.
+static inline void DMZLSpawnEffectAtCenter(u8* p) {
+    JGeometry::TVec3<f32> pos;
+    JGeometry::TBox2<f32> box;
+    u8* camera = (u8*)fn_802D6A9C();
+    *(u32*)&box.i.x = *(u32*)(camera + 0xcc);
+    *(u32*)&box.i.y = *(u32*)(camera + 0xd0);
+    *(u32*)&box.f.x = *(u32*)(camera + 0xd4);
+    *(u32*)&box.f.y = *(u32*)(camera + 0xd8);
+    pos.x = lbl_8053C58C * (box.i.x - box.f.x) + box.f.x;
+    pos.y = lbl_8053C58C * (box.i.y - box.f.y) + box.f.y;
+    pos.z = lbl_8053C55C;
+    SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0xc5, 0, 0, 0, 0, 1);
+}
+
+// Stops the emitter kept at slot and forgets it.
+static inline void DMZLStopEffect(void** slot) {
+    u8* emitter = (u8*)*slot;
+    if (emitter) {
+        *(u32*)(emitter + 0xf4) |= 1;
+        *(s32*)(emitter + 0x24) = 1;
+        *slot = 0;
+    }
+}
+
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 extern "C" void fn_8010E7E8(void* this_, s32 state) {
