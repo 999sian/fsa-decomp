@@ -3,7 +3,7 @@
 
 #include "Game/Actor.h"
 
-// 'RUPY': a rupee to be picked up. Spawn parameter: bits 0-7 kind, 8-15 delay before it
+// 'RUPY': a rupee (the English game calls them Force Gems) to be picked up. Spawn parameter: bits 0-7 kind, 8-15 delay before it
 // appears, 16-23 spawn type (Actor::field_94), 24-26 flags.
 struct Rupy : Actor {
     /* 0x230 */ s32 mState;           // RupyState
