@@ -7,7 +7,7 @@
 #include "JSystem/JGeometry/Box.h"
 
 extern u8* lbl_8053AB10;
-extern const f32 lbl_805416C8;
+extern f32 lbl_805416C8;
 extern f32 lbl_805416D8;
 extern f32 lbl_805416E8;
 extern const f32 lbl_805416EC;
