@@ -2281,14 +2281,16 @@ static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const 
 
 static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
     u64* tags = (u64*)(base + 0x158);
+    u8* alphas = (u8*)menu + row * 6;
     tags += row * 6;
     for (s32 i = 0; i < 6; i++, tags++) {
-        f32 alpha = ((u8*)menu + row * 6)[0x273 + i];
+        f32 alpha = *(alphas + i + 0x273);
         menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
     }
 }
 
 #pragma opt_common_subs on
+#pragma opt_lifetimes off
 extern "C" void fn_803FAA88(T803FC46C* menu) {
     u8* base = (u8*)lbl_80478A60;
     s32 others[3];
@@ -2317,21 +2319,21 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         }
     }
 
-    time = menu->timer;
-    if (time > 0) {
-        if (time < 8) {
-            menu->tabMotion = lbl_80543768 * (MenuSquare803F(time) / 64.0f);
+    s32 tabTime = menu->timer;
+    if (tabTime > 0) {
+        if (tabTime < 8) {
+            menu->tabMotion = lbl_80543768 * (MenuSquare803F(tabTime) / 64.0f);
         } else {
             menu->tabMotion = lbl_80543768;
         }
     }
 
     for (s32 k = 0; k < 2; k++, other++) {
-        time = menu->timer;
-        if (time > (int)k * 5) {
-            if (time < k * 5 + 8) {
+        s32 rowTime = menu->timer;
+        if (rowTime > (int)k * 5) {
+            if (rowTime < k * 5 + 8) {
                 s32 row = *other;
-                menu->rowMotion[row] = lbl_80543774 * (MenuSquare803F(time - k * 5) / 64.0f);
+                menu->rowMotion[row] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
                 rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
                 if (rate < 0.0f) rate = 0.0f;
                 else if (rate > 1.0f) rate = 1.0f;
@@ -2416,9 +2418,10 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
     menu->screen->search(0x4e646174613032ULL)->move(menu->data2X + menu->data2Motion, menu->data2Y);
     menu->screen->search(0x4e646174613035ULL)->move(menu->data5X + menu->data5Motion, menu->data5Y);
     menu->screen->search(0x4e646174613037ULL)->move(menu->data7X + menu->data5Motion, menu->data7Y);
-    f32 y = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
-    menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], y);
+    rate = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], rate);
 }
+#pragma opt_lifetimes reset
 #pragma opt_common_subs off
 extern "C" void fn_803FB6F4(u8* p) {
     s32 j;
