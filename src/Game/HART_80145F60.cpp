@@ -1,6 +1,6 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "types.h"
-#include "Game/Actor.h"
+#include "Game/Heart.h"
 #include "JSystem/JMath/Inline.h"
 #include "Game/ItemBase.h"
 #include "Game/SinitPoolChain.h"
