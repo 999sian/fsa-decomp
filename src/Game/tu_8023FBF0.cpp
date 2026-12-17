@@ -803,6 +803,24 @@ inline BOOL linkRankOwner(char* p) {
     }
     return v != r;
 }
+inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
+    linked = S32(p, 0xd60);
+    if (linked < 0) {
+        return 0;
+    }
+    s32 c = 0;
+    n = S32(p, 0x4);
+    for (s32 i = 0; i < n; i++) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c + 1;
+}
+inline BOOL isOutOfOrder(const char* p, s32& linked, s32& n) {
+    s32 order = linkOrder(p);
+    return order != linkRankInto(p, linked, n);
+}
 inline void countIfLinked(const char* p, s32 i, s32& c) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
@@ -3128,6 +3146,104 @@ void ClearBusyLocked(char* p) {
     S32(p, 0x11f0) = 5;
 }
 void SetBusyLocked(char* p) { U8(p, 0x121f) = 1; }
+
+extern "C" u8 fn_80230188(s32);
+extern "C" u8 fn_8023E98C(s32);
+extern "C" s32 fn_8023EC54(s32);
+extern "C" u8 fn_8022DEAC(s32);
+extern "C" u8 fn_8022D75C(s32);
+extern "C" u8 fn_80235274(s32);
+extern "C" u8 fn_80234CF8(s32);
+extern "C" u8 fn_80234C5C(s32);
+extern "C" u8 fn_80235744(s32);
+extern "C" u8 fn_802353AC(s32);
+extern "C" u8 fn_80234E30(s32);
+extern "C" char* fn_8008E328(s32);
+extern "C" void fn_80134FE0(void*, s32);
+extern const f32 lbl_80540044;
+#pragma opt_lifetimes off
+extern "C" void fn_802490A8(char* p) {
+    if (S32(p, 0x1220) > 0) return;
+
+    s32 owner;
+    s32 player = S32(p, 4);
+    if (getModeLO(p, owner) == 4) player = fn_8022EA0C(S32(p, 4));
+    if (fn_80230188(player)) return;
+    if (fn_80236B50(player)) return;
+    if (GetPlayerPosition(player)[2] > lbl_80540034) return;
+    if (fn_8023EA28(player)) return;
+    for (s32 i = 0; i < 4; ++i) {
+        if (!((u8(*)(s32, s32))fn_8022E438)(S32(p, 4), i)) continue;
+        if (fn_8023E98C(i) && !((u8(*)(s32, s32))fn_8022E438)(i, fn_8023EC54(i))) return;
+        if (fn_8022DEAC(i) && getMode6(p) != 4) return;
+        if (fn_8022D930(i)) return;
+        if (fn_8022D894(i)) return;
+        if (fn_8022D75C(i)) return;
+        if (fn_80235274(i)) return;
+        if (fn_80234CF8(i)) return;
+        if (fn_80234C5C(i)) return;
+        if (fn_80235744(i)) return;
+        if (fn_802353AC(i)) return;
+        if (fn_80233EDC(i)) return;
+        if (fn_80234E30(i)) return;
+    }
+    if (U8(lbl_8053AAF8, 0x7e) && U8(p, 0xcfe) == 1) return;
+    if (fn_8022AF5C()) return;
+    if (U8(p, 0x121e) == 1) return;
+
+    char* stick = fn_8008E328(fn_8030AAF4(S32(p, 0x11ec)));
+    if (S32(p, 0xd60) < 0 && countSharing3(p) >= 2 && PADF(fn_80309D6C, 0x40)) {
+        if (getMode6(p) == 5) {
+            if (!U8(lbl_8053AAF8, 0x7e)) fn_80134FE0(lbl_8053AAF8, 1);
+            S32(p, 0x1230) = Actor_CreateByID(GetActorPool(), 'FORM', PTR(p, 0x3b4), p + 8, S32(p, 4) & 3, -1, -1);
+        } else {
+            fn_80248004(p, 5, 1);
+        }
+        return;
+    }
+    if (!roomEnabled(p) && (!padActive6(p) ? 0 : PADF(fn_80309D24, 0x40))) {
+        if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 8)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 1)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 2))) {
+            fn_80248004(p, 2, 1);
+            return;
+        }
+        if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 1)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 8)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 4))) {
+            fn_80248004(p, 3, 1);
+            return;
+        }
+        if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 4)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 1)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 2))) {
+            fn_80248004(p, 1, 1);
+            return;
+        }
+        if ((!padActive6(p) ? 0 : PADF(fn_80309D6C, 2)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 8)) &&
+            !(!padActive6(p) ? 0 : PADF(fn_80309D24, 4))) {
+            fn_80248004(p, 0, 1);
+            return;
+        }
+    }
+    bool blocked = false;
+    for (s32 i = 0; i < 4; ++i) {
+        if (((u8(*)(s32, s32))fn_8022E438)(S32(p, 4), i) && fn_8022DEAC(i)) {
+            blocked = true;
+            break;
+        }
+    }
+    if (!(u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec))) && stick && !blocked &&
+        F32(stick, 0x60) > lbl_80540044) {
+        s16 angle = *(s16*)(stick + 0x64);
+        if (angle < -0x7000 || angle >= 0x7000) fn_80248004(p, 2, 1);
+        else if (angle >= -0x5000 && angle < -0x3000) fn_80248004(p, 3, 1);
+        else if (angle >= -0x1000 && angle < 0x1000) fn_80248004(p, 1, 1);
+        else if (angle >= 0x3000 && angle < 0x5000) fn_80248004(p, 0, 1);
+    }
+}
+#pragma opt_lifetimes reset
 bool fn_8024AFF8(char* p) {
     if (U8(p, 0xce8) == 1) {
         return 0;
@@ -4869,12 +4985,19 @@ void fn_80252F80(char* p, const JGeometry::TVec3<f32>& pos, s32 a, s32 b, u8 c) 
 }
 void EmptyHook_80252FBC(void) {}
 
+extern "C" void fn_8030BD3C(void*, s32);
+extern const f32 lbl_8054004C, lbl_80540048, lbl_80540080, lbl_8054008C, lbl_80540090;
+extern "C" void fn_8027FA08(char*, JGeometry::TVec3<f32>*);
+extern "C" void fn_8027F854(char*, JGeometry::TVec3<f32>*, s32);
+extern "C" const JGeometry::TVec2<f32>& fn_8022DFD4(int);
+extern "C" u8 fn_8023EBB8(s32);
+extern "C" s32 fn_8023EF50(s32);
+extern "C" u8 fn_802341D0(s32);
+extern "C" u8 fn_8023F264(s32);
+extern "C" int fn_8022D9CC(int);
 void fn_80252FC0(char* p) {
     s32 r;
-    if (U8(p, 0x121f) || U8(p, 0xce8) || U8(p, 0x454)) {
-        return;
-    }
-    if (fn_80270A8C(p)) {
+    if (U8(p, 0x121f) || U8(p, 0xce8) || U8(p, 0x454) || fn_80270A8C(p)) {
         return;
     }
     {
@@ -4892,7 +5015,7 @@ void fn_80252FC0(char* p) {
     if (S32(p, 0x1240) == 0xe) {
         return;
     }
-    if (countSharing(p) <= 1) {
+    if (countSharingH(p) <= 1) {
         r = 5;
     } else if (S32(p, 0xd60) >= 0) {
         r = fn_8022CAF8(S32(p, 0xd60));
@@ -4901,6 +5024,171 @@ void fn_80252FC0(char* p) {
     }
     if (r == 4) {
         return;
+    }
+    JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
+    if ((S32(p, 0xd60) >= 0 && S32(p, 0xd9c) < 0 && S32(p, 0xdac) < 0) || U8(p, 0x1216)) {
+        bool linked;
+        if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && S32(p, 0xd60) < 0) {
+            linked = true;
+        } else {
+            s32 mode;
+            if (countSharingH(p) <= 1) mode = 5;
+            else if (S32(p, 0xd60) >= 0) mode = fn_8022CAF8(S32(p, 0xd60));
+            else mode = S32(p, 0x120c);
+            if (mode == 4) {
+                s32 index = S32(p, 0xd60) >= 0 ? fn_80234004(S32(p, 0xd60)) : S32(p, 0x1224);
+                s32 position;
+                if (S32(p, 0xd60) < 0) {
+                    position = 0;
+                } else {
+                    position = 0;
+                    for (s32 i = 0; i < S32(p, 4); ++i) {
+                        s32 target = S32(p, 0xd60);
+                        if (target == GetPlayerLinkTargetIndex(i)) ++position;
+                    }
+                    ++position;
+                }
+                linked = index != position;
+            } else {
+                linked = S32(p, 0xd60) >= 0;
+            }
+        }
+        bool blocked;
+        if (linked) {
+            blocked = ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 4)));
+        } else {
+            blocked = S32(p, 0x1240) == 0x1b || S32(p, 0x1244) == 0x1b;
+        }
+        if (blocked) return;
+        if (S32(p, 0x1240) == 0x19) return;
+        if (S32(p, 0x122c) > 0) return;
+
+        JGeometry::TVec3<f32> target;
+        fn_8027FA08(p, &target);
+        JGeometry::TVec3<f32> delta = target - pos;
+        if (!U8(p, 0x1216)) delta.z = lbl_80540034;
+        f32 distance = delta.length();
+        f32 speed;
+        if (S32(p, 0x1218) > 0) {
+            speed = lbl_8054004C;
+        } else {
+            char* input = (char*)PTR(p, 0xbf0);
+            bool active = false;
+            for (s32 i = 0; i < 8; ++i) {
+                if (U8(input, 0xb4) == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
+                if (U8(input, 0x48 + i) == 1) {
+                    active = true;
+                    break;
+                }
+            }
+            speed = active ? lbl_8054008C : lbl_80540090;
+        }
+        if (distance >= speed) {
+            delta.normalize();
+            delta.scale(speed);
+            pos += delta;
+        } else {
+            pos.set(target);
+            U8(p, 0x1216) = 0;
+            if (!U8(p, 0x1214) && S32(p, 0x1218) == 0) U8(p, 0x1217) = 1;
+            if (S32(p, 0xd60) >= 0 && U8(p, 0x1214) == 1) U8(p, 0x1215) = 1;
+            fn_8030BD3C(PTR(p, 0xbec), S32(p, 4));
+        }
+        return;
+    }
+    s32 firstPartner = S32(p, 0xd9c);
+    if (firstPartner >= 0 || S32(p, 0xdac) >= 0) {
+        JGeometry::TVec3<f32> target;
+        if (firstPartner >= 0) target.set(*(JGeometry::TVec3<f32>*)GetPlayerPosition(firstPartner));
+        else target.set(*(JGeometry::TVec3<f32>*)GetPlayerPosition(S32(p, 0xdac)));
+        switch (S32(p, 0x3dc)) {
+        case 0: target.x -= lbl_80540070; break;
+        case 1: target.x += lbl_80540070; break;
+        case 2: target.y -= lbl_80540070; break;
+        case 3: target.y += lbl_80540070; break;
+        }
+        JGeometry::TVec3<f32> delta = target - pos;
+        delta.z = lbl_80540034;
+        f32 distance = delta.length();
+        char* input = (char*)PTR(p, 0xbf0);
+        bool active = false;
+        for (s32 i = 0; i < 8; ++i) {
+            if (U8(input, 0xb4) == 1 && (i == 2 || (u32)(i - 4) <= 1)) continue;
+            if (U8(input, 0x48 + i) == 1) {
+                active = true;
+                break;
+            }
+        }
+        if (active) {
+            delta.normalize();
+            delta.scale(lbl_8054008C);
+            pos.x += delta.x;
+            pos.y += delta.y;
+        } else if (distance >= lbl_80540048) {
+            delta.normalize();
+            delta.scale(lbl_80540048);
+            pos.x += delta.x;
+            pos.y += delta.y;
+        } else {
+            pos.x = target.x;
+            pos.y = target.y;
+        }
+        return;
+    }
+    for (s32 i = 0; i < 4; ++i) {
+        if (i != S32(p, 4) && fn_8022E438(i, S32(p, 4)) && fn_8023EBB8(i)) {
+            s32 handle = fn_8023EF50(i);
+            char* actor = (char*)ActorPool_GetByHandle(GetActorPool(), handle);
+            if (actor && S32(actor, 0x1a4)) {
+                pos.set(*(JGeometry::TVec3<f32>*)(p + 0x14));
+                return;
+            }
+        }
+    }
+    if (countSharingH(p) <= 1) r = 5;
+    else if (S32(p, 0xd60) >= 0) r = fn_8022CAF8(S32(p, 0xd60));
+    else r = S32(p, 0x120c);
+    if (r == 5) return;
+    if (fn_80250D30(p)) return;
+    s32 room = S32(p, 0x3b4);
+    if (U8((char*)fn_802D6A9C(), 0x131df + room)) return;
+    if (!fn_802341D0(S32(p, 4))) return;
+
+    f32 x = lbl_80540034;
+    f32 y = x;
+    for (s32 i = 0; i < 4; ++i) {
+        if (!fn_8023F264(i) || !fn_8022E438(i, S32(p, 4))) continue;
+        if (fn_8022D930(i) || fn_8022D894(i) || (u8)fn_8022D9CC(i)) {
+            JGeometry::TVec3<f32> target;
+            fn_8027F854(p, &target, i);
+            JGeometry::TVec3<f32> delta = target - pos;
+            delta.z = lbl_80540034;
+            if (delta.length() >= lbl_80540080) {
+                delta.normalize();
+                delta.scale(lbl_80540080);
+                pos.x += delta.x;
+                pos.y += delta.y;
+            } else {
+                pos.x = target.x;
+                pos.y = target.y;
+            }
+            return;
+        }
+        const JGeometry::TVec2<f32> motion = fn_8022DFD4(i);
+        if (x == lbl_80540034) x = motion.x;
+        else if (x > lbl_80540034) { if (motion.x > x) x = motion.x; }
+        else if (motion.x < x) x = motion.x;
+        if (y == lbl_80540034) y = motion.y;
+        else if (y > lbl_80540034) { if (motion.y > y) y = motion.y; }
+        else if (motion.y < y) y = motion.y;
+    }
+    if ((x > lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) >= lbl_80540034) ||
+        (x < lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x14) <= lbl_80540034)) {
+        pos.x += x - F32((char*)PTR(p, 0xbf0), 0x14);
+    }
+    if ((y > lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x18) >= lbl_80540034) ||
+        (y < lbl_80540034 && F32((char*)PTR(p, 0xbf0), 0x18) <= lbl_80540034)) {
+        pos.y += y - F32((char*)PTR(p, 0xbf0), 0x18);
     }
 }
 
