@@ -84,19 +84,6 @@ extern "C" void SpawnParticleEffect(s32 room, void* pos, f32 scale, s32 a, s32 b
 extern "C" void fn_801F0E34(char* this_, u32 id, s32 mode);
 extern "C" void fn_801F2B7C(char* this_, s32 a, s32 b, s32 c);
 extern "C" void fn_801EEC98(char* this_, s32 res, s32 a, s32* out0, s32* out1, s32 b, s32 c, s32 d, s32 e);
-extern "C" const f32 lbl_8053E888;
-extern "C" const f32 lbl_8053E890;
-extern "C" const f32 lbl_8053E898;
-extern const f32 lbl_8053E89C;
-extern const f32 lbl_8053E898;
-extern const f32 lbl_8053E8A0;
-extern const f32 lbl_8053E8A4;
-extern const f32 lbl_8053E8A8;
-extern const f32 lbl_8053E8AC;
-extern const f32 lbl_8053E8B0;
-extern const f32 lbl_8053E8B4;
-extern const f32 lbl_8053E8B8;
-extern const f32 lbl_8053E8BC;
 extern "C" void fn_801AFD54(char* this_) {
     s32 i;
     s32 idx;
