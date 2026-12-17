@@ -1317,51 +1317,52 @@ extern "C" void fn_800D7020(u8* p) {
     }
 }
 
-extern "C" void fn_800D7524(u8* p) {
-    u32 i;
-    u8* tev;
-    u8 count = p[0x20];
-    *(u32*)(p + 4) = GDGetCurrOffset();
-    for (i = 0; i < 4; i++) {
-        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
-            loadTexNo__FUlRCUs(i, (u16*)(p + 8 + i * 2));
+// Write the four-stage TEV block to the display list and record its patch offsets.
+extern "C" void fn_800D7524(u8* blockBytes) {
+    u32 index;
+    u8* orderPair;
+    u8 stageCount = blockBytes[0x20];
+    *(u32*)(blockBytes + 4) = GDGetCurrOffset();
+    for (index = 0; index < 4; index++) {
+        if (*(u16*)(blockBytes + 8 + index * 2) != 0xffff) {
+            loadTexNo__FUlRCUs(index, (u16*)(blockBytes + 8 + index * 2));
         }
     }
-    tev = p;
-    for (u32 j = 0; j < count; j += 2) {
-        u8* next = p + (j + 1) * 4;
-        J3DGDSetTevOrder((GXTevStageID)j, (GXTexCoordID)tev[0x10], (GXTexMapID)tev[0x11], (GXChannelID)tev[0x12], (GXTexCoordID)next[0x10], (GXTexMapID)next[0x11], (GXChannelID)next[0x12]);
-        u16* s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (tev[0x11] & 7) * 8);
-        J3DGDSetTexCoordScale2((GXTexCoordID)(tev[0x10] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-        s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (next[0x11] & 7) * 8);
-        J3DGDSetTexCoordScale2((GXTexCoordID)(next[0x10] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-        tev += 8;
+    orderPair = blockBytes;
+    for (u32 stage = 0; stage < stageCount; stage += 2) {
+        u8* nextOrder = blockBytes + (stage + 1) * sizeof(J3DTevOrder);
+        J3DGDSetTevOrder((GXTevStageID)stage, (GXTexCoordID)orderPair[0x10], (GXTexMapID)orderPair[0x11], (GXChannelID)orderPair[0x12], (GXTexCoordID)nextOrder[0x10], (GXTexMapID)nextOrder[0x11], (GXChannelID)nextOrder[0x12]);
+        u16* scale = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (orderPair[0x11] & 7) * 8);
+        J3DGDSetTexCoordScale2((GXTexCoordID)(orderPair[0x10] & 7), scale[0], scale[2] == 1, 0, scale[1], scale[3] == 1, 0);
+        scale = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (nextOrder[0x11] & 7) * 8);
+        J3DGDSetTexCoordScale2((GXTexCoordID)(nextOrder[0x10] & 7), scale[0], scale[2] == 1, 0, scale[1], scale[3] == 1, 0);
+        orderPair += 2 * sizeof(J3DTevOrder);
     }
-    *(u32*)(p + 0x90) = GDGetCurrOffset();
-    for (i = 0; i < 3; i++) {
-        J3DGDSetTevColorS10((GXTevRegID)(i + 1), *(GXColorS10*)(p + 0x42 + i * 8));
+    *(u32*)(blockBytes + 0x90) = GDGetCurrOffset();
+    for (index = 0; index < 3; index++) {
+        J3DGDSetTevColorS10((GXTevRegID)(index + 1), *(GXColorS10*)(blockBytes + 0x42 + index * 8));
     }
-    for (i = 0; i < 4; i++) {
-        J3DGDSetTevKColor((GXTevKColorID)i, *(GXColor*)(p + 0x62 + i * 4));
+    for (index = 0; index < 4; index++) {
+        J3DGDSetTevKColor((GXTevKColorID)index, *(GXColor*)(blockBytes + 0x62 + index * 4));
     }
-    for (i = 0; i < count; i++) {
-        u32 v = *(u32*)(p + 0x21 + i * 8);
-        J3DGDWriteBPCmd(v);
-        v = *(u32*)(p + 0x25 + i * 8);
-        J3DGDWriteBPCmd(v);
-        v = *(u32*)(p + 0x80 + i * 4) | ((i + 0x10) << 24);
-        J3DGDWriteBPCmd(v);
+    for (index = 0; index < stageCount; index++) {
+        u32 bpCommand = *(u32*)(blockBytes + 0x21 + index * 8);
+        J3DGDWriteBPCmd(bpCommand);
+        bpCommand = *(u32*)(blockBytes + 0x25 + index * 8);
+        J3DGDWriteBPCmd(bpCommand);
+        bpCommand = *(u32*)(blockBytes + 0x80 + index * 4) | ((index + 0x10) << 24);
+        J3DGDWriteBPCmd(bpCommand);
     }
-    for (int st = 0; st < 16; st += 4) {
-        int j = st / 4;
-        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(st), (GXTevKColorSel)p[0x72], (GXTevKAlphaSel)p[0x76],
-                                             (GXTevKColorSel)p[0x73], (GXTevKAlphaSel)p[0x77],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[0x7a + j] * 4],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[0x7a + j] * 4 + 1]);
-        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(st + 2), (GXTevKColorSel)p[0x74], (GXTevKAlphaSel)p[0x78],
-                                             (GXTevKColorSel)p[0x75], (GXTevKAlphaSel)p[0x79],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[0x7a + j] * 4 + 2],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[0x7a + j] * 4 + 3]);
+    for (int firstStage = 0; firstStage < 16; firstStage += 4) {
+        int stage = firstStage / 4;
+        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(firstStage), (GXTevKColorSel)blockBytes[0x72], (GXTevKAlphaSel)blockBytes[0x76],
+                                             (GXTevKColorSel)blockBytes[0x73], (GXTevKAlphaSel)blockBytes[0x77],
+                                             (GXTevColorChan)j3dTevSwapTableTable[blockBytes[0x7a + stage] * 4],
+                                             (GXTevColorChan)j3dTevSwapTableTable[blockBytes[0x7a + stage] * 4 + 1]);
+        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(firstStage + 2), (GXTevKColorSel)blockBytes[0x74], (GXTevKAlphaSel)blockBytes[0x78],
+                                             (GXTevKColorSel)blockBytes[0x75], (GXTevKAlphaSel)blockBytes[0x79],
+                                             (GXTevColorChan)j3dTevSwapTableTable[blockBytes[0x7a + stage] * 4 + 2],
+                                             (GXTevColorChan)j3dTevSwapTableTable[blockBytes[0x7a + stage] * 4 + 3]);
     }
 }
 
