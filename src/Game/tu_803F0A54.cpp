@@ -517,10 +517,6 @@ static inline f32 tu803F_ease(s32 d, f32 div) {
     return (f32)(d * d) / div;
 }
 
-static inline void tu803F_setMotion(f32* motion, f32 distance, f32 rate) {
-    *motion = distance * rate;
-}
-
 static inline f32 tu803F_getPaneY(u8* p, u64 tag) {
     return (*(J2DPane**)(p + 0xc))->search(tag)->getBounds()->i.y;
 }
