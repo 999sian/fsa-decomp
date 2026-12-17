@@ -33,6 +33,31 @@ struct JAUSoundTable {
     u8 getTypeID(JAISoundID) const;
 };
 
+// The sound info object: three base vtables, then the table it reads.
+struct SoundInfo_8045A640 {
+    /* 0x0 */ void* mVtables[3];
+    /* 0xC */ JAUSoundTable* mSoundTable;
+
+    // Sets the sound's volume from its table entry. sound is the JAISound base.
+    void getSoundInfo(JAISoundID soundID, char* sound) const {
+        u8* data = (u8*)mSoundTable->getData(soundID);
+        u8 typeID = mSoundTable->getTypeID(soundID);
+        if (data != NULL) {
+            switch (typeID) {
+            case 0x10:
+                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
+                break;
+            case 0x12:
+                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
+                break;
+            case 0x11:
+                *(f32*)(sound + 0x3c) = data[2] / lbl_80543ED8;
+                break;
+            }
+        }
+    }
+};
+
 extern "C" void* getData__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
 extern "C" u8 getTypeID__13JAUSoundTableCF10JAISoundID(void*, JAISoundID);
 
@@ -173,16 +198,15 @@ extern "C" u8 fn_8045AB44(void* param_1, JAISoundID* param_2) {
     }
     return 0xff;
 }
-extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID* param_2) {
-    JAISoundID soundID = *param_2;
-    void* data = getData__13JAUSoundTableCF10JAISoundID(*(void**)((char*)param_1 + 0xc), soundID);
-    JAISoundID typeSoundID = *param_2;
-    u8 typeID = getTypeID__13JAUSoundTableCF10JAISoundID(*(void**)((char*)param_1 + 0xc), typeSoundID);
+#pragma opt_lifetimes off
+extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID param_2) {
+    void* data = (*(JAUSoundTable**)((char*)param_1 + 0xc))->getData((u32)param_2);
+    u8 typeID = (*(JAUSoundTable**)((char*)param_1 + 0xc))->getTypeID((u32)param_2);
     if (data != 0) {
         switch (typeID) {
         case 0x10: {
             u16 result = 0xf0;
-            u32 flags = ((JAUSoundTableInfo*)param_1)->getSwBit(*param_2);
+            u32 flags = ((JAUSoundTableInfo*)param_1)->getSwBit(param_2);
             if ((flags & 1) == 0) {
                 result = 0x8f0;
             }
@@ -198,7 +222,7 @@ extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID* param_2) {
             if ((flags & 0x800000) != 0) {
                 result += 1;
             }
-            if (param_2->mId.mBytes.mGroupId == 6) {
+            if (param_2.mId.mBytes.mGroupId == 6) {
                 result &= 0xff7f;
             }
             return result;
@@ -207,7 +231,7 @@ extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID* param_2) {
     }
     return 0xffff;
 }
-
+#pragma opt_lifetimes reset
 extern "C" u32 fn_8045ACDC(void* param_1, u8* param_2) {
     if (param_2[0] == 1) {
         JAISoundID soundID;
