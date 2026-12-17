@@ -354,14 +354,6 @@ struct Obj8026942C {
     u8* player;
 };
 
-static inline void copyIndexedVector694(const JGeometry::TVec3<f32>* table,s32 index,JGeometry::TVec3<f32>* out) {
-    f32 x=table[index].x;
-    f32 y=table[index].y;
-    out->x=x;
-    f32 z=table[index].z;
-    out->y=y;
-    out->z=z;
-}
 extern "C" void fn_8026942C(Obj8026942C* o, s32 idx, JGeometry::TVec3<f32>* out) {
     out->x = lbl_8046BA88[idx][0];
     out->y = lbl_8046BA88[idx][1];
