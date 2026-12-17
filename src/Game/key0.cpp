@@ -139,7 +139,7 @@ static inline void key0RecordDropPoints(char* p, u16 tile, const Key0Pt& pos, co
 }
 static inline void key0RecordDropRl(char* p, u16 tile, const Key0Pt& pos, const Key0Pt& key, u32 player) {
     u32 id = *(u32*)(p + 0x238);
-    u32 packed = player | (*(u8*)(p + 0x2b5) << 29) |
+    u32 packed = (player << 30) | (*(u8*)(p + 0x2b5) << 29) |
                  ((*(u32*)(p + 0x280) << 24) & 0x1f000000) | ((tile << 8) & 0xffff00) |
                  (*(u32*)(p + 4) & 0xff);
     fn_802D6D70(fn_802D6A9C(), pos, key, packed, id);
@@ -869,7 +869,7 @@ extern "C" void fn_802C2C30(char* p) {
         *(f32*)(p + 0x24c) = *(f32*)(p + 0x10);
         *(f32*)(p + 0x250) = *(f32*)(p + 0x14);
         ((JGeometry::TVec3<f32>*)(p + 0xc))->add(vel);
-        vel.y += lbl_80540CB4;
+        vel.y = lbl_80540CB4 + vel.y;
         if (vel.y > lbl_80540CB8) {
             vel.y = lbl_80540CB8;
         }
@@ -892,13 +892,14 @@ extern "C" void fn_802C2C30(char* p) {
                     return;
                 }
             }
-            if (delta.y != lbl_80540C74) {
+            f32 dy = delta.y;
+            if (dy != lbl_80540C74) {
                 if (kind == 6 && vel.y > lbl_80540CBC) {
                     vel.x = vel.x / lbl_80540C94;
                     vel.y = -(vel.y / lbl_80540C94);
                     return;
                 }
-                if (delta.y > 0.0f) {
+                if (dy > 0.0f) {
                     if (vel.y < 0.0f) {
                         vel.y = 0.0f;
                     }
@@ -1074,6 +1075,7 @@ extern "C" u32 fn_801F2740(char* p, s32 flags);
 extern "C" void detach__5ActorFv(char* p);
 extern "C" u8 fn_802DE9A0();
 extern "C" u8 fn_802DEB58();
+#pragma opt_lifetimes off
 extern "C" void fn_802C3AE4(char* p) {
     if (!*(u8*)(p + 0x2b2)) return;
     if (*(s32*)(p + 0x280) == 6) {
@@ -1089,6 +1091,7 @@ extern "C" void fn_802C3AE4(char* p) {
     JGeometry::TBox2<f32> rect(*(JGeometry::TBox2<f32>*)(p+0x60));
     rect.addPos(*(f32*)(p+0xc),*(f32*)(p+0x10));
     s32 kind;
+    u32 hit;
     s32 i;
     for (i=0; i<4; i++) {
         if ((u8)fn_8023F264(i) && fn_80239C00(i, &rect, *(s32*)(p+4))) {
@@ -1123,7 +1126,7 @@ create:
     }
     key0Register(p);
     u8 mask=1;
-    u32 hit=fn_801F2740(p,-1);
+    hit=fn_801F2740(p,-1);
     if ((u8)hit) {
         if ((u8)fn_802C2300(p,hit)==1) {
             *(s32*)(p+0x240)=11;
@@ -1235,7 +1238,7 @@ done:
         }
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" s32 fn_8023F264(s32 a);
 extern "C" s32 fn_8022D75C(s32 a);
 extern "C" u8 fn_8022BC38(s32 a, s32 b, void* c);
@@ -1352,6 +1355,10 @@ extern "C" void fn_802C4498(char* p) {
     }
     JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
     JGeometry::TVec3<f32>& vel = *(JGeometry::TVec3<f32>*)(p + 0x3c);
+    s32 idx;
+    s32 kind;
+    s32 room;
+    u8* o;
     switch (*(s32*)(p + 0x240)) {
     case 0:
         *(s32*)(p + 0x294) = 0;
@@ -1379,8 +1386,7 @@ extern "C" void fn_802C4498(char* p) {
         break;
     case 2: {
         fn_802C2840((u8*)p);
-        s32 room = *(s32*)(p + 4);
-        if (key0RoomFlag(room)) {
+        if (key0RoomFlag(*(s32*)(p + 4))) {
             if (!*(u8*)(p + 0x2b2)) {
                 vel.y += lbl_80540CD0;
                 if (vel.y > lbl_80540CB8) {
@@ -1473,16 +1479,16 @@ extern "C" void fn_802C4498(char* p) {
     }
     case 7: {
         *(s32*)(p + 0x294) = 0;
-        s32 idx = *(s32*)(p + 0x28c);
+        idx = *(s32*)(p + 0x28c);
         if (idx >= 0) {
             u8* mgr = (u8*)GetActorPool() + idx * 4;
             *(u8**)(p + 0x244) = *(u8**)(mgr + 8);
             if (*(u8**)(p + 0x244) != 0) {
-                u8* o = *(u8**)(p + 0x244);
+                o = *(u8**)(p + 0x244);
                 *(f32*)(p + 0x248) = *(f32*)(o + 0xc);
                 *(f32*)(p + 0x24c) = *(f32*)(o + 0x10);
                 *(f32*)(p + 0x250) = *(f32*)(o + 0x14);
-                s32 room = *(s32*)(*(u8**)(p + 0x244) + 4);
+                room = *(s32*)(*(u8**)(p + 0x244) + 4);
                 if (room < 8 && *(s32*)(p + 4) == 8) {
                     struct Key0Rect {
                         f32 x0, y0, x1, y1;
@@ -1515,7 +1521,7 @@ extern "C" void fn_802C4498(char* p) {
             vel.z -= lbl_80540C7C;
             break;
         }
-        s32 kind = *(s32*)(p + 0x280);
+        kind = *(s32*)(p + 0x280);
         if (kind < 0x10) {
             pos.z = lbl_80540C74;
             vel.z = lbl_80540C74;
