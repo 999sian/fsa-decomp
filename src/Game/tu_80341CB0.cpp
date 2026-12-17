@@ -135,76 +135,77 @@ extern "C" void fn_80341D08(Actor* this_, s32 id, f32 x, f32 y, f32 z, const voi
     if(*(s32*)(p+4)<8) fn_802F745C(*(void**)((u8*)lbl_8053AB10+0x20),&pos,(void*)id,(DrawRec*)&rec);
 }
 
+// Draws the big bomb and shows its remaining fuse time once the countdown reaches single digits.
 extern "C" void fn_80342368(Actor* actor) {
-    u8* p = (u8*)actor;
-    if (*(s32*)(p + 0x230) == 2 || *(s32*)(p + 0x230) == 7) return;
-    s32 n = *(s32*)(p + 0x234) / 60 + 1;
-    f32 ss;
-    f32 cz;
-    f32 cs;
-    f32 cc;
-    f32 cx, cy, sx, sy, sz;
-    f32 height;
-    DrawRec rec;
-    Mtx mtx;
-    PSMTXIdentity(mtx);
-    JGeometry::TVec3f saved = *(JGeometry::TVec3f*)(p + 0xc);
-    if (0.0f == *(f32*)(p + 0x254)) return;
-    bombSetScale(mtx, *(f32*)(p + 0x254), *(f32*)(p + 0x258), *(f32*)(p + 0x25c));
-    rec.w18 = mtx;
-    if (*(s32*)(p + 0x230) >= 5) {
-        rec.b1d = 0;
-        rec.b1c = 0;
+    u8* bombBytes = (u8*)actor;
+    if (*(s32*)(bombBytes + 0x230) == 2 || *(s32*)(bombBytes + 0x230) == 7) return;
+    s32 secondsLeft = *(s32*)(bombBytes + 0x234) / 60 + 1;
+    f32 sinXSinY;
+    f32 cosZ;
+    f32 cosXSinZ;
+    f32 cosXCosZ;
+    f32 cosX, cosY, sinX, sinY, sinZ;
+    f32 drawDepth;
+    DrawRec drawParams;
+    Mtx transform;
+    PSMTXIdentity(transform);
+    JGeometry::TVec3f savedPosition = *(JGeometry::TVec3f*)(bombBytes + 0xc);
+    if (0.0f == *(f32*)(bombBytes + 0x254)) return;
+    bombSetScale(transform, *(f32*)(bombBytes + 0x254), *(f32*)(bombBytes + 0x258), *(f32*)(bombBytes + 0x25c));
+    drawParams.w18 = transform;
+    if (*(s32*)(bombBytes + 0x230) >= 5) {
+        drawParams.b1d = 0;
+        drawParams.b1c = 0;
     } else {
-        rec.b1d = 1;
-        rec.b1c = 1;
+        drawParams.b1d = 1;
+        drawParams.b1c = 1;
     }
-    rec.b2d = 1;
-    s32 mode = 7;
-    if (*(s32*)(p + 0x230) == 3) mode = -1;
-    *(f32*)(p + 0x10) += lbl_805422F0;
-    if (0.0f != *(f32*)(p + 0x2c) && 0.0f != *(f32*)(p + 0x14) && *(s32*)(p + 0x24c) == 0) {
-        height = (lbl_805422F4 * (-*(f32*)(p + 0x25c) / lbl_805422F8)) *
-            (*(f32*)(p + 0x14) / *(f32*)(p + 0x2c)) -
-            lbl_805422FC * ((*(f32*)(p + 0x2c) - *(f32*)(p + 0x14)) / *(f32*)(p + 0x2c));
+    drawParams.b2d = 1;
+    s32 playerMask = 7;
+    if (*(s32*)(bombBytes + 0x230) == 3) playerMask = -1;
+    *(f32*)(bombBytes + 0x10) += lbl_805422F0;
+    if (0.0f != *(f32*)(bombBytes + 0x2c) && 0.0f != *(f32*)(bombBytes + 0x14) && *(s32*)(bombBytes + 0x24c) == 0) {
+        drawDepth = (lbl_805422F4 * (-*(f32*)(bombBytes + 0x25c) / lbl_805422F8)) *
+            (*(f32*)(bombBytes + 0x14) / *(f32*)(bombBytes + 0x2c)) -
+            lbl_805422FC * ((*(f32*)(bombBytes + 0x2c) - *(f32*)(bombBytes + 0x14)) / *(f32*)(bombBytes + 0x2c));
     } else {
-        height = lbl_80542300;
+        drawDepth = lbl_80542300;
     }
-    if (*(s32*)(p + 0x23c) == 1) ((u8*)&rec)[0x14] = 150;
-    if (*(s32*)(p + 0x230) == 6 && n < 10) {
+    if (*(s32*)(bombBytes + 0x23c) == 1) ((u8*)&drawParams)[0x14] = 150;
+    if (*(s32*)(bombBytes + 0x230) == 6 && secondsLeft < 10) {
         ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FBC),
-                                  0.0f, height - lbl_805422F0, 0.0f, &rec, mode);
+                                  0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     } else {
         ((BombActor*)actor)->draw((*(BombResourceMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource('TIMG', lbl_80471FCC),
-                                  0.0f, height - lbl_805422F0, 0.0f, &rec, mode);
+                                  0.0f, drawDepth - lbl_805422F0, 0.0f, &drawParams, playerMask);
     }
-    *(JGeometry::TVec3f*)(p + 0xc) = saved;
-    if (*(s32*)(p + 0x230) == 6 && n < 10) {
-        mtx[0][3] = lbl_805422EC;
-        mtx[1][3] = lbl_805422EC;
-        mtx[2][3] = lbl_805422EC;
-        sx = sin(lbl_805422EC);
-        sy = sin(lbl_805422EC);
-        sz = sin(lbl_805422EC);
-        cx = cos(lbl_805422EC);
-        cy = cos(lbl_805422EC);
-        cz = cos(lbl_805422EC);
-        cc = cx * cz;
-        ss = sx * sy;
-        cs = cx * sz;
-        mtx[0][0] = lbl_80542304 * (cy * cz);
-        mtx[1][0] = lbl_80542304 * (cy * sz);
-        mtx[2][0] = lbl_80542304 * -sy;
-        mtx[0][1] = lbl_80542304 * (ss * cz - cs);
-        mtx[1][1] = lbl_80542304 * (ss * sz + cc);
-        mtx[2][1] = lbl_80542304 * (sx * cy);
-        mtx[0][2] = lbl_80542304 * (cc * sy + sx * sz);
-        mtx[1][2] = lbl_80542304 * (cs * sy - sx * cz);
-        mtx[2][2] = lbl_80542304 * (cx * cy);
-        rec.w18 = mtx;
-        rec.b2c = 0;
-        void* res = GetSharedArchiveResource('TIMG', lbl_804AC558[n]);
-        if (*(s32*)(p + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), p + 0xc, res, &rec);
+    *(JGeometry::TVec3f*)(bombBytes + 0xc) = savedPosition;
+    if (*(s32*)(bombBytes + 0x230) == 6 && secondsLeft < 10) {
+        transform[0][3] = lbl_805422EC;
+        transform[1][3] = lbl_805422EC;
+        transform[2][3] = lbl_805422EC;
+        sinX = sin(lbl_805422EC);
+        sinY = sin(lbl_805422EC);
+        sinZ = sin(lbl_805422EC);
+        cosX = cos(lbl_805422EC);
+        cosY = cos(lbl_805422EC);
+        cosZ = cos(lbl_805422EC);
+        cosXCosZ = cosX * cosZ;
+        sinXSinY = sinX * sinY;
+        cosXSinZ = cosX * sinZ;
+        transform[0][0] = lbl_80542304 * (cosY * cosZ);
+        transform[1][0] = lbl_80542304 * (cosY * sinZ);
+        transform[2][0] = lbl_80542304 * -sinY;
+        transform[0][1] = lbl_80542304 * (sinXSinY * cosZ - cosXSinZ);
+        transform[1][1] = lbl_80542304 * (sinXSinY * sinZ + cosXCosZ);
+        transform[2][1] = lbl_80542304 * (sinX * cosY);
+        transform[0][2] = lbl_80542304 * (cosXCosZ * sinY + sinX * sinZ);
+        transform[1][2] = lbl_80542304 * (cosXSinZ * sinY - sinX * cosZ);
+        transform[2][2] = lbl_80542304 * (cosX * cosY);
+        drawParams.w18 = transform;
+        drawParams.b2c = 0;
+        void* timerTexture = GetSharedArchiveResource('TIMG', lbl_804AC558[secondsLeft]);
+        if (*(s32*)(bombBytes + 4) < 8) fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), bombBytes + 0xc, timerTexture, &drawParams);
     }
 }
 
@@ -295,8 +296,9 @@ extern "C" void fn_80342850(Actor* a) {
         *(f32*)(p + 0x254) += one / (f32)*(s32*)(p + 0x244);
         *(f32*)(p + 0x258) = *(f32*)(p + 0x254);
         *(f32*)(p + 0x25c) = *(f32*)(p + 0x254);
-        ((HitBox*)(p + 0x60))->set(lo * *(f32*)(p + 0x254), lo * *(f32*)(p + 0x258),
-                                   hi * *(f32*)(p + 0x254), hi * *(f32*)(p + 0x258));
+        f32 right = hi * *(f32*)(p + 0x254);
+        f32 bottom = hi * *(f32*)(p + 0x258);
+        ((HitBox*)(p + 0x60))->set(lo * *(f32*)(p + 0x254), lo * *(f32*)(p + 0x258), right, bottom);
         if (*(f32*)(p + 0x254) >= one) {
             *(f32*)(p + 0x254) = one;
             *(f32*)(p + 0x258) = one;
