@@ -1,3 +1,4 @@
+#include "Game/TileCollision.h"
 // TU 0x8022461c-0x80226fc8.
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "types.h"
