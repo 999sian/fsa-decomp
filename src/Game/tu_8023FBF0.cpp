@@ -834,49 +834,6 @@ inline BOOL isOutOfOrder(const char* p, s32& linked, s32& n) {
     s32 order = linkOrder(p);
     return order != linkRankInto(p, linked, n);
 }
-inline s32 getModeShared(const char* p, s32& linked) {
-    s32 me;
-    s32 c;
-    s32 i;
-    c = 0;
-    me = S32(p, 4);
-    for (i = 0; i < 4; i++) {
-        if (i == me) c++;
-        else if (IsPlayerLinked(i)) {
-            linked = S32(p, 0xd60);
-            if (linked >= 0) {
-                if (linked == GetPlayerLinkTargetIndex(i)) c++;
-            } else {
-                linked = S32(p, 4);
-                if (linked == GetPlayerLinkTargetIndex(i)) c++;
-            }
-        } else if (i == S32(p, 0xd60)) c++;
-    }
-    if (c <= 1) return 5;
-    s32 target = S32(p, 0xd60);
-    if (target >= 0) return fn_8022CAF8(target);
-    return S32(p, 0x120c);
-}
-inline BOOL linkRankOwnerShared(char* p, s32& linked) {
-    s32 r;
-    s32 c;
-    s32 i;
-    s32 v = linkOrder(p);
-    linked = S32(p, 0xd60);
-    if (linked < 0) {
-        r = 0;
-    } else {
-        c = 0;
-        s32 n = S32(p, 0x4);
-        for (i = 0; i < n; i++) {
-            if (linked == GetPlayerLinkTargetIndex(i)) {
-                c++;
-            }
-        }
-        r = c + 1;
-    }
-    return v != r;
-}
 inline void countIfLinked(const char* p, s32 i, s32& c) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
