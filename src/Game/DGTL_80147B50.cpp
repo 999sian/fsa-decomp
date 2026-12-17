@@ -9,16 +9,89 @@ struct DgtlEffMgr {
     JPAEmitterManager* mgr;
 };
 
+enum { DGTL_JOINT_NUM = 10, DGTL_HISTORY_NUM = 80, DGTL_HEALTH = 6 };
+
+// DgtlObj::type, the low two bits of the spawn parameter. A Moldorm and its marker share their number in
+// lbl_80539F58 (first pair) and lbl_80539F5C (second pair).
+enum DgtlType {
+    DGTL_TYPE_SECOND = 0,        // the Moldorm that appears once the first has 2 hits left
+    DGTL_TYPE_FIRST = 1,
+    DGTL_TYPE_FIRST_MARKER = 2,  // follows the first Moldorm's position in another room
+    DGTL_TYPE_SECOND_MARKER = 3
+};
+
+// DgtlObj::state, as far as it's understood.
+enum DgtlState {
+    DGTL_STATE_FIND_MARKER = 0,
+    DGTL_STATE_INTRO_START = 1,
+    DGTL_STATE_INTRO = 2,
+    DGTL_STATE_CRAWL = 3,
+    DGTL_STATE_TOSSED = 4,       // thrown up after its marker was hit
+    DGTL_STATE_FALLING = 5,
+    DGTL_STATE_DYING = 6,
+    DGTL_STATE_MARKER = 8
+};
+
+// Actor 'DGTL' (Degutail): Moldorm. Only its tail can be hurt, by the player of the tail's colour.
 struct DgtlObj {
-    u8 pad[0x2ae];
-    u16 angles[7];
-    u8 pad2bc[4];
-    Vec joints[8];
-    u8 pad320[0x18];
-    u16 historyAngles[80];
-    Vec history[80];
-    JPABaseEmitter* bodyEff[10];
-    JPABaseEmitter* eff[2];
+    /* 0x000 */ u8 pad[0x4];
+    /* 0x004 */ s32 room;
+    /* 0x008 */ u8 pad008[0x4];
+    /* 0x00C */ Vec pos;
+    /* 0x018 */ u8 pad018[0x60 - 0x18];
+    /* 0x060 */ f32 hitBox[4];
+    /* 0x070 */ u8 pad070[0x80 - 0x70];
+    /* 0x080 */ f32 wallBox[4];
+    /* 0x090 */ s32 type;            // DgtlType
+    /* 0x094 */ u16 markerHit;       // set on a marker when it is hit
+    /* 0x096 */ u8 pad096[0x2];
+    /* 0x098 */ s32 direction;       // angle in eighths of a turn
+    /* 0x09C */ u8 pad09C[0xb0 - 0x9c];
+    /* 0x0B0 */ u32 hitFlags;
+    /* 0x0B4 */ u8 pad0B4[0xbc - 0xb4];
+    /* 0x0BC */ s32 field_0BC;
+    /* 0x0C0 */ u8 pad0C0[0x196 - 0xc0];
+    /* 0x196 */ u8 field_196;
+    /* 0x197 */ u8 pad197[0x230 - 0x197];
+    /* 0x230 */ s32 state;           // DgtlState
+    // Counted down to 0 every frame.
+    /* 0x234 */ s32 headAnimTimer;
+    /* 0x238 */ s32 timer238;
+    /* 0x23C */ s32 turnTimer;       // until the next random turn
+    /* 0x240 */ s32 timer240;
+    /* 0x244 */ s32 bodyAnimTimer;
+    /* 0x248 */ s32 stateTimer;
+    /* 0x24C */ s32 tailFlickerTimer;
+    /* 0x250 */ s32 tailChangeTimer; // the tail flickers through the colours until this ends
+    /* 0x254 */ s32 tailColorTimer;  // until the tail changes colour again
+    /* 0x258 */ s32 headAnimFrame;
+    /* 0x25C */ s32 bodyAnimFrame;
+    /* 0x260 */ s32 field_260;       // phase of the wriggle; while dying, the joint that bursts next
+    /* 0x264 */ s32 field_264;
+    /* 0x268 */ s32 field_268;
+    /* 0x26C */ s32 introTimer;
+    /* 0x270 */ s32 blockedCount;
+    /* 0x274 */ s32 health;
+    /* 0x278 */ s32 tailColor;       // 0-3: the player who can hurt it
+    /* 0x27C */ s32 prevTailColor;
+    /* 0x280 */ s32 targetPlayer;
+    /* 0x284 */ u16 angle;
+    /* 0x286 */ u16 targetAngle;
+    /* 0x288 */ f32 accelRate;
+    /* 0x28C */ f32 accelMax;
+    /* 0x290 */ f32 speed;
+    /* 0x294 */ f32 effectAlpha;
+    /* 0x298 */ s32 bounceDirection;     // direction after the last bounce off a wall
+    /* 0x29C */ s32 prevBounceDirection;
+    /* 0x2A0 */ Vec targetVelocity;
+    /* 0x2AC */ u16 headAngle;
+    /* 0x2AE */ u16 angles[9];       // angles[i] is joints[i + 1]'s
+    /* 0x2C0 */ Vec joints[DGTL_JOINT_NUM]; // 0 is the head, 7 the tail
+    // Where the head was in the last frames, newest first; the joints follow it.
+    /* 0x338 */ u16 historyAngles[DGTL_HISTORY_NUM];
+    /* 0x3D8 */ Vec history[DGTL_HISTORY_NUM];
+    /* 0x798 */ JPABaseEmitter* bodyEff[10];
+    /* 0x7C0 */ JPABaseEmitter* eff[2];
 };
 
 struct TWEVParam {
