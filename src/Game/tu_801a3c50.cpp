@@ -83,76 +83,69 @@ extern "C" void fn_801A3C50(u8* this_, s32 id) {
 
 extern "C" void PSMTXScale(f32 (*m)[4], f32 x, f32 y, f32 z);
 extern "C" void PSMTXTrans(f32 (*m)[4], f32 x, f32 y, f32 z);
-extern "C" void fn_801A3CFC(u8* this_) {
-    struct Cfg {
-        u8 tbl[16];
-        u8 m10, m11, m12, m13, m14, m15, m16, m17;
-        void* p18;
-        u8 b1c0, b1c1, b1c2, b1c3, b1c4, b1c5, b1c6, b1c7, b1c8, b1c9, b1c10;
-        s32 w28;
-        u8 b2c0, b2c1, b2c2;
-        s32 w30;
-        s32 w34;
-        s32 w38;
-    };
-    Cfg cfg;
+// Resets an actor's sprite draw parameters before it's drawn each frame, then adds the
+// matrix for its state: scaled while it's defeated and squashed, or shaking a unit
+// left and right during the last 100 frames of a stun. All actors share the one matrix.
+extern "C" void fn_801A3CFC(Actor* actor) {
+    ActorDrawParam param;
     u8 i;
 
-    *(s32*)&cfg.m10 = -1;
-    *(s32*)&cfg.m14 = -1;
+    *(s32*)&param.mColor0R = -1;
+    *(s32*)&param.mColor1R = -1;
     for (i = 0; i < 16; i++) {
-        cfg.tbl[i] = i;
+        param.mPalettes[i] = i;
     }
-    *(s32*)&cfg.m10 = -1;
-    *(s32*)&cfg.m14 = 0;
-    cfg.p18 = 0;
-    cfg.b1c0 = 0;
-    cfg.b1c1 = 0;
-    cfg.b1c2 = 0;
-    cfg.b1c3 = 1;
-    cfg.b1c4 = 1;
-    cfg.b1c5 = 0;
-    cfg.b1c6 = 0;
-    cfg.b1c7 = 0;
-    cfg.b1c8 = 0;
-    cfg.b1c9 = 0;
-    cfg.b1c10 = 1;
-    cfg.w28 = 3;
-    cfg.b2c0 = 1;
-    cfg.b2c1 = 0;
-    cfg.b2c2 = 0;
-    cfg.w30 = -1;
-    cfg.w34 = 0;
-    cfg.w38 = 2;
+    *(s32*)&param.mColor0R = -1;
+    *(s32*)&param.mColor1R = 0;
+    param.mMatrix = 0;
+    param.mLayer = 0;
+    param.mSubLayer = 0;
+    param.mPaletteBank = 0;
+    param.field_1F = 1;
+    param.field_20 = 1;
+    param.field_21 = 0;
+    param.field_22 = 0;
+    param.field_23 = 0;
+    param.field_24 = 0;
+    param.field_25 = 0;
+    param.mZCompare = 1;
+    param.mZFunc = 3;
+    param.mZUpdate = 1;
+    param.mAlphaUpdate = 0;
+    param.mAlphaRef = 0;
+    param.field_30 = -1;
+    param.mBlendMode = 0;
+    param.field_38 = 2;
 
+    // Guard of the shared matrix, a function-local static in the original.
     if (lbl_8053ABC8 == 0) {
         lbl_8053ABC8 = 1;
     }
-    *(Cfg*)(this_ + 0x120) = cfg;
-    if (*(s32*)(this_ + 0xA0) >= 0 && lbl_8053E5D0 != *(f32*)(this_ + 0x48)) {
-        cfg.w30 = 8;
-        PSMTXScale((f32(*)[4])lbl_804C6640, *(f32*)(this_ + 0x48), *(f32*)(this_ + 0x4C), *(f32*)(this_ + 0x4C));
-        *(f32*)(lbl_804C6640 + 0xC) = lbl_8053E5D4;
-        *(f32*)(lbl_804C6640 + 0x1C) = lbl_8053E5D4;
-        *(f32*)(lbl_804C6640 + 0x2C) = lbl_8053E5D4;
-        cfg.p18 = lbl_804C6640;
-        *(Cfg*)(this_ + 0x120) = cfg;
+    *(ActorDrawParam*)actor->field_120 = param;
+    if (actor->mAttachedTo >= 0 && lbl_8053E5D0 != actor->mScale.x) {
+        param.field_30 = 8;
+        PSMTXScale((f32(*)[4])lbl_804C6640, actor->mScale.x, actor->mScale.y, actor->mScale.y);
+        ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D4;
+        ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4;
+        ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
+        param.mMatrix = (f32(*)[4])lbl_804C6640;
+        *(ActorDrawParam*)actor->field_120 = param;
     } else {
-        if (*(s32*)(this_ + 0xA4) != 0) {
+        if (actor->mStunTimer != 0) {
             PSMTXTrans((f32(*)[4])lbl_804C6640, 0.0f, 0.0f, 0.0f);
-            if (*(s32*)(this_ + 0xA4) < 100) {
-                if ((*(s32*)(this_ + 0xA4) & 2) == 0) {
-                    *(f32*)(lbl_804C6640 + 0xC) = lbl_8053E5D0;
-                    *(f32*)(lbl_804C6640 + 0x1C) = lbl_8053E5D4;
-                    *(f32*)(lbl_804C6640 + 0x2C) = lbl_8053E5D4;
+            if (actor->mStunTimer < 100) {
+                if ((actor->mStunTimer & 2) == 0) {
+                    ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D0; // 1.0
+                    ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4; // 0.0
+                    ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
                 } else {
-                    *(f32*)(lbl_804C6640 + 0xC) = lbl_8053E5D8;
-                    *(f32*)(lbl_804C6640 + 0x1C) = lbl_8053E5D4;
-                    *(f32*)(lbl_804C6640 + 0x2C) = lbl_8053E5D4;
+                    ((f32(*)[4])lbl_804C6640)[0][3] = lbl_8053E5D8; // -1.0
+                    ((f32(*)[4])lbl_804C6640)[1][3] = lbl_8053E5D4;
+                    ((f32(*)[4])lbl_804C6640)[2][3] = lbl_8053E5D4;
                 }
             }
-            cfg.p18 = lbl_804C6640;
-            *(Cfg*)(this_ + 0x120) = cfg;
+            param.mMatrix = (f32(*)[4])lbl_804C6640;
+            *(ActorDrawParam*)actor->field_120 = param;
         }
     }
 }
