@@ -20,9 +20,9 @@ struct Lsti : Actor {
     /* 0x25C */ s32 mPickupPlayer;
     /* 0x260 */ s32 mPickupLeader;   // the player mPickupPlayer is linked to, or themselves
     /* 0x264 */ u32 mDropKey;        // entry in the room manager's list of dropped items:
-    /* 0x268 */ f32 mDropX;          // spawn parameter, position and place (see lstiPlace)
+    /* 0x268 */ f32 mDropX;          // the spawn parameter, the position and the place
     /* 0x26C */ f32 mDropY;
-    /* 0x270 */ u32 mDropPlace;
+    /* 0x270 */ u32 mDropPlace;      // owner, screen x, screen y and mRoom, a byte each
 };
 
 enum LstiState {
