@@ -803,6 +803,19 @@ inline BOOL linkRankOwner(char* p) {
     }
     return v != r;
 }
+inline s32 countLinkedBefore(s32 linked, s32 n) {
+    s32 c = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 linkRankOf(s32 linked, const char* p) {
+    if (linked < 0) return 0;
+    return countLinkedBefore(linked, S32(p, 4)) + 1;
+}
 inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
     linked = S32(p, 0xd60);
     if (linked < 0) {
