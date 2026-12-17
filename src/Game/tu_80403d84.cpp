@@ -1967,14 +1967,19 @@ extern "C" int snprintf(char*,unsigned long,const char*,...);
 #pragma opt_lifetimes on
 #pragma dont_inline reset
 #pragma opt_propagation on
+extern "C" void fn_803832BC(void*, u32, s32, s32, s32);
 extern "C" void fn_8040BC1C(u8* self) {
+ u8 scaleDone;
+ u8 itemsDone;
+ u8 delayDone;
+ u8 rowsDone;
  Tbl8048C1F8* tbl=&lbl_8048C1F8;
  const ResTIMG* resource;
  s32 i,j;
- u8 scaleDone=0;
- u8 itemsDone=0;
- u8 delayDone=0;
- u8 rowsDone=0;
+ scaleDone=0;
+ itemsDone=0;
+ delayDone=0;
+ rowsDone=0;
  ++*(s16*)(self+0x41e);
  if(*(s32*)(self+0x340)==7){
  if(*(s16*)(self+0x41e)>=15){
@@ -2004,10 +2009,10 @@ extern "C" void fn_8040BC1C(u8* self) {
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
 
- FormatMessageAndMeasure(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
+ fn_803832BC(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
  }
  self[0x65e]=1;
  }
@@ -2063,10 +2068,10 @@ fn_8040271C(*(void**)(cursor+0xd4),30,lbl_805438BC,sizes[*(s32*)(self+0x340)]/(*
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->append(resource, lbl_805438BC);
         ((J2DPicture*)(*(J2DPane**)(self + 0x10))->search(0x0050706c616e3032ULL))->setBlendRatio(0.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f);
 
- FormatMessageAndMeasure(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
-FormatMessageAndMeasure(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
+ fn_803832BC(self+0x564,menuLayoutText((u32*)((u32)tbl+64),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x582,menuLayoutText((u32*)((u32)tbl+96),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x5a0,menuLayoutText((u32*)((u32)tbl+128),*(s32*)(self+0x340)),0,0,0);
+fn_803832BC(self+0x5be,menuLayoutText((u32*)((u32)tbl+160),*(s32*)(self+0x340)),0,0,0);
  }
  self[0x65e]=1;
  }
@@ -2458,64 +2463,67 @@ extern "C" void fn_80402E70(void* p);
 extern "C" void animation__9J2DScreenFv(void* p);
 extern "C" void animationTransform__7J2DPaneFv(void* p);
 extern "C" f64 lbl_805438A8;
-extern "C" void fn_8040E838(u8* self) {
-	*(s32*)(self + 0x378) += 1;
-	if (*(s32*)(self + 0x378) >= *(s16*)(*(u8**)(self + 0x1c) + 6)) {
-		*(s32*)(self + 0x378) = *(s16*)(*(u8**)(self + 0x1c) + 6) - 1;
+// Advance the page animation and record the selected page when it reaches its end.
+extern "C" void fn_8040E838(u8* menu) {
+	enum { framesPerPage = 200, animatedPaneCount = 18 };
+
+	*(s32*)(menu + 0x378) += 1;
+	if (*(s32*)(menu + 0x378) >= *(s16*)(*(u8**)(menu + 0x1c) + 6)) {
+		*(s32*)(menu + 0x378) = *(s16*)(*(u8**)(menu + 0x1c) + 6) - 1;
 	}
-	*(s32*)(self + 0x37c) += 1;
-	if (*(s32*)(self + 0x37c) >= *(s16*)(*(u8**)(self + 0x20) + 6)) {
-		*(s32*)(self + 0x37c) = *(s16*)(*(u8**)(self + 0x20) + 6) - 1;
+	*(s32*)(menu + 0x37c) += 1;
+	if (*(s32*)(menu + 0x37c) >= *(s16*)(*(u8**)(menu + 0x20) + 6)) {
+		*(s32*)(menu + 0x37c) = *(s16*)(*(u8**)(menu + 0x20) + 6) - 1;
 	}
-	*(f32*)(*(u8**)(self + 0x1c) + 8) = (f32)*(s32*)(self + 0x378);
-	animationTransform__7J2DPaneFv((*(Tu80403Pane**)(self + 0xc))->search(0x4e646174613038ULL));
-	*(f32*)(*(u8**)(self + 0x20) + 8) = (f32)*(s32*)(self + 0x37c);
-	animation__9J2DScreenFv(*(void**)(self + 0xc));
-	if (*(s32*)(self + 0x378) >= *(s32*)(self + 0x364) * 200) {
-		for (s32 i = 0; i < 18; i++) {
-			fn_80402E70(*(void**)(self + 0xd4 + i * 4));
+	*(f32*)(*(u8**)(menu + 0x1c) + 8) = (f32)*(s32*)(menu + 0x378);
+	animationTransform__7J2DPaneFv((*(Tu80403Pane**)(menu + 0xc))->search(0x4e646174613038ULL));
+	*(f32*)(*(u8**)(menu + 0x20) + 8) = (f32)*(s32*)(menu + 0x37c);
+	animation__9J2DScreenFv(*(void**)(menu + 0xc));
+	if (*(s32*)(menu + 0x378) >= *(s32*)(menu + 0x364) * framesPerPage) {
+		for (s32 paneIndex = 0; paneIndex < animatedPaneCount; paneIndex++) {
+			fn_80402E70(*(void**)(menu + 0xd4 + paneIndex * 4));
 		}
-		Tu80403Pane* pane = (*(Tu80403Pane**)(self + 0xc))->search(0x4e646174613038ULL);
-		pane->setAnimation(0);
-		*(s32*)(self + 0x378) = *(s32*)(self + 0x364) * 200;
-		*(s32*)(self + 0x37c) = *(s32*)(self + 0x364) * 200;
-		switch (*(s32*)(self + 0x364)) {
+		Tu80403Pane* animationPane = (*(Tu80403Pane**)(menu + 0xc))->search(0x4e646174613038ULL);
+		animationPane->setAnimation(0);
+		*(s32*)(menu + 0x378) = *(s32*)(menu + 0x364) * framesPerPage;
+		*(s32*)(menu + 0x37c) = *(s32*)(menu + 0x364) * framesPerPage;
+		switch (*(s32*)(menu + 0x364)) {
 		case 1:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503231ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503232ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503233ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503231ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503232ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503233ULL))->hide();
 			break;
 		case 2:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503331ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503332ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503333ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503334ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503331ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503332ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503333ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503334ULL))->hide();
 			break;
 		case 3:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503431ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503432ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503433ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503431ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503432ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503433ULL))->hide();
 			break;
 		case 4:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503531ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503532ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503533ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503531ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503532ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503533ULL))->hide();
 			break;
 		case 5:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503631ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503632ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503631ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503632ULL))->hide();
 			break;
 		case 6:
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503731ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503732ULL))->hide();
-			((J2DPane*)(*(Tu80403Pane**)(self + 0xc))->search(0x503733ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503731ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503732ULL))->hide();
+			((J2DPane*)(*(Tu80403Pane**)(menu + 0xc))->search(0x503733ULL))->hide();
 			break;
 		}
-		u8* row = (u8*)&lbl_8050EC80[lbl_8050EC80[0].selfIndex];
-		row[0x82] |= (u8)(1 << *(s32*)(self + 0x364));
-		*(s32*)(self + 0x350) = 0xb;
-		*(u8*)(self + 0x657) = 1;
-		*(u8*)(self + 0x663) = 1;
+		u8* saveRow = (u8*)&lbl_8050EC80[lbl_8050EC80[0].selfIndex];
+		saveRow[0x82] |= (u8)(1 << *(s32*)(menu + 0x364));
+		*(s32*)(menu + 0x350) = 0xb;
+		*(u8*)(menu + 0x657) = 1;
+		*(u8*)(menu + 0x663) = 1;
 	}
 }
 
