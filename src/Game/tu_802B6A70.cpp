@@ -4,6 +4,8 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/CarryableTile.h"
+#include "JSystem/JParticle/JPAEmitter.h"
 
 struct Vec3f {
     f32 x, y, z;
