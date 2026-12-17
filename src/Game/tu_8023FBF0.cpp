@@ -934,16 +934,15 @@ inline BOOL isLinkOwnerRanged(char* p) {
         s32 r;
         s32 c;
         s32 i;
-        LinkRange range;
         s32 order = linkOrder(p);
-        range.linked = S32(p, 0xd60);
-        if (range.linked < 0) {
+        register s32 linked = S32(p, 0xd60);
+        if (linked < 0) {
             r = 0;
         } else {
             c = 0;
-            range.end = S32(p, 0x4);
-            for (i = 0; i < range.end; i++) {
-                if (range.linked == GetPlayerLinkTargetIndex(i)) {
+            register s32 end = S32(p, 0x4);
+            for (i = 0; i < end; i++) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
