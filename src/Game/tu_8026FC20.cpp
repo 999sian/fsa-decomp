@@ -4077,81 +4077,82 @@ inline void landState(char* p) {
         }
     }
 }
-void fn_80279824(char* p) {
-    JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x350), (Vec*)(p + 8));
-    if (F32(p, 0x10) < 0.0f) {
-        F32(p, 0x10) = 0.0f;
+// Advances the player's airborne movement, handles landing, and updates the attached particle effects.
+void fn_80279824(char* player) {
+    JMathInlineVEC::PSVECAdd((Vec*)(player + 8), (Vec*)(player + 0x350), (Vec*)(player + 8));
+    if (F32(player, 0x10) < 0.0f) {
+        F32(player, 0x10) = 0.0f;
     }
-    if (F32(p, 0x358) >= -4.0f) {
-        F32(p, 0x358) -= 0.25f;
-        if (F32(p, 0x358) < -4.0f) {
-            F32(p, 0x358) = -4.0f;
+    if (F32(player, 0x358) >= -4.0f) {
+        F32(player, 0x358) -= 0.25f;
+        if (F32(player, 0x358) < -4.0f) {
+            F32(player, 0x358) = -4.0f;
         }
     }
-    U8(p, 0x3fa)++;
-    if (U8(p, 0x3fa) < 10) {
-        if (S32(p, 0x488) > 0) {
-            U8(p, 0x3fd) = 0;
+    U8(player, 0x3fa)++;
+    if (U8(player, 0x3fa) < 10) {
+        if (S32(player, 0x488) > 0) {
+            U8(player, 0x3fd) = 0;
         } else {
-            U8(p, 0x3fd) = 1;
+            U8(player, 0x3fd) = 1;
         }
-    } else if (U8(p, 0x3fa) < 14) {
-        U8(p, 0x3fd) = 2;
+    } else if (U8(player, 0x3fa) < 14) {
+        U8(player, 0x3fd) = 2;
     } else {
-        U8(p, 0x3fd) = 3;
+        U8(player, 0x3fd) = 3;
     }
-    if (S32(p, 0x11e4) == 3) {
-        U8(p, 0x11e9) = 1;
-        s32 room = S32(p, 0x3b4);
-        RoomRect r;
-        const u32* src = (const u32*)roomOffset(room);
-        ((u32*)&r)[0] = src[0];
-        ((u32*)&r)[1] = src[1];
-        ((u32*)&r)[2] = src[2];
-        ((u32*)&r)[3] = src[3];
-        RoomRect* rp = &r;
-        rp->x0 -= lbl_805402D4;
-        rp->y0 -= lbl_805402D4;
-        rp->x1 += lbl_805402D4;
-        landState(p);
+    if (S32(player, 0x11e4) == 3) {
+        U8(player, 0x11e9) = 1;
+        s32 room = S32(player, 0x3b4);
+        RoomRect roomBounds;
+        const u32* boundsWords = (const u32*)roomOffset(room);
+        ((u32*)&roomBounds)[0] = boundsWords[0];
+        ((u32*)&roomBounds)[1] = boundsWords[1];
+        ((u32*)&roomBounds)[2] = boundsWords[2];
+        ((u32*)&roomBounds)[3] = boundsWords[3];
+        RoomRect* bounds = &roomBounds;
+        bounds->x0 -= lbl_805402D4;
+        bounds->y0 -= lbl_805402D4;
+        bounds->x1 += lbl_805402D4;
+        landState(player);
     } else {
-        if (F32(p, 0x10) <= 0.0f) {
-            fn_802808E8(p, 1.5f);
+        if (F32(player, 0x10) <= 0.0f) {
+            fn_802808E8(player, 1.5f);
         }
-        landState(p);
+        landState(player);
     }
-    if (PTR(p, 0x135c) != NULL) {
-        switch (S32(p, 0x3dc)) {
+    if (PTR(player, 0x135c) != NULL) {
+        switch (S32(player, 0x3dc)) {
         case 0:
         case 1:
         case 3:
-            UpdateEmitterPosition(PTR(p, 0x135c), p + 8, 0, 0, 1);
+            UpdateEmitterPosition(PTR(player, 0x135c), player + 8, 0, 0, 1);
             break;
         case 2:
-            UpdateEmitterPosition(PTR(p, 0x135c), p + 8, 0, -1, 1);
+            UpdateEmitterPosition(PTR(player, 0x135c), player + 8, 0, -1, 1);
             break;
         }
-        ((JPABaseEmitter*)PTR(p, 0x135c))->setGlobalRotation(JGeometry::TVec3s((s32)0, lbl_8046BC98[S32(p, 0x3dc)], (s32)0));
+        ((JPABaseEmitter*)PTR(player, 0x135c))->setGlobalRotation(JGeometry::TVec3s((s32)0, lbl_8046BC98[S32(player, 0x3dc)], (s32)0));
     }
-    if (PTR(p, 0x132c) != NULL) {
-        F32(p, 0x1344) = F32(p, 0x8);
-        F32(p, 0x1348) = F32(p, 0xc);
-        F32(p, 0x134c) = F32(p, 0x10);
-        if (S32(p, 0x3dc) == 2) {
-            F32(p, 0x1348) -= 3.0f;
-        } else if (S32(p, 0x3dc) == 3) {
-            F32(p, 0x1348) += 3.0f;
+    if (PTR(player, 0x132c) != NULL) {
+        F32(player, 0x1344) = F32(player, 0x8);
+        F32(player, 0x1348) = F32(player, 0xc);
+        F32(player, 0x134c) = F32(player, 0x10);
+        if (S32(player, 0x3dc) == 2) {
+            F32(player, 0x1348) -= 3.0f;
+        } else if (S32(player, 0x3dc) == 3) {
+            F32(player, 0x1348) += 3.0f;
         }
-        F32(p, 0x1334) = F32(p, 0x1344);
-        F32(p, 0x1338) = F32(p, 0x1348);
-        F32(p, 0x133c) = F32(p, 0x134c);
-        ((JPABaseEmitter*)PTR(p, 0x132c))->setGlobalRotation(JGeometry::TVec3s((s32)0, lbl_8046BC98[S32(p, 0x3dc)], (s32)0));
+        F32(player, 0x1334) = F32(player, 0x1344);
+        F32(player, 0x1338) = F32(player, 0x1348);
+        F32(player, 0x133c) = F32(player, 0x134c);
+        ((JPABaseEmitter*)PTR(player, 0x132c))->setGlobalRotation(JGeometry::TVec3s((s32)0, lbl_8046BC98[S32(player, 0x3dc)], (s32)0));
     }
-    groundDustFx(p);
-    if (S32(p, 0x11e4) == 0x17 || S32(p, 0x11e4) == 0x19) {
-        fn_802685D4(p);
+    groundDustFx(player);
+    if (S32(player, 0x11e4) == 0x17 || S32(player, 0x11e4) == 0x19) {
+        fn_802685D4(player);
     } else {
-        fn_80268B3C(p);
+        fn_80268B3C(player);
     }
 }
 extern "C" {
