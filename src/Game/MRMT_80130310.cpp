@@ -183,125 +183,128 @@ extern "C" void fn_80125BF4(void);
 extern "C" u8 fn_803865B8(s32 idx);
 extern "C" void fn_80388EEC(s32 idx);
 #pragma optimization_level 3
-extern "C" void fn_801306BC(u8* p) {
-    v03__5ActorFv(p);
-    s32 st = *(s32*)(p + 0x230);
-    if (st >= 2 && st <= 4) {
-        u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
-        obj[0x179] = 1;
+// Per-frame update of MRMT: waits for the room's switch, lines up the four players, then shows the
+// conversation's messages one after the other, with the camera held on the scene.
+extern "C" void fn_801306BC(u8* this_) {
+    MrmtActor* self = (MrmtActor*)this_;
+    v03__5ActorFv(self);
+    s32 state = self->mState;
+    if (state >= MRMT_STATE_LINE_UP && state <= MRMT_STATE_TALKING) {
+        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        camera[0x179] = 1;
         f32 lower;
         f32 upper;
-        f32 r;
+        f32 halfHeight;
         f32 y;
         f32 x;
-        r = lbl_8053CC88;
-        y = *(f32*)(p + 0x10);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        upper = r + y;
-        x = *(f32*)(p + 0xc);
-        lower = y - r;
+        halfHeight = lbl_8053CC88;
+        y = self->mPos.y;
+        camera = *(u8**)(lbl_8053AB10 + 0x24);
+        upper = halfHeight + y;
+        x = self->mPos.x;
+        lower = y - halfHeight;
         JGeometry::TBox2f bounds;
         bounds.i.y = upper;
         bounds.i.x = x;
         bounds.f.x = x;
         bounds.f.y = lower;
-        MRMTSetBounds(obj, bounds);
+        MRMTSetBounds(camera, bounds);
     }
-    st = *(s32*)(p + 0x230);
-    switch (st) {
-    case 0:
-        if ((u8)((Actor*)p)->v11()) {
-            setState(p, 1);
+    state = self->mState;
+    switch (state) {
+    case MRMT_STATE_INIT:
+        if ((u8)((Actor*)self)->v11()) {
+            setState((u8*)self, MRMT_STATE_WAIT_SWITCH);
         }
         break;
-    case 1:
-        *(s32*)(p + 0x24c) += 1;
-        if (*(s32*)(p + 0x24c) >= 0x78) {
-            u8* h = ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + 0x238));
-            if (h != NULL && *(s32*)(h + 0x98) != 1) {
-                *(s32*)(h + 0x98) = 1;
+    case MRMT_STATE_WAIT_SWITCH:
+        self->mWaitTimer += 1;
+        if (self->mWaitTimer >= 120) {
+            Actor* speaker = (Actor*)ActorPool_GetByHandle(GetActorPool(), self->mMainSpeaker);
+            if (speaker != NULL && (s32)speaker->field_98 != 1) {
+                *(s32*)&speaker->field_98 = 1;
                 fn_80125BF4();
             }
         }
-        if (fn_802D800C(fn_802D6A9C(), *(s32*)(p + 0x23c))) {
-            setState(p, 2);
+        if (fn_802D800C(fn_802D6A9C(), self->mStartSwitch)) {
+            setState((u8*)self, MRMT_STATE_LINE_UP);
         }
         break;
-    case 2: {
-        u8* mgr = *(u8**)(lbl_8053AB10 + 0x30);
-        if (mgr[0x284] == 0) {
-            mgr[0x284] = 1;
-            *(f32*)(mgr + 0x28c) = lbl_8053CC8C;
+    case MRMT_STATE_LINE_UP: {
+        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        if (screen[0x284] == 0) {
+            screen[0x284] = 1;
+            *(f32*)(screen + 0x28c) = lbl_8053CC8C;
         }
-        if ((u8)fn_80130370(p)) {
-            s32 i = 0;
+        if ((u8)fn_80130370((u8*)self)) {
+            s32 player = 0;
             do {
-                fn_80230BF4(i, 3);
-                fn_80230498(i, GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
-                i++;
-            } while (i < 4);
-            setState(p, 3);
+                fn_80230BF4(player, 3);
+                fn_80230498(player, GetPlayerPosition(player), 0x3f, 0xff, -0x80, -0x80, 1);
+                player++;
+            } while (player < 4);
+            setState((u8*)self, MRMT_STATE_NEXT_MESSAGE);
         }
         break;
     }
-    case 3: {
-        u8* mgr = *(u8**)(lbl_8053AB10 + 0x30);
-        if (mgr[0x284] == 0) {
-            mgr[0x284] = 1;
-            *(f32*)(mgr + 0x28c) = lbl_8053CC8C;
+    case MRMT_STATE_NEXT_MESSAGE: {
+        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        if (screen[0x284] == 0) {
+            screen[0x284] = 1;
+            *(f32*)(screen + 0x28c) = lbl_8053CC8C;
         }
-        *(s32*)(p + 0x248) += 1;
-        if (*(s32*)(p + 0x248) >= 0x3c) {
-            if (*(s32*)(p + 0x244) >= 4) {
-                setState(p, 5);
+        self->mPauseTimer += 1;
+        if (self->mPauseTimer >= 60) {
+            if (self->mMessageIndex >= MRMT_MESSAGE_COUNT) {
+                setState((u8*)self, MRMT_STATE_END);
             } else {
-                MRMTEvent* events = (MRMTEvent*)lbl_8049EA58;
-                s32 index = *(s32*)(p + 0x244);
-                if (fn_8013056C((char*)p, events[index].id, events[index].mode, events[index].value) >= 0) {
-                    setState(p, 4);
+                MrmtMessage* messages = (MrmtMessage*)lbl_8049EA58;
+                s32 index = self->mMessageIndex;
+                if (fn_8013056C((char*)self, messages[index].mMessageId, messages[index].mSpeaker, messages[index].mFacing) >= 0) {
+                    setState((u8*)self, MRMT_STATE_TALKING);
                 }
             }
         }
         break;
     }
-    case 4: {
-        u8* mgr = *(u8**)(lbl_8053AB10 + 0x30);
-        if (mgr[0x284] == 0) {
-            mgr[0x284] = 1;
-            *(f32*)(mgr + 0x28c) = lbl_8053CC8C;
+    case MRMT_STATE_TALKING: {
+        u8* screen = *(u8**)(lbl_8053AB10 + 0x30);
+        if (screen[0x284] == 0) {
+            screen[0x284] = 1;
+            *(f32*)(screen + 0x28c) = lbl_8053CC8C;
         }
-        fn_8022FE80(0, *(void**)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        u8 ok;
+        fn_8022FE80(0, (void*)self->mRoomId, self->mHandle, 1, 0);
+        u8 closed;
         if (fn_803865B8(0) == 0) {
-            ok = 0;
+            closed = 0;
         } else {
             fn_80388EEC(0);
-            s32 which = 0;
-            MRMTEvent* events = (MRMTEvent*)lbl_8049EA58;
-            switch (events[*(s32*)(p + 0x244)].mode) {
-            case 1:
-                which = *(s32*)(p + 0x238);
+            s32 speakerHandle = 0;
+            MrmtMessage* messages = (MrmtMessage*)lbl_8049EA58;
+            switch (messages[self->mMessageIndex].mSpeaker) {
+            case MRMT_SPEAKER_MAIN:
+                speakerHandle = self->mMainSpeaker;
                 break;
-            case 0:
-                which = *(s32*)(p + 0x234);
+            case MRMT_SPEAKER_SECOND:
+                speakerHandle = self->mSecondSpeaker;
                 break;
-            case 2:
-                which = *(s32*)(p + 0x238);
+            case MRMT_SPEAKER_BOTH:
+                speakerHandle = self->mMainSpeaker;
                 break;
             }
-            u8* h = ActorPool_GetByHandle(GetActorPool(), which);
-            if (h != NULL) {
-                fn_80125C58(h, 0);
+            u8* speaker = ActorPool_GetByHandle(GetActorPool(), speakerHandle);
+            if (speaker != NULL) {
+                fn_80125C58(speaker, 0);
             }
-            ok = 1;
+            closed = 1;
         }
-        if (ok) {
-            *(s32*)(p + 0x244) += 1;
-            setState(p, 3);
+        if (closed) {
+            self->mMessageIndex += 1;
+            setState((u8*)self, MRMT_STATE_NEXT_MESSAGE);
         }
         break;
     }
-    case 5:
+    case MRMT_STATE_END:
         break;
     }
 }
