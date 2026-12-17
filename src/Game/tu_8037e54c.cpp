@@ -352,292 +352,315 @@ static inline s32 resolvePlayer(s32 p) {
 
 
 extern "C" u8 fn_80390818(void* p);
-extern "C" void __ct__9T37ConfigFv(char* p) {
-    *(void**)p = lbl_804AF32C;
-    *(u8*)(p + 0x4) = 0x0;
-    *(u8*)(p + 0x5) = 0x0;
-    *(s16*)(p + 0x6) = 0x0;
-    *(f32*)(p + 0x8) = lbl_805430B8;
-    *(f32*)(p + 0x30) = lbl_805430BC;
-    *(f32*)(p + 0x34) = lbl_805430C0;
-    *(f32*)(p + 0x38) = lbl_805430C4;
-    *(f32*)(p + 0x3c) = lbl_805430C8;
-    *(s16*)(p + 0x4c) = 0x6;
-    *(f32*)(p + 0x40) = lbl_805430CC;
-    *(s16*)(p + 0x4e) = -0x28;
-    *(s16*)(p + 0x50) = 0x50;
-    *(s16*)(p + 0x52) = 0x5;
-    *(s16*)(p + 0x54) = 0x50;
-    *(s16*)(p + 0x56) = 0x3;
-    *(s16*)(p + 0x58) = 0x0;
-    *(s16*)(p + 0x5a) = 0x3c;
-    *(s16*)(p + 0x5c) = 0x3;
-    *(s16*)(p + 0x5e) = 0xa;
-    *(s16*)(p + 0x60) = 0xf;
-    *(s16*)(p + 0x62) = 0x1e;
-    *(s16*)(p + 0x64) = 0x4;
-    *(s16*)(p + 0x66) = 0x16;
-    *(s16*)(p + 0x68) = 0x10;
-    *(s16*)(p + 0x6a) = 0x18;
-    *(s16*)(p + 0x6c) = 0x78;
-    *(s16*)(p + 0x6e) = 0x0;
-    *(s16*)(p + 0x70) = 0x16;
-    *(s16*)(p + 0x74) = 0x5;
-    *(s16*)(p + 0x76) = 0x1e;
-    *(s16*)(p + 0x78) = 0x0;
-    *(s16*)(p + 0x7a) = 0x1e;
-    *(s16*)(p + 0x7c) = 0x5;
-    *(s16*)(p + 0x7e) = 0x5;
-    *(s16*)(p + 0x80) = 0x32;
-    *(u8*)(p + 0x2fa) = 0x0;
-    *(u8*)(p + 0x2fb) = 0x0;
-    *(s16*)(p + 0x8c) = 0x1c;
-    *(s16*)(p + 0x8e) = 0x5;
-    *(s16*)(p + 0x90) = 0x1a;
-    *(s16*)(p + 0x92) = 0x5;
-    *(s16*)(p + 0x94) = 0xe;
-    *(s16*)(p + 0x96) = 0xa;
-    *(s16*)(p + 0x98) = 0xa;
-    *(s16*)(p + 0x9a) = 0x32;
-    *(s16*)(p + 0x9c) = 0x1;
-    *(s16*)(p + 0x9e) = 0x1e;
-    *(s16*)(p + 0xc8) = 0x0;
-    *(s16*)(p + 0xca) = 0x16;
-    *(s16*)(p + 0xcc) = 0x14;
-    *(s16*)(p + 0xce) = 0x14;
-    *(s16*)(p + 0xd0) = 0xe;
-    *(s16*)(p + 0xd2) = 0x14;
-    *(s16*)(p + 0xd4) = 0x14;
-    *(s16*)(p + 0xd6) = 0x10;
-    *(s16*)(p + 0xd8) = 0x5;
-    *(s16*)(p + 0xda) = 0x14;
-    *(s16*)(p + 0xdc) = 0xa;
-    *(s16*)(p + 0xde) = 0x10;
-    *(s16*)(p + 0xe0) = 0xc;
-    *(s16*)(p + 0xe2) = 0x5;
-    *(s16*)(p + 0xe4) = 0xa;
-    *(s16*)(p + 0xe6) = 0x14;
-    *(s16*)(p + 0xe8) = 0x0;
-    *(s16*)(p + 0xea) = 0xa;
-    *(s16*)(p + 0xec) = 0x5;
-    *(s16*)(p + 0xee) = 0x2;
-    *(s16*)(p + 0xf0) = 0x14;
-    *(s16*)(p + 0xf2) = 0x0;
-    *(s16*)(p + 0xf4) = 0x14;
-    *(s16*)(p + 0xf6) = 0x5;
-    *(s16*)(p + 0xf8) = 0xa;
-    *(s16*)(p + 0xfa) = 0x5;
-    *(s16*)(p + 0x104) = 0xa;
-    *(s16*)(p + 0x106) = 0x3;
-    *(s16*)(p + 0x108) = 0xa;
-    *(s16*)(p + 0x10a) = 0x14;
-    *(s16*)(p + 0x118) = 0x0;
-    *(s16*)(p + 0x11a) = 0x12;
-    *(s16*)(p + 0x11c) = 0x8;
-    *(s16*)(p + 0x11e) = 0x16;
-    *(s16*)(p + 0x120) = 0x0;
-    *(s16*)(p + 0x122) = 0xf;
-    *(s16*)(p + 0x124) = 0x12;
-    *(s16*)(p + 0x126) = 0xf;
-    *(s16*)(p + 0x128) = 0x64;
-    *(s16*)(p + 0x12a) = 0xc8;
-    *(s16*)(p + 0x12c) = 0x1e;
-    *(s16*)(p + 0x12e) = 0x14;
-    *(s16*)(p + 0x154) = 0x0;
-    *(s16*)(p + 0x156) = 0x14;
-    *(s16*)(p + 0x158) = 0x6;
-    *(s16*)(p + 0x15a) = 0x0;
-    *(s16*)(p + 0x15c) = 0x14;
-    *(s16*)(p + 0x15e) = 0x0;
-    *(s16*)(p + 0x160) = 0x14;
-    *(s16*)(p + 0x168) = 0x0;
-    *(s16*)(p + 0x16a) = 0x12;
-    *(s16*)(p + 0x16c) = 0x0;
-    *(s16*)(p + 0x16e) = 0xa;
-    *(s16*)(p + 0x170) = 0x8;
-    *(s16*)(p + 0x172) = 0xa;
-    *(s16*)(p + 0x174) = 0x14;
-    *(s16*)(p + 0x176) = 0x6;
-    *(s16*)(p + 0x17c) = 0x0;
-    *(s16*)(p + 0x17e) = 0x10;
-    *(s16*)(p + 0x180) = 0x6;
-    *(s16*)(p + 0x182) = 0xa;
-    *(s16*)(p + 0x184) = 0x14;
-    *(s16*)(p + 0x186) = 0xa;
-    *(s16*)(p + 0x188) = 0xa;
-    *(s16*)(p + 0x18a) = 0x8;
-    *(s16*)(p + 0x190) = 0x0;
-    *(s16*)(p + 0x192) = 0x14;
-    *(s16*)(p + 0x194) = 0x0;
-    *(s16*)(p + 0x196) = 0xa;
-    *(s16*)(p + 0x198) = 0x8;
-    *(s16*)(p + 0x19a) = 0x14;
-    *(s16*)(p + 0x19c) = 0x14;
-    *(s16*)(p + 0x19e) = 0xa;
-    *(s16*)(p + 0x1a4) = 0x0;
-    *(s16*)(p + 0x1a6) = 0x14;
-    *(s16*)(p + 0x1a8) = 0x0;
-    *(s16*)(p + 0x1aa) = 0x6;
-    *(s16*)(p + 0x1ac) = 0x8;
-    *(s16*)(p + 0x1ae) = 0x0;
-    *(s16*)(p + 0x1b0) = 0x14;
-    *(s16*)(p + 0x1b8) = 0x0;
-    *(s16*)(p + 0x1ba) = 0x14;
-    *(s16*)(p + 0x1bc) = 0x0;
-    *(s16*)(p + 0x1be) = 0xa;
-    *(s16*)(p + 0x1c0) = 0x8;
-    *(s16*)(p + 0x1c2) = 0x0;
-    *(s16*)(p + 0x1c4) = 0x14;
-    *(s16*)(p + 0x1cc) = 0x0;
-    *(s16*)(p + 0x1ce) = 0x14;
-    *(s16*)(p + 0x1d0) = 0x0;
-    *(s16*)(p + 0x1d2) = 0x14;
-    *(s16*)(p + 0x1d4) = 0x0;
-    *(s16*)(p + 0x1d6) = 0xa;
-    *(s16*)(p + 0x1d8) = 0x8;
-    *(s16*)(p + 0x1da) = 0x14;
-    *(s16*)(p + 0x1dc) = 0x14;
-    *(s16*)(p + 0x1e0) = 0x0;
-    *(s16*)(p + 0x1e2) = 0xa;
-    *(s16*)(p + 0x1e4) = 0x8;
-    *(s16*)(p + 0x1e6) = 0x14;
-    *(s16*)(p + 0x1e8) = 0xa;
-    *(s16*)(p + 0x1ea) = 0x8;
-    *(s16*)(p + 0x1ec) = 0x0;
-    *(s16*)(p + 0x1ee) = 0x14;
-    *(s16*)(p + 0x1f0) = 0x0;
-    *(s16*)(p + 0x1f2) = 0x14;
-    *(s16*)(p + 0x1f4) = 0x0;
-    *(s16*)(p + 0x1f6) = 0x14;
-    *(s16*)(p + 0x1f8) = 0x0;
-    *(s16*)(p + 0x1fa) = 0xa;
-    *(s16*)(p + 0x1fc) = 0x8;
-    *(s16*)(p + 0x1fe) = 0x14;
-    *(s16*)(p + 0x200) = 0x14;
-    *(s16*)(p + 0x202) = 0xa;
-    *(s16*)(p + 0x208) = 0x0;
-    *(s16*)(p + 0x20a) = 0x14;
-    *(s16*)(p + 0x20c) = 0x0;
-    *(s16*)(p + 0x20e) = 0x14;
-    *(s16*)(p + 0x210) = 0x14;
-    *(s16*)(p + 0x212) = 0x14;
-    *(s16*)(p + 0x21c) = 0x0;
-    *(s16*)(p + 0x21e) = 0x14;
-    *(s16*)(p + 0x220) = 0x0;
-    *(s16*)(p + 0x222) = 0xa;
-    *(s16*)(p + 0x224) = 0x8;
-    *(s16*)(p + 0x226) = 0x14;
-    *(s16*)(p + 0x228) = 0x14;
-    *(s16*)(p + 0x22a) = 0x1e;
-    *(s16*)(p + 0x22c) = 0x50;
-    *(s16*)(p + 0x22e) = 0x1e;
-    *(s16*)(p + 0x230) = 0x0;
-    *(s16*)(p + 0x232) = 0x0;
-    *(s16*)(p + 0x234) = 0x0;
-    *(s16*)(p + 0x236) = 0x0;
-    *(s16*)(p + 0x238) = 0xa;
-    *(s16*)(p + 0x23c) = 0xa;
-    *(s16*)(p + 0x23a) = 0x4;
-    *(s16*)(p + 0x23e) = 0x0;
-    *(s16*)(p + 0x240) = -0x37;
-    *(s16*)(p + 0x244) = 0xc;
-    *(s16*)(p + 0x246) = 0x4;
-    *(s16*)(p + 0x248) = 0x8;
-    *(s16*)(p + 0x24a) = 0xa;
-    *(s16*)(p + 0x24c) = 0x8;
-    *(s16*)(p + 0x24e) = 0x4;
-    *(s16*)(p + 0x250) = 0x8;
-    *(s16*)(p + 0x252) = 0x7;
-    *(s16*)(p + 0x254) = 0x4;
-    *(s16*)(p + 0x256) = 0x8;
-    *(s16*)(p + 0x258) = 0x1e;
-    *(s16*)(p + 0x25a) = 0x5;
-    *(s16*)(p + 0x25c) = 0x8;
-    *(s16*)(p + 0x25e) = 0xa;
-    *(s16*)(p + 0x260) = 0x0;
-    *(s16*)(p + 0x262) = 0xc;
-    *(s16*)(p + 0x264) = 0x0;
-    *(s16*)(p + 0x266) = 0xc;
-    *(s16*)(p + 0x268) = 0x5;
-    *(s16*)(p + 0x26c) = 0x18;
-    *(s16*)(p + 0x26e) = 0xf;
-    *(s16*)(p + 0x290) = 0x50;
-    *(s16*)(p + 0x270) = 0x2;
-    *(s16*)(p + 0x272) = 0x5;
-    *(s16*)(p + 0x274) = 0x0;
-    *(s16*)(p + 0x276) = 0x6;
-    *(s16*)(p + 0x278) = 0x0;
-    *(s16*)(p + 0x27a) = 0x0;
-    *(s16*)(p + 0x27c) = 0x0;
-    *(s16*)(p + 0x27e) = -0xc;
-    *(s16*)(p + 0x280) = 0x0;
-    *(s16*)(p + 0x282) = 0x0;
-    *(s16*)(p + 0x284) = 0x3c;
-    *(s16*)(p + 0x286) = 0x14;
-    *(s16*)(p + 0x288) = 0xa;
-    *(s16*)(p + 0x28a) = 0x8;
-    *(s16*)(p + 0x28c) = 0x6;
-    *(s16*)(p + 0x28e) = 0x4;
-    *(s16*)(p + 0x294) = -0x3c;
-    *(s16*)(p + 0x296) = 0x12c;
-    *(s16*)(p + 0x298) = 0x15e;
-    *(s16*)(p + 0x29a) = 0x1ea;
-    *(s16*)(p + 0x29c) = 0x24;
-    *(s16*)(p + 0x29e) = 0x32;
-    *(s16*)(p + 0x2a0) = 0x0;
-    *(s16*)(p + 0x2a2) = 0x0;
-    *(s16*)(p + 0x2a4) = 0x0;
-    *(s16*)(p + 0x2a6) = 0x0;
-    *(s16*)(p + 0x2a8) = 0x10;
-    *(s16*)(p + 0x2aa) = 0x2;
-    *(s16*)(p + 0x2ac) = 0x0;
-    *(s16*)(p + 0x2ae) = 0x0;
-    *(s16*)(p + 0x2b0) = 0x47e;
-    *(s16*)(p + 0x2b2) = 0x6;
-    *(s16*)(p + 0x2b4) = 0x0;
-    *(s16*)(p + 0x2b6) = 0x14;
-    *(s16*)(p + 0x2b8) = 0x5;
-    *(s16*)(p + 0x2ba) = 0x0;
-    *(s16*)(p + 0x2bc) = 0x0;
-    *(s16*)(p + 0x2be) = 0xa;
-    *(s16*)(p + 0x2c0) = 0x1e;
-    *(s16*)(p + 0x2c2) = 0x46;
-    *(s16*)(p + 0x2c4) = 0x23;
-    *(s16*)(p + 0x2c6) = 0x50;
-    *(s16*)(p + 0x2c8) = 0x28;
-    *(s16*)(p + 0x2ca) = 0x8c;
-    *(s16*)(p + 0x2cc) = 0x0;
-    *(s16*)(p + 0x2ce) = 0x4a;
-    *(s16*)(p + 0x2d0) = 0x1e;
-    *(s16*)(p + 0x2d2) = 0x0;
-    *(s16*)(p + 0x2d4) = 0x0;
-    *(s16*)(p + 0x2d6) = 0x0;
-    *(s16*)(p + 0x2d8) = 0x0;
-    *(s16*)(p + 0x2da) = 0x0;
-    *(s16*)(p + 0x2dc) = 0x0;
-    *(s16*)(p + 0x2de) = 0x0;
-    *(s16*)(p + 0x2e0) = 0x0;
-    *(s16*)(p + 0x2e2) = 0x0;
-    *(s16*)(p + 0x2e4) = 0x0;
-    *(s16*)(p + 0x2e6) = 0x0;
-    *(s16*)(p + 0x2e8) = 0xc8;
-    *(s16*)(p + 0x2ea) = 0x82;
-    *(s16*)(p + 0x2ec) = 0x0;
-    *(s16*)(p + 0x2ee) = 0x2;
-    *(f32*)(p + 0x44) = lbl_805430C4;
-    *(f32*)(p + 0x48) = lbl_805430B8;
-    *(s16*)(p + 0x2f8) = 0x50;
-    *(u8*)(p + 0x30c) = 0x0;
-    *(u8*)(p + 0x304) = 0x50;
-    *(u8*)(p + 0x305) = 0x14;
-    *(u8*)(p + 0x306) = 0x96;
-    *(u8*)(p + 0x307) = 0x0;
-    *(u8*)(p + 0x308) = 0x0;
-    *(u8*)(p + 0x309) = 0x0;
-    *(u8*)(p + 0x30a) = 0x0;
-    *(u8*)(p + 0x30b) = 0x0;
-    *(u8*)(p + 0x30c) = 0x0;
-    *(u8*)(p + 0x30d) = 0x0;
+// Fills in the default values of the 2D screens' settings (message windows, menus, title screen).
+extern "C" void __ct__9T37ConfigFv(UiConfig* this_) {
+    this_->mVtable = lbl_804AF32C;
+    this_->mOverrideJijiMessage = 0;
+    this_->unk_0x05 = 0;
+    this_->mJijiMessageId = 0;
+    this_->unk_0x08 = lbl_805430B8;
+    this_->unk_0x30 = lbl_805430BC;
+    this_->unk_0x34 = lbl_805430C0;
+    this_->mBigMessageScale = lbl_805430C4;
+    this_->mMessageOffsetY = lbl_805430C8;
+    this_->mMessageCharFadeTime = 6;
+    this_->unk_0x40 = lbl_805430CC;
+    this_->unk_0x4E = -40;
+    this_->unk_0x50 = 80;
+    this_->unk_0x52 = 5;
+    this_->unk_0x54 = 80;
+    this_->unk_0x56 = 3;
+    this_->unk_0x58 = 0;
+    this_->unk_0x5A = 60;
+    this_->unk_0x5C = 3;
+    this_->unk_0x5E = 10;
+    this_->unk_0x60 = 15;
+    this_->unk_0x62 = 30;
+    this_->unk_0x64 = 4;
+    this_->unk_0x66 = 22;
+    this_->unk_0x68 = 16;
+    this_->unk_0x6A = 24;
+    this_->unk_0x6C = 120;
+    this_->unk_0x6E = 0;
+    this_->unk_0x70 = 22;
+    this_->unk_0x74 = 5;
+    this_->unk_0x76 = 30;
+    this_->unk_0x78 = 0;
+    this_->unk_0x7A = 30;
+    this_->unk_0x7C = 5;
+    this_->unk_0x7E = 5;
+    this_->unk_0x80 = 50;
+    this_->unk_0x2FA = 0;
+    this_->unk_0x2FB = 0;
+
+    this_->unk_0x8C = 28;
+    this_->unk_0x8E = 5;
+    this_->unk_0x90 = 26;
+    this_->unk_0x92 = 5;
+    this_->unk_0x94 = 14;
+    this_->unk_0x96 = 10;
+    this_->unk_0x98 = 10;
+    this_->unk_0x9A = 50;
+    this_->unk_0x9C = 1;
+    this_->unk_0x9E = 30;
+
+    this_->unk_0xC8 = 0;
+    this_->unk_0xCA = 22;
+    this_->unk_0xCC = 20;
+    this_->unk_0xCE = 20;
+    this_->unk_0xD0 = 14;
+    this_->unk_0xD2 = 20;
+    this_->unk_0xD4 = 20;
+    this_->unk_0xD6 = 16;
+    this_->unk_0xD8 = 5;
+    this_->unk_0xDA = 20;
+
+    this_->unk_0xDC = 10;
+    this_->unk_0xDE = 16;
+    this_->unk_0xE0 = 12;
+    this_->unk_0xE2 = 5;
+    this_->unk_0xE4 = 10;
+    this_->unk_0xE6 = 20;
+    this_->unk_0xE8 = 0;
+    this_->unk_0xEA = 10;
+    this_->unk_0xEC = 5;
+    this_->unk_0xEE = 2;
+
+    this_->unk_0xF0 = 20;
+    this_->unk_0xF2 = 0;
+    this_->unk_0xF4 = 20;
+    this_->unk_0xF6 = 5;
+    this_->unk_0xF8 = 10;
+    this_->unk_0xFA = 5;
+
+    this_->unk_0x104 = 10;
+    this_->unk_0x106 = 3;
+    this_->unk_0x108 = 10;
+    this_->unk_0x10A = 20;
+
+    this_->unk_0x118 = 0;
+    this_->unk_0x11A = 18;
+    this_->unk_0x11C = 8;
+    this_->unk_0x11E = 22;
+    this_->unk_0x120 = 0;
+    this_->unk_0x122 = 15;
+    this_->unk_0x124 = 18;
+    this_->unk_0x126 = 15;
+    this_->unk_0x128 = 100;
+    this_->unk_0x12A = 200;
+
+    this_->unk_0x12C = 30;
+    this_->unk_0x12E = 20;
+
+    this_->unk_0x154 = 0;
+    this_->unk_0x156 = 20;
+    this_->unk_0x158 = 6;
+    this_->unk_0x15A = 0;
+    this_->unk_0x15C = 20;
+    this_->unk_0x15E = 0;
+    this_->unk_0x160 = 20;
+
+    this_->unk_0x168 = 0;
+    this_->unk_0x16A = 18;
+    this_->unk_0x16C = 0;
+    this_->unk_0x16E = 10;
+    this_->unk_0x170 = 8;
+    this_->unk_0x172 = 10;
+    this_->unk_0x174 = 20;
+    this_->unk_0x176 = 6;
+
+    this_->unk_0x17C = 0;
+    this_->unk_0x17E = 16;
+    this_->unk_0x180 = 6;
+    this_->unk_0x182 = 10;
+    this_->unk_0x184 = 20;
+    this_->unk_0x186 = 10;
+    this_->unk_0x188 = 10;
+    this_->unk_0x18A = 8;
+
+    this_->unk_0x190 = 0;
+    this_->unk_0x192 = 20;
+    this_->unk_0x194 = 0;
+    this_->unk_0x196 = 10;
+    this_->unk_0x198 = 8;
+    this_->unk_0x19A = 20;
+    this_->unk_0x19C = 20;
+    this_->unk_0x19E = 10;
+
+    this_->unk_0x1A4 = 0;
+    this_->unk_0x1A6 = 20;
+    this_->unk_0x1A8 = 0;
+    this_->unk_0x1AA = 6;
+    this_->unk_0x1AC = 8;
+    this_->unk_0x1AE = 0;
+    this_->unk_0x1B0 = 20;
+
+    this_->unk_0x1B8 = 0;
+    this_->unk_0x1BA = 20;
+    this_->unk_0x1BC = 0;
+    this_->unk_0x1BE = 10;
+    this_->unk_0x1C0 = 8;
+    this_->unk_0x1C2 = 0;
+    this_->unk_0x1C4 = 20;
+
+    this_->unk_0x1CC = 0;
+    this_->unk_0x1CE = 20;
+    this_->unk_0x1D0 = 0;
+    this_->unk_0x1D2 = 20;
+    this_->unk_0x1D4 = 0;
+    this_->unk_0x1D6 = 10;
+    this_->unk_0x1D8 = 8;
+    this_->unk_0x1DA = 20;
+    this_->unk_0x1DC = 20;
+
+    this_->unk_0x1E0 = 0;
+    this_->unk_0x1E2 = 10;
+    this_->unk_0x1E4 = 8;
+    this_->unk_0x1E6 = 20;
+    this_->unk_0x1E8 = 10;
+    this_->unk_0x1EA = 8;
+    this_->unk_0x1EC = 0;
+    this_->unk_0x1EE = 20;
+    this_->unk_0x1F0 = 0;
+    this_->unk_0x1F2 = 20;
+
+    this_->unk_0x1F4 = 0;
+    this_->unk_0x1F6 = 20;
+    this_->unk_0x1F8 = 0;
+    this_->unk_0x1FA = 10;
+    this_->unk_0x1FC = 8;
+    this_->unk_0x1FE = 20;
+    this_->unk_0x200 = 20;
+    this_->unk_0x202 = 10;
+
+    this_->unk_0x208 = 0;
+    this_->unk_0x20A = 20;
+    this_->unk_0x20C = 0;
+    this_->unk_0x20E = 20;
+    this_->unk_0x210 = 20;
+    this_->unk_0x212 = 20;
+
+    this_->unk_0x21C = 0;
+    this_->unk_0x21E = 20;
+    this_->unk_0x220 = 0;
+    this_->unk_0x222 = 10;
+    this_->unk_0x224 = 8;
+    this_->unk_0x226 = 20;
+    this_->unk_0x228 = 20;
+    this_->unk_0x22A = 30;
+    this_->unk_0x22C = 80;
+    this_->unk_0x22E = 30;
+
+    this_->unk_0x230 = 0;
+    this_->unk_0x232 = 0;
+    this_->unk_0x234 = 0;
+    this_->unk_0x236 = 0;
+    this_->unk_0x238 = 10;
+    this_->unk_0x23C = 10;
+    this_->unk_0x23A = 4;
+    this_->unk_0x23E = 0;
+    this_->unk_0x240 = -55;
+    this_->unk_0x244 = 12;
+    this_->unk_0x246 = 4;
+    this_->unk_0x248 = 8;
+    this_->unk_0x24A = 10;
+    this_->unk_0x24C = 8;
+    this_->unk_0x24E = 4;
+    this_->unk_0x250 = 8;
+    this_->unk_0x252 = 7;
+    this_->unk_0x254 = 4;
+    this_->unk_0x256 = 8;
+    this_->unk_0x258 = 30;
+    this_->unk_0x25A = 5;
+    this_->unk_0x25C = 8;
+    this_->unk_0x25E = 10;
+    this_->unk_0x260 = 0;
+    this_->unk_0x262 = 12;
+    this_->unk_0x264 = 0;
+    this_->unk_0x266 = 12;
+    this_->unk_0x268 = 5;
+    this_->unk_0x26C = 24;
+    this_->unk_0x26E = 15;
+    this_->unk_0x290 = 80;
+    this_->unk_0x270 = 2;
+    this_->unk_0x272 = 5;
+    this_->unk_0x274 = 0;
+    this_->unk_0x276 = 6;
+    this_->unk_0x278 = 0;
+    this_->unk_0x27A = 0;
+    this_->unk_0x27C = 0;
+    this_->unk_0x27E = -12;
+    this_->unk_0x280 = 0;
+    this_->unk_0x282 = 0;
+
+    this_->mChoiceBlinkTime = 60;
+    this_->mArrowRestTime = 20;
+    this_->mArrowStep1Time = 10;
+    this_->mArrowStep2Time = 8;
+    this_->mArrowStep3Time = 6;
+    this_->mArrowStep4Time = 4;
+    this_->unk_0x294 = -60;
+    this_->unk_0x296 = 300;
+    this_->unk_0x298 = 350;
+    this_->unk_0x29A = 490;
+    this_->mTitlePulseTime = 36;
+    this_->mTitlePulseHoldTime = 50;
+    this_->mTitlePulseMinAlpha = 0;
+
+    this_->unk_0x2A2 = 0;
+    this_->unk_0x2A4 = 0;
+    this_->unk_0x2A6 = 0;
+    this_->unk_0x2A8 = 16;
+    this_->unk_0x2AA = 2;
+    this_->unk_0x2AC = 0;
+    this_->unk_0x2AE = 0;
+    this_->unk_0x2B0 = 1150;
+    this_->unk_0x2B2 = 6;
+    this_->unk_0x2B4 = 0;
+    this_->unk_0x2B6 = 20;
+    this_->unk_0x2B8 = 5;
+    this_->unk_0x2BA = 0;
+    this_->unk_0x2BC = 0;
+    this_->unk_0x2BE = 10;
+    this_->unk_0x2C0 = 30;
+    this_->unk_0x2C2 = 70;
+    this_->unk_0x2C4 = 35;
+    this_->unk_0x2C6 = 80;
+    this_->unk_0x2C8 = 40;
+    this_->unk_0x2CA = 140;
+    this_->unk_0x2CC = 0;
+    this_->unk_0x2CE = 74;
+    this_->unk_0x2D0 = 30;
+    this_->unk_0x2D2 = 0;
+    this_->unk_0x2D4 = 0;
+    this_->unk_0x2D6 = 0;
+    this_->unk_0x2D8 = 0;
+    this_->unk_0x2DA = 0;
+    this_->unk_0x2DC = 0;
+    this_->unk_0x2DE = 0;
+    this_->unk_0x2E0 = 0;
+    this_->unk_0x2E2 = 0;
+    this_->unk_0x2E4 = 0;
+    this_->unk_0x2E6 = 0;
+    this_->unk_0x2E8 = 200;
+    this_->unk_0x2EA = 130;
+    this_->unk_0x2EC = 0;
+    this_->mMessageIconSpaces = 2;
+    this_->unk_0x44 = lbl_805430C4;
+    this_->unk_0x48 = lbl_805430B8;
+    this_->unk_0x2F8 = 80;
+
+    this_->unk_0x30C = 0;
+    this_->mShadowWhiteR = 80;
+    this_->mShadowWhiteG = 20;
+    this_->mShadowWhiteB = 150;
+    this_->mShadowBlackR = 0;
+    this_->mShadowBlackG = 0;
+    this_->mShadowBlackB = 0;
+    this_->unk_0x30A = 0;
+    this_->unk_0x30B = 0;
+    this_->unk_0x30C = 0;
+    this_->unk_0x30D = 0;
 }
 
 extern "C" bool fn_8037E4BC() {
@@ -2658,75 +2681,59 @@ extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
 #pragma opt_lifetimes on
 extern "C" u8 fn_803865B8(s32 p) {
-    s32 i = resolvePlayer(p);
-    BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(i))) != 0;
+    p = resolvePlayer(p);
+    BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(p))) != 0;
     if (done & 1) {
         return 1;
     }
-    if (lbl_8053AD78->hf0[i] > 0) {
-        lbl_8053AD78->hf0[i]--;
-        if (lbl_8053AD78->hf0[i] == 0) {
-            lbl_8053AD78->be7 |= (u8)(1 << resolvePlayer(i));
+    if (lbl_8053AD78->hf0[p] > 0) {
+        lbl_8053AD78->hf0[p]--;
+        if (lbl_8053AD78->hf0[p] == 0) {
+            setDone(p);
             return 1;
         }
         return 0;
     }
-    if (isActive(i) == 5 || isActive(i) == 8) {
+    if (isActive(p) == 5 || isActive(p) == 8) {
         u8 needsPress = 0;
         u8 timedOut = 0;
-        if (fn_803908D0(lbl_8053AD78->sub[i]) == 0) {
+        if (fn_803908D0(lbl_8053AD78->sub[p]) == 0) {
             return 0;
         }
-        if (fn_80390BA8(lbl_8053AD78->sub[i]) != 0xff) {
-            if (fn_80390BA8(lbl_8053AD78->sub[i]) == 0) {
+        if (fn_80390BA8(lbl_8053AD78->sub[p]) != 0xff) {
+            if (fn_80390BA8(lbl_8053AD78->sub[p]) == 0) {
                 needsPress = 1;
             }
-            if ((u32)fn_80390BDC(lbl_8053AD78->sub[i]) == 0) {
+            if ((u32)fn_80390BDC(lbl_8053AD78->sub[p]) == 0) {
                 timedOut = 1;
             }
         }
-        if (*((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x40) == 0) {
-            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
-                (((SUBFLAGS(i) >> 5) & 1) && !(SUBFLAGS(i) & 0x1000)) || timedOut == 1) {
-                if (((SUBFLAGS(i) >> 12) & 1) == 1) {
+        if (isBusy(p) == 0) {
+            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || isPressedByOther(p)) && !needsPress) ||
+                (((SUBFLAGS(p) >> 5) & 1) && !(SUBFLAGS(p) & 0x1000)) || timedOut == 1) {
+                if (((SUBFLAGS(p) >> 12) & 1) == 1) {
                     return 1;
                 }
-                u8 sound = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
-                switch (sound) {
-                case 1:
-                    fn_80458880(lbl_8053AF80, 0x59, -1);
-                    break;
-                case 2:
-                    fn_80458880(lbl_8053AF80, 0x5a, -1);
-                    break;
+                turnPage(p);
+                if (((SUBFLAGS(p) >> 12) & 1) == 0) {
+                    markSubRead(p, (u8*)lbl_8053AD78->sub[p]);
                 }
-                if (((SUBFLAGS(i) >> 12) & 1) == 0) {
-                    fn_802D46D8(fn_802D6A9C(), i, *(u32*)((u8*)lbl_8053AD78->sub[i] + 0x20), 1);
-                }
-                if ((u32)fn_80390C38(lbl_8053AD78->sub[i]) != 0xffffffff) {
-                    fn_8038470C(i, fn_80390C38(lbl_8053AD78->sub[i]));
+                if ((u32)fn_80390C38(lbl_8053AD78->sub[p]) != 0xffffffff) {
+                    fn_8038470C(p, fn_80390C38(lbl_8053AD78->sub[p]));
                     return 0;
                 }
-                lbl_8053AD78->hf0[i] = 2;
+                lbl_8053AD78->hf0[p] = 2;
                 return 0;
             }
-        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
+        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || isPressedByOther(p)) && !needsPress) ||
                    timedOut == 1) {
-            OSReport("====>%d, %d\n", i, (SUBFLAGS(i) >> 8) & 1);
-            fn_80390B64(lbl_8053AD78->sub[i]);
-            u8 sound = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
-            switch (sound) {
-            case 1:
-                fn_80458880(lbl_8053AF80, 0x59, -1);
-                break;
-            case 2:
-                fn_80458880(lbl_8053AF80, 0x5a, -1);
-                break;
-            }
-            if (isActive(i) == 5) {
-                setActive(i, 2);
+            OSReport("====>%d, %d\n", p, (SUBFLAGS(p) >> 8) & 1);
+            fn_80390B64(lbl_8053AD78->sub[p]);
+            turnPage(p);
+            if (isActive(p) == 5) {
+                setActive(p, 2);
             } else {
-                setActive(i, 7);
+                setActive(p, 7);
             }
             return 0;
         }
