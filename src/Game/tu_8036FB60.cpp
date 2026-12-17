@@ -9,6 +9,7 @@ extern const TAtanTable<1024, f32> atanTable_;
 #include "dolphin/mtx.h"
 #include "JSystem/JGeometry/Box.h"
 #include "Game/ItemBase.h"
+#include "Game/Formation.h"
 extern "C" char lbl_8050C8D0[];
 extern "C" s8 lbl_8053AD63;
 extern "C" s32 lbl_80474F5C[];
