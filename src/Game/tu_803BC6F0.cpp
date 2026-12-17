@@ -2937,64 +2937,65 @@ extern "C" void fn_803C5808(u8* p) {
 }
 #pragma opt_strength_reduction on
 #pragma opt_lifetimes on
-extern "C" void fn_803C61C4(u8* p) {
+// Staggers the file menu button transitions, updates the Start and Copy labels, and advances the menu state.
+extern "C" void fn_803C61C4(u8* menu) {
     const u8* timing = lbl_8050DB0C;
-    s16 a = *(s16*)(timing + 0x1e0);
-    s16 b = *(s16*)(timing + 0x1e2);
-    s16 c = *(s16*)(timing + 0x1e4);
-    s16 d = *(s16*)(timing + 0x1e6);
-    s16 e = *(s16*)(timing + 0x1e8);
-    s16 f = *(s16*)(timing + 0x1ea);
+    s16 exitDelay = *(s16*)(timing + 0x1e0);
+    s16 exitDuration = *(s16*)(timing + 0x1e2);
+    s16 exitStagger = *(s16*)(timing + 0x1e4);
+    s16 enterDelay = *(s16*)(timing + 0x1e6);
+    s16 enterDuration = *(s16*)(timing + 0x1e8);
+    s16 enterStagger = *(s16*)(timing + 0x1ea);
 
-    if (d < a + c + b + 1) {
-        d = a + c + b + 1;
+    if (enterDelay < exitDelay + exitStagger + exitDuration + 1) {
+        enterDelay = exitDelay + exitStagger + exitDuration + 1;
     }
-    s32 lim = d + e + f;
+    s32 lastFrame = enterDelay + enterDuration + enterStagger;
 
-    *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    if (p[0x112] != 5) {
+    *(s16*)(menu + 0xd8) = *(s16*)(menu + 0xd8) + 1;
+    if (menu[0x112] != 5) {
         for (s32 row = 0; row < 4; row++) {
-            if (*(s16*)(p + 0xd8) > a + row * c && *(s16*)(p + 0xd8) <= a + row * c + b) {
-                ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), b, 0, lbl_80543458, lbl_8054349C);
-                fn_80402628(*(void**)(p + row * 4 + 0x24), b, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
+            if (*(s16*)(menu + 0xd8) > exitDelay + row * exitStagger && *(s16*)(menu + 0xd8) <= exitDelay + row * exitStagger + exitDuration) {
+                ((Fn5Fn)fn_80402940)(*(void**)(menu + row * 4 + 0x24), exitDuration, 0, lbl_80543458, lbl_8054349C);
+                fn_80402628(*(void**)(menu + row * 4 + 0x24), exitDuration, *(u8*)(*(u8**)(menu + row * 4 + 0x24) + 0x28), 0);
                 switch (row) {
                 case 0:
-                    bindRowNames(p, row, sStartButtonNames);
+                    bindRowNames(menu, row, sStartButtonNames);
                     break;
                 case 1:
-                    bindRowNames(p, row, sCopyButtonNames);
+                    bindRowNames(menu, row, sCopyButtonNames);
                     break;
                 case 2:
-                    bindRowNames(p, row, sDeleteButtonNames);
+                    bindRowNames(menu, row, sDeleteButtonNames);
                     break;
                 case 3:
-                    bindRowPanes(p, row, sBackButtonNames);
+                    bindRowPanes(menu, row, sBackButtonNames);
                     break;
                 }
-                if (*(s16*)(p + 0xd8) == a + row * c + b) {
+                if (*(s16*)(menu + 0xd8) == exitDelay + row * exitStagger + exitDuration) {
                     if (row == 0) {
-                        setMenuText(p, 8, 0x547374723031ULL, 0x11e);
-                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x22) = 0;
-                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x26) = 0;
+                        setMenuText(menu, 8, 0x547374723031ULL, 0x11e);
+                        *(s16*)(*(u8**)(menu + row * 4 + 0x24) + 0x22) = 0;
+                        *(s16*)(*(u8**)(menu + row * 4 + 0x24) + 0x26) = 0;
                     } else if (row == 1) {
-                        setMenuText(p, 8, 0x54636f703031ULL, 0x11f);
-                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x22) = 0;
-                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x26) = 0;
+                        setMenuText(menu, 8, 0x54636f703031ULL, 0x11f);
+                        *(s16*)(*(u8**)(menu + row * 4 + 0x24) + 0x22) = 0;
+                        *(s16*)(*(u8**)(menu + row * 4 + 0x24) + 0x26) = 0;
                     }
                 }
             }
         }
     }
     for (s32 row = 0; row < 2; row++) {
-        if (*(s16*)(p + 0xd8) > d + row * f) {
-            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), e, 0, lbl_8054349C, lbl_80543458);
-            fn_80402628(*(void**)(p + row * 4 + 0x24), e, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
-            bindButtonPanes(p, row);
+        if (*(s16*)(menu + 0xd8) > enterDelay + row * enterStagger) {
+            ((Fn5Fn)fn_80402940)(*(void**)(menu + row * 4 + 0x24), enterDuration, 0, lbl_8054349C, lbl_80543458);
+            fn_80402628(*(void**)(menu + row * 4 + 0x24), enterDuration, 0, *(u8*)(*(u8**)(menu + row * 4 + 0x24) + 0x28));
+            bindButtonPanes(menu, row);
         }
     }
-    if (*(s16*)(p + 0xd8) > lim) {
-        p[0x112] = p[0x110];
-        p[0x110] = 0x25;
+    if (*(s16*)(menu + 0xd8) > lastFrame) {
+        menu[0x112] = menu[0x110];
+        menu[0x110] = 0x25;
     }
 }
 extern "C" u8 lbl_8050DB0C[];
