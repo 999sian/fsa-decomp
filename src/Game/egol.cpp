@@ -335,7 +335,6 @@ extern "C" void fn_801AFD54(char* this_) {
     }
 }
 
-#if 1
 extern "C" void fn_801B0654(char* this_) {
     if (*(s32*)(this_ + 0x254) == *(s32*)(this_ + 0x108)) {
         return;
@@ -391,6 +390,5 @@ extern "C" void fn_801B0710(char* this_) {
     *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x108);
     *(s32*)(this_ + 0x230) = 0;
 }
-#endif // EGOL_MOVED
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
