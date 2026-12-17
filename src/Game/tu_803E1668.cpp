@@ -150,6 +150,22 @@ struct Tu803E1668Obj {
     u8 ruleRowAlpha[3][5];
     u8 rulePartAlpha[26];
 };
+static inline void MenuSetPaneAlphas803E(u8* p, const u64* tags, const u8* alphas, s32 n, f32 rate) {
+    for (s32 i = 0; i < n; i++) {
+        f32 alpha = alphas[i];
+        (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
+    }
+}
+static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate) {
+    u64* tags = (u64*)(base + 0x140);
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        u8 alpha = ((Tu803E1668Obj*)p)->rowAlpha[0][first + i];
+        (*(J2DPane**)(p + 4))->search(*tags)->setAlpha((u8)(alpha * rate));
+    }
+}
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
@@ -1745,8 +1761,8 @@ lo=(long)group*10;hi=(int)group*10+10;lo2=group*30;
  s32 idx=*id; s32 cell=idx*4+0x184;
  ((f32*)p)[idx+0x61]=lbl_80543694;
  s32 alphaOffset=idx*5;
- u64* name=(u64*)(tbl+0x6d8);
  u8* alpha=p+alphaOffset;
+ u64* name=(u64*)(tbl+0x6d8);
  name+=idx*5;
  for(s32 j=0;j<5;j++,alpha++,name++){pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(*name);f32 value=alpha[0x333];value*=lbl_80543664;pane->setAlpha((s32)value);}
  }}}
@@ -1758,8 +1774,8 @@ lo=(long)group*10;hi=(int)group*10+10;lo2=group*30;
  v=(f32)(8-(*(s16*)(p+0x254)-15))*lbl_805436EC;
  if(v<lbl_80543664)v=lbl_80543664;else if(v>lbl_80543668)v=lbl_80543668;
  s32 alphaOffset=idx*5;
- u64* name=(u64*)(tbl+0x6d8);
  u8* alpha=p+alphaOffset;
+ u64* name=(u64*)(tbl+0x6d8);
  name+=idx*5;
  for(s32 j=0;j<5;j++,alpha++,name++){pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(*name);f32 value=alpha[0x333];value*=v;pane->setAlpha((s32)value);}
  }else{
@@ -1767,8 +1783,8 @@ lo=(long)group*10;hi=(int)group*10+10;lo2=group*30;
  ((f32*)(p+0x184))[idx]=lbl_80543694;
  idx=*(s32*)(p+0x1b8);
  s32 alphaOffset=idx*5;
- u64* name=(u64*)(tbl+0x6d8);
  u8* alpha=p+alphaOffset;
+ u64* name=(u64*)(tbl+0x6d8);
  name+=idx*5;
  for(s32 j=0;j<5;j++,alpha++,name++){pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(*name);f32 value=alpha[0x333];value*=lbl_80543664;pane->setAlpha((s32)value);}
  }}
@@ -1812,8 +1828,9 @@ lo=(long)group*10;hi=(int)group*10+10;lo2=group*30;
  pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(0x506c69626b6b3033ULL);
  pane->v10(*(f32*)(p+0x190)+*(f32*)(p+0x198),*(f32*)(p+0x194));
  pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL);
- f32 h=getBounds__7J2DPaneFv(pane)[1];
- pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL);
+ f32 h = getBounds__7J2DPaneFv(pane)[1];
+ const u64 cursorTag = 0x50736375726f3032ULL;
+ pane=(Pane803E4650*)(*(J2DPane**)(p+0xc))->search(cursorTag);
  pane->v10(*(f32*)(p+0x1a4)+((f32*)(p+0x184))[*(s32*)(p+0x1b8)],h);
 }
 #pragma opt_common_subs reset
@@ -2488,15 +2505,17 @@ PaneState_MoveFromCenter(*(void**)(p+0x78),lbl_80543664,*(f32*)(p+0xbc));
 (*(J2DPane**)(p+8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p+204),*(f32*)(p+220)+*(f32*)(p+236));
 }
 #pragma opt_common_subs reset
-extern "C" void fn_803EBAA8(u8* p) {
+extern "C" void fn_80402E08(void*, f32, f32);
+extern "C" void fn_803EBAA8(u8* self) {
 s32 ids[3];
 s32 lo;
+u8* p=self;
 s32 hi;
 s32 lo2;
 s32* ip;
 s32 group;
- u8* base=(u8*)lbl_80477970;
- s32* selected=ids;
+u8* base=(u8*)lbl_80477970;
+s32* selected=ids;
 ip=selected;
 f32 t;
 for(int n=0;n<4;n++){if(n!=*(s32*)(p+0x1bc))*ip++=n;}
@@ -2582,7 +2601,7 @@ else{p[0x26c]=0;(((T803ED83C*)p)->*lbl_804B0754[5])();}
 if(*(s16*)(p+0x254)>=53)*(s16*)(p+0x254)=0;
 ++*(s32*)(p+0x1e0);if(*(s32*)(p+0x1e0)>=30)*(s32*)(p+0x1e0)=0;
 (*(J2DPane**)(p+4))->search(0x506d616462623037ULL)->move(*(f32*)(p+0xf0),*(f32*)(p+0xf4)+*(f32*)(p+0xf8));
-PaneState_MoveFromCenter(*(void**)(p+0x78),lbl_80543664,*(f32*)(p+0xfc));
+fn_80402E08(*(void**)(p+0x78),lbl_80543664,*(f32*)(p+0xfc));
 (*(J2DPane**)(p+4))->search(0x00506e6f70623034ULL)->move(*(f32*)(p+256)+*(f32*)(p+288),*(f32*)(p+272));
 (*(J2DPane**)(p+4))->search(0x00506e6f70623038ULL)->move(*(f32*)(p+260)+*(f32*)(p+292),*(f32*)(p+276));
 (*(J2DPane**)(p+4))->search(0x00506e6f70623132ULL)->move(*(f32*)(p+264)+*(f32*)(p+296),*(f32*)(p+280));
