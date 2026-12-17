@@ -301,82 +301,121 @@ inline s32 tkraSpawnItem(char* p, s32 player, u32 bits, JGeometry::TVec3f* pos) 
     return Actor_CreateByID(GetActorPool(), 'IMUP', room, pos, param, -1, -1);
 }
 
+// TKRA update (vtable slot 3). A chest opens for the player who stands at it, faces it and
+// presses A; in a room seen from the side, facing left or right will do as well. The other
+// open modes hand the reward to the player named in the spawn parameter.
 extern "C" void fn_802EB90C(char* this_) {
     char* p = this_;
-    u32 bits;
-    char* out;
+    u32 playerBits;
+    char* messageSlot;
     s32 i;
     JGeometry::TBox2f box;
     f32 x, y;
-    f32 dy;
-    f32 dx;
-    y = *(f32*)(p + 0x10);
-    x = *(f32*)(p + 0xc);
-    if (tkraRoomMode(p)) { *(f32*)(p + 0x60)=-10.0f; *(f32*)(p + 0x64)=2.0f; *(f32*)(p + 0x68)=10.0f; *(f32*)(p + 0x6c)=5.0f; }
-    else { *(f32*)(p + 0x60)=-6.0f; *(f32*)(p + 0x64)=0.0f; *(f32*)(p + 0x68)=6.0f; *(f32*)(p + 0x6c)=5.0f; }
-    box.set(*(JGeometry::TBox2f*)(p + 0x60));
-    box.addPos(x,y);
-    *(s32*)(p + 0x240)=fn_8023AF14(&box,*(s32*)(p + 4),0,0.0f);
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
-        if ((u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), *(s32*)(p + 4), *(u32*)(p + 0x23c)) == 0x30) *(s32*)(p + 0x230)=1;
-        break;
-    case 1: {
-        u8 allowed = 0;
-        if (*(s32*)(p + 0x240) < 0) break;
-        if (tkraRoomMode(p)) {
-            if (fn_80230CFC(*(s32*)(p + 0x240)) == 3 || fn_80230CFC(*(s32*)(p + 0x240)) == 0 || fn_80230CFC(*(s32*)(p + 0x240)) == 1) allowed=1;
-        } else if (fn_80230CFC(*(s32*)(p + 0x240)) == 3) allowed=1;
-        if (allowed == 1) {
-            *(f32*)(p + 0x60)=-20.0f; *(f32*)(p + 0x64)=-18.0f; *(f32*)(p + 0x68)=20.0f; *(f32*)(p + 0x6c)=18.0f;
-            box.set(*(JGeometry::TBox2f*)(p + 0x60));
-            box.addPos(x,y);
-            fn_8022FEB8(&box,*(s32*)(p + 4),*(s32*)(p + 0x198),1,1);
+    f32 offsetY;
+    f32 offsetX;
+    y = ((TkraChest*)p)->y;
+    x = ((TkraChest*)p)->x;
+    if (tkraRoomMode(p)) {
+        ((TkraChest*)p)->left = -10.0f;
+        ((TkraChest*)p)->top = 2.0f;
+        ((TkraChest*)p)->right = 10.0f;
+        ((TkraChest*)p)->bottom = 5.0f;
+    } else {
+        ((TkraChest*)p)->left = -6.0f;
+        ((TkraChest*)p)->top = 0.0f;
+        ((TkraChest*)p)->right = 6.0f;
+        ((TkraChest*)p)->bottom = 5.0f;
+    }
+    box.set(*(JGeometry::TBox2f*)&((TkraChest*)p)->left);
+    box.addPos(x, y);
+    ((TkraChest*)p)->openingPlayer = fn_8023AF14(&box, ((TkraChest*)p)->room, 0, 0.0f);
+    switch (((TkraChest*)p)->state) {
+    case TKRA_WAIT_FOR_CHEST:
+        if ((u16)fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), ((TkraChest*)p)->room, ((TkraChest*)p)->tile) == TKRA_CHEST_TILE) {
+            ((TkraChest*)p)->state = TKRA_CLOSED;
         }
-        *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
-        if (allowed == 1 && !fn_8023EFEC(*(s32*)(p + 0x240)) && *(s32*)(p + 0x240)==fn_8022EA0C(*(s32*)(p + 0x240)) &&
-            fn_80309D6C(lbl_8053AD30,fn_8030AAF4(*(s32*)(p + 0x248)),0x100) != 0 &&
-            ((TKRA*)p)->open()) p[0x11c]=0;
+        break;
+    case TKRA_CLOSED: {
+        u8 isFacing = 0;
+        if (((TkraChest*)p)->openingPlayer < 0) break;
+        // fn_80230CFC: the player's direction, 0 right, 1 left, 2 down, 3 up
+        if (tkraRoomMode(p)) {
+            if (fn_80230CFC(((TkraChest*)p)->openingPlayer) == 3 || fn_80230CFC(((TkraChest*)p)->openingPlayer) == 0 ||
+                fn_80230CFC(((TkraChest*)p)->openingPlayer) == 1) {
+                isFacing = 1;
+            }
+        } else if (fn_80230CFC(((TkraChest*)p)->openingPlayer) == 3) {
+            isFacing = 1;
+        }
+        if (isFacing == 1) {
+            ((TkraChest*)p)->left = -20.0f;
+            ((TkraChest*)p)->top = -18.0f;
+            ((TkraChest*)p)->right = 20.0f;
+            ((TkraChest*)p)->bottom = 18.0f;
+            box.set(*(JGeometry::TBox2f*)&((TkraChest*)p)->left);
+            box.addPos(x, y);
+            fn_8022FEB8(&box, ((TkraChest*)p)->room, ((TkraChest*)p)->handle, 1, 1);
+        }
+        ((TkraChest*)p)->openingLeader = ((TkraChest*)p)->openingPlayer;
+        if (IsPlayerLinked(((TkraChest*)p)->openingPlayer)) {
+            ((TkraChest*)p)->openingLeader = GetPlayerLinkTargetIndex(((TkraChest*)p)->openingPlayer);
+        }
+        // 0x100: the A button
+        if (isFacing == 1 && !fn_8023EFEC(((TkraChest*)p)->openingPlayer) &&
+            ((TkraChest*)p)->openingPlayer == fn_8022EA0C(((TkraChest*)p)->openingPlayer) &&
+            fn_80309D6C(lbl_8053AD30, fn_8030AAF4(((TkraChest*)p)->openingLeader), 0x100) != 0 &&
+            ((TKRA*)p)->open()) {
+            ((TkraChest*)p)->active = 0;
+        }
         break;
     }
-    case 2: {
-        *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
-        *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
-        dx = lbl_805413B0;
-        dy = lbl_805413B4;
-        for (i = 0, bits = 0, out = p; i < 4; i++, bits += 0x1000000, out += 4) {
-            JGeometry::TVec3f v;
-            JGeometry::TVec3f pos;
-            v = *GetPlayerPosition(i);
-            pos = v;
-            pos.x = dx + v.x;
-            pos.y = v.y - dy;
-            pos.z = v.z;
+    case TKRA_GIVE_AT_ONCE: {
+        ((TkraChest*)p)->openingPlayer = ((TkraChest*)p)->recipient;
+        ((TkraChest*)p)->openingLeader = ((TkraChest*)p)->openingPlayer;
+        if (IsPlayerLinked(((TkraChest*)p)->openingPlayer)) {
+            ((TkraChest*)p)->openingLeader = GetPlayerLinkTargetIndex(((TkraChest*)p)->openingPlayer);
+        }
+        offsetX = lbl_805413B0;
+        offsetY = lbl_805413B4;
+        for (i = 0, playerBits = 0, messageSlot = p; i < 4; i++, playerBits += 0x1000000, messageSlot += 4) {
+            JGeometry::TVec3f playerPos;
+            JGeometry::TVec3f messagePos;
+            playerPos = *GetPlayerPosition(i);
+            messagePos = playerPos;
+            messagePos.x = offsetX + playerPos.x;
+            messagePos.y = playerPos.y - offsetY;
+            messagePos.z = playerPos.z;
             if ((u8)IsPlayerLinked(i) == 1) {
-                if (i == *(s32*)(p + 0x244)) {
-                    *(s32*)(out + 0x24c) = tkraSpawnItem(p, i, bits, &pos);
+                if (i == ((TkraChest*)p)->recipient) {
+                    ((TkraChest*)messageSlot)->messages[0] = tkraSpawnItem(p, i, playerBits, &messagePos);
                 }
-            } else if (i == *(s32*)(p + 0x244)) {
+            } else if (i == ((TkraChest*)p)->recipient) {
                 s32 room;
                 u32 param;
-                param = *(u32*)(p + 0x234) + (param = (*(u32*)(p + 0x244) << 26) + 0x80000000 + bits);
+                param = ((TkraChest*)p)->reward + (param = (*(u32*)&((TkraChest*)p)->recipient << 26) + 0x80000000 + playerBits);
                 room = fn_8023DE58(i);
-                *(s32*)(out + 0x24c) = Actor_CreateByID(GetActorPool(), 'IMUP', room, &pos, param, -1, -1);
+                ((TkraChest*)messageSlot)->messages[0] = Actor_CreateByID(GetActorPool(), 'IMUP', room, &messagePos, param, -1, -1);
             }
         }
-        if (*(s32*)(p + 0x238)!=1) p[0x11c]=0;
-        else *(s32*)(p + 0x230)=4;
+        if (((TkraChest*)p)->openMode != 1) {
+            ((TkraChest*)p)->active = 0;
+        } else {
+            ((TkraChest*)p)->state = TKRA_DONE;
+        }
         break;
     }
-    case 3:
-        *(s32*)(p + 0x240)=*(s32*)(p + 0x244);
-        *(s32*)(p + 0x248)=*(s32*)(p + 0x240);
-        if (IsPlayerLinked(*(s32*)(p + 0x240))) *(s32*)(p + 0x248)=GetPlayerLinkTargetIndex(*(s32*)(p + 0x240));
-        if (((TKRA*)p)->open()) p[0x11c]=0;
+    case TKRA_OPEN_WHEN_READY:
+        ((TkraChest*)p)->openingPlayer = ((TkraChest*)p)->recipient;
+        ((TkraChest*)p)->openingLeader = ((TkraChest*)p)->openingPlayer;
+        if (IsPlayerLinked(((TkraChest*)p)->openingPlayer)) {
+            ((TkraChest*)p)->openingLeader = GetPlayerLinkTargetIndex(((TkraChest*)p)->openingPlayer);
+        }
+        if (((TKRA*)p)->open()) {
+            ((TkraChest*)p)->active = 0;
+        }
         break;
-    case 4: break;
+    case TKRA_DONE:
+        break;
     }
 }
 
