@@ -587,8 +587,7 @@ static inline void tu803C_setCellK(u8* this_, u8* base, s32 cell, s32 idx, s32 k
 
 // Binds file `slot`'s pane to the pane state at `cell`
 static inline void bindFilePane(u8* p, const u64* names, s32 cell, s32 slot, s32 flagOff) {
-    void* pane = ((J2DPane*)*(void**)(p + 8))->search(names[slot]);
-    fn_804023D0(*(void**)(p + slot * 4 + cell), pane, p[flagOff]);
+    fn_804023D0(*(void**)(p + slot * 4 + cell), (*(J2DPane**)(p + 8))->search(names[slot]), p[flagOff]);
 }
 
 static inline u8* titlePane(u8* p, s32 idx) { return *(u8**)(p + (idx * 4 + 0x44)); }
