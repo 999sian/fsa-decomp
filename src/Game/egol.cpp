@@ -409,6 +409,6 @@ extern "C" void fn_801B0710(char* this_) {
     *(s32*)(this_ + 0x254) = *(s32*)(this_ + 0x108);
     *(s32*)(this_ + 0x230) = 0;
 }
-#endif
+#endif // EGOL_MOVED
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
