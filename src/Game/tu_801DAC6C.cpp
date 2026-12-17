@@ -86,16 +86,6 @@ extern "C" void fn_801DADD0(void* record) {
     }
 }
 
-static inline void resetLinkedActors(const LinkMgr* mgr, s32 target) {
-    s32 count = mgr->mCount;
-    for (s32 i = 0; i < count; i++) {
-        ItemBase* actor = (ItemBase*)ActorPool_GetByHandle(GetActorPool(), mgr->mIds[i]);
-        if (actor != 0) {
-            *(s32*)((u8*)actor + 0x10c) = target;
-            actor->v07();
-        }
-    }
-}
 
 #pragma opt_propagation off
 extern "C" void fn_801DAE24(const LinkMgr* mgr) {
