@@ -1,6 +1,22 @@
 // TU 0x802f184c-0x802f3b74 (actor TFL2).
 // Function bodies from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 #include "Game/esd/types.h"
+#include "Game/ItemBase.h"
+#include "JSystem/JGeometry/Vec.h"
+#include "JSystem/JGeometry/Box.h"
+struct Tfl2Rect { f32 x0,y0,x1,y1; };
+struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
+struct Tfl2Root { u8 pad[0x20]; void* x20; };
+extern "C" Tfl2RoomCfg* fn_802D6A9C();
+extern "C" void fn_802F9974(void*,u32,u32,s32);
+extern Tfl2Root* lbl_8053AB10;
+extern u8* lbl_8053AAF8;
+extern const s32 lbl_8046F788[];
+extern const f32 lbl_80541440;
+extern const f32 lbl_80541444;
+extern const f32 lbl_80541454;
+extern const f32 lbl_80541464;
+extern const f32 lbl_80541468;
 
 // ---- Tfl2_dtor_802F184C.cpp ----
 extern "C" void __dt__5ActorFv(void* this_, int how);
@@ -18,16 +34,6 @@ extern "C" void* fn_802F184C(void* this_, short how) {
     return this_;
 }
 
-#include "JSystem/JGeometry/Vec.h"
-#include "JSystem/JGeometry/Box.h"
-struct Tfl2Rect { f32 x0,y0,x1,y1; };
-struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
-struct Tfl2Root { u8 pad[0x20]; void* x20; };
-extern "C" Tfl2RoomCfg* fn_802D6A9C();
-extern "C" void fn_802F9974(void*,u32,u32,s32);
-extern Tfl2Root* lbl_8053AB10;
-extern u8* lbl_8053AAF8;
-extern const s32 lbl_8046F788[];
 extern const s32 lbl_8046F7A4[];
 extern "C" void fn_80239914(void*,s32,void*);
 extern "C" s32 fn_8023AF14(void*,s32,s32,f32);
