@@ -66,9 +66,9 @@ struct DrawRec {
     /* 0x00 */ u8 ids[0x10];
     /* 0x10 */ s32 w10;
     /* 0x14 */ s32 w14;
-    /* 0x18 */ void* w18;
-    /* 0x1c */ s8 b1c;
-    /* 0x1d */ s8 b1d;
+    /* 0x18 */ union { void* w18; void* mMatrix; };  /* optional 3x4 matrix */
+    /* 0x1c */ union { s8 b1c; s8 mLayer; };         /* 1024 units deep */
+    /* 0x1d */ union { s8 b1d; s8 mSubLayer; };      /* 128 units deep */
     /* 0x1e */ u8 b1e;
     /* 0x1f */ u8 b1f;
     /* 0x20 */ u8 b20;
