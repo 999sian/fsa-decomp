@@ -1023,12 +1023,12 @@ z_axis:
 }
 
 #pragma fp_contract on
-extern "C" void fn_801D00B4(u8* this_, s32 idx, f32* out, f32 maxLen) {
-    f32* rec = (f32*)(this_ + idx * 0xc + 0x1ac);
-    JGeometry::TVec2<f32> delta(rec[0] - *(f32*)(this_ + 0xc), rec[1] - *(f32*)(this_ + 0x10));
+extern "C" void fn_801D00B4(const u8* this_, s32 idx, f32* out, f32 maxLen) {
+    const f32* rec = (const f32*)(this_ + idx * 0xc + 0x1ac);
+    JGeometry::TVec2<f32> delta(rec[0] - *(const f32*)(this_ + 0xc), rec[1] - *(const f32*)(this_ + 0x10));
     delta.normalize();
-    f32 ddx = rec[0] - *(f32*)(this_ + 0xc);
-    f32 ddz = rec[1] - *(f32*)(this_ + 0x10);
+    f32 ddx = rec[0] - *(const f32*)(this_ + 0xc);
+    f32 ddz = rec[1] - *(const f32*)(this_ + 0x10);
     out[0] = delta.x;
     out[1] = delta.y;
     f32 a = ddx * ddx;
