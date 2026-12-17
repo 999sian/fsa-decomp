@@ -1040,11 +1040,11 @@ extern "C" void fn_801D00B4(u8* this_, s32 idx, f32* out, f32 maxLen) {
 }
 #pragma opt_propagation off
 #pragma fp_contract on
-extern "C" void fn_801D01A0(u8* this_, f32* pos, f32* out, f32 maxLen) {
-    JGeometry::TVec2<f32> delta(pos[0] - *(f32*)(this_ + 0xc), pos[1] - *(f32*)(this_ + 0x10));
+extern "C" void fn_801D01A0(const u8* this_, const f32* pos, f32* out, f32 maxLen) {
+    JGeometry::TVec2<f32> delta(pos[0] - *(const f32*)(this_ + 0xc), pos[1] - *(const f32*)(this_ + 0x10));
     delta.normalize();
-    f32 ddx = pos[0] - *(f32*)(this_ + 0xc);
-    f32 ddz = pos[1] - *(f32*)(this_ + 0x10);
+    f32 ddx = pos[0] - *(const f32*)(this_ + 0xc);
+    f32 ddz = pos[1] - *(const f32*)(this_ + 0x10);
     out[0] = delta.x;
     out[1] = delta.y;
     f32 a = ddx * ddx;
