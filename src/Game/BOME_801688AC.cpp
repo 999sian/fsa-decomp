@@ -285,16 +285,18 @@ static inline u8 bomeOutside(const Vec* point, const f32 margin, const f32* box)
 
 extern "C" void fn_80169030(u8* p) {
 BomeMovement* a=(BomeMovement*)p;
-u32 idx=*(u32*)(p+0x90);
-if(fn_8022F478(idx)==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=GetPlayerLinkTargetIndex(*(s32*)(p+0x90));
+s32 idx=*(s32*)(p+0x90);
+if(fn_8022F478(*(s32*)(p+0x90))==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=GetPlayerLinkTargetIndex(*(s32*)(p+0x90));
 if(*(s32*)(p+0x23c)==0){
 if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>0.01f)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),0.1f,0.2f);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
 if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>0.01f)fn_801F71A4(p+0x40,*(f32*)(p+0x368),0.1f,0.2f);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
 }
 if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,300.0f,*(s32*)(p+4)))p[0x11c]=0;
 if(*(s32*)(p+0x268)<5){
-JGeometry::TVec3<f32> probe;probe.zero();
-((JGeometry::TVec2<f32>*)&probe)->set(a->targetPath[a->targetCount].end);
+JGeometry::TVec3<f32> probe;
+probe.zero();
+JGeometry::TVec2<f32>& xy=*(JGeometry::TVec2<f32>*)&probe;
+xy=a->targetPath[a->targetCount].end;
 if(fn_8022BC38(idx,a->targetPath[a->targetCount].endRoom,&probe)==1){
 f32* v=(f32*)GetPlayerPosition(idx);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x268)*0x18+0x2f4))->set(*(JGeometry::TVec2<f32>*)v);
@@ -331,7 +333,7 @@ break;
 JGeometry::TVec2<f32> d;
 f32* v=(f32*)GetPlayerPosition(*(s32*)(p+0x90));
 d=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)&pos;
-if(d.squared()<240.0f){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x11c]=0;break;}
+if(d.y*d.y+d.x*d.x<240.0f){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x11c]=0;break;}
 }
 }else{
 if(*(s32*)(p+0x264)<5){
@@ -343,10 +345,11 @@ a->path[a->pathCount].endRoom=*(s32*)(p+4);
 if(*(s32*)(p+0x264)<5){
 a->path[a->pathCount].startRoom=*(s32*)(p+4);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x264)*0x18+0x274))->set(*(JGeometry::TVec2<f32>*)(p+0xc));
-}}
-}
 }
 fn_8016890C(p,p+0xc,*(s32*)(p+4),p+0x370);
+}
+}
+}
 if((*(s32*)(p+4)==0&&((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,-16.0f,*(s32*)(p+4))==1)||(*(s32*)(p+4)>=8&&
 bomeOutside((Vec*)(p+0xc),-9.0f,(f32*)(p+0x370))==1)){
 vel.zero();((JGeometry::TVec3<f32>*)(p+0x364))->zero();
