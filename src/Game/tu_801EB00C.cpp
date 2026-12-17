@@ -26,6 +26,20 @@ static inline f32 pushMin(f32 a, f32 b) {
     return __fsel(a - b, b, a);
 }
 
+// Where v lies between lo and hi, limited to 0..1.
+static inline f32 pushRatio(f32 v, f32 lo, f32 hi) {
+    f32 t = 0.0f;
+    if (lo != hi) {
+        t = (v - lo) * (1.0f / (hi - lo));
+    }
+    if (t > 1.0f) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
+    }
+    return t;
+}
+
 static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     f32 dx = x1 - x2;
     f32 dy = y1 - y2;
@@ -57,14 +71,14 @@ static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __r
     }
 }
 
+#pragma gen_fsel on
 extern "C" void fn_801EB00C(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
 
-    f32 limit = *(f32*)(p + 0x14);
     f32 z = a->z;
     dir.set(0.0f, 0.0f, 0.0f);
-    if (z <= limit) {
+    if (z <= *(f32*)(p + 0x14)) {
         f32 d = JMAFastSqrt(pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)));
         if (d <= *(f32*)(p + 0x18)) {
             f32 t = 0.0f;
@@ -80,14 +94,14 @@ extern "C" void fn_801EB00C(char* __restrict p, JGeometry::TVec3<f32>* __restric
             dir.sub(*(JGeometry::TVec3<f32>*)p, *a);
             dir.z = 0.0f;
             dir.normalize();
-            dir.scale(pushMin(d, t));
+            dir.scale(d >= t ? t : d);
         }
     }
     fn_801EB1F4(p, a, &b);
     out->set(dir);
     *out += b;
 }
-
+#pragma gen_fsel off
 extern "C" void fn_801EB1F4(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (a->z <= *(f32*)(p + 0x14)) {
