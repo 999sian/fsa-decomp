@@ -2,6 +2,9 @@
 #include "JSystem/JMath/JMath.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Peac.h"
+#undef GAME_ACTOR_USE_SDK_VEC
 
 struct PopoGame {
     u8 pad[0xb4];
