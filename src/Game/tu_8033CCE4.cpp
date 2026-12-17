@@ -106,6 +106,8 @@ struct UnkObj8033D264 {
     int unk198;
 };
 
+#include "Game/PyramidDecoration.h"
+
 struct UnkObj8033CD44 {
     u8 pad0[4];
     s32 unk4;
