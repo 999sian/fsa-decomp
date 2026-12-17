@@ -295,9 +295,9 @@ if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,300.0f,*(s32*)(p+4)))p[0x11c]=0;
 if(*(s32*)(p+0x268)<5){
 JGeometry::TVec3<f32> probe;
 probe.zero();
-JGeometry::TVec2<f32>& xy=*(JGeometry::TVec2<f32>*)&probe;
-xy=a->targetPath[a->targetCount].end;
-if(fn_8022BC38(idx,a->targetPath[a->targetCount].endRoom,&probe)==1){
+JGeometry::TVec2<f32>* pos2=(JGeometry::TVec2<f32>*)&probe;
+pos2->set(a->targetPath[a->targetCount].end);
+if(fn_8022BC38(idx,a->targetPath[a->targetCount].endRoom,pos2)==1){
 f32* v=(f32*)GetPlayerPosition(idx);
 ((JGeometry::TVec2<f32>*)(p+*(s32*)(p+0x268)*0x18+0x2f4))->set(*(JGeometry::TVec2<f32>*)v);
 }else{
