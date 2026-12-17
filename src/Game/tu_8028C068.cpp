@@ -233,7 +233,7 @@ extern "C" const f32 lbl_80540540;
 extern "C" const f32 lbl_80540544;
 extern "C" const f32 lbl_80540548;
 extern "C" const JGeometry::TVec3f lbl_804A79E0[];
-extern "C" const JGeometry::TVec3f lbl_8046C180[];
+extern "C" const f32 lbl_8046C180[][3];
 extern "C" s32 fn_80239040(s32 handle);
 extern "C" u8 fn_8022E438(s32 n, s32 i);
 extern "C" u8 fn_8023B190(s32 i, void* box, s32 room);
