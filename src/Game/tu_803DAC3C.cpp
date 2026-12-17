@@ -630,131 +630,131 @@ extern "C" s32 fn_80309A9C(s32 a, s32 b, s32 c);
 extern "C" void fn_80458880(s32 a, s32 b, s32 c);
 extern "C" void fn_80458F9C(s32 a, s32 b);
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
-extern "C" void fn_803DE05C(u8* self) {
-    if (*(s32*)(self + 0x88) != 0) {
-        *(s32*)(self + 0x88) += 1;
-        if (*(s32*)(self + 0x88) > 10) {
-            *(s32*)(self + 0x88) = 0;
+// Handle mode confirmation and cancellation, updating the choice panes and cursor timers.
+extern "C" void fn_803DE05C(FsaModeMenuContext* menu) {
+    if (menu->cursorMoveFrame != 0) {
+        menu->cursorMoveFrame += 1;
+        if (menu->cursorMoveFrame > FSA_MODE_MENU_CURSOR_MOVE_FRAMES) {
+            menu->cursorMoveFrame = 0;
         }
     }
-    if (self[0x9e] == 2) {
-        s32 a = ((s32 (*)(void*))(*(void**)(*(u8**)(self + 0x64) + 0x18)))(*(void**)(self + 0x64));
-        s32 b = ((s32 (*)(s32))(*(void**)(*(u8**)(self + 0x64) + 0x10)))(a);
-        if ((u32)(a - b) <= 1) {
-            *(s32*)(self + 0x8c) = 0;
+    if (menu->selectedMode == 2) {
+        s32 animationFrame = ((s32 (*)(void*))(*(void**)(menu->animation + 0x18)))(menu->animation);
+        s32 animationBoundary = ((s32 (*)(s32))(*(void**)(menu->animation + 0x10)))(animationFrame);
+        if ((u32)(animationFrame - animationBoundary) <= 1) {
+            menu->cursorBlinkFrame = 0;
             return;
         }
     }
-    if ((u32)fn_80309C4C(lbl_8053AD30, 0x1100, 1) != 0) {
-        self[0xa0] = 3;
-        if (*(s32*)(self + 0x80) == 0) {
-            if (self[0x9e] == 0) {
+    if ((u32)fn_80309C4C(lbl_8053AD30, PAD_BUTTON_A | PAD_BUTTON_START, 1) != 0) {
+        menu->inputDelay = 3;
+        if (menu->selectedAction == 0) {
+            if (menu->selectedMode == 0) {
                 ((u8*)lbl_8053AAF8)[0x7f] = 1;
-                *(s32*)(self + 0x68) = 3;
-            } else if (self[0x9e] == 1) {
+                menu->nextScreen = 3;
+            } else if (menu->selectedMode == 1) {
                 ((u8*)lbl_8053AAF8)[0x7f] = 0;
-                *(s32*)(self + 0x68) = 3;
-            } else if (self[0x9e] == 2) {
-                *(f32*)(self + 0x7c) = lbl_80543604;
-                *(s32*)(self + 0x84) = 7;
+                menu->nextScreen = 3;
+            } else if (menu->selectedMode == 2) {
+                menu->transitionProgress = lbl_80543604;
+                menu->transitionState = FSA_MODE_MENU_THIRD_MODE_TRANSITION;
                 fn_80458F9C(lbl_8053AF80, 0x3c);
-
             }
-            u8* tbl = lbl_80529DEC;
-            tbl[0x23a] = self[0x9e];
+            u8* savedSettings = lbl_80529DEC;
+            savedSettings[FSA_MODE_MENU_SAVED_MODE_OFFSET] = menu->selectedMode;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         } else {
-            *(s16*)(self + 0x9c) = 0;
+            menu->paneTransitionFrame = 0;
 
-            for (s32 i = 0; i < 2; i++) {
-                *(u8*)(*(u8**)(*(u8**)(self + 0x34 + i * 4) + 4) + 0xb0) = 1;
-                *(u8*)(*(u8**)(*(u8**)(self + 0x44 + i * 4) + 4) + 0xb0) = 1;
-                if (i == self[0x9e]) {
-                    PaneState_MoveFromCenter(*(void**)(self + 0x34 + i * 4), lbl_80543604, lbl_80543620 - *(f32*)(self + 0x6c + i * 4));
-                    PaneState_MoveFromCenter(*(void**)(self + 0x44 + i * 4), lbl_80543604, lbl_80543620 - *(f32*)(self + 0x6c + i * 4));
+            for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
+                *(u8*)(*(u8**)((u8*)menu->choicePanes[paneIndex] + 4) + 0xb0) = 1;
+                *(u8*)(*(u8**)((u8*)menu->choiceOverlayPanes[paneIndex] + 4) + 0xb0) = 1;
+                if (paneIndex == menu->selectedMode) {
+                    PaneState_MoveFromCenter(menu->choicePanes[paneIndex], lbl_80543604, lbl_80543620 - menu->choiceCenterY[paneIndex]);
+                    PaneState_MoveFromCenter(menu->choiceOverlayPanes[paneIndex], lbl_80543604, lbl_80543620 - menu->choiceCenterY[paneIndex]);
                 } else {
-                    PaneState_MoveFromCenter(*(void**)(self + 0x34 + i * 4), lbl_80543614, lbl_80543604);
-                    PaneState_MoveFromCenter(*(void**)(self + 0x44 + i * 4), lbl_80543614, lbl_80543604);
+                    PaneState_MoveFromCenter(menu->choicePanes[paneIndex], lbl_80543614, lbl_80543604);
+                    PaneState_MoveFromCenter(menu->choiceOverlayPanes[paneIndex], lbl_80543614, lbl_80543604);
                 }
-                *(s16*)(*(u8**)(self + 0x34 + i * 4) + 0x20) = 0;
-                *(s16*)(*(u8**)(self + 0x34 + i * 4) + 0x22) = 0;
-                *(s16*)(*(u8**)(self + 0x44 + i * 4) + 0x20) = 0;
-                *(s16*)(*(u8**)(self + 0x44 + i * 4) + 0x22) = 0;
+                *(s16*)((u8*)menu->choicePanes[paneIndex] + 0x20) = 0;
+                *(s16*)((u8*)menu->choicePanes[paneIndex] + 0x22) = 0;
+                *(s16*)((u8*)menu->choiceOverlayPanes[paneIndex] + 0x20) = 0;
+                *(s16*)((u8*)menu->choiceOverlayPanes[paneIndex] + 0x22) = 0;
             }
-            *(u8*)(*(u8**)(*(u8**)(self + 0x30) + 4) + 0xb0) = 1;
-            PaneState_MoveFromCenter(*(void**)(self + 0x30), lbl_80543604, lbl_8054361C);
-            *(s16*)(*(u8**)(self + 0x30) + 0x22) = 0;
+            *(u8*)(*(u8**)((u8*)menu->promptPane + 4) + 0xb0) = 1;
+            PaneState_MoveFromCenter(menu->promptPane, lbl_80543604, lbl_8054361C);
+            *(s16*)((u8*)menu->promptPane + 0x22) = 0;
 
-            for (s32 i = 0; i < 7; i++) {
+            for (s32 paneIndex = 0; paneIndex < 7; paneIndex++) {
                 f32 zero = *(volatile f32*)&lbl_80543604;
-                PaneState_MoveFromCenter(*(void**)(self + 0x14 + i * 4), zero, zero);
-                *(s16*)(*(u8**)(self + 0x14 + i * 4) + 0x20) = 0;
+            PaneState_MoveFromCenter(menu->backdropPanes[paneIndex], zero, zero);
+                *(s16*)((u8*)menu->backdropPanes[paneIndex] + 0x20) = 0;
             }
 
-            for (s32 i = 0; i < 2; i++) {
+            for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
                 f32 zero = *(volatile f32*)&lbl_80543604;
-                PaneState_MoveFromCenter(*(void**)(self + 0x50 + i * 4), zero, zero);
-                *(s16*)(*(u8**)(self + 0x50 + i * 4) + 0x22) = 0;
+            PaneState_MoveFromCenter(menu->footerPanes[paneIndex], zero, zero);
+                *(s16*)((u8*)menu->footerPanes[paneIndex] + 0x22) = 0;
             }
-            *(u8*)(*(u8**)(*(u8**)(self + 0x58) + 4) + 0xb0) = 0;
-            *(s32*)(self + 0x84) = 4;
+            *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
+            menu->transitionState = FSA_MODE_MENU_PANE_RESET;
             fn_80458880(lbl_8053AF80, 0xc, -1);
         }
-    } else if ((u32)fn_80309C4C(lbl_8053AD30, 0x200, 1) != 0) {
-        *(s16*)(self + 0x9c) = 0;
-        self[0xa0] = 3;
+    } else if ((u32)fn_80309C4C(lbl_8053AD30, PAD_BUTTON_B, 1) != 0) {
+        menu->paneTransitionFrame = 0;
+        menu->inputDelay = 3;
 
-        for (s32 i = 0; i < 2; i++) {
-            *(u8*)(*(u8**)(*(u8**)(self + 0x34 + i * 4) + 4) + 0xb0) = 1;
-            *(u8*)(*(u8**)(*(u8**)(self + 0x44 + i * 4) + 4) + 0xb0) = 1;
-            if (i == self[0x9e]) {
-                PaneState_MoveFromCenter(*(void**)(self + 0x34 + i * 4), lbl_80543604, lbl_80543620 - *(f32*)(self + 0x6c + i * 4));
-                PaneState_MoveFromCenter(*(void**)(self + 0x44 + i * 4), lbl_80543604, lbl_80543620 - *(f32*)(self + 0x6c + i * 4));
+        for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
+            *(u8*)(*(u8**)((u8*)menu->choicePanes[paneIndex] + 4) + 0xb0) = 1;
+            *(u8*)(*(u8**)((u8*)menu->choiceOverlayPanes[paneIndex] + 4) + 0xb0) = 1;
+            if (paneIndex == menu->selectedMode) {
+                PaneState_MoveFromCenter(menu->choicePanes[paneIndex], lbl_80543604, lbl_80543620 - menu->choiceCenterY[paneIndex]);
+                PaneState_MoveFromCenter(menu->choiceOverlayPanes[paneIndex], lbl_80543604, lbl_80543620 - menu->choiceCenterY[paneIndex]);
             } else {
-                PaneState_MoveFromCenter(*(void**)(self + 0x34 + i * 4), lbl_80543614, lbl_80543604);
-                PaneState_MoveFromCenter(*(void**)(self + 0x44 + i * 4), lbl_80543614, lbl_80543604);
+                PaneState_MoveFromCenter(menu->choicePanes[paneIndex], lbl_80543614, lbl_80543604);
+                PaneState_MoveFromCenter(menu->choiceOverlayPanes[paneIndex], lbl_80543614, lbl_80543604);
             }
-            *(s16*)(*(u8**)(self + 0x34 + i * 4) + 0x20) = 0;
-            *(s16*)(*(u8**)(self + 0x34 + i * 4) + 0x22) = 0;
-            *(s16*)(*(u8**)(self + 0x44 + i * 4) + 0x20) = 0;
-            *(s16*)(*(u8**)(self + 0x44 + i * 4) + 0x22) = 0;
+            *(s16*)((u8*)menu->choicePanes[paneIndex] + 0x20) = 0;
+            *(s16*)((u8*)menu->choicePanes[paneIndex] + 0x22) = 0;
+            *(s16*)((u8*)menu->choiceOverlayPanes[paneIndex] + 0x20) = 0;
+            *(s16*)((u8*)menu->choiceOverlayPanes[paneIndex] + 0x22) = 0;
         }
-        *(u8*)(*(u8**)(*(u8**)(self + 0x30) + 4) + 0xb0) = 1;
-        PaneState_MoveFromCenter(*(void**)(self + 0x30), lbl_80543604, lbl_8054361C);
-        *(s16*)(*(u8**)(self + 0x30) + 0x22) = 0;
+        *(u8*)(*(u8**)((u8*)menu->promptPane + 4) + 0xb0) = 1;
+        PaneState_MoveFromCenter(menu->promptPane, lbl_80543604, lbl_8054361C);
+        *(s16*)((u8*)menu->promptPane + 0x22) = 0;
 
-        for (s32 i = 0; i < 7; i++) {
+        for (s32 paneIndex = 0; paneIndex < 7; paneIndex++) {
             f32 zero = *(volatile f32*)&lbl_80543604;
-                PaneState_MoveFromCenter(*(void**)(self + 0x14 + i * 4), zero, zero);
-            *(s16*)(*(u8**)(self + 0x14 + i * 4) + 0x20) = 0;
+            PaneState_MoveFromCenter(menu->backdropPanes[paneIndex], zero, zero);
+            *(s16*)((u8*)menu->backdropPanes[paneIndex] + 0x20) = 0;
         }
 
-        for (s32 i = 0; i < 2; i++) {
+        for (s32 paneIndex = 0; paneIndex < 2; paneIndex++) {
             f32 zero = *(volatile f32*)&lbl_80543604;
-                PaneState_MoveFromCenter(*(void**)(self + 0x50 + i * 4), zero, zero);
-            *(s16*)(*(u8**)(self + 0x50 + i * 4) + 0x22) = 0;
+            PaneState_MoveFromCenter(menu->footerPanes[paneIndex], zero, zero);
+            *(s16*)((u8*)menu->footerPanes[paneIndex] + 0x22) = 0;
         }
-        *(u8*)(*(u8**)(*(u8**)(self + 0x58) + 4) + 0xb0) = 0;
-        *(s32*)(self + 0x84) = 4;
+        *(u8*)(*(u8**)((u8*)menu->cursorPane + 4) + 0xb0) = 0;
+        menu->transitionState = FSA_MODE_MENU_PANE_RESET;
         fn_80458880(lbl_8053AF80, 0xc, -1);
     } else if ((u32)fn_80309A9C(lbl_8053AD30, 2, 1) != 0) {
-        if (*(s32*)(self + 0x80) == 0) {
-            *(s32*)(self + 0x80) = 1;
-            *(s32*)(self + 0x88) = 1;
-            *(s32*)(self + 0x8c) = 0x1e;
+        if (menu->selectedAction == 0) {
+            menu->selectedAction = 1;
+            menu->cursorMoveFrame = 1;
+            menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
     } else if ((u32)fn_80309A9C(lbl_8053AD30, 1, 1) != 0) {
-        if (*(s32*)(self + 0x80) == 1) {
-            *(s32*)(self + 0x80) = 0;
-            *(s32*)(self + 0x88) = 1;
-            *(s32*)(self + 0x8c) = 0x1e;
+        if (menu->selectedAction == 1) {
+            menu->selectedAction = 0;
+            menu->cursorMoveFrame = 1;
+            menu->cursorBlinkFrame = FSA_MODE_MENU_CURSOR_BLINK_HALF_PERIOD;
             fn_80458880(lbl_8053AF80, 0x26, -1);
         }
     }
-    *(s32*)(self + 0x8c) += 1;
-    if (*(s32*)(self + 0x8c) >= 0x3c) {
-        *(s32*)(self + 0x8c) = 0;
+    menu->cursorBlinkFrame += 1;
+    if (menu->cursorBlinkFrame >= FSA_MODE_MENU_CURSOR_BLINK_FRAMES) {
+        menu->cursorBlinkFrame = 0;
     }
 }
 
