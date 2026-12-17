@@ -576,12 +576,17 @@ static inline void msgRestoreChoiceTV(u8* p, const u64* tags) {
 #pragma opt_strength_reduction reset
 
 #pragma opt_common_subs reset
-static inline void msgRestoreAlphas(u8* p, const u64* tags, s32 screen) {
-    s32 j = 0;
-    const u64* child = tags;
-    for (; j < 4; j++, child++) {
-        if (*child != 0) {
-            ((MsgDraw*)p)->screens[screen]->search(*child)->setAlpha(p[j + 0x1a5]);
+static inline J2DPane* msgSearch(u8* p, u64 tag, bool tv) {
+    if (tv) {
+        return ((MsgDraw*)p)->screen->search(tag);
+    }
+    return ((MsgDraw*)p)->screens[p[0x1a2]]->search(tag);
+}
+static inline u8 msgChoiceAlpha(u8* p, s32 i) { return p[i + 0x1a5]; }
+static inline void msgRestoreAlphas(u8* p, const u64* tags, bool tv) {
+    for (s32 j = 0; j < 4; j++) {
+        if (tags[j]) {
+            msgSearch(p, tags[j], tv)->setAlpha(msgChoiceAlpha(p, j));
         }
     }
 }
@@ -634,7 +639,7 @@ if(i>=1 && i<=3) continue;
 if(i==n) {if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=true; }
 fn_80395480((MsgPop*)p,((MsgDraw*)p)->screen->search(*tag));
 if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=true; }
-msgRestoreChoiceTV(p,tags);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=false; }}
+msgRestoreAlphas(p,tags,3);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=false; }}
 }
 }}
 } else {
