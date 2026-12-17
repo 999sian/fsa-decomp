@@ -2,6 +2,7 @@
 #include "JSystem/JKernel/JKRArchive.h"
 #include "Game/ItemBase.h"
 #include "Game/ActorDrawRec.h"
+#include "Game/SpriteRenderer.h"
 // One byte of a BG scroll register pair: high nibble, then a single bit.
 struct ScrollByte802F {
     u8 hi : 4;
@@ -583,34 +584,39 @@ static inline void addWarpHeight(u8* this_, const f32* src, f32& z) {
 #pragma push
 #pragma opt_propagation off
 extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
-    f32 loX;
-    f32 x;
-    f32 loY;
-    f32 y;
-    f32 z = src[2];
+    JGeometry::TVec2<f32> height;
+    height.x = src[2];
+    height.y = height.x;
     if (*(s32*)(this_ + 0xc21c) > 0) {
-        x = src[0];
-        loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            y = src[1];
-            loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                x -= loX;
-                y -= loY;
-                int ix = (s32)(0.125f * x);
-                int iy = (s32)(0.125f * y);
-                f32 fx = 0.125f * (x - 8.0f * (f32)ix);
-                f32 fy = 0.125f * (y - 8.0f * (f32)iy);
+        f32 loX; f32 x;
+        f32 size;
+        f32 one;
+        f32 scale;
+        x = src[0]; loX = *(f32*)(this_ + 0x2368);
+        if (x >= loX && x < (size = 8.0f) * (f32)*(s32*)(this_ + 0x2380) + loX) {
+            f32 loY; f32 y;
+            y = src[1]; loY = *(f32*)(this_ + 0x236c);
+            if (y >= loY && y < size * (f32)*(s32*)(this_ + 0x2384) + loY) {
+                f32 oneY;
+                scale = 0.125f;
+                f32 dx = x - loX;
+                f32 dy = y - loY;
+                int ix; int iy;
+                ix = (s32)(scale * dx);
+                iy = (s32)(scale * dy);
+                one = 1.0f;
+                f32 fx = scale * (dx - size * (f32)ix);
+                scale *= dy - size * (f32)iy;
                 u8* table = this_;
                 table += *(s32*)(this_ + 0x2388) * 4;
                 Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                f32 oneX = 1.0f - fx;
-                f32 oneY = 1.0f - fy;
-                z += oneY * (cell[0].z * oneX + cell[1].z * fx) + fy * (oneX * cell[65].z + fx * cell[66].z);
+                f32 oneX = one - fx;
+                oneY = one - scale;
+                height.y += oneY * (cell[0].z * oneX + cell[1].z * fx) + scale * (oneX * cell[65].z + fx * cell[66].z);
             }
         }
     }
-    return z;
+    return height.y;
 }
 #pragma pop
 extern "C" f32 fn_802F5FF4(f32 x) {
@@ -2618,8 +2624,8 @@ extern "C" void fn_802FCE74(u8* this_) {
         p[0x12c+i]=0;
     }
     p[0x216]=0;
-    int current=*(s32*)(p+0x230);
-    int next=*(s32*)(p+0x22c);
+    s32 current=*(s32*)(p+0x230);
+    s32 next=*(s32*)(p+0x22c);
     if(*(s32*)(p+0x230)==-1 && next!=-1 && ((*(u8*)((u8*)lbl_8053AAF8+0x83)>>(next*2))&3)==1)
         *(s32*)(p+0x138+next*4)=0;
     if(*(s32*)(p+0x230)==-1 || *(s32*)(p+0x138+*(s32*)(p+0x230)*4)<=0) {
