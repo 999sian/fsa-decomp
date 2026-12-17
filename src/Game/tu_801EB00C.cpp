@@ -40,6 +40,10 @@ static inline f32 pushRatio(f32 v, f32 lo, f32 hi) {
     return t;
 }
 
+static inline f32 pushLerp(f32 t, f32 lo, f32 hi) {
+    return t * (hi - lo) + lo;
+}
+
 static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     f32 dx = x1 - x2;
     f32 dy = y1 - y2;
@@ -72,32 +76,27 @@ static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __r
 }
 
 #pragma gen_fsel on
-extern "C" void fn_801EB00C(char* __restrict p, JGeometry::TVec3<f32>* __restrict a, JGeometry::TVec3<f32>* out) {
+extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
+    f32 s;
+    f32 lo;
+    f32 d;
 
-    f32 z = a->z;
-    dir.set(0.0f, 0.0f, 0.0f);
-    if (z <= *(f32*)(p + 0x14)) {
-        f32 d = JMAFastSqrt(pushDistSq(a->x, *(f32*)(p + 0x0), a->y, *(f32*)(p + 0x4)));
-        if (d <= *(f32*)(p + 0x18)) {
-            f32 t = 0.0f;
-            if (*(f32*)(p + 0x18) != *(f32*)(p + 0x1c)) {
-                t = (d - *(f32*)(p + 0x18)) * (1.0f / (*(f32*)(p + 0x1c) - *(f32*)(p + 0x18)));
-            }
-            if (t > 1.0f) {
-                t = 1.0f;
-            } else if (t < 0.0f) {
-                t = 0.0f;
-            }
-            t = t * (*(f32*)(p + 0x24) - *(f32*)(p + 0x20)) + *(f32*)(p + 0x20);
-            dir.sub(*(JGeometry::TVec3<f32>*)p, *a);
+    dir.x = dir.y = dir.z = 0.0f;
+    if (a->z <= p[5]) {
+        d = JMAFastSqrt(pushDistSq(a->x, p[0], a->y, p[1]));
+        if (d <= p[6]) {
+            f32 t = pushRatio(d, p[6], p[7]);
+            lo = p[8];
+            lo += t * (p[9] - lo);
+            dir.sub(*(const JGeometry::TVec3<f32>*)p, *a);
             dir.z = 0.0f;
             dir.normalize();
-            dir.scale(d >= t ? t : d);
+            dir.scale(d >= lo ? lo : d);
         }
     }
-    fn_801EB1F4(p, a, &b);
+    fn_801EB1F4((char*)p, (JGeometry::TVec3<f32>*)a, &b);
     out->set(dir);
     *out += b;
 }
@@ -339,9 +338,9 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
         v.z = z;
         v.y = vy;
         v.x = vx;
-        startEmitter(ring, ring->emitters[i], mgr, v, i + 0x233, (u8)(s32)alpha);
+        startEmitter(ring, ring->emitters[i], mgr, v, i + 0x233, alpha);
         if (i == 0) {
-            startEmitter(ring, ring->extraEmitter, mgr, v, 0x23a, (u8)(s32)alpha);
+            startEmitter(ring, ring->extraEmitter, mgr, v, 0x23a, alpha);
         }
     }
 }
