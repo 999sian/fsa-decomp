@@ -3997,79 +3997,80 @@ inline bool anyBtn(char* p) {
     }
     return 0;
 }
-void fn_802791B0(char* p) {
-    if (U8(p, 0x3fc) == 0) {
-        JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x350), (Vec*)(p + 8));
-        if (F32(p, 0x10) < 0.0f) {
-            F32(p, 0x10) = 0.0f;
+// Apply knockback, then rebound and return to the normal state on landing.
+void fn_802791B0(char* player) {
+    if (U8(player, REBOUND_PHASE) == 0) {
+        JMathInlineVEC::PSVECAdd((Vec*)(player + FORCED_MOVE_X), (Vec*)(player + KNOCKBACK_VELOCITY), (Vec*)(player + FORCED_MOVE_X));
+        if (F32(player, REBOUND_Z) < 0.0f) {
+            F32(player, REBOUND_Z) = 0.0f;
         }
-        F32(p, 0x358) -= 0.25f;
-        if (F32(p, 0x358) < -4.0f) {
-            F32(p, 0x358) = -4.0f;
+        F32(player, KNOCKBACK_VELOCITY_Z) -= 0.25f;
+        if (F32(player, KNOCKBACK_VELOCITY_Z) < -4.0f) {
+            F32(player, KNOCKBACK_VELOCITY_Z) = -4.0f;
         }
-        U8(p, 0x11e9) = 1;
-        RoomRect r = *(RoomRect*)roomOffset(S32(p, 0x3b4));
-        r.x0 -= -16.0f;
-        r.y0 -= -16.0f;
-        r.x1 += -16.0f;
-        r.y1 += -16.0f;
-        if (!anyBtn(p)) {
+        U8(player, 0x11e9) = 1;
+        RoomRect roomBounds = *(RoomRect*)roomOffset(S32(player, REBOUND_ROOM));
+        roomBounds.x0 -= -16.0f;
+        roomBounds.y0 -= -16.0f;
+        roomBounds.x1 += -16.0f;
+        roomBounds.y1 += -16.0f;
+        if (!anyBtn(player)) {
             f32 y;
             f32 x;
-            bool in = 0;
-            if ((x = F32(p, 8)) >= r.x0) {
-                if ((y = F32(p, 0xc)) >= r.y0) {
-                    if (x < r.x1) {
-                        if (y < r.y1) {
-                            in = 1;
+            bool insideRoom = 0;
+            if ((x = F32(player, FORCED_MOVE_X)) >= roomBounds.x0) {
+                if ((y = F32(player, FORCED_MOVE_Y)) >= roomBounds.y0) {
+                    if (x < roomBounds.x1) {
+                        if (y < roomBounds.y1) {
+                            insideRoom = 1;
                         }
                     }
                 }
             }
-            if (in && (!Player_IsLinked(p) || fn_802486A0(p) == 4 || fn_80234B24(Player_GetLinkTargetIndex(p)))) {
-                goto end;
+            if (insideRoom && (!Player_IsLinked(player) || fn_802486A0(player) == 4 || fn_80234B24(Player_GetLinkTargetIndex(player)))) {
+                goto updateAnimation;
             }
         }
-        if (U8(p, 0x3fa) >= 20) {
-            if (fn_8024189C(p) <= 0) {
-                fn_80251AEC(p, 0x33);
+        if (U8(player, REBOUND_FRAMES) >= REBOUND_INPUT_DELAY) {
+            if (fn_8024189C(player) <= 0) {
+                fn_80251AEC(player, 0x33);
             } else {
-                JGeometry::TVec3<f32>& v = *(JGeometry::TVec3<f32>*)(p + 0x344);
-                v.x = F32(p, 0x350);
-                v.y = F32(p, 0x354);
-                v.z = F32(p, 0x358);
-                v.z = 0.0f;
-                v.normalize();
-                v.scale(-2.0f);
-                v.z = 4.0f;
-                U8(p, 0x3fc)++;
+                JGeometry::TVec3<f32>& reboundVelocity = *(JGeometry::TVec3<f32>*)(player + REBOUND_VELOCITY);
+                reboundVelocity.x = F32(player, KNOCKBACK_VELOCITY);
+                reboundVelocity.y = F32(player, KNOCKBACK_VELOCITY_Y);
+                reboundVelocity.z = F32(player, KNOCKBACK_VELOCITY_Z);
+                reboundVelocity.z = 0.0f;
+                reboundVelocity.normalize();
+                reboundVelocity.scale(-2.0f);
+                reboundVelocity.z = 4.0f;
+                U8(player, REBOUND_PHASE)++;
             }
         }
     } else {
-        JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x344), (Vec*)(p + 8));
-        if (F32(p, 0x10) < 0.0f && F32(p, 0x34c) < 0.0f) {
-            F32(p, 0x10) = 0.0f;
-            stopVel(p);
-            fn_80251AEC(p, 0);
-        } else if (F32(p, 0x34c) >= -4.0f) {
-            F32(p, 0x34c) -= 0.25f;
-            if (F32(p, 0x34c) < -4.0f) {
-                F32(p, 0x34c) = -4.0f;
+        JMathInlineVEC::PSVECAdd((Vec*)(player + FORCED_MOVE_X), (Vec*)(player + REBOUND_VELOCITY), (Vec*)(player + FORCED_MOVE_X));
+        if (F32(player, REBOUND_Z) < 0.0f && F32(player, REBOUND_VELOCITY_Z) < 0.0f) {
+            F32(player, REBOUND_Z) = 0.0f;
+            stopVel(player);
+            fn_80251AEC(player, 0);
+        } else if (F32(player, REBOUND_VELOCITY_Z) >= -4.0f) {
+            F32(player, REBOUND_VELOCITY_Z) -= 0.25f;
+            if (F32(player, REBOUND_VELOCITY_Z) < -4.0f) {
+                F32(player, REBOUND_VELOCITY_Z) = -4.0f;
             }
         }
     }
-end:
-    if (U8(p, 0x3fa) < 20) {
-        U8(p, 0x3fa)++;
+updateAnimation:
+    if (U8(player, REBOUND_FRAMES) < REBOUND_INPUT_DELAY) {
+        U8(player, REBOUND_FRAMES)++;
     }
-    if (U8(p, 0x3fa) < 10) {
-        U8(p, 0x3fd) = 0;
-    } else if (U8(p, 0x3fa) < 14) {
-        U8(p, 0x3fd) = 1;
+    if (U8(player, REBOUND_FRAMES) < REBOUND_FIRST_ANIMATION_END) {
+        U8(player, REBOUND_ANIMATION_PHASE) = 0;
+    } else if (U8(player, REBOUND_FRAMES) < REBOUND_SECOND_ANIMATION_END) {
+        U8(player, REBOUND_ANIMATION_PHASE) = 1;
     } else {
-        U8(p, 0x3fd) = 2;
+        U8(player, REBOUND_ANIMATION_PHASE) = 2;
     }
-    fn_80268B3C(p);
+    fn_80268B3C(player);
 }
 extern "C++" void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
 extern "C" const s32 lbl_8046BC98[];
