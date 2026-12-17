@@ -650,6 +650,13 @@ static inline f32 paneOffsetX(const void* to, const void* from) {
     return toX - fromX;
 }
 
+// Frame at which a group of staggered fades is over
+static inline s32 fadeEnd(s32 start, s32 length, s32 stagger) {
+    s32 end = length + stagger;
+    end = start + end;
+    return end;
+}
+
 static inline void tu803C_max(s32* m, s32 v) {
     if (*m < v) {
         *m = v;
