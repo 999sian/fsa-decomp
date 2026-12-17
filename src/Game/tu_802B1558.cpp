@@ -245,6 +245,13 @@ struct ResetData {
     ResetByte mBytes[32];
 };
 
+struct ResetGameInfo {
+    u8 m000[0x216];
+    ResetData mResetData;
+
+    ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
+};
+
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_dead_assignments off
@@ -257,7 +264,7 @@ extern "C" void fn_802B1DE8(u8* p) {
     p[4] = 0;
     p[5] = 0;
     for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+        ((ResetByte*)0x80700000)[i] = ((ResetByte*)lbl_80529DEC)[0x216 + i];
     }
 }
 #pragma opt_lifetimes reset
