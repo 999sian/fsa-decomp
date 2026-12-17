@@ -85,7 +85,7 @@ extern const f32 lbl_8053C58C;
 extern const f32 lbl_8053C590;
 extern const f32 lbl_8053C59C;
 extern "C" void fn_801F0E34(void*, s32, s32);
-extern "C" void SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
+extern "C" void* SpawnParticleEffect(u32, void*, f32, s32, s32, s32, s32, s32, s32);
 extern "C" void* fn_801C0D70(void);
 extern "C" void fn_801C11A4(void);
 extern "C" void fn_801C115C(void);
