@@ -71,7 +71,24 @@ extern "C" void fn_801C1768(u8* this_) {
     *(s32*)(this_ + 0x248) = 4;
 }
 
-#pragma scheduling on
+// SLGE: spawn four SLK2 slugs whose kinds are picked at random in [lo, hi].
+static inline s32 slgeRandRange(s32 lo, s32 hi) {
+    return lo + fn_801CD664(hi - lo + 1);
+}
+static inline void slgeSpawnSlugs(const u8* p, s32 lo, s32 hi) {
+    for (s32 i = 0; i < 4; i++) {
+        u32 arg = fn_801C5660(8, 0, slgeRandRange(lo, hi), 0, 0);
+        s32 id = Actor_CreateByID(GetActorPool(), 0x534c4b32, *(u32*)(p + 4), (f32*)(p + 0xc), arg, -1, -1);
+        if (id >= 0) {
+            void* actor = ActorPool_GetByHandle(GetActorPool(), id);
+            if (actor != NULL) {
+                ((void (*)(void*))fn_801C26D8)(actor);
+            }
+        }
+    }
+}
+
+#pragma opt_lifetimes off
 extern "C" void fn_801C186C(const u8* p) {
 s32 diff;
 u32 mgr;
@@ -79,16 +96,19 @@ u32 lo;
 s32 i;
 diff=p[0x2a9];
 lo=p[0x2a8];
-diff-=lo;
+diff-=(s32)lo;
 for(i=0;i<4;i++) {
  s32 n=fn_801CD664(diff+1);
- n=(s32)(lo+n);
+ n=(s32)((short)lo+n);
  mgr=fn_801C5660(8,0,n,0,0);
- s32 id=Actor_CreateByID(GetActorPool(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
- if(id>=0 && ActorPool_GetByHandle(GetActorPool(),id)) fn_801C26D8();
+ register s32 id=Actor_CreateByID(GetActorPool(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
+ if (id >= 0) {
+     void* actor = ActorPool_GetByHandle(GetActorPool(), id);
+     if (actor != NULL) ((void (*)(void*))fn_801C26D8)(actor);
+ }
 }
 }
-#pragma scheduling reset
+#pragma opt_lifetimes reset
 extern "C" void fn_801C1918(u8* this_) {
     if (*(s32*)(this_ + 0x248) != 0xb) {
         DrawRec rec;
