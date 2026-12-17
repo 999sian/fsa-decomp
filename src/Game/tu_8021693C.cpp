@@ -44,6 +44,8 @@ static inline void TuBoxSetQuad(TuBox* box, f32 bx, f32 by, f32 ax, f32 ay, int 
     box->mField14 = state;
 }
 
+static inline f32 boxWidthFrom(const JGeometry::TBox2f* box, f32 left) { return box->f.x - left; }
+
 extern "C" u8* fn_802D6A9C(void);
 extern "C" f32* GetPlayerPosition(int i);
 extern "C" u8 fn_80239B64(int i, f32* rect, int a, int b, int c, int d);
