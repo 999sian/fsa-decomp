@@ -51,7 +51,8 @@ u8 b = *p++;
 sum += b;
 inv += ~b;
 }
-return ((sum ^ *(u32*)(param_1+0xc0)) | (inv ^ *(u32*)(param_1+0xc4))) == 0;
+u64 checksum = ((u64)sum << 32) | inv;
+return checksum == *(u64*)(param_1+0xc0);
 }
 #pragma optimization_level 4
 static inline void cardSumBlock(u8* p, u32* sumOut, u32* invOut) {
