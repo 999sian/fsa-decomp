@@ -2652,70 +2652,71 @@ extern "C" void fn_803B0978(Menu_Intro* p) {
 #pragma fp_contract reset
 #pragma opt_lifetimes reset
 #pragma opt_lifetimes off
-extern "C" void fn_803B0FD4(Menu_Intro* p) {
-    s32 end;
-    s32 t1;
-    s32 t2;
-    s32 dist;
-    s32 d;
-    f32 x2;
-    f32 a;
-    f32 x;
-    p->timer++;
-    t1 = *(s16*)(lbl_8050DB0C + 0x25a);
-    t2 = *(s16*)(lbl_8050DB0C + 0x25c);
-    dist = *(s16*)(lbl_8050DB0C + 0x25e);
-    end = t1 + t2;
-    if (p->timer <= end) {
-        if (p->timer <= t1) {
-            a = (f32)dist * ((f32)(p->timer * p->timer) / (f32)(t1 * t1));
-            for (s32 i = 0; i < p->count; i++) {
-                x = p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->getBounds()->i.x;
-                p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->move(x, p->y424 + a);
+// Bounce and fade the player ready panels, then start their messages before advancing the intro.
+extern "C" void fn_803B0FD4(Menu_Intro* intro) {
+    s32 animationEnd;
+    s32 riseFrames;
+    s32 fallFrames;
+    s32 riseDistance;
+    s32 fallFrame;
+    f32 fallX;
+    f32 riseOrOpacity;
+    f32 riseX;
+    intro->timer++;
+    riseFrames = *(s16*)(lbl_8050DB0C + INTRO_READY_RISE_FRAMES_OFFSET);
+    fallFrames = *(s16*)(lbl_8050DB0C + INTRO_READY_FALL_FRAMES_OFFSET);
+    riseDistance = *(s16*)(lbl_8050DB0C + INTRO_READY_RISE_DISTANCE_OFFSET);
+    animationEnd = riseFrames + fallFrames;
+    if (intro->timer <= animationEnd) {
+        if (intro->timer <= riseFrames) {
+            riseOrOpacity = (f32)riseDistance * ((f32)(intro->timer * intro->timer) / (f32)(riseFrames * riseFrames));
+            for (s32 player = 0; player < intro->count; player++) {
+                riseX = intro->screens[intro->cur]->search(lbl_804762D0[player].tag[1])->getBounds()->i.x;
+                intro->screens[intro->cur]->search(lbl_804762D0[player].tag[1])->move(riseX, intro->y424 + riseOrOpacity);
             }
-        } else if (p->timer <= end) {
-            d = p->timer - t1;
-            f32 off = ((f32)dist + 40.0f) * ((f32)(d * d) / (f32)(t2 * t2));
-            for (s32 i = 0; i < p->count; i++) {
-                x2 = p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->getBounds()->i.x;
-                p->screens[p->cur]->search(lbl_804762D0[i].tag[1])->move(x2, (p->y424 + (f32)dist) - off);
-                a = 1.0f - (f32)(p->timer - t1) / (f32)t2;
-                IntroAppear(p, lbl_804762D0[i].tag, a);
+        } else if (intro->timer <= animationEnd) {
+            fallFrame = intro->timer - riseFrames;
+            f32 fallDistance = ((f32)riseDistance + 40.0f) * ((f32)(fallFrame * fallFrame) / (f32)(fallFrames * fallFrames));
+            for (s32 player = 0; player < intro->count; player++) {
+                fallX = intro->screens[intro->cur]->search(lbl_804762D0[player].tag[1])->getBounds()->i.x;
+                intro->screens[intro->cur]->search(lbl_804762D0[player].tag[1])->move(fallX, (intro->y424 + (f32)riseDistance) - fallDistance);
+                riseOrOpacity = 1.0f - (f32)(intro->timer - riseFrames) / (f32)fallFrames;
+                IntroAppear(intro, lbl_804762D0[player].tag, riseOrOpacity);
             }
         }
     }
-    if (p->timer >= end) {
-        if (p->cur == 1) {
-            if (p->ready[0] == 0xff && fn_80389BF0(0, 0x103)) {
-                p->ready[0] = 1;
+    if (intro->timer >= animationEnd) {
+        if (intro->cur == 1) {
+            if (intro->ready[0] == INTRO_READY_PENDING && fn_80389BF0(0, 0x103)) {
+                intro->ready[0] = INTRO_READY_STARTED;
             }
-            if (p->ready[1] == 0xff && fn_80389BF0(1, 0x104)) {
-                p->ready[1] = 1;
+            if (intro->ready[1] == INTRO_READY_PENDING && fn_80389BF0(1, 0x104)) {
+                intro->ready[1] = INTRO_READY_STARTED;
             }
-            if (p->ready[2] == 0xff && fn_80389BF0(2, 0x105)) {
-                p->ready[2] = 1;
+            if (intro->ready[2] == INTRO_READY_PENDING && fn_80389BF0(2, 0x105)) {
+                intro->ready[2] = INTRO_READY_STARTED;
             }
-            p->ready[3] = 1;
+            intro->ready[3] = INTRO_READY_STARTED;
         } else {
-            if (p->ready[0] == 0xff && fn_80389BF0(0, 0xde)) {
-                p->ready[0] = 1;
+            if (intro->ready[0] == INTRO_READY_PENDING && fn_80389BF0(0, 0xde)) {
+                intro->ready[0] = INTRO_READY_STARTED;
             }
-            if (p->ready[1] == 0xff && fn_80389BF0(1, 0xdf)) {
-                p->ready[1] = 1;
+            if (intro->ready[1] == INTRO_READY_PENDING && fn_80389BF0(1, 0xdf)) {
+                intro->ready[1] = INTRO_READY_STARTED;
             }
-            if (p->ready[2] == 0xff && fn_80389BF0(2, 0xe0)) {
-                p->ready[2] = 1;
+            if (intro->ready[2] == INTRO_READY_PENDING && fn_80389BF0(2, 0xe0)) {
+                intro->ready[2] = INTRO_READY_STARTED;
             }
-            if (p->ready[3] == 0xff && fn_80389BF0(3, 0xe1)) {
-                p->ready[3] = 1;
+            if (intro->ready[3] == INTRO_READY_PENDING && fn_80389BF0(3, 0xe1)) {
+                intro->ready[3] = INTRO_READY_STARTED;
             }
         }
-        if (p->ready[0] == 1 && p->ready[1] == 1 && p->ready[2] == 1 && p->ready[3] == 1) {
-            for (s32 i = 0; i < p->count; i++) {
-                p->ready[i] = 0xff;
-                p->m460[i] = 0;
+        if (intro->ready[0] == INTRO_READY_STARTED && intro->ready[1] == INTRO_READY_STARTED && intro->ready[2] == INTRO_READY_STARTED && intro->ready[3] == INTRO_READY_STARTED) {
+            for (s32 player = 0; player < intro->count; player++) {
+                intro->ready[player] = INTRO_READY_PENDING;
+                intro->m460[player] = 0;
             }
-            p->m4c1 = 6;
+            intro->m4c1 = INTRO_READY_NEXT_STATE;
         }
     }
 }
