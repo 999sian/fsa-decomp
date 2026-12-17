@@ -340,19 +340,12 @@ extern "C" void fn_80431174(void*, u8);
 extern "C" u32 fn_80309C4C(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void* lbl_8053AD30;
-static inline void CopyTotalScreenCornerColor(J2DPane* screen, J2DPane* overlay, s16 player, s16 stage)
-{
-    J2DPicture::TCornerColor colors;
-    static_cast<J2DPicture*>(screen->search(sStageTags[player][stage]))->getCornerColor(colors);
-    static_cast<J2DPicture*>(overlay->search(0x50306b613030ULL))->setCornerColor(colors);
-}
-
 #pragma opt_common_subs off
 extern "C" void fn_803D75B0(u8* self) {
  const u64* tag;
  const u64* row;
  s32 i,j;
- f32 f30;
+ f32 f30, f31, f29;
  if(self[0x80]==1) {
   fn_80431174(lbl_8053AEC0,self[0x78]);
  }
@@ -415,10 +408,10 @@ extern "C" void fn_803D75B0(u8* self) {
    f32 f30, f31, f29;
    f30=(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getWidth();
    f31=((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[0];
-   f29=*(f32*)(self+0x58)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[0]+f31+f30*0.5f;
+   f29=*(f32*)(self+0x58)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[0] + f31 + 0.5f*f30;
    f30=(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getHeight();
    f31=((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[1];
-   f30=*(f32*)(self+0x5c)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[1]+f31+f30*0.5f;
+   f30=*(f32*)(self+0x5c)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[1] + f31 + 0.5f*f30;
    if(*(s32*)(self+0x64)==80&&*(void**)(self+0x54)==0) {
     Vec pos;pos.x=f29;pos.y=f30;pos.z=0.0f;
     *(void**)(self+0x54)=SpawnParticleEffect(0,&pos,0x4d0,0,0,0,0,1,1.0f);
