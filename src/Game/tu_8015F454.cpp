@@ -170,13 +170,13 @@ extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f
                 started = TRUE;
                 // How many frames the effect lasts.
                 switch (type) {
-                case 0:
+                case SCREEN_EFFECT_ZOOM_OUT:
                     self->timer[i] = 30;
                     break;
-                case 1:
+                case SCREEN_EFFECT_ZOOM_IN:
                     self->timer[i] = 30;
                     break;
-                case 4:
+                case SCREEN_EFFECT_UNK_4:
                     self->timer[i] = 115;
                     break;
                 default:
