@@ -1035,24 +1035,26 @@ int fn_8022E39C(int index, int a0)
     return 0;
 }
 
-extern "C" bool fn_8022E438(int a, int b)
+// Whether two players belong to the same linked group: they're the same player, one is linked to the
+// other, or both are linked to the same player. False when either isn't playing.
+extern "C" bool fn_8022E438(int playerA, int playerB)
 {
-    if (lbl_8053AC90 == NULL) return 0;
-    if (a < 0) return 0;
-    if (a >= 4) return 0;
-    if (b < 0) return 0;
-    if (b >= 4) return 0;
-    if (!isPlayerEnabled(a)) return 0;
-    if (!isPlayerEnabled(b)) return 0;
-    if (a == b) return 1;
-    if ((u8)pIsLinked(a)) {
-        if (b == pLinkTarget(a)) return 1;
-        return (u8)(pLinkTarget(a) == pLinkTarget(b));
+    if (lbl_8053AC90 == NULL) return false;
+    if (playerA < 0) return false;
+    if (playerA >= 4) return false;
+    if (playerB < 0) return false;
+    if (playerB >= 4) return false;
+    if (!isPlayerEnabled(playerA)) return false;
+    if (!isPlayerEnabled(playerB)) return false;
+    if (playerA == playerB) return true;
+    if ((u8)pIsLinked(playerA)) {
+        if (playerB == pLinkTarget(playerA)) return true;
+        return (u8)(pLinkTarget(playerA) == pLinkTarget(playerB));
     }
-    if ((u8)pIsLinked(b)) {
-        return pLinkTarget(b) == a;
+    if ((u8)pIsLinked(playerB)) {
+        return pLinkTarget(playerB) == playerA;
     }
-    return 0;
+    return false;
 }
 
 int fn_8022E8D4(int index)
