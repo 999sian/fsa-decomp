@@ -4,6 +4,7 @@
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
+#include "JSystem/JKernel/JKRFileLoader.h"
 struct Tfl2Rect { f32 x0,y0,x1,y1; };
 struct Tfl2RoomCfg { u8 pad[0xcc]; Tfl2Rect rectA,rectB; };
 struct Tfl2Root { u8 pad[0x20]; void* x20; };
@@ -32,6 +33,230 @@ extern "C" void* fn_802F184C(void* this_, short how) {
         }
     }
     return this_;
+}
+
+extern "C" double cos(double);
+extern "C" double sin(double);
+extern "C" void fn_802F6CF4(void*,void*,void*,void*);
+extern "C" void fn_802F745C(void*,void*,void*,void*,void*);
+extern const f64 lbl_80541448;
+extern const f32 lbl_80541450;
+extern const f32 lbl_80541458;
+extern const f32 lbl_8054145C;
+extern const f32 lbl_80541460;
+extern "C" f32 sincosTable___5JMath[][2];
+extern "C" void fn_802F18AC(u8* p) {
+    typedef void* (*ResourceFn)(void*,u32,const char*);
+    const f32* table = (const f32*)lbl_8046F788;
+    DrawRec rec;
+    f32 m[12];
+    JGeometry::TVec3f image;
+    
+
+    rec.b1c = -1;
+    rec.b1d = -2;
+    s32 kind = *(u32*)(p+0x234);
+    m[3] = lbl_80541440;
+    m[7] = lbl_80541440;
+    m[11] = lbl_80541440;
+    m[1] = lbl_80541440;
+    m[2] = lbl_80541440;
+    m[4] = lbl_80541440;
+    m[6] = lbl_80541440;
+    m[8] = lbl_80541440;
+    m[9] = lbl_80541440;
+    m[0] = (table + 36)[kind]; m[5] = lbl_80541444; m[10] = (table + 43)[kind];
+    rec.w18 = m;
+    void* archive = *(void**)(lbl_8053AAF8+0xa4);
+    void* data = (*(ResourceFn**)archive)[6](archive, 'TIMG', (const char*)table+0xc8);
+    kind = *(u32*)(p+0x234);
+    image.z = *(f32*)(p+20);
+    image.y = *(f32*)(p+16) + (table + 29)[kind];
+    image.x = *(f32*)(p+12) + (table + 22)[kind];
+    if (*(s32*)(p+4) < 8)
+        fn_802F745C(lbl_8053AB10->x20, &image, data, &rec, lbl_8053AB10);
+    {
+        m[3] = m[7] = m[11] = lbl_80541440;
+        f32 angle = *(f32*)(p+0x248);
+        f32 cz = cos(lbl_80541448), cy = cos(angle), cx = cos(lbl_80541448);
+        f32 sz = sin(lbl_80541448), sy = sin(angle), sx = sin(lbl_80541448);
+        m[0] = cy*cz; m[4] = cy*sz; m[8] = -sy;
+        m[1] = sx*sy*cz - cx*sz; m[5] = sx*sy*sz + cx*cz; m[9] = sx*cy;
+        m[2] = cx*cz*sy + sx*sz; m[6] = cx*sz*sy - sx*cz; m[10] = cx*cy;
+    }
+    rec.b1c = rec.b1d = -1;
+    rec.b21 = 1;
+    rec.w18 = m;
+    switch (*(s32*)(p+0x234)) {
+    default:
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0xDC);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        break;
+    case 1:
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0xEC);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        break;
+    case 2:
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x108);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        break;
+    case 3:
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x11C);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x12C);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        break;
+    case 4: case 5:
+        break;
+    case 6:
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x13C);
+            fn_802F6CF4(lbl_8053AB10->x20, p+12, data, &rec);
+        }
+        break;
+    }
+    m[3] = m[7] = m[11] = lbl_80541440;
+    kind = *(s32*)(p+0x234);
+    if (kind == 3 || kind == 4 || kind == 5) {
+        f32 angle = lbl_80541450 - *(f32*)(p+0x248);
+        f32 cz = cos(lbl_80541448), cy = cos(angle), cx = cos(lbl_80541448);
+        f32 sz = sin(lbl_80541448), sy = sin(angle), sx = sin(lbl_80541448);
+        m[0] = cy*cz; m[4] = cy*sz; m[8] = -sy;
+        m[1] = sx*sy*cz - cx*sz; m[5] = sx*sy*sz + cx*cz; m[9] = sx*cy;
+        m[2] = cx*cz*sy + sx*sz; m[6] = cx*sz*sy - sx*cz; m[10] = cx*cy;
+    } else {
+        f32 angle = -*(f32*)(p+0x248);
+        f32 cz = cos(lbl_80541448), cy = cos(angle), cx = cos(lbl_80541448);
+        f32 sz = sin(lbl_80541448), sy = sin(angle), sx = sin(lbl_80541448);
+        m[0] = cy*cz; m[4] = cy*sz; m[8] = -sy;
+        m[1] = sx*sy*cz - cx*sz; m[5] = sx*sy*sz + cx*cz; m[9] = sx*cy;
+        m[2] = cx*cz*sy + sx*sz; m[6] = cx*sz*sy - sx*cz; m[10] = cx*cy;
+    }
+    rec.w18 = m;
+    switch (*(s32*)(p+0x234)) {
+    default: {
+        JGeometry::TVec3f point;
+        f32 a = *(f32*)(p+0x248);
+        f32 y = a < lbl_80541440 ? -sincosTable___5JMath[(int)(a*lbl_80541458)&2047][0] : sincosTable___5JMath[(int)(a*lbl_8054145C)&2047][0];
+        f32 b = -a;
+        if (b < lbl_80541440) b = -b;
+        point.y = lbl_80541454*y + *(f32*)(p+16);
+        point.x = (lbl_80541460+*(f32*)(p+12)) - lbl_80541454*sincosTable___5JMath[(int)(b*lbl_8054145C)&2047][1];
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0xDC);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } break;
+    case 1: {
+        JGeometry::TVec3f point;
+        f32 a = *(f32*)(p+0x248);
+        f32 y = a < lbl_80541440 ? -sincosTable___5JMath[(int)(a*lbl_80541458)&2047][0] : sincosTable___5JMath[(int)(a*lbl_8054145C)&2047][0];
+        f32 b = -a;
+        if (b < lbl_80541440) b = -b;
+        point.y = lbl_80541454*y + *(f32*)(p+16);
+        point.x = (lbl_80541460+*(f32*)(p+12)) - lbl_80541454*sincosTable___5JMath[(int)(b*lbl_8054145C)&2047][1];
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x14C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } break;
+    case 2: {
+        JGeometry::TVec3f point;
+        f32 a = *(f32*)(p+0x248);
+        f32 y = a < lbl_80541440 ? -sincosTable___5JMath[(int)(a*lbl_80541458)&2047][0] : sincosTable___5JMath[(int)(a*lbl_8054145C)&2047][0];
+        f32 b = -a;
+        if (b < lbl_80541440) b = -b;
+        point.y = lbl_80541464*y + *(f32*)(p+16);
+        point.x = (lbl_80541468+*(f32*)(p+12)) - lbl_80541464*sincosTable___5JMath[(int)(b*lbl_8054145C)&2047][1];
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x168);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } break;
+    case 3: {
+        JGeometry::TVec3f point;
+        point.y = *(f32*)(p+16);
+        point.x = lbl_80541460 + *(f32*)(p+12);
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x11C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    }
+        {
+        JGeometry::TVec3f point;
+        point.y = *(f32*)(p+16);
+        point.x = lbl_80541460 + *(f32*)(p+12);
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x12C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } break;
+    case 4: case 5:
+        rec.b1c = 1; rec.b1d = -1;
+        if (*(s32*)(p+0x230) == 7) {
+        JGeometry::TVec3f point;
+        point.y = *(f32*)(p+16);
+        point.x = lbl_80541468 + *(f32*)(p+12);
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x17C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } else if (*(s32*)(p+0x230) != 8) {
+        JGeometry::TVec3f point;
+        point.y = *(f32*)(p+16);
+        point.x = lbl_80541468 + *(f32*)(p+12);
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x18C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    }
+        break;
+    case 6: {
+        JGeometry::TVec3f point;
+        f32 a = *(f32*)(p+0x248);
+        f32 y = a < lbl_80541440 ? -sincosTable___5JMath[(int)(a*lbl_80541458)&2047][0] : sincosTable___5JMath[(int)(a*lbl_8054145C)&2047][0];
+        f32 b = -a;
+        if (b < lbl_80541440) b = -b;
+        point.y = lbl_80541454*y + *(f32*)(p+16);
+        point.x = (lbl_80541460+*(f32*)(p+12)) - lbl_80541454*sincosTable___5JMath[(int)(b*lbl_8054145C)&2047][1];
+        point.z = *(f32*)(p+20);
+        if (*(s32*)(p+4) < 8) {
+            void* archive = *(void**)(lbl_8053AAF8+0xa4);
+            void* data = (*(ResourceFn**)archive)[6](archive, 'SMP ', (const char*)table+0x13C);
+            fn_802F6CF4(lbl_8053AB10->x20, &point, data, &rec);
+        }
+    } break;
+    }
 }
 
 extern const s32 lbl_8046F7A4[];
