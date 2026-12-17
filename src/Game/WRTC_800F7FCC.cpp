@@ -678,48 +678,51 @@ extern "C" void fn_800F9F54(u8* self) {
     fn_801EFD34(self, res, 0.0f, lbl_8053C040 * (*(f32*)(self + 0x26c) + z), 0.0f, &r, 5);
 }
 #pragma opt_propagation reset
+// Keeps the boss's two arm parts apart: if they touch they swap velocities and
+// are placed either side of their midpoint. Once the boss has no small parts
+// left, an arm that gets close to its body is also pushed away.
 extern "C" void fn_800FA1A4(void* this_) {
-    char* self = (char*)this_;
-    if (*(u32*)(self + 0x238) & 8) {
-        char* pa = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + 0x288));
-        char* pb = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(self + 0x28c));
-        JGeometry::TVec3<f32> posA(*(Vec*)(pa + 0xc));
-        JGeometry::TVec3<f32> posB(*(Vec*)(pb + 0xc));
-        JGeometry::TVec3<f32> d(posA);
-        d -= posB;
-        if (d.length() < lbl_8053BFF8) {
-            JGeometry::TVec3<f32> velA(*(Vec*)(pa + 0x3c));
-            JGeometry::TVec3<f32> velB(*(Vec*)(pb + 0x3c));
-            *(JGeometry::TVec3<f32>*)(pa + 0x3c) = velB;
-            *(JGeometry::TVec3<f32>*)(pb + 0x3c) = velA;
-            JGeometry::TVec3<f32> offset;
-            JGeometry::TVec3<f32> mid(posA);
-            mid.add(posB);
-            mid.scale(0.5f);
-            d.normalize();
-            offset.set(d.x, d.y, d.z);
-            offset.scale(10.0f);
-            offset += mid;
-            *(JGeometry::TVec3<f32>*)(pa + 0xc) = offset;
-            offset.set(d.x, d.y, d.z);
-            offset.scale(-10.0f);
-            offset += mid;
-            *(JGeometry::TVec3<f32>*)(pb + 0xc) = offset;
+    BossWart* boss = (BossWart*)this_;
+    if (boss->mFlags & BOSS_WART_HAS_ARMS) {
+        BossWartPart* armA = (BossWartPart*)ActorPool_GetByHandle(GetActorPool(), boss->mArmHandles[0]);
+        BossWartPart* armB = (BossWartPart*)ActorPool_GetByHandle(GetActorPool(), boss->mArmHandles[1]);
+        JGeometry::TVec3<f32> posA(armA->mPosition);
+        JGeometry::TVec3<f32> posB(armB->mPosition);
+        JGeometry::TVec3<f32> delta(posA);
+        delta -= posB;
+        if (delta.length() < 20.0f) {
+            JGeometry::TVec3<f32> velA(armA->mVelocity);
+            JGeometry::TVec3<f32> velB(armB->mVelocity);
+            *(JGeometry::TVec3<f32>*)&armA->mVelocity = velB;
+            *(JGeometry::TVec3<f32>*)&armB->mVelocity = velA;
+            JGeometry::TVec3<f32> newPos;
+            JGeometry::TVec3<f32> middle(posA);
+            middle.add(posB);
+            middle.scale(0.5f);
+            delta.normalize();
+            newPos.set(delta.x, delta.y, delta.z);
+            newPos.scale(10.0f);
+            newPos += middle;
+            *(JGeometry::TVec3<f32>*)&armA->mPosition = newPos;
+            newPos.set(delta.x, delta.y, delta.z);
+            newPos.scale(-10.0f);
+            newPos += middle;
+            *(JGeometry::TVec3<f32>*)&armB->mPosition = newPos;
         }
-        if (*(u8*)(self + 0x2ac) == 0) {
-            d.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_8053BFF8, *(f32*)(self + 0x14));
-            d -= posA;
-            if (d.length() < lbl_8053C048) {
-                d.normalize();
-                d.scale(-5.0f);
-                *(JGeometry::TVec3<f32>*)(pa + 0x3c) = d;
+        if (boss->mPartCount == 0) {
+            delta.set(boss->mPosition.x, boss->mPosition.y - 20.0f, boss->mPosition.z);
+            delta -= posA;
+            if (delta.length() < 50.0f) {
+                delta.normalize();
+                delta.scale(-5.0f);
+                *(JGeometry::TVec3<f32>*)&armA->mVelocity = delta;
             }
-            d.set(*(f32*)(self + 0xc), *(f32*)(self + 0x10) - lbl_8053BFF8, *(f32*)(self + 0x14));
-            d -= posB;
-            if (d.length() < lbl_8053C048) {
-                d.normalize();
-                d.scale(-5.0f);
-                *(JGeometry::TVec3<f32>*)(pb + 0x3c) = d;
+            delta.set(boss->mPosition.x, boss->mPosition.y - 20.0f, boss->mPosition.z);
+            delta -= posB;
+            if (delta.length() < 50.0f) {
+                delta.normalize();
+                delta.scale(-5.0f);
+                *(JGeometry::TVec3<f32>*)&armB->mVelocity = delta;
             }
         }
     }
