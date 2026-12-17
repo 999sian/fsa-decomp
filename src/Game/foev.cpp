@@ -193,92 +193,92 @@ extern "C" u8 fn_801B7550(void);
 extern char* lbl_8053AB10;
 extern const f32 lbl_80541430;
 
-// LTEV init (vtable slot 1)
-extern "C" void fn_802EFBFC(Foev* f) {
-    if (!fn_802DEBA0(f)) {
-        f->m244 = f->m90 & 0xff;
+// Load the room lighting preset and refresh visibility while preserving the actor position.
+extern "C" void fn_802EFBFC(Foev* controller) {
+    if (!fn_802DEBA0(controller)) {
+        controller->m244 = controller->m90 & LTEV_PRESET_MASK;
     } else {
-        f->m244 = -1;
+        controller->m244 = LTEV_PRESET_DISABLED;
     }
-    f->m240 = (f->m90 >> 22) & 0x1f;
-    f->state = 0;
-    FoevRGBA c;
-    fn_8018330C(&c);
-    f->col = c;
-    f->r = *(u32*)&f->col >> 24;
-    f->g = (*(u32*)&f->col >> 16) & 0xff;
-    f->b = (*(u32*)&f->col >> 8) & 0xff;
-    f->a = *(u32*)&f->col & 0xff;
-    f->level = fn_801B7550();
-    char* cam = *(char**)(lbl_8053AB10 + 0x24);
-    f->m234 = -*(f32*)(cam + 0x10);
-    f->m238 = -*(f32*)(cam + 0x20);
-    f->m23c = lbl_80541430;
-    switch ((u32)f->m244) {
+    controller->m240 = (controller->m90 >> LTEV_ROOM_FLAG_SHIFT) & LTEV_ROOM_FLAG_MASK;
+    controller->state = LTEV_LOWER_LEVEL;
+    FoevRGBA initialColor;
+    fn_8018330C(&initialColor);
+    controller->col = initialColor;
+    controller->r = *(u32*)&controller->col >> 24;
+    controller->g = (*(u32*)&controller->col >> 16) & 0xff;
+    controller->b = (*(u32*)&controller->col >> 8) & 0xff;
+    controller->a = *(u32*)&controller->col & 0xff;
+    controller->level = fn_801B7550();
+    char* view = *(char**)(lbl_8053AB10 + 0x24);
+    controller->m234 = -*(f32*)(view + 0x10);
+    controller->m238 = -*(f32*)(view + 0x20);
+    controller->m23c = lbl_80541430;
+    switch ((u32)controller->m244) {
     case 0:
-        ((FoevV*)f)->setup(0xd2, 0xc8, 0xaa, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0xd2, 0xc8, 0xaa, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 1:
-        ((FoevV*)f)->setup(0x96, 0xc8, 0xff, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0x96, 0xc8, 0xff, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 2:
-        ((FoevV*)f)->setup(0xff, 0xc8, 0xa0, 0x0, 0x82, 0);
+        ((FoevV*)controller)->setup(0xff, 0xc8, 0xa0, 0x0, 0x82, LTEV_LOWER_LEVEL);
         break;
     case 3:
-        ((FoevV*)f)->setup(0xff, 0xc8, 0xa0, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0xff, 0xc8, 0xa0, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 4:
-        ((FoevV*)f)->setup(0xff, 0xc8, 0xa0, 0x0, 0xc8, 4);
+        ((FoevV*)controller)->setup(0xff, 0xc8, 0xa0, 0x0, 0xc8, LTEV_HOLD_LIGHT);
         break;
     case 5:
-        ((FoevV*)f)->setup(0xff, 0xc8, 0xa0, 0x0, 0xc8, 0);
+        ((FoevV*)controller)->setup(0xff, 0xc8, 0xa0, 0x0, 0xc8, LTEV_LOWER_LEVEL);
         break;
     case 6:
-        ((FoevV*)f)->setup(0xc8, 0xd2, 0xff, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0xc8, 0xd2, 0xff, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 7:
-        ((FoevV*)f)->setup(0xc8, 0xd2, 0xff, 0x0, 0xc8, 4);
+        ((FoevV*)controller)->setup(0xc8, 0xd2, 0xff, 0x0, 0xc8, LTEV_HOLD_LIGHT);
         break;
     case 8:
-        ((FoevV*)f)->setup(0xc8, 0xd2, 0xff, 0x0, 0xc8, 0);
+        ((FoevV*)controller)->setup(0xc8, 0xd2, 0xff, 0x0, 0xc8, LTEV_LOWER_LEVEL);
         break;
     case 9:
-        ((FoevV*)f)->setup(0x96, 0xc8, 0xff, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0x96, 0xc8, 0xff, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 10:
-        ((FoevV*)f)->setup(0x96, 0xc8, 0xff, 0x0, 0x82, 4);
+        ((FoevV*)controller)->setup(0x96, 0xc8, 0xff, 0x0, 0x82, LTEV_HOLD_LIGHT);
         break;
     case 11:
-        ((FoevV*)f)->setup(0x96, 0xc8, 0xff, 0x0, 0x82, 0);
+        ((FoevV*)controller)->setup(0x96, 0xc8, 0xff, 0x0, 0x82, LTEV_LOWER_LEVEL);
         break;
     case 12:
-        ((FoevV*)f)->setup(0xd2, 0xff, 0xff, 0x19, 0xdc, 4);
+        ((FoevV*)controller)->setup(0xd2, 0xff, 0xff, 0x19, 0xdc, LTEV_HOLD_LIGHT);
         break;
     case 13:
-        ((FoevV*)f)->setup(0xff, 0x80, 0xff, 0x0, 0xa, 4);
+        ((FoevV*)controller)->setup(0xff, 0x80, 0xff, 0x0, 0xa, LTEV_HOLD_LIGHT);
         break;
     case 14:
-        ((FoevV*)f)->setup(0xff, 0x80, 0xff, 0x0, 0xc8, 4);
+        ((FoevV*)controller)->setup(0xff, 0x80, 0xff, 0x0, 0xc8, LTEV_HOLD_LIGHT);
         break;
     case 15:
-        ((FoevV*)f)->setup(0xff, 0x80, 0xff, 0x0, 0x82, 0);
-        f->state = 4;
+        ((FoevV*)controller)->setup(0xff, 0x80, 0xff, 0x0, 0x82, LTEV_LOWER_LEVEL);
+        controller->state = LTEV_HOLD_LIGHT;
         break;
-    case 16:
-        ((FoevV*)f)->setup(0xff, 0xc8, 0xa0, 0x0, 0xa, 4);
-        f->target = 200;
-        f->state = 5;
+    case LTEV_VISIBILITY_PRESET:
+        ((FoevV*)controller)->setup(0xff, 0xc8, 0xa0, 0x0, 0xa, LTEV_HOLD_LIGHT);
+        controller->target = LTEV_VISIBLE_LEVEL;
+        controller->state = LTEV_WAIT_FOR_VISIBILITY;
         break;
     case 17:
-        ((FoevV*)f)->setup(0xff, 0xff, 0xff, 0x0, 0x80, 4);
+        ((FoevV*)controller)->setup(0xff, 0xff, 0xff, 0x0, 0x80, LTEV_HOLD_LIGHT);
         break;
     default:
-        f->state = 4;
+        controller->state = LTEV_HOLD_LIGHT;
         break;
     }
-    f->apply();
-    JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)f->mPos);
-    ((FoevVis*)f)->v03();
-    *(JGeometry::TVec3<f32>*)f->mPos = pos;
-    f->mFlag11F = 1;
+    controller->apply();
+    JGeometry::TVec3<f32> spawnPosition(*(JGeometry::TVec3<f32>*)controller->mPos);
+    ((FoevVis*)controller)->v03();
+    *(JGeometry::TVec3<f32>*)controller->mPos = spawnPosition;
+    controller->mFlag11F = 1;
 }
