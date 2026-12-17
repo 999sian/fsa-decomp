@@ -339,13 +339,19 @@ extern "C" void fn_80431174(void*, u8);
 extern "C" u32 fn_80309C4C(void*, s32, s32);
 extern "C" void fn_80458880(void*, s32, s32);
 extern "C" void* lbl_8053AD30;
+static inline void CopyTotalScreenCornerColor(J2DPane* screen, J2DPane* overlay, s16 player, s16 stage)
+{
+    J2DPicture::TCornerColor colors;
+    static_cast<J2DPicture*>(screen->search(sStageTags[player][stage]))->getCornerColor(colors);
+    static_cast<J2DPicture*>(overlay->search(0x50306b613030ULL))->setCornerColor(colors);
+}
+
 #pragma opt_common_subs off
 extern "C" void fn_803D75B0(u8* self) {
  const u64* tag;
  const u64* row;
  s32 i,j;
  f32 f30, f31, f29;
- register const char* base=lbl_80476F80;
  if(self[0x80]==1) {
   fn_80431174(lbl_8053AEC0,self[0x78]);
  }
@@ -387,16 +393,16 @@ extern "C" void fn_803D75B0(u8* self) {
     if(*(s16*)(self+0x6a)>=0) {
      f30=(f32)*(s32*)(self+0x64)/20.0f;
      (*(J2DPane**)(self+8))->search(0x50306b613030ULL)->setAlpha((f32)(u32)self[0x7b]*f30);
-     ((J2DPicture*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL))->setBlackWhite(((J2DPicture*)(*(J2DPane**)(self+4))->search(((const u64(*)[16])base)[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getBlack(),((J2DPicture*)(*(J2DPane**)(self+4))->search(((const u64(*)[16])base)[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getWhite());
+     ((J2DPicture*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL))->setBlackWhite(((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getBlack(),((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getWhite());
      J2DPicture::TCornerColor colors;
-     ((J2DPicture*)(*(J2DPane**)(self+4))->search(((const u64(*)[16])base)[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getCornerColor(colors);
+     ((J2DPicture*)(*(J2DPane**)(self+4))->search(sStageTags[*(s16*)(self+0x68)][*(s16*)(self+0x6a)]))->getCornerColor(colors);
      ((J2DPicture*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL))->setCornerColor(colors);
      (*(J2DPane**)(self+8))->search(0x50737461726c69ULL)->setAlpha((f32)(u32)self[0x7d]*f30);
     }
    } else if(*(s32*)(self+0x64)<=40) {
     f30=(f32)(*(s32*)(self+0x64)-20)/20.0f;
-    row=(const u64*)(base+0x200);
-    for(i=0;i<4;i++) {tag=row; for(j=0;j<16;j++) {
+    row=sStageShadowTags[0];
+    for(i=0;i<4;i++) {j=0; tag=row; for(;j<16;j++) {
      if(((*(J2DPane**)(self+4))->search(*tag))->isVisible())
       (*(J2DPane**)(self+4))->search(*tag)->setAlpha((f32)(u32)self[0x7c]*f30);
      ++tag;
@@ -443,8 +449,8 @@ extern "C" void fn_803D75B0(u8* self) {
   s16 group=*(s16*)(self+0x68);
   if(group>=0&&group<4) {
    ++*(s16*)(self+0x74);if(*(s16*)(self+0x74)>=120) *(s16*)(self+0x74)=0;
-   s32 t=*(s16*)(self+0x74);s32 pulse=120-t;if(t<60) pulse=t;
-   (*(J2DPane**)(self+4))->search(((const u64*)(base+0x400))[*(s16*)(self+0x68)])->setAlpha(80.0f*((f32)pulse/60.0f));
+   s32 t=*(s16*)(self+0x74);s32 pulse=t<60 ? t : 120-t;
+   (*(J2DPane**)(self+4))->search(sPlayerCursorTags[*(s16*)(self+0x68)])->setAlpha(80.0f*((f32)pulse/60.0f));
   }
  if(self[0x80]==2) {
   if(self[0x81]>72) self[0x81]=80;else self[0x81]+=8;
