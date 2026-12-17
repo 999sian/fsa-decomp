@@ -50,6 +50,8 @@ static inline f32 rand01(void) {
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
 }
+static inline f32 randScaled(const f32 scale) { return scale * rand01(); }
+static inline s32 randInterval(const u8& range) { return (s32)randScaled(range); }
 extern "C" void Actor_CreateByID(void* manager, s32 procName, u32 param, Vec* pos, u32 flags, s32 r8, s32 r9);
 extern "C" void fn_8031FDC0(void* this_) {
     u8* obj = (u8*)this_;
@@ -108,23 +110,23 @@ extern "C" void fn_8031FDC0(void* this_) {
 
 #pragma opt_common_subs reset
 extern "C" void fn_80320024(void* this_) {
-    u8* obj = (u8*)this_;
-    *(u32*)(obj + 0x24c) = 0;
-    *(u32*)(obj + 0x250) = *(u32*)(obj + 0x90) & 0xf;
-    if (*(u32*)(obj + 0x250) < 3) {
-        *(u32*)(obj + 0x250) = 3;
+    FireLauncher* self = (FireLauncher*)this_;
+    self->mFireParam = 0;
+    self->mSpeed = self->field_90 & 0xf;
+    if (self->mSpeed < 3) {
+        self->mSpeed = 3;
     }
     f32 probability = 0.5f;
-    *(JGeometry::TVec3f*)(obj + 0x230) = *(JGeometry::TVec3f*)(obj + 0xc);
-    *(f32*)(obj + 0x23c) = probability;
-    obj[0x244] = (*(u32*)(obj + 0x90) >> 8) & 0xff;
-    obj[0x245] = (*(u32*)(obj + 0x90) >> 16) & 0xff;
-    *(s32*)(obj + 0x240) = (s32)((f32)obj[0x245] * rand01());
-    obj[0x254] = (*(u32*)(obj + 0x90) >> 24) & 1;
-    obj[0x255] = (*(u32*)(obj + 0x90) >> 25) & 1;
-    u32 v = *(u32*)(obj + 0x90);
+    self->mSpawnPos = *(JGeometry::TVec3f*)&self->mPos;
+    self->mProbability = probability;
+    self->mBaseInterval = (self->field_90 >> 8) & 0xff;
+    self->mRandomInterval = (self->field_90 >> 16) & 0xff;
+    self->mTimer = (s32)((f32)self->mRandomInterval * rand01());
+    self->m254 = (self->field_90 >> 24) & 1;
+    self->m255 = (self->field_90 >> 25) & 1;
+    u32 v = self->field_90;
     u32 t = ((v & 0x30) ^ 0x20) | 0xf;
-    *(u32*)(obj + 0x24c) = (v & 0xF8000000) | (t | (*(u32*)(obj + 0x250) << 6)) | (obj[0x255] << 16);
-    *(u32*)(obj + 0x248) = ((*(u32*)(obj + 0x90) >> 4) & 3) ^ 2;
+    self->mFireParam = (v & 0xF8000000) | (t | (self->mSpeed << 6)) | (self->m255 << 16);
+    self->mDirection = ((self->field_90 >> 4) & 3) ^ 2;
 }
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
