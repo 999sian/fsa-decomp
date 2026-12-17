@@ -455,9 +455,10 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" void fn_80230224(s32 i, s32 b);
 #pragma inline_depth(5)
 extern "C" void fn_8020EB08(char* this_) {
-    JGeometry::TVec3<f32> a;
+    JGeometry::TVec3<f32> push;
     JGeometry::TVec3<f32> d;
     JGeometry::TVec3<f32> b;
+    JGeometry::TVec3<f32> a;
     f32 y;
     f32 z;
     f32 x;
@@ -512,7 +513,10 @@ extern "C" void fn_8020EB08(char* this_) {
             if (*(s32*)(this_ + 0x248) == 5) {
                 fn_80230498(*(s32*)(this_ + 0x2b8), &b, (u16)fn_8023CBC0(*(s32*)(this_ + 0x2b8)), 0xff, -0x80, -0x80, 1);
             } else {
-                d.operator=(b.operator-(a));
+                JGeometry::TVec3<f32> v(b);
+                v.sub(a);
+                push = v;
+                d = push;
                 fn_8023DFF4(*(s32*)(this_ + 0x2b8), &d);
             }
         }
