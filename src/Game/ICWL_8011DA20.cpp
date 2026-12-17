@@ -257,80 +257,82 @@ static inline bool icwlHitFire(u8* this_) {
     return false;
 }
 
-extern "C" void fn_8011E030(u8* this_) {
-    ICWLBox box;
-    u32 name;
-    u32 arg;
+// Checks the ice wall for impacts, then shrinks it after a fire hit and spawns its configured actor.
+extern "C" void fn_8011E030(u8* iceWall) {
+    ICWLBox bounds;
+    u32 spawnActorId;
+    u32 spawnParam;
 
-    v03__5ActorFv(this_);
-    icwlGetBox(this_, &box);
+    v03__5ActorFv(iceWall);
+    icwlGetBox(iceWall, &bounds);
 
-    switch (*(s32*)(this_ + 0x234)) {
-    case 0:
-        fn_80239914(&box, *(s32*)(this_ + 0x4), *(u32*)(this_ + 0x198));
-        if (icwlHitPlayer(this_)) {
+    enum IceWallState { Intact, Melting, Melted };
+    switch (*(s32*)(iceWall + 0x234)) {
+    case Intact:
+        fn_80239914(&bounds, *(s32*)(iceWall + 0x4), *(u32*)(iceWall + 0x198));
+        if (icwlHitPlayer(iceWall)) {
             break;
         }
-        if (icwlHitObject(this_)) {
+        if (icwlHitObject(iceWall)) {
             break;
         }
-        if (icwlHitFire(this_)) {
-            icwlKillEmitter((void**)(this_ + 0x100));
-            icwlKillEmitter((void**)(this_ + 0x104));
-            s32 room = *(s32*)(this_ + 0x4);
+        if (icwlHitFire(iceWall)) {
+            icwlKillEmitter((void**)(iceWall + 0x100));
+            icwlKillEmitter((void**)(iceWall + 0x104));
+            s32 room = *(s32*)(iceWall + 0x4);
             if (room == 0) {
                 f32 scale = lbl_8053C8BC;
-                if (*(s32*)(this_ + 0x230) == 1) {
+                if (*(s32*)(iceWall + 0x230) == 1) {
                     scale = lbl_8053C8C0;
                 }
-                *(void**)(this_ + 0x27C) = (void*)SpawnParticleEffect(room, this_ + 0xc, scale, 0x28D, 1, 0, 0, 0, 1);
-                SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, scale, 0x28E, 1, 0, 0, 0, 1);
+                *(void**)(iceWall + 0x27C) = (void*)SpawnParticleEffect(room, iceWall + 0xc, scale, 0x28D, 1, 0, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(iceWall + 0x4), iceWall + 0xc, scale, 0x28E, 1, 0, 0, 0, 1);
             }
-            fn_801F0E34(this_, 0x30061, 0);
-            *(s32*)(this_ + 0x234) = 1;
+            fn_801F0E34(iceWall, 0x30061, 0);
+            *(s32*)(iceWall + 0x234) = Melting;
         } else {
-            u32 handle = *(u32*)(this_ + 0x198);
-            u8* base = (u8*)fn_8020D58C();
-            fn_8020D7D0(base + 4 + base[0] * 0x784, handle);
+            u32 actorHandle = *(u32*)(iceWall + 0x198);
+            u8* hitRectManager = (u8*)fn_8020D58C();
+            fn_8020D7D0(hitRectManager + 4 + hitRectManager[0] * 0x784, actorHandle);
         }
         break;
-    case 1:
-        if (fn_801CD950(this_ + 0x240, lbl_8053C8D4, lbl_8053C8D8) == 0) {
-            u8* emitter = *(u8**)(this_ + 0x27C);
+    case Melting:
+        if (fn_801CD950(iceWall + 0x240, lbl_8053C8D4, lbl_8053C8D8) == 0) {
+            u8* emitter = *(u8**)(iceWall + 0x27C);
             if (emitter != 0) {
                 *(u32*)(emitter + 0xF4) |= 1;
                 *(s32*)(emitter + 0x24) = 1;
             }
-            switch (*(s32*)(this_ + 0x238)) {
+            switch (*(s32*)(iceWall + 0x238)) {
             case 0:
                 break;
             case 1:
-                fn_801F0D20(this_, 3);
+                fn_801F0D20(iceWall, 3);
                 break;
             case 2:
-                fn_801F0D20(this_, 0x42);
+                fn_801F0D20(iceWall, 0x42);
                 break;
             case 3:
-                fn_801F0D20(this_, 6);
+                fn_801F0D20(iceWall, 6);
                 break;
             }
-            if (*(s32*)(this_ + 0x23C) != 0) {
-                arg = lbl_80464C0C[*(s32*)(this_ + 0x23C)];
-                name = lbl_80464BE8[*(s32*)(this_ + 0x23C)];
-                Actor_CreateByID(GetActorPool(), name, *(s32*)(this_ + 0x4), this_ + 0xc, arg, -1, -1);
+            if (*(s32*)(iceWall + 0x23C) != 0) {
+                spawnParam = lbl_80464C0C[*(s32*)(iceWall + 0x23C)];
+                spawnActorId = lbl_80464BE8[*(s32*)(iceWall + 0x23C)];
+                Actor_CreateByID(GetActorPool(), spawnActorId, *(s32*)(iceWall + 0x4), iceWall + 0xc, spawnParam, -1, -1);
             }
-            detach__5ActorFv(this_);
-            *(s32*)(this_ + 0x234) = 2;
+            detach__5ActorFv(iceWall);
+            *(s32*)(iceWall + 0x234) = Melted;
         }
         break;
-    case 2:
+    case Melted:
         break;
     }
-    f32 s = *(f32*)(this_ + 0x240);
-    *(f32*)(this_ + 0x54) = s;
-    *(f32*)(this_ + 0x58) = s;
-    *(f32*)(this_ + 0x5C) = s;
-    fn_801D1C18(this_ + 0x244);
+    f32 wallScale = *(f32*)(iceWall + 0x240);
+    *(f32*)(iceWall + 0x54) = wallScale;
+    *(f32*)(iceWall + 0x58) = wallScale;
+    *(f32*)(iceWall + 0x5C) = wallScale;
+    fn_801D1C18(iceWall + 0x244);
 }
 
 extern "C" void fn_8011E4FC(u8* this_) {
