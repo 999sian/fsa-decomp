@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/BreakableDrop.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
