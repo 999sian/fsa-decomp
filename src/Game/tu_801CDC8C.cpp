@@ -226,7 +226,7 @@ extern "C" void fn_801CE2BC(ItemBase* this_) {
     if (this_->m24C < 0) {
         this_->m24C = 0;
     }
-    (*(void (***)(ItemBase*))this_)[0x90 / 4](this_);
+    (*(void (***)(const ItemBase*))this_)[0x90 / 4](this_);
     this_->v35();
 }
 
@@ -656,112 +656,115 @@ static inline s32 choosePointDirection(const u8* self, const f32* pt, const u8 s
     }
     return *(const f32*)(self + 0x10) < pt[1] ? 2 : 3;
 }
-extern "C" s32 fn_801CF1B0(u8* this_, u8 flag, f32 a, f32 b) {
-    s32 i;
-    s32 best = -1;
-    s32 ok;
-    u8 found;
-    u8* q = this_;
-    f32 minDist = *(f32*)__float_max;
-    f32 aSq = a * a;
-    s32 ret = flag;
+// Choose a movement direction toward the nearest eligible player, with a random fallback.
+extern "C" s32 fn_801CF1B0(u8* actor, u8 avoidCurrentDirection, f32 maxDistance, f32 alternateAxisChance) {
+    s32 playerIdx;
+    s32 nearestPlayer = -1;
+    s32 roomMatches;
+    u8 canTarget;
+    u8* positionCursor = actor;
+    f32 nearestDistanceSquared = *(f32*)__float_max;
+    f32 maxDistanceSquared = maxDistance * maxDistance;
+    s32 direction = avoidCurrentDirection;
 
-    for (i = 0; i < 4; i++, q += 12) {
-    found = 0;
-    if (fn_801CCFE4(i)) {
-        ok = 0;
-        switch (*(u32*)(this_ + 0x1a0)) {
-        case 0x4B45504F:
-        case 0x464C4F52:
-        case 0x46424745:
-        case 0x46414C4C:
-        case 0x48524D4E:
-        case 0x54494E4B:
-        case 0x534C4B32:
-        case 0x4E415649:
-        case 0x545A4F4B: {
-            s32 room = *(s32*)(this_ + 4);
-            s32 owner = fn_8023DE58(i);
-            if (owner == room) {
-                ok = 1;
-            }
-            break;
-        }
-        default:
-            ok = fn_801F320C(this_, i);
-        }
-        if ((u8)ok) {
-            switch (*(u32*)(this_ + 0x1a0)) {
-            case 0x4E415649:
-            case 0x48524D4E:
-            case 0x464C4F52:
-            case 0x46414C4C:
-            case 0x4B45504F:
-            case 0x544E4452:
-            case 0x54494E4B:
-            case 0x545A4F4B:
-                if (fn_8022CAF8(i) == 4) {
-                    found = 1;
-                } else if (!IsPlayerLinked(i)) {
-                    found = 1;
+    for (playerIdx = 0; playerIdx < 4; playerIdx++, positionCursor += 12) {
+        canTarget = 0;
+        if (fn_801CCFE4(playerIdx)) {
+            roomMatches = 0;
+            switch (*(u32*)(actor + 0x1a0)) {
+            case 'KEPO':
+            case 'FLOR':
+            case 'FBGE':
+            case 'FALL':
+            case 'HRMN':
+            case 'TINK':
+            case 'SLK2':
+            case 'NAVI':
+            case 'TZOK': {
+                s32 room = *(s32*)(actor + 4);
+                s32 playerRoom = fn_8023DE58(playerIdx);
+                if (playerRoom == room) {
+                    roomMatches = 1;
                 }
                 break;
+            }
             default:
-                found = 1;
+                roomMatches = fn_801F320C(actor, playerIdx);
             }
-        }
-    }
-
-        if (found) {
-            JGeometry::TVec2<f32> delta(*(f32*)(q + 0x1ac) - *(f32*)(this_ + 0xc), *(f32*)(q + 0x1b0) - *(f32*)(this_ + 0x10));
-            f32 dist = delta.squared();
-            if (dist < minDist && (lbl_8053EFC4 == a || dist <= aSq)) {
-                minDist = dist;
-                best = i;
-            }
-        }
-    }
-
-    if (best < 0) {
-        ret = fn_801CF6B8(this_);
-    } else {
-        u8 rnd = 0;
-        if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < b) rnd = 1;
-        f32* pt = (f32*)(this_ + 0x1ac + best * 12);
-        s32 dir;
-        f32 dx = pt[0] - *(f32*)(this_ + 0xc);
-        f32 dy = pt[1] - *(f32*)(this_ + 0x10);
-
-        f32 absY = __fabsf(dy); f32 absX = __fabsf(dx);
-        if ((absX > absY && rnd == 0) || (absX <= absY && rnd == 1)) {
-            dir = *(f32*)(this_ + 0xc) < pt[0] ? 0 : 1;
-        } else {
-            dir = *(f32*)(this_ + 0x10) < pt[1] ? 2 : 3;
-        }
-
-        ret = dir;
-        if (flag) {
-            if (dir == *(s32*)(this_ + 0x98)) {
-                s32 side;
-                ret = fn_801CF720(this_, *(s32*)(this_ + 0x98));
-                side = choosePointDirection(this_, pt, 0);
-                if (ret == fn_801CD354(side)) {
-                    ret = fn_801CF798(this_, ret, *(s32*)(this_ + 0x98));
+            if ((u8)roomMatches) {
+                switch (*(u32*)(actor + 0x1a0)) {
+                case 'NAVI':
+                case 'HRMN':
+                case 'FLOR':
+                case 'FALL':
+                case 'KEPO':
+                case 'TNDR':
+                case 'TINK':
+                case 'TZOK':
+                    if (fn_8022CAF8(playerIdx) == 4) {
+                        canTarget = 1;
+                    } else if (!IsPlayerLinked(playerIdx)) {
+                        canTarget = 1;
+                    }
+                    break;
+                default:
+                    canTarget = 1;
                 }
             }
-        } else if (fn_801CFCF0(this_, dir)) {
-            dx = pt[0] - *(f32*)(this_ + 0xc);
-            dy = pt[1] - *(f32*)(this_ + 0x10);
-            f32 absY = __fabsf(dy); f32 absX = __fabsf(dx);
-            if ((absX > absY && rnd != 0) || (absX <= absY && !rnd == 1)) {
-                dir = *(f32*)(this_ + 0xc) < pt[0] ? 0 : 1;
-            } else {
-                dir = *(f32*)(this_ + 0x10) < pt[1] ? 2 : 3;
+        }
+
+        if (canTarget) {
+            JGeometry::TVec2<f32> delta(*(f32*)(positionCursor + 0x1ac) - *(f32*)(actor + 0xc), *(f32*)(positionCursor + 0x1b0) - *(f32*)(actor + 0x10));
+            f32 distanceSquared = delta.squared();
+            if (distanceSquared < nearestDistanceSquared && (lbl_8053EFC4 == maxDistance || distanceSquared <= maxDistanceSquared)) {
+                nearestDistanceSquared = distanceSquared;
+                nearestPlayer = playerIdx;
             }
-            ret = dir;
         }
     }
-    return ret;
+
+    if (nearestPlayer < 0) {
+        direction = fn_801CF6B8(actor);
+    } else {
+        u8 preferMinorAxis = 0;
+        if (((JMARandFast*)((u8*)lbl_8053AAF8 + 0xb4))->get_ufloat_1() < alternateAxisChance) preferMinorAxis = 1;
+        f32* targetPos = (f32*)(actor + 0x1ac + nearestPlayer * 12);
+        s32 candidateDirection;
+        f32 dx = targetPos[0] - *(f32*)(actor + 0xc);
+        f32 dy = targetPos[1] - *(f32*)(actor + 0x10);
+
+        f32 absY = __fabsf(dy);
+        f32 absX = __fabsf(dx);
+        if ((absX > absY && preferMinorAxis == 0) || (absX <= absY && preferMinorAxis == 1)) {
+            candidateDirection = *(f32*)(actor + 0xc) < targetPos[0] ? 0 : 1;
+        } else {
+            candidateDirection = *(f32*)(actor + 0x10) < targetPos[1] ? 2 : 3;
+        }
+
+        direction = candidateDirection;
+        if (avoidCurrentDirection) {
+            if (candidateDirection == *(s32*)(actor + 0x98)) {
+                s32 targetDirection;
+                direction = fn_801CF720(actor, *(s32*)(actor + 0x98));
+                targetDirection = choosePointDirection(actor, targetPos, 0);
+                if (direction == fn_801CD354(targetDirection)) {
+                    direction = fn_801CF798(actor, direction, *(s32*)(actor + 0x98));
+                }
+            }
+        } else if (fn_801CFCF0(actor, candidateDirection)) {
+            dx = targetPos[0] - *(f32*)(actor + 0xc);
+            dy = targetPos[1] - *(f32*)(actor + 0x10);
+            f32 absY = __fabsf(dy);
+            f32 absX = __fabsf(dx);
+            if ((absX > absY && preferMinorAxis != 0) || (absX <= absY && !preferMinorAxis == 1)) {
+                candidateDirection = *(f32*)(actor + 0xc) < targetPos[0] ? 0 : 1;
+            } else {
+                candidateDirection = *(f32*)(actor + 0x10) < targetPos[1] ? 2 : 3;
+            }
+            direction = candidateDirection;
+        }
+    }
+    return direction;
 }
 
 extern "C" s32 fn_801CF6B8(u8* this_) {
