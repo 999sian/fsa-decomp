@@ -50,7 +50,7 @@ inline void selectPositionOffsets(f32 z, s32& hi, s32& lo) {
     }
 }
 
-static inline f32 calcLayerOffset(f32 z, s32 a, s32 b) {
+static inline f32 calcLayerOffset(f32 z, s32 b, s32 a) {
     if (z > 0.0f) {
         a++;
         b--;
@@ -366,18 +366,12 @@ extern "C" void fn_80214740(u8* this_, u32 owner, void* pos, u8 flag) {
     }
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_80214E50(u8* this_) {
     if (*(u8**)(this_ + 0) == 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
         pos.y += -24.0f;
-        s32 lo;
-        s32 hi = 0;
-        lo = 1;
-        if (pos.z > 0.0f) {
-            hi = lo--;
-        }
-        f32 off = (hi << 10) + (lo << 7);
+        f32 off = calcLayerOffset(pos.z, 0, 1);
         f32 x = pos.x;
         f32 y = pos.y + off;
         f32 z = pos.z + off;
@@ -391,7 +385,6 @@ extern "C" void fn_80214E50(u8* this_) {
         if (e != 0) *(u32*)(e + 0xf4) |= 0x40;
     }
 }
-#pragma opt_propagation reset
 void* dtor_80214F9C(void* this_, s16 flag) {
     u8* p;
     if ((p = (u8*)this_) != 0) {
