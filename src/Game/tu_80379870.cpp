@@ -123,19 +123,11 @@ extern "C" void fn_80379A90(Actor* this_) {
             break;
         }
         }
-        {
-            u8 idx = (this_->field_90 & 3) + *(s32*)((u8*)this_ + 0x230) * 4;
-            const JGeometry::TBox2<f32>* table = (const JGeometry::TBox2<f32>*)lbl_80475340;
-            rect.i.set(table[idx].i);
-            rect.f.y = table[idx].f.y;
-            rect.f.x = table[idx].f.x;
-            rect.i.x += this_->field_0C.x;
-            f32 y = this_->field_0C.y;
-            rect.f.x += this_->field_0C.x;
-            rect.i.y += y;
-            rect.f.y += y;
-            fn_80239914((f32*)&rect, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
-        }
+        u8 idx = (this_->field_90 & 3) + *(s32*)((u8*)this_ + 0x230) * 4;
+        const JGeometry::TBox2<f32>* table = (const JGeometry::TBox2<f32>*)lbl_80475340;
+        rect.set(table[idx]);
+        rect.addPos(*(JGeometry::TVec2<f32>*)&this_->field_0C);
+        fn_80239914((f32*)&rect, *(s32*)((u8*)this_ + 0x4), *(void**)((u8*)this_ + 0x198));
     }
 }
 #pragma opt_propagation reset
