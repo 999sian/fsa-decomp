@@ -492,6 +492,24 @@ extern "C" BOOL fn_801F84C4(LinkPool* pool, LinkActor* actor) {
 }
 
 #pragma optimization_level 3
+// Collects the pool's active RAIL actors with this key; FALSE once max are found.
+static inline BOOL collectRails(ActorPool* pool, u32 key, PoolActor** out, s32* count, s32 max) {
+    s32 n = pool->mCount;
+    *count = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType == 'RAIL' &&
+            key == ((pool->mActors[i]->m90 >> 8) & 0xff))
+        {
+            out[*count] = pool->mActors[i];
+            (*count)++;
+            if (*count == max) {
+                return FALSE;
+            }
+        }
+    }
+    return TRUE;
+}
+
 extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* count, s32 max) {
     s32 n = pool->mCount;
     *count = 0;
@@ -517,15 +535,10 @@ extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     f32 best = 1000000.0f;
     for (s32 i = 0; i < pool->mCount; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->m1a8 == 1) {
-            f32 y;
-            f32 dx;
-            f32 dy;
-            dx = pos[0] - pool->mActors[i]->mX;
-            y = pos[1];
-            dy = y - pool->mActors[i]->mY;
-            f32 dx2 = dx * dx;
-            f32 dy2 = dy * dy;
-            f32 d = dx2 + dy2;
+            JGeometry::TVec2<f32> diff;
+            diff.x = pos[0] - pool->mActors[i]->mX;
+            diff.y = pos[1] - pool->mActors[i]->mY;
+            f32 d = square(diff.x) + square(diff.y);
             if (d < best) {
                 id = pool->mActors[i]->mId;
                 best = d;
@@ -535,6 +548,7 @@ extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     if (outDist != NULL) *outDist = best;
     return id;
 }
+#pragma optimization_level 3
 extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
     s32 id = -1;
     f32 best = 1000000.0f;
@@ -556,7 +570,7 @@ extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
     }
     return id;
 }
-
+#pragma optimization_level reset
 extern "C" s32 fn_801F76F0(ActorPool* pool, u32 type, s32 param, f32* pos, s32 exceptId) {
     f32 best = FLT_MAX;
     s32 id = -1;
