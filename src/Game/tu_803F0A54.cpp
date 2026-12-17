@@ -2281,10 +2281,10 @@ static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const 
 
 static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
     u64* tags = (u64*)(base + 0x158);
-    s32 first = row * 6;
+    u8* alphas = (u8*)menu + row * 6;
     tags += row * 6;
-    for (s32 i = 0; i < 6; i++, tags++) {
-        f32 alpha = menu->rowAlpha[0][first + i];
+    for (s32 i = 0; i < 6; i++, alphas++, tags++) {
+        f32 alpha = alphas[0x273];
         menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
     }
 }
@@ -2332,8 +2332,8 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
         s32 rowTime = menu->timer;
         if (rowTime > (int)k * 5) {
             if (rowTime < k * 5 + 8) {
+                menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
                 s32 row = *other;
-                menu->rowMotion[row] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
                 rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
                 if (rate < 0.0f) rate = 0.0f;
                 else if (rate > 1.0f) rate = 1.0f;
