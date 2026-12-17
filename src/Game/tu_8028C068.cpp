@@ -273,10 +273,18 @@ static inline f32 yasiReach(u32 flags) {
     return (f32)(s32)(((flags & 3) + 1) * 16);
 }
 
+// Grows the box by margin on every side (a negative margin shrinks it).
+static inline void yasiExpandBox(JGeometry::TBox2f& box, f32 margin) {
+    box.i.x -= margin;
+    box.i.y -= margin;
+    box.f.x += margin;
+    box.f.y += margin;
+}
+
 static inline u8 yasiKeepMove(u8* this_, f32 thr) {
     JGeometry::TVec3f sv(*(JGeometry::TVec3f*)(this_ + 0x3c));
-    if ((*(u32*)(this_ + 0x90) & 3) != 0 && lbl_80540508 == thr &&
-        PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= lbl_8054050C &&
+    if ((*(u32*)(this_ + 0x90) & 3) != 0 && 19.9f == thr &&
+        PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= 7.9f &&
         *(s32*)(this_ + 0x248) != 0) {
         if (!fn_8028C518(this_, *(s32*)(this_ + 0x248) - 1)) {
             return 0;
