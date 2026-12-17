@@ -254,9 +254,14 @@ struct HousObj {
     JGeometry::TVec3f vel;     // 0x03C
     u8 pad048[0x60 - 0x48];
     JGeometry::TBox2f box;     // 0x060: relative to pos
-    u8 pad070[0x198 - 0x70];
+    u8 pad070[0xc4 - 0x70];
+    u8 isCarried;              // 0x0C4
+    u8 pad0C5[0xc8 - 0xc5];
+    s32 carrier;               // 0x0C8: player
+    u8 pad0CC[0x198 - 0xcc];
     void* handle;              // 0x198
-    u8 pad19C[0x248 - 0x19c];
+    u8 pad19C[0x244 - 0x19c];
+    s32 type;                  // 0x244: HousType
     s32 pushTimer;             // 0x248: frames since the push started
     u8 tilesPlaced;            // 0x24C: its tiles are in the room map, so it's solid
     u8 pad24D[0x250 - 0x24d];
