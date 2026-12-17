@@ -435,123 +435,126 @@ static inline u16 tndrTileAt(f32 x, f32 y, s32 room) {
     JGeometry::TVec2<f32> pos(x, y);
     return fn_802265FC(&pos, room);
 }
-extern "C" void fn_801BFF04(char* this_) {
-    switch (*(s32*)(this_ + 0x248)) {
-    case 0:
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            *(s32*)(this_ + 0x2a8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-            if (*(s32*)(this_ + 0x2a8) >= 0) {
-                fn_801C0438(this_, 1);
+// Updates TNDR's target selection and transitions between rising, pursuing, charging, and descending.
+extern "C" void fn_801BFF04(TndrBehavior* tndr) {
+    switch (tndr->state) {
+    case TNDR_WAIT:
+        if (tndr->stateFrame >= tndr->stateDuration) {
+            tndr->targetPlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            if (tndr->targetPlayer >= 0) {
+                fn_801C0438((char*)tndr, TNDR_RISE);
             }
         }
         return;
-    case 1:
-        if (*(f32*)(this_ + 0x14) >= 18.0f) {
-            *(f32*)(this_ + 0x14) = 18.0f;
-            *(f32*)(this_ + 0x2ac) = (f32)(fn_801CD664(0x21) + 0x30);
-            *(s16*)(this_ + 0x2b0) = fn_801CD664(0x101) + 0x200;
+    case TNDR_RISE:
+        if (tndr->height >= 18.0f) {
+            tndr->height = 18.0f;
+            tndr->approachDistance = (f32)(fn_801CD664(0x21) + 0x30);
+            tndr->turnStep = fn_801CD664(0x101) + 0x200;
             if (fn_801CD664(2) == 0) {
-                *(u32*)(this_ + 0x230) &= ~0x2000;
+                tndr->flags &= ~0x2000;
             } else {
-                *(u32*)(this_ + 0x230) |= 0x2000;
+                tndr->flags |= 0x2000;
             }
-            fn_801C0438(this_, 2);
+            fn_801C0438((char*)tndr, TNDR_PURSUE);
         }
         return;
-    case 2: {
-        s32 a = *(s32*)(this_ + 0x2a8);
-        if (a < 0) goto findTarget;
-        if ( !fn_80230188(a) && !fn_801D0B44(this_, *(s32*)(this_ + 0x2a8))) {
-            s32 v = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-            if (v >= 0 && v != *(s32*)(this_ + 0x2a8) && fn_8022E438(v, *(s32*)(this_ + 0x2a8))) {
-                *(s32*)(this_ + 0x2a8) = v;
-                fn_801C0438(this_, 2);
+    case TNDR_PURSUE: {
+        s32 targetPlayer = tndr->targetPlayer;
+        if (targetPlayer < 0) goto findTarget;
+        if (!fn_80230188(targetPlayer) && !fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
+            s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                tndr->targetPlayer = candidatePlayer;
+                fn_801C0438((char*)tndr, TNDR_PURSUE);
             } else {
-                fn_801C0438(this_, 6);
+                fn_801C0438((char*)tndr, TNDR_DESCEND);
             }
             return;
         }
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250) && !fn_80230188(*(s32*)(this_ + 0x2a8))) {
-            f32 dist = fn_801D0DA0(this_, *(s32*)(this_ + 0x2a8), this_ + 0xc);
-            f32 t = lbl_8053ED38 + *(f32*)(this_ + 0x2ac);
-            if (dist <= t * t) {
-                fn_801C0438(this_, 3);
+        if (tndr->stateFrame >= tndr->stateDuration && !fn_80230188(tndr->targetPlayer)) {
+            f32 distanceSquared = fn_801D0DA0((char*)tndr, tndr->targetPlayer, &tndr->x);
+            f32 attackRange = lbl_8053ED38 + tndr->approachDistance;
+            if (distanceSquared <= attackRange * attackRange) {
+                fn_801C0438((char*)tndr, TNDR_PAUSE_BEFORE_CHARGE);
                 return;
             }
         }
-        fn_801C0634(this_);
+        fn_801C0634((char*)tndr);
         return;
     }
 findTarget:
-        *(s32*)(this_ + 0x2a8) = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-        if (*(s32*)(this_ + 0x2a8) >= 0) {
-            fn_801C0438(this_, 2);
+        tndr->targetPlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+        if (tndr->targetPlayer >= 0) {
+            fn_801C0438((char*)tndr, TNDR_PURSUE);
         } else {
-            fn_801C0634(this_);
+            fn_801C0634((char*)tndr);
         }
         return;
-    case 3:
-        if (*(s32*)(this_ + 0x24c) >= 0xf) {
-            if (!fn_801D0B44(this_, *(s32*)(this_ + 0x2a8))) {
-                s32 v = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-                if (v >= 0 && v != *(s32*)(this_ + 0x2a8) && fn_8022E438(v, *(s32*)(this_ + 0x2a8))) {
-                    *(s32*)(this_ + 0x2a8) = v;
-                    fn_801C0438(this_, 2);
+    case TNDR_PAUSE_BEFORE_CHARGE:
+        if (tndr->stateFrame >= TNDR_CHARGE_PAUSE_FRAMES) {
+            if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
+                s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                    tndr->targetPlayer = candidatePlayer;
+                    fn_801C0438((char*)tndr, TNDR_PURSUE);
                 } else {
-                    fn_801C0438(this_, 6);
+                    fn_801C0438((char*)tndr, TNDR_DESCEND);
                 }
             } else {
-                fn_801C0438(this_, 4);
+                fn_801C0438((char*)tndr, TNDR_CHARGE);
             }
         }
         return;
-    case 4:
-        if (*(s32*)(this_ + 0x24c) >= 0x32) {
-            if (!fn_801D0B44(this_, *(s32*)(this_ + 0x2a8))) {
-                s32 v = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-                if (v >= 0 && v != *(s32*)(this_ + 0x2a8) && fn_8022E438(v, *(s32*)(this_ + 0x2a8))) {
-                    *(s32*)(this_ + 0x2a8) = v;
-                    fn_801C0438(this_, 2);
+    case TNDR_CHARGE:
+        if (tndr->stateFrame >= TNDR_CHARGE_FRAMES) {
+            if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
+                s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+                if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                    tndr->targetPlayer = candidatePlayer;
+                    fn_801C0438((char*)tndr, TNDR_PURSUE);
                 } else {
-                    fn_801C0438(this_, 6);
+                    fn_801C0438((char*)tndr, TNDR_DESCEND);
                 }
             } else {
-                fn_801C0438(this_, 5);
+                fn_801C0438((char*)tndr, TNDR_RECOVER);
             }
         }
         return;
-    case 5:
-        if (!fn_801D0B44(this_, *(s32*)(this_ + 0x2a8))) {
-            s32 v = fn_801D05F8(this_, this_ + 0xc, lbl_8053ED38 * (f32)*(u8*)(this_ + 0x2b4));
-            if (v >= 0 && v != *(s32*)(this_ + 0x2a8) && fn_8022E438(v, *(s32*)(this_ + 0x2a8))) {
-                *(s32*)(this_ + 0x2a8) = v;
-                fn_801C0438(this_, 2);
+    case TNDR_RECOVER:
+        if (!fn_801D0B44((char*)tndr, tndr->targetPlayer)) {
+            s32 candidatePlayer = fn_801D05F8((char*)tndr, &tndr->x, lbl_8053ED38 * (f32)tndr->searchRangeInTiles);
+            if (candidatePlayer >= 0 && candidatePlayer != tndr->targetPlayer && fn_8022E438(candidatePlayer, tndr->targetPlayer)) {
+                tndr->targetPlayer = candidatePlayer;
+                fn_801C0438((char*)tndr, TNDR_PURSUE);
             } else {
-                fn_801C0438(this_, 6);
+                fn_801C0438((char*)tndr, TNDR_DESCEND);
             }
             return;
         }
-        fn_801C0634(this_);
-        if (*(s32*)(this_ + 0x24c) >= 0x14) {
-            fn_801C0438(this_, 2);
+        fn_801C0634((char*)tndr);
+        if (tndr->stateFrame >= TNDR_RECOVERY_FRAMES) {
+            fn_801C0438((char*)tndr, TNDR_PURSUE);
         }
         return;
-    case 6: {
-        if (!(*(f32*)(this_ + 0x14) <= 1.0f)) return;
-        *(f32*)(this_ + 0x14) = 1.0f;
-        u8 flag = 0;
-        s32 id = *(s32*)(this_ + 0x4);
-        u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-        if (manager[1][id+0x31df] != 0) {
-            if (tndrTileAt(*(f32*)(this_ + 0xc), 8.0f + (*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x14)), *(s32*)(this_ + 4)) == 2) {
-                flag = 1;
+    case TNDR_DESCEND: {
+        if (!(tndr->height <= 1.0f)) {
+            return;
+        }
+        tndr->height = 1.0f;
+        u8 riseAgain = 0;
+        s32 room = tndr->room;
+        u8 (*roomData)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+        if (roomData[1][room + 0x31df] != 0) {
+            if (tndrTileAt(tndr->x, 8.0f + (tndr->y - tndr->height), tndr->room) == 2) {
+                riseAgain = 1;
             }
         }
-        if (flag) {
-            *(s32*)(this_ + 0x2a8) = -1;
-            fn_801C0438(this_, 1);
+        if (riseAgain) {
+            tndr->targetPlayer = -1;
+            fn_801C0438((char*)tndr, TNDR_RISE);
         } else {
-            fn_801C0438(this_, 0);
+            fn_801C0438((char*)tndr, TNDR_WAIT);
         }
         break;
     }
