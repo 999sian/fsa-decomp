@@ -86,8 +86,16 @@ extern "C" void fn_801DADD0(void* record) {
     }
 }
 
-typedef void (*VFn)(void*);
-
+static inline void resetLinkedActors(const LinkMgr* mgr, s32 target) {
+    s32 count = mgr->mCount;
+    for (s32 i = 0; i < count; i++) {
+        ItemBase* actor = (ItemBase*)ActorPool_GetByHandle(GetActorPool(), mgr->mIds[i]);
+        if (actor != 0) {
+            *(s32*)((u8*)actor + 0x10c) = target;
+            actor->v07();
+        }
+    }
+}
 
 extern "C" void fn_801DAE24(const LinkMgr* mgr) {
     s32 i;
@@ -105,13 +113,15 @@ extern "C" void fn_801DAE24(const LinkMgr* mgr) {
 }
 
 extern "C" void fn_801DAEAC(LinkMgr* mgr, s32 id) {
+    s32 i;
     u8 found = 0;
     s32* ids = mgr->mIds;
-    s32 i;
+    s32 count;
     if (mgr->mCount <= 0) {
         return;
     }
-    for (i = 0; i < mgr->mCount; i++, ids++) {
+    i = found;
+    while (i < (count = mgr->mCount)) {
         if (!found) {
             if (id == *ids) {
                 found = 1;
@@ -119,9 +129,11 @@ extern "C" void fn_801DAEAC(LinkMgr* mgr, s32 id) {
         } else {
             ids[-1] = *ids;
         }
+        ++i;
+        ++ids;
     }
     if (found) {
-        mgr->mCount--;
+        mgr->mCount = count - 1;
     }
 }
 
