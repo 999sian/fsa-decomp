@@ -925,145 +925,146 @@ extern "C" void fn_800FB070(u8* this_);
 extern "C" void fn_801F6884(void* mgr);
 extern "C" void fn_80458FF0(void* p, u32 a, s32 b, s32 c);
 extern "C" void fn_8030C210(void* cam, void* pos);
-extern "C" void fn_800FABC0(char* this_) {
-    ((JGeometry::TBox2<f32>*)(this_ + 0x70))->set(-21.0f, -35.0f + *(f32*)(this_ + 0x14), 22.0f, -2.0f + *(f32*)(this_ + 0x14));
-    if (((ActorVT11*)this_)->v11(0.0f, -20.0f, 50.0f)) {
+// Updates WRTC's encounter state, camera, and animation each frame.
+extern "C" void fn_800FABC0(char* wrtc) {
+    ((JGeometry::TBox2<f32>*)(wrtc + 0x70))->set(-21.0f, -35.0f + *(f32*)(wrtc + 0x14), 22.0f, -2.0f + *(f32*)(wrtc + 0x14));
+    if (((ActorVT11*)wrtc)->v11(0.0f, -20.0f, 50.0f)) {
         return;
     }
-    if (!(*(u32*)(this_ + 0x238) & 1)) {
-        if (*(u32*)(this_ + 0x238) & 0x10) {
-            fn_801F2B7C(this_, 4, -1, 6);
+    if (!(*(u32*)(wrtc + 0x238) & 1)) {
+        if (*(u32*)(wrtc + 0x238) & 0x10) {
+            fn_801F2B7C(wrtc, 4, -1, 6);
         } else {
-            fn_801F2B7C(this_, 1, -1, 6);
+            fn_801F2B7C(wrtc, 1, -1, 6);
         }
     }
-    switch (*(u32*)(this_ + 0x230)) {
+    switch (*(u32*)(wrtc + 0x230)) {
     case 0:
-        fn_800FCCCC(this_);
+        fn_800FCCCC(wrtc);
         break;
     case 1:
-        *(u16*)(this_ + 0x2b0) = 0;
-        *(u16*)(this_ + 0x2ae) += *(u16*)(this_ + 0x2b0);
-        *(f32*)(this_ + 0x2a8) = 1.0f;
-        *(u16*)(this_ + 0x260) += 0x200;
-        *(f32*)(this_ + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(this_ + 0x260) & 0xffff) >> 5) * 2] + *(f32*)(this_ + 0x25c);
-        switch (*(u8*)(this_ + 0x254)) {
+        *(u16*)(wrtc + 0x2b0) = 0;
+        *(u16*)(wrtc + 0x2ae) += *(u16*)(wrtc + 0x2b0);
+        *(f32*)(wrtc + 0x2a8) = 1.0f;
+        *(u16*)(wrtc + 0x260) += 0x200;
+        *(f32*)(wrtc + 0x14) = 5.0f * sincosTable___5JMath[(((u32)*(u16*)(wrtc + 0x260) & 0xffff) >> 5) * 2] + *(f32*)(wrtc + 0x25c);
+        switch (*(u8*)(wrtc + 0x254)) {
         case 0: {
-            char* cam = *(char**)(lbl_8053AB10 + 0x30);
-            if (*(u8*)(cam + 0x284) == 0) {
-                *(u8*)(cam + 0x284) = 1;
-                *(f32*)(cam + 0x28c) = 0.05f;
+            char* cameraTransition = *(char**)(lbl_8053AB10 + 0x30);
+            if (*(u8*)(cameraTransition + 0x284) == 0) {
+                *(u8*)(cameraTransition + 0x284) = 1;
+                *(f32*)(cameraTransition + 0x28c) = 0.05f;
             }
-            char* cam2 = *(char**)(lbl_8053AB10 + 0x24);
-            f32 x;
-            f32 y;
-            y = *(f32*)(this_ + 0x10) - 20.0f;
-            x = *(f32*)(this_ + 0xc);
-            if (*(u8*)(cam2 + 0x7f5) == 0) {
-                *(u8*)(cam2 + 0x7f4) = 1;
-                *(s32*)(cam2 + 0x7f8) = 4;
-                *(f32*)(cam2 + 0x7fc) = x;
-                *(f32*)(cam2 + 0x800) = y;
-                *(f32*)(cam2 + 0x804) = 0.0f;
-                *(u8*)(cam2 + 0x7f6) = 0;
+            char* camera = *(char**)(lbl_8053AB10 + 0x24);
+            f32 focusX;
+            f32 focusY;
+            focusY = *(f32*)(wrtc + 0x10) - 20.0f;
+            focusX = *(f32*)(wrtc + 0xc);
+            if (*(u8*)(camera + 0x7f5) == 0) {
+                *(u8*)(camera + 0x7f4) = 1;
+                *(s32*)(camera + 0x7f8) = 4;
+                *(f32*)(camera + 0x7fc) = focusX;
+                *(f32*)(camera + 0x800) = focusY;
+                *(f32*)(camera + 0x804) = 0.0f;
+                *(u8*)(camera + 0x7f6) = 0;
             }
-            if (*(u8*)(this_ + 0x2ac) >= 0x18) {
+            if (*(u8*)(wrtc + 0x2ac) >= 0x18) {
                 fn_801F6884(GetActorPool());
                 fn_80458FF0(lbl_8053AF80, 0x1000004, 0, 0);
-                *(s32*)(this_ + 0x234) = 0;
-                *(u8*)(this_ + 0x254) += 1;
+                *(s32*)(wrtc + 0x234) = 0;
+                *(u8*)(wrtc + 0x254) += 1;
             }
             break;
         }
         case 1:
-            *(s32*)(this_ + 0x234) += 1;
-            if (*(s32*)(this_ + 0x234) > 100) {
-                *(s32*)(this_ + 0x27c) = 1;
-                *(s32*)(this_ + 0x230) = 2;
-                u32* rng = (u32*)((char*)lbl_8053AAF8 + 0xb4);
-                *rng = *rng * 0x19660d + 0x3c6ef35f;
-                u32 bits = (*rng >> 9) | 0x3f800000;
-                *(s32*)(this_ + 0x234) = (s32)(100.0f * (*(f32*)&bits - 1.0f)) + 200;
+            *(s32*)(wrtc + 0x234) += 1;
+            if (*(s32*)(wrtc + 0x234) > 100) {
+                *(s32*)(wrtc + 0x27c) = 1;
+                *(s32*)(wrtc + 0x230) = 2;
+                u32* randomSeed = (u32*)((char*)lbl_8053AAF8 + 0xb4);
+                *randomSeed = *randomSeed * 0x19660d + 0x3c6ef35f;
+                u32 sampleBits = (*randomSeed >> 9) | 0x3f800000;
+                *(s32*)(wrtc + 0x234) = (s32)(100.0f * (*(f32*)&sampleBits - 1.0f)) + 200;
             }
             break;
         }
         break;
     case 2:
-        fn_800FC984(this_);
+        fn_800FC984(wrtc);
         break;
     case 3:
-        fn_800FC4A8(this_);
+        fn_800FC4A8(wrtc);
         break;
     case 4:
-        fn_800FC128(this_);
+        fn_800FC128(wrtc);
         break;
     case 5:
-        fn_800FBD90(this_);
+        fn_800FBD90(wrtc);
         break;
     case 6:
-        fn_800FBA14(this_);
+        fn_800FBA14(wrtc);
         break;
     case 7:
-        fn_800FB32C(this_);
+        fn_800FB32C(wrtc);
         break;
     case 8:
-        fn_801F3D94(this_, 1);
-        if (*(u32*)(this_ + 0x268) != 0) {
-            *(u32*)(this_ + 0x268) += 0x2000;
-            if (*(u32*)(this_ + 0x268) > 0x20000) {
-                *(u32*)(this_ + 0x268) = 0;
+        fn_801F3D94(wrtc, 1);
+        if (*(u32*)(wrtc + 0x268) != 0) {
+            *(u32*)(wrtc + 0x268) += 0x2000;
+            if (*(u32*)(wrtc + 0x268) > 0x20000) {
+                *(u32*)(wrtc + 0x268) = 0;
             }
         }
-        if (*(s32*)(this_ + 0x234) == 0x3c) {
-            *(s32*)(this_ + 0x27c) = 0;
+        if (*(s32*)(wrtc + 0x234) == 0x3c) {
+            *(s32*)(wrtc + 0x27c) = 0;
         }
-        if (*(s32*)(this_ + 0x234) == 100) {
-            *(s32*)(this_ + 0x27c) = 2;
-            fn_801F0E34(this_, 0x4002a, 0);
+        if (*(s32*)(wrtc + 0x234) == 100) {
+            *(s32*)(wrtc + 0x27c) = 2;
+            fn_801F0E34(wrtc, 0x4002a, 0);
         }
-        if (*(s32*)(this_ + 0x234) > 0x96) {
-            *(f32*)(this_ + 0x14) = 0.0f;
-            *(u32*)(this_ + 0x238) |= 1;
-            *(u32*)(this_ + 0x238) |= 4;
-            *(s32*)(this_ + 0xb0) = 4;
-            *(f32*)(this_ + 0x3c) = 0.0f;
-            *(f32*)(this_ + 0x40) = 0.0f;
-            *(f32*)(this_ + 0x44) = 10.0f;
-            *(s32*)(this_ + 0x230) = 6;
-            *(s32*)(this_ + 0x268) = 1;
-            *(s32*)(this_ + 0x264) = 0;
-            if (!(*(u32*)(this_ + 0x238) & 8)) {
-                f32 r = (f32)*(s32*)(this_ + 0x108) / 480.0f;
-                if (r < 0.4f) {
-                    *(u8*)(this_ + 0x257) = 3;
+        if (*(s32*)(wrtc + 0x234) > 0x96) {
+            *(f32*)(wrtc + 0x14) = 0.0f;
+            *(u32*)(wrtc + 0x238) |= 1;
+            *(u32*)(wrtc + 0x238) |= 4;
+            *(s32*)(wrtc + 0xb0) = 4;
+            *(f32*)(wrtc + 0x3c) = 0.0f;
+            *(f32*)(wrtc + 0x40) = 0.0f;
+            *(f32*)(wrtc + 0x44) = 10.0f;
+            *(s32*)(wrtc + 0x230) = 6;
+            *(s32*)(wrtc + 0x268) = 1;
+            *(s32*)(wrtc + 0x264) = 0;
+            if (!(*(u32*)(wrtc + 0x238) & 8)) {
+                f32 healthFraction = (f32)*(s32*)(wrtc + 0x108) / 480.0f;
+                if (healthFraction < 0.4f) {
+                    *(u8*)(wrtc + 0x257) = 3;
                 } else {
-                    *(u8*)(this_ + 0x257) = 2;
+                    *(u8*)(wrtc + 0x257) = 2;
                 }
             }
-            fn_801F0E34(this_, 0x4002b, 0);
+            fn_801F0E34(wrtc, 0x4002b, 0);
         } else {
-            *(f32*)(this_ + 0x44) -= 0.2f;
-            *(f32*)(this_ + 0x14) += *(f32*)(this_ + 0x44);
-            if (*(f32*)(this_ + 0x14) <= 0.0f) {
-                *(f32*)(this_ + 0x14) = 0.0f;
-                *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(wrtc + 0x44) -= 0.2f;
+            *(f32*)(wrtc + 0x14) += *(f32*)(wrtc + 0x44);
+            if (*(f32*)(wrtc + 0x14) <= 0.0f) {
+                *(f32*)(wrtc + 0x14) = 0.0f;
+                *(f32*)(wrtc + 0x44) = 0.0f;
             }
-            *(s32*)(this_ + 0x234) += 1;
+            *(s32*)(wrtc + 0x234) += 1;
         }
         break;
     case 9:
-        fn_800FB070((u8*)this_);
+        fn_800FB070((u8*)wrtc);
         break;
     }
-    *(s32*)(this_ + 0x258) += 1;
-    *(u8*)(this_ + 0x2ac) = 0;
-    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
-    char* c = *(char**)(lbl_8053AB10 + 0x24);
-    if (*(u8*)(c + 0x179) == 0) {
-        *(u8*)(c + 0x178) = 1;
+    *(s32*)(wrtc + 0x258) += 1;
+    *(u8*)(wrtc + 0x2ac) = 0;
+    fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), wrtc + 0xc);
+    char* camera = *(char**)(lbl_8053AB10 + 0x24);
+    if (*(u8*)(camera + 0x179) == 0) {
+        *(u8*)(camera + 0x178) = 1;
     }
-    fn_800F802C(this_ + 0x290);
-    fn_800FA6B0(this_);
+    fn_800F802C(wrtc + 0x290);
+    fn_800FA6B0(wrtc);
 }
 
 extern "C" s32 fn_801F3D94(void* this_, s32 a);
