@@ -50,8 +50,6 @@ static inline f32 rand01(void) {
     u32 a = (*s >> 9) | 0x3f800000u;
     return *(f32*)&a - 1.0f;
 }
-static inline f32 randScaled(const f32 scale) { return scale * rand01(); }
-static inline s32 randInterval(const u8& range) { return (s32)randScaled(range); }
 extern "C" void Actor_CreateByID(void* manager, s32 procName, u32 param, Vec* pos, u32 flags, s32 r8, s32 r9);
 extern "C" void fn_8031FDC0(void* this_) {
     u8* obj = (u8*)this_;
