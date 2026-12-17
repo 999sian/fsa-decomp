@@ -968,187 +968,186 @@ extern "C" u32 fn_802A01F0(char* self, const volatile JGeometry::TVec2<f32>* pos
 }
 
 #pragma opt_lifetimes off
-extern "C" s32 fn_802A02A8(char* self, const volatile JGeometry::TVec2<f32>* pos, void* p3, s32 room) {
-    s32 n;
-    u32 work; // tile index, later the actor being looked at
+// Handles lifting a tile, replacing it on the map and returning the kind of object to spawn.
+extern "C" s32 fn_802A02A8(char* waveController, const volatile JGeometry::TVec2<f32>* liftPosition, void* playerSlot, s32 room) {
+    s32 flagSlotOrActorCount;
+    u32 tileIndexOrActor;
     f32 x, y;
-    JGeometry::TVec2<f32> p;
-    y = pos->y;
-    x = pos->x;
-    JGeometry::TVec2<f32> t;
-    t.y = y;
-    t.x = x;
-    *(s32*)(self + 0x20) = fn_80226BC4(&t, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    s32 result = -1;
-    s32 tile = 0x79;
-    switch (*(u16*)(self + 0x24)) {
+    JGeometry::TVec2<f32> actorPosition2D;
+    y = liftPosition->y;
+    x = liftPosition->x;
+    JGeometry::TVec2<f32> tilePosition;
+    tilePosition.y = y;
+    tilePosition.x = x;
+    *(s32*)(waveController + 0x20) = fn_80226BC4(&tilePosition, room);
+    *(u16*)(waveController + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(waveController + 0x20));
+    s32 pickupKind = -1;
+    s32 replacementTile = 0x79;
+    switch (*(u16*)(waveController + 0x24)) {
     case 0x69: {
-        JGeometry::TVec2<f32> q;
+        JGeometry::TVec2<f32> flagPosition;
         f32 x, y;
-        y = pos->y;
-        x = pos->x;
-        q.y = y;
-        q.x = x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        work = *(s32*)(self + 0x20);
+        y = liftPosition->y;
+        x = liftPosition->x;
+        flagPosition.y = y;
+        flagPosition.x = x;
+        waveController = (char*)lbl_8053AC98;
+        *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
+        tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, work, 0x7a);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x7a);
+        flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
+        if (flagSlotOrActorCount != -1) {
+            fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
         }
-        fn_80230FD0((s32)p3, 0x20007);
+        fn_80230FD0((s32)playerSlot, 0x20007);
         fn_80458880(lbl_8053AF80, 3, -1);
         return 0;
     }
     case 0x16:
     case 0x17:
-        if ((u8)fn_802A0800(self, p3, room) == 1) {
+        if ((u8)fn_802A0800(waveController, playerSlot, room) == 1) {
             return 0x25;
         }
         return -1;
     case 0x68: {
-        JGeometry::TVec2<f32> q;
+        JGeometry::TVec2<f32> flagPosition;
         f32 x, y;
-        y = pos->y;
-        x = pos->x;
-        q.y = y;
-        q.x = x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        work = *(s32*)(self + 0x20);
+        y = liftPosition->y;
+        x = liftPosition->x;
+        flagPosition.y = y;
+        flagPosition.x = x;
+        waveController = (char*)lbl_8053AC98;
+        *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
+        tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, work, 0x12);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x12);
+        flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
+        if (flagSlotOrActorCount != -1) {
+            fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
         }
-        fn_80230FD0((s32)p3, 0x20007);
+        fn_80230FD0((s32)playerSlot, 0x20007);
         return 0;
     }
     case 0x70:
-        result = 0;
+        pickupKind = 0;
         break;
     case 0x75:
-        result = 1;
+        pickupKind = 1;
         break;
     case 0x6a: {
-        JGeometry::TVec2<f32> q;
+        JGeometry::TVec2<f32> flagPosition;
         f32 x, y;
-        y = pos->y;
-        x = pos->x;
-        q.y = y;
-        q.x = x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        work = *(s32*)(self + 0x20);
+        y = liftPosition->y;
+        x = liftPosition->x;
+        flagPosition.y = y;
+        flagPosition.x = x;
+        waveController = (char*)lbl_8053AC98;
+        *(s32*)(waveController + 0x20) = fn_80226BC4(&flagPosition, room & 0xfe);
+        tileIndexOrActor = *(s32*)(waveController + 0x20);
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, work, 0x50);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndexOrActor, 0x50);
+        flagSlotOrActorCount = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(waveController + 0x20));
+        if (flagSlotOrActorCount != -1) {
+            fn_802D7D00(fn_802D6A9C(), room, flagSlotOrActorCount, 1);
         }
-        fn_80230FD0((s32)p3, 0x20007);
+        fn_80230FD0((s32)playerSlot, 0x20007);
         return 0;
     }
     case 0x6b:
-        result = 3;
+        pickupKind = 3;
         break;
     case 0x72:
     case 0x82:
-        result = 5;
-        if (*(u16*)(self + 0x24) == 0x72) {
-            tile = 0x7c;
+        pickupKind = 5;
+        if (*(u16*)(waveController + 0x24) == 0x72) {
+            replacementTile = 0x7c;
         } else {
-            tile = 0x83;
+            replacementTile = 0x83;
         }
         break;
     case 0x5f:
-        result = 0x27;
-        tile = 0x83;
+        pickupKind = 0x27;
+        replacementTile = 0x83;
         break;
     case 0x71:
-        result = 7;
-        tile = 0x7b;
+        pickupKind = 7;
+        replacementTile = 0x7b;
         break;
     case 0x40:
-        result = 0x18;
-        tile = 0x11;
+        pickupKind = 0x18;
+        replacementTile = 0x11;
         break;
     case 0x41:
-        result = 0x19;
-        tile = 0x12;
+        pickupKind = 0x19;
+        replacementTile = 0x12;
         break;
     case 0x42:
-        result = 0x1a;
-        tile = 0x11;
+        pickupKind = 0x1a;
+        replacementTile = 0x11;
         break;
     case 0x43:
-        result = 0x1b;
-        tile = 0x50;
+        pickupKind = 0x1b;
+        replacementTile = 0x50;
         break;
     case 0x44:
-        result = 0x1c;
-        tile = 0x11;
+        pickupKind = 0x1c;
+        replacementTile = 0x11;
         break;
     case 0x45:
-        result = 0x1d;
-        tile = 0x15;
+        pickupKind = 0x1d;
+        replacementTile = 0x15;
         break;
     case 0x46:
-        result = 0x1e;
-        tile = 0x14;
+        pickupKind = 0x1e;
+        replacementTile = 0x14;
         break;
     case 0x47:
-        result = 0x1f;
-        tile = 0x15;
+        pickupKind = 0x1f;
+        replacementTile = 0x15;
         break;
     case 0x48:
-        result = 0x20;
-        tile = 0x52;
+        pickupKind = 0x20;
+        replacementTile = 0x52;
         break;
     case 0x49:
-        result = 0x21;
-        tile = 0x15;
+        pickupKind = 0x21;
+        replacementTile = 0x15;
         break;
     case 0x4e:
-        result = 0x22;
-        tile = 0x11;
+        pickupKind = 0x22;
+        replacementTile = 0x11;
         break;
     case 0x4f:
-        result = 0x23;
-        tile = 0x11;
+        pickupKind = 0x23;
+        replacementTile = 0x11;
         break;
     }
-    if (result != -1 && result != 0x25 && result != 0xc) {
-        if (result == 0x19) {
-            s32 i;
-            s32 off;
-            WaveRetileAt((const JGeometry::TVec2<f32>*)pos, room, tile);
-            fn_80230FD0((s32)p3, 0x20007);
-
-            // Remove the 'TBO2' actor standing on this tile.
-            n = *(s32*)((char*)GetActorPool() + 0x1008);
-            for (i = 0, off = 0; i < n; off += 4, i++) {
-                work = *(u32*)((char*)GetActorPool() + off + 8);
-                if (work != 0 && *(u32*)(work + 0x1a0) == 'TBO2' && room == *(s32*)(work + 4)) {
-                    JGeometry::TVec3<f32> ap = *(JGeometry::TVec3<f32>*)(work + 0xc);
-                    p.x = ap.x;
-                    p.y = ap.y;
-                    if (*(s32*)(self + 0x20) == fn_80226BC4(&p, room)) {
-                        ((Actor*)work)->detach();
+    if (pickupKind != -1 && pickupKind != 0x25 && pickupKind != 0xc) {
+        if (pickupKind == 0x19) {
+            s32 actorIndex;
+            s32 actorSlotOffset;
+            WaveRetileAt((const JGeometry::TVec2<f32>*)liftPosition, room, replacementTile);
+            fn_80230FD0((s32)playerSlot, 0x20007);
+            flagSlotOrActorCount = *(s32*)((char*)GetActorPool() + 0x1008);
+            for (actorIndex = 0, actorSlotOffset = 0; actorIndex < flagSlotOrActorCount; actorSlotOffset += 4, actorIndex++) {
+                tileIndexOrActor = *(u32*)((char*)GetActorPool() + actorSlotOffset + 8);
+                if (tileIndexOrActor != 0 && *(u32*)(tileIndexOrActor + 0x1a0) == 'TBO2' && room == *(s32*)(tileIndexOrActor + 4)) {
+                    JGeometry::TVec3<f32> actorPosition = *(JGeometry::TVec3<f32>*)(tileIndexOrActor + 0xc);
+                    actorPosition2D.x = actorPosition.x;
+                    actorPosition2D.y = actorPosition.y;
+                    if (*(s32*)(waveController + 0x20) == fn_80226BC4(&actorPosition2D, room)) {
+                        ((Actor*)tileIndexOrActor)->detach();
                         break;
                     }
                 }
             }
         } else {
-            WaveMgrSetTileAt((const JGeometry::TVec2<f32>*)pos, room, tile);
-            fn_80230FD0((s32)p3, 0x20007);
+            WaveMgrSetTileAt((const JGeometry::TVec2<f32>*)liftPosition, room, replacementTile);
+            fn_80230FD0((s32)playerSlot, 0x20007);
         }
     }
-    return result;
+    return pickupKind;
 }
 #pragma opt_lifetimes reset
 extern "C" u8 IsPlayerLinked(void* a);
