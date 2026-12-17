@@ -1167,6 +1167,14 @@ extern "C" void fn_8010E2D4(void* this_, s32 param) {
     }
 }
 
+// The velocity that covers the way from one point to another in so many frames.
+static inline void DMZLSetVelocity(JGeometry::TVec3<f32>* velocity, JGeometry::TVec3<f32>& to,
+                                   const JGeometry::TVec3<f32>& from, f32 frames) {
+    JGeometry::TVec3<f32> way;
+    way = to - from;
+    *velocity = JGeometry::TVec3<f32>(way.x / frames, way.y / frames, way.z / frames);
+}
+
 // Shows effect 0x33B a little below her position.
 static inline void DMZLSpawnEffect33B(u8* p) {
     JGeometry::TVec3<f32> pos;
