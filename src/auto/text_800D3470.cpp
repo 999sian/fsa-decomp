@@ -2212,15 +2212,17 @@ extern "C" void fn_800DA8F8(void) {
     __GDWrite(0x40);
 }
 
-extern "C" void fn_800DABCC(u8* p) {
+// Write the fog-disabled pixel engine settings to the current display list.
+extern "C" void fn_800DABCC(J3DPEBlockFogOff* block) {
     GDOverflowCheck(0x1e);
-    J3DAlphaComp* a = (J3DAlphaComp*)(p + 4);
-    u8 ref1 = a->mRef1;
-    u8 ref0 = a->mRef0;
-    J3DGDSetAlphaCompare((GXCompare)a->getComp0(), ref0, (GXAlphaOp)a->getOp(), (GXCompare)a->getComp1(), ref1);
-    ((J3DBlend*)(p + 8))->load(p[0xf]);
-    ((J3DZMode*)(p + 0xc))->load();
-    J3DGDSetZCompLoc(p[0xe]);
+    J3DAlphaComp* alphaCompare = &block->mAlphaComp;
+    u8 ref1 = alphaCompare->mRef1;
+    u8 ref0 = alphaCompare->mRef0;
+    J3DGDSetAlphaCompare((GXCompare)alphaCompare->getComp0(), ref0, (GXAlphaOp)alphaCompare->getOp(),
+                         (GXCompare)alphaCompare->getComp1(), ref1);
+    block->mBlend.load(block->mDither);
+    block->mZMode.load();
+    J3DGDSetZCompLoc(block->mZCompLoc);
 }
 
 extern u8 j3dZModeTable[96];
