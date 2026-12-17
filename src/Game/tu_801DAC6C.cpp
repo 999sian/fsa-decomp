@@ -101,31 +101,50 @@ extern "C" void fn_801DAE24(const LinkMgr* mgr) {
     }
 }
 #pragma opt_propagation reset
+#pragma opt_propagation off
+
+// Removes the first entry equal to id, moving the later ones down.
+static inline void removeId(s32* count, s32* ids, s32 id) {
+    s32 n;
+    s32* p = ids;
+    u8 found = 0;
+    if (*count <= 0) return;
+    for (s32 i = 0; i < (n = *count); i++, p++) {
+        if (!found) {
+            if (id == *p) {
+                found = 1;
+            }
+        } else {
+            p[-1] = *p;
+        }
+    }
+    if (found) {
+        *count = n - 1;
+    }
+}
+
 extern "C" void fn_801DAEAC(LinkMgr* mgr, s32 id) {
     s32 i;
-    u8 found = 0;
+    s32 found = 0;
     s32* ids = mgr->mIds;
     s32 count;
     if (mgr->mCount <= 0) {
         return;
     }
-    i = found;
-    while (i < (count = mgr->mCount)) {
-        if (!found) {
+    for (i = found; i < (count = mgr->mCount); i++, ids++) {
+        if (!(u8)found) {
             if (id == *ids) {
                 found = 1;
             }
         } else {
             ids[-1] = *ids;
         }
-        ++i;
-        ++ids;
     }
-    if (found) {
+    if ((u8)found) {
         mgr->mCount = count - 1;
     }
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_801DAF14(LinkMgr* mgr, s32 id) {
     if (mgr->mCount < 30) {
         mgr->mIds[mgr->mCount] = id;
