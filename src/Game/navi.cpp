@@ -93,10 +93,61 @@ extern const f32 lbl_8053FD88;
 extern const f32 lbl_8053FD58;
 extern const f32 lbl_8053FD60;
 extern const f32 lbl_8053FD5C;
-static inline void navi_setColor(s32 i, s32 c) {
-    NaviVec v(((f32*)GetPlayerPosition(i))[0], ((f32*)GetPlayerPosition(i))[1], lbl_8053FD58);
-    fn_80230498(i, &v, c + 0x3c, 0xff, -0x80, -0x80, 1);
-}
+
+/* NaviActor::mState */
+enum NaviState {
+    NAVI_STATE_OPENING_WAIT = 0,    /* 0-2: only in the rooms where the game starts */
+    NAVI_STATE_OPENING_FLASH = 1,   /* effects where the players stand */
+    NAVI_STATE_OPENING_PLAYERS = 2, /* the players are shown */
+    NAVI_STATE_HIDDEN = 3,          /* until a player comes near; entering it again removes her */
+    NAVI_STATE_APPEAR = 4,          /* spirals outwards */
+    NAVI_STATE_WAIT_TALK = 5,
+    NAVI_STATE_TALK = 6,
+    NAVI_STATE_DISAPPEAR = 7,       /* spirals back inwards */
+    NAVI_STATE_RISE_WAIT = 8,
+    NAVI_STATE_RISE = 9,            /* flies up and fades out */
+    NAVI_STATE_FLY_AWAY = 10
+};
+
+/* NaviActor::mFlags */
+enum NaviFlag {
+    NAVI_FLAG_LEADER = 0x2000,           /* the one that talks and controls the players */
+    NAVI_FLAG_GROUP = 0x4000,            /* one of several, see CompanionRegistry_GetOrInit */
+    NAVI_FLAG_FLY_AWAY = 0x8000,         /* flies away after talking */
+    NAVI_FLAG_NEAR_PLAYER = 0x10000,     /* circles the player, not her starting position */
+    NAVI_FLAG_OPENING = 0x20000,
+    NAVI_FLAG_PLAYERS_RELEASED = 0x40000 /* fn_80230534 was called */
+};
+
+/* Actor 'NAVI': the fairy. */
+struct NaviActor {
+    /* 0x000 */ void* mVtable;
+    /* 0x004 */ s32 mRoomId;
+    /* 0x008 */ u32 field_08;
+    /* 0x00C */ NaviVec mPos;
+    /* 0x018 */ u8 _pad18[0x24 - 0x18];
+    /* 0x024 */ NaviVec mHomePos;
+    /* 0x030 */ u8 _pad30[0x230 - 0x30];
+    /* 0x230 */ u32 mFlags;             /* NaviFlag */
+    /* 0x234 */ u8 _pad234[0x248 - 0x234];
+    /* 0x248 */ s32 mState;             /* NaviState */
+    /* 0x24C */ s32 mStateTimer;
+    /* 0x250 */ s32 mRiseDelay;
+    /* 0x254 */ u8 _pad254[0x2A8 - 0x254];
+    /* 0x2A8 */ s32 mMessageId;
+    /* 0x2AC */ u8 mColor;              /* 0-5 */
+    /* 0x2AD */ u8 mRange;              /* how near a player has to be */
+    /* 0x2B0 */ s32 mAppearSwitch;      /* 0 = none */
+    /* 0x2B4 */ s32 mPlayer;            /* the player she came to, -1 = none */
+    /* 0x2B8 */ f32 mAlpha;
+    /* 0x2BC */ f32 mOrbitRadius;
+    /* 0x2C0 */ f32 mOrbitX, mOrbitY;   /* where she flies to next */
+    /* 0x2C8 */ f32 mCenterX, mCenterY; /* what she circles */
+    /* 0x2D0 */ void* mColorEmitter;    /* tinted with her color */
+    /* 0x2D4 */ void* mEmitter;
+};
+
+extern const u8 lbl_8046A7AC[]; /* RGB for each mColor */
 static inline void* navi_effect(s32 room, const NaviVec& pos, const u16& id) {
     u16 kind = id;
     return SpawnParticleEffect(room, (void*)&pos, kind, 0, 0, 0, 0, 1, 1.0f);
