@@ -821,6 +821,21 @@ inline BOOL isOutOfOrder(const char* p, s32& linked, s32& n) {
     s32 order = linkOrder(p);
     return order != linkRankInto(p, linked, n);
 }
+inline s32 countLinkedBefore(s32 linked, s32 n) {
+    s32 c = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (linked == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 linkRankFrom(const char* p, s32 linked) {
+    if (linked < 0) {
+        return 0;
+    }
+    return countLinkedBefore(linked, S32(p, 4)) + 1;
+}
 inline void countIfLinked(const char* p, s32 i, s32& c) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
