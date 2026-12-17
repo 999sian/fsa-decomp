@@ -72,10 +72,10 @@ struct SkulActor {
 };
 
 extern "C" char lbl_804A8588[];
-extern "C" const f32 lbl_805409D8;
-extern "C" const f32 lbl_805409DC;
-extern "C" const f32 lbl_805409E0;
-extern "C" const f32 lbl_805409E4;
+extern "C" const f32 lbl_805409D8; /* 1.0f */
+extern "C" const f32 lbl_805409DC; /* 0.0f */
+extern "C" const f32 lbl_805409E0; /* -1.0f */
+extern "C" const f32 lbl_805409E4; /* 3.0f */
 extern "C" void __dt__5ActorFv(Actor*, s32);
 extern "C" Actor* fn_802B214C(Actor* param_1, s16 param_2)
 {
