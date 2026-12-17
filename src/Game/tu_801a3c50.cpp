@@ -3,6 +3,7 @@
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
+#include "Game/SpriteDrawParam.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "std/math.h"
 #include "JSystem/JMath/JMath.h"
