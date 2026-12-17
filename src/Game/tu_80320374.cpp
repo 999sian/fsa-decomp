@@ -374,67 +374,75 @@ static inline void tu320RotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
 
 
 
-extern "C" void fn_80320D18(char* p) {
-    if (*(s32*)(p + 0x230) == 0 && *(s32*)(p + 0x278) <= 180) {
-        if ((*(s32*)(p + 0x278) & 2) == 0) return;
+/*
+ * Draws the item roulette with the picture of the item it shows, on the TV or the player's GBA screen. It
+ * blinks when it's about to disappear and while its carrier holds the chosen item, shrinks when it falls into
+ * a hole, and takes the colour of the player holding it. Some items are swapped for others first, by the same
+ * rules fn_80320374 uses to create them.
+ */
+extern "C" void fn_80320D18(RouletteActor* this_) {
+    if (this_->mState == ROULETTE_STATE_LYING && this_->mLifetime <= 180) {
+        if ((this_->mLifetime & 2) == 0) return;
     }
-    if (*(u16*)(p + 0x94) == 0 && *(s32*)(p + 0x230) == 4 && *(u8*)(p + 0xc4) == 1) {
-        if (*(s32*)(p + 0x248) % 30 >= 15) return;
+    if (this_->field_94 == 0 && this_->mState == ROULETTE_STATE_CHOSEN && this_->field_C4 == 1) {
+        if (this_->mPictureTimer % 30 >= 15) return;
     }
-    if (*(s32*)(p + 0x2b0) >= 6) return;
-    if (*(u8*)(p + 0x28c) != 0) {
+    if (this_->mHidingPlace >= 6) return;
+    if (this_->mAlpha != 0) {
         s32 alpha;
-        s32 sync;
-        sync = 0;
+        s32 usePlayerColor;
+        usePlayerColor = 0;
         alpha = -1;
-        TlwpDrawParam rec;
-        f32 m[3][4];
-        ((u8*)&rec.key)[3] = *(u8*)(p + 0x28c);
-        rec.f2d = 1;
-        rec.color = 1;
-        rec.palette = 1;
-        if (*(s32*)(p + 0x2a8) == 1) {
-            PSMTXIdentity(m);
-            f32 angle = *(f32*)(p + 0x238);
-            f32 scale = *(f32*)(p + 0x234);
-            tu320RotMtx(m, lbl_80541AE0, angle, lbl_80541AE0, scale);
-            rec.c = m;
-            rec.color = 0;
-            rec.palette = 0;
+        TlwpDrawParam param;
+        f32 mtx[3][4];
+        ((u8*)&param.key)[3] = this_->mAlpha;
+        param.f2d = 1;
+        param.color = 1;
+        param.palette = 1;
+        if (this_->mFalling == 1) {
+            PSMTXIdentity(mtx);
+            f32 angle = this_->mAngle;
+            f32 scale = this_->mScale;
+            tu320RotMtx(mtx, lbl_80541AE0, angle, lbl_80541AE0, scale);
+            param.c = mtx;
+            param.color = 0;
+            param.palette = 0;
             alpha = -1;
         }
-        if (*(u8*)(p + 0xc4) != 0) {
-            rec.f20 = 0;
-            rec.color = fn_8023CB24(*(void**)(p + 0xc8)) + 1;
-            rec.palette = fn_8023CA88(*(void**)(p + 0xc8));
-            sync = 1;
-        } else if (*(s32*)(p + 0x230) == 5 || *(s32*)(p + 0x230) == 6) {
-            rec.f20 = 0;
-            rec.color = fn_8023CB24(*(void**)(p + 0x29c)) + 1;
-            rec.palette = fn_8023CA88(*(void**)(p + 0x29c));
-            sync = 1;
+        // field_C4: a player carries it, field_C8: which one
+        if (this_->field_C4 != 0) {
+            param.f20 = 0;
+            param.color = fn_8023CB24((void*)this_->field_C8) + 1;
+            param.palette = fn_8023CA88((void*)this_->field_C8);
+            usePlayerColor = 1;
+        } else if (this_->mState == ROULETTE_STATE_LIFTING || this_->mState == ROULETTE_STATE_LIFTED) {
+            param.f20 = 0;
+            param.color = fn_8023CB24((void*)this_->mTouchingPlayer) + 1;
+            param.palette = fn_8023CA88((void*)this_->mTouchingPlayer);
+            usePlayerColor = 1;
         }
-        s32 kind = *(s32*)(p + 0x264);
+        s32 picture = this_->mShownItem;
         if (*(u8*)(lbl_8053AAF8 + 0x7f) == 1) {
             if (*(u8*)(lbl_8053AAF8 + 0x7e) == 1) {
-                if (kind == 8) {
-                    if (fn_802DE814() == 0 && *(u8*)(p + 0x2ad) == 1) kind = 3;
-                } else if (kind == 4) {
-                    if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) kind = 3;
+                if (picture == ROULETTE_ITEM_NIWA_0x38) {
+                    if (fn_802DE814() == 0 && this_->mOwnerFarBehind == 1) picture = ROULETTE_ITEM_NIWA_0x32;
+                } else if (picture == ROULETTE_ITEM_NIWA) {
+                    if (fn_802DE814() == 0 && fn_80138A30(lbl_8053AAF8) == 2) picture = ROULETTE_ITEM_NIWA_0x32;
                 }
             }
-            if (kind == 7) {
-                if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(*(s32*)(p + 0x23c))) != 16) kind = 6;
+            if (picture == ROULETTE_ITEM_HEART) {
+                if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(this_->mOwner)) != 16) picture = ROULETTE_ITEM_RUPEE;
             }
-            if (kind == 2) {
-                if (fn_802D7948(fn_802D6A9C()) != 0 || *(s32*)(p + 4) >= 8) kind = 6;
+            if (picture == ROULETTE_ITEM_CARROT) {
+                if (fn_802D7948(fn_802D6A9C()) != 0 || (s32)this_->mRoom >= 8) picture = ROULETTE_ITEM_RUPEE;
             }
         }
-        if (kind == 2) kind = 8;
-        else if (kind == 8) kind = 4;
-        else if (kind == 4) kind = 10;
-        fn_801F06F0(p, lbl_8047182C, kind + 0x90, &rec, alpha, lbl_80541AEC, lbl_80541AEC);
-        fn_803075AC(*(s32*)(p + 0x198), *(s32*)(p + 4), p + 0xc, kind + 0x90, 0, 2, -1, sync, 0, 0);
+        // The pictures of these three aren't in the items' order.
+        if (picture == ROULETTE_ITEM_CARROT) picture = 8;
+        else if (picture == ROULETTE_ITEM_NIWA_0x38) picture = 4;
+        else if (picture == ROULETTE_ITEM_NIWA) picture = 10;
+        fn_801F06F0(this_, lbl_8047182C, picture + 0x90, &param, alpha, lbl_80541AEC, lbl_80541AEC);
+        fn_803075AC(this_->field_198, this_->mRoom, &this_->mPos, picture + 0x90, 0, 2, -1, usePlayerColor, 0, 0);
     }
 }
 
