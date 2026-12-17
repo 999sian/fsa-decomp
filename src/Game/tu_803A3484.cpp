@@ -604,96 +604,97 @@ struct WaveController {
     u8 pad[0x5c];
 };
 
-extern "C" u8* fn_803A59E0(u8* self) {
-    void* tmp;
-    char* names = lbl_80475F58;
-    *(void**)self = lbl_804AF820;
-    __construct_array(self + 0x90, (void*)fn_8016FDE0, NULL, 0x1c, 4);
+extern "C" u8* fn_803A59E0(u8* titleScreen) {
+    // Load the press-start screen, its textures, and the animated models in a dedicated heap.
+    void* resourceOrPreviousHeap;
+    char* resourceNames = lbl_80475F58;
+    *(void**)titleScreen = lbl_804AF820;
+    __construct_array(titleScreen + 0x90, (void*)fn_8016FDE0, NULL, 0x1c, 4);
     getTotalFreeSize__7JKRHeapFv(*(void**)(lbl_80529DEC + 0x8));
-    lbl_8053AD88 = self;
-    *(J2DScreen**)(self + 0x4) = new J2DScreen();
-    u8* tbl = lbl_80529DEC;
-    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(self + 0x4), names + 0x164, 0x1100000, *(void**)(tbl + 0x24));
-    *(void**)(self + 0x24) = load__20J2DAnmLoaderDataBaseFPCv(getGlbResource__13JKRFileLoaderFPCcP13JKRFileLoader(names + 0x170, *(void**)(tbl + 0x24)));
-    (*(J2DScreen**)(self + 0x4))->setAnimation(*(J2DAnmTextureSRTKey**)(self + 0x24));
-    (*(J2DScreen**)(self + 0x4))->search(0x50636d61726bULL)->hide();
-    self[0x14e] = (*(J2DScreen**)(self + 0x4))->search(0x7072737374727431ULL)->getAlpha();
-    self[0x14f] = (*(J2DScreen**)(self + 0x4))->search(0x7072737374727432ULL)->getAlpha();
+    lbl_8053AD88 = titleScreen;
+    *(J2DScreen**)(titleScreen + 0x4) = new J2DScreen();
+    u8* archiveState = lbl_80529DEC;
+    setPriority__9J2DScreenFPCcUlP10JKRArchive(*(void**)(titleScreen + 0x4), resourceNames + 0x164, 0x1100000, *(void**)(archiveState + 0x24));
+    *(void**)(titleScreen + 0x24) = load__20J2DAnmLoaderDataBaseFPCv(getGlbResource__13JKRFileLoaderFPCcP13JKRFileLoader(resourceNames + 0x170, *(void**)(archiveState + 0x24)));
+    (*(J2DScreen**)(titleScreen + 0x4))->setAnimation(*(J2DAnmTextureSRTKey**)(titleScreen + 0x24));
+    (*(J2DScreen**)(titleScreen + 0x4))->search(0x50636d61726bULL)->hide();
+    titleScreen[0x14e] = (*(J2DScreen**)(titleScreen + 0x4))->search(0x7072737374727431ULL)->getAlpha();
+    titleScreen[0x14f] = (*(J2DScreen**)(titleScreen + 0x4))->search(0x7072737374727432ULL)->getAlpha();
 
-    tmp = fn_80403204(0x54494d47, names + 0x17c);
-    *(J2DPicture**)(self + 0x8) = new J2DPicture((const ResTIMG*)tmp);
-    *(TObj1c**)(self + 0x48) = new TObj1c();
-    tmp = fn_80403244(0x54494d47, names + 0x190);
-    *(J2DPicture**)(self + 0xc) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = fn_80403244(0x54494d47, names + 0x1a8);
-    *(J2DPicture**)(self + 0x10) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = fn_80403244(0x54494d47, names + 0x1c0);
-    *(J2DPicture**)(self + 0x14) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = fn_80403244(0x54494d47, names + 0x1d4);
-    *(J2DPicture**)(self + 0x18) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = fn_80403244(0x54494d47, names + 0x1e8);
-    *(J2DPicture**)(self + 0x1c) = new J2DPicture((const ResTIMG*)tmp);
-    tmp = GetSharedArchiveResource(0x54494d47, names + 0x1fc);
-    *(J2DPicture**)(self + 0x20) = new J2DPicture((const ResTIMG*)tmp);
-    (*(J2DPicture**)(self + 0x20))->setBlackWhite(JUtility::TColor(0x08, 0x18, 0x28, 0xff), JUtility::TColor(0, 0, 0, 0));
+    resourceOrPreviousHeap = fn_80403204('TIMG', resourceNames + 0x17c);
+    *(J2DPicture**)(titleScreen + 0x8) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    *(TObj1c**)(titleScreen + 0x48) = new TObj1c();
+    resourceOrPreviousHeap = fn_80403244('TIMG', resourceNames + 0x190);
+    *(J2DPicture**)(titleScreen + 0xc) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    resourceOrPreviousHeap = fn_80403244('TIMG', resourceNames + 0x1a8);
+    *(J2DPicture**)(titleScreen + 0x10) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    resourceOrPreviousHeap = fn_80403244('TIMG', resourceNames + 0x1c0);
+    *(J2DPicture**)(titleScreen + 0x14) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    resourceOrPreviousHeap = fn_80403244('TIMG', resourceNames + 0x1d4);
+    *(J2DPicture**)(titleScreen + 0x18) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    resourceOrPreviousHeap = fn_80403244('TIMG', resourceNames + 0x1e8);
+    *(J2DPicture**)(titleScreen + 0x1c) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    resourceOrPreviousHeap = GetSharedArchiveResource('TIMG', resourceNames + 0x1fc);
+    *(J2DPicture**)(titleScreen + 0x20) = new J2DPicture((const ResTIMG*)resourceOrPreviousHeap);
+    (*(J2DPicture**)(titleScreen + 0x20))->setBlackWhite(JUtility::TColor(0x08, 0x18, 0x28, 0xff), JUtility::TColor(0, 0, 0, 0));
 
     if (lbl_80529DEC[0x249] != 0) {
-        *(s16*)(self + 0x68) = 0;
+        *(s16*)(titleScreen + 0x68) = 0;
     } else {
-        *(s16*)(self + 0x68) = 0xff;
+        *(s16*)(titleScreen + 0x68) = 0xff;
     }
-    self[0x150] = 0;
-    tmp = sCurrentHeap__7JKRHeap;
-    *(void**)(self + 0x100) = create__12JKRSolidHeapFUlP7JKRHeapb(0x80000, tmp, 0);
-    becomeCurrentHeap__7JKRHeapFv(*(void**)(self + 0x100));
+    titleScreen[0x150] = 0;
+    resourceOrPreviousHeap = sCurrentHeap__7JKRHeap;
+    *(void**)(titleScreen + 0x100) = create__12JKRSolidHeapFUlP7JKRHeapb(0x80000, resourceOrPreviousHeap, 0);
+    becomeCurrentHeap__7JKRHeapFv(*(void**)(titleScreen + 0x100));
 
-    for (s32 i = 0; i < 6; i++) {
-        fn_8016A3BC(*(void**)(tbl + 0x24), lbl_804AF7D8[i][0], lbl_804AF7D8[i][1], 0, lbl_804AF7D8[i][2], 0, 0x10240000, *(void**)(self + 0x100),
-                    self + 0x104 + i * 4, self + 0x11c + i * 4, 0, self + 0x134 + i * 4, 0);
-        if (*(void**)(self + 0x11c + i * 4) != NULL) {
-            *(f32*)(*(u8**)(self + 0x11c + i * 4) + 0x8) = 0.0f;
+    for (s32 modelIndex = 0; modelIndex < 6; modelIndex++) {
+        fn_8016A3BC(*(void**)(archiveState + 0x24), lbl_804AF7D8[modelIndex][0], lbl_804AF7D8[modelIndex][1], 0, lbl_804AF7D8[modelIndex][2], 0, 0x10240000, *(void**)(titleScreen + 0x100),
+                    titleScreen + 0x104 + modelIndex * 4, titleScreen + 0x11c + modelIndex * 4, 0, titleScreen + 0x134 + modelIndex * 4, 0);
+        if (*(void**)(titleScreen + 0x11c + modelIndex * 4) != NULL) {
+            *(f32*)(*(u8**)(titleScreen + 0x11c + modelIndex * 4) + 0x8) = 0.0f;
         }
-        if (*(void**)(self + 0x134 + i * 4) != NULL) {
-            *(f32*)(*(u8**)(self + 0x134 + i * 4) + 0x8) = 0.0f;
+        if (*(void**)(titleScreen + 0x134 + modelIndex * 4) != NULL) {
+            *(f32*)(*(u8**)(titleScreen + 0x134 + modelIndex * 4) + 0x8) = 0.0f;
         }
     }
-    adjustSize__12JKRSolidHeapFv(*(void**)(self + 0x100));
-    becomeCurrentHeap__7JKRHeapFv(tmp);
+    adjustSize__12JKRSolidHeapFv(*(void**)(titleScreen + 0x100));
+    becomeCurrentHeap__7JKRHeapFv(resourceOrPreviousHeap);
 
     for (s32 i = 0; i < 4; i++) {
-        *(WaveController**)(self + 0xa8 + i * 0x1c) = new WaveController(0, 0, 8);
+        *(WaveController**)(titleScreen + 0xa8 + i * 0x1c) = new WaveController(0, 0, 8);
     }
 
-    self[0x14c] = 0;
-    *(f32*)(self + 0x50) = 0.0f;
-    *(f32*)(self + 0x4c) = 0.0f;
-    *(s16*)(self + 0x6e) = 0;
-    *(s16*)(self + 0x72) = 0;
-    *(s16*)(self + 0x7a) = 0;
-    *(s16*)(self + 0x7e) = 0;
-    self[0x14d] = 0;
-    *(s16*)(self + 0x74) = 0;
-    *(s16*)(self + 0x76) = 0;
-    *(s16*)(self + 0x78) = 0;
-    *(u32*)(self + 0x58) = 0;
-    *(u32*)(self + 0x60) = 0;
-    *(u32*)(self + 0x64) = 0;
-    *(s16*)(self + 0x6c) = 0;
-    *(u32*)(self + 0x5c) = 0;
-    *(s16*)(self + 0x7c) = 0;
-    *(s16*)(self + 0x80) = 0;
-    *(s16*)(self + 0x82) = 0x3c;
-    *(u32*)(self + 0x28) = 0;
-    *(u32*)(self + 0x2c) = 0;
-    *(u32*)(self + 0x30) = 0;
-    *(u32*)(self + 0x34) = 0;
-    *(u32*)(self + 0x38) = 0;
-    *(u32*)(self + 0x3c) = 0;
-    *(u32*)(self + 0x40) = 0;
-    *(u32*)(self + 0x44) = 0;
+    titleScreen[0x14c] = 0;
+    *(f32*)(titleScreen + 0x50) = 0.0f;
+    *(f32*)(titleScreen + 0x4c) = 0.0f;
+    *(s16*)(titleScreen + 0x6e) = 0;
+    *(s16*)(titleScreen + 0x72) = 0;
+    *(s16*)(titleScreen + 0x7a) = 0;
+    *(s16*)(titleScreen + 0x7e) = 0;
+    titleScreen[0x14d] = 0;
+    *(s16*)(titleScreen + 0x74) = 0;
+    *(s16*)(titleScreen + 0x76) = 0;
+    *(s16*)(titleScreen + 0x78) = 0;
+    *(u32*)(titleScreen + 0x58) = 0;
+    *(u32*)(titleScreen + 0x60) = 0;
+    *(u32*)(titleScreen + 0x64) = 0;
+    *(s16*)(titleScreen + 0x6c) = 0;
+    *(u32*)(titleScreen + 0x5c) = 0;
+    *(s16*)(titleScreen + 0x7c) = 0;
+    *(s16*)(titleScreen + 0x80) = 0;
+    *(s16*)(titleScreen + 0x82) = 0x3c;
+    *(u32*)(titleScreen + 0x28) = 0;
+    *(u32*)(titleScreen + 0x2c) = 0;
+    *(u32*)(titleScreen + 0x30) = 0;
+    *(u32*)(titleScreen + 0x34) = 0;
+    *(u32*)(titleScreen + 0x38) = 0;
+    *(u32*)(titleScreen + 0x3c) = 0;
+    *(u32*)(titleScreen + 0x40) = 0;
+    *(u32*)(titleScreen + 0x44) = 0;
     *(u8*)(*(u8**)(lbl_8053AB10 + 0x20) + 0x2364) = 1;
     lbl_80529DEC[0x250] = 0;
-    return self;
+    return titleScreen;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
