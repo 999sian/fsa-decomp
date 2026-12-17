@@ -31,7 +31,6 @@ struct EgolRandom {
 };
 struct EgolGame { u8 pad[0xb4]; EgolRandom rnd; };
 extern EgolGame* lbl_8053AAF8;
-#define EGOL_MOVED
 
 struct EgolResMgr {
     virtual void v00(); virtual void v01(); virtual void v02();
