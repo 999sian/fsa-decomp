@@ -327,6 +327,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
     Vec8035A860 vA;
     JGeometry::TVec3f dv2;
     s16 ang0;
+    s32 first;
     s32 i;
     s32 x;
     s32 k;
@@ -357,11 +358,11 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         }
     }
     *(f32*)(self + 0x240) = lbl_8054286C;
-    for (i = 0; i < 4; i++) {
-        self[0x246 + i] = 0;
-        self[0x24a + i] = 0;
-        if (!fn_8023F264(i)) continue;
-        self[0x246 + i] = fn_8035AC84(self, i);
+    for (first = 0; first < 4; first++) {
+        self[0x246 + first] = 0;
+        self[0x24a + first] = 0;
+        if (!fn_8023F264(first)) continue;
+        self[0x246 + first] = fn_8035AC84(self, first);
         fn_801F317C(self, box);
         py = *(f32*)(self + 0x10);
         f32 cs=__fabsf(*(f32*)(sincosTable___5JMath + ((u16)*(s16*)(self + 0x230) >> 5) * 8 + 4));
@@ -369,7 +370,7 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         f32 top=box[3]-py;
         box[1]=bottom*cs+py;
         box[3]=top*cs+py;
-        if (fn_8023AAF8(i, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
+        if (fn_8023AAF8(first, box, *(s32*)(self + 0x4), (Vec8035A860*)v8)) {
             d = py - v8[1];
             if (self[0x24e] != 0 && lbl_8054286C == d) {
                 d = lbl_8054287C;
@@ -386,15 +387,15 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
         } else {
             r = 0;
         }
-        self[0x24a + i] = r;
-        Actor* h = *(Actor**)(self + 0x25c + i * 4);
+        self[0x24a + first] = r;
+        Actor* h = *(Actor**)(self + 0x25c + first * 4);
         if (h == 0) {
-            if (fn_8023EFEC(i) && fn_8023EEB4(i) == 'YASI') {
-                x = fn_8023EF50(i);
-                *(Actor**)(self + 0x25c + i * 4) = ActorPool_GetByHandle(GetActorPool(), x);
+            if (fn_8023EFEC(first) && fn_8023EEB4(first) == 'YASI') {
+                x = fn_8023EF50(first);
+                *(Actor**)(self + 0x25c + first * 4) = ActorPool_GetByHandle(GetActorPool(), x);
             }
         } else if (h->field_11C == 0) {
-            *(Actor**)(self + 0x25c + i * 4) = 0;
+            *(Actor**)(self + 0x25c + first * 4) = 0;
         } else if (*(s16*)(self + 0x230) == 0) {
             if (!((JGeometry::TVec3f*)&h->field_3C)->isZero() && h->field_0C.z + h->field_3C.z < lbl_80542878) {
                 dv1 = *(JGeometry::TVec3f*)&h->field_0C;
@@ -408,8 +409,8 @@ extern "C" void state4__11Unk8035A1D4Fv(u8* self) {
                     inside = true;
                 }
                 if (inside) {
-                    (*(Actor**)(self + 0x25c + i * 4))->v16();
-                    *(Actor**)(self + 0x25c + i * 4) = 0;
+                    (*(Actor**)(self + 0x25c + first * 4))->v16();
+                    *(Actor**)(self + 0x25c + first * 4) = 0;
                     if (dv1.y >= lbl_8054286C) {
                         *(s16*)(self + 0x270) = 0x20;
                     } else {
@@ -1007,6 +1008,16 @@ extern "C" void fn_8035A860(u8* self, void* obj, f32 speed) {
 extern "C" u8* lbl_8053AAF8;
 extern "C" s32 fn_8022CAF8(s32);
 // All four corner flags are set.
+static inline void checkResting(u8* self, u8& resting) {
+    u8 allSet = 0;
+    if ((s8)self[0x246] && (s8)self[0x247] && (s8)self[0x248] && (s8)self[0x249]) {
+        allSet = 1;
+    }
+    if (allSet && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
+        resting = 1;
+    }
+}
+
 static inline u8 allCornersSet(const s8* flags) {
     u8 set = 0;
     if (flags[0] != 0 && flags[1] != 0 && flags[2] != 0 && flags[3] != 0) {
