@@ -198,58 +198,64 @@ static inline void drawLetterbox(f32 sq, const JUtility::TColor& col) {
     J2DFillBox(0.0f, (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6) - bh,
         (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4), (f32)(int)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6), col);
 }
+// Draws the running screen effects, then the letterbox bars. The effects redraw the captured screen
+// texture over the picture, stretched around the effect's position.
 extern "C" void fn_8015F9C0(ScreenEffects* self) {
-    JGeometry::TVec3f out0, out1, outA, outB;
-    u8 any = 0;
+    JGeometry::TVec3f zoomOutPos, zoomInPos, lensPos, lensSize;
+    u8 anyRunning = 0;
     for (int i = 0; i < 32; i++) {
-        if (self->timer[i] > 0) any = 1;
+        if (self->timer[i] > 0) anyRunning = 1;
     }
-    if (any != 0) {
-        u8* vid = *(u8**)(sManager__8JUTVideo + 4);
-        f32 w = (f32)(int)*(u16*)(vid + 4);
-        f32 h = (f32)(int)*(u16*)(vid + 6);
+    if (anyRunning != 0) {
+        u8* renderMode = *(u8**)(sManager__8JUTVideo + 4);
+        f32 w = (f32)(int)*(u16*)(renderMode + 4);
+        f32 h = (f32)(int)*(u16*)(renderMode + 6);
         for (int i = 0; i < 0x20; i++) {
             s32 timer = self->timer[i];
             if (timer > 0) {
                 switch (self->type[i]) {
-                case 0: {
-                    f32 sq = (1.0f / 30.0f) * (f32)timer;
-                    sq *= sq;
-                    f32 c = 2.0f * sq;
-                    if (c > 1.0f) {
-                        c = 2.0f - c;
+                case SCREEN_EFFECT_ZOOM_OUT: {
+                    // 1: only the 40x30 pixels around the position, 0: the whole screen.
+                    f32 zoom = (1.0f / 30.0f) * (f32)timer;
+                    zoom *= zoom;
+                    // Fades in up to the middle of the zoom, then out.
+                    f32 alpha = 2.0f * zoom;
+                    if (alpha > 1.0f) {
+                        alpha = 2.0f - alpha;
                     }
-                    c *= 159.0f;
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&out0);
+                    alpha *= 159.0f;
+                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomOutPos);
                     fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
-                        JGeometry::TBox2f(sq * (out0.x - 20.0f), sq * (out0.y - 15.0f), sq * (20.0f + out0.x) + (1.0f - sq) * w, sq * (15.0f + out0.y) + (1.0f - sq) * h),
-                        JUtility::TColor(0xff, 0xff, 0xff, (u8)c), 0, 0, 0, 0);
+                        JGeometry::TBox2f(zoom * (zoomOutPos.x - 20.0f), zoom * (zoomOutPos.y - 15.0f), zoom * (20.0f + zoomOutPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomOutPos.y) + (1.0f - zoom) * h),
+                        JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
                     break;
                 }
-                case 1: {
-                    f32 sq = 1.0f - (1.0f / 30.0f) * (f32)timer;
-                    sq *= sq;
-                    f32 c = 2.0f * sq;
-                    if (c > 1.0f) {
-                        c = 2.0f - c;
+                case SCREEN_EFFECT_ZOOM_IN: {
+                    f32 zoom = 1.0f - (1.0f / 30.0f) * (f32)timer;
+                    zoom *= zoom;
+                    f32 alpha = 2.0f * zoom;
+                    if (alpha > 1.0f) {
+                        alpha = 2.0f - alpha;
                     }
-                    c *= 159.0f;
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&out1);
+                    alpha *= 159.0f;
+                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&self->pos[i], 0, 0, (f32*)&zoomInPos);
                     fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34), JGeometry::TBox2f(0.0f, 0.0f, w, h),
-                        JGeometry::TBox2f(sq * (out1.x - 20.0f), sq * (out1.y - 15.0f), sq * (20.0f + out1.x) + (1.0f - sq) * w, sq * (15.0f + out1.y) + (1.0f - sq) * h),
-                        JUtility::TColor(0xff, 0xff, 0xff, (u8)c), 0, 0, 0, 0);
+                        JGeometry::TBox2f(zoom * (zoomInPos.x - 20.0f), zoom * (zoomInPos.y - 15.0f), zoom * (20.0f + zoomInPos.x) + (1.0f - zoom) * w, zoom * (15.0f + zoomInPos.y) + (1.0f - zoom) * h),
+                        JUtility::TColor(0xff, 0xff, 0xff, (u8)alpha), 0, 0, 0, 0);
                     break;
                 }
-                case 5: {
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outA);
-                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&outB);
-                    outB.sub(outA);
+                case SCREEN_EFFECT_LENS: {
+                    // The 20 world units around the position, as wide as they are on screen, fill a circle
+                    // of 160 pixels with a 4 pixel rim.
+                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(self->pos[i].x, self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensPos);
+                    fn_8030C5F0(*(void**)((u8*)lbl_8053AB10 + 0x24), (f32*)&JGeometry::TVec3f(20.0f + self->pos[i].x, 20.0f + self->pos[i].y, 6.0f + self->pos[i].z), 1, 0, (f32*)&lensSize);
+                    lensSize.sub(lensPos);
                     fn_8015F454((u8*)self->maskTexture,
-                        JGeometry::TBox2f(outA.x - 80.0f - 4.0f, outA.y - 80.0f - 4.0f, 80.0f + outA.x + 4.0f, 80.0f + outA.y + 4.0f),
+                        JGeometry::TBox2f(lensPos.x - 80.0f - 4.0f, lensPos.y - 80.0f - 4.0f, 80.0f + lensPos.x + 4.0f, 80.0f + lensPos.y + 4.0f),
                         JGeometry::TBox2f(-256.0f, -256.0f, 256.0f, 256.0f), JUtility::TColor(0xffffffff), 0, 0, 0, 0);
                     fn_8015F454(*(u8**)((u8*)lbl_8053AB10 + 0x34),
-                        JGeometry::TBox2f(outA.x - 80.0f, outA.y - 80.0f, 80.0f + outA.x, 80.0f + outA.y),
-                        JGeometry::TBox2f(outA.x - outB.x, outA.y - outB.y, outA.x + outB.x, outA.y + outB.y),
+                        JGeometry::TBox2f(lensPos.x - 80.0f, lensPos.y - 80.0f, 80.0f + lensPos.x, 80.0f + lensPos.y),
+                        JGeometry::TBox2f(lensPos.x - lensSize.x, lensPos.y - lensSize.y, lensPos.x + lensSize.x, lensPos.y + lensSize.y),
                         JUtility::TColor(0xffffffff), 0, (u8*)self->maskTexture, 1, 0);
                     break;
                 }
@@ -259,8 +265,8 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
     }
     f32 rate = self->letterboxRate;
     if (rate > 0.0f) {
-        f32 sq = rate * rate;
-        drawLetterbox(sq, JUtility::TColor(0, 0, 0, (u8)(255.0f * sq)));
+        f32 eased = rate * rate;
+        drawLetterbox(eased, JUtility::TColor(0, 0, 0, (u8)(255.0f * eased)));
     }
 }
 // Runs the screen effects for a frame: counts the effect timers down and slides the letterbox bars in
