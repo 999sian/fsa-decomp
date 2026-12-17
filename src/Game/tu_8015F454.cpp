@@ -46,15 +46,19 @@ extern "C" void* __nw__FUlP7JKRHeapi(u32 size, void* heap, s32 align);
 extern "C" void storeTIMG__10JUTTextureFPC7ResTIMGUc(char* self, const void* timg, u8 palette);
 extern "C" void __dt__10JUTTextureFv(void*, int);
 void operator delete(void*);
-extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeometry::TBox2f& uv, GXColor color, GXColorS10* color10, u8* tex, u8 useTex1, u8 useBlend) {
-    f32 s0 = uv.i.x;
-    f32 t0 = uv.i.y;
-    f32 s1 = uv.f.x;
-    f32 t1 = uv.f.y;
+// Draws a textured quad in screen space. `screenBox` is in pixels, `texelBox` in texels of `texture`.
+// The result is texture * color, plus `addColor` when given. `mask` multiplies the alpha by a second
+// texture stretched over the quad; with `mirrorMask` its coordinates run from -1 to 1, so that a mask
+// holding one quarter of a shape covers all four. `additive` adds the quad to what's already drawn.
+extern "C" void fn_8015F454(void* texture, const JGeometry::TBox2f& screenBox, const JGeometry::TBox2f& texelBox, GXColor color, GXColorS10* addColor, void* mask, u8 mirrorMask, u8 additive) {
+    f32 s0 = texelBox.i.x;
+    f32 t0 = texelBox.i.y;
+    f32 s1 = texelBox.f.x;
+    f32 t1 = texelBox.f.y;
     fn_8013B490(lbl_8053AB10);
     fn_8013B1E8(lbl_8053AB10);
-    load__10JUTTextureF11_GXTexMapID(this_, 0);
-    if (tex != 0) {
+    ((JUTTexture*)texture)->load(GX_TEXMAP0);
+    if (mask != 0) {
         GXClearVtxDesc();
         GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
         GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
@@ -65,68 +69,69 @@ extern "C" void fn_8015F454(u8* this_, const JGeometry::TBox2f& pos, const JGeom
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX1, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         GXSetNumTexGens(2);
-        load__10JUTTextureF11_GXTexMapID(tex, 1);
+        ((JUTTexture*)mask)->load(GX_TEXMAP1);
         GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
-        GXSetTevColorIn(GX_TEVSTAGE1, (GXTevColorArg)0xf, (GXTevColorArg)0xf, (GXTevColorArg)0xf, (GXTevColorArg)0);
+        GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-        GXSetTevAlphaIn(GX_TEVSTAGE1, (GXTevAlphaArg)7, (GXTevAlphaArg)0, (GXTevAlphaArg)4, (GXTevAlphaArg)7);
+        GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_APREV, GX_CA_TEXA, GX_CA_ZERO);
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-        if ((s32)*(u8*)*(u8**)(tex + 0x20) == 0xe) {
+        // A CMPR mask has no smooth alpha: use its red channel.
+        if ((s32)((JUTTexture*)mask)->mTexInfo->mTextureFormat == GX_TF_CMPR) {
             GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP1);
             GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_RED);
         }
         GXSetNumTevStages(2);
     }
     GXSetTevColor(GX_TEVREG0, color);
-    if (color10 != 0) {
-        GXSetTevColorS10(GX_TEVREG1, *color10);
+    if (addColor != 0) {
+        GXSetTevColorS10(GX_TEVREG1, *addColor);
     }
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
-    if (useBlend != 0) {
+    if (additive != 0) {
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_SET);
     }
-    u8* img = *(u8**)(this_ + 0x20);
-    s0 = s0 / (int)*(u16*)(img + 2);
-    t0 = t0 / (int)*(u16*)(img + 4);
-    s1 = s1 / (int)*(u16*)(img + 2);
-    t1 = t1 / (int)*(u16*)(img + 4);
+    ResTIMG* image = ((JUTTexture*)texture)->mTexInfo;
+    s0 = s0 / (int)image->mSizeX;
+    t0 = t0 / (int)image->mSizeY;
+    s1 = s1 / (int)image->mSizeX;
+    t1 = t1 / (int)image->mSizeY;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    if (tex != 0) {
-        if (useTex1 != 0) {
-            GXPosition3f32(pos.i.x, pos.i.y, 0.0f);
+    if (mask != 0) {
+        if (mirrorMask != 0) {
+            GXPosition3f32(screenBox.i.x, screenBox.i.y, 0.0f);
             GXTexCoord2f32(s0, t0);
             GXTexCoord2f32(-1.0f, -1.0f);
-            GXPosition3f32(pos.f.x, pos.i.y, 0.0f);
+            GXPosition3f32(screenBox.f.x, screenBox.i.y, 0.0f);
             GXTexCoord2f32(s1, t0);
             GXTexCoord2f32(1.0f, -1.0f);
-            GXPosition3f32(pos.f.x, pos.f.y, 0.0f);
+            GXPosition3f32(screenBox.f.x, screenBox.f.y, 0.0f);
             GXTexCoord2f32(s1, t1);
             GXTexCoord2f32(1.0f, 1.0f);
-            GXPosition3f32(pos.i.x, pos.f.y, 0.0f);
+            GXPosition3f32(screenBox.i.x, screenBox.f.y, 0.0f);
             GXTexCoord2f32(s0, t1);
             GXTexCoord2f32(-1.0f, 1.0f);
         } else {
-            GXPosition3f32(pos.i.x, pos.i.y, 0.0f);
+            GXPosition3f32(screenBox.i.x, screenBox.i.y, 0.0f);
             GXTexCoord2f32(s0, t0);
             GXTexCoord2f32(0.0f, 0.0f);
-            GXPosition3f32(pos.f.x, pos.i.y, 0.0f);
+            GXPosition3f32(screenBox.f.x, screenBox.i.y, 0.0f);
             GXTexCoord2f32(s1, t0);
             GXTexCoord2f32(1.0f, 0.0f);
-            GXPosition3f32(pos.f.x, pos.f.y, 0.0f);
+            GXPosition3f32(screenBox.f.x, screenBox.f.y, 0.0f);
             GXTexCoord2f32(s1, t1);
             GXTexCoord2f32(1.0f, 1.0f);
-            GXPosition3f32(pos.i.x, pos.f.y, 0.0f);
+            GXPosition3f32(screenBox.i.x, screenBox.f.y, 0.0f);
             GXTexCoord2f32(s0, t1);
             GXTexCoord2f32(0.0f, 1.0f);
         }
     } else {
-        GXPosition3f32(pos.i.x, pos.i.y, 0.0f);
+        GXPosition3f32(screenBox.i.x, screenBox.i.y, 0.0f);
         GXTexCoord2f32(s0, t0);
-        GXPosition3f32(pos.f.x, pos.i.y, 0.0f);
+        GXPosition3f32(screenBox.f.x, screenBox.i.y, 0.0f);
         GXTexCoord2f32(s1, t0);
-        GXPosition3f32(pos.f.x, pos.f.y, 0.0f);
+        GXPosition3f32(screenBox.f.x, screenBox.f.y, 0.0f);
         GXTexCoord2f32(s1, t1);
-        GXPosition3f32(pos.i.x, pos.f.y, 0.0f);
+        GXPosition3f32(screenBox.i.x, screenBox.f.y, 0.0f);
         GXTexCoord2f32(s0, t1);
     }
 }
