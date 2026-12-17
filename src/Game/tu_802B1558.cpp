@@ -232,6 +232,19 @@ extern "C" u32 fn_802B1DCC(void) {
     return lbl_80529DEC[0x21f] != 0;
 }
 
+struct ResetByte {
+    u8 mValue;
+    ResetByte& operator=(const ResetByte& other) {
+        mValue = other.mValue;
+        return *this;
+    }
+};
+
+// What is kept at 0x80700000 over a reset.
+struct ResetData {
+    ResetByte mBytes[32];
+};
+
 #pragma opt_strength_reduction off
 #pragma opt_common_subs off
 #pragma opt_dead_assignments off
