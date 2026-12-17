@@ -168,6 +168,16 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
         pane->setAlpha((u8)(alpha * rate));
     }
 }
+static inline void MenuFadeRow803E(Tu803E1668Obj* menu, s32 row, u64* tags, const f32 rate) {
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        J2DPane* pane = (*(J2DPane**)((u8*)menu + 4))->search(*tags);
+        u8 alpha = menu->rowAlpha[0][first + i];
+        pane->setAlpha((u8)(alpha * rate));
+    }
+}
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
@@ -2517,6 +2527,7 @@ extern "C" void fn_803EBAA8(u8* p) {
     s32* other = others;
     s32* dest = other;
     f32 rate;
+    s32 i;
 
     for (s32 n = 0; n < 4; n++) {
         if (n != menu->selection) {
@@ -2557,7 +2568,15 @@ extern "C" void fn_803EBAA8(u8* p) {
                 rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
                 if (rate < 0.0f) rate = 0.0f;
                 else if (rate > 1.0f) rate = 1.0f;
-                MenuSetRowAlphas803E(p, row, base, rate);
+                u64* tags = (u64*)(base + 0x140);
+                s32 first = 0;
+                first += row * 6;
+                tags += row * 6;
+                for (i = 0; i < 6; i++, tags++) {
+                    J2DPane* pane = (*(J2DPane**)(p + 4))->search(*tags);
+                    u8 alpha = menu->rowAlpha[0][first + i];
+                    pane->setAlpha((u8)(alpha * rate));
+                }
             } else {
                 menu->slide[*other] = lbl_805436AC;
                 MenuSetRowAlphas803E(p, *other, base, 0.0f);
@@ -2598,7 +2617,8 @@ extern "C" void fn_803EBAA8(u8* p) {
 
     if (menu->timer >= 28) {
         if (*(s32*)(p + 0x1dc) == 15) {
-            if (menu->selection + 1 == *(s32*)(p + 0x1d0) || menu->selection == 0) {
+            s32 selection = menu->selection;
+            if (*(s32*)(p + 0x1d0) == selection + 1 || selection == 0) {
                 *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
                 *(s32*)(p + 0x1d4) = 15;
                 if (menu->selection == 2 && *(s32*)(lbl_80529DEC + 0x64) == -1) {
