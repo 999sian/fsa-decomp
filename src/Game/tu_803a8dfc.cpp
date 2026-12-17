@@ -9,6 +9,7 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "JSystem/JUtility/JUTVideo.h"
 #include "Game/ItemBase.h"
+#include "Game/IntroReady.h"
 
 // Pane names of the intro menu (lbl_80476208, lbl_80476270, lbl_804762D0).
 static const u64 sIntroTitleTags[13] = {
@@ -3885,7 +3886,7 @@ extern "C" void* fn_803B6FD8(u8* p) {
  const char* base=(const char*)lbl_80476208;
  s32 i;
  f32 b,a,height; f32 y;
- void* obj; J2DScreen* screen; J2DPicture* picture;
+ u8* row; s32 index; void* obj; J2DScreen* screen; J2DPicture* picture;
     *(void**)p = lbl_804AF9A0;
     __construct_array(p + 0x250, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0xa);
     __construct_array(p + 0x2f0, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 4);
@@ -4000,7 +4001,7 @@ b=getBounds__7J2DPaneFv((*(J2DScreen**)(p+4))->search(0x004e646174613034ULL))[1]
 (*(u8**)(p+164))[0xb0]=0;
 (*(u8**)(p+160))[0xb0]=0;
 *(f32*)(p+0x244)=lbl_805433C8;*(f32*)(p+0x248)=lbl_805433C8;*(f32*)(p+0x24c)=lbl_805433C8;
-{u8* row=p; s32 i; for(i=0;i<4;i++,row+=4){obj=operator new(0x60);if(obj)fn_8045B46C(obj,(s8)i,0,0,8);*(void**)(row+0x174)=obj;}}
+{row=p; for(index=0;index<4;index++,row+=4){obj=operator new(0x60);if(obj)fn_8045B46C(obj,(s8)index,0,0,8);*(void**)(row+0x174)=obj;}}
 *(WaveController**)(p+0x184)=new WaveController((s32)(p+0x244),0,8);
 ((JGeometry::TVec3f*)(p+0x250))[0].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+712)=-1;
 ((JGeometry::TVec3f*)(p+0x250))[1].set(lbl_805433C8,lbl_805433C8,lbl_805433C8);*(s32*)(p+716)=-1;
