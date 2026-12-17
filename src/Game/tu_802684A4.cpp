@@ -363,10 +363,10 @@ static inline void copyIndexedVector694(const JGeometry::TVec3<f32>* table,s32 i
     out->z=z;
 }
 extern "C" void fn_8026942C(Obj8026942C* o, s32 idx, JGeometry::TVec3<f32>* out) {
-    out->x = lbl_8046BA88[idx].x;
-    f32 y = lbl_8046BA88[idx].y;
-    out->y = y;
-    out->z = lbl_8046BA88[idx].z;
+    const f32 (*offsets)[3] = (const f32 (*)[3])lbl_8046BA88;
+    out->x = offsets[idx][0];
+    out->y = offsets[idx][1];
+    out->z = offsets[idx][2];
     out->add(*(JGeometry::TVec3<f32>*)(o->player + 8));
 }
 
@@ -729,7 +729,7 @@ relink:
     }
 afterRelink:
     if (roomFlag_69574(owner_69574(self))) {
-        probe.set(lbl_8046BA88[2].x, lbl_8046BA88[2].y, lbl_8046BA88[2].z);
+        probe.set(((const f32 (*)[3])lbl_8046BA88)[2][0], ((const f32 (*)[3])lbl_8046BA88)[2][1], ((const f32 (*)[3])lbl_8046BA88)[2][2]);
         probe.add(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         probe.z += lbl_80540260;
         u16 t = fn_80226850((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
