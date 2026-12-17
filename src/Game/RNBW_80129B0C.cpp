@@ -43,10 +43,24 @@ extern "C" void __dt__5ActorFv(void* this_, int flag);
 extern "C" void __dl__FPv(void* p);
 
 extern "C" void fn_801EE434(void* handle);
-struct RnbwActor {
-    u8 pad[0x23c];
-    void* mHandles[5];
-    void release(int i) { fn_801EE434(mHandles[i]); mHandles[i] = 0; }
+enum RnbwState {
+    RNBW_STATE_HIDDEN = 0, /* waiting for the actor's trigger switch */
+    RNBW_STATE_ACTIVE = 1  /* visible, carries the players standing on it */
+};
+
+enum {
+    RNBW_EFFECT_COUNT = 5,
+    RNBW_SOUND_APPEAR = 0x5004d,
+    RNBW_SOUND_APPEAR_END = 0x5004e,
+    RNBW_APPEAR_SOUND_FRAMES = 420
+};
+
+/* Rainbow platform. */
+struct RnbwActor : public Actor {
+    /* 0x230 */ s32 mAppearedSwitch; /* room switch recording that the rainbow has appeared */
+    /* 0x234 */ s32 mSoundTimer;     /* frames since RNBW_SOUND_APPEAR, -1 when not counting */
+    /* 0x238 */ s32 mState;          /* RnbwState */
+    /* 0x23C */ void* mEmitters[RNBW_EFFECT_COUNT];
 };
 
 inline void releaseHandle(void*& h) { fn_801EE434(h); h = 0; }
@@ -253,22 +267,20 @@ extern "C" void fn_8012A008(void* this_) {
 }
 #pragma optimization_level 3
 extern "C" void* fn_8012A2E0(void* this_, s16 freeFlag) {
-    s32 i;
     void* self = this_;
     s16 flag = freeFlag;
     if (self != 0) {
         *(void**)self = lbl_8049E610;
-        i = 0;
-        void** p = (void**)self;
-        s32 zero = i;
+        int index = 0;
+        void** p = (void**)this_;
         do {
             releaseHandle(p[0x8f]);
-            i++;
+            index++;
             p++;
-        } while (i < 5);
+        } while (index < 5);
         __dt__5ActorFv(self, 0);
+        if (flag > 0) __dl__FPv(self);
     }
-    if (flag > 0) __dl__FPv(self);
     return self;
 }
 #pragma optimization_level 4
