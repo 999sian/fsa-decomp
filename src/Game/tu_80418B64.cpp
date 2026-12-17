@@ -1786,83 +1786,84 @@ static inline void HudStepGauge8041(u8* this_, s32 i, s32 bit) {
     }
 }
 
-extern "C" void fn_8041E8B4(u8* this_, s32 idx) {
-    s16* t;
-    s32 j0, j1, j2;
-    u8 *table0, *table1, *table2;
-    s32 flag = (lbl_80529DEC[0x239] & (u8)(1 << idx)) != 0;
+// Updates the player's displayed count, synchronizes linked players, and advances the HUD gauge.
+extern "C" void fn_8041E8B4(u8* hudData, s32 player) {
+    s16* playerTimers;
+    s32 linkedPlayer, gainLinkedPlayer, lossLinkedPlayer;
+    u8 *refreshCounts, *gainCounts, *lossCounts;
+    s32 refreshImmediately = (lbl_80529DEC[0x239] & (u8)(1 << player)) != 0;
 
-    if (flag != 0) {
-        ((s32*)(lbl_80529DEC + 0xd8))[idx] = fn_80237774(idx);
-        table0 = lbl_80529DEC;
-        for (j0 = 0; j0 < 4; j0++) {
-            if (j0 != idx && IsPlayerLinked(j0) && GetPlayerLinkTargetIndex(j0) == idx) {
-                *(s32*)(table0 + j0 * 4 + 0xd8) = *(s32*)(table0 + idx * 4 + 0xd8);
+    if (refreshImmediately != 0) {
+        ((s32*)(lbl_80529DEC + 0xd8))[player] = fn_80237774(player);
+        refreshCounts = lbl_80529DEC;
+        for (linkedPlayer = 0; linkedPlayer < 4; linkedPlayer++) {
+            if (linkedPlayer != player && IsPlayerLinked(linkedPlayer) && GetPlayerLinkTargetIndex(linkedPlayer) == player) {
+                *(s32*)(refreshCounts + linkedPlayer * 4 + 0xd8) = *(s32*)(refreshCounts + player * 4 + 0xd8);
             }
         }
-        this_[0x28a] |= (u8)(1 << idx);
-        ((s32*)(this_ + 0x198))[idx] = 0;
-        ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
-        ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
-        ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
-        ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
-        lbl_80529DEC[0x239] &= ~(u8)(1 << idx);
-    } else if (HudShownCount8041(idx) < (s32)fn_80237774(idx)) {
-        ((s32*)(this_ + 0x198))[idx] = ((s32*)(this_ + 0x198))[idx] + 1;
-        if (((s32*)(this_ + 0x198))[idx] >= 10) {
-            ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] + 1;
-            table1 = lbl_80529DEC;
-            for (j1 = 0; j1 < 4; j1++) {
-                if (j1 != idx && IsPlayerLinked(j1) && GetPlayerLinkTargetIndex(j1) == idx) {
-                    *(s32*)(table1 + j1 * 4 + 0xd8) = *(s32*)(table1 + idx * 4 + 0xd8);
+        hudData[0x28a] |= (u8)(1 << player);
+        ((s32*)(hudData + 0x198))[player] = 0;
+        ((s16*)(hudData + 0x21a))[player] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+        ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
+        ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + 0xd8))[player];
+        ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
+        lbl_80529DEC[0x239] &= ~(u8)(1 << player);
+    } else if (HudShownCount8041(player) < (s32)fn_80237774(player)) {
+        ((s32*)(hudData + 0x198))[player] = ((s32*)(hudData + 0x198))[player] + 1;
+        if (((s32*)(hudData + 0x198))[player] >= 10) {
+            ((s32*)(lbl_80529DEC + 0xd8))[player] = ((s32*)(lbl_80529DEC + 0xd8))[player] + 1;
+            gainCounts = lbl_80529DEC;
+            for (gainLinkedPlayer = 0; gainLinkedPlayer < 4; gainLinkedPlayer++) {
+                if (gainLinkedPlayer != player && IsPlayerLinked(gainLinkedPlayer) && GetPlayerLinkTargetIndex(gainLinkedPlayer) == player) {
+                    *(s32*)(gainCounts + gainLinkedPlayer * 4 + 0xd8) = *(s32*)(gainCounts + player * 4 + 0xd8);
                 }
             }
-            this_[0x28a] |= (u8)(1 << idx);
-            ((s32*)(this_ + 0x198))[idx] = 0;
-            fn_80230EB8(idx, 9);
+            hudData[0x28a] |= (u8)(1 << player);
+            ((s32*)(hudData + 0x198))[player] = 0;
+            fn_80230EB8(player, 9);
         }
-        if (this_[0x291] != 0) {
-            ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
-            ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
-            ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
-            ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
+        if (hudData[0x291] != 0) {
+            ((s16*)(hudData + 0x21a))[player] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+            ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
+            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + 0xd8))[player];
+            ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
         }
-    } else if (HudShownCount8041(idx) > (s32)fn_80237774(idx)) {
-        lbl_80529DEC[0x24a] |= (u8)(1 << idx);
-        ((s32*)(this_ + 0x198))[idx] = ((s32*)(this_ + 0x198))[idx] + 1;
-        if (((s32*)(this_ + 0x198))[idx] >= 10) {
-            ((s32*)(lbl_80529DEC + 0xd8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx] - 1;
-            table2 = lbl_80529DEC;
-            for (j2 = 0; j2 < 4; j2++) {
-                if (j2 != idx && IsPlayerLinked(j2) && GetPlayerLinkTargetIndex(j2) == idx) {
-                    *(s32*)(table2 + j2 * 4 + 0xd8) = *(s32*)(table2 + idx * 4 + 0xd8);
+    } else if (HudShownCount8041(player) > (s32)fn_80237774(player)) {
+        lbl_80529DEC[0x24a] |= (u8)(1 << player);
+        ((s32*)(hudData + 0x198))[player] = ((s32*)(hudData + 0x198))[player] + 1;
+        if (((s32*)(hudData + 0x198))[player] >= 10) {
+            ((s32*)(lbl_80529DEC + 0xd8))[player] = ((s32*)(lbl_80529DEC + 0xd8))[player] - 1;
+            lossCounts = lbl_80529DEC;
+            for (lossLinkedPlayer = 0; lossLinkedPlayer < 4; lossLinkedPlayer++) {
+                if (lossLinkedPlayer != player && IsPlayerLinked(lossLinkedPlayer) && GetPlayerLinkTargetIndex(lossLinkedPlayer) == player) {
+                    *(s32*)(lossCounts + lossLinkedPlayer * 4 + 0xd8) = *(s32*)(lossCounts + player * 4 + 0xd8);
                 }
             }
-            this_[0x28a] |= (u8)(1 << idx);
-            ((s32*)(this_ + 0x198))[idx] = 0;
+            hudData[0x28a] |= (u8)(1 << player);
+            ((s32*)(hudData + 0x198))[player] = 0;
         }
-        if (this_[0x291] != 0) {
-            ((s16*)(this_ + 0x21a))[idx] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
-            ((s32*)(this_ + 0x1e8))[idx] = ((s32*)(this_ + 0x1d8))[idx];
-            ((s32*)(this_ + 0x1d8))[idx] = ((s32*)(lbl_80529DEC + 0xd8))[idx];
-            ((s32*)(this_ + 0x1f8))[idx] = fn_80237810(idx);
+        if (hudData[0x291] != 0) {
+            ((s16*)(hudData + 0x21a))[player] = *(s16*)(lbl_8050DB0C + 0x74) * *(s16*)(lbl_8050DB0C + 0x76) + 0x1e;
+            ((s32*)(hudData + 0x1e8))[player] = ((s32*)(hudData + 0x1d8))[player];
+            ((s32*)(hudData + 0x1d8))[player] = ((s32*)(lbl_80529DEC + 0xd8))[player];
+            ((s32*)(hudData + 0x1f8))[player] = fn_80237810(player);
         }
     } else {
-        ((s32*)(this_ + 0x198))[idx] = 0;
+        ((s32*)(hudData + 0x198))[player] = 0;
     }
 
-    HudStepGauge8041(this_, idx, 1 << idx);
+    HudStepGauge8041(hudData, player, 1 << player);
 
-    t = (s16*)(this_ + idx * 2);
-    if (t[0x224 / 2] > 0) {
-        if (t[0x22c / 2] == 0) {
-            t[0x224 / 2]--;
-            fn_80230FD0(idx, 0x20034);
-            if (t[0x224 / 2] != 0) {
-                t[0x22c / 2] = 12;
+    playerTimers = (s16*)(hudData + player * 2);
+    if (playerTimers[0x224 / 2] > 0) {
+        if (playerTimers[0x22c / 2] == 0) {
+            playerTimers[0x224 / 2]--;
+            fn_80230FD0(player, 0x20034);
+            if (playerTimers[0x224 / 2] != 0) {
+                playerTimers[0x22c / 2] = 12;
             }
         } else {
-            t[0x22c / 2]--;
+            playerTimers[0x22c / 2]--;
         }
     }
 }
