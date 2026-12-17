@@ -1573,93 +1573,88 @@ extern "C" void fn_800FC128(void* this_) {
     fn_801F3D94(this_, 1);
 }
 
-extern "C" void fn_800FC4A8(void* this_) {
-    u8* p = (u8*)this_;
-    if (wrtcStartIdle(this_)) {
+// Updates the WRTC's spinning flight pattern, including its bobbing height and timed return to state 2.
+extern "C" void fn_800FC4A8(void* wrtc) {
+    u8* wrtcBytes = (u8*)wrtc;
+    if (wrtcStartIdle(wrtc)) {
         return;
     }
-    if (p[0x256] != 0) {
-        p[0x256]--;
+    if (wrtcBytes[0x256] != 0) {
+        wrtcBytes[0x256]--;
     }
-    if (p[0x278] == 3 || p[0x278] == 6) {
-        *(s32*)(p + 0xB0) = 0x10;
+    if (wrtcBytes[0x278] == 3 || wrtcBytes[0x278] == 6) {
+        *(s32*)(wrtcBytes + 0xB0) = 0x10;
     } else {
-        *(s32*)(p + 0xB0) = 4;
+        *(s32*)(wrtcBytes + 0xB0) = 4;
     }
-    if (wrtcStepFlash(this_) == 1) {
-        fn_801F3D94(this_, 1);
+    if (wrtcStepFlash(wrtc) == 1) {
+        fn_801F3D94(wrtc, 1);
         return;
     }
-    if (*(s32*)(p + 0x234) > 0x12C) {
-        *(u16*)(p + 0x2B0) += 4;
-        if (*(u16*)(p + 0x2B0) > 0x400) {
-            *(u16*)(p + 0x2B0) = 0x400;
+    if (*(s32*)(wrtcBytes + 0x234) > 0x12C) {
+        *(u16*)(wrtcBytes + 0x2B0) += 4;
+        if (*(u16*)(wrtcBytes + 0x2B0) > 0x400) {
+            *(u16*)(wrtcBytes + 0x2B0) = 0x400;
         }
-        *(f32*)(p + 0x2A8) += 0.01f;
-        if (*(f32*)(p + 0x2A8) > 2.0f) {
-            *(f32*)(p + 0x2A8) = 2.0f;
+        *(f32*)(wrtcBytes + 0x2A8) += 0.01f;
+        if (*(f32*)(wrtcBytes + 0x2A8) > 2.0f) {
+            *(f32*)(wrtcBytes + 0x2A8) = 2.0f;
         }
-    } else if (*(s32*)(p + 0x234) < 0x64) {
-        *(u16*)(p + 0x2B0) -= 0x10;
-        if (*(u16*)(p + 0x2B0) < 0x40) {
-            *(u16*)(p + 0x2B0) = 0x40;
+    } else if (*(s32*)(wrtcBytes + 0x234) < 0x64) {
+        *(u16*)(wrtcBytes + 0x2B0) -= 0x10;
+        if (*(u16*)(wrtcBytes + 0x2B0) < 0x40) {
+            *(u16*)(wrtcBytes + 0x2B0) = 0x40;
         }
-        *(f32*)(p + 0x2A8) = *(f32*)(p + 0x2A8) - 0.03f;
-        if (*(f32*)(p + 0x2A8) < 1.0f) {
-            *(f32*)(p + 0x2A8) = 1.0f;
+        *(f32*)(wrtcBytes + 0x2A8) = *(f32*)(wrtcBytes + 0x2A8) - 0.03f;
+        if (*(f32*)(wrtcBytes + 0x2A8) < 1.0f) {
+            *(f32*)(wrtcBytes + 0x2A8) = 1.0f;
         }
     }
-    *(u16*)(p + 0x2AE) += *(u16*)(p + 0x2B0);
-    f32 v = (f32)(*(u16*)(p + 0x2B0) - 0x40) / 960.0f;
-    *(f32*)((u8*)fn_801F1184(this_) + 0x48) = v;
-    fn_801F0E34(this_, 0x4002F, 0);
-    *(s32*)(p + 0x234) -= 1;
-    if (*(s32*)(p + 0x234) <= 0) {
-        *(s32*)(p + 0x230) = 2;
-        u32* rng = (u32*)((char*)lbl_8053AAF8 + 0xB4);
-        *rng = *rng * 0x19660D + 0x3C6EF35F;
-        u32 bits = (*rng >> 9) | 0x3F800000;
-        *(s32*)(p + 0x234) = (s32)(200.0f + (f32)(s32)(100.0f * (*(f32*)&bits - 1.0f)));
+    *(u16*)(wrtcBytes + 0x2AE) += *(u16*)(wrtcBytes + 0x2B0);
+    f32 spinFraction = (f32)(*(u16*)(wrtcBytes + 0x2B0) - 0x40) / 960.0f;
+    *(f32*)((u8*)fn_801F1184(wrtc) + 0x48) = spinFraction;
+    fn_801F0E34(wrtc, 0x4002F, 0);
+    *(s32*)(wrtcBytes + 0x234) -= 1;
+    if (*(s32*)(wrtcBytes + 0x234) <= 0) {
+        *(s32*)(wrtcBytes + 0x230) = 2;
+        *(s32*)(wrtcBytes + 0x234) = (s32)(200.0f + (f32)(s32)(100.0f * WRTC_randomUnit()));
     }
-    *(u16*)(p + 0x260) = *(u16*)(p + 0x260) + 0x200;
-    *(f32*)(p + 0x14) = 5.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(p + 0x260) >> 2) & 0x3ff8)) + *(f32*)(p + 0x25C);
-    if (*(s32*)(p + 0x234) == 0x15E) {
-        u32* rng = (u32*)((char*)lbl_8053AAF8 + 0xB4);
-        *rng = *rng * 0x19660D + 0x3C6EF35F;
-        u32 bits = (*rng >> 9) | 0x3F800000;
-        *(s32*)(p + 0x264) = (s32)(3.0f * (*(f32*)&bits - 1.0f));
-        switch (*(s32*)(p + 0x264)) {
+    *(u16*)(wrtcBytes + 0x260) = *(u16*)(wrtcBytes + 0x260) + 0x200;
+    *(f32*)(wrtcBytes + 0x14) = 5.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(wrtcBytes + 0x260) >> 2) & 0x3ff8)) + *(f32*)(wrtcBytes + 0x25C);
+    if (*(s32*)(wrtcBytes + 0x234) == 0x15E) {
+        *(s32*)(wrtcBytes + 0x264) = (s32)(3.0f * WRTC_randomUnit());
+        switch (*(s32*)(wrtcBytes + 0x264)) {
         case 0:
-            *(s32*)(p + 0x27C) = 5;
+            *(s32*)(wrtcBytes + 0x27C) = 5;
             break;
         case 1:
-            *(s32*)(p + 0x27C) = 6;
+            *(s32*)(wrtcBytes + 0x27C) = 6;
             break;
         case 2:
-            *(s32*)(p + 0x27C) = 4;
+            *(s32*)(wrtcBytes + 0x27C) = 4;
             break;
         case 3:
-            *(s32*)(p + 0x27C) = 5;
+            *(s32*)(wrtcBytes + 0x27C) = 5;
             break;
         }
     }
-    if (*(s32*)(p + 0x234) <= 0x12C && *(s32*)(p + 0x234) > 0xC8) {
-        *(f32*)(p + 0x23C) = *(f32*)(p + 0x23C) + lbl_8049C5FC[*(s32*)(p + 0x264)][0];
-        *(f32*)(p + 0x240) = *(f32*)(p + 0x240) + lbl_8049C5FC[*(s32*)(p + 0x264)][1];
-    } else if (*(s32*)(p + 0x234) <= 0xC8 && *(s32*)(p + 0x234) > 0x64) {
-        *(f32*)(p + 0x23C) = *(f32*)(p + 0x23C) - lbl_8049C5FC[*(s32*)(p + 0x264)][0];
-        *(f32*)(p + 0x240) = *(f32*)(p + 0x240) - lbl_8049C5FC[*(s32*)(p + 0x264)][1];
-        *(u16*)(p + 0x262) += 0xB0;
+    if (*(s32*)(wrtcBytes + 0x234) <= 0x12C && *(s32*)(wrtcBytes + 0x234) > 0xC8) {
+        *(f32*)(wrtcBytes + 0x23C) = *(f32*)(wrtcBytes + 0x23C) + lbl_8049C5FC[*(s32*)(wrtcBytes + 0x264)][0];
+        *(f32*)(wrtcBytes + 0x240) = *(f32*)(wrtcBytes + 0x240) + lbl_8049C5FC[*(s32*)(wrtcBytes + 0x264)][1];
+    } else if (*(s32*)(wrtcBytes + 0x234) <= 0xC8 && *(s32*)(wrtcBytes + 0x234) > 0x64) {
+        *(f32*)(wrtcBytes + 0x23C) = *(f32*)(wrtcBytes + 0x23C) - lbl_8049C5FC[*(s32*)(wrtcBytes + 0x264)][0];
+        *(f32*)(wrtcBytes + 0x240) = *(f32*)(wrtcBytes + 0x240) - lbl_8049C5FC[*(s32*)(wrtcBytes + 0x264)][1];
+        *(u16*)(wrtcBytes + 0x262) += 0xB0;
     } else {
-        *(u16*)(p + 0x262) += 0xB0;
+        *(u16*)(wrtcBytes + 0x262) += 0xB0;
     }
-    *(f32*)(p + 0xC) = 100.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(p + 0x262) >> 2) & 0x3ff8)) + *(f32*)(p + 0x23C);
-    *(f32*)(p + 0x10) = 50.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(p + 0x262) >> 2) & 0x3ff8) + 4) + *(f32*)(p + 0x240) - 50.0f;
-    fn_801F3D94(this_, 1);
-    if (*(s32*)(p + 0x234) == 0x244) {
-        *(s32*)(p + 0x27C) = 0;
-    } else if (*(s32*)(p + 0x234) == 0x32) {
-        *(s32*)(p + 0x27C) = 1;
+    *(f32*)(wrtcBytes + 0xC) = 100.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(wrtcBytes + 0x262) >> 2) & 0x3ff8)) + *(f32*)(wrtcBytes + 0x23C);
+    *(f32*)(wrtcBytes + 0x10) = 50.0f * *(f32*)((u8*)sincosTable___5JMath + ((*(u16*)(wrtcBytes + 0x262) >> 2) & 0x3ff8) + 4) + *(f32*)(wrtcBytes + 0x240) - 50.0f;
+    fn_801F3D94(wrtc, 1);
+    if (*(s32*)(wrtcBytes + 0x234) == 0x244) {
+        *(s32*)(wrtcBytes + 0x27C) = 0;
+    } else if (*(s32*)(wrtcBytes + 0x234) == 0x32) {
+        *(s32*)(wrtcBytes + 0x27C) = 1;
     }
 }
 
