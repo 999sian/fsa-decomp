@@ -2293,12 +2293,8 @@ static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const 
 
 static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
     u64* tags = (u64*)(base + 0x158);
-    T803FC46C* rowMenu = (T803FC46C*)((u8*)menu + row * 6);
     tags += row * 6;
-    for (s32 i = 0; i < 6; i++, tags++, rowMenu = (T803FC46C*)((u8*)rowMenu + 1)) {
-        f32 alpha = rowMenu->rowAlpha[0][0];
-        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
-    }
+    tu803F_setPaneAlphas(menu, tags, (u8*)menu + 0x273 + row * 6, 6, rate);
 }
 
 #pragma opt_common_subs on
