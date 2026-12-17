@@ -151,14 +151,17 @@ struct ScreenEffects {
     JUTTexture* maskTexture;
 };
 
+// Starts a screen effect at a world position, in the first free slot. Only rooms shown on the TV (0-7)
+// have screen effects. Returns whether it was started.
 extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f& pos, s32 type) {
-    BOOL ret = FALSE;
+    BOOL started = FALSE;
     if (room < 8) {
         for (int i = 0; i < 32; i++) {
             if (self->timer[i] == 0) {
                 self->type[i] = type;
                 self->pos[i].set(pos);
-                ret = TRUE;
+                started = TRUE;
+                // How many frames the effect lasts.
                 switch (type) {
                 case 0:
                     self->timer[i] = 30;
@@ -177,7 +180,7 @@ extern "C" u8 fn_8015F8FC(ScreenEffects* self, s32 room, const JGeometry::TVec3f
             }
         }
     }
-    return ret;
+    return started;
 }
 
 // Draw the black bars at the top and bottom of the screen.
