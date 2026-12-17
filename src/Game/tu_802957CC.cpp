@@ -1317,68 +1317,69 @@ extern "C" void fn_80296A84(u8* this_) {
     ((JGeometry::TVec3f*)(self + 0x238))->set(*pos);
 }
 
-extern "C" void fn_802984B0(void* p) {
-    char* self = (char*)p;
-    JGeometry::TBox2f b1;
-    JGeometry::TBox2f b2;
-    JGeometry::TBox2f b3;
-    JGeometry::TBox2f b4;
-    JGeometry::TBox2f b5;
-    JGeometry::TBox2f b6;
+// Registers the actor's world-space collision rectangles with each enabled player.
+extern "C" void fn_802984B0(void* actorObject) {
+    char* actor = (char*)actorObject;
+    JGeometry::TBox2f minYLeftBox;
+    JGeometry::TBox2f minYRightBox;
+    JGeometry::TBox2f maxYLeftBox;
+    JGeometry::TBox2f maxYRightBox;
+    JGeometry::TBox2f maxYCenterBox;
+    JGeometry::TBox2f minYCenterBox;
 
-    switch (*(s32*)(self + 0x2b0)) {
+    switch (*(s32*)(actor + 0x2b0)) {
     case 0:
-        b1.set(*(JGeometry::TBox2f*)(self + 0x60));
-        b1.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        b1.f.y -= 40.0f;
-        fn_80239914(&b1, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        minYLeftBox.set(*(JGeometry::TBox2f*)(actor + 0x60));
+        minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        minYLeftBox.f.y -= 40.0f;
+        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 1:
-        b1.set(*(f32*)(self + 0x60), *(f32*)(self + 0x64), 42.0f + *(f32*)(self + 0x60), 42.0f + *(f32*)(self + 0x64));
-        b1.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b1, *(s32*)(self + 0x4), *(void**)(self + 0x198));
-        b2.set(*(f32*)(self + 0x68) - 42.0f, *(f32*)(self + 0x64), *(f32*)(self + 0x68), 42.0f + *(f32*)(self + 0x64));
-        b2.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b2, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        minYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x64), 42.0f + *(f32*)(actor + 0x60), 42.0f + *(f32*)(actor + 0x64));
+        minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        minYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x64), *(f32*)(actor + 0x68), 42.0f + *(f32*)(actor + 0x64));
+        minYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 2:
-        b1.set(*(f32*)(self + 0x60), *(f32*)(self + 0x64), 42.0f + *(f32*)(self + 0x60), *(f32*)(self + 0x6c) - 40.0f);
-        b1.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b1, *(s32*)(self + 0x4), *(void**)(self + 0x198));
-        b2.set(*(f32*)(self + 0x68) - 42.0f, *(f32*)(self + 0x64), *(f32*)(self + 0x68), *(f32*)(self + 0x6c) - 40.0f);
-        b2.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b2, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        minYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x64), 42.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 40.0f);
+        minYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&minYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        minYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x64), *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c) - 40.0f);
+        minYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&minYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     }
-    switch (*(s32*)(self + 0x244)) {
+    switch (*(s32*)(actor + 0x244)) {
     case 0:
     case 1:
-        b3.set(*(f32*)(self + 0x60), *(f32*)(self + 0x6c) - 42.0f, 42.0f + *(f32*)(self + 0x60), *(f32*)(self + 0x6c));
-        b3.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b3, *(s32*)(self + 0x4), *(void**)(self + 0x198));
-        b4.set(*(f32*)(self + 0x68) - 42.0f, *(f32*)(self + 0x6c) - 42.0f, *(f32*)(self + 0x68), *(f32*)(self + 0x6c));
-        b4.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b4, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        maxYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 42.0f, 42.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c));
+        maxYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        maxYRightBox.set(*(f32*)(actor + 0x68) - 42.0f, *(f32*)(actor + 0x6c) - 42.0f, *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c));
+        maxYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     case 2:
-        b3.set(*(f32*)(self + 0x60), *(f32*)(self + 0x6c) - 42.0f, 58.0f + *(f32*)(self + 0x60), *(f32*)(self + 0x6c));
-        b3.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b3, *(s32*)(self + 0x4), *(void**)(self + 0x198));
-        b4.set(*(f32*)(self + 0x68) - 26.0f, *(f32*)(self + 0x6c) - 42.0f, *(f32*)(self + 0x68), *(f32*)(self + 0x6c));
-        b4.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-        fn_80239914(&b4, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        maxYLeftBox.set(*(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 42.0f, 58.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c));
+        maxYLeftBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&maxYLeftBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
+        maxYRightBox.set(*(f32*)(actor + 0x68) - 26.0f, *(f32*)(actor + 0x6c) - 42.0f, *(f32*)(actor + 0x68), *(f32*)(actor + 0x6c));
+        maxYRightBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+        fn_80239914(&maxYRightBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         break;
     }
-    if (*(s32*)(self + 0x2a8) > 0) {
-        if (*(u8*)(self + 0x2b6) == 0) {
-            b5.set(40.0f + *(f32*)(self + 0x60), *(f32*)(self + 0x6c) - 16.0f, *(f32*)(self + 0x68) - 40.0f, *(f32*)(self + 0x6c));
-            b5.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-            fn_80239914(&b5, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+    if (*(s32*)(actor + 0x2a8) > 0) {
+        if (*(u8*)(actor + 0x2b6) == 0) {
+            maxYCenterBox.set(40.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x6c) - 16.0f, *(f32*)(actor + 0x68) - 40.0f, *(f32*)(actor + 0x6c));
+            maxYCenterBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+            fn_80239914(&maxYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         }
-        if (*(u8*)(self + 0x2b7) == 0) {
-            b6.set(40.0f + *(f32*)(self + 0x60), *(f32*)(self + 0x64), *(f32*)(self + 0x68) - 40.0f, 16.0f + *(f32*)(self + 0x64));
-            b6.addPos(*(JGeometry::TVec2f*)(self + 0xc));
-            fn_80239914(&b6, *(s32*)(self + 0x4), *(void**)(self + 0x198));
+        if (*(u8*)(actor + 0x2b7) == 0) {
+            minYCenterBox.set(40.0f + *(f32*)(actor + 0x60), *(f32*)(actor + 0x64), *(f32*)(actor + 0x68) - 40.0f, 16.0f + *(f32*)(actor + 0x64));
+            minYCenterBox.addPos(*(JGeometry::TVec2f*)(actor + 0xc));
+            fn_80239914(&minYCenterBox, *(s32*)(actor + 0x4), *(void**)(actor + 0x198));
         }
     }
 }
