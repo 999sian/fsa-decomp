@@ -2272,6 +2272,21 @@ extern "C" void fn_803F9EA8(u8* p) {
     (*(J2DPane**)(p+8))->search(0x50706c6c626b3332ULL)->move(*(f32*)(p+0xc8),*(f32*)(p+0xd8)+*(f32*)(p+0xe8));
 }
 
+static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const u8* alphas, s32 n, f32 rate) {
+    for (s32 i = 0; i < n; i++) {
+        ((Tu803FVObj*)menu->screen->search(tags[i]))->v9((s32)(alphas[i] * rate));
+    }
+}
+
+static inline f32 tu803F_clampRate(f32 rate) {
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
+    }
+    return rate;
+}
+
 #pragma opt_common_subs off
 extern "C" void fn_803FAA88(u8* p) {
  u8* base = (u8*)lbl_80478A60;
