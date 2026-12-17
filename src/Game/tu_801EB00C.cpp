@@ -229,48 +229,15 @@ extern "C" void fn_801EB418(char* p, JGeometry::TVec3<f32>* a) {
     }
 }
 
-extern "C" int fn_801EB648(void* param_1) {
-    int result = 0;
-    if ((unsigned char)(int)*(float*)((char*)param_1 + 0x54) != 0) {
-        unsigned int* p = (unsigned int*)((char*)param_1 + 0x34);
-        unsigned int v;
-        v = p[0];
-        if (v != 0) {
-            result = 1;
-        } else {
-            p = (unsigned int*)((char*)p + 4);
-            v = *(unsigned int*)((char*)p + 0x30);
-            if (v != 0) {
-                result = 1;
-            } else {
-                v = *(unsigned int*)((char*)p + 0x34);
-                p = (unsigned int*)((char*)p + 4);
-                if (v != 0) {
-                    result = 1;
-                } else {
-                    v = *(unsigned int*)((char*)p + 0x34);
-                    p = (unsigned int*)((char*)p + 4);
-                    if (v != 0) {
-                        result = 1;
-                    } else {
-                        v = *(unsigned int*)((char*)p + 0x34);
-                        p = (unsigned int*)((char*)p + 4);
-                        if (v != 0) {
-                            result = 1;
-                        } else {
-                            v = *(unsigned int*)((char*)p + 0x34);
-                            p = (unsigned int*)((char*)p + 4);
-                            if (v != 0) {
-                                result = 1;
-                            } else {
-                                v = *(unsigned int*)((char*)p + 0x34);
-                                if (v != 0) {
-                                    result = 1;
-                                }
-                            }
-                        }
-                    }
-                }
+extern "C" BOOL fn_801EB648(const char* p) {
+    u8 alpha = (u8)(s32)*(const f32*)(p + 0x54);
+    BOOL result = FALSE;
+    if (alpha != 0) {
+        void* const* slot = (void* const*)p;
+        for (int i = 0; i < 7; slot++, i++) {
+            if (slot[13] != 0) {
+                result = TRUE;
+                break;
             }
         }
     }
