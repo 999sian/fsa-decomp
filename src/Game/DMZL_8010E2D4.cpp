@@ -211,7 +211,13 @@ struct DmzlActor {
     /* 0x234 */ s32 mType;                      /* which cutscenes she plays in, 0-3 */
     /* 0x238 */ s32 mState;                     /* DmzlState */
     /* 0x23C */ s32 mTalkingPlayer;             /* -1 = none */
-    /* 0x240 */ u8 _pad240[0x274 - 0x240];
+    /* 0x240 */ u8 _pad240[0x24C - 0x240];
+    /* 0x24C */ s32 field_24C;
+    /* 0x250 */ s32 mAsideFlag;                 /* stage flag set once she has stepped aside */
+    /* 0x254 */ s32 mSceneFlag;                 /* stage flag set by states 21 and 22 */
+    /* 0x258 */ u8 _pad258[0x264 - 0x258];
+    /* 0x264 */ s32 field_264;
+    /* 0x268 */ u8 _pad268[0x274 - 0x268];
     /* 0x274 */ f32 mViewHalfHeight;            /* of the area the camera shows */
     /* 0x278 */ f32 mViewOffsetY;
     /* 0x27C */ u8 _pad27C[0x2F4 - 0x27C];
