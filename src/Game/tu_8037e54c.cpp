@@ -2451,6 +2451,58 @@ extern "C" u8 fn_8038470C(s32 p, s32 q) {
 }
 
 extern "C" void fn_80230224(s32 i, s32 b);
+// Lets the players held by p's message move again.
+static inline u8 releasePlayers(s32 p) {
+    s32 i = resolvePlayer(p);
+    u16 flags = SUBFLAGS(i);
+    if (((flags >> 3) & 1) || (flags & 0x80)) {
+        return 1;
+    }
+    if (lbl_8053AAF8->b7e == 1) {
+        return fn_8023061C(i, 0);
+    }
+    s32 list[4];
+    for (s32 j = 0; j < 4; j++) {
+        list[j] = -1;
+        if (fn_8023F264(j) == 1) {
+            list[j] = j;
+        }
+    }
+    for (s32 j = 0; j < 4; j++) {
+        if (list[j] >= 0) {
+            fn_80230224(list[j], 0);
+        }
+    }
+    return 1;
+}
+// Takes p out of the list addActive() fills.
+static inline void removeActive(s32 p) {
+    s32 found;
+    s32 player = resolvePlayer(p);
+    s32 list[4];
+    for (s32 i = 0; i < lbl_8053AD78->wf8; i++) {
+        list[i] = lbl_8053AD78->wfc[i];
+        if (lbl_8053AD78->wfc[i] == player) {
+            lbl_8053AD78->wfc[i] = -1;
+            found = i;
+        }
+    }
+    lbl_8053AD78->wf8--;
+    for (s32 i = found; i < lbl_8053AD78->wf8; i++) {
+        lbl_8053AD78->wfc[i] = list[i + 1];
+    }
+    lbl_8053AD78->wfc[lbl_8053AD78->wf8] = -1;
+}
+// Marks p's message as read and takes it off the list.
+static inline void finishMessage(s32 p, u32 id) {
+    fn_802D46D8(fn_802D6A9C(), p, id, 1);
+    if (isActive(p) == 8) {
+        removeActive(p);
+        if (!(SUBFLAGS(p) & 0x40)) {
+            fn_80458880(lbl_8053AF80, 0x29, -1);
+        }
+    }
+}
 #pragma opt_lifetimes on
 extern "C" u8 fn_80384C58(s32 param_1, s32 param_2) {
     s32 a = resolvePlayer(param_1);
