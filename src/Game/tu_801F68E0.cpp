@@ -532,6 +532,8 @@ extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     if (outDist != NULL) *outDist = best;
     return id;
 }
+
+// Id of the active actor of this type nearest to pos.
 #pragma opt_propagation off
 extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
     s32 count = pool->mCount;
