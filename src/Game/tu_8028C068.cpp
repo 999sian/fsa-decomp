@@ -296,31 +296,25 @@ static inline u8 yasiKeepMove(u8* this_, f32 thr) {
 extern "C" void fn_8028C7D0(u8* this_) {
     JGeometry::TBox2f box;
     f32 thr;
-    s32 handle;
-    u8* mgr;
 
     box.set(*(JGeometry::TBox2f*)(this_ + 0x60));
     box.addPos(*(JGeometry::TVec2<f32>*)(this_ + 0xc));
-    box.i.x -= lbl_80540500;
-    box.i.y -= lbl_80540500;
-    box.f.x += lbl_80540500;
-    box.f.y += lbl_80540500;
+    yasiExpandBox(box, 1.0f);
     fn_80239914((f32*)&box, *(s32*)(this_ + 0x4), *(s32*)(this_ + 0x198));
-    box.i.x -= lbl_80540510;
-    box.i.y -= lbl_80540510;
-    box.f.x += lbl_80540510;
-    box.f.y += lbl_80540510;
-    handle = *(s32*)(this_ + 0x198);
-    mgr = (u8*)fn_8020D58C();
-    fn_8020D7D0(mgr + *mgr * 0x784 + 4, handle);
+    yasiExpandBox(box, -1.0f);
+    {
+        s32 handle = *(s32*)(this_ + 0x198);
+        YasiRoomMgr* mgr = (YasiRoomMgr*)fn_8020D58C();
+        fn_8020D7D0(mgr->rooms[mgr->cur], handle);
+    }
 
     if ((*(u32*)(this_ + 0x90) & 3) == 0) {
         *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
         JGeometry::TVec3f v(*(JGeometry::TVec3f*)(this_ + 0x3c));
         v.normalize();
-        v.scale(lbl_80540520);
+        v.scale(16.0f);
         v += *(JGeometry::TVec3f*)(this_ + 0xc);
-        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= lbl_80540520) {
+        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= 16.0f) {
             s16 a = fn_8022461C(&v.x, *(s32*)(this_ + 0x4));
             if ((u16)fn_8022461C((f32*)(this_ + 0xc), *(s32*)(this_ + 0x4)) == 0x50 && ((u16)a == 0 || (u16)a == 0x50)) {
                 JGeometry::TVec3f sv(*(JGeometry::TVec3f*)(this_ + 0x3c));
@@ -348,7 +342,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
             for (i = 0; i < 4; i++) {
                 if (n != i && !fn_8022E438(n, i) && fn_8023B190(i, &box2, *(s32*)(this_ + 0x4))) {
                     const JGeometry::TVec3f& d = *(JGeometry::TVec3f*)GetPlayerPosition(i) - v;
-                    if (JGeometry::TUtilf::sqrt(d.x * d.x + d.y * d.y) < lbl_80540524) {
+                    if (JGeometry::TUtilf::sqrt(d.x * d.x + d.y * d.y) < 8.0f) {
                         fn_80238548(i, 0, this_ + 0xc, 4);
                         return;
                     }
@@ -363,40 +357,36 @@ extern "C" void fn_8028C7D0(u8* this_) {
     }
     if (((*(u32*)(this_ + 0x90) >> 11) & 1) == 0) {
         f32 d = PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24));
-        if (d < lbl_80540528) {
-            thr = lbl_8054052C;
+        if (d < 13.0f) {
+            thr = 11.9f;
+        } else if (d >= (f32)((s32)((*(u32*)(this_ + 0x90) & 3) + 1) * 16) - 19.9f) {
+            thr = 19.9f;
         } else {
-            f32 t = lbl_80540508;
-            if (d >= (f32)((s32)((*(u32*)(this_ + 0x90) & 3) + 1) * 16) - t) {
-                thr = t;
-            } else {
-                thr = lbl_80540530;
-            }
+            thr = 15.9f;
         }
     } else {
-        thr = lbl_80540530;
+        thr = 15.9f;
     }
 
     if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) >= thr) {
-        u32 flags;
-        if (*(f32*)(this_ + 0xc) <= lbl_80540534 + *(f32*)(this_ + 0x24) && *(f32*)(this_ + 0xc) >= *(f32*)(this_ + 0x24) - lbl_80540534) {
+        if (*(f32*)(this_ + 0xc) <= 11.5f + *(f32*)(this_ + 0x24) && *(f32*)(this_ + 0xc) >= *(f32*)(this_ + 0x24) - 11.5f) {
             *(f32*)(this_ + 0xc) = *(f32*)(this_ + 0x24);
         } else {
             *(f32*)(this_ + 0xc) = fn_8033D4AC(*(f32*)(this_ + 0xc), *(f32*)(this_ + 0x230), thr);
         }
-        if (*(f32*)(this_ + 0x10) <= lbl_80540534 + *(f32*)(this_ + 0x28) && *(f32*)(this_ + 0x10) >= *(f32*)(this_ + 0x28) - lbl_80540534) {
+        if (*(f32*)(this_ + 0x10) <= 11.5f + *(f32*)(this_ + 0x28) && *(f32*)(this_ + 0x10) >= *(f32*)(this_ + 0x28) - 11.5f) {
             *(f32*)(this_ + 0x10) = *(f32*)(this_ + 0x28);
         } else {
             *(f32*)(this_ + 0x10) = fn_8033D4AC(*(f32*)(this_ + 0x10), *(f32*)(this_ + 0x234), thr);
         }
         *(JGeometry::TVec3f*)(this_ + 0x230) = *(JGeometry::TVec3f*)(this_ + 0xc);
-        *(f32*)(this_ + 0x3c) = lbl_80540504;
-        *(f32*)(this_ + 0x40) = lbl_80540504;
-        *(f32*)(this_ + 0x44) = lbl_80540504;
+        *(f32*)(this_ + 0x3c) = 0.0f;
+        *(f32*)(this_ + 0x40) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
         *(JGeometry::TVec3f*)(this_ + 0x18) = *(JGeometry::TVec3f*)(this_ + 0xc);
-        flags = *(u32*)(this_ + 0x90);
+        u32 flags = *(u32*)(this_ + 0x90);
         if (!((flags >> 7) & 1) && !((flags >> 8) & 1) &&
-            PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) >= (f32)((s32)((flags & 3) + 1) * 16) - lbl_80540538) {
+            PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) >= (f32)((s32)((flags & 3) + 1) * 16) - 0.1f) {
             *(s32*)(this_ + 0x23c) = -1;
             ((Actor*)this_)->v10(0xff, 1);
             return;
@@ -408,22 +398,22 @@ extern "C" void fn_8028C7D0(u8* this_) {
 
     *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
     if ((*(u32*)(this_ + 0x90) >> 8) & 1) {
-        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < lbl_8054053C && *(f32*)(this_ + 0x3c) > lbl_80540504) {
+        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) > 0.0f) {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 1, 0xff);
         } else {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 12) & 0x1f, 0, 0xff);
         }
-        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < lbl_8054053C && *(f32*)(this_ + 0x3c) < lbl_80540504) {
+        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x3c) < 0.0f) {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 1, 0xff);
         } else {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 17) & 0x1f, 0, 0xff);
         }
-        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < lbl_8054053C && *(f32*)(this_ + 0x40) > lbl_80540504) {
+        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) > 0.0f) {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 1, 0xff);
         } else {
             fn_802D8050(fn_802D6A9C(), (*(u32*)(this_ + 0x90) >> 22) & 0x1f, 0, 0xff);
         }
-        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < lbl_8054053C && *(f32*)(this_ + 0x40) < lbl_80540504) {
+        if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x230)) < 4.0f && *(f32*)(this_ + 0x40) < 0.0f) {
             fn_802D8050(fn_802D6A9C(), *(u32*)(this_ + 0x90) >> 27, 1, 0xff);
         } else {
             fn_802D8050(fn_802D6A9C(), *(u32*)(this_ + 0x90) >> 27, 0, 0xff);
@@ -442,8 +432,10 @@ extern "C" void fn_8028C7D0(u8* this_) {
     }
 
     if (((JGeometry::TVec3f*)(this_ + 0x3c))->isZero()) {
-        if (fn_80239108(*(s32*)(this_ + 0x198)) >= (s32)(*(u32*)(this_ + 0x90) & 3) + 1) {
-            if ((*(u32*)(this_ + 0x90) >> 8) & 1 || PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) < (f32)((s32)((*(u32*)(this_ + 0x90) & 3) + 1) * 16) - lbl_80540538) {
+        s32 count = fn_80239108(*(s32*)(this_ + 0x198));
+        u32 flags = *(u32*)(this_ + 0x90);
+        if (count >= ((s32)flags & 3) + 1) {
+            if ((flags >> 8) & 1 || PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) < (f32)((s32)((flags & 3) + 1) * 16) - 0.1f) {
                 s32 dir = fn_80238BC4(*(s32*)(this_ + 0x198));
                 {
                     JGeometry::TVec3f off;
@@ -492,13 +484,12 @@ extern "C" void fn_8028C7D0(u8* this_) {
                 if (!((*(u32*)(this_ + 0x90) >> 9) & 1)) {
                     fn_802D7584(fn_802D6A9C(), *(void**)(this_ + 0x16c), (u8)(dir + 1));
                 }
-                ((JGeometry::TVec3f*)(this_ + 0x3c))->set(lbl_8046C180[dir]);
                 {
                     s32 k = *(u32*)(this_ + 0x90) & 3;
                     if (k == 3) {
-                        ((JGeometry::TVec3f*)(this_ + 0x3c))->scale(lbl_80540540);
+                        ((JGeometry::TVec3f*)(this_ + 0x3c))->scale(0.4f);
                     } else if (k != 0) {
-                        ((JGeometry::TVec3f*)(this_ + 0x3c))->scale(lbl_80540544);
+                        ((JGeometry::TVec3f*)(this_ + 0x3c))->scale(0.7f);
                     }
                 }
                 if (this_[0x24d] == 1) {
@@ -508,21 +499,21 @@ extern "C" void fn_8028C7D0(u8* this_) {
                 }
                 fn_801F0E34(this_, 0x30004, 0);
             }
-        } else if ((*(u32*)(this_ + 0x90) >> 7) & 1) {
-            if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) > lbl_80540500) {
+        } else if ((flags >> 7) & 1) {
+            if (PSVECDistance((Vec*)(this_ + 0xc), (Vec*)(this_ + 0x24)) > 1.0f) {
                 s32 c2 = *(s32*)(this_ + 0x240);
                 if (c2 == 0) {
-                    *(f32*)(this_ + 0x3c) = lbl_80540504;
-                    *(f32*)(this_ + 0x40) = lbl_80540504;
-                    *(f32*)(this_ + 0x44) = lbl_80540504;
+                    *(f32*)(this_ + 0x3c) = 0.0f;
+                    *(f32*)(this_ + 0x40) = 0.0f;
+                    *(f32*)(this_ + 0x44) = 0.0f;
                     if (*(f32*)(this_ + 0xc) > *(f32*)(this_ + 0x24)) {
-                        *(f32*)(this_ + 0x3c) = lbl_80540548;
+                        *(f32*)(this_ + 0x3c) = -0.5f;
                     } else if (*(f32*)(this_ + 0xc) < *(f32*)(this_ + 0x24)) {
-                        *(f32*)(this_ + 0x3c) = lbl_80540518;
+                        *(f32*)(this_ + 0x3c) = 0.5f;
                     } else if (*(f32*)(this_ + 0x10) > *(f32*)(this_ + 0x28)) {
-                        *(f32*)(this_ + 0x40) = lbl_80540548;
+                        *(f32*)(this_ + 0x40) = -0.5f;
                     } else if (*(f32*)(this_ + 0x10) < *(f32*)(this_ + 0x28)) {
-                        *(f32*)(this_ + 0x40) = lbl_80540518;
+                        *(f32*)(this_ + 0x40) = 0.5f;
                     }
                     ((JGeometry::TVec3f*)(this_ + 0x230))->set(*(JGeometry::TVec3f*)(this_ + 0xc));
                     fn_801F0E34(this_, 0x30004, 0);
