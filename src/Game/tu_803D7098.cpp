@@ -257,70 +257,71 @@ struct FsaVtJ2D {
     virtual void v75(void);
     virtual void set76(void*, void*);
 };
-extern "C" void fn_803D7098(u8* param_1) {
-    u8* p;
-    s32 i;
-    s16 a;
-    u8* q;
-    s32 j;
-    s16 b;
-    s32 k;
-    u8 flag0 = 0;
-    u8 flag1 = 0;
-    u8 flag2 = 0;
-    u8 flag3 = 0;
+// Slides in the results panes, then enables the choices and positions the stage star.
+extern "C" void fn_803D7098(u8* screen) {
+    u8* playerSlotBase;
+    s32 playerIndex;
+    s16 selectedPlayer;
+    u8* choiceSlotBase;
+    s32 choiceDelay;
+    s16 selectedStage;
+    s32 choiceIndex;
+    u8 titleReady = 0;
+    u8 promptReady = 0;
+    u8 playersReady = 0;
+    u8 choicesReady = 0;
 
-    *(s32*)(param_1 + 0x60) += 1;
-    if (*(s32*)(param_1 + 0x60) > 4) {
-        flag0 = fn_80402940(*(void**)(param_1 + 0x30), 0x16, 0, lbl_80543530, lbl_80543534);
+    *(s32*)(screen + 0x60) += 1;
+    if (*(s32*)(screen + 0x60) > 4) {
+        titleReady = fn_80402940(*(void**)(screen + 0x30), 0x16, 0, lbl_80543530, lbl_80543534);
     }
-    if (*(s32*)(param_1 + 0x60) > 0x10) {
-        flag1 = fn_80402940(*(void**)(param_1 + 0x48), 0x18, 0, lbl_80543530, lbl_80543534);
+    if (*(s32*)(screen + 0x60) > 0x10) {
+        promptReady = fn_80402940(*(void**)(screen + 0x48), 0x18, 0, lbl_80543530, lbl_80543534);
     }
-    if (*(s32*)(param_1 + 0x60) > 0) {
-        i = 0;
-        p = param_1;
-        for (; i < 4; i++) {
-            flag2 = fn_80402940(*(void**)(p + 0x34), 0x16, 0, lbl_80543538, lbl_80543534);
-            p += 4;
+    if (*(s32*)(screen + 0x60) > 0) {
+        playerIndex = 0;
+        playerSlotBase = screen;
+        for (; playerIndex < 4; playerIndex++) {
+            playersReady = fn_80402940(*(void**)(playerSlotBase + 0x34), 0x16, 0, lbl_80543538, lbl_80543534);
+            playerSlotBase += 4;
         }
     }
     if (((u8*)lbl_8053AAF8)[0x7f] != 0) {
-        flag3 = 1;
+        choicesReady = 1;
     } else {
-        q = param_1;
-        for (k = 0, j = 0; k < 2; j += 5, q += 4, k++) {
-            if (*(s32*)(param_1 + 0x60) > j) {
-                flag3 = fn_80402940(*(void**)(q + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
+        choiceSlotBase = screen;
+        for (choiceIndex = 0, choiceDelay = 0; choiceIndex < 2; choiceDelay += 5, choiceSlotBase += 4, choiceIndex++) {
+            if (*(s32*)(screen + 0x60) > choiceDelay) {
+                choicesReady = fn_80402940(*(void**)(choiceSlotBase + 0x24), 0x10, 0, lbl_8054353C, lbl_80543534);
             }
         }
     }
 
-    if (flag0 && flag1 && flag2 && flag3) {
-        (*(u8**)(*(u8**)(param_1 + 0x2c) + 4))[0xb0] = 1;
-        param_1[0x78] = 0;
-        param_1[0x79] = param_1[0x78];
-        *(s16*)(param_1 + 0x6e) = 0;
-        param_1[0x7a] = 3;
-        param_1[0x7f] = 1;
-        *(s16*)(param_1 + 0x70) = 1;
-        a = *(s16*)(param_1 + 0x68);
-        if (a >= 0 && a < 4) {
-            b = *(s16*)(param_1 + 0x6a);
-            if (b >= 0) {
-#define PANE(off, tag) ((f32*)((J2DPane*)*(void**)(param_1 + off))->search(tag)->getBounds())
-                *(f32*)(param_1 + 0x58) =
+    if (titleReady && promptReady && playersReady && choicesReady) {
+        (*(u8**)(*(u8**)(screen + 0x2c) + 4))[0xb0] = 1;
+        screen[0x78] = 0;
+        screen[0x79] = screen[0x78];
+        *(s16*)(screen + 0x6e) = 0;
+        screen[0x7a] = 3;
+        screen[0x7f] = 1;
+        *(s16*)(screen + 0x70) = 1;
+        selectedPlayer = *(s16*)(screen + 0x68);
+        if (selectedPlayer >= 0 && selectedPlayer < 4) {
+            selectedStage = *(s16*)(screen + 0x6a);
+            if (selectedStage >= 0) {
+#define PANE(off, tag) ((f32*)((J2DPane*)*(void**)(screen + off))->search(tag)->getBounds())
+                *(f32*)(screen + 0x58) =
                     PANE(0x4, lbl_80477180[0][0])[0] + (PANE(0x4, 0x004E646174613033ULL)[0] + PANE(0x4, lbl_80477408[0])[0])
                     - PANE(0x8, 0x0050306B616B3030ULL)[0]
-                    + (PANE(0x4, lbl_80477408[*(s16*)(param_1 + 0x68)])[0] + PANE(0x4, lbl_80477180[a][b])[0])
+                    + (PANE(0x4, lbl_80477408[*(s16*)(screen + 0x68)])[0] + PANE(0x4, lbl_80477180[selectedPlayer][selectedStage])[0])
                     - (PANE(0x4, lbl_80477408[0])[0] + PANE(0x4, lbl_80477180[0][0])[0]);
-                *(f32*)(param_1 + 0x5c) =
+                *(f32*)(screen + 0x5c) =
                     PANE(0x4, lbl_80477180[0][0])[1] + (PANE(0x4, 0x004E646174613033ULL)[1] + PANE(0x4, lbl_80477408[0])[1])
                     - PANE(0x8, 0x0050306B616B3030ULL)[1]
-                    + (PANE(0x4, lbl_80477408[*(s16*)(param_1 + 0x68)])[1] + PANE(0x4, lbl_80477180[*(s16*)(param_1 + 0x68)][*(s16*)(param_1 + 0x6a)])[1])
+                    + (PANE(0x4, lbl_80477408[*(s16*)(screen + 0x68)])[1] + PANE(0x4, lbl_80477180[*(s16*)(screen + 0x68)][*(s16*)(screen + 0x6a)])[1])
                     - (PANE(0x4, lbl_80477408[0])[1] + PANE(0x4, lbl_80477180[0][0])[1]);
 #undef PANE
-                PaneState_MoveFromCenter(*(void**)(param_1 + 0x44), *(f32*)(param_1 + 0x58), *(f32*)(param_1 + 0x5c));
+                PaneState_MoveFromCenter(*(void**)(screen + 0x44), *(f32*)(screen + 0x58), *(f32*)(screen + 0x5c));
             }
         }
     }
@@ -351,7 +352,7 @@ extern "C" void fn_803D75B0(u8* self) {
  const u64* tag;
  const u64* row;
  s32 i,j;
- f32 f30, f31, f29;
+ f32 f30;
  if(self[0x80]==1) {
   fn_80431174(lbl_8053AEC0,self[0x78]);
  }
@@ -411,7 +412,7 @@ extern "C" void fn_803D75B0(u8* self) {
    } else self[0x7e]=1;
   }
   if(*(s16*)(self+0x6a)>=0) {
-   f32 f31, f30, f29;
+   f32 f30, f31, f29;
    f30=(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getWidth();
    f31=((f32*)(*(J2DPane**)(self+8))->search(0x50306b613030ULL)->getBounds())[0];
    f29=*(f32*)(self+0x58)+((f32*)(*(J2DPane**)(self+8))->search(0x50306b616b3030ULL)->getBounds())[0]+f31+f30*0.5f;
