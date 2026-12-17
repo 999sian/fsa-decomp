@@ -91,29 +91,29 @@ extern "C" void fn_8020CF7C(const Actor* o) {
     SpawnParticleEffect(o->field_04, (void*)&o->field_0C, lbl_8053FA08, 0x48d, 0, 0, 0, 0, 1);
 }
 #pragma optimization_level 4
-extern "C" void fn_8020CFC4(u8* o) {
-    switch (getGroundType(*(u32*)(o + 4), o + 0xc)) {
+extern "C" void fn_8020CFC4(const Actor* o) {
+    switch (fn_8022461C((void*)&o->field_0C, o->field_04)) {
     case 0xd:
-        SpawnParticleEffect(*(u32*)(o + 4), o + 0xc, lbl_8053FA0C, 0x3d0, 0, 1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(o + 4), o + 0xc, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
-        SpawnParticleEffect(*(u32*)(o + 4), o + 0xc, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
-        fn_801F0E34(o, 0x30022, 0);
+        SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA0C, 0x3d0, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15b, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x15c, -1, 0, 0, 0, 1);
+        fn_801F0E34((void*)o, 0x30022, 0);
         break;
     case 0xe:
-        if (fn_801CD2F8(*(u32*)(o + 4))) {
-            fn_801F0E34(o, 0x4003e, 0);
+        if (fn_801CD2F8(o->field_04)) {
+            fn_801F0E34((void*)o, 0x4003e, 0);
         } else {
-            SpawnParticleEffect(*(u32*)(o + 4), o + 0xc, lbl_8053FA08, 0x2a9, -1, 0, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(o + 4), o + 0xc, lbl_8053FA08, 0x2aa, 0, 1, 0, 0, 1);
+            SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x2a9, -1, 0, 0, 0, 1);
+            SpawnParticleEffect(o->field_04, &o->field_0C, lbl_8053FA08, 0x2aa, 0, 1, 0, 0, 1);
             if (fn_802DEB58()) {
-                fn_801F0E34(o, 0x30022, 0);
+                fn_801F0E34((void*)o, 0x30022, 0);
             } else {
-                fn_801F0E34(o, 0x5005f, 0);
+                fn_801F0E34((void*)o, 0x5005f, 0);
             }
         }
         break;
     default:
-        fn_801F0E34(o, 0x4003e, 0);
+        fn_801F0E34((void*)o, 0x4003e, 0);
         break;
     }
 }
