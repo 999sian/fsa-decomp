@@ -618,7 +618,11 @@ extern "C" bool fn_802D4ADC(char* p, s32 x, u16 v) {
 extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
     index = index < 8 ? 0 : index - 7;
     for (int i = 0; i < 64; ++i) {
-        if (((u16*)roomArrays() + i)[index * 64 + 0x14a4] == value) return i;
+        const RoomArrays* rooms = roomArrays();
+        const u16* column = &rooms->values2948[0][i];
+        if (value == column[index * 64]) {
+            return i;
+        }
     }
     return -1;
 }
