@@ -703,138 +703,139 @@ static inline void t84ResetTarget(char* p, f32 v) {
     *(f32*)(p + 0x258) = v;
 }
 
-extern "C" void fn_801D9C58(char* p, s32 state) {
-    *(u16*)(p + 0x336) = 0;
-    if (*(s32*)(p + 0x248) == 0x11) {
-        *(u32*)(p + 0x230) &= ~0x80;
+// Enters a boss state, applying its animation, sound, effects, and timer resets.
+extern "C" void fn_801D9C58(char* boss, s32 nextState) {
+    *(u16*)(boss + 0x336) = 0;
+    if (*(s32*)(boss + 0x248) == 0x11) {
+        *(u32*)(boss + 0x230) &= ~0x80;
     }
-    switch (state) {
+    switch (nextState) {
     case 0:
     case 1:
         break;
     case 2:
-        fn_801DA9E8(p + 0x2a8, 3, 0);
-        fn_801F0E34(p, 0x40052, 0);
+        fn_801DA9E8(boss + 0x2a8, 3, 0);
+        fn_801F0E34(boss, 0x40052, 0);
         break;
     case 3:
-        fn_801DA9E8(p + 0x2a8, 4, 0);
-        fn_801F0E34(p, 0x4005d, 0);
+        fn_801DA9E8(boss + 0x2a8, 4, 0);
+        fn_801F0E34(boss, 0x4005d, 0);
         break;
     case 4:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA994(p + 0x2a8, 0, 2);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA994(boss + 0x2a8, 0, 2);
         break;
     case 5:
-        t84ResetTarget(p, lbl_8053F1CC);
-        switch (*(s32*)(p + 0x248)) {
+        t84ResetTarget(boss, lbl_8053F1CC);
+        switch (*(s32*)(boss + 0x248)) {
         case 6:
         case 7:
-            fn_801DA9E8(p + 0x2a8, 2, 0);
+            fn_801DA9E8(boss + 0x2a8, 2, 0);
             break;
         default:
-            fn_801DA9E8(p + 0x2a8, 1, 0);
+            fn_801DA9E8(boss + 0x2a8, 1, 0);
             break;
         }
-        fn_801F0E34(p, 0x40052, 0);
+        fn_801F0E34(boss, 0x40052, 0);
         break;
     case 6:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 3, 0);
-        fn_801F0E34(p, 0x40052, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 3, 0);
+        fn_801F0E34(boss, 0x40052, 0);
         break;
     case 7:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 4, 0);
-        fn_801F0E34(p, 0x4005d, 0);
-        if (*(s32*)(p + 0x248) == 5) {
-            *(u32*)(p + 0x230) |= 0x4000;
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 4, 0);
+        fn_801F0E34(boss, 0x4005d, 0);
+        if (*(s32*)(boss + 0x248) == 5) {
+            *(u32*)(boss + 0x230) |= 0x4000;
         } else {
-            *(u32*)(p + 0x230) &= ~0x4000;
+            *(u32*)(boss + 0x230) &= ~0x4000;
         }
         break;
     case 8:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 5, 0);
-        fn_801F0E34(p, 0x40056, 0);
-        fn_801E6394(p);
-        fn_801E631C(p);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 5, 0);
+        fn_801F0E34(boss, 0x40056, 0);
+        fn_801E6394(boss);
+        fn_801E631C(boss);
         break;
     case 9:
-        *(u32*)(p + 0x230) &= ~0x280;
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 6, 0);
-        fn_801F0E34(p, 0x40057, 0);
-        fn_801E631C(p);
+        *(u32*)(boss + 0x230) &= ~0x280;
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 6, 0);
+        fn_801F0E34(boss, 0x40057, 0);
+        fn_801E631C(boss);
         break;
     case 10:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 7, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 7, 0);
         break;
     case 11:
-        t84ResetTarget(p, lbl_8053F224);
-        fn_801DA994(p + 0x2a8, 8, 2);
-        if (*(s32*)(p + 0x248) != 0xc) {
-            *(u16*)(p + 0x33c) = fn_801CD664(0xf1) + 0x78;
+        t84ResetTarget(boss, lbl_8053F224);
+        fn_801DA994(boss + 0x2a8, 8, 2);
+        if (*(s32*)(boss + 0x248) != 0xc) {
+            *(u16*)(boss + 0x33c) = fn_801CD664(0xf1) + 0x78;
         }
         break;
     case 12:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 9, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 9, 0);
         break;
     case 13:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 0xe, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 0xe, 0);
         break;
     case 14:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 0xf, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 0xf, 0);
         break;
     case 15:
-        *(u8*)(p + 0x33f) = 0;
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 0xa, 0);
+        *(u8*)(boss + 0x33f) = 0;
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 0xa, 0);
         break;
     case 16:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 0xb, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 0xb, 0);
         break;
     case 17:
-        *(u32*)(p + 0x230) |= 0x80;
-        *(s32*)(p + 0x250) = -1;
-        *(u16*)(p + 0x336) = fn_801CD664(1) + 0xf0;
-        *(f32*)(p + 0x258) = lbl_8053F1CC;
-        fn_801DA994(p + 0x2a8, 0xc, 2);
-        fn_801F0E34(p, 0x40057, 0);
-        fn_801E631C(p);
+        *(u32*)(boss + 0x230) |= 0x80;
+        *(s32*)(boss + 0x250) = -1;
+        *(u16*)(boss + 0x336) = fn_801CD664(1) + 0xf0;
+        *(f32*)(boss + 0x258) = lbl_8053F1CC;
+        fn_801DA994(boss + 0x2a8, 0xc, 2);
+        fn_801F0E34(boss, 0x40057, 0);
+        fn_801E631C(boss);
         break;
     case 18:
-        t84ResetTarget(p, lbl_8053F1CC);
-        fn_801DA9E8(p + 0x2a8, 0xd, 0);
+        t84ResetTarget(boss, lbl_8053F1CC);
+        fn_801DA9E8(boss + 0x2a8, 0xd, 0);
         break;
     case 19:
-        *(f32*)(p + 0x60) = lbl_8053F1D8;
-        *(f32*)(p + 0x64) = lbl_8053F1D8;
-        *(f32*)(p + 0x68) = lbl_8053F1DC;
-        *(f32*)(p + 0x6c) = lbl_8053F1DC;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(f32*)(p + 0x258) = lbl_8053F1CC;
-        *(f32*)(p + 0x254) = lbl_8053F1CC;
-        *(f32*)(p + 0x3c) = lbl_8053F1CC;
-        *(f32*)(p + 0x40) = lbl_8053F1CC;
-        *(f32*)(p + 0x44) = lbl_8053F1CC;
-        *(s32*)(p + 0xd8) = 0x10;
-        *(s32*)(p + 0xdc) = 0x10;
-        fn_801F0E34(p, 0x4005a, 0);
+        *(f32*)(boss + 0x60) = lbl_8053F1D8;
+        *(f32*)(boss + 0x64) = lbl_8053F1D8;
+        *(f32*)(boss + 0x68) = lbl_8053F1DC;
+        *(f32*)(boss + 0x6c) = lbl_8053F1DC;
+        *(f32*)(boss + 0x70) = *(f32*)(boss + 0x60);
+        *(f32*)(boss + 0x74) = *(f32*)(boss + 0x64);
+        *(f32*)(boss + 0x78) = *(f32*)(boss + 0x68);
+        *(f32*)(boss + 0x7c) = *(f32*)(boss + 0x6c);
+        *(f32*)(boss + 0x258) = lbl_8053F1CC;
+        *(f32*)(boss + 0x254) = lbl_8053F1CC;
+        *(f32*)(boss + 0x3c) = lbl_8053F1CC;
+        *(f32*)(boss + 0x40) = lbl_8053F1CC;
+        *(f32*)(boss + 0x44) = lbl_8053F1CC;
+        *(s32*)(boss + 0xd8) = 0x10;
+        *(s32*)(boss + 0xdc) = 0x10;
+        fn_801F0E34(boss, 0x4005a, 0);
         break;
     case 20:
         fn_801DAE24(fn_801DAC6C());
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    *(s32*)(boss + 0x24c) = 0;
+    *(s32*)(boss + 0x248) = nextState;
 }
 
 #include "JSystem/JMath/JMath.h"
