@@ -341,19 +341,19 @@ static inline BOOL isWaterGround(void* pos, s32 room) {
     return result;
 }
 
-extern "C" s32 fn_801E2F40(u8* this_) {
-    u32 result = 0;
-    u16 kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
-    switch (kind) {
+#pragma opt_propagation off
+extern "C" s32 fn_801E2F40(const Actor* this_) {
+    BOOL result = FALSE;
+    switch (fn_8022461C((void*)&this_->field_0C, this_->field_04)) {
     case 3:
     case 13:
     case 14:
-        result = 1;
+        result = TRUE;
         break;
     }
     return result;
 }
-
+#pragma opt_propagation reset
 void __sinit_tu_801E2540_cpp(void) {
 }
 
