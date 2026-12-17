@@ -811,9 +811,9 @@ extern "C" int fn_800D3E90(void) { return 0x55; }
 
 extern "C" u32 lbl_8053A9F8;
 // Writes material colors and channel controls to the GX display list and records their offsets.
-extern "C" void fn_800D3E98(void* colorBlock) {
+extern "C" void fn_800D3E98(J3DColorBlockLightOff* colorBlock) {
     GDOverflowCheck(lbl_8053A9F8);
-    *(s32*)((char*)colorBlock + 0x18) = GDGetCurrOffset();
+    colorBlock->mMaterialColorOffset = GDGetCurrOffset();
 
     __GDWrite(0x10);
     __GDWrite(0x00);
@@ -821,25 +821,25 @@ extern "C" void fn_800D3E98(void* colorBlock) {
     __GDWrite(0x10);
     __GDWrite(0x0c);
 
-    u32 materialColor0 = *(u32*)((char*)colorBlock + 4);
+    u32 materialColor0 = *(u32*)&colorBlock->mMaterialColors[0];
     __GDWrite((u8)(materialColor0 >> 24));
     __GDWrite((u8)(materialColor0 >> 16));
     __GDWrite((u8)(materialColor0 >> 8));
     __GDWrite((u8)materialColor0);
 
-    u32 materialColor1 = *(u32*)((char*)colorBlock + 8);
+    u32 materialColor1 = *(u32*)&colorBlock->mMaterialColors[1];
     __GDWrite((u8)(materialColor1 >> 24));
     __GDWrite((u8)(materialColor1 >> 16));
     __GDWrite((u8)(materialColor1 >> 8));
     __GDWrite((u8)materialColor1);
 
-    *(s32*)((char*)colorBlock + 0x1c) = GDGetCurrOffset();
+    colorBlock->mColorChannelOffset = GDGetCurrOffset();
 
     J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)((char*)colorBlock + 0x0e))->load();
-    ((J3DColorChan*)((char*)colorBlock + 0x12))->load();
-    ((J3DColorChan*)((char*)colorBlock + 0x10))->load();
-    ((J3DColorChan*)((char*)colorBlock + 0x14))->load();
+    colorBlock->mColorChannels[0].load();
+    colorBlock->mColorChannels[2].load();
+    colorBlock->mColorChannels[1].load();
+    colorBlock->mColorChannels[3].load();
 }
 
 extern "C" u32 lbl_8053A9FC;
