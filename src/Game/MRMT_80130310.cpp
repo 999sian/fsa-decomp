@@ -12,6 +12,51 @@ extern "C" void detach__5ActorFv(void* this_);
 extern "C" void fn_80230534(s32 idx);
 extern "C" u8* lbl_8053AB10;
 
+/* MrmtActor::mState */
+enum MrmtState {
+    MRMT_STATE_INIT = 0,
+    MRMT_STATE_WAIT_SWITCH = 1,   /* until the room's switch mStartSwitch is set */
+    MRMT_STATE_LINE_UP = 2,       /* walks the players to their places */
+    MRMT_STATE_NEXT_MESSAGE = 3,  /* pauses, then opens the next message */
+    MRMT_STATE_TALKING = 4,
+    MRMT_STATE_END = 5
+};
+
+/* Who speaks a message: one of the two 'OPGA' actors, or both. */
+enum MrmtSpeaker {
+    MRMT_SPEAKER_SECOND = 0,
+    MRMT_SPEAKER_MAIN = 1,
+    MRMT_SPEAKER_BOTH = 2
+};
+
+/* One message of the conversation. */
+struct MrmtMessage {
+    /* 0x0 */ u16 mMessageId;
+    /* 0x4 */ s32 mSpeaker;  /* MrmtSpeaker */
+    /* 0x8 */ s32 mFacing;   /* direction the speaker turns to */
+};
+
+enum { MRMT_MESSAGE_COUNT = 4 };
+
+/* Actor 'MRMT': runs the conversation of the two 'OPGA' actors with the players. */
+struct MrmtActor {
+    /* 0x000 */ void* mVtable;
+    /* 0x004 */ s32 mRoomId;
+    /* 0x008 */ u32 field_08;
+    /* 0x00C */ JGeometry::TVec3<f32> mPos;
+    /* 0x018 */ u8 _pad18[0x198 - 0x18];
+    /* 0x198 */ s32 mHandle;
+    /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
+    /* 0x230 */ s32 mState;              /* MrmtState */
+    /* 0x234 */ s32 mSecondSpeaker;      /* actor pool handles */
+    /* 0x238 */ s32 mMainSpeaker;
+    /* 0x23C */ s32 mStartSwitch;
+    /* 0x240 */ s32 field_240;
+    /* 0x244 */ s32 mMessageIndex;
+    /* 0x248 */ s32 mPauseTimer;
+    /* 0x24C */ s32 mWaitTimer;
+};
+
 static inline void MRMTSetBounds(u8* obj, const JGeometry::TBox2f& bounds) {
     if (obj[0x7f5] == 0) {
         obj[0x7f4] = 1;
