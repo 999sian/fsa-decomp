@@ -721,200 +721,152 @@ static inline void HudSetPaneAlpha8041(u8* screen, const u64* names, s32 i, u8 a
 
 extern f32 lbl_80543A18;
 extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
-    const u8* base = (const u8*)lbl_8048D320;
-    u8* p;
-    s32 off;
-    f32 v29;
-    f32 v31;
-    f32 v30;
-    off = idx * 4;
-    p = self + off;
-    v29 = *(f32*)(p + 0x118);
-    v30 = *(f32*)(p + 0x138);
-    v31 = *(f32*)(p + 0x148);
+    HudFade8041* h = (HudFade8041*)self;
     s32 k;
-    s32 j;
-    const u64* a;
-    const u64* b;
-    const u64* one;
+    f32 oldFade;
+    f32 oldRank2;
+    f32 oldRank;
+    oldFade = h->fade[idx];
+    oldRank = h->rankFade[idx];
+    oldRank2 = h->rankFade2[idx];
     if (idx >= 2) {
-        u8* q = self + idx * 4;
-        PaneState_MoveFromCenter(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[0][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[1][idx], lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[2][idx], lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[3][idx], lbl_80543A00, fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[4][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[5][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[6][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[7][idx], h->offsets[idx], fn_8043D57C(lbl_8053AED0));
     } else {
-        u8* q = self + idx * 4;
-        PaneState_MoveFromCenter(*(u8**)(p + 0x74), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0x84), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0x94), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xa4), lbl_80543A00, fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xb4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xc4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xd4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
-        PaneState_MoveFromCenter(*(u8**)(p + 0xe4), *(f32*)(q + 0xf8), fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[0][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[1][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[2][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[3][idx], lbl_80543A00, fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[4][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[5][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[6][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
+        PaneState_MoveFromCenter(h->panes[7][idx], h->offsets[idx], fn_8043D514(lbl_8053AED0));
     }
     fn_8037EB4C();
     u8 mask = (u8)(1 << idx);
-    s32 t = (self[0x28f] & mask) != 0;
-    if (t == 0 || (lbl_8053AED0[0xdc] & mask) != 0 || (*(u8**)(lbl_8053AB10 + 0x30))[0x284] != 0 ||
+    s32 active = (h->activeMask & mask) != 0;
+    if (active == 0 || (lbl_8053AED0[0xdc] & mask) != 0 || (*(u8**)(lbl_8053AB10 + 0x30))[0x284] != 0 ||
         lbl_8053AAF8[0x85] != 0) {
-        if (*(f32*)(p + 0x118) > lbl_80543A04) {
-            *(f32*)(p + 0x118) = *(f32*)(p + 0x118) - lbl_80543A04;
+        if (h->fade[idx] > lbl_80543A04) {
+            h->fade[idx] = h->fade[idx] - lbl_80543A04;
         } else {
-            *(f32*)(p + 0x118) = lbl_80543A00;
+            h->fade[idx] = lbl_80543A00;
         }
-        if (*(f32*)(p + 0x138) > lbl_80543A04) {
-            *(f32*)(p + 0x138) = *(f32*)(p + 0x138) - lbl_80543A04;
+        if (h->rankFade[idx] > lbl_80543A04) {
+            h->rankFade[idx] = h->rankFade[idx] - lbl_80543A04;
         } else {
-            *(f32*)(p + 0x138) = lbl_80543A00;
+            h->rankFade[idx] = lbl_80543A00;
         }
-        if (*(f32*)(p + 0x148) > lbl_80543A04) {
-            *(f32*)(p + 0x148) = *(f32*)(p + 0x148) - lbl_80543A04;
+        if (h->rankFade2[idx] > lbl_80543A04) {
+            h->rankFade2[idx] = h->rankFade2[idx] - lbl_80543A04;
         } else {
-            *(f32*)(p + 0x148) = lbl_80543A00;
+            h->rankFade2[idx] = lbl_80543A00;
         }
         (*(u8**)(lbl_8053AB10 + 0x20))[idx + 0x217] = 1;
-    } else if (*(s32*)(lbl_80529DEC + off + 0xd8) == 0 && lbl_8053AEC8[0x5e] == 0) {
-        if (*(f32*)(p + 0x118) > 0.6f) {
-            *(f32*)(p + 0x118) = *(f32*)(p + 0x118) - lbl_80543A04;
-            if (*(f32*)(p + 0x118) <= 0.6f) {
-                *(f32*)(p + 0x118) = 0.6f;
+    } else if (*(s32*)(lbl_80529DEC + idx * 4 + 0xd8) == 0 && lbl_8053AEC8[0x5e] == 0) {
+        if (h->fade[idx] > 0.6f) {
+            h->fade[idx] = h->fade[idx] - lbl_80543A04;
+            if (h->fade[idx] <= 0.6f) {
+                h->fade[idx] = 0.6f;
             }
-        } else if (*(f32*)(p + 0x118) < 0.6f) {
-            *(f32*)(p + 0x118) = *(f32*)(p + 0x118) + lbl_80543A04;
-            if (*(f32*)(p + 0x118) >= 0.6f) {
-                *(f32*)(p + 0x118) = 0.6f;
+        } else if (h->fade[idx] < 0.6f) {
+            h->fade[idx] = h->fade[idx] + lbl_80543A04;
+            if (h->fade[idx] >= 0.6f) {
+                h->fade[idx] = 0.6f;
             }
         }
         if ((*(u8**)(lbl_8053AB10 + 0x20))[idx + 0x14c] != 0) {
-            if (*(f32*)(p + 0x138) < lbl_80543A18) {
-                *(f32*)(p + 0x138) = *(f32*)(p + 0x138) + lbl_80543A04;
+            if (h->rankFade[idx] < lbl_80543A18) {
+                h->rankFade[idx] = h->rankFade[idx] + lbl_80543A04;
             } else {
-                *(f32*)(p + 0x138) = lbl_80543A0C;
+                h->rankFade[idx] = lbl_80543A0C;
             }
-            if (*(f32*)(p + 0x148) > 0.6f) {
-                *(f32*)(p + 0x148) = *(f32*)(p + 0x148) - lbl_80543A04;
-                if (*(f32*)(p + 0x148) <= 0.6f) {
-                    *(f32*)(p + 0x148) = 0.6f;
+            if (h->rankFade2[idx] > 0.6f) {
+                h->rankFade2[idx] = h->rankFade2[idx] - lbl_80543A04;
+                if (h->rankFade2[idx] <= 0.6f) {
+                    h->rankFade2[idx] = 0.6f;
                 }
-            } else if (*(f32*)(p + 0x148) < 0.6f) {
-                *(f32*)(p + 0x148) = *(f32*)(p + 0x148) + lbl_80543A04;
-                if (*(f32*)(p + 0x148) >= 0.6f) {
-                    *(f32*)(p + 0x148) = 0.6f;
+            } else if (h->rankFade2[idx] < 0.6f) {
+                h->rankFade2[idx] = h->rankFade2[idx] + lbl_80543A04;
+                if (h->rankFade2[idx] >= 0.6f) {
+                    h->rankFade2[idx] = 0.6f;
                 }
             }
         } else {
-            if (*(f32*)(p + 0x138) > lbl_80543A04) {
-                *(f32*)(p + 0x138) = *(f32*)(p + 0x138) - lbl_80543A04;
+            if (h->rankFade[idx] > lbl_80543A04) {
+                h->rankFade[idx] = h->rankFade[idx] - lbl_80543A04;
             } else {
-                *(f32*)(p + 0x138) = lbl_80543A00;
+                h->rankFade[idx] = lbl_80543A00;
             }
-            if (*(f32*)(p + 0x148) > lbl_80543A04) {
-                *(f32*)(p + 0x148) = *(f32*)(p + 0x148) - lbl_80543A04;
+            if (h->rankFade2[idx] > lbl_80543A04) {
+                h->rankFade2[idx] = h->rankFade2[idx] - lbl_80543A04;
             } else {
-                *(f32*)(p + 0x148) = lbl_80543A00;
+                h->rankFade2[idx] = lbl_80543A00;
             }
         }
     } else {
-        if (*(f32*)(p + 0x118) < lbl_80543A18) {
-            *(f32*)(p + 0x118) = *(f32*)(p + 0x118) + lbl_80543A04;
+        if (h->fade[idx] < lbl_80543A18) {
+            h->fade[idx] = h->fade[idx] + lbl_80543A04;
         } else {
-            *(f32*)(p + 0x118) = lbl_80543A0C;
+            h->fade[idx] = lbl_80543A0C;
         }
         if ((*(u8**)(lbl_8053AB10 + 0x20))[idx + 0x14c] != 0) {
-            if (*(f32*)(p + 0x138) < lbl_80543A18) {
-                *(f32*)(p + 0x138) = *(f32*)(p + 0x138) + lbl_80543A04;
+            if (h->rankFade[idx] < lbl_80543A18) {
+                h->rankFade[idx] = h->rankFade[idx] + lbl_80543A04;
             } else {
-                *(f32*)(p + 0x138) = lbl_80543A0C;
+                h->rankFade[idx] = lbl_80543A0C;
             }
-            if (*(f32*)(p + 0x148) < lbl_80543A18) {
-                *(f32*)(p + 0x148) = *(f32*)(p + 0x148) + lbl_80543A04;
+            if (h->rankFade2[idx] < lbl_80543A18) {
+                h->rankFade2[idx] = h->rankFade2[idx] + lbl_80543A04;
             } else {
-                *(f32*)(p + 0x148) = lbl_80543A0C;
+                h->rankFade2[idx] = lbl_80543A0C;
             }
         } else {
-            if (*(f32*)(p + 0x138) > lbl_80543A04) {
-                *(f32*)(p + 0x138) = *(f32*)(p + 0x138) - lbl_80543A04;
+            if (h->rankFade[idx] > lbl_80543A04) {
+                h->rankFade[idx] = h->rankFade[idx] - lbl_80543A04;
             } else {
-                *(f32*)(p + 0x138) = lbl_80543A00;
+                h->rankFade[idx] = lbl_80543A00;
             }
-            if (*(f32*)(p + 0x148) > lbl_80543A04) {
-                *(f32*)(p + 0x148) = *(f32*)(p + 0x148) - lbl_80543A04;
+            if (h->rankFade2[idx] > lbl_80543A04) {
+                h->rankFade2[idx] = h->rankFade2[idx] - lbl_80543A04;
             } else {
-                *(f32*)(p + 0x148) = lbl_80543A00;
+                h->rankFade2[idx] = lbl_80543A00;
             }
         }
     }
 
-    if (v29 != *(f32*)(p + 0x118) || v30 != *(f32*)(p + 0x138) || v31 != *(f32*)(p + 0x148) || (u8)flag != 0) {
-        HudFade8041* h = (HudFade8041*)self;
-        one = (const u64*)(base + 0x4f8);
-        one += idx * 2;
-        (*(SubObj**)(self + 4))->w13(one[0])->w07((s32)((f32)self[0x24c] * *(f32*)(p + 0x118)));
-        one = (const u64*)(base + 0x4f8);
-        one += idx * 2;
-        (*(SubObj**)(self + 4))->w13(one[1])->w07((s32)((f32)self[0x24d] * *(f32*)(p + 0x118)));
-        a = (const u64*)(base + 0x3b8);
-        b = (const u64*)(base + 0x458);
-        a += idx * 5;
-        b += idx * 5;
-        for (j = 0; j < 5; j++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x24e] * h->fade[idx]));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x24f] * h->fade[idx]));
-            a++; b++;
+    if (oldFade != h->fade[idx] || oldRank != h->rankFade[idx] || oldRank2 != h->rankFade2[idx] || (u8)flag != 0) {
+        h->screen->w13(hudTimerHeadTags8041[idx][0])->w07((s32)((f32)h->alpha24c * h->fade[idx]));
+        h->screen->w13(hudTimerHeadTags8041[idx][1])->w07((s32)((f32)h->alpha24d * h->fade[idx]));
+        for (s32 j = 0; j < 5; j++) {
+            h->screen->w13(hudTimerTagsA8041[idx][j])->w07((s32)((f32)h->alpha24e * h->fade[idx]));
+            h->screen->w13(hudTimerTagsB8041[idx][j])->w07((s32)((f32)h->alpha24f * h->fade[idx]));
         }
-        a = (const u64*)(base + 0x838);
-        b = (const u64*)(base + 0x898);
-        a += idx * 3;
-        b += idx * 3;
         for (k = 0; k < 3; k++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x258 + k] * h->fade[idx]));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x25b + k] * h->fade[idx]));
-            a++; b++;
+            h->screen->w13(hudIibRowTags8041[idx][k])->w07((s32)((f32)h->alpha258[k] * h->fade[idx]));
+            h->screen->w13(hudLeafTags8041[idx][k])->w07((s32)((f32)h->alpha25b[k] * h->fade[idx]));
         }
-        a = (const u64*)(base + 0x538);
-        b = (const u64*)(base + 0x6b8);
-        a += idx * 12;
-        b += idx * 12;
         for (k = 0; k < 12; k++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x25e] * h->fade[idx]));
-            (*(SubObj**)(self + 4))->w13(*b)->w07((s32)((f32)self[0x25f] * h->fade[idx]));
-            a++; b++;
+            h->screen->w13(hudIconTagsA8041[idx][k])->w07((s32)((f32)h->alpha25e * h->fade[idx]));
+            h->screen->w13(hudIconTagsB8041[idx][k])->w07((s32)((f32)h->alpha25f * h->fade[idx]));
         }
-        a = (const u64*)(base + 0x8f8);
-        a += idx * 6;
         for (k = 0; k < 6; k++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x260 + k] * h->fade[idx]));
-            a++;
+            h->screen->w13(hudItemTags8041[idx][k])->w07((s32)((f32)h->alpha260[k] * h->fade[idx]));
         }
-        one = (const u64*)(base + 0xb40);
-        one += idx;
-        (*(SubObj**)(self + 4))->w13(*one)->w07((s32)((f32)self[0x266] * *(f32*)(p + 0x138)));
-        one = (const u64*)(base + 0xb20);
-        one += idx;
-        (*(SubObj**)(self + 0x18))->w13(*one)->w07((s32)((f32)self[0x267] * *(f32*)(p + 0x148)));
-        one = (const u64*)(base + 0xae0);
-        one += idx;
-        (*(SubObj**)(self + 0x18))->w13(*one)->w07((s32)((f32)self[0x268] * *(f32*)(p + 0x118)));
-        one = (const u64*)(base + 0xb00);
-        one += idx;
-        (*(SubObj**)(self + 0x18))->w13(*one)->w07((s32)((f32)self[0x269] * *(f32*)(p + 0x118)));
-        one = (const u64*)(base + 0xb80);
-        one += idx;
-        (*(SubObj**)(self + 4))->w13(*one)->w07((s32)((f32)self[0x26a] * *(f32*)(p + 0x118)));
-        one = (const u64*)(base + 0xba0);
-        one += idx;
-        (*(SubObj**)(self + 4))->w13(*one)->w07((s32)((f32)self[0x26b] * *(f32*)(p + 0x118)));
-        a = (const u64*)(base + 0x9d8);
-        a += idx * 4;
+        h->screen->w13(hudRa01Tags8041[idx])->w07((s32)((f32)h->alpha266 * h->rankFade[idx]));
+        h->subScreen->w13(hudRa02Tags8041[idx])->w07((s32)((f32)h->alpha267 * h->rankFade2[idx]));
+        h->subScreen->w13(hudSt02Tags8041[idx])->w07((s32)((f32)h->alpha268 * h->fade[idx]));
+        h->subScreen->w13(hudSt01Tags8041[idx])->w07((s32)((f32)h->alpha269 * h->fade[idx]));
+        h->screen->w13(hudMarkTags8041[idx])->w07((s32)((f32)h->alpha26a * h->fade[idx]));
+        h->screen->w13(hudNoiTags8041[idx])->w07((s32)((f32)h->alpha26b * h->fade[idx]));
         for (k = 0; k < 4; k++) {
-            (*(SubObj**)(self + 4))->w13(*a)->w07((s32)((f32)self[0x26c + k] * h->fade[idx]));
-            a++;
+            h->screen->w13(hudRowTags8041[idx][k])->w07((s32)((f32)h->alpha26c[k] * h->fade[idx]));
         }
     }
 }
