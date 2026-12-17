@@ -220,76 +220,82 @@ inline void yajiStopPulse(YajiActor* p) {
     p->mSubState = 0;
 }
 
-extern "C" void fn_802AFCE8(YajiActor* p) {
-    f32 box[4];
-    f32 y = p->mZoneCenterY;
-    f32 x = p->mZoneCenterX;
-    box[0]=p->field_60; box[1]=p->field_64; box[2]=p->field_68; box[3]=p->field_6C;
-    box[0]+=x; box[1]+=y; box[2]+=x; box[3]+=y;
-    s32 player = fn_8023AF14(box,p->field_04,0,0.0f);
-    switch (p->mMode) {
+// Updates the guide arrow's blink cycle, switch-driven pulse, and player trigger zone.
+extern "C" void fn_802AFCE8(YajiActor* arrow) {
+    f32 triggerBounds[4];
+    f32 centerY = arrow->mZoneCenterY;
+    f32 centerX = arrow->mZoneCenterX;
+    triggerBounds[0] = arrow->field_60;
+    triggerBounds[1] = arrow->field_64;
+    triggerBounds[2] = arrow->field_68;
+    triggerBounds[3] = arrow->field_6C;
+    triggerBounds[0] += centerX;
+    triggerBounds[1] += centerY;
+    triggerBounds[2] += centerX;
+    triggerBounds[3] += centerY;
+    s32 playerIndex = fn_8023AF14(triggerBounds, arrow->field_04, 0, 0.0f);
+    switch (arrow->mMode) {
     case YAJI_MODE_CONSTANT:
-        p->mBlinkTimer--;
-        if (p->mBlinkTimer == 0) {
-            p->mBlinkTimer = 8;
-            p->mIsVisible = (p->mIsVisible+1)&3;
+        arrow->mBlinkTimer--;
+        if (arrow->mBlinkTimer == 0) {
+            arrow->mBlinkTimer = 8;
+            arrow->mIsVisible = (arrow->mIsVisible + 1) & 3;
         }
         break;
     case YAJI_MODE_TRIGGER_PULSE_A:
-        switch(p->mSubState) {
+        switch (arrow->mSubState) {
         case 0:
-            if ((u8)p->v11()) yajiStartPulse(p);
-            else if (player >= 0) {
-                p->mPlayerInZone=1;
-                p->v10(0xff,1);
+            if ((u8)arrow->v11()) yajiStartPulse(arrow);
+            else if (playerIndex >= 0) {
+                arrow->mPlayerInZone = 1;
+                arrow->v10(0xff, 1);
             }
             break;
         case 1: {
-            p->mAlpha += lbl_80540968[p->mFadeDirection];
-            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &p->field_0C);
-            JGeometry::TVec3f pos(p->field_0C);
-            fn_8043E7CC(lbl_8053AED0, pos);
-            if ((u8)p->v11()) {
-                yajiAdvancePulse(p);
-                if (player < 0) {
-                    if (p->mPlayerInZone != 0) p->v10(0xff,0);
-                    p->mPlayerInZone=0;
+            arrow->mAlpha += lbl_80540968[arrow->mFadeDirection];
+            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &arrow->field_0C);
+            JGeometry::TVec3f worldPosition(arrow->field_0C);
+            fn_8043E7CC(lbl_8053AED0, worldPosition);
+            if ((u8)arrow->v11()) {
+                yajiAdvancePulse(arrow);
+                if (playerIndex < 0) {
+                    if (arrow->mPlayerInZone != 0) arrow->v10(0xff, 0);
+                    arrow->mPlayerInZone = 0;
                 } else {
-                    p->mPlayerInZone=1;
-                    p->v10(0xff,1);
+                    arrow->mPlayerInZone = 1;
+                    arrow->v10(0xff, 1);
                 }
-            } else yajiStopPulse(p);
+            } else yajiStopPulse(arrow);
             break;
         }
         }
         break;
     case YAJI_MODE_TRIGGER_HIDDEN:
-        switch(p->mSubState) {
+        switch (arrow->mSubState) {
         case 0:
-            if (player >= 0) {
-                p->mSubState=1;
-                fn_801F0D20(p,6);
+            if (playerIndex >= 0) {
+                arrow->mSubState = 1;
+                fn_801F0D20(arrow, 6);
             }
             break;
         case 1:
-            if (player < 0) p->mSubState=0;
+            if (playerIndex < 0) arrow->mSubState = 0;
             break;
         }
         break;
     case YAJI_MODE_TRIGGER_PULSE_B:
-        switch(p->mSubState) {
+        switch (arrow->mSubState) {
         case 0:
-            if ((u8)p->v11()) yajiStartPulse(p);
+            if ((u8)arrow->v11()) yajiStartPulse(arrow);
             break;
         case 1: {
-            p->mAlpha += lbl_80540968[p->mFadeDirection];
-            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &p->field_0C);
-            JGeometry::TVec3f pos(p->field_0C);
-            fn_8043E7CC(lbl_8053AED0, pos);
-            if ((u8)p->v11()) {
-                yajiAdvancePulse(p);
-                
-            } else yajiStopPulse(p);
+            arrow->mAlpha += lbl_80540968[arrow->mFadeDirection];
+            fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &arrow->field_0C);
+            JGeometry::TVec3f worldPosition(arrow->field_0C);
+            fn_8043E7CC(lbl_8053AED0, worldPosition);
+            if ((u8)arrow->v11()) {
+                yajiAdvancePulse(arrow);
+            } else yajiStopPulse(arrow);
             break;
         }
         }
