@@ -286,6 +286,16 @@ static inline void setGlobalAlpha(JPABaseEmitter* emitter, u8 alpha) {
     *((u8*)emitter + 0xbb) = alpha;
 }
 
+// Starts one of the ring's emitters unless it's already running.
+static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void* mgr, const JGeometry::TVec3<f32>& pos, u16 id, u8 alpha) {
+    if (emitter == 0) {
+        emitter = SpawnParticleEffect(mgr, &pos, 1.0f, id, ring->_0C, ring->_10, 0, 0, 1);
+        if (emitter != 0) {
+            setGlobalAlpha(emitter, alpha);
+        }
+    }
+}
+
 extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> pos) {
     s32 i;
     f32 ry;
