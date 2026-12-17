@@ -334,113 +334,110 @@ static inline void Tu80390818_setMessage(Tu80390818_Sub* s, const u32 code, cons
     s->mA4[2] = anchor.z;
 }
 
-extern "C" void fn_80390EBC(Tu80390818* t) {
-    switch (t->m24) {
-    case 0:
-        t->m28 &= ~0x2;
+// Advances TV and GBA message windows and records their current text and choice state.
+extern "C" void fn_80390EBC(Tu80390818* message) {
+    switch (message->state) {
+    case MESSAGE_WINDOW_IDLE:
+        message->flags &= ~MESSAGE_WINDOW_TV_VISIBLE;
         break;
-    case 1: {
-        Tu80390818_Sub* s;
-        JMessage::TControl* c;
-        t->m43 = 0;
-        t->m2C = -1;
-        t->m4C->m1AA = 1;
-        t->m4C->m190 = t->m3C;
-        t->m4C->m192 = t->m3E;
-        t->m4C->m178 = t->m34;
-        t->m4C->m17C = t->m38;
-        Tu80390818_reset(t->m4C, 0);
-        t->m44 = 2;
-        Tu80390818_setMessage(t->m4C, t->m20, *(JGeometry::TVec3<f32>*)&t->m50, *(JGeometry::TVec3<f32>*)&t->m50);
-        t->m24 = 2;
+    case MESSAGE_WINDOW_GBA_OPEN: {
+        message->textReadCount = 0;
+        message->selectedChoice = -1;
+        message->gbaWindow->useGba = 1;
+        message->gbaWindow->m190 = message->m3C;
+        message->gbaWindow->m192 = message->m3E;
+        message->gbaWindow->m178 = message->m34;
+        message->gbaWindow->m17C = message->m38;
+        Tu80390818_reset(message->gbaWindow, 0);
+        message->windowType = 2;
+        Tu80390818_setMessage(message->gbaWindow, message->messageCode, *(JGeometry::TVec3<f32>*)&message->positionX, *(JGeometry::TVec3<f32>*)&message->positionX);
+        message->state = MESSAGE_WINDOW_GBA_PREPARE;
         break;
     }
-    case 2:
-        if (t->m25 == 5) {
-            fn_803A2F74(t->m4C->m10);
+    case MESSAGE_WINDOW_GBA_PREPARE:
+        if (message->previousState == MESSAGE_WINDOW_GBA_ACTIVE) {
+            fn_803A2F74(message->gbaWindow->messageProcessor);
         }
-        fn_80396F94(t->m4C);
-            fn_8039499C(t->m4C, 0);
-            t->m24 = t->m4C->m3AE;
-            t->m0C = &t->m4C->m1AB;
+        fn_80396F94(message->gbaWindow);
+        fn_8039499C(message->gbaWindow, 0);
+        message->state = message->gbaWindow->nextState;
+        message->textCursor = &message->gbaWindow->renderedText;
         break;
-    case 3:
-        t->m2C = t->m4C->m168;
+    case MESSAGE_WINDOW_GBA_READ_TEXT:
+        message->selectedChoice = message->gbaWindow->selectedChoice;
         break;
-    case 4:
-        t->m2C = t->m4C->m168;
-        if (lbl_8053AD04[t->m18] != 0) {
-            t->m43 = 0;
-            t->m24 = 5;
+    case MESSAGE_WINDOW_GBA_WAIT:
+        message->selectedChoice = message->gbaWindow->selectedChoice;
+        if (lbl_8053AD04[message->playerIndex] != 0) {
+            message->textReadCount = 0;
+            message->state = MESSAGE_WINDOW_GBA_ACTIVE;
         }
         break;
-    case 5:
-        fn_80396884(t->m4C);
-        t->m2C = t->m4C->m168;
+    case MESSAGE_WINDOW_GBA_ACTIVE:
+        fn_80396884(message->gbaWindow);
+        message->selectedChoice = message->gbaWindow->selectedChoice;
         break;
-    case 6: {
-        Tu80390818_Sub* s;
-        JMessage::TControl* c;
-        Tu80390818_Vec v;
-        u8 r31;
-        if (t->m28 & 0x40) {
-            fn_803944EC(t->m48, *(f32*)(lbl_8050DB0C + 0x38));
+    case MESSAGE_WINDOW_TV_OPEN: {
+        Tu80390818_Vec anchor;
+        u8 layout;
+        if (message->flags & MESSAGE_WINDOW_USE_CONFIGURED_SCALE) {
+            fn_803944EC(message->tvWindow, *(f32*)(lbl_8050DB0C + 0x38));
         } else {
-            fn_803944EC(t->m48, lbl_80543168);
+            fn_803944EC(message->tvWindow, lbl_80543168);
         }
-        t->m2C = -1;
-        t->m48->m1AA = 0;
-        t->m48->m190 = t->m3C;
-        t->m48->m192 = t->m3E;
-        t->m48->m178 = t->m34;
-        t->m48->m17C = t->m38;
-        t->m44 = 1;
-        r31 = 0;
-        if ((t->m28 >> 9) & 1) {
-            r31 = 1;
-        } else if (t->m28 & 0x400) {
-            r31 = 2;
+        message->selectedChoice = -1;
+        message->tvWindow->useGba = 0;
+        message->tvWindow->m190 = message->m3C;
+        message->tvWindow->m192 = message->m3E;
+        message->tvWindow->m178 = message->m34;
+        message->tvWindow->m17C = message->m38;
+        message->windowType = 1;
+        layout = 0;
+        if ((message->flags >> MESSAGE_WINDOW_LAYOUT_1_SHIFT) & 1) {
+            layout = 1;
+        } else if (message->flags & MESSAGE_WINDOW_LAYOUT_2) {
+            layout = 2;
         }
-        Tu80390818_reset(t->m48, r31);
+        Tu80390818_reset(message->tvWindow, layout);
         {
-            s32 id = t->m30;
-            if (id != -1) {
-                u8* a = ActorPool_GetByHandle(GetActorPool(), id);
-                if (a != 0) v = *(Tu80390818_Vec*)(a + 0xc);
-                else v = *(Tu80390818_Vec*)&t->m50;
-                Tu80390818_setMessage(t->m48, t->m20, *(JGeometry::TVec3<f32>*)&t->m50, *(JGeometry::TVec3<f32>*)&v);
+            s32 speakerHandle = message->speakerHandle;
+            if (speakerHandle != -1) {
+                u8* speaker = ActorPool_GetByHandle(GetActorPool(), speakerHandle);
+                if (speaker != 0) anchor = *(Tu80390818_Vec*)(speaker + 0xc);
+                else anchor = *(Tu80390818_Vec*)&message->positionX;
+                Tu80390818_setMessage(message->tvWindow, message->messageCode, *(JGeometry::TVec3<f32>*)&message->positionX, *(JGeometry::TVec3<f32>*)&anchor);
             } else {
-                Tu80390818_setMessage(t->m48, t->m20, *(JGeometry::TVec3<f32>*)&t->m50, *(JGeometry::TVec3<f32>*)&t->m50);
+                Tu80390818_setMessage(message->tvWindow, message->messageCode, *(JGeometry::TVec3<f32>*)&message->positionX, *(JGeometry::TVec3<f32>*)&message->positionX);
             }
         }
-        t->m24 = 7;
+        message->state = MESSAGE_WINDOW_TV_PREPARE;
         break;
     }
-    case 7:
-        t->m48->m3AE = 7;
-        fn_80396F94(t->m48);
-        t->m28 |= 2;
-        t->m24 = t->m48->m3AE;
-        if (t->m24 == 8) {
-            t->m40 = t->m48->m3AF;
+    case MESSAGE_WINDOW_TV_PREPARE:
+        message->tvWindow->nextState = MESSAGE_WINDOW_TV_PREPARE;
+        fn_80396F94(message->tvWindow);
+        message->flags |= MESSAGE_WINDOW_TV_VISIBLE;
+        message->state = message->tvWindow->nextState;
+        if (message->state == MESSAGE_WINDOW_TV_ACTIVE) {
+            message->messageResult = message->tvWindow->messageResult;
         }
         break;
-    case 8:
-        fn_80396F94(t->m48);
-        t->m28 |= 2;
-        t->m40 = t->m48->m3AF;
-        t->m2C = t->m48->m168;
+    case MESSAGE_WINDOW_TV_ACTIVE:
+        fn_80396F94(message->tvWindow);
+        message->flags |= MESSAGE_WINDOW_TV_VISIBLE;
+        message->messageResult = message->tvWindow->messageResult;
+        message->selectedChoice = message->tvWindow->selectedChoice;
         break;
     }
     if ((u32)lbl_8053AD78->m44 == 0) {
-        if ((t->m48->m3B1 != 0 || t->m4C->m3B1 != 0) && t->m24 == 0) {
-            t->m48->m3B1 = 0;
-            t->m4C->m3B1 = 0;
+        if ((message->tvWindow->m3B1 != 0 || message->gbaWindow->m3B1 != 0) && message->state == MESSAGE_WINDOW_IDLE) {
+            message->tvWindow->m3B1 = 0;
+            message->gbaWindow->m3B1 = 0;
             lbl_8053AD78->mE9 = 1;
         }
     }
-    t->m25 = t->m24;
-    if (t->m24 == 6 || t->m24 == 7 || t->m24 == 8) {
+    message->previousState = message->state;
+    if (message->state == MESSAGE_WINDOW_TV_OPEN || message->state == MESSAGE_WINDOW_TV_PREPARE || message->state == MESSAGE_WINDOW_TV_ACTIVE) {
         if (lbl_8053AB10->m24->m179 == 0) {
             lbl_8053AB10->m24->m17B = 1;
         }
