@@ -3093,6 +3093,7 @@ extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
 extern "C" void fn_803BC6F0(char* this_, u32 a, f32 t);
 #pragma opt_strength_reduction on
 #pragma opt_propagation on
+#pragma opt_lifetimes on
 extern "C" void fn_803C6690(char* p) {
     s32 start = *(s16*)(lbl_8050DB0C + 0x1cc);
     s32 dur = *(s16*)(lbl_8050DB0C + 0x1ce);
