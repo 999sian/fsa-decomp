@@ -311,28 +311,29 @@ extern "C" void* fn_80160278(ScreenEffects* self, s16 flag) {
     return self;
 }
 
-extern "C" void* fn_801602E8(u8* p, void* heap) {
-    *(void**)p = lbl_804A03A8;
-    __construct_array(p + 0x84, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, 0xc, 0x20);
+// ScreenEffects constructor: loads the two circle textures from the resource archive into `heap`.
+extern "C" void* fn_801602E8(ScreenEffects* self, void* heap) {
+    self->vtable = lbl_804A03A8;
+    __construct_array(self->pos, (void*)__ct__Q29JGeometry8TVec3_f_Fv, 0, sizeof(JGeometry::TVec3f), 32);
     getTotalFreeSize__7JKRHeapFv(heap);
-    u8* tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-    if (tex != 0) {
-        FsaResMgr* mgr = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
-        void* res = mgr->getRes(0x3f3f3f3f, lbl_804661B0);
-        *(u32*)(tex + 0x28) = 0;
-        storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-        tex[0x3b] &= 2;
+    JUTTexture* texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
+    if (texture != 0) {
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* image = resources->getRes('????', lbl_804661B0); // "circle.bti"
+        texture->mEmbPalette = 0;
+        storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);
+        texture->mFlags &= TEXFLAG_Unk2;
     }
-    *(u8**)(p + 0x290) = tex;
-    tex = (u8*)__nw__FUlP7JKRHeapi(0x40, heap, 0);
-    if (tex != 0) {
-        FsaResMgr* mgr = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
-        void* res = mgr->getRes(0x3f3f3f3f, lbl_804661BC);
-        *(u32*)(tex + 0x28) = 0;
-        storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)tex, res, 0);
-        tex[0x3b] &= 2;
+    self->lightTexture = texture;
+    texture = (JUTTexture*)__nw__FUlP7JKRHeapi(sizeof(JUTTexture), heap, 0);
+    if (texture != 0) {
+        FsaResMgr* resources = *(FsaResMgr**)((u8*)lbl_8053AAF8 + 0xa4);
+        void* image = resources->getRes('????', lbl_804661BC); // "circle2.bti"
+        texture->mEmbPalette = 0;
+        storeTIMG__10JUTTextureFPC7ResTIMGUc((char*)texture, image, 0);
+        texture->mFlags &= TEXFLAG_Unk2;
     }
-    *(u8**)(p + 0x294) = tex;
-    return p;
+    self->maskTexture = texture;
+    return self;
 }
 
