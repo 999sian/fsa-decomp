@@ -3200,69 +3200,70 @@ extern "C" void __construct_array(void* ptr, void* ctor, void* dtor, u32 size, u
 extern "C" void* fn_8043395C(void* p);
 extern "C" char lbl_804711D4[];
 extern "C" char lbl_804711E4[];
-extern "C" void* fn_802FFDEC(u8* p, JKRHeap* heap) {
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 n;
-    char name[32];
+// Construct the sprite renderer and allocate its geometry buffers, textures, and GBA window.
+extern "C" void* fn_802FFDEC(u8* renderer, JKRHeap* heap) {
+    s32 bufferIndex;
+    s32 vertexBuffer;
+    s32 slotIndex;
+    s32 filterIndex;
+    char textureName[32];
 
-    *(u8**)p = lbl_804AA858;
-    __construct_array(p + 0x150, (void*)fn_803004C0, 0, 0x10, 4);
-    __construct_array(p + 0x190, (void*)fn_803004C0, 0, 0x10, 4);
-    __construct_array(p + 0x1d0, (void*)fn_803004C0, 0, 0x10, 4);
-    __construct_array(p + 0x2398, (void*)fn_803003AC, 0, 0x9c, 0x100);
-    __construct_array(p + 0xbf9c, (void*)fn_803003A8, 0, 0x28, 0x10);
-    __construct_array(p + 0xc220, (void*)fn_8030029C, 0, 0x88, 0x20);
-    __construct_array(p + 0xd324, (void*)fn_8030029C, 0, 0x88, 0x20);
+    *(u8**)renderer = lbl_804AA858;
+    __construct_array(renderer + 0x150, (void*)fn_803004C0, 0, 0x10, 4);
+    __construct_array(renderer + 0x190, (void*)fn_803004C0, 0, 0x10, 4);
+    __construct_array(renderer + 0x1d0, (void*)fn_803004C0, 0, 0x10, 4);
+    __construct_array(renderer + 0x2398, (void*)fn_803003AC, 0, 0x9c, 0x100);
+    __construct_array(renderer + 0xbf9c, (void*)fn_803003A8, 0, 0x28, 0x10);
+    __construct_array(renderer + 0xc220, (void*)fn_8030029C, 0, 0x88, 0x20);
+    __construct_array(renderer + 0xd324, (void*)fn_8030029C, 0, 0x88, 0x20);
     heap->getTotalFreeSize();
-    for (i = 0; i < 2; i++) {
-        *(void**)(p + 0x4 + i * 4) = ::operator new[](0x8000, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 2; bufferIndex++) {
+        *(void**)(renderer + 0x4 + bufferIndex * 4) = ::operator new[](0x8000, heap, 0x20);
     }
-    for (i = 0; i < 3; i++) {
-        *(void**)(p + 0xc + i * 4) = ::operator new[](0x200, heap, 0x20);
-        *(void**)(p + 0x18 + i * 4) = ::operator new[](0x200, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 3; bufferIndex++) {
+        *(void**)(renderer + 0xc + bufferIndex * 4) = ::operator new[](0x200, heap, 0x20);
+        *(void**)(renderer + 0x18 + bufferIndex * 4) = ::operator new[](0x200, heap, 0x20);
     }
-    *(void**)(p + 0x24) = ::operator new[](0x2000, heap, 0x20);
-    for (i = 0; i < 4; i++) {
-        *(void**)(p + 0x28 + i * 4) = ::operator new[](0x2000, heap, 0x20);
-        *(void**)(p + 0x38 + i * 4) = ::operator new[](0x2000, heap, 0x20);
+    *(void**)(renderer + 0x24) = ::operator new[](0x2000, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 4; bufferIndex++) {
+        *(void**)(renderer + 0x28 + bufferIndex * 4) = ::operator new[](0x2000, heap, 0x20);
+        *(void**)(renderer + 0x38 + bufferIndex * 4) = ::operator new[](0x2000, heap, 0x20);
     }
-    for (i = 0; i < 16; i++) {
-        *(void**)(p + 0x48 + i * 4) = ::operator new[](0x2000, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 16; bufferIndex++) {
+        *(void**)(renderer + 0x48 + bufferIndex * 4) = ::operator new[](0x2000, heap, 0x20);
     }
-    for (i = 0; i < 4; i++) {
-        *(void**)(p + 0x88 + i * 4) = ::operator new[](0x8000, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 4; bufferIndex++) {
+        *(void**)(renderer + 0x88 + bufferIndex * 4) = ::operator new[](0x8000, heap, 0x20);
     }
-    for (i = 0; i < 12; i++) {
-        *(void**)(p + 0x98 + i * 4) = ::operator new[](0x200, heap, 0x20);
-        *(void**)(p + 0xc8 + i * 4) = ::operator new[](0x200, heap, 0x20);
+    for (bufferIndex = 0; bufferIndex < 12; bufferIndex++) {
+        *(void**)(renderer + 0x98 + bufferIndex * 4) = ::operator new[](0x200, heap, 0x20);
+        *(void**)(renderer + 0xc8 + bufferIndex * 4) = ::operator new[](0x200, heap, 0x20);
     }
-    *(void**)(p + 0xf8) = ::operator new[](0x8000, heap, 0x20);
-    for (j = 0; j < 2; j++) {
-        *(JGeometry::TVec3<f32>**)(p + 0x100 + j * 4) = new (heap, 0) JGeometry::TVec3<f32>[0x1081];
-        *(JUtility::TColor**)(p + 0x108 + j * 4) = new (heap, 0) JUtility::TColor[0x1081];
+    *(void**)(renderer + 0xf8) = ::operator new[](0x8000, heap, 0x20);
+    for (vertexBuffer = 0; vertexBuffer < SPRITE_VERTEX_BUFFER_COUNT; vertexBuffer++) {
+        *(JGeometry::TVec3<f32>**)(renderer + SPRITE_POSITION_BUFFERS + vertexBuffer * 4) = new (heap, 0) JGeometry::TVec3<f32>[SPRITE_POSITION_COLOR_CAPACITY];
+        *(JUtility::TColor**)(renderer + SPRITE_COLOR_BUFFERS + vertexBuffer * 4) = new (heap, 0) JUtility::TColor[SPRITE_POSITION_COLOR_CAPACITY];
     }
-    *(JGeometry::TVec2<f32>**)(p + 0x110) = new (heap, 0) JGeometry::TVec2<f32>[0x1000];
-    for (k = 0; k < 4; k++) {
-        *(void**)(p + 0x11c + k * 4) = ::operator new(0x68, heap, 0);
+    *(JGeometry::TVec2<f32>**)(renderer + SPRITE_TEXCOORD_BUFFER) = new (heap, 0) JGeometry::TVec2<f32>[SPRITE_TEXCOORD_CAPACITY];
+    for (slotIndex = 0; slotIndex < 4; slotIndex++) {
+        *(void**)(renderer + 0x11c + slotIndex * 4) = ::operator new(0x68, heap, 0);
     }
-    for (n = 0; n < 10; n++) {
-        sprintf(name, lbl_804711D4, n == 0 ? 1 : n);
-        *(JUTTexture**)(p + 0xe428 + n * 4) = new (heap, 0) JUTTexture(
-            (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, name));
+    for (filterIndex = 0; filterIndex < SPRITE_FILTER_TEXTURE_COUNT; filterIndex++) {
+        sprintf(textureName, lbl_804711D4, filterIndex == 0 ? 1 : filterIndex);
+        *(JUTTexture**)(renderer + SPRITE_FILTER_TEXTURES + filterIndex * 4) = new (heap, 0) JUTTexture(
+            (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, textureName));
     }
-    *(JUTTexture**)(p + 0xe454) = new (heap, 0) JUTTexture(
+    *(JUTTexture**)(renderer + SPRITE_CIRCLE_TEXTURE) = new (heap, 0) JUTTexture(
         (ResTIMG*)(*(Tu802F5040ResMgr**)((u8*)lbl_8053AAF8 + 0xa4))->getResource(0x3f3f3f3f, lbl_804711E4));
     {
-        void* o = ::operator new(0xb0, heap, 0);
-        if (o != NULL) {
-            o = fn_8043395C(o);
+        void* gbaWindow = ::operator new(0xb0, heap, 0);
+        if (gbaWindow != NULL) {
+            gbaWindow = fn_8043395C(gbaWindow);
         }
-        *(void**)(p + 0xfc) = o;
+        *(void**)(renderer + SPRITE_GBA_WINDOW) = gbaWindow;
     }
-    *(void**)(p + 0x238c) = ::operator new[](0x100, heap, 0x20);
-    return p;
+    *(void**)(renderer + 0x238c) = ::operator new[](0x100, heap, 0x20);
+    return renderer;
 }
 
 extern "C" void fn_8030029C(u8* p) {
