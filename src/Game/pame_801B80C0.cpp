@@ -3,6 +3,7 @@
 #include "types.h"
 #include "JSystem/JGeometry.h"
 #include "Game/ItemBase.h"
+#include "Game/Pame.h"
 extern void* lbl_804A4808[];
 extern void* lbl_8049CC34[];
 extern "C" void __dt__5ActorFv(void* this_, int flag);
