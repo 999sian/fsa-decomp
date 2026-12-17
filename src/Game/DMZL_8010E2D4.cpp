@@ -478,31 +478,33 @@ extern "C" void fn_80110210(u8* this_) {
     }
 }
 
-extern "C" void fn_80110454(u8* p) {
-    switch (*(s32*)(p + 0x238)) {
+extern "C" void fn_80110454(u8* cutsceneActor) {
+    // Set the camera framing for each cutscene phase, then initialize its tracking target.
+    Actor* actor = (Actor*)cutsceneActor;
+    switch (*(s32*)(cutsceneActor + 0x238)) {
     case 3: case 4: case 5: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
-        tmp.y = DMZLShiftY(tmp.y, lbl_8053C5D8);
-        DMZLSetBox(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
+        focusPosition.y = DMZLShiftY(focusPosition.y, lbl_8053C5D8);
+        DMZLSetBox(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
     case 6: case 7: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
-        tmp.y = DMZLShiftY(tmp.y, *(f32*)(p + 0x278));
-        DMZLSetBoxAlt(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
+        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + 0x278));
+        DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
     case 8: case 9: case 10: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *GetPlayerPosition(0);
-        fn_801CD950((f32*)(p + 0x278), lbl_8053C5D8, lbl_8053C550);
-        tmp.y = DMZLShiftY(tmp.y, *(f32*)(p + 0x278));
-        DMZLSetBoxAlt(tmp.x, tmp.y - 96.0f, tmp.x, 96.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = *GetPlayerPosition(0);
+        fn_801CD950((f32*)(cutsceneActor + 0x278), lbl_8053C5D8, lbl_8053C550);
+        focusPosition.y = DMZLShiftY(focusPosition.y, *(f32*)(cutsceneActor + 0x278));
+        DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 96.0f, focusPosition.x, 96.0f + focusPosition.y);
         break;
     }
     case 11: case 12: case 13:
@@ -516,58 +518,58 @@ extern "C" void fn_80110454(u8* p) {
 
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *(Vec*)(p + 0x24);
-        tmp.y += lbl_8053C5A0;
-        DMZLSetBox(tmp.x, tmp.y - 180.0f, tmp.x, 180.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = actor->field_24;
+        focusPosition.y += lbl_8053C5A0;
+        DMZLSetBox(focusPosition.x, focusPosition.y - 180.0f, focusPosition.x, 180.0f + focusPosition.y);
         break;
     }
     case 16: case 17: case 18: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBox(*(f32*)(p + 0x24), *(f32*)(p + 0x28) - 80.0f, *(f32*)(p + 0x24), 80.0f + *(f32*)(p + 0x28));
+        DMZLSetBox(actor->field_24.x, actor->field_24.y - 80.0f, actor->field_24.x, 80.0f + actor->field_24.y);
         break;
     }
     case 19: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        DMZLSetBox(*(f32*)(p + 0x2d0), *(f32*)(p + 0x2d4) - 80.0f, *(f32*)(p + 0x2d0), 80.0f + *(f32*)(p + 0x2d4));
+        DMZLSetBox(*(f32*)(cutsceneActor + 0x2d0), *(f32*)(cutsceneActor + 0x2d4) - 80.0f, *(f32*)(cutsceneActor + 0x2d0), 80.0f + *(f32*)(cutsceneActor + 0x2d4));
         break;
     }
     case 20: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *(Vec*)(p + 0xc);
-        tmp.y += lbl_8053C5E4;
-        DMZLSetBox(tmp.x, tmp.y - 130.0f, tmp.x, 130.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = actor->mPos;
+        focusPosition.y += lbl_8053C5E4;
+        DMZLSetBox(focusPosition.x, focusPosition.y - 130.0f, focusPosition.x, 130.0f + focusPosition.y);
         break;
     }
     case 21: case 22: case 23: {
         *(u8*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x179) = 1;
 
-        JGeometry::TVec3<f32> tmp = *(Vec*)(p + 0xc);
-        tmp.y += lbl_8053C5E4;
-        DMZLSetBoxAlt(tmp.x, tmp.y - 130.0f, tmp.x, 130.0f + tmp.y);
+        JGeometry::TVec3<f32> focusPosition = actor->mPos;
+        focusPosition.y += lbl_8053C5E4;
+        DMZLSetBoxAlt(focusPosition.x, focusPosition.y - 130.0f, focusPosition.x, 130.0f + focusPosition.y);
         break;
     }
     case 24: case 25: case 26: case 27: case 28: {
-        u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
-        if (obj[0x179] == 0) {
-            obj[0x17a] = 1;
-            obj[0x179] = 0;
+        u8* camera = *(u8**)(lbl_8053AB10 + 0x24);
+        if (camera[0x179] == 0) {
+            camera[0x17a] = 1;
+            camera[0x179] = 0;
         }
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), p + 0xc);
-        obj = *(u8**)(lbl_8053AB10 + 0x24);
-        if (obj[0x840] == 0) {
-            obj[0x840] = 1;
-            f32 x = *(f32*)(p + 0xc);
-            *(f32*)(obj + 0x84c) = x;
-            *(f32*)(obj + 0x844) = x;
-            f32 y = *(f32*)(p + 0x10);
-            *(f32*)(obj + 0x850) = y;
-            *(f32*)(obj + 0x848) = y;
-            *(f32*)(obj + 0x854) = lbl_8053C550;
-            *(f32*)(obj + 0x1d4) = lbl_8053C5D0;
-            *(f32*)(obj + 0x1d8) = lbl_8053C5D0;
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &actor->mPos);
+        camera = *(u8**)(lbl_8053AB10 + 0x24);
+        if (camera[0x840] == 0) {
+            camera[0x840] = 1;
+            f32 x = actor->mPos.x;
+            *(f32*)(camera + 0x84c) = x;
+            *(f32*)(camera + 0x844) = x;
+            f32 y = actor->mPos.y;
+            *(f32*)(camera + 0x850) = y;
+            *(f32*)(camera + 0x848) = y;
+            *(f32*)(camera + 0x854) = lbl_8053C550;
+            *(f32*)(camera + 0x1d4) = lbl_8053C5D0;
+            *(f32*)(camera + 0x1d8) = lbl_8053C5D0;
         }
         break;
     }
