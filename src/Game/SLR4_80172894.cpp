@@ -846,158 +846,165 @@ extern "C" void fn_801746DC(void* this_) {
     }
 }
 
+/*
+ * Sets up a soldier from its spawn parameter: bits 0-7 type, 8-11 retreat time and 12-15 approach time (in 20
+ * frames), 16-23 variant, 24-31 field_28C. Creates the soldier's separate hit area, and chooses its health and
+ * boxes by type, variant and whether it's on a GBA screen.
+ */
 extern "C" void fn_80174B44(void* this_) {
-    char* p = (char*)this_;
+    Slr4Actor* actor = (Slr4Actor*)this_;
     char* rng;
-    s32 mode;
+    s32 value; // a type or a handle
     s32 room;
-    s32 a;
-    void* obj;
+    s32 partType;
+    void* part;
     u32 bits;
 
-    *(f32*)(p + 0x60) = lbl_8053DB20;
-    *(f32*)(p + 0x64) = lbl_8053DB24;
-    *(f32*)(p + 0x68) = lbl_8053DB28;
-    *(f32*)(p + 0x6c) = lbl_8053DB2C;
-    *(f32*)(p + 0x80) = lbl_8053DAD0;
-    *(f32*)(p + 0x84) = lbl_8053DAD0;
-    *(f32*)(p + 0x88) = lbl_8053DACC;
-    *(f32*)(p + 0x8c) = lbl_8053DACC;
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x268) = 0;
-    *(s32*)(p + 0x26c) = 0;
-    *(s32*)(p + 0x270) = 0;
-    *(s32*)(p + 0x274) = 0;
-    *(s32*)(p + 0x278) = 0;
-    *(s32*)(p + 0x27c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x254) = 0;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x25c) = 0;
-    *(s32*)(p + 0x260) = 0;
-    *(s32*)(p + 0x2c0) = -1;
-    *(s32*)(p + 0x2c4) = -1;
-    *(s32*)(p + 0x2c8) = -1;
-    *(s32*)(p + 0x2cc) = -1;
-    *(s32*)(p + 0x278) = 3;
-    *(s32*)(p + 0x298) = ((*(u32*)(p + 0x90) >> 8) & 0xf) * 0x14;
-    *(s32*)(p + 0x294) = ((*(u32*)(p + 0x90) >> 12) & 0xf) * 0x14;
-    *(u8*)(p + 0x2a5) = 0;
-    *(s32*)(p + 0x29c) = 0;
-    *(s32*)(p + 0x2a0) = 0;
-    *(s32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 16) & 0xff;
-    if (*(s32*)(p + 0x23c) != 0) {
-        *(u8*)(p + 0x196) = 1;
-        *(s32*)(p + 0x190) = 0;
+    // field_60-6C: hit box, field_7C.y-8C: wall box
+    actor->field_60 = lbl_8053DB20;
+    actor->field_64 = lbl_8053DB24;
+    actor->field_68 = lbl_8053DB28;
+    actor->field_6C = lbl_8053DB2C;
+    actor->field_7C.y = lbl_8053DAD0;
+    actor->field_7C.z = lbl_8053DAD0;
+    actor->field_88 = lbl_8053DACC;
+    actor->field_8C = lbl_8053DACC;
+    actor->mAnimStep = 0;
+    actor->field_268 = 0;
+    actor->field_26C = 0;
+    actor->field_270 = 0;
+    actor->field_274 = 0;
+    actor->field_278 = 0;
+    actor->field_27C = 0;
+    actor->mAnimTimer = 0;
+    actor->mTurnTimer = 0;
+    actor->mStateTimer = 0;
+    actor->mAimTimer = 0;
+    actor->mAttackDelay = 0;
+    actor->timer254 = 0;
+    actor->mStunTimer = 0;
+    actor->timer25C = 0;
+    actor->timer260 = 0;
+    actor->mHelpers[0] = -1;
+    actor->mHelpers[1] = -1;
+    actor->mHelpers[2] = -1;
+    actor->mHelpers[3] = -1;
+    actor->field_278 = 3;
+    actor->mRetreatTime = ((actor->field_90 >> 8) & 0xf) * 20;
+    actor->mApproachTime = ((actor->field_90 >> 12) & 0xf) * 20;
+    actor->field_2A5 = 0;
+    actor->mAnim = 0;
+    actor->mPrevAnim = 0;
+    actor->mVariant = (actor->field_90 >> 16) & 0xff;
+    if (actor->mVariant != 0) {
+        actor->field_196 = 1;
+        actor->mSoundSet = 0;
     }
-    *(u8*)(p + 0x2a4) = 0;
+    actor->mAnimDone = 0;
+    // Face a random direction.
     rng = (char*)lbl_8053AAF8;
     *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
     bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-    *(s32*)(p + 0x98) = (s32)(lbl_8053DB30 * (*(f32*)&bits - lbl_8053DAC0)) & 3;
-    *(f32*)(p + 0x2b4) = *(f32*)(p + 0xc);
-    *(f32*)(p + 0x2b8) = *(f32*)(p + 0x10);
-    *(f32*)(p + 0x2bc) = *(f32*)(p + 0x14);
-    *(s32*)(p + 0x284) = 10000;
-    *(s32*)(p + 0x238) = -1;
-    mode = *(u32*)(p + 0x90) & 0xff;
-    if (mode != 7 && mode != 8 && mode != 6) {
-        mode = *(u32*)(p + 0x90) & 0xff;
-        if (mode != 2 && mode != 3 && *(s32*)(p + 0x23c) == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
+    actor->field_98 = (s32)(lbl_8053DB30 * (*(f32*)&bits - lbl_8053DAC0)) & 3;
+    actor->mStartPos.x = actor->mPos.x;
+    actor->mStartPos.y = actor->mPos.y;
+    actor->mStartPos.z = actor->mPos.z;
+    actor->mOwnHealth = 10000;
+    actor->mPartner = -1;
+    value = actor->field_90 & 0xff;
+    if (value != SLR4_TYPE_PART && value != SLR4_TYPE_PART_GBA && value != SLR4_TYPE_6) {
+        value = actor->field_90 & 0xff;
+        if (value != SLR4_TYPE_PATROL && value != SLR4_TYPE_PATROL_2 && actor->mVariant == 0 && *(u8*)((char*)lbl_8053AAF8 + 0x7f) == 1) {
             fn_80458FF0(lbl_8053AF80, 0x1000021, 0, 0);
         }
-        *(s32*)(p + 0x108) = lbl_804A0AF8[*(u32*)(p + 0x90) & 0xff] << 1;
+        actor->mHealth = lbl_804A0AF8[actor->field_90 & 0xff] << 1;
         if (fn_802DE814() == 1) {
-            *(s32*)(p + 0x108) = lbl_804A0AF8[*(u32*)(p + 0x90) & 0xff];
+            actor->mHealth = lbl_804A0AF8[actor->field_90 & 0xff];
         }
-        s32 originalRoom = *(s32*)(p + 0x4);
+        s32 originalRoom = actor->mRoom;
         room = originalRoom;
-        a = 7;
+        partType = SLR4_TYPE_PART;
         if (originalRoom >= 8) {
-            a = 8;
+            partType = SLR4_TYPE_PART_GBA;
             room = 0;
         }
-        *(s32*)(p + 0x238) = Actor_CreateByID(GetActorPool(), 0x534c5234, room, p + 0xc, a, -1, -1);
-        mode = *(s32*)(p + 0x238);
-        if (mode >= 0) {
-            obj = ActorPool_GetByHandle(GetActorPool(), mode);
-            if (obj != 0) {
-                *(s32*)((char*)obj + 0x114) = *(s32*)(p + 0x114);
-                *(s32*)((char*)obj + 0x238) = *(s32*)(p + 0x198);
-                *(s32*)((char*)obj + 0x23c) = *(s32*)(p + 0x23c);
+        actor->mPartner = Actor_CreateByID(GetActorPool(), 'SLR4', room, &actor->mPos, partType, -1, -1);
+        value = actor->mPartner;
+        if (value >= 0) {
+            part = ActorPool_GetByHandle(GetActorPool(), value);
+            if (part != 0) {
+                ((Slr4Actor*)part)->field_114 = actor->field_114;
+                ((Slr4Actor*)part)->mPartner = actor->field_198;
+                ((Slr4Actor*)part)->mVariant = actor->mVariant;
             }
         }
     }
-    mode = *(u32*)(p + 0x90) & 0xff;
-    if (mode != 7 && mode != 8 && mode != 6 && *(s32*)(p + 0x4) >= 8) {
-        *(s32*)(p + 0x108) = 0x32;
-        if (*(s32*)(p + 0x23c) == 1) {
-            *(f32*)(p + 0x60) = lbl_8053DB00;
-            *(f32*)(p + 0x64) = lbl_8053DB00;
-            *(f32*)(p + 0x68) = lbl_8053DB04;
-            *(f32*)(p + 0x6c) = lbl_8053DB04;
+    value = actor->field_90 & 0xff;
+    if (value != SLR4_TYPE_PART && value != SLR4_TYPE_PART_GBA && value != SLR4_TYPE_6 && (s32)actor->mRoom >= 8) {
+        actor->mHealth = 50;
+        if (actor->mVariant == 1) {
+            actor->field_60 = lbl_8053DB00;
+            actor->field_64 = lbl_8053DB00;
+            actor->field_68 = lbl_8053DB04;
+            actor->field_6C = lbl_8053DB04;
         } else {
-            *(s32*)(p + 0x108) = 0x19;
-            *(f32*)(p + 0x60) = lbl_8053DB34;
-            *(f32*)(p + 0x64) = lbl_8053DB34;
-            *(f32*)(p + 0x68) = lbl_8053DB38;
-            *(f32*)(p + 0x6c) = lbl_8053DB38;
-            *(f32*)(p + 0x80) = lbl_8053DB34;
-            *(f32*)(p + 0x84) = lbl_8053DB34;
-            *(f32*)(p + 0x88) = lbl_8053DB38;
-            *(f32*)(p + 0x8c) = lbl_8053DB38;
+            actor->mHealth = 25;
+            actor->field_60 = lbl_8053DB34;
+            actor->field_64 = lbl_8053DB34;
+            actor->field_68 = lbl_8053DB38;
+            actor->field_6C = lbl_8053DB38;
+            actor->field_7C.y = lbl_8053DB34;
+            actor->field_7C.z = lbl_8053DB34;
+            actor->field_88 = lbl_8053DB38;
+            actor->field_8C = lbl_8053DB38;
         }
     }
-    *(s32*)(p + 0x284) = *(s32*)(p + 0x108);
-    mode = *(u32*)(p + 0x90) & 0xff;
-    if (mode != 6 && *(s32*)(p + 0x4) >= 8 && *(s32*)(p + 0x23c) == 1) {
-        *(s32*)(p + 0x108) = 10000;
+    actor->mOwnHealth = actor->mHealth;
+    value = actor->field_90 & 0xff;
+    if (value != SLR4_TYPE_6 && (s32)actor->mRoom >= 8 && actor->mVariant == 1) {
+        actor->mHealth = 10000;
     }
-    *(s32*)(p + 0x280) = 0;
-    *(s32*)(p + 0x288) = 0;
-    *(s32*)(p + 0x28c) = *(u32*)(p + 0x90) >> 24;
-    if (*(s32*)(p + 0x28c) == 0) {
-        *(s32*)(p + 0x28c) = -1;
+    actor->mSprite = 0;
+    actor->mWalkMode = 0;
+    actor->field_28C = actor->field_90 >> 24;
+    if (actor->field_28C == 0) {
+        actor->field_28C = -1;
     }
-    *(u32*)(p + 0x90) = *(u32*)(p + 0x90) & 0xff;
-    *(u8*)(p + 0x234) = lbl_80539F78[*(u32*)(p + 0x90) >> 1];
-    *(f32*)(p + 0x2b0) = lbl_8053DAB8;
-    *(f32*)(p + 0x2ac) = lbl_8053DAB8;
-    *(f32*)(p + 0x2a8) = lbl_8053DAB8;
-    *(s32*)(p + 0x290) = 0;
-    *(s32*)(p + 0x244) = 10;
-    *(s16*)(p + 0x236) = 0;
-    *(s32*)(p + 0xb0) = 0xa042209;
-    *(s32*)(p + 0xb8) = 1;
-    if (*(u32*)(p + 0x90) == 2 || *(u32*)(p + 0x90) == 3) {
-        *(s32*)(p + 0x98) = 3;
+    actor->field_90 = actor->field_90 & 0xff; // from here on just the type
+    actor->mPalette = lbl_80539F78[actor->field_90 >> 1];
+    actor->mTargetVel.z = lbl_8053DAB8;
+    actor->mTargetVel.y = lbl_8053DAB8;
+    actor->mTargetVel.x = lbl_8053DAB8;
+    actor->field_290 = 0;
+    actor->mTurnTimer = 10;
+    actor->mAttackAngle = 0;
+    actor->mFlagsB0 = 0xa042209;
+    actor->field_B8 = 1;
+    if (actor->field_90 == SLR4_TYPE_PATROL || actor->field_90 == SLR4_TYPE_PATROL_2) {
+        actor->field_98 = 3;
     }
-    *(s32*)(p + 0x230) = 0;
-    fn_801746DC(p);
-    *(s32*)(p + 0xc0) = 3;
-    *(s32*)(p + 0xbc) = 3;
-    if (*(u32*)(p + 0x90) == 4 || *(u32*)(p + 0x90) == 5 || *(u32*)(p + 0x90) == 6) {
-        *(s32*)(p + 0x230) = 2;
+    actor->mState = SLR4_STATE_WAIT;
+    fn_801746DC(actor);
+    actor->field_C0 = 3;
+    actor->field_BC = 3;
+    if (actor->field_90 == SLR4_TYPE_CHASE || actor->field_90 == SLR4_TYPE_CHASE_2 || actor->field_90 == SLR4_TYPE_6) {
+        actor->mState = SLR4_STATE_CHASE;
     }
-    mode = *(u32*)(p + 0x90) & 0xff;
-    if (mode == 7 || mode == 8) {
-        *(u8*)(p + 0x1a8) = 0;
-        *(s32*)(p + 0xb0) = 0xa040004;
-        *(s32*)(p + 0x108) = 10000;
-        *(s32*)(p + 0xb8) = 0;
-        *(f32*)(p + 0x60) = lbl_8053DB3C;
-        *(f32*)(p + 0x64) = lbl_8053DB3C;
-        *(f32*)(p + 0x68) = lbl_8053DB40;
-        *(f32*)(p + 0x6c) = lbl_8053DB40;
-        *(f32*)(p + 0x80) = lbl_8053DAC0;
-        *(f32*)(p + 0x84) = lbl_8053DAC0;
-        *(f32*)(p + 0x88) = lbl_8053DB44;
-        *(f32*)(p + 0x8c) = lbl_8053DB44;
-        *(s32*)(p + 0x230) = 10;
+    value = actor->field_90 & 0xff;
+    if (value == SLR4_TYPE_PART || value == SLR4_TYPE_PART_GBA) {
+        actor->field_1A8 = 0;
+        actor->mFlagsB0 = 0xa040004;
+        actor->mHealth = 10000;
+        actor->field_B8 = 0;
+        actor->field_60 = lbl_8053DB3C;
+        actor->field_64 = lbl_8053DB3C;
+        actor->field_68 = lbl_8053DB40;
+        actor->field_6C = lbl_8053DB40;
+        actor->field_7C.y = lbl_8053DAC0;
+        actor->field_7C.z = lbl_8053DAC0;
+        actor->field_88 = lbl_8053DB44;
+        actor->field_8C = lbl_8053DB44;
+        actor->mState = SLR4_STATE_PART;
     }
 }
 
