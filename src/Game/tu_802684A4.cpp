@@ -728,7 +728,7 @@ relink:
     }
 afterRelink:
     if (roomFlag_69574(owner_69574(self))) {
-        probe.set(((const f32 (*)[3])lbl_8046BA88)[2][0], ((const f32 (*)[3])lbl_8046BA88)[2][1], ((const f32 (*)[3])lbl_8046BA88)[2][2]);
+        probe.set(lbl_8046BA88[2][0], lbl_8046BA88[2][1], lbl_8046BA88[2][2]);
         probe.add(*(JGeometry::TVec3<f32>*)(owner_69574(self) + 8));
         probe.z += lbl_80540260;
         u16 t = fn_80226850((Vec2f*)&probe, *(s32*)(owner_69574(self) + 0x3b4));
