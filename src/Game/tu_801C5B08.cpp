@@ -1,5 +1,6 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
+#include "Game/Slk2.h"
 #include "JSystem/JMath/JMath.h"
 
 #include "JSystem/JGeometry/Vec.h"
