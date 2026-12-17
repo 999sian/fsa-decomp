@@ -2497,6 +2497,10 @@ static inline void removeActive(s32 p) {
 static inline void markRead(s32 p, u32 id) {
     fn_802D46D8(fn_802D6A9C(), p, id, 1);
 }
+// Marks the message sub shows as read by p.
+static inline void markSubRead(s32 p, u8* sub) {
+    fn_802D46D8(fn_802D6A9C(), p, *(u32*)(sub + 0x20), 1);
+}
 #pragma opt_lifetimes on
 extern "C" u8 fn_80384C58(s32 param_1, s32 param_2) {
     s32 a = resolvePlayer(param_1);
@@ -2582,15 +2586,13 @@ if (((u8*)lbl_8053AD78->sub[resolvePlayer(a)])[0x24] == 8) {
 }
 #pragma opt_lifetimes reset
 u8 fn_80385960(s32 p) {
-    u32 id;
-    u8* sub;
     s32 slot = resolvePlayer(p);
     if (isActive(slot) == 0) {
         return 1;
     }
     if (isActive(slot) == 5 || isActive(slot) == 8) {
         if (((u8*)lbl_8053AD78->sub[resolvePlayer(slot)])[0x40] == 0) {
-            sub = (u8*)lbl_8053AD78->sub[slot];
+            u8* sub = (u8*)lbl_8053AD78->sub[slot];
             u16 flags = *(u16*)(sub + 0x28);
             if (((flags >> 12) & 1) == 1) {
                 fn_80391678(sub);
@@ -2598,8 +2600,7 @@ u8 fn_80385960(s32 p) {
             }
             if (!(flags & 1)) {
                 if (releasePlayers(p)) {
-                    id = *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20);
-                    fn_802D46D8(fn_802D6A9C(), slot, id, 1);
+                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
                     if (isActive(slot) == 8) {
                         removeActive(slot);
                         if (!(SUBFLAGS(slot) & 0x40)) {
