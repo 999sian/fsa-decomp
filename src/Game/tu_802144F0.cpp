@@ -371,7 +371,7 @@ extern "C" void fn_80214E50(u8* this_) {
     if (*(u8**)(this_ + 0) == 0) {
         JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(*(u8**)(this_ + 0x34) + 0xc));
         pos.y += -24.0f;
-        f32 off = calcLayerOffset(pos.z, 0, 1);
+        f32 off = calcLayerOffset(pos.z, 1, 0);
         f32 x = pos.x;
         f32 y = pos.y + off;
         f32 z = pos.z + off;
