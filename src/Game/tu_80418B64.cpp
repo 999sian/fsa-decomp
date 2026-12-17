@@ -35,6 +35,7 @@ extern f32 lbl_80543A30;
 #include "JSystem/J2D/J2DGrafContext.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/PlayerHud.h"
 
 
 extern u8* lbl_8053AAF8;
@@ -2024,71 +2025,70 @@ static inline bool HudHideTimer8041() {
     return lbl_8053AAF8[0x88] == 2;
 }
 #pragma opt_common_subs off
-extern "C" void fn_8041F720(u8* self) {
-    f32 ay;
-    f32 ax;
-    f32 by;
-    f32 bx;
-    f32 pos[3];
+// Draw the main HUD and project each TV player's status or countdown into screen space.
+extern "C" void fn_8041F720(PlayerHud* hud) {
+    f32 statusY;
+    f32 statusX;
+    f32 countdownY;
+    f32 countdownX;
+    f32 screenPosition[3];
     f32 right;
     f32 bottom;
     f32 width;
     f32 height;
-    s32 st = *(s32*)(lbl_80529DEC + 0x118);
-    if ((st == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) || (st == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
-        (st == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) || (st == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
-        (st == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2) || (st == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
-        (st == 0xa && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
+    s32 stage = *(s32*)(lbl_80529DEC + 0x118);
+    if ((stage == 9 && *(s32*)(lbl_80529DEC + 0x11c) == 3) || (stage == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
+        (stage == 1 && *(s32*)(lbl_80529DEC + 0x11c) == 2) || (stage == 2 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
+        (stage == 4 && *(s32*)(lbl_80529DEC + 0x11c) == 2) || (stage == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
+        (stage == 0xa && *(s32*)(lbl_80529DEC + 0x11c) == 2)) {
         return;
     }
 
-    if (self[0x291] != 0) {
-        f32 scale = *(f32*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x858);
-        u8* video = *(u8**)(sManager__8JUTVideo + 4);
-        f32 factor = *(f32*)(lbl_8050DB0C + 0x40);
-        width = factor * ((f32)(s32)*(u16*)(video + 4) / scale);
-        height = factor * ((f32)(s32)*(u16*)(video + 6) / scale);
+    if (hud->mDrawPlayerOverlays != 0) {
+        f32 viewScale = *(f32*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x858);
+        u8* renderMode = *(u8**)(sManager__8JUTVideo + 4);
+        f32 hudScale = *(f32*)(lbl_8050DB0C + 0x40);
+        width = hudScale * ((f32)(s32)*(u16*)(renderMode + 4) / viewScale);
+        height = hudScale * ((f32)(s32)*(u16*)(renderMode + 6) / viewScale);
         right = lbl_80543A00 + width;
         bottom = lbl_80543A00 + height;
 
-        for (s32 i = 0; i < 4; i++) {
-            if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-                u8* timers = self + 2 * i;
-                u8* screens = self + 4 * i;
-                if (fn_8023DE58(fn_8022EA0C(i)) < 8) {
-                    if (*(s16*)(timers + 0x21a) > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x88] != 0) {
-                        fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(i)), 0, 0, pos);
-                        video = *(u8**)(sManager__8JUTVideo + 4);
-                        s32 fbWidth = *(u16*)(video + 4);
-                        s32 efbHeight = *(u16*)(video + 6);
-                        J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+        for (s32 playerSlot = 0; playerSlot < HUD_PLAYER_COUNT; playerSlot++) {
+            if (lbl_8053AAF8[0x82] & (u8)(1 << playerSlot)) {
+                if (fn_8023DE58(fn_8022EA0C(playerSlot)) < HUD_GBA_ROOM_START) {
+                    if (hud->mStatusTimers[playerSlot] > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x88] != 0) {
+                        fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
+                        renderMode = *(u8**)(sManager__8JUTVideo + 4);
+                        s32 fbWidth = *(u16*)(renderMode + 4);
+                        s32 efbHeight = *(u16*)(renderMode + 6);
+                        J2DOrthoGraph* graph = hud->mPlayerGraph;
                         f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
-                        f32 x = width * (pos[0] / (f32)fbWidth);
-                        ax = x - (f32)fbWidth * lbl_80543A34;
-                        f32 y = height * (pos[1] / (f32)efbHeight);
-                        ay = offset + (y - (f32)efbHeight * lbl_80543A34);
+                        f32 x = width * (screenPosition[0] / (f32)fbWidth);
+                        statusX = x - (f32)fbWidth * lbl_80543A34;
+                        f32 y = height * (screenPosition[1] / (f32)efbHeight);
+                        statusY = offset + (y - (f32)efbHeight * lbl_80543A34);
                         JGeometry::TBox2f box(lbl_80543A00, lbl_80543A00, right, bottom);
                         graph->setOrtho(box, lbl_80543A38, lbl_80543A3C);
-                        (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                        (*(J2DScreen**)(screens + 8))->draw(ax, ay, *(J2DGrafContext**)(self + 0x4c));
-                        *(s16*)(timers + 0x234) = 0;
+                        (hud->mPlayerGraph)->setPort();
+                        hud->mStatusScreens[playerSlot]->draw(statusX, statusY, (J2DGrafContext*)hud->mPlayerGraph);
+                        hud->unk_0x234[playerSlot] = 0;
                     } else if (!HudHideTimer8041()) {
-                        if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(i)) > 0) {
-                            if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(i)) < 300) {
-                                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(i)), 0, 0, pos);
-                                video = *(u8**)(sManager__8JUTVideo + 4);
-                                s32 fbWidth = *(u16*)(video + 4);
-                                s32 efbHeight = *(u16*)(video + 6);
-                                J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+                        if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(playerSlot)) > 0) {
+                            if (((s32 (*)(s32))fn_802366CC)(fn_8022EA0C(playerSlot)) < HUD_TIMER_DISPLAY_LIMIT) {
+                                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), ((void* (*)(s32))GetPlayerPosition)(fn_8022EA0C(playerSlot)), 0, 0, screenPosition);
+                                renderMode = *(u8**)(sManager__8JUTVideo + 4);
+                                s32 fbWidth = *(u16*)(renderMode + 4);
+                                s32 efbHeight = *(u16*)(renderMode + 6);
+                                J2DOrthoGraph* graph = hud->mPlayerGraph;
                                 f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
-                                f32 x = width * (pos[0] / (f32)fbWidth);
-                                bx = x - (f32)fbWidth * lbl_80543A34;
-                                f32 y = height * (pos[1] / (f32)efbHeight);
-                                by = offset + (y - (f32)efbHeight * lbl_80543A34);
+                                f32 x = width * (screenPosition[0] / (f32)fbWidth);
+                                countdownX = x - (f32)fbWidth * lbl_80543A34;
+                                f32 y = height * (screenPosition[1] / (f32)efbHeight);
+                                countdownY = offset + (y - (f32)efbHeight * lbl_80543A34);
                                 JGeometry::TBox2f box(lbl_80543A00, lbl_80543A00, right, bottom);
                                 graph->setOrtho(box, lbl_80543A38, lbl_80543A3C);
-                                (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                                (*(J2DScreen**)(screens + 0x2c))->draw(bx, by, *(J2DGrafContext**)(self + 0x4c));
+                                (hud->mPlayerGraph)->setPort();
+                                hud->mCountdownScreens[playerSlot]->draw(countdownX, countdownY, (J2DGrafContext*)hud->mPlayerGraph);
                             }
                         }
                     }
@@ -2098,7 +2098,7 @@ extern "C" void fn_8041F720(u8* self) {
     }
 
     fn_8013B490(lbl_8053AB10);
-    (*(J2DScreen**)(self + 4))->draw(lbl_80543A00, lbl_80543A00, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    hud->mMainScreen->draw(lbl_80543A00, lbl_80543A00, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 #pragma opt_common_subs reset
 extern "C" void fn_8041A868(u8* self, s32 x);
