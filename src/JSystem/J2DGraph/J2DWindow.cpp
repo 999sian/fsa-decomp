@@ -34,6 +34,7 @@ J2DWindow::J2DWindow(J2DPane* parent, JSURandomInputStream* input, JKRArchive* a
     private_readStream(parent, input, archive);
 }
 
+// Load the window pane and its frame and contents textures from the material table.
 J2DWindow::J2DWindow(J2DPane* parent, JSURandomInputStream* input, J2DMaterial* materialList)
     : mFrameTextureA(nullptr)
     , mFrameTextureB(nullptr)
@@ -42,64 +43,64 @@ J2DWindow::J2DWindow(J2DPane* parent, JSURandomInputStream* input, J2DMaterial* 
     , mContentsTexture(nullptr)
     , mPalette(nullptr)
 {
-    u32 streamData[2];
-    u32 startPos = input->getPosition();
-    input->read(streamData, 8);
+    u32 windowBlockHeader[2];
+    u32 windowBlockStart = input->getPosition();
+    input->read(windowBlockHeader, 8);
 
     mBloBlockType = 'WIN1';
 
-    u32 newPos = input->getPosition();
-    int newData[2];
-    input->peek(newData, 8);
+    u32 paneBlockStart = input->getPosition();
+    int paneBlockHeader[2];
+    input->peek(paneBlockHeader, 8);
     makePaneExStream(parent, input);
-    input->seek(newPos + newData[1], SEEK_SET);
+    input->seek(paneBlockStart + paneBlockHeader[1], SEEK_SET);
 
     J2DWindowData data;
     input->read(&data, sizeof(J2DWindowData));
 
-    JUTColor* colors[4] = {
+    JUTColor* contentsColors[4] = {
         &mContentsColorA,
         &mContentsColorB,
         &mContentsColorC,
         &mContentsColorD,
     };
 
-    u16 matIDs[4];
-    J2DMaterial* mats[4];
+    u16 frameMaterialIds[4];
+    J2DMaterial* frameMaterials[4];
     for (int i = 0; i < 4; i++) {
-        matIDs[i] = data.mContentIds[i];
-        mats[i]   = nullptr;
-        if (matIDs[i] != 0xFFFF) {
-            mats[i] = &materialList[matIDs[i]];
+        frameMaterialIds[i] = data.mContentIds[i];
+        frameMaterials[i]   = nullptr;
+        if (frameMaterialIds[i] != 0xFFFF) {
+            frameMaterials[i] = &materialList[frameMaterialIds[i]];
         }
-        *colors[i] = JUTColor(data.mContentColors[i]);
+        *contentsColors[i] = JUTColor(data.mContentColors[i]);
     }
 
     mWrapFlags = data._18;
     mWindowArea.set(data.mMinX, data.mMinY, data.mMinX + data.mOffsetX, data.mMinY + data.mOffsetY);
 
-    u16 parentID           = data.mParentId;
-    J2DMaterial* parentMat = nullptr;
-    if (parentID != 0xFFFF) {
-        parentMat = &materialList[parentID];
+    u16 contentsMaterialId           = data.mParentId;
+    J2DMaterial* contentsMaterial = nullptr;
+    if (contentsMaterialId != 0xFFFF) {
+        contentsMaterial = &materialList[contentsMaterialId];
     }
 
-    input->seek(startPos + streamData[1], SEEK_SET);
-    if (mats[0]) {
-        mAlpha = mats[0]->getColorBlock()->getMatColor(0)->a;
+    input->seek(windowBlockStart + windowBlockHeader[1], SEEK_SET);
+    if (frameMaterials[0]) {
+        mAlpha = frameMaterials[0]->getColorBlock()->getMatColor(0)->a;
     }
 
-    mBlack = JUTColor(0);
-    mWhite = JUTColor(0xFFFFFFFF);
+    mBlack = JUTColor(TCOLOR_BLACK_U32);
+    mWhite = JUTColor(TCOLOR_WHITE_U32);
 
-    if (mats[0] && mats[0]->getTevBlock()) {
-        if (mats[0]->getTevBlock()->getTevStageNum() != 1) {
-            J2DGXColorS10* black = mats[0]->getTevBlock()->getTevColor(0);
+    if (frameMaterials[0] && frameMaterials[0]->getTevBlock()) {
+        if (frameMaterials[0]->getTevBlock()->getTevStageNum() != 1) {
+            J2DGXColorS10* black = frameMaterials[0]->getTevBlock()->getTevColor(0);
             s16 blackr           = black->r;
             s16 blackg           = black->g;
             s16 blackb           = black->b;
             s16 blacka           = black->a;
-            J2DGXColorS10* white = mats[0]->getTevBlock()->getTevColor(1);
+            J2DGXColorS10* white = frameMaterials[0]->getTevBlock()->getTevColor(1);
             s16 whiter           = white->r;
             s16 whiteg           = white->g;
             s16 whiteb           = white->b;
@@ -109,30 +110,29 @@ J2DWindow::J2DWindow(J2DPane* parent, JSURandomInputStream* input, J2DMaterial* 
         }
     }
 
-    JUTTexture** textures[4] = {
+    JUTTexture** frameTextureSlots[4] = {
         &mFrameTextureA,
         &mFrameTextureB,
         &mFrameTextureC,
         &mFrameTextureD,
     };
 
-    J2DMaterial* mat;
     for (u32 i = 0; i < 4; i++) {
-        if (mats[i] && mats[i]->getTevBlock()) {
-            JUTTexture* tempTex = mats[i]->getTevBlock()->getTexture(0);
-            if (tempTex) {
-                *textures[i] = tempTex;
-                mats[i]->getTevBlock()->setUndeleteFlag(~0x1);
+        if (frameMaterials[i] && frameMaterials[i]->getTevBlock()) {
+            JUTTexture* texture = frameMaterials[i]->getTevBlock()->getTexture(0);
+            if (texture) {
+                *frameTextureSlots[i] = texture;
+                frameMaterials[i]->getTevBlock()->setUndeleteFlag(~0x1);
             }
         }
     }
 
     mContentsTexture = nullptr;
-    if (parentMat && parentMat->getTevBlock()) {
-        JUTTexture* tempTex = parentMat->getTevBlock()->getTexture(0);
-        if (tempTex) {
-            mContentsTexture = tempTex;
-            parentMat->getTevBlock()->setUndeleteFlag(0xfe);
+    if (contentsMaterial && contentsMaterial->getTevBlock()) {
+        JUTTexture* texture = contentsMaterial->getTevBlock()->getTexture(0);
+        if (texture) {
+            mContentsTexture = texture;
+            contentsMaterial->getTevBlock()->setUndeleteFlag(0xfe);
         }
     }
     initinfo2();
