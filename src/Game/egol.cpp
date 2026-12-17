@@ -120,8 +120,8 @@ extern "C" void fn_801AFD54(char* this_) {
         return;
     }
     fn_801EF510(this_);
-    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x25c), lbl_8053E898, lbl_8053E888);
-    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x260), lbl_8053E898, lbl_8053E888);
+    fn_801F71A4(this_ + 0x3c, *(f32*)(this_ + 0x25c), 0.3f, 1.0f);
+    fn_801F71A4(this_ + 0x40, *(f32*)(this_ + 0x260), 0.3f, 1.0f);
     *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
     for (i = 0; i < 4; i++) {
         s32 r = fn_801F285C(this_, 0, 0, 0, i);
@@ -138,15 +138,15 @@ extern "C" void fn_801AFD54(char* this_) {
             x1 += *(f32*)(this_ + 0xc);
             y0 += *(f32*)(this_ + 0x10);
             y1 += *(f32*)(this_ + 0x10);
-            k = lbl_8053E89C;
+            k = 0.5f;
             pt[0] = k * (x0 - x1) + x1;
             pt[1] = k * (y0 - y1) + y1;
         }
         if (fn_80237948(r, pt) == 0) {
             continue;
         }
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E888, 0x117, 0, 1, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, lbl_8053E888, 0x118, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
         fn_801F0E34(this_, 0x400d1, 0);
     }
     fn_801F2B7C(this_, -100, -1, 1);
@@ -154,12 +154,12 @@ extern "C" void fn_801AFD54(char* this_) {
     hit = fn_801F2618(this_, 0, 0);
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
-        *(f32*)(this_ + 0x264) = lbl_8053E890;
-        *(f32*)(this_ + 0x260) = lbl_8053E890;
-        *(f32*)(this_ + 0x25c) = lbl_8053E890;
-        *(f32*)(this_ + 0x44) = lbl_8053E890;
-        *(f32*)(this_ + 0x40) = lbl_8053E890;
-        *(f32*)(this_ + 0x3c) = lbl_8053E890;
+        *(f32*)(this_ + 0x264) = 0.0f;
+        *(f32*)(this_ + 0x260) = 0.0f;
+        *(f32*)(this_ + 0x25c) = 0.0f;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        *(f32*)(this_ + 0x40) = 0.0f;
+        *(f32*)(this_ + 0x3c) = 0.0f;
         *(u32*)(this_ + 0xb0) = 0xa040004;
         *(s32*)(this_ + 0x98) = 2;
         *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98) << 2;
@@ -176,7 +176,7 @@ extern "C" void fn_801AFD54(char* this_) {
         if (idx < 0) {
             break;
         }
-        if (fv > lbl_8053E8A0) {
+        if (fv > 64.0f) {
             break;
         }
         *(s32*)(this_ + 0x244) = 0;
@@ -208,7 +208,7 @@ extern "C" void fn_801AFD54(char* this_) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x234) = 0;
             *(s32*)(this_ + 0x24c) = 0;
-            *(s32*)(this_ + 0x23c) = (s32)(lbl_8053E8A4 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x8c;
+            *(s32*)(this_ + 0x23c) = (s32)(140.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x8c;
             *(s32*)(this_ + 0x230) = 4;
         }
         break;
@@ -220,67 +220,67 @@ extern "C" void fn_801AFD54(char* this_) {
             }
             *(s32*)(this_ + 0x98) = idx;
         }
-        *(f32*)(this_ + 0x44) = lbl_8053E890;
-        *(f32*)(this_ + 0x40) = lbl_8053E890;
-        *(f32*)(this_ + 0x3c) = lbl_8053E890;
+        *(f32*)(this_ + 0x44) = 0.0f;
+        *(f32*)(this_ + 0x40) = 0.0f;
+        *(f32*)(this_ + 0x3c) = 0.0f;
         switch (*(s32*)(this_ + 0x98)) {
         case 0:
-            *(f32*)(this_ + 0x25c) = lbl_8053E8A8;
-            *(f32*)(this_ + 0x260) = lbl_8053E890;
-            *(f32*)(this_ + 0x264) = lbl_8053E890;
+            *(f32*)(this_ + 0x25c) = 1.4f;
+            *(f32*)(this_ + 0x260) = 0.0f;
+            *(f32*)(this_ + 0x264) = 0.0f;
             break;
         case 1:
-            *(f32*)(this_ + 0x25c) = lbl_8053E8AC;
-            *(f32*)(this_ + 0x260) = lbl_8053E890;
-            *(f32*)(this_ + 0x264) = lbl_8053E890;
+            *(f32*)(this_ + 0x25c) = -1.4f;
+            *(f32*)(this_ + 0x260) = 0.0f;
+            *(f32*)(this_ + 0x264) = 0.0f;
             break;
         case 2:
-            *(f32*)(this_ + 0x25c) = lbl_8053E890;
-            *(f32*)(this_ + 0x260) = lbl_8053E8A8;
-            *(f32*)(this_ + 0x264) = lbl_8053E890;
+            *(f32*)(this_ + 0x25c) = 0.0f;
+            *(f32*)(this_ + 0x260) = 1.4f;
+            *(f32*)(this_ + 0x264) = 0.0f;
             break;
         case 3:
-            *(f32*)(this_ + 0x25c) = lbl_8053E890;
-            *(f32*)(this_ + 0x260) = lbl_8053E8AC;
-            *(f32*)(this_ + 0x264) = lbl_8053E890;
+            *(f32*)(this_ + 0x25c) = 0.0f;
+            *(f32*)(this_ + 0x260) = -1.4f;
+            *(f32*)(this_ + 0x264) = 0.0f;
             break;
         }
         *(u32*)(this_ + 0xb0) = 0xa040010;
         *(s32*)(this_ + 0xbc) = 3;
-        *(s32*)(this_ + 0x238) = (s32)(lbl_8053E8B0 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
+        *(s32*)(this_ + 0x238) = (s32)(20.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
         *(s32*)(this_ + 0x230) = 5;
     case 5:
         if (hit) {
             *(s32*)(this_ + 0x98) ^= 2;
-            if (lbl_8053AAF8->rnd.get_ufloat_1() < lbl_8053E89C) {
+            if (lbl_8053AAF8->rnd.get_ufloat_1() < 0.5f) {
                 *(s32*)(this_ + 0x98) ^= 1;
             }
             x = *(f32*)(this_ + 0xc);
             y = *(f32*)(this_ + 0x10);
             z = *(f32*)(this_ + 0x14);
-            *(f32*)(this_ + 0x44) = lbl_8053E890;
-            *(f32*)(this_ + 0x40) = lbl_8053E890;
-            *(f32*)(this_ + 0x3c) = lbl_8053E890;
+            *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(this_ + 0x40) = 0.0f;
+            *(f32*)(this_ + 0x3c) = 0.0f;
             switch (*(s32*)(this_ + 0x98)) {
             case 0:
-                *(f32*)(this_ + 0x25c) = lbl_8053E8B4;
-                *(f32*)(this_ + 0x260) = lbl_8053E890;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 16.0f;
+                *(f32*)(this_ + 0x260) = 0.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 1:
-                *(f32*)(this_ + 0x25c) = lbl_8053E8B8;
-                *(f32*)(this_ + 0x260) = lbl_8053E890;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = -16.0f;
+                *(f32*)(this_ + 0x260) = 0.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 2:
-                *(f32*)(this_ + 0x25c) = lbl_8053E890;
-                *(f32*)(this_ + 0x260) = lbl_8053E8B4;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 0.0f;
+                *(f32*)(this_ + 0x260) = 16.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 3:
-                *(f32*)(this_ + 0x25c) = lbl_8053E890;
-                *(f32*)(this_ + 0x260) = lbl_8053E8B8;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 0.0f;
+                *(f32*)(this_ + 0x260) = -16.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             }
             *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x25c);
@@ -290,37 +290,37 @@ extern "C" void fn_801AFD54(char* this_) {
             *(f32*)(this_ + 0xc) = x;
             *(f32*)(this_ + 0x10) = y;
             *(f32*)(this_ + 0x14) = z;
-            *(f32*)(this_ + 0x264) = lbl_8053E890;
-            *(f32*)(this_ + 0x260) = lbl_8053E890;
-            *(f32*)(this_ + 0x25c) = lbl_8053E890;
-            *(f32*)(this_ + 0x44) = lbl_8053E890;
-            *(f32*)(this_ + 0x40) = lbl_8053E890;
-            *(f32*)(this_ + 0x3c) = lbl_8053E890;
-            *(s32*)(this_ + 0x240) = (s32)(lbl_8053E8B0 * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
+            *(f32*)(this_ + 0x264) = 0.0f;
+            *(f32*)(this_ + 0x260) = 0.0f;
+            *(f32*)(this_ + 0x25c) = 0.0f;
+            *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(this_ + 0x40) = 0.0f;
+            *(f32*)(this_ + 0x3c) = 0.0f;
+            *(s32*)(this_ + 0x240) = (s32)(20.0f * lbl_8053AAF8->rnd.get_ufloat_1()) + 0x14;
             *(s32*)(this_ + 0x234) = 0;
-            *(f32*)(this_ + 0x44) = lbl_8053E890;
-            *(f32*)(this_ + 0x40) = lbl_8053E890;
-            *(f32*)(this_ + 0x3c) = lbl_8053E890;
+            *(f32*)(this_ + 0x44) = 0.0f;
+            *(f32*)(this_ + 0x40) = 0.0f;
+            *(f32*)(this_ + 0x3c) = 0.0f;
             switch (*(s32*)(this_ + 0x98)) {
             case 0:
-                *(f32*)(this_ + 0x25c) = lbl_8053E8A8;
-                *(f32*)(this_ + 0x260) = lbl_8053E890;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 1.4f;
+                *(f32*)(this_ + 0x260) = 0.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 1:
-                *(f32*)(this_ + 0x25c) = lbl_8053E8AC;
-                *(f32*)(this_ + 0x260) = lbl_8053E890;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = -1.4f;
+                *(f32*)(this_ + 0x260) = 0.0f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 2:
-                *(f32*)(this_ + 0x25c) = lbl_8053E890;
-                *(f32*)(this_ + 0x260) = lbl_8053E8A8;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 0.0f;
+                *(f32*)(this_ + 0x260) = 1.4f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             case 3:
-                *(f32*)(this_ + 0x25c) = lbl_8053E890;
-                *(f32*)(this_ + 0x260) = lbl_8053E8AC;
-                *(f32*)(this_ + 0x264) = lbl_8053E890;
+                *(f32*)(this_ + 0x25c) = 0.0f;
+                *(f32*)(this_ + 0x260) = -1.4f;
+                *(f32*)(this_ + 0x264) = 0.0f;
                 break;
             }
         } else if (*(s32*)(this_ + 0x23c) == 0) {
@@ -328,7 +328,7 @@ extern "C" void fn_801AFD54(char* this_) {
             *(s32*)(this_ + 0x244) = 0;
             *(s32*)(this_ + 0x250) = *(s32*)(this_ + 0x98) + 0x10;
             EgolGame* g = lbl_8053AAF8;
-            *(s32*)(this_ + 0x23c) = (s32)(lbl_8053E8BC * g->rnd.get_ufloat_1()) + 0x3c;
+            *(s32*)(this_ + 0x23c) = (s32)(60.0f * g->rnd.get_ufloat_1()) + 0x3c;
             *(s32*)(this_ + 0x230) = 0;
         } else {
             if (*(s32*)(this_ + 0x234) == 0) {
