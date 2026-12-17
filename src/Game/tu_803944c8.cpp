@@ -631,7 +631,7 @@ const u64* tags=lbl_80475790[i];
 if(i==n) {if (!*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=true; }
 fn_80395834((MsgPop2*)p,((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag));
 if (!*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags); pane->mIsVisible=true; }
-msgRestoreChoice(p,tags,false);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags); pane->mIsVisible=false; }}
+msgRestoreAlphas(p,tags,false);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screens[p[0x1a2]]->search(*tags); pane->mIsVisible=false; }}
 }
 }
 else {if(n!=4)n=0;{
@@ -642,7 +642,7 @@ if(i>=1 && i<=3) continue;
 if(i==n) {if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=true; }
 fn_80395480((MsgPop*)p,((MsgDraw*)p)->screen->search(*tag));
 if (!*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=true; }
-msgRestoreAlphas(p,tags,3);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=false; }}
+msgRestoreAlphas(p,tags,true);} else {if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tag)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tag); pane->mIsVisible=false; }if (*(u8*)((u8*)((MsgDraw*)p)->screen->search(*tags)+0xb0)) { J2DPane* pane=((MsgDraw*)p)->screen->search(*tags); pane->mIsVisible=false; }}
 }
 }}
 } else {
