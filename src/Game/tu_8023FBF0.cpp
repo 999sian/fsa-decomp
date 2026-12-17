@@ -935,15 +935,15 @@ inline BOOL isLinkOwnerRanged(char* p) {
         s32 c;
         s32 i;
         s32 order = linkOrder(p);
-        s32 linked;
-        s32 end;
-        if ((u32)(linked = S32(p, 0xd60)) >> 31) {
+        JGeometry::TVec2<s32> range;
+        range.x = S32(p, 0xd60);
+        if (range.x < 0) {
             r = 0;
         } else {
             c = 0;
-            end = S32(p, 0x4);
-            for (i = 0; i < end; i++) {
-                if (linked == GetPlayerLinkTargetIndex(i)) {
+            range.y = S32(p, 0x4);
+            for (i = 0; i < range.y; i++) {
+                if (range.x == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
             }
