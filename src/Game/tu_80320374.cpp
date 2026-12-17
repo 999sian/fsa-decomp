@@ -104,8 +104,8 @@ extern "C" void fn_80320374(char* p) {
 
     t = ((u16 (*)(f32*, s32))fn_8022461C)((f32*)(p + 0xc), *(s32*)(p + 4));
     if (t == 3 && *(f32*)(p + 0x14) < lbl_80541AD8) {
-        *(f32*)(p + 0x2b8) = lbl_80541ADC + (f32)((s32)*(f32*)(p + 0xc) & 0xfff0);
-        *(f32*)(p + 0x2bc) = lbl_80541ADC + (f32)((s32)*(f32*)(p + 0x10) & 0xfff0);
+        *(f32*)(p + 0x2b8) = lbl_80541ADC + (f32)((s16)*(f32*)(p + 0xc) & 0xfff0);
+        *(f32*)(p + 0x2bc) = lbl_80541ADC + (f32)((s16)*(f32*)(p + 0x10) & 0xfff0);
         *(s32*)(p + 0x2a8) = 1;
         *(f32*)(p + 0x14) = lbl_80541AE0;
         *(f32*)(p + 0x3c) = lbl_80541AE0;
@@ -118,8 +118,8 @@ extern "C" void fn_80320374(char* p) {
         if (fn_802DE9A0() != 0) {
             fn_801F0E34(p, 0x5005f, 0);
         } else {
-            *(f32*)(p + 0x2b8) = lbl_80541ADC + (f32)((s32)*(f32*)(p + 0xc) & 0xfff0);
-            *(f32*)(p + 0x2bc) = lbl_80541ADC + (f32)((s32)*(f32*)(p + 0x10) & 0xfff0);
+            *(f32*)(p + 0x2b8) = lbl_80541ADC + (f32)((s16)*(f32*)(p + 0xc) & 0xfff0);
+            *(f32*)(p + 0x2bc) = lbl_80541ADC + (f32)((s16)*(f32*)(p + 0x10) & 0xfff0);
             *(s32*)(p + 0x2a8) = 1;
             *(u8*)(p + 0x2ac) = 1;
             *(f32*)(p + 0x14) = lbl_80541AE0;
@@ -201,7 +201,7 @@ extern "C" void fn_80320374(char* p) {
     case 5:
         id=Actor_CreateByID(GetActorPool(),'BMTY',*(s32*)(p+4),(f32*)(p+0xc),1,-1,-1);
         kind=*(s32*)(p+4);
-        if (*((u8*)fn_802D6A9C()+kind+0x131df)) {
+        if (*((u8*)fn_802D6A9C()+(kind+0x131df))) {
             if (id>=0) {
                 item=(char*)ActorPool_GetByHandle(GetActorPool(),id);
                 if (item!=0) {
@@ -236,7 +236,7 @@ extern "C" void fn_80320374(char* p) {
                 if (kind>=0) {
                     item=(char*)ActorPool_GetByHandle(GetActorPool(),kind);
                     if (item!=0) {
-                        bombVel2.set(lbl_80541AF8*-F6(p,0x40),lbl_80541AF8*F6(p,0x40),F6(p,0x44));
+                        bombVel2.set(lbl_80541AF8*-F6(p,0x40),F6(p,0x40)*lbl_80541AF8,F6(p,0x44));
                         V6(item,0x3c)=bombVel2;
                     }
                 }
@@ -300,6 +300,53 @@ static inline f32 ItemRandom321200() {
     bits=(*(u32*)(rng+0xb4)>>9)|0x3f800000;
     return *(f32*)&bits-lbl_80541AEC;
 }
+
+// What the item roulette holds. 0 and 1 are the two pictures it alternates until somebody takes it.
+enum RouletteItem {
+    ROULETTE_ITEM_CARROT = 2,        // 'NNJN'
+    ROULETTE_ITEM_NIWA_0x32 = 3,     // 'NIWA' (cucco) with parameter 0x32
+    ROULETTE_ITEM_NIWA = 4,          // 'NIWA' with parameter 3
+    ROULETTE_ITEM_BMTY = 5,          // one to three 'BMTY'
+    ROULETTE_ITEM_RUPEE = 6,         // 'RUPY'
+    ROULETTE_ITEM_HEART = 7,         // 'BHRT'
+    ROULETTE_ITEM_NIWA_0x38 = 8      // 'NIWA' with parameter 0x38
+};
+
+// RouletteActor::mState, as far as it's understood.
+enum RouletteState {
+    ROULETTE_STATE_LYING = 0,        // waiting to be touched
+    ROULETTE_STATE_SPINNING = 2,
+    ROULETTE_STATE_CHOSEN = 4,       // stopped at an item
+    ROULETTE_STATE_LIFTING = 5,      // a player is picking it up
+    ROULETTE_STATE_LIFTED = 6,
+    ROULETTE_STATE_HIDDEN = 7        // until a player comes near
+};
+
+// Roulette that turns into the item it stops at when it's thrown.
+struct RouletteActor : public Actor {
+    /* 0x230 */ s32 mState;          // RouletteState
+    /* 0x234 */ f32 mScale;          // shrinks while it falls into a hole
+    /* 0x238 */ f32 mAngle;
+    /* 0x23C */ s32 mOwner;          // the player who took it
+    /* 0x240 */ u8 pad240[0x248 - 0x240];
+    /* 0x248 */ s32 mPictureTimer;   // frames until the next picture
+    /* 0x24C */ u8 pad24C[0x264 - 0x24c];
+    /* 0x264 */ s32 mShownItem;      // RouletteItem
+    /* 0x268 */ u8 pad268[0x278 - 0x268];
+    /* 0x278 */ s32 mLifetime;       // frames until it disappears
+    /* 0x27C */ u8 pad27C[0x28c - 0x27c];
+    /* 0x28C */ u8 mAlpha;
+    /* 0x290 */ s32 field_290;
+    /* 0x294 */ s32 mChosenItem;     // RouletteItem
+    /* 0x298 */ s32 field_298;
+    /* 0x29C */ s32 mTouchingPlayer; // -1: none
+    /* 0x2A0 */ s32 field_2A0;
+    /* 0x2A4 */ u8 pad2A4[0x2a8 - 0x2a4];
+    /* 0x2A8 */ s32 mFalling;        // 1 while it falls into a hole
+    /* 0x2AC */ u8 field_2AC;
+    /* 0x2AD */ u8 mOwnerFarBehind;  // its owner trails the best player by 500 or more
+    /* 0x2B0 */ s32 mHidingPlace;    // from the spawn parameter, 0: not hidden
+};
 
 static inline f32 tu320Sin(f32 x) { return sin(x); }
 static inline f32 tu320Cos(f32 x) { return cos(x); }
