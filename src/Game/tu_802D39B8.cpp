@@ -114,6 +114,9 @@ static inline void clearRoomFlag12F68(const unsigned int i) {
 inline u16* roomValueColumn(int i) {
     return &roomArrays()->values2948[0][i];
 }
+static inline bool testRoomFlag348(const u32 column, const u32 row, s32 bit) {
+    return ((1U << bit) & roomArrays()->flags348[row][column]) != 0;
+}
 static inline void clearRoomTileState(RoomArrays* rooms, s32 room) {
     rooms->flags131B8[room] = 0;
     rooms->bytes131DC.values[room] = 0;
@@ -1626,8 +1629,9 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
 }
 
 extern "C" bool fn_802D7F40(char* p, s32 bit) {
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
+    char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    u32(*grid)[4] = (u32(*)[4])(base + 0x348);
+    return ((1U << bit) & grid[*(s32*)(p + 4)][*(s32*)(p + 8)]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
