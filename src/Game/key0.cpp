@@ -75,7 +75,9 @@ static inline u32 key0PackActorFlags2(u8* p) {
 }
 struct Key0Pt {
     f32 x, y;
+    Key0Pt() {}
     Key0Pt(f32 x_, f32 y_) { x = x_; y = y_; }
+    void set(f32 x_, f32 y_) { x = x_; y = y_; }
 };
 static inline Key0Pt key0Point(const char* p) {
     return Key0Pt(*(const f32*)p, *(const f32*)(p + 4));
@@ -1049,7 +1051,8 @@ extern "C" void fn_802C2C30(char* p) {
                 vel.x = lbl_80540CD0;
             }
         }
-        if (delta.y != lbl_80540C74) {
+        const f32 vertical = delta.y;
+        if (vertical != lbl_80540C74) {
             vel.y = vel.y * lbl_80540CC0;
             if (vel.y < lbl_80540CC0) {
                 vel.y = lbl_80540CC0;
