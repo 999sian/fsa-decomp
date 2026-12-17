@@ -17,6 +17,14 @@ extern "C" void* lbl_8053ACA8;
 extern "C" u8 lbl_80529DEC[];
 extern "C" void __dl__FPv(void*);
 
+// The 32 bytes the reset code keeps in the OS save region across a reset.
+struct ResetData {
+    u8 mBytes[32];
+};
+
+static inline ResetData* getResetData() { return (ResetData*)(lbl_80529DEC + 0x216); }
+static inline ResetData* getSaveRegion() { return (ResetData*)0x80700000; }
+
 extern "C" void fn_802B1558(void) {
     JUTXfb::getManager()->clearIndex();
     fn_8008D8E4();
