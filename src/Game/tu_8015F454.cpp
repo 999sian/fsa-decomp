@@ -2,6 +2,7 @@
 #include "Game/SinitPoolChain.h"
 #include <dolphin/gx.h>
 #include "JSystem/J2D/J2DGrafContext.h"
+#include "JSystem/JUtility/JUTTexture.h"
 
 extern "C" const float lbl_8053D628;
 extern "C" const float lbl_8053D63C;
