@@ -2338,13 +2338,11 @@ extern const f32 lbl_80540398;
 extern const f32 lbl_80540404;
 #pragma opt_propagation off
 void fn_8028434C(char* p) {
-    JGeometry::TVec3<f32>& pos = VEC(p, 8);
-    const JGeometry::TVec3<f32>& velocity = VEC(p, 0x344);
-    pos.add(velocity);
-    F32(p, 0x34c) -= lbl_80540398;
-    if (F32(p, 0x34c) < lbl_80540404) F32(p, 0x34c) = lbl_80540404;
-    if (F32(p, 0x34c) < lbl_80540360 && F32(p, 0x10) <= lbl_80540360) {
-        F32(p, 0x10) = lbl_80540360;
+    VEC(p, 8).add(VEC(p, 0x344));
+    F32(p, 0x34c) -= 0.25f;
+    if (F32(p, 0x34c) < -4.0f) F32(p, 0x34c) = -4.0f;
+    if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
+        F32(p, 0x10) = 0.0f;
         U8(p, 0x124d) = 0;
         if (!(U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && !Player_IsLinked(p))
             fn_80251AEC(p, 0);
