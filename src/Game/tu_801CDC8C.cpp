@@ -171,17 +171,12 @@ extern "C" void fn_801CE010(u8* this_, f32* out) {
 }
 #pragma gen_fsel off
 
-static inline s32 ItemBase_addCounter(ItemBase* item, s32 step) {
+static inline ItemBase* ItemBase_addCounter(ItemBase* item, s32 step) {
     item->m24C += step;
     if (item->m24C < 0) {
         item->m24C = 0;
     }
-    return item->m24C;
-}
-
-static inline void ItemBase_counterChanged(ItemBase* item) {
-    item->v34();
-    item->v35();
+    return item;
 }
 
 extern "C" void fn_801CE0A4(ItemBase* this_) {
