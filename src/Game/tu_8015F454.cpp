@@ -13,8 +13,10 @@ extern "C" char lbl_804661B0[];
 extern "C" char lbl_804661BC[];
 extern "C" void* lbl_8053AAF8;
 extern "C" void* lbl_8053AB10;
-extern "C" void fn_8013B490(void* this_);
-extern "C" void fn_8013B1E8(void* this_);
+// Makes the graphics manager's full-screen ortho graph the current one.
+extern "C" void fn_8013B490(void* graphicsMgr);
+// GX state for a quad with one texture: texture * TEVREG0 + TEVREG1, alpha blended.
+extern "C" void fn_8013B1E8(void* graphicsMgr);
 extern "C" void load__10JUTTextureF11_GXTexMapID(u8* self, s32 id);
 extern "C" const float lbl_8053D638;
 extern "C" const float lbl_8053D640;
