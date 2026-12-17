@@ -5,6 +5,7 @@
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JMath/JMath.h"
 #include "Game/ItemBase.h"
+#include "Game/Slr1Draw.h"
 #include <math.h>
 
 #pragma auto_inline off
