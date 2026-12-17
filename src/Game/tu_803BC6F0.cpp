@@ -585,6 +585,40 @@ static inline void tu803C_setCellK(u8* this_, u8* base, s32 cell, s32 idx, s32 k
     fn_804023D0(*(void**)(this_ + (idx * 4 + cell)), o, this_[flagOff]);
 }
 
+// Binds the panes of file `slot`'s panel
+static inline void bindFilePanes(u8* p, s32 slot) {
+    tu803C_setCell2(p, (u8*)sFileFairyNames, 0x38, slot, 0, 0x125);
+    tu803C_setCell2(p, (u8*)sFileLevelNames, 0x38, slot, 0, 0x126);
+    tu803C_setCell2(p, (u8*)sFileDateNames, 0x38, slot, 0, 0x127);
+    tu803C_setCell2(p, (u8*)sFileFrame01, 0x38, slot, 0, 0x128);
+    tu803C_setCell2(p, (u8*)sFileFrame02, 0x38, slot, 0, 0x129);
+    tu803C_setCell2(p, (u8*)sFileFrame03, 0x38, slot, 0, 0x12a);
+    tu803C_setCell2(p, (u8*)sFileFrame04, 0x38, slot, 0, 0x12b);
+    tu803C_setCell2(p, (u8*)sFileFrame05, 0x38, slot, 0, 0x12c);
+    tu803C_setCell2(p, (u8*)sFileBack01, 0x38, slot, 0, 0x12d);
+    tu803C_setCell2(p, (u8*)sFileBack02, 0x38, slot, 0, 0x12e);
+    tu803C_setCell2(p, (u8*)sFileBack03, 0x38, slot, 0, 0x12f);
+    tu803C_setCell2(p, (u8*)sFileBack04, 0x38, slot, 0, 0x130);
+    tu803C_setCell2(p, (u8*)sFileBack05, 0x38, slot, 0, 0x131);
+}
+
+// Binds the panes of file `slot`'s title
+static inline void bindTitlePanes(u8* p, s32 slot) {
+    tu803C_setCell2(p, (u8*)sTitle01, 0x44, slot, 0, 0x118);
+    tu803C_setCell2(p, (u8*)sTitleFrame01, 0x44, slot, 0, 0x119);
+    tu803C_setCell2(p, (u8*)sTitleFrame02, 0x44, slot, 0, 0x11a);
+    tu803C_setCell2(p, (u8*)sTitleFrame03, 0x44, slot, 0, 0x11b);
+    tu803C_setCell2(p, (u8*)sTitleFrame04, 0x44, slot, 0, 0x11c);
+    tu803C_setCell2(p, (u8*)sTitleFrame05, 0x44, slot, 0, 0x11d);
+    tu803C_setCell2(p, (u8*)sTitleBack01, 0x44, slot, 0, 0x11e);
+    tu803C_setCell2(p, (u8*)sTitleBack02, 0x44, slot, 0, 0x11f);
+    tu803C_setCell2(p, (u8*)sTitleBack03, 0x44, slot, 0, 0x120);
+    tu803C_setCell2(p, (u8*)sTitleBack04, 0x44, slot, 0, 0x121);
+    tu803C_setCell2(p, (u8*)sTitleBack05, 0x44, slot, 0, 0x122);
+    tu803C_setCell2(p, (u8*)sTitleBack06, 0x44, slot, 0, 0x123);
+    tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, slot, 0, 0x124);
+}
+
 static inline u8* titlePane(u8* p, s32 idx) { return *(u8**)(p + (idx * 4 + 0x44)); }
 
 // X halfway between two pane states
@@ -2793,103 +2827,105 @@ extern "C" void fn_803C579C(char* this_) {
 
 #pragma opt_loop_invariants off
 extern "C" void fn_803C5808(u8* p) {
-    u8* table = (u8*)lbl_804765D0;
-    s32 list[2];
-    s32 off;
-    s32 thr;
-    s32* lp;
-    s32 b = *(s16*)(lbl_8050DB0C + 0x17e);
-    s32 c = *(s16*)(lbl_8050DB0C + 0x180);
-    s32 a = *(s16*)(lbl_8050DB0C + 0x17c);
-    s32 d = *(s16*)(lbl_8050DB0C + 0x182);
-    s32 e = *(s16*)(lbl_8050DB0C + 0x184);
+    const u8* timing = lbl_8050DB0C;
+    s16 a = *(s16*)(timing + 0x17c);
+    s16 b = *(s16*)(timing + 0x17e);
+    s16 c = *(s16*)(timing + 0x180);
+    s16 d = *(s16*)(timing + 0x182);
+    s16 e = *(s16*)(timing + 0x184);
+    s16 f = *(s16*)(timing + 0x186);
+    s16 g = *(s16*)(timing + 0x188);
+    s16 h = *(s16*)(timing + 0x18a);
+    s32 lim = a + b + c;
+    s32 i;
 
-    s32 f = *(s16*)(lbl_8050DB0C + 0x186);
-    s32 g = *(s16*)(lbl_8050DB0C + 0x188);
-    s32 h = *(s16*)(lbl_8050DB0C + 0x18a);
-    thr = b + c;
-    addMenuTiming(thr, a);
-    if (thr < d + e) {
-        thr = d + e;
+    if (lim < d + e) {
+        lim = d + e;
     }
-    s32 end = h * 3;
-    addMenuTiming(end, g);
-    addMenuTiming(end, f);
-    if (thr < end) thr = end;
+    if (lim < f + g + h * 3) {
+        lim = f + g + h * 3;
+    }
 
-    lp = buildMenuOrder(list, p);
+    s32 list[2];
+    s32* out = list;
+    for (i = 0; i < 3; i++) {
+        if (i != *(s32*)(p + 0xa4)) {
+            *out++ = i;
+        }
+    }
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    off = 0;
     for (s32 n = 0; n < 2; n++) {
-        if (*(s16*)(p + 0xd8) > a + off) {
-            s32 k;
-            setFade(*(void**)(p + *lp * 4 + 0x38), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + *lp * 4 + 0x38), b, *(u8*)(*(u8**)(p + *lp * 4 + 0x38) + 0x28), 0);
-            k = *lp;
-            setScoreCell(p, table + 0x780, 0x38, k, 0x125);
-            setScoreCell(p, table + 0x768, 0x38, k, 0x126);
-            setScoreCell(p, table + 0x750, 0x38, k, 0x127);
-            setScoreCell(p, table + 0x6c8, 0x38, k, 0x128);
-            setScoreCell(p, table + 0x6b0, 0x38, k, 0x129);
-            setScoreCell(p, table + 0x698, 0x38, k, 0x12a);
-            setScoreCell(p, table + 0x680, 0x38, k, 0x12b);
-            setScoreCell(p, table + 0x668, 0x38, k, 0x12c);
-            setScoreCell(p, table + 0x650, 0x38, k, 0x12d);
-            setScoreCell(p, table + 0x638, 0x38, k, 0x12e);
-            setScoreCell(p, table + 0x620, 0x38, k, 0x12f);
-            setScoreCell(p, table + 0x608, 0x38, k, 0x130);
-            setScoreCell(p, table + 0x5f0, 0x38, k, 0x131);
-
-            setFade(*(void**)(p + *lp * 4 + 0x44), b, 0, lbl_80543458, lbl_80543498);
-            fn_80402628(*(void**)(p + *lp * 4 + 0x44), b, *(u8*)(*(u8**)(p + *lp * 4 + 0x44) + 0x28), 0);
-            k = *lp;
-            setScoreCell(p, table + 0x5d8, 0x44, k, 0x118);
-            setScoreCell(p, table + 0x5c0, 0x44, k, 0x119);
-            setScoreCell(p, table + 0x5a8, 0x44, k, 0x11a);
-            setScoreCell(p, table + 0x590, 0x44, k, 0x11b);
-            setScoreCell(p, table + 0x578, 0x44, k, 0x11c);
-            setScoreCell(p, table + 0x560, 0x44, k, 0x11d);
-            setScoreCell(p, table + 0x548, 0x44, k, 0x11e);
-            setScoreCell(p, table + 0x530, 0x44, k, 0x11f);
-            setScoreCell(p, table + 0x518, 0x44, k, 0x120);
-            setScoreCell(p, table + 0x500, 0x44, k, 0x121);
-            setScoreCell(p, table + 0x4e8, 0x44, k, 0x122);
-            setScoreCell(p, table + 0x4d0, 0x44, k, 0x123);
-            setScoreCell(p, table + 0x4b8, 0x44, k, 0x124);
+        if (*(s16*)(p + 0xd8) > a + n * c) {
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + list[n] * 4 + 0x38), b, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(*(void**)(p + list[n] * 4 + 0x38), b, *(u8*)(*(u8**)(p + list[n] * 4 + 0x38) + 0x28), 0);
+            s32 slot = list[n];
+            tu803C_setCell2(p, (u8*)sFileFairyNames, 0x38, slot, 0, 0x125);
+            tu803C_setCell2(p, (u8*)sFileLevelNames, 0x38, slot, 0, 0x126);
+            tu803C_setCell2(p, (u8*)sFileDateNames, 0x38, slot, 0, 0x127);
+            tu803C_setCell2(p, (u8*)sFileFrame01, 0x38, slot, 0, 0x128);
+            tu803C_setCell2(p, (u8*)sFileFrame02, 0x38, slot, 0, 0x129);
+            tu803C_setCell2(p, (u8*)sFileFrame03, 0x38, slot, 0, 0x12a);
+            tu803C_setCell2(p, (u8*)sFileFrame04, 0x38, slot, 0, 0x12b);
+            tu803C_setCell2(p, (u8*)sFileFrame05, 0x38, slot, 0, 0x12c);
+            tu803C_setCell2(p, (u8*)sFileBack01, 0x38, slot, 0, 0x12d);
+            tu803C_setCell2(p, (u8*)sFileBack02, 0x38, slot, 0, 0x12e);
+            tu803C_setCell2(p, (u8*)sFileBack03, 0x38, slot, 0, 0x12f);
+            tu803C_setCell2(p, (u8*)sFileBack04, 0x38, slot, 0, 0x130);
+            tu803C_setCell2(p, (u8*)sFileBack05, 0x38, slot, 0, 0x131);
+            ((Fn5Fn)fn_80402B10)(*(void**)(p + list[n] * 4 + 0x44), b, 0, lbl_80543458, lbl_80543498);
+            fn_80402628(*(void**)(p + list[n] * 4 + 0x44), b, *(u8*)(*(u8**)(p + list[n] * 4 + 0x44) + 0x28), 0);
+            slot = list[n];
+            tu803C_setCell2(p, (u8*)sTitle01, 0x44, slot, 0, 0x118);
+            tu803C_setCell2(p, (u8*)sTitleFrame01, 0x44, slot, 0, 0x119);
+            tu803C_setCell2(p, (u8*)sTitleFrame02, 0x44, slot, 0, 0x11a);
+            tu803C_setCell2(p, (u8*)sTitleFrame03, 0x44, slot, 0, 0x11b);
+            tu803C_setCell2(p, (u8*)sTitleFrame04, 0x44, slot, 0, 0x11c);
+            tu803C_setCell2(p, (u8*)sTitleFrame05, 0x44, slot, 0, 0x11d);
+            tu803C_setCell2(p, (u8*)sTitleBack01, 0x44, slot, 0, 0x11e);
+            tu803C_setCell2(p, (u8*)sTitleBack02, 0x44, slot, 0, 0x11f);
+            tu803C_setCell2(p, (u8*)sTitleBack03, 0x44, slot, 0, 0x120);
+            tu803C_setCell2(p, (u8*)sTitleBack04, 0x44, slot, 0, 0x121);
+            tu803C_setCell2(p, (u8*)sTitleBack05, 0x44, slot, 0, 0x122);
+            tu803C_setCell2(p, (u8*)sTitleBack06, 0x44, slot, 0, 0x123);
+            tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, slot, 0, 0x124);
         }
-        lp++;
-        off += c;
     }
 
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > a) {
-        fn_80402940(*(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x38), b, lbl_80543458,
-                    *(f32*)(*(u8**)(p + 0x38) + 0xc) - *(f32*)(*(u8**)(p + *(s32*)(p + 0xa4) * 4 + 0x38) + 0xc), 0);
-        fn_80402940(*(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x44), b, lbl_80543458,
-                    *(f32*)(*(u8**)(p + 0x44) + 0xc) - *(f32*)(*(u8**)(p + *(s32*)(p + 0xa4) * 4 + 0x44) + 0xc), 0);
+        ((Fn5Fn)fn_80402940)(*(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x38), b, 0, lbl_80543458,
+                    paneOffsetX(*(void**)(p + 0x38), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x38)));
+        ((Fn5Fn)fn_80402940)(*(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x44), b, 0, lbl_80543458,
+                    paneOffsetX(*(void**)(p + 0x44), *(void**)(p + *(s32*)(p + 0xa4) * 4 + 0x44)));
     }
 
     if (*(s16*)(p + 0xd8) > d) {
-        setFade(*(void**)(p + 0x20), e, 0, lbl_80543498, lbl_80543458);
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), e, 0, lbl_80543498, lbl_80543458);
         fn_80402628(*(void**)(p + 0x20), e, 0, *(u8*)(*(u8**)(p + 0x20) + 0x28));
-        setKeyedAt(p, 4, 0x20, table + 0x368, 9, 0x196);
+        bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
     }
 
-    off = 0;
-    for (s32 n = 0; n < 2; n++, off += h) {
-        u8* q = p + n * 4;
-        if (*(s16*)(p + 0xd8) > f + off) {
-            fn_80402940(*(void**)(q + 0x24), g, lbl_8054349C, lbl_80543458, 0);
-            fn_80402628(*(void**)(q + 0x24), g, 0, *(u8*)(*(u8**)(q + 0x24) + 0x28));
-            switch (n) {
-            case 0: drawTextRow(p, q, table + 0x7f8); break;
-            case 1: drawTextRow(p, q, table + 0x7d8); break;
-            case 2: drawTextRow(p, q, table + 0x7b8); break;
-            case 3: drawTextRow(p, q, table + 0x798); break;
+    for (s32 row = 0; row < 2; row++) {
+        if (*(s16*)(p + 0xd8) > f + row * h) {
+            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
+            fn_80402628(*(void**)(p + row * 4 + 0x24), g, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
+            switch (row) {
+            case 0:
+                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
+                break;
+            case 1:
+                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
+                break;
+            case 2:
+                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
+                break;
+            case 3:
+                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
+                break;
             }
         }
     }
-    if (*(s16*)(p + 0xd8) > thr) {
+    if (*(s16*)(p + 0xd8) > lim) {
         p[0x112] = p[0x110];
         p[0x110] = 0x25;
     }
@@ -3841,22 +3877,25 @@ extern "C" void fn_803C9F80(u8* p) {
     u8* ord;
     s32 off;
     s32 k;
+    s32 rowOff;
     u8* row;
     s32 i;
     s32 idx;
     J2DPane* screen;
     const u64* keys;
-    s16 time;
-    s16 start;
+    s32 time;
+    s32 start;
+    s32 c;
+    s32 rowTime;
     k = *(s16*)(tbl + 0x198);
-    s16 rowTime = *(s16*)(tbl + 0x196);
+    rowTime = *(s16*)(tbl + 0x196);
     start = *(s16*)(tbl + 0x190);
     time = *(s16*)(tbl + 0x192);
     off = *(s16*)(tbl + 0x194);
-    s16 c = *(s16*)(tbl + 0x19a);
+    c = *(s16*)(tbl + 0x19a);
     s16 a = *(s16*)(tbl + 0x19c);
     s16 b = *(s16*)(tbl + 0x19e);
-    s32 rowOff = start + time;
+    rowOff = start + time;
     int max = rowOff;
     int total = k * 3;
     total = rowTime + total;
