@@ -101,9 +101,72 @@ extern const u64 hudTimerTagsB8041[4][5] = {      // 0x458
     { 0x00005033736b3031ULL, 0x00005033736b3032ULL, 0x00005033736b3033ULL, 0x00005033736b3034ULL, 0x00005033736b3035ULL }, // P3sk01...
     { 0x00005034726b3032ULL, 0x00005034726b3033ULL, 0x00005034726b3034ULL, 0x00005034726b3035ULL, 0x00005034726b3036ULL }, // P4rk02...
 };
-extern const u8 hudTagsMid8041[0x4e0] = {1};      // 0x4f8 PLACEHOLDER
-extern const u64 hudRowTags8041[4][4] = {{1}};    // 0x9d8 PLACEHOLDER
-extern const u8 hudTagsMid2_8041[0x88] = {1};     // 0xa58 PLACEHOLDER
+extern const u64 hudTimerHeadTags8041[4][2] = {   // 0x4f8: P1r01, P1rk01...
+    { 0x0000005031723031ULL, 0x00005031726b3031ULL },
+    { 0x0000005032723031ULL, 0x00005032726b3031ULL },
+    { 0x0000005033723031ULL, 0x00005033726b3031ULL },
+    { 0x0000005034723031ULL, 0x00005034726b3031ULL },
+};
+// Icon pieces of each player: odd numbers, then even numbers.
+extern const u64 hudIconTagsA8041[4][12] = {      // 0x538
+    { 0x0050703169693031ULL, 0x0050703169693033ULL, 0x0050703169693035ULL, 0x0050703169693037ULL, 0x0050703169693039ULL, 0x0050703169693131ULL, // Pp1ii01...
+      0x0050703169693133ULL, 0x0050703169693135ULL, 0x0050703169693137ULL, 0x0050703169693139ULL, 0x0050703169693231ULL, 0x0050703169693233ULL },
+    { 0x0050703269693031ULL, 0x0050703269693033ULL, 0x0050703269693035ULL, 0x0050703269693037ULL, 0x0050703269693039ULL, 0x0050703269693131ULL, // Pp2ii01...
+      0x0050703269693133ULL, 0x0050703269693135ULL, 0x0050703269693137ULL, 0x0050703269693139ULL, 0x0050703269693231ULL, 0x0050703269693233ULL },
+    { 0x0050703369693031ULL, 0x0050703369693033ULL, 0x0050703369693035ULL, 0x0050703369693037ULL, 0x0050703369693039ULL, 0x0050703369693131ULL, // Pp3ii01...
+      0x0050703369693133ULL, 0x0050703369693135ULL, 0x0050703369693137ULL, 0x0050703369693139ULL, 0x0050703369693231ULL, 0x0050703369693233ULL },
+    { 0x0050703469693031ULL, 0x0050703469693033ULL, 0x0050703469693035ULL, 0x0050703469693037ULL, 0x0050703469693039ULL, 0x0050703469693131ULL, // Pp4ii01...
+      0x0050703469693133ULL, 0x0050703469693135ULL, 0x0050703469693137ULL, 0x0050703469693139ULL, 0x0050703469693231ULL, 0x0050703469693233ULL },
+};
+extern const u64 hudIconTagsB8041[4][12] = {      // 0x6b8
+    { 0x0050703169693032ULL, 0x0050703169693034ULL, 0x0050703169693036ULL, 0x0050703169693038ULL, 0x0050703169693130ULL, 0x0050703169693132ULL, // Pp1ii02...
+      0x0050703169693134ULL, 0x0050703169693136ULL, 0x0050703169693138ULL, 0x0050703169693230ULL, 0x0050703169693232ULL, 0x0050703169693234ULL },
+    { 0x0050703269693032ULL, 0x0050703269693034ULL, 0x0050703269693036ULL, 0x0050703269693038ULL, 0x0050703269693130ULL, 0x0050703269693132ULL, // Pp2ii02...
+      0x0050703269693134ULL, 0x0050703269693136ULL, 0x0050703269693138ULL, 0x0050703269693230ULL, 0x0050703269693232ULL, 0x0050703269693234ULL },
+    { 0x0050703369693032ULL, 0x0050703369693034ULL, 0x0050703369693036ULL, 0x0050703369693038ULL, 0x0050703369693130ULL, 0x0050703369693132ULL, // Pp3ii02...
+      0x0050703369693134ULL, 0x0050703369693136ULL, 0x0050703369693138ULL, 0x0050703369693230ULL, 0x0050703369693232ULL, 0x0050703369693234ULL },
+    { 0x0050703469693032ULL, 0x0050703469693034ULL, 0x0050703469693036ULL, 0x0050703469693038ULL, 0x0050703469693130ULL, 0x0050703469693132ULL, // Pp4ii02...
+      0x0050703469693134ULL, 0x0050703469693136ULL, 0x0050703469693138ULL, 0x0050703469693230ULL, 0x0050703469693232ULL, 0x0050703469693234ULL },
+};
+extern const u64 hudIibRowTags8041[4][3] = {      // 0x838: Pp1iib01...
+    { 0x5070316969623031ULL, 0x5070316969623032ULL, 0x5070316969623033ULL },
+    { 0x5070326969623031ULL, 0x5070326969623032ULL, 0x5070326969623033ULL },
+    { 0x5070336969623031ULL, 0x5070336969623032ULL, 0x5070336969623033ULL },
+    { 0x5070346969623031ULL, 0x5070346969623032ULL, 0x5070346969623033ULL },
+};
+extern const u64 hudLeafTags8041[4][3] = {        // 0x898: P1le201...
+    { 0x0050316c65323031ULL, 0x0050316c65323032ULL, 0x0050316c65323033ULL },
+    { 0x0050326c65323031ULL, 0x0050326c65323032ULL, 0x0050326c65323033ULL },
+    { 0x0050336c65323031ULL, 0x0050336c65323032ULL, 0x0050336c65323033ULL },
+    { 0x0050346c65323031ULL, 0x0050346c65323032ULL, 0x0050346c65323033ULL },
+};
+extern const u64 hudItemTags8041[4][6] = {        // 0x8f8: Pp1i01, Pp1i02, Pp1ib01...
+    { 0x0000507031693031ULL, 0x0000507031693032ULL, 0x0050703169623031ULL, 0x0050703169623032ULL, 0x0050703169623033ULL, 0x0050703169623034ULL },
+    { 0x0000507032693031ULL, 0x0000507032693032ULL, 0x0050703269623031ULL, 0x0050703269623032ULL, 0x0050703269623033ULL, 0x0050703269623034ULL },
+    { 0x0000507033693031ULL, 0x0000507033693032ULL, 0x0050703369623031ULL, 0x0050703369623032ULL, 0x0050703369623033ULL, 0x0050703369623034ULL },
+    { 0x0000507034693031ULL, 0x0000507034693032ULL, 0x0050703469623031ULL, 0x0050703469623032ULL, 0x0050703469623033ULL, 0x0050703469623034ULL },
+};
+extern const u64 hudNoi02Tags8041[4] = {          // 0x9b8: Pp1noi02, Pp1noi03, Pp3noi02, Pp4noi02
+    0x5070316e6f693032ULL, 0x5070316e6f693033ULL, 0x5070336e6f693032ULL, 0x5070346e6f693032ULL,
+};
+extern const u64 hudRowTags8041[4][4] = {         // 0x9d8: P1brak01, P1bra01, P1brak02, P1bra02...
+    { 0x50316272616b3031ULL, 0x0050316272613031ULL, 0x50316272616b3032ULL, 0x0050316272613032ULL },
+    { 0x50326272616b3031ULL, 0x0050326272613031ULL, 0x50326272616b3032ULL, 0x0050326272613032ULL },
+    { 0x50336272616b3031ULL, 0x0050336272613031ULL, 0x50336272616b3032ULL, 0x0050336272613032ULL },
+    { 0x50346272616b3031ULL, 0x0050346272613031ULL, 0x50346272616b3032ULL, 0x0050346272613032ULL },
+};
+extern const u64 hudMapBaseTags8041[3] = {        // 0xa58: Ph1mb03, Ph1mb01, Ph1mb01
+    0x506870316d623033ULL, 0x506870316d623031ULL, 0x506870316d623031ULL,
+};
+extern const u64 hudMapTags8041[4] = {            // 0xa70: Php1m04...
+    0x00506870316d3034ULL, 0x00506870316d3033ULL, 0x00506870316d3032ULL, 0x00506870316d3031ULL,
+};
+extern const u64 hudMapNameTags8041[4] = {        // 0xa90: Php1nm04...
+    0x506870316e6d3034ULL, 0x506870316e6d3033ULL, 0x506870316e6d3032ULL, 0x506870316e6d3031ULL,
+};
+extern const u64 hudTimeTags8041[6] = {           // 0xab0: Ptk01, Pt01, Ptk02, Pt02, Ptim01, Ptim02
+    0x00000050746b3031ULL, 0x0000000050743031ULL, 0x00000050746b3032ULL, 0x0000000050743032ULL, 0x00005074696d3031ULL, 0x00005074696d3032ULL,
+};
 extern const u64 hudSt02Tags8041[4] = {           // 0xae0: P11st02...
     0x0050313173743032ULL, 0x0050323173743032ULL, 0x0050333173743032ULL, 0x0050343173743032ULL,
 };
@@ -1175,19 +1238,14 @@ extern "C" u8 fn_80236D14(s32);
 extern "C" u8 fn_80236E3C(s32);
 extern "C" u32 fn_802373EC(s32);
 extern "C" s32 fn_8023725C(s32);
-extern "C" void fn_8041D18C(u8* self_, s32 index_) {
-    s32 sel;
-    s32 index;
-    u8* self;
-    u8 mask;
-    const u64* base;
+extern "C" void fn_8041D18C(u8* self, s32 index) {
+    const u64* base = lbl_8048D320;
+    const u64* names = base + 0x137;
+    const u64* keys = base + 0x13b;
+    s32 sel = -1;
     u8* pane;
-    self = self_;
-    index = index_;
-    base = lbl_8048D320;
-    sel = -1;
     if (lbl_8053AAF8[0x7e] == 0) {
-        mask = (u8)(1 << index);
+        u8 mask = (u8)(1 << index);
         s32 on = (self[0x28d] & mask) != 0;
         if (on == 0 && fn_80230188(index) == 0) {
             fn_8022EA0C(index);
@@ -1233,52 +1291,52 @@ extern "C" void fn_8041D18C(u8* self_, s32 index_) {
             }
         }
     } else {
-        mask = (u8)(1 << index);
+        u8 mask = (u8)(1 << index);
         s32 on = (self[0x28d] & mask) != 0;
         if (on == 0 && fn_80230188(index) == 0) {
             fn_8022EA0C(index);
             if (fn_8023BE0C() != 0 && (lbl_8053AED0[0x255] & mask) == 0) {
                 self[0x28d] |= mask;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search(base[0x137 + index]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search(names[index]);
                 pane[0xb0] = 1;
             }
         } else if ((u32)fn_80309D24(lbl_8053AD30, fn_8030AAF4(index), 0x100) == 0 ||
                    (lbl_8053AED0[0x255] & mask) != 0 || fn_80230188(index) != 0) {
             self[0x28d] &= ~mask;
-            pane = (u8*)(*(J2DScreen**)(self + 4))->search(base[0x137 + index]);
+            pane = (u8*)(*(J2DScreen**)(self + 4))->search(names[index]);
             pane[0xb0] = 0;
         }
         if (fn_80236D14(index)) {
-            const u64* t = base + 0x13b + index * 4;
+            const u64* t = keys + index * 4;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x13b + index * 4)[1]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[1]);
                 pane[0xb0] = 1;
             }
         } else {
-            const u64* t = base + 0x13b + index * 4;
+            const u64* t = keys + index * 4;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x13b + index * 4)[1]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[1]);
                 pane[0xb0] = 0;
             }
         }
         if (fn_80236E3C(index)) {
-            const u64* t = base + 0x13b + index * 4 + 2;
+            const u64* t = keys + index * 4 + 2;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 0) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 1;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x13b + index * 4)[3]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[3]);
                 pane[0xb0] = 1;
             }
         } else {
-            const u64* t = base + 0x13b + index * 4 + 2;
+            const u64* t = keys + index * 4 + 2;
             if (((u8*)(*(J2DScreen**)(self + 4))->search(t[0]))[0xb0] == 1) {
                 pane = (u8*)(*(J2DScreen**)(self + 4))->search(t[0]);
                 pane[0xb0] = 0;
-                pane = (u8*)(*(J2DScreen**)(self + 4))->search((base + 0x13b + index * 4)[3]);
+                pane = (u8*)(*(J2DScreen**)(self + 4))->search((keys + index * 4)[3]);
                 pane[0xb0] = 0;
             }
         }
