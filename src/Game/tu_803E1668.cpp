@@ -161,8 +161,9 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
     Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
     s32 first = 0;
     first += row * 6;
-    for (s32 i = 0; i < 6; i++) {
-        J2DPane* pane = (*(J2DPane**)(p + 4))->search(tags[first + i]);
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        J2DPane* pane = (*(J2DPane**)(p + 4))->search(*tags);
         u8 alpha = menu->rowAlpha[0][first + i];
         pane->setAlpha((u8)(alpha * rate));
     }
