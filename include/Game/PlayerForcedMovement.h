@@ -21,4 +21,23 @@ enum PlayerForcedMovementOffset {
     FORCED_MOVE_CONTACT_LOCK_Y = 0xb4,
 };
 
+enum PlayerReboundOffset {
+    REBOUND_Z = 0x10,
+    REBOUND_VELOCITY = 0x344,
+    REBOUND_VELOCITY_Z = 0x34c,
+    KNOCKBACK_VELOCITY = 0x350,
+    KNOCKBACK_VELOCITY_Y = 0x354,
+    KNOCKBACK_VELOCITY_Z = 0x358,
+    REBOUND_ROOM = 0x3b4,
+    REBOUND_FRAMES = 0x3fa,
+    REBOUND_PHASE = 0x3fc,
+    REBOUND_ANIMATION_PHASE = 0x3fd,
+};
+
+enum PlayerReboundTiming {
+    REBOUND_FIRST_ANIMATION_END = 10,
+    REBOUND_SECOND_ANIMATION_END = 14,
+    REBOUND_INPUT_DELAY = 20,
+};
+
 #endif
