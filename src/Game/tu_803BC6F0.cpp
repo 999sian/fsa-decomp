@@ -599,7 +599,8 @@ static inline void bindFilePanes(u8* p, s32 slot) {
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
-    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
+    J2DPane* back = (*(J2DPane**)(p + 8))->search(sFileBack05[slot]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), back, p[0x131]);
 }
 
 // Binds the panes of file `slot`'s title
@@ -2926,20 +2927,7 @@ extern "C" void fn_803C5808(u8* p) {
         if (*(s16*)(p + 0xd8) > f + row * h) {
             ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), g, 0, lbl_8054349C, lbl_80543458);
             fn_80402628(*(void**)(p + row * 4 + 0x24), g, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
-            switch (row) {
-            case 0:
-                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
-                break;
-            case 1:
-                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
-                break;
-            case 2:
-                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
-                break;
-            case 3:
-                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
-                break;
-            }
+            bindButtonPanes(p, row);
         }
     }
     if (*(s16*)(p + 0xd8) > lim) {
