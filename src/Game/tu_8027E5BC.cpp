@@ -1120,128 +1120,129 @@ void fn_802811C0(char* p) {
     }
 }
 
-void fn_8028126C(char* p) {
-    s32 actorId;
-    s32 prevState = S32(p, 0x3dc);
-    if (F32(p, 0x10) <= lbl_80540360 && F32(p, 0x34c) <= lbl_80540360) {
-        F32(p, 0x34c) = lbl_80540360;
-        fn_8027EB04(p);
-    JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x344), (Vec*)(p + 8));
-    switch (S32(p, 0x3dc)) {
-    case 0:
-        F32(p, 0x344) = lbl_805403B0;
-        F32(p, 0x348) = lbl_80540360;
-        F32(p, 0x34c) = lbl_80540360;
-        break;
-    case 1:
-        F32(p, 0x344) = lbl_805403B4;
-        F32(p, 0x348) = lbl_80540360;
-        F32(p, 0x34c) = lbl_80540360;
-        break;
-    case 2:
-        F32(p, 0x344) = lbl_80540360;
-        F32(p, 0x348) = lbl_805403B0;
-        F32(p, 0x34c) = lbl_80540360;
-        break;
-    case 3:
-        F32(p, 0x344) = lbl_80540360;
-        F32(p, 0x348) = lbl_805403B4;
-        F32(p, 0x34c) = lbl_80540360;
-        break;
-    }
-    S32(p, 0x408)++;
-    if (S32(p, 0x408) >= 300 || (u16)fn_8022461C(p + 8, S32(p, 0x3b4)) == 0x39) {
-        fn_80251AEC(p, 0);
-    }
+// Advance player movement and refresh the attached effects when facing changes.
+void fn_8028126C(char* player) {
+    s32 boundsActorHandle;
+    s32 previousFacing = S32(player, 0x3dc);
+    if (F32(player, 0x10) <= lbl_80540360 && F32(player, 0x34c) <= lbl_80540360) {
+        F32(player, 0x34c) = lbl_80540360;
+        fn_8027EB04(player);
+        JMathInlineVEC::PSVECAdd((Vec*)(player + 8), (Vec*)(player + 0x344), (Vec*)(player + 8));
+        switch (S32(player, 0x3dc)) {
+        case 0:
+            F32(player, 0x344) = lbl_805403B0;
+            F32(player, 0x348) = lbl_80540360;
+            F32(player, 0x34c) = lbl_80540360;
+            break;
+        case 1:
+            F32(player, 0x344) = lbl_805403B4;
+            F32(player, 0x348) = lbl_80540360;
+            F32(player, 0x34c) = lbl_80540360;
+            break;
+        case 2:
+            F32(player, 0x344) = lbl_80540360;
+            F32(player, 0x348) = lbl_805403B0;
+            F32(player, 0x34c) = lbl_80540360;
+            break;
+        case 3:
+            F32(player, 0x344) = lbl_80540360;
+            F32(player, 0x348) = lbl_805403B4;
+            F32(player, 0x34c) = lbl_80540360;
+            break;
+        }
+        S32(player, 0x408)++;
+        if (S32(player, 0x408) >= 300 || (u16)fn_8022461C(player + 8, S32(player, 0x3b4)) == 0x39) {
+            fn_80251AEC(player, 0);
+        }
     } else {
-        F32(p, 0x34c) -= lbl_80540398;
-        F32(p, 0x10) += F32(p, 0x34c);
-        if (F32(p, 0x10) <= 0.0f) {
-            F32(p, 0x34c) = 0.0f;
+        F32(player, 0x34c) -= lbl_80540398;
+        F32(player, 0x10) += F32(player, 0x34c);
+        if (F32(player, 0x10) <= 0.0f) {
+            F32(player, 0x34c) = 0.0f;
         }
     }
-    actorId = S32(p, 0xb28);
-    if (actorId >= 0) {
-        void* actor = ActorPool_GetByHandle(GetActorPool(), actorId);
-        if (actor != NULL) {
-            fn_802BAA0C(actor, p + 0x4c0);
+    boundsActorHandle = S32(player, 0xb28);
+    if (boundsActorHandle >= 0) {
+        void* boundsActor = ActorPool_GetByHandle(GetActorPool(), boundsActorHandle);
+        if (boundsActor != NULL) {
+            fn_802BAA0C(boundsActor, player + 0x4c0);
         }
     }
-    fn_80268B3C(p);
-    U8(p, 0x3f8)++;
-    if (U8(p, 0x3f8) >= 0x10) {
-        U8(p, 0x3f8) = 0;
+    fn_80268B3C(player);
+    U8(player, 0x3f8)++;
+    if (U8(player, 0x3f8) >= 0x10) {
+        U8(player, 0x3f8) = 0;
     }
-    U8(p, 0x3f9) = (u32)U8(p, 0x3f8) >> 1;
-    if (prevState != S32(p, 0x3dc)) {
-        char* e = (char*)PTR(p, 0x135c);
-        if (e != NULL) {
-            S32(e, 0xf4) |= 1;
-            S32(e, 0x24) = 1;
-            PTR(p, 0x135c) = NULL;
+    U8(player, 0x3f9) = (u32)U8(player, 0x3f8) >> 1;
+    if (previousFacing != S32(player, 0x3dc)) {
+        char* emitter = (char*)PTR(player, 0x135c);
+        if (emitter != NULL) {
+            S32(emitter, 0xf4) |= 1;
+            S32(emitter, 0x24) = 1;
+            PTR(player, 0x135c) = NULL;
         }
-        if (PTR(p, 0x135c) == NULL) {
-            switch (S32(p, 0x3dc)) {
+        if (PTR(player, 0x135c) == NULL) {
+            switch (S32(player, 0x3dc)) {
             case 0:
-                PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x248, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x248, 0, 0, 0, 0, 1, lbl_8054036C);
                 break;
             case 1:
-                PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x247, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x247, 0, 0, 0, 0, 1, lbl_8054036C);
                 break;
             case 2:
-                PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x246, 0, -1, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x246, 0, -1, 0, 0, 1, lbl_8054036C);
                 break;
             case 3:
-                PTR(p, 0x135c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x249, 0, 0, 0, 0, 1, lbl_8054036C);
+                PTR(player, 0x135c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x249, 0, 0, 0, 0, 1, lbl_8054036C);
                 break;
             }
         }
-        if (PTR(p, 0x132c) != NULL) {
-            void* mgr = GetParticleSystem();
-            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)mgr + 0xc), PTR(p, 0x132c));
-            PTR(p, 0x132c) = NULL;
+        if (PTR(player, 0x132c) != NULL) {
+            void* particleSystem = GetParticleSystem();
+            forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)particleSystem + 0xc), PTR(player, 0x132c));
+            PTR(player, 0x132c) = NULL;
         }
-        if (PTR(p, 0x132c) == NULL) {
-            switch (S32(p, 0x3dc)) {
+        if (PTR(player, 0x132c) == NULL) {
+            switch (S32(player, 0x3dc)) {
             case 0:
-                PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x244, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x244, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
                 break;
             case 1:
-                PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x243, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x243, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
                 break;
             case 2:
-                PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x242, 0, -1, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x242, 0, -1, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
                 break;
             case 3:
-                PTR(p, 0x132c) = SpawnParticleEffect(S32(p, 0x3b4), p + 8, 0x245, 0, 0, 0, (s32)(p + 0x1330), 1, lbl_8054036C);
+                PTR(player, 0x132c) = SpawnParticleEffect(S32(player, 0x3b4), player + 8, 0x245, 0, 0, 0, (s32)(player + 0x1330), 1, lbl_8054036C);
                 break;
             }
         }
     }
-    if (PTR(p, 0x135c) != NULL) {
-        switch (S32(p, 0x3dc)) {
+    if (PTR(player, 0x135c) != NULL) {
+        switch (S32(player, 0x3dc)) {
         case 0:
         case 1:
         case 3:
-            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x135c), p + 8, 0, 0, 1);
+            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x135c), player + 8, 0, 0, 1);
             break;
         case 2:
-            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(p, 0x135c), p + 8, 0, -1, 1);
+            ((void (*)(void*, void*, s32, s32, s32))UpdateEmitterPosition)(PTR(player, 0x135c), player + 8, 0, -1, 1);
             break;
         }
     }
-    if (PTR(p, 0x132c) != NULL) {
-        F32(p, 0x1344) = F32(p, 0x8);
-        F32(p, 0x1348) = F32(p, 0xc);
-        F32(p, 0x134c) = F32(p, 0x10);
-        if (S32(p, 0x3dc) == 2) {
-            F32(p, 0x1348) -= lbl_80540380;
-        } else if (S32(p, 0x3dc) == 3) {
-            F32(p, 0x1348) += lbl_80540380;
+    if (PTR(player, 0x132c) != NULL) {
+        F32(player, 0x1344) = F32(player, 0x8);
+        F32(player, 0x1348) = F32(player, 0xc);
+        F32(player, 0x134c) = F32(player, 0x10);
+        if (S32(player, 0x3dc) == 2) {
+            F32(player, 0x1348) -= lbl_80540380;
+        } else if (S32(player, 0x3dc) == 3) {
+            F32(player, 0x1348) += lbl_80540380;
         }
-        F32(p, 0x1334) = F32(p, 0x1344);
-        F32(p, 0x1338) = F32(p, 0x1348);
-        F32(p, 0x133c) = F32(p, 0x134c);
+        F32(player, 0x1334) = F32(player, 0x1344);
+        F32(player, 0x1338) = F32(player, 0x1348);
+        F32(player, 0x133c) = F32(player, 0x134c);
     }
 }
 
@@ -2337,11 +2338,11 @@ extern const f32 lbl_80540398;
 extern const f32 lbl_80540404;
 #pragma opt_propagation off
 void fn_8028434C(char* p) {
-    f32 c = lbl_80540398;
-    f32 d = lbl_80540404;
-    VEC(p, 8).add(VEC(p, 0x344));
-    F32(p, 0x34c) -= c;
-    if (F32(p, 0x34c) < d) F32(p, 0x34c) = d;
+    JGeometry::TVec3<f32>& pos = VEC(p, 8);
+    const JGeometry::TVec3<f32>& velocity = VEC(p, 0x344);
+    pos.add(velocity);
+    F32(p, 0x34c) -= lbl_80540398;
+    if (F32(p, 0x34c) < lbl_80540404) F32(p, 0x34c) = lbl_80540404;
     if (F32(p, 0x34c) < lbl_80540360 && F32(p, 0x10) <= lbl_80540360) {
         F32(p, 0x10) = lbl_80540360;
         U8(p, 0x124d) = 0;
