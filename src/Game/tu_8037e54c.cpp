@@ -860,7 +860,7 @@ extern "C" u8 fn_8038C60C(s32 a, s32 b, s32 c, u32 id, s32 e, u16 f) {
 }
 
 #pragma opt_lifetimes off
-extern "C" u8 fn_8038C678(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
+extern "C" u8 fn_8038C678(s32 a, u32 id, s32 payload, s32 room, const JGeometry::TVec3<f32>* pos, u32 flags) {
     f32 out[3];
     s32 i;
     s32 q;
@@ -871,6 +871,7 @@ extern "C" u8 fn_8038C678(s32 a, u32 id, s32 p3, s32 room, const JGeometry::TVec
     s32 p;
     int roomCopy=room;
     p = resolvePlayer(a);
+    s32 p3=payload;
     if (!lbl_8053AAF8->b7f && !(flags & 0x2000)) return 0;
     u32 index=messageIndexById(id);
 index=fn_80383EB0(p,index);
@@ -950,12 +951,11 @@ static inline bool testBit(u8 bits, s32 n) {
 }
 
 extern "C" void fn_8038D4A8() {
-    for (int i = 0; i < 4; i++) {
-        const Mgr* mgr = lbl_8053AD78;
-        int v;
-        v = mgr->wfc[i];
-        if (v != -1 && ((u32)(-((u32)lbl_8053AAF8->b82 & (u8)(1 << v)) | ((u32)lbl_8053AAF8->b82 & (u8)(1 << v))) >> 31) == 1) {
-            fn_80390E68(mgr->sub[v]);
+    s32 v;
+    for (s32 i = 0; i < 4; i++) {
+        v = lbl_8053AD78->wfc[i];
+        if (v != -1 && (u32)testBit(lbl_8053AAF8->b82, v) == 1u) {
+            fn_80390E68(lbl_8053AD78->sub[v]);
         }
     }
     if (lbl_8053AD78->be4) {
@@ -2687,59 +2687,59 @@ extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
 #pragma opt_lifetimes on
 extern "C" u8 fn_803865B8(s32 p) {
-    p = resolvePlayer(p);
-    BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(p))) != 0;
+    s32 i = resolvePlayer(p);
+    BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(i))) != 0;
     if (done & 1) {
         return 1;
     }
-    if (lbl_8053AD78->hf0[p] > 0) {
-        lbl_8053AD78->hf0[p]--;
-        if (lbl_8053AD78->hf0[p] == 0) {
-            setDone(p);
+    if (lbl_8053AD78->hf0[i] > 0) {
+        lbl_8053AD78->hf0[i]--;
+        if (lbl_8053AD78->hf0[i] == 0) {
+            setDone(i);
             return 1;
         }
         return 0;
     }
-    if (isActive(p) == 5 || isActive(p) == 8) {
+    if (isActive(i) == 5 || isActive(i) == 8) {
         u8 needsPress = 0;
         u8 timedOut = 0;
-        if (fn_803908D0(lbl_8053AD78->sub[p]) == 0) {
+        if (fn_803908D0(getSub(i)) == 0) {
             return 0;
         }
-        if (fn_80390BA8(lbl_8053AD78->sub[p]) != 0xff) {
-            if (fn_80390BA8(lbl_8053AD78->sub[p]) == 0) {
+        if (fn_80390BA8(getSub(i)) != 0xff) {
+            if (fn_80390BA8(getSub(i)) == 0) {
                 needsPress = 1;
             }
-            if ((u32)fn_80390BDC(lbl_8053AD78->sub[p]) == 0) {
+            if ((u32)fn_80390BDC(getSub(i)) == 0) {
                 timedOut = 1;
             }
         }
-        if (isBusy(p) == 0) {
-            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || isPressedByOther(p)) && !needsPress) ||
-                (((SUBFLAGS(p) >> 5) & 1) && !(SUBFLAGS(p) & 0x1000)) || timedOut == 1) {
-                if (((SUBFLAGS(p) >> 12) & 1) == 1) {
+        if (isBusy(i) == 0) {
+            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
+                (((getSubFlags(i) >> 5) & 1) && !(getSubFlags(i) & 0x1000)) || timedOut == 1) {
+                if (((getSubFlags(i) >> 12) & 1) == 1) {
                     return 1;
                 }
-                turnPage(p);
-                if (((SUBFLAGS(p) >> 12) & 1) == 0) {
-                    markSubRead(p, (u8*)lbl_8053AD78->sub[p]);
+                turnPage(i);
+                if (((getSubFlags(i) >> 12) & 1) == 0) {
+                    markSubRead(i, getSub(i));
                 }
-                if ((u32)fn_80390C38(lbl_8053AD78->sub[p]) != 0xffffffff) {
-                    fn_8038470C(p, fn_80390C38(lbl_8053AD78->sub[p]));
+                if ((u32)fn_80390C38(getSub(i)) != 0xffffffff) {
+                    fn_8038470C(i, fn_80390C38(getSub(i)));
                     return 0;
                 }
-                lbl_8053AD78->hf0[p] = 2;
+                lbl_8053AD78->hf0[i] = 2;
                 return 0;
             }
-        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || isPressedByOther(p)) && !needsPress) ||
+        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
                    timedOut == 1) {
-            OSReport("====>%d, %d\n", p, (SUBFLAGS(p) >> 8) & 1);
-            fn_80390B64(lbl_8053AD78->sub[p]);
-            turnPage(p);
-            if (isActive(p) == 5) {
-                setActive(p, 2);
+            OSReport("====>%d, %d\n", i, (getSubFlags(i) >> 8) & 1);
+            fn_80390B64(getSub(i));
+            turnPage(i);
+            if (isActive(i) == 5) {
+                setActive(i, 2);
             } else {
-                setActive(p, 7);
+                setActive(i, 7);
             }
             return 0;
         }
@@ -3029,29 +3029,30 @@ static inline JUTFont* msgFont() { return *(JUTFont**)((u8*)lbl_8053AD78 + 0x154
 static inline int charCode(const s8 c) { return (u8)c; }
 #pragma optimization_level 3
 #pragma opt_loop_invariants off
-extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, char* out3) {
-    s8* p;
+extern "C" f32 FormatMessageAndMeasure(char* out, u32 messageId, int count, char* out2, char* out3) {
+    // Expand message controls into text buffers while accumulating glyph widths.
+    s8* token;
     f32 width = lbl_805430C8;
-    Inf1* inf = &lbl_8053AD78->p8->inf;
-    s8* data = (s8*)inf + inf->size + inf->entries[id].offset + 8;
-    s32 pos = 0;
-    s32 col = 1;
+    Inf1* info = &lbl_8053AD78->p8->inf;
+    s8* messageBytes = (s8*)info + info->size + info->entries[messageId].offset + 8;
+    s32 readOffset = 0;
+    s32 lineCount = 1;
     u8 mode = 0;
     s32 len = 0;
-    s8 c;
-    while ((c = (p = data + pos)[0]) != 0) {
-        if (c == '\n') {
-            PUT_CH(c);
-            col++;
-            pos++;
+    s8 byte;
+    while ((byte = (token = messageBytes + readOffset)[0]) != 0) {
+        if (byte == '\n') {
+            PUT_CH(byte);
+            lineCount++;
+            readOffset++;
             len++;
-        } else if (c == 0x1a) {
-            if (p[2] == 2) {
-                s8 t = p[4];
-                if (t == 0 || t == 10 || t == 0x12 || t == 0x19) {
+        } else if (byte == 0x1a) {
+            if (token[2] == 2) {
+                s8 controlId = token[4];
+                if (controlId == 0 || controlId == 10 || controlId == 0x12 || controlId == 0x19) {
                     if (mode < 2) {
                         (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        (&lbl_8053AD78->f64)[mode] = lineCount - 1;
                         if (mode == 0) {
                             if (out2) {
                                 out[len] = 0;
@@ -3063,10 +3064,10 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, c
                         }
                         mode++;
                     }
-                } else if (t == 1 || t == 9 || t == 0x11 || t == 0x1a) {
+                } else if (controlId == 1 || controlId == 9 || controlId == 0x11 || controlId == 0x1a) {
                     if (mode < 2) {
                         (&lbl_8053AD78->f5c)[mode] = width;
-                        (&lbl_8053AD78->f64)[mode] = col - 1;
+                        (&lbl_8053AD78->f64)[mode] = lineCount - 1;
                         lbl_8053AD78->be6 = mode;
                         if (mode == 0) {
                             if (out2) {
@@ -3080,33 +3081,33 @@ extern "C" f32 FormatMessageAndMeasure(char* out, u32 id, int num, char* out2, c
                         mode++;
                     }
                 }
-            } else if (p[2] == 3) {
-                int ch = num + '0';
-                PUT_CH(ch);
+            } else if (token[2] == 3) {
+                int digit = count + '0';
+                PUT_CH(digit);
                 len++;
-                JUTFont::TWidth tw;
-                msgFont()->getWidthEntry(ch, &tw);
-                width += (s32)tw.w1;
-                width += fn_8037F580(p[5], num, out, &len, lbl_805430C4);
+                JUTFont::TWidth glyphWidth;
+                msgFont()->getWidthEntry(digit, &glyphWidth);
+                width += (s32)glyphWidth.w1;
+                width += fn_8037F580(token[5], count, out, &len, lbl_805430C4);
             }
-            pos += p[1];
+            readOffset += token[1];
         } else {
-            PUT_CH(c);
-            unsigned int code = *(u8*)p;
+            PUT_CH(byte);
+            unsigned int code = *(u8*)token;
             len++;
-            pos++;
+            readOffset++;
             if (msgFont()->isLeadByte(code)) {
                 code <<= 8;
-                PUT_CH(data[pos]);
-                code |= charCode(data[pos++]);
+                PUT_CH(messageBytes[readOffset]);
+                code |= charCode(messageBytes[readOffset++]);
                 len++;
             }
-            JUTFont::TWidth tw;
-            msgFont()->getWidthEntry(code, &tw);
-            width += (s32)tw.w1;
+            JUTFont::TWidth glyphWidth;
+            msgFont()->getWidthEntry(code, &glyphWidth);
+            width += (s32)glyphWidth.w1;
         }
     }
-    PUT_CH(c);
+    PUT_CH(byte);
     return width;
 }
 static inline s32 messagePadding(const f32 value) {
