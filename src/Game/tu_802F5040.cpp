@@ -529,65 +529,14 @@ extern "C" u8 fn_802F58A8(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
     return (u8)inBounds;
 }
 
-static inline f32 bilinearHeight(const Vec* cell, f32 fx, f32 fy) {
-    f32 oneX = 1.0f - fx;
-    f32 oneY = 1.0f - fy;
-    return oneY * (cell[0].z * oneX + cell[1].z * fx) + fy * (oneX * cell[65].z + fx * cell[66].z);
-}
-static inline f32 warpedHeight(u8* this_, const f32* src, f32 z) {
-    if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 loX; f32 x;
-        x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            f32 loY; f32 y;
-            y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                f32 dx = x - loX;
-                f32 dy = y - loY;
-                int ix = (s32)(0.125f * dx);
-                int iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
-                f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                z += bilinearHeight(&(*(Vec(**)[65])(table + 0x100))[iy][ix], fx, fy);
-            }
-        }
-    }
-    return z;
-}
-static inline void addWarpHeight(u8* this_, const f32* src, f32& z) {
-    if (*(s32*)(this_ + 0xc21c) > 0) {
-        f32 loX; f32 x;
-        x = src[0]; loX = *(f32*)(this_ + 0x2368);
-        if (x >= loX && x < 8.0f * (f32)*(s32*)(this_ + 0x2380) + loX) {
-            f32 loY; f32 y;
-            y = src[1]; loY = *(f32*)(this_ + 0x236c);
-            if (y >= loY && y < 8.0f * (f32)*(s32*)(this_ + 0x2384) + loY) {
-                f32 dx = x - loX;
-                f32 dy = y - loY;
-                int ix; int iy;
-                ix = (s32)(0.125f * dx);
-                iy = (s32)(0.125f * dy);
-                f32 fx = 0.125f * (dx - 8.0f * (f32)ix);
-                f32 fy = 0.125f * (dy - 8.0f * (f32)iy);
-                u8* table = this_;
-                table += *(s32*)(this_ + 0x2388) * 4;
-                Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
-                f32 oneX = 1.0f - fx;
-                f32 oneY = 1.0f - fy;
-                z += oneY * (cell[0].z * oneX + cell[1].z * fx) + fy * (oneX * cell[65].z + fx * cell[66].z);
-            }
-        }
-    }
-}
 #pragma push
 #pragma opt_propagation off
 extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
-    JGeometry::TVec2<f32> height;
-    height.x = src[2];
-    height.y = height.x;
-    if (*(s32*)(this_ + 0xc21c) > 0) {
+    f32 height;
+    f32 z = src[2];
+    height = z;
+    s32 count = *(s32*)(this_ + 0xc21c);
+    if (count > 0) {
         f32 loX; f32 x;
         f32 size;
         f32 one;
@@ -612,11 +561,12 @@ extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
                 Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
                 f32 oneX = one - fx;
                 oneY = one - scale;
-                height.y += oneY * (cell[0].z * oneX + cell[1].z * fx) + scale * (oneX * cell[65].z + fx * cell[66].z);
+                height = z + (oneY * (cell[0].z * oneX + cell[1].z * fx) + scale * (oneX * cell[65].z + fx * cell[66].z));
+                return height;
             }
         }
     }
-    return height.y;
+    return z;
 }
 #pragma pop
 extern "C" f32 fn_802F5FF4(f32 x) {
