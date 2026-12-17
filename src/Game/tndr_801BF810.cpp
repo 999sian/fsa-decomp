@@ -1,6 +1,7 @@
 // Game TU 801BF810-801C0D70 (TNDR). Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
+#include "Game/Tndr.h"
 #include "float.h"
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
 #include "JSystem/JGeometry/Vec.h"
