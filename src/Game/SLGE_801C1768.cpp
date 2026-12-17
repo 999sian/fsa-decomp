@@ -71,9 +71,9 @@ extern "C" void fn_801C1768(u8* this_) {
     *(s32*)(this_ + 0x248) = 4;
 }
 
-// A random number from 0 to max, max included.
-static inline s32 slgeRandUpTo(s32 max) {
-    return fn_801CD664(max + 1);
+// A random number from lo to lo + range, both included.
+static inline s32 slgeRandRange(s32 lo, s32 range) {
+    return lo + fn_801CD664(range + 1);
 }
 
 #pragma opt_lifetimes off
