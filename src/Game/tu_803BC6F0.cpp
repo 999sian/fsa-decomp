@@ -616,7 +616,8 @@ static inline void bindTitlePanes(u8* p, s32 slot) {
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack04[slot]), p[0x121]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack05[slot]), p[0x122]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack06[slot]), p[0x123]);
-    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack07[slot]), p[0x124]);
+    J2DPane* back = (*(J2DPane**)(p + 8))->search(sTitleBack07[slot]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), back, p[0x124]);
 }
 
 static inline void tu803C_setCellQ(u8* this_, u8* base, u8* tgt, s32 idx, s32 keyOff, s32 flagOff) {
