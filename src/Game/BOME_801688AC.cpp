@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Game/SinitPoolChain.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #define JGEOMETRY_VEC2_EXPLICIT_COPY
@@ -282,15 +283,27 @@ static inline u8 bomeOutside(const Vec* point, const f32 margin, const f32* box)
 }
 
 
+extern "C" const f32 lbl_8053D8C8;
+extern "C" const f32 lbl_8053D8CC;
+extern "C" const f32 lbl_8053D8D0;
+extern "C" const f32 lbl_8053D8D4;
+extern "C" const f32 lbl_8053D8E4;
+extern "C" const f32 lbl_8053D8E8;
+extern "C" const f32 lbl_8053D8EC;
+extern "C" const f32 lbl_8053D8F0;
+extern "C" const f32 lbl_8053D8F4;
+extern "C" const f32 lbl_8053D8F8;
+extern "C" const f32 lbl_8053D8FC;
+
 extern "C" void fn_80169030(u8* p) {
 BomeMovement* a=(BomeMovement*)p;
 s32 idx=*(s32*)(p+0x90);
 if(fn_8022F478(*(s32*)(p+0x90))==1&&IsPlayerLinked(*(s32*)(p+0x90))==1)idx=GetPlayerLinkTargetIndex(*(s32*)(p+0x90));
 if(*(s32*)(p+0x23c)==0){
-if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>0.01f)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),0.1f,0.2f);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
-if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>0.01f)fn_801F71A4(p+0x40,*(f32*)(p+0x368),0.1f,0.2f);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
+if((f32)__fabs(*(f32*)(p+0x3c)-*(f32*)(p+0x364))>lbl_8053D8C8)fn_801F71A4(p+0x3c,*(f32*)(p+0x364),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x364)=*(f32*)(p+0x3c);
+if((f32)__fabs(*(f32*)(p+0x40)-*(f32*)(p+0x368))>lbl_8053D8C8)fn_801F71A4(p+0x40,*(f32*)(p+0x368),lbl_8053D8CC,lbl_8053D8D0);else *(f32*)(p+0x368)=*(f32*)(p+0x40);
 }
-if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,300.0f,*(s32*)(p+4)))p[0x11c]=0;
+if(((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,lbl_8053D8D4,*(s32*)(p+4)))p[0x11c]=0;
 if(*(s32*)(p+0x268)<5){
 JGeometry::TVec3<f32> probe;
 probe.zero();
@@ -325,14 +338,14 @@ JGeometry::TVec2<f32> dir;
 if(*(s32*)(p+0x264)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x264)-1)*0x18+0x27c)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else if(*(s32*)(p+0x268)>0){dir=*(JGeometry::TVec2<f32>*)(p+0x2f4)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else{*(s32*)(p+0x26c)=*(s32*)(p+0x264);*(s32*)(p+0x230)=1;*(s32*)(p+0x174)=0;}
-dir.normalize();if(*(s32*)(p+0x25c)!=0){*(f32*)(p+0x3c)=9.0f*dir.x;*(f32*)(p+0x40)=9.0f*dir.y;}else{*(f32*)(p+0x3c)=6.0f*dir.x;*(f32*)(p+0x40)=6.0f*dir.y;}
+dir.normalize();if(*(s32*)(p+0x25c)!=0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32*)(p+0x40)=lbl_8053D8E4*dir.y;}else{*(f32*)(p+0x3c)=lbl_8053D8E8*dir.x;*(f32*)(p+0x40)=lbl_8053D8E8*dir.y;}
 }
 break;
 }else{
 JGeometry::TVec2<f32> d;
 f32* v=(f32*)GetPlayerPosition(*(s32*)(p+0x90));
 d=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)&pos;
-if(d.y*d.y+d.x*d.x<240.0f){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x11c]=0;break;}
+if(d.y*d.y+d.x*d.x<lbl_8053D8EC){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x11c]=0;break;}
 }
 }else{
 if(*(s32*)(p+0x264)<5){
@@ -349,8 +362,8 @@ fn_8016890C(p,p+0xc,*(s32*)(p+4),p+0x370);
 }
 }
 }
-if((*(s32*)(p+4)==0&&((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,-16.0f,*(s32*)(p+4))==1)||(*(s32*)(p+4)>=8&&
-bomeOutside((Vec*)(p+0xc),-9.0f,(f32*)(p+0x370))==1)){
+if((*(s32*)(p+4)==0&&((u8(*)(void*,f32,s32))fn_801F6758)(p+0xc,lbl_8053D8F0,*(s32*)(p+4))==1)||(*(s32*)(p+4)>=8&&
+bomeOutside((Vec*)(p+0xc),lbl_8053D8F4,(f32*)(p+0x370))==1)){
 vel.zero();((JGeometry::TVec3<f32>*)(p+0x364))->zero();
 }
 if(!fn_8022C274(idx))*(s32*)(p+0x244)=1;
@@ -358,7 +371,7 @@ s32 otherRoom=*(s32*)(p+8);
 if(otherRoom!=fn_8023DE58(*(s32*)(p+0x90))||fn_802373EC(*(s32*)(p+0x90))!=3)*(s32*)(p+0x244)=1;
 if(fn_8022CAF8(*(s32*)(p+0x90))==4&&fn_8022F478(*(s32*)(p+0x90))==1)*(s32*)(p+0x244)=1;
 if((u8)fn_80168C38((char*)p)==1||*(s32*)(p+0x254)!=0){
-vel.scale(-1.0f);
+vel.scale(lbl_8053D8F8);
 if(*(s32*)(p+0x254)==0)*(s32*)(p+0x254)=1;
 s32 room=*(s32*)(p+4);
 if(room!=fn_8023DE58(*(s32*)(p+0x90))){
@@ -366,7 +379,7 @@ JGeometry::TVec2<f32> dir;
 if(*(s32*)(p+0x264)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x264)-1)*0x18+0x27c)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else if(*(s32*)(p+0x268)>0){dir=*(JGeometry::TVec2<f32>*)(p+0x2f4)-*(JGeometry::TVec2<f32>*)(p+0xc);}
 else{*(s32*)(p+0x174)=0;*(s32*)(p+0x26c)=*(s32*)(p+0x264);*(s32*)(p+0x230)=1;break;}
-dir.normalize();if(*(s32*)(p+0x25c)!=0){*(f32*)(p+0x3c)=9.0f*dir.x;*(f32*)(p+0x40)=9.0f*dir.y;}else{*(f32*)(p+0x3c)=6.0f*dir.x;*(f32*)(p+0x40)=6.0f*dir.y;}
+dir.normalize();if(*(s32*)(p+0x25c)!=0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32*)(p+0x40)=lbl_8053D8E4*dir.y;}else{*(f32*)(p+0x3c)=lbl_8053D8E8*dir.x;*(f32*)(p+0x40)=lbl_8053D8E8*dir.y;}
 }
 *(s32*)(p+0x174)=0;*(s32*)(p+0x26c)=*(s32*)(p+0x264);*(s32*)(p+0x230)=1;
 }
@@ -376,8 +389,8 @@ if(fn_8022BC38(*(s32*)(p+0x90),*(s32*)(p+4),&pos)==1&&(fn_8022D75C(idx)!=1||(fn_
 JGeometry::TVec2<f32> dir;
 f32* v=(f32*)GetPlayerPosition(*(s32*)(p+0x90));dir=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)(p+0xc);
 if(p[0x260]==1){p[0x11c]=0;}
-else if(dir.squared()<240.0f){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x260]=1;}
-else{dir.normalize();if(*(s32*)(p+0x25c)!=0&&p[0x261]==0){*(f32*)(p+0x3c)=9.0f*dir.x;*(f32*)(p+0x40)=9.0f*dir.y;}else{*(f32*)(p+0x3c)=6.0f*dir.x;*(f32*)(p+0x40)=6.0f*dir.y;}}
+else if(dir.squared()<lbl_8053D8EC){(*(JGeometry::TVec3<f32>*)(p+0xc))=*(JGeometry::TVec3<f32>*)GetPlayerPosition(*(s32*)(p+0x90));(*(f32*)(p+0x14))=0.0f;p[0x260]=1;}
+else{dir.normalize();if(*(s32*)(p+0x25c)!=0&&p[0x261]==0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32*)(p+0x40)=lbl_8053D8E4*dir.y;}else{*(f32*)(p+0x3c)=lbl_8053D8E8*dir.x;*(f32*)(p+0x40)=lbl_8053D8E8*dir.y;}}
 }else{
 JGeometry::TVec2<f32> dir;
 if(*(s32*)(p+0x26c)>0){dir=*(JGeometry::TVec2<f32>*)(p+(*(s32*)(p+0x26c)-1)*0x18+0x27c)-*(JGeometry::TVec2<f32>*)(p+0xc);}
@@ -387,13 +400,13 @@ s32 room=*(s32*)(p+4);
 if(room!=fn_8023DE58(idx))break;
 f32* v=(f32*)GetPlayerPosition(idx);dir=*(JGeometry::TVec2<f32>*)(v)-*(JGeometry::TVec2<f32>*)(p+0xc);
 }
-dir.normalize();if(*(s32*)(p+0x25c)>0&&p[0x261]==0){*(f32*)(p+0x3c)=9.0f*dir.x;*(f32*)(p+0x40)=9.0f*dir.y;}else{*(f32*)(p+0x3c)=6.0f*dir.x;*(f32*)(p+0x40)=6.0f*dir.y;}
+dir.normalize();if(*(s32*)(p+0x25c)>0&&p[0x261]==0){*(f32*)(p+0x3c)=lbl_8053D8E4*dir.x;*(f32*)(p+0x40)=lbl_8053D8E4*dir.y;}else{*(f32*)(p+0x3c)=lbl_8053D8E8*dir.x;*(f32*)(p+0x40)=lbl_8053D8E8*dir.y;}
 if((*(s32*)(p+0x264)>0&&*(s32*)(p+0x26c)>0)||(*(s32*)(p+0x268)>0&&*(s32*)(p+0x270)<*(s32*)(p+0x268))){
 u8 used=1;
 u8* rec;
 if(*(s32*)(p+0x264)>0&&*(s32*)(p+0x26c)>0)rec=p+(*(s32*)(p+0x26c)-1)*0x18+0x274;
 else{used=0;rec=p+*(s32*)(p+0x270)*0x18+0x2ec;}
-if((f32)__fabs(*(f32*)(rec+8)-(*(f32*)(p+0xc)))<=16.0f&&(f32)__fabs(*(f32*)(rec+12)-(*(f32*)(p+0x10)))<=16.0f){
+if((f32)__fabs(*(f32*)(rec+8)-(*(f32*)(p+0xc)))<=lbl_8053D8FC&&(f32)__fabs(*(f32*)(rec+12)-(*(f32*)(p+0x10)))<=lbl_8053D8FC){
 JGeometry::TVec3<f32> target(0.0f,0.0f,0.0f);target.x=*(f32*)rec;target.y=*(f32*)(rec+4);
 *(s32*)(p+4)=*(s32*)(rec+16);(*(JGeometry::TVec3<f32>*)(p+0xc))=target;
 if(used==1)--*(s32*)(p+0x26c);else++*(s32*)(p+0x270);
@@ -492,6 +505,4 @@ extern "C" void fn_80169DCC(char* this_) {
     *(f32*)(this_ + 0x184) = 80.0f;
     *(s32*)(this_ + 0x230) = 0;
 }
-
-#include "Game/SinitPoolChain.h"
 
