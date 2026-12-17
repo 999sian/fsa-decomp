@@ -340,6 +340,7 @@ static const u64 sBackButtonNames[4] = {0x50626163623031ULL, 0x50626163623032ULL
 static const u64 sDeleteButtonNames[4] = {0x5064656c623031ULL, 0x5064656c623032ULL, 0x5064656c623033ULL, 0x5064656c623034ULL};
 static const u64 sCopyButtonNames[4] = {0x50636f70623031ULL, 0x50636f70623032ULL, 0x50636f70623033ULL, 0x50636f70623034ULL};
 static const u64 sStartButtonNames[4] = {0x50737472623031ULL, 0x50737472623032ULL, 0x50737472623033ULL, 0x50737472623034ULL};
+static const s32 sBossIcons[6] = {0x199, 0x1e7, 0x17f, 0x201, 0x1cd, 0x1b3}; // sprite of each cleared world's boss
 
 static inline s32 getFileIcon(u32 slot, const u8* base = lbl_804765D0) {
     u32 k = 0;
@@ -3211,7 +3212,7 @@ extern "C" void fn_803C70B8(u8* p) {
         s32 k=0;
         u8* q=p;
         s32 i;
-        for(i=0;i<2;i++,k+=t1c0,q+=4) {
+        for(i=0;i<2;q+=4,k+=t1c0,i++) {
             if(*(s16*)(p+0xd8)>t1bc+k) {
                 s32 j; u8* kq;
                 fn_80402940(*(void**)(q+0x24),t1be,lbl_80543458,lbl_8054349C,0);
