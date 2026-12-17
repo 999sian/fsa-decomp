@@ -262,77 +262,87 @@ extern const f32 lbl_8053EEA0;
 extern const f32 lbl_8053EEA4;
 extern const f32 lbl_8053EEA8;
 #pragma opt_lifetimes on
+// Picks Shadow Link's next move while a target player is near. He closes in on a visible target within 30
+// units; within 50 units he may hop away (in side-view rooms only left or right, usually away from the
+// player), start a spin attack or close in. Too far away or nothing chosen: the state stays as it is.
 extern "C" void fn_801C6260(void* p) {
-    u32 randGate, randAttack, randVariant, randLeft, randRight, randTurn, randDirection;
-    Unk801C5B08* self = (Unk801C5B08*)p;
-    f32 d = fn_801D0DA0(p, self->field_338, &self->field_0C);
-    u8 r31 = fn_801D183C(p, lbl_8053EDF4);
-    bool r30 = fn_801CAED4(p, self->field_338) == 0;
-    if (self->field_597 == 0 && r31 && (u8)r30 && (self->field_524 & 0x10) && d <= lbl_8053EE98) {
-        fn_801C3B7C(p, 0x22);
+    u32 hopRoll, spinRoll, movingSpinRoll, hopLeftRoll, hopRightRoll, randomSideRoll, sideRoll;
+    Slk2* self = (Slk2*)p;
+    f32 distanceSq = fn_801D0DA0(p, self->mTargetPlayer, &self->mPosX);
+    u8 canSeeTarget = fn_801D183C(p, 64.0f);
+    // False when he has the colour of a player other than the target.
+    bool targetCanFightHim = fn_801CAED4(p, self->mTargetPlayer) == 0;
+    if (self->mAttackCooldown == 0 && canSeeTarget && (u8)targetCanFightHim && (self->mAbilities & SLK2_CAN_SPIN) &&
+        distanceSq <= 30.0f * 30.0f) {
+        fn_801C3B7C(p, SLK2_STATE_CLOSE_IN);
         return;
     }
-    if (!(d <= lbl_8053EE9C)) {
+    if (!(distanceSq <= 50.0f * 50.0f)) {
         return;
     }
-    if (self->field_59A == 0 && fn_801D0DD4(p) && !(self->field_524 & 0x40)) {
-        if (!(u8)r30 || tuRandStored(randGate) < lbl_8053EE70) {
-            s32 state = self->field_338;
-            u32 room = self->field_04;
-            u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-            if (manager[1][room + 0x31df] != 0 && fn_801CC9F8(&self->field_0C, self->field_04) == 0) {
-                f32* pf = (f32*)((u8*)self + state * 0xc + 0x1ac);
-                f32 t;
-                t = (f32)(s16)(self->field_33C + 0x4000);
-                if (lbl_8053EE78 * JMAAbs(t) < lbl_8053EE80 && !fn_801CFCF0(p, 1)) {
-                    if (self->field_0C < pf[0]) {
-                        self->field_33C = -0x4000;
+    // fn_801D0DD4: is he standing on the ground?
+    if (self->mEvadeCooldown == 0 && fn_801D0DD4(p) && !(self->mAbilities & SLK2_NO_EVADE)) {
+        if (!(u8)targetCanFightHim || tuRandStored(hopRoll) < 0.5f) {
+            s32 target = self->mTargetPlayer;
+            u32 room = self->mRoom;
+            u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+            // Byte 0x131df + room: the room is seen from the side.
+            if (roomManager[1][room + 0x31df] != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
+                f32* targetPos = (f32*)((u8*)self + target * 0xc + 0x1ac);
+                f32 angleDiff;
+                angleDiff = (f32)(s16)(self->mMoveAngle - SLK2_ANGLE_LEFT);
+                // Already moving left and the way is free?
+                if (1.0f / 32768.0f * JMAAbs(angleDiff) < 0.05f && !fn_801CFCF0(p, SLK2_DIR_LEFT)) {
+                    if (self->mPosX < targetPos[0]) {
+                        self->mMoveAngle = SLK2_ANGLE_LEFT;
                     } else {
-                        if (tuRandStored(randLeft) < lbl_8053EEA0) { self->field_33C = -0x4000; } else { self->field_33C = 0x4000; }
+                        if (tuRandStored(hopLeftRoll) < 0.7f) { self->mMoveAngle = SLK2_ANGLE_LEFT; } else { self->mMoveAngle = SLK2_ANGLE_RIGHT; }
                     }
                 } else {
-                    t = (f32)(s16)(self->field_33C - 0x4000);
-                    if (lbl_8053EE78 * JMAAbs(t) < lbl_8053EE80 && !fn_801CFCF0(p, 0)) {
-                        if (self->field_0C > pf[0]) {
-                            self->field_33C = 0x4000;
+                    angleDiff = (f32)(s16)(self->mMoveAngle - SLK2_ANGLE_RIGHT);
+                    // The same for moving right.
+                    if (1.0f / 32768.0f * JMAAbs(angleDiff) < 0.05f && !fn_801CFCF0(p, SLK2_DIR_RIGHT)) {
+                        if (self->mPosX > targetPos[0]) {
+                            self->mMoveAngle = SLK2_ANGLE_RIGHT;
                         } else {
-                            if (tuRandStored(randRight) < lbl_8053EEA0) { self->field_33C = 0x4000; } else { self->field_33C = -0x4000; }
+                            if (tuRandStored(hopRightRoll) < 0.7f) { self->mMoveAngle = SLK2_ANGLE_RIGHT; } else { self->mMoveAngle = SLK2_ANGLE_LEFT; }
                         }
                     } else {
-                        if (tuRandStored(randTurn) < lbl_8053EE7C) {
-                            if (tuRandStored(randDirection) < lbl_8053EE70) { self->field_33C = 0x4000; } else { self->field_33C = -0x4000; }
+                        if (tuRandStored(randomSideRoll) < 0.3f) {
+                            if (tuRandStored(sideRoll) < 0.5f) { self->mMoveAngle = SLK2_ANGLE_RIGHT; } else { self->mMoveAngle = SLK2_ANGLE_LEFT; }
                         } else {
-                            if (self->field_0C < pf[0]) { self->field_33C = -0x4000; } else { self->field_33C = 0x4000; }
+                            if (self->mPosX < targetPos[0]) { self->mMoveAngle = SLK2_ANGLE_LEFT; } else { self->mMoveAngle = SLK2_ANGLE_RIGHT; }
                         }
                     }
                 }
             } else {
-                self->field_33C -= 0x8000;
-                s32 delta = fn_801CD664(0x4001) - 0x2000;
-                self->field_33C += delta;
+                // Turn around, give or take an eighth of a turn.
+                self->mMoveAngle -= SLK2_ANGLE_HALF_TURN;
+                s32 spread = fn_801CD664(0x4001) - 0x2000;
+                self->mMoveAngle += spread;
             }
-            fn_801C3B7C(p, 0x1c);
+            fn_801C3B7C(p, SLK2_STATE_EVADE_HOP);
             return;
         }
     }
-    if (self->field_597 == 0 && (u8)r30) {
-    if (self->field_524 & 0x10) {
-        if (tuRandStored(randAttack) < lbl_8053EEA4) {
-            if (self->field_524 & 0x20) {
-                if (tuRandStored(randVariant) < lbl_8053EEA8) {
-                    fn_801C3B7C(p, 0x26);
+    if (self->mAttackCooldown == 0 && (u8)targetCanFightHim) {
+        if (self->mAbilities & SLK2_CAN_SPIN) {
+            if (tuRandStored(spinRoll) < 0.2f) {
+                if (self->mAbilities & SLK2_CAN_MOVING_SPIN) {
+                    if (tuRandStored(movingSpinRoll) < 0.67f) {
+                        fn_801C3B7C(p, SLK2_STATE_MOVING_SPIN);
+                    } else {
+                        fn_801C3B7C(p, SLK2_STATE_SPIN_ATTACK);
+                    }
                 } else {
-                    fn_801C3B7C(p, 0x25);
+                    fn_801C3B7C(p, SLK2_STATE_SPIN_ATTACK);
                 }
-            } else {
-                fn_801C3B7C(p, 0x25);
+                return;
             }
-            return;
         }
-    }
-    if (r31 && (self->field_524 & 0x8)) {
-        fn_801C3B7C(p, 0x22);
-    }
+        if (canSeeTarget && (self->mAbilities & SLK2_CAN_CLOSE_IN)) {
+            fn_801C3B7C(p, SLK2_STATE_CLOSE_IN);
+        }
     }
 }
 #pragma opt_lifetimes reset
