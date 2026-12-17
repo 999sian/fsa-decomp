@@ -562,55 +562,57 @@ void TU80414F6C::fn_80416038() {
     }
 }
 #pragma opt_common_subs on
-extern "C" void fn_80416BD0(u8* p) {
+extern "C" void fn_80416BD0(u8* menuBytes) {
+    // Reset the battle stage selection screen for its entrance animation.
+    TU80414F6C* menu = (TU80414F6C*)menuBytes;
     fn_8042EB24(lbl_8053AEC4);
-    *(s32*)(p + 0x1c) = -1;
-    *(s32*)(p + 0x20) = 5;
-    *(u8*)(p + 0x109) = 0;
-    *(u8*)(p + 0x10a) = 0;
-    *(u16*)(p + 0x102) = 0;
+    menu->f1c = -1;
+    menu->f20 = 5;
+    menu->f109 = 0;
+    menu->f10a = 0;
+    *(u16*)(menuBytes + 0x102) = 0;
 
-    fadeKeys(p, sStageTags, 0xb, 0x123, 0.0f);
-    fadeKeys(p, sNameTags, 0xb, 0x12e, 0.0f);
-    fadeKeys(p, sPictureTags, 9, 0x139, 0.0f);
-    fadeKeys(p, sRandomTags, 6, 0x142, 0.0f);
+    fadeKeys(menuBytes, sStageTags, 0xb, 0x123, 0.0f);
+    fadeKeys(menuBytes, sNameTags, 0xb, 0x12e, 0.0f);
+    fadeKeys(menuBytes, sPictureTags, 9, 0x139, 0.0f);
+    fadeKeys(menuBytes, sRandomTags, 6, 0x142, 0.0f);
     for (int stage = 0; stage < 0xa; stage++) {
-        fadeButton(p, stage, 0.0f);
+        fadeButton(menuBytes, stage, 0.0f);
     }
 
     for (int i = 0; i < 3; i++) {
-        PaneState_MoveFromCenter(*(void**)(p + 0x28 + i * 4), lbl_805439CC, lbl_805439C8);
-        *(u16*)((u8*)*(void**)(p + 0x28 + i * 4) + 0x22) = 0;
+        PaneState_MoveFromCenter(*(void**)(menuBytes + 0x28 + i * 4), lbl_805439CC, lbl_805439C8);
+        *(u16*)((u8*)*(void**)(menuBytes + 0x28 + i * 4) + 0x22) = 0;
     }
 
-    PaneState_MoveFromCenter(*(void**)(p + 0x34), lbl_805439CC, lbl_805439D4);
-    *(u16*)((u8*)*(void**)(p + 0x34) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0x38), lbl_805439CC, lbl_805439DC);
-    *(u16*)((u8*)*(void**)(p + 0x38) + 0x22) = 0;
+    PaneState_MoveFromCenter(*(void**)(menuBytes + 0x34), lbl_805439CC, lbl_805439D4);
+    *(u16*)((u8*)*(void**)(menuBytes + 0x34) + 0x22) = 0;
+    PaneState_MoveFromCenter(*(void**)(menuBytes + 0x38), lbl_805439CC, lbl_805439DC);
+    *(u16*)((u8*)*(void**)(menuBytes + 0x38) + 0x22) = 0;
 
     for (int i = 0; i < 0xa; i++) {
-        PaneState_MoveFromCenter(*(void**)(p + 0x3c + i * 4), lbl_805439CC, lbl_805439C8);
-        *(u16*)((u8*)*(void**)(p + 0x3c + i * 4) + 0x22) = 0;
-        PaneState_MoveFromCenter(*(void**)(p + 0x6c + i * 4), lbl_805439CC, lbl_805439C8);
-        *(u16*)((u8*)*(void**)(p + 0x6c + i * 4) + 0x22) = 0;
+        PaneState_MoveFromCenter(*(void**)(menuBytes + 0x3c + i * 4), lbl_805439CC, lbl_805439C8);
+        *(u16*)((u8*)*(void**)(menuBytes + 0x3c + i * 4) + 0x22) = 0;
+        PaneState_MoveFromCenter(*(void**)(menuBytes + 0x6c + i * 4), lbl_805439CC, lbl_805439C8);
+        *(u16*)((u8*)*(void**)(menuBytes + 0x6c + i * 4) + 0x22) = 0;
     }
 
-    PaneState_MoveFromCenter(*(void**)(p + 0x9c), lbl_805439CC, lbl_805439C8);
-    *(u16*)((u8*)*(void**)(p + 0x9c) + 0x22) = 0;
-    PaneState_MoveFromCenter(*(void**)(p + 0xa0), lbl_805439CC, lbl_805439DC);
-    *(u16*)((u8*)*(void**)(p + 0xa0) + 0x22) = 0;
+    PaneState_MoveFromCenter(*(void**)(menuBytes + 0x9c), lbl_805439CC, lbl_805439C8);
+    *(u16*)((u8*)*(void**)(menuBytes + 0x9c) + 0x22) = 0;
+    PaneState_MoveFromCenter(*(void**)(menuBytes + 0xa0), lbl_805439CC, lbl_805439DC);
+    *(u16*)((u8*)*(void**)(menuBytes + 0xa0) + 0x22) = 0;
 
-    T80416BD0_Child* c;
-    c = (*(T80416BD0_Child**)(p + 0x24))->slot15('Pscur01');
-    *((u8*)c + 0xb0) = 0;
-    c = (*(T80416BD0_Child**)(p + 0x24))->slot15('Pscur02');
-    *((u8*)c + 0xb0) = 0;
-    c = (*(T80416BD0_Child**)(p + 0x24))->slot15('Pscur03');
-    *((u8*)c + 0xb0) = 0;
-    (*(T80416BD0_Child**)(p + 0x24))->slot15('Pocur01')->slot9(0);
-    (*(T80416BD0_Child**)(p + 0x24))->slot15('Pocur02')->slot9(0);
+    T80416BD0_Child* cursorPane;
+    cursorPane = (menu->f24)->slot15('Pscur01');
+    *((u8*)cursorPane + 0xb0) = 0;
+    cursorPane = (menu->f24)->slot15('Pscur02');
+    *((u8*)cursorPane + 0xb0) = 0;
+    cursorPane = (menu->f24)->slot15('Pscur03');
+    *((u8*)cursorPane + 0xb0) = 0;
+    (menu->f24)->slot15('Pocur01')->slot9(0);
+    (menu->f24)->slot15('Pocur02')->slot9(0);
 
-    *(s32*)(p + 0xe0) = 6;
+    menu->fe0 = 6;
 }
 #pragma opt_common_subs on
 void TU80414F6C::fn_804170B0() {
