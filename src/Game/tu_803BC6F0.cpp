@@ -604,20 +604,25 @@ static inline void bindFilePanes(u8* p, s32 slot) {
 }
 
 // Same as bindFilePanes, through the menu's file slots
-static inline void bindFileSlot(u8* p, s32 slot) {
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFairyNames[slot]), p[0x125]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileLevelNames[slot]), p[0x126]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileDateNames[slot]), p[0x127]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame01[slot]), p[0x128]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame02[slot]), p[0x129]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame03[slot]), p[0x12a]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame04[slot]), p[0x12b]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame05[slot]), p[0x12c]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack01[slot]), p[0x12d]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
-    fn_804023D0(((MenuSlots38*)p)->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
+static inline void bindFileSlot(u8* p, MenuSlots38* files, s32 slot) {
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFairyNames[slot]), p[0x125]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileLevelNames[slot]), p[0x126]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileDateNames[slot]), p[0x127]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame01[slot]), p[0x128]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame02[slot]), p[0x129]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame03[slot]), p[0x12a]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame04[slot]), p[0x12b]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileFrame05[slot]), p[0x12c]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack01[slot]), p[0x12d]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
+    fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
+}
+
+// Whether file `slot`'s flag is set
+static inline bool isFileFlagged(const u8* p, s32 slot) {
+    return (p[0x115] & (u8)(1 << slot)) != 0;
 }
 
 // Binds the panes of file `slot`'s title
