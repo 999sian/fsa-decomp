@@ -1356,14 +1356,15 @@ extern "C" void fn_8039C630(MsgProc* p, u8 kind, s32 count) {
 }
 
 
+// Measures a message line by line before it's printed.
 struct MsgMeasure {
     u8 pad0[0x38];
     JUTFont* font;            // 0x38
     u32 bits[2];              // 0x3c
     f32 scale;                // 0x44
-    f32 fontW;                // 0x48
-    f32 lineW[(0xf4 - 0x4c) / 4];  // 0x4c
-    f32 lineX[(0x19c - 0xf4) / 4]; // 0xf4
+    f32 fontW;                // 0x48: width a font cell is drawn at
+    f32 lineW[(0xf4 - 0x4c) / 4];  // 0x4c: each line's characters, without spacing
+    f32 lineX[(0x19c - 0xf4) / 4]; // 0xf4: each line's letter spacing, added up
     f32 tabW[3];              // 0x19c
     f32 spaceW[0x14];         // 0x1a8
     u8 pad1f8[0x201 - 0x1f8];
