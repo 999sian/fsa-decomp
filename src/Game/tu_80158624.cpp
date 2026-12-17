@@ -55,6 +55,7 @@ struct FscVec3 {
 #include "JSystem/JMath/Inline.h"
 #include "JSystem/JGeometry/Util.h"
 #include "dolphin/gx/GXStruct.h"
+#include "Game/LightRenderer.h"
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
@@ -64,98 +65,99 @@ static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
 *(volatile u8*)0xCC008000 = a;
 }
 #pragma opt_propagation off
-extern "C" void fn_80158624(char* p, const f32* pos1, f32 size, const f32* pos2, GXColor col) {
-    f32 dst1[3], dst2[3], src1[3], src2[3];
-    Mtx m1, m2;
-    if (*(u8*)(p + 0xc) < 0xff) {
+// Draw an additive light volume with an elliptical rim and cap.
+extern "C" void fn_80158624(LightRenderer* renderer, const f32* apex, f32 radius, const f32* center, GXColor color) {
+    f32 sideVertex[3], capVertex[3], sideRadius[3], capRadius[3];
+    Mtx sideRotation, capRotation;
+    if (renderer->mAmbientAlpha < 0xff) {
         u32 tevColor;
 
         fn_8013B438(lbl_8053AB10);
         GXClearVtxDesc();
-        GXSetVtxDesc(9, 1);
-        GXSetVtxDesc(0xb, 1);
-        GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-        GXSetVtxAttrFmt(0, 0xb, 1, 5, 0);
-        GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
         GXSetNumChans(1);
         GXSetNumTexGens(0);
-        tevColor = *(u32*)&col;
-        GXSetTevColor(1, &tevColor);
-        GXSetTevOrder(0, 0xff, 0xff, 4);
-        GXSetTevColorIn(0, 0xf, 2, 0xa, 0xf);
-        GXSetTevAlphaIn(0, 7, 1, 5, 7);
-        GXSetTevColorOp(0, 0, 0, 0, 1, 0);
-        GXSetTevAlphaOp(0, 0, 0, 1, 1, 0);
+        tevColor = *(u32*)&color;
+        GXSetTevColor(GX_TEVREG0, &tevColor);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C0, GX_CC_RASC, GX_CC_ZERO);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_A0, GX_CA_RASA, GX_CA_ZERO);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_TRUE, GX_TEVPREV);
         GXSetNumTevStages(1);
-        GXSetBlendMode(1, 1, 1, 0xf);
-        GXSetZMode(0, 3, 0);
-        GXSetZCompLoc(1);
-        GXSetAlphaCompare(7, 0, 0, 7, 0);
-        GXSetColorUpdate(1);
-        GXSetAlphaUpdate(1);
-        GXSetCullMode(2);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);
+        GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
+        GXSetZCompLoc(GX_TRUE);
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
+        GXSetColorUpdate(GX_TRUE);
+        GXSetAlphaUpdate(GX_TRUE);
+        GXSetCullMode(GX_CULL_BACK);
 
-        GXBegin(0xa0, 0, 0x22);
-        GXPosition3f32(pos1[0], pos1[1], pos1[2]);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, LIGHT_RING_SEGMENTS + 2);
+        GXPosition3f32(apex[0], apex[1], apex[2]);
         GXColor4u8(0, 0, 0, 0);
-        for (s32 i = 0; i < 0x21; i++) {
-            f32 ang = 2.0f * (i * JGeometry::TUtil<f32>::PI()) / 32.0f;
-            f32 s = sin(ang);
-            f32 c = cos(ang);
-            m1[1][0] = s;
-            m1[2][2] = 1.0f;
-            m1[0][0] = c;
-            m1[0][1] = -s;
-            m1[1][1] = c;
-            m1[2][1] = 0.0f;
-            m1[1][2] = 0.0f;
-            m1[2][0] = 0.0f;
-            m1[0][2] = 0.0f;
-            m1[0][3] = 0.0f;
-            m1[1][3] = 0.0f;
-            m1[2][3] = 0.0f;
-            src1[0] = 0.0f;
-            src1[1] = size;
-            src1[2] = 0.0f;
-            PSMTXMultVec(m1, (Vec*)src1, (Vec*)dst1);
-            dst1[1] *= 0.5f;
-            JMathInlineVEC::PSVECAdd((Vec*)dst1, (Vec*)pos2, (Vec*)dst1);
-            *(volatile f32*)0xCC008000 = dst1[0];
-            *(volatile f32*)0xCC008000 = dst1[1];
-            *(volatile f32*)0xCC008000 = dst1[2];
-            GXColor4u8(col.a, col.a, col.a, col.a);
+        for (s32 segment = 0; segment < LIGHT_RING_SEGMENTS + 1; segment++) {
+            f32 angle = 2.0f * (segment * JGeometry::TUtil<f32>::PI()) / (f32)LIGHT_RING_SEGMENTS;
+            f32 sinAngle = sin(angle);
+            f32 cosAngle = cos(angle);
+            sideRotation[1][0] = sinAngle;
+            sideRotation[2][2] = 1.0f;
+            sideRotation[0][0] = cosAngle;
+            sideRotation[0][1] = -sinAngle;
+            sideRotation[1][1] = cosAngle;
+            sideRotation[2][1] = 0.0f;
+            sideRotation[1][2] = 0.0f;
+            sideRotation[2][0] = 0.0f;
+            sideRotation[0][2] = 0.0f;
+            sideRotation[0][3] = 0.0f;
+            sideRotation[1][3] = 0.0f;
+            sideRotation[2][3] = 0.0f;
+            sideRadius[0] = 0.0f;
+            sideRadius[1] = radius;
+            sideRadius[2] = 0.0f;
+            PSMTXMultVec(sideRotation, (Vec*)sideRadius, (Vec*)sideVertex);
+            sideVertex[1] *= 0.5f;
+            JMathInlineVEC::PSVECAdd((Vec*)sideVertex, (Vec*)center, (Vec*)sideVertex);
+            *(volatile f32*)0xCC008000 = sideVertex[0];
+            *(volatile f32*)0xCC008000 = sideVertex[1];
+            *(volatile f32*)0xCC008000 = sideVertex[2];
+            GXColor4u8(color.a, color.a, color.a, color.a);
         }
 
-        GXBegin(0xa0, 0, 0x22);
-        GXPosition3f32(pos2[0], pos2[1], pos2[2]);
-        GXColor4u8(col.a, col.a, col.a, col.a);
-        for (s32 i = 0; i < 0x21; i++) {
-            f32 s, c;
-            f32 ang = 2.0f * (i * JGeometry::TUtil<f32>::PI()) / 32.0f;
-            s = sin(ang);
-            c = cos(ang);
-            m2[1][0] = s;
-            m2[2][2] = 1.0f;
-            m2[0][0] = c;
-            m2[0][1] = -s;
-            m2[1][1] = c;
-            m2[2][1] = 0.0f;
-            m2[1][2] = 0.0f;
-            m2[2][0] = 0.0f;
-            m2[0][2] = 0.0f;
-            m2[0][3] = 0.0f;
-            m2[1][3] = 0.0f;
-            m2[2][3] = 0.0f;
-            src2[0] = 0.0f;
-            src2[1] = size;
-            src2[2] = 0.0f;
-            PSMTXMultVec(m2, (Vec*)src2, (Vec*)dst2);
-            dst2[1] *= 0.5f;
-            JMathInlineVEC::PSVECAdd((Vec*)dst2, (Vec*)pos2, (Vec*)dst2);
-            *(volatile f32*)0xCC008000 = dst2[0];
-            *(volatile f32*)0xCC008000 = dst2[1];
-            *(volatile f32*)0xCC008000 = dst2[2];
-            GXColor4u8(col.a, col.a, col.a, col.a);
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, LIGHT_RING_SEGMENTS + 2);
+        GXPosition3f32(center[0], center[1], center[2]);
+        GXColor4u8(color.a, color.a, color.a, color.a);
+        for (s32 segment = 0; segment < LIGHT_RING_SEGMENTS + 1; segment++) {
+            f32 sinAngle, cosAngle;
+            f32 angle = 2.0f * (segment * JGeometry::TUtil<f32>::PI()) / (f32)LIGHT_RING_SEGMENTS;
+            sinAngle = sin(angle);
+            cosAngle = cos(angle);
+            capRotation[1][0] = sinAngle;
+            capRotation[2][2] = 1.0f;
+            capRotation[0][0] = cosAngle;
+            capRotation[0][1] = -sinAngle;
+            capRotation[1][1] = cosAngle;
+            capRotation[2][1] = 0.0f;
+            capRotation[1][2] = 0.0f;
+            capRotation[2][0] = 0.0f;
+            capRotation[0][2] = 0.0f;
+            capRotation[0][3] = 0.0f;
+            capRotation[1][3] = 0.0f;
+            capRotation[2][3] = 0.0f;
+            capRadius[0] = 0.0f;
+            capRadius[1] = radius;
+            capRadius[2] = 0.0f;
+            PSMTXMultVec(capRotation, (Vec*)capRadius, (Vec*)capVertex);
+            capVertex[1] *= 0.5f;
+            JMathInlineVEC::PSVECAdd((Vec*)capVertex, (Vec*)center, (Vec*)capVertex);
+            *(volatile f32*)0xCC008000 = capVertex[0];
+            *(volatile f32*)0xCC008000 = capVertex[1];
+            *(volatile f32*)0xCC008000 = capVertex[2];
+            GXColor4u8(color.a, color.a, color.a, color.a);
         }
     }
 }
