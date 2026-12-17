@@ -757,93 +757,94 @@ extern "C" void fn_803221F4(char* p) {
     }
 }
 
-extern "C" s32 fn_8032221C(char* p, s32 p2, f32* pos) {
-    s32 b;
-    s32 a;
-    s32 t;
-    f32 x;
-    f32 y;
-    int roomLater = p2;
+// Handles special tiles for the actor and reports whether it can enter the queried position.
+extern "C" s32 fn_8032221C(char* actor, s32 room, f32* queryPosition) {
+    s32 secondEffect;
+    s32 firstEffect;
+    s32 tileKind;
+    f32 tileCenterX;
+    f32 tileCenterY;
+    int lookupRoom = room;
 
-    t = ((u16 (*)(f32*, s32))fn_8022461C)(pos, p2);
-    fn_80226850(pos, p2);
-    if ((u32)(t - 0x10) <= 6 || t == 0x17) {
-        *(s32*)(p + 0x274) = 1;
+    tileKind = ((u16 (*)(f32*, s32))fn_8022461C)(queryPosition, room);
+    fn_80226850(queryPosition, room);
+    if ((u32)(tileKind - 0x10) <= 6 || tileKind == 0x17) {
+        *(s32*)(actor + 0x274) = 1;
         return 0;
     }
-    if (*(s32*)(p + 0x2a8) == 0 && t == 3) {
-        if (*(f32*)(p + 0x14) < lbl_80541AD8) {
-            x = lbl_80541ADC + (f32)((s32)pos[0] & 0xfff0);
-            y = lbl_80541ADC + (f32)((s32)pos[1] & 0xfff0);
-            *(f32*)(p + 0x2b8) = x;
-            *(f32*)(p + 0x2bc) = y;
-            *(s32*)(p + 0x2a8) = 1;
-            *(f32*)(p + 0x14) = lbl_80541AE0;
-            *(f32*)(p + 0x3c) = lbl_80541AE0;
-            *(f32*)(p + 0x40) = lbl_80541AE0;
-            *(f32*)(p + 0x44) = lbl_80541AE0;
+    if (*(s32*)(actor + 0x2a8) == 0 && tileKind == 3) {
+        if (*(f32*)(actor + 0x14) < lbl_80541AD8) {
+            tileCenterX = lbl_80541ADC + (f32)((s32)queryPosition[0] & 0xfff0);
+            tileCenterY = lbl_80541ADC + (f32)((s32)queryPosition[1] & 0xfff0);
+            *(f32*)(actor + 0x2b8) = tileCenterX;
+            *(f32*)(actor + 0x2bc) = tileCenterY;
+            *(s32*)(actor + 0x2a8) = 1;
+            *(f32*)(actor + 0x14) = lbl_80541AE0;
+            *(f32*)(actor + 0x3c) = lbl_80541AE0;
+            *(f32*)(actor + 0x40) = lbl_80541AE0;
+            *(f32*)(actor + 0x44) = lbl_80541AE0;
         }
         return 0;
     }
-    if (t == 0xe && *(u8*)(p + 0x2ac) == 0) {
-        if (*(f32*)(p + 0x14) < lbl_80541AD8) {
+    if (tileKind == 0xe && *(u8*)(actor + 0x2ac) == 0) {
+        if (*(f32*)(actor + 0x14) < lbl_80541AD8) {
             if (fn_802DEB58() != 0) {
-                a = 0x45e;
-                b = 0x45f;
+                firstEffect = 0x45e;
+                secondEffect = 0x45f;
             } else {
                 if (fn_802DE9A0() != 0) {
-                    a = 0x2a9;
-                    b = 0x2aa;
-                    fn_801F0E34(p, 0x5005f, 0);
+                    firstEffect = 0x2a9;
+                    secondEffect = 0x2aa;
+                    fn_801F0E34(actor, 0x5005f, 0);
                 } else {
-                    if (*(f32*)(p + 0x14) < lbl_80541AD8) {
-                        x = lbl_80541ADC + (f32)((s32)pos[0] & 0xfff0);
-                        y = lbl_80541ADC + (f32)((s32)pos[1] & 0xfff0);
-                        *(f32*)(p + 0x2b8) = x;
-                        *(f32*)(p + 0x2bc) = y;
-                        *(s32*)(p + 0x2a8) = 1;
-                        *(u8*)(p + 0x2ac) = 1;
-                        *(f32*)(p + 0x14) = lbl_80541AE0;
-                        *(f32*)(p + 0x3c) = lbl_80541AE0;
-                        *(f32*)(p + 0x40) = lbl_80541AE0;
-                        *(f32*)(p + 0x44) = lbl_80541AE0;
+                    if (*(f32*)(actor + 0x14) < lbl_80541AD8) {
+                        tileCenterX = lbl_80541ADC + (f32)((s32)queryPosition[0] & 0xfff0);
+                        tileCenterY = lbl_80541ADC + (f32)((s32)queryPosition[1] & 0xfff0);
+                        *(f32*)(actor + 0x2b8) = tileCenterX;
+                        *(f32*)(actor + 0x2bc) = tileCenterY;
+                        *(s32*)(actor + 0x2a8) = 1;
+                        *(u8*)(actor + 0x2ac) = 1;
+                        *(f32*)(actor + 0x14) = lbl_80541AE0;
+                        *(f32*)(actor + 0x3c) = lbl_80541AE0;
+                        *(f32*)(actor + 0x40) = lbl_80541AE0;
+                        *(f32*)(actor + 0x44) = lbl_80541AE0;
                     }
                     return 0;
                 }
             }
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541AE4, a, -1, 1, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541AE4, b, 0, 0, 0, 0, 1);
-            *(u8*)(p + 0x2ac) = 1;
-            detach__5ActorFv(p);
+            SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, lbl_80541AE4, firstEffect, -1, 1, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, lbl_80541AE4, secondEffect, 0, 0, 0, 0, 1);
+            *(u8*)(actor + 0x2ac) = 1;
+            detach__5ActorFv(actor);
         }
         return 0;
     }
-    if ((t == 0xd || t == 0x3b) && *(u8*)(p + 0x2ac) == 0) {
-        if (*(f32*)(p + 0x14) < lbl_80541AD8) {
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_80541AE4, 0x3d0, 0, 1, 0, 0, 1);
-            detach__5ActorFv(p);
-            *(u8*)(p + 0x2ac) = 1;
+    if ((tileKind == 0xd || tileKind == 0x3b) && *(u8*)(actor + 0x2ac) == 0) {
+        if (*(f32*)(actor + 0x14) < lbl_80541AD8) {
+            SpawnParticleEffect(*(u32*)(actor + 4), actor + 0xc, lbl_80541AE4, 0x3d0, 0, 1, 0, 0, 1);
+            detach__5ActorFv(actor);
+            *(u8*)(actor + 0x2ac) = 1;
         }
         return 0;
     }
-    if (t != 0 && t != 3 && t != 0xe && t != 0xd && t != 0x3b && t != 4 && t != 5 && t != 6 && t != 7 && t != 2 && t != 0x50 && t != 0xc && t != 0x27 && t != 0x28 && t != 0x29 && t != 0x2a && t != 0x2b && t != 0x2c && t != 0x2d && t != 0x2e && t != 0x2f && t != 0x20 && t != 0x39 && t != 0x3a && t != 0x4c && t != 0x4d && t != 0x4e && t != 0x4f) {
-        if (fn_80226850(pos, roomLater) == 0x3a || fn_80226850(pos, roomLater) == 0x3d) {
-            *(s32*)(p + 0x274) = 0;
+    if (tileKind != 0 && tileKind != 3 && tileKind != 0xe && tileKind != 0xd && tileKind != 0x3b && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 0x50 && tileKind != 0xc && tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 && tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f && tileKind != 0x20 && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x4c && tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f) {
+        if (fn_80226850(queryPosition, lookupRoom) == 0x3a || fn_80226850(queryPosition, lookupRoom) == 0x3d) {
+            *(s32*)(actor + 0x274) = 0;
             return 0;
         }
-        if (t == 0x25) {
-            if (*(s32*)(p + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 0) {
+        if (tileKind == 0x25) {
+            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 0) {
                 return 1;
             }
             return 0;
         }
-        if (t == 0x26) {
-            if (*(s32*)(p + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 1) {
+        if (tileKind == 0x26) {
+            if (*(s32*)(actor + 0x274) == 0 && *(u8*)((char*)fn_802D6A9C() + 0x171) == 1) {
                 return 1;
             }
             return 0;
         }
-        if (*(s32*)(p + 0x274) == 0 && (t != 0x22 || *(u8*)((char*)fn_802D6A9C() + 0x170) == 1)) {
+        if (*(s32*)(actor + 0x274) == 0 && (tileKind != 0x22 || *(u8*)((char*)fn_802D6A9C() + 0x170) == 1)) {
             return 1;
         }
     }
