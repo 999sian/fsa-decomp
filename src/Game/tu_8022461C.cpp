@@ -773,31 +773,32 @@ normal:
     return tile;
 }
 
-extern "C" s32 fn_802260DC(f32* pos, s32 room, u8 mode) {
-    s32 k = tileKindAt(pos, room) & 0xffff;
-    if (k == 0 || k == 2 || k == 0x50) return 0;
-    if (k == 0x22 && fn_802D6A9C()[0x170] == 0) return 0;
-    if (mode == 1 && (k == 0xc || k == 0x39)) return 0;
-    if (mode == 1 && (k == 3 || k == 0xe || k == 0x3a)) return 0;
-    if (mode == 1 && k >= 0x4c && k <= 0x4f) return 0;
-    if (k == 0x25) return (u8)(fn_802D6A9C()[0x171] == 0);
-    if (k == 0x26) return (u8)(fn_802D6A9C()[0x171] == 1);
-    if (k == 4) {
-        if (((s32)pos[1] & 0xf) >= 8) return 0;
-    } else if (k == 5) {
-        if (((s32)pos[1] & 0xf) < 8) return 0;
-    } else if (k == 6) {
-        if (((s32)pos[0] & 0xf) >= 8) return 0;
-    } else if (k == 7) {
-        if (((s32)pos[0] & 0xf) < 8) return 0;
-    } else if (k == 0x18) {
-        if (((s32)pos[0] & 0xf) >= 8 || ((s32)pos[1] & 0xf) >= 8) return 0;
-    } else if (k == 0x19) {
-        if (((s32)pos[0] & 0xf) < 8 || ((s32)pos[1] & 0xf) >= 8) return 0;
-    } else if (k == 0x1a) {
-        if (((s32)pos[0] & 0xf) >= 8 || ((s32)pos[1] & 0xf) < 8) return 0;
-    } else if (k == 0x1b) {
-        if (((s32)pos[0] & 0xf) < 8 || ((s32)pos[1] & 0xf) < 8) return 0;
+// Tests whether the point falls in the blocking part of its tile for the given room and mode.
+extern "C" s32 fn_802260DC(f32* position, s32 room, u8 collisionMode) {
+    s32 tileKind = tileKindAt(position, room) & 0xffff;
+    if (tileKind == 0 || tileKind == 2 || tileKind == 0x50) return 0;
+    if (tileKind == 0x22 && fn_802D6A9C()[0x170] == 0) return 0;
+    if (collisionMode == 1 && (tileKind == 0xc || tileKind == 0x39)) return 0;
+    if (collisionMode == 1 && (tileKind == 3 || tileKind == 0xe || tileKind == 0x3a)) return 0;
+    if (collisionMode == 1 && tileKind >= 0x4c && tileKind <= 0x4f) return 0;
+    if (tileKind == 0x25) return (u8)(fn_802D6A9C()[0x171] == 0);
+    if (tileKind == 0x26) return (u8)(fn_802D6A9C()[0x171] == 1);
+    if (tileKind == TILE_COLLISION_TOP_HALF) {
+        if (((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_BOTTOM_HALF) {
+        if (((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_LEFT_HALF) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_RIGHT_HALF) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_TOP_LEFT) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2 || ((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_TOP_RIGHT) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2 || ((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_BOTTOM_LEFT) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) >= TILE_COLLISION_CELL_SIZE / 2 || ((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2) return 0;
+    } else if (tileKind == TILE_COLLISION_BOTTOM_RIGHT) {
+        if (((s32)position[0] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2 || ((s32)position[1] & (TILE_COLLISION_CELL_SIZE - 1)) < TILE_COLLISION_CELL_SIZE / 2) return 0;
     }
     return 1;
 }
