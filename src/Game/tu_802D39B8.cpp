@@ -491,12 +491,12 @@ extern "C" void fn_802D3D48(char* p) {
     }
 }
 #pragma opt_propagation reset
-extern "C" bool fn_802D46D8(char*, int index, unsigned int bit, u8 set) {
-    unsigned int word = bit / 32;
+extern "C" bool fn_802D46D8(char*, u32 index, u32 bit, u8 set) {
+    u32 word = bit / 32;
     if (!set) {
-        RoomArrays* p = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-        RoomArrays* row = (RoomArrays*)((char*)p + index * 0x200);
-        return (lbl_8046E1CC[bit % 32] & row->flags2D48[0][word]) != 0;
+        u32 mask = lbl_8046E1CC[bit % 32];
+        u32 flags = roomArrays()->flags2D48[index][word];
+        return (mask & flags) != 0;
     }
     RoomArrays* p = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
     p->flags2D48[index][word] |= lbl_8046E1CC[bit % 32];
