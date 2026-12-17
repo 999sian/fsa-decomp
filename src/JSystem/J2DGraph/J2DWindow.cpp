@@ -7,6 +7,7 @@
 #include "JSystem/JUtility/JUTResource.h"
 #include "types.h"
 
+// Initialize an empty window with white contents and no textures.
 J2DWindow::J2DWindow()
     : J2DPane()
     , mFrameTextureA(nullptr)
