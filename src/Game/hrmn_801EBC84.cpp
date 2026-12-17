@@ -569,101 +569,102 @@ extern const f32 lbl_8053F6D4;
 extern const f32 lbl_8053F6D8;
 extern const f32 lbl_8053F6DC;
 extern const f32 lbl_8053F6E0;
-extern "C" void fn_801ECB08(char* p, s32 state) {
-    s32 rem;
-    s32 i;
-    f32* r;
-    s32 n;
-    s32* out;
-    f32 pos7[3];
-    s32 order[4];
-    s32 pool[4];
-    f32 pos13[3];
-    switch (state) {
+// Runs the minigame's state-entry actions, including player placement and cleanup.
+extern "C" void fn_801ECB08(char* minigame, s32 nextState) {
+    s32 remainingOrIndex;
+    s32 assignedCount;
+    f32* roomBounds;
+    s32 countOrFlag;
+    s32* nextOrderSlot;
+    f32 startPosition[3];
+    s32 startingOrder[4];
+    s32 availableSlots[4];
+    f32 exitPosition[3];
+    switch (nextState) {
     case 0:
-        *(s32*)(p + 0x2b0) = -1;
-        *(u8*)(p + 0x2b4) = 0;
-        *(u32*)(p + 0x230) &= ~0x2000;
+        *(s32*)(minigame + 0x2b0) = -1;
+        *(u8*)(minigame + 0x2b4) = 0;
+        *(u32*)(minigame + 0x230) &= ~0x2000;
         break;
     case 1:
     case 2:
-        *(void**)(p + 0x98) = fn_801D0020(p, p + 0xc, *(s32*)(p + 0x2b0), 0);
+        *(void**)(minigame + 0x98) = fn_801D0020(minigame, minigame + 0xc, *(s32*)(minigame + 0x2b0), 0);
         break;
     case 6:
         fn_80119998(getInstance__10ScreenFadeFv(), 0x78, 0, 2, 0, 0, 0, 0);
         fn_80458F9C(lbl_8053AF80, 0x3c);
         break;
     case 7: {
-        rem = *(s32*)(p + 0x2ac);
-        if (rem != 0) {
-            fn_802D8050(fn_802D6A9C(), rem, 1, 0xff);
+        remainingOrIndex = *(s32*)(minigame + 0x2ac);
+        if (remainingOrIndex != 0) {
+            fn_802D8050(fn_802D6A9C(), remainingOrIndex, 1, 0xff);
         }
-        for (rem = 0; rem < *(s32*)(p + 0x2a8); rem++) {
-            if (fn_80236B50(rem)) {
-                fn_8023764C(rem, 4);
+        for (remainingOrIndex = 0; remainingOrIndex < *(s32*)(minigame + 0x2a8); remainingOrIndex++) {
+            if (fn_80236B50(remainingOrIndex)) {
+                fn_8023764C(remainingOrIndex, 4);
             }
         }
         fn_8022B064();
-        rem = *(s32*)(p + 0x4);
-        u8* cfg = fn_802D6A9C();
-        if (rem < 8) {
-            r = (f32*)(cfg + 0xcc);
+        remainingOrIndex = *(s32*)(minigame + 0x4);
+        u8* roomData = fn_802D6A9C();
+        if (remainingOrIndex < 8) {
+            roomBounds = (f32*)(roomData + 0xcc);
         } else {
-            r = (f32*)(cfg + 0xdc);
+            roomBounds = (f32*)(roomData + 0xdc);
         }
-        n = *(s32*)(p + 0x2a8);
-        out = order;
-        pool[0] = order[0] = i = 0;
-        order[1] = 1;
-        pool[1] = 1;
-        order[2] = 2;
-        pool[2] = 2;
-        order[3] = 3;
-        pool[3] = 3;
-        if (n >= 2) {
-            if (n > 1) {
-                rem = n;
-                for (; i < n; i++, rem--) {
-                    s32 j = fn_801CD664(rem);
-                    *out = pool[j];
-                    for (; j < rem - 1; j++) {
-                        pool[j] = pool[j + 1];
+        countOrFlag = *(s32*)(minigame + 0x2a8);
+        nextOrderSlot = startingOrder;
+        availableSlots[0] = startingOrder[0] = assignedCount = 0;
+        startingOrder[1] = 1;
+        availableSlots[1] = 1;
+        startingOrder[2] = 2;
+        availableSlots[2] = 2;
+        startingOrder[3] = 3;
+        availableSlots[3] = 3;
+        if (countOrFlag >= 2) {
+            if (countOrFlag > 1) {
+                remainingOrIndex = countOrFlag;
+                for (; assignedCount < countOrFlag; assignedCount++, remainingOrIndex--) {
+                    s32 poolIndex = fn_801CD664(remainingOrIndex);
+                    *nextOrderSlot = availableSlots[poolIndex];
+                    for (; poolIndex < remainingOrIndex - 1; poolIndex++) {
+                        availableSlots[poolIndex] = availableSlots[poolIndex + 1];
                     }
-                    out++;
+                    nextOrderSlot++;
                 }
             }
         }
-        for (rem = 0; rem < 4; rem++) {
-            s32 id;
-            if (IsPlayerLinked(rem)) {
-                id = GetPlayerLinkTargetIndex(rem);
+        for (remainingOrIndex = 0; remainingOrIndex < 4; remainingOrIndex++) {
+            s32 leaderIndex;
+            if (IsPlayerLinked(remainingOrIndex)) {
+                leaderIndex = GetPlayerLinkTargetIndex(remainingOrIndex);
             } else {
-                id = rem;
+                leaderIndex = remainingOrIndex;
             }
-            f32 y = lbl_8053F6D4 * (lbl_8053F6D8 + (f32)order[id]) + r[1];
-            pos7[0] = lbl_8053F6DC + r[0];
-            pos7[1] = y;
-            pos7[2] = lbl_8053F6C0;
-            fn_80230498(rem, pos7, 0x356, 0xff, -0x80, -0x80, 1);
-            fn_80230BF4(rem, 0);
+            f32 spawnY = lbl_8053F6D4 * (lbl_8053F6D8 + (f32)startingOrder[leaderIndex]) + roomBounds[1];
+            startPosition[0] = lbl_8053F6DC + roomBounds[0];
+            startPosition[1] = spawnY;
+            startPosition[2] = lbl_8053F6C0;
+            fn_80230498(remainingOrIndex, startPosition, 0x356, 0xff, -0x80, -0x80, 1);
+            fn_80230BF4(remainingOrIndex, 0);
         }
-        *(s32*)(p + 0x98) = 2;
-        fn_802160F4(p + 0x2b8);
+        *(s32*)(minigame + 0x98) = 2;
+        fn_802160F4(minigame + 0x2b8);
         break;
     }
     case 9:
-        fn_801ED968(p + 0x2b6);
+        fn_801ED968(minigame + 0x2b6);
         break;
     case 10:
         fn_80230534(0);
-        fn_801F0D20(p, 0x3a);
+        fn_801F0D20(minigame, 0x3a);
         fn_80458FF0(lbl_8053AF80, 0x1000007, 1, 0);
-        fn_8021600C(p + 0x2b8);
+        fn_8021600C(minigame + 0x2b8);
         break;
     case 11: {
-        s32 res = fn_80215E58(p + 0x2b8, 0);
-        if (res >= 0) {
-            *(s32*)(p + 0x2b0) = res;
+        s32 slotIndex = fn_80215E58(minigame + 0x2b8, 0);
+        if (slotIndex >= 0) {
+            *(s32*)(minigame + 0x2b0) = slotIndex;
         }
         break;
     }
@@ -672,24 +673,24 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
         fn_80458F9C(lbl_8053AF80, 0x3c);
         break;
     case 13: {
-        n = *(s32*)(p + 0x2ac);
-        if (n != 0) {
-            fn_802D8050(fn_802D6A9C(), n, 0, 0xff);
+        countOrFlag = *(s32*)(minigame + 0x2ac);
+        if (countOrFlag != 0) {
+            fn_802D8050(fn_802D6A9C(), countOrFlag, 0, 0xff);
         }
         fn_8022AF78();
-        for (rem = 0; rem < 4; rem++) {
-            s32 id;
-            if (IsPlayerLinked(rem)) {
-                id = GetPlayerLinkTargetIndex(rem);
+        for (remainingOrIndex = 0; remainingOrIndex < 4; remainingOrIndex++) {
+            s32 leaderIndex;
+            if (IsPlayerLinked(remainingOrIndex)) {
+                leaderIndex = GetPlayerLinkTargetIndex(remainingOrIndex);
             } else {
-                id = rem;
+                leaderIndex = remainingOrIndex;
             }
-            f32 y = lbl_8053F6E0 + *(f32*)(p + 0x10);
-            pos13[0] = lbl_8053F6D4 * (f32)id + *(f32*)(p + 0xc);
-            pos13[1] = y;
-            pos13[2] = lbl_8053F6C0;
-            fn_80230498(rem, pos13, 0x3f, 0xff, -0x80, -0x80, 1);
-            fn_80230BF4(rem, 3);
+            f32 spawnY = lbl_8053F6E0 + *(f32*)(minigame + 0x10);
+            exitPosition[0] = lbl_8053F6D4 * (f32)leaderIndex + *(f32*)(minigame + 0xc);
+            exitPosition[1] = spawnY;
+            exitPosition[2] = lbl_8053F6C0;
+            fn_80230498(remainingOrIndex, exitPosition, 0x3f, 0xff, -0x80, -0x80, 1);
+            fn_80230BF4(remainingOrIndex, 3);
         }
         fn_80138B7C(lbl_8053AAF8);
         break;
@@ -697,8 +698,8 @@ extern "C" void fn_801ECB08(char* p, s32 state) {
     case 16:
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    *(s32*)(minigame + 0x24c) = 0;
+    *(s32*)(minigame + 0x248) = nextState;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
