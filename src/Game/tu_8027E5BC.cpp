@@ -785,22 +785,21 @@ extern "C" void fn_80280074(char* p) {
         }
         speed = PSVECMag((Vec*)(p + 0x344));
         if (fn_80244FFC(p)) {
-            f32 minimum = lbl_80540390;
             speed -= lbl_8054038C;
-            if (speed < minimum) speed = minimum;
+            if (speed < 1.2f) speed = 1.2f;
         } else if (fn_80246F28(p) > lbl_80540360) {
-            f32 minimum = lbl_8054036C;
             speed -= lbl_8054038C;
-            if (speed < minimum) speed = minimum;
+            if (speed < 1.0f) speed = 1.0f;
         } else {
             speed -= lbl_8054038C;
             if (speed < lbl_80540360) speed = lbl_80540360;
         }
         const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(p, 0x3e8)];
-        f32 y = direction.y;
-        f32 x = direction.x;
+        const f32* src = &direction.x;
+        f32 x = *src++;
+        f32 y = *src++;
         F32(p, 0x344) = x;
-        f32 z = direction.z;
+        f32 z = *src;
         F32(p, 0x348) = y;
         F32(p, 0x34c) = z;
         VEC(p, 0x344).scale(speed);
@@ -812,25 +811,25 @@ extern "C" void fn_80280074(char* p) {
         speed = PSVECMag((Vec*)(p + 0x344));
     } else if (st == 10) {
         F32(p, 0x410) = lbl_80540394;
-        speed = lbl_8054036C;
+        speed = 1.0f;
     } else if (st < 16) {
         speed = PSVECMag((Vec*)(p + 0x344));
         speed += lbl_80540398;
     } else {
         speed = PSVECMag((Vec*)(p + 0x344));
-        f32 minimum = lbl_80540390;
         speed -= lbl_8054038C;
-        if (speed < minimum) speed = minimum;
+        if (speed < 1.2f) speed = 1.2f;
     }
-        const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(p, 0x3e8)];
-        f32 y = direction.y;
-        f32 x = direction.x;
-        F32(p, 0x344) = x;
-        f32 z = direction.z;
-        F32(p, 0x348) = y;
-        F32(p, 0x34c) = z;
-        VEC(p, 0x344).scale(speed);
-        VEC(p, 0x8) += VEC(p, 0x344);
+    const JGeometry::TVec3<f32>& direction = lbl_8046BF38[S32(p, 0x3e8)];
+    const f32* src = &direction.x;
+    f32 x = *src++;
+    f32 y = *src++;
+    F32(p, 0x344) = x;
+    f32 z = *src;
+    F32(p, 0x348) = y;
+    F32(p, 0x34c) = z;
+    VEC(p, 0x344).scale(speed);
+    VEC(p, 0x8) += VEC(p, 0x344);
     if (U8(p, 0x3ff) >= 0x21) U8(p, 0x3ff) = 0;
     else U8(p, 0x3ff)++;
 }
