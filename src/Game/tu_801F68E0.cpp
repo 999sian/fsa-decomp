@@ -514,25 +514,37 @@ extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* coun
 
 static inline f32 square(f32 x) { return x * x; }
 
+#pragma opt_propagation off
 extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
+    s32 count = pool->mCount;
+    PoolActor** cur = (PoolActor**)pool;
+    PoolActor* a;
     s32 id = -1;
+    s32 i;
+    f32 dy, dx, ay, ax, py, px;
     f32 best = 1000000.0f;
-    for (s32 i = 0; i < pool->mCount; i++) {
-        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->m1a8 == 1) {
-            JGeometry::TVec2<f32> diff;
-            diff.x = pos[0] - pool->mActors[i]->mX;
-            diff.y = pos[1] - pool->mActors[i]->mY;
-            f32 d = square(diff.x) + square(diff.y);
+    for (i = 0; i < count; cur++, i++) {
+        a = cur[2];
+        if (a != NULL && a->mActive && a->m1a8 == 1) {
+            px = pos[0];
+            ax = a->mX;
+            py = pos[1];
+            ay = a->mY;
+            dx = px - ax;
+            dy = py - ay;
+            f32 d = square(dx) + square(dy);
             if (d < best) {
-                id = pool->mActors[i]->mId;
+                id = a->mId;
                 best = d;
             }
         }
     }
-    if (outDist != NULL) *outDist = best;
+    if (outDist != NULL) {
+        *outDist = best;
+    }
     return id;
 }
-
+#pragma opt_propagation reset
 // Id of the active actor of this type nearest to pos.
 #pragma opt_propagation off
 extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
