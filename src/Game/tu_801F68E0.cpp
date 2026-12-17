@@ -162,6 +162,8 @@ struct PoolActor {
     u32 mType;
     u8 pad1a4[4];
     u8 m1a8;
+
+    void setActive(bool active) { mActive = active; }
 };
 
 struct LinkActor {
@@ -487,7 +489,7 @@ extern "C" BOOL fn_801F84C4(LinkPool* pool, LinkActor* actor) {
     return added;
 }
 
-#pragma opt_common_subs off
+#pragma optimization_level 3
 extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* count, s32 max) {
     s32 n = pool->mCount;
     *count = 0;
@@ -504,7 +506,7 @@ extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* coun
     }
     return TRUE;
 }
-#pragma opt_common_subs reset
+#pragma optimization_level reset
 extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     s32 id = -1;
     f32 best = 1000000.0f;
