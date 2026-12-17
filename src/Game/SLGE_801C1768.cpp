@@ -78,23 +78,22 @@ static inline s32 slgeRandRange(s32 lo, s32 range) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_801C186C(const u8* p) {
-s32 diff;
-u32 mgr;
-u32 lo;
-s32 i;
-diff=p[0x2a9];
-lo=p[0x2a8];
-diff-=(s32)lo;
-for(i=0;i<4;i++) {
- s32 n=fn_801CD664(diff+1);
- n=(s32)((short)lo+n);
- mgr=fn_801C5660(8,0,n,0,0);
- register s32 id=Actor_CreateByID(GetActorPool(),0x534c4b32,*(u32*)(p+4),(f32*)(p+0xc),mgr,-1,-1);
- if (id >= 0) {
-     void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-     if (actor != NULL) ((void (*)(void*))fn_801C26D8)(actor);
- }
-}
+    s32 range;
+    u32 arg;
+    s32 hi = p[0x2a9];
+    s32 lo = p[0x2a8];
+    s32 i;
+    range = hi - lo;
+    for (i = 0; i < 4; i++) {
+        arg = fn_801C5660(8, 0, slgeRandRange(lo, range), 0, 0);
+        s32 id = Actor_CreateByID(GetActorPool(), 0x534c4b32, *(u32*)(p + 4), (f32*)(p + 0xc), arg, -1, -1);
+        if (id >= 0) {
+            void* actor = ActorPool_GetByHandle(GetActorPool(), id);
+            if (actor != NULL) {
+                ((void (*)(void*))fn_801C26D8)(actor);
+            }
+        }
+    }
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_801C1918(u8* this_) {
