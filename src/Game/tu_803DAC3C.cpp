@@ -225,47 +225,48 @@ extern "C" void fn_803DAC58(void* self_, s32 mode, f32 scale)
     }
 }
 
-extern "C" void fn_803DCCA4(u8* self)
+// Crossfade the incoming and outgoing mode panes using their saved alpha values.
+extern "C" void fn_803DCCA4(u8* menu)
 {
-    f32 f31;
-    if (*(s32*)(self + 0x90) != 0) {
-        *(s32*)(self + 0x90) = *(s32*)(self + 0x90) + 1;
-        f31 = (f32)*(s32*)(self + 0x90) / (f32)*(s16*)(lbl_8050DB0C + 0x12e);
-        if (*(s32*)(self + 0x90) >= *(s16*)(lbl_8050DB0C + 0x12e)) {
-            *(s32*)(self + 0x90) = 0;
+    f32 alphaScale;
+    if (*(s32*)(menu + 0x90) != 0) {
+        *(s32*)(menu + 0x90) = *(s32*)(menu + 0x90) + 1;
+        alphaScale = (f32)*(s32*)(menu + 0x90) / (f32)*(s16*)(lbl_8050DB0C + 0x12e);
+        if (*(s32*)(menu + 0x90) >= *(s16*)(lbl_8050DB0C + 0x12e)) {
+            *(s32*)(menu + 0x90) = 0;
         }
-        if (self[0x9e] != 0 && self[0x9f] != 0) {
-            (*(J2DScreen**)(self + 0x8))->search(0x50696d3031ULL)->setAlpha(0);
-            (*(J2DScreen**)(self + 0x8))->search(0x50696d3032ULL)->setAlpha(0);
+        if (menu[0x9e] != 0 && menu[0x9f] != 0) {
+            (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_01)->setAlpha(0);
+            (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_02)->setAlpha(0);
         }
-        if (self[0x9e] != 1 && self[0x9f] != 1) {
-            (*(J2DScreen**)(self + 0x8))->search(0x50696d3131ULL)->setAlpha(0);
-            (*(J2DScreen**)(self + 0x8))->search(0x50696d3132ULL)->setAlpha(0);
+        if (menu[0x9e] != 1 && menu[0x9f] != 1) {
+            (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_11)->setAlpha(0);
+            (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_12)->setAlpha(0);
         }
-        if (*(s32*)(self + 0x84) != 2) {
-            switch (self[0x9e]) {
+        if (*(s32*)(menu + 0x84) != FSA_MODE_MENU_HIDE_INCOMING) {
+            switch (menu[0x9e]) {
             case 0:
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3031ULL)->setAlpha((u8)(self[0x11a] * f31));
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3032ULL)->setAlpha((u8)(self[0x11b] * f31));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_01)->setAlpha((u8)(menu[0x11a] * alphaScale));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_02)->setAlpha((u8)(menu[0x11b] * alphaScale));
                 break;
             case 1:
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3131ULL)->setAlpha((u8)(self[0x11c] * f31));
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3132ULL)->setAlpha((u8)(self[0x11d] * f31));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_11)->setAlpha((u8)(menu[0x11c] * alphaScale));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_12)->setAlpha((u8)(menu[0x11d] * alphaScale));
                 break;
             case 2:
                 break;
             }
         }
-        f31 = lbl_805435E8 - f31;
-        if (*(s32*)(self + 0x84) != 1 || self[0x9e] != self[0x9f]) {
-            switch (self[0x9f]) {
+        alphaScale = lbl_805435E8 - alphaScale;
+        if (*(s32*)(menu + 0x84) != FSA_MODE_MENU_HIDE_OUTGOING || menu[0x9e] != menu[0x9f]) {
+            switch (menu[0x9f]) {
             case 0:
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3031ULL)->setAlpha((u8)(self[0x11a] * f31));
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3032ULL)->setAlpha((u8)(self[0x11b] * f31));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_01)->setAlpha((u8)(menu[0x11a] * alphaScale));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_02)->setAlpha((u8)(menu[0x11b] * alphaScale));
                 break;
             case 1:
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3131ULL)->setAlpha((u8)(self[0x11c] * f31));
-                (*(J2DScreen**)(self + 0x8))->search(0x50696d3132ULL)->setAlpha((u8)(self[0x11d] * f31));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_11)->setAlpha((u8)(menu[0x11c] * alphaScale));
+                (*(J2DScreen**)(menu + 0x8))->search(FSA_MODE_MENU_PIM_12)->setAlpha((u8)(menu[0x11d] * alphaScale));
                 break;
             case 2:
                 break;
@@ -439,21 +440,21 @@ extern "C" void fn_803DD8E8(void* self_)
     if ((s16)v > 100) *(int*)(self + 0x84) = 7;
 }
 
+#pragma opt_propagation off
 extern "C" void fn_803DD93C(void* self_)
 {
-    f32* timer = (f32*)((u8*)self_ + 0x7c);
-    f32 inc = lbl_8054360C;
-    f32 threshold = lbl_80543610;
-    f32 t = *timer;
-    t = t + inc;
-    *timer = t;
-    if (!(*timer >= threshold)) {
+    u8* self = (u8*)self_;
+    const f32 threshold = lbl_80543610;
+    f32 t = *(f32*)(self + 0x7c);
+    t = t + lbl_8054360C;
+    *(f32*)(self + 0x7c) = t;
+    if (!(*(f32*)(self + 0x7c) >= threshold)) {
         return;
     }
-    *timer = threshold;
-    *(int*)((u8*)self_ + 0x84) = 6;
+    *(f32*)(self + 0x7c) = threshold;
+    *(int*)(self + 0x84) = 6;
 }
-
+#pragma opt_propagation reset
 static inline void otherMenuIndices(s32* out, const u8* selected) {
     for (s32 i = 0; i < 2; i++) {
         if (*selected != i) *out++ = i;
