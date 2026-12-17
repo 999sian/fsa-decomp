@@ -2825,6 +2825,7 @@ extern "C" void fn_803C579C(char* this_) {
     }
 }
 
+#pragma opt_lifetimes off
 extern "C" void fn_803C5808(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x17c);
@@ -2836,7 +2837,6 @@ extern "C" void fn_803C5808(u8* p) {
     s16 g = *(s16*)(timing + 0x188);
     s16 h = *(s16*)(timing + 0x18a);
     s32 lim = a + b + c;
-    s32 i;
 
     if (lim < d + e) {
         lim = d + e;
@@ -2855,55 +2855,28 @@ extern "C" void fn_803C5808(u8* p) {
     }
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    for (i = 0; i < 2; i++, order++) {
+    for (s32 i = 0; i < 2; i++, order++) {
         if (*(s16*)(p + 0xd8) > a + i * c) {
-            s32 slot;
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + *order * 4 + 0x38), b, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28), 0);
-            slot = *order;
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFairyNames[slot]), p[0x125]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileLevelNames[slot]), p[0x126]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileDateNames[slot]), p[0x127]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame01[slot]), p[0x128]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame02[slot]), p[0x129]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame03[slot]), p[0x12a]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame04[slot]), p[0x12b]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame05[slot]), p[0x12c]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack01[slot]), p[0x12d]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
+            bindFilePanes(p, *order);
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x44), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + *order * 4 + 0x44), b, *(u8*)(*(u8**)(p + *order * 4 + 0x44) + 0x28), 0);
-            slot = *order;
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitle01[slot]), p[0x118]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame01[slot]), p[0x119]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame02[slot]), p[0x11a]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame03[slot]), p[0x11b]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame04[slot]), p[0x11c]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame05[slot]), p[0x11d]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack01[slot]), p[0x11e]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack02[slot]), p[0x11f]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack03[slot]), p[0x120]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack04[slot]), p[0x121]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack05[slot]), p[0x122]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack06[slot]), p[0x123]);
-            fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack07[slot]), p[0x124]);
+            bindTitlePanes(p, *order);
         }
     }
 
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > a) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        fn_80402940(files->slot[*(s32*)(p + 0xa4)], b, lbl_80543458,
-                    paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]), 0);
-        fn_80402940(titles->slot[*(s32*)(p + 0xa4)], b, lbl_80543458,
-                    paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]), 0);
+        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+                    paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]));
+        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
+                    paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]));
     }
 
     if (*(s16*)(p + 0xd8) > d) {
-        setFade(*(void**)(p + 0x20), e, 0, lbl_80543498, lbl_80543458);
+        ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), e, 0, lbl_80543498, lbl_80543458);
         fn_80402628(*(void**)(p + 0x20), e, 0, *(u8*)(*(u8**)(p + 0x20) + 0x28));
         bindPanes(p, 4, 0x20, 0, sMessageBoxNames, 9, 0x196);
     }
@@ -2933,177 +2906,81 @@ extern "C" void fn_803C5808(u8* p) {
         p[0x110] = 0x25;
     }
 }
-#pragma opt_loop_invariants reset
+#pragma opt_strength_reduction on
+#pragma opt_lifetimes on
 extern "C" void fn_803C61C4(u8* p) {
-    s16 sVar;
-    s32 E;
-    s32 F;
-    u8* tbl;
-    s32 off;
-    u8* q;
-    s32 B;
-    s32 C;
-    s32 hi;
-    s16 A;
-    s32 i;
-    s32 EF;
-    s32 start;
-    s32 j;
-    s32 lo;
-    s32 n;
+    const u8* timing = lbl_8050DB0C;
+    s16 a = *(s16*)(timing + 0x1e0);
+    s16 b = *(s16*)(timing + 0x1e2);
+    s32 c = *(s16*)(timing + 0x1e4);
+    s16 d = *(s16*)(timing + 0x1e6);
+    s32 e = *(s16*)(timing + 0x1e8);
+    s32 f = *(s16*)(timing + 0x1ea);
 
-    tbl = (u8*)lbl_804765D0;
-    A = *(s16*)(lbl_8050DB0C + 0x1e2);
-    B = *(s16*)(lbl_8050DB0C + 0x1e4);
-    C = *(s16*)(lbl_8050DB0C + 0x1e0);
-    sVar = *(s16*)(lbl_8050DB0C + 0x1e6);
-    E = *(s16*)(lbl_8050DB0C + 0x1e8);
-    F = *(s16*)(lbl_8050DB0C + 0x1ea);
-    n = B + A;
-    n += 1;
-    n += C;
-    if (sVar < n) {
-        sVar = n;
+    if (d < a + c + b + 1) {
+        d = a + c + b + 1;
     }
-    start = sVar;
-    EF = E + F;
-    EF += start;
-    *(s16*)(p + 0xd8) += 1;
+    s32 lim = d + e + f;
+
+    *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
     if (p[0x112] != 5) {
-        q = p;
-        off = 0;
-        for (i = 0; i < 4; i++) {
-            lo = C + off;
-            if (*(s16*)(p + 0xd8) > lo && *(s16*)(p + 0xd8) <= (hi = A + lo)) {
-                fn_80402940(*(void**)(q + 0x24), A, lbl_80543458, lbl_8054349C, 0);
-                fn_80402628(*(void**)(q + 0x24), A, *(u8*)(*(u8**)(q + 0x24) + 0x28), 0);
-                switch (i) {
+        for (s32 row = 0; row < 4; row++) {
+            if (*(s16*)(p + 0xd8) > a + row * c && *(s16*)(p + 0xd8) <= a + row * c + b) {
+                ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), b, 0, lbl_80543458, lbl_8054349C);
+                fn_80402628(*(void**)(p + row * 4 + 0x24), b, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
+                switch (row) {
                 case 0:
-                    {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7f8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = ((J2DPane*)object)->search(*(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                    bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
                     break;
                 case 1:
-                    {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7d8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                    bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
                     break;
                 case 2:
-                    {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7b8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                    bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
                     break;
                 case 3:
-                    {
-                        s32 k = 0;
-                        u8* t = tbl + 0x798;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                    bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
                     break;
                 }
-                if (*(s16*)(p + 0xd8) == hi) {
-                    if (i == 0) {
-                        char* s = getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 0x8))->search( 0x547374723031ULL));
-                        FormatMessageAndMeasure(s, 0x11e, 0, 0, 0);
-                        *(s16*)(*(u8**)(q + 0x24) + 0x22) = 0;
-                        *(s16*)(*(u8**)(q + 0x24) + 0x26) = 0;
-                    } else if (i == 1) {
-                        char* s = getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 0x8))->search( 0x54636F703031ULL));
-                        FormatMessageAndMeasure(s, 0x11f, 0, 0, 0);
-                        *(s16*)(*(u8**)(q + 0x24) + 0x22) = 0;
-                        *(s16*)(*(u8**)(q + 0x24) + 0x26) = 0;
+                if (*(s16*)(p + 0xd8) == a + row * c + b) {
+                    if (row == 0) {
+                        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
+                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x22) = 0;
+                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x26) = 0;
+                    } else if (row == 1) {
+                        FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x54636f703031ULL)), 0x11f, 0, 0, 0);
+                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x22) = 0;
+                        *(s16*)(*(u8**)(p + row * 4 + 0x24) + 0x26) = 0;
                     }
                 }
             }
-            off += B;
-            q += 4;
         }
     }
-
-    q = p;
-    off = 0;
-    for (j = 0; j < 2; j++) {
-        if (*(s16*)(p + 0xd8) > start + off) {
-            fn_80402940(*(void**)(q + 0x24), E, lbl_8054349C, lbl_80543458, 0);
-            fn_80402628(*(void**)(q + 0x24), E, 0, *(u8*)(*(u8**)(q + 0x24) + 0x28));
-            switch (j) {
+    for (s32 row = 0; row < 2; row++) {
+        if (*(s16*)(p + 0xd8) > d + row * f) {
+            fn_80402940(*(void**)(p + row * 4 + 0x24), e, lbl_8054349C, lbl_80543458, 0);
+            fn_80402628(*(void**)(p + row * 4 + 0x24), e, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
+            switch (row) {
             case 0:
-                {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7f8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
                 break;
             case 1:
-                {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7d8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
                 break;
             case 2:
-                {
-                        s32 k = 0;
-                        u8* t = tbl + 0x7b8;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
                 break;
             case 3:
-                {
-                        s32 k = 0;
-                        u8* t = tbl + 0x798;
-                        for (; k < 4; ++k, t += 8) {
-                            void* object = *(void**)(p + 8);
-                            void* result = (*(TextBoxVt15**)object)->v15(object, *(u64*)t);
-                            fn_804023D0(*(void**)(q + 0x24), result, p[k + 0x19f]);
-                        }
-                    }
+                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
                 break;
             }
         }
-        off += F;
-        q += 4;
     }
-    if (*(s16*)(p + 0xd8) > EF) {
+    if (*(s16*)(p + 0xd8) > lim) {
         p[0x112] = p[0x110];
         p[0x110] = 0x25;
     }
 }
-#pragma opt_strength_reduction reset
 extern "C" u8 lbl_8050DB0C[];
 extern "C" u8 fn_80402940(void* p, s32 id, f32 a, f32 b, s32 c);
 extern "C" void fn_803BC6F0(char* this_, u32 a, f32 t);
@@ -3881,7 +3758,6 @@ extern "C" void fn_803C9F80(u8* p) {
     s32 rowOff;
     u8* row;
     s32 i;
-    s32 idx;
     s32 max;
     s32 c;
     s32 start;
@@ -4029,10 +3905,10 @@ extern "C" void fn_803C9F80(u8* p) {
             }
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x38 + *(s32*)ord * 4), a, 0, lbl_80543498, 0.0f);
             fn_80402628(*(void**)(p + 0x38 + *(s32*)ord * 4), a, 0, *(u8*)(*(u8**)(p + 0x38 + *(s32*)ord * 4) + 0x28));
-            idx = *(s32*)ord;
             {
                 const u64* keys;
                 J2DPane* pane;
+                s32 idx = *(s32*)ord;
                 keys = (const u64*)(base + 0x780);
                 pane = *(J2DPane**)(p + 8);
                 fn_804023D0(*(void**)(p + 0x38 + idx * 4), pane->search(keys[idx]), p[0x125]);
@@ -4076,10 +3952,10 @@ extern "C" void fn_803C9F80(u8* p) {
 
             ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x44 + *(s32*)ord * 4), a, 0, lbl_80543498, 0.0f);
             fn_80402628(*(void**)(p + 0x44 + *(s32*)ord * 4), a, 0, *(u8*)(*(u8**)(p + 0x44 + *(s32*)ord * 4) + 0x28));
-            idx = *(s32*)ord;
             {
                 const u64* keys;
                 J2DPane* pane;
+                s32 idx = *(s32*)ord;
                 keys = (const u64*)(base + 0x5d8);
                 pane = *(J2DPane**)(p + 8);
                 fn_804023D0(*(void**)(p + 0x44 + idx * 4), pane->search(keys[idx]), p[0x118]);
@@ -5182,133 +5058,133 @@ extern "C" s32 fn_80431740(void* a);
 extern "C" f32 lbl_80543460;
 extern "C" f32 lbl_8054345C;
 #pragma opt_propagation off
-extern "C" void fn_803CE9EC(u8* p) {
-    u8* base;
-    s32 st;
-    u32 v;
-    s16 pos;
-    s16 lim;
-    f32 t;
+extern "C" void fn_803CE9EC(u8* menuBytes) {
+    // Run the file-select state and animate its prompt and dialog transitions.
+    FileSelectMenu* menu = (FileSelectMenu*)menuBytes;
+    u8* menuFlags;
+    u32 messageId;
+    s16 promptDuration;
+    f32 promptProgress;
 
-    *(s32*)(p + 0x1a8) = 3;
-    if (p[0x116] == 1) {
-        fn_80431174(lbl_8053AEC0, p[0x114]);
+    *(s32*)(menuBytes + 0x1a8) = 3;
+    if (menuBytes[0x116] == 1) {
+        fn_80431174(lbl_8053AEC0, menu->mCursorButton);
     }
-    base = (u8*)lbl_8051C1A0;
+    menuFlags = (u8*)lbl_8051C1A0;
     {
-        if ((base[0x1ff5] == 0 || base[0x1ff5] == 1) && fn_802B1DCC(lbl_8053ACA8) == 0) {
-            if (p[0x113] == 0 && p[0x117] == 0) {
-                p[0x112] = p[0x110];
-                p[0x110] = 1;
+        if ((menuFlags[0x1ff5] == 0 || menuFlags[0x1ff5] == 1) && fn_802B1DCC(lbl_8053ACA8) == 0) {
+            if (menuBytes[0x113] == 0 && menuBytes[0x117] == 0) {
+                menu->mPreviousState = menu->mState;
+                menu->mState = 1;
             }
         }
     }
-    if (p[0x116] < 2) {
-        (((Tu803CE9ECObj*)lbl_8053ADB0)->*(lbl_804AFD70[p[0x110]]))();
+    if (menuBytes[0x116] < 2) {
+        (((Tu803CE9ECObj*)lbl_8053ADB0)->*(lbl_804AFD70[menu->mState]))();
     }
     {
-        if (p[0x110] != p[0x111]) {
-            p[0x111] = p[0x110];
-            switch (p[0x110]) {
+        if (menu->mState != menuBytes[0x111]) {
+            menuBytes[0x111] = menu->mState;
+            switch (menu->mState) {
             case 0:
             case 2:
             case 5:
             case 10:
             case 14:
             case 19:
-                p[0x1a5] = 0;
+                menuBytes[0x1a5] = 0;
                 break;
             case 3: case 7: case 11: case 12: case 15:
-                p[0x1a5] = 1;
+                menuBytes[0x1a5] = 1;
                 break;
             case 37: default:
                 break;
             }
         }
-        if (p[0x1a5] != p[0x1a6]) {
-            p[0x1a4] = 2;
-        } else if (p[0x1a4] == 2) {
-            p[0x1a4] = 1;
+        if (menuBytes[0x1a5] != menuBytes[0x1a6]) {
+            menuBytes[0x1a4] = 2;
+        } else if (menuBytes[0x1a4] == 2) {
+            menuBytes[0x1a4] = 1;
         }
-        switch (p[0x1a4]) {
+        switch (menuBytes[0x1a4]) {
         case 1:
-            lim = *(s16*)(lbl_8050DB0C + 0x160);
-            ++*(s16*)(p + 0xde);
-            if (*(s16*)(p + 0xde) < lim) {
-                t = (f32)(*(s16*)(p + 0xde) * *(s16*)(p + 0xde)) / (f32)(lim * lim);
-                PaneState_MoveFromCenter(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
-                u8* obj = *(u8**)(p + 0x58);
-                (*(J2DTextBoxVt**)(obj + 4))->v9((s32)(t * (f32)obj[0x28]));
+            promptDuration = *(s16*)(lbl_8050DB0C + 0x160);
+            ++*(s16*)(menuBytes + 0xde);
+            if (*(s16*)(menuBytes + 0xde) < promptDuration) {
+                promptProgress = (f32)(*(s16*)(menuBytes + 0xde) * *(s16*)(menuBytes + 0xde)) / (f32)(promptDuration * promptDuration);
+                PaneState_MoveFromCenter(*(void**)(menuBytes + 0x58), lbl_80543458, lbl_80543460 * promptProgress + lbl_8054345C);
+                u8* promptPane = *(u8**)(menuBytes + 0x58);
+                (*(J2DTextBoxVt**)(promptPane + 4))->v9((s32)(promptProgress * (f32)promptPane[0x28]));
             } else {
-                *(s16*)(p + 0xde) = lim;
-                PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, 0.0f);
-                u8* obj = *(u8**)(p + 0x58);
-                (*(J2DTextBoxVt**)(obj + 4))->v9(obj[0x28]);
-                p[0x1a4] = 0;
+                *(s16*)(menuBytes + 0xde) = promptDuration;
+                PaneState_MoveFromCenter(*(void**)(menuBytes + 0x58), 0.0f, 0.0f);
+                u8* promptPane = *(u8**)(menuBytes + 0x58);
+                (*(J2DTextBoxVt**)(promptPane + 4))->v9(promptPane[0x28]);
+                menuBytes[0x1a4] = 0;
             }
             break;
         case 2:
-            lim = *(s16*)(lbl_8050DB0C + 0x160);
-            --*(s16*)(p + 0xde);
-            if ((s16)*(s16*)(p + 0xde) > 0) {
-                t = (f32)(*(s16*)(p + 0xde) * *(s16*)(p + 0xde)) / (f32)(lim * lim);
-                PaneState_MoveFromCenter(*(void**)(p + 0x58), lbl_80543458, lbl_80543460 * t + lbl_8054345C);
-                u8* obj = *(u8**)(p + 0x58);
-                (*(J2DTextBoxVt**)(obj + 4))->v9((s32)(t * (f32)obj[0x28]));
+            promptDuration = *(s16*)(lbl_8050DB0C + 0x160);
+            --*(s16*)(menuBytes + 0xde);
+            if ((s16)*(s16*)(menuBytes + 0xde) > 0) {
+                promptProgress = (f32)(*(s16*)(menuBytes + 0xde) * *(s16*)(menuBytes + 0xde)) / (f32)(promptDuration * promptDuration);
+                PaneState_MoveFromCenter(*(void**)(menuBytes + 0x58), lbl_80543458, lbl_80543460 * promptProgress + lbl_8054345C);
+                u8* promptPane = *(u8**)(menuBytes + 0x58);
+                (*(J2DTextBoxVt**)(promptPane + 4))->v9((s32)(promptProgress * (f32)promptPane[0x28]));
             } else {
-                *(s16*)(p + 0xde) = 0;
-                PaneState_MoveFromCenter(*(void**)(p + 0x58), 0.0f, -200.0f);
-                (*(J2DTextBoxVt**)(*(u8**)(p + 0x58) + 4))->v9(0);
-                p[0x1a6] = p[0x1a5];
-                if (p[0x1a5] == 0) fn_80440BF4(lbl_8053AED8, 1);
+                *(s16*)(menuBytes + 0xde) = 0;
+                PaneState_MoveFromCenter(*(void**)(menuBytes + 0x58), 0.0f, -200.0f);
+                (*(J2DTextBoxVt**)(*(u8**)(menuBytes + 0x58) + 4))->v9(0);
+                menuBytes[0x1a6] = menuBytes[0x1a5];
+                if (menuBytes[0x1a5] == 0) fn_80440BF4(lbl_8053AED8, 1);
                 else fn_80440BF4(lbl_8053AED8, 0);
-                p[0x1a4] = 1;
+                menuBytes[0x1a4] = 1;
             }
             break;
         }
     }
-    u32 previous = *(u32*)(p + 0x7c);
-    u32 next = *(u32*)(p + 0x80);
-    if (previous != next) {
-        if (p[0x116] == 0) {
-            *(u32*)(p + 0x7c) = next;
-            v = *(s32*)(p + 0x7c);
-            if (v != 0) {
-                if (v == 0x50 || v == 0x53 || v == 0x57 || v == 0x5c || v == 0x84 || v == 0x256) {
-                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, v, 0, p + 0x114);
-                    p[0x1a3] = 0;
+    u32 currentMessageId = *(u32*)(menuBytes + 0x7c);
+    u32 pendingMessageId = (u32)menu->mMessageId;
+    if (currentMessageId != pendingMessageId) {
+        if (menuBytes[0x116] == 0) {
+            *(u32*)(menuBytes + 0x7c) = pendingMessageId;
+            messageId = *(s32*)(menuBytes + 0x7c);
+            if (messageId != 0) {
+                if (messageId == 0x50 || messageId == 0x53 || messageId == 0x57 || messageId == 0x5c || messageId == 0x84 || messageId == 0x256) {
+                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, messageId, 0, menuBytes + 0x114);
+                    menuBytes[0x1a3] = 0;
                 } else {
-                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, v, 0, 0);
-                    p[0x1a3] = 0;
+                    ((void (*)(void*, u32, s32, void*))fn_80431A9C)(lbl_8053AEC0, messageId, 0, 0);
+                    menuBytes[0x1a3] = 0;
                 }
-                p[0x116] = 2;
+                menuBytes[0x116] = 2;
             }
-        } else if (p[0x116] == 1) {
-            p[0x116] = 3;
+        } else if (menuBytes[0x116] == 1) {
+            menuBytes[0x116] = 3;
         }
     }
-    if (p[0x116] == 2) {
-        if (p[0x1a3] > 0x48) {
-            p[0x1a3] = 0x50;
+    if (menuBytes[0x116] == 2) {
+        if (menuBytes[0x1a3] > 0x48) {
+            menuBytes[0x1a3] = 0x50;
         } else {
-            p[0x1a3] += 8;
+            menuBytes[0x1a3] += 8;
         }
         if (fn_804317AC(lbl_8053AEC0) != 0) {
-            p[0x1a3] = 0x50;
-            p[0x116] = 1;
+            menuBytes[0x1a3] = 0x50;
+            menuBytes[0x116] = 1;
         }
-    } else if (p[0x116] == 3) {
-        if (p[0x1a3] < 8) {
-            p[0x1a3] = 0;
+    } else if (menuBytes[0x116] == 3) {
+        if (menuBytes[0x1a3] < 8) {
+            menuBytes[0x1a3] = 0;
         } else {
-            p[0x1a3] -= 8;
+            menuBytes[0x1a3] -= 8;
         }
         if (fn_80431740(lbl_8053AEC0) != 0) {
-            p[0x1a3] = 0;
-            p[0x116] = 0;
+            menuBytes[0x1a3] = 0;
+            menuBytes[0x116] = 0;
         }
     }
-    base[0x1ff5] = 2;
+    menuFlags[0x1ff5] = 2;
 }
 #pragma opt_propagation reset
 extern "C" const u64 lbl_804769D0[];
