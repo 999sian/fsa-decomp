@@ -776,118 +776,124 @@ static inline void* menuDrawResource(const char* name) {
     MenuResourceLookup* mgr=*(MenuResourceLookup**)(lbl_8053AAF8+0xa4);
     return mgr->find(0x534f4220,name);
 }
-#pragma dont_inline off
-#pragma opt_loop_invariants off
-#pragma opt_common_subs off
-extern "C" void fn_803BE3D8(void* a) {
-    u8* p=(u8*)a;
-    JGeometry::TVec3<f32> pos1,pos2,pos;
-    u8* base=(u8*)lbl_804765D0;
-    (*(s16*)(p+0xdc))++;
-    if(*(s16*)(p+0xdc)>=0x36) *(s16*)(p+0xdc)=0;
-    if(*(s32*)(p+0xd0)!=0) {
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
+#pragma opt_strength_reduction on
+extern "C" void fn_803BE3D8(u8* p) {
+    JGeometry::TVec3<f32> pos1, pos2, pos;
+    (*(s16*)(p + 0xdc))++;
+    if (*(s16*)(p + 0xdc) >= 0x36) *(s16*)(p + 0xdc) = 0;
+    if (*(s32*)(p + 0xd0) != 0) {
         DrawRec rec1;
         DrawRec rec2;
-        const u64* key1=(const u64*)(base+0x478);
-        const u64* key2=(const u64*)(base+0x438);
-        const s32* icons=(const s32*)(base+0x818);
-        for(s32 i=0;i<8;i++,key1++,key2++,icons++) {
+        for (s32 i = 0; i < 8; i++) {
             {
-    f32 width;
-    J2DPane* pane=(J2DPane*)keyObj(*(void**)(p+4),*key1);
-    width=pane->mBounds.f.x-pane->mBounds.i.x;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key1);
-    pos1.x=lbl_8054347C*(width*lbl_80543480+pane->mGlobalBounds.i.x)/(f32)(int)JUTVideo::getManager()->getFbWidth();
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key1);
-    width=pane->mBounds.f.y-pane->mBounds.i.y;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key1);
-    pos1.y=lbl_80543484*(lbl_80543488+(width*lbl_80543480+pane->mGlobalBounds.i.y))/(f32)(int)JUTVideo::getManager()->getEfbHeight();
-    pos1.z=0.0f;
-}
+                f32 width;
+                J2DPane* pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldRightNames[i]);
+                width = pane->mBounds.f.x - pane->mBounds.i.x;
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldRightNames[i]);
+                pos1.x = lbl_8054347C * (width * lbl_80543480 + pane->mGlobalBounds.i.x) / (f32)(int)JUTVideo::getManager()->getFbWidth();
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldRightNames[i]);
+                width = pane->mBounds.f.y - pane->mBounds.i.y;
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldRightNames[i]);
+                pos1.y = lbl_80543484 * (lbl_80543488 + (width * lbl_80543480 + pane->mGlobalBounds.i.y)) / (f32)(int)JUTVideo::getManager()->getEfbHeight();
+                pos1.z = 0.0f;
+            }
             {
-    f32 width;
-    J2DPane* pane=(J2DPane*)keyObj(*(void**)(p+4),*key2);
-    width=pane->mBounds.f.x-pane->mBounds.i.x;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key2);
-    pos2.x=lbl_8054347C*(width*lbl_80543480+pane->mGlobalBounds.i.x)/(f32)(int)JUTVideo::getManager()->getFbWidth();
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key2);
-    width=pane->mBounds.f.y-pane->mBounds.i.y;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key2);
-    pos2.y=lbl_80543484*(lbl_80543488+(width*lbl_80543480+pane->mGlobalBounds.i.y))/(f32)(int)JUTVideo::getManager()->getEfbHeight();
-    pos2.z=0.0f;
-}
-            rec1.b26=0;
-            ((u8*)&rec1.w10)[0]=0;((u8*)&rec1.w10)[1]=0;((u8*)&rec1.w10)[2]=0;
-            ((u8*)&rec1.w10)[3]=((u8*)keyObj(*(void**)(p+4),*key1))[0xb2];
-            ((u8*)&rec2.w10)[3]=((u8*)keyObj(*(void**)(p+4),*key2))[0xb2];
-            rec2.b26=0;
-            f32 rect[4];rect[0]=0.0f;rect[1]=0.0f;rect[2]=lbl_8054347C;rect[3]=lbl_80543484;
-            fn_8013B414(lbl_8053AB10,rect,1);
-            if(i==6) {
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos1,menuDrawResource((const char*)base+0x830),0xab,&rec1,lbl_80543478,lbl_80543478);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos2,menuDrawResource((const char*)base+0x830),0xab,&rec2,lbl_80543478,lbl_80543478);
-            } else if(i==7) {
-                rec1.ids[7]=12;rec2.ids[7]=12;
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos1,menuDrawResource((const char*)base+0x844),0x10,&rec1,lbl_80543478,lbl_80543478);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos2,menuDrawResource((const char*)base+0x844),0x10,&rec2,lbl_80543478,lbl_80543478);
+                f32 width;
+                J2DPane* pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldLeftNames[i]);
+                width = pane->mBounds.f.x - pane->mBounds.i.x;
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldLeftNames[i]);
+                pos2.x = lbl_8054347C * (width * lbl_80543480 + pane->mGlobalBounds.i.x) / (f32)(int)JUTVideo::getManager()->getFbWidth();
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldLeftNames[i]);
+                width = pane->mBounds.f.y - pane->mBounds.i.y;
+                pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldLeftNames[i]);
+                pos2.y = lbl_80543484 * (lbl_80543488 + (width * lbl_80543480 + pane->mGlobalBounds.i.y)) / (f32)(int)JUTVideo::getManager()->getEfbHeight();
+                pos2.z = 0.0f;
+            }
+            rec1.b26 = 0;
+            ((u8*)&rec1.w10)[0] = 0;
+            ((u8*)&rec1.w10)[1] = 0;
+            ((u8*)&rec1.w10)[2] = 0;
+            ((u8*)&rec1.w10)[3] = ((u8*)keyObj(*(void**)(p + 4), sWorldRightNames[i]))[0xb2];
+            ((u8*)&rec2.w10)[3] = ((u8*)keyObj(*(void**)(p + 4), sWorldLeftNames[i]))[0xb2];
+            rec2.b26 = 0;
+            f32 rect[4];
+            rect[0] = 0.0f;
+            rect[1] = 0.0f;
+            rect[2] = lbl_8054347C;
+            rect[3] = lbl_80543484;
+            fn_8013B414(lbl_8053AB10, rect, 1);
+            if (i == 6) {
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos1, menuDrawResource("enemy_both2_sob.bin"), 0xab, &rec1, lbl_80543478, lbl_80543478);
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos2, menuDrawResource("enemy_both2_sob.bin"), 0xab, &rec2, lbl_80543478, lbl_80543478);
+            } else if (i == 7) {
+                rec1.ids[7] = 12;
+                rec2.ids[7] = 12;
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos1, menuDrawResource("player_sob.bin"), 0x10, &rec1, lbl_80543478, lbl_80543478);
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos2, menuDrawResource("player_sob.bin"), 0x10, &rec2, lbl_80543478, lbl_80543478);
             } else {
-                s32 id=*icons+8;
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos1,menuDrawResource((const char*)base+0x854),id,&rec1,lbl_80543478,lbl_80543478);
-                id=*icons+8;
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos2,menuDrawResource((const char*)base+0x854),id,&rec2,lbl_80543478,lbl_80543478);
+                s32 id = sBossIcons[i] + 8;
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos1, menuDrawResource("enemy_gc_sob.bin"), id, &rec1, lbl_80543478, lbl_80543478);
+                id = sBossIcons[i] + 8;
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos2, menuDrawResource("enemy_gc_sob.bin"), id, &rec2, lbl_80543478, lbl_80543478);
             }
         }
     } else {
-        const u64* key=(const u64*)(base+0x400);
-        const s32* icons=(const s32*)(base+0x818);
-        for(s32 i=0;i<8;i++,key++,icons++) {
-            if(i<7 && *(s32*)(p+0xb8+i*4)!=0) {
+        for (s32 i = 0; i < 8; i++) {
+            if (i < 7 && *(s32*)(p + 0xb8 + i * 4) != 0) {
                 DrawRec rec;
-                rec.b26=0;
-                ((u8*)&rec.w10)[3]=((u8*)keyObj(*(void**)(p+4),*key))[0xb2];
-                if(i==6) {
+                rec.b26 = 0;
+                ((u8*)&rec.w10)[3] = ((u8*)keyObj(*(void**)(p + 4), sWorldNames[i]))[0xb2];
+                if (i == 6) {
                     {
-    f32 width;
-    J2DPane* pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    width=pane->mBounds.f.x-pane->mBounds.i.x;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    pos.x=lbl_80543458+lbl_8054347C*(width*lbl_80543480+pane->mGlobalBounds.i.x)/(f32)(int)JUTVideo::getManager()->getFbWidth();
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    width=pane->mBounds.f.y-pane->mBounds.i.y;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    pos.y=lbl_80543484*(lbl_8054348C+(width*lbl_80543480+pane->mGlobalBounds.i.y))/(f32)(int)JUTVideo::getManager()->getEfbHeight();
-    pos.z=lbl_80543458;
-}
-                    f32 rect[4];rect[0]=lbl_80543458;rect[1]=lbl_80543458;rect[2]=lbl_8054347C;rect[3]=lbl_80543484;
-                    fn_8013B414(lbl_8053AB10,rect,1);
-                    s32 id=(*(s16*)(p+0xdc)%27)/9+0x21b;
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos,menuDrawResource((const char*)base+0x854),id,&rec,lbl_80543478,lbl_80543478);
+                        f32 width;
+                        J2DPane* pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        width = pane->mBounds.f.x - pane->mBounds.i.x;
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        pos.x = lbl_80543458 + lbl_8054347C * (width * lbl_80543480 + pane->mGlobalBounds.i.x) / (f32)(int)JUTVideo::getManager()->getFbWidth();
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        width = pane->mBounds.f.y - pane->mBounds.i.y;
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        pos.y = lbl_80543484 * (lbl_8054348C + (width * lbl_80543480 + pane->mGlobalBounds.i.y)) / (f32)(int)JUTVideo::getManager()->getEfbHeight();
+                        pos.z = lbl_80543458;
+                    }
+                    f32 rect[4];
+                    rect[0] = lbl_80543458;
+                    rect[1] = lbl_80543458;
+                    rect[2] = lbl_8054347C;
+                    rect[3] = lbl_80543484;
+                    fn_8013B414(lbl_8053AB10, rect, 1);
+                    s32 id = (*(s16*)(p + 0xdc) % 27) / 9 + 0x21b;
+                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, menuDrawResource("enemy_gc_sob.bin"), id, &rec, lbl_80543478, lbl_80543478);
                 } else {
                     {
-    f32 width;
-    J2DPane* pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    width=pane->mBounds.f.x-pane->mBounds.i.x;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    pos.x=lbl_80543458+lbl_8054347C*(width*lbl_80543480+pane->mGlobalBounds.i.x)/(f32)(int)JUTVideo::getManager()->getFbWidth();
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    width=pane->mBounds.f.y-pane->mBounds.i.y;
-    pane=(J2DPane*)keyObj(*(void**)(p+4),*key);
-    pos.y=lbl_80543484*(lbl_80543490+(width*lbl_80543480+pane->mGlobalBounds.i.y))/(f32)(int)JUTVideo::getManager()->getEfbHeight();
-    pos.z=lbl_80543458;
-}
-                    f32 rect[4];rect[0]=lbl_80543458;rect[1]=lbl_80543458;rect[2]=lbl_8054347C;rect[3]=lbl_80543484;
-                    fn_8013B414(lbl_8053AB10,rect,1);
-                    s32 id=*(s16*)(p+0xdc)/9+*icons;
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10+0x20),&pos,menuDrawResource((const char*)base+0x854),id,&rec,lbl_80543478,lbl_80543478);
+                        f32 width;
+                        J2DPane* pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        width = pane->mBounds.f.x - pane->mBounds.i.x;
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        pos.x = lbl_80543458 + lbl_8054347C * (width * lbl_80543480 + pane->mGlobalBounds.i.x) / (f32)(int)JUTVideo::getManager()->getFbWidth();
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        width = pane->mBounds.f.y - pane->mBounds.i.y;
+                        pane = (J2DPane*)keyObj(*(void**)(p + 4), sWorldNames[i]);
+                        pos.y = lbl_80543484 * (lbl_80543490 + (width * lbl_80543480 + pane->mGlobalBounds.i.y)) / (f32)(int)JUTVideo::getManager()->getEfbHeight();
+                        pos.z = lbl_80543458;
+                    }
+                    f32 rect[4];
+                    rect[0] = lbl_80543458;
+                    rect[1] = lbl_80543458;
+                    rect[2] = lbl_8054347C;
+                    rect[3] = lbl_80543484;
+                    fn_8013B414(lbl_8053AB10, rect, 1);
+                    s32 id = *(s16*)(p + 0xdc) / 9 + sBossIcons[i];
+                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &pos, menuDrawResource("enemy_gc_sob.bin"), id, &rec, lbl_80543478, lbl_80543478);
                 }
             }
         }
     }
     fn_8013B490(lbl_8053AB10);
 }
-#pragma opt_common_subs reset
-#pragma opt_loop_invariants reset
-#pragma dont_inline reset
+#pragma opt_strength_reduction reset
 
 #pragma opt_propagation off
 extern "C" void fn_803BF004(char* pc) {
