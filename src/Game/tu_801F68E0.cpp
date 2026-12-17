@@ -240,20 +240,22 @@ extern "C" s32 fn_801F7A6C(ActorPool* pool) {
     return n;
 }
 
-#pragma opt_common_subs off
-extern "C" s32 fn_801F7AB8(const ActorPool* pool, u32 type, s32 exceptId) {
+#pragma opt_lifetimes off
+extern "C" s32 fn_801F7AB8(ActorPool* pool, u32 type, s32 exceptId) {
     s32 n = 0;
-    s32 count = pool->mCount;
-    for (s32 i=0;i<count;++i) {
-        if(pool->mActors[i] && pool->mActors[i]->mActive &&
-           type==pool->mActors[i]->mType && exceptId!=pool->mActors[i]->mId) {
-            *(bool*)&pool->mActors[i]->mActive=false;
-            ++n;
+    u8 inactive = 0;
+    s32 count = pool->getNum();
+    for (s32 i = 0; i < count; i++) {
+        if (pool->get(i) != NULL && pool->get(i)->mActive && type == pool->get(i)->mType &&
+            exceptId != pool->get(i)->mId)
+        {
+            pool->get(i)->mActive = inactive;
+            n++;
         }
     }
     return n;
 }
-#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
 static inline void syncPlayerHandles() {
     fn_802D6A9C();
     for (s32 i = 0; i < 4; i++) {
@@ -507,14 +509,21 @@ extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* coun
     return TRUE;
 }
 #pragma optimization_level reset
+
+static inline f32 square(f32 x) { return x * x; }
+
 extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     s32 id = -1;
     f32 best = 1000000.0f;
     for (s32 i = 0; i < pool->mCount; i++) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->m1a8 == 1) {
-            f32 dx = pos[0] - pool->mActors[i]->mX;
+            f32 y;
+            f32 dx;
+            f32 dy;
+            dx = pos[0] - pool->mActors[i]->mX;
+            y = pos[1];
+            dy = y - pool->mActors[i]->mY;
             f32 dx2 = dx * dx;
-            f32 dy = pos[1] - pool->mActors[i]->mY;
             f32 dy2 = dy * dy;
             f32 d = dx2 + dy2;
             if (d < best) {
