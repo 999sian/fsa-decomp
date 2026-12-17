@@ -1,5 +1,6 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Opga.h"
 struct OPGA_Vec {
     f32 x, y, z;
 };
