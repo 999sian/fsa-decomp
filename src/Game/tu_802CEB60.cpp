@@ -55,80 +55,82 @@ extern "C" void fn_802CEBEC(void* this_, void* b, void* c) {
     fn_801F132C(this_, b, c, (char*)this_ + 0x23c);
 }
 
-extern "C" void fn_802CEC10(char* p) {
-    if (*(s32*)(p + 0x234) == 1) {
-        if (*(s32*)(p + 0x230) == 4) {
+// Spawns the breakable actor's configured reward, then deactivates it.
+extern "C" void fn_802CEC10(char* actor) {
+    BreakableDropActor* drop = (BreakableDropActor*)actor;
+    if (drop->dropMode == BREAKABLE_SCATTER_DROPS) {
+        if (drop->dropKind == BREAKABLE_DROP_CHANCE_HEART) {
             if (fn_801CD664(100) < 60) {
-                Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
             }
-        } else if (*(s32*)(p + 0x238) == 3) {
-            f32 y1 = *(f32*)(p + 0x10);
-            s32 r1 = fn_801CD664(13) - 6;
-            f32 dx1 = (f32)r1;
-            YasiVec v1(*(f32*)(p + 0xc) + dx1, y1, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), &v1, 0, -1, -1);
-            f32 y2 = *(f32*)(p + 0x10);
-            s32 r2 = fn_801CD664(13) - 6;
-            f32 dx2 = (f32)r2;
-            YasiVec v2(*(f32*)(p + 0xc) + dx2, y2, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), &v2, 0, -1, -1);
-        } else if (*(s32*)(p + 0x238) == 2) {
-            s32 ry = fn_801CD664(13) - 6;
-            f32 dy = (f32)ry;
-            f32 y = *(f32*)(p + 0x10) + dy;
-            s32 rx = fn_801CD664(13) - 6;
-            f32 dx = (f32)rx;
-            YasiVec v(*(f32*)(p + 0xc) + dx, y, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 0x4), &v, 0x262d01, -1, -1);
+        } else if (drop->variant == BREAKABLE_VARIANT_TWO_HEARTS) {
+            f32 firstY = drop->position.y;
+            s32 firstOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 firstOffsetX = (f32)firstOffset;
+            YasiVec firstHeartPosition(drop->position.x + firstOffsetX, firstY, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'HART', drop->room, &firstHeartPosition, 0, -1, -1);
+            f32 secondY = drop->position.y;
+            s32 secondOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 secondOffsetX = (f32)secondOffset;
+            YasiVec secondHeartPosition(drop->position.x + secondOffsetX, secondY, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'HART', drop->room, &secondHeartPosition, 0, -1, -1);
+        } else if (drop->variant == BREAKABLE_VARIANT_EFFECT) {
+            s32 offsetY = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 dy = (f32)offsetY;
+            f32 y = drop->position.y + dy;
+            s32 offsetX = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 dx = (f32)offsetX;
+            YasiVec rupeePosition(drop->position.x + dx, y, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &rupeePosition, 0x262d01, -1, -1);
         } else {
-            s32 ry = fn_801CD664(13) - 6;
-            f32 dy = (f32)ry;
-            f32 y = *(f32*)(p + 0x10) + dy;
-            s32 rx = fn_801CD664(13) - 6;
-            f32 dx = (f32)rx;
-            YasiVec v(*(f32*)(p + 0xc) + dx, y, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 0x4), &v, 0x262d00, -1, -1);
+            s32 offsetY = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 dy = (f32)offsetY;
+            f32 y = drop->position.y + dy;
+            s32 offsetX = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 dx = (f32)offsetX;
+            YasiVec rupeePosition(drop->position.x + dx, y, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &rupeePosition, 0x262d00, -1, -1);
         }
-    } else if (*(s32*)(p + 0x238) != 2 && !fn_802DEBF8()) {
-        if (*(s32*)(p + 0x230) < 1) {
-            s32 r = fn_801CD664(100);
-            if (*(s32*)(p + 0x238) == 0) {
-                if (r >= 40 && r <= 60) {
-                    if (r & 1) {
-                        if (*(f32*)(p + 0x14) > 0.0f) {
-                            Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 0x4), p + 0xc, 0x260a00, -1, -1);
+    } else if (drop->variant != BREAKABLE_VARIANT_EFFECT && !fn_802DEBF8()) {
+        if (drop->dropKind < 1) {
+            s32 roll = fn_801CD664(100);
+            if (drop->variant == BREAKABLE_VARIANT_STANDARD) {
+                if (roll >= 40 && roll <= 60) {
+                    if (roll & 1) {
+                        if (drop->position.z > 0.0f) {
+                            Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &drop->position, 0x260a00, -1, -1);
                         } else {
-                            Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 0x4), p + 0xc, 0x260000, -1, -1);
+                            Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &drop->position, 0x260000, -1, -1);
                         }
                     } else {
-                        Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+                        Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
                     }
                 }
-            } else if (r <= 10) {
-                if (r & 1) {
-                    Actor_CreateByID(GetActorPool(), 0x52555059, *(u32*)(p + 0x4), p + 0xc, 0x260000, -1, -1);
+            } else if (roll <= 10) {
+                if (roll & 1) {
+                    Actor_CreateByID(GetActorPool(), 'RUPY', drop->room, &drop->position, 0x260000, -1, -1);
                 } else {
-                    Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
+                    Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
                 }
             }
-        } else if (*(s32*)(p + 0x230) == 1) {
-            Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
-        } else if (*(s32*)(p + 0x230) == 2) {
-            Actor_CreateByID(GetActorPool(), 0x4d54424f, *(u32*)(p + 0x4), p + 0xc, 0, -1, -1);
-        } else if (*(s32*)(p + 0x230) == 3) {
-            f32 y1 = *(f32*)(p + 0x10);
-            s32 r1 = fn_801CD664(13) - 6;
-            f32 dx1 = (f32)r1;
-            YasiVec v1(*(f32*)(p + 0xc) + dx1, y1, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), &v1, 0, -1, -1);
-            f32 y2 = *(f32*)(p + 0x10);
-            s32 r2 = fn_801CD664(13) - 6;
-            f32 dx2 = (f32)r2;
-            YasiVec v2(*(f32*)(p + 0xc) + dx2, y2, 0.0f);
-            Actor_CreateByID(GetActorPool(), 0x48415254, *(u32*)(p + 0x4), &v2, 0, -1, -1);
+        } else if (drop->dropKind == BREAKABLE_DROP_HEART) {
+            Actor_CreateByID(GetActorPool(), 'HART', drop->room, &drop->position, 0, -1, -1);
+        } else if (drop->dropKind == BREAKABLE_DROP_MTBO) {
+            Actor_CreateByID(GetActorPool(), 'MTBO', drop->room, &drop->position, 0, -1, -1);
+        } else if (drop->dropKind == BREAKABLE_DROP_TWO_HEARTS) {
+            f32 firstY = drop->position.y;
+            s32 firstOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 firstOffsetX = (f32)firstOffset;
+            YasiVec firstHeartPosition(drop->position.x + firstOffsetX, firstY, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'HART', drop->room, &firstHeartPosition, 0, -1, -1);
+            f32 secondY = drop->position.y;
+            s32 secondOffset = fn_801CD664(BREAKABLE_DROP_SCATTER_RANGE) - BREAKABLE_DROP_SCATTER_RADIUS;
+            f32 secondOffsetX = (f32)secondOffset;
+            YasiVec secondHeartPosition(drop->position.x + secondOffsetX, secondY, 0.0f);
+            Actor_CreateByID(GetActorPool(), 'HART', drop->room, &secondHeartPosition, 0, -1, -1);
         }
     }
-    *(u8*)(p + 0x11c) = 0;
+    drop->active = 0;
 }
 
 extern "C" void fn_802CF130(char* p) {
