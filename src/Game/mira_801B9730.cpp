@@ -181,142 +181,143 @@ static inline s32 mira_rndPick(s32 a, s32 b) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_801B9DD4(char* p, s32 state) {
-    *(u32*)(p + 0x230) &= ~0x8000;
-    switch (state) {
+// Enters a Mira state, selecting its animation and starting particle and sound effects for state 3.
+extern "C" void fn_801B9DD4(char* mira, s32 nextState) {
+    *(u32*)(mira + 0x230) &= ~0x8000;
+    switch (nextState) {
     case 0:
-        if (*(s32*)(p + 0x248) != 0) {
-            *(u32*)(p + 0x230) |= 0x8000;
-            *(f32*)(p + 0x258) = lbl_8053EB7C;
+        if (*(s32*)(mira + 0x248) != 0) {
+            *(u32*)(mira + 0x230) |= 0x8000;
+            *(f32*)(mira + 0x258) = lbl_8053EB7C;
         }
-        *(s32*)(p + 0x250) = fn_801CD664(0x3d) + 0x3c;
-        fn_801D22A0(p + 0x270, *(u32*)(p + 0x98), 2);
+        *(s32*)(mira + 0x250) = fn_801CD664(0x3d) + 0x3c;
+        fn_801D22A0(mira + 0x270, *(u32*)(mira + 0x98), 2);
         break;
     case 1:
-        *(f32*)(p + 0x254) = lbl_8053EB7C;
-        *(f32*)(p + 0x258) = lbl_8053EB7C;
-        fn_801D22DC(p + 0x270, *(u32*)(p + 0x98) + 4, 0, 0);
+        *(f32*)(mira + 0x254) = lbl_8053EB7C;
+        *(f32*)(mira + 0x258) = lbl_8053EB7C;
+        fn_801D22DC(mira + 0x270, *(u32*)(mira + 0x98) + 4, 0, 0);
         break;
     case 2: {
-        *(f32*)(p + 0x254) = lbl_8053EB7C;
-        *(f32*)(p + 0x258) = lbl_8053EB7C;
-        s32 dir = 0;
-        s32 cur = *(s32*)(p + 0x98);
-        switch (*(u32*)(p + 0x278)) {
+        *(f32*)(mira + 0x254) = lbl_8053EB7C;
+        *(f32*)(mira + 0x258) = lbl_8053EB7C;
+        s32 currentFacing = 0;
+        s32 targetFacing = *(s32*)(mira + 0x98);
+        switch (*(u32*)(mira + 0x278)) {
         case 0: case 4: case 12: case 14:
-            dir = 0;
+            currentFacing = 0;
             break;
         case 1: case 5: case 13: case 15:
-            dir = 1;
+            currentFacing = 1;
             break;
         case 2: case 6: case 8: case 10:
-            dir = 2;
+            currentFacing = 2;
             break;
         case 3: case 7: case 9: case 11:
-            dir = 3;
+            currentFacing = 3;
             break;
         }
-        s32 first = 8;
-        s32 anim = first;
-        switch (dir) {
+        s32 firstTurnSequence = 8;
+        s32 turnSequence = firstTurnSequence;
+        switch (currentFacing) {
         case 0:
-            switch (cur) {
+            switch (targetFacing) {
             case 2:
-                anim = first;
+                turnSequence = firstTurnSequence;
                 break;
             case 3:
-                anim = 9;
+                turnSequence = 9;
                 break;
             default:
-                anim = mira_rndPick(8, 9);
+                turnSequence = mira_rndPick(8, 9);
                 break;
             }
             break;
         case 1:
-            switch (cur) {
+            switch (targetFacing) {
             case 2:
-                anim = 10;
+                turnSequence = 10;
                 break;
             case 3:
-                anim = 11;
+                turnSequence = 11;
                 break;
             default:
-                anim = mira_rndPick(10, 11);
+                turnSequence = mira_rndPick(10, 11);
                 break;
             }
             break;
         case 2:
-            switch (cur) {
+            switch (targetFacing) {
             case 0:
-                anim = 12;
+                turnSequence = 12;
                 break;
             case 1:
-                anim = 13;
+                turnSequence = 13;
                 break;
             default:
-                anim = mira_rndPick(12, 13);
+                turnSequence = mira_rndPick(12, 13);
                 break;
             }
             break;
         case 3:
-            switch (cur) {
+            switch (targetFacing) {
             case 0:
-                anim = 14;
+                turnSequence = 14;
                 break;
             case 1:
-                anim = 15;
+                turnSequence = 15;
                 break;
             default:
-                anim = mira_rndPick(14, 15);
+                turnSequence = mira_rndPick(14, 15);
                 break;
             }
             break;
         }
-        fn_801D22DC(p + 0x270, anim, 0, 0);
+        fn_801D22DC(mira + 0x270, turnSequence, 0, 0);
         break;
     }
     case 3: {
-        *(f32*)(p + 0x254) = lbl_8053EB7C;
-        *(f32*)(p + 0x258) = lbl_8053EB7C;
-        *(f32*)(p + 0x3c) = lbl_8053EB7C;
-        *(f32*)(p + 0x40) = lbl_8053EB7C;
-        *(f32*)(p + 0x44) = lbl_8053EB7C;
-        *(f32*)(p + 0x60) = lbl_8053EB70;
-        *(f32*)(p + 0x64) = lbl_8053EB70;
-        *(f32*)(p + 0x68) = lbl_8053EB90;
-        *(f32*)(p + 0x6c) = lbl_8053EB90;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(f32*)(p + 0x80) = lbl_8053EB70;
-        *(f32*)(p + 0x84) = lbl_8053EB70;
-        *(f32*)(p + 0x88) = lbl_8053EB90;
-        *(f32*)(p + 0x8c) = lbl_8053EB90;
-        *(u32*)(p + 0xb0) = 0;
-        *(u32*)(p + 0x230) |= 0x300;
-        *(u32*)(p + 0x108) = 1;
-        MiraRGB c = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
-        MiraEmitter* e[3];
-        SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[0] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[1] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
-        e[2] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
-        SpawnParticleEffect(*(u32*)(p + 0x4), (f32*)(p + 0xc), 0x54f, 0, 0, 0, 0, 1, lbl_8053EB70);
-        MiraEmitter** it = e;
-        for (int i = 0; i < 3; i++, it++) {
-            if (*it != 0) {
-                (*it)->setColor(c);
+        *(f32*)(mira + 0x254) = lbl_8053EB7C;
+        *(f32*)(mira + 0x258) = lbl_8053EB7C;
+        *(f32*)(mira + 0x3c) = lbl_8053EB7C;
+        *(f32*)(mira + 0x40) = lbl_8053EB7C;
+        *(f32*)(mira + 0x44) = lbl_8053EB7C;
+        *(f32*)(mira + 0x60) = lbl_8053EB70;
+        *(f32*)(mira + 0x64) = lbl_8053EB70;
+        *(f32*)(mira + 0x68) = lbl_8053EB90;
+        *(f32*)(mira + 0x6c) = lbl_8053EB90;
+        *(f32*)(mira + 0x70) = *(f32*)(mira + 0x60);
+        *(f32*)(mira + 0x74) = *(f32*)(mira + 0x64);
+        *(f32*)(mira + 0x78) = *(f32*)(mira + 0x68);
+        *(f32*)(mira + 0x7c) = *(f32*)(mira + 0x6c);
+        *(f32*)(mira + 0x80) = lbl_8053EB70;
+        *(f32*)(mira + 0x84) = lbl_8053EB70;
+        *(f32*)(mira + 0x88) = lbl_8053EB90;
+        *(f32*)(mira + 0x8c) = lbl_8053EB90;
+        *(u32*)(mira + 0xb0) = 0;
+        *(u32*)(mira + 0x230) |= 0x300;
+        *(u32*)(mira + 0x108) = 1;
+        MiraRGB effectColor = *(MiraRGB*)(*(char**)(lbl_8053AB10 + 0x2c) + 4);
+        MiraEmitter* emitters[3];
+        SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x329, 0, 0, 0, 0, 1, lbl_8053EB70);
+        emitters[0] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x32a, 0, 0, 0, 0, 1, lbl_8053EB70);
+        emitters[1] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x41b, 0, 0, 0, 0, 1, lbl_8053EB70);
+        emitters[2] = (MiraEmitter*)SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x41c, 0, 0, 0, 0, 1, lbl_8053EB70);
+        SpawnParticleEffect(*(u32*)(mira + 0x4), (f32*)(mira + 0xc), 0x54f, 0, 0, 0, 0, 1, lbl_8053EB70);
+        MiraEmitter** emitter = emitters;
+        for (int effectIndex = 0; effectIndex < 3; effectIndex++, emitter++) {
+            if (*emitter != 0) {
+                (*emitter)->setColor(effectColor);
             }
         }
-        fn_801F0E34(p, 0x5007e, 0);
-        fn_801F0E34(p, 0x40003, 0);
-        *(u8*)(p + 0x11d) = 0;
+        fn_801F0E34(mira, 0x5007e, 0);
+        fn_801F0E34(mira, 0x40003, 0);
+        *(u8*)(mira + 0x11d) = 0;
         break;
     }
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    *(s32*)(mira + 0x24c) = 0;
+    *(s32*)(mira + 0x248) = nextState;
 }
 #pragma opt_propagation reset
 static inline bool mira_chk(char* p, u32 f) { return *(s32*)(p + 0x230) & f; }
