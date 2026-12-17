@@ -2502,87 +2502,63 @@ static inline void markSubRead(s32 p, u8* sub) {
     fn_802D46D8(fn_802D6A9C(), p, *(u32*)(sub + 0x20), 1);
 }
 #pragma opt_lifetimes on
-extern "C" u8 fn_80384C58(s32 param_1, s32 param_2) {
-    s32 a = resolvePlayer(param_1);
-    s32 b;
-    const u32* bits;
-    s32 k;
-    s32 found;
-    u8 c;
-    u16 flags;
-
-    b = resolvePlayer(a);
-    if (((u8*)lbl_8053AD78->sub[b])[0x24] == 0) {
+extern "C" u8 fn_80384C58(s32 p, s32 q) {
+    s32 slot = resolvePlayer(p);
+    if (isActive(slot) == 0) {
         return 1;
     }
-    b = resolvePlayer(a);
-    if (((u8*)lbl_8053AD78->sub[b])[0x24] != 5) {
-        b = resolvePlayer(a);
-        if (((u8*)lbl_8053AD78->sub[b])[0x24] != 8) {
-            goto fail;
+    if (isActive(slot) == 5 || isActive(slot) == 8) {
+        if (((u8*)lbl_8053AD78->sub[resolvePlayer(slot)])[0x40] == 0) {
+            u8 ok;
+            u16 flags = SUBFLAGS(slot);
+            if (((flags >> 2) & 1) == 0) {
+                if (flags & 0x800) {
+                    ok = 1;
+                } else {
+                    ok = fn_8022FB1C(p, q);
+                }
+                if (ok && releasePlayers(p)) {
+                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                    if (isActive(slot) == 8) {
+                        removeActive(slot);
+                        if (!(SUBFLAGS(slot) & 0x40)) {
+                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                        }
+                    }
+                    u8 first = 1, second = 0;
+                    void* sub = lbl_8053AD78->sub[slot];
+                    flags = *(u16*)((u8*)sub + 0x28);
+                    if (((flags >> 3) & 1) || (flags & 0x80)) first = 0;
+                    if ((flags & 0x800) == 0) second = 1;
+                    fn_80391678(sub);
+                    fn_803895EC((s32)lbl_8053AD78, p, q, first, second);
+                    return 1;
+                }
+            } else {
+                if (flags & 0x800) {
+                    ok = 1;
+                } else {
+                    ok = fn_8022FB1C(p, q);
+                }
+                if (ok) {
+                    markRead(slot, *(u32*)((u8*)lbl_8053AD78->sub[slot] + 0x20));
+                    if (isActive(slot) == 8) {
+                        removeActive(slot);
+                        if (!(SUBFLAGS(slot) & 0x40)) {
+                            fn_80458880(lbl_8053AF80, 0x29, -1);
+                        }
+                    }
+                    u8 second = 0;
+                    void* sub = lbl_8053AD78->sub[slot];
+                    if (((*(u16*)((u8*)sub + 0x28) >> 11) & 1) == 0) second = 1;
+                    fn_80391678(sub);
+                    fn_803895EC((s32)lbl_8053AD78, p, q, 0, second);
+                    return 1;
+                }
+            }
         }
     }
-    b = resolvePlayer(a);
-    if (((u8*)lbl_8053AD78->sub[b])[0x40] != 0) {
-        goto fail;
-    }
-
- flags=*(u16*)((u8*)lbl_8053AD78->sub[a]+0x28);
- if(((flags>>2)&1)==0){
- if(flags&0x800)c=1;else c=fn_8022FB1C(param_1,param_2);
- if(c){
- b=resolvePlayer(param_1);
- flags=*(u16*)((u8*)lbl_8053AD78->sub[b]+0x28);
- if(((flags>>3)&1)||(flags&0x80))c=1;
- else if(lbl_8053AAF8->b7e==1)c=fn_8023061C(b,0);
- else {
- s32 players[4]; s32 j; s32* entry; s32* first;
- first=players;entry=first;
- for(j=0;j<4;j++,entry++){*entry=-1;if(fn_8023F264(j)==1)*entry=j;}
- {for(k=0;k<4;k++,first++)if(*first>=0)fn_80230224(*first,0);}
- c=1;
- }
- if(c){u32 bit=*(u32*)((u8*)lbl_8053AD78->sub[a]+0x20);
-fn_802D46D8(fn_802D6A9C(),a,bit,1);
-if (((u8*)lbl_8053AD78->sub[resolvePlayer(a)])[0x24] == 8) {
- b=resolvePlayer(a); s32 temp[4]; s32 j, offset; s32* out;
- for(j=offset=0,out=temp;j<lbl_8053AD78->wf8;offset+=4,out++,j++) {
- *out=*(s32*)((u8*)lbl_8053AD78+offset+0xfc);
- if(*(s32*)((u8*)lbl_8053AD78+offset+0xfc)==(int)b){*(s32*)((u8*)lbl_8053AD78+offset+0xfc)=-1;found=j;}
- }
- lbl_8053AD78->wf8--;
- for(;found<lbl_8053AD78->wf8;found++)lbl_8053AD78->wfc[found]=temp[found+1];
- lbl_8053AD78->wfc[lbl_8053AD78->wf8]=-1;
- if((*(u16*)((u8*)lbl_8053AD78->sub[a]+0x28)&0x40)==0)fn_80458880(lbl_8053AF80,0x29,-1);
-}
- u8 first=1,second=0;
- void* sub=lbl_8053AD78->sub[a]; flags=*(u16*)((u8*)sub+0x28);
- if(((flags>>3)&1)||(flags&0x80))first=0;
- if((flags&0x800)==0)second=1;
- fn_80391678(sub);
- fn_803895EC((s32)lbl_8053AD78,param_1,param_2,first,second);return 1;
- }}}
- else {
- if(flags&0x800)c=1;else c=fn_8022FB1C(param_1,param_2);
- if(c){u32 bit=*(u32*)((u8*)lbl_8053AD78->sub[a]+0x20);
-fn_802D46D8(fn_802D6A9C(),a,bit,1);
-if (((u8*)lbl_8053AD78->sub[resolvePlayer(a)])[0x24] == 8) {
- b=resolvePlayer(a); s32 temp[4]; s32 j, offset; s32* out;
- for(j=offset=0,out=temp;j<lbl_8053AD78->wf8;offset+=4,out++,j++) {
- *out=*(s32*)((u8*)lbl_8053AD78+offset+0xfc);
- if(*(s32*)((u8*)lbl_8053AD78+offset+0xfc)==(int)b){*(s32*)((u8*)lbl_8053AD78+offset+0xfc)=-1;found=j;}
- }
- lbl_8053AD78->wf8--;
- for(;found<lbl_8053AD78->wf8;found++)lbl_8053AD78->wfc[found]=temp[found+1];
- lbl_8053AD78->wfc[lbl_8053AD78->wf8]=-1;
- if((*(u16*)((u8*)lbl_8053AD78->sub[a]+0x28)&0x40)==0)fn_80458880(lbl_8053AF80,0x29,-1);
-}
- u8 second=0;void* sub=lbl_8053AD78->sub[a];
- if(((*(u16*)((u8*)sub+0x28)>>11)&1)==0)second=1;
- fn_80391678(sub);
- fn_803895EC((s32)lbl_8053AD78,param_1,param_2,0,second);return 1;
- }}
- fail: return 0;
+    return 0;
 }
 #pragma opt_lifetimes reset
 u8 fn_80385960(s32 p) {
