@@ -492,17 +492,17 @@ extern "C" BOOL fn_801F84C4(LinkPool* pool, LinkActor* actor) {
 }
 
 // Collects the pool's active RAIL actors with this key; FALSE once max are found.
+#pragma opt_propagation off
 extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* count, s32 max) {
     s32 n = pool->mCount;
-    s32 found = 0;
-    *count = found;
-    for (s32 i = 0; i < n; i++) {
-        if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && pool->mActors[i]->mType == 'RAIL' &&
-            key == ((pool->mActors[i]->m90 >> 8) & 0xff))
-        {
-            out[*count] = pool->mActors[i];
-            found = *count;
-            *count = found + 1;
+    PoolActor** cur = (PoolActor**)pool;
+    s32 i = 0;
+    *count = i;
+    for (; i < n; cur++, i++) {
+        PoolActor* a = cur[2];
+        if (a != NULL && a->mActive && a->mType == 'RAIL' && key == ((a->m90 >> 8) & 0xff)) {
+            out[*count] = a;
+            (*count)++;
             if (*count == max) {
                 return FALSE;
             }
@@ -510,7 +510,7 @@ extern "C" BOOL fn_801F71E8(ActorPool* pool, u32 key, PoolActor** out, s32* coun
     }
     return TRUE;
 }
-#pragma optimization_level reset
+#pragma opt_propagation reset
 
 static inline f32 square(f32 x) { return x * x; }
 
