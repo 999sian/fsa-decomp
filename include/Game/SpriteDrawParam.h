@@ -35,16 +35,13 @@ struct SpriteDrawParam {
     /* 0x38 */ u32 field_38;
 };
 
-struct SpriteColorRGBA {
-    u8 r, g, b, a;
-};
-
 // The options each actor keeps for its own sprite (Actor + 0x120). Same as SpriteDrawParam,
-// but with byte colors: copying the struct copies them byte by byte, as the original does.
+// but with each color channel a direct member: only then does copying the struct copy
+// them byte by byte, as the original does.
 struct ActorDrawParam {
     /* 0x00 */ u8 mPalettes[0x10];
-    /* 0x10 */ SpriteColorRGBA mColor0;
-    /* 0x14 */ SpriteColorRGBA mColor1;
+    /* 0x10 */ u8 mColor0R, mColor0G, mColor0B, mColor0A;
+    /* 0x14 */ u8 mColor1R, mColor1G, mColor1B, mColor1A;
     /* 0x18 */ f32 (*mMatrix)[4];
     /* 0x1C */ u8 mLayer;
     /* 0x1D */ u8 mSubLayer;
