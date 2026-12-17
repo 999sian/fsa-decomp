@@ -329,22 +329,20 @@ extern "C" void fn_801E2D88(u8* this_) {
 }
 
 extern "C" void fn_801E2EE4(const Actor* this_) {
-    const u8* p=(const u8*)this_;
-    f32 y=*(f32*)(p+0x10);
-    actorApplyRectFrom(this_, *(f32*)(p+0xc)-lbl_8053F4D0, y-lbl_8053F4D0,
-        lbl_8053F4D0+*(f32*)(p+0xc), lbl_8053F4D0+y);
+    JGeometry::TBox2<f32> rect(this_->field_0C.x - 8.0f, this_->field_0C.y - 8.0f,
+                               8.0f + this_->field_0C.x, 8.0f + this_->field_0C.y);
+    fn_802397B4(&rect, this_->field_04, this_->field_198);
 }
 
 extern "C" s32 fn_801E2F40(u8* this_) {
-    s32 result;
-    u16 kind;
-    result = 0;
-    kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
+    u32 result = 0;
+    u16 kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
     switch (kind) {
     case 3:
     case 13:
     case 14:
         result = 1;
+        break;
     }
     return result;
 }
