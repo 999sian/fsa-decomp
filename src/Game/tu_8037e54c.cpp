@@ -2835,51 +2835,52 @@ fail:
 #pragma opt_lifetimes reset
 extern "C" u8 fn_8022FCF0(s32 q, s32 v);
 extern "C" void fn_8022FC54(s32 q, s32 v);
-extern "C" u8 fn_8038A42C(s32 unused, s32 p, s32 q, u32 id, s32 val, const JGeometry::TVec3<f32>* pos, u16 flags) {
-    if (!isActive(p) && (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || (flags & 0x19f))) {
-        u8 ok = 0;
+// Opens a dialogue window at the supplied position and registers its player as active.
+extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 messageIndex, s32 actorHandle, const MsgPos* position, u16 flags) {
+    if (!isActive(windowSlot) && (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(windowSlot), 0x100) || (flags & 0x19f))) {
+        u8 ready = 0;
         if (flags & 0x1000) {
-            if (fn_8037EC98(q, flags)) {
-                ok = 1;
-                SUBFLAGS(p) |= 0x800;
+            if (fn_8037EC98(sourcePlayer, flags)) {
+                ready = 1;
+                SUBFLAGS(windowSlot) |= 0x800;
             }
-        } else if (fn_8022FCF0(q, val) && fn_8037EC98(q, flags)) {
-            fn_8022FC54(q, val);
-            ok = 1;
+        } else if (fn_8022FCF0(sourcePlayer, actorHandle) && fn_8037EC98(sourcePlayer, flags)) {
+            fn_8022FC54(sourcePlayer, actorHandle);
+            ready = 1;
         }
-        if (ok) {
-            s32 snd = flags & 0x40;
-            if (snd) {
-                SUBFLAGS(p) |= 0x40;
+        if (ready) {
+            s32 suppressSound = flags & 0x40;
+            if (suppressSound) {
+                SUBFLAGS(windowSlot) |= 0x40;
             } else if (flags & 0x200) {
-                SUBFLAGS(p) |= 0x200;
+                SUBFLAGS(windowSlot) |= 0x200;
             } else if (flags & 0x400) {
-                SUBFLAGS(p) |= 0x400;
+                SUBFLAGS(windowSlot) |= 0x400;
             }
-            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
-            JGeometry::TVec3<f32> v(*pos);
-            u8* sub = (u8*)lbl_8053AD78->sub[p];
-            *(JGeometry::TVec3<f32>*)(sub + 0x50) = v;
-            *(s32*)(sub + 0x30) = val;
-            setActive(p, 6);
-            lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(p);
+            fn_80390E40(lbl_8053AD78->sub[windowSlot], messageIndex, 0);
+            JGeometry::TVec3<f32> windowPosition(*position);
+            u8* window = (u8*)lbl_8053AD78->sub[windowSlot];
+            *(JGeometry::TVec3<f32>*)(window + 0x50) = windowPosition;
+            *(s32*)(window + 0x30) = actorHandle;
+            setActive(windowSlot, 6);
+            lbl_8053AD78->wfc[lbl_8053AD78->wf8] = resolvePlayer(windowSlot);
             lbl_8053AD78->wf8++;
             if (flags & 2) {
-                SUBFLAGS(p) |= 0x80;
+                SUBFLAGS(windowSlot) |= 0x80;
             }
             if (flags & 0x80) {
-                SUBFLAGS(p) |= 0x4;
+                SUBFLAGS(windowSlot) |= 0x4;
             }
             if (flags & 4) {
-                SUBFLAGS(p) |= 0x8;
+                SUBFLAGS(windowSlot) |= 0x8;
             }
             if (flags & 0x100) {
-                SUBFLAGS(p) |= 0x100;
+                SUBFLAGS(windowSlot) |= 0x100;
             }
             if (flags & 0x4000) {
-                SUBFLAGS(p) |= 0x2000;
+                SUBFLAGS(windowSlot) |= 0x2000;
             }
-            if (!snd) {
+            if (!suppressSound) {
                 fn_80458880(lbl_8053AF80, 0x28, -1);
             }
             return 1;
