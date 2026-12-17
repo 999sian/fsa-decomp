@@ -1,6 +1,8 @@
 
 
 #include "types.h"
+#include "dolphin/pad.h"
+#include "Game/FsaModeMenu.h"
 #include "dolphin/dvd/dvd.h"
 #include "dolphin/dvd/dvdfs.h"
 #include "JSystem/J2D/J2DScreen.h"
