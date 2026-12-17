@@ -583,10 +583,13 @@ static inline J2DPane* msgSearch(u8* p, u64 tag, bool tv) {
     return ((MsgDraw*)p)->screens[p[0x1a2]]->search(tag);
 }
 static inline void msgRestoreAlphas(u8* p, const u64* tags, bool tv) {
-    for (s32 j = 0; j < 4; j++) {
-        if (tags[j]) {
-            J2DPane* pane = msgSearch(p, tags[j], tv);
-            pane->setAlpha(p[j + 0x1a5]);
+    s32 j = 0;
+    const u64* child = tags;
+    for (; j < 4; j++, child++) {
+        if (*child) {
+            J2DPane* pane = msgSearch(p, *child, tv);
+            f32 alpha = p[j + 0x1a5];
+            pane->setAlpha(alpha);
         }
     }
 }
