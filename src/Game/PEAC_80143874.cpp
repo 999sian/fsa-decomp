@@ -42,81 +42,83 @@ extern "C" u8 fn_80230188(s32);
 extern "C" u8 fn_8022DCD8(s32);
 extern "C" JGeometry::TVec3f* GetPlayerPosition(s32);
 extern "C" u8 fn_801F23BC(void*, s32, void*, void*, void*, f32*, f32*, s32);
-extern "C" void fn_80143914(u8* p) {
-    if (fn_801F3D94(p, 1) != 0 || fn_801F305C(p)) {
-        fn_801F2618(p, 0, 0);
-        *(s32*)(p + 0x23c) = 0;
-        if (*(s32*)(p + 0x230) != 0) {
-            *(s32*)(p + 0x238) = 10;
-            *(s32*)(p + 0x230) = 0;
+// Advance PEAC's patrol and chase states and animate its walk cycle.
+extern "C" void fn_80143914(u8* actorBytes) {
+    Peac* enemy = (Peac*)actorBytes;
+    if (fn_801F3D94(enemy, 1) != 0 || fn_801F305C(enemy)) {
+        fn_801F2618(enemy, 0, 0);
+        enemy->mTimers[Peac::HOLD_TIMER] = 0;
+        if (enemy->mState != Peac::WAITING) {
+            enemy->mTimers[Peac::STATE_TIMER] = 10;
+            enemy->mState = Peac::WAITING;
         }
         return;
     }
-    u8* timers = p;
-    for (int i = 0; i < 3; i++) {
-        if (*(s32*)(timers + 0x234) > 0) --*(s32*)(timers + 0x234);
-        timers += 4;
+    u8* timerBase = (u8*)enemy;
+    for (int i = 0; i < Peac::TIMER_COUNT; i++) {
+        if (((Peac*)timerBase)->mTimers[Peac::ANIMATION_TIMER] > 0) --((Peac*)timerBase)->mTimers[Peac::ANIMATION_TIMER];
+        timerBase += sizeof(s32);
     }
-    if (*(s32*)(p + 0x23c) != 0) return;
-    *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
-    fn_801F2B7C(p, -100, -1, 1);
-    u8 hit = fn_801F2618(p, 0, 0);
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
-        *(s32*)(p + 0x234) = 2;
-        ((JGeometry::TVec3f*)(p + 0x3c))->scale(0.0f);
-        if (*(s32*)(p + 0x238) == 0) {
-            ++*(s32*)(p + 0x98);
-            *(s32*)(p + 0x98) &= 1;
-            switch (*(s32*)(p + 0x98)) {
-            case 0: *(f32*)(p + 0x3c) = 1.0f; break;
-            case 1: *(f32*)(p + 0x3c) = -1.0f; break;
+    if (enemy->mTimers[Peac::HOLD_TIMER] != 0) return;
+    *(JGeometry::TVec3f*)&enemy->mPos += *(JGeometry::TVec3f*)&enemy->mVel;
+    fn_801F2B7C(enemy, -100, -1, 1);
+    u8 hitTerrain = fn_801F2618(enemy, 0, 0);
+    switch (enemy->mState) {
+    case Peac::WAITING:
+        enemy->mTimers[Peac::ANIMATION_TIMER] = 2;
+        ((JGeometry::TVec3f*)&enemy->mVel)->scale(0.0f);
+        if (enemy->mTimers[Peac::STATE_TIMER] == 0) {
+            ++enemy->field_98;
+            enemy->field_98 &= 1;
+            switch (enemy->field_98) {
+            case Peac::RIGHT: enemy->mVel.x = 1.0f; break;
+            case Peac::LEFT: enemy->mVel.x = -1.0f; break;
             }
             PopoGame* game = lbl_8053AAF8;
-            *(s32*)(p + 0x238) = 20 + (s32)(100.0f * game->rnd.get_ufloat_1());
-            *(s32*)(p + 0x230) = 1;
+            enemy->mTimers[Peac::STATE_TIMER] = 20 + (s32)(100.0f * game->rnd.get_ufloat_1());
+            enemy->mState = Peac::PATROLLING;
         }
         break;
-    case 1:
-        if (hit || *(s32*)(p + 0x238) == 0) {
+    case Peac::PATROLLING:
+        if (hitTerrain || enemy->mTimers[Peac::STATE_TIMER] == 0) {
             PopoGame* game = lbl_8053AAF8;
-            *(s32*)(p + 0x238) = 20 + (s32)(50.0f * game->rnd.get_ufloat_1());
-            *(s32*)(p + 0x230) = 0;
+            enemy->mTimers[Peac::STATE_TIMER] = 20 + (s32)(50.0f * game->rnd.get_ufloat_1());
+            enemy->mState = Peac::WAITING;
         }
-        s32 room;
+        s32 enemyRoom;
         for (s32 i = 0; i < 4; i++) {
             if (!fn_8023F264(i)) continue;
-            room = *(s32*)(p + 4);
-            if (room != fn_8023DE58(i)) continue;
+            enemyRoom = (s32)enemy->mRoom;
+            if (enemyRoom != fn_8023DE58(i)) continue;
             if (fn_80230188(i)) continue;
             if (fn_8022DCD8(i)) continue;
-            if (!((f32)__fabs(GetPlayerPosition(i)->x - *(f32*)(p + 0xc)) < 200.0f)) continue;
-            if (!((f32)__fabs(GetPlayerPosition(i)->y - *(f32*)(p + 0x10)) < 40.0f)) continue;
-            f32 out1[3], out2[3];
-            if (!fn_801F23BC(p, *(s32*)(p + 4), p + 0xc, GetPlayerPosition(i), p + 0x80, out1, out2, 0)) {
-                *(s32*)(p + 0x234) = 0;
-                *(f32*)(p + 0x3c) = 2.0f;
-                if (GetPlayerPosition(i)->x < *(f32*)(p + 0xc)) *(f32*)(p + 0x3c) = -2.0f;
+            if (!((f32)__fabs(GetPlayerPosition(i)->x - enemy->mPos.x) < 200.0f)) continue;
+            if (!((f32)__fabs(GetPlayerPosition(i)->y - enemy->mPos.y) < 40.0f)) continue;
+            f32 collisionPosition[3], collisionNormal[3];
+            if (!fn_801F23BC(actorBytes, (s32)enemy->mRoom, actorBytes + 0xc, GetPlayerPosition(i), actorBytes + 0x80, collisionPosition, collisionNormal, 0)) {
+                enemy->mTimers[Peac::ANIMATION_TIMER] = 0;
+                enemy->mVel.x = 2.0f;
+                if (GetPlayerPosition(i)->x < enemy->mPos.x) enemy->mVel.x = -2.0f;
                 PopoGame* game = lbl_8053AAF8;
-                *(s32*)(p + 0x238) = 50 + (s32)(100.0f * game->rnd.get_ufloat_1());
-                *(s32*)(p + 0x230) = 2;
+                enemy->mTimers[Peac::STATE_TIMER] = 50 + (s32)(100.0f * game->rnd.get_ufloat_1());
+                enemy->mState = Peac::CHASING;
                 break;
             }
         }
         break;
-    case 2:
-        if (hit || *(s32*)(p + 0x238) == 0) {
+    case Peac::CHASING:
+        if (hitTerrain || enemy->mTimers[Peac::STATE_TIMER] == 0) {
             PopoGame* game = lbl_8053AAF8;
-            *(s32*)(p + 0x238) = (s32)(50.0f * game->rnd.get_ufloat_1());
-            *(s32*)(p + 0x230) = 0;
+            enemy->mTimers[Peac::STATE_TIMER] = (s32)(50.0f * game->rnd.get_ufloat_1());
+            enemy->mState = Peac::WAITING;
         }
         break;
     }
-    if (*(s32*)(p + 0x234) <= 0) {
-        *(s32*)(p + 0x234) = 8;
-        if (*(s32*)(p + 0x230) == 2) *(s32*)(p + 0x234) = 2;
-        ++*(s32*)(p + 0x240);
-        *(s32*)(p + 0x240) &= 1;
+    if (enemy->mTimers[Peac::ANIMATION_TIMER] <= 0) {
+        enemy->mTimers[Peac::ANIMATION_TIMER] = 8;
+        if (enemy->mState == Peac::CHASING) enemy->mTimers[Peac::ANIMATION_TIMER] = 2;
+        ++enemy->mAnimationFrame;
+        enemy->mAnimationFrame &= 1;
     }
 }
 
