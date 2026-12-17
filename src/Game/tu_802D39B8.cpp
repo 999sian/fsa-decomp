@@ -1365,9 +1365,13 @@ extern "C" void fn_802D752C(char*, u8 value) {
 extern "C" u8 fn_802D7544(char* p, s32 index) {
     if (index >= 0 && index < 256) {
         char* base = p + 0x10000;
-        char* colp = base + *(s32*)(p + 0x18) * 0xa00;
-        colp = &colp[*(s32*)(p + 0x14) * 0x100];
-        return (&colp[index])[-0x6698];
+        char* rowp = base + *(s32*)(p + 0x18) * 0xa00;
+        u8* cell = (u8*)rowp;
+        u32 colp = (u32)cell;
+        colp += *(s32*)(p + 0x14) * 0x100;
+        cell = (u8*)colp;
+        cell += index;
+        return cell[-0x6698];
     }
     return 0;
 }
@@ -3118,12 +3122,13 @@ extern "C" void fn_80134FE0(void*,u8);
 extern "C" void fn_80134FBC(void*,u8);
 extern "C" u8 fn_803B8EBC(s32);
 extern void* lbl_8053AD30;
+#pragma opt_loop_invariants off
 extern "C" void fn_802DD808(char* p) {
     f32 spawnRank[3];
     f32 spawnGBA[3];
     JGeometry::TVec3<f32> camera;
     f32 points[3];
-    int k; int j; int i;
+    int j; int i; int k;
     *(s32*)((char*)roomArrays()+0x1328C)=0;
     fn_802DEE2C();
     for(i=0;i<10;i++) for(j=0;j<80;j++) roomArrays()->roomFlags1048[i][j]=0;
@@ -3225,7 +3230,7 @@ extern "C" void fn_802DD808(char* p) {
     if(*(u32*)(lbl_8050EC80+*(s32*)(lbl_8050EC80+0x10)*0xC8+0x28)&0x1000000) *(u8*)(p+0x131F7)|=8;
     for(i=0;i<8;i++) if(fn_803B8EBC(i)) *(u8*)(p+0x131F8)|=(u8)(1<<i);
 }
-
+#pragma opt_loop_invariants reset
 extern "C" void* fn_802DE604(void* p, s16 freeFlag) {
     if (p != 0) {
         *(void**)p = lbl_804A9950;
