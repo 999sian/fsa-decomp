@@ -2229,18 +2229,21 @@ extern "C" void fn_800DB068(u8* p) {
     ((J3DZMode*)(p + 0xc))->load();
 }
 
-extern "C" void fn_800DB360(u8* p) {
-    *(u32*)(p + 0x3c) = GDGetCurrOffset();
+/**
+ * J3DPEBlockFull::load(): writes the block's pixel engine settings (fog, alpha compare, blend, Z mode, Z compare
+ * location) to the current display list, and remembers where, so that patch() can rewrite the fog later.
+ */
+extern "C" void fn_800DB360(J3DPEBlockFull* block) {
+    block->mFogOffset = GDGetCurrOffset();
     GDOverflowCheck(0x55);
-    J3DGDSetFog((GXFogType)p[4], *(f32*)(p + 8), *(f32*)(p + 0xc), *(f32*)(p + 0x10), *(f32*)(p + 0x14), *(GXColor*)(p + 0x18));
-    J3DGDSetFogRangeAdj(p[5], *(u16*)(p + 6), (GXFogAdjTable*)(p + 0x1c));
-    J3DAlphaComp* a = (J3DAlphaComp*)(p + 0x30);
-    u8 ref1 = a->mRef1;
-    u8 ref0 = a->mRef0;
-    J3DGDSetAlphaCompare((GXCompare)a->getComp0(), ref0, (GXAlphaOp)a->getOp(), (GXCompare)a->getComp1(), ref1);
-    ((J3DBlend*)(p + 0x34))->load(p[0x3b]);
-    ((J3DZMode*)(p + 0x38))->load();
-    J3DGDSetZCompLoc(p[0x3a]);
+    block->mFog.load();
+    J3DAlphaComp* alphaComp = &block->mAlphaComp;
+    u8 ref1 = alphaComp->mRef1;
+    u8 ref0 = alphaComp->mRef0;
+    J3DGDSetAlphaCompare((GXCompare)alphaComp->getComp0(), ref0, (GXAlphaOp)alphaComp->getOp(), (GXCompare)alphaComp->getComp1(), ref1);
+    block->mBlend.load(block->mDither);
+    block->mZMode.load();
+    J3DGDSetZCompLoc(block->mZCompLoc);
 }
 
 extern "C" void fn_800DB844(void* param_1) {
