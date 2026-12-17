@@ -18,7 +18,7 @@ struct LightRenderer {
 
 enum { LIGHT_RING_SEGMENTS = 32 };
 
-extern "C" void DrawAdditiveLight(LightRenderer* renderer, const f32* apex, f32 radius,
+extern "C" void fn_80158624(LightRenderer* renderer, const f32* apex, f32 radius,
                                    const f32* center, GXColor color);
 
 #endif
