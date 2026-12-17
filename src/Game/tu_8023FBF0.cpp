@@ -923,6 +923,36 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     if (target >= 0) return fn_8022CAF8(target);
     return S32(p, 0x120c);
 }
+struct LinkRange {
+    s32 linked;
+    s32 end;
+};
+inline BOOL isLinkOwnerRanged(char* p) {
+    u8 bit = 1 << S32(p, 4);
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
+    if (getModeOwnerCached(p) == 4) {
+        s32 r;
+        s32 c;
+        s32 i;
+        LinkRange range;
+        s32 order = linkOrder(p);
+        range.linked = S32(p, 0xd60);
+        if (range.linked < 0) {
+            r = 0;
+        } else {
+            c = 0;
+            range.end = S32(p, 0x4);
+            for (i = 0; i < range.end; i++) {
+                if (range.linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            }
+            r = c + 1;
+        }
+        return order != r;
+    }
+    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
+}
 inline BOOL isLinkOwnerOrdered(char* p) {
     s32 order;
     s32 linked;
