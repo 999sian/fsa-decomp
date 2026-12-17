@@ -587,8 +587,9 @@ extern "C" bool fn_802D4ADC(char* p, s32 x, u16 v) {
     s32 base = x < 8 ? 0 : x - 7;
     s32 i;
     for (i = 0; i < 0x40; i++) {
-        char* row = (char*)((*(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C))->values2948) + i * 2;
-        if (v == *(u16*)(row + base * 0x80)) {
+        const RoomArrays* rooms = roomArrays();
+        const u16* column = &rooms->values2948[0][i];
+        if (v == column[base * 64]) {
             if (i >= 0x40) {
                 return false;
             }
