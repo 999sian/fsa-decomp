@@ -1177,16 +1177,15 @@ static inline void DMZLSpawnEffect33B(u8* p) {
 
 // Shows effect 0xC5 in the middle of the camera's area.
 static inline void DMZLSpawnEffectAtCenter(u8* p) {
-    JGeometry::TVec3<f32> pos;
     JGeometry::TBox2<f32> box;
+    JGeometry::TVec3<f32> pos;
     u8* camera = (u8*)fn_802D6A9C();
     *(u32*)&box.i.x = *(u32*)(camera + 0xcc);
     *(u32*)&box.i.y = *(u32*)(camera + 0xd0);
     *(u32*)&box.f.x = *(u32*)(camera + 0xd4);
     *(u32*)&box.f.y = *(u32*)(camera + 0xd8);
-    pos.x = lbl_8053C58C * (box.i.x - box.f.x) + box.f.x;
-    pos.y = lbl_8053C58C * (box.i.y - box.f.y) + box.f.y;
-    pos.z = lbl_8053C55C;
+    pos.set(lbl_8053C58C * (box.i.x - box.f.x) + box.f.x,
+            lbl_8053C58C * (box.i.y - box.f.y) + box.f.y, lbl_8053C55C);
     SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0xc5, 0, 0, 0, 0, 1);
 }
 
