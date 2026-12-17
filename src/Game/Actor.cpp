@@ -2766,138 +2766,146 @@ extern "C" u8 fn_801F23BC(Actor* a, u32 id, const JGeometry::TVec3f& f0C, const 
 
 
 
-extern "C" void fn_801EF830(s32 idx, const f32* pos, const u8* p3, u32 mask, u8* p5, u32 p6, u8* p7) {
-    s32 id2;
-    if ((s32)mask == -1) {
+// Draws an actor's shadow on the ground below it. `shadow` is an ActorShadow type
+// with flags, `actorDraw` the options the actor itself is drawn with (or null).
+// ACTOR_SHADOW_SPRITE darkens and flattens the actor's own sprite, given either as
+// frame `spriteFrame` of `spriteFile` or as `texture`; other types use kage_sob.bin.
+extern "C" void fn_801EF830(s32 room, const f32* pos, const u8* actorDraw, u32 shadow, u8* spriteFile, u32 spriteFrame, u8* texture) {
+    const SpriteDrawParam* actorParam = (const SpriteDrawParam*)actorDraw;
+    s32 frame;
+    if ((s32)shadow == ACTOR_SHADOW_NONE) {
         return;
     }
-    if (idx >= 8) {
+    if (room >= ACTOR_TV_ROOM_COUNT) {
         return;
     }
-    u8* mgr = (u8*)fn_802D6A9C();
-    if (mgr[idx + 0x131df] != 0) {
+    // Byte 0x131df + room: the room is seen from the side.
+    u8* roomManager = (u8*)fn_802D6A9C();
+    if (roomManager[room + 0x131df] != 0) {
         return;
     }
-    s32 kind;
-    s32 uVar3 = mask & 0x3ff;
-    kind = fn_802265FC((void*)pos, 0);
-    u8 ok = 1;
-    s32 n = 3;
+    s32 terrain;
+    s32 shadowType = shadow & ACTOR_SHADOW_TYPE_MASK;
+    terrain = fn_802265FC((void*)pos, 0);
+    // No shadow on these kinds of terrain; one area allows it on the last of them.
+    u8 canDraw = 1;
+    s32 excludedCount = 3;
     if (fn_802DEB58() != 0) {
-        n = 2;
+        excludedCount = 2;
     }
-    for (s32 i = 0; i < n; i++) {
-        if ((u16)kind == lbl_8053F730[i]) {
-            ok = 0;
+    for (s32 i = 0; i < excludedCount; i++) {
+        if ((u16)terrain == lbl_8053F730[i]) {
+            canDraw = 0;
             break;
         }
     }
-    if (ok == 0) {
+    if (canDraw == 0) {
         return;
     }
-    f32 f;
-    u8 alpha = 0xdf;
-    EffArgs args;
+    f32 scaleX;
+    SpriteDrawParam param;
     f32 mtx[3][4];
-    JGeometry::TVec3<f32> v20;
-    JGeometry::TVec3<f32> v14;
-    JGeometry::TVec3<f32> v8;
-    args.f10.w = -1;
-    args.f14.w = -1;
+    JGeometry::TVec3<f32> spritePos;
+    JGeometry::TVec3<f32> terrainPos;
+    JGeometry::TVec3<f32> shadowPos;
+    param.mColor0.rgba = -1;
+    param.mColor1.rgba = -1;
     for (u8 i = 0; i < 0x10; i++) {
-        args.order[i] = i;
+        param.mPalettes[i] = i;
     }
-    f32 z = pos[2];
-    bool zPositive = z > 0.0f;
-    args.f10.w = -1;
-    args.f14.w = 0;
-    args.ptr = 0;
-    args.b1c = 0;
-    args.b1d = 0;
-    args.b1e = 0;
-    args.b1f = 1;
-    args.b20 = 1;
-    args.b21 = 0;
-    args.b22 = 0;
-    args.b23 = 0;
-    args.b24 = 0;
-    args.b25 = 0;
-    args.b26 = 1;
-    args.w28 = 3;
-    args.b2c = 1;
-    args.b2d = 0;
-    args.b2e = 0;
-    args.x30 = -1;
-    args.x34 = 0;
-    args.x38 = 2;
-    args.f10.b[3] = 0xdf;
-    if (zPositive) {
-        f32 t = (f32)args.f10.b[3] - 0.5f * z;
-        f32 m = 159.0f >= t ? 159.0f : t;
-        args.f10.b[3] = (u8)(s32)m;
+    f32 height = pos[2];
+    bool isAboveGround = height > 0.0f;
+    param.mColor0.rgba = -1;
+    param.mColor1.rgba = 0;
+    param.mMatrix = 0;
+    param.mLayer = 0;
+    param.mSubLayer = 0;
+    param.mPaletteBank = 0;
+    param.field_1F = 1;
+    param.field_20 = 1;
+    param.field_21 = 0;
+    param.field_22 = 0;
+    param.field_23 = 0;
+    param.field_24 = 0;
+    param.field_25 = 0;
+    param.mZCompare = 1;
+    param.mZFunc = 3;
+    param.mZUpdate = 1;
+    param.mAlphaUpdate = 0;
+    param.mAlphaRef = 0;
+    param.field_30 = -1;
+    param.mBlendMode = 0;
+    param.field_38 = 2;
+    // The shadow gets fainter as the actor rises, down to an alpha of 159.
+    param.mColor0.channel[3] = 0xdf;
+    if (isAboveGround) {
+        f32 faded = (f32)param.mColor0.channel[3] - 0.5f * height;
+        f32 alpha = 159.0f >= faded ? 159.0f : faded;
+        param.mColor0.channel[3] = (u8)(s32)alpha;
     }
-    if (p3 != 0) {
-        if ((mask & 0x400) != 0) {
-            args.f10.b[3] = (u8)((args.f10.b[3] * p3[0x13]) / 0xff);
+    if (actorParam != 0) {
+        if ((shadow & ACTOR_SHADOW_FADE_WITH_ACTOR) != 0) {
+            param.mColor0.channel[3] = (u8)((param.mColor0.channel[3] * actorParam->mColor0.channel[3]) / 0xff);
         }
-        args.b1c = p3[0x1c];
-        args.b1d = p3[0x1d];
+        param.mLayer = actorParam->mLayer;
+        param.mSubLayer = actorParam->mSubLayer;
     }
-    --args.b1d;
-    args.w28 = 1;
-    args.b2e = args.f10.b[3] >> 1;
-    if ((u16)kind == 0x39 && uVar3 == 0 && 0.0f == pos[2]) {
-        u32 flags = *(u32*)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x34);
-        args.b1d++;
-        u32 sel = (flags >> 2) & 3;
-        id2 = lbl_8053F738[sel] + 0x18f;
-        v14.set(pos[0], 0.1f + pos[1], pos[2]);
-        if (idx < 8) {
-            EffResMgr* m = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
-            void* name = (void*)m->load(0x534f4220, lbl_8046A020);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &v14, name, id2, &args, lbl_8053F774, lbl_8053F774);
+    --param.mSubLayer;
+    param.mZFunc = 1;
+    param.mAlphaRef = param.mColor0.channel[3] >> 1;
+    if ((u16)terrain == 0x39 && shadowType == 0 && 0.0f == pos[2]) {
+        // Standing on terrain 0x39: an animated sprite replaces the shadow.
+        u32 frameCounter = *(u32*)((u8*)*(void**)((u8*)lbl_8053AAF8 + 4) + 0x34);
+        param.mSubLayer++;
+        u32 step = (frameCounter >> 2) & 3;
+        frame = lbl_8053F738[step] + 0x18f;
+        terrainPos.set(pos[0], 0.1f + pos[1], pos[2]);
+        if (room < ACTOR_TV_ROOM_COUNT) {
+            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+            void* sprite = (void*)resources->load('SOB ', lbl_8046A020); // enemy_both2_sob.bin
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &terrainPos, sprite, frame, &param, 1.0f, 1.0f);
         }
-    } else if (uVar3 == 7) {
-        v20.set(pos[0], pos[1], lbl_8053F780);
-        PSMTXScale(mtx, lbl_8053F784, lbl_8053F74C, lbl_8053F74C);
-        if (p3 != 0) {
-            u8* o = *(u8**)(p3 + 0x18);
-            if (o != 0) {
-                f32 x = *(f32*)(o + 0xc);
-                f32 y = *(f32*)(o + 0x1c);
-                f32 zz = *(f32*)(o + 0x2c);
-                PSMTXConcat(mtx, o, mtx);
+    } else if (shadowType == ACTOR_SHADOW_SPRITE) {
+        spritePos.set(pos[0], pos[1], -5.0f);
+        PSMTXScale(mtx, 0.9f, 0.5f, 0.5f);
+        if (actorParam != 0) {
+            f32 (*actorMtx)[4] = actorParam->mMatrix;
+            if (actorMtx != 0) {
+                f32 x = actorMtx[0][3];
+                f32 y = actorMtx[1][3];
+                f32 z = actorMtx[2][3];
+                PSMTXConcat(mtx, actorMtx, mtx);
                 mtx[0][3] = x;
                 mtx[1][3] = y;
-                mtx[2][3] = zz;
+                mtx[2][3] = z;
             }
         }
-        args.f10.b[0] = 0;
-        args.f10.b[1] = 0;
-        args.f10.b[2] = 0;
-        args.f14.b[0] = 0x28;
-        args.f14.b[1] = 0x28;
-        args.f14.b[2] = 0x28;
-        args.f14.b[3] = 0;
-        args.ptr = mtx;
-        if (p5 != 0) {
-            if (idx < 8) {
-                EffResMgr* m = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
-                void* name = (void*)m->load(0x534f4220, p5);
-                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &v20, name, p6, &args, lbl_8053F774, lbl_8053F774);
+        param.mColor0.channel[0] = 0;
+        param.mColor0.channel[1] = 0;
+        param.mColor0.channel[2] = 0;
+        param.mColor1.channel[0] = 0x28;
+        param.mColor1.channel[1] = 0x28;
+        param.mColor1.channel[2] = 0x28;
+        param.mColor1.channel[3] = 0;
+        param.mMatrix = mtx;
+        if (spriteFile != 0) {
+            if (room < ACTOR_TV_ROOM_COUNT) {
+                EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+                void* sprite = (void*)resources->load('SOB ', spriteFile);
+                fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &spritePos, sprite, spriteFrame, &param, 1.0f, 1.0f);
             }
         } else {
-            if (idx < 8) {
-                fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &v20, p7, &args);
+            if (room < ACTOR_TV_ROOM_COUNT) {
+                fn_802F745C(*(void**)((u8*)lbl_8053AB10 + 0x20), &spritePos, texture, &param);
             }
         }
     } else {
-        f = lbl_80469FA8[uVar3];
-        v8.set(pos[0], pos[1], 0.0f);
-        if (idx < 8) {
-            EffResMgr* m = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
-            void* name = (void*)m->load(0x534f4220, lbl_8046A034);
-            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &v8, name, uVar3, &args, f, lbl_8053F774);
+        scaleX = lbl_80469FA8[shadowType];
+        shadowPos.set(pos[0], pos[1], 0.0f);
+        if (room < ACTOR_TV_ROOM_COUNT) {
+            EffResMgr* resources = (EffResMgr*)*(void**)((u8*)lbl_8053AAF8 + 0xa4);
+            void* sprite = (void*)resources->load('SOB ', lbl_8046A034); // kage_sob.bin
+            fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), &shadowPos, sprite, shadowType, &param, scaleX, 1.0f);
         }
     }
 }
