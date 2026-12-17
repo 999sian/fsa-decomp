@@ -2519,6 +2519,10 @@ static inline void removeActive(s32 p) {
     }
     lbl_8053AD78->wfc[lbl_8053AD78->wf8] = -1;
 }
+static inline u16 getSubFlags(s32 p) {
+    u8* sub = getSub(p);
+    return *(u16*)(sub + 0x28);
+}
 static inline bool isPressed(s32 p) {
     return fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) != 0;
 }
