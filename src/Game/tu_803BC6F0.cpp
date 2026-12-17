@@ -654,24 +654,16 @@ static inline f32 paneOffsetX(const void* to, const void* from) {
 static inline void bindButtonPanes(u8* p, s32 row) {
     switch (row) {
     case 0:
-        for (s32 i = 0; i < 4; i++) {
-            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sStartButtonNames[i]), p[0x19f + i]);
-        }
+        bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
         break;
     case 1:
-        for (s32 i = 0; i < 4; i++) {
-            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sCopyButtonNames[i]), p[0x19f + i]);
-        }
+        bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
         break;
     case 2:
-        for (s32 i = 0; i < 4; i++) {
-            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sDeleteButtonNames[i]), p[0x19f + i]);
-        }
+        bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
         break;
     case 3:
-        for (s32 i = 0; i < 4; i++) {
-            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sBackButtonNames[i]), p[0x19f + i]);
-        }
+        bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
         break;
     }
 }
@@ -2938,10 +2930,10 @@ extern "C" void fn_803C61C4(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x1e0);
     s16 b = *(s16*)(timing + 0x1e2);
-    s32 c = *(s16*)(timing + 0x1e4);
+    s16 c = *(s16*)(timing + 0x1e4);
     s16 d = *(s16*)(timing + 0x1e6);
-    s32 e = *(s16*)(timing + 0x1e8);
-    s32 f = *(s16*)(timing + 0x1ea);
+    s16 e = *(s16*)(timing + 0x1e8);
+    s16 f = *(s16*)(timing + 0x1ea);
 
     if (d < a + c + b + 1) {
         d = a + c + b + 1;
@@ -2954,20 +2946,7 @@ extern "C" void fn_803C61C4(u8* p) {
             if (*(s16*)(p + 0xd8) > a + row * c && *(s16*)(p + 0xd8) <= a + row * c + b) {
                 ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), b, 0, lbl_80543458, lbl_8054349C);
                 fn_80402628(*(void**)(p + row * 4 + 0x24), b, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28), 0);
-                switch (row) {
-                case 0:
-                    bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
-                    break;
-                case 1:
-                    bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
-                    break;
-                case 2:
-                    bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
-                    break;
-                case 3:
-                    bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
-                    break;
-                }
+                bindButtonPanes(p, row);
                 if (*(s16*)(p + 0xd8) == a + row * c + b) {
                     if (row == 0) {
                         FormatMessageAndMeasure(getStringPtr__10J2DTextBoxCFv(((J2DPane*)*(void**)(p + 8))->search(0x547374723031ULL)), 0x11e, 0, 0, 0);
@@ -2984,22 +2963,9 @@ extern "C" void fn_803C61C4(u8* p) {
     }
     for (s32 row = 0; row < 2; row++) {
         if (*(s16*)(p + 0xd8) > d + row * f) {
-            fn_80402940(*(void**)(p + row * 4 + 0x24), e, lbl_8054349C, lbl_80543458, 0);
+            ((Fn5Fn)fn_80402940)(*(void**)(p + row * 4 + 0x24), e, 0, lbl_8054349C, lbl_80543458);
             fn_80402628(*(void**)(p + row * 4 + 0x24), e, 0, *(u8*)(*(u8**)(p + row * 4 + 0x24) + 0x28));
-            switch (row) {
-            case 0:
-                bindPanes(p, 8, 0x24, row, sStartButtonNames, 4, 0x19f);
-                break;
-            case 1:
-                bindPanes(p, 8, 0x24, row, sCopyButtonNames, 4, 0x19f);
-                break;
-            case 2:
-                bindPanes(p, 8, 0x24, row, sDeleteButtonNames, 4, 0x19f);
-                break;
-            case 3:
-                bindPanes(p, 8, 0x24, row, sBackButtonNames, 4, 0x19f);
-                break;
-            }
+            bindButtonPanes(p, row);
         }
     }
     if (*(s16*)(p + 0xd8) > lim) {
