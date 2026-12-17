@@ -1725,6 +1725,7 @@ extern "C" void fn_803F8354(u8* p) {
     u8* base = (u8*)lbl_80478A60;
     f32 fade;
     f32 rate;
+    f32 x;
     (*(s16*)(p + 0x240))++;
     s32 titleTime = *(s16*)(p + 0x240);
     if (titleTime > 0) {
@@ -1743,8 +1744,8 @@ extern "C" void fn_803F8354(u8* p) {
     s32 tabTime = *(s16*)(p + 0x240);
     if (tabTime > 25) {
         if (tabTime < 45) {
-            rate = MenuSquare803F(20 - (tabTime - 25)) / 400.0f;
-            *(f32*)(p + 0x168) = -200.0f * rate;
+            x = MenuSquare803F(20 - (tabTime - 25)) / 400.0f;
+            *(f32*)(p + 0x168) = -200.0f * x;
         } else {
             *(f32*)(p + 0x168) = 0.0f;
         }
@@ -1785,10 +1786,18 @@ extern "C" void fn_803F8354(u8* p) {
     }
     (*(J2DPane**)(p + 0xc))->search(0x506d626162623037ULL)->move(*(f32*)(p + 0x15c), *(f32*)(p + 0x160) + *(f32*)(p + 0x164));
     PaneState_MoveFromCenter(*(void**)(p + 0x74), 0.0f, *(f32*)(p + 0x168));
-    (*(J2DPane**)(p + 0xc))->search(0x0050737461623034ULL)->move(*(f32*)(p + 0x16c) + *(f32*)(p + 0x184), *(f32*)(p + 0x178));
-    (*(J2DPane**)(p + 0xc))->search(0x005068616e623034ULL)->move(*(f32*)(p + 0x170) + *(f32*)(p + 0x188), *(f32*)(p + 0x17c));
-    (*(J2DPane**)(p + 0xc))->search(0x0000507275623034ULL)->move(*(f32*)(p + 0x174) + *(f32*)(p + 0x18c), *(f32*)(p + 0x180));
-    (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL)->move(*(f32*)(p + 0x190) + *(f32*)(p + 0x198), *(f32*)(p + 0x194));
+    J2DPane* pane = (*(J2DPane**)(p + 0xc))->search(0x0050737461623034ULL);
+    x = *(f32*)(p + 0x16c) + *(f32*)(p + 0x184);
+    pane->move(x, *(f32*)(p + 0x178));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x005068616e623034ULL);
+    x = *(f32*)(p + 0x170) + *(f32*)(p + 0x188);
+    pane->move(x, *(f32*)(p + 0x17c));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x0000507275623034ULL);
+    x = *(f32*)(p + 0x174) + *(f32*)(p + 0x18c);
+    pane->move(x, *(f32*)(p + 0x180));
+    pane = (*(J2DPane**)(p + 0xc))->search(0x506c69626b6b3033ULL);
+    x = *(f32*)(p + 0x190) + *(f32*)(p + 0x198);
+    pane->move(x, *(f32*)(p + 0x194));
     fade = (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
     (*(J2DPane**)(p + 0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p + 0xf4), fade);
 }
