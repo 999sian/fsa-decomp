@@ -585,7 +585,7 @@ extern "C" void fn_80110454(u8* p) {
 
 // Per-frame update of a type 2 DMZL (Zelda): moves the camera, then runs the current state. In the
 // cutscene states she waits for the message to be closed, moves or changes animation; otherwise she
-// faces a nearby player and talks to whoever speaks to her.
+// faces the first player when they are close and talks to whoever speaks to her.
 extern "C" void fn_8011093C(void* this_) {
     JGeometry::TBox2<f32> bounds;
     JGeometry::TVec3<f32> messagePosArg;
