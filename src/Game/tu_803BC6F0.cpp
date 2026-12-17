@@ -620,6 +620,16 @@ static inline void bindFileSlot(u8* p, MenuSlots38* files, s32 slot) {
     fn_804023D0(files->slot[slot], (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
 }
 
+// Binds the panes of the message box
+static inline void bindMessageBoxPanes(u8* p) {
+    s32 i = 0;
+    const u64* name = sMessageBoxNames;
+    for (; i < 9; i++, name++) {
+        J2DPane* pane = (*(J2DPane**)(p + 4))->search(*name);
+        fn_804023D0(*(void**)(p + 0x20), pane, p[0x196 + i]);
+    }
+}
+
 // Whether file `slot`'s flag is set
 static inline bool isFileFlagged(const u8* p, s32 slot) {
     return (p[0x115] & (u8)(1 << slot)) ? true : false;
