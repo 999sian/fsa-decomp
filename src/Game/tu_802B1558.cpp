@@ -250,6 +250,12 @@ struct ResetGameInfo {
     ResetData mResetData;
 
     ResetByte& getResetByte(int i) { return mResetData.mBytes[i]; }
+
+    void saveResetData() {
+        for (int i = 0; i < 32; i++) {
+            ((u8*)0x80700000)[i] = mResetData.mBytes[i].mValue;
+        }
+    }
 };
 
 #pragma opt_strength_reduction off
@@ -264,7 +270,7 @@ extern "C" void fn_802B1DE8(u8* p) {
     p[4] = 0;
     p[5] = 0;
     for (i = 0; i < 32; ++i) {
-        ((ResetByte*)0x80700000)[i] = ((ResetByte*)lbl_80529DEC)[0x216 + i];
+        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
     }
 }
 #pragma opt_lifetimes reset
