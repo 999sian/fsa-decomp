@@ -115,8 +115,7 @@ extern "C" void fn_8031662C(char* p) {
     fn_803075AC(*(u32*)(p + 0x198), *(u32*)(p + 0x4), p + 0xc, frame + 0xc0, 0, 2, -1, 0, 0, 0);
 }
 
-struct TwtgPt { f32 x, y; };
-struct TwtgBox { TwtgPt min, max; };
+#include "Game/Twtg.h"
 extern "C" void fn_80239914(TwtgBox* box, u32 room, u32 id);
 
 // fn_80316754 - TWTG: update(). Refreshes the collision box and runs the
