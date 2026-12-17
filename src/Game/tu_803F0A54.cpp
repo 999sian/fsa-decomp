@@ -1550,6 +1550,7 @@ extern const f32 lbl_80543748;
 extern "C" void fn_803F726C(u8* p){
 u8* base = (u8*)lbl_80478A60;
 f32 fade;
+f32 y;
 s16 buf[3];s16* order;s16* dest;
 s32 start,stop,offset,j,i;
 T803FC46C* const obj=(T803FC46C*)p;
@@ -1631,7 +1632,7 @@ PaneState_MoveFromCenter(*(void**)(p+0x74),lbl_8054372C,*(f32*)(p+0x168));
 (*(J2DPane**)(p+0xc))->search(0x005068616e623034ULL)->move(*(f32*)(p+0x170)+*(f32*)(p+0x188),*(f32*)(p+0x17c));
 (*(J2DPane**)(p+0xc))->search(0x0000507275623034ULL)->move(*(f32*)(p+0x174)+*(f32*)(p+0x18c),*(f32*)(p+0x180));
 (*(J2DPane**)(p+0xc))->search(0x506c69626b6b3033ULL)->move(*(f32*)(p+0x190)+*(f32*)(p+0x198),*(f32*)(p+0x194));
-f32 y=(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
+y=(*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->getBounds()->i.y;
 (*(J2DPane**)(p+0xc))->search(0x50736375726f3032ULL)->move(*(f32*)(p+0xf4)+obj->groupMotion[*(s32*)(p+0x1a8)],y);
 }
 #pragma opt_common_subs reset
@@ -2299,7 +2300,8 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     first += row * 6;
     tags += row * 6;
     for (s32 i = 0; i < 6; i++, tags++) {
-        J2DPane* pane = menu->screen->search(*tags);
+        J2DPane* pane = menu->screen;
+        pane = pane->search(*tags);
         u8 alpha = menu->rowAlpha[0][first + i];
         pane->setAlpha((u8)(alpha * rate));
     }
