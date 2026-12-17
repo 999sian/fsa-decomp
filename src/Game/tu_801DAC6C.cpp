@@ -124,25 +124,7 @@ static inline void removeId(s32* count, s32* ids, s32 id) {
 }
 
 extern "C" void fn_801DAEAC(LinkMgr* mgr, s32 id) {
-    s32 i;
-    s32 found = 0;
-    s32* ids = mgr->mIds;
-    s32 count;
-    if (mgr->mCount <= 0) {
-        return;
-    }
-    for (i = found; i < (count = mgr->mCount); i++, ids++) {
-        if (!(u8)found) {
-            if (id == *ids) {
-                found = 1;
-            }
-        } else {
-            ids[-1] = *ids;
-        }
-    }
-    if ((u8)found) {
-        mgr->mCount = count - 1;
-    }
+    removeId(&mgr->mCount, mgr->mIds, id);
 }
 #pragma opt_propagation reset
 extern "C" void fn_801DAF14(LinkMgr* mgr, s32 id) {
