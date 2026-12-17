@@ -738,57 +738,58 @@ void J2DPictureEx::setStage(J2DTevStage* tevStage, J2DPictureEx::stage_enum i)
     tevStage->setTevAlphaOp(ops[i][0], ops[i][1], ops[i][2], ops[i][3], ops[i][4]);
 }
 
-void J2DPictureEx::setTevKColor(u8 p1)
+// Normalize the texture blend weights and pack them into the TEV konst color registers.
+void J2DPictureEx::setTevKColor(u8 textureCount)
 {
-    if (p1 == 1) {
+    if (textureCount == 1) {
         return;
     }
 
-    f32 colorRatio = 0.0f;
-    f32 alphaRatio = 0.0f;
-    if (p1 < 4) {
-        for (u8 i = 0; i < p1; i++) {
-            colorRatio += mBlendColorRatio[i];
-            alphaRatio += mBlendAlphaRatio[i];
+    f32 totalColorRatio = 0.0f;
+    f32 totalAlphaRatio = 0.0f;
+    if (textureCount < BASE_BLEND_TEXTURE_COUNT) {
+        for (u8 i = 0; i < textureCount; i++) {
+            totalColorRatio += mBlendColorRatio[i];
+            totalAlphaRatio += mBlendAlphaRatio[i];
         }
     } else {
-        for (u8 i = 0; i < 4; i++) {
-            colorRatio += mBlendColorRatio[i];
-            alphaRatio += mBlendAlphaRatio[i];
+        for (u8 i = 0; i < BASE_BLEND_TEXTURE_COUNT; i++) {
+            totalColorRatio += mBlendColorRatio[i];
+            totalAlphaRatio += mBlendAlphaRatio[i];
         }
 
-        for (u8 i = 0; i < (p1 - 4); i++) {
-            colorRatio += mExBlendColorRatio[i];
-            alphaRatio += mExBlendAlphaRatio[i];
+        for (u8 i = 0; i < (textureCount - BASE_BLEND_TEXTURE_COUNT); i++) {
+            totalColorRatio += mExBlendColorRatio[i];
+            totalAlphaRatio += mExBlendAlphaRatio[i];
         }
     }
 
-    u8 colA[8];
-    u8 colB[8];
+    u8 colorWeights[MAX_BLEND_TEXTURE_COUNT];
+    u8 alphaWeights[MAX_BLEND_TEXTURE_COUNT];
 
-    for (u8 i = 0; i < 8; i++) {
-        colA[i] = 255;
-        colB[i] = 255;
+    for (u8 i = 0; i < MAX_BLEND_TEXTURE_COUNT; i++) {
+        colorWeights[i] = 255;
+        alphaWeights[i] = 255;
     }
 
-    for (u8 i = 0; i < p1; i++) {
-        if (i < 4) {
-            colA[i] = (255.0f * mBlendColorRatio[i] / colorRatio);
-            colB[i] = (255.0f * mBlendAlphaRatio[i] / alphaRatio);
+    for (u8 i = 0; i < textureCount; i++) {
+        if (i < BASE_BLEND_TEXTURE_COUNT) {
+            colorWeights[i] = (255.0f * mBlendColorRatio[i] / totalColorRatio);
+            alphaWeights[i] = (255.0f * mBlendAlphaRatio[i] / totalAlphaRatio);
         } else {
-            colA[i] = (255.0f * mExBlendColorRatio[i - 4] / colorRatio);
-            colB[i] = (255.0f * mExBlendAlphaRatio[i - 4] / alphaRatio);
+            colorWeights[i] = (255.0f * mExBlendColorRatio[i - BASE_BLEND_TEXTURE_COUNT] / totalColorRatio);
+            alphaWeights[i] = (255.0f * mExBlendAlphaRatio[i - BASE_BLEND_TEXTURE_COUNT] / totalAlphaRatio);
         }
     }
 
-    JUTColor jColors[4];
-    jColors[3] = colA[0] | (colA[1] << 8 | (colA[3] << 24 | (colA[2] << 16)));
-    jColors[2] = colA[4] | (colA[5] << 8 | (colA[7] << 24 | (colA[6] << 16)));
-    jColors[1] = colB[0] | (colB[1] << 8 | (colB[3] << 24 | (colB[2] << 16)));
-    jColors[0] = colB[4] | (colB[5] << 8 | (colB[7] << 24 | (colB[6] << 16)));
+    JUTColor konstColors[BLEND_KCOLOR_COUNT];
+    konstColors[3] = colorWeights[0] | (colorWeights[1] << 8 | (colorWeights[3] << 24 | (colorWeights[2] << 16)));
+    konstColors[2] = colorWeights[4] | (colorWeights[5] << 8 | (colorWeights[7] << 24 | (colorWeights[6] << 16)));
+    konstColors[1] = alphaWeights[0] | (alphaWeights[1] << 8 | (alphaWeights[3] << 24 | (alphaWeights[2] << 16)));
+    konstColors[0] = alphaWeights[4] | (alphaWeights[5] << 8 | (alphaWeights[7] << 24 | (alphaWeights[6] << 16)));
 
-    for (u8 i = 0; i < 4; i++) {
-        mMaterial->getTevBlock()->setTevKColor(i, jColors[i]);
+    for (u8 i = 0; i < BLEND_KCOLOR_COUNT; i++) {
+        mMaterial->getTevBlock()->setTevKColor(i, konstColors[i]);
     }
 }
 
