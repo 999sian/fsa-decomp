@@ -279,100 +279,101 @@ struct ZnraCell {
 extern "C" void* SpawnParticleEffect(u32 id, void* pos, u32 kind, s32 a, u32 b, u32 c, u32 d, u32 e, f32 scale);
 extern "C" void fn_801D22A0(void* obj, u32 a, u32 b);
 
-extern "C" void fn_801BACE8(ZNRA* this_, s32 state) {
-    u8* p = (u8*)this_;
-    switch (state) {
+// Changes the Zora's state and picks a nearby water tile when it appears.
+extern "C" void fn_801BACE8(ZNRA* zora, s32 nextState) {
+    u8* actorBytes = (u8*)zora;
+    switch (nextState) {
     case 0:
-        this_->m250 = fn_801CD664(0x79) + 0x3c;
-        *(f32*)(p + 0x54) = 0.0f;
-        *(f32*)(p + 0x58) = 0.0f;
-        *(f32*)(p + 0x5c) = 0.0f;
+        zora->m250 = fn_801CD664(0x79) + 0x3c;
+        *(f32*)(actorBytes + 0x54) = 0.0f;
+        *(f32*)(actorBytes + 0x58) = 0.0f;
+        *(f32*)(actorBytes + 0x5c) = 0.0f;
         break;
     case 1:
-        this_->m250 = fn_801CD664(0x79) + 0x3c;
-        fn_801D22DC(p + 0x270, 0, 2, 0);
-        if (*(u32*)(p + 0x1a0) == 'ZORA') {
-            JGeometry::TVec3<f32> pos;
-            s32 cnt;
-            s32 j;
-            ZnraCell* cell;
-            ZnraCell* out;
-            s32 start;
-            u32 n;
-            s32 i;
-            n = *(u32*)(p + 0x90);
-            JGeometry::TVec3<f32> dst(*(JGeometry::TVec3<f32>*)(p + 0x24));
-            if (n != 0) {
-                cnt = 0;
+        zora->m250 = fn_801CD664(0x79) + 0x3c;
+        fn_801D22DC(zora->m270, 0, 2, 0);
+        if (*(u32*)(actorBytes + 0x1a0) == 'ZORA') {
+            JGeometry::TVec3<f32> candidatePos;
+            s32 waterCellCount;
+            s32 cellY;
+            ZnraCell* writeCell;
+            ZnraCell* nextCell;
+            s32 firstOffset;
+            u32 searchRadius;
+            s32 cellX;
+            searchRadius = *(u32*)(actorBytes + 0x90);
+            JGeometry::TVec3<f32> spawnPos(*(JGeometry::TVec3<f32>*)(actorBytes + 0x24));
+            if (searchRadius != 0) {
+                waterCellCount = 0;
                 ZnraCell cells[0x3c1];
-                i = -n;
-                start = i;
-                out = cells;
-                for (; i <= (s32)n; i++) {
-                    f32 dx = 16.0f * i;
-                    j = start;
-                    cell = out;
-                    for (; j <= (s32)n; j++) {
-                        pos.x = *(f32*)(p + 0x24);
-                        pos.y = *(f32*)(p + 0x28);
-                        pos.z = *(f32*)(p + 0x2c);
-                        pos.x = pos.x + dx;
-                        pos.y = 16.0f * j + pos.y;
-                        if ((u16)((u32(*)(void*, u32))fn_8022461C)(&pos, *(u32*)(p + 4)) == 13) {
-                            cell->x = i;
-                            cell->y = j;
-                            out++;
-                            cnt++;
-                            cell++;
+                cellX = -searchRadius;
+                firstOffset = cellX;
+                nextCell = cells;
+                for (; cellX <= (s32)searchRadius; cellX++) {
+                    f32 xOffset = 16.0f * cellX;
+                    cellY = firstOffset;
+                    writeCell = nextCell;
+                    for (; cellY <= (s32)searchRadius; cellY++) {
+                        candidatePos.x = *(f32*)(actorBytes + 0x24);
+                        candidatePos.y = *(f32*)(actorBytes + 0x28);
+                        candidatePos.z = *(f32*)(actorBytes + 0x2c);
+                        candidatePos.x = candidatePos.x + xOffset;
+                        candidatePos.y = 16.0f * cellY + candidatePos.y;
+                        if ((u16)((u32(*)(void*, u32))fn_8022461C)(&candidatePos, *(u32*)(actorBytes + 4)) == 13) {
+                            writeCell->x = cellX;
+                            writeCell->y = cellY;
+                            nextCell++;
+                            waterCellCount++;
+                            writeCell++;
                         }
                     }
                 }
-                if (cnt > 0) {
-                    s32 k = fn_801CD664(cnt);
-                    dst.x = 16.0f * cells[k].x + dst.x;
-                    dst.y = 16.0f * cells[k].y + dst.y;
+                if (waterCellCount > 0) {
+                    s32 chosenCell = fn_801CD664(waterCellCount);
+                    spawnPos.x = 16.0f * cells[chosenCell].x + spawnPos.x;
+                    spawnPos.y = 16.0f * cells[chosenCell].y + spawnPos.y;
                 }
             }
-            *(JGeometry::TVec3<f32>*)(p + 0xc) = dst;
-            *(JGeometry::TVec3<f32>*)(p + 0x18) = dst;
+            *(JGeometry::TVec3<f32>*)(actorBytes + 0xc) = spawnPos;
+            *(JGeometry::TVec3<f32>*)(actorBytes + 0x18) = spawnPos;
         }
-        *(f32*)(p + 0x54) = 0.0f;
-        *(f32*)(p + 0x58) = 0.0f;
-        *(f32*)(p + 0x5c) = 0.0f;
-        *(void**)(p + 0x2a8) = SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x555, -1, 0, 0, 0, 1, 1.0f);
+        *(f32*)(actorBytes + 0x54) = 0.0f;
+        *(f32*)(actorBytes + 0x58) = 0.0f;
+        *(f32*)(actorBytes + 0x5c) = 0.0f;
+        *(void**)(actorBytes + 0x2a8) = SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x555, -1, 0, 0, 0, 1, 1.0f);
         break;
     case 2:
-        this_->m250 = (u32)-1;
-        fn_801D22DC(p + 0x270, 1, 0, 0);
-        fn_801EE434(*(void**)(p + 0x2a8));
-        *(void**)(p + 0x2a8) = 0;
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
-        fn_801F0E34(this_, 0x40050, 0);
+        zora->m250 = (u32)-1;
+        fn_801D22DC(zora->m270, 1, 0, 0);
+        fn_801EE434(*(void**)(actorBytes + 0x2a8));
+        *(void**)(actorBytes + 0x2a8) = 0;
+        SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
+        fn_801F0E34(zora, 0x40050, 0);
         break;
     case 3:
-        znraSetBox(p, -12.0f, 12.0f);
-        this_->m230 &= ~0x100;
-        this_->m250 = fn_801CD664(0x29) + 0x28;
-        fn_801D22A0(p + 0x270, 2, 2);
+        znraSetBox(actorBytes, -12.0f, 12.0f);
+        zora->m230 &= ~0x100;
+        zora->m250 = fn_801CD664(0x29) + 0x28;
+        fn_801D22A0(zora->m270, 2, 2);
         break;
     case 4:
-        this_->m250 = (u32)-1;
-        fn_801D22DC(p + 0x270, 3, 0, 0);
+        zora->m250 = (u32)-1;
+        fn_801D22DC(zora->m270, 3, 0, 0);
         break;
     case 5:
-        this_->v39();
-        znraSetBox(p, 1.0f, -1.0f);
-        this_->m230 |= 0x100;
-        this_->m250 = (u32)-1;
-        fn_801D22DC(p + 0x270, 4, 0, 0);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
-        SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
-        fn_801F0E34(this_, 0x50032, 0);
+        zora->v39();
+        znraSetBox(actorBytes, 1.0f, -1.0f);
+        zora->m230 |= 0x100;
+        zora->m250 = (u32)-1;
+        fn_801D22DC(zora->m270, 4, 0, 0);
+        SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15b, 0, 1, 0, 0, 1, 1.0f);
+        SpawnParticleEffect(*(u32*)(actorBytes + 4), actorBytes + 0xc, 0x15c, -1, 0, 0, 0, 1, 1.0f);
+        fn_801F0E34(zora, 0x50032, 0);
         break;
     }
-    this_->m24C = 0;
-    *(s32*)(p + 0x248) = state;
+    zora->m24C = 0;
+    zora->m248 = nextState;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
