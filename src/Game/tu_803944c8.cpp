@@ -588,7 +588,7 @@ static inline void msgRestoreAlphas(u8* p, const u64* tags, bool tv) {
     for (; j < 4; j++, child++) {
         if (*child) {
             J2DPane* pane = msgSearch(p, *child, tv);
-            f32 alpha = p[j + 0x1a5];
+            s32 alpha = p[j + 0x1a5];
             pane->setAlpha(alpha);
         }
     }
