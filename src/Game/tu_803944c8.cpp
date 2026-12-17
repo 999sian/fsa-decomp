@@ -547,35 +547,6 @@ static inline void msgFadeChoice(u8* p, J2DScreen* screen, const u64* tags) {
         }
     }
 }
-#pragma opt_common_subs off
-static inline void msgRestoreChoice(u8* p, const u64* tags, bool fixed) {
-    s32 j = 0;
-    const u64* child = tags;
-    for (; j < 4; j++, child++) {
-        if (*child != 0) {
-            J2DScreen* screen = fixed ? ((MsgDraw*)p)->screen : ((MsgDraw*)p)->screens[p[0x1a2]];
-            screen->search(*child)->setAlpha(p[j + 0x1a5]);
-        }
-    }
-}
-
-#pragma opt_strength_reduction off
-static inline void msgRestoreChoiceTV(u8* p, const u64* tags) {
-    int j = 0;
-    const u64* child = tags;
-    do {
-        if (*child != 0) {
-            J2DPane* pane = ((MsgDraw*)p)->screen->search(*child);
-            u8 alpha = p[j + 0x1a5];
-            pane->setAlpha(alpha);
-        }
-        j++;
-        child++;
-    } while (j < 4);
-}
-#pragma opt_strength_reduction reset
-
-#pragma opt_common_subs reset
 static inline J2DPane* msgSearch(u8* p, u64 tag, bool tv) {
     if (tv) {
         return ((MsgDraw*)p)->screen->search(tag);
