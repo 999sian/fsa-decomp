@@ -312,7 +312,7 @@ extern "C" void fn_8028C7D0(u8* this_) {
     box.f.y += lbl_80540510;
     handle = *(s32*)(this_ + 0x198);
     mgr = (u8*)fn_8020D58C();
-    fn_8020D7D0(mgr + *mgr * 0x784 + 4, handle, mgr);
+    fn_8020D7D0(mgr + *mgr * 0x784 + 4, handle);
 
     if ((*(u32*)(this_ + 0x90) & 3) == 0) {
         *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
