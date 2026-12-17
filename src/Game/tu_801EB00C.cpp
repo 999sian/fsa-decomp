@@ -56,6 +56,18 @@ static inline f32 pushDistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
+static inline f32 pushDist(const f32* p, const JGeometry::TVec3<f32>* v) {
+    return JMAFastSqrt(pushDistSq(v->x, p[0], v->y, p[1]));
+}
+
+#pragma gen_fsel on
+static inline f32 pushLimit(f32 a, f32 b) {
+    f32 d = a - b;
+    d = d >= 0.0f ? b : a;
+    return d;
+}
+#pragma gen_fsel off
+
 static inline void calcPush(char* __restrict p, const JGeometry::TVec3<f32>* __restrict v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= *(f32*)(p + 0x14)) {
