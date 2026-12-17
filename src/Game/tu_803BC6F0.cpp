@@ -598,9 +598,9 @@ static inline void bindFilePanes(u8* p, s32 slot) {
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack01[slot]), p[0x12d]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
     fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
-    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
-    J2DPane* back = (*(J2DPane**)(p + 8))->search(sFileBack05[slot]);
-    fn_804023D0(*(void**)(p + slot * 4 + 0x38), back, p[0x131]);
+    J2DPane* back = (*(J2DPane**)(p + 8))->search(sFileBack04[slot]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), back, p[0x130]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
 }
 
 // Binds the panes of file `slot`'s title
