@@ -263,26 +263,28 @@ extern "C" void fn_8015F9C0(ScreenEffects* self) {
         drawLetterbox(sq, JUtility::TColor(0, 0, 0, (u8)(255.0f * sq)));
     }
 }
-extern "C" void fn_8016005C(u8* p) {
+// Runs the screen effects for a frame: counts the effect timers down and slides the letterbox bars in
+// while they're asked for, out otherwise. The sound manager is told when the bars appear and are gone.
+extern "C" void fn_8016005C(ScreenEffects* self) {
     for (int i = 0; i < 32; i++) {
-        if (*(s32*)(p + 0x204 + i * 4) > 0) {
-            *(s32*)(p + 0x204 + i * 4) -= 1;
+        if (self->timer[i] > 0) {
+            self->timer[i] -= 1;
         }
     }
-    f32 old = *(f32*)(p + 0x288);
-    if (*(u8*)(p + 0x284) != 0) {
-        f32 v = *(f32*)(p + 0x28c);
-        v = old + v;
-        *(f32*)(p + 0x288) = (v >= lbl_8053D63C) ? lbl_8053D63C : v;
+    f32 oldRate = self->letterboxRate;
+    if (self->letterbox != 0) {
+        f32 rate = self->letterboxStep;
+        rate = oldRate + rate;
+        self->letterboxRate = (rate >= 1.0f) ? 1.0f : rate;
     } else {
-        f32 v = *(f32*)(p + 0x28c);
-        v = old - v;
-        *(f32*)(p + 0x288) = (v >= lbl_8053D628) ? v : lbl_8053D628;
+        f32 rate = self->letterboxStep;
+        rate = oldRate - rate;
+        self->letterboxRate = (rate >= 0.0f) ? rate : 0.0f;
     }
-    *(u8*)(p + 0x284) = 0;
-    if (*(f32*)(p + 0x288) > lbl_8053D628 && lbl_8053D628 == old) {
+    self->letterbox = 0;
+    if (self->letterboxRate > 0.0f && 0.0f == oldRate) {
         fn_80457E04((u8*)lbl_8053AF80, 1);
-    } else if (0.0f == *(f32*)(p + 0x288) && old > 0.0f) {
+    } else if (0.0f == self->letterboxRate && oldRate > 0.0f) {
         fn_80457E04((u8*)lbl_8053AF80, 0);
     }
 }
