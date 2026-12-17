@@ -3,6 +3,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0), commit 09725c3.
 // Remaining functions of this TU are not yet decompiled.
 #include "types.h"
+#include "Game/UiConfig.h"
 extern "C" s32 fn_8022EA0C(s32);
 extern "C" void* fn_802D6A9C();
 extern "C" u8 fn_802D800C(void*, u8);
