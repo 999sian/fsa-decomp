@@ -1,5 +1,8 @@
 #include "types.h"
 
+extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
+extern "C" const char* lbl_804B1C30[];
+
 extern "C" void __dl__FPv(void*);
 extern "C" u8 lbl_804B1C58[];
 extern "C" u32 lbl_8053AF10;
