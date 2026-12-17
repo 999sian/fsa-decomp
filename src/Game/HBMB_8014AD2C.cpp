@@ -119,129 +119,131 @@ extern "C" BOOL fn_8014AD2C(u8* this_, s32 room, f32* pos) {
     return 0;
 }
 
-extern "C" void fn_8014AFB4(u8* this_) {
-    s32 i;
-    s32 n;
-    s32 idx;
-    s32 mode;
-    f32 ss;
-    f32 cz;
-    f32 cs, a0, a1, a2, a3, a4, a5, a6, a7, a8;
-    f32 cc;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    f32 cx;
-    f32 cy;
-    f32 angle;
+// Build the bomb sprite transform and send its frame to the TV and GBA render paths.
+extern "C" void fn_8014AFB4(u8* bomb) {
+    s32 playerIndex;
+    s32 readyPlayerCount;
+    s32 useAlternateFrame;
+    s32 spriteFrame;
+    s32 shadowMode;
+    f32 sinXSinY;
+    f32 cosZ;
+    f32 cosXSinZ, rotation00, rotation10, rotation20, rotation01, rotation11, rotation21, rotation02, rotation12, rotation22;
+    f32 cosXCosZ;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosX;
+    f32 cosY;
+    f32 yaw;
     f32 scale;
 
-    if (*(s32*)(this_ + 0x230) == 9) {
+    if (*(s32*)(bomb + 0x230) == 9) {
         return;
     }
-    DrawRec rec;
-    f32 mtx[3][4];
+    DrawRec draw;
+    f32 modelMatrix[3][4];
     f32 zero = 0.0f;
-    mtx[0][3] = zero;
-    mtx[1][3] = zero;
-    mtx[2][3] = zero;
-    i = 0;
-    n = 0;
-    for (; i < 4; i++) {
-        if (fn_80236B50(i)) {
-            n++;
+    modelMatrix[0][3] = zero;
+    modelMatrix[1][3] = zero;
+    modelMatrix[2][3] = zero;
+    playerIndex = 0;
+    readyPlayerCount = 0;
+    for (; playerIndex < 4; playerIndex++) {
+        if (fn_80236B50(playerIndex)) {
+            readyPlayerCount++;
         }
     }
-    if (n == 4 && *(s32*)(this_ + 0x230) == 5) {
-        if (*(s32*)(this_ + 0x234) == 0) {
-            *(s32*)(this_ + 0x24c) += 1;
-            if (*(s32*)(this_ + 0x24c) > 8) {
-                *(s32*)(this_ + 0x24c) = 8;
-                *(s32*)(this_ + 0x234) = 0;
+    if (readyPlayerCount == 4 && *(s32*)(bomb + 0x230) == 5) {
+        if (*(s32*)(bomb + 0x234) == 0) {
+            *(s32*)(bomb + 0x24c) += 1;
+            if (*(s32*)(bomb + 0x24c) > 8) {
+                *(s32*)(bomb + 0x24c) = 8;
+                *(s32*)(bomb + 0x234) = 0;
                 return;
             }
-            *(s32*)(this_ + 0x234) = lbl_8049F760[*(s32*)(this_ + 0x24c)];
+            *(s32*)(bomb + 0x234) = lbl_8049F760[*(s32*)(bomb + 0x24c)];
         } else {
-            *(s32*)(this_ + 0x234) -= 1;
+            *(s32*)(bomb + 0x234) -= 1;
         }
     }
-    if (*(u32*)(this_ + 0x90) == 8 || *(u32*)(this_ + 0x90) == 9) {
-        if (*(s32*)(this_ + 0x230) != 5) {
-            scale = *(f32*)(this_ + 0x274) * lbl_8053D12C;
-            n = 0;
-            idx = *(s32*)(this_ + 0x24c) + 0x312;
+    if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {
+        if (*(s32*)(bomb + 0x230) != 5) {
+            scale = *(f32*)(bomb + 0x274) * lbl_8053D12C;
+            useAlternateFrame = 0;
+            spriteFrame = *(s32*)(bomb + 0x24c) + 0x312;
         } else {
-            idx = *(s32*)(this_ + 0x24c) + 0xe8;
-            n = 1;
+            spriteFrame = *(s32*)(bomb + 0x24c) + 0xe8;
+            useAlternateFrame = 1;
         }
     } else {
-        n = 0;
-        scale = *(f32*)(this_ + 0x274);
-        idx = *(s32*)(this_ + 0x24c) + 0xe8;
+        useAlternateFrame = 0;
+        scale = *(f32*)(bomb + 0x274);
+        spriteFrame = *(s32*)(bomb + 0x24c) + 0xe8;
     }
-    angle = *(f32*)(this_ + 0x278);
-    sx = sin(zero);
-    sy = sin(angle);
-    sz = sin(zero);
-    cx = cos(zero);
-    cy = cos(angle);
-    cz = cos(zero);
-    rec.w18 = mtx;
-    rec.b1d = 1;
-    rec.b1c = 1;
-    cc = cx * cz;
-    ss = sx * sy;
-    cs = cx * sz;
-    a0 = cy * cz;
-    a1 = cy * sz;
-    a2 = -sy;
-    a3 = ss * cz - cs;
-    a4 = ss * sz + cc;
-    a5 = sx * cy;
-    a6 = cc * sy + sx * sz;
-    a7 = cs * sy - sx * cz;
-    a8 = cx * cy;
-    mtx[0][0] = scale * a0;
-    mtx[1][0] = scale * a1;
-    mtx[2][0] = scale * a2;
-    mtx[0][1] = scale * a3;
-    mtx[1][1] = scale * a4;
-    mtx[2][1] = scale * a5;
-    mtx[0][2] = scale * a6;
-    mtx[1][2] = scale * a7;
-    mtx[2][2] = scale * a8;
-    if (*(s32*)(this_ + 0x90) == 0xb) {
-        fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 0x4), this_ + 0xc, *(s32*)(this_ + 0x24c) + 0x2d5, 0, 2, -1, 1, 0, 0);
+    yaw = *(f32*)(bomb + 0x278);
+    sinX = sin(zero);
+    sinY = sin(yaw);
+    sinZ = sin(zero);
+    cosX = cos(zero);
+    cosY = cos(yaw);
+    cosZ = cos(zero);
+    draw.w18 = modelMatrix;
+    draw.b1d = 1;
+    draw.b1c = 1;
+    cosXCosZ = cosX * cosZ;
+    sinXSinY = sinX * sinY;
+    cosXSinZ = cosX * sinZ;
+    rotation00 = cosY * cosZ;
+    rotation10 = cosY * sinZ;
+    rotation20 = -sinY;
+    rotation01 = sinXSinY * cosZ - cosXSinZ;
+    rotation11 = sinXSinY * sinZ + cosXCosZ;
+    rotation21 = sinX * cosY;
+    rotation02 = cosXCosZ * sinY + sinX * sinZ;
+    rotation12 = cosXSinZ * sinY - sinX * cosZ;
+    rotation22 = cosX * cosY;
+    modelMatrix[0][0] = scale * rotation00;
+    modelMatrix[1][0] = scale * rotation10;
+    modelMatrix[2][0] = scale * rotation20;
+    modelMatrix[0][1] = scale * rotation01;
+    modelMatrix[1][1] = scale * rotation11;
+    modelMatrix[2][1] = scale * rotation21;
+    modelMatrix[0][2] = scale * rotation02;
+    modelMatrix[1][2] = scale * rotation12;
+    modelMatrix[2][2] = scale * rotation22;
+    if (*(s32*)(bomb + 0x90) == 0xb) {
+        fn_803075AC(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, *(s32*)(bomb + 0x24c) + 0x2d5, 0, 2, -1, 1, 0, 0);
         return;
     }
-    if (*(s32*)(this_ + 0x230) == 0xa || *(s32*)(this_ + 0x230) == 2) {
-        rec.b1d = 0;
-        rec.b1c = 0;
+    if (*(s32*)(bomb + 0x230) == 0xa || *(s32*)(bomb + 0x230) == 2) {
+        draw.b1d = 0;
+        draw.b1c = 0;
     }
-    if (*(u8*)(this_ + 0xc4) != 0) {
-        rec.b20 = 0;
-        rec.b1d = fn_8023CB24(*(s32*)(this_ + 0xc8)) + 1;
-        rec.b1c = fn_8023CA88(*(s32*)(this_ + 0xc8));
+    if (*(u8*)(bomb + 0xc4) != 0) {
+        draw.b20 = 0;
+        draw.b1d = fn_8023CB24(*(s32*)(bomb + 0xc8)) + 1;
+        draw.b1c = fn_8023CA88(*(s32*)(bomb + 0xc8));
     }
-    mode = -1;
-    if (*(s32*)(this_ + 0x24c) < 2) {
-        s32 st = *(s32*)(this_ + 0x230);
-        if (st != 0xa && st != 0 && st != 6 && st != 7 && st != 8 && *(u8*)(this_ + 0xc4) == 0) {
-            if (*(u32*)(this_ + 0x90) == 8 || *(u32*)(this_ + 0x90) == 9) {
-                mode = 7;
+    shadowMode = -1;
+    if (*(s32*)(bomb + 0x24c) < 2) {
+        s32 state = *(s32*)(bomb + 0x230);
+        if (state != 0xa && state != 0 && state != 6 && state != 7 && state != 8 && *(u8*)(bomb + 0xc4) == 0) {
+            if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {
+                shadowMode = 7;
             } else {
-                mode = 0;
+                shadowMode = 0;
             }
         }
-        if (st != 5) {
-            fn_801F06F0(this_, lbl_80465D48, idx, &rec, mode, 1.0f, 1.0f);
+        if (state != 5) {
+            fn_801F06F0(bomb, lbl_80465D48, spriteFrame, &draw, shadowMode, 1.0f, 1.0f);
         }
     }
-    s32 flag = 0;
-    if (*(u8*)(this_ + 0xc4) != 0 || *(s32*)(this_ + 0x90) == 0xb) {
-        flag = 1;
+    s32 displayKind = 0;
+    if (*(u8*)(bomb + 0xc4) != 0 || *(s32*)(bomb + 0x90) == 0xb) {
+        displayKind = 1;
     }
-    fn_803075AC(*(void**)(this_ + 0x198), *(s32*)(this_ + 0x4), this_ + 0xc, idx, n != 0, 2, -1, flag, 0, 0);
+    fn_803075AC(*(void**)(bomb + 0x198), *(s32*)(bomb + 0x4), bomb + 0xc, spriteFrame, useAlternateFrame != 0, 2, -1, displayKind, 0, 0);
 }
 
 extern "C" f32* fn_8023E7B0(s32 player);
