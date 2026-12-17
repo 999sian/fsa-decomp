@@ -2867,10 +2867,10 @@ extern "C" void fn_803C5808(u8* p) {
     if (*(s32*)(p + 0xa4) != 0 && *(s16*)(p + 0xd8) > a) {
         MenuSlots38* files = (MenuSlots38*)p;
         MenuSlots44* titles = (MenuSlots44*)p;
-        ((Fn5Fn)fn_80402940)(files->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
-                    paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]));
-        ((Fn5Fn)fn_80402940)(titles->slot[*(s32*)(p + 0xa4)], b, 0, lbl_80543458,
-                    paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]));
+        fn_80402940(files->slot[*(s32*)(p + 0xa4)], b, lbl_80543458,
+                    paneOffsetX(files->slot[0], files->slot[*(s32*)(p + 0xa4)]), 0);
+        fn_80402940(titles->slot[*(s32*)(p + 0xa4)], b, lbl_80543458,
+                    paneOffsetX(titles->slot[0], titles->slot[*(s32*)(p + 0xa4)]), 0);
     }
 
     if (*(s16*)(p + 0xd8) > d) {
