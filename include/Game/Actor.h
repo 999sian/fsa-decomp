@@ -79,7 +79,7 @@ public:
     /* 0x024 */ Vec field_24;
     /* 0x030 */ Vec field_30;
     /* 0x03C */ union { Vec field_3C; Vec mVel; };
-    /* 0x048 */ Vec field_48;
+    /* 0x048 */ union { Vec field_48; Vec mScale; };
     /* 0x054 */ Vec field_54;
     /* 0x060 */ f32 field_60;
     /* 0x064 */ f32 field_64;
