@@ -583,37 +583,40 @@ extern "C" void fn_80110454(u8* p) {
     }
 }
 
+// Per-frame update of a type 2 DMZL (Zelda): moves the camera, then runs the current state. In the
+// cutscene states she waits for the message to be closed, moves or changes animation; otherwise she
+// faces a nearby player and talks to whoever speaks to her.
 extern "C" void fn_8011093C(void* this_) {
-    JGeometry::TBox2<f32> box;
-    JGeometry::TVec3<f32> argPos;
-    JGeometry::TVec3<f32> pos;
-    JGeometry::TBox2<f32> box2;
-    f32 dist;
-    s32 out;
-    s32 quad;
+    JGeometry::TBox2<f32> bounds;
+    JGeometry::TVec3<f32> messagePosArg;
+    JGeometry::TVec3<f32> messagePos;
+    JGeometry::TBox2<f32> talkBounds;
+    f32 distance;
+    s32 nearestPlayer;
+    s32 direction;
     u16 angle;
     s32 i;
-    s32 result;
-    u8* p = (u8*)this_;
-    box.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-    box.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-    if (p[0x231]) fn_80239914(&box, *(s32*)(p + 4), *(s32*)(p + 0x198));
-    fn_80110210(p);
-    switch (*(u32*)(p + 0x238)) {
-    case 2:
-        fn_8022FF8C(*(s32*)(p + 0x23c), &box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x23c), *(s32*)(p + 0x198))) {
-            *(s32*)(p + 0x23c) = -1;
-            switch (*(s32*)(p + 0x234)) {
-            case 0: case 1: fn_8010E7E8(p, 0x3d); break;
-            case 2: fn_8010E2D4(p, 0x3d); break;
+    s32 talker;
+    DmzlActor* self = (DmzlActor*)this_;
+    bounds.set(self->mBounds);
+    bounds.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
+    if (self->mCheckPlayers) fn_80239914(&bounds, self->mRoomId, self->mHandle);
+    fn_80110210((u8*)self);
+    switch ((u32)self->mState) {
+    case DMZL_STATE_TALKING:
+        fn_8022FF8C(self->mTalkingPlayer, &bounds, self->mRoomId, self->mHandle, 1, 0);
+        if (fn_80388CAC(self->mTalkingPlayer, self->mHandle)) {
+            self->mTalkingPlayer = -1;
+            switch (self->mType) {
+            case 0: case 1: fn_8010E7E8(self, DMZL_STATE_ASIDE); break;
+            case 2: fn_8010E2D4(self, DMZL_STATE_ASIDE); break;
             case 3: break;
             }
-            *(s32*)(p + 0x238) = 0x3d;
+            self->mState = DMZL_STATE_ASIDE;
         }
         break;
     case 13:
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -621,15 +624,15 @@ extern "C" void fn_8011093C(void* this_) {
         }
         break;
     case 14:
-        fn_801CD950((f32*)(p + 0x14), lbl_8053C554, lbl_8053C5E8);
-        fn_801CD950((f32*)(p + 0x274), lbl_8053C5EC, lbl_8053C564);
-        if (fn_801D208C(p + 0x2f4)) {
-            fn_801D22DC(p + 0x2f4, 0x13, 2, 0);
-            fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        fn_801CD950(&self->mPos.z, lbl_8053C554, lbl_8053C5E8);
+        fn_801CD950(&self->mViewHalfHeight, lbl_8053C5EC, lbl_8053C564);
+        if (fn_801D208C(&self->mAnim)) {
+            fn_801D22DC(&self->mAnim, 19, 2, 0);
+            fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
         break;
     case 19:
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -637,7 +640,7 @@ extern "C" void fn_8011093C(void* this_) {
         }
         break;
     case 25:
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -645,17 +648,17 @@ extern "C" void fn_8011093C(void* this_) {
         }
         break;
     case 26:
-        if (fn_801CD950((f32*)(p + 0x14), *(f32*)(p + 0x2c), lbl_8053C5F0) == 0 && *(s32*)(p + 0x2fc) == 0x13) {
-            fn_801D22DC(p + 0x2f4, 0x17, 0, 0);
-            fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        if (fn_801CD950(&self->mPos.z, self->mHomePos.z, lbl_8053C5F0) == 0 && self->mAnim.mCurSeq == 19) {
+            fn_801D22DC(&self->mAnim, 23, 0, 0);
+            fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
-        if (fn_801D208C(p + 0x2f4) && *(s32*)(p + 0x2fc) == 0x17) {
-            fn_801D22DC(p + 0x2f4, 0x19, 0, 0);
-            fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        if (fn_801D208C(&self->mAnim) && self->mAnim.mCurSeq == 23) {
+            fn_801D22DC(&self->mAnim, 25, 0, 0);
+            fn_801D1F14(&self->mAnim, lbl_8053C55C);
         }
         break;
     case 28:
-        fn_8022FE80(0, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
+        fn_8022FE80(0, self->mRoomId, self->mHandle, 1, 0);
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -663,52 +666,52 @@ extern "C" void fn_8011093C(void* this_) {
         }
         break;
     case 29:
-        fn_801CD950((f32*)(p + 0x278), lbl_8053C5F4, lbl_8053C5F8);
-        fn_801CD950((f32*)(p + 0x274), lbl_8053C594, lbl_8053C560);
+        fn_801CD950(&self->mViewOffsetY, lbl_8053C5F4, lbl_8053C5F8);
+        fn_801CD950(&self->mViewHalfHeight, lbl_8053C594, lbl_8053C560);
         break;
-    case 41:
-        fn_801CD950((f32*)(p + 0xc), lbl_8053C59C + *(f32*)(p + 0x24), lbl_8053C58C);
+    case DMZL_STATE_STEP_ASIDE:
+        fn_801CD950(&self->mPos.x, lbl_8053C59C + self->mHomePos.x, lbl_8053C58C);
         break;
-    case 1:
-        fn_801EEC98(p, *(s32*)(p + 0x198), &angle, &quad, &dist, &out, 0, 2);
-        s32 value = quad;
-        if (value >= 0 && !(dist > lbl_8053C5E0) && value >= 0) {
-            *(s32*)(p + 0x98) = value;
-            s32 anim = value + 6;
-            if (anim != *(s32*)(p + 0x2fc)) {
-                fn_801D22DC(p + 0x2f4, anim, 2, 0);
-                fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+    case DMZL_STATE_WAIT_TALK:
+        fn_801EEC98(self, self->mHandle, &angle, &direction, &distance, &nearestPlayer, 0, 2);
+        s32 facing = direction;
+        if (facing >= 0 && !(distance > lbl_8053C5E0) && facing >= 0) {
+            self->mFacing = facing;
+            s32 standSeq = facing + DMZL_ANM_STAND;
+            if (standSeq != self->mAnim.mCurSeq) {
+                fn_801D22DC(&self->mAnim, standSeq, 2, 0);
+                fn_801D1F14(&self->mAnim, lbl_8053C55C);
             }
         }
-        box2.set(*(JGeometry::TBox2<f32>*)(p + 0x60));
-        box2.addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
-        fn_8022FEB8(&box2, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        result = fn_8022FD8C(*(void**)(p + 0x198));
-        if (result < 0 || result >= 4) { result = -1; goto checked; }
-        if (!fn_802300EC(result)) { result = -1; goto checked; }
-        if (!fn_8023F264(result)) { result = -1; goto checked; }
-        pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
-        pos.y += lbl_8053C570;
-        s32 handle = *(s32*)(p + 0x198);
-        s32 room = *(s32*)(p + 4);
-        argPos = pos;
-        if (!fn_8038AD24(result, 0x2d2, handle, room, &argPos, 0x20)) { result = -1; goto checked; }
-        *(s32*)(p + 0x23c) = result;
-        s32 anim2 = fn_801CD354(fn_80230CFC(*(s32*)(p + 0x23c))) + 6;
-        fn_801D22DC(p + 0x2f4, anim2, 2, 0);
-        fn_801D1F14(p + 0x2f4, lbl_8053C55C);
+        talkBounds.set(self->mBounds);
+        talkBounds.addPos(*(JGeometry::TVec2<f32>*)&self->mPos);
+        fn_8022FEB8(&talkBounds, self->mRoomId, self->mHandle, 1, 0);
+        talker = fn_8022FD8C((void*)self->mHandle);
+        if (talker < 0 || talker >= 4) { talker = -1; goto checked; }
+        if (!fn_802300EC(talker)) { talker = -1; goto checked; }
+        if (!fn_8023F264(talker)) { talker = -1; goto checked; }
+        messagePos = self->mPos;
+        messagePos.y += lbl_8053C570;
+        s32 handle = self->mHandle;
+        s32 room = self->mRoomId;
+        messagePosArg = messagePos;
+        if (!fn_8038AD24(talker, 0x2d2, handle, room, &messagePosArg, 0x20)) { talker = -1; goto checked; }
+        self->mTalkingPlayer = talker;
+        s32 talkSeq = fn_801CD354(fn_80230CFC(self->mTalkingPlayer)) + DMZL_ANM_STAND;
+        fn_801D22DC(&self->mAnim, talkSeq, 2, 0);
+        fn_801D1F14(&self->mAnim, lbl_8053C55C);
         for (i = 0; i < 4; i++) fn_80230C6C(i);
     checked:
-        if (result >= 0) {
-            switch (*(s32*)(p + 0x234)) {
-            case 0: case 1: fn_8010E7E8(p, 2); break;
-            case 2: fn_8010E2D4(p, 2); break;
+        if (talker >= 0) {
+            switch (self->mType) {
+            case 0: case 1: fn_8010E7E8(self, DMZL_STATE_TALKING); break;
+            case 2: fn_8010E2D4(self, DMZL_STATE_TALKING); break;
             case 3: break;
             }
-            *(s32*)(p + 0x238) = 2;
+            self->mState = DMZL_STATE_TALKING;
         }
         break;
-    case 62:
+    case DMZL_STATE_IDLE:
         break;
     }
 }
