@@ -1299,43 +1299,44 @@ J2DTevBlock8::~J2DTevBlock8()
     }
 }
 
+// Resets TEV stages, color registers, swap tables, and texture and font slots to their defaults.
 void J2DTevBlock8::initialize()
 {
-    for (int i = 0; i != 8; i++) {
-        mTexIndices[i] = -1;
+    for (int texture = 0; texture != 8; texture++) {
+        mTexIndices[texture] = -1;
     }
     mFontNo = -1;
     const J2DTevOrderInfo& order = j2dDefaultTevOrderInfoNull;
-    for (int i = 0; i < 8; i++) {
-        mOrders[i].setTevOrderInfo(order);
+    for (int stage = 0; stage < 8; stage++) {
+        mOrders[stage].setTevOrderInfo(order);
     }
     const GXColorS10& color = j2dDefaultTevColor;
-    for (int i = 0; i < 4; i++) {
-        mColors[i] = color;
+    for (int colorReg = 0; colorReg < 4; colorReg++) {
+        mColors[colorReg] = color;
     }
     mStageNum = 1;
-    for (int i = 0; i < 8; i++) {
-        mStages[i].setStageNo(i);
+    for (int stage = 0; stage < 8; stage++) {
+        mStages[stage].setStageNo(stage);
     }
-    for (int i = 0; i < 4; i++) {
-        mKColors[i] = j2dDefaultTevKColor;
+    for (int konstReg = 0; konstReg < 4; konstReg++) {
+        mKColors[konstReg] = j2dDefaultTevKColor;
     }
-    for (int i = 0; i < 8; i++) {
-        mKColorSels[i] = -1;
-        mKAlphaSels[i] = -1;
+    for (int stage = 0; stage < 8; stage++) {
+        mKColorSels[stage] = -1;
+        mKAlphaSels[stage] = -1;
     }
-    for (int i = 0; i < 3; i++) {
-        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
-        u8 green = info.mG;
+    for (int swapTable = 0; swapTable < 3; swapTable++) {
+        const J2DTevSwapModeTableInfo& defaultSwap = j2dDefaultTevSwapModeTable;
+        u8 green = defaultSwap.mG;
         green &= 0xff;
-        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
+        mSwapModeTables[swapTable]._00 = (defaultSwap.mR << 6) + ((green & 0xff) << 4) + (defaultSwap.mB << 2) + defaultSwap.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
-    for (int i = 0; i < 8; i++) {
-        mIndStages[i].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
+    for (int stage = 0; stage < 8; stage++) {
+        mIndStages[stage].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
     }
-    for (int i = 0; i < 8; i++) {
-        mPalettes[i] = nullptr;
+    for (int texture = 0; texture < 8; texture++) {
+        mPalettes[texture] = nullptr;
     }
     mFont = nullptr;
     mFontUndeleteFlag = 0;
