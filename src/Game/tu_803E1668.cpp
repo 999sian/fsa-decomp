@@ -2048,91 +2048,91 @@ extern const f32 lbl_805436DC;
 extern const f32 lbl_80543700;
 extern const f32 lbl_80543704;
 // Advances the join prompt and animates the player entries.
-extern "C" void fn_803E9A20(u8* menu) {
+extern "C" void fn_803E9A20(FsaPlayerJoinMenu* menu) {
     s32 player;
     f32 paneSpan;
-    void* playerPane;
+    J2DPane* playerPane;
     u32 entryAction;
     u32 joinedAction;
     JGeometry::TVec3f firstEffectPos;
     JGeometry::TVec3f secondEffectPos;
 
-    switch (menu[0x26c]) {
-    case 0:
+    switch (menu->mJoinPromptPhase) {
+    case FSA_JOIN_PROMPT_ENTERING:
         if (fn_804317AC(lbl_8053AEC0)) {
-            menu[0x26c] = 1;
+            menu->mJoinPromptPhase = FSA_JOIN_PROMPT_WAITING;
         }
         break;
-    case 2:
+    case FSA_JOIN_PROMPT_LEAVING:
         if (fn_80431740(lbl_8053AEC0)) {
-            menu[0x26c] = 0;
-            *(s32*)(menu + 0x1d8) = *(s32*)(menu + 0x1d4);
-            *(s32*)(menu + 0x1d4) = 7;
+            menu->mJoinPromptPhase = FSA_JOIN_PROMPT_ENTERING;
+            menu->mPreviousState = menu->mState;
+            menu->mState = 7;
         }
         break;
-    case 1:
+    case FSA_JOIN_PROMPT_WAITING:
     default:
-        if (*(s32*)(menu + 0x1d0) == *(s32*)(menu + 0x1bc) + 1) {
-            menu[0x26c] = 2;
+        if (menu->mJoinedPlayers == menu->mRequestedPlayersMinusOne + 1) {
+            menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         } else if ((lbl_8053AAF8[0x82] & 0x10) && fn_8030A308(lbl_8053AD30, fn_8030AAF4(0))) {
             if (fn_80309C4C(lbl_8053AD30, 0x1100, lbl_80529DEC[0x23c] + 1)) {
-                menu[0x26c] = 2;
+                menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 fn_80458880(lbl_8053AF80, 0xb, -1);
             } else if (fn_80309C4C(lbl_8053AD30, 0x200, lbl_80529DEC[0x23c] + 1)) {
-                menu[0x26c] = 2;
+                menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
                 fn_80458880(lbl_8053AF80, 0xc, -1);
             }
         } else if (fn_80309C4C(lbl_8053AD30, 0x1300, lbl_80529DEC[0x23c] + 1)) {
-            menu[0x26c] = 2;
+            menu->mJoinPromptPhase = FSA_JOIN_PROMPT_LEAVING;
             fn_80458880(lbl_8053AF80, 0xb, -1);
         }
         break;
     }
 
-    *(s16*)(menu + 0x25e) += 1;
-    if (*(s16*)(menu + 0x25e) >= 100) {
-        *(s16*)(menu + 0x25e) = 0;
+    menu->mCycleFrame25E += 1;
+    if (menu->mCycleFrame25E >= 100) {
+        menu->mCycleFrame25E = 0;
     }
-    *(s16*)(menu + 0x25c) += 1;
-    if (*(s16*)(menu + 0x25c) >= 100) {
-        *(s16*)(menu + 0x25c) = 0;
+    menu->mCycleFrame25C += 1;
+    if (menu->mCycleFrame25C >= 100) {
+        menu->mCycleFrame25C = 0;
     }
 
     for (player = 0; player < 4; player++) {
         if (lbl_8053AAF8[0x82] & (u8)(1 << (player + 4))) {
-            *(s32*)(menu + player * 4 + 0x220) += 1;
-            if (*(s32*)(menu + player * 4 + 0x220) >= 0x82) {
-                *(s32*)(menu + player * 4 + 0x220) = 0x64;
+            menu->mPlayerEntryFrames[player] += 1;
+            if (menu->mPlayerEntryFrames[player] >= 0x82) {
+                menu->mPlayerEntryFrames[player] = 0x64;
             }
-            if (*(s32*)(menu + player * 4 + 0x220) == 0xb) {
-                ((u8*)*(void**)(menu + player * 4 + 0x7c))[0x44] = 0;
-                ((u8*)*(void**)(menu + player * 4 + 0x7c))[0x45] = 0;
+            if (menu->mPlayerEntryFrames[player] == 0xb) {
+                ((u8*)menu->mPlayerActions[player])[0x44] = 0;
+                ((u8*)menu->mPlayerActions[player])[0x45] = 0;
                 entryAction = 0x10001;
-                (*(FsaMenuAction**)(menu + player * 4 + 0x7c))->setAction(&entryAction);
-            } else if (*(s32*)(menu + player * 4 + 0x220) == 0x24) {
-                playerPane = (*(J2DPane**)(menu + 8))->search(lbl_80478190[player]);
-                paneSpan = *(f32*)((u8*)playerPane + 0x28) - *(f32*)((u8*)playerPane + 0x20);
-                playerPane = (*(J2DPane**)(menu + 8))->search(lbl_80478190[player]);
-                *(f32*)(menu + 0x8c) = (lbl_805436D8 * (paneSpan * lbl_80543658 + *(f32*)((u8*)playerPane + 0x30))) /
+                menu->mPlayerActions[player]->setAction(&entryAction);
+            } else if (menu->mPlayerEntryFrames[player] == 0x24) {
+                playerPane = menu->mScreen->search(lbl_80478190[player]);
+                paneSpan = playerPane->mBounds.f.x - playerPane->mBounds.i.x;
+                playerPane = menu->mScreen->search(lbl_80478190[player]);
+                menu->mJoinEffectPos[0] = (lbl_805436D8 * (paneSpan * lbl_80543658 + playerPane->mGlobalBounds.i.x)) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 4);
-                playerPane = (*(J2DPane**)(menu + 8))->search(lbl_80478190[player]);
-                paneSpan = *(f32*)((u8*)playerPane + 0x2c) - *(f32*)((u8*)playerPane + 0x24);
-                playerPane = (*(J2DPane**)(menu + 8))->search(lbl_80478190[player]);
-                *(f32*)(menu + 0x90) = (lbl_805436DC * (lbl_80543660 + (paneSpan * lbl_80543658 + *(f32*)((u8*)playerPane + 0x34)))) /
+                playerPane = menu->mScreen->search(lbl_80478190[player]);
+                paneSpan = playerPane->mBounds.f.y - playerPane->mBounds.i.y;
+                playerPane = menu->mScreen->search(lbl_80478190[player]);
+                menu->mJoinEffectPos[1] = (lbl_805436DC * (lbl_80543660 + (paneSpan * lbl_80543658 + playerPane->mGlobalBounds.i.y))) /
                                     (f32)(s32)*(u16*)(*(u8**)(sManager__8JUTVideo + 4) + 6);
-                *(f32*)(menu + 0x94) = lbl_80543664;
-                ((u8*)*(void**)(menu + player * 4 + 0x7c))[0x44] = 0;
-                ((u8*)*(void**)(menu + player * 4 + 0x7c))[0x45] = 0;
+                menu->mJoinEffectPos[2] = lbl_80543664;
+                ((u8*)menu->mPlayerActions[player])[0x44] = 0;
+                ((u8*)menu->mPlayerActions[player])[0x45] = 0;
                 joinedAction = 0x2000E;
-                (*(FsaMenuAction**)(menu + player * 4 + 0x7c))->setAction(&joinedAction);
-                firstEffectPos.set(lbl_80543704 + *(f32*)(menu + 0x8c), *(f32*)(menu + 0x90) - lbl_80543700, *(f32*)(menu + 0x94));
+                menu->mPlayerActions[player]->setAction(&joinedAction);
+                firstEffectPos.set(lbl_80543704 + menu->mJoinEffectPos[0], menu->mJoinEffectPos[1] - lbl_80543700, menu->mJoinEffectPos[2]);
                 SpawnParticleEffect(0, &firstEffectPos.x, 0xcb, 1, 0, 0, 0, 1, lbl_80543668);
-                secondEffectPos.set(lbl_80543704 + *(f32*)(menu + 0x8c), *(f32*)(menu + 0x90) - lbl_80543700, *(f32*)(menu + 0x94));
+                secondEffectPos.set(lbl_80543704 + menu->mJoinEffectPos[0], menu->mJoinEffectPos[1] - lbl_80543700, menu->mJoinEffectPos[2]);
                 SpawnParticleEffect(0, &secondEffectPos.x, 0xcc, 1, 0, 0, 0, 1, lbl_80543668);
             }
         } else {
-            *(s32*)(menu + player * 4 + 0x220) = 0;
+            menu->mPlayerEntryFrames[player] = 0;
         }
     }
 }
