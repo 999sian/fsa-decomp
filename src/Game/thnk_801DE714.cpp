@@ -1614,169 +1614,169 @@ extern "C" void fn_801E1300(void* this_) {
     if (thnkShouldReset(this_)) fn_801E1594(this_, 7);
 }
 
-extern "C" void fn_801E1594(void* this_, s32 state) {
-    u8 flag;
-    char* field;
-    char* rec;
-    void* obj;
-    s32 idx;
-    char* p = (char*)this_;
-    switch (state) {
-    case 0:
-        fn_801E1E08(this_);
+// Initializes the THNK actor's movement, animation, and timer for its next state.
+extern "C" void fn_801E1594(void* actor, s32 nextState) {
+    u8 targetOnLeft;
+    char* bounds;
+    void* targetActor;
+    s32 targetHandle;
+    ThnkWork* thnk = (ThnkWork*)actor;
+    switch (nextState) {
+    case THNK_WAIT:
+        fn_801E1E08(actor);
         break;
-    case 1:
-    case 2:
-    case 4:
-        if (*(s32*)(p + 0x248) == 0 && state == 1) {
-            f32 y;
-            f32 x;
-            if (*(u32*)(p + 0x230) & 0x20000) {
-                x = ((f32*)GetPlayerPosition(*(s32*)(p + 0x2a8)))[0];
-                y = ((f32*)GetPlayerPosition(*(s32*)(p + 0x2a8)))[1];
+    case THNK_APPROACH:
+    case THNK_DESCEND:
+    case THNK_ASCEND:
+        if (thnk->mState == 0 && nextState == 1) {
+            f32 targetY;
+            f32 targetX;
+            if (thnk->mFlags & THNK_TARGET_PLAYER) {
+                targetX = ((f32*)GetPlayerPosition(thnk->mPlayer))[0];
+                targetY = ((f32*)GetPlayerPosition(thnk->mPlayer))[1];
             } else {
-                obj = 0;
-                idx = *(s32*)(p + 0x2ac);
-                if (idx >= 0) {
-                    obj = ActorPool_GetByHandle(GetActorPool(), idx);
+                targetActor = 0;
+                targetHandle = thnk->mTargetIds[0];
+                if (targetHandle >= 0) {
+                    targetActor = ActorPool_GetByHandle(GetActorPool(), targetHandle);
                 }
-                if (obj == 0) {
-                    idx = *(s32*)(p + 0x2b0);
-                    if (idx >= 0) {
-                        obj = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (targetActor == 0) {
+                    targetHandle = thnk->mTargetIds[1];
+                    if (targetHandle >= 0) {
+                        targetActor = ActorPool_GetByHandle(GetActorPool(), targetHandle);
                     }
                 }
-                if (obj == 0) {
-                    idx = *(s32*)(p + 0x2b4);
-                    if (idx >= 0) {
-                        obj = ActorPool_GetByHandle(GetActorPool(), idx);
+                if (targetActor == 0) {
+                    targetHandle = thnk->mTargetIds[2];
+                    if (targetHandle >= 0) {
+                        targetActor = ActorPool_GetByHandle(GetActorPool(), targetHandle);
                     }
                 }
-                x = *(f32*)((char*)obj + 0xc);
-                y = *(f32*)((char*)obj + 0x10);
+                targetX = *(f32*)((char*)targetActor + 0xc);
+                targetY = *(f32*)((char*)targetActor + 0x10);
             }
-            flag = thnkIsLeft(x, *(s32*)(p + 4));
-            if (flag != 0) {
-                field = thnkFieldAt(*(s32*)(p + 4));
-                *(f32*)(p + 0xc) = 30.0f + *(f32*)(field + 0x8);
-                *(s32*)(p + 0x98) = 1;
+            targetOnLeft = thnkIsLeft(targetX, thnk->mRoom);
+            if (targetOnLeft != 0) {
+                bounds = thnkFieldAt(thnk->mRoom);
+                thnk->mPosX = 30.0f + *(f32*)(bounds + 8);
+                thnk->mFacing = 1;
             } else {
-                field = thnkFieldAt(*(s32*)(p + 4));
-                *(f32*)(p + 0xc) = *(f32*)field - 30.0f;
-                *(s32*)(p + 0x98) = 0;
+                bounds = thnkFieldAt(thnk->mRoom);
+                thnk->mPosX = *(f32*)bounds - 30.0f;
+                thnk->mFacing = 0;
             }
-            *(f32*)(p + 0x10) = y;
-            *(f32*)(p + 0x14) = 30.0f;
-            f32 px = *(f32*)(p + 0xc);
-            f32 py = *(f32*)(p + 0x10);
-            *(f32*)(p + 0x2c4) = px;
-            *(f32*)(p + 0x2c8) = py;
-            *(s32*)(p + 0xb0) = 0x51303;
+            thnk->mPosY = targetY;
+            thnk->mPosZ = 30.0f;
+            f32 entryX = thnk->mPosX;
+            f32 entryY = thnk->mPosY;
+            thnk->mGoal[0] = entryX;
+            thnk->mGoal[1] = entryY;
+            thnk->mActorFlags = 0x51303;
         }
-        *(s32*)(p + 0x250) = -1;
-            if (*(s32*)(p + 0x2bc) >= 0) {
-                *(f32*)(p + 0x258) = lbl_8053F490;
-            } else if (*(u32*)(p + 0x230) & 0x4000) {
-                *(f32*)(p + 0x258) = lbl_8053F490;
-            } else {
-                *(f32*)(p + 0x258) = 0.6f;
-            }
-            if (*(s32*)(p + 0x248) == 0xd) {
-                fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 0xd, 0, 0);
-            } else {
-                fn_801D22A0(p + 0x270, *(s32*)(p + 0x98), 2);
-            }
+        thnk->mStateDuration = -1;
+        if (thnk->mRupeeId >= 0) {
+            thnk->mTargetSpeed = lbl_8053F490;
+        } else if (thnk->mFlags & 0x4000) {
+            thnk->mTargetSpeed = lbl_8053F490;
+        } else {
+            thnk->mTargetSpeed = 0.6f;
+        }
+        if (thnk->mState == 0xd) {
+            fn_801D22DC(thnk->mAnimation, thnk->mFacing + 0xd, 0, 0);
+        } else {
+            fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
+        }
         break;
     case 3:
-            *(s32*)(p + 0x250) = -1;
-            *(f32*)(p + 0x258) = 0.6f;
-            if (*(s32*)(p + 0x2ac) >= 0) {
-                fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 0xf, 2, 0);
-            } else {
-                fn_801D22A0(p + 0x270, *(s32*)(p + 0x98), 2);
-            }
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.6f;
+        if (thnk->mTargetIds[0] >= 0) {
+            fn_801D22DC(thnk->mAnimation, thnk->mFacing + 0xf, 2, 0);
+        } else {
+            fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
+        }
         break;
     case 5:
     case 6:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 2, 0, 0);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 2, 0, 0);
         break;
     case 7:
-        *(s32*)(p + 0x250) = fn_801CD664(1) + 0x5a;
-        *(f32*)(p + 0x254) = 0.0f;
-        *(f32*)(p + 0x258) = 0.0f;
-        *(u16*)(p + 0x2ce) = 0x2d;
-        fn_8020D2AC(this_);
-        if (!(*(u32*)(p + 0x230) & 0x20000) && fn_80218538(this_)) {
-            fn_801F0E34(this_, 0x40070, 0);
+        thnk->mStateDuration = fn_801CD664(1) + 0x5a;
+        thnk->mSpeed = 0.0f;
+        thnk->mTargetSpeed = 0.0f;
+        thnk->field_2CE = 0x2d;
+        fn_8020D2AC(actor);
+        if (!(thnk->mFlags & THNK_TARGET_PLAYER) && fn_80218538(actor)) {
+            fn_801F0E34(actor, 0x40070, 0);
         }
         break;
     case 8:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 3, 0, 0);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, thnk->mFacing + 3, 0, 0);
         break;
     case 9:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 5, 0, 0);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 5, 0, 0);
         break;
     case 10:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 6, 0, 0);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 6, 0, 0);
         break;
     case 11:
-        fn_8020D16C(this_);
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 7, 0, 0);
+        fn_8020D16C(actor);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 7, 0, 0);
         break;
     case 12:
-        *(s32*)(p + 0x98) = 2;
-        *(s32*)(p + 0x250) = fn_801CD664(0x259) + 0x12c;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, *(s32*)(p + 0x98) + 8, 0, 0);
+        thnk->mFacing = 2;
+        thnk->mStateDuration = fn_801CD664(0x259) + 0x12c;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, thnk->mFacing + 8, 0, 0);
         break;
     case 13:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 0xc, 0, 0);
+        thnk->mStateDuration = -1;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 0xc, 0, 0);
         break;
     case 14:
-        fn_8020CFC4(this_);
-        *(f32*)(p + 0x40) = 0.0f;
-        *(f32*)(p + 0x3c) = 0.0f;
-        *(f32*)(p + 0x60) = 1.0f;
-        *(f32*)(p + 0x64) = 1.0f;
-        *(f32*)(p + 0x68) = -1.0f;
-        *(f32*)(p + 0x6c) = -1.0f;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(s32*)(p + 0xb0) = 0;
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x254) = 0.0f;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22DC(p + 0x270, 6, 0, 0);
+        fn_8020CFC4(actor);
+        thnk->mVelY = 0.0f;
+        thnk->mVelX = 0.0f;
+        thnk->mBox60.i.x = 1.0f;
+        thnk->mBox60.i.y = 1.0f;
+        thnk->mBox60.f.x = -1.0f;
+        thnk->mBox60.f.y = -1.0f;
+        thnk->mBox70.i.x = thnk->mBox60.i.x;
+        thnk->mBox70.i.y = thnk->mBox60.i.y;
+        thnk->mBox70.f.x = thnk->mBox60.f.x;
+        thnk->mBox70.f.y = thnk->mBox60.f.y;
+        thnk->mActorFlags = 0;
+        thnk->mStateDuration = -1;
+        thnk->mSpeed = 0.0f;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22DC(thnk->mAnimation, 6, 0, 0);
         break;
     case 15:
-        *(s32*)(p + 0x250) = -1;
-        *(f32*)(p + 0x254) = 0.0f;
-        *(f32*)(p + 0x258) = 0.0f;
-        fn_801D22A0(p + 0x270, *(s32*)(p + 0x98), 2);
+        thnk->mStateDuration = -1;
+        thnk->mSpeed = 0.0f;
+        thnk->mTargetSpeed = 0.0f;
+        fn_801D22A0(thnk->mAnimation, thnk->mFacing, 2);
         break;
     case 16:
-        fn_801F0E34(this_, 0x5001d, 0);
+        fn_801F0E34(actor, 0x5001d, 0);
         break;
     case 17:
     case 18:
         break;
     }
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x248) = state;
+    thnk->mStateFrame = 0;
+    thnk->mState = nextState;
 }
 
 extern "C" void* GetActorPool(void);
