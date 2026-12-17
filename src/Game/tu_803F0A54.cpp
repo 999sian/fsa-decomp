@@ -2280,12 +2280,10 @@ static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const 
 }
 
 static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
-    u8* alphas = (u8*)menu + row * 6;
-    u64* tags = (u64*)(base + 0x158);
-    tags += row * 6;
-    for (s32 i = 0; i < 6; i++, alphas++, tags++) {
-        f32 alpha = alphas[0x273];
-        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
+    u64(*tags)[6] = (u64(*)[6])(base + 0x158);
+    for (s32 i = 0; i < 6; i++) {
+        f32 alpha = menu->rowAlpha[row][i];
+        menu->screen->search(tags[row][i])->setAlpha((u8)(alpha * rate));
     }
 }
 
@@ -2314,7 +2312,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, rate);
         } else {
             menu->titleMotion = lbl_80543770;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, lbl_8054372C);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, 0.0f);
         }
     }
 
@@ -2339,7 +2337,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
                 tu803F_setRowAlphas(menu, row, base, rate);
             } else {
                 menu->rowMotion[*other] = lbl_80543774;
-                tu803F_setRowAlphas(menu, *other, base, lbl_8054372C);
+                tu803F_setRowAlphas(menu, *other, base, 0.0f);
             }
         }
     }
@@ -2355,7 +2353,7 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             tu803F_setRowAlphas(menu, row, base, rate);
         } else {
             menu->rowMotion[menu->selection] = lbl_80543774;
-            tu803F_setRowAlphas(menu, menu->selection, base, lbl_8054372C);
+            tu803F_setRowAlphas(menu, menu->selection, base, 0.0f);
         }
     }
 
@@ -2370,8 +2368,8 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
             tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, rate);
         } else {
             menu->data2Motion = menu->data5Motion = lbl_80543778;
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, lbl_8054372C);
-            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, lbl_8054372C);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, 0.0f);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, 0.0f);
         }
     }
 
