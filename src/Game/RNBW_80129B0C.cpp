@@ -162,61 +162,67 @@ static inline void rnbwUpdateSpawn(Actor* actor, const u16* ids) {
         }
     }
 }
-extern "C" void fn_80129B0C(void* this_) {
+/*
+ * Rainbow update. While hidden, waits for the actor's trigger switch, then shows the rainbow: the first
+ * time with the appearing effects and sound, later with just the idle effects. While active, moves every
+ * player standing on it by the distance it moved this frame, ends the appearing sound after 420 frames,
+ * and keeps its "has appeared" room switch on.
+ */
+extern "C" void fn_80129B0C(RnbwActor* this_) {
     JGeometry::TVec3f movement;
     JGeometry::TVec3f testPos;
     JGeometry::TVec3f delta;
-    s32 id;
-    Actor* actor = (Actor*)this_;
+    s32 appearedSwitch;
+    Actor* actor = this_;
     actor->Actor::v03();
-    s32 state = *(s32*)((char*)this_ + 0x238);
+    s32 state = this_->mState;
     switch (state) {
-    case 0:
+    case RNBW_STATE_HIDDEN:
         if ((u8)actor->v11()) {
-            *(s32*)((char*)this_ + 0x238) = 1;
-            switch (*(s32*)((char*)this_ + 0x238)) {
-            case 1:
-            if (fn_802D800C(fn_802D6A9C(), *(s32*)((char*)this_ + 0x230)) == 0) {
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
-                rnbwUpdateSpawn(lbl_80465098, actor);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39b, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39c, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39d, 0, -1, 0, 0, 1, lbl_8053CB48);
-                SpawnParticleEffect(actor->field_04, &actor->field_0C, 0x39e, 0, -1, 0, 0, 1, lbl_8053CB48);
-            } else {
-                rnbwUpdateSpawn(actor, lbl_804650A4);
-            }
-            if (fn_802D800C(fn_802D6A9C(), *(s32*)((char*)this_ + 0x230)) == 0) {
-                fn_801F0E34(this_, 0x5004d, 0);
-                *(s32*)((char*)this_ + 0x234) = 0;
-            }
-            break;
-            case 0:
+            this_->mState = RNBW_STATE_ACTIVE;
+            switch (this_->mState) {
+            case RNBW_STATE_ACTIVE:
+                if (fn_802D800C(fn_802D6A9C(), this_->mAppearedSwitch) == 0) {
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39f, 0, -1, 0, 0, 1, lbl_8053CB48);
+                    rnbwUpdateSpawn(lbl_80465098, actor);
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x3a0, 0, -1, 0, 0, 1, lbl_8053CB48);
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39b, 0, -1, 0, 0, 1, lbl_8053CB48);
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39c, 0, -1, 0, 0, 1, lbl_8053CB48);
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39d, 0, -1, 0, 0, 1, lbl_8053CB48);
+                    SpawnParticleEffect(actor->mRoom, &actor->mPos, 0x39e, 0, -1, 0, 0, 1, lbl_8053CB48);
+                } else {
+                    rnbwUpdateSpawn(actor, lbl_804650A4);
+                }
+                if (fn_802D800C(fn_802D6A9C(), this_->mAppearedSwitch) == 0) {
+                    fn_801F0E34(this_, RNBW_SOUND_APPEAR, 0);
+                    this_->mSoundTimer = 0;
+                }
+                break;
+            case RNBW_STATE_HIDDEN:
             default:
                 break;
             }
         }
         break;
-    case 1:
-        for (s32 i = 0; i < 4; i++) {
-            if (rnbwContains(actor, i, testPos)) {
-                delta = *(JGeometry::TVec3f*)&actor->field_0C;
-                delta -= *(JGeometry::TVec3f*)&actor->field_18;
+    case RNBW_STATE_ACTIVE:
+        for (s32 player = 0; player < 4; player++) {
+            if (rnbwContains(actor, player, testPos)) {
+                delta = *(JGeometry::TVec3f*)&actor->mPos;
+                delta -= *(JGeometry::TVec3f*)&actor->field_18; /* last frame's position */
                 movement = delta;
-                fn_8023DF68(i, &movement);
+                fn_8023DF68(player, &movement);
             }
         }
-        if (*(s32*)((char*)this_ + 0x234) >= 0) {
-            (*(s32*)((char*)this_ + 0x234))++;
-            if (*(s32*)((char*)this_ + 0x234) >= 420) {
-                fn_801F0E34(this_, 0x5004e, 0);
-                *(s32*)((char*)this_ + 0x234) = -1;
+        if (this_->mSoundTimer >= 0) {
+            this_->mSoundTimer++;
+            if (this_->mSoundTimer >= RNBW_APPEAR_SOUND_FRAMES) {
+                fn_801F0E34(this_, RNBW_SOUND_APPEAR_END, 0);
+                this_->mSoundTimer = -1;
             }
         }
         {
-            id = *(s32*)((char*)this_ + 0x230);
-            if (id >= 0) fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
+            appearedSwitch = this_->mAppearedSwitch;
+            if (appearedSwitch >= 0) fn_802D8050(fn_802D6A9C(), appearedSwitch, 1, 0xff);
         }
         break;
     }
