@@ -1184,16 +1184,10 @@ static inline void DMZLSpawnEffect33B(u8* p) {
 }
 
 static inline void DMZLBoxCenter(const JGeometry::TBox2<f32>* box, JGeometry::TVec3<f32>& c) {
-    f32 y1, x1, y, x;
-    c.z = 0.0f;
-    x1 = box->f.x;
-    x = box->i.x;
-    y1 = box->f.y;
-    y = box->i.y;
-    x = 0.5f * (x - x1) + x1;
-    y = 0.5f * (y - y1) + y1;
-    c.x = x;
-    c.y = y;
+    f32 x1 = box->f.x;
+    f32 y1 = box->f.y;
+    f32 half = 0.5f;
+    c.set(half * (box->i.x - x1) + x1, half * (box->i.y - y1) + y1, 0.0f);
 }
 
 // Shows effect 0xC5 in the middle of the camera's area.
