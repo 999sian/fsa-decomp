@@ -722,7 +722,6 @@ static inline void HudSetPaneAlpha8041(u8* screen, const u64* names, s32 i, u8 a
 extern f32 lbl_80543A18;
 extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
     HudFade8041* h = (HudFade8041*)self;
-    s32 k;
     f32 oldFade;
     f32 oldRank2;
     f32 oldRank;
@@ -844,20 +843,20 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
     if (oldFade != h->fade[idx] || oldRank != h->rankFade[idx] || oldRank2 != h->rankFade2[idx] || (u8)flag != 0) {
         h->screen->w13(hudTimerHeadTags8041[idx][0])->w07((s32)((f32)h->alpha24c * h->fade[idx]));
         h->screen->w13(hudTimerHeadTags8041[idx][1])->w07((s32)((f32)h->alpha24d * h->fade[idx]));
-        for (s32 j = 0; j < 5; j++) {
-            h->screen->w13(hudTimerTagsA8041[idx][j])->w07((s32)((f32)h->alpha24e * h->fade[idx]));
-            h->screen->w13(hudTimerTagsB8041[idx][j])->w07((s32)((f32)h->alpha24f * h->fade[idx]));
+        for (s32 i = 0; i < 5; i++) {
+            h->screen->w13(hudTimerTagsA8041[idx][i])->w07((s32)((f32)h->alpha24e * h->fade[idx]));
+            h->screen->w13(hudTimerTagsB8041[idx][i])->w07((s32)((f32)h->alpha24f * h->fade[idx]));
         }
-        for (k = 0; k < 3; k++) {
-            h->screen->w13(hudIibRowTags8041[idx][k])->w07((s32)((f32)h->alpha258[k] * h->fade[idx]));
-            h->screen->w13(hudLeafTags8041[idx][k])->w07((s32)((f32)h->alpha25b[k] * h->fade[idx]));
+        for (s32 i = 0; i < 3; i++) {
+            h->screen->w13(hudIibRowTags8041[idx][i])->w07((s32)((f32)h->alpha258[i] * h->fade[idx]));
+            h->screen->w13(hudLeafTags8041[idx][i])->w07((s32)((f32)h->alpha25b[i] * h->fade[idx]));
         }
-        for (k = 0; k < 12; k++) {
-            h->screen->w13(hudIconTagsA8041[idx][k])->w07((s32)((f32)h->alpha25e * h->fade[idx]));
-            h->screen->w13(hudIconTagsB8041[idx][k])->w07((s32)((f32)h->alpha25f * h->fade[idx]));
+        for (s32 i = 0; i < 12; i++) {
+            h->screen->w13(hudIconTagsA8041[idx][i])->w07((s32)((f32)h->alpha25e * h->fade[idx]));
+            h->screen->w13(hudIconTagsB8041[idx][i])->w07((s32)((f32)h->alpha25f * h->fade[idx]));
         }
-        for (k = 0; k < 6; k++) {
-            h->screen->w13(hudItemTags8041[idx][k])->w07((s32)((f32)h->alpha260[k] * h->fade[idx]));
+        for (s32 i = 0; i < 6; i++) {
+            h->screen->w13(hudItemTags8041[idx][i])->w07((s32)((f32)h->alpha260[i] * h->fade[idx]));
         }
         h->screen->w13(hudRa01Tags8041[idx])->w07((s32)((f32)h->alpha266 * h->rankFade[idx]));
         h->subScreen->w13(hudRa02Tags8041[idx])->w07((s32)((f32)h->alpha267 * h->rankFade2[idx]));
@@ -865,8 +864,8 @@ extern "C" void fn_80419C38(u8* self, s32 idx, s32 flag) {
         h->subScreen->w13(hudSt01Tags8041[idx])->w07((s32)((f32)h->alpha269 * h->fade[idx]));
         h->screen->w13(hudMarkTags8041[idx])->w07((s32)((f32)h->alpha26a * h->fade[idx]));
         h->screen->w13(hudNoiTags8041[idx])->w07((s32)((f32)h->alpha26b * h->fade[idx]));
-        for (k = 0; k < 4; k++) {
-            h->screen->w13(hudRowTags8041[idx][k])->w07((s32)((f32)h->alpha26c[k] * h->fade[idx]));
+        for (s32 i = 0; i < 4; i++) {
+            h->screen->w13(hudRowTags8041[idx][i])->w07((s32)((f32)h->alpha26c[i] * h->fade[idx]));
         }
     }
 }
