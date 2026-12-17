@@ -1160,129 +1160,130 @@ static inline s32 enemyWarpRoom(char* o) {
     return v == 0 ? v : v + 7;
 }
 
-extern "C" void fn_80331E6C(char* this_) {
-    if (*(u8*)(this_ + 0x2a4) == 1) {
-        s32 n;
-        char* o;
-        s32 off;
-        s32 warp = -1;
-        s32 circle = -1;
-        s32 i;
-        if (*(s32*)(this_ + 0x230) == 3) {
+// Moves the enemy through a nearby warp entrance and delays reentry until it moves away.
+extern "C" void fn_80331E6C(char* enemy) {
+    if (*(u8*)(enemy + 0x2a4) == 1) {
+        s32 actorCount;
+        char* entrance;
+        s32 slotOffset;
+        s32 warpHandle = -1;
+        s32 circleHandle = -1;
+        s32 actorIndex;
+        if (*(s32*)(enemy + 0x230) == 3) {
             return;
         }
-        n = ((ActorPool80331*)GetActorPool())->mCount;
-        for (i = 0, off = 0; i < n; off += 4, i++) {
-            o = *(char**)((char*)GetActorPool() + off + 8);
-            if (o != 0 && (*(u32*)(o + 0x1a0) == 'WARP' || *(u32*)(o + 0x1a0) == 'CIRC') &&
-                *(s32*)(this_ + 4) == *(s32*)(o + 4) &&
-                enemyDistance((f32*)(o + 0xc), (f32*)(this_ + 0xc)) < lbl_80541F10) {
-                if (*(u32*)(o + 0x1a0) == 'WARP') {
-                    if (((ItemBase*)o)->v13() == 0 || ((ItemBase*)o)->v11() == 1) {
-                        warp = *(s32*)(o + 0x198);
+        actorCount = ((ActorPool80331*)GetActorPool())->mCount;
+        for (actorIndex = 0, slotOffset = 0; actorIndex < actorCount; slotOffset += 4, actorIndex++) {
+            entrance = *(char**)((char*)GetActorPool() + slotOffset + 8);
+            if (entrance != 0 && (*(u32*)(entrance + 0x1a0) == 'WARP' || *(u32*)(entrance + 0x1a0) == 'CIRC') &&
+                *(s32*)(enemy + 4) == *(s32*)(entrance + 4) &&
+                enemyDistance((f32*)(entrance + 0xc), (f32*)(enemy + 0xc)) < lbl_80541F10) {
+                if (*(u32*)(entrance + 0x1a0) == 'WARP') {
+                    if (((ItemBase*)entrance)->v13() == 0 || ((ItemBase*)entrance)->v11() == 1) {
+                        warpHandle = *(s32*)(entrance + 0x198);
                         break;
                     }
-                } else if (*(u8*)(o + 0x262) == 1) {
-                    circle = *(s32*)(o + 0x198);
+                } else if (*(u8*)(entrance + 0x262) == 1) {
+                    circleHandle = *(s32*)(entrance + 0x198);
                     break;
                 }
             }
         }
-        if (warp < 0 && circle < 0) {
+        if (warpHandle < 0 && circleHandle < 0) {
             return;
         }
-        JGeometry::TVec3<f32> pos;
-        s32 room = 0;
-        s32 kind = 0;
-        pos.zero();
-        if (warp >= 0) {
-            o = (char*)ActorPool_GetByHandle(GetActorPool(), warp);
-            if (o == 0) {
+        JGeometry::TVec3<f32> destination;
+        s32 destinationRoom = 0;
+        s32 entranceKind = 0;
+        destination.zero();
+        if (warpHandle >= 0) {
+            entrance = (char*)ActorPool_GetByHandle(GetActorPool(), warpHandle);
+            if (entrance == 0) {
                 return;
             }
-            pos = *(JGeometry::TVec3<f32>*)(o + 0x238);
-            if (enemyRoomFlag(*(s32*)(this_ + 4)) == 0) {
-                pos.z = *(f32*)(this_ + 0x14);
+            destination = *(JGeometry::TVec3<f32>*)(entrance + 0x238);
+            if (enemyRoomFlag(*(s32*)(enemy + 4)) == 0) {
+                destination.z = *(f32*)(enemy + 0x14);
             }
-            room = enemyWarpRoom(o);
-            kind = *(s32*)(o + 0x90) & 0x7f;
-        } else if (circle > 0) {
-            o = (char*)ActorPool_GetByHandle(GetActorPool(), circle);
-            if (o == 0) {
+            destinationRoom = enemyWarpRoom(entrance);
+            entranceKind = *(s32*)(entrance + 0x90) & 0x7f;
+        } else if (circleHandle > 0) {
+            entrance = (char*)ActorPool_GetByHandle(GetActorPool(), circleHandle);
+            if (entrance == 0) {
                 return;
             }
-            pos = *(JGeometry::TVec3<f32>*)(o + 0x268);
-            if (enemyRoomFlag(*(s32*)(this_ + 4)) == 0) {
-                pos.z = *(f32*)(this_ + 0x14);
+            destination = *(JGeometry::TVec3<f32>*)(entrance + 0x268);
+            if (enemyRoomFlag(*(s32*)(enemy + 4)) == 0) {
+                destination.z = *(f32*)(enemy + 0x14);
             }
-            room = enemyWarpRoom(o);
-            kind = 6;
+            destinationRoom = enemyWarpRoom(entrance);
+            entranceKind = 6;
         }
 
-        // Only warp when moving into the entrance.
-        if (kind == 6 || kind == 0x14 || kind == 4 || kind == 0x20 || kind == 0x24) {
-            if (*(f32*)(this_ + 0x14) >= lbl_80541EFC) {
+        // Only warpHandle when moving into the entrance.
+        if (entranceKind == 6 || entranceKind == 0x14 || entranceKind == 4 || entranceKind == 0x20 || entranceKind == 0x24) {
+            if (*(f32*)(enemy + 0x14) >= lbl_80541EFC) {
                 return;
             }
-        } else if (((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && *(f32*)(this_ + 0x40) >= lbl_80541E9C) ||
-                   ((kind == 1 || kind == 2) && *(f32*)(this_ + 0x40) <= lbl_80541E9C) ||
-                   (kind == 0x17 && *(f32*)(this_ + 0x3c) <= lbl_80541E9C) ||
-                   (kind == 0x18 && *(f32*)(this_ + 0x3c) >= lbl_80541E9C)) {
+        } else if (((entranceKind == 0 || entranceKind == 3 || entranceKind == 0x15 || entranceKind == 0x23) && *(f32*)(enemy + 0x40) >= lbl_80541E9C) ||
+                   ((entranceKind == 1 || entranceKind == 2) && *(f32*)(enemy + 0x40) <= lbl_80541E9C) ||
+                   (entranceKind == 0x17 && *(f32*)(enemy + 0x3c) <= lbl_80541E9C) ||
+                   (entranceKind == 0x18 && *(f32*)(enemy + 0x3c) >= lbl_80541E9C)) {
             return;
         }
 
-        *(JGeometry::TVec3<f32>*)(this_ + 0xc) = pos;
-        *(s32*)(this_ + 4) = room;
-        *(s32*)(this_ + 0x284) = 0x14;
-        *(JGeometry::TVec3<f32>*)(this_ + 0x2e8) = pos;
-        *(JGeometry::TVec3<f32>*)(this_ + 0x2d0) = pos;
-        *(u8*)(this_ + 0x2a4) = 0;
-        *(u8*)(this_ + 0x2a5) = 0;
-        f32 mag = PSVECMag((Vec*)(this_ + 0x2b8));
-        if (mag < lbl_80541EBC) {
-            mag = lbl_80541EBC;
-        } else if (mag > lbl_80541ECC) {
-            mag = lbl_80541ECC;
+        *(JGeometry::TVec3<f32>*)(enemy + 0xc) = destination;
+        *(s32*)(enemy + 4) = destinationRoom;
+        *(s32*)(enemy + 0x284) = 0x14;
+        *(JGeometry::TVec3<f32>*)(enemy + 0x2e8) = destination;
+        *(JGeometry::TVec3<f32>*)(enemy + 0x2d0) = destination;
+        *(u8*)(enemy + 0x2a4) = 0;
+        *(u8*)(enemy + 0x2a5) = 0;
+        f32 speed = PSVECMag((Vec*)(enemy + 0x2b8));
+        if (speed < lbl_80541EBC) {
+            speed = lbl_80541EBC;
+        } else if (speed > lbl_80541ECC) {
+            speed = lbl_80541ECC;
         }
-        f32 halfMag = mag * lbl_80541EE4;
-        if (kind != 6 && kind != 0x14) {
-            *(f32*)(this_ + 0x44) = lbl_80541E9C;
-            *(f32*)(this_ + 0x40) = lbl_80541E9C;
-            *(f32*)(this_ + 0x3c) = lbl_80541E9C;
-            *(f32*)(this_ + 0x2c0) = lbl_80541E9C;
-            *(f32*)(this_ + 0x2bc) = lbl_80541E9C;
-            *(f32*)(this_ + 0x2b8) = lbl_80541E9C;
-            *(s32*)(this_ + 0x238) = 0x14;
-            *(s32*)(this_ + 0x258) = 0;
+        f32 exitSpeed = speed * lbl_80541EE4;
+        if (entranceKind != 6 && entranceKind != 0x14) {
+            *(f32*)(enemy + 0x44) = lbl_80541E9C;
+            *(f32*)(enemy + 0x40) = lbl_80541E9C;
+            *(f32*)(enemy + 0x3c) = lbl_80541E9C;
+            *(f32*)(enemy + 0x2c0) = lbl_80541E9C;
+            *(f32*)(enemy + 0x2bc) = lbl_80541E9C;
+            *(f32*)(enemy + 0x2b8) = lbl_80541E9C;
+            *(s32*)(enemy + 0x238) = 0x14;
+            *(s32*)(enemy + 0x258) = 0;
         }
-        switch (kind) {
+        switch (entranceKind) {
         case 0:
         case 3:
-            *(f32*)(this_ + 0x40) = -halfMag;
-            *(f32*)(this_ + 0x2bc) = -mag;
+            *(f32*)(enemy + 0x40) = -exitSpeed;
+            *(f32*)(enemy + 0x2bc) = -speed;
             break;
         case 1:
         case 2:
-            *(f32*)(this_ + 0x40) = halfMag;
-            *(f32*)(this_ + 0x2bc) = mag;
+            *(f32*)(enemy + 0x40) = exitSpeed;
+            *(f32*)(enemy + 0x2bc) = speed;
             break;
         case 0x17:
-            *(f32*)(this_ + 0x3c) = halfMag;
-            *(f32*)(this_ + 0x2b8) = mag;
+            *(f32*)(enemy + 0x3c) = exitSpeed;
+            *(f32*)(enemy + 0x2b8) = speed;
             break;
         case 0x18:
-            *(f32*)(this_ + 0x3c) = -halfMag;
-            *(f32*)(this_ + 0x2b8) = -mag;
+            *(f32*)(enemy + 0x3c) = -exitSpeed;
+            *(f32*)(enemy + 0x2b8) = -speed;
             break;
         }
-        if (*(s32*)(this_ + 0x23c) > 0) {
-            *(s32*)(this_ + 0x23c) = 0x14;
+        if (*(s32*)(enemy + 0x23c) > 0) {
+            *(s32*)(enemy + 0x23c) = 0x14;
         }
     } else {
-        *(s32*)(this_ + 0x284) -= 1;
-        if (*(s32*)(this_ + 0x284) <= 0 &&
-            enemyDistance((f32*)(this_ + 0x2e8), (f32*)(this_ + 0xc)) > lbl_80541F10) {
-            *(u8*)(this_ + 0x2a4) = 1;
+        *(s32*)(enemy + 0x284) -= 1;
+        if (*(s32*)(enemy + 0x284) <= 0 &&
+            enemyDistance((f32*)(enemy + 0x2e8), (f32*)(enemy + 0xc)) > lbl_80541F10) {
+            *(u8*)(enemy + 0x2a4) = 1;
         }
     }
 }
