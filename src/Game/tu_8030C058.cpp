@@ -102,8 +102,8 @@ extern "C" bool fn_8030C2A8(u8* p, s32 r4) {
 #pragma opt_common_subs reset
 #pragma opt_common_subs off
 extern "C" void fn_8030C380(u8* p, f32* out) {
-    f32 sx = lbl_805416C8;
-    f32 sy = lbl_805416C8;
+    f32 sx = 0.0f;
+    f32 sy = 0.0f;
     {
         const GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
         f32 y1 = *(f32*)(p + 0x168);
@@ -273,33 +273,32 @@ extern "C" void fn_8030C9E4(u8* self, f32* rect) {
     fn_8030C928(self, rect);
 }
 
-extern "C" void fn_8030CB10(u8* p, f32* v, f32 s) {
+extern "C" void fn_8030CB10(u8* p, const f32* v, f32 s) {
+    JGeometry::TVec3f trans(0.5f * (v[0] + v[2]), 0.5f * (v[1] + v[3]), s);
     f32 hw = 0.5f * (v[2] - v[0]);
     f32 hh = 0.5f * (v[3] - v[1]);
-    f32 cx = 0.5f * (v[0] + v[2]);
-    f32 cy = 0.5f * (v[1] + v[3]);
     f32* m = (f32*)(p + 0x4);
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
-    m[3] = -cx;
+    m[3] = 0.0f;
     m[4] = 0.0f;
     m[5] = 1.0f;
     m[6] = -1.0f;
-    m[7] = -cy;
+    m[7] = 0.0f;
     m[8] = 0.0f;
     m[9] = 1.0f;
     m[10] = 0.0f;
-    m[11] = -s;
-    C_MTXOrtho((f32(*)[4])(p + 0x34), -hh, hh, -hw, hw, 0.0f, 5120.0f);
-    PSMTXCopy((f32(*)[4])(p + 0x4), (f32(*)[4])(p + 0xe4));
-    C_MTXLightOrtho((f32(*)[4])(p + 0x114), hh, -hh, -hw, hw, 0.5f, 0.5f, 0.5f, 0.5f);
-    for (int i = 0; i < 12; i++) {
-        ((f32*)(p + 0x74))[i] = m[i];
-    }
-    for (int i = 0; i < 16; i++) {
-        ((f32*)(p + 0xa4))[i] = ((f32*)(p + 0x34))[i];
-    }
+    m[11] = 0.0f;
+    trans.negate();
+    m[3] = trans.x;
+    m[7] = trans.y;
+    m[11] = trans.z;
+    C_MTXOrtho((MtxPtr)(p + 0x34), -hh, hh, -hw, hw, 0.0f, 5120.0f);
+    PSMTXCopy((MtxPtr)(p + 0x4), (MtxPtr)(p + 0xe4));
+    C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, -hh, -hw, hw, 0.5f, 0.5f, 0.5f, 0.5f);
+    JMath::gekko_ps_copy12(p + 0x74, p + 0x4);
+    JMath::gekko_ps_copy12(p + 0xa4, p + 0x34);
     f32* r = (f32*)(p + 0x164);
     r[0] = v[0];
     r[1] = v[1];
@@ -674,48 +673,48 @@ extern "C" void fn_8030DD68(void) {
     GXSetCurrentMtx(0x18);
 }
 
-extern "C" void fn_8030DD8C(u8* p, f32* rect, u8 flag) {
-    f32 x0 = rect[0];
-    f32 y0 = rect[1];
-    f32 x1 = rect[2];
-    f32 y1 = rect[3];
-    u8 useLight = flag;
-    *(f32*)(p + 0x164) = x0;
-    *(f32*)(p + 0x168) = y0;
-    *(f32*)(p + 0x16c) = x1;
-    *(f32*)(p + 0x170) = y1;
-    f32 hw = 0.5f * (x1 - x0);
-    f32 hh = 0.5f * (y1 - y0);
-    f32 cx = 0.5f * (x0 + x1);
-    f32 cy = 0.5f * (y0 + y1);
+extern "C" void fn_8030DD8C(u8* p, const f32* rect, u8 flag) {
+    u32 h;
+    u32 w;
+    f32* r = (f32*)(p + 0x164);
+    r[0] = rect[0];
+    r[1] = rect[1];
+    r[2] = ((const volatile f32*)rect)[2];
+    r[3] = ((const volatile f32*)rect)[3];
+    f32 top = ((const volatile f32*)rect)[1];
+    JGeometry::TVec3f trans(0.5f * (rect[0] + rect[2]), 0.5f * (top + rect[3]), 2048.0f);
+    f32 hw = 0.5f * (rect[2] - rect[0]);
+    f32 hh = 0.5f * (rect[3] - top);
     f32* m = (f32*)(p + 0x74);
     m[0] = 1.0f;
     m[1] = 0.0f;
     m[2] = 0.0f;
-    m[3] = -cx;
+    m[3] = 0.0f;
     m[4] = 0.0f;
     m[5] = 1.0f;
-    m[6] = lbl_805416EC;
-    m[7] = -cy;
+    m[6] = -1.0f;
+    m[7] = 0.0f;
     m[8] = 0.0f;
     m[9] = 1.0f;
     m[10] = 0.0f;
-    m[11] = -lbl_80541718;
-    C_MTXOrtho((MtxPtr)(p + 0xa4), -hh, hh, -hw, hw, 0.0f, lbl_8054171C);
-    if (useLight != 0) {
+    m[11] = 0.0f;
+    trans.negate();
+    m[3] = trans.x;
+    m[7] = trans.y;
+    m[11] = trans.z;
+    C_MTXOrtho((MtxPtr)(p + 0xa4), -hh, hh, -hw, hw, 0.0f, 4096.0f);
+    if (flag) {
         PSMTXCopy((MtxPtr)(p + 0x74), (MtxPtr)(p + 0xe4));
-        C_MTXLightOrtho((MtxPtr)(p + 0x114), -hh, hh, -hw, hw, lbl_805416E8, lbl_805416E8, lbl_805416E8, lbl_805416E8);
+        C_MTXLightOrtho((MtxPtr)(p + 0x114), hh, -hh, -hw, hw, 0.5f, 0.5f, 0.5f, 0.5f);
     }
     GXSetProjection((MtxPtr)(p + 0xa4), GX_ORTHOGRAPHIC);
     GXLoadPosMtxImm((MtxPtr)(p + 0x74), 0x18);
     GXLoadNrmMtxImm((MtxPtr)(p + 0x74), 0x18);
     GXSetCurrentMtx(0x18);
-    u32 a = *(u32*)(p + 0x144);
-    u32 b = *(u32*)(p + 0x148);
-    u32 c = *(u32*)(p + 0x14c);
-    u32 d = *(u32*)(p + 0x150);
-    GXSetViewport((f32)a, (f32)b, (f32)(c - a), (f32)(d - b), 0.0f, 1.0f);
-    GXSetScissor(a, b, c - a, d - b);
+    w = *(u32*)(p + 0x14c) - *(u32*)(p + 0x144);
+    h = *(u32*)(p + 0x150) - *(u32*)(p + 0x148);
+    GXSetViewport(*(u32*)(p + 0x144), *(u32*)(p + 0x148), w, h, 0.0f, 1.0f);
+    GXSetScissor(*(u32*)(p + 0x144), *(u32*)(p + 0x148), w, h);
     GXSetZScaleOffset(1.0f, 0.0f);
 }
 
