@@ -255,19 +255,22 @@ extern "C" void fn_801C1374(u16* this_, u8 param_2) {
 
 // Removes the first entry equal to id, moving the later ones down.
 static inline void removeId(s32* count, s32* ids, s32 id) {
+    s32 i;
     u8 found = 0;
+    s32* p = ids;
+    s32 n;
     if (*count <= 0) return;
-    for (s32 i = 0; i < *count; i++, ids++) {
+    for (i = 0; i < (n = *count); i++, p++) {
         if (!found) {
-            if (id == *ids) {
+            if (id == *p) {
                 found = 1;
             }
         } else {
-            ids[-1] = *ids;
+            p[-1] = *p;
         }
     }
     if (found) {
-        (*count)--;
+        *count = n - 1;
     }
 }
 
