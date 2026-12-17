@@ -694,46 +694,47 @@ static inline void drawPlayerFrames803712(char* self, char* p, s32 i)
 			
 }
 
-extern "C" void fn_80371284(char* self)
+// Advances the intro animation and opens the message at the center of the screen.
+extern "C" void fn_80371284(char* object)
 {
-	s32 i;
-	char* p;
-	for (i = 0; i < 4; i++) {
-		if (fn_80230188(i) == 0 && ((u8 (*)(int))fn_802300EC)(i) != 0) {
-			fn_80230AD4(i);
-		}
-	}
-	fn_803703C8(self);
-	do {
-		if (*(f32*)(self + 0x328) > 1720.0f) {
-			*(f32*)(self + 0x328) -= lbl_80542E04;
-			for (i = 0, p = self; i < 4; i++, p += 4) {
-            drawPlayerFrames803712(self, p, i);
+    s32 playerSlot;
+    char* playerFrameData;
+    for (playerSlot = 0; playerSlot < 4; playerSlot++) {
+        if (fn_80230188(playerSlot) == 0 && ((u8 (*)(int))fn_802300EC)(playerSlot) != 0) {
+            fn_80230AD4(playerSlot);
         }
-			if (*(f32*)(self + 0x328) > 1720.0f) {
-				return;
-			}
-			*(f32*)(self + 0x328) = 1720.0f;
-			*(s32*)(self + 0x384) = 0;
-			*(s32*)(self + 0x388) = 0;
-			*(s32*)(self + 0x38c) = 0;
-			*(s32*)(self + 0x390) = 0;
-		}
-		JGeometry::TVec3<f32> v((f32)(s32)JUTVideo::sManager->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::sManager->getEfbHeight() / 2.0f, lbl_80542DC4);
-		fn_8022FE80(0, *(s32*)(self + 0x4), *(s32*)(self + 0x198), 1, 0);
-		u32 room = *(u32*)(self + 0x4);
-		if (!((u8 (*)(s32, s32, u32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x50f, room, v, 0x22)) {
-			return;
-		}
-		*(s32*)(self + 0x230) = 2;
-		for (i = 0, p = self; i < 4; i++, p += 4) {
-            drawPlayerFrames803712(self, p, i);
+    }
+    fn_803703C8(object);
+    do {
+        if (*(f32*)(object + 0x328) > 1720.0f) {
+            *(f32*)(object + 0x328) -= lbl_80542E04;
+            for (playerSlot = 0, playerFrameData = object; playerSlot < 4; playerSlot++, playerFrameData += 4) {
+                drawPlayerFrames803712(object, playerFrameData, playerSlot);
+            }
+            if (*(f32*)(object + 0x328) > 1720.0f) {
+                return;
+            }
+            *(f32*)(object + 0x328) = 1720.0f;
+            *(s32*)(object + 0x384) = 0;
+            *(s32*)(object + 0x388) = 0;
+            *(s32*)(object + 0x38c) = 0;
+            *(s32*)(object + 0x390) = 0;
         }
-	} while (0);
-	*(s32*)(self + 0x3a4) = 0;
-	*(u8*)(self + 0x3a8) = 1;
-	*(s32*)(self + 0x3a0) = 4;
-	*(s32*)(self + 0x368) = 0x108;
+        JGeometry::TVec3<f32> messagePosition((f32)(s32)JUTVideo::sManager->getFbWidth() / 2.0f, (f32)(s32)JUTVideo::sManager->getEfbHeight() / 2.0f, lbl_80542DC4);
+        fn_8022FE80(0, *(s32*)(object + 0x4), *(s32*)(object + 0x198), 1, 0);
+        u32 room = *(u32*)(object + 0x4);
+        if (!((u8 (*)(s32, s32, u32, JGeometry::TVec3<f32>, s32))fn_8038BD08)(0, 0x50f, room, messagePosition, 0x22)) {
+            return;
+        }
+        *(s32*)(object + 0x230) = 2;
+        for (playerSlot = 0, playerFrameData = object; playerSlot < 4; playerSlot++, playerFrameData += 4) {
+            drawPlayerFrames803712(object, playerFrameData, playerSlot);
+        }
+    } while (0);
+    *(s32*)(object + 0x3a4) = 0;
+    *(u8*)(object + 0x3a8) = 1;
+    *(s32*)(object + 0x3a0) = 4;
+    *(s32*)(object + 0x368) = 0x108;
 }
 
 #pragma opt_propagation reset
