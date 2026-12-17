@@ -363,10 +363,9 @@ static inline void copyIndexedVector694(const JGeometry::TVec3<f32>* table,s32 i
     out->z=z;
 }
 extern "C" void fn_8026942C(Obj8026942C* o, s32 idx, JGeometry::TVec3<f32>* out) {
-    const f32 (*offsets)[3] = (const f32 (*)[3])lbl_8046BA88;
-    out->x = offsets[idx][0];
-    out->y = offsets[idx][1];
-    out->z = offsets[idx][2];
+    out->x = lbl_8046BA88[idx][0];
+    out->y = lbl_8046BA88[idx][1];
+    out->z = lbl_8046BA88[idx][2];
     out->add(*(JGeometry::TVec3<f32>*)(o->player + 8));
 }
 
