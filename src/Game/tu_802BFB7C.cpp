@@ -1,4 +1,7 @@
+// LSTI (lost item): a sub-weapon lying on the ground.
 #include "types.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Lsti.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
