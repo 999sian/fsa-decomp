@@ -134,16 +134,10 @@ extern "C" void fn_8045A700(void* this_, JAISoundID* param_2, void* param_3) {
     }
 }
 
-#pragma opt_lifetimes off
-extern "C" void fn_8045A81C(const SoundInfo_8045A640* this_, JAISoundID soundID, char* stream) {
-    char* sound = stream;
-    if (stream != NULL) {
-        sound += 0x10;
-    }
-#define AS_SOUND(p) ((p))
-    this_->getSoundInfo(soundID, AS_SOUND(sound));
-}
 #pragma opt_lifetimes reset
+extern "C" void fn_8045A81C(const SoundInfo_8045A640* this_, JAISoundID soundID, JAISe* se) {
+    this_->getSoundInfo(soundID, se);
+}
 extern "C" s32 fn_8045A944(void* this_, JAISoundID* param_2) {
     const JAISoundID id(*param_2);
     void* table = *(void**)((char*)this_ + 0xc);
