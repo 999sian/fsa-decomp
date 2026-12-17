@@ -273,11 +273,6 @@ static inline void removeId(s32* count, s32* ids, s32 id) {
     }
 }
 
-#pragma opt_propagation reset
-#pragma opt_common_subs reset
-#pragma opt_lifetimes reset
-#pragma opt_strength_reduction reset
-#pragma opt_loop_invariants reset
 extern "C" void fn_801C1440(char* this_, s32 param_2) {
     removeId((s32*)(this_ + 0xc), (s32*)(this_ + 0x10), param_2);
 }
