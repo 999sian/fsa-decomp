@@ -1383,10 +1383,10 @@ extern "C" void fn_80261750(Actor* this_) {
         S32((char*)S32(p, 0xbf0), 0xa0) = 0;
     } else {
         fn_8027221C(p, 4);
-        u8 flag31 = 0;
+        bool flag31 = false;
         VEC(p, 0x8) += VEC(p, 0xd78);
         F32(p, 0xd80) -= lbl_80540190;
-        s32 area = S32(p, 0x3b4);
+        int area = S32(p, 0x3b4);
         char* world = fn_802D6A9C();
         JGeometry::TBox2f box;
         JGeometry::TBox2f* bounds = area < 8 ? (JGeometry::TBox2f*)(world + 0xcc) : (JGeometry::TBox2f*)(world + 0xdc);
@@ -1403,7 +1403,7 @@ extern "C" void fn_80261750(Actor* this_) {
         if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + area2 + 0x31df)) {
             if (!playerBoxContains(box, VEC(p, 0x8))) {
                 F32(p, 0x10) = lbl_80540150;
-                flag31 = 1;
+                flag31 = true;
             }
         }
         if (F32(p, 0x10) <= lbl_80540150) {
@@ -1698,87 +1698,88 @@ static inline bool carriedPositionUnchanged(char* p) {
 
 #pragma optimization_level 3
 #pragma opt_common_subs off
-extern "C" void fn_80262BAC(char* p) {
-    if (U32(p, 0xd6c) == 0x4e495741 && U8(p, 0x441) == 0) {
-        const volatile JGeometry::TVec3<f32>& cur = VEC(p, 0x8);
-        f32 d = F32(p, 0x324) - cur.x;
-        if (d >= lbl_80540178) {
-            F32(p, 0x8) += lbl_80540178;
-        } else if (d <= lbl_805401CC) {
-            F32(p, 0x8) -= lbl_80540178;
-        } else if (lbl_80540150 != d) {
-            F32(p, 0x8) = F32(p, 0x324);
+// Updates the player's airborne movement, handles the Cucco return path, and requests a state change on landing.
+extern "C" void fn_80262BAC(char* player) {
+    if (U32(player, 0xd6c) == 'NIWA' && U8(player, 0x441) == 0) {
+        const volatile JGeometry::TVec3<f32>& currentPosition = VEC(player, 0x8);
+        f32 horizontalError = F32(player, 0x324) - currentPosition.x;
+        if (horizontalError >= lbl_80540178) {
+            F32(player, 0x8) += lbl_80540178;
+        } else if (horizontalError <= lbl_805401CC) {
+            F32(player, 0x8) -= lbl_80540178;
+        } else if (lbl_80540150 != horizontalError) {
+            F32(player, 0x8) = F32(player, 0x324);
         }
-        if (lbl_80540150 != d) {
-            F32(p, 0x34c) -= lbl_805401BC;
-            if (F32(p, 0x34c) <= lbl_80540150)
-                F32(p, 0x34c) = lbl_80540150;
-            F32(p, 0x10) += F32(p, 0x34c);
-            s32 ang = (s32)(lbl_805401D0 * d);
-            F32(p, 0x10) += lbl_805401B8 * JMath::sincosTable_.mTable[(u16)ang >> 5].first;
+        if (lbl_80540150 != horizontalError) {
+            F32(player, 0x34c) -= lbl_805401BC;
+            if (F32(player, 0x34c) <= lbl_80540150)
+                F32(player, 0x34c) = lbl_80540150;
+            F32(player, 0x10) += F32(player, 0x34c);
+            s32 bobAngle = (s32)(lbl_805401D0 * horizontalError);
+            F32(player, 0x10) += lbl_805401B8 * JMath::sincosTable_.mTable[(u16)bobAngle >> 5].first;
         } else {
-            F32(p, 0x34c) -= lbl_805401BC;
-            if (F32(p, 0x34c) <= lbl_805401C0)
-                F32(p, 0x34c) = lbl_805401C0;
-            F32(p, 0x10) += F32(p, 0x34c);
-            if (F32(p, 0x10) <= lbl_80540150) {
-                F32(p, 0x10) = lbl_80540150;
-                if (fn_80251AEC(p, 0x12)) U8(p, 0xce8) = 0;
+            F32(player, 0x34c) -= lbl_805401BC;
+            if (F32(player, 0x34c) <= lbl_805401C0)
+                F32(player, 0x34c) = lbl_805401C0;
+            F32(player, 0x10) += F32(player, 0x34c);
+            if (F32(player, 0x10) <= lbl_80540150) {
+                F32(player, 0x10) = lbl_80540150;
+                if (fn_80251AEC(player, 0x12)) U8(player, 0xce8) = 0;
             }
         }
-        F32(p, 0x2f4) = lbl_80540150;
-        F32(p, 0x2f8) = lbl_80540150;
-        F32(p, 0x2fc) = lbl_805401C4;
-        VEC(p, 0x2f4) += VEC(p, 0x8);
-        goto end;
+        F32(player, 0x2f4) = lbl_80540150;
+        F32(player, 0x2f8) = lbl_80540150;
+        F32(player, 0x2fc) = lbl_805401C4;
+        VEC(player, 0x2f4) += VEC(player, 0x8);
+        goto updateFallFrame;
     }
-    if (F32(p, 0x10) >= lbl_80540150)
-        VEC(p, 0x8) += VEC(p, 0x344);
-    if (U8(p, 0x43f) != 0 || U8(p, 0x441) != 0) {
-        if (F32(p, 0x34c) >= lbl_805401D4) {
-            F32(p, 0x34c) -= lbl_805401D8;
-            if (F32(p, 0x34c) < lbl_805401D4)
-                F32(p, 0x34c) = lbl_805401D4;
+    if (F32(player, 0x10) >= lbl_80540150)
+        VEC(player, 0x8) += VEC(player, 0x344);
+    if (U8(player, 0x43f) != 0 || U8(player, 0x441) != 0) {
+        if (F32(player, 0x34c) >= lbl_805401D4) {
+            F32(player, 0x34c) -= lbl_805401D8;
+            if (F32(player, 0x34c) < lbl_805401D4)
+                F32(player, 0x34c) = lbl_805401D4;
         }
     } else {
-        F32(p, 0x34c) -= lbl_805401BC;
+        F32(player, 0x34c) -= lbl_805401BC;
     }
-    if (F32(p, 0x10) <= lbl_80540150) {
-        if ((U8(p, 0x43f) != 0 || U8(p, 0x441) != 0) && F32(p, 0xc) < F32(p, 0x328)) {
-            F32(p, 0x10) = lbl_805401DC;
+    if (F32(player, 0x10) <= lbl_80540150) {
+        if ((U8(player, 0x43f) != 0 || U8(player, 0x441) != 0) && F32(player, 0xc) < F32(player, 0x328)) {
+            F32(player, 0x10) = lbl_805401DC;
         } else {
-            F32(p, 0x10) = lbl_80540150;
-            U8(p, 0x124d) = 0;
-            fn_80251AEC(p, 0x12);
+            F32(player, 0x10) = lbl_80540150;
+            U8(player, 0x124d) = 0;
+            fn_80251AEC(player, 0x12);
         }
     }
-    bool inZ = carriedPositionUnchanged(p);
-    if (inZ && VEC(p, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
-        U8(p, 0x3f8) = 0;
+    bool positionUnchanged = carriedPositionUnchanged(player);
+    if (positionUnchanged && VEC(player, 0x368).squared() <= lbl_8054017C * *(f32*)__float_epsilon) {
+        U8(player, 0x3f8) = 0;
     } else {
-        U8(p, 0x3f8)++;
-        if (U8(p, 0x3f8) >= 0x18)
-            U8(p, 0x3f8) = 0;
+        U8(player, 0x3f8)++;
+        if (U8(player, 0x3f8) >= 0x18)
+            U8(player, 0x3f8) = 0;
     }
-    U8(p, 0x3f9) = (lbl_8046B790 + S32(p, 0x3dc) * 8)[U8(p, 0x3f8) / 3];
-    JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)((char*)lbl_8046B7B0 + U8(p, 0x3f9) * 0x14);
-    f32* src = &pos->x;
-    f32 x = *src++;
-    f32 y = *src++;
-    F32(p,0x2f4) = x;
-    f32 z = *src;
-    F32(p,0x2f8) = y;
-    F32(p,0x2fc) = z;
-    VEC(p, 0x2f4).add(VEC(p, 0x8));
-    if (U8(p, 0x440) != 0 && F32(p, 0x34c) < lbl_80540150) {
-        fn_8024F0E8(p, 0x1000d);
-        fn_8024F0E8(p, 0x2003e);
+    U8(player, 0x3f9) = (lbl_8046B790 + S32(player, 0x3dc) * 8)[U8(player, 0x3f8) / 3];
+    JGeometry::TVec3<f32>* frameOffset = (JGeometry::TVec3<f32>*)((char*)lbl_8046B7B0 + U8(player, 0x3f9) * 0x14);
+    f32* offsetComponent = &frameOffset->x;
+    f32 x = *offsetComponent++;
+    f32 y = *offsetComponent++;
+    F32(player,0x2f4) = x;
+    f32 z = *offsetComponent;
+    F32(player,0x2f8) = y;
+    F32(player,0x2fc) = z;
+    VEC(player, 0x2f4).add(VEC(player, 0x8));
+    if (U8(player, 0x440) != 0 && F32(player, 0x34c) < lbl_80540150) {
+        fn_8024F0E8(player, 0x1000d);
+        fn_8024F0E8(player, 0x2003e);
     }
-end:
-    if (F32(p, 0x34c) < lbl_805401E0) {
-        U8(p, 0x3f9) = 1;
+updateFallFrame:
+    if (F32(player, 0x34c) < lbl_805401E0) {
+        U8(player, 0x3f9) = 1;
     } else {
-        U8(p, 0x3f9) = 0;
+        U8(player, 0x3f9) = 0;
     }
 }
 #pragma opt_common_subs reset
