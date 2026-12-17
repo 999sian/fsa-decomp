@@ -532,7 +532,6 @@ extern "C" s32 fn_801F7664(ActorPool* pool, f32* pos, f32* outDist) {
     if (outDist != NULL) *outDist = best;
     return id;
 }
-#pragma optimization_level 3
 extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
     s32 id = -1;
     f32 best = 1000000.0f;
@@ -540,9 +539,7 @@ extern "C" s32 fn_801F778C(ActorPool* pool, u32 type, f32* pos, f32* outDist) {
         if (pool->mActors[i] != NULL && pool->mActors[i]->mActive && type == pool->mActors[i]->mType) {
             f32 dx = pos[0] - pool->mActors[i]->mX;
             f32 dy = pos[1] - pool->mActors[i]->mY;
-            f32 dx2 = dx * dx;
-            f32 dy2 = dy * dy;
-            f32 d = dx2 + dy2;
+            f32 d = square(dx) + square(dy);
             if (d < best) {
                 id = pool->mActors[i]->mId;
                 best = d;
