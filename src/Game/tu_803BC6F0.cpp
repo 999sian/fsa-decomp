@@ -631,10 +631,6 @@ static inline void bindMessageBox(u8* p, const u64* names, s32 n) {
     }
 }
 
-// Whether file `slot`'s flag is set
-static inline bool isFileFlagged(const u8* p, s32 slot) {
-    return (p[0x115] & (u8)(1 << slot)) ? true : false;
-}
 
 // Binds the panes of file `slot`'s title
 static inline void bindTitlePanes(u8* p, s32 slot) {
