@@ -12,6 +12,7 @@ extern void __dt__12JAISoundInfoFv(void*, int);
 extern void __dl__FPv(void*);
 
 #include "JSystem/JAudio/Interface/JAISound.h"
+#include "JSystem/JAudio/Interface/JAISe.h"
 
 struct JAUSoundTableInfo : public JAISoundInfo {
     virtual void v24();
@@ -117,23 +118,12 @@ extern "C" void fn_8045A700(void* this_, JAISoundID* param_2, void* param_3) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_8045A81C(void* this_, JAISoundID* param_2, void* param_3) {
-    char* p = (char*)param_3;
-    if (param_3 != 0) p = (char*)param_3 + 0x10;
-    JAISoundID typeSoundID;
-    JAISoundID soundID;
-    const JAISoundID id(*param_2);
-    soundID.mId.mFullId = id.mId.mFullId;
-    void* data = ((void* (*)(void*, JAISoundID*))getData__13JAUSoundTableCF10JAISoundID)(*(void**)((char*)this_ + 0xc), &soundID);
-    typeSoundID.mId.mFullId = id;
-    u8 typeID = ((u8 (*)(void*, JAISoundID*))getTypeID__13JAUSoundTableCF10JAISoundID)(*(void**)((char*)this_ + 0xc), &typeSoundID);
-    if (data != 0) {
-        switch (typeID) {
-        case 0x10: *(f32*)(p + 0x3c) = ((u8*)data)[2] / lbl_80543ED8; break;
-        case 0x12: *(f32*)(p + 0x3c) = ((u8*)data)[2] / lbl_80543ED8; break;
-        case 0x11: *(f32*)(p + 0x3c) = ((u8*)data)[2] / lbl_80543ED8; break;
-        }
+extern "C" void fn_8045A81C(const SoundInfo_8045A640* this_, JAISoundID soundID, char* stream) {
+    char* sound = stream;
+    if (stream != NULL) {
+        sound += 0x10;
     }
+    this_->getSoundInfo(soundID, sound);
 }
 #pragma opt_lifetimes reset
 extern "C" s32 fn_8045A944(void* this_, JAISoundID* param_2) {
