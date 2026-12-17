@@ -142,6 +142,17 @@ extern const f32 lbl_805411E8;
 extern const f32 lbl_805411EC;
 extern const f32 lbl_805411F0;
 struct Gnl2Layout;
+
+struct Gnl2ActionLayout {
+    u8 pad_0[0x1b0];
+    JGeometry::TBox2<f32> hit[4][4];
+    JGeometry::TBox2<f32> solid[4][4];
+    JGeometry::TBox2<f32> hitType1[4][3];
+    JGeometry::TBox2<f32> solidType1[4][3];
+    JGeometry::TBox2<f32> hitType4[3][3];
+    JGeometry::TBox2<f32> solidType4[3][3];
+    f32 effectOffset[6][2];
+};
 extern const Gnl2Layout lbl_8046EA10;
 
 class Gnl2Self {
