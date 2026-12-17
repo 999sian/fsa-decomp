@@ -6,6 +6,7 @@
 #include "Game/Actor.h"
 #include "Game/ItemBase.h"
 #include "JSystem/JMath/JMath.h"
+#include "Game/FzraState.h"
 
 extern "C" void* fn_801283E8(void);
 extern "C" u8 fn_802D800C(void* mgr, s32 kind);
@@ -44,140 +45,141 @@ extern void* lbl_8049E424[];
 extern void* lbl_8049CC34[];
 extern const f32 lbl_8053CAA4;
 extern const f32 lbl_8053CAA8;
-extern "C" void fn_80126A4C(void* this_, s32 state) {
-    u8* p = (u8*)this_;
-    JGeometry::TVec3f vel;
-    JGeometry::TVec3f pos5;
-    JGeometry::TVec3f pos11;
-    JGeometry::TVec3f out;
-    JGeometry::TVec3f pos2;
-    JGeometry::TVec3f pos8;
-    *(s32*)(p + 0x230) = state;
+// Enter a new FZRA state and set up its dialogue, rail motion, animation, or effects.
+extern "C" void fn_80126A4C(void* fzra, s32 state) {
+    u8* actorBytes = (u8*)fzra;
+    JGeometry::TVec3f velocity;
+    JGeometry::TVec3f railSearchPosition;
+    JGeometry::TVec3f entryRailSearchPosition;
+    JGeometry::TVec3f railVelocity;
+    JGeometry::TVec3f entryPosition;
+    JGeometry::TVec3f effectPosition;
+    *(s32*)(actorBytes + FZRA_STATE) = state;
     switch (state) {
-    case 0:
-        *(u8*)(p + 0x259) = 0;
+    case FZRA_INACTIVE:
+        *(u8*)(actorBytes + FZRA_REGISTER_INTERACTION) = 0;
         break;
-    case 1:
-        *(s32*)(p + 0x254) = 0xff;
-        *(u8*)(p + 0x259) = 1;
-        *(u8*)(p + 0x11d) = 1;
-        *(s32*)(p + 0x23c) = -1;
+    case FZRA_AWAIT_DIALOGUE:
+        *(s32*)(actorBytes + FZRA_ALPHA) = 0xff;
+        *(u8*)(actorBytes + FZRA_REGISTER_INTERACTION) = 1;
+        *(u8*)(actorBytes + 0x11d) = 1;
+        *(s32*)(actorBytes + FZRA_TALKING_PLAYER) = -1;
         break;
-    case 4:
+    case FZRA_RECRUIT:
         fn_801283E8();
         fn_8012824C();
         break;
-    case 5: {
-        pos5 = *(JGeometry::TVec3f*)(p + 0xc);
-        fn_800FE3EC(p + 0x2b4, *(s32*)(p + 0x238), &pos5, *(s32*)(p + 4));
+    case FZRA_FOLLOW_RAIL: {
+        railSearchPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
+        fn_800FE3EC(actorBytes + FZRA_RAIL, *(s32*)(actorBytes + FZRA_RAIL_TYPE), &railSearchPosition, *(s32*)(actorBytes + 4));
         break;
     }
-    case 6:
-        fn_801D22DC(p + 0x27c, 6, 2, 0);
+    case FZRA_RAIL_END_PAUSE:
+        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
         break;
-    case 7:
-        *(s32*)(p + 0x240) = 0;
+    case FZRA_FADE_OUT:
+        *(s32*)(actorBytes + FZRA_PAUSE_FRAMES) = 0;
         break;
-    case 8: {
-        *(s32*)(p + 0x254) = 0xff;
-        *(s32*)(p + 0x244) = 0;
-        *(f32*)(p + 0x264) = *(f32*)(p + 0xc);
-        *(f32*)(p + 0x268) = *(f32*)(p + 0x10);
-        *(f32*)(p + 0x26c) = *(f32*)(p + 0x14);
-        fn_801D22DC(p + 0x27c, 8, 2, 0);
-        f32 q0 = lbl_8053CAB8;
-        f32 q1 = lbl_8053CABC;
-        *(f32*)(p + 0x60) = q0;
-        f32 q2 = 20.0f;
-        *(f32*)(p + 0x64) = q1;
-        f32 q3 = 8.0f;
-        *(f32*)(p + 0x68) = q2;
-        *(f32*)(p + 0x6c) = q3;
-        *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-        *(f32*)(p + 0x80) = *(f32*)(p + 0x60);
-        *(f32*)(p + 0x84) = *(f32*)(p + 0x64);
-        *(f32*)(p + 0x88) = *(f32*)(p + 0x68);
-        *(f32*)(p + 0x8c) = *(f32*)(p + 0x6c);
-        if (*(u8*)(p + 0x258) != 0) {
-            pos8 = *(JGeometry::TVec3f*)(p + 0xc);
-            pos8.x = pos8.x + q3;
-            *(void**)(p + 0x37c) = SpawnParticleEffect(*(s32*)(p + 4), &pos8, 0x183, 0, -1, 0, 0, 1, lbl_8053CAA4);
-            *(void**)(p + 0x380) = SpawnParticleEffect(*(s32*)(p + 4), &pos8, 0x184, 0, -1, 0, 0, 1, lbl_8053CAA4);
+    case FZRA_BOB: {
+        *(s32*)(actorBytes + FZRA_ALPHA) = 0xff;
+        *(s32*)(actorBytes + FZRA_FADE_FRAMES) = 0;
+        *(f32*)(actorBytes + FZRA_BASE_POSITION) = *(f32*)(actorBytes + 0xc);
+        *(f32*)(actorBytes + FZRA_BASE_Y) = *(f32*)(actorBytes + 0x10);
+        *(f32*)(actorBytes + FZRA_BASE_Z) = *(f32*)(actorBytes + 0x14);
+        fn_801D22DC(actorBytes + FZRA_ANIMATION, 8, 2, 0);
+        f32 left = lbl_8053CAB8;
+        f32 top = lbl_8053CABC;
+        *(f32*)(actorBytes + 0x60) = left;
+        f32 right = 20.0f;
+        *(f32*)(actorBytes + 0x64) = top;
+        f32 bottom = 8.0f;
+        *(f32*)(actorBytes + 0x68) = right;
+        *(f32*)(actorBytes + 0x6c) = bottom;
+        *(f32*)(actorBytes + 0x70) = *(f32*)(actorBytes + 0x60);
+        *(f32*)(actorBytes + 0x74) = *(f32*)(actorBytes + 0x64);
+        *(f32*)(actorBytes + 0x78) = *(f32*)(actorBytes + 0x68);
+        *(f32*)(actorBytes + 0x7c) = *(f32*)(actorBytes + 0x6c);
+        *(f32*)(actorBytes + 0x80) = *(f32*)(actorBytes + 0x60);
+        *(f32*)(actorBytes + 0x84) = *(f32*)(actorBytes + 0x64);
+        *(f32*)(actorBytes + 0x88) = *(f32*)(actorBytes + 0x68);
+        *(f32*)(actorBytes + 0x8c) = *(f32*)(actorBytes + 0x6c);
+        if (*(u8*)(actorBytes + 0x258) != 0) {
+            effectPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
+            effectPosition.x = effectPosition.x + bottom;
+            *(void**)(actorBytes + FZRA_EMITTER_A) = SpawnParticleEffect(*(s32*)(actorBytes + 4), &effectPosition, 0x183, 0, -1, 0, 0, 1, lbl_8053CAA4);
+            *(void**)(actorBytes + FZRA_EMITTER_B) = SpawnParticleEffect(*(s32*)(actorBytes + 4), &effectPosition, 0x184, 0, -1, 0, 0, 1, lbl_8053CAA4);
         }
-        s32 kind = ((ItemBase*)this_)->v13();
-        void* mgr = fn_802D6A9C();
-        fn_802D8050(mgr, kind, 1, 0xff);
+        s32 kind = ((ItemBase*)fzra)->v13();
+        void* roomManager = fn_802D6A9C();
+        fn_802D8050(roomManager, kind, 1, 0xff);
         fn_801283E8();
         fn_80128228();
         break;
     }
-    case 10:
-        for (s32 i = 0; i < 4; i++) {
-            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << i)) {
-                fn_80236554(i, fn_80237810(i), 0);
-                fn_80237524(i, 0x180);
+    case FZRA_DISAPPEAR:
+        for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+            if (((u8*)lbl_8053AAF8)[0x82] & (u8)(1 << playerIndex)) {
+                fn_80236554(playerIndex, fn_80237810(playerIndex), 0);
+                fn_80237524(playerIndex, 0x180);
             }
         }
-        fn_801F0E34(this_, 0x40090, 0);
+        fn_801F0E34(fzra, 0x40090, 0);
         break;
-    case 11: {
-        pos11 = *(JGeometry::TVec3f*)(p + 0xc);
-        fn_800FE3EC(p + 0x2b4, *(s32*)(p + 0x238), &pos11, *(s32*)(p + 4));
-        vel.x = lbl_8053CAA8;
-        vel.y = lbl_8053CAA8;
-        vel.z = lbl_8053CAA8;
-        *(f32*)(p + 0x260) = lbl_8053CAA4;
-        u8 n = fn_800FD894(p + 0x2b4, -1, 0, 0) - 1;
-        pos2 = *(JGeometry::TVec3f*)(p + 0xc);
-        fn_800FDC70(&out, p + 0x2b4, &pos2, 1, n);
-        vel = out;
-        ((JGeometry::TVec3f*)(p + 0x3c))->set(vel);
-        *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
-        *(f32*)(p + 0x264) = *(f32*)(p + 0xc);
-        *(f32*)(p + 0x268) = *(f32*)(p + 0x10);
-        *(f32*)(p + 0x26c) = *(f32*)(p + 0x14);
+    case FZRA_ENTER_BOB: {
+        entryRailSearchPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
+        fn_800FE3EC(actorBytes + FZRA_RAIL, *(s32*)(actorBytes + FZRA_RAIL_TYPE), &entryRailSearchPosition, *(s32*)(actorBytes + 4));
+        velocity.x = lbl_8053CAA8;
+        velocity.y = lbl_8053CAA8;
+        velocity.z = lbl_8053CAA8;
+        *(f32*)(actorBytes + 0x260) = lbl_8053CAA4;
+        u8 lastRailNode = fn_800FD894(actorBytes + FZRA_RAIL, -1, 0, 0) - 1;
+        entryPosition = *(JGeometry::TVec3f*)(actorBytes + 0xc);
+        fn_800FDC70(&railVelocity, actorBytes + FZRA_RAIL, &entryPosition, 1, lastRailNode);
+        velocity = railVelocity;
+        ((JGeometry::TVec3f*)(actorBytes + 0x3c))->set(velocity);
+        *(JGeometry::TVec3f*)(actorBytes + 0xc) += *(JGeometry::TVec3f*)(actorBytes + 0x3c);
+        *(f32*)(actorBytes + FZRA_BASE_POSITION) = *(f32*)(actorBytes + 0xc);
+        *(f32*)(actorBytes + FZRA_BASE_Y) = *(f32*)(actorBytes + 0x10);
+        *(f32*)(actorBytes + FZRA_BASE_Z) = *(f32*)(actorBytes + 0x14);
         break;
     }
-    case 12:
-        fn_801D22DC(p + 0x27c, 6, 2, 0);
-        *(s32*)(p + 0x250) = 0;
+    case FZRA_WAIT_TO_CONVERGE:
+        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
+        *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0;
         break;
-    case 13:
-        fn_801D22DC(p + 0x27c, 6, 2, 0);
-        *(s32*)(p + 0x250) = 0x78;
-        *(s32*)(p + 0x254) = 0;
+    case FZRA_CONVERGE:
+        fn_801D22DC(actorBytes + FZRA_ANIMATION, 6, 2, 0);
+        *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0x78;
+        *(s32*)(actorBytes + FZRA_ALPHA) = 0;
         fn_801283E8();
-        *(JGeometry::TVec3f*)(p + 0x270) = *(JGeometry::TVec3f*)fn_80127F90();
-        if (*(u8*)(p + 0x258) != 0) {
-            fn_801F0E34(this_, 0x400EE, 0);
+        *(JGeometry::TVec3f*)(actorBytes + FZRA_CONVERGE_POSITION) = *(JGeometry::TVec3f*)fn_80127F90();
+        if (*(u8*)(actorBytes + 0x258) != 0) {
+            fn_801F0E34(fzra, 0x400EE, 0);
         }
         break;
-    case 14:
-        *(s32*)(p + 0x250) = 0;
+    case FZRA_WAIT_TO_SPAWN:
+        *(s32*)(actorBytes + FZRA_CONVERGE_TIMER) = 0;
         break;
-    case 15:
+    case FZRA_SPAWN_SPFR:
         if (fn_801F7A08(GetActorPool(), 0x53504652) < 0) {
-            s32 kind = ((ItemBase*)this_)->v13() << 27;
-            Actor_CreateByID(GetActorPool(), 0x53504652, *(s32*)(p + 4), p + 0x270, kind, -1, -1);
+            s32 kind = ((ItemBase*)fzra)->v13() << 27;
+            Actor_CreateByID(GetActorPool(), 0x53504652, *(s32*)(actorBytes + 4), actorBytes + FZRA_CONVERGE_POSITION, kind, -1, -1);
             fn_801283E8();
             fn_80128074();
         }
         break;
-    case 16:
-        if (*(void**)(p + 0x37c) != 0) {
-            u8* e = (u8*)*(void**)(p + 0x37c);
-            *(u32*)(e + 0xf4) |= 1;
-            *(s32*)(e + 0x24) = 1;
+    case FZRA_DETACH:
+        if (*(void**)(actorBytes + FZRA_EMITTER_A) != 0) {
+            u8* emitter = (u8*)*(void**)(actorBytes + FZRA_EMITTER_A);
+            *(u32*)(emitter + 0xf4) |= 1;
+            *(s32*)(emitter + 0x24) = 1;
         }
-        if (*(void**)(p + 0x380) != 0) {
-            u8* e = (u8*)*(void**)(p + 0x380);
-            *(u32*)(e + 0xf4) |= 1;
-            *(s32*)(e + 0x24) = 1;
+        if (*(void**)(actorBytes + FZRA_EMITTER_B) != 0) {
+            u8* emitter = (u8*)*(void**)(actorBytes + FZRA_EMITTER_B);
+            *(u32*)(emitter + 0xf4) |= 1;
+            *(s32*)(emitter + 0x24) = 1;
         }
-        detach__5ActorFv(this_);
+        detach__5ActorFv(fzra);
         break;
     }
 }
