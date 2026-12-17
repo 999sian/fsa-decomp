@@ -70,19 +70,19 @@ static inline void MRMTSetBounds(u8* obj, const JGeometry::TBox2f& bounds) {
 }
 
 static inline void setState(u8* p, s32 s) {
-    *(s32*)(p + 0x230) = s;
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
-    case 2:
-    case 4:
+    ((MrmtActor*)p)->mState = s;
+    switch (((MrmtActor*)p)->mState) {
+    case MRMT_STATE_INIT:
+    case MRMT_STATE_LINE_UP:
+    case MRMT_STATE_TALKING:
         break;
-    case 1:
-        *(s32*)(p + 0x24c) = 0;
+    case MRMT_STATE_WAIT_SWITCH:
+        ((MrmtActor*)p)->mWaitTimer = 0;
         break;
-    case 3:
-        *(s32*)(p + 0x248) = 0;
+    case MRMT_STATE_NEXT_MESSAGE:
+        ((MrmtActor*)p)->mPauseTimer = 0;
         break;
-    case 5:
+    case MRMT_STATE_END:
         fn_80230534(0);
         detach__5ActorFv(p);
         break;
