@@ -175,6 +175,8 @@ struct MemCardMenu {
     void fn_803D2C34();
 };
 
+// The compiler emits this state-handler table initialization in __sinit_tu_803d2c34_cpp,
+// before the JAudio pool registrations from JASFakeMatchFSA.h.
 static MCStateFn lbl_804B0168[24] = {
     &MemCardMenu::fn_803D4770,
     &MemCardMenu::fn_803D4484,
