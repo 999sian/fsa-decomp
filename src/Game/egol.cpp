@@ -40,10 +40,6 @@ struct EgolResMgr {
 };
 extern "C" void fn_801EFD34(void* this_, void* res, void* data, s32 mode, f32 a, f32 b, f32 c);
 extern const char* lbl_804A34F8[];
-extern const f32 lbl_8053E888;
-extern const f32 lbl_8053E88C;
-extern const f32 lbl_8053E890;
-extern const f32 lbl_8053E894;
 
 extern "C" void fn_801AFB98(char* this_) {
     DrawRec rec;
