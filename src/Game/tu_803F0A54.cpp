@@ -2274,10 +2274,8 @@ extern "C" void fn_803F9EA8(u8* p) {
 
 static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const u8* alphas, s32 n, f32 rate) {
     for (s32 i = 0; i < n; i++) {
-        J2DPane* pane = menu->screen->search(tags[i]);
         f32 alpha = alphas[i];
-        alpha *= rate;
-        ((Tu803FVObj*)pane)->v9((s32)alpha);
+        menu->screen->search(tags[i])->setAlpha((u8)(alpha * rate));
     }
 }
 
