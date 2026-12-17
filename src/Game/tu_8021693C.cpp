@@ -46,6 +46,12 @@ static inline void TuBoxSetQuad(TuBox* box, f32 bx, f32 by, f32 ax, f32 ay, int 
 
 static inline f32 boxWidthFrom(const JGeometry::TBox2f* box, f32 left) { return box->f.x - left; }
 
+static inline f32 getBoxWidth(const JGeometry::TBox2f* box, f32& left) {
+    f32 right = box->f.x;
+    left = box->i.x;
+    return right - left;
+}
+
 extern "C" u8* fn_802D6A9C(void);
 extern "C" f32* GetPlayerPosition(int i);
 extern "C" u8 fn_80239B64(int i, f32* rect, int a, int b, int c, int d);
@@ -57,18 +63,22 @@ extern "C" u8 fn_8021693C(TuBox* box, u32 param2) {
     u8 mask = param2;
     u8 result;
     int i;
+    f32 minY;
+    f32 offsetX;
+    f32 minX;
     if (!mask) return 0;
     result = 0;
     JGeometry::TBox2f* bounds = (JGeometry::TBox2f*)&box->mMinX;
-    if (bounds->getWidth() > lbl_8053FC00 && bounds->getHeight() > lbl_8053FC00) {
+    if (boxWidthFrom(bounds, minX = bounds->i.x) > lbl_8053FC00 && bounds->getHeight() > lbl_8053FC00) {
         JGeometry::TBox2f rect;
-        JGeometry::TVec2<f32> maximum(box->mMaxX, box->mMaxY);
-        JGeometry::TVec2<f32> minimum(bounds->i.x, box->mMinY);
-        rect.i.x = minimum.x;
+        minY = box->mMinY;
+        JGeometry::TVec2<f32> maximum(box->mMaxY, box->mMaxX);
+        rect.i.x = minX;
         obj = (TuObj*)box->mData;
-        rect.i.y = minimum.y;
-        rect.f.set(maximum);
-        rect.addPos(obj->mField0C, obj->mField10 - obj->mField14);
+        rect.i.y = minY;
+        rect.f.set(maximum.y, maximum.x);
+        offsetX = obj->mField0C;
+        rect.addPos(offsetX, obj->mField10 - obj->mField14);
         for (i = 0; i < 4; i++) {
             field4 = obj->mField4;
             u8* base = fn_802D6A9C();
