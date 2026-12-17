@@ -2800,7 +2800,7 @@ extern "C" void fn_803C579C(char* this_) {
 extern "C" void fn_803C5808(u8* p) {
     const u8* timing = lbl_8050DB0C;
     s16 a = *(s16*)(timing + 0x17c);
-    s16 b = *(s16*)(timing + 0x17e);
+    s32 b = *(s16*)(timing + 0x17e);
     s16 c = *(s16*)(timing + 0x180);
     s16 d = *(s16*)(timing + 0x182);
     s16 e = *(s16*)(timing + 0x184);
@@ -2831,40 +2831,36 @@ extern "C" void fn_803C5808(u8* p) {
         if (*(s16*)(p + 0xd8) > a + i * c) {
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x38), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + *order * 4 + 0x38), b, *(u8*)(*(u8**)(p + *order * 4 + 0x38) + 0x28), 0);
-            {
-                s32 slot = *order;
-                tu803C_setCell2(p, (u8*)sFileFairyNames, 0x38, slot, 0, 0x125);
-                tu803C_setCell2(p, (u8*)sFileLevelNames, 0x38, slot, 0, 0x126);
-                tu803C_setCell2(p, (u8*)sFileDateNames, 0x38, slot, 0, 0x127);
-                tu803C_setCell2(p, (u8*)sFileFrame01, 0x38, slot, 0, 0x128);
-                tu803C_setCell2(p, (u8*)sFileFrame02, 0x38, slot, 0, 0x129);
-                tu803C_setCell2(p, (u8*)sFileFrame03, 0x38, slot, 0, 0x12a);
-                tu803C_setCell2(p, (u8*)sFileFrame04, 0x38, slot, 0, 0x12b);
-                tu803C_setCell2(p, (u8*)sFileFrame05, 0x38, slot, 0, 0x12c);
-                tu803C_setCell2(p, (u8*)sFileBack01, 0x38, slot, 0, 0x12d);
-                tu803C_setCell2(p, (u8*)sFileBack02, 0x38, slot, 0, 0x12e);
-                tu803C_setCell2(p, (u8*)sFileBack03, 0x38, slot, 0, 0x12f);
-                tu803C_setCell2(p, (u8*)sFileBack04, 0x38, slot, 0, 0x130);
-                tu803C_setCell2(p, (u8*)sFileBack05, 0x38, slot, 0, 0x131);
-            }
+            s32 file = *order;
+            bindFilePane(p, sFileFairyNames, 0x38, file, 0x125);
+            bindFilePane(p, sFileLevelNames, 0x38, file, 0x126);
+            bindFilePane(p, sFileDateNames, 0x38, file, 0x127);
+            bindFilePane(p, sFileFrame01, 0x38, file, 0x128);
+            bindFilePane(p, sFileFrame02, 0x38, file, 0x129);
+            bindFilePane(p, sFileFrame03, 0x38, file, 0x12a);
+            bindFilePane(p, sFileFrame04, 0x38, file, 0x12b);
+            bindFilePane(p, sFileFrame05, 0x38, file, 0x12c);
+            bindFilePane(p, sFileBack01, 0x38, file, 0x12d);
+            bindFilePane(p, sFileBack02, 0x38, file, 0x12e);
+            bindFilePane(p, sFileBack03, 0x38, file, 0x12f);
+            bindFilePane(p, sFileBack04, 0x38, file, 0x130);
+            bindFilePane(p, sFileBack05, 0x38, file, 0x131);
             ((Fn5Fn)fn_80402B10)(*(void**)(p + *order * 4 + 0x44), b, 0, lbl_80543458, lbl_80543498);
             fn_80402628(*(void**)(p + *order * 4 + 0x44), b, *(u8*)(*(u8**)(p + *order * 4 + 0x44) + 0x28), 0);
-            {
-                s32 slot = *order;
-                tu803C_setCell2(p, (u8*)sTitle01, 0x44, slot, 0, 0x118);
-                tu803C_setCell2(p, (u8*)sTitleFrame01, 0x44, slot, 0, 0x119);
-                tu803C_setCell2(p, (u8*)sTitleFrame02, 0x44, slot, 0, 0x11a);
-                tu803C_setCell2(p, (u8*)sTitleFrame03, 0x44, slot, 0, 0x11b);
-                tu803C_setCell2(p, (u8*)sTitleFrame04, 0x44, slot, 0, 0x11c);
-                tu803C_setCell2(p, (u8*)sTitleFrame05, 0x44, slot, 0, 0x11d);
-                tu803C_setCell2(p, (u8*)sTitleBack01, 0x44, slot, 0, 0x11e);
-                tu803C_setCell2(p, (u8*)sTitleBack02, 0x44, slot, 0, 0x11f);
-                tu803C_setCell2(p, (u8*)sTitleBack03, 0x44, slot, 0, 0x120);
-                tu803C_setCell2(p, (u8*)sTitleBack04, 0x44, slot, 0, 0x121);
-                tu803C_setCell2(p, (u8*)sTitleBack05, 0x44, slot, 0, 0x122);
-                tu803C_setCell2(p, (u8*)sTitleBack06, 0x44, slot, 0, 0x123);
-                tu803C_setCell2(p, (u8*)sTitleBack07, 0x44, slot, 0, 0x124);
-            }
+            s32 title = *order;
+            bindFilePane(p, sTitle01, 0x44, title, 0x118);
+            bindFilePane(p, sTitleFrame01, 0x44, title, 0x119);
+            bindFilePane(p, sTitleFrame02, 0x44, title, 0x11a);
+            bindFilePane(p, sTitleFrame03, 0x44, title, 0x11b);
+            bindFilePane(p, sTitleFrame04, 0x44, title, 0x11c);
+            bindFilePane(p, sTitleFrame05, 0x44, title, 0x11d);
+            bindFilePane(p, sTitleBack01, 0x44, title, 0x11e);
+            bindFilePane(p, sTitleBack02, 0x44, title, 0x11f);
+            bindFilePane(p, sTitleBack03, 0x44, title, 0x120);
+            bindFilePane(p, sTitleBack04, 0x44, title, 0x121);
+            bindFilePane(p, sTitleBack05, 0x44, title, 0x122);
+            bindFilePane(p, sTitleBack06, 0x44, title, 0x123);
+            bindFilePane(p, sTitleBack07, 0x44, title, 0x124);
         }
     }
 
