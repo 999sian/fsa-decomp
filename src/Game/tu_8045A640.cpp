@@ -123,7 +123,8 @@ extern "C" void fn_8045A81C(const SoundInfo_8045A640* this_, JAISoundID soundID,
     if (stream != NULL) {
         sound += 0x10;
     }
-    this_->getSoundInfo(soundID, sound);
+#define AS_SOUND(p) ((p))
+    this_->getSoundInfo(soundID, AS_SOUND(sound));
 }
 #pragma opt_lifetimes reset
 extern "C" s32 fn_8045A944(void* this_, JAISoundID* param_2) {
