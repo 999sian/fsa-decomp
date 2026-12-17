@@ -372,122 +372,123 @@ extern "C" u8 fn_80230188(s32 i);
 extern "C" u8 fn_8022DCD8(s32 i);
 extern "C" f32* GetPlayerPosition(s32 i);
 extern "C" u8 fn_801F23BC(char* this_, s32 room, f32* pos, f32* other, f32* box, f32* a, f32* b, s32 c);
-extern "C" void fn_801AEB8C(char* this_) {
-    f32 hitA[3];
-    f32 hitB[3];
+// Move Okam, check for nearby players, and advance its attack and recovery states.
+extern "C" void fn_801AEB8C(char* okam) {
+    f32 lastClearPosition[3];
+    f32 collisionOffset[3];
     s32 room;
-    s32 i;
+    s32 playerIndex;
 
-    if (fn_801F3D94(this_, 1)) {
-        fn_801F2618(this_, 0, 0);
+    if (fn_801F3D94(okam, 1)) {
+        fn_801F2618(okam, 0, 0);
         return;
     }
-    fn_801F71A4((f32*)(this_ + 0x3c), *(f32*)(this_ + 0x260), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(this_ + 0x40), *(f32*)(this_ + 0x264), 0.3f, 1.0f);
-    fn_801F71A4((f32*)(this_ + 0x26c), *(f32*)(this_ + 0x278), 0.5f, 1.0f);
-    fn_801F71A4((f32*)(this_ + 0x270), *(f32*)(this_ + 0x27c), 0.5f, 1.0f);
-    *(JGeometry::TVec3f*)(this_ + 0xc) += *(JGeometry::TVec3f*)(this_ + 0x3c);
-    fn_801AF1EC(this_);
-    u8 hit = fn_801F2618(this_, 0, 0);
-    switch (*(s32*)(this_ + 0x230)) {
+    fn_801F71A4((f32*)(okam + 0x3c), *(f32*)(okam + 0x260), 0.3f, 1.0f);
+    fn_801F71A4((f32*)(okam + 0x40), *(f32*)(okam + 0x264), 0.3f, 1.0f);
+    fn_801F71A4((f32*)(okam + 0x26c), *(f32*)(okam + 0x278), 0.5f, 1.0f);
+    fn_801F71A4((f32*)(okam + 0x270), *(f32*)(okam + 0x27c), 0.5f, 1.0f);
+    *(JGeometry::TVec3f*)(okam + 0xc) += *(JGeometry::TVec3f*)(okam + 0x3c);
+    fn_801AF1EC(okam);
+    u8 hitWall = fn_801F2618(okam, 0, 0);
+    switch (*(s32*)(okam + 0x230)) {
     case 0:
-        *(s32*)(this_ + 0x244) = -1;
-        *(f32*)(this_ + 0x268) = 0.0f;
-        *(f32*)(this_ + 0x264) = 0.0f;
-        *(f32*)(this_ + 0x260) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(s32*)(this_ + 0x238) = 0;
-        *(s32*)(this_ + 0x230) = 1;
+        *(s32*)(okam + 0x244) = -1;
+        *(f32*)(okam + 0x268) = 0.0f;
+        *(f32*)(okam + 0x264) = 0.0f;
+        *(f32*)(okam + 0x260) = 0.0f;
+        *(f32*)(okam + 0x44) = 0.0f;
+        *(f32*)(okam + 0x40) = 0.0f;
+        *(f32*)(okam + 0x3c) = 0.0f;
+        *(s32*)(okam + 0x238) = 0;
+        *(s32*)(okam + 0x230) = 1;
     case 1:
-        if (hit) {
-            if (*(s32*)(this_ + 0x244) != 0 && *(s32*)(this_ + 0x258) != 0 && *(s32*)(this_ + 0x258) != 4) {
-                *(s32*)(this_ + 0x230) = 2;
+        if (hitWall) {
+            if (*(s32*)(okam + 0x244) != 0 && *(s32*)(okam + 0x258) != 0 && *(s32*)(okam + 0x258) != 4) {
+                *(s32*)(okam + 0x230) = 2;
             }
-            *(f32*)(this_ + 0x260) *= -1.0f;
-            *(f32*)(this_ + 0x264) *= -1.0f;
-            *(f32*)(this_ + 0x3c) *= -1.0f;
-            *(f32*)(this_ + 0x40) *= -1.0f;
+            *(f32*)(okam + 0x260) *= -1.0f;
+            *(f32*)(okam + 0x264) *= -1.0f;
+            *(f32*)(okam + 0x3c) *= -1.0f;
+            *(f32*)(okam + 0x40) *= -1.0f;
             break;
         }
-        for (i = 0; i < 4; i++) {
-            if (fn_8023F264(i)) {
-                room = *(s32*)(this_ + 4);
-                if (room == fn_8023DE58(i) && !fn_80235580(i) && !fn_8022F478(i) && !fn_80230188(i) && !fn_8022DCD8(i)) {
-                    f32 dx = okamAbs(*(f32*)(this_ + 0xc) - GetPlayerPosition(i)[0]);
-                    f32 dy = okamAbs(*(f32*)(this_ + 0x10) - GetPlayerPosition(i)[1]);
-                    s32 vert = *(u32*)(this_ + 0x98) & 2;
-                    if (((!vert && dy < 16.0f) || (vert && dx < 16.0f)) &&
-                        !fn_801F23BC(this_, *(s32*)(this_ + 4), (f32*)(this_ + 0xc), GetPlayerPosition(i), (f32*)(this_ + 0x70), hitA, hitB, 0) &&
-                        (*(s32*)(this_ + 0x244) < 0 || *(s32*)(this_ + 0x244) == i)) {
-                        if (*(s32*)(this_ + 0x238) == 0) {
-                            *(s32*)(this_ + 0x244) = i;
-                            fn_801F0E34(this_, 0x400d3, 0);
-                            if (*(s32*)(this_ + 0x250) == 0) {
-                                if (GetPlayerPosition(i)[0] > *(f32*)(this_ + 0xc)) {
-                                    *(f32*)(this_ + 0x260) = 0.7f;
+        for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+            if (fn_8023F264(playerIndex)) {
+                room = *(s32*)(okam + 4);
+                if (room == fn_8023DE58(playerIndex) && !fn_80235580(playerIndex) && !fn_8022F478(playerIndex) && !fn_80230188(playerIndex) && !fn_8022DCD8(playerIndex)) {
+                    f32 distanceX = okamAbs(*(f32*)(okam + 0xc) - GetPlayerPosition(playerIndex)[0]);
+                    f32 distanceY = okamAbs(*(f32*)(okam + 0x10) - GetPlayerPosition(playerIndex)[1]);
+                    s32 vertical = *(u32*)(okam + 0x98) & 2;
+                    if (((!vertical && distanceY < 16.0f) || (vertical && distanceX < 16.0f)) &&
+                        !fn_801F23BC(okam, *(s32*)(okam + 4), (f32*)(okam + 0xc), GetPlayerPosition(playerIndex), (f32*)(okam + 0x70), lastClearPosition, collisionOffset, 0) &&
+                        (*(s32*)(okam + 0x244) < 0 || *(s32*)(okam + 0x244) == playerIndex)) {
+                        if (*(s32*)(okam + 0x238) == 0) {
+                            *(s32*)(okam + 0x244) = playerIndex;
+                            fn_801F0E34(okam, 0x400d3, 0);
+                            if (*(s32*)(okam + 0x250) == 0) {
+                                if (GetPlayerPosition(playerIndex)[0] > *(f32*)(okam + 0xc)) {
+                                    *(f32*)(okam + 0x260) = 0.7f;
                                 } else {
-                                    *(f32*)(this_ + 0x260) = -0.7f;
+                                    *(f32*)(okam + 0x260) = -0.7f;
                                 }
                             } else {
-                                if (GetPlayerPosition(i)[1] > *(f32*)(this_ + 0x10)) {
-                                    *(f32*)(this_ + 0x264) = 0.7f;
+                                if (GetPlayerPosition(playerIndex)[1] > *(f32*)(okam + 0x10)) {
+                                    *(f32*)(okam + 0x264) = 0.7f;
                                 } else {
-                                    *(f32*)(this_ + 0x264) = -0.7f;
+                                    *(f32*)(okam + 0x264) = -0.7f;
                                 }
                             }
-                            if (*(s32*)(this_ + 0x250) == 0) {
-                                fn_801AF7D0(this_, 1);
+                            if (*(s32*)(okam + 0x250) == 0) {
+                                fn_801AF7D0(okam, 1);
                             } else {
-                                fn_801AF7D0(this_, 5);
+                                fn_801AF7D0(okam, 5);
                             }
                             u32* seed = (u32*)((char*)lbl_8053AAF8 + 0xb4);
                             *seed = *seed * 0x19660d + 0x3c6ef35f;
-                            union { f32 f; u32 u; } r;
-                            r.u = (*seed >> 9) | 0x3f800000;
-                            *(s32*)(this_ + 0x238) = (s32)(50.0f * (r.f - 1.0f)) + 0x32;
+                            union { f32 f; u32 u; } randomBits;
+                            randomBits.u = (*seed >> 9) | 0x3f800000;
+                            *(s32*)(okam + 0x238) = (s32)(50.0f * (randomBits.f - 1.0f)) + 0x32;
                         }
                         break;
                     }
                 }
             }
-            if (*(s32*)(this_ + 0x244) == i) {
-                if (*(s32*)(this_ + 0x258) == 0 || *(s32*)(this_ + 0x258) == 4) {
-                    *(s32*)(this_ + 0x230) = 0;
+            if (*(s32*)(okam + 0x244) == playerIndex) {
+                if (*(s32*)(okam + 0x258) == 0 || *(s32*)(okam + 0x258) == 4) {
+                    *(s32*)(okam + 0x230) = 0;
                 } else {
-                    *(s32*)(this_ + 0x230) = 2;
+                    *(s32*)(okam + 0x230) = 2;
                 }
                 break;
             }
         }
         break;
     case 2:
-        if (*(s32*)(this_ + 0x250) == 0) {
-            fn_801AF7D0(this_, 3);
+        if (*(s32*)(okam + 0x250) == 0) {
+            fn_801AF7D0(okam, 3);
         } else {
-            fn_801AF7D0(this_, 7);
+            fn_801AF7D0(okam, 7);
         }
-        *(f32*)(this_ + 0x268) = 0.0f;
-        *(f32*)(this_ + 0x264) = 0.0f;
-        *(f32*)(this_ + 0x260) = 0.0f;
-        *(f32*)(this_ + 0x44) = 0.0f;
-        *(f32*)(this_ + 0x40) = 0.0f;
-        *(f32*)(this_ + 0x3c) = 0.0f;
-        *(s32*)(this_ + 0x230) = 3;
+        *(f32*)(okam + 0x268) = 0.0f;
+        *(f32*)(okam + 0x264) = 0.0f;
+        *(f32*)(okam + 0x260) = 0.0f;
+        *(f32*)(okam + 0x44) = 0.0f;
+        *(f32*)(okam + 0x40) = 0.0f;
+        *(f32*)(okam + 0x3c) = 0.0f;
+        *(s32*)(okam + 0x230) = 3;
     case 3:
-        if (*(u8*)(this_ + 0x25c) == 1) {
-            *(s32*)(this_ + 0x230) = 0;
+        if (*(u8*)(okam + 0x25c) == 1) {
+            *(s32*)(okam + 0x230) = 0;
         }
         break;
     }
-    fn_801AF678(this_);
-    char* t = this_;
-    for (s32 k = 0; k < 3; k++) {
-        if (*(s32*)(t + 0x234) > 0) {
-            *(s32*)(t + 0x234) = *(s32*)(t + 0x234) - 1;
+    fn_801AF678(okam);
+    char* timerCursor = okam;
+    for (s32 timerIndex = 0; timerIndex < 3; timerIndex++) {
+        if (*(s32*)(timerCursor + 0x234) > 0) {
+            *(s32*)(timerCursor + 0x234) = *(s32*)(timerCursor + 0x234) - 1;
         }
-        t += 4;
+        timerCursor += 4;
     }
 }
 
