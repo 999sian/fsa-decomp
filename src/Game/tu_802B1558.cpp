@@ -25,6 +25,8 @@ struct ResetData {
 struct ResetGameInfo {
     u8 _000[0x216];
     ResetData mResetData;
+
+    u8 getResetByte(int i) { return mResetData.mBytes[i]; }
 };
 
 extern "C" void fn_802B1558(void) {
@@ -254,7 +256,7 @@ extern "C" void fn_802B1DE8(u8* p) {
     p[4] = 0;
     p[5] = 0;
     for (i = 0; i < 32; ++i) {
-        *(u8*)(0x80700000 + i) = lbl_80529DEC[0x216 + i];
+        ((ResetData*)0x80700000)->mBytes[i] = ((ResetGameInfo*)lbl_80529DEC)->mResetData.mBytes[i];
     }
 }
 #pragma opt_lifetimes reset
