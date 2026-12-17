@@ -298,16 +298,17 @@ extern "C" void fn_801601E0(ScreenEffects* self) {
     self->letterboxStep = 0.0f;
 }
 
-extern "C" void* fn_80160278(void* p, s16 flag) {
-    if (p != 0) {
-        *(void**)p = lbl_804A03A8;
-        __dt__10JUTTextureFv(*(void**)((char*)p + 0x294), 1);
-        __dt__10JUTTextureFv(*(void**)((char*)p + 0x290), 1);
+// ScreenEffects destructor: deletes the two textures, and the object itself when `flag` > 0.
+extern "C" void* fn_80160278(ScreenEffects* self, s16 flag) {
+    if (self != 0) {
+        self->vtable = lbl_804A03A8;
+        __dt__10JUTTextureFv(self->maskTexture, 1);
+        __dt__10JUTTextureFv(self->lightTexture, 1);
         if (flag > 0) {
-            operator delete(p);
+            operator delete(self);
         }
     }
-    return p;
+    return self;
 }
 
 extern "C" void* fn_801602E8(u8* p, void* heap) {
