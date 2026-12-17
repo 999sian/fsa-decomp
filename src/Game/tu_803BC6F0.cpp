@@ -585,9 +585,38 @@ static inline void tu803C_setCellK(u8* this_, u8* base, s32 cell, s32 idx, s32 k
     fn_804023D0(*(void**)(this_ + (idx * 4 + cell)), o, this_[flagOff]);
 }
 
-// Binds file `slot`'s pane to the pane state at `cell`
-static inline void bindFilePane(u8* p, const u64* names, s32 cell, s32 slot, s32 flagOff) {
-    fn_804023D0(*(void**)(p + slot * 4 + cell), (*(J2DPane**)(p + 8))->search(names[slot]), p[flagOff]);
+// Binds the panes of file `slot`'s panel
+static inline void bindFilePanes(u8* p, s32 slot) {
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFairyNames[slot]), p[0x125]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileLevelNames[slot]), p[0x126]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileDateNames[slot]), p[0x127]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame01[slot]), p[0x128]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame02[slot]), p[0x129]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame03[slot]), p[0x12a]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame04[slot]), p[0x12b]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileFrame05[slot]), p[0x12c]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack01[slot]), p[0x12d]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack02[slot]), p[0x12e]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack03[slot]), p[0x12f]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack04[slot]), p[0x130]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x38), (*(J2DPane**)(p + 8))->search(sFileBack05[slot]), p[0x131]);
+}
+
+// Binds the panes of file `slot`'s title
+static inline void bindTitlePanes(u8* p, s32 slot) {
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitle01[slot]), p[0x118]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame01[slot]), p[0x119]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame02[slot]), p[0x11a]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame03[slot]), p[0x11b]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame04[slot]), p[0x11c]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleFrame05[slot]), p[0x11d]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack01[slot]), p[0x11e]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack02[slot]), p[0x11f]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack03[slot]), p[0x120]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack04[slot]), p[0x121]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack05[slot]), p[0x122]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack06[slot]), p[0x123]);
+    fn_804023D0(*(void**)(p + slot * 4 + 0x44), (*(J2DPane**)(p + 8))->search(sTitleBack07[slot]), p[0x124]);
 }
 
 static inline u8* titlePane(u8* p, s32 idx) { return *(u8**)(p + (idx * 4 + 0x44)); }
