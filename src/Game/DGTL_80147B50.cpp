@@ -1100,180 +1100,187 @@ static inline u16 dgtlAngleFromIndex(u32 index) {
     return angle;
 }
 
+// Sets up a Moldorm or its marker when it's created: clears timers and effects, picks a random direction, puts
+// all joints and the position history at the starting position, and chooses the first state by type.
 extern "C" void fn_8014A5F4(char* this_) {
-    char* p = this_;
-    u8* g;
+    DgtlObj* obj = (DgtlObj*)this_;
+    u8* game;
     u32 bits;
     u16 angle;
-    f32 r;
+    f32 random;
 
-    *(f32*)(p + 0x80) = lbl_8053D108;
-    *(f32*)(p + 0x84) = lbl_8053D108;
-    *(f32*)(p + 0x88) = lbl_8053D0F8;
-    *(f32*)(p + 0x8c) = lbl_8053D0F8;
-    *(s32*)(p + 0x258) = 0;
-    *(s32*)(p + 0x25c) = 0;
-    *(s32*)(p + 0x260) = 0;
-    *(s32*)(p + 0x264) = 0;
-    *(s32*)(p + 0x268) = 0;
-    *(s32*)(p + 0x26c) = 0;
-    *(s32*)(p + 0x270) = 0;
-    *(s32*)(p + 0x234) = 0;
-    *(s32*)(p + 0x238) = 0;
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x240) = 0;
-    *(s32*)(p + 0x244) = 0;
-    *(s32*)(p + 0x248) = 0;
-    *(s32*)(p + 0x24c) = 0;
-    *(s32*)(p + 0x250) = 0;
-    *(s32*)(p + 0x254) = 0;
-    *(s32*)(p + 0x274) = 6;
-    *(s32*)(p + 0x278) = 0;
-    *(s32*)(p + 0x280) = *(s32*)(p + 0x278);
-    *(s32*)(p + 0x250) = 300;
-    *(s32*)(p + 0x27c) = *(s32*)(p + 0x278);
-    *(s32*)(p + 0x798) = 0;
-    *(s32*)(p + 0x79c) = 0;
-    *(s32*)(p + 0x7a0) = 0;
-    *(s32*)(p + 0x7a4) = 0;
-    *(s32*)(p + 0x7a8) = 0;
-    *(s32*)(p + 0x7ac) = 0;
-    *(s32*)(p + 0x7b0) = 0;
-    *(s32*)(p + 0x7b4) = 0;
-    *(s32*)(p + 0x7b8) = 0;
-    *(s32*)(p + 0x7bc) = 0;
-    *(s32*)(p + 0x7c0) = 0;
-    *(s32*)(p + 0x7c4) = 0;
+    obj->wallBox[0] = -8.0f;
+    obj->wallBox[1] = -8.0f;
+    obj->wallBox[2] = 8.0f;
+    obj->wallBox[3] = 8.0f;
+    obj->headAnimFrame = 0;
+    obj->bodyAnimFrame = 0;
+    obj->field_260 = 0;
+    obj->field_264 = 0;
+    obj->field_268 = 0;
+    obj->introTimer = 0;
+    obj->blockedCount = 0;
+    obj->headAnimTimer = 0;
+    obj->timer238 = 0;
+    obj->turnTimer = 0;
+    obj->timer240 = 0;
+    obj->bodyAnimTimer = 0;
+    obj->stateTimer = 0;
+    obj->tailFlickerTimer = 0;
+    obj->tailChangeTimer = 0;
+    obj->tailColorTimer = 0;
+    obj->health = DGTL_HEALTH;
+    obj->tailColor = 0;
+    obj->targetPlayer = obj->tailColor;
+    obj->tailChangeTimer = 300;
+    obj->prevTailColor = obj->tailColor;
+    obj->bodyEff[0] = 0;
+    obj->bodyEff[1] = 0;
+    obj->bodyEff[2] = 0;
+    obj->bodyEff[3] = 0;
+    obj->bodyEff[4] = 0;
+    obj->bodyEff[5] = 0;
+    obj->bodyEff[6] = 0;
+    obj->bodyEff[7] = 0;
+    obj->bodyEff[8] = 0;
+    obj->bodyEff[9] = 0;
+    obj->eff[0] = 0;
+    obj->eff[1] = 0;
 
-    g = lbl_8053AAF8;
-    *(u32*)(g + 0xb4) = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-    bits = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-    r = *(f32*)&bits;
-    *(s32*)(p + 0x98) = (s32)((r - lbl_8053D0B4) * lbl_8053D11C);
-    *(s32*)(p + 0x298) = *(s32*)(p + 0x98);
-    *(s32*)(p + 0x29c) = -1;
-    *(f32*)(p + 0x294) = lbl_8053D0E4;
-    *(u8*)(p + 0x196) = 1;
+    game = lbl_8053AAF8;
+    *(u32*)(game + 0xb4) = *(u32*)(game + 0xb4) * 0x19660d + 0x3c6ef35f;
+    bits = (*(u32*)(game + 0xb4) >> 9) | 0x3f800000;
+    random = *(f32*)&bits;
+    // 0-14, though there are only 8 directions: from 8 on, dgtlAngleFromIndex returns an unset angle.
+    obj->direction = (s32)((random - 1.0f) * 15.0f);
+    obj->bounceDirection = obj->direction;
+    obj->prevBounceDirection = -1;
+    obj->effectAlpha = 255.0f;
+    obj->field_196 = 1;
 
-    angle = dgtlAngleFromIndex(*(u32*)(p + 0x98));
-    *(u16*)(p + 0x284) = angle;
-    *(u16*)(p + 0x286) = *(u16*)(p + 0x284);
+    angle = dgtlAngleFromIndex(obj->direction);
+    obj->angle = angle;
+    obj->targetAngle = obj->angle;
 
+    // Put every joint at the starting position, five per round: joints and angles are obj, moved on by the
+    // joints already done.
     {
-        char* fp = p;
-        char* sp = p;
-        for (s32 i = 0; i < 2; i++) {
-            *(f32*)(fp + 0x2c0) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x2c4) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x2c8) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x2ac) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x2cc) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x2d0) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x2d4) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x2ae) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x2d8) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x2dc) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x2e0) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x2b0) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x2e4) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x2e8) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x2ec) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x2b2) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x2f0) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x2f4) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x2f8) = *(f32*)(p + 0x14);
-            fp += 0x3c;
-            *(u16*)(sp + 0x2b4) = *(u16*)(p + 0x284);
-            sp += 0xa;
+        DgtlObj* joints = obj;
+        DgtlObj* angles = obj;
+        for (s32 i = 0; i < DGTL_JOINT_NUM / 5; i++) {
+            joints->joints[0].x = obj->pos.x;
+            joints->joints[0].y = obj->pos.y;
+            joints->joints[0].z = obj->pos.z;
+            angles->headAngle = obj->angle;
+            joints->joints[1].x = obj->pos.x;
+            joints->joints[1].y = obj->pos.y;
+            joints->joints[1].z = obj->pos.z;
+            angles->angles[0] = obj->angle;
+            joints->joints[2].x = obj->pos.x;
+            joints->joints[2].y = obj->pos.y;
+            joints->joints[2].z = obj->pos.z;
+            angles->angles[1] = obj->angle;
+            joints->joints[3].x = obj->pos.x;
+            joints->joints[3].y = obj->pos.y;
+            joints->joints[3].z = obj->pos.z;
+            angles->angles[2] = obj->angle;
+            joints->joints[4].x = obj->pos.x;
+            joints->joints[4].y = obj->pos.y;
+            joints->joints[4].z = obj->pos.z;
+            joints = (DgtlObj*)((char*)joints + 5 * sizeof(Vec));
+            angles->angles[3] = obj->angle;
+            angles = (DgtlObj*)((char*)angles + 5 * sizeof(u16));
         }
     }
+    // The same for the history, eight per round.
     {
-        char* fp = p;
-        char* sp = p;
-        for (s32 i = 0; i < 10; i++) {
-            *(f32*)(fp + 0x3d8) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x3dc) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x3e0) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x338) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x3e4) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x3e8) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x3ec) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x33a) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x3f0) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x3f4) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x3f8) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x33c) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x3fc) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x400) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x404) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x33e) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x408) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x40c) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x410) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x340) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x414) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x418) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x41c) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x342) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x420) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x424) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x428) = *(f32*)(p + 0x14);
-            *(u16*)(sp + 0x344) = *(u16*)(p + 0x284);
-            *(f32*)(fp + 0x42c) = *(f32*)(p + 0xc);
-            *(f32*)(fp + 0x430) = *(f32*)(p + 0x10);
-            *(f32*)(fp + 0x434) = *(f32*)(p + 0x14);
-            fp += 0x60;
-            *(u16*)(sp + 0x346) = *(u16*)(p + 0x284);
-            sp += 0x10;
+        DgtlObj* positions = obj;
+        DgtlObj* angles = obj;
+        for (s32 i = 0; i < DGTL_HISTORY_NUM / 8; i++) {
+            positions->history[0].x = obj->pos.x;
+            positions->history[0].y = obj->pos.y;
+            positions->history[0].z = obj->pos.z;
+            angles->historyAngles[0] = obj->angle;
+            positions->history[1].x = obj->pos.x;
+            positions->history[1].y = obj->pos.y;
+            positions->history[1].z = obj->pos.z;
+            angles->historyAngles[1] = obj->angle;
+            positions->history[2].x = obj->pos.x;
+            positions->history[2].y = obj->pos.y;
+            positions->history[2].z = obj->pos.z;
+            angles->historyAngles[2] = obj->angle;
+            positions->history[3].x = obj->pos.x;
+            positions->history[3].y = obj->pos.y;
+            positions->history[3].z = obj->pos.z;
+            angles->historyAngles[3] = obj->angle;
+            positions->history[4].x = obj->pos.x;
+            positions->history[4].y = obj->pos.y;
+            positions->history[4].z = obj->pos.z;
+            angles->historyAngles[4] = obj->angle;
+            positions->history[5].x = obj->pos.x;
+            positions->history[5].y = obj->pos.y;
+            positions->history[5].z = obj->pos.z;
+            angles->historyAngles[5] = obj->angle;
+            positions->history[6].x = obj->pos.x;
+            positions->history[6].y = obj->pos.y;
+            positions->history[6].z = obj->pos.z;
+            angles->historyAngles[6] = obj->angle;
+            positions->history[7].x = obj->pos.x;
+            positions->history[7].y = obj->pos.y;
+            positions->history[7].z = obj->pos.z;
+            positions = (DgtlObj*)((char*)positions + 8 * sizeof(Vec));
+            angles->historyAngles[7] = obj->angle;
+            angles = (DgtlObj*)((char*)angles + 8 * sizeof(u16));
         }
     }
 
-    *(s32*)(p + 0x798) = 0;
-    *(s32*)(p + 0x79c) = 0;
-    *(s32*)(p + 0x7a0) = 0;
-    *(s32*)(p + 0x7a4) = 0;
-    *(s32*)(p + 0x7a8) = 0;
-    *(s32*)(p + 0x7ac) = 0;
-    *(s32*)(p + 0x7b0) = 0;
-    *(s32*)(p + 0x7b4) = 0;
-    *(s32*)(p + 0x7b8) = 0;
-    *(s32*)(p + 0x7bc) = 0;
-    *(f32*)(p + 0x290) = lbl_8053D120;
-    *(f32*)(p + 0x2a0) = *(f32*)(p + 0x290) * JMath::sincosTable_.sinShort(*(u16*)(p + 0x284));
-    *(f32*)(p + 0x2a4) = *(f32*)(p + 0x290) * JMath::sincosTable_.cosShort(*(u16*)(p + 0x284));
-    *(f32*)(p + 0x2a8) = lbl_8053D0B0;
-    *(f32*)(p + 0x288) = lbl_8053D124;
-    *(f32*)(p + 0x28c) = lbl_8053D0B4;
-    *(s32*)(p + 0x90) = *(s32*)(p + 0x90) & 3;
-    *(u16*)(p + 0x94) = 0;
-    *(s32*)(p + 0xbc) = 2;
-    *(u32*)(p + 0xb0) = 0x08040004;
+    obj->bodyEff[0] = 0;
+    obj->bodyEff[1] = 0;
+    obj->bodyEff[2] = 0;
+    obj->bodyEff[3] = 0;
+    obj->bodyEff[4] = 0;
+    obj->bodyEff[5] = 0;
+    obj->bodyEff[6] = 0;
+    obj->bodyEff[7] = 0;
+    obj->bodyEff[8] = 0;
+    obj->bodyEff[9] = 0;
+    obj->speed = 1.3f;
+    obj->targetVelocity.x = obj->speed * JMath::sincosTable_.sinShort(obj->angle);
+    obj->targetVelocity.y = obj->speed * JMath::sincosTable_.cosShort(obj->angle);
+    obj->targetVelocity.z = 0.0f;
+    obj->accelRate = 0.3f;
+    obj->accelMax = 1.0f;
+    obj->type = obj->type & 3;
+    obj->markerHit = 0;
+    obj->field_0BC = 2;
+    obj->hitFlags = 0x08040004;
     fn_802D7440(fn_802D6A9C(), 0);
 
-    switch (*(s32*)(p + 0x90)) {
-    case 0:
+    // lbl_8053AB30: Moldorms alive; lbl_8053AB34: the intro has begun; lbl_8053AB38: the markers' room.
+    switch (obj->type) {
+    case DGTL_TYPE_SECOND:
         lbl_8053AB30 = lbl_8053AB30 + 1;
-        *(s32*)(p + 0x230) = 0;
+        obj->state = DGTL_STATE_FIND_MARKER;
         return;
-    case 1:
+    case DGTL_TYPE_FIRST:
         lbl_80539F58 = -1;
         lbl_80539F5C = -1;
         lbl_8053AB34 = 0;
-        lbl_8053AB38 = *(s32*)(p + 4);
-        fn_80458F9C(lbl_8053AF80, 0x3c);
+        lbl_8053AB38 = obj->room;
+        fn_80458F9C(lbl_8053AF80, 60);
         lbl_8053AB30 = 0;
-        *(s32*)(p + 0x230) = 1;
+        obj->state = DGTL_STATE_INTRO_START;
         lbl_8053AB30 = lbl_8053AB30 + 1;
         return;
-    case 2:
-        lbl_8053AB38 = *(s32*)(p + 4);
-    case 3:
-        *(f32*)(p + 0x60) = lbl_8053D0D0;
-        *(f32*)(p + 0x64) = lbl_8053D0D0;
-        *(f32*)(p + 0x68) = lbl_8053D0D4;
-        *(f32*)(p + 0x6c) = lbl_8053D0D4;
-        *(s32*)(p + 0x248) = 0x14;
-        *(s32*)(p + 0x230) = 8;
+    case DGTL_TYPE_FIRST_MARKER:
+        lbl_8053AB38 = obj->room;
+    case DGTL_TYPE_SECOND_MARKER:
+        obj->hitBox[0] = -10.0f;
+        obj->hitBox[1] = -10.0f;
+        obj->hitBox[2] = 10.0f;
+        obj->hitBox[3] = 10.0f;
+        obj->stateTimer = 20;
+        obj->state = DGTL_STATE_MARKER;
         return;
     }
 }
