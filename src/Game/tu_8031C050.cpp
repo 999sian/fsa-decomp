@@ -41,85 +41,86 @@ extern "C" Actor* fn_8031C050(Actor* p, s16 n) {
     return p;
 }
 
-extern "C" void fn_8031C0B0(Actor* p) {
-    JGeometry::TVec3<f32> old;
-    DrawRec rec;
-    f32 m[3][4];
-    u8* self = (u8*)p;
-    s32 id;
-    f32 ss;
-    f32 cz;
-    f32 cs;
-    f32 cc;
-    f32 sx;
-    f32 sy;
-    f32 sz;
-    f32 cx;
-    f32 cy;
-    f32 angle;
+// Draw the enemy sprite with the current state transform and synchronize its GBA frame.
+extern "C" void fn_8031C0B0(Actor* actor) {
+    JGeometry::TVec3<f32> originalPosition;
+    DrawRec draw;
+    f32 modelMatrix[3][4];
+    u8* enemy = (u8*)actor;
+    s32 spriteFrame;
+    f32 sinXSinY;
+    f32 cosZ;
+    f32 cosXSinZ;
+    f32 cosXCosZ;
+    f32 sinX;
+    f32 sinY;
+    f32 sinZ;
+    f32 cosX;
+    f32 cosY;
+    f32 yaw;
     f32 scale;
-    rec.b2d = 1;
-    rec.b1d = 0;
-    rec.b20 = 0;
-    s32 state = *(s32*)(self + 0x230);
+    draw.b2d = 1;
+    draw.b1d = 0;
+    draw.b20 = 0;
+    s32 state = *(s32*)(enemy + 0x230);
     if (state == 8 || state == 9) {
         return;
     }
     if (state == 5 || state == 6 || state == 7) {
-        PSMTXIdentity(m);
-        angle = *(f32*)(self + 0x23c);
-        scale = *(f32*)(self + 0x238);
-        sx = sin(lbl_805419B8);
-        sy = sin(angle);
-        sz = sin(lbl_805419B8);
-        cx = cos(lbl_805419B8);
-        cy = cos(angle);
-        cz = cos(lbl_805419B8);
-        rec.w18 = m;
-        cc = cx * cz;
-        ss = sx * sy;
-        cs = cx * sz;
-        m[0][0] = scale * (cy * cz);
-        m[1][0] = scale * (cy * sz);
-        m[2][0] = scale * -sy;
-        m[0][1] = scale * (ss * cz - cs);
-        m[1][1] = scale * (ss * sz + cc);
-        m[2][1] = scale * (sx * cy);
-        m[0][2] = scale * (cc * sy + sx * sz);
-        m[1][2] = scale * (cs * sy - sx * cz);
-        m[2][2] = scale * (cx * cy);
-        id = *(s32*)(self + 0x254) + lbl_804AB130[*(s32*)(self + 0x268)];
-        if (*(s32*)(self + 4) < 8) {
-            void* res = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x534F4220, lbl_804716F0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), self + 0xc, res, id, &rec, lbl_805419BC, lbl_805419BC);
+        PSMTXIdentity(modelMatrix);
+        yaw = *(f32*)(enemy + 0x23c);
+        scale = *(f32*)(enemy + 0x238);
+        sinX = sin(lbl_805419B8);
+        sinY = sin(yaw);
+        sinZ = sin(lbl_805419B8);
+        cosX = cos(lbl_805419B8);
+        cosY = cos(yaw);
+        cosZ = cos(lbl_805419B8);
+        draw.w18 = modelMatrix;
+        cosXCosZ = cosX * cosZ;
+        sinXSinY = sinX * sinY;
+        cosXSinZ = cosX * sinZ;
+        modelMatrix[0][0] = scale * (cosY * cosZ);
+        modelMatrix[1][0] = scale * (cosY * sinZ);
+        modelMatrix[2][0] = scale * -sinY;
+        modelMatrix[0][1] = scale * (sinXSinY * cosZ - cosXSinZ);
+        modelMatrix[1][1] = scale * (sinXSinY * sinZ + cosXCosZ);
+        modelMatrix[2][1] = scale * (sinX * cosY);
+        modelMatrix[0][2] = scale * (cosXCosZ * sinY + sinX * sinZ);
+        modelMatrix[1][2] = scale * (cosXSinZ * sinY - sinX * cosZ);
+        modelMatrix[2][2] = scale * (cosX * cosY);
+        spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
+        if (*(s32*)(enemy + 4) < 8) {
+            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_804716F0);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
         return;
     }
     if (state != 2) {
-        rec.b1d = 0;
-        rec.w30 = 0x11;
-        if (*(f32*)(self + 0x14) > lbl_805419B8) {
-            rec.b1c = 1;
+        draw.b1d = 0;
+        draw.w30 = 0x11;
+        if (*(f32*)(enemy + 0x14) > lbl_805419B8) {
+            draw.b1c = 1;
         }
-        old = *(JGeometry::TVec3<f32>*)(self + 0xc);
-        *(JGeometry::TVec3<f32>*)(self + 0xc) += *(JGeometry::TVec3<f32>*)(self + 0x294);
-        fn_801F06F0(p, lbl_804716F0, *(s32*)(self + 0x254) + lbl_804AB130[*(s32*)(self + 0x268)], &rec, 7, 1.0f, 1.0f);
-        fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc,
-            *(s32*)(self + 0x254) + lbl_804AB130[*(s32*)(self + 0x268)], 0, 2, -1, 0, 0, 0);
-        *(JGeometry::TVec3<f32>*)(self + 0xc) = old;
+        originalPosition = *(JGeometry::TVec3<f32>*)(enemy + 0xc);
+        *(JGeometry::TVec3<f32>*)(enemy + 0xc) += *(JGeometry::TVec3<f32>*)(enemy + 0x294);
+        fn_801F06F0(actor, lbl_804716F0, *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], &draw, 7, 1.0f, 1.0f);
+        fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc,
+            *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], 0, 2, -1, 0, 0, 0);
+        *(JGeometry::TVec3<f32>*)(enemy + 0xc) = originalPosition;
     } else {
-        if (*(s32*)(self + 0x264) >= 0 && *(s32*)(self + 0x264) <= 3) {
-            rec.b1d = fn_8023CB24(*(s32*)(self + 0x264)) + 1;
-            rec.b1c = fn_8023CA88(*(s32*)(self + 0x264));
+        if (*(s32*)(enemy + 0x264) >= 0 && *(s32*)(enemy + 0x264) <= 3) {
+            draw.b1d = fn_8023CB24(*(s32*)(enemy + 0x264)) + 1;
+            draw.b1c = fn_8023CA88(*(s32*)(enemy + 0x264));
         }
-        rec.b2d = 1;
-        id = *(s32*)(self + 0x254) + lbl_804AB130[*(s32*)(self + 0x268)];
-        if (*(s32*)(self + 4) < 8) {
-            void* res = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource(0x534F4220, lbl_804716F0);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), self + 0xc, res, id, &rec, lbl_805419BC, lbl_805419BC);
+        draw.b2d = 1;
+        spriteFrame = *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)];
+        if (*(s32*)(enemy + 4) < 8) {
+            void* spriteResource = ((FsaResourceManager*)*(void**)(lbl_8053AAF8 + 0xa4))->getResource('SOB ', lbl_804716F0);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), enemy + 0xc, spriteResource, spriteFrame, &draw, lbl_805419BC, lbl_805419BC);
         }
-        fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc,
-            *(s32*)(self + 0x254) + lbl_804AB130[*(s32*)(self + 0x268)], 0, 2, -1, 0, 0, 0);
+        fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc,
+            *(s32*)(enemy + 0x254) + lbl_804AB130[*(s32*)(enemy + 0x268)], 0, 2, -1, 0, 0, 0);
     }
 }
 
