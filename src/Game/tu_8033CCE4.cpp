@@ -145,85 +145,86 @@ extern "C" f32 lbl_805421A4;
 extern "C" f32 lbl_805421A8;
 extern "C" f32 lbl_805421AC;
 extern "C" f32 lbl_805421B4;
-extern "C" void fn_8033CD44(UnkObj8033CD44* this_) {
-    u8* base = (u8*)lbl_80471E28;
-    const char* name;
-    s32 id;
-    s32 state = this_->state;
+// Draw the pyramid decoration for its current state and update its GBA sprite when present.
+extern "C" void fn_8033CD44(PyramidDecoration* decoration) {
+    u8* resourceData = (u8*)lbl_80471E28;
+    const char* archiveName;
+    s32 spriteId;
+    s32 state = decoration->mDrawState;
 
     switch (state) {
     case 0:
     case 1:
     case 5:
         if (state == 0) {
-            name = (const char*)(base + 0x30);
-            id = lbl_804ABCA0[0][this_->unk250] + 0x475;
+            archiveName = (const char*)(resourceData + PYRAMID_DECORATION_GC_ARCHIVE_NAME);
+            spriteId = lbl_804ABCA0[0][decoration->mFrameIndex] + 0x475;
         } else if (state == 1) {
-            name = (const char*)(base + 0x44);
-            id = 0x1c1;
+            archiveName = (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME);
+            spriteId = 0x1c1;
         } else {
-            id = 0x37c;
-            name = (const char*)(base + 0x44);
+            spriteId = 0x37c;
+            archiveName = (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME);
         }
-        fn_801F06F0(this_, name, id, NULL, 3, 1.0f, 1.0f);
-        fn_803075AC(this_->unk198, this_->unk4, &this_->mPos, id, 0, 2, -1, 0, 0, 0);
+        fn_801F06F0(decoration, archiveName, spriteId, NULL, 3, 1.0f, 1.0f);
+        fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, spriteId, 0, 2, -1, 0, 0, 0);
         return;
     case 2:
     case 6:
         if (state == 2) {
-            f32 b0 = 0.0f;
-            f32 ac = -24.0f;
+            f32 offsetZ = 0.0f;
+            f32 firstTileY = -24.0f;
             f32 x;
-            f32 a8 = 32.0f;
-            f32 a4 = -16.0f;
-            id = lbl_804ABCA0[this_->unk254][this_->unk250] + 0x3b4;
-            for (s32 j = 0; j < 2; j++) {
-                x = a8 * (f32)j + a4;
-                for (s32 i = 0; i < 2; i++) {
-                    f32 y = a8 * (f32)i + ac;
-                    JGeometry::TVec3f saved;
-                    saved = this_->mPos;
-                    this_->mPos.add(JGeometry::TVec3f(x, y, b0));
-                    fn_801F06F0(this_, (const char*)(base + 0x44), id, NULL, 3, 1.0f, 1.0f);
-                    this_->mPos = saved;
+            f32 tileSpacing = 32.0f;
+            f32 firstTileX = -16.0f;
+            spriteId = lbl_804ABCA0[decoration->mFrameSet][decoration->mFrameIndex] + 0x3b4;
+            for (s32 column = 0; column < 2; column++) {
+                x = tileSpacing * (f32)column + firstTileX;
+                for (s32 row = 0; row < 2; row++) {
+                    f32 y = tileSpacing * (f32)row + firstTileY;
+                    JGeometry::TVec3f savedPosition;
+                    savedPosition = decoration->mPos;
+                    decoration->mPos.add(JGeometry::TVec3f(x, y, offsetZ));
+                    fn_801F06F0(decoration, (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME), spriteId, NULL, 3, 1.0f, 1.0f);
+                    decoration->mPos = savedPosition;
                 }
             }
         } else {
-            JGeometry::TVec3f saved = this_->mPos;
-            this_->mPos.add(JGeometry::TVec3f(0.0f, -16.0f, 0.0f));
-            fn_801F06F0(this_, (const char*)(base + 0x44), 0x37d, NULL, 3, 1.0f, 1.0f);
-            this_->mPos = saved;
+            JGeometry::TVec3f savedPosition = decoration->mPos;
+            decoration->mPos.add(JGeometry::TVec3f(0.0f, -16.0f, 0.0f));
+            fn_801F06F0(decoration, (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME), 0x37d, NULL, 3, 1.0f, 1.0f);
+            decoration->mPos = savedPosition;
         }
         {
-            s32 tile = this_->state == 2 ? lbl_804ABCA0[0][this_->unk250] + 0x3ca : 0x37d;
-            JGeometry::TVec3f saved = this_->mPos;
-            this_->mPos.add(JGeometry::TVec3f(0.0f, -16.0f, 0.0f));
-            fn_803075AC(this_->unk198, this_->unk4, &this_->mPos,
-                        tile, 0, 2, -1, 0, 0, 0);
-            this_->mPos = saved;
+            s32 gbaSpriteId = decoration->mDrawState == 2 ? lbl_804ABCA0[0][decoration->mFrameIndex] + 0x3ca : 0x37d;
+            JGeometry::TVec3f savedPosition = decoration->mPos;
+            decoration->mPos.add(JGeometry::TVec3f(0.0f, -16.0f, 0.0f));
+            fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos,
+                        gbaSpriteId, 0, 2, -1, 0, 0, 0);
+            decoration->mPos = savedPosition;
         }
         return;
     case 3: {
-        DrawRec rec;
-        Mtx m;
-        PSMTXIdentity(m);
-        m[0][0] = lbl_805421B4;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = lbl_805421B4;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = lbl_805421B4;
-        rec.w18 = m;
-        fn_801F06F0(this_, (const char*)(base + 0x44), 0x1c1, &rec, 3, 1.0f, 1.0f);
-        fn_803075AC(this_->unk198, this_->unk4, &this_->mPos, 0x1c1, 1, 2, -1, 0, 0, 0);
+        DrawRec drawParams;
+        Mtx scaleMatrix;
+        PSMTXIdentity(scaleMatrix);
+        scaleMatrix[0][0] = lbl_805421B4;
+        scaleMatrix[0][1] = 0.0f;
+        scaleMatrix[0][2] = 0.0f;
+        scaleMatrix[1][0] = 0.0f;
+        scaleMatrix[1][1] = lbl_805421B4;
+        scaleMatrix[1][2] = 0.0f;
+        scaleMatrix[2][0] = 0.0f;
+        scaleMatrix[2][1] = 0.0f;
+        scaleMatrix[2][2] = lbl_805421B4;
+        drawParams.w18 = scaleMatrix;
+        fn_801F06F0(decoration, (const char*)(resourceData + PYRAMID_DECORATION_SHARED_ARCHIVE_NAME), 0x1c1, &drawParams, 3, 1.0f, 1.0f);
+        fn_803075AC(decoration->mSpriteHandle, decoration->mRoom, &decoration->mPos, 0x1c1, 1, 2, -1, 0, 0, 0);
         return;
     }
     case 4: {
-        void* res = fn_804032E8(0x54494d47, (const char*)(base + 0x58));
-        fn_801EFD34(this_, res, NULL, 7, 0.0f, 0.0f, 0.0f);
+        void* texture = fn_804032E8('TIMG', (const char*)(resourceData + PYRAMID_DECORATION_TEXTURE_NAME));
+        fn_801EFD34(decoration, texture, NULL, 7, 0.0f, 0.0f, 0.0f);
         return;
     }
     default:
