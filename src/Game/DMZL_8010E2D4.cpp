@@ -196,7 +196,7 @@ enum { DMZL_ANM_STAND = 6 };
 
 /* DmzlActor::mState. Most states are steps of a cutscene and are only numbered. */
 enum DmzlState {
-    DMZL_STATE_WAIT_TALK = 1,   /* turns to the nearest player until one talks to her */
+    DMZL_STATE_WAIT_TALK = 1,   /* faces the first player when close, until someone talks to her */
     DMZL_STATE_TALKING = 2,
     DMZL_STATE_STEP_ASIDE = 41,
     DMZL_STATE_ASIDE = 61,      /* stands beside her starting position */
