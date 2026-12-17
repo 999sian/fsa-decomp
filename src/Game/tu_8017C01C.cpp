@@ -1261,6 +1261,16 @@ extern "C" u32 fn_8017EB1C(f32 value) {
 }
 
 #pragma global_optimizer off
+static inline s32 requestAt8017EB44(char* p, const f32* pos, s32 on, s32 off) {
+    *(u8*)(p + 0x7f4) = on;
+    *(u32*)(p + 0x7f8) = 4;
+    *(f32*)(p + 0x7fc) = pos[0];
+    *(f32*)(p + 0x800) = pos[1];
+    *(f32*)(p + 0x804) = pos[2];
+    *(u8*)(p + 0x7f6) = off;
+    return on;
+}
+
 extern "C" u8 fn_8017EB44(const f32* pos) {
     char* base;
     s32 done;
