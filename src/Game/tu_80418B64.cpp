@@ -675,8 +675,38 @@ static inline const HudPaneNames8041* HudNames8041() { return (const HudPaneName
 static inline u64 HudPaneName8041(const u64* names, s32 index) { return names[index]; }
 
 struct HudFade8041 {
-    u8 pad000[0x118];
-    f32 fade[4];
+    u8 pad000[4];
+    SubObj* screen;       // 0x004
+    u8 pad008[0x10];
+    SubObj* subScreen;    // 0x018
+    u8 pad01c[0x58];
+    u8* panes[8][4];      // 0x074
+    u8 pad0f4[4];
+    f32 offsets[8];       // 0x0f8
+    f32 fade[4];          // 0x118
+    u8 pad128[0x10];
+    f32 rankFade[4];      // 0x138
+    f32 rankFade2[4];     // 0x148
+    u8 pad158[0xf4];
+    u8 alpha24c;
+    u8 alpha24d;
+    u8 alpha24e;
+    u8 alpha24f;
+    u8 pad250[8];
+    u8 alpha258[3];
+    u8 alpha25b[3];
+    u8 alpha25e;
+    u8 alpha25f;
+    u8 alpha260[6];
+    u8 alpha266;
+    u8 alpha267;
+    u8 alpha268;
+    u8 alpha269;
+    u8 alpha26a;
+    u8 alpha26b;
+    u8 alpha26c[4];
+    u8 pad270[0x1f];
+    u8 activeMask;        // 0x28f
 };
 
 extern "C" f32 fn_8043D57C(u8* obj);
