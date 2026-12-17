@@ -1629,9 +1629,8 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
 }
 
 extern "C" bool fn_802D7F40(char* p, s32 bit) {
-    char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    u32(*grid)[4] = (u32(*)[4])(base + 0x348);
-    return ((1U << bit) & grid[*(s32*)(p + 4)][*(s32*)(p + 8)]) != 0;
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
