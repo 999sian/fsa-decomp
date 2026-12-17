@@ -2512,6 +2512,34 @@ static inline bool isPressedByOther(s32 p) {
     }
     return false;
 }
+static inline bool isDone(s32 p) {
+    s32 i = resolvePlayer(p);
+    return (lbl_8053AD78->be7 & (u8)(1 << i)) != 0;
+}
+static inline void setDone(s32 p) {
+    s32 i = resolvePlayer(p);
+    lbl_8053AD78->be7 |= (u8)(1 << i);
+}
+static inline u8 isBusy(s32 p) {
+    s32 i = resolvePlayer(p);
+    return *((u8*)lbl_8053AD78->sub[i] + 0x40);
+}
+static inline u32 getTextId(s32 p) {
+    s32 i = resolvePlayer(p);
+    return *(u32*)((u8*)lbl_8053AD78->sub[i] + 0x2c);
+}
+extern "C" u8 fn_80390894(void* sub, u32 v);
+// Turns p's message to its next page, with the page's sound.
+static inline void turnPage(s32 p) {
+    switch (fn_80390894(lbl_8053AD78->sub[p], getTextId(p))) {
+    case 1:
+        fn_80458880(lbl_8053AF80, 0x59, -1);
+        break;
+    case 2:
+        fn_80458880(lbl_8053AF80, 0x5a, -1);
+        break;
+    }
+}
 // Marks message id as read by p.
 static inline void markRead(s32 p, u32 id) {
     fn_802D46D8(fn_802D6A9C(), p, id, 1);
@@ -2629,10 +2657,7 @@ extern "C" u8 fn_802D46D8(void* cfg, s32 index, u32 bit, u8 set);
 extern "C" void OSReport(const char* fmt, ...);
 #pragma opt_lifetimes on
 extern "C" u8 fn_803865B8(s32 p) {
-    const s32 i = resolvePlayer(p);
-    bool bVar5;
-    u8 bVar15;
-    u16 uVar2;
+    s32 i = resolvePlayer(p);
     BOOL done = (lbl_8053AD78->be7 & (u8)(1 << resolvePlayer(i))) != 0;
     if (done & 1) {
         return 1;
@@ -2645,110 +2670,66 @@ extern "C" u8 fn_803865B8(s32 p) {
         }
         return 0;
     }
-    if (isActive(i) != 5) {
-        if (isActive(i) != 8) {
-            goto L_fail;
+    if (isActive(i) == 5 || isActive(i) == 8) {
+        u8 needsPress = 0;
+        u8 timedOut = 0;
+        if (fn_803908D0(lbl_8053AD78->sub[i]) == 0) {
+            return 0;
         }
-    }
-    bool bVar4 = false;
-    u8 bVar6 = 0;
-    if (fn_803908D0(lbl_8053AD78->sub[i]) == 0) {
-        return 0;
-    }
-    if (fn_80390BA8(lbl_8053AD78->sub[i]) != 0xff) {
-        if (fn_80390BA8(lbl_8053AD78->sub[i]) == 0) bVar4 = true;
-        if ((u32)fn_80390BDC(lbl_8053AD78->sub[i]) == 0) {
-            bVar6 = true;
-        }
-    }
-    if (*((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x40) == 0) {
-        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0) {
-            bVar5 = false;
-            for (s32 k = 0; k < 4; k++) {
-                if (lbl_8053AAF8->b82 & (u8)(1 << k)) {
-                    u8 st = *((u8*)lbl_8053AD78->sub[k] + 0x24);
-                    if (st == 0 || st == 9) {
-                        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(k), 0x100) != 0) {
-                            bVar5 = true;
-                        }
-                    }
-                }
+        if (fn_80390BA8(lbl_8053AD78->sub[i]) != 0xff) {
+            if (fn_80390BA8(lbl_8053AD78->sub[i]) == 0) {
+                needsPress = 1;
             }
-            if (bVar5 && (*(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) & 0x100) != 0) {
-                bVar5 = true;
+            if ((u32)fn_80390BDC(lbl_8053AD78->sub[i]) == 0) {
+                timedOut = 1;
+            }
+        }
+        if (*((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x40) == 0) {
+            if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
+                (((SUBFLAGS(i) >> 5) & 1) && !(SUBFLAGS(i) & 0x1000)) || timedOut == 1) {
+                if (((SUBFLAGS(i) >> 12) & 1) == 1) {
+                    return 1;
+                }
+                u8 sound = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
+                switch (sound) {
+                case 1:
+                    fn_80458880(lbl_8053AF80, 0x59, -1);
+                    break;
+                case 2:
+                    fn_80458880(lbl_8053AF80, 0x5a, -1);
+                    break;
+                }
+                if (((SUBFLAGS(i) >> 12) & 1) == 0) {
+                    fn_802D46D8(fn_802D6A9C(), i, *(u32*)((u8*)lbl_8053AD78->sub[i] + 0x20), 1);
+                }
+                if ((u32)fn_80390C38(lbl_8053AD78->sub[i]) != 0xffffffff) {
+                    fn_8038470C(i, fn_80390C38(lbl_8053AD78->sub[i]));
+                    return 0;
+                }
+                lbl_8053AD78->hf0[i] = 2;
+                return 0;
+            }
+        } else if (((fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) || isPressedByOther(i)) && !needsPress) ||
+                   timedOut == 1) {
+            OSReport("====>%d, %d\n", i, (SUBFLAGS(i) >> 8) & 1);
+            fn_80390B64(lbl_8053AD78->sub[i]);
+            u8 sound = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
+            switch (sound) {
+            case 1:
+                fn_80458880(lbl_8053AF80, 0x59, -1);
+                break;
+            case 2:
+                fn_80458880(lbl_8053AF80, 0x5a, -1);
+                break;
+            }
+            if (isActive(i) == 5) {
+                setActive(i, 2);
             } else {
-                bVar5 = false;
+                setActive(i, 7);
             }
-            if (bVar5) {
-                goto L_191d8;
-            }
-        } else {
-        L_191d8:
-            if (!bVar4) {
-                goto L_1920c;
-            }
-        }
-        uVar2 = *(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28);
-        if ((((uVar2 >> 5) & 1) == 0 || (uVar2 & 0x1000) != 0) && bVar6 != 1) {
-            goto L_fail;
-        }
-    L_1920c:
-        if (((*(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28)) >> 12 & 1) == 1) {
-            return 1;
-        }
-        bVar15 = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
-        switch(bVar15){case 1: fn_80458880(lbl_8053AF80,0x59,-1);break;case 2:fn_80458880(lbl_8053AF80,0x5a,-1);break;}
-        if (((*(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28)) >> 12 & 1) == 0) {
-            fn_802D46D8(fn_802D6A9C(), i, *(u32*)((u8*)lbl_8053AD78->sub[i] + 0x20), 1);
-        }
-        if ((u32)fn_80390C38(lbl_8053AD78->sub[i]) != 0xffffffff) {
-        fn_8038470C(i, fn_80390C38(lbl_8053AD78->sub[i]));
-        return 0;
-        }
-        lbl_8053AD78->hf0[i] = 2;
-        return 0;
-    }
-    if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(i), 0x100) == 0) {
-        bVar5 = false;
-        for (s32 k = 0; k < 4; k++) {
-            if (lbl_8053AAF8->b82 & (u8)(1 << k)) {
-                u8 st = *((u8*)lbl_8053AD78->sub[k] + 0x24);
-                if (st == 0 || st == 9) {
-                    if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(k), 0x100) != 0) {
-                        bVar5 = true;
-                    }
-                }
-            }
-        }
-        if (bVar5 && (*(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) & 0x100) != 0) {
-            bVar5 = true;
-        } else {
-            bVar5 = false;
-        }
-        if (bVar5) {
-            goto L_194bc;
-        }
-    } else {
-    L_194bc:
-        if (!bVar4) {
-            goto L_194d0;
+            return 0;
         }
     }
-    if (bVar6 != 1) {
-        goto L_fail;
-    }
-L_194d0:
-    OSReport("====>%d, %d\n", i, (*(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) >> 8) & 1);
-    fn_80390B64(lbl_8053AD78->sub[i]);
-    bVar15 = fn_80390894(lbl_8053AD78->sub[i], *(u32*)((u8*)lbl_8053AD78->sub[resolvePlayer(i)] + 0x2c));
-    switch(bVar15){case 1: fn_80458880(lbl_8053AF80,0x59,-1);break;case 2:fn_80458880(lbl_8053AF80,0x5a,-1);break;}
-    if (isActive(i) == 5) {
-        setActive(i, 2);
-    } else {
-        setActive(i, 7);
-    }
-    return 0;
-L_fail:
     return 0;
 }
 
