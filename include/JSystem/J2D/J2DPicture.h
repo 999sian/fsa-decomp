@@ -353,7 +353,12 @@ struct J2DPictureEx : public J2DPicture {
     void setTevOrder(u8, u8, bool);
     void setTevStage(u8, u8, bool);
     void setStage(J2DTevStage*, stage_enum);
-    void setTevKColor(u8);
+    enum {
+        BASE_BLEND_TEXTURE_COUNT = 4,
+        MAX_BLEND_TEXTURE_COUNT = 8,
+        BLEND_KCOLOR_COUNT = 4,
+    };
+    void setTevKColor(u8 textureCount);
     void setTevKColorSel(u8);
     void setTevKAlphaSel(u8);
     void shiftSetBlendRatio(u8, f32, bool, bool);
