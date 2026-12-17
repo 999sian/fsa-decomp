@@ -4955,57 +4955,58 @@ inline s32 comboDirCount2(char* p) {
     }
     return 4;
 }
-void fn_8027DEA0(char* p) {
-    bool full = 0;
-    if (comboDirCount2(p) >= 3) {
-        full = 1;
-        clearCombo(p);
+// Select the sword combo attack and set up the forward hop for its finisher.
+void fn_8027DEA0(char* player) {
+    bool comboComplete = 0;
+    if (comboDirCount2(player) >= 3) {
+        comboComplete = 1;
+        clearCombo(player);
     } else {
-        fn_80270088(p);
+        fn_80270088(player);
     }
-    if (!(fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) && (full == 1 || S32(p, 0x11c4) > 0)) {
-        S32(p, 0x45c) = 4;
-        fn_8027EB04(p);
-        if (S32(p, 0x3dc) == 0) {
-            ((JGeometry::TVec3<f32>*)(p + 0x344))->set(4.0f, 0.0f, 1.0f);
-        } else if (S32(p, 0x3dc) == 1) {
-            ((JGeometry::TVec3<f32>*)(p + 0x344))->set(-4.0f, 0.0f, 1.0f);
-        } else if (S32(p, 0x3dc) == 2) {
-            ((JGeometry::TVec3<f32>*)(p + 0x344))->set(0.0f, 4.0f, 1.0f);
+    if (!(fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) && (comboComplete == 1 || S32(player, 0x11c4) > 0)) {
+        S32(player, 0x45c) = 4;
+        fn_8027EB04(player);
+        if (S32(player, 0x3dc) == 0) {
+            ((JGeometry::TVec3<f32>*)(player + 0x344))->set(4.0f, 0.0f, 1.0f);
+        } else if (S32(player, 0x3dc) == 1) {
+            ((JGeometry::TVec3<f32>*)(player + 0x344))->set(-4.0f, 0.0f, 1.0f);
+        } else if (S32(player, 0x3dc) == 2) {
+            ((JGeometry::TVec3<f32>*)(player + 0x344))->set(0.0f, 4.0f, 1.0f);
         } else {
-            ((JGeometry::TVec3<f32>*)(p + 0x344))->set(0.0f, -4.0f, 1.0f);
+            ((JGeometry::TVec3<f32>*)(player + 0x344))->set(0.0f, -4.0f, 1.0f);
         }
-        F32(p, 0x10) = 0.0f;
-    } else if (!(fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4))) && S32(p, 0x11cc) > 0 &&
-               ((S32(p, 0x11d0) == 0 && fn_80247330(p) < 0.0f) || (S32(p, 0x11d0) == 1 && fn_80247330(p) > 0.0f) ||
-                (S32(p, 0x11d0) == 2 && fn_8024712C(p) > 0.0f) || (S32(p, 0x11d0) == 3 && fn_8024712C(p) < 0.0f))) {
-        S32(p, 0x45c) = 3;
-    } else if (comboDirCount2(p) == 0) {
-        if (comboFreeSlot(p) <= 2) {
-            S32(p, 0x45c) = 2;
-        } else if (comboFreeSlot(p) == 3) {
-            S32(p, 0x45c) = 0;
+        F32(player, 0x10) = 0.0f;
+    } else if (!(fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4))) && S32(player, 0x11cc) > 0 &&
+               ((S32(player, 0x11d0) == 0 && fn_80247330(player) < 0.0f) || (S32(player, 0x11d0) == 1 && fn_80247330(player) > 0.0f) ||
+                (S32(player, 0x11d0) == 2 && fn_8024712C(player) > 0.0f) || (S32(player, 0x11d0) == 3 && fn_8024712C(player) < 0.0f))) {
+        S32(player, 0x45c) = 3;
+    } else if (comboDirCount2(player) == 0) {
+        if (comboFreeSlot(player) <= 2) {
+            S32(player, 0x45c) = 2;
+        } else if (comboFreeSlot(player) == 3) {
+            S32(player, 0x45c) = 0;
         } else {
-            S32(p, 0x45c) = 1;
+            S32(player, 0x45c) = 1;
         }
     } else {
-        if (comboFreeSlot(p) <= 2) {
-            S32(p, 0x45c) = 0;
+        if (comboFreeSlot(player) <= 2) {
+            S32(player, 0x45c) = 0;
         } else {
-            S32(p, 0x45c) = 1;
+            S32(player, 0x45c) = 1;
         }
     }
-    if (S32(p, 0x45c) == 4) {
-        U8(p, 0x458) = 0;
-        S32(p, 0xbf4) = 8;
-        fn_8024F0E8(p, 0x1000b);
+    if (S32(player, 0x45c) == 4) {
+        U8(player, 0x458) = 0;
+        S32(player, 0xbf4) = 8;
+        fn_8024F0E8(player, 0x1000b);
     } else {
-        U8(p, 0x458) = 1;
-        S32(p, 0xbf4) = 4;
-        fn_8024F0E8(p, 0x10000);
+        U8(player, 0x458) = 1;
+        S32(player, 0xbf4) = 4;
+        fn_8024F0E8(player, 0x10000);
     }
-    fn_8024F0E8(p, 0x20000);
-    S32(p, 0x3f0) = S32(p, 0x3dc);
+    fn_8024F0E8(player, 0x20000);
+    S32(player, 0x3f0) = S32(player, 0x3dc);
 }
 }
 
