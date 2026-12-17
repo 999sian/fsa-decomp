@@ -2133,51 +2133,52 @@ extern "C" f32 lbl_805438D0;
 extern "C" f32 lbl_8054397C;
 extern "C" f32 lbl_80543980;
 #pragma fp_contract off
-extern "C" void fn_8040C950(u8* self) {
-	(*(s16*)(self + 0x426))++;
-	if (*(s16*)(self + 0x426) >= 8) {
-		s32 st = *(s32*)(self + 0x340);
-		f32 a = 1.0f;
-		if (st < 8) {
-			FormatMessageAndMeasure(self + 0x438, ((u32*)&lbl_8048C1F8)[st], 0, 0, 0);
-		} else if (st == 8) {
-			strcpy((char*)(self + 0x438), "Test-1");
-		} else if (st == 9) {
-			strcpy((char*)(self + 0x438), "ECTS");
-		} else if (st == 10) {
-			strcpy((char*)(self + 0x438), "E3");
-		} else if (st == 11) {
-			strcpy((char*)(self + 0x438), "Boss1-4");
-		} else if (st == 12) {
-			strcpy((char*)(self + 0x438), "Boss5-8");
+// Bounces the world title upward and crossfades its text before installing the selected world name.
+extern "C" void fn_8040C950(StageSelectTitleContext* menu) {
+	menu->titleTransitionFrame++;
+	if (menu->titleTransitionFrame >= STAGE_SELECT_TITLE_TRANSITION_FRAMES) {
+		s32 worldIndex = menu->worldIndex;
+		f32 alphaScale = 1.0f;
+		if (worldIndex < STAGE_SELECT_BUILT_IN_WORLD_COUNT) {
+			FormatMessageAndMeasure(menu->titleText, ((u32*)&lbl_8048C1F8)[worldIndex], 0, 0, 0);
+		} else if (worldIndex == STAGE_SELECT_TEST_1) {
+			strcpy((char*)(menu->titleText), "Test-1");
+		} else if (worldIndex == STAGE_SELECT_ECTS) {
+			strcpy((char*)(menu->titleText), "ECTS");
+		} else if (worldIndex == STAGE_SELECT_E3) {
+			strcpy((char*)(menu->titleText), "E3");
+		} else if (worldIndex == STAGE_SELECT_BOSS_1_TO_4) {
+			strcpy((char*)(menu->titleText), "Boss1-4");
+		} else if (worldIndex == STAGE_SELECT_BOSS_5_TO_8) {
+			strcpy((char*)(menu->titleText), "Boss5-8");
 		} else {
-			self[0x438] = 0;
+			menu->titleText[0] = 0;
 		}
-		strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)), (char*)(self + 0x438));
-		strcpy(getStringPtr__10J2DTextBoxCFv((*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)), (char*)(self + 0x438));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)->setAlpha((int)(self[0x64b] * a));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)->setAlpha((int)(self[0x64c] * a));
-		a = 0.0f;
-		(*(Screen408**)(self + 0x10))->search(0x54746c763133ULL)->setAlpha((int)(self[0x64b] * a));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763134ULL)->setAlpha((int)(self[0x64c] * a));
-		*(s32*)(self + 0x350) = 0xb;
+		strcpy(getStringPtr__10J2DTextBoxCFv(menu->titleScreen->search(kStageSelectTitleTag)), (char*)(menu->titleText));
+		strcpy(getStringPtr__10J2DTextBoxCFv(menu->titleScreen->search(kStageSelectTitleShadowTag)), (char*)(menu->titleText));
+		menu->titleScreen->search(kStageSelectTitleTag)->setAlpha((int)(menu->titleAlpha * alphaScale));
+		menu->titleScreen->search(kStageSelectTitleShadowTag)->setAlpha((int)(menu->titleShadowAlpha * alphaScale));
+		alphaScale = 0.0f;
+		menu->titleScreen->search(kStageSelectNextTitleTag)->setAlpha((int)(menu->titleAlpha * alphaScale));
+		menu->titleScreen->search(kStageSelectNextTitleShadowTag)->setAlpha((int)(menu->titleShadowAlpha * alphaScale));
+		menu->menuState = STAGE_SELECT_TITLE_SETTLED_STATE;
 	} else {
-		s32 t = *(s16*)(self + 0x426);
-		f32 w;
-		if (t < 5) {
-			w = -7.0f * (f32)(t * t) / 25.0f;
-			PaneState_MoveFromCenter(*(void**)(self + 0x228), 0.0f, w);
-			PaneState_MoveFromCenter(*(void**)(self + 0x22c), 0.0f, w);
-		} else if (t <= 10) {
-			w = -7.0f * (f32)((10 - t) * (10 - t)) / 25.0f;
-			PaneState_MoveFromCenter(*(void**)(self + 0x228), 0.0f, w);
-			PaneState_MoveFromCenter(*(void**)(self + 0x22c), 0.0f, w);
+		s32 frame = menu->titleTransitionFrame;
+		f32 offsetY;
+		if (frame < STAGE_SELECT_TITLE_SLIDE_PEAK_FRAME) {
+			offsetY = -7.0f * (f32)(frame * frame) / 25.0f;
+			PaneState_MoveFromCenter(menu->upperTitlePanes[0], 0.0f, offsetY);
+			PaneState_MoveFromCenter(menu->upperTitlePanes[1], 0.0f, offsetY);
+		} else if (frame <= STAGE_SELECT_TITLE_SLIDE_END_FRAME) {
+			offsetY = -7.0f * (f32)((STAGE_SELECT_TITLE_SLIDE_END_FRAME - frame) * (STAGE_SELECT_TITLE_SLIDE_END_FRAME - frame)) / 25.0f;
+			PaneState_MoveFromCenter(menu->upperTitlePanes[0], 0.0f, offsetY);
+			PaneState_MoveFromCenter(menu->upperTitlePanes[1], 0.0f, offsetY);
 		}
-		f32 a;
-		(*(Screen408**)(self + 0x10))->search(0x54746c763131ULL)->setAlpha((int)(self[0x64b] * (a = 1.0f - (f32)*(s16*)(self + 0x426) * lbl_80543980)));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763132ULL)->setAlpha((int)(self[0x64c] * a));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763133ULL)->setAlpha((int)(self[0x64b] * (a = 1.0f - a)));
-		(*(Screen408**)(self + 0x10))->search(0x54746c763134ULL)->setAlpha((int)(self[0x64c] * a));
+		f32 alphaScale;
+		menu->titleScreen->search(kStageSelectTitleTag)->setAlpha((int)(menu->titleAlpha * (alphaScale = 1.0f - (f32)menu->titleTransitionFrame * lbl_80543980)));
+		menu->titleScreen->search(kStageSelectTitleShadowTag)->setAlpha((int)(menu->titleShadowAlpha * alphaScale));
+		menu->titleScreen->search(kStageSelectNextTitleTag)->setAlpha((int)(menu->titleAlpha * (alphaScale = 1.0f - alphaScale)));
+		menu->titleScreen->search(kStageSelectNextTitleShadowTag)->setAlpha((int)(menu->titleShadowAlpha * alphaScale));
 	}
 }
 #pragma fp_contract reset
