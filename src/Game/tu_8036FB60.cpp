@@ -886,68 +886,69 @@ extern s8 lbl_8053AD61;
 extern s8 lbl_8053AD62;
 extern "C" const s32 lbl_80474EE0[];
 extern "C" const s32 lbl_80474EF0[];
-extern "C" void fn_80371D50(void* this_, s32 id)
+// Set formation targets, movement velocities, facing directions, and sprites for all four members.
+extern "C" void fn_80371D50(void* actor, s32 layout)
 {
-	s32 i;
-	*(s32*)((char*)this_ + 0x238) = 0x80;
-	*(u8*)((char*)this_ + 0x398) = 0;
-	char* self = (char*)this_;
-	switch (id) {
-	case 3: {
-		static JGeometry::TVec3<f32> offsets[4] = {
+	s32 memberIndex;
+	*(s32*)((char*)actor + FORMATION_TIMER) = 0x80;
+	*(u8*)((char*)actor + FORMATION_SETTLED) = 0;
+	char* actorBytes = (char*)actor;
+	switch (layout) {
+	case FORMATION_DIAMOND: {
+		static JGeometry::TVec3<f32> offsets[FORMATION_MEMBER_COUNT] = {
 			JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f),
 			JGeometry::TVec3<f32>(-16.0f, 16.0f, 0.0f),
 			JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f),
 			JGeometry::TVec3<f32>(0.0f, 32.0f, 0.0f),
 		};
-		for (i = 0; i < 4; i++) {
-			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
-			*(JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc) = JGeometry::TVec3<f32>(
-				(*(f32*)(self + 0x2c4 + i * 0xc) - *(f32*)(self + 0x294 + i * 0xc)) / 10.0f,
-				(*(f32*)(self + 0x2c8 + i * 0xc) - *(f32*)(self + 0x298 + i * 0xc)) / 10.0f,
+		for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) = *(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_ORIGIN) + offsets[memberIndex];
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_MEMBER_VELOCITIES + memberIndex * 0xc) = JGeometry::TVec3<f32>(
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITIONS + memberIndex * 0xc)) / 10.0f,
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITION_Y + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITION_Y + memberIndex * 0xc)) / 10.0f,
 				0.0f);
-			*(s32*)(self + 0x350 + i * 4) = lbl_80474EE0[i];
-			*(s32*)(self + 0x340 + i * 4) = lbl_80474EF0[i];
+			*(s32*)(actorBytes + FORMATION_MEMBER_SPRITES + memberIndex * 4) = lbl_80474EE0[memberIndex];
+			*(s32*)(actorBytes + FORMATION_MEMBER_DIRECTIONS + memberIndex * 4) = lbl_80474EF0[memberIndex];
 		}
 		break;
 	}
-	case 1:
-		for (i = 0; i < 4; i++) {
-			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + JGeometry::TVec3<f32>(16.0f * i, 0.0f, 0.0f);
-			*(JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc) = JGeometry::TVec3<f32>(
-				(*(f32*)(self + 0x2c4 + i * 0xc) - *(f32*)(self + 0x294 + i * 0xc)) / 10.0f,
-				(*(f32*)(self + 0x2c8 + i * 0xc) - *(f32*)(self + 0x298 + i * 0xc)) / 10.0f,
+	case FORMATION_ROW:
+		for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) = *(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_ORIGIN) + JGeometry::TVec3<f32>(16.0f * memberIndex, 0.0f, 0.0f);
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_MEMBER_VELOCITIES + memberIndex * 0xc) = JGeometry::TVec3<f32>(
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITIONS + memberIndex * 0xc)) / 10.0f,
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITION_Y + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITION_Y + memberIndex * 0xc)) / 10.0f,
 				0.0f);
-			*(s32*)(self + 0x350 + i * 4) = 0x388;
-			*(s32*)(self + 0x340 + i * 4) = 0;
+			*(s32*)(actorBytes + FORMATION_MEMBER_SPRITES + memberIndex * 4) = 0x388;
+			*(s32*)(actorBytes + FORMATION_MEMBER_DIRECTIONS + memberIndex * 4) = 0;
 		}
 		break;
-	case 2:
-		for (i = 0; i < 4; i++) {
-			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + JGeometry::TVec3<f32>(0.0f, 16.0f * i, 0.0f);
-			*(JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc) = JGeometry::TVec3<f32>(
-				(*(f32*)(self + 0x2c4 + i * 0xc) - *(f32*)(self + 0x294 + i * 0xc)) / 10.0f,
-				(*(f32*)(self + 0x2c8 + i * 0xc) - *(f32*)(self + 0x298 + i * 0xc)) / 10.0f,
+	case FORMATION_COLUMN:
+		for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) = *(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_ORIGIN) + JGeometry::TVec3<f32>(0.0f, 16.0f * memberIndex, 0.0f);
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_MEMBER_VELOCITIES + memberIndex * 0xc) = JGeometry::TVec3<f32>(
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITIONS + memberIndex * 0xc)) / 10.0f,
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITION_Y + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITION_Y + memberIndex * 0xc)) / 10.0f,
 				0.0f);
-			*(s32*)(self + 0x350 + i * 4) = 0x38e;
-			*(s32*)(self + 0x340 + i * 4) = 2;
+			*(s32*)(actorBytes + FORMATION_MEMBER_SPRITES + memberIndex * 4) = 0x38e;
+			*(s32*)(actorBytes + FORMATION_MEMBER_DIRECTIONS + memberIndex * 4) = 2;
 		}
 		break;
-	case 0: {
-		static JGeometry::TVec3<f32> offsets[4] = {
+	case FORMATION_SQUARE: {
+		static JGeometry::TVec3<f32> offsets[FORMATION_MEMBER_COUNT] = {
 			JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f),
 			JGeometry::TVec3<f32>(16.0f, 0.0f, 0.0f),
 			JGeometry::TVec3<f32>(0.0f, 16.0f, 0.0f),
 			JGeometry::TVec3<f32>(16.0f, 16.0f, 0.0f),
 		};
-		for (i = 0; i < 4; i++) {
-			*(JGeometry::TVec3<f32>*)(self + 0x2c4 + i * 0xc) = *(JGeometry::TVec3<f32>*)(self + 0xc) + offsets[i];
-			*(JGeometry::TVec3<f32>*)(self + 0x2f4 + i * 0xc) = JGeometry::TVec3<f32>(
-				(*(f32*)(self + 0x2c4 + i * 0xc) - *(f32*)(self + 0x294 + i * 0xc)) / 10.0f,
-				(*(f32*)(self + 0x2c8 + i * 0xc) - *(f32*)(self + 0x298 + i * 0xc)) / 10.0f,
+		for (memberIndex = 0; memberIndex < FORMATION_MEMBER_COUNT; memberIndex++) {
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) = *(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_ORIGIN) + offsets[memberIndex];
+			*(JGeometry::TVec3<f32>*)(actorBytes + FORMATION_MEMBER_VELOCITIES + memberIndex * 0xc) = JGeometry::TVec3<f32>(
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITIONS + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITIONS + memberIndex * 0xc)) / 10.0f,
+				(*(f32*)(actorBytes + FORMATION_TARGET_POSITION_Y + memberIndex * 0xc) - *(f32*)(actorBytes + FORMATION_MEMBER_POSITION_Y + memberIndex * 0xc)) / 10.0f,
 				0.0f);
-			*(s32*)(self + 0x350 + i * 4) = 0x391;
-			*(s32*)(self + 0x340 + i * 4) = 3;
+			*(s32*)(actorBytes + FORMATION_MEMBER_SPRITES + memberIndex * 4) = 0x391;
+			*(s32*)(actorBytes + FORMATION_MEMBER_DIRECTIONS + memberIndex * 4) = 3;
 		}
 		break;
 	}
