@@ -142,19 +142,7 @@ extern const f32 lbl_805411E8;
 extern const f32 lbl_805411EC;
 extern const f32 lbl_805411F0;
 struct Gnl2Layout;
-
-struct Gnl2ActionLayout {
-    u8 pad_0[0x1b0];
-    JGeometry::TBox2<f32> hit[4][4];
-    JGeometry::TBox2<f32> solid[4][4];
-    JGeometry::TBox2<f32> hitType1[4][3];
-    JGeometry::TBox2<f32> solidType1[4][3];
-    JGeometry::TBox2<f32> hitType4[3][3];
-    JGeometry::TBox2<f32> solidType4[3][3];
-    f32 effectOffset[6][2];
-};
 extern const Gnl2Layout lbl_8046EA10;
-
 class Gnl2Self {
 public:
     virtual void vf08();
@@ -353,16 +341,16 @@ extern "C" void fn_802E2C28(u8* this_) {
         }
         {
             JGeometry::TVec3<f32>& cur = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-            for (s32 k = 0; k < 4; k++) {
-                cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + k * 0xc);
+            for (i = 0; i < 4; i++) {
+                cur = *(JGeometry::TVec3<f32>*)(this_ + 0x258 + i * 0xc);
                 SpawnParticleEffect(*(u32*)(this_ + 4), &cur, 0x7b, 0, 0, 0, 0, 1, lbl_805411C8);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7c, 0, 0, 0, 0, 1, lbl_805411C8);
                 SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, 0x7d, 0, 0, 0, 0, 1, lbl_805411C8);
-                u8* emt = *(u8**)(this_ + 0x2d8 + k * 4);
+                u8* emt = *(u8**)(this_ + 0x2d8 + i * 4);
                 if (emt != 0) {
                     *(u32*)(emt + 0xf4) |= 1;
                     *(s32*)(emt + 0x24) = 1;
-                    *(u8**)(this_ + 0x2d8 + k * 4) = 0;
+                    *(u8**)(this_ + 0x2d8 + i * 4) = 0;
                 }
             }
         }
@@ -410,7 +398,7 @@ extern "C" void fn_802E2C28(u8* this_) {
                 }
                 if (*(s32*)((u8*)fn_802D6A9C() + 4) != 7 || *(s32*)((u8*)fn_802D6A9C() + 8) != 3) {
                     Actor_CreateByID(GetActorPool(), 0x474f414c, *(u32*)(this_ + 4), this_ + 0xc,
-                                     (((*(s32*)(this_ + 0x238) + 1) << 12) + 2) + (bonus << 17), -1, -1);
+                                     ((bonus << 17) + ((*(s32*)(this_ + 0x238) + 1) << 12)) + 2, -1, -1);
                 }
                 this_[0x11c] = 0;
             } else {
