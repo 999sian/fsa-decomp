@@ -138,17 +138,24 @@ extern "C" void fn_8015F454(void* texture, const JGeometry::TBox2f& screenBox, c
     }
 }
 
+enum ScreenEffectType {
+    SCREEN_EFFECT_ZOOM_OUT = 0, // the picture unfolds from around a point back to the full screen
+    SCREEN_EFFECT_ZOOM_IN = 1,  // the picture closes in on a point
+    SCREEN_EFFECT_UNK_4 = 4,    // lasts 115 frames, draws nothing
+    SCREEN_EFFECT_LENS = 5      // a round lens over a point, for one frame
+};
+
 // Up to 32 timed screen effects, plus the letterbox bars.
 struct ScreenEffects {
-    void* vtable;
-    s32 type[32];
-    JGeometry::TVec3f pos[32];
-    s32 timer[32];
-    u8 letterbox;
-    f32 letterboxRate;
-    f32 letterboxStep;
-    JUTTexture* lightTexture;
-    JUTTexture* maskTexture;
+    /* 0x000 */ void* vtable;
+    /* 0x004 */ s32 type[32]; // ScreenEffectType
+    /* 0x084 */ JGeometry::TVec3f pos[32];
+    /* 0x204 */ s32 timer[32];  // frames left, 0: free slot
+    /* 0x284 */ u8 letterbox;   // whoever wants the bars sets it again every frame
+    /* 0x288 */ f32 letterboxRate; // 0: no bars, 1: fully in
+    /* 0x28C */ f32 letterboxStep; // change of letterboxRate per frame
+    /* 0x290 */ JUTTexture* lightTexture; // circle.bti
+    /* 0x294 */ JUTTexture* maskTexture;  // circle2.bti
 };
 
 // Starts a screen effect at a world position, in the first free slot. Only rooms shown on the TV (0-7)
