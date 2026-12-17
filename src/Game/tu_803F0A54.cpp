@@ -2283,8 +2283,8 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     u64* tags = (u64*)(base + 0x158);
     u8* alphas = (u8*)menu + row * 6;
     tags += row * 6;
-    for (s32 i = 0; i < 6; i++, alphas++, tags++) {
-        f32 alpha = alphas[0x273];
+    for (s32 i = 0; i < 6; i++, tags++) {
+        f32 alpha = alphas[0x273 + i];
         menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
     }
 }
