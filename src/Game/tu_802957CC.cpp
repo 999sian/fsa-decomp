@@ -2086,90 +2086,96 @@ extern "C" void fn_80299AD0(char* self) {
     }
 }
 
+/*
+ * Starts pushing the house one tile to the left, if a player pushes or pulls it that way and the six tiles along
+ * its left side are free and at least 32 units inside the screen's bounds. Puts the house's own tiles in the
+ * room map, so that it's solid while it moves. Does nothing while a push is under way.
+ */
 extern "C" void fn_80299FB0(char* self) {
-    s32 room;
-    void* handle;
-    s32 mode;
-    u8 found;
+    s32 room;     // later the tile's row
+    void* handle; // later the row's tile
+    s32 pushDir;
+    u8 canMove;
     s32 i;
     JGeometry::TBox2f area;
-    JGeometry::TVec3f v;
+    JGeometry::TVec3f tilePos;
     JGeometry::TBox2f box;
     JGeometry::TVec3f grid;
     JGeometry::TVec3f gridBase;
 
-    if (!(JMathInlineVEC::PSVECSquareMag((JGeometry::TVec3f*)(self + 0x250)) <= 32.0f * FLT_EPSILON)) {
+    if (!(JMathInlineVEC::PSVECSquareMag(&((HousObj*)self)->push) <= 32.0f * FLT_EPSILON)) {
         return;
     }
-    if (*(u8*)(self + 0x2c0) == 1) {
-        *(u8*)(self + 0x2c0) = 0;
+    if (((HousObj*)self)->pushJustEnded == 1) {
+        ((HousObj*)self)->pushJustEnded = 0;
         return;
     }
-    if (*(u8*)(self + 0x2b4) == 0) {
+    if (((HousObj*)self)->areaClear == 0) {
         return;
     }
-    mode = -1;
-    if (*(u8*)(self + 0x2b9) == 0) {
-        mode = HouseContactMode(self, room);
-        if (mode == -1) {
-            mode = PushDirFromContact(self, box);
+    pushDir = HOUS_PUSH_NONE;
+    if (((HousObj*)self)->field_2B9 == 0) {
+        pushDir = HouseContactMode(self, room);
+        if (pushDir == HOUS_PUSH_NONE) {
+            pushDir = PushDirFromContact(self, box);
         }
     }
-    if (mode != 1) {
+    if (pushDir != HOUS_PUSH_LEFT) {
         return;
     }
-    room = *(s32*)(self + 4);
+    room = ((HousObj*)self)->room;
     char* manager = (char*)fn_802D6A9C();
     area = *(JGeometry::TBox2f*)(room < 8 ? manager + 0xcc : manager + 0xdc);
-    found = 1;
-    v = *(JGeometry::TVec3f*)(self + 0xc);
-    area.i.x -= lbl_80540670;
+    canMove = 1;
+    tilePos = ((HousObj*)self)->pos;
+    area.i.x -= lbl_80540670; // -32
     area.i.y -= lbl_80540670;
     area.f.x += lbl_80540670;
     area.f.y += lbl_80540670;
-    v.x += *(f32*)(self + 0x60);
-    v.x -= 8.0f;
-    v.y += *(f32*)(self + 0x64);
-    v.y += 8.0f;
-    v.z = 0.0f;
+    tilePos.x += ((HousObj*)self)->box.i.x;
+    tilePos.x -= 8.0f;
+    tilePos.y += ((HousObj*)self)->box.i.y;
+    tilePos.y += 8.0f;
+    tilePos.z = 0.0f;
     for (i = 0; i < 6; i++) {
-        if (!fn_802A1554(lbl_8053AC98, &v) || HouseHitsRect(self, &v, room, handle) == 1) {
-            found = 0;
+        if (!fn_802A1554(lbl_8053AC98, &tilePos) || HouseHitsRect(self, &tilePos, room, handle) == 1) {
+            canMove = 0;
             break;
         }
-        if (!HouseInsideBounds(area.i.x, area.i.y, area.f.x, area.f.y, v)) {
-            found = 0;
+        if (!HouseInsideBounds(area.i.x, area.i.y, area.f.x, area.f.y, tilePos)) {
+            canMove = 0;
             break;
         }
-        v.y += 16.0f;
+        tilePos.y += 16.0f;
     }
-    if (!fn_802957CC(self, 1)) {
-        found = 0;
+    if (!fn_802957CC(self, HOUS_PUSH_LEFT)) {
+        canMove = 0;
     }
-    if (found != 1) {
+    if (canMove != 1) {
         return;
     }
-    if (mode == 1) {
-        fn_80238E08(*(void**)(self + 0x198));
-        *(f32*)(self + 0x3c) = -0.32f;
-        *(u8*)(self + 0x2b8) = 1;
+    if (pushDir == HOUS_PUSH_LEFT) {
+        fn_80238E08(((HousObj*)self)->handle);
+        ((HousObj*)self)->vel.x = -0.32f;
+        ((HousObj*)self)->pushed = 1;
     }
     fn_801F0E34(self, 0x30004, 0);
-    *(f32*)(self + 0x250) = -16.0f;
-    *(s32*)(self + 0x248) = i = 0;
-    if (*(u8*)(self + 0x24c) == 0) {
-        *(u8*)(self + 0x24c) = 1;
-        gridBase = *(JGeometry::TVec3f*)(self + 0xc);
-        gridBase.x += *(f32*)(self + 0x60);
+    ((HousObj*)self)->push.x = -16.0f;
+    ((HousObj*)self)->pushTimer = i = 0;
+    if (((HousObj*)self)->tilesPlaced == 0) {
+        ((HousObj*)self)->tilesPlaced = 1;
+        gridBase = ((HousObj*)self)->pos;
+        gridBase.x += ((HousObj*)self)->box.i.x;
         gridBase.x += 8.0f;
-        gridBase.y += *(f32*)(self + 0x64);
+        gridBase.y += ((HousObj*)self)->box.i.y;
         gridBase.y += 8.0f;
         gridBase.z = 0.0f;
         grid = gridBase;
-        for (; i < 6; i++, self += 0xc) {
+        // self and handle move along so that tiles[0][0] is the current tile.
+        for (; i < 6; i++, self += sizeof(((HousObj*)self)->tiles[0])) {
             grid.y = gridBase.y;
-            for (room = 0, handle = self; room < 6; room++, handle = (char*)handle + 2) {
-                fn_802A381C(lbl_8053AC98, &grid, 0, *(u16*)((char*)handle + 0x3b0));
+            for (room = 0, handle = self; room < 6; room++, handle = (char*)handle + sizeof(u16)) {
+                fn_802A381C(lbl_8053AC98, &grid, 0, ((HousObj*)handle)->tiles[0][0]);
                 fn_802A381C(lbl_8053AC98, &grid, 1, 0);
                 grid.y += 16.0f;
             }
