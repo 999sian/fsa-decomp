@@ -650,11 +650,30 @@ static inline f32 paneOffsetX(const void* to, const void* from) {
     return toX - fromX;
 }
 
-// Frame at which a group of staggered fades is over
-static inline s32 fadeEnd(s32 start, s32 length, s32 stagger) {
-    s32 end = length + stagger;
-    end = start + end;
-    return end;
+// Binds the panes of button `row`: start, copy, delete or back
+static inline void bindButtonPanes(u8* p, s32 row) {
+    switch (row) {
+    case 0:
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sStartButtonNames[i]), p[0x19f + i]);
+        }
+        break;
+    case 1:
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sCopyButtonNames[i]), p[0x19f + i]);
+        }
+        break;
+    case 2:
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sDeleteButtonNames[i]), p[0x19f + i]);
+        }
+        break;
+    case 3:
+        for (s32 i = 0; i < 4; i++) {
+            fn_804023D0(*(void**)(p + row * 4 + 0x24), (*(J2DPane**)(p + 8))->search(sBackButtonNames[i]), p[0x19f + i]);
+        }
+        break;
+    }
 }
 
 static inline void tu803C_max(s32* m, s32 v) {
