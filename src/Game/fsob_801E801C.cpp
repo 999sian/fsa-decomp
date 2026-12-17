@@ -33,12 +33,7 @@ extern f32 lbl_8053F608;
 struct Fsob8B10 { u8 pad[0x24]; void* m24; };
 extern Fsob8B10* lbl_8053AB10;
 
-struct FsobPath {
-    u8 pad[0x2a8];
-    u32 flags;
-    u8 pad2ac[4];
-    JGeometry::TVec2<f32> points[32];
-};
+#include "Game/FsobPath.h"
 
 #pragma opt_propagation off
 #pragma opt_common_subs off
@@ -79,10 +74,10 @@ extern "C" void fn_801E8080(FsobPath* self) {
  char* p=(char*)self;
  JGeometry::TVec2<f32> pos;
  f32 length=0.0f,lastX,lastY;
- const s32 count=(*(u8*)(p+0x2ad)-1)*32+2;
+ s32 count=(*(u8*)(p+0x2ad)-1)*32+2;
  u8 split=0;
- const f32 normal=*(f32*)((char*)fn_801E9AFC()+0x178);
- const f32 special=*(f32*)((char*)fn_801E9AFC()+0x17c);
+ f32 normal=*(f32*)((char*)fn_801E9AFC()+0x178);
+ f32 special=*(f32*)((char*)fn_801E9AFC()+0x17c);
  f32 tilt=normal;
  if(*(u8*)(p+0x3b0)==0 && *(f32*)(p+0x3b4)==0.0f) { fn_801EA344(fn_801E9AFC()); }
  else { fn_801EA304(fn_801E9AFC()); tilt=special; if(!(*(u32*)(p+0x230)&0x4000)) split=1; }
@@ -430,7 +425,7 @@ static inline void fsobCalcPoint(const FsobPath* path, u8 seg, u8 step, JGeometr
         y1 = path->points[seg].y;
         f32 x2 = path->points[seg + 1].x;
         f32 y2 = path->points[seg + 1].y;
-        if (seg == path->pad2ac[1] - 2) {
+        if (seg == path->pointCount - 2) {
             x3 = path->points[seg + 1].x;
             y3 = path->points[seg + 1].y;
         } else {
