@@ -159,40 +159,7 @@ extern f32 lbl_8053F48C;
 extern const f32 lbl_8053F494;
 extern const f32 lbl_8053EFBC;
 // The fields of a THNK actor this file uses (other actors share everything below 0x230).
-struct ThnkWork {
-    /* 0x000 */ void* vtable;
-    /* 0x004 */ s32 mRoom;
-    /* 0x008 */ u8 field_008[4];
-    /* 0x00C */ f32 mPosX;
-    /* 0x010 */ f32 mPosY;
-    /* 0x014 */ f32 mPosZ;
-    /* 0x018 */ u8 field_018[0x24];
-    /* 0x03C */ f32 mVelX;
-    /* 0x040 */ f32 mVelY;
-    /* 0x044 */ f32 mVelZ;
-    /* 0x048 */ u8 field_048[0x18];
-    /* 0x060 */ JGeometry::TBox2f mBox60;
-    /* 0x070 */ JGeometry::TBox2f mBox70;
-    /* 0x080 */ u8 field_080[0x10];
-    /* 0x090 */ u32 mSpawnParam;
-    /* 0x094 */ u8 field_094[0x88];
-    /* 0x11C */ u8 mActive;
-    /* 0x11D */ u8 field_11D[0x77];
-    /* 0x194 */ u8 field_194;
-    /* 0x195 */ u8 field_195[0x9B];
-    /* 0x230 */ u32 mFlags;
-    /* 0x234 */ u8 field_234[0x14];
-    /* 0x248 */ s32 mState;
-    /* 0x24C */ u8 field_24C[8];
-    /* 0x254 */ f32 mSpeed;
-    /* 0x258 */ u8 field_258[0x50];
-    /* 0x2A8 */ s32 mPlayer;
-    /* 0x2AC */ s32 mTargetIds[3];
-    /* 0x2B8 */ u8 field_2B8[4];
-    /* 0x2BC */ s32 mRupeeId;
-    /* 0x2C0 */ s32 mRupeeValue;
-    /* 0x2C4 */ f32 mGoal[2];
-};
+#include "Game/ThnkWork.h"
 // A carried actor keeps its state where a THNK keeps its flags.
 static inline s32 thnkTargetState(ThnkWork* target) { return target->mFlags; }
 static inline bool thnkTargetIsHeld(ThnkWork* target) { return thnkTargetState(target) == 0xf || thnkTargetState(target) == 0x10; }
@@ -970,7 +937,6 @@ extern "C" void fn_8020CF7C(void*);
 extern "C" void fn_801E1AB4(void*, u8);
 
 
-#pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void fn_801E002C(void* this_, void* obj) {
     s32 period;
@@ -1199,7 +1165,7 @@ if(!found) {
         }
     } else {
         flag=0;
-        found = (void*)flag;
+        found = reinterpret_cast<void*>((unsigned long)flag);
 idx=*(s32*)(p+0x2ac);
 if(idx>=0) found=ActorPool_GetByHandle(GetActorPool(),idx);
 if(!found) {
@@ -1410,7 +1376,6 @@ if(!found) {
         }
     }
 }
-#pragma opt_common_subs reset
 #pragma opt_propagation reset
 static inline s32 thnkCollectRooms(s32* rooms) {
     s32 count=0;
