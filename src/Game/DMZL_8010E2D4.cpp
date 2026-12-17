@@ -1183,6 +1183,19 @@ static inline void DMZLSpawnEffect33B(u8* p) {
     SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0x33b, 0, 0, 0, 0, 1);
 }
 
+static inline void DMZLBoxCenter(const JGeometry::TBox2<f32>* box, JGeometry::TVec3<f32>& c) {
+    f32 y1, x1, y, x;
+    c.z = 0.0f;
+    x1 = box->f.x;
+    x = box->i.x;
+    y1 = box->f.y;
+    y = box->i.y;
+    x = 0.5f * (x - x1) + x1;
+    y = 0.5f * (y - y1) + y1;
+    c.x = x;
+    c.y = y;
+}
+
 static inline f32 DMZLLerp(f32 a, f32 b, f32 t) {
     return t * (b - a) + a;
 }
