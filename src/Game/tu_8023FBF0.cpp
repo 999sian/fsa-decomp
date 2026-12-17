@@ -935,12 +935,13 @@ inline BOOL isLinkOwnerRanged(char* p) {
         s32 c;
         s32 i;
         s32 order = linkOrder(p);
-        register s32 linked = S32(p, 0xd60);
-        if (linked < 0) {
+        s32 linked;
+        s32 end;
+        if ((u32)(linked = S32(p, 0xd60)) >> 31) {
             r = 0;
         } else {
             c = 0;
-            register s32 end = S32(p, 0x4);
+            end = S32(p, 0x4);
             for (i = 0; i < end; i++) {
                 if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
