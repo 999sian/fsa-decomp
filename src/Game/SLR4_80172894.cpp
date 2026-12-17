@@ -14,6 +14,70 @@ struct Vec3f {
     f32 x, y, z;
 };
 
+// Actor::field_90 once fn_80174B44 has taken the rest of the spawn parameter out of it. 0-5 come in pairs;
+// a soldier of type 2 or 3 becomes 4 or 5 when it's hurt.
+enum Slr4Type {
+    SLR4_TYPE_PATROL = 2,
+    SLR4_TYPE_PATROL_2 = 3,
+    SLR4_TYPE_CHASE = 4,
+    SLR4_TYPE_CHASE_2 = 5,
+    SLR4_TYPE_6 = 6,       // drops a 'HART' when it dies
+    SLR4_TYPE_PART = 7,    // a soldier's separate hit area, on the TV
+    SLR4_TYPE_PART_GBA = 8 // the same for a soldier on a GBA screen
+};
+
+// Slr4Actor::mState, as far as it's understood.
+enum Slr4State {
+    SLR4_STATE_WAIT = 0,
+    SLR4_STATE_WALK = 1,
+    SLR4_STATE_CHASE = 2,
+    SLR4_STATE_ATTACK_START = 5,
+    SLR4_STATE_ATTACK = 6,
+    SLR4_STATE_ATTACK_END = 7,
+    SLR4_STATE_DYING = 9,
+    SLR4_STATE_PART = 10
+};
+
+// Actor 'SLR4': a soldier. Each one creates a second 'SLR4' (SLR4_TYPE_PART) as a hit area in front of it.
+struct Slr4Actor : public Actor {
+    /* 0x230 */ s32 mState;         // Slr4State
+    /* 0x234 */ u8 mPalette;
+    /* 0x236 */ s16 mAttackAngle;
+    /* 0x238 */ s32 mPartner;       // handle: the soldier's part, or the part's soldier; -1: none
+    /* 0x23C */ s32 mVariant;       // 0: ordinary, 1: drawn larger and with its own health on a GBA screen
+    // Counted down to 0 every frame.
+    /* 0x240 */ s32 mAnimTimer;
+    /* 0x244 */ s32 mTurnTimer;
+    /* 0x248 */ s32 mStateTimer;
+    /* 0x24C */ s32 mAimTimer;
+    /* 0x250 */ s32 mAttackDelay;
+    /* 0x254 */ s32 timer254;
+    /* 0x258 */ s32 mStunTimer;
+    /* 0x25C */ s32 timer25C;
+    /* 0x260 */ s32 timer260;
+    /* 0x264 */ s32 mAnimStep;
+    /* 0x268 */ s32 field_268;
+    /* 0x26C */ s32 field_26C;
+    /* 0x270 */ s32 field_270;
+    /* 0x274 */ s32 field_274;
+    /* 0x278 */ s32 field_278;
+    /* 0x27C */ s32 field_27C;
+    /* 0x280 */ s32 mSprite;
+    /* 0x284 */ s32 mOwnHealth;     // used instead of Actor's health by variant 1 on a GBA screen
+    /* 0x288 */ s32 mWalkMode;      // 0: towards the player, 1: away
+    /* 0x28C */ s32 field_28C;
+    /* 0x290 */ s32 field_290;
+    /* 0x294 */ s32 mApproachTime;  // frames, 0: random
+    /* 0x298 */ s32 mRetreatTime;   // frames, 0: random
+    /* 0x29C */ s32 mAnim;
+    /* 0x2A0 */ s32 mPrevAnim;
+    /* 0x2A4 */ u8 mAnimDone;
+    /* 0x2A5 */ u8 field_2A5;
+    /* 0x2A8 */ Vec mTargetVel;
+    /* 0x2B4 */ Vec mStartPos;
+    /* 0x2C0 */ s32 mHelpers[4];    // handles of actors that die with it, -1: none
+};
+
 extern "C" u8 fn_801F2B7C(void* this_, s32 a, s32 b, s32 c);
 extern f32 lbl_804A0AD8[];
 extern Box4 lbl_804A0B10[];
