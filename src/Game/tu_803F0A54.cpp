@@ -2281,9 +2281,9 @@ static inline void tu803F_setPaneAlphas(T803FC46C* menu, const u64* tags, const 
     }
 }
 
-static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, const u8* base, const f32 rate) {
+static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
     u8* alphas = (u8*)menu + row * 6;
-    const u64* tags = (const u64*)(base + 0x158);
+    u64* tags = (u64*)(base + 0x158);
     tags += row * 6;
     for (int i = 0; i < 6; i++, alphas++, tags++) {
         J2DPane* pane = menu->screen->search(*tags);
@@ -2340,9 +2340,10 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
     }
 
     start = 0;
-    for (i = 0; i < 2; i++, start += 5, other++) {
-        offset = i * 5;
-        stop = i * 5 + 8;
+    i = 0;
+    offset = start;
+    stop = 8;
+    for (; i < 2; i++, stop += 5, offset += 5, other++, start += 5) {
         time = menu->timer;
         if (time > start) {
             if (time < stop) {
@@ -2441,8 +2442,8 @@ extern "C" void fn_803FAA88(T803FC46C* menu) {
     menu->screen->search(0x4e646174613032ULL)->move(menu->data2X + menu->data2Motion, menu->data2Y);
     menu->screen->search(0x4e646174613035ULL)->move(menu->data5X + menu->data5Motion, menu->data5Y);
     menu->screen->search(0x4e646174613037ULL)->move(menu->data7X + menu->data5Motion, menu->data7Y);
-    rate = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
-    menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], rate);
+    const f32 y = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], y);
 }
 #pragma opt_common_subs off
 extern "C" void fn_803FB6F4(u8* p) {
