@@ -2508,170 +2508,99 @@ extern "C" void fn_803FB6F4(u8* p) {
         *(s32*)(p + 0x1d0) = 0;
     }
 }
-#pragma optimization_level reset
-extern "C" void fn_803FB9E4(u8* self) {
+#pragma opt_common_subs on
+#pragma opt_lifetimes off
+extern "C" void fn_803FB9E4(T803FC46C* menu) {
     u8* base = (u8*)lbl_80478A60;
-    s32 j;
-    s32 i;
-    f32 t;
-    ++*(s16*)(self+0x240);
-    s32 time=*(s16*)(self+0x240);
-    if(time>0) {
-        if(time<25) {
-            s32 d=25-time;
-            f32 fraction=(f32)(d*d)/lbl_805437C0;
-            *(f32*)(self+0x110)=lbl_80543770*fraction;
-            t=(f32)*(s16*)(self+0x240)/lbl_80543788;
-            if(t<lbl_8054372C) t=lbl_8054372C;
-            else if(t>lbl_80543730) t=lbl_80543730;
-            {
-                u64* names=(u64*)(base+0xb8);
-                s32 i;
-                for(i=0;i<20;i++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x25f+i];
-                    value*=t;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
+    f32 fade;
+    f32 rate;
+    f32 x;
+    menu->timer++;
+    s32 titleTime = menu->timer;
+    if (titleTime > 0) {
+        if (titleTime < 25) {
+            rate = MenuSquare803F(25 - titleTime) / 625.0f;
+            menu->titleMotion = lbl_80543770 * rate;
+            fade = (f32)menu->timer / 25.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, fade);
         } else {
-            *(f32*)(self+0x110)=lbl_8054372C;
-            {
-                u64* names=(u64*)(base+0xb8);
-                s32 i;
-                for(i=0;i<20;i++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x25f+i];
-                    value*=lbl_80543730;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
+            menu->titleMotion = 0.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0xb8), menu->titleAlpha, 20, 1.0f);
         }
     }
-    time=*(s16*)(self+0x240);
-    if(time>25) {
-        if(time<45) {
-            s32 d=20-(time-25);
-            f32 fraction=(f32)(d*d)/lbl_80543778;
-            *(f32*)(self+0x114)=lbl_80543768*fraction;
-        } else *(f32*)(self+0x114)=lbl_8054372C;
+    s32 tabTime = menu->timer;
+    if (tabTime > 25) {
+        if (tabTime < 45) {
+            x = MenuSquare803F(20 - (tabTime - 25)) / 400.0f;
+            menu->tabMotion = lbl_80543768 * x;
+        } else {
+            menu->tabMotion = 0.0f;
+        }
     }
-    s32 lo;
-    s32 hi;
-    s32 lo2;
-    u8* offsets;
-    u8* bytes;
-    u64* group;
-    s32 k;
-    offsets=self;
-    lo2=0;
-    bytes=self;
-    group=(u64*)(base+0x158);
-    k=0;
-    hi=10;
-    for(;k<3;k++,hi+=5,lo2+=5,offsets+=4,bytes+=6,group+=6) {
-        lo=k*5;
-        time=*(s16*)(self+0x240);
-        if(time>lo) {
-            if(time<hi) {
-                s32 d=10-(time-lo2);
-                f32 fraction=(f32)(d*d)/lbl_805437B8;
-                *(f32*)(offsets+0x130)=lbl_80543774*fraction;
-                t=(f32)(*(s16*)(self+0x240)-lo2)/lbl_805437BC;
-            if(t<lbl_8054372C) t=lbl_8054372C;
-            else if(t>lbl_80543730) t=lbl_80543730;
-                u8* alpha=bytes;
-                u64* names=group;
-                for(i=0;i<6;i++,alpha++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=alpha[0x273];
-                    value*=t;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
+    for (s32 k = 0; k < 3; k++) {
+        s32 rowTime = menu->timer;
+        if (rowTime > (int)k * 5) {
+            if (rowTime < k * 5 + 10) {
+                rate = MenuSquare803F(10 - (rowTime - k * 5)) / 100.0f;
+                menu->rowMotion[k] = lbl_80543774 * rate;
+                fade = (f32)(menu->timer - k * 5) / 10.0f;
+                if (fade < 0.0f) fade = 0.0f;
+                else if (fade > 1.0f) fade = 1.0f;
+                tu803F_setPaneAlphas(menu, (u64*)(base + 0x158) + k * 6, (u8*)menu + 0x273 + k * 6, 6, fade);
             } else {
-                *(f32*)(offsets+0x130)=lbl_8054372C;
-                u8* alpha=bytes;
-                u64* names=group;
-                for(i=0;i<6;i++,alpha++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=alpha[0x273];
-                    value*=lbl_80543730;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
+                menu->rowMotion[k] = 0.0f;
+                tu803F_setPaneAlphas(menu, (u64*)(base + 0x158) + k * 6, (u8*)menu + 0x273 + k * 6, 6, 1.0f);
             }
         }
     }
-    time=*(s16*)(self+0x240);
-    if(time>0) {
-        if(time<15) {
-            s32 d=15-time;
-            f32 fraction=(f32)(d*d)/lbl_8054378C;
-            f32 value=lbl_80543778*fraction;
-            *(f32*)(self+0x158)=value;
-            *(f32*)(self+0x144)=value;
-            t=(f32)*(s16*)(self+0x240)/lbl_805437C4;
-            if(t<lbl_8054372C) t=lbl_8054372C;
-            else if(t>lbl_80543730) t=lbl_80543730;
-            {
-                u64* names=(u64*)(base+0x1e8);
-                for(j=0;j<24;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x285+j];
-                    value*=t;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
-            {
-                u64* names=(u64*)(base+0x2a8);
-                for(j=0;j<18;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x29d+j];
-                    value*=t;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
+    s32 time = menu->timer;
+    if (time > 0) {
+        if (time < 15) {
+            rate = MenuSquare803F(15 - time) / 225.0f;
+            menu->data2Motion = menu->data5Motion = lbl_80543778 * rate;
+            fade = (f32)menu->timer / 15.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, fade);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, fade);
         } else {
-            *(f32*)(self+0x158)=lbl_8054372C;
-            *(f32*)(self+0x144)=lbl_8054372C;
-            {
-                u64* names=(u64*)(base+0x1e8);
-                for(j=0;j<24;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x285+j];
-                    value*=lbl_80543730;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
-            {
-                u64* names=(u64*)(base+0x2a8);
-                for(j=0;j<18;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x29d+j];
-                    value*=lbl_80543730;
-                    ((Tu803FVObj*)pane)->v9((s32)value);
-                }
-            }
+            menu->data2Motion = menu->data5Motion = 0.0f;
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x1e8), menu->data2Alpha, 24, 1.0f);
+            tu803F_setPaneAlphas(menu, (u64*)(base + 0x2a8), menu->data5Alpha, 18, 1.0f);
         }
     }
-    if(*(s16*)(self+0x240)>=75) {
-        *(s16*)(self+0x240)=0;
-        *(s32*)(self+0x1c8)=*(s32*)(self+0x1c4);
-        *(s32*)(self+0x1c4)=1;
+    if (menu->timer >= 75) {
+        menu->timer = 0;
+        *(s32*)((u8*)menu + 0x1c8) = *(s32*)((u8*)menu + 0x1c4);
+        *(s32*)((u8*)menu + 0x1c4) = 1;
     }
-
-    (*(J2DPane**)(self+4))->search(0x506d626162623037ULL)->move(*(f32*)(self+0x108),*(f32*)(self+0x10c)+*(f32*)(self+0x110));
-    PaneState_MoveFromCenter(*(void**)(self+0x74),lbl_8054372C,*(f32*)(self+0x114));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623038ULL)->move(*(f32*)(self+0x118)+*(f32*)(self+0x130),*(f32*)(self+0x128));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623132ULL)->move(*(f32*)(self+0x11c)+*(f32*)(self+0x134),*(f32*)(self+0x12c));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623136ULL)->move(*(f32*)(self+0x120)+*(f32*)(self+0x138),*(f32*)(self+0x130));
-    (*(J2DPane**)(self+4))->search(0x004e646174613032ULL)->move(*(f32*)(self+0x13c)+*(f32*)(self+0x144),*(f32*)(self+0x140));
-    (*(J2DPane**)(self+4))->search(0x004e646174613035ULL)->move(*(f32*)(self+0x148)+*(f32*)(self+0x158),*(f32*)(self+0x14c));
-    (*(J2DPane**)(self+4))->search(0x004e646174613037ULL)->move(*(f32*)(self+0x150)+*(f32*)(self+0x158),*(f32*)(self+0x154));
-    t = (*(J2DPane**)(self+4))->search(0x50736375726f3032ULL)->getBounds()->i.y;
-    (*(J2DPane**)(self+4))->search(0x50736375726f3032ULL)->move(*(f32*)(self+0xec) + *(f32*)(self+0x130+4* *(s32*)(self+0x1ac)), t);
+    menu->screen->search(0x506d626162623037ULL)->move(menu->titleX, menu->titleY + menu->titleMotion);
+    PaneState_MoveFromCenter(*(void**)((u8*)menu + 0x74), 0.0f, menu->tabMotion);
+    J2DPane* pane = menu->screen->search(0x00506e6f70623038ULL);
+    x = menu->rowX[0] + menu->rowMotion[0];
+    pane->move(x, menu->rowY[0]);
+    pane = menu->screen->search(0x00506e6f70623132ULL);
+    x = menu->rowX[1] + menu->rowMotion[1];
+    pane->move(x, menu->rowY[1]);
+    pane = menu->screen->search(0x00506e6f70623136ULL);
+    x = menu->rowX[2] + menu->rowMotion[2];
+    pane->move(x, menu->rowY[2]);
+    pane = menu->screen->search(0x004e646174613032ULL);
+    x = menu->data2X + menu->data2Motion;
+    pane->move(x, menu->data2Y);
+    pane = menu->screen->search(0x004e646174613035ULL);
+    x = menu->data5X + menu->data5Motion;
+    pane->move(x, menu->data5Y);
+    pane = menu->screen->search(0x004e646174613037ULL);
+    x = menu->data7X + menu->data5Motion;
+    pane->move(x, menu->data7Y);
+    fade = menu->screen->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    menu->screen->search(0x50736375726f3032ULL)->move(menu->cursorX + menu->rowMotion[menu->selection], fade);
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
+#pragma opt_lifetimes reset
+#pragma opt_common_subs off
 
 #pragma opt_common_subs reset
 extern "C" void fn_80456154(void* p);
