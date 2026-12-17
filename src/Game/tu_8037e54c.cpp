@@ -956,12 +956,8 @@ static inline void updateWindow(s32 slot) {
 }
 
 extern "C" void fn_8038D4A8() {
-    s32 v;
     for (s32 i = 0; i < 4; i++) {
-        v = lbl_8053AD78->wfc[i];
-        if (v != -1 && (u32)testBit(lbl_8053AAF8->b82, v) == 1u) {
-            fn_80390E68(lbl_8053AD78->sub[v]);
-        }
+        updateWindow(lbl_8053AD78->wfc[i]);
     }
     if (lbl_8053AD78->be4) {
         lbl_8053AD78->p4->draw(lbl_8053AD78->f70, lbl_8053AD78->f74);
