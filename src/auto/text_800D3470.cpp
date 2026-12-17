@@ -1275,45 +1275,43 @@ extern "C" void fn_800D6DE0(u8* p) {
     __GDWriteU32(v);
 }
 
-extern "C" void fn_800D7020(u8* p) {
+/* J3DTevBlock2::load: writes the TEV setup of a material with up to two stages to the display list, and notes where
+   the textures and the color registers start so that they can be patched later. */
+extern "C" void fn_800D7020(J3DTevBlock2* block) {
     u32 i;
-    u8 count = p[0x34];
-    *(u32*)(p + 4) = GDGetCurrOffset();
+    u8 stageNum = block->mStageNum;
+    block->mTexNoOffset = GDGetCurrOffset();
     for (i = 0; i < 2; i++) {
-        if (*(u16*)(p + 8 + i * 2) != 0xffff) {
-            loadTexNo__FUlRCUs(i, (u16*)(p + 8 + i * 2));
+        if (block->mTexIndices[i] != 0xffff) {
+            loadTexNo(i, block->mTexIndices[i]);
         }
     }
-    J3DGDSetTevOrder((GXTevStageID)0, (GXTexCoordID)p[0xc], (GXTexMapID)p[0xd], (GXChannelID)p[0xe], (GXTexCoordID)p[0x10], (GXTexMapID)p[0x11], (GXChannelID)p[0x12]);
-    u16* s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (p[0xd] & 7) * 8);
-    J3DGDSetTexCoordScale2((GXTexCoordID)p[0xc], s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-    s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (p[0x11] & 7) * 8);
-    J3DGDSetTexCoordScale2((GXTexCoordID)(p[0x10] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-    *(u32*)(p + 0x68) = GDGetCurrOffset();
+    J3DGDSetTevOrder((GXTevStageID)0, (GXTexCoordID)block->mOrders[0].mTexCoordID, (GXTexMapID)block->mOrders[0].mTexMapID, (GXChannelID)block->mOrders[0].mChannelID,
+                     (GXTexCoordID)block->mOrders[1].mTexCoordID, (GXTexMapID)block->mOrders[1].mTexMapID, (GXChannelID)block->mOrders[1].mChannelID);
+    loadTexCoordScale((GXTexCoordID)block->mOrders[0].mTexCoordID, J3DSys::sTexCoordScaleTable[block->mOrders[0].mTexMapID & 7]);
+    loadTexCoordScale((GXTexCoordID)(block->mOrders[1].mTexCoordID & 7), J3DSys::sTexCoordScaleTable[block->mOrders[1].mTexMapID & 7]);
+    block->mRegOffset = GDGetCurrOffset();
     for (i = 0; i < 3; i++) {
-        J3DGDSetTevColorS10((GXTevRegID)(i + 1), *(GXColorS10*)(p + 0x14 + i * 8));
+        loadTevColor(i, block->mColors[i]);
     }
     for (i = 0; i < 4; i++) {
-        J3DGDSetTevKColor((GXTevKColorID)i, *(GXColor*)(p + 0x45 + i * 4));
+        loadTevKColor(i, block->mKColors[i]);
     }
-    for (i = 0; i < count; i++) {
-        u32 v = *(u32*)(p + 0x35 + i * 8);
-        J3DGDWriteBPCmd(v);
-        v = *(u32*)(p + 0x39 + i * 8);
-        J3DGDWriteBPCmd(v);
-        v = *(u32*)(p + 0x60 + i * 4) | ((i + 0x10) << 24);
-        J3DGDWriteBPCmd(v);
+    for (i = 0; i < stageNum; i++) {
+        block->mStages[i].load(i);
+        block->mIndStages[i].load(i);
     }
-    for (int st = 0; st < 16; st += 4) {
-        int j = st / 4;
-        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(st), (GXTevKColorSel)p[0x55], (GXTevKAlphaSel)p[0x57],
-                                             (GXTevKColorSel)p[0x56], (GXTevKAlphaSel)p[0x58],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[j + 0x59] * 4],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[j + 0x59] * 4 + 1]);
-        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(st + 2), (GXTevKColorSel)p[0x55], (GXTevKAlphaSel)p[0x57],
-                                             (GXTevKColorSel)p[0x56], (GXTevKAlphaSel)p[0x58],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[j + 0x59] * 4 + 2],
-                                             (GXTevColorChan)j3dTevSwapTableTable[p[j + 0x59] * 4 + 3]);
+    /* there are only two stages, so every pair of stages gets the same konstant selections */
+    for (int stage = 0; stage < 16; stage += 4) {
+        int table = stage / 4;
+        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(stage), (GXTevKColorSel)block->mKColorSels[0], (GXTevKAlphaSel)block->mKAlphaSels[0],
+                                             (GXTevKColorSel)block->mKColorSels[1], (GXTevKAlphaSel)block->mKAlphaSels[1],
+                                             (GXTevColorChan)block->mSwapModeTables[table].getR(),
+                                             (GXTevColorChan)block->mSwapModeTables[table].getG());
+        J3DGDSetTevKonstantSel_SwapModeTable(GXTevStageID(stage + 2), (GXTevKColorSel)block->mKColorSels[0], (GXTevKAlphaSel)block->mKAlphaSels[0],
+                                             (GXTevKColorSel)block->mKColorSels[1], (GXTevKAlphaSel)block->mKAlphaSels[1],
+                                             (GXTevColorChan)block->mSwapModeTables[table].getB(),
+                                             (GXTevColorChan)block->mSwapModeTables[table].getA());
     }
 }
 
