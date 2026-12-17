@@ -66,55 +66,56 @@ static inline void tu31ERotMtx(f32 m[3][4], f32 ax, f32& ay, f32 az, f32& s) {
     m[2][2] = s * (cx * cy);
 }
 
-extern "C" void fn_8031E144(Actor* p) {
-    char* c = (char*)p;
-    DrawRec rec;
-    const char* name = lbl_80471718;
-    s32 id = 0x89;
-    if (*(s32*)(c + 0x248) == 1) {
-        name = lbl_8047172C;
-        id = *(s32*)(c + 0x250) + 0x471;
+// Draw the room sprite and shadow, or the shrinking sprite for terrain-triggered removal.
+extern "C" void fn_8031E144(Actor* actor) {
+    TerrainSpriteActor* sprite = (TerrainSpriteActor*)actor;
+    DrawRec draw;
+    const char* spriteFile = lbl_80471718;
+    s32 spriteFrame = TERRAIN_SPRITE_DEFAULT_FRAME;
+    if (sprite->mSpriteVariant == TERRAIN_SPRITE_ANIMATED) {
+        spriteFile = lbl_8047172C;
+        spriteFrame = sprite->mFrameOffset + TERRAIN_SPRITE_ANIMATED_FIRST_FRAME;
     }
-    rec.b2d = 1;
-    rec.b1d = -1;
-    s32 state = *(s32*)(c + 0x230);
-    if (state == 2 || state == 3) {
-        f32 mtx[3][4];
-        f32 scale = *(f32*)(c + 0x238) * *(f32*)(c + 0x240);
-        PSMTXIdentity(mtx);
-        f32 angle = *(f32*)(c + 0x23c);
-        tu31ERotMtx(mtx, lbl_80541A20, angle, lbl_80541A20, scale);
-        rec.w18 = mtx;
-        if (*(s32*)(c + 4) < 8) {
-            void* obj = *(void**)((char*)lbl_8053AAF8 + 0xa4);
-            void* res = ((FsaResourceManager*)obj)->getResource(0x534F4220, name);
-            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), c + 0xc, res, id, lbl_80541A24, lbl_80541A24, &rec);
+    draw.b2d = 1;
+    draw.b1d = -1;
+    s32 state = sprite->mState;
+    if (state == TERRAIN_SPRITE_SHRINK || state == TERRAIN_SPRITE_SHRINK_WITH_EFFECT) {
+        f32 shrinkMatrix[3][4];
+        f32 shrinkScale = sprite->mShrinkScale * sprite->mBaseScale;
+        PSMTXIdentity(shrinkMatrix);
+        f32 shrinkYaw = sprite->mYaw;
+        tu31ERotMtx(shrinkMatrix, lbl_80541A20, shrinkYaw, lbl_80541A20, shrinkScale);
+        draw.w18 = shrinkMatrix;
+        if ((s32)actor->mRoom < 8) {
+            void* resourceManager = *(void**)((char*)lbl_8053AAF8 + 0xa4);
+            void* spriteResource = ((FsaResourceManager*)resourceManager)->getResource('SOB ', spriteFile);
+            fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &actor->mPos, spriteResource, spriteFrame, lbl_80541A24, lbl_80541A24, &draw);
         }
         return;
     }
-    rec.b1d = 0;
-    f32 mtx2[3][4];
-    PSMTXIdentity(mtx2);
-    f32 angle2 = *(f32*)(c + 0x23c);
-    f32 scale2 = *(f32*)(c + 0x240);
-    tu31ERotMtx(mtx2, lbl_80541A20, angle2, lbl_80541A20, scale2);
-    rec.w18 = mtx2;
-    if (*(f32*)(c + 0x14) != lbl_80541A20) {
-        rec.b1c = 1;
+    draw.b1d = 0;
+    f32 spriteMatrix[3][4];
+    PSMTXIdentity(spriteMatrix);
+    f32 yaw = sprite->mYaw;
+    f32 spriteScale = sprite->mBaseScale;
+    tu31ERotMtx(spriteMatrix, lbl_80541A20, yaw, lbl_80541A20, spriteScale);
+    draw.w18 = spriteMatrix;
+    if (actor->mPos.z != lbl_80541A20) {
+        draw.b1c = 1;
     }
-    s32 mode = *(s32*)(c + 0x258);
-    if (mode == 4 || mode == 5) {
-        fn_801F06F0(p, name, id, &rec, -1, lbl_80541A24, lbl_80541A24);
-        JGeometry::TVec3<f32> save = *(JGeometry::TVec3<f32>*)(c + 0xc);
-        *(f32*)(c + 0x10) = *(f32*)(c + 0x10) - lbl_80541A24;
-        if (*(u32*)(c + 0x138) == 0) {
-            fn_801EF830(*(s32*)(c + 4), c + 0xc, &rec, 7, name, id, 0);
+    s32 spawnVariant = sprite->mSpawnVariant;
+    if (spawnVariant == TERRAIN_SPRITE_SMALL_VARIANT_A || spawnVariant == TERRAIN_SPRITE_SMALL_VARIANT_B) {
+        fn_801F06F0(actor, spriteFile, spriteFrame, &draw, -1, lbl_80541A24, lbl_80541A24);
+        JGeometry::TVec3<f32> worldPosition = *(JGeometry::TVec3<f32>*)&actor->mPos;
+        actor->mPos.y = actor->mPos.y - lbl_80541A24;
+        if (actor->field_138 == 0) {
+            fn_801EF830((s32)actor->mRoom, &actor->mPos, &draw, 7, spriteFile, spriteFrame, 0);
         }
-        *(JGeometry::TVec3<f32>*)(c + 0xc) = save;
+        *(JGeometry::TVec3<f32>*)&actor->mPos = worldPosition;
     } else {
-        fn_801F06F0(p, name, id, &rec, 7, lbl_80541A24, lbl_80541A24);
+        fn_801F06F0(actor, spriteFile, spriteFrame, &draw, 7, lbl_80541A24, lbl_80541A24);
     }
-    fn_803075AC(*(void**)(c + 0x198), *(s32*)(c + 4), c + 0xc, id, 0, 2, -1, 0, 0, 0);
+    fn_803075AC(*(void**)&actor->field_198, (s32)actor->mRoom, &actor->mPos, spriteFrame, 0, 2, -1, 0, 0, 0);
 }
 
 extern "C" const f32 lbl_80541A28;
