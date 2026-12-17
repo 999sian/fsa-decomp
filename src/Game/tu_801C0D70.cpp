@@ -253,6 +253,24 @@ extern "C" void fn_801C1374(u16* this_, u8 param_2) {
     }
 }
 
+// Removes the first entry equal to id, moving the later ones down.
+static inline void removeId(s32* count, s32* ids, s32 id) {
+    u8 found = 0;
+    if (*count <= 0) return;
+    for (s32 i = 0; i < *count; i++, ids++) {
+        if (!found) {
+            if (id == *ids) {
+                found = 1;
+            }
+        } else {
+            ids[-1] = *ids;
+        }
+    }
+    if (found) {
+        (*count)--;
+    }
+}
+
 #pragma opt_propagation off
 #pragma opt_common_subs off
 #pragma opt_lifetimes off
@@ -260,12 +278,12 @@ extern "C" void fn_801C1374(u16* this_, u8 param_2) {
 #pragma opt_loop_invariants off
 extern "C" void fn_801C1440(char* this_, s32 param_2) {
     s32 i;
-    u8 found = 0;
+    s32 found = 0;
     s32* p = (s32*)(this_ + 0x10);
     s32 count;
     if (*(s32*)(this_ + 0xc) <= 0) return;
     for (i = found; i < (count = *(s32*)(this_ + 0xc)); i++, p++) {
-        if (!found) {
+        if (!(u8)found) {
             if (param_2 == *p) {
                 found = 1;
             }
@@ -273,7 +291,7 @@ extern "C" void fn_801C1440(char* this_, s32 param_2) {
             p[-1] = *p;
         }
     }
-    if (found) {
+    if ((u8)found) {
         *(s32*)(this_ + 0xc) = count - 1;
     }
 }
