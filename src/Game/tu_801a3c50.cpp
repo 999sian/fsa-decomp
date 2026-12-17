@@ -1,6 +1,8 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 801A3C50-801A6690 (unknown). Remaining functions are not yet decompiled.
 #include "types.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Actor.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "std/math.h"
 #include "JSystem/JMath/JMath.h"
