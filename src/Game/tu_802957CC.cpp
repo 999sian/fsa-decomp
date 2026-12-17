@@ -241,6 +241,37 @@ static inline void PushStampGrid(char* self) {
     }
 }
 
+// The four ways a house can be pushed, as fn_802957CC takes them.
+enum HousPushDir { HOUS_PUSH_NONE = -1, HOUS_PUSH_RIGHT = 0, HOUS_PUSH_LEFT = 1, HOUS_PUSH_DOWN = 2, HOUS_PUSH_UP = 3 };
+
+// Actor 'HOUS': a house of 6x6 tiles that players can push around, one tile at a time.
+struct HousObj {
+    u8 pad000[0x4];
+    s32 room;                  // 0x004
+    u8 pad008[0xc - 0x8];
+    JGeometry::TVec3f pos;     // 0x00C
+    u8 pad018[0x3c - 0x18];
+    JGeometry::TVec3f vel;     // 0x03C
+    u8 pad048[0x60 - 0x48];
+    JGeometry::TBox2f box;     // 0x060: relative to pos
+    u8 pad070[0x198 - 0x70];
+    void* handle;              // 0x198
+    u8 pad19C[0x248 - 0x19c];
+    s32 pushTimer;             // 0x248: frames since the push started
+    u8 tilesPlaced;            // 0x24C: its tiles are in the room map, so it's solid
+    u8 pad24D[0x250 - 0x24d];
+    JGeometry::TVec3f push;    // 0x250: what's left of the push
+    u8 pad25C[0x2b4 - 0x25c];
+    u8 areaClear;              // 0x2B4: from houseIsClearBox
+    u8 pad2B5[0x2b8 - 0x2b5];
+    u8 pushed;                 // 0x2B8
+    u8 field_2B9;
+    u8 pad2BA[0x2c0 - 0x2ba];
+    u8 pushJustEnded;          // 0x2C0: no new push in the first frame after one
+    u8 pad2C1[0x3b0 - 0x2c1];
+    u16 tiles[6][6];           // 0x3B0: the house's own tiles, by column
+};
+
 struct HOUSLinks {
     u8 unk_000[0x25c];
     s32 outgoing[4];
