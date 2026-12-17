@@ -139,37 +139,42 @@ J2DWindow::J2DWindow(J2DPane* parent, JSURandomInputStream* input, J2DMaterial* 
     initinfo2();
 }
 
-void J2DWindow::private_readStream(J2DPane* parent, JSURandomInputStream* input, JKRArchive* arc)
+/**
+ * Reads a window from a BLO file's block: the pane, the contents area, the textures of the frame's four
+ * corners, the palette, the contents' corner colors and, when the block has them, the contents texture and the
+ * black and white colors. Leaves the stream at the end of the block.
+ */
+void J2DWindow::private_readStream(J2DPane* parent, JSURandomInputStream* input, JKRArchive* archive)
 {
-    int startPos = input->getPosition();
-    u32 startData[2];
-    input->read(startData, 8);
-    mBloBlockType = startData[0];
+    int blockStart = input->getPosition();
+    u32 blockHeader[2]; // type, size
+    input->read(blockHeader, 8);
+    mBloBlockType = blockHeader[0];
     makePaneStream(parent, input);
-    JUTResReference resRef;
-    u8 counter = input->readU8();
-    f32 x0     = input->read16b();
-    f32 y0     = input->read16b();
-    f32 x1     = x0 + input->read16b();
-    f32 y1     = y0 + input->read16b();
+    JUTResReference resRef; // unused
+    u8 fieldsLeft = input->readU8();
+    f32 x0        = input->read16b();
+    f32 y0        = input->read16b();
+    f32 x1        = x0 + input->read16b();
+    f32 y1        = y0 + input->read16b();
     mWindowArea.set(x0, y0, x1, y1);
-    ResTIMG* timg = (ResTIMG*)getPointer(input, 'TIMG', arc);
+    ResTIMG* timg = (ResTIMG*)getPointer(input, 'TIMG', archive);
     if (timg) {
         mFrameTextureA = new JUTTexture(timg, 0);
     }
-    timg = (ResTIMG*)getPointer(input, 'TIMG', arc);
+    timg = (ResTIMG*)getPointer(input, 'TIMG', archive);
     if (timg) {
         mFrameTextureB = new JUTTexture(timg, 0);
     }
-    timg = (ResTIMG*)getPointer(input, 'TIMG', arc);
+    timg = (ResTIMG*)getPointer(input, 'TIMG', archive);
     if (timg) {
         mFrameTextureC = new JUTTexture(timg, 0);
     }
-    timg = (ResTIMG*)getPointer(input, 'TIMG', arc);
+    timg = (ResTIMG*)getPointer(input, 'TIMG', archive);
     if (timg) {
         mFrameTextureD = new JUTTexture(timg, 0);
     }
-    ResTLUT* tlut = (ResTLUT*)getPointer(input, 'TLUT', arc);
+    ResTLUT* tlut = (ResTLUT*)getPointer(input, 'TLUT', archive);
     if (tlut) {
         mPalette = new JUTPalette(GX_TLUT0, tlut);
     }
@@ -178,25 +183,25 @@ void J2DWindow::private_readStream(J2DPane* parent, JSURandomInputStream* input,
     mContentsColorB.set(input->read32b());
     mContentsColorC.set(input->read32b());
     mContentsColorD.set(input->read32b());
-    counter -= 14;
+    fieldsLeft -= 14; // the fields every window has, read above
     mContentsTexture = nullptr;
-    if (counter != 0) {
-        timg = (ResTIMG*)getPointer(input, 'TIMG', arc);
+    if (fieldsLeft != 0) {
+        timg = (ResTIMG*)getPointer(input, 'TIMG', archive);
         if (timg) {
             mContentsTexture = new JUTTexture(timg, 0);
         }
-        counter--;
+        fieldsLeft--;
     }
     mBlack = JUTColor(0);
     mWhite = JUTColor(0xFFFFFFFF);
-    if (counter != 0) {
+    if (fieldsLeft != 0) {
         mBlack = JUTColor(input->readU32());
-        counter--;
+        fieldsLeft--;
     }
-    if (counter != 0) {
+    if (fieldsLeft != 0) {
         mWhite = JUTColor(input->readU32());
     }
-    input->seek(startPos + startData[1], SEEK_SET);
+    input->seek(blockStart + blockHeader[1], SEEK_SET);
     initinfo2();
 }
 
