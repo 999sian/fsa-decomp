@@ -129,52 +129,53 @@ static const char drawName0[] = "enemy_both2_sob.bin";
 static const char drawName1[] = "enemy_gc_sob.bin";
 
 extern u8 lbl_80468428[];
-extern "C" void fn_80197070(u8* this_) {
-    switch (*(s32*)(this_ + 0x90)) {
+// Selects the enemy sprite and animation frame and submits its room-specific draw passes.
+extern "C" void fn_80197070(u8* enemy) {
+    switch (*(s32*)(enemy + 0x90)) {
     case 0: {
-        DrawRec local;
-        u32 idx = 0x9b;
-        s32 p5 = 7;
-        if (*(s32*)(this_ + 0x23c) == 0 || (*(u32*)(this_ + 0x23c) & 2) != 0) {
-            local.b1f = 0;
-            if (*(u8*)(this_ + 0x268) == 1) {
-                idx = 0x274;
+        DrawRec drawParams;
+        u32 baseFrame = 0x9b;
+        s32 playerMask = 7;
+        if (*(s32*)(enemy + 0x23c) == 0 || (*(u32*)(enemy + 0x23c) & 2) != 0) {
+            drawParams.b1f = 0;
+            if (*(u8*)(enemy + 0x268) == 1) {
+                baseFrame = 0x274;
             }
-            if (*(s32*)(this_ + 0x230) == 0x15) {
-                p5 = -1;
+            if (*(s32*)(enemy + 0x230) == 0x15) {
+                playerMask = -1;
             }
-            fn_801F06F0(this_, (u8*)drawName0, (void*)(idx + *(s32*)(this_ + 0x254)), &local, (void*)p5,
+            fn_801F06F0(enemy, (u8*)drawName0, (void*)(baseFrame + *(s32*)(enemy + 0x254)), &drawParams, (void*)playerMask,
                         lbl_8053E370, lbl_8053E370);
         }
         break;
     }
     case 2: {
-        if (*(s32*)(this_ + 0x24c) == 0) {
-            DrawRec local;
-            local.b1d = 5;
-            local.w30 = 0x11;
-            s32 total = *(s32*)(this_ + 0x254) + drawIndices0[*(u16*)(this_ + 0x94)];
-            fn_801F02BC(this_, (u8*)drawName0, (void*)total, &local, (void*)-1, 0, 0, lbl_8053E370, lbl_8053E370);
-            ((u8*)&local.w10)[3] = (u8)(s32)*(f32*)(this_ + 0x270);
-            total = *(s32*)(this_ + 0x254) + drawIndices0[*(u16*)(this_ + 0x94)];
-        if (*(u32*)(this_ + 0x138) == 0) {
-                fn_801EF830(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), (u8*)&local, 0x407, (u8*)drawName0,
-                            total, 0);
+        if (*(s32*)(enemy + 0x24c) == 0) {
+            DrawRec drawParams;
+            drawParams.b1d = 5;
+            drawParams.w30 = 0x11;
+            s32 spriteFrame = *(s32*)(enemy + 0x254) + drawIndices0[*(u16*)(enemy + 0x94)];
+            fn_801F02BC(enemy, (u8*)drawName0, (void*)spriteFrame, &drawParams, (void*)-1, 0, 0, lbl_8053E370, lbl_8053E370);
+            ((u8*)&drawParams.w10)[3] = (u8)(s32)*(f32*)(enemy + 0x270);
+            spriteFrame = *(s32*)(enemy + 0x254) + drawIndices0[*(u16*)(enemy + 0x94)];
+            if (*(u32*)(enemy + 0x138) == 0) {
+                fn_801EF830(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName0,
+                            spriteFrame, 0);
             }
         }
         break;
     }
     case 3: {
-        DrawRec local;
-        local.b1f = 0;
-        local.b1d = 5;
-        s32 total = *(s32*)(this_ + 0x254) + drawIndices1[*(u16*)(this_ + 0x94)];
-        fn_801F06F0(this_, (u8*)drawName1, (void*)total, &local, (void*)-1, lbl_8053E370, lbl_8053E370);
-        ((u8*)&local.w10)[3] = (u8)(s32)*(f32*)(this_ + 0x270);
-        total = *(s32*)(this_ + 0x254) + drawIndices1[*(u16*)(this_ + 0x94)];
-        if (*(u32*)(this_ + 0x138) == 0) {
-            fn_801EF830(*(s32*)(this_ + 4), (f32*)(this_ + 0xc), (u8*)&local, 0x407, (u8*)drawName1,
-                        total, 0);
+        DrawRec drawParams;
+        drawParams.b1f = 0;
+        drawParams.b1d = 5;
+        s32 spriteFrame = *(s32*)(enemy + 0x254) + drawIndices1[*(u16*)(enemy + 0x94)];
+        fn_801F06F0(enemy, (u8*)drawName1, (void*)spriteFrame, &drawParams, (void*)-1, lbl_8053E370, lbl_8053E370);
+        ((u8*)&drawParams.w10)[3] = (u8)(s32)*(f32*)(enemy + 0x270);
+        spriteFrame = *(s32*)(enemy + 0x254) + drawIndices1[*(u16*)(enemy + 0x94)];
+        if (*(u32*)(enemy + 0x138) == 0) {
+            fn_801EF830(*(s32*)(enemy + 4), (f32*)(enemy + 0xc), (u8*)&drawParams, 0x407, (u8*)drawName1,
+                        spriteFrame, 0);
         }
         break;
     }
