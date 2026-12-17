@@ -3,6 +3,7 @@
 #include "dolphin/os/OSTime.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include "Game/FsaVObj.h"
+#include "Game/FileSelectMenu.h"
 
 struct Tu803CE9ECObj {
     virtual void v0();
@@ -3833,19 +3834,19 @@ extern "C" void fn_803C9F80(u8* p) {
     s32 j;
     J2DPane* screen;
     const u64* keys;
-    s16 step = *(s16*)(tbl + 0x198);
+    k = *(s16*)(tbl + 0x198);
     s16 rowTime = *(s16*)(tbl + 0x196);
-    s16 start = *(s16*)(tbl + 0x190);
+    i = *(s16*)(tbl + 0x190);
     s16 time = *(s16*)(tbl + 0x192);
-    s16 rowStart = *(s16*)(tbl + 0x194);
+    off = *(s16*)(tbl + 0x194);
     s16 c = *(s16*)(tbl + 0x19a);
     s16 a = *(s16*)(tbl + 0x19c);
     s16 b = *(s16*)(tbl + 0x19e);
-    rowOff = start + time;
+    rowOff = i + time;
     int max = rowOff;
-    int total = step * 3;
+    int total = k * 3;
     total = rowTime + total;
-    total = rowStart + total;
+    total = off + total;
     if (max < total) {
         max = total;
     }
@@ -3864,7 +3865,7 @@ extern "C" void fn_803C9F80(u8* p) {
     }
 
     *(s16*)(p + 0xd8) = *(s16*)(p + 0xd8) + 1;
-    if (*(s16*)(p + 0xd8) > start) {
+    if (*(s16*)(p + 0xd8) > i) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x14), time, 0, 0.0f, lbl_80543498);
         fn_80402628(*(void**)(p + 0x14), time, *(u8*)(*(u8**)(p + 0x14) + 0x28), 0);
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x18), time, 0, 0.0f, lbl_80543498);
@@ -3882,15 +3883,15 @@ extern "C" void fn_803C9F80(u8* p) {
             fn_804023D0(*(void**)(p + 0x14), screen->search(*key), p[0x183 + j]);
         }
         if (*(s16*)(p + 0xd8) <= rowOff) {
-            fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), (f32)(*(s16*)(p + 0xd8) - start) / (f32)time);
+            fn_803BC6F0((char*)p, *(u32*)(p + 0xa4), (f32)(*(s16*)(p + 0xd8) - i) / (f32)time);
         }
     }
 
     row = p;
     i = 0;
     rowOff = 0;
-    for (; i < 4; i++, rowOff += step, row += 4) {
-        if (*(s16*)(p + 0xd8) > rowStart + rowOff) {
+    for (; i < 4; i++, rowOff += k, row += 4) {
+        if (*(s16*)(p + 0xd8) > off + rowOff) {
             fn_80402940(*(void**)(row + 0x24), rowTime, 0.0f, lbl_8054349C, 0);
             fn_80402628(*(void**)(row + 0x24), rowTime, *(u8*)(*(u8**)(row + 0x24) + 0x28), 0);
             switch (i) {
