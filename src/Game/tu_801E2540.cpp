@@ -329,18 +329,6 @@ extern "C" void fn_801E2EE4(const Actor* this_) {
     fn_802397B4(&rect, this_->field_04, this_->field_198);
 }
 
-static inline BOOL isWaterGround(void* pos, s32 room) {
-    BOOL result = FALSE;
-    switch (fn_8022461C(pos, room)) {
-    case 3:
-    case 13:
-    case 14:
-        result = TRUE;
-        break;
-    }
-    return result;
-}
-
 #pragma opt_propagation off
 extern "C" s32 fn_801E2F40(const Actor* this_) {
     BOOL result = FALSE;
