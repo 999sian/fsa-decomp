@@ -134,8 +134,37 @@ extern void* lbl_8053AED8;
 extern void* lbl_8053AB10;
 extern "C" void draw__9J2DScreenFffPC14J2DGrafContext(void*, f32, f32, void*);
 struct T803FC46C {
-    u8 pad0[0x184];
+    u8 pad0[0x4];
+    J2DPane* screen;
+    u8 pad8[0xec - 0x8];
+    f32 cursorX;
+    u8 padF0[0x108 - 0xf0];
+    f32 titleX;
+    f32 titleY;
+    f32 titleMotion;
+    f32 tabMotion;
+    f32 rowX[4];
+    f32 rowY[2];
+    f32 rowMotion[3];
+    f32 data2X;
+    f32 data2Y;
+    f32 data2Motion;
+    f32 data5X;
+    f32 data5Y;
+    f32 data7X;
+    f32 data7Y;
+    f32 data5Motion;
+    u8 pad15C[0x184 - 0x15c];
     f32 groupMotion[3];
+    u8 pad190[0x1ac - 0x190];
+    s32 selection;
+    u8 pad1B0[0x240 - 0x1b0];
+    s16 timer;
+    u8 pad242[0x25f - 0x242];
+    u8 titleAlpha[20];
+    u8 rowAlpha[3][6];
+    u8 data2Alpha[24];
+    u8 data5Alpha[18];
 
     void fn_803F1C18();
     void fn_803F1C5C();
@@ -2119,8 +2148,10 @@ extern "C" void fn_803F9EA8(u8* p) {
     *(s16*)(p + 0x240) += 1;
     if (*(s16*)(p + 0x240) > 0) {
         if (*(s16*)(p + 0x240) < 0x19) {
-            *(f32*)(p + 0x9c) = lbl_80543764 * tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
-            *(f32*)(p + 0xa8) = lbl_80543768 * tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
+            fade = tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
+            *(f32*)(p + 0x9c) = lbl_80543764 * fade;
+            fade = tu803F_ease(0x19 - *(s16*)(p + 0x240), lbl_805437C0);
+            *(f32*)(p + 0xa8) = lbl_80543768 * fade;
             fade = (f32)*(s16*)(p + 0x240) / lbl_80543788;
             if (fade < lbl_8054372C) fade = lbl_8054372C;
             else if (fade > lbl_80543730) fade = lbl_80543730;
