@@ -139,24 +139,26 @@ void J3DLightObj::load(u32 lightIdx) const
 }
 
 /**
+ * Writes the setup of the first `num` texture coordinates to the display list: what each is generated from, and
+ * which post-transform matrix it goes through (3 rows each; identity unless J3DSysFlag_PostTexMtx is set).
  * @note Address: 0x80063BD8
  * @note Size: 0x530
  */
 void loadTexCoordGens(u32 num, J3DTexCoord* coord)
 {
 	GDOverflowCheck(num * 8 + 10);
-	J3DGDWriteXFCmdHdr(0x1040, num);
+	J3DGDWriteXFCmdHdr(GX_XF_REG_TEX0, num);
 	for (int i = 0; i < num; i++) {
 		J3DGDSetTexCoordGen(GXTexGenType(coord[i].getTexGenType()), GXTexGenSrc(coord[i].getTexGenSrc()));
 	}
-	J3DGDWriteXFCmdHdr(0x1050, num);
-	if (j3dSys.checkFlag(0x40000000)) {
+	J3DGDWriteXFCmdHdr(GX_XF_REG_DUALTEX0, num);
+	if (j3dSys.checkFlag(J3DSysFlag_PostTexMtx)) {
 		for (int i = 0; i < num; i++) {
-			J3DGDWrite_u32(coord[i].getTexGenMtx() == 60 ? 61 : i * 3);
+			J3DGDWrite_u32(coord[i].getTexGenMtx() == GX_IDENTITY ? GX_PTIDENTITY - GX_PTTEXMTX0 : i * 3);
 		}
 	} else {
 		for (int i = 0; i < num; i++) {
-			J3DGDWrite_u32(61);
+			J3DGDWrite_u32(GX_PTIDENTITY - GX_PTTEXMTX0);
 		}
 	}
 }
