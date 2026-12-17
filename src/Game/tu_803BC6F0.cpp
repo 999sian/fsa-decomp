@@ -584,6 +584,16 @@ static inline void tu803C_setCellK(u8* this_, u8* base, s32 cell, s32 idx, s32 k
     fn_804023D0(*(void**)(this_ + (idx * 4 + cell)), o, this_[flagOff]);
 }
 
+static inline void setFileCell(u8* p, const u64* names, s32 idx, s32 flagOff) {
+    void* o = keyObj(*(void**)(p + 8), names[idx]);
+    fn_804023D0(((MenuSlots38*)p)->slot[idx], o, p[flagOff]);
+}
+
+static inline void setTitleCell(u8* p, const u64* names, s32 idx, s32 flagOff) {
+    void* o = keyObj(*(void**)(p + 8), names[idx]);
+    fn_804023D0(((MenuSlots44*)p)->slot[idx], o, p[flagOff]);
+}
+
 static inline void tu803C_setCellQ(u8* this_, u8* base, u8* tgt, s32 idx, s32 keyOff, s32 flagOff) {
     void* o = keyObj(*(void**)(this_ + 8), *(u64*)(base + keyOff + idx * 8));
     fn_804023D0(*(void**)(tgt + 0x44), o, this_[flagOff]);
