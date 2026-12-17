@@ -50,6 +50,14 @@ inline void selectPositionOffsets(f32 z, s32& hi, s32& lo) {
     }
 }
 
+static inline f32 calcLayerOffset(f32 z, s32 a, s32 b) {
+    if (z > 0.0f && a < 1) {
+        a++;
+        b--;
+    }
+    return (f32)((a << 10) + (b << 7));
+}
+
 extern const f64 lbl_8053FBC8;
 #pragma opt_propagation off
 extern "C" void fn_80214994(void* this_)
@@ -323,9 +331,7 @@ void fn_802146A4(const u8* this_) {
     }
     ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(o + 4), o + 0xc, 0x416, 0, f - 1, 0, 0, 1, lbl_8053FBA4);
     const Actor* actor = *(const Actor* const*)(self + 0x34);
-    const Vec* pos = &actor->field_0C;
-    u32 owner = actor->field_04;
-    ((u8* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(owner, (void*)pos, 0x417, 0, f, 0, 0, 1, lbl_8053FBA4);
+    SpawnParticleEffect(lbl_8053FBA4, (*(Actor* const*)(self + 0x34))->field_04, (void*)&actor->field_0C, 0x417, 0, f, 0, 0, 1);
 }
 #pragma pop
 extern "C" u8* fn_801C0D70(void* o);
