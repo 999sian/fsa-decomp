@@ -632,17 +632,13 @@ static inline s32 getQuadrant(s32 angle) { return ClassifyBamAngleToQuadrant(ang
 
 static inline f32 getSway(u8* actor) { return 3.5f - (s32)(*(s32*)(actor + 0x198) & 7); }
 
-static inline void turnToQuadrant(u16* angle, u16 goal) {
-    while (ClassifyBamAngleToQuadrant(*angle) != ClassifyBamAngleToQuadrant(goal)) {
-        fn_801F714C(angle, goal, 1, 0x1000);
-    }
-}
 
 #pragma opt_common_subs on
 extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
-    s32 result;
-    s32 kind;
     s32 id;
+    s32 kind;
+    s32 heading;
+    s32 result;
     u8* other;
     if ((*(u32*)(this_ + 0xB0) & 0xFF) == 0) return 0;
     result = 0;
@@ -774,7 +770,7 @@ extern "C" s32 fn_801A5400(u8* this_, void* a4, void* a5) {
                 if (h >= 0) {
                     u8* spawned = (u8*)ActorPool_GetByHandle(GetActorPool(), h);
                     if (spawned && *(s32*)(spawned + 0x230) != 4) {
-                        s32 heading = fn_801F6874(*(s32*)(this_ + 0x98));
+                        heading = fn_801F6874(*(s32*)(this_ + 0x98));
                         f32 x = 0.8f * (*(f32*)(this_ + 0xC) - *(f32*)(spawned + 0xC));
                         f32 y = 0.8f * (*(f32*)(this_ + 0x10) - *(f32*)(spawned + 0x10));
                         *(f32*)(spawned + 0x254) = std::sqrtf(x * x + y * y);
