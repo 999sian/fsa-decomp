@@ -273,35 +273,14 @@ static inline void removeId(s32* count, s32* ids, s32 id) {
     }
 }
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
-#pragma opt_lifetimes off
-#pragma opt_strength_reduction off
-#pragma opt_loop_invariants off
-extern "C" void fn_801C1440(char* this_, s32 param_2) {
-    s32 i;
-    s32 found = 0;
-    s32* p = (s32*)(this_ + 0x10);
-    s32 count;
-    if (*(s32*)(this_ + 0xc) <= 0) return;
-    for (i = found; i < (count = *(s32*)(this_ + 0xc)); i++, p++) {
-        if (!(u8)found) {
-            if (param_2 == *p) {
-                found = 1;
-            }
-        } else {
-            p[-1] = *p;
-        }
-    }
-    if ((u8)found) {
-        *(s32*)(this_ + 0xc) = count - 1;
-    }
-}
-#pragma opt_loop_invariants reset
-#pragma opt_strength_reduction reset
-#pragma opt_lifetimes reset
-#pragma opt_common_subs reset
 #pragma opt_propagation reset
+#pragma opt_common_subs reset
+#pragma opt_lifetimes reset
+#pragma opt_strength_reduction reset
+#pragma opt_loop_invariants reset
+extern "C" void fn_801C1440(char* this_, s32 param_2) {
+    removeId((s32*)(this_ + 0xc), (s32*)(this_ + 0x10), param_2);
+}
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_802D7440(void* p, s32 v);
 extern "C" void fn_802D6BC8(void* p, s32 v);
