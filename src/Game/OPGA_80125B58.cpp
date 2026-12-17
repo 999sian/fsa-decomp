@@ -234,59 +234,63 @@ inline void opgaChangeState(u8* p, s32 state) {
     }
 }
 
-extern "C" void fn_80125EFC(u8* this_) {
-    f32 box[4];
-    v03__5ActorFv(this_);
-    box[0] = *(f32*)(this_ + 0x60);
-    box[1] = *(f32*)(this_ + 0x64);
-    box[2] = *(f32*)(this_ + 0x68);
-    box[3] = *(f32*)(this_ + 0x6c);
-    box[0] += ((OPGA_Vec*)(this_ + 0xc))->x;
-    box[1] += ((OPGA_Vec*)(this_ + 0xc))->y;
-    box[2] += ((OPGA_Vec*)(this_ + 0xc))->x;
-    box[3] += ((OPGA_Vec*)(this_ + 0xc))->y;
-    switch (*(s32*)(this_ + 0x234)) {
-    case 0:
-        if (((OpgaVT*)this_)->v15() > 0 && ((OpgaVT*)this_)->v13()) {
-            if (*(s32*)(this_ + 0x238) == 0) *(s32*)(this_ + 0x98) = 0;
-            opgaChangeState(this_, 1);
+// Update the spawn trigger, monitor the selected player, and advance both animations.
+extern "C" void fn_80125EFC(OpgaUpdateState* actor) {
+    f32 worldBounds[4];
+    v03__5ActorFv(actor);
+    worldBounds[0] = actor->localBounds[0];
+    worldBounds[1] = actor->localBounds[1];
+    worldBounds[2] = actor->localBounds[2];
+    worldBounds[3] = actor->localBounds[3];
+    worldBounds[0] += actor->position.x;
+    worldBounds[1] += actor->position.y;
+    worldBounds[2] += actor->position.x;
+    worldBounds[3] += actor->position.y;
+    switch (actor->spawnState) {
+    case OPGA_WAITING_FOR_TRIGGER:
+        if (((OpgaVT*)actor)->v15() > 0 && ((OpgaVT*)actor)->v13()) {
+            if (actor->spawnVariant == 0) actor->animation = 0;
+            opgaChangeState((u8*)actor, OPGA_WAITING_TO_SPAWN);
         }
         break;
-    case 1:
-    {
-        s32 r29;
-        switch (*(s32*)(this_ + 0x238)) { case 1: r29=0x4c0; break; case 0: default: r29=0x4bf; break; }
-        s32 r30 = opgaSpawn(this_, (u16)r29);
-        if (r30 >= 0) {
-            *(s32*)(this_ + 0x23c) = r30;
-            opgaChangeState(this_, 2);
+    case OPGA_WAITING_TO_SPAWN: {
+        s32 spawnKind;
+        switch (actor->spawnVariant) {
+        case 1: spawnKind = 0x4c0; break;
+        case 0:
+        default: spawnKind = 0x4bf; break;
+        }
+        s32 playerIndex = opgaSpawn((u8*)actor, (u16)spawnKind);
+        if (playerIndex >= 0) {
+            actor->playerIndex = playerIndex;
+            opgaChangeState((u8*)actor, OPGA_MONITORING_PLAYER);
+        }
+        break;
+    }
+    case OPGA_MONITORING_PLAYER:
+        fn_8022FF8C(actor->playerIndex, worldBounds, actor->room, actor->roomHandle, 1, 0);
+        if (fn_80388CAC(actor->playerIndex, actor->roomHandle)) opgaChangeState((u8*)actor, OPGA_WAITING_TO_SPAWN);
+        break;
+    }
+    if (actor->spawnState != OPGA_WAITING_FOR_TRIGGER) {
+        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->position);
+    }
+    if (actor->checksPlayerBounds != 0) {
+        fn_80239914(worldBounds, actor->room, actor->roomHandle);
+    }
+    s32 animation = actor->animation;
+    if (animation >= 0) {
+        actor->animation = animation;
+        if (animation != *(s32*)&actor->primaryAnimation.pad[8]) {
+            fn_801D22DC(&actor->primaryAnimation, animation, 2, 0);
+            fn_801D1F14(&actor->primaryAnimation, lbl_8053CA70);
         }
     }
-        break;
-    case 2:
-        fn_8022FF8C(*(s32*)(this_ + 0x23c), box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(this_ + 0x23c), *(s32*)(this_ + 0x198))) opgaChangeState(this_, 1);
-        break;
-    }
-    if (*(s32*)(this_ + 0x234) != 0) {
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), this_ + 0xc);
-    }
-    if (*(u8*)(this_ + 0x230) != 0) {
-        fn_80239914(box, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198));
-    }
-    s32 v = *(s32*)(this_ + 0x98);
-    if (v >= 0) {
-        *(s32*)(this_ + 0x98) = v;
-        if (v != *(s32*)(this_ + 0x24c)) {
-        fn_801D22DC(this_ + 0x244, v, 2, 0);
-        fn_801D1F14(this_ + 0x244, lbl_8053CA70);
-    }
-    }
-    if (*(u8*)(this_ + 0x231) != 0) *(f32*)(this_ + 0x274) = lbl_8053CA8C;
-    else *(f32*)(this_ + 0x274) = lbl_8053CA7C;
-    fn_801D1C18(this_ + 0x244);
-    fn_801D1C18(this_ + 0x27c);
-    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), this_ + 0xc);
+    if (actor->fastAnimation != 0) *(f32*)(&actor->primaryAnimation.pad[0x30]) = lbl_8053CA8C;
+    else *(f32*)(&actor->primaryAnimation.pad[0x30]) = lbl_8053CA7C;
+    fn_801D1C18(&actor->primaryAnimation);
+    fn_801D1C18(&actor->secondaryAnimation);
+    fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->position);
 }
 
 extern "C" void fn_8012639C(u8* this_) {
