@@ -1,0 +1,19 @@
+#ifndef GAME_TENDER_RAIL_H
+#define GAME_TENDER_RAIL_H
+
+enum TenderRailOffset {
+    TENDER_RAIL_ROOM = 0x04,
+    TENDER_RAIL_FLAGS = 0x230,
+    TENDER_RAIL_TARGET_X = 0x32c,
+    TENDER_RAIL_TARGET_Y = 0x330,
+    TENDER_RAIL_HEADING = 0x33c,
+    TENDER_RAIL_SLOTS = 0x358,
+};
+
+enum TenderRailRingOffset {
+    TENDER_RAIL_DIRECTION = 1,
+    TENDER_RAIL_NODE_COUNT = 2,
+    TENDER_RAIL_CURRENT_NODE = 3,
+};
+
+#endif
