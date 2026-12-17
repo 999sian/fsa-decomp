@@ -10,6 +10,7 @@ extern const f32 lbl_8053C040;
 extern const u32 lbl_8049C5D0[];
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/BossWart.h"
 
 extern const f32 lbl_8053BFA0;
 extern const f32 lbl_8053BFA4;
