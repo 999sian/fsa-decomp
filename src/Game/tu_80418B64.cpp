@@ -74,7 +74,47 @@ extern f32 lbl_80543A00;
 // arrays of this file, which the compiler pools behind one base.
 // TODO: every table initialised with a lone 1 is a PLACEHOLDER whose contents still have to be copied
 // from the original.
-extern const u8 hudTagsHead8041[0x338] = {1};     // 0x000 PLACEHOLDER (texture names, heart and icon tags)
+extern const char hudHeartNames8041[3][16] = {    // 0x000
+    "kk_heart_01.bti", "kk_heart_02.bti", "kk_heart_03.bti",
+};
+extern const char hudDigitNames8041[10][20] = {   // 0x030
+    "kk_rupyNum_00.bti", "kk_rupyNum_01.bti", "kk_rupyNum_02.bti", "kk_rupyNum_03.bti", "kk_rupyNum_04.bti",
+    "kk_rupyNum_05.bti", "kk_rupyNum_06.bti", "kk_rupyNum_07.bti", "kk_rupyNum_08.bti", "kk_rupyNum_09.bti",
+};
+extern const char hudRankNames8041[4][20] = {     // 0x0f8
+    "kk_mainRank_01.bti", "kk_mainRank_02.bti", "kk_mainRank_03.bti", "kk_mainRank_04.bti",
+};
+// Hearts (Php1lf01...) and their shadows (Php1lk01...), two rows.
+extern const u64 hudLifeTagsA8041[8] = {          // 0x148
+    0x506870316c663031ULL, 0x506870316c663032ULL, 0x506870316c663033ULL, 0x506870316c663034ULL,
+    0x506870316c663035ULL, 0x506870316c663036ULL, 0x506870316c663037ULL, 0x506870316c663038ULL,
+};
+extern const u64 hudLifeShadowTagsA8041[8] = {    // 0x188
+    0x506870316c6b3031ULL, 0x506870316c6b3032ULL, 0x506870316c6b3033ULL, 0x506870316c6b3034ULL,
+    0x506870316c6b3035ULL, 0x506870316c6b3036ULL, 0x506870316c6b3037ULL, 0x506870316c6b3038ULL,
+};
+extern const u64 hudLifeTagsB8041[8] = {          // 0x1c8
+    0x506870316c663039ULL, 0x506870316c663130ULL, 0x506870316c663131ULL, 0x506870316c663132ULL,
+    0x506870316c663133ULL, 0x506870316c663134ULL, 0x506870316c663135ULL, 0x506870316c663136ULL,
+};
+extern const u64 hudLifeShadowTagsB8041[8] = {    // 0x208
+    0x506870316c6b3039ULL, 0x506870316c6b3130ULL, 0x506870316c6b3131ULL, 0x506870316c6b3132ULL,
+    0x506870316c6b3133ULL, 0x506870316c6b3134ULL, 0x506870316c6b3135ULL, 0x506870316c6b3136ULL,
+};
+extern const u64 hudMainIconTagsA8041[12] = {     // 0x248: Php1ii01, 03...
+    0x5068703169693031ULL, 0x5068703169693033ULL, 0x5068703169693035ULL, 0x5068703169693037ULL, 0x5068703169693039ULL, 0x5068703169693131ULL,
+    0x5068703169693133ULL, 0x5068703169693135ULL, 0x5068703169693137ULL, 0x5068703169693139ULL, 0x5068703169693231ULL, 0x5068703169693233ULL,
+};
+extern const u64 hudMainIconTagsB8041[12] = {     // 0x2a8: Php1ii02, 04...
+    0x5068703169693032ULL, 0x5068703169693034ULL, 0x5068703169693036ULL, 0x5068703169693038ULL, 0x5068703169693130ULL, 0x5068703169693132ULL,
+    0x5068703169693134ULL, 0x5068703169693136ULL, 0x5068703169693138ULL, 0x5068703169693230ULL, 0x5068703169693232ULL, 0x5068703169693234ULL,
+};
+extern const u64 hudMainIibTags8041[3] = {        // 0x308: Ph1piib1...
+    0x5068317069696231ULL, 0x5068317069696232ULL, 0x5068317069696233ULL,
+};
+extern const u64 hudMainLeafTags8041[3] = {       // 0x320: Ph1le201...
+    0x5068316c65323031ULL, 0x5068316c65323032ULL, 0x5068316c65323033ULL,
+};
 // Digits of the single player counter: the picture and its shadow.
 extern const u64 hudCounterTagsA8041[5] = {       // 0x338: Ph1ps01...
     0x0050683170733031ULL, 0x0050683170733032ULL, 0x0050683170733033ULL, 0x0050683170733034ULL, 0x0050683170733035ULL,
