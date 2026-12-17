@@ -218,6 +218,7 @@ const u16 Endm_paths[] = {13,0,13,1,13,2,13,3,14,0,14,1,14,2,14,3,15,0,15,1,16,3
 const u8 Endm_fades[] = {0,0,1,1,2,2,2,3,3,3,3,4,5,5,6,7,7,0,0,0};
 const u8 Endm_effects[] = {1,0,1,1,1,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0};
 #pragma pool_data reset
+// Camera movement parameters for each shot in the ending sequence.
 static JGeometry::TVec2<f32> lbl_804D56A8[17] = {
     JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
     JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f), JGeometry::TVec2<f32>(50.0f, 40.0f),
