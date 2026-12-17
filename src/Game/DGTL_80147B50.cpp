@@ -38,7 +38,9 @@ struct DgtlObj {
     /* 0x004 */ s32 room;
     /* 0x008 */ u8 pad008[0x4];
     /* 0x00C */ Vec pos;
-    /* 0x018 */ u8 pad018[0x60 - 0x18];
+    /* 0x018 */ u8 pad018[0x3c - 0x18];
+    /* 0x03C */ Vec velocity;
+    /* 0x048 */ u8 pad048[0x60 - 0x48];
     /* 0x060 */ f32 hitBox[4];
     /* 0x070 */ u8 pad070[0x80 - 0x70];
     /* 0x080 */ f32 wallBox[4];
