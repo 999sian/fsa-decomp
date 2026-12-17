@@ -926,9 +926,9 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     return S32(p, 0x120c);
 }
 inline BOOL isLinkOwnerOrdered(char* p) {
-    s32 n;
-    s32 linked;
     s32 order;
+    s32 linked;
+    s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeInto(p, linked, order) == 4) {
@@ -1261,13 +1261,10 @@ void fn_802408C8(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
     }
 }
 u8 fn_80233EDC(s32);
-#pragma opt_lifetimes on
-#pragma opt_common_subs on
-#pragma opt_loop_invariants on
-#pragma opt_strength_reduction on
+#pragma opt_lifetimes off
 bool fn_80240B84(char* __restrict self) {
     char* p = self;
-    if ((u8)isLinkOwnerCached(p)) {
+    if ((u8)isLinkOwnerOrdered(p)) {
         return ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 0x4)));
     }
     bool r = false;
@@ -1276,6 +1273,7 @@ bool fn_80240B84(char* __restrict self) {
     }
     return r;
 }
+#pragma opt_lifetimes on
 u8 fn_80240AD4(char* p) {
     if (U8(p, 0xce8) != 0) {
         return 0;
