@@ -912,95 +912,96 @@ extern "C" void fn_80361DAC(u8* param_1) {
     }
 }
 
-extern "C" void fn_80361ECC(u8* param_1) {
-    s32 i;
-    *(f32*)(param_1 + 0x44) = 0.0f;
-    *(f32*)(param_1 + 0x40) = 0.0f;
-    *(f32*)(param_1 + 0x3c) = 0.0f;
-    *(s32*)(param_1 + 0x230) = 0;
-    *(s32*)(param_1 + 0x234) = 0;
-    *(s32*)(param_1 + 0x238) = 0;
-    *(s32*)(param_1 + 0x23c) = 0;
-    *(s32*)(param_1 + 0x240) = 0;
-    *(s32*)(param_1 + 0x248) = 0;
-    *(s32*)(param_1 + 0x244) = 0;
-    *(s16*)(param_1 + 0x254) = 0;
-    *(f32*)(param_1 + 0x25c) = 0.0f;
-    *(f32*)(param_1 + 0x258) = 0.0f;
-    *(s32*)(param_1 + 0x264) = 0;
-    *(s32*)(param_1 + 0x260) = 0;
-    *(f32*)(param_1 + 0x268) = 0.0f;
-    *(f32*)(param_1 + 0x26c) = 0.0f;
-    *(s32*)(param_1 + 0x270) = *(u32*)(param_1 + 0x90) & 7;
-    *(s32*)(param_1 + 0x274) = 0;
-    *(s32*)(param_1 + 0x250) = (*(u32*)(param_1 + 0x90) >> 3) & 0x1f;
-    *(u8*)(param_1 + 0x2b0) = 1;
-    *(s32*)(param_1 + 0x280) = 0;
-    *(f32*)(param_1 + 0x290) = 0.0f;
-    *(f32*)(param_1 + 0x28c) = 0.0f;
-    *(f32*)(param_1 + 0x288) = 0.0f;
-    *(u8*)(param_1 + 0x294) = 0;
-    *(void**)(param_1 + 0x2b4) = NULL;
-    *(void**)(param_1 + 0x2b8) = NULL;
-    *(void**)(param_1 + 0x29c) = NULL;
+// Initializes the owl's scripted movement, particle effects, and associated actors from its spawn parameters.
+extern "C" void fn_80361ECC(u8* owl) {
+    s32 actorIndex;
+    *(f32*)(owl + 0x44) = 0.0f;
+    *(f32*)(owl + 0x40) = 0.0f;
+    *(f32*)(owl + 0x3c) = 0.0f;
+    *(s32*)(owl + 0x230) = 0;
+    *(s32*)(owl + 0x234) = 0;
+    *(s32*)(owl + 0x238) = 0;
+    *(s32*)(owl + 0x23c) = 0;
+    *(s32*)(owl + 0x240) = 0;
+    *(s32*)(owl + 0x248) = 0;
+    *(s32*)(owl + 0x244) = 0;
+    *(s16*)(owl + 0x254) = 0;
+    *(f32*)(owl + 0x25c) = 0.0f;
+    *(f32*)(owl + 0x258) = 0.0f;
+    *(s32*)(owl + 0x264) = 0;
+    *(s32*)(owl + 0x260) = 0;
+    *(f32*)(owl + 0x268) = 0.0f;
+    *(f32*)(owl + 0x26c) = 0.0f;
+    *(s32*)(owl + 0x270) = *(u32*)(owl + 0x90) & 7;
+    *(s32*)(owl + 0x274) = 0;
+    *(s32*)(owl + 0x250) = (*(u32*)(owl + 0x90) >> 3) & 0x1f;
+    *(u8*)(owl + 0x2b0) = 1;
+    *(s32*)(owl + 0x280) = 0;
+    *(f32*)(owl + 0x290) = 0.0f;
+    *(f32*)(owl + 0x28c) = 0.0f;
+    *(f32*)(owl + 0x288) = 0.0f;
+    *(u8*)(owl + 0x294) = 0;
+    *(void**)(owl + 0x2b4) = NULL;
+    *(void**)(owl + 0x2b8) = NULL;
+    *(void**)(owl + 0x29c) = NULL;
 
-    if ((*(u32*)(param_1 + 0x90) & 0x100) == 0) {
-        if (ro_1a48[*(s32*)(param_1 + 0x250)] == 1) {
-            *(u8*)(param_1 + 0x2b0) = 0;
-            Actor_CreateByID(GetActorPool(), 0x454f574c, *(s32*)(param_1 + 4), param_1 + 0xc, *(u32*)(param_1 + 0x90) | 0x100, -1, -1);
-            *(u32*)(param_1 + 0x298) = data_b0[*(s32*)(param_1 + 0x250)];
-            *(u32*)(param_1 + 0x284) = data_58[*(s32*)(param_1 + 0x250)];
+    if ((*(u32*)(owl + 0x90) & 0x100) == 0) {
+        if (ro_1a48[*(s32*)(owl + 0x250)] == 1) {
+            *(u8*)(owl + 0x2b0) = 0;
+            Actor_CreateByID(GetActorPool(), 'EOWL', *(s32*)(owl + 4), owl + 0xc, *(u32*)(owl + 0x90) | 0x100, -1, -1);
+            *(u32*)(owl + 0x298) = data_b0[*(s32*)(owl + 0x250)];
+            *(u32*)(owl + 0x284) = data_58[*(s32*)(owl + 0x250)];
         } else {
-            *(u32*)(param_1 + 0x298) = data_b0[*(s32*)(param_1 + 0x250)];
-            *(u32*)(param_1 + 0x284) = data_58[*(s32*)(param_1 + 0x250)];
+            *(u32*)(owl + 0x298) = data_b0[*(s32*)(owl + 0x250)];
+            *(u32*)(owl + 0x284) = data_58[*(s32*)(owl + 0x250)];
         }
     } else {
-        *(const void**)(param_1 + 0x298) = ro_1790;
-        *(u32*)(param_1 + 0x284) = data_0[*(s32*)(param_1 + 0x250)];
+        *(const void**)(owl + 0x298) = ro_1790;
+        *(u32*)(owl + 0x284) = data_0[*(s32*)(owl + 0x250)];
     }
 
-    *(s8*)(param_1 + 0x24c) = 1;
-    *(s8*)(param_1 + 0x24d) = 1;
-    if (*(s32*)(param_1 + 0x270) == 0) {
-        fn_80360914(param_1);
+    *(s8*)(owl + 0x24c) = 1;
+    *(s8*)(owl + 0x24d) = 1;
+    if (*(s32*)(owl + 0x270) == 0) {
+        fn_80360914(owl);
     } else {
-        *(u32*)(param_1 + 0x238) = ro_17c0[*(s32*)(param_1 + 0x270) - 1];
-        fn_80360914(param_1);
-        if ((*(u32*)(param_1 + 0x90) & 0x100) != 0) {
-            *(u8**)(param_1 + 0x2b4) = SpawnParticleEffect(*(s32*)(param_1 + 4), param_1 + 0xc, 1.0f, 0x32c, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 0, 0, 1);
-            *(u8**)(param_1 + 0x2b8) = SpawnParticleEffect(*(s32*)(param_1 + 4), param_1 + 0xc, 1.0f, 0x171, *(s8*)(param_1 + 0x24c), *(s8*)(param_1 + 0x24d), 0, 0, 1);
-            u8* b4 = *(u8**)(param_1 + 0x2b4);
-            if (b4 != NULL) {
-                s32 idx = *(s32*)(param_1 + 0x270);
-                b4[0xbc] = ro_1a98[idx - 1].r;
-                b4[0xbd] = ro_1a98[idx - 1].g;
-                b4[0xbe] = ro_1a98[idx - 1].b;
+        *(u32*)(owl + 0x238) = ro_17c0[*(s32*)(owl + 0x270) - 1];
+        fn_80360914(owl);
+        if ((*(u32*)(owl + 0x90) & 0x100) != 0) {
+            *(u8**)(owl + 0x2b4) = SpawnParticleEffect(*(s32*)(owl + 4), owl + 0xc, 1.0f, 0x32c, *(s8*)(owl + 0x24c), *(s8*)(owl + 0x24d), 0, 0, 1);
+            *(u8**)(owl + 0x2b8) = SpawnParticleEffect(*(s32*)(owl + 4), owl + 0xc, 1.0f, 0x171, *(s8*)(owl + 0x24c), *(s8*)(owl + 0x24d), 0, 0, 1);
+            u8* emitter = *(u8**)(owl + 0x2b4);
+            if (emitter != NULL) {
+                s32 effectVariant = *(s32*)(owl + 0x270);
+                emitter[0xbc] = ro_1a98[effectVariant - 1].r;
+                emitter[0xbd] = ro_1a98[effectVariant - 1].g;
+                emitter[0xbe] = ro_1a98[effectVariant - 1].b;
             }
         }
     }
 
-    if ((*(u32*)(param_1 + 0x90) & 0x100) == 0) {
-        if (*(s32*)(param_1 + 0x250) == 0x12) {
-            Actor_CreateByID(GetActorPool(), 0x454c4b32, *(s32*)(param_1 + 4), param_1 + 0xc, 0, -1, -1);
-            static JGeometry::TVec3<f32> tbl[4] = {
+    if ((*(u32*)(owl + 0x90) & 0x100) == 0) {
+        if (*(s32*)(owl + 0x250) == 0x12) {
+            Actor_CreateByID(GetActorPool(), 'ELK2', *(s32*)(owl + 4), owl + 0xc, 0, -1, -1);
+            static JGeometry::TVec3<f32> spawnOffsets[4] = {
                 JGeometry::TVec3<f32>(-18.0f, -126.0f, 0.0f),
                 JGeometry::TVec3<f32>(18.0f, -126.0f, 0.0f),
                 JGeometry::TVec3<f32>(-26.0f, -156.0f, 0.0f),
                 JGeometry::TVec3<f32>(26.0f, -156.0f, 0.0f),
             };
-            for (i = 0; i < 4; i++) {
-                Actor_CreateByID(GetActorPool(), 0x45455443, *(s32*)(param_1 + 4), &(*(JGeometry::TVec3<f32>*)(param_1 + 0xc) + tbl[i]), ((i + 0x26) << 5) | 4 | 0x80000000, -1, -1);
+            for (actorIndex = 0; actorIndex < 4; actorIndex++) {
+                Actor_CreateByID(GetActorPool(), 'EETC', *(s32*)(owl + 4), &(*(JGeometry::TVec3<f32>*)(owl + 0xc) + spawnOffsets[actorIndex]), ((actorIndex + 0x26) << 5) | 4 | 0x80000000, -1, -1);
             }
-        } else if (*(s32*)(param_1 + 0x250) == 0x13) {
-            Actor_CreateByID(GetActorPool(), 0x45455443, *(s32*)(param_1 + 4), param_1 + 0xc, 0x10, -1, -1);
-            *(s32*)(param_1 + 0x230) = 1;
-            fn_80230498(0, JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f), *(s32*)(param_1 + 0x238) + *(s32*)(param_1 + 0x23c), 0xff, -0x80, -0x80, 1);
+        } else if (*(s32*)(owl + 0x250) == 0x13) {
+            Actor_CreateByID(GetActorPool(), 'EETC', *(s32*)(owl + 4), owl + 0xc, 0x10, -1, -1);
+            *(s32*)(owl + 0x230) = 1;
+            fn_80230498(0, JGeometry::TVec3<f32>(0.0f, 0.0f, 0.0f), *(s32*)(owl + 0x238) + *(s32*)(owl + 0x23c), 0xff, -0x80, -0x80, 1);
         }
-        s32 count = getActorList()->getCount();
-        for (i = 0; i < count; i++) {
-            u8* act = getActorList()->getActor(i);
-            if (act != NULL && *(u32*)(act + 0x1a0) == 0x454e444d && *(u8*)(act + 0x11c) == 1) {
-                *(u8**)(param_1 + 0x29c) = act;
+        s32 actorCount = getActorList()->getCount();
+        for (actorIndex = 0; actorIndex < actorCount; actorIndex++) {
+            u8* actor = getActorList()->getActor(actorIndex);
+            if (actor != NULL && *(u32*)(actor + 0x1a0) == 'ENDM' && *(u8*)(actor + 0x11c) == 1) {
+                *(u8**)(owl + 0x29c) = actor;
                 break;
             }
         }
