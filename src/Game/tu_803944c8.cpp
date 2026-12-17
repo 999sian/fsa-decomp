@@ -576,11 +576,14 @@ static inline void msgRestoreChoiceTV(u8* p, const u64* tags) {
 #pragma opt_strength_reduction reset
 
 #pragma opt_common_subs reset
+static inline void msgRestoreAlpha(MsgDraw* self, s32 i, u64 tag) {
+    if (tag != 0) {
+        self->screen->search(tag)->setAlpha(((u8*)self)[i + 0x1a5]);
+    }
+}
 static inline void msgRestoreAlphas(MsgDraw* self, const u64* tags) {
     for (s32 j = 0; j < 4; j++) {
-        if (tags[j] != 0) {
-            self->screen->search(tags[j])->setAlpha(self->choiceAlpha[j]);
-        }
+        msgRestoreAlpha(self, j, tags[j]);
     }
 }
 extern "C" const u64 lbl_80475790[5][4];
