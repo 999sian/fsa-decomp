@@ -14,6 +14,7 @@ struct Vtable800D8248 {
 };
 #include "types.h"
 #include "JSystem/J3D/J3DTypes.h"
+#include "JSystem/J3D/J3DTevBlock.h"
 extern "C" u32 lbl_80539E10;
 extern "C" u32 lbl_80539E18;
 extern "C" u32 lbl_8053BCC8;
