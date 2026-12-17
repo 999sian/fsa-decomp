@@ -450,58 +450,60 @@ static inline f32 fsobClampPositive(f32 value) {
 
 #pragma opt_propagation off
 #pragma gen_fsel on
-extern "C" void fn_801E9224(char* p) {
-    if (*(u32*)(p + 0x230) & 0x4000) {
+// Advances the actor along its sampled spline by one frame's travel distance.
+extern "C" void fn_801E9224(char* pathObject) {
+    FsobPath* path = (FsobPath*)pathObject;
+    if (path->movementFlags & FSOB_PATH_COMPLETE) {
         return;
     }
-    u8 done = 0;
-    f32 rem = fsobClampPositive(0.5f);
-    while (rem > 0.0f) {
-        JGeometry::TVec2<f32> a;
-        fsobCalcPoint((FsobPath*)p, *(u8*)(p + 0x3b0), *(f32*)(p + 0x3b4), &a);
+    u8 reachesEnd = 0;
+    f32 remainingDistance = fsobClampPositive(0.5f);
+    while (remainingDistance > 0.0f) {
+        JGeometry::TVec2<f32> currentSample;
+        fsobCalcPoint(path, path->segment, path->step, &currentSample);
 
-        u8 seg = *(u8*)(p + 0x3b0);
-        u8 next = (u8)((s32)*(f32*)(p + 0x3b4) + 1);
-        if (next >= 16) {
-            if (seg >= *(u8*)(p + 0x2ad) - 2) {
-                done = 1;
+        u8 segment = path->segment;
+        u8 nextStep = (u8)((s32)path->step + 1);
+        if (nextStep >= FSOB_PATH_STEPS_PER_SEGMENT) {
+            if (segment >= path->pointCount - 2) {
+                reachesEnd = 1;
             } else {
-                seg++;
-                next -= 16;
+                segment++;
+                nextStep -= FSOB_PATH_STEPS_PER_SEGMENT;
             }
         }
 
-        JGeometry::TVec2<f32> b;
-        fsobCalcPoint((FsobPath*)p, seg, next, &b);
+        JGeometry::TVec2<f32> nextSample;
+        fsobCalcPoint(path, segment, nextStep, &nextSample);
 
-        JGeometry::TVec2<f32> d;
-        JGeometry::TVec2<f32> ab;
-        d.x = b.x - *(f32*)(p + 0xc);
-        d.y = b.y - *(f32*)(p + 0x10);
-        ab.x = b.x - a.x;
-        ab.y = b.y - a.y;
-        f32 len = d.length();
-        if (rem >= len) {
-            *(f32*)(p + 0xc) = b.x;
-            *(f32*)(p + 0x10) = b.y;
-            *(f32*)(p + 0x14) = 0.0f;
-            if (done) {
-                *(u32*)(p + 0x230) |= 0x4000;
-                *(u8*)(p + 0x3b0) = *(u8*)(p + 0x2ad) - 2;
-                *(f32*)(p + 0x3b4) = 16.0f;
+        JGeometry::TVec2<f32> toNextSample;
+        JGeometry::TVec2<f32> sampleDelta;
+        toNextSample.x = nextSample.x - path->position.x;
+        toNextSample.y = nextSample.y - path->position.y;
+        sampleDelta.x = nextSample.x - currentSample.x;
+        sampleDelta.y = nextSample.y - currentSample.y;
+        f32 distanceToSample = toNextSample.length();
+        if (remainingDistance >= distanceToSample) {
+            path->position.x = nextSample.x;
+            path->position.y = nextSample.y;
+            path->position.z = 0.0f;
+            if (reachesEnd) {
+                path->movementFlags |= FSOB_PATH_COMPLETE;
+                path->segment = path->pointCount - 2;
+                path->step = (f32)FSOB_PATH_STEPS_PER_SEGMENT;
                 return;
             } else {
-                rem -= len;
-                *(f32*)(p + 0x3b4) = (f32)next;
-                *(u8*)(p + 0x3b0) = seg;
+                remainingDistance -= distanceToSample;
+                path->step = (f32)nextStep;
+                path->segment = segment;
             }
         } else {
-            d.normalize();
-            d.scale(rem);
-            *(f32*)(p + 0xc) += d.x;
-            *(f32*)(p + 0x10) += d.y;
-            f32 abLen = ab.length();
-            *(f32*)(p + 0x3b4) += rem * (1.0f / abLen);
+            toNextSample.normalize();
+            toNextSample.scale(remainingDistance);
+            path->position.x += toNextSample.x;
+            path->position.y += toNextSample.y;
+            f32 sampleDistance = sampleDelta.length();
+            path->step += remainingDistance * (1.0f / sampleDistance);
             return;
         }
     }
