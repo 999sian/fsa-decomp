@@ -168,20 +168,6 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
         pane->setAlpha((u8)(alpha * rate));
     }
 }
-struct MenuPaneTags803E {
-    u8 _00[0x140];
-    u64 rows[4][6];
-};
-static inline void MenuFadeRow803E(Tu803E1668Obj* menu, s32 row, MenuPaneTags803E* table, const f32 rate) {
-    s32 first = 0;
-    first += row * 6;
-    u64* tags = table->rows[row];
-    for (s32 i = 0; i < 6; i++, tags++) {
-        J2DPane* pane = (*(J2DPane**)((u8*)menu + 4))->search(*tags);
-        u8 alpha = menu->rowAlpha[0][first + i];
-        pane->setAlpha((u8)(alpha * rate));
-    }
-}
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
