@@ -538,6 +538,8 @@ void fn_8043A170(s32, s32);
 void fn_80270D08(char*);
 void fn_80286688(char*);
 void fn_80265E88(char*);
+u8 fn_8022D930(s32);
+u8 fn_8022D894(s32);
 void fn_802490A8(char*);
 void fn_8026FD14(char*);
 void fn_80251D50(char* p) {
@@ -2838,9 +2840,12 @@ static inline void resetPlayerTrail486(PlayerTrail* t) {
     }
 }
 void fn_80248604(char* p) {
-    if(U8(p,0x1216)==0) {
-        if(U8(p,0x454)!=0)fn_8024B2E0(p);
-        else {char* base=p;resetTrail(base);}
+    if (U8(p, 0x1216) == 0) {
+        if (U8(p, 0x454) != 0) {
+            fn_8024B2E0(p);
+        } else {
+            resetTrail(p);
+        }
     }
 }
 #pragma opt_common_subs reset
