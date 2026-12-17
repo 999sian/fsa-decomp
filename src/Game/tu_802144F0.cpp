@@ -51,7 +51,7 @@ inline void selectPositionOffsets(f32 z, s32& hi, s32& lo) {
 }
 
 static inline f32 calcLayerOffset(f32 z, s32 a, s32 b) {
-    if (z > 0.0f && a < 1) {
+    if (z > 0.0f) {
         a++;
         b--;
     }
