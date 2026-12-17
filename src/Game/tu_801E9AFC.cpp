@@ -129,11 +129,11 @@ extern "C" s32 fn_801E9B58(u8* param_1) {
     iVar2 = fn_801F7F58(GetActorPool(), param_1, lbl_80469C78, *(s32*)(param_1 + 0x198), lbl_8053F65C);
     if (iVar2 >= 0 && iVar2 != *(s32*)(param_1 + 0x198)) {
         iVar3 = ActorPool_GetByHandle(GetActorPool(), iVar2);
-        if ((unsigned short)iVar3 != NULL) {
-            if (fn_801CC8E4() != 0) {
+        if ((param_1 = (u8*)iVar3) != NULL) {
+            if (((u8 (*)(void*))fn_801CC8E4)(param_1) != 0) {
                 iVar2 = -1;
-            } else if (*(u32*)((u8*)iVar3 + 0x1a0) == 0x46495245) {
-                fn_802BAA00(iVar3);
+            } else if (*(u32*)(param_1 + 0x1a0) == 0x46495245) {
+                fn_802BAA00(param_1);
             }
         }
     }
