@@ -1183,6 +1183,10 @@ static inline void DMZLSpawnEffect33B(u8* p) {
     SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0x33b, 0, 0, 0, 0, 1);
 }
 
+static inline f32 DMZLLerp(f32 a, f32 b, f32 t) {
+    return t * (b - a) + a;
+}
+
 // Shows effect 0xC5 in the middle of the camera's area.
 static inline void DMZLSpawnEffectAtCenter(u8* p) {
     JGeometry::TBox2<f32> box;
