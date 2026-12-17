@@ -146,114 +146,115 @@ extern const f32 lbl_8053D354;
 extern "C" void SpawnParticleEffect(u32 room, Vec* pos, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g);
 #include "JSystem/JGeometry/Vec.h"
 
-extern "C" void fn_80154C30(void* this_) {
-    char* p = (char*)this_;
-    u8 hit;
+// Wait for a tile change when configured, then update the enemy's hopping and landing behavior.
+extern "C" void fn_80154C30(void* actor) {
+    char* hopper = (char*)actor;
+    u8 hitWall;
 
-    if (*(u32*)(p + 0x90) == 2 || *(u32*)(p + 0x90) == 3) {
-        if (*(u16*)(p + 0x254) == 0xffff) {
+    if (*(u32*)(hopper + 0x90) == 2 || *(u32*)(hopper + 0x90) == 3) {
+        if (*(u16*)(hopper + 0x254) == 0xffff) {
             fn_802D6A9C();
             if (fn_802DCD0C()) {
                 return;
             }
-            void* room = *(void**)(p + 4);
-            JGeometry::TVec2<f32> xy(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-            *(u16*)(p + 0x254) = fn_80226998(&xy.x, room);
+            void* room = *(void**)(hopper + 4);
+            JGeometry::TVec2<f32> tilePosition(*(f32*)(hopper + 0xc), *(f32*)(hopper + 0x10));
+            *(u16*)(hopper + 0x254) = fn_80226998(&tilePosition.x, room);
             return;
         }
-        void* room = *(void**)(p + 4);
-            JGeometry::TVec2<f32> xy(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        if (*(u16*)(p + 0x254) == fn_80226998(&xy.x, room)) {
+        void* room = *(void**)(hopper + 4);
+            JGeometry::TVec2<f32> tilePosition(*(f32*)(hopper + 0xc), *(f32*)(hopper + 0x10));
+        if (*(u16*)(hopper + 0x254) == fn_80226998(&tilePosition.x, room)) {
             return;
         }
-        *(u32*)(p + 0x90) &= 1;
+        *(u32*)(hopper + 0x90) &= 1;
     }
 
-    if (fn_801F3D94(this_, 1) != 0) {
-        fn_801F2618(this_, 0, 0);
+    if (fn_801F3D94(actor, 1) != 0) {
+        fn_801F2618(actor, 0, 0);
         return;
     }
-    if (*(s32*)(p + 0x230) == 0 && fn_801F305C(this_)) {
-        *(s32*)(p + 0x238) = 0;
-        fn_801F2618(this_, 0, 0);
+    if (*(s32*)(hopper + 0x230) == 0 && fn_801F305C(actor)) {
+        *(s32*)(hopper + 0x238) = 0;
+        fn_801F2618(actor, 0, 0);
         return;
     }
-    if (*(s32*)(p + 0x234) > 0) {
-        *(s32*)(p + 0x234) -= 1;
+    if (*(s32*)(hopper + 0x234) > 0) {
+        *(s32*)(hopper + 0x234) -= 1;
     }
-    if (*(s32*)(p + 0x238) > 0) {
-        *(s32*)(p + 0x238) -= 1;
+    if (*(s32*)(hopper + 0x238) > 0) {
+        *(s32*)(hopper + 0x238) -= 1;
     }
-    if (*(s32*)(p + 0x23c) > 0) {
-        *(s32*)(p + 0x23c) -= 1;
+    if (*(s32*)(hopper + 0x23c) > 0) {
+        *(s32*)(hopper + 0x23c) -= 1;
     }
-    fn_801F71A4(p + 0x3c, *(f32*)(p + 0x258), lbl_8053D338, lbl_8053D334);
-    fn_801F71A4(p + 0x40, *(f32*)(p + 0x25c), lbl_8053D338, lbl_8053D334);
-    ((JGeometry::TVec3<f32>*)(p + 0xc))->add(*(JGeometry::TVec3<f32>*)(p + 0x3c));
-    fn_801F2B7C(this_, -100, -1, 1);
-    hit = fn_801F2618(this_, 0, 0);
+    fn_801F71A4(hopper + 0x3c, *(f32*)(hopper + 0x258), lbl_8053D338, lbl_8053D334);
+    fn_801F71A4(hopper + 0x40, *(f32*)(hopper + 0x25c), lbl_8053D338, lbl_8053D334);
+    ((JGeometry::TVec3<f32>*)(hopper + 0xc))->add(*(JGeometry::TVec3<f32>*)(hopper + 0x3c));
+    fn_801F2B7C(actor, -100, -1, 1);
+    hitWall = fn_801F2618(actor, 0, 0);
 
-    switch (*(s32*)(p + 0x230)) {
+    switch (*(s32*)(hopper + 0x230)) {
     case 0:
-        if (*(s32*)(p + 0x238) == 0) {
-            u16 ang = 0;
-            s32 out = 0;
-            if (!(*(u32*)(p + 0x90) & 1)) {
-                *(f32*)(p + 0x44) = lbl_8053D33C;
+        if (*(s32*)(hopper + 0x238) == 0) {
+            u16 heading = 0;
+            s32 playerQuadrant = 0;
+            if (!(*(u32*)(hopper + 0x90) & 1)) {
+                *(f32*)(hopper + 0x44) = lbl_8053D33C;
             } else {
-                *(f32*)(p + 0x44) = lbl_8053D340;
+                *(f32*)(hopper + 0x44) = lbl_8053D340;
             }
-            f32 chance = lbl_8053AAF8->rnd.get();
-            if (chance < lbl_8053D344) {
-                fn_801EEC98(this_, *(u32*)(p + 0x198), &ang, &out, 0, 0, 0, 0);
+            f32 steeringRoll = lbl_8053AAF8->rnd.get();
+            if (steeringRoll < lbl_8053D344) {
+                fn_801EEC98(actor, *(u32*)(hopper + 0x198), &heading, &playerQuadrant, 0, 0, 0, 0);
             } else {
                 TktaGame* game = lbl_8053AAF8;
-                ang = (s32)(lbl_8053D348 * game->rnd.get());
+                heading = (s32)(lbl_8053D348 * game->rnd.get());
             }
-            *(f32*)(p + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(ang);
-            *(f32*)(p + 0x25c) = lbl_8053D34C * JMath::sincosTable_.cosShort(ang);
-            if (out == -1) {
-                *(f32*)(p + 0x258) = lbl_8053D330;
-                *(f32*)(p + 0x25c) = lbl_8053D330;
-                *(f32*)(p + 0x260) = lbl_8053D330;
+            *(f32*)(hopper + 0x258) = lbl_8053D34C * JMath::sincosTable_.sinShort(heading);
+            *(f32*)(hopper + 0x25c) = lbl_8053D34C * JMath::sincosTable_.cosShort(heading);
+            if (playerQuadrant == -1) {
+                *(f32*)(hopper + 0x258) = lbl_8053D330;
+                *(f32*)(hopper + 0x25c) = lbl_8053D330;
+                *(f32*)(hopper + 0x260) = lbl_8053D330;
             }
-            *(u32*)(p + 0xb0) = 0;
-            *(s32*)(p + 0x250) = 2;
-            *(s32*)(p + 0x230) = 1;
-        } else if (*(s32*)(p + 0x234) == 0) {
-            (*(s32*)(p + 0x250))++;
-            *(s32*)(p + 0x250) &= 1;
-            *(s32*)(p + 0x234) = 8;
+            *(u32*)(hopper + 0xb0) = 0;
+            *(s32*)(hopper + 0x250) = 2;
+            *(s32*)(hopper + 0x230) = 1;
+        } else if (*(s32*)(hopper + 0x234) == 0) {
+            (*(s32*)(hopper + 0x250))++;
+            *(s32*)(hopper + 0x250) &= 1;
+            *(s32*)(hopper + 0x234) = 8;
         }
         break;
     case 1:
-        if (hit) {
-            *(f32*)(p + 0x258) = lbl_8053D330;
-            *(f32*)(p + 0x25c) = lbl_8053D330;
-            *(f32*)(p + 0x260) = lbl_8053D330;
-            *(f32*)(p + 0x3c) = lbl_8053D330;
-            *(f32*)(p + 0x40) = lbl_8053D330;
+        if (hitWall) {
+            *(f32*)(hopper + 0x258) = lbl_8053D330;
+            *(f32*)(hopper + 0x25c) = lbl_8053D330;
+            *(f32*)(hopper + 0x260) = lbl_8053D330;
+            *(f32*)(hopper + 0x3c) = lbl_8053D330;
+            *(f32*)(hopper + 0x40) = lbl_8053D330;
         }
-        *(f32*)(p + 0x44) -= lbl_8053D350;
-        if (*(f32*)(p + 0x14) <= 0.0f && *(f32*)(p + 0x44) < 0.0f) {
-            JGeometry::TVec3<f32> v;
-            v.set(*(JGeometry::TVec3<f32>*)(p + 0xc));
-            v.y += lbl_8053D354;
-            SpawnParticleEffect(*(u32*)(p + 4), &v, 0x3cf, 0, 0, 0, 0, 1, lbl_8053D334);
-            *(s32*)(p + 0x234) = 16;
-            *(s32*)(p + 0x250) = 1;
-            *(f32*)(p + 0x258) = lbl_8053D330;
-            *(f32*)(p + 0x25c) = lbl_8053D330;
-            *(f32*)(p + 0x260) = lbl_8053D330;
-            *(f32*)(p + 0x44) = lbl_8053D330;
-            *(f32*)(p + 0x14) = lbl_8053D330;
-            *(u32*)(p + 0xb0) = 0x11101;
-            *(s32*)(p + 0x238) = (s32)(lbl_8053D358 * lbl_8053AAF8->rnd.get()) + 50;
-            if ((*(u32*)(p + 0x90) & 1) && *(s32*)(p + 0x108) < 8) {
+        *(f32*)(hopper + 0x44) -= lbl_8053D350;
+        if (*(f32*)(hopper + 0x14) <= 0.0f && *(f32*)(hopper + 0x44) < 0.0f) {
+            JGeometry::TVec3<f32> dustPosition;
+            dustPosition.set(*(JGeometry::TVec3<f32>*)(hopper + 0xc));
+            dustPosition.y += lbl_8053D354;
+            SpawnParticleEffect(*(u32*)(hopper + 4), &dustPosition, 0x3cf, 0, 0, 0, 0, 1, lbl_8053D334);
+            *(s32*)(hopper + 0x234) = 16;
+            *(s32*)(hopper + 0x250) = 1;
+            *(f32*)(hopper + 0x258) = lbl_8053D330;
+            *(f32*)(hopper + 0x25c) = lbl_8053D330;
+            *(f32*)(hopper + 0x260) = lbl_8053D330;
+            *(f32*)(hopper + 0x44) = lbl_8053D330;
+            *(f32*)(hopper + 0x14) = lbl_8053D330;
+            *(u32*)(hopper + 0xb0) = 0x11101;
+            *(s32*)(hopper + 0x238) = (s32)(lbl_8053D358 * lbl_8053AAF8->rnd.get()) + 50;
+            if ((*(u32*)(hopper + 0x90) & 1) && *(s32*)(hopper + 0x108) < 8) {
                 TktaGame* game = lbl_8053AAF8;
-                *(s32*)(p + 0x238) = (s32)(lbl_8053D354 * game->rnd.get()) + 4;
+                *(s32*)(hopper + 0x238) = (s32)(lbl_8053D354 * game->rnd.get()) + 4;
             }
-            *(s32*)(p + 0x230) = 0;
+            *(s32*)(hopper + 0x230) = 0;
         }
         break;
     }
