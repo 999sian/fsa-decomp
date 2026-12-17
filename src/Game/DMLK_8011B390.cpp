@@ -684,144 +684,145 @@ static inline void dmlkEmitPuffImpl(u8* this_) {
 }
 static inline void dmlkEmitBurst(u8* this_) { dmlkEmitBurstImpl(this_); }
 static inline void dmlkEmitPuff(u8* this_) { dmlkEmitPuffImpl(this_); }
-extern "C" void fn_8011B878(u8* this_, s32 id) {
-    JGeometry::TVec3f tmp9;
-    switch (id) {
-    case 0:
-        *(u8*)(this_ + 0x11d) = 0;
+/* Puts cutscene Link in a new state (DmlkState): its animation, facing, sound and effects. The movement that
+   follows is in fn_8011C308. */
+extern "C" void fn_8011B878(u8* this_, s32 state) {
+    DmlkActor* self = (DmlkActor*)this_;
+    JGeometry::TVec3f splitPos;
+    switch (state) {
+    case DMLK_STATE_HIDDEN:
+        self->mVisible = 0;
         break;
-    case 1:
+    case DMLK_STATE_START:
         ((Actor*)this_)->v10(0xff, 1);
         break;
-    case 4: {
-        u8* p = (u8*)fn_801902C0();
-        *(u8*)(p + 0x7c0) = 1;
-        *(s32*)(p + 0x7bc) = 1;
+    case DMLK_STATE_HOP: {
+        u8* manager = (u8*)fn_801902C0();
+        *(u8*)(manager + 0x7c0) = 1;
+        *(s32*)(manager + 0x7bc) = 1;
         fn_801F0E34(this_, 0x40035, 0);
-        fn_800FEB78(this_ + 0x278, 4);
-        *(u8*)(this_ + 0x11d) = 1;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
+        self->mVisible = 1;
         break;
     }
-    case 5:
-        fn_800FEB78(this_ + 0x278, 0);
+    case DMLK_STATE_HOP_LANDED:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
-    case 6:
+    case DMLK_STATE_VOICE:
         fn_801F0E34(this_, 0x400c7, 0);
         break;
-    case 8:
-        fn_800FEB78(this_ + 0x278, 4);
+    case DMLK_STATE_FOCUS:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
         break;
-    case 9: {
+    case DMLK_STATE_SPLIT: {
         ((Actor*)this_)->v10(0xff, 0);
-        *(u8*)(this_ + 0x11d) = 0;
-        tmp9 = *(JGeometry::TVec3f*)(this_ + 0x24);
-        tmp9.y = tmp9.y + lbl_8053C81C;
+        self->mVisible = 0;
+        splitPos = self->mHomePos;
+        splitPos.y = splitPos.y + lbl_8053C81C;
         for (s32 i = 0; i < 4; i++) {
-            fn_80230498(i, (Vec*)&tmp9, 0x18, 0xff, -0x80, -0x80, 1);
+            fn_80230498(i, (Vec*)&splitPos, 0x18, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
-    case 10: {
-        Vec* p;
-        Vec* pos;
-        f32 k;
+    case DMLK_STATE_SPLIT_LANDED: {
+        Vec* playerPos;
         for (s32 i = 0; i < 4; i++) {
-            fn_80230BF4(i, 3);
+            fn_80230BF4(i, DMLK_FACING_DOWN);
         }
-        *(JGeometry::TVec3f*)(this_ + 0x260) = *(JGeometry::TVec3f*)(this_ + 0x24);
-        p = (Vec*)GetPlayerPosition(0);
-        *(JGeometry::TVec3f*)(this_ + 0x26c) = dmlkDivide(*(JGeometry::TVec3f*)(this_ + 0x24) - *(JGeometry::TVec3f*)p, lbl_8053C820);
+        self->mPlayerTarget = self->mHomePos;
+        playerPos = (Vec*)GetPlayerPosition(0);
+        self->mPlayerStep = dmlkDivide(self->mHomePos - *(JGeometry::TVec3f*)playerPos, lbl_8053C820);
         break;
     }
-    case 11:
-        *(u8*)(this_ + 0x11d) = 0;
+    case DMLK_STATE_SPREAD:
+        self->mVisible = 0;
         break;
-    case 12:
+    case DMLK_STATE_BURST:
         dmlkEmitBurst(this_);
         break;
-    case 13:
-        *(u8*)(this_ + 0x11d) = 1;
+    case DMLK_STATE_SHOWN:
+        self->mVisible = 1;
         break;
-    case 14:
-        *(s32*)(this_ + 0x98) = 3;
-        *(s32*)(this_ + 0x278) = 1;
-        *(u8*)(this_ + 0x284) = 3;
+    case DMLK_STATE_WALK_DOWN:
+        self->mFacing = DMLK_FACING_DOWN;
+        self->mAnim.mId = DMLK_ANM_WALK;
+        self->mAnim.mFacing = DMLK_FACING_DOWN;
         break;
-    case 15:
-        *(s32*)(this_ + 0x98) = 2;
-        *(s32*)(this_ + 0x278) = 0;
-        *(u8*)(this_ + 0x284) = 2;
+    case DMLK_STATE_LOOK_UP:
+        self->mFacing = DMLK_FACING_UP;
+        self->mAnim.mId = DMLK_ANM_STAND;
+        self->mAnim.mFacing = DMLK_FACING_UP;
         break;
-    case 16:
+    case DMLK_STATE_PUSHED_BACK:
         dmlkEmitPuff(this_);
         break;
-    case 17:
-        *(s32*)(this_ + 0x98) = 3;
-        fn_800FEB78(this_ + 0x278, 1);
+    case DMLK_STATE_WALK_DOWN_2:
+        self->mFacing = DMLK_FACING_DOWN;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_WALK);
         break;
-    case 18:
-        fn_800FEB78(this_ + 0x278, 0);
+    case DMLK_STATE_STAND:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
-    case 19:
-        *(s32*)(this_ + 0x98) = 3;
-        fn_800FEB78(this_ + 0x278, 1);
-        *(f32*)(this_ + 0x44) = lbl_8053C7D8;
-        *(f32*)(this_ + 0x40) = lbl_8053C7D8;
-        *(f32*)(this_ + 0x3c) = lbl_8053C7D8;
+    case DMLK_STATE_HOP_IN_PLACE:
+        self->mFacing = DMLK_FACING_DOWN;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_WALK);
+        self->mVel.z = lbl_8053C7D8;
+        self->mVel.y = lbl_8053C7D8;
+        self->mVel.x = lbl_8053C7D8;
         break;
-    case 20: {
+    case DMLK_STATE_LEAVE: {
         s32 i;
-        fn_800FEB78(this_ + 0x278, 4);
-        *(s32*)(this_ + 0x23c) = 0;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
+        self->mHopTimer = 0;
         for (i = 0; i < 4; i++) {
             fn_80230498(i, (Vec*)GetPlayerPosition(i), 0x3f, 0xff, -0x80, -0x80, 1);
         }
         break;
     }
-    case 21:
-        *(s32*)(this_ + 0x98) = 2;
-        fn_800FEB78(this_ + 0x278, 0);
-        *(s32*)(this_ + 0x23c) = 0;
+    case DMLK_STATE_STAND_UP:
+        self->mFacing = DMLK_FACING_UP;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
+        self->mHopTimer = 0;
         break;
-    case 22:
-        fn_800FEB78(this_ + 0x278, 0);
-        *(s32*)(this_ + 0x23c) = 0;
+    case DMLK_STATE_ENTER:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
+        self->mHopTimer = 0;
         break;
-    case 23: {
-        fn_800FEB78(this_ + 0x278, 4);
-        *(bool*)(this_ + 0x231) = !*(bool*)(this_ + 0x231);
-        *(s32*)(this_ + 0x23c) = 0;
-        *(f32*)(this_ + 0x14) = lbl_8053C7D8;
+    case DMLK_STATE_HOP_ASIDE: {
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
+        self->mHopAside = !self->mHopAside;
+        self->mHopTimer = 0;
+        self->mPos.z = lbl_8053C7D8;
         fn_801F0E34(this_, 0x400c7, 0);
         break;
     }
-    case 24:
-        fn_800FEB78(this_ + 0x278, 0);
-        *(f32*)(this_ + 0x44) = lbl_8053C7D8;
-        *(f32*)(this_ + 0x40) = lbl_8053C7D8;
-        *(f32*)(this_ + 0x3c) = lbl_8053C7D8;
-        *(f32*)(this_ + 0x14) = lbl_8053C7D8;
+    case DMLK_STATE_HOP_ASIDE_LANDED:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
+        self->mVel.z = lbl_8053C7D8;
+        self->mVel.y = lbl_8053C7D8;
+        self->mVel.x = lbl_8053C7D8;
+        self->mPos.z = lbl_8053C7D8;
         break;
-    case 25:
+    case DMLK_STATE_HOP_UNTIL_HIT:
         fn_801F0E34(this_, 0x400c7, 0);
         break;
-    case 26:
-        fn_800FEB78(this_ + 0x278, 4);
-        *(f32*)(this_ + 0x14) = lbl_8053C7D8;
+    case DMLK_STATE_HOP_BACK:
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_HOP);
+        self->mPos.z = lbl_8053C7D8;
         break;
-    case 27:
-        *(s32*)(this_ + 0x98) = 3;
-        fn_800FEB78(this_ + 0x278, 0);
+    case DMLK_STATE_HOP_THREE_TIMES:
+        self->mFacing = DMLK_FACING_DOWN;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_STAND);
         break;
-    case 28:
+    case DMLK_STATE_HOP_AWAY:
         fn_801F0E34(this_, 0x400c7, 0);
         break;
-    case 34:
-        *(s32*)(this_ + 0x98) = 2;
-        fn_800FEB78(this_ + 0x278, 1);
+    case DMLK_STATE_WALK_UP:
+        self->mFacing = DMLK_FACING_UP;
+        fn_800FEB78((u8*)&self->mAnim, DMLK_ANM_WALK);
         break;
     }
-    *(s32*)(this_ + 0x238) = id;
+    self->mState = state;
 }
 #endif
 
