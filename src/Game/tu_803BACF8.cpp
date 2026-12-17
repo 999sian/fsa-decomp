@@ -103,7 +103,8 @@ static inline s32 cardBlockValid(const u8* const data) {
         sum += b;
         inv += ~b;
     }
-    return ((sum ^ *(const u32*)(data + 0xc0)) | (inv ^ *(const u32*)(data + 0xc4))) == 0;
+    u64 checksum = ((u64)sum << 32) | inv;
+    return checksum == *(const u64*)(data + 0xc0);
 }
 extern "C" s32 fn_803B933C(void* unused, void* slots, s32 idx);
 extern "C" u8 lbl_8050EC80[];
