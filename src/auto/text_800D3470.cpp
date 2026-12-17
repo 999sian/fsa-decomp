@@ -2534,76 +2534,77 @@ extern "C" void fn_800DC64C(u8* p, Unk800DC64CSrc* src) {
     }
 }
 
-extern "C" void fn_800DC934(u8* this_, Unk800DC64CSrc* src) {
-    this_[0x20] = src->m38();
-    *(s16*)(this_ + 0x8) = src->m20(0);
-    *(s16*)(this_ + 0xa) = src->m20(1);
-    *(s16*)(this_ + 0xc) = src->m20(2);
-    *(s16*)(this_ + 0xe) = src->m20(3);
-    u8* p = src->m41(0);
-    this_[0x22] = p[1];
-    this_[0x23] = p[2];
-    this_[0x24] = p[3];
-    this_[0x26] = p[5];
-    this_[0x27] = p[6];
-    this_[0x28] = p[7];
-    p = src->m41(1);
-    this_[0x2a] = p[1];
-    this_[0x2b] = p[2];
-    this_[0x2c] = p[3];
-    this_[0x2e] = p[5];
-    this_[0x2f] = p[6];
-    this_[0x30] = p[7];
-    p = src->m41(2);
-    this_[0x32] = p[1];
-    this_[0x33] = p[2];
-    this_[0x34] = p[3];
-    this_[0x36] = p[5];
-    this_[0x37] = p[6];
-    this_[0x38] = p[7];
-    p = src->m41(3);
-    this_[0x3a] = p[1];
-    this_[0x3b] = p[2];
-    this_[0x3c] = p[3];
-    this_[0x3e] = p[5];
-    this_[0x3f] = p[6];
-    this_[0x40] = p[7];
-    *(u32*)(this_ + 0x80) = *src->m49(0);
-    *(u32*)(this_ + 0x84) = *src->m49(1);
-    *(u32*)(this_ + 0x88) = *src->m49(2);
-    *(u32*)(this_ + 0x8c) = *src->m49(3);
-    *(u32*)(this_ + 0x10) = *src->m23(0);
-    *(u32*)(this_ + 0x14) = *src->m23(1);
-    *(u32*)(this_ + 0x18) = *src->m23(2);
-    *(u32*)(this_ + 0x1c) = *src->m23(3);
-    this_[0x72] = src->m32(0);
-    this_[0x73] = src->m32(1);
-    this_[0x74] = src->m32(2);
-    this_[0x75] = src->m32(3);
-    this_[0x76] = src->m35(0);
-    this_[0x77] = src->m35(1);
-    this_[0x78] = src->m35(2);
-    this_[0x79] = src->m35(3);
-    u8* dst = this_;
-    for (u32 i = 0; i < 4; i++) {
-        s16* s = src->m26(i);
-        *(s16*)(dst + 0x42) = s[0];
-        *(s16*)(dst + 0x44) = s[1];
-        *(s16*)(dst + 0x46) = s[2];
-        *(s16*)(dst + 0x48) = s[3];
-        dst += 8;
+// Copy the source TEV configuration while preserving the destination's stage register addresses.
+extern "C" void fn_800DC934(J3DTevBlock4* block, J3DTevBlock* source) {
+    block->mStageNum = source->getTevStageNum();
+    block->mTexIndices[0] = source->getTexNo(0);
+    block->mTexIndices[1] = source->getTexNo(1);
+    block->mTexIndices[2] = source->getTexNo(2);
+    block->mTexIndices[3] = source->getTexNo(3);
+    J3DTevStage* stage = source->getTevStage(0);
+    block->mStages[0].mTevColorOp = stage->mTevColorOp;
+    block->mStages[0].mTevColorAB = stage->mTevColorAB;
+    block->mStages[0].mTevColorCD = stage->mTevColorCD;
+    block->mStages[0].mTevAlphaOp = stage->mTevAlphaOp;
+    block->mStages[0].mTevAlphaAB = stage->mTevAlphaAB;
+    block->mStages[0].mTevSwapModeInfo = stage->mTevSwapModeInfo;
+    stage = source->getTevStage(1);
+    block->mStages[1].mTevColorOp = stage->mTevColorOp;
+    block->mStages[1].mTevColorAB = stage->mTevColorAB;
+    block->mStages[1].mTevColorCD = stage->mTevColorCD;
+    block->mStages[1].mTevAlphaOp = stage->mTevAlphaOp;
+    block->mStages[1].mTevAlphaAB = stage->mTevAlphaAB;
+    block->mStages[1].mTevSwapModeInfo = stage->mTevSwapModeInfo;
+    stage = source->getTevStage(2);
+    block->mStages[2].mTevColorOp = stage->mTevColorOp;
+    block->mStages[2].mTevColorAB = stage->mTevColorAB;
+    block->mStages[2].mTevColorCD = stage->mTevColorCD;
+    block->mStages[2].mTevAlphaOp = stage->mTevAlphaOp;
+    block->mStages[2].mTevAlphaAB = stage->mTevAlphaAB;
+    block->mStages[2].mTevSwapModeInfo = stage->mTevSwapModeInfo;
+    stage = source->getTevStage(3);
+    block->mStages[3].mTevColorOp = stage->mTevColorOp;
+    block->mStages[3].mTevColorAB = stage->mTevColorAB;
+    block->mStages[3].mTevColorCD = stage->mTevColorCD;
+    block->mStages[3].mTevAlphaOp = stage->mTevAlphaOp;
+    block->mStages[3].mTevAlphaAB = stage->mTevAlphaAB;
+    block->mStages[3].mTevSwapModeInfo = stage->mTevSwapModeInfo;
+    *(u32*)&block->mIndStages[0] = *(u32*)source->getIndTevStage(0);
+    *(u32*)&block->mIndStages[1] = *(u32*)source->getIndTevStage(1);
+    *(u32*)&block->mIndStages[2] = *(u32*)source->getIndTevStage(2);
+    *(u32*)&block->mIndStages[3] = *(u32*)source->getIndTevStage(3);
+    *(u32*)&block->mOrders[0] = *(u32*)source->getTevOrder(0);
+    *(u32*)&block->mOrders[1] = *(u32*)source->getTevOrder(1);
+    *(u32*)&block->mOrders[2] = *(u32*)source->getTevOrder(2);
+    *(u32*)&block->mOrders[3] = *(u32*)source->getTevOrder(3);
+    block->mKColorSels[0] = source->getTevKColorSel(0);
+    block->mKColorSels[1] = source->getTevKColorSel(1);
+    block->mKColorSels[2] = source->getTevKColorSel(2);
+    block->mKColorSels[3] = source->getTevKColorSel(3);
+    block->mKAlphaSels[0] = source->getTevKAlphaSel(0);
+    block->mKAlphaSels[1] = source->getTevKAlphaSel(1);
+    block->mKAlphaSels[2] = source->getTevKAlphaSel(2);
+    block->mKAlphaSels[3] = source->getTevKAlphaSel(3);
+    u8* entry = (u8*)block;
+    for (u32 index = 0; index < 4; index++) {
+        s16* sourceColor = (s16*)source->getTevColor(index);
+        *(s16*)(entry + 0x42) = sourceColor[0];
+        *(s16*)(entry + 0x44) = sourceColor[1];
+        *(s16*)(entry + 0x46) = sourceColor[2];
+        *(s16*)(entry + 0x48) = sourceColor[3];
+        entry += 8;
     }
-    u32 j;
-    for (j = 0, dst = this_; j < 4; j++) {
-        u8* s = src->m29(j);
-        dst[0x62] = s[0];
-        dst[0x63] = s[1];
-        dst[0x64] = s[2];
-        dst[0x65] = s[3];
-        dst += 4;
+    u32 index;
+    for (index = 0, entry = (u8*)block; index < 4; index++) {
+        u8* sourceColor = (u8*)source->getTevKColor(index);
+        entry[0x62] = sourceColor[0];
+        entry[0x63] = sourceColor[1];
+        entry[0x64] = sourceColor[2];
+        entry[0x65] = sourceColor[3];
+        entry += 4;
     }
-    for (u32 i = 0; i < 4; i++) {
-        this_[0x7a + i] = *src->m46(i);
+    for (u32 index = 0; index < 4; index++) {
+        *(u8*)&block->mSwapModeTables[index] = *(u8*)source->getTevSwapModeTable(index);
     }
 }
 
