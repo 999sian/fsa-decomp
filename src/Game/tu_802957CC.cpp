@@ -281,6 +281,31 @@ struct HousObj {
     u16 tiles[6][6];           // 0x3B0: the house's own tiles, by column
 };
 
+enum HousType {
+    HOUS_HOUSE,       // one door, at the bottom
+    HOUS_ROOM,        // a door at the top and one at the bottom
+    HOUS_HOUSE3       // always open
+};
+
+// The actor's constants, from lbl_8046C238 on. Each model comes in two parts; the second
+// is drawn one layer higher.
+struct HousRodata {
+    f32 offsets[4][3][3];              // 0x00
+    char house2[0x10];                 // 0x90: house2_smp.bin, door shut
+    char house[0x10];                  // 0xA0: house_smp.bin
+    char house1[0x10];                 // 0xB0: house1_smp.bin
+    char room2Top[0x10];               // 0xC0: room2_u_smp.bin, door shut
+    char room3Top[0x10];               // 0xD0: room3_u_smp.bin
+    char roomTop[0x10];                // 0xE0: room_u_smp.bin
+    char room1Top[0x10];               // 0xF0: room1_u_smp.bin
+    char room2Bottom[0x10];            // 0x100: room2_smp.bin, door shut
+    char room3Bottom[0x10];            // 0x110: room3_smp.bin
+    char roomBottom[0x10];             // 0x120: room_smp.bin
+    char room1Bottom[0x10];            // 0x130: room1_smp.bin
+    char house3[0x10];                 // 0x140: house3_smp.bin
+    char house31[0x10];                // 0x150: house31_smp.bin
+};
+
 struct HOUSLinks {
     u8 unk_000[0x25c];
     s32 outgoing[4];
