@@ -22,8 +22,10 @@ struct ResetData {
     u8 mBytes[32];
 };
 
-static inline ResetData* getResetData() { return (ResetData*)(lbl_80529DEC + 0x216); }
-static inline ResetData* getSaveRegion() { return (ResetData*)0x80700000; }
+struct ResetGameInfo {
+    u8 _000[0x216];
+    ResetData mResetData;
+};
 
 extern "C" void fn_802B1558(void) {
     JUTXfb::getManager()->clearIndex();
