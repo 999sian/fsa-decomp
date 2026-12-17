@@ -28,6 +28,22 @@ extern f32 lbl_80541AB0;
 extern f32 lbl_80541AB4;
 extern f32 lbl_80541AB8;
 extern "C" void* GetActorPool(void);
+
+// Fireball launcher: spawns a 'FIRE' actor every time mTimer runs out.
+class FireLauncher : public Actor {
+public:
+    /* 0x230 */ JGeometry::TVec3f mSpawnPos;
+    /* 0x23c */ f32 mProbability;
+    /* 0x240 */ s32 mTimer;
+    /* 0x244 */ u8 mBaseInterval;
+    /* 0x245 */ u8 mRandomInterval;
+    /* 0x248 */ u32 mDirection;
+    /* 0x24c */ u32 mFireParam;
+    /* 0x250 */ u32 mSpeed;
+    /* 0x254 */ u8 m254;
+    /* 0x255 */ u8 m255;
+};
+
 static inline f32 rand01(void) {
     u32* s = (u32*)(lbl_8053AAF8 + 0xb4);
     *s = *s * 0x19660du + 0x3c6ef35fu;
@@ -90,7 +106,7 @@ extern "C" void fn_8031FDC0(void* this_) {
     }
 }
 
-#pragma opt_common_subs off
+#pragma opt_common_subs reset
 extern "C" void fn_80320024(void* this_) {
     u8* obj = (u8*)this_;
     *(u32*)(obj + 0x24c) = 0;
@@ -101,18 +117,14 @@ extern "C" void fn_80320024(void* this_) {
     f32 probability = 0.5f;
     *(JGeometry::TVec3f*)(obj + 0x230) = *(JGeometry::TVec3f*)(obj + 0xc);
     *(f32*)(obj + 0x23c) = probability;
-    *(u8*)(obj + 0x244) = (*(u32*)(obj + 0x90) >> 8) & 0xff;
-    *(u8*)(obj + 0x245) = (*(u32*)(obj + 0x90) >> 16) & 0xff;
-    f32 n;
-    f32 r = ((JMath::TRandom_fast_*)(lbl_8053AAF8 + 0xb4))->get_ufloat_1();
-    n = *(u8*)(obj + 0x245);
-    *(s32*)(obj + 0x240) = n * r;
-    *(u8*)(obj + 0x254) = (*(u32*)(obj + 0x90) >> 24) & 1;
-    *(u8*)(obj + 0x255) = (*(u32*)(obj + 0x90) >> 25) & 1;
+    obj[0x244] = (*(u32*)(obj + 0x90) >> 8) & 0xff;
+    obj[0x245] = (*(u32*)(obj + 0x90) >> 16) & 0xff;
+    *(s32*)(obj + 0x240) = (s32)((f32)obj[0x245] * rand01());
+    obj[0x254] = (*(u32*)(obj + 0x90) >> 24) & 1;
+    obj[0x255] = (*(u32*)(obj + 0x90) >> 25) & 1;
     u32 v = *(u32*)(obj + 0x90);
     u32 t = ((v & 0x30) ^ 0x20) | 0xf;
-    *(u32*)(obj + 0x24c) = (v & 0xF8000000) | (t | (*(u32*)(obj + 0x250) << 6)) | (*(u8*)(obj + 0x255) << 16);
+    *(u32*)(obj + 0x24c) = (v & 0xF8000000) | (t | (*(u32*)(obj + 0x250) << 6)) | (obj[0x255] << 16);
     *(u32*)(obj + 0x248) = ((*(u32*)(obj + 0x90) >> 4) & 3) ^ 2;
 }
-#pragma opt_common_subs reset
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
