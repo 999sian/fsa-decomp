@@ -170,13 +170,7 @@ extern "C" s32 fn_8013056C(char*, s32, s32, s32);
 #pragma dont_inline reset
 extern const f32 lbl_8053CC88;
 extern const f32 lbl_8053CC8C;
-struct MRMTEvent {
-    u16 id;
-    u16 pad;
-    s32 mode;
-    s32 value;
-};
-extern "C" u8 lbl_8049EA58[];
+extern "C" u8 lbl_8049EA58[]; /* MrmtMessage[MRMT_MESSAGE_COUNT] */
 extern "C" void* fn_802D6A9C(void);
 extern "C" u8 fn_802D800C(void* a, s32 b);
 extern "C" void fn_80125BF4(void);
