@@ -52,7 +52,12 @@ struct DgtlObj {
     /* 0x0B0 */ u32 hitFlags;
     /* 0x0B4 */ u8 pad0B4[0xbc - 0xb4];
     /* 0x0BC */ s32 field_0BC;
-    /* 0x0C0 */ u8 pad0C0[0x196 - 0xc0];
+    /* 0x0C0 */ u8 pad0C0[0xd8 - 0xc0];
+    /* 0x0D8 */ s32 hitTimer;
+    /* 0x0DC */ s32 hitDuration;
+    /* 0x0E0 */ u8 pad0E0[0x108 - 0xe0];
+    /* 0x108 */ s32 actorHealth;     // Actor's own health: set to 10000 every frame, so less means it was just hurt
+    /* 0x10C */ u8 pad10C[0x196 - 0x10c];
     /* 0x196 */ u8 field_196;
     /* 0x197 */ u8 pad197[0x230 - 0x197];
     /* 0x230 */ s32 state;           // DgtlState
