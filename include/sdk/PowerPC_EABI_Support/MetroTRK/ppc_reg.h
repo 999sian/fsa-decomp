@@ -22,6 +22,12 @@ typedef struct Float_PPC {
 	u64 FPECR;
 } Float_PPC;
 
+enum {
+	TRK_FP_REGISTER_FPSCR = 32,
+	TRK_FP_REGISTER_FPECR = 33,
+	TRK_MSR_FP_ENABLE = 0x2000
+};
+
 typedef struct Extended1_PPC_6xx_7xx {
 	// u8 pad[0x168];
 	u32 SR[16];
