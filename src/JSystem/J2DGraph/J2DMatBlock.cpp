@@ -1748,41 +1748,42 @@ J2DTevBlock16::~J2DTevBlock16()
     }
 }
 
+// Resets the TEV block to its default stages, colors, and resource slots.
 void J2DTevBlock16::initialize()
 {
-    for (int i = 0; i < 8; i++) {
-        mTexIndices[i] = -1;
+    for (int texture = 0; texture < 8; texture++) {
+        mTexIndices[texture] = -1;
     }
     mFontNo = -1;
-    for (int i = 0; i < 16; i++) {
-        mOrders[i].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
+    for (int order = 0; order < 16; order++) {
+        mOrders[order].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
     }
-    for (int i = 0; i < 4; i++) {
-        mColors[i] = j2dDefaultTevColor;
+    for (int color = 0; color < 4; color++) {
+        mColors[color] = j2dDefaultTevColor;
     }
     mStageNum = 1;
-    for (int i = 0; i < 16; i++) {
-        mStages[i].setStageNo(i);
+    for (int stage = 0; stage < 16; stage++) {
+        mStages[stage].setStageNo(stage);
     }
-    for (int i = 0; i < 4; i++) {
-        mKColors[i] = j2dDefaultTevKColor;
+    for (int color = 0; color < 4; color++) {
+        mKColors[color] = j2dDefaultTevKColor;
     }
-    for (int i = 0; i < 16; i++) {
-        mKColorSels[i] = -1;
-        mKAlphaSels[i] = -1;
+    for (int stage = 0; stage < 16; stage++) {
+        mKColorSels[stage] = -1;
+        mKAlphaSels[stage] = -1;
     }
-    for (int i = 0; i < 3; i++) {
+    for (int table = 0; table < 3; table++) {
         const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
         u8 green = info.mG;
         green &= 0xff;
-        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
+        mSwapModeTables[table]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
-    for (int i = 0; i < 16; i++) {
-        mIndStages[i].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
+    for (int stage = 0; stage < 16; stage++) {
+        mIndStages[stage].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
     }
-    for (int i = 0; i < 8; i++) {
-        mPalettes[i] = nullptr;
+    for (int palette = 0; palette < 8; palette++) {
+        mPalettes[palette] = nullptr;
     }
     mFont = nullptr;
     mFontUndeleteFlag = 0;
