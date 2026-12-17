@@ -630,6 +630,17 @@ static inline void bindMessageBoxPanes(u8* p) {
     }
 }
 
+// Binds the message box to the `n` panes called `names`
+static inline void bindMessageBox(u8* p, const u64* names, s32 n) {
+    const u64* name;
+    s32 i;
+    for (i = 0, name = names; i < n; i++, name++) {
+        J2DPane* screen = *(J2DPane**)(p + 4);
+        J2DPane* pane = screen->search(*name);
+        fn_804023D0(*(void**)(p + 0x20), pane, p[0x196 + i]);
+    }
+}
+
 // Whether file `slot`'s flag is set
 static inline bool isFileFlagged(const u8* p, s32 slot) {
     return (p[0x115] & (u8)(1 << slot)) ? true : false;
@@ -2713,8 +2724,9 @@ extern "C" void fn_803C4628(u8* p) {
         fn_80402628(files->slot[*(s32*)(p + 0xa4)], b, files->slot[*(s32*)(p + 0xa4)][0x28], 0);
         bindFileSlot(p, files, *(s32*)(p + 0xa4));
         if (*(s16*)(p + 0xd8) == end) {
+            f32 firstX = *(f32*)(files->slot[0] + 0xc);
             PaneState_MoveFromCenter(files->slot[*(s32*)(p + 0xa4)], lbl_80543498,
-                                     paneCenterX(files->slot[0]) - paneCenterX(files->slot[*(s32*)(p + 0xa4)]));
+                                     firstX - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc));
             *(s16*)(files->slot[*(s32*)(p + 0xa4)] + 0x20) = 0;
             (*(J2DPane**)(files->slot[*(s32*)(p + 0xa4)] + 4))->setAlpha(0);
             bindFileSlot(p, files, *(s32*)(p + 0xa4));
@@ -2728,7 +2740,7 @@ extern "C" void fn_803C4628(u8* p) {
             *(s32*)(p + 0x80) = 0;
         }
         s32 slot = *(s32*)(p + 0xa4);
-        bool flagged = isFileFlagged(p, slot);
+        bool flagged = (p[0x115] & (u8)(1 << slot)) != 0;
         if (flagged) {
             fn_803BC6F0((char*)p, slot, lbl_80543478 - (f32)(*(s16*)(p + 0xd8) - a) / (f32)b);
         }
@@ -2737,12 +2749,7 @@ extern "C" void fn_803C4628(u8* p) {
     if (*(s16*)(p + 0xd8) > c) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), d, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x20), d, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
-        const u64* name;
-        s32 i;
-        for (i = 0, name = sMessageBoxNames; i < 9; i++, name++) {
-            J2DPane* pane = (*(J2DPane**)(p + 4))->search(*name);
-            fn_804023D0(*(void**)(p + 0x20), pane, p[0x196 + i]);
-        }
+        bindMessageBoxPanes(p);
     }
 
     if (*(s16*)(p + 0xd8) > e) {
