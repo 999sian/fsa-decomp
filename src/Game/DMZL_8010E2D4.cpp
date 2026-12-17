@@ -1221,7 +1221,7 @@ static inline void DMZLSpawnEffectAtCenter(u8* p) {
     *(u32*)&box.i.y = *(u32*)(camera + 0xd0);
     *(u32*)&box.f.x = *(u32*)(camera + 0xd4);
     *(u32*)&box.f.y = *(u32*)(camera + 0xd8);
-    f32 y, x;
+    f32 x, y;
     DMZLBoxCenterXY(&box, x, y);
     pos.set(x, y, 0.0f);
     SpawnParticleEffect(*(u32*)(p + 4), &pos, lbl_8053C550, 0xc5, 0, 0, 0, 0, 1);
