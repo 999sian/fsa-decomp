@@ -298,93 +298,95 @@ static inline void orbitPoint(f32& x, f32& y, const u8* p, const s16 angle, cons
 }
 extern "C" const f32 lbl_8053E3A4;
 extern "C" const f32 lbl_8053E3A8;
-extern "C" void fn_801979C4(u8* p) {
-    f32 y;
-    f32 x;
-    s32 id;
+extern "C" void fn_801979C4(u8* formationActor) {
+    // Move into formation, then fade out and spawn the next ZLD2 actor.
+    f32 deltaY;
+    f32 deltaX;
+    s32 successorHandle;
     for (s32 i = 0; i < 13; i++) {
-        UpdateEmitterPosition(*(void**)(p + 0x304 + i * 4), p + 0xc, 0, 4, 1);
+        UpdateEmitterPosition(*(void**)(formationActor + 0x304 + i * 4), formationActor + 0xc, 0, 4, 1);
     }
-    *(s32*)(p + 0x254) += 1;
-    if (*(s32*)(p + 0x254) > 5) *(s32*)(p + 0x254) = 0;
-    switch (*(s32*)(p + 0x230)) {
+    *(s32*)(formationActor + 0x254) += 1;
+    if (*(s32*)(formationActor + 0x254) > 5) *(s32*)(formationActor + 0x254) = 0;
+    switch (*(s32*)(formationActor + 0x230)) {
     case 0x4a:
-        *(f32*)(p + 0x26c) = lbl_8053E38C;
-        *(s32*)(p + 0x230) = 0x4a;
+        *(f32*)(formationActor + 0x26c) = lbl_8053E38C;
+        *(s32*)(formationActor + 0x230) = 0x4a;
+        // Fall through to the height check.
     case 0x4b:
-        if ((f32)fabs(*(f32*)(p + 0x26c) - *(f32*)(p + 0x14)) < lbl_8053E370) {
-            fn_801F0E34(p, 0x50009, 0);
-            *(s32*)(p + 0x230) = 0x4c;
+        if ((f32)fabs(*(f32*)(formationActor + 0x26c) - *(f32*)(formationActor + 0x14)) < lbl_8053E370) {
+            fn_801F0E34(formationActor, 0x50009, 0);
+            *(s32*)(formationActor + 0x230) = 0x4c;
         }
         break;
     case 0x4c: {
-        u16 angle = lbl_804A2880[*(u16*)(p + 0x94)];
-        x = *(f32*)(p + 0x280);
-        x += lbl_8053E3A0 * JMASinShort(angle);
-        y = *(f32*)(p + 0x284);
-        y += lbl_8053E3A0 * JMACosShort(angle);
-        f32 py = *(f32*)(p + 0x10) - *(f32*)(p + 0x14);
-        f32 px = *(f32*)(p + 0xc);
-        x -= px;
-        y -= py;
-        f32 direction = JMAAtan2Radian(x, y);
-        s16 shortDir = direction * lbl_8053E3A4;
-        *(f32*)(p + 0x274) = lbl_8053E3A8 * JMASinShort(shortDir);
-        direction = JMAAtan2Radian(x, y);
-        shortDir = direction * lbl_8053E3A4;
-        *(f32*)(p + 0x278) = lbl_8053E3A8 * JMACosShort(shortDir);
-        if (std::sqrtf(x * x + y * y) < lbl_8053E3A8) {
+        u16 angle = lbl_804A2880[*(u16*)(formationActor + 0x94)];
+        deltaX = *(f32*)(formationActor + 0x280);
+        deltaX += lbl_8053E3A0 * JMASinShort(angle);
+        deltaY = *(f32*)(formationActor + 0x284);
+        deltaY += lbl_8053E3A0 * JMACosShort(angle);
+        f32 groundY = *(f32*)(formationActor + 0x10) - *(f32*)(formationActor + 0x14);
+        f32 positionX = *(f32*)(formationActor + 0xc);
+        deltaX -= positionX;
+        deltaY -= groundY;
+        f32 headingRadians = JMAAtan2Radian(deltaX, deltaY);
+        s16 headingAngle = headingRadians * lbl_8053E3A4;
+        *(f32*)(formationActor + 0x274) = lbl_8053E3A8 * JMASinShort(headingAngle);
+        headingRadians = JMAAtan2Radian(deltaX, deltaY);
+        headingAngle = headingRadians * lbl_8053E3A4;
+        *(f32*)(formationActor + 0x278) = lbl_8053E3A8 * JMACosShort(headingAngle);
+        if (std::sqrtf(deltaX * deltaX + deltaY * deltaY) < lbl_8053E3A8) {
             lbl_8053ABA0++;
-            *(s32*)(p + 0x230) = 0x4d;
-            *(f32*)(p + 0x27c) = lbl_8053E388;
-            *(f32*)(p + 0x278) = lbl_8053E388;
-            *(f32*)(p + 0x274) = lbl_8053E388;
-            *(f32*)(p + 0x44) = lbl_8053E388;
-            *(f32*)(p + 0x40) = lbl_8053E388;
-            *(f32*)(p + 0x3c) = lbl_8053E388;
+            *(s32*)(formationActor + 0x230) = 0x4d;
+            *(f32*)(formationActor + 0x27c) = lbl_8053E388;
+            *(f32*)(formationActor + 0x278) = lbl_8053E388;
+            *(f32*)(formationActor + 0x274) = lbl_8053E388;
+            *(f32*)(formationActor + 0x44) = lbl_8053E388;
+            *(f32*)(formationActor + 0x40) = lbl_8053E388;
+            *(f32*)(formationActor + 0x3c) = lbl_8053E388;
         }
         break;
     }
     case 0x4d:
         if (lbl_8053ABA4 == 1) {
-            s32 index = *(u16*)(p + 0x94) * 3;
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 0))[index], 0, 5, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 2))[index], 0, 5, 0, 0, 1);
-            SpawnParticleEffect(*(u32*)(p + 4), p + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 4))[index], 0, 5, 0, 0, 1);
-            *(s32*)(p + 0x248) = 0;
-            *(s32*)(p + 0x230) = 0x4e;
+            s32 effectOffset = *(u16*)(formationActor + 0x94) * 3;
+            SpawnParticleEffect(*(u32*)(formationActor + 4), formationActor + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 0))[effectOffset], 0, 5, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(formationActor + 4), formationActor + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 2))[effectOffset], 0, 5, 0, 0, 1);
+            SpawnParticleEffect(*(u32*)(formationActor + 4), formationActor + 0xc, lbl_8053E370, ((const u16*)((const u8*)lbl_804A28D8 + 4))[effectOffset], 0, 5, 0, 0, 1);
+            *(s32*)(formationActor + 0x248) = 0;
+            *(s32*)(formationActor + 0x230) = 0x4e;
         }
         break;
     case 0x4e:
-        *(s32*)(p + 0x248) += 1;
-        fn_801F0E34(p, 0x5000b, 0);
-        fn_801F71A4((f32*)(p + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
-        if (*(s32*)(p + 0x248) == 60) {
-            *(s32*)(p + 0x24c) = 1;
-            u8* e = *(u8**)(p + 0x304);
-            if (e) {
-                *(u32*)(e + 0xf4) |= 1;
-                *(s32*)(e + 0x24) = 1;
-                *(void**)(p + 0x304) = 0;
+        *(s32*)(formationActor + 0x248) += 1;
+        fn_801F0E34(formationActor, 0x5000b, 0);
+        fn_801F71A4((f32*)(formationActor + 0x270), lbl_8053E388, lbl_8053E374, lbl_8053E384);
+        if (*(s32*)(formationActor + 0x248) == 60) {
+            *(s32*)(formationActor + 0x24c) = 1;
+            JPABaseEmitter* emitter = *(JPABaseEmitter**)(formationActor + 0x304);
+            if (emitter) {
+                emitter->mFlags |= JPAEMIT_StopEmitting;
+                emitter->mMaxFrame = 1;
+                *(void**)(formationActor + 0x304) = 0;
             }
-            e = *(u8**)(p + 0x308);
-            if (e) {
-                *(u32*)(e + 0xf4) |= 1;
-                *(s32*)(e + 0x24) = 1;
-                *(void**)(p + 0x308) = 0;
+            emitter = *(JPABaseEmitter**)(formationActor + 0x308);
+            if (emitter) {
+                emitter->mFlags |= JPAEMIT_StopEmitting;
+                emitter->mMaxFrame = 1;
+                *(void**)(formationActor + 0x308) = 0;
             }
         }
-        if (*(s32*)(p + 0x248) == 330) {
-            id = Actor_CreateByID(GetActorPool(), 0x5a4c4432, *(s32*)(p + 4), p + 0xc, (*(u16*)(p + 0x94) << 4) | 3, -1, -1);
-            if (id >= 0) {
-                u8* child = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-                if (child) {
-                    *(f32*)(child + 0x280) = *(f32*)(p + 0x280);
-                    *(f32*)(child + 0x284) = *(f32*)(p + 0x284);
-                    *(f32*)(child + 0x288) = *(f32*)(p + 0x288);
+        if (*(s32*)(formationActor + 0x248) == 330) {
+            successorHandle = Actor_CreateByID(GetActorPool(), 0x5a4c4432, *(s32*)(formationActor + 4), formationActor + 0xc, (*(u16*)(formationActor + 0x94) << 4) | 3, -1, -1);
+            if (successorHandle >= 0) {
+                u8* successor = (u8*)ActorPool_GetByHandle(GetActorPool(), successorHandle);
+                if (successor) {
+                    *(f32*)(successor + 0x280) = *(f32*)(formationActor + 0x280);
+                    *(f32*)(successor + 0x284) = *(f32*)(formationActor + 0x284);
+                    *(f32*)(successor + 0x288) = *(f32*)(formationActor + 0x288);
                 }
             }
-            *(u8*)(p + 0x11c) = 0;
+            *(u8*)(formationActor + 0x11c) = 0;
         }
         break;
     }
