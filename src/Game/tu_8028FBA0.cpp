@@ -279,10 +279,45 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
         return false;
     }
     if (state == 0x21 && S32(p, 0x3b4) >= 8) {
-        fn_80290070_warpTo(p, b);
+        {
+            S32(p, 0xce0) = S32(p, 0x3b4);
+            VEC(p, 0xcc8) = VEC(p, 0x8);
+            S32(p, 0x3b4) = 0;
+            S32(p, 0xce4) = 0;
+            VEC(p, 0x8) = *b;
+            VEC(p, 0xcbc) = VEC(p, 0xcd4) = VEC(p, 0x8);
+            F32(p, 0x10) = lbl_805405B4;
+        }
         fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
         fn_80290E90_inline(p);
-        fn_80290D58_inline(p);
+        {
+            if (!(u8)fn_80241E28(p, S32(p, 0xce0), &VEC(p, 0xcc8))) {
+                VEC(p, 0xd1c) = VEC(p, 0xcbc) = VEC(p, 0x8);
+            }
+            if (S32(p, 0xcf4) == 0x14 && S32(p, 0x3b4) >= 8) {
+                S32(p, 0xbd8) = 0x258;
+                U8(p, 0xbdc) = 1;
+            }
+            if ((u8)fn_80240D64(p)) {
+                S32(p, 0x11f0) = 5;
+            }
+            U8(p, 0xce8) = 0;
+            S32(p, 0xcf8) = S32(p, 0xcf4);
+            S32(p, 0xcf4) = 0x29;
+            S32(p, 0x468) = 0x3c;
+            U8(p, 0xced) = 0;
+            fn_80241454(p, 1);
+            U8(p, 0x1216) = 0;
+            fn_8024BAEC(p);
+            fn_8030BD3C((void*)S32(p, 0xbec), S32(p, 0x4));
+            if (fn_802486A0(p) != 4 && fn_802486A0(p) != 5) {
+                fn_80248004(p, 5, 1);
+            }
+            fn_80248604(p);
+            U8(p, 0xceb) = 0;
+            U8(p, 0x400) = 0;
+            U8(p, 0xcec) = 0;
+        }
         return true;
     }
     if (fn_80270A8C(p)) {
@@ -498,15 +533,16 @@ bool fn_80290070(char* p, s32 mode, const JGeometry::TVec3<f32>* a, const JGeome
                     }
                 }
             }
-            if (S32(p, 0xcf4) == 0x1e) {
+            s32 current = S32(p, 0xcf4);
+            if (current == 0x1e) {
                 state = 2;
-            } else if (S32(p, 0xcf4) == 0xf) {
+            } else if (current == 0xf) {
                 state = 2;
-            } else if (S32(p, 0xcf4) == 0x27) {
+            } else if (current == 0x27) {
                 state = 1;
-            } else if ((S32(p, 0xcf4) == 6 || S32(p, 0xcf4) == 0xb) && S32(p, 0xce0) > 8) {
+            } else if ((current == 6 || current == 0xb) && S32(p, 0xce0) > 8) {
                 state = 2;
-            } else if (S32(p, 0xcf4) == 0x13 || S32(p, 0xcf4) == 0x16) {
+            } else if (current == 0x13 || current == 0x16) {
                 if (S32(p, 0xce4) < 8) {
                     state = 0;
                 }
