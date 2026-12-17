@@ -71,22 +71,9 @@ extern "C" void fn_801C1768(u8* this_) {
     *(s32*)(this_ + 0x248) = 4;
 }
 
-// SLGE: spawn four SLK2 slugs whose kinds are picked at random in [lo, hi].
-static inline s32 slgeRandRange(s32 lo, s32 hi) {
-    return lo + fn_801CD664(hi - lo + 1);
-}
-static inline void slgeSpawnSlugs(const u8* p, s32 lo, s32 hi) {
-    s32 range = hi - lo;
-    for (s32 i = 0; i < 4; i++) {
-        u32 arg = fn_801C5660(8, 0, lo + fn_801CD664(range + 1), 0, 0);
-        s32 id = Actor_CreateByID(GetActorPool(), 0x534c4b32, *(u32*)(p + 4), (f32*)(p + 0xc), arg, -1, -1);
-        if (id >= 0) {
-            void* actor = ActorPool_GetByHandle(GetActorPool(), id);
-            if (actor != NULL) {
-                ((void (*)(void*))fn_801C26D8)(actor);
-            }
-        }
-    }
+// A random number from 0 to max, max included.
+static inline s32 slgeRandUpTo(s32 max) {
+    return fn_801CD664(max + 1);
 }
 
 #pragma opt_lifetimes off
