@@ -317,7 +317,7 @@ extern "C" void fn_80165730(char* p) {
      }
      if(fn_801F2618(p,0,0)) {
        if((*(u16*)(p+0x94))==2 || (*(u16*)(p+0x94))==4) Actor_CreateByID(GetActorPool(),'BLZE',(*(s32*)(p+0x4)),p+0xc,(*(s32*)(p+0x90))&3,-1,-1);
-       s32 one=1; s32 zero=0;
+       s32 one=1; u32 zero=0;
        (*(s32*)(p+0x26c))=one;(*(s32*)(p+0x108))=zero;
        if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
        (*(f32*)(p+0x44))=(*(f32*)(p+0x40))=(*(f32*)(p+0x3c))=lbl_8053D7C8; (*(s32*)(p+0x258))=0;(*(s32*)(p+0x244))=0;(*(s32*)(p+0x230))=2;
@@ -329,7 +329,7 @@ extern "C" void fn_80165730(char* p) {
    break;
  case 1: {
    if(!((*(s32*)(p+0x248))&1)){(*(s32*)(p+0x258))++;const s32* directions=table->directions;(*(s32*)(p+0x258))&=3;(*(s32*)(p+0x98))=directions[(*(s32*)(p+0x258))];}
-   s32 one=1; s32 zero=0;
+   s32 one=1; u32 zero=0;
    if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;}
    fn_801F71A4(&(*(f32*)(p+0x234)),lbl_8053D7C8,lbl_8053D7D4,lbl_8053D7E4);
    (*(f32*)(p+0x44))-=lbl_8053D7E8;
@@ -344,7 +344,7 @@ extern "C" void fn_80165730(char* p) {
    if((*(s32*)(p+0x258))==6 && (*(s32*)(p+0x244))<3)(*(s32*)(p+0x26c))=2;
    break;
  case 4:
-   if((*(s32*)(p+0x244))==0){s32 one=1; s32 zero=0; if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;} (*(u8*)(p+0x11c))=0;}
+   if((*(s32*)(p+0x244))==0){s32 one=1; u32 zero=0; if((*(void**)(p+0x278))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x278)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x278))=(void*)zero;} if((*(void**)(p+0x27c))){JPABaseEmitter* emitter=(JPABaseEmitter*)(*(void**)(p+0x27c)); emitter->mFlags|=1; emitter->mMaxFrame=one; (*(void**)(p+0x27c))=(void*)zero;} (*(u8*)(p+0x11c))=0;}
    break;
  }
  if((*(s32*)(p+0x244))>0) (*(s32*)(p+0x244))--; if((*(s32*)(p+0x248))>0) (*(s32*)(p+0x248))--; if((*(s32*)(p+0x24c))>0) (*(s32*)(p+0x24c))--; if((*(s32*)(p+0x250))>0) (*(s32*)(p+0x250))--; if((*(s32*)(p+0x254))>0) (*(s32*)(p+0x254))--;
@@ -379,90 +379,91 @@ static inline BOOL arrwTick(char* p) {
     return FALSE;
 }
 
-extern "C" BOOL fn_8016636C(char* p, s32 room, void* pos) {
-    u32 id = *(u32*)(p + 0x198);
-    u8* mgr = fn_8020D58C();
-    int roomLater = room;
-    if (fn_8020D6AC(mgr + 4 + mgr[1] * 0x784, room, pos, id, lbl_804662E8) == 1) {
+// Tests whether the arrow is blocked at the given point and updates its tile-blocking timers.
+extern "C" BOOL fn_8016636C(char* arrow, s32 room, void* point) {
+    u32 arrowHandle = *(u32*)(arrow + 0x198);
+    HitRectMgr* hitRects = (HitRectMgr*)fn_8020D58C();
+    int lookupRoom = room;
+    if (fn_8020D6AC(&hitRects->lists[hitRects->other], room, point, arrowHandle, lbl_804662E8) == 1) {
         return TRUE;
     }
-    s32 kind = fn_8022461C(pos, room);
-    s32 attr = fn_80226850(pos, room);
-    if ((u32)(kind - 0x10) <= 7 || (attr >= 0x140 && attr <= 0x15f)) {
-        *(s32*)(p + 0x23c) = 0;
-        *(u8*)(p + 0x238) = 1;
+    s32 tileKind = fn_8022461C(point, room);
+    s32 tileId = fn_80226850(point, room);
+    if ((u32)(tileKind - 0x10) <= 7 || (tileId >= 0x140 && tileId <= 0x15f)) {
+        *(s32*)(arrow + 0x23c) = 0;
+        *(u8*)(arrow + 0x238) = 1;
         return FALSE;
     }
-    if ((*(u16*)(p + 0x94) == 0 || *(u16*)(p + 0x94) == 4) && attr >= 0x40 && attr <= 0x9a) {
+    if ((*(u16*)(arrow + 0x94) == 0 || *(u16*)(arrow + 0x94) == 4) && tileId >= 0x40 && tileId <= 0x9a) {
         return FALSE;
     }
-    if ((u32)(attr - 0x230) <= 1 || attr == 0x234) {
-        *(u8*)(p + 0x238) = 0;
+    if ((u32)(tileId - 0x230) <= 1 || tileId == 0x234) {
+        *(u8*)(arrow + 0x238) = 0;
         return FALSE;
     }
-    if (kind != 0 && kind != 4 && kind != 5 && kind != 6 && kind != 7 && kind != 2 && kind != 3 &&
-        kind != 0x50 && kind != 0xe && kind != 0xc && kind != 0x27 && kind != 0x28 && kind != 0x29 &&
-        kind != 0x2a && kind != 0x2b && kind != 0x2c && kind != 0x2d && kind != 0x2e && kind != 0x2f &&
-        kind != 0x20 && kind != 0xd && kind != 0x39 && kind != 0x3a && kind != 0x3b && kind != 0x4c &&
-        kind != 0x4d && kind != 0x4e && kind != 0x4f && kind != 0x24) {
-        if ((u32)(kind - 7) <= 1 || kind == 0xa) {
-            if (*(s32*)(p + 0x98) == 1) {
+    if (tileKind != 0 && tileKind != 4 && tileKind != 5 && tileKind != 6 && tileKind != 7 && tileKind != 2 && tileKind != 3 &&
+        tileKind != 0x50 && tileKind != 0xe && tileKind != 0xc && tileKind != 0x27 && tileKind != 0x28 && tileKind != 0x29 &&
+        tileKind != 0x2a && tileKind != 0x2b && tileKind != 0x2c && tileKind != 0x2d && tileKind != 0x2e && tileKind != 0x2f &&
+        tileKind != 0x20 && tileKind != 0xd && tileKind != 0x39 && tileKind != 0x3a && tileKind != 0x3b && tileKind != 0x4c &&
+        tileKind != 0x4d && tileKind != 0x4e && tileKind != 0x4f && tileKind != 0x24) {
+        if ((u32)(tileKind - 7) <= 1 || tileKind == 0xa) {
+            if (*(s32*)(arrow + 0x98) == 1) {
                 return FALSE;
             }
-            return arrwTick(p);
+            return arrwTick(arrow);
         }
-        if (kind == 6 || kind == 9 || kind == 0xb) {
-            if (*(s32*)(p + 0x98) == 0) {
+        if (tileKind == 6 || tileKind == 9 || tileKind == 0xb) {
+            if (*(s32*)(arrow + 0x98) == 0) {
                 return FALSE;
             }
-            return arrwTick(p);
+            return arrwTick(arrow);
         }
-        if (kind == 4) {
-            if (*(s32*)(p + 0x98) == 2) {
+        if (tileKind == 4) {
+            if (*(s32*)(arrow + 0x98) == 2) {
                 return FALSE;
             }
-            return arrwTick(p);
+            return arrwTick(arrow);
         }
-        if (kind == 5) {
-            if (*(s32*)(p + 0x98) == 3) {
+        if (tileKind == 5) {
+            if (*(s32*)(arrow + 0x98) == 3) {
                 return FALSE;
             }
-            return arrwTick(p);
+            return arrwTick(arrow);
         }
-        if (fn_80226850(pos, roomLater) == 0x3a || fn_80226850(pos, roomLater) == 0x3d) {
-            *(u8*)(p + 0x238) = 0;
+        if (fn_80226850(point, lookupRoom) == 0x3a || fn_80226850(point, lookupRoom) == 0x3d) {
+            *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
-        if (attr == 0x14) {
-            *(u8*)(p + 0x238) = 0;
+        if (tileId == 0x14) {
+            *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
-        if (kind == 0x25) {
-            if (*(u8*)(p + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 0) {
+        if (tileKind == 0x25) {
+            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 0) {
                 return TRUE;
             }
-            *(u8*)(p + 0x238) = 0;
+            *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
-        if (kind == 0x26) {
-            if (*(u8*)(p + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 1) {
+        if (tileKind == 0x26) {
+            if (*(u8*)(arrow + 0x238) == 0 && *(u8*)(fn_802D6A9C() + 0x171) == 1) {
                 return TRUE;
             }
-            *(u8*)(p + 0x238) = 0;
+            *(u8*)(arrow + 0x238) = 0;
             return FALSE;
         }
-        if (*(u8*)(p + 0x238) == 0 && (kind != 0x22 || *(u8*)(fn_802D6A9C() + 0x170) == 1)) {
+        if (*(u8*)(arrow + 0x238) == 0 && (tileKind != 0x22 || *(u8*)(fn_802D6A9C() + 0x170) == 1)) {
             return TRUE;
         }
-        if (*(u8*)(p + 0x238) == 1) {
+        if (*(u8*)(arrow + 0x238) == 1) {
             return FALSE;
         }
     }
-    if (*(u8*)(p + 0x238) == 1) {
-        (*(s32*)(p + 0x23c))++;
-        if (*(s32*)(p + 0x23c) > 0xb) {
-            *(s32*)(p + 0x23c) = 0;
-            *(u8*)(p + 0x238) = 0;
+    if (*(u8*)(arrow + 0x238) == 1) {
+        (*(s32*)(arrow + 0x23c))++;
+        if (*(s32*)(arrow + 0x23c) > 0xb) {
+            *(s32*)(arrow + 0x23c) = 0;
+            *(u8*)(arrow + 0x238) = 0;
         }
     }
     return FALSE;
