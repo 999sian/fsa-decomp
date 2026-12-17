@@ -1,6 +1,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JKernel/JKRArchive.h"
+#include "Game/WaveTileState.h"
 
 
 class WaveController {
@@ -1433,71 +1434,72 @@ extern "C" void fn_802A1688(char* self, const JGeometry::TVec2<f32>* pos, u32 ro
     fn_802A3164(obj, at, -1, r);
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_802A1844(char* self, const JGeometry::TVec2<f32>* pos, s32 param_3, s32 room) {
-    s32 idx;
-    void* mgr;
-    s32 n;
-    JGeometry::TVec2<f32> p;
-    WaveCopyPos(p, pos->x, pos->y);
-    *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    u32 r = room;
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    if ((room == 0 && *(u16*)(self + 0x24) >= 0x1b0 && *(u16*)(self + 0x24) <= 0x1cf) || *(u16*)(self + 0x24) == 0x231 || *(u16*)(self + 0x24) == 0x8a || *(u16*)(self + 0x24) == 0x79 || *(u16*)(self + 0x24) == 0x7b || *(u16*)(self + 0x24) == 0x7d) {
-        if (*(u16*)(self + 0x24) == 0x231) {
-            JGeometry::TVec2<f32> q;
-            WaveCopyPos(q, pos->x, pos->y);
-            mgr = lbl_8053AC98;
-            *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-            idx = *(s32*)((char*)mgr + 0x20);
+// Update a tile disturbed by the player, record the change, and return its interaction class.
+extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>* worldPosition, s32 playerIndex, s32 room) {
+    s32 tileIndex;
+    WaveTileState* sharedTileState;
+    s32 persistentFlag;
+    JGeometry::TVec2<f32> samplePosition;
+    WaveCopyPos(samplePosition, worldPosition->x, worldPosition->y);
+    tileState->mTileIndex = fn_80226BC4(&samplePosition, room);
+    u32 roomId = room;
+    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
+    if ((room == 0 && tileState->mTileId >= 0x1b0 && tileState->mTileId <= 0x1cf) || tileState->mTileId == 0x231 || tileState->mTileId == 0x8a || tileState->mTileId == 0x79 || tileState->mTileId == 0x7b || tileState->mTileId == 0x7d) {
+        if (tileState->mTileId == 0x231) {
+            JGeometry::TVec2<f32> replacementPosition;
+            WaveCopyPos(replacementPosition, worldPosition->x, worldPosition->y);
+            sharedTileState = (WaveTileState*)lbl_8053AC98;
+            sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+            tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), r, idx, 0x7a);
-            n = fn_802D4C10(fn_802D6A9C(), r, (u16)*(s32*)((char*)mgr + 0x20));
-            if (n != -1) {
-                fn_802D7D00(fn_802D6A9C(), r, n, 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_SPECIAL_REPLACEMENT);
+            persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
+            if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+                fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
             }
-        } else if (!((*(u16*)(self + 0x24) < 0x1b5 || *(u16*)(self + 0x24) > 0x1ba) && (u16)(*(u16*)(self + 0x24) - 0x1bc) > 1 && *(u16*)(self + 0x24) != 0x8a && (*(u16*)(self + 0x24) < 0x1c5 || *(u16*)(self + 0x24) > 0x1cd))) {
-            JGeometry::TVec2<f32> q;
-            WaveCopyPos(q, pos->x, pos->y);
-            mgr = lbl_8053AC98;
-            *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-            idx = *(s32*)((char*)mgr + 0x20);
+        } else if (!((tileState->mTileId < 0x1b5 || tileState->mTileId > 0x1ba) && (u16)(tileState->mTileId - 0x1bc) > 1 && tileState->mTileId != 0x8a && (tileState->mTileId < 0x1c5 || tileState->mTileId > 0x1cd))) {
+            JGeometry::TVec2<f32> replacementPosition;
+            WaveCopyPos(replacementPosition, worldPosition->x, worldPosition->y);
+            sharedTileState = (WaveTileState*)lbl_8053AC98;
+            sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+            tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), r, idx, 0x83);
-            n = fn_802D4C10(fn_802D6A9C(), r, (u16)*(s32*)((char*)mgr + 0x20));
-            if (n != -1) {
-                fn_802D7D00(fn_802D6A9C(), r, n, 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_ALTERNATE_REPLACEMENT);
+            persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
+            if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+                fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
             }
-        } else if (*(u16*)(self + 0x24) == 0x79 || *(u16*)(self + 0x24) == 0x7b || *(u16*)(self + 0x24) == 0x7d) {
-            JGeometry::TVec2<f32> q;
-            WaveCopyPos(q, pos->x, pos->y);
-            mgr = lbl_8053AC98;
-            *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-            idx = *(s32*)((char*)mgr + 0x20);
+        } else if (tileState->mTileId == 0x79 || tileState->mTileId == 0x7b || tileState->mTileId == 0x7d) {
+            JGeometry::TVec2<f32> replacementPosition;
+            WaveCopyPos(replacementPosition, worldPosition->x, worldPosition->y);
+            sharedTileState = (WaveTileState*)lbl_8053AC98;
+            sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+            tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), r, idx, 0x7c);
-            n = fn_802D4C10(fn_802D6A9C(), r, (u16)*(s32*)((char*)mgr + 0x20));
-            if (n != -1) {
-                fn_802D7D00(fn_802D6A9C(), r, n, 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
+            persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
+            if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+                fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
             }
         } else {
-            JGeometry::TVec2<f32> q;
-            WaveCopyPos(q, pos->x, pos->y);
-            mgr = lbl_8053AC98;
-            *(s32*)((char*)mgr + 0x20) = fn_80226BC4(&q, room & 0xfe);
-            idx = *(s32*)((char*)mgr + 0x20);
+            JGeometry::TVec2<f32> replacementPosition;
+            WaveCopyPos(replacementPosition, worldPosition->x, worldPosition->y);
+            sharedTileState = (WaveTileState*)lbl_8053AC98;
+            sharedTileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+            tileIndex = sharedTileState->mTileIndex;
             fn_802D782C(fn_802D6A9C(), 1);
-            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), r, idx, 0x7c);
-            n = fn_802D4C10(fn_802D6A9C(), r, (u16)*(s32*)((char*)mgr + 0x20));
-            if (n != -1) {
-                fn_802D7D00(fn_802D6A9C(), r, n, 1);
+            fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), roomId, tileIndex, WAVE_TILE_DEFAULT_REPLACEMENT);
+            persistentFlag = fn_802D4C10(fn_802D6A9C(), roomId, (u16)sharedTileState->mTileIndex);
+            if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+                fn_802D7D00(fn_802D6A9C(), roomId, persistentFlag, 1);
             }
         }
-        char* rng = (char*)lbl_8053AAF8;
-        *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-        u32 bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000;
-        f32 f = *(f32*)&bits - 1.0f;
-        if (f < 0.2f) {
-            Actor_CreateByID(GetActorPool(), 0x48415254, r, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
+        char* gameState = (char*)lbl_8053AAF8;
+        *(u32*)(gameState + 0xb4) = *(u32*)(gameState + 0xb4) * 0x19660d + 0x3c6ef35f;
+        u32 randomFloatBits = (*(u32*)(gameState + 0xb4) >> 9) | 0x3f800000;
+        f32 dropRoll = *(f32*)&randomFloatBits - 1.0f;
+        if (dropRoll < 0.2f) {
+            Actor_CreateByID(GetActorPool(), 'HART', roomId, (JGeometry::TVec2<f32>*)worldPosition, 0, -1, -1);
         }
         if (*(s32*)((char*)fn_802D6A9C() + 0x40) == 0x14) {
             return 3;
@@ -1505,7 +1507,7 @@ extern "C" s32 fn_802A1844(char* self, const JGeometry::TVec2<f32>* pos, s32 par
         if (*(s32*)((char*)fn_802D6A9C() + 0x40) == 0x11 || *(s32*)((char*)fn_802D6A9C() + 0x40) == 0x18) {
             return 4;
         }
-        if (!((*(u16*)(self + 0x24) < 0x1b5 || *(u16*)(self + 0x24) > 0x1ba) && (u16)(*(u16*)(self + 0x24) - 0x1bc) > 1 && (*(u16*)(self + 0x24) < 0x1c5 || *(u16*)(self + 0x24) > 0x1cd))) {
+        if (!((tileState->mTileId < 0x1b5 || tileState->mTileId > 0x1ba) && (u16)(tileState->mTileId - 0x1bc) > 1 && (tileState->mTileId < 0x1c5 || tileState->mTileId > 0x1cd))) {
             return 2;
         }
         return 1;
@@ -1513,13 +1515,13 @@ extern "C" s32 fn_802A1844(char* self, const JGeometry::TVec2<f32>* pos, s32 par
         if (*(s32*)((char*)fn_802D6A9C() + 0x4) == 4 && *(s32*)((char*)fn_802D6A9C() + 0x8) == 3) {
             return 8;
         }
-        if ((*(s32*)((char*)fn_802D6A9C() + 0x4) == 1 && *(s32*)((char*)fn_802D6A9C() + 0x8) == 1 && *(u16*)(self + 0x24) == 0x270) || *(u16*)(self + 0x24) == 0x271 || *(u16*)(self + 0x24) == 0x361) {
+        if ((*(s32*)((char*)fn_802D6A9C() + 0x4) == 1 && *(s32*)((char*)fn_802D6A9C() + 0x8) == 1 && tileState->mTileId == 0x270) || tileState->mTileId == 0x271 || tileState->mTileId == 0x361) {
             return 8;
         }
-        if ((u16)(*(u16*)(self + 0x24) - 0x11) <= 2 || *(u16*)(self + 0x24) == 0x38 || *(u16*)(self + 0x24) == 0x3b || (u16)(*(u16*)(self + 0x24) - 0x50) <= 1 || *(u16*)(self + 0x24) == 0x78 || *(u16*)(self + 0x24) == 0x8f || (u16)(*(u16*)(self + 0x24) - 0x9d) <= 1 || *(u16*)(self + 0x24) == 0x1ae || *(u16*)(self + 0x24) == 0x1af) {
+        if ((u16)(tileState->mTileId - 0x11) <= 2 || tileState->mTileId == 0x38 || tileState->mTileId == 0x3b || (u16)(tileState->mTileId - 0x50) <= 1 || tileState->mTileId == 0x78 || tileState->mTileId == 0x8f || (u16)(tileState->mTileId - 0x9d) <= 1 || tileState->mTileId == 0x1ae || tileState->mTileId == 0x1af) {
             return 8;
         }
-        if (*(u16*)(self + 0x24) == 0x7c || *(u16*)(self + 0x24) == 0x83) {
+        if (tileState->mTileId == 0x7c || tileState->mTileId == 0x83) {
             return 9;
         }
         return 0;
