@@ -1473,69 +1473,72 @@ extern "C" void fn_80398700(MsgMeasure* m, u8 kind, s32 count) {
 typedef s32 (*TuCall0)(void*);
 typedef void (*TuCall3)(void*, s32, void*);
 extern f32 lbl_805431E8;
-extern "C" void fn_80398A34(MsgMeasure* m, s32 n) {
-    bool printed = false;
-    f32 scale = m->fontW / (f32)m->font->getCellWidth();
-    s32 q;
-    JUTFont::TWidth wm;
-    JUTFont::TWidth w10000;
-    JUTFont::TWidth w1000;
-    JUTFont::TWidth w100;
-    JUTFont::TWidth w10;
-    JUTFont::TWidth w1;
+// Adds a number to the line being measured: the width of each character it's printed
+// with (a minus sign, then up to five digits without leading zeros), 3 units of letter
+// spacing for each, and the character count. Doesn't handle numbers above 99999.
+extern "C" void fn_80398A34(MsgMeasure* m, s32 number) {
+    bool printed = false; // a digit has been printed, so zeros count from now on
+    f32 fontScale = m->fontW / (f32)m->font->getCellWidth();
+    s32 digit;
+    JUTFont::TWidth minusWidth;
+    JUTFont::TWidth tenThousandsWidth;
+    JUTFont::TWidth thousandsWidth;
+    JUTFont::TWidth hundredsWidth;
+    JUTFont::TWidth tensWidth;
+    JUTFont::TWidth onesWidth;
 
-    if (n < 0) {
-        n *= -1;
-        m->font->getWidthEntry(0x2d, &wm);
-        m->lineW[m->line] += scale * (m->scale * (f32)(s32)wm.w1);
+    if (number < 0) {
+        number *= -1;
+        m->font->getWidthEntry('-', &minusWidth);
+        m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)minusWidth.w1);
         m->lineX[m->line] += 3.0f;
         m->lineChars[m->line]++;
     }
 
-    q = n / 10000;
-    n = n % 10000;
-    if (q != 0) {
-        printed = 1;
-        m->font->getWidthEntry(q + 0x30, &w10000);
-        m->lineW[m->line] += scale * (m->scale * (f32)(s32)w10000.w1);
+    digit = number / 10000;
+    number = number % 10000;
+    if (digit != 0) {
+        printed = true;
+        m->font->getWidthEntry(digit + '0', &tenThousandsWidth);
+        m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)tenThousandsWidth.w1);
         m->lineX[m->line] += 3.0f;
         m->lineChars[m->line]++;
     }
 
-    q = n / 1000;
-    n = n % 1000;
-    if (q != 0 || printed != 0) {
-        printed = 1;
-        m->font->getWidthEntry(q + 0x30, &w1000);
-        m->lineW[m->line] += scale * (m->scale * (f32)(s32)w1000.w1);
+    digit = number / 1000;
+    number = number % 1000;
+    if (digit != 0 || printed != 0) {
+        printed = true;
+        m->font->getWidthEntry(digit + '0', &thousandsWidth);
+        m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)thousandsWidth.w1);
         m->lineX[m->line] += 3.0f;
         m->lineChars[m->line]++;
     }
 
-    q = n / 100;
-    n = n % 100;
-    if (q != 0 || printed != 0) {
-        printed = 1;
-        m->font->getWidthEntry(q + 0x30, &w100);
-        m->lineW[m->line] += scale * (m->scale * (f32)(s32)w100.w1);
+    digit = number / 100;
+    number = number % 100;
+    if (digit != 0 || printed != 0) {
+        printed = true;
+        m->font->getWidthEntry(digit + '0', &hundredsWidth);
+        m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)hundredsWidth.w1);
         m->lineX[m->line] += 3.0f;
         m->lineChars[m->line]++;
     }
 
-    q = n / 10;
-    n = n % 10;
-    if (q != 0 || printed != 0) {
-        printed = 1;
-        m->font->getWidthEntry(q + 0x30, &w10);
-        m->lineW[m->line] += scale * (m->scale * (f32)(s32)w10.w1);
+    digit = number / 10;
+    number = number % 10;
+    if (digit != 0 || printed != 0) {
+        printed = true;
+        m->font->getWidthEntry(digit + '0', &tensWidth);
+        m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)tensWidth.w1);
         m->lineX[m->line] += 3.0f;
         m->lineChars[m->line]++;
     }
 
-    m->font->getWidthEntry(n + 0x30, &w1);
-    m->lineW[m->line] += scale * (m->scale * (f32)(s32)w1.w1);
-        m->lineX[m->line] += 3.0f;
-        m->lineChars[m->line]++;
+    m->font->getWidthEntry(number + '0', &onesWidth);
+    m->lineW[m->line] += fontScale * (m->scale * (f32)(s32)onesWidth.w1);
+    m->lineX[m->line] += 3.0f;
+    m->lineChars[m->line]++;
 }
 
 // ---- ASCII -> font code table helpers ----
