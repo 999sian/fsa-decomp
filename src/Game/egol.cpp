@@ -336,7 +336,7 @@ extern "C" void fn_801AFD54(char* this_) {
     }
 }
 
-#ifdef EGOL_MOVED
+#if 1
 extern "C" void fn_801B0654(char* this_) {
     if (*(s32*)(this_ + 0x254) == *(s32*)(this_ + 0x108)) {
         return;
