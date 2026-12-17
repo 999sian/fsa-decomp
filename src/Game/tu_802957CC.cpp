@@ -666,7 +666,10 @@ extern "C" u8* lbl_8053AAF8;
 extern "C" void fn_802F6CF4(void* obj, JGeometry::TVec3f* pos, void* res, DrawRec* rec);
 extern "C" s32 fn_8023CB24(s32);
 extern "C" u8 fn_8023CA88(s32);
-extern "C" void fn_802965BC(void* this_)
+// HOUS draw (vtable slot 6): draws the house on the TV, while its tiles are in the room map
+// or it's being pushed. A HOUS_ROOM is drawn as a top half and a bottom half; each door has
+// its own models for open and shut.
+extern "C" void fn_802965BC(HousObj* house)
 {
     struct ResMgr {
         virtual void v0();
@@ -675,77 +678,78 @@ extern "C" void fn_802965BC(void* this_)
         virtual void v3();
         virtual void* getRes(u32 type, const char* name);
     };
-    u8* self = (u8*)this_;
-    const char* tbl = (const char*)lbl_8046C238;
-    if ((self[0x24c] != 0 || *(s32*)(self + 0x2ac) != 0) && self[0x2bb] != 1) {
+    HousObj* self = house;
+    const HousRodata* rodata = (const HousRodata*)lbl_8046C238;
+    if ((self->tilesPlaced != 0 || self->slideFade != 0) && self->isDestroyed != 1) {
         DrawRec rec;
         Mtx m;
-        const char* name;
-        const char* name2;
-        PSMTXTrans(m, *(f32*)(self + 0x60), *(f32*)(self + 0x64), 0.0f);
-        rec.w18 = m;
-        rec.b1d = -2;
-        if (self[0xc4]) {
+        const char* lowerModel;
+        const char* upperModel;
+        PSMTXTrans(m, self->box.i.x, self->box.i.y, 0.0f);
+        rec.mMatrix = m;
+        rec.mSubLayer = -2;
+        if (self->isCarried) {
+            // Just in front of the player holding it.
             rec.b20 = 0;
-            rec.b1d = fn_8023CB24(*(s32*)(self + 0xc8)) + 1;
-            rec.b1c = fn_8023CA88(*(s32*)(self + 0xc8));
+            rec.mSubLayer = fn_8023CB24(self->carrier) + 1;
+            rec.mLayer = fn_8023CA88(self->carrier);
         }
-        JGeometry::TVec3f pos = *(JGeometry::TVec3f*)(self + 0xc);
-        if (*(s32*)(self + 0x244) == 0) {
-            name = tbl + 0xa0;
-            if (!self[0x2b6]) {
-                name = tbl + 0x90;
+        JGeometry::TVec3f pos = self->pos;
+        if (self->type == HOUS_HOUSE) {
+            lowerModel = rodata->house;
+            if (!self->bottomDoorOpen) {
+                lowerModel = rodata->house2;
             }
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name), &rec);
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
             }
-            rec.b1c++;
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, tbl + 0xb0), &rec);
+            rec.mLayer++;
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', rodata->house1), &rec);
             }
-            rec.b1c--;
-        } else if (*(s32*)(self + 0x244) == 1) {
-            if (!self[0x2b7]) {
-                name = tbl + 0xc0;
-                name2 = tbl + 0xd0;
+            rec.mLayer--;
+        } else if (self->type == HOUS_ROOM) {
+            if (!self->topDoorOpen) {
+                lowerModel = rodata->room2Top;
+                upperModel = rodata->room3Top;
             } else {
-                name = tbl + 0xe0;
-                name2 = tbl + 0xf0;
+                lowerModel = rodata->roomTop;
+                upperModel = rodata->room1Top;
             }
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name), &rec);
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
             }
-            rec.b1c++;
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name2), &rec);
+            rec.mLayer++;
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', upperModel), &rec);
             }
-            rec.b1c--;
+            rec.mLayer--;
             pos.y += 48.0f;
-            if (!self[0x2b6]) {
-                name = tbl + 0x100;
-                name2 = tbl + 0x110;
+            if (!self->bottomDoorOpen) {
+                lowerModel = rodata->room2Bottom;
+                upperModel = rodata->room3Bottom;
             } else {
-                name = tbl + 0x120;
-                name2 = tbl + 0x130;
+                lowerModel = rodata->roomBottom;
+                upperModel = rodata->room1Bottom;
             }
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name), &rec);
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
             }
-            rec.b1c++;
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name2), &rec);
+            rec.mLayer++;
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', upperModel), &rec);
             }
-            rec.b1c--;
+            rec.mLayer--;
         } else {
-            name = tbl + 0x140;
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, name), &rec);
+            lowerModel = rodata->house3;
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', lowerModel), &rec);
             }
-            rec.b1c++;
-            if (*(s32*)(self + 4) < 8) {
-                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x534d5020, tbl + 0x150), &rec);
+            rec.mLayer++;
+            if (self->room < 8) {
+                fn_802F6CF4(((void**)lbl_8053AB10)[8], &pos, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes('SMP ', rodata->house31), &rec);
             }
-            rec.b1c--;
+            rec.mLayer--;
         }
     }
 }
