@@ -276,8 +276,9 @@ extern "C" void* fn_8032AB80(void* this_, s16 freeFlag) {
 }
 
 // Lets a player collect the rupee: one who touches it, or whose weapon does. Rupees worth
-// less than 100 go straight to the player's count. A bigger one brings up the item message
-// (IMUP) the first time, and after that is added to the count as well.
+// less than 100 go straight to the player's count. A bigger one creates the item message
+// (IMUP), which takes over, unless the player's state (fn_8023ED8C, fn_8023EBB8,
+// fn_80233DA4) rules that out: then it's counted at once too.
 extern "C" void fn_8032ABE0(void* this_) {
     s32 collector;
     Rupy* rupee = (Rupy*)this_;
