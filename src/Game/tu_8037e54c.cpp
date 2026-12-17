@@ -2458,18 +2458,19 @@ extern "C" u8 fn_80389F78(s32 unused, const s32 p, s32 unused2, const u32 id, Ms
 
 extern "C" void fn_803913E0(void* sub);
 extern "C" u32 fn_80383EB0(s32 i, s32 q);
-extern "C" u8 fn_8038470C(s32 p, s32 q) {
-    s32 i = resolvePlayer(p);
-    fn_803913E0(lbl_8053AD78->sub[i]);
-    u32 id = fn_80383EB0(i, q);
-    if (isActive(i) == 5) {
-        fn_80390E40(lbl_8053AD78->sub[i], id, 1);
-        setActive(i, 1);
+// Restarts a waiting dialogue window with the resolved message.
+extern "C" u8 fn_8038470C(s32 player, s32 messageIndex) {
+    s32 windowSlot = resolvePlayer(player);
+    fn_803913E0(lbl_8053AD78->sub[windowSlot]);
+    u32 resolvedIndex = fn_80383EB0(windowSlot, messageIndex);
+    if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING) {
+        fn_80390E40(lbl_8053AD78->sub[windowSlot], resolvedIndex, 1);
+        setActive(windowSlot, MESSAGE_WINDOW_START);
         return 1;
     }
-    if (isActive(i) == 8) {
-        fn_80390E40(lbl_8053AD78->sub[i], id, 1);
-        setActive(i, 6);
+    if (isActive(windowSlot) == MESSAGE_WINDOW_WAITING_POSITIONED) {
+        fn_80390E40(lbl_8053AD78->sub[windowSlot], resolvedIndex, 1);
+        setActive(windowSlot, MESSAGE_WINDOW_START_POSITIONED);
         return 1;
     }
     return 0;
