@@ -2724,9 +2724,9 @@ extern "C" void fn_803C4628(u8* p) {
         fn_80402628(files->slot[*(s32*)(p + 0xa4)], b, files->slot[*(s32*)(p + 0xa4)][0x28], 0);
         bindFileSlot(p, files, *(s32*)(p + 0xa4));
         if (*(s16*)(p + 0xd8) == end) {
-            f32 firstX = *(f32*)(files->slot[0] + 0xc);
+            f32 selectedX = *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc);
             PaneState_MoveFromCenter(files->slot[*(s32*)(p + 0xa4)], lbl_80543498,
-                                     firstX - *(f32*)(files->slot[*(s32*)(p + 0xa4)] + 0xc));
+                                     *(f32*)(files->slot[0] + 0xc) - selectedX);
             *(s16*)(files->slot[*(s32*)(p + 0xa4)] + 0x20) = 0;
             (*(J2DPane**)(files->slot[*(s32*)(p + 0xa4)] + 4))->setAlpha(0);
             bindFileSlot(p, files, *(s32*)(p + 0xa4));
@@ -2749,7 +2749,7 @@ extern "C" void fn_803C4628(u8* p) {
     if (*(s16*)(p + 0xd8) > c) {
         ((Fn5Fn)fn_80402B10)(*(void**)(p + 0x20), d, 0, lbl_80543458, lbl_80543498);
         fn_80402628(*(void**)(p + 0x20), d, *(u8*)(*(u8**)(p + 0x20) + 0x28), 0);
-        bindMessageBoxPanes(p);
+        bindMessageBox(p, sMessageBoxNames, 9);
     }
 
     if (*(s16*)(p + 0xd8) > e) {
