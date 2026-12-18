@@ -134,90 +134,92 @@ extern "C" s32 fn_801F8544(void* mgr, u32 tag, u32 id, f32* pos, s32 n);
 extern "C" void* ActorPool_GetByHandle(void* mgr, s32 idx);
 extern "C" void* fn_802D6A9C();
 extern "C" void fn_802D8050(void* mgr, u32 kind, u32 a, u32 b);
-extern "C" void fn_8031E640(Actor* p) {
-    char* c = (char*)p;
-    JGeometry::TVec2<f32> pos;
-    JGeometry::TBox2<f32> box;
-    box.set(*(JGeometry::TBox2<f32>*)(c + 0x60));
-    pos.set(*(f32*)(c + 0xc), *(f32*)(c + 0x10));
-    box.addPos(pos);
-    switch (*(s32*)(c + 0x230)) {
-    case 0: {
-        fn_80239914(&box, *(s32*)(c + 4), *(void**)(c + 0x198));
-        void* h = *(void**)(c + 0x198);
-        s32 room = *(s32*)(c + 4);
-        u8* base = (u8*)fn_8020D58C();
-        fn_8020D8C0(base + base[0] * 0x784 + 4, &box, room, h);
-        if (fn_8023AB94(&box, *(s32*)(c + 4), &pos) >= 0 || fn_801F26CC(p, lbl_80471708) >= 0) {
-            if (*(s32*)(c + 0x248) == 0) {
-                fn_801F0E34(p, 0x30005, 0);
-                Actor_CreateByID(GetActorPool(), 0x424c5a45, *(u32*)(c + 4), (f32*)(c + 0xc), 0, -1, -1);
+extern "C" void fn_8031E640(Actor* actor) {
+    // Handle terrain sprite hits, timed rupee drops, shrink effects, and animation.
+    char* actorBytes = (char*)actor;
+    TerrainSpriteActor* sprite = (TerrainSpriteActor*)actor;
+    JGeometry::TVec2<f32> probePosition;
+    JGeometry::TBox2<f32> worldBounds;
+    worldBounds.set(*(JGeometry::TBox2<f32>*)(actorBytes + 0x60));
+    probePosition.set(*(f32*)(actorBytes + 0xc), *(f32*)(actorBytes + 0x10));
+    worldBounds.addPos(probePosition);
+    switch (sprite->mState) {
+    case TERRAIN_SPRITE_IDLE: {
+        fn_80239914(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
+        void* actorHandle = *(void**)(actorBytes + 0x198);
+        s32 room = *(s32*)(actorBytes + 4);
+        u8* hitRectManager = (u8*)fn_8020D58C();
+        fn_8020D8C0(hitRectManager + hitRectManager[0] * 0x784 + 4, &worldBounds, room, actorHandle);
+        if (fn_8023AB94(&worldBounds, *(s32*)(actorBytes + 4), &probePosition) >= 0 || fn_801F26CC(actor, lbl_80471708) >= 0) {
+            if (sprite->mSpriteVariant == 0) {
+                fn_801F0E34(actor, 0x30005, 0);
+                Actor_CreateByID(GetActorPool(), 'BLZE', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), 0, -1, -1);
             } else {
-                SpawnParticleEffect(*(void**)(c + 4), c + 0xc, lbl_80541A28 * *(f32*)(c + 0x240), 0x28d, 0, 0, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(c + 4), c + 0xc, lbl_80541A28 * *(f32*)(c + 0x240), 0x28e, 0, 0, 0, 0, 1);
-                fn_801F0E34(p, 0x30061, 0);
+                SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A28 * sprite->mBaseScale, 0x28d, 0, 0, 0, 0, 1);
+                SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A28 * sprite->mBaseScale, 0x28e, 0, 0, 0, 0, 1);
+                fn_801F0E34(actor, 0x30061, 0);
             }
-            *(s32*)(c + 0x230) = 1;
-            *(s32*)(c + 0x25c) = 0x28;
+            sprite->mState = TERRAIN_SPRITE_BREAK_DELAY;
+            sprite->mBreakTimer = 0x28;
         }
         break;
     }
-    case 1: {
-        fn_80239914(&box, *(s32*)(c + 4), *(void**)(c + 0x198));
-        *(s32*)(c + 0x25c) = *(s32*)(c + 0x25c) - 1;
-        if (*(s32*)(c + 0x25c) <= 0) {
-            s32 mode = *(s32*)(c + 0x258);
-            s32 k;
-            if (mode == 4 || mode == 5) {
-                k = mode - 4;
+    case TERRAIN_SPRITE_BREAK_DELAY: {
+        fn_80239914(&worldBounds, *(s32*)(actorBytes + 4), *(void**)(actorBytes + 0x198));
+        sprite->mBreakTimer = sprite->mBreakTimer - 1;
+        if (sprite->mBreakTimer <= 0) {
+            s32 spawnVariant = sprite->mSpawnVariant;
+            s32 rupeeVariant;
+            if (spawnVariant == 4 || spawnVariant == 5) {
+                rupeeVariant = spawnVariant - 4;
             } else {
-                k = mode + 4;
+                rupeeVariant = spawnVariant + 4;
             }
-            s32 idx = fn_801F8544(GetActorPool(), 0x52555059, *(u32*)(c + 4), (f32*)(c + 0xc), k);
-            s32 n = *(s32*)(c + 0x260);
-            if (n > 0) {
-                fn_802D8050(fn_802D6A9C(), n, 1, 0xff);
+            s32 rupeeHandle = fn_801F8544(GetActorPool(), 'RUPY', *(u32*)(actorBytes + 4), (f32*)(actorBytes + 0xc), rupeeVariant);
+            s32 breakFlag = sprite->mBreakFlag;
+            if (breakFlag > 0) {
+                fn_802D8050(fn_802D6A9C(), breakFlag, 1, 0xff);
             }
-            if (idx >= 0) {
-                Actor* q = (Actor*)ActorPool_GetByHandle(GetActorPool(), idx);
-                if (q != 0) {
-                    *(JGeometry::TVec3<f32>*)&q->field_3C = JGeometry::TVec3<f32>(lbl_80541A20, lbl_80541A20, lbl_80541A2C);
+            if (rupeeHandle >= 0) {
+                Actor* rupee = (Actor*)ActorPool_GetByHandle(GetActorPool(), rupeeHandle);
+                if (rupee != 0) {
+                    *(JGeometry::TVec3<f32>*)&rupee->mVel = JGeometry::TVec3<f32>(lbl_80541A20, lbl_80541A20, lbl_80541A2C);
                 }
             }
-            SpawnParticleEffect(*(void**)(c + 4), c + 0xc, lbl_80541A30, 0x19d, 0, 0, 0, 0, 1);
-            p->detach();
+            SpawnParticleEffect(*(void**)(actorBytes + 4), actorBytes + 0xc, lbl_80541A30, 0x19d, 0, 0, 0, 0, 1);
+            actor->detach();
         }
         break;
     }
-    case 3:
-        if (*(s32*)(c + 0x230) == 3) {
-            Actor* e = *(Actor**)(c + 0x268);
-            if (e != 0) {
-                *(u32*)((char*)e + 0xf4) |= 1;
-                *(s32*)((char*)e + 0x24) = 1;
-                *(s32*)(c + 0x268) = 0;
+    case TERRAIN_SPRITE_SHRINK_WITH_EFFECT:
+        if (sprite->mState == TERRAIN_SPRITE_SHRINK_WITH_EFFECT) {
+            Actor* attachedEffect = sprite->mAttachedEffect;
+            if (attachedEffect != 0) {
+                *(u32*)((char*)attachedEffect + 0xf4) |= 1;
+                *(s32*)((char*)attachedEffect + 0x24) = 1;
+                sprite->mAttachedEffect = NULL;
             }
         }
-    case 2:
-        *(f32*)(c + 0x23c) += lbl_80541A30;
-        *(f32*)(c + 0x238) -= lbl_80541A34;
-        if (*(f32*)(c + 0x238) < lbl_80541A30) {
-            p->detach();
+    case TERRAIN_SPRITE_SHRINK:
+        sprite->mYaw += lbl_80541A30;
+        sprite->mShrinkScale -= lbl_80541A34;
+        if (sprite->mShrinkScale < lbl_80541A30) {
+            actor->detach();
         }
         break;
     }
-    if (*(s32*)(c + 0x248) == 1) {
-        *(s32*)(c + 0x24c) = *(s32*)(c + 0x24c) - 1;
-        if (*(s32*)(c + 0x24c) <= 0) {
-            *(s32*)(c + 0x250) = *(s32*)(c + 0x250) + 1;
-            *(s32*)(c + 0x250) = *(s32*)(c + 0x250) & 3;
-            if (*(s32*)(c + 0x250) == 0) {
+    if (sprite->mSpriteVariant == TERRAIN_SPRITE_ANIMATED) {
+        sprite->mFrameTimer = sprite->mFrameTimer - 1;
+        if (sprite->mFrameTimer <= 0) {
+            sprite->mFrameOffset = sprite->mFrameOffset + 1;
+            sprite->mFrameOffset = sprite->mFrameOffset & 3;
+            if (sprite->mFrameOffset == 0) {
                 u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
                 *seed = *seed * 0x19660du + 0x3c6ef35fu;
                 u32 bits = (*seed >> 9) | 0x3f800000u;
-                *(s32*)(c + 0x24c) = (s32)(lbl_80541A38 * (*(f32*)&bits - lbl_80541A24)) + 0x3c;
+                sprite->mFrameTimer = (s32)(lbl_80541A38 * (*(f32*)&bits - lbl_80541A24)) + 0x3c;
             } else {
-                *(s32*)(c + 0x24c) = 2;
+                sprite->mFrameTimer = 2;
             }
         }
     }
