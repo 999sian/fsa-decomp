@@ -34,7 +34,9 @@ extern "C" void fn_800CF8F4(void*, J3DAnmVisibilityFull*, const J3DAnmVisibility
 extern "C" void fn_800CF828(void*, J3DAnmTexPattern*, const J3DAnmTexPatternFullData*);
 extern "C" void fn_800D0204(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800D00F0(void*, J3DAnmColorKey*, const J3DAnmColorKeyData*);
-extern "C" void fn_800CFEF0(void*, void*, void*);
+typedef void TextureSRTArg;
+typedef void TextureSRTDataArg;
+extern "C" void fn_800CFEF0(void*, TextureSRTArg*, TextureSRTDataArg*);
 extern "C" void fn_800CF678(void*, J3DAnmTransformFull*, const J3DAnmTransformFullData*);
 extern "C" void fn_800CF734(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800CF998(void*, unsigned char*, const unsigned char*);
