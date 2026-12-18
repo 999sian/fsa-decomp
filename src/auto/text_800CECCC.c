@@ -433,7 +433,6 @@ extern "C" void* fn_800CFB9C(void** self, unsigned char* data) {
 }
 #pragma opt_lifetimes reset
 extern "C" void fn_800CFCC4(void* param_1, void* param_2, unsigned char* param_3) {
-    void fn_800D0298(void*, void*, void*);
     void fn_800D044C(void**, void*, const void*);
     u32 count = ((const JUTDataFileHeader*)param_3)->mBlockNum;
     const JUTDataBlockHeader* block = &((const JUTDataFileHeader*)param_3)->mFirstBlock;
