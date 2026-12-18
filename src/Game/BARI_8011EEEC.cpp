@@ -66,6 +66,20 @@ struct BVec {
     BVec(f32 x_, f32 y_, f32 z_) { x = x_; y = y_; z = z_; }
 };
 
+enum BariOrientation {
+    BARI_HORIZONTAL = 0,  // posts 32 units to the left and right, beams stacked between them
+    BARI_VERTICAL = 1     // posts 32 units above and below, beams side by side
+};
+
+// Particle effects of the barrier going out.
+enum BariOffEffect {
+    BARI_EFFECT_POST_OFF = 0xca,
+    BARI_EFFECT_STRONG_BEAM_OFF = 0x125,
+    BARI_EFFECT_STRONG_POST_OFF = 0x126
+};
+
+// createRow: the strong barrier's going out effect on beam i (0-2, top to bottom).
+// createA, createB: effect `id` at each of the two posts, where mPostEmitterA and B are.
 static inline JPABaseEmitter* createRow(Bari* p, s32 i) {
     return SpawnParticleEffect(p->mRoomId, &BVec(p->mPos.x, 16.0f * (i - 1) + p->mPos.y, 0.0f), 0x125, 0, 0, 0, 0, 1, 1.0f);
 }
