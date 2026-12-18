@@ -406,12 +406,16 @@ extern "C" void fn_80436668(char* param_1)
     fn_80440EE8(lbl_8053AED8);
 }
 
+#pragma bool off
+#pragma opt_propagation off
 extern "C" int fn_804366B8(Unk80434370* param_1)
 {
     (param_1->*lbl_804B1690[param_1->m_state])();
-    return param_1->m_state == 2;
+    int done = param_1->m_state == 2;
+    return done;
 }
-
+#pragma opt_propagation reset
+#pragma bool reset
 extern "C" const float lbl_80543BDC;
 extern "C" const float lbl_80543BE0;
 extern "C" const float lbl_80543BF8;
