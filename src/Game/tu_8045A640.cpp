@@ -159,14 +159,14 @@ extern "C" u8 fn_8045AB44(const SoundInfo_8045A640* info, JAISoundID soundID) {
     return 0xff;
 }
 #pragma opt_lifetimes off
-extern "C" u16 fn_8045ABC8(void* param_1, JAISoundID param_2) {
-    void* data = (*(JAUSoundTable**)((char*)param_1 + 0xc))->getData((u32)param_2);
-    u8 typeID = (*(JAUSoundTable**)((char*)param_1 + 0xc))->getTypeID((u32)param_2);
+extern "C" u16 fn_8045ABC8(const SoundInfo_8045A640* info, JAISoundID param_2) {
+    void* data = info->mSoundTable->getData(param_2);
+    u8 typeID = info->mSoundTable->getTypeID(param_2);
     if (data != 0) {
         switch (typeID) {
         case 0x10: {
             u16 result = 0xf0;
-            u32 flags = ((JAUSoundTableInfo*)param_1)->getSwBit(param_2);
+            u32 flags = ((const JAUSoundTableInfo*)info)->getSwBit(param_2);
             if ((flags & 1) == 0) {
                 result = 0x8f0;
             }
