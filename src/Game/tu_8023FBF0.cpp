@@ -818,6 +818,34 @@ inline s32 linkRankConst(const s32* p) {
     }
     return c + 1;
 }
+inline s32 countSharingConst(const s32* p) {
+    s32 c = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (i == p[1]) {
+            c++;
+        } else if (IsPlayerLinked(i)) {
+            if (p[0xd60 / 4] >= 0) {
+                if (p[0xd60 / 4] == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
+            } else if (p[1] == GetPlayerLinkTargetIndex(i)) {
+                c++;
+            }
+        } else if (i == p[0xd60 / 4]) {
+            c++;
+        }
+    }
+    return c;
+}
+inline s32 getModeConst(const s32* p) {
+    if (countSharingConst(p) <= 1) {
+        return 5;
+    }
+    return p[0xd60 / 4] >= 0 ? fn_8022CAF8(p[0xd60 / 4]) : p[0x120c / 4];
+}
+inline s32 linkIdxConst(const s32* p) {
+    return p[0xd60 / 4] >= 0 ? fn_80234004(p[0xd60 / 4]) : p[0x1224 / 4];
+}
 inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
     linked = S32(p, 0xd60);
     if (linked < 0) {
