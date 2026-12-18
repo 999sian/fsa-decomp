@@ -25,7 +25,8 @@ struct FileSelectMenu {
     /* 0x034 */ PaneState* mCursorPane;
     /* 0x038 */ PaneState* mFilePanes[3];
     /* 0x044 */ PaneState* mFileTitlePanes[3];
-    /* 0x050 */ u8 unk_050[0x5C - 0x50];
+    /* 0x050 */ PaneState* mFileCursorPane;
+    /* 0x054 */ u8 unk_054[0x5C - 0x54];
     /* 0x05C */ void* mSaveFiles;            // FILE_SELECT_SAVE_SIZE bytes
     /* 0x060 */ u8 unk_060[0x80 - 0x60];
     /* 0x080 */ s32 mMessageId;
