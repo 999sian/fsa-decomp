@@ -949,82 +949,94 @@ extern "C" u8 fn_8045A0D8();
 extern "C" const f32 lbl_80543EC0;
 extern "C" u32 lbl_8053A250;
 extern "C" u32 lbl_8053A254;
-extern "C" void fn_80459674(u8* p) {
-    JAISoundID message;
-    JAISoundID copy;
-    JAUSoundMgr* mgr;
-    Unk80458408Obj* bank;
-    if (p[0x6b]) --p[0x6b];
-    if (p[0x7c]) {
-        if (p[0x7c] && ((JASAudioReseter*)*(void**)(p+0x2c))->checkDone())
-            ((JAUSoundMgr*)*(void**)(p+0x30))->stop();
+// Updates the audio manager once per frame: ducks the music, starts music that waited for the
+// previous piece to fade out, runs the sound manager and counts the cooldowns down.
+extern "C" void fn_80459674(u8* this_) {
+    FsaAudio* audio = (FsaAudio*)this_;
+    JAISoundID heldSound;
+    JAISoundID musicID;
+    JAUSoundMgr* soundMgr;
+    Unk80458408Obj* sequence;
+    if (audio->mSound30001Cooldown) --audio->mSound30001Cooldown;
+    if (audio->mResetting) {
+        if (audio->mResetting && audio->mReseter->checkDone())
+            audio->mSoundMgr->stop();
     }
-    if (*(void**)(p+0x84)) {
-        *(f32*)(p+0x54)=lbl_80543EB0;
-        if (*(void**)(p+0x80))
-            ((JAISoundParamsMove*)(*(u8**)(p+0x80)+0x48))->moveVolume(*(f32*)(p+0x4c)**(f32*)(p+0x54),lbl_8053A250);
+    if (audio->mJingle.sound_) {
+        audio->mMusicDuck = lbl_80543EB0;
+        if (audio->mMusic.sound_)
+            audio->mMusic.sound_->getAuxiliary().moveVolume(audio->mMusicVolume * audio->mMusicDuck, lbl_8053A250);
     } else {
-        if (p[0x69]==1) *(f32*)(p+0x54)=lbl_80543EB0;
-        else if (p[0x8b]==1) {
-            JAISoundID id=-1;
-            if (*(JAISound**)(p+0x80)) {
-                copy.mId.mFullId=(*(JAISound**)(p+0x80))->getID();
-                id=copy;
+        if (audio->mMusicMuted == 1) audio->mMusicDuck = lbl_80543EB0;
+        else if (audio->mMusicEffect == 1) {
+            JAISoundID id = -1;
+            if (audio->mMusic.sound_) {
+                musicID.mId.mFullId = audio->mMusic.sound_->getID();
+                id = musicID;
             }
+            // These pieces keep their full volume
             switch ((s32)(u32)id) {
             case 0x1000001: case 0x1000002: case 0x1000004:
             case 0x100000d: case 0x1000023: case 0x100002d:
-                *(f32*)(p+0x54)=lbl_80543EB4; break;
-            default: *(f32*)(p+0x54)=lbl_80543EC0; break;
+                audio->mMusicDuck = lbl_80543EB4; break;
+            default: audio->mMusicDuck = lbl_80543EC0; break;
             }
-        } else *(f32*)(p+0x54)=lbl_80543EB4;
-        if (*(void**)(p+0x80))
-            ((JAISoundParamsMove*)(*(u8**)(p+0x80)+0x48))->moveVolume(*(f32*)(p+0x4c)**(f32*)(p+0x54),lbl_8053A254);
+        } else audio->mMusicDuck = lbl_80543EB4;
+        if (audio->mMusic.sound_)
+            audio->mMusic.sound_->getAuxiliary().moveVolume(audio->mMusicVolume * audio->mMusicDuck, lbl_8053A254);
     }
-    if (p[0x68] && *(s32*)(p+0x64)>=0) {
-        if ((u32)*(s32*)(p+0x64)>=lbl_8053A25C) {
-            if (p[4]==0) {
-                JAISoundID id=*(u32*)(p+0x5c);
-                ((JAUSoundMgr*)*(void**)(p+0x30))->startSound(id,(JAISoundHandle*)(p+0x80),0);
-                fn_8045815C(p,p[0x8b]);
-                switch (*(s32*)(p+0x5c)) {
+    if (audio->mMusicActive && audio->mMusicChangeTimer >= 0) {
+        if ((u32)audio->mMusicChangeTimer >= lbl_8053A25C) {
+            if (audio->mDisabled == 0) {
+                JAISoundID id = audio->mNextMusic;
+                audio->mSoundMgr->startSound(id, &audio->mMusic, 0);
+                fn_8045815C(this_, audio->mMusicEffect);
+                switch ((s32)audio->mNextMusic) {
                 case 0x100001a:
-                    if (*(Unk80458408Obj**)(p+0x80)) {
-                        switch (*(s32*)(p+0x5c)) { case 0x100001a: break; default: goto soundStarted; }
-                        bank=(*(Unk80458408Obj**)(p+0x80))->v4();
-                        if (bank) muteTracksForStart(bank);
+                    if (audio->mMusic.sound_) {
+                        switch ((s32)audio->mNextMusic) { case 0x100001a: break; default: goto soundStarted; }
+                        sequence = (Unk80458408Obj*)audio->mMusic.sound_->asSeq();
+                        if (sequence) muteTracksForStart(sequence);
                     }
                     break;
                 case 0x100000d: case 0x1000021: case 0x1000024:
-                    *(f32*)(p+0x4c)=lbl_80543EB4; break;
+                    audio->mMusicVolume = lbl_80543EB4; break;
                 }
 soundStarted:
-                if (*(void**)(p+0x80)) {
-                    ((JAISoundParamsMove*)(*(u8**)(p+0x80)+0x48))->moveVolume(*(f32*)(p+0x4c)**(f32*)(p+0x54),0);
-                    if (p[0x8d]) (*(JAISound**)(p+0x80))->getTrack()->writePort(0,1);
+                if (audio->mMusic.sound_) {
+                    audio->mMusic.sound_->getAuxiliary().moveVolume(audio->mMusicVolume * audio->mMusicDuck, 0);
+                    if (audio->mMusicPortValue) audio->mMusic.sound_->getTrack()->writePort(0, 1);
                 }
             }
-            *(u32*)(p+0x58)=*(u32*)(p+0x5c);
-            *(u32*)(p+0x5c)=0;
-            *(s32*)(p+0x64)=-1;
-        } else ++*(s32*)(p+0x64);
+            audio->mCurrentMusic = audio->mNextMusic;
+            audio->mNextMusic = 0;
+            audio->mMusicChangeTimer = FSA_MUSIC_CHANGE_NONE;
+        } else ++audio->mMusicChangeTimer;
     }
-    mgr=*(JAUSoundMgr**)(p+0x30);
-    mgr->calc(); mgr->mixOut();
-    ++*(u32*)p;
-    if (p[0x6c]) --p[0x6c];
-    if (p[0x6a]) { fn_80458880(p,0x48,-1); p[0x6a]=0; }
-    if (p[0x6d] && !p[0x8e] && !fn_8045A0D8()) --p[0x6d];
-    if (p[0x89] && !*(void**)(p+0x80)) p[0x89]=0;
-    if (!*(void**)(p+0x80)) { *(u32*)(p+0x58)=0; *(u32*)(p+0x5c)=0; *(u32*)(p+0x60)=0; }
-    if (p[0x75]) {
-        ++*(u32*)(p+0x78);
-        if (*(u32*)(p+0x78)>45) {
-            message.mId.mFullId=0x30089;
-            ((Unk80459674Message*)*(void**)(p+0x28))->v3(message);
+    soundMgr = audio->mSoundMgr;
+    soundMgr->calc();
+    soundMgr->mixOut();
+    ++audio->mFrameCount;
+    if (audio->mSound0ACooldown) --audio->mSound0ACooldown;
+    if (audio->mDeferredSoundPending) {
+        fn_80458880(this_, FSA_SOUND_DEFERRED, FSA_SOUND_CHANNEL_SHARED);
+        audio->mDeferredSoundPending = 0;
+    }
+    if (audio->mSound03Cooldown && !audio->mPaused && !fn_8045A0D8()) --audio->mSound03Cooldown;
+    if (audio->mObjectSoundsBlocked && !audio->mMusic.sound_) audio->mObjectSoundsBlocked = 0;
+    if (!audio->mMusic.sound_) {
+        audio->mCurrentMusic = 0;
+        audio->mNextMusic = 0;
+        audio->mRequestedMusic = 0;
+    }
+    if (audio->mSoundHeld) {
+        ++audio->mSoundHeldFrames;
+        if (audio->mSoundHeldFrames > FSA_HELD_SOUND_FRAMES) {
+            heldSound.mId.mFullId = FSA_SOUND_HELD;
+            ((Unk80459674Message*)audio->mHeldSound)->v3(heldSound);
         }
-    } else *(u32*)(p+0x78)=0;
-    p[0x75]=0;
+    } else audio->mSoundHeldFrames = 0;
+    audio->mSoundHeld = 0;
 }
 
 #include "JSystem/JAudio/JAUInitializer.h"
