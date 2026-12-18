@@ -1913,105 +1913,107 @@ static const s32 lbl_804763C0[4] = {300, 150, 50, 0};
 static const s32 lbl_804763D0[3] = {300, 150, 0};
 static const s32 lbl_80543388[2] = {150, 0};
 
-extern "C" void fn_803AE810(Menu_Rank* p) {
-    s32 done = 0;
-    s32 n = 0;
-    u8 any = 0;
-    s32 best = 0;
-    for (s32 i = 0; i < p->count; i++) {
+// Ranks the players by their values at 0x160 of the game info, counts their points up to what the
+// rank is worth, then marks everyone tied for first place.
+extern "C" void fn_803AE810(Menu_Rank* rankMenu) {
+    s32 playersAtTarget = 0;
+    s32 winnerIndex = 0;
+    u8 hasResults = 0;
+    s32 winningScore = 0;
+    for (s32 i = 0; i < rankMenu->count; i++) {
         if (((GameInfo*)lbl_80529DEC)->m160[i] != 0) {
-            any = 1;
+            hasResults = 1;
             break;
         }
     }
-    if (any) {
-        s32 vals[4];
-        s32 used[4];
-        s32 placed = 0;
-        for (s32 i = 0; i < p->count; i++) {
-            used[i] = 0;
-            vals[i] = ((GameInfo*)lbl_80529DEC)->m160[i];
+    if (hasResults) {
+        s32 results[4];
+        s32 ranked[4];
+        s32 playersRanked = 0;
+        for (s32 i = 0; i < rankMenu->count; i++) {
+            ranked[i] = 0;
+            results[i] = ((GameInfo*)lbl_80529DEC)->m160[i];
         }
         while (true) {
-            s32 top = -1;
-            for (s32 i = 0; i < p->count; i++) {
-                if (used[i] == 0 && top < vals[i]) {
-                    top = vals[i];
+            s32 highestUnranked = -1;
+            for (s32 i = 0; i < rankMenu->count; i++) {
+                if (ranked[i] == 0 && highestUnranked < results[i]) {
+                    highestUnranked = results[i];
                 }
             }
-            s32 cnt = 0;
-            for (s32 i = 0; i < p->count; i++) {
-                if (used[i] == 0 && top == vals[i]) {
-                    if (vals[i] == 0) {
-                        p->target[i] = 0;
+            s32 playersTied = 0;
+            for (s32 i = 0; i < rankMenu->count; i++) {
+                if (ranked[i] == 0 && highestUnranked == results[i]) {
+                    if (results[i] == 0) {
+                        rankMenu->target[i] = 0;
                     } else {
-                        switch (p->cur) {
+                        switch (rankMenu->cur) {
                         case 0:
-                            p->target[i] = lbl_804763C0[placed];
+                            rankMenu->target[i] = lbl_804763C0[playersRanked];
                             break;
                         case 1:
-                            p->target[i] = lbl_804763D0[placed];
+                            rankMenu->target[i] = lbl_804763D0[playersRanked];
                             break;
                         case 2:
-                            p->target[i] = lbl_80543388[placed];
+                            rankMenu->target[i] = lbl_80543388[playersRanked];
                             break;
                         }
                     }
-                    used[i] = 1;
-                    cnt++;
+                    ranked[i] = 1;
+                    playersTied++;
                 }
             }
-            placed += cnt;
-            if (placed >= p->count) {
+            playersRanked += playersTied;
+            if (playersRanked >= rankMenu->count) {
                 break;
             }
         }
     } else {
-        for (s32 i = 0; i < p->count; i++) {
-            p->target[i] = 0;
+        for (s32 i = 0; i < rankMenu->count; i++) {
+            rankMenu->target[i] = 0;
         }
     }
-    for (s32 i = 0; i < p->count; i++) {
-        if (p->disp[i] < p->target[i]) {
-            p->disp[i] += 2;
+    for (s32 i = 0; i < rankMenu->count; i++) {
+        if (rankMenu->disp[i] < rankMenu->target[i]) {
+            rankMenu->disp[i] += MENU_RANK_POINTS_PER_FRAME;
         }
-        if (p->disp[i] >= p->target[i]) {
-            p->disp[i] = p->target[i];
-            done++;
+        if (rankMenu->disp[i] >= rankMenu->target[i]) {
+            rankMenu->disp[i] = rankMenu->target[i];
+            playersAtTarget++;
         }
     }
-    if (done >= p->count) {
-        s32 t;
-        for (s32 j = 0; j < p->count; j++) {
-            t = p->target[j];
-            if (best < t) {
-                p->m4c8 = 0;
-                best = t;
-                p->ids[p->m4c8] = j;
-            } else if (best > 0 && best == t) {
-                p->m4c8++;
-                p->ids[p->m4c8] = j;
+    if (playersAtTarget >= rankMenu->count) {
+        s32 targetScore;
+        for (s32 j = 0; j < rankMenu->count; j++) {
+            targetScore = rankMenu->target[j];
+            if (winningScore < targetScore) {
+                rankMenu->m4c8 = 0;
+                winningScore = targetScore;
+                rankMenu->ids[rankMenu->m4c8] = j;
+            } else if (winningScore > 0 && winningScore == targetScore) {
+                rankMenu->m4c8++;
+                rankMenu->ids[rankMenu->m4c8] = j;
             }
         }
-        for (s32 i = 0; i < p->count; i++) {
-            if (p->m4c8 != 0xff && i == p->ids[n]) {
-                p->state[i] = 0x3e;
-                if (p->m4c8 > n) {
-                    n++;
+        for (s32 i = 0; i < rankMenu->count; i++) {
+            if (rankMenu->m4c8 != MENU_RANK_NO_WINNER && i == rankMenu->ids[winnerIndex]) {
+                rankMenu->state[i] = MENU_RANK_WINNER_STATE;
+                if (rankMenu->m4c8 > winnerIndex) {
+                    winnerIndex++;
                 }
             }
         }
-        if (p->m4c8 != 0xff) {
+        if (rankMenu->m4c8 != MENU_RANK_NO_WINNER) {
             fn_80458880(lbl_8053AF80, 0xf, -1);
             fn_80458880(lbl_8053AF80, 0x2a, -1);
         } else {
             fn_80458880(lbl_8053AF80, 0x2d, -1);
         }
-        p->doneCount = 0;
-        p->m4c1 = 0x11;
+        rankMenu->doneCount = 0;
+        rankMenu->m4c1 = MENU_RANK_STEP_0x160_WINNERS;
     } else {
-        if (done != p->doneCount) {
-            p->doneCount = done;
+        if (playersAtTarget != rankMenu->doneCount) {
+            rankMenu->doneCount = playersAtTarget;
             fn_80458880(lbl_8053AF80, 0x10, -1);
         }
         fn_80458880(lbl_8053AF80, 0xe, -1);
