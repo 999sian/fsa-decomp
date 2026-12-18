@@ -79,7 +79,9 @@ extern "C" char* fn_80085A10(u32 minSize, u32 size, u32 align, void* heap, u8 a5
     }
     end = (char*)mem + size;
     pad = ((n >> 3) + 3) & ~3;
-    aligned = (((u32)base + pad) + (align - 1)) & mask;
+    aligned = (u32)(base + pad);
+    aligned = align + aligned;
+    aligned = mask & (aligned - 1);
     remain = (u32)end - aligned;
     count = remain / unit;
     result = (char*)mem;
