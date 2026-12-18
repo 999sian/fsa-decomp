@@ -2285,29 +2285,30 @@ extern "C" u8 fn_80389BF0(s32 p, u32 id) {
 
 extern "C" u8 fn_8022C8EC(s32 p);
 #pragma optimization_level 3
-extern "C" u8 fn_8038B8A8(s32 unused, const s32 p, s32 q, u32 id, u16 flags) {
-    if (!isActive(p) && !fn_80303750(p) && fn_8022C8EC(p)) {
-        if (flags & 0x91f) {
-            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
-            setActive(p, 1);
-            if (flags & 2) {
-                *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x80;
+// Queue a GBA message for an eligible player, opening it immediately or on an A press.
+extern "C" u8 fn_8038B8A8(s32 unusedManager, const s32 playerIndex, s32 requestPlayer, u32 messageId, u16 flags) {
+    if (!isActive(playerIndex) && !fn_80303750(playerIndex) && fn_8022C8EC(playerIndex)) {
+        if (flags & GBA_MESSAGE_IMMEDIATE_MASK) {
+            fn_80390E40(lbl_8053AD78->sub[playerIndex], messageId, 0);
+            setActive(playerIndex, 1);
+            if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
+                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
             } else {
-                *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x1;
+                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_DEFAULT;
             }
-            if (flags & 8) {
-                *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x10;
-            } else if (flags & 0x10) {
-                *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x20;
+            if (flags & GBA_MESSAGE_REQUEST_FLAG_8) {
+                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_10;
+            } else if (flags & GBA_MESSAGE_REQUEST_FLAG_10) {
+                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
             }
-            if (flags & 0x100) {
-                *(u16*)((u8*)lbl_8053AD78->sub[p] + 0x28) |= 0x100;
+            if (flags & GBA_MESSAGE_REQUEST_FLAG_100) {
+                *(u16*)((u8*)lbl_8053AD78->sub[playerIndex] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_100;
             }
             return 1;
         }
-        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) && fn_8037EC98(q, flags)) {
-            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
-            setActive(p, 1);
+        if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), 0x100) && fn_8037EC98(requestPlayer, flags)) {
+            fn_80390E40(lbl_8053AD78->sub[playerIndex], messageId, 0);
+            setActive(playerIndex, 1);
             return 1;
         }
     }
