@@ -2245,41 +2245,39 @@ resetOverlay:
         fn_8044172C(*(u8**)(hud + 0x50));
     }
 }
-extern "C" void* fn_804201E0(void* this_, s16 how) {
-    if (this_ != 0) {
-        *(void**)this_ = lbl_804B13D4;
-        if (*(void**)((u8*)this_+0x50)) {
-            ReleaseSlot((void**)((u8*)this_+0x50));
+// PlayerHud's destructor (lbl_804B13D4 is its vtable): deletes the screens, graph and pane states,
+// then the HUD itself if freeFlag is positive.
+extern "C" void* fn_804201E0(PlayerHud* hud, s16 freeFlag) {
+    if (hud != 0) {
+        *(void**)hud = lbl_804B13D4;
+        if (hud->mGbaScreenView) {
+            ReleaseSlot(&hud->mGbaScreenView);
         }
-        ReleaseSlot((void**)((u8*)this_+0x4c));
-        ReleaseSlot((void**)((u8*)this_+0x4));
-        void** slot=(void**)this_;
-        for(s32 i=0;i<4;i++) {
-            ReleaseSlot(slot+2);
-            ReleaseSlot(slot+11);
-            slot++;
+        ReleaseSlot((void**)&hud->mPlayerGraph);
+        ReleaseSlot((void**)&hud->mMainScreen);
+        for (s32 player = 0; player < HUD_PLAYER_COUNT; player++) {
+            ReleaseSlot((void**)&hud->mStatusScreens[player]);
+            ReleaseSlot((void**)&hud->mCountdownScreens[player]);
         }
-        ReleaseSlot((void**)((u8*)this_+0x18));
-        ReleaseSlot((void**)((u8*)this_+0x54));
-        ReleaseSlot((void**)((u8*)this_+0x58));
-        ReleaseSlot((void**)((u8*)this_+0x5c));
-        ReleaseSlot((void**)((u8*)this_+0x6c));
-        ReleaseSlot((void**)((u8*)this_+0x70));
-        void** base=(void**)this_;
-        for(s32 i=0;i<4;i++) {
-            ReleaseSlot(base+29);
-            ReleaseSlot(base+33);
-            ReleaseSlot(base+37);
-            ReleaseSlot(base+41);
-            ReleaseSlot(base+45);
-            ReleaseSlot(base+49);
-            ReleaseSlot(base+53);
-            ReleaseSlot(base+57);
-            base++;
+        ReleaseSlot((void**)&hud->mRankScreen);
+        ReleaseSlot((void**)&hud->mData13Pane);
+        ReleaseSlot((void**)&hud->mNi02Pane);
+        ReleaseSlot((void**)&hud->mIib3Pane);
+        ReleaseSlot((void**)&hud->mData16Pane);
+        ReleaseSlot((void**)&hud->mData02Pane);
+        for (s32 player = 0; player < HUD_PLAYER_COUNT; player++) {
+            ReleaseSlot((void**)&hud->mRankPanes[player]);
+            ReleaseSlot((void**)&hud->mRa02Panes[player]);
+            ReleaseSlot((void**)&hud->mRa01Panes[player]);
+            ReleaseSlot((void**)&hud->mData01Panes[player]);
+            ReleaseSlot((void**)&hud->mNoi02Panes[player]);
+            ReleaseSlot((void**)&hud->mIib03Panes[player]);
+            ReleaseSlot((void**)&hud->mData20Panes[player]);
+            ReleaseSlot((void**)&hud->mData03Panes[player]);
         }
-        if(how>0) __dl__FPv(this_);
+        if (freeFlag > 0) __dl__FPv(hud);
     }
-    return this_;
+    return hud;
 }
 
 extern "C" void* __nw__FUl(u32);
