@@ -4,6 +4,15 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
 
+enum {
+    GBA_ROOM_MIN = 8,
+    GBA_SCREEN_WIDTH = 240,
+    GBA_SCREEN_HEIGHT = 160,
+    GBA_ROOM_SIZE = 512,
+    GBA_BOUND_STEP = 8,
+    GBA_BOUND_STEPS = GBA_ROOM_SIZE / GBA_BOUND_STEP
+};
+
 // Reciprocal square root from frsqrte with one Newton step; x must be > 0.
 static inline f32 rsqrt_step(f32 x) {
     f32 r = (f32)__frsqrte(x);
