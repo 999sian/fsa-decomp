@@ -82,47 +82,47 @@ extern "C" f32 lbl_8053FCD8;
 extern "C" f32 lbl_8053FCDC;
 struct JMathSinCos { f32 sin; f32 cos; };
 extern "C" const JMathSinCos sincosTable___5JMath[];
-extern "C" void fn_8021B1AC(void* this_) {
-    char* p = (char*)this_;
-    DrawRec rec;
-    f32 m[3][4];
-    rec.b1f = 0;
-    rec.b1d = getDrawLayer(this_, 0);
-    fn_801F06F0(this_, lbl_8046A660, 0x279, &rec, 1.0f, 1.0f, -1);
-    ((u8*)&rec)[0x13] = 200;
-    rec.b1d = 0;
-    if (*(u32*)(p + 0x138) == 0) {
-        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, 0x279, 0);
+extern "C" void fn_8021B1AC(void* actor) { // Draw the two enemy sprite layers and their shadows, rotating the upper layer around Y.
+    char* enemy = (char*)actor;
+    DrawRec draw;
+    f32 rotation[3][4];
+    draw.b1f = 0;
+    draw.mSubLayer = getDrawLayer(actor, 0);
+    fn_801F06F0(actor, lbl_8046A660, 0x279, &draw, 1.0f, 1.0f, -1);
+    ((u8*)&draw)[0x13] = 200;
+    draw.mSubLayer = 0;
+    if (*(u32*)(enemy + 0x138) == 0) {
+        fn_801EF830(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x279, 0);
     }
-    rec.reset();
-    rec.b1f = 0;
-    rec.b1d = getDrawLayer(this_, 0) + 1;
-    m[0][3] = 0.0f;
-    m[1][3] = 0.0f;
-    m[2][3] = 0.0f;
-    f32 cos;
-    f32 sin = sincosTable___5JMath[(*(s16*)(p + 0x2cc) >> 5) & 0x7ff].sin;
-    cos = sincosTable___5JMath[(*(s16*)(p + 0x2cc) >> 5) & 0x7ff].cos;
-    m[1][1] = 1.0f;
-    m[0][2] = sin;
-    m[0][0] = cos;
-    m[2][0] = -sin;
-    m[2][2] = cos;
-    m[2][1] = 0.0f;
-    m[1][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[0][1] = 0.0f;
-    rec.w18 = m;
-    *(f32*)(p + 0x10) += -21.0f;
-    fn_801F06F0(this_, lbl_8046A660, 0x27a, &rec, 1.0f, 1.0f, -1);
-    *(f32*)(p + 0x10) -= -21.0f;
-    ((u8*)&rec)[0x13] = 200;
-    rec.b1d = 0;
-    *(f32*)(p + 0x10) += -10.5f;
-    if (*(u32*)(p + 0x138) == 0) {
-        fn_801EF830(*(void**)(p + 4), p + 0xc, &rec, 0x407, lbl_8046A660, 0x27a, 0);
+    draw.reset();
+    draw.b1f = 0;
+    draw.mSubLayer = getDrawLayer(actor, 0) + 1;
+    rotation[0][3] = 0.0f;
+    rotation[1][3] = 0.0f;
+    rotation[2][3] = 0.0f;
+    f32 cosine;
+    f32 sine = sincosTable___5JMath[(*(s16*)(enemy + 0x2cc) >> 5) & 0x7ff].sin;
+    cosine = sincosTable___5JMath[(*(s16*)(enemy + 0x2cc) >> 5) & 0x7ff].cos;
+    rotation[1][1] = 1.0f;
+    rotation[0][2] = sine;
+    rotation[0][0] = cosine;
+    rotation[2][0] = -sine;
+    rotation[2][2] = cosine;
+    rotation[2][1] = 0.0f;
+    rotation[1][2] = 0.0f;
+    rotation[1][0] = 0.0f;
+    rotation[0][1] = 0.0f;
+    draw.mMatrix = rotation;
+    *(f32*)(enemy + 0x10) += -21.0f;
+    fn_801F06F0(actor, lbl_8046A660, 0x27a, &draw, 1.0f, 1.0f, -1);
+    *(f32*)(enemy + 0x10) -= -21.0f;
+    ((u8*)&draw)[0x13] = 200;
+    draw.mSubLayer = 0;
+    *(f32*)(enemy + 0x10) += -10.5f;
+    if (*(u32*)(enemy + 0x138) == 0) {
+        fn_801EF830(*(void**)(enemy + 4), enemy + 0xc, &draw, 0x407, lbl_8046A660, 0x27a, 0);
     }
-    *(f32*)(p + 0x10) -= -10.5f;
+    *(f32*)(enemy + 0x10) -= -10.5f;
 }
 extern "C" void fn_8021B548(void* this_) {
     char* p = (char*)this_;
