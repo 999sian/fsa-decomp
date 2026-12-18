@@ -2314,14 +2314,13 @@ static inline void tu803F_setTitleAlpha(T803FC46C* menu, f32 rate) {
         menu->screen->search(sTitleTags803F[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void tu803F_setRowPaneAlphas(T803FC46C* menu, const u64* tags, const T803FC46C* rowMenu, f32 rate) {
-    for (s32 i = 0; i < 6; i++) {
-        f32 alpha = rowMenu->rowAlpha[0][i];
-        menu->screen->search(tags[i])->setAlpha((u8)(alpha * rate));
-    }
-}
 static inline void tu803F_setRowAlpha(T803FC46C* menu, s32 row, f32 rate) {
-    tu803F_setRowPaneAlphas(menu, sRowTags803F[row], (const T803FC46C*)((const u8*)menu + row * 6), rate);
+    for (s32 i = 0; i < 6; i++) {
+        f32 alpha = menu->rowAlpha[row][i];
+        const u64* tag = sRowTags803F[row];
+        tag += i;
+        menu->screen->search(*tag)->setAlpha((u8)(alpha * rate));
+    }
 }
 static inline void tu803F_setDataAlpha(T803FC46C* menu, f32 rate) {
     for (s32 i = 0; i < 24; i++) {
