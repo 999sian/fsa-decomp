@@ -170,25 +170,18 @@ extern "C" void fn_801CE010(u8* this_, f32* out) {
     out[1] = lim >= y ? lim : y;
 }
 #pragma gen_fsel off
-// Adds to a counter that never goes below zero.
-static inline s32 addCounter(s32* counter, s32 step) {
-    *counter += step;
-    if (*counter < 0) {
-        *counter = 0;
-    }
-    return *counter;
-}
-
+#pragma opt_propagation off
 extern "C" void fn_801CE0A4(ItemBase* this_) {
     if ((this_->m230 & 7) == 0) {
         this_->m24C++;
         if (this_->m24C < 0) this_->m24C = 0;
+        ItemBase* item = this_;
         void (**vtable)(ItemBase*) = *(void (***)(ItemBase*))this_;
-        vtable[36](this_);
+        vtable[36](item);
         this_->v35();
     }
 }
-
+#pragma opt_propagation reset
 extern "C" void fn_801CE120(ItemBase* this_) {
     if ((*(u32*)((u8*)this_ + 0x230) & 7) == 0) {
         if (this_->m254 != this_->m258) {
