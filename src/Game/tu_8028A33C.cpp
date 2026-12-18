@@ -70,19 +70,19 @@ extern "C" void fn_8028A39C(Actor* this_) {
     fn_803075AC(*(void**)(p + 0x198), *(s32*)(p + 4), p + 0x24, *(s32*)(p + 0x23c) + 0x147, 0, 1, -1, 0, 0, 0);
 }
 
-/* 'PESW': a floor switch that sinks under a player standing on it and stays down once pressed. */
+/* 'PESW': a switch one player grabs and pulls down. It slides back when let go, unless pulled all the way. */
 struct PeswActor : Actor {
-    /* 0x230 */ JGeometry::TVec3f mStandPos; /* where the player is pulled to; also the base of the scripted pose */
-    /* 0x23C */ s32 mFrame;                  /* sprite frame: 0, 1, 2 while sinking, 4 when down */
-    /* 0x240 */ u8 mPressed;                 /* 1 once fully down; it never comes back up */
-    /* 0x244 */ f32 mDepth;                  /* how far it has sunk, 0 to 8 */
+    /* 0x230 */ JGeometry::TVec3f mStandPos; /* where the pulling player is moved to, 16 below the switch */
+    /* 0x23C */ s32 mFrame;                  /* sprite frame: 0, 1, 2 while it's pulled, 4 when it's all out */
+    /* 0x240 */ u8 mPressed;                 /* 1 once pulled all the way; it never slides back */
+    /* 0x244 */ f32 mDepth;                  /* how far it's pulled, 0 to 8 */
     /* 0x248 */ s32 mHoldTimer;              /* frames left before the held player is released */
     /* 0x24C */ s32 mHeldPlayer;             /* player whose control the switch took, -1 none */
 };
 
-/* First player touching the box, -1 none. */
+/* First player grabbing the actor `handle`, with the point 16 units in front of them in the box; -1 none. */
 extern "C" s32 fn_80239470(void* box, s32 room, s32 handle);
-/* Adds the box to every player's list of touched areas. */
+/* Gives every player the box as one of the areas actor `handle` takes up. */
 extern "C" void fn_80239914(void* box, s32 room, s32 handle);
 extern "C" Vec* GetPlayerPosition(s32 idx);
 /* Adds v to the push a player receives this frame. */
