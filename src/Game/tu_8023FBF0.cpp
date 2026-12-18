@@ -927,13 +927,8 @@ inline BOOL isLinkOwnerOrdered(char* p) {
     s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeInto(p, linked, order) == 4) {
-        s32 target = S32(p, 0xd60);
-        if (target >= 0) {
-            order = fn_80234004(target);
-        } else {
-            order = S32(p, 0x1224);
-        }
+    if (getModeInto(p, linked, n) == 4) {
+        order = linkOrder(p);
         return order != linkRankInto(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
