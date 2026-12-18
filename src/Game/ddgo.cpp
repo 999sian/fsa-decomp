@@ -26,6 +26,45 @@ extern "C" void fn_801EEC98(void*, s32, s32, s32*, s32, s32, s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" s32 ClassifyBamAngleToQuadrant(u16);
 extern "C" void fn_80134DE4(void*, s32, s32);
+// Where a bomb sits in front of the mouth, per direction (normal and big Dodongo).
+static f32 sBombOffset[4][2] = {{20.0f, 0.0f}, {-20.0f, 0.0f}, {0.0f, 20.0f}, {0.0f, -26.0f}};
+static f32 sBigBombOffset[4][2] = {{36.0f, 8.0f}, {-36.0f, 8.0f}, {0.0f, 28.0f}, {0.0f, -28.0f}};
+static f32 sBodyBox[4][4] = {
+    {-16.0f, -10.0f, 16.0f, 10.0f},
+    {-16.0f, -10.0f, 16.0f, 10.0f},
+    {-10.0f, -14.0f, 10.0f, 14.0f},
+    {-10.0f, -18.0f, 10.0f, 14.0f},
+};
+static f32 sMouthBox[4][4] = {
+    {8.0f, -12.0f, 32.0f, 10.0f},
+    {-32.0f, -12.0f, -8.0f, 10.0f},
+    {-10.0f, 8.0f, 10.0f, 32.0f},
+    {-10.0f, -36.0f, 10.0f, -12.0f},
+};
+static inline void DdgoSetSpeed(char* t, f32 speed) {
+    *(f32*)(t+0x44)=0.0f; *(f32*)(t+0x40)=0.0f; *(f32*)(t+0x3c)=0.0f;
+    switch (*(s32*)(t+0x98)) {
+    case 0: *(f32*)(t+0x268)=speed; *(f32*)(t+0x26c)=0.0f; *(f32*)(t+0x270)=0.0f; break;
+    case 1: *(f32*)(t+0x268)=-speed; *(f32*)(t+0x26c)=0.0f; *(f32*)(t+0x270)=0.0f; break;
+    case 2: *(f32*)(t+0x268)=0.0f; *(f32*)(t+0x26c)=speed; *(f32*)(t+0x270)=0.0f; break;
+    case 3: *(f32*)(t+0x268)=0.0f; *(f32*)(t+0x26c)=-speed; *(f32*)(t+0x270)=0.0f; break;
+    }
+}
+static inline f32 DdgoRandomF() {
+    u32* seed=(u32*)((char*)lbl_8053AAF8+0xb4);
+    *seed=*seed*0x19660d+0x3c6ef35f;
+    u32 bits=(*seed>>9)|0x3f800000;
+    return *(f32*)&bits-1.0f;
+}
+static inline void DdgoHalt(char* t) {
+    *(f32*)(t+0x270)=0.0f; *(f32*)(t+0x26c)=0.0f; *(f32*)(t+0x268)=0.0f;
+    *(f32*)(t+0x44)=0.0f; *(f32*)(t+0x40)=0.0f; *(f32*)(t+0x3c)=0.0f;
+}
+static inline void DdgoSetBox(char* t, f32 (*boxes)[4], f32 scale) {
+    s32 dir=*(s32*)(t+0x98);
+    ((JGeometry::TBox2<f32>*)(t+0x60))->set(scale*boxes[dir][0], scale*boxes[dir][1],
+                                            scale*boxes[dir][2], scale*boxes[dir][3]);
+}
 static inline void DdgoChangeState(char* t, s32 state) {
     if (*(s32*)(t+0x290) != state) {
         *(s32*)(t+0x290)=state;
