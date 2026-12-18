@@ -46,7 +46,7 @@ struct LimtTable {
     s32 anim[5];
     s32 time[5];
 };
-static LimtTable lbl_804A3660 = {{0, 2, 1, 3}, {0x20, 0x21, 0x22, 0x23, 0x24}, {3, 5, 6, 7, 30}};
+extern LimtTable lbl_804A3660;
 extern u8 lbl_8053ABE8;
 extern s32 lbl_8053ABEC;
 extern u8 lbl_8053ABF0;
@@ -120,26 +120,29 @@ static inline f32 limtRandom() {
 }
 
 extern "C" void fn_801B29EC(u8* p) {
+    JGeometry::TVec3<f32> q;
     JGeometry::TVec3<f32> v2;
+    LimtState s;
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> pos2;
     JGeometry::TVec3<f32> tmp;
-    LimtState s;
-    Vec q;
     s32 hit;
     f32 hitf;
     s32 rm;
+    u8* a;
     s32 h;
     s32 i;
-    s32 room = *(s32*)(p + 0x4);
-    LimtTable* tbl = &lbl_804A3660;
+    s32 out;
+    s32 n;
+    n = *(s32*)(p + 0x4);
+    LimtTable* tbl;
+    tbl = &lbl_804A3660;
     u8* m = fn_802D6A9C();
-    u32* b = room < 8 ? (u32*)(m + 0xcc) : (u32*)(m + 0xdc);
-    u32 b0 = b[0];
+    u32* b = n < 8 ? (u32*)(m + 0xcc) : (u32*)(m + 0xdc);
     u32 b1 = b[1];
     u32 b2 = b[2];
     u32 b3 = b[3];
-    s.box[0] = b0;
+    s.box[0] = b[0];
     s.v.x = lbl_8053E934;
     s.v.y = lbl_8053E934;
     s.v.z = lbl_8053E934;
@@ -157,7 +160,6 @@ extern "C" void fn_801B29EC(u8* p) {
         }
     }
     if (*(s32*)(p + 0x2f8) != 0) {
-        s32 out;
         pos = *(JGeometry::TVec3<f32>*)(p + 0xc);
         fn_800FDEA0(p + 0x230, &pos, &s, &rm, &out, 0x200, lbl_8053E93C);
     }
@@ -174,10 +176,10 @@ extern "C" void fn_801B29EC(u8* p) {
     if (*(s32*)(p + 0x308) == 0 || *(s32*)(p + 0x2f8) == 7) {
         if (*(s32*)(p + 0x2f8) == 2 || *(s32*)(p + 0x2f8) == 6 || *(s32*)(p + 0x2f8) == 7) {
             if (*(s32*)(p + 0x314) == 0) {
-                s32 n = *(s32*)((u8*)GetActorPool() + 0x1008);
+                n = *(s32*)((u8*)GetActorPool() + 0x1008);
                 *(u8*)(p + 0x32c) = 0;
-                for (s32 i = 0; i < n; i++) {
-                    u8* a = ((u8**)GetActorPool())[i + 2];
+                for (i = 0, h = i; i < n; i++, h++) {
+                    a = ((u8**)GetActorPool())[h + 2];
                     if (a == NULL || *(u8*)(a + 0x1a8) != 1) {
                         continue;
                     }
