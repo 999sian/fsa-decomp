@@ -40,7 +40,7 @@ enum {
 // The three legs the hand walks, picked by the spawn parameter.
 struct FallRoute {
     /* 0x00 */ s32 mKind;
-    /* 0x04 */ s32 mLegDirections[3];
+    /* 0x04 */ union { s32 mLegDirections[3]; s32 dir[3]; };
     /* 0x10 */ s32 mLegFrames[3];
     /* 0x1C */ s32 mLeg;
     /* 0x20 */ s32 mDirection;
