@@ -32,6 +32,22 @@ struct PlayerHud {
     s16 unk_0x234[HUD_PLAYER_COUNT];
     u8 unk_0x23C[0x55];
     u8 mDrawPlayerOverlays;
+    u8 unk_0x292[0x2];
+    u8 mCountdownSeconds[HUD_PLAYER_COUNT]; // what each countdown shows; 0: not shown
+};
+
+// Pane tags of a countdown screen (lbl_8048DDD0): two digits, each a shadow and a picture.
+enum HudCountdownPane {
+    HUD_COUNTDOWN_FIRST_DIGIT_SHADOW = 0,  // 'Ptk01'
+    HUD_COUNTDOWN_FIRST_DIGIT = 1,         // 'Pt01'
+    HUD_COUNTDOWN_SECOND_DIGIT_SHADOW = 2, // 'Ptk02'
+    HUD_COUNTDOWN_SECOND_DIGIT = 3         // 'Pt02'
+};
+
+enum {
+    HUD_FRAMES_PER_SECOND = 60,
+    HUD_COUNTDOWN_MAX_SECONDS = 99,
+    HUD_TEXTURE_RESOURCE = 0x54494d47 // 'TIMG'
 };
 
 #endif
