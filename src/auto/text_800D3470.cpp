@@ -982,18 +982,19 @@ extern "C" void fn_800D516C(void* param) {
     DCStoreRange(start, GDGetCurrPointer() - start);
 }
 
-extern "C" void fn_800D5318(void* param) {
-    u8* start;
-    u8* p = (u8*)param;
-    GDSetCurrOffset(*(s32*)(p + 0x1c));
-    start = GDGetCurrPointer();
+// Rewrite the four XF color channel controls in the display list and store the changed cache range.
+extern "C" void fn_800D5318(void* colorBlock) {
+    u8* commandStart;
+    J3DColorBlockLightOff* block = (J3DColorBlockLightOff*)colorBlock;
+    GDSetCurrOffset((s32)block->mColorChannelOffset);
+    commandStart = GDGetCurrPointer();
     GDOverflowCheck(lbl_80539E18);
-    J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)(p + 0x0e))->load();
-    ((J3DColorChan*)(p + 0x12))->load();
-    ((J3DColorChan*)(p + 0x10))->load();
-    ((J3DColorChan*)(p + 0x14))->load();
-    DCStoreRange(start, GDGetCurrPointer() - start);
+    J3DGDWriteXFCmdHdr(GX_XF_REG_COLOR0CNTRL, 4);
+    block->mColorChannels[0].load();
+    block->mColorChannels[2].load();
+    block->mColorChannels[1].load();
+    block->mColorChannels[3].load();
+    DCStoreRange(commandStart, GDGetCurrPointer() - commandStart);
 }
 
 extern "C" void fn_800D5750(Vtable800D8248* obj)
