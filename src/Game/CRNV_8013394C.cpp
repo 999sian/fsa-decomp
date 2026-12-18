@@ -89,39 +89,34 @@ static inline bool changeState(u8* self, s32 state) {
         *(f32*)(self + 0x23c) = lbl_8053CD34;
         break;
     case 3:
-        releaseHandles(self);
+        crnvReleaseEffects(self);
         detach__5ActorFv(self);
         break;
     }
     return true;
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 extern "C" s32 fn_80133B58(void) {
     struct Result {
         s32 ret;
     } r;
     r.ret = 1;
-    void* pool = GetActorPool();
-    s32 first = fn_801F7A08(pool, 0x43524e56);
-    s32 id = first;
+    s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
     while (id != -1) {
-        void* actors = GetActorPool();
-        void* found = ActorPool_GetByHandle(actors, id);
-        u8* actor = (u8*)found;
+        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
         if (actor == NULL) {
             break;
         }
-        bool changed = changeState(actor, 2);
-        if (!changed) {
+        if (!changeState(actor, 2)) {
             r.ret = 0;
         }
-        void* rest = GetActorPool();
-        s32 next = fn_801F78F4(rest, 0x43524e56, id);
-        id = next;
+        id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
     }
     return r.ret;
 }
-
+#pragma pop
 extern "C" void v06__5ActorFv(void* this_);
 extern "C" void fn_801F02BC(void* this_, const char* name, s32 id, void* rec, s32 a, s32 b, s32 c, f32 s0, f32 s1);
 extern const char lbl_804652D8[];
