@@ -1199,7 +1199,7 @@ origin[0]-=f30;origin[1]-=f31;
     GXSetTevSwapMode((GXTevStageID)1,(GXTevSwapSel)0,(GXTevSwapSel)0);
     GXSetTevDirect((GXTevStageID)1);
     GXSetNumTevStages(2);
-if(useTex!=0){GXSetTexCoordGen2((GXTexCoordID)1,(GXTexGenType)1,(GXTexGenSrc)5,(GXTexMtx)0x3c,(GXBool)0,(GXPTTexMtx)0x7d);GXSetNumTexGens(2);
+if(useTex){GXSetTexCoordGen2((GXTexCoordID)1,(GXTexGenType)1,(GXTexGenSrc)5,(GXTexMtx)0x3c,(GXBool)0,(GXPTTexMtx)0x7d);GXSetNumTexGens(2);
 u8* mgr=(u8*)lbl_8053AAF8;bool flag;
 if(mgr[0x7f]) {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11;flag=v!=0;}
 else {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11||*(s32*)(mgr+0x4c)==12;flag=v!=0;}
@@ -1214,9 +1214,9 @@ GXSetTevAlphaOp((GXTevStageID)2,(GXTevOp)0,(GXTevBias)0,(GXTevScale)0,(GXBool)1,
 GXSetTevSwapMode((GXTevStageID)2,(GXTevSwapSel)0,(GXTevSwapSel)0);
 GXSetTevDirect((GXTevStageID)2);GXSetNumTevStages(3);}
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,countX*countY*4);
-f32 oz=origin[2],oy=origin[1],ox=origin[0];
+f32 oz=origin[2],oy=origin[1]-oz,ox=origin[0];
 for(row=0;row<countY;row++){
-s32 y=lbl_80541514*(((f32)(row*8)+oy-oz)-*(f32*)(this_+0x236c));
+s32 y=lbl_80541514*(((f32)(row*8)+oy)-*(f32*)(this_+0x236c));
 if(y<0)y=0;else if(y>64)y=64;
 f32 v=(f32)row*unitV,nextV=v+unitV;
 f32 t=(f32)(row*8)*lbl_8054152C+f26,nextT=lbl_80541534+t;
@@ -1243,7 +1243,7 @@ GXSetVtxDesc((GXAttr)14,(GXAttrType)1);
 GXSetVtxAttrFmt((GXVtxFmt)0,(GXAttr)9,(GXCompCnt)1,(GXCompType)4,0);
 GXSetVtxAttrFmt((GXVtxFmt)0,(GXAttr)13,(GXCompCnt)1,(GXCompType)4,0);
 GXSetVtxAttrFmt((GXVtxFmt)0,(GXAttr)14,(GXCompCnt)1,(GXCompType)4,0);
-if(useTex!=0){GXSetTexCoordGen2((GXTexCoordID)1,(GXTexGenType)1,(GXTexGenSrc)5,(GXTexMtx)0x3c,(GXBool)0,(GXPTTexMtx)0x7d);GXSetNumTexGens(2);
+if(useTex){GXSetTexCoordGen2((GXTexCoordID)1,(GXTexGenType)1,(GXTexGenSrc)5,(GXTexMtx)0x3c,(GXBool)0,(GXPTTexMtx)0x7d);GXSetNumTexGens(2);
 u8* mgr=(u8*)lbl_8053AAF8;bool flag;
 if(mgr[0x7f]) {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11;flag=v!=0;}
 else {u8 v=*(s32*)(mgr+0x4c)==7||*(s32*)(mgr+0x4c)==8||*(s32*)(mgr+0x4c)==9||*(s32*)(mgr+0x4c)==22||*(s32*)(mgr+0x4c)==10||*(s32*)(mgr+0x4c)==11||*(s32*)(mgr+0x4c)==12;flag=v!=0;}
@@ -1281,14 +1281,14 @@ corners[i].y=origin[1]+(corners[i].y+mat[1][3]);
 corners[i].z=origin[2]+(corners[i].z+mat[2][3]);
 }
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,4);
-GXWGFifo.f32=corners[0].x;GXWGFifo.f32=corners[0].y;GXWGFifo.f32=corners[0].z;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=su;GXWGFifo.f32=sv;
-GXWGFifo.f32=corners[1].x;GXWGFifo.f32=corners[1].y;GXWGFifo.f32=corners[1].z;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=eu;GXWGFifo.f32=sv;
-GXWGFifo.f32=corners[2].x;GXWGFifo.f32=corners[2].y;GXWGFifo.f32=corners[2].z;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=eu;GXWGFifo.f32=ev;
-GXWGFifo.f32=corners[3].x;GXWGFifo.f32=corners[3].y;GXWGFifo.f32=corners[3].z;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=su;GXWGFifo.f32=ev;
+GXWGFifo.f32=corners[0].x;GXWGFifo.f32=corners[0].y;GXWGFifo.f32=corners[0].z;GXWGFifo.f32=0.0f;GXWGFifo.f32=0.0f;GXWGFifo.f32=su;GXWGFifo.f32=sv;
+GXWGFifo.f32=corners[1].x;GXWGFifo.f32=corners[1].y;GXWGFifo.f32=corners[1].z;GXWGFifo.f32=1.0f;GXWGFifo.f32=0.0f;GXWGFifo.f32=eu;GXWGFifo.f32=sv;
+GXWGFifo.f32=corners[2].x;GXWGFifo.f32=corners[2].y;GXWGFifo.f32=corners[2].z;GXWGFifo.f32=1.0f;GXWGFifo.f32=1.0f;GXWGFifo.f32=eu;GXWGFifo.f32=ev;
+GXWGFifo.f32=corners[3].x;GXWGFifo.f32=corners[3].y;GXWGFifo.f32=corners[3].z;GXWGFifo.f32=0.0f;GXWGFifo.f32=1.0f;GXWGFifo.f32=su;GXWGFifo.f32=ev;
 }else{
 origin[0]-=f30;origin[2]-=f31;
 GXSetClipMode((GXClipMode)0);
-if(useTex!=0){GXClearVtxDesc();
+if(useTex){GXClearVtxDesc();
 GXSetVtxDesc((GXAttr)9,(GXAttrType)1);
 GXSetVtxDesc((GXAttr)13,(GXAttrType)1);
 GXSetVtxDesc((GXAttr)14,(GXAttrType)1);
@@ -1311,14 +1311,14 @@ GXSetTevSwapMode((GXTevStageID)1,(GXTevSwapSel)0,(GXTevSwapSel)0);
 GXSetTevDirect((GXTevStageID)1);GXSetNumTevStages(2);
 f32 eu=w*lbl_8054152C+f27,ev=h*lbl_8054152C+f26;
 GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,4);
-GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=f27;GXWGFifo.f32=f26;
-GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=eu;GXWGFifo.f32=f26;
-GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=eu;GXWGFifo.f32=ev;
-GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=f27;GXWGFifo.f32=ev;
-}else{GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,4);GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_805414F8;
-GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_805414F8;
-GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=lbl_80541518;GXWGFifo.f32=lbl_80541518;
-GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=lbl_805414F8;GXWGFifo.f32=lbl_80541518;
+GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=0.0f;GXWGFifo.f32=0.0f;GXWGFifo.f32=f27;GXWGFifo.f32=f26;
+GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=1.0f;GXWGFifo.f32=0.0f;GXWGFifo.f32=eu;GXWGFifo.f32=f26;
+GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=1.0f;GXWGFifo.f32=1.0f;GXWGFifo.f32=eu;GXWGFifo.f32=ev;
+GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=0.0f;GXWGFifo.f32=1.0f;GXWGFifo.f32=f27;GXWGFifo.f32=ev;
+}else{GXBegin((GXPrimitive)0x80,(GXVtxFmt)0,4);GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=0.0f;GXWGFifo.f32=0.0f;
+GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2]+h;GXWGFifo.f32=1.0f;GXWGFifo.f32=0.0f;
+GXWGFifo.f32=origin[0]+w;GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=1.0f;GXWGFifo.f32=1.0f;
+GXWGFifo.f32=origin[0];GXWGFifo.f32=origin[1];GXWGFifo.f32=origin[2];GXWGFifo.f32=0.0f;GXWGFifo.f32=1.0f;
 }
 GXSetClipMode((GXClipMode)1);
 }
@@ -1633,8 +1633,10 @@ static inline void CopySwapNibble802F(u8* dst, const u8* src, u32 i) {
 static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, u32 len) {
     const u8* input = UnpackResource802F(this_, src) + srcOff;
     for (u32 i = 0; i < len; i++) {
-        u8 v = input[i];
-        dst[i] = ((u32)v >> 4) | ((v & 0xf) << 4);
+        const u8* p = input + i;
+        u8 v = *p;
+        u8* d = dst + i;
+        *d = ((u32)v >> 4) | ((v & 0xf) << 4);
     }
     DCFlushRange(dst, len);
 }
