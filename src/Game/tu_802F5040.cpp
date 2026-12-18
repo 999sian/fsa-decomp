@@ -3,6 +3,7 @@
 #include "Game/ItemBase.h"
 #include "Game/ActorDrawRec.h"
 #include "Game/SpriteRenderer.h"
+#include "Game/SpriteDrawParam.h"
 // One byte of a BG scroll register pair: high nibble, then a single bit.
 struct ScrollByte802F {
     u8 hi : 4;
