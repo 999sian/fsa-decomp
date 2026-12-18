@@ -2440,55 +2440,56 @@ extern "C" void fn_8029A974(char* house) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_8029AE58(char* p) {
-    JGeometry::TVec3f v;
-    JGeometry::TVec3f pos;
-    JGeometry::TVec3f origin;
-    origin = *(JGeometry::TVec3f*)(p + 0xc);
-    origin.x += *(f32*)(p + 0x60);
-    origin.x += 8.0f;
-    origin.y += *(f32*)(p + 0x64);
-    origin.y += 8.0f;
-    origin.z = 0.0f;
-    pos = origin;
-    s32 j;
-    s32 i;
-    char* col;
-    char* row = p;
-    for (i = 0; i < 6; i++) {
-        pos.y = origin.y;
-        col = row;
-        for (j = 0; j < 6; j++, col += 2) {
-            *(u16*)(col + 0x320) = fn_80226850(&pos, 1);
-            *(u16*)(col + 0x368) = fn_80226850(&pos, 0);
-            if (*(u8*)(p + 0x2b5) == 0) {
-                if (*(s32*)(p + 0x244) == 0 || *(s32*)(p + 0x244) == 2)
-                    *(u16*)(col + 0x3b0) = 0x78;
+// Cache the house's tiles and collect links to its warps, flames, and doors.
+extern "C" void fn_8029AE58(char* house) {
+    JGeometry::TVec3f warpPosition;
+    JGeometry::TVec3f tileCenter;
+    JGeometry::TVec3f firstTileCenter;
+    firstTileCenter = *(JGeometry::TVec3f*)(house + 0xc);
+    firstTileCenter.x += *(f32*)(house + 0x60);
+    firstTileCenter.x += 8.0f;
+    firstTileCenter.y += *(f32*)(house + 0x64);
+    firstTileCenter.y += 8.0f;
+    firstTileCenter.z = 0.0f;
+    tileCenter = firstTileCenter;
+    s32 rowIndex;
+    s32 columnIndex;
+    char* tileEntry;
+    char* columnBase = house;
+    for (columnIndex = 0; columnIndex < HOUSE_TILE_GRID_SIZE; columnIndex++) {
+        tileCenter.y = firstTileCenter.y;
+        tileEntry = columnBase;
+        for (rowIndex = 0; rowIndex < HOUSE_TILE_GRID_SIZE; rowIndex++, tileEntry += 2) {
+            *(u16*)(tileEntry + 0x320) = fn_80226850(&tileCenter, 1);
+            *(u16*)(tileEntry + 0x368) = fn_80226850(&tileCenter, 0);
+            if (*(u8*)(house + 0x2b5) == 0) {
+                if (*(s32*)(house + 0x244) == 0 || *(s32*)(house + 0x244) == 2)
+                    *(u16*)(tileEntry + 0x3b0) = 0x78;
                 else
-                    *(u16*)(col + 0x3b0) = 0x360;
+                    *(u16*)(tileEntry + 0x3b0) = 0x360;
             }
-            pos.y += 16.0f;
+            tileCenter.y += 16.0f;
         }
-        row += 12;
-        pos.x += 16.0f;
+        columnBase += HOUSE_TILE_GRID_SIZE * sizeof(u16);
+        tileCenter.x += 16.0f;
     }
-    *(u8*)(p + 0x2b5) = 1;
-    s32 warp = -1;
-    s32 flame = -1;
-    s32 door = -1;
+    *(u8*)(house + 0x2b5) = 1;
+    s32 warpHandle = -1;
+    s32 flameHandle = -1;
+    s32 doorHandle = -1;
     f32 left, top, right, bottom;
-    left = *(f32*)(p + 0x60);
-    right = *(f32*)(p + 0x68);
-    top = *(f32*)(p + 0x64);
-    bottom = *(f32*)(p + 0x6c);
-    left += *(f32*)(p + 0xc);
-    right += *(f32*)(p + 0xc);
-    top += *(f32*)(p + 0x10);
-    bottom += *(f32*)(p + 0x10);
+    left = *(f32*)(house + 0x60);
+    right = *(f32*)(house + 0x68);
+    top = *(f32*)(house + 0x64);
+    bottom = *(f32*)(house + 0x6c);
+    left += *(f32*)(house + 0xc);
+    right += *(f32*)(house + 0xc);
+    top += *(f32*)(house + 0x10);
+    bottom += *(f32*)(house + 0x10);
     for (;;) {
-        warp = fn_801F78F4(GetActorPool(), 0x57415250, warp);
-        if (warp < 0) break;
-        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), warp);
+        warpHandle = fn_801F78F4(GetActorPool(), 'WARP', warpHandle);
+        if (warpHandle < 0) break;
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), warpHandle);
         if (!other) continue;
         s32 room = *(s32*)((char*)fn_802D6A9C() + 0x14);
         if (room != *(s32*)(other + 0x244)) continue;
@@ -2496,46 +2497,46 @@ extern "C" void fn_8029AE58(char* p) {
         if (stage != *(s32*)(other + 0x248)) continue;
         {
             s32 otherRoom = *(s32*)(other + 4);
-            if (otherRoom == HouseDestination(p) && WarpDestinationIs(other, *(s32*)(p + 4))) {
-                if (*(s32*)(p + 0x29c) < 4) {
-                    ((HOUSLinks*)p)->outgoing[((HOUSLinks*)p)->outgoingCount] = warp;
-                    *(s32*)(p + 0x29c) += 1;
+            if (otherRoom == HouseDestination(house) && WarpDestinationIs(other, *(s32*)(house + 4))) {
+                if (((HOUSLinks*)house)->outgoingCount < 4) {
+                    ((HOUSLinks*)house)->outgoing[((HOUSLinks*)house)->outgoingCount] = warpHandle;
+                    ((HOUSLinks*)house)->outgoingCount += 1;
                 }
-            } else if (WarpDestinationIs(other, HouseDestination(p)) && *(s32*)(p + 4) == otherRoom) {
-                if (*(s32*)(p + 0x2a0) < 4) {
-                    ((HOUSLinks*)p)->incoming[((HOUSLinks*)p)->incomingCount] = warp;
-                    *(s32*)(p + 0x2a0) += 1;
-                    v = *(JGeometry::TVec3f*)(other + 0xc);
+            } else if (WarpDestinationIs(other, HouseDestination(house)) && *(s32*)(house + 4) == otherRoom) {
+                if (((HOUSLinks*)house)->incomingCount < 4) {
+                    ((HOUSLinks*)house)->incoming[((HOUSLinks*)house)->incomingCount] = warpHandle;
+                    ((HOUSLinks*)house)->incomingCount += 1;
+                    warpPosition = *(JGeometry::TVec3f*)(other + 0xc);
                     switch (*(u32*)(other + 0x90) & 0x7f) {
-                    case 0: case 3: v.y -= 2.0f; break;
-                    case 1: case 2: v.y += 2.0f; break;
-                    case 0x17: v.x += 2.0f; break;
+                    case 0: case 3: warpPosition.y -= 2.0f; break;
+                    case 1: case 2: warpPosition.y += 2.0f; break;
+                    case 0x17: warpPosition.x += 2.0f; break;
                     }
-                    *(JGeometry::TVec3f*)(other + 0xc) = v;
+                    *(JGeometry::TVec3f*)(other + 0xc) = warpPosition;
                 }
             }
         }
     }
-    for (s32 i = 0; i < *(s32*)(p + 0x29c); i++) {
-        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), *(s32*)(p + i * 4 + 0x25c));
+    for (s32 linkIndex = 0; linkIndex < ((HOUSLinks*)house)->outgoingCount; linkIndex++) {
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), ((HOUSLinks*)house)->outgoing[linkIndex]);
         if (other) {
-            *(f32*)(p + 0x2dc + i * 8) = *(f32*)(other + 0xc);
-            *(f32*)(p + 0x2e0 + i * 8) = *(f32*)(other + 0x10);
+            *(f32*)(house + 0x2dc + linkIndex * 8) = *(f32*)(other + 0xc);
+            *(f32*)(house + 0x2e0 + linkIndex * 8) = *(f32*)(other + 0x10);
         }
     }
     for (;;) {
-        flame = fn_801F78F4(GetActorPool(), 0x464c4d45, flame);
-        if (flame < 0) break;
-        if (ActorPool_GetByHandle(GetActorPool(), flame)) {
-            if (*(s32*)(p + 0x2a4) >= 4) break;
-            ((HOUSLinks*)p)->flames[((HOUSLinks*)p)->flameCount] = flame;
-            *(s32*)(p + 0x2a4) += 1;
+        flameHandle = fn_801F78F4(GetActorPool(), 'FLME', flameHandle);
+        if (flameHandle < 0) break;
+        if (ActorPool_GetByHandle(GetActorPool(), flameHandle)) {
+            if (((HOUSLinks*)house)->flameCount >= 4) break;
+            ((HOUSLinks*)house)->flames[((HOUSLinks*)house)->flameCount] = flameHandle;
+            ((HOUSLinks*)house)->flameCount += 1;
         }
     }
     for (;;) {
-        door = fn_801F78F4(GetActorPool(), 0x444f4f52, door);
-        if (door < 0) break;
-        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), door);
+        doorHandle = fn_801F78F4(GetActorPool(), 'DOOR', doorHandle);
+        if (doorHandle < 0) break;
+        char* other = (char*)ActorPool_GetByHandle(GetActorPool(), doorHandle);
         if (other) {
             bool inside = false;
             f32 y;
@@ -2545,9 +2546,9 @@ extern "C" void fn_8029AE58(char* p) {
                 if (y >= top && x < right && y < bottom) inside = true;
             }
             if (inside) {
-                if (*(s32*)(p + 0x2a8) >= 4) break;
-                ((HOUSLinks*)p)->doors[((HOUSLinks*)p)->doorCount] = door;
-                *(s32*)(p + 0x2a8) += 1;
+                if (((HOUSLinks*)house)->doorCount >= 4) break;
+                ((HOUSLinks*)house)->doors[((HOUSLinks*)house)->doorCount] = doorHandle;
+                ((HOUSLinks*)house)->doorCount += 1;
             }
         }
     }
