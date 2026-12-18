@@ -180,126 +180,128 @@ extern "C" f64 __psq_l(void* ptr, s32 offset, s32 w, s32 i);
 extern "C" void __psq_st(f64 v, void* ptr, s32 offset, s32 w, s32 i);
 extern "C" f64 __ps_add(f64 a, f64 b);
 #pragma opt_common_subs off
-extern "C" void fn_8017A68C(char* this_) {
+// Advance the sword beam, handle impacts, and update its animation and lifetime.
+extern "C" void fn_8017A68C(char* projectile) {
     s32 room;
-    *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
+    *(JGeometry::TVec3<f32>*)(projectile + 0xc) += *(JGeometry::TVec3<f32>*)(projectile + 0x3c);
 
-    if (*(s32*)(this_ + 0x25c) == 1) {
-        s16 ang = fn_801F6874(*(s32*)(this_ + 0x98));
-        f32 r = 8.0f;
-        ang += 0x2000;
-        for (int i = 0; i < 2; i++) {
-            TVec3f pos;
-            SinCos* sc = &sincosTable___5JMath[(u16)ang >> 5];
-            pos.x = *(f32*)(this_ + 0xc);
-            pos.y = *(f32*)(this_ + 0x10);
-            pos.z = *(f32*)(this_ + 0x14);
-            pos.x = r * sc->first + pos.x;
-            pos.y = r * sc->second + pos.y;
-            fn_802A20F0(lbl_8053AC98, &pos, *(s32*)(this_ + 0x258), *(s32*)(this_ + 4), 0, 0);
-            ang -= 0x4000;
+    if (*(s32*)(projectile + 0x25c) == 1) {
+        s16 trailAngle = fn_801F6874(*(s32*)(projectile + 0x98));
+        f32 trailRadius = 8.0f;
+        trailAngle += 0x2000;
+        for (int trailSide = 0; trailSide < 2; trailSide++) {
+            TVec3f trailPos;
+            SinCos* sinCos = &sincosTable___5JMath[(u16)trailAngle >> 5];
+            trailPos.x = *(f32*)(projectile + 0xc);
+            trailPos.y = *(f32*)(projectile + 0x10);
+            trailPos.z = *(f32*)(projectile + 0x14);
+            trailPos.x = trailRadius * sinCos->first + trailPos.x;
+            trailPos.y = trailRadius * sinCos->second + trailPos.y;
+            fn_802A20F0(lbl_8053AC98, &trailPos, *(s32*)(projectile + 0x258), *(s32*)(projectile + 4), 0, 0);
+            trailAngle -= 0x4000;
         }
     }
 
-    u8 r30 = fn_801F2618(this_, 0, 0);
-    if (*(s32*)(this_ + 0x230) != 2) {
-        if (r30 != 0 || fn_801F2B20(this_, 2)) {
-            if (r30 == 0) {
-                *(u8*)(this_ + 0x11c) = 0;
+    u8 hitWall = fn_801F2618(projectile, 0, 0);
+    if (*(s32*)(projectile + 0x230) != 2) {
+        if (hitWall != 0 || fn_801F2B20(projectile, 2)) {
+            if (hitWall == 0) {
+                *(u8*)(projectile + 0x11c) = 0;
                 return;
             }
-            room = *(s32*)(this_ + 4);
+            room = *(s32*)(projectile + 4);
             if (room < 8) {
-                SpawnParticleEffect(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(room, projectile + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
-                Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'HTMK', room, projectile + 0xc, 0, -1, -1);
             }
-            *(s32*)(this_ + 0x240) = 0;
-            *(s32*)(this_ + 0x244) = 0x24;
-            *(s32*)(this_ + 0x230) = 2;
+            *(s32*)(projectile + 0x240) = 0;
+            *(s32*)(projectile + 0x244) = 0x24;
+            *(s32*)(projectile + 0x230) = 2;
             return;
         }
     }
 
-    switch (*(s32*)(this_ + 0x230)) {
+    switch (*(s32*)(projectile + 0x230)) {
     case 0:
-        if (*(s32*)(this_ + 0x23c) == 0) {
-            *(s32*)(this_ + 0x23c) = 2;
-            *(s32*)(this_ + 0x248) += 1;
-            if (*(s32*)(this_ + 0x248) > 2) {
-                *(s32*)(this_ + 0x23c) = 1;
-                *(s32*)(this_ + 0x248) = 0;
-                *(s32*)(this_ + 0x240) = 0x64;
-                *(s32*)(this_ + 0x244) = 0x88;
-                switch (*(s32*)(this_ + 0x98)) {
+        if (*(s32*)(projectile + 0x23c) == 0) {
+            *(s32*)(projectile + 0x23c) = 2;
+            *(s32*)(projectile + 0x248) += 1;
+            if (*(s32*)(projectile + 0x248) > 2) {
+                *(s32*)(projectile + 0x23c) = 1;
+                *(s32*)(projectile + 0x248) = 0;
+                *(s32*)(projectile + 0x240) = 0x64;
+                *(s32*)(projectile + 0x244) = 0x88;
+                switch (*(s32*)(projectile + 0x98)) {
                 case 0:
-                    *(f32*)(this_ + 0x3c) = 5.0f;
-                    *(f32*)(this_ + 0x40) = 0.0f;
-                    *(f32*)(this_ + 0x44) = 0.0f;
+                    *(f32*)(projectile + 0x3c) = 5.0f;
+                    *(f32*)(projectile + 0x40) = 0.0f;
+                    *(f32*)(projectile + 0x44) = 0.0f;
                     break;
                 case 1:
-                    *(f32*)(this_ + 0x3c) = -5.0f;
-                    *(f32*)(this_ + 0x40) = 0.0f;
-                    *(f32*)(this_ + 0x44) = 0.0f;
+                    *(f32*)(projectile + 0x3c) = -5.0f;
+                    *(f32*)(projectile + 0x40) = 0.0f;
+                    *(f32*)(projectile + 0x44) = 0.0f;
                     break;
                 case 2:
-                    *(f32*)(this_ + 0x3c) = 0.0f;
-                    *(f32*)(this_ + 0x40) = 5.0f;
-                    *(f32*)(this_ + 0x44) = 0.0f;
+                    *(f32*)(projectile + 0x3c) = 0.0f;
+                    *(f32*)(projectile + 0x40) = 5.0f;
+                    *(f32*)(projectile + 0x44) = 0.0f;
                     break;
                 case 3:
-                    *(f32*)(this_ + 0x3c) = 0.0f;
-                    *(f32*)(this_ + 0x40) = -5.0f;
-                    *(f32*)(this_ + 0x44) = 0.0f;
+                    *(f32*)(projectile + 0x3c) = 0.0f;
+                    *(f32*)(projectile + 0x40) = -5.0f;
+                    *(f32*)(projectile + 0x44) = 0.0f;
                     break;
                 }
-                *(s32*)(this_ + 0x230) = 1;
+                *(s32*)(projectile + 0x230) = 1;
             }
         }
         break;
     case 1:
-        if (fn_801F2A10(this_, *(s32*)(this_ + 0x258), *(s32*)(this_ + 0x98), 1, 1)) {
-            room = *(s32*)(this_ + 4);
+        if (fn_801F2A10(projectile, *(s32*)(projectile + 0x258), *(s32*)(projectile + 0x98), 1, 1)) {
+            room = *(s32*)(projectile + 4);
             if (room < 8) {
-                SpawnParticleEffect(room, this_ + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(room, projectile + 0xc, 1.0f, 0x339, 0, 1, 0, 0, 1);
             } else {
-                Actor_CreateByID(GetActorPool(), 0x48544d4b, room, this_ + 0xc, 0, -1, -1);
+                Actor_CreateByID(GetActorPool(), 'HTMK', room, projectile + 0xc, 0, -1, -1);
             }
-            *(u8*)(this_ + 0x11c) = 0;
+            *(u8*)(projectile + 0x11c) = 0;
             return;
         }
-        if (*(s32*)(this_ + 0x23c) == 0) {
-            *(s32*)(this_ + 0x23c) = 2;
-            *(s32*)(this_ + 0x248) += 1;
-            if (*(s32*)(this_ + 0x248) > 2) *(s32*)(this_ + 0x248) = 0;
+        if (*(s32*)(projectile + 0x23c) == 0) {
+            *(s32*)(projectile + 0x23c) = 2;
+            *(s32*)(projectile + 0x248) += 1;
+            if (*(s32*)(projectile + 0x248) > 2) *(s32*)(projectile + 0x248) = 0;
         }
+        // Fall through to update the remaining lifetime and trail.
     case 2:
-        if (*(s32*)(this_ + 0x240) == 0) {
-            *(f32*)(this_ + 0x44) = 0.0f;
-            *(f32*)(this_ + 0x40) = 0.0f;
-            *(f32*)(this_ + 0x3c) = 0.0f;
+        if (*(s32*)(projectile + 0x240) == 0) {
+            *(f32*)(projectile + 0x44) = 0.0f;
+            *(f32*)(projectile + 0x40) = 0.0f;
+            *(f32*)(projectile + 0x3c) = 0.0f;
         }
-        if (*(s32*)(this_ + 0x244) == 0) {
-            *(u8*)(this_ + 0x11c) = 0;
+        if (*(s32*)(projectile + 0x244) == 0) {
+            *(u8*)(projectile + 0x11c) = 0;
         }
-        if (*(s32*)(this_ + 4) < 8) {
-            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), this_ + 0xc);
+        if (*(s32*)(projectile + 4) < 8) {
+            fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), projectile + 0xc);
         }
         break;
     }
-    if (*(s32*)(this_ + 0x230) == 0) {
-        *(s32*)(this_ + 0x254) = lbl_804A10A0[*(s32*)(this_ + 0x98) * 3 + *(s32*)(this_ + 0x248)];
+    if (*(s32*)(projectile + 0x230) == 0) {
+        *(s32*)(projectile + 0x254) = lbl_804A10A0[*(s32*)(projectile + 0x98) * 3 + *(s32*)(projectile + 0x248)];
     } else {
-        *(s32*)(this_ + 0x254) = lbl_804A1100[*(s32*)(this_ + 0x98) * 3 + *(s32*)(this_ + 0x248)];
+        *(s32*)(projectile + 0x254) = lbl_804A1100[*(s32*)(projectile + 0x98) * 3 + *(s32*)(projectile + 0x248)];
     }
-    if (*(s32*)(this_ + 0x23c) > 0) {
-        *(s32*)(this_ + 0x23c) -= 1;
+    if (*(s32*)(projectile + 0x23c) > 0) {
+        *(s32*)(projectile + 0x23c) -= 1;
     }
-    if (*(s32*)(this_ + 0x240) > 0) {
-        *(s32*)(this_ + 0x240) -= 1;
+    if (*(s32*)(projectile + 0x240) > 0) {
+        *(s32*)(projectile + 0x240) -= 1;
     }
-    if (*(s32*)(this_ + 0x244) > 0) {
-        *(s32*)(this_ + 0x244) -= 1;
+    if (*(s32*)(projectile + 0x244) > 0) {
+        *(s32*)(projectile + 0x244) -= 1;
     }
 }
 #pragma opt_common_subs on
