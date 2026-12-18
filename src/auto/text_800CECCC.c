@@ -570,8 +570,6 @@ extern "C" void fn_800D0204(void* param_1, unsigned char* anm, const unsigned ch
     *(float**)(anm + 0xc) = JSUConvertOffsetToPtr<float>(data, (void*)*(const unsigned int*)(data + 0x14));
 }
 
-extern "C" void fn_800D0298(void* self, void* res, void* data);
-extern "C" void fn_800D0298(void*, void*, void*);
 extern "C" void fn_800D0270(void** self, void* data)
 {
     fn_800D0298(self, self[1], data);
