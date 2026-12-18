@@ -584,7 +584,8 @@ extern "C" void* fn_800CB1F4(const J3DMaterialFactory* self, int idx, int no);
 struct J3DIndTexCoordScaleInfo;
 struct J3DIndTexCoordScale;
 extern "C" J3DColorChan fn_800CAF70(const J3DMaterialFactory* self, int idx, int no);
-extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no);
+typedef u8* FactoryArg;
+extern "C" J3DIndTexCoordScale fn_800CB884(FactoryArg p, s32 idx, s32 no);
 extern "C" void __ct__14J3DIndTevStageFv(void* self);
 extern "C" void __ct__13J3DGXColorS10Fv(void* self);
 extern "C" void __ct__10J3DGXColorFv(void* self);
@@ -1562,6 +1563,7 @@ extern "C" u8 fn_800CB5BC(u8* p, s32 idx) {
     return 0;
 }
 
+#pragma scheduling 750
 extern "C" void fn_800CB5E4(u32* out, u8* p, s32 idx, s32 stage) {
     u32 def = j3dDefaultIndTexOrderNull;
     u32* defp = &def;
@@ -1572,7 +1574,7 @@ extern "C" void fn_800CB5E4(u32* out, u8* p, s32 idx, s32 stage) {
     }
     *out = *defp;
 }
-
+#pragma scheduling reset
 extern "C" J3DIndTexMtx fn_800CB628(u8* p, s32 idx, s32 stage) {
     J3DIndTexMtx local;
     u8* data = *(u8**)(p + 0xc) + idx * 0x138;
@@ -1615,16 +1617,15 @@ struct J3DIndInitData {
     J3DIndTexCoordScaleInfo mIndTexCoordScaleInfo[4]; // _68
     u8 mIndTevStageInfo[16][0xc];                    // _78
 };
-#pragma opt_lifetimes on
+#pragma peephole on
 extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
+    const J3DMaterialFactory* self = (const J3DMaterialFactory*)p;
     J3DIndTexCoordScale dflt;
-    J3DIndInitData* data = *(J3DIndInitData**)(p + 0xc);
-    if (data[idx].mEnabled == true) {
-        return J3DIndTexCoordScale(data[idx].mIndTexCoordScaleInfo[no]);
+    if (((const J3DIndInitData*)self->unk_0C[0])[idx].mEnabled == true) {
+        return J3DIndTexCoordScale(((const J3DIndInitData*)self->unk_0C[0])[idx].mIndTexCoordScaleInfo[no]);
     }
     return dflt;
 }
-#pragma opt_lifetimes on
 extern "C" J3DFogInfo fn_800CB8C8(u8* p, s32 idx)
 {
     struct Fog : J3DFogInfo {
