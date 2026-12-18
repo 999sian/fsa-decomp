@@ -122,19 +122,16 @@ struct RoomTileState {
     u8 values31DF[16];
 };
 static inline int roomTileUp(s32 i) {
-    s32 n = i - 0x10;
-    return (i & 0x100) != (n & 0x100) ? i - 0x110 : n;
+    return (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
 }
 static inline int roomTileDown(s32 i) {
-    s32 n = i + 0x10;
-    return (i & 0x100) != (n & 0x100) ? i + 0x110 : n;
+    return (i & 0x100) != ((i + 0x10) & 0x100) ? i + 0x110 : i + 0x10;
 }
 static inline int roomTileLeft(s32 i) {
     return (i & 0xf) != 0 ? i - 1 : i - 0xf1;
 }
 static inline int roomTileRight(s32 i) {
-    s32 n = i + 1;
-    return (n & 0xf) != 0 ? n : i + 0xf1;
+    return ((i + 1) & 0xf) != 0 ? i + 1 : i + 0xf1;
 }
 extern char* lbl_8053AB10;
 extern u8 lbl_8050EC80[];
