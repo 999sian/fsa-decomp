@@ -166,6 +166,28 @@ static inline f32 DMGF_DistSq(f32 x1, f32 x2, f32 y1, f32 y2) {
     return dxx + dyy;
 }
 
+static inline f32 DMGF_Dist(const char* p, const JGeometry::TVec3<f32>* v) {
+    return JMAFastSqrt(DMGF_DistSq(v->x, *(const f32*)(p + 0xc), v->y, *(const f32*)(p + 0x10)));
+}
+
+// Where v lies between lo and hi, limited to 0..1.
+static inline f32 DMGF_Ratio(f32 v, f32 lo, f32 hi) {
+    f32 t = 0.0f;
+    if (lo != hi) {
+        t = (v - lo) * (1.0f / (hi - lo));
+    }
+    if (t > 1.0f) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
+    }
+    return t;
+}
+
+static inline f32 DMGF_Lerp(f32 t, f32 lo, f32 hi) {
+    return t * (hi - lo) + lo;
+}
+
 static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeometry::TVec3<f32>* out) {
     out->set(0.0f, 0.0f, 0.0f);
     if (v->z <= lbl_8053C6E4) {
