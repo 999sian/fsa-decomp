@@ -32,6 +32,16 @@ struct SwtcBox2 {
 };
 
 
+struct SwtcActorPool {
+    s32 unk_0;
+    s32 unk_4;
+    u8* mActors[0x400];
+    s32 mCount;
+
+    s32 getCount() { return mCount; }
+    u8* getActor(s32 index) { return mActors[index]; }
+};
+
 extern "C" void __dt__5ActorFv(void* this_, int how);
 extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801EE434(void);
@@ -183,9 +193,9 @@ extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, 
 extern unsigned int lbl_80475138[];
 extern void* lbl_8053AC98;
 extern "C" void fn_80375E38(char* param_1) {
-    int i;
-    int off;
-    int count = *(int*)((char*)GetActorPool() + 0x1008);
+    unsigned int bits, kind;
+    int j, off, i, count;
+    count = *(int*)((char*)GetActorPool() + 0x1008);
     i = 0;
     off = 0;
     for (; i < count; off += 4, i++) {
@@ -200,9 +210,9 @@ extern "C" void fn_80375E38(char* param_1) {
         if (*(int*)(param_1 + 0x170) != *(int*)(p + 0x170)) {
             continue;
         }
-        unsigned int bits = *(unsigned int*)(p + 0x90);
-        unsigned int kind = bits >> 27;
-        int j = 0;
+        bits = *(unsigned int*)(p + 0x90);
+        kind = bits >> 27;
+        j = 0;
         for (; j < 4; j++) {
             if (*(unsigned int*)(param_1 + 0x248) == ((bits >> lbl_80475138[j]) & 0x1f)) {
                 *(unsigned int*)(param_1 + 0x254) = kind;
