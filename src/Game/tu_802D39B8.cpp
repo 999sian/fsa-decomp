@@ -1631,9 +1631,13 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
     }
 }
 
-extern "C" bool fn_802D7F40(char* p, s32 bit) {
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
+static inline u32 roomFlags348(u32 row, u32 column) {
+    return roomArrays()->flags348[row][column];
+}
+
+extern "C" bool fn_802D7F40(const s32* p, s32 bit) {
+    const RoomArrays* rooms = roomArrays();
+    return ((1U << bit) & rooms->flags348[(u32)p[1]][(u32)p[2]]) != 0;
 }
 
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
@@ -2674,14 +2678,14 @@ extern "C" void fn_802DBD60(char* p) {
     s32 col=*(s32*)(p+0x14);
     roomArrays()->flags178[row][col] &= 0xffff0000;
     for (i = 0; i < 16; i += 8) {
-        roomArrays()->counters308[i + 0] = 0;
-        roomArrays()->counters308[i + 1] = 0;
-        roomArrays()->counters308[i + 2] = 0;
-        roomArrays()->counters308[i + 3] = 0;
-        roomArrays()->counters308[i + 4] = 0;
-        roomArrays()->counters308[i + 5] = 0;
-        roomArrays()->counters308[i + 6] = 0;
-        roomArrays()->counters308[i + 7] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 0] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 1] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 2] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 3] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 4] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 5] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 6] = 0;
+        roomArrays()->counters308[(i + 0x308) - 0x308 + 7] = 0;
     }
     for(s32 i=0,k=0;i<32;) {
         roomArrays()->values328[i++]=0xff;
@@ -2743,7 +2747,8 @@ extern "C" void fn_802DBD60(char* p) {
         }
         for (i = 0; i < 10; i++) {
             for (j = 0; j < 10; j++) {
-                for(k=0;k<32;) {
+                k = 0;
+                for (s32 group = 0; group < 8; ++group) {
                     roomArrays()->flags3548[i][j][k]=0;
                     roomArrays()->flags6768[i][j][k++]=0;
                     roomArrays()->flags3548[i][j][k]=0;
