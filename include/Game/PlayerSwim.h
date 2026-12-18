@@ -11,9 +11,15 @@ enum PlayerSwimOffset {
     SWIM_VELOCITY_X = 0x344,
     SWIM_VELOCITY_Y = 0x348,
     SWIM_VELOCITY_Z = 0x34c,
+    SWIM_ROOM = 0x3b4,
+    SWIM_SPRITE_FACING = 0x3dc, // PlayerFacing
     SWIM_FACING = 0x3e8,       // index into the direction tables
+    SWIM_ANIM_TIMER = 0x3f8,
+    SWIM_ANIM_FRAME = 0x3f9,
     SWIM_STROKE_FRAME = 0x3ff, // 0 when no stroke is being made
+    SWIM_BUBBLE_METER = 0x402, // fills at random; a bubble comes out when it is full
     SWIM_SINK_SPEED = 0x410,   // added to Y every frame in the side view
+    SWIM_CARRIED_BY_LINK = 0x1215, // set: the player just takes over the position of its link target
 };
 
 enum PlayerSwimTiming {
