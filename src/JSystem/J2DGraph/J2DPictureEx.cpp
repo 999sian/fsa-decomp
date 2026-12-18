@@ -988,6 +988,7 @@ bool J2DPictureEx::setWhite(JUTColor white)
     return setBlackWhite(oldBlack, white);
 }
 
+// Configure TEV stages to remap the picture's black and white endpoints.
 bool J2DPictureEx::setBlackWhite(JUTColor black, JUTColor white)
 {
     if (mMaterial == nullptr) {
@@ -1002,35 +1003,35 @@ bool J2DPictureEx::setBlackWhite(JUTColor black, JUTColor white)
         return false;
     }
 
-    bool isNotDefault = true;
-    u8 texGenNum      = mMaterial->getTexGenBlock()->getTexGenNum();
-    u8 tevStageNum;
-    if ((black == 0) && (white == 0xFFFFFFFF)) { // i.e. if setting to default colors
-        isNotDefault = false;
+    bool useCustomColors = true;
+    u8 texGenCount      = mMaterial->getTexGenBlock()->getTexGenNum();
+    u8 tevStageCount;
+    if ((black == 0) && (white == 0xFFFFFFFF)) {
+        useCustomColors = false;
     }
-    if (texGenNum == 1) {
-        tevStageNum = (isNotDefault) ? 2 : 1;
+    if (texGenCount == 1) {
+        tevStageCount = (useCustomColors) ? 2 : 1;
     } else {
-        tevStageNum = texGenNum + ((isNotDefault) ? 2 : 1);
+        tevStageCount = texGenCount + ((useCustomColors) ? 2 : 1);
     }
-    mMaterial->getTevBlock()->setTevStageNum(tevStageNum);
-    setTevOrder(texGenNum, tevStageNum, isNotDefault);
-    setTevStage(texGenNum, tevStageNum, isNotDefault);
-    setTevKColor(texGenNum);
-    setTevKColorSel(texGenNum);
-    setTevKAlphaSel(texGenNum);
-    if (isNotDefault) {
-        J2DGXColorS10 local_38;
-        local_38.r = black.r;
-        local_38.g = black.g;
-        local_38.b = black.b;
-        local_38.a = black.a;
-        mMaterial->getTevBlock()->setTevColor(0, local_38);
-        local_38.r = white.r;
-        local_38.g = white.g;
-        local_38.b = white.b;
-        local_38.a = white.a;
-        mMaterial->getTevBlock()->setTevColor(1, local_38);
+    mMaterial->getTevBlock()->setTevStageNum(tevStageCount);
+    setTevOrder(texGenCount, tevStageCount, useCustomColors);
+    setTevStage(texGenCount, tevStageCount, useCustomColors);
+    setTevKColor(texGenCount);
+    setTevKColorSel(texGenCount);
+    setTevKAlphaSel(texGenCount);
+    if (useCustomColors) {
+        J2DGXColorS10 tevColor;
+        tevColor.r = black.r;
+        tevColor.g = black.g;
+        tevColor.b = black.b;
+        tevColor.a = black.a;
+        mMaterial->getTevBlock()->setTevColor(0, tevColor);
+        tevColor.r = white.r;
+        tevColor.g = white.g;
+        tevColor.b = white.b;
+        tevColor.a = white.a;
+        mMaterial->getTevBlock()->setTevColor(1, tevColor);
     }
     return true;
 }
