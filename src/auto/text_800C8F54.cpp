@@ -1608,7 +1608,7 @@ struct J3DIndTexCoordScale : J3DIndTexCoordScaleInfo {
     ~J3DIndTexCoordScale() {}
 };
 struct J3DIndInitData {
-    u8 mEnabled;                                     // _00
+    bool mEnabled;                                   // _00
     u8 mIndTexStageNum;                              // _01
     u32 mIndTexOrderInfo[4];                         // _04
     J3DIndTexMtxInfo mIndTexMtxInfo[3];              // _14
@@ -1617,10 +1617,10 @@ struct J3DIndInitData {
 };
 #pragma opt_lifetimes on
 extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
-    const J3DMaterialFactory* self = (const J3DMaterialFactory*)p;
     J3DIndTexCoordScale dflt;
-    if (((J3DIndInitData*)self->unk_0C[0])[idx].mEnabled == 1) {
-        return J3DIndTexCoordScale(((J3DIndInitData*)self->unk_0C[0])[idx].mIndTexCoordScaleInfo[no]);
+    J3DIndInitData* data = *(J3DIndInitData**)(p + 0xc);
+    if (data[idx].mEnabled == 1) {
+        return J3DIndTexCoordScale(data[idx].mIndTexCoordScaleInfo[no]);
     }
     return dflt;
 }
