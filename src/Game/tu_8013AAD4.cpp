@@ -516,6 +516,7 @@ extern "C" s32 fn_8013BBBC(void* this_) {
     return fn_8013DC1C(*(void**)((char*)this_ + 0x28));
 }
 
+#pragma opt_propagation off
 extern "C" void fn_8013BBE0(u8* this_) {
     if (lbl_8053AAF8->mode == 9) {
         return;
@@ -529,9 +530,10 @@ extern "C" void fn_8013BBE0(u8* this_) {
     JGeometry::TBox2f box((f32)vp[0], (f32)vp[1], (f32)vp[2], (f32)vp[3]);
     (*(J2DGrafContext**)(this_ + 0x14))->place(box);
     (*(J2DGrafContext**)(this_ + 0x14))->scissor(box);
+    u8 b7f;
     s32 mode;
-    u8 b7f = lbl_8053AAF8->b7f;
-    if (!b7f || isM12(mode = lbl_8053AAF8->mode)) {
+    b7f = lbl_8053AAF8->b7f;
+    if (!b7f || (u8)((u32)__cntlzw(12 - (u32)(mode = lbl_8053AAF8->mode)) >> 5)) {
         this_[0x39] = 0;
         return;
     }
@@ -557,6 +559,7 @@ extern "C" void fn_8013BBE0(u8* this_) {
         this_[0x39] = r;
     }
 }
+#pragma opt_propagation reset
 // ---- from Game/fn_8013BE04.cpp
 
 extern "C" void fn_802FF798(void* subObj);
