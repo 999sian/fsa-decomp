@@ -159,13 +159,14 @@ extern "C" void* fn_800CECCC(unsigned char* resource, u32 flags) {
     }
     return 0;
 }
-#pragma peephole off
+#pragma opt_propagation off
 extern "C" void** fn_800CF2B0(void** p) {
-    *p = lbl_8049AE38;
+    void** obj = p;
+    *obj = lbl_8049AE38;
     *p = lbl_8049AE24;
-    return p;
+    return obj;
 }
-#pragma peephole reset
+#pragma opt_propagation reset
 extern "C" void** fn_800CF2CC(void** p, short del) {
     if (p != 0) {
         *p = &lbl_8049AE38;
@@ -320,7 +321,7 @@ extern "C" void fn_800CF800(void** self, void* data)
     fn_800CF828(self, self[1], data);
 }
 
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_800CF828(void*, void* anm_, void* data_) {
     J3DAnmTexPattern* anm = (J3DAnmTexPattern*)anm_;
     const J3DAnmTexPatternFullData* data = (const J3DAnmTexPatternFullData*)data_;
@@ -487,8 +488,8 @@ extern "C" void fn_800CFE2C(void* self, void* anm, void* src) {
     int w;
     h = *(const s16*)((const u8*)src + 10);
     u8* a = (u8*)anm;
-    u8* s = (u8*)src;
-    w = *(u16*)(s + 0xc);
+    const u8* s = (const u8*)src;
+    w = *(const u16*)(s + 0xc);
     *(u16*)(a + 0x1e) = w;
     w = s[8];
     *(s16*)(a + 6) = h;
