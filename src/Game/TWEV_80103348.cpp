@@ -2,7 +2,7 @@
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
 #define GAME_ACTOR_USE_SDK_VEC
-#include "Game/Actor.h"
+#include "Game/TWEV.h"
 #include "JSystem/JGeometry/Vec.h"
 extern "C" void fn_801F0E34(void*, u32, s32);
 extern "C" s32 SpawnParticleEffect(void*, void*, f32, s32, s32, s32, s32, s32, s32);
