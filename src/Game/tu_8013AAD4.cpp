@@ -650,50 +650,51 @@ extern "C" void* fn_801594E8(void* p, JKRHeap* heap);
 extern "C" void* fn_801602E8(void* p, JKRHeap* heap);
 extern "C" void* GetSharedArchiveResource(u32 type, const char* name);
 extern char lbl_80465970[];
-extern "C" void* fn_8013BFEC(u8* this_, JKRHeap* heap) {
-    *(void**)this_ = lbl_8049F108;
+// Creates the graphics context, including its draw buffers, render subsystems, and black overlay.
+extern "C" void* fn_8013BFEC(u8* graphics, JKRHeap* heap) {
+    *(void**)graphics = lbl_8049F108;
     heap->getTotalFreeSize();
-    lbl_8053AB10 = this_;
-    *(JKRSolidHeap**)(this_ + 0x4) = JKRSolidHeap::create(0xffffffff, heap, false);
-    (*(JKRSolidHeap**)(this_ + 0x4))->becomeCurrentHeap();
-    *(J3DDrawBuffer**)(this_ + 0x8) = new (*(JKRSolidHeap**)(this_ + 0x4), 0) J3DDrawBuffer(0x80);
-    *(J3DDrawBuffer**)(this_ + 0xc) = new (*(JKRSolidHeap**)(this_ + 0x4), 0) J3DDrawBuffer(0x80);
-    (*(JKRSolidHeap**)(this_ + 0x4))->adjustSize();
+    lbl_8053AB10 = graphics;
+    *(JKRSolidHeap**)(graphics + 0x4) = JKRSolidHeap::create(0xffffffff, heap, false);
+    (*(JKRSolidHeap**)(graphics + 0x4))->becomeCurrentHeap();
+    *(J3DDrawBuffer**)(graphics + 0x8) = new (*(JKRSolidHeap**)(graphics + 0x4), 0) J3DDrawBuffer(0x80);
+    *(J3DDrawBuffer**)(graphics + 0xc) = new (*(JKRSolidHeap**)(graphics + 0x4), 0) J3DDrawBuffer(0x80);
+    (*(JKRSolidHeap**)(graphics + 0x4))->adjustSize();
     heap->becomeCurrentHeap();
-    *(J2DOrthoGraph**)(this_ + 0x10) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
-    *(J2DOrthoGraph**)(this_ + 0x14) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
+    *(J2DOrthoGraph**)(graphics + 0x10) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
+    *(J2DOrthoGraph**)(graphics + 0x14) = new (heap, 0) J2DOrthoGraph(0.0f, 0.0f, (f32)(s32)JUTVideo::getManager()->getFbWidth(), (f32)(s32)JUTVideo::getManager()->getEfbHeight(), -10000.0f, 10000.0f);
     JUTFont* font = *(JUTFont**)((char*)lbl_8053AD78 + 0x154);
-    *(J2DPrint**)(this_ + 0x18) = new (heap, 0) J2DPrint(font, 0.0f, (f32)(s32)font->getHeight());
-    *(JUTTexture**)(this_ + 0x34) = new (heap, 0) JUTTexture((int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), GX_TF_RGB565);
-    void* p = operator new(0xe464, heap, 0);
-    if (p != 0) {
-        p = fn_802FFDEC(p, heap);
+    *(J2DPrint**)(graphics + 0x18) = new (heap, 0) J2DPrint(font, 0.0f, (f32)(s32)font->getHeight());
+    *(JUTTexture**)(graphics + 0x34) = new (heap, 0) JUTTexture((int)JUTVideo::getManager()->getFbWidth(), (int)JUTVideo::getManager()->getEfbHeight(), GX_TF_RGB565);
+    void* subsystem = operator new(0xe464, heap, 0);
+    if (subsystem != 0) {
+        subsystem = fn_802FFDEC(subsystem, heap);
     }
-    *(void**)(this_ + 0x20) = p;
-    p = operator new(0x85c, heap, 0);
-    if (p != 0) {
-        p = fn_8030E718(p);
+    *(void**)(graphics + 0x20) = subsystem;
+    subsystem = operator new(0x85c, heap, 0);
+    if (subsystem != 0) {
+        subsystem = fn_8030E718(subsystem);
     }
-    *(void**)(this_ + 0x24) = p;
-    p = operator new(0x411c, heap, 0);
-    if (p != 0) {
-        p = fn_8013F3E4(p, heap);
+    *(void**)(graphics + 0x24) = subsystem;
+    subsystem = operator new(0x411c, heap, 0);
+    if (subsystem != 0) {
+        subsystem = fn_8013F3E4(subsystem, heap);
     }
-    *(void**)(this_ + 0x28) = p;
-    p = operator new(0x10, heap, 0);
-    if (p != 0) {
-        p = fn_801594E8(p, heap);
+    *(void**)(graphics + 0x28) = subsystem;
+    subsystem = operator new(0x10, heap, 0);
+    if (subsystem != 0) {
+        subsystem = fn_801594E8(subsystem, heap);
     }
-    *(void**)(this_ + 0x2c) = p;
-    p = operator new(0x298, heap, 0);
-    if (p != 0) {
-        p = fn_801602E8(p, heap);
+    *(void**)(graphics + 0x2c) = subsystem;
+    subsystem = operator new(0x298, heap, 0);
+    if (subsystem != 0) {
+        subsystem = fn_801602E8(subsystem, heap);
     }
-    *(void**)(this_ + 0x30) = p;
-    void* img = GetSharedArchiveResource('TIMG', lbl_80465970);
-    *(J2DPicture**)(this_ + 0x1c) = new (heap, 0) J2DPicture((const ResTIMG*)img);
-    (*(J2DPicture**)(this_ + 0x1c))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
-    return this_;
+    *(void**)(graphics + 0x30) = subsystem;
+    void* blackTexture = GetSharedArchiveResource('TIMG', lbl_80465970);
+    *(J2DPicture**)(graphics + 0x1c) = new (heap, 0) J2DPicture((const ResTIMG*)blackTexture);
+    (*(J2DPicture**)(graphics + 0x1c))->setBlackWhite(JUtility::TColor(0xff), JUtility::TColor(0));
+    return graphics;
 }
 
 extern "C" u32* fn_8013C394() {
