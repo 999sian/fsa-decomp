@@ -1,4 +1,5 @@
 #include "types.h"
+#include "Game/ResultScreens.h"
 
 struct VObj {
     virtual void v00(int);
