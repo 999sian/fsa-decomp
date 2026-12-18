@@ -113,8 +113,7 @@ static inline u8 roomMoveFlag(s32 room) {
 
 #pragma opt_lifetimes off
 extern "C" void fn_80323B68(char* this_) {
-    const s32 room = *(s32*)(this_ + 4);
-    if (*(u8*)(this_ + 0x278) != roomMoveFlag(room)) {
+    if (*(u8*)(this_ + 0x278) != roomMoveFlag(*(s32*)(this_ + 4))) {
         if (roomMoveFlag(*(s32*)(this_ + 4)) == 0) {
             switch (*(u32*)(this_ + 0x98)) {
             case 0:
@@ -188,17 +187,11 @@ extern "C" void fn_80323B68(char* this_) {
         if (*(u8*)(this_ + 0x268) == 1) --*(s32*)(this_ + 0x260);
         *(u8*)(this_ + 0x269) = *(u8*)(this_ + 0x268);
         *(u8*)(this_ + 0x268) = 0;
-        s32 hit;
-        s32 kind;
-    JGeometry::TVec3<f32> collision;
+        JGeometry::TVec3<f32> collision;
         collision.zero();
-        hit = (u8)fn_801F2618(this_, &collision, 0);
+        s32 hit = fn_801F2618(this_, &collision, 0) & 0xff;
         if ((*(u8*)(this_ + 0x26a) == 0 && fn_801F2A10(this_, *(u32*)(this_ + 0x90), *(u32*)(this_ + 0x98), 0, 0)) || *(s32*)(this_ + 0x108) == 0 || hit) {
-            {
-            const int impactRoom = *(s32*)(this_ + 4);
-                if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-                else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
-            }
+            spawnHitMark(this_);
             if (hit) {
                 if (lbl_80541B78 != collision.x) {
                     *(f32*)(this_ + 0x3c) *= -0.3f;
@@ -217,7 +210,7 @@ extern "C" void fn_80323B68(char* this_) {
             break;
         }
         if (*(f32*)(this_ + 0x14) < lbl_80541B78) {
-            kind = (u16)fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4));
+            s32 kind = fn_8022461C(this_ + 0xc, *(s32*)(this_ + 4)) & 0xffff;
             fn_80226850(this_ + 0xc, *(s32*)(this_ + 4));
             if (kind == 12 || kind == 3) { *(u8*)(this_ + 0x11c) = 0; break; }
             if (kind == 14) {
@@ -248,9 +241,7 @@ extern "C" void fn_80323B68(char* this_) {
             else if (fn_80224D0C(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50072, 0);
             else if (fn_80224A04(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50073, 0);
             else fn_801F0E34(this_, 0x50075, 0);
-            const int impactRoom = *(s32*)(this_ + 4);
-            if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
-            else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
+            spawnHitMark(this_);
             *(s32*)(this_ + 0x230) = 1;
             break;
         }
