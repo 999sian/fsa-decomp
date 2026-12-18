@@ -96,6 +96,16 @@ extern "C" void fn_8030C210(void*, void*);
 extern "C" void fn_801F71A4(void*, f32, f32, f32);
 extern "C" char lbl_80471840[];
 
+// The mark left where the projectile hits: a particle on the TV, an actor on a GBA.
+static inline void spawnHitMark(char* this_) {
+    s32 room = *(s32*)(this_ + 4);
+    if (room < 8) {
+        SpawnParticleEffect(room, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
+    } else {
+        Actor_CreateByID(GetActorPool(), 'HTMK', room, this_ + 0xc, 0, -1, -1);
+    }
+}
+
 static inline u8 roomMoveFlag(s32 room) {
     const u8* __restrict state = (u8*)fn_802D6A9C() + 0x10000;
     return state[room + 0x31df];
@@ -180,13 +190,12 @@ extern "C" void fn_80323B68(char* this_) {
         *(u8*)(this_ + 0x268) = 0;
         s32 hit;
         s32 kind;
-        s32 impactRoom;
     JGeometry::TVec3<f32> collision;
         collision.zero();
         hit = (u8)fn_801F2618(this_, &collision, 0);
         if ((*(u8*)(this_ + 0x26a) == 0 && fn_801F2A10(this_, *(u32*)(this_ + 0x90), *(u32*)(this_ + 0x98), 0, 0)) || *(s32*)(this_ + 0x108) == 0 || hit) {
             {
-            impactRoom = *(s32*)(this_ + 4);
+            const int impactRoom = *(s32*)(this_ + 4);
                 if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
                 else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
             }
@@ -239,7 +248,7 @@ extern "C" void fn_80323B68(char* this_) {
             else if (fn_80224D0C(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50072, 0);
             else if (fn_80224A04(this_ + 0xc, *(s32*)(this_ + 4)) == 1) fn_801F0E34(this_, 0x50073, 0);
             else fn_801F0E34(this_, 0x50075, 0);
-            impactRoom = *(s32*)(this_ + 4);
+            const int impactRoom = *(s32*)(this_ + 4);
             if (impactRoom < 8) SpawnParticleEffect(impactRoom, this_ + 0xc, lbl_80541B70, 0x339, 0, 1, 0, 0, 1);
             else Actor_CreateByID(GetActorPool(), 'HTMK', impactRoom, this_ + 0xc, 0, -1, -1);
             *(s32*)(this_ + 0x230) = 1;
