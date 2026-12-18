@@ -453,6 +453,39 @@ extern "C" void fn_803E2A0C(u8* param_1) {
     *(s32*)(param_1 + 0x1d4) = 0xd;
 }
 
+#define MENU_CURSOR_803E
+static inline void MenuCursorAt803E(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
+    if (i <= *(s32*)(p + 0x1bc)) {
+        if (*(s32*)(q + 0x1c0) < 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        } else if (*(s32*)(q + 0x1c0) == 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->show();
+        } else {
+            (*(J2DPane**)(p + 0x10))->search(*a)->show();
+            (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        }
+    } else {
+        (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+    }
+    s32 state = *(s32*)(q + 0x1c0);
+    if (state <= 3) {
+        f32 x = (*(J2DPane**)(p + 0x10))->search(*b)->getBounds()->i.x;
+        (*(J2DPane**)(p + 0x10))->search(*b)->move(x, lbl_80543648[state]);
+    }
+}
+
+static inline void MenuDigitPair803E(u8* p, const u64* a, const u64* b, ResTIMG* img) {
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*a))->changeTexture(img, 0);
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*b))->changeTexture(img, 0);
+}
+
 extern "C" void fn_803E2A20(u8* p) {
     s32 max, j;
     const u64 *aa,*bb,*cc,*dd;
