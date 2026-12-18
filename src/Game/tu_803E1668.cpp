@@ -486,150 +486,102 @@ static inline void MenuDigitPair803E(u8* p, const u64* a, const u64* b, ResTIMG*
     ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*b))->changeTexture(img, 0);
 }
 
-extern "C" void fn_803E2A20(u8* p) {
-    s32 max, j;
-    const u64 *aa,*bb,*cc,*dd;
+extern "C" void fn_803E2A20(u8* this_) {
+    s32 rank;
+    s32 m;
+    const u64* ra;
+    const u64* rb;
+    const u64* rc;
+    const u64* rd;
+    s32 n;
+    const u64* group;
+    u8* q;
+    const u64* hundredsA;
+    const u64* hundredsB;
+    const u64* tensA;
+    const u64* tensB;
+    const u64* onesA;
+    const u64* onesB;
+    const u64* c;
+    u8* p = this_;
     u8* base = (u8*)lbl_80477970;
-    const u64* group = (const u64*)(base + 0xf08);
-    u8* row = p;
-    const u64* hundredsB = (const u64*)(base + 0xac0);
-    const u64* tensA = (const u64*)(base + 0xa60);
-    const u64* tensB = (const u64*)(base + 0xa80);
-    const u64* onesA = (const u64*)(base + 0xa20);
-    const u64* onesB = (const u64*)(base + 0xa40);
-    const u64* status = (const u64*)(base + 0x9e0);
-    const u64* a = (const u64*)(base + 0xba8);
-    const u64* b = (const u64*)(base + 0xc68);
-    const u64* c = (const u64*)(base + 0xd28);
-    const u64* d = (const u64*)(base + 0xde8);
-    register const u64* hundredsA = (const u64*)(base + 0xaa0);
-    s32 i = 0;
-    for (; i<4; i++, row+=4, group++, hundredsA++, hundredsB++, tensA++, tensB++, onesA++, onesB++, status++, a+=6,b+=6,c+=6,d+=6) {
-        if(i>=1) {
-            if(i>*(s32*)(p+0x1bc)) (*(J2DPane**)(p+0x10))->search(group[-1])->show();
-            else (*(J2DPane**)(p+0x10))->search(group[-1])->hide();
-        }
-        *(s32*)(row+0x1f0)=fn_80403414(i);
-        *(s32*)(row+0x200)=fn_804033D4(i);
-        *(s32*)(row+0x210)=fn_8040336C(i);
-        s32 value=fn_80403070(*(s32*)(row+0x1f0));
-        ResTIMG* texture=MenuDigit803E(value/100);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*hundredsA))->changeTexture((ResTIMG*)texture,0);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*hundredsB))->changeTexture((ResTIMG*)texture,0);
-        texture=MenuDigit803E(value%100/10);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*tensA))->changeTexture((ResTIMG*)texture,0);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*tensB))->changeTexture((ResTIMG*)texture,0);
-        texture=MenuDigit803E(value%10);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*onesA))->changeTexture((ResTIMG*)texture,0);
-        ((J2DPicture*)(*(J2DPane**)(p+0x10))->search(*onesB))->changeTexture((ResTIMG*)texture,0);
-        max=fn_8040305C(*(s32*)(row+0x200))-1;
-        aa=a;bb=b;cc=c;dd=d;
-        for(j=0;j<6;j++,aa++,bb++,cc++,dd++){
-            if(j<max){
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*aa);
-                u64 tag=*bb;
-                pane->show();
-                (*(J2DPane**)(p+0x10))->search(tag)->show();
-                }
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*cc);
-                u64 tag=*dd;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->hide();
-                }
-            }else if(j==max){
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*aa);
-                u64 tag=*bb;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->hide();
-                }
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*cc);
-                u64 tag=*dd;
-                pane->show();
-                (*(J2DPane**)(p+0x10))->search(tag)->show();
-                }
-            }else{
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*aa);
-                u64 tag=*bb;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->hide();
-                }
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*cc);
-                u64 tag=*dd;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->hide();
-                }
+    const u64* tagC = (const u64*)(base + 0x9e0);
+    const u64* rowA;
+    const u64* rowB;
+    const u64* rowC;
+    const u64* rowD;
+    s32 i;
+    u8* row;
+    const u64* tagA;
+    const u64* tagB;
+    u8* r;
+    s32 j;
+
+    for (i = 0, group = (const u64*)(base + 0xf08), q = this_, hundredsA = (const u64*)(base + 0xaa0),
+        hundredsB = (const u64*)(base + 0xac0), tensA = (const u64*)(base + 0xa60), tensB = (const u64*)(base + 0xa80),
+        onesA = (const u64*)(base + 0xa20), onesB = (const u64*)(base + 0xa40), c = (const u64*)(base + 0x9e0),
+        rowA = (const u64*)(base + 0xba8), rowB = (const u64*)(base + 0xc68), rowC = (const u64*)(base + 0xd28),
+        rowD = (const u64*)(base + 0xde8);
+         i < 4; i++, group++, q += 4, hundredsA++, hundredsB++, tensA++, tensB++, onesA++, onesB++, c++, rowA += 6,
+        rowB += 6, rowC += 6, rowD += 6) {
+        if (i >= 1) {
+            if (i > *(s32*)(p + 0x1bc)) {
+                (*(J2DPane**)(p + 0x10))->search(group[-1])->show();
+            } else {
+                (*(J2DPane**)(p + 0x10))->search(group[-1])->hide();
             }
         }
-        (*(J2DPane**)(p+0x10))->search(*status)->hide();
+        *(s32*)(q + 0x1f0) = fn_80403414(i);
+        *(s32*)(q + 0x200) = fn_804033D4(i);
+        *(s32*)(q + 0x210) = fn_8040336C(i);
+        n = fn_80403070(*(s32*)(q + 0x1f0));
+        MenuDigitPair803E(p, hundredsA, hundredsB, (ResTIMG*)MenuDigit803E(n / 100));
+        MenuDigitPair803E(p, tensA, tensB, (ResTIMG*)MenuDigit803E((n % 100) / 10));
+        MenuDigitPair803E(p, onesA, onesB, (ResTIMG*)MenuDigit803E(n % 10));
+        rank = fn_8040305C(*(s32*)(q + 0x200)) - 1;
+        for (m = 0, ra = rowA, rb = rowB, rc = rowC, rd = rowD; m < 6; m++, ra++, rb++, rc++, rd++) {
+            if (m < rank) {
+                (*(J2DPane**)(p + 0x10))->search(*ra)->show();
+                (*(J2DPane**)(p + 0x10))->search(*rb)->show();
+                (*(J2DPane**)(p + 0x10))->search(*rc)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rd)->hide();
+            } else if (m == rank) {
+                (*(J2DPane**)(p + 0x10))->search(*ra)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rb)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rc)->show();
+                (*(J2DPane**)(p + 0x10))->search(*rd)->show();
+            } else {
+                (*(J2DPane**)(p + 0x10))->search(*ra)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rb)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rc)->hide();
+                (*(J2DPane**)(p + 0x10))->search(*rd)->hide();
+            }
+        }
+        (*(J2DPane**)(p + 0x10))->search(*c)->hide();
     }
-    PaneState_MoveFromCenter(*(void**)(p+0x64),lbl_80543664,lbl_8054368C);
-    *(s16*)(*(u8**)(p+0x64)+0x22)=0;
-    row=p;u8* counter=p;
-    const u64* normal=(const u64*)(base+0x9a0);
-    const u64* selected=(const u64*)(base+0x9c0);
-    status -= 4;
-    for(i=0;i<4;i++,row+=4,counter+=2,normal++,selected++,status++){
-        if(i<=*(s32*)(p+0x1bc)){
-            PaneState_MoveFromCenter(*(void**)(row+0x68),lbl_80543664,lbl_80543690);
-            *(s16*)(*(u8**)(row+0x68)+0x22)=0;
+    PaneState_MoveFromCenter(*(void**)(p + 0x64), lbl_80543664, lbl_8054368C);
+    *(s16*)(*(u8**)(p + 0x64) + 0x22) = 0;
+    for (j = 0, row = p, r = p, tagA = (const u64*)(base + 0x9a0), tagB = (const u64*)(base + 0x9c0); j < 4;
+         j++, row += 4, tagA++, tagB++, tagC++, r += 2) {
+        if (j <= *(s32*)(p + 0x1bc)) {
+            PaneState_MoveFromCenter(*(void**)(row + 0x68), lbl_80543664, lbl_80543690);
+            *(s16*)(*(u8**)(row + 0x68) + 0x22) = 0;
         }
-        if(i<=*(s32*)(p+0x1bc)) *(s32*)(row+0x1c0)=3;
-        else *(s32*)(row+0x1c0)=4;
-        *(s32*)(row+0x1e0)=30;
-        if(i<=*(s32*)(p+0x1bc)){
-            if(*(s32*)(row+0x1c0)<3){
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*normal);
-                u64 tag=*selected;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->show();
-                }
-                (*(J2DPane**)(p+0x10))->search(*status)->hide();
-            }else if(*(s32*)(row+0x1c0)==3){
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*normal);
-                u64 tag=*selected;
-                pane->hide();
-                (*(J2DPane**)(p+0x10))->search(tag)->show();
-                }
-                (*(J2DPane**)(p+0x10))->search(*status)->show();
-            }else{
-                {
-                J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*normal);
-                u64 tag=*selected;
-                pane->show();
-                (*(J2DPane**)(p+0x10))->search(tag)->hide();
-                }
-                (*(J2DPane**)(p+0x10))->search(*status)->hide();
-            }
-        }else{
-            {
-            J2DPane* pane=(*(J2DPane**)(p+0x10))->search(*normal);
-            u64 tag=*selected;
-            pane->hide();
-            (*(J2DPane**)(p+0x10))->search(tag)->hide();
-            }
-            (*(J2DPane**)(p+0x10))->search(*status)->hide();
+        if (j <= *(s32*)(p + 0x1bc)) {
+            *(s32*)(row + 0x1c0) = 3;
+        } else {
+            *(s32*)(row + 0x1c0) = 4;
         }
-        s32 state=*(s32*)(row+0x1c0);
-        if(state<=3){
-            f32 x=(*(J2DPane**)(p+0x10))->search(*selected)->getBounds()->i.x;
-            (*(J2DPane**)(p+0x10))->search(*selected)->move(x,(f32)lbl_80543648[state]);
-        }
-        *(s16*)(counter+0x254)=0;
-        *(s32*)(row+0x1e0)=0;
+        *(s32*)(row + 0x1e0) = 0x1e;
+        MenuCursorAt803E(p, j, row, tagA, tagB, tagC);
+        *(s16*)(r + 0x254) = 0;
+        *(s32*)(row + 0x1e0) = 0;
     }
-    PaneState_MoveFromCenter(*(void**)(p+0x78),lbl_80543664,lbl_8054368C);
-    *(s16*)(*(u8**)(p+0x78)+0x22)=0;
-    *(s16*)(p+0x260)=0;
-    *(s32*)(p+0x1d8)=*(s32*)(p+0x1d4);
-    *(s32*)(p+0x1d4)=12;
+    PaneState_MoveFromCenter(*(void**)(p + 0x78), lbl_80543664, lbl_8054368C);
+    *(s16*)(*(u8**)(p + 0x78) + 0x22) = 0;
+    *(s16*)(p + 0x260) = 0;
+    *(s32*)(p + 0x1d8) = *(s32*)(p + 0x1d4);
+    *(s32*)(p + 0x1d4) = 12;
 }
 
 #pragma opt_propagation off
