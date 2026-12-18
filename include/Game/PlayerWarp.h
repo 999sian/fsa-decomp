@@ -119,6 +119,26 @@ enum {
 
 static const f32 AREA_TRANSITION_INSET = 56.0f;
 
+// The player object, seen through the fields its area transition uses.
+struct PlayerAreaTransition {
+    /* 0x0000 */ u8 pad_0000[0x4];
+    /* 0x0004 */ s32 mPlayerIndex;
+    /* 0x0008 */ f32 mPos[3];
+    /* 0x0014 */ u8 pad_0014[0x3DC - 0x14];
+    /* 0x03DC */ s32 mFacing;         // PlayerFacing
+    /* 0x03E0 */ u8 pad_03E0[0x3F8 - 0x3E0];
+    /* 0x03F8 */ u8 mAnimTimer;
+    /* 0x03F9 */ u8 mAnimFrame;
+    /* 0x03FA */ u8 pad_03FA[0x3FD - 0x3FA];
+    /* 0x03FD */ u8 mMoveKind;        // PlayerAreaTransitionMove
+    /* 0x03FE */ u8 mFrames;          // since the transition started
+    /* 0x03FF */ u8 pad_03FF[0x43F - 0x3FF];
+    /* 0x043F */ u8 mFalling;         // falling down a side view; goes on in the new area
+    /* 0x0440 */ u8 mFallingOffArea;  // no floor was found above the bottom of the area
+    /* 0x0441 */ u8 pad_0441[0x124D - 0x441];
+    /* 0x124D */ u8 mStateLocked;
+};
+
 // Values of the player's facing (0x3dc).
 enum PlayerFacing {
     PLAYER_FACING_RIGHT = 0,
