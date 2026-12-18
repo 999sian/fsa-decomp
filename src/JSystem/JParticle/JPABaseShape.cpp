@@ -906,52 +906,51 @@ void JPADrawDirection(JPAEmitterWorkData *emitterData, JPABaseParticle *particle
     GXCallDisplayList(p_dl[emitterData->mDLType], sizeof(jpa_dl));
 }
 
-void JPADrawRotDirection(JPAEmitterWorkData *work, JPABaseParticle *particle)
+// Builds a direction-aligned basis, applies particle rotation and scale, and draws the selected plane.
+void JPADrawRotDirection(JPAEmitterWorkData *emitterData, JPABaseParticle *particle)
 {
     if (particle->checkStatus(JPAEMIT_EnableDeleteEmitter) != 0)
         return;
-    
+
     f32 sinRot = JMASSin(particle->mRotateAngle);
     f32 cosRot = JMASCos(particle->mRotateAngle);
     JGeometry::TVec3<f32> direction;
-    JGeometry::TVec3<f32> crossProduct;
-    p_direction[work->mDirType](work, particle, &direction);
+    JGeometry::TVec3<f32> sideAxis;
+    p_direction[emitterData->mDirType](emitterData, particle, &direction);
     if (direction.isZero())
         return;
-    
-    direction.normalize();
-    crossProduct.cross(particle->mBaseAxis, direction);
-    if (crossProduct.isZero())
-        return;
-        
-    crossProduct.normalize();
-    particle->mBaseAxis.cross(direction, crossProduct);
-    particle->mBaseAxis.normalize();
-    f32 particleX = work->mGlobalPtclScl.x * particle->mParticleScaleX;
-    f32 particleY = work->mGlobalPtclScl.y * particle->mParticleScaleY;
-    Mtx rotationMtx;
-    Mtx transformationMtx;
-    p_rot[work->mRotType](sinRot, cosRot, rotationMtx);
-    p_plane[work->mPlaneType](rotationMtx, particleX, particleY);
-    transformationMtx[0][0] = particle->mBaseAxis.x;
-    transformationMtx[0][1] = direction.x;
-    transformationMtx[0][2] = crossProduct.x;
-    transformationMtx[0][3] = particle->mPosition.x;
-    transformationMtx[1][0] = particle->mBaseAxis.y;
-    transformationMtx[1][1] = direction.y;
-    transformationMtx[1][2] = crossProduct.y;
-    transformationMtx[1][3] = particle->mPosition.y;
-    transformationMtx[2][0] = particle->mBaseAxis.z;
-    transformationMtx[2][1] = direction.z;
-    transformationMtx[2][2] = crossProduct.z;
-    transformationMtx[2][3] = particle->mPosition.z;
-    PSMTXConcat(transformationMtx, rotationMtx, rotationMtx);
-    PSMTXConcat(work->mPosCamMtx, rotationMtx, transformationMtx);
-    GXLoadPosMtxImm(transformationMtx, 0);
-    p_prj[work->mProjectionType](work, transformationMtx);
-    GXCallDisplayList(p_dl[work->mDLType], sizeof(jpa_dl));
-            
 
+    direction.normalize();
+    sideAxis.cross(particle->mBaseAxis, direction);
+    if (sideAxis.isZero())
+        return;
+
+    sideAxis.normalize();
+    particle->mBaseAxis.cross(direction, sideAxis);
+    particle->mBaseAxis.normalize();
+    f32 scaleX = emitterData->mGlobalPtclScl.x * particle->mParticleScaleX;
+    f32 scaleY = emitterData->mGlobalPtclScl.y * particle->mParticleScaleY;
+    Mtx rotationMtx;
+    Mtx drawMtx;
+    p_rot[emitterData->mRotType](sinRot, cosRot, rotationMtx);
+    p_plane[emitterData->mPlaneType](rotationMtx, scaleX, scaleY);
+    drawMtx[0][0] = particle->mBaseAxis.x;
+    drawMtx[0][1] = direction.x;
+    drawMtx[0][2] = sideAxis.x;
+    drawMtx[0][3] = particle->mPosition.x;
+    drawMtx[1][0] = particle->mBaseAxis.y;
+    drawMtx[1][1] = direction.y;
+    drawMtx[1][2] = sideAxis.y;
+    drawMtx[1][3] = particle->mPosition.y;
+    drawMtx[2][0] = particle->mBaseAxis.z;
+    drawMtx[2][1] = direction.z;
+    drawMtx[2][2] = sideAxis.z;
+    drawMtx[2][3] = particle->mPosition.z;
+    PSMTXConcat(drawMtx, rotationMtx, rotationMtx);
+    PSMTXConcat(emitterData->mPosCamMtx, rotationMtx, drawMtx);
+    GXLoadPosMtxImm(drawMtx, 0);
+    p_prj[emitterData->mProjectionType](emitterData, drawMtx);
+    GXCallDisplayList(p_dl[emitterData->mDLType], sizeof(jpa_dl));
 }
 
 void JPADrawDBillboard(JPAEmitterWorkData *work, JPABaseParticle *particle)
