@@ -1,4 +1,6 @@
 #include "types.h"
+#include "Game/MenuOptionText.h"
+#include "JSystem/JUtility/JUTFont.h"
 #include "Game/PaneState.h"
 #include "JSystem/JGeometry/Box.h"
 extern "C" const f32 lbl_80543BE4;
