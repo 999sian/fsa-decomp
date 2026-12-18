@@ -5,6 +5,7 @@
 #include "JSystem/JFramework/JFWDisplay.h"
 #include "JSystem/J2D/J2DScreen.h"
 #include "Game/OptionMenu.h"
+#include "Game/PaneState.h"
 
 extern void* lbl_8053AAF8;
 extern "C" void PaneState_MoveFromCenter(void* a, f32 b, f32 c);
