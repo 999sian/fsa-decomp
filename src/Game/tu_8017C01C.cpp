@@ -186,7 +186,7 @@ extern "C" void fn_8017EAF8(void* dst, const f32* src);
 extern "C" void* fn_8017EB0C(void* thisObj, f32 x, f32 y, f32 z);
 extern "C" u32 fn_8017EB1C(f32 value);
 extern "C" u8 fn_8017EB44(const f32* pos);
-extern "C" u32 fn_8017EB94(f32* param_1);
+extern "C" u32 fn_8017EB94(const f32* param_1);
 extern "C" void fn_8017EC38(u32* dst, const u32* src);
 extern "C" JGeometry::TBox2<f32>* fn_8017EC5C(JGeometry::TBox2<f32>* box, f32 x0, f32 y0, f32 x1, f32 y1);
 extern "C" u8 fn_8017EC70(const f32* pos, f32 val);
@@ -1278,7 +1278,7 @@ static inline s32 requestPosition(PendingPositionRequest* request, const f32* po
 extern "C" u8 fn_8017EB44(const f32* pos) {
     return requestPosition(*(PendingPositionRequest**)((char*)lbl_8053AB10 + 0x24), pos);
 }
-extern "C" u32 fn_8017EB94(f32* param_1) {
+extern "C" u32 fn_8017EB94(const f32* param_1) {
     JGeometry::TVec3<f32> v1;
     JGeometry::TVec3<f32> v0;
     f32 x, y, z;
