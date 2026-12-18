@@ -1397,79 +1397,104 @@ inline bool boxHit(const JGeometry::TBox2<f32>& m, const JGeometry::TBox2<f32>& 
     return r;
 }
 #pragma opt_lifetimes off
-bool fn_80273518(char* p, const JGeometry::TBox2<f32>* box, s32 room, f32* out) {
-    char* obj;
-    s32 area;
-    f32 fx1, fy0, fx0, bx0, by0, bx1, by1, fy1;
-    f32 sx0, sy1, sx1, sy0;
-    if (!fn_802413F0(p)) {
-        return 0;
+// Tests a room-relative overlap with the carried object's bounds and returns its center on a hit.
+bool fn_80273518(char* player, const JGeometry::TBox2<f32>* targetBox, s32 targetRoom, f32* hitCenter) {
+    char* carriedActor;
+    s32 playerRoom;
+    f32 playerMaxX, playerMinY, playerMinX, targetMinX, targetMinY, targetMaxX, targetMaxY, playerMaxY;
+    f32 actorMinX, actorMaxY, actorMaxX, actorMinY;
+    if (!fn_802413F0(player)) {
+        return false;
     }
-    if (GetBusyLocked(p)) {
-        return 0;
+    if (GetBusyLocked(player)) {
+        return false;
     }
-    if (Player_GetField_0x454(p)) {
-        return 0;
+    if (Player_GetField_0x454(player)) {
+        return false;
     }
-    if (room != S32(p, 0x3b4)) {
-        return 0;
+    if (targetRoom != S32(player, 0x3b4)) {
+        return false;
     }
-    bx0 = box->i.x; by0 = box->i.y; bx1 = box->f.x; by1 = box->f.y;
-    f32* o = roomOffset(room);
-    JGeometry::TVec2<f32> n;
-    n.x = -o[0];
-    n.y = -o[1];
-    bx0 += n.x; by0 += n.y; bx1 += n.x; by1 += n.y;
-    if (room != S32(p, 0x3b4) && (S32(p, 0x3b4) != 8 || room >= 8)) {
-        return 0;
+    targetMinX = targetBox->i.x;
+    targetMinY = targetBox->i.y;
+    targetMaxX = targetBox->f.x;
+    targetMaxY = targetBox->f.y;
+    f32* targetOrigin = roomOffset(targetRoom);
+    JGeometry::TVec2<f32> targetOffset;
+    targetOffset.x = -targetOrigin[0];
+    targetOffset.y = -targetOrigin[1];
+    targetMinX += targetOffset.x;
+    targetMinY += targetOffset.y;
+    targetMaxX += targetOffset.x;
+    targetMaxY += targetOffset.y;
+    if (targetRoom != S32(player, 0x3b4) && (S32(player, 0x3b4) != 8 || targetRoom >= 8)) {
+        return false;
     }
-    if (U8(p, 0x459) != 0) {
-        if (fn_8025F590(p)) {
-            fx0 = -8.0f; fy0 = -8.0f; fx1 = 8.0f; fy1 = 8.0f;
-            f32* o2 = roomOffset(S32(p, 0x3b4));
-            f32 nx = -o2[0], ny = -o2[1];
-            fx0 += nx; fy0 += ny; fx1 += nx; fy1 += ny;
-            f32 px = F32(p,0x2f4), py = F32(p,0x2f8);
-            fx0 += px; fy0 += py; fx1 += px; fy1 += py;
-            f32 x0 = fx0, y0 = fy0, x1 = fx1, y1 = fy1;
-            if (x0 <= bx0) x0 = bx0;
-            if (y0 <= by0) y0 = by0;
-            if (x1 >= bx1) x1 = bx1;
-            if (y1 >= by1) y1 = by1;
-            bool hit = false;
-            if (x1 >= x0 && y1 >= y0) hit = true;
-            if (hit) {
-                out[0] = 0.5f * (fx0 - fx1) + fx1;
-                out[1] = 0.5f * (fy0 - fy1) + fy1;
-                return 1;
+    if (U8(player, 0x459) != 0) {
+        if (fn_8025F590(player)) {
+            playerMinX = -8.0f;
+            playerMinY = -8.0f;
+            playerMaxX = 8.0f;
+            playerMaxY = 8.0f;
+            f32* carryOrigin = roomOffset(S32(player, 0x3b4));
+            f32 offsetX = -carryOrigin[0], offsetY = -carryOrigin[1];
+            playerMinX += offsetX;
+            playerMinY += offsetY;
+            playerMaxX += offsetX;
+            playerMaxY += offsetY;
+            f32 carryX = F32(player,0x2f4), carryY = F32(player,0x2f8);
+            playerMinX += carryX;
+            playerMinY += carryY;
+            playerMaxX += carryX;
+            playerMaxY += carryY;
+            f32 overlapMinX = playerMinX, overlapMinY = playerMinY, overlapMaxX = playerMaxX, overlapMaxY = playerMaxY;
+            if (overlapMinX <= targetMinX) overlapMinX = targetMinX;
+            if (overlapMinY <= targetMinY) overlapMinY = targetMinY;
+            if (overlapMaxX >= targetMaxX) overlapMaxX = targetMaxX;
+            if (overlapMaxY >= targetMaxY) overlapMaxY = targetMaxY;
+            bool overlaps = false;
+            if (overlapMaxX >= overlapMinX && overlapMaxY >= overlapMinY) overlaps = true;
+            if (overlaps) {
+                hitCenter[0] = 0.5f * (playerMinX - playerMaxX) + playerMaxX;
+                hitCenter[1] = 0.5f * (playerMinY - playerMaxY) + playerMaxY;
+                return true;
             }
         } else {
-            obj = (char*)ActorPool_GetByHandle(GetActorPool(), S32(p, 0xd68));
-            if (obj != NULL) {
-                sx0 = F32(obj,0x60); sy0 = F32(obj,0x64); sx1 = F32(obj,0x68); sy1 = F32(obj,0x6c);
-                area = S32(p, 0x3b4);
-                f32* o2 = roomOffset(area);
-                f32 nx = -o2[0], ny = -o2[1];
-                sx0 += nx; sy0 += ny; sx1 += nx; sy1 += ny;
-                f32 px = F32(p,0x2f4), py = F32(p,0x2f8);
-                sx0 += px; sy0 += py; sx1 += px; sy1 += py;
-                f32 x0 = sx0, y0 = sy0, x1 = sx1, y1 = sy1;
-                if (x0 <= bx0) x0 = bx0;
-                if (y0 <= by0) y0 = by0;
-                if (x1 >= bx1) x1 = bx1;
-                if (y1 >= by1) y1 = by1;
-                bool hit = false;
-                if (x1 >= x0 && y1 >= y0) hit = true;
-                if (hit) {
-                    out[0] = 0.5f * (sx0 - sx1) + sx1;
-                    out[1] = 0.5f * (sy0 - sy1) + sy1;
-                    ((Actor*)obj)->v16();
-                    return 1;
+            carriedActor = (char*)ActorPool_GetByHandle(GetActorPool(), S32(player, 0xd68));
+            if (carriedActor != NULL) {
+                actorMinX = ((Actor*)carriedActor)->field_60;
+                actorMinY = ((Actor*)carriedActor)->field_64;
+                actorMaxX = ((Actor*)carriedActor)->field_68;
+                actorMaxY = ((Actor*)carriedActor)->field_6C;
+                playerRoom = S32(player, 0x3b4);
+                f32* carryOrigin = roomOffset(playerRoom);
+                f32 offsetX = -carryOrigin[0], offsetY = -carryOrigin[1];
+                actorMinX += offsetX;
+                actorMinY += offsetY;
+                actorMaxX += offsetX;
+                actorMaxY += offsetY;
+                f32 carryX = F32(player,0x2f4), carryY = F32(player,0x2f8);
+                actorMinX += carryX;
+                actorMinY += carryY;
+                actorMaxX += carryX;
+                actorMaxY += carryY;
+                f32 overlapMinX = actorMinX, overlapMinY = actorMinY, overlapMaxX = actorMaxX, overlapMaxY = actorMaxY;
+                if (overlapMinX <= targetMinX) overlapMinX = targetMinX;
+                if (overlapMinY <= targetMinY) overlapMinY = targetMinY;
+                if (overlapMaxX >= targetMaxX) overlapMaxX = targetMaxX;
+                if (overlapMaxY >= targetMaxY) overlapMaxY = targetMaxY;
+                bool overlaps = false;
+                if (overlapMaxX >= overlapMinX && overlapMaxY >= overlapMinY) overlaps = true;
+                if (overlaps) {
+                    hitCenter[0] = 0.5f * (actorMinX - actorMaxX) + actorMaxX;
+                    hitCenter[1] = 0.5f * (actorMinY - actorMaxY) + actorMaxY;
+                    ((Actor*)carriedActor)->v16();
+                    return true;
                 }
             }
         }
     }
-    return 0;
+    return false;
 }
 #pragma opt_lifetimes reset
 s32 fn_80241864(char*);
