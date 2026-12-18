@@ -2800,36 +2800,63 @@ void fn_80248004(char* player, s32 formation, s32 playFeedback) {
     }
 }
 
-void fn_802520C0(char* p, s32* dir) {
- if (fn_8025F448(p)) return;
- if ((u8)playerSelected(p)) {
-  if ((u8)isLinkOwnerTransition(p)) {
-   f32* pos = GetPlayerPosition(fn_8022EA0C(S32(p,4)));
-   F32(p,8)=pos[0]; F32(p,0xc)=pos[1]; F32(p,0x10)=pos[2];
-   S32(p,0x3b4)=fn_8023DE58(fn_8022EA0C(S32(p,4)));
-   F32(p,0x2c)=F32(p,8); F32(p,0x30)=F32(p,0xc); F32(p,0x34)=F32(p,0x10);
-  }
-  U8(p,0x1216)=0;
-  fn_80248004(p,5,0);
-  U8(p,0x1216)=0;
-  if (U8(p,0x1216)==0) {
-   if (U8(p,0x454)!=0) fn_8024B2E0(p);
-   else resetTrail(p);
-  }
- } else {
-  f32* pos=GetPlayerPosition(S32(p,0xd60));
-  F32(p,8)=pos[0]; F32(p,0xc)=pos[1]; F32(p,0x10)=pos[2];
-  S32(p,0x3b4)=fn_8023DE58(S32(p,0xd60));
-  F32(p,0x2c)=F32(p,8); F32(p,0x30)=F32(p,0xc); F32(p,0x34)=F32(p,0x10);
- }
- if (changeState(p,0x1b,1)) {
-  F32(p,0x398)=F32(p,8); F32(p,0x39c)=F32(p,0xc); F32(p,0x3a0)=F32(p,0x10); F32(p,0x3a0)=0.0f;
-  F32(p,0x3a4)=F32(p,8); F32(p,0x3a8)=F32(p,0xc); F32(p,0x3ac)=F32(p,0x10); F32(p,0x3ac)=0.0f;
-  if(dir[0]==1 && dir[1]==0) { char* r=fn_802D6A9C(); f32 d=56.0f; F32(p,0x3a4)=d+F32(r,0xcc); }
-  else if(dir[0]==-1 && dir[1]==0) F32(p,0x3a4)=F32(fn_802D6A9C(),0xd4)-56.0f;
-  else if(dir[0]==0 && dir[1]==1) { char* r=fn_802D6A9C(); f32 d=56.0f; F32(p,0x3a8)=d+F32(r,0xd0); }
-  else if(dir[0]==0 && dir[1]==-1) F32(p,0x3a8)=F32(fn_802D6A9C(),0xd8)-56.0f;
- }
+// Starts the player's area transition and sets its destination just inside the opposite edge.
+void fn_802520C0(char* player, s32* direction) {
+    if (fn_8025F448(player)) return;
+    if ((u8)playerSelected(player)) {
+        if ((u8)isLinkOwnerTransition(player)) {
+            f32* leaderPosition = GetPlayerPosition(fn_8022EA0C(S32(player, TRANSITION_PLAYER_INDEX)));
+            F32(player, TRANSITION_X) = leaderPosition[0];
+            F32(player, TRANSITION_Y) = leaderPosition[1];
+            F32(player, TRANSITION_Z) = leaderPosition[2];
+            S32(player, TRANSITION_ROOM) = fn_8023DE58(fn_8022EA0C(S32(player, TRANSITION_PLAYER_INDEX)));
+            F32(player, TRANSITION_PREVIOUS_X) = F32(player, TRANSITION_X);
+            F32(player, TRANSITION_PREVIOUS_Y) = F32(player, TRANSITION_Y);
+            F32(player, TRANSITION_PREVIOUS_Z) = F32(player, TRANSITION_Z);
+        }
+        U8(player, TRANSITION_TRAIL_LOCKED) = 0;
+        fn_80248004(player, TRANSITION_FORMATION, 0);
+        U8(player, TRANSITION_TRAIL_LOCKED) = 0;
+        if (U8(player, TRANSITION_TRAIL_LOCKED) == 0) {
+            if (U8(player, TRANSITION_FIELD_454) != 0) {
+                fn_8024B2E0(player);
+            } else {
+                resetTrail(player);
+            }
+        }
+    } else {
+        f32* linkedPosition = GetPlayerPosition(S32(player, TRANSITION_LINK_TARGET));
+        F32(player, TRANSITION_X) = linkedPosition[0];
+        F32(player, TRANSITION_Y) = linkedPosition[1];
+        F32(player, TRANSITION_Z) = linkedPosition[2];
+        S32(player, TRANSITION_ROOM) = fn_8023DE58(S32(player, TRANSITION_LINK_TARGET));
+        F32(player, TRANSITION_PREVIOUS_X) = F32(player, TRANSITION_X);
+        F32(player, TRANSITION_PREVIOUS_Y) = F32(player, TRANSITION_Y);
+        F32(player, TRANSITION_PREVIOUS_Z) = F32(player, TRANSITION_Z);
+    }
+    if (changeState(player, PLAYER_STATE_AREA_TRANSITION, 1)) {
+        F32(player, TRANSITION_START_X) = F32(player, TRANSITION_X);
+        F32(player, TRANSITION_START_Y) = F32(player, TRANSITION_Y);
+        F32(player, TRANSITION_START_Z) = F32(player, TRANSITION_Z);
+        F32(player, TRANSITION_START_Z) = 0.0f;
+        F32(player, TRANSITION_END_X) = F32(player, TRANSITION_X);
+        F32(player, TRANSITION_END_Y) = F32(player, TRANSITION_Y);
+        F32(player, TRANSITION_END_Z) = F32(player, TRANSITION_Z);
+        F32(player, TRANSITION_END_Z) = 0.0f;
+        if (direction[0] == 1 && direction[1] == 0) {
+            char* area = fn_802D6A9C();
+            f32 inset = AREA_TRANSITION_INSET;
+            F32(player, TRANSITION_END_X) = inset + F32(area, AREA_BOUNDS_MIN_X);
+        } else if (direction[0] == -1 && direction[1] == 0) {
+            F32(player, TRANSITION_END_X) = F32(fn_802D6A9C(), AREA_BOUNDS_MAX_X) - AREA_TRANSITION_INSET;
+        } else if (direction[0] == 0 && direction[1] == 1) {
+            char* area = fn_802D6A9C();
+            f32 inset = AREA_TRANSITION_INSET;
+            F32(player, TRANSITION_END_Y) = inset + F32(area, AREA_BOUNDS_MIN_Y);
+        } else if (direction[0] == 0 && direction[1] == -1) {
+            F32(player, TRANSITION_END_Y) = F32(fn_802D6A9C(), AREA_BOUNDS_MAX_Y) - AREA_TRANSITION_INSET;
+        }
+    }
 }
 
 void fn_8025250C(char* p) {
