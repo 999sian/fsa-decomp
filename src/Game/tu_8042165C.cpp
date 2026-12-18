@@ -613,62 +613,63 @@ extern "C" void fn_80421A34(u8* this_, s32 i, u8 flag) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_80421D78(u8* this_, s32 idx) {
-    u8* p2;
-    u8* q;
-    s32 n;
-    u32 s;
+// Update the player's countdown digits and tick the HUD timer down while it is active.
+extern "C" void fn_80421D78(u8* hud, s32 playerIndex) {
+    u8* twoDigitLayout;
+    u8* playerCache;
+    s32 seconds;
+    u32 digitTexture;
 
-    if ((fn_8022EA0C(idx), fn_802366CC()) > 0 &&
-        (fn_8022EA0C(idx), fn_802366CC()) < 300) {
-            fn_8022EA0C(idx);
-            n = fn_802366CC() / 60 + 1;
-            q = this_ + idx;
-            if (n != q[0x25e]) {
-                if (n > 99) {
-                    n = 99;
-                }
-                if (n < 0) {
-                    n = 0;
-                }
-                if (n < 10) {
-                    s = GetSharedArchiveResource(0x54494d47, lbl_804B1434[n]);
-                    u8* p = this_ + idx * 4;
-                    ((TimerPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[0]))->changeTexture(s, 0);
-                    ((TimerPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[1]))->changeTexture(s, 0);
-                    if (((u8*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 1) {
-                        u8* pane = (u8*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048F158[2]);
-                        pane[0xb0] = 0;
-                        pane = (u8*)GetPicture(p + 0x28, lbl_8048F158[3]);
-                        pane[0xb0] = 0;
-                    }
-                } else {
-                    void* image = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B1434[n / 10]);
-                    p2 = this_ + idx * 4;
-                    ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[0]))->changeTexture((u32)image, 0);
-                    ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[1]))->changeTexture((u32)image, 0);
-                    s = GetSharedArchiveResource(0x54494d47, lbl_804B1434[n % 10]);
-                    ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[2]))->changeTexture(s, 0);
-                    ((TimerPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[3]))->changeTexture(s, 0);
-                    if (((u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 0) {
-                        u8* pane = (u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048F158[2]);
-                        const u64 key = lbl_8048F158[3];
-                        pane[0xb0] = 1;
-                        pane = (u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(key);
-                        pane[0xb0] = 1;
-                    }
-                }
-                q[0x25e] = n;
+    if ((fn_8022EA0C(playerIndex), fn_802366CC()) > 0 &&
+        (fn_8022EA0C(playerIndex), fn_802366CC()) < 300) {
+        fn_8022EA0C(playerIndex);
+        seconds = fn_802366CC() / 60 + 1;
+        playerCache = hud + playerIndex;
+        if (seconds != playerCache[0x25e]) {
+            if (seconds > 99) {
+                seconds = 99;
             }
+            if (seconds < 0) {
+                seconds = 0;
+            }
+            if (seconds < 10) {
+                digitTexture = GetSharedArchiveResource('TIMG', lbl_804B1434[seconds]);
+                u8* oneDigitLayout = hud + playerIndex * 4;
+                ((TimerPicture*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[0]))->changeTexture(digitTexture, 0);
+                ((TimerPicture*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[1]))->changeTexture(digitTexture, 0);
+                if (((u8*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 1) {
+                    u8* pane = (u8*)((SubObj*)*(u8**)(oneDigitLayout + 0x2c))->w13(lbl_8048F158[2]);
+                    pane[0xb0] = 0;
+                    pane = (u8*)GetPicture(oneDigitLayout + 0x28, lbl_8048F158[3]);
+                    pane[0xb0] = 0;
+                }
+            } else {
+                void* tensTexture = (void*)GetSharedArchiveResource('TIMG', lbl_804B1434[seconds / 10]);
+                twoDigitLayout = hud + playerIndex * 4;
+                ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[0]))->changeTexture((u32)tensTexture, 0);
+                ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[1]))->changeTexture((u32)tensTexture, 0);
+                digitTexture = GetSharedArchiveResource('TIMG', lbl_804B1434[seconds % 10]);
+                ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[2]))->changeTexture(digitTexture, 0);
+                ((TimerPicture*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[3]))->changeTexture(digitTexture, 0);
+                if (((u8*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[2]))[0xb0] == 0) {
+                    u8* pane = (u8*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(lbl_8048F158[2]);
+                    const u64 secondDigitTag = lbl_8048F158[3];
+                    pane[0xb0] = 1;
+                    pane = (u8*)((SubObj*)*(u8**)(twoDigitLayout + 0x2c))->w13(secondDigitTag);
+                    pane[0xb0] = 1;
+                }
+            }
+            playerCache[0x25e] = seconds;
+        }
     } else {
-        this_[idx + 0x25e] = 0;
+        hud[playerIndex + 0x25e] = 0;
     }
-    s32 ticks;
-    u8* timer;
-    timer = this_ + idx * 2;
-    ticks = *(s16*)(timer + 0x208);
-    if (ticks > 0) {
-        *(s16*)(timer + 0x208) = ticks - 1;
+    s32 remainingTicks;
+    u8* playerTimer;
+    playerTimer = hud + playerIndex * 2;
+    remainingTicks = *(s16*)(playerTimer + 0x208);
+    if (remainingTicks > 0) {
+        *(s16*)(playerTimer + 0x208) = remainingTicks - 1;
     }
 }
 
