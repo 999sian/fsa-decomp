@@ -2899,7 +2899,7 @@ static inline void MenuHidePanes803F(u8* self, const s32 screen, const u64* tags
     }
 }
 // The same for one row of a table of panes: `row` points `alphas` bytes before the row's saved values.
-static inline void MenuFadeRow803F(u8* self, const s32 screen, const u64* tags, const s32 count, u8* row, const s32 alphas, const f32 fade) {
+static inline void MenuFadeRow803F(u8* self, const s32 screen, const u64*& tags, const s32 count, u8*& row, const s32 alphas, const f32 fade) {
     for (int i = 0; i < count; i++, row++, tags++) {
         J2DPane* pane = MENU_PANE_803FC(screen, *tags);
         ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(row[alphas], fade));
