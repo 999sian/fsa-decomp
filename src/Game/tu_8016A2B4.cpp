@@ -145,64 +145,65 @@ extern "C" void* fn_8016A3AC() {
     return *(void**)(*(u8**)(lbl_8053AAF8 + 4) + 0x24);
 }
 
-extern "C" void fn_8016A3BC(JKRArchive* archive, const char* modelName, const char* tex1, const char* tex2, const char* tev1, const char* tev2, u32 flags, JKRHeap* heap, J3DModel** model, J3DAnmTextureSRTKey** outTex1, J3DAnmTextureSRTKey** outTex2, J3DAnmTevRegKey** outTev1, J3DAnmTevRegKey** outTev2)
+// Load a J3D model and attach its optional texture-matrix and TEV register animations.
+extern "C" void fn_8016A3BC(JKRArchive* archive, const char* modelName, const char* textureAnimName1, const char* textureAnimName2, const char* tevAnimName1, const char* tevAnimName2, u32 flags, JKRHeap* heap, J3DModel** outModel, J3DAnmTextureSRTKey** outTextureAnim1, J3DAnmTextureSRTKey** outTextureAnim2, J3DAnmTevRegKey** outTevAnim1, J3DAnmTevRegKey** outTevAnim2)
 {
     void* resource = 0;
-    if (archive) resource = archive->getResource(0x4a334420, modelName);
+    if (archive) resource = archive->getResource('J3D ', modelName);
     if (resource) {
-        J3DModelData* data = J3DModelLoaderDataBase::load(resource, flags);
-        if (tex1) {
-            *outTex1 = (J3DAnmTextureSRTKey*)fn_800CECCC(archive->getResource(0x4a334420, tex1), 0);
-            (*outTex1)->searchUpdateMaterialID(data);
-        } else if (outTex1) {
-            *outTex1 = 0;
+        J3DModelData* modelData = J3DModelLoaderDataBase::load(resource, flags);
+        if (textureAnimName1) {
+            *outTextureAnim1 = (J3DAnmTextureSRTKey*)fn_800CECCC(archive->getResource('J3D ', textureAnimName1), 0);
+            (*outTextureAnim1)->searchUpdateMaterialID(modelData);
+        } else if (outTextureAnim1) {
+            *outTextureAnim1 = 0;
         }
-        if (tex2) {
-            *outTex2 = (J3DAnmTextureSRTKey*)fn_800CECCC(archive->getResource(0x4a334420, tex2), 0);
-            (*outTex2)->searchUpdateMaterialID(data);
-        } else if (outTex2) {
-            *outTex2 = 0;
+        if (textureAnimName2) {
+            *outTextureAnim2 = (J3DAnmTextureSRTKey*)fn_800CECCC(archive->getResource('J3D ', textureAnimName2), 0);
+            (*outTextureAnim2)->searchUpdateMaterialID(modelData);
+        } else if (outTextureAnim2) {
+            *outTextureAnim2 = 0;
         }
-        if (tev1) {
-            *outTev1 = (J3DAnmTevRegKey*)fn_800CECCC(archive->getResource(0x4a334420, tev1), 0);
-            (*outTev1)->searchUpdateMaterialID(data);
-        } else if (outTev1) {
-            *outTev1 = 0;
+        if (tevAnimName1) {
+            *outTevAnim1 = (J3DAnmTevRegKey*)fn_800CECCC(archive->getResource('J3D ', tevAnimName1), 0);
+            (*outTevAnim1)->searchUpdateMaterialID(modelData);
+        } else if (outTevAnim1) {
+            *outTevAnim1 = 0;
         }
-        if (tev2) {
-            *outTev2 = (J3DAnmTevRegKey*)fn_800CECCC(archive->getResource(0x4a334420, tev2), 0);
-            (*outTev2)->searchUpdateMaterialID(data);
-        } else if (outTev2) {
-            *outTev2 = 0;
+        if (tevAnimName2) {
+            *outTevAnim2 = (J3DAnmTevRegKey*)fn_800CECCC(archive->getResource('J3D ', tevAnimName2), 0);
+            (*outTevAnim2)->searchUpdateMaterialID(modelData);
+        } else if (outTevAnim2) {
+            *outTevAnim2 = 0;
         }
-        for (u16 i = 0; i < data->getMaterialNum(); i++) {
-            J3DMaterialAnm* anm = new (heap, 0) J3DMaterialAnm;
-            data->getMaterialNodePointer(i)->change();
-            data->getMaterialNodePointer(i)->setMaterialAnm(anm);
+        for (u16 materialIndex = 0; materialIndex < modelData->getMaterialNum(); materialIndex++) {
+            J3DMaterialAnm* materialAnim = new (heap, 0) J3DMaterialAnm;
+            modelData->getMaterialNodePointer(materialIndex)->change();
+            modelData->getMaterialNodePointer(materialIndex)->setMaterialAnm(materialAnim);
         }
-        if (tex1) {
-            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTexMtxAnimator(*outTex1);
-            j3dSys.ErrorReport(err);
+        if (textureAnimName1) {
+            J3DErrType attachError = (J3DErrType)modelData->mMaterialTable.entryTexMtxAnimator(*outTextureAnim1);
+            j3dSys.ErrorReport(attachError);
         }
-        if (tex2) {
-            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTexMtxAnimator(*outTex2);
-            j3dSys.ErrorReport(err);
+        if (textureAnimName2) {
+            J3DErrType attachError = (J3DErrType)modelData->mMaterialTable.entryTexMtxAnimator(*outTextureAnim2);
+            j3dSys.ErrorReport(attachError);
         }
-        if (tev1) {
-            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTevRegAnimator(*outTev1);
-            j3dSys.ErrorReport(err);
+        if (tevAnimName1) {
+            J3DErrType attachError = (J3DErrType)modelData->mMaterialTable.entryTevRegAnimator(*outTevAnim1);
+            j3dSys.ErrorReport(attachError);
         }
-        if (tev2) {
-            J3DErrType err = (J3DErrType)data->mMaterialTable.entryTevRegAnimator(*outTev2);
-            j3dSys.ErrorReport(err);
+        if (tevAnimName2) {
+            J3DErrType attachError = (J3DErrType)modelData->mMaterialTable.entryTevRegAnimator(*outTevAnim2);
+            j3dSys.ErrorReport(attachError);
         }
-        *model = new (heap, 0) J3DModel(data, 0, 1);
+        *outModel = new (heap, 0) J3DModel(modelData, 0, 1);
     } else {
-        if (outTex1) *outTex1 = 0;
-        if (outTex2) *outTex2 = 0;
-        if (outTev1) *outTev1 = 0;
-        if (outTev2) *outTev2 = 0;
-        *model = 0;
+        if (outTextureAnim1) *outTextureAnim1 = 0;
+        if (outTextureAnim2) *outTextureAnim2 = 0;
+        if (outTevAnim1) *outTevAnim1 = 0;
+        if (outTevAnim2) *outTevAnim2 = 0;
+        *outModel = 0;
     }
 }
 
@@ -2030,7 +2031,7 @@ extern "C" void* fn_8016F0BC(u8* self, JKRHeap* heap) {
         s32 i = 0;
         u8* p = self;
         do {
-            void* w = __nw__FUl(0x5c);
+            void* const w = __nw__FUl(0x5c);
             if (w) {
                 __ct__14WaveControllerFlll(w, 0, 0, 8);
             }
