@@ -553,9 +553,9 @@ extern "C" BOOL fn_8008AFBC(JUTException* this_, u32 param_1, bool param_2)
     if (lbl_8052E894.getFirstLink() != nullptr) {
         u32 ret;
         if (found == true) {
-            ret = fn_8008C528(buf, offset, index, (u32)&x14, (u32)&x10, (u32)work, 0x100, 1, param_2);
+            ret = fn_8008C528(buf, offset, index, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
         } else {
-            ret = fn_8008C528(nullptr, param_1, -1, (u32)&x14, (u32)&x10, (u32)work, 0x100, 1, param_2);
+            ret = fn_8008C528(nullptr, param_1, -1, (MapOut)&x14, (MapOut)&x10, (MapLine)work, 0x100, 1, param_2);
         }
         if ((u8)ret == true) {
             return 1;
