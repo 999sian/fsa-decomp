@@ -93,52 +93,53 @@ extern "C" BOOL fn_801BEE6C(void* raw, int id, f32* pos) {
 }
 #pragma opt_propagation reset
 #pragma opt_lifetimes off
-extern "C" void fn_801BEF40(u8* this_) {
-    if (*(u32*)(this_ + 0x230) & 0x2000) {
-        fn_801EE434(*(void**)(this_ + 0x2a8));
-        *(void**)(this_ + 0x2a8) = 0;
-        this_[0x11c] = 0;
+// Advances the bomb and its trail, and queues removal when it hits a tile or leaves the room.
+extern "C" void fn_801BEF40(u8* bomb) {
+    if (*(u32*)(bomb + 0x230) & 0x2000) {
+        fn_801EE434(*(void**)(bomb + 0x2a8));
+        *(void**)(bomb + 0x2a8) = 0;
+        bomb[0x11c] = 0;
         return;
     }
-    *(s32*)(this_ + 0x24c) += 1;
-    if (*(s32*)(this_ + 0x24c) < 0) {
-        *(s32*)(this_ + 0x24c) = 0;
+    *(s32*)(bomb + 0x24c) += 1;
+    if (*(s32*)(bomb + 0x24c) < 0) {
+        *(s32*)(bomb + 0x24c) = 0;
     }
-    if (!(*(volatile u32*)(this_ + 0x230) & 0x400)) {
-        *(u32*)(this_ + 0x230) |= 0x400;
-        ((ItemBase*)this_)->v19();
+    if (!(*(volatile u32*)(bomb + 0x230) & 0x400)) {
+        *(u32*)(bomb + 0x230) |= 0x400;
+        ((ItemBase*)bomb)->v19();
         return;
     }
-    JGeometry::TVec3<f32>* pos = (JGeometry::TVec3<f32>*)(this_ + 0xc);
-    pos->add(*(JGeometry::TVec3<f32>*)(this_ + 0x3c));
-    if (*(void**)(this_ + 0x2a8) != 0) {
-        u32 n = 1;
-        if (*(s32*)(this_ + 0x24c) < 2) {
-            n = *(u16*)(this_ + 0x94);
+    JGeometry::TVec3<f32>* position = (JGeometry::TVec3<f32>*)(bomb + 0xc);
+    position->add(*(JGeometry::TVec3<f32>*)(bomb + 0x3c));
+    if (*(void**)(bomb + 0x2a8) != 0) {
+        u32 emitterMode = 1;
+        if (*(s32*)(bomb + 0x24c) < 2) {
+            emitterMode = *(u16*)(bomb + 0x94);
         }
-        UpdateEmitterPosition(*(void**)(this_ + 0x2a8), this_ + 0xc, 0, n, 1);
-        f32 r = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x3c), *(f32*)(this_ + 0x40));
-        s16 ang = r * lbl_8053ED04;
-        fn_8013CAA4(*(void**)(this_ + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * ang));
+        UpdateEmitterPosition(*(void**)(bomb + 0x2a8), bomb + 0xc, 0, emitterMode, 1);
+        f32 headingRadians = JMath::atanTable_.atan2_(*(f32*)(bomb + 0x3c), *(f32*)(bomb + 0x40));
+        s16 headingUnits = headingRadians * lbl_8053ED04;
+        fn_8013CAA4(*(void**)(bomb + 0x2a8), lbl_8053ED08 * (lbl_8053ED0C * headingUnits));
     }
-    if (!ItemBase_inArea(lnbmRoomBounds(*(s32*)(this_ + 0x4)), &pos->x)) {
-        *(u32*)(this_ + 0x230) |= 0x2000;
+    if (!ItemBase_inArea(lnbmRoomBounds(*(s32*)(bomb + 0x4)), &position->x)) {
+        *(u32*)(bomb + 0x230) |= 0x2000;
         return;
     }
-    f32* box = (f32*)(this_ + 0x80);
-    JGeometry::TVec3<f32> p0, p1, p2, p3;
-    if ((p0.set(pos->x + box[0], pos->y + box[1], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p0.x)) ||
-        (p1.set(pos->x + box[2], pos->y + box[1], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p1.x)) ||
-        (p2.set(pos->x + box[0], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p2.x)) ||
-        (p3.set(pos->x + box[2], pos->y + box[3], pos->z), (u8)((ItemBase*)this_)->v17(*(s32*)(this_ + 4), &p3.x))) {
-        lnbmHitTiles(this_);
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
-        SpawnParticleEffect(*(s32*)(this_ + 4), this_ + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
-        fn_801F0E34(this_, 0x30061, 0);
-        *(u32*)(this_ + 0x230) |= 0x2000;
+    f32* collisionBox = (f32*)(bomb + 0x80);
+    JGeometry::TVec3<f32> minXMinY, maxXMinY, minXMaxY, maxXMaxY;
+    if ((minXMinY.set(position->x + collisionBox[0], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMinY.x)) ||
+        (maxXMinY.set(position->x + collisionBox[2], position->y + collisionBox[1], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMinY.x)) ||
+        (minXMaxY.set(position->x + collisionBox[0], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &minXMaxY.x)) ||
+        (maxXMaxY.set(position->x + collisionBox[2], position->y + collisionBox[3], position->z), (u8)((ItemBase*)bomb)->v17(*(s32*)(bomb + 4), &maxXMaxY.x))) {
+        lnbmHitTiles(bomb);
+        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1e, 0, -1, 0, 0, 1, lbl_8053ED00);
+        SpawnParticleEffect(*(s32*)(bomb + 4), bomb + 0xc, 0x1f, 0, 0, 0, 0, 1, lbl_8053ED00);
+        fn_801F0E34(bomb, 0x30061, 0);
+        *(u32*)(bomb + 0x230) |= 0x2000;
         return;
     }
-    fn_801F2B7C(this_, *(s32*)(this_ + 0x114), -1, 1);
+    fn_801F2B7C(bomb, *(s32*)(bomb + 0x114), -1, 1);
 }
 #pragma opt_propagation reset
 extern "C" void fn_801BF464(u8* this_) {
