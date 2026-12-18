@@ -633,11 +633,18 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
 }
 
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
-static inline u32 getRoomTile(s32 room, s32 i) {
-    return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+// The tile flags of the current map: the first set for a TV room, one set for each GBA room.
+static inline u64 getRoomTileFlags(s32 room) {
+    RoomArrays* rooms = roomArrays();
+    if (room < 8) {
+        return rooms->flags1048[*(s32*)((char*)rooms + 0x18)][*(s32*)((char*)rooms + 0x14)][0];
+    } else {
+        return rooms->flags1048[*(s32*)((char*)rooms + 0x18)][*(s32*)((char*)rooms + 0x14)][room - 7];
+    }
 }
-static inline void setRoomTile(s32 room, s32 i, u16 tile) {
-    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, tile);
+static inline void clearRoomTileState(RoomTileState* state, s32 room) {
+    state->flags31B8[room] = 0;
+    state->values31DF[room] = 0;
 }
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
