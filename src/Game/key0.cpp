@@ -73,12 +73,7 @@ static inline u32 key0PackActorFlags2(u8* p) {
     packed = __rlwimi(packed, *(u32*)(p + 0x280), 24, 3, 7);
     return __rlwimi(packed, *(u32*)(p + 4), 0, 24, 31);
 }
-struct Key0Pt {
-    f32 x, y;
-    Key0Pt() {}
-    Key0Pt(f32 x_, f32 y_) { x = x_; y = y_; }
-    void set(f32 x_, f32 y_) { x = x_; y = y_; }
-};
+typedef JGeometry::TVec2<f32> Key0Pt;
 static inline Key0Pt key0Point(const char* p) {
     return Key0Pt(*(const f32*)p, *(const f32*)(p + 4));
 }
