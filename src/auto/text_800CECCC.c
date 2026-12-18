@@ -430,37 +430,35 @@ extern "C" void* fn_800CFB9C(void** self, unsigned char* data) {
     return self[1];
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_800CFCC4(void* param_1, void* param_2, unsigned char* param_3) {
+extern "C" void fn_800CFCC4(void* loader, void* anm, const JUTDataFileHeader* header) {
     void fn_800D044C(void**, void*, const void*);
-    u32 count = ((const JUTDataFileHeader*)param_3)->mBlockNum;
-    const JUTDataBlockHeader* block = &((const JUTDataFileHeader*)param_3)->mFirstBlock;
-    u32 i = 0;
-    while (i < count) {
+    u32 count = header->mBlockNum;
+    const JUTDataBlockHeader* block = &header->mFirstBlock;
+    for (u32 i = 0; i < count; i++) {
         switch (block->mType) {
         case 0x414e4b31:
-            fn_800CFE2C(param_1, (J3DAnmTransformKey*)param_2, (J3DAnmTransformKeyData*)block);
+            fn_800CFE2C(loader, (J3DAnmTransformKey*)anm, (const J3DAnmTransformKeyData*)block);
             break;
         case 0x50414b31:
-            fn_800D00F0(param_1, (J3DAnmColorKey*)param_2, (const J3DAnmColorKeyData*)block);
+            fn_800D00F0(loader, (J3DAnmColorKey*)anm, (const J3DAnmColorKeyData*)block);
             break;
         case 0x434c4b31:
-            fn_800D0204(param_1, (unsigned char*)param_2, (unsigned char*)block);
+            fn_800D0204(loader, (unsigned char*)anm, (unsigned char*)block);
             break;
         case 0x54544b31:
-            fn_800CFEF0(param_1, (J3DAnmTextureSRTKey*)param_2, (J3DAnmTextureSRTKeyData*)block);
+            fn_800CFEF0(loader, (J3DAnmTextureSRTKey*)anm, (const J3DAnmTextureSRTKeyData*)block);
             break;
         case 0x54524b31:
-            fn_800D0298(param_1, (J3DAnmTevRegKey*)param_2, (J3DAnmTevRegKeyData*)block);
+            fn_800D0298(loader, (J3DAnmTevRegKey*)anm, (const J3DAnmTevRegKeyData*)block);
             break;
         case 0x56434b31:
-            fn_800D044C((void**)param_1, param_2, block);
+            fn_800D044C((void**)loader, anm, block);
             break;
         }
-        i++;
         block = block->getNext();
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_800CFE04(void** self, void* data)
 {
     fn_800CFE2C(self, (J3DAnmTransformKey*)self[1], (J3DAnmTransformKeyData*)data);
