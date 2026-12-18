@@ -1637,11 +1637,12 @@ extern "C" void fn_802D7EB0(char*, u8 index, s32 bit, u8 set) {
     }
 }
 
+#pragma peephole on
 extern "C" bool fn_802D7F40(char* p, s32 bit) {
-    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
-    return ((1U << bit) & rooms->flags348[*(u32*)(p + 4)][*(u32*)(p + 8)]) != 0;
+    u32 mask = 1U << bit;
+    u32 flags = roomArrays()->flags348[*(u32*)(p + 4) & 0x0FFFFFFF][*(u32*)(p + 8) & 0x3FFFFFFF];
+    return (mask & flags) != 0;
 }
-
 extern "C" void fn_802D7F84(char* p, s32 bit, u8 set) {
     if (set) {
         char* base = *(char**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
