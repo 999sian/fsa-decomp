@@ -262,7 +262,20 @@ struct MenuPanes {
 	u8 pad64b[0x65e - 0x64b];
 	u8 pictureLoaded; // 0x65e
 	u8 pad65f[0x668 - 0x65f];
-	s32 f668; // 0x668
+	union {
+		s32 f668;
+		s32 result; // 0x668, what the menu tells its owner (read by fn_8040F474)
+	};
+};
+
+enum {
+	MENU_WORLD_COUNT = 8,
+	MENU_STAGES_PER_WORLD = 4,
+	MENU_ICONS_PER_WORLD = 3,
+	MENU_AVAILABLE_WORLD2_STAGE1 = 1 << (1 * MENU_STAGES_PER_WORLD),
+	MENU_STATE_LEAVE_WORLD = 0x13, // a world's details fade out and the list of worlds comes back
+	MENU_RESULT_LEAVE = 4,
+	MENU_SOUND_CONFIRM = 11
 };
 
 struct Slots208 {
