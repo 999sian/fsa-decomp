@@ -183,47 +183,48 @@ extern "C" void fn_8044AF90(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-extern "C" void fn_8044AFD8(void* self_) {
-    u8* self = (u8*)self_;
-    ResTIMG* handle;
-    J2DPicture* obj;
-    self[0x14] &= 0xfe;
-    handle = (ResTIMG*)GetSharedArchiveResource(0x54494d47, lbl_804B1CD8[0]);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 4));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 6));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 8));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 10));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 12));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 14));
-    obj->changeTexture(handle, (u8)0);
-    self[0x14] &= ~2;
-    handle = (ResTIMG*)GetSharedArchiveResource(0x54494d47, lbl_804B1CD8[0]);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 8));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 10));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 12));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 14));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 16));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 18));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 20));
-    obj->changeTexture(handle, (u8)0);
-    obj = (J2DPicture*)(*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490E00 + 22));
-    obj->changeTexture(handle, (u8)0);
-    (*(J2DPane**)(self + 4))->search(*(u64*)(lbl_80490DB8 + 16))->hide();
-    u32 high = *(volatile u32*)(lbl_80490E00 + 24);
-    J2DPane* screen = *(J2DPane* volatile*)(self + 4);
-    u32 low = lbl_80490E00[25];
-    screen->search(((u64)high << 32) | low)->hide();
+extern "C" void fn_8044AFD8(void* panel) {
+    // Restore the default texture on the pane groups and hide their data indicators.
+    u8* panelBytes = (u8*)panel;
+    ResTIMG* texture;
+    J2DPicture* picture;
+    panelBytes[0x14] &= 0xfe;
+    texture = (ResTIMG*)GetSharedArchiveResource(0x54494d47, lbl_804B1CD8[0]);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 4));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 6));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 8));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 10));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 12));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 14));
+    picture->changeTexture(texture, (u8)0);
+    panelBytes[0x14] &= ~2;
+    texture = (ResTIMG*)GetSharedArchiveResource(0x54494d47, lbl_804B1CD8[0]);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 8));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 10));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 12));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 14));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 16));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 18));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 20));
+    picture->changeTexture(texture, (u8)0);
+    picture = (J2DPicture*)(*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490E00 + 22));
+    picture->changeTexture(texture, (u8)0);
+    (*(J2DPane**)(panelBytes + 4))->search(*(u64*)(lbl_80490DB8 + 16))->hide();
+    u32 tagHigh = *(volatile u32*)(lbl_80490E00 + 24);
+    J2DPane* screen = *(J2DPane* volatile*)(panelBytes + 4);
+    u32 tagLow = lbl_80490E00[25];
+    screen->search(((u64)tagHigh << 32) | tagLow)->hide();
 }
 
 extern "C" void* fn_8044B3FC(VObj** param_1, short param_2) {
