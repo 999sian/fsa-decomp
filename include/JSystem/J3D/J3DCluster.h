@@ -30,8 +30,17 @@ struct J3DClusterKey {
     u16 mPosNum;    // _00
     u16 mNrmNum;    // _02
     u16* mPosFlag;  // _04
-    u16* mNrmFlag;  // _08
+    	u16* mNrmFlag;  // _08
 };
+
+// An entry of J3DClusterKey::mNrmFlag: the index of a normal, and which of its components to negate.
+enum J3DClusterKeyNrmFlag {
+	J3DClusterKeyNrm_NegateZ    = 0x2000,
+	J3DClusterKeyNrm_NegateY    = 0x4000,
+	J3DClusterKeyNrm_NegateX    = 0x8000,
+	J3DClusterKeyNrm_NegateMask = 0xE000,
+};
+
 
 struct J3DClusterVertex {
     u16 mNum;       // _00
