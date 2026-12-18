@@ -199,6 +199,7 @@ static inline void setRotY_80339AEC(Mtx m, s16 angle) {
 }
 extern "C" void fn_801EFD34(u8* a, void* res, void* rec, s32 n, f32 x, f32 y, f32 z);
 extern "C" void PSMTXIdentity(f32 m[3][4]);
+#pragma opt_lifetimes off
 extern "C" void fn_80339AEC(u8* self) {
     struct ResMgr {
         virtual void v0();
@@ -222,7 +223,10 @@ extern "C" void fn_80339AEC(u8* self) {
         case 0:
         case 8: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
-            rotZcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -243,15 +247,21 @@ extern "C" void fn_80339AEC(u8* self) {
             break;
         }
         case 1:
-            rotYcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             rec.w18 = rot;
             fn_801F06F0(self, (void*)"enemy_both2_sob.bin", 0x27, &rec, 7, 1.0f, 1.0f);
             break;
         case 2: {
-            rotYcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             rec.w18 = rot;
             s32 kind = **(s8**)(self + 0x288);
-            if (kind == 'r' || kind == 's' || kind == 'y') {
+            if (kind == 'r' || (int)kind == 's' || kind == 'y') {
                 fn_801EFD34(self, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x54494d47, "wood_ura.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
             } else if (kind == 'l' || kind == 'x' || kind == 'p') {
                 fn_801EFD34(self, (*(ResMgr**)(lbl_8053AAF8 + 0xa4))->getRes(0x54494d47, "wood_yasi.bti"), &rec, 7, 0.0f, -16.0f, 0.0f);
@@ -262,7 +272,10 @@ extern "C" void fn_80339AEC(u8* self) {
         }
         case 3: {
             PSMTXTrans(trans, -48.0f, -48.0f, 0.0f);
-            rotZcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -283,19 +296,28 @@ extern "C" void fn_80339AEC(u8* self) {
             break;
         }
         case 4:
-            rotYcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             rec.w18 = rot;
             fn_801F06F0(self, (void*)"enemy_gc_sob.bin", 0x16d, &rec, 7, 1.0f, 1.0f);
             break;
         case 5:
-            rotYcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotYcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             rec.w18 = rot;
             fn_801F06F0(self, (void*)"enemy_both2_sob.bin", 0x21, &rec, 7, 1.0f, 1.0f);
             break;
         case 6:
         case 9: {
             PSMTXTrans(trans, -16.0f, -16.0f, 0.0f);
-            rotZcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             JGeometry::TVec3f pos(*(f32*)(self + 0xc), *(f32*)(self + 0x10), *(f32*)(self + 0x14));
@@ -317,7 +339,10 @@ extern "C" void fn_80339AEC(u8* self) {
         }
         case 7: {
             PSMTXTrans(trans, -8.0f, -8.0f, 0.0f);
-            rotZcs_80339AEC(rot, JMACosShort(*(s16*)(self + 0x25a)), JMASinShort(*(s16*)(self + 0x25a)));
+            {
+                const s16 angle = *(s16*)(self + 0x25a);
+                rotZcs_80339AEC(rot, JMACosShort(angle), JMASinShort(angle));
+            }
             PSMTXConcat(rot, trans, rot);
             rec.w18 = rot;
             if (*(u8*)(self + 0x258) != 0) {
@@ -354,7 +379,7 @@ extern "C" void fn_80339AEC(u8* self) {
         }
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_801F71A4(void* v, f32 a, f32 b, f32 c);
 extern "C" bool fn_801F2618(void* this_, s32 a, s32 b);
 extern "C" const f32 lbl_80542110;
@@ -411,7 +436,7 @@ case 1: if(fn_8022461C((f32*)(self+0xc), *(s32*)(self + 0x4))!=0x21) {*(u8*)(sel
 *(s32*)(self + 0x260)=fn_80226850((f32*)(self+0xc), *(s32*)(self + 0x4)); fn_802A381C(lbl_8053AC98, (f32*)(self+0xc), *(s32*)(self + 0x4), 0x79); break;
 case 2: {s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-lbl_80542114,*(f32*)(self+0x10),lbl_805420E8);fn_8029D8F0(lbl_8053AC98,(f32*)&pos,room,1,0);break;}
 case 3: {
-s32 y; s32 x;f32 dy;f32 dx; f32 zero; f32 step; f32 off; off=lbl_80542118; step=lbl_80542114; zero=lbl_805420E8;
+s32 y; s32 x;f32 dy;f32 dx; f32 step; f32 zero; f32 off; off=lbl_80542118; step=lbl_80542114; zero=0.0f;
 for(x=0;x<6;x++){dx=step*x;for(y=0;y<6;y++){dy=step*y;
 s32 room=*(s32*)(self+4);JGeometry::TVec3f pos;pos.set(*(f32*)(self+0xc)-off,*(f32*)(self+0x10)-off,zero);pos.x+=dx;pos.y+=dy;fn_802A381C(lbl_8053AC98,(f32*)&pos,room,0x1b0);
 s32 room2=*(s32*)(self+4)+1;JGeometry::TVec3f pos2;pos2.set(*(f32*)(self+0xc)-off,*(f32*)(self+0x10)-off,zero);pos2.x+=dx;pos2.y+=dy;fn_802A381C(lbl_8053AC98,(f32*)&pos2,room2,0);
@@ -617,132 +642,133 @@ extern "C" void fn_8033B9D8(u8* self) {
 
 extern "C" void* fn_802D9C4C(void* mgr = 0);
 extern const f32 lbl_8054211C, lbl_80542114, lbl_80542138, lbl_8054213C, lbl_80542140, lbl_80542144, lbl_80542148, lbl_8054214C, lbl_80542150, lbl_80542154, lbl_80542158, lbl_8054215C;
-extern "C" void fn_8033BAC8(u8* self) {
-    *(u32*)(self + 0x244) = *(u32*)(self + 0x90) & 0x7ff;
-    *(u32*)(self + 0x250) = (*(u32*)(self + 0x90) >> 11) & 0x1f;
-    *(u32*)(self + 0x24c) = (*(u32*)(self + 0x90) >> 16) & 0xf;
-    *(u32*)(self + 0x254) = (*(u32*)(self + 0x90) >> 20) & 0xf;
-    *(u32*)(self + 0x264) = ((*(u32*)(self + 0x90) >> 24) & 7) * 5 + 0xf;
-    *(u32*)(self + 0x108) = 0;
-    *(f32*)(self + 0x284) = lbl_805420E8;
-    *(f32*)(self + 0x280) = lbl_805420E8;
-    *(f32*)(self + 0x27c) = lbl_805420E8;
-    *(f32*)(self + 0x44) = lbl_805420E8;
-    *(f32*)(self + 0x40) = lbl_805420E8;
-    *(f32*)(self + 0x3c) = lbl_805420E8;
-    *(u16*)(self + 0x234) = 0;
-    *(u32*)(self + 0x260) = 0;
-    *(u32*)(self + 0x288) = 0;
-    *(u32*)(self + 0x238) = 0;
-    *(u32*)(self + 0x23c) = 5;
-    *(u16*)(self + 0x25a) = 0;
-    *(u32*)(self + 0x240) = 0x8000;
-    *(u8*)(self + 0x258) = 0;
-    *(u32*)(self + 0x114) = 1;
-    *(u32*)(self + 0x268) = 1;
-    *(u32*)(self + 0x270) = *(u32*)(self + 0x244) * 0x3c + 0x3c;
-    *(u32*)(self + 0x248) = *(u32*)(self + 0x244);
-    *(u8*)(self + 0x278) = 0;
-    *(u32*)(self + 0x26c) = 0xfff;
-    *(u32*)(self + 0x274) = 0;
-    if (*(s32*)(self + 0x250) == 0) {
-        *(u32*)(self + 0x230) = 0;
+// Decodes spawn parameters and initializes the actor's timers and collision bounds.
+extern "C" void fn_8033BAC8(Actor* actor) {
+    *(u32*)((u8*)actor + 0x244) = actor->field_90 & 0x7ff;
+    *(u32*)((u8*)actor + 0x250) = (actor->field_90 >> 11) & 0x1f;
+    *(u32*)((u8*)actor + 0x24c) = (actor->field_90 >> 16) & 0xf;
+    *(u32*)((u8*)actor + 0x254) = (actor->field_90 >> 20) & 0xf;
+    *(u32*)((u8*)actor + 0x264) = ((actor->field_90 >> 24) & 7) * 5 + 0xf;
+    actor->mHealth = 0;
+    *(f32*)((u8*)actor + 0x284) = lbl_805420E8;
+    *(f32*)((u8*)actor + 0x280) = lbl_805420E8;
+    *(f32*)((u8*)actor + 0x27c) = lbl_805420E8;
+    actor->mVel.z = lbl_805420E8;
+    actor->mVel.y = lbl_805420E8;
+    actor->mVel.x = lbl_805420E8;
+    *(u16*)((u8*)actor + 0x234) = 0;
+    *(u32*)((u8*)actor + 0x260) = 0;
+    *(u32*)((u8*)actor + 0x288) = 0;
+    *(u32*)((u8*)actor + 0x238) = 0;
+    *(u32*)((u8*)actor + 0x23c) = 5;
+    *(u16*)((u8*)actor + 0x25a) = 0;
+    *(u32*)((u8*)actor + 0x240) = 0x8000;
+    *(u8*)((u8*)actor + 0x258) = 0;
+    actor->field_114 = 1;
+    *(u32*)((u8*)actor + 0x268) = 1;
+    *(u32*)((u8*)actor + 0x270) = *(u32*)((u8*)actor + 0x244) * 0x3c + 0x3c;
+    *(u32*)((u8*)actor + 0x248) = *(u32*)((u8*)actor + 0x244);
+    *(u8*)((u8*)actor + 0x278) = 0;
+    *(u32*)((u8*)actor + 0x26c) = 0xfff;
+    *(u32*)((u8*)actor + 0x274) = 0;
+    if (*(s32*)((u8*)actor + 0x250) == 0) {
+        *(u32*)((u8*)actor + 0x230) = 0;
     } else {
-        *(u32*)(self + 0x230) = 4;
+        *(u32*)((u8*)actor + 0x230) = 4;
     }
-    switch (*(u32*)(self + 0x24c)) {
+    switch (*(u32*)((u8*)actor + 0x24c)) {
     case 0:
     case 5:
-        *(JGeometry::TVec3f*)(self+0xc) += JGeometry::TVec3f(lbl_8054211C,lbl_8054211C,lbl_805420E8);
-        *(f32*)(self + 0x80) = lbl_80542138;
-        *(f32*)(self + 0x84) = lbl_80542138;
-        *(f32*)(self + 0x88) = lbl_8054213C;
-        *(f32*)(self + 0x8c) = lbl_8054213C;
-        *(f32*)(self + 0x60) = lbl_80542138;
-        *(f32*)(self + 0x64) = lbl_80542138;
-        *(f32*)(self + 0x68) = lbl_8054213C;
-        *(f32*)(self + 0x6c) = lbl_8054213C;
-        *(u16*)(self + 0x25c) = 0x1000;
-        *(u32*)(self + 0x114) = 2;
+        *(JGeometry::TVec3f*)&actor->mPos += JGeometry::TVec3f(lbl_8054211C, lbl_8054211C, lbl_805420E8);
+        actor->field_7C.y = lbl_80542138;
+        actor->field_7C.z = lbl_80542138;
+        actor->field_88 = lbl_8054213C;
+        actor->field_8C = lbl_8054213C;
+        actor->field_60 = lbl_80542138;
+        actor->field_64 = lbl_80542138;
+        actor->field_68 = lbl_8054213C;
+        actor->field_6C = lbl_8054213C;
+        *(u16*)((u8*)actor + 0x25c) = 0x1000;
+        actor->field_114 = 2;
         break;
     case 1:
-        *(f32*)(self + 0x80) = lbl_80542140;
-        *(f32*)(self + 0x84) = lbl_80542140;
-        *(f32*)(self + 0x88) = lbl_80542144;
-        *(f32*)(self + 0x8c) = lbl_80542144;
-        *(f32*)(self + 0x60) = lbl_80542140;
-        *(f32*)(self + 0x64) = lbl_80542140;
-        *(f32*)(self + 0x68) = lbl_80542144;
-        *(f32*)(self + 0x6c) = lbl_80542144;
-        *(u16*)(self + 0x25c) = 0x1000;
-        *(u32*)(self + 0x114) = 2;
+        actor->field_7C.y = lbl_80542140;
+        actor->field_7C.z = lbl_80542140;
+        actor->field_88 = lbl_80542144;
+        actor->field_8C = lbl_80542144;
+        actor->field_60 = lbl_80542140;
+        actor->field_64 = lbl_80542140;
+        actor->field_68 = lbl_80542144;
+        actor->field_6C = lbl_80542144;
+        *(u16*)((u8*)actor + 0x25c) = 0x1000;
+        actor->field_114 = 2;
         break;
     case 2:
-        *(JGeometry::TVec3f*)(self+0xc) += JGeometry::TVec3f(0.0f,lbl_80542114,0.0f);
-        *(f32*)(self + 0x80) = lbl_80542148;
-        *(f32*)(self + 0x84) = lbl_80542148;
-        *(f32*)(self + 0x88) = lbl_8054214C;
-        *(f32*)(self + 0x8c) = lbl_8054214C;
-        *(f32*)(self + 0x60) = lbl_80542148;
-        *(f32*)(self + 0x64) = lbl_80542148;
-        *(f32*)(self + 0x68) = lbl_8054214C;
-        *(f32*)(self + 0x6c) = lbl_8054214C;
-        *(u16*)(self + 0x25c) = 0x800;
-        *(void**)(self+0x288)=fn_802D9C4C(fn_802D6A9C());
-        *(u32*)(self + 0x114) = 2;
+        *(JGeometry::TVec3f*)&actor->mPos += JGeometry::TVec3f(0.0f, lbl_80542114, 0.0f);
+        actor->field_7C.y = lbl_80542148;
+        actor->field_7C.z = lbl_80542148;
+        actor->field_88 = lbl_8054214C;
+        actor->field_8C = lbl_8054214C;
+        actor->field_60 = lbl_80542148;
+        actor->field_64 = lbl_80542148;
+        actor->field_68 = lbl_8054214C;
+        actor->field_6C = lbl_8054214C;
+        *(u16*)((u8*)actor + 0x25c) = 0x800;
+        *(void**)((u8*)actor + 0x288) = fn_802D9C4C(fn_802D6A9C());
+        actor->field_114 = 2;
         break;
     case 3:
-        *(f32*)(self + 0x80) = lbl_80542150;
-        *(f32*)(self + 0x84) = lbl_80542150;
-        *(f32*)(self + 0x88) = lbl_80542154;
-        *(f32*)(self + 0x8c) = lbl_80542154;
-        *(f32*)(self + 0x60) = lbl_80542150;
-        *(f32*)(self + 0x64) = lbl_80542150;
-        *(f32*)(self + 0x68) = lbl_80542154;
-        *(f32*)(self + 0x6c) = lbl_80542154;
-        *(u16*)(self + 0x25c) = 0x400;
-        *(void**)(self+0x288)=fn_802D9C4C(fn_802D6A9C());
-        *(u32*)(self + 0x114) = 4;
-        *(u32*)(self + 0x268) = 2;
+        actor->field_7C.y = lbl_80542150;
+        actor->field_7C.z = lbl_80542150;
+        actor->field_88 = lbl_80542154;
+        actor->field_8C = lbl_80542154;
+        actor->field_60 = lbl_80542150;
+        actor->field_64 = lbl_80542150;
+        actor->field_68 = lbl_80542154;
+        actor->field_6C = lbl_80542154;
+        *(u16*)((u8*)actor + 0x25c) = 0x400;
+        *(void**)((u8*)actor + 0x288) = fn_802D9C4C(fn_802D6A9C());
+        actor->field_114 = 4;
+        *(u32*)((u8*)actor + 0x268) = 2;
         break;
     case 4:
-        *(f32*)(self + 0x80) = lbl_80542140;
-        *(f32*)(self + 0x84) = lbl_80542140;
-        *(f32*)(self + 0x88) = lbl_80542144;
-        *(f32*)(self + 0x8c) = lbl_80542144;
-        *(f32*)(self + 0x60) = lbl_80542140;
-        *(f32*)(self + 0x64) = lbl_80542140;
-        *(f32*)(self + 0x68) = lbl_80542144;
-        *(f32*)(self + 0x6c) = lbl_80542144;
-        *(u16*)(self + 0x25c) = 0x800;
-        *(u32*)(self + 0x114) = 4;
+        actor->field_7C.y = lbl_80542140;
+        actor->field_7C.z = lbl_80542140;
+        actor->field_88 = lbl_80542144;
+        actor->field_8C = lbl_80542144;
+        actor->field_60 = lbl_80542140;
+        actor->field_64 = lbl_80542140;
+        actor->field_68 = lbl_80542144;
+        actor->field_6C = lbl_80542144;
+        *(u16*)((u8*)actor + 0x25c) = 0x800;
+        actor->field_114 = 4;
         break;
     case 6:
-        *(f32*)(self + 0x80) = lbl_80542140;
-        *(f32*)(self + 0x84) = lbl_80542140;
-        *(f32*)(self + 0x88) = lbl_80542144;
-        *(f32*)(self + 0x8c) = lbl_80542144;
-        *(f32*)(self + 0x60) = lbl_80542158;
-        *(f32*)(self + 0x64) = lbl_80542158;
-        *(f32*)(self + 0x68) = lbl_8054215C;
-        *(f32*)(self + 0x6c) = lbl_8054215C;
-        *(u16*)(self + 0x25c) = 0x800;
-        *(u32*)(self + 0x114) = 4;
+        actor->field_7C.y = lbl_80542140;
+        actor->field_7C.z = lbl_80542140;
+        actor->field_88 = lbl_80542144;
+        actor->field_8C = lbl_80542144;
+        actor->field_60 = lbl_80542158;
+        actor->field_64 = lbl_80542158;
+        actor->field_68 = lbl_8054215C;
+        actor->field_6C = lbl_8054215C;
+        *(u16*)((u8*)actor + 0x25c) = 0x800;
+        actor->field_114 = 4;
         break;
     case 7:
     case 8:
     case 9:
-        *(JGeometry::TVec3f*)(self+0xc) += JGeometry::TVec3f(lbl_8054211C,lbl_8054211C,lbl_805420E8);
-        *(f32*)(self + 0x80) = lbl_80542140;
-        *(f32*)(self + 0x84) = lbl_80542140;
-        *(f32*)(self + 0x88) = lbl_80542144;
-        *(f32*)(self + 0x8c) = lbl_80542144;
-        *(f32*)(self + 0x60) = lbl_80542140;
-        *(f32*)(self + 0x64) = lbl_80542140;
-        *(f32*)(self + 0x68) = lbl_80542144;
-        *(f32*)(self + 0x6c) = lbl_80542144;
-        *(u16*)(self + 0x25c) = 0x800;
-        *(u32*)(self + 0x114) = 2;
+        *(JGeometry::TVec3f*)&actor->mPos += JGeometry::TVec3f(lbl_8054211C, lbl_8054211C, lbl_805420E8);
+        actor->field_7C.y = lbl_80542140;
+        actor->field_7C.z = lbl_80542140;
+        actor->field_88 = lbl_80542144;
+        actor->field_8C = lbl_80542144;
+        actor->field_60 = lbl_80542140;
+        actor->field_64 = lbl_80542140;
+        actor->field_68 = lbl_80542144;
+        actor->field_6C = lbl_80542144;
+        *(u16*)((u8*)actor + 0x25c) = 0x800;
+        actor->field_114 = 2;
         break;
     }
 }
