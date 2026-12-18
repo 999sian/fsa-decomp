@@ -1442,16 +1442,17 @@ extern "C" void fn_800D800C(Unk800D800C* self) {
 }
 
 extern "C" void fn_800D80DC(u8* p) {
+    u8* addr = p;
     u8* saved;
-    u8* tev;
-    u8 count;
-    u8* addr;
+    u8* q;
+    u8* r;
+    u8 n;
+    u16* s;
 
     __GDCurrentDL->pDisplayListData = __GDCurrentDL->begin + *(u32*)(p + 4);
-    count = p[0xd0];
+    n = p[0xd0];
     saved = __GDCurrentDL->pDisplayListData;
 
-    addr = p;
     for (u32 i = 0; i < 8; i++) {
         if (*(u16*)(addr + 8) != 0xffff) {
             loadTexNo__FUlRCUs(i, (u16*)(addr + 8));
@@ -1459,19 +1460,18 @@ extern "C" void fn_800D80DC(u8* p) {
         addr += 2;
     }
 
-    tev = p;
-    for (u32 i = 0; i < count; i += 2) {
-        u8* next = p + (i + 1) * 4;
-        J3DGDSetTevOrder((GXTevStageID)i, (GXTexCoordID)tev[0x18], (GXTexMapID)tev[0x19], (GXChannelID)tev[0x1a], (GXTexCoordID)next[0x18], (GXTexMapID)next[0x19], (GXChannelID)next[0x1a]);
-        u16* s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (tev[0x19] & 7) * 8);
-        J3DGDSetTexCoordScale2((GXTexCoordID)(tev[0x18] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-        s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (next[0x19] & 7) * 8);
-        J3DGDSetTexCoordScale2((GXTexCoordID)(next[0x18] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
-        tev += 8;
+    q = p;
+    for (u32 i = 0; i < n; i += 2) {
+        r = p + (i + 1) * 4;
+        J3DGDSetTevOrder((GXTevStageID)i, (GXTexCoordID)q[0x18], (GXTexMapID)q[0x19], (GXChannelID)q[0x1a], (GXTexCoordID)r[0x18], (GXTexMapID)r[0x19], (GXChannelID)r[0x1a]);
+        s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (q[0x19] & 7) * 8);
+        J3DGDSetTexCoordScale2((GXTexCoordID)(q[0x18] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
+        s = (u16*)((u8*)&sTexCoordScaleTable__6J3DSys + (r[0x19] & 7) * 8);
+        J3DGDSetTexCoordScale2((GXTexCoordID)(r[0x18] & 7), s[0], s[2] == 1, 0, s[1], s[3] == 1, 0);
+        q += 8;
     }
 
-    u8* now = __GDCurrentDL->pDisplayListData;
-    DCStoreRange(saved, (u32)(now - saved));
+    DCStoreRange(saved, (u32)(__GDCurrentDL->pDisplayListData - saved));
 }
 
 struct Vtable800D8248;
