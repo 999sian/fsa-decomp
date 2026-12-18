@@ -4,6 +4,7 @@
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
 #include "Game/PlayerForcedMovement.h"
+#include "Game/PlayerGallop.h"
 extern "C" const f32 lbl_805402D4;
 extern "C" const f32 lbl_8054028C;
 extern "C" const f32 lbl_80540298;
