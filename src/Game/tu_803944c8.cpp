@@ -1954,7 +1954,7 @@ extern "C" s32 fn_8039D770(MsgProc* p, u32 event, u8* data) {
         return 1;
     case 0x2001e:
         if (p->cur > p->lineTab[p->layout->m15c] && data[0] < 5) {
-            snprintf(buf, 30, lbl_80475DC8, static_cast<int>(p->layout->m154 = lbl_80475D64[data[0]]));
+            snprintf(buf, 30, lbl_80475DC8, static_cast<u32>(p->layout->m154 = lbl_80475D64[data[0]]));
             strcat(p->str2c0, buf);
             if ((p->layout->font->flags & 0x40) != 0 || *((u8*)p->layout + 0x1a2) == 0) {
                 snprintf(buf, 30, lbl_80475DC8, 0xff);
@@ -2507,31 +2507,32 @@ extern "C" void fn_8039F540(MsgProc* message, s32 character) {
 }
 
 #pragma opt_propagation reset
-extern "C" void fn_8039934C(MsgMeasure* m, s32 a, s32 b) {
-    f32 ratio = m->fontW / (f32)m->font->getCellWidth();
-    if (a > 0) {
-        if (a > 99) {
-            a = 99;
-            b = 59;
+// Measure a time display capped at 99 minutes and 59 seconds.
+extern "C" void fn_8039934C(MsgMeasure* measure, s32 minutes, s32 seconds) {
+    f32 widthScale = measure->fontW / (f32)measure->font->getCellWidth();
+    if (minutes > 0) {
+        if (minutes > 99) {
+            minutes = 99;
+            seconds = 59;
         }
-        s32 d = a / 10;
-        s32 e = a % 10;
-        if (d > 0) {
-            msgMeasureChar(m, d + '0', ratio, 3.0f);
+        s32 tens = minutes / 10;
+        s32 ones = minutes % 10;
+        if (tens > 0) {
+            msgMeasureChar(measure, tens + '0', widthScale, 3.0f);
         }
-        msgMeasureChar(m, e + '0', ratio, 3.0f);
-        msgMeasureChar(m, '\'', ratio, 3.0f);
+        msgMeasureChar(measure, ones + '0', widthScale, 3.0f);
+        msgMeasureChar(measure, '\'', widthScale, 3.0f);
     }
-    if (b > 59) {
-        b = 59;
+    if (seconds > 59) {
+        seconds = 59;
     }
-    s32 d = b / 10;
-    s32 e = b % 10;
-    if (d > 0 || a > 0) {
-        msgMeasureChar(m, d + '0', ratio, 3.0f);
+    s32 tens = seconds / 10;
+    s32 ones = seconds % 10;
+    if (tens > 0 || minutes > 0) {
+        msgMeasureChar(measure, tens + '0', widthScale, 3.0f);
     }
-    msgMeasureChar(m, e + '0', ratio, 3.0f);
-    msgMeasureChar2(m, '\'', ratio, 6.0f);
+    msgMeasureChar(measure, ones + '0', widthScale, 3.0f);
+    msgMeasureChar2(measure, '\'', widthScale, 6.0f);
 }
 
 extern "C" s32 fn_803997B8(MsgMeasure* m, s32 id, u8* data) {
