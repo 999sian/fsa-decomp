@@ -1061,7 +1061,9 @@ extern "C" void fn_80304D64(s32 unused = 0) {
 extern u8 lbl_804DB798[4][0xe0];
 extern f64 lbl_80541668;
 extern u8 lbl_8053AD04[4],lbl_8053AD24[4],lbl_8053AD28[4],lbl_8053AD34[4],lbl_8053AD1C[4];
-extern u16 lbl_8053AD0C[4],lbl_8053AD14[4];
+// The link transfer's read position and length.
+extern volatile u16 lbl_8053AD0C[4];
+extern volatile u16 lbl_8053AD14[4];
 extern "C" s32 AnimTable_IsField0xe0LessThan3(void*,s32);
 extern "C" u8 fn_8022F64C(s32);
 extern "C" void fn_802F53F4(u8*,s32,u8*);
