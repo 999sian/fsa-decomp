@@ -1037,7 +1037,7 @@ extern "C" void* fn_803973E8(u8* p, void* font, s32 player, const char* name) {
     (*(J2DPicture**)(p+0x5c))->setBlackWhite(JUtility::TColor(255,255,140,0),JUtility::TColor(255,255,140,255));
     (*(J2DPicture**)(p+0x5c))->rotate(lbl_80543224,lbl_80543228,(J2DRotateAxis)'z',lbl_80543240);
     (*(f32*)(p+0x118))=0.0f;
-    (*(s16*)(p+0x198))=(s32)(msgRandomScaled(lbl_8054322C))+10;
+    (*(s16*)(p+0x198))=(s32)(msgRandomScaled( lbl_8054322C ))+10;
     (*(s16*)(p+0x19a))=-96;(*(s16*)(p+0x19c))=0;
     *(void**)(p+4)=0;
     *(JMessage::TResourceContainer**)(p+4)=new JMessage::TResourceContainer;
@@ -1564,36 +1564,37 @@ static inline void msgPutWide(MsgProc* p, int c) {
     p->str2c0[p->m2d0++] = w;
 }
 
-extern "C" void fn_8039C258(MsgProc* p, s32 n) {
-    bool lead = false;
-    if (n < 0) {
-        n *= -1;
-        msgPutWide(p, '-');
+// Appends a signed decimal value as wide glyphs, suppressing leading zeroes.
+extern "C" void fn_8039C258(MsgProc* processor, s32 number) {
+    bool hasLeadingDigit = false;
+    if (number < 0) {
+        number *= -1;
+        msgPutWide(processor, '-');
     }
-    s32 d = n / 10000;
-    n %= 10000;
-    if (d != 0) {
-        lead = true;
-        msgPutWide(p, d + '0');
+    s32 digit = number / 10000;
+    number %= 10000;
+    if (digit != 0) {
+        hasLeadingDigit = true;
+        msgPutWide(processor, digit + '0');
     }
-    d = n / 1000;
-    n %= 1000;
-    if (d != 0 || lead) {
-        lead = true;
-        msgPutWide(p, d + '0');
+    digit = number / 1000;
+    number %= 1000;
+    if (digit != 0 || hasLeadingDigit) {
+        hasLeadingDigit = true;
+        msgPutWide(processor, digit + '0');
     }
-    d = n / 100;
-    n %= 100;
-    if (d != 0 || lead) {
-        lead = true;
-        msgPutWide(p, d + '0');
+    digit = number / 100;
+    number %= 100;
+    if (digit != 0 || hasLeadingDigit) {
+        hasLeadingDigit = true;
+        msgPutWide(processor, digit + '0');
     }
-    d = n / 10;
-    n %= 10;
-    if (d != 0 || lead) {
-        msgPutWide(p, d + '0');
+    digit = number / 10;
+    number %= 10;
+    if (digit != 0 || hasLeadingDigit) {
+        msgPutWide(processor, digit + '0');
     }
-    msgPutWide(p, n + '0');
+    msgPutWide(processor, number + '0');
 }
 
 static inline s32 msgTestBit(const s32 n, const u32* bits) {
