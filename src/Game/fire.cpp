@@ -42,12 +42,7 @@ extern s32 lbl_8046D388[];
 void JPAGetXYZRotateMtx(s16 x, s16 y, s16 z, float (*m)[4]);
 
 #define GAME_ACTOR_USE_SDK_VEC
-#include "Game/Actor.h"
-class FireActorInterface : public Actor {
-public:
-    virtual void v19(JGeometry::TVec3<f32> pos, s32 flag);
-    virtual void v20();
-};
+#include "Game/Fire.h"
 
 
 // The manager keeps two 0x784-byte tables; byte 1 selects the active one.
