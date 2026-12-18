@@ -1311,48 +1311,49 @@ extern "C" u32 fn_802A0800(char* self, void* p3, u32 room) {
     return 1;
 }
 #pragma opt_propagation reset
-extern "C" void fn_802A1050(char* self, const JGeometry::TVec2<f32>* pos) {
-    JGeometry::TVec2<f32> p;
-    WaveCopyPos(p, pos->x, pos->y);
-    *(s32*)(self + 0x20) = fn_80226BC4(&p, 0);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, *(s32*)(self + 0x20));
-    if (*(u16*)(self + 0x24) == 0x69 || *(u16*)(self + 0x24) == 0x68 || *(u16*)(self + 0x24) == 0x75 ||
-        (u16)(*(u16*)(self + 0x24) - 0x6a) <= 1 || *(u16*)(self + 0x24) == 0x82 || *(u16*)(self + 0x24) == 0x5f ||
-        (u16)(*(u16*)(self + 0x24) - 0x70) <= 3 || (u16)(*(u16*)(self + 0x24) - 0x40) <= 4 ||
-        *(u16*)(self + 0x24) == 0xe5) {
-        u16 kind = *(u16*)(self + 0x24);
+// Replace affected tiles in room zero and activate their actors or play the tile effect.
+extern "C" void fn_802A1050(WaveTileState* tileState, const JGeometry::TVec2<f32>* worldPosition) {
+    JGeometry::TVec2<f32> samplePosition;
+    WaveCopyPos(samplePosition, worldPosition->x, worldPosition->y);
+    tileState->mTileIndex = fn_80226BC4(&samplePosition, 0);
+    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), 0, tileState->mTileIndex);
+    if (tileState->mTileId == 0x69 || tileState->mTileId == 0x68 || tileState->mTileId == 0x75 ||
+        (u16)(tileState->mTileId - 0x6a) <= 1 || tileState->mTileId == 0x82 || tileState->mTileId == 0x5f ||
+        (u16)(tileState->mTileId - 0x70) <= 3 || (u16)(tileState->mTileId - 0x40) <= 4 ||
+        tileState->mTileId == 0xe5) {
+        u16 tileId = tileState->mTileId;
 
-        switch (kind) {
+        switch (tileId) {
         case 0x72:
         case 0x73:
         case 0x82: {
-            if (kind == 0x72 || kind == 0x73) {
-                WaveSetTile2(pos, 0, 0x7c);
+            if (tileId == 0x72 || tileId == 0x73) {
+                WaveSetTile2(worldPosition, 0, WAVE_TILE_DEFAULT_REPLACEMENT);
             } else {
-                WaveSetTile(pos, 0, 0x83);
+                WaveSetTile(worldPosition, 0, 0x83);
             }
-            void* id = Actor_CreateByID(GetActorPool(), 0x53544f4e, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
-            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
+            void* actorHandle = Actor_CreateByID(GetActorPool(), 'STON', 0, (JGeometry::TVec2<f32>*)worldPosition, 0, -1, -1);
+            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), actorHandle);
             if (actor != 0) {
                 actor->activate();
             }
             break;
         }
         case 0x5f: {
-            WaveSetTile(pos, 0, 0x83);
-            void* id = Actor_CreateByID(GetActorPool(), 0x59415349, 0, (JGeometry::TVec2<f32>*)pos, 0, -1, -1);
-            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), id);
+            WaveSetTile(worldPosition, 0, 0x83);
+            void* actorHandle = Actor_CreateByID(GetActorPool(), 'YASI', 0, (JGeometry::TVec2<f32>*)worldPosition, 0, -1, -1);
+            ActorVt* actor = (ActorVt*)ActorPool_GetByHandle(GetActorPool(), actorHandle);
             if (actor != 0) {
                 actor->activate();
             }
             break;
         }
         case 0xe5: {
-            WaveSetTile2(pos, 0, 0x9d);
-            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)pos, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
-            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)pos, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
-            u32 msg = 0x50045;
-            ((WaveMsgSink*)((WaveOwner*)self)->mpSub)->post(&msg);
+            WaveSetTile2(worldPosition, 0, 0x9d);
+            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)worldPosition, 0xf9, 1, 0, 0, 0, 1, lbl_80540790);
+            SpawnParticleEffect(0, (JGeometry::TVec2<f32>*)worldPosition, 0xfa, 1, 0, 0, 0, 1, lbl_80540790);
+            u32 messageId = 0x50045;
+            ((WaveMsgSink*)((WaveOwner*)tileState)->mpSub)->post(&messageId);
             break;
         }
         }
@@ -1662,12 +1663,13 @@ extern "C" u8 fn_802353AC(s32);
 extern f32 lbl_8054078C;
 #pragma opt_propagation off
 #pragma opt_common_subs on
-extern "C" void fn_802A20F0(char* self, const volatile JGeometry::TVec2<f32>* pos_, int who, int room, s32 param, s32 extra) {
+extern "C" void fn_802A20F0(char* self, const JGeometry::TVec2<f32>* pos_, int who, int room, s32 param, s32 extra) {
     JGeometry::TVec2<f32>* pos=(JGeometry::TVec2<f32>*)pos_;
     JGeometry::TVec3<f32> center;
     u32 r=room;
     f32 x,y;
-    y=pos_->y;x=pos_->x;
+    const volatile JGeometry::TVec2<f32>* input = pos_;
+    y=input->y;x=input->x;
     JGeometry::TVec2<f32> p;
     p.y=y;p.x=x;
     *(s32*)(self+0x20)=fn_80226BC4(&p,r);
