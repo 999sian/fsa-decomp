@@ -2,6 +2,7 @@
 #define Vec SDKVec
 #include "JSystem/JGeometry/Box.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#include "Game/FourPlayerPlatform.h"
 #undef Vec
 
 
@@ -108,85 +109,87 @@ extern "C" void fn_80239914(void*, s32, s32);
 extern "C" void fn_801F0E34(void*, s32, s32);
 extern "C" u8 fn_8023077C();
 extern "C" void fn_80230498(s32, const JGeometry::TVec3f&, s32, s32, s32, s32, s32);
-extern "C" void fn_80374074(Actor* p) {
-    f32 old = *(f32*)((u8*)p + 0x244);
+// Updates platform height, player contact, and the effects triggered at the top.
+extern "C" void fn_80374074(Actor* actor) {
+    FourPlayerPlatform* platform = (FourPlayerPlatform*)actor;
+    f32 previousHeight = platform->riseHeight;
     f32 period = 10.0f;
-    f32 rem = old - period * (f32)(s32)(old / period);
-    p->field_3C.x = 0.0f;
-    p->field_3C.y = 0.0f;
-    p->field_3C.z = 0.0f;
-    if (*(s32*)((u8*)p + 0x248) > 0) --*(s32*)((u8*)p + 0x248);
-    fn_80373C38(p);
-    JGeometry::TBox2f box = *(JGeometry::TBox2f*)((u8*)p + 0x60);
-    JGeometry::TVec3f pos;
-    box.addPos(*(JGeometry::TVec2f*)((u8*)p + 0xc));
-    s32 idx;
-    s32 count = 0;
-    idx = fn_80239470(&box, p->field_04, *(s32*)((u8*)p + 0x198));
-    if (idx >= 0) count = fn_80238A68(*(s32*)((u8*)p + 0x198));
-    if (count >= 4) {
-        f32 dx = p->field_0C.x - GetPlayerPosition(idx)->x;
+    f32 stepHeight = previousHeight - period * (f32)(s32)(previousHeight / period);
+    actor->mVel.x = 0.0f;
+    actor->mVel.y = 0.0f;
+    actor->mVel.z = 0.0f;
+    if (platform->holdTimer > 0) --platform->holdTimer;
+    fn_80373C38(actor);
+    JGeometry::TBox2f contactBox = *(JGeometry::TBox2f*)((u8*)actor + 0x60);
+    JGeometry::TVec3f playerPosition;
+    contactBox.addPos(*(JGeometry::TVec2f*)((u8*)actor + 0xc));
+    s32 contactPlayer;
+    s32 groupSize = 0;
+    contactPlayer = fn_80239470(&contactBox, actor->mRoom, *(s32*)((u8*)actor + 0x198));
+    if (contactPlayer >= 0) groupSize = fn_80238A68(*(s32*)((u8*)actor + 0x198));
+    if (groupSize >= 4) {
+        f32 dx = actor->mPos.x - GetPlayerPosition(contactPlayer)->x;
         if (__fabsf(dx) >= 2.0f) {
-            JGeometry::TVec3f off(dx, 0.0f, 0.0f);
-            fn_8023DFF4(idx, &off);
+            JGeometry::TVec3f centerOffset(dx, 0.0f, 0.0f);
+            fn_8023DFF4(contactPlayer, &centerOffset);
         }
-        fn_80239914(&box, p->field_04, *(s32*)((u8*)p + 0x198));
-        if (*(f32*)((u8*)p + 0x244) >= 36.0f) {
-            *(f32*)((u8*)p + 0x244) += 0.5f;
-            if (*(f32*)((u8*)p + 0x244) >= 40.0f) {
-                *(f32*)((u8*)p + 0x244) = 40.0f;
-                if (*(u8*)((u8*)p + 0x254) == 0) {
-                    *(u8*)((u8*)p + 0x240) = 1;
-                    fn_801F0E34(p, 0x3004b, 0);
-                    p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
-                    *(u8*)((u8*)p + 0x254) = 1;
+        fn_80239914(&contactBox, actor->mRoom, *(s32*)((u8*)actor + 0x198));
+        if (platform->riseHeight >= 36.0f) {
+            platform->riseHeight += 0.5f;
+            if (platform->riseHeight >= 40.0f) {
+                platform->riseHeight = 40.0f;
+                if (platform->reachedTop == 0) {
+                    platform->holdAtTop = 1;
+                    fn_801F0E34(actor, 0x3004b, 0);
+                    actor->mPos.y = actor->field_24.y + platform->riseHeight;
+                    platform->reachedTop = 1;
                     if (fn_8023077C()) {
-                        *(s32*)((u8*)p + 0x248) = 50;
-                        *(s32*)((u8*)p + 0x24c) = 4;
-                        *(s32*)((u8*)p + 0x250) = 0;
-                        for (s32 i = 0; i < 4; ++i) {
-                            pos = *GetPlayerPosition(i);
-                            fn_80230498(i, pos + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
+                        platform->holdTimer = 50;
+                        platform->effectState = 4;
+                        platform->effectTimer = 0;
+                        for (s32 player = 0; player < 4; ++player) {
+                            playerPosition = *GetPlayerPosition(player);
+                            fn_80230498(player, playerPosition + JGeometry::TVec3f(0.0f, 7.0f, 0.0f), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
-                    } else *(s32*)((u8*)p + 0x24c) = 0;
+                    } else platform->effectState = 0;
                 }
             }
         } else {
-            if (*(f32*)((u8*)p + 0x244) <= 0.0f) {
-                *(JGeometry::TVec3f*)((u8*)p + 0x230) = *(JGeometry::TVec3f*)((u8*)p + 0xc);
-                *(f32*)((u8*)p + 0x234) += 16.0f;
+            if (platform->riseHeight <= 0.0f) {
+                *(JGeometry::TVec3f*)platform->effectOrigin = *(JGeometry::TVec3f*)((u8*)actor + 0xc);
+                platform->effectOrigin[1] += 16.0f;
             }
-            if (rem < 2.0f) {
-                *(f32*)((u8*)p + 0x244) += 0.03f;
-                if (rem >= 1.97f) fn_801F0E34(p, 0x5007a, 0);
-            } else *(f32*)((u8*)p + 0x244) += 0.5f;
+            if (stepHeight < 2.0f) {
+                platform->riseHeight += 0.03f;
+                if (stepHeight >= 1.97f) fn_801F0E34(actor, 0x5007a, 0);
+            } else platform->riseHeight += 0.5f;
         }
     } else {
-        if (*(u8*)((u8*)p + 0x240) && *(s32*)((u8*)p + 0x248) > 0) {
-            *(f32*)((u8*)p + 0x244) = 40.0f;
+        if (platform->holdAtTop && platform->holdTimer > 0) {
+            platform->riseHeight = 40.0f;
         } else {
-            *(f32*)((u8*)p + 0x244) -= 1.25f;
-            if (*(f32*)((u8*)p + 0x244) < 0.0f) *(f32*)((u8*)p + 0x244) = 0.0f;
-            else fn_801F0E34(p, 0x5007b, 0);
+            platform->riseHeight -= 1.25f;
+            if (platform->riseHeight < 0.0f) platform->riseHeight = 0.0f;
+            else fn_801F0E34(actor, 0x5007b, 0);
         }
     }
-    f32 delta = *(f32*)((u8*)p + 0x244) - old;
-    p->field_3C.x = 0.0f;
-    p->field_3C.y = delta;
-    p->field_3C.z = 0.0f;
-    p->field_0C.y = p->field_24.y + *(f32*)((u8*)p + 0x244);
-    f32 height = *(f32*)((u8*)p + 0x244);
-    if (height < 10.0f) *(s32*)((u8*)p + 0x23c) = 0;
-    else if (height < 20.0f) *(s32*)((u8*)p + 0x23c) = 4;
-    else if (height < 30.0f) *(s32*)((u8*)p + 0x23c) = 5;
-    else if (height < 40.0f) *(s32*)((u8*)p + 0x23c) = 6;
-    else *(s32*)((u8*)p + 0x23c) = 7;
+    f32 delta = platform->riseHeight - previousHeight;
+    actor->mVel.x = 0.0f;
+    actor->mVel.y = delta;
+    actor->mVel.z = 0.0f;
+    actor->mPos.y = actor->field_24.y + platform->riseHeight;
+    f32 height = platform->riseHeight;
+    if (height < 10.0f) platform->spriteFrame = 0;
+    else if (height < 20.0f) platform->spriteFrame = 4;
+    else if (height < 30.0f) platform->spriteFrame = 5;
+    else if (height < 40.0f) platform->spriteFrame = 6;
+    else platform->spriteFrame = 7;
 }
 
 extern "C" const f32 lbl_80542ED0;
 extern "C" const f32 lbl_80542ED4;
 extern "C" const f32 lbl_80542E88;
-#pragma optimization_level 3
+#pragma opt_strength_reduction off
 extern "C" void fn_803744C4(u8* p) {
     *(f32*)(p + 0x60) = lbl_80542ED0;
     *(f32*)(p + 0x64) = lbl_80542ED0;
@@ -198,7 +201,7 @@ extern "C" void fn_803744C4(u8* p) {
     *(f32*)(p + 0x8c) = lbl_80542E88;
     *(s32*)(p + 0x108) = 0;
     *(s32*)(p + 0x23c) = 0;
-    u32 r = ((Actor*)p)->v11();
+    int r = ((Actor*)p)->v11();
     p[0x254] = r;
     p[0x240] = r;
     *(f32*)(p + 0x244) = lbl_80542E88;
@@ -209,6 +212,6 @@ extern "C" void fn_803744C4(u8* p) {
     *(s32*)(p + 0x24c) = -1;
     *(s32*)(p + 0x250) = 0;
 }
-#pragma optimization_level 4
+#pragma opt_strength_reduction reset
 
 
