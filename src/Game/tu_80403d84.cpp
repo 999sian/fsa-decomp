@@ -419,9 +419,13 @@ extern "C" void fn_80404648(MenuPanes* menu) {
 	}
 }
 #pragma opt_common_subs on
+// Leaves the selected world: rewinds the pane animations, hides the world's stage names, icons and frame,
+// moves the world list off screen and enters the state that zooms the map back out. While the second
+// world's first stage isn't available there is no world list to go back to, so it leaves the menu instead.
+// Same as fn_80404648, except that it hides the 'Ndata10' pane before the list is reset.
 extern "C" void fn_804049DC(void* self) {
-#define menu ((MenuPanes*)self)
-	if (menu->buttons & 0x10) {
+	MenuPanes* menu = (MenuPanes*)self;
+	if (menu->availableStages & MENU_AVAILABLE_WORLD2_STAGE1) {
 		menu->cells[0]->frame20 = 0;
 		menu->cells[0]->frame22 = 0;
 		menu->cells[0]->frame24 = 0;
@@ -434,12 +438,12 @@ extern "C" void fn_804049DC(void* self) {
 		menu->cells[2]->frame22 = 0;
 		menu->cells[2]->frame24 = 0;
 		menu->cells[2]->frame26 = 0;
-		u8* p = (u8*)self;
-		for (int i = 0; i < 18; i++, p += 4) {
-			(*(PaneRef**)(p + 0xd4))->frame20 = 0;
-			(*(PaneRef**)(p + 0xd4))->frame22 = 0;
-			(*(PaneRef**)(p + 0xd4))->frame24 = 0;
-			(*(PaneRef**)(p + 0xd4))->frame26 = 0;
+		u8* cellBase = (u8*)menu; // the 18 panes from cells[3] on
+		for (int i = 0; i < 18; i++, cellBase += 4) {
+			(*(PaneRef**)(cellBase + 0xd4))->frame20 = 0;
+			(*(PaneRef**)(cellBase + 0xd4))->frame22 = 0;
+			(*(PaneRef**)(cellBase + 0xd4))->frame24 = 0;
+			(*(PaneRef**)(cellBase + 0xd4))->frame26 = 0;
 		}
 		menu->footer[0]->frame22 = 0;
 		menu->footer[1]->frame22 = 0;
@@ -449,38 +453,37 @@ extern "C" void fn_804049DC(void* self) {
 		menu->footer[5]->frame22 = 0;
 		menu->transitionTimer = 0;
 
-		if (menu->selection <= 7) {
-			for (int i = menu->selection * 4; i < menu->selection * 4 + 4; i++) {
-				menu->names[i]->frame26 = 0;
-				menu->names[i]->pane->setAlpha(0);
-				fn_804023D0(menu->names[i], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[i].name8), menu->nameAlpha);
+		if (menu->selection <= MENU_WORLD_COUNT - 1) {
+			for (int name = menu->selection * MENU_STAGES_PER_WORLD; name < menu->selection * MENU_STAGES_PER_WORLD + MENU_STAGES_PER_WORLD; name++) {
+				menu->names[name]->frame26 = 0;
+				menu->names[name]->pane->setAlpha(0);
+				fn_804023D0(menu->names[name], menu->screen->search(((MenuRowNames*)lbl_8048C2F8)[name].name8), menu->nameAlpha);
 			}
-			for (int i = menu->selection * 3; i < menu->selection * 3 + 3; i++) {
-				menu->icons[i]->frame26 = 0;
-				menu->icons[i]->pane->setAlpha(0);
+			for (int icon = menu->selection * MENU_ICONS_PER_WORLD; icon < menu->selection * MENU_ICONS_PER_WORLD + MENU_ICONS_PER_WORLD; icon++) {
+				menu->icons[icon]->frame26 = 0;
+				menu->icons[icon]->pane->setAlpha(0);
 			}
-			MenuPanes* panes = (MenuPanes*)self;
-			panes->frames[panes->selection]->frame26 = 0;
-			panes->frames[panes->selection]->pane->setAlpha(0);
+			MenuPanes* selectedMenu = menu;
+			selectedMenu->frames[selectedMenu->selection]->frame26 = 0;
+			selectedMenu->frames[selectedMenu->selection]->pane->setAlpha(0);
 		}
 
-		menu->screen->search(0x004E646174613130ULL)->hide();
+		menu->screen->search(0x004E646174613130ULL)->hide(); // 'Ndata10'
 
-		for (int i = 0; i < 8; i++) {
-			PaneState_MoveFromCenter(menu->rows[i][0], lbl_805438C0, lbl_80543898);
-			menu->rows[i][0]->frame20 = 0;
-			for (int j = 0; j < 3; j++) {
-				menu->rows[i][j]->pane->setAlpha(0);
-				menu->rows[i][j]->frame26 = 0;
+		for (int world = 0; world < MENU_WORLD_COUNT; world++) {
+			PaneState_MoveFromCenter(menu->rows[world][0], lbl_805438C0, lbl_80543898); // -150.0f, 0.0f
+			menu->rows[world][0]->frame20 = 0;
+			for (int column = 0; column < 3; column++) {
+				menu->rows[world][column]->pane->setAlpha(0);
+				menu->rows[world][column]->frame26 = 0;
 			}
 		}
 
-		menu->state = 0x13;
+		menu->state = MENU_STATE_LEAVE_WORLD;
 	} else {
-		menu->f668 = 4;
-		fn_80458880(lbl_8053AF80, 0xb, -1);
+		menu->result = MENU_RESULT_LEAVE;
+		fn_80458880(lbl_8053AF80, MENU_SOUND_CONFIRM, -1);
 	}
-#undef menu
 }
 typedef u8* (*SpawnFn)(void*, u32, u32, u32);
 extern "C" u8 fn_803B8EBC(s32);
@@ -2865,7 +2868,7 @@ extern "C" u8* __ct__13Menu_804122F4Fv(u8* self) {
 	const u64* tags;
 	const u64* pairs;
 	s32 n;
-	int k;
+	s32 k;
 	s32 prev;
 	f32 y;
 
