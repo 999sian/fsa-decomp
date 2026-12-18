@@ -3108,10 +3108,7 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     for (int i = 0; i < 26; i++) {
         self[0x335 + i] = *((u8*)MENU_PANE_803FC(0xc, ruleParts[i]) + 0xb2);
     }
-    for (n = 0; n < 20; n++, ruleNames++) {
-        J2DPane* pane = MENU_PANE_803FC(0xc, *ruleNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x312 + n], lbl_8054372C));
-    }
+    MenuFadePanes803F(self, 0xc, ruleNames, 20, 0x312, lbl_8054372C);
     for (int i = 0; i < 3; i++, ruleRows++) {
         u8* alpha = self + i * 5;
         const u64* names = *ruleRows;
