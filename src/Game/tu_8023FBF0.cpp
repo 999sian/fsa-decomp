@@ -921,6 +921,14 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     if (target >= 0) return fn_8022CAF8(target);
     return S32(p, 0x120c);
 }
+inline BOOL isOutOfOrder(const char* p, s32& order, s32& linked, s32& n) {
+    if (S32(p, 0xd60) >= 0) {
+        order = fn_80234004(S32(p, 0xd60));
+    } else {
+        order = S32(p, 0x1224);
+    }
+    return order != linkRankInto(p, linked, n);
+}
 inline BOOL isLinkOwnerOrdered(char* p) {
     s32 order;
     s32 linked;
