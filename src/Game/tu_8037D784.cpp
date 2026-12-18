@@ -3,7 +3,7 @@
 #include "JSystem/JGeometry/Box.h"
 #define GAME_ACTOR_USE_SDK_VEC
 #include "Game/Actor.h"
-
+#include "Game/MagicJar.h"
 
 void operator delete(void* p);
 extern "C" void __dt__5ActorFv(void* this_, int how);
