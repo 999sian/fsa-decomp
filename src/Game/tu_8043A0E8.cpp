@@ -1892,7 +1892,7 @@ extern "C" void* fn_8043F504(u8* self) {
     return self;
 }
 #pragma opt_strength_reduction reset
-extern "C" void fn_804408F0(JGeometry::TVec3<f32>* self) {
+extern "C" void fn_804408F0(MessagePos* self) {
     JGeometry::TVec3<f32> v = *self;
     fn_8043E7CC(lbl_8053AED0, &v);
 }
