@@ -2234,7 +2234,6 @@ extern u8 lbl_8053AD00[4];
 extern u8 lbl_8053AD04[4];
 extern u8 lbl_8053AD28[4];
 extern u8 lbl_8053ACFC[4];
-extern u16 lbl_8053AD14[4];
 extern "C" s32 fn_8030905C(s32 self) {
     int i;
     *(void**)self = lbl_804AA8B8;
