@@ -212,11 +212,19 @@ extern "C" void fn_80217CD8(void** p) {
     }
 }
 
+// Starts one of the effects at the owner's position.
+static inline u8* spawnAtOwner(const u8* p, u16 id) {
+    u8* pos = *(u8* const*)(p + 0x18) + 0xc;
+    return (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
+}
+
 extern "C" void fn_80217DE8(const u8* p) {
     u8* sub = *(u8* const*)(p + 0x18) + 0xc;
     u8* r = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x231, 1, lbl_8053FC38, 1, 0, 0, 1);
-    sub = *(u8* const*)(p + 0x18) + 0xc;
-    u8* r2 = (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), sub, 0x232, 1, lbl_8053FC38, 1, 0, 0, 1);
+    u8* obj = *(u8* const*)(p + 0x18);
+    u32 owner = *(u32*)(obj + 4);
+    sub = obj + 0xc;
+    u8* r2 = (u8*)SpawnParticleEffect(owner, sub, 0x232, 1, lbl_8053FC38, 1, 0, 0, 1);
     if (r != 0) {
         *(f32*)(r + 0x98) = lbl_804CD838[0];
         *(f32*)(r + 0x9c) = lbl_804CD838[1];
@@ -243,17 +251,16 @@ extern const f32 lbl_8053FC38;
 extern "C" void fn_80217ED4(u8* self) {
     f32* tbl;
     u8* pos;
-    const u16* ids;
+    u16* ids;
     u8* obj;
     s32 i;
+    ids = lbl_8046A5A0;
     i = 0;
     obj = *(u8**)(self + 0x18);
-    ids = lbl_8046A5A0;
     pos = obj + 0xc;
     tbl = lbl_804CD838;
     do {
-        s32 id = *ids;
-        u8* r = (u8*)((void* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(obj + 4), pos, id, 1, 1, 0, 0, 1, lbl_8053FC38);
+        u8* r = (u8*)((void* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(obj + 4), pos, *ids++, 1, 1, 0, 0, 1, lbl_8053FC38);
         if (r != 0) {
             *(f32*)(r + 0x98) = lbl_804CD838[0];
             *(f32*)(r + 0x9c) = tbl[1];
@@ -263,7 +270,6 @@ extern "C" void fn_80217ED4(u8* self) {
             *(f32*)(r + 0xb4) = y;
         }
         i++;
-        ids++;
     } while (i < 6);
 }
 #pragma opt_loop_invariants reset
