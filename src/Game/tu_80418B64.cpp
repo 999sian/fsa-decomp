@@ -517,62 +517,63 @@ extern "C" void fn_80418D08(u8* hud, s32 player, s32 forceRefresh) {
     }
 }
 #pragma opt_lifetimes reset
-extern "C" void fn_8041918C(u8* this_, s32 idx) {
-    u8* p2;
-    u8* q;
-    s32 n;
-    u32 s;
+// Updates a player's countdown: in the last five seconds of its timer, shows the seconds left with one
+// or two digit textures.
+extern "C" void fn_8041918C(u8* this_, s32 playerSlot) {
+    // Each is the HUD offset by the player's slot, so that element 0 of the array is that player's.
+    PlayerHud* twoDigitHud;
+    PlayerHud* shown;
+    s32 seconds;
+    u32 texture;
 
-    if ((fn_8022EA0C(idx), fn_802366CC()) > 0 &&
-        (fn_8022EA0C(idx), fn_802366CC()) < 300) {
-            fn_8022EA0C(idx);
-            n = fn_802366CC() / 60 + 1;
-            q = this_ + idx;
-            if (n != q[0x294]) {
-                if (n > 99) {
-                    n = 99;
-                }
-                if (n < 0) {
-                    n = 0;
-                }
-                if (n < 10) {
-                    s = GetSharedArchiveResource(0x54494d47, lbl_804B139C[n]);
-                    u8* p = this_ + idx * 4;
-                    ((J2DPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[0]))->changeTexture((const ResTIMG*)s, 0);
-                    ((J2DPicture*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[1]))->changeTexture((const ResTIMG*)s, 0);
-                    if (((u8*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[2]))[0xb0] == 1) {
-                        u8* pane = (u8*)((SubObj*)*(u8**)(p + 0x2c))->w13(lbl_8048DDD0[2]);
-                        pane[0xb0] = 0;
-                        pane = (u8*)GetPicture(p + 0x28, lbl_8048DDD0[3]);
-                        pane[0xb0] = 0;
-                    }
-                } else {
-                    void* image = (void*)GetSharedArchiveResource(0x54494d47, lbl_804B139C[n / 10]);
-                    p2 = this_ + idx * 4;
-                    ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[0]))->changeTexture((const ResTIMG*)image, 0);
-                    ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[1]))->changeTexture((const ResTIMG*)image, 0);
-                    s = GetSharedArchiveResource(0x54494d47, lbl_804B139C[n % 10]);
-                    ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[2]))->changeTexture((const ResTIMG*)s, 0);
-                    ((J2DPicture*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[3]))->changeTexture((const ResTIMG*)s, 0);
-                    if (((u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[2]))[0xb0] == 0) {
-                        u8* pane = (u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(lbl_8048DDD0[2]);
-                        const u64 key = lbl_8048DDD0[3];
-                        pane[0xb0] = 1;
-                        pane = (u8*)((SubObj*)*(u8**)(p2 + 0x2c))->w13(key);
-                        pane[0xb0] = 1;
-                    }
-                }
-                q[0x294] = n;
+    if ((fn_8022EA0C(playerSlot), fn_802366CC()) > 0 &&
+        (fn_8022EA0C(playerSlot), fn_802366CC()) < HUD_TIMER_DISPLAY_LIMIT) {
+        fn_8022EA0C(playerSlot);
+        seconds = fn_802366CC() / HUD_FRAMES_PER_SECOND + 1;
+        shown = (PlayerHud*)(this_ + playerSlot);
+        if (seconds != shown->mCountdownSeconds[0]) {
+            if (seconds > HUD_COUNTDOWN_MAX_SECONDS) {
+                seconds = HUD_COUNTDOWN_MAX_SECONDS;
             }
+            if (seconds < 0) {
+                seconds = 0;
+            }
+            if (seconds < 10) {
+                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds]);
+                PlayerHud* oneDigitHud = (PlayerHud*)(this_ + playerSlot * 4);
+                ((J2DPicture*)oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)texture, 0);
+                ((J2DPicture*)oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT]))->changeTexture((const ResTIMG*)texture, 0);
+                if (oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW])->isVisible() == 1) {
+                    oneDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW])->hide();
+                    // the same as mCountdownScreens[0]->search(...)->hide()
+                    HudHidePane8041((u8*)oneDigitHud + 0x28, lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT]);
+                }
+            } else {
+                void* tensTexture = (void*)GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds / 10]);
+                twoDigitHud = (PlayerHud*)(this_ + playerSlot * 4);
+                ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)tensTexture, 0);
+                ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_FIRST_DIGIT]))->changeTexture((const ResTIMG*)tensTexture, 0);
+                texture = GetSharedArchiveResource(HUD_TEXTURE_RESOURCE, lbl_804B139C[seconds % 10]);
+                ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW]))->changeTexture((const ResTIMG*)texture, 0);
+                ((J2DPicture*)twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT]))->changeTexture((const ResTIMG*)texture, 0);
+                if (twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW])->isVisible() == 0) {
+                    J2DPane* pane = twoDigitHud->mCountdownScreens[0]->search(lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT_SHADOW]);
+                    const u64 secondDigitTag = lbl_8048DDD0[HUD_COUNTDOWN_SECOND_DIGIT];
+                    pane->show();
+                    twoDigitHud->mCountdownScreens[0]->search(secondDigitTag)->show();
+                }
+            }
+            shown->mCountdownSeconds[0] = seconds;
+        }
     } else {
-        this_[idx + 0x294] = 0;
+        this_[playerSlot + 0x294] = 0; // mCountdownSeconds[playerSlot]
     }
     s32 ticks;
-    u8* timer;
-    timer = this_ + idx * 2;
-    ticks = *(s16*)(timer + 0x234);
+    PlayerHud* timer;
+    timer = (PlayerHud*)(this_ + playerSlot * 2);
+    ticks = timer->unk_0x234[0];
     if (ticks > 0) {
-        *(s16*)(timer + 0x234) = ticks - 1;
+        timer->unk_0x234[0] = ticks - 1;
     }
 }
 
