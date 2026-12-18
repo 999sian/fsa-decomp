@@ -65,6 +65,16 @@ struct RnbwActor : public Actor {
 
 inline void releaseHandle(void*& h) { fn_801EE434(h); h = 0; }
 
+static inline void rnbwReleaseEffects(RnbwActor* actor) {
+    s32 i = 0;
+    void** p = (void**)actor;
+    void* none = 0;
+    for (; i < RNBW_EFFECT_COUNT; i++, p++) {
+        fn_801EE434(p[0x8f]);
+        p[0x8f] = none;
+    }
+}
+
 extern "C" s32 fn_8023DE58(s32 player);
 extern "C" void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out);
 extern "C" void fn_8022DF48(s32 player);
