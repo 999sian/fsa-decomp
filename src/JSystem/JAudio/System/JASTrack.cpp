@@ -258,24 +258,25 @@ void JASTrack::closeChild(u32 track_no) {
     }
 }
 
-JASTrack *JASTrack::openChild(u32 trk_no) {
+// Open a child track, recycling a stopped track and inheriting the parent's settings.
+JASTrack *JASTrack::openChild(u32 childIndex) {
 #line 350 
-    JUT_ASSERT(trk_no < MAX_CHILDREN);
-    JASTrack *child = mChildren[trk_no];
+    JUT_ASSERT(childIndex < MAX_CHILDREN);
+    JASTrack *child = mChildren[childIndex];
     if (child != NULL) {
         switch (child->mStatus) {
-        case 0:
+        case STATUS_FREE:
             break;
-        case 1:
+        case STATUS_RUN:
             getRootTrack()->updateSeq(false, 1.0f);
             child->close();
-            // no break
-        case 2:
-            bool auto_delete = child->mFlags.autoDelete;
+            // Fall through to reset the stopped track.
+        case STATUS_STOPPED:
+            bool autoDelete = child->mFlags.autoDelete;
             child->init();
-            child->mFlags.autoDelete = auto_delete;
-            mChildren[trk_no] = NULL;
-            connectChild(trk_no, child);
+            child->mFlags.autoDelete = autoDelete;
+            mChildren[childIndex] = NULL;
+            connectChild(childIndex, child);
             break;
         }
     } else {
@@ -286,7 +287,7 @@ JASTrack *JASTrack::openChild(u32 trk_no) {
             return NULL;
         }
         child->mFlags.autoDelete = true;
-        connectChild(trk_no, child);
+        connectChild(childIndex, child);
     }
     child->setChannelMgrCount(mChannelMgrCount);
     child->inherit(*this);
