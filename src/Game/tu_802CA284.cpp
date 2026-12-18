@@ -380,23 +380,17 @@ extern "C" void fn_802CADB0(u8* this_) {
     this_[0x11f] = 1;
 }
 
-#pragma optimization_level 4
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" Actor* fn_802CAEB0(Actor* self, s16 flag)
 {
     if (self != 0) {
         *(void**)self = lbl_804A8F74;
-        u8* p = (u8*)self;
-        for (s32 i = 0; i < 2; i++, p += 8) {
+        for (s32 i = 0; i < 4; i++) {
+            u8* p = (u8*)self + i * 4;
             JPABaseEmitter* emitter = *(JPABaseEmitter**)(p + 0x234);
             if (emitter) {
                 emitter->becomeInvalidEmitter();
                 *(JPABaseEmitter**)(p + 0x234) = 0;
-            }
-            emitter = *(JPABaseEmitter**)(p + 0x238);
-            if (emitter) {
-                emitter->becomeInvalidEmitter();
-                *(JPABaseEmitter**)(p + 0x238) = 0;
             }
         }
         __dt__5ActorFv(self, 0);
@@ -404,7 +398,5 @@ extern "C" Actor* fn_802CAEB0(Actor* self, s16 flag)
     }
     return self;
 }
-#pragma opt_propagation reset
-#pragma optimization_level reset
 
 
