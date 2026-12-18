@@ -318,6 +318,24 @@ extern "C" int fn_8021606C(const HrmnTable* t) {
     return result;
 }
 
+extern "C" void fn_802160F4(HrmnTable* t) {
+    for (int i = 0; i < t->mCount; i++) {
+        t->mEntry[i].mA = i;
+        t->mEntry[i].mId = -1;
+        t->mEntry[i].m08 = 0;
+        t->mEntry[i].m09 = 0;
+        t->mEntry[i].m0A = 0;
+        Hrmn_InitSlotStateType3(t->mEntry[i].mSub);
+        fn_801ED7F0(t->mEntry[i].mSub2);
+    }
+    Hrmn_InitSlotStateType0xc(t->mSub.data);
+    t->mA0 = 0;
+}
+
+HrmnTable::HrmnTable() : mCount((s32)fn_80138A30(lbl_8053AAF8)) {
+    reset();
+}
+
 HrmnEntry::HrmnEntry() {
     Hrmn_InitSlotStateType3(mSub);
     m08 = 0;
@@ -352,24 +370,6 @@ extern "C" void fn_802162B8(void* self, s32 a2, s32 a3) {
             Hrmn_stepSub(p, a2, a3);
         }
     }
-}
-
-HrmnTable::HrmnTable() : mCount((s32)fn_80138A30(lbl_8053AAF8)) {
-    reset();
-}
-
-extern "C" void fn_802160F4(HrmnTable* t) {
-    for (int i = 0; i < t->mCount; i++) {
-        t->mEntry[i].mA = i;
-        t->mEntry[i].mId = -1;
-        t->mEntry[i].m08 = 0;
-        t->mEntry[i].m09 = 0;
-        t->mEntry[i].m0A = 0;
-        Hrmn_InitSlotStateType3(t->mEntry[i].mSub);
-        fn_801ED7F0(t->mEntry[i].mSub2);
-    }
-    Hrmn_InitSlotStateType0xc(t->mSub.data);
-    t->mA0 = 0;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
