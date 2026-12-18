@@ -552,74 +552,77 @@ extern "C" s32 fn_8023725C(s32 player);
 extern "C" f32* fn_8023A478(s32 player);
 extern "C" void fn_801F3780(void* this_, s32 a);
 
-extern "C" s32 fn_801A4FB4(u8* this_) {
+// Checks for a player trigger, then advances the actor's hop until it lands.
+extern "C" s32 fn_801A4FB4(u8* work) {
+    Actor* actor = (Actor*)work;
+    enum { Grounded, LaunchPending, Airborne };
     s32 room;
-    s32 i;
-    f32 vz;
-    s32 mode = (*(u32*)(this_ + 0xB0) >> 12) & 0xF;
-    if (mode == 0) {
+    s32 player;
+    f32 launchVelocity;
+    s32 hopMode = (actor->mFlagsB0 >> 12) & 0xF;
+    if (hopMode == 0) {
         return 0;
     }
-    if (*(u8*)(this_ + 0xD4) == 0) {
+    if (actor->field_D4 == Grounded) {
         f32 range = 0.0f;
-        for (i = 0; i < 4; i++) {
-            if (!fn_8023F264(i)) {
+        for (player = 0; player < 4; player++) {
+            if (!fn_8023F264(player)) {
                 continue;
             }
-            room = *(s32*)(this_ + 4);
-            if (room == fn_8023DE58(i) && fn_8023A51C(i) && *(f32*)(this_ + 0x14) == lbl_8053E5D4) {
-                if (fn_8023725C(i) == 1) {
+            room = (s32)actor->mRoom;
+            if (room == fn_8023DE58(player) && fn_8023A51C(player) && actor->mPos.z == lbl_8053E5D4) {
+                if (fn_8023725C(player) == 1) {
                     range = 50.0f;
-                } else if (fn_8023725C(i) == 2) {
+                } else if (fn_8023725C(player) == 2) {
                     range = 777.0f;
                 }
                 if (range > 0.0f) {
-                    f32 dx = fn_8023A478(i)[0] - *(f32*)(this_ + 0xC);
-                    f32 dy = fn_8023A478(i)[1] - *(f32*)(this_ + 0x10);
-                    f32 d = std::sqrtf(dx * dx + dy * dy);
-                    if (d < range || range == 777.0f) {
-                        *(u8*)(this_ + 0xD4) = 1;
-                        if (i >= 0) {
-                            lbl_8053A100 = i;
+                    f32 dx = fn_8023A478(player)[0] - actor->mPos.x;
+                    f32 dy = fn_8023A478(player)[1] - actor->mPos.y;
+                    f32 distance = std::sqrtf(dx * dx + dy * dy);
+                    if (distance < range || range == 777.0f) {
+                        actor->field_D4 = LaunchPending;
+                        if (player >= 0) {
+                            lbl_8053A100 = player;
                         }
-                        ((SayaActor*)this_)->v44();
+                        ((SayaActor*)work)->v44();
                     }
                 }
             }
         }
     }
-    vz = 0.0f;
-    if (*(u8*)(this_ + 0xD4) == 1) {
-        switch (mode) {
+    launchVelocity = 0.0f;
+    if (actor->field_D4 == LaunchPending) {
+        switch (hopMode) {
         case 1:
-            vz = 5.0f + lbl_8053AAF8->rnd.get_sfloat_1();
+            launchVelocity = 5.0f + lbl_8053AAF8->rnd.get_sfloat_1();
             break;
         case 2:
-            vz = 2.0f + lbl_8053AAF8->rnd.get_sfloat_1();
+            launchVelocity = 2.0f + lbl_8053AAF8->rnd.get_sfloat_1();
             break;
         case 3:
-            if (*(s32*)(this_ + 0x108) - 10 <= 0) {
-                *(s32*)(this_ + 0x108) = 0;
+            if ((s32)actor->mHealth - 10 <= 0) {
+                actor->mHealth = 0;
             }
-            *(u8*)(this_ + 0xD4) = 0;
+            actor->field_D4 = Grounded;
             break;
         }
-        *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3C), *(f32*)(this_ + 0x40), vz);
-        *(u8*)(this_ + 0xD4) = 2;
+        *(JGeometry::TVec3<f32>*)(work + 0x3C) = JGeometry::TVec3<f32>(actor->mVel.x, actor->mVel.y, launchVelocity);
+        actor->field_D4 = Airborne;
     }
-    if (*(u8*)(this_ + 0xD4) == 2) {
-        *(JGeometry::TVec3<f32>*)(this_ + 0xC) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10), *(f32*)(this_ + 0x14) + *(f32*)(this_ + 0x44));
-        *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3C), *(f32*)(this_ + 0x40), *(f32*)(this_ + 0x44) - 0.5f);
-        if (*(f32*)(this_ + 0x14) <= 0.0f) {
-            *(JGeometry::TVec3<f32>*)(this_ + 0x3C) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0x3C), *(f32*)(this_ + 0x40), 0.0f);
-            *(JGeometry::TVec3<f32>*)(this_ + 0xC) = JGeometry::TVec3<f32>(*(f32*)(this_ + 0xC), *(f32*)(this_ + 0x10), 0.0f);
-            *(u8*)(this_ + 0xD4) = 0;
-            if ((s32)((*(u32*)(this_ + 0xB0) >> 16) & 0xFF) == 1) {
-                fn_801F3780(this_, 0x12C);
+    if (actor->field_D4 == Airborne) {
+        *(JGeometry::TVec3<f32>*)(work + 0xC) = JGeometry::TVec3<f32>(actor->mPos.x, actor->mPos.y, actor->mPos.z + actor->mVel.z);
+        *(JGeometry::TVec3<f32>*)(work + 0x3C) = JGeometry::TVec3<f32>(actor->mVel.x, actor->mVel.y, actor->mVel.z - 0.5f);
+        if (actor->mPos.z <= 0.0f) {
+            *(JGeometry::TVec3<f32>*)(work + 0x3C) = JGeometry::TVec3<f32>(actor->mVel.x, actor->mVel.y, 0.0f);
+            *(JGeometry::TVec3<f32>*)(work + 0xC) = JGeometry::TVec3<f32>(actor->mPos.x, actor->mPos.y, 0.0f);
+            actor->field_D4 = Grounded;
+            if ((s32)((actor->mFlagsB0 >> 16) & 0xFF) == 1) {
+                fn_801F3780(work, 0x12C);
             }
         }
     }
-    return *(u8*)(this_ + 0xD4);
+    return actor->field_D4;
 }
 
 static inline s32 getQuadrant(s32 angle) { return ClassifyBamAngleToQuadrant(angle); }
