@@ -189,8 +189,9 @@ extern "C" void fn_80286688(u8* p) {
     }
 }
 
-extern "C" void fn_8027FA08(char*, void*);
-extern "C" u8 fn_8025197C(char*, s32);
+#include "Game/PlayerFollow.h"
+extern "C" void fn_8027FA08(char*, void*);   // the player's place in the formation
+extern "C" u8 fn_8025197C(char*, s32);       // is it against something solid?
 extern "C" u8 fn_80250D30(char*);
 extern "C" u8 fn_8024FEFC(char*);
 extern "C" u8 fn_80240DAC(char*);
