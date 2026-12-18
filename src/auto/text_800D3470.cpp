@@ -1,3 +1,5 @@
+#pragma exceptions off
+
 extern "C" unsigned long lbl_80539E10;
 struct Vtable800D8248 {
     virtual void m0() = 0;
