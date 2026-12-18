@@ -1154,10 +1154,16 @@ static inline void tu80301_countPadStates(u8* pad) {
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
 }
+// Joins two halfwords, the first one high.
+static inline u32 tu80301_joinHalves(u32 high, u32 low) {
+    return (high << 16) | low;
+}
 // Fills the packet's payload with the message's next words.
 static inline void tu80301_fillMessage(s32 i, MsgEntry_80301CD0* entry) {
     for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
-        ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[entry->f104++];
+        s32 next = entry->f104;
+        entry->f104 = next + 1;
+        ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[next];
         if (entry->f104 >= entry->f100) {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
             entry->f10c = 60;
