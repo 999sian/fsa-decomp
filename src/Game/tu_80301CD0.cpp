@@ -1136,6 +1136,21 @@ static inline void tu80301_fillPacket(s32 i) {
     for (; n < limit; n++) ((u32*)PACKET_OF(i))[n + 2] = 0;
 }
 
+// Whether a message meant for a room was queued for another room than the player's.
+static inline s32 tu80301_isForOtherRoom(MsgEntry_80301CD0* entry, s32 owner) {
+    if (entry->f118 == 1 && entry->f104 == 0 && (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) &&
+        entry->f110 != fn_8023DE58(owner)) {
+        return 1;
+    }
+    return 0;
+}
+static inline u8 tu80301_isPadWaiting(s32 player) {
+    return AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(player));
+}
+static inline u8 tu80301_padState(s32 player) {
+    return fn_80309A38(lbl_8053AD30, fn_8030AAF4(player));
+}
+
 // Sums the packet's payload into its first byte.
 static inline void tu80301_checksum(s32 i) {
     u32 sum = 0;
