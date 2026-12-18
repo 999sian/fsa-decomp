@@ -729,115 +729,117 @@ struct Slr4AnimTables {
     f32* offsetAt(s32 n) { return offsets[n]; }
 };
 extern const f32 lbl_8053DB10;
-extern "C" void fn_801746DC(void* this_) {
+extern "C" void fn_801746DC(void* actor) {
+    /* Advance the soldier's animation, including effects and movement on timed steps. */
     char* tbl = (char*)lbl_804A08C0;
-    char* p = (char*)this_;
+    Slr4Actor* soldier = (Slr4Actor*)actor;
+    char* actorBytes = (char*)actor;
 
-    if (*(s32*)(p + 0x29c) != *(s32*)(p + 0x2a0)) {
-        *(s32*)(p + 0x2a0) = *(s32*)(p + 0x29c);
-        *(u8*)(p + 0x2a4) = 0;
-        *(s32*)(p + 0x240) = 0;
-        *(s32*)(p + 0x264) = 0;
-        *(s32*)(p + 0x274) = 0;
-        *(s32*)(p + 0x25c) = 0;
-        if (*(s32*)(p + 0x29c) == 3) {
-            *(s32*)(p + 0x264) = 5;
+    if (soldier->mAnim != soldier->mPrevAnim) {
+        soldier->mPrevAnim = soldier->mAnim;
+        soldier->mAnimDone = 0;
+        soldier->mAnimTimer = 0;
+        soldier->mAnimStep = 0;
+        soldier->field_274 = 0;
+        soldier->timer25C = 0;
+        if (soldier->mAnim == 3) {
+            soldier->mAnimStep = 5;
         }
     }
 
-    switch (*(s32*)(p + 0x29c)) {
+    switch (soldier->mAnim) {
     case 0:
-        if (*(s32*)(p + 0x240) == 0) {
-            *(s32*)(p + 0x240) = slr4Waits[*(s32*)(p+0x264)];
-            *(s32*)(p + 0x280) = slr4Idle[(*(s32*)(p+0x98)<<2) + *(s32*)(p+0x264)];
-            *(s32*)(p + 0x264) += 1;
-            *(volatile s32*)(p + 0x264) &= 3;
+        if (soldier->mAnimTimer == 0) {
+            soldier->mAnimTimer = slr4Waits[soldier->mAnimStep];
+            soldier->mSprite = slr4Idle[(*(s32*)(actorBytes+0x98)<<2) + soldier->mAnimStep];
+            soldier->mAnimStep += 1;
+            (volatile s32&)soldier->mAnimStep &= 3;
         }
         break;
     case 1:
-        if (*(s32*)(p + 0x240) == 0) {
-            *(s32*)(p + 0x240) = slr4Attack[*(s32*)(p+0x264)];
-            *(s32*)(p + 0x280) = slr4Attack[(*(s32*)(p+0x98)<<3) + *(s32*)(p+0x264)];
-            *(s32*)(p + 0x264) += 1;
-            *(volatile s32*)(p + 0x264) &= 7;
-            if (*(s32*)(p + 0x264) == 0) {
-                *(u8*)(p + 0x2a4) = 1;
+        if (soldier->mAnimTimer == 0) {
+            soldier->mAnimTimer = slr4Attack[soldier->mAnimStep];
+            soldier->mSprite = slr4Attack[(*(s32*)(actorBytes+0x98)<<3) + soldier->mAnimStep];
+            soldier->mAnimStep += 1;
+            (volatile s32&)soldier->mAnimStep &= 7;
+            if (soldier->mAnimStep == 0) {
+                soldier->mAnimDone = 1;
             }
         }
         break;
     case 2:
-        if (*(s32*)(p + 0x240) == 0) {
-            if (*(s32*)(p + 0x264) >= 6) {
-                *(u8*)(p + 0x2a4) = 1;
+        if (soldier->mAnimTimer == 0) {
+            if (soldier->mAnimStep >= 6) {
+                soldier->mAnimDone = 1;
                 break;
             }
-            *(s32*)(p + 0x240) = slr4Times[*(s32*)(p+0x264)];
-            if (*(s32*)(p + 4) >= 8 && *(s32*)(p + 0x23c) == 1) {
-                *(s32*)(p + 0x240) = (s32)(lbl_8053DAC8 * (f32)*(s32*)(p + 0x240));
+            soldier->mAnimTimer = slr4Times[soldier->mAnimStep];
+            if (*(s32*)(actorBytes + 4) >= 8 && soldier->mVariant == 1) {
+                soldier->mAnimTimer = (s32)(lbl_8053DAC8 * (f32)soldier->mAnimTimer);
             }
-            if (*(s32*)(p + 0x264) == 1) {
+            if (soldier->mAnimStep == 1) {
                 Vec3f pos;
-                *(s32*)(p + 0x240) += 10;
-                pos = *(Vec3f*)(p + 0xc);
-                pos.x += lbl_804A08C0[*(s32*)(p+0x98)][0];
-                pos.y += lbl_804A08C0[*(s32*)(p+0x98)][1];
-                SpawnParticleEffect(*(u32*)(p + 4), &pos, 0xcb, 0, 3, 0, 0, 1, lbl_8053DAC0);
-                SpawnParticleEffect(*(u32*)(p + 4), &pos, 0xcc, 0, 3, 0, 0, 1, lbl_8053DAC0);
+                soldier->mAnimTimer += 10;
+                pos = *(Vec3f*)(actorBytes + 0xc);
+                pos.x += lbl_804A08C0[*(s32*)(actorBytes+0x98)][0];
+                pos.y += lbl_804A08C0[*(s32*)(actorBytes+0x98)][1];
+                SpawnParticleEffect(*(u32*)(actorBytes + 4), &pos, 0xcb, 0, 3, 0, 0, 1, lbl_8053DAC0);
+                SpawnParticleEffect(*(u32*)(actorBytes + 4), &pos, 0xcc, 0, 3, 0, 0, 1, lbl_8053DAC0);
             }
-            *(s32*)(p + 0x280) = slr4Anim[*(s32*)(p+0x98)*6 + *(s32*)(p+0x264)];
-            *(s32*)(p + 0x264) += 1;
-            if (*(s32*)(p + 0x264) == 6) {
-                *(s32*)(p + 0x240) += 0xf;
+            soldier->mSprite = slr4Anim[*(s32*)(actorBytes+0x98)*6 + soldier->mAnimStep];
+            soldier->mAnimStep += 1;
+            if (soldier->mAnimStep == 6) {
+                soldier->mAnimTimer += 0xf;
             }
-            if (*(s32*)(p + 0x264) == 4) {
-                fn_801F0E34(this_, 0x4008b, 0);
-                switch (*(s32*)(p + 0x98)) {
+            if (soldier->mAnimStep == 4) {
+                fn_801F0E34(actor, 0x4008b, 0);
+                switch (*(s32*)(actorBytes + 0x98)) {
                 case 0:
-                    *(f32*)(p + 0x3c) = lbl_8053DB10;
-                    *(f32*)(p + 0x40) = 0.0f;
-                    *(f32*)(p + 0x44) = 0.0f;
+                    *(f32*)(actorBytes + 0x3c) = lbl_8053DB10;
+                    *(f32*)(actorBytes + 0x40) = 0.0f;
+                    *(f32*)(actorBytes + 0x44) = 0.0f;
                     break;
                 case 1:
-                    *(f32*)(p + 0x3c) = -lbl_8053DB10;
-                    *(f32*)(p + 0x40) = 0.0f;
-                    *(f32*)(p + 0x44) = 0.0f;
+                    *(f32*)(actorBytes + 0x3c) = -lbl_8053DB10;
+                    *(f32*)(actorBytes + 0x40) = 0.0f;
+                    *(f32*)(actorBytes + 0x44) = 0.0f;
                     break;
                 case 2:
-                    *(f32*)(p + 0x3c) = 0.0f;
-                    *(f32*)(p + 0x40) = lbl_8053DB10;
-                    *(f32*)(p + 0x44) = 0.0f;
+                    *(f32*)(actorBytes + 0x3c) = 0.0f;
+                    *(f32*)(actorBytes + 0x40) = lbl_8053DB10;
+                    *(f32*)(actorBytes + 0x44) = 0.0f;
                     break;
                 case 3:
-                    *(f32*)(p + 0x3c) = 0.0f;
-                    *(f32*)(p + 0x40) = -lbl_8053DB10;
-                    *(f32*)(p + 0x44) = 0.0f;
+                    *(f32*)(actorBytes + 0x3c) = 0.0f;
+                    *(f32*)(actorBytes + 0x40) = -lbl_8053DB10;
+                    *(f32*)(actorBytes + 0x44) = 0.0f;
                     break;
                 }
             }
         }
-        if (*(s32*)(p + 0x25c) == 0) {
-            *(s32*)(p + 0x25c) = 4;
-            *(s32*)(p + 0x274) += 1;
-            if (*(s32*)(p + 0x274) > 5) {
-                *(s32*)(p + 0x274) = 0;
+        if (soldier->timer25C == 0) {
+            soldier->timer25C = 4;
+            soldier->field_274 += 1;
+            if (soldier->field_274 > 5) {
+                soldier->field_274 = 0;
             }
         }
         break;
     case 3:
-        if (*(s32*)(p + 0x240) == 0) {
-            if (*(s32*)(p + 0x264) <= 0) {
-                *(u8*)(p + 0x2a4) = 1;
+        if (soldier->mAnimTimer == 0) {
+            if (soldier->mAnimStep <= 0) {
+                soldier->mAnimDone = 1;
                 break;
             }
-            *(s32*)(p + 0x240) = slr4Times[*(s32*)(p+0x264)];
-            *(s32*)(p + 0x280) = slr4Anim[*(s32*)(p+0x98)*6 + *(s32*)(p+0x264)];
-            *(s32*)(p + 0x264) -= 1;
+            soldier->mAnimTimer = slr4Times[soldier->mAnimStep];
+            soldier->mSprite = slr4Anim[*(s32*)(actorBytes+0x98)*6 + soldier->mAnimStep];
+            soldier->mAnimStep -= 1;
         }
-        if (*(s32*)(p + 0x25c) == 0) {
-            *(s32*)(p + 0x25c) = (6 - *(s32*)(p + 0x264)) * 2;
-            *(s32*)(p + 0x274) += 1;
-            if (*(s32*)(p + 0x274) > 5) {
-                *(s32*)(p + 0x274) = 0;
+        if (soldier->timer25C == 0) {
+            soldier->timer25C = (6 - soldier->mAnimStep) * 2;
+            soldier->field_274 += 1;
+            if (soldier->field_274 > 5) {
+                soldier->field_274 = 0;
             }
         }
         break;
