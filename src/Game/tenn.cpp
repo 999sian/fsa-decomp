@@ -180,72 +180,73 @@ extern "C" void fn_801A0B8C(void* this_) {
     }
 }
 
-extern "C" void fn_801A0BE4(void* this_) {
-    char* entry;
-    char* owner;
-    s32 i;
-    s32 id;
-    char* p = (char*)this_;
-    ((JGeometry::TVec3<f32>*)(p+0xc))->add(*(JGeometry::TVec3<f32>*)(p+0x3c));
-    fn_8030C210(*(void**)((char*)lbl_8053AB10+0x24), p+0xc);
-    switch (*(s32*)(p+0x230)) {
+// Steers toward the targeted players, then handles landing and deactivation.
+extern "C" void fn_801A0BE4(void* actor) {
+    char* targetSlot;
+    char* ownerSlot;
+    s32 playerIndex;
+    s32 ownerHandle;
+    char* tenn = (char*)actor;
+    ((JGeometry::TVec3<f32>*)(tenn+0xc))->add(*(JGeometry::TVec3<f32>*)(tenn+0x3c));
+    fn_8030C210(*(void**)((char*)lbl_8053AB10+0x24), tenn+0xc);
+    switch (*(s32*)(tenn+0x230)) {
     case 0x12:
-        id = *(s32*)(p+0x320);
-        if (id < 0) {
-            *(s32*)(p+0x23c) = 50;
-            *(f32*)(p+0x3c) = lbl_8053E4F0;
-            *(f32*)(p+0x40) = lbl_8053E518;
-            *(f32*)(p+0x44) = lbl_8053E51C;
-            fn_801F0E34(p,0x3004d,0);
-            *(s32*)(p+0x230) = 0x13;
+        ownerHandle = *(s32*)(tenn+0x320);
+        if (ownerHandle < 0) {
+            *(s32*)(tenn+0x23c) = 50;
+            *(f32*)(tenn+0x3c) = lbl_8053E4F0;
+            *(f32*)(tenn+0x40) = lbl_8053E518;
+            *(f32*)(tenn+0x44) = lbl_8053E51C;
+            fn_801F0E34(tenn,0x3004d,0);
+            *(s32*)(tenn+0x230) = 0x13;
             break;
         }
-        char* found = (char*)ActorPool_GetByHandle(GetActorPool(),id);
-        if (!found) {
-            *(s32*)(p+0x23c) = 50;
-            *(f32*)(p+0x3c) = lbl_8053E4F0;
-            *(f32*)(p+0x40) = lbl_8053E518;
-            *(f32*)(p+0x44) = lbl_8053E51C;
-            fn_801F0E34(p,0x3004d,0);
-            *(s32*)(p+0x230) = 0x13;
+        char* ownerActor = (char*)ActorPool_GetByHandle(GetActorPool(),ownerHandle);
+        if (!ownerActor) {
+            *(s32*)(tenn+0x23c) = 50;
+            *(f32*)(tenn+0x3c) = lbl_8053E4F0;
+            *(f32*)(tenn+0x40) = lbl_8053E518;
+            *(f32*)(tenn+0x44) = lbl_8053E51C;
+            fn_801F0E34(tenn,0x3004d,0);
+            *(s32*)(tenn+0x230) = 0x13;
             break;
         }
-        entry = p;
-        owner = found;
-        for(i=0;i<4;i++,entry+=4,owner+=4) {
-            if (*(s32*)(entry+0x27c) >= 0) {
-                f32 dx = *(f32*)(p+0xc)-GetPlayerPosition(i)->x;
-                f32 dy = *(f32*)(p+0x10)-GetPlayerPosition(i)->y;
-                f32 dist = std::sqrtf(dx*dx+dy*dy);
-                if (dist > lbl_8053E500) {
+        targetSlot = tenn;
+        ownerSlot = ownerActor;
+        for (playerIndex = 0; playerIndex < 4; playerIndex++, targetSlot += 4, ownerSlot += 4) {
+            if (*(s32*)(targetSlot+0x27c) >= 0) {
+                f32 dx = *(f32*)(tenn+0xc)-GetPlayerPosition(playerIndex)->x;
+                f32 dy = *(f32*)(tenn+0x10)-GetPlayerPosition(playerIndex)->y;
+                f32 distance = std::sqrtf(dx*dx+dy*dy);
+                if (distance > lbl_8053E500) {
                     f32 angle = JMath::atanTable_.atan2_(-dx,-dy);
                     angle *= lbl_8053E538;
-                    s32 a = (s32)angle;
-                    f32* sc = (f32*)((char*)JMath::sincosTable_.mTable + (((u16)a>>2)&0x3ff8));
-                    *(f32*)(p+0x3c) = lbl_8053E53C * sc[0];
-                    *(f32*)(p+0x40) = lbl_8053E53C * sc[1];
+                    s32 tableAngle = (s32)angle;
+                    f32* sinCos = (f32*)((char*)JMath::sincosTable_.mTable + (((u16)tableAngle>>2)&0x3ff8));
+                    *(f32*)(tenn+0x3c) = lbl_8053E53C * sinCos[0];
+                    *(f32*)(tenn+0x40) = lbl_8053E53C * sinCos[1];
                 } else {
-                    *(s32*)(owner+0x2ac) = 1;
-                    *(s32*)(p+0x23c) = 50;
-                    *(f32*)(p+0x3c) *= lbl_8053E540;
-                    *(f32*)(p+0x40) *= lbl_8053E540;
-                    *(f32*)(p+0x44) = lbl_8053E51C;
-                    fn_801F0E34(p,0x3004d,0);
-                    *(s32*)(p+0x230) = 0x13;
+                    *(s32*)(ownerSlot+0x2ac) = 1;
+                    *(s32*)(tenn+0x23c) = 50;
+                    *(f32*)(tenn+0x3c) *= lbl_8053E540;
+                    *(f32*)(tenn+0x40) *= lbl_8053E540;
+                    *(f32*)(tenn+0x44) = lbl_8053E51C;
+                    fn_801F0E34(tenn,0x3004d,0);
+                    *(s32*)(tenn+0x230) = 0x13;
                 }
             }
         }
         break;
     case 0x13:
-        fn_801F71A4((f32*)(p+0x340),lbl_8053E4F0,lbl_8053E544,lbl_8053E518);
-        if (*(f32*)(p+0x14) <= lbl_8053E4F0) {
-            fn_801F0E34(p,0x3004c,0);
-            *(f32*)(p+0x14) = lbl_8053E4F0;
-            *(f32*)(p+0x44) = lbl_8053E51C;
+        fn_801F71A4((f32*)(tenn+0x340),lbl_8053E4F0,lbl_8053E544,lbl_8053E518);
+        if (*(f32*)(tenn+0x14) <= lbl_8053E4F0) {
+            fn_801F0E34(tenn,0x3004c,0);
+            *(f32*)(tenn+0x14) = lbl_8053E4F0;
+            *(f32*)(tenn+0x44) = lbl_8053E51C;
         } else {
-            *(f32*)(p+0x44) -= lbl_8053E544;
+            *(f32*)(tenn+0x44) -= lbl_8053E544;
         }
-        if (*(s32*)(p+0x23c)==0 || *(f32*)(p+0x340) < lbl_8053E4FC) p[0x11c]=0;
+        if (*(s32*)(tenn+0x23c)==0 || *(f32*)(tenn+0x340) < lbl_8053E4FC) tenn[0x11c]=0;
         break;
     }
 }
@@ -746,7 +747,7 @@ extern "C" void fn_801A17B8(void* this_) {
 
     pos2.x = TENN(0xc);
     pos2.y = TENN(0x10);
-    pos2.z = TENN(0x14);
+    pos2.z = *(volatile f32*)&TENN(0x14);
     fn_801F71A4(&TENN(0x33c), lbl_8053E4F0, lbl_8053E548, lbl_8053E4FC);
     fn_801F71A4(&TENN(0x324), TENN(0x330), lbl_8053E560, lbl_8053E564);
     fn_801F71A4(&TENN(0x328), TENN(0x334), lbl_8053E560, lbl_8053E564);
