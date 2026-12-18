@@ -1247,52 +1247,53 @@ static inline void drawShadow8036(char* self, DrawRec& args, u32 index)
         fn_801EF830(*(s32*)(self + 4), self + 0xc, args.ids, 7, lbl_80474E48, index, 0);
     }
 }
-extern "C" void fn_8036AC58(void* this_, void* param) {
-    char* self = (char*)this_;
+// Draw the enemy and its shadow, and update its sprite for GBA rooms.
+extern "C" void fn_8036AC58(void* actor, void* baseFrame) {
+    char* enemy = (char*)actor;
 
-    if (*(u8*)(self + 0x270) != 1 || *(s32*)(self + 0x274) >= 0x80) {
-        DrawRec args;
-        if (!(*(s32*)(self + 0x23c) == 5 && *(s32*)(self + 0x240) >= 0x1e && *(s32*)(self + 0x240) < 0x21)) {
-            s32 id = *(s32*)(self + 0x240);
-            if (id == 0x1c || (u32)(id - 0x1d) <= 1 || (u32)(id - 0x21) <= 1 || id == 0x23) {
-                drawShadow8036(self, args, *(s32*)(self + 0x264) + 0x1b3);
+    if (*(u8*)(enemy + 0x270) != 1 || *(s32*)(enemy + 0x274) >= 0x80) {
+        DrawRec drawRecord;
+        if (!(*(s32*)(enemy + 0x23c) == 5 && *(s32*)(enemy + 0x240) >= 0x1e && *(s32*)(enemy + 0x240) < 0x21)) {
+            s32 enemyKind = *(s32*)(enemy + 0x240);
+            if (enemyKind == 0x1c || (u32)(enemyKind - 0x1d) <= 1 || (u32)(enemyKind - 0x21) <= 1 || enemyKind == 0x23) {
+                drawShadow8036(enemy, drawRecord, *(s32*)(enemy + 0x264) + 0x1b3);
             } else {
-                drawShadow8036(self, args, (u32)param + *(s32*)(self + 0x328));
+                drawShadow8036(enemy, drawRecord, (u32)baseFrame + *(s32*)(enemy + 0x328));
             }
         } else {
-            if (*(s32*)(self + 0x24c) < 0xc0) {
-                drawShadow8036(self, args, (u32)param + *(s32*)(self + 0x328));
+            if (*(s32*)(enemy + 0x24c) < 0xc0) {
+                drawShadow8036(enemy, drawRecord, (u32)baseFrame + *(s32*)(enemy + 0x328));
             }
-            u8 alpha = 0xff - *(s32*)(self + 0x24c);
-            ((u8*)&args.w10)[0] = 0xff;
-            ((u8*)&args.w10)[1] = 0xff;
-            ((u8*)&args.w10)[2] = 0xff;
-            ((u8*)&args.w10)[3] = alpha;
+            u8 alpha = 0xff - *(s32*)(enemy + 0x24c);
+            ((u8*)&drawRecord.w10)[0] = 0xff;
+            ((u8*)&drawRecord.w10)[1] = 0xff;
+            ((u8*)&drawRecord.w10)[2] = 0xff;
+            ((u8*)&drawRecord.w10)[3] = alpha;
         }
         {
-            s32 id = *(s32*)(self + 0x240);
-            if (id == 0x1c || (u32)(id - 0x1d) <= 1 || (u32)(id - 0x21) <= 1 || id == 0x23) {
-                s32 idx;
-                void* pos;
-                pos = self + 0xc;
-                idx = *(s32*)(self + 0x264) + 0x1b3;
-                void* res;
-                if (*(s32*)(self + 4) < 8) {
-                    res = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
+            s32 enemyKind = *(s32*)(enemy + 0x240);
+            if (enemyKind == 0x1c || (u32)(enemyKind - 0x1d) <= 1 || (u32)(enemyKind - 0x21) <= 1 || enemyKind == 0x23) {
+                s32 spriteFrame;
+                void* position;
+                position = enemy + 0xc;
+                spriteFrame = *(s32*)(enemy + 0x264) + 0x1b3;
+                void* spriteResource;
+                if (*(s32*)(enemy + 4) < 8) {
+                    spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
+                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
-                fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, *(s32*)(self + 0x264) + 0x1b3, 0, 1, -1, 0, 0, 0);
+                fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, *(s32*)(enemy + 0x264) + 0x1b3, 0, 1, -1, 0, 0, 0);
             } else {
-                u32 idx;
-                void* pos;
-                pos = self + 0xc;
-                idx = (u32)param + *(s32*)(self + 0x328);
-                void* res;
-                if (*(s32*)(self + 4) < 8) {
-                    res = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
-                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), pos, res, idx, 1.0f, 1.0f, &args);
+                u32 spriteFrame;
+                void* position;
+                position = enemy + 0xc;
+                spriteFrame = (u32)baseFrame + *(s32*)(enemy + 0x328);
+                void* spriteResource;
+                if (*(s32*)(enemy + 4) < 8) {
+                    spriteResource = ((SobResMgr*)(*(void**)((u8*)lbl_8053AAF8 + 0xa4)))->vf18('SOB ', (const char*)lbl_80474E48);
+                    fn_802F86CC(*(void**)((u8*)lbl_8053AB10 + 0x20), position, spriteResource, spriteFrame, 1.0f, 1.0f, &drawRecord);
                 }
-                fn_803075AC(*(void**)(self + 0x198), *(s32*)(self + 4), self + 0xc, (u32)param + *(s32*)(self + 0x328), 0, 1, -1, 0, 0, 0);
+                fn_803075AC(*(void**)(enemy + 0x198), *(s32*)(enemy + 4), enemy + 0xc, (u32)baseFrame + *(s32*)(enemy + 0x328), 0, 1, -1, 0, 0, 0);
             }
         }
     }
