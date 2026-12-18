@@ -1004,15 +1004,15 @@ bool fn_802710C8(char* p_, s32 id, s32 n_, Vec2f* pt, s32 action) {
         return true;
     }
     JGeometry::TVec2<f32> d = hitDelta(p, pt);
-    f32 sq = d.x * d.x + d.y * d.y;
+    const f32 sq = d.x * d.x + d.y * d.y;
     f32 eps = lbl_80540298 * FLT_EPSILON;
     if (sq <= eps) {
         d.x = lbl_8054028C;
         d.y = lbl_80540288;
     } else if (!(sq <= eps)) {
-        sq = hitInvSqrtSelf(sq);
-        d.x *= sq;
-        d.y *= sq;
+        f32 inv = hitInvSqrt(sq);
+        d.x *= inv;
+        d.y *= inv;
     }
     JGeometry::TVec3<f32> dir(d.x, d.y, lbl_8054028C);
     if (action == 1 || action == 0x19 || action == 0x1c) {
@@ -2668,8 +2668,10 @@ void fn_80277F98(char* p) {
         h = S32(p, 0x3b4);
         char* m2 = fn_802D6A9C();
         f32* b2 = h < 8 ? (f32*)(m2 + 0xcc) : (f32*)(m2 + 0xdc);
-        f32 dy = b2[1] - by;
-        f32 dx = b2[0] - bx;
+        const f32 newY = b2[1];
+        const f32 newX = b2[0];
+        const f32 dy = newY - by;
+        const f32 dx = newX - bx;
         F32(p, 0x8) += dx;
         F32(p, 0xc) += dy;
         F32(p, 0xc) += lbl_805402B0;
@@ -3911,78 +3913,79 @@ void fn_8027BE74(char* p) {
         U8(p, 0x403) = 0;
     }
 }
-void fn_8027C6C4(char* p) {
-    F32(p, 0x34c) -= 0.25f;
-    if (F32(p, 0x34c) < -8.0f) {
-        F32(p, 0x34c) = -8.0f;
+// Apply gravity and advance the player's airborne animation, then handle landing and floor contact.
+void fn_8027C6C4(char* player) {
+    F32(player, REBOUND_VELOCITY_Z) -= 0.25f;
+    if (F32(player, REBOUND_VELOCITY_Z) < -8.0f) {
+        F32(player, REBOUND_VELOCITY_Z) = -8.0f;
     }
-    char* base = (char*)PTR(p, 0x3b4);
-    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base + 0x31df) != 0) {
-        F32(p, 0x8) += F32(p, 0x344);
-        F32(p, 0xc) -= F32(p, 0x34c);
-        F32(p, 0x10) = 0.5f;
-        RoomRect r = *(RoomRect*)roomOffset(S32(p, 0x3b4));
-        r.x0 -= -16.0f;
-        r.y0 -= -16.0f;
-        r.x1 += -16.0f;
-        r.y1 += -16.0f;
-        if (F32(p, 0x34c) < 0.0f) {
-            if (U8(PTR(p, 0xbf0), 0x4a) != 0) {
+    char* roomIndex = (char*)PTR(player, REBOUND_ROOM);
+    if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + roomIndex + 0x31df) != 0) {
+        F32(player, FORCED_MOVE_X) += F32(player, REBOUND_VELOCITY);
+        F32(player, FORCED_MOVE_Y) -= F32(player, REBOUND_VELOCITY_Z);
+        F32(player, REBOUND_Z) = 0.5f;
+        RoomRect roomBounds = *(RoomRect*)roomOffset(S32(player, REBOUND_ROOM));
+        roomBounds.x0 -= -16.0f;
+        roomBounds.y0 -= -16.0f;
+        roomBounds.x1 += -16.0f;
+        roomBounds.y1 += -16.0f;
+        if (F32(player, REBOUND_VELOCITY_Z) < 0.0f) {
+            if (U8(PTR(player, FORCED_MOVE_CONTACT), 0x4a) != 0) {
                 goto resetHeight;
             } else {
                 bool inside = false;
                 f32 y;
                 f32 x;
-                x = F32(p, 8);
-                if (x >= r.x0) {
-                    y = F32(p, 0xc);
-                    if (y >= r.y0 && x < r.x1 && y < r.y1) inside = true;
+                x = F32(player, FORCED_MOVE_X);
+                if (x >= roomBounds.x0) {
+                    y = F32(player, FORCED_MOVE_Y);
+                    if (y >= roomBounds.y0 && x < roomBounds.x1 && y < roomBounds.y1) inside = true;
                 }
                 if (inside) goto keepHeight;
             }
         resetHeight:
-            F32(p, 0x10) = 0.0f;
+            F32(player, REBOUND_Z) = 0.0f;
         keepHeight:;
 
         }
     } else {
-        JMathInlineVEC::PSVECAdd((Vec*)(p + 8), (Vec*)(p + 0x344), (Vec*)(p + 8));
-        if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
-            F32(p, 0x10) = 0.0f;
+        JMathInlineVEC::PSVECAdd((Vec*)(player + FORCED_MOVE_X), (Vec*)(player + REBOUND_VELOCITY), (Vec*)(player + FORCED_MOVE_X));
+        if (F32(player, REBOUND_VELOCITY_Z) < 0.0f && F32(player, REBOUND_Z) <= 0.0f) {
+            F32(player, REBOUND_Z) = 0.0f;
         }
     }
-    if (U8(p, 0x3fa) < 6) {
-        U8(p, 0x3fb) = 0;
-    } else if (U8(p, 0x3fa) < 7) {
-        U8(p, 0x458) = 1;
-        U8(p, 0x3fb) = 1;
-    } else if (U8(p, 0x3fa) < 8) {
-        U8(p, 0x3fb) = 2;
-    } else if (U8(p, 0x3fa) < 9) {
-        U8(p, 0x3fb) = 3;
-    } else if (U8(p, 0x3fa) < 11) {
-        U8(p, 0x3fb) = 4;
+    if (U8(player, REBOUND_FRAMES) < 6) {
+        U8(player, 0x3fb) = 0;
+    } else if (U8(player, REBOUND_FRAMES) < 7) {
+        U8(player, 0x458) = 1;
+        U8(player, 0x3fb) = 1;
+    } else if (U8(player, REBOUND_FRAMES) < 8) {
+        U8(player, 0x3fb) = 2;
+    } else if (U8(player, REBOUND_FRAMES) < 9) {
+        U8(player, 0x3fb) = 3;
+    } else if (U8(player, REBOUND_FRAMES) < 11) {
+        U8(player, 0x3fb) = 4;
     } else {
-        U8(p, 0x3fb) = 5;
+        U8(player, 0x3fb) = 5;
     }
-    if (U8(p, 0x3fa) >= 15) {
-        char* base2 = (char*)PTR(p, 0x3b4);
-        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + base2 + 0x31df) != 0 && fn_8022C76C(S32(p, 0x4)) != 0.0f) {
-            JGeometry::TVec3<f32> v;
-            fn_8024B298(p, 2, &v.x);
-            v.y += 2.0f;
-            if (fn_8022461C(&v, PTR(p, 0x3b4)) != 2) {
-                landVel(p);
+    if (U8(player, REBOUND_FRAMES) >= 15) {
+        char* roomIndex = (char*)PTR(player, REBOUND_ROOM);
+        if (*(u8*)((s32)fn_802D6A9C() + 0x10000 + roomIndex + 0x31df) != 0 && fn_8022C76C(S32(player, FORCED_MOVE_PLAYER_INDEX)) != 0.0f) {
+            JGeometry::TVec3<f32> floorProbe;
+            fn_8024B298(player, 2, &floorProbe.x);
+            floorProbe.y += 2.0f;
+            if (fn_8022461C(&floorProbe, PTR(player, REBOUND_ROOM)) != 2) {
+                landVel(player);
             }
         }
-        if (F32(p, 0x34c) < 0.0f && F32(p, 0x10) <= 0.0f) {
-            landVel(p);
+        if (F32(player, REBOUND_VELOCITY_Z) < 0.0f && F32(player, REBOUND_Z) <= 0.0f) {
+            landVel(player);
         }
     } else {
-        U8(p, 0x3fa)++;
+        U8(player, REBOUND_FRAMES)++;
     }
-    fn_80276E5C(p);
-    fn_802685D4(p);
+    fn_80276E5C(player);
+    fn_802685D4(player);
 }
 extern "C" u8 fn_80234B24(s32);
 inline bool anyBtn(char* p) {
