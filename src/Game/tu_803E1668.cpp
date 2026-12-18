@@ -153,7 +153,7 @@ struct Tu803E1668Obj {
 static inline void MenuSetPaneAlphas803E(u8* p, const u64* tags, const u8* alphas, s32 n, f32 rate) {
     for (s32 i = 0; i < n; i++) {
         f32 alpha = alphas[i];
-        (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
+        (*(J2DPane**)(p + 4))->search(tags[(int)i])->setAlpha((u8)(alpha * rate));
     }
 }
 static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate) {
