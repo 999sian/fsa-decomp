@@ -3458,29 +3458,30 @@ extern "C" u8 fn_802DEDFC(s32 value) {
     return fn_802DCE5C(p, value);
 }
 
+// Resets room-grid masks, per-room flags, and shared counters to their initial values.
 extern "C" void fn_802DEE2C(void) {
-    for (s32 i = 0; i < 10; i++) {
-        for (s32 j = 0; j < 10; j++) {
-            roomArrays()->flags178[i][j] = 0;
-            roomArrays()->masks3C8[0][i][j] = 0;
-            roomArrays()->masks3C8[1][i][j] = 0;
-            roomArrays()->masks3C8[2][i][j] = 0;
-            roomArrays()->masks3C8[3][i][j] = 0;
+    for (s32 row = 0; row < 10; row++) {
+        for (s32 column = 0; column < 10; column++) {
+            roomArrays()->flags178[row][column] = 0;
+            roomArrays()->masks3C8[0][row][column] = 0;
+            roomArrays()->masks3C8[1][row][column] = 0;
+            roomArrays()->masks3C8[2][row][column] = 0;
+            roomArrays()->masks3C8[3][row][column] = 0;
         }
     }
-    for (s32 i = 0; i < 32; i++) {
-        roomArrays()->counters308[i] = 0;
-        roomArrays()->values328[i] = 255;
-        roomArrays()->flags12F68[i] = 0;
-        roomArrays()->flags12FE8[i] = 0;
+    for (s32 slot = 0; slot < 32; slot++) {
+        roomArrays()->counters308[slot] = 0;
+        roomArrays()->values328[slot] = 255;
+        roomArrays()->flags12F68[slot] = 0;
+        roomArrays()->flags12FE8[slot] = 0;
     }
-    for (s32 i = 0; i < 8; i++) {
-        for (s32 j = 0; j < 4; j++) roomArrays()->flags348[i][j] = 0;
+    for (s32 room = 0; room < 8; room++) {
+        for (s32 slot = 0; slot < 4; slot++) roomArrays()->flags348[room][slot] = 0;
     }
-    for (s32 i = 0; i < 8; i++) roomArrays()->counts6748[i] = 0;
-    for (s32 i = 0; i < 10; i++) {
-        for (s32 j = 0; j < 10; j++) {
-            for (int k = 0; k < 32; k++) roomArrays()->flagsFD68[i][j][k] = 0;
+    for (s32 room = 0; room < 8; room++) roomArrays()->counts6748[room] = 0;
+    for (s32 row = 0; row < 10; row++) {
+        for (s32 column = 0; column < 10; column++) {
+            for (int slot = 0; slot < 32; slot++) roomArrays()->flagsFD68[row][column][slot] = 0;
         }
     }
 }
