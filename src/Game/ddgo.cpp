@@ -378,7 +378,7 @@ extern "C" void fn_801ACCF0(char* t) {
     f32 p[3];
 
     if (*(s32*)(t + 0x294) == 1) {
-        scale = lbl_8053E7E0;
+        scale = 1.5f;
     }
     switch (*(s32*)(t + 0x230)) {
     case 0xc:
