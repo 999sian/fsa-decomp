@@ -4297,90 +4297,91 @@ void fn_8024EFF8(char* p, u32 se) {
 
 extern "C" bool fn_8022BC38(s32, s32, void*);
 extern "C" s32 fn_802D7948(void*);
-extern "C" void fn_8024F0E8(char* p, s32 id) {
-    if ((id == 0x20024 || id == 0x2002b) && fn_8022B244()) id = 0x20046;
-    if ((u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(S32(p, 0x11ec))) &&
-        (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(p, 4))) && fn_8030381C(S32(p, 4))) {
-        if (id == 0x20034) {
-            fn_803037D4(S32(p, 4), 12);
+// Route a player sound to eligible handhelds or play it through the room's sound handle.
+extern "C" void fn_8024F0E8(char* player, s32 soundId) {
+    if ((soundId == 0x20024 || soundId == 0x2002b) && fn_8022B244()) soundId = 0x20046;
+    if ((u8)fn_8030A308(lbl_8053AD30, fn_8030AAF4(S32(player, 0x11ec))) &&
+        (U8(lbl_8053AAF8, 0x82) & (u8)(1 << S32(player, 4))) && fn_8030381C(S32(player, 4))) {
+        if (soundId == 0x20034) {
+            fn_803037D4(S32(player, 4), 12);
             return;
         }
-        if (id == 0x20011) {
-            fn_803037D4(S32(p, 4), 4);
+        if (soundId == 0x20011) {
+            fn_803037D4(S32(player, 4), 4);
             return;
         }
-        if (S32(p, 0x3b4) >= 8) {
-            if (id == 0x30009) {
-                for (s32 i = 0; i < 4; i++) {
-                    if ((i == S32(p, 4) || fn_8022BC38(i, S32(p, 0x3b4), p + 8)) &&
-                        fn_8030381C(i) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i))) fn_803037D4(i, 8);
+        if (S32(player, 0x3b4) >= 8) {
+            if (soundId == 0x30009) {
+                for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                    if ((playerIndex == S32(player, 4) || fn_8022BC38(playerIndex, S32(player, 0x3b4), player + 8)) &&
+                        fn_8030381C(playerIndex) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << playerIndex))) fn_803037D4(playerIndex, 8);
                 }
                 return;
             }
-            if (id == 0x30004) {
-                for (s32 i = 0; i < 4; i++) {
-                    if ((i == S32(p, 4) || fn_8022BC38(i, S32(p, 0x3b4), p + 8)) &&
-                        fn_8030381C(i) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i))) fn_803037D4(i, 11);
+            if (soundId == 0x30004) {
+                for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                    if ((playerIndex == S32(player, 4) || fn_8022BC38(playerIndex, S32(player, 0x3b4), player + 8)) &&
+                        fn_8030381C(playerIndex) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << playerIndex))) fn_803037D4(playerIndex, 11);
                 }
                 return;
             }
-            if (id == 0x2003a) {
-                for (s32 i = 0; i < 4; i++) {
-                    if ((i == S32(p, 4) || fn_8022BC38(i, S32(p, 0x3b4), p + 8)) &&
-                        fn_8030381C(i) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << i))) fn_803037D4(i, 7);
+            if (soundId == 0x2003a) {
+                for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                    if ((playerIndex == S32(player, 4) || fn_8022BC38(playerIndex, S32(player, 0x3b4), player + 8)) &&
+                        fn_8030381C(playerIndex) && (U8(lbl_8053AAF8, 0x82) & (u8)(1 << playerIndex))) fn_803037D4(playerIndex, 7);
                 }
                 return;
             }
         }
     }
     if (S32(lbl_8053AAF8, 0x4c) == 12) {
-        U8(PTR(p, 0x1254), 0x44) = 0;
-        U8(PTR(p, 0x1254), 0x45) = 0;
-        u32 sound = id;
-        void* obj = PTR(p, 0x1254);
-        ((PlayerSoundHandle*)obj)->play(&sound);
-    } else if (fn_802D7804(fn_802D6A9C(), S32(p, 0x3b4), 0x800)) {
-        if (S32(p, 0x3b4) < 8) {
-            U8(PTR(p, 0x1250), 0x44) = 0;
-            U8(PTR(p, 0x1250), 0x45) = 0;
-            u32 sound = id;
-            void* obj = PTR(p, 0x1250);
-            ((PlayerSoundHandle*)obj)->play(&sound);
+        U8(PTR(player, 0x1254), 0x44) = 0;
+        U8(PTR(player, 0x1254), 0x45) = 0;
+        u32 soundRequest = soundId;
+        void* soundHandle = PTR(player, 0x1254);
+        ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
+    } else if (fn_802D7804(fn_802D6A9C(), S32(player, 0x3b4), 0x800)) {
+        if (S32(player, 0x3b4) < 8) {
+            U8(PTR(player, 0x1250), 0x44) = 0;
+            U8(PTR(player, 0x1250), 0x45) = 0;
+            u32 soundRequest = soundId;
+            void* soundHandle = PTR(player, 0x1250);
+            ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
         } else {
-            U8(PTR(p, 0x1254), 0x44) = 1;
-            U8(PTR(p, 0x1254), 0x45) = 0;
-            u32 sound = id;
-            void* obj = PTR(p, 0x1254);
-            ((PlayerSoundHandle*)obj)->play(&sound);
+            U8(PTR(player, 0x1254), 0x44) = 1;
+            U8(PTR(player, 0x1254), 0x45) = 0;
+            u32 soundRequest = soundId;
+            void* soundHandle = PTR(player, 0x1254);
+            ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
         }
-    } else if (S32(p, 0x3b4) < 8) {
-        U8(PTR(p, 0x1250), 0x44) = 0;
-        if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(p, 0x1250), 0x45) = 2;
-        else U8(PTR(p, 0x1250), 0x45) = 0;
-        u32 sound = id;
-        void* obj = PTR(p, 0x1250);
-        ((PlayerSoundHandle*)obj)->play(&sound);
-    } else if (S32(p, 0x3b4) == 8) {
-        U8(PTR(p, 0x1250), 0x44) = 1;
-        U8(PTR(p, 0x1250), 0x45) = 3;
-        u32 sound = id;
-        void* obj = PTR(p, 0x1250);
-        ((PlayerSoundHandle*)obj)->play(&sound);
+    } else if (S32(player, 0x3b4) < 8) {
+        U8(PTR(player, 0x1250), 0x44) = 0;
+        if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(player, 0x1250), 0x45) = 2;
+        else U8(PTR(player, 0x1250), 0x45) = 0;
+        u32 soundRequest = soundId;
+        void* soundHandle = PTR(player, 0x1250);
+        ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
+    } else if (S32(player, 0x3b4) == 8) {
+        U8(PTR(player, 0x1250), 0x44) = 1;
+        U8(PTR(player, 0x1250), 0x45) = 3;
+        u32 soundRequest = soundId;
+        void* soundHandle = PTR(player, 0x1250);
+        ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
     } else {
-        char* manager = fn_802D6A9C();
-        if (S32(p, 0x3b4) < S32(manager, 0x54)) {
-        U8(PTR(p, 0x1254), 0x44) = 1;
-        if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(p, 0x1254), 0x45) = 2;
-        else U8(PTR(p, 0x1254), 0x45) = 1;
-        u32 sound = id;
-        void* obj = PTR(p, 0x1254);
-        ((PlayerSoundHandle*)obj)->play(&sound);
-    } else {
-        U8(PTR(p, 0x1254), 0x44) = 1;
-        U8(PTR(p, 0x1254), 0x45) = 2;
-        u32 sound = id;
-        void* obj = PTR(p, 0x1254);
-        ((PlayerSoundHandle*)obj)->play(&sound);
+        char* roomManager = fn_802D6A9C();
+        if (S32(player, 0x3b4) < S32(roomManager, 0x54)) {
+            U8(PTR(player, 0x1254), 0x44) = 1;
+            if (fn_802D7948(fn_802D6A9C()) == 1) U8(PTR(player, 0x1254), 0x45) = 2;
+            else U8(PTR(player, 0x1254), 0x45) = 1;
+            u32 soundRequest = soundId;
+            void* soundHandle = PTR(player, 0x1254);
+            ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
+        } else {
+            U8(PTR(player, 0x1254), 0x44) = 1;
+            U8(PTR(player, 0x1254), 0x45) = 2;
+            u32 soundRequest = soundId;
+            void* soundHandle = PTR(player, 0x1254);
+            ((PlayerSoundHandle*)soundHandle)->play(&soundRequest);
         }
     }
 }
