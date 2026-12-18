@@ -1357,61 +1357,62 @@ void fn_80292E90(char* p) {
     fn_8024F0E8(p, 0x2000c);
 }
 
-extern "C" void fn_80292ECC(char* p) {
-    if (S32(p, 0x3b4) < 8) {
-        JGeometry::TVec3<f32> pos = VEC(p, 8);
-        pos.y -= lbl_80540640;
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &pos);
+// Play the player's warp-in effects, then release the state lock and resume control.
+extern "C" void fn_80292ECC(char* player) {
+    if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
+        JGeometry::TVec3<f32> focus = VEC(player, WARP_POSITION);
+        focus.y -= lbl_80540640;
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &focus);
     }
-    if (U8(p, 0x3fc) < 0x3c) U8(p, 0x3fc)++;
-    if ((S32(p, 0xce4) == S32(p, 0xce0) || (u8)fn_80240670(p) || !fn_80303750(S32(p, 4))) &&
-        U8(p, 0x3fc) >= 0x3c) {
-        if (U8(p, 0x3fc) == 0x3c) {
-            if (S32(p, 0xce0) >= 8) {
-                SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x545, 1, 1, 0, 0, 1, lbl_80540600);
-                switch (S32(p, 4)) {
+    if (U8(player, WARP_FRAMES) < WARP_ARRIVE_EFFECT_FRAME) U8(player, WARP_FRAMES)++;
+    if ((S32(player, WARP_DESTINATION_ROOM) == S32(player, WARP_SOURCE_ROOM) || (u8)fn_80240670(player) || !fn_80303750(S32(player, WARP_PLAYER_INDEX))) &&
+        U8(player, WARP_FRAMES) >= WARP_ARRIVE_EFFECT_FRAME) {
+        if (U8(player, WARP_FRAMES) == WARP_ARRIVE_EFFECT_FRAME) {
+            if (S32(player, WARP_SOURCE_ROOM) >= WARP_TV_ROOM_COUNT) {
+                SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_START, 1, 1, 0, 0, 1, lbl_80540600);
+                switch (S32(player, WARP_PLAYER_INDEX)) {
                 case 0:
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x140, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x141, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x142, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER0_A, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER0_B, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER0_C, 1, 1, 0, 0, 1, lbl_80540600);
                     break;
                 case 1:
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x147, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x148, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x149, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER1_A, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER1_B, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER1_C, 1, 1, 0, 0, 1, lbl_80540600);
                     break;
                 case 2:
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x13d, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x13e, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x13f, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER2_A, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER2_B, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER2_C, 1, 1, 0, 0, 1, lbl_80540600);
                     break;
                 case 3:
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x144, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x145, 1, 1, 0, 0, 1, lbl_80540600);
-                    SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x146, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER3_A, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER3_B, 1, 1, 0, 0, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_PLAYER3_C, 1, 1, 0, 0, 1, lbl_80540600);
                     break;
                 }
-                SpawnParticleEffect(S32(p, 0xce4), p + 0xcd4, 0x143, 1, 1, 0, 0, 1, lbl_80540600);
-                fn_8024F0E8(p, 0x20020);
+                SpawnParticleEffect(S32(player, WARP_DESTINATION_ROOM), player + WARP_DESTINATION_POSITION, WARP_EFFECT_ARRIVE_END, 1, 1, 0, 0, 1, lbl_80540600);
+                fn_8024F0E8(player, 0x20020);
             }
-            fn_8024F0E8(p, 0x2002f);
-            fn_8024F0E8(p, 0x20021);
+            fn_8024F0E8(player, 0x2002f);
+            fn_8024F0E8(player, 0x20021);
         }
-        U8(p, 0x3fc)++;
-        if (U8(p, 0x3fc) >= 0xab) {
-            F32(p, 0x10) = lbl_805405B4;
-            U8(p, 0x124d) = 0;
-            if ((u8)fn_8025F684(p)) fn_80251AEC(p, 0x12);
-            else fn_80251AEC(p, 0);
-            S32(p, 0x3dc) = 2;
-            S32(p, 0x3e8) = 2;
-            fn_80241454(p, 1);
+        U8(player, WARP_FRAMES)++;
+        if (U8(player, WARP_FRAMES) >= WARP_ARRIVE_RESUME_FRAME) {
+            F32(player, WARP_POSITION_Z) = lbl_805405B4;
+            U8(player, WARP_STATE_LOCKED) = 0;
+            if ((u8)fn_8025F684(player)) fn_80251AEC(player, 0x12);
+            else fn_80251AEC(player, 0);
+            S32(player, 0x3dc) = 2;
+            S32(player, 0x3e8) = 2;
+            fn_80241454(player, 1);
         }
     }
-    F32(p, 0x2f4) = F32(p, 8);
-    F32(p, 0x2f8) = F32(p, 0xc);
-    F32(p, 0x2fc) = F32(p, 0x10);
-    F32(p, 0x2fc) += lbl_805405A8;
+    F32(player, WARP_CARRY_POSITION_X) = F32(player, WARP_POSITION_X);
+    F32(player, WARP_CARRY_POSITION_Y) = F32(player, WARP_POSITION_Y);
+    F32(player, WARP_CARRY_POSITION_Z) = F32(player, WARP_POSITION_Z);
+    F32(player, WARP_CARRY_POSITION_Z) += lbl_805405A8;
 }
 
 void fn_802932BC(char* p) {
