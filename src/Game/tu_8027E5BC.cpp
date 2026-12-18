@@ -2066,107 +2066,109 @@ void fn_80290E90(char*);
 void fn_80290D58(char*);
 s32 fn_8024189C(char*);
 s32 fn_80138A30(void*);
-void fn_80283948(char* p) {
-    if (U8(p, 0xce8) == 1) {
-        S32(p, 0x3b4) = S32(p, 0xce4);
-        VEC(p, 0x8) = VEC(p, 0xcd4);
-        if (S32(p, 0xce4) == S32(p, 0xce0) || Player_IsLinked(p) || !(u8)fn_80303750(S32(p, 0x4))) {
-        fn_8030BD3C(PTR(p, 0xbec), S32(p, 0x4));
-        fn_80290E90(p);
-        fn_80290D58(p);
-        } else { return; }
-    }
-    if (fn_8024189C(p) <= 0) {
-        U8(p, 0x124d) = 0;
-        fn_80251AEC(p, 0x33);
-    } else if (S32(p, 0x1178) == 2) {
-        U8(p, 0x3fc) += 1;
-        if (U8(p, 0x3fc) >= 0x24) {
-            U8(p, 0x3fc) = 0;
-        }
-        if (U8(p, 0x3fc) < 6) {
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) < 0xc) {
-            U8(p, 0x3fd) = 1;
-        } else if (U8(p, 0x3fc) < 0x12) {
-            U8(p, 0x3fd) = 0;
-        } else if (U8(p, 0x3fc) < 0x18) {
-            U8(p, 0x3fd) = 2;
-        } else if (U8(p, 0x3fc) < 0x1e) {
-            U8(p, 0x3fd) = 3;
+void fn_80283948(char* player) { // Update the state 0x49 animation and respond to directional input.
+    if (U8(player, 0xce8) == 1) {
+        S32(player, WARP_ROOM) = S32(player, WARP_DESTINATION_ROOM);
+        VEC(player, WARP_POSITION) = VEC(player, WARP_DESTINATION_POSITION);
+        if (S32(player, WARP_DESTINATION_ROOM) == S32(player, WARP_SOURCE_ROOM) || Player_IsLinked(player) || !(u8)fn_80303750(S32(player, WARP_PLAYER_INDEX))) {
+            fn_8030BD3C(PTR(player, WARP_ROOM_VIEW), S32(player, WARP_PLAYER_INDEX));
+            fn_80290E90(player);
+            fn_80290D58(player);
         } else {
-            U8(p, 0x3fd) = 2;
+            return;
+        }
+    }
+    if (fn_8024189C(player) <= 0) {
+        U8(player, WARP_STATE_LOCKED) = 0;
+        fn_80251AEC(player, 0x33);
+    } else if (S32(player, 0x1178) == 2) {
+        U8(player, WARP_FRAMES) += 1;
+        if (U8(player, WARP_FRAMES) >= 0x24) {
+            U8(player, WARP_FRAMES) = 0;
+        }
+        if (U8(player, WARP_FRAMES) < 6) {
+            U8(player, WARP_ANIMATION_PHASE) = 0;
+        } else if (U8(player, WARP_FRAMES) < 0xc) {
+            U8(player, WARP_ANIMATION_PHASE) = 1;
+        } else if (U8(player, WARP_FRAMES) < 0x12) {
+            U8(player, WARP_ANIMATION_PHASE) = 0;
+        } else if (U8(player, WARP_FRAMES) < 0x18) {
+            U8(player, WARP_ANIMATION_PHASE) = 2;
+        } else if (U8(player, WARP_FRAMES) < 0x1e) {
+            U8(player, WARP_ANIMATION_PHASE) = 3;
+        } else {
+            U8(player, WARP_ANIMATION_PHASE) = 2;
         }
     } else {
-        if ((u32)fn_80246D1C(p, 0xf) != 0) {
-            U8(p, 0x3fc) += 1;
-            U8(p, 0x3fa) = 0;
-            U8(p, 0x3f8) = 0;
-            U8(p, 0x3f9) += 1;
-            if (S32(p, 0x1178) == 1) {
+        if ((u32)fn_80246D1C(player, 0xf) != 0) {
+            U8(player, WARP_FRAMES) += 1;
+            U8(player, 0x3fa) = 0;
+            U8(player, 0x3f8) = 0;
+            U8(player, 0x3f9) += 1;
+            if (S32(player, 0x1178) == 1) {
                 if (fn_80138A30(lbl_8053AAF8) <= 1) {
-                    if (U8(p, 0x3fc) >= 0xf) {
-                        U8(p, 0x124d) = 0;
-                        fn_80251AEC(p, 0);
+                    if (U8(player, WARP_FRAMES) >= 0xf) {
+                        U8(player, WARP_STATE_LOCKED) = 0;
+                        fn_80251AEC(player, 0);
                     }
-                } else if (U8(p, 0x3fc) >= 0x1e) {
-                    U8(p, 0x124d) = 0;
-                    fn_80251AEC(p, 0);
+                } else if (U8(player, WARP_FRAMES) >= 0x1e) {
+                    U8(player, WARP_STATE_LOCKED) = 0;
+                    fn_80251AEC(player, 0);
                 }
             }
         } else {
-            U8(p, 0x3fa) += 1;
-            if (U8(p, 0x3fa) >= 0x14) {
-                U8(p, 0x3fa) = 0;
-                if (U8(p, 0x3fc) != 0) {
-                    U8(p, 0x3fc) -= 1;
+            U8(player, 0x3fa) += 1;
+            if (U8(player, 0x3fa) >= 0x14) {
+                U8(player, 0x3fa) = 0;
+                if (U8(player, WARP_FRAMES) != 0) {
+                    U8(player, WARP_FRAMES) -= 1;
                 }
             }
         }
-        if (S32(p, 0x1178) == 0) {
-            if (U8(p, 0x3fc) < 4) {
-                U8(p, 0x3f8) += 1;
-                if (U8(p, 0x3f8) >= 5) {
-                    U8(p, 0x3f8) = 0;
-                    U8(p, 0x3f9) += 1;
+        if (S32(player, 0x1178) == 0) {
+            if (U8(player, WARP_FRAMES) < 4) {
+                U8(player, 0x3f8) += 1;
+                if (U8(player, 0x3f8) >= 5) {
+                    U8(player, 0x3f8) = 0;
+                    U8(player, 0x3f9) += 1;
                 }
-                U8(p, 0x3fd) = 0;
+                U8(player, WARP_ANIMATION_PHASE) = 0;
             } else {
-                U8(p, 0x3f8) += 1;
-                if (U8(p, 0x3f8) >= 6) {
-                    U8(p, 0x3f8) = 0;
-                    U8(p, 0x3f9) += 1;
+                U8(player, 0x3f8) += 1;
+                if (U8(player, 0x3f8) >= 6) {
+                    U8(player, 0x3f8) = 0;
+                    U8(player, 0x3f9) += 1;
                 }
-                if ((U8(p, 0x3f9) & 3) == 1) {
-                    U8(p, 0x3fd) = 1;
-                } else if ((U8(p, 0x3f9) & 3) == 3) {
-                    U8(p, 0x3fd) = 2;
+                if ((U8(player, 0x3f9) & 3) == 1) {
+                    U8(player, WARP_ANIMATION_PHASE) = 1;
+                } else if ((U8(player, 0x3f9) & 3) == 3) {
+                    U8(player, WARP_ANIMATION_PHASE) = 2;
                 } else {
-                    U8(p, 0x3fd) = 0;
+                    U8(player, WARP_ANIMATION_PHASE) = 0;
                 }
             }
-        } else if (U8(p, 0x3fc) < 4) {
-            U8(p, 0x3f8) += 1;
-            if (U8(p, 0x3f8) >= 5) {
-                U8(p, 0x3f8) = 0;
-                U8(p, 0x3f9) += 1;
+        } else if (U8(player, WARP_FRAMES) < 4) {
+            U8(player, 0x3f8) += 1;
+            if (U8(player, 0x3f8) >= 5) {
+                U8(player, 0x3f8) = 0;
+                U8(player, 0x3f9) += 1;
             }
-            U8(p, 0x3fd) = U8(p, 0x3f9) & 1;
+            U8(player, WARP_ANIMATION_PHASE) = U8(player, 0x3f9) & 1;
         } else {
-            U8(p, 0x3f8) += 1;
-            if (U8(p, 0x3f8) >= 6) {
-                U8(p, 0x3f8) = 0;
-                U8(p, 0x3f9) += 1;
+            U8(player, 0x3f8) += 1;
+            if (U8(player, 0x3f8) >= 6) {
+                U8(player, 0x3f8) = 0;
+                U8(player, 0x3f9) += 1;
             }
-            if ((U8(p, 0x3f9) & 3) == 1) {
-                U8(p, 0x3fd) = 3;
-            } else if ((U8(p, 0x3f9) & 3) == 3) {
-                U8(p, 0x3fd) = 4;
+            if ((U8(player, 0x3f9) & 3) == 1) {
+                U8(player, WARP_ANIMATION_PHASE) = 3;
+            } else if ((U8(player, 0x3f9) & 3) == 3) {
+                U8(player, WARP_ANIMATION_PHASE) = 4;
             } else {
-                U8(p, 0x3fd) = 2;
+                U8(player, WARP_ANIMATION_PHASE) = 2;
             }
         }
-        fn_8027EB04(p);
+        fn_8027EB04(player);
     }
 }
 
