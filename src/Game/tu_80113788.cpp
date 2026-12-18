@@ -598,58 +598,59 @@ extern "C" void fn_80113EC4(char* this_, s32 state) {
     *(s32*)(self+0x23c)=state;
 }
 #pragma opt_common_subs reset
-extern "C" void fn_80114860(char* this_) {
-    s32 v = *(s32*)((u8*)fn_8011921C() + 8);
-    switch (*(s32*)(this_ + 0x238)) {
+// Advance the actor's scripted state at the scheduled demo frames for its variant.
+extern "C" void fn_80114860(char* actor) {
+    s32 demoFrame = *(s32*)((u8*)fn_8011921C() + 8);
+    switch (*(s32*)(actor + 0x238)) {
     case 0: {
-        if (v == lbl_8046486C[2]) {
-            ((StateActor80113788*)this_)->setState(2);
-        } else if (v == lbl_8046486C[3]) {
-            ((StateActor80113788*)this_)->setState(3);
-        } else if (v == lbl_8046486C[4]) {
-            ((StateActor80113788*)this_)->setState(4);
-        } else if (v == lbl_8046486C[5]) {
-            ((StateActor80113788*)this_)->setState(5);
-        } else if (v == lbl_8046486C[6]) {
-            ((StateActor80113788*)this_)->setState(6);
-        } else if (v == lbl_8046486C[7]) {
-            ((StateActor80113788*)this_)->setState(7);
-        } else if (v == lbl_8046486C[9]) {
-            ((StateActor80113788*)this_)->setState(9);
-        } else if (v == lbl_8046486C[11]) {
-            ((StateActor80113788*)this_)->setState(11);
-        } else if (v == lbl_8046486C[12]) {
-            ((StateActor80113788*)this_)->setState(12);
-        } else if (v == lbl_8046486C[13]) {
-            ((StateActor80113788*)this_)->setState(13);
-        } else if (v == lbl_8046486C[14]) {
-            ((StateActor80113788*)this_)->setState(14);
-        } else if (v == lbl_8046486C[15]) {
-            ((StateActor80113788*)this_)->setState(15);
-        } else if (v == lbl_8046486C[16]) {
-            ((StateActor80113788*)this_)->setState(16);
-        } else if (v == lbl_8046486C[17]) {
-            ((StateActor80113788*)this_)->setState(17);
+        if (demoFrame == lbl_8046486C[2]) {
+            ((StateActor80113788*)actor)->setState(2);
+        } else if (demoFrame == lbl_8046486C[3]) {
+            ((StateActor80113788*)actor)->setState(3);
+        } else if (demoFrame == lbl_8046486C[4]) {
+            ((StateActor80113788*)actor)->setState(4);
+        } else if (demoFrame == lbl_8046486C[5]) {
+            ((StateActor80113788*)actor)->setState(5);
+        } else if (demoFrame == lbl_8046486C[6]) {
+            ((StateActor80113788*)actor)->setState(6);
+        } else if (demoFrame == lbl_8046486C[7]) {
+            ((StateActor80113788*)actor)->setState(7);
+        } else if (demoFrame == lbl_8046486C[9]) {
+            ((StateActor80113788*)actor)->setState(9);
+        } else if (demoFrame == lbl_8046486C[11]) {
+            ((StateActor80113788*)actor)->setState(11);
+        } else if (demoFrame == lbl_8046486C[12]) {
+            ((StateActor80113788*)actor)->setState(12);
+        } else if (demoFrame == lbl_8046486C[13]) {
+            ((StateActor80113788*)actor)->setState(13);
+        } else if (demoFrame == lbl_8046486C[14]) {
+            ((StateActor80113788*)actor)->setState(14);
+        } else if (demoFrame == lbl_8046486C[15]) {
+            ((StateActor80113788*)actor)->setState(15);
+        } else if (demoFrame == lbl_8046486C[16]) {
+            ((StateActor80113788*)actor)->setState(16);
+        } else if (demoFrame == lbl_8046486C[17]) {
+            ((StateActor80113788*)actor)->setState(17);
         }
     }
     break;
     default: {
-        if (v == lbl_8046486C[2]) {
-            ((StateActor80113788*)this_)->setState(2);
-        } else if (v == lbl_8046486C[3]) {
-            ((StateActor80113788*)this_)->setState(3);
-        } else if (v == lbl_8046486C[4]) {
-            ((StateActor80113788*)this_)->setState(4);
-        } else if (v == lbl_8046486C[5]) {
-            ((StateActor80113788*)this_)->setState(5);
-        } else if (v == lbl_8046486C[6]) {
-            ((StateActor80113788*)this_)->setState(6);
-        } else if (v == lbl_8046486C[7]) {
-            ((StateActor80113788*)this_)->setState(7);
-        } else if (v == lbl_8046486C[9]) {
-            ((StateActor80113788*)this_)->setState(9);
-        } else if (v == lbl_8046486C[10]) {
-            ((StateActor80113788*)this_)->setState(10);
+        if (demoFrame == lbl_8046486C[2]) {
+            ((StateActor80113788*)actor)->setState(2);
+        } else if (demoFrame == lbl_8046486C[3]) {
+            ((StateActor80113788*)actor)->setState(3);
+        } else if (demoFrame == lbl_8046486C[4]) {
+            ((StateActor80113788*)actor)->setState(4);
+        } else if (demoFrame == lbl_8046486C[5]) {
+            ((StateActor80113788*)actor)->setState(5);
+        } else if (demoFrame == lbl_8046486C[6]) {
+            ((StateActor80113788*)actor)->setState(6);
+        } else if (demoFrame == lbl_8046486C[7]) {
+            ((StateActor80113788*)actor)->setState(7);
+        } else if (demoFrame == lbl_8046486C[9]) {
+            ((StateActor80113788*)actor)->setState(9);
+        } else if (demoFrame == lbl_8046486C[10]) {
+            ((StateActor80113788*)actor)->setState(10);
         }
     }
     break;
