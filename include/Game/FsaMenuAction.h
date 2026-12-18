@@ -32,6 +32,52 @@ struct FsaPlayerJoinMenu {
     u8 mJoinPromptPhase;
 };
 
+// Fields of the menu that picks the number of players and waits for their Game Boy Advances.
+struct FsaPlayerLinkMenu {
+    /* 0x000 */ u8 unk_000[0x08];
+    /* 0x008 */ J2DPane* mScreen;
+    /* 0x00C */ u8 unk_00C[0x6C];
+    /* 0x078 */ FsaMenuAction* mPlayerActions[4];
+    /* 0x088 */ f32 mLinkEffectPos[3];
+    /* 0x094 */ u8 unk_094[0x118];
+    /* 0x1AC */ s32 mPlayerCountChoice; // players wanted, minus two
+    /* 0x1B0 */ u8 unk_1B0[0x10];
+    /* 0x1C0 */ s32 mLinkedPlayers;
+    /* 0x1C4 */ s32 mState;
+    /* 0x1C8 */ s32 mPreviousState;
+    /* 0x1CC */ u8 unk_1CC[0x44];
+    /* 0x210 */ s32 mPlayerLinkFrames[4]; // since the player's GBA was connected
+    /* 0x220 */ u8 unk_220[0x28];
+    /* 0x248 */ s16 mCycleFrame248;
+    /* 0x24A */ s16 mCycleFrame24A;
+    /* 0x24C */ u8 unk_24C[0x10];
+    /* 0x25C */ u8 mMessagePhase;         // FsaPlayerLinkMessagePhase
+    /* 0x25D */ u8 unk_25D[0xF3];
+    /* 0x350 */ s32 mResult;
+};
+
+enum FsaPlayerLinkMessagePhase {
+    FSA_LINK_MESSAGE_ENTERING = 0,
+    FSA_LINK_MESSAGE_WAITING = 1,
+    FSA_LINK_MESSAGE_LEAVING = 2,
+    FSA_LINK_MESSAGE_LEAVING_MENU = 3
+};
+
+enum {
+    FSA_LINK_MENU_STATE_WAIT_FOR_PLAYERS = 5,
+    FSA_LINK_CYCLE_FRAMES = 100,
+    FSA_LINK_INTRO_FRAME = 11,
+    FSA_LINK_EFFECT_FRAME = 36,
+    FSA_LINK_LOOP_START_FRAME = 100,
+    FSA_LINK_LOOP_END_FRAME = 130,
+    FSA_LINK_INTRO_ACTION = 0x10001,
+    FSA_LINK_EFFECT_ACTION = 0x2000E,
+    FSA_LINK_EFFECT_A = 0xcb,
+    FSA_LINK_EFFECT_B = 0xcc,
+    FSA_LINK_SOUND_CONFIRM = 0xb,
+    FSA_LINK_SOUND_CANCEL = 0xc
+};
+
 enum FsaPlayerJoinPromptPhase {
     FSA_JOIN_PROMPT_ENTERING = 0,
     FSA_JOIN_PROMPT_WAITING = 1,
