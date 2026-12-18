@@ -497,62 +497,69 @@ static inline void ReleaseSlot(void** slot) {
     }
     *slot = 0;
 }
+// Chooses the spot of the screen each player's window is shown at: the first in the player's order of
+// preference that isn't taken by another player and doesn't cover any player on the TV. A window keeps
+// its spot for a second, then has to look for a different one.
 extern "C" void fn_8042165C(HudSpotState* this_) {
-    f32 pos[2];
+    f32 screenPos[2];
 
-    for (s32 i = 0; i < 4; i++) {
-        this_->blocked[i] = 0;
+    for (s32 player = 0; player < HUD_SPOT_PLAYER_COUNT; player++) {
+        this_->blocked[player] = 0;
     }
-    for (s32 i = 0; i < 4; i++) {
-        s32 mask = 1 << i;
-        u32 active = lbl_8053AAF8[0x82] & (u8)mask;
-        u32 on = (-active | active) >> 31;
-        if (on && !fn_8022C8EC(i)) {
-            for (s32 k = 0; k < 4; k++) {
-                if (k != i) this_->blocked[k] |= (u16)mask;
+
+    // Find out which spots are blocked for whom.
+    for (s32 player = 0; player < HUD_SPOT_PLAYER_COUNT; player++) {
+        s32 playerBit = 1 << player;
+        u32 playing = lbl_8053AAF8[0x82] & (u8)playerBit;
+        u32 isPlaying = (-playing | playing) >> 31; // playing != 0
+        if (isPlaying && !fn_8022C8EC(player)) {
+            // spots 0-3 are the players' own corners: the others keep out
+            for (s32 other = 0; other < HUD_SPOT_PLAYER_COUNT; other++) {
+                if (other != player) this_->blocked[other] |= (u16)playerBit;
             }
-            if (fn_8023DE58(i) < 8) {
-                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(i), 0, 0, pos);
-                for (s32 j = 0; j < 10; j++) {
-                    if (!fn_8043DF24(lbl_8053AED0, hudSpotX[j], hudSpotY[j], pos[0], pos[1], lbl_80543A40)) {
-                        for (s32 k = 0; k < 4; k++) {
-                            this_->blocked[k] |= (u16)(1 << j);
+            if (fn_8023DE58(player) < HUD_SPOT_TV_ROOM_COUNT) {
+                fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(player), 0, 0, screenPos);
+                for (s32 spot = 0; spot < HUD_SPOT_COUNT; spot++) {
+                    // would a window there cover the player?
+                    if (!fn_8043DF24(lbl_8053AED0, hudSpotX[spot], hudSpotY[spot], screenPos[0], screenPos[1], lbl_80543A40)) {
+                        for (s32 other = 0; other < HUD_SPOT_PLAYER_COUNT; other++) {
+                            this_->blocked[other] |= (u16)(1 << spot);
                         }
                     }
                 }
             }
         }
-        if (this_->spot[i] != 0xff) {
-            for (s32 k = 0; k < 4; k++) {
-                if (k != i) this_->blocked[k] |= (u16)(1 << this_->spot[i]);
+        if (this_->spot[player] != HUD_SPOT_NONE) {
+            for (s32 other = 0; other < HUD_SPOT_PLAYER_COUNT; other++) {
+                if (other != player) this_->blocked[other] |= (u16)(1 << this_->spot[player]);
             }
         }
     }
 
-    for (s32 i = 0; i < 4; i++) {
-        if ((lbl_8053AAF8[0x82] & (u8)(1 << i)) != 0 && !fn_8022C8EC(i) && fn_8023DE58(i) < 8) {
-            for (s32 j = 0; j < 10; j++) {
-                if ((this_->blocked[i] & (u16)(1 << hudSpotOrder[i][j])) == 0) {
-                    if (this_->lastSpot[i] != hudSpotOrder[i][j] && this_->spot[i] == 0xff) {
-                        this_->spot[i] = hudSpotOrder[i][j];
-                        this_->timers[i] = 0;
-                        for (s32 k = 0; k < 4; k++) {
-                            this_->blocked[k] |= (u16)(1 << this_->spot[i]);
+    for (s32 player = 0; player < HUD_SPOT_PLAYER_COUNT; player++) {
+        if ((lbl_8053AAF8[0x82] & (u8)(1 << player)) != 0 && !fn_8022C8EC(player) && fn_8023DE58(player) < HUD_SPOT_TV_ROOM_COUNT) {
+            for (s32 choice = 0; choice < HUD_SPOT_COUNT; choice++) {
+                if ((this_->blocked[player] & (u16)(1 << hudSpotOrder[player][choice])) == 0) {
+                    if (this_->lastSpot[player] != hudSpotOrder[player][choice] && this_->spot[player] == HUD_SPOT_NONE) {
+                        this_->spot[player] = hudSpotOrder[player][choice];
+                        this_->timers[player] = 0;
+                        for (s32 other = 0; other < HUD_SPOT_PLAYER_COUNT; other++) {
+                            this_->blocked[other] |= (u16)(1 << this_->spot[player]);
                         }
                     }
                     break;
                 }
             }
-            if (this_->spot[i] != 0xff) {
-                this_->timers[i]++;
-                if (this_->timers[i] >= 60) {
-                    this_->lastSpot[i] = this_->spot[i];
-                    this_->spot[i] = 0xff;
+            if (this_->spot[player] != HUD_SPOT_NONE) {
+                this_->timers[player]++;
+                if (this_->timers[player] >= HUD_SPOT_STAY_FRAMES) {
+                    this_->lastSpot[player] = this_->spot[player];
+                    this_->spot[player] = HUD_SPOT_NONE;
                 }
-            } else if (this_->timers[i] != 0) {
-                this_->timers[i]++;
-                if (this_->timers[i] >= 120) {
-                    this_->timers[i] = 0;
+            } else if (this_->timers[player] != 0) {
+                this_->timers[player]++;
+                if (this_->timers[player] >= HUD_SPOT_PAUSE_FRAMES) {
+                    this_->timers[player] = 0;
                 }
             }
         }
