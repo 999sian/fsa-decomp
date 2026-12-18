@@ -92,47 +92,49 @@ extern "C" void fn_80458880(void* mgr, u32 p, int v);
 extern "C" void fn_80434370(char* this_);
 extern "C" void fn_80434724(char* this_);
 extern "C" void fn_80435E20(char* this_);
-extern "C" void fn_80434370(char* this_) {
-    f32 f31;
-    f31 = *(f32*)((char*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031) + 0x11c);
-    f31 = f31 / (f32)((VtSlots*)*(void**)((char*)lbl_8053AD78 + 0x154))->s10();
-    s16 idx = *(s16*)(this_ + 0x5a);
-    if (idx == 0) {
-        if (*(u8*)(this_ + 0x68) == 1) {
-            *(u8*)(this_ + 0x68) = 0;
-            *(f32*)(this_ + 0x48) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfd, 0, 0, 0);
+// Toggle the selected option and refresh its text and centering offset.
+extern "C" void fn_80434370(char* menuData) {
+    MenuOptionText* menu = (MenuOptionText*)menuData;
+    f32 textScale;
+    textScale = ((J2DTextBox*)menu->screen->search(MENU_OPTION_FIRST_TAG))->mFontSize.x;
+    textScale = textScale / (f32)((MenuMessageFontLayout*)lbl_8053AD78)->font->getCellWidth();
+    s16 selectedRow = menu->selectedRow;
+    if (selectedRow == 0) {
+        if (menu->choices[0] == 1) {
+            menu->choices[0] = 0;
+            menu->textWidths[0] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_FIRST_TAG))->getStringPtr(), MENU_OPTION_DISABLED, 0, 0, 0);
         } else {
-            *(u8*)(this_ + 0x68) = 1;
-            *(f32*)(this_ + 0x48) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613031))->getStringPtr(), 0xfc, 0, 0, 0);
+            menu->choices[0] = 1;
+            menu->textWidths[0] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_FIRST_TAG))->getStringPtr(), MENU_OPTION_ENABLED, 0, 0, 0);
         }
-        *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613031)->getWidth() - *(f32*)(this_ + 0x48) * f31) / 2.0f;
-    } else if (idx == 1) {
-        if (*(u8*)(this_ + 0x6c) == 0) {
-            if (*(u8*)(this_ + 0x69) == 1) {
-                *(u8*)(this_ + 0x69) = 0;
-                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfd, 0, 0, 0);
+        menu->textCenterOffset = (menu->screen->search(MENU_OPTION_FIRST_TAG)->getWidth() - menu->textWidths[0] * textScale) / 2.0f;
+    } else if (selectedRow == 1) {
+        if (menu->hasThirdRow == 0) {
+            if (menu->choices[1] == 1) {
+                menu->choices[1] = 0;
+                menu->textWidths[1] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_SECOND_TAG))->getStringPtr(), MENU_OPTION_DISABLED, 0, 0, 0);
             } else {
-                *(u8*)(this_ + 0x69) = 1;
-                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfc, 0, 0, 0);
+                menu->choices[1] = 1;
+                menu->textWidths[1] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_SECOND_TAG))->getStringPtr(), MENU_OPTION_ENABLED, 0, 0, 0);
             }
         } else {
-            if (*(u8*)(this_ + 0x69) == 1) {
-                *(u8*)(this_ + 0x69) = 0;
-                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xff, 0, 0, 0);
+            if (menu->choices[1] == 1) {
+                menu->choices[1] = 0;
+                menu->textWidths[1] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_SECOND_TAG))->getStringPtr(), MENU_OPTION_ALTERNATE_B, 0, 0, 0);
             } else {
-                *(u8*)(this_ + 0x69) = 1;
-                *(f32*)(this_ + 0x4c) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613032))->getStringPtr(), 0xfe, 0, 0, 0);
+                menu->choices[1] = 1;
+                menu->textWidths[1] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_SECOND_TAG))->getStringPtr(), MENU_OPTION_ALTERNATE_A, 0, 0, 0);
             }
         }
-        *(f32*)(this_ + 0x40) = ((*(J2DScreen**)(this_ + 0x4))->search(0x54613032)->getWidth() - *(f32*)(this_ + 0x4c) * f31) / 2.0f;
-    } else if (idx == 2) {
-        if (*(u8*)(this_ + 0x6c) == 1) {
-            if (*(u8*)(this_ + 0x6a) == 1) {
-                *(u8*)(this_ + 0x6a) = 0;
-                *(f32*)(this_ + 0x50) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfd, 0, 0, 0);
+        menu->textCenterOffset = (menu->screen->search(MENU_OPTION_SECOND_TAG)->getWidth() - menu->textWidths[1] * textScale) / 2.0f;
+    } else if (selectedRow == 2) {
+        if (menu->hasThirdRow == 1) {
+            if (menu->choices[2] == 1) {
+                menu->choices[2] = 0;
+                menu->textWidths[2] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_THIRD_TAG))->getStringPtr(), MENU_OPTION_DISABLED, 0, 0, 0);
             } else {
-                *(u8*)(this_ + 0x6a) = 1;
-                *(f32*)(this_ + 0x50) = FormatMessageAndMeasure(((J2DTextBox*)((VtSlots*)*(void**)(this_ + 0x4))->s13((u64)0x54613033))->getStringPtr(), 0xfc, 0, 0, 0);
+                menu->choices[2] = 1;
+                menu->textWidths[2] = FormatMessageAndMeasure(((J2DTextBox*)menu->screen->search(MENU_OPTION_THIRD_TAG))->getStringPtr(), MENU_OPTION_ENABLED, 0, 0, 0);
             }
         }
     }
