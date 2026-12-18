@@ -13,7 +13,7 @@ struct Rupy : Actor {
     /* 0x240 */ u16 mFlyAngle;        // RUPY_FLY_TO_TARGET
     /* 0x242 */ u16 mFlyAngleOffset;
     /* 0x244 */ u16 field_244;
-    /* 0x248 */ s32 field_248;
+    /* 0x248 */ s32 mEsryVariant;     // RUPY_ESRY_*
     /* 0x24C */ s32 mLifetime;        // frames left
     /* 0x250 */ s32 mFrameTimer;
     /* 0x254 */ s32 mFrame;           // 0-3, of the glint
