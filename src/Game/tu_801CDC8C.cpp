@@ -535,101 +535,102 @@ static inline f32 DirectionInvSqrt(f32 lengthSquared) {
 }
 #pragma opt_lifetimes off
 #pragma fp_contract off
-extern "C" s32 fn_801CECF4(u8* this_, u32 name, f32 radius, f32 limit) {
-    f32 bestDist = *(f32*)__float_max;
-    f32 limitSq = limit * limit;
-    s32 index;
-    s32 result;
-    s32 best = -1;
-    u32 ok;
-    u8 found;
-    u8* scan;
-    s32 i;
-    JGeometry::TVec2<f32> dir;
-    scan = this_;
-    for (i = 0; i < 4; i++, scan += 0xc) {
-        found = 0;
-        if (fn_801CCFE4(i)) {
-            ok = 0;
-            switch (*(u32*)(this_ + 0x1a0)) {
-            case 0x4b45504f:
-            case 0x464c4f52:
-            case 0x46424745:
-            case 0x46414c4c:
-            case 0x48524d4e:
-            case 0x54494e4b:
-            case 0x534c4b32:
-            case 0x4e415649:
-            case 0x545a4f4b:
-                index = *(s32*)(this_ + 0x4);
-                s32 owner = fn_8023DE58(i);
-                if (owner == index) {
-                    ok = 1;
+extern "C" s32 fn_801CECF4(u8* shooter, u32 projectileId, f32 speed, f32 range) {
+    // Spawn a projectile aimed at the closest eligible player within range.
+    f32 nearestDistanceSq = *(f32*)__float_max;
+    f32 rangeSq = range * range;
+    s32 roomOrHandle;
+    s32 spawned;
+    s32 nearestPlayer = -1;
+    u32 roomMatches;
+    u8 canTargetPlayer;
+    u8* playerPositionSlot;
+    s32 playerIndex;
+    JGeometry::TVec2<f32> launchVelocity;
+    playerPositionSlot = shooter;
+    for (playerIndex = 0; playerIndex < 4; playerIndex++, playerPositionSlot += 0xc) {
+        canTargetPlayer = 0;
+        if (fn_801CCFE4(playerIndex)) {
+            roomMatches = 0;
+            switch (*(u32*)(shooter + 0x1a0)) {
+            case 'KEPO':
+            case 'FLOR':
+            case 'FBGE':
+            case 'FALL':
+            case 'HRMN':
+            case 'TINK':
+            case 'SLK2':
+            case 'NAVI':
+            case 'TZOK':
+                roomOrHandle = *(s32*)(shooter + 0x4);
+                s32 playerRoom = fn_8023DE58(playerIndex);
+                if (playerRoom == roomOrHandle) {
+                    roomMatches = 1;
                 }
                 break;
             default:
-                ok = fn_801F320C(this_, i);
+                roomMatches = fn_801F320C(shooter, playerIndex);
                 break;
             }
-            if ((u8)ok) {
-                switch (*(u32*)(this_ + 0x1a0)) {
-                case 0x4e415649:
-                case 0x48524d4e:
-                case 0x464c4f52:
-                case 0x46414c4c:
-                case 0x4b45504f:
-                case 0x544e4452:
-                case 0x54494e4b:
-                case 0x545a4f4b:
-                    if (fn_8022CAF8(i) == 4) {
-                        found = 1;
-                    } else if (!IsPlayerLinked(i)) {
-                        found = 1;
+            if ((u8)roomMatches) {
+                switch (*(u32*)(shooter + 0x1a0)) {
+                case 'NAVI':
+                case 'HRMN':
+                case 'FLOR':
+                case 'FALL':
+                case 'KEPO':
+                case 'TNDR':
+                case 'TINK':
+                case 'TZOK':
+                    if (fn_8022CAF8(playerIndex) == 4) {
+                        canTargetPlayer = 1;
+                    } else if (!IsPlayerLinked(playerIndex)) {
+                        canTargetPlayer = 1;
                     }
                     break;
                 default:
-                    found = 1;
+                    canTargetPlayer = 1;
                     break;
                 }
             }
         }
-        if (found) {
-            JGeometry::TVec2<f32> delta(*(f32*)(scan + 0x1ac) - *(f32*)(this_ + 0xc), *(f32*)(scan + 0x1b0) - *(f32*)(this_ + 0x10));
-            f32 d2 = delta.squared();
-            if (d2 < bestDist && (lbl_8053EFC4 == limit || d2 <= limitSq)) {
-                bestDist = d2;
-                best = i;
+        if (canTargetPlayer) {
+            JGeometry::TVec2<f32> delta(*(f32*)(playerPositionSlot + 0x1ac) - *(f32*)(shooter + 0xc), *(f32*)(playerPositionSlot + 0x1b0) - *(f32*)(shooter + 0x10));
+            f32 distanceSq = delta.squared();
+            if (distanceSq < nearestDistanceSq && (lbl_8053EFC4 == range || distanceSq <= rangeSq)) {
+                nearestDistanceSq = distanceSq;
+                nearestPlayer = playerIndex;
             }
         }
     }
-    if (best < 0) {
+    if (nearestPlayer < 0) {
         return 0;
     }
-    result = 0;
-    index = Actor_CreateByID(GetActorPool(), name, *(u32*)(this_ + 0x4), (f32*)(this_ + 0xc), 0, -1, -1);
-    if (index >= 0) {
-        void* obj = ActorPool_GetByHandle(GetActorPool(), index);
-        if (obj != 0) {
-            f32* target = (f32*)(this_ + 0x1ac + best * 0xc);
-            f32 dx = target[0] - *(f32*)(this_ + 0xc);
-            f32 dy = target[1] - *(f32*)(this_ + 0x10);
-            dir.x = dx;
-            dir.y = dy;
-            if (dir.squared() <= JGeometry::TUtilf::epsilon()) {
-                dir.x = lbl_8053EFC4;
-                dir.y = radius;
+    spawned = 0;
+    roomOrHandle = Actor_CreateByID(GetActorPool(), projectileId, *(u32*)(shooter + 0x4), (f32*)(shooter + 0xc), 0, -1, -1);
+    if (roomOrHandle >= 0) {
+        void* projectile = ActorPool_GetByHandle(GetActorPool(), roomOrHandle);
+        if (projectile != 0) {
+            f32* targetPosition = (f32*)(shooter + 0x1ac + nearestPlayer * 0xc);
+            f32 dx = targetPosition[0] - *(f32*)(shooter + 0xc);
+            f32 dy = targetPosition[1] - *(f32*)(shooter + 0x10);
+            launchVelocity.x = dx;
+            launchVelocity.y = dy;
+            if (launchVelocity.squared() <= JGeometry::TUtilf::epsilon()) {
+                launchVelocity.x = lbl_8053EFC4;
+                launchVelocity.y = speed;
             } else {
-                if (!(dir.squared() <= JGeometry::TUtilf::epsilon())) {
-                    f32 inv = DirectionInvSqrt(dir.squared());
-                    dir.scale(inv);
+                if (!(launchVelocity.squared() <= JGeometry::TUtilf::epsilon())) {
+                    f32 inverseLength = DirectionInvSqrt(launchVelocity.squared());
+                    launchVelocity.scale(inverseLength);
                 }
-                dir.scale(radius);
+                launchVelocity.scale(speed);
             }
-            fn_801D2CF0(obj, (f32*)&dir);
-            result = 1;
+            fn_801D2CF0(projectile, (f32*)&launchVelocity);
+            spawned = 1;
         }
     }
-    return result;
+    return spawned;
 }
 #pragma fp_contract reset
 #pragma opt_lifetimes reset
