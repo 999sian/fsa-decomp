@@ -1305,13 +1305,12 @@ void fn_802408C8(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
 }
 u8 fn_80233EDC(s32);
 #pragma opt_lifetimes off
-bool fn_80240B84(char* __restrict self) {
-    char* p = self;
-    if ((u8)isLinkOwnerOrdered(p)) {
-        return ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(S32(p, 0x4)));
+bool fn_80240B84(const s32* p) {
+    if ((u8)isLinkOwnerConst(p)) {
+        return ((bool (*)(s32))fn_80233EDC)(fn_8022EA0C(p[1]));
     }
     bool r = false;
-    if (S32(p, 0x1240) == 0x1b || S32(p, 0x1244) == 0x1b) {
+    if (p[0x1240 / 4] == 0x1b || p[0x1244 / 4] == 0x1b) {
         r = true;
     }
     return r;
@@ -5762,9 +5761,9 @@ void fn_80254744(char* p) {
             U16(p, 0x3c4) = 0x3d;
             break;
         case 1:
-            U16(p, 0x3c4) = 0x3e;
-            break;
+            goto defaultFrame;
         default:
+        defaultFrame:
             U16(p, 0x3c4) = 0x3e;
             break;
         case 3:
@@ -6111,7 +6110,7 @@ void fn_80254744(char* p) {
     if (U8(p, 0xcfe) == 1) {
         s32 row = S32(fn_802D6A9C(), 4);
         s32 col = S32(fn_802D6A9C(), 8);
-        if (!stageCleared(row, col)) {
+        if (stageCleared(row, col) == FALSE) {
             fn_8024DCD0(p);
             warpTo(p, V3(p, 0x8), 0xc3, 0xff, -0x80, -0x80, 1);
             fn_8037AE00(lbl_8053AD70);
