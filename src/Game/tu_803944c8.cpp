@@ -446,61 +446,63 @@ extern "C" void fn_80395480(MsgPop* animation, J2DPane* pane) {
 extern "C" const f32 lbl_80475D78[5];
 extern "C" const f32 lbl_80475D8C[5];
 
-// NONMATCHING (99.9%): add operand order for the cumulative durations.
-extern "C" void fn_80395834(MsgPop2* self, J2DPane* pane) {
-    s32 t0, t1, t2, t3, t4;
-    u32 alpha;
-    s16* dur = (s16*)(lbl_8050DB0C + 0x286);
-    t0 = dur[0];
-    t1 = dur[0] + dur[1];
-    t2 = t1 + dur[2];
-    t3 = t2 + dur[3];
-    t4 = t3 + dur[4];
-    self->timer++;
-    if (pane->getAlpha() < (alpha = self->alpha)) {
-        if (self->timer == 10) {
-            self->timer = 0;
-            pane->setAlpha(self->alpha);
+// The same animation as fn_80395480 for the window's other layout: fade in the prompt icon, then keep
+// squashing and stretching it. Phases go from one scale in the tables (lbl_80475D78 width, lbl_80475D8C height)
+// to the next, accelerating. The icon stays centered, with its bottom edge in place.
+extern "C" void fn_80395834(MsgPop2* animation, J2DPane* pane) {
+    s32 holdEnd, stretchEnd, reboundEnd, settleEnd, returnEnd;
+    u32 targetAlpha;
+    s16* phaseFrames = (s16*)(lbl_8050DB0C + MSG_POP_DURATIONS);
+    holdEnd = phaseFrames[0];
+    stretchEnd = phaseFrames[0] + phaseFrames[1];
+    reboundEnd = stretchEnd + phaseFrames[2];
+    settleEnd = reboundEnd + phaseFrames[3];
+    returnEnd = settleEnd + phaseFrames[4];
+    animation->timer++;
+    if (pane->getAlpha() < (targetAlpha = animation->alpha)) {
+        if (animation->timer == MSG_POP_FADE_IN_FRAMES) {
+            animation->timer = 0;
+            pane->setAlpha(animation->alpha);
         } else {
-            pane->setAlpha(alpha * (self->timer / 10.0f));
+            pane->setAlpha(targetAlpha * (animation->timer / 10.0f));
         }
     } else {
-        f32 sy;
-        f32 sx;
-        if (self->timer <= t0) {
-            sy = sx = 1.0f;
-        } else if (self->timer <= t1) {
-            f32 d = self->timer - t0;
-            f32 e = t1 - t0;
-            f32 r = (d * d) / (e * e);
-            sx = r * (lbl_80475D78[1] - lbl_80475D78[0]) + lbl_80475D78[0];
-            sy = r * (lbl_80475D8C[1] - lbl_80475D8C[0]) + lbl_80475D8C[0];
-        } else if (self->timer <= t2) {
-            f32 d = self->timer - t1;
-            f32 e = t2 - t1;
-            f32 r = (d * d) / (e * e);
-            sx = r * (lbl_80475D78[2] - lbl_80475D78[1]) + lbl_80475D78[1];
-            sy = r * (lbl_80475D8C[2] - lbl_80475D8C[1]) + lbl_80475D8C[1];
-        } else if (self->timer <= t3) {
-            f32 d = self->timer - t2;
-            f32 e = t3 - t2;
-            f32 r = (d * d) / (e * e);
-            sx = r * (lbl_80475D78[3] - lbl_80475D78[2]) + lbl_80475D78[2];
-            sy = r * (lbl_80475D8C[3] - lbl_80475D8C[2]) + lbl_80475D8C[2];
-        } else if (self->timer <= t4) {
-            f32 d = self->timer - t3;
-            f32 e = t4 - t3;
-            f32 r = (d * d) / (e * e);
-            sx = r * (lbl_80475D78[4] - lbl_80475D78[3]) + lbl_80475D78[3];
-            sy = r * (lbl_80475D8C[4] - lbl_80475D8C[3]) + lbl_80475D8C[3];
+        f32 scaleY;
+        f32 scaleX;
+        if (animation->timer <= holdEnd) {
+            scaleY = scaleX = 1.0f;
+        } else if (animation->timer <= stretchEnd) {
+            f32 elapsed = animation->timer - holdEnd;
+            f32 duration = stretchEnd - holdEnd;
+            f32 progress = (elapsed * elapsed) / (duration * duration);
+            scaleX = progress * (lbl_80475D78[1] - lbl_80475D78[0]) + lbl_80475D78[0];
+            scaleY = progress * (lbl_80475D8C[1] - lbl_80475D8C[0]) + lbl_80475D8C[0];
+        } else if (animation->timer <= reboundEnd) {
+            f32 elapsed = animation->timer - stretchEnd;
+            f32 duration = reboundEnd - stretchEnd;
+            f32 progress = (elapsed * elapsed) / (duration * duration);
+            scaleX = progress * (lbl_80475D78[2] - lbl_80475D78[1]) + lbl_80475D78[1];
+            scaleY = progress * (lbl_80475D8C[2] - lbl_80475D8C[1]) + lbl_80475D8C[1];
+        } else if (animation->timer <= settleEnd) {
+            f32 elapsed = animation->timer - reboundEnd;
+            f32 duration = settleEnd - reboundEnd;
+            f32 progress = (elapsed * elapsed) / (duration * duration);
+            scaleX = progress * (lbl_80475D78[3] - lbl_80475D78[2]) + lbl_80475D78[2];
+            scaleY = progress * (lbl_80475D8C[3] - lbl_80475D8C[2]) + lbl_80475D8C[2];
+        } else if (animation->timer <= returnEnd) {
+            f32 elapsed = animation->timer - settleEnd;
+            f32 duration = returnEnd - settleEnd;
+            f32 progress = (elapsed * elapsed) / (duration * duration);
+            scaleX = progress * (lbl_80475D78[4] - lbl_80475D78[3]) + lbl_80475D78[3];
+            scaleY = progress * (lbl_80475D8C[4] - lbl_80475D8C[3]) + lbl_80475D8C[3];
         } else {
-            sy = sx = 1.0f;
-            self->timer = 0;
+            scaleY = scaleX = 1.0f;
+            animation->timer = 0;
         }
-        f32 w = sx * self->w;
-        f32 h = sy * self->h;
-        pane->resize(w, h);
-        pane->move((self->x + self->w / 2) - w / 2, (self->y + self->h) - h);
+        f32 width = scaleX * animation->w;
+        f32 height = scaleY * animation->h;
+        pane->resize(width, height);
+        pane->move((animation->x + animation->w / 2) - width / 2, (animation->y + animation->h) - height);
     }
 }
 
