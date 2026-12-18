@@ -203,6 +203,13 @@ typedef ProcessorState_PPC_6xx_7xx ProcessorState_PPC;
 #define SPR_THRM2  1021
 #define SPR_FPECR  1022
 
+// SPR_HID2 bits TRK sets before touching the paired-single registers
+#define TRK_HID2_LSQE 0x80000000 // quantized load/store (psq_l, psq_st) enable
+#define TRK_HID2_PSE  0x20000000 // paired-single enable
+
+// Highest paired-single register number (PS0-PS31)
+#define TRK_LAST_PS_REGISTER 31
+
 // PPC exceptions
 // 0x000 is reserved
 #define PPC_SystemReset             0x100
