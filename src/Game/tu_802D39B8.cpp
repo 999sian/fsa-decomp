@@ -121,9 +121,6 @@ struct RoomTileState {
     u8 pad31D8[7];
     u8 values31DF[16];
 };
-static inline RoomTileState* roomTileState(char* p) {
-    return (RoomTileState*)(p + 0x10000);
-}
 static inline int roomTileUp(s32 i) {
     return (i & 0x100) != ((i - 0x10) & 0x100) ? i - 0x110 : i - 0x10;
 }
