@@ -826,35 +826,38 @@ extern "C" void fn_80111CC0(u8* this_) {
     }
 }
 
+#pragma optimization_level 2
 #pragma opt_propagation off
 extern "C" void fn_80111D44(u8* this_) {
     u32 tag;
-    u8* list;
     u8** it;
+    u8** cursor;
     u8* elem;
+    u8* list;
     s32 idx;
     list = (u8*)fn_8011921C();
     it = (u8**)fn_8011871C(list, *(void**)(list + 0x10), 0x444d474c);
     if (it != *(u8***)((u8*)fn_8011921C() + 0x14)) {
         *(JGeometry::TVec3<f32>*)(this_ + 0x27c) = *(JGeometry::TVec3<f32>*)(*it + 0xc);
     }
-    void* first = *(void**)((u8*)fn_8011921C() + 0x10);
+    cursor = *(u8***)((u8*)fn_8011921C() + 0x10);
     tag = 0x444d0000;
-    void* registry = fn_8011921C();
-    it = (u8**)fn_8011871C(registry, first, tag + 0x4d44);
-    if (it != *(u8***)((u8*)fn_8011921C() + 0x14)) {
-        do {
-            elem = *it;
-            idx = *(s32*)(elem + 0x234);
-            if (idx < 6) {
-                *(JGeometry::TVec3<f32>*)(this_ + 0x288 + idx * 12) = *(JGeometry::TVec3<f32>*)(elem + 0xc);
-                it++;
-            }
-        } while (it != *(u8***)((u8*)fn_8011921C() + 0x14));
-    }
+    do {
+        cursor = (u8**)fn_8011871C(fn_8011921C(), cursor, tag + 0x4d44);
+        if (cursor == *(u8***)((u8*)fn_8011921C() + 0x14)) {
+            break;
+        }
+        elem = *cursor;
+        idx = *(s32*)(elem + 0x234);
+        if (idx < 6) {
+            *(JGeometry::TVec3<f32>*)(this_ + 0x288 + idx * 12) = *(JGeometry::TVec3<f32>*)(elem + 0xc);
+            cursor++;
+        }
+    } while (cursor != *(u8***)((u8*)fn_8011921C() + 0x14));
     *(JGeometry::TVec3<f32>*)(this_ + 0x2d0) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
 }
 #pragma opt_propagation reset
+#pragma optimization_level reset
 extern "C" void fn_8010DF98(void*);
 extern "C" void fn_801D2608(void*, void*, s32);
 extern "C" void fn_801D22DC(void*, s32, s32, s32);
