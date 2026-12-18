@@ -91,12 +91,23 @@ extern "C" u8 fn_8037A120(void) {
     return 0;
 }
 
-extern "C" void* fn_8037AA58(void);
-extern "C" void* fn_8037AA34(void);
-extern "C" u8 fn_8037AA28(void);
-extern "C" void fn_803A9830(void*);
-extern "C" void fn_803B7F6C(void*);
-extern "C" void fn_803D8718(void*);
+extern "C" void* fn_8037AA58(void);      // restarts the memory card menu
+extern "C" void* fn_8037AA34(void);      // updates the memory card menu
+extern "C" u8 fn_8037AA28(void);         // the memory card menu's step
+extern "C" void fn_803A9830(void*);      // updates mMenuMain
+extern "C" void fn_803B7F6C(void*);      // updates mStageScreen
+extern "C" void fn_803D8718(void*);      // updates mTotalScreen
+
+#define SELECTED_STAGE ((StageSelection*)lbl_80529DEC)
+#define STAGE_IS(stage, area) (SELECTED_STAGE->mStage == (stage) && SELECTED_STAGE->mArea == (area))
+// The stages outside the normal order, which fn_80379FF4 steps over.
+#define STAGE_IS_EXTRA()                                                                              \
+    (STAGE_IS(0, 2) || STAGE_IS(1, 2) || STAGE_IS(2, 2) || STAGE_IS(3, 2) || STAGE_IS(4, 2) ||        \
+     STAGE_IS(5, 2) || STAGE_IS(6, 2) || STAGE_IS(7, 1) || STAGE_IS(10, 2))
+#define MENU_MAIN_STATE_OF(screen) (*((u8*)(screen) + MENU_MAIN_STATE))
+#define STAGE_SCREEN_STATE_OF(screen) (*((u8*)(screen) + STAGE_SCREEN_STATE))
+#define TOTAL_SCREEN_STATE_OF(screen) (*((u8*)(screen) + TOTAL_SCREEN_STATE))
+
 #pragma dont_inline on
 extern "C" void fn_8037A174(u8* p) {
  if (*(void**)(p+4)!=0) {
