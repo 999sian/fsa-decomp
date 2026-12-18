@@ -572,7 +572,7 @@ extern "C" void fn_800D0204(void* param_1, unsigned char* anm, const unsigned ch
 
 extern "C" void fn_800D0270(void** self, void* data)
 {
-    fn_800D0298(self, self[1], data);
+    fn_800D0298(self, (J3DAnmTevRegKey*)self[1], (J3DAnmTevRegKeyData*)data);
 }
 
 #pragma opt_propagation off
