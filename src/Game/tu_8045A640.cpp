@@ -136,8 +136,8 @@ extern "C" s32 fn_8045A944(void* this_, JAISoundID* param_2) {
     return 0;
 }
 extern "C" u32 fn_8045A9FC(const SoundInfo_8045A640* this_, JAISoundID soundID) {
-    const u8* data = (const u8*)this_->mSoundTable->getData(soundID);
-    u8 typeID = this_->mSoundTable->getTypeID(soundID);
+    const u8* data = (const u8*)this_->mSoundTable->getData((u32)soundID);
+    u8 typeID = this_->mSoundTable->getTypeID((u32)soundID);
     if (data != 0) {
         if (typeID & 0x10) {
             return (*data >> 2) != 0;
