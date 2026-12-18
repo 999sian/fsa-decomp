@@ -73,99 +73,100 @@ extern "C" void fn_802B6358(void* this_) {
 }
 
 #pragma opt_common_subs on
-extern "C" void fn_802B6394(char* p) {
-    switch (*(s32*)(p + 0x230)) {
-    case 0: {
+// Retreat from a nearby player, pause, then leap toward that player until impact.
+extern "C" void fn_802B6394(SSTNWork* actor) {
+    switch (actor->mState) {
+    case SSTNWork::WaitingForPlayer: {
         JGeometry::TBox2f box;
-        JGeometry::TVec3f v;
-        box.set(*(JGeometry::TBox2f*)(p + 0x60));
-        box.addPos(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        *(s32*)(p + 0x24c) = fn_8023AF14(&box, *(void**)(p + 4), lbl_80540A38, 0);
-        if (*(s32*)(p + 0x24c) >= 0) {
-            *(f32*)(p + 0x23c) = lbl_80540A38;
-            *(f32*)(p + 0x238) = lbl_80540A38;
-            *(f32*)(p + 0x234) = lbl_80540A38;
-            v = *(JGeometry::TVec3f*)GetPlayerPosition(*(s32*)(p + 0x24c));
-            if (__fabsf(v.x - *(f32*)(p + 0xc)) > __fabsf(v.y - *(f32*)(p + 0x10))) {
-                if (v.x < *(f32*)(p + 0xc)) {
-                    *(f32*)(p + 0x234) = lbl_80540A40;
+        JGeometry::TVec3f playerPos;
+        box.set(actor->mPlayerBox);
+        box.addPos(actor->mPos.x, actor->mPos.y);
+        actor->mTargetPlayer = fn_8023AF14(&box, (void*)actor->mRoom, lbl_80540A38, 0);
+        if (actor->mTargetPlayer >= 0) {
+            actor->mTargetVelocity.z = lbl_80540A38;
+            actor->mTargetVelocity.y = lbl_80540A38;
+            actor->mTargetVelocity.x = lbl_80540A38;
+            playerPos = *(JGeometry::TVec3f*)GetPlayerPosition(actor->mTargetPlayer);
+            if (__fabsf(playerPos.x - actor->mPos.x) > __fabsf(playerPos.y - actor->mPos.y)) {
+                if (playerPos.x < actor->mPos.x) {
+                    actor->mTargetVelocity.x = lbl_80540A40;
                 } else {
-                    *(f32*)(p + 0x234) = lbl_80540A44;
+                    actor->mTargetVelocity.x = lbl_80540A44;
                 }
             } else {
-                if (v.y < *(f32*)(p + 0x10)) {
-                    *(f32*)(p + 0x238) = lbl_80540A40;
+                if (playerPos.y < actor->mPos.y) {
+                    actor->mTargetVelocity.y = lbl_80540A40;
                 } else {
-                    *(f32*)(p + 0x238) = lbl_80540A44;
+                    actor->mTargetVelocity.y = lbl_80540A44;
                 }
             }
-            *(f32*)(p + 0x44) = lbl_80540A38;
-            *(f32*)(p + 0x40) = lbl_80540A38;
-            *(f32*)(p + 0x3c) = lbl_80540A38;
-            *(f32*)(p + 0x44) = lbl_80540A48;
-            *(s32*)(p + 0x230) = 1;
+            actor->mVel.z = lbl_80540A38;
+            actor->mVel.y = lbl_80540A38;
+            actor->mVel.x = lbl_80540A38;
+            actor->mVel.z = lbl_80540A48;
+            actor->mState = SSTNWork::Retreating;
         }
         break;
     }
-    case 1: {
-        fn_801F71A4(p + 0x3c, *(f32*)(p + 0x234), lbl_80540A4C, lbl_80540A3C);
-        fn_801F71A4(p + 0x40, *(f32*)(p + 0x238), lbl_80540A4C, lbl_80540A3C);
+    case SSTNWork::Retreating: {
+        fn_801F71A4(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, lbl_80540A3C);
+        fn_801F71A4(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, lbl_80540A3C);
         f32 zero = 0.0f;
-        *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
-        if (*(f32*)(p + 0x14) > zero) {
-            *(f32*)(p + 0x44) -= lbl_80540A4C;
-        } else if (*(f32*)(p + 0x14) <= zero) {
-            *(f32*)(p + 0x14) = zero;
-            *(s32*)(p + 0x248) = 0x14;
-            *(s32*)(p + 0x230) = 2;
+        actor->mPos += actor->mVel;
+        if (actor->mPos.z > zero) {
+            actor->mVel.z -= lbl_80540A4C;
+        } else if (actor->mPos.z <= zero) {
+            actor->mPos.z = zero;
+            actor->mPauseTimer = SSTNWork::PauseFrames;
+            actor->mState = SSTNWork::Pausing;
         }
         break;
     }
-    case 2: {
-        *(s32*)(p + 0x248) -= 1;
-        if (*(s32*)(p + 0x248) == 0) {
-            *(s32*)(p + 0x230) = 3;
-            *(f32*)(p + 0x244) = lbl_80540A48;
-            *(f32*)(p + 0x44) = lbl_80540A38;
-            *(f32*)(p + 0x40) = lbl_80540A38;
-            *(f32*)(p + 0x3c) = lbl_80540A38;
-            *(f32*)(p + 0x44) = lbl_80540A40;
-            *(f32*)(p + 0x60) = lbl_80540A50;
-            *(f32*)(p + 0x64) = lbl_80540A50;
-            *(f32*)(p + 0x68) = lbl_80540A54;
-            *(f32*)(p + 0x6c) = lbl_80540A54;
+    case SSTNWork::Pausing: {
+        actor->mPauseTimer -= 1;
+        if (actor->mPauseTimer == 0) {
+            actor->mState = SSTNWork::Pursuing;
+            actor->mPursuitSpeed = lbl_80540A48;
+            actor->mVel.z = lbl_80540A38;
+            actor->mVel.y = lbl_80540A38;
+            actor->mVel.x = lbl_80540A38;
+            actor->mVel.z = lbl_80540A40;
+            actor->mPlayerBox.i.x = lbl_80540A50;
+            actor->mPlayerBox.i.y = lbl_80540A50;
+            actor->mPlayerBox.f.x = lbl_80540A54;
+            actor->mPlayerBox.f.y = lbl_80540A54;
         }
         break;
     }
-    case 3: {
-        f32 values[2];
-        JGeometry::TVec2<f32>& dir = *(JGeometry::TVec2<f32>*)values;
-        dir.set(*(JGeometry::TVec2<f32>*)GetPlayerPosition(*(s32*)(p + 0x24c)));
-        f32 y = dir.y - *(f32*)(p + 0x10);
-        f32 x = dir.x - *(f32*)(p + 0xc);
-        dir.x = x;
-        dir.y = y;
-        JGeometry::TVec2<f32> unit(dir);
-        unit.normalize();
-        f32 dx = unit.x, dy = unit.y;
-        *(f32*)(p + 0x234) = dx * *(f32*)(p + 0x244);
-        *(f32*)(p + 0x238) = dy * *(f32*)(p + 0x244);
-        fn_801F71A4(p + 0x3c, *(f32*)(p + 0x234), lbl_80540A4C, *(f32*)(p + 0x240));
-        fn_801F71A4(p + 0x40, *(f32*)(p + 0x238), lbl_80540A4C, *(f32*)(p + 0x240));
-        fn_801F71A4(p + 0x240, lbl_80540A3C, lbl_80540A64, lbl_80540A64);
-        *(f32*)(p + 0x44) -= lbl_80540A64;
-        *(JGeometry::TVec3f*)(p + 0xc) += *(JGeometry::TVec3f*)(p + 0x3c);
-        JGeometry::TVec3f saved;
-        saved = *(JGeometry::TVec3f*)(p + 0xc);
-        if (fn_801F3D94(p, 1) != 0 || fn_801F305C(p)) {
-            ((ItemBase*)p)->v07();
-        } else if (fn_801F2618(p, 0, 0)) {
-            *(JGeometry::TVec3f*)(p + 0xc) = saved;
-            ((ItemBase*)p)->v07();
-        } else if (*(f32*)(p + 0x14) < lbl_80540A38) {
-            ((ItemBase*)p)->v07();
-        } else if (fn_801F2B7C(p, *(s32*)(p + 0x114), -1, 4) || fn_801F2B20(p, 0)) {
-            ((ItemBase*)p)->v07();
+    case SSTNWork::Pursuing: {
+        f32 directionStorage[2];
+        JGeometry::TVec2<f32>& direction = *(JGeometry::TVec2<f32>*)directionStorage;
+        direction.set(*(JGeometry::TVec2<f32>*)GetPlayerPosition(actor->mTargetPlayer));
+        f32 deltaY = direction.y - actor->mPos.y;
+        f32 deltaX = direction.x - actor->mPos.x;
+        direction.x = deltaX;
+        direction.y = deltaY;
+        JGeometry::TVec2<f32> unitDirection(direction);
+        unitDirection.normalize();
+        f32 unitX = unitDirection.x, unitY = unitDirection.y;
+        actor->mTargetVelocity.x = unitX * actor->mPursuitSpeed;
+        actor->mTargetVelocity.y = unitY * actor->mPursuitSpeed;
+        fn_801F71A4(&actor->mVel.x, actor->mTargetVelocity.x, lbl_80540A4C, actor->mMaxSteeringStep);
+        fn_801F71A4(&actor->mVel.y, actor->mTargetVelocity.y, lbl_80540A4C, actor->mMaxSteeringStep);
+        fn_801F71A4(&actor->mMaxSteeringStep, lbl_80540A3C, lbl_80540A64, lbl_80540A64);
+        actor->mVel.z -= lbl_80540A64;
+        actor->mPos += actor->mVel;
+        JGeometry::TVec3f positionBeforeCollision;
+        positionBeforeCollision = actor->mPos;
+        if (fn_801F3D94(actor, 1) != 0 || fn_801F305C(actor)) {
+            ((ItemBase*)actor)->v07();
+        } else if (fn_801F2618(actor, 0, 0)) {
+            actor->mPos = positionBeforeCollision;
+            ((ItemBase*)actor)->v07();
+        } else if (actor->mPos.z < lbl_80540A38) {
+            ((ItemBase*)actor)->v07();
+        } else if (fn_801F2B7C(actor, actor->mHitType, -1, 4) || fn_801F2B20(actor, 0)) {
+            ((ItemBase*)actor)->v07();
         }
         break;
     }
