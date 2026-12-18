@@ -114,10 +114,13 @@ static inline void clearRoomFlag12F68(const unsigned int i) {
 inline u16* roomValueColumn(int i) {
     return &roomArrays()->values2948[0][i];
 }
-static inline void clearRoomTileState(RoomArrays* rooms, s32 room) {
-    rooms->flags131B8[room] = 0;
-    rooms->bytes131DC.values[room] = 0;
-}
+// The end of RoomArrays, from 0x10000 on.
+struct RoomTileState {
+    u8 pad0000[0x31B8];
+    u16 flags31B8[16];
+    u8 pad31D8[7];
+    u8 values31DF[16];
+};
 static inline int roomTileUp(s32 i) {
     s32 n = i - 0x10;
     return (i & 0x100) != (n & 0x100) ? i - 0x110 : n;
