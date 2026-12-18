@@ -131,14 +131,13 @@ static inline f32 angleGap(s16 a, s16 b) {
 #pragma opt_propagation off
 extern "C" void fn_801D11FC(u8* this_)
 {
-    s16 minus;
+    s32 minus;
     s16 plus;
     s16 target = dirToAngle(*(JGeometry::TVec2<f32>*)(this_ + 0x264));
     s16 cur = *(s16*)(this_ + 0x33c);
     plus = cur + 0x5b0;
     f32 plusDist = __fabsf((f32)(s16)(target - plus));
-    minus = cur - 0x5b0;
-    f32 minusDist = __fabsf((f32)(s16)(target - minus));
+    f32 minusDist = __fabsf((f32)(s16)(target - (minus = (s16)(cur - 0x5b0))));
     if (0.000030517578125f * plusDist < 0.000030517578125f * minusDist) {
         *(s16*)(this_ + 0x33c) = plus;
     } else {
