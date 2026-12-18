@@ -2893,11 +2893,6 @@ static inline void MenuFadePanes803F(u8* self, const s32 screen, const u64*& tag
         ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[alphas + i], fade));
     }
 }
-static inline void MenuHidePanes803F(u8* self, const s32 screen, const u64*& tags, const s32 count) {
-    for (int i = 0; i < count; i++, tags++) {
-        MENU_PANE_803FC(screen, *tags)->hide();
-    }
-}
 // The same for one row of a table of panes: `row` points `alphas` bytes before the row's saved values.
 static inline void MenuFadeRow803F(u8* self, const s32 screen, const u64*& tags, const s32 count, u8*& row, const s32 alphas, const f32 fade) {
     for (int i = 0; i < count; i++, row++, tags++) {
