@@ -197,35 +197,39 @@ static inline u32 GetLockSwitchNo(u32 param, s32 index) {
     return (param >> lbl_80475138[index]) & 0x1f;
 }
 
+// Turns the switch on when one of the lock's switch numbers is its own and the lock's is set.
+static inline void CheckLockParam(char* arrowSwitch, u32 param) {
+    u32 lockNo = param >> 27;
+    for (s32 i = 0; i < 4; i++) {
+        if (*(u32*)(arrowSwitch + 0x248) == GetLockSwitchNo(param, i)) {
+            *(u32*)(arrowSwitch + 0x254) = lockNo;
+            if (fn_802D800C(fn_802D6A9C(), *(u32*)(arrowSwitch + 0x254))) {
+                fn_802A3948(lbl_8053AC98, arrowSwitch + 0xc, 0, *(s32*)(arrowSwitch + 4), 0x35);
+                *(u32*)(arrowSwitch + 0x234) = 2;
+                break;
+            }
+        }
+    }
+}
+
 extern "C" void fn_80375E38(char* param_1) {
-    unsigned int bits, kind;
-    int j, off, i, count;
-    count = *(int*)((char*)GetActorPool() + 0x1008);
-    i = 0;
-    off = 0;
-    for (; i < count; off += 4, i++) {
-        unsigned int p = *(unsigned int*)((char*)GetActorPool() + off + 8);
-        if (p == 0) {
-            continue;
-        }
-        unsigned int type = *(unsigned int*)(p + 0x1a0);
-        if (type != 0x53575434 && type != 0x4c4f5357) {
-            continue;
-        }
-        if (*(int*)(param_1 + 0x170) != *(int*)(p + 0x170)) {
-            continue;
-        }
-        bits = *(unsigned int*)(p + 0x90);
-        kind = bits >> 27;
-        j = 0;
-        for (; j < 4; j++) {
-            if (*(unsigned int*)(param_1 + 0x248) == ((bits >> lbl_80475138[j]) & 0x1f)) {
-                *(unsigned int*)(param_1 + 0x254) = kind;
-                void* mgr = fn_802D6A9C();
-                if (fn_802D800C(mgr, *(unsigned int*)(param_1 + 0x254))) {
-                    fn_802A3948(lbl_8053AC98, (void*)(param_1 + 0xc), 0, *(int*)(param_1 + 4), 0x35);
-                    *(unsigned int*)(param_1 + 0x234) = 2;
-                    break;
+    s32 i;
+    u32 bits;
+    s32 count = ((SwtcActorPool*)GetActorPool())->getCount();
+    for (i = 0; i < count; i++) {
+        u8* actor = ((SwtcActorPool*)GetActorPool())->getActor(i);
+        if (actor != 0 && (*(u32*)(actor + 0x1a0) == 'SWT4' || *(u32*)(actor + 0x1a0) == 'LOSW')
+            && *(s32*)(param_1 + 0x170) == *(s32*)(actor + 0x170)) {
+            bits = *(u32*)(actor + 0x90);
+            u32 kind = bits >> 27;
+            for (s32 j = 0; j < 4; j++) {
+                if (*(u32*)(param_1 + 0x248) == GetLockSwitchNo(bits, j)) {
+                    *(u32*)(param_1 + 0x254) = kind;
+                    if (fn_802D800C(fn_802D6A9C(), *(u32*)(param_1 + 0x254))) {
+                        fn_802A3948(lbl_8053AC98, param_1 + 0xc, 0, *(s32*)(param_1 + 4), 0x35);
+                        *(u32*)(param_1 + 0x234) = 2;
+                        break;
+                    }
                 }
             }
         }
