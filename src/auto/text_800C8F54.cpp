@@ -1509,17 +1509,6 @@ extern "C" u8 fn_800CB428(u8* p, s32 idx) {
     return 0xff;
 }
 
-extern "C" void fn_800CB460(void* out, u8* p, s32 idx, s32 b) {
-    int index = (int)(unsigned short) (*(u16**)(p + 8))[idx];
-    u8* data = (u8*)&(*(J3DMaterialInitData**)(p + 4))[index] + 0xe4;
-    u16 v = *(u16*)(data + ((u32)b << 1));
-    if (v != 0xffff) {
-        fn_800CB4C0(out, *(u8**)(p + 0x50) + v * 0x14);
-        return;
-    }
-    __ct__11J3DTevStageFv(out);
-}
-
 struct J3DTevSwapModeInfo {
     u8 mRasSel; // _00
     u8 mTexSel; // _01
@@ -1610,11 +1599,10 @@ struct J3DIndInitData {
 };
 #pragma opt_lifetimes on
 extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
-    s32 offset = idx * 0x138;
+    const J3DMaterialFactory* self = (const J3DMaterialFactory*)p;
     J3DIndTexCoordScale dflt;
-    u8* data = *(u8**)(p + 0xc) + offset;
-    if (data[0] == 1) {
-        return J3DIndTexCoordScale(*(J3DIndTexCoordScaleInfo*)(data + no * 4 + 0x68));
+    if (((J3DIndInitData*)self->unk_0C[0])[idx].mEnabled == 1) {
+        return J3DIndTexCoordScale(((J3DIndInitData*)self->unk_0C[0])[idx].mIndTexCoordScaleInfo[no]);
     }
     return dflt;
 }
