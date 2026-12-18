@@ -806,6 +806,18 @@ inline BOOL linkRankOwner(char* p) {
     }
     return v != r;
 }
+inline s32 linkRankConst(const s32* p) {
+    if (p[0xd60 / 4] < 0) {
+        return 0;
+    }
+    s32 c = 0;
+    for (s32 i = 0; i < p[1]; i++) {
+        if (p[0xd60 / 4] == GetPlayerLinkTargetIndex(i)) {
+            c++;
+        }
+    }
+    return c + 1;
+}
 inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
     linked = S32(p, 0xd60);
     if (linked < 0) {
