@@ -1266,73 +1266,75 @@ void fn_80292944(char* p) {
     }
 }
 
-void fn_802929FC(char* p) {
-    if (S32(p, 0x3b4) < 8) {
-        JGeometry::TVec3<f32> pos = VEC(p, 0x8);
-        pos.y -= lbl_80540640;
-        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &pos);
+// Player state 0x24: leaving a room by warp. After a second the player vanishes in a burst of particles
+// of its own set; once that has played, it is moved to the destination room and the next state starts.
+void fn_802929FC(char* player) {
+    if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
+        JGeometry::TVec3<f32> focus = VEC(player, WARP_POSITION);
+        focus.y -= lbl_80540640;
+        fn_8030C210(*(void**)(lbl_8053AB10 + 0x24), &focus);
     }
-    if (U8(p, 0x3fc) == 0x3c) {
-        if (S32(p, 0xcf4) != 0x1e && S32(p, 0xcf4) != 0x1f) {
-            SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x546, 1, 1, 0, NULL, 1, lbl_80540600);
-            switch (S32(p, 0x4)) {
+    if (U8(player, WARP_FRAMES) == WARP_DEPART_VANISH_FRAME) {
+        if (S32(player, WARP_KIND) != WARP_KIND_NO_EFFECT_1E && S32(player, WARP_KIND) != WARP_KIND_NO_EFFECT_1F) {
+            SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_DEPART_START, 1, 1, 0, NULL, 1, lbl_80540600);
+            switch (S32(player, WARP_PLAYER_INDEX)) {
             case 0:
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14e, 1, 1, 0, NULL, 1, lbl_80540600);
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14f, 1, 1, 0, NULL, 1, lbl_80540600);
-                if (fn_80241544(p) >= 2) {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x151, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER0_A, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER0_B, 1, 1, 0, NULL, 1, lbl_80540600);
+                if (fn_80241544(player) >= 2) {
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER0_HIGH_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 } else {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x150, 1, 1, 0, NULL, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER0_LOW_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 }
                 break;
             case 1:
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x157, 1, 1, 0, NULL, 1, lbl_80540600);
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x158, 1, 1, 0, NULL, 1, lbl_80540600);
-                if (fn_80241544(p) >= 2) {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x15a, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER1_A, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER1_B, 1, 1, 0, NULL, 1, lbl_80540600);
+                if (fn_80241544(player) >= 2) {
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER1_HIGH_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 } else {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x159, 1, 1, 0, NULL, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER1_LOW_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 }
                 break;
             case 2:
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14a, 1, 1, 0, NULL, 1, lbl_80540600);
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14b, 1, 1, 0, NULL, 1, lbl_80540600);
-                if (fn_80241544(p) >= 2) {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14d, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER2_A, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER2_B, 1, 1, 0, NULL, 1, lbl_80540600);
+                if (fn_80241544(player) >= 2) {
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER2_HIGH_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 } else {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x14c, 1, 1, 0, NULL, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER2_LOW_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 }
                 break;
             case 3:
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x153, 1, 1, 0, NULL, 1, lbl_80540600);
-                SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x154, 1, 1, 0, NULL, 1, lbl_80540600);
-                if (fn_80241544(p) >= 2) {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x156, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER3_A, 1, 1, 0, NULL, 1, lbl_80540600);
+                SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER3_B, 1, 1, 0, NULL, 1, lbl_80540600);
+                if (fn_80241544(player) >= 2) {
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER3_HIGH_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 } else {
-                    SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x155, 1, 1, 0, NULL, 1, lbl_80540600);
+                    SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_PLAYER3_LOW_LEVEL, 1, 1, 0, NULL, 1, lbl_80540600);
                 }
                 break;
             }
-            SpawnParticleEffect(S32(p, 0xce0), p + 0xcc8, 0x152, 1, 1, 0, NULL, 1, lbl_80540600);
+            SpawnParticleEffect(S32(player, WARP_SOURCE_ROOM), player + WARP_SOURCE_POSITION, WARP_EFFECT_DEPART_END, 1, 1, 0, NULL, 1, lbl_80540600);
         }
-        U8(p, 0x3fd) = 0;
-        fn_80241454(p, 0);
-    } else if (U8(p, 0x3fc) >= 0x76) {
-        U8(p, 0x124d) = 0;
-        if (fn_80251AEC(p, 0x25)) {
-            if (S32(p, 0x3b4) < 8) {
-                VEC(p, 0xcb0) = VEC(p, 0x8);
+        U8(player, WARP_ANIMATION_PHASE) = 0;
+        fn_80241454(player, 0);
+    } else if (U8(player, WARP_FRAMES) >= WARP_DEPART_MOVE_FRAME) {
+        U8(player, WARP_STATE_LOCKED) = 0;
+        if (fn_80251AEC(player, WARP_STATE_AFTER_DEPARTURE)) {
+            if (S32(player, WARP_ROOM) < WARP_TV_ROOM_COUNT) {
+                VEC(player, WARP_LAST_TV_POSITION) = VEC(player, WARP_POSITION);
             }
-            S32(p, 0x3b4) = S32(p, 0xce4);
-            VEC(p, 0x8) = VEC(p, 0xcd4);
-            fn_8030BD3C(PTR(p, 0xbec), S32(p, 0x4));
+            S32(player, WARP_ROOM) = S32(player, WARP_DESTINATION_ROOM);
+            VEC(player, WARP_POSITION) = VEC(player, WARP_DESTINATION_POSITION);
+            fn_8030BD3C(PTR(player, WARP_ROOM_VIEW), S32(player, WARP_PLAYER_INDEX));
         }
     }
-    U8(p, 0x3fc)++;
-    F32(p, 0x2f4) = F32(p, 0x8);
-    F32(p, 0x2f8) = F32(p, 0xc);
-    F32(p, 0x2fc) = F32(p, 0x10);
-    F32(p, 0x2fc) += lbl_805405A8;
+    U8(player, WARP_FRAMES)++;
+    F32(player, WARP_CARRY_POSITION_X) = F32(player, WARP_POSITION_X);
+    F32(player, WARP_CARRY_POSITION_Y) = F32(player, WARP_POSITION_Y);
+    F32(player, WARP_CARRY_POSITION_Z) = F32(player, WARP_POSITION_Z);
+    F32(player, WARP_CARRY_POSITION_Z) += lbl_805405A8;
 }
 
 void fn_80292E90(char* p) {
