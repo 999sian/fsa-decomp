@@ -1376,82 +1376,83 @@ struct Menu_HitsF {
     u8 m4db;
 };
 
-extern "C" void fn_803ACDA4(Menu_Hits* p) {
-    Menu_HitsF* f = (Menu_HitsF*)p;
-    s32 done = 0;
-    s32 n = 0;
-    s32 best = 0;
-    u8 cnt[4];
-    s32 pen[4];
-    for (s32 i = 0; i < p->count; i++) {
-        cnt[i] = 0;
+// Counts hits per player, animates the penalties, and marks the players tied for the highest penalty.
+extern "C" void fn_803ACDA4(Menu_Hits* menu) {
+    Menu_HitsF* results = (Menu_HitsF*)menu;
+    s32 finishedPlayers = 0;
+    s32 highlightIndex = 0;
+    s32 highestPenalty = 0;
+    u8 hitsReceived[4];
+    s32 penalty[4];
+    for (s32 player = 0; player < menu->count; player++) {
+        hitsReceived[player] = 0;
     }
-    for (s32 i = 0; i < p->count; i++) {
-        cnt[p->hits2[i]]++;
+    for (s32 player = 0; player < menu->count; player++) {
+        hitsReceived[menu->hits2[player]]++;
     }
-    for (s32 i = 0; i < p->count; i++) {
-        if (cnt[i] == 3) {
-            pen[i] = 500;
-        } else if (cnt[i] == 2) {
-            pen[i] = 300;
-        } else if (cnt[i] == 1) {
-            pen[i] = 100;
+    for (s32 player = 0; player < menu->count; player++) {
+        if (hitsReceived[player] == 3) {
+            penalty[player] = 500;
+        } else if (hitsReceived[player] == 2) {
+            penalty[player] = 300;
+        } else if (hitsReceived[player] == 1) {
+            penalty[player] = 100;
         } else {
-            pen[i] = 0;
+            penalty[player] = 0;
         }
     }
-    for (s32 i = 0; i < p->count; i++) {
-        if (p->disp2[i] < pen[i]) {
-            p->disp2[i] += 2;
+    for (s32 player = 0; player < menu->count; player++) {
+        if (menu->disp2[player] < penalty[player]) {
+            menu->disp2[player] += 2;
         }
-        if (p->disp2[i] >= pen[i]) {
-            p->disp2[i] = pen[i];
-            done++;
+        if (menu->disp2[player] >= penalty[player]) {
+            menu->disp2[player] = penalty[player];
+            finishedPlayers++;
         }
     }
-    if (done >= p->count) {
-        for (s32 j = 0; j < p->count; j++) {
-            if (best < pen[j]) {
-                f->m4c8 = 0;
-                best = pen[j];
-                p->ids[f->m4c8] = j;
-            } else if (best > 0 && best == pen[j]) {
-                f->m4c8++;
-                p->ids[f->m4c8] = j;
+    if (finishedPlayers >= menu->count) {
+        for (s32 player = 0; player < menu->count; player++) {
+            if (highestPenalty < penalty[player]) {
+                results->m4c8 = 0;
+                highestPenalty = penalty[player];
+                menu->ids[results->m4c8] = player;
+            } else if (highestPenalty > 0 && highestPenalty == penalty[player]) {
+                results->m4c8++;
+                menu->ids[results->m4c8] = player;
             }
         }
-        for (s32 i = 0; i < p->count; i++) {
-            if (f->m4c8 != 0xff && i == p->ids[n]) {
-                p->state[i] = 0x3e;
-                f->m4db |= (u8)(1 << (i + 4));
-                if (f->m4c8 > n) {
-                    n++;
+        for (s32 player = 0; player < menu->count; player++) {
+            if (results->m4c8 != 0xff && player == menu->ids[highlightIndex]) {
+                menu->state[player] = 0x3e;
+                results->m4db |= (u8)(1 << (player + 4));
+                if (results->m4c8 > highlightIndex) {
+                    highlightIndex++;
                 }
             }
         }
-        if (f->m4c8 != 0xff) {
+        if (results->m4c8 != 0xff) {
             fn_80458880(lbl_8053AF80, 0xf, -1);
             fn_80458880(lbl_8053AF80, 0x2a, -1);
         } else {
             fn_80458880(lbl_8053AF80, 0x2d, -1);
         }
-        if (p->count == 3) {
-            if (f->m4c8 == 0) {
-                *(s32*)(lbl_80529DEC + 0x64) = p->ids[0];
+        if (menu->count == 3) {
+            if (results->m4c8 == 0) {
+                *(s32*)(lbl_80529DEC + 0x64) = menu->ids[0];
             } else {
-                s32 r = (s32)(3.0f * lbl_8053AAF8->rnd.get_ufloat_1());
-                if (r >= 3) {
-                    r = 2;
+                s32 randomPlayer = (s32)(3.0f * lbl_8053AAF8->rnd.get_ufloat_1());
+                if (randomPlayer >= 3) {
+                    randomPlayer = 2;
                 }
-                *(s32*)(lbl_80529DEC + 0x64) = r;
+                *(s32*)(lbl_80529DEC + 0x64) = randomPlayer;
             }
         }
-        p->doneCount = 0;
-        p->timer = 0x96;
-        f->m4c1 = 0x1b;
+        menu->doneCount = 0;
+        menu->timer = 0x96;
+        results->m4c1 = 0x1b;
     } else {
-        if (done != p->doneCount) {
-            p->doneCount = done;
+        if (finishedPlayers != menu->doneCount) {
+            menu->doneCount = finishedPlayers;
             fn_80458880(lbl_8053AF80, 0x10, -1);
         }
         fn_80458880(lbl_8053AF80, 0xe, -1);
