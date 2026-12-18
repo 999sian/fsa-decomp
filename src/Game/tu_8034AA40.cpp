@@ -191,30 +191,15 @@ extern "C" void fn_8034ACF4(u8* self) {
 extern "C" void fn_8034AFE8(u8* p) {
     const char* str;
     s32 id;
-    char* tbl = (char*)lbl_804720E8;
     switch (*(s32*)(p + 0x244)) {
-    case 0: {
-        char* base;
-        s32 off;
-        off = *(s32*)(p + 0x23c);
-        base = tbl + 0x10;
-        off *= 16;
-        s32 index = off + *(s32*)(p + 0x238) * 4;
-        str = tbl + 0x7c;
-        id = *(s32*)(base + index) + 0x218;
+    case 0:
+        str = "enemy_both2_sob.bin";
+        id = sNwokFrames0[*(s32*)(p + 0x23c)][*(s32*)(p + 0x238)] + 0x218;
         break;
-    }
-    case 1: {
-        char* base;
-        s32 off;
-        off = *(s32*)(p + 0x23c);
-        base = tbl + 0x50;
-        off *= 8;
-        s32 index = off + *(s32*)(p + 0x238) * 4;
-        str = tbl + 0x90;
-        id = *(s32*)(base + index) + 0x2e6;
+    case 1:
+        str = "enemy_gc_sob.bin";
+        id = sNwokFrames1[*(s32*)(p + 0x23c)][*(s32*)(p + 0x238)] + 0x2e6;
         break;
-    }
     }
     fn_801F06F0(p, str, id, lbl_80542518, lbl_80542518, 0, 0);
 }
