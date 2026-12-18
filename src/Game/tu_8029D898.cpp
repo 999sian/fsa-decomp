@@ -1529,110 +1529,113 @@ extern "C" s32 fn_802A1844(WaveTileState* tileState, const JGeometry::TVec2<f32>
     }
 }
 #pragma opt_propagation reset
-extern "C" s32 fn_802A1D44(char* self, const volatile JGeometry::TVec2<f32>* pos, s32 p3, u32 room) {
-    s32 idx;
-    s32 n;
+// A player's heavy blow lands on the ground at pos. If the map tile there reacts to it, replace it with its struck
+// version, set its room flag when it has one, and play a sound; other tiles are left to fn_802A3164.
+// Returns 0 when nothing happened.
+extern "C" s32 fn_802A1D44(WaveTileState* tileState, const volatile JGeometry::TVec2<f32>* pos, s32 playerIndex, u32 room) {
+    s32 tileIndex;
+    s32 persistentFlag;
     f32 x, y;
     y = pos->y;
     x = pos->x;
-    JGeometry::TVec2<f32> p;
-    p.y=y;
-    p.x=x;
-    *(s32*)(self + 0x20) = fn_80226BC4(&p, room);
-    *(u16*)(self + 0x24) = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, *(s32*)(self + 0x20));
-    s32 ret = 1;
-    u16 kind = *(u16*)(self + 0x24);
-    if (kind == 0x76) {
-        JGeometry::TVec2<f32> q;
+    JGeometry::TVec2<f32> samplePosition;
+    samplePosition.y=y;
+    samplePosition.x=x;
+    tileState->mTileIndex = fn_80226BC4(&samplePosition, room);
+    tileState->mTileId = fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, tileState->mTileIndex);
+    s32 changed = 1;
+    u16 tileId = tileState->mTileId;
+    if (tileId == 0x76) {
+        JGeometry::TVec2<f32> replacementPosition;
         f32 x,y;
         y=pos->y;
         x=pos->x;
-        q.y=y;
-        q.x=x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(self + 0x20);
+        replacementPosition.y=y;
+        replacementPosition.x=x;
+        tileState = (WaveTileState*)lbl_8053AC98;
+        tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+        tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, 0x77);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x77);
+        persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
+        if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+            fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
         }
-        fn_80230FD0(p3, 0x20026);
-    } else if (kind == 0x3a) {
-        JGeometry::TVec2<f32> q;
+        fn_80230FD0(playerIndex, 0x20026);
+    } else if (tileId == 0x3a) {
+        JGeometry::TVec2<f32> replacementPosition;
         f32 x,y;
         y=pos->y;
         x=pos->x;
-        q.y=y;
-        q.x=x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(self + 0x20);
+        replacementPosition.y=y;
+        replacementPosition.x=x;
+        tileState = (WaveTileState*)lbl_8053AC98;
+        tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+        tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, 0x3b);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3b);
+        persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
+        if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+            fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
         }
-        fn_80230FD0(p3, 0x20026);
-    } else if (kind == 0x3f) {
-        JGeometry::TVec2<f32> q;
+        fn_80230FD0(playerIndex, 0x20026);
+    } else if (tileId == 0x3f) {
+        JGeometry::TVec2<f32> replacementPosition;
         f32 x,y;
         y=pos->y;
         x=pos->x;
-        q.y=y;
-        q.x=x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(self + 0x20);
+        replacementPosition.y=y;
+        replacementPosition.x=x;
+        tileState = (WaveTileState*)lbl_8053AC98;
+        tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+        tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, 0x3e);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, 0x3e);
+        persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
+        if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+            fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
         }
-        fn_80230FD0(p3, 0x20026);
-    } else if (kind == 0x90) {
-        JGeometry::TVec2<f32> q;
+        fn_80230FD0(playerIndex, 0x20026);
+    } else if (tileId == WAVE_TILE_NOT_STRUCK) {
+        JGeometry::TVec2<f32> replacementPosition;
         f32 x,y;
         y=pos->y;
         x=pos->x;
-        q.y=y;
-        q.x=x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(self + 0x20);
+        replacementPosition.y=y;
+        replacementPosition.x=x;
+        tileState = (WaveTileState*)lbl_8053AC98;
+        tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+        tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, 0x91);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_ONCE);
+        persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
+        if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+            fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
         }
-        fn_80230FD0(p3, 0x50013);
-    } else if (kind == 0x91 || kind == 0x22e) {
-        JGeometry::TVec2<f32> q;
+        fn_80230FD0(playerIndex, 0x50013);
+    } else if (tileId == WAVE_TILE_STRUCK_ONCE || tileId == 0x22e) {
+        JGeometry::TVec2<f32> replacementPosition;
         f32 x,y;
         y=pos->y;
         x=pos->x;
-        q.y=y;
-        q.x=x;
-        self = (char*)lbl_8053AC98;
-        *(s32*)(self + 0x20) = fn_80226BC4(&q, room & 0xfe);
-        idx = *(s32*)(self + 0x20);
+        replacementPosition.y=y;
+        replacementPosition.x=x;
+        tileState = (WaveTileState*)lbl_8053AC98;
+        tileState->mTileIndex = fn_80226BC4(&replacementPosition, room & 0xfe);
+        tileIndex = tileState->mTileIndex;
         fn_802D782C(fn_802D6A9C(), 1);
-        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, idx, 0x92);
-        n = fn_802D4C10(fn_802D6A9C(), room, (u16)*(s32*)(self + 0x20));
-        if (n != -1) {
-            fn_802D7D00(fn_802D6A9C(), room, n, 1);
+        fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, tileIndex, WAVE_TILE_STRUCK_TWICE);
+        persistentFlag = fn_802D4C10(fn_802D6A9C(), room, (u16)tileState->mTileIndex);
+        if (persistentFlag != WAVE_TILE_NO_PERSISTENT_FLAG) {
+            fn_802D7D00(fn_802D6A9C(), room, persistentFlag, 1);
         }
-        fn_80230FD0(p3, 0x50012);
+        fn_80230FD0(playerIndex, 0x50012);
     } else {
-        if (fn_802A3164(self, (JGeometry::TVec2<f32>*)pos, p3, room) == 0) {
-            ret = 0;
+        if (fn_802A3164((char*)tileState, (JGeometry::TVec2<f32>*)pos, playerIndex, room) == 0) {
+            changed = 0;
         }
     }
-    return ret;
+    return changed;
 }
 
 #pragma opt_common_subs off
