@@ -31,7 +31,7 @@ enum ResultState {
     // 2 to 4: the screen's own pages
     RESULT_SAVE = 5,            // fades out, then the memory card menu runs
     RESULT_FADE_TO_SAVE = 6,
-    RESULT_QUIT = 7,            // back to the title
+    RESULT_QUIT = 7,            // chosen in the memory card menu
     RESULT_CONTINUE = 8,        // on to the next stage
     RESULT_CONTINUE_UNSAVED = 9 // the same, without the memory card menu
 };
