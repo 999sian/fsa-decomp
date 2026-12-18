@@ -148,6 +148,7 @@ extern "C" void fn_80217AB8(u8* p) {
     }
 }
 
+#pragma opt_lifetimes off
 extern "C" void fn_80217BC8(u8* p) {
     void* obj;
     f32 y;
@@ -155,7 +156,9 @@ extern "C" void fn_80217BC8(u8* p) {
 
     if (*(void**)(p + 0x8) == NULL) {
         u32* a = *(u32**)(p + 0x18);
-        *(void**)(p + 0x8) = SpawnParticleEffect(a[1], &a[3], 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
+        void* pos = &a[3];
+        a = (u32*)a[1];
+        *(void**)(p + 0x8) = SpawnParticleEffect((u32)a, pos, 0x22f, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0x8);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -169,7 +172,9 @@ extern "C" void fn_80217BC8(u8* p) {
     }
     if (*(void**)(p + 0xc) == NULL) {
         u32* a = *(u32**)(p + 0x18);
-        *(void**)(p + 0xc) = SpawnParticleEffect(a[1], &a[3], 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
+        void* pos = &a[3];
+        a = (u32*)a[1];
+        *(void**)(p + 0xc) = SpawnParticleEffect((u32)a, pos, 0x230, 1, lbl_8053FC38, 1, 0, 0, 1);
         obj = *(void**)(p + 0xc);
         if (obj != NULL) {
             *(f32*)((u8*)obj + 0x98) = lbl_804CD838[0];
@@ -182,7 +187,7 @@ extern "C" void fn_80217BC8(u8* p) {
         }
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_80217CD8(void** p) {
     if (p[0] == 0) {
         u32* sub = (u32*)p[6];
