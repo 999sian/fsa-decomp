@@ -1183,22 +1183,24 @@ static inline void twtgIncCount(u8* save) {
 }
 
 #pragma optimization_level 4
+// Present the player rankings and combined score, then award one reward per 999 points.
 extern "C" void fn_80315864(TwtgOrd* actor) {
-    char* p = (char*)actor;
-    TwtgBox b;
-    b.min.x = *(f32*)(p + 0x258);
-    b.min.y = *(f32*)(p + 0x25c);
-    b.max.x = *(f32*)(p + 0x260);
-    b.max.y = *(f32*)(p + 0x264);
-    b.min.x += *(f32*)(p + 0xc);
-    b.min.y += *(f32*)(p + 0x10);
-    b.max.x += *(f32*)(p + 0xc);
-    b.max.y += *(f32*)(p + 0x10);
-    fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-    if (*(s32*)(p + 0x234) == 0) {
-        switch (*(s32*)(p + 0x238)) {
+    char* actorBytes = (char*)actor;
+    TwtgStateData* dialogue = (TwtgStateData*)actor;
+    TwtgBox worldTalkBounds;
+    worldTalkBounds.min.x = dialogue->talkBounds.min.x;
+    worldTalkBounds.min.y = dialogue->talkBounds.min.y;
+    worldTalkBounds.max.x = dialogue->talkBounds.max.x;
+    worldTalkBounds.max.y = dialogue->talkBounds.max.y;
+    worldTalkBounds.min.x += dialogue->position.x;
+    worldTalkBounds.min.y += dialogue->position.y;
+    worldTalkBounds.max.x += dialogue->position.x;
+    worldTalkBounds.max.y += dialogue->position.y;
+    fn_8022FF8C(*(s32*)(actorBytes + 0x254), &worldTalkBounds, dialogue->room, dialogue->talkHandle, 1, 0);
+    if (dialogue->messageOpen == 0) {
+        switch (dialogue->dialogueStep) {
         case 0:
-            if (twtgAsk(p, 0x486)) {
+            if (twtgAsk(actorBytes, 0x486)) {
                 twtgSortOrder(actor);
             }
             break;
@@ -1206,52 +1208,52 @@ extern "C" void fn_80315864(TwtgOrd* actor) {
         case 2:
         case 3:
         case 4: {
-            s32 rank = twtgCountAhead(actor->order[4 - *(s32*)(p + 0x238)]);
-            fn_803894BC(*(s32*)(p + 0x254), rank + 1);
-            fn_8038938C(*(s32*)(p + 0x254), fn_80236228(actor->order[4 - *(s32*)(p + 0x238)]));
-            if (rank != 0) {
-                twtgAsk(p, actor->order[4 - *(s32*)(p + 0x238)] + 0x48b);
-            } else if (twtgAsk(p, actor->order[4 - *(s32*)(p + 0x238)] + 0x48f)) {
+            s32 playersAhead = twtgCountAhead(actor->order[4 - dialogue->dialogueStep]);
+            fn_803894BC(*(s32*)(actorBytes + 0x254), playersAhead + 1);
+            fn_8038938C(*(s32*)(actorBytes + 0x254), fn_80236228(actor->order[4 - dialogue->dialogueStep]));
+            if (playersAhead != 0) {
+                twtgAsk(actorBytes, actor->order[4 - dialogue->dialogueStep] + 0x48b);
+            } else if (twtgAsk(actorBytes, actor->order[4 - dialogue->dialogueStep] + 0x48f)) {
                 fn_80458F04(lbl_8053AF80, 0x1000027);
             }
             break;
         }
         case 5:
         default: {
-            s32 n = fn_80138A30(lbl_8053AAF8);
-            s32 sum = 0;
-            for (s32 i = 0; i < n; i++) {
-                sum += fn_80236228(i);
+            s32 playerCount = fn_80138A30(lbl_8053AAF8);
+            s32 totalScore = 0;
+            for (s32 index = 0; index < playerCount; index++) {
+                totalScore += fn_80236228(index);
             }
-            fn_80389254(*(s32*)(p + 0x254), sum);
-            s32 count = sum / 999;
-            if (count != 0) {
-                for (s32 i = 0; i < count; i++) {
+            fn_80389254(*(s32*)(actorBytes + 0x254), totalScore);
+            s32 rewardCount = totalScore / 999;
+            if (rewardCount != 0) {
+                for (s32 index = 0; index < rewardCount; index++) {
                     twtgIncCount(lbl_80529DEC);
                 }
-                fn_8038911C(*(s32*)(p + 0x254), count);
-                twtgAsk(p, 0x493);
+                fn_8038911C(*(s32*)(actorBytes + 0x254), rewardCount);
+                twtgAsk(actorBytes, 0x493);
             } else {
-                twtgAsk(p, 0x495);
+                twtgAsk(actorBytes, 0x495);
             }
             break;
         }
         }
-    } else if (*(s32*)(p + 0x234) == 1) {
-        fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(p + 0x254))) {
-            if (*(s32*)(p + 0x238) < 5) {
-                if (*(s32*)(p + 0x238) == 0) {
-                    *(s32*)(p + 0x238) = 5 - fn_80138A30(lbl_8053AAF8);
+    } else if (dialogue->messageOpen == 1) {
+        fn_8022FF8C(*(s32*)(actorBytes + 0x254), &worldTalkBounds, dialogue->room, dialogue->talkHandle, 1, 0);
+        if (fn_803865B8(*(s32*)(actorBytes + 0x254))) {
+            if (dialogue->dialogueStep < 5) {
+                if (dialogue->dialogueStep == 0) {
+                    dialogue->dialogueStep = 5 - fn_80138A30(lbl_8053AAF8);
                 } else {
-                    (*(s32*)(p + 0x238))++;
+                    (dialogue->dialogueStep)++;
                 }
-                *(s32*)(p + 0x234) = 0;
+                dialogue->messageOpen = 0;
             } else {
-                fn_80384C58(*(s32*)(p + 0x254), *(void**)(p + 0x198));
+                fn_80384C58(*(s32*)(actorBytes + 0x254), dialogue->talkHandle);
                 fn_803B8C74(lbl_80529DEC[0x24f]);
                 fn_8013665C(lbl_8053AAF8, 10, 2);
-                *(s32*)(p + 0x234) = 2;
+                dialogue->messageOpen = 2;
             }
         }
     }
