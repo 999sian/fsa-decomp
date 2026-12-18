@@ -2886,6 +2886,13 @@ extern "C" void fn_80440CE4(void* p, void* r);
 static inline JUTFont* MenuFont803F() { return *(JUTFont**)(lbl_8053AD78 + 0x154); }
 static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)alpha * factor; }
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
+// Scales the alpha of `count` panes of one screen from the values saved at `alphas`.
+static inline void MenuFadePanes803F(u8* self, s32 screen, const u64* tags, s32 count, s32 alphas, const f32 fade) {
+    for (int i = 0; i < count; i++, tags++) {
+        J2DPane* pane = MENU_PANE_803FC(screen, *tags);
+        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[alphas + i], fade));
+    }
+}
 #define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
 #pragma opt_loop_invariants off
 extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
