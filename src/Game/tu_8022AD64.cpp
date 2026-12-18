@@ -1549,31 +1549,33 @@ static inline int playerRoom(int index)
 }
 int fn_80231A50(void)
 {
+    // Find the sole eligible player without an exit direction if that player is on a GBA and the others agree on their exit.
     if (playerMgrBusy()) return -1;
     if (playerMgrByte(0x73)) return -1;
-    JGeometry::TVec2<s32> value;
-    value.set(0, 0);
-    int selected = -1;
-    for (int i = 0; i < 4; i++) {
-        Player* player = lbl_8053AC90->players[i];
-        if (player != NULL && isPlayerEnabled(i) && !(u8)playerUnavailable(i)) {
-            s32 pos[2];
-            if (!fn_802527B0(player, pos)) {
-                if (selected == -1) selected = i;
+    JGeometry::TVec2<s32> sharedExitDirection;
+    sharedExitDirection.set(0, 0);
+    int remainingPlayer = -1;
+    for (int playerIndex = 0; playerIndex < 4; playerIndex++) {
+        Player* player = lbl_8053AC90->players[playerIndex];
+        if (player != NULL && isPlayerEnabled(playerIndex) && !(u8)playerUnavailable(playerIndex)) {
+            s32 exitDirection[2];
+            if (!fn_802527B0(player, exitDirection)) {
+                if (remainingPlayer == -1) remainingPlayer = playerIndex;
                 else return -1;
             } else {
-                if (value.x*value.x + value.y*value.y <= (s32)(lbl_8054000C * FLT_EPSILON)) {
-                    value.x = pos[0];
-                    value.y = pos[1];
+                if (sharedExitDirection.x * sharedExitDirection.x + sharedExitDirection.y * sharedExitDirection.y <=
+                    (s32)(lbl_8054000C * FLT_EPSILON)) {
+                    sharedExitDirection.x = exitDirection[0];
+                    sharedExitDirection.y = exitDirection[1];
                 } else {
-                    u8 same = value.x == pos[0] && value.y == pos[1];
-                    if (!same) return -1;
+                    u8 sameDirection = sharedExitDirection.x == exitDirection[0] && sharedExitDirection.y == exitDirection[1];
+                    if (!sameDirection) return -1;
                 }
             }
         }
     }
-    if (selected < 0) return -1;
-    return playerRoom(selected) < 8 ? -1 : selected;
+    if (remainingPlayer < 0) return -1;
+    return playerRoom(remainingPlayer) < 8 ? -1 : remainingPlayer;
 }
 
 u8 fn_802527B0(Player*, s32*);
@@ -1800,9 +1802,11 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right);
 f32 fn_80233C08(JGeometry::TVec3<f32>& value);
 bool fn_80233C9C(const JGeometry::TBox2<f32>& left, const JGeometry::TBox2<f32>& right);
+#pragma push
+#pragma opt_common_subs off
+#pragma opt_loop_invariants off
 void fn_80232A0C(void)
 {
-    JGeometry::TVec3<f32> hit;
 
     for (int n = 0; n < 4; n++) {
         if (lbl_8053AC90->players[n] != NULL) *((u8*)lbl_8053AC90->players[n] + 0xafc) = 0;
@@ -1957,6 +1961,7 @@ void fn_80232A0C(void)
                 PB(b)->m35c.scale(lbl_80540028);
                 continue;
             }
+            JGeometry::TVec3<f32> hit;
             if ((u8)fn_80273E7C(a, PB(b)->m4c0, PB(b)->m3b4, &hit, 1)) {
                 JGeometry::TBox2<f32> box;
                 fn_80233BA0(box, PB(b)->m5ec);
@@ -2016,7 +2021,7 @@ void fn_80232A0C(void)
         }
     }
 }
-
+#pragma pop
 JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGeometry::TBox2<f32>& source)
 {
     destination.i.x = source.i.x;
@@ -2026,14 +2031,16 @@ JGeometry::TBox2<f32>& fn_80233BA0(JGeometry::TBox2<f32>& destination, const JGe
     return destination;
 }
 
+#pragma push
 #pragma peephole off
+#pragma scheduling 750
 JGeometry::TVec3<f32> fn_80233BC4(JGeometry::TVec3<f32>& left, const JGeometry::TVec3<f32>& right)
 {
     JGeometry::TVec3<f32> difference(left);
-    difference.sub(right);
+    difference -= right;
     return difference;
 }
-#pragma peephole reset
+#pragma pop
 f32 fn_80233C08(JGeometry::TVec3<f32>& value)
 {
     f32 squared = value.squared();
