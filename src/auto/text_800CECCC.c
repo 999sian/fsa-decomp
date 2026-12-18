@@ -282,7 +282,7 @@ extern "C" void fn_800CF650(void** p, void* a) {
     fn_800CF678(p, (J3DAnmTransformFull*)p[1], (J3DAnmTransformFullData*)a);
 }
 
-extern "C" void fn_800CF678(void* param_1, void* param_2, void* param_3) {
+extern "C" void fn_800CF678(void* param_1, TransformFullArg* param_2, TransformFullDataArg* param_3) {
     unsigned char* anm = (unsigned char*)param_2;
     unsigned char* data = (unsigned char*)param_3;
 
