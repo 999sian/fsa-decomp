@@ -86,6 +86,11 @@ struct J3DAnmFullData : public J3DFileBlockBase {
     u16 mExtraInfo2;      // _0E
 };
 
+enum J3DAnmKeyCount {
+    J3DAnmKeyCount_Default = 0,
+    J3DAnmKeyCount_Constant = 1,
+};
+
 // Where one animated value's keyframes are in the animation's value array.
 struct J3DAnmKeyTableBase
 {
