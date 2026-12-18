@@ -533,7 +533,7 @@ extern "C" void fn_8013BBE0(u8* this_) {
     u8 b7f;
     s32 mode;
     b7f = lbl_8053AAF8->b7f;
-    if (!b7f || (((u32)__cntlzw(12 - (u32)(mode = lbl_8053AAF8->mode)) >> 5) & 0xff)) {
+    if (!b7f || (((u32)__cntlzw(12 - (u32)(mode = lbl_8053AAF8->mode)) << 19) >> 24)) {
         this_[0x39] = 0;
         return;
     }
