@@ -348,7 +348,7 @@ static inline void DdgoSpawnFlame(char* t, f32* pos) {
     *(s32*)(t+0x240)=120;
     *(s32*)(flame+0x98)=*(s32*)(t+0x98);
 }
-static inline s32 DdgoAngleQuadrant(f32 rad) { return ClassifyBamAngleToQuadrant((s32)(rad*10430.378f)); }
+static inline s32 DdgoAngleQuadrant(f32 rad) { return ClassifyBamAngleToQuadrant((s32)(10430.378f*rad)); }
 // Swallows a bomb that touches the open mouth.
 static inline void DdgoCatchBomb(char* t) {
     *(s32*)(t+0x264)=fn_801F2718(t,'HBMB');
@@ -504,8 +504,7 @@ extern "C" void fn_801ACCF0(char* t) {
     }
 }
 #pragma opt_propagation on
-extern "C" void fn_801ACFF4(void* this_) {
-    char* t=(char*)this_;
+extern "C" void fn_801ACFF4(char* t) {
     f32 left;
     f32 top;
     f32 right;
@@ -623,8 +622,9 @@ extern "C" void fn_801ACFF4(void* this_) {
         if(*(s32*)(t+0x240)==0) {*(s32*)(t+0x250)=0;*(s32*)(t+0x230)=8;}
         break;
     case 6: {
+        f32 size;
         DdgoChangeState(t,2);
-        DdgoPullBomb(t,p,q);
+        DdgoSwallowBomb(t,p,q,size);
         if(!*(u8*)(t+0x298))break;
         s32 eaten=*(s32*)(t+0x264);
         if(eaten>=0) {
