@@ -817,10 +817,6 @@ inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
     }
     return c + 1;
 }
-inline BOOL isOutOfOrder(const char* p, s32& linked, s32& n) {
-    s32 order = linkOrder(p);
-    return order != linkRankInto(p, linked, n);
-}
 inline void countIfLinked(const char* p, s32 i, s32& c) {
     s32 linked = S32(p, 0xd60);
     if (linked >= 0) {
