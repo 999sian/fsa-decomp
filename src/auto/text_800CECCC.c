@@ -757,7 +757,6 @@ extern "C" void fn_800D0694(const J3DAnmTransformKey* p1, unsigned short p2, J3D
 }
 
 extern "C" void fn_800D00F0(void*, J3DAnmColorKey*, const J3DAnmColorKeyData*);
-extern "C" void fn_800CFEF0(void*, void*, void*);
 extern "C" void* fn_800D06B8(const void* ptr, const void* offset)
 {
     if (offset == 0) {
