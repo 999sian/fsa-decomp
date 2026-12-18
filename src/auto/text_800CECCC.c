@@ -458,7 +458,6 @@ extern "C" void fn_800CFCC4(void* loader, void* anm, const JUTDataFileHeader* he
         block = block->getNext();
     }
 }
-#pragma opt_lifetimes reset
 extern "C" void fn_800CFE04(void** self, void* data)
 {
     fn_800CFE2C(self, (J3DAnmTransformKey*)self[1], (J3DAnmTransformKeyData*)data);
