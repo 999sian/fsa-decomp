@@ -1838,8 +1838,8 @@ extern "C" void fn_80299720(char* self) {
 
     if (house->push.y < lbl_80540674) {
         house->pushTimer += 1;
-        destinationRoom = (*(u32*)(self + 0x90) >> 7) & 0x1f;
-        destinationRoom = (destinationRoom == 0) ? 0 : destinationRoom + 7;
+        destinationRoom = (*(u32*)(self + 0x90) >> HOUSE_DESTINATION_SHIFT) & HOUSE_DESTINATION_MASK;
+        destinationRoom = (destinationRoom == 0) ? 0 : destinationRoom + HOUSE_DESTINATION_ROOM_BIAS;
         fn_802D79E8(fn_802D6A9C(), destinationRoom, lbl_80540688, lbl_80540674, 1);
 
         if (house->push.y < lbl_805406F4) {
