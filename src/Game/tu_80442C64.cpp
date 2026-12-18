@@ -1,6 +1,8 @@
 #include "types.h"
 #include "Game/SinitPoolChain.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/DebugMessage.h"
+#include "dolphin/pad.h"
 #ifndef dtor_80084580
 #define dtor_80084580(p) (::operator delete(p))
 #endif
@@ -31,83 +33,83 @@ extern "C" void* fn_80442C64(void* this_, s16 freeFlag) {
 }
 
 #pragma opt_lifetimes off
-extern "C" void fn_80442CC4(void* this_) {
-    s32 room;
-    u8* self = (u8*)this_;
-    room = *(u32*)(self + 0x90) >> 28;
-    switch (*(s32*)(self + 0x230)) {
-    case 0:
-        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(room), 0x400) != 0) {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x100) != 0) {
-                lbl_8053AED0[room + 0x1f0] = 2;
-                fn_8023061C(room, 0);
-                *(u8*)(self + 0x11c) = 0;
+extern "C" void fn_80442CC4(void* actor) { // Select a message ID with the controller and preview the message.
+    s32 playerIndex;
+    u8* self = (u8*)actor;
+    playerIndex = *(u32*)(self + DEBUG_MESSAGE_SPAWN_PARAM) >> 28;
+    switch (*(s32*)(self + DEBUG_MESSAGE_STATE)) {
+    case DEBUG_MESSAGE_SELECT:
+        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_X) != 0) {
+            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_A) != 0) {
+                lbl_8053AED0[playerIndex + 0x1f0] = 2;
+                fn_8023061C(playerIndex, 0);
+                *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;
                 return;
             }
         }
-        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(room), 0x100) != 0) {
-            if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(room), 0x200) != 0) {
-                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x2) != 0) {
-                    *(s32*)(self + 0x234) += 0x64;
-                } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x1) != 0) {
-                    if (*(u32*)(self + 0x234) > 0x64) {
-                        *(s32*)(self + 0x234) -= 0x64;
+        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_A) != 0) {
+            if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_B) != 0) {
+                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_RIGHT) != 0) {
+                    *(s32*)(self + DEBUG_MESSAGE_ID) += 0x64;
+                } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_LEFT) != 0) {
+                    if (*(u32*)(self + DEBUG_MESSAGE_ID) > 0x64) {
+                        *(s32*)(self + DEBUG_MESSAGE_ID) -= 0x64;
                     } else {
-                        *(s32*)(self + 0x234) = 1;
+                        *(s32*)(self + DEBUG_MESSAGE_ID) = 1;
                     }
                 }
             } else {
-                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x2) != 0) {
-                    *(s32*)(self + 0x234) += 0xa;
-                } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x1) != 0) {
-                    if (*(u32*)(self + 0x234) > 0xa) {
-                        *(s32*)(self + 0x234) -= 0xa;
+                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_RIGHT) != 0) {
+                    *(s32*)(self + DEBUG_MESSAGE_ID) += 0xa;
+                } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_LEFT) != 0) {
+                    if (*(u32*)(self + DEBUG_MESSAGE_ID) > 0xa) {
+                        *(s32*)(self + DEBUG_MESSAGE_ID) -= 0xa;
                     } else {
-                        *(s32*)(self + 0x234) = 1;
+                        *(s32*)(self + DEBUG_MESSAGE_ID) = 1;
                     }
                 }
             }
         } else {
-            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x2) != 0) {
-                *(s32*)(self + 0x234) += 1;
-            } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x1) != 0) {
-                if (*(u32*)(self + 0x234) > 1) {
-                    *(s32*)(self + 0x234) -= 1;
+            if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_RIGHT) != 0) {
+                *(s32*)(self + DEBUG_MESSAGE_ID) += 1;
+            } else if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_LEFT) != 0) {
+                if (*(u32*)(self + DEBUG_MESSAGE_ID) > 1) {
+                    *(s32*)(self + DEBUG_MESSAGE_ID) -= 1;
                 } else {
-                    *(s32*)(self + 0x234) = 1;
+                    *(s32*)(self + DEBUG_MESSAGE_ID) = 1;
                 }
             }
         }
-        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(room), 0x20) != 0) {
-            if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(room), 0x20) != 0) {
-                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(room), 0x100) != 0) {
-                    *(s32*)(self + 0x230) = 1;
-                    fn_8023061C(room, 0);
+        if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_TRIGGER_R) != 0) {
+            if (fn_80309D24(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_TRIGGER_R) != 0) {
+                if (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(playerIndex), PAD_BUTTON_A) != 0) {
+                    *(s32*)(self + DEBUG_MESSAGE_STATE) = DEBUG_MESSAGE_OPEN;
+                    fn_8023061C(playerIndex, 0);
                 }
             }
         }
         break;
-    case 1: {
-        fn_8022FE80(room, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        s32 owner = fn_8022FD8C(*(s32*)(self + 0x198));
-        if (owner == room) {
-            s32 handle = *(s32*)(self + 0x198);
-            s32 area = *(s32*)(self + 4);
-            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0xc));
-            if (fn_8038C678(room, *(s32*)(self + 0x234), handle, area, &pos, 0x10)) {
-                *(s32*)(self + 0x230) = 2;
+    case DEBUG_MESSAGE_OPEN: {
+        fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
+        s32 ownerIndex = fn_8022FD8C(*(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE));
+        if (ownerIndex == playerIndex) {
+            s32 handle = *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE);
+            s32 actorRoom = *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM);
+            JGeometry::TVec3<f32> position(*(JGeometry::TVec3<f32>*)(self + DEBUG_MESSAGE_POSITION));
+            if (fn_8038C678(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ID), handle, actorRoom, &position, 0x10)) {
+                *(s32*)(self + DEBUG_MESSAGE_STATE) = DEBUG_MESSAGE_WAIT;
             } else {
-                lbl_8053AED0[room + 0x1f0] = 2;
-                *(u8*)(self + 0x11c) = 0;
+                lbl_8053AED0[playerIndex + 0x1f0] = 2;
+                *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;
             }
         }
         break;
     }
-    case 2:
-        fn_8022FE80(room, *(s32*)(self + 4), *(s32*)(self + 0x198), 0, 0);
-        if (fn_80388CAC(room, *(s32*)(self + 0x198))) {
-            lbl_8053AED0[room + 0x1f0] = 2;
-            *(u8*)(self + 0x11c) = 0;
+    case DEBUG_MESSAGE_WAIT:
+        fn_8022FE80(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_ROOM), *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE), 0, 0);
+        if (fn_80388CAC(playerIndex, *(s32*)(self + DEBUG_MESSAGE_ACTOR_HANDLE))) {
+            lbl_8053AED0[playerIndex + 0x1f0] = 2;
+            *(u8*)(self + DEBUG_MESSAGE_ACTOR_ACTIVE) = 0;
         }
         break;
     }
