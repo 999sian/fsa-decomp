@@ -238,32 +238,33 @@ extern "C" void fn_80446D68(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-extern "C" void fn_80446DB0(Obj804465B8* self)
+// Clear the player panel flags, reset the digit textures to zero, and hide the display panes.
+extern "C" void fn_80446DB0(Obj804465B8* panel)
 {
-    void* res;
-    for (int i = 0; i < 4; i++) {
-        self->flags[8] &= ~(u8)(1 << i);
-        self->flags[8] &= ~(u8)(1 << (i + 4));
-        res = GetSharedArchiveResource('TIMG', lbl_804B1BC0[0]);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x30))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x40))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x50))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x60))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x70))->changeTexture(res, 0);
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->changeTexture(res, 0);
-        self->screen->search(lbl_80490038[i].tag0)->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x18))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x28))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x38))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x48))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x58))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x68))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x78))->hide();
-        self->screen->search(*(u64*)(lbl_80490038[i].pad38 + 0x08))->hide();
+    void* zeroDigitTexture;
+    for (int playerIndex = 0; playerIndex < 4; playerIndex++) {
+        panel->flags[8] &= ~(u8)(1 << playerIndex);
+        panel->flags[8] &= ~(u8)(1 << (playerIndex + 4));
+        zeroDigitTexture = GetSharedArchiveResource('TIMG', lbl_804B1BC0[0]);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[0][0])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[0][1])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[1][0])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[1][1])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[2][0])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[2][1])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[3][0])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[3][1])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[4][0])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[4][1])->changeTexture(zeroDigitTexture, 0);
+        panel->screen->search(lbl_80490038[playerIndex].tag0)->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.currencyLabel)->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.secondaryLabel)->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[0][1])->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[1][1])->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[2][1])->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[3][1])->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.digitAndShadow[4][1])->hide();
+        panel->screen->search(lbl_80490038[playerIndex].panes.itemMarker)->hide();
     }
 }
 
