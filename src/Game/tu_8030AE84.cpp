@@ -289,94 +289,95 @@ extern "C" void fn_8030B774(u8* p) {
 }
 
 extern "C" u16 fn_80226850(void* pos, int room);
-extern "C" void fn_8030B97C(u8* p) {
-    int room = fn_8023DE58(*(int*)(p + 0x288));
-    u32 ux;
-    u32 uy;
-    u16 ret;
+// Scan outward from the player for GBA camera bounds, leaving room for the full screen.
+extern "C" void fn_8030B97C(u8* camera) {
+    int room = fn_8023DE58(*(int*)(camera + 0x288));
+    u32 startX;
+    u32 startY;
+    u16 tileType;
 
-    if (room < 8) {
-        room = 8;
-    }
-
-    JGeometry::TVec3<f32> pos(*(Vec*)GetPlayerPosition(*(int*)(p + 0x288)));
-    ux = (u32)pos.x & ~7;
-    uy = (u32)pos.y & ~7;
-    pos.set((f32)ux, (f32)uy, 0.0f);
-
-    for (int i = 0; i < 0x40; i++) {
-        if (pos.x >= 512.0f) {
-            pos.x = 512.0f;
-            break;
-        }
-        ret = fn_80226850(&pos, room);
-        if (ret >= 8 && ret < 0x10 && (ret & 1)) {
-            break;
-        }
-        pos.x += 8.0f;
-    }
-    *(int*)(p + 0x2a0) = (int)pos.x;
-    if (*(int*)(p + 0x2a0) < 0xf0) {
-        *(int*)(p + 0x2a0) = 0xf0;
+    if (room < GBA_ROOM_MIN) {
+        room = GBA_ROOM_MIN;
     }
 
-    pos.x = (f32)ux;
-    for (int i = 0; i < 0x40; i++) {
-        if (pos.x < 8.0f) {
-            pos.x = 0.0f;
+    JGeometry::TVec3<f32> probe(*(Vec*)GetPlayerPosition(*(int*)(camera + 0x288)));
+    startX = (u32)probe.x & ~(GBA_BOUND_STEP - 1);
+    startY = (u32)probe.y & ~(GBA_BOUND_STEP - 1);
+    probe.set((f32)startX, (f32)startY, 0.0f);
+
+    for (int step = 0; step < GBA_BOUND_STEPS; step++) {
+        if (probe.x >= (f32)GBA_ROOM_SIZE) {
+            probe.x = (f32)GBA_ROOM_SIZE;
             break;
         }
-        ret = fn_80226850(&pos, room);
-        if (ret >= 8 && ret < 0x10 && (ret & 1)) {
-            pos.x += 8.0f;
+        tileType = fn_80226850(&probe, room);
+        if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             break;
         }
-        pos.x -= 8.0f;
+        probe.x += (f32)GBA_BOUND_STEP;
     }
-    *(int*)(p + 0x2a4) = (int)pos.x;
-    if (*(int*)(p + 0x2a4) < 0) {
-        *(int*)(p + 0x2a4) = 0;
-    }
-    if (*(int*)(p + 0x2a0) - *(int*)(p + 0x2a4) < 0xf0) {
-        *(int*)(p + 0x2a4) = *(int*)(p + 0x2a0) - 0xf0;
+    *(int*)(camera + 0x2a0) = (int)probe.x;
+    if (*(int*)(camera + 0x2a0) < GBA_SCREEN_WIDTH) {
+        *(int*)(camera + 0x2a0) = GBA_SCREEN_WIDTH;
     }
 
-    pos.set((f32)ux, (f32)uy, 0.0f);
-    for (int i = 0; i < 0x40; i++) {
-        if (pos.y >= 512.0f) {
-            pos.y = 512.0f;
+    probe.x = (f32)startX;
+    for (int step = 0; step < GBA_BOUND_STEPS; step++) {
+        if (probe.x < (f32)GBA_BOUND_STEP) {
+            probe.x = 0.0f;
             break;
         }
-        ret = fn_80226850(&pos, room);
-        if (ret >= 8 && ret < 0x10 && (ret & 1)) {
+        tileType = fn_80226850(&probe, room);
+        if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
+            probe.x += (f32)GBA_BOUND_STEP;
             break;
         }
-        pos.y += 8.0f;
+        probe.x -= (f32)GBA_BOUND_STEP;
     }
-    *(int*)(p + 0x2a8) = (int)pos.y;
-    if (*(int*)(p + 0x2a8) < 0xa0) {
-        *(int*)(p + 0x2a8) = 0xa0;
+    *(int*)(camera + 0x2a4) = (int)probe.x;
+    if (*(int*)(camera + 0x2a4) < 0) {
+        *(int*)(camera + 0x2a4) = 0;
+    }
+    if (*(int*)(camera + 0x2a0) - *(int*)(camera + 0x2a4) < GBA_SCREEN_WIDTH) {
+        *(int*)(camera + 0x2a4) = *(int*)(camera + 0x2a0) - GBA_SCREEN_WIDTH;
     }
 
-    pos.y = (f32)uy;
-    for (int i = 0; i < 0x40; i++) {
-        if (pos.y < 8.0f) {
-            pos.y = 0.0f;
+    probe.set((f32)startX, (f32)startY, 0.0f);
+    for (int step = 0; step < GBA_BOUND_STEPS; step++) {
+        if (probe.y >= (f32)GBA_ROOM_SIZE) {
+            probe.y = (f32)GBA_ROOM_SIZE;
             break;
         }
-        ret = fn_80226850(&pos, room);
-        if (ret >= 8 && ret < 0x10 && (ret & 1)) {
-            pos.y += 8.0f;
+        tileType = fn_80226850(&probe, room);
+        if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
             break;
         }
-        pos.y -= 8.0f;
+        probe.y += (f32)GBA_BOUND_STEP;
     }
-    *(int*)(p + 0x2ac) = (int)pos.y;
-    if (*(int*)(p + 0x2ac) < 0) {
-        *(int*)(p + 0x2ac) = 0;
+    *(int*)(camera + 0x2a8) = (int)probe.y;
+    if (*(int*)(camera + 0x2a8) < GBA_SCREEN_HEIGHT) {
+        *(int*)(camera + 0x2a8) = GBA_SCREEN_HEIGHT;
     }
-    if (*(int*)(p + 0x2a8) - *(int*)(p + 0x2ac) < 0xa0) {
-        *(int*)(p + 0x2ac) = *(int*)(p + 0x2a8) - 0xa0;
+
+    probe.y = (f32)startY;
+    for (int step = 0; step < GBA_BOUND_STEPS; step++) {
+        if (probe.y < (f32)GBA_BOUND_STEP) {
+            probe.y = 0.0f;
+            break;
+        }
+        tileType = fn_80226850(&probe, room);
+        if (tileType >= 8 && tileType < 0x10 && (tileType & 1)) {
+            probe.y += (f32)GBA_BOUND_STEP;
+            break;
+        }
+        probe.y -= (f32)GBA_BOUND_STEP;
+    }
+    *(int*)(camera + 0x2ac) = (int)probe.y;
+    if (*(int*)(camera + 0x2ac) < 0) {
+        *(int*)(camera + 0x2ac) = 0;
+    }
+    if (*(int*)(camera + 0x2a8) - *(int*)(camera + 0x2ac) < GBA_SCREEN_HEIGHT) {
+        *(int*)(camera + 0x2ac) = *(int*)(camera + 0x2a8) - GBA_SCREEN_HEIGHT;
     }
 }
 
