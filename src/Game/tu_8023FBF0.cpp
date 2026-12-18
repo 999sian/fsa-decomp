@@ -923,57 +923,15 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     if (target >= 0) return fn_8022CAF8(target);
     return S32(p, 0x120c);
 }
-struct LinkRange {
-    s32 linked;
-    s32 end;
-};
-inline BOOL isLinkOwnerRanged(char* p) {
-    u8 bit = 1 << S32(p, 4);
-    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeOwnerCached(p) == 4) {
-        s32 r;
-        s32 c;
-        s32 i;
-        s32 order = linkOrder(p);
-        struct PlayerNo { s32 no; } linked, self;
-        linked.no = S32(p, 0xd60);
-        if (linked.no < 0) {
-            r = 0;
-        } else {
-            c = 0;
-            self.no = S32(p, 0x4);
-            for (i = 0; i < self.no; i++) {
-                if (linked.no == GetPlayerLinkTargetIndex(i)) {
-                    c++;
-                }
-            }
-            r = c + 1;
-        }
-        return order != r;
-    }
-    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
-}
 inline BOOL isLinkOwnerOrdered(char* p) {
-    s32 order;
-    s32 linked;
     s32 n;
+    s32 linked;
+    s32 order;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeInto(p, linked, order) == 4) {
-        n = linkOrder(p);
-        linked = S32(p, 0xd60);
-        s32 rank;
-        if (linked < 0) {
-            rank = 0;
-        } else {
-            s32 c = 0;
-            order = S32(p, 0x4);
-            for (s32 i = 0; i < order; i++) {
-                if (linked == GetPlayerLinkTargetIndex(i)) c++;
-            }
-            rank = c + 1;
-        }
-        return n != rank;
+        order = linkOrder(p);
+        return order != linkRankInto(p, linked, n);
     }
     return ((u32)S32(p, 0xd60) >> 31) ^ 1;
 }
