@@ -1827,49 +1827,63 @@ void fn_80242CB0(char* p) {
 
 extern "C" u16 fn_80226850(f32* pos, u32 room);
 #pragma opt_common_subs off
-void fn_80242DAC(char* p) {
-    register u16 code = fn_80226850((f32*)(p + 0x8), S32(p, 0x3b4));
-    if (code == 0xb7) {
-        F32(p, 0x414) += 0.05f;
-    } else if (code == 0xb6) {
-        F32(p, 0x414) -= 0.05f;
-    } else if (code == 0xb5) {
-        F32(p, 0x418) += 0.05f;
-    } else if (code == 0xb4) {
-        F32(p, 0x418) -= 0.05f;
-    } else if (code == 0x98) {
-        F32(p, 0x414) += 0.15f;
-    } else if (code == 0x97) {
-        F32(p, 0x414) -= 0.15f;
-    } else if (code == 0x96) {
-        F32(p, 0x418) += 0.15f;
-    } else if (code == 0x95) {
-        F32(p, 0x418) -= 0.15f;
+void fn_80242DAC(char* player) {
+    // Apply tile-driven drift, slowing to a stop on other tiles.
+    enum {
+        TILE_DRIFT_SLOW_POS_X = 0xb7,
+        TILE_DRIFT_SLOW_NEG_X = 0xb6,
+        TILE_DRIFT_SLOW_POS_Y = 0xb5,
+        TILE_DRIFT_SLOW_NEG_Y = 0xb4,
+        TILE_DRIFT_FAST_POS_X = 0x98,
+        TILE_DRIFT_FAST_NEG_X = 0x97,
+        TILE_DRIFT_FAST_POS_Y = 0x96,
+        TILE_DRIFT_FAST_NEG_Y = 0x95,
+        DRIFT_VELOCITY = 0x414,
+        DRIFT_VELOCITY_X = DRIFT_VELOCITY,
+        DRIFT_VELOCITY_Y = DRIFT_VELOCITY + sizeof(f32)
+    };
+    register u16 tileType = fn_80226850((f32*)(player + WARP_POSITION), S32(player, WARP_ROOM));
+    if (tileType == TILE_DRIFT_SLOW_POS_X) {
+        F32(player, DRIFT_VELOCITY_X) += 0.05f;
+    } else if (tileType == TILE_DRIFT_SLOW_NEG_X) {
+        F32(player, DRIFT_VELOCITY_X) -= 0.05f;
+    } else if (tileType == TILE_DRIFT_SLOW_POS_Y) {
+        F32(player, DRIFT_VELOCITY_Y) += 0.05f;
+    } else if (tileType == TILE_DRIFT_SLOW_NEG_Y) {
+        F32(player, DRIFT_VELOCITY_Y) -= 0.05f;
+    } else if (tileType == TILE_DRIFT_FAST_POS_X) {
+        F32(player, DRIFT_VELOCITY_X) += 0.15f;
+    } else if (tileType == TILE_DRIFT_FAST_NEG_X) {
+        F32(player, DRIFT_VELOCITY_X) -= 0.15f;
+    } else if (tileType == TILE_DRIFT_FAST_POS_Y) {
+        F32(player, DRIFT_VELOCITY_Y) += 0.15f;
+    } else if (tileType == TILE_DRIFT_FAST_NEG_Y) {
+        F32(player, DRIFT_VELOCITY_Y) -= 0.15f;
     } else {
-        f32 len = V3(p, 0x414).length();
-        len -= 0.05f;
-        if (len <= 0.0f) {
-            V3(p, 0x414).setAll(0.0f);
+        f32 speed = V3(player, DRIFT_VELOCITY).length();
+        speed -= 0.05f;
+        if (speed <= 0.0f) {
+            V3(player, DRIFT_VELOCITY).setAll(0.0f);
         } else {
-            V3(p, 0x414).normalize();
-            V3(p, 0x414).scale(len);
+            V3(player, DRIFT_VELOCITY).normalize();
+            V3(player, DRIFT_VELOCITY).scale(speed);
         }
-        V3(p, 0x8) += V3(p, 0x414);
+        V3(player, WARP_POSITION) += V3(player, DRIFT_VELOCITY);
         return;
     }
-    f32 len = V3(p, 0x414).length();
-    if ((u16)(code - 0x96) <= 2 || code == 0x95) {
-        if (len >= 2.0f) {
-            V3(p, 0x414).normalize();
-            V3(p, 0x414).scale(2.0f);
+    f32 speed = V3(player, DRIFT_VELOCITY).length();
+    if ((u16)(tileType - TILE_DRIFT_FAST_POS_Y) <= 2 || tileType == TILE_DRIFT_FAST_NEG_Y) {
+        if (speed >= 2.0f) {
+            V3(player, DRIFT_VELOCITY).normalize();
+            V3(player, DRIFT_VELOCITY).scale(2.0f);
         }
     } else {
-        if (len >= 0.5f) {
-            V3(p, 0x414).normalize();
-            V3(p, 0x414).scale(0.5f);
+        if (speed >= 0.5f) {
+            V3(player, DRIFT_VELOCITY).normalize();
+            V3(player, DRIFT_VELOCITY).scale(0.5f);
         }
     }
-    V3(p, 0x8) += V3(p, 0x414);
+    V3(player, WARP_POSITION) += V3(player, DRIFT_VELOCITY);
 }
 #pragma opt_common_subs on
 u8 fn_80243194(char* p, s32 i) { return fn_8022E438(S32(p, 0x4), i); }
