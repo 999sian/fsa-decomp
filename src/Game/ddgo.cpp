@@ -294,9 +294,6 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 name, u32 id, f32* pos, u32 arg5,
 void JPAGetXYZRotateMtx(s16, s16, s16, f32 (*)[4]);
 extern s32 lbl_804689C0[];
 extern f32 lbl_804A31C8[][4];
-extern f32 lbl_8053E7D0;
-extern f32 lbl_8053E7E0;
-extern f32 lbl_8053E7E4;
 // Breathes fire: the flame is a DDGO of its own that stays in front of the mouth.
 static inline void DdgoSpawnFlame(char* t, f32* pos) {
     *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),'DDGO',*(u32*)(t+4),pos,(*(s32*)(t+0x294)<<4)|1,-1,-1);
