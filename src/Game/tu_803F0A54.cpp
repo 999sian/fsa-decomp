@@ -2997,14 +2997,8 @@ extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
             ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(alpha[0x273], lbl_8054372C));
         }
     }
-    for (n = 0; n < 24; n++, itemNames++) {
-        J2DPane* pane = MENU_PANE_803FC(4, *itemNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x285 + n], lbl_8054372C));
-    }
-    for (n = 0; n < 18; n++, miscNames++) {
-        J2DPane* pane = MENU_PANE_803FC(4, *miscNames);
-        ((Tu803FVObj*)pane)->v9(MenuFadeAlpha803F(self[0x29d + n], lbl_8054372C));
-    }
+    MenuFadePanes803F(self, 4, itemNames, 24, 0x285, lbl_8054372C);
+    MenuFadePanes803F(self, 4, miscNames, 18, 0x29d, lbl_8054372C);
 
     *(u8*)(self + 0x258) = 0x9c;
     *(f32*)(self + 0xec) = MENU_BOUNDS_803FC(4, 0x50736375726f3032ULL)[0];
