@@ -96,22 +96,6 @@ static inline bool changeState(u8* self, s32 state) {
     return true;
 }
 
-static inline s32 changeStateAll(s32 state) {
-    s32 ret = 1;
-    s32 id = fn_801F7A08(GetActorPool(), 0x43524e56);
-    while (id != -1) {
-        u8* actor = (u8*)ActorPool_GetByHandle(GetActorPool(), id);
-        if (actor == NULL) {
-            break;
-        }
-        if (!changeState(actor, state)) {
-            ret = 0;
-        }
-        id = fn_801F78F4(GetActorPool(), 0x43524e56, id);
-    }
-    return ret;
-}
-
 extern "C" s32 fn_80133B58(void) {
     struct Result {
         s32 ret;
