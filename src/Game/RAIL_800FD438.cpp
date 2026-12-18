@@ -107,12 +107,12 @@ static inline s32 railTurnTo(s32 ang, s32 cur, s32 maxTurn) {
     s16 diff = ang - cur;
     if (diff >= 0) {
         if (diff > (s16)maxTurn) {
-            ang = cur + maxTurn;
+            return cur + maxTurn;
         }
         return ang;
     }
     if (diff < -(s16)maxTurn) {
-        ang = cur - maxTurn;
+        return cur - maxTurn;
     }
     return ang;
 }
