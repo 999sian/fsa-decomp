@@ -486,7 +486,7 @@ extern "C" void fn_800CFEC8(void** self, void* data)
     fn_800CFEF0(self, (J3DAnmTextureSRTKey*)self[1], (J3DAnmTextureSRTKeyData*)data);
 }
 
-extern "C" void fn_800CFEF0(void* param_1, void* param_2, void* param_3) {
+extern "C" void fn_800CFEF0(void* param_1, TextureSRTArg* param_2, TextureSRTDataArg* param_3) {
     const J3DAnmTextureSRTKeyData* data = (const J3DAnmTextureSRTKeyData*)param_3;
     u16 num = data->mExtraInfo1;
     s16 frame = data->mTotalFrameCount;
