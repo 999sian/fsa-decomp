@@ -1501,71 +1501,72 @@ extern "C" void fn_803AD220(Menu_Slide* p) {
     }
 }
 
-extern "C" void fn_803AD4B0(Menu_Hits* p) {
-    Menu_HitsF* f = (Menu_HitsF*)p;
-    s32 done = 0;
-    s32 n = 0;
-    s32 best = 0;
-    u8 cnt[4];
-    s32 pen[4];
-    for (s32 i = 0; i < p->count; i++) {
-        cnt[i] = 0;
+extern "C" void fn_803AD4B0(Menu_Hits* menu) {
+    // Animate hit penalties, then highlight every player tied for the largest penalty.
+    Menu_HitsF* results = (Menu_HitsF*)menu;
+    s32 finishedPlayers = 0;
+    s32 highlightIndex = 0;
+    s32 worstPenalty = 0;
+    u8 hitsReceived[4];
+    s32 penalty[4];
+    for (s32 player = 0; player < menu->count; player++) {
+        hitsReceived[player] = 0;
     }
-    for (s32 i = 0; i < p->count; i++) {
-        cnt[p->hits[i]]++;
+    for (s32 player = 0; player < menu->count; player++) {
+        hitsReceived[menu->hits[player]]++;
     }
-    for (s32 i = 0; i < p->count; i++) {
-        if (cnt[i] == 3) {
-            pen[i] = -500;
-        } else if (cnt[i] == 2) {
-            pen[i] = -300;
-        } else if (cnt[i] == 1) {
-            pen[i] = -100;
+    for (s32 player = 0; player < menu->count; player++) {
+        if (hitsReceived[player] == 3) {
+            penalty[player] = -500;
+        } else if (hitsReceived[player] == 2) {
+            penalty[player] = -300;
+        } else if (hitsReceived[player] == 1) {
+            penalty[player] = -100;
         } else {
-            pen[i] = 0;
+            penalty[player] = 0;
         }
     }
-    for (s32 i = 0; i < p->count; i++) {
-        if (p->disp[i] > pen[i]) {
-            p->disp[i] -= 2;
+    for (s32 player = 0; player < menu->count; player++) {
+        if (menu->disp[player] > penalty[player]) {
+            menu->disp[player] -= 2;
         }
-        if (p->disp[i] <= pen[i]) {
-            p->disp[i] = pen[i];
-            done++;
+        if (menu->disp[player] <= penalty[player]) {
+            menu->disp[player] = penalty[player];
+            finishedPlayers++;
         }
     }
-    if (done >= p->count) {
-        for (s32 j = 0; j < p->count; j++) {
-            if (best > pen[j]) {
-                f->m4c8 = 0;
-                best = pen[j];
-                p->ids[f->m4c8] = j;
-            } else if (best < 0 && best == pen[j]) {
-                f->m4c8++;
-                p->ids[f->m4c8] = j;
+    if (finishedPlayers >= menu->count) {
+        for (s32 candidate = 0; candidate < menu->count; candidate++) {
+            if (worstPenalty > penalty[candidate]) {
+                results->m4c8 = 0;
+                worstPenalty = penalty[candidate];
+                menu->ids[results->m4c8] = candidate;
+            } else if (worstPenalty < 0 && worstPenalty == penalty[candidate]) {
+                results->m4c8++;
+                menu->ids[results->m4c8] = candidate;
             }
         }
-        for (s32 i = 0; i < p->count; i++) {
-            if (f->m4c8 != 0xff && i == p->ids[n]) {
-                p->state[i] = 0x3e;
-                f->m4db |= (u8)(1 << i);
-                if (f->m4c8 > n) {
-                    n++;
+        for (s32 player = 0; player < menu->count; player++) {
+            if (results->m4c8 != 0xff && player == menu->ids[highlightIndex]) {
+                menu->state[player] = 0x3e;
+                results->m4db |= (u8)(1 << player);
+                if (results->m4c8 > highlightIndex) {
+                    highlightIndex++;
                 }
             }
         }
-        if (f->m4c8 != 0xff) {
+        if (results->m4c8 != 0xff) {
             fn_80458880(lbl_8053AF80, 0xf, -1);
             fn_80458880(lbl_8053AF80, 0x2a, -1);
         } else {
             fn_80458880(lbl_8053AF80, 0x2d, -1);
         }
-        p->doneCount = 0;
-        p->timer = 0x96;
-        f->m4c1 = 0x18;
+        menu->doneCount = 0;
+        menu->timer = 0x96;
+        results->m4c1 = 0x18;
     } else {
-        if (done != p->doneCount) {
-            p->doneCount = done;
+        if (finishedPlayers != menu->doneCount) {
+            menu->doneCount = finishedPlayers;
             fn_80458880(lbl_8053AF80, 0x10, -1);
         }
         fn_80458880(lbl_8053AF80, 0xe, -1);
