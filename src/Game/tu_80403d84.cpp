@@ -259,10 +259,7 @@ struct MenuPanes {
 	u8 pad64b[0x65e - 0x64b];
 	u8 pictureLoaded; // 0x65e
 	u8 pad65f[0x668 - 0x65f];
-	union {
-		s32 f668;
-		s32 result; // 0x668, what the menu tells its owner (read by fn_8040F474)
-	};
+	s32 result; // 0x668, what the menu tells its owner (read by fn_8040F474)
 };
 
 enum {
