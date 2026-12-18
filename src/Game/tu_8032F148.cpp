@@ -719,7 +719,7 @@ extern "C" void fn_8032F96C(char* this_) {
                 }
             }
         }
-        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541E9C)) {
+        if (enemyIsOutside(this_, lbl_80541E9C)) {
             if (*(u16*)(this_ + 0x94) <= 3) {
                 if (!enemyPlayerInRoom(*(s32*)(this_ + 4), *(u16*)(this_ + 0x94))) {
                     if (fn_8023DE58(*(u16*)(this_ + 0x94)) < 8) {
