@@ -397,10 +397,10 @@ extern "C" void fn_800D0270(void** self, void* data);
 extern "C" void fn_800CFEC8(void** self, void* data);
 extern "C" void fn_800D0424(void** self, const void* data);
 #pragma opt_lifetimes on
-extern "C" void* fn_800CFB9C(void** self, unsigned char* data) {
-    u32 count = *(u32*)(data + 0xc);
+extern "C" void* fn_800CFB9C(void** self, AnmFileData* data) {
+    u32 count = ((JUTDataFileHeader*)data)->mBlockNum;
     s32 key = 0x54524b31;
-    unsigned char* chunk = data + 0x20;
+    unsigned char* chunk = (unsigned char*)data + 0x20;
     u32 i;
     for (i = 0; i < count; i++) {
         s32 tag = *(s32*)chunk;
