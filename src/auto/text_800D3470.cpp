@@ -1125,18 +1125,19 @@ extern "C" void fn_800D6404(void* param) {
     __GDWrite((u8)val2);
 }
 
-extern "C" void fn_800D6580(u8* p) {
+// J3DColorBlockLightOn::diffLight: writes the color channel controls and the lights that are set to the
+// current display list.
+extern "C" void fn_800D6580(J3DColorBlockLightOn* colorBlock) {
     GDOverflowCheck(lbl_80539E18);
-    J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)(p + 0x16))->load();
-    ((J3DColorChan*)(p + 0x1a))->load();
-    ((J3DColorChan*)(p + 0x18))->load();
-    ((J3DColorChan*)(p + 0x1c))->load();
-    u8* current = p;
+    J3DGDWriteXFCmdHdr(GX_XF_REG_COLOR0CNTRL, 4);
+    colorBlock->mColorChannels[0].load();
+    colorBlock->mColorChannels[2].load();
+    colorBlock->mColorChannels[1].load();
+    colorBlock->mColorChannels[3].load();
     for (u32 i = 0; i < 8; i++) {
-        J3DLightObj* light = *(J3DLightObj**)(current + 0x20);
-        if (light != NULL) light->load(i);
-        current += 4;
+        if (colorBlock->mLights[i] != NULL) {
+            colorBlock->mLights[i]->load(i);
+        }
     }
 }
 
