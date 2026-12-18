@@ -1396,6 +1396,42 @@ extern "C" void fn_804034D4(s32, s32);
 extern "C" void fn_80403494(s32, s32);
 extern "C" void fn_80403454(s32, s32);
 
+static inline void MenuCursorAt803E(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
+    if (i <= *(s32*)(p + 0x1bc)) {
+        if (*(s32*)(q + 0x1c0) < 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        } else if (*(s32*)(q + 0x1c0) == 3) {
+            (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*b)->show();
+            (*(J2DPane**)(p + 0x10))->search(*c)->show();
+        } else {
+            (*(J2DPane**)(p + 0x10))->search(*a)->show();
+            (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+            (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+        }
+    } else {
+        (*(J2DPane**)(p + 0x10))->search(*a)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*b)->hide();
+        (*(J2DPane**)(p + 0x10))->search(*c)->hide();
+    }
+    s32 state = *(s32*)(q + 0x1c0);
+    if (state <= 3) {
+        f32 x = (*(J2DPane**)(p + 0x10))->search(*b)->getBounds()->i.x;
+        (*(J2DPane**)(p + 0x10))->search(*b)->move(x, lbl_80543648[state]);
+    }
+}
+
+static inline void MenuDigitPair803E(u8* p, const u64* a, const u64* b, ResTIMG* img) {
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*a))->changeTexture(img, 0);
+    ((J2DPicture*)(*(J2DPane**)(p + 0x10))->search(*b))->changeTexture(img, 0);
+}
+
+#define MENU_ALL_READY_803E(p) \
+    (*(s32*)((p) + 0x1c0) == 4 && *(s32*)((p) + 0x1c4) == 4 && *(s32*)((p) + 0x1c8) == 4 && \
+     *(s32*)((p) + 0x1cc) == 4)
+
 #define MenuShow3_803E(P, A, VA, B, VB, C, VC) \
     { \
     J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
