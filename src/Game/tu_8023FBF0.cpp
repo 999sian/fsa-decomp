@@ -910,9 +910,9 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     return S32(p, 0x120c);
 }
 inline BOOL isLinkOwnerOrdered(char* p) {
-    s32 n;
-    s32 linked;
     s32 order;
+    s32 linked;
+    s32 n;
     u8 bit = 1 << S32(p, 4);
     if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
     if (getModeInto(p, linked, order) == 4) {
