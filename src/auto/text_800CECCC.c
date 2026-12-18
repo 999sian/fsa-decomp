@@ -449,7 +449,7 @@ extern "C" void fn_800CFCC4(void* param_1, void* param_2, unsigned char* param_3
             fn_800D0204(param_1, (unsigned char*)param_2, (unsigned char*)block);
             break;
         case 0x54544b31:
-            fn_800CFEF0(param_1, param_2, (unsigned char*)block);
+            fn_800CFEF0(param_1, (J3DAnmTextureSRTKey*)param_2, (J3DAnmTextureSRTKeyData*)block);
             break;
         case 0x54524b31:
             fn_800D0298(param_1, param_2, (void*)block);
