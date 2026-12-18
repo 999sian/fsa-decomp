@@ -105,36 +105,43 @@ extern "C" void fn_80449070(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-extern "C" void fn_804490B8(void* self_) {
-    u8* self = (u8*)self_;
-    ResTIMG* handle;
+extern "C" void fn_804490B8(void* display) {
+    // Reset the count and timer textures to zero and hide their panes.
+    struct Display {
+        u8 unk_00[4];
+        J2DScreen* screen;
+        u8 unk_08[0x32 - 8];
+        u8 visibleCounters;
+    };
+    Display* hud = (Display*)display;
+    ResTIMG* zeroDigit;
 
-    for (int i = 0; i < 4; i++) {
-        self[0x32] &= ~(u8)(1 << i);
-        handle = (ResTIMG*)GetSharedArchiveResource(0x54494D47, ((u32*)lbl_804B1C68)[0]);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 9]))->changeTexture(handle, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 10]))->changeTexture(handle, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 11]))->changeTexture(handle, 0);
-        ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 12]))->changeTexture(handle, 0);
+    for (int player = 0; player < 4; player++) {
+        hud->visibleCounters &= ~(u8)(1 << player);
+        zeroDigit = (ResTIMG*)GetSharedArchiveResource('TIMG', ((u32*)lbl_804B1C68)[0]);
+        ((J2DPicture*)hud->screen->search(lbl_80490940[player * 14 + 9]))->changeTexture(zeroDigit, 0);
+        ((J2DPicture*)hud->screen->search(lbl_80490940[player * 14 + 10]))->changeTexture(zeroDigit, 0);
+        ((J2DPicture*)hud->screen->search(lbl_80490940[player * 14 + 11]))->changeTexture(zeroDigit, 0);
+        ((J2DPicture*)hud->screen->search(lbl_80490940[player * 14 + 12]))->changeTexture(zeroDigit, 0);
     }
 
-    self[0x32] &= ~0x10;
-    handle = (ResTIMG*)GetSharedArchiveResource(0x54494D47, ((u32*)lbl_804B1C68)[0]);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x20)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x28)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x30)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x38)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x40)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x48)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x50)))->changeTexture(handle, 0);
-    ((J2DPicture*)(*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x58)))->changeTexture(handle, 0);
+    hud->visibleCounters &= ~0x10;
+    zeroDigit = (ResTIMG*)GetSharedArchiveResource('TIMG', ((u32*)lbl_804B1C68)[0]);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x20)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x28)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x30)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x38)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x40)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x48)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x50)))->changeTexture(zeroDigit, 0);
+    ((J2DPicture*)hud->screen->search(*(const u64*)(lbl_80490B00 + 0x58)))->changeTexture(zeroDigit, 0);
 
-    for (int i = 0; i < 4; i++) {
-        (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 6])->hide();
-        (*(J2DScreen**)(self + 4))->search(lbl_80490940[i * 14 + 13])->hide();
+    for (int player = 0; player < 4; player++) {
+        hud->screen->search(lbl_80490940[player * 14 + 6])->hide();
+        hud->screen->search(lbl_80490940[player * 14 + 13])->hide();
     }
 
-    (*(J2DScreen**)(self + 4))->search(*(const u64*)(lbl_80490B00 + 0x60))->hide();
+    hud->screen->search(*(const u64*)(lbl_80490B00 + 0x60))->hide();
 }
 extern "C" void __dl__FPv(void*);
 extern "C" u8 lbl_804B1C90[];
