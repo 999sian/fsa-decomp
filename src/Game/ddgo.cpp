@@ -357,7 +357,7 @@ static inline void DdgoCatchBomb(char* t) {
     char* bomb=ActorPool_GetByHandle(GetActorPool(),handle);
     if (!bomb || *(u16*)(bomb+0x94)) return;
     if (*(s32*)(t+0x294)==1 && *(u32*)(bomb+0x90)!=8 && *(u32*)(bomb+0x90)!=9) return;
-    s32 side=ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(bomb+0xc)-*(f32*)(t+0xc),*(f32*)(bomb+0x10)-*(f32*)(t+0x10))*10430.378f));
+    s32 side=DdgoAngleQuadrant(JMath::atanTable_.atan2_(*(f32*)(bomb+0xc)-*(f32*)(t+0xc),*(f32*)(bomb+0x10)-*(f32*)(t+0x10)));
     if (side==*(s32*)(t+0x98)) {
         *(u8*)(bomb+0x280)=1; *(s32*)(t+0x230)=6;
     }
