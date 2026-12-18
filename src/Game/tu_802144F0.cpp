@@ -64,8 +64,6 @@ extern "C" void fn_80214994(void* this_)
 {
 	char* p = (char*)this_;
 	JGeometry::TVec3f v;
-	s32 b;
-	s32 a;
 	char* q = *(char**)(p + 0x34);
 
 	v = *(JGeometry::TVec3f*)(q + 0xc);
@@ -80,13 +78,7 @@ extern "C" void fn_80214994(void* this_)
 		}
 	} else {
 		if (*(void**)(p + 0x18) != 0) {
-			a = 0;
-			b = 1;
-			if (v.z > lbl_8053FBC0) {
-				a = b;
-				b = 0;
-			}
-			f32 limf = (a << 10) + (b << 7);
+			f32 limf = calcLayerOffset(v.z, 1, 0);
 			f32 x = v.x;
 			f32 y = v.y + limf;
 			f32 z = v.z + limf;
@@ -384,13 +376,13 @@ extern "C" void fn_80214E50(u8* this_) {
         if (e != 0) *(u32*)(e + 0xf4) |= 0x40;
     }
 }
-void* dtor_80214F9C(void* this_, s16 flag) {
+void* dtor_80214F9C(void* this_, u16 flag) {
     u8* p;
     if ((p = (u8*)this_) != 0) {
         cleanup(p);
         cbDtor(p + 0x1c);
         cbDtor(p + 0x4);
-        if (flag > 0) {
+        if ((s16)flag > 0) {
             __dl__FPv(p);
         }
     }
