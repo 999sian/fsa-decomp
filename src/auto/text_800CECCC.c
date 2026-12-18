@@ -66,19 +66,6 @@ struct AnmFullLoader {
     void* mVtable;
     void* mAnm;
 };
-// The same constructors seen from inside: each class stores its own vtable.
-struct AnmLoaderBase {
-    AnmLoaderBase() { mVtable = lbl_8049AE38; }
-
-    void* mVtable;
-    void* mAnm;
-};
-struct AnmKeyLoaderImpl : public AnmLoaderBase {
-    AnmKeyLoaderImpl() { mVtable = lbl_8049AE10; }
-};
-struct AnmFullLoaderImpl : public AnmLoaderBase {
-    AnmFullLoaderImpl() { mVtable = lbl_8049AE24; }
-};
 #pragma opt_lifetimes reset
 // Load a J3D1 animation with the loader and animation class selected by its file tag.
 extern "C" void* fn_800CECCC(unsigned char* resource, u32 flags) {
@@ -201,11 +188,14 @@ extern "C" void** fn_800CF314(void** p, short del) {
     return p;
 }
 
-#pragma peephole reset
+#pragma opt_dead_assignments off
 extern "C" void fn_800CF370(void** p) {
-    *p = lbl_8049AE38;
+    void** vt = lbl_8049AE38;
+    *p = vt;
     *p = lbl_8049AE10;
+    vt++;
 }
+#pragma opt_dead_assignments reset
 extern "C" void** fn_800CF38C(void** p, short del) {
     if (p != 0) {
         *p = &lbl_8049AE10;
