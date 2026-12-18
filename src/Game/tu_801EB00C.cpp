@@ -114,8 +114,7 @@ extern "C" void fn_801EB00C(const f32* p, const JGeometry::TVec3<f32>* a, JGeome
             dir.normalize();
             f32 s = d;
             s -= t;
-            s = s >= 0.0f ? t : d;
-            dir.scale(s);
+            dir.scale(pushSelect(s, t, d));
         }
     }
     fn_801EB1F4((char*)p, (JGeometry::TVec3<f32>*)a, &b);
@@ -293,8 +292,7 @@ static inline void startEmitter(EffectRing* ring, JPABaseEmitter*& emitter, void
     if (emitter == 0) {
         emitter = SpawnParticleEffect(mgr, &pos, 1.0f, id, ring->_0C, ring->_10, 0, 0, 1);
         if (emitter != 0) {
-            u8 value = toAlpha(alpha);
-            setGlobalAlpha(emitter, value);
+            *((u8*)emitter + 0xbb) = (s32)alpha & 0xff;
         }
     }
 }
