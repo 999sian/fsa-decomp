@@ -5,6 +5,8 @@
 #define Vec SDKVec
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JGeometry/Vec.h"
+#include "Game/Slr2.h"
+#include "Game/GameContext.h"
 #undef Vec
 
 class ActorResMgr {
@@ -1123,112 +1125,112 @@ extern "C" void* fn_80157ED0(void* this_, s16 freeFlag) {
     return this_;
 }
 
-extern "C" void fn_80157FB0(char* self) {
-    char* rng;
-    u32 seed;
-    u32 bits;
-    u32 bits2;
-    s32 i;
-    f32 frand;
-    *(f32*)(self + 0x60) = -8.0f;
-    *(f32*)(self + 0x64) = -12.0f;
-    *(f32*)(self + 0x68) = 8.0f;
-    *(f32*)(self + 0x6c) = 12.0f;
-    *(f32*)(self + 0x84) = *(f32*)(self + 0x80) = -6.0f;
-    *(f32*)(self + 0x8c) = *(f32*)(self + 0x88) = 6.0f;
-    *(f32*)(self + 0x74) = *(f32*)(self + 0x70) = -10.0f;
-    *(f32*)(self + 0x7c) = *(f32*)(self + 0x78) = 10.0f;
-    *(u16*)(self + 0x94) = (u16)((*(u32*)(self + 0x90) >> 16) & 0xff);
-    *(s32*)(self + 0x280) = *(u32*)(self + 0x90) >> 24;
-    *(s32*)(self + 0x28c) = 0;
-    if (*(s32*)(self + 0x280) == 0) {
-        *(s32*)(self + 0x280) = -1;
+// Initialize the enemy's movement, collision bounds, and starting state from its spawn parameters.
+extern "C" void fn_80157FB0(Slr2* enemy) {
+    GameContext* game;
+    u32 directionBits;
+    u32 speedBits;
+    s32 spawnIndex;
+    f32 randomFloat;
+    enemy->field_60 = -8.0f;
+    enemy->field_64 = -12.0f;
+    enemy->field_68 = 8.0f;
+    enemy->field_6C = 12.0f;
+    enemy->field_7C.z = enemy->field_7C.y = -6.0f;
+    enemy->field_8C = enemy->field_88 = 6.0f;
+    enemy->field_70.y = enemy->field_70.x = -10.0f;
+    enemy->field_7C.x = enemy->field_70.z = 10.0f;
+    enemy->field_94 = (u16)((enemy->field_90 >> Slr2::MODE_SHIFT) & Slr2::SPAWN_VARIANT_MASK);
+    enemy->mParentHandle = enemy->field_90 >> Slr2::PARENT_HANDLE_SHIFT;
+    enemy->unk_0x28c = 0;
+    if (enemy->mParentHandle == 0) {
+        enemy->mParentHandle = -1;
     }
     for (s32 once = 0; once < 1; ++once) {
-    *(s32*)(self + 0x25c) = 0;
-    *(s32*)(self + 0x260) = 0;
-    *(s32*)(self + 0x264) = 0;
-    *(s32*)(self + 0x268) = 0;
-    *(s32*)(self + 0x26c) = 0;
-    *(s32*)(self + 0x270) = 0;
-    *(s32*)(self + 0x238) = 0;
-    *(s32*)(self + 0x23c) = 0;
-    *(s32*)(self + 0x240) = 0;
-    *(s32*)(self + 0x244) = 0;
-    *(s32*)(self + 0x248) = 0;
-    *(s32*)(self + 0x24c) = 0;
-    *(s32*)(self + 0x250) = 0;
-    *(s32*)(self + 0x254) = 0;
-    *(s32*)(self + 0x258) = 0;
-    *(u32*)(self + 0x90) &= 0xff;
-    *(u32*)(self + 0x108) = lbl_8049FDC8[*(u32*)(self + 0x90) * 2];
-    *(s32*)(self + 0x274) = 0;
-    *(s32*)(self + 0x278) = 0;
-    *(f32*)(self + 0x298) = 1.0f;
-    *(f32*)(self + 0x2b4) = 0.0f;
-    *(f32*)(self + 0x2b0) = 0.0f;
-    *(f32*)(self + 0x2ac) = 0.0f;
-    *(f32*)(self + 0x44) = 0.0f;
-    *(f32*)(self + 0x40) = 0.0f;
-    *(f32*)(self + 0x3c) = 0.0f;
-    rng = (char*)lbl_8053AAF8;
-    *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-    frand = *(f32*)&(bits = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000);
-    *(u32*)(self + 0x98) = (s32)(3.99f * (frand - 1.0f)) & 3;
-    *(u8*)(self + 0x2a8) = 0;
-    *(s32*)(self + 0x238) = 8;
-    *(s32*)(self + 0x284) = -1;
-    *(s32*)(self + 0x27c) = lbl_8053AB50;
-    *(u16*)(self + 0x2aa) = 0xffff;
-    lbl_8053AB50++;
-    *(u32*)(self + 0xb0) = 0x12205;
-    if (*(u16*)(self + 0x94) == 2 || *(u32*)(self + 0x90) == 3) {
-        *(u32*)(self + 0xb0) = 0x4000000;
+        enemy->unk_0x25c = 0;
+        enemy->unk_0x260 = 0;
+        enemy->unk_0x264 = 0;
+        enemy->unk_0x268 = 0;
+        enemy->unk_0x26c = 0;
+        enemy->unk_0x270 = 0;
+        enemy->unk_0x238 = 0;
+        enemy->unk_0x23c = 0;
+        enemy->unk_0x240 = 0;
+        enemy->unk_0x244 = 0;
+        enemy->unk_0x248 = 0;
+        enemy->unk_0x24c = 0;
+        enemy->unk_0x250 = 0;
+        enemy->unk_0x254 = 0;
+        enemy->unk_0x258 = 0;
+        enemy->field_90 &= Slr2::SPAWN_VARIANT_MASK;
+        enemy->mHealth = lbl_8049FDC8[enemy->field_90 * 2];
+        enemy->unk_0x274 = 0;
+        enemy->unk_0x278 = 0;
+        enemy->unk_0x298 = 1.0f;
+        enemy->mMoveVelocity.z = 0.0f;
+        enemy->mMoveVelocity.y = 0.0f;
+        enemy->mMoveVelocity.x = 0.0f;
+        enemy->mVel.z = 0.0f;
+        enemy->mVel.y = 0.0f;
+        enemy->mVel.x = 0.0f;
+        game = (GameContext*)lbl_8053AAF8;
+        game->rngSeed = game->rngSeed * 0x19660d + 0x3c6ef35f;
+        randomFloat = *(f32*)&(directionBits = (game->rngSeed >> 9) | 0x3f800000);
+        enemy->field_98 = (s32)(3.99f * (randomFloat - 1.0f)) & 3;
+        enemy->unk_0x2a8 = 0;
+        enemy->unk_0x238 = 8;
+        enemy->mHeldActorHandle = -1;
+        enemy->mSpawnSerial = lbl_8053AB50;
+        enemy->unk_0x2aa = 0xffff;
+        lbl_8053AB50++;
+        enemy->mFlagsB0 = 0x12205;
+        if (enemy->field_94 == 2 || enemy->field_90 == 3) {
+            enemy->mFlagsB0 = 0x4000000;
+        }
     }
-    }
-    *(s32*)(self + 0x290) = 0;
-    if (*(u32*)(self + 0x90) == 2 && *(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
-        *(s32*)(self + 0x108) = 1;
-        for (i = 0; i < 6; i++) {
-            if ((s32)(0.1f * *(f32*)(self + 0xc)) == lbl_8049FFD8[i * 2] &&
-                (s32)(0.1f * *(f32*)(self + 0x10)) == lbl_8049FFD8[i * 2 + 1]) {
-                *(s32*)(self + 0x290) = i;
+    enemy->unk_0x290 = 0;
+    if (enemy->field_90 == 2 && *(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 3) {
+        enemy->mHealth = 1;
+        for (spawnIndex = 0; spawnIndex < 6; spawnIndex++) {
+            if ((s32)(0.1f * enemy->mPos.x) == lbl_8049FFD8[spawnIndex * 2] &&
+                (s32)(0.1f * enemy->mPos.y) == lbl_8049FFD8[spawnIndex * 2 + 1]) {
+                enemy->unk_0x290 = spawnIndex;
                 break;
             }
         }
     }
-    *(f32*)(self + 0x2a4) = 0.7f;
-    if (*(u16*)(self + 0x94) == 1) {
-        *(f32*)(self + 0x2a4) = 1.4f;
+    enemy->mMoveSpeed = 0.7f;
+    if (enemy->field_94 == 1) {
+        enemy->mMoveSpeed = 1.4f;
     }
-    rng = (char*)lbl_8053AAF8;
-    *(u32*)(rng + 0xb4) = *(u32*)(rng + 0xb4) * 0x19660d + 0x3c6ef35f;
-    frand = *(f32*)&(bits2 = (*(u32*)(rng + 0xb4) >> 9) | 0x3f800000);
-    *(f32*)(self + 0x294) = 1.5f * *(f32*)(self + 0x2a4) + 0.2f * (frand - 1.0f);
-    *(u16*)(self + 0x234) = 0;
-    switch (*(s32*)(self + 0x90)) {
+    game = (GameContext*)lbl_8053AAF8;
+    game->rngSeed = game->rngSeed * 0x19660d + 0x3c6ef35f;
+    randomFloat = *(f32*)&(speedBits = (game->rngSeed >> 9) | 0x3f800000);
+    enemy->mChargeSpeed = 1.5f * enemy->mMoveSpeed + 0.2f * (randomFloat - 1.0f);
+    enemy->unk_0x234 = 0;
+    switch ((s32)enemy->field_90) {
     case 2:
-        *(s32*)(self + 0xbc) = 4;
-        *(s32*)(self + 0xb8) = 1;
-        *(s32*)(self + 0x230) = 0xf;
+        enemy->field_BC = 4;
+        enemy->field_B8 = 1;
+        enemy->mState = 0xf;
         break;
     case 1:
     default:
-        *(s32*)(self + 0xbc) = 2;
-        *(s32*)(self + 0xb8) = 1;
-        *(s32*)(self + 0x230) = 0;
+        enemy->field_BC = 2;
+        enemy->field_B8 = 1;
+        enemy->mState = 0;
         break;
     case 3:
-        *(f32*)(self + 0x298) = 0.0f;
-        *(s32*)(self + 0x278) = 1;
-        *(s32*)(self + 0x230) = 8;
+        enemy->unk_0x298 = 0.0f;
+        enemy->unk_0x278 = 1;
+        enemy->mState = 8;
         break;
     }
-    *(f32*)(self + 0x29c) = 0.0f;
-    *(f32*)(self + 0x2a0) = 1.0f;
-    *(s32*)(self + 0x288) = 0;
-    if (*(s32*)(self + 0x280) >= 0) {
-        *(s32*)(self + 0x230) = 0xe;
+    enemy->unk_0x29c = 0.0f;
+    enemy->unk_0x2a0 = 1.0f;
+    enemy->unk_0x288 = 0;
+    if (enemy->mParentHandle >= 0) {
+        enemy->mState = 0xe;
     }
 }
 
