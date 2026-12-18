@@ -167,15 +167,12 @@ extern "C" s32 fn_8045AAAC(const SoundInfo_8045A640* info, JAISoundID soundID) {
     return -1;
 }
 #pragma opt_propagation reset
-extern "C" u8 fn_8045AB44(void* param_1, JAISoundID* param_2) {
-    JAISoundID soundID = *param_2;
-    void* table = *(void**)((char*)param_1 + 0xc);
-    void* data = getData__13JAUSoundTableCF10JAISoundID(table, soundID);
-    JAISoundID typeSoundID = *param_2;
-    u8 typeID = getTypeID__13JAUSoundTableCF10JAISoundID(*(void**)((char*)param_1 + 0xc), typeSoundID);
+extern "C" u8 fn_8045AB44(const SoundInfo_8045A640* info, JAISoundID soundID) {
+    u8* data = (u8*)info->mSoundTable->getData(soundID);
+    u8 typeID = info->mSoundTable->getTypeID(soundID);
     if (data != 0) {
         switch (typeID) {
-        case 0x11: return ((u8*)data)[8];
+        case 0x11: return data[8];
         }
     }
     return 0xff;
