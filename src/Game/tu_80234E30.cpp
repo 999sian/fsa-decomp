@@ -410,31 +410,32 @@ int fn_80235ACC(int idx) {
 static inline BOOL activeBit(GameState* g, int i) {
     return (*(u8*)((char*)g + 0x82) & (u8)(1 << i)) != 0;
 }
-void fn_80235B68(int idx, int a) {
+// Credits the enemy defeat to the first active player in the link chain.
+void fn_80235B68(int playerIndex, int enemyHandle) {
     if (lbl_8053AC90 == NULL) return;
-    if (!isPlayerEnabled(idx)) return;
-    if (*(u8*)((char*)lbl_8053AAF8 + 0x82) & (u8)(1 << idx)) {
-        fn_80270360(lbl_8053AC90->players[idx], a);
-    } else if (pIsLinked(idx)) {
-        idx = pLinkTarget(idx);
+    if (!isPlayerEnabled(playerIndex)) return;
+    if (((GameContext*)lbl_8053AAF8)->activePlayerMask & (u8)(1 << playerIndex)) {
+        fn_80270360(lbl_8053AC90->players[playerIndex], enemyHandle);
+    } else if (pIsLinked(playerIndex)) {
+        playerIndex = pLinkTarget(playerIndex);
         if (lbl_8053AC90 == NULL) return;
-        if (!isPlayerEnabled(idx)) return;
-        if (activeBit(fn_8023F9B0(), idx)) {
-            fn_80270360(lbl_8053AC90->players[idx], a);
-        } else if (isLinked2(idx)) {
-            idx = linkTarget3(idx);
+        if (!isPlayerEnabled(playerIndex)) return;
+        if (activeBit(fn_8023F9B0(), playerIndex)) {
+            fn_80270360(lbl_8053AC90->players[playerIndex], enemyHandle);
+        } else if (isLinked2(playerIndex)) {
+            playerIndex = linkTarget3(playerIndex);
             if (lbl_8053AC90 == NULL) return;
-            if (!isEnabled2(idx)) return;
-            if ((u8)fn_8023F98C(fn_8023F9B0(), idx)) {
-                fn_80270360(lbl_8053AC90->players[idx], a);
-            } else if (isLinked3(idx)) {
-                idx = GetPlayerLinkTargetIndex(idx);
+            if (!isEnabled2(playerIndex)) return;
+            if ((u8)fn_8023F98C(fn_8023F9B0(), playerIndex)) {
+                fn_80270360(lbl_8053AC90->players[playerIndex], enemyHandle);
+            } else if (isLinked3(playerIndex)) {
+                playerIndex = GetPlayerLinkTargetIndex(playerIndex);
                 if (lbl_8053AC90 == NULL) return;
-                if (!fn_8023F264(idx)) return;
-                if (fn_8018A614(idx)) {
-                    fn_80270360(lbl_8053AC90->players[idx], a);
-                } else if (IsPlayerLinked(idx)) {
-                    fn_80235B68(GetPlayerLinkTargetIndex(idx), a);
+                if (!fn_8023F264(playerIndex)) return;
+                if (fn_8018A614(playerIndex)) {
+                    fn_80270360(lbl_8053AC90->players[playerIndex], enemyHandle);
+                } else if (IsPlayerLinked(playerIndex)) {
+                    fn_80235B68(GetPlayerLinkTargetIndex(playerIndex), enemyHandle);
                 }
             }
         }
