@@ -200,74 +200,75 @@ static inline void znraSetBox(u8* p, f32 lo, f32 hi) {
     *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
 }
 
-extern "C" void fn_801BA8F8(ZNRA* this_) {
-    u8* p = (u8*)this_;
-    switch (*(s32*)(p + 0x248)) {
+// Advance the Zora's emergence, attack, and retreat, updating its collision bounds for each state.
+extern "C" void fn_801BA8F8(ZNRA* zora) {
+    u8* actorBytes = (u8*)zora;
+    switch ((s32)zora->m248) {
     case 0:
-        if (*(u32*)(p + 0x1a0) == 'LTZR') {
-            znraSetBox(p, -8.4f, 8.4f);
+        if (*(u32*)(actorBytes + 0x1a0) == 'LTZR') {
+            znraSetBox(actorBytes, -8.4f, 8.4f);
         }
-        this_->v40();
-        if (this_->m24C >= (s32)this_->m250 && fn_801D05F8(this_, p + 0xc, 300.0f) >= 0) {
-            fn_801BACE8(this_, 1);
+        zora->v40();
+        if (zora->m24C >= (s32)zora->m250 && fn_801D05F8(zora, actorBytes + 0xc, 300.0f) >= 0) {
+            fn_801BACE8(zora, 1);
         }
         break;
     case 1:
-        fn_801F0E34(this_, 0x4006f, 0);
-        if (*(u32*)(p + 0x1a0) == 'LTZR') {
-            znraSetBox(p, -8.4f, 8.4f);
+        fn_801F0E34(zora, 0x4006f, 0);
+        if (*(u32*)(actorBytes + 0x1a0) == 'LTZR') {
+            znraSetBox(actorBytes, -8.4f, 8.4f);
         }
-        this_->v40();
-        if (1.5f != *(f32*)(p + 0x54)) {
-            fn_801CD950((f32*)(p + 0x54), 1.5f, 0.05f);
-            *(f32*)(p + 0x58) = *(f32*)(p + 0x54);
-            *(f32*)(p + 0x5c) = *(f32*)(p + 0x54);
-        } else if (this_->m24C >= (s32)this_->m250 && fn_801D217C(p + 0x270)) {
-            fn_801BACE8(this_, 2);
-            this_->v42();
+        zora->v40();
+        if (1.5f != *(f32*)(actorBytes + 0x54)) {
+            fn_801CD950((f32*)(actorBytes + 0x54), 1.5f, 0.05f);
+            *(f32*)(actorBytes + 0x58) = *(f32*)(actorBytes + 0x54);
+            *(f32*)(actorBytes + 0x5c) = *(f32*)(actorBytes + 0x54);
+        } else if (zora->m24C >= (s32)zora->m250 && fn_801D217C(zora->m270)) {
+            fn_801BACE8(zora, 2);
+            zora->v42();
         }
         break;
     case 2:
-        if (this_->m24C > 1 && fn_801D21F0(p + 0x270)) {
-            fn_801BACE8(this_, 3);
+        if (zora->m24C > 1 && fn_801D21F0(zora->m270)) {
+            fn_801BACE8(zora, 3);
         }
         break;
     case 3:
-        if (this_->m24C >= (s32)this_->m250 && fn_801D217C(p + 0x270)) {
-            fn_801BACE8(this_, 4);
+        if (zora->m24C >= (s32)zora->m250 && fn_801D217C(zora->m270)) {
+            fn_801BACE8(zora, 4);
         }
         break;
     case 4:
-        if (this_->m24C > 1) {
-            if (*(u32*)(p + 0x1a0) == 'ZORA' &&
-                ((J3DFrameCtrl*)(p + 0x294))->checkPass(*(s32*)(p + 0x27c) - 2) &&
-                fn_801CECF4(this_, 'ZOSH', 1.5f, 300.0f)) {
-                fn_801F0E34(this_, 0x50030, 0);
+        if (zora->m24C > 1) {
+            if (*(u32*)(actorBytes + 0x1a0) == 'ZORA' &&
+                ((J3DFrameCtrl*)(zora->m270 + 0x24))->checkPass(*(s32*)(actorBytes + 0x27c) - 2) &&
+                fn_801CECF4(zora, 'ZOSH', 1.5f, 300.0f)) {
+                fn_801F0E34(zora, 0x50030, 0);
             }
-            if (fn_801D21F0(p + 0x270)) {
-                fn_801BACE8(this_, 5);
+            if (fn_801D21F0(zora->m270)) {
+                fn_801BACE8(zora, 5);
             }
         }
         break;
     case 5:
-        if (*(u32*)(p + 0x1a0) == 'LTZR') {
-            znraSetBox(p, -8.4f, 8.4f);
+        if (*(u32*)(actorBytes + 0x1a0) == 'LTZR') {
+            znraSetBox(actorBytes, -8.4f, 8.4f);
         }
-        if (this_->m24C > 1 && fn_801D21F0(p + 0x270)) {
-            fn_801BACE8(this_, 0);
+        if (zora->m24C > 1 && fn_801D21F0(zora->m270)) {
+            fn_801BACE8(zora, 0);
         }
         break;
     }
-    this_->v41();
-    switch (*(s32*)(p + 0x248)) {
+    zora->v41();
+    switch ((s32)zora->m248) {
     case 0:
     case 1:
     case 2:
     case 5:
-        znraSetBox(p, 1.0f, -1.0f);
+        znraSetBox(actorBytes, 1.0f, -1.0f);
         break;
     default:
-        znraSetBox(p, -12.0f, 12.0f);
+        znraSetBox(actorBytes, -12.0f, 12.0f);
         break;
     }
 }
