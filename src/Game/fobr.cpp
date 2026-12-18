@@ -347,28 +347,26 @@ extern "C" void fn_801D22DC(void* p, s32 a, s32 b, s32 c);
 extern "C" void* fn_802D6A9C(void);
 extern "C" const f32 lbl_8053F9DC;
 extern char lbl_8053A170[8];
+#pragma opt_lifetimes off
 extern "C" void fn_8020BD00(void* this_) {
     char* p = (char*)this_;
     s32 kind;
     char* record;
     f32* r;
-    f32 sumX;
-    f32 sumY;
-    f32 k;
 
     fn_801D0ED0(this_);
-    *(f32*)(p + 0x60) = lbl_8053F9B8;
-    *(f32*)(p + 0x64) = lbl_8053F9B8;
-    *(f32*)(p + 0x68) = lbl_8053F9BC;
-    *(f32*)(p + 0x6c) = lbl_8053F9BC;
+    *(f32*)(p + 0x60) = 1.0f;
+    *(f32*)(p + 0x64) = 1.0f;
+    *(f32*)(p + 0x68) = -1.0f;
+    *(f32*)(p + 0x6c) = -1.0f;
     *(f32*)(p + 0x70) = *(f32*)(p + 0x60);
     *(f32*)(p + 0x74) = *(f32*)(p + 0x64);
     *(f32*)(p + 0x78) = *(f32*)(p + 0x68);
     *(f32*)(p + 0x7c) = *(f32*)(p + 0x6c);
-    *(f32*)(p + 0x80) = lbl_8053F9B8;
-    *(f32*)(p + 0x84) = lbl_8053F9B8;
-    *(f32*)(p + 0x88) = lbl_8053F9BC;
-    *(f32*)(p + 0x8c) = lbl_8053F9BC;
+    *(f32*)(p + 0x80) = 1.0f;
+    *(f32*)(p + 0x84) = 1.0f;
+    *(f32*)(p + 0x88) = -1.0f;
+    *(f32*)(p + 0x8c) = -1.0f;
     *(s32*)(p + 0xb0) = 0x50003;
     *(s32*)(p + 0x98) = 2;
     *(u32*)(p + 0x230) |= 0x80;
@@ -377,21 +375,16 @@ extern "C" void fn_8020BD00(void* this_) {
     *(s32*)(p + 0x248) = 0;
     *(s32*)(p + 0x24c) = 0;
     *(s32*)(p + 0x250) = -1;
-    *(f32*)(p + 0x254) = lbl_8053F9C4;
-    *(f32*)(p + 0x258) = lbl_8053F9C4;
+    *(f32*)(p + 0x254) = 0.0f;
+    *(f32*)(p + 0x258) = 0.0f;
     fn_801D2608(p + 0x270, lbl_8053A170, 1);
     fn_801D22DC(p + 0x270, 0, 2, 0);
     kind = *(s32*)(p + 0x4);
     record = (char*)fn_802D6A9C();
     r = (f32*)((kind < 8) ? (record + 0xcc) : (record + 0xdc));
-    k = lbl_8053F9DC;
-    sumX = r[0] + r[2];
-    sumY = r[1] + r[3];
-    *(f32*)(p + 0xc) = k * sumX;
-    *(f32*)(p + 0x10) = k * sumY;
-    *(f32*)(p + 0x14) = lbl_8053F9C4;
+    ((JGeometry::TVec3<f32>*)(p + 0xc))->set(0.5f * (r[0] + r[2]), 0.5f * (r[1] + r[3]), 0.0f);
 }
-
+#pragma opt_lifetimes reset
 extern "C" void* fn_8020BE40(void* this_) {
     fn_801D0F40(this_);
     *(void**)this_ = lbl_804A5E98;
