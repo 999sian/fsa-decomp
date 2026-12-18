@@ -1219,58 +1219,61 @@ enum GrokPlayerPose {
     GROK_PLAYER_KNOCKED_BACK  // + direction
 };
 extern const f32 lbl_8053DEAC;
-extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
-    u32 idx;
-    s32 off;
+// Poses the players in GROK's room during its intro. GROK_POSE_WATCH records where they stand and turns them
+// to GROK; GROK_POSE_KNOCK_BACK waits for GROK to come near a player, then slides that player 30 units down
+// through the knocked back frames and leaves them standing. `direction` is the way they face when knocked back.
+extern "C" void fn_80181BC8(GrokMarkers* self, u32 direction, s32 mode) {
+    u32 pose;
+    s32 frame;
     s32 i;
 
-    off = 0;
-    idx = side;
+    frame = 0;
+    pose = direction;
     for (i = 0; i < 4; i++) {
         if (fn_8023F264(i)) {
             s32 room = self->room;
             if (room == fn_8023DE58(i)) {
                 switch (mode) {
-                case 0: {
+                case GROK_POSE_WATCH: {
                     if (GetPlayerPosition(i)[0] < self->x) {
-                        idx = 0;
+                        pose = GROK_PLAYER_RIGHT;
                     } else {
-                        idx = 1;
+                        pose = GROK_PLAYER_LEFT;
                     }
                     self->timer[i] = 0;
-                    f32* a = GetPlayerPosition(i);
-                    self->pos[i].x = a[0];
-                    self->pos[i].y = a[1];
-                    self->pos[i].z = a[2];
-                    f32* b = GetPlayerPosition(i);
-                    self->dest[i].x = b[0];
-                    self->dest[i].y = b[1];
-                    self->dest[i].z = b[2];
+                    f32* shownPos = GetPlayerPosition(i);
+                    self->pos[i].x = shownPos[0];
+                    self->pos[i].y = shownPos[1];
+                    self->pos[i].z = shownPos[2];
+                    f32* destPos = GetPlayerPosition(i);
+                    self->dest[i].x = destPos[0];
+                    self->dest[i].y = destPos[1];
+                    self->dest[i].z = destPos[2];
                     self->pos[i].z = 0.0f;
                     self->dest[i].z = 0.0f;
                     self->active[i] = 0;
                     break;
                 }
-                case 1:
+                case GROK_POSE_KNOCK_BACK:
                     if (self->active[i] == 1) {
-                        idx = side + 4;
+                        pose = direction + GROK_PLAYER_KNOCKED_BACK;
                     }
                     if (self->timer[i] < 4) {
-                        off = 0;
+                        frame = 0;
                     } else if (self->timer[i] < 8) {
-                        off = 1;
-                    } else if (self->timer[i] < 0xb) {
-                        off = 2;
-                    } else if (self->timer[i] < 0xe) {
-                        off = 3;
-                    } else if (self->timer[i] < 0x11) {
-                        off = 4;
-                    } else if (self->timer[i] < 0x14) {
-                        off = 5;
+                        frame = 1;
+                    } else if (self->timer[i] < 11) {
+                        frame = 2;
+                    } else if (self->timer[i] < 14) {
+                        frame = 3;
+                    } else if (self->timer[i] < 17) {
+                        frame = 4;
+                    } else if (self->timer[i] < 20) {
+                        frame = 5;
                     } else {
-                        self->timer[i] = 0x14;
-                        off = 0;
-                        idx = 3;
+                        self->timer[i] = 20;
+                        frame = 0;
+                        pose = GROK_PLAYER_UP;
                     }
                     fn_801F71A4(&self->pos[i].y, self->dest[i].y, 0.3f, 1.0f);
                     if (self->active[i] == 0) {
@@ -1287,8 +1290,8 @@ extern "C" void fn_80181BC8(GrokMarkers* self, u32 side, s32 mode) {
                     }
                     break;
                 }
-                if (mode == 0 || self->active[i] == 1) {
-                    fn_80230498(i, &self->pos[i], off + lbl_804A1440[idx], 0xff, -0x80, -0x80, 1);
+                if (mode == GROK_POSE_WATCH || self->active[i] == 1) {
+                    fn_80230498(i, &self->pos[i], frame + lbl_804A1440[pose], 0xff, -0x80, -0x80, 1);
                 }
             }
         }
