@@ -1737,24 +1737,25 @@ static inline void msgMeasureCharTab(MsgMeasure* m, int c, f32 ratio, f32 add) {
     m->lineChars[m->line]++;
 }
 
-extern "C" void fn_80398EF4(MsgMeasure* m, s32 a, s32 b) {
-    f32 ratio = m->fontW / (f32)m->font->getCellWidth();
-    if (a > 99) {
-        a = 99;
+// Measure the minute and second fields of a recorded time, capping each at two digits.
+extern "C" void fn_80398EF4(MsgMeasure* measure, s32 minutes, s32 seconds) {
+    f32 widthScale = measure->fontW / (f32)measure->font->getCellWidth();
+    if (minutes > 99) {
+        minutes = 99;
     }
-    s32 d = a / 10;
-    s32 e = a % 10;
-    if (d > 0) {
-        msgMeasureChar(m, d + '0', ratio, 3.0f);
+    s32 tens = minutes / 10;
+    s32 ones = minutes % 10;
+    if (tens > 0) {
+        msgMeasureChar(measure, tens + '0', widthScale, 3.0f);
     }
-    msgMeasureChar(m, e + '0', ratio, 3.0f);
-    msgMeasureChar(m, '\'', ratio, 3.0f);
-    if (b > 99) {
-        b = 99;
+    msgMeasureChar(measure, ones + '0', widthScale, 3.0f);
+    msgMeasureChar(measure, '\'', widthScale, 3.0f);
+    if (seconds > 99) {
+        seconds = 99;
     }
-    msgMeasureChar(m, b / 10 + '0', ratio, 3.0f);
-    msgMeasureChar(m, b % 10 + '0', ratio, 3.0f);
-    msgMeasureChar2(m, '\'', ratio, 6.0f);
+    msgMeasureChar(measure, seconds / 10 + '0', widthScale, 3.0f);
+    msgMeasureChar(measure, seconds % 10 + '0', widthScale, 3.0f);
+    msgMeasureChar2(measure, '\'', widthScale, 6.0f);
 }
 
 // NONMATCHING (96%): furigana row compare codegen (subic. vs cmplwi) and regalloc.
