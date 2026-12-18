@@ -907,26 +907,28 @@ bool J2DTevBlock4::prepareTexture(u8 count)
     return true;
 }
 
+// Inserts a texture at index id and moves the later ones up by one. Fails when all four slots are in use, or when
+// id would leave a gap. Without a palette of its own, a color-indexed texture gets the first TLUT no other uses.
 bool J2DTevBlock4::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* palette)
 {
     if (id >= 4 || !timg) {
         return false;
     }
-    u8 idx;
-    for (idx = 0; idx < 4; idx++) {
-        if (!mTextures[idx] || !mTextures[idx]->getTexInfo()) {
+    u8 freeSlot;
+    for (freeSlot = 0; freeSlot < 4; freeSlot++) {
+        if (!mTextures[freeSlot] || !mTextures[freeSlot]->getTexInfo()) {
             break;
         }
     }
-    if (idx < id) {
+    if (freeSlot < id) {
         return false;
     }
-    if (idx == 4) {
+    if (freeSlot == 4) {
         return false;
     }
-    u8 local_43 = 0;
+    u8 freeTlut = 0;
     if (timg->mPaletteFormat && !palette) {
-        u8 local_44 = 0;
+        u8 usedTluts = 0; // one bit per TLUT
         for (int i = 0; i < 3; i++) {
             if (!mTextures[i]) {
                 continue;
@@ -939,20 +941,20 @@ bool J2DTevBlock4::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* palett
                 continue;
             }
             GXTlut tlutName = mTextures[i]->getTlutName();
-            u8 bVar1 = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
-            if (bVar1 < 4) {
-                local_44 |= 1 << bVar1;
+            u8 tlutIndex = tlutName - (tlutName >= GX_BIGTLUT0 ? GX_BIGTLUT0 : GX_TLUT0);
+            if (tlutIndex < 4) {
+                usedTluts |= 1 << tlutIndex;
             }
         }
         for (u8 i = 0; i < 4; i++) {
-            if ((local_44 & 1 << i) == 0) {
-                local_43 = i;
+            if ((usedTluts & 1 << i) == 0) {
+                freeTlut = i;
                 break;
             }
         }
     }
-    if (!mTextures[idx]) {
-        JUTTexture* texture = new JUTTexture(timg, local_43);
+    if (!mTextures[freeSlot]) {
+        JUTTexture* texture = new JUTTexture(timg, freeTlut);
         if (!texture) {
             return false;
         }
@@ -968,26 +970,27 @@ bool J2DTevBlock4::insertTexture(u32 id, const ResTIMG* timg, JUTPalette* palett
         shiftDeleteFlag(id, true);
         mUndeleteFlag |= 1 << id;
     } else {
-        JUTTexture* texture = mTextures[idx];
+        // the free slot has a JUTTexture without an image: reuse it
+        JUTTexture* texture = mTextures[freeSlot];
         if (!palette) {
-            texture->storeTIMG(timg, local_43);
+            texture->storeTIMG(timg, freeTlut);
         } else {
             texture->storeTIMG(timg, palette);
         }
-        bool local_38[4];
+        bool ownsTexture[4];
         for (u8 i = 0; i < 4; i++) {
-            local_38[i] = (mUndeleteFlag & 1 << i);
+            ownsTexture[i] = (mUndeleteFlag & 1 << i);
         }
-        for (u8 n = idx; n > id; n--) {
+        for (u8 n = freeSlot; n > id; n--) {
             mTextures[n]   = mTextures[n - 1];
             mPalettes[n]   = mPalettes[n - 1];
             mTexIndices[n] = mTexIndices[n - 1];
-            local_38[n]    = local_38[n - 1];
+            ownsTexture[n] = ownsTexture[n - 1];
         }
         mTextures[id] = texture;
         mUndeleteFlag &= 0x80;
         for (u8 i = 0; i < 4; i++) {
-            if (local_38[i]) {
+            if (ownsTexture[i]) {
                 mUndeleteFlag |= 1 << i;
             }
         }
