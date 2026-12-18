@@ -1,5 +1,4 @@
 #include "types.h"
-#include "Game/SinitPoolChain.h"
 
 extern char lbl_804B2098[];
 extern f32 lbl_80543ED8;
@@ -227,5 +226,7 @@ extern "C" u16 fn_8045AD64(const SoundInfo_8045A640* info, JAISoundID soundID) {
 
 
 #pragma opt_lifetimes reset
+
+#include "Game/SinitPoolChain.h"
 
 
