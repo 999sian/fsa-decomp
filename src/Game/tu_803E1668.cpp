@@ -156,8 +156,9 @@ static inline void MenuSetPaneAlphas803E(u8* p, const u64* tags, const u8* alpha
         (*(J2DPane**)(p + 4))->search(tags[i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void MenuSetTagAlpha803E(u8* p, const u64& tag, u8 alpha, f32 rate) {
-    (*(J2DPane**)(p + 4))->search(tag)->setAlpha((u8)((f32)alpha * rate));
+static inline void MenuSetRowPaneAlpha803E(Tu803E1668Obj* menu, const u64* tags, s32 row, s32 i, f32 rate) {
+    J2DPane* pane = (*(J2DPane**)((u8*)menu + 4))->search(tags[row * 6 + i]);
+    pane->setAlpha((u8)((f32)menu->rowAlpha[row][i] * rate));
 }
 static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate) {
     u64* tags = (u64*)(base + 0x140);
