@@ -29,6 +29,7 @@ enum PlayerWarpConstant {
     WARP_TV_ROOM_COUNT = 8, // rooms 0-7 are on the TV, 8 and up on a GBA
     WARP_KIND_NO_EFFECT_1E = 0x1e,
     WARP_KIND_NO_EFFECT_1F = 0x1f,
+    WARP_KIND_SEND_BACK = 0x27,
     WARP_STATE_AFTER_DEPARTURE = 0x25,
 };
 
