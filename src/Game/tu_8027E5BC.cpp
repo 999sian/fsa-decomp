@@ -839,60 +839,61 @@ extern "C" void fn_80280074(char* player) {
     else U8(player, SWIM_STROKE_FRAME)++;
 }
 #pragma opt_propagation reset
-void fn_802804E0(char* p) {
+// Moves the player toward their link target or advances their own movement and timed speed changes.
+void fn_802804E0(char* player) {
     f32 speed;
-    JGeometry::TVec3<f32> a;
-    JGeometry::TVec3<f32> step;
-    bool linked = Player_IsLinked(p);
-    if (fn_802486A0(p) == 4 && fn_80240888(p) == fn_80248778(p)) {
-        linked = false;
+    JGeometry::TVec3<f32> linkPosition;
+    JGeometry::TVec3<f32> linkStep;
+    bool followingLink = Player_IsLinked(player);
+    if (fn_802486A0(player) == 4 && fn_80240888(player) == fn_80248778(player)) {
+        followingLink = false;
     }
-    if (linked) {
-        fn_8027FA08(p, (f32*)&a);
-        step = a - VEC(p, 0x8);
-        step.z = lbl_80540360;
-        speed = step.length();
+    if (followingLink) {
+        fn_8027FA08(player, (f32*)&linkPosition);
+        linkStep = linkPosition - VEC(player, 0x8);
+        linkStep.z = lbl_80540360;
+        speed = linkStep.length();
         if (speed >= lbl_80540388) {
-            step.normalize();
-            step.scale(lbl_80540388);
-            VEC(p, 0x8) += step;
+            linkStep.normalize();
+            linkStep.scale(lbl_80540388);
+            VEC(player, 0x8) += linkStep;
         } else {
-            F32(p, 0x8) = a.x;
-            F32(p, 0xc) = a.y;
-            F32(p, 0x10) = a.z;
+            F32(player, 0x8) = linkPosition.x;
+            F32(player, 0xc) = linkPosition.y;
+            F32(player, 0x10) = linkPosition.z;
         }
-        if (U8(p, 0x3ff) == 0) {
-            if (fn_80245238(p)) {
-                U8(p, 0x3ff) = 1;
-                fn_8024F0E8(p, 0x20039);
+        if (U8(player, 0x3ff) == 0) {
+            if (fn_80245238(player)) {
+                U8(player, 0x3ff) = 1;
+                fn_8024F0E8(player, 0x20039);
             }
         } else {
-            U8(p, 0x3ff)++;
-            if (U8(p, 0x3ff) >= 0x21) {
-                U8(p, 0x3ff) = 0;
+            U8(player, 0x3ff)++;
+            if (U8(player, 0x3ff) >= 0x21) {
+                U8(player, 0x3ff) = 0;
             }
         }
         return;
     }
-    if (fn_80246B10(p, 0x40)) {
+    if (fn_80246B10(player, 0x40)) {
         return;
     }
-    speed = PSVECMag((Vec*)(p + 0x344));
-    if (S32(p, 0x430) > 0) {
+    speed = PSVECMag((Vec*)(player + 0x344));
+    if (S32(player, 0x430) > 0) {
         speed -= lbl_8054038C;
         if (speed < 0.0f) {
             speed = 0.0f;
         }
-    } else if (U8(p, 0x3ff) == 0) {
-        if (fn_80245238(p)) {
-            U8(p, 0x3ff) = 1;
-            fn_8024F0E8(p, 0x20039);
-        } else if (fn_80244FFC(p)) {
+    } else if (U8(player, 0x3ff) == 0) {
+        if (fn_80245238(player)) {
+            U8(player, 0x3ff) = 1;
+            fn_8024F0E8(player, 0x20039);
+        } else if (fn_80244FFC(player)) {
             speed -= lbl_8054038C;
             if (speed < 1.2f) {
                 speed = 1.2f;
             }
-        } else if (fn_80246F28(p) > lbl_80540360) {
+        } else if (fn_80246F28(player) > lbl_80540360) {
             speed -= lbl_8054038C;
             if (speed < 1.0f) {
                 speed = 1.0f;
@@ -904,12 +905,12 @@ void fn_802804E0(char* p) {
             }
         }
     } else {
-        u8 st = U8(p, 0x3ff);
-        if (st >= 10) {
-            if (st == 10) {
-                F32(p, 0x410) = lbl_80540394;
+        u8 motionTimer = U8(player, 0x3ff);
+        if (motionTimer >= 10) {
+            if (motionTimer == 10) {
+                F32(player, 0x410) = lbl_80540394;
                 speed = 1.0f;
-            } else if (st < 16) {
+            } else if (motionTimer < 16) {
                 speed += lbl_8054039C;
             } else {
                 speed -= lbl_8054038C;
@@ -918,16 +919,16 @@ void fn_802804E0(char* p) {
                 }
             }
         }
-        if (U8(p, 0x3ff) >= 0x21) {
-            U8(p, 0x3ff) = 0;
+        if (U8(player, 0x3ff) >= 0x21) {
+            U8(player, 0x3ff) = 0;
         } else {
-            U8(p, 0x3ff)++;
+            U8(player, 0x3ff)++;
         }
     }
-    const JGeometry::TVec3<f32>& direction = lbl_8046BED8[S32(p, 0x3e8)];
-    copyPlayerDirection(VEC(p, 0x344), direction);
-    VEC(p, 0x344).scale(speed);
-    VEC(p, 0x8) += VEC(p, 0x344);
+    const JGeometry::TVec3<f32>& direction = lbl_8046BED8[S32(player, 0x3e8)];
+    copyPlayerDirection(VEC(player, 0x344), direction);
+    VEC(player, 0x344).scale(speed);
+    VEC(player, 0x8) += VEC(player, 0x344);
 }
 
 void fn_802808E8(char* p, f32 f) {
