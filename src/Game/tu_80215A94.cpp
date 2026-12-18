@@ -386,22 +386,24 @@ HrmnEntry::HrmnEntry() {
     Hrmn_ActivateSlotA(mSub2);
 }
 
-extern "C" void fn_802162B8(void* self, s32 a2, s32 a3) {
-    u8* p = (u8*)self;
-    if (p[0] != 0) {
-        if (p[2] != 0) {
-            fn_8021BFA8(p + 4);
-            p[2]--;
-            if (p[2] != 0) {
-                Hrmn_stepSub(p, a2, a3);
+// Hrmn_UpdateLineUp: once requested, takes control of the player (and those linked with them) as soon as
+// that's possible, then walks them to their place in the line-up over 30 frames. Called every frame.
+extern "C" void fn_802162B8(void* self, s32 player, s32 place) {
+    HrmnLineUp* lineUp = (HrmnLineUp*)self;
+    if (lineUp->mStarted != 0) {
+        if (lineUp->mFramesLeft != 0) {
+            fn_8021BFA8(&lineUp->mPose);
+            lineUp->mFramesLeft--;
+            if (lineUp->mFramesLeft != 0) {
+                Hrmn_stepLineUp(lineUp, player, place);
             }
         }
     } else {
-        if (p[1] != 0 && fn_802308E0(a2)) {
-            p[0] = 1;
-            p[1] = 0;
-            p[2] = 30;
-            Hrmn_stepSub(p, a2, a3);
+        if (lineUp->mRequested != 0 && fn_802308E0(player)) {
+            lineUp->mStarted = 1;
+            lineUp->mRequested = 0;
+            lineUp->mFramesLeft = HRMN_LINE_UP_FRAMES;
+            Hrmn_stepLineUp(lineUp, player, place);
         }
     }
 }
