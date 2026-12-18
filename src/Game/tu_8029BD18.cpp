@@ -29,11 +29,7 @@ extern "C" void fn_8029BD84(void* this_) {
     fn_801F06F0(this_, lbl_8046C3E8, 0x17e, 0, 0, 1.0f, 1.0f);
 }
 
-struct PushBlock : public Actor {
-    /* 0x230 */ JGeometry::TVec3f mPrevPos;
-    /* 0x23C */ s32 mTimer;
-    /* 0x240 */ u16 mTileId;
-};
+#include "Game/PushBlock.h"
 
 extern "C" void fn_80239914(f32* box, s32 room, s32 handle);
 
@@ -64,38 +60,38 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
     worldBounds[3] += block->mPos.y;
     fn_80239914(worldBounds, block->mRoom, block->field_198);
 
-    if (PSVECDistance((SDKVec*)&block->mPos, &block->mPrevPos) >= 15.9f) {
+    if (PSVECDistance((SDKVec*)&block->mPos, &block->mMoveStart) >= 15.9f) {
         if (block->mPos.x <= 15.5f + block->field_24.x && block->mPos.x >= block->field_24.x - 15.5f) {
             block->mPos.x = block->field_24.x;
         } else {
-            block->mPos.x = (f32)(((s32)block->mPos.x + 4) / 8 * 8);
+            block->mPos.x = (f32)(((s32)block->mPos.x + 4) / PushBlock::GRID_STEP * PushBlock::GRID_STEP);
         }
         if (block->mPos.y <= 15.5f + block->field_24.y && block->mPos.y >= block->field_24.y - 15.5f) {
             block->mPos.y = block->field_24.y;
         } else {
-            block->mPos.y = (f32)(((s32)block->mPos.y + 4) / 8 * 8);
+            block->mPos.y = (f32)(((s32)block->mPos.y + 4) / PushBlock::GRID_STEP * PushBlock::GRID_STEP);
         }
 
-        block->mPrevPos = *(JGeometry::TVec3f*)&block->mPos;
+        block->mMoveStart = *(JGeometry::TVec3f*)&block->mPos;
         block->mVel.x = 0.0f;
         block->mVel.y = 0.0f;
         block->mVel.z = 0.0f;
         *(JGeometry::TVec3f*)&block->field_18 = *(JGeometry::TVec3f*)&block->mPos;
-        block->mTimer = 8;
-        block->mTileId = fn_80226850(&block->mPos, block->mRoom);
-        fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, 0x159);
+        block->mCooldown = PushBlock::MOVE_COOLDOWN;
+        block->mCoveredTileId = fn_80226850(&block->mPos, block->mRoom);
+        fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, PushBlock::OCCUPIED_TILE_ID);
         return;
     }
 
     ((JGeometry::TVec3f*)&block->mPos)->add(*(JGeometry::TVec3f*)&block->mVel);
-    if (block->mTimer > 0) {
-        block->mTimer--;
+    if (block->mCooldown > 0) {
+        block->mCooldown--;
         return;
     }
     if (!(((JGeometry::TVec3f*)&block->mVel)->squared() <= 32.0f * *(f32*)__float_epsilon)) {
         return;
     }
-    if (fn_80226850(&block->mPos, block->mRoom) != 0x159) {
+    if (fn_80226850(&block->mPos, block->mRoom) != PushBlock::OCCUPIED_TILE_ID) {
         switch ((u8)block->field_90) {
         case 1:
             Actor_CreateByID(GetActorPool(), 'RUPY', block->mRoom, (f32*)&block->mPos, 2, -1, -1);
@@ -125,11 +121,11 @@ extern "C" void fn_8029BDC0(PushBlock* block) {
             block->mVel.x = lbl_8046C3B8[pushDirection * 3];
             block->mVel.y = lbl_8046C3B8[pushDirection * 3 + 1];
             block->mVel.z = lbl_8046C3B8[pushDirection * 3 + 2];
-            block->mPrevPos.x = block->mPos.x;
-            block->mPrevPos.y = block->mPos.y;
-            block->mPrevPos.z = block->mPos.z;
+            block->mMoveStart.x = block->mPos.x;
+            block->mMoveStart.y = block->mPos.y;
+            block->mMoveStart.z = block->mPos.z;
             fn_801F0E34(block, 0x30004, 0);
-            fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mTileId);
+            fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mCoveredTileId);
         }
     }
 }
