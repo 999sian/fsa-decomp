@@ -60,4 +60,40 @@ enum PlayerWarpDepartureEffect {
     WARP_EFFECT_DEPART_START = 0x546,
 };
 
+#include "types.h"
+
+enum PlayerAreaTransitionOffset {
+    TRANSITION_PLAYER_INDEX = 0x4,
+    TRANSITION_X = 0x8,
+    TRANSITION_Y = 0xc,
+    TRANSITION_Z = 0x10,
+    TRANSITION_PREVIOUS_X = 0x2c,
+    TRANSITION_PREVIOUS_Y = 0x30,
+    TRANSITION_PREVIOUS_Z = 0x34,
+    TRANSITION_START_X = 0x398,
+    TRANSITION_START_Y = 0x39c,
+    TRANSITION_START_Z = 0x3a0,
+    TRANSITION_END_X = 0x3a4,
+    TRANSITION_END_Y = 0x3a8,
+    TRANSITION_END_Z = 0x3ac,
+    TRANSITION_ROOM = 0x3b4,
+    TRANSITION_FIELD_454 = 0x454,
+    TRANSITION_LINK_TARGET = 0xd60,
+    TRANSITION_TRAIL_LOCKED = 0x1216,
+};
+
+enum AreaBoundsOffset {
+    AREA_BOUNDS_MIN_X = 0xcc,
+    AREA_BOUNDS_MIN_Y = 0xd0,
+    AREA_BOUNDS_MAX_X = 0xd4,
+    AREA_BOUNDS_MAX_Y = 0xd8,
+};
+
+enum {
+    PLAYER_STATE_AREA_TRANSITION = 0x1b,
+    TRANSITION_FORMATION = 5,
+};
+
+static const f32 AREA_TRANSITION_INSET = 56.0f;
+
 #endif
