@@ -73,7 +73,7 @@ static inline void copyModuleName(u8* src, u8* dst, int length)
 static inline bool showExceptionAddress(u32 addr, char* const base = lbl_8045E878)
 {
           bool ok;
-    u8 flag = 1;
+    NewLineFlag flag = true;
     if (addr < 0x80000000 || addr > 0x82ffffff) {
         ok = false;
     } else {
