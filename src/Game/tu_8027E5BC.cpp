@@ -12,6 +12,7 @@ static inline void rotatePlayerFall(f32* v, const f32 y, const f32 z) { v[0] = -
 static inline bool playerBoxContains(const JGeometry::TBox2f& b, const JGeometry::TVec3<f32>& p) { return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y; }
 #include "JSystem/JGeometry/Box.h"
 #include "string.h"
+#include "Game/PlayerSwim.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 extern "C" JGeometry::TVec3<f32> lbl_8046BF38[];
 
