@@ -1185,7 +1185,11 @@ extern "C" void fn_802D6AAC(char*, u8 value) {
 
 extern "C" bool fn_802D6AC4(char* p, s32 bit) {
     u32 (*rows)[10][32] = (u32 (*)[10][32])(p + 0xFD68);
-    return (rows[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][bit / 32] & (1 << (bit % 32))) != 0;
+    u32* w = &rows[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][bit / 32];
+    if (*w & (1 << (bit % 32))) {
+        return true;
+    }
+    return false;
 }
 
 extern "C" void fn_802D6B24(char* p, s32 bit, u8 set) {
