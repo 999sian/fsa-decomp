@@ -736,116 +736,117 @@ extern f32 lbl_80541714;
 extern "C" void fn_80459624(char* self, f32* pos, f32 (*mtx)[4], int idx);
 extern "C" f64 __ps_add(f64 a, f64 b);
 extern "C" f64 __ps_muls0(f64 a, f64 b);
-extern "C" void fn_8030E154(u8* p) {
-    f32 s;
-    f32 v[4];
-    f32 rect[4];
-    Vec c;
-    Vec b;
-    Vec a;
+// Resolve the frame's camera bounds, blend any transition, and update the view and audio listener.
+extern "C" void fn_8030E154(u8* camera) {
+    f32 viewDepth;
+    f32 viewBounds[4];
+    f32 trackingBounds[4];
+    Vec listenerPosition;
+    Vec leftEdge;
+    Vec rightEdge;
 
-    rect[0] = *(f32*)(p + 0x154);
-    rect[1] = *(f32*)(p + 0x158);
-    rect[2] = *(f32*)(p + 0x15c);
-    rect[3] = *(f32*)(p + 0x160);
+    trackingBounds[0] = *(f32*)(camera + 0x154);
+    trackingBounds[1] = *(f32*)(camera + 0x158);
+    trackingBounds[2] = *(f32*)(camera + 0x15c);
+    trackingBounds[3] = *(f32*)(camera + 0x160);
 
     if (lbl_8053AAF8[0x7e]) {
-        if (p[0x179]) {
-            *(s32*)(p + 0x174) = 3;
+        if (camera[0x179]) {
+            *(s32*)(camera + 0x174) = 3;
         } else {
-            *(s32*)(p + 0x174) = 1;
+            *(s32*)(camera + 0x174) = 1;
         }
-    } else if (p[0x179]) {
-        *(s32*)(p + 0x174) = 3;
-    } else if (p[0x17a]) {
-        *(s32*)(p + 0x174) = 6;
-    } else if (p[0x178]) {
-        *(s32*)(p + 0x174) = 2;
-    } else if (p[0x17b]) {
-        *(s32*)(p + 0x174) = 5;
-    } else if (*(s32*)(p + 0x7f0) == 0) {
-        *(s32*)(p + 0x174) = 4;
+    } else if (camera[0x179]) {
+        *(s32*)(camera + 0x174) = 3;
+    } else if (camera[0x17a]) {
+        *(s32*)(camera + 0x174) = 6;
+    } else if (camera[0x178]) {
+        *(s32*)(camera + 0x174) = 2;
+    } else if (camera[0x17b]) {
+        *(s32*)(camera + 0x174) = 5;
+    } else if (*(s32*)(camera + 0x7f0) == 0) {
+        *(s32*)(camera + 0x174) = 4;
     } else {
-        *(s32*)(p + 0x174) = 0;
+        *(s32*)(camera + 0x174) = 0;
     }
-    p[0x179] = 0;
-    p[0x178] = 0;
-    p[0x17a] = 0;
-    p[0x17b] = 0;
-    if (0.0f == *(f32*)(p + 0x1b4) && 0.0f == *(f32*)(p + 0x1b8) && 0.0f == *(f32*)(p + 0x1bc) && 0.0f == *(f32*)(p + 0x1c0)) {
-        p[0x7f5] = 0;
+    camera[0x179] = 0;
+    camera[0x178] = 0;
+    camera[0x17a] = 0;
+    camera[0x17b] = 0;
+    if (0.0f == *(f32*)(camera + 0x1b4) && 0.0f == *(f32*)(camera + 0x1b8) && 0.0f == *(f32*)(camera + 0x1bc) && 0.0f == *(f32*)(camera + 0x1c0)) {
+        camera[0x7f5] = 0;
     }
 
-    u8* entry = lbl_804AA8E8 + *(s32*)(p + 0x174) * 0x24;
-    if (p[0x17c]) {
-        f32 dx = rect[2] - rect[0];
-        f32 dy = rect[3] - rect[1];
-        rect[0] = rect[0] - dx;
-        rect[1] = rect[1] - dy;
-        rect[2] = rect[2] + dx;
-        rect[3] = rect[3] + dy;
+    u8* preset = lbl_804AA8E8 + *(s32*)(camera + 0x174) * 0x24;
+    if (camera[0x17c]) {
+        f32 width = trackingBounds[2] - trackingBounds[0];
+        f32 height = trackingBounds[3] - trackingBounds[1];
+        trackingBounds[0] = trackingBounds[0] - width;
+        trackingBounds[1] = trackingBounds[1] - height;
+        trackingBounds[2] = trackingBounds[2] + width;
+        trackingBounds[3] = trackingBounds[3] + height;
     }
-    if (!p[0x17d]) {
-        fn_8030CD18(p, rect, entry, (s32)(p + 0x1b4), (u8*)v, (u8*)&s);
+    if (!camera[0x17d]) {
+        fn_8030CD18(camera, trackingBounds, preset, (s32)(camera + 0x1b4), (u8*)viewBounds, (u8*)&viewDepth);
 
-        if (p[0x1e8]) {
-            f32 t = (f32)*(s32*)(p + 0x1ec) / lbl_80541720;
-            f32 t2 = t * t;
-            f32 u = lbl_805416D8 - t2;
-            v[0] = t2 * v[0] + u * *(f32*)(p + 0x1a0);
-            v[1] = t2 * v[1] + u * *(f32*)(p + 0x1a4);
-            v[2] = t2 * v[2] + u * *(f32*)(p + 0x1a8);
-            v[3] = t2 * v[3] + u * *(f32*)(p + 0x1ac);
-            s = t2 * s + u * *(f32*)(p + 0x1b0);
-            if (*(s32*)(p + 0x1ec) == 0) {
-                p[0x1e8] = 0;
+        if (camera[0x1e8]) {
+            f32 remainingFraction = (f32)*(s32*)(camera + 0x1ec) / lbl_80541720;
+            f32 targetWeight = remainingFraction * remainingFraction;
+            f32 previousWeight = lbl_805416D8 - targetWeight;
+            viewBounds[0] = targetWeight * viewBounds[0] + previousWeight * *(f32*)(camera + 0x1a0);
+            viewBounds[1] = targetWeight * viewBounds[1] + previousWeight * *(f32*)(camera + 0x1a4);
+            viewBounds[2] = targetWeight * viewBounds[2] + previousWeight * *(f32*)(camera + 0x1a8);
+            viewBounds[3] = targetWeight * viewBounds[3] + previousWeight * *(f32*)(camera + 0x1ac);
+            viewDepth = targetWeight * viewDepth + previousWeight * *(f32*)(camera + 0x1b0);
+            if (*(s32*)(camera + 0x1ec) == 0) {
+                camera[0x1e8] = 0;
                 for (s32 i = 0; i < 4; i++) {
-                    u8* g = *(u8**)(lbl_8053AB10 + 0x20);
-                    if (g[0x235c + i]) {
-                        g[0x2360 + i] = 0;
+                    u8* stage = *(u8**)(lbl_8053AB10 + 0x20);
+                    if (stage[0x235c + i]) {
+                        stage[0x2360 + i] = 0;
                     }
                 }
                 fn_802DCDF4((char*)fn_802D6A9C());
-                *(f32*)(p + 0x154) = *(f32*)(p + 0x190);
-                *(f32*)(p + 0x158) = *(f32*)(p + 0x194);
-                *(f32*)(p + 0x15c) = *(f32*)(p + 0x198);
-                *(f32*)(p + 0x160) = *(f32*)(p + 0x19c);
-                *(f32*)(p + 0x1b4) = *(f32*)(p + 0x1b8) = 0.0f;
-                *(f32*)(p + 0x1bc) = *(f32*)(p + 0x1c0) = 0.0f;
+                *(f32*)(camera + 0x154) = *(f32*)(camera + 0x190);
+                *(f32*)(camera + 0x158) = *(f32*)(camera + 0x194);
+                *(f32*)(camera + 0x15c) = *(f32*)(camera + 0x198);
+                *(f32*)(camera + 0x160) = *(f32*)(camera + 0x19c);
+                *(f32*)(camera + 0x1b4) = *(f32*)(camera + 0x1b8) = 0.0f;
+                *(f32*)(camera + 0x1bc) = *(f32*)(camera + 0x1c0) = 0.0f;
             } else {
-                (*(s32*)(p + 0x1ec))--;
+                (*(s32*)(camera + 0x1ec))--;
             }
         }
 
-        if (p[0x17e]) {
-            *(f32*)(p + 0x1b4) = *(f32*)(p + 0x1b8) = 0.0f;
-            *(f32*)(p + 0x1bc) = *(f32*)(p + 0x1c0) = 0.0f;
-            v[0] = *(f32*)(p + 0x180);
-            v[1] = *(f32*)(p + 0x184);
-            v[2] = *(f32*)(p + 0x188);
-            v[3] = *(f32*)(p + 0x18c);
-            s = 0.5f * (v[1] + v[3]) + 3072.0f;
-            p[0x17e] = 0;
+        if (camera[0x17e]) {
+            *(f32*)(camera + 0x1b4) = *(f32*)(camera + 0x1b8) = 0.0f;
+            *(f32*)(camera + 0x1bc) = *(f32*)(camera + 0x1c0) = 0.0f;
+            viewBounds[0] = *(f32*)(camera + 0x180);
+            viewBounds[1] = *(f32*)(camera + 0x184);
+            viewBounds[2] = *(f32*)(camera + 0x188);
+            viewBounds[3] = *(f32*)(camera + 0x18c);
+            viewDepth = 0.5f * (viewBounds[1] + viewBounds[3]) + 3072.0f;
+            camera[0x17e] = 0;
         }
-        fn_8030CB10(p, v, s);
+        fn_8030CB10(camera, viewBounds, viewDepth);
 
-        *(f32*)(p + 0x858) = (f32)(s32)JUTVideo::getManager()->getRenderMode()->fbWidth / (v[2] - v[0]);
-        a.x = v[2];
-        a.y = v[1];
-        a.z = s;
-        b.x = v[0];
-        b.y = v[1];
-        b.z = s;
-        JMathInlineVEC::PSVECAdd(&b, &a, &c);
-        JMathInlineVEC::PSVECScale(&c, &c, 0.5f);
-        fn_80459624((char*)lbl_8053AF80, (f32*)&c, (f32(*)[4])(p + 0x4), 0);
+        *(f32*)(camera + 0x858) = (f32)(s32)JUTVideo::getManager()->getRenderMode()->fbWidth / (viewBounds[2] - viewBounds[0]);
+        rightEdge.x = viewBounds[2];
+        rightEdge.y = viewBounds[1];
+        rightEdge.z = viewDepth;
+        leftEdge.x = viewBounds[0];
+        leftEdge.y = viewBounds[1];
+        leftEdge.z = viewDepth;
+        JMathInlineVEC::PSVECAdd(&leftEdge, &rightEdge, &listenerPosition);
+        JMathInlineVEC::PSVECScale(&listenerPosition, &listenerPosition, 0.5f);
+        fn_80459624((char*)lbl_8053AF80, (f32*)&listenerPosition, (f32(*)[4])(camera + 0x4), 0);
     }
-    *(s32*)(p + 0x7f0) = 0;
-    p[0x7f4] = 0;
-    p[0x7f5] = 0;
-    p[0x840] = 0;
-    p[0x17c] = 0;
-    p[0x17d] = 0;
+    *(s32*)(camera + 0x7f0) = 0;
+    camera[0x7f4] = 0;
+    camera[0x7f5] = 0;
+    camera[0x840] = 0;
+    camera[0x17c] = 0;
+    camera[0x17d] = 0;
 }
 
 extern "C" void fn_8030E5BC(u8* p) {
