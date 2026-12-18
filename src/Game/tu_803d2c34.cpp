@@ -548,34 +548,36 @@ void MemCardMenu::fn_803D4298() {
 }
 
 extern const f32 lbl_805434F4;
-void fn_803D49A4(MemCardMenu* self) {
-    f32 w0 = mcW(self->slotPanes[0]);
-    f32 b0 = self->slotPanes[0]->f18;
-    PaneState_MoveFromCenter(self->slotPanes[0], -(0.5f * (w0 - b0)), -(0.5f * (mcH(self->slotPanes[0]) - self->slotPanes[0]->f1c)));
+void fn_803D49A4(MemCardMenu* menu) {
+    // Keep the corner and edge panes aligned as the slot frame changes size.
+    f32 topLeftWidth = mcW(menu->slotPanes[0]);
+    f32 topLeftBaseWidth = menu->slotPanes[0]->f18;
+    PaneState_MoveFromCenter(menu->slotPanes[0], -(0.5f * (topLeftWidth - topLeftBaseWidth)), -(0.5f * (mcH(menu->slotPanes[0]) - menu->slotPanes[0]->f1c)));
     {
-        MCAlpha* a=self->slotPanes[1];
-        f32 bx=a->f18;
-        f32 w=mcMutableWidth(a)-bx;
-        f32 h=mcH(a)-a->f1c;
-        h=lbl_805434F4*h; w=lbl_805434F4*w;
-        PaneState_MoveFromCenter(a,w,-h);
+        MCAlpha* topRight = menu->slotPanes[1];
+        f32 baseWidth = topRight->f18;
+        f32 halfWidthDelta = mcMutableWidth(topRight) - baseWidth;
+        f32 halfHeightDelta = mcH(topRight) - topRight->f1c;
+        halfHeightDelta = lbl_805434F4 * halfHeightDelta;
+        halfWidthDelta = lbl_805434F4 * halfWidthDelta;
+        PaneState_MoveFromCenter(topRight, halfWidthDelta, -halfHeightDelta);
     }
-    PaneState_MoveFromCenter(self->slotPanes[2], -(lbl_805434F4 * (mcMutableWidth(self->slotPanes[2]) - self->slotPanes[2]->f18)), lbl_805434F4 * (mcH(self->slotPanes[2]) - self->slotPanes[2]->f1c));
-    PaneState_MoveFromCenter(self->slotPanes[3], 0.5f * (mcW(self->slotPanes[3]) - self->slotPanes[3]->f18), 0.5f * (mcH(self->slotPanes[3]) - self->slotPanes[3]->f1c));
-    if (w0 / b0 < 1.0f) {
-        fn_80402CE0(self->slotPanes[4], (2.0f * (self->slotPanes[0]->f18 - mcW(self->slotPanes[0])) + self->slotPanes[4]->f18) / self->slotPanes[4]->f18, self->slotPanes[4]->f1c);
-        PaneState_MoveFromCenter(self->slotPanes[4], 0.0f, 0.0f);
-        fn_80402CE0(self->slotPanes[5], (2.0f * (self->slotPanes[1]->f18 - mcW(self->slotPanes[1])) + self->slotPanes[5]->f18) / self->slotPanes[5]->f18, self->slotPanes[5]->f1c);
-        PaneState_MoveFromCenter(self->slotPanes[5], 0.0f, 0.0f);
-        fn_80402CE0(self->slotPanes[6], (mcW(self->slotPanes[0]) + mcW(self->slotPanes[1])) / self->slotPanes[6]->f18, (2.0f * (self->slotPanes[2]->f1c - mcH(self->slotPanes[2])) + self->slotPanes[6]->f1c) / self->slotPanes[6]->f1c);
-        PaneState_MoveFromCenter(self->slotPanes[6], 0.0f, 0.0f);
-        fn_80402CE0(self->slotPanes[7], (mcW(self->slotPanes[2]) + mcW(self->slotPanes[3])) / self->slotPanes[7]->f18, (2.0f * (self->slotPanes[3]->f1c - mcH(self->slotPanes[3])) + self->slotPanes[7]->f1c) / self->slotPanes[7]->f1c);
-        PaneState_MoveFromCenter(self->slotPanes[7], 0.0f, 0.0f);
+    PaneState_MoveFromCenter(menu->slotPanes[2], -(lbl_805434F4 * (mcMutableWidth(menu->slotPanes[2]) - menu->slotPanes[2]->f18)), lbl_805434F4 * (mcH(menu->slotPanes[2]) - menu->slotPanes[2]->f1c));
+    PaneState_MoveFromCenter(menu->slotPanes[3], 0.5f * (mcW(menu->slotPanes[3]) - menu->slotPanes[3]->f18), 0.5f * (mcH(menu->slotPanes[3]) - menu->slotPanes[3]->f1c));
+    if (topLeftWidth / topLeftBaseWidth < 1.0f) {
+        fn_80402CE0(menu->slotPanes[4], (2.0f * (menu->slotPanes[0]->f18 - mcW(menu->slotPanes[0])) + menu->slotPanes[4]->f18) / menu->slotPanes[4]->f18, menu->slotPanes[4]->f1c);
+        PaneState_MoveFromCenter(menu->slotPanes[4], 0.0f, 0.0f);
+        fn_80402CE0(menu->slotPanes[5], (2.0f * (menu->slotPanes[1]->f18 - mcW(menu->slotPanes[1])) + menu->slotPanes[5]->f18) / menu->slotPanes[5]->f18, menu->slotPanes[5]->f1c);
+        PaneState_MoveFromCenter(menu->slotPanes[5], 0.0f, 0.0f);
+        fn_80402CE0(menu->slotPanes[6], (mcW(menu->slotPanes[0]) + mcW(menu->slotPanes[1])) / menu->slotPanes[6]->f18, (2.0f * (menu->slotPanes[2]->f1c - mcH(menu->slotPanes[2])) + menu->slotPanes[6]->f1c) / menu->slotPanes[6]->f1c);
+        PaneState_MoveFromCenter(menu->slotPanes[6], 0.0f, 0.0f);
+        fn_80402CE0(menu->slotPanes[7], (mcW(menu->slotPanes[2]) + mcW(menu->slotPanes[3])) / menu->slotPanes[7]->f18, (2.0f * (menu->slotPanes[3]->f1c - mcH(menu->slotPanes[3])) + menu->slotPanes[7]->f1c) / menu->slotPanes[7]->f1c);
+        PaneState_MoveFromCenter(menu->slotPanes[7], 0.0f, 0.0f);
     } else {
-        PaneState_MoveFromCenter(self->slotPanes[4], -(f32)(0.5f * (mcW(self->slotPanes[4]) - self->slotPanes[4]->f18) + (mcW(self->slotPanes[0]) - self->slotPanes[0]->f18)), 0.0f);
-        PaneState_MoveFromCenter(self->slotPanes[5], 0.5f * (mcW(self->slotPanes[5]) - self->slotPanes[5]->f18) + (mcW(self->slotPanes[1]) - self->slotPanes[1]->f18), 0.0f);
-        PaneState_MoveFromCenter(self->slotPanes[6], 0.0f, -(f32)(0.5f * (mcH(self->slotPanes[6]) - self->slotPanes[6]->f1c) + (mcH(self->slotPanes[2]) - self->slotPanes[2]->f1c)));
-        PaneState_MoveFromCenter(self->slotPanes[7], 0.0f, 0.5f * (mcH(self->slotPanes[7]) - self->slotPanes[7]->f1c) + (mcH(self->slotPanes[3]) - self->slotPanes[3]->f1c));
+        PaneState_MoveFromCenter(menu->slotPanes[4], -(f32)(0.5f * (mcW(menu->slotPanes[4]) - menu->slotPanes[4]->f18) + (mcW(menu->slotPanes[0]) - menu->slotPanes[0]->f18)), 0.0f);
+        PaneState_MoveFromCenter(menu->slotPanes[5], 0.5f * (mcW(menu->slotPanes[5]) - menu->slotPanes[5]->f18) + (mcW(menu->slotPanes[1]) - menu->slotPanes[1]->f18), 0.0f);
+        PaneState_MoveFromCenter(menu->slotPanes[6], 0.0f, -(f32)(0.5f * (mcH(menu->slotPanes[6]) - menu->slotPanes[6]->f1c) + (mcH(menu->slotPanes[2]) - menu->slotPanes[2]->f1c)));
+        PaneState_MoveFromCenter(menu->slotPanes[7], 0.0f, 0.5f * (mcH(menu->slotPanes[7]) - menu->slotPanes[7]->f1c) + (mcH(menu->slotPanes[3]) - menu->slotPanes[3]->f1c));
     }
 }
 
