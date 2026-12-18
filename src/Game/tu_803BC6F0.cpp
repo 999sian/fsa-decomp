@@ -1712,68 +1712,69 @@ extern "C" void fn_803C1054(u8* p) {
     p[0x110] = 0x16;
 }
 
-extern "C" void fn_803C1340(u8* p) {
-    void* o;
+extern "C" void fn_803C1340(u8* menuData) {
+    // Reset the pane animations and enter the copy transition.
+    FileSelectMenu* menu = (FileSelectMenu*)menuData;
 
-    PaneState_MoveFromCenter(*(void**)(p + 0x50), -300.0f, 0.0f);
-    *(s16*)(*(u8**)(p + 0x50) + 0x20) = 0;
-    ((J2DPane*)*(void**)(*(u8**)(p+0x50)+4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p+8))->search(0x0050666375723031ULL), (*(u8**)(p + 0x50))[0x28]);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p+8))->search(0x0050666375723032ULL), (*(u8**)(p + 0x50))[0x28]);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p+8))->search(0x0050666375723033ULL), (*(u8**)(p + 0x50))[0x28]);
-    fn_804023D0(*(void**)(p + 0x50), ((J2DPane*)*(void**)(p+8))->search(0x0050666375723034ULL), (*(u8**)(p + 0x50))[0x28]);
+    PaneState_MoveFromCenter(menu->mFileCursorPane, -300.0f, 0.0f);
+    menu->mFileCursorPane->field20 = 0;
+    menu->mFileCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x0050666375723031ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x0050666375723032ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x0050666375723033ULL), menu->mFileCursorPane->alpha);
+    fn_804023D0(menu->mFileCursorPane, menu->mMainScreen->search(0x0050666375723034ULL), menu->mFileCursorPane->alpha);
 
-    ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x50636f70623031ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
-    ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x50636f70623032ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
-    ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x5064656c623031ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
-    ((J2DPicture*)((J2DPane*)*(void**)(p+8))->search(0x5064656c623032ULL))->setBlackWhite(*(JUtility::TColor*)(p+0xe4),*(JUtility::TColor*)(p+0xe0));
-    *(s16*)(*(u8**)(p + 0x38) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x38) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x38) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x44) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x3c) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x48) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x40) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x4c) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x14) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x14) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x18) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x18) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x1c) + 0x20) = 0;
-    *(s16*)(*(u8**)(p + 0x1c) + 0x26) = 0;
+    ((J2DPicture*)menu->mMainScreen->search(0x50636f70623031ULL))->setBlackWhite(menu->mButtonBlack, menu->mButtonWhite);
+    ((J2DPicture*)menu->mMainScreen->search(0x50636f70623032ULL))->setBlackWhite(menu->mButtonBlack, menu->mButtonWhite);
+    ((J2DPicture*)menu->mMainScreen->search(0x5064656c623031ULL))->setBlackWhite(menu->mButtonBlack, menu->mButtonWhite);
+    ((J2DPicture*)menu->mMainScreen->search(0x5064656c623032ULL))->setBlackWhite(menu->mButtonBlack, menu->mButtonWhite);
+    menu->mFilePanes[0]->field20 = 0;
+    menu->mFilePanes[0]->field22 = 0;
+    menu->mFilePanes[0]->alphaFrame = 0;
+    menu->mFileTitlePanes[0]->field20 = 0;
+    menu->mFileTitlePanes[0]->field22 = 0;
+    menu->mFileTitlePanes[0]->alphaFrame = 0;
+    menu->mFilePanes[1]->field20 = 0;
+    menu->mFilePanes[1]->field22 = 0;
+    menu->mFilePanes[1]->alphaFrame = 0;
+    menu->mFileTitlePanes[1]->field20 = 0;
+    menu->mFileTitlePanes[1]->field22 = 0;
+    menu->mFileTitlePanes[1]->alphaFrame = 0;
+    menu->mFilePanes[2]->field20 = 0;
+    menu->mFilePanes[2]->field22 = 0;
+    menu->mFilePanes[2]->alphaFrame = 0;
+    menu->mFileTitlePanes[2]->field20 = 0;
+    menu->mFileTitlePanes[2]->field22 = 0;
+    menu->mFileTitlePanes[2]->alphaFrame = 0;
+    menu->mInfoPanes[0]->field20 = 0;
+    menu->mInfoPanes[0]->alphaFrame = 0;
+    menu->mInfoPanes[1]->field20 = 0;
+    menu->mInfoPanes[1]->alphaFrame = 0;
+    menu->mInfoPanes[2]->field20 = 0;
+    menu->mInfoPanes[2]->alphaFrame = 0;
 
-    ((J2DPane*)*(void**)(*(u8**)(p+0x34)+4))->setAlpha(0);
-    fn_804023D0(*(void**)(p + 0x34), ((J2DPane*)*(void**)(p+8))->search(0x5061636375723031ULL), (*(u8**)(p + 0x34))[0x28]);
-    *(s16*)(*(u8**)(p + 0x34) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x24) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x24) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x28) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x2c) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x2c) + 0x26) = 0;
-    *(s16*)(*(u8**)(p + 0x30) + 0x22) = 0;
-    *(s16*)(*(u8**)(p + 0x30) + 0x26) = 0;
+    menu->mCursorPane->pane->setAlpha(0);
+    fn_804023D0(menu->mCursorPane, menu->mMainScreen->search(0x5061636375723031ULL), menu->mCursorPane->alpha);
+    menu->mCursorPane->alphaFrame = 0;
+    menu->mButtonPanes[0]->field22 = 0;
+    menu->mButtonPanes[0]->alphaFrame = 0;
+    menu->mButtonPanes[1]->field22 = 0;
+    menu->mButtonPanes[1]->alphaFrame = 0;
+    menu->mButtonPanes[2]->field22 = 0;
+    menu->mButtonPanes[2]->alphaFrame = 0;
+    menu->mButtonPanes[3]->field22 = 0;
+    menu->mButtonPanes[3]->alphaFrame = 0;
 
-    *(f32*)(p + 0x70) = 0.0f;
-    *(f32*)(p + 0x64) = 0.0f;
-    *(f32*)(p + 0x74) = 0.0f;
-    *(f32*)(p + 0x68) = 0.0f;
-    *(f32*)(p + 0x78) = 0.0f;
-    *(f32*)(p + 0x6c) = 0.0f;
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
-    p[0x112] = p[0x110];
-    p[0x110] = 0x14;
+    menu->mFileOffsets[0] = 0.0f;
+    menu->mFileTitleOffsets[0] = 0.0f;
+    menu->mFileOffsets[1] = 0.0f;
+    menu->mFileTitleOffsets[1] = 0.0f;
+    menu->mFileOffsets[2] = 0.0f;
+    menu->mFileTitleOffsets[2] = 0.0f;
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = FILE_SELECT_COPY_TRANSITION;
 }
 
 
