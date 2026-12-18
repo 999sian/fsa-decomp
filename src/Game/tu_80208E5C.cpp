@@ -324,43 +324,45 @@ extern "C" void* fn_802095C4(char* this_) {
 }
 
 #include "Game/BirdGroupPath.h"
-extern "C" void fn_80209640(void* this_, f32* out) {
+// Moves a bird group one frame along its path, and stores how far it moved in `movement` (which may be null).
+// The group crosses the view, turns around the far circle, comes back, turns around the near one and leaves.
+extern "C" void fn_80209640(void* this_, f32* movement) {
     GroupPath* path = (GroupPath*)this_;
-    JGeometry::TVec2<f32> old = path->mPos;
+    JGeometry::TVec2<f32> oldPos = path->mPos;
     switch (path->mState) {
-    case 0:
-        if (path->slide(path->mDirection == 0)) {
-            path->mState = 1;
+    case GROUP_PATH_ENTER:
+        if (path->slide(path->mDirection == GROUP_PATH_FROM_LEFT)) {
+            path->mState = GROUP_PATH_FAR_TURN;
         }
         break;
-    case 1:
-        if (path->turn(path->mDirection == 0)) {
-            path->mState = 2;
+    case GROUP_PATH_FAR_TURN:
+        if (path->turn(path->mDirection == GROUP_PATH_FROM_LEFT)) {
+            path->mState = GROUP_PATH_RETURN;
         }
         break;
-    case 2:
-        if (path->slide(path->mDirection != 0)) {
-            path->mState = 3;
+    case GROUP_PATH_RETURN:
+        if (path->slide(path->mDirection != GROUP_PATH_FROM_LEFT)) {
+            path->mState = GROUP_PATH_NEAR_TURN;
         }
         break;
-    case 3:
-        if (path->turn(path->mDirection != 0)) {
-            path->mState = 4;
+    case GROUP_PATH_NEAR_TURN:
+        if (path->turn(path->mDirection != GROUP_PATH_FROM_LEFT)) {
+            path->mState = GROUP_PATH_LEAVE;
         }
         break;
-    case 4:
-        if (path->mDirection == 0) {
+    case GROUP_PATH_LEAVE:
+        if (path->mDirection == GROUP_PATH_FROM_LEFT) {
             path->mPos.x += 1.2f;
         } else {
             path->mPos.x -= 1.2f;
         }
         break;
     }
-    if (out != 0) {
-        out[0] = path->mPos.x;
-        out[1] = path->mPos.y;
-        out[0] -= old.x;
-        out[1] -= old.y;
+    if (movement != 0) {
+        movement[0] = path->mPos.x;
+        movement[1] = path->mPos.y;
+        movement[0] -= oldPos.x;
+        movement[1] -= oldPos.y;
     }
 }
 
