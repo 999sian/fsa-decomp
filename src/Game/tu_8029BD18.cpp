@@ -51,84 +51,85 @@ extern int __float_epsilon[];
 extern const f32 lbl_8046C398[8];
 extern const f32 lbl_8046C3B8[12];
 #pragma opt_common_subs on
-extern "C" void fn_8029BDC0(PushBlock* this_) {
-    f32 box[4];
-    box[0] = this_->field_60;
-    box[1] = this_->field_64;
-    box[2] = this_->field_68;
-    box[3] = this_->field_6C;
-    box[0] += this_->field_0C.x;
-    box[1] += this_->field_0C.y;
-    box[2] += this_->field_0C.x;
-    box[3] += this_->field_0C.y;
-    fn_80239914(box, this_->field_04, this_->field_198);
+extern "C" void fn_8029BDC0(PushBlock* block) {
+    // Move a pushed block one tile, restoring the tile it covered as it leaves.
+    f32 worldBounds[4];
+    worldBounds[0] = block->field_60;
+    worldBounds[1] = block->field_64;
+    worldBounds[2] = block->field_68;
+    worldBounds[3] = block->field_6C;
+    worldBounds[0] += block->mPos.x;
+    worldBounds[1] += block->mPos.y;
+    worldBounds[2] += block->mPos.x;
+    worldBounds[3] += block->mPos.y;
+    fn_80239914(worldBounds, block->mRoom, block->field_198);
 
-    if (PSVECDistance((SDKVec*)&this_->field_0C, &this_->mPrevPos) >= 15.9f) {
-        if (this_->field_0C.x <= 15.5f + this_->field_24.x && this_->field_0C.x >= this_->field_24.x - 15.5f) {
-            this_->field_0C.x = this_->field_24.x;
+    if (PSVECDistance((SDKVec*)&block->mPos, &block->mPrevPos) >= 15.9f) {
+        if (block->mPos.x <= 15.5f + block->field_24.x && block->mPos.x >= block->field_24.x - 15.5f) {
+            block->mPos.x = block->field_24.x;
         } else {
-            this_->field_0C.x = (f32)(((s32)this_->field_0C.x + 4) / 8 * 8);
+            block->mPos.x = (f32)(((s32)block->mPos.x + 4) / 8 * 8);
         }
-        if (this_->field_0C.y <= 15.5f + this_->field_24.y && this_->field_0C.y >= this_->field_24.y - 15.5f) {
-            this_->field_0C.y = this_->field_24.y;
+        if (block->mPos.y <= 15.5f + block->field_24.y && block->mPos.y >= block->field_24.y - 15.5f) {
+            block->mPos.y = block->field_24.y;
         } else {
-            this_->field_0C.y = (f32)(((s32)this_->field_0C.y + 4) / 8 * 8);
+            block->mPos.y = (f32)(((s32)block->mPos.y + 4) / 8 * 8);
         }
 
-        this_->mPrevPos = *(JGeometry::TVec3f*)&this_->field_0C;
-        this_->field_3C.x = 0.0f;
-        this_->field_3C.y = 0.0f;
-        this_->field_3C.z = 0.0f;
-        *(JGeometry::TVec3f*)&this_->field_18 = *(JGeometry::TVec3f*)&this_->field_0C;
-        this_->mTimer = 8;
-        this_->mTileId = fn_80226850(&this_->field_0C, this_->field_04);
-        fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, 0x159);
+        block->mPrevPos = *(JGeometry::TVec3f*)&block->mPos;
+        block->mVel.x = 0.0f;
+        block->mVel.y = 0.0f;
+        block->mVel.z = 0.0f;
+        *(JGeometry::TVec3f*)&block->field_18 = *(JGeometry::TVec3f*)&block->mPos;
+        block->mTimer = 8;
+        block->mTileId = fn_80226850(&block->mPos, block->mRoom);
+        fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, 0x159);
         return;
     }
 
-    ((JGeometry::TVec3f*)&this_->field_0C)->add(*(JGeometry::TVec3f*)&this_->field_3C);
-    if (this_->mTimer > 0) {
-        this_->mTimer--;
+    ((JGeometry::TVec3f*)&block->mPos)->add(*(JGeometry::TVec3f*)&block->mVel);
+    if (block->mTimer > 0) {
+        block->mTimer--;
         return;
     }
-    if (!(((JGeometry::TVec3f*)&this_->field_3C)->squared() <= 32.0f * *(f32*)__float_epsilon)) {
+    if (!(((JGeometry::TVec3f*)&block->mVel)->squared() <= 32.0f * *(f32*)__float_epsilon)) {
         return;
     }
-    if (fn_80226850(&this_->field_0C, this_->field_04) != 0x159) {
-        switch ((u8)this_->field_90) {
+    if (fn_80226850(&block->mPos, block->mRoom) != 0x159) {
+        switch ((u8)block->field_90) {
         case 1:
-            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 2, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', block->mRoom, (f32*)&block->mPos, 2, -1, -1);
             break;
         case 2:
-            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 4, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', block->mRoom, (f32*)&block->mPos, 4, -1, -1);
             break;
         case 3:
-            Actor_CreateByID(GetActorPool(), 'RUPY', this_->field_04, (f32*)&this_->field_0C, 7, -1, -1);
+            Actor_CreateByID(GetActorPool(), 'RUPY', block->mRoom, (f32*)&block->mPos, 7, -1, -1);
             break;
         }
-        this_->field_11C = 0;
+        block->field_11C = 0;
         return;
     }
-    if (fn_80239108(this_->field_198) == 1) {
-        s32 idx = fn_80238BC4(this_->field_198);
-        if (idx >= 0 && idx < 4) {
-            f32 tmp[2];
-            tmp[0] = lbl_8046C398[idx * 2];
-            tmp[1] = lbl_8046C398[idx * 2 + 1];
-            tmp[0] += this_->field_0C.x;
-            tmp[1] += this_->field_0C.y;
-            if (fn_802260DC(tmp, this_->field_04, 0)) {
+    if (fn_80239108(block->field_198) == 1) {
+        s32 pushDirection = fn_80238BC4(block->field_198);
+        if (pushDirection >= 0 && pushDirection < 4) {
+            f32 probePosition[2];
+            probePosition[0] = lbl_8046C398[pushDirection * 2];
+            probePosition[1] = lbl_8046C398[pushDirection * 2 + 1];
+            probePosition[0] += block->mPos.x;
+            probePosition[1] += block->mPos.y;
+            if (fn_802260DC(probePosition, block->mRoom, 0)) {
                 return;
             }
-            fn_80238E08(this_->field_198);
-            this_->field_3C.x = lbl_8046C3B8[idx * 3];
-            this_->field_3C.y = lbl_8046C3B8[idx * 3 + 1];
-            this_->field_3C.z = lbl_8046C3B8[idx * 3 + 2];
-            this_->mPrevPos.x = this_->field_0C.x;
-            this_->mPrevPos.y = this_->field_0C.y;
-            this_->mPrevPos.z = this_->field_0C.z;
-            fn_801F0E34(this_, 0x30004, 0);
-            fn_802A3948(lbl_8053AC98, &this_->field_0C, 0, this_->field_04, this_->mTileId);
+            fn_80238E08(block->field_198);
+            block->mVel.x = lbl_8046C3B8[pushDirection * 3];
+            block->mVel.y = lbl_8046C3B8[pushDirection * 3 + 1];
+            block->mVel.z = lbl_8046C3B8[pushDirection * 3 + 2];
+            block->mPrevPos.x = block->mPos.x;
+            block->mPrevPos.y = block->mPos.y;
+            block->mPrevPos.z = block->mPos.z;
+            fn_801F0E34(block, 0x30004, 0);
+            fn_802A3948(lbl_8053AC98, &block->mPos, 0, block->mRoom, block->mTileId);
         }
     }
 }
