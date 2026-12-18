@@ -2267,6 +2267,52 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     }
 }
 
+static inline void tu803F_rowA(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
+    u64* tags = (u64*)(base + 0x158);
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        u32 value = menu->rowAlpha[0][first + i];
+        f32 alpha = value;
+        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
+    }
+}
+static inline void tu803F_rowB(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
+    u64* tags = (u64*)(base + 0x158);
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        f32 alpha = menu->rowAlpha[0][first + i];
+        s32 value = (s32)(alpha * rate);
+        menu->screen->search(*tags)->setAlpha(value);
+    }
+}
+static inline void tu803F_rowC(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
+    u64* tags = (u64*)(base + 0x158);
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        s32 index = first;
+        index += i;
+        f32 alpha = menu->rowAlpha[0][index];
+        menu->screen->search(*tags)->setAlpha((u8)(alpha * rate));
+    }
+}
+static inline void tu803F_setTagAlpha(T803FC46C* menu, u64 tag, u8 alpha, f32 rate) {
+    menu->screen->search(tag)->setAlpha((u8)(alpha * rate));
+}
+static inline void tu803F_rowD(T803FC46C* menu, s32 row, u8* base, const f32 rate) {
+    u64* tags = (u64*)(base + 0x158);
+    s32 first = 0;
+    first += row * 6;
+    tags += row * 6;
+    for (s32 i = 0; i < 6; i++, tags++) {
+        tu803F_setTagAlpha(menu, *tags, menu->rowAlpha[0][first + i], rate);
+    }
+}
 #pragma opt_common_subs on
 #pragma opt_lifetimes off
 extern "C" void fn_803FAA88(T803FC46C* menu) {
