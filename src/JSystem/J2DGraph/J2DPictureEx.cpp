@@ -547,18 +547,8 @@ void J2DPictureEx::draw(f32 x, f32 y, f32 width, f32 height, bool p5, bool p6, b
     GXSetVtxDesc(GX_VA_TEX0, GX_NONE);
 }
 
-void J2DPictureEx::drawOut(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6)
-{
-    if (mMaterial && mMaterial->mTevBlock && mIsVisible) {
-        JUTTexture* texture = mMaterial->mTevBlock->getTexture(0);
-        if (texture) {
-            drawOut(JGeometry::TBox2f(p1, p2, p1 + p3, p2 + p4),
-                    JGeometry::TBox2f(p5, p6, p5 + texture->getWidth(), p6 + texture->getHeight()));
-        }
-    }
-}
-
-void J2DPictureEx::drawOut(const JGeometry::TBox2<f32>& boundBox, const JGeometry::TBox2<f32>& texBox)
+// Draw the picture quad with texture coordinates derived from its bounds and the texture rectangle.
+void J2DPictureEx::drawOut(const JGeometry::TBox2<f32>& drawBounds, const JGeometry::TBox2<f32>& textureBounds)
 {
 
     if (!mMaterial) {
@@ -595,28 +585,28 @@ void J2DPictureEx::drawOut(const JGeometry::TBox2<f32>& boundBox, const JGeometr
         }
     }
 
-    f32 texX0 = (boundBox.i.x - texBox.i.x) / texBox.getWidth();
-    f32 texX1 = 1.0f + ((boundBox.f.x - texBox.f.x) / texBox.getWidth());
-    f32 texY0 = (boundBox.i.y - texBox.i.y) / texBox.getHeight();
-    f32 texY1 = 1.0f + ((boundBox.f.y - texBox.f.y) / texBox.getHeight());
+    f32 texX0 = (drawBounds.i.x - textureBounds.i.x) / textureBounds.getWidth();
+    f32 texX1 = 1.0f + ((drawBounds.f.x - textureBounds.f.x) / textureBounds.getWidth());
+    f32 texY0 = (drawBounds.i.y - textureBounds.i.y) / textureBounds.getHeight();
+    f32 texY1 = 1.0f + ((drawBounds.f.y - textureBounds.f.y) / textureBounds.getHeight());
 
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    f32 z = 0.0f;
-    GXPosition3f32(boundBox.i.x, boundBox.i.y, z);
+    f32 depth = 0.0f;
+    GXPosition3f32(drawBounds.i.x, drawBounds.i.y, depth);
     GXColor1u32(colors[0]);
     GXPosition2f32(texX0, texY0);
 
-    GXPosition3f32(boundBox.f.x, boundBox.i.y, z);
+    GXPosition3f32(drawBounds.f.x, drawBounds.i.y, depth);
     GXColor1u32(colors[1]);
     GXPosition2f32(texX1, texY0);
 
-    GXPosition3f32(boundBox.f.x, boundBox.f.y, z);
+    GXPosition3f32(drawBounds.f.x, drawBounds.f.y, depth);
     GXColor1u32(colors[3]);
     GXPosition2f32(texX1, texY1);
 
-    GXPosition3f32(boundBox.i.x, boundBox.f.y, z);
+    GXPosition3f32(drawBounds.i.x, drawBounds.f.y, depth);
     GXColor1u32(colors[2]);
     GXPosition2f32(texX0, texY1);
 
@@ -639,6 +629,17 @@ void J2DPictureEx::drawOut(const JGeometry::TBox2<f32>& boundBox, const JGeometr
 
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
     GXSetVtxDesc(GX_VA_TEX0, GX_NONE);
+}
+
+void J2DPictureEx::drawOut(f32 p1, f32 p2, f32 p3, f32 p4, f32 p5, f32 p6)
+{
+    if (mMaterial && mMaterial->mTevBlock && mIsVisible) {
+        JUTTexture* texture = mMaterial->mTevBlock->getTexture(0);
+        if (texture) {
+            drawOut(JGeometry::TBox2f(p1, p2, p1 + p3, p2 + p4),
+                    JGeometry::TBox2f(p5, p6, p5 + texture->getWidth(), p6 + texture->getHeight()));
+        }
+    }
 }
 
 void J2DPictureEx::load(GXTexMapID p1, u8 p2)
