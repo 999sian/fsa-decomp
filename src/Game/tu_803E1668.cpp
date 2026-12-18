@@ -453,7 +453,6 @@ extern "C" void fn_803E2A0C(u8* param_1) {
     *(s32*)(param_1 + 0x1d4) = 0xd;
 }
 
-#define MENU_CURSOR_803E
 static inline void MenuCursorAt803E(u8* p, s32 i, u8* q, const u64* a, const u64* b, const u64* c) {
     if (i <= *(s32*)(p + 0x1bc)) {
         if (*(s32*)(q + 0x1c0) < 3) {
