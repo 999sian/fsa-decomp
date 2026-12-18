@@ -833,7 +833,7 @@ extern "C" void fn_8032F96C(char* this_) {
         if (*(s32*)(this_ + 0x290) == 0xffff) {
             acc->z = acc->z + lbl_80541F00;
         }
-        if (enemyOutside(*(s32*)(this_ + 4), this_ + 0xc, lbl_80541EEC) || landed) {
+        if (enemyIsOutside(this_, lbl_80541EEC) || landed) {
             *(u8*)(this_ + 0x11c) = 0;
         }
         break;
