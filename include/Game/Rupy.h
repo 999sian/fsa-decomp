@@ -37,8 +37,8 @@ enum RupyState {
     RUPY_HELD_UP,          // above the collector
     RUPY_FALLEN_OFF,       // into water or a pit
     RUPY_SINK,
-    RUPY_BURIED,           // dug up by a player
-    RUPY_BURIED_ONCE,
+    RUPY_HIDDEN_DROP,      // until a player's impact nearby; a new actor then takes its place
+    RUPY_HIDDEN,           // the same, but this actor itself comes out (or an 'ESRY')
     RUPY_PLACED,           // stays until it's collected
     RUPY_WAIT_TO_APPEAR,
     RUPY_DISABLED,
