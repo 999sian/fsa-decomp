@@ -1029,18 +1029,14 @@ static inline u8 isPressedAndResting(u8* self) {
 }
 
 extern "C" void fn_8035AA54(u8* self) {
-    u8 bVar5 = 0;
-    s32 bVar3 = 0;
-    u8 bVar4;
-    if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
-        bVar5 = 1;
-    }
-    bVar4 = bVar5;
+    s32 flipped = 0;
+    u8 resting = isPressedAndResting(self);
+    u8 flip = resting;
     if (lbl_8053AAF8[0x7e] == 0) {
-        bVar4 = bVar5 & (fn_8022CAF8(0) == 1);
+        flip = resting & (fn_8022CAF8(0) == 1);
     }
     if (*(f32*)(self + 0x240) != 0.0f) {
-        if (bVar4 || *(s32*)(self + 0x250) > 0) {
+        if (flip || *(s32*)(self + 0x250) > 0) {
             if (lbl_8053AAF8[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
                     *(f32*)(self + 0x240) = -1500.0f;
@@ -1054,7 +1050,7 @@ extern "C" void fn_8035AA54(u8* self) {
                     *(f32*)(self + 0x240) = 10.0f;
                 }
             }
-            bVar3 = 1;
+            flipped = 1;
         } else {
             if (lbl_8053AAF8[0x7e] == 0) {
                 if (*(f32*)(self + 0x240) > 0.0f) {
@@ -1075,7 +1071,7 @@ extern "C" void fn_8035AA54(u8* self) {
         *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
     }
     *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    if (bVar3) {
+    if (flipped) {
         *(f32*)(self + 0x240) = 0.0f;
     }
 }
