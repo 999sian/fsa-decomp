@@ -576,8 +576,7 @@ struct J3DTevStage {
 extern "C" J3DTevStage fn_800CB460(const J3DMaterialFactory* self, int idx, int stage);
 extern "C" u8 fn_800CB5BC(u8* p, s32 idx);
 extern "C" J3DIndTexMtx fn_800CB628(u8* p, s32 idx, s32 b);
-typedef u8* FactoryArg;
-extern "C" void fn_800CB5E4(u32* out, FactoryArg p, s32 idx, s32 stage);
+extern "C" void fn_800CB5E4(u32* out, const J3DMaterialFactory* self, s32 idx, s32 stage);
 extern "C" void fn_800CB6F0(J3DIndTevStage* out, u8* p, s32 idx, s32 stage);
 extern "C" TevKColorWord fn_800CAEE0(const J3DMaterialFactory* self, int idx, int no);
 extern "C" u8 fn_800CB15C(u8* p, s32 idx);
