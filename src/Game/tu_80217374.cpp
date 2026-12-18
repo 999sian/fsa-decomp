@@ -26,8 +26,12 @@ struct TurnTimer {
     s32 limit;
 };
 
-// NonMatching: else-branch result lands in r30 then mr r3 (retail computes
-// straight into r3 without extsh).
+// A quarter turn back.
+static inline s16 TurnBack(s16 angle) {
+    angle -= 0x4000;
+    return angle;
+}
+
 extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
     s16 ret = angle;
     t->tick++;
@@ -50,9 +54,10 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
         case 2:
             t->limit = fn_801CD664(1) + 0xb4;
             if (t->mode == 1) {
-                ret = (s16)(angle + 0x4000);
+                ret = angle + 0x4000;
             } else {
-                return angle - 0x4000;
+                s16 turned = angle;
+                ret = turned -= 0x4000;
             }
             t->mode = 0;
             t->tick = 0;
