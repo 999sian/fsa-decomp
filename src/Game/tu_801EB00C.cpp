@@ -316,10 +316,10 @@ extern "C" void fn_801EB710(EffectRing* ring, void* mgr, JGeometry::TVec3<f32> p
     ry = lbl_8053F698;
     for (i = 0; i < 7; i++) {
         JGeometry::TVec3<f32> v;
-        s16 ang = -(s16)(ring->angle + i * 0x1f70);
-        f32 c;
-        f32 s = JMASSin(ang);
-        c = JMASCos(ang);
+        s32 turn = (s16)(ring->angle + i * 0x1f70);
+        u32 index = (u16)-turn >> 5;
+        f32 s = JMath::sincosTable_.mTable[index].first;
+        f32 c = JMath::sincosTable_.mTable[index].second;
         f32 vy = y + (rx * s + ry * c);
         f32 vx = x + (rx * c - ry * s);
         v.z = z;
