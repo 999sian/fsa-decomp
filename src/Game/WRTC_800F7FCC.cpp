@@ -472,42 +472,44 @@ static inline JGeometry::TVec3f WRTC_circlePosition(u8* p) {
     return result;
 }
 
-extern "C" void fn_800F9170(void* this_) {
-    *((u8*)this_ + 0x249) = 1;
-    JGeometry::TVec3<f32> d;
-    const JGeometry::TVec3<f32>& pos = WRTC_circlePosition(*(u8**)((u8*)this_ + 0x240));
-    s32 id = *(s32*)((u8*)this_ + 0xa0);
-    if (id != -1) {
-        void* target = ActorPool_GetByHandle(GetActorPool(), id);
-        if (target != 0 && *(u32*)((u8*)target + 0x1a0) == 'BOME') {
-            *(u16*)((u8*)this_ + 0x244) = 0x4000;
-            *(u16*)((u8*)this_ + 0x24e) = 0;
+// Bounce toward Wart and rejoin the formation once the part is close enough.
+extern "C" void fn_800F9170(void* part) {
+    BossWartPart* wartPart = (BossWartPart*)part;
+    wartPart->mDrawDepthOverride = 1;
+    JGeometry::TVec3f direction;
+    const JGeometry::TVec3f& orbitPosition = WRTC_circlePosition((u8*)wartPart->mOwner);
+    s32 attachedHandle = *(s32*)((u8*)part + 0xa0);
+    if (attachedHandle != -1) {
+        void* attachedActor = ActorPool_GetByHandle(GetActorPool(), attachedHandle);
+        if (attachedActor != 0 && *(u32*)((u8*)attachedActor + 0x1a0) == 'BOME') {
+            wartPart->mBounceAngle = 0x4000;
+            wartPart->mBounceFrames = 0;
             return;
         }
     }
-    if (fn_801F3D94(this_, 1) != 0 || fn_801F305C(this_)) {
+    if (fn_801F3D94(part, 1) != 0 || fn_801F305C(part)) {
         return;
     }
-    *(u32*)((u8*)this_ + 0xb0) = 0x80002;
-    *(u16*)((u8*)this_ + 0x24e) += 1;
-    d = *(JGeometry::TVec3<f32>*)(*(u8**)((u8*)this_ + 0x240) + 0xc);
-    d -= *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc);
-    if (d.length() < 40.0f && *(u16*)((u8*)this_ + 0x24e) > 0x50) {
-        *(s32*)((u8*)this_ + 0x234) = 1;
+    *(u32*)((u8*)part + 0xb0) = 0x80002;
+    wartPart->mBounceFrames += 1;
+    direction = *(JGeometry::TVec3f*)&wartPart->mOwner->mPosition;
+    direction -= *(JGeometry::TVec3f*)&wartPart->mPosition;
+    if (direction.length() < 40.0f && wartPart->mBounceFrames > WART_PART_BOUNCE_DELAY) {
+        wartPart->mPhase = WART_PART_FORMATION;
     }
-    d.normalize();
-    d.scale(0.8f);
-    d.z = 0.0f;
-    if (*(f32*)((u8*)this_ + 0x14) < 10.0f || *(u16*)((u8*)this_ + 0x24e) < 0x50) {
-        d.zero();
+    direction.normalize();
+    direction.scale(0.8f);
+    direction.z = 0.0f;
+    if (wartPart->mPosition.z < 10.0f || wartPart->mBounceFrames < WART_PART_BOUNCE_DELAY) {
+        direction.zero();
     }
-    ((JGeometry::TVec3<f32>*)((u8*)this_ + 0x3c))->set(d);
-    *(JGeometry::TVec3<f32>*)((u8*)this_ + 0xc) += *(JGeometry::TVec3<f32>*)((u8*)this_ + 0x3c);
-    *(u16*)((u8*)this_ + 0x244) += 0x480;
-    f32 height = __fabsf(WRTC_sinShort(*(u16*)((u8*)this_ + 0x244)));
-    *(f32*)((u8*)this_ + 0x14) = 25.0f * height;
-    if (*(f32*)((u8*)this_ + 0x14) <= 1.5f) {
-        fn_801F0E34(this_, 0x50083, 0);
+    ((JGeometry::TVec3f*)&wartPart->mVelocity)->set(direction);
+    *(JGeometry::TVec3f*)&wartPart->mPosition += *(JGeometry::TVec3f*)&wartPart->mVelocity;
+    wartPart->mBounceAngle += 0x480;
+    f32 bounceHeight = __fabsf(WRTC_sinShort(wartPart->mBounceAngle));
+    wartPart->mPosition.z = 25.0f * bounceHeight;
+    if (wartPart->mPosition.z <= 1.5f) {
+        fn_801F0E34(part, WART_PART_BOUNCE_SOUND, 0);
     }
 }
 
