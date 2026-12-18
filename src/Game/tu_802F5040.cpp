@@ -1633,10 +1633,11 @@ static inline void CopySwapNibble802F(u8* dst, const u8* src, u32 i) {
 static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, u32 len) {
     const u8* input = UnpackResource802F(this_, src) + srcOff;
     for (u32 i = 0; i < len; i++) {
-        const u8* p = input + i;
-        u8 v = *p;
-        u8* d = dst + i;
-        *d = ((u32)v >> 4) | ((v & 0xf) << 4);
+        u8 v = input[i];
+        u32 high = (u32)v >> 4;
+        u32 low = v & 0xf;
+        u32 swapped = high | (low << 4);
+        dst[i] = swapped;
     }
     DCFlushRange(dst, len);
 }
