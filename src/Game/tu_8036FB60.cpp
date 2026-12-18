@@ -1176,5 +1176,6 @@ extern "C" void* fn_80372AA0(void* self, short flag)
 	return self;
 }
 
+// The compiler emits this unit's initializer for the state-handler table and shared audio pools.
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 
