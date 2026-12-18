@@ -173,7 +173,9 @@ extern "C" void fn_801C5B08(Slk2* shadowLink, u8 updateFlag) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag) {
+extern "C" void fn_801C5EBC(u8* this_, s32 targetPlayer, u8 flag) {
+    // Steers Shadow Link while he keeps his distance: every 20 to 40 frames he picks a new heading, mostly away from
+    // the target player. With flag set he turns at once instead.
     extern u8* fn_802D6A9C(void);
     extern u8 fn_801CC9F8(void*, s32);
     extern void fn_801D11FC(void*);
@@ -186,23 +188,25 @@ extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag) {
     extern const f32 lbl_8053EE94;
     struct TuGame { u8 pad[0xb4]; TuRandom rnd; };
 
-    s32 off = *(s32*)(this_ + 4);
-    u8 cVar6 = *(u8*)((u32)fn_802D6A9C() + 0x10000 + off + 0x31df);
+    Slk2* self = (Slk2*)this_;
+    s32 room = self->mRoom;
+    // Byte 0x131df + room: the room is seen from the side.
+    u8 isSideView = *(u8*)((u32)fn_802D6A9C() + 0x10000 + room + 0x31df);
     if (flag != 0) {
-        *(u8*)(this_ + 0x595) = 0;
-        if (cVar6 != 0 && fn_801CC9F8(this_ + 0xc, *(s32*)(this_ + 4)) == 0) {
-            switch (*(s32*)(this_ + 0x98)) {
-            case 0:
-                *(s16*)(this_ + 0x33c) = -0x4000;
+        self->mTurnTimer = 0;
+        if (isSideView != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
+            switch (self->mDirection) {
+            case SLK2_DIR_RIGHT:
+                self->mMoveAngle = SLK2_ANGLE_LEFT;
                 break;
-            case 1:
-                *(s16*)(this_ + 0x33c) = 0x4000;
+            case SLK2_DIR_LEFT:
+                self->mMoveAngle = SLK2_ANGLE_RIGHT;
                 break;
             default:
                 if (((TuGame*)lbl_8053AAF8)->rnd.get_ufloat_1() < lbl_8053EE70) {
-                    *(s16*)(this_ + 0x33c) = 0x4000;
+                    self->mMoveAngle = SLK2_ANGLE_RIGHT;
                 } else {
-                    *(s16*)(this_ + 0x33c) = -0x4000;
+                    self->mMoveAngle = SLK2_ANGLE_LEFT;
                 }
                 break;
             }
@@ -210,43 +214,45 @@ extern "C" void fn_801C5EBC(u8* this_, s32 state, u8 flag) {
             fn_801D11FC(this_);
         }
     } else {
-        *(u8*)(this_ + 0x595) = *(u8*)(this_ + 0x595) + 1;
-        if (*(u8*)(this_ + 0x595) >= *(u8*)(this_ + 0x596)) {
-            *(u8*)(this_ + 0x595) = 0;
-            *(u8*)(this_ + 0x596) = fn_801CD664(0x15) + 0x14;
-            f32* pf = (f32*)(this_ + state * 0xc + 0x1ac);
-            if (cVar6 != 0 && fn_801CC9F8(this_ + 0xc, *(s32*)(this_ + 4)) == 0) {
-                if (lbl_8053EE78 * JMAAbs((f32)(s16)(*(s16*)(this_ + 0x33c) + 0x4000)) < lbl_8053EE80 &&
-                    fn_801CFA70(this_, this_ + 0xc, pf, *(s32*)(this_ + 4)) == 1) {
-                    *(s16*)(this_ + 0x33c) = -0x4000;
-                } else if (lbl_8053EE78 * JMAAbs((f32)(s16)(*(s16*)(this_ + 0x33c) - 0x4000)) < lbl_8053EE80 &&
-                           fn_801CFA70(this_, this_ + 0xc, pf, *(s32*)(this_ + 4)) == 1) {
-                    *(s16*)(this_ + 0x33c) = 0x4000;
+        self->mTurnTimer = self->mTurnTimer + 1;
+        if (self->mTurnTimer >= self->mTurnInterval) {
+            self->mTurnTimer = 0;
+            self->mTurnInterval = fn_801CD664(21) + 20;
+            f32* targetPos = (f32*)(this_ + targetPlayer * 0xc + 0x1ac); // self->mPlayerPos[targetPlayer]
+            if (isSideView != 0 && fn_801CC9F8(&self->mPosX, self->mRoom) == 0) {
+                // Keep going left or right while something stands between him and the target (fn_801CFA70).
+                if (lbl_8053EE78 * JMAAbs((f32)(s16)(self->mMoveAngle - SLK2_ANGLE_LEFT)) < lbl_8053EE80 &&
+                    fn_801CFA70(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
+                    self->mMoveAngle = SLK2_ANGLE_LEFT;
+                } else if (lbl_8053EE78 * JMAAbs((f32)(s16)(self->mMoveAngle - SLK2_ANGLE_RIGHT)) < lbl_8053EE80 &&
+                           fn_801CFA70(this_, &self->mPosX, targetPos, self->mRoom) == 1) {
+                    self->mMoveAngle = SLK2_ANGLE_RIGHT;
                 } else if (((TuGame*)lbl_8053AAF8)->rnd.get_ufloat_1() < lbl_8053EE7C) {
                     TuGame* game = (TuGame*)lbl_8053AAF8;
                     if (game->rnd.get_ufloat_1() < lbl_8053EE70) {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
+                        self->mMoveAngle = SLK2_ANGLE_RIGHT;
                     } else {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
+                        self->mMoveAngle = SLK2_ANGLE_LEFT;
                     }
                 } else {
-                    if (*(f32*)(this_ + 0xc) < pf[0]) {
-                        *(s16*)(this_ + 0x33c) = -0x4000;
+                    if (self->mPosX < targetPos[0]) {
+                        self->mMoveAngle = SLK2_ANGLE_LEFT;
                     } else {
-                        *(s16*)(this_ + 0x33c) = 0x4000;
+                        self->mMoveAngle = SLK2_ANGLE_RIGHT;
                     }
                 }
             } else {
-                f32 dy = *(f32*)(this_ + 0x10) - pf[1];
-                f32 dx = *(f32*)(this_ + 0xc) - pf[0];
-                s16 a = *(s16*)(this_ + 0x33c);
+                // Turn gradually away from the target, give or take an eighth of a turn.
+                f32 dy = self->mPosY - targetPos[1];
+                f32 dx = self->mPosX - targetPos[0];
+                s16 awayAngle = self->mMoveAngle;
                 if (!(dx * dx + dy * dy <= lbl_8053EE90 * *(f32*)__float_epsilon)) {
-                    f32 ang = JMath::atanTable_.atan2_(dx, dy);
-                    a = ang * lbl_8053EE94;
+                    f32 radians = JMath::atanTable_.atan2_(dx, dy);
+                    awayAngle = radians * lbl_8053EE94;
                 }
-                s32 r = fn_801CD664(0x4001) - 0x2000;
-                a += r;
-                fn_801CD930(this_ + 0x33c, a, 0xaaa);
+                s32 spread = fn_801CD664(0x4001) - 0x2000;
+                awayAngle += spread;
+                fn_801CD930(&self->mMoveAngle, awayAngle, 0xaaa);
             }
         }
     }
