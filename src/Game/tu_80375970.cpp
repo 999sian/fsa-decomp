@@ -192,6 +192,11 @@ extern "C" unsigned char fn_802D800C(void* mgr, unsigned int kind);
 extern "C" void fn_802A3948(void* mgr, void* pos, unsigned int room, int value, int kind);
 extern unsigned int lbl_80475138[];
 extern void* lbl_8053AC98;
+// A lock's spawn parameter holds four 5-bit switch numbers (see lbl_80475138) and, at the top, its own.
+static inline u32 GetLockSwitchNo(u32 param, s32 index) {
+    return (param >> lbl_80475138[index]) & 0x1f;
+}
+
 extern "C" void fn_80375E38(char* param_1) {
     unsigned int bits, kind;
     int j, off, i, count;
