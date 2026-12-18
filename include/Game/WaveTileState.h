@@ -9,6 +9,13 @@ struct WaveTileState {
     u16 mTileId;
 };
 
+/* A tile that changes with each of two blows (fn_802A1D44). */
+enum {
+    WAVE_TILE_NOT_STRUCK = 0x90,
+    WAVE_TILE_STRUCK_ONCE = 0x91,
+    WAVE_TILE_STRUCK_TWICE = 0x92
+};
+
 enum {
     WAVE_TILE_SPECIAL_REPLACEMENT = 0x7A,
     WAVE_TILE_DEFAULT_REPLACEMENT = 0x7C,
