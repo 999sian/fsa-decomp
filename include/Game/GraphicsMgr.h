@@ -22,7 +22,7 @@ struct GraphicsMgr {
     /* 0x1C */ J2DPicture* picture;
     /* 0x20 */ void* unk_0x20;
     /* 0x24 */ void* camera; // view matrix at +0x4, viewport box at +0x144
-    /* 0x28 */ void* unk_0x28;
+    /* 0x28 */ void* particleRenderer;
     /* 0x2C */ void* unk_0x2C;
     /* 0x30 */ void* screenEffects; // ScreenEffects, tu_8015F454.cpp
     /* 0x34 */ JUTTexture* screenTexture; // RGB565, the size of the frame buffer
