@@ -261,59 +261,60 @@ extern "C" s32 GetPlayerPosition(s32);
 extern "C" s32 GetPlayerLinkTargetIndex(s32);
 extern "C" u8 fn_8022BC38(s32,s32,s32);
 extern "C" void fn_802348C4(s32,s32,s32);
-extern "C" void fn_802278A8(u8* p, GateBox box) {
-    for (s32 i = 0; i < 4; i++) {
-        box = *(GateBox*)(p + 0x60);
-        box.translate(*(f32*)(p + 0xc), *(f32*)(p + 0x10));
-        if (!fn_8022D75C(i) && fn_8022D534(i)) {
-            p[i + 0x234] = 1;
+// Checks each player's overlap and eligibility before triggering a gate transition.
+extern "C" void fn_802278A8(u8* gate, GateBox triggerBox) {
+    for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+        triggerBox = *(GateBox*)(gate + 0x60);
+        triggerBox.translate(*(f32*)(gate + 0xc), *(f32*)(gate + 0x10));
+        if (!fn_8022D75C(playerIndex) && fn_8022D534(playerIndex)) {
+            gate[playerIndex + 0x234] = 1;
             continue;
         }
-        if ((*(s32*)(p + 0x90) & 0x7f) == 0x10) return;
-        if (IsPlayerLinked(i)) {
-            s32 type = *(s32*)(p + 0x90) & 0x7f;
-            if ((type == 0 || (u32)(type - 1) <= 2 || type == 0x17 || type == 0x18) &&
-                fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 8.0f)) {
-                fn_802381B8(i);
+        if ((*(s32*)(gate + 0x90) & 0x7f) == 0x10) return;
+        if (IsPlayerLinked(playerIndex)) {
+            s32 gateType = *(s32*)(gate + 0x90) & 0x7f;
+            if ((gateType == 0 || (u32)(gateType - 1) <= 2 || gateType == 0x17 || gateType == 0x18) &&
+                fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
+                fn_802381B8(playerIndex);
             }
         }
-        if ((*(s32*)(p + 0x90) & 0x7f) == 0x13 && !fn_80234E30(i)) continue;
-        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(i)) {
-            s32 room = gateRoom(*(u32*)(p + 0x90));
-            s32 current = fn_8023DE58(i);
-            if (current != room) continue;
+        if ((*(s32*)(gate + 0x90) & 0x7f) == 0x13 && !fn_80234E30(playerIndex)) continue;
+        if (*((u8*)lbl_8053AAF8 + 0x7e) && !fn_8022C8EC(playerIndex)) {
+            s32 targetRoom = gateRoom(*(u32*)(gate + 0x90));
+            s32 playerRoom = fn_8023DE58(playerIndex);
+            if (playerRoom != targetRoom) continue;
         }
-        if (fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 8.0f)) {
+        if (fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 8.0f)) {
             s32 mapRoom;
-            if (((*(s32*)(p + 0x90) & 0x7f) == 0x15 || (*(s32*)(p + 0x90) & 0x7f) == 0x23) &&
-                (mapRoom = *(s32*)(p + 4), ((GateRoomFlags*)fn_802D6A9C())->flag(mapRoom))) {
-                if (!fn_8022C5EC(i, 8) && !fn_8022C5EC(i, 4) && !fn_8022C46C(i, 8) && !fn_8022C46C(i, 4)) continue;
-                if (fn_8022DBA0(i)) continue;
+            if (((*(s32*)(gate + 0x90) & 0x7f) == 0x15 || (*(s32*)(gate + 0x90) & 0x7f) == 0x23) &&
+                (mapRoom = *(s32*)(gate + 4), ((GateRoomFlags*)fn_802D6A9C())->flag(mapRoom))) {
+                if (!fn_8022C5EC(playerIndex, 8) && !fn_8022C5EC(playerIndex, 4) && !fn_8022C46C(playerIndex, 8) && !fn_8022C46C(playerIndex, 4)) continue;
+                if (fn_8022DBA0(playerIndex)) continue;
             } else {
-                if (p[i + 0x234] == 1) continue;
-                if (fn_8022D75C(i)) {
-                    p[i + 0x234] = 1;
+                if (gate[playerIndex + 0x234] == 1) continue;
+                if (fn_8022D75C(playerIndex)) {
+                    gate[playerIndex + 0x234] = 1;
                     continue;
                 }
             }
-            if (fn_8022F478(i) && (*(s32*)(p + 0x90) & 0x7f) != 4) continue;
-            if (((*(s32*)(p + 0x90) & 0x7f) == 4 || (*(s32*)(p + 0x90) & 0x7f) == 0x20 || (*(s32*)(p + 0x90) & 0x7f) == 0x24) &&
-                fn_802373EC(i) == 1 && fn_8023725C(i) >= 2 && fn_8023513C(i)) continue;
-            if (gateTransition(i, *(u32*)(p + 0x90), p + 0xc, p + 0x238) &&
-                (*(s32*)(p + 0x90) & 0x7f) == 4 && IsPlayerLinked(i)) {
-                s32 a = fn_8023DE58(i);
-                if (((GateRoomFlags*)fn_802D6A9C())->flag(a) || fn_8022CAF8(i) == 4 || fn_8022CAF8(i) == 5) continue;
-                if (fn_8022BC38(GetPlayerLinkTargetIndex(i), fn_8023DE58(i), GetPlayerPosition(i))) {
-                    fn_802381B8(GetPlayerLinkTargetIndex(i));
-                    fn_802348C4(GetPlayerLinkTargetIndex(i), fn_8023DE58(i), GetPlayerPosition(i));
+            if (fn_8022F478(playerIndex) && (*(s32*)(gate + 0x90) & 0x7f) != 4) continue;
+            if (((*(s32*)(gate + 0x90) & 0x7f) == 4 || (*(s32*)(gate + 0x90) & 0x7f) == 0x20 || (*(s32*)(gate + 0x90) & 0x7f) == 0x24) &&
+                fn_802373EC(playerIndex) == 1 && fn_8023725C(playerIndex) >= 2 && fn_8023513C(playerIndex)) continue;
+            if (gateTransition(playerIndex, *(u32*)(gate + 0x90), gate + 0xc, gate + 0x238) &&
+                (*(s32*)(gate + 0x90) & 0x7f) == 4 && IsPlayerLinked(playerIndex)) {
+                s32 linkedRoom = fn_8023DE58(playerIndex);
+                if (((GateRoomFlags*)fn_802D6A9C())->flag(linkedRoom) || fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) continue;
+                if (fn_8022BC38(GetPlayerLinkTargetIndex(playerIndex), fn_8023DE58(playerIndex), GetPlayerPosition(playerIndex))) {
+                    fn_802381B8(GetPlayerLinkTargetIndex(playerIndex));
+                    fn_802348C4(GetPlayerLinkTargetIndex(playerIndex), fn_8023DE58(playerIndex), GetPlayerPosition(playerIndex));
                 }
             }
         } else {
-            box.x0 -= 1.0f;
-            box.y0 -= 1.0f;
-            box.x1 += 1.0f;
-            box.y1 += 1.0f;
-            if (!fn_8023B0F4(i, (f32*)&box, *(u32*)(p + 4), 0, 0.0f)) p[i + 0x234] = 0;
+            triggerBox.x0 -= 1.0f;
+            triggerBox.y0 -= 1.0f;
+            triggerBox.x1 += 1.0f;
+            triggerBox.y1 += 1.0f;
+            if (!fn_8023B0F4(playerIndex, (f32*)&triggerBox, *(u32*)(gate + 4), 0, 0.0f)) gate[playerIndex + 0x234] = 0;
         }
     }
 }
