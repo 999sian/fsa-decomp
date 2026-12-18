@@ -32,6 +32,24 @@ struct BossWartPart {
     /* 0x0C */ Vec mPosition;
     /* 0x18 */ u8 _pad18[0x3C - 0x18];
     /* 0x3C */ Vec mVelocity;
+    /* 0x48 */ u8 _pad048[0x234 - 0x48];
+    /* 0x234 */ s32 mPhase;
+    /* 0x238 */ u8 _pad238[0x240 - 0x238];
+    /* 0x240 */ BossWart* mOwner;
+    /* 0x244 */ u16 mBounceAngle;
+    /* 0x246 */ u8 _pad246[3];
+    /* 0x249 */ u8 mDrawDepthOverride;
+    /* 0x24A */ u8 _pad24A[4];
+    /* 0x24E */ u16 mBounceFrames;
+};
+
+enum BossWartPartPhase {
+    WART_PART_FORMATION = 1,
+};
+
+enum {
+    WART_PART_BOUNCE_DELAY = 80,
+    WART_PART_BOUNCE_SOUND = 0x50083,
 };
 
 #endif
