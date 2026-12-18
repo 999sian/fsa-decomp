@@ -26,11 +26,16 @@ enum PlayerSwimTiming {
     SWIM_STROKE_PUSH_FRAME = 10, // the stroke starts to speed the player up
     SWIM_STROKE_GLIDE_FRAME = 16, // from here on the player slows down again
     SWIM_STROKE_LAST_FRAME = 33,
+    SWIM_ANIM_CYCLE = 24,         // frames of the paddling animation, 6 for each of its 4 pictures
+    SWIM_BUBBLE_METER_FULL = 50,
 };
 
 enum {
     SWIM_HOLD_STILL_BUTTON = 0x40, // L
+    SWIM_FACE_FRONT_BUTTON = 0x200, // B: in the side view he looks at the camera while it is held
     SWIM_STROKE_SOUND = 0x20039,
+    SWIM_BUBBLE_ACTOR = 0x50454646, // 'PEFF'
+    PLAYER_STATE_NO_HEALTH = 0x33,
 
     // fn_802486A0: the formation in which only one Link of the group is moved at a time
     SWIM_FORMATION_SINGLE = 4,
