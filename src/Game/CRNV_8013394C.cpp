@@ -9,17 +9,28 @@ void operator delete(void* p);
 extern "C" void* __vt__4CRNV[];
 extern void* lbl_8049CC34[];
 extern f32 lbl_8053CD30;
+
+static inline void crnvReleaseEffects(u8* self) {
+    u8* p;
+    s32 i;
+    void* none;
+    for (i = 0, p = self, none = NULL; i < 2; i++, p += 4) {
+        fn_801EE434(*(void**)(p + 0x278));
+        *(void**)(p + 0x278) = none;
+    }
+}
+
 #pragma opt_strength_reduction on
 extern "C" void* fn_8013394C(u8* this_, s16 freeFlag) {
     u8* self = this_;
     s16 flag = freeFlag;
     if (self != 0) {
         s32 i;
-        u8* p = self;
+        u8* p;
         *(void**)self = __vt__4CRNV;
-        for (i = 0; i < 2; ++i, p += 4) {
+        for (i = 0, p = self; i < 2; ++i, p += 4) {
             fn_801EE434(*(void**)(p + 0x278));
-            *(void**)(p + 0x278) = 0;
+            *(void**)(p + 0x278) = NULL;
         }
         if (self + 0x240 != 0) {
             if (self + 0x264 != 0) {
