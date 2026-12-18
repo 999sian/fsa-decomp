@@ -2860,33 +2860,36 @@ extern "C" u8 fn_8038A42C(s32 unused, s32 windowSlot, s32 sourcePlayer, u32 mess
 }
 
 
-extern "C" u8 fn_8038A984(s32 unused, s32 p, s32 q, u32 id, s32 val, u16 flags) {
-    if (!isActive(p) && !fn_80303750(p) && fn_8022C8EC(p) &&
-        (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(p), 0x100) || (flags & 0x19f))) {
-        u8 ok = 0;
-        if (flags & 0x1000) {
-            if (fn_8037EC98(q, flags)) {
-                ok = 1;
-                SUBFLAGS(p) |= 0x800;
+extern "C" u8 fn_8038A984(s32 unusedManager, s32 windowPlayer, s32 sourcePlayer, u32 messageId, s32 actorHandle, u16 flags) {
+    // Opens a talk message on the player's Game Boy Advance, at once or on an A press, and starts the conversation
+    // with the actor unless the request has none. Returns 1 if the window opened.
+    if (!isActive(windowPlayer) && !fn_80303750(windowPlayer) && fn_8022C8EC(windowPlayer) &&
+        (fn_80309D6C(lbl_8053AD30, fn_8030AAF4(windowPlayer), 0x100) || (flags & TALK_MESSAGE_IMMEDIATE_MASK))) {
+        u8 ready = 0;
+        // fn_8037EC98 holds the players in place, fn_8022FCF0 asks whether the player can talk to the actor.
+        if (flags & GBA_MESSAGE_REQUEST_NO_ACTOR) {
+            if (fn_8037EC98(sourcePlayer, flags)) {
+                ready = 1;
+                SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_NO_ACTOR;
             }
-        } else if (fn_8022FCF0(q, val) && fn_8037EC98(q, flags)) {
-            fn_8022FC54(q, val);
-            ok = 1;
+        } else if (fn_8022FCF0(sourcePlayer, actorHandle) && fn_8037EC98(sourcePlayer, flags)) {
+            fn_8022FC54(sourcePlayer, actorHandle);
+            ready = 1;
         }
-        if (ok) {
-            fn_80390E40(lbl_8053AD78->sub[p], id, 0);
-            setActive(p, 1);
-            if (flags & 2) {
-                SUBFLAGS(p) |= 0x80;
+        if (ready) {
+            fn_80390E40(lbl_8053AD78->sub[windowPlayer], messageId, 0);
+            setActive(windowPlayer, MESSAGE_WINDOW_START);
+            if (flags & GBA_MESSAGE_REQUEST_FLAG_2) {
+                SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_FLAG_80;
             }
-            if (flags & 0x80) {
-                SUBFLAGS(p) |= 0x4;
+            if (flags & GBA_MESSAGE_REQUEST_KEEP_HOLD) {
+                SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_KEEP_HOLD;
             }
-            if (flags & 4) {
-                SUBFLAGS(p) |= 0x8;
+            if (flags & GBA_MESSAGE_REQUEST_PLAYERS_FREE) {
+                SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_PLAYERS_FREE;
             }
-            if (flags & 0x100) {
-                SUBFLAGS(p) |= 0x100;
+            if (flags & GBA_MESSAGE_REQUEST_FLAG_100) {
+                SUBFLAGS(windowPlayer) |= GBA_MESSAGE_WINDOW_FLAG_100;
             }
             return 1;
         }
