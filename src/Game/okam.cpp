@@ -193,6 +193,8 @@ extern "C" void fn_801AF05C(char* this_) {
     *(s32*)(this_ + 0x230) = 0;
 }
 
+#include "Game/Okam.h"
+
 struct OkamBox {
     u32 w[4];
 };
