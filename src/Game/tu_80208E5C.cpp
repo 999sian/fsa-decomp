@@ -323,71 +323,7 @@ extern "C" void* fn_802095C4(char* this_) {
     return this_;
 }
 
-// The path at +0x34c: straight to the edge of a circle, half a turn, back, half a turn, out.
-struct GroupPath {
-    s32 mState;
-    JGeometry::TVec2<f32> mPos;
-    s32 mDirection;
-    s16 mAngle;
-    s16 mAngleStep;
-    JGeometry::TVec2<f32> mLeft;
-    JGeometry::TVec2<f32> mRight;
-
-    // Moves straight; true once the centre of the circle on that side is reached.
-    bool slide(bool toRight) {
-        bool done = false;
-        f32 step = toRight ? 1.2f : -1.2f; // unused, but it keeps toRight a value of its own
-        if (toRight) {
-            mPos.x += 1.2f;
-            if (mPos.x >= mRight.x) {
-                mPos.x = mRight.x;
-                done = true;
-            }
-        } else {
-            mPos.x -= 1.2f;
-            if (mPos.x <= mLeft.x) {
-                mPos.x = mLeft.x;
-                done = true;
-            }
-        }
-        return done;
-    }
-
-    // Turns around the circle on that side; true after half a turn.
-    bool turn(bool onRight) {
-        mAngle += mAngleStep;
-        bool done = false;
-        if (onRight) {
-            if (mAngle <= 0) {
-                if (mAngleStep > 0) {
-                    mAngle = -0x8000;
-                } else {
-                    mAngle = 0;
-                }
-                done = true;
-            }
-        } else {
-            if (mAngle >= 0) {
-                if (mAngleStep > 0) {
-                    mAngle = 0;
-                } else {
-                    mAngle = -0x8000;
-                }
-                done = true;
-            }
-        }
-        JGeometry::TVec2<f32> offset;
-        offset.set(JMASinShort(mAngle), JMACosShort(mAngle));
-        offset.scale(125.0f);
-        if (onRight) {
-            mPos = mRight;
-        } else {
-            mPos = mLeft;
-        }
-        mPos.add(offset);
-        return done;
-    }
-};
+#include "Game/BirdGroupPath.h"
 extern "C" void fn_80209640(void* this_, f32* out) {
     GroupPath* path = (GroupPath*)this_;
     JGeometry::TVec2<f32> old = path->mPos;
