@@ -1634,10 +1634,10 @@ static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, 
     const u8* input = UnpackResource802F(this_, src) + srcOff;
     for (u32 i = 0; i < len; i++) {
         u8 v = input[i];
-        u32 high = (u32)v >> 4;
-        u32 low = v & 0xf;
-        u32 swapped = high | (low << 4);
-        dst[i] = swapped;
+        u8 low = v & 0xf;
+        v = (u32)v >> 4;
+        v |= low << 4;
+        dst[i] = v;
     }
     DCFlushRange(dst, len);
 }
