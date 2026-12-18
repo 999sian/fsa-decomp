@@ -1235,6 +1235,9 @@ static inline void tu80301_updatePlayer(s32 context, s32 i, s32 owner, u8 (*stat
         ((s32*)lbl_80506D58)[i]--;
         return;
     }
+}
+// Sends the player's next message, or the next part of a link transfer.
+static inline void tu80301_sendMessages(s32 context, s32 i, s32 owner, u8 (*states)[0xe0]) {
     MsgEntry_80301CD0* entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
     s32 elsewhere = tu80301_isForOtherRoom(entry, owner);
     if (entry->f118 == 0 || elsewhere == 1) {
