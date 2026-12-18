@@ -86,11 +86,12 @@ struct J3DAnmFullData : public J3DFileBlockBase {
     u16 mExtraInfo2;      // _0E
 };
 
+// Where one animated value's keyframes are in the animation's value array.
 struct J3DAnmKeyTableBase
 {
-    u16 mMaxFrame; // _00
-    u16 mOffset;   // _02
-    u16 mType;     // _04
+    u16 mMaxFrame; // _00, number of keys (not frames): 0 = not animated, 1 = constant, just the value is stored
+    u16 mOffset;   // _02, index of the first key in the value array
+    u16 mType;     // _04, 0 = keys are {frame, value, slope}, else {frame, value, slope in, slope out}
 };
 
 #endif
