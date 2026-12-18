@@ -44,40 +44,41 @@ extern "C" void fn_802BD920(void)
     return;
 }
 
-extern "C" void fn_802BD924(u8* this_) {
-    if (*(u8*)(this_ + 0x250) == 0) {
-        *(u32*)(this_ + 0x24c) = *(u32*)((u8*)lbl_8053AF80 + 0x58);
-        *(u8*)(this_ + 0x250) = 1;
+// Updates the room trigger and starts music when its activation condition is met.
+extern "C" void fn_802BD924(RoomTrigger* trigger) {
+    if (trigger->mHasInitialMusic == 0) {
+        trigger->mInitialMusic = *(u32*)((u8*)lbl_8053AF80 + 0x58);
+        trigger->mHasInitialMusic = 1;
         return;
     }
 
-    switch (*(s32*)(this_ + 0x230)) {
-    case 0:
-        switch (*(s32*)(this_ + 0x234)) {
+    switch (trigger->mState) {
+    case RoomTrigger::CHECK_CONDITION:
+        switch (trigger->mCondition) {
         case 0:
         case 1:
             if (((u8*)GetActorPool())[0x305c] == 1) {
-                if (*(s32*)(this_ + 0x238) == 0 || (*(s32*)(this_ + 0x238) == 1 && !(u8)((Actor*)this_)->v11())) {
-                    ((Actor*)this_)->v10(0xff, 1);
-                    if (*(s32*)(this_ + 0x234) == 0) {
-                        fn_801F0D20(this_, 3);
+                if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE || (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && !(u8)trigger->v11())) {
+                    trigger->v10(0xff, 1);
+                    if (trigger->mCondition == 0) {
+                        fn_801F0D20(trigger, 3);
                     }
-                    if (*(s32*)(this_ + 0x238) == 0) {
-                        *(s32*)(this_ + 0x230) = 1;
+                    if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE) {
+                        trigger->mState = RoomTrigger::FINISHED;
                     }
-                    if (*(s32*)(this_ + 0x254) == 0) {
-                        if (*(u32*)(this_ + 0x24c) != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
+                    if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
                             fn_80138B7C(lbl_8053AAF8);
-                            *(s32*)(this_ + 0x254) = 1;
+                            trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
-                    } else if (*(s32*)(this_ + 0x254) == 2) {
+                    } else if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_ON_ACTIVATION) {
                         fn_80138B7C(lbl_8053AAF8);
-                        *(s32*)(this_ + 0x254) = 1;
+                        trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                     }
                 }
             } else {
-                if (*(s32*)(this_ + 0x238) == 1 && (u8)((Actor*)this_)->v11() == 1) {
-                    ((Actor*)this_)->v10(0xff, 0);
+                if (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && (u8)trigger->v11() == 1) {
+                    trigger->v10(0xff, 0);
                 }
             }
             break;
@@ -85,13 +86,13 @@ extern "C" void fn_802BD924(u8* this_) {
         case 3:
         case 4:
         case 5: {
-            bool found = false;
-            for (s32 i = 0; i < 4; i++) {
-                if (rectContains((Rect4*)(this_ + 0x23c), GetPlayerPosition(i)) == 1 && *(s32*)(this_ + 4) == fn_8023DE58(i)) {
-                    found = true;
+            bool playerInside = false;
+            for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                if (rectContains(&trigger->mBounds, GetPlayerPosition(playerIndex)) == 1 && (s32)trigger->field_04 == fn_8023DE58(playerIndex)) {
+                    playerInside = true;
                 }
             }
-            if (!found) {
+            if (!playerInside) {
                 break;
             }
         }
@@ -99,34 +100,34 @@ extern "C" void fn_802BD924(u8* this_) {
         case 7:
         case 8:
         case 9:
-            if (fn_801F75B4(GetActorPool(), *(s32*)(this_ + 4), (f32*)(this_ + 0x23c)) == 1) {
-                if (*(s32*)(this_ + 0x238) == 0 || (*(s32*)(this_ + 0x238) == 1 && !(u8)((Actor*)this_)->v11())) {
-                    ((Actor*)this_)->v10(0xff, 1);
-                    if (*(s32*)(this_ + 0x234) == 2 || *(s32*)(this_ + 0x234) == 4 || *(s32*)(this_ + 0x234) == 6 || *(s32*)(this_ + 0x234) == 8) {
-                        fn_801F0D20(this_, 3);
+            if (fn_801F75B4(GetActorPool(), (s32)trigger->field_04, (f32*)&trigger->mBounds) == 1) {
+                if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE || (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && !(u8)trigger->v11())) {
+                    trigger->v10(0xff, 1);
+                    if (trigger->mCondition == 2 || trigger->mCondition == 4 || trigger->mCondition == 6 || trigger->mCondition == 8) {
+                        fn_801F0D20(trigger, 3);
                     }
-                    if (*(s32*)(this_ + 0x238) == 0) {
-                        *(s32*)(this_ + 0x230) = 1;
+                    if (trigger->mRepeatMode == RoomTrigger::TRIGGER_ONCE) {
+                        trigger->mState = RoomTrigger::FINISHED;
                     }
-                    if (*(s32*)(this_ + 0x254) == 0) {
-                        if (*(u32*)(this_ + 0x24c) != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
+                    if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_IF_CHANGED) {
+                        if (trigger->mInitialMusic != *(u32*)((u8*)lbl_8053AF80 + 0x58)) {
                             fn_80138B7C(lbl_8053AAF8);
-                            *(s32*)(this_ + 0x254) = 1;
+                            trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                         }
-                    } else if (*(s32*)(this_ + 0x254) == 2) {
+                    } else if (trigger->mMusicMode == RoomTrigger::PLAY_MUSIC_ON_ACTIVATION) {
                         fn_80138B7C(lbl_8053AAF8);
-                        *(s32*)(this_ + 0x254) = 1;
+                        trigger->mMusicMode = RoomTrigger::MUSIC_STARTED;
                     }
                 }
             } else {
-                if (*(s32*)(this_ + 0x238) == 1 && (u8)((Actor*)this_)->v11() == 1) {
-                    ((Actor*)this_)->v10(0xff, 0);
+                if (trigger->mRepeatMode == RoomTrigger::TRACK_CONDITION && (u8)trigger->v11() == 1) {
+                    trigger->v10(0xff, 0);
                 }
             }
             break;
         }
         break;
-    case 1:
+    case RoomTrigger::FINISHED:
         break;
     }
 }
