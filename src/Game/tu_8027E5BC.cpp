@@ -1730,69 +1730,74 @@ extern "C" bool fn_80225BE4(char*, s32);
 extern "C" void fn_80242DAC(char*);
 extern "C" const f32 lbl_805403D4, lbl_805403A8, lbl_805403F4;
 #pragma opt_common_subs off
-extern "C" void fn_80282ACC(char* p) {
-    int n;
-    if (fn_8024189C(p) <= 0 && fn_80251AEC(p, 0x33)) return;
-    if (Player_IsLinked(p) && U8(p,0x1215)) {
-        S32(p,0x3b4) = fn_8023DE58(Player_GetLinkTargetIndex(p));
-        VEC(p,8) = *GetPlayerPosition(Player_GetLinkTargetIndex(p));
-        s32 area = S32(p,0x3b4);
-        u8 (*manager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
-        if (manager[1][area+0x31df]==0) fn_80251AEC(p,0x4a);
+extern "C" void fn_80282ACC(char* player) {
+    // Updates a player swimming in a room seen from the side: bubbles, animation, movement, facing and slow sinking.
+    // Leaves the state when the player has no health left or is no longer in water.
+    int bubbleGain;
+    if (fn_8024189C(player) <= 0 && fn_80251AEC(player, PLAYER_STATE_NO_HEALTH)) return;
+    if (Player_IsLinked(player) && U8(player, SWIM_CARRIED_BY_LINK)) {
+        S32(player, SWIM_ROOM) = fn_8023DE58(Player_GetLinkTargetIndex(player));
+        VEC(player, SWIM_POSITION) = *GetPlayerPosition(Player_GetLinkTargetIndex(player));
+        s32 room = S32(player, SWIM_ROOM);
+        u8 (*roomManager)[0x10000] = (u8 (*)[0x10000])fn_802D6A9C();
+        // Byte 0x131df + room: the room is seen from the side.
+        if (roomManager[1][room + 0x31df] == 0) fn_80251AEC(player, PLAYER_STATE_SWIM);
         return;
     }
-    if (PSVECMag(&VEC(p,0x344)) > lbl_8054036C) {
-        u32* rng = (u32*)((u8*)lbl_8053AAF8+0xb4);
-        *rng = *rng * 0x19660d + 0x3c6ef35f;
-        union { u32 u; f32 f; } v;
-        v.u = (*rng >> 9) | 0x3f800000;
-        n = (int)(lbl_80540354 * (v.f-lbl_8054036C)) - 2;
+    // Moving fast fills the bubble meter faster: by -2 to 7 a frame instead of -4 to 5.
+    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > lbl_8054036C) {
+        u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+        *seed = *seed * 0x19660d + 0x3c6ef35f;
+        union { u32 u; f32 f; } random;
+        random.u = (*seed >> 9) | 0x3f800000;
+        bubbleGain = (int)(lbl_80540354 * (random.f - lbl_8054036C)) - 2;
     } else {
-        u32* rng = (u32*)((u8*)lbl_8053AAF8+0xb4);
-        *rng = *rng * 0x19660d + 0x3c6ef35f;
-        union { u32 u; f32 f; } v;
-        v.u = (*rng >> 9) | 0x3f800000;
-        n = (int)(lbl_80540354 * (v.f-lbl_8054036C)) - 4;
+        u32* seed = (u32*)((u8*)lbl_8053AAF8 + 0xb4);
+        *seed = *seed * 0x19660d + 0x3c6ef35f;
+        union { u32 u; f32 f; } random;
+        random.u = (*seed >> 9) | 0x3f800000;
+        bubbleGain = (int)(lbl_80540354 * (random.f - lbl_8054036C)) - 4;
     }
-    if (U8(p,0x402)+n >= 0) U8(p,0x402) += n;
-    if (U8(p,0x402) >= 0x32) {
-        U8(p,0x402) = 0;
-        JGeometry::TVec3<f32> pos(VEC(p,8));
-        if (S32(p,0x3dc)==0) pos.x += lbl_805403D4;
-        else if (S32(p,0x3dc)==1) pos.x -= lbl_805403D4;
-        s32 room = S32(p,4);
-        Actor_CreateByID(GetActorPool(),0x50454646,S32(p,0x3b4),&pos,(room&3)|0xc,-1,room);
+    if (U8(player, SWIM_BUBBLE_METER) + bubbleGain >= 0) U8(player, SWIM_BUBBLE_METER) += bubbleGain;
+    if (U8(player, SWIM_BUBBLE_METER) >= SWIM_BUBBLE_METER_FULL) {
+        U8(player, SWIM_BUBBLE_METER) = 0;
+        JGeometry::TVec3<f32> bubblePos(VEC(player, SWIM_POSITION));
+        if (S32(player, SWIM_SPRITE_FACING) == PLAYER_FACING_RIGHT) bubblePos.x += lbl_805403D4;
+        else if (S32(player, SWIM_SPRITE_FACING) == PLAYER_FACING_LEFT) bubblePos.x -= lbl_805403D4;
+        s32 playerIndex = S32(player, 4);
+        Actor_CreateByID(GetActorPool(), SWIM_BUBBLE_ACTOR, S32(player, SWIM_ROOM), &bubblePos, (playerIndex & 3) | 0xc, -1, playerIndex);
     }
-    if (PSVECMag(&VEC(p,0x344)) > lbl_8054036C) U8(p,0x3f8) += 2;
-    else U8(p,0x3f8) += 1;
-    if (U8(p,0x3f8) >= 0x18) U8(p,0x3f8)=0;
-    if (U8(p,0x3ff)==0) U8(p,0x3f9)=(int)U8(p,0x3f8)/6;
-    else if (U8(p,0x3ff)<7) U8(p,0x3f9)=4;
-    else if (U8(p,0x3ff)<0xd) U8(p,0x3f9)=5;
-    else if (U8(p,0x3ff)<0x13) U8(p,0x3f9)=6;
-    else U8(p,0x3f9)=7;
-    fn_80280074(p);
-    fn_80242DAC(p);
-    if (fn_80246B10(p,0x200)) {
-        S32(p,0x3dc)=2;
-        S32(p,0x3e8)=2;
+    if (PSVECMag(&VEC(player, SWIM_VELOCITY)) > lbl_8054036C) U8(player, SWIM_ANIM_TIMER) += 2;
+    else U8(player, SWIM_ANIM_TIMER) += 1;
+    if (U8(player, SWIM_ANIM_TIMER) >= SWIM_ANIM_CYCLE) U8(player, SWIM_ANIM_TIMER) = 0;
+    // Pictures 0 to 3 paddle, 4 to 7 make a stroke.
+    if (U8(player, SWIM_STROKE_FRAME) == 0) U8(player, SWIM_ANIM_FRAME) = (int)U8(player, SWIM_ANIM_TIMER) / 6;
+    else if (U8(player, SWIM_STROKE_FRAME) < 7) U8(player, SWIM_ANIM_FRAME) = 4;
+    else if (U8(player, SWIM_STROKE_FRAME) < 13) U8(player, SWIM_ANIM_FRAME) = 5;
+    else if (U8(player, SWIM_STROKE_FRAME) < 19) U8(player, SWIM_ANIM_FRAME) = 6;
+    else U8(player, SWIM_ANIM_FRAME) = 7;
+    fn_80280074(player); // moves the player
+    fn_80242DAC(player);
+    if (fn_80246B10(player, SWIM_FACE_FRONT_BUTTON)) {
+        S32(player, SWIM_SPRITE_FACING) = PLAYER_FACING_DOWN;
+        S32(player, SWIM_FACING) = PLAYER_FACING_DOWN;
     } else {
-        if (fn_802486A0(p)==4) {
-            s32 target = fn_80248778(p);
-            s32 current = fn_80240888(p);
-            if (current!=target) {
-                fn_8027E7E0(p);
-                goto tail;
+        if (fn_802486A0(player) == SWIM_FORMATION_SINGLE) {
+            s32 target = fn_80248778(player);
+            s32 current = fn_80240888(player);
+            if (current != target) {
+                fn_8027E7E0(player); // faces the nearest other player
+                goto sink;
             }
         }
-        fn_8027EB04(p);
+        fn_8027EB04(player); // faces where the player steers
     }
-tail:
-    F32(p,0xc) += F32(p,0x410);
-    F32(p,0x410) += lbl_805403A8;
-    if (F32(p,0x410) >= lbl_805403F4) F32(p,0x410)=lbl_805403F4;
-    if (!fn_80225BE4(p+8,S32(p,0x3b4))) fn_80251AEC(p,0);
-    fn_80268B3C(p);
+sink:
+    F32(player, SWIM_Y) += F32(player, SWIM_SINK_SPEED);
+    F32(player, SWIM_SINK_SPEED) += lbl_805403A8;
+    if (F32(player, SWIM_SINK_SPEED) >= lbl_805403F4) F32(player, SWIM_SINK_SPEED) = lbl_805403F4;
+    if (!fn_80225BE4(player + SWIM_POSITION, S32(player, SWIM_ROOM))) fn_80251AEC(player, PLAYER_STATE_NORMAL); // out of the water
+    fn_80268B3C(player);
 }
 #pragma opt_common_subs on
 u8 fn_8023F264(s32);
