@@ -630,6 +630,12 @@ extern "C" s32 fn_802D4C10(char*, s32 index, u16 value) {
 }
 
 extern "C" void fn_802F9974(void* mgr, s32 room, s32 idx, u16 value);
+static inline u32 getRoomTile(s32 room, s32 i) {
+    return fn_802F9908(*(void**)(lbl_8053AB10 + 0x20), room, i);
+}
+static inline void setRoomTile(s32 room, s32 i, u16 tile) {
+    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), room, i, tile);
+}
 extern "C" void fn_802DEC40(s32 index, s32 digit, u32 value);
 extern "C" void fn_8029EC84(void* p, u32 p2, u32 p3, u32 p4, u32 p5, u32 p6);
 extern "C" void fn_8029DEBC(void* p, s32 a, s32 room, s32 flag, s32 c, s32 value);
