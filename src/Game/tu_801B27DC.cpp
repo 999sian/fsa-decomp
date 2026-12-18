@@ -46,7 +46,7 @@ struct LimtTable {
     s32 anim[5];
     s32 time[5];
 };
-extern LimtTable lbl_804A3660;
+static LimtTable lbl_804A3660 = {{0, 2, 1, 3}, {0x20, 0x21, 0x22, 0x23, 0x24}, {3, 5, 6, 7, 30}};
 extern u8 lbl_8053ABE8;
 extern s32 lbl_8053ABEC;
 extern u8 lbl_8053ABF0;
@@ -120,16 +120,17 @@ static inline f32 limtRandom() {
 }
 
 extern "C" void fn_801B29EC(u8* p) {
-    LimtState s;
     JGeometry::TVec3<f32> v2;
     JGeometry::TVec3<f32> pos;
     JGeometry::TVec3<f32> pos2;
     JGeometry::TVec3<f32> tmp;
+    LimtState s;
     Vec q;
     s32 hit;
     f32 hitf;
     s32 rm;
     s32 h;
+    s32 i;
     s32 room = *(s32*)(p + 0x4);
     LimtTable* tbl = &lbl_804A3660;
     u8* m = fn_802D6A9C();
@@ -149,7 +150,7 @@ extern "C" void fn_801B29EC(u8* p) {
     rm = me;
     u8* mg = fn_802D6A9C();
     fn_802D79E8(mg, *(s32*)(p + 0x4), 0, lbl_8053E930, lbl_8053E934);
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (fn_8023F264(i)) {
             u8* mg2 = fn_802D6A9C();
             fn_802D79A4(mg2, i, lbl_8053E938, lbl_8053E930, lbl_8053E930);
