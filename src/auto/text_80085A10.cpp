@@ -396,7 +396,7 @@ extern "C" void fn_80086438(char* p) {
     fn_80085CB8(p);
     *(s32*)(p + 0x80) = *(s32*)(p + 0x6c) * *(s32*)(p + 0x70);
 }
-extern u8 lbl_8053B770[8];
+
 extern "C" void fn_8008657C() {
 }
 
