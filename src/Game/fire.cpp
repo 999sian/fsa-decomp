@@ -51,133 +51,133 @@ static inline u8 fireFindActor(int room, void* pos, void* handle, u32* names) {
     return fn_8020D6AC(mgr + (u8)mgr[1] * 0x784 + 4, room, pos, handle, names);
 }
 
-// FIRE: small accessors.
-extern "C" u8 fn_802BA558(char* p, int a, JGeometry::TVec3<f32> b) {
-    u32 names[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
-    JGeometry::TVec3<f32> v;
-    s32 q;
-    s32 mode;
-    s32 idx;
-    s32 cell;
-    u16 sv;
+// Check whether fire can spread to the target position and queue any tile effects.
+extern "C" u8 fn_802BA558(FireSpreadState* fire, int roomOrCell, JGeometry::TVec3<f32> targetPosition) {
+    u32 reactiveActors[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
+    JGeometry::TVec3<f32> tileCenter;
+    s32 targetTile;
+    s32 animation;
+    s32 tileType;
+    s32 cellIndex;
+    u16 tileId;
 
-    if (*(s32*)(p + 0x264) != 1) {
-        names[3] = 'NULL';
+    if (fire->fireType != 1) {
+        reactiveActors[3] = 'NULL';
     }
-    if (fireFindActor(a, &b, *(void**)(p + 0x198), names) == 1) {
+    if (fireFindActor(roomOrCell, &targetPosition, *(void**)((char*)fire + 0x198), reactiveActors) == 1) {
         return 1;
     }
-    if (*(s32*)(p + 0x264) != 3 && *(s32*)(p + 0x264) != 4) {
-        if (*(s32*)(p + 0x254) == 0) {
-            a = fn_80226AE0(&b, *(s32*)(p + 4));
-            cell = a;
-            *(s16*)(p + 0x288) = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), *(s32*)(p + 4), cell);
-            if (fn_801EE3C0(*(u16*)(p + 0x288)) == 1) {
-                fn_80226CA8(cell, *(s32*)(p + 4), &v.x);
-                v.x += 8.0f;
-                v.y += 8.0f;
-                ((FireActorInterface*)p)->v19(v, 0);
-                *(s32*)(p + 0x254) = 5;
-                *(u8*)(p + 0x291) = 1;
+    if (fire->fireType != 3 && fire->fireType != 4) {
+        if (fire->spreadCooldown == 0) {
+            roomOrCell = fn_80226AE0(&targetPosition, fire->mRoom);
+            cellIndex = roomOrCell;
+            fire->tileId = fn_802F9908(*(void**)((char*)lbl_8053AB10 + 0x20), fire->mRoom, cellIndex);
+            if (fn_801EE3C0(fire->tileId) == 1) {
+                fn_80226CA8(cellIndex, fire->mRoom, &tileCenter.x);
+                tileCenter.x += 8.0f;
+                tileCenter.y += 8.0f;
+                fire->v19(tileCenter, 0);
+                fire->spreadCooldown = 5;
+                fire->spreadEffectPending = 1;
                 return 1;
             }
-            *(u8*)(p + 0x291) = 0;
-            sv = *(u16*)(p + 0x288);
-            if (sv >= 0x140 && sv <= 0x15f) {
-                *(s32*)(p + 0x254) = 0x10;
-                if (*(u8*)(p + 0x290) == 0) {
-                    *(u8*)(p + 0x290) = 1;
+            fire->spreadEffectPending = 0;
+            tileId = fire->tileId;
+            if (tileId >= 0x140 && tileId <= 0x15f) {
+                fire->spreadCooldown = 0x10;
+                if (fire->blocksSpread == 0) {
+                    fire->blocksSpread = 1;
                 } else {
-                    *(u8*)(p + 0x290) = 0;
+                    fire->blocksSpread = 0;
                 }
                 return 0;
             }
-            if (sv == 0x3eb || sv == 0x34 || sv == 0x33) {
-                fn_80226CA8(a, *(s32*)(p + 4), &v.x);
-                v.x += 8.0f;
-                v.y += 8.0f;
-                ((FireActorInterface*)p)->v19(v, 1);
+            if (tileId == 0x3eb || tileId == 0x34 || tileId == 0x33) {
+                fn_80226CA8(roomOrCell, fire->mRoom, &tileCenter.x);
+                tileCenter.x += 8.0f;
+                tileCenter.y += 8.0f;
+                fire->v19(tileCenter, 1);
                 return 0;
             }
-            *(s32*)(p + 0x27c) = lbl_8046CB88[sv];
-            idx = *(s32*)(p + 0x27c);
-            if (idx == 0 || idx == 0x61) {
+            fire->tileType = lbl_8046CB88[tileId];
+            tileType = fire->tileType;
+            if (tileType == 0 || tileType == 0x61) {
                 goto reject;
             }
-            if ((u32)(idx - 2) <= 5) {
+            if ((u32)(tileType - 2) <= 5) {
                 goto reject;
             }
-            if (idx == 0x50) {
+            if (tileType == 0x50) {
                 goto reject;
             }
-            if ((u32)(idx - 0x27) <= 8) {
+            if ((u32)(tileType - 0x27) <= 8) {
                 goto reject;
             }
-            if (idx == 0x20) {
+            if (tileType == 0x20) {
                 goto reject;
             }
-            if ((u32)(idx - 0xc) <= 2) {
+            if ((u32)(tileType - 0xc) <= 2) {
                 goto reject;
             }
-            if ((u32)(idx - 0x39) <= 2) {
+            if ((u32)(tileType - 0x39) <= 2) {
                 goto reject;
             }
-            if ((u32)(idx - 0x23) <= 1) {
+            if ((u32)(tileType - 0x23) <= 1) {
                 goto reject;
             }
-            if (idx >= 4 && idx <= 7) {
+            if (tileType >= 4 && tileType <= 7) {
                 goto reject;
             }
-            if (idx >= 0x18 && idx <= 0x1f) {
+            if (tileType >= 0x18 && tileType <= 0x1f) {
                 goto reject;
             }
-            if ((u32)(idx - 0x10) <= 6 || idx == 0x17) {
-                *(s32*)(p + 0x254) = 0x10;
-                if (*(u8*)(p + 0x290) == 0) {
-                    *(u8*)(p + 0x290) = 1;
+            if ((u32)(tileType - 0x10) <= 6 || tileType == 0x17) {
+                fire->spreadCooldown = 0x10;
+                if (fire->blocksSpread == 0) {
+                    fire->blocksSpread = 1;
                 } else {
-                    *(u8*)(p + 0x290) = 0;
+                    fire->blocksSpread = 0;
                 }
                 return 0;
             }
-            u16 tile = *(u16*)(p + 0x288);
+            u16 tile = fire->tileId;
             if (tile == 0x3a || (u16)(tile - 0x8b) <= 3 || tile == 0x3d) {
                 return 0;
             }
-            if (idx == 0x25) {
+            if (tileType == 0x25) {
                 return *(u8*)((char*)fn_802D6A9C() + 0x171) == 0;
             }
-            if (idx == 0x26) {
+            if (tileType == 0x26) {
                 return *(u8*)((char*)fn_802D6A9C() + 0x171) == 1;
             }
-            if (idx == 0x22) {
+            if (tileType == 0x22) {
                 if (*(u8*)((char*)fn_802D6A9C() + 0x170) != 1) {
                     goto reject;
                 }
             }
-            if (*(u8*)(p + 0x290) == 0) return 1;
+            if (fire->blocksSpread == 0) return 1;
             return 0;
         }
 reject:
         return 0;
     } else {
-        if (*(s32*)(p + 0x254) > 0) {
+        if (fire->spreadCooldown > 0) {
             return 0;
         }
-        JGeometry::TVec3<f32> tmp(b);
-        q = (u16)fn_8022461C(&tmp, a);
-        if (q == 0) {
+        JGeometry::TVec3<f32> position(targetPosition);
+        targetTile = (u16)fn_8022461C(&position, roomOrCell);
+        if (targetTile == 0) {
             goto end_reject;
         }
-        if (q >= 0x28 && q <= 0x2b) {
+        if (targetTile >= 0x28 && targetTile <= 0x2b) {
             goto end_reject;
         }
-        mode = *(s32*)(p + 0x98);
-        switch (mode) {
-        case 2: if (q == 0x40) break; return 1;
-        case 3: if (q == 0x41) break; return 1;
-        case 0: if (q == 0x42) break; return 1;
-        case 1: if (q == 0x43) break; return 1;
+        animation = *(s32*)((char*)fire + 0x98);
+        switch (animation) {
+        case 2: if (targetTile == 0x40) break; return 1;
+        case 3: if (targetTile == 0x41) break; return 1;
+        case 0: if (targetTile == 0x42) break; return 1;
+        case 1: if (targetTile == 0x43) break; return 1;
         }
 end_reject:
         return 0;
