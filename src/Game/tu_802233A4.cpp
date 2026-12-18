@@ -293,17 +293,13 @@ void fn_80223664(void* this_, u8 flag) {
 
 extern "C" const f32 lbl_8053FF1C;
 void fn_802238CC(const Actor_802238CC* this_) {
-    f32 y1;
-    f32 x1;
-    f32 y0;
-    f32 x0;
-    char* p = (char*)this_;
+    f32 x0, y0, x1, y1;
     y0 = x0 = 1.0f;
     y1 = x1 = -1.0f;
-    if (*(s32*)(p + 0x248) == 5) {
+    if (this_->state == 5) {
         y0 = x0 = -8.0f;
         y1 = x1 = 8.0f;
-        switch (*(s32*)(p + 0x98)) {
+        switch (this_->dir) {
         case 0:
             AddRect_802233A4(x0, y0, x1, y1, 16.0f, 0.0f);
             break;
@@ -319,34 +315,29 @@ void fn_802238CC(const Actor_802238CC* this_) {
         }
     }
     if (x1 - x0 > 0.0f && y1 - y0 > 0.0f) {
-        f32 dx = *(f32*)(p + 0xc);
-        f32 dy = *(f32*)(p + 0x10);
+        f32 dx = this_->posX;
+        f32 dy = this_->posY;
         x0 += dx;
         y0 += dy;
         x1 += dx;
         y1 += dy;
-        JGeometry::TVec3<f32>* v;
         u32 room;
         JGeometry::TVec3<f32> a;
-        v = &a;
-        room = *(u32*)(p + 0x4);
-        a.set(x0, y0, lbl_8053FF1C);
-        fn_802A20F0(lbl_8053AC98, v, -1, room, 0, 0);
+        room = this_->room;
+        a.set(x0, y0, 0.0f);
+        fn_802A20F0(lbl_8053AC98, &a, -1, room, 0, 0);
         JGeometry::TVec3<f32> b;
-        v = &b;
-        room = *(u32*)(p + 0x4);
-        b.set(x1, y0, lbl_8053FF1C);
-        fn_802A20F0(lbl_8053AC98, v, -1, room, 0, 0);
+        room = this_->room;
+        b.set(x1, y0, 0.0f);
+        fn_802A20F0(lbl_8053AC98, &b, -1, room, 0, 0);
         JGeometry::TVec3<f32> c;
-        v = &c;
-        room = *(u32*)(p + 0x4);
-        c.set(x1, y1, lbl_8053FF1C);
-        fn_802A20F0(lbl_8053AC98, v, -1, room, 0, 0);
+        room = this_->room;
+        c.set(x1, y1, 0.0f);
+        fn_802A20F0(lbl_8053AC98, &c, -1, room, 0, 0);
         JGeometry::TVec3<f32> d;
-        v = &d;
-        room = *(u32*)(p + 0x4);
-        d.set(x0, y1, lbl_8053FF1C);
-        fn_802A20F0(lbl_8053AC98, v, -1, room, 0, 0);
+        room = this_->room;
+        d.set(x0, y1, 0.0f);
+        fn_802A20F0(lbl_8053AC98, &d, -1, room, 0, 0);
     }
 }
 
