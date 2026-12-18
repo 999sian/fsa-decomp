@@ -370,6 +370,7 @@ extern "C" void fn_80370508(char* self)
 	}
 }
 
+#pragma opt_lifetimes off
 extern "C" void fn_803705A0(char* self)
 {
     fn_803703C8(self);
@@ -380,8 +381,9 @@ extern "C" void fn_803705A0(char* self)
             int n = *(int*)(self + 0x23c) <= 0xb4 ? 3 : 2;
             JGeometry::TVec3<f32> v;
             JGeometry::TVec3<f32> off;
-            JGeometry::TVec3<f32> pos(*(JGeometry::TVec3<f32>*)(self + 0x324));
-            off.z = lbl_80542DC4;
+            JGeometry::TVec3<f32> pos;
+            *(volatile f32*)&off.z = lbl_80542DC4;
+            pos = *(JGeometry::TVec3<f32>*)(self + 0x324);
             off.x = lbl_80542DC4;
             off.y = lbl_80542DCC;
             pos -= off;
@@ -393,7 +395,7 @@ extern "C" void fn_803705A0(char* self)
         }
     }
 }
-
+#pragma opt_lifetimes reset
 extern "C" void fn_803706AC(char* self)
 {
 	fn_803703C8(self);
