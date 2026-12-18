@@ -1008,7 +1008,8 @@ extern "C" void PaneState_MoveFromCenter(void* = 0, f32 = 0.0f, f32 = 0.0f);
 extern const f32 lbl_80543A6C;
 extern "C" void fn_8037EB4C(void);
 #pragma push
-#pragma dont_inline off
+#pragma opt_common_subs off
+#pragma opt_lifetimes off
 extern "C" void fn_80424148(u8* this_, s32 i, u8 flag) {
     u8* p=this_+i*4;
     const u8* table=lbl_8048E1B8;
@@ -1076,24 +1077,24 @@ if(*(f32*)(p+0x138)<lbl_80543A6C)*(f32*)(p+0x138)+=lbl_80543A44;else *(f32*)(p+0
     s32 alphaOffset=i*4+0x108;
     if(a==*(f32*)(p+0x108) && b==*(f32*)(p+0x128) && c==*(f32*)(p+0x138) && !flag)return;
 {
-const u64* k0=tags->meter[i];
+const u64* __restrict  k0=tags->meter[i];
 for(s32 j=0;j<4;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x218]**(f32*)(this_+alphaOffset)));
 k0++;
 }
 }
 {
-const u64* k0=tags->badge[i];
+const u64* __restrict  k0=tags->badge[i];
 for(s32 j=0;j<3;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x219+j]**(f32*)(this_+alphaOffset)));
 k0++;
 }
 }
 {
-const u64* k0=tags->heart0[i];
-const u64* k1=tags->heart1[i];
-const u64* k2=tags->heart2[i];
-const u64* k3=tags->heart3[i];
+const u64* __restrict  k0=tags->heart0[i];
+const u64* __restrict  k1=tags->heart1[i];
+const u64* __restrict  k2=tags->heart2[i];
+const u64* __restrict  k3=tags->heart3[i];
 for(s32 j=0;j<8;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x21c]**(f32*)(this_+alphaOffset)));
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k1)))->w07((s32)((f32)(u32)this_[0x21d]**(f32*)(this_+alphaOffset)));
@@ -1106,8 +1107,8 @@ k3++;
 }
 }
 {
-const u64* k0=tags->item0[i];
-const u64* k1=tags->item1[i];
+const u64* __restrict  k0=tags->item0[i];
+const u64* __restrict  k1=tags->item1[i];
 for(s32 j=0;j<3;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x220+j]**(f32*)(this_+alphaOffset)));
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k1)))->w07((s32)((f32)(u32)this_[0x223+j]**(f32*)(this_+alphaOffset)));
@@ -1116,8 +1117,8 @@ k1++;
 }
 }
 {
-const u64* k0=tags->digit0[i];
-const u64* k1=tags->digit1[i];
+const u64* __restrict  k0=tags->digit0[i];
+const u64* __restrict  k1=tags->digit1[i];
 for(s32 j=0;j<12;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x226]**(f32*)(this_+alphaOffset)));
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k1)))->w07((s32)((f32)(u32)this_[0x227]**(f32*)(this_+alphaOffset)));
@@ -1128,8 +1129,8 @@ k1++;
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(tags->pair[i])))->w07((s32)((f32)(u32)this_[0x228]**(f32*)(this_+alphaOffset)));
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(tags->pair[i]+1)))->w07((s32)((f32)(u32)this_[0x229]**(f32*)(this_+alphaOffset)));
 {
-const u64* k0=tags->timer0[i];
-const u64* k1=tags->timer1[i];
+const u64* __restrict  k0=tags->timer0[i];
+const u64* __restrict  k1=tags->timer1[i];
 for(s32 j=0;j<5;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x22a]**(f32*)(this_+alphaOffset)));
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k1)))->w07((s32)((f32)(u32)this_[0x22b]**(f32*)(this_+alphaOffset)));
@@ -1138,7 +1139,7 @@ k1++;
 }
 }
 {
-const u64* k0=tags->icon[i];
+const u64* __restrict  k0=tags->icon[i];
 for(s32 j=0;j<6;j++){
 ((SubObj*)((HeartPane*)*(void**)(this_+4))->search(*(k0)))->w07((s32)((f32)(u32)this_[0x22c+j]**(f32*)(this_+alphaOffset)));
 k0++;
@@ -1577,61 +1578,62 @@ static inline bool HudHideTimer() {
 #pragma fp_contract on
 #pragma opt_propagation reset
 #pragma opt_common_subs off
-extern "C" void fn_80425F6C(u8* self) {
-    f32 ay;
-    f32 ax;
-    f32 by;
-    f32 bx;
-    f32 pos[3];
+// Draw player status and countdown overlays at projected positions, then draw the main HUD.
+extern "C" void fn_80425F6C(u8* hud) {
+    f32 statusY;
+    f32 statusX;
+    f32 countdownY;
+    f32 countdownX;
+    f32 projectedPosition[3];
     f32 right;
     f32 bottom;
     f32 width;
     f32 height;
-    f32 scale = *(f32*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x858);
-    f32 factor = *(f32*)(lbl_8050DB0C + 0x40);
-    u8* video = *(u8**)(sManager__8JUTVideo + 4);
-    width = factor * ((f32)(s32)*(u16*)(video + 4) / scale);
-    height = factor * ((f32)(s32)*(u16*)(video + 6) / scale);
+    f32 cameraScale = *(f32*)(*(u8**)(lbl_8053AB10 + 0x24) + 0x858);
+    f32 hudScale = *(f32*)(lbl_8050DB0C + 0x40);
+    u8* renderMode = *(u8**)(sManager__8JUTVideo + 4);
+    width = hudScale * ((f32)(s32)*(u16*)(renderMode + 4) / cameraScale);
+    height = hudScale * ((f32)(s32)*(u16*)(renderMode + 6) / cameraScale);
     right = lbl_80543A40 + width;
     bottom = lbl_80543A40 + height;
-    for (s32 i = 0; i < 4; i++) {
-        if (lbl_8053AAF8[0x82] & (u8)(1 << i)) {
-            u8* timers = self + 2 * i;
-            u8* screens = self + 4 * i;
-            if (fn_8023DE58(fn_8022EA0C(i)) < 8) {
+    for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+        if (lbl_8053AAF8[0x82] & (u8)(1 << playerIndex)) {
+            u8* timers = hud + 2 * playerIndex;
+            u8* screens = hud + 4 * playerIndex;
+            if (fn_8023DE58(fn_8022EA0C(playerIndex)) < 8) {
                 if (*(s16*)(timers + 0x1e8) > 0 && (lbl_8050EC80 + 0xc8 * *(s32*)(lbl_8050EC80 + 0x10))[0x89] != 0) {
-                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(i)), 0, 0, pos);
-                    video = *(u8**)(sManager__8JUTVideo + 4);
-                    s32 fbWidth = *(u16*)(video + 4);
-                    s32 efbHeight = *(u16*)(video + 6);
-                    J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+                    fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
+                    renderMode = *(u8**)(sManager__8JUTVideo + 4);
+                    s32 fbWidth = *(u16*)(renderMode + 4);
+                    s32 efbHeight = *(u16*)(renderMode + 6);
+                    J2DOrthoGraph* graph = (*(J2DOrthoGraph**)(hud + 0x4c));
                     f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
-                    f32 x = width * (pos[0] / (f32)fbWidth);
-                    ax = x - (f32)fbWidth * lbl_80543A58;
-                    f32 y = height * (pos[1] / (f32)efbHeight);
-                    ay = offset + (y - (f32)efbHeight * lbl_80543A58);
+                    f32 x = width * (projectedPosition[0] / (f32)fbWidth);
+                    statusX = x - (f32)fbWidth * lbl_80543A58;
+                    f32 y = height * (projectedPosition[1] / (f32)efbHeight);
+                    statusY = offset + (y - (f32)efbHeight * lbl_80543A58);
                     JGeometry::TBox2<f32> box(lbl_80543A40, lbl_80543A40, right, bottom);
                     graph->setOrtho(box, lbl_80543A88, lbl_80543A8C);
-                    (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                    (*(J2DScreen**)(screens + 8))->draw(ax, ay, *(J2DGrafContext**)(self + 0x4c));
+                    ((*(J2DOrthoGraph**)(hud + 0x4c)))->setPort();
+                    (*(J2DScreen**)(screens + 8))->draw(statusX, statusY, *(J2DGrafContext**)(hud + 0x4c));
                     *(s16*)(timers + 0x208) = 0;
                 } else if (!HudHideTimer()) {
-                    if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) > 0) {
-                        if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(i)) < 300) {
-                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(i)), 0, 0, pos);
-                            video = *(u8**)(sManager__8JUTVideo + 4);
-                            s32 fbWidth = *(u16*)(video + 4);
-                            s32 efbHeight = *(u16*)(video + 6);
-                            J2DOrthoGraph* graph = *(J2DOrthoGraph**)(self + 0x4c);
+                    if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(playerIndex)) > 0) {
+                        if (((s32(*)(s32))fn_802366CC)(fn_8022EA0C(playerIndex)) < 300) {
+                            fn_8030C5F0(*(void**)(lbl_8053AB10 + 0x24), GetPlayerPosition(fn_8022EA0C(playerIndex)), 0, 0, projectedPosition);
+                            renderMode = *(u8**)(sManager__8JUTVideo + 4);
+                            s32 fbWidth = *(u16*)(renderMode + 4);
+                            s32 efbHeight = *(u16*)(renderMode + 6);
+                            J2DOrthoGraph* graph = (*(J2DOrthoGraph**)(hud + 0x4c));
                             f32 offset = (f32)(s32)*(s16*)(lbl_8050DB0C + 0x4e);
-                            f32 x = width * (pos[0] / (f32)fbWidth);
-                            bx = x - (f32)fbWidth * lbl_80543A58;
-                            f32 y = height * (pos[1] / (f32)efbHeight);
-                            by = offset + (y - (f32)efbHeight * lbl_80543A58);
+                            f32 x = width * (projectedPosition[0] / (f32)fbWidth);
+                            countdownX = x - (f32)fbWidth * lbl_80543A58;
+                            f32 y = height * (projectedPosition[1] / (f32)efbHeight);
+                            countdownY = offset + (y - (f32)efbHeight * lbl_80543A58);
                             JGeometry::TBox2<f32> box(lbl_80543A40, lbl_80543A40, right, bottom);
                             graph->setOrtho(box, lbl_80543A88, lbl_80543A8C);
-                            (*(J2DOrthoGraph**)(self + 0x4c))->setPort();
-                            (*(J2DScreen**)(screens + 0x2c))->draw(bx, by, *(J2DGrafContext**)(self + 0x4c));
+                            ((*(J2DOrthoGraph**)(hud + 0x4c)))->setPort();
+                            (*(J2DScreen**)(screens + 0x2c))->draw(countdownX, countdownY, *(J2DGrafContext**)(hud + 0x4c));
                         }
                     }
                 }
@@ -1639,8 +1641,8 @@ extern "C" void fn_80425F6C(u8* self) {
         }
     }
     fn_8013B490(lbl_8053AB10);
-    (*(J2DScreen**)(self + 4))->draw(lbl_80543A40, lbl_80543A40, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
-    fn_8044148C(*(void**)(self + 0xf0));
+    (*(J2DScreen**)(hud + 4))->draw(lbl_80543A40, lbl_80543A40, *(J2DGrafContext**)(lbl_8053AB10 + 0x10));
+    fn_8044148C(*(void**)(hud + 0xf0));
 }
 #pragma opt_common_subs reset
 
@@ -1861,6 +1863,8 @@ static inline void hudCtorAppend(u8* pane, u32 texture, f32 blend) {
     ((bool (*)(u8*, u32, f32))(*(void***)pane)[39])(pane, texture, blend);
 }
 #pragma opt_common_subs off
+extern "C" u32 fn_804030C4(u32, u32);
+#pragma opt_loop_invariants off
 extern "C" void* fn_80426DEC(u8* this_) {
 const u8* data=lbl_804B1428;
 const u8* base=lbl_8048E1B8;
@@ -1910,17 +1914,17 @@ const u64* tags8=(const u64*)(base+0xea8);
 const u64* tags9=(const u64*)(base+0xec8);
 const u64* firstTags=tags0;
 u8* owner=p;
-for(s32 i=0;i<4;i++,owner+=4,tags0++,tags1++,tags2++,tags3++,tags4++,tags5++,tags6++,tags7++,tags8++,tags9++) {
-hudCtorChild(owner,0x50,(u8**)(p+0x18),tags0);
-hudCtorChild(owner,0x60,(u8**)(p+0x18),tags1);
-hudCtorChild(owner,0x70,(u8**)(p+4),tags2);
-hudCtorChild(owner,0x80,(u8**)(p+4),tags3);
-hudCtorChild(owner,0x90,(u8**)(p+4),tags4);
-hudCtorChild(owner,0xa0,(u8**)(p+4),tags5);
-hudCtorChild(owner,0xb0,(u8**)(p+4),tags6);
-hudCtorChild(owner,0xc0,(u8**)(p+4),tags7);
-hudCtorChild(owner,0xd0,(u8**)(p+4),tags8);
-hudCtorChild(owner,0xe0,(u8**)(p+4),tags9);
+for(s32 i=0;i<4;i++,owner+=4) {
+hudCtorChild(owner,0x50,(u8**)(p+0x18),tags0+i);
+hudCtorChild(owner,0x60,(u8**)(p+0x18),tags1+i);
+hudCtorChild(owner,0x70,(u8**)(p+4),tags2+i);
+hudCtorChild(owner,0x80,(u8**)(p+4),tags3+i);
+hudCtorChild(owner,0x90,(u8**)(p+4),tags4+i);
+hudCtorChild(owner,0xa0,(u8**)(p+4),tags5+i);
+hudCtorChild(owner,0xb0,(u8**)(p+4),tags6+i);
+hudCtorChild(owner,0xc0,(u8**)(p+4),tags7+i);
+hudCtorChild(owner,0xd0,(u8**)(p+4),tags8+i);
+hudCtorChild(owner,0xe0,(u8**)(p+4),tags9+i);
 }
 p[0x218]=hudCtorFind(*(u8**)(p+0x4),(const u64*)(base+0x148))[0xb2];
 for(s32 i=0;i<3;i++)p[0x219+i]=hudCtorFind(*(u8**)(p+4),(const u64*)(base+0x1c8)+i)[0xb2];
@@ -1948,23 +1952,23 @@ p[0x23a]=hudCtorFind(*(u8**)(p+0x4),(const u64*)(base+0xf08))[0xb2];
 p[0x23b]=hudCtorFind(*(u8**)(p+0x4),(const u64*)(base+0xf28))[0xb2];
 for(s32 i=0;i<6;i++)p[0x247+i]=hudCtorFind(*(u8**)(p+0x2c),(const u64*)(base+0xfa0)+i)[0xb2];
 for(s32 i=0;i<4;i++) for(s32 j=0;j<8;j++) for(s32 k=0;k<3;k++) {
-u32 resource=GetSharedArchiveResource('TIMG',((const u32*)data)[k]);
+u32 resource=fn_804030C4('TIMG',((const u32*)data)[k]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+4),(const u64*)(base+0x228)+i*8+j))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(p+4),(const u64*)(base+0x328)+i*8+j))->append(resource,lbl_80543A4C);
 }
 for(s32 i=0;i<4;i++)for(s32 j=1;j<4;j++) {
-u32 resource=GetSharedArchiveResource('TIMG',((const u32*)(data+0x34))[j]);
+u32 resource=fn_804030C4('TIMG',((const u32*)(data+0x34))[j]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+0x18),firstTags+i))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(p+0x18),(const u64*)(base+0xd88)+i))->append(resource,lbl_80543A4C);
 }
 for(s32 i=0;i<4;i++)for(s32 j=0;j<8;j++)for(s32 k=0;k<3;k++) {
-u32 resource=GetSharedArchiveResource('TIMG',((const u32*)data)[k]);
+u32 resource=fn_804030C4('TIMG',((const u32*)data)[k]);
 ((HeartPane*)hudCtorFind(*(u8**)(p+8+i*4),(const u64*)(base+0xc68)+j))->append(resource,lbl_80543A4C);
 ((HeartPane*)hudCtorFind(*(u8**)(screens+8),(const u64*)(base+0xce8)+j))->append(resource,lbl_80543A4C);
 }
 return p;
 }
-#pragma opt_common_subs reset
+#pragma opt_loop_invariants reset
 
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
