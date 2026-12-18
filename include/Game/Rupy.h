@@ -53,7 +53,38 @@ enum RupyState {
 enum {
     RUPY_SPAWN_COLLECTED = 1,
     RUPY_SPAWN_THROWN = 2,
+    // Hidden until shaken loose. The ranges of four say which way it flies (RupyDirection), the
+    // SHAKEN ones take that from the player. SAVED ones turn on their switch, to come out only once.
+    RUPY_SPAWN_DROP_SAVED_FIRST = 4,
+    RUPY_SPAWN_DROP_SAVED_LAST = 7,
+    RUPY_SPAWN_DROP_FIRST = 8,
+    RUPY_SPAWN_HIDDEN_SAVED_FIRST = 0xC,
+    RUPY_SPAWN_HIDDEN_SAVED_LAST = 0xF,
+    RUPY_SPAWN_ESRY_A_FIRST = 0x11,
+    RUPY_SPAWN_ESRY_B_FIRST = 0x15,
+    RUPY_SPAWN_DROP_SAVED_SHAKEN = 0x1D,
+    RUPY_SPAWN_DROP_SHAKEN = 0x1E,
+    RUPY_SPAWN_HIDDEN_SAVED_SHAKEN = 0x1F,
+    RUPY_SPAWN_ESRY_A_SHAKEN = 0x20,
+    RUPY_SPAWN_ESRY_B_SHAKEN = 0x21,
     RUPY_SPAWN_GHOST = 0x23,          // drawn translucent; only some players can take it (fn_8022B7C4)
+
+    // Values of mEsryVariant: the hidden actor is an 'ESRY' instead of a rupee.
+    RUPY_ESRY_NONE = 0,
+    RUPY_ESRY_A = 1,
+    RUPY_ESRY_B = 2,
+
+    RUPY_PARAM_LANDING_SOUND = 0x2000000,   // spawn parameter: play sound 0x42 on landing
+    RUPY_PARAM_SWITCH_MASK = 0xF8000000,    // spawn parameter: the switch Actor::v13 returns
+    ESRY_PARAM_FROM_RUPY = 0x10000,
+
+    // Actor::mFlagsB0 once it can be picked up
+    RUPY_ACTOR_FLAGS = 0x20000,
+    RUPY_ACTOR_FLAGS_BIG = 0x2000A,
+
+    // mLifetime of a rupee that just came out
+    RUPY_SHAKEN_LIFETIME = 805,
+    RUPY_SHAKEN_LIFETIME_ALT = 985,   // when lbl_8053AAF8's byte 0x7E is 1
 
     RUPY_FIRST_BIG_KIND = 4,          // from here on (100 and up) picking it up shows a message
 
