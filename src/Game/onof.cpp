@@ -71,30 +71,20 @@ extern "C" void fn_801BEDBC(void* actor);
 extern "C" void fn_801F0E34(void* actor, u32 a, s32 b);
 
 // fn_802CB1C4 - ONOF: draw a shadow/marker while in state 1 or 2.
-// NONMATCHING (79.8%): retail shares the zero register (r7) between the
-// colour bytes and the flag argument.
 struct OnofColor {
     u8 r, g, b, a;
     OnofColor(u8 r_, u8 g_, u8 b_, u8 a_) { r = r_; g = g_; b = b_; a = a_; }
 };
-struct OnofShadowMgr {
-    void draw(u32 room, void* pos, OnofColor color, s32 flag, f32 scale);
-};
-extern "C" void fn_80158B5C(void* mgr, u32 room, void* pos, OnofColor color, s32 flag, f32 scale);
-#pragma peephole on
-#pragma opt_propagation off
+extern "C" void fn_80158B5C(void* mgr, u32 room, void* pos, OnofColor color, f32 scale);
 extern "C" void fn_802CB1C4(char* p) {
     s32 st = *(s32*)(p + 0x238);
     if (st == 2 || st == 1) {
         u32 room = *(u32*)(p + 4);
         char* pos = p + 0xc;
-        s32 zero = 0;
-        OnofColor c(zero, zero, zero, 0x80);
-        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, pos, c, zero, lbl_80540DA8);
+        OnofColor c(0, 0, 0, 0x80);
+        fn_80158B5C(*(void**)(lbl_8053AB10 + 0x2c), room, pos, c, lbl_80540DA8);
     }
 }
-#pragma opt_propagation reset
-#pragma peephole reset
 extern "C" void fn_802CB230(void* this_) {
     s32 r31;
     s32 ae;
