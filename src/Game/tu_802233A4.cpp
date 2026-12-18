@@ -202,7 +202,19 @@ u8 fn_80224E88(void* pos, u32 room);
 s32 fn_801CD30C(s32 val);
 void fn_802A20F0(void* mgr, JGeometry::TVec3<f32>* pos, s32 a, u32 room, s32 b, s32 c);
 void fn_80223AD8(void* this_, s32 state);
-void fn_802238CC(void* this_);
+struct Actor_802238CC {
+    u32 vtbl;
+    u32 room;            // 0x4
+    u32 unk8;
+    f32 posX;            // 0xC
+    f32 posY;            // 0x10
+    f32 posZ;            // 0x14
+    u8 pad18[0x98 - 0x18];
+    s32 dir;             // 0x98
+    u8 pad9C[0x248 - 0x9C];
+    s32 state;           // 0x248
+};
+void fn_802238CC(const Actor_802238CC* this_);
 
 
 void fn_80223664(void* this_, u8 flag) {
@@ -242,7 +254,7 @@ void fn_80223664(void* this_, u8 flag) {
             se = 0x400ea;
         }
         fn_801F0E34(this_, se, 0);
-        fn_802238CC(this_);
+        fn_802238CC((const Actor_802238CC*)this_);
         if (*(s32*)(p + 0x24c) > 1 && flag) {
             fn_801EE434(*(void**)(p + 0x2bc));
             fn_801EE434(*(void**)(p + 0x2c0));
@@ -280,7 +292,7 @@ void fn_80223664(void* this_, u8 flag) {
 }
 
 extern "C" const f32 lbl_8053FF1C;
-void fn_802238CC(void* this_) {
+void fn_802238CC(const Actor_802238CC* this_) {
     f32 y1;
     f32 x1;
     f32 y0;
