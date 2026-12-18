@@ -173,36 +173,39 @@ return -1;
 #pragma opt_propagation reset
 
 #pragma opt_propagation on
-extern "C" void fn_80133DD0(u8* p) {
-    v03__5ActorFv(p);
-    JGeometry::TBox2f box;
-    box.set(*(JGeometry::TBox2f*)(p + 0x60));
-    box.i.x += *(f32*)(p + 0xc);
-    box.i.y += *(f32*)(p + 0x10);
-    box.f.x += *(f32*)(p + 0xc);
-    box.f.y += *(f32*)(p + 0x10);
-    switch (*(s32*)(p + 0x230)) {
-    case 0:
-        fn_801339EC(p);
-        *(s32*)(p + 0x238) = crnvTryTalk(p, lbl_804652A4[*(s32*)(p + 0x234)]);
-        if (*(s32*)(p + 0x238) >= 0) crnvSetState(p, 1);
+extern "C" void fn_80133DD0(u8* self) {
+    // CRNV's update (Actor::v03): waits for a player to talk to it, follows the conversation, or rises until it is gone.
+    CrnvActor* crnv = (CrnvActor*)self;
+    v03__5ActorFv(self);
+    JGeometry::TBox2f hitBox;
+    hitBox.set(crnv->mHitBox);
+    hitBox.i.x += crnv->mPos.x;
+    hitBox.i.y += crnv->mPos.y;
+    hitBox.f.x += crnv->mPos.x;
+    hitBox.f.y += crnv->mPos.y;
+    switch (crnv->mState) {
+    case CRNV_STATE_WAITING:
+        fn_801339EC(self); // moves and colours the effects
+        crnv->mTalkingPlayer = crnvTryTalk(self, lbl_804652A4[crnv->mKind]);
+        if (crnv->mTalkingPlayer >= 0) crnvSetState(self, CRNV_STATE_TALKING);
         break;
-    case 1:
-        fn_8022FF8C(*(s32*)(p + 0x238), &box, *(s32*)(p + 4), *(s32*)(p + 0x198), 1, 0);
-        if (fn_80388CAC(*(s32*)(p + 0x238), *(s32*)(p + 0x198))) crnvSetState(p, 0);
+    case CRNV_STATE_TALKING:
+        fn_8022FF8C(crnv->mTalkingPlayer, &hitBox, crnv->mRoom, crnv->mHandle, 1, 0);
+        // fn_80388CAC: has the player finished the message?
+        if (fn_80388CAC(crnv->mTalkingPlayer, crnv->mHandle)) crnvSetState(self, CRNV_STATE_WAITING);
         break;
-    case 2:
-        fn_801CD950((f32*)(p + 0x23c), lbl_8053CD38, lbl_8053CD3C);
-        fn_801CD950((f32*)(p + 0x14), lbl_8053CD40, *(f32*)(p + 0x23c));
-        fn_801339EC(p);
-        if (*(f32*)(p + 0x14) >= lbl_8053CD44) crnvSetState(p, 3);
+    case CRNV_STATE_RISING:
+        fn_801CD950(&crnv->mRiseSpeed, lbl_8053CD38, lbl_8053CD3C);
+        fn_801CD950(&crnv->mPos.z, lbl_8053CD40, crnv->mRiseSpeed);
+        fn_801339EC(self);
+        if (crnv->mPos.z >= lbl_8053CD44) crnvSetState(self, CRNV_STATE_GONE);
         break;
-    case 3:
+    case CRNV_STATE_GONE:
     default:
         break;
     }
-    fn_80239914(&box, *(s32*)(p + 4), *(s32*)(p + 0x198));
-    fn_801D1C18(p + 0x240);
+    fn_80239914(&hitBox, crnv->mRoom, crnv->mHandle); // tells the players about its area
+    fn_801D1C18(crnv->mAnimation);
 }
 #pragma opt_propagation reset
 
