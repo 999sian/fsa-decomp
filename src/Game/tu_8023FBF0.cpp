@@ -824,12 +824,16 @@ inline s32 countSharingConst(const s32* p) {
         if (i == p[1]) {
             c++;
         } else if (IsPlayerLinked(i)) {
-            if (p[0xd60 / 4] >= 0) {
-                if (p[0xd60 / 4] == GetPlayerLinkTargetIndex(i)) {
+            s32 linked = p[0xd60 / 4];
+            if (linked >= 0) {
+                if (linked == GetPlayerLinkTargetIndex(i)) {
                     c++;
                 }
-            } else if (p[1] == GetPlayerLinkTargetIndex(i)) {
-                c++;
+            } else {
+                linked = p[1];
+                if (linked == GetPlayerLinkTargetIndex(i)) {
+                    c++;
+                }
             }
         } else if (i == p[0xd60 / 4]) {
             c++;
