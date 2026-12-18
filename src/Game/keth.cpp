@@ -336,78 +336,79 @@ extern "C" void fn_8015CCF8(char* this_) {
     if (*(s32*)(this_ + 0x23c) > 0) --*(s32*)(this_ + 0x23c);
 }
 
-// KETH init (vtable slot 1)
-extern "C" void fn_8015D844(char* this_) {
-    *(f32*)(this_ + 0x60) = -8.0f;
-    *(f32*)(this_ + 0x64) = -8.0f;
-    *(f32*)(this_ + 0x68) = 8.0f;
-    *(f32*)(this_ + 0x6c) = 8.0f;
-    *(f32*)(this_ + 0x80) = 0.0f;
-    *(f32*)(this_ + 0x84) = 0.0f;
-    *(f32*)(this_ + 0x88) = 0.0f;
-    *(f32*)(this_ + 0x8c) = 0.0f;
-    *(u32*)(this_ + 0x260) = (*(u32*)(this_ + 0x90) >> 4) & 1;
-    if (*(s32*)(this_ + 0x260) != 0) {
-        *(f32*)(this_ + 0x60) = -12.0f;
-        *(f32*)(this_ + 0x64) = -12.0f;
-        *(f32*)(this_ + 0x68) = 12.0f;
-        *(f32*)(this_ + 0x6c) = 12.0f;
-        *(s32*)(this_ + 0xc0) = 2;
+// Initialize a Keese's collision bounds, starting position, and flight state from its spawn parameters.
+extern "C" void fn_8015D844(char* actorData) {
+    Keth* keese = (Keth*)actorData;
+    *(f32*)(actorData + 0x60) = -8.0f;
+    *(f32*)(actorData + 0x64) = -8.0f;
+    *(f32*)(actorData + 0x68) = 8.0f;
+    *(f32*)(actorData + 0x6c) = 8.0f;
+    *(f32*)(actorData + 0x80) = 0.0f;
+    *(f32*)(actorData + 0x84) = 0.0f;
+    *(f32*)(actorData + 0x88) = 0.0f;
+    *(f32*)(actorData + 0x8c) = 0.0f;
+    (u32&)keese->mBig = (keese->mSpawnParam >> 4) & 1;
+    if (keese->mBig != 0) {
+        *(f32*)(actorData + 0x60) = -12.0f;
+        *(f32*)(actorData + 0x64) = -12.0f;
+        *(f32*)(actorData + 0x68) = 12.0f;
+        *(f32*)(actorData + 0x6c) = 12.0f;
+        *(s32*)(actorData + 0xc0) = 2;
     }
-    *(s32*)(this_ + 0x240) = 0;
-    *(s32*)(this_ + 0x244) = 0;
-    *(s32*)(this_ + 0x248) = 0;
-    *(s32*)(this_ + 0x24c) = 0;
-    *(s32*)(this_ + 0x250) = 0;
-    *(s32*)(this_ + 0x254) = 0;
-    *(s32*)(this_ + 0x234) = 0;
-    *(s32*)(this_ + 0x238) = 0;
-    *(s32*)(this_ + 0x23c) = 0;
-    *(u16*)(this_ + 0x25c) = 0;
-    *(u8*)(this_ + 0x25e) = 0;
-    if (*(u32*)(this_ + 0x90) & 0x100) {
-        *(u8*)(this_ + 0x25e) = 1;
-        *(u16*)(this_ + 0x25c) = 0x8000;
+    *(s32*)(actorData + 0x240) = 0;
+    *(s32*)(actorData + 0x244) = 0;
+    *(s32*)(actorData + 0x248) = 0;
+    *(s32*)(actorData + 0x24c) = 0;
+    *(s32*)(actorData + 0x250) = 0;
+    *(s32*)(actorData + 0x254) = 0;
+    keese->mWingTimer = 0;
+    keese->mWaitTimer = 0;
+    keese->mSwoopTimer = 0;
+    keese->mRoll = 0;
+    keese->mHangs = 0;
+    if (keese->mSpawnParam & 0x100) {
+        keese->mHangs = 1;
+        keese->mRoll = 0x8000;
     }
-    *(u32*)(this_ + 0x264) = *(u32*)(this_ + 0x90) & 0xf;
-    if (*(s32*)(this_ + 0x264) == 3) {
-        *(s32*)(this_ + 0x24c) = (s32)(1.99f * kethRandFrom(lbl_8053AAF8));
+    (u32&)keese->mKind = keese->mSpawnParam & 0xf;
+    if (keese->mKind == KETH_KIND_HOVERING) {
+        *(s32*)(actorData + 0x24c) = (s32)(1.99f * kethRandFrom(lbl_8053AAF8));
         if (kethRandFrom(lbl_8053AAF8) < 0.5f) {
-            *(s32*)(this_ + 0x254) = -((s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200);
+            *(s32*)(actorData + 0x254) = -((s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200);
         } else {
-            *(s32*)(this_ + 0x254) = (s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200;
+            *(s32*)(actorData + 0x254) = (s32)(512.0f * kethRandFrom(lbl_8053AAF8)) + 0x200;
         }
     }
-    if (*(s32*)(this_ + 0x264) == 2) {
-        *(f32*)(this_ + 0xc) += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
-        *(f32*)(this_ + 0x10) += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
-        *(JGeometry::TVec3<f32>*)(this_ + 0x24) = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
+    if (keese->mKind == KETH_KIND_SCATTERED) {
+        keese->mPos.x += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
+        keese->mPos.y += (f32)((s32)(9.0f * kethRandFrom(lbl_8053AAF8)) - 4);
+        *(JGeometry::TVec3<f32>*)(actorData + 0x24) = keese->mPos;
     }
-    *(f32*)(this_ + 0x26c) = 0.0f;
-    *(f32*)(this_ + 0x270) = 0.0f;
-    *(u32*)(this_ + 0xb0) = 0x31201;
-    *(f32*)(this_ + 0x274) = 0.0f;
-    *(f32*)(this_ + 0x278) = 0.0f;
-    *(f32*)(this_ + 0x27c) = 0.0f;
-    *(f32*)(this_ + 0x3c) = 0.0f;
-    *(f32*)(this_ + 0x40) = 0.0f;
-    *(f32*)(this_ + 0x44) = 0.0f;
-    *(s32*)(this_ + 0x258) = 2;
-    *(u16*)(this_ + 0x268) = 0;
-    *(u16*)(this_ + 0x26a) = 0xffff;
-    *(f32*)(this_ + 0x14) = 1.0f;
-    if (*(u32*)(this_ + 0x90) >> 27) {
-        *(u32*)(this_ + 0xb0) = 0;
+    *(f32*)(actorData + 0x26c) = 0.0f;
+    *(f32*)(actorData + 0x270) = 0.0f;
+    *(u32*)(actorData + 0xb0) = 0x31201;
+    *(f32*)(actorData + 0x274) = 0.0f;
+    *(f32*)(actorData + 0x278) = 0.0f;
+    *(f32*)(actorData + 0x27c) = 0.0f;
+    *(f32*)(actorData + 0x3c) = 0.0f;
+    *(f32*)(actorData + 0x40) = 0.0f;
+    *(f32*)(actorData + 0x44) = 0.0f;
+    keese->mWingFrame = 2;
+    *(u16*)(actorData + 0x268) = 0;
+    *(u16*)(actorData + 0x26a) = 0xffff;
+    keese->mPos.z = 1.0f;
+    if (keese->mSpawnParam >> 27) {
+        *(u32*)(actorData + 0xb0) = 0;
     }
-    if (*(s32*)(this_ + 0x264) == 4) {
-        *(f32*)(this_ + 0x14) = 0.0f;
-        *(s32*)(this_ + 0x230) = 3;
+    if (keese->mKind == KETH_KIND_CIRCLING) {
+        keese->mPos.z = 0.0f;
+        keese->mState = KETH_CIRCLE;
     } else {
-        *(s32*)(this_ + 0x230) = 0;
+        keese->mState = KETH_REST;
     }
-    *(f32*)(this_ + 0x280) = *(f32*)(this_ + 0xc);
-    *(f32*)(this_ + 0x284) = *(f32*)(this_ + 0x10);
-    *(f32*)(this_ + 0x288) = *(f32*)(this_ + 0x14);
+    *(f32*)(actorData + 0x280) = keese->mPos.x;
+    *(f32*)(actorData + 0x284) = keese->mPos.y;
+    *(f32*)(actorData + 0x288) = keese->mPos.z;
 }
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
