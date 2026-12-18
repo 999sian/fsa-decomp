@@ -317,11 +317,11 @@ extern "C" void fn_802CBAFC(u8* this_) {
         u8* obj = *(u8**)((u8*)GetActorPool() + off + 8);
         if (obj != 0 && (*(s32*)(obj + 0x1a0) == 0x53575434 || *(s32*)(obj + 0x1a0) == 0x4c4f5357) &&
             *(s32*)(this_ + 0x170) == *(s32*)(obj + 0x170)) {
-            u32 v = *(u32*)(obj + 0x90);
-            u32 tag = v >> 27;
+            s32 v = *(s32*)(obj + 0x90);
+            u32 tag = *(u32*)(obj + 0x90) >> 27;
             for (s32 k = 0; k < 4; k++) {
-                if (*(u32*)(this_ + 0x244) == ((v >> lbl_8046D8F8[k]) & 0x1f)) {
-                    *(u32*)(this_ + 0x258) = (unsigned short)tag;
+                if (*(u32*)(this_ + 0x244) == (((u32)v >> lbl_8046D8F8[k]) & 0x1f)) {
+                    *(u32*)(this_ + 0x258) = tag;
                     if (fn_802D800C(fn_802D6A9C(), *(s32*)(this_ + 0x258))) {
                         fn_802A3948(lbl_8053AC98, this_ + 0xc, 0, *(s32*)(this_ + 4), 0xbe);
                         if (*(u32*)(this_ + 0x230) == 0) {
