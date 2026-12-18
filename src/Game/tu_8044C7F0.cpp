@@ -1533,41 +1533,42 @@ extern "C" char lbl_80491414[];
 extern "C" u8* lbl_8053AAF8;
 extern f32 lbl_80543E18;
 #pragma auto_inline off
-extern "C" void fn_80452350(u8* self) {
-	u8* p;
-	int i;
+// Reset the menu panes, choose the background texture, and enter menu state 9.
+extern "C" void fn_80452350(u8* menu) {
+	u8* paneSlot;
+	int option;
 	fn_804310CC(lbl_8053AEC0);
-	*(s16*)(self + 0xfe) = *(s16*)(self + 0xf8) = i = 0;
-	p = self;
+	*(s16*)(menu + 0xfe) = *(s16*)(menu + 0xf8) = option = 0;
+	paneSlot = menu;
 	do {
-		PaneState_MoveFromCenter(*(void**)(p + 0x48), lbl_80543DF8, lbl_80543DFC);
-		PaneState_MoveFromCenter(*(void**)(p + 0x60), lbl_80543DF8, lbl_80543DFC);
-		*(s16*)(*(u8**)(p + 0x48) + 0x20) = 0;
-		*(s16*)(*(u8**)(p + 0x60) + 0x20) = 0;
-		(*(UlPane**)(*(u8**)(p + 0x48) + 4))->setAlpha(0);
-		*(s16*)(*(u8**)(p + 0x48) + 0x26) = 0;
-		(*(UlPane**)(*(u8**)(p + 0x54) + 4))->setAlpha(0);
-		*(s16*)(*(u8**)(p + 0x54) + 0x26) = 0;
-		(*(UlPane**)(*(u8**)(p + 0x60) + 4))->setAlpha(0);
-		*(s16*)(*(u8**)(p + 0x60) + 0x26) = 0;
-		p += 4;
-		i++;
-	} while (i < 3);
-	(*(UlPane**)(self + 4))->find(0x5063756c3031ULL)
-		->move(lbl_80543DF8 + *(f32*)(self + 0x114),
-		       *(f32*)(self + 0x118) + ((f32*)(self + 0x108))[*(s16*)(self + 0xf8)]);
-	(*(UlPane**)(self + 4))->find(0x5063756c3031ULL)->setAlpha(0);
-	*(s16*)(self + 0x132) = 0;
-	*(s16*)(self + 0xfe) = 0;
-	*(s16*)(self + 0xfa) = 2;
-	*(s16*)(self + 0xfc) = 0;
-	(*(UlPane**)(*(u8**)(self + 8) + 4))->setAlpha(0);
-	*(s16*)(*(u8**)(self + 8) + 0x26) = 0;
-	p = self;
-	for (int j = 0; j < 0xf; j++) {
-		PaneState_MoveFromCenter(*(void**)(p + 0xc), lbl_80543DFC, lbl_80543E18);
-		*(s16*)(*(u8**)(p + 0xc) + 0x22) = 0;
-		p += 4;
+		PaneState_MoveFromCenter(*(void**)(paneSlot + 0x48), lbl_80543DF8, lbl_80543DFC);
+		PaneState_MoveFromCenter(*(void**)(paneSlot + 0x60), lbl_80543DF8, lbl_80543DFC);
+		*(s16*)(*(u8**)(paneSlot + 0x48) + 0x20) = 0;
+		*(s16*)(*(u8**)(paneSlot + 0x60) + 0x20) = 0;
+		(*(UlPane**)(*(u8**)(paneSlot + 0x48) + 4))->setAlpha(0);
+		*(s16*)(*(u8**)(paneSlot + 0x48) + 0x26) = 0;
+		(*(UlPane**)(*(u8**)(paneSlot + 0x54) + 4))->setAlpha(0);
+		*(s16*)(*(u8**)(paneSlot + 0x54) + 0x26) = 0;
+		(*(UlPane**)(*(u8**)(paneSlot + 0x60) + 4))->setAlpha(0);
+		*(s16*)(*(u8**)(paneSlot + 0x60) + 0x26) = 0;
+		paneSlot += 4;
+		option++;
+	} while (option < 3);
+	(*(UlPane**)(menu + 4))->find(0x5063756c3031ULL)
+		->move(lbl_80543DF8 + *(f32*)(menu + 0x114),
+		       *(f32*)(menu + 0x118) + ((f32*)(menu + 0x108))[*(s16*)(menu + 0xf8)]);
+	(*(UlPane**)(menu + 4))->find(0x5063756c3031ULL)->setAlpha(0);
+	*(s16*)(menu + 0x132) = 0;
+	*(s16*)(menu + 0xfe) = 0;
+	*(s16*)(menu + 0xfa) = 2;
+	*(s16*)(menu + 0xfc) = 0;
+	(*(UlPane**)(*(u8**)(menu + 8) + 4))->setAlpha(0);
+	*(s16*)(*(u8**)(menu + 8) + 0x26) = 0;
+	paneSlot = menu;
+	for (int paneIndex = 0; paneIndex < 0xf; paneIndex++) {
+		PaneState_MoveFromCenter(*(void**)(paneSlot + 0xc), lbl_80543DFC, lbl_80543E18);
+		*(s16*)(*(u8**)(paneSlot + 0xc) + 0x22) = 0;
+		paneSlot += 4;
 	}
 	if (*(u8*)(lbl_8053AAF8 + 0x7f) != 0 && (
 		(*(s32*)(lbl_80529DEC + 0x118) == 0 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
@@ -1578,14 +1579,14 @@ extern "C" void fn_80452350(u8* self) {
 		(*(s32*)(lbl_80529DEC + 0x118) == 5 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 6 && *(s32*)(lbl_80529DEC + 0x11c) == 2) ||
 		(*(s32*)(lbl_80529DEC + 0x118) == 7 && *(s32*)(lbl_80529DEC + 0x11c) == 1))) {
-		u32 h = GetSharedArchiveResource(0x54494d47, (void*)"kk_pYback_01.bti");
-		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
+		u32 textureResource = GetSharedArchiveResource(0x54494d47, (void*)"kk_pYback_01.bti");
+		((J2DPicture*)(*(UlPane**)(menu + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)textureResource, 0);
 	} else {
-		u32 h = fn_80403084(0x54494d47, "kk_pCselect_01.bti");
-		((J2DPicture*)(*(UlPane**)(self + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)h, 0);
+		u32 textureResource = fn_80403084(0x54494d47, "kk_pCselect_01.bti");
+		((J2DPicture*)(*(UlPane**)(menu + 4))->find(0x5073633031ULL))->changeTexture((const ResTIMG*)textureResource, 0);
 	}
-	fn_8044D894(self);
-	*(s32*)(self + 0x184) = 9;
+	fn_8044D894(menu);
+	*(s32*)(menu + 0x184) = 9;
 }
 #pragma auto_inline reset
 extern "C" void* fn_8045270C(u8* self, s16 deleting) {
