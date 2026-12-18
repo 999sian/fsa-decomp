@@ -2297,10 +2297,10 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     first += row * 6;
     tags += row * 6;
     for (s32 i = 0; i < 6; i++, tags++) {
-        J2DPane* pane = menu->screen;
-        pane = pane->search(*tags);
+        u64 tag = *tags;
         u8 alpha = menu->rowAlpha[0][first + i];
-        pane->setAlpha((u8)(alpha * rate));
+        s32 value = (u8)(alpha * rate);
+        menu->screen->search(tag)->setAlpha(value);
     }
 }
 
