@@ -3,6 +3,7 @@
 
 enum TenderRailOffset {
     TENDER_RAIL_ROOM = 0x04,
+    TENDER_RAIL_POSITION = 0x0c,
     TENDER_RAIL_FLAGS = 0x230,
     TENDER_RAIL_TARGET_X = 0x32c,
     TENDER_RAIL_TARGET_Y = 0x330,
