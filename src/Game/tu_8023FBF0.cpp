@@ -3,6 +3,7 @@
 #include "types.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JGeometry/Box.h"
+#include "Game/PlayerEffects.h"
 inline bool padActive6(char* p);
 extern const f32 lbl_80540034;
 
