@@ -1084,21 +1084,22 @@ extern const char* lbl_804AF980[];
 extern "C" void* fn_80403104(u32 type, const char* name);
 
 extern "C" void fn_803ABCEC(Menu_Slide* p) {
+    /* Slide in the winner or tie banner, then record the result when the timer expires. */
     p->timer--;
-    s32 t = p->timer;
-    if (t == 0) {
+    s32 framesLeft = p->timer;
+    if (framesLeft == 0) {
         p->timer = 0x96;
         p->m4c3 = 0;
         p->m4c4 = 0;
         p->m4c5 = 0;
         p->m4c6 = 0;
-        s32 n = 0;
+        s32 winnerIndex = 0;
         for (s32 i = 0; i < p->count; i++) {
             if (p->m4c8 != 0xff) {
-                if (i == p->ids[n]) {
+                if (i == p->ids[winnerIndex]) {
                     p->state[i] = 0x3e;
-                    if (p->m4c8 > n) {
-                        n++;
+                    if (p->m4c8 > winnerIndex) {
+                        winnerIndex++;
                     }
                 } else {
                     p->state[i] = 0xbd;
@@ -1107,10 +1108,10 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
                 p->state[i] = 0xbd;
             }
         }
-        GameResult* res = (GameResult*)lbl_80529DEC;
-        s32 mode = res->mode;
-        s32 sub = res->sub;
-        s32 k = sub;
+        GameResult* result = (GameResult*)lbl_80529DEC;
+        s32 mode = result->mode;
+        s32 subMode = result->sub;
+        s32 winnerRecordIndex = subMode;
         switch (mode) {
         case 0:
         case 1:
@@ -1119,58 +1120,58 @@ extern "C" void fn_803ABCEC(Menu_Slide* p) {
         case 4:
         case 5:
         case 6:
-            if (sub == 3) {
-                k = 2;
+            if (subMode == 3) {
+                winnerRecordIndex = 2;
             }
             break;
         case 7:
-            if (sub == 2) {
-                k = 1;
+            if (subMode == 2) {
+                winnerRecordIndex = 1;
             }
-            if (k == 3) {
-                k = 2;
+            if (winnerRecordIndex == 3) {
+                winnerRecordIndex = 2;
             }
             break;
         }
         if (p->m4c8 == 0) {
-            GameResult* g = (GameResult*)lbl_80529DEC;
-            g->wins[p->ids[0]]++;
-            g->winMask = 0;
-            g->winMask = 1 << p->ids[0];
-            g->setWinner(res->mode, k, p->ids[0]);
+            GameResult* winnerResult = (GameResult*)lbl_80529DEC;
+            winnerResult->wins[p->ids[0]]++;
+            winnerResult->winMask = 0;
+            winnerResult->winMask = 1 << p->ids[0];
+            winnerResult->setWinner(result->mode, winnerRecordIndex, p->ids[0]);
             if (p->m4c8 != 0xff) {
                 fn_80458880(lbl_8053AF80, 0x11, -1);
             }
         } else {
-            GameResult_setWinner(mode, sub, 0xff);
+            GameResult_setWinner(mode, subMode, 0xff);
             fn_80458880(lbl_8053AF80, 0x2b, -1);
         }
         fn_80458880(lbl_8053AF80, 0x2c, -1);
         p->m4c1 = 0x21;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
-        MOVE_TO(0x70, 0x3f4, + off);
+    } else if (framesLeft >= 0x8a) {
+        f32 slideOffset = -150.0f * ((f32)(12 - (framesLeft - 0x8a)) / 12.0f);
+        MOVE_TO(0x70, 0x3f4, + slideOffset);
         if (p->timer == 0x8a) {
             PANE(0x70)->hide();
             if (p->m4c8 == 0) {
-                ResTIMG* img = (ResTIMG*)fn_80403104('TIMG', lbl_804AF980[p->ids[0]]);
-                ((J2DPicture*)PANE(0x7c))->changeTexture(img, 0);
-                ((J2DPicture*)PANE(0x80))->changeTexture(img, 0);
+                ResTIMG* portrait = (ResTIMG*)fn_80403104('TIMG', lbl_804AF980[p->ids[0]]);
+                ((J2DPicture*)PANE(0x7c))->changeTexture(portrait, 0);
+                ((J2DPicture*)PANE(0x80))->changeTexture(portrait, 0);
                 PANE(0x78)->show();
-                MOVE_TO(0x78, 0x414, + off);
+                MOVE_TO(0x78, 0x414, + slideOffset);
                 PANE(0x7c)->show();
                 PANE(0x80)->show();
             } else {
                 PANE(0x74)->show();
-                MOVE_TO(0x74, 0x418, + off);
+                MOVE_TO(0x74, 0x418, + slideOffset);
             }
         }
-    } else if (t >= 0x80) {
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
+    } else if (framesLeft >= 0x80) {
+        f32 slideOffset = -150.0f * ((f32)(framesLeft - 0x80) / 12.0f);
         if (p->m4c8 == 0) {
-            MOVE_TO(0x78, 0x414, + off);
+            MOVE_TO(0x78, 0x414, + slideOffset);
         } else {
-            MOVE_TO(0x74, 0x418, + off);
+            MOVE_TO(0x74, 0x418, + slideOffset);
         }
         if (p->timer == 0x80) {
             MOVE_TO(0x70, 0x3f4, );
