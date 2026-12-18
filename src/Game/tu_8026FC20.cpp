@@ -3594,71 +3594,72 @@ static inline void playerMovementDelta(JGeometry::TVec3<f32>& out, const JGeomet
     out = delta;
 }
 
-void fn_8027B648(char* p) {
-    JGeometry::TVec3<f32> t;
-    JGeometry::TVec3<f32> d;
-    JGeometry::TVec3<f32> v;
-    JGeometry::TVec3<f32> delta;
-    JGeometry::TVec3<f32> w;
-    fn_80274988(p);
-    if (fn_802486A0(p) == 3 && !fn_8023434C(S32(p, 0x4)) && U8(p, 0x3fa) >= 11 && U8(p, 0x3fa) < 35) {
-        fn_8027FA08(p, &t);
-        JGeometry::TVec3<f32>& pos = *(JGeometry::TVec3<f32>*)(p + 8);
-        playerMovementDelta(delta, t, pos);
-        d = delta;
-        d.z = 0.0f;
-        if (PSVECMag((Vec*)&d) >= 6.0f) {
-            d.normalize();
-            d.scale(6.0f);
-            pos += d;
+void fn_8027B648(char* player) {
+    // Move during the sword swing, spawn its beam, and track the swing with the emitter.
+    JGeometry::TVec3<f32> targetPosition;
+    JGeometry::TVec3<f32> step;
+    JGeometry::TVec3<f32> emitterPosition;
+    JGeometry::TVec3<f32> movementDelta;
+    JGeometry::TVec3<f32> beamPosition;
+    fn_80274988(player);
+    if (fn_802486A0(player) == 3 && !fn_8023434C(S32(player, 0x4)) && U8(player, 0x3fa) >= 11 && U8(player, 0x3fa) < 35) {
+        fn_8027FA08(player, &targetPosition);
+        JGeometry::TVec3<f32>& position = *(JGeometry::TVec3<f32>*)(player + 8);
+        playerMovementDelta(movementDelta, targetPosition, position);
+        step = movementDelta;
+        step.z = 0.0f;
+        if (PSVECMag((Vec*)&step) >= 6.0f) {
+            step.normalize();
+            step.scale(6.0f);
+            position += step;
         } else {
-            pos.set(t);
+            position.set(targetPosition);
         }
     }
-    fn_802A20F0(lbl_8053AC98, p + 0x30c, S32(p, 0x4), PTR(p, 0x3b4), 0, 1);
-    fn_80268B3C(p);
-    if (U8(p, 0x3fa) == 10) {
-        s32 dir = S32(p, 0x3dc);
-        if (S32(p, 0xb38) < 0) {
-            if (fn_80241284(p) && S32(p, 0x11ac) == 1 && fn_80241544(p) >= 2) {
-                goto create;
+    fn_802A20F0(lbl_8053AC98, player + 0x30c, S32(player, 0x4), PTR(player, 0x3b4), 0, 1);
+    fn_80268B3C(player);
+    if (U8(player, 0x3fa) == 10) {
+        s32 facing = S32(player, 0x3dc);
+        if (S32(player, 0xb38) < 0) {
+            if (fn_80241284(player) && S32(player, 0x11ac) == 1 && fn_80241544(player) >= 2) {
+                goto spawnBeam;
             }
-            if (Player_IsLinked(p)) {
-                s32 m = fn_80237810(Player_GetLinkTargetIndex(p));
-                if (fn_80237774(Player_GetLinkTargetIndex(p)) >= m) {
-                    goto create;
+            if (Player_IsLinked(player)) {
+                s32 beamThreshold = fn_80237810(Player_GetLinkTargetIndex(player));
+                if (fn_80237774(Player_GetLinkTargetIndex(player)) >= beamThreshold) {
+                    goto spawnBeam;
                 }
-                goto skip;
+                goto updateEmitter;
             } else {
-                register s32 m = fn_802417CC(p);
-                if (fn_8024189C(p) < m) {
-                    goto skip;
+                register s32 beamThreshold = fn_802417CC(player);
+                if (fn_8024189C(player) < beamThreshold) {
+                    goto updateEmitter;
                 }
             }
-        create:
-            w.x = F32(p, 0x8);
-            w.y = F32(p, 0xc);
-            w.z = F32(p, 0x10);
-            w.x += lbl_8046BD88[dir].x;
-            w.y += lbl_8046BD88[dir].y;
-            if (fn_80241284(p) && S32(p, 0x11ac) == 1) {
-                long no = S32(p, 0x4);
-                S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | 0x100 | (no & 3), -1, no);
+        spawnBeam:
+            beamPosition.x = F32(player, 0x8);
+            beamPosition.y = F32(player, 0xc);
+            beamPosition.z = F32(player, 0x10);
+            beamPosition.x += lbl_8046BD88[facing].x;
+            beamPosition.y += lbl_8046BD88[facing].y;
+            if (fn_80241284(player) && S32(player, 0x11ac) == 1) {
+                long playerIndex = S32(player, 0x4);
+                S32(player, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(player, 0x3b4), &beamPosition, ((facing & 3) << 4) | 0x100 | (playerIndex & 3), -1, playerIndex);
             } else {
-                register s32 no = S32(p, 0x4);
-                S32(p, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(p, 0x3b4), &w, ((dir & 3) << 4) | (no & 3), -1, no);
+                register s32 playerIndex = S32(player, 0x4);
+                S32(player, 0xb38) = Actor_CreateByID(GetActorPool(), 'SWBM', PTR(player, 0x3b4), &beamPosition, ((facing & 3) << 4) | (playerIndex & 3), -1, playerIndex);
             }
-            if (S32(p, 0xb38) >= 0) {
-                S32(p, 0xb6c) = S32(p, 0x3b4);
+            if (S32(player, 0xb38) >= 0) {
+                S32(player, 0xb6c) = S32(player, 0x3b4);
             }
         }
     }
-skip:
-    if (PTR(p, 0x12bc) != NULL) {
-        v = *(JGeometry::TVec3<f32>*)(p + 8);
-        v.x += JMASCos(S16(p, (u32)0x11c0)) * 20.0f;
-        v.y += JMASSin(S16(p, 0x11c0)) * 20.0f;
-        UpdateEmitterPosition(PTR(p, 0x12bc), &v, 0, 1, 1);
+updateEmitter:
+    if (PTR(player, 0x12bc) != NULL) {
+        emitterPosition = *(JGeometry::TVec3<f32>*)(player + 8);
+        emitterPosition.x += JMASCos(S16(player, (u32)0x11c0)) * 20.0f;
+        emitterPosition.y += JMASSin(S16(player, 0x11c0)) * 20.0f;
+        UpdateEmitterPosition(PTR(player, 0x12bc), &emitterPosition, 0, 1, 1);
     }
 }
 void fn_8027BC90(char* p) {
