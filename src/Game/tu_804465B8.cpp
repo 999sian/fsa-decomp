@@ -52,7 +52,18 @@ struct Obj804465B8 {
 struct ScreenTagEntry {
     u8 pad[0x30];
     u64 tag0;
-    u8 pad38[0x80];
+    union {
+        u8 pad38[0x80];
+        struct {
+            u64 unk_38;
+            u64 itemMarker;
+            u64 unk_48;
+            u64 currencyLabel;
+            u64 unk_58;
+            u64 secondaryLabel;
+            u64 digitAndShadow[5][2];
+        } panes;
+    };
     u64 tag1;
 };
 extern "C" const ScreenTagEntry lbl_80490038[];
