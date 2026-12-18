@@ -22,25 +22,20 @@ static inline void crnvReleaseEffects(u8* self) {
 
 #pragma opt_strength_reduction on
 extern "C" void* fn_8013394C(u8* this_, s16 freeFlag) {
-    u8* self = this_;
-    s16 flag = freeFlag;
-    if (self != 0) {
-        s32 i;
-        u8* p;
-        *(void**)self = __vt__4CRNV;
-        for (i = 0, p = self; i < 2; ++i, p += 4) {
-            fn_801EE434(*(void**)(p + 0x278));
-            *(void**)(p + 0x278) = NULL;
-        }
-        if (self + 0x240 != 0) {
-            if (self + 0x264 != 0) {
-                *(void**)(self + 0x264) = lbl_8049CC34;
+    if (this_ != 0) {
+        *(void**)this_ = __vt__4CRNV;
+        crnvReleaseEffects(this_);
+        if (this_ + 0x240 != 0) {
+            if (this_ + 0x264 != 0) {
+                *(void**)(this_ + 0x264) = lbl_8049CC34;
             }
         }
-        __dt__5ActorFv(self, 0);
-        if (flag > 0) operator delete(self);
+        __dt__5ActorFv(this_, 0);
+        if (freeFlag > 0) {
+            operator delete(this_);
+        }
     }
-    return self;
+    return this_;
 }
 #pragma opt_strength_reduction on
 extern "C" void UpdateEmitterPosition(void* obj, void* p, s32 a, s32 b, s32 c);
