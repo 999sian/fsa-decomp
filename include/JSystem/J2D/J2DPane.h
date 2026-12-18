@@ -753,6 +753,23 @@ struct J2DWindow : public J2DPane
     JUtility::TColor mBlack;          // _13C
     s16 mMinWidth;                    // _140
     s16 mMinHeight;                   // _142
+    enum FrameFlags {
+        FrameFlipTopLeftU = 0x80,
+        FrameFlipTopLeftV = 0x40,
+        FrameFlipTopRightU = 0x20,
+        FrameFlipTopRightV = 0x10,
+        FrameFlipBottomLeftU = 8,
+        FrameFlipBottomLeftV = 4,
+        FrameFlipBottomRightU = 2,
+        FrameFlipBottomRightV = 1
+    };
+    enum FrameTextureLoadFlags {
+        LoadTopRightTexture = 1,
+        LoadBottomRightTexture = 2,
+        LoadBottomLeftTexture = 4
+    };
+    enum { FrameTexCoordOne = 0x8000 };
+
     u8 mWrapFlags;                    // _144
     u8 _145;                          // _145
 };
