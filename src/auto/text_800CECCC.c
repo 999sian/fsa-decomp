@@ -483,7 +483,7 @@ extern "C" void fn_800CFE2C(void* loader, J3DAnmTransformKey* anm, const J3DAnmT
 #pragma optimization_level 4
 extern "C" void fn_800CFEC8(void** self, void* data)
 {
-    fn_800CFEF0(self, self[1], data);
+    fn_800CFEF0(self, (J3DAnmTextureSRTKey*)self[1], (J3DAnmTextureSRTKeyData*)data);
 }
 
 extern "C" void fn_800CFEF0(void* param_1, void* param_2, void* param_3) {
