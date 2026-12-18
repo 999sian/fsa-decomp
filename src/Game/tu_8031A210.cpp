@@ -395,149 +395,150 @@ extern "C" void fn_8031A6A4(u8* self) {
     if((*(s32*)(self+0x258))>0) --(*(s32*)(self+0x258));
 }
 
-extern "C" void fn_8031B994(Actor* p) {
-    char* g1;
+// Initializes HNRY from its spawn parameters, including its movement, collision bounds, and starting state.
+extern "C" void fn_8031B994(Actor* actor) {
+    char* randomState;
     u32 rawSeed;
-    u32 b1;
-    for (s32 i=0; i<1; i++) {
-    *(u16*)((char*)p + 0x94) = (*(u32*)((char*)p + 0x90) >> 16) & 0xff;
-    *(s32*)((char*)p + 0x270) = *(u32*)((char*)p + 0x90) & 7;
-    *(s32*)((char*)p + 0x274) = (*(u32*)((char*)p + 0x90) >> 12) & 1;
-    *(u8*)((char*)p + 0x284) = (*(u32*)((char*)p + 0x90) >> 14) & 1;
-    *(u8*)((char*)p + 0x286) = (*(u32*)((char*)p + 0x90) >> 10) & 1;
-    *(u8*)((char*)p + 0x282) = (*(u32*)((char*)p + 0x90) >> 25) & 1;
-    *(u8*)((char*)p + 0x283) = (*(u32*)((char*)p + 0x90) >> 26) & 1;
-    *(s32*)((char*)p + 0x25c) = 0;
-    *(s32*)((char*)p + 0x260) = 0;
-    *(s32*)((char*)p + 0x264) = 0;
-    *(s32*)((char*)p + 0x268) = 0;
-    *(s32*)((char*)p + 0x24c) = 0;
-    *(s32*)((char*)p + 0x250) = 0;
-    *(s32*)((char*)p + 0x254) = 0;
-    *(s32*)((char*)p + 0x258) = 0;
-    *(u16*)((char*)p + 0x288) = 0;
-    *(s32*)((char*)p + 0x108) = 10000;
-    *(s32*)((char*)p + 0x26c) = -1;
-    *(s32*)((char*)p + 0x98) = 0;
-    *(f32*)((char*)p + 0x298) = *(f32*)((char*)p + 0xc);
-    *(f32*)((char*)p + 0x29c) = *(f32*)((char*)p + 0x10);
-    *(f32*)((char*)p + 0x2a0) = *(f32*)((char*)p + 0x14);
-    *(f32*)((char*)p + 0x2ac) = 0.0f;
-    *(f32*)((char*)p + 0x2a8) = 0.0f;
-    *(f32*)((char*)p + 0x2a4) = 0.0f;
-    *(s32*)((char*)p + 0x268) = 100;
-    *(s32*)((char*)p + 0x278) = 0;
-    *(f32*)((char*)p + 0x23c) = 1.0f;
-    *(f32*)((char*)p + 0x240) = 0.0f;
-    *(f32*)((char*)p + 0x244) = 0.0f;
-    *(f32*)((char*)p + 0x248) = 0.0f;
-    *(u8*)((char*)p + 0x280) = 0;
-    *(u8*)((char*)p + 0x281) = (*(u32*)((char*)p + 0x90) >> 24) & 1;
-    *(u8*)((char*)p + 0x285) = (*(u32*)((char*)p + 0x90) >> 8) & 1;
-    *(f32*)((char*)p + 0x238) = 30.0f;
-    *(f32*)((char*)p + 0x2b8) = 0.0f;
-    *(f32*)((char*)p + 0x2b4) = 0.0f;
-    *(f32*)((char*)p + 0x2b0) = 0.0f;
-    {
-        g1 = (char*)lbl_8053AAF8;
-        u32 s = *(u32*)(g1 + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g1 + 0xb4) = s;
-    }
-    }
-    rawSeed = *(u32*)(g1 + 0xb4);
-    b1 = (rawSeed >> 9) | 0x3f800000;
-            *(s32*)((char*)p + 0x27c) = (s32)(65536.0f * (*(f32*)&b1 - 1.0f));
-    *(s32*)((char*)p + 0x230) = 0;
-    *(s32*)((char*)p + 0x234) = *(s32*)((char*)p + 0x230);
-    {
-        char* g = (char*)lbl_8053AAF8;
-        u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-        *(u32*)(g + 0xb4) = s;
-        u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-        *(s32*)((char*)p + 0x264) = (s32)(65535.0f * (*(f32*)&b - 1.0f));
-    }
-    *(f32*)((char*)p + 0x14) = 24.0f;
-    if (*(s32*)((char*)p + 0x274) != 0) {
-        *(f32*)((char*)p + 0x14) = 8.0f;
-        *(s32*)((char*)p + 0xb0) = 0x20000;
-    }
-    {
-        u32 room = *(u32*)((char*)p + 4);
-        if (actorRoomMode(room) != 0) {
-            *(f32*)((char*)p + 0x10) = *(f32*)((char*)p + 0x10) - *(f32*)((char*)p + 0x14);
-            *(f32*)((char*)p + 0x14) = 0.0f;
-            *(s32*)((char*)p + 0xb0) = 0x20000;
+    u32 randomFloatBits;
+    for (s32 pass = 0; pass < 1; pass++) {
+        actor->field_94 = (actor->field_90 >> 16) & 0xff;
+        *(s32*)((char*)actor + 0x270) = actor->field_90 & 7;
+        *(s32*)((char*)actor + 0x274) = (actor->field_90 >> 12) & 1;
+        *(u8*)((char*)actor + 0x284) = (actor->field_90 >> 14) & 1;
+        *(u8*)((char*)actor + 0x286) = (actor->field_90 >> 10) & 1;
+        *(u8*)((char*)actor + 0x282) = (actor->field_90 >> 25) & 1;
+        *(u8*)((char*)actor + 0x283) = (actor->field_90 >> 26) & 1;
+        *(s32*)((char*)actor + 0x25c) = 0;
+        *(s32*)((char*)actor + 0x260) = 0;
+        *(s32*)((char*)actor + 0x264) = 0;
+        *(s32*)((char*)actor + 0x268) = 0;
+        *(s32*)((char*)actor + 0x24c) = 0;
+        *(s32*)((char*)actor + 0x250) = 0;
+        *(s32*)((char*)actor + 0x254) = 0;
+        *(s32*)((char*)actor + 0x258) = 0;
+        *(u16*)((char*)actor + 0x288) = 0;
+        *(s32*)((char*)actor + 0x108) = 10000;
+        *(s32*)((char*)actor + 0x26c) = -1;
+        *(s32*)((char*)actor + 0x98) = 0;
+        *(f32*)((char*)actor + 0x298) = actor->mPos.x;
+        *(f32*)((char*)actor + 0x29c) = actor->mPos.y;
+        *(f32*)((char*)actor + 0x2a0) = actor->mPos.z;
+        *(f32*)((char*)actor + 0x2ac) = 0.0f;
+        *(f32*)((char*)actor + 0x2a8) = 0.0f;
+        *(f32*)((char*)actor + 0x2a4) = 0.0f;
+        *(s32*)((char*)actor + 0x268) = 100;
+        *(s32*)((char*)actor + 0x278) = 0;
+        *(f32*)((char*)actor + 0x23c) = 1.0f;
+        *(f32*)((char*)actor + 0x240) = 0.0f;
+        *(f32*)((char*)actor + 0x244) = 0.0f;
+        *(f32*)((char*)actor + 0x248) = 0.0f;
+        *(u8*)((char*)actor + 0x280) = 0;
+        *(u8*)((char*)actor + 0x281) = (actor->field_90 >> 24) & 1;
+        *(u8*)((char*)actor + 0x285) = (actor->field_90 >> 8) & 1;
+        *(f32*)((char*)actor + 0x238) = 30.0f;
+        *(f32*)((char*)actor + 0x2b8) = 0.0f;
+        *(f32*)((char*)actor + 0x2b4) = 0.0f;
+        *(f32*)((char*)actor + 0x2b0) = 0.0f;
+        {
+            randomState = (char*)lbl_8053AAF8;
+            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + 0xb4) = nextSeed;
         }
     }
-    switch (*(u16*)((char*)p + 0x94)) {
+    rawSeed = *(u32*)(randomState + 0xb4);
+    randomFloatBits = (rawSeed >> 9) | 0x3f800000;
+    *(s32*)((char*)actor + 0x27c) = (s32)(65536.0f * (*(f32*)&randomFloatBits - 1.0f));
+    *(s32*)((char*)actor + 0x230) = 0;
+    *(s32*)((char*)actor + 0x234) = *(s32*)((char*)actor + 0x230);
+    {
+        char* randomState = (char*)lbl_8053AAF8;
+        u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+        *(u32*)(randomState + 0xb4) = nextSeed;
+        u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+        *(s32*)((char*)actor + 0x264) = (s32)(65535.0f * (*(f32*)&randomFloatBits - 1.0f));
+    }
+    actor->mPos.z = 24.0f;
+    if (*(s32*)((char*)actor + 0x274) != 0) {
+        actor->mPos.z = 8.0f;
+        *(s32*)((char*)actor + 0xb0) = 0x20000;
+    }
+    {
+        u32 room = actor->mRoom;
+        if (actorRoomMode(room) != 0) {
+            actor->mPos.y = actor->mPos.y - actor->mPos.z;
+            actor->mPos.z = 0.0f;
+            *(s32*)((char*)actor + 0xb0) = 0x20000;
+        }
+    }
+    switch (actor->field_94) {
     case 0:
-        *(u8*)((char*)p + 0x17c) = 0;
-        *(s32*)((char*)p + 0x174) = 50;
+        *(u8*)((char*)actor + 0x17c) = 0;
+        *(s32*)((char*)actor + 0x174) = 50;
         break;
     case 1:
     case 6:
-        *(s32*)((char*)p + 0x98) = 2;
+        *(s32*)((char*)actor + 0x98) = 2;
         {
-            char* g = (char*)lbl_8053AAF8;
-            u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = s;
-            u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-            *(s32*)((char*)p + 0x98) |= (s32)(1.99f * (*(f32*)&b - 1.0f));
+            char* randomState = (char*)lbl_8053AAF8;
+            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + 0xb4) = nextSeed;
+            u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+            *(s32*)((char*)actor + 0x98) |= (s32)(1.99f * (*(f32*)&randomFloatBits - 1.0f));
         }
         break;
     case 2:
     case 7:
         {
-            char* g = (char*)lbl_8053AAF8;
-            u32 s = *(u32*)(g + 0xb4) * 0x19660d + 0x3c6ef35f;
-            *(u32*)(g + 0xb4) = s;
-            u32 b = (*(u32*)(g + 0xb4) >> 9) | 0x3f800000;
-            *(s32*)((char*)p + 0x98) |= (s32)(1.99f * (*(f32*)&b - 1.0f));
+            char* randomState = (char*)lbl_8053AAF8;
+            u32 nextSeed = *(u32*)(randomState + 0xb4) * 0x19660d + 0x3c6ef35f;
+            *(u32*)(randomState + 0xb4) = nextSeed;
+            u32 randomFloatBits = (*(u32*)(randomState + 0xb4) >> 9) | 0x3f800000;
+            *(s32*)((char*)actor + 0x98) |= (s32)(1.99f * (*(f32*)&randomFloatBits - 1.0f));
         }
         break;
     case 3:
-        *(s32*)((char*)p + 0x268) = -100;
+        *(s32*)((char*)actor + 0x268) = -100;
         /* fallthrough */
     case 4:
-        *(f32*)((char*)p + 0xc) = *(f32*)((char*)p + 0x238) * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x264) >> 5].sin + *(f32*)((char*)p + 0x298);
-        *(f32*)((char*)p + 0x10) = *(f32*)((char*)p + 0x238) * sincosTable___5JMath[(u16)*(s32*)((char*)p + 0x264) >> 5].cos + *(f32*)((char*)p + 0x29c);
+        actor->mPos.x = *(f32*)((char*)actor + 0x238) * sincosTable___5JMath[(u16)*(s32*)((char*)actor + 0x264) >> 5].sin + *(f32*)((char*)actor + 0x298);
+        actor->mPos.y = *(f32*)((char*)actor + 0x238) * sincosTable___5JMath[(u16)*(s32*)((char*)actor + 0x264) >> 5].cos + *(f32*)((char*)actor + 0x29c);
         break;
     case 5:
-        *(s32*)((char*)p + 0x180) = 60;
+        *(s32*)((char*)actor + 0x180) = 60;
         break;
     case 8:
-        *(s32*)((char*)p + 0x230) = 3;
-        *(f32*)((char*)p + 0x14) = 0.0f;
+        *(s32*)((char*)actor + 0x230) = 3;
+        actor->mPos.z = 0.0f;
         break;
     }
-    *(f32*)((char*)p + 0x28c) = 0.0f;
-    *(f32*)((char*)p + 0x290) = 0.0f;
-    *(f32*)((char*)p + 0x294) = 0.0f;
-    *(f32*)((char*)p + 0x3c) = 0.0f;
-    *(f32*)((char*)p + 0x40) = 0.0f;
-    *(f32*)((char*)p + 0x44) = 0.0f;
-    *(f32*)((char*)p + 0x80) = -7.0f;
-    *(f32*)((char*)p + 0x84) = -4.0f;
-    *(f32*)((char*)p + 0x88) = 7.0f;
-    *(f32*)((char*)p + 0x8c) = 4.0f;
-    if (*(u16*)((char*)p + 0x94) == 5 || *(s32*)((char*)p + 0x274) != 0) {
-        *(f32*)((char*)p + 0x60) = -7.0f;
-        *(f32*)((char*)p + 0x64) = -23.0f;
-        *(f32*)((char*)p + 0x68) = 7.0f;
-        *(f32*)((char*)p + 0x6c) = 7.0f;
+    *(f32*)((char*)actor + 0x28c) = 0.0f;
+    *(f32*)((char*)actor + 0x290) = 0.0f;
+    *(f32*)((char*)actor + 0x294) = 0.0f;
+    actor->mVel.x = 0.0f;
+    actor->mVel.y = 0.0f;
+    actor->mVel.z = 0.0f;
+    *(f32*)((char*)actor + 0x80) = -7.0f;
+    *(f32*)((char*)actor + 0x84) = -4.0f;
+    *(f32*)((char*)actor + 0x88) = 7.0f;
+    *(f32*)((char*)actor + 0x8c) = 4.0f;
+    if (actor->field_94 == 5 || *(s32*)((char*)actor + 0x274) != 0) {
+        *(f32*)((char*)actor + 0x60) = -7.0f;
+        *(f32*)((char*)actor + 0x64) = -23.0f;
+        *(f32*)((char*)actor + 0x68) = 7.0f;
+        *(f32*)((char*)actor + 0x6c) = 7.0f;
     } else {
-        *(f32*)((char*)p + 0x60) = -8.0f;
-        *(f32*)((char*)p + 0x64) = -32.0f;
-        *(f32*)((char*)p + 0x68) = 8.0f;
-        *(f32*)((char*)p + 0x6c) = 16.0f;
+        *(f32*)((char*)actor + 0x60) = -8.0f;
+        *(f32*)((char*)actor + 0x64) = -32.0f;
+        *(f32*)((char*)actor + 0x68) = 8.0f;
+        *(f32*)((char*)actor + 0x6c) = 16.0f;
     }
     if (*((u8*)lbl_8053AAF8 + 0x7f) == 0) {
-        p->detach();
-    } else if (*(u8*)((char*)p + 0x283) == 1 && *((u8*)lbl_8053AAF8 + 0x7e) == 0) {
-        p->detach();
-    } else if (*(u8*)((char*)p + 0x285) == 1) {
-        *(s32*)((char*)p + 0x234) = *(s32*)((char*)p + 0x230);
-        *(s32*)((char*)p + 0x230) = 1;
+        actor->detach();
+    } else if (*(u8*)((char*)actor + 0x283) == 1 && *((u8*)lbl_8053AAF8 + 0x7e) == 0) {
+        actor->detach();
+    } else if (*(u8*)((char*)actor + 0x285) == 1) {
+        *(s32*)((char*)actor + 0x234) = *(s32*)((char*)actor + 0x230);
+        *(s32*)((char*)actor + 0x230) = 1;
     }
 }
 
