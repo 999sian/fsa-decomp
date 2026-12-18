@@ -234,7 +234,10 @@ extern "C" void fn_8030C85C(u8* self) {
 }
 #pragma opt_propagation reset
 extern "C" void fn_8030C928(u8* self, const f32* rect) {
-    ((JGeometry::TBox2f*)(self + 0x190))->set(((f32*)rect)[0], ((f32*)rect)[1], ((f32*)rect)[2], ((f32*)rect)[3]);
+    *(f32*)(self + 0x190) = ((f32*)rect)[0];
+    *(f32*)(self + 0x194) = ((f32*)rect)[1];
+    *(f32*)(self + 0x198) = ((f32*)rect)[2];
+    *(f32*)(self + 0x19c) = ((f32*)rect)[3];
     JGeometry::TVec3f v(rect[0], rect[1], 0.0f);
     u8* g;
     g = *(u8**)(lbl_8053AB10 + 0x20); g[0x2360] = g[0x235c];
