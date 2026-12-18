@@ -3,6 +3,8 @@
 
 #include <types.h>
 
+#pragma exceptions off
+
 extern u32 fn_8008603C(void);
 extern u32 fn_8008668C(void);
 extern u8 fn_800866D4(void*, u32);
