@@ -1640,38 +1640,39 @@ extern "C" void fn_8025AAF4(u8* p) {
     S32(p, 0x11f8) = -1;
 }
 
-extern "C" void fn_8025AB00(u8* p) {
+// Pull the player toward the target actor while available, or return to the default state.
+extern "C" void fn_8025AB00(u8* player) {
     f32 speed;
-    U8(p,0x3fc)++;
-    if (U8(p,0x3fc)<10) U8(p,0x3fd)=0;
-    else if (U8(p,0x3fc)<14) U8(p,0x3fd)=1;
-    else U8(p,0x3fd)=2;
-    fn_80268B3C(p);
-    if (U8(p,0xafc)!=1 && !playerListBusy(PTR(p,0xbf0))) {
-        u8* obj=ActorPool_GetByHandle(GetActorPool(),S32(p,0x11f8));
-        if (obj && S32(obj,0x230)==0) {
-            JGeometry::TVec3<f32> v(V3(obj,0xc)-V3(p,8));
-            speed=v.length();
-            if (speed>lbl_80540114) speed=lbl_80540114;
-            v.z=0.0f;
-            v.normalize();
-            if (!v.isZero()) {
-                v.scale(speed);
-                V3(p,8).add(v);
-                if (v.x+v.y<0.0f) {
-                    if (v.x-v.y<0.0f) { S32(p,0x3dc)=0; S32(p,0x3e8)=0; }
-                    else { S32(p,0x3dc)=2; S32(p,0x3e8)=2; }
+    U8(player, ACTOR_PULL_FRAMES)++;
+    if (U8(player, ACTOR_PULL_FRAMES) < ACTOR_PULL_FIRST_PHASE_END) U8(player, ACTOR_PULL_ANIMATION_PHASE) = 0;
+    else if (U8(player, ACTOR_PULL_FRAMES) < ACTOR_PULL_SECOND_PHASE_END) U8(player, ACTOR_PULL_ANIMATION_PHASE) = 1;
+    else U8(player, ACTOR_PULL_ANIMATION_PHASE) = 2;
+    fn_80268B3C(player);
+    if (U8(player, ACTOR_PULL_FLAG_AFC) != 1 && !playerListBusy(PTR(player, FORCED_MOVE_CONTACT))) {
+        u8* target = ActorPool_GetByHandle(GetActorPool(), S32(player, ACTOR_PULL_TARGET_HANDLE));
+        if (target && S32(target, ACTOR_PULL_TARGET_FIELD_230) == 0) {
+            JGeometry::TVec3<f32> towardTarget(V3(target, ACTOR_PULL_TARGET_POSITION) - V3(player, ACTOR_PULL_POSITION));
+            speed = towardTarget.length();
+            if (speed > lbl_80540114) speed = lbl_80540114;
+            towardTarget.z = 0.0f;
+            towardTarget.normalize();
+            if (!towardTarget.isZero()) {
+                towardTarget.scale(speed);
+                V3(player, ACTOR_PULL_POSITION).add(towardTarget);
+                if (towardTarget.x + towardTarget.y < 0.0f) {
+                    if (towardTarget.x - towardTarget.y < 0.0f) { S32(player, FORCED_MOVE_DIRECTION) = 0; S32(player, FORCED_MOVE_FACING) = 0; }
+                    else { S32(player, FORCED_MOVE_DIRECTION) = 2; S32(player, FORCED_MOVE_FACING) = 2; }
                 } else {
-                    if (v.x-v.y<0.0f) { S32(p,0x3dc)=3; S32(p,0x3e8)=3; }
-                    else { S32(p,0x3dc)=1; S32(p,0x3e8)=1; }
+                    if (towardTarget.x - towardTarget.y < 0.0f) { S32(player, FORCED_MOVE_DIRECTION) = 3; S32(player, FORCED_MOVE_FACING) = 3; }
+                    else { S32(player, FORCED_MOVE_DIRECTION) = 1; S32(player, FORCED_MOVE_FACING) = 1; }
                 }
             }
-            F32(p,0x10)=0.0f;
+            F32(player, ACTOR_PULL_POSITION_Z) = 0.0f;
             return;
         }
     }
-    U8(p,0x124d)=0;
-    fn_80251AEC(p,0);
+    U8(player, ACTOR_PULL_STATE_LOCKED) = 0;
+    fn_80251AEC(player, 0);
 }
 
 extern "C" void fn_8025AEB0(u8* p) {
@@ -2745,10 +2746,10 @@ extern "C" u8 fn_8022E438(s32,s32);
 extern "C" u8 fn_802350A0(s32);
 #pragma opt_common_subs off
 extern "C" void fn_8025DACC(u8* p) {
-f32 maxX;
 f32 maxY;
-f32 minX;
+f32 maxX;
 f32 minY;
+f32 minX;
 JGeometry::TVec3<f32> check;
 JGeometry::TVec3<f32> scan;
 JGeometry::TBox2<f32> bounds;
