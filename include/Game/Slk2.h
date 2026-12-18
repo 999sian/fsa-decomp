@@ -58,7 +58,9 @@ struct Slk2 {
     /* 0x524 */ u32 mAbilities;
     /* 0x528 */ u8 unk_528[0x590 - 0x528];
     /* 0x590 */ s32 field_590;
-    /* 0x594 */ u8 unk_594[0x597 - 0x594];
+    /* 0x594 */ u8 unk_594;
+    /* 0x595 */ u8 mTurnTimer;            // frames since he last chose a new mMoveAngle
+    /* 0x596 */ u8 mTurnInterval;         // frames until he chooses the next one
     /* 0x597 */ u8 mAttackCooldown;
     /* 0x598 */ u8 field_598;
     /* 0x599 */ u8 field_599;
