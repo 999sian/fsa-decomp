@@ -41,7 +41,9 @@ struct Slk2 {
     /* 0x00C */ f32 mPosX;
     /* 0x010 */ f32 mPosY;
     /* 0x014 */ f32 mPosZ;
-    /* 0x018 */ u8 unk_018[0x1AC - 0x18];
+    /* 0x018 */ u8 unk_018[0x98 - 0x18];
+    /* 0x098 */ s32 mDirection;           // Slk2Direction in side-view rooms
+    /* 0x09C */ u8 unk_09C[0x1AC - 0x9C];
     /* 0x1AC */ f32 mPlayerPos[4][3];
     /* 0x1DC */ u8 unk_1DC[0x230 - 0x1DC];
     /* 0x230 */ u32 mFlags;
