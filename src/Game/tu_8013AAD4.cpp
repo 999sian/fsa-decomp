@@ -418,18 +418,19 @@ extern "C" void fn_8013B618(void* this_) {
     (*(J3DDrawBuffer**)((char*)this_ + 0x8))->frameInit();
     (*(J3DDrawBuffer**)((char*)this_ + 0xc))->frameInit();
 }
-extern "C" void fn_8013B71C(u8* this_) {
-    if (this_[0x39] == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
+// Draw the scene buffers, particles, and screen effects for the current game mode.
+extern "C" void fn_8013B71C(GraphicsMgr* graphics) {
+    if (graphics->unk_0x39 == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
         fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
         j3dSys.drawInit();
         j3dSys.reinitGX();
         GXSetColorUpdate(GX_TRUE);
         GXSetAlphaUpdate(GX_FALSE);
         j3dSys.mDrawMode = J3DSys::SYSDRAW_Unk3;
-        (*(J3DDrawBuffer**)(this_ + 0x8))->draw();
+        graphics->opaqueBuffer->draw();
         j3dSys.reinitGX();
         if (isEventMode() && lbl_8053AAF8->mode != 12) {
-            fn_802FF3B0(*(void**)(this_ + 0x20));
+            fn_802FF3B0(graphics->unk_0x20);
         }
         fn_8030DFE8(*(void**)((char*)lbl_8053AB10 + 0x24), 0);
         j3dSys.drawInit();
@@ -438,20 +439,20 @@ extern "C" void fn_8013B71C(u8* this_) {
         GXSetAlphaUpdate(GX_FALSE);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
         j3dSys.mDrawMode = J3DSys::SYSDRAW_Unk4;
-        (*(J3DDrawBuffer**)(this_ + 0xc))->draw();
+        graphics->translucentBuffer->draw();
         j3dSys.reinitGX();
         if (isEventMode() && lbl_8053AAF8->mode != 12) {
-            fn_802FF2D8(*(void**)(this_ + 0x20));
+            fn_802FF2D8(graphics->unk_0x20);
         }
-        fn_8013DA10(*(void**)(this_ + 0x28));
+        fn_8013DA10(graphics->particleRenderer);
         j3dSys.drawInit();
-        fn_80158F70(*(void**)(this_ + 0x2c));
+        fn_80158F70(graphics->unk_0x2C);
     }
-    fn_8013D908(*(void**)(this_ + 0x28));
-    if (this_[0x39] == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
-        __sinit_tu_8013C5C8_cpp_8013D6E4(*(void**)(this_ + 0x28));
+    fn_8013D908(graphics->particleRenderer);
+    if (graphics->unk_0x39 == 0 || lbl_8053AAF8->mode == 4 || lbl_8053AAF8->mode == 6) {
+        __sinit_tu_8013C5C8_cpp_8013D6E4(graphics->particleRenderer);
         if (isEventMode() || lbl_8053AAF8->mode == 12) {
-            fn_8015F9C0(*(void**)(this_ + 0x30));
+            fn_8015F9C0(graphics->screenEffects);
         }
     }
 }
