@@ -151,16 +151,17 @@ extern "C" u32 fn_8045A9FC(const SoundInfo_8045A640* this_, JAISoundID soundID) 
     return 0;
 }
 #pragma opt_lifetimes reset
-extern "C" s32 fn_8045AAAC(void* this_, JAISoundID* param_2) {
-    void* table = *(void* volatile*)((char*)this_ + 0xc);
-    u32 soundID = *(u32*)param_2;
-    void* result = ((void* (*)(void*, u32*))getData__13JAUSoundTableCF10JAISoundID)(table, &soundID);
-    u32 typeSoundID = *(u32*)param_2;
-    u8 typeID = ((u8 (*)(void*, u32*))getTypeID__13JAUSoundTableCF10JAISoundID)(*(void* volatile*)((char*)this_ + 0xc), &typeSoundID);
-    if (result != 0) {
+extern "C" s32 fn_8045AAAC(const SoundInfo_8045A640* info, JAISoundID soundID) {
+    u8* data = (u8*)info->mSoundTable->getData(soundID);
+    u8 typeID = info->mSoundTable->getTypeID(soundID);
+    if (data != 0) {
         switch (typeID) {
-        case 0x11: return *(s32*)((char*)result + 4);
-        case 0x10: return *(s32*)((char*)result + 4);
+        case 0x11:
+            return *(s32*)((char*)data + 0x4);
+        case 0x10:
+            return *(s32*)((char*)data + 0x4);
+        default:
+            break;
         }
     }
     return -1;
