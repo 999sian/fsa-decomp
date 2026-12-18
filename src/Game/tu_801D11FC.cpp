@@ -121,12 +121,6 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053F01C * distance;
 }
 
-// Unsigned difference between two angles, as a fraction of half a turn.
-static inline f32 angleGap(s16 a, s16 b) {
-    s16 diff = a - b;
-    f32 gap = __fabsf((f32)diff);
-    return 0.000030517578125f * gap;
-}
 
 #pragma opt_propagation off
 extern "C" void fn_801D11FC(u8* this_)
