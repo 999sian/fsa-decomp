@@ -1632,7 +1632,7 @@ static inline void CopySwapNibble802F(u8* dst, const u8* src, u32 i) {
 }
 static inline void LoadTiles802F(u8* this_, u8* dst, const u8* src, u32 srcOff, u32 len) {
     const u8* input = UnpackResource802F(this_, src) + srcOff;
-    for (u32 i = 0; i < len; i++) {
+    for (s32 i = 0; (u32)i < len; i++) {
         CopySwapNibble802F(dst, input, i);
     }
     DCFlushRange(dst, len);
@@ -1645,25 +1645,28 @@ static inline s32 ResourceSize802F(const u8* src) {
     return (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
 }
 extern "C" void fn_802F9714(u8* this_, const u8* src, u32 a, s32 idx, u8* dst, u32 size) {
-    s32 len;
-    const u8* base;
+    int len;
     if (size == 0) {
-        s32 r;
-        if (JKRDecomp::checkCompressed((u8*)src)) {
-            r = (src[4] << 24) | (src[5] << 16) | (src[6] << 8) | src[7];
+        int type = JKRDecomp::checkCompressed((u8*)src);
+        int r;
+        if (type != 0) {
+            const u8* header = src + 4;
+            u32 packed = (header[0] << 24) | (header[1] << 16) | (header[2] << 8) | header[3];
+            r = packed;
         } else {
-            r = (*(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4))->getResSize(src);
+            JKRArchive* archive = *(JKRArchive**)((u8*)lbl_8053AAF8 + 0xa4);
+            u32 found = archive->getResSize(src);
+            r = found;
         }
-        if (r < 0) len = 0x8000;
-        else len = r;
-    } else len = size;
-    dst = ((u8**)(this_ + 0x88))[idx] + (u32)dst;
-    if (JKRDecomp::checkCompressed((u8*)src)) {
-        JKRDecomp::decode((u8*)src, *(u8**)(this_ + 0xf8), 0x8000, 0);
-        base = *(u8**)(this_ + 0xf8);
-    } else base = src;
-    base += a;
-    CopySwapNibbles802F(dst, base, len);
+        if (r < 0) {
+            len = 0x8000;
+        } else {
+            len = r;
+        }
+    } else {
+        len = size;
+    }
+    LoadTiles802F(this_, ((u8**)(this_ + 0x88))[idx] + (u32)dst, src, a, len);
 }
 
 extern f32 lbl_80541518;
