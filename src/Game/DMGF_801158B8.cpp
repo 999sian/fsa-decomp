@@ -37,9 +37,7 @@ extern f32 lbl_8053C6D0;
 extern const f32 lbl_8053C6DC;
 extern f32 lbl_8053C6E0;
 extern "C" JGeometry::TVec3<f32>* GetPlayerPosition(s32 i);
-typedef const char PushSelf;
-typedef const JGeometry::TVec3<f32> PushPos;
-extern "C" void fn_80115BC4(PushSelf* p, PushPos* a, JGeometry::TVec3<f32>* b);
+extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* b);
 extern "C" void fn_8023DFF4(s32 i, JGeometry::TVec3<f32>* pos);
 extern "C" void fn_80230498(s32 i, JGeometry::TVec3<f32>* pos, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801D1C18(void* p);
@@ -213,7 +211,7 @@ static inline void DMGF_CalcPush(char* p, const JGeometry::TVec3<f32>* v, JGeome
 }
 
 #pragma gen_fsel on
-extern "C" void fn_80115BC4(PushSelf* p, PushPos* a, JGeometry::TVec3<f32>* out) {
+extern "C" void fn_80115BC4(const char* p, const JGeometry::TVec3<f32>* a, JGeometry::TVec3<f32>* out) {
     JGeometry::TVec3<f32> dir;
     JGeometry::TVec3<f32> b;
 
@@ -226,9 +224,14 @@ extern "C" void fn_80115BC4(PushSelf* p, PushPos* a, JGeometry::TVec3<f32>* out)
             dir.sub(*(const JGeometry::TVec3<f32>*)(p + 0xc), *a);
             dir.z = 0.0f;
             dir.normalize();
-            f32 s = d;
-            s -= t;
-            s = s >= 0.0f ? t : d;
+            f32 w = d;
+            w -= t;
+            f32 s;
+            if (w >= 0.0f) {
+                s = t;
+            } else {
+                s = d;
+            }
             dir.scale(s);
         }
     }
