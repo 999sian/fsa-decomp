@@ -1519,6 +1519,14 @@ extern "C" u8 fn_800CB428(u8* p, s32 idx) {
     return 0xff;
 }
 
+extern "C" J3DTevStage fn_800CB460(const J3DMaterialFactory* self, int idx, int stage) {
+    J3DMaterialInitData* initData = &((J3DMaterialInitData*)self->mInitData)[self->mMatRemapTable[idx]];
+    if (initData->mTevStageInfoIndex[stage] != 0xffff) {
+        return J3DTevStage(((J3DTevStageInfo*)self->unk_0C[17])[initData->mTevStageInfoIndex[stage]]);
+    }
+    return J3DTevStage();
+}
+
 struct J3DTevSwapModeInfo {
     u8 mRasSel; // _00
     u8 mTexSel; // _01
