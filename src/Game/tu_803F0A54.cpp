@@ -2296,11 +2296,9 @@ static inline void tu803F_setRowAlphas(T803FC46C* menu, s32 row, u8* base, const
     u8* alphas = (u8*)menu;
     alphas += row * 6;
     tags += row * 6;
-    for (s32 i = 0; i < 6; i++, tags++) {
-        J2DPane* pane = menu->screen->search(*tags);
-        s32 index = i;
-        index += 0x273;
-        pane->setAlpha((u8)(alphas[index] * rate));
+    for (s32 i = 0; i < 6; i++, alphas++) {
+        f32 alpha = ((T803FC46C*)alphas)->rowAlpha[0][0];
+        menu->screen->search(tags[i])->setAlpha((u8)(alpha * rate));
     }
 }
 
