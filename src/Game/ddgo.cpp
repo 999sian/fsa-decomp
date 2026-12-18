@@ -294,6 +294,8 @@ extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern s32 lbl_8053ABE0;
 
+static inline char* DdgoFindActor(s32 id) { return ActorPool_GetByHandle(GetActorPool(), id); }
+
 struct Handles_ddgo { u8 pad[0x29c]; void* h[2]; };
 // DDGO destructor
 extern void* lbl_804A3334[];
@@ -416,38 +418,26 @@ extern "C" void fn_801ACCF0(char* t) {
         break;
     }
 }
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_801ACFF4(void* this_) {
-    f32* table;
     char* t=(char*)this_;
-    f32 centerY, centerX;
     f32 left;
     f32 top;
     f32 right;
     f32 bottom;
     f32 x, y;
     y=*(f32*)(t+0x10); x=*(f32*)(t+0xc);
-    table=lbl_804A3108;
     left=*(f32*)(t+0x60);top=*(f32*)(t+0x64);right=*(f32*)(t+0x68);bottom=*(f32*)(t+0x6c);
     f32 p[3], q[3];
-    s32 dir, handle;
-    char* other;
     fn_8030C210(*(void**)((char*)lbl_8053AB10+0x24),t+0xc);
     left+=x; top+=y; right+=x; bottom+=y;
-    f32 scale=lbl_8053E7D0;
-    if (*(s32*)(t+0x294)==1) scale=lbl_8053E7E8;
-    {
-        f32* boxes=table+16;
-        f32* box=boxes+*(s32*)(t+0x98)*4;
-        f32 l=box[0], topEdge=box[1], b=box[3], r=box[2];
-        l=scale*l;topEdge=scale*topEdge;b=scale*b;
-        *(f32*)(t+0x60)=l;*(f32*)(t+0x64)=topEdge;
-        *(f32*)(t+0x68)=scale*r;*(f32*)(t+0x6c)=b;
-    }
+    f32 bodyScale=1.0f;
+    if (*(s32*)(t+0x294)==1) bodyScale=1.75f;
+    DdgoSetBox(t,sBodyBox,bodyScale);
     *(JGeometry::TBox2<f32>*)(t+0x80)=*(JGeometry::TBox2<f32>*)(t+0x60);
-    fn_801F71A4((f32*)(t+0x3c),*(f32*)(t+0x268),lbl_8053E7EC,lbl_8053E7D0);
-    fn_801F71A4((f32*)(t+0x40),*(f32*)(t+0x26c),lbl_8053E7EC,lbl_8053E7D0);
-    fn_801F71A4((f32*)(t+0x274),*(f32*)(t+0x280),lbl_8053E7F0,lbl_8053E7F0);
+    fn_801F71A4((f32*)(t+0x3c),*(f32*)(t+0x268),0.3f,1.0f);
+    fn_801F71A4((f32*)(t+0x40),*(f32*)(t+0x26c),0.3f,1.0f);
+    fn_801F71A4((f32*)(t+0x274),*(f32*)(t+0x280),0.1f,0.1f);
     fn_801F3D94(t,0);
     *(f32*)(t+0x278)=*(f32*)(t+0x274);
     ((JGeometry::TVec3f*)(t+0xc))->add(*(JGeometry::TVec3f*)(t+0x3c));
@@ -455,15 +445,15 @@ extern "C" void fn_801ACFF4(void* this_) {
         fn_801F2B7C(t,-100,-1,1);
     fn_801EF510(t);
     u8 hit=fn_801F2618(t,0,0);
-    y=lbl_8053E7F4*(left-right)+right;
-    x=lbl_8053E7F4*(top-bottom)+bottom;
+    y=0.5f*(left-right)+right;
+    x=0.5f*(top-bottom)+bottom;
     for (s32 i=0;i<4;i++) {
         s32 id=fn_801F285C(t,0,0,0,i);
         if (id>=0) {
             f32 pt[2]; pt[0]=y;pt[1]=x;
             if (fn_80237948(id,pt)) {
-                SpawnParticleEffect(*(u32*)(t+4),t+0xc,lbl_8053E7D0,0x117,0,1,0,0,1);
-                SpawnParticleEffect(*(u32*)(t+4),t+0xc,lbl_8053E7D0,0x118,0,1,0,0,1);
+                SpawnParticleEffect(*(u32*)(t+4),t+0xc,1.0f,0x117,0,1,0,0,1);
+                SpawnParticleEffect(*(u32*)(t+4),t+0xc,1.0f,0x118,0,1,0,0,1);
                 fn_801F0E34(t,0x400d1,0);
             }
         }
@@ -473,18 +463,13 @@ extern "C" void fn_801ACFF4(void* this_) {
         fn_80458FF0(lbl_8053AF80,0x1000004,0,0);
         *(s32*)(t+0x230)=1;
     case 1:
-        DdgoSetVelocity(t,lbl_8053E7F8,lbl_8053E7FC);
-        f32 one=lbl_8053E7D0;
-        f32 range=lbl_8053E800;
-        u32* seed=(u32*)((char*)lbl_8053AAF8+0xb4);
-        *seed=*seed*0x19660d+0x3c6ef35f;
-        u32 bits=(*seed>>9)|0x3f800000;
-        *(s32*)(t+0x23c)=(s32)(range*(*(f32*)&bits-one))+50;
+        DdgoSetSpeed(t,0.7f);
+        *(s32*)(t+0x23c)=(s32)(50.0f*DdgoRandomF())+50;
         *(s32*)(t+0xbc)=3;
         if (*(s32*)(t+0x294)==1) *(s32*)(t+0xbc)=4;
-        if (*(s32*)(t+0x244)==0 && (*(s32*)(t+0x250)=*(s32*)(t+0x250)+1, *(s32*)(t+0x250)>3) && DdgoRandom()<lbl_8053E7F4) {
+        if (*(s32*)(t+0x244)==0 && (*(s32*)(t+0x250)=*(s32*)(t+0x250)+1, *(s32*)(t+0x250)>3) && DdgoRandomF()<0.5f) {
             s32 out=-1;
-            dir=*(s32*)(t+0x98);
+            s32 dir=*(s32*)(t+0x98);
             *(s32*)(t+0x250)=0;
             if (*(s32*)(t+0x294)==1) {
                 s32 frame=*(s32*)(t+0x258);
@@ -499,34 +484,34 @@ extern "C" void fn_801ACFF4(void* this_) {
             if (*(s32*)(t+0x294)==1 &&
                 ((dir==1 && *(s32*)(t+0x98)==0) || (dir==0 && *(s32*)(t+0x98)==1))) {
                 DdgoChangeState(t,4); *(s32*)(t+0x230)=3;
-            } else if(DdgoRandom()<lbl_8053E804) *(s32*)(t+0x230)=10;
+            } else if(DdgoRandomF()<0.2f) *(s32*)(t+0x230)=10;
             break;
         }
         DdgoChangeState(t,0); *(s32*)(t+0x230)=2;
     case 2:
         if (!hit && *(s32*)(t+0x23c)!=0) break;
         *(s32*)(t+0x98)^=2;
-        if(DdgoRandom()<lbl_8053E7F4) *(s32*)(t+0x98)^=1;
+        if(DdgoRandomF()<0.5f) *(s32*)(t+0x98)^=1;
         p[0]=*(f32*)(t+0xc); p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
-        DdgoSetVelocity(t,lbl_8053E808,lbl_8053E80C);
+        DdgoSetSpeed(t,16.0f);
         ((JGeometry::TVec3f*)(t+0xc))->add(*(JGeometry::TVec3f*)(t+0x268));
         if(fn_801F2618(t,0,0)) *(s32*)(t+0x98)^=1;
         *(f32*)(t+0xc)=p[0];*(f32*)(t+0x10)=p[1];*(f32*)(t+0x14)=p[2];
         if (*(s32*)(t+0x294)==1) {
-            dir=DdgoOldDirection(t);
+            s32 dir=DdgoOldDirection(t);
             if ((dir==1 && *(s32*)(t+0x98)==0) || (dir==0 && *(s32*)(t+0x98)==1)) {
                 DdgoChangeState(t,4); *(s32*)(t+0x230)=3;break;
             }
         }
         *(s32*)(t+0x238)=2;
-        DdgoSetVelocity(t,lbl_8053E7F8,lbl_8053E7FC);
+        DdgoSetSpeed(t,0.7f);
         *(s32*)(t+0x230)=1;break;
     case 3:
-        DdgoStop(t);
+        DdgoHalt(t);
         if (!*(u8*)(t+0x298)) break;
         *(s32*)(t+0x230)=4;
     case 4:
-        DdgoStop(t); DdgoChangeState(t,1);
+        DdgoHalt(t); DdgoChangeState(t,1);
         if(!*(u8*)(t+0x298)) break;
         *(s32*)(t+0x23c)=120;*(s32*)(t+0x230)=5;
     case 5:
@@ -534,100 +519,101 @@ extern "C" void fn_801ACFF4(void* this_) {
             if(*(s32*)(t+0x23c)==1) {
                 p[0]=*(f32*)(t+0xc);p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
                 if(*(s32*)(t+0x294)==1) {
-                    f32* offsets=table+8; f32* offset=offsets+*(s32*)(t+0x98)*2;
-                    p[0]+=offset[0];p[1]+=offset[1];
+                    p[0]+=sBigBombOffset[*(s32*)(t+0x98)][0];
+                    p[1]+=sBigBombOffset[*(s32*)(t+0x98)][1];
                 } else {
-                    f32* offset=table+*(s32*)(t+0x98)*2;
-                    p[0]+=offset[0];p[1]+=offset[1];
+                    p[0]+=sBombOffset[*(s32*)(t+0x98)][0];
+                    p[1]+=sBombOffset[*(s32*)(t+0x98)][1];
                 }
-                *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),0x4444474f,*(u32*)(t+4),p,(*(s32*)(t+0x294)<<4)|1,-1,-1);
-                handle=*(s32*)(t+0x260);
+                *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),'DDGO',*(u32*)(t+4),p,(*(s32*)(t+0x294)<<4)|1,-1,-1);
+                s32 handle=*(s32*)(t+0x260);
                 if(handle<0) break;
-                other=ActorPool_GetByHandle(GetActorPool(),handle);
+                char* other=ActorPool_GetByHandle(GetActorPool(),handle);
                 if(!other) {*(s32*)(t+0x260)=-1;break;}
                 *(s32*)(t+0x240)=120;
                 *(s32*)(other+0x98)=*(s32*)(t+0x98);
                 break;
             }
-            scale=lbl_8053E7D0;
-            if(*(s32*)(t+0x294)==1)scale=lbl_8053E810;
-            DdgoIndexedBox(t,table+32,*(s32*)(t+0x98),scale);
-            *(s32*)(t+0x264)=fn_801F2718(t,0x48424d42);
-            handle=*(s32*)(t+0x264);
+            f32 scale=1.0f;
+            if(*(s32*)(t+0x294)==1)scale=1.2f;
+            DdgoSetBox(t,sMouthBox,scale);
+            *(s32*)(t+0x264)=fn_801F2718(t,'HBMB');
+            s32 handle=*(s32*)(t+0x264);
             if(handle<0)break;
-            other=ActorPool_GetByHandle(GetActorPool(),handle);
+            char* other=ActorPool_GetByHandle(GetActorPool(),handle);
             if(!other || *(u16*)(other+0x94))break;
             if(*(s32*)(t+0x294)==1 && *(u32*)(other+0x90)!=8 && *(u32*)(other+0x90)!=9)break;
-            if(*(s32*)(t+0x98)==ClassifyBamAngleToQuadrant((u16)(s32)(JMath::atanTable_.atan2_(*(f32*)(other+0xc)-*(f32*)(t+0xc),*(f32*)(other+0x10)-*(f32*)(t+0x10))*lbl_8053E814))) {
+            if(ClassifyBamAngleToQuadrant((u16)(s32)(JMath::atanTable_.atan2_(*(f32*)(other+0xc)-*(f32*)(t+0xc),*(f32*)(other+0x10)-*(f32*)(t+0x10))*10430.379f))==*(s32*)(t+0x98)) {
                 *(u8*)(other+0x280)=1;*(s32*)(t+0x230)=6;
             }
             break;
         }
         if(*(s32*)(t+0x240)==10) {
-            handle=*(s32*)(t+0x260);
+            s32 handle=*(s32*)(t+0x260);
             if(handle>=0) {
-                other=ActorPool_GetByHandle(GetActorPool(),handle);
+                char* other=ActorPool_GetByHandle(GetActorPool(),handle);
                 if(other){*(s32*)(t+0x260)=-1;*(s32*)(other+0x108)=0;}
             }
         }
         if(*(s32*)(t+0x240)==0) {*(s32*)(t+0x250)=0;*(s32*)(t+0x230)=8;}
         break;
-    case 6:
+    case 6: {
         DdgoChangeState(t,2);
-        handle=*(s32*)(t+0x264);
+        s32 handle=*(s32*)(t+0x264);
         if(handle>=0) {
-            other=ActorPool_GetByHandle(GetActorPool(),handle);
+            char* other=ActorPool_GetByHandle(GetActorPool(),handle);
             if(other && !*(u16*)(other+0x94)) {
                 f32 size=*(f32*)(other+0x274);
                 q[0]=*(f32*)(other+0xc);q[1]=*(f32*)(other+0x10);q[2]=*(f32*)(other+0x14);
                 p[0]=*(f32*)(t+0xc);p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
-                scale=lbl_8053E7D0;
-                if(*(s32*)(t+0x294)==1) scale=lbl_8053E7E0;
-                f32* offset=table+*(s32*)(t+0x98)*2;
-                p[0]+=scale*offset[0];p[1]+=scale*offset[1];
-                if(!(*(u32*)(t+0x98)&2))p[1]+=lbl_8053E818*scale;
-                fn_801F71A4(&q[0],p[0],lbl_8053E7EC,lbl_8053E81C);
-                fn_801F71A4(&q[1],p[1],lbl_8053E7EC,lbl_8053E81C);
-                fn_801F71A4(&size,lbl_8053E7D8,lbl_8053E7F4,lbl_8053E7F4);
+                f32 scale=1.0f;
+                if(*(s32*)(t+0x294)==1) scale=1.5f;
+                p[0]+=scale*sBombOffset[*(s32*)(t+0x98)][0];
+                p[1]+=scale*sBombOffset[*(s32*)(t+0x98)][1];
+                if(!(*(u32*)(t+0x98)&2))p[1]+=12.0f*scale;
+                fn_801F71A4(&q[0],p[0],0.3f,2.0f);
+                fn_801F71A4(&q[1],p[1],0.3f,2.0f);
+                fn_801F71A4(&size,0.0f,0.5f,0.5f);
                 *(JGeometry::TVec3f*)(other+0xc)=*(JGeometry::TVec3f*)q;
                 *(f32*)(other+0x274)=size;
             }
         }
         if(!*(u8*)(t+0x298))break;
-        handle=*(s32*)(t+0x264);
-        if(handle>=0) {
-            other=ActorPool_GetByHandle(GetActorPool(),handle);
+        s32 eaten=*(s32*)(t+0x264);
+        if(eaten>=0) {
+            char* other=ActorPool_GetByHandle(GetActorPool(),eaten);
             if(other && !*(u16*)(other+0x94))*(u8*)(other+0x11c)=0;
         }
         fn_801F0E34(t,0x5002b,0);
         *(s32*)(t+0x23c)=60;*(s32*)(t+0x230)=7;
+    }
     case 7:
         if(*(s32*)(t+0x23c)==1) {
-            f32 small=lbl_8053E81C; *(f32*)(t+0x274)=small;*(f32*)(t+0x278)=small;*(f32*)(t+0x27c)=small;
+            *(f32*)(t+0x274)=2.0f;*(f32*)(t+0x278)=2.0f;*(f32*)(t+0x27c)=2.0f;
             DdgoChangeState(t,3);
             *(s32*)(t+0x25c)-=1;
             if(*(s32*)(t+0x25c)<=0) {
                 s32 param=7;
                 if(*(s32*)(t+0x294)==1)param=13;
-                handle=Actor_CreateByID(GetActorPool(),0x48424d42,*(u32*)(t+4),(f32*)(t+0xc),param,-1,-1);
+                s32 handle=Actor_CreateByID(GetActorPool(),'HBMB',*(u32*)(t+4),(f32*)(t+0xc),param,-1,-1);
                 if(handle>=0) {
-                    other=ActorPool_GetByHandle(GetActorPool(),handle);
+                    char* other=ActorPool_GetByHandle(GetActorPool(),handle);
                     if(other) {
-                        if(*(s32*)(t+0x294)!=1) *(f32*)(other+0x27c)=lbl_8053E7E0;
-                        else *(f32*)(other+0x27c)=lbl_8053E820;
+                        if(*(s32*)(t+0x294)!=1) *(f32*)(other+0x27c)=1.5f;
+                        else *(f32*)(other+0x27c)=2.5f;
                     }
                 }
                 fn_80134DE4(lbl_8053AAF8,1,0);
             } else fn_801F0E34(t,0x40005,0);
         }
         if(*(s32*)(t+0x23c)==0) {
-            scale=lbl_8053E7D0;
-            if(*(s32*)(t+0x294)==1)scale=lbl_8053E81C;
-            if(*(f32*)(t+0x274)<lbl_8053E824) {
+            f32 scale=1.0f;
+            if(*(s32*)(t+0x294)==1)scale=2.0f;
+            if(*(f32*)(t+0x274)<1.1f) {
                 SpawnParticleEffect(*(u32*)(t+4),t+0xc,scale,lbl_8053A110[*(s32*)(t+0x98)],0,0,0,0,1);
                 if(*(s32*)(t+0x25c)>0) {
                     *(s32*)(t+0x250)=0;*(s32*)(t+0x23c)=63;*(s32*)(t+0x230)=11;
-                } else ((void(*)(void*))(*(void***)t)[9])(t);
+                } else ((Actor*)t)->v07();
             }
         }
         break;
@@ -636,7 +622,7 @@ extern "C" void fn_801ACFF4(void* this_) {
     case 9:
         if(*(u8*)(t+0x298)) {*(s32*)(t+0x250)=0;*(s32*)(t+0x230)=1;} break;
     case 10:
-        DdgoStop(t);*(s32*)(t+0x23c)=30;DdgoChangeState(t,0);
+        DdgoHalt(t);*(s32*)(t+0x23c)=30;DdgoChangeState(t,0);
         fn_801AE5AC(t);*(s32*)(t+0x230)=11;
     case 11:
         if(*(s32*)(t+0x23c)==0) {
@@ -647,9 +633,6 @@ extern "C" void fn_801ACFF4(void* this_) {
     }
     if(*(s32*)(t+0x230)!=11)fn_801AE5AC(t);
 }
-
-#pragma opt_propagation reset
-#pragma opt_lifetimes reset
 extern "C" void fn_801AE5AC(void* this_);
 extern void* lbl_8053AF80;
 extern "C" void fn_80458F9C(void* a, u32 b);
