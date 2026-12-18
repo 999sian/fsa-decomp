@@ -196,13 +196,12 @@ extern "C" void fn_8030C5F0(u8* p, s32 a, s32 b, s32 c, f32* out) {
     out[2] = 0.0f;
 }
 
-extern "C" void fn_8030C7C4(void* self, f32* pos, f32 size) {
-    int h = JUTVideo::getManager()->getEfbHeight();
-    int w = JUTVideo::getManager()->getFbWidth();
-    f32 hw = 0.5f * size;
-    f32 hh = 0.5f * (size * (f32)h / (f32)w);
-    u8* obj = *(u8**)(lbl_8053AB10 + 0x24);
-    ((JGeometry::TBox2f*)(obj + 0x180))->set(pos[0] - hw, pos[1] - hh, pos[0] + hw, pos[1] + hh);
+extern "C" void fn_8030C7C4(void* self, const f32* pos, f32 size) {
+    u16 w, h;
+    JUTVideo::getManager()->getBounds(w, h);
+    f32 hh = 0.5f * (size * (f32)(s32)h / (f32)(s32)w);
+    u8* obj = *(u8* const*)(lbl_8053AB10 + 0x24);
+    ((JGeometry::TBox2f*)(obj + 0x180))->set(pos[0] - 0.5f * size, pos[1] - hh, pos[0] + 0.5f * size, pos[1] + hh);
     obj[0x17e] = 1;
 }
 
