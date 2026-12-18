@@ -609,7 +609,9 @@ extern "C" void fn_8032F96C(char* this_) {
                 *(s32*)(this_ + 0x230) = 0;
                 break;
             }
-            case true:
+            case 2:
+            case 3:
+            case 8:
                 *(s32*)(this_ + 0x238) = 0;
                 *(s32*)(this_ + 0x240) = 1000;
                 *(u16*)(this_ + 0x29c) = fn_801F6874(fn_80230CFC(*(s32*)(this_ + 0x25c)));
