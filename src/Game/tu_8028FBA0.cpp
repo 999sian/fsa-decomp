@@ -3,6 +3,7 @@
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JParticle/JPAEmitter.h"
+#include "Game/PlayerWarp.h"
 
 #define U8(p, o) (*(u8*)((char*)(p) + (o)))
 #define U32(p, o) (*(u32*)((char*)(p) + (o)))
