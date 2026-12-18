@@ -69,6 +69,11 @@ static inline u8 enemyOutside(s32 room, void* pos, f32 margin) {
     return fn_801F6758(pos, room, margin);
 }
 
+// True when the actor is outside its room by more than `margin`.
+static inline u8 enemyIsOutside(char* this_, f32 margin) {
+    return fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), margin);
+}
+
 // True for the kinds that go after a player once they are thrown.
 static inline bool enemyChasesWhenThrown(char* this_) {
     switch (*(s32*)(this_ + 0x290)) {
