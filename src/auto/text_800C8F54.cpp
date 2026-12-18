@@ -1594,7 +1594,7 @@ extern "C" void fn_800CB6F0(J3DIndTevStage* out, u8* p, s32 idx, s32 stage) {
 }
 
 struct J3DIndTexCoordScaleInfo {
-    void operator=(const J3DIndTexCoordScaleInfo& other) { *(u32*)this = *(u32*)&other; }
+    void operator=(const J3DIndTexCoordScaleInfo& other) { __memcpy(this, &other, sizeof(J3DIndTexCoordScaleInfo)); }
 
     u8 mScaleS; // _00
     u8 mScaleT; // _01
