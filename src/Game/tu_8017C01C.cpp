@@ -1281,13 +1281,9 @@ extern "C" u8 fn_8017EB44(const f32* pos) {
 extern "C" u32 fn_8017EB94(const f32* param_1) {
     JGeometry::TVec3<f32> v1;
     JGeometry::TVec3<f32> v0;
-    f32 x, y, z;
-    y = ((volatile f32*)param_1)[1];
-    x = ((volatile f32*)param_1)[0];
-    z = lbl_8053DD28;
     void* p = *(void**)((char*)lbl_8053AB10 + 0x24);
     u32 result = 0;
-    v0.set(x, y, z);
+    v0.set(param_1[0], param_1[1], lbl_8053DD28);
     if (fn_8030C2A8(p, (f32*)&v0)) {
         v1.set(param_1[2], param_1[3], lbl_8053DD28);
         if (fn_8030C2A8(p, (f32*)&v1)) result = 1;
