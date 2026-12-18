@@ -956,23 +956,6 @@ inline s32 getModeInto(const char* p, s32& linked, s32& me) {
     if (target >= 0) return fn_8022CAF8(target);
     return S32(p, 0x120c);
 }
-inline BOOL isOutOfOrder(const char* p, s32& order, s32& linked, s32& n) {
-    s32 rank;
-    order = linkOrder(p);
-    if ((linked = S32(p, 0xd60)) < 0) {
-        rank = 0;
-    } else {
-        s32 i;
-        s32 c = 0;
-        for (i = 0, n = (s32)(u32)S32(p, 0x4); i < n; i++) {
-            if (linked == GetPlayerLinkTargetIndex(i)) {
-                c++;
-            }
-        }
-        rank = c + 1;
-    }
-    return order != rank;
-}
 inline BOOL isLinkOwnerOrdered(char* p) {
     s32 n;
     s32 linked;
