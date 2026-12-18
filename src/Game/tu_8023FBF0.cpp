@@ -1257,14 +1257,13 @@ s32 fn_80240628(char* p) {
 }
 u32 Player_GetLinkTargetIndex(char* p) { return S32(p, 0xd60); }
 s32 fn_8024064C(const char* p) { return fn_8022EA0C(*(const s32*)(p + 4)); }
-BOOL fn_80240670(char* __restrict self) {
-    char* p = self;
-    u8 bit = 1 << S32(p, 4);
-    if (!(U8(lbl_8053AAF8, 0x82) & bit) && S32(p, 0xd60) < 0) return 1;
-    if (getModeOwnerCached(p) == 4) {
-        return linkRankOwner(p);
+BOOL fn_80240670(const s32* p) {
+    u8 bit = 1 << p[1];
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && p[0xd60 / 4] < 0) return 1;
+    if (getModeConst(p) == 4) {
+        return linkIdxConst(p) != linkRankConst(p);
     }
-    return ((u32)S32(p, 0xd60) >> 31) ^ 1;
+    return ((u32)p[0xd60 / 4] >> 31) ^ 1;
 }
 BOOL Player_IsLinked(char* p) { return ((u32)S32(p, 0xd60) >> 31) ^ 1; }
 BOOL fn_80240818(char* p) {
