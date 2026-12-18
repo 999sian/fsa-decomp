@@ -64,11 +64,6 @@ struct EnemyVirt {
     virtual u8 v11();
 };
 
-// True when the position is outside the room by more than `margin`.
-static inline u8 enemyOutside(s32 room, void* pos, f32 margin) {
-    return fn_801F6758(pos, room, margin);
-}
-
 // True when the actor is outside its room by more than `margin`.
 static inline u8 enemyIsOutside(char* this_, f32 margin) {
     return fn_801F6758(this_ + 0xc, *(s32*)(this_ + 4), margin);
