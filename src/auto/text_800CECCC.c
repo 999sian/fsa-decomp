@@ -432,9 +432,8 @@ extern "C" void* fn_800CFB9C(void** self, unsigned char* data) {
 #pragma opt_lifetimes reset
 extern "C" void fn_800CFCC4(void* loader, void* anm, const JUTDataFileHeader* header) {
     void fn_800D044C(void**, void*, const void*);
-    u32 count = header->mBlockNum;
     const JUTDataBlockHeader* block = &header->mFirstBlock;
-    for (u32 i = 0; i < count; i++) {
+    for (u32 i = 0; i < header->mBlockNum; i++) {
         switch (block->mType) {
         case 0x414e4b31:
             fn_800CFE2C(loader, (J3DAnmTransformKey*)anm, (const J3DAnmTransformKeyData*)block);
