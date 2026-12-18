@@ -1577,6 +1577,31 @@ extern "C" u32 fn_802D7B34(char* p, s32 index, s32 digit) {
     return (mask & value) >> shift;
 }
 #pragma opt_propagation reset
+static inline s32 roomFlagIndex(s32 index) {
+    return index < 8 ? 0 : index - 7;
+}
+static inline void setRoomDigit(char* p, s32 index, s32 digit, u32 value) {
+    s32 shift;
+    s32 idx;
+    idx = index < 8 ? 0 : index - 7;
+    shift = 60 - digit * 4;
+    u64 mask = (u64)15 << shift;
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] &= mask ^ (u64)-1;
+    mask = (u64)value << shift;
+    rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx] |= mask;
+}
+static inline u32 getRoomDigit(char* p, s32 index, s32 digit) {
+    s32 shift;
+    s32 idx;
+    idx = index < 8 ? 0 : index - 7;
+    shift = 60 - digit * 4;
+    u64 mask = (u64)15 << shift;
+    RoomArrays* rooms = *(RoomArrays**)(*(char**)(lbl_8053AAF8 + 4) + 0x0C);
+    u64 value = rooms->flags1048[*(s32*)(p + 0x18)][*(s32*)(p + 0x14)][idx];
+    return (mask & value) >> shift;
+}
 extern "C" void fn_802D7BE8(char* p, s32 index, s32 digit, u32 value) {
     s32 shift;
     s32 idx;
