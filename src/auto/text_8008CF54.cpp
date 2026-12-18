@@ -77,29 +77,59 @@ void operator delete(void *p);
 
 #include "JSystem/JUtility/JUTGamePad.h"
 
-
-extern "C" void* fn_8008CF54(u8* this_, s32 param_2) {
-    __ct__11JKRDisposerFv(this_);
-    *(u32*)this_ = (u32)lbl_80499490;
-    fn_8008D910(this_ + 0x18);
-    fn_8008DADC((u32*)(this_ + 0x48));
-    fn_8008DADC((u32*)(this_ + 0x58));
-    fn_8008DE64((u32*)(this_ + 0x68), (int)this_);
-    __ct__10JSUPtrLinkFPv(this_ + 0x80, this_);
-    this_[0x98] = 0;
-    *(s16*)(this_ + 0x7c) = (s16)param_2;
-    if (*(s16*)(this_ + 0x7c) >= 0) {
-        lbl_8053A924[param_2]++;
-        fn_8008D0D4();
+#pragma opt_propagation off
+static inline void* JUTGamePad_construct(s32 port, u8* pad) {
+    u8* self;
+    __ct__11JKRDisposerFv(pad);
+    *(u32*)pad = (u32)lbl_80499490;
+    fn_8008D910(pad + 0x18);
+    fn_8008DADC((u32*)(pad + 0x48));
+    fn_8008DADC((u32*)(pad + 0x58));
+    fn_8008DE64((u32*)(pad + 0x68), (int)pad);
+    __ct__10JSUPtrLinkFPv(pad + 0x80, pad);
+    self = pad;
+    pad[0x98] = 0;
+    *(s16*)(pad + 0x7c) = port;
+    if (*(s16*)(pad + 0x7c) >= 0) {
+        lbl_8053A924[port]++;
     }
-    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, this_ + 0x80);
-    fn_8008D538(this_);
-    *(u32*)(this_ + 0x90) = 0;
-    *(u32*)(this_ + 0x94) = 0;
-    fn_8008D148((int)this_);
-    return this_;
+    fn_8008D0D4(self);
+    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, pad + 0x80);
+    fn_8008D538(pad);
+    *(u32*)(pad + 0x90) = 0;
+    *(u32*)(pad + 0x94) = 0;
+    fn_8008D148((int)pad);
+    return pad;
 }
+#pragma opt_propagation reset
 
+#pragma opt_propagation off
+extern "C" void* fn_8008CF54(u8* this_, s32 param_2) {
+    u8* self;
+    s32 port = param_2;
+    u8* pad = this_;
+    __ct__11JKRDisposerFv(pad);
+    *(u32*)pad = (u32)lbl_80499490;
+    fn_8008D910(pad + 0x18);
+    fn_8008DADC((u32*)(pad + 0x48));
+    fn_8008DADC((u32*)(pad + 0x58));
+    fn_8008DE64((u32*)(pad + 0x68), (int)pad);
+    __ct__10JSUPtrLinkFPv(pad + 0x80, pad);
+    self = pad;
+    pad[0x98] = 0;
+    *(s16*)(pad + 0x7c) = port;
+    if (*(s16*)(pad + 0x7c) >= 0) {
+        lbl_8053A924[port]++;
+    }
+    fn_8008D0D4(self);
+    append__10JSUPtrListFP10JSUPtrLink((void*)lbl_8052E8A0, pad + 0x80);
+    fn_8008D538(pad);
+    *(u32*)(pad + 0x90) = 0;
+    *(u32*)(pad + 0x94) = 0;
+    fn_8008D148((int)pad);
+    return pad;
+}
+#pragma opt_propagation reset
 extern "C" void* dtor_8008D028(void* this_, s16 freeFlag) {
     if (this_ != 0) {
         char* p = (char*)this_;
