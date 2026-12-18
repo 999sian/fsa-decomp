@@ -1023,7 +1023,14 @@ void JPADrawPoint(JPAEmitterWorkData *work, JPABaseParticle *ptcl)
     GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
 }
 
+static inline void drawLineVertex(const JGeometry::TVec3f &pos, f32 s, f32 t)
+{
+    GXPosition3f32(pos.x, pos.y, pos.z);
+    GXTexCoord2f32(s, t);
+}
+
 // incorrect scheduling and regswaps for the GXPosition stuff
+#pragma opt_cse on
 void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 {
     if (particle->checkStatus(JPAEMIT_EnableDeleteEmitter) != 0)
@@ -1044,16 +1051,13 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
     GXBegin(GX_LINES, GX_VTXFMT1, 2);
     GXPosition3f32(position1.x, position1.y, position1.z);
     GXTexCoord2f32(0.0f, 0.0f);
-    f32 x = position2.x, y = position2.y, z = position2.z;
-    f32 v = 1.0f;
-    GXPosition3f32(x, y, z);
-    GXTexCoord2f32(0.0f, v);
+    GXPosition3f32(position2.x, position2.y, position2.z);
+    GXTexCoord2f32(0.0f, 1.0f);
     GXEnd();
 
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
     GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
 }
-
 static JPANode<JPABaseParticle> *getNext(JPANode<JPABaseParticle> *node) { return node->getNext(); }
 
 static JPANode<JPABaseParticle> *getPrev(JPANode<JPABaseParticle> *node) { return node->getPrev(); }
