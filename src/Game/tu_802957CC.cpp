@@ -950,10 +950,11 @@ static inline u8 houseIsClearIn(char* self, f32 x0, f32 y0, f32 x1, f32 y1) {
 
 // Same, from the block's own box.
 static inline u8 houseIsClearBox(char* self) {
-    f32 x0 = *(f32*)(self + 0x60);
-    f32 x1 = *(f32*)(self + 0x68);
-    f32 y0 = *(f32*)(self + 0x64);
-    f32 y1 = *(f32*)(self + 0x6c);
+    f32 y1, x1, y0, x0;
+    x0 = *(f32*)(self + 0x60);
+    x1 = *(f32*)(self + 0x68);
+    y0 = *(f32*)(self + 0x64);
+    y1 = *(f32*)(self + 0x6c);
     x0 += *(f32*)(self + 0xc);
     x1 += *(f32*)(self + 0xc);
     y0 += *(f32*)(self + 0x10);
