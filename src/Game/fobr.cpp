@@ -87,42 +87,27 @@ extern "C" const f32 lbl_8053F9B8;
 extern "C" const f32 lbl_8053F9BC;
 extern "C" const f32 lbl_8053F9C0;
 extern "C" const f32 lbl_8053F9C4;
-#pragma opt_propagation off
+#pragma opt_propagation on
 extern "C" void fn_8020B434(u8* this_) {
     if (*(s32*)(this_ + 0x248) == 1) {
         fn_801F0E34(this_, 0x400d8, 0);
-        f32 a;
-        f32 s;
-        f32 b;
-        f32 sn;
-        f32 cs;
-        s32 idx;
-        const JMathSinCos* tbl;
-        a = lbl_8053F9B8;
-        tbl = sincosTable___5JMath;
-        b = lbl_8053F9BC;
-        *(f32*)(this_ + 0x60) = a;
-        *(f32*)(this_ + 0x64) = a;
-        *(f32*)(this_ + 0x68) = b;
-        *(f32*)(this_ + 0x6c) = b;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
-        idx = (((*(u16*)(this_ + 0x94) & 3) << 14) - 0x6000) >> 5 & 0x7ff;
-        sn = tbl[idx].first;
-        cs = tbl[idx].second;
-        s = lbl_8053F9C0;
-        sn = sn * s;
-        cs = s * cs;
-        *(f32*)(this_ + 0x3c) = sn;
-        *(f32*)(this_ + 0x40) = cs;
-        *(f32*)(this_ + 0x44) = lbl_8053F9C4;
+        f32* box = (f32*)(this_ + 0x60);
+        box[0] = 1.0f;
+        box[1] = 1.0f;
+        box[2] = -1.0f;
+        box[3] = -1.0f;
+        box[4] = box[0];
+        box[5] = box[1];
+        box[6] = box[2];
+        box[7] = box[3];
+        s16 angle = ((*(u16*)(this_ + 0x94) & 3) << 14) - 0x6000;
+        JGeometry::TVec2<f32> dir(JMASSin(angle), JMASCos(angle));
+        dir.scale(2.4f);
+        ((JGeometry::TVec3<f32>*)(this_ + 0x3c))->set(dir.x, dir.y, 0.0f);
         *(u32*)(this_ + 0x24c) = 0;
         *(u32*)(this_ + 0x248) = 2;
     }
 }
-#pragma opt_propagation reset
 extern "C" const f32 lbl_8053F9C8;
 extern "C" const f32 lbl_8053F9CC;
 extern "C" void fn_8020B500(u8* param_1) {
@@ -416,3 +401,4 @@ extern "C" void* fn_8020BE40(void* this_) {
 
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "Game/ItemBase.h"
+#include "JSystem/JMath/JMath.h"
