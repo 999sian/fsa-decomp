@@ -455,154 +455,157 @@ extern f32 lbl_8053F444;
 extern f32 lbl_8053F448;
 extern "C" u8 fn_801DA904(void* p);
 extern "C" s32 fn_801DA96C(void* p);
-extern "C" void fn_801DE12C(u8* this_) {
-    switch (*(s32*)(this_ + 0x248)) {
+// Set the hit and contact bounds for the current animation frame, mirroring them when needed.
+extern "C" void fn_801DE12C(u8* actor) {
+    JGeometry::TBox2f& hitBox = *(JGeometry::TBox2f*)(actor + 0x60);
+    JGeometry::TBox2f& contactBox = *(JGeometry::TBox2f*)(actor + 0x70);
+    switch (*(s32*)(actor + 0x248)) {
     case 0:
     case 1:
     case 2:
     case 3:
     case 19:
     case 20:
-        *(f32*)(this_ + 0x60) = 1.0f;
-        *(f32*)(this_ + 0x64) = 1.0f;
-        *(f32*)(this_ + 0x68) = -1.0f;
-        *(f32*)(this_ + 0x6c) = -1.0f;
-        *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-        *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-        *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
+        hitBox.i.x = 1.0f;
+        hitBox.i.y = 1.0f;
+        hitBox.f.x = -1.0f;
+        hitBox.f.y = -1.0f;
+        contactBox.i.x = hitBox.i.x;
+        contactBox.i.y = hitBox.i.y;
+        contactBox.f.x = hitBox.f.x;
+        contactBox.f.y = hitBox.f.y;
         return;
     }
 
-    switch (fn_801DA96C(this_ + 0x2a8)) {
+    switch (fn_801DA96C(actor + 0x2a8)) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 11: case 12:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -16.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -16.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 16.0f;
         break;
     case 6: case 7:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -22.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 10.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -22.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 10.0f;
         break;
     case 8:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -25.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 7.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -25.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 7.0f;
         break;
     case 9:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -28.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 4.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -28.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 4.0f;
         break;
     case 10:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -31.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 1.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -31.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 1.0f;
         break;
     case 13: case 14: case 15: case 16:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -48.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -48.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 16.0f;
         break;
     case 17: case 23:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -40.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -40.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 16.0f;
         break;
     case 18: case 19: case 20: case 21: case 22:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -32.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -32.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 16.0f;
         break;
     case 24:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -52.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -52.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = 16.0f;
         break;
     case 25:
-        *(f32*)(this_ + 0x60) = -41.0f;
-        *(f32*)(this_ + 0x64) = -41.0f;
-        *(f32*)(this_ + 0x68) = 6.0f;
-        *(f32*)(this_ + 0x6c) = 9.0f;
+        hitBox.i.x = -41.0f;
+        hitBox.i.y = -41.0f;
+        hitBox.f.x = 6.0f;
+        hitBox.f.y = 9.0f;
         break;
     case 26:
-        *(f32*)(this_ + 0x60) = -41.0f;
-        *(f32*)(this_ + 0x64) = -47.0f;
-        *(f32*)(this_ + 0x68) = 6.0f;
-        *(f32*)(this_ + 0x6c) = 3.0f;
+        hitBox.i.x = -41.0f;
+        hitBox.i.y = -47.0f;
+        hitBox.f.x = 6.0f;
+        hitBox.f.y = 3.0f;
         break;
     case 27:
-        *(f32*)(this_ + 0x60) = -38.0f;
-        *(f32*)(this_ + 0x64) = -61.0f;
-        *(f32*)(this_ + 0x68) = 8.0f;
-        *(f32*)(this_ + 0x6c) = -8.0f;
+        hitBox.i.x = -38.0f;
+        hitBox.i.y = -61.0f;
+        hitBox.f.x = 8.0f;
+        hitBox.f.y = -8.0f;
         break;
     case 28:
-        *(f32*)(this_ + 0x60) = -38.0f;
-        *(f32*)(this_ + 0x64) = -66.0f;
-        *(f32*)(this_ + 0x68) = 10.0f;
-        *(f32*)(this_ + 0x6c) = -12.0f;
+        hitBox.i.x = -38.0f;
+        hitBox.i.y = -66.0f;
+        hitBox.f.x = 10.0f;
+        hitBox.f.y = -12.0f;
         break;
     case 29:
-        *(f32*)(this_ + 0x60) = -35.0f;
-        *(f32*)(this_ + 0x64) = -68.0f;
-        *(f32*)(this_ + 0x68) = 14.0f;
-        *(f32*)(this_ + 0x6c) = -16.0f;
+        hitBox.i.x = -35.0f;
+        hitBox.i.y = -68.0f;
+        hitBox.f.x = 14.0f;
+        hitBox.f.y = -16.0f;
         break;
     case 30:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -72.0f;
-        *(f32*)(this_ + 0x68) = 24.0f;
-        *(f32*)(this_ + 0x6c) = -36.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -72.0f;
+        hitBox.f.x = 24.0f;
+        hitBox.f.y = -36.0f;
         break;
     case 31:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -76.0f;
-        *(f32*)(this_ + 0x68) = 28.0f;
-        *(f32*)(this_ + 0x6c) = -36.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -76.0f;
+        hitBox.f.x = 28.0f;
+        hitBox.f.y = -36.0f;
         break;
     case 32:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -68.0f;
-        *(f32*)(this_ + 0x68) = 28.0f;
-        *(f32*)(this_ + 0x6c) = -28.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -68.0f;
+        hitBox.f.x = 28.0f;
+        hitBox.f.y = -28.0f;
         break;
     case 33:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -60.0f;
-        *(f32*)(this_ + 0x68) = 28.0f;
-        *(f32*)(this_ + 0x6c) = -20.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -60.0f;
+        hitBox.f.x = 28.0f;
+        hitBox.f.y = -20.0f;
         break;
     case 34: case 35: case 36: case 37: case 38: case 39: case 40:
     case 41: case 42: case 43: case 44: case 45: case 46: case 47:
-        *(f32*)(this_ + 0x60) = -24.0f;
-        *(f32*)(this_ + 0x64) = -36.0f;
-        *(f32*)(this_ + 0x68) = 28.0f;
-        *(f32*)(this_ + 0x6c) = 16.0f;
+        hitBox.i.x = -24.0f;
+        hitBox.i.y = -36.0f;
+        hitBox.f.x = 28.0f;
+        hitBox.f.y = 16.0f;
         break;
     }
 
-    if (*(f32*)(this_ + 0x68) - *(f32*)(this_ + 0x60) > 0.0f &&
-        (*(u32*)(this_ + 0x230) & 0x2000) && fn_801DA904(this_ + 0x2a8)) {
-        f32 x0 = *(f32*)(this_ + 0x60);
-        f32 x1 = *(f32*)(this_ + 0x68);
-        *(f32*)(this_ + 0x60) = -x1;
-        *(f32*)(this_ + 0x68) = -x0;
+    if (hitBox.f.x - hitBox.i.x > 0.0f &&
+        (*(u32*)(actor + 0x230) & 0x2000) && fn_801DA904(actor + 0x2a8)) {
+        f32 left = hitBox.i.x;
+        f32 right = hitBox.f.x;
+        hitBox.i.x = -right;
+        hitBox.f.x = -left;
     }
-    *(f32*)(this_ + 0x70) = *(f32*)(this_ + 0x60);
-    *(f32*)(this_ + 0x74) = *(f32*)(this_ + 0x64);
-    *(f32*)(this_ + 0x78) = *(f32*)(this_ + 0x68);
-    *(f32*)(this_ + 0x7c) = *(f32*)(this_ + 0x6c);
+    contactBox.i.x = hitBox.i.x;
+    contactBox.i.y = hitBox.i.y;
+    contactBox.f.x = hitBox.f.x;
+    contactBox.f.y = hitBox.f.y;
 }
 
 void __sinit_tu_801DD1AC_cpp(void) {}
