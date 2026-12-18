@@ -359,7 +359,7 @@ struct MenuRowNames {
 #pragma opt_common_subs on
 extern "C" void fn_80404648(MenuPanes* menu) {
 	// Reset the stage panes and start the transition, or queue the alternate action and its sound.
-	if (menu->buttons & 0x10) {
+	if (menu->availableStages & MENU_AVAILABLE_WORLD2_STAGE1) {
 		menu->cells[0]->frame20 = 0;
 		menu->cells[0]->frame22 = 0;
 		menu->cells[0]->frame24 = 0;
