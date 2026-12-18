@@ -160,7 +160,7 @@ extern "C" void fn_8028A460(PeswActor* this_) {
         } else {
             depth = p->mDepth;
             if (depth >= 4.0f) {
-                // Halfway down it resists: the depth builds up slowly, then it drops to the bottom at once.
+                // Halfway out it resists: the pull builds up slowly, then it comes out all at once.
                 f32 newDepth = 0.1f;
                 newDepth = depth + newDepth;
                 p->mDepth = newDepth;
