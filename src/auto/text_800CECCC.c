@@ -316,10 +316,9 @@ extern "C" void fn_800CF734(void* param_1, unsigned char* anm, const unsigned ch
     ((JUTNameTab*)(anm + 0x1c))->setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)*(const unsigned int*)(data + 0x20)));
 }
 
-extern "C" void fn_800CF828(void*, void*, void*);
 extern "C" void fn_800CF800(void** self, void* data)
 {
-    fn_800CF828(self, self[1], data);
+    fn_800CF828(self, (TexPatternArg*)self[1], (TexPatternDataArg*)data);
 }
 
 #pragma opt_propagation on
