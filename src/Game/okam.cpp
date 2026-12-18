@@ -214,85 +214,88 @@ extern "C" u8 fn_801F2618(char* this_, s32 a, s32 b);
 extern "C" u8 fn_80237948(s32 idx, f32* pos);
 extern "C" void SpawnParticleEffect(s32 handle, void* pos, f32 scale, s32 id, s32 a, s32 b, s32 c, s32 d, s32 e);
 extern "C" void fn_801F0E34(char* this_, s32 a, s32 b);
-extern "C" void fn_801AF1EC(char* this_) {
-    s32 flag = -1;
-    s32 res = -1;
-    s32 i;
-    f32 pos[2];
-    s32 state;
+// Set the state-dependent hitbox, resolve contact, and play effects for confirmed hits.
+extern "C" void fn_801AF1EC(char* okam) {
+    s32 contactQuadrant = -1;
+    s32 contactPlayer = -1;
+    s32 playerIndex;
+    f32 hitCenter[2];
+    s32 collisionState;
 
-    for (i = 0; i < 4; i++) {
-        if (res < 0) {
-            res = fn_801F285C(this_, 0, 0, 1, i);
+    for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+        if (contactPlayer < 0) {
+            contactPlayer = fn_801F285C(okam, 0, 0, 1, playerIndex);
         }
     }
-    state = *(s32*)(this_ + 0x258);
-    switch (state) {
-    case 0:
-    case 4:
-        if (state == 0) {
-            okamSetBoxD(this_, -16.0f + *(f32*)(this_ + 0x26c), -7.0f + *(f32*)(this_ + 0x270),
-                        16.0f + *(f32*)(this_ + 0x26c), 7.0f + *(f32*)(this_ + 0x270));
+    collisionState = ((OkamCollisionStateFields*)okam)->state;
+    switch (collisionState) {
+    case OKAM_HORIZONTAL_REST:
+    case OKAM_VERTICAL_REST:
+        if (collisionState == OKAM_HORIZONTAL_REST) {
+            okamSetBoxD(okam, -16.0f + ((OkamCollisionStateFields*)okam)->offsetX, -7.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                        16.0f + ((OkamCollisionStateFields*)okam)->offsetX, 7.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         } else {
-            okamSetBoxD(this_, -7.0f + *(f32*)(this_ + 0x26c), -18.0f + *(f32*)(this_ + 0x270),
-                        7.0f + *(f32*)(this_ + 0x26c), 18.0f + *(f32*)(this_ + 0x270));
+            okamSetBoxD(okam, -7.0f + ((OkamCollisionStateFields*)okam)->offsetX, -18.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                        7.0f + ((OkamCollisionStateFields*)okam)->offsetX, 18.0f + ((OkamCollisionStateFields*)okam)->offsetY);
         }
-        *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
-        fn_801F2B7C(this_, -100, -1, 1);
+        *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
+        fn_801F2B7C(okam, -100, -1, 1);
         break;
-    case 2:
-        okamSetBoxD(this_, -6.0f + *(f32*)(this_ + 0x26c), -6.0f + *(f32*)(this_ + 0x270),
-                    6.0f + *(f32*)(this_ + 0x26c), 6.0f + *(f32*)(this_ + 0x270));
-        if (res >= 0) {
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &flag, 0, 0, res, 2);
-            if (flag >= 0 && (flag & 2) && fn_801F305C(this_)) {
-                fn_801F2618(this_, 0, 0);
+    case OKAM_HORIZONTAL_CONTACT_CHECK:
+        okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                    6.0f + ((OkamCollisionStateFields*)okam)->offsetX, 6.0f + ((OkamCollisionStateFields*)okam)->offsetY);
+        if (contactPlayer >= 0) {
+            fn_801EEC98(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
+            if (contactQuadrant >= 0 && (contactQuadrant & 2) && fn_801F305C(okam)) {
+                fn_801F2618(okam, 0, 0);
                 return;
             }
         }
-    case 1:
-        okamSetBoxD(this_, -28.0f + *(f32*)(this_ + 0x26c), -7.0f + *(f32*)(this_ + 0x270),
-                    28.0f + *(f32*)(this_ + 0x26c), 7.0f + *(f32*)(this_ + 0x270));
-        *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
-        fn_801F2B7C(this_, -100, -1, 1);
+        // Fall through to the extended hitbox when the contact check does not move OKAM.
+    case OKAM_HORIZONTAL_EXTENDED:
+        okamSetBoxD(okam, -28.0f + ((OkamCollisionStateFields*)okam)->offsetX, -7.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                    28.0f + ((OkamCollisionStateFields*)okam)->offsetX, 7.0f + ((OkamCollisionStateFields*)okam)->offsetY);
+        *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
+        fn_801F2B7C(okam, -100, -1, 1);
         break;
-    case 6:
-        okamSetBoxD(this_, -6.0f + *(f32*)(this_ + 0x26c), -6.0f + *(f32*)(this_ + 0x270),
-                    6.0f + *(f32*)(this_ + 0x26c), 6.0f + *(f32*)(this_ + 0x270));
-        if (res >= 0) {
-            fn_801EEC98(this_, *(s32*)(this_ + 0x198), 0, &flag, 0, 0, res, 2);
-            if (flag >= 0 && !(flag & 2) && fn_801F305C(this_)) {
-                fn_801F2618(this_, 0, 0);
+    case OKAM_VERTICAL_CONTACT_CHECK:
+        okamSetBoxD(okam, -6.0f + ((OkamCollisionStateFields*)okam)->offsetX, -6.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                    6.0f + ((OkamCollisionStateFields*)okam)->offsetX, 6.0f + ((OkamCollisionStateFields*)okam)->offsetY);
+        if (contactPlayer >= 0) {
+            fn_801EEC98(okam, *(s32*)(okam + 0x198), 0, &contactQuadrant, 0, 0, contactPlayer, 2);
+            if (contactQuadrant >= 0 && !(contactQuadrant & 2) && fn_801F305C(okam)) {
+                fn_801F2618(okam, 0, 0);
                 return;
             }
         }
-    case 5:
-        okamSetBoxD(this_, -7.0f + *(f32*)(this_ + 0x26c), -28.0f + *(f32*)(this_ + 0x270),
-                    7.0f + *(f32*)(this_ + 0x26c), 28.0f + *(f32*)(this_ + 0x270));
-        *(OkamBox*)(this_ + 0x80) = *(OkamBox*)(this_ + 0x60);
-        fn_801F2B7C(this_, -100, -1, 1);
+        // Fall through to the extended hitbox.
+    case OKAM_VERTICAL_EXTENDED:
+        okamSetBoxD(okam, -7.0f + ((OkamCollisionStateFields*)okam)->offsetX, -28.0f + ((OkamCollisionStateFields*)okam)->offsetY,
+                    7.0f + ((OkamCollisionStateFields*)okam)->offsetX, 28.0f + ((OkamCollisionStateFields*)okam)->offsetY);
+        *(OkamBox*)(okam + 0x80) = *(OkamBox*)(okam + 0x60);
+        fn_801F2B7C(okam, -100, -1, 1);
         break;
     }
 
-    f32 x0 = *(f32*)(this_ + 0x60);
-    f32 y0 = *(f32*)(this_ + 0x64);
-    f32 x1 = *(f32*)(this_ + 0x68);
-    f32 y1 = *(f32*)(this_ + 0x6c);
-    f32 px = *(f32*)(this_ + 0xc);
-    f32 py = *(f32*)(this_ + 0x10);
-    for (i = 0; i < 4; i++) {
-        s32 hit = fn_801F285C(this_, 0, 0, 0, i);
-        if (hit >= 0) {
-            x0 += px;
-            x1 += px;
-            y0 += py;
-            y1 += py;
-            pos[0] = 0.5f * (x0 - x1) + x1;
-            pos[1] = 0.5f * (y0 - y1) + y1;
-            if (fn_80237948(hit, pos)) {
-                SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
-                SpawnParticleEffect(*(s32*)(this_ + 0x4), this_ + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
-                fn_801F0E34(this_, 0x400d1, 0);
+    f32 left = *(f32*)(okam + 0x60);
+    f32 top = *(f32*)(okam + 0x64);
+    f32 right = *(f32*)(okam + 0x68);
+    f32 bottom = *(f32*)(okam + 0x6c);
+    f32 actorX = *(f32*)(okam + 0xc);
+    f32 actorY = *(f32*)(okam + 0x10);
+    for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+        s32 hitPlayer = fn_801F285C(okam, 0, 0, 0, playerIndex);
+        if (hitPlayer >= 0) {
+            left += actorX;
+            right += actorX;
+            top += actorY;
+            bottom += actorY;
+            hitCenter[0] = 0.5f * (left - right) + right;
+            hitCenter[1] = 0.5f * (top - bottom) + bottom;
+            if (fn_80237948(hitPlayer, hitCenter)) {
+                SpawnParticleEffect(*(s32*)(okam + 0x4), okam + 0xc, 1.0f, 0x117, 0, 1, 0, 0, 1);
+                SpawnParticleEffect(*(s32*)(okam + 0x4), okam + 0xc, 1.0f, 0x118, 0, 1, 0, 0, 1);
+                fn_801F0E34(okam, 0x400d1, 0);
             }
         }
     }
