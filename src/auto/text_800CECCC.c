@@ -318,7 +318,7 @@ extern "C" void fn_800CF734(void* param_1, unsigned char* anm, const unsigned ch
 
 extern "C" void fn_800CF800(void** self, void* data)
 {
-    fn_800CF828(self, (TexPatternArg*)self[1], (TexPatternDataArg*)data);
+    fn_800CF828(self, (J3DAnmTexPattern*)self[1], (const J3DAnmTexPatternFullData*)data);
 }
 
 #pragma opt_propagation on
