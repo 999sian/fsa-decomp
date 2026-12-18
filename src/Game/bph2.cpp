@@ -360,6 +360,12 @@ extern s32 lbl_80539FC8;
 extern s32 lbl_80539FD0;
 extern u8 lbl_804C18B8[0xC];
 extern s32 lbl_804A1B70[];
+s32 lbl_804A1B70[] = {8, 8, 8, 8, 8, 8, 6, 9, 13, 17, 9, 6, 6, 8, 4, 4, 4, 4, 7, 7, 8, 11, 14, 12, 10, 20, 4, 4, 4, 4, 8, 8, 9, 10, 11, 13, 16, 26, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 8, 8, 8, 8, 0, 7, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 20, 3, 3, 3, 3};
+static s32 walk[] = {0, 1, 2, 1};
+static s32 shakeFrames[] = {0, 1, 2, 3, 4, 0, 1, 2, 3, 4};
+static s32 shakeTimes[] = {6, 6, 6, 6, 6, 6, 6, 6, 6, 40};
+static s32 hurtFrames[] = {0, 5, 6, 7, 8};
+static s32 hurtTimes[] = {5, 5, 5, 5, 40};
 // virtual interface of the actors bph2 drives (Actor vtable slots, placeholder names)
 struct Bph2Actor {
     virtual void v00();
