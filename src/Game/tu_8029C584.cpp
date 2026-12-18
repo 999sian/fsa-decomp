@@ -115,80 +115,81 @@ extern float lbl_80540750;
 extern float lbl_80540754;
 extern float lbl_80540758;
 extern "C" const char lbl_8046C490[];
-extern "C" void fn_8029C584(void* this_) {
+extern "C" void fn_8029C584(void* actor) {
+    // Clamp the sprite to the display bounds before drawing it on TV and updating its GBA state.
     Vec pos;
-    Box2 box;
-    char* p = (char*)this_;
+    Box2 bounds;
+    char* actorBytes = (char*)actor;
 
-    JGeometry::setTVec3f((float*)(p + 0xc), &pos.x);
-    if (*(int*)(p + 0x4) == 0) {
-        box = *(Box2*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
-        if (pos.y - pos.z < lbl_80540738 + box.min.y) {
+    JGeometry::setTVec3f((float*)(actorBytes + 0xc), &pos.x);
+    if (*(int*)(actorBytes + 0x4) == 0) {
+        bounds = *(Box2*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x164);
+        if (pos.y - pos.z < lbl_80540738 + bounds.min.y) {
             pos.y += lbl_8054073C;
         }
-        if (*(unsigned char*)(p + 0x24c) != 0) {
-            if (pos.x < lbl_80540740 + box.min.x) {
-                pos.x = lbl_80540740 + box.min.x;
-            } else if (pos.x >= box.max.x - lbl_80540744) {
-                pos.x = box.max.x - lbl_80540744;
+        if (*(unsigned char*)(actorBytes + 0x24c) != 0) {
+            if (pos.x < lbl_80540740 + bounds.min.x) {
+                pos.x = lbl_80540740 + bounds.min.x;
+            } else if (pos.x >= bounds.max.x - lbl_80540744) {
+                pos.x = bounds.max.x - lbl_80540744;
             }
         } else {
-            if (pos.x < lbl_8054073C + box.min.x) {
-                pos.x = lbl_8054073C + box.min.x;
-            } else if (pos.x >= box.max.x - lbl_80540748) {
-                pos.x = box.max.x - lbl_80540748;
+            if (pos.x < lbl_8054073C + bounds.min.x) {
+                pos.x = lbl_8054073C + bounds.min.x;
+            } else if (pos.x >= bounds.max.x - lbl_80540748) {
+                pos.x = bounds.max.x - lbl_80540748;
             }
         }
     } else {
-        fn_8022B8EC(*(int*)(p + 0x248), (float*)&box);
-        if (pos.y - pos.z < lbl_80540738 + box.min.y) {
+        fn_8022B8EC(*(int*)(actorBytes + 0x248), (float*)&bounds);
+        if (pos.y - pos.z < lbl_80540738 + bounds.min.y) {
             pos.y += lbl_8054073C;
         }
-        if (*(unsigned char*)(p + 0x24c) != 0) {
-            if (fn_8022C8EC(*(int*)(p + 0x90) & 3)) {
-                if (pos.x < lbl_8054073C + box.min.x) {
-                    pos.x = lbl_8054073C + box.min.x;
-                } else if (pos.x >= box.max.x - lbl_8054073C) {
-                    pos.x = box.max.x - lbl_8054073C;
+        if (*(unsigned char*)(actorBytes + 0x24c) != 0) {
+            if (fn_8022C8EC(*(int*)(actorBytes + 0x90) & 3)) {
+                if (pos.x < lbl_8054073C + bounds.min.x) {
+                    pos.x = lbl_8054073C + bounds.min.x;
+                } else if (pos.x >= bounds.max.x - lbl_8054073C) {
+                    pos.x = bounds.max.x - lbl_8054073C;
                 }
             } else {
-                if (pos.x < lbl_8054074C + box.min.x) {
-                    pos.x = lbl_8054074C + box.min.x;
-                } else if (pos.x >= box.max.x - lbl_8054074C) {
-                    pos.x = box.max.x - lbl_8054074C;
+                if (pos.x < lbl_8054074C + bounds.min.x) {
+                    pos.x = lbl_8054074C + bounds.min.x;
+                } else if (pos.x >= bounds.max.x - lbl_8054074C) {
+                    pos.x = bounds.max.x - lbl_8054074C;
                 }
             }
         } else {
-            if (fn_8022C8EC(*(int*)(p + 0x90) & 3)) {
-                if (pos.x < lbl_80540750 + box.min.x) {
-                    pos.x = lbl_80540750 + box.min.x;
-                } else if (pos.x >= box.max.x - lbl_80540750) {
-                    pos.x = box.max.x - lbl_80540750;
+            if (fn_8022C8EC(*(int*)(actorBytes + 0x90) & 3)) {
+                if (pos.x < lbl_80540750 + bounds.min.x) {
+                    pos.x = lbl_80540750 + bounds.min.x;
+                } else if (pos.x >= bounds.max.x - lbl_80540750) {
+                    pos.x = bounds.max.x - lbl_80540750;
                 }
             } else {
-                if (pos.x < lbl_80540754 + box.min.x) {
-                    pos.x = lbl_80540754 + box.min.x;
-                } else if (pos.x >= box.max.x - lbl_80540754) {
-                    pos.x = box.max.x - lbl_80540754;
+                if (pos.x < lbl_80540754 + bounds.min.x) {
+                    pos.x = lbl_80540754 + bounds.min.x;
+                } else if (pos.x >= bounds.max.x - lbl_80540754) {
+                    pos.x = bounds.max.x - lbl_80540754;
                 }
             }
         }
     }
 
     SobDrawParams drawParams;
-    unsigned int sobRes;
+    unsigned int spriteResource;
     drawParams.renderFlags[0] = 2;
     drawParams.shadowFlags[1] = 1;
 
-    int spriteId = *(int*)(p + 0x230);
-    if (*(int*)(p + 0x4) < 8) {
-        sobRes = ((FsaResourceManager*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x534F4220, lbl_8046C490);
-        fn_802F86CC(*(unsigned int*)((char*)lbl_8053AB10 + 0x20), &pos, sobRes, spriteId, lbl_80540758, lbl_80540758, &drawParams);
+    int spriteId = *(int*)(actorBytes + 0x230);
+    if (*(int*)(actorBytes + 0x4) < 8) {
+        spriteResource = ((FsaResourceManager*)*(void**)((char*)lbl_8053AAF8 + 0xa4))->getResource(0x534F4220, lbl_8046C490);
+        fn_802F86CC(*(unsigned int*)((char*)lbl_8053AB10 + 0x20), &pos, spriteResource, spriteId, lbl_80540758, lbl_80540758, &drawParams);
     }
-    if (fn_8022C8EC(*(int*)(p + 0x90) & 3)) {
-        fn_80307AC8(*(unsigned int*)(p + 0x198), *(int*)(p + 0x4), &pos, *(int*)(p + 0x230), 0, 0, -1);
+    if (fn_8022C8EC(*(int*)(actorBytes + 0x90) & 3)) {
+        fn_80307AC8(*(unsigned int*)(actorBytes + 0x198), *(int*)(actorBytes + 0x4), &pos, *(int*)(actorBytes + 0x230), 0, 0, -1);
     } else {
-        fn_80307AC8(*(unsigned int*)(p + 0x198), *(int*)(p + 0x4), &pos, *(int*)(p + 0x230), 1, 0, -1);
+        fn_80307AC8(*(unsigned int*)(actorBytes + 0x198), *(int*)(actorBytes + 0x4), &pos, *(int*)(actorBytes + 0x230), 1, 0, -1);
     }
 }
 
