@@ -4,11 +4,12 @@
 #include "JSystem/JAudio/System/JASTrack.h"
 
 extern "C" void fn_80255AC0(char* p);
-#pragma optimization_level 4
+#pragma tail_call on
 extern "C" void fn_8045B6F0(char* p) {
-    fn_80255AC0(&p[-0x18]);
+    fn_80255AC0(p - 0x18);
 }
-
+#pragma tail_call reset
+// Map sound command indices to JAudio sound IDs.
 static JAISoundID lbl_8052DEE0[49] = {
     0x1000002, 0x3, 0x20011, 0x20034, 0x9, 0x30009, 0x12, 0x400b9,
     0x50004, 0x5000d, 0x1000023, 0x42, 0x60000, 0x60001, 0x60002, 0x60003,
