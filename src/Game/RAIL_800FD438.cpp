@@ -101,6 +101,22 @@ void fn_800FDE38(void* ringArray)
     }
 }
 
+#pragma opt_deadcode off
+// Turns `cur` towards `ang` by at most `maxTurn`.
+static inline s32 railTurnTo(s32 ang, s32 cur, s32 maxTurn) {
+    s16 diff = ang - cur;
+    if (diff >= 0) {
+        if (diff > (s16)maxTurn) {
+            ang = cur + maxTurn;
+        }
+        return ang;
+    }
+    if (diff < -(s16)maxTurn) {
+        ang = cur - maxTurn;
+    }
+    return ang;
+}
+
 extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id, s16* angOut, s32 maxTurn, f32 speed) {
     RailVec target;
     RailVec p = *pos;
@@ -131,7 +147,8 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
         if (diff >= 0) {
             if (diff > (s16)maxTurn) {
                 ang = cur + maxTurn;
-            } else {
+            } else if (diff < -(s16)maxTurn) {
+                ang = ang;
             }
         } else if (diff < -(s16)maxTurn) {
             ang = cur - maxTurn;
@@ -145,7 +162,7 @@ extern "C" u8 fn_800FDEA0(RailRing* ring, const RailVec* pos, f32* vel, s32* id,
     }
     return res;
 }
-
+#pragma opt_deadcode reset
 } // extern "C"
 
 
