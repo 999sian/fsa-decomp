@@ -1174,20 +1174,17 @@ static inline void tu80301_checksum(s32 i) {
 }
 extern "C" void fn_8030801C(s32 param_1, s32 i);
 extern "C" void fn_80306A94(void* ctx, int player);
-#pragma opt_common_subs off
 extern "C" void fn_80304FB0(s32 param_1) {
-    MsgEntry_80301CD0* entry;
-    u8* received;
-    received = lbl_804DB798[0];
+    u8(*states)[0xe0] = lbl_804DB798;
+    s32 owner;
     lbl_8053AD08 = 0;
     for (s32 k = 0; k < 4; k++) {
-        if (lbl_804DB798[k][0xd8] || lbl_804DB798[k][0xd9]) lbl_8053AD08++;
+        if (states[k][0xd8] || states[k][0xd9]) lbl_8053AD08++;
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
-    for (s32 i = 0; i < 4; i++, received += 0xe0) {
-        s32 owner = fn_8022EA0C(i);
-        s32 player = i;
-        if ((u8)AnimTable_IsField0xe0LessThan3(lbl_8053AD30, fn_8030AAF4(i))) {
+    for (s32 i = 0; i < 4; i++) {
+        owner = fn_8022EA0C(i);
+        if (tu80301_isPadWaiting(i)) {
             if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) {
                 fn_80306A94((void*)param_1, i);
                 fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
@@ -1201,11 +1198,11 @@ extern "C" void fn_80304FB0(s32 param_1) {
             continue;
         }
         if (!fn_8030A308(lbl_8053AD30, fn_8030AAF4(i))) {
-            entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
-            if (entry->f118 == 1) {
-                entry->f119 = 0;
-                entry->f104 = 0;
-                entry->f10c = 0;
+            MsgEntry_80301CD0* current = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
+            if (current->f118 == 1) {
+                current->f119 = 0;
+                current->f104 = 0;
+                current->f10c = 0;
             } else if (lbl_8053AD20[i] == 1 && lbl_8053AD24[i] != 1) {
                 if (lbl_8053AD28[i] == 1) {
                     lbl_8053AD0C[i] = lbl_8053AD14[i];
@@ -1231,9 +1228,9 @@ extern "C" void fn_80304FB0(s32 param_1) {
             fn_8030801C(param_1, i);
             continue;
         }
-        if (received[0xdc]) {
+        if (states[i][0xdc]) {
             fn_80303CE4(i);
-            received[0xdc] = 0;
+            states[i][0xdc] = 0;
         }
         lbl_80506D78[i] += lbl_80541668;
         tu80301_fadeStep(i, owner, true);
@@ -1244,14 +1241,12 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((s32*)lbl_80506D58)[i]--;
             continue;
         }
-        entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
-        s32 wrong;
-        if (entry->f118 == 1 && entry->f104 == 0 && (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) && entry->f110 != fn_8023DE58(owner)) wrong = 1;
-        else wrong = 0;
-        if (entry->f118 == 0 || wrong == 1) {
+        MsgEntry_80301CD0* entry = &MSG_QUEUE_OF(i)[lbl_80504A18[i]];
+        s32 elsewhere = tu80301_isForOtherRoom(entry, owner);
+        if (entry->f118 == 0 || elsewhere == 1) {
             if (lbl_8053AD20[i] == 1) {
                 if (lbl_8053AD24[i] == 1) {
-                    if ((*(u32*)(received + 0x60) >> 24) == 3) {
+                    if ((*(u32*)&states[i][0x60] >> 24) == 3) {
                         lbl_8053AD20[i] = 0;
                     } else {
                         lbl_8053AD1C[i]++;
@@ -1293,7 +1288,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             if (tu80301_isPlayerOn(i)) fn_802F53F4(*(u8**)(lbl_8053AB10 + 0x20), i, PACKET_OF(i));
         } else if (entry->f10c) {
             fn_8030801C(param_1, i);
-            if ((*(u32*)(received + 0x60) >> 24) == 2) {
+            if ((*(u32*)&states[i][0x60] >> 24) == 2) {
                 if ((u32)entry->f114 == 0xffffffff) lbl_8053ACD4[i] = 0;
                 else if (entry->f114 == 0x2033000) lbl_8053ACE0[i] = 1;
                 entry->f118 = 0;
@@ -1340,7 +1335,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             entry->f119 = 1;
         }
         ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
-        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = fn_80309A38(lbl_8053AD30, fn_8030AAF4(player));
+        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = tu80301_padState(i);
     }
     fn_80304D64(param_1);
 }
