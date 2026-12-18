@@ -2,6 +2,7 @@
 // Only functions that re-verify byte-exact are included; the rest remain asm.
 #include "types.h"
 #include "Game/ItemBase.h"
+#include "Game/Rope.h"
 extern "C" void fn_801F06F0(void* actor, void* res, u32 id, DrawRec* rec, s32 p5, f32 a, f32 b);
 extern "C" void fn_801D2264(void* obj, s32 a, u32 b);
 extern "C" void fn_801CE4BC(void* this_);
