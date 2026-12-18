@@ -604,50 +604,51 @@ static inline void restoreHouseGrid(char* self) {
 
 }
 
-extern "C" void fn_802961AC(void* p) {
-    char* self = (char*)p;
-    char* other;
-    s32 i;
-    char* row;
-    char* col;
-    JGeometry::TVec3f* dir;
-    JGeometry::TVec3f v;
-    f32 ox;
-    s32 id;
-    s32 j;
+// Starts the house movement when SLR3 reaches state 5, spawning effects and restoring the tile grid.
+extern "C" void fn_802961AC(void* house) {
+    char* houseData = (char*)house;
+    char* triggerActor;
+    s32 rowIndex;
+    char* effectRow;
+    char* effectSlot;
+    JGeometry::TVec3f* pushDirection;
+    JGeometry::TVec3f effectPosition;
+    f32 xOffset;
+    s32 triggerHandle;
+    s32 columnIndex;
 
-    id = fn_801F2718(self, 0x534C5233);
-    if (id < 0) {
+    triggerHandle = fn_801F2718(houseData, 'SLR3');
+    if (triggerHandle < 0) {
         return;
     }
-    other = (char*)ActorPool_GetByHandle(GetActorPool(), id);
-    if (other) {
-        if (*(u16*)(other + 0x94) == 5) {
-            dir = (JGeometry::TVec3f*)(self + 0x2d0);
-            *dir = *(JGeometry::TVec3f*)(self + 0xc) - *(JGeometry::TVec3f*)(other + 0xc);
-            dir->normalize();
-            *(JGeometry::TVec3f*)(self + 0x3c) = *dir;
-            fn_801F0E34(self, 0x30075, 0);
+    triggerActor = (char*)ActorPool_GetByHandle(GetActorPool(), triggerHandle);
+    if (triggerActor) {
+        if (*(u16*)(triggerActor + 0x94) == 5) {
+            pushDirection = (JGeometry::TVec3f*)(houseData + 0x2d0);
+            *pushDirection = *(JGeometry::TVec3f*)(houseData + 0xc) - *(JGeometry::TVec3f*)(triggerActor + 0xc);
+            pushDirection->normalize();
+            *(JGeometry::TVec3f*)(houseData + 0x3c) = *pushDirection;
+            fn_801F0E34(houseData, 0x30075, 0);
 
-            for (i = 0, row = self; i < 2; i++, row += 8) {
-                ox = (f32)i * 50.0f - 25.0f;
-                for (j = 0, col = row; j < 2; j++, col += 4) {
-                    if (*(u32*)(col + 0x2fc) == 0) {
-                        v = *(JGeometry::TVec3f*)(self + 0xc);
-                        v.x += ox;
-                        v.y += (f32)j * 50.0f - 25.0f;
-                        *(s32*)(col + 0x2fc) = SpawnParticleEffect(*(s32*)(self + 4), &v, 3.0f, 0x3d3, 0, -1, 0, 0, 1);
+            for (rowIndex = 0, effectRow = houseData; rowIndex < 2; rowIndex++, effectRow += 8) {
+                xOffset = (f32)rowIndex * 50.0f - 25.0f;
+                for (columnIndex = 0, effectSlot = effectRow; columnIndex < 2; columnIndex++, effectSlot += 4) {
+                    if (*(u32*)(effectSlot + 0x2fc) == 0) {
+                        effectPosition = *(JGeometry::TVec3f*)(houseData + 0xc);
+                        effectPosition.x += xOffset;
+                        effectPosition.y += (f32)columnIndex * 50.0f - 25.0f;
+                        *(s32*)(effectSlot + 0x2fc) = SpawnParticleEffect(*(s32*)(houseData + 4), &effectPosition, 3.0f, 0x3d3, 0, -1, 0, 0, 1);
                     }
                 }
             }
 
-            resetHouse(self);
-            clearHouseFollowers(self, 0x29c, 0x25c);
+            resetHouse(houseData);
+            clearHouseFollowers(houseData, 0x29c, 0x25c);
 
-            restoreHouseGrid(self);
-            *(s32*)(self + 0x2c4) = 120;
-            *(s32*)(self + 0x2c8) = 120;
-            *(u8*)(self + 0x2ba) = 1;
+            restoreHouseGrid(houseData);
+            *(s32*)(houseData + 0x2c4) = 120;
+            *(s32*)(houseData + 0x2c8) = 120;
+            *(u8*)(houseData + 0x2ba) = 1;
         }
     }
 }
