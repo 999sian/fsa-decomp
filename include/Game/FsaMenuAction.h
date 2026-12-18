@@ -32,22 +32,40 @@ struct FsaPlayerJoinMenu {
     u8 mJoinPromptPhase;
 };
 
-// Fields of the menu that picks the number of players and waits for their Game Boy Advances.
+// Fields of the menu that picks the number of players, waits for their Game Boy Advances, and then offers
+// to start, set handicaps or change the rules.
 struct FsaPlayerLinkMenu {
     /* 0x000 */ u8 unk_000[0x08];
     /* 0x008 */ J2DPane* mScreen;
-    /* 0x00C */ u8 unk_00C[0x6C];
+    /* 0x00C */ J2DPane* mOptionScreen;   // start, handicap and rules
+    /* 0x010 */ u8 unk_010[0x64];
+    /* 0x074 */ void* mHeaderPane;        // PaneState
     /* 0x078 */ FsaMenuAction* mPlayerActions[4];
     /* 0x088 */ f32 mLinkEffectPos[3];
-    /* 0x094 */ u8 unk_094[0x118];
-    /* 0x1AC */ s32 mPlayerCountChoice; // players wanted, minus two
+    /* 0x094 */ u8 unk_094[0xC8];
+    // Where the parts of the option screen rest, and how far each still is from there.
+    /* 0x15C */ f32 mTitleX;
+    /* 0x160 */ f32 mTitleY;
+    /* 0x164 */ f32 mTitleOffsetY;
+    /* 0x168 */ f32 mHeaderOffsetY;
+    /* 0x16C */ f32 mOptionX[3];
+    /* 0x178 */ f32 mOptionY[3];
+    /* 0x184 */ f32 mOptionOffsetX[3];
+    /* 0x190 */ f32 mPlayerCountX;
+    /* 0x194 */ f32 mPlayerCountY;
+    /* 0x198 */ f32 mPlayerCountOffsetX;
+    /* 0x19C */ u8 unk_19C[0x10];
+    /* 0x1AC */ s32 mPlayerCountChoice;   // players wanted, minus two
     /* 0x1B0 */ u8 unk_1B0[0x10];
     /* 0x1C0 */ s32 mLinkedPlayers;
     /* 0x1C4 */ s32 mState;
     /* 0x1C8 */ s32 mPreviousState;
-    /* 0x1CC */ u8 unk_1CC[0x44];
+    /* 0x1CC */ u8 unk_1CC[0x4];
+    /* 0x1D0 */ s32 mBlinkFrames[4];
+    /* 0x1E0 */ u8 unk_1E0[0x30];
     /* 0x210 */ s32 mPlayerLinkFrames[4]; // since the player's GBA was connected
-    /* 0x220 */ u8 unk_220[0x28];
+    /* 0x220 */ u8 unk_220[0x20];
+    /* 0x240 */ s16 mMoveFrames[4];
     /* 0x248 */ s16 mCycleFrame248;
     /* 0x24A */ s16 mCycleFrame24A;
     /* 0x24C */ u8 unk_24C[0x10];
