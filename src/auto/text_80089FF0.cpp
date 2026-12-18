@@ -13,7 +13,7 @@
 
 extern "C" JUTConsole* lbl_8053A914;
 extern "C" char lbl_8045E934[];
-typedef u8 NewLineFlag;
+typedef bool NewLineFlag;
 extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, NewLineFlag param_9);
 extern JSUPtrList lbl_8052E894;
 extern "C" u8 lbl_804BA1D0[];
