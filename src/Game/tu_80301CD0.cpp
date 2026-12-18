@@ -1147,6 +1147,32 @@ static inline void tu80301_countPads(u8 (*pads)[0xe0]) {
     }
     if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
 }
+static inline void tu80301_countPadStates(u8* pad) {
+    lbl_8053AD08 = 0;
+    for (s32 k = 0; k < 4; k++, pad += 0xe0) {
+        if (pad[0xd8] || pad[0xd9]) lbl_8053AD08++;
+    }
+    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
+}
+// Fills the packet's payload with the message's next words.
+static inline void tu80301_fillMessage(s32 i, MsgEntry_80301CD0* entry) {
+    for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
+        ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[entry->f104++];
+        if (entry->f104 >= entry->f100) {
+            ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
+            entry->f10c = 60;
+            break;
+        }
+    }
+}
+// Packs a message's text into the player's message words.
+static inline void tu80301_packText(s32 i, u16* text, MsgEntry_80301CD0* entry) {
+    for (s32 n = 0; n < entry->f100; n++) {
+        u32 high = text[n * 2];
+        u32 low = text[n * 2 + 1];
+        MSG_WORDS_OF(i)[n] = (high << 16) | low;
+    }
+}
 // A player's pad port.
 struct PadPort_80301CD0 {
     s32 index;
@@ -1355,14 +1381,10 @@ static inline void tu80301_sendMessages(s32 context, s32 i, s32 owner, u8 (*stat
 }
 extern "C" void fn_80304FB0(s32 param_1) {
     u8(*states)[0xe0] = lbl_804DB798;
-    lbl_8053AD08 = 0;
-    for (s32 k = 0; k < 4; k++) {
-        if (states[k][0xd8] || states[k][0xd9]) lbl_8053AD08++;
-    }
-    if (lbl_8053AD08) lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
+    tu80301_countPads(states);
     for (s32 i = 0; i < 4; i++) {
         s32 owner = fn_8022EA0C(i);
-        s32 pad = i;
+        PadPort_80301CD0 port(i);
         if (tu80301_isPadWaiting(i)) {
             if (lbl_8053ACD0 && tu80301_isPlayerOn(i)) {
                 fn_80306A94((void*)param_1, i);
@@ -1490,7 +1512,8 @@ extern "C" void fn_80304FB0(s32 param_1) {
             ((Packet_80301CD0*)PACKET_OF(i))->code = 7;
             fn_803085A4(param_1, i);
             for (s32 n = 0; n < lbl_80541618[lbl_8053AD08] - 2; n++) {
-                ((u32*)PACKET_OF(i))[n + 2] = MSG_WORDS_OF(i)[entry->f104++];
+                u32 word = MSG_WORDS_OF(i)[entry->f104++];
+                ((u32*)PACKET_OF(i))[n + 2] = word;
                 if (entry->f104 >= entry->f100) {
                     ((Packet_80301CD0*)PACKET_OF(i))->code = 8;
                     entry->f10c = 60;
@@ -1505,8 +1528,9 @@ extern "C" void fn_80304FB0(s32 param_1) {
             if (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) text = (u16*)fn_80403328(entry->text);
             else text = (u16*)lbl_8053AAF8->text->convert('????', entry->text);
             for (s32 n = 0; n < entry->f100; n++) {
-                u32 high = text[n * 2] << 16;
-                MSG_WORDS_OF(i)[n] = high | text[n * 2 + 1];
+                u32 high = text[n * 2];
+                u32 low = text[n * 2 + 1];
+                MSG_WORDS_OF(i)[n] = (high << 16) | low;
             }
             ((u32*)PACKET_OF(i))[2] = tu80301_swapWord(entry->f11a);
             ((u32*)PACKET_OF(i))[3] = tu80301_swapWord(entry->f114);
@@ -1515,7 +1539,7 @@ extern "C" void fn_80304FB0(s32 param_1) {
             entry->f119 = 1;
         }
         ((u32*)lbl_80506D48)[i] = (((u32*)lbl_80506D48)[i] + 1) & 3;
-        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = tu80301_padState(pad);
+        if (lbl_8053AD20[i] == 0) lbl_8053AD04[i] = tu80301_padState(port.index);
     }
     fn_80304D64(param_1);
 }
