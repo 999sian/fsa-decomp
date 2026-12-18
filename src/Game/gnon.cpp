@@ -1,6 +1,7 @@
 // Functions imported from EverydaySimpleDev/FSA-Decomp (CC0).
 // TU 80192038-80197070 (GNON). Remaining functions are not yet decompiled.
-#include "types.h"
+#define GAME_ACTOR_USE_SDK_VEC
+#include "Game/Gnon.h"
 #include "std/math.h"
 extern u8 lbl_804C1BD0[];
 #include "JSystem/JMath/JMath.h"
