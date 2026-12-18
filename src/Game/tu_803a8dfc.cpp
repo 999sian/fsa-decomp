@@ -1277,10 +1277,11 @@ extern "C" void fn_803AC6FC(Menu_Score* p) {
     }
 }
 
+// Slides the current results panes out and the next pane in, with A to skip the transition.
 extern "C" void fn_803AC998(Menu_Slide* p) {
     p->timer--;
     if (fn_80309C4C(lbl_8053AD30, 0x100, -1) != 0) {
-        if (p->timer >= 0x3c) {
+        if (p->timer >= 60) {
             if (p->cur < 2) {
                 PANE(0x98)->hide();
                 MOVE_TO(0x98, 0x408, );
@@ -1300,23 +1301,23 @@ extern "C" void fn_803AC998(Menu_Slide* p) {
         }
         p->timer = 0;
     }
-    s32 t = p->timer;
-    if (t == 0) {
-        p->timer = 0x96;
+    s32 framesRemaining = p->timer;
+    if (framesRemaining == 0) {
+        p->timer = 150;
         p->m4c1 = 0x1d;
-    } else if (t >= 0x8a) {
-        f32 off = -150.0f * ((f32)(12 - (t - 0x8a)) / 12.0f);
+    } else if (framesRemaining >= 138) {
+        f32 slideOffset = -150.0f * ((f32)(12 - (framesRemaining - 138)) / 12.0f);
         if (p->cur < 2) {
-            MOVE_TO(0x98, 0x408, + off);
+            MOVE_TO(0x98, 0x408, + slideOffset);
         } else {
             if (PANE(0x94)->isVisible()) {
-                MOVE_TO(0x94, 0x400, + off);
+                MOVE_TO(0x94, 0x400, + slideOffset);
             }
             if (PANE(0xa0)->isVisible()) {
-                MOVE_TO(0xa0, 0x410, + off);
+                MOVE_TO(0xa0, 0x410, + slideOffset);
             }
         }
-        if (p->timer == 0x8a) {
+        if (p->timer == 138) {
             if (p->cur < 2) {
                 PANE(0x98)->hide();
             } else {
@@ -1328,13 +1329,13 @@ extern "C" void fn_803AC998(Menu_Slide* p) {
                 }
             }
             PANE(0xa4)->show();
-            MOVE_TO(0xa4, 0x40c, + off);
+            MOVE_TO(0xa4, 0x40c, + slideOffset);
         }
-    } else if (t >= 0x80) {
-        f32 x = PANE(0xa4)->getBounds()->i.x;
-        f32 off = -150.0f * ((f32)(t - 0x80) / 12.0f);
-        PANE(0xa4)->move(x, PY(0x40c) + off);
-        if (p->timer == 0x80) {
+    } else if (framesRemaining >= 128) {
+        f32 paneX = PANE(0xa4)->getBounds()->i.x;
+        f32 slideOffset = -150.0f * ((f32)(framesRemaining - 128) / 12.0f);
+        PANE(0xa4)->move(paneX, PY(0x40c) + slideOffset);
+        if (p->timer == 128) {
             if (p->cur < 2) {
                 MOVE_TO(0x98, 0x408, );
             } else {
