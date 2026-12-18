@@ -228,64 +228,73 @@ extern const f32 lbl_80540C70;
 extern const f32 lbl_80540C78;
 extern "C" u16 fn_8022461C(void* pos, s32 room);
 extern "C" u16 fn_80226850(void* pos, s32 room);
+// Does the map tile at pos block the key? Some tile ids always or never block; the rest is decided by
+// the tile's collision type. A high enough key that isn't moving sideways passes over types 0x10-0x17, and then
+// ignores collision for a while (fn_802C18BC counts mCollisionDelay down).
 extern "C" u8 fn_802C1970(char* p, s32 roomArg, void* pos) {
+    Key0* key = (Key0*)p;
     int room = roomArg;
-    u16 kind;
-    s32 type;
-    type = (u16)fn_8022461C(pos, room);
-    kind = (u16)fn_80226850(pos, room);
-    if ((s32)kind == 0x230 || (s32)kind == 0x231) {
+    u16 tileId;
+    s32 tileType;
+    tileType = (u16)fn_8022461C(pos, room);
+    tileId = (u16)fn_80226850(pos, room);
+    if ((s32)tileId == 0x230 || (s32)tileId == 0x231) {
         return 0;
     }
-    if ((u32)((s32)kind - 0x19e) <= 1 || (u32)((s32)kind - 0x350) <= 1 || (u32)((s32)kind - 0x342) <= 1 ||
-        (u32)((s32)kind - 0x345) <= 1 || (u32)((s32)kind - 0x355) <= 1 || (u32)((s32)kind - 0x2ee) <= 1 ||
-        (u32)((s32)kind - 0x2fe) <= 1 || (u32)((s32)kind - 0x338) <= 1 || (u32)((s32)kind - 0x32a) <= 1 ||
-        (u32)((s32)kind - 0x32d) <= 1 || (u32)((s32)kind - 0x33d) <= 1 || (u32)((s32)kind - 0x2ce) <= 1 ||
-        (u32)((s32)kind - 0x2de) <= 1 || (u32)((s32)kind - 0x3b0) <= 1 || (u32)((s32)kind - 0x3a2) <= 1 ||
-        (u32)((s32)kind - 0x3a5) <= 1 || (s32)kind == 0x3b6 || (u32)((s32)kind - 0x398) <= 1 ||
-        (u32)((s32)kind - 0x38a) <= 1 || (s32)kind == 0x39d || (u32)((s32)kind - 0x38d) <= 1 || (s32)kind == 0x39e) {
+    // "(u32)(tileId - n) <= 1" means tile n or n + 1
+    if ((u32)((s32)tileId - 0x19e) <= 1 || (u32)((s32)tileId - 0x350) <= 1 || (u32)((s32)tileId - 0x342) <= 1 ||
+        (u32)((s32)tileId - 0x345) <= 1 || (u32)((s32)tileId - 0x355) <= 1 || (u32)((s32)tileId - 0x2ee) <= 1 ||
+        (u32)((s32)tileId - 0x2fe) <= 1 || (u32)((s32)tileId - 0x338) <= 1 || (u32)((s32)tileId - 0x32a) <= 1 ||
+        (u32)((s32)tileId - 0x32d) <= 1 || (u32)((s32)tileId - 0x33d) <= 1 || (u32)((s32)tileId - 0x2ce) <= 1 ||
+        (u32)((s32)tileId - 0x2de) <= 1 || (u32)((s32)tileId - 0x3b0) <= 1 || (u32)((s32)tileId - 0x3a2) <= 1 ||
+        (u32)((s32)tileId - 0x3a5) <= 1 || (s32)tileId == 0x3b6 || (u32)((s32)tileId - 0x398) <= 1 ||
+        (u32)((s32)tileId - 0x38a) <= 1 || (s32)tileId == 0x39d || (u32)((s32)tileId - 0x38d) <= 1 ||
+        (s32)tileId == 0x39e) {
         return 1;
     }
-    if ((*(s32*)(p + 0x280) == 0 || (u32)(*(s32*)(p + 0x280) - 1) <= 1 || *(s32*)(p + 0x280) == 6 ||
-         *(s32*)(p + 0x280) == 9) &&
-        ((u32)((s32)kind - 0x1a8) <= 1 || (s32)kind == 0x1aa)) {
+    if ((key->mKeyType == 0 || (u32)(key->mKeyType - 1) <= 1 || key->mKeyType == 6 || key->mKeyType == 9) &&
+        ((u32)((s32)tileId - 0x1a8) <= 1 || (s32)tileId == 0x1aa)) {
         return 1;
     }
-    if (key0RoomFlag(*(s32*)(p + 0x4)) != 0 && (s32)kind == 0x14) {
+    if (key0RoomFlag(key->mRoom) != 0 && (s32)tileId == 0x14) {
         return 0;
     }
-    if (type != 0 && type != 4 && type != 5 && type != 6 && type != 7 && type != 2 && type != 3 &&
-        type != 0x50 && type != 0xe && type != 0xc && type != 0x2c && type != 0x2d && type != 0x2e &&
-        type != 0x2f && type != 0x20 && type != 0xd && type != 0x39 && type != 0x3a && type != 0x3b &&
-        type != 0x4c && type != 0x4d && type != 0x4e && type != 0x4f && type != 0x24) {
-        if ((u32)(type - 0x10) <= 6 || type == 0x17) {
-            if (*(s32*)(p + 0x280) == 7 || *(s32*)(p + 0x280) == 8) {
+    // collision types that never block a key
+    if (tileType != 0 && tileType != TILE_COLLISION_TOP_HALF && tileType != TILE_COLLISION_BOTTOM_HALF &&
+        tileType != TILE_COLLISION_LEFT_HALF && tileType != TILE_COLLISION_RIGHT_HALF && tileType != 2 &&
+        tileType != 3 && tileType != 0x50 && tileType != 0xe && tileType != 0xc && tileType != 0x2c &&
+        tileType != 0x2d && tileType != 0x2e && tileType != 0x2f && tileType != 0x20 && tileType != 0xd &&
+        tileType != 0x39 && tileType != 0x3a && tileType != 0x3b && tileType != 0x4c && tileType != 0x4d &&
+        tileType != 0x4e && tileType != 0x4f && tileType != 0x24) {
+        if ((u32)(tileType - 0x10) <= 6 || tileType == 0x17) {
+            if (key->mKeyType == 7 || key->mKeyType == 8) {
                 return 0;
             }
-            if (*(f32*)(p + 0x14) > lbl_80540C70 && *(f32*)(p + 0x3c) == lbl_80540C74) {
-                *(s32*)(p + 0x288) = 300;
-                if (*(f32*)(p + 0x14) < 18.0f) {
-                    *(f32*)(p + 0x14) = 18.0f;
+            if (key->mPosZ > lbl_80540C70 /* 15.0f */ && key->mVelX == lbl_80540C74 /* 0.0f */) {
+                key->mCollisionDelay = KEY0_COLLISION_DELAY_FRAMES;
+                if (key->mPosZ < 18.0f) {
+                    key->mPosZ = 18.0f;
                 }
                 return 0;
             }
         }
-        if ((s32)kind == 0x3a) {
+        if ((s32)tileId == 0x3a) {
             return 1;
         }
-        if ((s32)kind == 0x3d) {
+        if ((s32)tileId == 0x3d) {
             return 0;
         }
-        if (type == 0x25) {
+        if (tileType == TILE_COLLISION_SOLID_IF_FLAG_171_OFF) {
             return *(u8*)((u8*)fn_802D6A9C() + 0x171) == 0;
         }
-        if (type == 0x26) {
+        if (tileType == TILE_COLLISION_SOLID_IF_FLAG_171_ON) {
             return *(u8*)((u8*)fn_802D6A9C() + 0x171) == 1;
         }
-        if ((u32)(type - 0x18) <= 2 || type == 0x1b) {
+        // the four corner shapes
+        if ((u32)(tileType - TILE_COLLISION_TOP_LEFT) <= 2 || tileType == TILE_COLLISION_BOTTOM_RIGHT) {
             return 0;
         }
-        if (type != 0x22 || *(u8*)((u8*)fn_802D6A9C() + 0x170) == 1) {
+        if (tileType != TILE_COLLISION_SOLID_IF_FLAG_170 || *(u8*)((u8*)fn_802D6A9C() + 0x170) == 1) {
             return 1;
         }
     }
