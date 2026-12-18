@@ -1137,6 +1137,10 @@ static inline void tu80301_fillPacket(s32 i) {
     for (; n < limit; n++) ((u32*)PACKET_OF(i))[n + 2] = 0;
 }
 
+// The message at the head of a player's queue.
+static inline MsgEntry_80301CD0* tu80301_currentMessage(s32 player) {
+    return &MSG_QUEUE_OF(player)[lbl_80504A18[player]];
+}
 // Whether a message meant for a room was queued for another room than the player's.
 static inline s32 tu80301_isForOtherRoom(MsgEntry_80301CD0* entry, s32 owner) {
     if (entry->f118 == 1 && entry->f104 == 0 && (entry->f114 == 0x600c000 || entry->f114 == 0x600e000) &&
