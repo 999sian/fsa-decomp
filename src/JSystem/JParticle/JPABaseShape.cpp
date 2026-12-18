@@ -1023,12 +1023,6 @@ void JPADrawPoint(JPAEmitterWorkData *work, JPABaseParticle *ptcl)
     GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
 }
 
-static inline void drawLineVertex(const JGeometry::TVec3f &pos, f32 s, f32 t)
-{
-    GXPosition3f32(pos.x, pos.y, pos.z);
-    GXTexCoord2f32(s, t);
-}
-
 // incorrect scheduling and regswaps for the GXPosition stuff
 void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
 {
@@ -1048,8 +1042,10 @@ void JPADrawLine(JPAEmitterWorkData *work, JPABaseParticle *particle)
     GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
 
     GXBegin(GX_LINES, GX_VTXFMT1, 2);
-    drawLineVertex(position1, 0.0f, 0.0f);
-    drawLineVertex(position2, 0.0f, 1.0f);
+    GXPosition3f32(position1.x, position1.y, position1.z);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(position2.x, position2.y, position2.z);
+    GXTexCoord2f32(0.0f, 1.0f);
     GXEnd();
 
     GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
