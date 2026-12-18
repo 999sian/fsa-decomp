@@ -1534,7 +1534,7 @@ struct J3DTevSwapModeInfo {
 #include "JSystem/J3D/J3DTevSwapModeTable.h"
 extern J3DTevSwapModeInfo j3dDefaultTevSwapMode;
 extern const J3DTevSwapModeTableInfo j3dDefaultTevSwapModeTable;
-extern const u32 j3dDefaultIndTexOrderNull;
+extern u32 j3dDefaultIndTexOrderNull;
 extern "C" void setTevStageInfo__11J3DTevStageFRC15J3DTevStageInfo(void* self, const void* info);
 extern "C" void* fn_800CB4C0(void* out, u8* e) {
     u8* p = (u8*)out;
