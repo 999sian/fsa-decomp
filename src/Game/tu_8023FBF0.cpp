@@ -1562,37 +1562,40 @@ void fn_80241E28(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
     fn_8030B110(PTR(p, 0xbec), a, v);
 }
 
-extern "C" void fn_80241E64(void* p) {
-    DELETE_JPA(p, 0x1274);
-    DELETE_JPA(p, 0x128c);
-    DELETE_JPA(p, 0x12b0);
-    DELETE_JPA(p, 0x12b4);
-    DELETE_JPA(p, 0x12b8);
-    DELETE_JPA(p, 0x12bc);
-    DELETE_JPA(p, 0x12c4);
-    DELETE_JPA(p, 0x12c8);
-    DELETE_JPA(p, 0x12cc);
-    DELETE_JPA(p, 0x12e4);
-    DELETE_JPA(p, 0x1308);
-    DELETE_JPA(p, 0x132c);
-    DELETE_JPA(p, 0x1350);
-    DELETE_JPA(p, 0x1354);
-    DELETE_JPA(p, 0x1358);
-    DELETE_JPA(p, 0x136c);
-    DELETE_JPA(p, 0x1370);
-    DELETE_JPA(p, 0x135c);
-    DELETE_JPA(p, 0x1368);
-    DELETE_JPA(p, 0x1360);
-    DELETE_JPA(p, 0x1364);
-    DELETE_JPA(p, 0x1374);
-    DELETE_JPA(p, 0x1378);
-    DELETE_JPA(p, 0x137c);
-    DELETE_JPA(p, 0x1380);
-    DELETE_JPA(p, 0x1384);
-    DELETE_JPA(p, 0x1388);
-    DELETE_JPA(p, 0x138c);
-    DELETE_JPA(p, 0x1390);
-    DELETE_JPA(p, 0x1394);
+// Player_DeleteEffects: deletes every particle emitter the player keeps alive. Called when the player is
+// destroyed or reset, and when they're hidden while linked to another player.
+extern "C" void fn_80241E64(void* player) {
+    PlayerEffects* effects = (PlayerEffects*)player;
+    DELETE_EMITTER(effects->mEmitter1274);
+    DELETE_EMITTER(effects->mEmitter128C);
+    DELETE_EMITTER(effects->mEmitter12B0);
+    DELETE_EMITTER(effects->mEmitter12B4);
+    DELETE_EMITTER(effects->mEmitter12B8);
+    DELETE_EMITTER(effects->mEmitter12BC);
+    DELETE_EMITTER(effects->mEmitter12C4);
+    DELETE_EMITTER(effects->mEmitter12C8);
+    DELETE_EMITTER(effects->mEmitter12CC);
+    DELETE_EMITTER(effects->mEmitter12E4);
+    DELETE_EMITTER(effects->mEmitter1308);
+    DELETE_EMITTER(effects->mEmitter132C);
+    DELETE_EMITTER(effects->mEmitter1350);
+    DELETE_EMITTER(effects->mEmitter1354);
+    DELETE_EMITTER(effects->mEmitter1358);
+    DELETE_EMITTER(effects->mEmitter136C);
+    DELETE_EMITTER(effects->mEmitter1370);
+    DELETE_EMITTER(effects->mEmitter135C);
+    DELETE_EMITTER(effects->mEmitter1368);
+    DELETE_EMITTER(effects->mEmitter1360);
+    DELETE_EMITTER(effects->mEmitter1364);
+    DELETE_EMITTER(effects->mEmitter1374);
+    DELETE_EMITTER(effects->mEmitter1378);
+    DELETE_EMITTER(effects->mEmitter137C);
+    DELETE_EMITTER(effects->mEmitter1380);
+    DELETE_EMITTER(effects->mEmitter1384);
+    DELETE_EMITTER(effects->mFormationEmitter);
+    DELETE_EMITTER(effects->mEmitter138C);
+    DELETE_EMITTER(effects->mEmitter1390);
+    DELETE_EMITTER(effects->mEmitter1394);
 }
 
 char* fn_802422C4(char* p) { return (char*)PTR(p, 0xbf0) + 0x14; }
