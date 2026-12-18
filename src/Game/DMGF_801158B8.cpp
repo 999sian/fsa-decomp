@@ -4,6 +4,7 @@
 #include "std/math.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JUtility/JUTVideo.h"
+#include "Game/DMGF.h"
 
 union EffWord {
     u32 w;
