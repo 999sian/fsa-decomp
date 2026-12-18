@@ -1111,23 +1111,6 @@ static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 h
     p[0]=sum;
 }
 
-// Copies the player's next link words into the packet's payload; returns how many it wrote.
-static inline s32 tu80301_packetWords(u8* p,u16* data,s32 i,s32 limit) {
-    s32 n;
-    for(n=0;n<limit;n++) {
-        ((u32*)p)[n+2]=tu80301_swapWord(data[lbl_8053AD0C[i]]|(data[lbl_8053AD0C[i]+1]<<16));
-        lbl_8053AD0C[i]+=2;
-        if(lbl_8053AD0C[i]>=lbl_8053AD14[i]) {
-            lbl_8053AD24[i]=1;
-            lbl_8053AD1C[i]=0;
-            ((Packet_80301CD0*)p)->code=12;
-            n++;
-            break;
-        }
-    }
-    return n;
-}
-
 // A player's packet, link data, message words and message queue.
 #define PACKET_OF(player) (lbl_80506DE8 + (player) * 0x68)
 #define LINK_DATA_OF(player) ((u16*)(lbl_805071E8 + (player) * 0x100))
