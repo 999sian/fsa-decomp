@@ -1580,7 +1580,7 @@ void fn_80241E28(char* p, s32 a, const JGeometry::TVec3<f32>& v) {
 }
 
 // Player_DeleteEffects: deletes every particle emitter the player keeps alive. Called when the player is
-// destroyed, for all players at a transition, and when a linked player joins the one they're linked to.
+// destroyed or taken over by an event, among others.
 extern "C" void fn_80241E64(void* player) {
     PlayerEffects* effects = (PlayerEffects*)player;
     DELETE_EMITTER(effects->mEmitter1274);
