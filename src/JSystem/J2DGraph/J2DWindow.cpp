@@ -254,11 +254,12 @@ void J2DWindow::draw(const JGeometry::TBox2f& inBox)
     draw(inBox, newBox);
 }
 
-void J2DWindow::draw_private(const JGeometry::TBox2f& box0, const JGeometry::TBox2f& box1)
+// Draws the window contents, then fills the frame with corner textures and stretched edge strips.
+void J2DWindow::draw_private(const JGeometry::TBox2f& windowBounds, const JGeometry::TBox2f& localContentsBounds)
 {
-    JGeometry::TBox2f newBox(box1);
-    newBox.addPos(box0.i);
-    drawContents(newBox);
+    JGeometry::TBox2f contentsBounds(localContentsBounds);
+    contentsBounds.addPos(windowBounds.i);
+    drawContents(contentsBounds);
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -267,83 +268,83 @@ void J2DWindow::draw_private(const JGeometry::TBox2f& box0, const JGeometry::TBo
     GXSetNumTexGens(1);
 
     if (mFrameTextureA && mFrameTextureB && mFrameTextureC && mFrameTextureD) {
-        f32 startX = box0.i.x;
-        f32 startY = box0.i.y;
+        f32 left = windowBounds.i.x;
+        f32 top = windowBounds.i.y;
 
-        f32 x1 = box0.f.x - mFrameTextureD->getWidth();
-        f32 y1 = box0.f.y - mFrameTextureD->getHeight();
+        f32 rightEdgeX = windowBounds.f.x - mFrameTextureD->getWidth();
+        f32 bottomEdgeY = windowBounds.f.y - mFrameTextureD->getHeight();
 
-        f32 x2 = startX + mFrameTextureA->getWidth();
-        f32 y2 = startY + mFrameTextureA->getHeight();
+        f32 innerLeft = left + mFrameTextureA->getWidth();
+        f32 innerTop = top + mFrameTextureA->getHeight();
 
-        drawFrameTexture(mFrameTextureA, startX, startY, mWrapFlags & 0x80, mWrapFlags & 0x40, true);
+        drawFrameTexture(mFrameTextureA, left, top, mWrapFlags & FrameFlipTopLeftU, mWrapFlags & FrameFlipTopLeftV, true);
 
-        drawFrameTexture(mFrameTextureB, x1, startY, mWrapFlags & 0x20, mWrapFlags & 0x10, _145 & 1);
+        drawFrameTexture(mFrameTextureB, rightEdgeX, top, mWrapFlags & FrameFlipTopRightU, mWrapFlags & FrameFlipTopRightV, _145 & LoadTopRightTexture);
 
-        u16 u0;
-        if (mWrapFlags & 0x20) {
-            u0 = 0x8000;
+        u16 topEdgeU;
+        if (mWrapFlags & FrameFlipTopRightU) {
+            topEdgeU = FrameTexCoordOne;
         } else {
-            u0 = 0;
+            topEdgeU = 0;
         }
-        u16 v0;
-        if (mWrapFlags & 0x10) {
-            v0 = 0;
+        u16 topEdgeVStart;
+        if (mWrapFlags & FrameFlipTopRightV) {
+            topEdgeVStart = 0;
         } else {
-            v0 = 0x8000;
+            topEdgeVStart = FrameTexCoordOne;
         }
-        u16 v1 = v0 ^ 0x8000;
+        u16 edgeVEnd = topEdgeVStart ^ FrameTexCoordOne;
 
-        drawFrameTexture(mFrameTextureB, x2, startY, x1 - x2, mFrameTextureB->getHeight(), u0, v0, u0, v1, false);
+        drawFrameTexture(mFrameTextureB, innerLeft, top, rightEdgeX - innerLeft, mFrameTextureB->getHeight(), topEdgeU, topEdgeVStart, topEdgeU, edgeVEnd, false);
 
-        drawFrameTexture(mFrameTextureD, x1, y1, mWrapFlags & 2, mWrapFlags & 1, _145 & 2);
+        drawFrameTexture(mFrameTextureD, rightEdgeX, bottomEdgeY, mWrapFlags & FrameFlipBottomRightU, mWrapFlags & FrameFlipBottomRightV, _145 & LoadBottomRightTexture);
 
-        u16 u1;
-        if (mWrapFlags & 2) {
-            u1 = 0x8000;
+        u16 bottomEdgeU;
+        if (mWrapFlags & FrameFlipBottomRightU) {
+            bottomEdgeU = FrameTexCoordOne;
         } else {
-            u1 = 0;
+            bottomEdgeU = 0;
         }
-        u16 v2;
-        if (mWrapFlags & 1) {
-            v2 = 0;
+        u16 bottomEdgeVStart;
+        if (mWrapFlags & FrameFlipBottomRightV) {
+            bottomEdgeVStart = 0;
         } else {
-            v2 = 0x8000;
+            bottomEdgeVStart = FrameTexCoordOne;
         }
-        v1 = v2 ^ 0x8000;
-        drawFrameTexture(mFrameTextureD, x2, y1, x1 - x2, mFrameTextureD->getHeight(), u1, v2, u1, v1, false);
+        edgeVEnd = bottomEdgeVStart ^ FrameTexCoordOne;
+        drawFrameTexture(mFrameTextureD, innerLeft, bottomEdgeY, rightEdgeX - innerLeft, mFrameTextureD->getHeight(), bottomEdgeU, bottomEdgeVStart, bottomEdgeU, edgeVEnd, false);
 
-        u16 u2;
-        if (mWrapFlags & 2) {
-            u2 = 0;
+        u16 rightEdgeUStart;
+        if (mWrapFlags & FrameFlipBottomRightU) {
+            rightEdgeUStart = 0;
         } else {
-            u2 = 0x8000;
+            rightEdgeUStart = FrameTexCoordOne;
         }
-        u16 u3 = u2 ^ 0x8000;
-        u16 v3;
-        if (mWrapFlags & 1) {
-            v3 = 0x8000;
+        u16 rightEdgeUEnd = rightEdgeUStart ^ FrameTexCoordOne;
+        u16 rightEdgeV;
+        if (mWrapFlags & FrameFlipBottomRightV) {
+            rightEdgeV = FrameTexCoordOne;
         } else {
-            v3 = 0;
+            rightEdgeV = 0;
         }
-        drawFrameTexture(mFrameTextureD, x1, y2, mFrameTextureD->getWidth(), y1 - y2, u2, v3, u3, v3, false);
+        drawFrameTexture(mFrameTextureD, rightEdgeX, innerTop, mFrameTextureD->getWidth(), bottomEdgeY - innerTop, rightEdgeUStart, rightEdgeV, rightEdgeUEnd, rightEdgeV, false);
 
-        drawFrameTexture(mFrameTextureC, startX, y1, mWrapFlags & 8, mWrapFlags & 4, _145 & 4);
+        drawFrameTexture(mFrameTextureC, left, bottomEdgeY, mWrapFlags & FrameFlipBottomLeftU, mWrapFlags & FrameFlipBottomLeftV, _145 & LoadBottomLeftTexture);
 
-        u16 u4;
-        if (mWrapFlags & 8) {
-            u4 = 0;
+        u16 leftEdgeUStart;
+        if (mWrapFlags & FrameFlipBottomLeftU) {
+            leftEdgeUStart = 0;
         } else {
-            u4 = 0x8000;
+            leftEdgeUStart = FrameTexCoordOne;
         }
-        u16 u5 = u4 ^ 0x8000;
-        u16 v4;
-        if (mWrapFlags & 4) {
-            v4 = 0x8000;
+        u16 leftEdgeUEnd = leftEdgeUStart ^ FrameTexCoordOne;
+        u16 leftEdgeV;
+        if (mWrapFlags & FrameFlipBottomLeftV) {
+            leftEdgeV = FrameTexCoordOne;
         } else {
-            v4 = 0;
+            leftEdgeV = 0;
         }
-        drawFrameTexture(mFrameTextureC, startX, y2, mFrameTextureC->getWidth(), y1 - y2, u4, v4, u5, v4, false);
+        drawFrameTexture(mFrameTextureC, left, innerTop, mFrameTextureC->getWidth(), bottomEdgeY - innerTop, leftEdgeUStart, leftEdgeV, leftEdgeUEnd, leftEdgeV, false);
     }
     GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
