@@ -2269,14 +2269,15 @@ static inline void setActive(s32 p, u8 v) {
     s32 i = resolvePlayer(p);
     *((u8*)lbl_8053AD78->sub[i] + 0x24) = v;
 }
-extern "C" u8 fn_80389BF0(s32 p, u32 id) {
-    s32 i = resolvePlayer(p);
-    if (!isActive(i) && !fn_80303750(i)) {
-        fn_80390E40(lbl_8053AD78->sub[i], id, 0);
-        setActive(i, 1);
-        *(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) |= 0x1000;
-        *(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) |= 0x80;
-        *(u16*)((u8*)lbl_8053AD78->sub[i] + 0x28) |= 0x20;
+// Opens the intro message when the player's GBA window is available.
+extern "C" u8 fn_80389BF0(s32 playerIndex, u32 messageId) {
+    s32 resolvedPlayer = resolvePlayer(playerIndex);
+    if (!isActive(resolvedPlayer) && !fn_80303750(resolvedPlayer)) {
+        fn_80390E40(lbl_8053AD78->sub[resolvedPlayer], messageId, 0);
+        setActive(resolvedPlayer, MESSAGE_WINDOW_START);
+        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= 0x1000;
+        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_80;
+        *(u16*)((u8*)lbl_8053AD78->sub[resolvedPlayer] + 0x28) |= GBA_MESSAGE_WINDOW_FLAG_20;
         return 1;
     }
     return 0;
