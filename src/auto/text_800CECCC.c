@@ -192,14 +192,16 @@ extern "C" void** fn_800CF314(void** p, short del) {
     return p;
 }
 
-#pragma opt_dead_assignments off
+#pragma opt_propagation off
 extern "C" void fn_800CF370(void** p) {
-    void** vt = lbl_8049AE38;
-    *p = vt;
-    *p = lbl_8049AE10;
-    vt++;
+    void** key = p;
+    void** base = key;
+    void* baseTable = lbl_8049AE38;
+    void* keyTable = lbl_8049AE10;
+    *base = baseTable;
+    *key = keyTable;
 }
-#pragma opt_dead_assignments reset
+#pragma opt_propagation reset
 extern "C" void** fn_800CF38C(void** p, short del) {
     if (p != 0) {
         *p = &lbl_8049AE10;
