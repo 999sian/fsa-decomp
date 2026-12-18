@@ -121,16 +121,17 @@ extern "C" void fn_8045A700(void* this_, JAISoundID* param_2, void* param_3) {
 extern "C" void fn_8045A81C(const SoundInfo_8045A640* this_, JAISoundID soundID, JAISe* se) {
     this_->getSoundInfo(soundID, se);
 }
-extern "C" s32 fn_8045A944(void* this_, JAISoundID* param_2) {
-    const JAISoundID id(*param_2);
-    void* table = *(void**)((char*)this_ + 0xc);
-    void* data = getData__13JAUSoundTableCF10JAISoundID(table, id);
-    u8 typeID = getTypeID__13JAUSoundTableCF10JAISoundID(*(void**)((char*)this_ + 0xc), *param_2);
+extern "C" s32 fn_8045A944(const SoundInfo_8045A640* info, JAISoundID soundID) {
+    u8* data = (u8*)info->mSoundTable->getData(soundID);
+    u8 typeID = info->mSoundTable->getTypeID(soundID);
     if (data != 0) {
         switch (typeID) {
-        case 0x10: return 0xff - ((u8*)data)[1];
-        case 0x12: return 0xff - ((u8*)data)[1];
-        case 0x11: return 0xff - ((u8*)data)[1];
+        case 0x10:
+            return 0xff - data[1];
+        case 0x12:
+            return 0xff - data[1];
+        case 0x11:
+            return 0xff - data[1];
         }
     }
     return 0;
