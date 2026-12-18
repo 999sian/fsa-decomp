@@ -140,101 +140,102 @@ extern "C" void fn_802C86A8(u8* p, u8 flag) {
 
 extern "C" void fn_802C89F8(void) {}
 
-extern "C" void fn_802C89FC(u8* p) {
-    f32 box[4];
-    if ((*(u32*)(p + 0x90) >> 27) == 0) {
-        *(f32*)(p + 0x60) = lbl_80540D68;
-        *(f32*)(p + 0x64) = lbl_80540D68;
-        *(f32*)(p + 0x68) = lbl_80540D6C;
-        *(f32*)(p + 0x6c) = lbl_80540D6C;
-        f32 y = *(f32*)(p + 0x10);
-        f32 x = *(f32*)(p + 0xc);
-        box[0] = *(f32*)(p + 0x60);
-        box[1] = *(f32*)(p + 0x64);
-        box[2] = *(f32*)(p + 0x68);
-        box[3] = *(f32*)(p + 0x6c);
-        box[0] += x;
-        box[1] += y;
-        box[2] += x;
-        box[3] += y;
-        s32 hit = fn_8023AF14(box, *(u32*)(p + 0x4), 0, lbl_80540D5C);
-        s32 state = *(s32*)(p + 0x230);
+extern "C" void fn_802C89FC(u8* tileSwitch) {
+    /* Set the room tile when activated by player overlap or the actor trigger, and restore it on release. */
+    f32 worldBounds[4];
+    if ((*(u32*)(tileSwitch + 0x90) >> 27) == 0) {
+        *(f32*)(tileSwitch + 0x60) = lbl_80540D68;
+        *(f32*)(tileSwitch + 0x64) = lbl_80540D68;
+        *(f32*)(tileSwitch + 0x68) = lbl_80540D6C;
+        *(f32*)(tileSwitch + 0x6c) = lbl_80540D6C;
+        f32 y = *(f32*)(tileSwitch + 0x10);
+        f32 x = *(f32*)(tileSwitch + 0xc);
+        worldBounds[0] = *(f32*)(tileSwitch + 0x60);
+        worldBounds[1] = *(f32*)(tileSwitch + 0x64);
+        worldBounds[2] = *(f32*)(tileSwitch + 0x68);
+        worldBounds[3] = *(f32*)(tileSwitch + 0x6c);
+        worldBounds[0] += x;
+        worldBounds[1] += y;
+        worldBounds[2] += x;
+        worldBounds[3] += y;
+        s32 playerIndex = fn_8023AF14(worldBounds, *(u32*)(tileSwitch + 0x4), 0, lbl_80540D5C);
+        s32 state = *(s32*)(tileSwitch + 0x230);
         switch (state) {
         case 0:
-            if (hit < 0) {
+            if (playerIndex < 0) {
                 break;
             }
             {
-                s32 type = *(s32*)(p + 0x234);
-                if (type == 0x30 || type == 0x10) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(p + 0x4) + *(u8*)(p + 0x256), *(s32*)(p + 0x250), (u16)type);
+                s32 activeTile = *(s32*)(tileSwitch + 0x234);
+                if (activeTile == 0x30 || activeTile == 0x10) {
+                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
-                    u16 r = fn_80226998((f32*)(p + 0xc), *(u32*)(p + 0x4));
-                    if (r == 2) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0xb8);
-                    } else if (r == 0xdc) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0x9e);
-                    } else if (r == 0xdd) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0x20);
+                    u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
+                    if (currentTile == 2) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
+                    } else if (currentTile == 0xdc) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
+                    } else if (currentTile == 0xdd) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
                     } else {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), (u16)*(s32*)(p + 0x234));
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
                     }
                 }
             }
-            ((ActorV*)p)->s4C(1);
-            ((ActorV*)p)->s50();
-            if (*(s32*)(p + 0x23c) == 0) {
-                *(u8*)(p + 0x11c) = 0;
+            ((ActorV*)tileSwitch)->s4C(1);
+            ((ActorV*)tileSwitch)->s50();
+            if (*(s32*)(tileSwitch + 0x23c) == 0) {
+                *(u8*)(tileSwitch + 0x11c) = 0;
             } else {
-                *(s32*)(p + 0x230) = 1;
+                *(s32*)(tileSwitch + 0x230) = 1;
             }
             break;
         case 1:
-            if (hit < 0) {
-                fn_802A3884(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), *(u16*)(p + 0x254));
-                ((ActorV*)p)->s4C(0);
-                *(s32*)(p + 0x230) = 0;
+            if (playerIndex < 0) {
+                fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+                ((ActorV*)tileSwitch)->s4C(0);
+                *(s32*)(tileSwitch + 0x230) = 0;
             }
             break;
         }
     } else {
-        switch (*(s32*)(p + 0x230)) {
+        switch (*(s32*)(tileSwitch + 0x230)) {
         case 0:
-            if (((ActorV*)p)->s2C() == 1) {
-                s32 type = *(s32*)(p + 0x234);
-                if (type == 0x30 || type == 0x10) {
-                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(p + 0x4) + *(u8*)(p + 0x256), *(s32*)(p + 0x250), (u16)type);
+            if (((ActorV*)tileSwitch)->s2C() == 1) {
+                s32 activeTile = *(s32*)(tileSwitch + 0x234);
+                if (activeTile == 0x30 || activeTile == 0x10) {
+                    fn_802F9974(*(void**)(lbl_8053AB10 + 0x20), *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(s32*)(tileSwitch + 0x250), (u16)activeTile);
                 } else {
-                    u16 r = fn_80226998((f32*)(p + 0xc), *(u32*)(p + 0x4));
-                    if (r == 2) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0xb8);
-                    } else if (r == 0xdc) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0x9e);
-                    } else if (r == 0xdd) {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), 0x20);
+                    u16 currentTile = fn_80226998((f32*)(tileSwitch + 0xc), *(u32*)(tileSwitch + 0x4));
+                    if (currentTile == 2) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0xb8);
+                    } else if (currentTile == 0xdc) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x9e);
+                    } else if (currentTile == 0xdd) {
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), 0x20);
                     } else {
-                        fn_802A3948(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), (u16)*(s32*)(p + 0x234));
+                        fn_802A3948(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), (u16)*(s32*)(tileSwitch + 0x234));
                     }
                 }
-                ((ActorV*)p)->s4C(1);
-                ((ActorV*)p)->s50();
-                if (*(s32*)(p + 0x23c) == 0) {
-                    *(u8*)(p + 0x11c) = 0;
+                ((ActorV*)tileSwitch)->s4C(1);
+                ((ActorV*)tileSwitch)->s50();
+                if (*(s32*)(tileSwitch + 0x23c) == 0) {
+                    *(u8*)(tileSwitch + 0x11c) = 0;
                 } else {
-                    *(s32*)(p + 0x230) = 1;
+                    *(s32*)(tileSwitch + 0x230) = 1;
                 }
             }
             break;
         case 1:
-            if (((ActorV*)p)->s2C() == 0) {
-                fn_802A3884(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), *(u16*)(p + 0x254));
-                ((ActorV*)p)->s4C(0);
-                *(s32*)(p + 0x230) = 0;
+            if (((ActorV*)tileSwitch)->s2C() == 0) {
+                fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+                ((ActorV*)tileSwitch)->s4C(0);
+                *(s32*)(tileSwitch + 0x230) = 0;
             }
             break;
         case 3:
-            fn_802A3884(lbl_8053AC98, (f32*)(p + 0xc), 0, *(u32*)(p + 0x4) + *(u8*)(p + 0x256), *(u16*)(p + 0x254));
-            *(s32*)(p + 0x230) = 0;
+            fn_802A3884(lbl_8053AC98, (f32*)(tileSwitch + 0xc), 0, *(u32*)(tileSwitch + 0x4) + *(u8*)(tileSwitch + 0x256), *(u16*)(tileSwitch + 0x254));
+            *(s32*)(tileSwitch + 0x230) = 0;
             break;
         }
     }
