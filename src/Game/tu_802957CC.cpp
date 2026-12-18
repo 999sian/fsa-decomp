@@ -1049,7 +1049,6 @@ static inline void houseCarry(char* self, JGeometry::TVec3f d) {
     }
 }
 
-#pragma opt_lifetimes off
 extern "C" void fn_80296A84(u8* this_) {
     char* self = (char*)this_;
     char* a;
