@@ -291,6 +291,7 @@ extern "C" void fn_8032F96C(char* this_) {
     s32 hit;
     s32 bestA;
     s32 bestB;
+    s32 n;
 
     if (*(s32*)(this_ + 0x230) == 2) {
         if (fn_8022F9E4(*(s32*)(this_ + 0x25c), *(s32*)(this_ + 0x198), 0, 0) == 1) {
