@@ -529,14 +529,10 @@ extern "C" u8 fn_802F58A8(u8* spriteSystem, f32* point, MtxPtr outMatrix) {
     return (u8)inBounds;
 }
 
-#pragma push
 #pragma opt_propagation off
-extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
-    f32 height;
+extern "C" f32 fn_802F5E9C(u8* this_, const f32* src) {
     f32 z = src[2];
-    height = z;
-    s32 count = *(s32*)(this_ + 0xc21c);
-    if (count > 0) {
+    if (*(s32*)(this_ + 0xc21c) > 0) {
         f32 loX; f32 x;
         f32 size;
         f32 one;
@@ -561,14 +557,14 @@ extern "C" f32 fn_802F5E9C(u8* this_, f32* src) {
                 Vec* cell = &(*(Vec(**)[65])(table + 0x100))[iy][ix];
                 f32 oneX = one - fx;
                 oneY = one - scale;
-                height = z + (oneY * (cell[0].z * oneX + cell[1].z * fx) + scale * (oneX * cell[65].z + fx * cell[66].z));
-                return height;
+                f32 blend = oneY * (cell[0].z * oneX + cell[1].z * fx) + scale * (oneX * cell[65].z + fx * cell[66].z);
+                z = z + blend;
             }
         }
     }
     return z;
 }
-#pragma pop
+#pragma opt_propagation reset
 extern "C" f32 fn_802F5FF4(f32 x) {
     f32 a = lbl_805414FC;
     f32 v = (x >= lbl_80541500) ? lbl_80541500 : x;
@@ -2747,8 +2743,14 @@ static inline f32 WarpLineDistance802F(const JGeometry::TVec3<f32>& point,const 
     return squared*inv;
 }
 #pragma dont_inline on
+extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C, lbl_805415DC;
+extern "C" f32 lbl_805415B8, lbl_805415BC, lbl_805415C0, lbl_805415C8, lbl_805415C4, lbl_805415E0;
+extern "C" f32 lbl_8054151C, lbl_805415A8, lbl_805415B8, lbl_805415BC, lbl_805415C0, lbl_805415C8, lbl_805415C4, lbl_805415E0, lbl_805415CC, lbl_805415D0, lbl_805415D4, lbl_805415D8, lbl_805415DC, lbl_805415E4, lbl_805415E8, lbl_805415EC, lbl_805415F0, lbl_805415F4, lbl_805415F8;
+extern "C" f32 lbl_805415FC, lbl_80541600, lbl_80541604, lbl_80541608, lbl_8054160C;
+#pragma dont_inline reset
 extern "C" void fn_802FDDD4(u8* this_) {
     s32 counter;
+    f32 radius, amp;
     s32 i;
     s32 j;
     *(s32*)(this_ + 0x2388) = *(s32*)(this_ + 0x2388) + 1;
@@ -2756,17 +2758,175 @@ extern "C" void fn_802FDDD4(u8* this_) {
         *(s32*)(this_ + 0x2388) = 0;
     }
     counter = *(s32*)(this_ + 0x2388);
-    i = 0;
-    do {
-        j = 0;
-        do {
-            j++;
-        } while (j <= *(s32*)(this_ + 0x2380));
-        i++;
-    } while (i <= *(s32*)(this_ + 0x2384));
+    Vec* v = ((Vec**)(this_ + 0x100))[counter];
+    for (i = 0; i <= *(s32*)(this_ + 0x2384); i++) {
+        f32 y = lbl_80541510 * i;
+        for (j = 0; j <= *(s32*)(this_ + 0x2380); j++, v++) {
+            v->x = lbl_80541510 * j;
+            v->y = y;
+            v->z = lbl_805414F8;
+        }
+    }
+    *(s32*)(this_ + 0xc21c) = 0;
+    for (s32 k = 0; k < 16; k++) {
+        Tu802F5040Effect& e = ((Tu802F5040Effects*)this_)->entries[k];
+        if (!e.type) continue;
+        JGeometry::TVec3<f32> center;
+        center.sub(e.pos, *(JGeometry::TVec3<f32>*)(this_ + 0x2368));
+        v = ((Vec**)(this_ + 0x100))[*(s32*)(this_ + 0x2388)] + 65;
+        switch (e.type) {
+        case 2: {
+            f32 time = e.timer / lbl_805415B8;
+            f32 width = lbl_80541500 * e.a;
+            amp = lbl_805415BC * (e.b * time);
+            radius = lbl_80541548 * ((lbl_80541518 - time) * width);
+            f32 low = radius - width, high = width + radius;
+            if (low > lbl_805414F8) low *= low;
+            high *= high;
+            for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
+                v++;
+                for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
+                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    delta.sub(center, point);
+                    f32 d = delta.squared();
+                    if (low < d && d < high) {
+                        if (d > lbl_805414F8) d = WarpSqrt802F(d);
+                        f32 x = width - __fabsf(d - radius);
+                        v->z += x * amp * -WarpCos802F(lbl_805415C0 * x / lbl_80541500);
+                    }
+                }
+                v++;
+            }
+            break;
+        }
+        case 1: {
+            radius = lbl_805415C8 * e.a;
+            f32 rate = lbl_805415C0 / radius;
+            amp = lbl_80541510 * (e.b * WarpSqrt802F(e.timer / lbl_805415C4));
+            radius *= radius;
+            for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
+                v++;
+                for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
+                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    delta.sub(center, point);
+                    f32 d = delta.squared();
+                    if (d < radius) v->z += amp * (lbl_80541574 - WarpCos802F(rate * WarpSqrt802F(d)));
+                }
+                v++;
+            }
+            break;
+        }
+        case 3: {
+            f32 t = e.timer / lbl_805415CC;
+            amp = e.b * WarpSin802F(lbl_805415D0 * WarpSqrt802F(lbl_80541518 - t));
+            amp = lbl_805415D4 * (t * (t * amp));
+            if (amp < lbl_805414F8) amp *= lbl_80541520;
+            f32 width = lbl_805415D8 * e.a;
+            f32 rate = lbl_805415C0 / width;
+            f32 length = lbl_805415DC * width;
+            JGeometry::TVec3<f32> up(lbl_805414F8, lbl_805414F8, lbl_80541518), normal;
+            PSVECCrossProduct(&e.direction, &up, &normal);
+            normal.normalize();
+            JGeometry::TVec3<f32> start1 = center, dir1 = e.direction;
+            JGeometry::TVec3<f32> start2 = center, dir2 = normal;
+            for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
+                v++;
+                for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
+                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    delta.sub(point, center);
+                    if (delta.dot(e.direction) <= lbl_805414F8) continue;
+                    f32 side = WarpLineDistance802F(point, start1, dir1);
+                    if (!(side < width)) continue;
+                    f32 along = WarpLineDistance802F(point, start2, dir2);
+                    if (!(along < length)) continue;
+                    JGeometry::TVec3<f32> shift = e.direction;
+                    shift.operator*=(amp * ((length - along) * (lbl_80541518 + WarpCos802F(side * rate))));
+                    ((JGeometry::TVec3<f32>*)v)->add(shift);
+                }
+                v++;
+            }
+            break;
+        }
+        case 5: {
+            radius = lbl_805415E0 * e.a;
+            f32 rate = lbl_805415C0 / radius;
+            amp = lbl_80541510 * e.b;
+            radius *= radius;
+            for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
+                v++;
+                for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
+                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    delta.sub(center, point);
+                    f32 d = delta.squared();
+                    if (d < radius) v->z += amp * (lbl_80541518 + WarpCos802F(rate * WarpSqrt802F(d)));
+                }
+                v++;
+            }
+            break;
+        }
+        case 6: {
+            radius = lbl_80541544 * e.a;
+            f32 rate = lbl_805415A8 / radius;
+            amp = lbl_8054151C * (e.b * WarpSqrt802F(e.timer / lbl_805415E4));
+            f32 low = lbl_805415E8 * radius, high = lbl_805415EC * radius;
+            f32 outer = lbl_805415F0 * amp;
+            for (i = 1; i < *(s32*)(this_ + 0x2384); i++) {
+                v++;
+                for (j = 1; j < *(s32*)(this_ + 0x2380); j++, v++) {
+                    JGeometry::TVec3<f32> point(v->x, v->y, lbl_805414F8), delta;
+                    delta.sub(center, point);
+                    f32 d = delta.squared();
+                    if (!(d < radius * radius)) continue;
+                    if (d < low * low) {
+                        v->z += amp * -WarpCos802F(rate * (lbl_805415F4 * WarpSqrt802F(d)));
+                    } else if (d > high * high) {
+                        f32 angle = rate * (lbl_805415F8 * (WarpSqrt802F(d) - high));
+                        v->z += outer * (lbl_80541520 * (lbl_80541518 + WarpCos802F(angle)));
+                    } else {
+                        v->z += outer * WarpSin802F(rate * (lbl_805415C4 * (WarpSqrt802F(d) - low)));
+                    }
+                }
+                v++;
+            }
+            if (e.timer == 290) fn_802F601C((Tu802F5040Effects*)this_, &e.pos.x, 2, 0, lbl_80541518, lbl_80541518);
+            break;
+        }
+        default:
+            break;
+        }
+        ++*(s32*)(this_ + 0xc21c);
+        if (--e.timer == 0) e.type = 0;
+    }
+    v = ((Vec**)(this_ + 0x100))[*(s32*)(this_ + 0x2388)];
+    u8* color = ((u8**)(this_ + 0x108))[*(s32*)(this_ + 0x2388)];
+    for (i = 0; i <= *(s32*)(this_ + 0x2384); i++) {
+        if (!i) {
+            for (j = 0; j <= *(s32*)(this_ + 0x2380); j++, v++, color += 4) {
+                color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
+            }
+            continue;
+        }
+        for (j = 0; j <= *(s32*)(this_ + 0x2380); j++, v++, color += 4) {
+            if (!j) {
+                color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
+                continue;
+            }
+            f32 slope = lbl_80541520 * ((v->z - v[-1].z) + (v->z - v[-1-*(s32*)(this_+0x2380)].z));
+            if (slope >= lbl_805415FC || slope <= lbl_80541600) {
+                f32 length = WarpSqrt802F(lbl_805415DC * (slope * slope + lbl_80541518));
+                f32 light = (lbl_80541518 + slope) / length - lbl_80541604;
+                if (light > lbl_805414F8) light *= lbl_805415DC;
+                f32 value = lbl_80541608 * light + lbl_80541544;
+                s32 c = value < lbl_805414F8 ? lbl_805414F8 : value > lbl_8054160C ? lbl_8054160C : value;
+                color[0] = c; color[1] = c; color[2] = c; color[3] = 128;
+            } else {
+                color[0] = 128; color[1] = 128; color[2] = 128; color[3] = 128;
+            }
+        }
+    }
+    DCStoreRange(((Vec**)(this_ + 0x100))[*(s32*)(this_ + 0x2388)], 0xc60c);
+    DCStoreRange(((u8**)(this_ + 0x108))[*(s32*)(this_ + 0x2388)], 0x4204);
 }
-#pragma dont_inline reset
-
 // Scale of a sprite that shrinks from `scale` to 1 as `ratio` goes to 1.
 static inline f32 SpriteFadeScale802F(f32 scale, f32 ratio) { return scale - (scale - 1.0f) * ratio; }
 static inline void SpriteMatrixSet802F(MtxPtr m, const void* __restrict src) { JMath::gekko_ps_copy12(m, src); }
