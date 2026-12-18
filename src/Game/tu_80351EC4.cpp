@@ -96,7 +96,6 @@ extern "C" void fn_80352160(void* this_) {
     u8* p = (u8*)this_;
     f32 x;
     f32 y;
-    f32 zero;
     f32 scale;
     *(u32*)(p + 0x234) = *(u32*)(p + 0x90) & 0xff;
     *(u32*)(p + 0x23c) = (*(u32*)(p + 0x90) >> 22) & 31;
@@ -106,14 +105,10 @@ extern "C" void fn_80352160(void* this_) {
     *(f32*)(p + 0x10) = scale * (f32)((s32)*(f32*)(p + 0x10) / 16);
     u32 w = *(u32*)(p + 0x90);
     y = (f32)((w >> 13) & 0x1f8);
+    ((JGeometry::TBox2f*)(p + 0x60))->i.set(0.0f, 0.0f);
     x = (f32)((w >> 5) & 0x1f8);
-    zero = 0.0f;
-    JGeometry::TBox2f* box = (JGeometry::TBox2f*)(p + 0x60);
-    box->i.x = zero;
-    box->i.y = zero;
-    box->f.x = x;
-    box->f.y = y;
-    *(JGeometry::TBox2f*)(p + 0x240) = *box;
+    ((JGeometry::TBox2f*)(p + 0x60))->f.set(x, y);
+    *(JGeometry::TBox2f*)(p + 0x240) = *(JGeometry::TBox2f*)(p + 0x60);
     ((JGeometry::TBox2f*)(p + 0x240))->addPos(*(JGeometry::TVec2<f32>*)(p + 0xc));
 }
 #pragma opt_propagation reset
