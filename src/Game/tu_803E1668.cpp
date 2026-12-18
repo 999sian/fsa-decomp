@@ -2699,171 +2699,102 @@ extern "C" void fn_803EC804(u8* menu) {
     }
 }
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
-extern "C" void fn_803ECC64(u8* self) {
-    u8* base=(u8*)lbl_80477970;
-    s32 j;
-    s32 i;
-    f32 t;
-    ++*(s16*)(self+0x254);
-    s32 time=*(s16*)(self+0x254);
-    if(time>0) {
-        if(time<25) {
-            s32 d=25-time;
-            f32 fraction=(f32)(d*d)/lbl_805436F8;
-            *(f32*)(self+0xf8)=lbl_805436A8*fraction;
-            t=(f32)*(s16*)(self+0x254)/lbl_805436C0;
-            if(t<lbl_80543664) t=lbl_80543664;
-            else if(t>lbl_80543668) t=lbl_80543668;
-            {
-                u64* names=(u64*)(base+0xb8);
-                s32 i;
-                for(i=0;i<17;i++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x26f+i];
-                    value*=t;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-        } else {
-            *(f32*)(self+0xf8)=lbl_80543664;
-            {
-                u64* names=(u64*)(base+0xb8);
-                s32 i;
-                for(i=0;i<17;i++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x26f+i];
-                    value*=lbl_80543668;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-        }
-    }
-    time=*(s16*)(self+0x254);
-    if(time>25) {
-        if(time<45) {
-            s32 d=20-(time-25);
-            f32 fraction=(f32)(d*d)/lbl_805436B0;
-            *(f32*)(self+0xfc)=lbl_8054368C*fraction;
-        } else *(f32*)(self+0xfc)=lbl_80543664;
-    }
-    s32 lo;
-    s32 hi;
-    s32 lo2;
-    u8* offsets;
-    u8* bytes;
-    u64* group;
-    s32 k;
-    offsets=self;
-    lo2=0;
-    bytes=self;
-    group=(u64*)(base+0x140);
-    k=0;
-    hi=10;
-    for(;k<4;k++,hi+=5,lo2+=5,offsets+=4,bytes+=6,group+=6) {
-        lo=k*5;
-        time=*(s16*)(self+0x254);
-        if(time>lo) {
-            if(time<hi) {
-                s32 d=10-(time-lo2);
-                f32 fraction=(f32)(d*d)/lbl_805436F0;
-                *(f32*)(offsets+0x120)=lbl_805436AC*fraction;
-                t=(f32)(*(s16*)(self+0x254)-lo2)/lbl_805436F4;
-            if(t<lbl_80543664) t=lbl_80543664;
-            else if(t>lbl_80543668) t=lbl_80543668;
-                u8* alpha=bytes;
-                u64* names=group;
-                for(i=0;i<6;i++,alpha++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=alpha[0x280];
-                    value*=t;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            } else {
-                *(f32*)(offsets+0x120)=lbl_80543664;
-                u8* alpha=bytes;
-                u64* names=group;
-                for(i=0;i<6;i++,alpha++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=alpha[0x280];
-                    value*=lbl_80543668;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-        }
-    }
-    time=*(s16*)(self+0x254);
-    if(time>0) {
-        if(time<15) {
-            s32 d=15-time;
-            f32 fraction=(f32)(d*d)/lbl_805436C4;
-            f32 value=lbl_805436B0*fraction;
-            *(f32*)(self+0x14c)=value;
-            *(f32*)(self+0x138)=value;
-            t=(f32)*(s16*)(self+0x254)/lbl_805436FC;
-            if(t<lbl_80543664) t=lbl_80543664;
-            else if(t>lbl_80543668) t=lbl_80543668;
-            {
-                u64* names=(u64*)(base+0x200);
-                for(j=0;j<29;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x298+j];
-                    value*=t;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-            {
-                u64* names=(u64*)(base+0x2e8);
-                for(j=0;j<22;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x2b5+j];
-                    value*=t;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-        } else {
-            *(f32*)(self+0x14c)=lbl_80543664;
-            *(f32*)(self+0x138)=lbl_80543664;
-            {
-                u64* names=(u64*)(base+0x200);
-                for(j=0;j<29;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x298+j];
-                    value*=lbl_80543668;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-            {
-                u64* names=(u64*)(base+0x2e8);
-                for(j=0;j<22;j++,names++) {
-                    J2DPane* pane=(*(J2DPane**)(self+4))->search(*names);
-                    f32 value=self[0x2b5+j];
-                    value*=lbl_80543668;
-                    ((Pane803E4650*)pane)->setAlpha((s32)value);
-                }
-            }
-        }
-    }
-    if(*(s16*)(self+0x254)>=75) {
-        *(s16*)(self+0x254)=0;
-        *(s32*)(self+0x1d8)=*(s32*)(self+0x1d4);
-        *(s32*)(self+0x1d4)=3;
-    }
-    (*(J2DPane**)(self+4))->search(0x506d616462623037ULL)->move(*(f32*)(self+0xf0),*(f32*)(self+0xf4)+*(f32*)(self+0xf8));
-    PaneState_MoveFromCenter(*(void**)(self+0x78),lbl_80543664,*(f32*)(self+0xfc));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623034ULL)->move(*(f32*)(self+0x100)+*(f32*)(self+0x120),*(f32*)(self+0x110));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623038ULL)->move(*(f32*)(self+0x104)+*(f32*)(self+0x124),*(f32*)(self+0x114));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623132ULL)->move(*(f32*)(self+0x108)+*(f32*)(self+0x128),*(f32*)(self+0x118));
-    (*(J2DPane**)(self+4))->search(0x00506e6f70623136ULL)->move(*(f32*)(self+0x10c)+*(f32*)(self+0x12c),*(f32*)(self+0x11c));
-    (*(J2DPane**)(self+4))->search(0x004e646174613032ULL)->move(*(f32*)(self+0x130)+*(f32*)(self+0x138),*(f32*)(self+0x134));
-    (*(J2DPane**)(self+4))->search(0x004e646174613035ULL)->move(*(f32*)(self+0x13c)+*(f32*)(self+0x14c),*(f32*)(self+0x140));
-    (*(J2DPane**)(self+4))->search(0x004e646174613037ULL)->move(*(f32*)(self+0x144)+*(f32*)(self+0x14c),*(f32*)(self+0x148));
-    t = (*(J2DPane**)(self+4))->search(0x50736375726f3032ULL)->getBounds()->i.y;
-    (*(J2DPane**)(self+4))->search(0x50736375726f3032ULL)->move(*(f32*)(self+0x19c), t);
-}
-#pragma opt_common_subs reset
 #pragma opt_propagation reset
+#pragma opt_common_subs on
+#pragma opt_lifetimes off
+extern "C" void fn_803ECC64(u8* self) {
+    u8* base = (u8*)lbl_80477970;
+    f32 fade;
+    f32 rate;
+    f32 x;
+    (*(s16*)(self + 0x254))++;
+    s32 titleTime = *(s16*)(self + 0x254);
+    if (titleTime > 0) {
+        if (titleTime < 25) {
+            rate = MenuSquare803E(25 - titleTime) / 625.0f;
+            *(f32*)(self + 0xf8) = -150.0f * rate;
+            fade = (f32)*(s16*)(self + 0x254) / 25.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            MenuFadeFilePanes803E(self, (u64*)(base + 0xb8), self + 0x26f, 17, fade);
+        } else {
+            *(f32*)(self + 0xf8) = 0.0f;
+            MenuFadeFilePanes803E(self, (u64*)(base + 0xb8), self + 0x26f, 17, 1.0f);
+        }
+    }
+    s32 tabTime = *(s16*)(self + 0x254);
+    if (tabTime > 25) {
+        if (tabTime < 45) {
+            x = MenuSquare803E(20 - (tabTime - 25)) / 400.0f;
+            *(f32*)(self + 0xfc) = -200.0f * x;
+        } else {
+            *(f32*)(self + 0xfc) = 0.0f;
+        }
+    }
+    for (s32 k = 0; k < 4; k++) {
+        s32 rowTime = *(s16*)(self + 0x254);
+        if (rowTime > (int)k * 5) {
+            if (rowTime < k * 5 + 10) {
+                rate = MenuSquare803E(10 - (rowTime - k * 5)) / 100.0f;
+                *(f32*)(self + 0x120 + k * 4) = -350.0f * rate;
+                fade = (f32)(*(s16*)(self + 0x254) - k * 5) / 10.0f;
+                if (fade < 0.0f) fade = 0.0f;
+                else if (fade > 1.0f) fade = 1.0f;
+                MenuFadeFilePanes803E(self, (u64*)(base + 0x140) + k * 6, self + 0x280 + k * 6, 6, fade);
+            } else {
+                *(f32*)(self + 0x120 + k * 4) = 0.0f;
+                MenuFadeFilePanes803E(self, (u64*)(base + 0x140) + k * 6, self + 0x280 + k * 6, 6, 1.0f);
+            }
+        }
+    }
+    s32 time = *(s16*)(self + 0x254);
+    if (time > 0) {
+        if (time < 15) {
+            rate = MenuSquare803E(15 - time) / 225.0f;
+            *(f32*)(self + 0x138) = *(f32*)(self + 0x14c) = 400.0f * rate;
+            fade = (f32)*(s16*)(self + 0x254) / 15.0f;
+            if (fade < 0.0f) fade = 0.0f;
+            else if (fade > 1.0f) fade = 1.0f;
+            MenuFadeFilePanes803E(self, (u64*)(base + 0x200), self + 0x298, 29, fade);
+            MenuFadeFilePanes803E(self, (u64*)(base + 0x2e8), self + 0x2b5, 22, fade);
+        } else {
+            *(f32*)(self + 0x138) = *(f32*)(self + 0x14c) = 0.0f;
+            MenuFadeFilePanes803E(self, (u64*)(base + 0x200), self + 0x298, 29, 1.0f);
+            MenuFadeFilePanes803E(self, (u64*)(base + 0x2e8), self + 0x2b5, 22, 1.0f);
+        }
+    }
+    if (*(s16*)(self + 0x254) >= 75) {
+        *(s16*)(self + 0x254) = 0;
+        *(s32*)(self + 0x1d8) = *(s32*)(self + 0x1d4);
+        *(s32*)(self + 0x1d4) = 3;
+    }
+    (*(J2DPane**)(self + 4))->search(0x506d616462623037ULL)->move(*(f32*)(self + 0xf0), *(f32*)(self + 0xf4) + *(f32*)(self + 0xf8));
+    PaneState_MoveFromCenter(*(void**)(self + 0x78), 0.0f, *(f32*)(self + 0xfc));
+    J2DPane* pane = (*(J2DPane**)(self + 4))->search(0x00506e6f70623034ULL);
+    x = *(f32*)(self + 0x100) + *(f32*)(self + 0x120);
+    pane->move(x, *(f32*)(self + 0x110));
+    pane = (*(J2DPane**)(self + 4))->search(0x00506e6f70623038ULL);
+    x = *(f32*)(self + 0x104) + *(f32*)(self + 0x124);
+    pane->move(x, *(f32*)(self + 0x114));
+    pane = (*(J2DPane**)(self + 4))->search(0x00506e6f70623132ULL);
+    x = *(f32*)(self + 0x108) + *(f32*)(self + 0x128);
+    pane->move(x, *(f32*)(self + 0x118));
+    pane = (*(J2DPane**)(self + 4))->search(0x00506e6f70623136ULL);
+    x = *(f32*)(self + 0x10c) + *(f32*)(self + 0x12c);
+    pane->move(x, *(f32*)(self + 0x11c));
+    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613032ULL);
+    x = *(f32*)(self + 0x130) + *(f32*)(self + 0x138);
+    pane->move(x, *(f32*)(self + 0x134));
+    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613035ULL);
+    x = *(f32*)(self + 0x13c) + *(f32*)(self + 0x14c);
+    pane->move(x, *(f32*)(self + 0x140));
+    pane = (*(J2DPane**)(self + 4))->search(0x004e646174613037ULL);
+    x = *(f32*)(self + 0x144) + *(f32*)(self + 0x14c);
+    pane->move(x, *(f32*)(self + 0x148));
+    fade = (*(J2DPane**)(self + 4))->search(0x50736375726f3032ULL)->getBounds()->i.y;
+    (*(J2DPane**)(self + 4))->search(0x50736375726f3032ULL)->move(*(f32*)(self + 0x19c), fade);
+}
+#pragma opt_lifetimes reset
 extern "C" void fn_803ED5B4(u8* param_1) {
     if (param_1[0x26e] == 0) {
         *(s32*)(param_1 + 0x1dc) = 9;
