@@ -486,27 +486,17 @@ extern "C" void fn_800CFEC8(void** self, void* data)
     fn_800CFEF0(self, (J3DAnmTextureSRTKey*)self[1], (J3DAnmTextureSRTKeyData*)data);
 }
 
-extern "C" void fn_800CFEF0(void* param_1, TextureSRTArg* param_2, TextureSRTDataArg* param_3) {
-    const J3DAnmTextureSRTKeyData* data = (const J3DAnmTextureSRTKeyData*)param_3;
-    u16 num = data->mExtraInfo1;
-    s16 frame = data->mTotalFrameCount;
-    ((J3DAnmTextureSRTKey*)param_2)->mUpdateMaterialNum = num;
-    J3DAnmTextureSRTKey* anm = (J3DAnmTextureSRTKey*)param_2;
-    u8 attr = data->mAttribute;
-    anm->mMaxFrame = frame;
-    u8 scale = data->mRotationScale;
-    anm->mAttribute = attr;
-    u16 a = data->mExtraInfo2;
-    anm->_0C = scale;
-    u16 b = data->mRotationNum;
-    anm->mCurrentFrame = 0.0f;
-    u16 c = data->mTranslationNum;
-    anm->mUpdateMaterialNum = num;
-    anm->_16 = a;
-    s32 off = data->mTableOffset;
-    anm->_18 = b;
-    anm->_1A = c;
-    anm->_10 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)off);
+extern "C" void fn_800CFEF0(void* loader, J3DAnmTextureSRTKey* anm, const J3DAnmTextureSRTKeyData* data) {
+    anm->mUpdateMaterialNum = data->mExtraInfo1;
+    anm->mMaxFrame = data->mTotalFrameCount;
+    anm->mAttribute = data->mAttribute;
+    anm->_0C = data->mRotationScale;
+    anm->mCurrentFrame = 0;
+    anm->mUpdateMaterialNum = data->mExtraInfo1;
+    anm->_16 = data->mExtraInfo2;
+    anm->_18 = data->mRotationNum;
+    anm->_1A = data->mTranslationNum;
+    anm->_10 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)data->mTableOffset);
     anm->mUpdateMaterialID = JSUConvertOffsetToPtr<u16>(data, (void*)data->mUpdateMatIDOffset);
     anm->_30.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mNameTab1Offset));
     anm->mUpdateTexMtxID = JSUConvertOffsetToPtr<u8>(data, (void*)data->mUpdateTexMtxIDOffset);
@@ -514,25 +504,23 @@ extern "C" void fn_800CFEF0(void* param_1, TextureSRTArg* param_2, TextureSRTDat
     anm->_1C = JSUConvertOffsetToPtr<f32>(data, (void*)data->mScaleValOffset);
     anm->_20 = JSUConvertOffsetToPtr<s16>(data, (void*)data->mRotValOffset);
     anm->_24 = JSUConvertOffsetToPtr<f32>(data, (void*)data->mTransValOffset);
+
     if (data->mNameTab2Offset != 0) {
         anm->_64.setResource(JSUConvertOffsetToPtr<ResNTAB>(data, (void*)data->mNameTab2Offset));
     }
-    a = data->mPostTrackNum;
-    b = data->_36;
-    anm->_4A = a;
-    a = data->_38;
-    anm->_44 = b;
-    b = data->_3A;
-    anm->_46 = a;
-    off = data->mTransformKeyTableOffset;
-    anm->_48 = b;
-    anm->_58 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)off);
+
+    anm->_4A = data->mPostTrackNum;
+    anm->_44 = data->_36;
+    anm->_46 = data->_38;
+    anm->_48 = data->_3A;
+    anm->_58 = JSUConvertOffsetToPtr<J3DAnmTransformKeyTable>(data, (void*)data->mTransformKeyTableOffset);
     anm->_60 = JSUConvertOffsetToPtr<u16>(data, (void*)data->mPostUpdateMaterialIDOffset);
     anm->_5C = JSUConvertOffsetToPtr<u8>(data, (void*)data->mPostUpdateTexMtxIDOffset);
     anm->_74 = JSUConvertOffsetToPtr<Vec>(data, (void*)data->mPostSRTCenterOffset);
     anm->_4C = JSUConvertOffsetToPtr<f32>(data, (void*)data->_50);
     anm->_50 = JSUConvertOffsetToPtr<s16>(data, (void*)data->_54);
     anm->_54 = JSUConvertOffsetToPtr<f32>(data, (void*)data->_58);
+
     switch (data->mTexMtxCalcType) {
     case 0:
     case 1:
