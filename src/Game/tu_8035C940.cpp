@@ -151,9 +151,9 @@ extern "C" void fn_8035CAF8(char* p)
 
 #pragma opt_propagation off
 extern "C" JGeometry::TVec3<f32> fn_8035CD00(Unk8035CD00* p) {
-    f32 sine;
-    f32 z;
     f32 radius;
+    f32 z;
+    f32 sine;
     s16 old;
     old = p->m260;
     p->m260 = old + 0x400;
@@ -161,8 +161,8 @@ extern "C" JGeometry::TVec3<f32> fn_8035CD00(Unk8035CD00* p) {
     radius = lbl_80542938;
     sine = JMath::sincosTable_.mTable[(u16)p->m260 >> 5].first;
     JGeometry::TVec3<f32> ret;
-    JGeometry::TVec3<f32> pos(JMath::sincosTable_.mTable[(u16)p->m260 >> 5].second * radius + (lbl_8054293C + p->m264),
-        sine * radius + (radius + (p->m268 - p->m25C)), z);
+    JGeometry::TVec3<f32> pos(radius * JMath::sincosTable_.mTable[(u16)p->m260 >> 5].second + (lbl_8054293C + p->m264),
+        radius * sine + (radius + (p->m268 - p->m25C)), z);
     ret = pos;
     if ((u16)p->m260 >= 0xC000 && (u16)old < 0xC000) {
         if (p->m270 < 0) p->m270 = -0x4000;
