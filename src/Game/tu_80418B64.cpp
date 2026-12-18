@@ -59,9 +59,9 @@ extern "C" void fn_8030C5F0(void*, void*, s32, s32, f32*);
 extern "C" s32 fn_8023DE58(s32);
 extern "C" u8* lbl_8053AB10;
 extern "C" u8* sManager__8JUTVideo;
-extern const u64 lbl_8048DDD0[];
-extern u32 lbl_804B139C[];
-extern "C" s32 fn_802366CC(void);
+extern const u64 lbl_8048DDD0[]; // countdown pane tags, by HudCountdownPane
+extern u32 lbl_804B139C[];       // names of the digit textures, "kk_rupyNum_00.bti" to "kk_rupyNum_09.bti"
+extern "C" s32 fn_802366CC(void); // frames left on a player's timer; takes the index fn_8022EA0C left in r3
 extern "C" u32 GetSharedArchiveResource(u32 tag, u32 id);
 extern "C" void fn_80230EB8(s32 i, s32 id);
 extern "C" void fn_80230FD0(s32 i, s32 id);
