@@ -175,9 +175,8 @@ extern "C" void fn_801CE0A4(ItemBase* this_) {
     if ((this_->m230 & 7) == 0) {
         this_->m24C++;
         if (this_->m24C < 0) this_->m24C = 0;
-        ItemBase* item = this_;
         void (**vtable)(ItemBase*) = *(void (***)(ItemBase*))this_;
-        vtable[36](item);
+        vtable[36](this_);
         this_->v35();
     }
 }
@@ -223,15 +222,20 @@ extern "C" void fn_801CE120(ItemBase* this_) {
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern const f32 lbl_8053EFCC;
 
+#pragma push
+#pragma opt_propagation off
+#pragma opt_lifetimes off
 extern "C" void fn_801CE2BC(ItemBase* this_) {
     this_->m24C++;
     if (this_->m24C < 0) {
         this_->m24C = 0;
     }
-    (*(void (***)(ItemBase*))this_)[0x90 / 4](this_);
+    void** slot = *(void***)this_;
+    slot = (void**)slot[0x90 / 4];
+    ((void (*)(ItemBase*))slot)(this_);
     this_->v35();
 }
-
+#pragma pop
 extern "C" s32 fn_801CD950(f32* value, f32 target, f32 step);
 extern const f32 lbl_8053EFCC;
 extern "C" void fn_801CE32C(ItemBase* this_) {
