@@ -66,85 +66,86 @@ extern "C" void fn_801EFD34(void*, void*, DrawRec*, s32, f32, f32, f32);
 extern const char lbl_804A1960[];
 extern const f32 lbl_8053DFE8, lbl_8053DFEC, lbl_8053DFF0, lbl_8053DFF4, lbl_8053DFF8;
 #pragma opt_propagation off
-extern "C" void fn_801871A0(char* this_) {
-    const char* tbl = lbl_804A1960;
-    DrawRec rec;
-    f32 sy = lbl_8053DFE8;
-    f32 sx = sy;
-    JGeometry::TVec3<f32> pos(*(Vec*)(this_ + 0xc));
-    f32 mtx[3][4];
-    void* tex;
-    u8* tag = (u8*)&rec.w10;
-    mtx[0][3] = sy;
-    mtx[1][3] = sy;
-    mtx[2][3] = sy;
-    rec.b1f = 0;
-    if (*(u32*)(this_ + 0x90) != 0 && *(u32*)(this_ + 0x90) != 1) {
+extern "C" void fn_801871A0(char* actor) {
+    // Draw the selected FGN2 texture in a black pass and a scaled white pass.
+    const char* effectData = lbl_804A1960;
+    DrawRec draw;
+    f32 offsetY = lbl_8053DFE8;
+    f32 offsetX = offsetY;
+    JGeometry::TVec3<f32> originalPosition(*(Vec*)(actor + 0xc));
+    f32 matrix[3][4];
+    void* texture;
+    u8* tint = (u8*)&draw.w10;
+    matrix[0][3] = offsetY;
+    matrix[1][3] = offsetY;
+    matrix[2][3] = offsetY;
+    draw.b1f = 0;
+    if (*(u32*)(actor + 0x90) != 0 && *(u32*)(actor + 0x90) != 1) {
         return;
     }
-    *(f32*)(this_ + 0x14) = lbl_8053DFE8;
-    switch (*(s32*)(this_ + 0x278)) {
+    *(f32*)(actor + 0x14) = lbl_8053DFE8;
+    switch (*(s32*)(actor + 0x278)) {
     case 0: {
-        const char* const* p = (const char* const*)(tbl + 0xb0);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x26c)]);
+        const char* const* textureNames = (const char* const*)(effectData + 0xb0);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         break;
     }
     case 1: {
-        const char* const* p = (const char* const*)(tbl + 0xf0);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x26c)]);
-        const f32 (*sc)[2] = (const f32 (*)[2])(tbl + 0xc8);
-        sx = sc[*(s32*)(this_ + 0x26c)][0];
-        sy = sc[*(s32*)(this_ + 0x26c)][1];
+        const char* const* textureNames = (const char* const*)(effectData + 0xf0);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        const f32 (*textureOffsets)[2] = (const f32 (*)[2])(effectData + 0xc8);
+        offsetX = textureOffsets[*(s32*)(actor + 0x26c)][0];
+        offsetY = textureOffsets[*(s32*)(actor + 0x26c)][1];
         break;
     }
     case 2: {
-        const char* const* p = (const char* const*)(tbl + 0x104);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x26c)]);
-        sy = lbl_8053DFEC;
+        const char* const* textureNames = (const char* const*)(effectData + 0x104);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
+        offsetY = lbl_8053DFEC;
         break;
     }
     case 3: {
-        const char* const* p = (const char* const*)(tbl + 0x124);
-        tex = fn_804032E8('FGAN', p[*(s32*)(this_ + 0x26c)]);
+        const char* const* textureNames = (const char* const*)(effectData + 0x124);
+        texture = fn_804032E8('FGAN', textureNames[*(s32*)(actor + 0x26c)]);
         break;
     }
     }
-    rec.b1d = -2;
-    rec.b1c = 0;
-    tag[0] = 0;
-    tag[1] = 0;
-    tag[2] = 0;
-    tag[3] = (u8)(lbl_8053DFF0 * *(f32*)(this_ + 0x290));
-    mtx[0][0] = lbl_8053DFF4;
-    mtx[0][1] = lbl_8053DFE8;
-    mtx[0][2] = lbl_8053DFE8;
-    mtx[1][0] = lbl_8053DFE8;
-    mtx[1][1] = lbl_8053DFF8;
-    mtx[1][2] = lbl_8053DFE8;
-    mtx[2][0] = lbl_8053DFE8;
-    mtx[2][1] = lbl_8053DFE8;
-    mtx[2][2] = mtx[1][1];
-    rec.w18 = mtx;
-    fn_801EFD34(this_, tex, &rec, -1, sx, sy, lbl_8053DFE8);
-    *(Vec*)(this_ + 0xc) = pos;
-    rec.b1d = *(u8*)(this_ + 0x2ee);
-    rec.w30 = 14;
-    f32 sy2 = *(f32*)(this_ + 0x2cc);
-    mtx[0][0] = *(f32*)(this_ + 0x2c8);
-    mtx[0][1] = lbl_8053DFE8;
-    mtx[0][2] = lbl_8053DFE8;
-    mtx[1][0] = lbl_8053DFE8;
-    mtx[1][1] = sy2;
-    mtx[1][2] = lbl_8053DFE8;
-    mtx[2][0] = lbl_8053DFE8;
-    mtx[2][1] = lbl_8053DFE8;
-    mtx[2][2] = sy2;
-    rec.w18 = mtx;
-    tag[0] = 0xff;
-    tag[1] = 0xff;
-    tag[2] = 0xff;
-    tag[3] = (u8)*(f32*)(this_ + 0x290);
-    fn_801EFD34(this_, tex, &rec, -1, sx, sy, lbl_8053DFE8);
+    draw.mSubLayer = -2;
+    draw.mLayer = 0;
+    tint[0] = 0;
+    tint[1] = 0;
+    tint[2] = 0;
+    tint[3] = (u8)(lbl_8053DFF0 * *(f32*)(actor + 0x290));
+    matrix[0][0] = lbl_8053DFF4;
+    matrix[0][1] = lbl_8053DFE8;
+    matrix[0][2] = lbl_8053DFE8;
+    matrix[1][0] = lbl_8053DFE8;
+    matrix[1][1] = lbl_8053DFF8;
+    matrix[1][2] = lbl_8053DFE8;
+    matrix[2][0] = lbl_8053DFE8;
+    matrix[2][1] = lbl_8053DFE8;
+    matrix[2][2] = matrix[1][1];
+    draw.mMatrix = matrix;
+    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
+    *(Vec*)(actor + 0xc) = originalPosition;
+    draw.mSubLayer = *(u8*)(actor + 0x2ee);
+    draw.w30 = 14;
+    f32 verticalScale = *(f32*)(actor + 0x2cc);
+    matrix[0][0] = *(f32*)(actor + 0x2c8);
+    matrix[0][1] = lbl_8053DFE8;
+    matrix[0][2] = lbl_8053DFE8;
+    matrix[1][0] = lbl_8053DFE8;
+    matrix[1][1] = verticalScale;
+    matrix[1][2] = lbl_8053DFE8;
+    matrix[2][0] = lbl_8053DFE8;
+    matrix[2][1] = lbl_8053DFE8;
+    matrix[2][2] = verticalScale;
+    draw.mMatrix = matrix;
+    tint[0] = 0xff;
+    tint[1] = 0xff;
+    tint[2] = 0xff;
+    tint[3] = (u8)*(f32*)(actor + 0x290);
+    fn_801EFD34(actor, texture, &draw, -1, offsetX, offsetY, lbl_8053DFE8);
 }
 #pragma opt_propagation reset
 static u8 lbl_804C17A8[0x10];
@@ -223,8 +224,9 @@ extern "C" void fn_8023B6CC(s32);
 extern "C" void fn_80230FD0(s32, s32);
 extern "C" s32 fn_801F2718(void*, u32);
 extern "C" u32 fn_801544C8(char*);
+#pragma opt_propagation off
 extern "C" void fn_80187530(char* this_) {
-    const Fgn2Tbl* tbl = (const Fgn2Tbl*)lbl_804A1960;
+    const char* tbl = lbl_804A1960;
     Vec pos;
     Vec v54;
     f32 box[4];
@@ -232,6 +234,7 @@ extern "C" void fn_80187530(char* this_) {
     f32 tmpbox[4];
     Vec one;
     f32 off[2];
+    f32 z;
     f32 dist;
     s32 quad;
     u16 ang;
@@ -273,7 +276,10 @@ extern "C" void fn_80187530(char* this_) {
             if (*(s32*)(this_ + 0x250) > 250) {
                 *(s32*)(this_ + 0x26c) = 5;
                 *(f32*)(this_ + 0x280) = lbl_8053DFE8;
-                *(s32*)(this_ + 0x234) = tbl->t30[*(s32*)(this_ + 0x26c)];
+                {
+                    const s32* table = (const s32*)(tbl + 0x30);
+                    *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+                }
                 *(s32*)(this_ + 0x230) = 0x17;
                 return;
             }
@@ -305,7 +311,9 @@ extern "C" void fn_80187530(char* this_) {
     switch (*(s32*)(this_ + 0x230)) {
     case 0:
         if (!lbl_80539FBC) {
-            fn_8017EC38(box, fn_8017EC5C(tmpbox, lbl_8053E008, lbl_8053E008, lbl_8053E00C, lbl_8053E00C));
+            f32 left = lbl_8053E008;
+            f32 right = lbl_8053E00C;
+            fn_8017EC38(box, fn_8017EC5C(tmpbox, left, left, right, right));
             fn_80154558(box, off);
             fn_80154558(box + 2, off);
             if (!fn_8017EB94(box)) break;
@@ -385,9 +393,11 @@ extern "C" void fn_80187530(char* this_) {
         fn_8017EB44(&pos);
         fn_8017EB1C(lbl_8053E014);
         if (*(s32*)(this_ + 0x238) != 0) break;
+        {
+        s32 flags = 0x10;
         i = 1;
         while (i < 4) {
-            s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, (i << 4) | 1, -1, -1);
+            s32 h = fn_80154310('FGN2', fn_8015461C(this_), this_ + 0xc, flags | 1, -1, -1);
             if (h < 0) continue;
             o = fn_8015445C(h);
             if (o == 0) continue;
@@ -401,7 +411,9 @@ extern "C" void fn_80187530(char* this_) {
             } else {
                 *(s32*)(o + 0x264) = 1;
             }
+            flags += 0x10;
             i++;
+        }
         }
         *(s32*)(this_ + 0x23c) = 0;
         if (!lbl_80539FBC) {
@@ -444,7 +456,10 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x238) == 0) {
             if (!lbl_80539FBC) {
                 if (*(s32*)(this_ + 0x234) != 0) break;
-                *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+                {
+                    const s32* table = (const s32*)(tbl + 0x48);
+                    *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+                }
                 *(s32*)(this_ + 0x278) = 1;
                 (*(s32*)(this_ + 0x26c))++;
                 if (*(s32*)(this_ + 0x26c) == 4) *(s32*)(this_ + 0x238) = 40;
@@ -460,7 +475,10 @@ extern "C" void fn_80187530(char* this_) {
     case 7:
         if (*(s32*)(this_ + 0x234) != 0) break;
         (*(s32*)(this_ + 0x26c))--;
-        *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x48);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         if (*(s32*)(this_ + 0x26c) >= 0) break;
         if (*(u32*)(this_ + 0x90) == 0) fn_8018A63C();
         *(s32*)(this_ + 0x26c) = 0;
@@ -482,7 +500,10 @@ extern "C" void fn_80187530(char* this_) {
         *(s32*)(this_ + 0x268) = -1;
         *(f32*)(this_ + 0x280) = lbl_8053E010;
         *(s32*)(this_ + 0x26c) = 0;
-        *(s32*)(this_ + 0x234) = tbl->t5c[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x5c);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         if (*(f32*)(this_ + 0x28c) == lbl_8053DFE8) *(f32*)(this_ + 0x28c) = lbl_8053E024;
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 9;
@@ -493,7 +514,10 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x234) == 0) {
             (*(s32*)(this_ + 0x26c))++;
             if (*(s32*)(this_ + 0x26c) > 7) *(s32*)(this_ + 0x26c) = 0;
-            *(s32*)(this_ + 0x234) = tbl->t5c[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x5c);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
         }
         dx = *(f32*)(this_ + 0x2bc) - *(f32*)(this_ + 0xc);
         dy = *(f32*)(this_ + 0x2c0) - *(f32*)(this_ + 0x10);
@@ -618,7 +642,10 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x238) != 0) break;
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x26c) = 0;
-        *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x48);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         if (*(s32*)(this_ + 0x274) >= 0) {
             o = fn_8015445C(*(s32*)(this_ + 0x274));
             *(s32*)(this_ + 0x278) = 1;
@@ -666,7 +693,10 @@ extern "C" void fn_80187530(char* this_) {
     case 14:
         if (*(s32*)(this_ + 0x26c) >= 4) break;
         if (*(s32*)(this_ + 0x234) != 0) break;
-        *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x48);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         (*(s32*)(this_ + 0x26c))++;
         if (*(s32*)(this_ + 0x26c) == 4) {
             *(s32*)(this_ + 0x234) = 20;
@@ -699,16 +729,25 @@ extern "C" void fn_80187530(char* this_) {
                 *(s32*)(this_ + 0x26c) = 0;
                 *(s32*)(this_ + 0x278) = 2;
             }
-            *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x48);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
         } else {
             (*(s32*)(this_ + 0x26c))++;
             if (*(s32*)(this_ + 0x26c) > 7) *(s32*)(this_ + 0x26c) = 0;
-            *(s32*)(this_ + 0x234) = tbl->t5c[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x5c);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
         }
         break;
     case 20:
         *(s32*)(this_ + 0x26c) = 0;
-        *(s32*)(this_ + 0x234) = tbl->t7c[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x7c);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         ((s32*)lbl_804C17A8)[0] = 0;
         ((s32*)lbl_804C17A8)[1] = 0;
         ((s32*)lbl_804C17A8)[2] = 0;
@@ -735,13 +774,19 @@ extern "C" void fn_80187530(char* this_) {
         if (*(s32*)(this_ + 0x234) != 0) break;
         if (*(s32*)(this_ + 0x26c) < 4) {
             (*(s32*)(this_ + 0x26c))++;
-            *(s32*)(this_ + 0x234) = tbl->t7c[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x7c);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
             break;
         }
         *(f32*)(this_ + 0x288) = lbl_8053DFE8;
         *(s32*)(this_ + 0x26c) = 0;
         *(s32*)(this_ + 0x278) = 0;
-        *(s32*)(this_ + 0x234) = tbl->t30[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x30);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         *(f32*)(this_ + 0x280) = lbl_8053E024;
         *(s32*)(this_ + 0x250) = 0;
         *(s32*)(this_ + 0x254) = 0;
@@ -775,7 +820,10 @@ extern "C" void fn_80187530(char* this_) {
                 *(f32*)(this_ + 0x40) = lbl_8053E094 * fn_801544E4((s16)ang);
             }
             (*(s32*)(this_ + 0x26c))++;
-            *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x48);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
             if (*(s32*)(this_ + 0x26c) == 4) {
                 *(s32*)(this_ + 0x234) = 50;
                 *(s32*)(this_ + 0x230) = 0x13;
@@ -801,13 +849,19 @@ extern "C" void fn_80187530(char* this_) {
         if (fn_8015436C(*(f32*)(this_ + 0x40) - *(f32*)(this_ + 0x2b4)) > lbl_8053E028) break;
         (*(s32*)(this_ + 0x26c))--;
         if (*(s32*)(this_ + 0x26c) >= 0) {
-            *(s32*)(this_ + 0x234) = tbl->t48[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x48);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
             break;
         }
         *(s32*)(this_ + 0x26c) = 0;
         fn_80154590(this_ + 0x60, lbl_8053DFE4, lbl_8053E08C, lbl_8053E084, lbl_8053DFFC);
         *(s32*)(this_ + 0x26c) = 0;
-        *(s32*)(this_ + 0x234) = tbl->t5c[*(s32*)(this_ + 0x26c)];
+        {
+            const s32* table = (const s32*)(tbl + 0x5c);
+            *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+        }
         *(f32*)(this_ + 0x28c) = lbl_8053E024;
         *(s32*)(this_ + 0x278) = 2;
         *(s32*)(this_ + 0x230) = 8;
@@ -818,7 +872,10 @@ extern "C" void fn_80187530(char* this_) {
             if (*(s32*)(this_ + 0x26c) < 5) {
                 if (*(s32*)(this_ + 0x234) != 0) break;
                 (*(s32*)(this_ + 0x26c))++;
-                *(s32*)(this_ + 0x234) = tbl->t30[*(s32*)(this_ + 0x26c)];
+                {
+                    const s32* table = (const s32*)(tbl + 0x30);
+                    *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+                }
                 break;
             }
             *(s32*)(this_ + 0x254) = 1;
@@ -836,7 +893,10 @@ extern "C" void fn_80187530(char* this_) {
     case 23:
         if (*(s32*)(this_ + 0x234) == 0) {
             (*(s32*)(this_ + 0x26c))--;
-            *(s32*)(this_ + 0x234) = tbl->t30[*(s32*)(this_ + 0x26c)];
+            {
+                const s32* table = (const s32*)(tbl + 0x30);
+                *(s32*)(this_ + 0x234) = table[*(s32*)(this_ + 0x26c)];
+            }
             *(f32*)(this_ + 0x280) = lbl_8053DFF4;
         }
         if (*(s32*)(this_ + 0x26c) > 0) break;
@@ -893,8 +953,12 @@ extern "C" void fn_80187530(char* this_) {
                         *(void**)(q + 0x304) = 0;
                     }
                 }
-                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->ta0[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->ta0[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                {
+                    const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0xa0);
+                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                    table = (const u16 (*)[2])(tbl + 0xa0);
+                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                }
                 a2 = (u16)fn_8015465C(lbl_8053E09C - *(f32*)(this_ + 0xc), lbl_8053E038 - *(f32*)(this_ + 0x10)) + 0xd000;
                 fn_801546BC(&v54);
                 for (i = 0; i < 7; i++, a2 += 0x1000) {
@@ -976,8 +1040,12 @@ extern "C" void fn_80187530(char* this_) {
                 }
             }
             if (*(u32*)(this_ + 0x90) == 10) {
-                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->ta0[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->ta0[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                {
+                    const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0xa0);
+                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                    table = (const u16 (*)[2])(tbl + 0xa0);
+                    SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053DFF4, 1, 2, 0, 0, 1);
+                }
             } else {
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36e, lbl_8053DFF4, 1, 2, 0, 0, 1);
                 SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, 0x36f, lbl_8053DFF4, 1, 2, 0, 0, 1);
@@ -992,8 +1060,11 @@ extern "C" void fn_80187530(char* this_) {
         break;
     case 30:
         *(u16*)(this_ + 0x94) &= 3;
-        *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->t90[*(u16*)(this_ + 0x94)][0], lbl_8053E020, 1, 2, 0, 0, 1);
-        *(s32*)(this_ + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, tbl->t90[*(u16*)(this_ + 0x94)][1], lbl_8053E020, 1, 2, 0, 0, 1);
+        {
+            const u16 (*table)[2] = (const u16 (*)[2])(tbl + 0x90);
+            *(s32*)(this_ + 0x2f4) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][0], lbl_8053E020, 1, 2, 0, 0, 1);
+            *(s32*)(this_ + 0x304) = SpawnParticleEffect(*(void**)(this_ + 4), this_ + 0xc, table[*(u16*)(this_ + 0x94)][1], lbl_8053E020, 1, 2, 0, 0, 1);
+        }
         *(s32*)(this_ + 0x230) = 0x1f;
     case 31:
         if (*(char**)(this_ + 0x2f4) != 0) {
@@ -1078,7 +1149,7 @@ extern "C" void fn_80187530(char* this_) {
         return;
     }
     if (*(s32*)(this_ + 0x230) == 15 || *(s32*)(this_ + 0x230) == 16 || *(s32*)(this_ + 0x230) == 18 || *(s32*)(this_ + 0x230) == 19) {
-        f32 z = *(f32*)(this_ + 0x14);
+        z = *(f32*)(this_ + 0x14);
         s32 h;
         *(f32*)(this_ + 0x10) -= z;
         *(f32*)(this_ + 0x14) = lbl_8053DFE8;
@@ -1091,19 +1162,25 @@ extern "C" void fn_80187530(char* this_) {
         if (*(u16*)(this_ + 0x94) != fn_8018A590(o)) {
             if (*(u16*)(this_ + 0x94) != GetPlayerLinkTargetIndex(fn_8018A590(o))) {
                 s32 t = GetPlayerLinkTargetIndex(*(u16*)(this_ + 0x94));
-                if (t != fn_8018A590(o)) return;
+                if (fn_8018A590(o) != t) return;
             }
         }
-        if (fn_801544C8(o) != 10) return;
-        if (*(s32*)(this_ + 0x230) == 0x12) return;
-        if (*(s32*)(this_ + 0x230) == 0x13) return;
-        if (*(u8*)(o + 0x2ef) == 1) {
+        switch (fn_801544C8(o)) {
+        case 10: break;
+        default: return;
+        }
+        char* partner = o;
+        switch (*(s32*)(this_ + 0x230)) {
+        case 0x12:
+        case 0x13: return;
+        }
+        if (*(u8*)(partner + 0x2ef) == 1) {
             f32 lim = lbl_8053E018;
             if (lbl_8053AB78 > 1) lim = lbl_8053E0A4;
-            *(s32*)(o + 0x238) = 0;
-            *(s32*)(o + 0x23c) = 0;
+            *(s32*)(partner + 0x238) = 0;
+            *(s32*)(partner + 0x23c) = 0;
             if (*(f32*)(this_ + 0x28c) >= lim) {
-                fn_8018A598(o, 0);
+                fn_8018A598(partner, 0);
                 if (*(s32*)(this_ + 0x268) >= 0) ((s32*)lbl_804C17A8)[*(s32*)(this_ + 0x268)] = 0;
                 *(s32*)(this_ + 0x268) = -1;
                 lbl_8053AB7C--;
@@ -1125,15 +1202,15 @@ extern "C" void fn_80187530(char* this_) {
                     *(s32*)(this_ + 0x230) = 0x1c;
                 }
             } else {
-                *(u8*)(o + 0x2ef) = 0;
-                *(s32*)(o + 0x254) = 1;
+                *(u8*)(partner + 0x2ef) = 0;
+                *(s32*)(partner + 0x254) = 1;
                 fn_801F0E34(this_, 0x3002b, 0);
                 *(s32*)(this_ + 0x230) = 13;
             }
         }
     }
 }
-
+#pragma opt_propagation reset
 extern "C" s32 fn_8022EA0C(s32 idx);
 extern "C" u8 fn_8023F264(s32 idx);
 extern "C" s32 fn_8023DE58(s32 idx);
