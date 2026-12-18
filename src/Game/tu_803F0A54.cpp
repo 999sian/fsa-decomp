@@ -193,9 +193,8 @@ struct MenuTagData803F {
     u64 tags[3][4];
 };
 
-extern "C" void fn_803F0A54(void* self) {
-    u8* base = (u8*)lbl_80478A60;
-    u8* p = (u8*)self;
+extern "C" void fn_803F0A54(u8* p) {
+    const u8* base = (const u8*)lbl_80478A60;
     JGeometry::TVec3f pos;
     f32 ratio = (f32)(*(J2DPane**)(p + 0xc))->search(*(u64*)(base + 0x708))->getAlpha() / (f32)p[0x335];
     if (*(s32*)(p + 0x210) < 0x64) {
