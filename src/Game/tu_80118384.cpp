@@ -325,41 +325,42 @@ struct PtrVector {
     }
 };
 
-extern "C" void* fn_801189B0(PtrVector* self, void* position, u32 count) {
-    u32* it = (u32*)position;
+// Make room for count elements and return the start of the gap, or the end on allocation failure.
+extern "C" void* fn_801189B0(PtrVector* vector, void* position, u32 count) {
+    u32* insertAt = (u32*)position;
     if (count == 0) {
         return position;
     }
-    if (count + self->size() <= self->mCapacity) {
-        u32* split = it + count;
-        if (split < self->mEnd) {
-            u32* tail = self->mEnd - count;
-            PtrVector::copy(tail, self->mEnd, self->mEnd);
-            PtrVector::copyBackward(it, tail, self->mEnd);
-            PtrVector::destroy(it, split);
-            self->mEnd += count;
+    if (count + vector->size() <= vector->mCapacity) {
+        u32* gapEnd = insertAt + count;
+        if (gapEnd < vector->mEnd) {
+            u32* tailStart = vector->mEnd - count;
+            PtrVector::copy(tailStart, vector->mEnd, vector->mEnd);
+            PtrVector::copyBackward(insertAt, tailStart, vector->mEnd);
+            PtrVector::destroy(insertAt, gapEnd);
+            vector->mEnd += count;
             return position;
         } else {
-            PtrVector::copy(it, self->mEnd, split);
-            PtrVector::destroy(it, self->mEnd);
-            self->mEnd += count;
+            PtrVector::copy(insertAt, vector->mEnd, gapEnd);
+            PtrVector::destroy(insertAt, vector->mEnd);
+            vector->mEnd += count;
             return position;
         }
     }
-    u32 capacity = self->extendedSize(count);
-    u32* buffer = (u32*)__nw__FUl(capacity * 4);
-    if (buffer == 0) {
-        return self->mEnd;
+    u32 newCapacity = vector->extendedSize(count);
+    u32* newBuffer = (u32*)__nw__FUl(newCapacity * 4);
+    if (newBuffer == 0) {
+        return vector->mEnd;
     }
-    PtrVector::BufferGuard guard(self, buffer);
-    u32* copied = PtrVector::copy(self->mBegin, it, buffer);
-    void* result = copied;
-    PtrVector::copy(it, self->mEnd, copied + count);
-    PtrVector::destroy(self->mBegin, self->mEnd);
-    guard.set(self->mBegin);
-    self->mEnd = buffer + (count + ((s32)self->mEnd - (s32)self->mBegin) / 4);
-    self->mBegin = buffer;
-    self->mCapacity = capacity;
+    PtrVector::BufferGuard guard(vector, newBuffer);
+    u32* gapStart = PtrVector::copy(vector->mBegin, insertAt, newBuffer);
+    void* result = gapStart;
+    PtrVector::copy(insertAt, vector->mEnd, gapStart + count);
+    PtrVector::destroy(vector->mBegin, vector->mEnd);
+    guard.set(vector->mBegin);
+    vector->mEnd = newBuffer + (count + ((s32)vector->mEnd - (s32)vector->mBegin) / 4);
+    vector->mBegin = newBuffer;
+    vector->mCapacity = newCapacity;
     return result;
 }
 
