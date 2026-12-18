@@ -121,28 +121,29 @@ static inline f32 angleDistance(s16 a, s16 b) {
     return lbl_8053F01C * distance;
 }
 
+// Sets angle to whichever of the two candidates is closer to target.
+static inline void setNearerAngle(s16& angle, s16 target, s16 plus, s16 minus) {
+    if (angleDistance(target, plus) < angleDistance(target, minus)) {
+        angle = plus;
+    } else {
+        angle = minus;
+    }
+}
+
 #pragma opt_propagation off
 extern "C" void fn_801D11FC(u8* this_)
 {
-    s16 cur;
-    s16 lo;
-    s16 hi;
-    s16 target;
-    f32 dHi;
-    f32 dLo;
-    f32 angle;
-
-    angle = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x264), *(f32*)(this_ + 0x268));
-    cur = *(s16*)(this_ + 0x33c);
-    hi = cur + 0x5b0;
-    lo = cur - 0x5b0;
-    target = (s16)(s32)(angle * lbl_8053F018);
-    dHi = (f32)(s16)(target - hi);
-    dLo = (f32)(s16)(target - lo);
-    if (__fabsf(dHi) * lbl_8053F01C < __fabsf(dLo) * lbl_8053F01C) {
-        *(s16*)(this_ + 0x33c) = hi;
+    s16 minus;
+    s16 plus;
+    s16 target = dirToAngle(*(JGeometry::TVec2<f32>*)(this_ + 0x264));
+    s16 cur = *(s16*)(this_ + 0x33c);
+    plus = cur + 0x5b0;
+    f32 plusDist = angleDistance(target, plus);
+    minus = cur - 0x5b0;
+    if (plusDist < angleDistance(target, minus)) {
+        *(s16*)(this_ + 0x33c) = plus;
     } else {
-        *(s16*)(this_ + 0x33c) = lo;
+        *(s16*)(this_ + 0x33c) = minus;
     }
 }
 #pragma opt_propagation reset
