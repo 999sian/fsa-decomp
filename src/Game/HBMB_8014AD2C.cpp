@@ -1144,68 +1144,68 @@ extern "C" void fn_8014D304(u8* this_) {
 }
 
 #pragma opt_propagation off
-extern "C" void fn_8014D330(u8* this_) {
-    f32 out[3];
-    JGeometry::TVec3f pos;
+// Starts the bomb explosion, replaces its emitters, and checks nearby tiles for blast hits.
+extern "C" void fn_8014D330(u8* bomb) {
+    f32 hitPos[3];
+    JGeometry::TVec3f samplePos;
     f32 zero = lbl_8053D128;
 
-    *(f32*)(this_ + 0x44) = zero;
-    *(f32*)(this_ + 0x40) = zero;
-    *(f32*)(this_ + 0x3c) = zero;
-    *(s32*)(this_ + 0xb0) = 0;
-    fn_802D79E8(fn_802D6A9C(), *(u32*)(this_ + 4), 0, lbl_8053D1A4, lbl_8053D128);
+    *(f32*)(bomb + 0x44) = zero;
+    *(f32*)(bomb + 0x40) = zero;
+    *(f32*)(bomb + 0x3c) = zero;
+    *(s32*)(bomb + 0xb0) = 0;
+    fn_802D79E8(fn_802D6A9C(), *(u32*)(bomb + 4), 0, lbl_8053D1A4, lbl_8053D128);
     fn_80134DE4(lbl_8053AAF8, 1, 0);
-    *(u16*)(this_ + 0x94) = 1;
-    if (*(u32*)(this_ + 0x90) == 8 || *(u32*)(this_ + 0x90) == 9) {
-        *(f32*)(this_ + 0x27c) = lbl_8053D174;
+    *(u16*)(bomb + 0x94) = 1;
+    if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {
+        *(f32*)(bomb + 0x27c) = lbl_8053D174;
     }
-    if (*(u32*)(this_ + 0x294) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(this_ + 0x294));
-        *(s32*)(this_ + 0x294) = 0;
+    if (*(u32*)(bomb + 0x294) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(bomb + 0x294));
+        *(s32*)(bomb + 0x294) = 0;
     }
-    if (*(u32*)(this_ + 0x298) != 0) {
-        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(this_ + 0x298));
-        *(s32*)(this_ + 0x298) = 0;
+    if (*(u32*)(bomb + 0x298) != 0) {
+        forceDeleteEmitter__17JPAEmitterManagerFP14JPABaseEmitter(*(void**)((char*)GetParticleSystem() + 0xc), *(void**)(bomb + 0x298));
+        *(s32*)(bomb + 0x298) = 0;
     }
-    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x27c), 0x59, 1, 1, 0, 0, 1);
-    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x27c), 0x5a, 1, 1, 0, 0, 1);
-    SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, *(f32*)(this_ + 0x27c), 0x5b, 1, 1, 0, 0, 1);
-    if (*(u32*)(this_ + 0x90) == 8 || *(u32*)(this_ + 0x90) == 9) {
-        SpawnParticleEffect(*(u32*)(this_ + 4), this_ + 0xc, lbl_8053D130, 0x5c, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(bomb + 4), bomb + 0xc, *(f32*)(bomb + 0x27c), 0x59, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(bomb + 4), bomb + 0xc, *(f32*)(bomb + 0x27c), 0x5a, 1, 1, 0, 0, 1);
+    SpawnParticleEffect(*(u32*)(bomb + 4), bomb + 0xc, *(f32*)(bomb + 0x27c), 0x5b, 1, 1, 0, 0, 1);
+    if (*(u32*)(bomb + 0x90) == 8 || *(u32*)(bomb + 0x90) == 9) {
+        SpawnParticleEffect(*(u32*)(bomb + 4), bomb + 0xc, lbl_8053D130, 0x5c, 1, 1, 0, 0, 1);
     }
-    fn_801F0E34(this_, 0x30001, 0);
-    *(s32*)(this_ + 0x24c) = 0;
-    f32 z=0.0f;
-    *(s32*)(this_ + 0x234) = lbl_8049F760[*(s32*)(this_ + 0x24c)];
-    out[0] = out[1] = out[2] = z;
-    if (*(s32*)(this_ + 0x90) != 7 && *(s32*)(this_ + 0x90) != 0xd && *(s32*)(this_ + 0x90) != 0xb) {
-        ((JGeometry::TBox2f*)(this_+0x60))->set(-16.0f,-16.0f,16.0f,16.0f);
-        if (*(s32*)(this_ + 0x90) == 8 || *(s32*)(this_ + 0x90) == 9) {
-            ((JGeometry::TBox2f*)(this_+0x60))->set(-32.0f,-32.0f,32.0f,32.0f);
+    fn_801F0E34(bomb, 0x30001, 0);
+    *(s32*)(bomb + 0x24c) = 0;
+    f32 zeroCoord=0.0f;
+    *(s32*)(bomb + 0x234) = lbl_8049F760[*(s32*)(bomb + 0x24c)];
+    hitPos[0] = hitPos[1] = hitPos[2] = zeroCoord;
+    if (*(s32*)(bomb + 0x90) != 7 && *(s32*)(bomb + 0x90) != 0xd && *(s32*)(bomb + 0x90) != 0xb) {
+        ((JGeometry::TBox2f*)(bomb+0x60))->set(-16.0f,-16.0f,16.0f,16.0f);
+        if (*(s32*)(bomb + 0x90) == 8 || *(s32*)(bomb + 0x90) == 9) {
+            ((JGeometry::TBox2f*)(bomb+0x60))->set(-32.0f,-32.0f,32.0f,32.0f);
         }
     }
-    if (*(u32*)(this_ + 0x90) != 0xc) {
-        if (*(u32*)(this_ + 0x90) != 8 && *(u32*)(this_ + 0x90) != 9) {
-            if (fn_8029EDB8(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), out) == 1) {
-                fn_8014D868(this_, out);
+    if (*(u32*)(bomb + 0x90) != 0xc) {
+        if (*(u32*)(bomb + 0x90) != 8 && *(u32*)(bomb + 0x90) != 9) {
+            if (fn_8029EDB8(lbl_8053AC98, bomb + 0xc, 0, *(u32*)(bomb + 4), hitPos) == 1) {
+                fn_8014D868(bomb, hitPos);
             }
         } else {
-            
-            for (s32 j = 0; j < 2; j++) {
-                f32 fj = 16.0f * (f32)j;
-                for (s32 i = 0; i < 2; i++) {
-                    u32 room=*(u32*)(this_+4);
-                    pos.set((*(f32*)(this_+0xc)-8.0f)+fj,16.0f*(f32)i+(*(f32*)(this_+0x10)-8.0f),*(f32*)(this_+0x14));
-                    if (fn_8029EDB8(lbl_8053AC98, &pos, 0, room, out) == 1) {
-                        fn_8014D868(this_, out);
+            for (s32 column = 0; column < 2; column++) {
+                f32 columnOffset = 16.0f * (f32)column;
+                for (s32 row = 0; row < 2; row++) {
+                    u32 room=*(u32*)(bomb+4);
+                    samplePos.set((*(f32*)(bomb+0xc)-8.0f)+columnOffset,16.0f*(f32)row+(*(f32*)(bomb+0x10)-8.0f),*(f32*)(bomb+0x14));
+                    if (fn_8029EDB8(lbl_8053AC98, &samplePos, 0, room, hitPos) == 1) {
+                        fn_8014D868(bomb, hitPos);
                     }
                 }
             }
         }
     } else {
-        fn_8029EDB8(lbl_8053AC98, this_ + 0xc, 0, *(u32*)(this_ + 4), out);
+        fn_8029EDB8(lbl_8053AC98, bomb + 0xc, 0, *(u32*)(bomb + 4), hitPos);
     }
-    *(s32*)(this_ + 0x230) = 5;
+    *(s32*)(bomb + 0x230) = 5;
 }
 #pragma opt_propagation reset
 extern "C" u16 fn_802265FC(f32* pos, s32 room);
