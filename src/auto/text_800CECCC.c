@@ -17,8 +17,8 @@ extern "C" void** fn_800CF2B0(void** p);
 extern "C" void** fn_800CF38C(void** p, short del);
 extern "C" void** fn_800CF314(void** p, short del);
 typedef const JUTDataFileHeader AnmFileData;
-extern "C" void* fn_800CF3E8(void** self, AnmFileData* data);
-extern "C" void* fn_800CFB9C(void** self, AnmFileData* data);
+extern "C" void* fn_800CF3E8(void** self, const JUTDataFileHeader* header);
+extern "C" void* fn_800CFB9C(void** self, const JUTDataFileHeader* header);
 
 template <typename T> T* JSUConvertOffsetToPtr(const void* ptr, const void* offset);
 extern const f32 lbl_8053BC80;
