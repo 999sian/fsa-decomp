@@ -590,15 +590,15 @@ extern "C" void fn_8032F96C(char* this_) {
         break;
     case 3:
         if (*(u8*)(this_ + 0xc4) == 0) {
-            s32 thrown;
             switch (*(s32*)(this_ + 0x290)) {
-            case 0: thrown = 0;
-            case 1: thrown = 1;
-            case 4: thrown = 4;
-            case 5: thrown = 5;
-            case 6: thrown = 6;
-            case 7: thrown = 7;
-            default: {
+            case 0: goto thrown;
+            case 1: goto thrown;
+            case 4: goto thrown;
+            case 5: goto thrown;
+            case 6: goto thrown;
+            case 7: goto thrown;
+            default:
+            thrown: {
                 *(s32*)(this_ + 0x23c) = 0x12;
                 acc->set(*vel);
                 s32 room = *(s32*)(this_ + 4);
