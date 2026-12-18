@@ -322,7 +322,7 @@ extern "C" void fn_800CF800(void** self, void* data)
 }
 
 #pragma opt_propagation on
-extern "C" void fn_800CF828(void*, void* anm_, void* data_) {
+extern "C" void fn_800CF828(void*, TexPatternArg* anm_, TexPatternDataArg* data_) {
     J3DAnmTexPattern* anm = (J3DAnmTexPattern*)anm_;
     const J3DAnmTexPatternFullData* data = (const J3DAnmTexPatternFullData*)data_;
     f32 zero = lbl_8053BC80;
