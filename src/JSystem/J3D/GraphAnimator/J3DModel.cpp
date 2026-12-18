@@ -183,13 +183,15 @@ void J3DModel::calcMaterial()
 	mModelData->syncJ3DSysFlags();
 	j3dSys.setTexture(mModelData->getTexture());
 
-	u16 matNum = mModelData->getMaterialNum();
-	for (u16 i = 0; (int)i < (u32)matNum; i++) {
+	unsigned int matNum = mModelData->mMaterialTable.mMaterialNum;
+	u16 i;
+	for (i = 0; i < matNum; i++) {
 		j3dSys.setMatPacket(&mMatPackets[i]);
 
 		J3DMaterial* material = mModelData->getMaterialNodePointer(i);
 		if (material->getMaterialAnm() != nullptr) {
-			material->getMaterialAnm()->calc(material);
+			J3DMaterialAnm* materialAnm = material->getMaterialAnm();
+			materialAnm->calc(material);
 		}
 
 		material->calc(getAnmMtx(material->getJoint()->getJntNo()));
