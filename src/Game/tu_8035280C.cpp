@@ -56,15 +56,14 @@ inline f32 turtleRand() {
 #pragma opt_common_subs on
 extern "C" u32 __cvt_fp2unsigned(f64);
 #pragma opt_lifetimes off
-#pragma opt_propagation on
 extern "C" void fn_80352870(Actor* self)
 {
+    int id;
     char* p=(char*)self;
-    s32 id;
     u32 param;
+    s32 offset;
     s32 count;
     s32 i;
-    s32 offset;
     char* sub;
     s32 state = I(p,0x230);
     if (state != 0 && state != 7) {
@@ -234,6 +233,7 @@ extern "C" void fn_80352870(Actor* self)
     }
     if(I(p,0x234)>0) I(p,0x234)--;
 }
+#pragma opt_lifetimes reset
 extern "C" void* fn_802D6A9C(void);
 extern "C" void fn_8018330C(u32* out);
 #pragma peephole reset
@@ -253,10 +253,10 @@ extern "C" void fn_8035335C(void* this_) {
     fn_8018330C(&buf);
     *(u32*)(p + 0x23c) = buf;
     *(u32*)(p + 0x240) = *(u32*)(p + 0x23c);
-    *(f32*)(p + 0x244) = (f32)(*(u32*)(p + 0x23c) >> 24);
-    *(f32*)(p + 0x248) = (f32)((*(u32*)(p + 0x23c) >> 16) & 0xff);
-    *(f32*)(p + 0x24c) = (f32)((*(u32*)(p + 0x23c) >> 8) & 0xff);
-    *(f32*)(p + 0x250) = (f32)(*(u32*)(p + 0x23c) & 0xff);
+    *(f32*)(p + 0x244) = (u8)(*(u32*)(p + 0x23c) >> 24);
+    *(f32*)(p + 0x248) = (u8)(*(u32*)(p + 0x23c) >> 16);
+    *(f32*)(p + 0x24c) = (u8)(*(u32*)(p + 0x23c) >> 8);
+    *(f32*)(p + 0x250) = (u8)*(u32*)(p + 0x23c);
     *(f32*)(p + 0x254) = -(0.4f * *(f32*)(p + 0x244)) / 30.0f;
     *(f32*)(p + 0x258) = -(0.4f * *(f32*)(p + 0x248)) / 30.0f;
     *(f32*)(p + 0x25c) = -(0.4f * *(f32*)(p + 0x24c)) / 30.0f;
