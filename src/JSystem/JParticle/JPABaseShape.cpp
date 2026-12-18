@@ -861,49 +861,53 @@ void basePlaneTypeX(Mtx mtx, f32 xz, f32 y)
     mtx[2][2] *= xz;
 }
 
-void JPADrawDirection(JPAEmitterWorkData *emitterData, JPABaseParticle *particle)
+// Builds an orthonormal basis from the particle direction and draws its scaled plane.
+void JPADrawDirection(JPAEmitterWorkData *work, JPABaseParticle *particle)
 {
-    if (particle->checkStatus(JPAEMIT_EnableDeleteEmitter) != 0)
+    if (particle->checkStatus(JPAEMIT_EnableDeleteEmitter) != 0) {
         return;
-    
-    JGeometry::TVec3f directionVector;
-    JGeometry::TVec3f crossProductVector;
-    p_direction[emitterData->mDirType](emitterData, particle, &directionVector);
-    if (directionVector.isZero())
+    }
+
+    JGeometry::TVec3f direction;
+    JGeometry::TVec3f sideAxis;
+    p_direction[work->mDirType](work, particle, &direction);
+    if (direction.isZero()) {
         return;
-    
-    directionVector.normalize();
-    crossProductVector.cross(particle->mBaseAxis, directionVector);
-    if (crossProductVector.isZero())
+    }
+
+    direction.normalize();
+    sideAxis.cross(particle->mBaseAxis, direction);
+    if (sideAxis.isZero()) {
         return;
-    
-    crossProductVector.normalize();
-    particle->mBaseAxis.cross(directionVector, crossProductVector);
+    }
+
+    sideAxis.normalize();
+    particle->mBaseAxis.cross(direction, sideAxis);
     particle->mBaseAxis.normalize();
 
-    Mtx transformationMatrix;
+    Mtx drawMtx;
 
-    f32 scaleX = emitterData->mGlobalPtclScl.x * particle->mParticleScaleX;
-    f32 scaleY = emitterData->mGlobalPtclScl.y * particle->mParticleScaleY;
+    f32 scaleX = work->mGlobalPtclScl.x * particle->mParticleScaleX;
+    f32 scaleY = work->mGlobalPtclScl.y * particle->mParticleScaleY;
 
-    transformationMatrix[0][0] = particle->mBaseAxis.x;
-    transformationMatrix[0][1] = directionVector.x;
-    transformationMatrix[0][2] = crossProductVector.x;
-    transformationMatrix[0][3] = particle->mPosition.x;
-    transformationMatrix[1][0] = particle->mBaseAxis.y;
-    transformationMatrix[1][1] = directionVector.y;
-    transformationMatrix[1][2] = crossProductVector.y;
-    transformationMatrix[1][3] = particle->mPosition.y;
-    transformationMatrix[2][0] = particle->mBaseAxis.z;
-    transformationMatrix[2][1] = directionVector.z;
-    transformationMatrix[2][2] = crossProductVector.z;
-    transformationMatrix[2][3] = particle->mPosition.z;
+    drawMtx[0][0] = particle->mBaseAxis.x;
+    drawMtx[0][1] = direction.x;
+    drawMtx[0][2] = sideAxis.x;
+    drawMtx[0][3] = particle->mPosition.x;
+    drawMtx[1][0] = particle->mBaseAxis.y;
+    drawMtx[1][1] = direction.y;
+    drawMtx[1][2] = sideAxis.y;
+    drawMtx[1][3] = particle->mPosition.y;
+    drawMtx[2][0] = particle->mBaseAxis.z;
+    drawMtx[2][1] = direction.z;
+    drawMtx[2][2] = sideAxis.z;
+    drawMtx[2][3] = particle->mPosition.z;
 
-    p_plane[emitterData->mPlaneType](transformationMatrix, scaleX, scaleY);
-    PSMTXConcat(emitterData->mPosCamMtx, transformationMatrix, transformationMatrix);
-    GXLoadPosMtxImm(transformationMatrix, 0);
-    p_prj[emitterData->mProjectionType](emitterData, transformationMatrix);
-    GXCallDisplayList(p_dl[emitterData->mDLType], sizeof(jpa_dl));
+    p_plane[work->mPlaneType](drawMtx, scaleX, scaleY);
+    PSMTXConcat(work->mPosCamMtx, drawMtx, drawMtx);
+    GXLoadPosMtxImm(drawMtx, 0);
+    p_prj[work->mProjectionType](work, drawMtx);
+    GXCallDisplayList(p_dl[work->mDLType], sizeof(jpa_dl));
 }
 
 // Builds a direction-aligned basis, applies particle rotation and scale, and draws the selected plane.
