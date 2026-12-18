@@ -212,12 +212,6 @@ extern "C" void fn_80217CD8(void** p) {
     }
 }
 
-// Starts one of the effects at the owner's position.
-static inline u8* spawnAtOwner(const u8* p, u16 id) {
-    u8* pos = *(u8* const*)(p + 0x18) + 0xc;
-    return (u8*)SpawnParticleEffect(*(u32*)(*(u8* const*)(p + 0x18) + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
-}
-
 #pragma opt_propagation off
 extern "C" void fn_80217DE8(const u8* p) {
     u8* sub = *(u8* const*)(p + 0x18) + 0xc;
