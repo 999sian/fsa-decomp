@@ -75,56 +75,65 @@ struct EmitterTrio {
 };
 
 #pragma optimization_level 4
-extern "C" int fn_8021F4B0(EmitterTrio* self) {
-    int result = 0;
-    self->mTimer++;
-    if (self->mTimer < 0) self->mTimer = 0;
-    switch (self->mState) {
-    case 1:
-        if (self->mTimer >= 240) {
-            self->changeState(2);
+extern "C" int fn_8021F4B0(EmitterTrio* trio) {
+    /* Move the emitters through two waypoints, report arrival, and shrink them before clearing. */
+    enum {
+        TRIO_MOVE_TO_FIRST = 1,
+        TRIO_WAIT = 2,
+        TRIO_MOVE_TO_SECOND = 3,
+        TRIO_HOLD = 4,
+        TRIO_SHRINK = 5,
+    };
+
+    int hasArrived = 0;
+    trio->mTimer++;
+    if (trio->mTimer < 0) trio->mTimer = 0;
+    switch (trio->mState) {
+    case TRIO_MOVE_TO_FIRST:
+        if (trio->mTimer >= 240) {
+            trio->changeState(TRIO_WAIT);
         } else {
-            float frames = 240 - self->mTimer;
-            approachTimed(&self->mPos.x, self->mTarget1.x, frames);
-            approachTimed(&self->mPos.y, self->mTarget1.y, frames);
-            approachTimed(&self->mPos.z, self->mTarget1.z, frames);
-            self->setPositions();
+            float framesLeft = 240 - trio->mTimer;
+            approachTimed(&trio->mPos.x, trio->mTarget1.x, framesLeft);
+            approachTimed(&trio->mPos.y, trio->mTarget1.y, framesLeft);
+            approachTimed(&trio->mPos.z, trio->mTarget1.z, framesLeft);
+            trio->setPositions();
         }
         break;
-    case 2:
-        if (self->mTimer >= 60) {
-            self->changeState(3);
+    case TRIO_WAIT:
+        if (trio->mTimer >= 60) {
+            trio->changeState(TRIO_MOVE_TO_SECOND);
         }
         break;
-    case 3:
-        if (self->mTimer >= 120) {
-            self->changeState(4);
-            result = 1;
+    case TRIO_MOVE_TO_SECOND:
+        if (trio->mTimer >= 120) {
+            trio->changeState(TRIO_HOLD);
+            hasArrived = 1;
         } else {
-            float frames = 120 - self->mTimer;
-            approachTimed(&self->mPos.x, self->mTarget2.x, frames);
-            approachTimed(&self->mPos.y, self->mTarget2.y, frames);
-            approachTimed(&self->mPos.z, self->mTarget2.z, frames);
-            self->setPositions();
+            float framesLeft = 120 - trio->mTimer;
+            approachTimed(&trio->mPos.x, trio->mTarget2.x, framesLeft);
+            approachTimed(&trio->mPos.y, trio->mTarget2.y, framesLeft);
+            approachTimed(&trio->mPos.z, trio->mTarget2.z, framesLeft);
+            trio->setPositions();
         }
         break;
-    case 4:
-        result = 1;
+    case TRIO_HOLD:
+        hasArrived = 1;
         break;
-    case 5:
-        result = 1;
-        if (self->mTimer >= 60) {
-            self->clear();
+    case TRIO_SHRINK:
+        hasArrived = 1;
+        if (trio->mTimer >= 60) {
+            trio->clear();
         } else {
-            float frames = 60 - self->mTimer;
-            approachTimed(&self->mPos.z, self->mTargetZ, frames);
-            approachTimed(&self->mScale, lbl_8053FDDC, frames);
-            self->setPositions();
-            self->setScales(self->mScale);
+            float framesLeft = 60 - trio->mTimer;
+            approachTimed(&trio->mPos.z, trio->mTargetZ, framesLeft);
+            approachTimed(&trio->mScale, lbl_8053FDDC, framesLeft);
+            trio->setPositions();
+            trio->setScales(trio->mScale);
         }
         break;
     }
-    return result;
+    return hasArrived;
 }
 #pragma optimization_level 4
 extern "C" void fn_8021F914(int* p, int v) {
