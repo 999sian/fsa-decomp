@@ -238,88 +238,91 @@ inline void twevUpdateSingle(void* this_) {
 
 }
 
-extern "C" void fn_80103A90(void* this_) {
-    char* p = (char*)this_;
-    switch (*(s32*)(p + 0x234)) {
-    case 0:
-        switch (*(s32*)(p + 0x230)) {
-        case 0:
-            if ((u8)((Actor*)this_)->v11()) {
-                *(s32*)(p + 0x230) = 1;
-                *(s32*)(p + 0x288) = 0;
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x499, 2, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49a, 2, 2, 0, 0, 1);
+// Advance the floor's timed breakup, moving each piece and setting the room flag when it completes.
+extern "C" void fn_80103A90(TwevFloor* floorActor) {
+    TwevFloor* floor = floorActor;
+    switch (floor->mode) {
+    case TWEV_BREAKABLE_FLOOR:
+        switch (floor->phase) {
+        case TWEV_WAITING:
+            if ((u8)((Actor*)floorActor)->v11()) {
+                floor->phase = TWEV_WARNING;
+                floor->phaseFrame = 0;
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x499, 2, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49a, 2, 2, 0, 0, 1);
             }
             break;
-        case 1:
-            ++*(s32*)(p + 0x288);
-            fn_801F0E34(this_, 0x3006f, 0);
-            if (*(s32*)(p + 0x288) >= 180) {
-                *(s32*)(p + 0x230) = 2;
-                *(s32*)(p + 0x288) = 0;
+        case TWEV_WARNING:
+            ++floor->phaseFrame;
+            fn_801F0E34(floorActor, 0x3006f, 0);
+            if (floor->phaseFrame >= 180) {
+                floor->phase = TWEV_BREAKING;
+                floor->phaseFrame = 0;
             }
             break;
-        case 2:
-            fn_801F0E34(this_, 0x3006f, 0);
-            ++*(s32*)(p + 0x288);
-            if (*(s32*)(p + 0x288) > 1) {
-                *(f32*)(p + 0x290) += lbl_8053C1E8;
-                *(s32*)(p + 0x268) += 0x20;
+        case TWEV_BREAKING:
+            fn_801F0E34(floorActor, 0x3006f, 0);
+            ++floor->phaseFrame;
+            if (floor->phaseFrame > 1) {
+                floor->pieceVelocityY[1] += lbl_8053C1E8;
+                floor->pieceYaw[1] += 0x20;
             }
-            if (*(s32*)(p + 0x288) > 30) {
-                *(f32*)(p + 0x28c) += lbl_8053C1E8;
-                *(s32*)(p + 0x264) -= 0x40;
-                *(f32*)(p + 0x238) += 1.0f;
+            if (floor->phaseFrame > 30) {
+                floor->pieceVelocityY[0] += lbl_8053C1E8;
+                floor->pieceYaw[0] -= 0x40;
+                floor->piecePosition[0][0] += 1.0f;
             }
-            if (*(s32*)(p + 0x288) > 60) {
-                *(f32*)(p + 0x294) += lbl_8053C1E8;
-                *(s32*)(p + 0x26c) -= 0x40;
+            if (floor->phaseFrame > 60) {
+                floor->pieceVelocityY[2] += lbl_8053C1E8;
+                floor->pieceYaw[2] -= 0x40;
             }
-            if (*(s32*)(p + 0x288) == 1) {
-                fn_801F0E34(this_, 0x30071, 0);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49d, 2, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49e, 2, 2, 0, 0, 1);
+            if (floor->phaseFrame == 1) {
+                fn_801F0E34(floorActor, 0x30071, 0);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49d, 2, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49e, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
-            } else if (*(s32*)(p + 0x288) == 30) {
-                fn_801F0E34(this_, 0x30071, 0);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49b, 2, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49c, 2, 2, 0, 0, 1);
+            } else if (floor->phaseFrame == 30) {
+                fn_801F0E34(floorActor, 0x30071, 0);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49b, 2, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49c, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
-            } else if (*(s32*)(p + 0x288) == 60) {
-                fn_801F0E34(this_, 0x30070, 0);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x49f, 2, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0x4a0, 2, 2, 0, 0, 1);
+            } else if (floor->phaseFrame == 60) {
+                fn_801F0E34(floorActor, 0x30070, 0);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x49f, 2, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0x4a0, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 3, 0);
             }
-            if (*(s32*)(p + 0x288) == 70) {
-                u32 id = *(u32*)(p + 0x25c);
-                if (id != 0) {
-                    fn_802D8050(fn_802D6A9C(), id, 1, 0xff);
-                    ((Actor*)this_)->v10(0xff, 0);
+            if (floor->phaseFrame == 70) {
+                u32 completionFlag = floor->completionFlag;
+                if (completionFlag != 0) {
+                    fn_802D8050(fn_802D6A9C(), completionFlag, 1, 0xff);
+                    ((Actor*)floorActor)->v10(0xff, 0);
                 }
             }
-            if (*(s32*)(p + 0x288) > 300) *(u8*)(p + 0x11c) = 0;
-            *(f32*)(p + 0x23c) += *(f32*)(p + 0x28c);
-            *(f32*)(p + 0x248) += *(f32*)(p + 0x290);
-            *(f32*)(p + 0x254) += *(f32*)(p + 0x294);
+            if (floor->phaseFrame > 300) floor->field_11C = 0;
+            floor->piecePosition[0][1] += floor->pieceVelocityY[0];
+            floor->piecePosition[1][1] += floor->pieceVelocityY[1];
+            floor->piecePosition[2][1] += floor->pieceVelocityY[2];
             break;
         }
         break;
-    case 1:
-        switch (*(s32*)(p + 0x230)) {
-        case 2: default: break;
-        case 0:
-            if ((u8)((Actor*)this_)->v11()) {
-                *(s32*)(p + 0x230) = 2;
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd3, 2, 2, 0, 0, 1);
-                SpawnParticleEffect(*(void**)(p + 4), p + 0xc, 1.0f, 0xd4, 2, 2, 0, 0, 1);
+    case TWEV_SINGLE_BURST:
+        switch (floor->phase) {
+        case TWEV_BREAKING: default: break;
+        case TWEV_WAITING:
+            if ((u8)((Actor*)floorActor)->v11()) {
+                floor->phase = TWEV_BREAKING;
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd3, 2, 2, 0, 0, 1);
+                SpawnParticleEffect(*(void**)&floor->mRoom, &floor->mPos, 1.0f, 0xd4, 2, 2, 0, 0, 1);
                 fn_80134DE4(lbl_8053AAF8, 1, 0);
-                fn_801F0E34(this_, 0x30001, 0);
+                fn_801F0E34(floorActor, 0x30001, 0);
             }
             break;
         }
         break;
-    case 2: default: break;
+    case TWEV_CONTINUOUS_EFFECT:
+    default:
+        break;
     }
 }
 
