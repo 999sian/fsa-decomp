@@ -6,7 +6,10 @@
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
 #include "JSystem/JKernel/JKRFileLoader.h"
 #include "JSystem/J2D/J2DPicture.h"
+#include "Game/GbaWindow.h"
 
+// 'Ndata01': the pane every other pane of the window is placed from.
+#define PANE_TAG_WINDOW_ORIGIN 0x004E646174613031ULL
 
 extern "C" void* fn_802D6A9C(void);
 extern "C" const u64 lbl_8048F438[6] = {
