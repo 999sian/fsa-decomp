@@ -17,11 +17,28 @@ struct PlayerHud {
     u8 unk_0x00[4];
     J2DScreen* mMainScreen;
     J2DScreen* mStatusScreens[HUD_PLAYER_COUNT];
-    u8 unk_0x18[0x14];
+    J2DScreen* mRankScreen; // drawn separately from the others; has the players' rank pictures
+    u8 unk_0x1C[0x10];
     J2DScreen* mCountdownScreens[HUD_PLAYER_COUNT];
     u8 unk_0x3C[0x10];
     J2DOrthoGraph* mPlayerGraph;
-    u8 unk_0x50[0x148];
+    void* mGbaScreenView; // shows a player's GBA screen on the TV; NULL with fewer than two players
+    // Panes that move or fade, named after their tags (player 1's where there is one for each player).
+    PaneState* mData13Pane;                    // 'Ndata13'
+    PaneState* mNi02Pane;                      // 'Php1ni02'
+    PaneState* mIib3Pane;                      // 'Ph1piib3'
+    u8 unk_0x60[0xC];
+    PaneState* mData16Pane;                    // 'Ndata16'
+    PaneState* mData02Pane;                    // 'Ndata02'
+    PaneState* mRankPanes[HUD_PLAYER_COUNT];   // 'P11st02', in mRankScreen
+    PaneState* mRa02Panes[HUD_PLAYER_COUNT];   // 'Pp1ra02', in mRankScreen
+    PaneState* mRa01Panes[HUD_PLAYER_COUNT];   // 'Pp1ra01'
+    PaneState* mData01Panes[HUD_PLAYER_COUNT]; // 'Ndata01'
+    PaneState* mNoi02Panes[HUD_PLAYER_COUNT];  // 'Pp1noi02'
+    PaneState* mIib03Panes[HUD_PLAYER_COUNT];  // 'Pp1iib03'
+    PaneState* mData20Panes[HUD_PLAYER_COUNT]; // 'Ndata20'
+    PaneState* mData03Panes[HUD_PLAYER_COUNT]; // 'Ndata03'
+    u8 unk_0xF4[0xA4];
     s32 mCountStepTimers[HUD_PLAYER_COUNT];
     u8 unk_0x1A8[0x30];
     s32 mStatusCounts[HUD_PLAYER_COUNT];
