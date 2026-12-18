@@ -338,6 +338,68 @@ extern f32 lbl_804A31C8[][4];
 extern f32 lbl_8053E7D0;
 extern f32 lbl_8053E7E0;
 extern f32 lbl_8053E7E4;
+// Breathes fire: the flame is a DDGO of its own that stays in front of the mouth.
+static inline void DdgoSpawnFlame(char* t, f32* pos) {
+    *(s32*)(t+0x260)=Actor_CreateByID(GetActorPool(),'DDGO',*(u32*)(t+4),pos,(*(s32*)(t+0x294)<<4)|1,-1,-1);
+    s32 handle=*(s32*)(t+0x260);
+    if (handle<0) return;
+    char* flame=ActorPool_GetByHandle(GetActorPool(),handle);
+    if (!flame) { *(s32*)(t+0x260)=-1; return; }
+    *(s32*)(t+0x240)=120;
+    *(s32*)(flame+0x98)=*(s32*)(t+0x98);
+}
+// Swallows a bomb that touches the open mouth.
+static inline void DdgoCatchBomb(char* t) {
+    *(s32*)(t+0x264)=fn_801F2718(t,'HBMB');
+    s32 handle=*(s32*)(t+0x264);
+    if (handle<0) return;
+    char* bomb=ActorPool_GetByHandle(GetActorPool(),handle);
+    if (!bomb || *(u16*)(bomb+0x94)) return;
+    if (*(s32*)(t+0x294)==1 && *(u32*)(bomb+0x90)!=8 && *(u32*)(bomb+0x90)!=9) return;
+    s32 side=ClassifyBamAngleToQuadrant((s32)(JMath::atanTable_.atan2_(*(f32*)(bomb+0xc)-*(f32*)(t+0xc),*(f32*)(bomb+0x10)-*(f32*)(t+0x10))*10430.378f));
+    if (side==*(s32*)(t+0x98)) {
+        *(u8*)(bomb+0x280)=1; *(s32*)(t+0x230)=6;
+    }
+}
+static inline void DdgoReleaseFlame(char* t) {
+    s32 handle=*(s32*)(t+0x260);
+    if (handle>=0) {
+        char* flame=ActorPool_GetByHandle(GetActorPool(),handle);
+        if (flame) { *(s32*)(t+0x260)=-1; *(s32*)(flame+0x108)=0; }
+    }
+}
+// Pulls the caught bomb into the mouth while shrinking it.
+static inline void DdgoPullBomb(char* t, f32* p, f32* q) {
+    s32 handle=*(s32*)(t+0x264);
+    if (handle>=0) {
+        char* bomb=ActorPool_GetByHandle(GetActorPool(),handle);
+        if (bomb && !*(u16*)(bomb+0x94)) {
+            f32 size=*(f32*)(bomb+0x274);
+            q[0]=*(f32*)(bomb+0xc);q[1]=*(f32*)(bomb+0x10);q[2]=*(f32*)(bomb+0x14);
+            p[0]=*(f32*)(t+0xc);p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
+            f32 scale=1.0f;
+            if (*(s32*)(t+0x294)==1) scale=1.5f;
+            p[0]+=scale*sBombOffset[*(s32*)(t+0x98)][0];
+            p[1]+=scale*sBombOffset[*(s32*)(t+0x98)][1];
+            if (!(*(u32*)(t+0x98)&2)) p[1]+=12.0f*scale;
+            fn_801F71A4(&q[0],p[0],0.3f,2.0f);
+            fn_801F71A4(&q[1],p[1],0.3f,2.0f);
+            fn_801F71A4(&size,0.0f,0.5f,0.5f);
+            *(JGeometry::TVec3f*)(bomb+0xc)=*(JGeometry::TVec3f*)q;
+            *(f32*)(bomb+0x274)=size;
+        }
+    }
+}
+static inline void DdgoDropBomb(char* t, s32 param) {
+    s32 handle=Actor_CreateByID(GetActorPool(),'HBMB',*(u32*)(t+4),(f32*)(t+0xc),param,-1,-1);
+    if (handle>=0) {
+        char* bomb=ActorPool_GetByHandle(GetActorPool(),handle);
+        if (bomb) {
+            if (*(s32*)(t+0x294)!=1) *(f32*)(bomb+0x27c)=1.5f;
+            else *(f32*)(bomb+0x27c)=2.5f;
+        }
+    }
+}
 #pragma opt_propagation on
 #pragma opt_lifetimes off
 extern "C" void fn_801ACCF0(char* t) {
