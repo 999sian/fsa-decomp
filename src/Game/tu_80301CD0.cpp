@@ -1123,7 +1123,9 @@ static inline void tu80301_fillPacket(s32 i) {
     s32 n;
     s32 limit = lbl_80541618[lbl_8053AD08] - 2;
     for (n = 0; n < limit; n++) {
-        u32 word = LINK_DATA_OF(i)[lbl_8053AD0C[i]] | (LINK_DATA_OF(i)[lbl_8053AD0C[i] + 1] << 16);
+        u32 high = LINK_DATA_OF(i)[lbl_8053AD0C[i] + 1];
+        u32 low = LINK_DATA_OF(i)[lbl_8053AD0C[i]];
+        u32 word = (high << 16) | low;
         ((u32*)PACKET_OF(i))[n + 2] = tu80301_swapWord(word);
         lbl_8053AD0C[i] += 2;
         if (lbl_8053AD0C[i] >= lbl_8053AD14[i]) {
