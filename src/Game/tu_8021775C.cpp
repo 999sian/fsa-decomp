@@ -240,24 +240,18 @@ extern "C" void* SpawnParticleEffect(u32, void*, u16, s32, f32, s32, s32, s32, s
 extern u16 lbl_8046A5A0[];
 extern const f32 lbl_8053FC38;
 
-static inline u8* spawnAtOwner(u8* obj, u8* pos, u16 id) {
-    return (u8*)SpawnParticleEffect(*(u32*)(obj + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
-}
-#pragma opt_loop_invariants on
-#pragma opt_common_subs off
-extern "C" void fn_80217ED4(u8* self) {
+static inline void spawnEffects(u8* owner, u16* ids) {
     f32* tbl;
     u8* pos;
-    u16* ids;
     u8* obj;
     s32 i;
-    ids = lbl_8046A5A0;
     i = 0;
-    obj = *(u8**)(self + 0x18);
+    obj = *(u8**)(owner + 0x18);
     pos = obj + 0xc;
     tbl = lbl_804CD838;
-    do {
-        u8* r = (u8*)((void* (*)(u32, void*, s32, s32, s32, s32, s32, s32, f32))SpawnParticleEffect)(*(u32*)(obj + 4), pos, *ids++, 1, 1, 0, 0, 1, lbl_8053FC38);
+    for (; i < 6; i++, ids++) {
+        u16 id = *ids;
+        u8* r = (u8*)SpawnParticleEffect(*(u32*)(obj + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
         if (r != 0) {
             *(f32*)(r + 0x98) = lbl_804CD838[0];
             *(f32*)(r + 0x9c) = tbl[1];
@@ -266,11 +260,36 @@ extern "C" void fn_80217ED4(u8* self) {
             *(f32*)(r + 0xb0) = lbl_804CD838[0];
             *(f32*)(r + 0xb4) = y;
         }
-        i++;
-    } while (i < 6);
+    }
 }
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
+#pragma opt_lifetimes off
+#pragma opt_propagation off
+extern "C" void fn_80217ED4(u8* self) {
+    f32* tbl;
+    u8* pos;
+    u16* ids;
+    u8* obj;
+    s32 i;
+    i = 0;
+    obj = *(u8**)(self + 0x18);
+    ids = lbl_8046A5A0;
+    pos = obj + 0xc;
+    tbl = lbl_804CD838;
+    for (; i < 6; i++, ids++) {
+        u16 id = *ids;
+        u8* r = (u8*)SpawnParticleEffect(*(u32*)(obj + 4), pos, id, 1, lbl_8053FC38, 1, 0, 0, 1);
+        if (r != 0) {
+            *(f32*)(r + 0x98) = lbl_804CD838[0];
+            *(f32*)(r + 0x9c) = tbl[1];
+            *(f32*)(r + 0xa0) = tbl[2];
+            f32 y = tbl[1];
+            *(f32*)(r + 0xb0) = lbl_804CD838[0];
+            *(f32*)(r + 0xb4) = y;
+        }
+    }
+}
+#pragma opt_propagation reset
+#pragma opt_lifetimes reset
 extern "C" void** dtor_80217F80(void** p, s16 flag) {
     if (p != 0) {
         fn_801EE434(p[0]);
