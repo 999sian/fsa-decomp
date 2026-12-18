@@ -576,93 +576,94 @@ extern const f32 lbl_80541DBC;   // 5
 extern const f32 lbl_80541DC0;
 extern "C" u8 fn_801F2618(void* a, s32 b, s32 c);
 extern void* lbl_8053AB10;
-extern "C" void fn_8032B7C0(void* this_) {
-    u8* p = (u8*)this_;
-    bool found;
+// Bounce a Force Gem when a nearby player triggers it, using the room's viewing angle.
+extern "C" void fn_8032B7C0(void* actor) {
+    u8* rupee = (u8*)actor;
+    bool playerNearby;
     s32 room;
-    u16 subtype = *(u16*)(p + 0x94);
-    if (subtype == 0x23 || subtype == 0x24) {
+    u16 subtype = *(u16*)(rupee + 0x94);
+    if (subtype == RUPY_SPAWN_GHOST || subtype == 0x24) {
         return;
     }
-    room = *(s32*)(p + 4);
-    found = false;
-    u8* tbl = (u8*)fn_802D6A9C() + 0x10000;
-    if (tbl[room + 0x31df] == 0) {
-        if (*(s32*)(p + 0x230) == 1 || *(s32*)(p + 0x230) == 9) {
-            for (s32 i = 0; i < 4; i++) {
-                if (!fn_8023A51C(i)) continue;
-                room = *(s32*)(p + 4);
-                if (room != fn_8023DE58(i)) continue;
-                f32* pos = (f32*)fn_8023A478(i);
-                f32 dx = pos[0] - *(f32*)(p + 0xc);
-                f32 dy = pos[1] - *(f32*)(p + 0x10);
+    room = *(s32*)(rupee + 4);
+    playerNearby = false;
+    u8* roomData = (u8*)fn_802D6A9C() + 0x10000;
+    if (roomData[room + 0x31df] == 0) {
+        if (*(s32*)(rupee + 0x230) == RUPY_REST || *(s32*)(rupee + 0x230) == RUPY_PLACED) {
+            for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                if (!fn_8023A51C(playerIndex)) continue;
+                room = *(s32*)(rupee + 4);
+                if (room != fn_8023DE58(playerIndex)) continue;
+                f32* playerPos = (f32*)fn_8023A478(playerIndex);
+                f32 dx = playerPos[0] - *(f32*)(rupee + 0xc);
+                f32 dy = playerPos[1] - *(f32*)(rupee + 0x10);
                 f32 dx2 = dx * dx;
                 f32 dy2 = dy * dy;
                 if (dx2 + dy2 > lbl_80541DB8) continue;
-                found = true;
+                playerNearby = true;
                 break;
             }
-            if (found && *(f32*)(p + 0x14) <= lbl_80541D98) {
-                *(f32*)(p + 0x44) = lbl_80541DBC;
+            if (playerNearby && *(f32*)(rupee + 0x14) <= lbl_80541D98) {
+                *(f32*)(rupee + 0x44) = lbl_80541DBC;
                 switch (fn_8023A240()) {
                 case 0:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, *(f32*)(p + 0x44));
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, lbl_80541D88, *(f32*)(rupee + 0x44));
                     break;
                 case 1:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, *(f32*)(p + 0x44));
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, lbl_80541D88, *(f32*)(rupee + 0x44));
                     break;
                 case 2:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DB0, *(f32*)(p + 0x44));
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DB0, *(f32*)(rupee + 0x44));
                     break;
                 case 3:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, *(f32*)(p + 0x44));
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541D88, lbl_80541DA0, *(f32*)(rupee + 0x44));
                     break;
                 }
-                *(s32*)(p + 0x260) = 1;
-                *(s32*)(p + 0x230) = 0;
+                *(s32*)(rupee + 0x260) = 1;
+                *(s32*)(rupee + 0x230) = RUPY_FALL;
             }
         }
-    } else if (*(s32*)(p + 0x230) == 0 || *(s32*)(p + 0x230) == 1 || *(s32*)(p + 0x230) == 9) {
-        *(f32*)(p + 0x28c) = lbl_80541D88;
-        *(f32*)(p + 0x288) = lbl_80541D88;
-        *(f32*)(p + 0x284) = lbl_80541D88;
-        p[0x283] = 1;
-        p[0x27e] = fn_801F2618(this_, (s32)(p + 0x284), 0);
-        if (p[0x283] == 1) {
-            *(JGeometry::TVec3f*)(p + 0xc) = *(JGeometry::TVec3f*)(p + 0x29c);
+    } else if (*(s32*)(rupee + 0x230) == RUPY_FALL || *(s32*)(rupee + 0x230) == RUPY_REST || *(s32*)(rupee + 0x230) == RUPY_PLACED) {
+        *(f32*)(rupee + 0x28c) = lbl_80541D88;
+        *(f32*)(rupee + 0x288) = lbl_80541D88;
+        *(f32*)(rupee + 0x284) = lbl_80541D88;
+        rupee[0x283] = 1;
+        rupee[0x27e] = fn_801F2618(actor, (s32)(rupee + 0x284), 0);
+        if (rupee[0x283] == 1) {
+            *(JGeometry::TVec3f*)(rupee + 0xc) = *(JGeometry::TVec3f*)(rupee + 0x29c);
         }
-        if (*(s32*)(p + 0x230) != 0) {
-            for (s32 i = 0; i < 4; i++) {
-                if (!fn_8023A51C(i)) continue;
-                room = *(s32*)(p + 4);
-                if (room != fn_8023DE58(i)) continue;
-                f32* pos = (f32*)fn_8023A478(i);
-                f32 dx = pos[0] - *(f32*)(p + 0xc);
-                f32 dy = pos[1] - *(f32*)(p + 0x10);
+        if (*(s32*)(rupee + 0x230) != RUPY_FALL) {
+            for (s32 playerIndex = 0; playerIndex < 4; playerIndex++) {
+                if (!fn_8023A51C(playerIndex)) continue;
+                room = *(s32*)(rupee + 4);
+                if (room != fn_8023DE58(playerIndex)) continue;
+                f32* playerPos = (f32*)fn_8023A478(playerIndex);
+                f32 dx = playerPos[0] - *(f32*)(rupee + 0xc);
+                f32 dy = playerPos[1] - *(f32*)(rupee + 0x10);
                 f32 dx2 = dx * dx;
                 f32 dy2 = dy * dy;
                 if (dx2 + dy2 > lbl_80541DB8) continue;
-                found = true;
+                playerNearby = true;
                 break;
             }
-            if (found && p[0x27e] != 0) {
-                *(f32*)(p + 0x40) = lbl_80541DC0;
+            if (playerNearby && rupee[0x27e] != 0) {
+                *(f32*)(rupee + 0x40) = lbl_80541DC0;
                 switch (fn_8023A240()) {
                 case 0:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, *(f32*)(p + 0x40), lbl_80541D88);
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541DA0, *(f32*)(rupee + 0x40), lbl_80541D88);
                     break;
                 case 1:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, *(f32*)(p + 0x40), lbl_80541D88);
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(lbl_80541DB0, *(f32*)(rupee + 0x40), lbl_80541D88);
                     break;
                 case 2:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(0.0f, *(f32*)(p + 0x40), 0.0f);
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(0.0f, *(f32*)(rupee + 0x40), 0.0f);
                     break;
                 case 3:
-                    *(JGeometry::TVec3f*)(p + 0x3c) = JGeometry::TVec3f(0.0f, *(f32*)(p + 0x40), 0.0f);
+                    *(JGeometry::TVec3f*)(rupee + 0x3c) = JGeometry::TVec3f(0.0f, *(f32*)(rupee + 0x40), 0.0f);
                     break;
                 }
-                *(s32*)(p + 0x260) = 1;
-                *(s32*)(p + 0x230) = 0;
+                *(s32*)(rupee + 0x260) = 1;
+                *(s32*)(rupee + 0x230) = RUPY_FALL;
             }
         }
     }
