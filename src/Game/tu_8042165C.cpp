@@ -63,15 +63,24 @@ struct SubObj {
     virtual SubObj* w13(u64 x);
 };
 extern const u8 lbl_8048E1B8[];
+enum {
+    HUD_SPOT_PLAYER_COUNT = 4,
+    HUD_SPOT_COUNT = 10,
+    HUD_SPOT_NONE = 0xff,
+    HUD_SPOT_TV_ROOM_COUNT = 8,  // rooms 0-7 are on the TV, 8 and up on a GBA
+    HUD_SPOT_STAY_FRAMES = 60,   // how long a window keeps its spot
+    HUD_SPOT_PAUSE_FRAMES = 120, // timer value at which a window without a spot stops counting
+};
+
 // Which of the ten HUD spots each player's window may move to.
 struct HudSpotState {
-    u8 pad0[0x198];
-    s32 timers[4];
-    u8 pad1a8[0x48];
-    u16 blocked[4];
-    u8 pad1f8[0x55];
-    u8 spot[4];
-    u8 lastSpot[4];
+    /* 0x000 */ u8 pad0[0x198];
+    /* 0x198 */ s32 timers[4];   // frames since the player's window took its spot
+    /* 0x1A8 */ u8 pad1a8[0x48];
+    /* 0x1F0 */ u16 blocked[4];  // bit n: this player's window can't go to spot n
+    /* 0x1F8 */ u8 pad1f8[0x55];
+    /* 0x24D */ u8 spot[4];      // index into hudSpotX / hudSpotY, or HUD_SPOT_NONE
+    /* 0x251 */ u8 lastSpot[4];  // the spot it had before
 };
 struct HudSpotTables {
     u8 pad0[0xfd0];
