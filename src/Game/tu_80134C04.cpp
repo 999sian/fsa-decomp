@@ -1910,79 +1910,79 @@ extern "C" void fn_803007A0(void);
 extern "C" void releaseSound__14JAISoundHandleFv(void* p);
 extern "C" void destroy__7JKRHeapFv(void* p);
 // Releases the game context's resources and optionally frees the context itself.
-extern "C" void* fn_80138E78(u8* context, s16 deleteFlag) {
+extern "C" void* fn_80138E78(GameContext* context, s16 deleteFlag) {
     void* soundState;
     void* primaryPad;
 
     if (context != 0) {
-        *(void**)context = lbl_8049EF20;
+        context->vtable = lbl_8049EF20;
         primaryPad = fn_8008E328(0);
-        *(s32*)(context + 0x10c) = 0;
-        *(s32*)(context + 0x108) = 0;
+        context->unk_0x10c = 0;
+        context->unk_0x108 = 0;
         fn_8008DF30(*(s16*)((u8*)primaryPad + 0x7c), 0);
         fn_8008E2B8((u8*)primaryPad + 0x68, *(s16*)((u8*)primaryPad + 0x7c));
-        if (*(void**)(context + 0x104) != 0) {
-            __dl__FPv(*(void**)(context + 0x104));
+        if (context->unk_0x104 != 0) {
+            __dl__FPv(context->unk_0x104);
         }
-        if (*(void**)(context + 0x4) != 0) {
-            delete *(TuOwnedObject**)(context + 0x4);
-            *(void**)(context + 0x4) = 0;
+        if (context->unk_0x04 != 0) {
+            delete context->unk_0x04;
+            context->unk_0x04 = 0;
         }
-        delete *(TuOwnedObject**)(context + 0x18);
-        *(void**)(context + 0x18) = 0;
+        delete context->messageMgr;
+        context->messageMgr = 0;
 
         delete (TuOwnedObject*)lbl_8053AB10;
-        delete *(TuOwnedObject**)(context + 0x8);
+        delete context->unk_0x08;
 
-        delete *(TuOwnedObject**)(context + 0xc);
+        delete context->unk_0x0c;
 
-        delete *(TuOwnedObject**)(context + 0x10);
+        delete context->unk_0x10;
 
-        if (*(void**)(context + 0x20) != 0) {
-            delete *(TuOwnedObject**)(context + 0x20);
-            *(void**)(context + 0x20) = 0;
+        if (context->unk_0x20 != 0) {
+            delete context->unk_0x20;
+            context->unk_0x20 = 0;
         }
-        if (*(void**)(context + 0x28) != 0) {
-            delete *(TuOwnedObject**)(context + 0x28);
-            *(void**)(context + 0x28) = 0;
+        if (context->unk_0x28 != 0) {
+            delete context->unk_0x28;
+            context->unk_0x28 = 0;
         }
-        if (*(void**)(context + 0x24) != 0) {
-            delete *(TuOwnedObject**)(context + 0x24);
-            *(void**)(context + 0x28) = 0;
+        if (context->unk_0x24 != 0) {
+            delete context->unk_0x24;
+            context->unk_0x28 = 0;
         }
-        if (*(void**)(context + 0x2c) != 0) {
-            delete *(TuOwnedObject**)(context + 0x2c);
-            *(void**)(context + 0x2c) = 0;
+        if (context->unk_0x2c != 0) {
+            delete context->unk_0x2c;
+            context->unk_0x2c = 0;
         }
-        if (*(void**)(context + 0x30) != 0) {
-            delete *(TuOwnedObject**)(context + 0x30);
-            *(void**)(context + 0x30) = 0;
+        if (context->unk_0x30 != 0) {
+            delete context->unk_0x30;
+            context->unk_0x30 = 0;
         }
-        if (*(void**)(context + 0x1c) != 0) {
-            delete *(TuOwnedObject**)(context + 0x1c);
-            *(void**)(context + 0x1c) = 0;
+        if (context->unk_0x1c != 0) {
+            delete context->unk_0x1c;
+            context->unk_0x1c = 0;
         }
         fn_8007A298(*(void**)(lbl_80529DEC + 0x24));
         fn_8007A298(*(void**)(lbl_80529DEC + 0x38));
         fn_8007A298(*(void**)(lbl_80529DEC + 0x40));
         fn_8007A298(*(void**)(lbl_80529DEC + 0x44));
-        delete *(TuOwnedObject**)(context + 0x34);
-        *(void**)(context + 0x34) = 0;
+        delete context->unk_0x34;
+        context->unk_0x34 = 0;
 
-        delete *(TuOwnedObject**)(context + 0x38);
-        *(void**)(context + 0x38) = 0;
+        delete context->unk_0x38;
+        context->unk_0x38 = 0;
 
-        delete *(TuOwnedObject**)(context + 0x3c);
-        *(void**)(context + 0x3c) = 0;
+        delete context->unk_0x3c;
+        context->unk_0x3c = 0;
 
-        delete *(TuOwnedObject**)(context + 0x40);
-        *(void**)(context + 0x40) = 0;
+        delete context->unk_0x40;
+        context->unk_0x40 = 0;
 
-        (*(TuVtable7**)(context + 0xa4))->v1();
-        (*(TuVtable7**)(context + 0xa8))->v1();
+        (context->uiArchive)->v1();
+        (context->unk_0xa8)->v1();
         (*(TuVtable7**)(lbl_80529DEC + 0x20))->v1();
         fn_803007A0();
-        soundState = *(void**)(context + 0xa0);
+        soundState = context->soundState;
         if (soundState != 0) {
             if ((u32)soundState + 0x84 != 0) {
                 releaseSound__14JAISoundHandleFv((u8*)soundState + 0x84);
@@ -1992,20 +1992,20 @@ extern "C" void* fn_80138E78(u8* context, s16 deleteFlag) {
             }
             __dl__FPv(soundState);
         }
-        destroy__7JKRHeapFv(*(void**)(context + 0x9c));
-        delete *(TuOwnedObject**)(context + 0xb8);
-        *(void**)(context + 0xb8) = 0;
+        destroy__7JKRHeapFv(context->resourceHeap);
+        delete context->unk_0xb8;
+        context->unk_0xb8 = 0;
 
-        delete *(TuOwnedObject**)(context + 0xbc);
-        *(void**)(context + 0xbc) = 0;
+        delete context->unk_0xbc;
+        context->unk_0xbc = 0;
 
-        delete *(TuOwnedObject**)(context + 0xc0);
-        *(void**)(context + 0xc0) = 0;
+        delete context->unk_0xc0;
+        context->unk_0xc0 = 0;
 
-        delete *(TuOwnedObject**)(context + 0xc4);
-        *(void**)(context + 0xc4) = 0;
+        delete context->unk_0xc4;
+        context->unk_0xc4 = 0;
 
-        destroy__7JKRHeapFv(*(void**)(context + 0x98));
+        destroy__7JKRHeapFv(context->gameHeap);
         if (deleteFlag > 0) {
             __dl__FPv(context);
         }
