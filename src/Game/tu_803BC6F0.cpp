@@ -999,100 +999,101 @@ extern "C" void fn_803BE3D8(u8* p) {
 #pragma opt_strength_reduction reset
 
 #pragma opt_propagation off
-extern "C" void fn_803BF004(char* pc) {
-    u8* p = (u8*)pc;
-    u8* base;
-    u8* selected;
-    s32 idx;
-    f32 d;
-    u8* o;
+// Restore the erased file slot and start the erase-complete animation.
+extern "C" void fn_803BF004(char* menuData) {
+    FileSelectMenu* menu = (FileSelectMenu*)menuData;
+    u8* paneTags;
+    u8* selectedFileOffset;
+    s32 fileIndex;
+    f32 slotYOffset;
+    u8* filePane;
 
-    base = (u8*)lbl_804765D0;
+    paneTags = (u8*)lbl_804765D0;
     {
         f32 zero = 0.0f;
-        *(s16*)(*(u8**)(p + 0x20) + 0x20) = 0;
-        *(s16*)(*(u8**)(p + 0x20) + 0x26) = 0;
+        menu->mMessageBoxPane->field20 = 0;
+        menu->mMessageBoxPane->alphaFrame = 0;
 
-        idx = *(s32*)(p + 0xa4);
-        f32 first = *(f32*)(*(u8**)(p + 0x38) + 0xc);
-        f32 second = *(f32*)(menuSlot((char*)p, idx) + 0xc);
-        d = first - second;
-        PaneState_MoveFromCenter((void*)menuSlot((char*)p, idx), zero, d);
+        fileIndex = menu->mSelectedFile;
+        f32 firstSlotY = menu->mFilePanes[0]->y;
+        f32 selectedSlotY = ((PaneState*)menuSlot((char*)menu, fileIndex))->y;
+        slotYOffset = firstSlotY - selectedSlotY;
+        PaneState_MoveFromCenter((void*)menuSlot((char*)menu, fileIndex), zero, slotYOffset);
     }
     {
-        u8* q = p;
-        q += *(s32*)(p + 0xa4) * 4;
-        *(s16*)(*(u8**)(q + 0x38) + 0x22) = 0;
-        q = p;
-        q += *(s32*)(p + 0xa4) * 4;
-        *(s16*)(*(u8**)(q + 0x38) + 0x26) = 0;
+        u8* fileOffset = (u8*)menu;
+        fileOffset += menu->mSelectedFile * 4;
+        (*(PaneState**)(fileOffset + 0x38))->field22 = 0;
+        fileOffset = (u8*)menu;
+        fileOffset += menu->mSelectedFile * 4;
+        (*(PaneState**)(fileOffset + 0x38))->alphaFrame = 0;
     }
-    o = menuSlot((char*)p, *(s32*)(p + 0xa4));
+    filePane = menuSlot((char*)menu, menu->mSelectedFile);
     {
-        void* sub = *(void**)(o + 4);
-        ((PaneVirtVt*)sub)->v9(o[0x28]);
-    }
-
-    idx = *(s32*)(p + 0xa4);
-    {
-        const u64* key = (const u64*)(base + 0x780);
-        J2DPane* screen = *(J2DPane**)(p + 8);
-        fn_804023D0(*(void**)((selected = p + idx * 4) + 0x38), screen->search(key[idx]), p[0x125]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x768);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x126]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x750);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x127]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x6c8);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x128]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x6b0);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x129]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x698);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12a]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x680);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12b]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x668);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12c]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x650);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12d]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x638);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12e]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x620);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x12f]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x608);
-        fn_804023D0(*(void**)(selected + 0x38), ((J2DPane*)*(void**)(p + 8))->search(key[idx]), p[0x130]);
-    }
-    {
-        const u64* key = (const u64*)(base + 0x5f0);
-        J2DPane* screen = *(J2DPane**)(p + 8);
-        fn_804023D0(*(void**)(selected + 0x38), screen->search(key[idx]), p[0x131]);
+        void* pane = ((PaneState*)filePane)->pane;
+        ((PaneVirtVt*)pane)->v9(((PaneState*)filePane)->alpha);
     }
 
-    *(s16*)(p + 0xd8) = 0;
-    *(s16*)(p + 0xda) = 0;
-    p[0x112] = p[0x110];
-    p[0x110] = 0x23;
+    fileIndex = menu->mSelectedFile;
+    {
+        const u64* tags = (const u64*)(paneTags + 0x780);
+        J2DPane* screen = menu->mMainScreen;
+        fn_804023D0(*(void**)((selectedFileOffset = (u8*)menu + fileIndex * 4) + 0x38), screen->search(tags[fileIndex]), menu->mFileAlphas[0]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x768);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[1]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x750);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[2]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x6c8);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[3]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x6b0);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[4]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x698);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[5]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x680);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[6]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x668);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[7]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x650);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[8]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x638);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[9]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x620);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[10]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x608);
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), menu->mMainScreen->search(tags[fileIndex]), menu->mFileAlphas[11]);
+    }
+    {
+        const u64* tags = (const u64*)(paneTags + 0x5f0);
+        J2DPane* screen = menu->mMainScreen;
+        fn_804023D0(*(void**)(selectedFileOffset + 0x38), screen->search(tags[fileIndex]), menu->mFileAlphas[12]);
+    }
+
+    menu->mFrame = 0;
+    menu->mCursorFrame = 0;
+    menu->mPreviousState = menu->mState;
+    menu->mState = 0x23;
     fn_80458880(lbl_8053AF80, 0x62, -1);
 }
 #pragma opt_propagation reset
