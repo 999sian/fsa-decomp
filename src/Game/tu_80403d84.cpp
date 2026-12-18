@@ -629,7 +629,7 @@ fn_80404D70(self);
 if(((u8*)lbl_80529DEC)[0x237]==5&&mode==0){
 if(fn_803B8EBC(7))*(s32*)(self+0x340)=0;else{
 *(s32*)(self+0x340)=*(s32*)(self+0x370);
-if(*(s32*)(self+0x340)<0&&*(s32*)(self+0x340)>=8)*(s32*)(self+0x340)=0;
+if(*(s32*)(self+0x340)<0) if(*(s32*)(self+0x340)>=8)*(s32*)(self+0x340)=0;
 }*(s32*)(self+0x348)=0;
 }
 }else{
@@ -1735,7 +1735,7 @@ extern "C" void fn_80409FDC(u8* self){
 f32 tx=lbl_80543898,ty=tx;Tbl8048C1F8* tbl=&lbl_8048C1F8;const ResTIMG* resource;
 if(*(s32*)(self+0x340)<=7){
 f32 speed;
-s32 idx=*(s32*)(self+0x348)+*(s32*)(self+0x340)*4;s16* coords=(s16*)((u32)tbl+0x764);
+u32 column=*(s32*)(self+0x348);u32 idx=*(s32*)(self+0x340)*4+column;s16* coords=(s16*)((u32)tbl+0x764);
 tx=coords[idx*2];ty=coords[idx*2+1];
 f32 dx=tx-*(f32*)(self+0x394),dy=ty-*(f32*)(self+0x398);
 speed=lbl_80543948+(f32)*(s16*)(lbl_8050DB0C+0x2ba)/100.0f;f32 squared=dx*dx+dy*dy;f32 dist=std::sqrtf(squared);
@@ -4024,54 +4024,55 @@ extern u8* lbl_8053AAF8;
 #pragma opt_common_subs on
 #pragma peephole on
 #pragma opt_propagation off
-extern "C" void fn_80406F68(u8* self, f32 a, f32 b) {
-	JGeometry::TVec3<f32> pos;
-	f32 box[4];
-	DrawRec rec;
+// Draw the bobbing enemy sprite and its two animated side sprites.
+extern "C" void fn_80406F68(u8* screen, f32 screenX, f32 screenY) {
+	JGeometry::TVec3<f32> spritePosition;
+	f32 projectionBounds[4];
+	DrawRec drawRecord;
 
-	s32 timer = *(s32*)(self + 0x380);
-	s32 frame = (timer % 40) / 10;
-	box[0] = lbl_80543898;
-	box[1] = lbl_80543898;
-	box[2] = lbl_805438E0;
-	box[3] = lbl_805438E4;
-	fn_8013B414(lbl_8053AB10, box, 1);
+	s32 animationTimer = *(s32*)(screen + 0x380);
+	s32 animationFrame = (animationTimer % 40) / 10;
+	projectionBounds[0] = lbl_80543898;
+	projectionBounds[1] = lbl_80543898;
+	projectionBounds[2] = lbl_805438E0;
+	projectionBounds[3] = lbl_805438E4;
+	fn_8013B414(lbl_8053AB10, projectionBounds, 1);
 	_GXRenderModeObj* mode = JUTVideo::getManager()->getRenderMode();
-	pos.x = a * (lbl_805438E0 / (f32)(s32)mode->fbWidth);
-	pos.y = b * (lbl_805438E4 / (f32)(s32)mode->efbHeight) - lbl_805438E8;
-	pos.z = lbl_80543898;
+	spritePosition.x = screenX * (lbl_805438E0 / (f32)(s32)mode->fbWidth);
+	spritePosition.y = screenY * (lbl_805438E4 / (f32)(s32)mode->efbHeight) - lbl_805438E8;
+	spritePosition.z = lbl_80543898;
 
 	GXSetTevDirect(GX_TEVSTAGE0);
 	GXSetTevDirect(GX_TEVSTAGE1);
 	GXSetTevDirect(GX_TEVSTAGE2);
 	GXSetTevDirect(GX_TEVSTAGE3);
 
-	JGeometry::TVec3<f32> vec;
-	rec.b26 = 0;
-	rec.ids[2] = 2;
-	s32 phase = timer % 128;
-	s16 angle = phase << 11;
-	u16 wrapped = angle;
-	u32 index = wrapped >> 5u;
-	const std::pair<f32, f32>* table = JMath::sincosTable_.mTable;
-	vec.x = pos.x;
-	vec.y = pos.y + table[index].first;
-	vec.z = pos.z;
-	void* res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &vec.x, res, 0xc6, &rec, lbl_805438BC, lbl_805438BC);
+	JGeometry::TVec3<f32> bobbingPosition;
+	drawRecord.b26 = 0;
+	drawRecord.ids[2] = 2;
+	s32 phase = animationTimer % 128;
+	s16 bobAngle = phase << 11;
+	u16 wrappedAngle = bobAngle;
+	u32 sineIndex = wrappedAngle >> 5u;
+	const std::pair<f32, f32>* sineCosineTable = JMath::sincosTable_.mTable;
+	bobbingPosition.x = spritePosition.x;
+	bobbingPosition.y = spritePosition.y + sineCosineTable[sineIndex].first;
+	bobbingPosition.z = spritePosition.z;
+	void* spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &bobbingPosition.x, spriteResource, 0xc6, &drawRecord, lbl_805438BC, lbl_805438BC);
 
-	pos.x -= lbl_805438EC;
-	pos.y += lbl_805438F0;
-	rec.ids[2] = 3;
-	const s32 id = lbl_8048CB58[frame] + 0xc0;
-	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos.x, res, id, &rec, lbl_805438BC, lbl_805438BC);
+	spritePosition.x -= lbl_805438EC;
+	spritePosition.y += lbl_805438F0;
+	drawRecord.ids[2] = 3;
+	const s32 leftFrame = lbl_8048CB58[animationFrame] + 0xc0;
+	spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &spritePosition.x, spriteResource, leftFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
 
-	pos.x += lbl_805438F4;
-	rec.ids[2] = 4;
-	const s32 id2 = lbl_8048CB58[frame] + 0xc3;
-	res = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
-	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &pos.x, res, id2, &rec, lbl_805438BC, lbl_805438BC);
+	spritePosition.x += lbl_805438F4;
+	drawRecord.ids[2] = 4;
+	const s32 rightFrame = lbl_8048CB58[animationFrame] + 0xc3;
+	spriteResource = (*(Tu80406ResMgr**)(lbl_8053AAF8 + 0xa4))->get('SOB ', (const char*)lbl_8048CC2C);
+	fn_802F86CC(*(void**)(lbl_8053AB10 + 0x20), &spritePosition.x, spriteResource, rightFrame, &drawRecord, lbl_805438BC, lbl_805438BC);
 }
 #pragma opt_propagation on
 extern "C" void fn_8040245C(void*,s32,s32,u8,s32);
@@ -4080,9 +4081,15 @@ extern "C" s32 lbl_8048C8EC[];
 #pragma opt_propagation on
 #pragma opt_lifetimes on
 extern "C" void fn_8040732C(u8* self){
+u8* p;
+s32 i;
+u8 style;
+s32 idx;
+s32 group;
+s32 slot;
 s32 out=-1;
 if(*(s32*)(self+0x340)<=7){
-   if(lbl_8053AAF8[0x7e]==0){
+ if(lbl_8053AAF8[0x7e]==0){
  s32 i=*(s32*)(self+0x340)*4;
  u8* p=self+*(s32*)(self+0x340)*16;
  const u64* tags=(const u64*)(lbl_8048C2F8+*(s32*)(self+0x340)*64);
@@ -4092,9 +4099,7 @@ if(*(s32*)(self+0x340)<=7){
  if(fn_804045F8(self,room)){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
- }else if(i!=lbl_8048C8EC[room]
-  &&(u8)fn_80404074(self,i/4,i%4,&out)==0)
- {
+ }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,&out)==0){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
  }
@@ -4102,23 +4107,21 @@ if(*(s32*)(self+0x340)<=7){
  }
 }
  else{
- u8* p;
- s32 i=*(s32*)(self+0x340)*3;
+ i=*(s32*)(self+0x340)*3;
  p=self+i*4;
- for(;i<*(s32*)(self+0x340)*3+3;i++,p+=4){
- s32 group=i/3;
- u32 style;
+ for(;i<*(s32*)(self+0x340)*3+3;p+=4,i++){
+ group=i/3;
  if(group<0||group>=8)style=255;
  else{
  s32 slot=i%3;
  if(slot<0||slot>=3)style=255;
  else {s32 offset=group*3;u8* row=(u8*)lbl_80529DEC+offset;style=row[slot+0x1fc];}
  }
- s32 slot=i%3;
+ slot=i%3;
  if(group==7){if(slot>0)slot++;}
  else if(slot>1)slot++;
- s32 idx=slot+group*4;
- switch((u8)style){
+ idx=slot+group*4;
+ switch(style){
  case 0: {
  ((J2DPicture*)(*(PaneRef**)(p+0x1a8))->pane)->setBlackWhite(JUtility::TColor(0,50,0,0),JUtility::TColor(255,255,255,255));
  menuSetCornerColor((*(PaneRef**)(p+0x1a8)),JUtility::TColor(127,248,37,255));
@@ -4157,7 +4160,7 @@ case 3: {
  ((J2DPicture*)(*(J2DPane**)(self+0x10))->search(tags[1]))->setBlackWhite(JUtility::TColor(255,255,120,0),JUtility::TColor(255,255,120,255));
  break;}
  }
- if((u8)style<4)fn_80402628(*(void**)(p+0x1a8),100,0,(*(PaneRef**)(p+0x128))->alpha);
+ if(style<4)fn_80402628(*(void**)(p+0x1a8),100,0,(*(PaneRef**)(p+0x128))->alpha);
  }
  {
  s32 i=*(s32*)(self+0x340)*4;
@@ -4169,9 +4172,7 @@ case 3: {
  if(fn_804045F8(self,room)){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
- }else if(i!=lbl_8048C8EC[room]
-  &&(u8)fn_80404074(self,i/4,i%4,&out)==0)
- {
+ }else if(i!=lbl_8048C8EC[room]&&(u8)fn_80404074(self,i/4,i%4,&out)==0){
  fn_8040245C(*(PaneRef**)(p+0x128),100,0,(*(PaneRef**)(p+0x128))->alpha,0);
  fn_804023D0(*(PaneRef**)(p+0x128),(*(J2DPane**)(self+0x10))->search(tags[1]),self[0x641]);
  }
