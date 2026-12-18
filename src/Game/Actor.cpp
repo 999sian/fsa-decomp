@@ -1981,12 +1981,9 @@ extern "C" int fn_801F11B4(Actor* a) {
     return result;
 }
 
-/* --- 0x801EE558: closest collision slot around the actor --------------------
- * Scans up to four entries of a->field_1AC (the per-actor collision slot
- * array) and keeps the one whose position is nearest to a reference point
- * built from a->field_0C with its y flattened by z.  Returns nothing; the
- * normalized direction goes to b (if non-null) and the distance to c (if
- * non-null).  JMathInlineVEC / JGeometry helpers are inlined verbatim: the
+/* --- 0x801EE558: direction and distance to the nearest player ---------------
+ * field_1AC holds the actor's copy of the four players' positions, filled by
+ * fn_801F32F4.  JMathInlineVEC / JGeometry helpers are inlined verbatim: the
  * floating point register allocation depends on their declared register
  * order, so they are reproduced exactly rather than included. */
 
