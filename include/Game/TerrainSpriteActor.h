@@ -28,6 +28,10 @@ struct TerrainSpriteActor {
     s32 mFrameOffset;
     s32 unk_0x254;
     s32 mSpawnVariant;
+    s32 mBreakTimer;
+    s32 mBreakFlag;
+    u32 unk_0x264;
+    Actor* mAttachedEffect;
 };
 
 #endif
