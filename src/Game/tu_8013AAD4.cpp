@@ -1,6 +1,7 @@
 // tu_8013AAD4: .text 0x8013AAD4-0x8013C5C8
 // Function bodies adapted from EverydaySimpleDev/FSA-Decomp (CC0).
 #include "types.h"
+#include "Game/GraphicsMgr.h"
 
 #include <dolphin/gx.h>
 #include "JSystem/JUtility/JUTVideo.h"
