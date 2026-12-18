@@ -307,51 +307,52 @@ static inline f32 tuSqrt(f32 mag) {
         return mag;
     }
 }
-extern "C" s32 fn_80346330(u8* this_) {
-    s32 i;
+extern "C" s32 fn_80346330(u8* actor) {
+    // Keep the nearby eligible target or look for another eligible player in the same room.
+    s32 playerIndex;
     s32 room;
-    f32 dy;
-    f32 dx;
+    f32 deltaY;
+    f32 deltaX;
 
-    *(f32*)(this_ + 0x264) = lbl_805423A0;
-    *(u16*)(this_ + 0x268) = 0;
-    *(s32*)(this_ + 0x26c) = -1;
-    *(s32*)(this_ + 0x270) = -1;
-    fn_801EEC98(this_, *(s32*)(this_ + 0x198), (u16*)(this_ + 0x268), (s32*)(this_ + 0x26c), (f32*)(this_ + 0x264), (s32*)(this_ + 0x270), 0, 0);
+    *(f32*)(actor + 0x264) = lbl_805423A0;
+    *(u16*)(actor + 0x268) = 0;
+    *(s32*)(actor + 0x26c) = -1;
+    *(s32*)(actor + 0x270) = -1;
+    fn_801EEC98(actor, *(s32*)(actor + 0x198), (u16*)(actor + 0x268), (s32*)(actor + 0x26c), (f32*)(actor + 0x264), (s32*)(actor + 0x270), 0, 0);
 
-    if (*(s32*)(this_ + 0x26c) >= 0 && *(f32*)(this_ + 0x264) < lbl_805423FC) {
-        if (*(s32*)(this_ + 0x270) >= 0) {
-            if (fn_80233E40(*(s32*)(this_ + 0x270)) == 1 || fn_8022B7C4(*(s32*)(this_ + 0x270)) == 1) {
+    if (*(s32*)(actor + 0x26c) >= 0 && *(f32*)(actor + 0x264) < lbl_805423FC) {
+        if (*(s32*)(actor + 0x270) >= 0) {
+            if (fn_80233E40(*(s32*)(actor + 0x270)) == 1 || fn_8022B7C4(*(s32*)(actor + 0x270)) == 1) {
                 return 1;
             }
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        if (fn_8022CAF8(i) == 4 || fn_8022CAF8(i) == 5) {
+    for (playerIndex = 0; playerIndex < 4; playerIndex++) {
+        if (fn_8022CAF8(playerIndex) == 4 || fn_8022CAF8(playerIndex) == 5) {
             continue;
         }
-        if (*(s32*)(this_ + 0x270) == i) {
+        if (*(s32*)(actor + 0x270) == playerIndex) {
             continue;
         }
-        room = *(s32*)(this_ + 0x4);
-        if (room != fn_8023DE58(i)) {
+        room = *(s32*)(actor + 0x4);
+        if (room != fn_8023DE58(playerIndex)) {
             continue;
         }
-        if (fn_80233E40(i) != 1 && fn_8022B7C4(i) != 1) {
+        if (fn_80233E40(playerIndex) != 1 && fn_8022B7C4(playerIndex) != 1) {
             continue;
         }
-        dx = *(f32*)(this_ + 0xc) - GetPlayerPosition(i)->x;
-        dy = *(f32*)(this_ + 0x10) - GetPlayerPosition(i)->y;
+        deltaX = *(f32*)(actor + 0xc) - GetPlayerPosition(playerIndex)->x;
+        deltaY = *(f32*)(actor + 0x10) - GetPlayerPosition(playerIndex)->y;
 
-        if (tuSqrt(dx * dx + dy * dy) < lbl_805423FC) {
-            f32 angle;
-            *(f32*)(this_ + 0x264) = tuSqrt(dx * dx + dy * dy);
-            angle = JMath::atanTable_.atan2_(-dx, -dy);
-            angle *= lbl_80542418;
-            *(s16*)(this_ + 0x268) = (s16)angle;
-            *(s32*)(this_ + 0x270) = i;
-            *(s32*)(this_ + 0x26c) = ClassifyBamAngleToQuadrant(*(u16*)(this_ + 0x268));
+        if (tuSqrt(deltaX * deltaX + deltaY * deltaY) < lbl_805423FC) {
+            f32 bearing;
+            *(f32*)(actor + 0x264) = tuSqrt(deltaX * deltaX + deltaY * deltaY);
+            bearing = JMath::atanTable_.atan2_(-deltaX, -deltaY);
+            bearing *= lbl_80542418;
+            *(s16*)(actor + 0x268) = (s16)bearing;
+            *(s32*)(actor + 0x270) = playerIndex;
+            *(s32*)(actor + 0x26c) = ClassifyBamAngleToQuadrant(*(u16*)(actor + 0x268));
             return 1;
         }
     }
