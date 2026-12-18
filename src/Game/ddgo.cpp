@@ -338,28 +338,6 @@ static inline void DdgoReleaseFlame(char* t) {
     }
 }
 // Pulls the caught bomb into the mouth while shrinking it.
-static inline void DdgoPullBomb(char* t, f32* p, f32* q) {
-    s32 handle=*(s32*)(t+0x264);
-    if (handle>=0) {
-        char* bomb=ActorPool_GetByHandle(GetActorPool(),handle);
-        if (bomb && !*(u16*)(bomb+0x94)) {
-            f32 size=*(f32*)(bomb+0x274);
-            q[0]=*(f32*)(bomb+0xc);q[1]=*(f32*)(bomb+0x10);q[2]=*(f32*)(bomb+0x14);
-            p[0]=*(f32*)(t+0xc);p[1]=*(f32*)(t+0x10);p[2]=*(f32*)(t+0x14);
-            f32 scale=1.0f;
-            if (*(s32*)(t+0x294)==1) scale=1.5f;
-            p[0]+=scale*sBombOffset[*(s32*)(t+0x98)][0];
-            p[1]+=scale*sBombOffset[*(s32*)(t+0x98)][1];
-            if (!(*(u32*)(t+0x98)&2)) p[1]+=12.0f*scale;
-            fn_801F71A4(&q[0],p[0],0.3f,2.0f);
-            fn_801F71A4(&q[1],p[1],0.3f,2.0f);
-            fn_801F71A4(&size,0.0f,0.5f,0.5f);
-            *(JGeometry::TVec3f*)(bomb+0xc)=*(JGeometry::TVec3f*)q;
-            *(f32*)(bomb+0x274)=size;
-        }
-    }
-}
-static inline s32 DdgoRadToBam(f32 rad) { return rad*10430.378f; }
 static inline void DdgoSwallowBomb(char* t, f32* p, f32* q, f32& size) {
     s32 handle=*(s32*)(t+0x264);
     if (handle>=0) {
