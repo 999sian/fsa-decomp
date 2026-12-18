@@ -1113,7 +1113,7 @@ static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 h
 
 // A player's packet, link data, message words and message queue.
 #define PACKET_OF(player) (lbl_80506DE8 + (player) * 0x68)
-#define LINK_DATA_OF(player) ((u16*)(lbl_805071E8 + (player) * 0x100))
+#define LINK_DATA_OF(player) ((volatile u16*)(lbl_805071E8 + (player) * 0x100))
 #define MSG_WORDS_OF(player) ((u32*)(lbl_804DBC18 + (player) * 0x8000))
 #define MSG_QUEUE_OF(player) ((MsgEntry_80301CD0*)(lbl_804FBC18 + (player) * 0x2380))
 
