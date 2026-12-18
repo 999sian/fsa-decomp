@@ -1016,56 +1016,16 @@ static inline u8 allCornersSet(const s8* flags) {
     return set;
 }
 
-static inline void updateTiltSpeed(u8* self) {
+static inline u8 shouldFlip(u8* self) {
     u8 resting = 0;
-    s32 flipped = 0;
-    u8 stop;
     if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         resting = 1;
     }
-    stop = resting;
+    u8 flip = resting;
     if (lbl_8053AAF8[0x7e] == 0) {
-        stop = resting & (fn_8022CAF8(0) == 1);
+        flip = resting & (fn_8022CAF8(0) == 1);
     }
-    if (*(f32*)(self + 0x240) != 0.0f) {
-        if (stop || *(s32*)(self + 0x250) > 0) {
-            if (lbl_8053AAF8[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -1500.0f;
-                } else {
-                    *(f32*)(self + 0x240) = 1500.0f;
-                }
-            } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = -10.0f;
-                } else {
-                    *(f32*)(self + 0x240) = 10.0f;
-                }
-            }
-            flipped = 1;
-        } else {
-            if (lbl_8053AAF8[0x7e] == 0) {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 1500.0f;
-                } else {
-                    *(f32*)(self + 0x240) = -1500.0f;
-                }
-            } else {
-                if (*(f32*)(self + 0x240) > 0.0f) {
-                    *(f32*)(self + 0x240) = 10.0f;
-                } else {
-                    *(f32*)(self + 0x240) = -10.0f;
-                }
-            }
-        }
-        *(s16*)(self + 0x23a) = (s16)*(f32*)(self + 0x240);
-    } else {
-        *(s16*)(self + 0x23a) = (s16)((-(0.1f * (f32)*(s16*)(self + 0x238)) - 0.01f * (f32)*(s16*)(self + 0x230)) / 15.0f);
-    }
-    *(s16*)(self + 0x238) += *(s16*)(self + 0x23a);
-    if (flipped) {
-        *(f32*)(self + 0x240) = 0.0f;
-    }
+    return flip;
 }
 
 extern "C" void fn_8035AA54(u8* self) {
