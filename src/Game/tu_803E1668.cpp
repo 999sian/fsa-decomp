@@ -1432,35 +1432,6 @@ static inline void MenuDigitPair803E(u8* p, const u64* a, const u64* b, ResTIMG*
     (*(s32*)((p) + 0x1c0) == 4 && *(s32*)((p) + 0x1c4) == 4 && *(s32*)((p) + 0x1c8) == 4 && \
      *(s32*)((p) + 0x1cc) == 4)
 
-#define MenuShow3_803E(P, A, VA, B, VB, C, VC) \
-    { \
-    J2DPane* pane=(*(J2DPane**)(P+0x10))->search(*A); \
-    u64 tag=*B; \
-    pane->VA(); \
-    (*(J2DPane**)(P+0x10))->search(tag)->VB(); \
-    } \
-    (*(J2DPane**)(P+0x10))->search(*C)->VC();
-
-#define MenuCursor803E(P, I, ROW, NORMAL, SELECTED, STATUS) \
-    if(I<=*(s32*)(P+0x1bc)){ \
-        if(*(s32*)(ROW+0x1c0)<3){ \
-            MenuShow3_803E(P, NORMAL, hide, SELECTED, show, STATUS, hide) \
-        }else if(*(s32*)(ROW+0x1c0)==3){ \
-            MenuShow3_803E(P, NORMAL, hide, SELECTED, show, STATUS, show) \
-        }else{ \
-            MenuShow3_803E(P, NORMAL, show, SELECTED, hide, STATUS, hide) \
-        } \
-    }else{ \
-        MenuShow3_803E(P, NORMAL, hide, SELECTED, hide, STATUS, hide) \
-    } \
-    { \
-    s32 state=*(s32*)(ROW+0x1c0); \
-    if(state<=3){ \
-        f32 x=(*(J2DPane**)(P+0x10))->search(*SELECTED)->getBounds()->i.x; \
-        (*(J2DPane**)(P+0x10))->search(*SELECTED)->move(x,(f32)lbl_80543648[state]); \
-    } \
-    }
-
 extern "C" void fn_803E6AB0(u8* this_) {
     s32 rank;
     s32 m;
