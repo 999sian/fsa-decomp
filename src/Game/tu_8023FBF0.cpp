@@ -1196,7 +1196,6 @@ inline BOOL startAnim(char* p, s32 anim, u8 flag) {
 done:
     U8(p, 0xca2) = flag;
     U8(p, 0x456) = 1;
-    return 1;
 }
 s32 fn_80236630(s32);
 s32 fn_802366CC(s32);
