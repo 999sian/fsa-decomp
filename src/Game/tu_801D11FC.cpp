@@ -108,28 +108,42 @@ extern "C" u16 fn_802265FC(JGeometry::TVec3<f32>* a, s32 room);
 extern "C" const JGeometry::TVec3<f32>* fn_8023E578(s32 idx);
 extern "C" const JGeometry::TVec3<f32>* GetPlayerPosition(s32 idx);
 typedef u8 (*VirtFn)(void*, s32, void*);
+
+static inline s16 dirToAngle(const JGeometry::TVec2<f32>& v) {
+    f32 radian = JMath::atanTable_.atan2_(v.x, v.y);
+    return (s16)(radian * lbl_8053F018);
+}
+
+// Distance between two angles, in degrees.
+static inline f32 angleDistance(s16 a, s16 b) {
+    s16 diff = a - b;
+    f32 distance = __fabsf((f32)diff);
+    return lbl_8053F01C * distance;
+}
+
 #pragma opt_propagation off
 extern "C" void fn_801D11FC(u8* this_)
 {
+    s16 cur;
     s16 lo;
     s16 hi;
     s16 target;
-    s16 cur;
-    f32 angle;
-    f32 dLo;
     f32 dHi;
-    f32 scale;
+    f32 dLo;
+    f32 angle;
 
     angle = JMath::atanTable_.atan2_(*(f32*)(this_ + 0x264), *(f32*)(this_ + 0x268));
-    target = (s16)(s32)(angle * lbl_8053F018);
     cur = *(s16*)(this_ + 0x33c);
     hi = cur + 0x5b0;
     lo = cur - 0x5b0;
+    target = (s16)(s32)(angle * lbl_8053F018);
     dHi = (f32)(s16)(target - hi);
     dLo = (f32)(s16)(target - lo);
-    scale = lbl_8053F01C;
-    if (scale * __fabsf(dHi) < scale * __fabsf(dLo)) *(s16*)(this_ + 0x33c) = hi;
-    else *(s16*)(this_ + 0x33c) = lo;
+    if (__fabsf(dHi) * lbl_8053F01C < __fabsf(dLo) * lbl_8053F01C) {
+        *(s16*)(this_ + 0x33c) = hi;
+    } else {
+        *(s16*)(this_ + 0x33c) = lo;
+    }
 }
 #pragma opt_propagation reset
 extern "C" s32 fn_801D12CC(fn_801D1974_obj* this_) {
