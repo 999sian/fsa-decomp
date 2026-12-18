@@ -9,6 +9,7 @@ enum { FILE_SELECT_SAVE_SIZE = 3 * 0xc8 }; // the three save files, as written t
 
 // FileSelectMenu::mState; indexes the handler table lbl_804AFD70.
 enum FileSelectState {
+    FILE_SELECT_COPY_TRANSITION = 0x14,
     FILE_SELECT_ERASE_WRITE = 0x21, // waits for the memory card after a file was erased
     FILE_SELECT_ERASE_FILE = 0x22   // plays the erase animation, then resets the file
 };
@@ -28,7 +29,10 @@ struct FileSelectMenu {
     /* 0x050 */ PaneState* mFileCursorPane;
     /* 0x054 */ u8 unk_054[0x5C - 0x54];
     /* 0x05C */ void* mSaveFiles;            // FILE_SELECT_SAVE_SIZE bytes
-    /* 0x060 */ u8 unk_060[0x80 - 0x60];
+    /* 0x060 */ u8 unk_060[4];
+    /* 0x064 */ f32 mFileTitleOffsets[3];
+    /* 0x070 */ f32 mFileOffsets[3];
+    /* 0x07C */ u8 unk_07C[4];
     /* 0x080 */ s32 mMessageId;
     /* 0x084 */ s32 mPromptId;
     /* 0x088 */ u8 unk_088[0xA0 - 0x88];
@@ -39,7 +43,10 @@ struct FileSelectMenu {
     /* 0x0B4 */ u8 unk_0B4[0xD8 - 0xB4];
     /* 0x0D8 */ s16 mFrame;                  // frames since the current animation began
     /* 0x0DA */ s16 mCursorFrame;
-    /* 0x0DC */ u8 unk_0DC[0x110 - 0xDC];
+    /* 0x0DC */ u8 unk_0DC[4];
+    /* 0x0E0 */ JUtility::TColor mButtonWhite;
+    /* 0x0E4 */ JUtility::TColor mButtonBlack;
+    /* 0x0E8 */ u8 unk_0E8[0x110 - 0xE8];
     /* 0x110 */ u8 mState;
     /* 0x111 */ u8 unk_111;
     /* 0x112 */ u8 mPreviousState;
