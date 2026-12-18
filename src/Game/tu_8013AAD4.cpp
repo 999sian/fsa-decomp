@@ -698,4 +698,6 @@ extern "C" u32* fn_8013C394() {
     return (u32*)(*(char**)((char*)lbl_8053AB10 + 0x24) + 0x144);
 }
 
+#pragma exceptions off
 #include "JSystem/JAudio/JASFakeMatchFSA.h"
+#pragma exceptions reset
