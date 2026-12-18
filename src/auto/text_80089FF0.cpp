@@ -678,53 +678,54 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
 #pragma opt_loop_invariants reset
 extern "C" void fn_8008A50C(JUTException* this_, OSContext* context);
 static BOOL FindModuleSection(u32 addr, u32* moduleId, s32* sectionIndex, u32* sectionOffset, char** mapName);
-extern "C" void fn_8008B508(JUTException* this_, s32 param_2, u16 param_3, OSContext* param_4, u32 param_5, u32 param_6)
+extern "C" void fn_8008B508(JUTException* exception, JUTException::EInfoPage page, u16 error, OSContext* context, u32 dsisr, u32 dar)
 {
-    char* base = lbl_8045E878;
+    // JUTException::printDebugInfo: prints one page of the crash report (registers, floats, stack trace or map lookups).
+    char* messages = lbl_8045E878;
 
-    switch (param_2)
+    switch (page)
     {
-    case 1:
+    case JUTException::INFOPAGE_GPR:
         if (lbl_8053A914 == nullptr)
         {
             return;
         }
-        lbl_8053A914->print(base + 0x338);
+        lbl_8053A914->print(messages + MSG_GPR_HEADER);
         for (s32 i = 0; i < 10; i++)
         {
-            lbl_8053A914->print_f(base + 0x360, i, param_4->gpr[i], i + 11, param_4->gpr[i + 11], i + 22, param_4->gpr[i + 22]);
+            lbl_8053A914->print_f(messages + MSG_GPR_THREE, i, context->gpr[i], i + 11, context->gpr[i + 11], i + 22, context->gpr[i + 22]);
         }
-        lbl_8053A914->print_f(base + 0x388, 10, param_4->gpr[10], 21, param_4->gpr[21]);
+        lbl_8053A914->print_f(messages + MSG_GPR_TWO, 10, context->gpr[10], 21, context->gpr[21]);
         return;
-    case 2:
-        fn_8008A50C(this_, param_4);
+    case JUTException::INFOPAGE_Float:
+        fn_8008A50C(exception, context);
         if (lbl_8053A914 != nullptr)
         {
-            lbl_8053A914->print_f(base + 0x46c, lbl_8053A918, lbl_8053A91C);
+            lbl_8053A914->print_f(messages + MSG_MSR_FPSCR, lbl_8053A918, lbl_8053A91C);
         }
         return;
-    case 3:
-        fn_8008AC7C(this_, param_4);
+    case JUTException::INFOPAGE_Stack:
+        fn_8008AC7C(exception, context);
         return;
-    case 4:
-        fn_8008B214(this_, (u32*)param_4);
+    case JUTException::INFOPAGE_GPRMap:
+        fn_8008B214(exception, (u32*)context);
         return;
-    case 5: {
-    if (lbl_8053A914 == nullptr)
-    {
-        return;
-    }
-    lbl_8053A914->print(base + 0x434);
-    u32 addr = *(u32*)((u8*)param_4 + 0x198);
-    if (addr < 0x80000000) return;
-    if (addr > 0x82ffffff) return;
-    lbl_8053A914->print_f(base + 0x460, addr);
+    case JUTException::INFOPAGE_SRR0Map: {
+        if (lbl_8053A914 == nullptr)
+        {
+            return;
+        }
+        lbl_8053A914->print(messages + MSG_SRR0MAP_HEADER);
+        u32 address = context->srr0;
+        if (address < 0x80000000) return;
+        if (address > 0x82ffffff) return;
+        lbl_8053A914->print_f(messages + MSG_SRR0MAP_ADDRESS, address);
 
-    if (!showExceptionAddress(addr, base)) {
-        lbl_8053A914->print(base + 0x3f8);
-    }
-    JUTConsoleManager::sManager->drawDirect(true);
-    return;
+        if (!showExceptionAddress(address, messages)) {
+            lbl_8053A914->print(messages + MSG_NO_INFORMATION);
+        }
+        JUTConsoleManager::sManager->drawDirect(true);
+        return;
     }
     default: return;
     }
