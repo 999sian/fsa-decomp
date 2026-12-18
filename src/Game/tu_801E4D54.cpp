@@ -183,89 +183,115 @@ extern "C" void fn_8022CB94(s32 i);
 extern "C" s32 fn_80238548(s32 i, s32 b, f32* p, s32 d);
 extern "C" void fn_8023DFF4(s32 i, f32* v);
 extern "C" void fn_8022CD48(s32 i);
-extern "C" void fn_801E5754(u8* this_) {
+// Bogf_UpdateVortexPlayers: what the boss's vortex does to the players. It pulls in those in range, and lifts
+// and spins those who reach the middle, who lose rupees all the while. Once they're at the top it throws them
+// out, hurting them; when the vortex ends, it drops them.
+// Both loops step a Bogf pointer by one player slot, so mPlayers[0] of it is the slot of the loop's player.
+extern "C" void fn_801E5754(Bogf* bogf) {
     s32 j;
     s32 i;
-    u8* p;
-    u8* q;
+    Bogf* slot;
+    Bogf* checkedSlot;
     s32 room;
-    JGeometry::TVec3<f32> pv;
-    JGeometry::TVec3<f32> sum;
-    JGeometry::TVec3<f32> out;
-    f32 xy[2];
-    f32 dx, dy;
-    u8 first, second;
-    s32 result;
-    for (i = 0, q = this_; i < 4; i++, q += 0x18) {
-        if (q[0x2a8] != 0) {
+    JGeometry::TVec3<f32> playerPos;
+    JGeometry::TVec3<f32> newPos;
+    JGeometry::TVec3<f32> pull;
+    f32 hitFrom[2];
+    f32 bogfDx, bogfDy;
+    u8 dropped, thrown;
+    s32 wasHit;
+
+    // Let go of players who left the game or the room, or whom something else took over.
+    for (i = 0, checkedSlot = bogf; i < 4;
+         i++, checkedSlot = (Bogf*)((u8*)checkedSlot + sizeof(BogfCaughtPlayer))) {
+        if (checkedSlot->mPlayers[0].mCaught != 0) {
             if (!(u8)fn_8023F264(i) || (u8)fn_80236B50(i) || (u8)fn_8022D75C(i)) goto clear_slot;
-            room = *(s32*)(this_ + 4);
+            room = bogf->mRoom;
             s32 playerRoom = fn_8023DE58(i);
             if (playerRoom != room) {
 clear_slot:
-                p = q + 0x2a8;
-                fn_801D789C(p);
-                p[0] = 0;
+                slot = (Bogf*)&checkedSlot->mPlayers[0];
+                fn_801D789C((u8*)slot);
+                ((BogfCaughtPlayer*)slot)->mCaught = 0;
                 if ((u8)fn_80230188(i)) fn_80230224(i, 0);
             }
         }
     }
-    for (j = 0, p = this_; j < 4; j++, p += 0x18) {
-        if (*(s32*)(p + 0x2ac) > 0) {
-            if (*(s32*)(p + 0x2ac) > 0) --*(volatile s32*)(p + 0x2ac);
+
+    for (j = 0, slot = bogf; j < 4; j++, slot = (Bogf*)((u8*)slot + sizeof(BogfCaughtPlayer))) {
+        if (slot->mPlayers[0].mCooldown > 0) {
+            if (slot->mPlayers[0].mCooldown > 0) --*(volatile s32*)&slot->mPlayers[0].mCooldown;
             continue;
         }
-        if (!p[0x2a8] && !(u8)fn_801D08B4(this_, j, this_ + 0xc, *(f32*)(this_ + 0x47c))) continue;
-        dy = *(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x1c);
-        dx = *(f32*)(this_ + 0xc) - *(f32*)(this_ + 0x18);
-        f32* v = GetPlayerPosition(j);
-        pv.x = v[0]; pv.y = v[1]; pv.z = v[2];
-        if (p[0x2a8]) {
-            pv.x += dx; pv.y += dy;
-            if (*(u32*)(this_ + 0x230) & 0x4000) {
-                ++*(volatile s32*)(p + 0x2b0);
-                if (*(s32*)(p + 0x2b0) % 40 == 0) fn_80236074(j, 10, 0);
+        if (!slot->mPlayers[0].mCaught &&
+            !(u8)fn_801D08B4((u8*)bogf, j, (u8*)&bogf->mPos, bogf->mVortexRadius)) continue;
+        bogfDy = bogf->mPos.y - bogf->mPrevPos.y;
+        bogfDx = bogf->mPos.x - bogf->mPrevPos.x;
+        f32* pos = GetPlayerPosition(j);
+        playerPos.x = pos[0];
+        playerPos.y = pos[1];
+        playerPos.z = pos[2];
+        if (slot->mPlayers[0].mCaught) {
+            playerPos.x += bogfDx;
+            playerPos.y += bogfDy;
+            if (bogf->mFlags & BOGF_FLAG_VORTEX_ON) {
+                ++*(volatile s32*)&slot->mPlayers[0].mCaughtFrames;
+                if (slot->mPlayers[0].mCaughtFrames % BOGF_RUPEE_LOSS_INTERVAL == 0) {
+                    fn_80236074(j, BOGF_RUPEE_LOSS, 0);
+                }
             }
         }
-        fn_801EB00C(this_ + 0x464, &pv.x, &out.x);
-        if (out.z > lbl_8053F578) {
-            if ((*(u32*)(this_ + 0x230) & 0x4000) && !(u8)fn_80230188(j) &&
-                (u8)fn_802300EC(j) && !(u8)fn_80236BEC(j)) {
-                fn_80230C6C(j); fn_80230AD4(j); p[0x2a8] = 1;
-                fn_8021BD18(p + 0x2b4, fn_80230CFC(j));
+        fn_801EB00C(bogf->mVortex, &playerPos.x, &pull.x);
+        if (pull.z > lbl_8053F578) {
+            // In the middle, where it lifts.
+            if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80230188(j) && (u8)fn_802300EC(j) &&
+                !(u8)fn_80236BEC(j)) {
+                fn_80230C6C(j);
+                fn_80230AD4(j);
+                slot->mPlayers[0].mCaught = 1;
+                fn_8021BD18((u8*)&slot->mPlayers[0].mSpinFrame, fn_80230CFC(j));
             }
             if (!(u8)fn_80230188(j)) {
-                if ((*(u32*)(this_ + 0x230) & 0x4000) && !(u8)fn_80236BEC(j)) {
-                    out.x += dx; out.y += dy;
-                    fn_8023DFF4(j, &out.x); fn_8022CD48(j);
+                if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(u8)fn_80236BEC(j)) {
+                    pull.x += bogfDx;
+                    pull.y += bogfDy;
+                    fn_8023DFF4(j, &pull.x);
+                    fn_8022CD48(j);
                 }
             } else {
-                sum.x = pv.x; sum.y = pv.y; sum.z = pv.z;
-                sum.add(out);
-                fn_8021BCBC(p + 0x2b4);
-                fn_80230498(j, &sum.x, *(s32*)(p + 0x2b4), 255, -128, -128, 0);
+                newPos.x = playerPos.x;
+                newPos.y = playerPos.y;
+                newPos.z = playerPos.z;
+                newPos.add(pull);
+                fn_8021BCBC((u8*)&slot->mPlayers[0].mSpinFrame);
+                fn_80230498(j, &newPos.x, slot->mPlayers[0].mSpinFrame, 255, -128, -128, 0);
                 fn_8022CB94(j);
-                first = 0; second = 0; result = 0;
-                xy[0] = pv.x; xy[1] = pv.y;
-                xy[0] -= out.x; xy[1] -= out.y;
-                if (!(*(u32*)(this_ + 0x230) & 0x4000)) {
-                    first = 1;
-                    result = fn_80238548(j, 0, xy, 25);
-                } else if (sum.z > *(f32*)(this_ + 0x478)) {
-                    second = 1;
-                    result = fn_80238548(j, *(s32*)(this_ + 0x114), xy, 23);
+                dropped = 0;
+                thrown = 0;
+                wasHit = 0;
+                hitFrom[0] = playerPos.x;
+                hitFrom[1] = playerPos.y;
+                hitFrom[0] -= pull.x;
+                hitFrom[1] -= pull.y;
+                if (!(bogf->mFlags & BOGF_FLAG_VORTEX_ON)) {
+                    dropped = 1;
+                    wasHit = fn_80238548(j, 0, hitFrom, BOGF_HIT_ACTION_DROPPED);
+                } else if (newPos.z > bogf->mVortexTop) {
+                    thrown = 1;
+                    wasHit = fn_80238548(j, bogf->mDamage, hitFrom, BOGF_HIT_ACTION_THROWN);
                 }
-                if (first || second) {
+                if (dropped || thrown) {
                     fn_80230224(j, 0);
-                    fn_801D789C(p + 0x2a8);
-                    p[0x2a8] = 0;
-                    if ((u8)result) *(s32*)(p + 0x2ac) = 120;
-                    else *(s32*)(p + 0x2ac) = 30;
+                    fn_801D789C((u8*)&slot->mPlayers[0]);
+                    slot->mPlayers[0].mCaught = 0;
+                    if ((u8)wasHit) slot->mPlayers[0].mCooldown = BOGF_HIT_COOLDOWN;
+                    else slot->mPlayers[0].mCooldown = BOGF_RELEASE_COOLDOWN;
                 }
             }
-        } else if ((*(u32*)(this_ + 0x230) & 0x4000) && !(GetPlayerPosition(j)[2] >= *(f32*)(this_ + 0x478)) &&
+        } else if ((bogf->mFlags & BOGF_FLAG_VORTEX_ON) && !(GetPlayerPosition(j)[2] >= bogf->mVortexTop) &&
                    !(u8)fn_80236BEC(j)) {
-            fn_8023DFF4(j, &out.x); fn_8022CD48(j);
+            fn_8023DFF4(j, &pull.x);
+            fn_8022CD48(j);
         }
     }
 }
