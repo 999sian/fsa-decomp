@@ -31,9 +31,9 @@ extern void* __vt__15J3DAnmTransform[];
 extern "C" void __dl__FPv(void*);
 extern "C" void fn_800CFE2C(void*, void*, void*);
 extern "C" void fn_800CF8F4(void*, J3DAnmVisibilityFull*, const J3DAnmVisibilityFullData*);
-static inline int texturePatternAttribute(const J3DAnmTexPatternFullData* data) { return data->mAttribute; }
-
-extern "C" void fn_800CF828(void*, void*, void*);
+typedef void TexPatternArg;
+typedef void TexPatternDataArg;
+extern "C" void fn_800CF828(void*, TexPatternArg*, TexPatternDataArg*);
 extern "C" void fn_800D0204(void*, unsigned char*, const unsigned char*);
 extern "C" void fn_800D00F0(void*, J3DAnmColorKey*, const J3DAnmColorKeyData*);
 extern "C" void fn_800CFEF0(void*, void*, void*);
