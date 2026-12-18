@@ -29,8 +29,6 @@ extern void* lbl_8049AE5C[];
 extern void* __vt__10J3DAnmBase[];
 extern void* __vt__15J3DAnmTransform[];
 extern "C" void __dl__FPv(void*);
-typedef J3DAnmTransformKey TransformKeyArg;
-typedef const J3DAnmTransformKeyData TransformKeyDataArg;
 extern "C" void fn_800CFE2C(void*, J3DAnmTransformKey*, const J3DAnmTransformKeyData*);
 extern "C" void fn_800CF8F4(void*, J3DAnmVisibilityFull*, const J3DAnmVisibilityFullData*);
 extern "C" void fn_800CF828(void*, J3DAnmTexPattern*, const J3DAnmTexPatternFullData*);
