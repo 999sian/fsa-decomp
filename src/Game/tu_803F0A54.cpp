@@ -2888,7 +2888,6 @@ static inline int MenuFadeAlpha803F(u8 alpha, const f32 factor) { return (f32)al
 #define MENU_PANE_803FC(off, tag) ((*(J2DPane**)(self + (off)))->search(tag))
 #define MENU_BOUNDS_803FC(off, tag) ((f32*)getBounds__7J2DPaneFv(MENU_PANE_803FC(off, tag)))
 #pragma opt_loop_invariants off
-#pragma opt_lifetimes off
 extern "C" void* __ct__13Menu_803FCBC4Fv(u8* self) {
     struct MenuAction803FC {
         u8 data[0x70];
