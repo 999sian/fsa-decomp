@@ -230,95 +230,96 @@ extern "C" void fn_80393228(void* this_) {
     }
 }
 #pragma opt_propagation reset
-extern "C" void fn_80393514(void* this_) {
-    u8* p = (u8*)this_;
-    if (*(s32*)(p + 0x230) == 0x5a) {
-        f32 scale[12] = {0.3f, 0.3f, 0.3f, 0.35f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f, 0.6f};
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, scale[0], 0xcb, 0, 0, 0, 0, 1);
-        SpawnParticleEffect(*(s32*)(p + 4), p + 0xc, scale[0], 0xcc, 0, 0, 0, 0, 1);
-        s32 n = *(s32*)(p + 0x23c);
-        s32 idx = 9;
-        if (n < 10) {
-            idx = n - 1;
+// Animate the score marker, then spawn rewards for the player's newly crossed score thresholds.
+extern "C" void fn_80393514(void* scoreActor) {
+    u8* actor = (u8*)scoreActor;
+    if (*(s32*)(actor + 0x230) == 0x5a) {
+        f32 particleScales[12] = {0.3f, 0.3f, 0.3f, 0.35f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f, 0.6f};
+        SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, particleScales[0], 0xcb, 0, 0, 0, 0, 1);
+        SpawnParticleEffect(*(s32*)(actor + 4), actor + 0xc, particleScales[0], 0xcc, 0, 0, 0, 0, 1);
+        s32 scoreRank = *(s32*)(actor + 0x23c);
+        s32 soundIndex = 9;
+        if (scoreRank < 10) {
+            soundIndex = scoreRank - 1;
         }
-        fn_80458880(lbl_8053AF80, lbl_80475710[idx], -1);
+        fn_80458880(lbl_8053AF80, lbl_80475710[soundIndex], -1);
     }
-    s16 ang = (*(s32*)(p + 0x230) % 60) << 10;
-    if (*(s32*)(p + 0x234) == 0) {
-        *(f32*)(p + 0x3c) = lbl_805431A8 * JMASinShort(ang);
-        ((JGeometry::TVec3f*)(p + 0xc))->add(*(JGeometry::TVec3f*)(p + 0x3c));
+    s16 swayAngle = (*(s32*)(actor + 0x230) % 60) << 10;
+    if (*(s32*)(actor + 0x234) == 0) {
+        *(f32*)(actor + 0x3c) = lbl_805431A8 * JMASinShort(swayAngle);
+        ((JGeometry::TVec3f*)(actor + 0xc))->add(*(JGeometry::TVec3f*)(actor + 0x3c));
     } else {
-        *(f32*)(p + 0x248) += lbl_805431A8 * JMASinShort(ang);
-        *(f32*)(p + 0x24c) -= lbl_805431A8;
-        JGeometry::TVec3f* pos = (JGeometry::TVec3f*)(p + 0xc);
-        pos->x = *(f32*)(p + 0x248) + GetPlayerPosition(*(s32*)(p + 0x238))->x;
-        pos->y = *(f32*)(p + 0x24c) + GetPlayerPosition(*(s32*)(p + 0x238))->y;
+        *(f32*)(actor + 0x248) += lbl_805431A8 * JMASinShort(swayAngle);
+        *(f32*)(actor + 0x24c) -= lbl_805431A8;
+        JGeometry::TVec3f* position = (JGeometry::TVec3f*)(actor + 0xc);
+        position->x = *(f32*)(actor + 0x248) + GetPlayerPosition(*(s32*)(actor + 0x238))->x;
+        position->y = *(f32*)(actor + 0x24c) + GetPlayerPosition(*(s32*)(actor + 0x238))->y;
     }
-    if ((*(s32*)(p + 0x230))-- == 0) {
-        JGeometry::TVec3f* player;
-        s32 count;
-        s32 i;
-        s32 j;
-        s32 slot;
-        s32 a = *(s32*)(p + 0x240) / 10;
-        s32 b = *(s32*)(p + 0x244) / 10;
-        i = b + 1;
-        if (a > b) {
-            count = a - b;
-            for (j = 0; j < count; i++, j++) {
-                slot = -1;
-                switch (i) {
+    if ((*(s32*)(actor + 0x230))-- == 0) {
+        JGeometry::TVec3f* playerPosition;
+        s32 rewardCount;
+        s32 rewardTier;
+        s32 rewardIndex;
+        s32 rewardHandle;
+        s32 currentTier = *(s32*)(actor + 0x240) / 10;
+        s32 previousTier = *(s32*)(actor + 0x244) / 10;
+        rewardTier = previousTier + 1;
+        if (currentTier > previousTier) {
+            rewardCount = currentTier - previousTier;
+            for (rewardIndex = 0; rewardIndex < rewardCount; rewardTier++, rewardIndex++) {
+                rewardHandle = -1;
+                switch (rewardTier) {
                 case 1:
                 case 2: {
-                    f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
-                    f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
-                    JGeometry::TVec3f pos;
-                    pos.set(x, y, lbl_805431B8);
-                    slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
+                    f32 y = GetPlayerPosition(*(s32*)(actor + 0x238))->y;
+                    f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
+                    JGeometry::TVec3f position;
+                    position.set(x, y, lbl_805431B8);
+                    rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
                     break;
                 }
                 case 3:
                 case 4:
                 case 5: {
-                    f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
-                    f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
-                    JGeometry::TVec3f pos;
-                    pos.set(x, y, lbl_805431B8);
-                    slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 3);
+                    f32 y = GetPlayerPosition(*(s32*)(actor + 0x238))->y;
+                    f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
+                    JGeometry::TVec3f position;
+                    position.set(x, y, lbl_805431B8);
+                    rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 3);
                     break;
                 }
                 default: {
-                    player = GetPlayerPosition(*(s32*)(p + 0x238));
-                    Actor_CreateByID(GetActorPool(), 0x46415259, *(s32*)(p + 4), player, 0, -1, -1);
+                    playerPosition = GetPlayerPosition(*(s32*)(actor + 0x238));
+                    Actor_CreateByID(GetActorPool(), 'FARY', *(s32*)(actor + 4), playerPosition, 0, -1, -1);
                     break;
                 }
                 }
-                if (slot >= 0) {
-                    u8* c = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
-                    if (c != 0) {
-                        JGeometry::TVec3f v;
-                        v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
-                        *(JGeometry::TVec3f*)(c + 0x3c) = v;
+                if (rewardHandle >= 0) {
+                    u8* rewardActor = (u8*)ActorPool_GetByHandle(GetActorPool(), rewardHandle);
+                    if (rewardActor != 0) {
+                        JGeometry::TVec3f rewardVelocity;
+                        rewardVelocity.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
+                        *(JGeometry::TVec3f*)(rewardActor + 0x3c) = rewardVelocity;
                     }
                 }
             }
         }
-        if (*(s32*)(p + 0x240) >= 15 && *(s32*)(p + 0x244) < 15) {
-            f32 y = GetPlayerPosition(*(s32*)(p + 0x238))->y;
-            f32 x = GetPlayerPosition(*(s32*)(p + 0x238))->x;
-            JGeometry::TVec3f pos;
-            pos.set(x, y, lbl_805431B8);
-            slot = fn_801F8544(GetActorPool(), 0x52555059, *(s32*)(p + 4), (f32*)&pos, 2);
-            if (slot >= 0) {
-                u8* c = (u8*)ActorPool_GetByHandle(GetActorPool(), slot);
-                if (c != 0) {
-                    JGeometry::TVec3f v;
-                    v.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
-                    *(JGeometry::TVec3f*)(c + 0x3c) = v;
+        if (*(s32*)(actor + 0x240) >= 15 && *(s32*)(actor + 0x244) < 15) {
+            f32 y = GetPlayerPosition(*(s32*)(actor + 0x238))->y;
+            f32 x = GetPlayerPosition(*(s32*)(actor + 0x238))->x;
+            JGeometry::TVec3f position;
+            position.set(x, y, lbl_805431B8);
+            rewardHandle = fn_801F8544(GetActorPool(), 'RUPY', *(s32*)(actor + 4), (f32*)&position, 2);
+            if (rewardHandle >= 0) {
+                u8* rewardActor = (u8*)ActorPool_GetByHandle(GetActorPool(), rewardHandle);
+                if (rewardActor != 0) {
+                    JGeometry::TVec3f rewardVelocity;
+                    rewardVelocity.set(lbl_805431BC, lbl_805431BC, lbl_805431C0);
+                    *(JGeometry::TVec3f*)(rewardActor + 0x3c) = rewardVelocity;
                 }
             }
         }
-        *(u8*)(p + 0x11c) = 0;
+        *(u8*)(actor + 0x11c) = 0;
     }
 }
 
