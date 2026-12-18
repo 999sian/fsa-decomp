@@ -1030,23 +1030,24 @@ extern "C" void fn_800D579C(void* param) {
     DCStoreRange(start, __GDCurrentDL->pDisplayListData - start);
 }
 
-extern "C" void fn_800D5948(u8* p) {
-    __GDCurrentDL->pDisplayListData = __GDCurrentDL->begin + *(u32*)(p + 0x48);
-    u8* start = __GDCurrentDL->pDisplayListData;
-    if (start + lbl_80539E18 > __GDCurrentDL->end) GDOverflowed();
-    J3DGDWriteXFCmdHdr(0x100e, 4);
-    ((J3DColorChan*)(p + 0x16))->load();
-    ((J3DColorChan*)(p + 0x1a))->load();
-    ((J3DColorChan*)(p + 0x18))->load();
-    ((J3DColorChan*)(p + 0x1c))->load();
+// J3DColorBlockLightOn::patchLight: rewrites the color channel controls and the lights in place, in the
+// display list load() recorded, then flushes the rewritten bytes from the data cache.
+// lbl_80539E18 is the size of the color channel command (21 bytes).
+extern "C" void fn_800D5948(J3DColorBlockLightOn* colorBlock) {
+    GDSetCurrOffset(colorBlock->mColorChannelOffset);
+    u8* start = GDGetCurrPointer();
+    GDOverflowCheck(lbl_80539E18);
+    J3DGDWriteXFCmdHdr(GX_XF_REG_COLOR0CNTRL, 4);
+    colorBlock->mColorChannels[0].load();
+    colorBlock->mColorChannels[2].load();
+    colorBlock->mColorChannels[1].load();
+    colorBlock->mColorChannels[3].load();
     for (u32 i = 0; i < 8; i++) {
-        J3DLightObj* light = *(J3DLightObj**)(p + 0x20);
-        if (light != NULL) {
-            light->load(i);
+        if (colorBlock->mLights[i] != NULL) {
+            colorBlock->mLights[i]->load(i);
         }
-        p += 4;
     }
-    DCStoreRange(start, __GDCurrentDL->pDisplayListData - start);
+    DCStoreRange(start, GDGetCurrPointer() - start);
 }
 
 extern "C" void fn_800D5DAC(Vtable800D8248* param_1, u32 param_2)
