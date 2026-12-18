@@ -12,7 +12,6 @@ struct J2DPane;
  */
 struct J2DMaterial {
     struct J2DMaterialAnmPointer {
-        enum { NO_ANIMATION_TRACK = 0xFFFF };
         J2DMaterialAnmPointer()
         {
             mColorAnm    = nullptr;
