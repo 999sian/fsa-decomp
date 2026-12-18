@@ -168,15 +168,9 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
         pane->setAlpha((u8)(alpha * rate));
     }
 }
-static inline void MenuSetTaggedRowAlphas803E(u8* p, const u64* tags, s32 start, const f32 rate) {
-    Tu803E1668Obj* menu = (Tu803E1668Obj*)p;
-    s32 first = 0;
-    first += start;
-    for (s32 i = 0; i < 6; i++) {
-        J2DPane* pane = (*(J2DPane**)(p + 4))->search(tags[i]);
-        u8 alpha = menu->rowAlpha[0][first + i];
-        pane->setAlpha((u8)(alpha * rate));
-    }
+static inline void MenuSetPaneAlpha803E(u8* p, u64 tag, u8 paneAlpha, f32 rate) {
+    f32 alpha = paneAlpha;
+    (*(J2DPane**)(p + 4))->search(tag)->setAlpha((u8)(alpha * rate));
 }
 // Pane tags of each menu part, in the order of their saved alphas (the pieces of lbl_80477970
 // at +0x000, +0x040, +0x0b8, +0x140, +0x200 and +0x2e8).
