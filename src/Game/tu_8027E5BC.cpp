@@ -2379,12 +2379,12 @@ void fn_8028447C(char* p) {
     fn_8024D134(p);
 }
 
-extern "C" const f32 lbl_80540408;
-extern "C" s32 lbl_8053A190;
-extern "C" u8 fn_80233EDC(s32);
-extern "C" void fn_80248A24(char*);
-extern "C" void fn_80231368();
-extern "C" void fn_8026152C(char*, s32);
+extern "C" const f32 lbl_80540408;             // 39.0f: how far inside the view a player has arrived
+extern "C" s32 lbl_8053A190;                   // index of the player that started the area transition
+extern "C" u8 fn_80233EDC(s32);                // is this player in its area transition?
+extern "C" void fn_80248A24(char*);            // finds the floor below and goes on falling to it
+extern "C" void fn_80231368();                 // ends the transition for all players
+extern "C" void fn_8026152C(char*, s32);       // animates a player that carries something
 void fn_802844F8(char* p) {
     bool all = true;
     U8(p, 0x3fe)++;
