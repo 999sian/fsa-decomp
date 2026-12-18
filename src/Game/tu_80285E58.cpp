@@ -1189,8 +1189,9 @@ extern "C" void fn_802870C8(char* p) {
         }
     }
     if (fn_802DEABC()) {
+        f32 y; f32 z; s32 room;
         if (Player_GetField_0x454(p) || fn_80270A8C(p) || fn_802412A4(p) || !playerCanAct(p) ||
-            (playerRoomFlag(p) && (!fn_802518AC(p, 1) || !playerGroundAt(p, 8.0f + pos.y))) ||
+            (playerRoomFlag(p) && (!fn_802518AC(p, 1) || !(y = 8.0f + pos.y, room = *(s32*)(p + 0x3b4), z = pos.z, fn_802255F4(JGeometry::TVec3f(pos.x, y, z), room)))) ||
             (!playerRoomFlag(p) && (pos.z > 0.0f || !fn_802255F4(pos, *(s32*)(p + 0x3b4)))) ||
             linkedDistanceXY(pos - prev) < 1.0f) {
             playerStopEffect((char**)(p + 0x1390));
