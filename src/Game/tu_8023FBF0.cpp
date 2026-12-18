@@ -853,6 +853,16 @@ inline s32 getModeConst(const s32* p) {
 inline s32 linkIdxConst(const s32* p) {
     return p[0xd60 / 4] >= 0 ? fn_80234004(p[0xd60 / 4]) : p[0x1224 / 4];
 }
+inline BOOL isLinkOwnerConst(const s32* p) {
+    u8 bit = 1 << p[1];
+    if (!(U8(lbl_8053AAF8, 0x82) & bit) && p[0xd60 / 4] < 0) {
+        return 1;
+    }
+    if (getModeConst(p) == 4) {
+        return linkIdxConst(p) != linkRankConst(p);
+    }
+    return ((u32)p[0xd60 / 4] >> 31) ^ 1;
+}
 inline s32 linkRankInto(const char* p, s32& linked, s32& n) {
     linked = S32(p, 0xd60);
     if (linked < 0) {
