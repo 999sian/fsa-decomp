@@ -550,7 +550,6 @@ extern "C" void fn_803F2660(u8* p) {
 extern "C" void* getStringPtr__10J2DTextBoxCFv(void* p);
 extern "C" void FormatMessageAndMeasure(void* p, s32 a, s32 b, s32 c, s32 d);
 extern "C" void* fn_804031C4(s32 a, void* b);
-extern "C" const u8 lbl_80478A60[];
 extern const f32 lbl_80543754;
 extern const f32 lbl_8054375C;
 extern const f32 lbl_80543760;
