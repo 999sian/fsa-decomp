@@ -170,6 +170,41 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
         pane->setAlpha(alpha);
     }
 }
+// Pane tags of each menu part, in the order of their saved alphas (the pieces of lbl_80477970
+// at +0x000, +0x040, +0x0b8, +0x140, +0x200 and +0x2e8).
+extern const f32 sMenuPartPos[16] = {
+    50.0f, 206.0f, 50.0f, 206.0f, 60.0f, 60.0f, 132.0f, 132.0f,
+    87.0f, 464.0f, 87.0f, 464.0f, 159.0f, 159.0f, 327.0f, 327.0f,
+};
+extern const s32 sMenuPartIds[30] = {
+    0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+};
+static const u64 sPanelTags[17] = {
+    'Pmadbb07', 'Pmadbb06', 'Pmadbb05', 'Pmadbb04', 'Pmadbb03', 'Pmadbb02', 'Pmadbb01', 'Pmadb05', 'Pmadb04',
+    'Pmadb03', 'Pmadb02', 'Pmadb01', 'Pmad02', 'Pmad01', 'Phy03', 'Phy02', 'Phy01',
+};
+static const u64 sRowTags[4][6] = {
+    { 'Pnop01', 'Pnop02', 'Pnopb01', 'Pnopb02', 'Pnopb03', 'Pnopb04' },
+    { 'Pnop03', 'Pnop04', 'Pnopb05', 'Pnopb06', 'Pnopb07', 'Pnopb08' },
+    { 'Pnop05', 'Pnop06', 'Pnopb09', 'Pnopb10', 'Pnopb11', 'Pnopb12' },
+    { 'Pnop07', 'Pnop08', 'Pnopb13', 'Pnopb14', 'Pnopb15', 'Pnopb16' },
+};
+static const u64 sItemTags[29] = {
+    'Plibl01', 'Plibl02', 'Plibl03', 'Plibl04', 'Plw01', 'Plw02', 'Plw03', 'Plw04', 'Plw05', 'Plw06',
+    'Plw07', 'Plw08', 'Plw09', 'Plw10', 'Plw11', 'Plw12', 'Plili01', 'Plili02', 'Plili03', 'Plili04',
+    'Plib01', 'Plib02', 'Plib03', 'Plib04', 'Plib05', 'Plibk01', 'Plibk02', 'Plibk02', 'Plibk03',
+};
+static const u64 sPlayerItemTags[22] = {
+    'P1pli01', 'P1pli02', 'P1pli03', 'P1pli04', 'P2pli01', 'P2pli02', 'P2pli03', 'P2pli04',
+    'P3pli01', 'P3pli02', 'P3pli03', 'P3pli04', 'P3pli05', 'P3pli06',
+    'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04', 'P4pli05', 'P4pli06', 'P4pli07', 'P4pli08',
+};
+static inline void MenuFadeRow803E(Tu803E1668Obj* menu, s32 row, f32 rate) {
+    for (s32 i = 0; i < 6; i++) {
+        f32 alpha = menu->rowAlpha[row][i];
+        (*(J2DPane**)((u8*)menu + 4))->search(sRowTags[row][i])->setAlpha((u8)(alpha * rate));
+    }
+}
 typedef void (Tu803E1668Obj::*Tu803E1668Fn)();
 struct T803ED83C;
 typedef void (T803ED83C::*PMF803ED83C)();
