@@ -121,109 +121,118 @@ extern "C" void fn_801F0E34(Actor* this_, s32 id, s32 arg);
 /* How far down the box is moved for each mFrame: 0, 0, 5, 8, 11. */
 extern "C" f32 lbl_80474F98[];
 #pragma opt_lifetimes off
-extern "C" void fn_803734B4(Actor* this_) {
-    u8* p = (u8*)this_;
+// PSWB update (v03): the switch comes out while all four players pull it and slides back otherwise, until it's
+// pulled all the way. Then it stays out and takes the players' control to pose them; fn_80373198 runs the
+// poses and activates the switch (v10) near their end.
+extern "C" void fn_803734B4(PswbActor* this_) {
+    PswbActor* p = this_;
     f32 box[4];
-    s32 cnt;
+    s32 pullers;
     s32 i;
 
-    *(f32*)(p + 0x3c) = 0.0f;
-    *(f32*)(p + 0x40) = 0.0f;
-    *(f32*)(p + 0x44) = 0.0f;
-    if (*(s32*)(p + 0x248) > 0) {
-        *(s32*)(p + 0x248) -= 1;
+    p->mVel.x = 0.0f;
+    p->mVel.y = 0.0f;
+    p->mVel.z = 0.0f;
+    if (p->mPoseTimer > 0) {
+        p->mPoseTimer -= 1;
     }
     fn_80373198(this_);
-    cnt = 0;
+
+    pullers = 0;
     box[0] = -32.0f;
     box[1] = -8.0f;
     box[2] = 32.0f;
     box[3] = 8.0f;
-    box[0] += *(f32*)(p + 0xc);
-    box[1] += *(f32*)(p + 0x10);
-    box[2] += *(f32*)(p + 0xc);
-    box[3] += *(f32*)(p + 0x10);
-    if (fn_80239470(box, *(s32*)(p + 4), *(s32*)(p + 0x198)) >= 0) {
-        cnt = fn_80238A68(*(s32*)(p + 0x198));
-        if (cnt > 4) {
-            cnt = 4;
+    box[0] += p->mPos.x;
+    box[1] += p->mPos.y;
+    box[2] += p->mPos.x;
+    box[3] += p->mPos.y;
+    if (fn_80239470(box, p->mRoom, p->field_198) >= 0) {
+        pullers = fn_80238A68(p->field_198);
+        if (pullers > 4) {
+            pullers = 4;
         }
     }
-    if (*(f32*)(p + 0x244) >= 3.0f) {
-        box[0] = *(f32*)(p + 0x60);
-        box[1] = *(f32*)(p + 0x64);
-        box[2] = *(f32*)(p + 0x68);
-        box[3] = *(f32*)(p + 0x6c);
+
+    // The area it takes up, moved down as it comes out.
+    if (p->mPull >= 3.0f) {
+        box[0] = p->field_60;
+        box[1] = p->field_64;
+        box[2] = p->field_68;
+        box[3] = p->field_6C;
     } else {
-        box[0] = *(f32*)(p + 0x70);
-        box[1] = *(f32*)(p + 0x74);
-        box[2] = *(f32*)(p + 0x78);
-        box[3] = *(f32*)(p + 0x7c);
+        box[0] = p->field_70.x;
+        box[1] = p->field_70.y;
+        box[2] = p->field_70.z;
+        box[3] = p->field_7C.x;
     }
-    box[0] += *(f32*)(p + 0xc);
-    box[1] += *(f32*)(p + 0x10);
-    box[2] += *(f32*)(p + 0xc);
-    box[3] += *(f32*)(p + 0x10);
-    f32 ox = 0.0f;
-    f32 oy = lbl_80474F98[*(s32*)(p + 0x23c)];
-    box[0] += ox;
-    box[1] += oy;
-    box[2] += ox;
-    box[3] += oy;
-    if (cnt == 4) {
-        fn_80239914(box, *(s32*)(p + 4), *(s32*)(p + 0x198));
-        if (*(u8*)(p + 0x240) != 0) {
-            *(f32*)(p + 0x244) = 14.0f;
-        } else if (*(f32*)(p + 0x244) >= 11.0f) {
-            *(f32*)(p + 0x244) += 0.05f;
-            if (*(f32*)(p + 0x244) >= 14.0f) {
-                *(f32*)(p + 0x244) = 14.0f;
-                if (*(u8*)(p + 0x254) == 0) {
-                    *(u8*)(p + 0x240) = 1;
+    box[0] += p->mPos.x;
+    box[1] += p->mPos.y;
+    box[2] += p->mPos.x;
+    box[3] += p->mPos.y;
+    f32 zero = 0.0f;
+    f32 offsetY = lbl_80474F98[p->mFrame];
+    box[0] += zero;
+    box[1] += offsetY;
+    box[2] += zero;
+    box[3] += offsetY;
+
+    if (pullers == 4) {
+        fn_80239914(box, p->mRoom, p->field_198);
+        if (p->mPulledOut != 0) {
+            p->mPull = 14.0f;
+        } else if (p->mPull >= 11.0f) {
+            p->mPull += 0.05f;
+            if (p->mPull >= 14.0f) {
+                p->mPull = 14.0f;
+                if (p->mActivated == 0) {
+                    p->mPulledOut = 1;
                     fn_801F0E34(this_, 0x3004b, 0);
-                    *(u8*)(p + 0x254) = 1;
+                    p->mActivated = 1;
                     if (fn_8023077C()) {
-                        *(s32*)(p + 0x248) = 0x32;
-                        *(s32*)(p + 0x24c) = 4;
-                        *(s32*)(p + 0x250) = 0;
+                        p->mPoseTimer = 50;
+                        p->mPoseState = 4;
+                        p->mPoseStep = 0;
                         for (i = 0; i < 4; i++) {
-                            JGeometry::TVec3<f32> a = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
-                            fn_80230498(i, (ActorVec*)&static_cast<const JGeometry::TVec3<f32>&>(a + JGeometry::TVec3<f32>(0.0f, 7.0f, 0.0f)), 0x2e2, 0xff, -0x80, -0x80, 1);
+                            JGeometry::TVec3<f32> playerPos = *(JGeometry::TVec3<f32>*)GetPlayerPosition(i);
+                            fn_80230498(i, (ActorVec*)&static_cast<const JGeometry::TVec3<f32>&>(playerPos + JGeometry::TVec3<f32>(0.0f, 7.0f, 0.0f)), 0x2e2, 0xff, -0x80, -0x80, 1);
                         }
                     } else {
-                        *(s32*)(p + 0x24c) = 0;
+                        p->mPoseState = 0;
                     }
                 }
             }
         } else {
-            if (*(f32*)(p + 0x244) <= 0.0f) {
-                *(JGeometry::TVec3<f32>*)(p + 0x230) = *(JGeometry::TVec3<f32>*)(p + 0xc);
-                *(f32*)(p + 0x234) += 16.0f;
+            if (p->mPull <= 0.0f) {
+                p->mStandPos = *(JGeometry::TVec3<f32>*)&p->mPos;
+                p->mStandPos.y += 16.0f;
             }
-            if (*(f32*)(p + 0x244) < 3.0f) {
-                *(f32*)(p + 0x244) += 0.05f;
+            // It resists at first, and again near the end (above).
+            if (p->mPull < 3.0f) {
+                p->mPull += 0.05f;
             } else {
-                *(f32*)(p + 0x244) += 0.125f;
+                p->mPull += 0.125f;
             }
         }
-    } else if (*(u8*)(p + 0x240) != 0) {
-        *(f32*)(p + 0x244) = 14.0f;
+    } else if (p->mPulledOut != 0) {
+        p->mPull = 14.0f;
     } else {
-        *(f32*)(p + 0x244) -= 0.25f;
-        if (*(f32*)(p + 0x244) < ox) {
-            *(f32*)(p + 0x244) = ox;
+        p->mPull -= 0.25f;
+        if (p->mPull < zero) {
+            p->mPull = zero;
         }
     }
-    if (*(f32*)(p + 0x244) < 3.0f) {
-        *(s32*)(p + 0x23c) = 0;
-    } else if (*(f32*)(p + 0x244) < 8.0f) {
-        *(s32*)(p + 0x23c) = 1;
-    } else if (*(f32*)(p + 0x244) < 11.0f) {
-        *(s32*)(p + 0x23c) = 2;
-    } else if (*(f32*)(p + 0x244) < 14.0f) {
-        *(s32*)(p + 0x23c) = 3;
+
+    if (p->mPull < 3.0f) {
+        p->mFrame = 0;
+    } else if (p->mPull < 8.0f) {
+        p->mFrame = 1;
+    } else if (p->mPull < 11.0f) {
+        p->mFrame = 2;
+    } else if (p->mPull < 14.0f) {
+        p->mFrame = 3;
     } else {
-        *(s32*)(p + 0x23c) = 4;
+        p->mFrame = 4;
     }
 }
 #pragma opt_lifetimes reset
