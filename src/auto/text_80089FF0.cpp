@@ -1026,18 +1026,18 @@ extern "C" void fn_8008C494(char* param_1) {
 
 extern "C" bool fn_8008C608(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, int param_7, u32 param_8, u8 param_9);
 extern JSUPtrList lbl_8052E894;
-extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, u32 param_4, u32 param_5, u32 param_6, u32 param_7, u32 param_8, NewLineFlag param_9) {
+extern "C" BOOL fn_8008C528(char* param_1, u32 param_2, s32 param_3, MapOut param_4, MapOut param_5, MapLine param_6, u32 param_7, u32 param_8, NewLineFlag param_9) {
     char buf[80];
 
     if (param_1 != 0) {
         strcpy(buf, param_1);
         strcat(buf, ".map");
-        if (fn_8008C608(buf, param_2, param_3, param_4, param_5, param_6, param_7, param_8, param_9) == 1) {
+        if (fn_8008C608(buf, param_2, param_3, (u32)param_4, (u32)param_5, (u32)param_6, param_7, param_8, param_9) == 1) {
             return 1;
         }
     } else {
         JSUPtrLink* link = lbl_8052E894.getFirstLink();
-        if (link != 0 && fn_8008C608(*(char**)link->getObjectPtr(), param_2, -1, param_4, param_5, param_6, param_7, param_8, param_9) == 1) {
+        if (link != 0 && fn_8008C608(*(char**)link->getObjectPtr(), param_2, -1, (u32)param_4, (u32)param_5, (u32)param_6, param_7, param_8, param_9) == 1) {
             return 1;
         }
     }
