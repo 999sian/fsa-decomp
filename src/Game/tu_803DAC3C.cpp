@@ -444,15 +444,11 @@ extern "C" void fn_803DD8E8(void* self_)
 extern "C" void fn_803DD93C(void* self_)
 {
     u8* self = (u8*)self_;
-    const f32 threshold = lbl_80543610;
-    f32 t = *(f32*)(self + 0x7c);
-    t = t + lbl_8054360C;
-    *(f32*)(self + 0x7c) = t;
-    if (!(*(f32*)(self + 0x7c) >= threshold)) {
-        return;
+    *(f32*)(self + 0x7c) += 10.0f;
+    if (*(f32*)(self + 0x7c) >= 255.0f) {
+        *(f32*)(self + 0x7c) = 255.0f;
+        *(int*)(self + 0x84) = 6;
     }
-    *(f32*)(self + 0x7c) = threshold;
-    *(int*)(self + 0x84) = 6;
 }
 #pragma opt_propagation reset
 static inline void otherMenuIndices(s32* out, const u8* selected) {
