@@ -279,8 +279,6 @@ extern "C" void fn_801BB618(char* this_) {
     fn_801F02BC(this_, lbl_804693C4, *(s32*)(this_ + 0x280) + 0x8a, &param, 0x407, 0, 0, s, lbl_8053EC08);
 }
 
-#include "Game/Fall.h"
-
 // Picks the route from the spawn parameter: a short leg, a long one, and a short one back.
 extern "C" void fn_801BCD70(FallRoute* route, u32 spawnParam) {
     route->mKind = (spawnParam >> 5) & 7;
