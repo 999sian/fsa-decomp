@@ -2316,11 +2316,11 @@ static inline void tu803F_setRowAlpha(T803FC46C* menu, s32 row, f32 rate) {
         menu->screen->search(sRowTags803F[row][i])->setAlpha((u8)(alpha * rate));
     }
 }
-static inline f32 tu803F_fadeOutRate(s32 time) {
-    f32 rate = (f32)(8 - time) / 8.0f;
-    if (rate < 0.0f) rate = 0.0f;
-    else if (rate > 1.0f) rate = 1.0f;
-    return rate;
+static inline void tu803F_setRowAlphaF(T803FC46C* menu, const u64* tags, s32 row, f32 rate) {
+    for (s32 i = 0; i < 6; i++) {
+        f32 alpha = menu->rowAlpha[row][i];
+        menu->screen->search(tags[i])->setAlpha((u8)(alpha * rate));
+    }
 }
 static inline void tu803F_setDataAlpha(T803FC46C* menu, f32 rate) {
     for (s32 i = 0; i < 24; i++) {
