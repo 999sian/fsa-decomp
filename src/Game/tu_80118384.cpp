@@ -650,79 +650,83 @@ extern "C" void fn_80119958(u8* self)
     *(u32*)(self + 0x10) = 0;
 }
 
-extern "C" void fn_80119998(u8* self, u32 frames, u32 b, s32 mode, u32 d, u32 e, s32 f, u32 g)
+// Starts a full-screen fade of `frames` frames. holdFrames is how long the screen stays covered: before a fade
+// in, after a fade out, or in the middle of a fade out and in. The particle style has its own fixed length.
+extern "C" void fn_80119998(u8* self, u32 frames, u32 param_3, s32 mode, u32 param_5, u32 style, s32 holdFrames, u32 param_8)
 {
-    extern const f32 lbl_8053C798;
-    extern const f32 lbl_8053C7A0;
-    extern const f32 lbl_8053C7B0;
-    extern const f32 lbl_8053C7B4;
+    extern const f32 lbl_8053C798; // 0.0f
+    extern const f32 lbl_8053C7A0; // 1.0f
+    extern const f32 lbl_8053C7B0; // 255.0f
+    extern const f32 lbl_8053C7B4; // 510.0f
+    ScreenFade* fade = (ScreenFade*)self;
 
-    self[0] = 1;
-    self[1] = 0;
-    self[2] = 0;
-    *(u32*)(self + 0x4) = 0;
-    *(u32*)(self + 0x8) = frames;
-    *(u32*)(self + 0xc) = b;
-    *(s32*)(self + 0x1c) = mode;
-    *(u32*)(self + 0x20) = d;
-    *(u32*)(self + 0x24) = e;
-    *(u32*)(self + 0x28) = g;
-    *(s32*)(self + 0x10) = f;
-    if (*(s32*)(self + 0x10) > 0) {
-        self[2] = 1;
+    fade->mActive = 1;
+    fade->mPaused = 0;
+    fade->mHasHold = 0;
+    fade->mFrame = 0;
+    fade->mDuration = frames;
+    fade->m_0c = param_3;
+    fade->mMode = mode;
+    fade->m_20 = param_5;
+    fade->mStyle = style;
+    fade->m_28 = param_8;
+    fade->mHoldFrames = holdFrames;
+    if (fade->mHoldFrames > 0) {
+        fade->mHasHold = 1;
     } else {
-        self[2] = 0;
+        fade->mHasHold = 0;
     }
-    if (*(s32*)(self + 0x24) == 2) {
+    if (fade->mStyle == SCREEN_FADE_PARTICLES) {
         u32 duration;
-        switch(mode) {
-        case 0: case 1: duration=0x23; break;
-        case 2: default: duration=0x46; break;
+        switch (mode) {
+        case SCREEN_FADE_IN: case SCREEN_FADE_OUT: duration = SCREEN_FADE_PARTICLE_FRAMES; break;
+        case SCREEN_FADE_OUT_IN: default: duration = SCREEN_FADE_PARTICLE_FRAMES * 2; break;
         }
-        *(u32*)(self+8)=duration;
+        fade->mDuration = duration;
     }
-    switch (*(s32*)(self + 0x1c)) {
-    case 0:
-        if (*(s32*)(self + 0x24) == 2) {
+    switch (fade->mMode) {
+    case SCREEN_FADE_IN:
+        if (fade->mStyle == SCREEN_FADE_PARTICLES) {
             f32 pos[3];
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            SpawnParticleEffect(0, pos, 0x3ec, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3ed, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3ee, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3ef, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_IN + 3, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
-        *(f32*)(self + 0x14) = lbl_8053C7B0;
-        *(f32*)(self + 0x18) = lbl_8053C7B0 / (f32)(*(s32*)(self + 0x8) - 1);
+        fade->mAlpha = lbl_8053C7B0;
+        fade->mAlphaStep = lbl_8053C7B0 / (f32)(fade->mDuration - 1);
         break;
-    case 1:
-        if (*(s32*)(self + 0x24) == 2) {
+    case SCREEN_FADE_OUT:
+        if (fade->mStyle == SCREEN_FADE_PARTICLES) {
             f32 pos[3];
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            SpawnParticleEffect(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 3, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
-        *(f32*)(self + 0x14) = lbl_8053C798;
-        *(f32*)(self + 0x18) = lbl_8053C7B0 / (f32)(*(s32*)(self + 0x8) - 1);
+        fade->mAlpha = lbl_8053C798;
+        fade->mAlphaStep = lbl_8053C7B0 / (f32)(fade->mDuration - 1);
         break;
-    case 2:
-        if (*(s32*)(self + 0x24) == 2) {
+    case SCREEN_FADE_OUT_IN:
+        // the second half's effects are started by fn_80119628
+        if (fade->mStyle == SCREEN_FADE_PARTICLES) {
             f32 pos[3];
             pos[0] = lbl_8053C798;
             pos[1] = lbl_8053C798;
             pos[2] = lbl_8053C798;
-            SpawnParticleEffect(0, pos, 0x3f0, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f1, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f2, 0, 0, 0, 0, 1, lbl_8053C7A0);
-            SpawnParticleEffect(0, pos, 0x3f3, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 1, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 2, 0, 0, 0, 0, 1, lbl_8053C7A0);
+            SpawnParticleEffect(0, pos, SCREEN_FADE_PARTICLES_OUT + 3, 0, 0, 0, 0, 1, lbl_8053C7A0);
         }
-        *(f32*)(self + 0x14) = lbl_8053C798;
-        *(f32*)(self + 0x18) = lbl_8053C7B4 / (f32)(*(s32*)(self + 0x8) - 1);
+        fade->mAlpha = lbl_8053C798;
+        fade->mAlphaStep = lbl_8053C7B4 / (f32)(fade->mDuration - 1);
         break;
     }
 }
