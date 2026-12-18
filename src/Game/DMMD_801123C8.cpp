@@ -4,6 +4,7 @@
 #include "dolphin/mtx.h"
 #include "JSystem/JGeometry/Vec.h"
 #include "JSystem/JMath/JMath.h"
+#include "JSystem/JParticle/JPAEmitter.h"
 
 extern "C" void fn_801EE434(void*);
 extern "C" void __dt__13Base_8010E074Fv(void*, s32);
