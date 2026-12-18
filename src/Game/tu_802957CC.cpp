@@ -1600,110 +1600,112 @@ extern "C" void* lbl_8053AC98;
 extern "C" void* lbl_8053AB10;
 extern "C" f32 lbl_8046C238[];
 #pragma opt_common_subs off
+// Slide the house left, sample its edge tiles, and move its doors when the push ends.
 extern "C" void fn_80298FC4(char* self) {
-    s32 i;
-    char* q;
-    s32 n;
-    s32 k;
-    s32 idx;
-    void* m;
-    void* obj;
-    f32 lenSq;
-    JGeometry::TVec3f v;
-    JGeometry::TVec3f vec;
-    JGeometry::TVec3f off;
-    JGeometry::TVec3f v2;
-    JGeometry::TVec3f* vel;
+    HousObj* house = (HousObj*)self;
+    s32 doorIndex;
+    char* doorHandleCursor;
+    s32 destinationRoom;
+    s32 roomFlag;
+    s32 offsetIndex;
+    void* roomArrays;
+    void* door;
+    f32 remainingPushSquared;
+    JGeometry::TVec3f tilePosition;
+    JGeometry::TVec3f doorDisplacement;
+    JGeometry::TVec3f sampleOffset;
+    JGeometry::TVec3f samplePosition;
+    JGeometry::TVec3f* remainingPush;
 
-    if (*(f32*)(self + 0x250) < lbl_80540674) {
-        *(s32*)(self + 0x248) += 1;
-        n = (*(u32*)(self + 0x90) >> 7) & 0x1f;
-        n = n == 0 ? 0 : n + 7;
-        m = fn_802D6A9C();
-        fn_802D79E8(m, n, lbl_80540688, lbl_80540674, 1);
-        if (*(f32*)(self + 0x250) < lbl_805406F4) {
-            *(f32*)(self + 0xc) -= lbl_805406F0;
-            *(f32*)(self + 0x250) += lbl_805406F0;
+    if (house->push.x < lbl_80540674) {
+        house->pushTimer += 1;
+        destinationRoom = (*(u32*)(self + 0x90) >> 7) & 0x1f;
+        destinationRoom = destinationRoom == 0 ? 0 : destinationRoom + 7;
+        roomArrays = fn_802D6A9C();
+        fn_802D79E8(roomArrays, destinationRoom, lbl_80540688, lbl_80540674, 1);
+        if (house->push.x < lbl_805406F4) {
+            house->pos.x -= lbl_805406F0;
+            house->push.x += lbl_805406F0;
         } else {
-            *(f32*)(self + 0xc) += *(f32*)(self + 0x250);
-            *(f32*)(self + 0x258) = lbl_80540674;
-            *(f32*)(self + 0x254) = lbl_80540674;
-            *(f32*)(self + 0x250) = lbl_80540674;
+            house->pos.x += house->push.x;
+            house->push.z = lbl_80540674;
+            house->push.y = lbl_80540674;
+            house->push.x = lbl_80540674;
         }
 
-        v = *(JGeometry::TVec3f*)(self + 0xc);
-        v.x += *(f32*)(self + 0x60);
-        v.x += lbl_8054068C;
-        v.y += *(f32*)(self + 0x64);
-        v.y += lbl_80540678;
-        v.z = lbl_80540674;
-        for (int j = 0; j < 6; j++) {
-            fn_802A20F0(lbl_8053AC98, &v, -1, *(s32*)(self + 4), 0, 1);
-            fn_802A1050(lbl_8053AC98, &v);
-            v.y += lbl_8054067C;
+        tilePosition = house->pos;
+        tilePosition.x += house->box.i.x;
+        tilePosition.x += lbl_8054068C;
+        tilePosition.y += house->box.i.y;
+        tilePosition.y += lbl_80540678;
+        tilePosition.z = lbl_80540674;
+        for (int row = 0; row < HOUSE_TILE_GRID_SIZE; row++) {
+            fn_802A20F0(lbl_8053AC98, &tilePosition, -1, house->room, 0, 1);
+            fn_802A1050(lbl_8053AC98, &tilePosition);
+            tilePosition.y += lbl_8054067C;
         }
 
-        v2 = *(JGeometry::TVec3f*)(self + 0xc);
-        idx = 1;
-        if (*(s32*)(self + 0x2a4) > 0 && *(s32*)(self + 0x2cc) == -1) {
-            idx ^= 1;
+        samplePosition = house->pos;
+        offsetIndex = 1;
+        if (((HOUSLinks*)self)->flameCount > 0 && *(s32*)(self + 0x2cc) == -1) {
+            offsetIndex ^= 1;
         }
-        f32* entry = lbl_8046C238 + idx*3;
-        off.x = entry[0];
-        off.y = entry[1];
-        off.z = entry[2];
-        v2 += off;
-        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &v2);
+        f32* entry = lbl_8046C238 + offsetIndex * 3;
+        sampleOffset.x = entry[0];
+        sampleOffset.y = entry[1];
+        sampleOffset.z = entry[2];
+        samplePosition += sampleOffset;
+        fn_8030C210(*(void**)((char*)lbl_8053AB10 + 0x24), &samplePosition);
 
-        vel = (JGeometry::TVec3f*)(self + 0x250);
-        lenSq = vel->squared();
-        if (lenSq <= lbl_805406A8 * FLT_EPSILON) {
-            vec.set(lbl_805406E4,lbl_80540674,lbl_80540674);
-            q = self;
-            for (i = 0; i < *(s32*)(self + 0x2a8); i++) {
-                obj = ActorPool_GetByHandle(GetActorPool(), *(s32*)(q + 0x28c));
-                if (obj != 0) {
-                    *(JGeometry::TVec3f*)((char*)obj + 0xc) = *(JGeometry::TVec3f*)((char*)obj + 0xc) + vec;
-                    fn_802C59B0(obj, &vec.x);
+        remainingPush = &house->push;
+        remainingPushSquared = remainingPush->squared();
+        if (remainingPushSquared <= lbl_805406A8 * FLT_EPSILON) {
+            doorDisplacement.set(lbl_805406E4, lbl_80540674, lbl_80540674);
+            doorHandleCursor = self;
+            for (doorIndex = 0; doorIndex < ((HOUSLinks*)self)->doorCount; doorIndex++) {
+                door = ActorPool_GetByHandle(GetActorPool(), *(s32*)(doorHandleCursor + 0x28c));
+                if (door != 0) {
+                    *(JGeometry::TVec3f*)((char*)door + 0xc) = *(JGeometry::TVec3f*)((char*)door + 0xc) + doorDisplacement;
+                    fn_802C59B0(door, &doorDisplacement.x);
                 }
-                q += 4;
+                doorHandleCursor += 4;
             }
 
-            *(s32*)(self + 0x248) = 0;
-            *(u8*)(self + 0x2b8) = 0;
-            *(f32*)(self + 0x44) = lbl_80540674;
-            *(f32*)(self + 0x40) = lbl_80540674;
-            *(f32*)(self + 0x3c) = lbl_80540674;
-            *(f32*)(self + 0x258) = lbl_80540674;
-            *(f32*)(self + 0x254) = lbl_80540674;
-            *(f32*)(self + 0x250) = lbl_80540674;
+            house->pushTimer = 0;
+            house->pushed = 0;
+            house->vel.z = lbl_80540674;
+            house->vel.y = lbl_80540674;
+            house->vel.x = lbl_80540674;
+            house->push.z = lbl_80540674;
+            house->push.y = lbl_80540674;
+            house->push.x = lbl_80540674;
             if (*(s32*)(self + 0x2cc) == 1) {
-                k = (*(u32*)(self + 0x90) >> 17) & 0x1f;
-                if (k > 0) {
-                    m = fn_802D6A9C();
-                    fn_802D8050(m, k, 0, 0xff);
+                roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
+                if (roomFlag > 0) {
+                    roomArrays = fn_802D6A9C();
+                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
                 }
             } else {
-                k = (*(u32*)(self + 0x90) >> 12) & 0x1f;
-                if (k > 0) {
-                    m = fn_802D6A9C();
-                    fn_802D8050(m, k, 0, 0xff);
+                roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
+                if (roomFlag > 0) {
+                    roomArrays = fn_802D6A9C();
+                    fn_802D8050(roomArrays, roomFlag, 0, 0xff);
                 }
             }
             *(s32*)(self + 0x2cc) = 0;
-            *(u8*)(self + 0x2c0) = 1;
+            house->pushJustEnded = 1;
         } else {
             if (*(s32*)(self + 0x2cc) == 1) {
-                k = (*(u32*)(self + 0x90) >> 17) & 0x1f;
-                if (k > 0) {
-                    m = fn_802D6A9C();
-                    fn_802D8050(m, k, 1, 0xff);
+                roomFlag = (*(u32*)(self + 0x90) >> 17) & 0x1f;
+                if (roomFlag > 0) {
+                    roomArrays = fn_802D6A9C();
+                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
                 }
             } else {
-                k = (*(u32*)(self + 0x90) >> 12) & 0x1f;
-                if (k > 0) {
-                    m = fn_802D6A9C();
-                    fn_802D8050(m, k, 1, 0xff);
+                roomFlag = (*(u32*)(self + 0x90) >> 12) & 0x1f;
+                if (roomFlag > 0) {
+                    roomArrays = fn_802D6A9C();
+                    fn_802D8050(roomArrays, roomFlag, 1, 0xff);
                 }
             }
         }
