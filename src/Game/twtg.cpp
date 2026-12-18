@@ -885,58 +885,59 @@ extern "C" void fn_8038938C(s32 slot, s32 v);
 extern "C" void fn_80389254(s32 slot, s32 v);
 
 
-extern "C" void fn_803146DC(char* p) {
-    TwtgBox b;
-    JGeometry::TVec3f v;
-    f32 dist;
-    if (*(s32*)(p + 0x274) <= 0) {
-        *(s32*)(p + 0x274) = 20;
-        s32 room;
-        s32 actual;
-        if (*(s32*)(p + 0x254) < 0 || (room = *(s32*)(p + 0x4), (actual=fn_8023DE58(*(s32*)(p + 0x254)), actual != room))) {
-            fn_801EE558(p, &v, &dist, 0);
+// Face the nearby player and run the score dialogue for each participating slot.
+extern "C" void fn_803146DC(TwtgStateData* actor) {
+    TwtgBox worldBounds;
+    JGeometry::TVec3f direction;
+    f32 playerDistance;
+    if (actor->facingTimer <= 0) {
+        actor->facingTimer = 20;
+        s32 actorRoom;
+        s32 playerRoom;
+        if (actor->talkingPlayer < 0 || (actorRoom = actor->room, (playerRoom = fn_8023DE58(actor->talkingPlayer), playerRoom != actorRoom))) {
+            fn_801EE558(actor, &direction, &playerDistance, 0);
         } else {
-            fn_801EE558(p, &v, &dist, *(s32*)(p + 0x254) + 1);
+            fn_801EE558(actor, &direction, &playerDistance, actor->talkingPlayer + 1);
         }
-        if (dist < lbl_80541880) {
-            f32 ang = JMAAtan2Radian(-v.x, -v.y);
-            u16 a = (s32)(ang * lbl_80541884);
-            if (a < 0x2000 || a >= 0xe000) {
-                *(s32*)(p + 0x270) = 3;
-            } else if (a >= 0x2000 && a < 0x6000) {
-                *(s32*)(p + 0x270) = 1;
-            } else if (a >= 0x6000 && a <= 0xa000) {
-                *(s32*)(p + 0x270) = 2;
+        if (playerDistance < lbl_80541880) {
+            f32 radians = JMAAtan2Radian(-direction.x, -direction.y);
+            u16 angle = (s32)(radians * lbl_80541884);
+            if (angle < 0x2000 || angle >= 0xe000) {
+                actor->facing = 3;
+            } else if (angle >= 0x2000 && angle < 0x6000) {
+                actor->facing = 1;
+            } else if (angle >= 0x6000 && angle <= 0xa000) {
+                actor->facing = 2;
             } else {
-                *(s32*)(p + 0x270) = 0;
+                actor->facing = 0;
             }
         } else {
-            *(s32*)(p + 0x270) = 2;
+            actor->facing = 2;
         }
     } else {
-        (*(s32*)(p + 0x274))--;
+        (actor->facingTimer)--;
     }
-    b.min.x = *(f32*)(p + 0x258);
-    b.min.y = *(f32*)(p + 0x25c);
-    b.max.x = *(f32*)(p + 0x260);
-    b.max.y = *(f32*)(p + 0x264);
-    b.min.x += *(f32*)(p + 0xc);
-    b.min.y += *(f32*)(p + 0x10);
-    b.max.x += *(f32*)(p + 0xc);
-    b.max.y += *(f32*)(p + 0x10);
-    s32 slot;
-    if (*(s32*)(p + 0x234) == 0) {
-        switch (*(s32*)(p + 0x238)) {
+    worldBounds.min.x = actor->talkBounds.min.x;
+    worldBounds.min.y = actor->talkBounds.min.y;
+    worldBounds.max.x = actor->talkBounds.max.x;
+    worldBounds.max.y = actor->talkBounds.max.y;
+    worldBounds.min.x += actor->position.x;
+    worldBounds.min.y += actor->position.y;
+    worldBounds.max.x += actor->position.x;
+    worldBounds.max.y += actor->position.y;
+    s32 playerSlot;
+    if (actor->messageOpen == 0) {
+        switch (actor->dialogueStep) {
         case 0: {
-            fn_8022FEB8(&b, *(s32*)(p + 4), *(void**)(p + 0x198), 0, 0);
-            slot = fn_8022FD8C(*(void**)(p + 0x198));
-            if (slot >= 0 && fn_802300EC()) {
-                void* room = *(void**)(p + 0x198);
-                s32 player = *(s32*)(p + 4);
-                if (fn_8038AD24(slot, 0x481, room, player, *(JGeometry::TVec3f*)(p + 0xc), 0x110)) {
-                    *(s32*)(p + 0x254) = slot;
-                    *(s32*)(p + 0x268) = 0x481;
-                    *(s32*)(p + 0x234) = 1;
+            fn_8022FEB8(&worldBounds, actor->room, actor->talkHandle, 0, 0);
+            playerSlot = fn_8022FD8C(actor->talkHandle);
+            if (playerSlot >= 0 && fn_802300EC()) {
+                void* talkHandle = actor->talkHandle;
+                s32 actorRoom = actor->room;
+                if (fn_8038AD24(playerSlot, 0x481, talkHandle, actorRoom, actor->position, 0x110)) {
+                    actor->talkingPlayer = playerSlot;
+                    actor->messageId = 0x481;
+                    actor->messageOpen = 1;
                 }
             }
             break;
@@ -945,55 +946,55 @@ extern "C" void fn_803146DC(char* p) {
         case 2:
         case 3:
         case 4: {
-            fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-            s32 n = fn_80235ACC(*(s32*)(p + 0x238) - 1);
-            fn_8038938C(*(s32*)(p + 0x254), n);
-            if (n != 0) {
-                if (*(s32*)(p + 0x23c) == 3) {
-                    fn_80389254(*(s32*)(p + 0x254), n * 5);
-                } else if (*(s32*)(p + 0x23c) == 6) {
-                    fn_80389254(*(s32*)(p + 0x254), n * 10);
+            fn_8022FF8C(actor->talkingPlayer, &worldBounds, actor->room, actor->talkHandle, 1, 0);
+            s32 score = fn_80235ACC(actor->dialogueStep - 1);
+            fn_8038938C(actor->talkingPlayer, score);
+            if (score != 0) {
+                if (*(s32*)((char*)actor + 0x23c) == 3) {
+                    fn_80389254(actor->talkingPlayer, score * 5);
+                } else if (*(s32*)((char*)actor + 0x23c) == 6) {
+                    fn_80389254(actor->talkingPlayer, score * 10);
                 } else {
-                    fn_80389254(*(s32*)(p + 0x254), n * 20);
+                    fn_80389254(actor->talkingPlayer, score * 20);
                 }
-                twtgAsk(p, *(s32*)(p + 0x238) + 0x481);
+                twtgAsk((char*)actor, actor->dialogueStep + 0x481);
             } else {
-                twtgAsk(p, *(s32*)(p + 0x238) + 0x486);
+                twtgAsk((char*)actor, actor->dialogueStep + 0x486);
             }
             break;
         }
         default:
-            *(s32*)(p + 0x230) = 4;
-            *(s32*)(p + 0x238) = 5;
-            *(s32*)(p + 0x254) = 0;
-            *(s32*)(p + 0x234) = 0;
+            actor->actorState = 4;
+            actor->dialogueStep = 5;
+            actor->talkingPlayer = 0;
+            actor->messageOpen = 0;
             break;
         }
-    } else if (*(s32*)(p + 0x234) == 1) {
-        fn_8022FF8C(*(s32*)(p + 0x254), &b, *(s32*)(p + 4), *(void**)(p + 0x198), 1, 0);
-        if (fn_803865B8(*(s32*)(p + 0x254))) {
-            if (*(s32*)(p + 0x238) >= 1 && *(s32*)(p + 0x238) <= 4) {
-                s32 n = fn_80235ACC(*(s32*)(p + 0x238) - 1);
-                if (n != 0) {
-                    if (*(s32*)(p + 0x23c) == 3) {
-                        fn_8043D874(lbl_8053AED0, *(s32*)(p + 0x238) - 1, n * 5, 0);
-                    } else if (*(s32*)(p + 0x23c) == 6) {
-                        fn_8043D874(lbl_8053AED0, *(s32*)(p + 0x238) - 1, n * 10, 0);
+    } else if (actor->messageOpen == 1) {
+        fn_8022FF8C(actor->talkingPlayer, &worldBounds, actor->room, actor->talkHandle, 1, 0);
+        if (fn_803865B8(actor->talkingPlayer)) {
+            if (actor->dialogueStep >= 1 && actor->dialogueStep <= 4) {
+                s32 score = fn_80235ACC(actor->dialogueStep - 1);
+                if (score != 0) {
+                    if (*(s32*)((char*)actor + 0x23c) == 3) {
+                        fn_8043D874(lbl_8053AED0, actor->dialogueStep - 1, score * 5, 0);
+                    } else if (*(s32*)((char*)actor + 0x23c) == 6) {
+                        fn_8043D874(lbl_8053AED0, actor->dialogueStep - 1, score * 10, 0);
                     } else {
-                        fn_8043D874(lbl_8053AED0, *(s32*)(p + 0x238) - 1, n * 20, 0);
+                        fn_8043D874(lbl_8053AED0, actor->dialogueStep - 1, score * 20, 0);
                     }
                 }
             }
-            if (*(s32*)(p + 0x238) >= fn_80138A30(lbl_8053AAF8)) {
-                *(s32*)(p + 0x238) = 4;
+            if (actor->dialogueStep >= fn_80138A30(lbl_8053AAF8)) {
+                actor->dialogueStep = 4;
             }
-            if (*(s32*)(p + 0x238) < 4) {
-                (*(s32*)(p + 0x238))++;
-                *(s32*)(p + 0x234) = 0;
+            if (actor->dialogueStep < 4) {
+                (actor->dialogueStep)++;
+                actor->messageOpen = 0;
             } else {
-                *(s32*)(p + 0x230) = 4;
-                *(s32*)(p + 0x238) = 0;
-                *(s32*)(p + 0x234) = 0;
+                actor->actorState = 4;
+                actor->dialogueStep = 0;
+                actor->messageOpen = 0;
             }
         }
     }
