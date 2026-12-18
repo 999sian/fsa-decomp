@@ -2330,24 +2330,20 @@ static inline void tu803F_setDataAlpha(T803FC46C* menu, f32 rate) {
         menu->screen->search(sData5Tags803F[i])->setAlpha((u8)(alpha * rate));
     }
 }
-// Slides the two rows that aren't selected out, one after the other.
-static inline void tu803F_slideOtherRowsOut(T803FC46C* menu, s32* other) {
-    f32 rate;
-    for (s32 k = 0; k < 2; k++, other++) {
-        s32 rowTime = menu->timer;
-        if (rowTime > (int)k * 5) {
-            if (rowTime < k * 5 + 8) {
-                menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
-                s32 row = *other;
-                rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
-                if (rate < 0.0f) rate = 0.0f;
-                else if (rate > 1.0f) rate = 1.0f;
-                tu803F_setPaneAlphas(menu, sRowTags803F[row], menu->rowAlpha[row], 6, rate);
-            } else {
-                menu->rowMotion[*other] = lbl_80543774;
-                s32 row = *other;
-                tu803F_setPaneAlphas(menu, sRowTags803F[row], menu->rowAlpha[row], 6, 0.0f);
-            }
+// Slides a row that isn't selected out; the k-th one starts five frames after the one before.
+static inline void tu803F_slideRowOut(T803FC46C* menu, const s32* other, s32 k) {
+    s32 rowTime = menu->timer;
+    if (rowTime > (int)k * 5) {
+        if (rowTime < k * 5 + 8) {
+            menu->rowMotion[*other] = lbl_80543774 * (MenuSquare803F(rowTime - k * 5) / 64.0f);
+            s32 row = *other;
+            f32 rate = (f32)(8 - (menu->timer - k * 5)) / 8.0f;
+            if (rate < 0.0f) rate = 0.0f;
+            else if (rate > 1.0f) rate = 1.0f;
+            tu803F_setRowAlpha(menu, row, rate);
+        } else {
+            menu->rowMotion[*other] = lbl_80543774;
+            tu803F_setRowAlpha(menu, *other, 0.0f);
         }
     }
 }
