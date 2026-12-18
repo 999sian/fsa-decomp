@@ -72,36 +72,6 @@ static inline void Hrmn_approachTo(f32& cur, f32 target, f32 steps) {
     }
 }
 
-static inline void Hrmn_stepSub(u8* p, s32 a2, s32 a3) {
-    s32 i;
-    u16 cnt;
-    s32 idx = a2;
-    if (IsPlayerLinked(a2)) {
-        idx = GetPlayerLinkTargetIndex(a2);
-    }
-    cnt = fn_8023CBC0(idx);
-    f32 f31 = 16.0f * (17.5f + (f32)a3);
-    for (i = 0; i < 4; i++) {
-        if (fn_8022E438(i, a2)) {
-            JGeometry::TVec3<f32> tmp(*(JGeometry::TVec3<f32>*)GetPlayerPosition(a2));
-            if (a3 < 0) {
-                fn_80230498(i, &tmp, cnt, 0xff, -0x80, -0x80, 1);
-            } else if (p[2] == 30) {
-                fn_80230498(i, &tmp, cnt, 0xff, -0x80, -0x80, 1);
-            } else {
-                u8* m = (u8*)fn_802D6A9C();
-                f32 ty = *(f32*)(m + 0xd0) + f31;
-                f32 tx = 32.0f + *(f32*)(m + 0xcc);
-                f32 c = (f32)p[2];
-                Hrmn_approachTo(tmp.x, tx, c);
-                Hrmn_approachTo(tmp.y, ty, c);
-                Hrmn_approachTo(tmp.z, 0.0f, c);
-                fn_80230498(i, &tmp, *(s32*)(p + 4) + 0x33a, 0xff, -0x80, -0x80, 1);
-            }
-        }
-    }
-}
-
 // Shows one frame of the walk to the line-up, for the player and everyone linked with them. A negative place
 // (didn't finish) and the first frame leave them where they are.
 static inline void Hrmn_stepLineUp(HrmnLineUp* lineUp, s32 player, s32 place) {
