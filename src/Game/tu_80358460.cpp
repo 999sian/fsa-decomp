@@ -1016,16 +1016,16 @@ static inline u8 allCornersSet(const s8* flags) {
     return set;
 }
 
-static inline u8 shouldFlip(u8* self) {
+static inline u8 isPressedAndResting(u8* self) {
     u8 resting = 0;
-    if (allCornersSet((s8*)(self + 0x246)) && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
+    u8 set = 0;
+    if (*(s8*)(self + 0x246) != 0 && *(s8*)(self + 0x247) != 0 && *(s8*)(self + 0x248) != 0 && *(s8*)(self + 0x249) != 0) {
+        set = 1;
+    }
+    if (set && __fabsf(*(f32*)(self + 0x240)) < 33.0f) {
         resting = 1;
     }
-    u8 flip = resting;
-    if (lbl_8053AAF8[0x7e] == 0) {
-        flip = resting & (fn_8022CAF8(0) == 1);
-    }
-    return flip;
+    return resting;
 }
 
 extern "C" void fn_8035AA54(u8* self) {
