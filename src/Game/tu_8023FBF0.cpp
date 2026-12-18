@@ -819,7 +819,7 @@ inline s32 linkRankConst(const s32* p) {
     return c + 1;
 }
 inline s32 countSharingConst(const s32* p) {
-    s32 linked;
+    s32 linked = -1;
     s32 c;
     s32 i;
     c = 0;
@@ -1351,14 +1351,12 @@ BOOL fn_80240EF4(char* p) { STATE_OR2(p, 0x1240, 0x42, 0x43); }
 BOOL fn_80240F14(char* p) { return S32(p, 0x1240) == 0x41 ? 1 : 0; }
 
 s32 fn_8023513C(s32);
-s32 fn_80240F28(char* __restrict self) {
-    char* p = self;
-    if (getModeCached(p) == 5) {
-        if ((u8)isLinkOwnerCached(p)) {
-            return fn_8023513C(fn_8022EA0C(S32(p, 0x4)));
-        }
+s32 fn_80240F28(const s32* p) {
+    s32 mode = getModeConst(p);
+    if (mode == 5 && (u8)isLinkOwnerConst(p)) {
+        return fn_8023513C(fn_8022EA0C(p[1]));
     }
-    return S32(p, 0x1240) == 0x39 ? 1 : 0;
+    return p[0x1240 / 4] == 0x39 ? 1 : 0;
 }
 
 BOOL fn_8024119C(char* p) {
