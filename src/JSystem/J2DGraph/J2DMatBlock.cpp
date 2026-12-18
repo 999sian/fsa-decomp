@@ -849,41 +849,42 @@ J2DTevBlock4::~J2DTevBlock4()
     }
 }
 
+// Initialize all four TEV slots and leave one stage active by default.
 void J2DTevBlock4::initialize()
 {
-    for (int i = 0; i < 4; i++) {
-        mTexIndices[i] = -1;
+    for (int slot = 0; slot < 4; slot++) {
+        mTexIndices[slot] = -1;
     }
     mFontNo = -1;
-    for (int i = 0; i < 4; i++) {
-        mOrders[i].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
+    for (int slot = 0; slot < 4; slot++) {
+        mOrders[slot].setTevOrderInfo(j2dDefaultTevOrderInfoNull);
     }
-    for (int i = 0; i < 4; i++) {
-        mColors[i] = j2dDefaultTevColor;
+    for (int slot = 0; slot < 4; slot++) {
+        mColors[slot] = j2dDefaultTevColor;
     }
     mStageNum = 1;
-    for (int i = 0; i < 4; i++) {
-        mStages[i].setStageNo(i);
+    for (int slot = 0; slot < 4; slot++) {
+        mStages[slot].setStageNo(slot);
     }
-    for (int i = 0; i < 4; i++) {
-        mKColors[i] = j2dDefaultTevKColor;
+    for (int slot = 0; slot < 4; slot++) {
+        mKColors[slot] = j2dDefaultTevKColor;
     }
-    for (int i = 0; i < 4; i++) {
-        mKColorSels[i] = -1;
-        mKAlphaSels[i] = -1;
+    for (int slot = 0; slot < 4; slot++) {
+        mKColorSels[slot] = -1;
+        mKAlphaSels[slot] = -1;
     }
-    for (int i = 0; i < 3; i++) {
-        const J2DTevSwapModeTableInfo& info = j2dDefaultTevSwapModeTable;
-        u8 green = info.mG;
-        green &= 0xff;
-        mSwapModeTables[i]._00 = (info.mR << 6) + ((green & 0xff) << 4) + (info.mB << 2) + info.mA;
+    for (int slot = 0; slot < 3; slot++) {
+        const J2DTevSwapModeTableInfo& defaultSwap = j2dDefaultTevSwapModeTable;
+        u8 greenChannel = defaultSwap.mG;
+        greenChannel &= 0xff;
+        mSwapModeTables[slot]._00 = (defaultSwap.mR << 6) + ((greenChannel & 0xff) << 4) + (defaultSwap.mB << 2) + defaultSwap.mA;
     }
     mSwapModeTables[3].setTevSwapModeTableInfo(j2dDefaultTevSwapModeTable);
-    for (int i = 0; i < 4; i++) {
-        mIndStages[i].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
+    for (int slot = 0; slot < 4; slot++) {
+        mIndStages[slot].setIndTevStageInfo(j2dDefaultIndTevStageInfo);
     }
-    for (int i = 0; i < 4; i++) {
-        mPalettes[i] = nullptr;
+    for (int slot = 0; slot < 4; slot++) {
+        mPalettes[slot] = nullptr;
     }
     mFont = nullptr;
 }
