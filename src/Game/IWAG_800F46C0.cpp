@@ -63,55 +63,55 @@ extern "C" s32 Actor_CreateByID(void* mgr, u32 id, s32 owner, void* pos, u32 par
 extern "C" OiwaRockActor* ActorPool_GetByHandle(void* mgr, s32 id);
 
 // IWAG update (vtable slot 3): periodically spawns 'OIWA' boulders
-extern "C" void fn_800F4724(IWAG_Actor* this_) {
-    JGeometry::TVec3f pos;
-    if (this_->mSpawnTimer == 0) {
-        switch (this_->mSpawnMode) {
+extern "C" void fn_800F4724(IWAG_Actor* spawner) {
+    JGeometry::TVec3f spawnPos;
+    if (spawner->mSpawnTimer == 0) {
+        switch (spawner->mSpawnMode) {
         case 0:
-            if ((this_->mSpawnParam & 0xF8000000) && !this_->vf34()) {
+            if ((spawner->mSpawnParam & 0xF8000000) && !spawner->vf34()) {
                 return;
             }
-            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, 0, -1, -1);
-            this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawner->mPos, 0, -1, -1);
+            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         case 1: {
-            if ((this_->mSpawnParam & 0xF8000000) && !this_->vf34()) {
+            if ((spawner->mSpawnParam & 0xF8000000) && !spawner->vf34()) {
                 return;
             }
-            pos = this_->mPos;
-            pos.z += 200.0f;
-            s32 id = Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &pos, 1, -1, -1);
-            OiwaRockActor* rock = ActorPool_GetByHandle(GetActorPool(), id);
+            spawnPos = spawner->mPos;
+            spawnPos.z += 200.0f;
+            s32 rockHandle = Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawnPos, 1, -1, -1);
+            OiwaRockActor* rock = ActorPool_GetByHandle(GetActorPool(), rockHandle);
             rock->mVel = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
-            this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         }
         case 2:
-            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, 3, -1, -1);
-            this_->mActiveFlag = 0;
+            Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawner->mPos, 3, -1, -1);
+            spawner->mActiveFlag = 0;
             return;
         case 3:
-            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &this_->mPos, (this_->mSpawnParam & ~0xFF) + 4, -1, -1);
-            this_->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
+            Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawner->mPos, (spawner->mSpawnParam & ~0xFF) + 4, -1, -1);
+            spawner->mSpawnTimer = (s32)(50.0f * lbl_8053AAF8->rnd.get()) + 150;
             break;
         case 4: {
-            if ((this_->mSpawnParam & 0xF8000000) && !this_->vf34()) {
+            if ((spawner->mSpawnParam & 0xF8000000) && !spawner->vf34()) {
                 return;
             }
-            pos.x = this_->mPos.x;
-            pos.y = this_->mPos.y;
-            pos.z = this_->mPos.z;
-            pos.z += 200.0f;
-            pos.x += 0x28 - (s32)(20.0f * lbl_8053AAF8->rnd.get());
-            IWAG_Game* g = lbl_8053AAF8;
-            pos.y += 0x14 - (s32)(10.0f * g->rnd.get());
-            Actor_CreateByID(GetActorPool(), 'OIWA', this_->mRoomId, &pos, 5, -1, -1);
-            this_->mSpawnTimer = (s32)(150.0f * lbl_8053AAF8->rnd.get()) + 0x50;
+            spawnPos.x = spawner->mPos.x;
+            spawnPos.y = spawner->mPos.y;
+            spawnPos.z = spawner->mPos.z;
+            spawnPos.z += 200.0f;
+            spawnPos.x += 0x28 - (s32)(20.0f * lbl_8053AAF8->rnd.get());
+            IWAG_Game* game = lbl_8053AAF8;
+            spawnPos.y += 0x14 - (s32)(10.0f * game->rnd.get());
+            Actor_CreateByID(GetActorPool(), 'OIWA', spawner->mRoomId, &spawnPos, 5, -1, -1);
+            spawner->mSpawnTimer = (s32)(150.0f * lbl_8053AAF8->rnd.get()) + 0x50;
             break;
         }
         }
     }
-    this_->mSpawnTimer -= 1;
+    spawner->mSpawnTimer -= 1;
 }
 
 // IWAG init (vtable slot 1)
