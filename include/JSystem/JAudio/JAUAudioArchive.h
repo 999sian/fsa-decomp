@@ -24,6 +24,23 @@ public:
     virtual void beginBNKList(u32, u32) = 0;
     virtual void endBNKList() = 0;    
     virtual bool readCommandMore(u32);
+    enum Command {
+        CMD_END = '>_AA',
+        CMD_WAVE_BANK = 'ws  ',
+        CMD_BANK = 'bnk ',
+        CMD_BEGIN_BANK_LIST = 'bl_<',
+        CMD_END_BANK_LIST = '>_bl',
+        CMD_SOUND_COLLISIONS = 'bsc ',
+        CMD_SOUND_TABLE = 'bst ',
+        CMD_SOUND_NAME_TABLE = 'bstn',
+        CMD_SEQUENCE = 'bms ',
+        CMD_ARCHIVED_SEQUENCE = 'bmsa',
+        CMD_VOICE_BANK = 'vbnk',
+        CMD_DYNAMIC_SEQUENCE_BLOCK = 'dsqb',
+        CMD_STREAM_FILE_TABLE = 'bsft',
+        CMD_SE_CATEGORY = 'sect',
+    };
+
     bool readCommand_();
     bool parse(const void *);
 
