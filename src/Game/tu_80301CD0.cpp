@@ -1100,17 +1100,6 @@ static inline void tu80301_fadeCounter(s32 owner) {
     if(lbl_8053ACF8[owner]){if(lbl_8053ACFC[owner]<17)lbl_8053ACFC[owner]++;}
     else lbl_8053ACFC[owner]=0;
 }
-static inline void tu80301_packetChecksum(u8* p,MsgEntry_80301CD0* entries,s32 head) {
-    u32 sum=0;
-    if(entries[head].f118==0) {
-        int i;u8* q=p+8;int limit=lbl_80541618[lbl_8053AD08]*4;
-        for(i=8;i<limit;i++)sum+=*q++;
-    }else{
-        int i;u8* q=p+8;int limit=lbl_80541618[lbl_8053AD08]*4;
-        for(i=8;i<limit;i++)sum+=*q++;
-    }
-    p[0]=sum;
-}
 
 // A player's packet, link data, message words and message queue.
 #define PACKET_OF(player) (lbl_80506DE8 + (player) * 0x68)
