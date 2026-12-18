@@ -36,16 +36,6 @@ struct AreaMapColumn {
     } rows[1];
 };
 
-struct StageRec {
-    u8 type;
-    u8 pad1[9];
-};
-
-struct StageTbl {
-    u8 pad0[0x60];
-    StageRec recs[1];
-};
-
 extern "C" {
 extern char* lbl_8053AAF8;
 extern void* lbl_8053AF80;
