@@ -445,7 +445,7 @@ extern "C" void fn_800CFCC4(void* param_1, void* param_2, unsigned char* param_3
     while (i < count) {
         switch (block->mType) {
         case 0x414e4b31:
-            fn_800CFE2C(param_1, param_2, (unsigned char*)block);
+            fn_800CFE2C(param_1, (J3DAnmTransformKey*)param_2, (J3DAnmTransformKeyData*)block);
             break;
         case 0x50414b31:
             fn_800D00F0(param_1, (J3DAnmColorKey*)param_2, (const J3DAnmColorKeyData*)block);
