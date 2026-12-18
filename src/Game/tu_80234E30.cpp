@@ -1,5 +1,6 @@
 // TU 0x80234e30-0x8023fbf0: player-manager wrappers (player index -> player object).
 #include "types.h"
+#include "Game/GameContext.h"
 #include "JSystem/JGeometry/Vec.h"
 
 struct Player {
