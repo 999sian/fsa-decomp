@@ -119,4 +119,38 @@ enum {
 
 static const f32 AREA_TRANSITION_INSET = 56.0f;
 
+// Values of the player's facing (0x3dc).
+enum PlayerFacing {
+    PLAYER_FACING_RIGHT = 0,
+    PLAYER_FACING_LEFT = 1,
+    PLAYER_FACING_DOWN = 2,
+    PLAYER_FACING_UP = 3,
+};
+
+// States a player can go back to once it has walked into the new area.
+enum PlayerAreaTransitionNextState {
+    PLAYER_STATE_NORMAL = 0x0,
+    PLAYER_STATE_0B = 0xb, // moves fast, for a limited time
+    PLAYER_STATE_CARRY = 0x12,
+    PLAYER_STATE_SWIM = 0x4a,
+    PLAYER_STATE_SWIM_SIDE_VIEW = 0x4b,
+};
+
+// PlayerAreaTransition::mMoveKind: how the player was moving when it left the old area.
+enum PlayerAreaTransitionMove {
+    TRANSITION_MOVE_WALK = 0,
+    TRANSITION_MOVE_SWIM = 1,
+    TRANSITION_MOVE_SWIM_SIDE_VIEW = 2,
+    TRANSITION_MOVE_STATE_0B = 3,
+};
+
+enum {
+    TRANSITION_MAX_WAIT_FRAMES = 40, // after this the player keeps walking even inside the view
+    TRANSITION_WALK_FRAMES = 16,
+    TRANSITION_SWIM_FRAMES = 24,
+    TRANSITION_STATE_0B_FRAMES = 19,
+    TRANSITION_FALL_SOUND_1 = 0x1000d,
+    TRANSITION_FALL_SOUND_2 = 0x2003e,
+};
+
 #endif
