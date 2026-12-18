@@ -474,86 +474,88 @@ extern "C" Actor* fn_8011B390(Actor* param_1, s16 param_2) {
     return param_1;
 }
 
-extern "C" void fn_8011B3F0(u8* p) {
-    u8* view = *(u8**)(lbl_8053AB10 + 0x24);
-    if (view[0x179] == 0) {
-        view[0x17a] = 1;
-        view[0x179] = 0;
+// Updates the cutscene camera bounds, focus, and split-view position for Link's current state.
+extern "C" void fn_8011B3F0(u8* actorData) {
+    DmlkActor* actor = (DmlkActor*)actorData;
+    DmlkCameraView* view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+    if (view->field_179 == 0) {
+        view->field_17A = 1;
+        view->field_179 = 0;
     }
-    switch (*(s32*)(p + 0x238)) {
-    case 7: {
+    switch (actor->mState) {
+    case DMLK_STATE_ZOOM_OUT: {
         s32 elapsed = dmlkElapsed(fn_8011921C());
         if (elapsed < 180) {
-            dmlkRequestBounds(p);
+            dmlkRequestBounds(actorData);
             break;
         }
         if (elapsed > 410 && elapsed != 0) {
-            fn_801CD950((f32*)(p + 0x244), lbl_8053C7D8, lbl_8053C7DC);
+            fn_801CD950(&actor->mZoomSpeed, lbl_8053C7D8, lbl_8053C7DC);
         } else {
-            fn_801CD950((f32*)(p + 0x244), lbl_8053C7E0, lbl_8053C7E4);
+            fn_801CD950(&actor->mZoomSpeed, lbl_8053C7E0, lbl_8053C7E4);
         }
-        fn_801CD950((f32*)(p + 0x254), (*(f32*)(p + 0x10) - lbl_8053C7E8) - lbl_8053C7EC, -*(f32*)(p + 0x244));
-        fn_801CD950((f32*)(p + 0x25c), lbl_8053C7EC + (lbl_8053C7E8 + *(f32*)(p + 0x10)), *(f32*)(p + 0x244));
-        dmlkRequestBounds(p);
+        fn_801CD950(&actor->mViewBounds[1], (actor->mPos.y - lbl_8053C7E8) - lbl_8053C7EC, -actor->mZoomSpeed);
+        fn_801CD950(&actor->mViewBounds[3], lbl_8053C7EC + (lbl_8053C7E8 + actor->mPos.y), actor->mZoomSpeed);
+        dmlkRequestBounds(actorData);
         break;
     }
-    case 1:
+    case DMLK_STATE_START:
     case 2:
     case 3:
-        dmlkSetBounds(p, (f32*)(p + 0xc));
-        dmlkRequestBounds(p);
+        dmlkSetBounds(actorData, &actor->mPos.x);
+        dmlkRequestBounds(actorData);
         break;
-    case 4:
-    case 5: {
-        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
-        pos.y += *(f32*)(p + 0x248);
-        fn_801CD950((f32*)(p + 0x248), lbl_8053C7E8, lbl_8053C7F4);
-        dmlkSetBounds(p, &pos.x);
-        dmlkRequestBounds(p);
-        break;
-    }
-    case 6: {
-        JGeometry::TVec3f pos(*(JGeometry::TVec3f*)(p + 0xc));
-        pos.y += *(f32*)(p + 0x248);
-        fn_801CD950((f32*)(p + 0x248), lbl_8053C7D8, lbl_8053C7F4);
-        dmlkSetBounds(p, &pos.x);
-        dmlkRequestBounds(p);
+    case DMLK_STATE_HOP:
+    case DMLK_STATE_HOP_LANDED: {
+        JGeometry::TVec3f center(actor->mPos);
+        center.y += actor->mViewOffsetY;
+        fn_801CD950(&actor->mViewOffsetY, lbl_8053C7E8, lbl_8053C7F4);
+        dmlkSetBounds(actorData, &center.x);
+        dmlkRequestBounds(actorData);
         break;
     }
-    case 8:
-        view = *(u8**)(lbl_8053AB10 + 0x24);
-        if (view[0x7f5] == 0) {
-            view[0x7f4] = 1;
-            *(s32*)(view + 0x7f8) = 4;
-            *(f32*)(view + 0x7fc) = *(f32*)(p + 0xc);
-            *(f32*)(view + 0x800) = *(f32*)(p + 0x10);
-            *(f32*)(view + 0x804) = *(f32*)(p + 0x14);
-            view[0x7f6] = 0;
+    case DMLK_STATE_VOICE: {
+        JGeometry::TVec3f center(actor->mPos);
+        center.y += actor->mViewOffsetY;
+        fn_801CD950(&actor->mViewOffsetY, lbl_8053C7D8, lbl_8053C7F4);
+        dmlkSetBounds(actorData, &center.x);
+        dmlkRequestBounds(actorData);
+        break;
+    }
+    case DMLK_STATE_FOCUS:
+        view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+        if (view->mRequestBusy == 0) {
+            view->mRequestPending = 1;
+            view->mRequestKind = DMLK_CAMERA_FOCUS;
+            view->mFocusX = actor->mPos.x;
+            view->mFocusY = actor->mPos.y;
+            view->mFocusZ = actor->mPos.z;
+            view->field_7F6 = 0;
         }
         break;
-    case 9:
-    case 10:
-    case 11:
-        view = *(u8**)(lbl_8053AB10 + 0x24);
-        if (view[0x840] == 0) {
+    case DMLK_STATE_SPLIT:
+    case DMLK_STATE_SPLIT_LANDED:
+    case DMLK_STATE_SPREAD:
+        view = *(DmlkCameraView**)(lbl_8053AB10 + 0x24);
+        if (view->mSplitViewActive == 0) {
             f32 step;
-            f32 zero;
+            f32 initialOffset;
             step = 1.0f;
-            view[0x840] = 1;
-            zero = -1.0f;
-            f32 x = *(f32*)(p + 0xc);
-            *(f32*)(view + 0x84c) = x;
-            *(f32*)(view + 0x844) = x;
-            f32 y = *(f32*)(p + 0x10);
-            *(f32*)(view + 0x850) = y;
-            *(f32*)(view + 0x848) = y;
-            *(f32*)(view + 0x854) = step;
-            *(f32*)(view + 0x1d4) = zero;
-            *(f32*)(view + 0x1d8) = zero;
+            view->mSplitViewActive = 1;
+            initialOffset = -1.0f;
+            f32 x = actor->mPos.x;
+            view->mSplitTargetX = x;
+            view->mSplitX = x;
+            f32 y = actor->mPos.y;
+            view->mSplitTargetY = y;
+            view->mSplitY = y;
+            view->field_854 = step;
+            view->field_1D4 = initialOffset;
+            view->field_1D8 = initialOffset;
         }
         break;
     default:
-        dmlkRequestBounds(p);
+        dmlkRequestBounds(actorData);
         break;
     }
 }
