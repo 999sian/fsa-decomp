@@ -458,102 +458,111 @@ extern "C" void fn_80116458(u8* this_) {
     }
 }
 
+// Updates the cutscene actor 'DMGF' every frame: keeps the camera on it, does what its state asks for
+// (see DMGFState), then moves it and the ring of particles around it.
 extern "C" void fn_8011661C(u8* this_) {
-    fn_8010DF78();
-    if (*(s32*)(this_ + 0x230) >= 2 && *(s32*)(this_ + 0x230) <= 0xa) {
-        u8* obj = *(u8**)((u8*)lbl_8053AB10 + 0x30);
-        if (obj[0x284] == 0) {
+    DMGFActor* actor = (DMGFActor*)this_;
+    fn_8010DF78(); // Actor's own update; takes this_, still in r3
+    if (actor->mState >= DMGF_STATE_2 && actor->mState <= DMGF_TALK) {
+        u8* screen = *(u8**)((u8*)lbl_8053AB10 + 0x30);
+        if (screen[0x284] == 0) {
             f32 value = 0.05f;
-            obj[0x284] = 1;
-            *(f32*)(obj + 0x28c) = value;
+            screen[0x284] = 1;
+            *(f32*)(screen + 0x28c) = value;
         }
-        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), this_ + 0xc);
-        JGeometry::TVec3<f32> pos = *(JGeometry::TVec3<f32>*)(this_ + 0xc);
-        u8* p = *(u8**)((u8*)lbl_8053AB10 + 0x24);
-        if (p[0x7f5] == 0) {
-            p[0x7f4] = 1;
-            *(s32*)(p + 0x7f8) = 4;
-            *(f32*)(p + 0x7fc) = pos.x;
-            *(f32*)(p + 0x800) = pos.y;
-            *(f32*)(p + 0x804) = pos.z;
-            p[0x7f6] = 0;
+        // keep it in view, and look at it
+        fn_8030C210(*(void**)((u8*)lbl_8053AB10 + 0x24), &actor->mPos);
+        JGeometry::TVec3<f32> focus = actor->mPos;
+        DMGFCameraFocus* camera = *(DMGFCameraFocus**)((u8*)lbl_8053AB10 + 0x24);
+        if (camera->mLocked == 0) {
+            camera->mRequested = 1;
+            camera->mKind = DMGF_CAMERA_FOCUS_KIND;
+            camera->mX = focus.x;
+            camera->mY = focus.y;
+            camera->mZ = focus.z;
+            camera->unk_0x7F6 = 0;
         }
     }
-    switch (*(u32*)(this_ + 0x230)) {
-    case 0:
-    case 1:
-    case 2:
-    case 5:
-    case 9:
-    case 11:
+    switch ((u32)actor->mState) {
+    case DMGF_STATE_0:
+    case DMGF_STATE_1:
+    case DMGF_STATE_2:
+    case DMGF_STATE_5:
+    case DMGF_NEXT_STAGE:
+    case DMGF_STATE_11:
     default:
         break;
-    case 3:
-        if (*(f32*)(this_ + 0x28) - *(f32*)(this_ + 0x10) <= lbl_8053C710) {
-            fn_801CD950(this_ + 0x40, lbl_8053C714, lbl_8053C718);
+    case DMGF_SINK:
+        // speed up slowly (to 0.4); slow down if it's more than 24 above where it started
+        if (actor->mStartPos.y - actor->mPos.y <= lbl_8053C710) {
+            fn_801CD950(&actor->mVel.y, lbl_8053C714, lbl_8053C718);
         } else {
-            fn_801CD950(this_ + 0x40, lbl_8053C6D0, lbl_8053C71C);
+            fn_801CD950(&actor->mVel.y, lbl_8053C6D0, lbl_8053C71C);
         }
-        if (*(f32*)(this_ + 0x10) - *(f32*)(this_ + 0x28) >= lbl_8053C720) {
+        // 48 below where it started, the cutscene goes on
+        if (actor->mPos.y - actor->mStartPos.y >= lbl_8053C720) {
             fn_8011921C();
             fn_801183BC();
         }
         fn_80115A7C((char*)this_);
         break;
-    case 4:
+    case DMGF_PULL:
         fn_80115A7C((char*)this_);
         break;
-    case 6:
-        if (this_[0x234] < 0xfe) {
-            this_[0x234] += 5;
-            if (this_[0x234] >= 0xfe) {
-                this_[0x234] = 0xfe;
+    case DMGF_FADE_IN:
+        if (actor->mAlpha < DMGF_MAX_ALPHA) {
+            actor->mAlpha += DMGF_ALPHA_STEP;
+            if (actor->mAlpha >= DMGF_MAX_ALPHA) {
+                actor->mAlpha = DMGF_MAX_ALPHA;
             }
         }
+        // float up and down; lbl_8053AA88 is a static angle, lbl_8053AA8A says it has been initialized
         if (lbl_8053AA8A == 0) {
             lbl_8053AA88 = 0;
             lbl_8053AA8A = 1;
         }
-        *(f32*)(this_ + 0x14) = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
-        lbl_8053AA88 += 0x1f4;
-        if (*(void**)(this_ + 0x314) != 0) {
-            UpdateEmitterPosition(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
+        actor->mPos.z = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
+        lbl_8053AA88 += DMGF_FLOAT_ANGLE_STEP;
+        if (actor->mEmitter1 != 0) {
+            UpdateEmitterPosition(actor->mEmitter1, &actor->mPos, 1, 1, 1);
         }
-        if (*(void**)(this_ + 0x318) != 0) {
-            UpdateEmitterPosition(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
+        if (actor->mEmitter2 != 0) {
+            UpdateEmitterPosition(actor->mEmitter2, &actor->mPos, 1, 1, 1);
         }
         break;
-    case 7:
+    case DMGF_FLOAT:
         if (lbl_8053AA8A == 0) {
             lbl_8053AA88 = 0;
             lbl_8053AA8A = 1;
         }
-        *(f32*)(this_ + 0x14) = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
-        lbl_8053AA88 += 0x1f4;
-        if (*(void**)(this_ + 0x314) != 0) {
-            UpdateEmitterPosition(*(void**)(this_ + 0x314), this_ + 0xc, 1, 1, 1);
+        actor->mPos.z = lbl_8053C724 * JMath::sincosTable_.mTable[(u16)lbl_8053AA88 >> 5].first + lbl_8053C704;
+        lbl_8053AA88 += DMGF_FLOAT_ANGLE_STEP;
+        if (actor->mEmitter1 != 0) {
+            UpdateEmitterPosition(actor->mEmitter1, &actor->mPos, 1, 1, 1);
         }
-        if (*(void**)(this_ + 0x318) != 0) {
-            UpdateEmitterPosition(*(void**)(this_ + 0x318), this_ + 0xc, 1, 1, 1);
+        if (actor->mEmitter2 != 0) {
+            UpdateEmitterPosition(actor->mEmitter2, &actor->mPos, 1, 1, 1);
         }
         break;
-    case 8:
-        if (this_[0x234] != 0) {
-            this_[0x234] -= 5;
-            if (this_[0x234] == 0) {
-                this_[0x234] = 0;
+    case DMGF_FADE_OUT:
+        if (actor->mAlpha != 0) {
+            actor->mAlpha -= DMGF_ALPHA_STEP;
+            if (actor->mAlpha == 0) {
+                actor->mAlpha = 0;
             }
         }
         break;
-    case 10:
+    case DMGF_TALK:
+        // frame of the cutscene
         switch (*(s32*)((u8*)fn_8011921C() + 8)) {
         case 0x889:
         case 0x8ac:
         case 0x8ca:
-            fn_801F0E34(this_, 0x4006b, 0);
+            fn_801F0E34(this_, DMGF_SOUND_TALK, 0);
             break;
         }
-        fn_8022FE80(0, *(s32*)(this_ + 4), *(s32*)(this_ + 0x198), 1, 0);
+        fn_8022FE80(0, actor->mRoom, actor->mHandle, 1, 0);
+        // once the message has been read, close it and let the cutscene go on
         if (fn_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C();
@@ -561,17 +570,17 @@ extern "C" void fn_8011661C(u8* this_) {
         }
         break;
     }
-    *(JGeometry::TVec3<f32>*)(this_ + 0xc) += *(JGeometry::TVec3<f32>*)(this_ + 0x3c);
-    if (*(s32*)(this_ + 0x230) <= 6) {
-        *(f32*)(this_ + 0x308) = *(f32*)(this_ + 0xc);
-        *(f32*)(this_ + 0x30c) = *(f32*)(this_ + 0x10);
-        *(f32*)(this_ + 0x310) = *(f32*)(this_ + 0x14);
+    actor->mPos += actor->mVel;
+    if (actor->mState <= DMGF_FADE_IN) {
+        actor->mEffectRingPos.x = actor->mPos.x;
+        actor->mEffectRingPos.y = actor->mPos.y;
+        actor->mEffectRingPos.z = actor->mPos.z;
     }
-    fn_801EB418(this_ + 0x2a8, this_ + 0x308);
-    if (fn_801EB648(this_ + 0x2a8)) {
-        fn_801F0E34(this_, 0x40051, 0);
+    fn_801EB418(actor->mEffectRing, &actor->mEffectRingPos);
+    if (fn_801EB648(actor->mEffectRing)) {
+        fn_801F0E34(this_, DMGF_SOUND_EFFECT_RING, 0);
     }
-    fn_801D1C18(this_ + 0x238);
+    fn_801D1C18(actor->mAnim);
 }
 
 extern "C" char lbl_8049D930[];
