@@ -647,10 +647,10 @@ static inline bool showMapInfo2(u32 addr, char* const base)
     char* prefix = &lbl_8053B868;
     bool mapped = findModuleAddress(addr, &sectionBase, &sectionIndex, &sectionOffset, &mapName);
     if (mapped == true) {
-        int n;
-        u8* p;
         u8* dst = (u8*)name;
         u8* src = (u8*)mapName;
+        u8* p;
+        int n;
         for (p = src; *p; p++) {
             if (*p == '\\') src = p;
         }
@@ -690,7 +690,7 @@ extern "C" void fn_8008B214(JUTException* this_, u32* param_2)
             if (addr >= 0x80000000 && addr <= 0x82ffffff) {
                 found = true;
                 lbl_8053A914->print_f(base + 0x3e8, i, addr);
-                if (!showMapInfo(addr, base)) lbl_8053A914->print(base + 0x3f8);
+                if (!showMapInfo2(addr, base)) lbl_8053A914->print(base + 0x3f8);
                 JUTConsoleManager::sManager->drawDirect(true);
                 fn_8008C308(this_->mPrintWaitTime1);
             }
