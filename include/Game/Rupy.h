@@ -29,6 +29,15 @@ struct Rupy : Actor {
     /* 0x27C */ u8 field_27C[0x2A8 - 0x27C];
 };
 
+// Which way a hidden rupee flies out. Same order as the facing of the player whose
+// dash shakes it loose, so it comes back towards them (0: the player faces right).
+enum RupyDirection {
+    RUPY_FLY_LEFT,
+    RUPY_FLY_RIGHT,
+    RUPY_FLY_UP,
+    RUPY_FLY_DOWN
+};
+
 enum RupyState {
     RUPY_FALL,
     RUPY_REST,
