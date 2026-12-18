@@ -1618,7 +1618,7 @@ struct J3DIndInitData {
     u8 mIndTevStageInfo[16][0xc];                    // _78
 };
 #pragma peephole on
-extern "C" J3DIndTexCoordScale fn_800CB884(u8* p, s32 idx, s32 no) {
+extern "C" J3DIndTexCoordScale fn_800CB884(FactoryArg p, s32 idx, s32 no) {
     const J3DMaterialFactory* self = (const J3DMaterialFactory*)p;
     J3DIndTexCoordScale dflt;
     if (((const J3DIndInitData*)self->unk_0C[0])[idx].mEnabled == true) {
