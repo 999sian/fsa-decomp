@@ -2385,71 +2385,74 @@ extern "C" u8 fn_80233EDC(s32);                // is this player in its area tra
 extern "C" void fn_80248A24(char*);            // finds the floor below and goes on falling to it
 extern "C" void fn_80231368();                 // ends the transition for all players
 extern "C" void fn_8026152C(char*, s32);       // animates a player that carries something
+// State PLAYER_STATE_AREA_TRANSITION, every frame: walks the player into the new area. Once every
+// player in transition is well inside the view, the player goes back to what it was doing before.
 void fn_802844F8(char* p) {
-    bool all = true;
-    U8(p, 0x3fe)++;
-    JGeometry::TBox2f box;
-    char* m = (char*)fn_802D6A9C();
-    *(u32*)((char*)&box + 0) = *(u32*)(m + 0xcc);
-    *(u32*)((char*)&box + 4) = *(u32*)(m + 0xd0);
-    *(u32*)((char*)&box + 8) = *(u32*)(m + 0xd4);
-    *(u32*)((char*)&box + 12) = *(u32*)(m + 0xd8);
-    if (S32(p, 0x3dc) == 3 || S32(p, 0x3dc) == 2) {
-        box.i.y += lbl_80540408;
-        box.f.y -= lbl_80540408;
+    PlayerAreaTransition* player = (PlayerAreaTransition*)p;
+    bool allArrived = true;
+    player->mFrames++;
+    JGeometry::TBox2f view;
+    char* roomManager = (char*)fn_802D6A9C();
+    *(u32*)((char*)&view + 0) = *(u32*)(roomManager + AREA_BOUNDS_MIN_X);
+    *(u32*)((char*)&view + 4) = *(u32*)(roomManager + AREA_BOUNDS_MIN_Y);
+    *(u32*)((char*)&view + 8) = *(u32*)(roomManager + AREA_BOUNDS_MAX_X);
+    *(u32*)((char*)&view + 12) = *(u32*)(roomManager + AREA_BOUNDS_MAX_Y);
+    if (player->mFacing == PLAYER_FACING_UP || player->mFacing == PLAYER_FACING_DOWN) {
+        view.i.y += lbl_80540408;
+        view.f.y -= lbl_80540408;
     } else {
-        box.i.x += lbl_80540408;
-        box.f.x -= lbl_80540408;
+        view.i.x += lbl_80540408;
+        view.f.x -= lbl_80540408;
     }
-    if (!playerBoxContains(box, VEC(p, 8)) || U8(p, 0x3fe) >= 40) {
-        if (U8(p, 0x3fd) == 3) fn_8027E5BC(p, lbl_80540380);
+    if (!playerBoxContains(view, VEC(player, TRANSITION_X)) || player->mFrames >= TRANSITION_MAX_WAIT_FRAMES) {
+        if (player->mMoveKind == TRANSITION_MOVE_STATE_0B) fn_8027E5BC(p, lbl_80540380);
         else fn_8027E5BC(p, lbl_805403B0);
     }
-    f32 top = box.i.y;
-    f32 right = box.f.x;
-    f32 bottom = box.f.y;
+    f32 top = view.i.y;
+    f32 right = view.f.x;
+    f32 bottom = view.f.y;
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023F264(i) && fn_80233EDC(i)) {
             JGeometry::TVec3<f32>* pos = GetPlayerPosition(i);
-            bool inside = pos->x >= box.i.x && pos->y >= top && pos->x < right && pos->y < bottom;
-            if (!inside) { all = false; break; }
+            bool inside = pos->x >= view.i.x && pos->y >= top && pos->x < right && pos->y < bottom;
+            if (!inside) { allArrived = false; break; }
         }
     }
-    if (all) {
-        U8(p, 0x124d) = 0;
-        if (U8(p, 0x43f)) {
+    if (allArrived) {
+        player->mStateLocked = 0;
+        if (player->mFalling) {
             fn_80248A24(p);
-            if (lbl_8053A190 == S32(p, 4)) fn_80231368();
+            if (lbl_8053A190 == player->mPlayerIndex) fn_80231368();
         } else {
-            if (fn_8025F684(p)) fn_80251AEC(p, 0x12);
-            else if (U8(p, 0x3fd) == 1) fn_80251AEC(p, 0x4a);
-            else if (U8(p, 0x3fd) == 2) fn_80251AEC(p, 0x4b);
-            else if (U8(p, 0x3fd) == 3) fn_80251AEC(p, 0xb);
-            else fn_80251AEC(p, 0);
-            if (lbl_8053A190 == S32(p, 4)) fn_80231368();
+            if (fn_8025F684(p)) fn_80251AEC(p, PLAYER_STATE_CARRY);
+            else if (player->mMoveKind == TRANSITION_MOVE_SWIM) fn_80251AEC(p, PLAYER_STATE_SWIM);
+            else if (player->mMoveKind == TRANSITION_MOVE_SWIM_SIDE_VIEW) fn_80251AEC(p, PLAYER_STATE_SWIM_SIDE_VIEW);
+            else if (player->mMoveKind == TRANSITION_MOVE_STATE_0B) fn_80251AEC(p, PLAYER_STATE_0B);
+            else fn_80251AEC(p, PLAYER_STATE_NORMAL);
+            if (lbl_8053A190 == player->mPlayerIndex) fn_80231368();
         }
     }
-    if (!U8(p, 0x43f)) {
+    if (!player->mFalling) {
         if (fn_8025F684(p)) fn_8026152C(p, 0);
-        else if (U8(p, 0x3fd) == 0) {
-            U8(p, 0x3f8)++;
-            if (U8(p, 0x3f8) >= 16) U8(p, 0x3f8) = 0;
-            U8(p, 0x3f9) = (u32)U8(p, 0x3f8) >> 1;
-        } else if (U8(p, 0x3fd) == 3) {
-            U8(p, 0x3f8)++;
-            if (U8(p, 0x3f8) >= 19) U8(p, 0x3f8) = 0;
-            if (U8(p, 0x3f8) < 7) U8(p, 0x3f9) = 0;
-            else if (U8(p, 0x3f8) < 12) U8(p, 0x3f9) = 1;
-            else U8(p, 0x3f9) = 2;
+        else if (player->mMoveKind == TRANSITION_MOVE_WALK) {
+            player->mAnimTimer++;
+            if (player->mAnimTimer >= TRANSITION_WALK_FRAMES) player->mAnimTimer = 0;
+            player->mAnimFrame = (u32)player->mAnimTimer >> 1;
+        } else if (player->mMoveKind == TRANSITION_MOVE_STATE_0B) {
+            player->mAnimTimer++;
+            if (player->mAnimTimer >= TRANSITION_STATE_0B_FRAMES) player->mAnimTimer = 0;
+            if (player->mAnimTimer < 7) player->mAnimFrame = 0;
+            else if (player->mAnimTimer < 12) player->mAnimFrame = 1;
+            else player->mAnimFrame = 2;
         } else {
-            U8(p, 0x3f8)++;
-            if (U8(p, 0x3f8) >= 24) U8(p, 0x3f8) = 0;
-            U8(p, 0x3f9) = U8(p, 0x3f8) / 6;
+            player->mAnimTimer++;
+            if (player->mAnimTimer >= TRANSITION_SWIM_FRAMES) player->mAnimTimer = 0;
+            player->mAnimFrame = player->mAnimTimer / 6;
         }
     }
-    if (U8(p, 0x440)) {
-        fn_8024F0E8(p, 0x1000d);
-        fn_8024F0E8(p, 0x2003e);
+    if (player->mFallingOffArea) {
+        fn_8024F0E8(p, TRANSITION_FALL_SOUND_1);
+        fn_8024F0E8(p, TRANSITION_FALL_SOUND_2);
     }
 }
 
