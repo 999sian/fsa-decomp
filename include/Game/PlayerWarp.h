@@ -21,6 +21,7 @@ enum PlayerWarpOffset {
     WARP_SOURCE_ROOM = 0xce0,
     WARP_DESTINATION_ROOM = 0xce4,
     WARP_KIND = 0xcf4,
+    WARP_RETURN_ROOM = 0xd28, // the room fn_8028FC2C sends the player back to
     WARP_STATE_LOCKED = 0x124d,
 };
 
