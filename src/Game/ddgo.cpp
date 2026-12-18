@@ -259,8 +259,6 @@ extern "C" void* GetActorPool(void);
 extern "C" char* ActorPool_GetByHandle(void* mgr, s32 handle);
 extern s32 lbl_8053ABE0;
 
-static inline char* DdgoFindActor(s32 id) { return ActorPool_GetByHandle(GetActorPool(), id); }
-
 struct Handles_ddgo { u8 pad[0x29c]; void* h[2]; };
 // DDGO destructor
 extern void* lbl_804A3334[];
