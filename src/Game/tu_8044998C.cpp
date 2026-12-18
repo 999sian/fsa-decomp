@@ -311,31 +311,32 @@ extern "C" void fn_8044A024(void* self_) {
     draw__9J2DScreenFffPC14J2DGrafContext(*(J2DScreen**)(self + 4), f, f, *(const J2DGrafContext**)(lbl_8053AB10 + 0x10));
 }
 
-extern "C" void fn_8044A06C(void* self_) {
-    u8* self = (u8*)self_;
-    void* handle;
+// Initialize the score and time panes with zero digits and hide their data markers.
+extern "C" void fn_8044A06C(void* display) {
+    ResultsDigits* digits = (ResultsDigits*)display;
+    void* zeroTexture;
 
-    self[0x13] &= ~1;
-    handle = GetSharedArchiveResource(0x54494D47, *(const char**)lbl_804B1CA0);
-    Attach(Create(*(void**)(self + 4), lbl_80490C40, 4), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C40, 6), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C40, 8), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C40, 10), handle);
-    self[0x13] &= ~2;
-    handle = GetSharedArchiveResource(0x54494D47, *(const char**)lbl_804B1CA0);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 8), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 10), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 12), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 14), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 16), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 18), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 20), handle);
-    Attach(Create(*(void**)(self + 4), lbl_80490C78, 22), handle);
-    Hide(Create(*(void**)(self + 4), lbl_80490C40, 12));
-    void* hi = *(void* volatile*)&lbl_80490C78[24];
-    TblVObj* screen = *(TblVObj* volatile*)(self + 4);
-    void* lo = lbl_80490C78[25];
-    Hide(screen->s15(lbl_80490C78, hi, lo));
+    digits->flags &= ~RESULTS_SCORE_DIRTY;
+    zeroTexture = GetSharedArchiveResource(RESULTS_TEXTURE_RESOURCE, *(const char**)lbl_804B1CA0);
+    Attach(Create(digits->screen, lbl_80490C40, RESULTS_SCORE_TENS), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C40, RESULTS_SCORE_TENS_SHADOW), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C40, RESULTS_SCORE_ONES), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C40, RESULTS_SCORE_ONES_SHADOW), zeroTexture);
+    digits->flags &= ~RESULTS_TIME_DIRTY;
+    zeroTexture = GetSharedArchiveResource(RESULTS_TEXTURE_RESOURCE, *(const char**)lbl_804B1CA0);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_FIRST), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_FIRST_SHADOW), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_SECOND), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_SECOND_SHADOW), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_THIRD), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_THIRD_SHADOW), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_FOURTH), zeroTexture);
+    Attach(Create(digits->screen, lbl_80490C78, RESULTS_TIME_FOURTH_SHADOW), zeroTexture);
+    Hide(Create(digits->screen, lbl_80490C40, RESULTS_SCORE_DATA));
+    void* tagHigh = *(void* volatile*)&lbl_80490C78[RESULTS_TIME_DATA];
+    TblVObj* screen = *(TblVObj* volatile*)&digits->screen;
+    void* tagLow = lbl_80490C78[RESULTS_TIME_DATA + 1];
+    Hide(screen->s15(lbl_80490C78, tagHigh, tagLow));
 }
 
 extern "C" void* fn_8044A418(VObj** param_1, short param_2) {
