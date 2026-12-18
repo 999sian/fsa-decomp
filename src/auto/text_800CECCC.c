@@ -16,7 +16,7 @@ extern "C" void fn_800CF370(void** p);
 extern "C" void** fn_800CF2B0(void** p);
 extern "C" void** fn_800CF38C(void** p, short del);
 extern "C" void** fn_800CF314(void** p, short del);
-typedef unsigned char AnmFileData;
+typedef const JUTDataFileHeader AnmFileData;
 extern "C" void* fn_800CF3E8(void** self, AnmFileData* data);
 extern "C" void* fn_800CFB9C(void** self, AnmFileData* data);
 
