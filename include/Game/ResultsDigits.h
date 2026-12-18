@@ -1,0 +1,37 @@
+#ifndef GAME_RESULTS_DIGITS_H
+#define GAME_RESULTS_DIGITS_H
+
+#include "types.h"
+
+struct ResultsDigits {
+    u8 unk_00[4];
+    void* screen;
+    u8 unk_08[0xb];
+    u8 flags;
+};
+
+enum ResultsDigitFlags {
+    RESULTS_SCORE_DIRTY = 1,
+    RESULTS_TIME_DIRTY = 2,
+};
+
+enum ResultsDigitPaneIndex {
+    RESULTS_SCORE_TENS = 4,
+    RESULTS_SCORE_TENS_SHADOW = 6,
+    RESULTS_SCORE_ONES = 8,
+    RESULTS_SCORE_ONES_SHADOW = 10,
+    RESULTS_SCORE_DATA = 12,
+    RESULTS_TIME_FIRST = 8,
+    RESULTS_TIME_FIRST_SHADOW = 10,
+    RESULTS_TIME_SECOND = 12,
+    RESULTS_TIME_SECOND_SHADOW = 14,
+    RESULTS_TIME_THIRD = 16,
+    RESULTS_TIME_THIRD_SHADOW = 18,
+    RESULTS_TIME_FOURTH = 20,
+    RESULTS_TIME_FOURTH_SHADOW = 22,
+    RESULTS_TIME_DATA = 24,
+};
+
+static const u32 RESULTS_TEXTURE_RESOURCE = 'TIMG';
+
+#endif
