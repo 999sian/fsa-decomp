@@ -169,10 +169,10 @@ static inline void MenuSetRowAlphas803E(u8* p, s32 row, u8* base, const f32 rate
     }
 }
 static inline void MenuSetPaneAlpha803E(u8* p, u64 tag, u8 paneAlpha, f32 rate) {
+    f32 alpha = paneAlpha;
     J2DPane* screen = *(J2DPane**)(p + 4);
     J2DPane* pane = screen->search(tag);
-    f32 alpha = paneAlpha;
-    s32 value = (s32)(alpha * rate);
+    u8 value = (u8)(alpha * rate);
     pane->setAlpha(value);
 }
 // Pane tags of each menu part, in the order of their saved alphas (the pieces of lbl_80477970
