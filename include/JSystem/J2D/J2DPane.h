@@ -84,6 +84,7 @@ struct J2DScrnBlockHeader
  * @size{0x20}
  */
 struct J2DTextBoxBlock {
+    enum { NoMaterial = 0xFFFF, FitStringBuffer = -1, SkipString = 0x02000000 };
     u16 _00;             // _00
     u16 mAnimPaneIndex;  // _02
     u16 mMaterialNum;    // _04
