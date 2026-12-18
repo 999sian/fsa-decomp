@@ -218,33 +218,30 @@ extern "C" void fn_800CF8CC(void** self, void* data);
 extern "C" void fn_800CF970(void** self, const unsigned char* data);
 extern "C" void fn_800CFA04(void** self, const void* data);
 #pragma opt_lifetimes on
-extern "C" void* fn_800CF3E8(void** self, AnmFileData* data) {
-    u32 count = ((JUTDataFileHeader*)data)->mBlockNum;
-    unsigned char* entry = (unsigned char*)data + 0x20;
-    u32 i;
-    for (i = 0; i < count; i++) {
-        s32 tag = *(s32*)entry;
-        switch (tag) {
+extern "C" void* fn_800CF3E8(void** self, const JUTDataFileHeader* header) {
+    const JUTDataBlockHeader* block = &header->mFirstBlock;
+    for (u32 i = 0; i < header->mBlockNum; i++) {
+        switch (block->mType) {
         case 0x414e4631:
-            fn_800CF650(self, entry);
+            fn_800CF650(self, (void*)block);
             break;
         case 0x50414631:
-            fn_800CF70C(self, entry);
+            fn_800CF70C(self, (void*)block);
             break;
         case 0x54505431:
-            fn_800CF800(self, entry);
+            fn_800CF800(self, (void*)block);
             break;
         case 0x434c4631:
-            fn_800CF970(self, entry);
+            fn_800CF970(self, (const unsigned char*)block);
             break;
         case 0x56414631:
-            fn_800CF8CC(self, entry);
+            fn_800CF8CC(self, (void*)block);
             break;
         case 0x56434631:
-            fn_800CFA04(self, entry);
+            fn_800CFA04(self, block);
             break;
         }
-        entry = entry + *(u32*)(entry + 4);
+        block = block->getNext();
     }
     return self[1];
 }
