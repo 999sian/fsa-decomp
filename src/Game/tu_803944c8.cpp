@@ -383,25 +383,13 @@ w->screens[0]->search('P1ar')->show();
 // ---- fn_80395480: cursor/icon "pop" animation ----
 extern "C" const f32 lbl_80475DA0[5];
 extern "C" const f32 lbl_80475DB4[5];
-struct MsgPop {
-    u8 pad0[0x108];
-    f32 x;                    // 0x108
-    f32 y;                    // 0x10c
-    f32 w;                    // 0x110
-    f32 h;                    // 0x114
-    u8 pad118[0x194 - 0x118];
-    s16 timer;                // 0x194
-    s16 fadeTimer;              // 0x196
-    u8 pad198[0x1a4 - 0x198];
-    u8 alpha;                 // 0x1a4
-    u8 childAlpha[4];         // 0x1a5
-};
+#include "Game/MessagePop.h"
 
 // Fade in the prompt icon, then play its squash-and-stretch animation.
 extern "C" void fn_80395480(MsgPop* animation, J2DPane* pane) {
     s32 holdEnd, stretchEnd, reboundEnd, settleEnd, returnEnd;
     u32 targetAlpha;
-    s16* phaseFrames = (s16*)(lbl_8050DB0C + 0x286);
+    s16* phaseFrames = (s16*)(lbl_8050DB0C + MSG_POP_DURATIONS);
     holdEnd = phaseFrames[0];
     stretchEnd = phaseFrames[0] + phaseFrames[1];
     reboundEnd = stretchEnd + phaseFrames[2];
@@ -409,7 +397,7 @@ extern "C" void fn_80395480(MsgPop* animation, J2DPane* pane) {
     returnEnd = settleEnd + phaseFrames[4];
     animation->timer++;
     if (pane->getAlpha() < (targetAlpha = animation->alpha)) {
-        if (animation->timer == 10) {
+        if (animation->timer == MSG_POP_FADE_IN_FRAMES) {
             animation->timer = 0;
             pane->setAlpha(animation->alpha);
         } else {
@@ -457,17 +445,6 @@ extern "C" void fn_80395480(MsgPop* animation, J2DPane* pane) {
 
 extern "C" const f32 lbl_80475D78[5];
 extern "C" const f32 lbl_80475D8C[5];
-struct MsgPop2 {
-    u8 pad0[0xf8];
-    f32 x;                    // 0xf8
-    f32 y;                    // 0xfc
-    f32 w;                    // 0x100
-    f32 h;                    // 0x104
-    u8 pad108[0x194 - 0x108];
-    s16 timer;                // 0x194
-    u8 pad196[0x1a3 - 0x196];
-    u8 alpha;                 // 0x1a3
-};
 
 // NONMATCHING (99.9%): add operand order for the cumulative durations.
 extern "C" void fn_80395834(MsgPop2* self, J2DPane* pane) {
