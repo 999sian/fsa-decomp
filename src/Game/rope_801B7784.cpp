@@ -245,41 +245,43 @@ static inline void rope_searchTarget(Rope* rope) {
     }
 }
 
-extern "C" void fn_801B78DC(u8* this_, u8 blocked) {
-    switch (*(s32*)(this_ + 0x248)) {
-    case 0:
-    case 1:
-        rope_searchTarget(this_);
+// Rope_UpdateState: picks what the rope does this frame. While waiting or moving it looks for a player to
+// charge at; when a state's time is up it waits or moves on, and at a wall (blocked) it turns.
+extern "C" void fn_801B78DC(Rope* rope, u8 blocked) {
+    switch (rope->mState) {
+    case ROPE_WAIT:
+    case ROPE_MOVE:
+        rope_searchTarget(rope);
         break;
     }
 
-    s32 state = *(s32*)(this_ + 0x248);
+    s32 state = rope->mState;
     switch (state) {
-    case 0:
-        if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            rope_startMove(this_);
+    case ROPE_WAIT:
+        if (rope->mStateTimer >= rope->mStateDuration) {
+            rope_startMove(rope);
         }
         break;
-    case 1:
-    case 2:
+    case ROPE_MOVE:
+    case ROPE_CHARGE:
         if (blocked) {
-            *(s32*)(this_ + 0x98) = fn_801CF720(this_, *(s32*)(this_ + 0x98));
-            *(s32*)(this_ + 0x250) += 10;
-        } else if (*(s32*)(this_ + 0x24c) >= *(s32*)(this_ + 0x250)) {
-            if (state == 1) {
+            rope->mDirection = fn_801CF720(rope, rope->mDirection);
+            rope->mStateDuration += ROPE_WALL_TURN_DELAY;
+        } else if (rope->mStateTimer >= rope->mStateDuration) {
+            if (state == ROPE_MOVE) {
                 if (lbl_8053AAF8->rnd.get() < 0.35f) {
-                    rope_startWait(this_);
+                    rope_startWait(rope);
                 } else {
-                    rope_startMove(this_);
+                    rope_startMove(rope);
                 }
             } else {
-                rope_startMove(this_);
+                rope_startMove(rope);
             }
         }
         break;
-    case 3:
-        if (*(s32*)(this_ + 0x24c) > 1 && *(f32*)(this_ + 0x14) <= 0.0f) {
-            rope_startWait(this_);
+    case ROPE_FALL:
+        if (rope->mStateTimer > 1 && rope->mPos.z <= 0.0f) {
+            rope_startWait(rope);
         }
         break;
     }
