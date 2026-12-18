@@ -44,7 +44,7 @@ struct Bari {
     /* 0x198 */ u32 mRoomHandle;
     /* 0x19C */ u8 _pad19C[0x230 - 0x19C];
     /* 0x230 */ s32 mState;          // 0 = active barrier, 1 = transition off, 2 = inactive, 3 = breaking, 4 = destroyed
-    /* 0x234 */ s32 mOrientation;    // 0 = vertical, 1 = horizontal (from (spawnParam >> 4) & 0xF)
+    /* 0x234 */ s32 mOrientation;    // BariOrientation, from (spawnParam >> 4) & 0xF
     /* 0x238 */ s32 mSwitchFlagId;   // Unpacked from (spawnParam >> 22) & 0x1F
     /* 0x23C */ s32 mBreakTimer;
     /* 0x240 */ u8 mToggleable;      // Unpacked from spawnParam & 1
