@@ -56,8 +56,8 @@ extern "C" s16 fn_80217374(TurnTimer* t, s16 angle) {
             if (t->mode == 1) {
                 ret = angle + 0x4000;
             } else {
-                s16 turned = angle;
-                ret = turned -= 0x4000;
+                ret = -0x4000;
+                ret += angle;
             }
             t->mode = 0;
             t->tick = 0;
